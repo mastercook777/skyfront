@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.4 — Vanguard Playground / Hero Fantasy I
+- Default entry is unlimited free flight on the actual map: no match clock, rival, economy, capture or XP. Stationary training targets, automatic ground gunfire, repeatable salvo, compact flight HUD, transform and start battle. Start creates a fresh match using defaults; return/replay paths clear practice state. Lab remains accessible.
+- Original procedural Vanguard silhouette rebuilt with tapered nose, layered swept wings, twin nacelles, cockpit, fins and articulated wing/nose folding, shared rival model, animated thrust and turn banking. Mech adds layered armor, shoulder detail, folding backpack panels and landing pulse. Still a two-model transition, not a single mechanically consistent rig.
+- First warfield dressing pass: instanced terrain patches, lane markings, bridge approach details, supply and base floor details, low nonblocking props. Map topology and match economy unchanged. Practice camera closer than match. Real-device visuals/FPS unverified.
+
 ## v0.1.3 — Missile Storm / Battle Juice
 - Both heroes use a staggered multi-lock salvo: up to three targets, three missiles each, curved diverging paths, bodies, flame/smoke trails, reticles and impact-time damage (35 total per surviving target, 16s cooldown unchanged). Normal gun/shell/artillery visuals use moving projectiles; ordinary damage remains instantaneous. Pooled capped particles for muzzle flash, explosions, smoke, landings and dispatch. Upgrade toast/pulse, engine plume, spaced twin shots and armor-piercing visual; correct pierce bonus to tanks only.
 - Symmetric war phases at 75s and 150s raise inventory/army cap 24→28→32 and dispatch cadence 3→2.5→2.1s; no free units or extra income. HQ damage milestones and assault notice. Lab salvo test. No formal art/audio or formation AI overhaul; real phone performance and match balance unverified.

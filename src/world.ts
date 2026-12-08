@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {createAircraft} from './vehicle';
+import {dressWarfield} from './warfield';
 import {CHANNELS,POST_X,homePads,frontPads,LANES,HQ_X,FIELD_X,FIELD_Z} from './map';
 const mat=(color:number,roughness=.78)=>new T.MeshStandardMaterial({color,roughness});
 const materials={blue:mat(0x409ec9),white:mat(0xe5e5db),dark:mat(0x293b45),glass:mat(0x124a63,.24),orange:mat(0xd77b45),metal:mat(0x737b76),road:mat(0xb7ac8b),grass:mat(0x718b69),water:mat(0x427f8a,.46),leaf:mat(0x456c4f),leaf2:mat(0x729052),trunk:mat(0x765c42)};
@@ -8,21 +10,7 @@ function mesh(geo:T.BufferGeometry,material:T.Material,x=0,y=0,z=0,shadow=true){
 function box(w:number,h:number,d:number,m:T.Material,x=0,y=0,z=0,shadow=true){return mesh(new T.BoxGeometry(w,h,d),m,x,y,z,shadow);}
 function cylinder(r1:number,r2:number,h:number,m:T.Material,x=0,y=0,z=0,n=8){return mesh(new T.CylinderGeometry(r1,r2,h,n),m,x,y,z)}
 function slab(w:number,d:number,m:T.Material,x:number,z:number,y=.04){return box(w,.08,d,m,x,y,z,false)}
-export function aircraft(enemy=false){
- const g=new T.Group(); const m=enemy?{...materials,blue:materials.orange}:materials;
- g.add(box(1.55,.64,3.7,m.white,0,0,0));
- const nose=mesh(new T.ConeGeometry(.77,1.9,4),m.blue,0,0,2.55);nose.rotation.x=Math.PI/2;nose.rotation.y=Math.PI/4;g.add(nose);
- const canopy=mesh(new T.SphereGeometry(.72,8,5),m.glass,0,.45,.78);canopy.scale.set(.78,.52,1.45);g.add(canopy);
- for(const side of [-1,1]){
-   const wing=new T.Shape();wing.moveTo(0,1.25);wing.lineTo(2.9*side,-.6);wing.lineTo(2.8*side,-1.4);wing.lineTo(0,-1);wing.closePath();
-   const part=mesh(new T.ExtrudeGeometry(wing,{depth:.18,bevelEnabled:false}),m.blue,0,.09,0);part.rotation.x=Math.PI/2;part.scale.y=-1;g.add(part);
-   g.add(box(.68,.65,2.2,m.dark,side*.89,-.08,-.6));
-   g.add(box(.85,.24,1.2,m.white,side*1.1,.38,-.95));
-   const fin=box(.15,.85,1.2,m.blue,side*1.12,.75,-1.2);fin.rotation.z=side*.22;g.add(fin);
-   const engine=mesh(new T.CylinderGeometry(.34,.34,.3,8),new T.MeshStandardMaterial({color:0x75dcff,emissive:0x2396cc,emissiveIntensity:1.4}),side*.89,-.08,-1.82);engine.rotation.x=Math.PI/2;g.add(engine);
- }
- return g;
-}
+export const aircraft=createAircraft;
 export function tank(enemy=false){
  const g=new T.Group(),team=enemy?materials.orange:materials.blue;
  g.add(box(1.65,.64,2.45,materials.dark,0,.36,0));
@@ -71,6 +59,7 @@ export function world(scene:T.Scene){
    scene.add(cylinder(.12,.2,h*.65,materials.trunk,x,h*.32,z));
    scene.add(mesh(new T.DodecahedronGeometry(h*.53,0),rand()>.4?materials.leaf:materials.leaf2,x,h*.86,z));
  }
+ dressWarfield(scene);
  // Boundary markings.
  for(const s of [-1,1]){scene.add(slab(FIELD_X*2-1,.13,materials.white,0,s*(FIELD_Z-1),.06),slab(.13,FIELD_Z*2-1,materials.white,s*(FIELD_X-1),0,.06));}
 }

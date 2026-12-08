@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {aircraft} from './world';
+import {poseAircraft} from './vehicle';
 import {createMech,poseMech} from './mech';
 import {deck,model,type Card,type Soldier} from './army';
 import {Hero} from './hero';
@@ -72,6 +73,6 @@ export class Rival{
    if(id==='repair'&&this.hp<this.maxHp-25){this.hp=Math.min(this.maxHp,this.hp+30);for(const a of combat.enemies)if(Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<12)a.hp=Math.min(a.card.hp,a.hp+25);this.hero.cooldown=20;}
    if(id==='reinforce'&&distance<18&&this.total(combat)<combat.unitCap&&walkable(p.x,p.z)&&combat.spawnUnit(deck[0],p.x,p.z,this.lane)){this.hero.cooldown=24;}
   }
-  p.y=5*(1-this.form);this.root.rotation.y=this.heading;this.plane.visible=this.form<.58;this.plane.scale.setScalar(T.MathUtils.lerp(1,.35,T.MathUtils.smoothstep(this.form,.12,.58)));this.mech.root.visible=this.form>.38;this.mech.root.scale.setScalar(T.MathUtils.lerp(.42,1,T.MathUtils.smoothstep(this.form,.38,.9)));poseMech(this.mech,this.walk,this.ground?5:0,this.form,null);
+  poseAircraft(this.plane,this.form,this.ground?0:18,performance.now(),this.hero.has('engine'));p.y=5*(1-this.form);this.root.rotation.y=this.heading;this.plane.visible=this.form<.58;this.plane.scale.setScalar(T.MathUtils.lerp(1,.35,T.MathUtils.smoothstep(this.form,.12,.58)));this.mech.root.visible=this.form>.38;this.mech.root.scale.setScalar(T.MathUtils.lerp(.42,1,T.MathUtils.smoothstep(this.form,.38,.9)));poseMech(this.mech,this.walk,this.ground?5:0,this.form,null);
  }
 }

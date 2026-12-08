@@ -1,14 +1,14 @@
-# Current handoff — v0.1.3
-Updated 2026-12-08. Online: https://mastercook777.github.io/skyfront/ . Main is the playable branch; inspect latest commit/Actions for actual deploy state.
+# Current handoff — v0.1.4
+Updated 2026-12-08. Online https://mastercook777.github.io/skyfront/ ; main playable branch. Verify latest Actions before claiming deploy.
 
-## What is playable
-Complete 1v1 vs orange rival, two HQs, three specialized outposts, dual decks, independent auto production/dispatch, shared stock and manual airlift, hero respawn, minimap/alerts, end stats, landscape mobile HUD. See module docs only as needed.
+## Current playable scope
+Default Playground: same battlefield and pilot as match, no time/AI/economy/capture/XP; stationary targets, auto ground gunfire, repeatable missile salvo, transform, minimal flight HUD, LAB. START BATTLE resets all practice state and flight tuning, starts complete 1v1. Return to Playground from battle/end screen; replay fresh match. See prior modules for match rules.
 
 ## Latest iteration
-Missile Storm: 3 targets × 3 staggered curved missiles, target reticles, trails and impact damage; other weapon projectiles, effects, upgrade feedback, symmetric escalation. Same salvo damage and cooldown; ordinary shots still resolve damage at fire time. Pierce now applies to tanks only. Lab test salvo requires nearby targets; spawn first. Values and visuals provisional. Initial v0.1.3 implementation c46ea93: build, unit-test step and Pages deploy succeeded ([run 48073434920](https://github.com/mastercook777/skyfront/actions/runs/48073434920)). Follow-up adjusts launch position for moving heroes; verify latest HEAD Actions before claiming its deployment. No iPhone device test performed in this session.
+Vanguard Hero Fantasy I: original procedural aircraft with tapered nose, swept layered wings, twin thrusters, folding wing/nose and fins; mech layered armor/backpack panels; speed-dependent plume, turn bank, landing pulse. Shared orange rival appearance. Still two models, not coherent single rig. Closer practice camera. Instanced low-height terrain/road/bridge/HQ details, no topology/balance changes. Build and device visual validation must be checked separately.
 
-## Producer evidence / priority
-Two enjoyable matches reported (~3 min and 4:52). Second victory: 22 auto +26 airlift, 7 captures/6 losses, HQ 765/0, level 6. Player felt mostly firefighting, weak growth and battle payoff. Keep core systems stable; next playtest assess missile spectacle, upgrade feedback, larger late army, whether player feels initiative rather than reactive defense. Then refine combat scale/formation/AI and audio before adding features. See dated history for details.
+## Producer direction
+v0.1.3 missile spectacle noticeably improved and evokes classic transforming-mecha anime. Producer now prioritizes a rich larger-feeling battlefield and a signature aircraft that is enjoyable from first input, ahead of new rules. Next: evaluate new silhouette at actual phone camera distance; refine transform continuity and responsive flight; deepen base/outpost shapes and military surroundings; later coherent unit waves/formation scale, audio and visual growth. Do not add unnecessary HUD or mechanics.
 
-## Known limitations
-Procedural art, limited AI tactics, no formation control or full sound, no verified real-device FPS. Some upgrades visual-only feedback enhancements, not redesign. Safari arbitrary element fullscreen unsupported on some devices. Manual browser tests not release gate. No multiplayer or meta progression. Do not treat single-match feedback as proof of balance.
+## Open issues
+Actual iPhone FPS/visual and two-touch behavior unverified; procedural art, no formal GLB assets/audio; current warfield dressing not true army-scale/AI overhaul. Existing match balance still experimental. See modules/hero-vehicle.md and modules/warfield.md for workstream priorities.

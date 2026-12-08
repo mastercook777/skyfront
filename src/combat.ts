@@ -32,11 +32,12 @@ export class Combat {
  blast(pos:T.Vector3,large=false){this.fx.burst(pos,large);}
  salvo(origin:T.Vector3,heading:number,targets:(Enemy|Rival)[],launchOrigin=()=>origin.clone()){this.fx.salvo(origin,heading,targets.map(e=>({position:()=>e.root.position.clone().add(new T.Vector3(0,1,0)),alive:()=>e.hp>0&&('hero' in e?e===this.rival:this.enemies.includes(e)),hit:damage=>this.damageEnemy(e,damage)})),false,launchOrigin);}
  damageEnemy(target:Enemy|Rival,damage:number){if(target.hp<=0)return;if('hero' in target){target.hp=Math.max(0,target.hp-damage);if(target.hp===0){this.kills++;this.rivalKills++;this.blast(target.root.position,true);}return;}const absorb=Math.min(target.shield,damage);target.shield-=absorb;target.hp-=damage-absorb;if(target.hp<=0){this.blast(target.root.position,true);this.remove(target);this.enemies=this.enemies.filter(e=>e!==target);this.kills++;}}
- update(dt:number,x:number,z:number,ground:boolean,damage:number,range:number,friends:Soldier[]=[],twin=false,match?:Match,territory?:Territory,pierce=false){
+ update(dt:number,x:number,z:number,ground:boolean,damage:number,range:number,friends:Soldier[]=[],twin=false,match?:Match,territory?:Territory,pierce=false,training=false){
   this.cd=Math.max(0,this.cd-dt);this.hit=Math.max(0,this.hit-dt);
   const target=ground&&this.hp>0?this.nearest(x,z,range):null;
   if(target&&this.cd===0){this.cd=.24;const p=target.root.position.clone().add(new T.Vector3(0,1,0));const angle=Math.atan2(p.x-x,p.z-z),dx=Math.cos(angle)*.95,dz=-Math.sin(angle)*.95,penetrate=pierce&&'card' in target&&target.card.id==='tank',power=damage*(penetrate?1.3:1);this.shot(new T.Vector3(x-dx,2.2,z-dz),p,false,penetrate?'pierce':'bullet');this.damageEnemy(target,power);if(twin){this.shot(new T.Vector3(x+dx,2.2,z+dz),p,false,penetrate?'pierce':'bullet');this.damageEnemy(target,power*.6);}}
   if(!target&&ground&&this.hp>0&&match&&Math.hypot(x-HQ_X,z)<range+3&&this.cd===0){this.cd=.24;this.shot(new T.Vector3(x,2.2,z),new T.Vector3(HQ_X,2,0));match.damage('orange',damage*(twin?1.6:1)*.65);}
+  if(training){for(const e of this.enemies)e.bar.scale.x=2.1*Math.max(0,e.hp/e.card.hp);this.fx.update(dt);return target&&target.hp>0?target:null;}
   for(const e of this.enemies){
    e.phase+=dt*.45;e.fall=Math.max(0,e.fall-dt*12);e.root.position.y=e.fall;e.shieldTime=Math.max(0,e.shieldTime-dt);if(!e.shieldTime)e.shield=0;if(e.fall>0)continue;const p=e.root.position,d=Math.hypot(x-p.x,z-p.z);const range=e.card.range;const canHitHero=ground||e.card.id==='aa';
    if(territory?.owner(e.lane)==='orange'){e.homeX=-HQ_X+6;e.homeZ=0;}else{e.homeX=POST_X+3.8;e.homeZ=e.lane;}

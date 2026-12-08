@@ -1,0 +1,29 @@
+import * as T from 'three';
+import {FIELD_X,FIELD_Z,HQ_X,CHANNELS,LANES,homePads,frontPads} from './map';
+type Stamp={x:number;y:number;z:number;w:number;h:number;d:number;angle?:number};
+function batch(scene:T.Scene,items:Stamp[],color:number,shadow=false){
+ if(!items.length)return;const mesh=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({color,roughness:.85}),items.length),o=new T.Object3D();
+ items.forEach((a,i)=>{o.position.set(a.x,a.y,a.z);o.scale.set(a.w,a.h,a.d);o.rotation.set(0,a.angle??0,0);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);});mesh.receiveShadow=true;mesh.castShadow=shadow;scene.add(mesh);
+}
+export function dressWarfield(scene:T.Scene){
+ const markings:Stamp[]=[],asphalt:Stamp[]=[],concrete:Stamp[]=[],dark:Stamp[]=[],blue:Stamp[]=[],orange:Stamp[]=[],sand:Stamp[]=[],patches:Stamp[]=[],lights:Stamp[]=[];
+ let seed=731;const rand=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};
+ for(let i=0;i<350;i++){const x=(rand()-.5)*(FIELD_X*2-2),z=(rand()-.5)*(FIELD_Z*2-2);if(CHANNELS.some(c=>Math.abs(x-c)<4)||LANES.some(l=>Math.abs(z-l)<3)||Math.abs(x)<5||Math.abs(x)>HQ_X-11&&Math.abs(z)<10)continue;patches.push({x,y:.008,z,w:1+rand()*3,h:.012,d:.6+rand()*2.7,angle:rand()*Math.PI});}
+ for(const z of LANES){
+  for(let x=-HQ_X+9;x<HQ_X-8;x+=4){if(Math.abs(x)<5||CHANNELS.some(c=>Math.abs(x-c)<5))continue;markings.push({x,y:.105,z,w:1.5,h:.022,d:.09});}
+  for(const x of CHANNELS){for(const s of [-1,1]){
+   asphalt.push({x:x+s*4.6,y:.068,z,w:2.3,h:.06,d:4.0});
+   for(const side of [-1,1]){concrete.push({x:x+s*4.3,y:.11,z:z+side*2.9,w:1.2,h:.15,d:.8});lights.push({x:x+s*3.8,y:.71,z:z+side*2.25,w:.22,h:.07,d:.27});}
+   for(let i=0;i<3;i++)markings.push({x:x+s*(4.0+i*.55),y:.12,z,w:.13,h:.025,d:3.0,angle:.18});
+  }}
+  for(const s of [-1,1])for(let i=0;i<5;i++){const x=s*(5.9+i*.65);sand.push({x,y:.13,z:z+s*3.6,w:.59,h:.22,d:.48,angle:s*.1});}
+ }
+ for(const side of [-1,1]){
+  const team=side<0?blue:orange;
+  for(const z of [-7,7])for(let i=0;i<5;i++){const x=side*(HQ_X-3+i*.8);dark.push({x,y:.39,z,w:.16,h:.07,d:1.5});}
+  for(const h of homePads){const x=side*-h.x;for(const s of [-1,1]){markings.push({x:x+s*2.14,y:.38,z:h.z,w:.10,h:.03,d:3.9});lights.push({x:x+s*2.05,y:.44,z:h.z+1.95,w:.27,h:.08,d:.26});}}
+  for(const z of [-11,11]){asphalt.push({x:side*(HQ_X-2),y:.065,z,w:8,h:.05,d:4.6});for(let i=0;i<3;i++){const x=side*(HQ_X-4+i*1.7);concrete.push({x,y:.21,z,w:1.4,h:.32,d:2.5});team.push({x,y:.39,z,w:1.15,h:.10,d:2.1});dark.push({x,y:.47,z,w:.16,h:.08,d:1.9});}}
+ }
+ for(const h of frontPads){for(const s of [-1,1])markings.push({x:h.x+s*2.1,y:.36,z:h.z,w:.10,h:.03,d:3.7});}
+ batch(scene,patches,0x687f60);batch(scene,asphalt,0x84908a);batch(scene,concrete,0x969e98);batch(scene,dark,0x445058);batch(scene,sand,0xa5a18b);batch(scene,blue,0x478cac);batch(scene,orange,0xaf754d);batch(scene,markings,0xd7d2b6);batch(scene,lights,0xe8c279);
+}
