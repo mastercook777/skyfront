@@ -4,7 +4,7 @@ test('field loads and controls are usable',async({page},info)=>{
  await page.goto('/');await expect(page.locator('canvas')).toBeVisible();await expect(page.locator('#version')).toHaveText('v0.0.1');
  await expect(page.locator('#fps')).not.toHaveText('--',{timeout:15000});
  if(info.project.name==='desktop'){await page.keyboard.down('d');await expect.poll(async()=>Number(await page.locator('#speed').textContent()),{timeout:12000}).toBeGreaterThan(2);await page.keyboard.up('d');}
- else {await expect(page.locator('#stick')).toBeVisible();await page.locator('#stick').dispatchEvent('pointerdown',{pointerId:1,pointerType:'touch',clientX:90,clientY:320}).catch(()=>{});}
+ else {await expect(page.locator('#stick')).toBeVisible();const r=(await page.locator('#stick').boundingBox())!;const cdp=await page.context().newCDPSession(page);const x=Math.round(r.x+r.width*.8),y=Math.round(r.y+r.height*.5);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await expect.poll(async()=>Number(await page.locator('#speed').textContent()),{timeout:12000}).toBeGreaterThan(2);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
  await page.locator('#lab').click();await expect(page.locator('#panel')).toBeVisible();
  await page.locator('#spawn').click();await expect(page.locator('#notice')).toHaveText('Training targets: 1');
  await page.locator('#clear').click();await expect(page.locator('#notice')).toHaveText('Targets cleared.');
