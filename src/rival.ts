@@ -2,7 +2,7 @@ import * as T from 'three';
 import {aircraft} from './world';
 import {poseAircraft} from './vehicle';
 import {createMech,poseMech} from './mech';
-import {STEP_RATE} from './gait';
+import {advanceGait,strideRatio} from './gait';
 import {deck,model,type Card,type Soldier} from './army';
 import {Hero} from './hero';
 import {Melee} from './melee';
@@ -33,7 +33,7 @@ export class Rival{
   const p=this.root.position;let target={x:tx,z:tz};if(this.ground){const wp=waypoint(this.nav,p.x,p.z,tx,tz,dt);if(!wp)return;target=wp;}
   const dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz);if(d<.2)return;const speed=this.ground?8:18*(this.hero.has('engine')?1.2:1),v=Math.min(d,speed*dt);
   const next=this.ground?safeStep(p.x,p.z,dx/d*v,dz/d*v):{x:p.x+dx/d*v,z:p.z+dz/d*v};p.x=next.x;p.z=next.z;
-  const angle=Math.atan2(dx,dz);this.heading+=Math.atan2(Math.sin(angle-this.heading),Math.cos(angle-this.heading))*(1-Math.exp(-10*dt));if(this.ground)this.walk+=v*STEP_RATE;
+  const angle=Math.atan2(dx,dz);this.heading+=Math.atan2(Math.sin(angle-this.heading),Math.cos(angle-this.heading))*(1-Math.exp(-10*dt));
  }
  private drop(combat:Combat){
   const p=this.root.position;let n=0;for(const c of this.cargo){const z=p.z+(n%2)*1.3,x=p.x+(n-1)*1.2;const valid=walkable(x,z);if(combat.spawnUnit(c,valid?x:p.x,valid?z:p.z,this.lane,4,this.hero.has('shield')))n++;else break;}
@@ -77,6 +77,6 @@ export class Rival{
    if(id==='repair'&&this.hp<this.maxHp-25){this.hp=Math.min(this.maxHp,this.hp+30);for(const a of combat.enemies)if(Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<12)a.hp=Math.min(a.card.hp,a.hp+25);this.hero.cooldown=20;}
    if(id==='reinforce'&&distance<18&&this.total(combat)<combat.unitCap&&walkable(p.x,p.z)&&combat.spawnUnit(deck[0],p.x,p.z,this.lane)){this.hero.cooldown=24;}
   }
-  const actualSpeed=Math.hypot(p.x-beforeMoveX,p.z-beforeMoveZ)/Math.max(dt,.001);poseAircraft(this.plane,this.form,this.ground?0:actualSpeed,performance.now(),this.hero.has('engine'));p.y=5*(1-this.form);this.root.rotation.y=this.heading;this.plane.visible=this.form<.58;this.plane.scale.setScalar(T.MathUtils.lerp(1,.35,T.MathUtils.smoothstep(this.form,.12,.58)));this.mech.root.visible=this.form>.38;this.mech.root.scale.setScalar(T.MathUtils.lerp(.42,1,T.MathUtils.smoothstep(this.form,.38,.9)));poseMech(this.mech,this.walk,this.ground?actualSpeed:0,this.form,this.melee.active?this.melee.angle-this.heading:target?Math.atan2(target.x-p.x,target.z-p.z)-this.heading:null,this.melee.progress);
+  const distanceMoved=Math.hypot(p.x-beforeMoveX,p.z-beforeMoveZ),actualSpeed=distanceMoved/Math.max(dt,.001);if(this.ground&&this.form>.85)this.walk=advanceGait(this.walk,distanceMoved,strideRatio(actualSpeed));else this.walk=0;poseAircraft(this.plane,this.form,this.ground?0:actualSpeed,performance.now(),this.hero.has('engine'));p.y=5*(1-this.form);this.root.rotation.y=this.heading;this.plane.visible=this.form<.58;this.plane.scale.setScalar(T.MathUtils.lerp(1,.35,T.MathUtils.smoothstep(this.form,.12,.58)));this.mech.root.visible=this.form>.38;this.mech.root.scale.setScalar(T.MathUtils.lerp(.42,1,T.MathUtils.smoothstep(this.form,.38,.9)));poseMech(this.mech,this.walk,this.ground?actualSpeed:0,this.form,this.melee.active?this.melee.angle-this.heading:target?Math.atan2(target.x-p.x,target.z-p.z)-this.heading:null,this.melee.progress);
  }
 }

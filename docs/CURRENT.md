@@ -1,15 +1,14 @@
-# Current handoff — v0.1.7
+# Current handoff — v0.1.8
 Updated 2026-12-08. Online https://mastercook777.github.io/skyfront/ ; main playable branch. Verify latest Actions before claiming deploy.
 
 ## Playable
-Default Playground (free flight, transform, stationary targets, repeatable salvo, auto melee, minimal HUD, LAB close-up inspection), START BATTLE fresh 1v1. Existing dual decks, economy, rival and match statistics unchanged.
+Default Playground (free flight, transform, stationary targets, repeatable salvo, auto melee, minimal HUD, LAB close-up inspection), START BATTLE fresh 1v1. Dual decks, economy, rival and match stats unchanged.
 
-## Latest iteration / producer feedback
-v0.1.6 was not visually accepted: screenshot and feedback describe standing robot-dog / small animal silhouette and comical walking, only marginal improvement. Corrected root cause in v0.1.7: near-extended idle stance rather than ~70° knee bend, longer legs/arms, taller pelvis, narrower shoulder/hip/feet, tapered helmet and swept aerials, calmer upper-body and calibrated stride. No flight/combat or movement-stat change. Verify actual build/deploy and phone visuals separately.
-Vanguard design reference is Macross flight + Dragonar-1 humanoid, original Japanese real robot. Read art-direction.md and vanguard-spec.md.
+## Latest iteration
+Producer screenshot of v0.1.7: visibly improved upright humanoid over v0.1.6, but bulky face and tiny steps at full stick. 60 FPS displayed in one screenshot, not a benchmark. v0.1.8 targets these issues: narrower tapered mask/jaw/cheeks, slimmer recessed eyes; continuous low-speed walk/high-speed powered run, longer stride and real accepted displacement-driven phase, coordinated arm/torso lean and rear jets. At 8m/s theoretical step cadence 5.6→2.82/s; game speed unchanged. No new button/boost gauge or gameplay change. Orange rival shares gait. See modules/locomotion.md. 
+Long-term art direction: original procedural Three.js, Macross fighter + Dragonar-1 humanoid; no external asset dependency. Read art-direction.md, vanguard-spec.md, procedural-art.md. 
 
 ## Next gate
-Producer explicitly chooses procedural Three.js art as the long-term route for light package and flexibility; do not pivot to external models. Review v0.1.7 silhouette, stance and locomotion at normal and close-up view (not yet user-verified). Next model pass: concept/proportion-first, reusable custom mesh profiles, cohesive armor and helmet, actual rendered multi-view validation, then authored procedural poses, world-space foot planting and blend transitions. See modules/procedural-art.md. Do not claim acceptance from unit tests. Warfield/formation work remains planned.
-
+Review helmet from front/three-quarter and run at full/partial stick, release and sharp turns, blocked movement, aiming/melee. Evaluate actual motion on phone. Next improve contact/stop/turn blending, weapon hardpoint alignment and single-rig transformation, then warfield scale/landmarks. No feature creep.
 ## Limitations
-Two-model transition, current coarse procedural geometry, approximate gait without terrain IK or world-space planted feet, visibility-switched weapons, no formal audio. v0.1.7 build/test step/Pages deploy succeeded (run 48090774485); real-device visual/FPS review outstanding. External models are not a required milestone. This is a docs-only decision update; playable version remains v0.1.7.
+Approximate support/contact, not full world-space planted feet, two-model transform, visual weapon swaps, no formal audio. Actual v0.1.8 visuals/device performance and latest CI need independent verification.

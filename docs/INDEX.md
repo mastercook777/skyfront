@@ -10,6 +10,7 @@ Read AGENTS.md + CURRENT.md at session start. Do NOT read this entire directory 
 | Touch, UI, camera / playground | modules/mobile.md | src/main.ts, playground.ts, style.css, sim.ts |
 | Visual identity / real robot references | modules/art-direction.md | src/vehicle.ts, mech.ts, world.ts, warfield.ts |
 | Procedural art engineering / visual QA | modules/procedural-art.md | src/mech.ts, gait.ts, vehicle.ts, world.ts, warfield.ts |
+| Locomotion / walk and powered run | modules/locomotion.md | src/gait.ts, mech.ts, main.ts, rival.ts |
 | Vanguard V1 (approved reference, head / hands / gait) | modules/vanguard-spec.md | src/mech.ts, gait.ts, vehicle.ts |
 | Signature vehicle / transformation | modules/hero-vehicle.md | src/vehicle.ts, mech.ts, main.ts, rival.ts |
 | Warfield art / scale | modules/warfield.md | src/world.ts, warfield.ts, army.ts, combat.ts, war.ts |

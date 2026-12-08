@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {legPose,hipHeight,LEG_UPPER,LEG_LOWER} from './gait';
+import {legPose,hipHeight,gaitProfile,strideRatio,LEG_UPPER,LEG_LOWER} from './gait';
 const mat=(color:number,metalness=.22,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
 const blue=mat(0x277eae),orange=mat(0xb9603b),ivory=mat(0xe2e7e5),dark=mat(0x283640,.35),steel=mat(0x65727c,.5,.43),gold=mat(0xd6a658,.3),glass=mat(0x193745,.5,.23);
 const blueEye=new T.MeshBasicMaterial({color:0x9defff}),orangeEye=new T.MeshBasicMaterial({color:0xffd088}),bladeBlue=new T.MeshBasicMaterial({color:0xc7f8ff}),bladeOrange=new T.MeshBasicMaterial({color:0xffc38b});
@@ -19,21 +19,23 @@ function visorPlate(parent:T.Group,pts:number[][],depth:number,m:T.Material,z:nu
  const s=new T.Shape();pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath();return mesh(parent,new T.ExtrudeGeometry(s,{depth,bevelEnabled:false}),m,0,0,z);
 }
 function headRig(body:T.Group,team:T.Material,eye:T.Material){
- const neck=cylinder(body,.16,.34,steel,0,1.53,.01),head=pivot(body,0,1.75,.015);head.scale.set(.88,1.03,.93);
- shell(head,[[-.23,.25,.30,-.045],[.015,.36,.35,-.035],[.30,.40,.35,-.065],[.46,.34,.31,-.09],[.57,.19,.22,-.11]],ivory);
+ const neck=cylinder(body,.16,.34,steel,0,1.53,.01),head=pivot(body,0,1.75,.015);head.scale.set(.86,1.03,.91);
+ shell(head,[[-.25,.145,.225,-.025],[-.10,.25,.285,-.045],[.06,.315,.30,-.05],[.30,.365,.335,-.075],[.46,.315,.30,-.10],[.57,.18,.21,-.13]],ivory);
  // A swept fighter-pilot helmet, not a flat box or a copied Dragonar crown.
- shell(head,[[.235,.43,.39,.025],[.36,.40,.35,-.01],[.54,.23,.26,-.065]],team);
- visorPlate(head,[[-.35,.21],[-.27,.31],[.27,.31],[.35,.21],[.23,.055],[-.23,.055]],.045,glass,.37);
+ shell(head,[[.23,.395,.355,.01],[.345,.375,.325,-.015],[.54,.205,.235,-.08]],team);
+ visorPlate(head,[[-.335,.20],[-.27,.26],[.27,.26],[.335,.20],[.21,.09],[-.21,.09]],.025,glass,.345);
  for(const s of [-1,1]){
-  visorPlate(head,[[s*.047,.205],[s*.282,.245],[s*.245,.125],[s*.047,.13]],.018,eye,.421);
-  const cheek=shell(head,[[-.23,.075,.12,.03],[-.04,.13,.19,.05],[.14,.14,.18,.01]],ivory,s*.27,0,.205);cheek.rotation.z=-s*.12;
-  const sensor=cylinder(head,.135,.10,steel,s*.41,.11,-.065);sensor.rotation.z=Math.PI/2;
-  const ear=shell(head,[[.05,.09,.16,0],[.26,.10,.17,-.035],[.40,.07,.10,-.08]],team,s*.40,0,-.06);ear.rotation.z=s*.12;
+  visorPlate(head,[[s*.052,.181],[s*.265,.219],[s*.23,.143],[s*.052,.135]],.013,eye,.376);
+  const cheek=shell(head,[[-.18,.043,.072,0],[-.035,.079,.11,.015],[.145,.096,.12,-.025]],ivory,s*.245,0,.19);cheek.rotation.z=-s*.12;
+  const sensor=cylinder(head,.135,.10,steel,s*.375,.11,-.075);sensor.rotation.z=Math.PI/2;
+  const ear=shell(head,[[.05,.09,.16,0],[.26,.10,.17,-.035],[.40,.07,.10,-.08]],team,s*.365,0,-.09);ear.rotation.z=s*.12;
   // Short rear-swept paired aerials instead of the signature long yellow V-fin.
   const antenna=shell(head,[[0,.065,.085,0],[.23,.047,.060,-.045],[.52,.016,.024,-.13]],ivory,s*.34,.31,-.19);antenna.rotation.x=-.40;antenna.rotation.z=-s*.32;const rootFin=b(head,.10,.15,.11,team,s*.36,.37,-.20);rootFin.rotation.z=-s*.32;
  }
- visorPlate(head,[[-.18,.05],[0,.10],[.18,.05],[.14,-.18],[0,-.26],[-.14,-.18]],.065,ivory,.37);
- b(head,.11,.13,.065,steel,0,-.17,.45);b(head,.095,.10,.035,gold,0,.365,.34);
+ // Tapered faceplate, recessed jaw, no protruding muzzle or rounded cheeks.
+ visorPlate(head,[[-.145,.08],[0,.12],[.145,.08],[.105,-.135],[0,-.215],[-.105,-.135]],.035,ivory,.29);
+ visorPlate(head,[[-.07,.055],[.07,.055],[.05,-.095],[0,-.15],[-.05,-.095]],.016,steel,.328);
+ b(head,.065,.045,.022,dark,0,-.145,.335);b(head,.07,.09,.025,gold,0,.365,.32);
  return head;
 }
 function handRig(wrist:T.Group,side:number){
@@ -61,7 +63,8 @@ export function createMech(enemy=false){
  visorPlate(body,[[-.17,1.12],[.17,1.12],[.12,.78],[0,.66],[-.12,.78]],.09,steel,.51);
  for(const s of [-1,1]){const intake=b(body,.32,.13,.09,glass,s*.37,1.04,.55);intake.rotation.z=s*.20;const trim=b(body,.25,.055,.035,gold,s*.37,1.13,.59);trim.rotation.z=s*.20;}
  const head=headRig(body,team,eye);
- const legs:T.Group[]=[],knees:T.Group[]=[],feet:T.Group[]=[],arms:T.Group[]=[],elbows:T.Group[]=[],hands:T.Group[]=[],wings:T.Group[]=[];
+ const legs:T.Group[]=[],knees:T.Group[]=[],feet:T.Group[]=[],arms:T.Group[]=[],elbows:T.Group[]=[],hands:T.Group[]=[],wings:T.Group[]=[],runJets:T.Mesh[]=[];
+ const jetGeo=new T.ConeGeometry(.16,1.0,8),jetMat=new T.MeshBasicMaterial({color:enemy?0xffbe80:0xa0eaff,transparent:true,opacity:.73,depthWrite:false});
  for(const s of [-1,1]){
   const hip=pivot(pelvis,s*.40,0,0);legs.push(hip);
   cylinder(hip,.22,.30,steel,0,-.15,0).rotation.z=Math.PI/2;
@@ -93,6 +96,8 @@ export function createMech(enemy=false){
   b(wing,.12,.86,.40,ivory,s*.34,-.13,-.04);
   const engine=shell(body,[[-.05,.27,.29,0],[.34,.30,.32,0],[1.14,.25,.29,0]],dark,s*.46,.16,-.58);
   const exhaust=cylinder(body,.23,.16,steel,s*.46,.13,-.58);b(body,.26,.05,.26,eye,s*.46,.025,-.58);
+  const port=cylinder(body,.19,.24,steel,s*.46,.36,-.91);port.rotation.x=Math.PI/2;
+  const jet=mesh(body,jetGeo,jetMat,s*.46,.36,-1.55);jet.rotation.x=-Math.PI/2;jet.castShadow=false;jet.receiveShadow=false;jet.visible=false;runJets.push(jet);
  }
  // Weapons are held by a real wrist/hand; idle/close-combat rifle stows on backpack.
  const gun=rifle(hands[1],team),stowedGun=rifle(body,team);stowedGun.position.set(.91,.70,-.68);stowedGun.rotation.z=-.22;
@@ -100,21 +105,23 @@ export function createMech(enemy=false){
  const edge=shell(blade,[[-2.36,.015,.022,0],[-2.12,.10,.055,0],[-.29,.10,.055,0]],enemy?bladeOrange:bladeBlue);b(blade,.055,1.77,.07,ivory,0,-1.19,0);blade.visible=false;
  const hilt=b(body,.19,.58,.21,steel,-.75,.33,-.47);hilt.rotation.z=.35;
  gun.visible=false;
- return {root,pelvis,body,head,legs,knees,feet,arms,elbows,hands,wings,gun,stowedGun,blade,hilt};
+ return {root,pelvis,body,head,legs,knees,feet,arms,elbows,hands,wings,gun,stowedGun,blade,hilt,runJets};
 }
-export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:number,transform:number,aim:number|null,melee=-1){
- const stride=T.MathUtils.smoothstep(speed,.2,7.5),fold=1-transform;
+export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:number,transform:number,aim:number|null,melee=-1,maxSpeed=8){
+ const stride=strideRatio(speed,maxSpeed),run=gaitProfile(stride).run,fold=1-transform;
  const heading=aim===null?0:Math.atan2(Math.sin(aim),Math.cos(aim));
  const attack=melee>=0&&transform>.95,shoot=aim!==null&&!attack&&transform>.90;
  const hipY=hipHeight(stride,phase,fold);
  m.pelvis.position.set(0,hipY,0);m.pelvis.rotation.y=heading*(.86-.66*stride)+Math.sin(phase)*.035*stride;m.pelvis.rotation.z=Math.sin(phase)*.016*stride;
- m.body.rotation.set(.015+.13*stride+fold*.35,heading-m.pelvis.rotation.y-Math.sin(phase)*.065*stride,-Math.sin(phase)*.020*stride);
- m.head.rotation.set(-.015-.08*stride,heading*.035,-m.pelvis.rotation.z*.6);
+ m.body.rotation.set(.015+.10*stride+.20*run+fold*.35,heading-m.pelvis.rotation.y-Math.sin(phase)*(.05+.06*run)*stride,-Math.sin(phase)*.015*stride);
+ m.head.rotation.set(-.015-.08*stride-.16*run,heading*.035,-m.pelvis.rotation.z*.6);
  for(let i=0;i<2;i++){
   const s=i===0?-1:1,g=legPose(phase,stride,hipY,s),swing=Math.sin(phase+i*Math.PI);
   m.legs[i].rotation.set(g.hip-fold*.58,0,s*.022);m.knees[i].rotation.x=g.knee+fold*.50;m.feet[i].rotation.x=g.ankle+fold*.08;
-  m.arms[i].rotation.set(-.055+swing*.40*stride,0,-s*(.065+fold*.55));m.elbows[i].rotation.set(-.12-.38*stride-Math.max(0,-swing)*.12*stride,0,0);m.hands[i].rotation.set(0,0,0);
-  m.wings[i].rotation.set(fold*.65,0,-s*(.40+fold*.58));
+  const swingArm=g.z*(.44+.15*run);
+  m.arms[i].rotation.set(-.055+swingArm+.10*run,0,-s*(.065+fold*.55+.07*run));m.elbows[i].rotation.set(-.12-.32*stride-.36*run-Math.max(0,-swingArm)*.17,0,0);m.hands[i].rotation.set(0,0,0);
+  m.wings[i].rotation.set(fold*.65+run*.14,0,-s*(.40+fold*.58+run*.10));
+  const jet=m.runJets[i];jet.visible=transform>.95&&run>.58;jet.scale.set(1,.45+run*.85+Math.cos(phase+i)*.10,1);
  }
  m.gun.visible=shoot;m.stowedGun.visible=!shoot;m.blade.visible=attack;m.hilt.visible=!attack;
  if(shoot){

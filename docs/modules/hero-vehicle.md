@@ -6,3 +6,5 @@ Art direction approved: see art-direction.md for Gundam/Macross/Dragonar/Full Me
 Vanguard design now has its own vanguard-spec.md. v0.1.6 rebuilds humanoid rig with tapered armor, angular helmet, visible hands, rifle and hand-held blade, pelvis/elbow/ankle articulation and visual 2-link stance/swing gait. Playground LAB inspection view. Shared orange variant. Current weapon draw/stow and transform are visibility/pose approximations, not one continuous mechanism.
 
 v0.1.6 screenshot rejected by producer (animal-like proportions and gait). v0.1.7 raises pelvis and lengthens limbs, corrects idle knee flexion, narrows masses, revises helmet/aerials and calibrates gait. Need real visual review; producer explicitly rejects external asset pivot. Use concept-first procedural mesh/rig and animation workflow instead of indefinite minor geometry tweaking. See procedural-art.md.
+
+v0.1.8 improves face geometry and distance-driven walk/run with visual jets. Read locomotion.md for reference and acceptance. Producer prefers procedural art and confirmed v0.1.7 improved proportions, not final face/motion approval.
