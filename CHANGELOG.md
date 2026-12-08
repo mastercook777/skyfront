@@ -2,7 +2,7 @@
 
 ## v0.1.7 — Vanguard proportion correction
 - Producer rejected v0.1.6 silhouette and gait (standing robot-dog impression). Corrected excessive ~70° idle knee bend to ~18°, lengthened thighs/shins and arms, raised pelvis, narrowed shoulder/hip/foot masses, tapered helmet and swept aerials, more continuous light armor. Reduce idle elbow bend, torso bob and lateral tilt; calibrate stride length/rate to movement, lower swing-foot lift and add toe roll. No game movement, balance or flight change.
-- Tests now assert upright idle, near-ground ankle across speeds and stance speed. Still procedural; no visual sign-off. If this silhouette pass fails producer review, stop iterating tiny geometry adjustments and use an approved original concept sheet and rigged asset workflow instead.
+- Tests now assert upright idle, near-ground ankle across speeds and stance speed. Still procedural; no visual sign-off. If this silhouette pass fails producer review, change procedural mesh/rig technique rather than iterating tiny geometry adjustments. Producer later explicitly chose procedural art as long-term direction (see procedural-art.md); no external model dependency.
 
 ## v0.1.6 — Vanguard V1: Helmet, Hands & Motion
 - Lock Vanguard reference direction in vanguard-spec.md (Macross flight, Dragonar-1 humanoid, original helmet). Rebuild humanoid with faceted armor, distinct head/brow/paired sensors/face/neck, separate hands/wrists/fingers, held rifle and melee blade, stowed equipment. Same orange variant; small aircraft accents.

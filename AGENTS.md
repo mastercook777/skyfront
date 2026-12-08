@@ -9,7 +9,7 @@ At the start of every session read docs/CURRENT.md and docs/INDEX.md. Read only 
 ## Engineering
 - Use Three.js, TypeScript, Vite and HTML/CSS; keep simulation independent of rendering and input.
 - Prefer fixed-step simulation, deterministic seeded AI where practical, data-driven balance, reusable units and effects, and a shared keyboard/touch action interface.
-- Begin with original stylized procedural models; no copied game assets. Plan for GLB assets later.
+- Procedural art is a long-term product/engineering choice, not a temporary placeholder. Generate original meshes, materials, rigid articulated rigs and animations in Three.js/TypeScript; do not switch to external model packs, AI 3D assets or GLB dependency to compensate for weak art direction without explicit producer approval. Read docs/modules/procedural-art.md for art engineering and validation.
 - Keep mobile frame time and legibility in mind; pool projectiles and effects, use instancing for repeated objects when useful.
 - Battle Lab must expose live parameters, spawning, health, range and path overlays, and reset. No debug features in normal matches unless explicitly enabled.
 - Show version and build identifier on screen. Avoid secrets in client assets or git history.

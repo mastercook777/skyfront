@@ -9,7 +9,7 @@ v0.1.6 was not visually accepted: screenshot and feedback describe standing robo
 Vanguard design reference is Macross flight + Dragonar-1 humanoid, original Japanese real robot. Read art-direction.md and vanguard-spec.md.
 
 ## Next gate
-User review silhouette, stance and locomotion at normal and close-up view. If still not convincing, stop incremental procedural geometry tuning: establish an approved original front/side/three-quarter concept and rigged asset workflow (GLB, authored animations). Do not claim acceptance from unit tests. Warfield/formation work can proceed after hero direction confirmed; no feature creep.
+Producer explicitly chooses procedural Three.js art as the long-term route for light package and flexibility; do not pivot to external models. Review v0.1.7 silhouette, stance and locomotion at normal and close-up view (not yet user-verified). Next model pass: concept/proportion-first, reusable custom mesh profiles, cohesive armor and helmet, actual rendered multi-view validation, then authored procedural poses, world-space foot planting and blend transitions. See modules/procedural-art.md. Do not claim acceptance from unit tests. Warfield/formation work remains planned.
 
 ## Limitations
-Two-model transition, procedural geometry, approximate gait without terrain IK or world-space planted feet, visibility-switched weapons, no formal audio/GLB assets. Real-device visual/FPS review outstanding for v0.1.7.
+Two-model transition, current coarse procedural geometry, approximate gait without terrain IK or world-space planted feet, visibility-switched weapons, no formal audio. v0.1.7 build/test step/Pages deploy succeeded (run 48090774485); real-device visual/FPS review outstanding. External models are not a required milestone. This is a docs-only decision update; playable version remains v0.1.7.

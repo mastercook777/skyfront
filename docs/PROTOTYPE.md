@@ -6,3 +6,5 @@ Current version, next task and known issues: [CURRENT](CURRENT.md). Topic routin
 Current experience priority: signature transforming vehicle and a visually rich miniature warfield, before new gameplay systems. Default free-flight Playground provides frictionless art/handling/effects testing; match starts explicitly.
 
 Art direction: Japanese real robot, grounded military engineering with mecha romance (including automatic close combat). References and exclusions in modules/art-direction.md. Melee-specialized heroes are a future roster direction, not a new control scheme.
+
+Technical/art pillar: lightweight, original procedurally generated Three.js art with code-authored rig and motion. High fidelity is welcome when justified by actual screen size and device performance. External model assets are not the default or required fallback.

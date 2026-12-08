@@ -8,3 +8,5 @@ Do not copy silhouettes, proprietary assets, logos, names or distinctive equipme
 Acceptance: clear aircraft/mech silhouettes at actual phone zoom, visible correspondence between parts, recognizable weapons and attack poses, both ranged/missile and close combat have distinct rhythm, no IP imitation. Start future model/art tasks by reading this module; gather visual references specific to the task when useful. Current procedural prototypes are not final design.
 
 Vanguard-specific approved reference: Macross flight, Dragonar-1 humanoid silhouette and helmet character. Head, hands and articulated athletic motion are signature elements, not optional details. See vanguard-spec.md before modeling; retain original helmet/crown/palette. Official reference art is not included in game assets.
+
+Production constraint: preserve original code-generated art as a deliberate product strength; improve art quality through modeling, shading, proportion, rigging and validation, not importing models. See procedural-art.md. Lightweight distribution is distinct from GPU/frame-time cost.
