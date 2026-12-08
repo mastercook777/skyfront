@@ -15,3 +15,6 @@ Athletic, agile military machine, not human bouncy motion or rigid alternating l
 
 ## Review
 Playground default plus LAB close-up inspection, front/three-quarter. Assess head silhouette, hand visibility, grounded stance, moving/aiming/slashing, transition to flight, ordinary mobile-scale clarity. Current procedural geometry is the first concrete design prototype, not final asset; no art sign-off until actual footage/device review.
+
+## v0.1.6 rejection / v0.1.7 silhouette gate
+Producer's actual phone screenshot and motion feedback: upright robot-dog / small animal impression, insufficient improvement. Do not accept on feature checklist. Avoid squat silhouette: nearly straight support legs in idle, longer thighs/shins and arms, visually modest head and feet, restrained shoulder volumes and contiguous armor, distinct heroic helmet (not animal ears), natural purposeful gait. v0.1.7 corrects standing knee angle and proportions; check both silhouette and video. If this targeted pass remains unsuccessful, use an original approved concept sheet and rigged asset rather than continuing tiny block geometry adjustments. Do not copy IP.

@@ -4,3 +4,5 @@ Producer priority: a transforming fighter that feels compelling to operate immed
 Art direction approved: see art-direction.md for Gundam/Macross/Dragonar/Full Metal Panic references and explicit exclusions. v0.1.5 Vanguard has a deployable forearm blade for automatic close combat; ranged/airlift identity remains. Future distinct close-combat chassis, mechanically plausible stowed weapons and different attack profiles; no forced movement.
 
 Vanguard design now has its own vanguard-spec.md. v0.1.6 rebuilds humanoid rig with tapered armor, angular helmet, visible hands, rifle and hand-held blade, pelvis/elbow/ankle articulation and visual 2-link stance/swing gait. Playground LAB inspection view. Shared orange variant. Current weapon draw/stow and transform are visibility/pose approximations, not one continuous mechanism.
+
+v0.1.6 screenshot rejected by producer (animal-like proportions and gait). v0.1.7 raises pelvis and lengthens limbs, corrects idle knee flexion, narrows masses, revises helmet/aerials and calibrates gait. Need real visual review; if still off, switch to concept-first rigged asset workflow instead of indefinite procedural tweaking.

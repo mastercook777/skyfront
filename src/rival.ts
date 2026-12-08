@@ -2,6 +2,7 @@ import * as T from 'three';
 import {aircraft} from './world';
 import {poseAircraft} from './vehicle';
 import {createMech,poseMech} from './mech';
+import {STEP_RATE} from './gait';
 import {deck,model,type Card,type Soldier} from './army';
 import {Hero} from './hero';
 import {Melee} from './melee';
@@ -32,7 +33,7 @@ export class Rival{
   const p=this.root.position;let target={x:tx,z:tz};if(this.ground){const wp=waypoint(this.nav,p.x,p.z,tx,tz,dt);if(!wp)return;target=wp;}
   const dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz);if(d<.2)return;const speed=this.ground?8:18*(this.hero.has('engine')?1.2:1),v=Math.min(d,speed*dt);
   const next=this.ground?safeStep(p.x,p.z,dx/d*v,dz/d*v):{x:p.x+dx/d*v,z:p.z+dz/d*v};p.x=next.x;p.z=next.z;
-  const angle=Math.atan2(dx,dz);this.heading+=Math.atan2(Math.sin(angle-this.heading),Math.cos(angle-this.heading))*(1-Math.exp(-10*dt));this.walk+=v*2.45;
+  const angle=Math.atan2(dx,dz);this.heading+=Math.atan2(Math.sin(angle-this.heading),Math.cos(angle-this.heading))*(1-Math.exp(-10*dt));if(this.ground)this.walk+=v*STEP_RATE;
  }
  private drop(combat:Combat){
   const p=this.root.position;let n=0;for(const c of this.cargo){const z=p.z+(n%2)*1.3,x=p.x+(n-1)*1.2;const valid=walkable(x,z);if(combat.spawnUnit(c,valid?x:p.x,valid?z:p.z,this.lane,4,this.hero.has('shield')))n++;else break;}
