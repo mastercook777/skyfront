@@ -207,7 +207,7 @@ function frame(now:number){
  const target=combat.update(dt,pilot.x,pilot.z,ground&&form>.95,config.damage*(hero.has('pierce')?1.3:1),config.range,army.units,hero.has('twin'),match);
  match.update(dt,territory.blue,territory.orange);
  const time=Math.ceil(MATCH_SECONDS-match.elapsed);el('matchTime').textContent=Math.floor(time/60)+':'+String(time%60).padStart(2,'0');el('blueHp').textContent=Math.ceil(match.blue/HQ_HP*100)+'%';el('orangeHp').textContent=Math.ceil(match.orange/HQ_HP*100)+'%';el('blueBar').style.width=match.blue/HQ_HP*100+'%';el('orangeBar').style.width=match.orange/HQ_HP*100+'%';
- if(match.outcome!=='playing'){clearInput();el('matchResult').textContent=match.outcome.toUpperCase();el('matchSummary').textContent='HQ '+Math.ceil(match.blue)+' / '+Math.ceil(match.orange)+' · Outposts '+territory.blue+' / '+territory.orange+' · LV '+hero.level+' · Kills '+combat.kills;el('matchEnd').hidden=false;}
+ const outcome=String(match.outcome);if(outcome!=='playing'){clearInput();el('matchResult').textContent=outcome.toUpperCase();el('matchSummary').textContent='HQ '+Math.ceil(match.blue)+' / '+Math.ceil(match.orange)+' · Outposts '+territory.blue+' / '+territory.orange+' · LV '+hero.level+' · Kills '+combat.kills;el('matchEnd').hidden=false;}
  hero.update(dt,combat.kills,army.deployed,territory.posts.filter(p=>p.owner==='blue').map(p=>p.name),combat.hp>0);renderHero();
  const aim=target?Math.atan2(target.root.position.x-pilot.x,target.root.position.z-pilot.z)-pilot.heading:null;
  poseMech(mech,walk,speed,eased,aim);
