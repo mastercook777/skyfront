@@ -14,10 +14,10 @@ Read docs/PROTOTYPE.md before implementation. Prioritize a playable flight/trans
 - Battle Lab must expose live parameters, spawning, health, range and path overlays, and reset. No debug features in normal matches unless explicitly enabled.
 - Show version and build identifier on screen. Avoid secrets in client assets or git history.
 
-## Workflow
-- Read README, this file, prototype brief, and changelog before each iteration. Record scope and acceptance criteria before implementation.
-- Use small branches and PRs for unverified changes; merge tested changes to main for the stable playable build. Never force-push.
-- Run build, unit tests, and browser smoke tests (desktop and landscape mobile viewport) before calling a build verified. Record actual results and any unavailable checks; never invent screenshots or test results.
-- Review actual rendered frames and interaction when possible; player feel requires human playtesting.
-- Update CHANGELOG.md with meaningful changes, checks and known limitations.
-- Configure GitHub Pages deployment from main through Actions once a runnable build exists; verify the actual URL and version after deployment.
+## Workflow — rapid prototype mode
+- Prioritize playable iterations and producer feedback. Read the project brief and relevant code; avoid excessive planning documents.
+- Routine features, visual tuning and bug fixes may be committed directly to main. Use branches/PRs only for risky refactors, destructive changes or experiments that could disrupt the playable build. Never force-push.
+- Main CI runs dependency install and TypeScript/Vite build, then deploys on success. Keep fast unit tests advisory; full browser tests are manual, useful for milestones and regressions but never a routine release gate.
+- Be explicit about checks actually performed and known limitations. Do not claim a successful deployment or visual test without evidence.
+- Keep changelog concise and update visible version for meaningful playable iterations.
+- Human playtest is the main product gate during prototyping. Reintroduce stricter release checks when the core loop is validated or the project enters public release preparation.
