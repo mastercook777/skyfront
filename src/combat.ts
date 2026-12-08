@@ -14,18 +14,18 @@ const blastGeo=new T.IcosahedronGeometry(1,0);
 const blastMat=new T.MeshBasicMaterial({color:0xffa449,transparent:true,opacity:.85,depthWrite:false});
 type Effect={obj:T.Mesh;age:number;life:number;blast:boolean};
 export class Combat {
- enemies:Enemy[]=[];effects:Effect[]=[];hp=100;maxHp=100;kills=0;cd=0;hit=0;enemyCredits=80;reinforceClock=10;reinforcements=0;
+ enemies:Enemy[]=[];effects:Effect[]=[];hp=100;maxHp=100;kills=0;cd=0;hit=0;enemyCredits=80;reinforceClock=10;reinforcements=0;blueDefense=0;orangeDefense=0;
  constructor(private scene:T.Scene){}
  spawn(x:number,z:number,phase=0,goalX=x,goalZ=z,assault=false){
   if(this.enemies.length>=20)return;
   const root=tank(true);root.position.set(x,0,z);root.rotation.y=Math.PI/2;
   const background=new T.Mesh(barGeo,barBg),bar=new T.Mesh(barGeo,barFg);
   background.scale.x=2.2;background.position.set(0,2.2,0);bar.scale.x=2.1;bar.position.set(0,2.25,0);root.add(background,bar);
-  const e={root,hp:60,homeX:goalX,homeZ:goalZ,phase,lane:goalZ,assault,cd:.7,bar,heading:Math.PI/2,nav:navigator()};this.enemies.push(e);this.scene.add(root);
+  const e={root,hp:60,homeX:goalX,homeZ:goalZ,phase,lane:z,assault,cd:.7,bar,heading:Math.PI/2,nav:navigator()};this.enemies.push(e);this.scene.add(root);
  }
  remove(e:Enemy){this.scene.remove(e.root);e.root.traverse(o=>{if(o instanceof T.Mesh&&o.geometry!==barGeo)o.geometry.dispose()});}
  clear(){for(const e of this.enemies)this.remove(e);this.enemies=[];for(const f of this.effects)this.scene.remove(f.obj);this.effects=[];}
- reset(){this.clear();this.hp=100;this.maxHp=100;this.kills=0;this.cd=0;this.hit=0;this.enemyCredits=80;this.reinforceClock=10;this.reinforcements=0;for(const [i,z] of LANES.entries())this.spawn(HQ_X-17,z,i,POST_X+3.8,z);}
+ reset(){this.clear();this.hp=100;this.maxHp=100;this.kills=0;this.cd=0;this.hit=0;this.enemyCredits=80;this.reinforceClock=10;this.reinforcements=0;this.blueDefense=this.orangeDefense=0;for(const [i,z] of LANES.entries())this.spawn(HQ_X-17,z,i,POST_X+3.8,z);}
  reinforce(dt:number,territory:Territory){
   for(const e of this.enemies){if(!e.assault&&territory.owner(e.lane)==='orange'&&this.enemies.some(other=>other!==e&&!other.assault&&other.lane===e.lane)){e.assault=true;e.homeX=-HQ_X+6;e.homeZ=0;}}
   this.enemyCredits=Math.min(500,this.enemyCredits+(4+territory.orange*2)*dt);this.reinforceClock=Math.max(0,this.reinforceClock-dt);
@@ -58,6 +58,18 @@ export class Combat {
    e.bar.scale.x=2.1*Math.max(0,e.hp/60);
    e.cd=Math.max(0,e.cd-dt);
    if(engaging&&e.cd===0){e.cd=1.25;this.shot(p.clone().add(new T.Vector3(0,1.3,0)),new T.Vector3(aimX,1.7,aimZ),true);if(baseTarget){match?.damage('blue',9);}else if(victim){const absorb=Math.min(victim.shield,9);victim.shield-=absorb;victim.hp=Math.max(0,victim.hp-(9-absorb));}else{this.hp=Math.max(0,this.hp-6);this.hit=.18;}}
+  }
+  // Both HQs defend themselves against nearby ground threats.
+  if(match){
+   this.blueDefense=Math.max(0,this.blueDefense-dt);this.orangeDefense=Math.max(0,this.orangeDefense-dt);
+   const enemy=this.nearest(-HQ_X,0,16);
+   if(match.blue>0&&enemy&&this.blueDefense===0){this.blueDefense=.85;this.shot(new T.Vector3(-HQ_X,4.7,0),enemy.root.position.clone().add(new T.Vector3(0,1,0)));this.damageEnemy(enemy,10);}
+   const ally=friends.filter(u=>u.hp>0&&u.fall===0&&Math.hypot(u.root.position.x-HQ_X,u.root.position.z)<19).sort((a,b)=>Math.hypot(a.root.position.x-HQ_X,a.root.position.z)-Math.hypot(b.root.position.x-HQ_X,b.root.position.z))[0];
+   const heroDistance=ground&&this.hp>0?Math.hypot(x-HQ_X,z):Infinity,allyDistance=ally?Math.hypot(ally.root.position.x-HQ_X,ally.root.position.z):Infinity;
+   if(match.orange>0&&Math.min(heroDistance,allyDistance)<19&&this.orangeDefense===0){this.orangeDefense=.85;
+    if(ally&&allyDistance<heroDistance){this.shot(new T.Vector3(HQ_X,4.7,0),ally.root.position.clone().add(new T.Vector3(0,1,0)),true);const absorb=Math.min(ally.shield,10);ally.shield-=absorb;ally.hp=Math.max(0,ally.hp-(10-absorb));}
+    else{this.shot(new T.Vector3(HQ_X,4.7,0),new T.Vector3(x,2, z),true);this.hp=Math.max(0,this.hp-10);this.hit=.18;}
+   }
   }
   this.effects=this.effects.filter(f=>{f.age+=dt;if(f.age>=f.life){this.scene.remove(f.obj);return false;}if(f.blast)f.obj.scale.multiplyScalar(1+dt*4);return true;});
   return target&&target.hp>0?target:null;
