@@ -5,3 +5,5 @@ Playground uses the same combat FX and ground auto-fire with stationary nonattac
 
 ## Automatic melee (v0.1.5)
 Shared Melee class (melee.ts), independent per hero; provisional Vanguard profile range 3.8m/hit 4.25m, 0.23s windup/0.72s cycle, 34 damage single target. Only fully grounded and valid grounded target. Blocks ranged fire throughout swing, rechecks reach and life at strike, cancels on takeoff/death; no forced pursuit/teleport, no extra buttons. Same system for orange hero; no melee HQ attack. Mech deploys forearm blade, swing pose, arc/sparks. Playground targets support testing. Future profiles for melee-focused heroes can tune range, damage, timing and behavior; no new cards or dedicated hero implemented yet.
+
+v0.1.6 blade presentation changes from forearm blade to hand-held blade, rifle stows when slashing; attack timing, damage and target rules unchanged. Ranged effects still use original approximate muzzle coordinates; align actual hardpoints in later pass.

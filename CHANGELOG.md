@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.6 — Vanguard V1: Helmet, Hands & Motion
+- Lock Vanguard reference direction in vanguard-spec.md (Macross flight, Dragonar-1 humanoid, original helmet). Rebuild humanoid with faceted armor, distinct head/brow/paired sensors/face/neck, separate hands/wrists/fingers, held rifle and melee blade, stowed equipment. Same orange variant; small aircraft accents.
+- Articulated pelvis/torso/elbows/ankles and analytical two-link stance/swing gait, asymmetric idle stance, counter-rotation, melee body twist, aiming pose; rival gait uses actual movement speed. No simulation or attack-stat change. Current weapon visibility switches and two-model transform remain.
+- Optional Playground LAB inspection camera follows front three-quarter view; no extra normal HUD. Add gait tests and browser test definition. Actual phone visual test pending.
+
 ## v0.1.5 — Real Robot direction / Close Combat I
 - Establish the Japanese real-robot art direction with Gundam, Macross, Metal Armor Dragonar and Full Metal Panic as distinct reference axes; original designs only, not Transformer-style mechanical creatures. Record reference URLs and anti-goals in art-direction.md.
 - Both heroes automatically switch to single-target forearm energy-blade melee when a grounded opponent is within 3.8m. Shared prototype profile: 0.23s windup, 0.72s whole cycle, 34 damage, 4.25m hit tolerance. Hit rechecks range/alive, cancels when airborne; no automatic chasing or extra button. Ranged fire suppressed during swing. Blade, swing pose, colored arc and hit sparks. Playground can test using stationary targets.

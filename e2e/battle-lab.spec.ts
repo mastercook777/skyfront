@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 test('field loads and controls are usable',async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('/');await page.locator('#startBattle').click();await expect(page.locator('#viewport canvas')).toBeVisible();await expect(page.locator('#version')).toHaveText('v0.1.5');
+ await page.goto('/');await page.locator('#startBattle').click();await expect(page.locator('#viewport canvas')).toBeVisible();await expect(page.locator('#version')).toHaveText('v0.1.6');
  await expect(page.locator('#fps')).not.toHaveText('--',{timeout:15000});
  await expect(page.locator('#heroLevel')).toBeVisible();await expect(page.locator('#heroXpText')).toBeVisible();
  await expect.poll(async()=>Number((await page.locator('#heroXpText').textContent())?.split(' / ')[0]),{timeout:12000}).toBeGreaterThan(0);
@@ -23,3 +23,5 @@ test('dispatch and rival HUD are available',async({page},info)=>{await page.goto
 test('minimap and illustrated level-up choices',async({page})=>{await page.goto('/');await page.locator('#startBattle').click();await expect(page.locator('#minimap')).toBeVisible();await page.locator('#lab').click();await page.locator('#heroDebug').click();await expect(page.locator('#choiceCards .abilityArt svg')).toHaveCount(3);await page.locator('#choiceCards button').first().click();await expect(page.locator('#heroLevel')).toHaveText('LV 2');});
 
 test('free flight is the default and match starts fresh',async({page})=>{await page.goto('/');await expect(page.locator('#game')).toHaveAttribute('data-session','playground');await expect(page.locator('#practiceHud')).toBeVisible();await expect(page.locator('#armyHud')).toBeHidden();await expect(page.locator('#frontline')).toBeHidden();await expect(page.locator('#practiceSalvo')).toBeVisible();await page.locator('#practiceSalvo').click();await expect(page.locator('#practiceNotice')).toContainText('LOCKS');await page.locator('#startBattle').click();await expect(page.locator('#game')).toHaveAttribute('data-session','match');await expect(page.locator('#armyHud')).toBeVisible();await expect(page.locator('#heroLevel')).toHaveText('LV 1');await expect(page.locator('#practiceHud')).toBeHidden();await page.locator('#startBattle').click();await expect(page.locator('#game')).toHaveAttribute('data-session','playground');});
+
+test('playground inspection toggles without beginning battle',async({page})=>{await page.goto('/');await page.locator('#lab').click();await page.locator('#inspectMech').check();await expect(page.locator('#panel')).toBeHidden();await expect(page.locator('#game')).toHaveAttribute('data-session','playground');await page.locator('#lab').click();await page.locator('#inspectMech').uncheck();});

@@ -10,7 +10,7 @@ export function createAircraft(enemy=false){
  const g=new T.Group(),team=enemy?orange:blue,light=enemy?hot:glow,wings:T.Group[]=[],fins:T.Group[]=[],plumes:T.Mesh[]=[],pods:T.Group[]=[];
  const nose=new T.Group();nose.position.z=1.05;g.add(nose);
  plate(nose,[[-.71,-.65],[.71,-.65],[.49,1.12],[0,2.13],[-.49,1.12]],.43,ivory,.28);
- plate(nose,[[-.34,.52],[.34,.52],[.23,1.38],[0,2.13],[-.23,1.38]],.08,team,.34);
+ plate(nose,[[-.34,.52],[.34,.52],[.23,1.38],[0,2.13],[-.23,1.38]],.08,team,.34);box(nose,.12,.045,.42,trim,0,.39,1.29);
  plate(g,[[-.73,1.25],[.73,1.25],[.94,-.65],[.72,-2.2],[-.72,-2.2],[-.94,-.65]],.64,dark,.27);
  plate(g,[[-.64,1.12],[.64,1.12],[.72,-.3],[.48,-1.73],[-.48,-1.73],[-.72,-.3]],.25,ivory,.53);
  const canopy=part(g,new T.SphereGeometry(.69,10,5),glass,0,.51,.85);canopy.scale.set(.76,.53,1.55);
@@ -20,7 +20,7 @@ export function createAircraft(enemy=false){
   plate(wing,[[0,.83],[s*.67,.57],[s*2.38,-.75],[s*2.52,-1.45],[s*.68,-1.22],[0,-.83]],.20,ivory,.10);
   plate(wing,[[s*.28,.43],[s*.69,.33],[s*2.41,-.86],[s*2.48,-1.30],[s*1.84,-1.19]],.07,team,.17);
   plate(wing,[[s*.35,-.48],[s*1.95,-1.08],[s*2.12,-1.28],[s*.35,-.95]],.045,dark,.15);
-  box(wing,.19,.09,.44,light,s*2.35,.03,-1.17);
+  box(wing,.19,.09,.44,light,s*2.35,.03,-1.17);box(wing,.18,.045,.64,trim,s*1.44,.19,-.88);
   const pod=new T.Group();pod.position.set(s*.97,-.06,-.7);g.add(pod);pods.push(pod);
   plate(pod,[[-.38,1.18],[.38,1.18],[.48,.56],[.44,-1.48],[-.44,-1.48],[-.48,.56]],.67,team,.44);
   box(pod,.60,.12,1.55,ivory,0,.47,-.25);box(pod,.45,.31,.48,dark,0,.01,1.09);

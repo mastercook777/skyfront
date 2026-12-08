@@ -1,0 +1,17 @@
+# Vanguard V1 — approved reference direction (2026-12-08)
+Role: original transforming general-purpose ace/commander with airlift, gunfire, multi-lock missiles and automatic close combat. Fighter inspiration Macross; humanoid proportions and heroic aviation character Dragonar-1. Gundam / Full Metal Panic ground the military equipment. Reference images: official Dragonar-1 https://www.dragonar.net/mechanics/e01.php and D-1 Custom https://www.dragonar.net/mechanics/e05.php . Use design principles, not copyrighted silhouettes or assets.
+
+## Shape and color
+Flight: long nose, coherent swept wings, two nacelles, compact canopy, visible weapon hardpoints. Mech: lean athletic (~4.2m visual prototype), broad but not massive shoulders, tapered waist, clear hip, thigh, knee, shin and ankle; visible folded aircraft surfaces and twin engines. Ivory armor, muted team blue/orange, charcoal exposed joints, restrained gold recognition accents. No fragmented Transformer styling.
+
+## Head is the identity
+Readable angular helmet with a swept brow, separate luminous paired sensors under a dark visor recess, facial mask/chin, cheek armor, side sensor modules, distinct neck. Short rear-swept twin aerials, not Dragonar's long yellow V-fin or Gundam face copy. Must be readable at game scale and front/three-quarter inspection. Do not reduce head to a little cube; avoid arbitrary spikes.
+
+## Hands and weapons
+Recognizable wrists, palm, fingers/thumb; shoulders, elbow and wrist articulate independently. Rifle visibly hand-held when firing, backpack stow in idle/melee; energy blade grip in hand during automatic slash, stored hilt when not active. Forearm armor is not a substitute for hands. Actual draw/holster and matching muzzle hardpoints are future polish; current mesh visibility switches. No new buttons or forced movement.
+
+## Motion
+Athletic, agile military machine, not human bouncy motion or rigid alternating legs. Separate pelvis and upper-body, flex knees, foot roll/ground contact, asymmetric neutral stance, stable head, counter-rotation and purposeful arm poses; 2-link gait is visual only (approximate stance/swing, no terrain IK or physical feet lock). Melee twists torso/shoulder/elbow with preparation and recovery. Transformation preserves readable component correspondence; currently two models, full continuous rig future. Keep existing control and attack timings.
+
+## Review
+Playground default plus LAB close-up inspection, front/three-quarter. Assess head silhouette, hand visibility, grounded stance, moving/aiming/slashing, transition to flight, ordinary mobile-scale clarity. Current procedural geometry is the first concrete design prototype, not final asset; no art sign-off until actual footage/device review.

@@ -27,3 +27,5 @@ Follow docs/INDEX.md end-of-session protocol. Keep CURRENT short and current, up
 
 ## Art and combat direction
 For any visual or vehicle work read docs/modules/art-direction.md. Japanese real robot, original military machines; no Transformer-like aesthetic. Close combat is a core ground-form option; preserve automatic execution and player movement control. Future hero specialization includes melee, not just ranged/airlift.
+
+For Vanguard modeling/animation also read docs/modules/vanguard-spec.md; head silhouette, real hands, held weapons and agile grounded movement are required. Use real game view for acceptance, not concept diagrams.
