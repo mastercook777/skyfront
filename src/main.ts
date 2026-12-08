@@ -155,13 +155,13 @@ function isFullscreen(){return !!(document.fullscreenElement||fsDoc.webkitFullsc
 function updateFullscreen(){
  el('fullscreen').textContent=isFullscreen()?'⛶ Exit fullscreen':'⛶ Fullscreen';
  const standalone=matchMedia('(display-mode: standalone)').matches||!!(navigator as Navigator&{standalone?:boolean}).standalone;
- el('fullscreenStatus').textContent=isFullscreen()?'Fullscreen active.':standalone?'Home-screen app mode.':(fsRoot.requestFullscreen&&document.fullscreenEnabled||fsRoot.webkitRequestFullscreen&&fsDoc.webkitFullscreenEnabled!==false)?'Enter fullscreen if supported by this browser.':'Browser fullscreen unavailable. On iPhone Safari use the page menu → Hide Toolbar (if available), or open from Home Screen.';
+ el('fullscreenStatus').textContent=isFullscreen()?'Fullscreen active.':standalone?'Home-screen app mode.':(typeof fsRoot.requestFullscreen==='function'&&document.fullscreenEnabled||typeof fsRoot.webkitRequestFullscreen==='function'&&fsDoc.webkitFullscreenEnabled!==false)?'Enter fullscreen if supported by this browser.':'Browser fullscreen unavailable. On iPhone Safari use the page menu → Hide Toolbar (if available), or open from Home Screen.';
 }
 el('fullscreen').onclick=async()=>{
  try{
   if(isFullscreen()){if(document.exitFullscreen)await document.exitFullscreen();else if(fsDoc.webkitExitFullscreen)await fsDoc.webkitExitFullscreen();}
-  else if(fsRoot.requestFullscreen&&document.fullscreenEnabled)await fsRoot.requestFullscreen();
-  else if(fsRoot.webkitRequestFullscreen&&fsDoc.webkitFullscreenEnabled!==false)await fsRoot.webkitRequestFullscreen();
+  else if(typeof fsRoot.requestFullscreen==='function'&&document.fullscreenEnabled)await fsRoot.requestFullscreen();
+  else if(typeof fsRoot.webkitRequestFullscreen==='function'&&fsDoc.webkitFullscreenEnabled!==false)await fsRoot.webkitRequestFullscreen();
   else throw Error('Unsupported');
   updateFullscreen();if(isFullscreen()){setPanel(false);updateLayout();}
  }catch{el('fullscreenStatus').textContent='This browser cannot enter game fullscreen. On iPhone Safari try the page menu → Hide Toolbar, or Home Screen mode.';}
