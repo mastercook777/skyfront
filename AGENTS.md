@@ -9,7 +9,7 @@ At the start of every session read docs/CURRENT.md and docs/INDEX.md. Read only 
 ## Engineering
 - Use Three.js, TypeScript, Vite and HTML/CSS; keep simulation independent of rendering and input.
 - Prefer fixed-step simulation, deterministic seeded AI where practical, data-driven balance, reusable units and effects, and a shared keyboard/touch action interface.
-- Procedural art is a long-term product/engineering choice, not a temporary placeholder. Generate original meshes, materials, rigid articulated rigs and animations in Three.js/TypeScript; do not switch to external model packs, AI 3D assets or GLB dependency to compensate for weak art direction without explicit producer approval. Read docs/modules/procedural-art.md for art engineering and validation.
+- Procedural art is a long-term product/engineering choice, not a temporary placeholder. Generate original meshes, materials, rigid articulated rigs and animations in Three.js/TypeScript; do not switch to external model packs, AI 3D assets or GLB dependency to compensate for weak art direction without explicit producer approval. Read docs/modules/art-direction.md for art engineering and validation.
 - Keep mobile frame time and legibility in mind; pool projectiles and effects, use instancing for repeated objects when useful.
 - Battle Lab must expose live parameters, spawning, health, range and path overlays, and reset. No debug features in normal matches unless explicitly enabled.
 - Show version and build identifier on screen. Avoid secrets in client assets or git history.
@@ -23,7 +23,7 @@ At the start of every session read docs/CURRENT.md and docs/INDEX.md. Read only 
 - Human playtest is the main product gate during prototyping. Reintroduce stricter release checks when the core loop is validated or the project enters public release preparation.
 
 ## Session handoff (required)
-Follow docs/INDEX.md end-of-session protocol. Keep CURRENT short and current, update affected topic docs only, write dated playtest notes separately. Verify main HEAD and Actions before reporting deployment. No need to read whole history or rely on prior conversation. Keep public repo docs free of private personal information.
+Follow docs/INDEX.md end-of-session protocol. Update the owning module instead of adding one document per idea; consolidate overlap and superseded requirements. Keep CURRENT short and current, update affected topic docs only, write dated playtest notes separately. Verify main HEAD and Actions before reporting deployment. No need to read whole history or rely on prior conversation. Keep public repo docs free of private personal information.
 
 ## Art and combat direction
 For any visual or vehicle work read docs/modules/art-direction.md. Japanese real robot, original military machines; no Transformer-like aesthetic. Close combat is a core ground-form option; preserve automatic execution and player movement control. Future hero specialization includes melee, not just ranged/airlift.

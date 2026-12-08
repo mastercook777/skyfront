@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.13 — Rifle Flow / reference chassis consolidation
+- Consolidate overlapping docs: art-direction includes procedural-art, vanguard-spec includes hero-vehicle and locomotion, and owns reference-chassis acceptance. Remove three redundant modules; historical content remains in Git. Compact combat presentation notes and index. No new Gold Standard document.
+- Refine single-hand rifle with bent elbow, more open shoulder/free arm and hip/chest counter-angle; blend raise/lower with time, actual firing promptly raises, melee/flight cancel immediately. Refine compact rifle shape, preserve actual muzzle and recoil. Both heroes, no gameplay or exhaust changes. Add transition/rig tests; real-device visual review pending.
+
 ## v0.1.12 — Grounded Locomotion
 - Producer accepted further visual improvement and calf propulsion hardware, noted rifle stiffness and incorrect exhaust direction. Explicit decision: idle, walking and ordinary full-stick running must never emit mech thruster flames. Disable backpack and calf jet effects in both teams' normal pose path; preserve nozzles, existing gait, aircraft thrust and all gameplay values. Add regression test for ground poses across speeds/forms/teams.
 - Reserve ground propulsion for an actual future optional Booster/Dash upgrade. Directional nozzle alignment, acceleration, burst posture and recovery belong to that feature; no dash, new card, control or stat changes in this patch. Keep current rifle as a separate reference-driven polish task.

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {legPose,hipHeight,gaitProfile,strideRatio,LEG_UPPER,LEG_LOWER} from './gait';
-import {stancePose,armPose,recoilPose,slashPose,riflePose} from './stance';
+import {stancePose,armPose,recoilPose,slashPose,riflePose,rifleBlend,blendAngle} from './stance';
 const mat=(color:number,metalness=.22,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
 const blue=mat(0x277eae),orange=mat(0xb9603b),ivory=mat(0xe2e7e5),dark=mat(0x283640,.35),steel=mat(0x65727c,.5,.43),gold=mat(0xd6a658,.3),glass=mat(0x193745,.5,.23);
 const blueEye=new T.MeshBasicMaterial({color:0x9defff}),orangeEye=new T.MeshBasicMaterial({color:0xffd088}),bladeBlue=new T.MeshBasicMaterial({color:0xc7f8ff}),bladeOrange=new T.MeshBasicMaterial({color:0xffc38b});
@@ -67,10 +67,17 @@ function handRig(wrist:T.Group,side:number){
  return hand;
 }
 function rifle(parent:T.Group,team:T.Material){
- const g=pivot(parent);b(g,.13,.32,.17,dark,0,-.04,0);
- shell(g,[[-.69,.16,.18,0],[-.39,.23,.20,0],[.25,.21,.18,0]],dark,0,0,.23);
- b(g,.30,.34,.29,team,0,-.34,.23);b(g,.19,.60,.19,steel,0,-.94,.23);b(g,.25,.16,.25,dark,0,-1.20,.23);
- b(g,.12,.27,.34,steel,0,-.05,.47);b(g,.10,.18,.12,gold,0,.13,.33);return g;
+ const g=pivot(parent);
+ // Slim stepped receiver, short angled grip, recessed barrel and visible heat-shield.
+ const grip=b(g,.13,.27,.19,dark,0,-.015,.09);grip.rotation.x=-.24;
+ shell(g,[[-.73,.115,.12,0],[-.51,.16,.16,0],[-.18,.185,.165,0],[.20,.15,.14,0]],dark,0,0,.23);
+ shell(g,[[-.65,.12,.065,0],[-.43,.165,.085,0],[-.12,.17,.08,0]],team,0,0,.32);
+ b(g,.12,.51,.12,steel,0,-.95,.23);
+ const barrel=mesh(g,new T.CylinderGeometry(.083,.083,.56,8),steel,0,-.94,.23);
+ const brake=mesh(g,new T.CylinderGeometry(.13,.115,.15,8,1,true),dark,0,-1.215,.23);
+ b(g,.14,.24,.09,steel,0,.055,.40);b(g,.07,.12,.09,gold,0,-.025,.43);
+ for(let i=0;i<3;i++)b(g,.028,.045,.14,steel,.165,-.26-i*.10,.24);
+ return g;
 }
 export function createMech(enemy=false){
  const team=enemy?orange:blue,eye=enemy?orangeEye:blueEye;
@@ -141,17 +148,20 @@ export function createMech(enemy=false){
  const edge=shell(blade,[[-2.36,.015,.022,0],[-2.12,.10,.055,0],[-.29,.10,.055,0]],enemy?bladeOrange:bladeBlue);b(blade,.055,1.77,.07,ivory,0,-1.19,0);blade.visible=false;
  const hilt=b(body,.19,.58,.21,steel,-.75,.33,-.47);hilt.rotation.z=.35;
  gun.visible=false;
- return {root,pelvis,body,head,legs,knees,feet,arms,elbows,hands,wings,gun,stowedGun,blade,hilt,runJets,legJets,muzzle,extraMuzzle,extraBarrel,supportGrip};
+ return {root,pelvis,body,head,legs,knees,feet,arms,elbows,hands,wings,gun,stowedGun,blade,hilt,runJets,legJets,muzzle,extraMuzzle,extraBarrel,supportGrip,aimBlend:0,aimYaw:0};
 }
-export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:number,transform:number,aim:number|null,melee=-1,maxSpeed=8,shotCooldown=0,twin=false){
+export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:number,transform:number,aim:number|null,melee=-1,maxSpeed=8,shotCooldown=0,twin=false,dt=1/60){
  const stride=strideRatio(speed,maxSpeed),run=gaitProfile(stride).run,fold=1-transform;
  const heading=aim===null?0:Math.atan2(Math.sin(aim),Math.cos(aim));
- const attack=melee>=0&&transform>.95,shoot=aim!==null&&!attack&&transform>.90;
+ const attack=melee>=0&&transform>.95,wantsAim=aim!==null&&!attack&&transform>.90;
+ m.aimBlend=rifleBlend(m.aimBlend,wantsAim,!attack&&transform>.90,shotCooldown>=.235,dt);
+ if(wantsAim)m.aimYaw=heading;else if(m.aimBlend===0)m.aimYaw=0;
+ const shoot=m.aimBlend>.065;
  const pose=stancePose(phase,stride,run,fold),hipY=hipHeight(stride,phase,fold)+pose.hipYAdjustment;
- const aimed=aim!==null&&transform>.90;
- m.pelvis.position.set(pose.hipX,hipY,0);m.pelvis.rotation.set(0,(aimed?heading*(.86-.66*stride):0)+pose.hipYaw,pose.hipRoll);
- m.body.rotation.set(pose.chestPitch,aimed?heading-m.pelvis.rotation.y+pose.chestYaw*.55:pose.chestYaw,pose.chestRoll);
- m.head.rotation.set(pose.headPitch,aimed?heading*.035:pose.headYaw,-(pose.hipRoll+pose.chestRoll)*.7);
+ const aimWeight=attack?1:m.aimBlend,combatHeading=attack?heading:m.aimYaw;
+ m.pelvis.position.set(pose.hipX,hipY,0);m.pelvis.rotation.set(0,pose.hipYaw+combatHeading*(.62-.42*stride)*aimWeight,pose.hipRoll);
+ m.body.rotation.set(pose.chestPitch,blendAngle(pose.chestYaw,combatHeading-m.pelvis.rotation.y+pose.chestYaw*.55,aimWeight),pose.chestRoll);
+ m.head.rotation.set(pose.headPitch,blendAngle(pose.headYaw,combatHeading*.035,aimWeight),-(pose.hipRoll+pose.chestRoll)*.7);
  for(let i=0;i<2;i++){
   const s=i===0?-1:1,g=legPose(phase,stride,hipY,s),swing=Math.sin(phase+i*Math.PI);
   m.legs[i].rotation.set(g.hip-fold*.58,s*.09*pose.idle,s*pose.legSpread);m.knees[i].rotation.x=g.knee+fold*.50;m.feet[i].rotation.set(g.ankle+fold*.08,0,-s*pose.legSpread-pose.hipRoll);
@@ -165,13 +175,16 @@ export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:numb
  m.gun.position.set(0,0,0);
  if(shoot){
   const kick=recoilPose(shotCooldown);
-  m.body.rotation.x=.035+.09*stride-kick*.065;m.body.rotation.y-=.13;
-  m.head.rotation.y=.13;m.head.rotation.x=-.025;
-  // Ace stance: primary rifle held forward, offhand stays free and outward.
+  const w=m.aimBlend,mix=T.MathUtils.lerp;
+  m.body.rotation.x=mix(m.body.rotation.x,.045+.12*stride-kick*.075,w);m.body.rotation.y-=.25*w;m.body.rotation.z-=.035*w;
+  m.head.rotation.y=blendAngle(m.head.rotation.y,.25,w);m.head.rotation.x=mix(m.head.rotation.x,-.025,w);
   const arms=riflePose(stride,kick,phase);
-  m.arms[1].rotation.set(arms.primary.pitch,arms.primary.yaw,arms.primary.roll);m.elbows[1].rotation.set(arms.primary.elbow,0,0);m.hands[1].rotation.set(-.08,0,0);
-  m.arms[0].rotation.set(arms.offhand.pitch,arms.offhand.yaw,arms.offhand.roll);m.elbows[0].rotation.set(arms.offhand.elbow,0,0);m.hands[0].rotation.set(.06,0,0);
-  m.gun.position.y=kick*.085;
+  for(const [i,a] of [[1,arms.primary],[0,arms.offhand]] as const){
+   const r=m.arms[i].rotation;r.set(blendAngle(r.x,a.pitch,w),blendAngle(r.y,a.yaw,w),blendAngle(r.z,a.roll,w));
+   m.elbows[i].rotation.x=mix(m.elbows[i].rotation.x,a.elbow,w);
+   m.hands[i].rotation.x=mix(m.hands[i].rotation.x,i===1?-.08:.06,w);
+  }
+  m.gun.position.y=kick*.075*w;
  }
  if(attack){
   const a=slashPose(melee);
@@ -191,7 +204,7 @@ export function aimRifle(m:ReturnType<typeof createMech>,target:T.Vector3){
  right.crossVectors(worldUp,forward);if(right.lengthSq()<.001)right.set(1,0,0);else right.normalize();
  localY.copy(forward).negate();localZ.crossVectors(right,localY).normalize();
  basis.makeBasis(right,localY,localZ);wristWorld.setFromRotationMatrix(basis);
- parent.getWorldQuaternion(parentInverse).invert();wrist.quaternion.copy(parentInverse.multiply(wristWorld));
+ parent.getWorldQuaternion(parentInverse).invert();wrist.quaternion.slerp(parentInverse.multiply(wristWorld),m.aimBlend>.75?1:m.aimBlend);
  m.root.updateWorldMatrix(true,true);
 }
 export function rifleMuzzle(m:ReturnType<typeof createMech>,secondary=false){return (secondary?m.extraMuzzle:m.muzzle).getWorldPosition(new T.Vector3());}

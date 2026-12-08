@@ -1,10 +1,14 @@
-# Current handoff — v0.1.12
+# Current handoff — v0.1.13
 Updated 2026-12-09. Online https://mastercook777.github.io/skyfront/ ; verify latest main Actions before claiming deploy.
+
 ## Playable
-Default Playground (flight, transform, targets, salvo, auto melee, LAB close-up); START BATTLE fresh 1v1. Rules/decks/logistics unchanged.
+Default Playground (flight, transform, targets, salvo, auto melee, LAB close-up); START BATTLE fresh 1v1. Original procedural Three.js; core rules unchanged.
+
 ## Latest
-Producer v0.1.11: visual improvement; calf propulsion geometry acceptable, single-hand rifle pose still stiff, mech exhaust direction looks too horizontal. New explicit direction: ordinary ground walk/run (including full stick) uses legs only, no propulsion FX. v0.1.12 disables backpack and calf flames in shared mech pose; preserves hardware, gait, flight thrust, all stats. Future Booster/Dash upgrade may give a real short burst with aligned exhaust and dedicated animation; not implemented. See locomotion.md and vanguard-spec.md. Original procedural Three.js.
+v0.1.12 Pages workflow completed successfully (48186697161). Producer wants Vanguard as reference chassis, motion priority with visual polish; consolidate docs, not another Gold Standard file. Art direction now includes procedural engineering; vanguard-spec owns chassis/motion/equipment/acceptance. Removed duplicate hero-vehicle, locomotion, procedural-art modules (history preserved in Git and dated notes). v0.1.13 refines one-hand rifle stance, blends entry/lowering and torso/arms, retains actual muzzle and recoil, reshapes rifle. Both heroes; no actual dash, normal-running jets remain off. Verify latest CI and device appearance separately.
+
 ## Next gate
-Review unpowered running and rifle stance. Research actual gameplay poses (GBO2, Gundam Breaker 4, Extreme VS, AC6, Daemon X Machina); refine relaxed single-hand aim, recoil and movement transitions. Future optional Booster must be separate from base run, with direction, timing, collision and one-active-slot implications reviewed before implementation. Then foot planting, continuous transform, warfield landmarks/formations. 
+Phone review idle/run and gun entry/exit, moving fire, muzzle alignment and melee priority. Continue animation first with appearance polish; inspect foot planting, braking/turns, equipment transitions and takeoff/landing before continuous transform. Warfield landmarks and formations remain separate workstream. No new gameplay systems without need.
+
 ## Limits
-No real dash, true single rig, physical weapon draw, dual-gun/shield models or audio. Device visual acceptance and latest CI separate.
+Two-model transform, approximate contacts, procedural models, visibility-switched weapon stow, no actual dual-gun/shield or Booster, no audio. No final art approval.

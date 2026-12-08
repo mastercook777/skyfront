@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {stancePose,armPose,recoilPose,slashPose,riflePose} from './stance';
+import {stancePose,armPose,recoilPose,slashPose,riflePose,rifleBlend,blendAngle} from './stance';
 import {footTarget} from './gait';
 describe('hero ready posture',()=>{
  it('opens both arms outward and spreads legs at rest without symmetric parade stance',()=>{const p=stancePose(0,0,0);const l=armPose(0,0,0,-1),r=armPose(0,0,0,1);expect(l.roll).toBeLessThan(-.15);expect(r.roll).toBeGreaterThan(.15);expect(p.legSpread).toBeGreaterThan(.1);expect(l.pitch).not.toBe(r.pitch);expect(p.chestPitch).toBeLessThan(0);});
@@ -14,3 +14,5 @@ describe('combat pose and contralateral gait',()=>{
 });
 
 describe('single rifle silhouette',()=>{it('keeps offhand outward and separated from primary at idle and speed',()=>{for(const s of [0,.5,1]){const p=riflePose(s,1,1);expect(p.primary.pitch).toBeLessThan(-1);expect(p.offhand.pitch).toBeGreaterThan(-.5);expect(p.offhand.roll).toBeLessThan(-.25);expect(p.primary.roll).toBeGreaterThan(0);}});it('reserves distinct future offhand poses',()=>{expect(riflePose(0,0,0,'shield').offhand.elbow).toBeLessThan(-.8);expect(riflePose(0,0,0,'dual-gun').offhand.pitch).toBeLessThan(-1);});});
+
+describe('rifle transition',()=>{it('raises on real shot, releases smoothly, cancels on melee or flight',()=>{const a=rifleBlend(0,true,true,true,1/60);expect(a).toBeGreaterThanOrEqual(.8);const b=rifleBlend(a,false,true,false,1/60);expect(b).toBeGreaterThan(0);expect(b).toBeLessThan(a);expect(rifleBlend(a,true,false,true,1/60)).toBe(0);let x=b;for(let i=0;i<60;i++)x=rifleBlend(x,false,true,false,1/60);expect(x).toBe(0);});it('takes short angular path',()=>{expect(blendAngle(Math.PI-.1,-Math.PI+.1,.5)).toBeCloseTo(Math.PI);});});

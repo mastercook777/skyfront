@@ -47,7 +47,15 @@ export type OffhandMode='open'|'dual-gun'|'shield'|'melee-balance';
 // Current default is open. Future equipment-specific modes do not change combat logic.
 export function riflePose(stride:number,kick:number,phase:number,mode:OffhandMode='open'){
  const sway=Math.sin(phase-.25)*stride;
- const primary={pitch:-1.25-kick*.065,yaw:-.065,roll:.13,elbow:-.28-kick*.10};
- const offhand=mode==='dual-gun'?{pitch:-1.18,yaw:.12,roll:-.14,elbow:-.32}:mode==='shield'?{pitch:-.68,yaw:.10,roll:-.22,elbow:-.88}:mode==='melee-balance'?{pitch:-.30,yaw:-.14,roll:-.37,elbow:-.62}:{pitch:-.12-.16*stride+.14*sway,yaw:-.12,roll:-.29-.05*stride,elbow:-.26-.21*stride};
+ const primary={pitch:-1.02-kick*.075+.055*sway,yaw:.055,roll:.23,elbow:-.46-kick*.13-.035*sway};
+ const offhand=mode==='dual-gun'?{pitch:-1.18,yaw:.12,roll:-.14,elbow:-.32}:mode==='shield'?{pitch:-.68,yaw:.10,roll:-.22,elbow:-.88}:mode==='melee-balance'?{pitch:-.30,yaw:-.14,roll:-.37,elbow:-.62}:{pitch:-.08-.13*stride+.16*sway,yaw:-.16,roll:-.33-.04*stride,elbow:-.39-.14*stride};
  return {primary,offhand};
 }
+
+// Presentation only. Raise promptly on a real shot; lower gradually; melee/flight wins immediately.
+export function rifleBlend(previous:number,wantsAim:boolean,canAim:boolean,fired:boolean,dt:number){
+ if(!canAim)return 0;
+ const next=mix(clamp(previous),wantsAim?1:0,1-Math.exp(-Math.max(0,dt)*(wantsAim?18:10)));
+ return wantsAim&&fired?Math.max(.80,next):next<.015?0:next>.985?1:next;
+}
+export function blendAngle(from:number,to:number,weight:number){return from+Math.atan2(Math.sin(to-from),Math.cos(to-from))*clamp(weight);}
