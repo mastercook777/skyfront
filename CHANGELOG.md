@@ -5,7 +5,8 @@
 - Fixed-step flight simulation with smooth acceleration, bounds and keyboard/touch inputs.
 - Follow camera, map view, reset, flight telemetry and live parameter panel, target spawn/clear and config export.
 - Added simulation tests, desktop/mobile browser tests and GitHub Actions build/deployment workflow.
-- Checks: pending CI and human playtest; no verified online deployment yet.
+- Initial CI: dependency install, TypeScript/Vite build and unit tests passed. Playwright browser installation failed; browser tests not executed. Online deployment and human playtest not verified.
+- Adopt rapid prototype workflow: direct main updates for routine changes; build gates deployment, unit tests advisory, browser tests manual.
 - Limitations: flight only; targets static; no ground collisions, transformation, airlift, combat or territory logic. Terrain river is visual.
 - Next: verify deployment and collect actual playtest feedback before v0.0.2.
 
