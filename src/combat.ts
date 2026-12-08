@@ -9,13 +9,13 @@ export type Enemy={root:T.Group;hp:number;card:Card;fall:number;shield:number;sh
 const barGeo=new T.BoxGeometry(1,.065,.22);
 const barBg=new T.MeshBasicMaterial({color:0x212d32});
 const barFg=new T.MeshBasicMaterial({color:0xff9463});
-const shotGeo=new T.CylinderGeometry(.045,.045,1,5);
+const shotGeo=new T.CylinderGeometry(.065,.065,1,6);
 const blueShot=new T.MeshBasicMaterial({color:0x9fefff}),redShot=new T.MeshBasicMaterial({color:0xffb25e});
 const blastGeo=new T.IcosahedronGeometry(1,0);
 const blastMat=new T.MeshBasicMaterial({color:0xffa449,transparent:true,opacity:.85,depthWrite:false});
 type Effect={obj:T.Mesh;age:number;life:number;blast:boolean};
 export class Combat {
- rival:Rival|null=null;enemies:Enemy[]=[];effects:Effect[]=[];hp=100;maxHp=100;kills=0;cd=0;hit=0;enemyCredits=80;reinforceClock=10;reinforcements=0;blueDefense=0;orangeDefense=0;
+ rival:Rival|null=null;enemies:Enemy[]=[];effects:Effect[]=[];hp=100;maxHp=100;kills=0;rivalKills=0;cd=0;hit=0;enemyCredits=80;reinforceClock=10;reinforcements=0;blueDefense=0;orangeDefense=0;
  constructor(private scene:T.Scene){}
  spawn(x:number,z:number,phase=0,goalX=x,goalZ=z,assault=false){return this.spawnUnit(deck[1],x,z,goalZ,0,false,goalX);}
  spawnUnit(card:Card,x:number,z:number,lane:number,fall=0,shield=false,goalX=POST_X+3.8){
@@ -27,16 +27,16 @@ export class Combat {
  }
  remove(e:Enemy){this.scene.remove(e.root);e.root.traverse(o=>{if(o instanceof T.Mesh&&o.geometry!==barGeo)o.geometry.dispose()});}
  clear(){for(const e of this.enemies)this.remove(e);this.enemies=[];for(const f of this.effects)this.scene.remove(f.obj);this.effects=[];}
- reset(){this.clear();this.hp=100;this.maxHp=100;this.kills=0;this.cd=0;this.hit=0;this.blueDefense=this.orangeDefense=0;}
+ reset(){this.clear();this.hp=100;this.maxHp=100;this.kills=0;this.rivalKills=0;this.cd=0;this.hit=0;this.blueDefense=this.orangeDefense=0;}
  nearest(x:number,z:number,range:number,air=false):Enemy|Rival|null{
   let best:Enemy|Rival|null=null;for(const e of this.enemies){if(e.hp<=0||e.fall>0)continue;const d=Math.hypot(e.root.position.x-x,e.root.position.z-z);if(d<range){range=d;best=e;}}
   const r=this.rival;if(r&&r.hp>0&&(r.ground||air)){const d=Math.hypot(r.root.position.x-x,r.root.position.z-z);if(d<range)best=r;}return best;
  }
  shot(a:T.Vector3,b:T.Vector3,enemy=false){
-  const o=new T.Mesh(shotGeo,enemy?redShot:blueShot),delta=b.clone().sub(a);o.position.copy(a).addScaledVector(delta,.5);o.scale.y=delta.length();o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());this.scene.add(o);this.effects.push({obj:o,age:0,life:.11,blast:false});
+  const o=new T.Mesh(shotGeo,enemy?redShot:blueShot),delta=b.clone().sub(a);o.position.copy(a).addScaledVector(delta,.5);o.scale.y=delta.length();o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());this.scene.add(o);this.effects.push({obj:o,age:0,life:.14,blast:false});
  }
  blast(pos:T.Vector3,large=false){const o=new T.Mesh(blastGeo,blastMat);o.position.copy(pos);o.position.y+=.5;o.scale.setScalar(large?1.4:.35);this.scene.add(o);this.effects.push({obj:o,age:0,life:large?.4:.12,blast:true});}
- damageEnemy(target:Enemy|Rival,damage:number){if(target.hp<=0)return;if('hero' in target){target.hp=Math.max(0,target.hp-damage);if(target.hp===0){this.kills++;this.blast(target.root.position,true);}return;}const absorb=Math.min(target.shield,damage);target.shield-=absorb;target.hp-=damage-absorb;if(target.hp<=0){this.blast(target.root.position,true);this.remove(target);this.enemies=this.enemies.filter(e=>e!==target);this.kills++;}}
+ damageEnemy(target:Enemy|Rival,damage:number){if(target.hp<=0)return;if('hero' in target){target.hp=Math.max(0,target.hp-damage);if(target.hp===0){this.kills++;this.rivalKills++;this.blast(target.root.position,true);}return;}const absorb=Math.min(target.shield,damage);target.shield-=absorb;target.hp-=damage-absorb;if(target.hp<=0){this.blast(target.root.position,true);this.remove(target);this.enemies=this.enemies.filter(e=>e!==target);this.kills++;}}
  update(dt:number,x:number,z:number,ground:boolean,damage:number,range:number,friends:Soldier[]=[],twin=false,match?:Match,territory?:Territory){
   this.cd=Math.max(0,this.cd-dt);this.hit=Math.max(0,this.hit-dt);
   const target=ground&&this.hp>0?this.nearest(x,z,range):null;

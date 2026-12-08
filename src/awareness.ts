@@ -1,0 +1,41 @@
+import {FIELD_X,FIELD_Z,HQ_X,CHANNELS,LANES} from './map';
+import type {Owner} from './territory';
+type Position={x:number;z:number};
+type Post={name:string;z:number;owner:Owner;contested:boolean;threatened:boolean};
+type Snapshot={blueHp:number;orangeHp:number;posts:Post[]};
+export const formatTime=(s:number)=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+export class Awareness{
+ blueSeconds=0;orangeSeconds=0;captures=0;losses=0;blueHp=800;orangeHp=800;alert='';kind='';private ttl=0;private hqTtl=0;private states=new Map<string,{owner:Owner;threatened:boolean}>();
+ reset(){this.blueSeconds=this.orangeSeconds=this.captures=this.losses=0;this.blueHp=this.orangeHp=800;this.alert=this.kind='';this.ttl=this.hqTtl=0;this.states.clear();}
+ update(dt:number,s:Snapshot){
+  this.ttl=Math.max(0,this.ttl-dt);this.hqTtl=Math.max(0,this.hqTtl-dt);
+  if(s.blueHp<this.blueHp)this.hqTtl=4;
+  this.blueHp=s.blueHp;this.orangeHp=s.orangeHp;
+  for(const p of s.posts){
+   if(p.owner==='blue')this.blueSeconds+=dt;
+   if(p.owner==='orange')this.orangeSeconds+=dt;
+   const prev=this.states.get(p.name);
+   if(p.owner==='blue'&&prev?.owner!=='blue'){this.captures++;this.alert='OUTPOST '+p.name+' CAPTURED';this.kind='good';this.ttl=3;}
+   if(prev?.owner==='blue'&&p.owner!=='blue'){this.losses++;this.alert='OUTPOST '+p.name+' LOST';this.kind='danger';this.ttl=4;}
+   else if(p.owner==='blue'&&p.threatened&&!prev?.threatened){this.alert='OUTPOST '+p.name+' UNDER ATTACK';this.kind='danger';this.ttl=4;}
+   this.states.set(p.name,{owner:p.owner,threatened:p.threatened});
+  }
+ }
+ get warning(){return this.hqTtl>0?{text:'⚠ HQ UNDER ATTACK',kind:'danger',hq:true}:this.ttl>0?{text:this.alert,kind:this.kind,hq:false}:null;}
+}
+type MapData={posts:Post[];friends:Position[];enemies:Position[];player:Position|null;rival:Position|null;center:Position;halfX:number;halfZ:number;hqAlert:boolean;heading:number};
+export function drawMinimap(canvas:HTMLCanvasElement,data:MapData){
+ const c=canvas.getContext('2d');if(!c)return;const w=canvas.width,h=canvas.height;
+ const X=(x:number)=>(x/FIELD_X+1)*w/2,Z=(z:number)=>(z/FIELD_Z+1)*h/2;
+ const rect=(x:number,z:number,dx:number,dz:number,fill:string)=>{c.fillStyle=fill;c.fillRect(X(x-dx/2),Z(z-dz/2),dx*w/(2*FIELD_X),dz*h/(2*FIELD_Z));};
+ c.clearRect(0,0,w,h);c.fillStyle='#263c34';c.fillRect(0,0,w,h);
+ for(const x of CHANNELS)rect(x,0,5.5,FIELD_Z*2,'#527e91');
+ for(const z of LANES)rect(0,z,HQ_X*2,3.4,'#87927b');
+ rect(-HQ_X,0,9,9,data.hqAlert?'#ff5953':'#5bc9ff');rect(HQ_X,0,9,9,'#ff9b61');
+ for(const p of data.posts){c.beginPath();c.arc(X(0),Z(p.z),5.8,0,Math.PI*2);c.fillStyle=p.owner==='blue'?'#59c9ff':p.owner==='orange'?'#ff9b61':'#e8d7a4';c.fill();c.strokeStyle=p.threatened&&p.owner==='blue'?'#ff5555':'#17262b';c.lineWidth=2;c.stroke();c.fillStyle='#19282e';c.font='bold 8px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(p.name,X(0),Z(p.z));}
+ const dots=(arr:Position[],color:string)=>{c.fillStyle=color;for(const a of arr){c.beginPath();c.arc(X(a.x),Z(a.z),1.7,0,Math.PI*2);c.fill();}};
+ dots(data.friends,'#80e4ff');dots(data.enemies,'#ffb58b');
+ c.strokeStyle='#e3ecec99';c.lineWidth=1;c.strokeRect(X(data.center.x-data.halfX),Z(data.center.z-data.halfZ),data.halfX*w/FIELD_X,data.halfZ*h/FIELD_Z);
+ if(data.rival){c.fillStyle='#ff7d47';c.strokeStyle='#fff0ce';c.lineWidth=1;c.beginPath();const x=X(data.rival.x),z=Z(data.rival.z);c.moveTo(x,z-5);c.lineTo(x+5,z);c.lineTo(x,z+5);c.lineTo(x-5,z);c.closePath();c.fill();c.stroke();}
+ if(data.player){c.save();c.translate(X(data.player.x),Z(data.player.z));c.rotate(-data.heading+Math.PI);c.fillStyle='#fff';c.strokeStyle='#1b657f';c.lineWidth=1;c.beginPath();c.moveTo(0,-6);c.lineTo(4,4);c.lineTo(0,2);c.lineTo(-4,4);c.closePath();c.fill();c.stroke();c.restore();}
+}

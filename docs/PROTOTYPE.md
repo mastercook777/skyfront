@@ -56,3 +56,6 @@ Automatic target priority and override; pickup friction; capture rules; map scal
 
 ## v0.1.1 — Rival Hero & Auto Deploy
 Independent per-card production and ground dispatch; default infantry/tank both enabled, reserve one ready unit per type unless disabled. Dispatch every 3 seconds from matching active supply sites, deduct shared stock. No air-drop benefits or XP from automatic dispatch. Rival pays the same costs and uses its own inventory, hero deck, territory income and supply ownership; its initial heuristic chooses loading and drops, combat, retreat and respawn. No claims of competitive balance before playtest.
+
+## v0.1.2 feedback and awareness
+First reported enjoyable match lasted about three minutes, with near HQ loss and comeback by securing points. Auto dispatch and selective airlift both useful; retain cadence initially. Hero upgrade choices should be recognized from icons, color and short effect values; no mandatory popups. Prioritize awareness and control comfort over adding mechanics. Post-match statistics measure aggregate outpost-seconds (three simultaneous posts count triple), deployment modes, damage and build.

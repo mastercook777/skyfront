@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 test('field loads and controls are usable',async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('/');await expect(page.locator('canvas')).toBeVisible();await expect(page.locator('#version')).toHaveText('v0.1.1');
+ await page.goto('/');await expect(page.locator('canvas')).toBeVisible();await expect(page.locator('#version')).toHaveText('v0.1.2');
  await expect(page.locator('#fps')).not.toHaveText('--',{timeout:15000});
  await expect(page.locator('#heroLevel')).toBeVisible();await expect(page.locator('#heroXpText')).toBeVisible();
  await expect.poll(async()=>Number((await page.locator('#heroXpText').textContent())?.split(' / ')[0]),{timeout:12000}).toBeGreaterThan(0);
@@ -19,3 +19,5 @@ test('touch portrait gates simulation and landscape restores controls',async({pa
 test('mobile logistics defaults collapsed and remains accessible',async({page},info)=>{test.skip(info.project.name==='desktop');await page.goto('/');await expect(page.locator('#armyDetails')).toBeVisible();await expect(page.locator('.autoToggle').first()).toBeHidden();await page.locator('#armyDetails').tap();await expect(page.locator('.autoToggle').first()).toBeVisible();await page.locator('#armyDetails').tap();await expect(page.locator('.autoToggle').first()).toBeHidden();await page.locator('#lab').tap();await expect(page.locator('#fullscreen')).toBeVisible();});
 
 test('dispatch and rival HUD are available',async({page},info)=>{await page.goto('/');await expect(page.locator('#rivalStatus')).toBeVisible();if(info.project.name!=='desktop')await page.locator('#armyDetails').tap();const send=page.locator('.deployToggle').first();await expect(send).toHaveAttribute('aria-pressed','true');await send.click();await expect(send).toHaveAttribute('aria-pressed','false');await expect(page.locator('#reserveStock')).toBeChecked();});
+
+test('minimap and illustrated level-up choices',async({page})=>{await page.goto('/');await expect(page.locator('#minimap')).toBeVisible();await page.locator('#lab').click();await page.locator('#heroDebug').click();await expect(page.locator('#choiceCards .abilityArt svg')).toHaveCount(3);await page.locator('#choiceCards button').first().click();await expect(page.locator('#heroLevel')).toHaveText('LV 2');});

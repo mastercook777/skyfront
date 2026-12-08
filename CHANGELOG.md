@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.2 — Battle Awareness
+- Producer playtest: ~3-minute match, auto dispatch supports frontline, manual airlift for captures/recaptures, near HQ loss; upgrade reading under pressure too heavy. Retain dispatch cadence and core balance.
+- Lightweight live minimap (8 Hz) with both heroes, troop dots, territory, HQ and camera bounds. Tap to toggle overview. Prioritized HQ damage, threatened/lost/captured outpost alerts; no new management requirement.
+- Twelve original vector skill icons, prominent effect values and branch colors, no automatic first offer overlay; upgrade at chosen time. Long press reveals description. Larger thumb controls and compact layout remain.
+- End-of-match duration, automatic/airlift deployment counts, aggregate point-control seconds, capture/loss counts, enemy HQ damage, team kills, rival takedowns/deaths and hero build. Slightly stronger tracers. AI overhaul, audio and balance deferred; iPhone playtest pending.
+
 ## v0.1.1 — Rival Hero & Auto Deploy
 - Independent production and dispatch toggles per card, default infantry/tank on; optional one-unit reserve per type, three-second dispatch cadence, shared stock consumed by either airlift or dispatch, active matching supply stations only. Auto-dispatched troops walk rather than receive airdrop shields or airdrop XP.
 - Orange rival transforms, loads paid inventory at HQ/eligible captured pads, air-drops troops, fights, retreats and respawns, earns XP and selects upgrades. Enemy units use the five army types, shared per-team inventory, same income/cost/capture times; remove free opening patrols and periodic free-standing reinforcements. Anti-air now targets flying heroes.
