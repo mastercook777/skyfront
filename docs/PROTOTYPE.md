@@ -1,6 +1,6 @@
 # Prototype brief — Skyfront
 
-Status: proposed initial design; not yet implemented or playtested.
+Status: rapid prototype; dual-deck direction accepted 2026-12-08. Flight and transformation playable; logistics under iteration.
 
 ## Experience target
 A 4–6 minute landscape 1v1 action RTS against AI. Fly over a miniature sci-fi battlefield, move troops, transform to fight, seize territory and overwhelm the opposing base. Preserve tactical commitment and the satisfaction of a growing army without individual unit micro.
@@ -21,16 +21,22 @@ A 4–6 minute landscape 1v1 action RTS against AI. Fly over a miniature sci-fi 
 - Win by destroying opposing HQ; provisional time limit with clear tie-break rule to test later.
 - Original stylized low-poly, high readability, blue/orange teams, readable silhouettes, tracers, impacts, dust and explosions. Avoid copied third-party art or branding.
 
+## Dual Deck direction (approved concept; values provisional)
+- Army Deck: five selectable pre-match units; all available in combat, no rotating hand. Single-resource production, supply loading, airlift and autonomous objectives. Start with Infantry, Tank, Artillery, Anti-air, Repair.
+- Hero Deck: each hero has a default pool of active abilities, passives and stat boosts (initial hypothesis: 12 cards). Upgrade by choosing one of three eligible offers; chosen cards leave the pool, unchosen cards may return. No forced pause in live matches, and at most one active skill slot. Basic transformation and airlift never depend on an upgrade.
+- Separate spendable army credits from cumulative hero XP; time grants baseline XP and battlefield actions grant bonuses. Limit runaway progression. Target 4–5 upgrades per 4–6 minute match; tune through playtests.
+- Hero builds support assault, logistics and commander playstyles, with meaningful cross-deck synergy. No free-form hero deck editor, meta power grind or monetization initially.
+
 ## Milestones
 | Version | Scope | Acceptance |
 |---|---|---|
-| 0.0.1 | Scene, camera, input, Battle Lab, build pipeline | PC and landscape touch movement, visible version, reproducible build |
-| 0.0.2 | Flight | Responsive acceleration/turning, clear ground shadow, stable camera |
-| 0.0.3 | Transformation | Distinct forms, smooth transition, understandable constraints |
-| 0.0.4 | Combat | Auto-target, shots, impacts and destruction feedback |
-| 0.0.5 | Transport | Select, load, carry and deploy a ground unit, visible capacity and intent |
-| 0.1.0 | Complete AI match | Start, capture, produce, fight, win/lose, restart |
-| 0.2.0 | Strategy | Multiple credible tactics, counterplay, comeback options |
+| 0.0.1 | Scene, camera, controls | Desktop and touch movement |
+| 0.0.2 | First Contact | Flight, transformation and basic combat |
+| 0.0.3 | Army Deck / Airlift | Produce, automatically load at supply, carry and drop, autonomous combat |
+| 0.0.4 | Territory economy | Capture, reinforcement, enemy army and territory income |
+| 0.0.5 | Hero Deck | XP and live three-choice upgrades with actual effects |
+| 0.1.0 | Complete AI match | Start, capture, produce, upgrade, fight, win/lose, restart |
+| 0.2.0 | Strategy | Multiple heroes and deck combinations, counterplay |
 | 0.3.0 | Replay value | Human playtests support repeat matches |
 
 ## Battle Lab
