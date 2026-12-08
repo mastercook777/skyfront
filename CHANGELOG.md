@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.3 — Missile Storm / Battle Juice
+- Both heroes use a staggered multi-lock salvo: up to three targets, three missiles each, curved diverging paths, bodies, flame/smoke trails, reticles and impact-time damage (35 total per surviving target, 16s cooldown unchanged). Normal gun/shell/artillery visuals use moving projectiles; ordinary damage remains instantaneous. Pooled capped particles for muzzle flash, explosions, smoke, landings and dispatch. Upgrade toast/pulse, engine plume, spaced twin shots and armor-piercing visual; correct pierce bonus to tanks only.
+- Symmetric war phases at 75s and 150s raise inventory/army cap 24→28→32 and dispatch cadence 3→2.5→2.1s; no free units or extra income. HQ damage milestones and assault notice. Lab salvo test. No formal art/audio or formation AI overhaul; real phone performance and match balance unverified.
+- Add compact session handoff, topic docs and playtest archive. README no longer points to outdated status.
+
 ## v0.1.2 — Battle Awareness
 - Producer playtest: ~3-minute match, auto dispatch supports frontline, manual airlift for captures/recaptures, near HQ loss; upgrade reading under pressure too heavy. Retain dispatch cadence and core balance.
 - Lightweight live minimap (8 Hz) with both heroes, troop dots, territory, HQ and camera bounds. Tap to toggle overview. Prioritized HQ damage, threatened/lost/captured outpost alerts; no new management requirement.

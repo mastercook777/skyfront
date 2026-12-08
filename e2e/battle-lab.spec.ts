@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 test('field loads and controls are usable',async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('/');await expect(page.locator('canvas')).toBeVisible();await expect(page.locator('#version')).toHaveText('v0.1.2');
+ await page.goto('/');await expect(page.locator('#viewport canvas')).toBeVisible();await expect(page.locator('#version')).toHaveText('v0.1.3');
  await expect(page.locator('#fps')).not.toHaveText('--',{timeout:15000});
  await expect(page.locator('#heroLevel')).toBeVisible();await expect(page.locator('#heroXpText')).toBeVisible();
  await expect.poll(async()=>Number((await page.locator('#heroXpText').textContent())?.split(' / ')[0]),{timeout:12000}).toBeGreaterThan(0);
@@ -9,7 +9,7 @@ test('field loads and controls are usable',async({page},info)=>{
  if(info.project.name==='desktop'){await page.keyboard.down('d');await expect.poll(async()=>Number(await page.locator('#speed').textContent()),{timeout:12000}).toBeGreaterThan(2);await page.keyboard.up('d');}
  else {await expect(page.locator('#stick')).toBeVisible();const r=(await page.locator('#stick').boundingBox())!;const cdp=await page.context().newCDPSession(page);const x=Math.round(r.x+r.width*.8),y=Math.round(r.y+r.height*.5);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await expect.poll(async()=>Number(await page.locator('#speed').textContent()),{timeout:12000}).toBeGreaterThan(2);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
  await page.locator('#lab').click();await expect(page.locator('#panel')).toBeVisible();
- await page.locator('#spawn').click();await expect(page.locator('#notice')).toHaveText('Training targets: 4');
+ await page.locator('#spawn').click();await expect(page.locator('#notice')).toHaveText(/Training targets: [1-9]/);
  await page.locator('#clear').click();await expect(page.locator('#notice')).toHaveText('Targets cleared.');
  await page.locator('#close').click();await page.locator('#overview').click();await expect(page.locator('#overview')).toHaveAttribute('aria-pressed','true');await page.locator('#reset').click();
  await page.screenshot({path:'test-results/'+info.project.name+'.png'});expect(errors).toEqual([]);

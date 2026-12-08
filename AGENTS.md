@@ -4,7 +4,7 @@
 Skyfront is a mobile-first action RTS, not a conventional micromanagement RTS or a hero-only arena shooter. The player is both hero and commander. Keep aircraft/mech transformation, airlift and deployment, territory control, and escalating armies. Simplify execution while protecting meaningful choices. Dual decks are core: Army Deck determines production choices; Hero Deck defines hero-specific in-match three-choice upgrades. Preserve separate army credits and hero XP, and limit active skills to one slot. Keep logistics spatial: one shared stock pool, specialized outpost loading pads, hover to choose unit type, optional independent auto production and ground dispatch, optional airlift stock reserve, no per-site inventory management. All initial values and interaction designs are hypotheses until playtested.
 
 ## First milestone
-Read docs/PROTOTYPE.md before implementation. Prioritize a playable flight/transform/attack/transport sandbox, then one complete 1v1 AI match. Do not add accounts, multiplayer, monetization, menus, meta progression, or extra maps before this loop is validated.
+At the start of every session read docs/CURRENT.md and docs/INDEX.md. Read only the relevant topic module(s) and source; consult docs/PROTOTYPE.md for stable product direction, historical files only on demand. The complete 1v1 prototype exists; prioritize producer feedback and core combat/strategy quality. Do not add accounts, multiplayer, monetization, menus, meta progression, or extra maps before this loop is validated.
 
 ## Engineering
 - Use Three.js, TypeScript, Vite and HTML/CSS; keep simulation independent of rendering and input.
@@ -21,3 +21,6 @@ Read docs/PROTOTYPE.md before implementation. Prioritize a playable flight/trans
 - Be explicit about checks actually performed and known limitations. Do not claim a successful deployment or visual test without evidence.
 - Keep changelog concise and update visible version for meaningful playable iterations.
 - Human playtest is the main product gate during prototyping. Reintroduce stricter release checks when the core loop is validated or the project enters public release preparation.
+
+## Session handoff (required)
+Follow docs/INDEX.md end-of-session protocol. Keep CURRENT short and current, update affected topic docs only, write dated playtest notes separately. Verify main HEAD and Actions before reporting deployment. No need to read whole history or rely on prior conversation. Keep public repo docs free of private personal information.

@@ -4,7 +4,7 @@ export const heroDeck=[
  {id:'twin',name:'Twin Cannons',branch:'assault',kind:'passive',desc:'Fire a second shot for 60% damage.'},
  {id:'armor',name:'Heavy Armor',branch:'assault',kind:'stat',desc:'+25 max HP and heal 25 HP.'},
  {id:'pierce',name:'Armor Piercing',branch:'assault',kind:'passive',desc:'+30% damage against enemy tanks.'},
- {id:'missiles',name:'Missile Salvo',branch:'assault',kind:'active',desc:'Hit up to 3 nearby enemies for 35 each. 16s cooldown.'},
+ {id:'missiles',name:'Missile Salvo',branch:'assault',kind:'active',desc:'Lock up to 3 nearby enemies. Three curved missiles per target, 35 total damage each. 16s cooldown.'},
  {id:'engine',name:'Overdrive Engine',branch:'logistics',kind:'stat',desc:'+20% flight speed.'},
  {id:'cargo',name:'Expanded Bay',branch:'logistics',kind:'stat',desc:'+1 cargo slot.'},
  {id:'takeoff',name:'Quick Launch',branch:'logistics',kind:'passive',desc:'Takeoff time reduced from 0.65s to 0.4s.'},

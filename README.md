@@ -3,7 +3,7 @@
 A mobile-first action RTS prototype built with Three.js. Pilot a transforming aircraft/mech, transport ground forces, seize outposts and lead an army against an enemy base.
 
 ## Project status
-v0.0.6 Hero Deck candidate: auto production, shared stock, specialized HQ/forward pads, hover loading, and centered outposts. Deployment and visual verification pending.
+v0.1.3 Missile Storm / Battle Juice. Complete 1v1 AI prototype with dual decks, automated dispatch, airlift, minimap and combat feedback. See [current handoff](docs/CURRENT.md) for status and [context router](docs/INDEX.md) for focused development context. Check Actions for deployment confirmation.
 
 ## Design pillars
 - Be both a combat hero and a battlefield commander.
@@ -15,7 +15,7 @@ v0.0.6 Hero Deck candidate: auto production, shared stock, specialized HQ/forwar
 ## Development
 Stack: Three.js, TypeScript, Vite, HTML/CSS, Vitest and Playwright. Target desktop and landscape touch browsers first.
 
-See [AGENTS.md](AGENTS.md) and [prototype brief](docs/PROTOTYPE.md) for the roadmap.
+New development sessions: read [AGENTS.md](AGENTS.md), [CURRENT.md](docs/CURRENT.md), and relevant topic from [INDEX.md](docs/INDEX.md); do not load all history. See [prototype brief](docs/PROTOTYPE.md) for stable design.
 
 ### Run locally
 ```sh
