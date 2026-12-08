@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {legPose,hipHeight,gaitProfile,strideRatio,LEG_UPPER,LEG_LOWER} from './gait';
+import {stancePose,armPose} from './stance';
 const mat=(color:number,metalness=.22,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
 const blue=mat(0x277eae),orange=mat(0xb9603b),ivory=mat(0xe2e7e5),dark=mat(0x283640,.35),steel=mat(0x65727c,.5,.43),gold=mat(0xd6a658,.3),glass=mat(0x193745,.5,.23);
 const blueEye=new T.MeshBasicMaterial({color:0x9defff}),orangeEye=new T.MeshBasicMaterial({color:0xffd088}),bladeBlue=new T.MeshBasicMaterial({color:0xc7f8ff}),bladeOrange=new T.MeshBasicMaterial({color:0xffc38b});
@@ -19,8 +20,8 @@ function visorPlate(parent:T.Group,pts:number[][],depth:number,m:T.Material,z:nu
  const s=new T.Shape();pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath();return mesh(parent,new T.ExtrudeGeometry(s,{depth,bevelEnabled:false}),m,0,0,z);
 }
 function headRig(body:T.Group,team:T.Material,eye:T.Material){
- const neck=cylinder(body,.16,.34,steel,0,1.53,.01),head=pivot(body,0,1.75,.015);head.scale.set(.86,1.03,.91);
- shell(head,[[-.25,.145,.225,-.025],[-.10,.25,.285,-.045],[.06,.315,.30,-.05],[.30,.365,.335,-.075],[.46,.315,.30,-.10],[.57,.18,.21,-.13]],ivory);
+ const neck=cylinder(body,.16,.34,steel,0,1.53,.01),head=pivot(body,0,1.75,.015);head.scale.set(.80,.96,.86);
+ shell(head,[[-.25,.125,.21,-.025],[-.10,.225,.26,-.045],[.06,.292,.28,-.05],[.30,.365,.335,-.075],[.46,.315,.30,-.10],[.57,.18,.21,-.13]],ivory);
  // A swept fighter-pilot helmet, not a flat box or a copied Dragonar crown.
  shell(head,[[.23,.395,.355,.01],[.345,.375,.325,-.015],[.54,.205,.235,-.08]],team);
  visorPlate(head,[[-.335,.20],[-.27,.26],[.27,.26],[.335,.20],[.21,.09],[-.21,.09]],.025,glass,.345);
@@ -33,7 +34,7 @@ function headRig(body:T.Group,team:T.Material,eye:T.Material){
   const antenna=shell(head,[[0,.065,.085,0],[.23,.047,.060,-.045],[.52,.016,.024,-.13]],ivory,s*.34,.31,-.19);antenna.rotation.x=-.40;antenna.rotation.z=-s*.32;const rootFin=b(head,.10,.15,.11,team,s*.36,.37,-.20);rootFin.rotation.z=-s*.32;
  }
  // Tapered faceplate, recessed jaw, no protruding muzzle or rounded cheeks.
- visorPlate(head,[[-.145,.08],[0,.12],[.145,.08],[.105,-.135],[0,-.215],[-.105,-.135]],.035,ivory,.29);
+ visorPlate(head,[[-.135,.08],[0,.12],[.135,.08],[.085,-.135],[0,-.21],[-.085,-.135]],.025,ivory,.28);
  visorPlate(head,[[-.07,.055],[.07,.055],[.05,-.095],[0,-.15],[-.05,-.095]],.016,steel,.328);
  b(head,.065,.045,.022,dark,0,-.145,.335);b(head,.07,.09,.025,gold,0,.365,.32);
  return head;
@@ -111,27 +112,28 @@ export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:numb
  const stride=strideRatio(speed,maxSpeed),run=gaitProfile(stride).run,fold=1-transform;
  const heading=aim===null?0:Math.atan2(Math.sin(aim),Math.cos(aim));
  const attack=melee>=0&&transform>.95,shoot=aim!==null&&!attack&&transform>.90;
- const hipY=hipHeight(stride,phase,fold);
- m.pelvis.position.set(0,hipY,0);m.pelvis.rotation.y=heading*(.86-.66*stride)+Math.sin(phase)*.035*stride;m.pelvis.rotation.z=Math.sin(phase)*.016*stride;
- m.body.rotation.set(.015+.10*stride+.20*run+fold*.35,heading-m.pelvis.rotation.y-Math.sin(phase)*(.05+.06*run)*stride,-Math.sin(phase)*.015*stride);
- m.head.rotation.set(-.015-.08*stride-.16*run,heading*.035,-m.pelvis.rotation.z*.6);
+ const pose=stancePose(phase,stride,run,fold),hipY=hipHeight(stride,phase,fold)+pose.hipYAdjustment;
+ const aimed=aim!==null&&transform>.90;
+ m.pelvis.position.set(pose.hipX,hipY,0);m.pelvis.rotation.set(0,(aimed?heading*(.86-.66*stride):0)+pose.hipYaw,pose.hipRoll);
+ m.body.rotation.set(pose.chestPitch,aimed?heading-m.pelvis.rotation.y+pose.chestYaw*.55:pose.chestYaw,pose.chestRoll);
+ m.head.rotation.set(pose.headPitch,aimed?heading*.035:pose.headYaw,-(pose.hipRoll+pose.chestRoll)*.7);
  for(let i=0;i<2;i++){
   const s=i===0?-1:1,g=legPose(phase,stride,hipY,s),swing=Math.sin(phase+i*Math.PI);
-  m.legs[i].rotation.set(g.hip-fold*.58,0,s*.022);m.knees[i].rotation.x=g.knee+fold*.50;m.feet[i].rotation.x=g.ankle+fold*.08;
-  const swingArm=g.z*(.44+.15*run);
-  m.arms[i].rotation.set(-.055+swingArm+.10*run,0,-s*(.065+fold*.55+.07*run));m.elbows[i].rotation.set(-.12-.32*stride-.36*run-Math.max(0,-swingArm)*.17,0,0);m.hands[i].rotation.set(0,0,0);
+  m.legs[i].rotation.set(g.hip-fold*.58,s*.09*pose.idle,s*pose.legSpread);m.knees[i].rotation.x=g.knee+fold*.50;m.feet[i].rotation.set(g.ankle+fold*.08,0,-s*pose.legSpread-pose.hipRoll);
+  const a=armPose(phase,stride,run,s,fold);
+  m.arms[i].rotation.set(a.pitch,a.yaw,a.roll);m.elbows[i].rotation.set(a.elbow,0,0);m.hands[i].rotation.set(a.wrist,0,0);
   m.wings[i].rotation.set(fold*.65+run*.14,0,-s*(.40+fold*.58+run*.10));
   const jet=m.runJets[i];jet.visible=transform>.95&&run>.58;jet.scale.set(1,.45+run*.85+Math.cos(phase+i)*.10,1);
  }
  m.gun.visible=shoot;m.stowedGun.visible=!shoot;m.blade.visible=attack;m.hilt.visible=!attack;
  if(shoot){
-  m.arms[1].rotation.set(-.98,0,-.16);m.elbows[1].rotation.x=-.55;m.hands[1].rotation.x=.02;
+  m.arms[1].rotation.set(-.98,0,.14);m.elbows[1].rotation.x=-.55;m.hands[1].rotation.x=.02;
   m.arms[0].rotation.x=-.35;m.elbows[0].rotation.x=-.70;
  }
  if(attack){
   const t=melee,ease=(x:number)=>x*x*(3-2*x);
   const swing=t<.32?T.MathUtils.lerp(0,-1.0,ease(t/.32)):t<.55?T.MathUtils.lerp(-1.0,1.05,ease((t-.32)/.23)):T.MathUtils.lerp(1.05,0,ease((t-.55)/.45));
-  m.arms[1].rotation.set(-.90-Math.sin(t*Math.PI)*.24,swing,-.22);m.elbows[1].rotation.x=-.27+Math.sin(t*Math.PI)*.14;m.hands[1].rotation.x=-.10;
+  m.arms[1].rotation.set(-.90-Math.sin(t*Math.PI)*.24,swing,.18);m.elbows[1].rotation.x=-.27+Math.sin(t*Math.PI)*.14;m.hands[1].rotation.x=-.10;
   m.body.rotation.y+=swing*.30;m.body.rotation.x+=Math.sin(t*Math.PI)*.18;m.arms[0].rotation.x=-.35-swing*.18;m.elbows[0].rotation.x=-.75;
  }
 }

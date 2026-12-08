@@ -15,7 +15,7 @@ export function advanceGait(phase:number,distance:number,stride:number){
 function footTarget(phase:number,stride:number,side:number){
  const g=gaitProfile(stride),p=((phase/(Math.PI*2)+(side<0?0:.5))%1+1)%1;
  const support=p<g.stance,t=support?p/g.stance:(p-g.stance)/(1-g.stance),ease=t*t*(3-2*t);
- const z=g.reach*(support?1-2*t:-1+2*ease)+(side<0?.13:-.13)*(1-stride);
+ const z=g.reach*(support?1-2*t:-1+2*ease)+(side<0?.24:-.20)*(1-stride);
  const lift=support?0:Math.sin(t*Math.PI)**2*g.lift;
  return {z,lift,support,t,run:g.run};
 }

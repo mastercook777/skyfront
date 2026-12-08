@@ -1,14 +1,15 @@
-# Current handoff — v0.1.8
+# Current handoff — v0.1.9
 Updated 2026-12-08. Online https://mastercook777.github.io/skyfront/ ; main playable branch. Verify latest Actions before claiming deploy.
 
 ## Playable
-Default Playground (free flight, transform, stationary targets, repeatable salvo, auto melee, minimal HUD, LAB close-up inspection), START BATTLE fresh 1v1. Dual decks, economy, rival and match stats unchanged.
+Default Playground (free flight, transform, targets, salvo, auto melee, LAB close-up); START BATTLE fresh 1v1. Existing economy, decks, logistics and match rules unchanged.
 
 ## Latest iteration
-Producer screenshot of v0.1.7: visibly improved upright humanoid over v0.1.6, but bulky face and tiny steps at full stick. 60 FPS displayed in one screenshot, not a benchmark. v0.1.8 targets these issues: narrower tapered mask/jaw/cheeks, slimmer recessed eyes; continuous low-speed walk/high-speed powered run, longer stride and real accepted displacement-driven phase, coordinated arm/torso lean and rear jets. At 8m/s theoretical step cadence 5.6→2.82/s; game speed unchanged. No new button/boost gauge or gameplay change. Orange rival shares gait. See modules/locomotion.md. 
-Long-term art direction: original procedural Three.js, Macross fighter + Dragonar-1 humanoid; no external asset dependency. Read art-direction.md, vanguard-spec.md, procedural-art.md. 
+Producer screenshot v0.1.8: further improvement, walking more natural but arm swing still mechanical, torso not transferring weight enough, head still needs refinement, stance looks like punishment parade. Producer prioritizes posture/animation fundamentals over polygon count. v0.1.9 introduces stance.ts: wider staggered asymmetric ready pose, corrected outward arm roll, open chest, slight contrapposto, blended hip/chest counter-rotation and lateral weight transfer, delayed shoulder/elbow/wrist swing; smaller helmet and jaw. Existing distance-driven stride and simulation unchanged. Actual visuals not reviewed yet. Previous v0.1.8 CI status to check independently; latest CI must be verified.
+Long-term procedural Three.js, Macross flight + Dragonar-1 humanoid, no imported models. Read vanguard-spec.md and procedural-art.md.
 
 ## Next gate
-Review helmet from front/three-quarter and run at full/partial stick, release and sharp turns, blocked movement, aiming/melee. Evaluate actual motion on phone. Next improve contact/stop/turn blending, weapon hardpoint alignment and single-rig transformation, then warfield scale/landmarks. No feature creep.
+Review idle from front/three-quarter and normal camera, slow walk/full stick, stopping/turning, attacks. Pose tests are analytic, not visual proof. Next implement world-space foot planting and better braking/turn/attack blends; refine helmet if needed, then continuous transformation and warfield art/army scale. No new gameplay systems until approved.
+
 ## Limitations
-Approximate support/contact, not full world-space planted feet, two-model transform, visual weapon swaps, no formal audio. Actual v0.1.8 visuals/device performance and latest CI need independent verification.
+Procedural current rig, two-model transition, approximate foot contact and arm animation, visibility-switched weapons, no formal audio or phone visual/performance sign-off.

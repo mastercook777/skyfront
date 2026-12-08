@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.9 — Ace Ready Stance
+- Producer accepted v0.1.8 movement improvement but noted mechanical arm motion, insufficient torso weight shift, bulky head ratio and cramped parade stance. Introduce code-authored asymmetric ready pose with outward arms, wider staggered stance, open chest, independent head, hip/chest twist and roll; blend into distance-driven gait with delayed elbow/wrist motion and lateral weight shift. Fix inward arm-roll sign; shrink helmet approximately 7% and refine jaw. No combat or movement changes, no external art. New pose tests; real-device visual acceptance pending.
+
 ## v0.1.8 — Powered Run / Helmet refinement
 - Producer accepted v0.1.7 as visibly better but reported bulky face and tiny steps at full stick. Tapered jaw/cheeks, reduced mask protrusion, recessed slim eye shape and cohesive helmet crown. Preserve overall upright proportions.
 - Replace fixed high-cadence gait with continuous speed-dependent walk/run profiles and actual accepted displacement-driven phase. Full speed support reach 1.25m, support fraction .44, approximately 2.82 steps/s vs 5.6 before (analytical estimate at 8m/s). Longer stride, more forward lean, coordinated arm swing, visibly powered rear thrusters at high speed. No actual speed, boost resource, new button or damage change. Rival shares new pose; phase stops at blocked motion. Approximate foot contact, not full world-space IK.
