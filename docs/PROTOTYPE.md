@@ -50,4 +50,6 @@ No multiplayer, account system, shop, monetization, campaign, meta progression, 
 Automatic target priority and override; pickup friction; capture rules; map scale; snowball prevention; match limit and tie-break; camera coverage; minimum mobile performance target. Resolve through prototypes and producer feedback, not by adding systems preemptively.
 
 ## Vanguard implementation (v0.0.6)
-- 12 default cards, five upgrades at cumulative XP 45/105/180/265/360. Baseline 1 XP/s; capped kill/drop bonus budget refills 0.5/s; first capture of each outpost +12. One randomly selected eligible card per branch where possible, unchosen cards remain available. After active choice, other active cards excluded to keep one slot. Offers can be deferred; battle continues. Q opens, F activates, build inspect and Lab grant-level-up available. Values provisional.
+- 12 default cards, five upgrades at cumulative XP 25/85/160/250/340. Baseline 1 XP/s; capped kill/drop bonus budget refills 0.5/s; first capture of each outpost +12. One randomly selected eligible card per branch where possible, unchosen cards remain available. After active choice, other active cards excluded to keep one slot. Offers can be deferred; battle continues. Q opens, F activates, build inspect and Lab grant-level-up available. Values provisional.
+
+- v0.0.6a: permanent hero strip above Army Deck; first upgrade offer opens automatically, subsequent offers highlight button. First threshold 25 XP for prototype feedback.

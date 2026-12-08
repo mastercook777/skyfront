@@ -16,7 +16,7 @@ export const heroDeck=[
 ] as const;
 export type Upgrade=typeof heroDeck[number];
 export type UpgradeId=Upgrade['id'];
-export const milestones=[45,105,180,265,360] as const;
+export const milestones=[25,85,160,250,340] as const;
 export class Hero{
  xp=0;chosen:Upgrade[]=[];offers:Upgrade[]=[];active:Upgrade|null=null;cooldown=0;bonusBudget=10;
  private seenPosts=new Set<string>();private kills=0;private drops=0;

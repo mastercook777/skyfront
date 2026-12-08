@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.0.6a — Hero progression visibility
+- Producer reports missing XP/level/upgrade feedback. Move persistent level and XP to the Army Deck header, always show upgrade status, highlight pending upgrades, auto-open the first three-choice offer without pausing, allow deferral. Lab Grant level-up closes Lab and opens choices directly.
+- Provisional first threshold shortened from 45 to 25 XP for faster prototype feedback; subsequent thresholds 85/160/250/340. Disabled mech explicitly marked in XP HUD; reset clears first-offer state. Added time-only progression unit test and browser regression assertions. Actual previous client cause not reproduced.
+
 ## v0.0.6 — Hero Deck
 - Vanguard has 12 default upgrades across assault, logistics and commander. Time XP plus bounded kill/drop XP and first capture bonuses; five level-up thresholds and non-pausing, deferrable three-choice offers. Selected upgrades persist this match; one active slot, other active cards excluded after selection.
 - All 12 upgrades wired into simulation: twin fire, armor, anti-tank damage, missiles, flight speed, cargo, launch time, drop shield, command aura, shock landing, repair, free infantry skill. Reset clears build and cooldowns. Lab can grant level-up for testing.

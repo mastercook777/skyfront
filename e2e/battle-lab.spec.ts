@@ -1,8 +1,11 @@
 import {test,expect} from '@playwright/test';
 test('field loads and controls are usable',async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('/');await expect(page.locator('canvas')).toBeVisible();await expect(page.locator('#version')).toHaveText('v0.0.6');
+ await page.goto('/');await expect(page.locator('canvas')).toBeVisible();await expect(page.locator('#version')).toHaveText('v0.0.6a');
  await expect(page.locator('#fps')).not.toHaveText('--',{timeout:15000});
+ await expect(page.locator('#heroLevel')).toBeVisible();await expect(page.locator('#heroXpText')).toBeVisible();
+ await expect.poll(async()=>Number((await page.locator('#heroXpText').textContent())?.split(' / ')[0]),{timeout:12000}).toBeGreaterThan(0);
+ await page.locator('#lab').click();await page.locator('#heroDebug').click();await expect(page.locator('#heroChoices')).toBeVisible();await expect(page.locator('#choiceCards button')).toHaveCount(3);await page.locator('#choiceCards button').first().click();await expect(page.locator('#heroLevel')).toHaveText('LV 2');
  if(info.project.name==='desktop'){await page.keyboard.down('d');await expect.poll(async()=>Number(await page.locator('#speed').textContent()),{timeout:12000}).toBeGreaterThan(2);await page.keyboard.up('d');}
  else {await expect(page.locator('#stick')).toBeVisible();const r=(await page.locator('#stick').boundingBox())!;const cdp=await page.context().newCDPSession(page);const x=Math.round(r.x+r.width*.8),y=Math.round(r.y+r.height*.5);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await expect.poll(async()=>Number(await page.locator('#speed').textContent()),{timeout:12000}).toBeGreaterThan(2);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
  await page.locator('#lab').click();await expect(page.locator('#panel')).toBeVisible();
