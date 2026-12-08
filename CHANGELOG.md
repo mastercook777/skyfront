@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.11 — Falcon Face & Thrust Legs
+- Producer rejected compressed two-hand gun pose and requested open single-handed rifle with future dual-gun/shield modes. Remove support-arm IK, use open offhand and stable target-aligned wrist, keep muzzle emission and recoil. Twin Cannons remains twin-barrel, future offhand equipment not yet implemented.
+- Original faceted helmet based on producer's supplied Dragonar-style face reference: independent angled eye pockets, overhanging brow, broad tapered face planes, angular cheeks, compact chin, no continuous visor or long central nose strip. Retain current original blue/orange crown and aerials.
+- Increase visual upper/lower leg lengths 1.16/1.22 → 1.29/1.40 (+13%), recalculate hip height and IK; sculpted thigh, separate knee plate, rear calf nacelle, open nozzles and visible high-speed leg jets. No simulation, damage or actual boost change. Pure procedural art; no image/model import. Add posture and gait regression tests; phone visuals pending.
+
 ## v0.1.10 — Combat Choreography
 - Producer approved improved head ratio/ready stance and more agile walk, identified same-side arm/leg motion. Drive arm swing from actual foot trajectory, with a short elbow lag; test contralateral wrist/foot movement. Refine face vents, jaw and forehead sensor without changing accepted proportions.
 - Shared rifle pose, short recoil tied to actual firing cooldown, target-facing wrist and analytic support-arm grip; visible twin barrel for Twin Cannons. Hero shots originate at model muzzle after posing (including HQ, last hit, rival). Damage and fire rate unchanged. Slash key poses align strike with existing damage instant; fix arc facing. No imported assets. Tests/phone visual review separate.

@@ -6,3 +6,5 @@ describe('distance driven mech gait',()=>{
  it('matches support travel to real displacement and stops phase at obstacles',()=>{const g=gaitProfile(1),distance=1;expect(advanceGait(0,distance,1)/(Math.PI*g.stance)*g.reach).toBeCloseTo(distance);expect(advanceGait(2,0,1)).toBe(2);expect(advanceGait(2,1,0)).toBe(2);});
  it('has a visible swing and support at mid stride, neutral idle',()=>{const a=legPose(Math.PI*.4,1,hipHeight(1,Math.PI*.4),-1),b=legPose(Math.PI*.4,1,hipHeight(1,Math.PI*.4),1);expect(a.lift).toBe(0);expect(b.lift).toBeGreaterThan(0);expect(legPose(4,0,hipHeight(0,0),1).lift).toBe(0);});
 });
+
+it('uses longer legs without lowering the standing pose',()=>{expect(LEG_UPPER+LEG_LOWER).toBeGreaterThan(2.65);expect(hipHeight(0,0)).toBeGreaterThan(2.8);});

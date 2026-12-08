@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {stancePose,armPose,recoilPose,slashPose} from './stance';
+import {stancePose,armPose,recoilPose,slashPose,riflePose} from './stance';
 import {footTarget} from './gait';
 describe('hero ready posture',()=>{
  it('opens both arms outward and spreads legs at rest without symmetric parade stance',()=>{const p=stancePose(0,0,0);const l=armPose(0,0,0,-1),r=armPose(0,0,0,1);expect(l.roll).toBeLessThan(-.15);expect(r.roll).toBeGreaterThan(.15);expect(p.legSpread).toBeGreaterThan(.1);expect(l.pitch).not.toBe(r.pitch);expect(p.chestPitch).toBeLessThan(0);});
@@ -12,3 +12,5 @@ describe('combat pose and contralateral gait',()=>{
  it('recoil is strongest at fire and recovers before the next shot',()=>{expect(recoilPose(.24)).toBe(1);expect(recoilPose(.12)).toBeLessThan(.05);expect(recoilPose(0)).toBe(0);});
  it('slash crosses center by the actual damage instant and recovers',()=>{expect(slashPose(.16).yaw).toBeLessThan(-1);expect(slashPose(.23/.72).yaw).toBeGreaterThan(.5);expect(slashPose(1).yaw).toBe(0);});
 });
+
+describe('single rifle silhouette',()=>{it('keeps offhand outward and separated from primary at idle and speed',()=>{for(const s of [0,.5,1]){const p=riflePose(s,1,1);expect(p.primary.pitch).toBeLessThan(-1);expect(p.offhand.pitch).toBeGreaterThan(-.5);expect(p.offhand.roll).toBeLessThan(-.25);expect(p.primary.roll).toBeGreaterThan(0);}});it('reserves distinct future offhand poses',()=>{expect(riflePose(0,0,0,'shield').offhand.elbow).toBeLessThan(-.8);expect(riflePose(0,0,0,'dual-gun').offhand.pitch).toBeLessThan(-1);});});

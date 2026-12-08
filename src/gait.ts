@@ -1,5 +1,5 @@
 // Distance-driven walk -> powered run. Visual only: no speed/collision/combat changes.
-export const LEG_UPPER=1.16,LEG_LOWER=1.22,ANKLE_HEIGHT=.22;
+export const LEG_UPPER=1.29,LEG_LOWER=1.40,ANKLE_HEIGHT=.22;
 const clamp=(x:number,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const smooth=(x:number,a:number,b:number)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
 export function gaitProfile(stride:number){
@@ -21,7 +21,7 @@ export function footTarget(phase:number,stride:number,side:number){
 }
 export function hipHeight(stride:number,phase:number,fold=0){
  const run=gaitProfile(stride).run,reach=LEG_UPPER+LEG_LOWER-.012;
- let y=2.565-.095*stride-.055*run+.025*run*Math.cos(phase*2);
+ let y=LEG_UPPER+LEG_LOWER+ANKLE_HEIGHT-.035-.095*stride-.055*run+.025*run*Math.cos(phase*2);
  // Keep both requested ankles reachable rather than silently clamping IK.
  for(const side of [-1,1]){const f=footTarget(phase,stride,side);y=Math.min(y,ANKLE_HEIGHT+f.lift+Math.sqrt(Math.max(.02,reach*reach-f.z*f.z)));}
  return y-.16*fold;

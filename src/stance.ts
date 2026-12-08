@@ -42,3 +42,12 @@ export function slashPose(t:number){
  t=clamp(t);let i=1;while(i<keys.length-1&&t>keys[i].t)i++;
  const a=keys[i-1],b=keys[i],u=smooth((t-a.t)/(b.t-a.t));return {yaw:mix(a.yaw,b.yaw,u),pitch:mix(a.pitch,b.pitch,u),twist:mix(a.twist,b.twist,u),elbow:mix(a.elbow,b.elbow,u),roll:mix(a.roll,b.roll,u)};
 }
+
+export type OffhandMode='open'|'dual-gun'|'shield'|'melee-balance';
+// Current default is open. Future equipment-specific modes do not change combat logic.
+export function riflePose(stride:number,kick:number,phase:number,mode:OffhandMode='open'){
+ const sway=Math.sin(phase-.25)*stride;
+ const primary={pitch:-1.25-kick*.065,yaw:-.065,roll:.13,elbow:-.28-kick*.10};
+ const offhand=mode==='dual-gun'?{pitch:-1.18,yaw:.12,roll:-.14,elbow:-.32}:mode==='shield'?{pitch:-.68,yaw:.10,roll:-.22,elbow:-.88}:mode==='melee-balance'?{pitch:-.30,yaw:-.14,roll:-.37,elbow:-.62}:{pitch:-.12-.16*stride+.14*sway,yaw:-.12,roll:-.29-.05*stride,elbow:-.26-.21*stride};
+ return {primary,offhand};
+}
