@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.0.5b — Supply usability pass
+- Producer confirmed spatial loading concept works; integrate pads into connected HQ/outpost foundation wings and reduce footprint/spacing conflict.
+- Larger square hover acquisition, release-to-dock gentle centering, ground marker and tether, per-pad loading progress; loading still consumes only chosen shared stock. Landing and dropping require traversable ground.
+- Static navigation grid with A* and line-of-sight smoothing, cached paths for both armies, water/structure avoidance and safer movement. No full dynamic crowd navigation yet.
+- Build/deployment and actual visual playtest pending. Hero Deck deferred until this pass.
+
 ## v0.0.5 — Supply Network (candidate)
 - Shared stock by unit type, manual orders and individual AUTO toggles (infantry/tank initially on); round-robin production and per-kind caps.
 - Physical pads for all five HQ units; A infantry, B armor/repair, C artillery/AA. Hover at low speed to load only the selected unit from shared stock; pad status, counts, and nearest stocked pad guidance.

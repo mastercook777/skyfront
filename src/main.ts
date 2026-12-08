@@ -4,12 +4,12 @@ import {createMech,poseMech} from './mech';
 import {Combat} from './combat';
 import {Army,deck} from './army';
 import {Territory,nearestLane} from './territory';
-import {POST_X} from './map';
+import {POST_X,walkable,safeStep} from './map';
 import {defaults,start,step,type Config,type Vec} from './sim';
 import './style.css';
 const app=document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML=`<main id="game"><div id="viewport"></div>
-<header class="top"><div class="brand"><span class="mark">S</span><div><strong>SKYFRONT</strong><small>FIELD PROTOTYPE / 005</small></div></div><div class="status"><span class="dot"></span> BATTLE LAB <span class="muted">•</span> <span id="version">v0.0.5</span></div><button id="lab" aria-expanded="false">⚙ <span>LAB</span></button></header>
+<header class="top"><div class="brand"><span class="mark">S</span><div><strong>SKYFRONT</strong><small>FIELD PROTOTYPE / 005B</small></div></div><div class="status"><span class="dot"></span> BATTLE LAB <span class="muted">•</span> <span id="version">v0.0.5b</span></div><button id="lab" aria-expanded="false">⚙ <span>LAB</span></button></header>
 <div class="objective"><small>TRAINING SECTOR 01</small><strong id="objectiveTitle">First contact</strong><span id="objectiveText">Fly east • Land near enemy patrols</span></div>
 <div id="frontline"><span>FRONTLINE</span><div id="postHud"></div><small id="frontMessage"></small></div><div id="worldLabels" aria-hidden="true"></div>
 <div class="telemetry"><small id="mode">FLIGHT MODE</small><div><strong id="speed">0</strong><span> M/S</span></div><div class="meter"><i id="speedbar"></i></div><span>ALT <b id="alt">5.0</b> M · <b id="fps">--</b> FPS</span><div class="hp"><i id="hpbar"></i></div><span>HP <b id="hp">100</b> · KILLS <b id="kills">0</b></span></div>
@@ -34,17 +34,18 @@ const mech=createMech();scene.add(mech.root);mech.root.visible=false;
 const combat=new Combat(scene);combat.reset();
 const army=new Army(scene,plane);
 const territory=new Territory(scene);
-const labels=[{id:'depotLabel',x:-27,y:2.8,z:0},...territory.posts.map(p=>({id:'postLabel'+p.name,x:POST_X,y:5.2,z:p.z})),...army.pads.map(p=>({id:'pad-'+p.id,x:p.x,y:2.1,z:p.z}))];
+const labels=[{id:'depotLabel',x:-41,y:5.3,z:0},...territory.posts.map(p=>({id:'postLabel'+p.name,x:POST_X,y:5.2,z:p.z})),...army.pads.map(p=>({id:'pad-'+p.id,x:p.x,y:1.45,z:p.z}))];
 el('worldLabels').innerHTML=labels.map(l=>'<div class="worldLabel" id="'+l.id+'"></div>').join('');
 el('postHud').innerHTML=territory.posts.map(p=>'<div id="hudPost'+p.name+'" class="postChip"><b>'+p.name+'</b><span>NEUTRAL</span><em>'+p.title+'</em><i></i></div>').join('');
 const flameGeo=new T.ConeGeometry(.28,1.4,8),flameMat=new T.MeshBasicMaterial({color:0x8ee6ff,transparent:true,opacity:.75,depthWrite:false});
 const flames=[-1,1].map(side=>{const f=new T.Mesh(flameGeo,flameMat);f.rotation.x=-Math.PI/2;f.position.set(side*.89,-.08,-2.48);plane.add(f);return f;});
+const tetherGeo=new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(0,5,0)]);const tether=new T.Line(tetherGeo,new T.LineBasicMaterial({color:0xc8f7e9,transparent:true,opacity:.6}));scene.add(tether);
 const marker=new T.Mesh(new T.RingGeometry(2.55,2.67,48),new T.MeshBasicMaterial({color:0x9fe9ff,transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false}));marker.rotation.x=-Math.PI/2;scene.add(marker);
 const grid=new T.GridHelper(100,25,0xd0e5cc,0x9bb9a2);grid.position.y=.13;grid.visible=false;scene.add(grid);
 const camera=new T.OrthographicCamera(-20,20,15,-15,.1,240);
 const config:Config={...defaults};let pilot=start(),map=false,acc=0;let camX=pilot.x,camZ=pilot.z;
 const keys=new Set<string>(),joystick:Vec={x:0,z:0};let ground=false,form=0,half=23,walk=0;
-function transform(){if(combat.hp<=0||form>.025&&form<.975)return;ground=!ground;el('transform').setAttribute('aria-pressed',String(ground));el('transform').innerHTML=ground?'⇅<small>TAKE OFF</small>':'⇅<small>LAND</small>';}
+function transform(){if(combat.hp<=0||form>.025&&form<.975)return;if(!ground&&!walkable(pilot.x,pilot.z)){army.message='Cannot land here · move to open ground.';return;}ground=!ground;el('transform').setAttribute('aria-pressed',String(ground));el('transform').innerHTML=ground?'⇅<small>TAKE OFF</small>':'⇅<small>LAND</small>';}
 function frustumTarget(){return map?Math.max(51,54/Math.max(.5,el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight))):T.MathUtils.lerp(23,16,form)/config.zoom;}
 function resize(){const w=el('viewport').clientWidth,h=el('viewport').clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);updateCameraFrustum(w/h);}
 function updateCameraFrustum(aspect=el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight)){camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();}
@@ -88,8 +89,9 @@ function frame(now:number){
  form=T.MathUtils.clamp(form+(ground?1:-1)*dt/ .65,0,1);
  const eased=form*form*(3-2*form);
  const activeSpeed=T.MathUtils.lerp(config.speed,config.mechSpeed,eased);
- while(acc>=1/60){step(pilot,moving?{x,z}:{x:0,z:0},{...config,speed:activeSpeed},1/60);acc-=1/60;}
- const speed=Math.hypot(pilot.vx,pilot.vz);
+ while(acc>=1/60){const ox=pilot.x,oz=pilot.z;step(pilot,moving?{x,z}:{x:0,z:0},{...config,speed:activeSpeed},1/60);if(ground&&form>.35){const next=safeStep(ox,oz,pilot.x-ox,pilot.z-oz);pilot.x=next.x;pilot.z=next.z;}acc-=1/60;}
+ const speed=Math.hypot(pilot.vx,pilot.vz),input=Math.hypot(x,z);
+ if(!ground&&form<.05&&moving&&input<.18&&speed<4.5){const dock=army.dockTarget(pilot.x,pilot.z);if(dock){const blend=1-Math.exp(-5*dt);pilot.x+=(dock.x-pilot.x)*blend;pilot.z+=(dock.z-pilot.z)*blend;}}
  const altitude=T.MathUtils.lerp(config.altitude,0,eased);
  plane.position.set(pilot.x,altitude+Math.sin(now*.004)*.12*(1-eased),pilot.z);
  plane.rotation.y=pilot.heading;tilt+=(T.MathUtils.clamp(-x*.12,-.2,.2)-tilt)*(1-Math.exp(-8*dt));plane.rotation.z=tilt*(1-eased);
@@ -99,12 +101,12 @@ function frame(now:number){
  mech.root.scale.setScalar(T.MathUtils.lerp(.42,1,T.MathUtils.smoothstep(form,.38,.9)));
  walk+=speed*dt*2;
  army.income=6+territory.blue*3;
- army.update(dt,pilot.x,pilot.z,!ground&&form<.05&&combat.hp>0,combat,territory,speed);
+ army.update(dt,pilot.x,pilot.z,!ground&&form<.05&&combat.hp>0,combat,territory,speed,input);
  territory.update(dt,army.units,combat);combat.reinforce(dt,territory);
  const target=combat.update(dt,pilot.x,pilot.z,ground&&form>.95,config.damage,config.range,army.units);
  const aim=target?Math.atan2(target.root.position.x-pilot.x,target.root.position.z-pilot.z)-pilot.heading:null;
  poseMech(mech,walk,speed,eased,aim);
- marker.position.set(pilot.x,.16,pilot.z);
+ marker.position.set(pilot.x,.55,pilot.z);tether.position.set(pilot.x,.55,pilot.z);tether.scale.y=Math.max(.01,(altitude-.55)/5);tether.visible=!ground&&!!army.nearPad;marker.material.color.setHex(army.loadingPad?0x9dffd1:0x9fe9ff);
  camX+=(pilot.x-camX)*(1-Math.exp(-5*dt));camZ+=(pilot.z-camZ)*(1-Math.exp(-5*dt));
  half+=(frustumTarget()-half)*(1-Math.exp(-5*dt));updateCameraFrustum();
  const cx=map?0:camX,cz=map?0:camZ;camera.position.set(cx,65,cz+48);camera.lookAt(cx,0,cz);
@@ -114,11 +116,11 @@ function frame(now:number){
  for(const label of labels){
   const q=new T.Vector3(label.x,label.y,label.z).project(camera),node=el(label.id),outside=Math.abs(q.x)>.88||Math.abs(q.y)>.73;
   const pad=army.pads.find(p=>'pad-'+p.id===label.id);
-  const guide=pad!==undefined&&pad===suggested&&army.ready.length>0&&!ground;
+  const guide=pad!==undefined&&pad===(army.loadingPad??suggested)&&army.ready.length>0&&!ground;
   node.hidden=pad?(!pad.active&&!map||outside&&!guide||!map&&!guide&&Math.hypot(pad.x-pilot.x,pad.z-pilot.z)>21):outside;
   node.style.left=T.MathUtils.clamp((q.x*.5+.5)*vw,65,vw-65)+'px';node.style.top=T.MathUtils.clamp((-q.y*.5+.5)*vh,72,vh*.73)+'px';
   node.classList.toggle('offscreen',outside&&guide);
-  if(pad){node.classList.add('padLabel');node.dataset.owner=pad.active?'blue':'neutral';node.textContent=(outside&&guide?(q.x<-.88?'◀ ':q.x>.88?'▶ ':q.y>.73?'▲ ':'▼ '):'')+pad.card.icon+' '+(pad.active?'×'+army.stock(pad.card):'OFFLINE')+(army.loadingPad===pad?' · LOADING':'');node.classList.toggle('suggested',guide);}
+  if(pad){node.classList.add('padLabel');node.dataset.owner=pad.active?'blue':'neutral';node.textContent=(outside&&guide?(q.x<-.88?'◀ ':q.x>.88?'▶ ':q.y>.73?'▲ ':'▼ '):'')+pad.card.icon+' '+(pad.active?'×'+army.stock(pad.card):'OFFLINE')+(army.loadingPad===pad?' · '+Math.floor(army.loadProgress*100)+'%':'');node.classList.toggle('suggested',guide);}
   else if(label.id==='depotLabel'){node.textContent='HQ · ALL UNITS';node.hidden=outside||!map;}
  }
  for(const p of territory.posts){
@@ -137,7 +139,7 @@ function frame(now:number){
  el('cargoSlots').textContent=Array.from({length:army.capacity},(_,i)=>army.cargo[i]?.icon??'—').join(' · ');
  el('loadProgress').style.width=army.loadProgress*100+'%';
  el('loadState').textContent=army.cargo.length===army.capacity?'FULL':army.loadProgress>0?'LOADING '+(army.loadingPad?.card.icon??'') :army.cargo.length?'READY TO DROP':'EMPTY';
- el('armyStatus').textContent=army.cargo.length===army.capacity?'Cargo full · DROP to deploy':army.nearPad&&!ground?(!army.nearPad.active?'Supply offline':!army.stock(army.nearPad.card)?'No '+army.nearPad.card.name+' in shared stock':speed>=3.2?'Slow down over '+army.nearPad.card.name+' pad':'Hover to load '+army.nearPad.card.name):suggested?(!ground?'Hover above '+suggested.card.name+' pad · '+(suggested.post??'HQ'):'Take off to load troops'):army.message;
+ el('armyStatus').textContent=army.cargo.length===army.capacity?'Cargo full · DROP to deploy':army.nearPad&&!ground?(!army.nearPad.active?'Supply offline':!army.stock(army.nearPad.card)?'No '+army.nearPad.card.name+' in shared stock':speed>=4.5||input>=.18?'Release movement over '+army.nearPad.card.name+' pad':'Hover to load '+army.nearPad.card.name):suggested?(!ground?'Hover above '+suggested.card.name+' pad · '+(suggested.post??'HQ'):'Take off to load troops'):army.message;
  cardButtons.forEach((b,i)=>{const n=army.queue.filter(q=>q.card.id===deck[i].id).length;b.dataset.queued=n?String(n):'';});
  cardButtons.forEach((b,i)=>{b.disabled=!army.canOrder(deck[i]);});autoButtons.forEach((b,i)=>{const on=army.auto.has(deck[i].id);b.setAttribute('aria-pressed',String(on));b.textContent=on?'AUTO ON':'AUTO OFF';});
  el<HTMLButtonElement>('drop').disabled=!army.canDrop(pilot.x,pilot.z,!ground&&form<.05)||combat.hp<=0;

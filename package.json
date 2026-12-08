@@ -1,6 +1,6 @@
 {
   "name": "skyfront",
-  "version": "0.0.5",
+  "version": "0.0.5-b",
   "private": true,
   "type": "module",
   "scripts": {

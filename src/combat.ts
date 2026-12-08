@@ -2,8 +2,8 @@ import * as T from 'three';
 import {tank} from './world';
 import type {Soldier} from './army';
 import type {Territory} from './territory';
-import {route,POST_X,nearestLane} from './map';
-export type Enemy={root:T.Group;hp:number;homeX:number;homeZ:number;phase:number;cd:number;bar:T.Mesh;heading:number};
+import {POST_X,navigator,waypoint,safeStep,type Navigator} from './map';
+export type Enemy={root:T.Group;hp:number;homeX:number;homeZ:number;phase:number;cd:number;bar:T.Mesh;heading:number;nav:Navigator};
 const barGeo=new T.BoxGeometry(1,.065,.22);
 const barBg=new T.MeshBasicMaterial({color:0x212d32});
 const barFg=new T.MeshBasicMaterial({color:0xff9463});
@@ -20,7 +20,7 @@ export class Combat {
   const root=tank(true);root.position.set(x,0,z);root.rotation.y=Math.PI/2;
   const background=new T.Mesh(barGeo,barBg),bar=new T.Mesh(barGeo,barFg);
   background.scale.x=2.2;background.position.set(0,2.2,0);bar.scale.x=2.1;bar.position.set(0,2.25,0);root.add(background,bar);
-  const e={root,hp:60,homeX:goalX,homeZ:goalZ,phase,cd:.7+phase*.1,bar,heading:Math.PI/2};this.enemies.push(e);this.scene.add(root);
+  const e={root,hp:60,homeX:goalX,homeZ:goalZ,phase,cd:.7+phase*.1,bar,heading:Math.PI/2,nav:navigator()};this.enemies.push(e);this.scene.add(root);
  }
  remove(e:Enemy){this.scene.remove(e.root);e.root.traverse(o=>{if(o instanceof T.Mesh&&o.geometry!==barGeo)o.geometry.dispose()});}
  clear(){for(const e of this.enemies)this.remove(e);this.enemies=[];for(const f of this.effects)this.scene.remove(f.obj);this.effects=[];}
@@ -46,9 +46,10 @@ export class Combat {
    let victim:Soldier|undefined;let closest=ground&&this.hp>0?d:Infinity;
    for(const a of friends){if(a.hp<=0||a.fall>0)continue;const dist=Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z);if(dist<closest){closest=dist;victim=a;}}
    const engaging=closest<12,aimX=victim?victim.root.position.x:x,aimZ=victim?victim.root.position.z:z;
-   const goal=route(p.x,p.z,e.homeX+Math.sin(e.phase)*.8,e.homeZ+Math.cos(e.phase)*1.1,nearestLane(e.homeZ));
-   const dx=goal.x-p.x,dz=goal.z-p.z;const len=Math.hypot(dx,dz);
-   if(!engaging&&len>.05){p.x+=dx/len*Math.min(len,dt*2.2);p.z+=dz/len*Math.min(len,dt*2.2);}
+   const goal=engaging?null:waypoint(e.nav,p.x,p.z,e.homeX,e.homeZ,dt);let dx=(goal?.x??p.x)-p.x,dz=(goal?.z??p.z)-p.z;
+   for(const other of this.enemies){if(other===e)continue;const ax=p.x-other.root.position.x,az=p.z-other.root.position.z,d=Math.hypot(ax,az);if(d>.05&&d<1.6){dx+=ax/d*(1.6-d)*.45;dz+=az/d*(1.6-d)*.45;}}
+   const len=Math.hypot(dx,dz);
+   if(!engaging&&len>.05){const v=Math.min(len,dt*2.2),next=safeStep(p.x,p.z,dx/len*v,dz/len*v);p.x=next.x;p.z=next.z;}
    const heading=engaging?Math.atan2(aimX-p.x,aimZ-p.z):Math.atan2(dx,dz);
    e.heading+=Math.atan2(Math.sin(heading-e.heading),Math.cos(heading-e.heading))*(1-Math.exp(-6*dt));e.root.rotation.y=e.heading;
    e.bar.scale.x=2.1*Math.max(0,e.hp/60);
