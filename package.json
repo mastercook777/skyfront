@@ -1,0 +1,23 @@
+{
+  "name": "skyfront",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "preview": "vite preview --host 0.0.0.0",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {
+    "three": "0.174.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.174.0",
+    "typescript": "5.7.3",
+    "vite": "6.1.0",
+    "vitest": "3.0.7",
+    "@playwright/test": "1.51.1"
+  }
+}
