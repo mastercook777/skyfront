@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.0.2 — First Contact (candidate)
+- Producer feedback: keep flight movement, aircraft size and zoom baseline 1; widen flight camera and tighten mech camera.
+- Smooth 23/16 orthographic half-height transition, 0.65s flight/ground transition, articulated mech and walking, engine trails.
+- Five enemy tank patrols, automatic ground-mode attack, return fire, health, kills, impact effects, reset and live combat parameters.
+- Limitations: provisional separate meshes scale and unfold during transition, not a physically continuous mechanical transformation; no terrain collision, pathfinding, airlift, capture or match logic. Visual and deployment verification pending.
+
 ## v0.0.1 — Battle Lab (candidate, 2026-12-08)
 - Three.js miniature battlefield with original procedural jet, tanks, HQs, outposts, bridges and trees.
 - Fixed-step flight simulation with smooth acceleration, bounds and keyboard/touch inputs.
