@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {tank} from './world';
 import type {Combat} from './combat';
+import type {Territory} from './territory';
 
 export const deck=[
  {id:'infantry',name:'Infantry',icon:'INF',cost:40,time:2,hp:35,speed:5,range:7,damage:5,interval:.65,slots:1,desc:'Fast light squad'},
@@ -27,7 +28,7 @@ function model(card:Card){
 function dispose(g:T.Group){g.traverse(o=>{if(o instanceof T.Mesh&&o.geometry!==barGeo)o.geometry.dispose();});}
 const laneFor=(z:number)=>[-23,0,23].reduce((a,b)=>Math.abs(z-a)<=Math.abs(z-b)?a:b);
 export class Army {
- credits=160;income=6;capacity=3;queue:{card:Card;remaining:number}[]=[];ready:Card[]=[];cargo:Card[]=[];units:Soldier[]=[];private cargoModels:T.Group[]=[];message='Choose a unit card to manufacture.';loaded=0;deployed=0;
+ credits=160;income=6;capacity=3;queue:{card:Card;remaining:number}[]=[];ready:Card[]=[];cargo:Card[]=[];units:Soldier[]=[];private cargoModels:T.Group[]=[];private readyModels:T.Group[]=[];loadProgress=0;message='Choose a unit card to manufacture.';loaded=0;deployed=0;
  readonly supply=new T.Vector3(-30,0,0);
  private ring:T.Mesh;
  constructor(private scene:T.Scene,private plane:T.Group){
@@ -37,13 +38,14 @@ export class Army {
  }
  get total(){return this.units.length+this.cargo.length+this.ready.length+this.queue.length;}
  order(card:Card){if(this.credits<card.cost){this.message='Not enough credits.';return false;}if(this.total>=24||this.queue.length+this.ready.length>=8){this.message='Production / army limit reached.';return false;}this.credits-=card.cost;this.queue.push({card,remaining:card.time});this.message=card.name+' queued at friendly depot.';return true;}
+ private syncReady(){for(const m of this.readyModels){this.scene.remove(m);dispose(m);}this.readyModels=this.ready.map((card,i)=>{const m=model(card);m.position.set(-34+(i%4)*2.5,.25,4+Math.floor(i/4)*2.6);m.rotation.y=Math.PI/2;this.scene.add(m);return m;});}
  private syncCargo(){for(const m of this.cargoModels){this.plane.remove(m);dispose(m);}this.cargoModels=this.cargo.map((card,i)=>{const m=model(card);m.scale.setScalar(.45);m.position.set((i-(this.cargo.length-1)/2)*1.1,-1.05,-.55);this.plane.add(m);return m;});}
- reset(){for(const u of this.units){this.scene.remove(u.root);dispose(u.root);}this.units=[];this.queue=[];this.ready=[];this.cargo=[];this.syncCargo();this.credits=160;this.loaded=0;this.deployed=0;this.message='Choose a unit card to manufacture.';}
+ reset(){for(const u of this.units){this.scene.remove(u.root);dispose(u.root);}this.units=[];this.queue=[];this.ready=[];this.cargo=[];this.syncCargo();this.syncReady();this.loadProgress=0;this.income=6;this.credits=160;this.loaded=0;this.deployed=0;this.message='Choose a unit card to manufacture.';}
  nearSupply(x:number,z:number){return Math.hypot(x-this.supply.x,z-this.supply.z)<6.3;}
  canDrop(x:number,z:number,flight:boolean){return flight&&this.cargo.length>0&&!(Math.abs(x+1.5)<5&&Math.abs(z-laneFor(z))>1.6);}
  drop(x:number,z:number,flight:boolean,altitude:number){
   if(!this.canDrop(x,z,flight)){this.message=!flight?'Switch to flight mode to deploy.':!this.cargo.length?'Cargo is empty.':'Cannot deploy into water.';return false;}
-  const lane=laneFor(z), nearPost=Math.hypot(x-8,z-lane)<8;
+  const lane=laneFor(z), nearPost=Math.hypot(x-8,z-lane)<9;
   for(const [i,card] of this.cargo.entries()){
    const root=model(card);const px=T.MathUtils.clamp(x+(i-(this.cargo.length-1)/2)*2,-46,46);
    root.position.set(Math.abs(x+1.5)<5?x:px,Math.max(.5,altitude-1),T.MathUtils.clamp(Math.abs(x+1.5)<5?lane+(i-1)*.65:z+(i%2)*1.2,-32,32));
@@ -52,19 +54,21 @@ export class Army {
   }
   this.deployed+=this.cargo.length;this.message='Squad deployed • '+(nearPost?'outpost support':'advance east');this.cargo=[];this.syncCargo();return true;
  }
- update(dt:number,x:number,z:number,flight:boolean,combat:Combat){
+ update(dt:number,x:number,z:number,flight:boolean,combat:Combat,territory:Territory){
   this.credits=Math.min(999,this.credits+this.income*dt);
-  const job=this.queue[0];if(job){job.remaining-=dt;if(job.remaining<=0){this.ready.push(job.card);this.queue.shift();this.message=job.card.name+' ready at depot.';}}
+  const job=this.queue[0];if(job){job.remaining-=dt;if(job.remaining<=0){this.ready.push(job.card);this.queue.shift();this.syncReady();this.message=job.card.name+' ready at depot.';}}
   if(flight&&this.nearSupply(x,z)&&this.ready.length&&this.cargo.length<this.capacity){
-   while(this.ready.length&&this.cargo.length<this.capacity){this.cargo.push(this.ready.shift()!);this.loaded++;}
-   this.syncCargo();this.message='Cargo loaded • fly to a drop zone.';
-  }
+   this.loadProgress=Math.min(1,this.loadProgress+dt/.65);
+   if(this.loadProgress>=1){const card=this.ready.shift()!;this.cargo.push(card);this.loaded++;this.loadProgress=0;this.syncReady();this.syncCargo();this.message=card.name+' loaded • fly to a drop zone.';}
+  }else this.loadProgress=0;
+  (this.ring.material as T.MeshBasicMaterial).color.setHex(this.nearSupply(x,z)?0xafffe0:this.ready.length?0x65cfff:0x87eacb);
   for(const u of this.units){
    const p=u.root.position;u.fall=Math.max(0,u.fall-dt*12);p.y=u.fall;if(u.fall>0)continue;
    u.cd=Math.max(0,u.cd-dt);u.bar.scale.x=1.8*Math.max(0,u.hp/u.card.hp);
    if(u.hp<=0)continue;
    const target=combat.nearest(p.x,p.z,u.card.range);
    let tx=u.goalX,tz=u.goalZ;
+   if(u.card.id==='infantry'&&territory.owner(u.lane)!=='blue'){tx=11.8;tz=u.lane;}
    if(u.card.id==='repair'){
     const ally=this.units.filter(a=>a!==u&&a.hp>0&&a.fall===0&&a.hp<a.card.hp&&Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<u.card.range).sort((a,b)=>a.hp/a.card.hp-b.hp/b.card.hp)[0];
     if(ally&&u.cd===0){ally.hp=Math.min(ally.card.hp,ally.hp+8);u.cd=u.card.interval;combat.shot(p.clone().add(new T.Vector3(0,1.3,0)),ally.root.position.clone().add(new T.Vector3(0,1,0)));}if(ally)continue;
