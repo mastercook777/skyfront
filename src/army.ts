@@ -46,7 +46,7 @@ export class Army {
   const lane=laneFor(z), nearPost=Math.hypot(x-8,z-lane)<8;
   for(const [i,card] of this.cargo.entries()){
    const root=model(card);const px=T.MathUtils.clamp(x+(i-(this.cargo.length-1)/2)*2,-46,46);
-   root.position.set(Math.abs(x+1.5)<5?x:px,Math.max(.5,altitude-1),T.MathUtils.clamp(z+(i%2)*1.2,-32,32));
+   root.position.set(Math.abs(x+1.5)<5?x:px,Math.max(.5,altitude-1),T.MathUtils.clamp(Math.abs(x+1.5)<5?lane+(i-1)*.65:z+(i%2)*1.2,-32,32));
    const bg=new T.Mesh(barGeo,barBg),bar=new T.Mesh(barGeo,barFg);bg.position.y=2.05;bg.scale.x=1.9;bar.position.y=2.1;bar.scale.x=1.8;root.add(bg,bar);this.scene.add(root);
    this.units.push({card,root,hp:card.hp,cd:.4,lane,goalX:nearPost?12:32,goalZ:lane,heading:Math.PI/2,bar,fall:Math.max(.5,altitude-1)});
   }
@@ -76,7 +76,7 @@ export class Army {
    // Route west-bank units to a bridge before advancing east.
    if(p.x<5.1){if(p.x<-6.7&&Math.abs(p.z-u.lane)>.7){tx=-7;tz=u.lane;}else{tx=6;tz=u.lane;}}
    // Local spacing prevents a stack of overlapping deployed units.
-   let dx=tx-p.x,dz=tz-p.z,len=Math.hypot(dx,dz);if(len<1.1)continue;
+   let dx=tx-p.x,dz=tz-p.z,len=Math.hypot(dx,dz);if(len<(p.x<5.1?.2:1.1))continue;
    for(const a of this.units){if(a===u||a.hp<=0)continue;const ax=p.x-a.root.position.x,az=p.z-a.root.position.z,d=Math.hypot(ax,az);if(d>.05&&d<1.5){dx+=ax/d*(1.5-d);dz+=az/d*(1.5-d);}}
    len=Math.hypot(dx,dz);if(len>.01){const v=Math.min(len,u.card.speed*dt);p.x+=dx/len*v;p.z+=dz/len*v;u.heading=Math.atan2(dx,dz);u.root.rotation.y=u.heading;}
   }
