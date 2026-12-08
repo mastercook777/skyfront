@@ -11,3 +11,5 @@ v0.1.6 blade presentation changes from forearm blade to hand-held blade, rifle s
 v0.1.10: normal hero shots queue visual endpoint at instant damage, then emit from posed rifle muzzle in same frame; twin uses second visible barrel. Rifle recoil driven by .24s cooldown, target-facing wrist, approximate support-arm IK. Both heroes; existing damage and timing unchanged. Slash pose crosses target at .23/.72 and arc direction corrected. No forced movement or new inputs.
 
 v0.1.11 replaces two-hand support IK with open left arm and stable right wrist aim; muzzle/recoil remain. OffhandMode reserves open/dual-gun/shield/melee-balance poses; only open used for rifle in match. No new equipment mechanics; Twin Cannons remains second barrel.
+
+Future upgrade candidate (producer decision v0.1.12): optional Booster/Dash for short ground-form burst. Not a current card; no passive or full-stick thrust, no new input yet. Preserve one-active-slot rule unless explicitly redesigned; review tactical use and balance before implementation. See locomotion.md.

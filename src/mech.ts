@@ -158,8 +158,8 @@ export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:numb
   const a=armPose(phase,stride,run,s,fold);
   m.arms[i].rotation.set(a.pitch,a.yaw,a.roll);m.elbows[i].rotation.set(a.elbow,0,0);m.hands[i].rotation.set(a.wrist,0,0);
   m.wings[i].rotation.set(fold*.65+run*.14,0,-s*(.40+fold*.58+run*.10));
-  const jet=m.runJets[i];jet.visible=transform>.95&&run>.58;jet.scale.set(1,.45+run*.85+Math.cos(phase+i)*.10,1);
-  const legJet=m.legJets[i],thrust=(run>.58&&transform>.95)?(.45+.55*run):0;legJet.visible=thrust>0;legJet.scale.set(.78,thrust*(.88+.12*Math.cos(phase+i)),.78);legJet.position.z=-.725-legJet.scale.y*.5;
+  // Ordinary ground locomotion is entirely leg-driven. Reserved hardware for a future explicit Booster action; never infer thrust from stick magnitude or run speed.
+  m.runJets[i].visible=false;m.legJets[i].visible=false;
  }
  m.gun.visible=shoot;m.stowedGun.visible=!shoot;m.blade.visible=attack;m.hilt.visible=!attack;m.extraBarrel.visible=twin;
  m.gun.position.set(0,0,0);

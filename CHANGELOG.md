@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.12 — Grounded Locomotion
+- Producer accepted further visual improvement and calf propulsion hardware, noted rifle stiffness and incorrect exhaust direction. Explicit decision: idle, walking and ordinary full-stick running must never emit mech thruster flames. Disable backpack and calf jet effects in both teams' normal pose path; preserve nozzles, existing gait, aircraft thrust and all gameplay values. Add regression test for ground poses across speeds/forms/teams.
+- Reserve ground propulsion for an actual future optional Booster/Dash upgrade. Directional nozzle alignment, acceleration, burst posture and recovery belong to that feature; no dash, new card, control or stat changes in this patch. Keep current rifle as a separate reference-driven polish task.
+
 ## v0.1.11 — Falcon Face & Thrust Legs
 - Producer rejected compressed two-hand gun pose and requested open single-handed rifle with future dual-gun/shield modes. Remove support-arm IK, use open offhand and stable target-aligned wrist, keep muzzle emission and recoil. Twin Cannons remains twin-barrel, future offhand equipment not yet implemented.
 - Original faceted helmet based on producer's supplied Dragonar-style face reference: independent angled eye pockets, overhanging brow, broad tapered face planes, angular cheeks, compact chin, no continuous visor or long central nose strip. Retain current original blue/orange crown and aerials.
