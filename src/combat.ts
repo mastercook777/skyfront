@@ -13,7 +13,7 @@ const blastGeo=new T.IcosahedronGeometry(1,0);
 const blastMat=new T.MeshBasicMaterial({color:0xffa449,transparent:true,opacity:.85,depthWrite:false});
 type Effect={obj:T.Mesh;age:number;life:number;blast:boolean};
 export class Combat {
- enemies:Enemy[]=[];effects:Effect[]=[];hp=100;kills=0;cd=0;hit=0;enemyCredits=80;reinforceClock=10;reinforcements=0;
+ enemies:Enemy[]=[];effects:Effect[]=[];hp=100;maxHp=100;kills=0;cd=0;hit=0;enemyCredits=80;reinforceClock=10;reinforcements=0;
  constructor(private scene:T.Scene){}
  spawn(x:number,z:number,phase=0,goalX=x,goalZ=z){
   if(this.enemies.length>=20)return;
@@ -24,7 +24,7 @@ export class Combat {
  }
  remove(e:Enemy){this.scene.remove(e.root);e.root.traverse(o=>{if(o instanceof T.Mesh&&o.geometry!==barGeo)o.geometry.dispose()});}
  clear(){for(const e of this.enemies)this.remove(e);this.enemies=[];for(const f of this.effects)this.scene.remove(f.obj);this.effects=[];}
- reset(){this.clear();this.hp=100;this.kills=0;this.cd=0;this.hit=0;this.enemyCredits=80;this.reinforceClock=10;this.reinforcements=0;for(const [i,z] of [-23,0,23].entries())this.spawn(27,z,i,POST_X+3.8,z);}
+ reset(){this.clear();this.hp=100;this.maxHp=100;this.kills=0;this.cd=0;this.hit=0;this.enemyCredits=80;this.reinforceClock=10;this.reinforcements=0;for(const [i,z] of [-23,0,23].entries())this.spawn(27,z,i,POST_X+3.8,z);}
  reinforce(dt:number,territory:Territory){
   this.enemyCredits=Math.min(500,this.enemyCredits+(4+territory.orange*2)*dt);this.reinforceClock=Math.max(0,this.reinforceClock-dt);
   if(this.reinforceClock>0||this.enemyCredits<80||this.enemies.length>=12)return;
@@ -37,10 +37,10 @@ export class Combat {
  }
  blast(pos:T.Vector3,large=false){const o=new T.Mesh(blastGeo,blastMat);o.position.copy(pos);o.position.y+=.5;o.scale.setScalar(large?1.4:.35);this.scene.add(o);this.effects.push({obj:o,age:0,life:large?.4:.12,blast:true});}
  damageEnemy(target:Enemy,damage:number){if(target.hp<=0)return;target.hp-=damage;if(target.hp<=0){this.blast(target.root.position,true);this.remove(target);this.enemies=this.enemies.filter(e=>e!==target);this.kills++;}}
- update(dt:number,x:number,z:number,ground:boolean,damage:number,range:number,friends:Soldier[]=[]){
+ update(dt:number,x:number,z:number,ground:boolean,damage:number,range:number,friends:Soldier[]=[],twin=false){
   this.cd=Math.max(0,this.cd-dt);this.hit=Math.max(0,this.hit-dt);
   const target=ground&&this.hp>0?this.nearest(x,z,range):null;
-  if(target&&this.cd===0){this.cd=.24;const p=target.root.position.clone().add(new T.Vector3(0,1,0));this.shot(new T.Vector3(x,2.2,z),p);this.blast(p);this.damageEnemy(target,damage);}
+  if(target&&this.cd===0){this.cd=.24;const p=target.root.position.clone().add(new T.Vector3(0,1,0));this.shot(new T.Vector3(x,2.2,z),p);this.blast(p);this.damageEnemy(target,damage);if(twin&&target.hp>0){this.shot(new T.Vector3(x+.65,2.2,z),p);this.damageEnemy(target,damage*.6);}}
   for(const e of this.enemies){
    e.phase+=dt*.45;const p=e.root.position,d=Math.hypot(x-p.x,z-p.z);
    let victim:Soldier|undefined;let closest=ground&&this.hp>0?d:Infinity;
@@ -54,7 +54,7 @@ export class Combat {
    e.heading+=Math.atan2(Math.sin(heading-e.heading),Math.cos(heading-e.heading))*(1-Math.exp(-6*dt));e.root.rotation.y=e.heading;
    e.bar.scale.x=2.1*Math.max(0,e.hp/60);
    e.cd=Math.max(0,e.cd-dt);
-   if(engaging&&e.cd===0){e.cd=1.25;this.shot(p.clone().add(new T.Vector3(0,1.3,0)),new T.Vector3(aimX,1.7,aimZ),true);if(victim)victim.hp=Math.max(0,victim.hp-9);else{this.hp=Math.max(0,this.hp-6);this.hit=.18;}}
+   if(engaging&&e.cd===0){e.cd=1.25;this.shot(p.clone().add(new T.Vector3(0,1.3,0)),new T.Vector3(aimX,1.7,aimZ),true);if(victim){const absorb=Math.min(victim.shield,9);victim.shield-=absorb;victim.hp=Math.max(0,victim.hp-(9-absorb));}else{this.hp=Math.max(0,this.hp-6);this.hit=.18;}}
   }
   this.effects=this.effects.filter(f=>{f.age+=dt;if(f.age>=f.life){this.scene.remove(f.obj);return false;}if(f.blast)f.obj.scale.multiplyScalar(1+dt*4);return true;});
   return target&&target.hp>0?target:null;

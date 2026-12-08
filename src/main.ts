@@ -3,21 +3,22 @@ import {aircraft,world} from './world';
 import {createMech,poseMech} from './mech';
 import {Combat} from './combat';
 import {Army,deck} from './army';
+import {Hero,type UpgradeId} from './hero';
 import {Territory,nearestLane} from './territory';
 import {POST_X,walkable,safeStep} from './map';
 import {defaults,start,step,type Config,type Vec} from './sim';
 import './style.css';
 const app=document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML=`<main id="game"><div id="viewport"></div>
-<header class="top"><div class="brand"><span class="mark">S</span><div><strong>SKYFRONT</strong><small>FIELD PROTOTYPE / 005B</small></div></div><div class="status"><span class="dot"></span> BATTLE LAB <span class="muted">•</span> <span id="version">v0.0.5b</span></div><button id="lab" aria-expanded="false">⚙ <span>LAB</span></button></header>
+<header class="top"><div class="brand"><span class="mark">S</span><div><strong>SKYFRONT</strong><small>FIELD PROTOTYPE / 006</small></div></div><div class="status"><span class="dot"></span> BATTLE LAB <span class="muted">•</span> <span id="version">v0.0.6</span></div><button id="lab" aria-expanded="false">⚙ <span>LAB</span></button></header>
 <div class="objective"><small>TRAINING SECTOR 01</small><strong id="objectiveTitle">First contact</strong><span id="objectiveText">Fly east • Land near enemy patrols</span></div>
-<div id="frontline"><span>FRONTLINE</span><div id="postHud"></div><small id="frontMessage"></small></div><div id="worldLabels" aria-hidden="true"></div>
+<div id="frontline"><span>FRONTLINE</span><div id="postHud"></div><small id="frontMessage"></small></div><div id="worldLabels" aria-hidden="true"></div><section id="heroHud"><div class="heroHead"><strong>VANGUARD</strong><b id="heroLevel">LV 1</b></div><div class="heroXp"><i id="heroXp"></i></div><small id="heroXpText">0 / 45 XP</small><button id="upgrade" hidden>▲ UPGRADE · Q</button><button id="skill" hidden>SKILL · F</button><button id="heroBuild" hidden>BUILD · 0</button></section><section id="heroChoices" hidden><div class="choiceHead"><strong id="choiceTitle">CHOOSE AN UPGRADE</strong><button id="closeChoices">×</button></div><div id="choiceCards"></div></section>
 <div class="telemetry"><small id="mode">FLIGHT MODE</small><div><strong id="speed">0</strong><span> M/S</span></div><div class="meter"><i id="speedbar"></i></div><span>ALT <b id="alt">5.0</b> M · <b id="fps">--</b> FPS</span><div class="hp"><i id="hpbar"></i></div><span>HP <b id="hp">100</b> · KILLS <b id="kills">0</b></span></div>
 <div id="armyHud"><div class="armyHeader"><span>ARMY DECK</span><b>◆ <span id="credits">160</span></b><small id="income">+6/s</small><small id="cargoCount">CARGO 0/3</small></div><div id="cards"></div><div class="logistics"><div><small>01 · BUILD</small><div id="production"></div><div class="progress"><i id="buildProgress"></i></div></div><div><small>02 · SHARED STOCK</small><div id="readySlots"></div><div class="progress"><i id="loadProgress"></i></div></div><div><small>03 · ON BOARD</small><div id="cargoSlots"></div><div id="loadState"></div></div></div><div id="armyStatus"></div></div>
 <div id="stick" aria-label="Movement joystick"><div id="knob"></div></div>
 <div class="actions"><button id="drop" aria-label="Deploy cargo">⇩<small>DROP</small></button><button id="transform" aria-pressed="false">⇅<small>LAND</small></button><button id="overview" aria-pressed="false">⌖<small>MAP</small></button><button id="reset">↻<small>RESET</small></button></div>
 <div class="hint">WASD / ARROWS · MOVE &nbsp; | &nbsp; SPACE · TRANSFORM &nbsp; | &nbsp; E · DROP &nbsp; | &nbsp; 1–5 · ORDER &nbsp; | &nbsp; M · MAP &nbsp; | &nbsp; R · RESET</div>
-<aside id="panel" hidden><div class="panelHead"><div><small>DEVELOPMENT TOOLS</small><h2>Battle Lab</h2></div><button id="close" aria-label="Close settings">×</button></div><p>Live flight / combat parameters</p><div id="settings"></div><div class="panelButtons"><button id="spawn">+ Spawn target</button><button id="clear">Clear targets</button><button id="restore">Restore defaults</button><button id="export">Export config</button></div><label class="toggle"><input type="checkbox" id="grid"> Show field grid</label><p id="notice" role="status"></p><small>Prototype: specialized supply pads and auto production. Hero Deck is next.</small></aside>
+<aside id="panel" hidden><div class="panelHead"><div><small>DEVELOPMENT TOOLS</small><h2>Battle Lab</h2></div><button id="close" aria-label="Close settings">×</button></div><p>Live flight / combat parameters</p><div id="settings"></div><div class="panelButtons"><button id="spawn">+ Spawn target</button><button id="clear">Clear targets</button><button id="restore">Restore defaults</button><button id="heroDebug">Grant level-up</button><button id="export">Export config</button></div><label class="toggle"><input type="checkbox" id="grid"> Show field grid</label><p id="notice" role="status"></p><small>Prototype: hero upgrades, supply and combat. No final match outcome yet.</small></aside>
 <div id="error" hidden role="alert"></div></main>`;
 const el=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id)! as E;
 let renderer:T.WebGLRenderer;
@@ -33,6 +34,7 @@ const plane=aircraft();scene.add(plane);
 const mech=createMech();scene.add(mech.root);mech.root.visible=false;
 const combat=new Combat(scene);combat.reset();
 const army=new Army(scene,plane);
+const hero=new Hero();
 const territory=new Territory(scene);
 const labels=[{id:'depotLabel',x:-41,y:5.3,z:0},...territory.posts.map(p=>({id:'postLabel'+p.name,x:POST_X,y:5.2,z:p.z})),...army.pads.map(p=>({id:'pad-'+p.id,x:p.x,y:1.45,z:p.z}))];
 el('worldLabels').innerHTML=labels.map(l=>'<div class="worldLabel" id="'+l.id+'"></div>').join('');
@@ -51,9 +53,9 @@ function resize(){const w=el('viewport').clientWidth,h=el('viewport').clientHeig
 function updateCameraFrustum(aspect=el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight)){camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();}
 window.addEventListener('resize',resize);resize();
 const clearInput=()=>{keys.clear();joystick.x=joystick.z=0;el('knob').style.transform='translate(0px,0px)';};
-function reset(){pilot=start();camX=pilot.x;camZ=pilot.z;clearInput();acc=0;ground=false;form=0;walk=0;combat.reset();army.reset();territory.reset();el('transform').setAttribute('aria-pressed','false');el('transform').innerHTML='⇅<small>LAND</small>';el('notice').textContent='Battle reset.';}
+function reset(){pilot=start();camX=pilot.x;camZ=pilot.z;clearInput();acc=0;ground=false;form=0;walk=0;combat.reset();army.reset();territory.reset();hero.reset();choiceMode='closed';el('heroChoices').hidden=true;choiceKey='';el('transform').setAttribute('aria-pressed','false');el('transform').innerHTML='⇅<small>LAND</small>';el('notice').textContent='Battle reset.';}
 function toggleMap(){map=!map;el('overview').setAttribute('aria-pressed',String(map));updateCameraFrustum();}
-window.addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement||(e.target instanceof HTMLButtonElement&&e.key===' '&&e.target!==el('transform')))return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','m','r',' ','e','1','2','3','4','5'].includes(k)){e.preventDefault();keys.add(k);if(!e.repeat&&k==='m')toggleMap();if(!e.repeat&&k==='r')reset();if(!e.repeat&&k===' ')transform();if(!e.repeat&&k==='e')drop();if(!e.repeat&&/^[1-5]$/.test(k))army.order(deck[Number(k)-1]);}});
+window.addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement||(e.target instanceof HTMLButtonElement&&e.key===' '&&e.target!==el('transform')))return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','m','r',' ','e','q','f','1','2','3','4','5'].includes(k)){e.preventDefault();keys.add(k);if(!e.repeat&&k==='m')toggleMap();if(!e.repeat&&k==='r')reset();if(!e.repeat&&k===' ')transform();if(!e.repeat&&k==='e')drop();if(!e.repeat&&k==='q')toggleChoices();if(!e.repeat&&k==='f')activate();if(!e.repeat&&/^[1-5]$/.test(k))army.order(deck[Number(k)-1]);}});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput();});
 let pointer:number|null=null;const stick=el('stick');
@@ -63,13 +65,49 @@ stick.addEventListener('pointermove',e=>{if(e.pointerId===pointer)moveStick(e);}
 function endStick(e:PointerEvent){if(e.pointerId!==pointer)return;pointer=null;joystick.x=joystick.z=0;el('knob').style.transform='translate(0px,0px)';}
 stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);stick.addEventListener('lostpointercapture',endStick);
 el('overview').onclick=toggleMap;el('reset').onclick=reset;el('transform').onclick=()=>{transform();el('transform').blur();};
-function drop(){if(combat.hp>0)army.drop(pilot.x,pilot.z,!ground&&form<.05,config.altitude);}
+function drop(){if(combat.hp>0)army.drop(pilot.x,pilot.z,!ground&&form<.05,config.altitude,hero.has('shield'));}
 el('drop').onclick=()=>{drop();el('drop').blur();};
 el('cards').innerHTML=deck.map((c,i)=>'<div class="cardColumn"><button class="unitCard" data-card="'+c.id+'" title="'+c.desc+'"><small>'+(i+1)+'</small><strong>'+c.icon+'</strong><span>'+c.name+'</span><b>◆ '+c.cost+'</b></button><button class="autoToggle" aria-pressed="false" title="Toggle automatic '+c.name+' production">AUTO</button></div>').join('');
 const cardButtons=Array.from(el('cards').querySelectorAll<HTMLButtonElement>('.unitCard'));
 const autoButtons=Array.from(el('cards').querySelectorAll<HTMLButtonElement>('.autoToggle'));
 cardButtons.forEach((b,i)=>b.onclick=()=>{army.order(deck[i]);b.blur();});
 autoButtons.forEach((b,i)=>b.onclick=()=>{army.toggleAuto(deck[i]);b.blur();});
+let choiceMode:'closed'|'offers'|'build'='closed',choiceKey='';
+function choose(id:UpgradeId){
+ const c=hero.choose(id);if(!c)return;
+ if(id==='armor'){combat.maxHp+=25;combat.hp=Math.min(combat.maxHp,combat.hp+25);}
+ if(id==='cargo')army.capacity++;
+ choiceMode='closed';choiceKey='';el('heroChoices').hidden=true;army.message='Hero upgrade: '+c.name;
+}
+function toggleChoices(){if(!hero.offers.length)return;choiceMode=choiceMode==='offers'?'closed':'offers';choiceKey='';renderHero();}
+function activate(){
+ if(!hero.active||hero.cooldown>0||combat.hp<=0)return;
+ const id=hero.active.id;
+ if(id==='missiles'){
+  const targets=combat.enemies.filter(e=>Math.hypot(e.root.position.x-pilot.x,e.root.position.z-pilot.z)<18).sort((a,b)=>Math.hypot(a.root.position.x-pilot.x,a.root.position.z-pilot.z)-Math.hypot(b.root.position.x-pilot.x,b.root.position.z-pilot.z)).slice(0,3);
+  if(!targets.length){army.message='Missiles: no targets in range.';return;}
+  for(const e of targets){combat.shot(new T.Vector3(pilot.x,Math.max(2,config.altitude*(1-form)),pilot.z),e.root.position.clone().add(new T.Vector3(0,1,0)));combat.blast(e.root.position,true);combat.damageEnemy(e,35);}hero.cooldown=16;
+ }else if(id==='repair'){
+  const allies=army.units.filter(u=>u.hp>0&&Math.hypot(u.root.position.x-pilot.x,u.root.position.z-pilot.z)<12&&u.hp<u.card.hp);
+  if(combat.hp>=combat.maxHp&&!allies.length){army.message='Nano Repair: no damage to repair.';return;}
+  combat.hp=Math.min(combat.maxHp,combat.hp+30);for(const u of allies)u.hp=Math.min(u.card.hp,u.hp+25);hero.cooldown=20;
+ }else if(id==='reinforce'){
+  if(!army.reinforceAt(pilot.x,pilot.z)){army.message='Emergency Squad: need open ground and free army capacity.';return;}hero.cooldown=24;
+ }
+ army.message=hero.active.name+' activated.';
+}
+function renderHero(){
+ el('heroLevel').textContent='LV '+hero.level;el('heroXp').style.width=hero.progress*100+'%';el('heroXpText').textContent=hero.next===null?'MAX LEVEL':Math.floor(hero.xp)+' / '+hero.next+' XP';
+ el('upgrade').hidden=!hero.offers.length;el('heroBuild').hidden=!hero.chosen.length;el('heroBuild').textContent='BUILD · '+hero.chosen.length;
+ const skill=el<HTMLButtonElement>('skill');skill.hidden=!hero.active;skill.disabled=hero.cooldown>0||combat.hp<=0;skill.textContent=hero.active?hero.active.name+' · '+(hero.cooldown>0?Math.ceil(hero.cooldown)+'s':'F'):'SKILL';
+ const panel=el('heroChoices');panel.hidden=choiceMode==='closed';if(panel.hidden)return;
+ const cards=choiceMode==='offers'?hero.offers:hero.chosen;
+ el('choiceTitle').textContent=choiceMode==='offers'?'LEVEL UP · CHOOSE ONE':'YOUR BUILD';
+ const key=choiceMode+cards.map(c=>c.id).join(',');if(key===choiceKey)return;choiceKey=key;
+ el('choiceCards').innerHTML=cards.map(c=>'<'+(choiceMode==='offers'?'button':'div')+' class="heroCard" data-upgrade="'+c.id+'" data-branch="'+c.branch+'"><small>'+c.branch+' · '+c.kind+'</small><strong>'+c.name+'</strong><span>'+c.desc+'</span></'+(choiceMode==='offers'?'button':'div')+'>').join('');
+ if(choiceMode==='offers')el('choiceCards').querySelectorAll<HTMLButtonElement>('button').forEach(b=>b.onclick=()=>choose(b.dataset.upgrade as UpgradeId));
+}
+el('upgrade').onclick=()=>{toggleChoices();el('upgrade').blur();};el('skill').onclick=()=>{activate();el('skill').blur();};el('heroBuild').onclick=()=>{choiceMode=choiceMode==='build'?'closed':'build';choiceKey='';renderHero();};el('closeChoices').onclick=()=>{choiceMode='closed';renderHero();};el('heroDebug').onclick=()=>{hero.grantDebug();renderHero();};
 function setPanel(open:boolean){el('panel').hidden=!open;el('lab').setAttribute('aria-expanded',String(open));}
 el('lab').onclick=()=>setPanel(el('panel').hidden);el('close').onclick=()=>setPanel(false);
 const settings:{key:keyof Config;label:string;min:number;max:number;step:number}[]=[{key:'speed',label:'Max speed',min:4,max:35,step:1},{key:'acceleration',label:'Response',min:1,max:20,step:1},{key:'altitude',label:'Flight height',min:2,max:12,step:.5},{key:'zoom',label:'Camera zoom',min:.7,max:1.6,step:.05},{key:'mechSpeed',label:'Mech speed',min:3,max:14,step:.5},{key:'damage',label:'Shot damage',min:3,max:20,step:1},{key:'range',label:'Attack range',min:5,max:20,step:1}];
@@ -86,9 +124,10 @@ function frame(now:number){
  const x=joystick.x+Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
  const z=joystick.z+Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
  const moving= combat.hp>0;
- form=T.MathUtils.clamp(form+(ground?1:-1)*dt/ .65,0,1);
+ const prevForm=form;form=T.MathUtils.clamp(form+(ground?1:-1)*dt/(ground||!hero.has('takeoff')?.65:.4),0,1);
+ if(moving&&ground&&prevForm<1&&form===1&&hero.has('shock')){combat.blast(new T.Vector3(pilot.x,0,pilot.z),true);for(const e of [...combat.enemies])if(Math.hypot(e.root.position.x-pilot.x,e.root.position.z-pilot.z)<7)combat.damageEnemy(e,18);}
  const eased=form*form*(3-2*form);
- const activeSpeed=T.MathUtils.lerp(config.speed,config.mechSpeed,eased);
+ const activeSpeed=T.MathUtils.lerp(config.speed*(hero.has('engine')?1.2:1),config.mechSpeed,eased);
  while(acc>=1/60){const ox=pilot.x,oz=pilot.z;step(pilot,moving?{x,z}:{x:0,z:0},{...config,speed:activeSpeed},1/60);if(ground&&form>.35){const next=safeStep(ox,oz,pilot.x-ox,pilot.z-oz);pilot.x=next.x;pilot.z=next.z;}acc-=1/60;}
  const speed=Math.hypot(pilot.vx,pilot.vz),input=Math.hypot(x,z);
  if(!ground&&form<.05&&moving&&input<.18&&speed<4.5){const dock=army.dockTarget(pilot.x,pilot.z);if(dock){const blend=1-Math.exp(-5*dt);pilot.x+=(dock.x-pilot.x)*blend;pilot.z+=(dock.z-pilot.z)*blend;}}
@@ -101,9 +140,10 @@ function frame(now:number){
  mech.root.scale.setScalar(T.MathUtils.lerp(.42,1,T.MathUtils.smoothstep(form,.38,.9)));
  walk+=speed*dt*2;
  army.income=6+territory.blue*3;
- army.update(dt,pilot.x,pilot.z,!ground&&form<.05&&combat.hp>0,combat,territory,speed,input);
+ army.update(dt,pilot.x,pilot.z,!ground&&form<.05&&combat.hp>0,combat,territory,speed,input,hero.has('aura'));
  territory.update(dt,army.units,combat);combat.reinforce(dt,territory);
- const target=combat.update(dt,pilot.x,pilot.z,ground&&form>.95,config.damage,config.range,army.units);
+ const target=combat.update(dt,pilot.x,pilot.z,ground&&form>.95,config.damage*(hero.has('pierce')?1.3:1),config.range,army.units,hero.has('twin'));
+ hero.update(dt,combat.kills,army.deployed,territory.posts.filter(p=>p.owner==='blue').map(p=>p.name),moving);renderHero();
  const aim=target?Math.atan2(target.root.position.x-pilot.x,target.root.position.z-pilot.z)-pilot.heading:null;
  poseMech(mech,walk,speed,eased,aim);
  marker.position.set(pilot.x,.55,pilot.z);tether.position.set(pilot.x,.55,pilot.z);tether.scale.y=Math.max(.01,(altitude-.55)/5);tether.visible=!ground&&!!army.nearPad;marker.material.color.setHex(army.loadingPad?0x9dffd1:0x9fe9ff);
@@ -130,7 +170,7 @@ function frame(now:number){
  el('frontMessage').textContent=territory.message;
  el('speed').textContent=speed.toFixed(0);el('speedbar').style.width=Math.min(100,speed/activeSpeed*100)+'%';el('alt').textContent=altitude.toFixed(1);
  el('mode').textContent=form>.98?'MECH MODE':form<.02?'FLIGHT MODE':'TRANSFORMING';
- el('hp').textContent=String(combat.hp);el('hpbar').style.width=combat.hp+'%';el('kills').textContent=String(combat.kills);
+ el('hp').textContent=Math.ceil(combat.hp)+'/'+combat.maxHp;el('hpbar').style.width=combat.hp/combat.maxHp*100+'%';el('kills').textContent=String(combat.kills);
  el('credits').textContent=String(Math.floor(army.credits));el('income').textContent='+'+army.income+'/s';el('cargoCount').textContent='CARGO '+army.cargo.length+'/'+army.capacity;
  el('armyStatus').textContent=army.message;
  const job=army.queue[0];el('production').textContent=job?job.card.icon+' '+Math.max(0,job.remaining).toFixed(1)+'s'+(army.queue.length>1?' +'+(army.queue.length-1):''):'No orders';

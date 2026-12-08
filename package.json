@@ -1,12 +1,12 @@
 {
   "name": "skyfront",
-  "version": "0.0.5-b",
+  "version": "0.0.6",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
-    "test": "vitest run src/sim.test.ts",
+    "test": "vitest run src/sim.test.ts src/hero.test.ts",
     "preview": "vite preview --host 0.0.0.0",
     "test:browser": "playwright test"
   },

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.0.6 — Hero Deck
+- Vanguard has 12 default upgrades across assault, logistics and commander. Time XP plus bounded kill/drop XP and first capture bonuses; five level-up thresholds and non-pausing, deferrable three-choice offers. Selected upgrades persist this match; one active slot, other active cards excluded after selection.
+- All 12 upgrades wired into simulation: twin fire, armor, anti-tank damage, missiles, flight speed, cargo, launch time, drop shield, command aura, shock landing, repair, free infantry skill. Reset clears build and cooldowns. Lab can grant level-up for testing.
+- Hero XP and army credits separate. Current sandbox has no opposing hero or final victory/defeat; balance, rendering and mobile layout pending playtest.
+
 ## v0.0.5b — Supply usability pass
 - Producer confirmed spatial loading concept works; integrate pads into connected HQ/outpost foundation wings and reduce footprint/spacing conflict.
 - Larger square hover acquisition, release-to-dock gentle centering, ground marker and tether, per-pad loading progress; loading still consumes only chosen shared stock. Landing and dropping require traversable ground.

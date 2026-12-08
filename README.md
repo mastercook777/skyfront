@@ -3,7 +3,7 @@
 A mobile-first action RTS prototype built with Three.js. Pilot a transforming aircraft/mech, transport ground forces, seize outposts and lead an army against an enemy base.
 
 ## Project status
-v0.0.5b Supply Network usability candidate: auto production, shared stock, specialized HQ/forward pads, hover loading, and centered outposts. Deployment and visual verification pending.
+v0.0.6 Hero Deck candidate: auto production, shared stock, specialized HQ/forward pads, hover loading, and centered outposts. Deployment and visual verification pending.
 
 ## Design pillars
 - Be both a combat hero and a battlefield commander.
@@ -26,7 +26,7 @@ npm test
 npx playwright install chromium
 npm run test:browser
 ```
-Controls: WASD/arrows or touch joystick, Space/transform, 1–5/order, E/drop, M/map view, R/reset. Lab settings allow live flight tuning and enemy target spawning and combat tuning.
+Controls: WASD/arrows or touch joystick, Space/transform, 1–5/order, E/drop, Q/upgrade choices, F/active skill, M/map view, R/reset. Lab settings allow live flight tuning and enemy target spawning and combat tuning.
 
 Online preview (once Pages is configured and deployed): https://mastercook777.github.io/skyfront/
 
