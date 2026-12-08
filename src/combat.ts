@@ -30,7 +30,7 @@ export class Combat {
  }
  shot(a:T.Vector3,b:T.Vector3,enemy=false,weapon:Weapon='bullet'){this.fx.shot(a,b,enemy,weapon);}
  blast(pos:T.Vector3,large=false){this.fx.burst(pos,large);}
- salvo(origin:T.Vector3,heading:number,targets:(Enemy|Rival)[]){this.fx.salvo(origin,heading,targets.map(e=>({position:()=>e.root.position.clone().add(new T.Vector3(0,1,0)),alive:()=>e.hp>0&&('hero' in e?e===this.rival:this.enemies.includes(e)),hit:damage=>this.damageEnemy(e,damage)})));}
+ salvo(origin:T.Vector3,heading:number,targets:(Enemy|Rival)[],launchOrigin=()=>origin.clone()){this.fx.salvo(origin,heading,targets.map(e=>({position:()=>e.root.position.clone().add(new T.Vector3(0,1,0)),alive:()=>e.hp>0&&('hero' in e?e===this.rival:this.enemies.includes(e)),hit:damage=>this.damageEnemy(e,damage)})),false,launchOrigin);}
  damageEnemy(target:Enemy|Rival,damage:number){if(target.hp<=0)return;if('hero' in target){target.hp=Math.max(0,target.hp-damage);if(target.hp===0){this.kills++;this.rivalKills++;this.blast(target.root.position,true);}return;}const absorb=Math.min(target.shield,damage);target.shield-=absorb;target.hp-=damage-absorb;if(target.hp<=0){this.blast(target.root.position,true);this.remove(target);this.enemies=this.enemies.filter(e=>e!==target);this.kills++;}}
  update(dt:number,x:number,z:number,ground:boolean,damage:number,range:number,friends:Soldier[]=[],twin=false,match?:Match,territory?:Territory,pierce=false){
   this.cd=Math.max(0,this.cd-dt);this.hit=Math.max(0,this.hit-dt);
