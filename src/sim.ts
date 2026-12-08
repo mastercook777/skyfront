@@ -1,5 +1,5 @@
 export type Vec = {x:number;z:number};
-export const defaults = {speed:18, acceleration:8, altitude:5, zoom:1};
+export const defaults = {speed:18, acceleration:8, altitude:5, zoom:1, mechSpeed:8, damage:10, range:14};
 export type Config = typeof defaults;
 export type Pilot = Vec & {vx:number;vz:number;heading:number};
 export const start = ():Pilot => ({x:-28,z:0,vx:0,vz:0,heading:Math.PI/2});
