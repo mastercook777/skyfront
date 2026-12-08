@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.0.6c — compact HUD / display settings
+- Producer screenshot shows excessive HUD footprint. Default mobile army strip keeps five production buttons, shared stock counts, auto indicators, credits and cargo; optional ARMY details reveals production/stock/cargo and auto toggles. Smaller hero panel, circular controls, compact capture chips, top tools. Full-bleed canvas uses safe-area padding for controls rather than clipping scenery.
+- LAB display settings add fullscreen request/exit with feature detection and unsupported-browser feedback, and compact HUD toggle. No promise of true arbitrary-element fullscreen in iPhone Safari. Browser/real-device verification pending.
+
 ## v0.0.6b — iPhone landscape pass
 - Touch devices require landscape; portrait gate pauses simulation, provides rotation guidance, and attempts orientation lock only when browser supports it. Standalone home-screen manifest requests landscape. Safari may require manual device rotation.
 - Use visualViewport sizing and safe-area insets, independent joystick touch identifiers and touch actions, compact left/center/right HUD, persistent hero progression, right-thumb active skill and three side-by-side upgrade cards. Map/reset moved to top tools. Desktop keyboard unchanged.

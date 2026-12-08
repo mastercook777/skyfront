@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 test('field loads and controls are usable',async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('/');await expect(page.locator('canvas')).toBeVisible();await expect(page.locator('#version')).toHaveText('v0.0.6b');
+ await page.goto('/');await expect(page.locator('canvas')).toBeVisible();await expect(page.locator('#version')).toHaveText('v0.0.6c');
  await expect(page.locator('#fps')).not.toHaveText('--',{timeout:15000});
  await expect(page.locator('#heroLevel')).toBeVisible();await expect(page.locator('#heroXpText')).toBeVisible();
  await expect.poll(async()=>Number((await page.locator('#heroXpText').textContent())?.split(' / ')[0]),{timeout:12000}).toBeGreaterThan(0);
@@ -15,3 +15,5 @@ test('field loads and controls are usable',async({page},info)=>{
  await page.screenshot({path:'test-results/'+info.project.name+'.png'});expect(errors).toEqual([]);
 });
 test('touch portrait gates simulation and landscape restores controls',async({page},info)=>{test.skip(info.project.name==='desktop');await page.setViewportSize({width:390,height:844});await page.goto('/');await expect(page.locator('#rotateGate')).toBeVisible();const xp=await page.locator('#heroXpText').textContent();await page.waitForTimeout(1200);await expect(page.locator('#heroXpText')).toHaveText(xp!);await page.setViewportSize({width:844,height:320});await expect(page.locator('#rotateGate')).toBeHidden();await expect(page.locator('#stick')).toBeVisible();await expect(page.locator('#heroLevel')).toBeVisible();await expect(page.locator('#transform')).toBeVisible();await expect(page.locator('#cards .unitCard').first()).toBeVisible();});
+
+test('mobile logistics defaults collapsed and remains accessible',async({page},info)=>{test.skip(info.project.name==='desktop');await page.goto('/');await expect(page.locator('#armyDetails')).toBeVisible();await expect(page.locator('.autoToggle').first()).toBeHidden();await page.locator('#armyDetails').tap();await expect(page.locator('.autoToggle').first()).toBeVisible();await page.locator('#armyDetails').tap();await expect(page.locator('.autoToggle').first()).toBeHidden();await page.locator('#lab').tap();await expect(page.locator('#fullscreen')).toBeVisible();});
