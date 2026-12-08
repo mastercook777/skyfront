@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.0.4 — Frontline (candidate)
+- Clearer logistics: visible finished units beside the home depot, per-card order counts, three-stage build/depot/cargo HUD, individual cargo IDs, 0.65s sequential auto-loading with progress, and a depot world label / off-screen direction cue.
+- Three capturable outposts with ownership colors and progress. Friendly infantry capture; any friendly ground troop contests enemy control. Enemy tanks capture more slowly as an interim AI rule. Each friendly outpost grants +3 credits/s; enemy outposts +2/s to AI income.
+- AI starts with three tanks and produces reinforcements using credits, prioritizing threatened or neutral sectors. Infantry advance to their lane's uncaptured outpost.
+- Still a sandbox: no HQ damage, win/lose, enemy hero, or Hero Deck. Home depot remains the only loading location. Build and human visual verification pending.
+
 ## v0.0.3 — Army Deck / Airlift (candidate)
 - Adopt dual-deck design direction in prototype brief and agent instructions.
 - Five available army cards, 160 initial credits, +6/s income, sequential production, eight waiting/queued orders, 24 total friendly unit cap, three cargo slots.
