@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {tank} from './world';
 import type {Soldier} from './army';
+import type {Territory} from './territory';
 export type Enemy={root:T.Group;hp:number;homeX:number;homeZ:number;phase:number;cd:number;bar:T.Mesh;heading:number};
 const barGeo=new T.BoxGeometry(1,.065,.22);
 const barBg=new T.MeshBasicMaterial({color:0x212d32});
@@ -11,18 +12,24 @@ const blastGeo=new T.IcosahedronGeometry(1,0);
 const blastMat=new T.MeshBasicMaterial({color:0xffa449,transparent:true,opacity:.85,depthWrite:false});
 type Effect={obj:T.Mesh;age:number;life:number;blast:boolean};
 export class Combat {
- enemies:Enemy[]=[];effects:Effect[]=[];hp=100;kills=0;cd=0;hit=0;
+ enemies:Enemy[]=[];effects:Effect[]=[];hp=100;kills=0;cd=0;hit=0;enemyCredits=80;reinforceClock=10;reinforcements=0;
  constructor(private scene:T.Scene){}
- spawn(x:number,z:number,phase=0){
+ spawn(x:number,z:number,phase=0,goalX=x,goalZ=z){
   if(this.enemies.length>=20)return;
   const root=tank(true);root.position.set(x,0,z);root.rotation.y=Math.PI/2;
   const background=new T.Mesh(barGeo,barBg),bar=new T.Mesh(barGeo,barFg);
   background.scale.x=2.2;background.position.set(0,2.2,0);bar.scale.x=2.1;bar.position.set(0,2.25,0);root.add(background,bar);
-  const e={root,hp:60,homeX:x,homeZ:z,phase,cd:.7+phase*.1,bar,heading:Math.PI/2};this.enemies.push(e);this.scene.add(root);
+  const e={root,hp:60,homeX:goalX,homeZ:goalZ,phase,cd:.7+phase*.1,bar,heading:Math.PI/2};this.enemies.push(e);this.scene.add(root);
  }
  remove(e:Enemy){this.scene.remove(e.root);e.root.traverse(o=>{if(o instanceof T.Mesh&&o.geometry!==barGeo)o.geometry.dispose()});}
  clear(){for(const e of this.enemies)this.remove(e);this.enemies=[];for(const f of this.effects)this.scene.remove(f.obj);this.effects=[];}
- reset(){this.clear();this.hp=100;this.kills=0;this.cd=0;this.hit=0;for(const [i,p] of [[0,[12,-4]],[1,[18,5]],[2,[25,-3]],[3,[27,12]],[4,[25,-21]]] as [number,number[]][])this.spawn(p[0],p[1],i);}
+ reset(){this.clear();this.hp=100;this.kills=0;this.cd=0;this.hit=0;this.enemyCredits=80;this.reinforceClock=10;this.reinforcements=0;for(const [i,z] of [-23,0,23].entries())this.spawn(23+i*2,z,i,11.8,z);}
+ reinforce(dt:number,territory:Territory){
+  this.enemyCredits=Math.min(500,this.enemyCredits+(4+territory.orange*2)*dt);this.reinforceClock=Math.max(0,this.reinforceClock-dt);
+  if(this.reinforceClock>0||this.enemyCredits<80||this.enemies.length>=12)return;
+  const p=[...territory.posts].sort((a,b)=>{const score=(q:typeof a)=>(q.owner==='blue'?0:q.owner==='neutral'?2:5)+this.enemies.filter(e=>Math.abs(e.homeZ-q.z)<1).length*2;return score(a)-score(b);})[0];
+  this.enemyCredits-=80;this.reinforceClock=10;this.reinforcements++;this.spawn(36,p.z,this.reinforcements,11.8,p.z);
+ }
  nearest(x:number,z:number,range:number){let best:Enemy|null=null;for(const e of this.enemies){const d=Math.hypot(e.root.position.x-x,e.root.position.z-z);if(d<range){range=d;best=e;}}return best;}
  shot(a:T.Vector3,b:T.Vector3,enemy=false){
   const o=new T.Mesh(shotGeo,enemy?redShot:blueShot),delta=b.clone().sub(a);o.position.copy(a).addScaledVector(delta,.5);o.scale.y=delta.length();o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());this.scene.add(o);this.effects.push({obj:o,age:0,life:.11,blast:false});
@@ -38,7 +45,7 @@ export class Combat {
    let victim:Soldier|undefined;let closest=ground&&this.hp>0?d:Infinity;
    for(const a of friends){if(a.hp<=0||a.fall>0)continue;const dist=Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z);if(dist<closest){closest=dist;victim=a;}}
    const engaging=closest<12,aimX=victim?victim.root.position.x:x,aimZ=victim?victim.root.position.z:z;
-   const tx=e.homeX+Math.sin(e.phase)*2.8,tz=e.homeZ+Math.cos(e.phase)*2.1;
+   const tx=e.homeX+Math.sin(e.phase)*1.1,tz=e.homeZ+Math.cos(e.phase)*1.5;
    const dx=tx-p.x,dz=tz-p.z;const len=Math.hypot(dx,dz);
    if(!engaging&&len>.05){p.x+=dx/len*Math.min(len,dt*2.2);p.z+=dz/len*Math.min(len,dt*2.2);}
    const heading=engaging?Math.atan2(aimX-p.x,aimZ-p.z):Math.atan2(dx,dz);
