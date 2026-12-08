@@ -14,7 +14,7 @@ export const deck=[
  {id:'repair',name:'Repair',icon:'REP',cost:60,time:3,hp:65,speed:3.5,range:8,damage:0,interval:.7,slots:1,desc:'Heals nearby allied troops'}
 ] as const;
 export type Card=typeof deck[number];
-export type Pad={id:string;card:Card;x:number;z:number;post:string|null;root:T.Group;display:T.Group;ring:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>;plate:T.Mesh<T.BoxGeometry,T.MeshStandardMaterial>;active:boolean;};
+export type Pad={id:string;card:Card;x:number;z:number;post:string|null;root:T.Group;display:T.Group;enemyDisplay:T.Group;ring:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>;plate:T.Mesh<T.BoxGeometry,T.MeshStandardMaterial>;active:boolean;};
 export type Soldier={card:Card;root:T.Group;hp:number;cd:number;lane:number;goalX:number;goalZ:number;heading:number;bar:T.Mesh;fall:number;nav:Navigator;shield:number;shieldTime:number};
 const team=new T.MeshStandardMaterial({color:0x409ec9,roughness:.72}),dark=new T.MeshStandardMaterial({color:0x293b45}),white=new T.MeshStandardMaterial({color:0xe5e5db}),green=new T.MeshStandardMaterial({color:0x70cda1});
 const orange=new T.MeshStandardMaterial({color:0xd77b45,roughness:.72});
@@ -42,8 +42,8 @@ export class Army {
    const plate=new T.Mesh(new T.BoxGeometry(4.5,.1,4.5),new T.MeshStandardMaterial({color:0x526a70,roughness:.8}));plate.position.y=.15;plate.receiveShadow=true;root.add(plate);
    for(const x of [-1.95,1.95])for(const z of [-1.95,1.95])box(root,.45,.14,.45,white,x,.23,z);
    const ring=new T.Mesh(new T.RingGeometry(2.05,2.2,40),new T.MeshBasicMaterial({color:0x829b97,side:T.DoubleSide,transparent:true,opacity:.85,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.23;root.add(ring);
-   const display=model(card);display.position.y=.23;display.scale.setScalar(.85);root.add(display);display.visible=false;
-   scene.add(root);this.pads.push({id:(spec.post??'HQ')+'-'+card.id,card,x:spec.x,z:spec.z,post:spec.post,root,display,ring,plate,active:spec.post===null});
+   const display=model(card);display.position.y=.23;display.scale.setScalar(.85);root.add(display);display.visible=false;const enemyDisplay=model(card,true);enemyDisplay.position.y=.23;enemyDisplay.scale.setScalar(.85);enemyDisplay.visible=false;root.add(enemyDisplay);
+   scene.add(root);this.pads.push({id:(spec.post??'HQ')+'-'+card.id,card,x:spec.x,z:spec.z,post:spec.post,root,display,enemyDisplay,ring,plate,active:spec.post===null});
   }
  }
  get total(){return this.units.length+this.cargo.length+this.ready.length+this.queue.length;}
@@ -72,7 +72,7 @@ export class Army {
  nearestAvailable(x:number,z:number){return this.pads.filter(p=>p.active&&this.stock(p.card)>0).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]??null;}
  loseCargo(){this.cargo=[];this.syncCargo();this.loadProgress=0;this.loadingPad=null;}
  private syncCargo(){for(const m of this.cargoModels){this.plane.remove(m);dispose(m);}this.cargoModels=this.cargo.map((card,i)=>{const m=model(card);m.scale.setScalar(.45);m.position.set((i-(this.cargo.length-1)/2)*1.1,-1.05,-.55);this.plane.add(m);return m;});}
- reset(){for(const u of this.units){this.scene.remove(u.root);dispose(u.root);}this.units=[];this.queue=[];this.ready=[];this.cargo=[];this.syncCargo();this.loadProgress=0;this.loadingPad=null;this.nearPad=null;this.auto=new Set<Card['id']>(['infantry','tank']);this.autoCursor=0;this.autoDeploy=new Set<Card['id']>(['infantry','tank']);this.reserve=true;this.dispatchClock=3;this.dispatchCursor=0;this.autoDeployed=0;for(const p of this.pads){p.active=p.post===null;p.display.visible=false;}this.capacity=3;this.income=6;this.credits=160;this.loaded=0;this.deployed=0;this.message='Choose a unit card to manufacture.';}
+ reset(){for(const u of this.units){this.scene.remove(u.root);dispose(u.root);}this.units=[];this.queue=[];this.ready=[];this.cargo=[];this.syncCargo();this.loadProgress=0;this.loadingPad=null;this.nearPad=null;this.auto=new Set<Card['id']>(['infantry','tank']);this.autoCursor=0;this.autoDeploy=new Set<Card['id']>(['infantry','tank']);this.reserve=true;this.dispatchClock=3;this.dispatchCursor=0;this.autoDeployed=0;for(const p of this.pads){p.active=p.post===null;p.display.visible=false;p.enemyDisplay.visible=false;}this.capacity=3;this.income=6;this.credits=160;this.loaded=0;this.deployed=0;this.message='Choose a unit card to manufacture.';}
  canDrop(x:number,z:number,flight:boolean){return flight&&this.cargo.length>0&&walkable(x,z);}
  drop(x:number,z:number,flight:boolean,altitude:number,shield=false){
   if(!this.canDrop(x,z,flight)){this.message=!flight?'Switch to flight mode to deploy.':!this.cargo.length?'Cargo is empty.':'Cannot deploy into water.';return false;}
@@ -95,9 +95,9 @@ export class Army {
   const job=this.queue[0];if(job){job.remaining-=dt;if(job.remaining<=0){this.ready.push(job.card);this.queue.shift();this.message=job.card.name+' ready in shared stock.';}}
   this.autoOrder();
   for(const p of this.pads){p.active=p.post===null||territory.supplyReady(p.post);const stock=this.stock(p.card);
-   p.display.visible=p.active&&stock>0;
-   p.plate.material.color.setHex(!p.active?0x3f4748:stock?0x3b7c83:0x526a70);
-   p.ring.material.color.setHex(!p.active?0x7a7770:stock?0x8cebd1:0x72929a);
+   const enemyActive=!!p.post&&territory.supplyReady(p.post,'orange'),enemyStock=combat.rival?.stock(p.card)??0;p.display.visible=p.active&&stock>0;p.enemyDisplay.visible=enemyActive&&enemyStock>0;
+   p.plate.material.color.setHex(enemyActive?0x935b41:!p.active?0x3f4748:stock?0x3b7c83:0x526a70);
+   p.ring.material.color.setHex(enemyActive?0xffb78a:!p.active?0x7a7770:stock?0x8cebd1:0x72929a);
   }
   this.nearPad=this.padAt(x,z);
   const pad=this.nearPad;

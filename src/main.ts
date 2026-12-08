@@ -193,6 +193,7 @@ function frame(now:number){
  const activeSpeed=T.MathUtils.lerp(config.speed*(hero.has('engine')?1.2:1),config.mechSpeed,eased);
  while(acc>=1/60){const ox=pilot.x,oz=pilot.z;step(pilot,moving?{x,z}:{x:0,z:0},{...config,speed:activeSpeed},1/60);if(ground&&form>.35){const next=safeStep(ox,oz,pilot.x-ox,pilot.z-oz);pilot.x=next.x;pilot.z=next.z;}acc-=1/60;}
  const speed=Math.hypot(pilot.vx,pilot.vz),input=Math.hypot(x,z);
+ if(combat.hp>0&&Math.hypot(pilot.x+HQ_X-10,pilot.z)<3){combat.hp=Math.min(combat.maxHp,combat.hp+dt*18);}
  if(!ground&&form<.05&&moving&&input<.18&&speed<4.5){const dock=army.dockTarget(pilot.x,pilot.z);if(dock){const blend=1-Math.exp(-5*dt);pilot.x+=(dock.x-pilot.x)*blend;pilot.z+=(dock.z-pilot.z)*blend;}}
  const altitude=T.MathUtils.lerp(config.altitude,0,eased);
  plane.position.set(pilot.x,altitude+Math.sin(now*.004)*.12*(1-eased),pilot.z);
@@ -222,12 +223,12 @@ function frame(now:number){
  for(const label of labels){
   if(label.id==='rivalLabel'){label.x=rival.root.position.x;label.y=rival.root.position.y+4.5;label.z=rival.root.position.z;}
   const q=new T.Vector3(label.x,label.y,label.z).project(camera),node=el(label.id),outside=Math.abs(q.x)>.88||Math.abs(q.y)>.73;
-  const pad=army.pads.find(p=>'pad-'+p.id===label.id);
+  const pad=army.pads.find(p=>'pad-'+p.id===label.id);const enemyActive=!!pad?.post&&territory.supplyReady(pad.post,'orange');
   const guide=pad!==undefined&&pad===(army.loadingPad??suggested)&&army.ready.length>0&&!ground;
-  node.hidden=pad?(!pad.active&&!map||outside&&!guide||!map&&!guide&&Math.hypot(pad.x-pilot.x,pad.z-pilot.z)>21):outside;
+  node.hidden=pad?(!pad.active&&!enemyActive&&!map||outside&&!guide||!map&&!guide&&Math.hypot(pad.x-pilot.x,pad.z-pilot.z)>21):outside;
   node.style.left=T.MathUtils.clamp((q.x*.5+.5)*vw,65,vw-65)+'px';node.style.top=T.MathUtils.clamp((-q.y*.5+.5)*vh,game.classList.contains('touch-layout')?45:72,vh*.73)+'px';
   node.classList.toggle('offscreen',outside&&guide);
-  if(pad){node.classList.add('padLabel');node.dataset.owner=pad.active?'blue':'neutral';node.textContent=(outside&&guide?(q.x<-.88?'◀ ':q.x>.88?'▶ ':q.y>.73?'▲ ':'▼ '):'')+pad.card.icon+' '+(pad.active?'×'+army.stock(pad.card):'OFFLINE')+(army.loadingPad===pad?' · '+Math.floor(army.loadProgress*100)+'%':'');node.classList.toggle('suggested',guide);}
+  if(pad){node.classList.add('padLabel');node.dataset.owner=pad.active?'blue':enemyActive?'orange':'neutral';node.textContent=(outside&&guide?(q.x<-.88?'◀ ':q.x>.88?'▶ ':q.y>.73?'▲ ':'▼ '):'')+pad.card.icon+' '+(pad.active?'×'+army.stock(pad.card):enemyActive?'×'+rival.stock(pad.card):'OFFLINE')+(army.loadingPad===pad?' · '+Math.floor(army.loadProgress*100)+'%':'');node.classList.toggle('suggested',guide);}
   else if(label.id==='rivalLabel'){node.hidden=outside||rival.hp<=0;node.dataset.owner='orange';node.textContent='RIVAL · LV '+rival.hero.level+' · '+Math.ceil(rival.hp/rival.maxHp*100)+'%';}
   else if(label.id==='depotLabel'){node.textContent='HQ · ALL UNITS';node.hidden=outside||!map;}
  }
@@ -247,7 +248,7 @@ function frame(now:number){
  el('cargoSlots').textContent=Array.from({length:army.capacity},(_,i)=>army.cargo[i]?.icon??'—').join(' · ');
  el('loadProgress').style.width=army.loadProgress*100+'%';
  el('loadState').textContent=army.cargo.length===army.capacity?'FULL':army.loadProgress>0?'LOADING '+(army.loadingPad?.card.icon??'') :army.cargo.length?'READY TO DROP':'EMPTY';
- el('armyStatus').textContent=army.cargo.length===army.capacity?'Cargo full · DROP to deploy':army.nearPad&&!ground?(!army.nearPad.active?'Supply offline':!army.stock(army.nearPad.card)?'No '+army.nearPad.card.name+' in shared stock':speed>=4.5||input>=.18?'Release movement over '+army.nearPad.card.name+' pad':'Hover to load '+army.nearPad.card.name):suggested?(!ground?'Hover above '+suggested.card.name+' pad · '+(suggested.post??'HQ'):'Take off to load troops'):army.message;
+ el('armyStatus').textContent=combat.hp>0&&combat.hp<combat.maxHp&&Math.hypot(pilot.x+HQ_X-10,pilot.z)<3?'HQ repair active':army.cargo.length===army.capacity?'Cargo full · DROP to deploy':army.nearPad&&!ground?(!army.nearPad.active?'Supply offline':!army.stock(army.nearPad.card)?'No '+army.nearPad.card.name+' in shared stock':speed>=4.5||input>=.18?'Release movement over '+army.nearPad.card.name+' pad':'Hover to load '+army.nearPad.card.name):suggested?(!ground?'Hover above '+suggested.card.name+' pad · '+(suggested.post??'HQ'):'Take off to load troops'):army.message;
  cardButtons.forEach((b,i)=>{const n=army.queue.filter(q=>q.card.id===deck[i].id).length;b.dataset.queued=n?String(n):'';b.dataset.stock=String(army.stock(deck[i]));b.dataset.auto=String(army.auto.has(deck[i].id));b.dataset.deploy=String(army.autoDeploy.has(deck[i].id));});
  cardButtons.forEach((b,i)=>{b.disabled=!army.canOrder(deck[i]);});autoButtons.forEach((b,i)=>{const on=army.auto.has(deck[i].id);b.setAttribute('aria-pressed',String(on));b.textContent=on?'PROD ON':'PROD OFF';});deployButtons.forEach((b,i)=>{const on=army.autoDeploy.has(deck[i].id);b.setAttribute('aria-pressed',String(on));b.textContent=on?'SEND ON':'SEND OFF';});
  el<HTMLButtonElement>('drop').disabled=!army.canDrop(pilot.x,pilot.z,!ground&&form<.05)||combat.hp<=0;

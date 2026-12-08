@@ -3,7 +3,7 @@
 ## v0.1.1 — Rival Hero & Auto Deploy
 - Independent production and dispatch toggles per card, default infantry/tank on; optional one-unit reserve per type, three-second dispatch cadence, shared stock consumed by either airlift or dispatch, active matching supply stations only. Auto-dispatched troops walk rather than receive airdrop shields or airdrop XP.
 - Orange rival transforms, loads paid inventory at HQ/eligible captured pads, air-drops troops, fights, retreats and respawns, earns XP and selects upgrades. Enemy units use the five army types, shared per-team inventory, same income/cost/capture times; remove free opening patrols and periodic free-standing reinforcements. Anti-air now targets flying heroes.
-- Rival AI uses a simple heuristic, no difficulty levels or verified balancing; enemy supply visuals and actual iPhone performance need playtest.
+- Rival AI uses a simple heuristic, no difficulty levels or verified balancing; orange HQ and forward pad stock models and ownership labels, plus symmetric HQ repair within 3m of the forward HQ repair point (18 HP/s). Actual iPhone performance and visual validation need playtest.
 
 ## v0.1.0 — First complete AI match
 - Expand playable dimensions from 94×66 to 120×78, relocate both HQs and pads, widen lane spacing, align navigation, constrain camera to terrain and extend visual ground beyond boundaries. Larger joystick and thumb action targets.
