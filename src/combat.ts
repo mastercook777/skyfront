@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {tank} from './world';
+import type {Soldier} from './army';
 export type Enemy={root:T.Group;hp:number;homeX:number;homeZ:number;phase:number;cd:number;bar:T.Mesh;heading:number};
 const barGeo=new T.BoxGeometry(1,.065,.22);
 const barBg=new T.MeshBasicMaterial({color:0x212d32});
@@ -27,20 +28,24 @@ export class Combat {
   const o=new T.Mesh(shotGeo,enemy?redShot:blueShot),delta=b.clone().sub(a);o.position.copy(a).addScaledVector(delta,.5);o.scale.y=delta.length();o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());this.scene.add(o);this.effects.push({obj:o,age:0,life:.11,blast:false});
  }
  blast(pos:T.Vector3,large=false){const o=new T.Mesh(blastGeo,blastMat);o.position.copy(pos);o.position.y+=.5;o.scale.setScalar(large?1.4:.35);this.scene.add(o);this.effects.push({obj:o,age:0,life:large?.4:.12,blast:true});}
- update(dt:number,x:number,z:number,ground:boolean,damage:number,range:number){
+ damageEnemy(target:Enemy,damage:number){if(target.hp<=0)return;target.hp-=damage;if(target.hp<=0){this.blast(target.root.position,true);this.remove(target);this.enemies=this.enemies.filter(e=>e!==target);this.kills++;}}
+ update(dt:number,x:number,z:number,ground:boolean,damage:number,range:number,friends:Soldier[]=[]){
   this.cd=Math.max(0,this.cd-dt);this.hit=Math.max(0,this.hit-dt);
   const target=ground&&this.hp>0?this.nearest(x,z,range):null;
-  if(target&&this.cd===0){this.cd=.24;const p=target.root.position.clone().add(new T.Vector3(0,1,0));this.shot(new T.Vector3(x,2.2,z),p);this.blast(p);target.hp-=damage;if(target.hp<=0){this.blast(p,true);this.remove(target);this.enemies=this.enemies.filter(e=>e!==target);this.kills++;}}
+  if(target&&this.cd===0){this.cd=.24;const p=target.root.position.clone().add(new T.Vector3(0,1,0));this.shot(new T.Vector3(x,2.2,z),p);this.blast(p);this.damageEnemy(target,damage);}
   for(const e of this.enemies){
    e.phase+=dt*.45;const p=e.root.position,d=Math.hypot(x-p.x,z-p.z);
+   let victim:Soldier|undefined;let closest=ground&&this.hp>0?d:Infinity;
+   for(const a of friends){if(a.hp<=0||a.fall>0)continue;const dist=Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z);if(dist<closest){closest=dist;victim=a;}}
+   const engaging=closest<12,aimX=victim?victim.root.position.x:x,aimZ=victim?victim.root.position.z:z;
    const tx=e.homeX+Math.sin(e.phase)*2.8,tz=e.homeZ+Math.cos(e.phase)*2.1;
    const dx=tx-p.x,dz=tz-p.z;const len=Math.hypot(dx,dz);
-   if(!(ground&&d<12)&&len>.05){p.x+=dx/len*Math.min(len,dt*2.2);p.z+=dz/len*Math.min(len,dt*2.2);}
-   const heading=ground&&d<12?Math.atan2(x-p.x,z-p.z):Math.atan2(dx,dz);
+   if(!engaging&&len>.05){p.x+=dx/len*Math.min(len,dt*2.2);p.z+=dz/len*Math.min(len,dt*2.2);}
+   const heading=engaging?Math.atan2(aimX-p.x,aimZ-p.z):Math.atan2(dx,dz);
    e.heading+=Math.atan2(Math.sin(heading-e.heading),Math.cos(heading-e.heading))*(1-Math.exp(-6*dt));e.root.rotation.y=e.heading;
    e.bar.scale.x=2.1*Math.max(0,e.hp/60);
    e.cd=Math.max(0,e.cd-dt);
-   if(ground&&this.hp>0&&d<12&&e.cd===0){e.cd=1.25;this.shot(p.clone().add(new T.Vector3(0,1.3,0)),new T.Vector3(x,1.7,z),true);this.hp=Math.max(0,this.hp-6);this.hit=.18;}
+   if(engaging&&e.cd===0){e.cd=1.25;this.shot(p.clone().add(new T.Vector3(0,1.3,0)),new T.Vector3(aimX,1.7,aimZ),true);if(victim)victim.hp=Math.max(0,victim.hp-9);else{this.hp=Math.max(0,this.hp-6);this.hit=.18;}}
   }
   this.effects=this.effects.filter(f=>{f.age+=dt;if(f.age>=f.life){this.scene.remove(f.obj);return false;}if(f.blast)f.obj.scale.multiplyScalar(1+dt*4);return true;});
   return target&&target.hp>0?target:null;
