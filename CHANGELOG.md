@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.0 — First complete AI match
+- Expand playable dimensions from 94×66 to 120×78, relocate both HQs and pads, widen lane spacing, align navigation, constrain camera to terrain and extend visual ground beyond boundaries. Larger joystick and thumb action targets.
+- HQ HP, friendly ground unit and hero siege, enemy capture-to-assault behavior, 7-minute timer with HQ-health/territory tiebreak, end screen and replay. Hero death loses cargo, respawns at HQ after 7s with existing build. AI still tank-only; no autonomous rival transforming hero or mirrored hero/army deck yet. Balance, crowd routing, touch and actual visual validation pending.
+
 ## v0.0.6c — compact HUD / display settings
 - Producer screenshot shows excessive HUD footprint. Default mobile army strip keeps five production buttons, shared stock counts, auto indicators, credits and cargo; optional ARMY details reveals production/stock/cargo and auto toggles. Smaller hero panel, circular controls, compact capture chips, top tools. Full-bleed canvas uses safe-area padding for controls rather than clipping scenery.
 - LAB display settings add fullscreen request/exit with feature detection and unsupported-browser feedback, and compact HUD toggle. No promise of true arbitrary-element fullscreen in iPhone Safari. Browser/real-device verification pending.

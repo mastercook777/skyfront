@@ -2,7 +2,8 @@ import * as T from 'three';
 import {tank} from './world';
 import type {Combat} from './combat';
 import type {Territory} from './territory';
-import {homePads,frontPads,isWater,POST_X,walkable,safeStep,navigator,waypoint,type Navigator} from './map';
+import type {Match} from './match';
+import {homePads,frontPads,isWater,POST_X,HQ_X,LANES,LIMIT_X,LIMIT_Z,walkable,safeStep,navigator,waypoint,type Navigator} from './map';
 
 export const deck=[
  {id:'infantry',name:'Infantry',icon:'INF',cost:40,time:2,hp:35,speed:5,range:7,damage:5,interval:.65,slots:1,desc:'Fast light squad'},
@@ -28,7 +29,7 @@ function model(card:Card){
  return g;
 }
 function dispose(g:T.Group){g.traverse(o=>{if(o instanceof T.Mesh&&o.geometry!==barGeo)o.geometry.dispose();});}
-const laneFor=(z:number)=>[-23,0,23].reduce((a,b)=>Math.abs(z-a)<=Math.abs(z-b)?a:b);
+const laneFor=(z:number)=>LANES.reduce((a,b)=>Math.abs(z-a)<=Math.abs(z-b)?a:b);
 export class Army {
  credits=160;income=6;capacity=3;queue:{card:Card;remaining:number}[]=[];ready:Card[]=[];cargo:Card[]=[];units:Soldier[]=[];private cargoModels:T.Group[]=[];pads:Pad[]=[];auto=new Set<Card['id']>(['infantry','tank']);autoCursor=0;loadProgress=0;loadingPad:Pad|null=null;nearPad:Pad|null=null;message='Choose a unit card to manufacture.';loaded=0;deployed=0;
  constructor(private scene:T.Scene,private plane:T.Group){
@@ -59,6 +60,7 @@ export class Army {
  padAt(x:number,z:number){return this.pads.filter(p=>Math.abs(x-p.x)<=2.6&&Math.abs(z-p.z)<=2.6).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]??null;}
  dockTarget(x:number,z:number){const p=this.padAt(x,z);return p&&p.active&&this.stock(p.card)>0&&this.cargo.length<this.capacity?p:null;}
  nearestAvailable(x:number,z:number){return this.pads.filter(p=>p.active&&this.stock(p.card)>0).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]??null;}
+ loseCargo(){this.cargo=[];this.syncCargo();this.loadProgress=0;this.loadingPad=null;}
  private syncCargo(){for(const m of this.cargoModels){this.plane.remove(m);dispose(m);}this.cargoModels=this.cargo.map((card,i)=>{const m=model(card);m.scale.setScalar(.45);m.position.set((i-(this.cargo.length-1)/2)*1.1,-1.05,-.55);this.plane.add(m);return m;});}
  reset(){for(const u of this.units){this.scene.remove(u.root);dispose(u.root);}this.units=[];this.queue=[];this.ready=[];this.cargo=[];this.syncCargo();this.loadProgress=0;this.loadingPad=null;this.nearPad=null;this.auto=new Set<Card['id']>(['infantry','tank']);this.autoCursor=0;for(const p of this.pads){p.active=p.post===null;p.display.visible=false;}this.capacity=3;this.income=6;this.credits=160;this.loaded=0;this.deployed=0;this.message='Choose a unit card to manufacture.';}
  canDrop(x:number,z:number,flight:boolean){return flight&&this.cargo.length>0&&walkable(x,z);}
@@ -66,9 +68,9 @@ export class Army {
   if(!this.canDrop(x,z,flight)){this.message=!flight?'Switch to flight mode to deploy.':!this.cargo.length?'Cargo is empty.':'Cannot deploy into water.';return false;}
   const lane=laneFor(z), nearPost=Math.hypot(x-POST_X,z-lane)<9;
   for(const [i,card] of this.cargo.entries()){
-   const root=model(card);const px=T.MathUtils.clamp(x+(i-(this.cargo.length-1)/2)*2,-46,46);
-   const pz=T.MathUtils.clamp(z+(i%2)*1.2,-32,32);const valid=walkable(px,pz);root.position.set(valid?px:x,Math.max(.5,altitude-1),valid?pz:z);
-   this.addUnit(card,root,lane,nearPost?4:32,Math.max(.5,altitude-1),shield);
+   const root=model(card);const px=T.MathUtils.clamp(x+(i-(this.cargo.length-1)/2)*2,-LIMIT_X+1,LIMIT_X-1);
+   const pz=T.MathUtils.clamp(z+(i%2)*1.2,-LIMIT_Z+1,LIMIT_Z-1);const valid=walkable(px,pz);root.position.set(valid?px:x,Math.max(.5,altitude-1),valid?pz:z);
+   this.addUnit(card,root,lane,nearPost?4:HQ_X-7,Math.max(.5,altitude-1),shield);
 
   }
   this.deployed+=this.cargo.length;this.message='Squad deployed • '+(nearPost?'outpost support':'advance east');this.cargo=[];this.syncCargo();return true;
@@ -78,7 +80,7 @@ export class Army {
   this.units.push({card,root,hp:card.hp,cd:.4,lane,goalX,goalZ:lane,heading:Math.PI/2,bar,fall,nav:navigator(),shield:shield?25:0,shieldTime:shield?5:0});
  }
  reinforceAt(x:number,z:number){if(this.total>=24||!walkable(x,z))return false;const root=model(deck[0]);root.position.set(x,0,z);this.addUnit(deck[0],root,laneFor(z),4,0,false);return true;}
- update(dt:number,x:number,z:number,flight:boolean,combat:Combat,territory:Territory,speed=0,input=0,aura=false){
+ update(dt:number,x:number,z:number,flight:boolean,combat:Combat,territory:Territory,speed=0,input=0,aura=false,match?:Match){
   this.credits=Math.min(999,this.credits+this.income*dt);
   const job=this.queue[0];if(job){job.remaining-=dt;if(job.remaining<=0){this.ready.push(job.card);this.queue.shift();this.message=job.card.name+' ready in shared stock.';}}
   this.autoOrder();
@@ -100,7 +102,7 @@ export class Army {
    if(u.hp<=0)continue;
    const target=combat.nearest(p.x,p.z,u.card.range);
    let tx=u.goalX,tz=u.goalZ;
-   if(u.card.id==='infantry'&&territory.owner(u.lane)!=='blue'){tx=POST_X-3.8;tz=u.lane;}
+   if(territory.owner(u.lane)==='blue'){tx=HQ_X-6;tz=0;}else if(u.card.id==='infantry'){tx=POST_X-3.8;tz=u.lane;}
    if(u.card.id==='repair'){
     const ally=this.units.filter(a=>a!==u&&a.hp>0&&a.fall===0&&a.hp<a.card.hp&&Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<u.card.range).sort((a,b)=>a.hp/a.card.hp-b.hp/b.card.hp)[0];
     if(ally&&u.cd===0){ally.hp=Math.min(ally.card.hp,ally.hp+8);u.cd=u.card.interval;combat.shot(p.clone().add(new T.Vector3(0,1.3,0)),ally.root.position.clone().add(new T.Vector3(0,1,0)));}if(ally)continue;
@@ -109,6 +111,7 @@ export class Army {
     if(u.cd===0){u.cd=u.card.interval/(aura&&Math.hypot(x-p.x,z-p.z)<12?1.15:1);combat.shot(p.clone().add(new T.Vector3(0,1.2,0)),q.clone().add(new T.Vector3(0,1,0)));combat.damageEnemy(target,u.card.damage);}
     continue;
    }
+   if(match&&u.card.damage>0&&Math.hypot(p.x-HQ_X,p.z)<u.card.range+3){if(u.cd===0){u.cd=u.card.interval;combat.shot(p.clone().add(new T.Vector3(0,1.2,0)),new T.Vector3(HQ_X,2,0));match.damage('orange',u.card.damage);}continue;}
    // Route west-bank units to a bridge before advancing east.
    const wp=waypoint(u.nav,p.x,p.z,tx,tz,dt);if(!wp)continue;tx=wp.x;tz=wp.z;
    // Local spacing prevents a stack of overlapping deployed units.
