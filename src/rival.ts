@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {aircraft} from './world';
 import {poseAircraft} from './vehicle';
-import {createMech,poseMech} from './mech';
+import {createMech,poseMech,aimRifle,rifleMuzzle} from './mech';
 import {advanceGait,strideRatio} from './gait';
 import {deck,model,type Card,type Soldier} from './army';
 import {Hero} from './hero';
@@ -49,6 +49,7 @@ export class Rival{
   const targets:{x:number;z:number;unit:Soldier|null}[]=friends.filter(a=>a.hp>0&&a.fall===0).map(a=>({x:a.root.position.x,z:a.root.position.z,unit:a}));if(playerGround&&combat.hp>0)targets.push({x:px,z:pz,unit:null});
   targets.sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z));
   const target=targets[0],distance=target?Math.hypot(target.x-p.x,target.z-p.z):Infinity;
+  let shotPoint:T.Vector3|null=null;
   const attack=(t:typeof target,damage:number,visual=true)=>{if(visual)combat.shot(new T.Vector3(p.x,2.2,p.z),new T.Vector3(t.x,1.5,t.z),true);if(t.unit){const absorb=Math.min(t.unit.shield,damage);t.unit.shield-=absorb;const was=t.unit.hp;t.unit.hp=Math.max(0,t.unit.hp-damage+absorb);if(was>0&&t.unit.hp===0)this.kills++;}else{const was=combat.hp;combat.hp=Math.max(0,combat.hp-damage);combat.hit=.18;if(was>0&&combat.hp===0)this.kills++;}};
   const beforeMoveX=p.x,beforeMoveZ=p.z;
   this.decision-=dt;
@@ -71,12 +72,12 @@ export class Rival{
   const prev=this.form;this.form=T.MathUtils.clamp(this.form+(this.ground?1:-1)*dt/(this.ground||!this.hero.has('takeoff')?.65:.4),0,1);
   if(prev<1&&this.form===1&&this.hero.has('shock'))for(const t of targets)if(Math.hypot(t.x-p.x,t.z-p.z)<7)attack(t,18);
   const meleeBusy=this.melee.update(dt,this.ground&&this.form>.95,p.x,p.z,target?{position:()=>target.unit?target.unit.root.position:{x:this.playerX,z:this.playerZ},alive:()=>target.unit?target.unit.hp>0&&target.unit.fall===0:combat.hp>0&&this.playerY<2,hit:d=>attack(target,d,false)}:null,this.cd===0,(angle,hit)=>combat.fx.slash(p.x,p.z,angle,true,hit));
-  if(!meleeBusy&&this.ground&&this.form>.95&&this.cd===0){if(target&&distance<14){this.cd=.24;attack(target,10*(this.hero.has('twin')?1.6:1)*(this.hero.has('pierce')&&target.unit?.card.id==='tank'?1.3:1));}else if(Math.hypot(p.x+HQ_X,p.z)<17){this.cd=.24;combat.shot(new T.Vector3(p.x,2,p.z),new T.Vector3(-HQ_X,2,0),true);match.damage('blue',6.5*(this.hero.has('twin')?1.6:1));}}
+  if(!meleeBusy&&this.ground&&this.form>.95&&this.cd===0){if(target&&distance<14){this.cd=.24;shotPoint=new T.Vector3(target.x,1.5,target.z);attack(target,10*(this.hero.has('twin')?1.6:1)*(this.hero.has('pierce')&&target.unit?.card.id==='tank'?1.3:1),false);}else if(Math.hypot(p.x+HQ_X,p.z)<17){this.cd=.24;shotPoint=new T.Vector3(-HQ_X,2,0);match.damage('blue',6.5*(this.hero.has('twin')?1.6:1));}}
   if(this.hero.active&&!this.hero.cooldown){const id=this.hero.active.id;
    if(id==='missiles'&&distance<18){const locked=targets.filter(t=>Math.hypot(t.x-p.x,t.z-p.z)<18).slice(0,3);combat.fx.salvo(p.clone().add(new T.Vector3(0,1,0)),this.heading,locked.map(t=>({position:()=>t.unit?t.unit.root.position.clone().add(new T.Vector3(0,1,0)):new T.Vector3(this.playerX,this.playerY,this.playerZ),alive:()=>t.unit?t.unit.hp>0:combat.hp>0,hit:d=>attack(t,d,false)})),true,()=>this.root.position.clone().add(new T.Vector3(0,1,0)));this.hero.cooldown=16;}
    if(id==='repair'&&this.hp<this.maxHp-25){this.hp=Math.min(this.maxHp,this.hp+30);for(const a of combat.enemies)if(Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<12)a.hp=Math.min(a.card.hp,a.hp+25);this.hero.cooldown=20;}
    if(id==='reinforce'&&distance<18&&this.total(combat)<combat.unitCap&&walkable(p.x,p.z)&&combat.spawnUnit(deck[0],p.x,p.z,this.lane)){this.hero.cooldown=24;}
   }
-  const distanceMoved=Math.hypot(p.x-beforeMoveX,p.z-beforeMoveZ),actualSpeed=distanceMoved/Math.max(dt,.001);if(this.ground&&this.form>.85)this.walk=advanceGait(this.walk,distanceMoved,strideRatio(actualSpeed));else this.walk=0;poseAircraft(this.plane,this.form,this.ground?0:actualSpeed,performance.now(),this.hero.has('engine'));p.y=5*(1-this.form);this.root.rotation.y=this.heading;this.plane.visible=this.form<.58;this.plane.scale.setScalar(T.MathUtils.lerp(1,.35,T.MathUtils.smoothstep(this.form,.12,.58)));this.mech.root.visible=this.form>.38;this.mech.root.scale.setScalar(T.MathUtils.lerp(.42,1,T.MathUtils.smoothstep(this.form,.38,.9)));poseMech(this.mech,this.walk,this.ground?actualSpeed:0,this.form,this.melee.active?this.melee.angle-this.heading:target?Math.atan2(target.x-p.x,target.z-p.z)-this.heading:null,this.melee.progress);
+  const distanceMoved=Math.hypot(p.x-beforeMoveX,p.z-beforeMoveZ),actualSpeed=distanceMoved/Math.max(dt,.001);if(this.ground&&this.form>.85)this.walk=advanceGait(this.walk,distanceMoved,strideRatio(actualSpeed));else this.walk=0;poseAircraft(this.plane,this.form,this.ground?0:actualSpeed,performance.now(),this.hero.has('engine'));p.y=5*(1-this.form);this.root.rotation.y=this.heading;this.plane.visible=this.form<.58;this.plane.scale.setScalar(T.MathUtils.lerp(1,.35,T.MathUtils.smoothstep(this.form,.12,.58)));this.mech.root.visible=this.form>.38;this.mech.root.scale.setScalar(T.MathUtils.lerp(.42,1,T.MathUtils.smoothstep(this.form,.38,.9)));const aimPoint=shotPoint??(target&&distance<14?new T.Vector3(target.x,1.5,target.z):null);poseMech(this.mech,this.walk,this.ground?actualSpeed:0,this.form,this.melee.active?this.melee.angle-this.heading:aimPoint?Math.atan2(aimPoint.x-p.x,aimPoint.z-p.z)-this.heading:null,this.melee.progress,8,this.cd,this.hero.has('twin'));if(aimPoint&&this.mech.gun.visible)aimRifle(this.mech,aimPoint);if(shotPoint){combat.shot(rifleMuzzle(this.mech),shotPoint,true);if(this.hero.has('twin'))combat.shot(rifleMuzzle(this.mech,true),shotPoint,true);}
  }
 }

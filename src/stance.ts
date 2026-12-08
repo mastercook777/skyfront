@@ -1,3 +1,4 @@
+import {footTarget,gaitProfile} from './gait';
 // Code-authored ready stance and locomotion accents. Radians, local rig coordinates.
 const clamp=(n:number)=>Math.max(0,Math.min(1,n));
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
@@ -22,11 +23,22 @@ export function stancePose(phase:number,stride:number,run:number,fold=0){
 export function armPose(phase:number,stride:number,run:number,side:number,fold=0){
  const motion=smooth(stride/.28),p=phase+(side<0?0:Math.PI);
  // Shoulder follows the opposing leg, elbow lags and bends more in forward drive.
- const swing=Math.sin(p-.37),elbowSwing=Math.sin(p-.82);
+ const reach=Math.max(.12,gaitProfile(stride).reach);
+ const swing=footTarget(phase-.13,stride,side).z/reach,elbowSwing=footTarget(phase-.34,stride,side).z/reach;
  const idlePitch=side<0?-.14:-.24;
  return {pitch:mix(idlePitch,.10*run+(.19+.28*run)*swing,motion),
   yaw:mix(side*.08,side*.045+Math.cos(p-.45)*.055*motion,motion),
   roll:side*(mix(.22,.095+.05*run,motion)-.53*fold),
-  elbow:mix(side<0?-.24:-.38,-.34-.38*run-.19*Math.max(0,-elbowSwing),motion),
+  elbow:mix(side<0?-.24:-.38,-.30-.30*run-.13*Math.max(0,-elbowSwing),motion),
   wrist:mix(side<0?.03:-.06,.065*Math.sin(p-1.1),motion)};
+}
+
+export function recoilPose(cooldown:number){
+ const age=Math.max(0,.24-cooldown);
+ return cooldown>0?Math.exp(-age*27):0;
+}
+export function slashPose(t:number){
+ const keys=[{t:0,yaw:-.12,pitch:-.65,twist:-.08,elbow:-.58,roll:.25},{t:.16,yaw:-1.05,pitch:-1.05,twist:-.34,elbow:-.68,roll:.35},{t:.3195,yaw:.63,pitch:-1.43,twist:.28,elbow:-.12,roll:.14},{t:.48,yaw:1.15,pitch:-1.20,twist:.39,elbow:-.28,roll:.27},{t:1,yaw:0,pitch:-.22,twist:0,elbow:-.38,roll:.22}];
+ t=clamp(t);let i=1;while(i<keys.length-1&&t>keys[i].t)i++;
+ const a=keys[i-1],b=keys[i],u=smooth((t-a.t)/(b.t-a.t));return {yaw:mix(a.yaw,b.yaw,u),pitch:mix(a.pitch,b.pitch,u),twist:mix(a.twist,b.twist,u),elbow:mix(a.elbow,b.elbow,u),roll:mix(a.roll,b.roll,u)};
 }

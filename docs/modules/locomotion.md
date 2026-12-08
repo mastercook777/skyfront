@@ -9,3 +9,5 @@ Acceptance: normal camera and LAB inspection; half stick deliberate walk, full s
 
 ## v0.1.9 ready pose and upper body
 Producer v0.1.8: improved walk, remaining mechanical arm swing and lack of upper-body weight shift; idle resembles punishment parade. Posture is foundational regardless of polygon count. stance.ts separates asymmetric ready pose (outward arms, feet spread/stagger, chest open) from blended locomotion accents (pelvis translation/roll, chest counter-rotation, delayed shoulder/elbow/wrist). Leg/step timing remains distance-driven. Approximate contact only. Review actual game camera and inspection before sign-off.
+
+v0.1.10: v0.1.9 producer accepted posture/proportions and agility but reported same-side arm/leg. Arm pose now uses signed same-side foot travel with lag (positive shoulder pitch moves wrist backward, thus opposite to forward foot), with actual wrist forward displacement regression test. Preserve accepted idle and stride.

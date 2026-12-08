@@ -1,15 +1,10 @@
-# Current handoff — v0.1.9
+# Current handoff — v0.1.10
 Updated 2026-12-08. Online https://mastercook777.github.io/skyfront/ ; main playable branch. Verify latest Actions before claiming deploy.
-
 ## Playable
-Default Playground (free flight, transform, targets, salvo, auto melee, LAB close-up); START BATTLE fresh 1v1. Existing economy, decks, logistics and match rules unchanged.
-
-## Latest iteration
-Producer screenshot v0.1.8: further improvement, walking more natural but arm swing still mechanical, torso not transferring weight enough, head still needs refinement, stance looks like punishment parade. Producer prioritizes posture/animation fundamentals over polygon count. v0.1.9 introduces stance.ts: wider staggered asymmetric ready pose, corrected outward arm roll, open chest, slight contrapposto, blended hip/chest counter-rotation and lateral weight transfer, delayed shoulder/elbow/wrist swing; smaller helmet and jaw. Existing distance-driven stride and simulation unchanged. Actual visuals not reviewed yet. Previous v0.1.8 CI status to check independently; latest CI must be verified.
-Long-term procedural Three.js, Macross flight + Dragonar-1 humanoid, no imported models. Read vanguard-spec.md and procedural-art.md.
-
+Default Playground (flight, transform, targets, salvo, auto melee, LAB close-up); START BATTLE fresh 1v1. Rules/decks/logistics unchanged.
+## Latest
+Producer accepted v0.1.9 head ratio, stance and agility, reported same-side arm/leg movement. v0.1.10 uses actual foot trajectory for opposite swing, refinements to face vents/jaw/forehead, rifle aiming/support-arm IK and shot-cooldown recoil, actual muzzle origin for both heroes, twin barrel, melee key poses synchronized to .23s hit and corrected slash arc. Damage, speed, cooldowns unchanged. Pure procedural Three.js. CI/device checks separate.
 ## Next gate
-Review idle from front/three-quarter and normal camera, slow walk/full stick, stopping/turning, attacks. Pose tests are analytic, not visual proof. Next implement world-space foot planting and better braking/turn/attack blends; refine helmet if needed, then continuous transformation and warfield art/army scale. No new gameplay systems until approved.
-
-## Limitations
-Procedural current rig, two-model transition, approximate foot contact and arm animation, visibility-switched weapons, no formal audio or phone visual/performance sign-off.
+Phone review: idle/walk/run contralateral motion, target fire and recoil, blade contact/arc, close-up head. Check left hand grip and clipping, moving fire and turn blends. Then improve weapon stow transitions, planted feet, single-rig transform; warfield landmarks and formations. No external model dependency.
+## Limits
+Approximate contact, rigid arm IK limited by reach, weapon visibility swaps, two-model transform, no formal audio. Actual visual result unverified until playtest.

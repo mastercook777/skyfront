@@ -29,7 +29,7 @@ export class BattleFX{
  }
  slash(x:number,z:number,angle:number,enemy=false,hit=false){
   const c=enemy?color.orange:color.blue,pos=new T.Vector3(x,1.4,z);
-  if(this.particles.length<180){this.particle(pos,c,1,1.12,.20);const a=this.particles[this.particles.length-1].mesh;a.geometry=slashGeo;a.rotation.set(-Math.PI/2,0,-angle);}
+  if(this.particles.length<180){this.particle(pos,c,1,1.12,.20);const a=this.particles[this.particles.length-1].mesh;a.geometry=slashGeo;a.rotation.set(-Math.PI/2,0,angle+Math.PI);}
   if(hit){const p=new T.Vector3(x+Math.sin(angle)*3,1.15,z+Math.cos(angle)*3);this.burst(p,false,color.hot);for(let i=0;i<5;i++)this.particle(p,color.hot,.19,.04,.25,new T.Vector3(Math.sin(angle+i)*3,2+i*.3,Math.cos(angle+i)*3));}
  }
  pulse(pos:T.Vector3,c=color.blue,size=5){this.particle(new T.Vector3(pos.x,.3,pos.z),c,.8,size,.65,new T.Vector3(),true);for(let i=0;i<5;i++){const a=i*1.257;this.particle(pos.clone(),c,.17,.08,.5,new T.Vector3(Math.cos(a)*3,3,Math.sin(a)*3));}}

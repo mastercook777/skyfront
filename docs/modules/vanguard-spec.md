@@ -22,3 +22,5 @@ Producer's actual phone screenshot and motion feedback: upright robot-dog / smal
 v0.1.7 feedback: upright silhouette better; face bulky, full-stick steps too small. v0.1.8 narrows jaw and cheeks, flattens muzzle-like faceplate, slims eyes; full stick must express long purposeful powered run rather than fast shuffle. See locomotion.md for reference and gait tests. Do not undo accepted upright silhouette or change combat stats for this art pass.
 
 v0.1.8 producer feedback: improved gait and face, but still mechanical upper body and cramped idle. Prioritize heroic ready pose over added polygons: open chest, relaxed asymmetric arms, grounded staggered stance, weight transfer, head/body proportion closer to real-robot hero. v0.1.9 posture module implements first pass; verify live. No external art.
+
+v0.1.10: producer accepted v0.1.9 proportions/stance; refine head without changing scale. Procedural rifle uses named muzzle/support grip, target-aligned wrist and support-arm reach; slash authored key poses align to existing strike. Phone review required.

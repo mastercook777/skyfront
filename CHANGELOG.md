@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.10 — Combat Choreography
+- Producer approved improved head ratio/ready stance and more agile walk, identified same-side arm/leg motion. Drive arm swing from actual foot trajectory, with a short elbow lag; test contralateral wrist/foot movement. Refine face vents, jaw and forehead sensor without changing accepted proportions.
+- Shared rifle pose, short recoil tied to actual firing cooldown, target-facing wrist and analytic support-arm grip; visible twin barrel for Twin Cannons. Hero shots originate at model muzzle after posing (including HQ, last hit, rival). Damage and fire rate unchanged. Slash key poses align strike with existing damage instant; fix arc facing. No imported assets. Tests/phone visual review separate.
+
 ## v0.1.9 — Ace Ready Stance
 - Producer accepted v0.1.8 movement improvement but noted mechanical arm motion, insufficient torso weight shift, bulky head ratio and cramped parade stance. Introduce code-authored asymmetric ready pose with outward arms, wider staggered stance, open chest, independent head, hip/chest twist and roll; blend into distance-driven gait with delayed elbow/wrist motion and lateral weight shift. Fix inward arm-roll sign; shrink helmet approximately 7% and refine jaw. No combat or movement changes, no external art. New pose tests; real-device visual acceptance pending.
 
