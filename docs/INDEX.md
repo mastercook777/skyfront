@@ -5,9 +5,10 @@ Read AGENTS.md + CURRENT.md at session start. Do NOT read this entire directory 
 |---|---|---|
 | Core product/roadmap | PROTOTYPE.md | CURRENT.md |
 | Army, economy, logistics, capture | modules/army.md | src/army.ts, logistics.ts, territory.ts, map.ts |
-| Hero progression and combat, VFX | modules/combat.md | src/hero.ts, combat.ts, fx.ts, war.ts, hero-icons.ts |
+| Hero progression and combat, VFX | modules/combat.md | src/hero.ts, combat.ts, melee.ts, fx.ts, war.ts, hero-icons.ts |
 | Rival AI and match | modules/match-ai.md | src/rival.ts, match.ts, awareness.ts |
 | Touch, UI, camera / playground | modules/mobile.md | src/main.ts, playground.ts, style.css, sim.ts |
+| Visual identity / real robot references | modules/art-direction.md | src/vehicle.ts, mech.ts, world.ts, warfield.ts |
 | Signature vehicle / transformation | modules/hero-vehicle.md | src/vehicle.ts, mech.ts, main.ts, rival.ts |
 | Warfield art / scale | modules/warfield.md | src/world.ts, warfield.ts, army.ts, combat.ts, war.ts |
 | Prior producer feedback | history/2026-12-08.md | CHANGELOG.md (only relevant version) |

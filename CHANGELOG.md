@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.5 — Real Robot direction / Close Combat I
+- Establish the Japanese real-robot art direction with Gundam, Macross, Metal Armor Dragonar and Full Metal Panic as distinct reference axes; original designs only, not Transformer-style mechanical creatures. Record reference URLs and anti-goals in art-direction.md.
+- Both heroes automatically switch to single-target forearm energy-blade melee when a grounded opponent is within 3.8m. Shared prototype profile: 0.23s windup, 0.72s whole cycle, 34 damage, 4.25m hit tolerance. Hit rechecks range/alive, cancels when airborne; no automatic chasing or extra button. Ranged fire suppressed during swing. Blade, swing pose, colored arc and hit sparks. Playground can test using stationary targets.
+- Future specialized close-combat heroes can use different MeleeProfile values, reach, approach/defense and Hero Deck. No new hero/cards, no weapon/model redesign beyond blade, no finalized balance or iPhone verification.
+
 ## v0.1.4 — Vanguard Playground / Hero Fantasy I
 - Default entry is unlimited free flight on the actual map: no match clock, rival, economy, capture or XP. Stationary training targets, automatic ground gunfire, repeatable salvo, compact flight HUD, transform and start battle. Start creates a fresh match using defaults; return/replay paths clear practice state. Lab remains accessible.
 - Original procedural Vanguard silhouette rebuilt with tapered nose, layered swept wings, twin nacelles, cockpit, fins and articulated wing/nose folding, shared rival model, animated thrust and turn banking. Mech adds layered armor, shoulder detail, folding backpack panels and landing pulse. Still a two-model transition, not a single mechanically consistent rig.

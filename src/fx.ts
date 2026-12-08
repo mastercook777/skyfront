@@ -6,6 +6,7 @@ type Particle={mesh:T.Mesh;age:number;life:number;start:number;end:number;veloci
 type Projectile={mesh:T.Mesh;start:T.Vector3;end:T.Vector3;age:number;life:number;arc:number;weapon:Weapon;enemy:boolean};
 type Missile={body:T.Group;trail:T.Vector3[];line:T.Line;age:number;delay:number;life:number;start:T.Vector3;control:T.Vector3;target:LockTarget;damage:number;launched:boolean;last:T.Vector3;side:number;launchOrigin:()=>T.Vector3;initialOrigin:T.Vector3};
 type Lock={mesh:T.Group;target:LockTarget;age:number;life:number};
+const slashGeo=new T.RingGeometry(2.05,3.85,24,1,Math.PI*.17,Math.PI*.66);
 const ball=new T.IcosahedronGeometry(1,0),ring=new T.RingGeometry(.8,1,32),bullet=new T.CapsuleGeometry(.085,.68,2,5),shell=new T.CapsuleGeometry(.14,.48,2,6),rocket=new T.CapsuleGeometry(.15,.85,3,6),cone=new T.ConeGeometry(.18,.65,6),up=new T.Vector3(0,1,0);
 const color={blue:0x9eefff,orange:0xffa858,hot:0xffe3a0,fire:0xff963e,smoke:0x65777b,dust:0xb6b9a1,green:0x8decc3,white:0xffffff,red:0xff795b};
 export class BattleFX{
@@ -25,6 +26,11 @@ export class BattleFX{
    for(let i=0;i<6;i++){const a=i*Math.PI/3;this.particle(p,i%2?color.fire:color.hot,.2,.08,.35,new T.Vector3(Math.cos(a)*5,2+Math.random()*3,Math.sin(a)*5));}
    for(let i=0;i<3;i++)this.particle(p.clone().add(new T.Vector3((i-1)*.6,.2,0)),color.smoke,.55,2.3,1.1,new T.Vector3(.3,1.9,.2));
   }
+ }
+ slash(x:number,z:number,angle:number,enemy=false,hit=false){
+  const c=enemy?color.orange:color.blue,pos=new T.Vector3(x,1.4,z);
+  if(this.particles.length<180){this.particle(pos,c,1,1.12,.20);const a=this.particles[this.particles.length-1].mesh;a.geometry=slashGeo;a.rotation.set(-Math.PI/2,0,-angle);}
+  if(hit){const p=new T.Vector3(x+Math.sin(angle)*3,1.15,z+Math.cos(angle)*3);this.burst(p,false,color.hot);for(let i=0;i<5;i++)this.particle(p,color.hot,.19,.04,.25,new T.Vector3(Math.sin(angle+i)*3,2+i*.3,Math.cos(angle+i)*3));}
  }
  pulse(pos:T.Vector3,c=color.blue,size=5){this.particle(new T.Vector3(pos.x,.3,pos.z),c,.8,size,.65,new T.Vector3(),true);for(let i=0;i<5;i++){const a=i*1.257;this.particle(pos.clone(),c,.17,.08,.5,new T.Vector3(Math.cos(a)*3,3,Math.sin(a)*3));}}
  shot(a:T.Vector3,b:T.Vector3,enemy=false,weapon:Weapon='bullet'){

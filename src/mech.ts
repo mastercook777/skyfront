@@ -8,6 +8,7 @@ const visor=new T.MeshStandardMaterial({color:0x61dfff,emissive:0x2089b4,emissiv
 function b(parent:T.Group,w:number,h:number,d:number,m:T.Material,x:number,y:number,z:number){
  const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;
 }
+const bladeBlue=new T.MeshBasicMaterial({color:0xc7f8ff}),bladeOrange=new T.MeshBasicMaterial({color:0xffc38b});
 const orange=new T.MeshStandardMaterial({color:0xd77b45,roughness:.6,metalness:.18});
 export function createMech(enemy=false){
  const team=enemy?orange:blue;
@@ -35,9 +36,10 @@ export function createMech(enemy=false){
   b(arm,.42,.42,.24,team,s*.17,-.99,1.52);
   const wing=new T.Group();wing.position.set(s*.82,3.0,-.78);body.add(wing);wings.push(wing);b(wing,.27,1.48,.88,team,s*.19,-.13,-.08);b(wing,.16,1.18,.68,white,s*.36,-.06,-.08);b(body,.64,1.24,.75,dark,s*.62,2.8,-.75);b(body,.48,.30,.24,visor,s*.62,2.30,-1.19);
  }
- return {root,body,legs,arms,knees,wings};
+ const blade=new T.Group();blade.position.set(.17,-1.08,1.24);arms[1].add(blade);b(blade,.30,.28,.46,steel,0,0,0);b(blade,.17,.12,2.32,enemy?bladeOrange:bladeBlue,0,0,1.32);b(blade,.09,.075,2.08,white,0,.06,1.28);blade.visible=false;
+ return {root,body,legs,arms,knees,wings,blade};
 }
-export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:number,transform:number,aim:number|null){
+export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:number,transform:number,aim:number|null,melee=-1){
  const stride=Math.min(1,speed/7),fold=1-transform;
  m.body.position.y=Math.abs(Math.sin(phase))*stride*.12; m.body.rotation.x=fold*.27;
  for(let i=0;i<2;i++){
@@ -47,5 +49,6 @@ export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:numb
   m.arms[i].rotation.x=aim===null?-swing*.25:0;
   m.arms[i].rotation.z=(i===0?1:-1)*(fold*.8+.10);m.wings[i].rotation.z=(i===0?1:-1)*(.38+fold*.65);m.wings[i].rotation.x=fold*.7;
  }
- m.body.rotation.y=aim??0;
+ m.body.rotation.y=aim??0; m.blade.visible=melee>=0&&transform>.95;for(const arm of m.arms)arm.rotation.y=0;
+ if(m.blade.visible){const t=melee;const swing=t<.32?T.MathUtils.lerp(.15,-1.15,t/.32):t<.53?T.MathUtils.lerp(-1.15,1.15,(t-.32)/.21):T.MathUtils.lerp(1.15,0,(t-.53)/.47);m.arms[1].rotation.y=swing;m.arms[1].rotation.x=-.65+Math.sin(t*Math.PI)*.25;m.arms[1].rotation.z=-.22;m.body.rotation.y=(aim??0)+swing*.18;m.knees[0].rotation.x+=.12;}
 }

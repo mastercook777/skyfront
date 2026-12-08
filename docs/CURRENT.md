@@ -1,14 +1,14 @@
-# Current handoff — v0.1.4
+# Current handoff — v0.1.5
 Updated 2026-12-08. Online https://mastercook777.github.io/skyfront/ ; main playable branch. Verify latest Actions before claiming deploy.
 
 ## Current playable scope
-Default Playground: same battlefield and pilot as match, no time/AI/economy/capture/XP; stationary targets, auto ground gunfire, repeatable missile salvo, transform, minimal flight HUD, LAB. START BATTLE resets all practice state and flight tuning, starts complete 1v1. Return to Playground from battle/end screen; replay fresh match. See prior modules for match rules.
+Default Playground: unlimited free flight, transform, stationary targets, repeatable salvo, minimal HUD, LAB. START BATTLE resets practice and starts complete 1v1. v0.1.4 added closer practice camera, procedural Vanguard redesign/folding wing/nose, initial instanced ground detail. Both heroes now auto melee grounded nearby enemies with a blade (v0.1.5), no additional button.
 
-## Latest iteration
-Vanguard Hero Fantasy I: original procedural aircraft with tapered nose, swept layered wings, twin thrusters, folding wing/nose and fins; mech layered armor/backpack panels; speed-dependent plume, turn bank, landing pulse. Shared orange rival appearance. Still two models, not coherent single rig. Closer practice camera. Instanced low-height terrain/road/bridge/HQ details, no topology/balance changes. Build and device visual validation must be checked separately.
+## Latest iteration / producer direction
+Producer explicitly approved Japanese real robot: Gundam, Macross, Metal Armor Dragonar, Full Metal Panic, not Transformers. Read modules/art-direction.md before visual tasks. Keep military credibility and mecha romance, including close combat. Melee prototype uses shared profile, 3.8m initiation, 4.25m hit tolerance, 34 damage, 0.23s windup, 0.72s cycle, range recheck and no forced movement; blade/swing/arc/sparks. Future melee-specialized chassis welcome; not yet implemented. No broader art rewrite in this patch.
+Previous v0.1.4 build/test/deploy succeeded (run 48080126319); verify latest commit for v0.1.5. No device visual check yet.
 
-## Producer direction
-v0.1.3 missile spectacle noticeably improved and evokes classic transforming-mecha anime. Producer now prioritizes a rich larger-feeling battlefield and a signature aircraft that is enjoyable from first input, ahead of new rules. Next: evaluate new silhouette at actual phone camera distance; refine transform continuity and responsive flight; deepen base/outpost shapes and military surroundings; later coherent unit waves/formation scale, audio and visual growth. Do not add unnecessary HUD or mechanics.
-
-## Open issues
-Actual iPhone FPS/visual and two-touch behavior unverified; procedural art, no formal GLB assets/audio; current warfield dressing not true army-scale/AI overhaul. Existing match balance still experimental. See modules/hero-vehicle.md and modules/warfield.md for workstream priorities.
+## Next priorities
+Test blade in Playground and match; tune reach/attack responsiveness and impact feel. Then follow real-robot reference guide for original signature aircraft/mech (coherent rig, silhouettes, visible engineering) and larger-feeling military warfield (distinct bases/posts, combined-arms formations, atmosphere/audio). Do not add unrelated systems. Missile salvo is a validated visual direction from producer feedback.
+## Limitations
+Two-model transformation, procedural art, limited AI, no formal audio/GLB assets, real-device FPS and combat balance unverified. Melee profile provisional; no new roster, cards or combos. 

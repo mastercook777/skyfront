@@ -4,6 +4,7 @@ import {poseAircraft} from './vehicle';
 import {createMech,poseMech} from './mech';
 import {deck,model,type Card,type Soldier} from './army';
 import {Hero} from './hero';
+import {Melee} from './melee';
 import {warPhase} from './war';
 import {HQ_X,POST_X,homePads,walkable,safeStep,navigator,waypoint} from './map';
 import {supplies,selectPost,dispatchPoint,dispatchable,type Supply} from './logistics';
@@ -11,12 +12,12 @@ import type {Territory} from './territory';
 import type {Combat} from './combat';
 import type {Match} from './match';
 export class Rival{
- readonly hero=new Hero();readonly root=new T.Group();readonly plane=aircraft(true);readonly mech=createMech(true);
+ readonly hero=new Hero();readonly melee=new Melee();readonly root=new T.Group();readonly plane=aircraft(true);readonly mech=createMech(true);
  hp=100;maxHp=100;ground=false;form=0;credits=160;capacity=3;queue:{card:Card;remaining:number}[]=[];ready:Card[]=[];cargo:Card[]=[];
  state='SUPPLY';lane=0;heading=-Math.PI/2;respawn=0;cd=0;dispatchClock=3;cursor=0;deployed=0;kills=0;decision=0;load=0;dock:Supply|null=null;nav=navigator();walk=0;private playerX=0;private playerY=1.5;private playerZ=0;private cargoModels:T.Group[]=[];private hqDisplays:{card:Card;root:T.Group}[]=[];
  constructor(scene:T.Scene){this.root.add(this.plane,this.mech.root);scene.add(this.root);for(const pad of homePads){const card=deck.find(c=>c.id===pad.card)!;const root=model(card,true);root.position.set(-pad.x,.48,pad.z);root.scale.setScalar(.85);scene.add(root);this.hqDisplays.push({card,root});}this.reset();}
  private sync(){for(const m of this.cargoModels){this.plane.remove(m);m.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose();});}this.cargoModels=this.cargo.map((c,i)=>{const m=model(c,true);m.scale.setScalar(.45);m.position.set((i-(this.cargo.length-1)/2)*1.1,-1,-.55);this.plane.add(m);return m;});}
- reset(){this.hero.reset();this.hp=this.maxHp=100;this.ground=false;this.form=0;this.credits=160;this.capacity=3;this.queue=[];this.ready=[];this.cargo=[];this.sync();this.state='SUPPLY';this.lane=0;this.heading=-Math.PI/2;this.respawn=this.cd=this.cursor=this.deployed=this.kills=this.decision=this.load=this.walk=0;this.dispatchClock=3;this.dock=null;this.nav=navigator();this.root.position.set(HQ_X-13,5,0);this.root.visible=true;this.plane.visible=true;this.mech.root.visible=false;for(const d of this.hqDisplays)d.root.visible=false;}
+ reset(){this.hero.reset();this.melee.reset();this.hp=this.maxHp=100;this.ground=false;this.form=0;this.credits=160;this.capacity=3;this.queue=[];this.ready=[];this.cargo=[];this.sync();this.state='SUPPLY';this.lane=0;this.heading=-Math.PI/2;this.respawn=this.cd=this.cursor=this.deployed=this.kills=this.decision=this.load=this.walk=0;this.dispatchClock=3;this.dock=null;this.nav=navigator();this.root.position.set(HQ_X-13,5,0);this.root.visible=true;this.plane.visible=true;this.mech.root.visible=false;for(const d of this.hqDisplays)d.root.visible=false;}
  stock(c:Card){return this.ready.filter(q=>q.id===c.id).length;}
  private total(combat:Combat){return combat.enemies.length+this.cargo.length+this.ready.length+this.queue.length;}
  private produce(dt:number,territory:Territory,combat:Combat,elapsed:number){
@@ -40,7 +41,7 @@ export class Rival{
  update(dt:number,territory:Territory,combat:Combat,match:Match,friends:Soldier[],px:number,pz:number,playerGround:boolean){
   this.playerX=px;this.playerZ=pz;this.playerY=playerGround?1.5:5;this.produce(dt,territory,combat,match.elapsed);for(const d of this.hqDisplays)d.root.visible=this.stock(d.card)>0;
   const p=this.root.position;
-  if(this.hp<=0){if(!this.respawn){this.respawn=7;this.cargo=[];this.sync();this.dock=null;this.load=0;}this.respawn=Math.max(0,this.respawn-dt);this.root.visible=false;this.state='RESPAWN';if(!this.respawn){this.hp=this.maxHp;p.set(HQ_X-13,5,0);this.ground=false;this.form=0;this.state='SUPPLY';}return;}
+  if(this.hp<=0){this.melee.reset();if(!this.respawn){this.respawn=7;this.cargo=[];this.sync();this.dock=null;this.load=0;}this.respawn=Math.max(0,this.respawn-dt);this.root.visible=false;this.state='RESPAWN';if(!this.respawn){this.hp=this.maxHp;p.set(HQ_X-13,5,0);this.ground=false;this.form=0;this.state='SUPPLY';}return;}
   this.root.visible=true;if(Math.hypot(p.x-HQ_X+10,p.z)<3)this.hp=Math.min(this.maxHp,this.hp+dt*18);this.cd=Math.max(0,this.cd-dt);
   this.hero.update(dt,this.kills,this.deployed,territory.posts.filter(q=>q.owner==='orange').map(q=>q.name));
   if(this.hero.offers.length){const c=this.hero.choose(this.hero.offers[Math.floor(Math.random()*this.hero.offers.length)].id);if(c?.id==='armor'){this.maxHp+=25;this.hp=Math.min(this.maxHp,this.hp+25);}if(c?.id==='cargo')this.capacity++;if(c)combat.fx.pulse(p,0xffae72,4.5);}
@@ -67,12 +68,13 @@ export class Rival{
   }
   const prev=this.form;this.form=T.MathUtils.clamp(this.form+(this.ground?1:-1)*dt/(this.ground||!this.hero.has('takeoff')?.65:.4),0,1);
   if(prev<1&&this.form===1&&this.hero.has('shock'))for(const t of targets)if(Math.hypot(t.x-p.x,t.z-p.z)<7)attack(t,18);
-  if(this.ground&&this.form>.95&&this.cd===0){if(target&&distance<14){this.cd=.24;attack(target,10*(this.hero.has('twin')?1.6:1)*(this.hero.has('pierce')&&target.unit?.card.id==='tank'?1.3:1));}else if(Math.hypot(p.x+HQ_X,p.z)<17){this.cd=.24;combat.shot(new T.Vector3(p.x,2,p.z),new T.Vector3(-HQ_X,2,0),true);match.damage('blue',6.5*(this.hero.has('twin')?1.6:1));}}
+  const meleeBusy=this.melee.update(dt,this.ground&&this.form>.95,p.x,p.z,target?{position:()=>target.unit?target.unit.root.position:{x:this.playerX,z:this.playerZ},alive:()=>target.unit?target.unit.hp>0&&target.unit.fall===0:combat.hp>0&&this.playerY<2,hit:d=>attack(target,d,false)}:null,this.cd===0,(angle,hit)=>combat.fx.slash(p.x,p.z,angle,true,hit));
+  if(!meleeBusy&&this.ground&&this.form>.95&&this.cd===0){if(target&&distance<14){this.cd=.24;attack(target,10*(this.hero.has('twin')?1.6:1)*(this.hero.has('pierce')&&target.unit?.card.id==='tank'?1.3:1));}else if(Math.hypot(p.x+HQ_X,p.z)<17){this.cd=.24;combat.shot(new T.Vector3(p.x,2,p.z),new T.Vector3(-HQ_X,2,0),true);match.damage('blue',6.5*(this.hero.has('twin')?1.6:1));}}
   if(this.hero.active&&!this.hero.cooldown){const id=this.hero.active.id;
    if(id==='missiles'&&distance<18){const locked=targets.filter(t=>Math.hypot(t.x-p.x,t.z-p.z)<18).slice(0,3);combat.fx.salvo(p.clone().add(new T.Vector3(0,1,0)),this.heading,locked.map(t=>({position:()=>t.unit?t.unit.root.position.clone().add(new T.Vector3(0,1,0)):new T.Vector3(this.playerX,this.playerY,this.playerZ),alive:()=>t.unit?t.unit.hp>0:combat.hp>0,hit:d=>attack(t,d,false)})),true,()=>this.root.position.clone().add(new T.Vector3(0,1,0)));this.hero.cooldown=16;}
    if(id==='repair'&&this.hp<this.maxHp-25){this.hp=Math.min(this.maxHp,this.hp+30);for(const a of combat.enemies)if(Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<12)a.hp=Math.min(a.card.hp,a.hp+25);this.hero.cooldown=20;}
    if(id==='reinforce'&&distance<18&&this.total(combat)<combat.unitCap&&walkable(p.x,p.z)&&combat.spawnUnit(deck[0],p.x,p.z,this.lane)){this.hero.cooldown=24;}
   }
-  poseAircraft(this.plane,this.form,this.ground?0:18,performance.now(),this.hero.has('engine'));p.y=5*(1-this.form);this.root.rotation.y=this.heading;this.plane.visible=this.form<.58;this.plane.scale.setScalar(T.MathUtils.lerp(1,.35,T.MathUtils.smoothstep(this.form,.12,.58)));this.mech.root.visible=this.form>.38;this.mech.root.scale.setScalar(T.MathUtils.lerp(.42,1,T.MathUtils.smoothstep(this.form,.38,.9)));poseMech(this.mech,this.walk,this.ground?5:0,this.form,null);
+  poseAircraft(this.plane,this.form,this.ground?0:18,performance.now(),this.hero.has('engine'));p.y=5*(1-this.form);this.root.rotation.y=this.heading;this.plane.visible=this.form<.58;this.plane.scale.setScalar(T.MathUtils.lerp(1,.35,T.MathUtils.smoothstep(this.form,.12,.58)));this.mech.root.visible=this.form>.38;this.mech.root.scale.setScalar(T.MathUtils.lerp(.42,1,T.MathUtils.smoothstep(this.form,.38,.9)));poseMech(this.mech,this.walk,this.ground?5:0,this.form,this.melee.active?this.melee.angle-this.heading:target?Math.atan2(target.x-p.x,target.z-p.z)-this.heading:null,this.melee.progress);
  }
 }

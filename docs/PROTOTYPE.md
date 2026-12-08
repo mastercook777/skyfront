@@ -4,3 +4,5 @@ Mobile-first landscape action RTS, 1v1 human vs AI. Player is both hero and comm
 Current version, next task and known issues: [CURRENT](CURRENT.md). Topic routing: [INDEX](INDEX.md). Historical prototype brief and playtests: [2026-12-08](history/2026-12-08.md).
 
 Current experience priority: signature transforming vehicle and a visually rich miniature warfield, before new gameplay systems. Default free-flight Playground provides frictionless art/handling/effects testing; match starts explicitly.
+
+Art direction: Japanese real robot, grounded military engineering with mecha romance (including automatic close combat). References and exclusions in modules/art-direction.md. Melee-specialized heroes are a future roster direction, not a new control scheme.

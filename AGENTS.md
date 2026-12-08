@@ -24,3 +24,6 @@ At the start of every session read docs/CURRENT.md and docs/INDEX.md. Read only 
 
 ## Session handoff (required)
 Follow docs/INDEX.md end-of-session protocol. Keep CURRENT short and current, update affected topic docs only, write dated playtest notes separately. Verify main HEAD and Actions before reporting deployment. No need to read whole history or rely on prior conversation. Keep public repo docs free of private personal information.
+
+## Art and combat direction
+For any visual or vehicle work read docs/modules/art-direction.md. Japanese real robot, original military machines; no Transformer-like aesthetic. Close combat is a core ground-form option; preserve automatic execution and player movement control. Future hero specialization includes melee, not just ranged/airlift.
