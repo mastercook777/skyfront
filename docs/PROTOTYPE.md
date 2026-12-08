@@ -34,7 +34,8 @@ A 4–6 minute landscape 1v1 action RTS against AI. Fly over a miniature sci-fi 
 | 0.0.2 | First Contact | Flight, transformation and basic combat |
 | 0.0.3 | Army Deck / Airlift | Produce, automatically load at supply, carry and drop, autonomous combat |
 | 0.0.4 | Territory economy | Capture, reinforcement, enemy army and territory income |
-| 0.0.5 | Hero Deck | XP and live three-choice upgrades with actual effects |
+| 0.0.5 | Supply Network | Shared stock, auto production, specialized physical loading pads |
+| 0.0.6 | Hero Deck | XP and live three-choice upgrades with actual effects |
 | 0.1.0 | Complete AI match | Start, capture, produce, upgrade, fight, win/lose, restart |
 | 0.2.0 | Strategy | Multiple heroes and deck combinations, counterplay |
 | 0.3.0 | Replay value | Human playtests support repeat matches |

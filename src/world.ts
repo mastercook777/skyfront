@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {CHANNELS,POST_X,homePads} from './map';
 const mat=(color:number,roughness=.78)=>new T.MeshStandardMaterial({color,roughness});
 const materials={blue:mat(0x409ec9),white:mat(0xe5e5db),dark:mat(0x293b45),glass:mat(0x124a63,.24),orange:mat(0xd77b45),metal:mat(0x737b76),road:mat(0xb7ac8b),grass:mat(0x718b69),water:mat(0x427f8a,.46),leaf:mat(0x456c4f),leaf2:mat(0x729052),trunk:mat(0x765c42)};
 function mesh(geo:T.BufferGeometry,material:T.Material,x=0,y=0,z=0,shadow=true){
@@ -39,7 +40,7 @@ function base(x:number,z:number,enemy:boolean){
  return g;
 }
 function outpost(z:number){
- const g=new T.Group();g.position.set(8,0,z);
+ const g=new T.Group();g.position.set(POST_X,0,z);
  g.add(cylinder(3.65,3.9,.35,materials.metal,0,.18,0,12),cylinder(2.9,2.9,.12,materials.road,0,.42,0,12),box(2.3,1.65,2.3,materials.dark,0,1.24,0),box(2.5,.2,2.5,materials.white,0,2.16,0),cylinder(.08,.11,2.5,materials.dark,0,3.2,0));
  const flag=box(.9,.5,.07,materials.road,.45,4.05,0);g.add(flag);
  const ring=mesh(new T.RingGeometry(4.25,4.4,48),new T.MeshBasicMaterial({color:0xe5d7a8,side:T.DoubleSide}),0,.09,0,false);ring.rotation.x=-Math.PI/2;g.add(ring);return g;
@@ -47,25 +48,21 @@ function outpost(z:number){
 export function world(scene:T.Scene){
  scene.add(box(104,1,76,materials.grass,0,-.5,0,false));
  // River is a lowered-color inset with crossing bridges; height is visual only in this milestone.
- scene.add(slab(7.5,76,materials.water,-1.5,0,.075));
+ for(const x of CHANNELS)scene.add(slab(5.5,76,materials.water,x,0,.075));
  for(const z of [-23,0,23]){
    scene.add(slab(83,3.4,materials.road,0,z,.045));
-   scene.add(box(11,.42,4.6,materials.metal,-1.5,.24,z));
-   for(const s of [-1,1])scene.add(box(11,.48,.2,materials.dark,-1.5,.67,z+s*2.25));
+   for(const x of CHANNELS){scene.add(box(7.5,.42,4.6,materials.metal,x,.24,z));for(const s of [-1,1])scene.add(box(7.5,.48,.2,materials.dark,x,.67,z+s*2.25));}
    scene.add(outpost(z));
  }
  for(const x of [-36,36])scene.add(slab(3.4,48,materials.road,x,0));
  scene.add(base(-41,0,false),base(41,0,true));
- // Small roadside supply pads.
- for(const x of [-30,30])for(const z of [-8,8]){
-   scene.add(slab(5,4.6,materials.metal,x,z,.06));
-   for(const dx of [-1,1])scene.add(box(.9,.9,.9,x<0?materials.blue:materials.orange,x+dx*1.1,.55,z));
- }
+ // Mirrored HQ staging areas. Enemy pads are visual until enemy airlift exists.
+ for(const h of homePads){const x=-h.x;scene.add(slab(5,5,materials.metal,x,h.z,.10));scene.add(slab(4.5,4.5,materials.orange,x,h.z,.16));}
  // Seeded terrain decoration. Avoid roads, river, bases and outpost rings.
  let seed=1989;const rand=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};
  for(let i=0;i<105;i++){
    const x=(rand()-.5)*98,z=(rand()-.5)*68;
-   if(Math.abs(x+1.5)<7||Math.abs(Math.abs(x)-36)<4||[-23,0,23].some(v=>Math.abs(z-v)<5)||Math.abs(x-8)<7||Math.abs(x)>28&&Math.abs(z)<14)continue;
+   if(Math.abs(x)<14||Math.abs(Math.abs(x)-36)<4||[-23,0,23].some(v=>Math.abs(z-v)<5)||Math.abs(x)>21&&Math.abs(z)<14)continue;
    const h=1.5+rand()*1.9;
    scene.add(cylinder(.12,.2,h*.65,materials.trunk,x,h*.32,z));
    scene.add(mesh(new T.DodecahedronGeometry(h*.53,0),rand()>.4?materials.leaf:materials.leaf2,x,h*.86,z));

@@ -2,6 +2,7 @@ import * as T from 'three';
 import {tank} from './world';
 import type {Soldier} from './army';
 import type {Territory} from './territory';
+import {route,POST_X,nearestLane} from './map';
 export type Enemy={root:T.Group;hp:number;homeX:number;homeZ:number;phase:number;cd:number;bar:T.Mesh;heading:number};
 const barGeo=new T.BoxGeometry(1,.065,.22);
 const barBg=new T.MeshBasicMaterial({color:0x212d32});
@@ -23,12 +24,12 @@ export class Combat {
  }
  remove(e:Enemy){this.scene.remove(e.root);e.root.traverse(o=>{if(o instanceof T.Mesh&&o.geometry!==barGeo)o.geometry.dispose()});}
  clear(){for(const e of this.enemies)this.remove(e);this.enemies=[];for(const f of this.effects)this.scene.remove(f.obj);this.effects=[];}
- reset(){this.clear();this.hp=100;this.kills=0;this.cd=0;this.hit=0;this.enemyCredits=80;this.reinforceClock=10;this.reinforcements=0;for(const [i,z] of [-23,0,23].entries())this.spawn(23+i*2,z,i,11.8,z);}
+ reset(){this.clear();this.hp=100;this.kills=0;this.cd=0;this.hit=0;this.enemyCredits=80;this.reinforceClock=10;this.reinforcements=0;for(const [i,z] of [-23,0,23].entries())this.spawn(27,z,i,POST_X+3.8,z);}
  reinforce(dt:number,territory:Territory){
   this.enemyCredits=Math.min(500,this.enemyCredits+(4+territory.orange*2)*dt);this.reinforceClock=Math.max(0,this.reinforceClock-dt);
   if(this.reinforceClock>0||this.enemyCredits<80||this.enemies.length>=12)return;
   const p=[...territory.posts].sort((a,b)=>{const score=(q:typeof a)=>(q.owner==='blue'?0:q.owner==='neutral'?2:5)+this.enemies.filter(e=>Math.abs(e.homeZ-q.z)<1).length*2;return score(a)-score(b);})[0];
-  this.enemyCredits-=80;this.reinforceClock=10;this.reinforcements++;this.spawn(36,p.z,this.reinforcements,11.8,p.z);
+  this.enemyCredits-=80;this.reinforceClock=10;this.reinforcements++;this.spawn(36,p.z,this.reinforcements,POST_X+3.8,p.z);
  }
  nearest(x:number,z:number,range:number){let best:Enemy|null=null;for(const e of this.enemies){const d=Math.hypot(e.root.position.x-x,e.root.position.z-z);if(d<range){range=d;best=e;}}return best;}
  shot(a:T.Vector3,b:T.Vector3,enemy=false){
@@ -45,8 +46,8 @@ export class Combat {
    let victim:Soldier|undefined;let closest=ground&&this.hp>0?d:Infinity;
    for(const a of friends){if(a.hp<=0||a.fall>0)continue;const dist=Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z);if(dist<closest){closest=dist;victim=a;}}
    const engaging=closest<12,aimX=victim?victim.root.position.x:x,aimZ=victim?victim.root.position.z:z;
-   const tx=e.homeX+Math.sin(e.phase)*1.1,tz=e.homeZ+Math.cos(e.phase)*1.5;
-   const dx=tx-p.x,dz=tz-p.z;const len=Math.hypot(dx,dz);
+   const goal=route(p.x,p.z,e.homeX+Math.sin(e.phase)*.8,e.homeZ+Math.cos(e.phase)*1.1,nearestLane(e.homeZ));
+   const dx=goal.x-p.x,dz=goal.z-p.z;const len=Math.hypot(dx,dz);
    if(!engaging&&len>.05){p.x+=dx/len*Math.min(len,dt*2.2);p.z+=dz/len*Math.min(len,dt*2.2);}
    const heading=engaging?Math.atan2(aimX-p.x,aimZ-p.z):Math.atan2(dx,dz);
    e.heading+=Math.atan2(Math.sin(heading-e.heading),Math.cos(heading-e.heading))*(1-Math.exp(-6*dt));e.root.rotation.y=e.heading;

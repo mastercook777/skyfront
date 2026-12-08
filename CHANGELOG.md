@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.0.5 — Supply Network (candidate)
+- Shared stock by unit type, manual orders and individual AUTO toggles (infantry/tank initially on); round-robin production and per-kind caps.
+- Physical pads for all five HQ units; A infantry, B armor/repair, C artillery/AA. Hover at low speed to load only the selected unit from shared stock; pad status, counts, and nearest stocked pad guidance.
+- Allied forward supply connects after 5s, suspends on nearby enemies, resumes when safe and resets when lost.
+- Centered outposts on an island, mirrored waterways/bridges, updated ground routing and symmetric HQ pad footprint. AI still tank-only and does not use player logistics; fairness and actual visuals need human playtest.
+- Hero Deck moved to v0.0.6. Build/deployment pending.
+
 ## v0.0.4 — Frontline (candidate)
 - Clearer logistics: visible finished units beside the home depot, per-card order counts, three-stage build/depot/cargo HUD, individual cargo IDs, 0.65s sequential auto-loading with progress, and a depot world label / off-screen direction cue.
 - Three capturable outposts with ownership colors and progress. Friendly infantry capture; any friendly ground troop contests enemy control. Enemy tanks capture more slowly as an interim AI rule. Each friendly outpost grants +3 credits/s; enemy outposts +2/s to AI income.

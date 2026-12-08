@@ -4,19 +4,20 @@ import {createMech,poseMech} from './mech';
 import {Combat} from './combat';
 import {Army,deck} from './army';
 import {Territory,nearestLane} from './territory';
+import {POST_X} from './map';
 import {defaults,start,step,type Config,type Vec} from './sim';
 import './style.css';
 const app=document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML=`<main id="game"><div id="viewport"></div>
-<header class="top"><div class="brand"><span class="mark">S</span><div><strong>SKYFRONT</strong><small>FIELD PROTOTYPE / 004</small></div></div><div class="status"><span class="dot"></span> BATTLE LAB <span class="muted">•</span> <span id="version">v0.0.4</span></div><button id="lab" aria-expanded="false">⚙ <span>LAB</span></button></header>
+<header class="top"><div class="brand"><span class="mark">S</span><div><strong>SKYFRONT</strong><small>FIELD PROTOTYPE / 005</small></div></div><div class="status"><span class="dot"></span> BATTLE LAB <span class="muted">•</span> <span id="version">v0.0.5</span></div><button id="lab" aria-expanded="false">⚙ <span>LAB</span></button></header>
 <div class="objective"><small>TRAINING SECTOR 01</small><strong id="objectiveTitle">First contact</strong><span id="objectiveText">Fly east • Land near enemy patrols</span></div>
 <div id="frontline"><span>FRONTLINE</span><div id="postHud"></div><small id="frontMessage"></small></div><div id="worldLabels" aria-hidden="true"></div>
 <div class="telemetry"><small id="mode">FLIGHT MODE</small><div><strong id="speed">0</strong><span> M/S</span></div><div class="meter"><i id="speedbar"></i></div><span>ALT <b id="alt">5.0</b> M · <b id="fps">--</b> FPS</span><div class="hp"><i id="hpbar"></i></div><span>HP <b id="hp">100</b> · KILLS <b id="kills">0</b></span></div>
-<div id="armyHud"><div class="armyHeader"><span>ARMY DECK</span><b>◆ <span id="credits">160</span></b><small id="income">+6/s</small><small id="cargoCount">CARGO 0/3</small></div><div id="cards"></div><div class="logistics"><div><small>01 · BUILD</small><div id="production"></div><div class="progress"><i id="buildProgress"></i></div></div><div><small>02 · AT DEPOT</small><div id="readySlots"></div><div class="progress"><i id="loadProgress"></i></div></div><div><small>03 · ON BOARD</small><div id="cargoSlots"></div><div id="loadState"></div></div></div><div id="armyStatus"></div></div>
+<div id="armyHud"><div class="armyHeader"><span>ARMY DECK</span><b>◆ <span id="credits">160</span></b><small id="income">+6/s</small><small id="cargoCount">CARGO 0/3</small></div><div id="cards"></div><div class="logistics"><div><small>01 · BUILD</small><div id="production"></div><div class="progress"><i id="buildProgress"></i></div></div><div><small>02 · SHARED STOCK</small><div id="readySlots"></div><div class="progress"><i id="loadProgress"></i></div></div><div><small>03 · ON BOARD</small><div id="cargoSlots"></div><div id="loadState"></div></div></div><div id="armyStatus"></div></div>
 <div id="stick" aria-label="Movement joystick"><div id="knob"></div></div>
 <div class="actions"><button id="drop" aria-label="Deploy cargo">⇩<small>DROP</small></button><button id="transform" aria-pressed="false">⇅<small>LAND</small></button><button id="overview" aria-pressed="false">⌖<small>MAP</small></button><button id="reset">↻<small>RESET</small></button></div>
 <div class="hint">WASD / ARROWS · MOVE &nbsp; | &nbsp; SPACE · TRANSFORM &nbsp; | &nbsp; E · DROP &nbsp; | &nbsp; 1–5 · ORDER &nbsp; | &nbsp; M · MAP &nbsp; | &nbsp; R · RESET</div>
-<aside id="panel" hidden><div class="panelHead"><div><small>DEVELOPMENT TOOLS</small><h2>Battle Lab</h2></div><button id="close" aria-label="Close settings">×</button></div><p>Live flight / combat parameters</p><div id="settings"></div><div class="panelButtons"><button id="spawn">+ Spawn target</button><button id="clear">Clear targets</button><button id="restore">Restore defaults</button><button id="export">Export config</button></div><label class="toggle"><input type="checkbox" id="grid"> Show field grid</label><p id="notice" role="status"></p><small>Prototype: army logistics, territory and AI reinforcements. Hero Deck is next.</small></aside>
+<aside id="panel" hidden><div class="panelHead"><div><small>DEVELOPMENT TOOLS</small><h2>Battle Lab</h2></div><button id="close" aria-label="Close settings">×</button></div><p>Live flight / combat parameters</p><div id="settings"></div><div class="panelButtons"><button id="spawn">+ Spawn target</button><button id="clear">Clear targets</button><button id="restore">Restore defaults</button><button id="export">Export config</button></div><label class="toggle"><input type="checkbox" id="grid"> Show field grid</label><p id="notice" role="status"></p><small>Prototype: specialized supply pads and auto production. Hero Deck is next.</small></aside>
 <div id="error" hidden role="alert"></div></main>`;
 const el=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id)! as E;
 let renderer:T.WebGLRenderer;
@@ -33,9 +34,9 @@ const mech=createMech();scene.add(mech.root);mech.root.visible=false;
 const combat=new Combat(scene);combat.reset();
 const army=new Army(scene,plane);
 const territory=new Territory(scene);
-const labels=[{id:'depotLabel',x:-30,y:3.4,z:0},...territory.posts.map(p=>({id:'postLabel'+p.name,x:8,y:5.2,z:p.z}))];
+const labels=[{id:'depotLabel',x:-27,y:2.8,z:0},...territory.posts.map(p=>({id:'postLabel'+p.name,x:POST_X,y:5.2,z:p.z})),...army.pads.map(p=>({id:'pad-'+p.id,x:p.x,y:2.1,z:p.z}))];
 el('worldLabels').innerHTML=labels.map(l=>'<div class="worldLabel" id="'+l.id+'"></div>').join('');
-el('postHud').innerHTML=territory.posts.map(p=>'<div id="hudPost'+p.name+'" class="postChip"><b>'+p.name+'</b><span>NEUTRAL</span><i></i></div>').join('');
+el('postHud').innerHTML=territory.posts.map(p=>'<div id="hudPost'+p.name+'" class="postChip"><b>'+p.name+'</b><span>NEUTRAL</span><em>'+p.title+'</em><i></i></div>').join('');
 const flameGeo=new T.ConeGeometry(.28,1.4,8),flameMat=new T.MeshBasicMaterial({color:0x8ee6ff,transparent:true,opacity:.75,depthWrite:false});
 const flames=[-1,1].map(side=>{const f=new T.Mesh(flameGeo,flameMat);f.rotation.x=-Math.PI/2;f.position.set(side*.89,-.08,-2.48);plane.add(f);return f;});
 const marker=new T.Mesh(new T.RingGeometry(2.55,2.67,48),new T.MeshBasicMaterial({color:0x9fe9ff,transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false}));marker.rotation.x=-Math.PI/2;scene.add(marker);
@@ -63,9 +64,11 @@ stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercanc
 el('overview').onclick=toggleMap;el('reset').onclick=reset;el('transform').onclick=()=>{transform();el('transform').blur();};
 function drop(){if(combat.hp>0)army.drop(pilot.x,pilot.z,!ground&&form<.05,config.altitude);}
 el('drop').onclick=()=>{drop();el('drop').blur();};
-el('cards').innerHTML=deck.map((c,i)=>'<button class="unitCard" data-card="'+c.id+'" title="'+c.desc+'"><small>'+(i+1)+'</small><strong>'+c.icon+'</strong><span>'+c.name+'</span><b>◆ '+c.cost+'</b></button>').join('');
-const cardButtons=Array.from(el('cards').querySelectorAll<HTMLButtonElement>('button'));
+el('cards').innerHTML=deck.map((c,i)=>'<div class="cardColumn"><button class="unitCard" data-card="'+c.id+'" title="'+c.desc+'"><small>'+(i+1)+'</small><strong>'+c.icon+'</strong><span>'+c.name+'</span><b>◆ '+c.cost+'</b></button><button class="autoToggle" aria-pressed="false" title="Toggle automatic '+c.name+' production">AUTO</button></div>').join('');
+const cardButtons=Array.from(el('cards').querySelectorAll<HTMLButtonElement>('.unitCard'));
+const autoButtons=Array.from(el('cards').querySelectorAll<HTMLButtonElement>('.autoToggle'));
 cardButtons.forEach((b,i)=>b.onclick=()=>{army.order(deck[i]);b.blur();});
+autoButtons.forEach((b,i)=>b.onclick=()=>{army.toggleAuto(deck[i]);b.blur();});
 function setPanel(open:boolean){el('panel').hidden=!open;el('lab').setAttribute('aria-expanded',String(open));}
 el('lab').onclick=()=>setPanel(el('panel').hidden);el('close').onclick=()=>setPanel(false);
 const settings:{key:keyof Config;label:string;min:number;max:number;step:number}[]=[{key:'speed',label:'Max speed',min:4,max:35,step:1},{key:'acceleration',label:'Response',min:1,max:20,step:1},{key:'altitude',label:'Flight height',min:2,max:12,step:.5},{key:'zoom',label:'Camera zoom',min:.7,max:1.6,step:.05},{key:'mechSpeed',label:'Mech speed',min:3,max:14,step:.5},{key:'damage',label:'Shot damage',min:3,max:20,step:1},{key:'range',label:'Attack range',min:5,max:20,step:1}];
@@ -96,7 +99,7 @@ function frame(now:number){
  mech.root.scale.setScalar(T.MathUtils.lerp(.42,1,T.MathUtils.smoothstep(form,.38,.9)));
  walk+=speed*dt*2;
  army.income=6+territory.blue*3;
- army.update(dt,pilot.x,pilot.z,!ground&&form<.05&&combat.hp>0,combat,territory);
+ army.update(dt,pilot.x,pilot.z,!ground&&form<.05&&combat.hp>0,combat,territory,speed);
  territory.update(dt,army.units,combat);combat.reinforce(dt,territory);
  const target=combat.update(dt,pilot.x,pilot.z,ground&&form>.95,config.damage,config.range,army.units);
  const aim=target?Math.atan2(target.root.position.x-pilot.x,target.root.position.z-pilot.z)-pilot.heading:null;
@@ -107,13 +110,21 @@ function frame(now:number){
  const cx=map?0:camX,cz=map?0:camZ;camera.position.set(cx,65,cz+48);camera.lookAt(cx,0,cz);
  renderer.render(scene,camera);
  const view=el('viewport');const vw=view.clientWidth,vh=view.clientHeight;
+ const suggested=army.cargo.length<army.capacity?army.nearestAvailable(pilot.x,pilot.z):null;
  for(const label of labels){
-  const p=new T.Vector3(label.x,label.y,label.z).project(camera);const node=el(label.id);const outside=Math.abs(p.x)>.88||Math.abs(p.y)>.73;
-  node.hidden=outside&&label.id!=='depotLabel';
-  node.style.left=T.MathUtils.clamp((p.x*.5+.5)*vw,65,vw-65)+'px';node.style.top=T.MathUtils.clamp((-p.y*.5+.5)*vh,72,vh*.56)+'px';
-  if(label.id==='depotLabel'){node.classList.toggle('offscreen',outside);node.textContent=(outside?(p.x<-.88?'◀ ':p.x>.88?'▶ ':p.y>.73?'▲ ':'▼ '):'')+'SUPPLY DEPOT'+(army.ready.length?' · '+army.ready.length+' READY':'');}
+  const q=new T.Vector3(label.x,label.y,label.z).project(camera),node=el(label.id),outside=Math.abs(q.x)>.88||Math.abs(q.y)>.73;
+  const pad=army.pads.find(p=>'pad-'+p.id===label.id);
+  const guide=pad!==undefined&&pad===suggested&&army.ready.length>0&&!ground;
+  node.hidden=pad?(!pad.active&&!map||outside&&!guide||!map&&!guide&&Math.hypot(pad.x-pilot.x,pad.z-pilot.z)>21):outside;
+  node.style.left=T.MathUtils.clamp((q.x*.5+.5)*vw,65,vw-65)+'px';node.style.top=T.MathUtils.clamp((-q.y*.5+.5)*vh,72,vh*.73)+'px';
+  node.classList.toggle('offscreen',outside&&guide);
+  if(pad){node.classList.add('padLabel');node.dataset.owner=pad.active?'blue':'neutral';node.textContent=(outside&&guide?(q.x<-.88?'◀ ':q.x>.88?'▶ ':q.y>.73?'▲ ':'▼ '):'')+pad.card.icon+' '+(pad.active?'×'+army.stock(pad.card):'OFFLINE')+(army.loadingPad===pad?' · LOADING':'');node.classList.toggle('suggested',guide);}
+  else if(label.id==='depotLabel'){node.textContent='HQ · ALL UNITS';node.hidden=outside||!map;}
  }
- for(const p of territory.posts){const hud=el('hudPost'+p.name);hud.dataset.owner=p.owner;hud.querySelector('span')!.textContent=p.contested?'CONTESTED':p.owner==='blue'?'ALLIED':p.owner==='orange'?'ENEMY':'NEUTRAL';const bar=hud.querySelector('i')!;bar.style.width=Math.abs(p.progress)*100+'%';bar.style.background=p.progress<0?'#ff9865':'#62d6f5';const node=el('postLabel'+p.name);node.dataset.owner=p.owner;node.textContent=p.name+' · '+(p.contested?'CONTESTED':p.owner.toUpperCase());}
+ for(const p of territory.posts){
+  const hud=el('hudPost'+p.name);hud.dataset.owner=p.owner;hud.querySelector('span')!.textContent=p.threatened&&p.owner==='blue'?'CUT OFF':p.contested?'CONTESTED':p.owner==='blue'?(territory.supplyReady(p.name)?'SUPPLY':'LINK '+Math.ceil(5-p.supplyTime)+'s'):p.owner==='orange'?'ENEMY':'NEUTRAL';
+  const bar=hud.querySelector('i')!;bar.style.width=Math.abs(p.progress)*100+'%';bar.style.background=p.progress<0?'#ff9865':'#62d6f5';const node=el('postLabel'+p.name);node.dataset.owner=p.owner;node.textContent=p.name+' · '+p.title+(p.owner==='blue'?(territory.supplyReady(p.name)?' · READY':p.threatened?' · CUT OFF':' · LINKING'):'');
+ }
  el('frontMessage').textContent=territory.message;
  el('speed').textContent=speed.toFixed(0);el('speedbar').style.width=Math.min(100,speed/activeSpeed*100)+'%';el('alt').textContent=altitude.toFixed(1);
  el('mode').textContent=form>.98?'MECH MODE':form<.02?'FLIGHT MODE':'TRANSFORMING';
@@ -122,16 +133,16 @@ function frame(now:number){
  el('armyStatus').textContent=army.message;
  const job=army.queue[0];el('production').textContent=job?job.card.icon+' '+Math.max(0,job.remaining).toFixed(1)+'s'+(army.queue.length>1?' +'+(army.queue.length-1):''):'No orders';
  el('buildProgress').style.width=(job?(1-job.remaining/job.card.time)*100:0)+'%';
- el('readySlots').textContent=army.ready.length?army.ready.map(c=>c.icon).join(' · '):'Empty';
+ el('readySlots').textContent=army.ready.length?deck.filter(c=>army.stock(c)>0).map(c=>c.icon+'×'+army.stock(c)).join(' · '):'Empty';
  el('cargoSlots').textContent=Array.from({length:army.capacity},(_,i)=>army.cargo[i]?.icon??'—').join(' · ');
  el('loadProgress').style.width=army.loadProgress*100+'%';
- el('loadState').textContent=army.cargo.length===army.capacity?'FULL':army.loadProgress>0?'LOADING…':army.cargo.length?'READY TO DROP':'EMPTY';
- el('armyStatus').textContent=army.ready.length&&army.cargo.length<army.capacity?(!ground&&form<.05?(army.nearSupply(pilot.x,pilot.z)?'Stay inside blue ring to load':'Return to blue SUPPLY DEPOT to load'):'Take off to load ready units'):army.message;
+ el('loadState').textContent=army.cargo.length===army.capacity?'FULL':army.loadProgress>0?'LOADING '+(army.loadingPad?.card.icon??'') :army.cargo.length?'READY TO DROP':'EMPTY';
+ el('armyStatus').textContent=army.cargo.length===army.capacity?'Cargo full · DROP to deploy':army.nearPad&&!ground?(!army.nearPad.active?'Supply offline':!army.stock(army.nearPad.card)?'No '+army.nearPad.card.name+' in shared stock':speed>=3.2?'Slow down over '+army.nearPad.card.name+' pad':'Hover to load '+army.nearPad.card.name):suggested?(!ground?'Hover above '+suggested.card.name+' pad · '+(suggested.post??'HQ'):'Take off to load troops'):army.message;
  cardButtons.forEach((b,i)=>{const n=army.queue.filter(q=>q.card.id===deck[i].id).length;b.dataset.queued=n?String(n):'';});
- cardButtons.forEach((b,i)=>{b.disabled=army.credits<deck[i].cost||army.total>=24||army.queue.length+army.ready.length>=8;});
+ cardButtons.forEach((b,i)=>{b.disabled=!army.canOrder(deck[i]);});autoButtons.forEach((b,i)=>{const on=army.auto.has(deck[i].id);b.setAttribute('aria-pressed',String(on));b.textContent=on?'AUTO ON':'AUTO OFF';});
  el<HTMLButtonElement>('drop').disabled=!army.canDrop(pilot.x,pilot.z,!ground&&form<.05)||combat.hp<=0;
  el('objectiveTitle').textContent=combat.hp<=0?'Mech disabled':army.cargo.length?'Cargo aboard':ground?'Ground engagement':'Capture the frontline';
- el('objectiveText').textContent=combat.hp<=0?'Press RESET to retry':army.cargo.length?'Drop near '+(territory.posts.find(p=>p.z===nearestLane(pilot.z))?.name??'outpost')+' • Infantry capture':ground?'Auto fire • Take off to transport':army.ready.length?'Return to blue depot to auto-load':'Order infantry + tank • Control A / B / C';
+ el('objectiveText').textContent=combat.hp<=0?'Press RESET to retry':army.cargo.length?'Drop near '+(territory.posts.find(p=>p.z===nearestLane(pilot.z))?.name??'outpost')+' • Infantry capture':ground?'Auto fire • Take off to transport':army.ready.length?'Hover above a marked unit platform':'Order infantry + tank • Control A / B / C';
  el('game').classList.toggle('hit',combat.hit>0);
  fpsT+=dt;frames++;if(fpsT>.5){el('fps').textContent=Math.round(frames/fpsT).toString();fpsT=0;frames=0;}
  requestAnimationFrame(frame);
