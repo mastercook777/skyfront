@@ -8,8 +8,8 @@ function mesh(geo:T.BufferGeometry,material:T.Material,x=0,y=0,z=0,shadow=true){
 function box(w:number,h:number,d:number,m:T.Material,x=0,y=0,z=0,shadow=true){return mesh(new T.BoxGeometry(w,h,d),m,x,y,z,shadow);}
 function cylinder(r1:number,r2:number,h:number,m:T.Material,x=0,y=0,z=0,n=8){return mesh(new T.CylinderGeometry(r1,r2,h,n),m,x,y,z)}
 function slab(w:number,d:number,m:T.Material,x:number,z:number,y=.04){return box(w,.08,d,m,x,y,z,false)}
-export function aircraft(){
- const g=new T.Group(); const m=materials;
+export function aircraft(enemy=false){
+ const g=new T.Group(); const m=enemy?{...materials,blue:materials.orange}:materials;
  g.add(box(1.55,.64,3.7,m.white,0,0,0));
  const nose=mesh(new T.ConeGeometry(.77,1.9,4),m.blue,0,0,2.55);nose.rotation.x=Math.PI/2;nose.rotation.y=Math.PI/4;g.add(nose);
  const canopy=mesh(new T.SphereGeometry(.72,8,5),m.glass,0,.45,.78);canopy.scale.set(.78,.52,1.45);g.add(canopy);

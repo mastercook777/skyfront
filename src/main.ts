@@ -2,6 +2,7 @@ import * as T from 'three';
 import {aircraft,world} from './world';
 import {createMech,poseMech} from './mech';
 import {Combat} from './combat';
+import {Rival} from './rival';
 import {Army,deck} from './army';
 import {Hero,type UpgradeId} from './hero';
 import {Territory,nearestLane} from './territory';
@@ -11,15 +12,15 @@ import {defaults,start,step,type Config,type Vec} from './sim';
 import './style.css';
 const app=document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML=`<main id="game"><div id="viewport"></div>
-<header class="top"><div class="brand"><span class="mark">S</span><div><strong>SKYFRONT</strong><small>FIELD PROTOTYPE / 010</small></div></div><div class="status"><span class="dot"></span> BATTLE LAB <span class="muted">•</span> <span id="version">v0.1.0</span></div><div id="topTools"><button id="overview" aria-pressed="false">⌖ <small>MAP</small></button><button id="reset">↻ <small>RESET</small></button><button id="lab" aria-expanded="false">⚙ <span>LAB</span></button></div></header>
+<header class="top"><div class="brand"><span class="mark">S</span><div><strong>SKYFRONT</strong><small>FIELD PROTOTYPE / 011</small></div></div><div class="status"><span class="dot"></span> BATTLE LAB <span class="muted">•</span> <span id="version">v0.1.1</span></div><div id="topTools"><button id="overview" aria-pressed="false">⌖ <small>MAP</small></button><button id="reset">↻ <small>RESET</small></button><button id="lab" aria-expanded="false">⚙ <span>LAB</span></button></div></header>
 <div class="objective"><small>TRAINING SECTOR 01</small><strong id="objectiveTitle">First contact</strong><span id="objectiveText">Fly east • Land near enemy patrols</span></div>
-<div id="frontline"><div id="matchHud"><span class="baseBlue">HQ <b id="blueHp">100%</b><i id="blueBar"></i></span><b id="matchTime">7:00</b><span class="baseOrange"><b id="orangeHp">100%</b> HQ<i id="orangeBar"></i></span></div><span>FRONTLINE</span><div id="postHud"></div><small id="frontMessage"></small></div><div id="worldLabels" aria-hidden="true"></div><section id="heroChoices" hidden><div class="choiceHead"><strong id="choiceTitle">CHOOSE AN UPGRADE</strong><button id="closeChoices">×</button></div><div id="choiceCards"></div></section>
+<div id="frontline"><div id="matchHud"><span class="baseBlue">HQ <b id="blueHp">100%</b><i id="blueBar"></i></span><b id="matchTime">7:00</b><span class="baseOrange"><b id="orangeHp">100%</b> HQ<i id="orangeBar"></i></span></div><span>FRONTLINE</span><div id="postHud"></div><small id="frontMessage"></small><small id="rivalStatus">RIVAL · LV 1</small></div><div id="worldLabels" aria-hidden="true"></div><section id="heroChoices" hidden><div class="choiceHead"><strong id="choiceTitle">CHOOSE AN UPGRADE</strong><button id="closeChoices">×</button></div><div id="choiceCards"></div></section>
 <div class="telemetry"><small id="mode">FLIGHT MODE</small><div><strong id="speed">0</strong><span> M/S</span></div><div class="meter"><i id="speedbar"></i></div><span>ALT <b id="alt">5.0</b> M · <b id="fps">--</b> FPS</span><div class="hp"><i id="hpbar"></i></div><span>HP <b id="hp">100</b> · KILLS <b id="kills">0</b></span></div>
-<div id="armyHud"><section id="heroHud" aria-label="Hero level and experience"><div class="heroHead"><strong>VANGUARD</strong><b id="heroLevel">LV 1</b></div><div class="heroXpGroup"><div class="heroXp"><i id="heroXp"></i></div><small id="heroXpText">0 / 25 XP</small></div><div id="mobileVitals"><span id="mobileMode">FLIGHT</span><span id="mobileHp">HP 100/100</span><div class="mobileHpTrack"><i id="mobileHpBar"></i></div></div><button id="upgrade" disabled>UPGRADE · Q</button><button id="heroBuild" hidden>BUILD · 0</button></section><div class="armyHeader"><button id="armyDetails" aria-expanded="false" aria-label="Toggle army logistics">ARMY ▴</button><span class="desktopArmyTitle">ARMY DECK</span><b>◆ <span id="credits">160</span></b><small id="income">+6/s</small><small id="cargoCount">CARGO 0/3</small></div><div id="cards"></div><div class="logistics"><div><small>01 · BUILD</small><div id="production"></div><div class="progress"><i id="buildProgress"></i></div></div><div><small>02 · SHARED STOCK</small><div id="readySlots"></div><div class="progress"><i id="loadProgress"></i></div></div><div><small>03 · ON BOARD</small><div id="cargoSlots"></div><div id="loadState"></div></div></div><div id="armyStatus"></div></div>
+<div id="armyHud"><section id="heroHud" aria-label="Hero level and experience"><div class="heroHead"><strong>VANGUARD</strong><b id="heroLevel">LV 1</b></div><div class="heroXpGroup"><div class="heroXp"><i id="heroXp"></i></div><small id="heroXpText">0 / 25 XP</small></div><div id="mobileVitals"><span id="mobileMode">FLIGHT</span><span id="mobileHp">HP 100/100</span><div class="mobileHpTrack"><i id="mobileHpBar"></i></div></div><button id="upgrade" disabled>UPGRADE · Q</button><button id="heroBuild" hidden>BUILD · 0</button></section><div class="armyHeader"><button id="armyDetails" aria-expanded="false" aria-label="Toggle army logistics">ARMY ▴</button><span class="desktopArmyTitle">ARMY DECK</span><b>◆ <span id="credits">160</span></b><small id="income">+6/s</small><small id="cargoCount">CARGO 0/3</small></div><div id="cards"></div><label id="reserveRow"><input type="checkbox" id="reserveStock" checked> Reserve 1 of each unit for airlift</label><div class="logistics"><div><small>01 · BUILD</small><div id="production"></div><div class="progress"><i id="buildProgress"></i></div></div><div><small>02 · SHARED STOCK</small><div id="readySlots"></div><div class="progress"><i id="loadProgress"></i></div></div><div><small>03 · ON BOARD</small><div id="cargoSlots"></div><div id="loadState"></div></div></div><div id="armyStatus"></div></div>
 <div id="stick" aria-label="Movement joystick"><div id="knob"></div></div>
 <div class="actions"><button id="drop" aria-label="Deploy cargo">⇩<small>DROP</small></button><button id="transform" aria-pressed="false">⇅<small>LAND</small></button><button id="skill" hidden><span id="skillIcon">✦</span><small id="skillLabel">SKILL</small></button></div>
 <div class="hint">WASD / ARROWS · MOVE &nbsp; | &nbsp; SPACE · TRANSFORM &nbsp; | &nbsp; E · DROP &nbsp; | &nbsp; 1–5 · ORDER &nbsp; | &nbsp; M · MAP &nbsp; | &nbsp; R · RESET</div>
-<aside id="panel" hidden><div class="panelHead"><div><small>DEVELOPMENT TOOLS</small><h2>Battle Lab</h2></div><button id="close" aria-label="Close settings">×</button></div><div class="displaySettings"><strong>DISPLAY · v0.1.0</strong><button id="fullscreen">⛶ Fullscreen</button><small id="fullscreenStatus" role="status"></small><label class="toggle"><input type="checkbox" id="compactHud" checked> Compact mobile HUD</label></div><p>Live flight / combat parameters</p><div id="settings"></div><div class="panelButtons"><button id="spawn">+ Spawn target</button><button id="clear">Clear targets</button><button id="restore">Restore defaults</button><button id="heroDebug">Grant level-up</button><button id="export">Export config</button></div><label class="toggle"><input type="checkbox" id="grid"> Show field grid</label><p id="notice" role="status"></p><small>Prototype: destroy enemy HQ or win on HQ health at 7:00. Equal HQ health: territory tiebreak.</small></aside>
+<aside id="panel" hidden><div class="panelHead"><div><small>DEVELOPMENT TOOLS</small><h2>Battle Lab</h2></div><button id="close" aria-label="Close settings">×</button></div><div class="displaySettings"><strong>DISPLAY · v0.1.1</strong><button id="fullscreen">⛶ Fullscreen</button><small id="fullscreenStatus" role="status"></small><label class="toggle"><input type="checkbox" id="compactHud" checked> Compact mobile HUD</label></div><p>Live flight / combat parameters</p><div id="settings"></div><div class="panelButtons"><button id="spawn">+ Spawn target</button><button id="clear">Clear targets</button><button id="restore">Restore defaults</button><button id="heroDebug">Grant level-up</button><button id="export">Export config</button></div><label class="toggle"><input type="checkbox" id="grid"> Show field grid</label><p id="notice" role="status"></p><small>Prototype: destroy enemy HQ or win on HQ health at 7:00. Equal HQ health: territory tiebreak.</small></aside>
 <div id="respawnHud" hidden></div><section id="matchEnd" hidden><div><small>MATCH COMPLETE</small><h2 id="matchResult"></h2><p id="matchSummary"></p><button id="replay">PLAY AGAIN</button></div></section><div id="error" hidden role="alert"></div></main><div id="rotateGate" hidden><div class="rotateCard"><div class="rotateDevice" aria-hidden="true">↻</div><strong>SKYFRONT</strong><h2>Rotate to play</h2><p>请关闭 iPhone 的竖排方向锁定，然后将手机横过来。</p><p>Turn off Portrait Orientation Lock in Control Center, then rotate your phone.</p><button id="tryLandscape">横屏模式 / Landscape</button><small id="rotateStatus">战斗已暂停 · Battle paused</small><small>Safari → 分享 → 添加到主屏幕，可获得更大的游戏区域。</small></div></div>`;
 const el=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id)! as E;
 let renderer:T.WebGLRenderer;
@@ -35,9 +36,9 @@ const plane=aircraft();scene.add(plane);
 const mech=createMech();scene.add(mech.root);mech.root.visible=false;
 const combat=new Combat(scene);combat.reset();
 const army=new Army(scene,plane);
-const hero=new Hero();const match=new Match();
+const hero=new Hero();const match=new Match();const rival=new Rival(scene);combat.rival=rival;
 const territory=new Territory(scene);
-const labels=[{id:'depotLabel',x:-HQ_X,y:5.3,z:0},...territory.posts.map(p=>({id:'postLabel'+p.name,x:POST_X,y:5.2,z:p.z})),...army.pads.map(p=>({id:'pad-'+p.id,x:p.x,y:1.45,z:p.z}))];
+const labels=[{id:'rivalLabel',x:0,y:0,z:0},{id:'depotLabel',x:-HQ_X,y:5.3,z:0},...territory.posts.map(p=>({id:'postLabel'+p.name,x:POST_X,y:5.2,z:p.z})),...army.pads.map(p=>({id:'pad-'+p.id,x:p.x,y:1.45,z:p.z}))];
 el('worldLabels').innerHTML=labels.map(l=>'<div class="worldLabel" id="'+l.id+'"></div>').join('');
 el('postHud').innerHTML=territory.posts.map(p=>'<div id="hudPost'+p.name+'" class="postChip"><b>'+p.name+'</b><span>NEUTRAL</span><em>'+p.title+'</em><i></i></div>').join('');
 const flameGeo=new T.ConeGeometry(.28,1.4,8),flameMat=new T.MeshBasicMaterial({color:0x8ee6ff,transparent:true,opacity:.75,depthWrite:false});
@@ -55,7 +56,7 @@ function updateCameraFrustum(aspect=el('viewport').clientWidth/Math.max(1,el('vi
 let portraitBlocked=false;
 
 const clearInput=()=>{keys.clear();joystick.x=joystick.z=0;pointer=null;touchId=null;el('knob').style.transform='translate(0px,0px)';};
-function reset(){map=false;el('overview').setAttribute('aria-pressed','false');match.reset();el('matchEnd').hidden=true;el('respawnHud').hidden=true;pilot=start();camX=pilot.x;camZ=pilot.z;clearInput();acc=0;ground=false;form=0;walk=0;combat.reset();army.reset();territory.reset();hero.reset();choiceMode='closed';el('heroChoices').hidden=true;choiceKey='';firstOfferShown=false;renderHero();el('transform').setAttribute('aria-pressed','false');el('transform').innerHTML='⇅<small>LAND</small>';el('notice').textContent='Battle reset.';}
+function reset(){map=false;el('overview').setAttribute('aria-pressed','false');match.reset();el('matchEnd').hidden=true;el('respawnHud').hidden=true;pilot=start();camX=pilot.x;camZ=pilot.z;clearInput();acc=0;ground=false;form=0;walk=0;combat.reset();army.reset();territory.reset();hero.reset();rival.reset();el<HTMLInputElement>('reserveStock').checked=true;choiceMode='closed';el('heroChoices').hidden=true;choiceKey='';firstOfferShown=false;renderHero();el('transform').setAttribute('aria-pressed','false');el('transform').innerHTML='⇅<small>LAND</small>';el('notice').textContent='Battle reset.';}
 function toggleMap(){map=!map;el('overview').setAttribute('aria-pressed',String(map));updateCameraFrustum();}
 window.addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement||(e.target instanceof HTMLButtonElement&&e.key===' '&&e.target!==el('transform')))return;const k=e.key.toLowerCase();if(match.outcome!=='playing'&&k!=='r')return;if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','m','r',' ','e','q','f','1','2','3','4','5'].includes(k)){e.preventDefault();keys.add(k);if(!e.repeat&&k==='m')toggleMap();if(!e.repeat&&k==='r')reset();if(!e.repeat&&k===' ')transform();if(!e.repeat&&k==='e')drop();if(!e.repeat&&k==='q')toggleChoices();if(!e.repeat&&k==='f')activate();if(!e.repeat&&/^[1-5]$/.test(k))army.order(deck[Number(k)-1]);}});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
@@ -107,9 +108,9 @@ game.addEventListener('touchstart',e=>{
 el('overview').onclick=toggleMap;el('reset').onclick=reset;el('replay').onclick=reset;el('transform').onclick=()=>{transform();el('transform').blur();};
 function drop(){if(match.outcome==='playing'&&combat.hp>0)army.drop(pilot.x,pilot.z,!ground&&form<.05,config.altitude,hero.has('shield'));}
 el('drop').onclick=()=>{drop();el('drop').blur();};
-el('cards').innerHTML=deck.map((c,i)=>'<div class="cardColumn"><button class="unitCard" data-card="'+c.id+'" title="'+c.desc+'"><small>'+(i+1)+'</small><strong>'+c.icon+'</strong><span>'+c.name+'</span><b>◆ '+c.cost+'</b></button><button class="autoToggle" aria-pressed="false" title="Toggle automatic '+c.name+' production">AUTO</button></div>').join('');
+el('cards').innerHTML=deck.map((c,i)=>'<div class="cardColumn"><button class="unitCard" data-card="'+c.id+'" title="'+c.desc+'"><small>'+(i+1)+'</small><strong>'+c.icon+'</strong><span>'+c.name+'</span><b>◆ '+c.cost+'</b></button><button class="autoToggle" aria-pressed="false" title="Toggle automatic '+c.name+' production">PROD</button><button class="deployToggle" aria-pressed="false" title="Toggle automatic '+c.name+' dispatch">SEND</button></div>').join('');
 const cardButtons=Array.from(el('cards').querySelectorAll<HTMLButtonElement>('.unitCard'));
-const autoButtons=Array.from(el('cards').querySelectorAll<HTMLButtonElement>('.autoToggle'));
+const autoButtons=Array.from(el('cards').querySelectorAll<HTMLButtonElement>('.autoToggle'));const deployButtons=Array.from(el('cards').querySelectorAll<HTMLButtonElement>('.deployToggle'));deployButtons.forEach((b,i)=>b.onclick=()=>{army.toggleDeploy(deck[i]);b.blur();});el<HTMLInputElement>('reserveStock').onchange=e=>{army.reserve=(e.target as HTMLInputElement).checked;};
 cardButtons.forEach((b,i)=>b.onclick=()=>{army.order(deck[i]);b.blur();});
 autoButtons.forEach((b,i)=>b.onclick=()=>{army.toggleAuto(deck[i]);b.blur();});
 let choiceMode:'closed'|'offers'|'build'='closed',choiceKey='',firstOfferShown=false;
@@ -124,7 +125,7 @@ function activate(){
  if(match.outcome!=='playing'||!hero.active||hero.cooldown>0||combat.hp<=0)return;
  const id=hero.active.id;
  if(id==='missiles'){
-  const targets=combat.enemies.filter(e=>Math.hypot(e.root.position.x-pilot.x,e.root.position.z-pilot.z)<18).sort((a,b)=>Math.hypot(a.root.position.x-pilot.x,a.root.position.z-pilot.z)-Math.hypot(b.root.position.x-pilot.x,b.root.position.z-pilot.z)).slice(0,3);
+  const targets=[...combat.enemies,...(rival.hp>0?[rival]:[])].filter(e=>Math.hypot(e.root.position.x-pilot.x,e.root.position.z-pilot.z)<18).sort((a,b)=>Math.hypot(a.root.position.x-pilot.x,a.root.position.z-pilot.z)-Math.hypot(b.root.position.x-pilot.x,b.root.position.z-pilot.z)).slice(0,3);
   if(!targets.length){army.message='Missiles: no targets in range.';return;}
   for(const e of targets){combat.shot(new T.Vector3(pilot.x,Math.max(2,config.altitude*(1-form)),pilot.z),e.root.position.clone().add(new T.Vector3(0,1,0)));combat.blast(e.root.position,true);combat.damageEnemy(e,35);}hero.cooldown=16;
  }else if(id==='repair'){
@@ -187,7 +188,7 @@ function frame(now:number){
  if(match.tickRespawn(dt,moving)){pilot=start();camX=pilot.x;camZ=pilot.z;combat.hp=combat.maxHp;combat.cd=0;ground=false;form=0;el('transform').setAttribute('aria-pressed','false');el('transform').innerHTML='⇅<small>LAND</small>';}
  el('respawnHud').hidden=combat.hp>0;el('respawnHud').textContent='RESPAWNING · '+Math.ceil(match.respawn)+'s';
  const prevForm=form;form=T.MathUtils.clamp(form+(ground?1:-1)*dt/(ground||!hero.has('takeoff')?.65:.4),0,1);
- if(moving&&ground&&prevForm<1&&form===1&&hero.has('shock')){combat.blast(new T.Vector3(pilot.x,0,pilot.z),true);for(const e of [...combat.enemies])if(Math.hypot(e.root.position.x-pilot.x,e.root.position.z-pilot.z)<7)combat.damageEnemy(e,18);}
+ if(moving&&ground&&prevForm<1&&form===1&&hero.has('shock')){combat.blast(new T.Vector3(pilot.x,0,pilot.z),true);for(const e of [...combat.enemies,...(rival.ground&&rival.hp>0?[rival]:[])])if(Math.hypot(e.root.position.x-pilot.x,e.root.position.z-pilot.z)<7)combat.damageEnemy(e,18);}
  const eased=form*form*(3-2*form);
  const activeSpeed=T.MathUtils.lerp(config.speed*(hero.has('engine')?1.2:1),config.mechSpeed,eased);
  while(acc>=1/60){const ox=pilot.x,oz=pilot.z;step(pilot,moving?{x,z}:{x:0,z:0},{...config,speed:activeSpeed},1/60);if(ground&&form>.35){const next=safeStep(ox,oz,pilot.x-ox,pilot.z-oz);pilot.x=next.x;pilot.z=next.z;}acc-=1/60;}
@@ -203,8 +204,8 @@ function frame(now:number){
  walk+=speed*dt*2;
  army.income=6+territory.blue*3;
  army.update(dt,pilot.x,pilot.z,!ground&&form<.05&&combat.hp>0,combat,territory,speed,input,hero.has('aura'),match);
- territory.update(dt,army.units,combat);combat.reinforce(dt,territory);
- const target=combat.update(dt,pilot.x,pilot.z,ground&&form>.95,config.damage*(hero.has('pierce')?1.3:1),config.range,army.units,hero.has('twin'),match);
+ territory.update(dt,army.units,combat);rival.update(dt,territory,combat,match,army.units,pilot.x,pilot.z,ground&&form>.95);
+ const target=combat.update(dt,pilot.x,pilot.z,ground&&form>.95,config.damage*(hero.has('pierce')?1.3:1),config.range,army.units,hero.has('twin'),match,territory);
  match.update(dt,territory.blue,territory.orange);
  const time=Math.ceil(MATCH_SECONDS-match.elapsed);el('matchTime').textContent=Math.floor(time/60)+':'+String(time%60).padStart(2,'0');el('blueHp').textContent=Math.ceil(match.blue/HQ_HP*100)+'%';el('orangeHp').textContent=Math.ceil(match.orange/HQ_HP*100)+'%';el('blueBar').style.width=match.blue/HQ_HP*100+'%';el('orangeBar').style.width=match.orange/HQ_HP*100+'%';
  const outcome=String(match.outcome);if(outcome!=='playing'){clearInput();el('matchResult').textContent=outcome.toUpperCase();el('matchSummary').textContent='HQ '+Math.ceil(match.blue)+' / '+Math.ceil(match.orange)+' · Outposts '+territory.blue+' / '+territory.orange+' · LV '+hero.level+' · Kills '+combat.kills;el('matchEnd').hidden=false;}
@@ -219,6 +220,7 @@ function frame(now:number){
  const view=el('viewport');const vw=view.clientWidth,vh=view.clientHeight;
  const suggested=army.cargo.length<army.capacity?army.nearestAvailable(pilot.x,pilot.z):null;
  for(const label of labels){
+  if(label.id==='rivalLabel'){label.x=rival.root.position.x;label.y=rival.root.position.y+4.5;label.z=rival.root.position.z;}
   const q=new T.Vector3(label.x,label.y,label.z).project(camera),node=el(label.id),outside=Math.abs(q.x)>.88||Math.abs(q.y)>.73;
   const pad=army.pads.find(p=>'pad-'+p.id===label.id);
   const guide=pad!==undefined&&pad===(army.loadingPad??suggested)&&army.ready.length>0&&!ground;
@@ -226,13 +228,14 @@ function frame(now:number){
   node.style.left=T.MathUtils.clamp((q.x*.5+.5)*vw,65,vw-65)+'px';node.style.top=T.MathUtils.clamp((-q.y*.5+.5)*vh,game.classList.contains('touch-layout')?45:72,vh*.73)+'px';
   node.classList.toggle('offscreen',outside&&guide);
   if(pad){node.classList.add('padLabel');node.dataset.owner=pad.active?'blue':'neutral';node.textContent=(outside&&guide?(q.x<-.88?'◀ ':q.x>.88?'▶ ':q.y>.73?'▲ ':'▼ '):'')+pad.card.icon+' '+(pad.active?'×'+army.stock(pad.card):'OFFLINE')+(army.loadingPad===pad?' · '+Math.floor(army.loadProgress*100)+'%':'');node.classList.toggle('suggested',guide);}
+  else if(label.id==='rivalLabel'){node.hidden=outside||rival.hp<=0;node.dataset.owner='orange';node.textContent='RIVAL · LV '+rival.hero.level+' · '+Math.ceil(rival.hp/rival.maxHp*100)+'%';}
   else if(label.id==='depotLabel'){node.textContent='HQ · ALL UNITS';node.hidden=outside||!map;}
  }
  for(const p of territory.posts){
   const hud=el('hudPost'+p.name);hud.dataset.owner=p.owner;hud.querySelector('span')!.textContent=p.threatened&&p.owner==='blue'?'CUT OFF':p.contested?'CONTESTED':p.owner==='blue'?(territory.supplyReady(p.name)?'SUPPLY':'LINK '+Math.ceil(5-p.supplyTime)+'s'):p.owner==='orange'?'ENEMY':'NEUTRAL';
   const bar=hud.querySelector('i')!;bar.style.width=Math.abs(p.progress)*100+'%';bar.style.background=p.progress<0?'#ff9865':'#62d6f5';const node=el('postLabel'+p.name);node.dataset.owner=p.owner;node.textContent=p.name+' · '+p.title+(p.owner==='blue'?(territory.supplyReady(p.name)?' · READY':p.threatened?' · CUT OFF':' · LINKING'):'');
  }
- el('frontMessage').textContent=territory.message;
+ el('frontMessage').textContent=territory.message;el('rivalStatus').textContent='RIVAL LV '+rival.hero.level+' · '+(rival.hp<=0?'RESPAWN':Math.ceil(rival.hp/rival.maxHp*100)+'% · '+rival.state);
  el('speed').textContent=speed.toFixed(0);el('speedbar').style.width=Math.min(100,speed/activeSpeed*100)+'%';el('alt').textContent=altitude.toFixed(1);
  el('mode').textContent=form>.98?'MECH MODE':form<.02?'FLIGHT MODE':'TRANSFORMING';
  el('hp').textContent=Math.ceil(combat.hp)+'/'+combat.maxHp;el('hpbar').style.width=combat.hp/combat.maxHp*100+'%';el('kills').textContent=String(combat.kills);
@@ -245,8 +248,8 @@ function frame(now:number){
  el('loadProgress').style.width=army.loadProgress*100+'%';
  el('loadState').textContent=army.cargo.length===army.capacity?'FULL':army.loadProgress>0?'LOADING '+(army.loadingPad?.card.icon??'') :army.cargo.length?'READY TO DROP':'EMPTY';
  el('armyStatus').textContent=army.cargo.length===army.capacity?'Cargo full · DROP to deploy':army.nearPad&&!ground?(!army.nearPad.active?'Supply offline':!army.stock(army.nearPad.card)?'No '+army.nearPad.card.name+' in shared stock':speed>=4.5||input>=.18?'Release movement over '+army.nearPad.card.name+' pad':'Hover to load '+army.nearPad.card.name):suggested?(!ground?'Hover above '+suggested.card.name+' pad · '+(suggested.post??'HQ'):'Take off to load troops'):army.message;
- cardButtons.forEach((b,i)=>{const n=army.queue.filter(q=>q.card.id===deck[i].id).length;b.dataset.queued=n?String(n):'';b.dataset.stock=String(army.stock(deck[i]));b.dataset.auto=String(army.auto.has(deck[i].id));});
- cardButtons.forEach((b,i)=>{b.disabled=!army.canOrder(deck[i]);});autoButtons.forEach((b,i)=>{const on=army.auto.has(deck[i].id);b.setAttribute('aria-pressed',String(on));b.textContent=on?'AUTO ON':'AUTO OFF';});
+ cardButtons.forEach((b,i)=>{const n=army.queue.filter(q=>q.card.id===deck[i].id).length;b.dataset.queued=n?String(n):'';b.dataset.stock=String(army.stock(deck[i]));b.dataset.auto=String(army.auto.has(deck[i].id));b.dataset.deploy=String(army.autoDeploy.has(deck[i].id));});
+ cardButtons.forEach((b,i)=>{b.disabled=!army.canOrder(deck[i]);});autoButtons.forEach((b,i)=>{const on=army.auto.has(deck[i].id);b.setAttribute('aria-pressed',String(on));b.textContent=on?'PROD ON':'PROD OFF';});deployButtons.forEach((b,i)=>{const on=army.autoDeploy.has(deck[i].id);b.setAttribute('aria-pressed',String(on));b.textContent=on?'SEND ON':'SEND OFF';});
  el<HTMLButtonElement>('drop').disabled=!army.canDrop(pilot.x,pilot.z,!ground&&form<.05)||combat.hp<=0;
  el('objectiveTitle').textContent=combat.hp<=0?'Mech disabled':army.cargo.length?'Cargo aboard':ground?'Ground engagement':'Capture the frontline';
  el('objectiveText').textContent=combat.hp<=0?'Reinforcements incoming · respawning':army.cargo.length?'Drop near '+(territory.posts.find(p=>p.z===nearestLane(pilot.z))?.name??'outpost')+' • Infantry capture':ground?'Auto fire • Take off to transport':army.ready.length?'Hover above a marked unit platform':'Order infantry + tank • Control A / B / C';
