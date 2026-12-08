@@ -3,13 +3,13 @@
 A mobile-first action RTS prototype built with Three.js. Pilot a transforming aircraft/mech, transport ground forces, seize outposts and lead an army against an enemy base.
 
 ## Project status
-v0.0.2 First Contact candidate: flight and mech sandbox, adaptive camera, enemy patrols and auto combat. Deployment and visual verification pending.
+v0.0.3 Army Deck candidate: production, depot loading, cargo and deployment, autonomous friendly ground combat. Deployment and visual verification pending.
 
 ## Design pillars
 - Be both a combat hero and a battlefield commander.
 - Simplify execution, not strategic decisions.
 - Make flight, transformation, ground combat and airlift feel distinct and satisfying.
-- Validate a short repeatable human-vs-AI match before adding progression or multiplayer.
+- Validate a short repeatable human-vs-AI match with dual-deck progression before adding multiplayer.
 - Use original assets and identity; classic action RTS games are design references only.
 
 ## Development
@@ -26,7 +26,7 @@ npm test
 npx playwright install chromium
 npm run test:browser
 ```
-Controls: WASD/arrows or touch joystick, Space/transform, M/map view, R/reset. Lab settings allow live flight tuning and enemy target spawning and combat tuning.
+Controls: WASD/arrows or touch joystick, Space/transform, 1–5/order, E/drop, M/map view, R/reset. Lab settings allow live flight tuning and enemy target spawning and combat tuning.
 
 Online preview (once Pages is configured and deployed): https://mastercook777.github.io/skyfront/
 
