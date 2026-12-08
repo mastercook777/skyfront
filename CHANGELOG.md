@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.0.6b — iPhone landscape pass
+- Touch devices require landscape; portrait gate pauses simulation, provides rotation guidance, and attempts orientation lock only when browser supports it. Standalone home-screen manifest requests landscape. Safari may require manual device rotation.
+- Use visualViewport sizing and safe-area insets, independent joystick touch identifiers and touch actions, compact left/center/right HUD, persistent hero progression, right-thumb active skill and three side-by-side upgrade cards. Map/reset moved to top tools. Desktop keyboard unchanged.
+- Actual iPhone Safari validation pending; no claim of OS-level forced rotation.
+
 ## v0.0.6a — Hero progression visibility
 - Producer reports missing XP/level/upgrade feedback. Move persistent level and XP to the Army Deck header, always show upgrade status, highlight pending upgrades, auto-open the first three-choice offer without pausing, allow deferral. Lab Grant level-up closes Lab and opens choices directly.
 - Provisional first threshold shortened from 45 to 25 XP for faster prototype feedback; subsequent thresholds 85/160/250/340. Disabled mech explicitly marked in XP HUD; reset clears first-offer state. Added time-only progression unit test and browser regression assertions. Actual previous client cause not reproduced.

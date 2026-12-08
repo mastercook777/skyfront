@@ -1,0 +1,10 @@
+{
+  "name": "Skyfront",
+  "short_name": "Skyfront",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#102329",
+  "theme_color": "#14282c"
+}

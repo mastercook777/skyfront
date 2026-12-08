@@ -10,16 +10,16 @@ import {defaults,start,step,type Config,type Vec} from './sim';
 import './style.css';
 const app=document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML=`<main id="game"><div id="viewport"></div>
-<header class="top"><div class="brand"><span class="mark">S</span><div><strong>SKYFRONT</strong><small>FIELD PROTOTYPE / 006A</small></div></div><div class="status"><span class="dot"></span> BATTLE LAB <span class="muted">•</span> <span id="version">v0.0.6a</span></div><button id="lab" aria-expanded="false">⚙ <span>LAB</span></button></header>
+<header class="top"><div class="brand"><span class="mark">S</span><div><strong>SKYFRONT</strong><small>FIELD PROTOTYPE / 006B</small></div></div><div class="status"><span class="dot"></span> BATTLE LAB <span class="muted">•</span> <span id="version">v0.0.6b</span></div><div id="topTools"><button id="overview" aria-pressed="false">⌖ <small>MAP</small></button><button id="reset">↻ <small>RESET</small></button><button id="lab" aria-expanded="false">⚙ <span>LAB</span></button></div></header>
 <div class="objective"><small>TRAINING SECTOR 01</small><strong id="objectiveTitle">First contact</strong><span id="objectiveText">Fly east • Land near enemy patrols</span></div>
 <div id="frontline"><span>FRONTLINE</span><div id="postHud"></div><small id="frontMessage"></small></div><div id="worldLabels" aria-hidden="true"></div><section id="heroChoices" hidden><div class="choiceHead"><strong id="choiceTitle">CHOOSE AN UPGRADE</strong><button id="closeChoices">×</button></div><div id="choiceCards"></div></section>
 <div class="telemetry"><small id="mode">FLIGHT MODE</small><div><strong id="speed">0</strong><span> M/S</span></div><div class="meter"><i id="speedbar"></i></div><span>ALT <b id="alt">5.0</b> M · <b id="fps">--</b> FPS</span><div class="hp"><i id="hpbar"></i></div><span>HP <b id="hp">100</b> · KILLS <b id="kills">0</b></span></div>
-<div id="armyHud"><section id="heroHud" aria-label="Hero level and experience"><div class="heroHead"><strong>VANGUARD</strong><b id="heroLevel">LV 1</b></div><div class="heroXpGroup"><div class="heroXp"><i id="heroXp"></i></div><small id="heroXpText">0 / 25 XP</small></div><button id="upgrade" disabled>UPGRADE · Q</button><button id="skill" hidden>SKILL · F</button><button id="heroBuild" hidden>BUILD · 0</button></section><div class="armyHeader"><span>ARMY DECK</span><b>◆ <span id="credits">160</span></b><small id="income">+6/s</small><small id="cargoCount">CARGO 0/3</small></div><div id="cards"></div><div class="logistics"><div><small>01 · BUILD</small><div id="production"></div><div class="progress"><i id="buildProgress"></i></div></div><div><small>02 · SHARED STOCK</small><div id="readySlots"></div><div class="progress"><i id="loadProgress"></i></div></div><div><small>03 · ON BOARD</small><div id="cargoSlots"></div><div id="loadState"></div></div></div><div id="armyStatus"></div></div>
+<div id="armyHud"><section id="heroHud" aria-label="Hero level and experience"><div class="heroHead"><strong>VANGUARD</strong><b id="heroLevel">LV 1</b></div><div class="heroXpGroup"><div class="heroXp"><i id="heroXp"></i></div><small id="heroXpText">0 / 25 XP</small></div><button id="upgrade" disabled>UPGRADE · Q</button><button id="heroBuild" hidden>BUILD · 0</button></section><div class="armyHeader"><span>ARMY DECK</span><b>◆ <span id="credits">160</span></b><small id="income">+6/s</small><small id="cargoCount">CARGO 0/3</small></div><div id="cards"></div><div class="logistics"><div><small>01 · BUILD</small><div id="production"></div><div class="progress"><i id="buildProgress"></i></div></div><div><small>02 · SHARED STOCK</small><div id="readySlots"></div><div class="progress"><i id="loadProgress"></i></div></div><div><small>03 · ON BOARD</small><div id="cargoSlots"></div><div id="loadState"></div></div></div><div id="armyStatus"></div></div>
 <div id="stick" aria-label="Movement joystick"><div id="knob"></div></div>
-<div class="actions"><button id="drop" aria-label="Deploy cargo">⇩<small>DROP</small></button><button id="transform" aria-pressed="false">⇅<small>LAND</small></button><button id="overview" aria-pressed="false">⌖<small>MAP</small></button><button id="reset">↻<small>RESET</small></button></div>
+<div class="actions"><button id="drop" aria-label="Deploy cargo">⇩<small>DROP</small></button><button id="transform" aria-pressed="false">⇅<small>LAND</small></button><button id="skill" hidden><span id="skillIcon">✦</span><small id="skillLabel">SKILL</small></button></div>
 <div class="hint">WASD / ARROWS · MOVE &nbsp; | &nbsp; SPACE · TRANSFORM &nbsp; | &nbsp; E · DROP &nbsp; | &nbsp; 1–5 · ORDER &nbsp; | &nbsp; M · MAP &nbsp; | &nbsp; R · RESET</div>
 <aside id="panel" hidden><div class="panelHead"><div><small>DEVELOPMENT TOOLS</small><h2>Battle Lab</h2></div><button id="close" aria-label="Close settings">×</button></div><p>Live flight / combat parameters</p><div id="settings"></div><div class="panelButtons"><button id="spawn">+ Spawn target</button><button id="clear">Clear targets</button><button id="restore">Restore defaults</button><button id="heroDebug">Grant level-up</button><button id="export">Export config</button></div><label class="toggle"><input type="checkbox" id="grid"> Show field grid</label><p id="notice" role="status"></p><small>Prototype: hero upgrades, supply and combat. No final match outcome yet.</small></aside>
-<div id="error" hidden role="alert"></div></main>`;
+<div id="error" hidden role="alert"></div></main><div id="rotateGate" hidden><div class="rotateCard"><div class="rotateDevice" aria-hidden="true">↻</div><strong>SKYFRONT</strong><h2>Rotate to play</h2><p>请关闭 iPhone 的竖排方向锁定，然后将手机横过来。</p><p>Turn off Portrait Orientation Lock in Control Center, then rotate your phone.</p><button id="tryLandscape">横屏模式 / Landscape</button><small id="rotateStatus">战斗已暂停 · Battle paused</small><small>Safari → 分享 → 添加到主屏幕，可获得更大的游戏区域。</small></div></div>`;
 const el=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id)! as E;
 let renderer:T.WebGLRenderer;
 try{renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}
@@ -51,19 +51,53 @@ function transform(){if(combat.hp<=0||form>.025&&form<.975)return;if(!ground&&!w
 function frustumTarget(){return map?Math.max(51,54/Math.max(.5,el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight))):T.MathUtils.lerp(23,16,form)/config.zoom;}
 function resize(){const w=el('viewport').clientWidth,h=el('viewport').clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);updateCameraFrustum(w/h);}
 function updateCameraFrustum(aspect=el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight)){camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();}
-window.addEventListener('resize',resize);resize();
-const clearInput=()=>{keys.clear();joystick.x=joystick.z=0;el('knob').style.transform='translate(0px,0px)';};
+let portraitBlocked=false;
+
+const clearInput=()=>{keys.clear();joystick.x=joystick.z=0;pointer=null;touchId=null;el('knob').style.transform='translate(0px,0px)';};
 function reset(){pilot=start();camX=pilot.x;camZ=pilot.z;clearInput();acc=0;ground=false;form=0;walk=0;combat.reset();army.reset();territory.reset();hero.reset();choiceMode='closed';el('heroChoices').hidden=true;choiceKey='';firstOfferShown=false;renderHero();el('transform').setAttribute('aria-pressed','false');el('transform').innerHTML='⇅<small>LAND</small>';el('notice').textContent='Battle reset.';}
 function toggleMap(){map=!map;el('overview').setAttribute('aria-pressed',String(map));updateCameraFrustum();}
 window.addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement||(e.target instanceof HTMLButtonElement&&e.key===' '&&e.target!==el('transform')))return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','m','r',' ','e','q','f','1','2','3','4','5'].includes(k)){e.preventDefault();keys.add(k);if(!e.repeat&&k==='m')toggleMap();if(!e.repeat&&k==='r')reset();if(!e.repeat&&k===' ')transform();if(!e.repeat&&k==='e')drop();if(!e.repeat&&k==='q')toggleChoices();if(!e.repeat&&k==='f')activate();if(!e.repeat&&/^[1-5]$/.test(k))army.order(deck[Number(k)-1]);}});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput();});
-let pointer:number|null=null;const stick=el('stick');
-function moveStick(e:PointerEvent){const r=stick.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width*.34),z=(e.clientY-r.top-r.height/2)/(r.height*.34);const mag=Math.max(1,Math.hypot(x,z));joystick.x=x/mag;joystick.z=z/mag;el('knob').style.transform='translate('+joystick.x*r.width*.28+'px,'+joystick.z*r.height*.28+'px)';}
-stick.addEventListener('pointerdown',e=>{if(pointer!==null)return;pointer=e.pointerId;stick.setPointerCapture(pointer);moveStick(e);});
-stick.addEventListener('pointermove',e=>{if(e.pointerId===pointer)moveStick(e);});
-function endStick(e:PointerEvent){if(e.pointerId!==pointer)return;pointer=null;joystick.x=joystick.z=0;el('knob').style.transform='translate(0px,0px)';}
+let pointer:number|null=null,touchId:number|null=null;
+const stick=el('stick'),game=el('game'),touchMedia=matchMedia('(any-pointer: coarse)');
+const heroHud=el('heroHud'),armyHud=el('armyHud');
+function updateLayout(){
+ const v=window.visualViewport,w=Math.round(v?.width??window.innerWidth),h=Math.round(v?.height??window.innerHeight);
+ const mobile=touchMedia.matches||navigator.maxTouchPoints>0&&Math.min(w,h)<600;
+ const previous=portraitBlocked;portraitBlocked=mobile&&h>w;
+ document.documentElement.style.setProperty('--view-w',w+'px');document.documentElement.style.setProperty('--view-h',h+'px');
+ game.classList.toggle('touch-layout',mobile);
+ if(mobile&&heroHud.parentElement!==game)game.appendChild(heroHud);
+ if(!mobile&&heroHud.parentElement!==armyHud)armyHud.prepend(heroHud);
+ el('rotateGate').hidden=!portraitBlocked;
+ if(previous!==portraitBlocked){clearInput();acc=0;}
+ resize();
+}
+window.addEventListener('resize',updateLayout);window.addEventListener('orientationchange',()=>{clearInput();updateLayout();});
+window.visualViewport?.addEventListener('resize',updateLayout);touchMedia.addEventListener('change',updateLayout);updateLayout();
+el('tryLandscape').onclick=async()=>{
+ const orientation=screen.orientation as ScreenOrientation&{lock?:(value:string)=>Promise<void>};
+ try{if(!orientation?.lock)throw Error('not supported');await orientation.lock('landscape');}
+ catch{el('rotateStatus').textContent='请关闭方向锁定后手动横屏 / Please rotate manually';}
+};
+function moveStick(clientX:number,clientY:number){const r=stick.getBoundingClientRect();let x=(clientX-r.left-r.width/2)/(r.width*.34),z=(clientY-r.top-r.height/2)/(r.height*.34);const mag=Math.max(1,Math.hypot(x,z));joystick.x=x/mag;joystick.z=z/mag;el('knob').style.transform='translate('+joystick.x*r.width*.28+'px,'+joystick.z*r.height*.28+'px)';}
+function neutralStick(){joystick.x=joystick.z=0;el('knob').style.transform='translate(0px,0px)';}
+stick.addEventListener('touchstart',e=>{e.preventDefault();if(touchId!==null)return;const t=e.changedTouches[0];if(!t)return;touchId=t.identifier;moveStick(t.clientX,t.clientY);},{passive:false});
+stick.addEventListener('touchmove',e=>{e.preventDefault();const t=Array.from(e.changedTouches).find(t=>t.identifier===touchId);if(t)moveStick(t.clientX,t.clientY);},{passive:false});
+function endTouch(e:TouchEvent){e.preventDefault();if(Array.from(e.changedTouches).some(t=>t.identifier===touchId)){touchId=null;neutralStick();}}
+stick.addEventListener('touchend',endTouch,{passive:false});stick.addEventListener('touchcancel',endTouch,{passive:false});
+stick.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||pointer!==null)return;pointer=e.pointerId;stick.setPointerCapture(pointer);moveStick(e.clientX,e.clientY);});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===pointer)moveStick(e.clientX,e.clientY);});
+function endStick(e:PointerEvent){if(e.pointerId!==pointer)return;pointer=null;neutralStick();}
 stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);stick.addEventListener('lostpointercapture',endStick);
+// Independent touch actions: a second finger can operate buttons while the first holds the joystick.
+// preventDefault suppresses synthetic mouse clicks on iOS; regular click remains for mouse/keyboard.
+game.addEventListener('touchstart',e=>{
+ const target=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button'):null;
+ if(!target||target.disabled||!target.closest('.actions,#topTools,#cards,#heroHud,#heroChoices'))return;
+ e.preventDefault();target.click();
+},{passive:false});
 el('overview').onclick=toggleMap;el('reset').onclick=reset;el('transform').onclick=()=>{transform();el('transform').blur();};
 function drop(){if(combat.hp>0)army.drop(pilot.x,pilot.z,!ground&&form<.05,config.altitude,hero.has('shield'));}
 el('drop').onclick=()=>{drop();el('drop').blur();};
@@ -99,11 +133,11 @@ function activate(){
 function renderHero(){
  el('heroLevel').textContent='LV '+hero.level;el('heroXp').style.width=hero.progress*100+'%';el('heroXpText').textContent=hero.next===null?'MAX LEVEL':Math.floor(hero.xp)+' / '+hero.next+' XP'+(combat.hp<=0?' · DISABLED':'');
  const upgrade=el<HTMLButtonElement>('upgrade');upgrade.disabled=!hero.offers.length;upgrade.textContent=hero.offers.length?'▲ LEVEL UP · Q':hero.next===null?'MAX LEVEL':'UPGRADE · Q';el('heroHud').classList.toggle('upgradeReady',!!hero.offers.length);if(hero.offers.length&&!firstOfferShown){firstOfferShown=true;choiceMode='offers';choiceKey='';}el('heroBuild').hidden=!hero.chosen.length;el('heroBuild').textContent='BUILD · '+hero.chosen.length;
- const skill=el<HTMLButtonElement>('skill');skill.hidden=!hero.active;skill.disabled=hero.cooldown>0||combat.hp<=0;skill.textContent=hero.active?hero.active.name+' · '+(hero.cooldown>0?Math.ceil(hero.cooldown)+'s':'F'):'SKILL';
+ const skill=el<HTMLButtonElement>('skill');skill.hidden=!hero.active;skill.disabled=hero.cooldown>0||combat.hp<=0;el('skillLabel').textContent=hero.active?(hero.cooldown>0?Math.ceil(hero.cooldown)+'s':hero.active.id==='missiles'?'MISSILE':hero.active.id==='repair'?'REPAIR':'SQUAD'):'SKILL';skill.title=hero.active?.name??'Active skill';
  const panel=el('heroChoices');panel.hidden=choiceMode==='closed';if(panel.hidden)return;
  const cards=choiceMode==='offers'?hero.offers:hero.chosen;
  el('choiceTitle').textContent=choiceMode==='offers'?'LEVEL UP · CHOOSE ONE':'YOUR BUILD';
- const key=choiceMode+cards.map(c=>c.id).join(',');if(key===choiceKey)return;choiceKey=key;
+ const key=choiceMode+cards.map(c=>c.id).join(',');panel.dataset.mode=choiceMode;if(key===choiceKey)return;choiceKey=key;
  el('choiceCards').innerHTML=cards.map(c=>'<'+(choiceMode==='offers'?'button':'div')+' class="heroCard" data-upgrade="'+c.id+'" data-branch="'+c.branch+'"><small>'+c.branch+' · '+c.kind+'</small><strong>'+c.name+'</strong><span>'+c.desc+'</span></'+(choiceMode==='offers'?'button':'div')+'>').join('');
  if(choiceMode==='offers')el('choiceCards').querySelectorAll<HTMLButtonElement>('button').forEach(b=>b.onclick=()=>choose(b.dataset.upgrade as UpgradeId));
 }
@@ -120,7 +154,7 @@ el('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify
 el<HTMLInputElement>('grid').onchange=e=>{grid.visible=(e.target as HTMLInputElement).checked;};
 let last=performance.now(),fpsT=0,frames=0,tilt=0;
 function frame(now:number){
- const dt=Math.min(.08,(now-last)/1000);last=now;acc+=dt;
+ const dt=Math.min(.08,(now-last)/1000);last=now;if(portraitBlocked||document.hidden){acc=0;requestAnimationFrame(frame);return;}acc+=dt;
  const x=joystick.x+Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
  const z=joystick.z+Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
  const moving= combat.hp>0;
@@ -158,7 +192,7 @@ function frame(now:number){
   const pad=army.pads.find(p=>'pad-'+p.id===label.id);
   const guide=pad!==undefined&&pad===(army.loadingPad??suggested)&&army.ready.length>0&&!ground;
   node.hidden=pad?(!pad.active&&!map||outside&&!guide||!map&&!guide&&Math.hypot(pad.x-pilot.x,pad.z-pilot.z)>21):outside;
-  node.style.left=T.MathUtils.clamp((q.x*.5+.5)*vw,65,vw-65)+'px';node.style.top=T.MathUtils.clamp((-q.y*.5+.5)*vh,72,vh*.73)+'px';
+  node.style.left=T.MathUtils.clamp((q.x*.5+.5)*vw,65,vw-65)+'px';node.style.top=T.MathUtils.clamp((-q.y*.5+.5)*vh,game.classList.contains('touch-layout')?45:72,vh*.73)+'px';
   node.classList.toggle('offscreen',outside&&guide);
   if(pad){node.classList.add('padLabel');node.dataset.owner=pad.active?'blue':'neutral';node.textContent=(outside&&guide?(q.x<-.88?'◀ ':q.x>.88?'▶ ':q.y>.73?'▲ ':'▼ '):'')+pad.card.icon+' '+(pad.active?'×'+army.stock(pad.card):'OFFLINE')+(army.loadingPad===pad?' · '+Math.floor(army.loadProgress*100)+'%':'');node.classList.toggle('suggested',guide);}
   else if(label.id==='depotLabel'){node.textContent='HQ · ALL UNITS';node.hidden=outside||!map;}
