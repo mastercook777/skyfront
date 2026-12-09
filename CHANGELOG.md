@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.42 — Keyboard Focus
+- Fix Space activating a previously focused mode or map button instead of transforming in active desktop gameplay. Return focus to the game canvas after reset/mode change, closing LAB and battlefield mouse actions. Preserve native keyboard behavior for settings, upgrade choices and match-end controls. Browser regression checks cover focused HUD buttons and settings checkbox. No balance changes.
+
 ## v0.1.41 — Mouse Controls
 - PC battlefield left mouse tap/hold loads, right mouse fires missiles (salvo in Playground); suppress native context menu on the active battlefield only. Mouse button chords supported, independent keyboard/touch load source, release outside canvas/blur/reset clears hold. Preserve HUD clicks and C/F/E shortcuts. No balance changes.
 

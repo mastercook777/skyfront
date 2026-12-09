@@ -9,6 +9,21 @@ try{
  browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const page=await browser.newPage({viewport:{width:1120,height:640},deviceScaleFactor:1});page.on('pageerror',e=>console.error(e.message));
  await page.goto('http://127.0.0.1:4173/');
+ // Real desktop input regression: the previous mode button retained focus and
+ // Space natively clicked it, destroying the live match instead of transforming.
+ await page.locator('#startBattle').click();
+ if(await page.locator('#game').getAttribute('data-session')!=='match')throw Error('keyboard regression: match did not start');
+ if(!await page.locator('#viewport canvas').evaluate(el=>document.activeElement===el))throw Error('keyboard regression: battle focus not restored');
+ await page.locator('#startBattle').focus();
+ await page.keyboard.press('Space');
+ if(await page.locator('#game').getAttribute('data-session')!=='match'||await page.locator('#transform').getAttribute('aria-pressed')!=='true')throw Error('keyboard regression: Space did not transform with mode button focused');
+ await page.locator('#reset').click();await page.locator('#overview').focus();await page.keyboard.press('Space');
+ if(await page.locator('#overview').getAttribute('aria-pressed')!=='false'||await page.locator('#transform').getAttribute('aria-pressed')!=='true')throw Error('keyboard regression: focused map button stole Space');
+ await page.locator('#lab').click();await page.locator('#soundEnabled').focus();const previousSound=await page.locator('#soundEnabled').isChecked();await page.keyboard.press('Space');
+ if(await page.locator('#soundEnabled').isChecked()===previousSound)throw Error('keyboard regression: settings checkbox lost native Space');
+ await page.keyboard.press('Space');await page.locator('#close').click();
+ if(!await page.locator('#viewport canvas').evaluate(el=>document.activeElement===el))throw Error('keyboard regression: closing settings did not restore focus');
+ await page.locator('#startBattle').click();console.log('SKYFRONT_KEYBOARD_FOCUS_CHECKS_PASSED');
  mkdirSync('visual-review',{recursive:true});await page.locator('#lab').click();await page.locator('#cityStrike').click();await page.waitForFunction(()=>Number(document.querySelector('#cityStatus')?.textContent?.split(': ')[1])>0,{},{timeout:15000});await page.waitForTimeout(400);const ruin=await page.screenshot({path:'visual-review/district-ruins.jpg',type:'jpeg',quality:82});console.log('SKYFRONT_IMAGE_district-ruins='+ruin.toString('base64'));await page.locator('#lab').click();await page.locator('#cityRestore').click();await page.waitForFunction(()=>document.querySelector('#cityStatus')?.textContent==='Structures destroyed: 0');await page.locator('#close').click();await page.locator('#overview').click();await page.waitForTimeout(500);console.log('SKYFRONT_CITY_CHECKS_PASSED');
  await page.locator('#lab').click();await page.locator('#firepowerDemo').click();await page.waitForFunction(()=>Number(document.querySelector('#fxStatus')?.textContent?.match(/(\d+) marks/)?.[1])>0,{},{timeout:15000});const fire=await page.screenshot({path:'visual-review/firepower.jpg',type:'jpeg',quality:82});console.log('SKYFRONT_IMAGE_firepower='+fire.toString('base64'));console.log('SKYFRONT_FIREPOWER_CHECKS_PASSED');
  await page.locator('#lab').click();await page.locator('#armyLineup').click();await page.waitForFunction(()=>document.querySelector('#practiceNotice')?.textContent?.startsWith('ARMY LINEUP'),{},{timeout:10000});await page.waitForTimeout(600);await page.locator('#lab').click();await page.locator('#allUnitHealth').check();await page.locator('#close').click();await page.waitForTimeout(400);mkdirSync('visual-review',{recursive:true});const lineup=await page.screenshot({path:'visual-review/army-lineup.jpg',type:'jpeg',quality:82});console.log('SKYFRONT_IMAGE_army-lineup='+lineup.toString('base64'));console.log('SKYFRONT_ARMY_LINEUP_PASSED');await page.locator('#lab').click();await page.locator('#allUnitHealth').uncheck();await page.locator('#close').click();await page.waitForTimeout(350);await page.screenshot({path:'visual-review/army-clean.jpg',type:'jpeg',quality:82});
