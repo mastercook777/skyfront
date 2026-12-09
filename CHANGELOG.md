@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.22 — Forward Command
+- Producer accepts rebuilt army models, requests health bar placement fix. Compact camera-facing fixed-pixel health strips above units, left-anchored fill, separate shield line; hide full-health and falling units by default, LAB show-all toggle. Shared geometry, independent of hull heading.
+- Original procedural military HQ with armored command deck, hangar, roof defense and antenna; distinct A barracks, B motor pool gantry and C arsenal silos with ownership beacon; unified marked supply platforms for both teams and repair zone markings. Keep map anchors, navigation, capture, repair, production, damage and Vanguard unchanged. Static material batching and facility/health regression tests. Phone review pending.
+
 ## v0.1.21 — Army Rebuild
 - Start game-wide quality convergence; leave accepted Vanguard unchanged. Replace five placeholder army models with original procedural infantry pair, tracked MBT, long-barrel artillery, twin anti-air launcher and repair vehicle. Coherent chamfered hulls, team-color armor, role-specific details, cached geometry and rigid material batching for all combat, cargo and stock displays. Shared movement presentation, actual muzzle origins, independent turret/elevation, recoil, AA projectile and repair feedback for both teams. Unit stats, production, capture, AI and dispatch unchanged. Playground LAB five-role lineup and real-browser capture, rig/geometry tests; physical phone performance and full-match feel pending.
 

@@ -1,5 +1,7 @@
 import * as T from 'three';
-import {createUnitModel,disposeUnit,unitMuzzle,unitWeapon,unitBarHeight,updateUnitVisual,aimUnit} from './unit-art';
+import {createUnitModel,disposeUnit,unitMuzzle,unitWeapon,updateUnitVisual,aimUnit} from './unit-art';
+import {createUnitHealth} from './unit-health';
+import {createSupplyPad} from './facilities';
 import type {Combat} from './combat';
 import type {Territory} from './territory';
 import type {Match} from './match';
@@ -18,22 +20,17 @@ export type Pad={id:string;card:Card;x:number;z:number;post:string|null;root:T.G
 export type Soldier={card:Card;root:T.Group;hp:number;cd:number;lane:number;goalX:number;goalZ:number;heading:number;bar:T.Mesh;fall:number;nav:Navigator;shield:number;shieldTime:number};
 const team=new T.MeshStandardMaterial({color:0x409ec9,roughness:.72}),dark=new T.MeshStandardMaterial({color:0x293b45}),white=new T.MeshStandardMaterial({color:0xe5e5db}),green=new T.MeshStandardMaterial({color:0x70cda1});
 const orange=new T.MeshStandardMaterial({color:0xd77b45,roughness:.72});
-const barGeo=new T.BoxGeometry(1,.06,.2),barBg=new T.MeshBasicMaterial({color:0x263638}),barFg=new T.MeshBasicMaterial({color:0x7fe6bf});
 function box(g:T.Group,w:number,h:number,d:number,m:T.Material,x=0,y=0,z=0){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
 export function model(card:Card,enemy=false){return createUnitModel(card.id,enemy);}
-function dispose(g:T.Group){disposeUnit(g,barGeo);}
+function dispose(g:T.Group){disposeUnit(g);}
 const laneFor=(z:number)=>LANES.reduce((a,b)=>Math.abs(z-a)<=Math.abs(z-b)?a:b);
 export class Army {
  credits=160;income=6;capacity=3;queue:{card:Card;remaining:number}[]=[];ready:Card[]=[];cargo:Card[]=[];units:Soldier[]=[];private cargoModels:T.Group[]=[];pads:Pad[]=[];auto=new Set<Card['id']>(['infantry','tank']);autoCursor=0;autoDeploy=new Set<Card['id']>(['infantry','tank']);reserve=true;dispatchClock=3;dispatchCursor=0;autoDeployed=0;unitCap=24;dispatchInterval=3;loadProgress=0;loadingPad:Pad|null=null;nearPad:Pad|null=null;message='Choose a unit card to manufacture.';loaded=0;deployed=0;
  constructor(private scene:T.Scene,private plane:T.Group){
   for(const spec of [...homePads.map(h=>({...h,post:null})),...frontPads]){
    const card=deck.find(c=>c.id===spec.card)!;
-   const root=new T.Group();root.position.set(spec.x,.31,spec.z);
-   box(root,4.85,.14,4.85,dark,0,.04,0);
-   const plate=new T.Mesh(new T.BoxGeometry(4.5,.1,4.5),new T.MeshStandardMaterial({color:0x526a70,roughness:.8}));plate.position.y=.15;plate.receiveShadow=true;root.add(plate);
-   for(const x of [-1.95,1.95])for(const z of [-1.95,1.95])box(root,.45,.14,.45,white,x,.23,z);
-   const ring=new T.Mesh(new T.RingGeometry(2.05,2.2,40),new T.MeshBasicMaterial({color:0x829b97,side:T.DoubleSide,transparent:true,opacity:.85,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.23;root.add(ring);
-   const display=model(card);display.position.y=.23;display.scale.setScalar(.85);root.add(display);display.visible=false;const enemyDisplay=model(card,true);enemyDisplay.position.y=.23;enemyDisplay.scale.setScalar(.85);enemyDisplay.visible=false;root.add(enemyDisplay);
+   const {root,plate,ring}=createSupplyPad(card.id);root.position.set(spec.x,.31,spec.z);
+   const display=model(card);display.position.y=.24;display.scale.setScalar(.85);root.add(display);display.visible=false;const enemyDisplay=model(card,true);enemyDisplay.position.y=.24;enemyDisplay.scale.setScalar(.85);enemyDisplay.visible=false;root.add(enemyDisplay);
    scene.add(root);this.pads.push({id:(spec.post??'HQ')+'-'+card.id,card,x:spec.x,z:spec.z,post:spec.post,root,display,enemyDisplay,ring,plate,active:spec.post===null});
   }
  }
@@ -77,7 +74,7 @@ export class Army {
   this.deployed+=this.cargo.length;this.message='Squad deployed • '+(nearPost?'outpost support':'advance east');this.cargo=[];this.syncCargo();return true;
  }
  private addUnit(card:Card,root:T.Group,lane:number,goalX:number,fall:number,shield:boolean){
-  const bg=new T.Mesh(barGeo,barBg),bar=new T.Mesh(barGeo,barFg);bg.position.y=unitBarHeight(card.id);bg.scale.x=1.9;bar.position.y=unitBarHeight(card.id)+.05;bar.scale.x=1.8;root.add(bg,bar);this.scene.add(root);
+  const bar=createUnitHealth(root,card.id);this.scene.add(root);
   this.units.push({card,root,hp:card.hp,cd:.4,lane,goalX,goalZ:lane,heading:Math.PI/2,bar,fall,nav:navigator(),shield:shield?25:0,shieldTime:shield?5:0});
  }
  reinforceAt(x:number,z:number){if(this.total>=this.unitCap||!walkable(x,z))return false;const root=model(deck[0]);root.position.set(x,0,z);this.addUnit(deck[0],root,laneFor(z),4,0,false);return true;}
@@ -100,7 +97,7 @@ export class Army {
   this.dispatch(dt,territory,combat);
   for(const u of this.units){try{
    const p=u.root.position;u.shieldTime=Math.max(0,u.shieldTime-dt);if(!u.shieldTime)u.shield=0;const falling=u.fall>0;u.fall=Math.max(0,u.fall-dt*12);p.y=u.fall;if(falling&&u.fall===0)combat.fx.pulse(p,0xb5e9fa,3.5);if(u.fall>0)continue;
-   u.cd=Math.max(0,u.cd-dt);u.bar.scale.x=1.8*Math.max(0,u.hp/u.card.hp);
+   u.cd=Math.max(0,u.cd-dt);
    if(u.hp<=0)continue;
    const target=combat.nearest(p.x,p.z,u.card.range,u.card.id==='aa');
    let tx=u.goalX,tz=u.goalZ;

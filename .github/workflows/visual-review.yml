@@ -2,7 +2,7 @@ name: Vanguard visual review
 on:
   push:
     branches: [main]
-    paths: ['src/mech.ts', 'src/main.ts', 'src/gait.ts', 'src/stance.ts', 'scripts/visual-review.mjs', '.github/workflows/visual-review.yml']
+    paths: ['src/mech.ts', 'src/main.ts', 'src/gait.ts', 'src/stance.ts', 'src/facilities.ts', 'src/unit-health.ts', 'src/world.ts', 'src/army.ts', 'src/combat.ts', 'scripts/visual-review.mjs', '.github/workflows/visual-review.yml']
   workflow_dispatch:
 permissions:
   contents: read

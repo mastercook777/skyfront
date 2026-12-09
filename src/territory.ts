@@ -11,7 +11,7 @@ export class Territory{
  constructor(scene:T.Scene){
   for(const [i,z] of lanes.entries()){
    const ring=new T.Mesh(new T.RingGeometry(5.45,5.72,64),new T.MeshBasicMaterial({color:colors.neutral,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(POST_X,.19,z);
-   const flag=new T.Mesh(new T.BoxGeometry(1.15,.65,.12),new T.MeshStandardMaterial({color:colors.neutral,emissive:colors.neutral,emissiveIntensity:.16}));flag.position.set(POST_X+.6,4.1,z);
+   const flag=new T.Mesh(new T.BoxGeometry(.83,.24,.83),new T.MeshStandardMaterial({color:colors.neutral,emissive:colors.neutral,emissiveIntensity:.16}));flag.position.set(POST_X,4.02,z);
    const bg=new T.Mesh(new T.BoxGeometry(5,.09,.36),new T.MeshBasicMaterial({color:0x263839}));bg.position.set(POST_X, .21,z+6.1);
    const meter=new T.Mesh(new T.BoxGeometry(1,.1,.28),new T.MeshBasicMaterial({color:colors.neutral}));meter.position.set(POST_X,.28,z+6.1);
    scene.add(ring,flag,bg,meter);this.posts.push({name:sectors[i].name,title:sectors[i].title,z,owner:'neutral',progress:0,contested:false,threatened:false,orangeThreatened:false,supplyTime:0,ring,flag,meter});
