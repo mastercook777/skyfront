@@ -135,4 +135,3 @@ export function updateUnitVisual(root:T.Group,dt:number,grounded=true){
  r.aimed=false;
 }
 export function unitBarHeight(kind:UnitKind){return kind==='infantry'?1.65:kind==='artillery'?2.6:kind==='aa'?2.35:2.05;}
-export function unitWeapon(kind:UnitKind):'bullet'|'shell'|'artillery'|'aa'|'repair'{return kind==='tank'?'shell':kind==='infantry'?'bullet':kind;}
