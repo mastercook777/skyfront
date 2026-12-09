@@ -196,3 +196,11 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102
 .touch-layout #stick{background:radial-gradient(circle,#15343a66 0%,#18363f44 50%,#95d5d328 100%);border:1px solid #a4d3ce77;box-shadow:inset 0 0 0 5px #132d3940}
 .touch-layout #knob{background:radial-gradient(circle at 35% 30%,#d1e9e9c9,#719da4ba);border:1px solid #d3f7ef99;box-shadow:0 2px 8px #102a3788}
 @media(max-height:300px){.touch-layout:not(.practice) .actions{grid-template-rows:repeat(2,44px) 50px}.touch-layout:not(.practice) .actions button{height:44px;min-height:44px}.touch-layout:not(.practice) #transform{height:50px}.touch-layout #transform .hudIcon{width:50px;height:50px}.touch-layout #skillIcon .hudIcon{width:44px;height:44px}.touch-layout #cards .unitCard{height:44px;min-height:44px}.touch-layout #heroHud .heroHead .hudIcon{width:25px;height:25px}.touch-layout #heroHud button{min-height:28px}.touch-layout #heroHud button .hudIcon{width:20px;height:20px}}
+
+.touch-layout #mobileVitals .legacyLabel{display:none}
+.touch-layout #cards .unitCard .hudIcon{width:min(100%,48px);height:auto;aspect-ratio:1}
+.touch-layout #armyHud #armyDetails{min-width:32px}
+.touch-layout #heroHud #upgrade{grid-column:1/-1}
+.touch-layout #heroHud #upgrade:not(:disabled) .hudIcon{filter:drop-shadow(0 0 5px #ffe09a)}
+.touch-layout #frontline .baseOrange .hudIcon{filter:hue-rotate(178deg)}
+.touch-layout #startBattle span.hudIcon{margin-left:0}
