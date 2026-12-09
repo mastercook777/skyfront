@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.16 — Ace Livery
+- Producer approved improved cohesion, requested angular chest/shoulder tops, longer lower legs and blue/white/red with gold accents. Redistribute upper/lower links from 1.43/1.56 to 1.30/1.69 (same total height), reshape armor to match. Coherent chamfered planar torso, shoulder, thigh and shin shells with integrated accent bands, small procedural chest serial and red identification plates; blue/white/red/gold fighter matching, orange rival remains distinct. No external assets, changes to simulation or normal mech exhaust. Add ratio regression tests and verify real rendered views separately.
+
 ## v0.1.15 — Ace Proportions
 - Producer front view vs Dragonar model: compact chest and waist, coherent shoulder shells, longer antennae, long powerful legs and neutral fists. Replace overlapping chest/shoulder/leg facets with contoured closed lofts and integrated color regions, unified chest inlay, articulated hip skirts, fuller thighs and aft calves. Upper/lower links 1.43/1.56 (+11% total), recalculate gait hip height, compact torso/shoulder/neck landmarks; keep speed and step timing. Longer swept aerials, toe-out idle and neutral inward palms; weapon hand releases for aim/slash. Inspection camera adjusted for height. Pure procedural, no gameplay or exhaust changes. CI and visual review separately verified.
 

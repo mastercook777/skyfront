@@ -2,7 +2,7 @@ import * as T from 'three';
 import {legPose,hipHeight,gaitProfile,strideRatio,LEG_UPPER,LEG_LOWER} from './gait';
 import {stancePose,armPose,recoilPose,slashPose,riflePose,rifleBlend,blendAngle} from './stance';
 const mat=(color:number,metalness=.22,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
-const blue=mat(0x277eae),orange=mat(0xb9603b),ivory=mat(0xe2e7e5),dark=mat(0x283640,.35),steel=mat(0x65727c,.5,.43),gold=mat(0xd6a658,.3),glass=mat(0x193745,.5,.23),panelShade=mat(0xaebdc5,.26,.52),innerFrame=mat(0x34434c,.44,.48);
+const blue=mat(0x205dab),orange=mat(0xb9603b),ivory=mat(0xe2e7e5),dark=mat(0x283640,.35),steel=mat(0x65727c,.5,.43),gold=mat(0xd6a658,.3),glass=mat(0x193745,.5,.23),red=mat(0xc9323d,.24,.48),rivalTrim=mat(0x81503b,.3,.53),panelShade=mat(0xaebdc5,.26,.52),innerFrame=mat(0x34434c,.44,.48);
 const blueEye=new T.MeshBasicMaterial({color:0x9defff}),orangeEye=new T.MeshBasicMaterial({color:0xffd088}),bladeBlue=new T.MeshBasicMaterial({color:0xc7f8ff}),bladeOrange=new T.MeshBasicMaterial({color:0xffc38b});
 function mesh(parent:T.Group,g:T.BufferGeometry,m:T.Material,x=0,y=0,z=0){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
 function b(parent:T.Group,w:number,h:number,d:number,m:T.Material,x=0,y=0,z=0){return mesh(parent,new T.BoxGeometry(w,h,d),m,x,y,z);}
@@ -18,16 +18,21 @@ function shell(parent:T.Group,rows:number[][],m:T.Material,x=0,y=0,z=0){
 // Continuous contoured armor: closed cross-section loft, shared normals across the
 // curved skin, separate cap normals, integrated color regions (no overlapping shards).
 // Rows: height, half width, half depth, fore/aft center, optional lateral center.
-function contour(parent:T.Group,rows:number[][],primary:T.Material,accent:T.Material=primary,paint:(x:number,z:number,y:number)=>boolean=()=>false,x=0,y=0,z=0){
- const n=16,vertices:number[]=[],base:number[]=[],stripe:number[]=[];
+function contour(parent:T.Group,rows:number[][],primary:T.Material,accent:T.Material=primary,paint:(x:number,z:number,y:number)=>boolean|number=()=>false,x=0,y=0,z=0,hard=false,detail:T.Material=accent){
  const curve=(v:number)=>Math.sign(v)*Math.pow(Math.abs(v),.78);
- for(const [h,w,d,cz,cx=0] of rows)for(let i=0;i<n;i++){const a=i*2*Math.PI/n;vertices.push(cx+w*curve(Math.sin(a)),h,cz+d*curve(Math.cos(a)));}
- for(let r=0;r<rows.length-1;r++)for(let i=0;i<n;i++){const a=r*n+i,b=r*n+(i+1)%n,c=a+n,d=b+n,angle=(i+.5)*2*Math.PI/n;
-  const dst=paint(Math.sin(angle),Math.cos(angle),(rows[r][0]+rows[r+1][0])*.5)?stripe:base;dst.push(a,b,c,b,d,c);}
- for(const end of [0,rows.length-1]){const start=vertices.length/3;for(let i=0;i<n;i++)vertices.push(...vertices.slice((end*n+i)*3,(end*n+i)*3+3));for(let i=1;i<n-1;i++)if(end===0)base.push(start,start+i+1,start+i);else base.push(start,start+i,start+i+1);}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex([...base,...stripe]);g.computeVertexNormals();
- g.addGroup(0,base.length,0);if(stripe.length)g.addGroup(base.length,stripe.length,1);
- const o=new T.Mesh(g,[primary,accent]);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;
+ const ring=hard?[[-.70,1],[.70,1],[1,.70],[1,-.70],[.70,-1],[-.70,-1],[-1,-.70],[-1,.70]]:Array.from({length:16},(_,i)=>[curve(Math.sin(i*Math.PI/8)),curve(Math.cos(i*Math.PI/8))]);
+ const n=ring.length,vertices:number[]=[],groups:number[][]=[[],[],[]];
+ for(const [h,w,d,cz,cx=0] of rows)for(const [rx,rz] of ring)vertices.push(cx+w*rx,h,cz+d*rz);
+ for(let r=0;r<rows.length-1;r++)for(let i=0;i<n;i++){
+  const a=r*n+i,b=r*n+(i+1)%n,c=a+n,d=b+n,[rx,rz]=ring[i],[nx,nz]=ring[(i+1)%n];
+  const region=paint((rx+nx)*.5,(rz+nz)*.5,(rows[r][0]+rows[r+1][0])*.5);
+  groups[region===2?2:region?1:0].push(a,b,c,b,d,c);
+ }
+ for(const end of [0,rows.length-1]){const start=vertices.length/3;for(let i=0;i<n;i++)vertices.push(...vertices.slice((end*n+i)*3,(end*n+i)*3+3));for(let i=1;i<n-1;i++)if(end===0)groups[0].push(start,start+i+1,start+i);else groups[0].push(start,start+i,start+i+1);}
+ let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(groups.flat());
+ let offset=0;for(let i=0;i<groups.length;i++){if(groups[i].length)g.addGroup(offset,groups[i].length,i);offset+=groups[i].length;}
+ if(hard){const flat=g.toNonIndexed();g.dispose();g=flat;}g.computeVertexNormals();
+ const o=new T.Mesh(g,[primary,accent,detail]);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;
 }
 function cylinder(parent:T.Group,r:number,h:number,m:T.Material,x:number,y:number,z:number){return mesh(parent,new T.CylinderGeometry(r,r,h,10),m,x,y,z);}
 function visorPlate(parent:T.Group,pts:number[][],depth:number,m:T.Material,z:number){
@@ -96,11 +101,11 @@ function rifle(parent:T.Group,team:T.Material){
  return g;
 }
 export function createMech(enemy=false){
- const team=enemy?orange:blue,eye=enemy?orangeEye:blueEye;
+ const team=enemy?orange:blue,eye=enemy?orangeEye:blueEye,signal=enemy?rivalTrim:red;
  const root=new T.Group(),pelvis=pivot(root,0,LEG_UPPER+LEG_LOWER+ .185,0),body=pivot(pelvis);
  // Compact pelvis with actual hip-joint separation, articulated skirt plates.
  contour(pelvis,[[-.22,.30,.30,0],[-.04,.48,.36,0],[.16,.41,.32,0]],dark);
- contour(pelvis,[[-.31,.115,.09,.29],[-.17,.16,.12,.32],[.09,.21,.13,.30],[.18,.18,.10,.27]],ivory);
+ contour(pelvis,[[-.25,.115,.09,.29],[-.13,.16,.12,.32],[.09,.21,.13,.30],[.18,.18,.10,.27]],ivory,signal,(x,z,y)=>z>.7&&y>.05,0,0,0,true);
  for(const s of [-1,1]){
   const skirt=contour(pelvis,[[-.20,.13,.13,.01],[-.04,.19,.16,.01],[.18,.155,.12,-.03]],ivory,team,(x,z)=>s*x>.8,s*.39,-.015,.22);
   skirt.rotation.z=s*.13;
@@ -108,18 +113,23 @@ export function createMech(enemy=false){
  // Narrow abdominal column, distinct collar, and a single coherent thorax shell.
  contour(body,[[.03,.31,.29,0],[.18,.34,.32,.01],[.36,.32,.31,0],[.43,.35,.33,-.01]],innerFrame);
  contour(body,[[.085,.22,.09,.275],[.20,.28,.11,.285],[.36,.26,.09,.275]],ivory);
- contour(body,[[.36,.32,.30,-.025],[.49,.47,.37,0],[.76,.61,.41,.025],[1.05,.62,.39,.005],[1.22,.46,.31,-.045],[1.30,.29,.25,-.045]],ivory);
- contour(body,[[1.18,.24,.22,-.02],[1.30,.28,.25,-.035],[1.36,.19,.18,-.03]],innerFrame);
+ // Broad planar chest with chamfered shoulders and distinct collar, rather than a rounded barrel.
+ contour(body,[[.36,.32,.30,-.025],[.50,.48,.365,0],[.76,.60,.405,.018],[1.10,.62,.39,.005],[1.23,.52,.31,-.025],[1.30,.30,.25,-.045]],ivory,team,(x,z,y)=>y>1.10&&z>.4&&Math.abs(x)>.5,0,0,0,true);
+ contour(body,[[1.18,.24,.22,-.02],[1.30,.28,.25,-.035],[1.36,.19,.18,-.03]],innerFrame,innerFrame,()=>false,0,0,0,true);
  // One unified chest inlay with two intentional intake apertures. Flat planes
  // remain clear at phone zoom; no stacks of intersecting triangular overlays.
- visorPlate(body,[[-.48,1.055],[-.28,1.13],[.28,1.13],[.48,1.055],[.43,.79],[.22,.62],[0,.58],[-.22,.62],[-.43,.79]],.036,dark,.408);
+ visorPlate(body,[[-.50,1.055],[-.31,1.13],[.31,1.13],[.50,1.055],[.43,.80],[.20,.65],[0,.625],[-.20,.65],[-.43,.80]],.036,team,.408);
  for(const s of [-1,1]){
   const mirrored=(pts:number[][])=>{const q=pts.map(([x,y])=>[s*x,y]);return s<0?q.reverse():q;};
-  visorPlate(body,mirrored([[.055,1.04],[.22,1.075],[.425,1.005],[.385,.815],[.12,.745],[.055,.82]]),.032,team,.442);
+  visorPlate(body,mirrored([[.065,1.02],[.22,1.065],[.425,1.005],[.385,.815],[.12,.765],[.065,.84]]),.032,dark,.442);
   visorPlate(body,mirrored([[.12,.975],[.385,.982],[.35,.87],[.13,.825]]),.018,glass,.473);
   visorPlate(body,mirrored([[.145,.949],[.354,.956],[.325,.91],[.153,.865]]),.015,gold,.489);
  }
- visorPlate(body,[[-.065,1.13],[.065,1.13],[.095,.84],[0,.72],[-.095,.84]],.029,ivory,.465);
+ visorPlate(body,[[-.075,1.14],[.075,1.14],[.09,.90],[0,.855],[-.09,.90]],.028,signal,.465);
+ visorPlate(body,[[-.055,.84],[.055,.84],[.075,.745],[0,.69],[-.075,.745]],.022,ivory,.465);
+ // Stencilled original ace identifier, generated from tiny line segments on the chest inlay.
+ const mark=(x:number,y:number,w:number,h:number)=>{const q=b(body,w,h,.006,ivory,x,y,.451);q.castShadow=false;};
+ for(const yy of [.796,.752])mark(-.23,yy,.035,.008);for(const xx of [-.247,-.213])mark(xx,.774,.008,.046);mark(-.177,.774,.008,.05);mark(-.185,.794,.019,.008);
  const head=headRig(body,team,eye);
  const legs:T.Group[]=[],knees:T.Group[]=[],feet:T.Group[]=[],arms:T.Group[]=[],elbows:T.Group[]=[],hands:T.Group[]=[],wings:T.Group[]=[],runJets:T.Mesh[]=[],legJets:T.Mesh[]=[];
  const jetGeo=new T.ConeGeometry(.16,1.0,8),jetMat=new T.MeshBasicMaterial({color:enemy?0xffbe80:0xa0eaff,transparent:true,opacity:.73,depthWrite:false});
@@ -128,24 +138,24 @@ export function createMech(enemy=false){
   cylinder(hip,.22,.30,steel,0,-.15,0).rotation.z=Math.PI/2;
   // Fuller upper thigh, tapering to an exposed knee bearing. Color belongs
   // to the surface, not a rectangular plate floating over the armor.
-  contour(hip,[[-1.29,.18,.205,.005],[-1.12,.22,.24,.015],[-.82,.31,.32,.035],[-.48,.36,.34,.025],[-.22,.31,.29,-.015],[-.12,.24,.23,-.02]],ivory,team,(x,z,y)=>s*x>.72&&z>.0&&y<-.24&&y> -1.13);
-  contour(hip,[[-1.16,.12,.10,-.20],[-.72,.19,.14,-.26],[-.30,.14,.10,-.24]],steel);
+  contour(hip,[[-1.17,.18,.205,.005],[-1.02,.225,.24,.015],[-.72,.295,.31,.035],[-.40,.325,.32,.025],[-.19,.295,.28,-.015],[-.11,.24,.23,-.02]],ivory,team,(x,z,y)=>s*x>.55&&z>.1&&y<-.19&&y> -1.02,0,0,0,true);
+  contour(hip,[[-1.05,.12,.10,-.20],[-.66,.19,.14,-.26],[-.27,.14,.10,-.24]],steel);
   const knee=pivot(hip,0,-LEG_UPPER,0);knees.push(knee);
   cylinder(knee,.23,.32,dark,0,.02,0).rotation.z=Math.PI/2;
   // Calf grows outward behind the knee, then resolves into the ankle.
   // One continuous primary shell gives a strong mechanical-muscle silhouette.
-  contour(knee,[[-1.39,.205,.245,-.005],[-1.18,.265,.30,-.025],[-.91,.37,.41,-.085,s*.04],[-.62,.41,.43,-.095,s*.055],[-.35,.32,.33,-.035,s*.025],[-.16,.22,.23,.02]],ivory,team,(x,z,y)=>y>-.94&&y<-.32&&s*x>.70&&z>-.55);
-  contour(knee,[[-.29,.13,.09,.02],[-.13,.20,.15,.035],[.10,.235,.17,.025],[.26,.13,.085,-.02]],ivory,team,(x,z,y)=>z>.8&&y<-.10,0,-.015,.25);
+  contour(knee,[[-1.53,.205,.245,-.005],[-1.34,.26,.30,-.025],[-1.08,.31,.37,-.065,s*.025],[-.68,.37,.415,-.085,s*.04],[-.42,.35,.37,-.045,s*.035],[-.33,.30,.32,-.025,s*.025],[-.18,.22,.23,.02]],ivory,team,(x,z,y)=>s*x>.55&&z>-.7?(y>-.42&&y<-.33?2:y<-.42&&y>-1.34?1:0):0,0,0,0,true,signal);
+  contour(knee,[[-.30,.12,.09,.02],[-.12,.20,.15,.035],[.09,.225,.17,.025],[.24,.13,.085,-.02]],ivory,team,(x,z,y)=>z>.7&&y<-.10,0,-.015,.25,true);
   // Large aft propulsion pod with a recognizable dark nozzle throat.
-  contour(knee,[[-1.28,.20,.19,-.025],[-.96,.28,.24,-.04],[-.58,.31,.28,.005],[-.32,.17,.15,.045]],dark,steel,(x,z)=>z<-.80,0,0,-.31);
-  contour(knee,[[-1.20,.15,.13,0],[-.91,.24,.16,-.01],[-.56,.27,.17,-.015],[-.38,.13,.09,.03]],ivory,team,(x,z,y)=>s*x>.72&&y>-.96&&y<-.56,s*.245,0,-.31);
-  const calfPort=pivot(knee,0,-1.12,-.64);calfPort.rotation.x=-Math.PI*.18;
+  contour(knee,[[-1.41,.20,.19,-.025],[-1.08,.28,.24,-.04],[-.64,.31,.28,.005],[-.35,.17,.15,.045]],dark,steel,(x,z)=>z<-.80,0,0,-.31);
+  contour(knee,[[-1.33,.15,.13,0],[-1.02,.24,.16,-.01],[-.61,.27,.17,-.015],[-.43,.13,.09,.03]],ivory,team,(x,z,y)=>s*x>.55&&y>-1.05&&y<-.61,s*.245,0,-.31,true);
+  const calfPort=pivot(knee,0,-1.25,-.64);calfPort.rotation.x=-Math.PI*.18;
   const nozzle=mesh(calfPort,new T.CylinderGeometry(.22,.18,.22,16,1,true),steel);nozzle.rotation.x=-Math.PI/2;
   const throat=mesh(calfPort,new T.CircleGeometry(.183,16),dark,0,0,-.116);throat.rotation.y=Math.PI;
   const inner=mesh(calfPort,new T.RingGeometry(.085,.143,16),eye,0,0,-.121);inner.rotation.y=Math.PI;
   const legJet=mesh(calfPort,jetGeo,jetMat,0,0,-.62);legJet.rotation.x=-Math.PI/2;legJet.castShadow=false;legJet.receiveShadow=false;legJet.visible=false;legJets.push(legJet);
   // Secondary attitude-control port on the outer ankle.
-  const sidePort=cylinder(knee,.087,.12,steel,s*.26,-1.28,-.18);sidePort.rotation.z=Math.PI/2;
+  const sidePort=cylinder(knee,.087,.12,steel,s*.26,-1.41,-.18);sidePort.rotation.z=Math.PI/2;
   const foot=pivot(knee,0,-LEG_LOWER,0);feet.push(foot);
   shell(foot,[[-.21,.29,.52,.15],[-.10,.31,.53,.15],[.02,.29,.49,.15],[.14,.19,.28,.04]],dark);
   contour(foot,[[-.09,.27,.40,.23],[.045,.26,.36,.22],[.17,.17,.22,.13]],ivory);
@@ -154,13 +164,14 @@ export function createMech(enemy=false){
   cylinder(shoulder,.23,.31,steel,s*.035,-.03,0).rotation.z=Math.PI/2;
   // Large, swept, coherent shoulder armor with integrated outer color cap.
   // Taller in the outer shoulder and tapered toward the arm, no floating decals.
-  const pauldron=contour(shoulder,[[-.30,.20,.26,.02,s*.045],[-.16,.33,.36,.005,s*.095],[.10,.37,.35,-.045,s*.115],[.30,.29,.29,-.085,s*.12],[.42,.15,.17,-.12,s*.15]],ivory,team,(x,z,y)=>s*x>.56&&y>-.17);
+  const pauldron=contour(shoulder,[[-.29,.20,.25,.02,s*.045],[-.15,.33,.34,.005,s*.085],[-.07,.36,.35,-.01,s*.10],[.22,.37,.33,-.05,s*.12],[.34,.30,.26,-.09,s*.13],[.40,.24,.22,-.10,s*.14]],ivory,team,(x,z,y)=>s*x>.55?(y>-.15&&y<-.07?2:y>-.07?1:0):0,0,0,0,true,signal);
   pauldron.rotation.z=-s*.13;
   shell(shoulder,[[-.79,.19,.21,0],[-.29,.23,.24,0]],ivory,s*.09,0,0);
   const elbow=pivot(shoulder,s*.09,-.83,0);elbows.push(elbow);
   cylinder(elbow,.18,.27,steel,0,0,0).rotation.z=Math.PI/2;
   shell(elbow,[[-.76,.17,.19,.015],[-.57,.22,.24,.02],[-.34,.25,.25,.02],[-.12,.21,.22,0]],ivory);
   shell(elbow,[[-.54,.09,.26,0],[-.19,.12,.28,0]],team,s*.20,0,0);
+ const cuff=contour(elbow,[[-.73,.185,.195,.01],[-.68,.195,.205,.01]],signal,signal,()=>false,0,0,0,true);
   shell(elbow,[[-.64,.035,.13,0],[-.37,.068,.18,-.01],[-.18,.045,.11,0]],steel,s*.235,0,-.025);
   const wrist=pivot(elbow,0,-.81,0);hands.push(handRig(wrist,s));
   const wing=pivot(body,s*.57,1.10,-.50);wings.push(wing);

@@ -8,3 +8,5 @@ describe('distance driven mech gait',()=>{
 });
 
 it('uses longer legs without lowering the standing pose',()=>{expect(LEG_UPPER+LEG_LOWER).toBeGreaterThan(2.65);expect(hipHeight(0,0)).toBeGreaterThan(2.8);});
+
+it('keeps the lower leg visibly longer without increasing total chassis height',()=>{expect(LEG_LOWER/LEG_UPPER).toBeGreaterThan(1.25);expect(LEG_UPPER+LEG_LOWER).toBeCloseTo(2.99);});
