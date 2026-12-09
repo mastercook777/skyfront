@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {groupGoal,groupSpeed,openingDelay} from './formation';
 import {fronts,frontGoal,captureAdvance,openSpawn} from './frontline';
-import {createUnitModel,disposeUnit,unitMuzzle,unitWeapon,updateUnitVisual,aimUnit} from './unit-art';
+import {createUnitModel,disposeUnit,unitMuzzle,updateUnitVisual,aimUnit} from './unit-art';
 import {createUnitHealth} from './unit-health';
 import {createSupplyPad} from './facilities';
 import type {Combat} from './combat';
@@ -11,11 +11,11 @@ import {dispatchPoint,dispatchable,selectPost} from './logistics';
 import {homePads,frontPads,isWater,POST_X,HQ_X,LANES,LIMIT_X,LIMIT_Z,walkable,safeStep,navigator,waypoint,type Navigator} from './map';
 
 export const deck=[
- {id:'infantry',name:'Infantry',icon:'INF',cost:40,time:2,hp:35,speed:5,range:7,damage:5,interval:.65,slots:1,desc:'Fast light squad'},
- {id:'tank',name:'Tank',icon:'TNK',cost:80,time:3.5,hp:100,speed:3.4,range:11,damage:15,interval:1.1,slots:1,desc:'Armored frontline'},
- {id:'artillery',name:'Artillery',icon:'ART',cost:120,time:5,hp:55,speed:2.6,range:18,damage:25,interval:2.1,slots:1,desc:'Long-range fire'},
- {id:'aa',name:'Anti-air',icon:'AA',cost:100,time:4,hp:70,speed:3.6,range:10,damage:7,interval:.9,slots:1,desc:'Targets airborne rival as well'},
- {id:'repair',name:'Repair',icon:'REP',cost:60,time:3,hp:65,speed:3.5,range:8,damage:0,interval:.7,slots:1,desc:'Heals nearby allied troops'}
+ {id:'infantry',weapon:'serviceRifle',name:'Infantry',icon:'INF',cost:40,time:2,hp:35,speed:5,range:7,damage:5,interval:.65,slots:1,desc:'Fast light squad'},
+ {id:'tank',weapon:'battleCannon',name:'Tank',icon:'TNK',cost:80,time:3.5,hp:100,speed:3.4,range:11,damage:15,interval:1.1,slots:1,desc:'Armored frontline'},
+ {id:'artillery',weapon:'howitzer',name:'Artillery',icon:'ART',cost:120,time:5,hp:55,speed:2.6,range:18,damage:25,interval:2.1,slots:1,desc:'Long-range fire'},
+ {id:'aa',weapon:'rapidAACannon',name:'Anti-air',icon:'AA',cost:100,time:4,hp:70,speed:3.6,range:10,damage:7,interval:.9,slots:1,desc:'Targets airborne rival as well'},
+ {id:'repair',weapon:'repairEmitter',name:'Repair',icon:'REP',cost:60,time:3,hp:65,speed:3.5,range:8,damage:0,interval:.7,slots:1,desc:'Heals nearby allied troops'}
 ] as const;
 export type Card=typeof deck[number];
 export type Pad={id:string;card:Card;x:number;z:number;post:string|null;root:T.Group;display:T.Group;enemyDisplay:T.Group;ring:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>;plate:T.Mesh<T.BoxGeometry,T.MeshStandardMaterial>;active:boolean;};
@@ -107,13 +107,13 @@ export class Army {
    const line=lines.find(f=>f.lane===laneFor(u.lane))!;const order=frontGoal(u,line,1);let tx=order.x,tz=order.z;
    if(u.card.id==='repair'){
     const ally=this.units.filter(a=>a!==u&&a.hp>0&&a.fall===0&&a.hp<a.card.hp&&Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<u.card.range).sort((a,b)=>a.hp/a.card.hp-b.hp/b.card.hp)[0];
-    if(ally){const aim=ally.root.position.clone().add(new T.Vector3(0,1,0));aimUnit(u.root,aim);if(u.cd===0){ally.hp=Math.min(ally.card.hp,ally.hp+8);u.cd=u.card.interval;combat.shot(unitMuzzle(u.root,aim),aim,false,'repair');}continue;}
+    if(ally){const aim=ally.root.position.clone().add(new T.Vector3(0,1,0));aimUnit(u.root,aim);if(u.cd===0){ally.hp=Math.min(ally.card.hp,ally.hp+8);u.cd=u.card.interval;combat.fireWeapon(unitMuzzle(u.root,aim),aim,false,u.card.weapon);}continue;}
    }else if(target){
     const q=target.root.position;u.heading=Math.atan2(q.x-p.x,q.z-p.z);u.root.rotation.y=u.heading;const aim=q.clone().add(new T.Vector3(0,'hero' in target&&!target.ground?0:1,0));aimUnit(u.root,aim);
-    if(u.cd===0){u.cd=u.card.interval/(aura&&Math.hypot(x-p.x,z-p.z)<12?1.15:1);combat.shot(unitMuzzle(u.root,aim),aim,false,unitWeapon(u.card.id));combat.damageEnemy(target,u.card.id==='aa'&&'hero' in target&&!target.ground?u.card.damage*2:u.card.damage);}
+    if(u.cd===0){u.cd=u.card.interval/(aura&&Math.hypot(x-p.x,z-p.z)<12?1.15:1);combat.fireWeapon(unitMuzzle(u.root,aim),aim,false,u.card.weapon);combat.damageEnemy(target,u.card.id==='aa'&&'hero' in target&&!target.ground?u.card.damage*2:u.card.damage);}
     if(!captureAdvance(u,line,Math.hypot(q.x-p.x,q.z-p.z)))continue;
    }
-   if(match&&u.card.damage>0&&Math.hypot(p.x-HQ_X,p.z)<u.card.range+3){const aim=new T.Vector3(HQ_X,2,0);aimUnit(u.root,aim);if(u.cd===0){u.cd=u.card.interval;combat.shot(unitMuzzle(u.root,aim),aim,false,unitWeapon(u.card.id));match.damage('orange',u.card.damage);}continue;}
+   if(match&&u.card.damage>0&&Math.hypot(p.x-HQ_X,p.z)<u.card.range+3){const aim=new T.Vector3(HQ_X,2,0);aimUnit(u.root,aim);if(u.cd===0){u.cd=u.card.interval;combat.fireWeapon(unitMuzzle(u.root,aim),aim,false,u.card.weapon);match.damage('orange',u.card.damage);}continue;}
    const formation=order.guard?order:groupGoal(u,this.units,1,tx,tz,order.assault,walkable);tx=formation.x;tz=formation.z;
    // Route west-bank units to a bridge before advancing east.
    const wp=waypoint(u.nav,p.x,p.z,tx,tz,dt);if(!wp)continue;tx=wp.x;tz=wp.z;
