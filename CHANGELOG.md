@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.26 — Audio Hotfix
+- Retry Web Audio activation on trusted touchend/pointerup/click/keydown, prime iOS context, handle interrupted state and optional playback audio session. Add Lab test chirp, state diagnostics and higher default volume; strengthen midrange engine and weapon transients for phone speakers. Actual iOS audibility requires physical listening confirmation.
+
 ## v0.1.25 — Combined Arms
 - Procedural Web Audio: weapon shots, impacts, missiles, saber, transformation, airlift, capture and variable flight engine; distance attenuation, stereo pan, low-pass, voice cap, compressor and Lab mute/volume. Unlock after interaction; no external assets.
 - Both teams use lane-based role slots, support depth, nearby column pace matching, complementary dispatch and staggered first shots. Bounded movement dust follows actual displacement. Existing costs, damage, sustained cadence, cap and supply retained. LAB seeded combined arms skirmish.
