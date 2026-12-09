@@ -10,12 +10,12 @@ export function selectPost(posts:Post[],side:Side,forces:{lane:number;card?:Card
  const score=(p:Post)=>{const local=forces.filter(u=>nearestLane(u.lane)===p.z&&(u.hp??1)>0);const same=local.filter(u=>u.card?.id===card.id).length;const front=local.filter(u=>u.card?.id==='infantry'||u.card?.id==='tank').length;const support=card.id==='artillery'||card.id==='aa'||card.id==='repair';const complement=card.id==='tank'?local.some(u=>u.card?.id==='infantry'):card.id==='infantry'?local.some(u=>u.card?.id==='tank'):front>0;const pressure=opponents.filter(u=>u.hp>0&&u.fall===0&&Math.abs(u.root.position.z-p.z)<10&&Math.abs(u.root.position.x)<20).length;const threatened=p.owner===side&&(side==='blue'?p.threatened:p.orangeThreatened);const relief=(threatened||pressure>0)&&local.length<pressure+2?Math.min(3.8,pressure*.7+(threatened?1.8:0)):0;return (p.owner===side?(card.id==='infantry'?7:2):p.owner==='neutral'?0:1)+local.length*(support?.6:1.1)+same*1.35-(complement?(support?3.4:2.3):0)-relief;};
  return [...posts].sort((a,b)=>score(a)-score(b))[0];
 }
-export function dispatchPoint(card:Card,side:Side,territory:Territory,lane:number){
+export function dispatchPoints(card:Card,side:Side,territory:Territory,lane:number){
  const dir=side==='blue'?1:-1;
  const candidates=supplies(side,territory).filter(p=>p.card===card.id);
- const p=candidates.sort((a,b)=>Math.hypot(a.x+dir*3.8,a.z-lane)-Math.hypot(b.x+dir*3.8,b.z-lane))[0];
- if(!p)return null;
- const points=[{x:p.x+dir*3,z:p.z},{x:p.x,z:p.z+3},{x:p.x,z:p.z-3},{x:p.x,z:p.z},{x:-dir*(HQ_X-12),z:0}];
- return points.find(q=>walkable(q.x,q.z))??null;
+ const ordered=candidates.sort((a,b)=>Math.hypot(a.x+dir*3.8,a.z-lane)-Math.hypot(b.x+dir*3.8,b.z-lane));
+ return ordered.flatMap(p=>[{x:p.x+dir*3,z:p.z},{x:p.x,z:p.z+3},{x:p.x,z:p.z-3},{x:p.x,z:p.z}]).concat([{x:-dir*(HQ_X-12),z:0}]).filter(q=>walkable(q.x,q.z));
 }
+export function dispatchPoint(card:Card,side:Side,territory:Territory,lane:number){return dispatchPoints(card,side,territory,lane)[0]??null;}
+export function dispatchSpawn(card:Card,side:Side,territory:Territory,lane:number,find:(p:{x:number;z:number})=>{x:number;z:number}|null){for(const p of dispatchPoints(card,side,territory,lane)){const open=find(p);if(open)return open;}return null;}
 export function dispatchable(stock:number,reserve:boolean){return stock>(reserve?1:0);}
