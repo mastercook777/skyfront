@@ -15,7 +15,8 @@ export function dressWarfield(scene:T.Scene){
  for(const z of LANES){
   for(let i=0;i<74;i++){const x=-HQ_X+rand()*HQ_X*2;if(CHANNELS.some(c=>Math.abs(x-c)<4.5)||Math.abs(x)<5.5)continue;const side=rand()<.5?-1:1;verges.push({x,y:.045,z:z+side*(2.0+rand()*.65),w:.6+rand()*2.1,h:.021,d:.35+rand()*.65,angle:rand()*.4-.2});wear.push({x,y:.096,z:z+side*(.65+rand()*.35),w:.3+rand()*2.3,h:.009,d:.10+rand()*.20,angle:(rand()-.5)*.09});}
 
-  for(let x=-HQ_X+9;x<HQ_X-8;x+=4){if(Math.abs(x)<5||CHANNELS.some(c=>Math.abs(x-c)<5))continue;markings.push({x,y:.105,z,w:1.5,h:.022,d:.09});}
+  for(let x=-HQ_X+9;x<HQ_X-8;x+=4){if(Math.abs(x)<5||CHANNELS.some(c=>Math.abs(x-c)<5))continue;markings.push({x,y:.105,z,w:1.5,h:.022,d:.09});for(const s of [-1,1])markings.push({x,y:.096,z:z+s*1.64,w:3.15,h:.012,d:.065});}
+  for(let x=-HQ_X+10;x<HQ_X-9;x+=8){if(Math.abs(x)<6||CHANNELS.some(c=>Math.abs(x-c)<5))continue;dark.push({x,y:.092,z,w:.055,h:.012,d:3.2});}
   for(const x of CHANNELS){for(const s of [-1,1]){
    asphalt.push({x:x+s*4.6,y:.068,z,w:2.3,h:.06,d:4.0});
    for(const side of [-1,1]){concrete.push({x:x+s*4.3,y:.11,z:z+side*2.9,w:1.2,h:.15,d:.8});lights.push({x:x+s*3.8,y:.71,z:z+side*2.25,w:.22,h:.07,d:.27});}
@@ -26,6 +27,10 @@ export function dressWarfield(scene:T.Scene){
  for(const side of [-1,1]){
   const team=side<0?blue:orange;
   for(const z of [-7,7])for(let i=0;i<5;i++){const x=side*(HQ_X-3+i*.8);dark.push({x,y:.39,z,w:.16,h:.07,d:1.5});}
+  // Flush apron lane lines, numbered-looking bay dividers and maintenance seams.
+  for(const z of [-8.7,-5.8,5.8,8.7]){markings.push({x:side*(HQ_X-5.8),y:.116,z,w:6.8,h:.014,d:.09});}
+  for(const x of [HQ_X-9,HQ_X-6,HQ_X-3]){dark.push({x:side*x,y:.113,z:0,w:.055,h:.012,d:17.8});}
+  for(const z of [-8,8])for(let i=0;i<5;i++)team.push({x:side*(HQ_X-8.4+i*.48),y:.123,z,w:.22,h:.018,d:.52,angle:side*.47});
   for(const z of [-11,11]){asphalt.push({x:side*(HQ_X-2),y:.065,z,w:8,h:.05,d:4.6});for(let i=0;i<3;i++){const x=side*(HQ_X-4+i*1.7);concrete.push({x,y:.21,z,w:1.4,h:.32,d:2.5});team.push({x,y:.39,z,w:1.15,h:.10,d:2.1});dark.push({x,y:.47,z,w:.16,h:.08,d:1.9});}}
  }
  // Broken olive forest floor, matching the vehicle-only off-road penalty.
@@ -44,5 +49,5 @@ export function dressWarfield(scene:T.Scene){
   const edge=Math.sign(s.z);concrete.push({x:s.x,y:.039,z:s.z-edge*(s.d/2+.72),w:s.w+1.3,h:.065,d:.64});
   for(let j=0;j<3;j++)markings.push({x:s.x+(j-1)*.85,y:.079,z:s.z-edge*(s.d/2+1.12),w:.07,h:.014,d:.65});
  }
- batch(scene,verges,0xa6a38a,false,true);batch(scene,wear,0x777e75,false,true);batch(scene,patches,0x7c906f,false,true);batch(scene,asphalt,0x84908a);batch(scene,concrete,0x969e98);batch(scene,dark,0x445058);batch(scene,sand,0xa5a18b);batch(scene,blue,0x478cac);batch(scene,orange,0xaf754d);batch(scene,markings,0xd7d2b6);batch(scene,lights,0xe8c279);
+ batch(scene,verges,0x92927b,false,true);batch(scene,wear,0x626d67,false,true);batch(scene,patches,0x788b6e,false,true);batch(scene,asphalt,0x727d79);batch(scene,concrete,0x969e98);batch(scene,dark,0x445058);batch(scene,sand,0xa5a18b);batch(scene,blue,0x478cac);batch(scene,orange,0xaf754d);batch(scene,markings,0xd7d2b6);batch(scene,lights,0xe8c279);
 }

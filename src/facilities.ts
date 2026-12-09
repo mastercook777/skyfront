@@ -3,7 +3,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {HQ_X,POST_X,LANES} from './map';
 import type {UnitKind} from './unit-art';
 const mat=(color:number,roughness=.78)=>new T.MeshStandardMaterial({color,roughness});
-const steel=mat(0x839397),white=mat(0xc6d0cc),dark=mat(0x263a42),roof=mat(0x54656b),concrete=mat(0x8b9892),blue=mat(0x205dab),orange=mat(0xb45e32),gold=mat(0xcba05c),green=mat(0x4c9e82),glass=mat(0x163b48,.28),signal=new T.MeshBasicMaterial({color:0xc3f4ec});
+const steel=mat(0x73848a),white=mat(0xc0c9c5),dark=mat(0x26343d),roof=mat(0x465760),concrete=mat(0x858f8a),blue=mat(0x2b649c),orange=mat(0xb45e32),gold=mat(0xd6ac62),green=mat(0x458a77),glass=mat(0x153a48,.28),signal=new T.MeshBasicMaterial({color:0xc3f4ec});
 const cube=new T.BoxGeometry(1,1,1);
 function box(g:T.Group,w:number,h:number,d:number,m:T.Material,x=0,y=0,z=0){const o=new T.Mesh(cube,m);o.scale.set(w,h,d);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
 function cyl(g:T.Group,r1:number,r2:number,h:number,m:T.Material,x=0,y=0,z=0,n=8){const o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,n),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
@@ -19,6 +19,10 @@ function batch(g:T.Group){
 }
 function stripe(g:T.Group,x:number,y:number,z:number,w:number,d:number,m:T.Material){box(g,w,.025,d,m,x,y,z);}
 function vents(g:T.Group,x:number,y:number,z:number){for(let i=0;i<5;i++)box(g,.12,.32,.045,dark,x+(i-2)*.20,y,z);}
+function roofVent(g:T.Group,x:number,y:number,z:number,w:number,d:number){box(g,w,.12,d,dark,x,y,z);for(let i=0;i<5;i++)box(g,w*.80,.065,d*.09,steel,x,y+.09,z+(i-2)*d*.16);}
+function hazard(g:T.Group,x:number,y:number,z:number,count:number){for(let i=0;i<count;i++){const o=box(g,.11,.026,.34,gold,x+(i-(count-1)/2)*.24,y,z);o.rotation.y=.54;}}
+// Flat paint only: never add collision to working aprons.
+function outline(g:T.Group,w:number,d:number,y:number,m:T.Material,x=0,z=0){for(const s of [-1,1]){stripe(g,x+s*w/2,y,z,.065,d,m);stripe(g,x,y,z+s*d/2,w,.065,m);}}
 export function createHQ(enemy=false){
  const g=new T.Group(),team=enemy?orange:blue;g.name=enemy?'hq-orange':'hq-blue';g.position.set(enemy?HQ_X:-HQ_X,0,0);g.rotation.y=enemy?-Math.PI/2:Math.PI/2;
  // Local +Z faces the battlefield. Solid upper structures stay inside the existing blocked HQ core.
@@ -38,6 +42,23 @@ export function createHQ(enemy=false){
  box(g,3.7,.35,.08,glass,0,3.52,2.40);
  for(const x of [-1.3,-.43,.43,1.3])box(g,.055,.40,.10,steel,x,3.52,2.45);
  for(const x of [-2.85,2.85]){vents(g,x,1.67,4.12);box(g,.48,.48,.08,team,x,2.15,4.13);}
+ // Faceted armor cheeks and rear utility block; silhouette remains inside the original blocked core.
+ for(const s of [-1,1]){
+  chamfer(g,1.04,1.38,2.0,roof,s*2.94,1.55,2.70);
+  chamfer(g,.94,.24,1.92,white,s*2.94,2.35,2.70);
+  for(const z of [-2.75,-1.45,-.15,1.15]){box(g,.075,1.15,.91,dark,s*3.61,1.66,z);box(g,.10,.12,.82,steel,s*3.66,2.12,z);}
+  box(g,.075,.38,3.12,team,s*3.67,2.66,-.70);
+  roofVent(g,s*2.52,3.86,-1.32,.78,1.34);
+  stripe(g,s*1.47,4.57,-.90,.16,1.65,white);
+  stripe(g,s*1.47,4.57,-.12,.52,.16,white);
+ }
+ box(g,3.12,.68,.16,dark,0,1.82,-4.19);
+ for(const x of [-1.25,-.75,-.25,.25,.75,1.25])box(g,.23,.43,.09,steel,x,1.82,-4.30);
+ box(g,2.84,.13,.12,team,0,2.31,-4.30);
+ for(const s of [-1,1]){box(g,.17,.29,.15,signal,s*1.72,2.58,4.33);hazard(g,s*2.18,.33,4.82,4);}
+ // Armored service apron: flush painted bay lanes and inset expansion seams.
+ outline(g,9.65,9.65,.321,roof);
+ for(const s of [-1,1]){stripe(g,s*4.28,.327,0,.08,7.3,white);stripe(g,s*3.7,.326,4.76,.86,.10,gold);}
  // Rooftop defensive emplacement and antenna; existing combat origin at y4.7 remains above the roof.
  cyl(g,.64,.76,.18,dark,0,4.62,.40);chamfer(g,1.14,.42,1.08,team,0,4.87,.40);const gun=cyl(g,.11,.11,1.28,steel,0,4.92,1.12);gun.rotation.x=Math.PI/2;
  for(const x of [-2.1,2.1]){box(g,.65,.26,.70,roof,x,3.94,-1.6);for(let j=0;j<4;j++)box(g,.44,.08,.07,dark,x,4.11,-1.85+j*.15);}
@@ -60,6 +81,10 @@ export function createOutpost(index:number){
   // Personnel stripes recognizable from the overhead camera.
   for(const x of [-.77,0,.77])stripe(g,x,.426,2.25,.32,.65,white);
   box(g,1.85,.17,.36,roof,0,1.98,1.43);
+  // Barracks: repeating windows, segmented roof and personnel entrance.
+  for(const s of [-1,1]){for(const z of [-.86,-.29,.29,.86]){box(g,.06,.43,.39,glass,s*1.41,1.85,z);box(g,.075,.065,.43,white,s*1.45,2.10,z);}box(g,.16,.80,.22,roof,s*1.23,1.02,1.31);}
+  for(const x of [-.85,.85])roofVent(g,x,2.91,-.70,.43,.64);
+  stripe(g,0,.424,3.16,1.8,.12,white);
  }else if(index===1){
   chamfer(g,2.92,.33,2.88,dark,0,.59);
   for(const x of [-1.04,1.04]){box(g,.60,1.75,2.53,steel,x,1.56,0);box(g,.64,.22,2.64,white,x,2.47,0);box(g,.08,.88,.76,green,x*1.28,1.39,.25);}
@@ -70,12 +95,23 @@ export function createOutpost(index:number){
   box(g,1.12,.12,.11,glass,0,2.67,1.49);
   box(g,1.40,1.15,.09,dark,0,1.22,1.40);for(let i=0;i<5;i++)box(g,1.36,.065,.05,steel,0,.79+i*.20,1.46);
   for(const x of [-.91,.91])stripe(g,x,2.89,.30,.15,1.75,gold);
+  // Motor pool: overhead crane rail, armored roller-door frame and service lanes.
+  for(const s of [-1,1]){box(g,.17,1.46,.19,white,s*.81,1.26,1.43);box(g,.10,.35,.15,gold,s*.81,1.38,1.53);box(g,.08,.44,1.54,dark,s*1.37,1.82,-.22);for(const z of [-.7,-.2,.3])box(g,.09,.065,.24,steel,s*1.42,1.89,z);}
+  box(g,1.8,.16,.20,gold,0,2.06,1.43);hazard(g,0,.425,2.96,6);
+  for(const s of [-1,1])stripe(g,s*1.18,.425,2.94,.09,1.36,white);
  }else{
   chamfer(g,2.95,.45,2.95,dark,0,.66);chamfer(g,2.86,1.25,2.84,steel,0,1.48);
   for(const x of [-.73,.73])for(const z of [-.73,.73]){cyl(g,.61,.66,.66,white,x,2.36,z,8);cyl(g,.39,.45,.14,dark,x,2.76,z,8);box(g,.18,.055,.60,gold,x,2.865,z);}
   for(const x of [-.75,0,.75])stripe(g,x,.426,2.25,.30,.65,gold);
   box(g,1.63,.86,.1,roof,0,1.25,1.46);box(g,2.2,.21,.12,gold,0,1.95,1.46);for(let i=0;i<5;i++)box(g,.09,.75,.04,dark,(i-2)*.23,1.25,1.52);
+  // Arsenal: four armored vertical magazines with banding and transfer pipes.
+  for(const x of [-.73,.73])for(const z of [-.73,.73]){cyl(g,.624,.624,.11,roof,x,2.27,z,8);cyl(g,.62,.62,.09,gold,x,2.53,z,8);box(g,.12,.10,.39,dark,x,2.91,z);}
+  for(const s of [-1,1]){box(g,.10,.38,2.1,roof,s*1.45,1.68,0);for(const z of [-.74,0,.74])box(g,.11,.20,.24,white,s*1.48,1.68,z);}
+  hazard(g,0,.425,3.02,7);
  }
+ // Low, flat service apron detailing; role-neutral colors leave the live ring authoritative.
+ outline(g,3.9,3.9,.421,dark);
+ for(const s of [-1,1])for(const z of [-2.75,2.75]){stripe(g,s*2.7,.095,z,.56,.10,white);stripe(g,s*2.95,.095,z,.10,.56,white);}
  // Signal mast common to all roles; ownership color plate supplied by Territory.
  cyl(g,.13,.19,.86,dark,0,3.36,0,6);chamfer(g,1.40,.20,1.40,roof,0,3.83);
  for(const s of [-1,1]){box(g,.20,.20,.20,signal,s*.49,3.94,0);stripe(g,s*2.32,.422,0,.12,2.05,gold);}
@@ -120,5 +156,10 @@ export function createRepairStation(outward:1|-1){
  for(const x of [-1.25,1.25]){box(g,.27,1.15,.13,white,x,.84,face);box(g,.19,.22,.15,signal,x,1.42,face);}
  for(const x of [-.95,.95]){box(g,.62,.10,1.24,roof,x,2.25,z);for(const zz of [-.35,0,.35])stripe(g,x,2.31,z+zz,.46,.08,white);}
  stripe(g,0,2.23,z,.76,.23,white);stripe(g,0,2.23,z,.23,.76,white);
+ // Workshop shutter frame and maintenance equipment stay within its solid footprint.
+ for(const s of [-1,1]){box(g,.075,.44,1.30,glass,s*1.61,1.46,z);box(g,.08,.09,1.35,white,s*1.64,1.72,z);box(g,.21,.27,.09,gold,s*1.08,1.71,face-outward*.08);}
+ box(g,2.20,.13,.12,white,0,1.67,face-outward*.07);
+ outline(g,3.65,3.25,.159,white);for(const s of [-1,1]){hazard(g,s*1.15,.164,-outward*2.19,4);stripe(g,s*2.55,.112,0,.12,3.5,roof);}
+
  batch(g);return g;
 }

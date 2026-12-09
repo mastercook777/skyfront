@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.53 — Warfield Art 2.0 / Infrastructure
+- Upgrade HQ armored facades, command roof, apron lines and service details; distinct barracks windows, motor-pool crane/door, arsenal magazines and maintenance workshop details. Keep existing collision footprints and ownership signals. Recess rivers with sloped banks and static ripple texture; rebuild bridge deck, girders, rails and expansion joints in shared material batches. Improve road paint, apron demarcation and surface color hierarchy. No changes to map navigation, combat, economy, repair or AI. Geometry regression tests added; real phone visual/FPS review required.
+
 ## v0.1.52 — Safe Web Updates
 - Generate release manifest and running version from package metadata. Check on startup, foreground return and LAB manual request, using a fresh network URL. One cold-launch refresh attempt per target; prompt if the older shell persists. Defer during live matches; offer update on results or Playground with Later. Preserve installed identity and local preferences; no offline service worker or gameplay changes. Added update policy tests and browser regression fixtures.
 
