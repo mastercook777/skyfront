@@ -13,26 +13,28 @@ import {Hero} from './hero';
 import {Melee} from './melee';
 import {warPhase} from './war';
 import {HQ_X,POST_X,homePads,walkable,safeStep,navigator,waypoint,cityFlightHeight} from './map';
-import {supplies,selectPost,dispatchSpawn,dispatchable,type Supply} from './logistics';
+import {supplies,selectPost,counterattackPost,dispatchSpawn,dispatchable,type Supply} from './logistics';
 import type {Territory} from './territory';
 import type {Combat} from './combat';
 import type {Match} from './match';
 export class Rival{
  readonly hero=new Hero();readonly melee=new Melee();readonly root=new T.Group();readonly plane=aircraft(true);readonly mech=createMech(true);
  hp=100;maxHp=100;ground=false;form=0;credits=START_CREDITS;capacity=3;queue:{card:Card;remaining:number}[]=[];ready:Card[]=[];cargo:Card[]=[];
- state='SUPPLY';lane=0;heading=-Math.PI/2;respawn=0;cd=0;dispatchClock=1.5;cursor=0;autoDeployed=0;deployed=0;kills=0;decision=0;load=0;dock:Supply|null=null;nav=navigator();walk=0;private playerX=0;private playerY=1.5;private playerZ=0;private cargoModels:T.Group[]=[];private hqDisplays:{card:Card;root:T.Group}[]=[];
+ state='SUPPLY';lane=0;heading=-Math.PI/2;respawn=0;cd=0;dispatchClock=1.5;cursor=0;autoDeployed=0;counterLane:number|null=null;counterTime=0;deployed=0;kills=0;decision=0;load=0;dock:Supply|null=null;nav=navigator();walk=0;private playerX=0;private playerY=1.5;private playerZ=0;private cargoModels:T.Group[]=[];private hqDisplays:{card:Card;root:T.Group}[]=[];
  constructor(scene:T.Scene){this.root.add(this.plane,this.mech.root);scene.add(this.root);for(const pad of homePads){const card=deck.find(c=>c.id===pad.card)!;const root=model(card,true);root.position.set(-pad.x,.48,pad.z);root.scale.setScalar(.85);scene.add(root);this.hqDisplays.push({card,root});}this.reset();}
  private sync(){for(const m of this.cargoModels){this.plane.remove(m);disposeUnit(m);}this.cargoModels=this.cargo.map((c,i)=>{const m=model(c,true);m.scale.setScalar(.45);m.position.set((i-(this.cargo.length-1)/2)*1.1,-1,-.55);this.plane.add(m);return m;});}
- reset(){this.hero.reset();this.melee.reset();this.mech.equipment.reset();this.hp=this.maxHp=100;this.ground=false;this.form=0;this.credits=START_CREDITS;this.capacity=3;this.queue=[];this.ready=[];this.cargo=[];this.sync();this.state='SUPPLY';this.lane=0;this.heading=-Math.PI/2;this.respawn=this.cd=this.cursor=this.deployed=this.kills=this.decision=this.load=this.walk=0;this.dispatchClock=1.5;this.autoDeployed=0;this.dock=null;this.nav=navigator();this.root.position.set(HQ_X-13,5,0);this.root.visible=true;this.plane.visible=true;this.mech.root.visible=false;for(const d of this.hqDisplays)d.root.visible=false;}
+ reset(){this.hero.reset();this.melee.reset();this.mech.equipment.reset();this.hp=this.maxHp=100;this.ground=false;this.form=0;this.credits=START_CREDITS;this.capacity=3;this.queue=[];this.ready=[];this.cargo=[];this.sync();this.state='SUPPLY';this.lane=0;this.heading=-Math.PI/2;this.respawn=this.cd=this.cursor=this.deployed=this.kills=this.decision=this.load=this.walk=0;this.dispatchClock=1.5;this.autoDeployed=0;this.counterLane=null;this.counterTime=0;this.dock=null;this.nav=navigator();this.root.position.set(HQ_X-13,5,0);this.root.visible=true;this.plane.visible=true;this.mech.root.visible=false;for(const d of this.hqDisplays)d.root.visible=false;}
  stock(c:Card){return this.ready.filter(q=>q.id===c.id).length;}
  private total(combat:Combat){return combat.enemies.length+this.cargo.length+this.ready.length+this.queue.length;}
  private produce(dt:number,territory:Territory,combat:Combat,elapsed:number,friends:Soldier[]){
   this.credits=Math.min(999,this.credits+incomeFor(territory.orange)*dt);
+  this.counterTime=Math.max(0,this.counterTime-dt);
+  if(territory.blue<2){this.counterLane=null;this.counterTime=0;}else if(this.counterTime===0||!territory.posts.some(p=>p.z===this.counterLane&&p.owner==='blue')){this.counterLane=counterattackPost(territory.posts,'orange',combat.enemies,friends)?.z??null;this.counterTime=12;}
   const bays=warPhase(elapsed).bays;this.ready.push(...tickProduction(this.queue,dt,bays));
   const fieldCount=(c:Card)=>combat.enemies.filter(u=>u.hp>0&&u.card.id===c.id).length;
   for(let slot=0;slot<bays&&this.queue.length<bays&&this.total(combat)<combat.unitCap&&this.ready.length+this.queue.length<STOCK_LIMIT;slot++){const c=balancedChoice(deck.filter(c=>this.stock(c)+this.queue.filter(q=>q.card.id===c.id).length<ROLE_STOCK_LIMIT-1),c=>fieldCount(c)+this.stock(c)+this.queue.filter(q=>q.card.id===c.id).length+this.cargo.filter(q=>q.id===c.id).length);if(!c||this.credits<c.cost)break;this.credits-=c.cost;this.queue.push({card:c,remaining:c.time});}
   this.dispatchClock=Math.max(0,this.dispatchClock-dt);if(this.dispatchClock>0)return;
-  for(const c of [...deck].sort((a,b)=>fieldCount(a)/ROLE_WEIGHT[a.id]-fieldCount(b)/ROLE_WEIGHT[b.id])){if(!dispatchable(this.stock(c),DEFAULT_AIRLIFT_RESERVE)||this.dock?.card===c.id&&this.load>0)continue;const post=selectPost(territory.posts,'orange',combat.enemies,c,friends),pos=dispatchSpawn(c,'orange',territory,post.z,p=>openSpawn(p,[...combat.enemies,...friends],walkable));if(pos&&combat.spawnUnit(c,pos.x,pos.z,post.z)){this.ready.splice(this.ready.findIndex(q=>q.id===c.id),1);this.dispatchClock=warPhase(elapsed).dispatch;this.autoDeployed++;combat.fx.pulse(new T.Vector3(pos.x,0,pos.z),0xffa858,2.5);break;}}
+  for(const c of [...deck].sort((a,b)=>fieldCount(a)/ROLE_WEIGHT[a.id]-fieldCount(b)/ROLE_WEIGHT[b.id])){if(!dispatchable(this.stock(c),DEFAULT_AIRLIFT_RESERVE)||this.dock?.card===c.id&&this.load>0)continue;const focus=this.counterLane!==null&&this.autoDeployed%3!==2?territory.posts.find(p=>p.z===this.counterLane):undefined;const post=focus??selectPost(territory.posts,'orange',combat.enemies,c,friends),pos=dispatchSpawn(c,'orange',territory,post.z,p=>openSpawn(p,[...combat.enemies,...friends],walkable));if(pos&&combat.spawnUnit(c,pos.x,pos.z,post.z)){this.ready.splice(this.ready.findIndex(q=>q.id===c.id),1);this.dispatchClock=warPhase(elapsed).dispatch;this.autoDeployed++;combat.fx.pulse(new T.Vector3(pos.x,0,pos.z),0xffa858,2.5);break;}}
  }
  private move(dt:number,tx:number,tz:number){
   const p=this.root.position;let target={x:tx,z:tz};if(this.ground){const wp=waypoint(this.nav,p.x,p.z,tx,tz,dt);if(!wp)return;target=wp;}
@@ -55,14 +57,18 @@ export class Rival{
   targets.sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z));
   const target=targets[0],distance=target?Math.hypot(target.x-p.x,target.z-p.z):Infinity;
   let shotPoint:T.Vector3|null=null;
-  const attack=(t:typeof target,damage:number,visual=true)=>{if(t.unit?.carried)return;if(visual)combat.fireWeapon(new T.Vector3(p.x,2.2,p.z),new T.Vector3(t.x,1.5,t.z),true,this.mech.equipment.rangedWeapon);if(t.unit){const absorb=Math.min(t.unit.shield,damage);t.unit.shield-=absorb;const was=t.unit.hp;t.unit.hp=Math.max(0,t.unit.hp-damage+absorb);if(was>0&&t.unit.hp===0)this.kills++;}else{const was=combat.hp;combat.hp=Math.max(0,combat.hp-damage);combat.hit=.18;if(was>0&&combat.hp===0)this.kills++;}};
+  const attack=(t:typeof target,damage:number,visual=true)=>{if(t.unit?.carried)return;if(visual)combat.fireWeapon(new T.Vector3(p.x,2.2,p.z),new T.Vector3(t.x,1.5,t.z),true,this.mech.equipment.rangedWeapon);if(t.unit){const absorb=Math.min(t.unit.shield,damage);t.unit.shield-=absorb;t.unit.hp=Math.max(0,t.unit.hp-damage+absorb);}else{const was=combat.hp;combat.hp=Math.max(0,combat.hp-damage);combat.hit=.18;if(was>0&&combat.hp===0)this.kills++;}};
   const beforeMoveX=p.x,beforeMoveZ=p.z;
   this.decision-=dt;
   if(this.hp<this.maxHp*.32||this.state==='RECOVER'&&this.hp<this.maxHp*.85){this.state='RECOVER';this.ground=false;this.dock=null;this.move(dt,HQ_X-10,0);}
   else if(this.cargo.length&&(this.cargo.length===this.capacity||this.state==='DELIVER'||this.ready.length===0||distance<12)){
-   if(this.state!=='DELIVER'){const post=selectPost(territory.posts,'orange',combat.enemies,this.cargo[0]);this.lane=post.z;}
+   if(this.state!=='DELIVER'){const post=territory.posts.find(p=>p.z===this.counterLane)??selectPost(territory.posts,'orange',combat.enemies,this.cargo[0]);this.lane=post.z;}
    this.state='DELIVER';this.ground=false;this.dock=null;const tx=territory.owner(this.lane)==='orange'?-HQ_X+16:5;this.move(dt,tx,this.lane);
    if(Math.hypot(p.x-tx,p.z-this.lane)<2&&walkable(p.x,p.z)){this.drop(combat);this.state='ENGAGE';this.decision=5;}
+  }else if(this.counterLane!==null&&this.cargo.length===0){
+   // Stay with the committed counterattack rather than shuttle for a single stock unit.
+   this.state='COUNTERATTACK';this.dock=null;this.load=0;const lane=this.counterLane;const nearby=targets.find(t=>Math.abs(t.z-lane)<10&&Math.hypot(t.x-p.x,t.z-p.z)<14);const onLane=Math.abs(p.z-lane)<9&&Math.abs(p.x)<22;
+   this.ground=!!nearby&&onLane&&walkable(p.x,p.z);if(!this.ground)this.move(dt,7,lane);else if(nearby&&Math.hypot(nearby.x-p.x,nearby.z-p.z)>10)this.move(dt,nearby.x,nearby.z);
   }else if(this.state==='ENGAGE'&&this.decision>0&&distance<20||distance<10&&this.cargo.length===0&&this.state!=='SUPPLY'){
    this.state='ENGAGE';if(walkable(p.x,p.z))this.ground=true;
    if(target&&distance>10)this.move(dt,target.x,target.z);
