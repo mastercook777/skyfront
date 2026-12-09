@@ -80,3 +80,17 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102
 
 /* Game canvas owns keyboard focus without drawing a browser focus border. */
 #viewport canvas:focus{outline:none}
+
+/* 043: viewport-bounded results; only the data region scrolls. */
+#game:has(#matchEnd:not([hidden])){touch-action:auto}
+#matchEnd{padding:calc(var(--safe-t,0px) + 8px) calc(var(--safe-r,0px) + 8px) calc(var(--safe-b,0px) + 8px) calc(var(--safe-l,0px) + 8px);grid-template-rows:minmax(0,1fr);overflow:hidden;touch-action:auto}
+#matchEnd>.resultCard{display:flex;flex-direction:column;min-height:0;max-height:100%;width:min(560px,100%);max-width:100%;overflow:hidden;padding:12px 14px;gap:6px;touch-action:auto}
+#matchEnd .resultHeader,#matchEnd .resultActions{flex:0 0 auto}
+#matchEnd .resultBody{flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:0 2px;scrollbar-width:thin}
+#matchEnd .resultActions{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-top:1px solid #8aa8a533;padding-top:6px}
+#matchEnd .resultActions button{width:100%;margin:0;padding:6px 8px;min-height:44px;font-size:13px;font-weight:750;touch-action:manipulation}
+#matchEnd #replay{background:#346b71;border-color:#94d4cf}
+#matchStats{grid-template-columns:repeat(4,minmax(0,1fr))}
+#matchStats>div{min-width:0;overflow-wrap:anywhere}
+@media(max-height:450px){#matchEnd>.resultCard{padding:6px 10px;gap:4px}#matchEnd .resultHeader>small{font-size:9px}#matchEnd h2{font-size:22px;line-height:1.05;margin:3px}#matchSummary{margin:3px 0;line-height:1.15}#matchEnd .resultActions{padding-top:4px}#matchEnd .resultActions button{min-height:44px;font-size:12px}#matchStats{margin:4px 0;gap:4px}#matchStats>div{padding:4px 2px}#matchBuild>div{margin:3px 0}}
+@media(max-width:420px){#matchStats{grid-template-columns:repeat(3,minmax(0,1fr))}}

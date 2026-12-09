@@ -2,7 +2,7 @@ name: Vanguard visual review
 on:
   push:
     branches: [main]
-    paths: ['src/mech.ts', 'src/main.ts', 'src/gait.ts', 'src/stance.ts', 'src/facilities.ts', 'src/unit-health.ts', 'src/world.ts', 'src/warfield.ts', 'src/city.ts', 'src/city-layout.ts', 'src/map.ts', 'src/fx.ts', 'src/army.ts', 'src/combat.ts', 'scripts/visual-review.mjs', '.github/workflows/visual-review.yml']
+    paths: ['src/mech.ts', 'src/main.ts', 'src/gait.ts', 'src/stance.ts', 'src/facilities.ts', 'src/unit-health.ts', 'src/world.ts', 'src/warfield.ts', 'src/city.ts', 'src/city-layout.ts', 'src/map.ts', 'src/fx.ts', 'src/army.ts', 'src/combat.ts', 'scripts/visual-review.mjs', 'scripts/result-review.mjs', 'src/style.css', '.github/workflows/visual-review.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,6 +17,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm run build
+      - run: node scripts/result-review.mjs
       - run: node scripts/visual-review.mjs
       - uses: actions/upload-artifact@v4
         if: always()

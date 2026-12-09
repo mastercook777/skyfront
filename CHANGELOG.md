@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.43 — Match Results
+- Landscape result dialog stays within the safe viewport; title and replay/playground buttons remain visible while statistics and both builds scroll independently. Restore touch scrolling, reset scroll position each result, and retain full statistics. Browser fixture checks compact landscape and desktop. No gameplay changes.
+
 ## v0.1.42 — Keyboard Focus
 - Fix Space activating a previously focused mode or map button instead of transforming in active desktop gameplay. Return focus to the game canvas after reset/mode change, closing LAB and battlefield mouse actions. Preserve native keyboard behavior for settings, upgrade choices and match-end controls. Browser regression checks cover focused HUD buttons and settings checkbox. No balance changes.
 
