@@ -100,3 +100,25 @@ export function repairMark(enemy=false){
  for(const a of [-11,11])for(let z=-10;z<=10;z+=2){const mark=new T.Mesh(new T.PlaneGeometry(.12,1.05),m);mark.rotation.x=-Math.PI/2;mark.position.set(a,0,z);g.add(mark);}
  for(const z of [-9.8,9.8]){const mark=new T.Mesh(new T.PlaneGeometry(1.4,.22),m);mark.rotation.x=-Math.PI/2;mark.position.set(side*7,0,z);const vert=mark.clone();vert.rotation.z=Math.PI/2;g.add(mark,vert);}return g;
 }
+
+// Low open maintenance apron and offset workshop. The workshop footprint is
+// shared with map collision; all markings and apron fixtures are traversable.
+export function createRepairStation(outward:1|-1){
+ const g=new T.Group(),z=outward*3.1;
+ chamfer(g,6.4,.09,5.6,concrete,0,.055,0);
+ chamfer(g,4.1,.055,3.7,roof,0,.12,0);
+ for(const x of [-1.65,1.65])stripe(g,x,.16,0,.12,3.3,white);
+ for(const z1 of [-1.55,1.55])for(const x of [-1.5,1.5])stripe(g,x,.16,z1,.75,.14,gold);
+ // Pale medical cross inlaid in the service deck, not a unit loading tile.
+ stripe(g,0,.16,0,1.85,.57,white);stripe(g,0,.16,0,.57,1.85,white);
+ chamfer(g,3.2,1.65,2.2,steel,0,.92,z);
+ chamfer(g,3.2,.32,2.2,dark,0,1.91,z);
+ chamfer(g,2.9,.16,1.98,green,0,2.14,z);
+ const face=z-outward*1.105;
+ box(g,1.65,1.06,.06,dark,0,.78,face);
+ for(let i=0;i<5;i++)box(g,1.5,.075,.025,roof,0,.37+i*.20,face-outward*.05);
+ for(const x of [-1.25,1.25]){box(g,.27,1.15,.13,white,x,.84,face);box(g,.19,.22,.15,signal,x,1.42,face);}
+ for(const x of [-.95,.95]){box(g,.62,.10,1.24,roof,x,2.25,z);for(const zz of [-.35,0,.35])stripe(g,x,2.31,z+zz,.46,.08,white);}
+ stripe(g,0,2.23,z,.76,.23,white);stripe(g,0,2.23,z,.23,.76,white);
+ batch(g);return g;
+}

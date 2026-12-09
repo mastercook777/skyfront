@@ -1,0 +1,61 @@
+import {describe,it,expect} from 'vitest';
+import * as T from 'three';
+import {RepairNetwork,repairActive,type RepairUnit} from './repair-sites';
+import {Territory} from './territory';
+import {Army,deck} from './army';
+import {Combat} from './combat';
+import {Rival} from './rival';
+import {Match} from './match';
+import {walkable,navigator,waypoint,routeStep} from './map';
+import {repairStructures} from './warfield-layout';
+const unit=(id:string,x:number,z:number,lane=-28,hp=50,fall=0):RepairUnit=>({hp,fall,lane,card:{id,hp:100},root:{position:{x,z}}});
+describe('independent tactical repair sites',()=>{
+ it('requires infantry, heals armor and heroes on either side, and never adds production posts',()=>{
+  for(const side of ['blue','orange'] as const){
+   const t=new Territory(new T.Scene()),n=t.repairs,s=n.sites[0],tank=unit('tank',0,s.z),inf=unit('infantry',-2,s.z),h={x:0,z:s.z,hp:30,maxHp:100,ground:false};
+   const step=(dt:number,units:RepairUnit[])=>n.update(dt,side==='blue'?units:[],side==='orange'?units:[],side==='blue'?h:undefined,side==='orange'?h:undefined);
+   step(5,[tank]);expect(s.owner).toBe('neutral');expect(h.hp).toBe(30);expect(tank.hp).toBe(50);
+   for(let i=0;i<4;i++)step(1,[inf,tank]);expect(s.owner).toBe('neutral');step(1,[inf,tank]);expect(s.owner).toBe(side);
+   const before=h.hp,armor=tank.hp;step(1,[inf,tank]);expect(h.hp-before).toBeCloseTo(6);expect(tank.hp-armor).toBeCloseTo(3);expect(inf.hp).toBe(50);
+   expect(t.blue+t.orange).toBe(0);expect(t.posts.length).toBe(3);expect(t.supplyReady('A',side)).toBe(false);expect(n.captures[side]).toBe(1);
+  }
+ });
+ it('stops service for hostile ground presence, not airborne aircraft, and never resurrects or repairs falling troops',()=>{
+  const n=new RepairNetwork(new T.Scene()),s=n.sites[0];s.owner='blue';s.progress=1;
+  const tank=unit('tank',0,s.z),dead=unit('tank',0,s.z,-28,0),fall=unit('tank',0,s.z,-28,20,2),hero={x:0,z:s.z,hp:50,maxHp:100,ground:false},enemy={x:0,z:s.z,hp:100,maxHp:100,ground:true};
+  n.update(1,[tank,dead,fall],[],hero,enemy);expect(repairActive(s,'blue')).toBe(false);expect(hero.hp).toBe(50);expect(tank.hp).toBe(50);
+  enemy.ground=false;n.update(1,[tank,dead,fall],[],hero,enemy);expect(hero.hp).toBe(56);expect(tank.hp).toBe(53);expect(dead.hp).toBe(0);expect(fall.hp).toBe(20);
+  const raider=unit('tank',6,s.z);n.update(1,[tank],[raider],hero);expect(hero.hp).toBe(56);expect(s.owner).toBe('blue');
+  hero.hp=99;tank.hp=99;n.update(1,[tank],[],hero);expect(hero.hp).toBe(100);expect(tank.hp).toBe(100);expect(n.healed.blue).toBeCloseTo(11);
+  n.reset();expect(s.owner).toBe('neutral');expect(n.healed.blue).toBe(0);
+ });
+ it('does not progress capture against a defender and allows neutralization and recapture',()=>{
+  const n=new RepairNetwork(new T.Scene()),s=n.sites[0],b=unit('infantry',-2,s.z),o=unit('infantry',2,s.z);
+  n.update(5,[b],[o]);expect(s.contested).toBe(true);expect(s.progress).toBe(0);
+  n.update(5,[b],[]);expect(s.owner).toBe('blue');
+  n.update(5,[],[o]);expect(s.owner).toBe('neutral');n.update(5,[],[o]);expect(s.owner).toBe('orange');
+ });
+ it('keeps a lone opening infantry on its lane, commits one surplus squad and accepts airlifted infantry',()=>{
+  const n=new RepairNetwork(new T.Scene()),s=n.sites[0],a=unit('infantry',-6,-21),b=unit('infantry',-8,-22);
+  const posts=[{z:-28,owner:'neutral' as const}];
+  expect(n.orders([a],'blue',posts).size).toBe(0);const first=n.orders([a,b],'blue',posts);expect(first.size).toBe(1);expect(first.has(a)).toBe(true);b.root.position.x=-2;expect(n.orders([a,b],'blue',posts).has(a)).toBe(true);
+  s.owner='blue';expect(n.orders([a,b],'blue',posts).size).toBe(0);n.reset();
+  const landed=unit('infantry',0,s.z,28);expect(n.orders([landed],'blue',posts).has(landed)).toBe(true);
+ });
+ it('keeps workshop collision accurate and routes through the open service apron',()=>{
+  for(const s of repairStructures){expect(walkable(s.x,s.z)).toBe(false);const z=s.z-Math.sign(s.z)*3.1;expect(walkable(0,z)).toBe(true);let p={x:-6,z:s.z},nav=navigator();for(let i=0;i<300&&Math.hypot(p.x-6,p.z-s.z)>.4;i++){const wp=waypoint(nav,p.x,p.z,6,s.z,.05);if(wp)p=routeStep(nav,p.x,p.z,wp,.2);expect(walkable(p.x,p.z)).toBe(true);}expect(Math.hypot(p.x-6,p.z-s.z)).toBeLessThan(.45);}
+ });
+ it('real blue and orange infantry move to capture stations with shared orders',()=>{
+  for(const side of ['blue','orange'] as const){
+   const scene=new T.Scene(),t=new Territory(scene),a=new Army(scene,new T.Group()),c=new Combat(scene),m=new Match(),s=t.repairs.sites[0];a.auto.clear();a.credits=0;t.posts[0].owner=side;
+   if(side==='blue')expect(a.spawnFormationUnit(deck[0],-6,-21,-28)).toBe(true);else expect(c.spawnUnit(deck[0],6,-21,-28)).toBe(true);
+   for(let i=0;i<240&&s.owner!==side;i++){if(side==='blue')a.update(.05,-41,20,true,c,t,0,0,false,m);else c.update(.05,-41,20,false,10,14,[],false,m,t);t.repairs.update(.05,a.units,c.enemies);}
+   expect(s.owner).toBe(side);
+  }
+ });
+ it('rival chooses a useful safe station and falls back to HQ when it becomes threatened',()=>{
+  const scene=new T.Scene(),t=new Territory(scene),c=new Combat(scene),r=new Rival(scene),m=new Match(),s=t.repairs.sites[0];s.owner='orange';s.progress=-1;r.root.position.set(0,5,s.z);r.hp=60;r.credits=0;r.dispatchClock=100;
+  r.update(.05,t,c,m,[],-41,20,false);expect(r.state).toBe('RECOVER');expect(r.recoverySite).toBe(s.id);expect(r.root.position.x).toBe(0);
+  s.orangeThreatened=true;r.update(.05,t,c,m,[],-41,20,false);expect(r.recoverySite).toBeNull();expect(r.root.position.x).toBeGreaterThan(0);
+ });
+});

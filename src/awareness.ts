@@ -24,7 +24,7 @@ export class Awareness{
  }
  get warning(){return this.hqTtl>0?{text:'⚠ HQ UNDER ATTACK',kind:'danger',hq:true}:this.ttl>0?{text:this.alert,kind:this.kind,hq:false}:null;}
 }
-type MapData={fronts?:{z:number;blue:number;orange:number;contact:number|null}[];posts:Post[];friends:Position[];enemies:Position[];player:Position|null;rival:Position|null;center:Position;halfX:number;halfZ:number;hqAlert:boolean;heading:number};
+type MapData={repairs?:readonly {x:number;z:number;owner:Owner;contested:boolean;threatened:boolean;orangeThreatened:boolean}[];fronts?:{z:number;blue:number;orange:number;contact:number|null}[];posts:Post[];friends:Position[];enemies:Position[];player:Position|null;rival:Position|null;center:Position;halfX:number;halfZ:number;hqAlert:boolean;heading:number};
 export function drawMinimap(canvas:HTMLCanvasElement,data:MapData){
  const c=canvas.getContext('2d');if(!c)return;const w=canvas.width,h=canvas.height;
  const X=(x:number)=>(x/FIELD_X+1)*w/2,Z=(z:number)=>(z/FIELD_Z+1)*h/2;
@@ -37,6 +37,7 @@ export function drawMinimap(canvas:HTMLCanvasElement,data:MapData){
  for(const p of defenseWalls)rect(p.x,p.z,p.w+1,p.d,'#a5b1a4');
  rect(-HQ_X,0,9,9,data.hqAlert?'#ff5953':'#5bc9ff');rect(HQ_X,0,9,9,'#ff9b61');
  for(const p of data.posts){c.beginPath();c.arc(X(0),Z(p.z),5.8,0,Math.PI*2);c.fillStyle=p.owner==='blue'?'#59c9ff':p.owner==='orange'?'#ff9b61':'#e8d7a4';c.fill();c.strokeStyle=p.threatened&&p.owner==='blue'?'#ff5555':'#17262b';c.lineWidth=2;c.stroke();c.fillStyle='#19282e';c.font='bold 8px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(p.name,X(0),Z(p.z));}
+ for(const p of data.repairs??[]){const x=X(p.x),z=Z(p.z),active=p.owner==='blue'?!p.threatened:p.owner==='orange'?!p.orangeThreatened:false;c.fillStyle=p.owner==='blue'?'#59c9ff':p.owner==='orange'?'#ff9b61':'#d9d7b4';c.fillRect(x-5,z-5,10,10);c.fillStyle=active?'#234f3d':'#34433e';c.fillRect(x-4,z-4,8,8);c.fillStyle=p.contested?'#ffe1a0':'#d1f4d4';c.fillRect(x-3,z-1,6,2);c.fillRect(x-1,z-3,2,6);}
  // Contact diamonds indicate real nearby opposing weapon ranges, not a scripted front.
  for(const f of data.fronts??[]){if(f.contact===null)continue;const x=X(f.contact),z=Z(f.z);c.save();c.strokeStyle='#ffdf9f';c.lineWidth=1.4;c.setLineDash([2,3]);c.beginPath();c.moveTo(x,z-13);c.lineTo(x,z+13);c.stroke();c.setLineDash([]);c.fillStyle='#ffdf9f';c.beginPath();c.moveTo(x,z-4);c.lineTo(x+4,z);c.lineTo(x,z+4);c.lineTo(x-4,z);c.closePath();c.fill();c.restore();}
  const dots=(arr:Position[],color:string)=>{c.fillStyle=color;for(const a of arr){c.beginPath();c.arc(X(a.x),Z(a.z),1.7,0,Math.PI*2);c.fill();}};

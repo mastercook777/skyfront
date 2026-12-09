@@ -14,3 +14,5 @@ Frontline Stability v0.1.40: normal-match combat damage batch allows simultaneou
 v0.1.46 stock pickup uses a single approach point per connected facility (HQ or specialized post), not individual pads. Existing paid dispatch anchors, counterattack and escort rules retained. Field pickup AI remains future work.
 
 Navigation Stability v0.1.48: complete transforms before switching direction; after landing hold 2.5s, flight hold .8s, stay grounded through brief contact loss (2s timeout, wider 18m retention). Resolve blocked landing anchors to nearby legal ground. Urgent recovery/delivery may bypass dwell but not interrupt animation. Existing HQ direct-fire perimeter applies to rival too. No stat changes.
+
+Field Repair v0.1.49: rival can opportunistically recover at a safe friendly repair site below 65% HP when contact is distant; critical recovery remains below 32%, target 85%. Compare estimated round-trip flight and healing time with HQ (18 HP/s vs field 6 HP/s). Commit to chosen facility until recovery or service loss; fallback HQ if threatened. Shared ground infantry capture orders. Field pickup AI remains next spiral.

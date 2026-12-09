@@ -1,4 +1,4 @@
-import {defenseBlocked} from './warfield-layout';
+import {defenseBlocked,repairBlocked} from './warfield-layout';
 import {citySites,structureHeight,type Structure} from './city-layout';
 export const POST_X=0;
 export const LIMIT_X=60,LIMIT_Z=39,HQ_X=54,FIELD_X=66,FIELD_Z=45;
@@ -20,7 +20,7 @@ export function walkable(x:number,z:number){
  if(CHANNELS.some(c=>Math.abs(x-c)<3.15)&&Math.abs(z-nearestLane(z))>1.25)return false;
  if(LANES.some(l=>Math.abs(x-POST_X)<1.65&&Math.abs(z-l)<1.65))return false;
  if(Math.abs(Math.abs(x)-HQ_X)<4.6&&Math.abs(z)<3.9)return false;
- return !defenseBlocked(x,z)&&!cityBlocked(x,z);
+ return !defenseBlocked(x,z)&&!repairBlocked(x,z)&&!cityBlocked(x,z);
 }
 export function safeStep(x:number,z:number,dx:number,dz:number):Point{
  // A restored building may cover an existing unit. Recover to the closest legal cell.

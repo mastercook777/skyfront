@@ -262,3 +262,13 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102
 .touch-layout{--tool-gap:3px;--front-width:min(216px,calc(100% - var(--left) - var(--right) - var(--hud-hero) - var(--tools-width) - 2 * var(--hud-gap)))}
 .touch-layout #frontline{width:var(--front-width);left:clamp(calc(var(--left) + var(--hud-hero) + var(--hud-gap)),calc(50% - var(--front-width) / 2),calc(100% - var(--right) - var(--tools-width) - var(--hud-gap) - var(--front-width)));right:auto;margin:0;transform:none}
 @media(max-height:340px),(max-width:700px){.touch-layout{--tool-gap:2px}}
+
+/* Repair site identity uses a drawn cross, not an emoji or another large HUD. */
+.worldLabel.repairLabel{display:flex;align-items:center;gap:5px;padding:3px 6px;color:#dbf1de;border-color:#a2d2b5;background:#203d37eb}
+.worldLabel.repairLabel[hidden]{display:none}
+.repairCross{position:relative;display:block;flex:none;width:12px;height:12px;color:#c2efca}
+.repairCross::before,.repairCross::after{content:'';position:absolute;background:currentColor;border-radius:1px;left:4px;top:0;width:4px;height:12px}
+.repairCross::after{transform:rotate(90deg)}
+.worldLabel.repairLabel[data-contested=true] .repairCross{color:#ffdb88}
+.worldLabel.repairLabel[data-owner=blue]{border-color:#62d6f5}.worldLabel.repairLabel[data-owner=orange]{border-color:#ff9865}
+.touch-layout .worldLabel.repairLabel{padding:4px;gap:0}.touch-layout .repairName{display:none}

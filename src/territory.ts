@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {RepairNetwork} from './repair-sites';
 import type {Soldier} from './army';
 import type {Combat} from './combat';
 export type Owner='neutral'|'blue'|'orange';
@@ -8,8 +9,10 @@ export const SUPPLY_LINK_SECONDS=12;
 const colors={neutral:0xe5d7a8,blue:0x62d6f5,orange:0xff9865};
 export type Post={name:string;title:string;z:number;owner:Owner;progress:number;contested:boolean;threatened:boolean;orangeThreatened:boolean;supplyTime:number;ring:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>;flag:T.Mesh<T.BoxGeometry,T.MeshStandardMaterial>;meter:T.Mesh<T.BoxGeometry,T.MeshBasicMaterial>};
 export class Territory{
+ readonly repairs:RepairNetwork;
  posts:Post[]=[];captures=0;enemyCaptures=0;message='Capture outposts with infantry.';
  constructor(scene:T.Scene){
+  this.repairs=new RepairNetwork(scene);
   for(const [i,z] of lanes.entries()){
    const ring=new T.Mesh(new T.RingGeometry(5.45,5.72,64),new T.MeshBasicMaterial({color:colors.neutral,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(POST_X,.19,z);
    const flag=new T.Mesh(new T.BoxGeometry(1.16,.24,1.16),new T.MeshStandardMaterial({color:colors.neutral,emissive:colors.neutral,emissiveIntensity:.25}));flag.position.set(POST_X,4.02,z);
@@ -21,7 +24,7 @@ export class Territory{
  get blue(){return this.posts.filter(p=>p.owner==='blue').length;}
  get orange(){return this.posts.filter(p=>p.owner==='orange').length;}
  owner(z:number){return this.posts.find(p=>p.z===nearestLane(z))!.owner;}
- reset(){this.captures=this.enemyCaptures=0;this.message='Capture outposts with infantry.';for(const p of this.posts){p.owner='neutral';p.progress=0;p.contested=false;p.threatened=false;p.orangeThreatened=false;p.supplyTime=0;this.paint(p);}}
+ reset(){this.repairs.reset();this.captures=this.enemyCaptures=0;this.message='Capture outposts with infantry.';for(const p of this.posts){p.owner='neutral';p.progress=0;p.contested=false;p.threatened=false;p.orangeThreatened=false;p.supplyTime=0;this.paint(p);}}
  supplyReady(name:string,side:'blue'|'orange'='blue'){const p=this.posts.find(q=>q.name===name);return !!p&&p.owner===side&&!(side==='blue'?p.threatened:p.orangeThreatened)&&p.supplyTime>=SUPPLY_LINK_SECONDS;}
  private paint(p:Post){const c=colors[p.owner];p.ring.material.color.setHex(p.contested?0xffffff:c);p.flag.material.color.setHex(c);p.flag.material.emissive.setHex(c);p.flag.material.emissiveIntensity=p.contested?.65:this.supplyReady(p.name,p.owner==='orange'?'orange':'blue')?.48:.20;p.meter.material.color.setHex(p.progress>0?colors.blue:p.progress<0?colors.orange:colors.neutral);p.meter.scale.x=Math.max(.02,Math.abs(p.progress)*4.8);}
  update(dt:number,units:Soldier[],combat:Combat){
