@@ -2,7 +2,7 @@
 import type {Sound} from './audio';
 import type {Weapon} from './fx';
 export type WeaponId='serviceRifle'|'heavyAutocannon'|'armorPiercingAutocannon'|'battleCannon'|'howitzer'|'rapidAACannon'|'repairEmitter'|'pulseLaser';
-type WeaponProfile={family:'ballistic'|'energy'|'utility';visual:Weapon;sound:Sound;label:string;previewOnly?:boolean};
+type WeaponProfile={family:'ballistic'|'energy'|'utility';visual:Weapon|null;sound:Sound;label:string;previewOnly?:boolean};
 export const weapons:Record<WeaponId,WeaponProfile>={
  serviceRifle:{family:'ballistic',visual:'bullet',sound:'bullet',label:'Service rifle'},
  heavyAutocannon:{family:'ballistic',visual:'bullet',sound:'heavyAutocannon',label:'Heavy autocannon'},
@@ -12,7 +12,7 @@ export const weapons:Record<WeaponId,WeaponProfile>={
  rapidAACannon:{family:'ballistic',visual:'aa',sound:'aa',label:'Rapid AA cannon'},
  repairEmitter:{family:'utility',visual:'repair',sound:'repair',label:'Repair emitter'},
  // Audio audition only: laser gameplay/beam VFX not yet implemented.
- pulseLaser:{family:'energy',visual:'bullet',sound:'pulseLaser',label:'Pulse laser (audio preview)',previewOnly:true}
+ pulseLaser:{family:'energy',visual:null,sound:'pulseLaser',label:'Pulse laser (audio preview)',previewOnly:true}
 };
 export function selectWeapon(id:WeaponId,armorPiercing=false):WeaponId{
  return id==='heavyAutocannon'&&armorPiercing?'armorPiercingAutocannon':id;
