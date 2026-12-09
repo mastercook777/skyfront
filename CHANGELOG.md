@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.28 — Sound Rebuild
+- Producer rejects tone-sweep weapons, comic transformation and car-like engine. Replace combat with local CC0 sound bank (gunfire, tank/cannon, missile, metal, mechanical and explosion), trim/normalize, layer transient and tails, prioritize heavy events, reduce ordinary impact spam. Replace sawtooth engine with original filtered broadband jet exhaust and turbine-airflow layers; no engine rev pitch. Mechanical transformation uses unlock/servo/lock and landing contact. LAB independent auditions and sample-bank status. No gameplay changes; physical listening required. See docs/audio-credits.md.
+
 ## v0.1.27 — Frontline
 - Mirrored dynamic lane objectives based on live forces and ownership: capture, local defense, advance on lane across the bridge, then converge on HQ. Keep one local infantry guard when at least two other frontline units remain. Support follows actual core forces; infantry can finish a capture approach while firing at distant enemies. Preserve flanking drops, unit stats and economy.
 - Existing paid auto-dispatch prefers understrength threatened lanes, and spawns on spaced legal ground or retries if congested. Improved blocked-slot fallback. HUD shows assigned force counts and minimap marks actual weapon-range contact. No audio changes; device listening deferred by producer.
