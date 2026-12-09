@@ -7,3 +7,5 @@ describe('Hero Deck',()=>{
  it('limits upgrades and resets state',()=>{const h=new Hero(()=>0);for(let i=0;i<5;i++){h.grantDebug();expect(h.choose(h.offers[0].id)).not.toBeNull();}expect(h.level).toBe(6);expect(h.next).toBeNull();h.reset();expect(h.level).toBe(1);expect(h.xp).toBe(0);});
  it('excludes extra active skills',()=>{const h=new Hero(()=>.99);h.grantDebug();const a=h.offers.find(c=>c.kind==='active')!;h.choose(a.id);h.grantDebug();expect(h.offers.every(c=>c.kind!=='active')).toBe(true);});
 });
+
+it('Vanguard has an independent baseline missile weapon and passive upgrades',()=>{const h=new Hero();expect(h.missileInterval).toBe(6);expect(h.missileProfile.perTarget).toBe(2);h.missileCooldown=6;h.update(1,0,0,[]);expect(h.missileCooldown).toBe(5);expect(h.cooldown).toBe(0);expect(h.active).toBeNull();});
