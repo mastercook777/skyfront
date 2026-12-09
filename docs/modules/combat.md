@@ -14,3 +14,5 @@ Firestorm (v0.1.24): distinct projectile cores and trailing streaks, shell/AA sm
 Combined Arms (v0.1.25): audio.ts lazily unlocks Web Audio on input. Synthesized weapon, impact, missile, melee, flight/transform/deploy/capture feedback. Pilot-relative distance, stereo pan, low-pass, compressor, capped 24 voices and spatial throttle; engine quiet on pause/hidden. LAB volume/mute. Phone mix needs human review.
 
 Audio hotfix (v0.1.26): trusted touchend/pointerup/click/keydown retry, optional Safari playback audio session, context priming, more audible midrange/transients, 85% default and explicit Lab test chirp/status. Device listening still required.
+
+Mechanical Weight (v0.1.29): producer accepts explosion relative to other sounds. Preserve that recipe; use complete gunshot with spatial tail, distinguish Vanguard rifle from infantry and follow actual form progress for mechanical release/drive/slide/lock. Separate landing; both heroes share transition timing. Keep same shot FX/damage and jet bed. LAB isolated auditions and audio license link; actual device listening pending.
