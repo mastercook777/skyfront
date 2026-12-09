@@ -21,4 +21,4 @@ it('places reserved rear and calf exhaust axes back and down relative to their m
 it('keeps fists naturally inward at rest, then releases the weapon hand for combat',()=>{const m=createMech();poseMech(m,0,0,1,null);expect(m.hands[0].rotation.y).toBeLessThan(-1);expect(m.hands[1].rotation.y).toBeGreaterThan(1);poseMech(m,0,0,1,.2,-1,8,.24);expect(Math.abs(m.hands[1].rotation.y)).toBeLessThan(.4);expect(m.hands[0].rotation.y).toBeLessThan(-1);poseMech(m,0,0,1,.2,.35);expect(m.hands[1].rotation.y).toBe(0);});
 it('has long leg links and compact shoulder spacing',()=>{const m=createMech();expect(Math.abs(m.knees[0].position.y)+Math.abs(m.feet[0].position.y)).toBeCloseTo(2.99);expect(m.arms[1].position.x-m.arms[0].position.x).toBeLessThan(1.6);});
 
-it('uses separate lower and upper leg lengths for the new profile',()=>{const m=createMech();expect(Math.abs(m.feet[0].position.y)/Math.abs(m.knees[0].position.y)).toBeGreaterThan(1.25);});
+it('uses separate lower and upper leg lengths for the new profile',()=>{const m=createMech();expect(Math.abs(m.feet[0].position.y)/Math.abs(m.knees[0].position.y)).toBeGreaterThan(1.60);});

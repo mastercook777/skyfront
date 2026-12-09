@@ -15,4 +15,12 @@ try{
  const capture=async(name)=>{const img=await page.screenshot({path:'visual-review/'+name+'.jpg',type:'jpeg',quality:75,clip:{x:400,y:30,width:320,height:580}});if(name==='front'||name==='head')console.log('SKYFRONT_IMAGE_'+name+'='+img.toString('base64'));};
  await capture('front');
  for(const angle of ['head','side','rear','three']){await page.locator('#lab').click();await page.locator('#inspectAngle').selectOption(angle);await page.locator('#close').click();await page.waitForTimeout(1400);await capture(angle);}
+ const assert=(ok,msg)=>{if(!ok)throw Error(msg);};
+ await page.locator('#lab').click();await page.locator('#inspectMech').uncheck();await page.waitForTimeout(800);
+ assert(await page.locator('#game').getAttribute('data-layout')==='desktop','desktop auto layout');assert(!(await page.locator('#stick').isVisible()),'desktop joystick hidden');assert(await page.locator('#desktopHint').isVisible(),'desktop hints');
+ await page.screenshot({path:'visual-review/desktop-ui.jpg',type:'jpeg',quality:75});
+ await page.locator('#startBattle').click();await page.waitForTimeout(800);assert(await page.locator('#heroHud').isVisible(),'desktop hero hud');await page.screenshot({path:'visual-review/desktop-battle.jpg',type:'jpeg',quality:75});
+ const phone=await browser.newPage({viewport:{width:844,height:390},deviceScaleFactor:1,hasTouch:true,isMobile:true});await phone.goto('http://127.0.0.1:4173/');await phone.waitForTimeout(800);assert(await phone.locator('#game').getAttribute('data-layout')==='touch','phone auto layout');assert(await phone.locator('#stick').isVisible(),'phone joystick');assert(!(await phone.locator('#desktopHint').isVisible()),'phone keyboard hints hidden');await phone.screenshot({path:'visual-review/mobile-ui.jpg',type:'jpeg',quality:75});
+ await phone.locator('#startBattle').click();await phone.waitForTimeout(800);await phone.screenshot({path:'visual-review/mobile-battle.jpg',type:'jpeg',quality:75});
+ await phone.locator('#lab').click();await phone.locator('#layoutMode').selectOption('desktop');assert(await phone.locator('#game').getAttribute('data-layout')==='desktop','manual override');assert(!(await phone.locator('#stick').isVisible()),'manual desktop hides joystick');await phone.reload();assert(await phone.locator('#game').getAttribute('data-layout')==='desktop','persisted override');console.log('SKYFRONT_UI_CHECKS_PASSED');await phone.close();
 }finally{await browser?.close();server.kill();}

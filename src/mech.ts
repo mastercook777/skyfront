@@ -138,26 +138,32 @@ export function createMech(enemy=false){
   cylinder(hip,.22,.30,steel,0,-.15,0).rotation.z=Math.PI/2;
   // Fuller upper thigh, tapering to an exposed knee bearing. Color belongs
   // to the surface, not a rectangular plate floating over the armor.
-  contour(hip,[[-1.17,.18,.205,.005],[-1.02,.225,.24,.015],[-.72,.295,.31,.035],[-.40,.325,.32,.025],[-.19,.295,.28,-.015],[-.11,.24,.23,-.02]],ivory,team,(x,z,y)=>s*x>.55&&z>.1&&y<-.19&&y> -1.02,0,0,0,true);
-  contour(hip,[[-1.05,.12,.10,-.20],[-.66,.19,.14,-.26],[-.27,.14,.10,-.24]],steel);
+  contour(hip,[[-.99,.17,.195,.005],[-.84,.215,.23,.015],[-.59,.265,.29,.03],[-.31,.29,.30,.02],[-.17,.265,.26,-.015],[-.095,.225,.22,-.02]],ivory,team,(x,z,y)=>s*x>.55&&z>.1&&y<-.17&&y>-.84,0,0,0,true);
+  contour(hip,[[-.88,.12,.10,-.20],[-.55,.18,.13,-.25],[-.23,.14,.10,-.23]],steel);
   const knee=pivot(hip,0,-LEG_UPPER,0);knees.push(knee);
-  cylinder(knee,.23,.32,dark,0,.02,0).rotation.z=Math.PI/2;
+  cylinder(knee,.21,.37,dark,0,.02,0).rotation.z=Math.PI/2;
+ const kneeHub=cylinder(knee,.103,.045,gold,s*.197,.02,0);kneeHub.rotation.z=Math.PI/2;
   // Calf grows outward behind the knee, then resolves into the ankle.
   // One continuous primary shell gives a strong mechanical-muscle silhouette.
-  contour(knee,[[-1.53,.205,.245,-.005],[-1.34,.26,.30,-.025],[-1.08,.31,.37,-.065,s*.025],[-.68,.37,.415,-.085,s*.04],[-.42,.35,.37,-.045,s*.035],[-.33,.30,.32,-.025,s*.025],[-.18,.22,.23,.02]],ivory,team,(x,z,y)=>s*x>.55&&z>-.7?(y>-.42&&y<-.33?2:y<-.42&&y>-1.34?1:0):0,0,0,0,true,signal);
-  contour(knee,[[-.30,.12,.09,.02],[-.12,.20,.15,.035],[.09,.225,.17,.025],[.24,.13,.085,-.02]],ivory,team,(x,z,y)=>z>.7&&y<-.10,0,-.015,.25,true);
+  contour(knee,[[-1.71,.285,.32,.055,s*.025],[-1.55,.29,.34,.02,s*.035],[-1.23,.30,.37,-.045,s*.045],[-.84,.34,.40,-.065,s*.05],[-.53,.31,.34,-.025,s*.025],[-.43,.29,.30,-.015,s*.015],[-.18,.205,.22,.02]],ivory,team,(x,z,y)=>s*x>.55&&z>-.7?(y>-.53&&y<-.43?2:y<-.53&&y>-1.71?1:0):0,0,0,0,true,signal);
+  contour(knee,[[-.38,.10,.075,.035],[-.20,.17,.13,.045],[.035,.215,.155,.03],[.19,.13,.08,-.025]],ivory,team,(x,z,y)=>z>.7&&y<-.17,0,-.015,.25,true);
+ facet(knee,[[-.13,-.54,.33],[.13,-.54,.33],[.17,-.94,.36],[.12,-1.50,.391],[0,-1.65,.394],[-.12,-1.50,.391],[-.17,-.94,.36]],ivory);
+ facet(knee,[[-.035,-1.22,.413],[.035,-1.22,.413],[.035,-1.48,.421],[-.035,-1.48,.421]],innerFrame);
+ facet(knee,[[-.022,-1.25,.418],[.022,-1.25,.418],[.022,-1.34,.423],[-.022,-1.34,.423]],gold);
   // Large aft propulsion pod with a recognizable dark nozzle throat.
-  contour(knee,[[-1.41,.20,.19,-.025],[-1.08,.28,.24,-.04],[-.64,.31,.28,.005],[-.35,.17,.15,.045]],dark,steel,(x,z)=>z<-.80,0,0,-.31);
-  contour(knee,[[-1.33,.15,.13,0],[-1.02,.24,.16,-.01],[-.61,.27,.17,-.015],[-.43,.13,.09,.03]],ivory,team,(x,z,y)=>s*x>.55&&y>-1.05&&y<-.61,s*.245,0,-.31,true);
-  const calfPort=pivot(knee,0,-1.25,-.64);calfPort.rotation.x=-Math.PI*.18;
+  contour(knee,[[-1.59,.20,.19,-.025],[-1.26,.28,.24,-.04],[-.74,.31,.28,.005],[-.40,.17,.15,.045]],dark,steel,(x,z)=>z<-.80,0,0,-.31);
+  contour(knee,[[-1.51,.15,.13,0],[-1.19,.24,.16,-.01],[-.71,.27,.17,-.015],[-.49,.13,.09,.03]],ivory,team,(x,z,y)=>s*x>.55&&y>-1.22&&y<-.71,s*.245,0,-.31,true);
+  const calfPort=pivot(knee,0,-1.43,-.64);calfPort.rotation.x=-Math.PI*.18;
   const nozzle=mesh(calfPort,new T.CylinderGeometry(.22,.18,.22,16,1,true),steel);nozzle.rotation.x=-Math.PI/2;
   const throat=mesh(calfPort,new T.CircleGeometry(.183,16),dark,0,0,-.116);throat.rotation.y=Math.PI;
   const inner=mesh(calfPort,new T.RingGeometry(.085,.143,16),eye,0,0,-.121);inner.rotation.y=Math.PI;
   const legJet=mesh(calfPort,jetGeo,jetMat,0,0,-.62);legJet.rotation.x=-Math.PI/2;legJet.castShadow=false;legJet.receiveShadow=false;legJet.visible=false;legJets.push(legJet);
   // Secondary attitude-control port on the outer ankle.
-  const sidePort=cylinder(knee,.087,.12,steel,s*.26,-1.41,-.18);sidePort.rotation.z=Math.PI/2;
+  const sidePort=cylinder(knee,.087,.12,steel,s*.26,-1.59,-.18);sidePort.rotation.z=Math.PI/2;
   const foot=pivot(knee,0,-LEG_LOWER,0);feet.push(foot);
-  shell(foot,[[-.21,.29,.52,.15],[-.10,.31,.53,.15],[.02,.29,.49,.15],[.14,.19,.28,.04]],dark);
+ contour(foot,[[.12,.24,.26,.095],[.25,.285,.255,.105],[.36,.20,.16,.055]],ivory,team,(x,z,y)=>z>.7&&y<.25,0,0,0,true);
+  shell(foot,[[-.21,.29,.55,.18],[-.10,.31,.56,.18],[.02,.29,.52,.18],[.14,.19,.28,.04]],team);
+ shell(foot,[[-.22,.29,.55,.18],[-.15,.31,.56,.18]],dark);
   contour(foot,[[-.09,.27,.40,.23],[.045,.26,.36,.22],[.17,.17,.22,.13]],ivory);
   b(foot,.17,.045,.06,team,0,-.035,.65);
   const shoulder=pivot(body,s*.76,1.05,-.015);arms.push(shoulder);

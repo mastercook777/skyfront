@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.17 — Longline / Dual Interface
+- Producer approves chest/shoulder/livery direction, wants stronger Gundam-style thigh/shin contrast. Redistribute leg links 1.12/1.87 (same 2.99 total), slimmer thighs, elongated tapered shin armor, distinct knee hub, ankle guard and colored armored feet. Preserve upper body, gait cadence, gameplay and no normal-running exhaust.
+- Explicit desktop/touch HUDs, auto by primary pointer/hover capability rather than width alone, LAB preference stored locally, portrait escape to PC layout, desktop keyboard hints and T training-target shortcut. Shared simulation and input rules. Add layout tests and automated desktop/mobile HUD captures and override checks.
+
 ## v0.1.16 — Ace Livery
 - Producer approved improved cohesion, requested angular chest/shoulder tops, longer lower legs and blue/white/red with gold accents. Redistribute upper/lower links from 1.43/1.56 to 1.30/1.69 (same total height), reshape armor to match. Coherent chamfered planar torso, shoulder, thigh and shin shells with integrated accent bands, small procedural chest serial and red identification plates; blue/white/red/gold fighter matching, orange rival remains distinct. No external assets, changes to simulation or normal mech exhaust. Add ratio regression tests and verify real rendered views separately.
 
