@@ -1,0 +1,15 @@
+import {HQ_X} from './map';
+export const START_CREDITS=280,STOCK_LIMIT=14,ROLE_STOCK_LIMIT=4;
+export const LOAD_SECONDS=.38,LOAD_ACQUIRE=3.35,LOAD_RETAIN=4.2,LOAD_SPEED=6.5,LOAD_GRACE=.7;
+export function incomeFor(posts:number){return 15+Math.max(0,posts)*5;}
+export function hqRepairZone(x:number,z:number,side:1|-1=1){return side*x<=-HQ_X+16&&side*x>=-HQ_X-6&&Math.abs(z)<=12;}
+export type DockState={progress:number;pause:number};
+export function advanceDock(state:DockState,dt:number,eligible:boolean,stable:boolean):DockState{
+ if(!eligible)return {progress:0,pause:0};
+ if(stable)return {progress:Math.min(1,state.progress+dt/LOAD_SECONDS),pause:0};
+ const pause=state.pause+dt;
+ return {progress:pause<=LOAD_GRACE?state.progress:Math.max(0,state.progress-dt*.8),pause};
+}
+export function inDock(x:number,z:number,p:{x:number;z:number},retained=false){return Math.hypot(x-p.x,z-p.z)<=(retained?LOAD_RETAIN:LOAD_ACQUIRE);}
+export function stableDock(speed:number,input:number){return speed<=LOAD_SPEED&&input<=.45;}
+export function tickProduction<C>(queue:{card:C;remaining:number}[],dt:number,bays:number){const finished:C[]=[];for(const job of queue.slice(0,bays)){job.remaining-=dt;if(job.remaining<=0){finished.push(job.card);queue.splice(queue.indexOf(job),1);}}return finished;}
