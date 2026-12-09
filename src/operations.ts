@@ -13,3 +13,10 @@ export function advanceDock(state:DockState,dt:number,eligible:boolean,stable:bo
 export function inDock(x:number,z:number,p:{x:number;z:number},retained=false){return Math.hypot(x-p.x,z-p.z)<=(retained?LOAD_RETAIN:LOAD_ACQUIRE);}
 export function stableDock(speed:number,input:number){return speed<=LOAD_SPEED&&input<=.45;}
 export function tickProduction<C>(queue:{card:C;remaining:number}[],dt:number,bays:number){const finished:C[]=[];for(const job of queue.slice(0,bays)){job.remaining-=dt;if(job.remaining<=0){finished.push(job.card);queue.splice(queue.indexOf(job),1);}}return finished;}
+
+// Relative target inventory mix; disabled roles are excluded rather than replaced by free units.
+export const ROLE_WEIGHT={infantry:30,tank:30,artillery:15,aa:15,repair:10} as const;
+export type ArmyRole=keyof typeof ROLE_WEIGHT;
+export function balancedChoice<C extends {id:ArmyRole}>(candidates:readonly C[],count:(c:C)=>number):C|undefined{
+ return [...candidates].sort((a,b)=>count(a)/ROLE_WEIGHT[a.id]-count(b)/ROLE_WEIGHT[b.id])[0];
+}
