@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {battleAudio,transformationCues} from './audio';
+import {selectWeapon} from './weapons';
 import {openSpawn} from './frontline';
 import {aircraft} from './world';
 import {disposeUnit} from './unit-art';
@@ -53,7 +54,7 @@ export class Rival{
   targets.sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z));
   const target=targets[0],distance=target?Math.hypot(target.x-p.x,target.z-p.z):Infinity;
   let shotPoint:T.Vector3|null=null;
-  const attack=(t:typeof target,damage:number,visual=true)=>{if(visual)combat.shot(new T.Vector3(p.x,2.2,p.z),new T.Vector3(t.x,1.5,t.z),true);if(t.unit){const absorb=Math.min(t.unit.shield,damage);t.unit.shield-=absorb;const was=t.unit.hp;t.unit.hp=Math.max(0,t.unit.hp-damage+absorb);if(was>0&&t.unit.hp===0)this.kills++;}else{const was=combat.hp;combat.hp=Math.max(0,combat.hp-damage);combat.hit=.18;if(was>0&&combat.hp===0)this.kills++;}};
+  const attack=(t:typeof target,damage:number,visual=true)=>{if(visual)combat.fireWeapon(new T.Vector3(p.x,2.2,p.z),new T.Vector3(t.x,1.5,t.z),true,this.mech.equipment.rangedWeapon);if(t.unit){const absorb=Math.min(t.unit.shield,damage);t.unit.shield-=absorb;const was=t.unit.hp;t.unit.hp=Math.max(0,t.unit.hp-damage+absorb);if(was>0&&t.unit.hp===0)this.kills++;}else{const was=combat.hp;combat.hp=Math.max(0,combat.hp-damage);combat.hit=.18;if(was>0&&combat.hp===0)this.kills++;}};
   const beforeMoveX=p.x,beforeMoveZ=p.z;
   this.decision-=dt;
   if(this.hp<this.maxHp*.32||this.state==='RECOVER'&&this.hp<this.maxHp*.85){this.state='RECOVER';this.ground=false;this.dock=null;this.move(dt,HQ_X-10,0);}
@@ -84,6 +85,6 @@ export class Rival{
    if(id==='repair'&&this.hp<this.maxHp-25){this.hp=Math.min(this.maxHp,this.hp+30);for(const a of combat.enemies)if(Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<12)a.hp=Math.min(a.card.hp,a.hp+25);this.hero.cooldown=20;}
    if(id==='reinforce'&&distance<18&&this.total(combat)<combat.unitCap&&walkable(p.x,p.z)&&combat.spawnUnit(deck[0],p.x,p.z,this.lane)){this.hero.cooldown=24;}
   }
-  const distanceMoved=Math.hypot(p.x-beforeMoveX,p.z-beforeMoveZ),actualSpeed=distanceMoved/Math.max(dt,.001);if(this.ground&&this.form>.85)this.walk=advanceGait(this.walk,distanceMoved,strideRatio(actualSpeed));else this.walk=0;poseAircraft(this.plane,this.form,this.ground?0:actualSpeed,performance.now(),this.hero.has('engine'));p.y=cityFlightHeight(p.x,p.z,5)*(1-this.form);this.root.rotation.y=this.heading;this.plane.visible=this.form<.58;this.plane.scale.setScalar(T.MathUtils.lerp(1,.35,T.MathUtils.smoothstep(this.form,.12,.58)));this.mech.root.visible=this.form>.38;this.mech.root.scale.setScalar(T.MathUtils.lerp(.42,1,T.MathUtils.smoothstep(this.form,.38,.9)));const aimPoint=shotPoint??(target&&distance<14?new T.Vector3(target.x,1.5,target.z):null);poseMech(this.mech,this.walk,this.ground?actualSpeed:0,this.form,this.melee.active?this.melee.angle-this.heading:aimPoint?Math.atan2(aimPoint.x-p.x,aimPoint.z-p.z)-this.heading:null,this.melee.progress,8,this.cd,this.hero.has('twin'),dt,this.mech.equipment);if(aimPoint&&this.mech.gun.visible)aimRifle(this.mech,aimPoint);if(shotPoint){combat.shot(rifleMuzzle(this.mech),shotPoint,true,'bullet',this.hero.has('pierce')?'mechPierce':'mechRifle');if(this.hero.has('twin'))combat.shot(rifleMuzzle(this.mech,true),shotPoint,true,'bullet',this.hero.has('pierce')?'mechPierce':'mechRifle');}
+  const distanceMoved=Math.hypot(p.x-beforeMoveX,p.z-beforeMoveZ),actualSpeed=distanceMoved/Math.max(dt,.001);if(this.ground&&this.form>.85)this.walk=advanceGait(this.walk,distanceMoved,strideRatio(actualSpeed));else this.walk=0;poseAircraft(this.plane,this.form,this.ground?0:actualSpeed,performance.now(),this.hero.has('engine'));p.y=cityFlightHeight(p.x,p.z,5)*(1-this.form);this.root.rotation.y=this.heading;this.plane.visible=this.form<.58;this.plane.scale.setScalar(T.MathUtils.lerp(1,.35,T.MathUtils.smoothstep(this.form,.12,.58)));this.mech.root.visible=this.form>.38;this.mech.root.scale.setScalar(T.MathUtils.lerp(.42,1,T.MathUtils.smoothstep(this.form,.38,.9)));const aimPoint=shotPoint??(target&&distance<14?new T.Vector3(target.x,1.5,target.z):null);poseMech(this.mech,this.walk,this.ground?actualSpeed:0,this.form,this.melee.active?this.melee.angle-this.heading:aimPoint?Math.atan2(aimPoint.x-p.x,aimPoint.z-p.z)-this.heading:null,this.melee.progress,8,this.cd,this.hero.has('twin'),dt,this.mech.equipment);if(aimPoint&&this.mech.gun.visible)aimRifle(this.mech,aimPoint);if(shotPoint){const weapon=selectWeapon(this.mech.equipment.rangedWeapon,this.hero.has('pierce'));combat.fireWeapon(rifleMuzzle(this.mech),shotPoint,true,weapon);if(this.hero.has('twin'))combat.fireWeapon(rifleMuzzle(this.mech,true),shotPoint,true,weapon);}
  }
 }
