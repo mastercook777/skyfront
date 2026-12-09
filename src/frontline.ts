@@ -7,6 +7,7 @@ type Post={z:number;owner:'blue'|'orange'|'neutral'};
 export type FrontMode='capture'|'hold'|'advance'|'siege';
 export type Front<T extends Unit=Unit>={lane:number;owned:boolean;guard:T|undefined;line:number;pressure:number;friendly:number;enemy:number;mode:FrontMode;lead:Point|undefined};
 const live=(u:Unit)=>u.hp>0&&u.fall===0;
+const supportDepth:Record<Role,number>={infantry:0,tank:0,aa:2.3,repair:3.8,artillery:5.5};
 const core=(u:Unit)=>u.card.id==='infantry'||u.card.id==='tank';
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
 // Snapshot per side per update. Real enemy positions, not assigned enemy lanes,
@@ -37,9 +38,9 @@ export function frontGoal<T extends Unit>(unit:T,front:Front<T>,side:Side):{x:nu
  let x=-3.8,z=lane,assault=false;
  if(front.owned){
   if(front.pressure&&signed<19){x=clamp(front.line+4,-6,16);}
-  else if(signed<21){x=24;}
+  else if(signed<21-supportDepth[role]){x=24;}
   else{x=HQ_X-6;z=0;assault=true;}
- }else if(role==='tank'){x=Math.min(-3.8,Math.max(-16,front.line+3));}
+ }else if(role!=='infantry'&&signed>21){x=HQ_X-6;z=0;assault=true;}else if(role==='tank'){x=Math.min(-3.8,Math.max(-16,front.line+3));}
  if(role==='aa'||role==='repair'||role==='artillery'){
   const lead=front.lead;
   if(lead&&Math.abs(lead.z-lane)<10&&Math.abs(lead.x-p.x)<24&&!assault){
@@ -66,5 +67,5 @@ export function openSpawn(point:Point,units:readonly Unit[],valid:(x:number,z:nu
 }
 export function frontStatus(blue:readonly Unit[],orange:readonly Unit[],posts:readonly Post[]){
  const a=fronts(blue,orange,posts,1),b=fronts(orange,blue,posts,-1);
- return a.map((f,i)=>{const enemy=b[i],active=f.enemy>0&&enemy.enemy>0;return {z:f.lane,blue:f.friendly,orange:enemy.friendly,contact:active?clamp((f.line+5-(enemy.line+5))/2,-23,23):null,mode:f.mode};});
+ return a.map((f,i)=>{const enemy=b[i];let contact:number|null=null,best=Infinity;for(const u of blue){if(!live(u)||Math.abs(u.root.position.z-f.lane)>10)continue;for(const v of orange){if(!live(v)||Math.abs(v.root.position.z-f.lane)>10)continue;const p=u.root.position,q=v.root.position,d=Math.hypot(p.x-q.x,p.z-q.z);if(d<Math.max(u.card.range,v.card.range)&&d<best){best=d;contact=(p.x+q.x)/2;}}}return {z:f.lane,blue:f.friendly,orange:enemy.friendly,contact,mode:f.mode};});
 }
