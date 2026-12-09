@@ -12,7 +12,10 @@ export function formationSlot(role:Role,ordinal:number,side:1|-1,x:number,z:numb
 export function groupGoal<T extends Member>(unit:T,units:readonly T[],side:1|-1,x:number,z:number,assault:boolean,valid:(x:number,z:number)=>boolean){
  let ordinal=0;for(const mate of units){if(mate===unit)break;if(mate.hp>0&&mate.lane===unit.lane&&mate.card.id===unit.card.id)ordinal++;}
  const goal=formationSlot(unit.card.id,ordinal,side,x,z,unit.lane,assault);
- return valid(goal.x,goal.z)?goal:{x,z};
+ if(valid(goal.x,goal.z))return goal;
+ // Bridge approaches and city obstacles: keep useful separation where legal.
+ for(const dz of [0,-1,1,-2,2])for(const dx of [0,-1,1,-2,2])if(valid(goal.x+dx,goal.z+dz))return {x:goal.x+dx,z:goal.z+dz};
+ return {x,z};
 }
 export function groupSpeed<T extends Member>(unit:T,units:readonly T[],side:1|-1){
  let speed=unit.card.speed;const p=unit.root.position;
