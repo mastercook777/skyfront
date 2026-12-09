@@ -56,8 +56,8 @@ export function world(scene:T.Scene){
  const serviceRoad=mat(0x8e9385);for(const p of connectorRoads)scene.add(slab(p.w,p.d,serviceRoad,p.x,p.z,.052));
  scene.add(createHQ(false),createHQ(true),repairMark(false),repairMark(true));
  // Single continuous HQ apron; former dispatch anchors remain traversable.
- for(const side of [-1,1])scene.add(slab(15.8,19.8,materials.metal,side*(HQ_X-3.8),0,.060));
-  const perimeterMat=new T.MeshBasicMaterial({color:side<0?0xa4d8e0:0xe0ba90,transparent:true,opacity:.66,depthWrite:false,side:T.DoubleSide});const arc=new T.Mesh(new T.RingGeometry(HQ_ASSAULT_RADIUS-.10,HQ_ASSAULT_RADIUS+.08,64),perimeterMat);arc.rotation.x=-Math.PI/2;arc.position.set(side*HQ_X,.132,0);scene.add(arc);
+ for(const side of [-1,1]){scene.add(slab(15.8,19.8,materials.metal,side*(HQ_X-3.8),0,.060));
+  const perimeterMat=new T.MeshBasicMaterial({color:side<0?0xa4d8e0:0xe0ba90,transparent:true,opacity:.66,depthWrite:false,side:T.DoubleSide});const arc=new T.Mesh(new T.RingGeometry(HQ_ASSAULT_RADIUS-.10,HQ_ASSAULT_RADIUS+.08,64),perimeterMat);arc.rotation.x=-Math.PI/2;arc.position.set(side*HQ_X,.132,0);scene.add(arc);}
  woodland(scene);
  dressWarfield(scene);
  // Boundary markings.
