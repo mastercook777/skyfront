@@ -1,5 +1,5 @@
-# Audio credits — v0.1.28
-The local sample bank contains the following CC0 audio, with source and authors retained. The bank is bundled locally; no third-party playback requests. All recipes, playback mixing, procedural air/crack/click and turbine-noise bed are original Skyfront code.
+# Audio credits — v0.1.29
+The local sample banks contain the following audio with source, authors and licenses retained. All original entries are CC0; the new metal-slide entry is CC BY 4.0. The bank is bundled locally; no third-party playback requests. All recipes, playback mixing, procedural air/crack/click and turbine-noise bed are original Skyfront code.
 
 | Bank entry | Original sound / author | Source |
 |---|---|---|
@@ -12,12 +12,16 @@ The local sample bank contains the following CC0 audio, with source and authors 
 | rocket | Excerpt from Missile Strike / BaDoink | Unciv android/assets/sounds/missile.mp3 |
 | boom | Deep Boom / Za-Games | voidclad-public assets/sfx/core_boom.wav (Freesound 539968) |
 | impact | ExplosionMetalGverb / qubodup | voidclad-public assets/sfx/impact_pen.wav (Tiny Naval Battle Sounds Set) |
+| heavy | GunShotGverb / qubodup — CC0 | voidclad-public assets/sfx/fire_heavy.wav (Tiny Naval Battle Sounds Set) |
+| slide | [Metal hit slide](https://freesound.org/people/orginaljun/sounds/149102/) by orginaljun — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Unciv android/assets/sounds/nonmetalhit.mp3 |
 
 Source license records:
-- https://github.com/yairm210/Unciv/blob/master/docs/Credits.md (Sound effects; entries above expressly marked CC0)
+- https://github.com/yairm210/Unciv/blob/master/docs/Credits.md (Sound effects; original entries marked CC0; Metal hit slide marked CC BY 4.0)
 - https://github.com/euuuuuuan/voidclad-public/blob/main/THIRD_PARTY_ASSETS.md (Combat SFX, CC0)
 - https://freesound.org/people/Za-Games/sounds/539968/
 - https://opengameart.org/content/tiny-naval-battle-sounds-set
 - https://creativecommons.org/publicdomain/zero/1.0/
 
-The MP3 files retain upstream encoding; two WAV recordings converted to mono 22.05 kHz PCM. Runtime trims silence, normalizes peaks, and layers event-specific timing/rates. Credits apply only to the listed audio files, not other third-party repo assets or code. Audio quality requires producer listening approval.
+The MP3 files retain upstream encoding; three WAV recordings converted to mono 22.05 kHz PCM. Runtime trims silence, normalizes peaks, and layers event-specific timing/rates. Credits apply only to the listed audio files, not other third-party repo assets or code. Audio quality requires producer listening approval.
+
+Metal hit slide by orginaljun (Freesound #149102, CC BY 4.0): re-encoded upstream; runtime mono conversion, trim, gain and playback-rate changes, layered with other sounds. In-game LAB links to this credits page. GunShotGverb: mono 22.05 kHz PCM conversion and event-specific playback gain/rate/trimming. No endorsement implied.
