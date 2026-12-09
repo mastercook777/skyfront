@@ -1,2 +1,2 @@
-export function warPhase(elapsed:number){return elapsed>=150?{name:'ASSAULT PHASE',cap:32,dispatch:2.1}:elapsed>=75?{name:'FRONTLINE ESCALATION',cap:28,dispatch:2.5}:{name:'OPENING',cap:24,dispatch:3};}
+export function warPhase(elapsed:number){return elapsed>=150?{name:'ASSAULT PHASE',cap:48,dispatch:1.0,bays:3}:elapsed>=75?{name:'FRONTLINE ESCALATION',cap:42,dispatch:1.25,bays:3}:{name:'OPENING',cap:36,dispatch:1.5,bays:2};}
 export function missilePlan(count:number){const n=Math.max(0,Math.min(3,Math.floor(count)));return Array.from({length:n*3},(_,i)=>({target:i%n,delay:.28+i*.075,side:i%2===0?-1:1,arc:4.8+Math.floor(i/n)*1.6,damage:35/3}));}
