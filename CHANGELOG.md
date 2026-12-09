@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.51 — Immersive Launch
+- Add installable Home Screen artwork and stable manifest identity; retain standalone landscape preference. On first mobile Start Battle gesture request supported fullscreen then landscape lock, with a persisted opt-out. Standalone startup attempts landscape without requesting fullscreen. Honest unsupported/denied fallback and concise install guidance; portrait still pauses. No fake canvas rotation, no offline cache, no combat changes. Unit and browser launch regression checks; physical iOS required.
+
 ## v0.1.50 — Tactical Airlift
 - Rival transports existing paid field troops instead of relying only on transient stock. Committed pickup/delivery goals prioritize HQ relief, weak production or repair objectives and understrength fronts. Protect capturers, require meaningful travel savings, cap pickup radius and cargo, retain unit identity/HP/shield, no fresh-drop XP for transfers. Legal drop positions and timeout fallback; local HQ defenders stay to fight. Separate field-transfer metric for both teams. No map, healing, weapon, economy or production stat changes.
 

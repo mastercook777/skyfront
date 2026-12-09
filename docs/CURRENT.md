@@ -1,8 +1,8 @@
-# Current handoff — v0.1.50
-Updated 2026-12-09. Online https://mastercook777.github.io/skyfront/ ; verify main and Actions before claiming deployment.
+# Current handoff — v0.1.51
+Updated 2026-12-09. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-v0.1.49 producer 5:33 victory: HQ 539/0, dispatch 98/86, airlift 15/0, captures/lost 7/4, control seconds 586/198, ground losses 90/90, levels 6/6, takedowns/deaths 4/4, field repair HP 304/18. Tactical AI is next priority; base combat parity does not prove tactical balance. v0.1.50 rival field transport uses paid troops, committed pickup/delivery, HQ relief priority, weak production/repair objectives or understrength lane. Same 3.1 pickup radius, capacity, legal drop and object/HP/shield preservation as player; fresh drop XP only. Protect front capturers, travel savings, cooldown and timeout fallback. Local HQ defense orders; no resource bonuses. Separate field transfer counts in match report. Existing repair rates and economy unchanged.
+v0.1.50 producer 7:00 timeout victory: HQ 770/503, dispatch 126/105, airlift and field transfers 20/23, captures/lost 12/9, control seconds 822/156, losses 116/118, levels 6/6, takedowns/deaths 2/7, field repair HP 316/13. AI field transport accepted as interim baseline; repair use remains weak. Producer approves next Warfield Art 2.0, but first requests easier native-feeling landscape/fullscreen mobile launch. v0.1.51 keeps standalone landscape manifest and adds install icons/identity, first mobile Start Battle gesture requests fullscreen then orientation lock, standalone startup attempts lock only, persisted opt-out in LAB. Unsupported APIs degrade safely; portrait still pauses. iOS Home Screen Web App removes browser chrome but cannot guarantee orientation lock; physical rotation may still be necessary. No native signed app or offline cache, no simulation changes.
 
 ## Next spiral
-Verify actual AI field transfers, effect on capture/repair and HQ defense, no aimless pickup or repeated XP, phone performance. Heuristic thresholds provisional; full match balance needs playtests. Then building and warfield art polish. Keep HUD baseline and production sites distinct from tactical facilities.
+Verify Home Screen launch and portrait/landscape on actual iPhone; then Warfield Art 2.0 HQ, production posts, repair sites, road, bridge, water, vegetation detail. Freeze battle/economy/AI rules during art pass. Revisit repair use and balance after art baseline.

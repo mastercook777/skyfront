@@ -8,8 +8,26 @@ try{
  const executablePath=execSync('command -v google-chrome || command -v chromium || command -v chromium-browser').toString().trim();
  browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  mkdirSync('visual-review',{recursive:true});
+ // Stub platform APIs to validate actual user-gesture wiring independently
+ // of headless Chromium's fullscreen implementation.
+ const launch=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
+ await launch.addInitScript(()=>{window.immersiveCalls=[];let full=false;Object.defineProperty(document,'fullscreenEnabled',{value:true});Object.defineProperty(document,'fullscreenElement',{get:()=>full?document.documentElement:null});document.documentElement.requestFullscreen=async()=>{window.immersiveCalls.push('fullscreen');full=true;document.dispatchEvent(new Event('fullscreenchange'));};Object.defineProperty(screen.orientation,'lock',{value:async mode=>{window.immersiveCalls.push(mode);}});});
+ await launch.goto('http://127.0.0.1:4173/');await launch.locator('#startBattle').tap();
+ await launch.waitForFunction(()=>window.immersiveCalls.length===2);
+ assert.deepEqual(await launch.evaluate(()=>window.immersiveCalls),['fullscreen','landscape']);
+ assert.equal(await launch.locator('#game').getAttribute('data-session'),'match');
+ const assets=await launch.evaluate(async()=>{const m=await (await fetch(document.querySelector('link[rel=manifest]').href)).json();const sizes=[];for(const i of m.icons){const img=new Image();img.src=new URL(i.src,document.querySelector('link[rel=manifest]').href).href;await img.decode();sizes.push(img.naturalWidth);}return {display:m.display,orientation:m.orientation,sizes};});
+ assert.deepEqual(assets,{display:'standalone',orientation:'landscape',sizes:[192,512]});
+ await launch.close();
+ const portrait=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+ await portrait.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{value:true});Object.defineProperty(document,'fullscreenEnabled',{value:false});Object.defineProperty(screen.orientation,'lock',{value:async()=>{throw Error('not supported');}});});
+ await portrait.goto('http://127.0.0.1:4173/');assert(await portrait.locator('#rotateGate').isVisible());assert(await portrait.locator('#rotateInstall').isHidden());await portrait.locator('#tryLandscape').tap();await portrait.waitForFunction(()=>document.querySelector('#rotateStatus').textContent.includes('Rotate your phone'));
+ await portrait.setViewportSize({width:844,height:390});await portrait.waitForFunction(()=>document.querySelector('#rotateGate').hidden);await portrait.locator('#startBattle').tap();assert.equal(await portrait.locator('#game').getAttribute('data-session'),'match');await portrait.close();
+ console.log('SKYFRONT_IMMERSIVE_LAUNCH_PASSED');
+
  for(const [width,height,inset] of [[844,390,0],[844,320,47],[667,280,0],[740,320,40],[932,430,59]]){
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,hasTouch:true,isMobile:true});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>localStorage.setItem('skyfront.autoImmersive','false'));
   await page.goto('http://127.0.0.1:4173/');await page.locator('#startBattle').tap();
   assert.equal(await page.locator('#game').getAttribute('data-layout'),'touch');
   await page.evaluate(inset=>{const game=document.querySelector('#game');game.style.setProperty('--safe-l',inset+'px');game.style.setProperty('--safe-r',inset+'px');},inset);

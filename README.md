@@ -3,7 +3,7 @@
 A mobile-first action RTS prototype built with Three.js. Pilot a transforming aircraft/mech, transport ground forces, seize outposts and lead an army against an enemy base.
 
 ## Project status
-v0.1.50 — Tactical Airlift
+v0.1.51 — Immersive Launch
 
 ## Design pillars
 - Be both a combat hero and a battlefield commander.
@@ -11,6 +11,9 @@ v0.1.50 — Tactical Airlift
 - Make flight, transformation, ground combat and airlift feel distinct and satisfying.
 - Validate a short repeatable human-vs-AI match with dual-deck progression before adding multiplayer.
 - Use original assets and identity; classic action RTS games are design references only.
+
+## Mobile launch
+On iPhone open the online game in Safari, Share → Add to Home Screen → Open as Web App. Launch from the Skyfront icon for a standalone window without browser controls. Landscape is preferred but iOS may require physical rotation with Portrait Orientation Lock off. Supported browsers request fullscreen and landscape on the first Start Battle gesture; disable Auto fullscreen in LAB if desired. Online connection required; no offline service worker.
 
 ## Development
 Stack: Three.js, TypeScript, Vite, HTML/CSS, Vitest and Playwright. Target desktop and landscape touch browsers first.

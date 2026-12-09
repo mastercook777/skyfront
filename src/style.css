@@ -272,3 +272,5 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102
 .worldLabel.repairLabel[data-contested=true] .repairCross{color:#ffdb88}
 .worldLabel.repairLabel[data-owner=blue]{border-color:#62d6f5}.worldLabel.repairLabel[data-owner=orange]{border-color:#ff9865}
 .touch-layout .worldLabel.repairLabel{padding:4px;gap:0}.touch-layout .repairName{display:none}
+
+#rotateGate{padding:calc(env(safe-area-inset-top,0px) + 16px) calc(env(safe-area-inset-right,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 16px) calc(env(safe-area-inset-left,0px) + 16px);overflow:auto;touch-action:pan-y}.rotateCard{gap:10px}.rotateCard [hidden],#installHelp[hidden]{display:none}.rotateCard small{max-width:300px}

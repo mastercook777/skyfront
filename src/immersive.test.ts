@@ -1,0 +1,8 @@
+import {describe,it,expect,vi} from 'vitest';
+import {enterImmersive,immersiveMessage} from './immersive';
+describe('immersive launch',()=>{
+ it('requests fullscreen during the gesture before locking landscape',async()=>{let full=false;const calls:string[]=[];const promise=enterImmersive({standalone:()=>false,fullscreen:()=>full,requestFullscreen:async()=>{calls.push('fullscreen');full=true;},lockLandscape:async()=>{calls.push('landscape');}});expect(calls).toEqual(['fullscreen']);expect(await promise).toEqual({mode:'fullscreen',locked:true});expect(calls).toEqual(['fullscreen','landscape']);});
+ it('uses installed app mode without a redundant fullscreen request',async()=>{const fs=vi.fn(),lock=vi.fn();expect(await enterImmersive({standalone:()=>true,fullscreen:()=>false,requestFullscreen:fs,lockLandscape:lock})).toEqual({mode:'standalone',locked:true});expect(fs).not.toHaveBeenCalled();expect(lock).toHaveBeenCalledTimes(1);});
+ it('handles iPhone-like unsupported APIs and explicit denials without claiming fullscreen or lock',async()=>{const result=await enterImmersive({standalone:()=>false,fullscreen:()=>false,requestFullscreen:async()=>{throw Error('denied')},lockLandscape:async()=>{throw Error('unsupported')}});expect(result).toEqual({mode:'browser',locked:false});expect(immersiveMessage(result,false)).toContain('Rotate your phone');expect(immersiveMessage(result,true)).toContain('Add to Home Screen');});
+ it('supports orientation-only standalone startup and never requests fullscreen outside a gesture',async()=>{const fs=vi.fn();expect(await enterImmersive({standalone:()=>true,fullscreen:()=>false,requestFullscreen:fs},false)).toEqual({mode:'standalone',locked:false});expect(fs).not.toHaveBeenCalled();});
+});
