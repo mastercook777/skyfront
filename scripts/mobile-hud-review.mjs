@@ -1,0 +1,31 @@
+import {chromium} from '@playwright/test';
+import {spawn,execSync} from 'node:child_process';
+import {mkdirSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const server=spawn('npm',['run','preview','--','--host','127.0.0.1','--port','4173'],{stdio:'ignore'});let browser;
+try{
+ for(let i=0;i<60;i++){try{if((await fetch('http://127.0.0.1:4173/')).ok)break;}catch{}await new Promise(r=>setTimeout(r,250));}
+ const executablePath=execSync('command -v google-chrome || command -v chromium || command -v chromium-browser').toString().trim();
+ browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ mkdirSync('visual-review',{recursive:true});
+ for(const [width,height,inset] of [[844,390,0],[844,320,47],[667,280,0],[740,320,40],[932,430,59]]){
+  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,hasTouch:true,isMobile:true});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('http://127.0.0.1:4173/');await page.locator('#startBattle').tap();
+  assert.equal(await page.locator('#game').getAttribute('data-layout'),'touch');
+  await page.evaluate(inset=>{const game=document.querySelector('#game');game.style.setProperty('--safe-l',inset+'px');game.style.setProperty('--safe-r',inset+'px');},inset);
+  const read=()=>page.evaluate(()=>{const r=s=>{const n=typeof s==='string'?document.querySelector(s):s;const b=n.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom};};const icon=n=>({rect:r(n),display:getComputedStyle(n).display,background:getComputedStyle(n).backgroundImage});return {game:r('#game'),hero:r('#heroHud'),front:r('#frontline'),tools:r('#topTools'),map:r('#minimap'),stick:r('#stick'),army:r('#armyHud'),actions:r('.actions'),cards:[...document.querySelectorAll('#cards .unitCard')].map(n=>({rect:r(n),icon:icon(n.querySelector('.hudIcon'))})),buttons:[...document.querySelectorAll('.actions button')].filter(n=>n.getBoundingClientRect().height>0).map(n=>({id:n.id,...r(n)}))};});
+  const d=await read(),tag=width+'x'+height+' safe='+inset;const separated=(a,b,g=0)=>a.right+g<=b.x+.5||b.right+g<=a.x+.5||a.bottom+g<=b.y+.5||b.bottom+g<=a.y+.5;
+  for(const [a,b] of [[d.hero,d.front],[d.front,d.tools],[d.stick,d.army],[d.army,d.actions],[d.map,d.actions]])assert(separated(a,b,4),'overlap '+tag+JSON.stringify({a,b}));
+  assert(d.army.h<=76,'compact army height '+tag+' '+d.army.h);
+  assert.equal(d.cards.length,5);for(const c of d.cards){assert(c.icon.display!=='none'&&c.icon.rect.w>=28&&c.icon.rect.h>=28&&c.icon.background.includes('units.webp'),'missing unit icon '+tag+JSON.stringify(c));assert(c.rect.x>=d.army.x-.5&&c.rect.right<=d.army.right+.5&&c.rect.h>=44,'clipped card '+tag);}
+  for(let i=0;i<d.buttons.length;i++){const a=d.buttons[i];assert(a.w>=44&&a.h>=44,'undersized action '+tag);for(let j=i+1;j<d.buttons.length;j++)assert(separated(a,d.buttons[j],7),'action gap '+tag+JSON.stringify([a,d.buttons[j]]));}
+  const dimensions=await page.locator('#cards .hudIcon').first().evaluate(async n=>{const img=new Image();img.src=getComputedStyle(n).backgroundImage.slice(5,-2);await img.decode();return [img.naturalWidth,img.naturalHeight];});assert.deepEqual(dimensions,[512,384]);
+  const card=page.locator('#cards .unitCard').first();await card.tap();await page.waitForFunction(()=>document.querySelector('#cards .unitCard').getAttribute('aria-pressed')==='false');await card.tap();await page.waitForFunction(()=>document.querySelector('#cards .unitCard').getAttribute('aria-pressed')==='true');
+  // Activate an upgrade using existing LAB controls; force the optional slot visible
+  // only to inspect its reserved rectangle, with no simulation changes.
+  const skill=await page.evaluate(()=>{const n=document.querySelector('#skill');const old=n.hidden;n.hidden=false;const b=n.getBoundingClientRect();n.hidden=old;return {x:b.x,y:b.y,right:b.right,bottom:b.bottom,w:b.width,h:b.height};});
+  assert(skill.w>=44&&skill.h>=44);for(const a of d.buttons.filter(a=>a.id!=='skill'))assert(separated(skill,a,7),'reserved skill overlap '+tag);
+  assert.deepEqual(errors,[]);const shot=await page.screenshot({path:'visual-review/hud-'+width+'x'+height+'.jpg',type:'jpeg',quality:78});if(width===844&&height===320)console.log('SKYFRONT_IMAGE_hud-045='+shot.toString('base64'));
+  console.log('SKYFRONT_HUD_LAYOUT_PASSED '+tag+' army='+Math.round(d.army.h)+'px five icons='+d.cards.map(c=>Math.round(c.icon.rect.w)).join('/'));await page.close();
+ }
+}finally{await browser?.close();server.kill();}

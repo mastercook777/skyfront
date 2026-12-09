@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.45 — Mobile HUD Refinement
+- Fix legacy mobile CSS hiding the unit icon spans; explicitly size all five icon tiles. Use shared safe-area dimensions for hero/frontline/tools and joystick/army/actions. Compact army into a separate resource strip and five small pictogram cards, remove persistent large backing panel, icon-only return to Playground in match, retain start label in practice. Fixed 2×2 action slots (load/drop, skill/missile) plus centered transform, 8–10px gaps and >=44px actions. Minimap scaled on short viewports. New dedicated browser checks cover five landscape sizes/safe insets, visible decoded unit icons, card toggles and action spacing. No gameplay changes.
+
 ## v0.1.44 — Mobile Icon HUD
 - Producer-approved AI-generated 2D art, cropped into 24 transparent 128px cells in two local WebP atlases (~137 KiB). Mobile action/tool buttons, five unit cards, hero/status/cargo UI replace most repeated labels with pictograms; cooldown/payload and counts stay live, disabled/selected/production states remain visible. Keep existing touch controls and PC key hints. No simulation, map, weapon or economy changes.
 
