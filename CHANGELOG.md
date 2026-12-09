@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.41 — Mouse Controls
+- PC battlefield left mouse tap/hold loads, right mouse fires missiles (salvo in Playground); suppress native context menu on the active battlefield only. Mouse button chords supported, independent keyboard/touch load source, release outside canvas/blur/reset clears hold. Preserve HUD clicks and C/F/E shortcuts. No balance changes.
+
 ## v0.1.40 — Frontline Stability
 - Confirmed v0.1.39 playtest: 96s win, HQ 800/0, dispatch 30/30, airlift 0/0, ground losses 21/30, hero levels 3/4, control-seconds 178/21. Batch normal-match combat damage until both sides have evaluated their attacks; lethal ready shots may trade. Capture evaluation follows damage resolution, not blue-only actions. Playground immediate damage retained.
 - Forward supply requires 12 uninterrupted safe seconds instead of 5 cumulative seconds; hostile presence resets the link. Income, capture rate, unit stats, production and AI behavior unchanged. Match report explicitly displays version.
