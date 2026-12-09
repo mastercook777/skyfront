@@ -19,3 +19,11 @@ export function dispatchPoints(card:Card,side:Side,territory:Territory,lane:numb
 export function dispatchPoint(card:Card,side:Side,territory:Territory,lane:number){return dispatchPoints(card,side,territory,lane)[0]??null;}
 export function dispatchSpawn(card:Card,side:Side,territory:Territory,lane:number,find:(p:{x:number;z:number})=>{x:number;z:number}|null){for(const p of dispatchPoints(card,side,territory,lane)){const open=find(p);if(open)return open;}return null;}
 export function dispatchable(stock:number,reserve:boolean){return stock>(reserve?1:0);}
+
+// Counterattack the least costly enemy-held lane. Count local fighting strength,
+// not distant units assigned to a lane. No extra resources or free spawns.
+export function counterattackPost(posts:readonly Post[],side:Side,own:readonly {hp:number;fall:number;root:{position:{x:number;z:number}};card:Card}[],opponents:readonly {hp:number;fall:number;root:{position:{x:number;z:number}};card:Card}[]){
+ const hostile=posts.filter(p=>p.owner!=='neutral'&&p.owner!==side);if(hostile.length<2)return null;
+ const strength=(units:typeof own,z:number)=>units.filter(u=>u.hp>0&&u.fall===0&&Math.abs(u.root.position.z-z)<10&&Math.abs(u.root.position.x)<23).reduce((sum,u)=>sum+Math.max(.2,u.hp/u.card.hp)*(u.card.id==='tank'?2:u.card.id==='artillery'?1.6:u.card.id==='repair'?.65:1),0);
+ return [...hostile].sort((a,b)=>(strength(opponents,a.z)-.7*strength(own,a.z))-(strength(opponents,b.z)-.7*strength(own,b.z)))[0];
+}
