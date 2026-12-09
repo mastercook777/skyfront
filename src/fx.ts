@@ -2,6 +2,7 @@ import * as T from 'three';
 import {battleAudio,type Sound} from './audio';
 import {missilePlan,type SalvoProfile} from './war';
 import {isWater} from './map';
+import {groundSurface,surfaceY} from './vegetation';
 import {weapons,legacyWeapon,flightTime,pathLift,guidedMissile,type Weapon,type WeaponId,type Trajectory} from './weapons';
 export type {Weapon} from './weapons';
 export type LockTarget={position:()=>T.Vector3;alive:()=>boolean;hit:(damage:number)=>void};
@@ -15,17 +16,20 @@ const tracerGeo=new T.CylinderGeometry(.5,.5,1,6),scarGeo=new T.PlaneGeometry(1,
 // Procedural soft alpha textures, no external artwork or DOM required.
 function softTexture(scorch=false){const n=64,rgba=new Uint8Array(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const dx=(x+.5-n/2)/(n/2),dy=(y+.5-n/2)/(n/2),r=Math.hypot(dx,dy),noise=.83+.12*Math.sin(x*.53+y*.71)+.05*Math.cos(x*1.33-y*.49);const a=Math.max(0,1-r);const i=(y*n+x)*4;rgba[i]=rgba[i+1]=rgba[i+2]=255;rgba[i+3]=Math.round(255*Math.min(1,(scorch?Math.pow(a,.85):Math.pow(a,1.8))*noise));}const t=new T.DataTexture(rgba,n,n,T.RGBAFormat);t.needsUpdate=true;t.magFilter=T.LinearFilter;t.minFilter=T.LinearFilter;return t;}
 const smokeTexture=softTexture(),scorchTexture=softTexture(true);
-type Cloud={sprite:T.Sprite;age:number;life:number;size:number;end:number;velocity:T.Vector3;opacity:number};
+type Cloud={sprite:T.Sprite;age:number;life:number;size:number;end:number;velocity:T.Vector3;opacity:number;flatten:number};
 type Scar={mesh:T.Mesh;age:number};
+const wreckHull=new T.BoxGeometry(1.5,.49,2.1),wreckTrack=new T.BoxGeometry(.34,.48,2.28),wreckTurret=new T.BoxGeometry(.83,.37,.91),wreckGun=new T.BoxGeometry(.18,.17,1.16),wreckMat=new T.MeshStandardMaterial({color:0x514e47,roughness:1}),wreckDark=new T.MeshStandardMaterial({color:0x393b36,roughness:1});
 const color={blue:0x9eefff,orange:0xffa858,hot:0xffe3a0,fire:0xff963e,smoke:0x65777b,dust:0xb6b9a1,green:0x8decc3,white:0xffffff,red:0xff795b};
 export class BattleFX{
  private marchClock=new WeakMap<T.Object3D,number>();
+ private wrecks:{root:T.Group;age:number}[]=[];
+ onGroundDisturbance?:(x:number,z:number,radius:number,force:number)=>void;
  private particles:Particle[]=[];private projectiles:Projectile[]=[];private missiles:Missile[]=[];private locks:Lock[]=[];private pool:T.Mesh[]=[];private clouds:Cloud[]=[];private cloudPool:T.Sprite[]=[];private scars:Scar[]=[];private scarPool:T.Mesh[]=[];
  constructor(private scene:T.Scene){}
  get counts(){return {particles:this.particles.length,projectiles:this.projectiles.length,clouds:this.clouds.length,scars:this.scars.length};}
- private cloud(pos:T.Vector3,c:number,size:number,end:number,life:number,velocity:T.Vector3,opacity=.8){if(this.clouds.length>=72)return;const sprite=this.cloudPool.pop()??new T.Sprite(new T.SpriteMaterial({map:smokeTexture,transparent:true,depthWrite:false}));sprite.name='battle-cloud';sprite.material.color.setHex(c);sprite.material.opacity=0;sprite.material.rotation=Math.random()*Math.PI*2;sprite.position.copy(pos);sprite.scale.set(size,size,1);this.scene.add(sprite);this.clouds.push({sprite,age:0,life,size,end,velocity,opacity});}
+ private cloud(pos:T.Vector3,c:number,size:number,end:number,life:number,velocity:T.Vector3,opacity=.8,flatten=.87){if(this.clouds.length>=72)return;const sprite=this.cloudPool.pop()??new T.Sprite(new T.SpriteMaterial({map:smokeTexture,transparent:true,depthWrite:false}));sprite.name='battle-cloud';sprite.material.color.setHex(c);sprite.material.opacity=0;sprite.material.rotation=Math.random()*Math.PI*2;sprite.position.copy(pos);sprite.scale.set(size,size,1);this.scene.add(sprite);this.clouds.push({sprite,age:0,life,size,end,velocity,opacity,flatten});}
  private releaseCloud(s:T.Sprite){this.scene.remove(s);this.cloudPool.push(s);}
- private mark(pos:T.Vector3,size:number){if(pos.y>3.4||isWater(pos.x,pos.z))return;if(this.scars.length>=48){const first=this.scars.shift()!;this.scene.remove(first.mesh);this.scarPool.push(first.mesh);}const m=this.scarPool.pop()??new T.Mesh(scarGeo,new T.MeshBasicMaterial({map:scorchTexture,color:0x33312d,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));m.name='battle-scorch';m.position.set(pos.x,.115,pos.z);m.rotation.set(-Math.PI/2,0,Math.random()*Math.PI*2);m.scale.set(size,size*.82,1);(m.material as T.MeshBasicMaterial).opacity=.73;this.scene.add(m);this.scars.push({mesh:m,age:0});}
+ private mark(pos:T.Vector3,size:number){if(pos.y>3.4||isWater(pos.x,pos.z))return;if(this.scars.length>=48){const first=this.scars.shift()!;this.scene.remove(first.mesh);this.scarPool.push(first.mesh);}const m=this.scarPool.pop()??new T.Mesh(scarGeo,new T.MeshBasicMaterial({map:scorchTexture,color:0x33312d,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));m.name='battle-scorch';m.position.set(pos.x,Math.max(.115,surfaceY(pos.x,pos.z)+.016),pos.z);m.rotation.set(-Math.PI/2,0,Math.random()*Math.PI*2);m.scale.set(size,size*.82,1);(m.material as T.MeshBasicMaterial).opacity=.73;this.scene.add(m);this.scars.push({mesh:m,age:0});}
  private sparks(pos:T.Vector3,count:number,force:number){for(let i=0;i<count&&this.particles.length<180;i++){const a=i*2.39996+Math.random()*.35,v=new T.Vector3(Math.sin(a)*force*(.55+Math.random()*.45),1+Math.random()*force*.8,Math.cos(a)*force*(.55+Math.random()*.45));this.particle(pos,i%3?color.hot:color.fire,.7,.14,.17+Math.random()*.3,v);const p=this.particles[this.particles.length-1];p.mesh.geometry=sparkGeo;p.mesh.quaternion.setFromUnitVectors(up,v.clone().normalize());}}
  onStructureImpact?: (point:T.Vector3,damage:number,radius:number)=>void;
  private particle(pos:T.Vector3,c:number,start:number,end:number,life:number,velocity=new T.Vector3(),isRing=false){
@@ -43,6 +47,7 @@ export class BattleFX{
   this.cloud(p,c,large?1.3:.46,large?4.0:1.35,large?.46:.24,new T.Vector3(0,.65,0),.95);
   this.sparks(p,large?10:3,large?7:3.2);
   if(large){
+   if(pos.y<3.4&&!isWater(pos.x,pos.z))this.onGroundDisturbance?.(pos.x,pos.z,5.2,1.6);
    this.mark(pos,4.3);
    this.particle(new T.Vector3(p.x,.18,p.z),0xe1ceb0,.6,4.7,.34,new T.Vector3(),true);
    for(let i=0;i<5;i++){const a=i*2.39996;const q=p.clone().add(new T.Vector3(Math.sin(a)*.8,.15,Math.cos(a)*.8));
@@ -51,7 +56,7 @@ export class BattleFX{
    for(let i=0;i<3;i++){const a=i*2.094;this.cloud(new T.Vector3(p.x,.28,p.z),0xc0ad8e,.7,3.6,.72,new T.Vector3(Math.sin(a)*2.3,.35,Math.cos(a)*2.3),.65);}
   }
  }
- private impact(p:T.Vector3,w:Weapon){if(w==='laser'){this.particle(p,0xd7ffff,.20,.65,.14);this.particle(p,0x82e8ff,.38,1.3,.24);return;}if(w==='repair'){this.cloud(p,color.green,.25,.8,.26,new T.Vector3(0,.4,0),.85);return;}this.burst(p,w==='artillery',w==='pierce'?color.hot:color.fire);if(w==='shell'){this.mark(p,2.45);this.cloud(p.clone().add(new T.Vector3(0,.3,0)),0x525556,.65,2.3,1.65,new T.Vector3(.30,1.05,.16),.72);this.sparks(p,4,4.4);if(w==='shell')this.particle(new T.Vector3(p.x,.19,p.z),0xd7c9ad,.4,2.5,.27,new T.Vector3(),true);}}
+ private impact(p:T.Vector3,w:Weapon){if(w==='laser'){this.particle(p,0xd7ffff,.20,.65,.14);this.particle(p,0x82e8ff,.38,1.3,.24);return;}if(w==='repair'){this.cloud(p,color.green,.25,.8,.26,new T.Vector3(0,.4,0),.85);return;}this.burst(p,w==='artillery',w==='pierce'?color.hot:color.fire);if(w==='shell'){if(p.y<3.4&&!isWater(p.x,p.z))this.onGroundDisturbance?.(p.x,p.z,3.2,.9);this.mark(p,2.45);this.cloud(p.clone().add(new T.Vector3(0,.3,0)),0x525556,.65,2.3,1.65,new T.Vector3(.30,1.05,.16),.72);this.sparks(p,4,4.4);if(w==='shell')this.particle(new T.Vector3(p.x,.19,p.z),0xd7c9ad,.4,2.5,.27,new T.Vector3(),true);}}
  slash(x:number,z:number,angle:number,enemy=false,hit=false){
   battleAudio.play('slash',{x,z});
   const c=enemy?color.orange:color.blue,pos=new T.Vector3(x,1.4,z);
@@ -66,7 +71,31 @@ export class BattleFX{
   for(let i=0;i<(secondary?4:9)&&this.particles.length<180;i++){const a=i*2.39996,v=new T.Vector3(Math.sin(a)*(3+i*.18),1.8+i*.33,Math.cos(a)*(3+i*.18));
    this.particle(p,i%2?color.hot:c,1,.16,.16+i*.012,v);const s=this.particles[this.particles.length-1].mesh;s.geometry=sparkGeo;s.quaternion.setFromUnitVectors(up,v.clone().normalize());}
  }
- march(root:T.Object3D,dt:number,heavy:boolean){const time=(this.marchClock.get(root)??0)+dt;if(time<(heavy?.24:.4)){this.marchClock.set(root,time);return;}this.marchClock.set(root,0);if(this.clouds.length>43)return;const p=root.position.clone();p.y=.18;this.cloud(p,0xb6a387,heavy?.38:.18,heavy?1.5:.68,heavy?.7:.38,new T.Vector3(.15,.22,.09),heavy?.46:.30);}
+ footfall(pos:T.Vector3,heading:number,stride:number){
+  const surface=groundSurface(pos.x,pos.z);if(surface==='water')return;
+  this.onGroundDisturbance?.(pos.x,pos.z,2.4,.75+stride*.45);
+  if(this.clouds.length>58)return;
+  const road=surface==='road',c=road?0xb6b3a6:0xc1b08a;
+  for(let i=0;i<3;i++){const a=heading+Math.PI+(i-1)*1.25;const p=new T.Vector3(pos.x+Math.sin(a)*.27,surfaceY(pos.x,pos.z)+.22,pos.z+Math.cos(a)*.27);this.cloud(p,c,.48+stride*.22,1.55+stride*1.05,.46+stride*.13,new T.Vector3(Math.sin(a)*(1.25+stride),.12,Math.cos(a)*(1.25+stride)),road?.48:.67,.40);}
+ }
+ landingDust(x:number,z:number){
+  if(isWater(x,z))return;this.onGroundDisturbance?.(x,z,6.2,1.8);
+  const c=groundSurface(x,z)==='road'?0xb6b3a6:0xc1b08a;
+  for(let i=0;i<8&&this.clouds.length<65;i++){const a=i*Math.PI/4,p=new T.Vector3(x+Math.sin(a)*.8,surfaceY(x,z)+.24,z+Math.cos(a)*.8);this.cloud(p,c,.9,3.8,.85,new T.Vector3(Math.sin(a)*3.3,.16,Math.cos(a)*3.3),.73,.43);}
+ }
+ wreck(pos:T.Vector3,heading:number,kind:string){
+  if(kind==='infantry'||pos.y>1||isWater(pos.x,pos.z))return;
+  if(this.wrecks.length>=32){const old=this.wrecks.shift()!;this.scene.remove(old.root);}
+  const root=new T.Group();root.name='battle-wreck';root.position.set(pos.x,surfaceY(pos.x,pos.z),pos.z);root.rotation.y=heading;
+  const part=(g:T.BufferGeometry,m:T.Material,x:number,y:number,z:number)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.receiveShadow=true;root.add(o);return o;};
+  const body=part(wreckHull,wreckMat,0,.32,0);body.rotation.z=.14;
+  for(const side of [-1,1]){const track=part(wreckTrack,wreckDark,side*.84,.23,0);track.rotation.y=side*.09;}
+  const top=part(wreckTurret,wreckDark,.12,.65,-.24);top.rotation.y=.6;top.rotation.z=-.22;
+  if(kind!=='repair'){const gun=part(wreckGun,wreckMat,.45,.55,.65);gun.rotation.set(.24,.55,.32);}
+  root.scale.setScalar(kind==='tank'?1:kind==='artillery'?1.07:.83);this.scene.add(root);this.wrecks.push({root,age:0});
+  this.mark(pos,3.5);
+ }
+ march(root:T.Object3D,dt:number,heavy:boolean){const time=(this.marchClock.get(root)??0)+dt;if(time<(heavy?.24:.4)){this.marchClock.set(root,time);return;}this.marchClock.set(root,0);const p=root.position.clone();this.onGroundDisturbance?.(p.x,p.z,heavy?2.1:1.2,heavy?.62:.28);if(this.clouds.length>43||isWater(p.x,p.z))return;p.y=surfaceY(p.x,p.z)+.18;this.cloud(p,groundSurface(p.x,p.z)==='road'?0xb6b3a6:0xb6a387,heavy?.38:.18,heavy?1.5:.68,heavy?.7:.38,new T.Vector3(.15,.12,.09),heavy?.46:.30,.48);}
  pulse(pos:T.Vector3,c=color.blue,size=5){this.particle(new T.Vector3(pos.x,.3,pos.z),c,.8,size,.65,new T.Vector3(),true);for(let i=0;i<5;i++){const a=i*1.257;this.particle(pos.clone(),c,.17,.08,.5,new T.Vector3(Math.cos(a)*3,3,Math.sin(a)*3));}}
  shot(a:T.Vector3,b:T.Vector3,enemy=false,weapon:Weapon='bullet',sound?:Sound,id:WeaponId=legacyWeapon[weapon],cosmetic=false){
   const trajectory=weapons[id].trajectory;
@@ -101,8 +130,9 @@ export class BattleFX{
  }
  private removeMissile(m:Missile){this.scene.remove(m.body,m.line);m.body.traverse(o=>{if(o instanceof T.Mesh)(o.material as T.Material).dispose();});m.line.geometry.dispose();(m.line.material as T.Material).dispose();}
  private removeLock(l:Lock){this.scene.remove(l.mesh);l.mesh.traverse(o=>{if(o instanceof T.Mesh){if(o.geometry!==ring)o.geometry.dispose();}});const m=l.mesh.children[0] as T.Mesh;(m.material as T.Material).dispose();}
- clear(){for(const c of this.clouds)this.releaseCloud(c.sprite);this.clouds=[];for(const s of this.scars){this.scene.remove(s.mesh);this.scarPool.push(s.mesh);}this.scars=[];for(const p of this.particles)this.release(p.mesh);this.particles=[];for(const p of this.projectiles)this.removeProjectile(p);this.projectiles=[];for(const m of this.missiles)this.removeMissile(m);this.missiles=[];for(const l of this.locks)this.removeLock(l);this.locks=[];}
+ clear(){for(const w of this.wrecks)this.scene.remove(w.root);this.wrecks=[];for(const c of this.clouds)this.releaseCloud(c.sprite);this.clouds=[];for(const s of this.scars){this.scene.remove(s.mesh);this.scarPool.push(s.mesh);}this.scars=[];for(const p of this.particles)this.release(p.mesh);this.particles=[];for(const p of this.projectiles)this.removeProjectile(p);this.projectiles=[];for(const m of this.missiles)this.removeMissile(m);this.missiles=[];for(const l of this.locks)this.removeLock(l);this.locks=[];}
  update(dt:number){
+  this.wrecks=this.wrecks.filter(w=>{w.age+=dt;if(w.age>90){this.scene.remove(w.root);return false;}if(w.age>85)w.root.scale.y=Math.max(.05,(90-w.age)/5);return true;});
   this.projectiles=this.projectiles.filter(p=>{
    p.age+=dt;const t=Math.min(1,p.age/p.life),profile=p.trajectory;
    if(profile.motion==='beam'){(p.trace.material as T.MeshBasicMaterial).opacity=.95*(1-t);if(p.halo)(p.halo.material as T.MeshBasicMaterial).opacity=.38*(1-t);if(t<1)return true;this.removeProjectile(p);return false;}
@@ -119,7 +149,7 @@ export class BattleFX{
    if(m.trail[m.trail.length-1].distanceTo(next)>.55){m.trail.push(next.clone());if(m.trail.length>18)m.trail.shift();m.line.geometry.dispose();m.line.geometry=new T.BufferGeometry().setFromPoints(m.trail);this.particle(next,color.dust,.12,.48,.55,new T.Vector3(0,.28,0));}
    if(t<1)return true;this.burst(end,true);if(!m.cosmetic){this.onStructureImpact?.(end,65,4.8);if(m.target.alive())m.target.hit(m.damage);}this.removeMissile(m);return false;});
   this.locks=this.locks.filter(l=>{l.age+=dt;if(l.age>=l.life||!l.target.alive()){this.removeLock(l);return false;}l.mesh.position.copy(l.target.position());l.mesh.position.y=.4;l.mesh.rotation.y+=dt*2;l.mesh.scale.setScalar(1+.08*Math.sin(l.age*18));return true;});
-  this.clouds=this.clouds.filter(c=>{c.age+=dt;const t=c.age/c.life;if(t>=1){this.releaseCloud(c.sprite);return false;}c.sprite.position.addScaledVector(c.velocity,dt);const size=T.MathUtils.lerp(c.size,c.end,Math.sqrt(t));c.sprite.scale.set(size,size*.87,1);c.sprite.material.opacity=c.opacity*Math.min(1,t*12)*(1-t);return true;});
+  this.clouds=this.clouds.filter(c=>{c.age+=dt;const t=c.age/c.life;if(t>=1){this.releaseCloud(c.sprite);return false;}c.sprite.position.addScaledVector(c.velocity,dt);const size=T.MathUtils.lerp(c.size,c.end,Math.sqrt(t));c.sprite.scale.set(size,size*c.flatten,1);c.sprite.material.opacity=c.opacity*Math.min(1,t*12)*(1-t);return true;});
   this.scars=this.scars.filter(s=>{s.age+=dt;if(s.age>=50){this.scene.remove(s.mesh);this.scarPool.push(s.mesh);return false;}(s.mesh.material as T.MeshBasicMaterial).opacity=.73*Math.min(1,(50-s.age)/10);return true;});
   this.particles=this.particles.filter(p=>{p.age+=dt;const t=p.age/p.life;if(t>=1){this.release(p.mesh);return false;}p.mesh.position.addScaledVector(p.velocity,dt);p.mesh.scale.setScalar(T.MathUtils.lerp(p.start,p.end,t));(p.mesh.material as T.MeshBasicMaterial).opacity=(1-t)*.9;return true;});
  }
