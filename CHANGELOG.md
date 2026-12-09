@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.32 — Warfront
+- Terrain: coherent textured ground, broken forest groves with instanced layered crowns and bushes, irregular road shoulders/wear. Weak perspective (22° FOV, 50° pitch) with smoothed velocity lead, classic orthographic fallback, orthographic overview and inspection preserved.
+- Both teams start 280 credits, earn 15 + 5 per post/s, use 2/3 parallel factories, 36/42/48 total cap and 1.5/1.25/1s dispatch cadence. Same paid units and card stats; all roles auto by default, reserve retained. HQ repair area independent of loading pad, 18 HP/s. Loading .38s, acquire/retain radii 3.35/4.2, speed/input tolerance and .7s pause grace. PC command console with field count, parallel orders and service feedback. First balance/visual hypothesis; device playtest required.
+
 ## v0.1.31 — Trajectory Identity
 - Each weapon profile now defines stylized path, flight rhythm, body, trail and color. Direct rifles and autocannons use short warm tracer/slug effects, cannon shallow shell trajectory, howitzer high smoke arc, AA short direct tracer rather than rocket, repair energy packet, pulse laser instant beam with fading halo (LAB only). Existing guided salvo retains moving-target curve and impact timing. No real ballistic simulation or combat-stat changes.
 - LAB selectable cosmetic trajectory demonstration, including laser and guided missiles; does not apply unit or structure damage. Regression tests cover profile geometry, beam lifecycle, arc and cosmetic isolation.
