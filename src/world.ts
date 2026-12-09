@@ -26,8 +26,53 @@ export function tank(enemy=false){
 }
 // Low-frequency coherent terrain color plus fine grain; deterministic, one texture per surface.
 function groundTexture(road=false){const n=256,bytes=new Uint8Array(n*n*4);let seed=1319;for(let z=0;z<n;z++)for(let x=0;x<n;x++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const a=x/n*Math.PI*2,b=z/n*Math.PI*2;const patch=Math.sin(a*3+Math.sin(b*2)*1.6)*.5+Math.sin(b*5+a*2)*.28+Math.cos(a*7-b*4)*.22;const grain=seed/4294967296-.5;const v=road?228+patch*8+grain*18:225+patch*23+grain*15;const i=(z*n+x)*4;bytes[i]=Math.max(0,Math.min(255,v+(road?0:patch*8)));bytes[i+1]=Math.max(0,Math.min(255,v));bytes[i+2]=Math.max(0,Math.min(255,v-(road?0:9+patch*9)));bytes[i+3]=255;}const tex=new T.DataTexture(bytes,n,n,T.RGBAFormat);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(road?5:2,road?1:2);tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;return tex;}
-// Static ripple map: broad longitudinal streaks, soft variation, no animated shader cost.
-function waterTexture(){const n=128,bytes=new Uint8Array(n*n*4);for(let z=0;z<n;z++)for(let x=0;x<n;x++){const a=x/n*Math.PI*2,b=z/n*Math.PI*2,flow=Math.sin(a*7+Math.sin(b*2)*1.4)*.4+Math.cos(a*13-b*3)*.17+Math.sin(b*5+a*3)*.12;const v=219+flow*36,i=(z*n+x)*4;bytes[i]=v-13;bytes[i+1]=v;bytes[i+2]=v+9;bytes[i+3]=255;}const t=new T.DataTexture(bytes,n,n,T.RGBAFormat);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,7);t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;}
+// Periodic, longitudinal flow and broken pale highlights; both maps are animated
+// with texture offsets only (no per-frame geometry, render targets or reflection pass).
+function waterTexture(foam=false){const n=128,bytes=new Uint8Array(n*n*4);for(let z=0;z<n;z++)for(let x=0;x<n;x++){
+ const a=x/n*Math.PI*2,b=z/n*Math.PI*2;
+ const wave=Math.sin(a*5+b*2+Math.sin(b*3)*.8)*.48+Math.cos(a*11-b*4)*.22+Math.sin(b*7+a*3)*.18;
+ const i=(z*n+x)*4;
+ if(foam){const ridge=Math.pow(Math.max(0,Math.sin(a*9+b*2+Math.sin(b*3))),8);const broken=.5+.5*Math.sin(b*5+a*2);bytes[i]=195;bytes[i+1]=230;bytes[i+2]=231;bytes[i+3]=Math.round(ridge*broken*110);}
+ else{const v=218+wave*29;bytes[i]=v-10;bytes[i+1]=v;bytes[i+2]=v+11;bytes[i+3]=255;}
+ }const t=new T.DataTexture(bytes,n,n,T.RGBAFormat);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(foam?1.5:1,foam?9:5);t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;}
+export function advanceRiverFlow(base:T.Texture,foam:T.Texture,dt:number){const t=Math.max(0,Math.min(.1,dt));base.offset.y=(base.offset.y+t*.115)%1;foam.offset.y=(foam.offset.y+t*.205)%1;foam.offset.x=(foam.offset.x+t*.008)%1;}
+type ProfilePoint={x:number;y:number};
+// Single connected terrain ribbon; exact shared cross-section coordinates, world UVs.
+// Material boundaries are intentional, never stacked coplanar top faces.
+export function terrainRibbon(grass:T.Material,shore:T.Material){
+ const pts:ProfilePoint[]=[{x:-FIELD_X,y:0}];const shoreSegments=new Set<number>();
+ for(const c of CHANNELS){
+  pts.push({x:c-3.05,y:0});
+  shoreSegments.add(pts.length-1);pts.push({x:c-2.18,y:-.39});
+  shoreSegments.add(pts.length-1);pts.push({x:c+2.18,y:-.39});
+  shoreSegments.add(pts.length-1);pts.push({x:c+3.05,y:0});
+ }
+ pts.push({x:FIELD_X,y:0});
+ const pos:number[]=[],uv:number[]=[],indices:number[]=[];const geo=new T.BufferGeometry();
+ for(let i=0;i<pts.length-1;i++){
+  const a=pts[i],b=pts[i+1],k=pos.length/3,j=indices.length;
+  for(const [x,y,z] of [[a.x,a.y,-FIELD_Z],[a.x,a.y,FIELD_Z],[b.x,b.y,FIELD_Z],[b.x,b.y,-FIELD_Z]]){pos.push(x,y,z);uv.push((x+FIELD_X)/(FIELD_X*2),(z+FIELD_Z)/(FIELD_Z*2));}
+  indices.push(k,k+1,k+2,k,k+2,k+3);geo.addGroup(j,6,shoreSegments.has(i)?1:0);
+ }
+ geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
+ const o=new T.Mesh(geo,[grass,shore]);o.name='continuous-terrain';o.receiveShadow=true;return o;
+}
+type Paving={x:number;z:number;w:number;d:number;material:number};
+// Union of road rectangles: intersections emit one top face, not stacked slabs.
+// Bridges cover the water cutouts. All road faces share the same elevation and UVs.
+export function roadSurface(rects:Paving[],mats:T.Material[]){
+ const boundaries=(axis:'x'|'z',size:'w'|'d')=>[...new Set(rects.flatMap(r=>[r[axis]-r[size]/2,r[axis]+r[size]/2]).concat(axis==='x'?CHANNELS.flatMap(c=>[c-2.75,c+2.75]):[]))].sort((a,b)=>a-b);
+ const xs=boundaries('x','w'),zs=boundaries('z','d'),verts:number[]=[],uv:number[]=[],by=mats.map(()=>[] as number[]),priority=[...rects].reverse();
+ for(let i=0;i<xs.length-1;i++)for(let j=0;j<zs.length-1;j++){
+  const x=(xs[i]+xs[i+1])/2,z=(zs[j]+zs[j+1])/2;
+  if(CHANNELS.some(c=>Math.abs(x-c)<2.75))continue;
+  const r=priority.find(r=>Math.abs(x-r.x)<r.w/2&&Math.abs(z-r.z)<r.d/2);if(!r)continue;
+  const k=verts.length/3;for(const [a,b] of [[xs[i],zs[j]],[xs[i],zs[j+1]],[xs[i+1],zs[j+1]],[xs[i+1],zs[j]]]){verts.push(a,.086,b);uv.push(a/12,b/12);}
+  by[r.material].push(k,k+1,k+2,k,k+2,k+3);
+ }
+ const geo=new T.BufferGeometry(),idx:number[]=[];for(let i=0;i<by.length;i++){geo.addGroup(idx.length,by[i].length,i);idx.push(...by[i]);}
+ geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();const o=new T.Mesh(geo,mats);o.name='unified-paving';o.receiveShadow=true;return o;
+}
 // Batch bridge geometry across all six crossings (one mesh per material).
 function staticBatch(scene:T.Scene,name:string,items:T.Mesh[]){const groups=new Map<T.Material,T.Mesh[]>();for(const o of items){const m=o.material as T.Material;const list=groups.get(m)??[];list.push(o);groups.set(m,list);}for(const [m,list] of groups){const geos=list.map(o=>{o.updateMatrix();const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrix);return g;});const g=mergeGeometries(geos,false);for(const v of geos)v.dispose();for(const o of list)o.geometry.dispose();if(!g)throw Error('Bridge geometry merge failed');const o=new T.Mesh(g,m);o.name=name;o.castShadow=list.some(v=>v.castShadow);o.receiveShadow=true;scene.add(o);}}
 type TreeStamp={x:number;z:number;h:number;angle:number};
@@ -45,20 +90,26 @@ function woodland(scene:T.Scene){
  trunks.castShadow=canopies.castShadow=true;trunks.receiveShadow=canopies.receiveShadow=true;scene.add(trunks,canopies);
 }
 export function world(scene:T.Scene){
- materials.grass.map=groundTexture();materials.road.map=groundTexture(true);materials.water.map=waterTexture();materials.grass.needsUpdate=materials.road.needsUpdate=materials.water.needsUpdate=true;
+ materials.grass.map=groundTexture();materials.road.map=groundTexture(true);materials.road.map.repeat.set(1,1);
+ const flow=waterTexture(),foam=waterTexture(true),waterMat=mat(0x34687a,.42);waterMat.map=flow;
+ const foamMat=new T.MeshBasicMaterial({map:foam,transparent:true,opacity:.72,depthWrite:false,color:0xc7e8e7});
+ materials.grass.needsUpdate=materials.road.needsUpdate=true;
  scene.add(box(260,.8,220,materials.grass,0,-.95,0,false));
- // Split the surface at the original water boundaries. The water is visually recessed;
- // map.walkable(), bridge crossing and simulation heights are unchanged.
- const shore=mat(0x979681),wet=mat(0x54736f),roadEdge=mat(0x8d907f),bridgeDeck=mat(0x59646a),bridgeTrim=mat(0x9aa7a5),bridgePaint=mat(0xc2b48b);
- let edge=-FIELD_X;
- for(const x of CHANNELS){const left=x-2.75;const land=box(left-edge,1,FIELD_Z*2,materials.grass,(left+edge)/2,-.5,0,false);land.name='terrain-bank';scene.add(land);edge=x+2.75;}
- const last=box(FIELD_X-edge,1,FIELD_Z*2,materials.grass,(FIELD_X+edge)/2,-.5,0,false);last.name='terrain-bank';scene.add(last);
- for(const x of CHANNELS){const water=slab(4.5,FIELD_Z*2,materials.water,x,0,-.27);water.name='river-surface';scene.add(water);
-  for(const s of [-1,1]){const bank=box(.67,.07,FIELD_Z*2,shore,x+s*2.48,-.115,0,false);bank.rotation.z=s*.40;bank.name='river-slope';scene.add(bank);scene.add(slab(.15,FIELD_Z*2,wet,x+s*2.14,0,-.235));scene.add(slab(.34,FIELD_Z*2,shore,x+s*2.92,0,.025));}
+ const shore=mat(0x90947f),roadEdge=mat(0x8d907f),bridgeDeck=mat(0x59646a),bridgeTrim=mat(0x9aa7a5),bridgePaint=mat(0xc2b48b),serviceRoad=mat(0x68736e);
+ scene.add(terrainRibbon(materials.grass,shore));
+ for(const x of CHANNELS){
+  const water=mesh(new T.PlaneGeometry(5.50,FIELD_Z*2),waterMat,x,-.24,0,false);water.rotation.x=-Math.PI/2;water.name='river-surface';scene.add(water);
+  const ripple=mesh(new T.PlaneGeometry(4.36,FIELD_Z*2),foamMat,x,-.225,0,false);ripple.rotation.x=-Math.PI/2;ripple.name='river-foam';ripple.receiveShadow=false;scene.add(ripple);
  }
+ const paving:Paving[]=[];
+ // Rectangles are ordered by priority; apron > main road > connector > shoulders.
+ for(const p of connectorRoads)paving.push({...p,material:2});
+ for(const x of [-HQ_X+5,HQ_X-5])paving.push({x,z:0,w:3.4,d:58,material:2});
+ for(const z of LANES){paving.push({x:0,z,w:HQ_X*2,d:4.41,material:1},{x:0,z,w:HQ_X*2,d:3.7,material:0});}
+ for(const side of [-1,1])paving.push({x:side*(HQ_X-3.8),z:0,w:15.8,d:19.8,material:3});
+ scene.add(roadSurface(paving,[materials.road,roadEdge,serviceRoad,materials.metal]));
  const bridgeParts:T.Mesh[]=[];
  for(const [index,z] of LANES.entries()){
-   scene.add(slab(HQ_X*2,3.7,materials.road,0,z,.045));for(const s of [-1,1])scene.add(slab(HQ_X*2,.45,roadEdge,0,z+s*1.98,.035));
    for(const x of CHANNELS){
     bridgeParts.push(box(7.5,.42,4.6,materials.metal,x,.24,z),box(7.38,.08,3.88,bridgeDeck,x,.42,z));
     for(const s of [-1,1]){
@@ -66,20 +117,19 @@ export function world(scene:T.Scene){
      for(const dx of [-3,-1.5,0,1.5,3]){bridgeParts.push(box(.18,.54,.23,materials.metal,x+dx,.73,z+s*2.2),box(.26,.12,.28,bridgeTrim,x+dx,.99,z+s*2.2));}
      for(const dx of [-2.55,2.55])bridgeParts.push(box(.70,.52,.40,materials.metal,x+dx,-.06,z+s*1.8));
     }
-    for(const dx of [-2.7,0,2.7])bridgeParts.push(box(.085,.022,3.8,materials.dark,x+dx,.477,z,false));
+    for(const dx of [-2.7,2.7])bridgeParts.push(box(.10,.016,3.8,materials.dark,x+dx,.475,z,false));
     for(const dx of [-2,0,2])bridgeParts.push(box(.77,.025,.09,bridgePaint,x+dx,.484,z,false));
    }
    scene.add(createOutpost(index));
  }
  staticBatch(scene,'bridge-assembly',bridgeParts);
- for(const x of [-HQ_X+5,HQ_X-5])scene.add(slab(3.4,58,materials.road,x,0));
- const serviceRoad=mat(0x707a73);for(const p of connectorRoads)scene.add(slab(p.w,p.d,serviceRoad,p.x,p.z,.052));
  scene.add(createHQ(false),createHQ(true),repairMark(false),repairMark(true));
  // Single continuous HQ apron; former dispatch anchors remain traversable.
- for(const side of [-1,1]){scene.add(slab(15.8,19.8,materials.metal,side*(HQ_X-3.8),0,.060));
+ for(const side of [-1,1]){
   const perimeterMat=new T.MeshBasicMaterial({color:side<0?0xa4d8e0:0xe0ba90,transparent:true,opacity:.66,depthWrite:false,side:T.DoubleSide});const arc=new T.Mesh(new T.RingGeometry(HQ_ASSAULT_RADIUS-.10,HQ_ASSAULT_RADIUS+.08,64),perimeterMat);arc.rotation.x=-Math.PI/2;arc.position.set(side*HQ_X,.132,0);scene.add(arc);}
  woodland(scene);
  dressWarfield(scene);
  // Boundary markings.
  for(const s of [-1,1]){scene.add(slab(FIELD_X*2-1,.13,materials.white,0,s*(FIELD_Z-1),.06),slab(.13,FIELD_Z*2-1,materials.white,s*(FIELD_X-1),0,.06));}
+ return (dt:number)=>advanceRiverFlow(flow,foam,dt);
 }

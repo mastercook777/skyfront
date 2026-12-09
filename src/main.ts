@@ -52,7 +52,7 @@ function focusBattlefield(){if(el('game').dataset.layout==='desktop')renderer.do
 const scene=new T.Scene();scene.background=new T.Color(0x253d40);scene.fog=new T.Fog(0x253d40,115,230);
 scene.add(new T.HemisphereLight(0xd6efff,0x7a7252,2.1));
 const sun=new T.DirectionalLight(0xffe3bf,2.6);sun.position.set(-36,65,-28);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);Object.assign(sun.shadow.camera,{left:-85,right:85,top:80,bottom:-80,near:1,far:150});sun.shadow.bias=-.0004;sun.shadow.normalBias=.045;scene.add(sun);
-world(scene);const vegetation=new BattlefieldVegetation(scene);const city=new CivilianDistrict(scene);
+const animateWorld=world(scene);const vegetation=new BattlefieldVegetation(scene);const city=new CivilianDistrict(scene);
 const plane=aircraft();scene.add(plane);
 const mech=createMech();scene.add(mech.root);mech.root.visible=false;
 // Touchstart/pointerdown alone do not reliably grant WebKit activation.
@@ -322,7 +322,7 @@ function frame(now:number){
  const showAllHealth=el<HTMLInputElement>('allUnitHealth').checked,worldPerPixel=2*half/Math.max(1,el('viewport').clientHeight);
  for(const u of army.units)updateUnitHealth(u.bar,u.root,camera,worldPerPixel,u.hp,u.card.hp,u.shield,showAllHealth,u.fall);
  for(const u of combat.enemies)updateUnitHealth(u.bar,u.root,camera,worldPerPixel,u.hp,u.card.hp,u.shield,showAllHealth,u.fall);
- el('cityStatus').textContent='Structures destroyed: '+city.destroyed;const fxCount=combat.fx.counts;el('fxStatus').textContent='FX: '+fxCount.projectiles+' projectiles · '+fxCount.clouds+' clouds · '+fxCount.scars+' marks';renderer.render(scene,camera);
+ el('cityStatus').textContent='Structures destroyed: '+city.destroyed;const fxCount=combat.fx.counts;el('fxStatus').textContent='FX: '+fxCount.projectiles+' projectiles · '+fxCount.clouds+' clouds · '+fxCount.scars+' marks';animateWorld(dt);renderer.render(scene,camera);
  radarClock-=dt;if(!practice&&radarClock<=0){radarClock=.125;const fronts=frontStatus(army.units,combat.enemies,territory.posts);for(const [i,f] of fronts.entries()){const hud=el('hudPost'+territory.posts[i].name);hud.dataset.contact=String(f.contact!==null);hud.querySelector('em')!.textContent='BLUE '+f.blue+' / '+f.orange+' RED';hud.title=f.mode.toUpperCase()+' · '+f.blue+' allied / '+f.orange+' enemy assigned';}drawMinimap(el<HTMLCanvasElement>('radar'),{fronts,posts:territory.posts,repairs:territory.repairs.sites,friends:army.units.filter(u=>u.hp>0).map(u=>u.root.position),enemies:combat.enemies.filter(e=>e.hp>0).map(e=>e.root.position),player:combat.hp>0?pilot:null,rival:rival.hp>0?rival.root.position:null,center:{x:cx,z:cz},halfX:half*aspect,halfZ:half*Math.hypot(65,48)/65,hqAlert:!!warning?.hq,heading:pilot.heading});}
  const view=el('viewport');const vw=view.clientWidth,vh=view.clientHeight;
  for(const label of labels){

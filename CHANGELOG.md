@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.54 — Warfield Art 2.1 / Readability First
+- Replace HQ with a tapered armored citadel, central command core and corner bastions. Replace A/B/C boxes and common mast with low twin arched barracks, an open gantry crane motor pool and four vertical arsenal silos; mount ownership beacons at role-specific heights. Single connected riverbank terrain ribbon and non-overlapping road union replace stacked top faces; remove thin decorative seam lines. Animate water and broken highlights through two scrolling textures, no extra render pass. Preserve collision, capture, income, AI and combat rules. Geometry/flow tests and focused real-game camera capture added; phone visual/FPS acceptance remains required.
+
 ## v0.1.53 — Warfield Art 2.0 / Infrastructure
 - Upgrade HQ armored facades, command roof, apron lines and service details; distinct barracks windows, motor-pool crane/door, arsenal magazines and maintenance workshop details. Keep existing collision footprints and ownership signals. Recess rivers with sloped banks and static ripple texture; rebuild bridge deck, girders, rails and expansion joints in shared material batches. Improve road paint, apron demarcation and surface color hierarchy. No changes to map navigation, combat, economy, repair or AI. Geometry regression tests added; real phone visual/FPS review required.
 

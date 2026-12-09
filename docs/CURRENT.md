@@ -1,8 +1,8 @@
-# Current handoff — v0.1.53
+# Current handoff — v0.1.54
 Updated 2026-12-09. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Producer confirmed iOS updated to v0.1.52 and approved Warfield Art 2.0. v0.1.53 infrastructure pass: HQ armor and command details, role-specific A/B/C silhouettes/details, maintenance workshop, painted service aprons, recessed rivers and batched bridge assemblies, road color/marking hierarchy. Existing collision, anchors, simulation, AI and economy unchanged. Geometry regressions added; check CI and actual phone visuals/FPS. v0.1.52 safe web updates remain in place. Latest v0.1.51 playtest: 6:08 victory, HQ 792/0, control 771/165s, dispatch 111/99, airlift 24/19, repair 136/14, takedowns/deaths 1/5. AI recovery from territorial disadvantage and repair use remain follow-up issues.
+Producer rejected v0.1.53 visual pass: fine cracks, HQ resembled airport terminal, three posts remained box-like, river static; 60 FPS on shown iPhone screenshot. v0.1.54 replaces primary models (armored citadel, twin arched barracks, open gantry motor pool, four silo arsenal), uses role-specific live ownership beacon mounts, one connected terrain ribbon and non-overlapping paving mesh, removes decorative thin seams and adds animated river textures/highlights. No gameplay or collision changes. Geometry/flow regressions and focused game-camera capture added; verify CI and phone appearance/FPS. v0.1.52 updates confirmed by producer.
 
 ## Next spiral
-Producer visual acceptance of infrastructure, then vegetation/terrain and civilian district detail, mobile readability and FPS. Keep battle/economy/AI rules frozen during art pass. Revisit repair use and strategic comeback after art baseline.
+Visual acceptance: HQ must read as command core, A/B/C identifiable without labels at normal camera, no unintended cracks, visible water flow. If accepted, refine vegetation and civilian districts; otherwise correct primary silhouettes/terrain before more detail. Keep AI/economy/combat frozen during art pass. Strategic comeback and AI repair use remain follow-up issues.

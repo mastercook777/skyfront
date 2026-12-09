@@ -13,12 +13,10 @@ export function dressWarfield(scene:T.Scene){
  let seed=731;const rand=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};
  for(let i=0;i<350;i++){const x=(rand()-.5)*(FIELD_X*2-2),z=(rand()-.5)*(FIELD_Z*2-2);if(inCity(x,z)||onConnector(x,z)||CHANNELS.some(c=>Math.abs(x-c)<4)||LANES.some(l=>Math.abs(z-l)<3)||Math.abs(x)<5||Math.abs(x)>HQ_X-11&&Math.abs(z)<10)continue;patches.push({x,y:.008,z,w:1+rand()*2,h:.008,d:.6+rand()*1.8,angle:rand()*Math.PI});}
  for(const z of LANES){
-  for(let i=0;i<74;i++){const x=-HQ_X+rand()*HQ_X*2;if(CHANNELS.some(c=>Math.abs(x-c)<4.5)||Math.abs(x)<5.5)continue;const side=rand()<.5?-1:1;verges.push({x,y:.045,z:z+side*(2.0+rand()*.65),w:.6+rand()*2.1,h:.021,d:.35+rand()*.65,angle:rand()*.4-.2});wear.push({x,y:.096,z:z+side*(.65+rand()*.35),w:.3+rand()*2.3,h:.009,d:.10+rand()*.20,angle:(rand()-.5)*.09});}
+  for(let i=0;i<74;i++){const x=-HQ_X+rand()*HQ_X*2;if(CHANNELS.some(c=>Math.abs(x-c)<4.5)||Math.abs(x)<5.5)continue;const side=rand()<.5?-1:1;verges.push({x,y:.045,z:z+side*(2.0+rand()*.65),w:.6+rand()*2.1,h:.021,d:.35+rand()*.65,angle:rand()*.4-.2});wear.push({x,y:.101,z:z+side*(.65+rand()*.35),w:.3+rand()*1.4,h:.005,d:.15+rand()*.22,angle:(rand()-.5)*.09});}
 
-  for(let x=-HQ_X+9;x<HQ_X-8;x+=4){if(Math.abs(x)<5||CHANNELS.some(c=>Math.abs(x-c)<5))continue;markings.push({x,y:.105,z,w:1.5,h:.022,d:.09});for(const s of [-1,1])markings.push({x,y:.096,z:z+s*1.64,w:3.15,h:.012,d:.065});}
-  for(let x=-HQ_X+10;x<HQ_X-9;x+=8){if(Math.abs(x)<6||CHANNELS.some(c=>Math.abs(x-c)<5))continue;dark.push({x,y:.092,z,w:.055,h:.012,d:3.2});}
+  for(let x=-HQ_X+10;x<HQ_X-9;x+=4){if(Math.abs(x)<5||CHANNELS.some(c=>Math.abs(x-c)<5)||onConnector(x,z,1))continue;markings.push({x,y:.112,z,w:1.55,h:.012,d:.11});}
   for(const x of CHANNELS){for(const s of [-1,1]){
-   asphalt.push({x:x+s*4.6,y:.068,z,w:2.3,h:.06,d:4.0});
    for(const side of [-1,1]){concrete.push({x:x+s*4.3,y:.11,z:z+side*2.9,w:1.2,h:.15,d:.8});lights.push({x:x+s*3.8,y:.71,z:z+side*2.25,w:.22,h:.07,d:.27});}
    for(let i=0;i<3;i++)markings.push({x:x+s*(4.0+i*.55),y:.12,z,w:.13,h:.025,d:3.0,angle:.18});
   }}
@@ -28,10 +26,9 @@ export function dressWarfield(scene:T.Scene){
   const team=side<0?blue:orange;
   for(const z of [-7,7])for(let i=0;i<5;i++){const x=side*(HQ_X-3+i*.8);dark.push({x,y:.39,z,w:.16,h:.07,d:1.5});}
   // Flush apron lane lines, numbered-looking bay dividers and maintenance seams.
-  for(const z of [-8.7,-5.8,5.8,8.7]){markings.push({x:side*(HQ_X-5.8),y:.116,z,w:6.8,h:.014,d:.09});}
-  for(const x of [HQ_X-9,HQ_X-6,HQ_X-3]){dark.push({x:side*x,y:.113,z:0,w:.055,h:.012,d:17.8});}
+  for(const z of [-8.7,-5.8,5.8,8.7]){markings.push({x:side*(HQ_X-6.5),y:.118,z,w:3.1,h:.014,d:.12});}
   for(const z of [-8,8])for(let i=0;i<5;i++)team.push({x:side*(HQ_X-8.4+i*.48),y:.123,z,w:.22,h:.018,d:.52,angle:side*.47});
-  for(const z of [-11,11]){asphalt.push({x:side*(HQ_X-2),y:.065,z,w:8,h:.05,d:4.6});for(let i=0;i<3;i++){const x=side*(HQ_X-4+i*1.7);concrete.push({x,y:.21,z,w:1.4,h:.32,d:2.5});team.push({x,y:.39,z,w:1.15,h:.10,d:2.1});dark.push({x,y:.47,z,w:.16,h:.08,d:1.9});}}
+  for(const z of [-11,11]){asphalt.push({x:side*(HQ_X-2),y:.040,z,w:8,h:.05,d:4.6});for(let i=0;i<3;i++){const x=side*(HQ_X-4+i*1.7);concrete.push({x,y:.21,z,w:1.4,h:.32,d:2.5});team.push({x,y:.39,z,w:1.15,h:.10,d:2.1});dark.push({x,y:.47,z,w:.16,h:.08,d:1.9});}}
  }
  // Broken olive forest floor, matching the vehicle-only off-road penalty.
  for(let i=0;i<190;i++){const x=(rand()<.5?-1:1)*(18+rand()*26),z=19+rand()*19;if(!woodlandGround(x,z)||inCity(x,z,1))continue;forest.push({x,y:.012,z,w:1.3+rand()*2.8,h:.012,d:1+rand()*1.8,angle:rand()*Math.PI});}
