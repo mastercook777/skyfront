@@ -37,7 +37,7 @@ export class Territory{
     else {const target=p.owner==='blue'?1:-1;p.progress+=(target-p.progress)*Math.min(1,dt*.6);}
     if(p.owner==='orange'&&p.progress>=0){p.owner='neutral';p.supplyTime=0;}
     if(p.owner==='blue'&&p.progress<=0){p.owner='neutral';p.supplyTime=0;}
-    if(p.progress>=1&&p.owner!=='blue'){p.owner='blue';this.captures++;this.message='Outpost '+p.name+' captured! +3 credits/s.';}
+    if(p.progress>=1&&p.owner!=='blue'){p.owner='blue';this.captures++;this.message='Outpost '+p.name+' captured! +5 credits/s.';}
     if(p.progress<=-1&&p.owner!=='orange'){p.owner='orange';this.enemyCaptures++;this.message='Enemy captured outpost '+p.name+'.';}
    }
    if(p.owner==='neutral')p.supplyTime=0;else if(!(p.owner==='blue'?p.threatened:p.orangeThreatened))p.supplyTime=Math.min(5,p.supplyTime+dt);
