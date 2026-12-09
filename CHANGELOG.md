@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.59 — iOS Safe Edge
+- Preserve the actual visual viewport; use a physical, opaque status-edge backing and matching page background only on installed Apple virtual landscape, remap logical HUD clearance, refresh viewport on foreground return. Use default status-bar style for new installs (older icons may retain their previous configuration). Do not claim control over OS-reserved strips. Producer accepts v0.1.55+ building silhouette direction; retain it for terrain pass.
+
 ## v0.1.58 — Virtual Landscape scroll validation
 - Bound logical overlay scrolling and recover stale scroll touch ownership. Exercise a physical horizontal swipe starting on noninteractive LAB padding rather than a native form control.
 

@@ -1,4 +1,4 @@
-import {enterImmersive,immersiveMessage,landscapeSurface,logicalDelta,stickVector,type ImmersiveHost} from './immersive';
+import {enterImmersive,immersiveMessage,landscapeSurface,logicalDelta,stickVector,usesStandaloneEdge,type ImmersiveHost} from './immersive';
 import * as T from 'three';
 import {battleAudio,transformationCues,type Sound} from './audio';
 import {weapons,type WeaponId} from './weapons';
@@ -112,6 +112,9 @@ function updateLayout(){
  game.classList.toggle('desktop-layout',!mobile);el('layoutDetected').textContent='Active: '+(mobile?'Mobile / touch':'PC / keyboard & mouse');el('compactRow').hidden=!mobile;
  const surface=landscapeSurface(w,h,mobile),previous=virtualLandscape;virtualLandscape=surface.rotated;
  const app=el('app');app.dataset.rotation=virtualLandscape?'clockwise':'native';
+ const installed=!!(navigator as Navigator&{standalone?:boolean}).standalone||matchMedia('(display-mode: standalone)').matches;
+ const appleMobile=!!(navigator as Navigator&{standalone?:boolean}).standalone||/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+ document.documentElement.dataset.standaloneEdge=usesStandaloneEdge(surface.rotated,installed,appleMobile)?'on':'off';
  document.documentElement.style.setProperty('--view-w',surface.width+'px');document.documentElement.style.setProperty('--view-h',surface.height+'px');
  // Transform origin is top-left. Translation by the physical width keeps the
  // rotated logical landscape entirely inside the actual visual viewport.
@@ -124,7 +127,7 @@ function updateLayout(){
  resize();
 }
 window.addEventListener('resize',updateLayout);window.addEventListener('orientationchange',()=>{clearInput();updateLayout();});
-window.visualViewport?.addEventListener('resize',updateLayout);for(const media of [touchMedia,hoverMedia,fineMedia])media.addEventListener('change',updateLayout);updateLayout();
+window.visualViewport?.addEventListener('resize',updateLayout);window.addEventListener('pageshow',updateLayout);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateLayout();});for(const media of [touchMedia,hoverMedia,fineMedia])media.addEventListener('change',updateLayout);updateLayout();
 function moveStick(clientX:number,clientY:number){const r=stick.getBoundingClientRect(),w=stick.clientWidth,h=stick.clientHeight;const v=stickVector(clientX-r.left-r.width/2,clientY-r.top-r.height/2,w,h,virtualLandscape);joystick.x=v.x;joystick.z=v.z;el('knob').style.transform='translate('+joystick.x*w*.28+'px,'+joystick.z*h*.28+'px)';}
 // Scroll in logical Y even when the system's physical Y is horizontal to the game.
 for(const scroll of [el('panel'),el('heroChoices'),el('matchEnd').querySelector<HTMLElement>('.resultBody')!,el('updateNotice')]){

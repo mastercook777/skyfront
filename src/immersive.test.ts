@@ -1,5 +1,5 @@
 import {describe,it,expect,vi} from 'vitest';
-import {enterImmersive,immersiveMessage,landscapeSurface,logicalDelta,stickVector} from './immersive';
+import {enterImmersive,immersiveMessage,landscapeSurface,logicalDelta,stickVector,usesStandaloneEdge} from './immersive';
 describe('immersive launch',()=>{
  it('requests fullscreen during the gesture before locking landscape',async()=>{let full=false;const calls:string[]=[];const promise=enterImmersive({standalone:()=>false,fullscreen:()=>full,requestFullscreen:async()=>{calls.push('fullscreen');full=true;},lockLandscape:async()=>{calls.push('landscape');}});expect(calls).toEqual(['fullscreen']);expect(await promise).toEqual({mode:'fullscreen',locked:true});expect(calls).toEqual(['fullscreen','landscape']);});
  it('uses installed app mode without a redundant fullscreen request',async()=>{const fs=vi.fn(),lock=vi.fn();expect(await enterImmersive({standalone:()=>true,fullscreen:()=>false,requestFullscreen:fs,lockLandscape:lock})).toEqual({mode:'standalone',locked:true});expect(fs).not.toHaveBeenCalled();expect(lock).toHaveBeenCalledTimes(1);});
@@ -11,3 +11,5 @@ describe('virtual landscape',()=>{
  it('swaps the logical viewport only for portrait touch layouts',()=>{expect(landscapeSurface(390,844,true)).toEqual({rotated:true,width:844,height:390});expect(landscapeSurface(844,390,true)).toEqual({rotated:false,width:844,height:390});expect(landscapeSurface(390,844,false)).toEqual({rotated:false,width:390,height:844});});
  it('maps physical touch deltas to logical axes in both modes',()=>{expect(logicalDelta(0,20,true)).toEqual({x:20,y:-0});expect(logicalDelta(-20,0,true)).toEqual({x:0,y:20});expect(logicalDelta(20,-10,false)).toEqual({x:20,y:-10});expect(stickVector(0,34,100,100,true).x).toBeCloseTo(1);expect(stickVector(-34,0,100,100,true).z).toBeCloseTo(1);expect(stickVector(0,-34,100,100,true).x).toBeCloseTo(-1);expect(stickVector(34,0,100,100,true).z).toBeCloseTo(-1);expect(Math.hypot(...Object.values(stickVector(100,100,100,100,true)))).toBeCloseTo(1);});
 });
+
+it('limits the opaque status edge to installed Apple virtual landscape',()=>{expect(usesStandaloneEdge(true,true,true)).toBe(true);expect(usesStandaloneEdge(false,true,true)).toBe(false);expect(usesStandaloneEdge(true,false,true)).toBe(false);expect(usesStandaloneEdge(true,true,false)).toBe(false);});

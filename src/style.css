@@ -284,3 +284,12 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102
 /* Virtual landscape: browser hit testing follows the transformed app. Explicit logical scroll handles WebKit gesture axes. */
 #app[data-rotation=clockwise] :is(#panel,#heroChoices,.resultBody,#updateNotice){touch-action:none}
 #app[data-rotation=clockwise] :is(input,select,textarea){touch-action:manipulation}
+
+/* iOS standalone status-bar mitigation. Keep the real visualViewport: the OS
+   may reserve a strip outside it, which DOM/CSS cannot reclaim. A physical,
+   untransformed opaque edge also gives WebKit a consistent status-bar color.
+   Older installs may retain black-translucent at install time. */
+:root{--physical-top:env(safe-area-inset-top,0px);--status-edge-size:max(12px,min(96px,calc(var(--physical-top) + 20px)))}
+#systemEdge{display:none;position:fixed;top:0;left:0;right:0;height:var(--status-edge-size);background:#102329;z-index:110;pointer-events:none}
+:root[data-standalone-edge=on] #systemEdge{display:block}
+:root[data-standalone-edge=on] #app[data-rotation=clockwise]{--logical-l:max(var(--physical-top),var(--status-edge-size))}
