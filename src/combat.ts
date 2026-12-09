@@ -27,7 +27,7 @@ export class Combat {
  }
  remove(e:Enemy){this.scene.remove(e.root);disposeUnit(e.root);}
  clear(){for(const e of this.enemies)this.remove(e);this.enemies=[];this.fx.clear();this.melee.reset();this.heroShots=[];this.heroAim=null;}
- reset(){this.clear();this.equipment.reset();this.unitCap=24;this.hp=100;this.maxHp=100;this.kills=0;this.rivalKills=0;this.cd=0;this.hit=0;this.blueDefense=this.orangeDefense=0;}
+ reset(){this.clear();this.equipment.reset();this.unitCap=36;this.hp=100;this.maxHp=100;this.kills=0;this.rivalKills=0;this.cd=0;this.hit=0;this.blueDefense=this.orangeDefense=0;}
  nearest(x:number,z:number,range:number,air=false):Enemy|Rival|null{
   let best:Enemy|Rival|null=null;for(const e of this.enemies){if(e.hp<=0||e.fall>0)continue;const d=Math.hypot(e.root.position.x-x,e.root.position.z-z);if(d<range){range=d;best=e;}}
   const r=this.rival;if(r&&r.hp>0&&(r.ground||air)){const d=Math.hypot(r.root.position.x-x,r.root.position.z-z);if(d<range)best=r;}return best;
