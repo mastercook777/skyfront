@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {groupGoal,groupSpeed,openingDelay} from './formation';
 import {BattleFX,type Weapon} from './fx';
 import {disposeUnit,unitMuzzle,unitWeapon,updateUnitVisual,aimUnit} from './unit-art';
 import {createUnitHealth} from './unit-health';
@@ -19,7 +20,7 @@ export class Combat {
   if(this.enemies.length>=this.unitCap||!walkable(x,z))return false;
   const root=model(card,true);root.position.set(x,fall,z);root.rotation.y=-Math.PI/2;
   const bar=createUnitHealth(root,card.id,true);
-  const e:Enemy={root,card,hp:card.hp,fall,shield:shield?25:0,shieldTime:shield?5:0,homeX:goalX,homeZ:lane,phase:0,lane,assault:false,cd:.4,bar,heading:-Math.PI/2,nav:navigator()};this.enemies.push(e);this.scene.add(root);return true;
+  const e:Enemy={root,card,hp:card.hp,fall,shield:shield?25:0,shieldTime:shield?5:0,homeX:goalX,homeZ:lane,phase:0,lane,assault:false,cd:openingDelay(this.enemies.length),bar,heading:-Math.PI/2,nav:navigator()};this.enemies.push(e);this.scene.add(root);return true;
  }
  remove(e:Enemy){this.scene.remove(e.root);disposeUnit(e.root);}
  clear(){for(const e of this.enemies)this.remove(e);this.enemies=[];this.fx.clear();this.melee.reset();this.heroShots=[];this.heroAim=null;}
@@ -50,10 +51,11 @@ export class Combat {
    let victim:Soldier|undefined;let closest=canHitHero&&this.hp>0?d:Infinity;
    for(const a of friends){if(a.hp<=0||a.fall>0)continue;const dist=Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z);if(dist<closest){closest=dist;victim=a;}}
    const baseTarget=!!match&&e.card.damage>0&&Math.hypot(p.x+HQ_X,p.z)<range+3&&closest>=range;const engaging=e.card.damage>0&&(closest<range||baseTarget),aimX=baseTarget?-HQ_X:victim?victim.root.position.x:x,aimZ=baseTarget?0:victim?victim.root.position.z:z;
-   const goal=engaging?null:waypoint(e.nav,p.x,p.z,e.homeX,e.homeZ,dt);let dx=(goal?.x??p.x)-p.x,dz=(goal?.z??p.z)-p.z;
+   const formation=groupGoal(e,this.enemies,-1,e.homeX,e.homeZ,territory?.owner(e.lane)==='orange',walkable);
+   const goal=engaging?null:waypoint(e.nav,p.x,p.z,formation.x,formation.z,dt);let dx=(goal?.x??p.x)-p.x,dz=(goal?.z??p.z)-p.z;
    for(const other of this.enemies){if(other===e)continue;const ax=p.x-other.root.position.x,az=p.z-other.root.position.z,d=Math.hypot(ax,az);if(d>.05&&d<1.6){dx+=ax/d*(1.6-d)*.45;dz+=az/d*(1.6-d)*.45;}}
    const len=Math.hypot(dx,dz);
-   if(!engaging&&len>.05){const v=Math.min(len,dt*e.card.speed),next=safeStep(p.x,p.z,dx/len*v,dz/len*v);p.x=next.x;p.z=next.z;}
+   if(!engaging&&len>.05){const v=Math.min(len,dt*groupSpeed(e,this.enemies,-1)),next=safeStep(p.x,p.z,dx/len*v,dz/len*v);p.x=next.x;p.z=next.z;}
    const heading=engaging?Math.atan2(aimX-p.x,aimZ-p.z):Math.atan2(dx,dz);
    e.heading+=Math.atan2(Math.sin(heading-e.heading),Math.cos(heading-e.heading))*(1-Math.exp(-6*dt));e.root.rotation.y=e.heading;
    e.cd=Math.max(0,e.cd-dt);const aim=new T.Vector3(aimX,!victim&&!baseTarget&&!ground?5:1.7,aimZ);if(engaging)aimUnit(e.root,aim);
