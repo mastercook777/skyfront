@@ -14,7 +14,7 @@ import type {Rival} from './rival';
 import type {Soldier} from './army';
 import type {Territory} from './territory';
 import type {Match} from './match';
-import {POST_X,HQ_X,LANES,nearestLane,navigator,waypoint,safeStep,walkable,type Navigator} from './map';
+import {POST_X,HQ_X,LANES,nearestLane,navigator,waypoint,routeStep,walkable,type Navigator} from './map';
 export type Enemy={root:T.Group;hp:number;card:Card;fall:number;shield:number;shieldTime:number;homeX:number;homeZ:number;phase:number;cd:number;lane:number;assault:boolean;bar:T.Mesh;heading:number;nav:Navigator};
 export class Combat {
  rival:Rival|null=null;enemies:Enemy[]=[];readonly fx:BattleFX;readonly melee=new Melee();readonly equipment=new Equipment();heroShots:{target:T.Vector3;weapon:WeaponId;secondary:boolean}[]=[];heroAim:T.Vector3|null=null;unitCap=36;hp=100;maxHp=100;kills=0;rivalKills=0;cd=0;hit=0;enemyCredits=80;reinforceClock=10;reinforcements=0;blueDefense=0;orangeDefense=0;
@@ -67,10 +67,9 @@ export class Combat {
    const hqFactor=hqFireFactor(Math.hypot(p.x+HQ_X,p.z),range,e.card.id==='artillery');const baseTarget=!!match&&e.card.damage>0&&hqFactor>0&&closest>=range;const engaging=e.card.damage>0&&(closest<range||baseTarget),aimX=baseTarget?-HQ_X:victim?victim.root.position.x:x,aimZ=baseTarget?0:victim?victim.root.position.z:z;
    const movingCapture=engaging&&!baseTarget&&captureAdvance(e,line,closest);const canMove=!engaging||movingCapture;
    const formation=order.guard?order:groupGoal(e,this.enemies,-1,e.homeX,e.homeZ,order.assault,walkable);
-   const goal=!canMove?null:waypoint(e.nav,p.x,p.z,formation.x,formation.z,dt);let dx=(goal?.x??p.x)-p.x,dz=(goal?.z??p.z)-p.z;
-   for(const other of this.enemies){if(other===e)continue;const ax=p.x-other.root.position.x,az=p.z-other.root.position.z,d=Math.hypot(ax,az);if(d>.05&&d<1.6){dx+=ax/d*(1.6-d)*.45;dz+=az/d*(1.6-d)*.45;}}
-   const len=Math.hypot(dx,dz);
-   if(canMove&&len>.05){const v=Math.min(len,dt*groupSpeed(e,this.enemies,-1)*terrainSpeed(p.x,p.z,e.card.id)),next=safeStep(p.x,p.z,dx/len*v,dz/len*v);if(Math.hypot(next.x-p.x,next.z-p.z)>.001){p.x=next.x;p.z=next.z;this.fx.march(e.root,dt,e.card.id!=='infantry');}}
+   const goal=!canMove?null:waypoint(e.nav,p.x,p.z,formation.x,formation.z,dt);const dx=(goal?.x??p.x)-p.x,dz=(goal?.z??p.z)-p.z;let ax=0,az=0;
+   for(const other of this.enemies){if(other===e)continue;const sx=p.x-other.root.position.x,sz=p.z-other.root.position.z,d=Math.hypot(sx,sz);if(d>.05&&d<1.6){ax+=sx/d*(1.6-d)*.45;az+=sz/d*(1.6-d)*.45;}}
+   if(goal){const next=routeStep(e.nav,p.x,p.z,goal,dt*groupSpeed(e,this.enemies,-1)*terrainSpeed(p.x,p.z,e.card.id),ax,az);if(Math.hypot(next.x-p.x,next.z-p.z)>.001){p.x=next.x;p.z=next.z;this.fx.march(e.root,dt,e.card.id!=='infantry');}}
    const heading=engaging?Math.atan2(aimX-p.x,aimZ-p.z):Math.atan2(dx,dz);
    e.heading+=Math.atan2(Math.sin(heading-e.heading),Math.cos(heading-e.heading))*(1-Math.exp(-6*dt));e.root.rotation.y=e.heading;
    e.cd=Math.max(0,e.cd-dt);const aim=new T.Vector3(aimX,!victim&&!baseTarget&&!ground?5:1.7,aimZ);if(engaging)aimUnit(e.root,aim);

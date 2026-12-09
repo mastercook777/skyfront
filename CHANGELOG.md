@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.48 — Navigation Stability
+- Ground pathfinding retains corners until the next segment is clear, checks and caches traversable grid edges, recovers invalid starts and bounds crowd steering so units keep forward route progress. Shared for both armies. Rival completes transforms without reversal, retains ground combat through brief contact losses, holds form after transitions and chooses legal landing points; urgent recovery/delivery wait for current transformation to finish. Align rival direct-fire HQ range to the existing 13m perimeter. No economy or unit stat changes. Repair stations deferred until pathing playtest.
+
 ## v0.1.47 — Warfield 2.0 Alpha
 - Differentiated north urban, central open and south wooded lanes, mirrored connector roads and real staggered HQ approach barricades. Off-road forest movement 76% for ground vehicles, infantry/roads unchanged. Direct-fire HQ attacks require penetration of the visible 13m perimeter; artillery retains 35% standoff damage within weapon range. Both teams share rules; assault support slots close up enough to reach the perimeter. No economy, unit HP, production or capture changes. HQ and A/B/C roof silhouettes refined; minimap updated. Two future repair sites reserved, not active. Playtest routing, match pacing, mobile visibility and airlift value before further tuning.
 

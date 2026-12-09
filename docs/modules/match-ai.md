@@ -12,3 +12,5 @@ Frontline Escort v0.1.39: rival chooses a lane based on live core troops and con
 Frontline Stability v0.1.40: normal-match combat damage batch allows simultaneous ready attacks to resolve before deaths and capture. Both sides use the same 12s uninterrupted safe forward supply link. Movement and target decisions still execute sequentially. Same unit/economy/AI parameters. Match report version stamped. Playtest required.
 
 v0.1.46 stock pickup uses a single approach point per connected facility (HQ or specialized post), not individual pads. Existing paid dispatch anchors, counterattack and escort rules retained. Field pickup AI remains future work.
+
+Navigation Stability v0.1.48: complete transforms before switching direction; after landing hold 2.5s, flight hold .8s, stay grounded through brief contact loss (2s timeout, wider 18m retention). Resolve blocked landing anchors to nearby legal ground. Urgent recovery/delivery may bypass dwell but not interrupt animation. Existing HQ direct-fire perimeter applies to rival too. No stat changes.

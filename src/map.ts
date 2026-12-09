@@ -33,23 +33,23 @@ export function safeStep(x:number,z:number,dx:number,dz:number):Point{
 const W=LIMIT_X*2+1,H=LIMIT_Z*2+1,N=W*H;
 const idx=(x:number,z:number)=>(z+LIMIT_Z)*W+x+LIMIT_X;
 const coord=(i:number):Point=>({x:i%W-LIMIT_X,z:Math.floor(i/W)-LIMIT_Z});
-const grid=new Uint8Array(N);
-function refreshGrid(){if(!gridDirty)return;for(let i=0;i<N;i++){const p=coord(i);grid[i]=walkable(p.x,p.z)?1:0;}gridDirty=false;}
-function nearestCell(x:number,z:number){
+const grid=new Uint8Array(N),edgeKnown=new Uint16Array(N),edgeValid=new Uint16Array(N);
+function refreshGrid(){if(!gridDirty)return;edgeKnown.fill(0);edgeValid.fill(0);for(let i=0;i<N;i++){const p=coord(i);grid[i]=walkable(p.x,p.z)?1:0;}gridDirty=false;}
+function nearestCell(x:number,z:number,reachable=false){
  refreshGrid();
  const sx=Math.max(-LIMIT_X,Math.min(LIMIT_X,Math.round(x))),sz=Math.max(-LIMIT_Z,Math.min(LIMIT_Z,Math.round(z)));
  let best=-1,d=Infinity;
  for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){
   const a=sx+i,b=sz+j;if(a< -LIMIT_X||a>LIMIT_X||b< -LIMIT_Z||b>LIMIT_Z)continue;
-  const n=idx(a,b),dd=(a-x)**2+(b-z)**2;if(grid[n]&&dd<d){best=n;d=dd;}
+  const n=idx(a,b),dd=(a-x)**2+(b-z)**2;if(grid[n]&&dd<d&&(!reachable||lineClear({x,z},{x:a,z:b}))){best=n;d=dd;}
  }return best;
 }
 function lineClear(a:Point,b:Point){
- const n=Math.max(1,Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)*4));
+ const n=Math.max(1,Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)*8));
  for(let i=0;i<=n;i++){const t=i/n;if(!walkable(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t))return false;}return true;
 }
 export function findPath(x:number,z:number,tx:number,tz:number):Point[]{
- const start=nearestCell(x,z),goal=nearestCell(tx,tz);if(start<0||goal<0)return [];
+ const start=nearestCell(x,z,walkable(x,z)),goal=nearestCell(tx,tz);if(start<0||goal<0)return [];
  const dest=coord(goal),origin={x,z};
  if(lineClear(origin,dest))return [dest];
  const g=new Float32Array(N).fill(Infinity),parent=new Int32Array(N).fill(-1),closed=new Uint8Array(N);
@@ -64,6 +64,7 @@ export function findPath(x:number,z:number,tx:number,tz:number):Point[]{
   for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
    if(!dx&&!dz)continue;const xx=a.x+dx,zz=a.z+dz;if(xx< -LIMIT_X||xx>LIMIT_X||zz< -LIMIT_Z||zz>LIMIT_Z)continue;
    const j=idx(xx,zz);if(!grid[j]||closed[j]||dx&&dz&&(!grid[idx(a.x+dx,a.z)]||!grid[idx(a.x,a.z+dz)]))continue;
+   const bit=1<<((dz+1)*3+dx+1);if(!(edgeKnown[n]&bit)){edgeKnown[n]|=bit;if(lineClear(a,{x:xx,z:zz}))edgeValid[n]|=bit;}if(!(edgeValid[n]&bit))continue;
    const cost=g[n]+(dx&&dz?Math.SQRT2:1);if(cost>=g[j])continue;g[j]=cost;parent[j]=n;push(j,cost+h({x:xx,z:zz}));
   }
  }
@@ -74,14 +75,45 @@ export function findPath(x:number,z:number,tx:number,tz:number):Point[]{
  while(i<raw.length){let next=i;while(next+1<raw.length&&lineClear(anchor,raw[next+1]))next++;result.push(raw[next]);anchor=raw[next];i=next+1;}
  return result;
 }
-export type Navigator={path:Point[];goalX:number;goalZ:number;retry:number;lastX:number;lastZ:number;revision:number};
-export const navigator=():Navigator=>({path:[],goalX:Infinity,goalZ:Infinity,retry:0,lastX:Infinity,lastZ:Infinity,revision:-1});
+export type Navigator={path:Point[];goalX:number;goalZ:number;retry:number;lastX:number;lastZ:number;revision:number;stalled:boolean};
+export const navigator=():Navigator=>({path:[],goalX:Infinity,goalZ:Infinity,retry:0,lastX:Infinity,lastZ:Infinity,revision:-1,stalled:false});
 export function waypoint(nav:Navigator,x:number,z:number,tx:number,tz:number,dt:number):Point|null{
  nav.retry-=dt;
+ const origin={x,z};
+ if(!walkable(x,z)){const cell=nearestCell(x,z);nav.path=[];nav.retry=0;return cell<0?null:coord(cell);}
  const changed=Math.hypot(tx-nav.goalX,tz-nav.goalZ)>1.5;
- if(nav.revision!==navRevision||changed||nav.retry<=0&&(!nav.path.length||Math.hypot(x-nav.lastX,z-nav.lastZ)<.4)){
-  nav.revision=navRevision;nav.path=findPath(x,z,tx,tz);nav.goalX=tx;nav.goalZ=tz;nav.retry=1.25;nav.lastX=x;nav.lastZ=z;
- }else if(nav.retry<=0){nav.retry=1.25;nav.lastX=x;nav.lastZ=z;}
- while(nav.path.length&&Math.hypot(x-nav.path[0].x,z-nav.path[0].z)<.35)nav.path.shift();
- return nav.path[0]??(walkable(tx,tz)&&lineClear({x,z},{x:tx,z:tz})?{x:tx,z:tz}:null);
+ const stalled=nav.retry<=0&&nav.path.length>0&&Math.hypot(x-nav.lastX,z-nav.lastZ)<.4;
+ if(nav.revision!==navRevision||changed||nav.retry<=0&&(!nav.path.length||stalled)){
+  nav.stalled=stalled;nav.revision=navRevision;nav.path=findPath(x,z,tx,tz);nav.goalX=tx;nav.goalZ=tz;nav.retry=1.25;nav.lastX=x;nav.lastZ=z;
+ }else if(nav.retry<=0){nav.stalled=false;nav.retry=1.25;nav.lastX=x;nav.lastZ=z;}
+ // Never discard a corner merely because the unit is close: the next segment
+ // must actually be visible from its current continuous position.
+ while(nav.path.length){
+  const d=Math.hypot(x-nav.path[0].x,z-nav.path[0].z);
+  if(d>.35)break;
+  if(nav.path.length>1){if(!lineClear(origin,nav.path[1]))break;}
+  else if(d>.08)break;
+  nav.path.shift();
+ }
+ if(nav.path.length)return nav.path[0];
+ return walkable(tx,tz)&&Math.hypot(tx-x,tz-z)>.10&&lineClear(origin,{x:tx,z:tz})?{x:tx,z:tz}:null;
+}
+// Soft separation may not steer a moving unit backwards into a wall or skip a
+// corner. Near corners and during a stalled retry, follow the actual route.
+export function routeStep(nav:Navigator,x:number,z:number,goal:Point,speedStep:number,ax=0,az=0):Point{
+ const dx=goal.x-x,dz=goal.z-z,d=Math.hypot(dx,dz);if(d<.015)return {x,z};
+ const v=Math.min(d,speedStep),ux=dx/d,uz=dz/d,direct=safeStep(x,z,ux*v,uz*v);
+ if(nav.stalled||d<.9||Math.hypot(ax,az)<.001)return direct;
+ const a=Math.hypot(ax,az),scale=Math.min(1,d*.35/a),sx=dx+ax*scale,sz=dz+az*scale,len=Math.hypot(sx,sz);
+ const steered=safeStep(x,z,sx/len*v,sz/len*v);
+ const progress=(p:Point)=>(p.x-x)*ux+(p.z-z)*uz;
+ return progress(steered)>=Math.max(v*.55,progress(direct)*.85)?steered:direct;
+}
+// Resolve an occupied flight anchor to a nearby clear landing footprint.
+export const canLand=(a:number,b:number)=>walkable(a,b)&&walkable(a+.55,b)&&walkable(a-.55,b)&&walkable(a,b+.55)&&walkable(a,b-.55);
+export function landingPoint(x:number,z:number):Point|null{
+ if(canLand(x,z))return {x,z};
+ let best:Point|null=null,d=Infinity;
+ for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){const a=Math.round(x)+i,b=Math.round(z)+j,dd=(a-x)**2+(b-z)**2;if(dd<d&&canLand(a,b)){best={x:a,z:b};d=dd;}}
+ return best;
 }

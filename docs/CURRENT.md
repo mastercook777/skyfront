@@ -1,10 +1,10 @@
-# Current handoff — v0.1.47
+# Current handoff — v0.1.48
 Updated 2026-12-09. Online https://mastercook777.github.io/skyfront/ ; verify Actions before reporting deployment.
 
 ## Latest
-Producer reports another ~2-minute victory without airlift, simply attacking/defending outposts and recovering at HQ. UI v0.1.45–46 accepted interim baseline. Warfield 2.0 Alpha adds mirrored urban/open/woodland routes, connector roads, real staggered HQ barricades, 76% ordinary ground vehicle speed off-road in southern forest, and a visible 13m HQ assault perimeter: direct fire requires entry, artillery can bombard outside at 35% within range. Same rules on both sides; no general projectile LOS, no new unit/economy/capture stats. Assault support slots closer to HQ. Refined HQ and A/B/C roof silhouette; minimap shows roads and fortifications. Original capture/spawn anchors and HQ repair unchanged. Future repair sites at (0,±14) reserved, no functionality.
- 
+v0.1.47 Warfield 2.0 Alpha producer playtests: 6:31 victory (HQ 511/0, 104/112 dispatch, 20/0 airlift, 11/8 captures/lost, 423/589 control-seconds, losses 91/112); 2:41 victory (HQ 800/0, 50/45 dispatch, 9/0 airlift, 5/2 captures/lost, 330/37 control-seconds, losses 37/45). Map direction accepted, balance still variable. Producer observed troops stuck on outposts and rival transforming repeatedly in place. v0.1.48 retains nav corners until next segment visible, caches valid grid edges, recovers invalid starts, bounds crowd avoidance against route progress, shares route stepping on both sides. Rival completes current transformation, ground hold 2.5s, air hold .8s, tolerates up to 2s lost contact, wider retention range, chooses clear landing points; urgent recovery/delivery may override dwell but not reverse animation. Align rival HQ direct fire to existing perimeter. No new damage/economy/production changes. Test actual movement and sustained transformation; physical device acceptance pending.
+
 ## Spiral next
-1. Validate actual pathing, combat tempo, visual clarity and phone FPS. New terrain/perimeter parameters are hypotheses.
-2. Add distinct repair sites (infantry capture, contested service stops, tentative 6 HP/s hero, 3% max HP/s armor, 7m range, no income or production), evaluate transport value and AI use.
-3. Improve AI field pickup, tactical routing and further HQ/outpost art once map rules stabilize. Revisit prior modules as quality converges.
+1. Validate actual unit movement around all posts and HQ barriers, rival combat decisions, match pacing/FPS.
+2. Add distinct repair sites (infantry capture, contested service stops, tentative 6 HP/s hero, 3% max HP/s armor, 7m range, no income or production). Do not mix into current stability fix.
+3. Improve AI field pickup and tactical routing; revisit art once rules stabilize. Prior UI accepted baseline.

@@ -9,7 +9,7 @@ import type {Combat} from './combat';
 import type {Territory} from './territory';
 import type {Match} from './match';
 import {dispatchSpawn,dispatchable,selectPost,stockServiceAt} from './logistics';
-import {isWater,POST_X,HQ_X,LANES,LIMIT_X,LIMIT_Z,walkable,safeStep,navigator,waypoint,type Navigator} from './map';
+import {isWater,POST_X,HQ_X,LANES,LIMIT_X,LIMIT_Z,walkable,routeStep,navigator,waypoint,type Navigator} from './map';
 
 export const deck=[
  {id:'infantry',weapon:'serviceRifle',name:'Infantry',icon:'INF',cost:40,time:2,hp:35,speed:5,range:7,damage:5,interval:.65,slots:1,desc:'Fast light squad'},
@@ -109,9 +109,9 @@ export class Army {
    // Route west-bank units to a bridge before advancing east.
    const wp=waypoint(u.nav,p.x,p.z,tx,tz,dt);if(!wp)continue;tx=wp.x;tz=wp.z;
    // Local spacing prevents a stack of overlapping deployed units.
-   let dx=tx-p.x,dz=tz-p.z,len=Math.hypot(dx,dz);if(len<.2)continue;
-   for(const a of this.units){if(a===u||a.hp<=0)continue;const ax=p.x-a.root.position.x,az=p.z-a.root.position.z,d=Math.hypot(ax,az);if(d>.05&&d<1.5){dx+=ax/d*(1.5-d)*.45;dz+=az/d*(1.5-d)*.45;}}
-   len=Math.hypot(dx,dz);if(len>.01){const v=Math.min(len,groupSpeed(u,this.units,1)*terrainSpeed(p.x,p.z,u.card.id)*dt);const next=safeStep(p.x,p.z,dx/len*v,dz/len*v);const mx=next.x-p.x,mz=next.z-p.z;p.x=next.x;p.z=next.z;if(Math.hypot(mx,mz)>.001){combat.fx.march(u.root,dt,u.card.id!=='infantry');const heading=Math.atan2(mx,mz);u.heading+=Math.atan2(Math.sin(heading-u.heading),Math.cos(heading-u.heading))*(1-Math.exp(-10*dt));u.root.rotation.y=u.heading;}}
+   let ax=0,az=0;
+   for(const a of this.units){if(a===u||a.hp<=0)continue;const sx=p.x-a.root.position.x,sz=p.z-a.root.position.z,d=Math.hypot(sx,sz);if(d>.05&&d<1.5){ax+=sx/d*(1.5-d)*.45;az+=sz/d*(1.5-d)*.45;}}
+   {const next=routeStep(u.nav,p.x,p.z,wp,groupSpeed(u,this.units,1)*terrainSpeed(p.x,p.z,u.card.id)*dt,ax,az);const mx=next.x-p.x,mz=next.z-p.z;p.x=next.x;p.z=next.z;if(Math.hypot(mx,mz)>.001){combat.fx.march(u.root,dt,u.card.id!=='infantry');const heading=Math.atan2(mx,mz);u.heading+=Math.atan2(Math.sin(heading-u.heading),Math.cos(heading-u.heading))*(1-Math.exp(-10*dt));u.root.rotation.y=u.heading;}}
   }finally{updateUnitVisual(u.root,dt,u.fall===0);}}
   this.pruneLosses(combat);
  }
