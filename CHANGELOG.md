@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.27 — Frontline
+- Mirrored dynamic lane objectives based on live forces and ownership: capture, local defense, advance on lane across the bridge, then converge on HQ. Keep one local infantry guard when at least two other frontline units remain. Support follows actual core forces; infantry can finish a capture approach while firing at distant enemies. Preserve flanking drops, unit stats and economy.
+- Existing paid auto-dispatch prefers understrength threatened lanes, and spawns on spaced legal ground or retries if congested. Improved blocked-slot fallback. HUD shows assigned force counts and minimap marks actual weapon-range contact. No audio changes; device listening deferred by producer.
+
 ## v0.1.26 — Audio Hotfix
 - Retry Web Audio activation on trusted touchend/pointerup/click/keydown, prime iOS context, handle interrupted state and optional playback audio session. Add Lab test chirp, state diagnostics and higher default volume; strengthen midrange engine and weapon transients for phone speakers. Actual iOS audibility requires physical listening confirmation.
 
