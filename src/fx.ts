@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {battleAudio,type Sound} from './audio';
-import {missilePlan} from './war';
+import {missilePlan,type SalvoProfile} from './war';
 import {isWater} from './map';
 import {weapons,legacyWeapon,flightTime,pathLift,guidedMissile,type Weapon,type WeaponId,type Trajectory} from './weapons';
 export type {Weapon} from './weapons';
@@ -83,8 +83,8 @@ export class BattleFX{
   this.projectiles.push({mesh,trace,start:a.clone(),end:b.clone(),age:0,life,trajectory,distance,weapon,enemy,cosmetic,halo});
  }
  private removeProjectile(p:Projectile){this.scene.remove(p.mesh,p.trace);(p.mesh.material as T.Material).dispose();(p.trace.material as T.Material).dispose();if(p.halo){this.scene.remove(p.halo);(p.halo.material as T.Material).dispose();}}
- salvo(origin:T.Vector3,heading:number,targets:LockTarget[],enemy=false,launchOrigin=()=>origin.clone(),cosmetic=false){
-  const chosen=targets.slice(0,3),plan=missilePlan(chosen.length),team=enemy?color.orange:color.blue;
+ salvo(origin:T.Vector3,heading:number,targets:LockTarget[],enemy=false,launchOrigin=()=>origin.clone(),cosmetic=false,profile?:SalvoProfile){
+  const chosen=targets.slice(0,profile?.targets??3),plan=missilePlan(chosen.length,profile),team=enemy?color.orange:color.blue;
   for(const target of chosen){
    const group=new T.Group();const m=new T.MeshBasicMaterial({color:team,transparent:true,opacity:.9,side:T.DoubleSide,depthWrite:false});
    const r=new T.Mesh(ring,m);r.rotation.x=-Math.PI/2;r.scale.setScalar(2.7);group.add(r);
