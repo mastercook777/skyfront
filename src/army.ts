@@ -1,15 +1,14 @@
 import * as T from 'three';
-import {DEFAULT_AIRLIFT_RESERVE,START_CREDITS,STOCK_LIMIT,ROLE_STOCK_LIMIT,incomeFor,inDock,stableDock,advanceDock,tickProduction,balancedChoice,ROLE_WEIGHT} from './operations';
+import {DEFAULT_AIRLIFT_RESERVE,START_CREDITS,STOCK_LIMIT,ROLE_STOCK_LIMIT,incomeFor,tickProduction,balancedChoice,ROLE_WEIGHT} from './operations';
 import {groupGoal,groupSpeed,openingDelay} from './formation';
 import {fronts,frontGoal,captureAdvance,openSpawn} from './frontline';
 import {createUnitModel,disposeUnit,unitMuzzle,updateUnitVisual,aimUnit} from './unit-art';
 import {createUnitHealth} from './unit-health';
-import {createSupplyPad} from './facilities';
 import type {Combat} from './combat';
 import type {Territory} from './territory';
 import type {Match} from './match';
-import {dispatchSpawn,dispatchable,selectPost} from './logistics';
-import {homePads,frontPads,isWater,POST_X,HQ_X,LANES,LIMIT_X,LIMIT_Z,walkable,safeStep,navigator,waypoint,type Navigator} from './map';
+import {dispatchSpawn,dispatchable,selectPost,stockServiceAt} from './logistics';
+import {isWater,POST_X,HQ_X,LANES,LIMIT_X,LIMIT_Z,walkable,safeStep,navigator,waypoint,type Navigator} from './map';
 
 export const deck=[
  {id:'infantry',weapon:'serviceRifle',name:'Infantry',icon:'INF',cost:40,time:2,hp:35,speed:5,range:7,damage:5,interval:.65,slots:1,desc:'Fast light squad'},
@@ -19,7 +18,6 @@ export const deck=[
  {id:'repair',weapon:'repairEmitter',name:'Repair',icon:'REP',cost:60,time:3,hp:65,speed:3.5,range:8,damage:0,interval:.7,slots:1,desc:'Heals nearby allied troops'}
 ] as const;
 export type Card=typeof deck[number];
-export type Pad={id:string;card:Card;x:number;z:number;post:string|null;root:T.Group;display:T.Group;enemyDisplay:T.Group;ring:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>;plate:T.Mesh<T.BoxGeometry,T.MeshStandardMaterial>;active:boolean;};
 export type Soldier={card:Card;root:T.Group;hp:number;cd:number;lane:number;goalX:number;goalZ:number;heading:number;bar:T.Mesh;fall:number;nav:Navigator;shield:number;shieldTime:number;carried?:boolean;};
 const team=new T.MeshStandardMaterial({color:0x409ec9,roughness:.72}),dark=new T.MeshStandardMaterial({color:0x293b45}),white=new T.MeshStandardMaterial({color:0xe5e5db}),green=new T.MeshStandardMaterial({color:0x70cda1});
 const orange=new T.MeshStandardMaterial({color:0xd77b45,roughness:.72});
@@ -28,15 +26,8 @@ export function model(card:Card,enemy=false){return createUnitModel(card.id,enem
 function dispose(g:T.Group){disposeUnit(g);}
 const laneFor=(z:number)=>LANES.reduce((a,b)=>Math.abs(z-a)<=Math.abs(z-b)?a:b);
 export class Army {
- credits=START_CREDITS;income=incomeFor(0);capacity=3;queue:{card:Card;remaining:number}[]=[];ready:Card[]=[];cargo:Card[]=[];private carried=new Map<number,Soldier>();freshDeployed=0;groundLosses=0;units:Soldier[]=[];private cargoModels:T.Group[]=[];pads:Pad[]=[];auto=new Set<Card['id']>(['infantry','tank','artillery','aa','repair']);reserve:boolean=DEFAULT_AIRLIFT_RESERVE;dispatchClock=1.5;autoDeployed=0;unitCap=36;dispatchInterval=1.5;productionBays=2;loadPause=0;loadProgress=0;loadingPad:Pad|null=null;nearPad:Pad|null=null;message='Automatic production and dispatch enabled.';loaded=0;deployed=0;
- constructor(private scene:T.Scene,private plane:T.Group){
-  for(const spec of [...homePads.map(h=>({...h,post:null})),...frontPads]){
-   const card=deck.find(c=>c.id===spec.card)!;
-   const {root,plate,ring}=createSupplyPad(card.id);root.position.set(spec.x,.31,spec.z);
-   const display=model(card);display.position.y=.24;display.scale.setScalar(.85);root.add(display);display.visible=false;const enemyDisplay=model(card,true);enemyDisplay.position.y=.24;enemyDisplay.scale.setScalar(.85);enemyDisplay.visible=false;root.add(enemyDisplay);
-   scene.add(root);this.pads.push({id:(spec.post??'HQ')+'-'+card.id,card,x:spec.x,z:spec.z,post:spec.post,root,display,enemyDisplay,ring,plate,active:spec.post===null});
-  }
- }
+ credits=START_CREDITS;income=incomeFor(0);capacity=3;queue:{card:Card;remaining:number}[]=[];ready:Card[]=[];cargo:Card[]=[];private carried=new Map<number,Soldier>();freshDeployed=0;groundLosses=0;units:Soldier[]=[];private cargoModels:T.Group[]=[];auto=new Set<Card['id']>(['infantry','tank','artillery','aa','repair']);reserve:boolean=DEFAULT_AIRLIFT_RESERVE;dispatchClock=1.5;autoDeployed=0;unitCap=36;dispatchInterval=1.5;productionBays=2;message='Automatic production and dispatch enabled.';loaded=0;deployed=0;
+ constructor(private scene:T.Scene,private plane:T.Group){}
  get total(){return this.units.length+this.cargo.length+this.ready.length+this.queue.length;}
  stock(card:Card){return this.ready.filter(c=>c.id===card.id).length;}
  pending(card:Card){return this.queue.filter(q=>q.card.id===card.id).length;}
@@ -45,7 +36,7 @@ export class Army {
  toggleAuto(card:Card){if(this.auto.has(card.id)){this.auto.delete(card.id);this.message=card.name+' production & dispatch OFF';}else{this.auto.add(card.id);this.message=card.name+' production & dispatch ON';}}
  private dispatch(dt:number,territory:Territory,combat:Combat){
   this.dispatchClock=Math.max(0,this.dispatchClock-dt);if(this.dispatchClock>0)return;
-  const candidates=deck.filter(c=>this.auto.has(c.id)&&dispatchable(this.stock(c),this.reserve)&&!(this.loadingPad?.card.id===c.id&&this.loadProgress>0)).sort((a,b)=>this.fieldCount(a)/ROLE_WEIGHT[a.id]-this.fieldCount(b)/ROLE_WEIGHT[b.id]);
+  const candidates=deck.filter(c=>this.auto.has(c.id)&&dispatchable(this.stock(c),this.reserve)).sort((a,b)=>this.fieldCount(a)/ROLE_WEIGHT[a.id]-this.fieldCount(b)/ROLE_WEIGHT[b.id]);
   for(const c of candidates){
    const post=selectPost(territory.posts,'blue',this.units,c,combat.enemies),pos=dispatchSpawn(c,'blue',territory,post.z,p=>openSpawn(p,[...this.units,...combat.enemies],walkable));if(!pos)continue;
    const root=model(c);root.position.set(pos.x,0,pos.z);this.ready.splice(this.ready.findIndex(r=>r.id===c.id),1);this.addUnit(c,root,post.z,POST_X-3.8,0,false);this.autoDeployed++;this.dispatchClock=this.dispatchInterval;combat.fx.pulse(root.position,0x7dcfef,2.5);this.message=c.name+' dispatched toward '+post.name;return;
@@ -58,17 +49,14 @@ export class Army {
   // Wait for the selected missing role rather than spending its budget on cheap infantry.
   if(c)this.order(c,true);
  }
- padAt(x:number,z:number){return this.pads.filter(p=>inDock(x,z,p)).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]??null;}
- dockTarget(x:number,z:number){const p=this.loadingPad&&inDock(x,z,this.loadingPad,true)?this.loadingPad:this.padAt(x,z);return p&&p.active&&this.stock(p.card)>0&&this.cargo.length<this.capacity?p:null;}
- nearestAvailable(x:number,z:number){return this.pads.filter(p=>p.active&&this.stock(p.card)>0).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]??null;}
- loseCargo(){for(const u of this.carried.values())dispose(u.root);this.carried.clear();this.cargo=[];this.syncCargo();this.loadProgress=0;this.loadPause=0;this.loadingPad=null;}
+ loseCargo(){for(const u of this.carried.values())dispose(u.root);this.carried.clear();this.cargo=[];this.syncCargo();}
  private syncCargo(){for(const m of this.cargoModels){this.plane.remove(m);dispose(m);}this.cargoModels=this.cargo.map((card,i)=>{const m=model(card);m.scale.setScalar(.45);m.position.set((i-(this.cargo.length-1)/2)*1.1,-1.05,-.55);this.plane.add(m);return m;});}
- reset(){for(const u of this.units){this.scene.remove(u.root);dispose(u.root);}this.units=[];this.queue=[];this.ready=[];this.loseCargo();this.freshDeployed=0;this.groundLosses=0;this.loadProgress=0;this.loadPause=0;this.loadingPad=null;this.nearPad=null;this.auto=new Set<Card['id']>(['infantry','tank','artillery','aa','repair']);this.reserve=DEFAULT_AIRLIFT_RESERVE;this.dispatchClock=1.5;this.autoDeployed=0;this.unitCap=36;this.dispatchInterval=1.5;this.productionBays=2;for(const p of this.pads){p.active=p.post===null;p.display.visible=false;p.enemyDisplay.visible=false;}this.capacity=3;this.income=incomeFor(0);this.credits=START_CREDITS;this.loaded=0;this.deployed=0;this.message='Automatic production and dispatch enabled.';}
- pickup(x:number,z:number,flight:boolean){
+ reset(){for(const u of this.units){this.scene.remove(u.root);dispose(u.root);}this.units=[];this.queue=[];this.ready=[];this.loseCargo();this.freshDeployed=0;this.groundLosses=0;this.auto=new Set<Card['id']>(['infantry','tank','artillery','aa','repair']);this.reserve=DEFAULT_AIRLIFT_RESERVE;this.dispatchClock=1.5;this.autoDeployed=0;this.unitCap=36;this.dispatchInterval=1.5;this.productionBays=2;this.capacity=3;this.income=incomeFor(0);this.credits=START_CREDITS;this.loaded=0;this.deployed=0;this.message='Automatic production and dispatch enabled.';}
+ pickup(x:number,z:number,flight:boolean,territory?:Territory){
   if(!flight||this.cargo.length>=this.capacity)return false;
   const u=this.units.filter(u=>u.hp>0&&u.fall===0&&Math.hypot(u.root.position.x-x,u.root.position.z-z)<=3.1).sort((a,b)=>Math.hypot(a.root.position.x-x,a.root.position.z-z)-Math.hypot(b.root.position.x-x,b.root.position.z-z))[0];
   if(u){this.units=this.units.filter(a=>a!==u);this.scene.remove(u.root);u.carried=true;u.bar.parent!.visible=false;this.carried.set(this.cargo.length,u);this.cargo.push(u.card);this.message=u.card.name+' recovered.';}
-  else{const pad=this.pads.filter(p=>p.active&&this.stock(p.card)>0&&inDock(x,z,p)).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0];if(!pad)return false;const idx=this.ready.findIndex(c=>c.id===pad.card.id);this.cargo.push(this.ready.splice(idx,1)[0]);this.message=pad.card.name+' loaded from stock.';}
+  else{const card=stockServiceAt(x,z,'blue',territory,this.ready);if(!card)return false;this.cargo.push(this.ready.splice(this.ready.indexOf(card),1)[0]);this.message=card.name+' loaded from facility stock.';}
   this.loaded++;this.syncCargo();return true;
  }
  canDrop(x:number,z:number,flight:boolean){return flight&&this.cargo.length>0&&walkable(x,z);}
@@ -97,12 +85,6 @@ export class Army {
   this.credits=Math.min(999,this.credits+this.income*dt);
   for(const card of tickProduction(this.queue,dt,this.productionBays)){this.ready.push(card);this.message=card.name+' ready in shared stock.';}
   for(let i=0;i<this.productionBays;i++)this.autoOrder();
-  for(const p of this.pads){p.active=p.post===null||territory.supplyReady(p.post);const stock=this.stock(p.card);
-   const enemyActive=!!p.post&&territory.supplyReady(p.post,'orange'),enemyStock=combat.rival?.stock(p.card)??0;p.display.visible=p.active&&stock>0;p.enemyDisplay.visible=enemyActive&&enemyStock>0;
-   p.plate.material.color.setHex(enemyActive?0x935b41:!p.active?0x3f4748:stock?0x3b7c83:0x526a70);
-   p.ring.material.color.setHex(enemyActive?0xffb78a:!p.active?0x7a7770:stock?0x8cebd1:0x72929a);
-  }
-  this.nearPad=this.padAt(x,z);this.loadingPad=null;this.loadProgress=0;this.loadPause=0;
   for(const u of this.carried.values()){u.cd=Math.max(0,u.cd-dt);u.shieldTime=Math.max(0,u.shieldTime-dt);if(!u.shieldTime)u.shield=0;}
   this.dispatch(dt,territory,combat);
   const lines=fronts(this.units,combat.enemies,territory.posts,1);

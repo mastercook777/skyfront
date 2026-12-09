@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.46 — Clear Objectives
+- Producer accepts mobile HUD baseline; center match strip within safe bounds, tighten top tools. Remove role-specific raised platforms, ghost stock models and per-pad world labels. Simplify HQ apron and distinguish A/B/C structures with roof/garage/arsenal cues and ownership beacon. Preserve original spawn anchors, capture, income, repair and supply-link rules. Field pickup first; optional stock now loads in the whole friendly HQ service area or connected compatible outpost capture ring, with rival using facility-wide approach points. No hidden per-role loading spots. Next spiral: terrain/attack depth, then repair stations; no new objective rules yet.
+
 ## v0.1.45 — Mobile HUD Refinement
 - Fix legacy mobile CSS hiding the unit icon spans; explicitly size all five icon tiles. Use shared safe-area dimensions for hero/frontline/tools and joystick/army/actions. Compact army into a separate resource strip and five small pictogram cards, remove persistent large backing panel, icon-only return to Playground in match, retain start label in practice. Fixed 2×2 action slots (load/drop, skill/missile) plus centered transform, 8–10px gaps and >=44px actions. Minimap scaled on short viewports. New dedicated browser checks cover five landscape sizes/safe insets, visible decoded unit icons, card toggles and action spacing. No gameplay changes.
 

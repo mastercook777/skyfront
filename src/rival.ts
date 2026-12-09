@@ -12,18 +12,18 @@ import {deck,model,type Card,type Soldier} from './army';
 import {Hero} from './hero';
 import {Melee} from './melee';
 import {warPhase} from './war';
-import {HQ_X,POST_X,homePads,walkable,safeStep,navigator,waypoint,cityFlightHeight} from './map';
-import {supplies,selectPost,counterattackPost,dispatchSpawn,dispatchable,type Supply} from './logistics';
+import {HQ_X,POST_X,walkable,safeStep,navigator,waypoint,cityFlightHeight} from './map';
+import {stockServicePoints,selectPost,counterattackPost,dispatchSpawn,dispatchable,type Supply} from './logistics';
 import type {Territory} from './territory';
 import type {Combat} from './combat';
 import type {Match} from './match';
 export class Rival{
  readonly hero=new Hero();readonly melee=new Melee();readonly root=new T.Group();readonly plane=aircraft(true);readonly mech=createMech(true);
  hp=100;maxHp=100;ground=false;form=0;credits=START_CREDITS;capacity=3;queue:{card:Card;remaining:number}[]=[];ready:Card[]=[];cargo:Card[]=[];
- state='SUPPLY';lane=0;heading=-Math.PI/2;respawn=0;cd=0;dispatchClock=1.5;cursor=0;autoDeployed=0;counterLane:number|null=null;counterTime=0;escortLane:number|null=null;escortTime=0;deployed=0;kills=0;decision=0;load=0;dock:Supply|null=null;nav=navigator();walk=0;private playerX=0;private playerY=1.5;private playerZ=0;private cargoModels:T.Group[]=[];private hqDisplays:{card:Card;root:T.Group}[]=[];
- constructor(scene:T.Scene){this.root.add(this.plane,this.mech.root);scene.add(this.root);for(const pad of homePads){const card=deck.find(c=>c.id===pad.card)!;const root=model(card,true);root.position.set(-pad.x,.48,pad.z);root.scale.setScalar(.85);scene.add(root);this.hqDisplays.push({card,root});}this.reset();}
+ state='SUPPLY';lane=0;heading=-Math.PI/2;respawn=0;cd=0;dispatchClock=1.5;cursor=0;autoDeployed=0;counterLane:number|null=null;counterTime=0;escortLane:number|null=null;escortTime=0;deployed=0;kills=0;decision=0;load=0;dock:Supply|null=null;nav=navigator();walk=0;private playerX=0;private playerY=1.5;private playerZ=0;private cargoModels:T.Group[]=[];
+ constructor(scene:T.Scene){this.root.add(this.plane,this.mech.root);scene.add(this.root);this.reset();}
  private sync(){for(const m of this.cargoModels){this.plane.remove(m);disposeUnit(m);}this.cargoModels=this.cargo.map((c,i)=>{const m=model(c,true);m.scale.setScalar(.45);m.position.set((i-(this.cargo.length-1)/2)*1.1,-1,-.55);this.plane.add(m);return m;});}
- reset(){this.hero.reset();this.melee.reset();this.mech.equipment.reset();this.hp=this.maxHp=100;this.ground=false;this.form=0;this.credits=START_CREDITS;this.capacity=3;this.queue=[];this.ready=[];this.cargo=[];this.sync();this.state='SUPPLY';this.lane=0;this.heading=-Math.PI/2;this.respawn=this.cd=this.cursor=this.deployed=this.kills=this.decision=this.load=this.walk=0;this.dispatchClock=1.5;this.autoDeployed=0;this.counterLane=null;this.counterTime=0;this.escortLane=null;this.escortTime=0;this.dock=null;this.nav=navigator();this.root.position.set(HQ_X-13,5,0);this.root.visible=true;this.plane.visible=true;this.mech.root.visible=false;for(const d of this.hqDisplays)d.root.visible=false;}
+ reset(){this.hero.reset();this.melee.reset();this.mech.equipment.reset();this.hp=this.maxHp=100;this.ground=false;this.form=0;this.credits=START_CREDITS;this.capacity=3;this.queue=[];this.ready=[];this.cargo=[];this.sync();this.state='SUPPLY';this.lane=0;this.heading=-Math.PI/2;this.respawn=this.cd=this.cursor=this.deployed=this.kills=this.decision=this.load=this.walk=0;this.dispatchClock=1.5;this.autoDeployed=0;this.counterLane=null;this.counterTime=0;this.escortLane=null;this.escortTime=0;this.dock=null;this.nav=navigator();this.root.position.set(HQ_X-13,5,0);this.root.visible=true;this.plane.visible=true;this.mech.root.visible=false;}
  stock(c:Card){return this.ready.filter(q=>q.id===c.id).length;}
  private total(combat:Combat){return combat.enemies.length+this.cargo.length+this.ready.length+this.queue.length;}
  private produce(dt:number,territory:Territory,combat:Combat,elapsed:number,friends:Soldier[]){
@@ -47,7 +47,7 @@ export class Rival{
   this.cargo.splice(0,n);this.deployed+=n;this.sync();
  }
  update(dt:number,territory:Territory,combat:Combat,match:Match,friends:Soldier[],px:number,pz:number,playerGround:boolean){
-  this.playerX=px;this.playerZ=pz;this.playerY=playerGround?1.5:5;this.produce(dt,territory,combat,match.elapsed,friends);for(const d of this.hqDisplays)d.root.visible=this.stock(d.card)>0;
+  this.playerX=px;this.playerZ=pz;this.playerY=playerGround?1.5:5;this.produce(dt,territory,combat,match.elapsed,friends);
   const p=this.root.position;
   if(this.hp<=0){this.melee.reset();this.mech.equipment.reset();if(!this.respawn){this.respawn=7;this.cargo=[];this.sync();this.dock=null;this.load=0;}this.respawn=Math.max(0,this.respawn-dt);this.root.visible=false;this.state='RESPAWN';if(!this.respawn){this.hp=this.maxHp;p.set(HQ_X-13,5,0);this.ground=false;this.form=0;this.state='SUPPLY';}return;}
   this.root.visible=true;if(hqRepairZone(p.x,p.z,-1))this.hp=Math.min(this.maxHp,this.hp+dt*18);this.cd=Math.max(0,this.cd-dt);
@@ -67,7 +67,7 @@ export class Rival{
    if(Math.hypot(p.x-tx,p.z-this.lane)<2&&walkable(p.x,p.z)){this.drop(combat);this.state='ENGAGE';this.decision=5;}
   }else{
    // Combat first: commit to a lane alongside actual paid ground troops. Stock
-   // is normally dispatched immediately, so do not chase a single transient pad.
+   // is normally dispatched immediately, so do not chase a single transient stock.
    this.escortTime=Math.max(0,this.escortTime-dt);
    if(this.counterLane!==null){this.escortLane=this.counterLane;this.escortTime=8;}
    else if(this.escortLane===null||this.escortTime===0){
@@ -84,7 +84,7 @@ export class Rival{
    const local=combat.enemies.filter(u=>u.hp>0&&u.fall===0&&u.lane===lane&&Math.abs(u.root.position.z-lane)<12&&(u.card.id==='infantry'||u.card.id==='tank')).sort((a,b)=>a.root.position.x-b.root.position.x);
    const lead=local[0]?.root.position;
    const nearby=targets.find(t=>Math.abs(t.z-lane)<10&&Math.hypot(t.x-p.x,t.z-p.z)<14);
-   const pads=supplies('orange',territory).filter(s=>this.ready.some(c=>c.id===s.card));
+   const pads=stockServicePoints('orange',territory).filter(s=>this.ready.some(c=>c.id===s.card));
    const dock=pads.sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];
    const canSupply=this.counterLane===null&&this.ready.length>=2&&distance>22&&!!dock&&Math.hypot(dock.x-p.x,dock.z-p.z)<9&&this.cargo.length<this.capacity;
    if(canSupply){

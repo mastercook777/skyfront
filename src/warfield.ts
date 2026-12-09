@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {inCity,citySites} from './city';
-import {FIELD_X,FIELD_Z,HQ_X,CHANNELS,LANES,homePads,frontPads} from './map';
+import {FIELD_X,FIELD_Z,HQ_X,CHANNELS,LANES} from './map';
 type Stamp={x:number;y:number;z:number;w:number;h:number;d:number;angle?:number};
 function batch(scene:T.Scene,items:Stamp[],color:number,shadow=false,organic=false){
  if(!items.length)return;const mesh=new T.InstancedMesh(organic?new T.CylinderGeometry(.5,.5,1,9):new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({color,roughness:.85}),items.length),o=new T.Object3D();
@@ -24,10 +24,8 @@ export function dressWarfield(scene:T.Scene){
  for(const side of [-1,1]){
   const team=side<0?blue:orange;
   for(const z of [-7,7])for(let i=0;i<5;i++){const x=side*(HQ_X-3+i*.8);dark.push({x,y:.39,z,w:.16,h:.07,d:1.5});}
-  for(const h of homePads){const x=side*-h.x;for(const s of [-1,1]){markings.push({x:x+s*2.14,y:.38,z:h.z,w:.10,h:.03,d:3.9});lights.push({x:x+s*2.05,y:.44,z:h.z+1.95,w:.27,h:.08,d:.26});}}
   for(const z of [-11,11]){asphalt.push({x:side*(HQ_X-2),y:.065,z,w:8,h:.05,d:4.6});for(let i=0;i<3;i++){const x=side*(HQ_X-4+i*1.7);concrete.push({x,y:.21,z,w:1.4,h:.32,d:2.5});team.push({x,y:.39,z,w:1.15,h:.10,d:2.1});dark.push({x,y:.47,z,w:.16,h:.08,d:1.9});}}
  }
- for(const h of frontPads){for(const s of [-1,1])markings.push({x:h.x+s*2.1,y:.36,z:h.z,w:.10,h:.03,d:3.7});}
  // Peripheral civilian street blocks, pavement and parking markings; no navigation changes.
  for(const s of citySites){
   asphalt.push({x:s.x,y:.024,z:s.z,w:s.w+1.35,h:.042,d:s.d+1.35});

@@ -1,4 +1,5 @@
 import {homePads,frontPads,HQ_X,nearestLane,walkable} from './map';
+import {hqRepairZone} from './operations';
 import type {Card} from './army';
 import type {Territory,Post} from './territory';
 export type Side='blue'|'orange';
@@ -26,4 +27,17 @@ export function counterattackPost(posts:readonly Post[],side:Side,own:readonly {
  const hostile=posts.filter(p=>p.owner!=='neutral'&&p.owner!==side);if(hostile.length<2)return null;
  const strength=(units:typeof own,z:number)=>units.filter(u=>u.hp>0&&u.fall===0&&Math.abs(u.root.position.z-z)<10&&Math.abs(u.root.position.x)<23).reduce((sum,u)=>sum+Math.max(.2,u.hp/u.card.hp)*(u.card.id==='tank'?2:u.card.id==='artillery'?1.6:u.card.id==='repair'?.65:1),0);
  return [...hostile].sort((a,b)=>(strength(opponents,a.z)-.7*strength(own,a.z))-(strength(opponents,b.z)-.7*strength(own,b.z)))[0];
+}
+
+// Stock service is facility-wide; supplies() retains original dispatch anchors.
+export function stockServiceAt(x:number,z:number,side:Side,territory:Territory|undefined,stock:readonly Card[]):Card|undefined{
+ if(hqRepairZone(x,z,side==='blue'?1:-1))return stock[0];
+ const post=territory?.posts.find(p=>Math.hypot(x,p.z-z)<5.7&&territory.supplyReady(p.name,side));
+ if(!post)return undefined;
+ const roles=frontPads.filter(p=>p.post===post.name).map(p=>p.card);
+ return stock.find(c=>roles.some(role=>role===c.id));
+}
+export function stockServicePoints(side:Side,territory:Territory):Supply[]{
+ const dir=side==='blue'?1:-1;
+ return supplies(side,territory).map(p=>({...p,x:p.post?-dir*3.8:-dir*(HQ_X-7.5),z:p.post?territory.posts.find(q=>q.name===p.post)!.z:0}));
 }

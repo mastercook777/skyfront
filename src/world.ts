@@ -2,8 +2,8 @@ import * as T from 'three';
 import {createAircraft} from './vehicle';
 import {dressWarfield} from './warfield';
 import {inCity} from './city';
-import {createHQ,createOutpost,createSupplyPad,repairMark} from './facilities';
-import {CHANNELS,POST_X,homePads,frontPads,LANES,HQ_X,FIELD_X,FIELD_Z} from './map';
+import {createHQ,createOutpost,repairMark} from './facilities';
+import {CHANNELS,POST_X,LANES,HQ_X,FIELD_X,FIELD_Z} from './map';
 const mat=(color:number,roughness=.78)=>new T.MeshStandardMaterial({color,roughness});
 const materials={blue:mat(0x409ec9),white:mat(0xe5e5db),dark:mat(0x293b45),glass:mat(0x124a63,.24),orange:mat(0xd77b45),metal:mat(0x737b76),road:mat(0x818780),grass:mat(0x859879),water:mat(0x416f80,.38),leaf:mat(0x456c4f),leaf2:mat(0x729052),trunk:mat(0x765c42)};
 function mesh(geo:T.BufferGeometry,material:T.Material,x=0,y=0,z=0,shadow=true){
@@ -53,12 +53,8 @@ export function world(scene:T.Scene){
  }
  for(const x of [-HQ_X+5,HQ_X-5])scene.add(slab(3.4,58,materials.road,x,0));
  scene.add(createHQ(false),createHQ(true),repairMark(false),repairMark(true));
- // Unified foundation wings connect every platform to the core structure.
- for(const side of [-1,1]){
-  for(const h of homePads){const x=side*-h.x;scene.add(box(5.25,.32,5.25,materials.metal,x,.16,h.z));if(side===1){const pad=createSupplyPad(h.card,true);pad.root.position.set(x,.31,h.z);scene.add(pad.root);}}
-  scene.add(box(8,.32,15.8,materials.metal,side*(HQ_X-3.8),.16,0),box(10.6,.32,14.8,materials.metal,side*HQ_X,.16,0));
- }
- for(const h of frontPads){scene.add(box(4.95,.32,5.1,materials.metal,h.x,.16,h.z));scene.add(box(4.6,.32,Math.abs(h.z-LANES.find(z=>Math.abs(z-h.z)<6)!),materials.metal,h.x,.16,(h.z+LANES.find(z=>Math.abs(z-h.z)<6)!)/2));}
+ // Single continuous HQ apron; former dispatch anchors remain traversable.
+ for(const side of [-1,1])scene.add(slab(15.8,19.8,materials.metal,side*(HQ_X-3.8),0,.045));
  woodland(scene);
  dressWarfield(scene);
  // Boundary markings.

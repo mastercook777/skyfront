@@ -10,3 +10,5 @@ Counteroffensive v0.1.38: player two-post lead triggers AI commitment to a weak 
 Frontline Escort v0.1.39: rival chooses a lane based on live core troops and contact, commits for 8s; counterattack overrides. Follows actual lead with local engagement; only attempts stock pickup if at least two stock units, nearby pad and no enemy within 22m; cargo delivered before resuming escort. Red repair prioritizes most injured by HP ratio. Match report adds ground casualties, both levels and builds. No extra economy or damage. One producer match does not establish causality; full match review pending.
 
 Frontline Stability v0.1.40: normal-match combat damage batch allows simultaneous ready attacks to resolve before deaths and capture. Both sides use the same 12s uninterrupted safe forward supply link. Movement and target decisions still execute sequentially. Same unit/economy/AI parameters. Match report version stamped. Playtest required.
+
+v0.1.46 stock pickup uses a single approach point per connected facility (HQ or specialized post), not individual pads. Existing paid dispatch anchors, counterattack and escort rules retained. Field pickup AI remains future work.

@@ -1,7 +1,7 @@
 # Skyfront — development contract
 
 ## Product direction
-Skyfront is a mobile-first action RTS, not a conventional micromanagement RTS or a hero-only arena shooter. The player is both hero and commander. Keep aircraft/mech transformation, airlift and deployment, territory control, and escalating armies. Simplify execution while protecting meaningful choices. Dual decks are core: Army Deck determines production choices; Hero Deck defines hero-specific in-match three-choice upgrades. Preserve separate army credits and hero XP, and limit active skills to one slot. Keep logistics spatial: one shared stock pool, specialized outpost loading pads, explicit tap/hold field pickup of existing troops or stock from active pads, one per-role auto production and ground dispatch toggle, optional airlift stock reserve, no per-site inventory management. All initial values and interaction designs are hypotheses until playtested.
+Skyfront is a mobile-first action RTS, not a conventional micromanagement RTS or a hero-only arena shooter. The player is both hero and commander. Keep aircraft/mech transformation, airlift and deployment, territory control, and escalating armies. Simplify execution while protecting meaningful choices. Dual decks are core: Army Deck determines production choices; Hero Deck defines hero-specific in-match three-choice upgrades. Preserve separate army credits and hero XP, and limit active skills to one slot. Keep logistics spatial: one shared stock pool, specialized connected outpost supply, explicit tap/hold field pickup of existing troops or paid stock within the friendly facility service area, one per-role auto production and ground dispatch toggle, optional airlift stock reserve, no per-site inventory management. All initial values and interaction designs are hypotheses until playtested.
 
 ## First milestone
 At the start of every session read docs/CURRENT.md and docs/INDEX.md. Read only the relevant topic module(s) and source; consult docs/PROTOTYPE.md for stable product direction, historical files only on demand. The complete 1v1 prototype exists; prioritize producer feedback and core combat/strategy quality. Do not add accounts, multiplayer, monetization, menus, meta progression, or extra maps before this loop is validated.
@@ -15,6 +15,7 @@ At the start of every session read docs/CURRENT.md and docs/INDEX.md. Read only 
 - Show version and build identifier on screen. Avoid secrets in client assets or git history.
 
 ## Workflow — rapid prototype mode
+- Use spiral development: establish a playable quality baseline per module, fix narrow feedback, move to the next module, then revisit earlier modules as overall quality rises. Avoid mixing major UI, map and balance experiments in one release.
 - Prioritize playable iterations and producer feedback. Read the project brief and relevant code; avoid excessive planning documents.
 - Routine features, visual tuning and bug fixes may be committed directly to main. Use branches/PRs only for risky refactors, destructive changes or experiments that could disrupt the playable build. Never force-push.
 - Main CI runs dependency install and TypeScript/Vite build, then deploys on success. Keep fast unit tests advisory; full browser tests are manual, useful for milestones and regressions but never a routine release gate.

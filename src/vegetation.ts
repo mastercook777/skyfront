@@ -1,11 +1,11 @@
 import * as T from 'three';
-import {CHANNELS,LANES,HQ_X,FIELD_X,FIELD_Z,homePads,frontPads,isWater} from './map';
+import {CHANNELS,LANES,HQ_X,FIELD_X,FIELD_Z,isWater} from './map';
 import {citySites} from './city-layout';
 
 export function groundSurface(x:number,z:number){
  if(isWater(x,z))return 'water';
  if(LANES.some(l=>Math.abs(z-l)<2.05)||Math.abs(Math.abs(x)-(HQ_X-5))<1.8&&Math.abs(z)<29||
- homePads.some(p=>Math.abs(Math.abs(x)-Math.abs(p.x))<2.7&&Math.abs(z-p.z)<2.7)||frontPads.some(p=>Math.abs(x-p.x)<2.7&&Math.abs(z-p.z)<2.7)||
+ Math.abs(Math.abs(x)-(HQ_X-3.8))<7.9&&Math.abs(z)<9.9||LANES.some(l=>Math.hypot(x,z-l)<4.8)||
  citySites.some(p=>Math.abs(x-p.x)<p.w/2+.8&&Math.abs(z-p.z)<p.d/2+.8))return 'road';
  return 'grass';
 }

@@ -257,3 +257,8 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102
 /* Extremely narrow landscapes keep the capture letter and color/progress
    readable even when the status string must be omitted. */
 @media(max-width:590px){.touch-layout{--hud-hero:96px;--tool-gap:3px;--hud-gap:6px}.touch-layout #postHud .postChip span{display:none}.touch-layout #matchHud>span .hudIcon{display:none}.touch-layout #armyHud #cards .unitCard .hudIcon{width:32px;height:32px}}
+
+/* 046 final mobile HUD alignment: prefer the actual screen center, clamped to safe zones. */
+.touch-layout{--tool-gap:3px;--front-width:min(216px,calc(100% - var(--left) - var(--right) - var(--hud-hero) - var(--tools-width) - 2 * var(--hud-gap)))}
+.touch-layout #frontline{width:var(--front-width);left:clamp(calc(var(--left) + var(--hud-hero) + var(--hud-gap)),calc(50% - var(--front-width) / 2),calc(100% - var(--right) - var(--tools-width) - var(--hud-gap) - var(--front-width)));right:auto;margin:0;transform:none}
+@media(max-height:340px),(max-width:700px){.touch-layout{--tool-gap:2px}}

@@ -44,7 +44,7 @@ export function createHQ(enemy=false){
 }
 export function createOutpost(index:number){
  const g=new T.Group();g.name='outpost-'+['A','B','C'][index];g.position.set(POST_X,0,LANES[index]);
- cyl(g,3.65,3.9,.32,concrete,0,.16,0,12);cyl(g,2.95,2.95,.10,roof,0,.36,0,12);
+ cyl(g,4.75,4.75,.045,concrete,0,.09,0,24);cyl(g,3.65,3.9,.26,concrete,0,.20,0,12);cyl(g,2.95,2.95,.10,roof,0,.36,0,12);
  // Distinct infrastructure, all tall geometry within existing 3.3m blocked core.
  if(index===0){
   chamfer(g,2.94,.35,2.94,dark,0,.60);chamfer(g,2.78,1.56,2.72,steel,0,1.52);chamfer(g,2.96,.32,2.94,white,0,2.46);
@@ -52,19 +52,23 @@ export function createOutpost(index:number){
   for(let i=0;i<4;i++)box(g,1.32,.05,.04,steel,0,.89+i*.21,1.51);
   for(const x of [-1.05,1.05])box(g,.22,.52,.08,gold,x,1.45,1.48);
   box(g,1.86,.24,.09,glass,0,2.08,-1.40);
+  for(const x of [-.83,0,.83]){box(g,.46,.17,1.22,roof,x,2.70,-.36);stripe(g,x,2.80,-.36,.22,.92,white);}
+  box(g,1.85,.17,.36,roof,0,1.98,1.43);
  }else if(index===1){
   chamfer(g,2.92,.33,2.88,dark,0,.59);
   for(const x of [-1.04,1.04]){box(g,.60,1.75,2.53,steel,x,1.56,0);box(g,.64,.22,2.64,white,x,2.47,0);box(g,.08,.88,.76,green,x*1.28,1.39,.25);}
   chamfer(g,2.95,.36,2.93,white,0,2.69);box(g,1.42,.25,1.48,roof,0,2.99,0);
   box(g,.18,.16,1.66,gold,0,2.45,0);box(g,.35,.45,.34,steel,0,2.15,.48);
   box(g,1.12,.12,.11,glass,0,2.67,1.49);
+  box(g,1.40,1.15,.09,dark,0,1.22,1.40);for(let i=0;i<5;i++)box(g,1.36,.065,.05,steel,0,.79+i*.20,1.46);
+  for(const x of [-.91,.91])stripe(g,x,2.89,.30,.15,1.75,gold);
  }else{
   chamfer(g,2.95,.45,2.95,dark,0,.66);chamfer(g,2.86,1.25,2.84,steel,0,1.48);
   for(const x of [-.73,.73])for(const z of [-.73,.73]){cyl(g,.55,.64,.56,white,x,2.33,z,8);cyl(g,.39,.45,.14,dark,x,2.67,z,8);box(g,.18,.055,.60,gold,x,2.76,z);}
-  box(g,1.63,.86,.1,roof,0,1.25,1.46);for(let i=0;i<5;i++)box(g,.09,.75,.04,dark,(i-2)*.23,1.25,1.52);
+  box(g,1.63,.86,.1,roof,0,1.25,1.46);box(g,2.2,.21,.12,gold,0,1.95,1.46);for(let i=0;i<5;i++)box(g,.09,.75,.04,dark,(i-2)*.23,1.25,1.52);
  }
  // Signal mast common to all roles; ownership color plate supplied by Territory.
- cyl(g,.13,.19,.86,dark,0,3.36,0,6);chamfer(g,1.1,.20,1.1,roof,0,3.83);
+ cyl(g,.13,.19,.86,dark,0,3.36,0,6);chamfer(g,1.40,.20,1.40,roof,0,3.83);
  for(const s of [-1,1]){box(g,.20,.20,.20,signal,s*.49,3.94,0);stripe(g,s*2.32,.422,0,.12,2.05,gold);}
  batch(g);return g;
 }
