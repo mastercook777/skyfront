@@ -73,7 +73,7 @@ let portraitBlocked=false;
 
 let pickupHeld=false,pickupDelay=0,pickupPointer:number|null=null;
 const stopPickup=()=>{pickupHeld=false;pickupDelay=0;pickupPointer=null;};
-function pickupOne(){if(session!=='match'||match.outcome!=='playing'||combat.hp<=0)return false;return army.pickup(pilot.x,pilot.z,!ground&&form<.05);}
+function pickupOne(){if(session!=='match'||match.outcome!=='playing'||combat.hp<=0)return false;const loaded=army.pickup(pilot.x,pilot.z,!ground&&form<.05);if(loaded)battleAudio.play('deploy',pilot,.45);return loaded;}
 function beginPickup(){if(pickupHeld||session!=='match')return;pickupHeld=true;pickupDelay=.24;pickupOne();}
 const clearInput=()=>{stopPickup();keys.clear();joystick.x=joystick.z=0;pointer=null;touchId=null;el('knob').style.transform='translate(0px,0px)';};
 function reset(){map=false;el('overview').setAttribute('aria-pressed','false');match.reset();awareness.reset();radarClock=0;upgradeTtl=warTtl=0;phaseName='OPENING';lastOrangeHp=lastBlueHp=HQ_HP;assaultShown=false;el('upgradeToast').hidden=true;el('warToast').hidden=true;el('battleAlert').hidden=true;el('matchEnd').hidden=true;el('respawnHud').hidden=true;pilot=start();camX=pilot.x;camZ=pilot.z;clearInput();acc=0;ground=false;form=0;walk=0;groundVisualSpeed=0;combat.reset();city.reset();army.reset();territory.reset();hero.reset();rival.reset();combat.rival=session==='match'?rival:null;rival.root.visible=session==='match';practiceSalvoCd=0;half=frustumTarget();el<HTMLInputElement>('reserveStock').checked=true;choiceMode='closed';el('heroChoices').hidden=true;choiceKey='';firstOfferShown=false;renderHero();el('transform').setAttribute('aria-pressed','false');el('transform').innerHTML='⇅<small>LAND</small>';el('notice').textContent='Battle reset.';if(session==='playground')placeTargets();}
@@ -152,7 +152,7 @@ function practiceSalvo(){
  if(!targets.length){placeTargets();targets=combat.enemies.filter(e=>Math.hypot(e.root.position.x-pilot.x,e.root.position.z-pilot.z)<18).slice(0,3);}
  if(!targets.length)return;
  const origin=()=>new T.Vector3(pilot.x,Math.max(2,cityFlightHeight(pilot.x,pilot.z,config.altitude)*(1-form)),pilot.z);
- combat.salvo(origin(),pilot.heading,targets,origin);practiceSalvoCd=2;el('practiceNotice').textContent='MISSILE SALVO · '+targets.length+' LOCKS';
+ combat.salvo(origin(),pilot.heading,targets,origin,hero.missileProfile);practiceSalvoCd=hero.missileInterval;el('practiceNotice').textContent='MISSILE SALVO · '+targets.length+' LOCKS';
 }
 function enterMode(mode:SessionMode){
  session=mode;inspectMech=false;el<HTMLInputElement>('inspectMech').checked=false;el('spawnClose').hidden=mode!=='playground';el('armyLineup').hidden=mode!=='playground';el('cityStrike').hidden=mode!=='playground';el('firepowerDemo').hidden=mode!=='playground';el('trajectoryRow').hidden=mode!=='playground';el('trajectoryDemo').hidden=mode!=='playground';el('formationDemo').hidden=mode!=='playground';el('cityRestore').hidden=mode!=='playground';el('inspectRow').hidden=mode!=='playground';el('inspectAngleRow').hidden=mode!=='playground';game.classList.toggle('practice',mode==='playground');game.dataset.session=mode;
