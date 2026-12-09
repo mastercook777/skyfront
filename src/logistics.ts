@@ -6,8 +6,8 @@ export type Supply={card:Card['id'];x:number;z:number;post:string|null};
 export function supplies(side:Side,territory:Territory):Supply[]{
  return [...homePads.map(p=>({...p,x:side==='blue'?p.x:-p.x,post:null})),...frontPads.filter(p=>territory.supplyReady(p.post,side))];
 }
-export function selectPost(posts:Post[],side:Side,forces:{lane:number}[],card:Card){
- const score=(p:Post)=>(p.owner===side?(card.id==='infantry'?7:2):p.owner==='neutral'?0:1)+forces.filter(u=>nearestLane(u.lane)===p.z).length*1.5;
+export function selectPost(posts:Post[],side:Side,forces:{lane:number;card?:Card;hp?:number}[],card:Card){
+ const score=(p:Post)=>{const local=forces.filter(u=>nearestLane(u.lane)===p.z&&(u.hp??1)>0);const same=local.filter(u=>u.card?.id===card.id).length;const front=local.filter(u=>u.card?.id==='infantry'||u.card?.id==='tank').length;const support=card.id==='artillery'||card.id==='aa'||card.id==='repair';const complement=card.id==='tank'?local.some(u=>u.card?.id==='infantry'):card.id==='infantry'?local.some(u=>u.card?.id==='tank'):front>0;return (p.owner===side?(card.id==='infantry'?7:2):p.owner==='neutral'?0:1)+local.length*(support?.6:1.1)+same*1.35-(complement?(support?3.4:2.3):0);};
  return [...posts].sort((a,b)=>score(a)-score(b))[0];
 }
 export function dispatchPoint(card:Card,side:Side,territory:Territory,lane:number){
