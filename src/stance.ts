@@ -40,7 +40,7 @@ export function recoilPose(cooldown:number){
 // Open lowered guard, based on the supplied one-handed weapon reference.
 export function saberGuardPose(stride=0,phase=0){
  const sway=Math.sin(phase-.18)*stride;
- return {yaw:0,pitch:-.13-.22*stride+.06*sway,twist:-.16,elbow:-.34-.18*stride,roll:.37,bladeYaw:.72,bladeY:-.63,hipShift:.055,hipTwist:.06,lean:-.035,offPitch:-.12-.15*stride,offRoll:-.29,offElbow:-.38};
+ return {yaw:0,pitch:-.20-.22*stride+.06*sway,twist:-.16,elbow:-.28-.18*stride,roll:.43,bladeYaw:1.24,bladeY:-.55,hipShift:.055,hipTwist:.06,lean:-.035,offPitch:-.12-.15*stride,offRoll:-.29,offElbow:-.38};
 }
 export function slashPose(t:number){
  const guard=saberGuardPose();
