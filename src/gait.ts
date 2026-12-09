@@ -34,3 +34,6 @@ export function legPose(phase:number,stride:number,hipY:number,side:number){
  const roll=f.support?Math.max(0,(f.t-.70)/.30)*(.12+.13*f.run):Math.cos(f.t*Math.PI)*(.08+.08*f.run);
  return {hip,knee,ankle:-hip-knee+roll*stride,z:f.z,lift:f.lift,stance:f.support};
 }
+
+// Strike occurs at swing-to-stance boundary. Phase is driven only by accepted displacement.
+export function footContacts(before:number,after:number,distance:number,stride:number){if(distance<=.001||stride<.025)return [] as number[];const turn=Math.PI*2,delta=(after-before+turn)%turn;if(delta<1e-6)return [];return [0,1].filter(i=>{const boundary=i===0?turn:Math.PI;const d=(boundary-before+turn)%turn;return d>1e-6&&d<=delta+1e-6;});}
