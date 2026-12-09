@@ -23,7 +23,7 @@ export class Awareness{
  }
  get warning(){return this.hqTtl>0?{text:'⚠ HQ UNDER ATTACK',kind:'danger',hq:true}:this.ttl>0?{text:this.alert,kind:this.kind,hq:false}:null;}
 }
-type MapData={posts:Post[];friends:Position[];enemies:Position[];player:Position|null;rival:Position|null;center:Position;halfX:number;halfZ:number;hqAlert:boolean;heading:number};
+type MapData={fronts?:{z:number;blue:number;orange:number;contact:number|null}[];posts:Post[];friends:Position[];enemies:Position[];player:Position|null;rival:Position|null;center:Position;halfX:number;halfZ:number;hqAlert:boolean;heading:number};
 export function drawMinimap(canvas:HTMLCanvasElement,data:MapData){
  const c=canvas.getContext('2d');if(!c)return;const w=canvas.width,h=canvas.height;
  const X=(x:number)=>(x/FIELD_X+1)*w/2,Z=(z:number)=>(z/FIELD_Z+1)*h/2;
@@ -33,6 +33,8 @@ export function drawMinimap(canvas:HTMLCanvasElement,data:MapData){
  for(const z of LANES)rect(0,z,HQ_X*2,3.4,'#87927b');
  rect(-HQ_X,0,9,9,data.hqAlert?'#ff5953':'#5bc9ff');rect(HQ_X,0,9,9,'#ff9b61');
  for(const p of data.posts){c.beginPath();c.arc(X(0),Z(p.z),5.8,0,Math.PI*2);c.fillStyle=p.owner==='blue'?'#59c9ff':p.owner==='orange'?'#ff9b61':'#e8d7a4';c.fill();c.strokeStyle=p.threatened&&p.owner==='blue'?'#ff5555':'#17262b';c.lineWidth=2;c.stroke();c.fillStyle='#19282e';c.font='bold 8px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(p.name,X(0),Z(p.z));}
+ // Contact diamonds indicate real nearby opposing weapon ranges, not a scripted front.
+ for(const f of data.fronts??[]){if(f.contact===null)continue;const x=X(f.contact),z=Z(f.z);c.save();c.strokeStyle='#ffdf9f';c.lineWidth=1.4;c.setLineDash([2,3]);c.beginPath();c.moveTo(x,z-13);c.lineTo(x,z+13);c.stroke();c.setLineDash([]);c.fillStyle='#ffdf9f';c.beginPath();c.moveTo(x,z-4);c.lineTo(x+4,z);c.lineTo(x,z+4);c.lineTo(x-4,z);c.closePath();c.fill();c.restore();}
  const dots=(arr:Position[],color:string)=>{c.fillStyle=color;for(const a of arr){c.beginPath();c.arc(X(a.x),Z(a.z),1.7,0,Math.PI*2);c.fill();}};
  dots(data.friends,'#80e4ff');dots(data.enemies,'#ffb58b');
  c.strokeStyle='#e3ecec99';c.lineWidth=1;c.strokeRect(X(data.center.x-data.halfX),Z(data.center.z-data.halfZ),data.halfX*w/FIELD_X,data.halfZ*h/FIELD_Z);
