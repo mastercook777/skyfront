@@ -3,7 +3,7 @@
 A mobile-first action RTS prototype built with Three.js. Pilot a transforming aircraft/mech, transport ground forces, seize outposts and lead an army against an enemy base.
 
 ## Project status
-v0.1.32 — Warfront. Default free-flight playground, start battle for complete 1v1 AI prototype with dual decks, automated dispatch, airlift, minimap and combat feedback. See [current handoff](docs/CURRENT.md) for status and [context router](docs/INDEX.md) for focused development context. Check Actions for deployment confirmation.
+v0.1.33 — Command. Default free-flight playground, start battle for complete 1v1 AI prototype with dual decks, automated dispatch, airlift, minimap and combat feedback. See [current handoff](docs/CURRENT.md) for status and [context router](docs/INDEX.md) for focused development context. Check Actions for deployment confirmation.
 
 ## Design pillars
 - Be both a combat hero and a battlefield commander.
