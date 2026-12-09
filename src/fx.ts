@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {battleAudio} from './audio';
+import {battleAudio,type Sound} from './audio';
 import {missilePlan} from './war';
 import {isWater} from './map';
 export type Weapon='bullet'|'shell'|'artillery'|'repair'|'pierce'|'aa';
@@ -67,8 +67,8 @@ export class BattleFX{
  }
  march(root:T.Object3D,dt:number,heavy:boolean){const time=(this.marchClock.get(root)??0)+dt;if(time<(heavy?.24:.4)){this.marchClock.set(root,time);return;}this.marchClock.set(root,0);if(this.clouds.length>43)return;const p=root.position.clone();p.y=.18;this.cloud(p,0xb6a387,heavy?.38:.18,heavy?1.5:.68,heavy?.7:.38,new T.Vector3(.15,.22,.09),heavy?.46:.30);}
  pulse(pos:T.Vector3,c=color.blue,size=5){this.particle(new T.Vector3(pos.x,.3,pos.z),c,.8,size,.65,new T.Vector3(),true);for(let i=0;i<5;i++){const a=i*1.257;this.particle(pos.clone(),c,.17,.08,.5,new T.Vector3(Math.cos(a)*3,3,Math.sin(a)*3));}}
- shot(a:T.Vector3,b:T.Vector3,enemy=false,weapon:Weapon='bullet'){
-  battleAudio.play(weapon,a);
+ shot(a:T.Vector3,b:T.Vector3,enemy=false,weapon:Weapon='bullet',sound?:Sound){
+  battleAudio.play(sound??weapon,a);
   const c=weapon==='repair'?color.green:weapon==='pierce'?color.hot:enemy?color.orange:color.blue,heavy=weapon==='shell'||weapon==='artillery',dir=b.clone().sub(a).normalize();
   this.particle(a,weapon==='repair'?color.green:color.hot,heavy?.38:.17,heavy?1.05:.50,.11);
   if(weapon!=='repair'&&this.particles.length<180){this.particle(a.clone().addScaledVector(dir,.30),c,heavy?1.6:.85,.12,.085);const flash=this.particles[this.particles.length-1].mesh;flash.geometry=cone;flash.quaternion.setFromUnitVectors(up,dir);}
