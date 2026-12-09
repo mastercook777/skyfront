@@ -1,8 +1,8 @@
-# Current handoff — v0.1.33
+# Current handoff — v0.1.34
 Updated 2026-12-09. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Producer accepts weak perspective and more intense combat from v0.1.32; rejects full-width PC console and reports infantry spam, no use of manual production. Command: compact five-card army strip, logistics details collapsed, card/key 1–5 toggles both auto production and dispatch. Already paid orders finish; disabled role stock and field units remain. Both sides choose missing role by relative 30/30/15/15/10 weights and wait for its budget; dispatch prioritizes field composition. Same economy, cap, card stats, repair, loading and camera.
+Producer requests tap to collect one unit, hold + move to collect repeatedly, and frequent signature missiles rather than ultimate. LOAD/C immediately picks nearest live grounded friendly within 3.1 or active stock pad within 3.35; repeat after .24s then .12s until release/full, no hover snap. Actual troop identity/HP retained, existing shield expires, redeploy doesn't grant new shield/XP; death loses cargo. Outposts keep paid stock/forward dispatch/income. Rival still uses old stock pad AI. Built-in missiles F, 6s cooldown (4s upgrade), two targets two missiles each (three upgraded), 9 each; G optional active skill. Both heroes get built-in missiles. Touch buttons fit two columns; PC compact strip and accepted camera retained.
 
-## Next design discussion (not implemented)
-Producer proposes field pickup/drop of existing friendly troops (preserve HP and prevent duplication; preserve outposts as income, forward production/stock and deployment anchors) and Vanguard missiles as built-in equipment with cooldown/quantity upgrades rather than an unlock. Need agree on field pickup interaction, outpost role and separation of built-in weapon vs one active skill. Persistent wreckage and weapon damage timing remain queued. Review composition and compact HUD in full PC/mobile match; measure density and FPS.
+## Next gate
+Actual PC/touch multi-input acceptance, pickup feel/range and aircraft vs ground missile balance; rival field pickup AI, cargo transport effects and persistent wreckage remain next. Verify deployment and device playtest separately.
