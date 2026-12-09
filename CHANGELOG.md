@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.14 — Sculpted Armor / visual review
+- Fixed LAB inspection angles (front, three-quarter, side, rear, head) and independent headless visual-review workflow. First capture failed due local preview URL; corrected. Use real screenshots, not concept mockups.
+- From producer-supplied front gameplay screenshot and Dragonar face reference: refine brow/eyes/mask/cheeks, reshape rounded chest into layered swept armor and paired recessed intakes, shape shoulders and waist, tapered thigh and shin panels, kneecaps, forearms and foot armor. Rear/calf nozzle mounts angle down and back; ordinary ground exhaust remains off. Preserve animation, bone lengths, gameplay, weapon logic. All art procedural; no final visual acceptance yet.
+
 ## v0.1.13 — Rifle Flow / reference chassis consolidation
 - Consolidate overlapping docs: art-direction includes procedural-art, vanguard-spec includes hero-vehicle and locomotion, and owns reference-chassis acceptance. Remove three redundant modules; historical content remains in Git. Compact combat presentation notes and index. No new Gold Standard document.
 - Refine single-hand rifle with bent elbow, more open shoulder/free arm and hip/chest counter-angle; blend raise/lower with time, actual firing promptly raises, melee/flight cancel immediately. Refine compact rifle shape, preserve actual muzzle and recoil. Both heroes, no gameplay or exhaust changes. Add transition/rig tests; real-device visual review pending.

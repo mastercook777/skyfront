@@ -15,3 +15,5 @@ describe('ground propulsion visibility',()=>{
 });
 
 it('blends the rifle pose without using the offhand or enabling propulsion; melee overrides immediately',()=>{const m=createMech();poseMech(m,0,0,1,null);expect(m.gun.visible).toBe(false);poseMech(m,0,0,1,0,-1,8,.24,false,1/60);expect(m.gun.visible).toBe(true);expect(m.aimBlend).toBeGreaterThanOrEqual(.8);expect(m.arms[0].rotation.z).toBeLessThan(-.25);poseMech(m,0,0,1,null,-1,8,0,false,1/60);expect(m.gun.visible).toBe(true);poseMech(m,0,0,1,0,.2);expect(m.gun.visible).toBe(false);expect(m.blade.visible).toBe(true);expect(m.aimBlend).toBe(0);});
+
+it('places reserved rear and calf exhaust axes back and down relative to their mounting part',()=>{const m=createMech();for(const jet of [...m.runJets,...m.legJets]){expect(jet.parent!.rotation.x).toBeLessThan(0);expect(jet.parent!.rotation.x).toBeGreaterThan(-Math.PI/2);expect(jet.visible).toBe(false);}});
