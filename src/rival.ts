@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {battleAudio,transformationCues} from './audio';
 import {openSpawn} from './frontline';
 import {aircraft} from './world';
 import {disposeUnit} from './unit-art';
@@ -71,7 +72,7 @@ export class Rival{
     if(this.form<.05&&Math.hypot(p.x-dock.x,p.z-dock.z)<.7){this.load+=dt;if(this.load>=.65){const i=this.ready.findIndex(c=>c.id===dock.card);if(i>=0){this.cargo.push(this.ready.splice(i,1)[0]);this.sync();}this.load=0;}}
    }else{this.dock=null;this.load=0;if(this.cargo.length)this.state='DELIVER';else{const post=selectPost(territory.posts,'orange',combat.enemies,deck[0]);this.move(dt,5,post.z);if(distance<14&&walkable(p.x,p.z)){this.state='ENGAGE';this.decision=5;this.ground=true;}}}
   }
-  const prev=this.form;this.form=T.MathUtils.clamp(this.form+(this.ground?1:-1)*dt/(this.ground||!this.hero.has('takeoff')?.65:.4),0,1);
+  const prev=this.form;this.form=T.MathUtils.clamp(this.form+(this.ground?1:-1)*dt/(this.ground||!this.hero.has('takeoff')?.65:.4),0,1);for(const cue of transformationCues(prev,this.form))battleAudio.play(cue,p,.7);
   if(prev<1&&this.form===1&&this.hero.has('shock'))for(const t of targets)if(Math.hypot(t.x-p.x,t.z-p.z)<7)attack(t,18);
   const grounded=this.ground&&this.form>.95,close=target&&Math.hypot(target.x-p.x,target.z-p.z)<=this.melee.profile.range;
   this.mech.equipment.update(dt,grounded,close?'saber':target&&distance<14||Math.hypot(p.x+HQ_X,p.z)<17?'rifle':null,this.melee.active);
@@ -83,6 +84,6 @@ export class Rival{
    if(id==='repair'&&this.hp<this.maxHp-25){this.hp=Math.min(this.maxHp,this.hp+30);for(const a of combat.enemies)if(Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<12)a.hp=Math.min(a.card.hp,a.hp+25);this.hero.cooldown=20;}
    if(id==='reinforce'&&distance<18&&this.total(combat)<combat.unitCap&&walkable(p.x,p.z)&&combat.spawnUnit(deck[0],p.x,p.z,this.lane)){this.hero.cooldown=24;}
   }
-  const distanceMoved=Math.hypot(p.x-beforeMoveX,p.z-beforeMoveZ),actualSpeed=distanceMoved/Math.max(dt,.001);if(this.ground&&this.form>.85)this.walk=advanceGait(this.walk,distanceMoved,strideRatio(actualSpeed));else this.walk=0;poseAircraft(this.plane,this.form,this.ground?0:actualSpeed,performance.now(),this.hero.has('engine'));p.y=cityFlightHeight(p.x,p.z,5)*(1-this.form);this.root.rotation.y=this.heading;this.plane.visible=this.form<.58;this.plane.scale.setScalar(T.MathUtils.lerp(1,.35,T.MathUtils.smoothstep(this.form,.12,.58)));this.mech.root.visible=this.form>.38;this.mech.root.scale.setScalar(T.MathUtils.lerp(.42,1,T.MathUtils.smoothstep(this.form,.38,.9)));const aimPoint=shotPoint??(target&&distance<14?new T.Vector3(target.x,1.5,target.z):null);poseMech(this.mech,this.walk,this.ground?actualSpeed:0,this.form,this.melee.active?this.melee.angle-this.heading:aimPoint?Math.atan2(aimPoint.x-p.x,aimPoint.z-p.z)-this.heading:null,this.melee.progress,8,this.cd,this.hero.has('twin'),dt,this.mech.equipment);if(aimPoint&&this.mech.gun.visible)aimRifle(this.mech,aimPoint);if(shotPoint){combat.shot(rifleMuzzle(this.mech),shotPoint,true);if(this.hero.has('twin'))combat.shot(rifleMuzzle(this.mech,true),shotPoint,true);}
+  const distanceMoved=Math.hypot(p.x-beforeMoveX,p.z-beforeMoveZ),actualSpeed=distanceMoved/Math.max(dt,.001);if(this.ground&&this.form>.85)this.walk=advanceGait(this.walk,distanceMoved,strideRatio(actualSpeed));else this.walk=0;poseAircraft(this.plane,this.form,this.ground?0:actualSpeed,performance.now(),this.hero.has('engine'));p.y=cityFlightHeight(p.x,p.z,5)*(1-this.form);this.root.rotation.y=this.heading;this.plane.visible=this.form<.58;this.plane.scale.setScalar(T.MathUtils.lerp(1,.35,T.MathUtils.smoothstep(this.form,.12,.58)));this.mech.root.visible=this.form>.38;this.mech.root.scale.setScalar(T.MathUtils.lerp(.42,1,T.MathUtils.smoothstep(this.form,.38,.9)));const aimPoint=shotPoint??(target&&distance<14?new T.Vector3(target.x,1.5,target.z):null);poseMech(this.mech,this.walk,this.ground?actualSpeed:0,this.form,this.melee.active?this.melee.angle-this.heading:aimPoint?Math.atan2(aimPoint.x-p.x,aimPoint.z-p.z)-this.heading:null,this.melee.progress,8,this.cd,this.hero.has('twin'),dt,this.mech.equipment);if(aimPoint&&this.mech.gun.visible)aimRifle(this.mech,aimPoint);if(shotPoint){combat.shot(rifleMuzzle(this.mech),shotPoint,true,'bullet',this.hero.has('pierce')?'mechPierce':'mechRifle');if(this.hero.has('twin'))combat.shot(rifleMuzzle(this.mech,true),shotPoint,true,'bullet',this.hero.has('pierce')?'mechPierce':'mechRifle');}
  }
 }
