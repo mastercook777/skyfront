@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {START_CREDITS,STOCK_LIMIT,ROLE_STOCK_LIMIT,incomeFor,inDock,stableDock,advanceDock,tickProduction} from './operations';
+import {START_CREDITS,STOCK_LIMIT,ROLE_STOCK_LIMIT,incomeFor,inDock,stableDock,advanceDock,tickProduction,balancedChoice,ROLE_WEIGHT} from './operations';
 import {groupGoal,groupSpeed,openingDelay} from './formation';
 import {fronts,frontGoal,captureAdvance,openSpawn} from './frontline';
 import {createUnitModel,disposeUnit,unitMuzzle,updateUnitVisual,aimUnit} from './unit-art';
@@ -28,7 +28,7 @@ export function model(card:Card,enemy=false){return createUnitModel(card.id,enem
 function dispose(g:T.Group){disposeUnit(g);}
 const laneFor=(z:number)=>LANES.reduce((a,b)=>Math.abs(z-a)<=Math.abs(z-b)?a:b);
 export class Army {
- credits=START_CREDITS;income=incomeFor(0);capacity=3;queue:{card:Card;remaining:number}[]=[];ready:Card[]=[];cargo:Card[]=[];units:Soldier[]=[];private cargoModels:T.Group[]=[];pads:Pad[]=[];auto=new Set<Card['id']>(['infantry','tank','artillery','aa','repair']);autoCursor=0;autoDeploy=new Set<Card['id']>(['infantry','tank','artillery','aa','repair']);reserve=true;dispatchClock=1.5;dispatchCursor=0;autoDeployed=0;unitCap=36;dispatchInterval=1.5;productionBays=2;loadPause=0;loadProgress=0;loadingPad:Pad|null=null;nearPad:Pad|null=null;message='Choose a unit card to manufacture.';loaded=0;deployed=0;
+ credits=START_CREDITS;income=incomeFor(0);capacity=3;queue:{card:Card;remaining:number}[]=[];ready:Card[]=[];cargo:Card[]=[];units:Soldier[]=[];private cargoModels:T.Group[]=[];pads:Pad[]=[];auto=new Set<Card['id']>(['infantry','tank','artillery','aa','repair']);reserve=true;dispatchClock=1.5;autoDeployed=0;unitCap=36;dispatchInterval=1.5;productionBays=2;loadPause=0;loadProgress=0;loadingPad:Pad|null=null;nearPad:Pad|null=null;message='Choose a unit card to manufacture.';loaded=0;deployed=0;
  constructor(private scene:T.Scene,private plane:T.Group){
   for(const spec of [...homePads.map(h=>({...h,post:null})),...frontPads]){
    const card=deck.find(c=>c.id===spec.card)!;
@@ -42,27 +42,28 @@ export class Army {
  pending(card:Card){return this.queue.filter(q=>q.card.id===card.id).length;}
  canOrder(card:Card){return this.credits>=card.cost&&this.total<this.unitCap&&this.queue.length+this.ready.length<STOCK_LIMIT&&this.stock(card)+this.pending(card)<ROLE_STOCK_LIMIT;}
  order(card:Card,silent=false){if(!this.canOrder(card)){if(!silent)this.message='Not enough credits or inventory capacity.';return false;}this.credits-=card.cost;this.queue.push({card,remaining:card.time});if(!silent)this.message=card.name+' ordered.';return true;}
- toggleAuto(card:Card){if(this.auto.has(card.id))this.auto.delete(card.id);else this.auto.add(card.id);}
- toggleDeploy(card:Card){if(this.autoDeploy.has(card.id))this.autoDeploy.delete(card.id);else this.autoDeploy.add(card.id);}
+ toggleAuto(card:Card){if(this.auto.has(card.id)){this.auto.delete(card.id);this.message=card.name+' production & dispatch OFF';}else{this.auto.add(card.id);this.message=card.name+' production & dispatch ON';}}
  private dispatch(dt:number,territory:Territory,combat:Combat){
   this.dispatchClock=Math.max(0,this.dispatchClock-dt);if(this.dispatchClock>0)return;
-  for(let i=0;i<deck.length;i++){const idx=(this.dispatchCursor+i)%deck.length,c=deck[idx];if(!this.autoDeploy.has(c.id)||!dispatchable(this.stock(c),this.reserve)||this.loadingPad?.card.id===c.id&&this.loadProgress>0)continue;
+  const candidates=deck.filter(c=>this.auto.has(c.id)&&dispatchable(this.stock(c),this.reserve)&&!(this.loadingPad?.card.id===c.id&&this.loadProgress>0)).sort((a,b)=>this.fieldCount(a)/ROLE_WEIGHT[a.id]-this.fieldCount(b)/ROLE_WEIGHT[b.id]);
+  for(const c of candidates){
    const post=selectPost(territory.posts,'blue',this.units,c,combat.enemies),pad=dispatchPoint(c,'blue',territory,post.z),pos=pad&&openSpawn(pad,[...this.units,...combat.enemies],walkable);if(!pos)continue;
-   const root=model(c);root.position.set(pos.x,0,pos.z);this.ready.splice(this.ready.findIndex(r=>r.id===c.id),1);this.addUnit(c,root,post.z,POST_X-3.8,0,false);this.autoDeployed++;this.dispatchCursor=(idx+1)%deck.length;this.dispatchClock=this.dispatchInterval;combat.fx.pulse(root.position,0x7dcfef,2.5);this.message=c.name+' dispatched toward '+post.name;return;
+   const root=model(c);root.position.set(pos.x,0,pos.z);this.ready.splice(this.ready.findIndex(r=>r.id===c.id),1);this.addUnit(c,root,post.z,POST_X-3.8,0,false);this.autoDeployed++;this.dispatchClock=this.dispatchInterval;combat.fx.pulse(root.position,0x7dcfef,2.5);this.message=c.name+' dispatched toward '+post.name;return;
   }
  }
+ fieldCount(card:Card){return this.units.filter(u=>u.hp>0&&u.card.id===card.id).length;}
  private autoOrder(){
-  if(this.queue.length>=this.productionBays||this.total>=this.unitCap||this.ready.length>=STOCK_LIMIT-2)return;
-  for(let i=0;i<deck.length;i++){const idx=(this.autoCursor+i)%deck.length,c=deck[idx];if(!this.auto.has(c.id)||this.stock(c)+this.pending(c)>=3)continue;
-   if(this.order(c,true)){this.autoCursor=(idx+1)%deck.length;return;}
-  }
+  if(this.queue.length>=this.productionBays||this.total>=this.unitCap||this.ready.length+this.queue.length>=STOCK_LIMIT)return;
+  const c=balancedChoice(deck.filter(c=>this.auto.has(c.id)&&this.stock(c)+this.pending(c)<3),c=>this.fieldCount(c)+this.stock(c)+this.pending(c)+this.cargo.filter(q=>q.id===c.id).length);
+  // Wait for the selected missing role rather than spending its budget on cheap infantry.
+  if(c)this.order(c,true);
  }
  padAt(x:number,z:number){return this.pads.filter(p=>inDock(x,z,p)).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]??null;}
  dockTarget(x:number,z:number){const p=this.loadingPad&&inDock(x,z,this.loadingPad,true)?this.loadingPad:this.padAt(x,z);return p&&p.active&&this.stock(p.card)>0&&this.cargo.length<this.capacity?p:null;}
  nearestAvailable(x:number,z:number){return this.pads.filter(p=>p.active&&this.stock(p.card)>0).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]??null;}
  loseCargo(){this.cargo=[];this.syncCargo();this.loadProgress=0;this.loadPause=0;this.loadingPad=null;}
  private syncCargo(){for(const m of this.cargoModels){this.plane.remove(m);dispose(m);}this.cargoModels=this.cargo.map((card,i)=>{const m=model(card);m.scale.setScalar(.45);m.position.set((i-(this.cargo.length-1)/2)*1.1,-1.05,-.55);this.plane.add(m);return m;});}
- reset(){for(const u of this.units){this.scene.remove(u.root);dispose(u.root);}this.units=[];this.queue=[];this.ready=[];this.cargo=[];this.syncCargo();this.loadProgress=0;this.loadPause=0;this.loadingPad=null;this.nearPad=null;this.auto=new Set<Card['id']>(['infantry','tank','artillery','aa','repair']);this.autoCursor=0;this.autoDeploy=new Set<Card['id']>(['infantry','tank','artillery','aa','repair']);this.reserve=true;this.dispatchClock=1.5;this.dispatchCursor=0;this.autoDeployed=0;this.unitCap=36;this.dispatchInterval=1.5;this.productionBays=2;for(const p of this.pads){p.active=p.post===null;p.display.visible=false;p.enemyDisplay.visible=false;}this.capacity=3;this.income=incomeFor(0);this.credits=START_CREDITS;this.loaded=0;this.deployed=0;this.message='Choose a unit card to manufacture.';}
+ reset(){for(const u of this.units){this.scene.remove(u.root);dispose(u.root);}this.units=[];this.queue=[];this.ready=[];this.cargo=[];this.syncCargo();this.loadProgress=0;this.loadPause=0;this.loadingPad=null;this.nearPad=null;this.auto=new Set<Card['id']>(['infantry','tank','artillery','aa','repair']);this.reserve=true;this.dispatchClock=1.5;this.autoDeployed=0;this.unitCap=36;this.dispatchInterval=1.5;this.productionBays=2;for(const p of this.pads){p.active=p.post===null;p.display.visible=false;p.enemyDisplay.visible=false;}this.capacity=3;this.income=incomeFor(0);this.credits=START_CREDITS;this.loaded=0;this.deployed=0;this.message='Choose a unit card to manufacture.';}
  canDrop(x:number,z:number,flight:boolean){return flight&&this.cargo.length>0&&walkable(x,z);}
  drop(x:number,z:number,flight:boolean,altitude:number,shield=false){
   if(!this.canDrop(x,z,flight)){this.message=!flight?'Switch to flight mode to deploy.':!this.cargo.length?'Cargo is empty.':'Cannot deploy onto blocked terrain.';return false;}
