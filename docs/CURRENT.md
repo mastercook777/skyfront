@@ -1,10 +1,10 @@
-# Current handoff — v0.1.29
+# Current handoff — v0.1.30
 Updated 2026-12-09. Online https://mastercook777.github.io/skyfront/ ; verify main Actions before claiming deployment.
 
 ## Latest
-Producer reports v0.1.28 improvement and accepts explosion as reasonable, but gunfire sounds like BB pellets and transformation like a switch. Mechanical Weight preserves explosion recipe and jet engine; new full gunshot sample with tail, differentiated Vanguard shots, shorter infantry report; transformation uses actual animation progress (release, drive, slide, lock) for both sides, new metal slide foley and separate landing. LAB hero/infantry audition and jet-bed suppression. No gameplay/stat changes. See audio-credits.md for license/attribution.
+Producer accepts v0.1.29 rifle and transformation, requests jet and tank-cannon tuning, and explicitly rejects sound tied to unit identity. Weapon Identity: looped CC0 jet flyby recording replaces noise bed; battle cannon uses lower filtered report and rumble tail. Accepted rifle/transform/explosion recipes unchanged. weapons.ts defines ranged weapon ID with family, sound, projectile FX and label. Army cards, HQ and both hero equipment states route actual weapon IDs to fireWeapon. AP variant is weapon-specific. Lab pulse laser is audio-only preview; not equipable, no beam FX/damage. No gameplay/stat/economy changes.
 
 v0.1.27 Frontline retains dynamic lane orders, support positioning, local garrisons, threat-aware dispatch and map contact.
 
 ## Next gate
-Producer listening acceptance on device for shooting and transformation. Verify deploy and actual listening independently. Then battlefield wreckage/persistent damage and full-match balance.
+Producer listening acceptance of jet and cannon. Later weapon loadouts and energy-specific visuals/damage should extend weapon definitions, not unit identities. Then battlefield wreckage/persistent damage and full-match balance. Verify deployment and actual listening independently.
