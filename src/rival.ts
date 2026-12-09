@@ -61,8 +61,8 @@ export class Rival{
   const beforeMoveX=p.x,beforeMoveZ=p.z;
   this.decision-=dt;
   if(this.hp<this.maxHp*.32||this.state==='RECOVER'&&this.hp<this.maxHp*.85){this.state='RECOVER';this.ground=false;this.dock=null;this.move(dt,HQ_X-10,0);}
-  else if(this.cargo.length&&(this.cargo.length===this.capacity||this.state==='DELIVER'||this.ready.length===0||distance<12)){
-   if(this.state!=='DELIVER'||this.cargo.length===1){const post=territory.posts.find(p=>p.z===this.counterLane)??selectPost(territory.posts,'orange',combat.enemies,this.cargo[0]);this.lane=post.z;}
+  else if(this.cargo.length){
+   if(this.state!=='DELIVER'){const post=territory.posts.find(p=>p.z===this.counterLane)??selectPost(territory.posts,'orange',combat.enemies,this.cargo[0]);this.lane=post.z;}
    this.state='DELIVER';this.ground=false;this.dock=null;const tx=territory.owner(this.lane)==='orange'?-HQ_X+16:5;this.move(dt,tx,this.lane);
    if(Math.hypot(p.x-tx,p.z-this.lane)<2&&walkable(p.x,p.z)){this.drop(combat);this.state='ENGAGE';this.decision=5;}
   }else{
@@ -89,7 +89,7 @@ export class Rival{
    const canSupply=this.counterLane===null&&this.ready.length>=2&&distance>22&&!!dock&&Math.hypot(dock.x-p.x,dock.z-p.z)<9&&this.cargo.length<this.capacity;
    if(canSupply){
     this.state='SUPPLY';this.ground=false;if(this.dock?.card!==dock.card||this.dock.x!==dock.x||this.dock.z!==dock.z)this.load=0;this.dock=dock;this.move(dt,dock.x,dock.z);
-    if(this.form<.05&&Math.hypot(p.x-dock.x,p.z-dock.z)<.7){this.load+=dt;if(this.load>=LOAD_SECONDS){const i=this.ready.findIndex(c=>c.id===dock.card);if(i>=0){this.cargo.push(this.ready.splice(i,1)[0]);this.sync();}this.load=0;this.state='DELIVER';}}
+    if(this.form<.05&&Math.hypot(p.x-dock.x,p.z-dock.z)<.7){this.load+=dt;if(this.load>=LOAD_SECONDS){const i=this.ready.findIndex(c=>c.id===dock.card);if(i>=0){this.cargo.push(this.ready.splice(i,1)[0]);this.sync();}this.load=0;}}
    }else{
     this.state=this.counterLane!==null?'COUNTERATTACK':'ESCORT';this.dock=null;this.load=0;
     const anchorX=lead?T.MathUtils.clamp(lead.x+2,-HQ_X+12,HQ_X-10):8,anchorZ=lead?T.MathUtils.clamp(lead.z,lane-5,lane+5):lane;
