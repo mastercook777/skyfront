@@ -4,6 +4,7 @@ import {Army,deck} from './army';
 import {Rival} from './rival';
 import {Combat} from './combat';
 import {Territory} from './territory';
+import {Match} from './match';
 import * as T from 'three';
 describe('warfront operations',()=>{
  it('retains partial loading during short movement, resumes and completes',()=>{let s=advanceDock({progress:0,pause:0},LOAD_SECONDS/2,true,true);expect(s.progress).toBeCloseTo(.5);s=advanceDock(s,.4,true,false);expect(s.progress).toBeCloseTo(.5);s=advanceDock(s,LOAD_SECONDS/2,true,true);expect(s.progress).toBe(1);expect(s.pause).toBe(0);});
@@ -28,3 +29,6 @@ describe('automatic reinforcement integration',()=>{
 
 it('credits retain a base floor and outpost income has diminishing returns',()=>{expect(incomeFor(-1)).toBe(15);expect(incomeFor(4)).toBe(21);expect(incomeFor(2)-incomeFor(1)).toBe(2);expect(incomeFor(3)/incomeFor(0)).toBe(1.4);});
 it('counts every destroyed blue ground troop once for rival team XP',()=>{const scene=new T.Scene(),a=new Army(scene,new T.Group()),c=new Combat(scene),r=new Rival(scene),t=new Territory(scene);c.rival=r;a.spawnFormationUnit(deck[0],-30,0,0);a.units[0].hp=0;a.update(.1,-41,0,true,c,t);expect(r.kills).toBe(1);a.update(.1,-41,0,true,c,t);expect(r.kills).toBe(1);});
+
+it('rival escorts its actual frontline rather than chasing a single stock unit',()=>{const scene=new T.Scene(),a=new Army(scene,new T.Group()),c=new Combat(scene),r=new Rival(scene),t=new Territory(scene),m=new Match();r.credits=0;r.ready.push(deck[0]);r.dispatchClock=100;c.spawnUnit(deck[1],22,28,28);r.update(.1,t,c,m,a.units,-41,0,false);expect(r.state).toBe('ESCORT');expect(r.escortLane).toBe(28);expect(r.dock).toBeNull();expect(r.root.position.z).toBeGreaterThan(0);});
+it('rival commits to the counterattack lane instead of its previous escort lane',()=>{const scene=new T.Scene(),a=new Army(scene,new T.Group()),c=new Combat(scene),r=new Rival(scene),t=new Territory(scene),m=new Match();t.posts[0].owner='blue';t.posts[1].owner='blue';r.escortLane=28;r.escortTime=5;r.update(.1,t,c,m,a.units,-41,28,false);expect(r.state).toBe('COUNTERATTACK');expect(r.escortLane).toBe(r.counterLane);expect(r.escortLane).not.toBe(28);});
