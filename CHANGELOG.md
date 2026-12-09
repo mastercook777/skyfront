@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.18 — Persistent Armament
+- Fix intersecting helmet crown geometry with one integrated-color shell; adjust free fist yaw and refine shin guard. Preserve accepted proportions and livery.
+- Shared persistent equipment state for both heroes: rifle held by default, .36s swap before attack, saber held after melee even without targets; ranged threat/HQ triggers rifle swap. Melee remains automatic and damage/range/fire interval unchanged; swap adds a brief intentional attack delay. Same rifle/hilt meshes move between hand, rear waist and left outer forearm mounts, blade lit only when drawn; future dual thigh mounts reserved. No new controls or external assets. First-pass swap choreography, not precise hand contact IK. Tests and actual visual review separate.
+
 ## v0.1.17 — Longline / Dual Interface
 - Producer approves chest/shoulder/livery direction, wants stronger Gundam-style thigh/shin contrast. Redistribute leg links 1.12/1.87 (same 2.99 total), slimmer thighs, elongated tapered shin armor, distinct knee hub, ankle guard and colored armored feet. Preserve upper body, gait cadence, gameplay and no normal-running exhaust.
 - Explicit desktop/touch HUDs, auto by primary pointer/hover capability rather than width alone, LAB preference stored locally, portrait escape to PC layout, desktop keyboard hints and T training-target shortcut. Shared simulation and input rules. Add layout tests and automated desktop/mobile HUD captures and override checks.

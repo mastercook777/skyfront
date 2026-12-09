@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {legPose,hipHeight,gaitProfile,strideRatio,LEG_UPPER,LEG_LOWER} from './gait';
 import {stancePose,armPose,recoilPose,slashPose,riflePose,rifleBlend,blendAngle} from './stance';
+import {Equipment,weaponMountWeights} from './equipment';
 const mat=(color:number,metalness=.22,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
 const blue=mat(0x205dab),orange=mat(0xb9603b),ivory=mat(0xe2e7e5),dark=mat(0x283640,.35),steel=mat(0x65727c,.5,.43),gold=mat(0xd6a658,.3),glass=mat(0x193745,.5,.23),red=mat(0xc9323d,.24,.48),rivalTrim=mat(0x81503b,.3,.53),panelShade=mat(0xaebdc5,.26,.52),innerFrame=mat(0x34434c,.44,.48);
 const blueEye=new T.MeshBasicMaterial({color:0x9defff}),orangeEye=new T.MeshBasicMaterial({color:0xffd088}),bladeBlue=new T.MeshBasicMaterial({color:0xc7f8ff}),bladeOrange=new T.MeshBasicMaterial({color:0xffc38b});
@@ -51,18 +52,17 @@ function headRig(body:T.Group,team:T.Material,eye:T.Material){
  cylinder(body,.15,.28,steel,0,1.37,.01);
  const head=pivot(body,0,1.57,.015);head.scale.set(.80,.96,.86);
  // Dark neck/inner frame, continuous ivory shell and swept team-color crown.
- shell(head,[[-.22,.17,.20,-.04],[-.08,.26,.27,-.05],[.16,.32,.30,-.065],[.34,.36,.34,-.07],[.49,.30,.28,-.10],[.58,.17,.19,-.12]],ivory);
- shell(head,[[.24,.346,.32,-.025],[.39,.347,.33,-.025],[.54,.24,.25,-.055],[.61,.11,.15,-.09]],team);
+ // One watertight helmet shell; integrated crown color eliminates intersections with the ivory under-shell.
+ contour(head,[[-.22,.17,.20,-.04],[-.08,.26,.27,-.05],[.16,.32,.30,-.065],[.24,.346,.32,-.025],[.39,.355,.34,-.025],[.54,.25,.26,-.055],[.61,.11,.15,-.09]],ivory,team,(x,z,y)=>y>.20,0,0,0,true);
  // Brow has a short central point, with separate angled planes above each sensor.
  for(const s of [-1,1]){
   const pt=(x:number,y:number,z:number)=>[s*x,y,z];
-  facet(head,[pt(0,.18,.423),pt(.13,.255,.385),pt(.305,.30,.326),pt(.30,.42,.285),pt(.12,.55,.282),pt(0,.595,.25)],team);
-  facet(head,[pt(.18,.50,.274),pt(.31,.395,.279),pt(.355,.30,.245),pt(.35,.40,.14),pt(.21,.55,.14)],ivory);
+  // Only the swept brow projects from the continuous crown; no overlapping crown plates.
   // Independent recessed eye sockets: no continuous visor bridge.
   facet(head,[pt(.037,.17,.374),pt(.13,.226,.354),pt(.276,.265,.308),pt(.265,.147,.332),pt(.116,.103,.371),pt(.037,.118,.380)],dark);
   facet(head,[pt(.059,.153,.391),pt(.25,.226,.341),pt(.219,.156,.350),pt(.095,.125,.387)],eye);
   // Thin armored upper lip masks the socket top, creating an expressive brow.
-  facet(head,[pt(0,.185,.427),pt(.085,.207,.410),pt(.283,.269,.335),pt(.302,.302,.323),pt(.10,.285,.402),pt(0,.32,.411)],team);
+  facet(head,[pt(0,.185,.427),pt(.085,.207,.410),pt(.283,.269,.335),pt(.302,.302,.35),pt(.10,.285,.402),pt(0,.32,.411)],team);
   // Faceted face in two broad planes, short center seam with no raised nose.
   facet(head,[pt(0,.102,.395),pt(.105,.113,.383),pt(.192,.071,.344),pt(.115,-.075,.351),pt(0,-.137,.324)],ivory);
   facet(head,[pt(.192,.071,.344),pt(.286,.112,.286),pt(.25,-.075,.276),pt(.115,-.075,.351)],panelShade);
@@ -77,7 +77,7 @@ function headRig(body:T.Group,team:T.Material,eye:T.Material){
  }
  // Tiny chin cap and compact brow sensor; no vertical protruding nasal strip.
  facet(head,[[-.085,-.111,.337],[.085,-.111,.337],[.05,-.195,.285],[-.05,-.195,.285]],innerFrame);
- facet(head,[[-.035,.46,.337],[.035,.46,.337],[.025,.402,.361],[-.025,.402,.361]],gold);
+ facet(head,[[-.035,.46,.345],[.035,.46,.345],[.025,.402,.365],[-.025,.402,.365]],gold);
  return head;
 }
 function handRig(wrist:T.Group,side:number){
@@ -147,9 +147,10 @@ export function createMech(enemy=false){
   // One continuous primary shell gives a strong mechanical-muscle silhouette.
   contour(knee,[[-1.71,.285,.32,.055,s*.025],[-1.55,.29,.34,.02,s*.035],[-1.23,.30,.37,-.045,s*.045],[-.84,.34,.40,-.065,s*.05],[-.53,.31,.34,-.025,s*.025],[-.43,.29,.30,-.015,s*.015],[-.18,.205,.22,.02]],ivory,team,(x,z,y)=>s*x>.55&&z>-.7?(y>-.53&&y<-.43?2:y<-.53&&y>-1.71?1:0):0,0,0,0,true,signal);
   contour(knee,[[-.38,.10,.075,.035],[-.20,.17,.13,.045],[.035,.215,.155,.03],[.19,.13,.08,-.025]],ivory,team,(x,z,y)=>z>.7&&y<-.17,0,-.015,.25,true);
- facet(knee,[[-.13,-.54,.33],[.13,-.54,.33],[.17,-.94,.36],[.12,-1.50,.391],[0,-1.65,.394],[-.12,-1.50,.391],[-.17,-.94,.36]],ivory);
- facet(knee,[[-.035,-1.22,.413],[.035,-1.22,.413],[.035,-1.48,.421],[-.035,-1.48,.421]],innerFrame);
- facet(knee,[[-.022,-1.25,.418],[.022,-1.25,.418],[.022,-1.34,.423],[-.022,-1.34,.423]],gold);
+ // Separate shaped shin guard, raised just above the main surface, with a taper toward the ankle.
+ contour(knee,[[-1.67,.045,.035,.345],[-1.49,.145,.05,.35],[-1.05,.17,.06,.315],[-.68,.145,.055,.29],[-.51,.085,.025,.275]],ivory,team,(x,z,y)=>Math.abs(x)>.7&&y< -1.48,0,0,0,true);
+ facet(knee,[[-.035,-1.22,.418],[.035,-1.22,.418],[.035,-1.48,.428],[-.035,-1.48,.428]],innerFrame);
+ facet(knee,[[-.022,-1.25,.423],[.022,-1.25,.423],[.022,-1.34,.428],[-.022,-1.34,.428]],gold);
   // Large aft propulsion pod with a recognizable dark nozzle throat.
   contour(knee,[[-1.59,.20,.19,-.025],[-1.26,.28,.24,-.04],[-.74,.31,.28,.005],[-.40,.17,.15,.045]],dark,steel,(x,z)=>z<-.80,0,0,-.31);
   contour(knee,[[-1.51,.15,.13,0],[-1.19,.24,.16,-.01],[-.71,.27,.17,-.015],[-.49,.13,.09,.03]],ivory,team,(x,z,y)=>s*x>.55&&y>-1.22&&y<-.71,s*.245,0,-.31,true);
@@ -191,21 +192,42 @@ export function createMech(enemy=false){
   const rearRing=mesh(rearPort,new T.RingGeometry(.075,.128,12),eye,0,0,-.129);rearRing.rotation.y=Math.PI;
   const jet=mesh(rearPort,jetGeo,jetMat,0,0,-.64);jet.rotation.x=-Math.PI/2;jet.castShadow=false;jet.receiveShadow=false;jet.visible=false;runJets.push(jet);
  }
- // Weapons are held by a real wrist/hand; idle/close-combat rifle stows on backpack.
- const gun=rifle(hands[1],team),stowedGun=rifle(body,team);
- const muzzle=pivot(gun,0,-1.29,.23),supportGrip=pivot(gun,0,-.62,.07);
- const extraBarrel=b(gun,.16,.92,.18,steel,.25,-.79,.23),extraMuzzle=pivot(gun,.25,-1.29,.23);extraBarrel.visible=false;stowedGun.position.set(.91,.70,-.68);stowedGun.rotation.z=-.22;
- const blade=pivot(hands[1],0,-.10,.13);b(blade,.18,.35,.18,steel);b(blade,.34,.08,.24,dark,0,-.24,0);
- const edge=shell(blade,[[-2.36,.015,.022,0],[-2.12,.10,.055,0],[-.29,.10,.055,0]],enemy?bladeOrange:bladeBlue);b(blade,.055,1.77,.07,ivory,0,-1.19,0);blade.visible=false;
- const hilt=b(body,.19,.58,.21,steel,-.75,.33,-.47);hilt.rotation.z=.35;
- gun.visible=false;
- return {root,pelvis,body,head,legs,knees,feet,arms,elbows,hands,wings,gun,stowedGun,blade,hilt,runJets,legJets,muzzle,extraMuzzle,extraBarrel,supportGrip,aimBlend:0,aimYaw:0};
+ // Named hardpoints: long rifle transverse below backpack, saber hilt on
+ // left outer forearm (right hand draws); thigh mounts reserved for future pistols.
+ const rifleHand=pivot(hands[1]),saberHand=pivot(hands[1],0,-.10,.13);
+ const rifleRack=pivot(pelvis,-.52,-.06,-.79);rifleRack.rotation.set(0,Math.PI,-Math.PI/2);
+ const saberRack=pivot(elbows[0],-.32,-.44,-.04);saberRack.rotation.z=-.05;
+ b(pelvis,.58,.18,.25,dark,0,-.025,-.56);b(pelvis,.16,.15,.28,steel,.35,-.06,-.65);
+ for(const y of [-.58,-.32])b(elbows[0],.14,.085,.22,steel,-.26,y,-.04);
+ const thighMounts=legs.map((leg,i)=>pivot(leg,i===0?-.32:.32,-.32,-.03));
+ const gun=rifle(root,team),muzzle=pivot(gun,0,-1.29,.23);
+ const extraBarrel=b(gun,.16,.92,.18,steel,.25,-.79,.23),extraMuzzle=pivot(gun,.25,-1.29,.23);extraBarrel.visible=false;
+ const blade=pivot(root);b(blade,.16,.39,.16,steel,0,-.025,0);b(blade,.19,.10,.19,dark,0,-.24,0);b(blade,.09,.06,.09,gold,0,.15,0);
+ const beam=pivot(blade);shell(beam,[[-2.36,.015,.022,0],[-2.12,.10,.055,0],[-.29,.10,.055,0]],enemy?bladeOrange:bladeBlue);b(beam,.055,1.77,.07,ivory,0,-1.19,0);beam.visible=false;
+ const m={root,pelvis,body,head,legs,knees,feet,arms,elbows,hands,wings,gun,blade,beam,rifleHand,saberHand,rifleRack,saberRack,thighMounts,runJets,legJets,muzzle,extraMuzzle,extraBarrel,aimBlend:0,aimYaw:0,equipment:new Equipment(),recoil:0};
+ syncWeapons(m);return m;
 }
-export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:number,transform:number,aim:number|null,melee=-1,maxSpeed=8,shotCooldown=0,twin=false,dt=1/60){
+// The same meshes travel between mounts; neither weapon is duplicated or hidden.
+const mountA=new T.Vector3(),mountB=new T.Vector3(),rotA=new T.Quaternion(),rotB=new T.Quaternion(),rootInv=new T.Quaternion();
+function moveMount(root:T.Group,obj:T.Group,stored:T.Group,held:T.Group,t:number){
+ stored.getWorldPosition(mountA);held.getWorldPosition(mountB);root.worldToLocal(mountA);root.worldToLocal(mountB);
+ stored.getWorldQuaternion(rotA);held.getWorldQuaternion(rotB);root.getWorldQuaternion(rootInv).invert();
+ obj.position.copy(mountA.lerp(mountB,t));obj.quaternion.copy(rootInv.multiply(rotA.slerp(rotB,t)));
+}
+function syncWeapons(m:ReturnType<typeof createMech>){
+ const w=weaponMountWeights(m.equipment);m.root.updateWorldMatrix(true,true);
+ moveMount(m.root,m.gun,m.rifleRack,m.rifleHand,w.rifleHand);
+ moveMount(m.root,m.blade,m.saberRack,m.saberHand,w.saberHand);
+ m.gun.translateY(m.recoil*w.rifleHand);m.beam.visible=w.lit;
+ m.root.updateWorldMatrix(true,true);
+}
+
+export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:number,transform:number,aim:number|null,melee=-1,maxSpeed=8,shotCooldown=0,twin=false,dt=1/60,equipment?:Equipment){
+ if(equipment)m.equipment=equipment;else{if(transform<.90)m.equipment.reset();else if(melee>=0){m.equipment.held='saber';m.equipment.next=null;}else if(aim!==null){m.equipment.held='rifle';m.equipment.next=null;}}
  const stride=strideRatio(speed,maxSpeed),run=gaitProfile(stride).run,fold=1-transform;
  const heading=aim===null?0:Math.atan2(Math.sin(aim),Math.cos(aim));
- const attack=melee>=0&&transform>.95,wantsAim=aim!==null&&!attack&&transform>.90;
- m.aimBlend=rifleBlend(m.aimBlend,wantsAim,!attack&&transform>.90,shotCooldown>=.235,dt);
+ const attack=melee>=0&&transform>.95,wantsAim=aim!==null&&!attack&&transform>.90&&m.equipment.ready('rifle');
+ m.aimBlend=rifleBlend(m.aimBlend,wantsAim,!attack&&transform>.90&&m.equipment.ready('rifle'),shotCooldown>=.235,dt);
  if(wantsAim)m.aimYaw=heading;else if(m.aimBlend===0)m.aimYaw=0;
  const shoot=m.aimBlend>.065;
  const pose=stancePose(phase,stride,run,fold),hipY=hipHeight(stride,phase,fold)+pose.hipYAdjustment;
@@ -218,13 +240,18 @@ export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:numb
   m.legs[i].rotation.set(g.hip-fold*.58,s*.09*pose.idle,s*pose.legSpread);m.knees[i].rotation.x=g.knee+fold*.50;m.feet[i].rotation.set(g.ankle+fold*.08,s*.10*pose.idle,-s*pose.legSpread-pose.hipRoll);
   const a=armPose(phase,stride,run,s,fold);
   m.arms[i].rotation.set(a.pitch,a.yaw,a.roll);m.elbows[i].rotation.set(a.elbow,0,0);// Natural fists: thumb forward, knuckles out, palms toward the thighs.
-  m.hands[i].rotation.set(a.wrist,s*1.23*(1-fold),0);
+  // Knuckles face forward/outward diagonally, not straight away from the body.
+  m.hands[i].rotation.set(a.wrist,s*.40*(1-fold),0);
   m.wings[i].rotation.set(fold*.65+run*.14,0,-s*(.40+fold*.58+run*.10));
   // Ordinary ground locomotion is entirely leg-driven. Reserved hardware for a future explicit Booster action; never infer thrust from stick magnitude or run speed.
   m.runJets[i].visible=false;m.legJets[i].visible=false;
  }
- m.gun.visible=shoot;m.stowedGun.visible=!shoot;m.blade.visible=attack;m.hilt.visible=!attack;m.extraBarrel.visible=twin;
- m.gun.position.set(0,0,0);
+ m.extraBarrel.visible=twin;m.recoil=0;
+ // Low-ready rifle: stable carrying arm, loose offhand, independent leg gait.
+ if(m.equipment.ready('rifle')){m.arms[1].rotation.set(-.36-.13*stride,.035,.19);m.elbows[1].rotation.set(-.53-.15*stride,0,0);m.hands[1].rotation.set(-.10,0,0);}
+ // Saber guard remains after the last strike, an open one-handed forward/downward blade.
+ if(m.equipment.ready('saber')&&!attack){m.arms[1].rotation.set(-.66-.18*stride,.18,.27);m.elbows[1].rotation.set(-.42,0,0);m.hands[1].rotation.set(-.10,0,0);m.arms[0].rotation.set(-.12-.15*stride,-.12,-.30);m.elbows[0].rotation.x=-.43;m.body.rotation.y-=.12;m.body.rotation.x+=.04;}
+ if(m.equipment.next){const t=m.equipment.progress,stow=t<.5;const back=m.equipment.next==='saber'?stow:!stow;const envelope=Math.sin(Math.PI*(stow?t*2:(t-.5)*2));m.arms[1].rotation.set(back?.34+.22*envelope:-.65-.35*envelope,back?.32:-.68*envelope,.26+.16*envelope);m.elbows[1].rotation.x=-.70-.25*envelope;m.hands[1].rotation.set(0,0,0);m.arms[0].rotation.set(-.30-.35*envelope,.16,-.27);m.elbows[0].rotation.x=-.55;m.body.rotation.y+=(back?-.16:.15)*envelope;}
  if(shoot){
   const kick=recoilPose(shotCooldown);
   const w=m.aimBlend,mix=T.MathUtils.lerp;
@@ -237,7 +264,7 @@ export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:numb
    m.hands[i].rotation.x=mix(m.hands[i].rotation.x,i===1?-.08:.06,w);
    if(i===1)m.hands[i].rotation.y=blendAngle(m.hands[i].rotation.y,0,w);
   }
-  m.gun.position.y=kick*.075*w;
+  m.recoil=kick*.075*w;
  }
  if(attack){
   const a=slashPose(melee);
@@ -245,11 +272,12 @@ export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:numb
   m.body.rotation.y+=a.twist;m.body.rotation.x+=Math.sin(melee*Math.PI)*.15;m.pelvis.rotation.y+=a.twist*.22;
   m.arms[0].rotation.set(-.44-a.twist*.6,-a.twist*.42,-.26);m.elbows[0].rotation.x=-.62;
  }
+ syncWeapons(m);
 }
 // Target-aligned right wrist with a stable roll; no left-hand support IK.
 const wristPos=new T.Vector3(),forward=new T.Vector3(),right=new T.Vector3(),localY=new T.Vector3(),localZ=new T.Vector3(),worldUp=new T.Vector3(0,1,0),basis=new T.Matrix4(),wristWorld=new T.Quaternion(),parentInverse=new T.Quaternion();
 export function aimRifle(m:ReturnType<typeof createMech>,target:T.Vector3){
- if(!m.gun.visible)return;
+ if(!m.equipment.ready('rifle')||m.aimBlend<=.065)return;
  m.root.updateWorldMatrix(true,true);
  const wrist=m.hands[1],parent=wrist.parent!;
  wrist.getWorldPosition(wristPos);forward.copy(target).sub(wristPos);
@@ -258,7 +286,7 @@ export function aimRifle(m:ReturnType<typeof createMech>,target:T.Vector3){
  localY.copy(forward).negate();localZ.crossVectors(right,localY).normalize();
  basis.makeBasis(right,localY,localZ);wristWorld.setFromRotationMatrix(basis);
  parent.getWorldQuaternion(parentInverse).invert();wrist.quaternion.slerp(parentInverse.multiply(wristWorld),m.aimBlend>.75?1:m.aimBlend);
- m.root.updateWorldMatrix(true,true);
+ syncWeapons(m);
 }
 export function rifleMuzzle(m:ReturnType<typeof createMech>,secondary=false){return (secondary?m.extraMuzzle:m.muzzle).getWorldPosition(new T.Vector3());}
 
