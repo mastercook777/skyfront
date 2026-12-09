@@ -3,7 +3,7 @@
 A mobile-first action RTS prototype built with Three.js. Pilot a transforming aircraft/mech, transport ground forces, seize outposts and lead an army against an enemy base.
 
 ## Project status
-v0.1.51 — Immersive Launch
+v0.1.52 — Safe Web Updates
 
 ## Design pillars
 - Be both a combat hero and a battlefield commander.
@@ -13,7 +13,7 @@ v0.1.51 — Immersive Launch
 - Use original assets and identity; classic action RTS games are design references only.
 
 ## Mobile launch
-On iPhone open the online game in Safari, Share → Add to Home Screen → Open as Web App. Launch from the Skyfront icon for a standalone window without browser controls. Landscape is preferred but iOS may require physical rotation with Portrait Orientation Lock off. Supported browsers request fullscreen and landscape on the first Start Battle gesture; disable Auto fullscreen in LAB if desired. Online connection required; no offline service worker.
+On iPhone open the online game in Safari, Share → Add to Home Screen → Open as Web App. Launch from the Skyfront icon for a standalone window without browser controls. Landscape is preferred but iOS may require physical rotation with Portrait Orientation Lock off. Supported browsers request fullscreen and landscape on the first Start Battle gesture; disable Auto fullscreen in LAB if desired. Online connection required; no offline service worker. The Home Screen icon stays valid across releases. The game checks the deployed version on launch and foreground return; a cold launch can retry the newest shell once, while live matches are never interrupted. Use LAB → Check for updates or the post-match update action to restart. Local preferences are not cleared.
 
 ## Development
 Stack: Three.js, TypeScript, Vite, HTML/CSS, Vitest and Playwright. Target desktop and landscape touch browsers first.

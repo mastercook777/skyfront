@@ -1,0 +1,11 @@
+import {describe,it,expect,vi,afterEach} from 'vitest';
+import {newerVersion,updateUrl,updateAction,fetchRelease} from './update';
+describe('release updates',()=>{
+ afterEach(()=>vi.unstubAllGlobals());
+ it('compares numeric versions, ignores older and malformed manifests',()=>{expect(newerVersion('0.1.100','0.1.52')).toBe('0.1.100');expect(newerVersion('0.1.52','0.1.52')).toBeNull();expect(newerVersion('0.1.9','0.1.52')).toBeNull();expect(newerVersion('<script>','0.1.52')).toBeNull();expect(newerVersion(null,'0.1.52')).toBeNull();});
+ it('uses the installed scope, retains existing parameters and adds a fresh document URL',()=>{const url=new URL(updateUrl('https://example.test/skyfront/?layout=touch#game','0.1.53',123));expect(url.pathname).toBe('/skyfront/');expect(url.searchParams.get('layout')).toBe('touch');expect(url.searchParams.get('skyfront-update')).toBe('0.1.53');expect(url.searchParams.get('skyfront-reload')).toBe('123');expect(url.hash).toBe('#game');});
+ const state={pending:'0.1.53',dismissed:null,attempted:null,startup:true,playing:false,inResult:false,visible:true};
+ it('reloads once on startup, never during a match or in background',()=>{expect(updateAction(state)).toBe('reload');expect(updateAction({...state,playing:true})).toBe('defer');expect(updateAction({...state,visible:false})).toBe('defer');expect(updateAction({...state,attempted:'0.1.53'})).toBe('prompt');});
+ it('prompts after resume, offers a result action and respects Later',()=>{expect(updateAction({...state,startup:false})).toBe('prompt');expect(updateAction({...state,inResult:true})).toBe('result');expect(updateAction({...state,dismissed:'0.1.53'})).toBe('none');});
+ it('requests the scoped manifest without cache and rejects HTTP errors',async()=>{const fetcher=vi.fn().mockResolvedValue({ok:true,json:async()=>({version:'0.1.53'})});vi.stubGlobal('fetch',fetcher);expect(await fetchRelease('https://example.test/skyfront/',123)).toBe('0.1.53');expect(String(fetcher.mock.calls[0][0])).toBe('https://example.test/skyfront/version.json?_=123');expect(fetcher.mock.calls[0][1].cache).toBe('no-store');fetcher.mockResolvedValue({ok:false});await expect(fetchRelease('https://example.test/skyfront/')).rejects.toThrow();});
+});

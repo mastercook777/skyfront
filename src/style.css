@@ -274,3 +274,9 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102
 .touch-layout .worldLabel.repairLabel{padding:4px;gap:0}.touch-layout .repairName{display:none}
 
 #rotateGate{padding:calc(env(safe-area-inset-top,0px) + 16px) calc(env(safe-area-inset-right,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 16px) calc(env(safe-area-inset-left,0px) + 16px);overflow:auto;touch-action:pan-y}.rotateCard{gap:10px}.rotateCard [hidden],#installHelp[hidden]{display:none}.rotateCard small{max-width:300px}
+
+/* Release prompt: only shown outside live matches, within the Home Screen safe area. */
+#updateNotice{position:absolute;inset:0;z-index:100;display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) calc(env(safe-area-inset-right,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 12px) calc(env(safe-area-inset-left,0px) + 12px);background:#0a171bdc;touch-action:auto;overflow:auto}
+#updateNotice[hidden],#resultUpdate[hidden]{display:none!important}
+.updateCard{width:min(390px,100%);background:#172f36;border:1px solid #81b9bc88;border-radius:12px;padding:18px;color:#e7f2ef;box-shadow:0 15px 55px #0008;display:grid;gap:10px}
+.updateCard small{color:#9cc9ca;letter-spacing:.1em;font-size:10px}.updateCard h2{margin:0;font-size:21px}.updateCard p{margin:0;font-size:13px;line-height:1.5;color:#c1d7d7}.updateActions{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}.updateActions button,#resultUpdate{min-height:44px;touch-action:manipulation;font-weight:700}.updateActions #updateNow,#resultUpdate{background:#346b71;border-color:#94d4cf;color:#e4f5f1}#resultUpdate{margin:4px auto 0;padding:5px 12px;font-size:11px}

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.52 — Safe Web Updates
+- Generate release manifest and running version from package metadata. Check on startup, foreground return and LAB manual request, using a fresh network URL. One cold-launch refresh attempt per target; prompt if the older shell persists. Defer during live matches; offer update on results or Playground with Later. Preserve installed identity and local preferences; no offline service worker or gameplay changes. Added update policy tests and browser regression fixtures.
+
 ## v0.1.51 — Immersive Launch
 - Add installable Home Screen artwork and stable manifest identity; retain standalone landscape preference. On first mobile Start Battle gesture request supported fullscreen then landscape lock, with a persisted opt-out. Standalone startup attempts landscape without requesting fullscreen. Honest unsupported/denied fallback and concise install guidance; portrait still pauses. No fake canvas rotation, no offline cache, no combat changes. Unit and browser launch regression checks; physical iOS required.
 
