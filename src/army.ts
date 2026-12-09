@@ -129,6 +129,8 @@ export class Army {
    for(const a of this.units){if(a===u||a.hp<=0)continue;const ax=p.x-a.root.position.x,az=p.z-a.root.position.z,d=Math.hypot(ax,az);if(d>.05&&d<1.5){dx+=ax/d*(1.5-d)*.45;dz+=az/d*(1.5-d)*.45;}}
    len=Math.hypot(dx,dz);if(len>.01){const v=Math.min(len,groupSpeed(u,this.units,1)*dt);const next=safeStep(p.x,p.z,dx/len*v,dz/len*v);const mx=next.x-p.x,mz=next.z-p.z;p.x=next.x;p.z=next.z;if(Math.hypot(mx,mz)>.001){combat.fx.march(u.root,dt,u.card.id!=='infantry');const heading=Math.atan2(mx,mz);u.heading+=Math.atan2(Math.sin(heading-u.heading),Math.cos(heading-u.heading))*(1-Math.exp(-10*dt));u.root.rotation.y=u.heading;}}
   }finally{updateUnitVisual(u.root,dt,u.fall===0);}}
-  this.units=this.units.filter(u=>{if(u.hp>0)return true;this.groundLosses++;if(combat.rival)combat.rival.kills++;combat.blast(u.root.position,true);combat.fx.wreck(u.root.position,u.heading,u.card.id);this.scene.remove(u.root);dispose(u.root);return false;});
+  this.pruneLosses(combat);
+ }
+ pruneLosses(combat:Combat){this.units=this.units.filter(u=>{if(u.hp>0)return true;this.groundLosses++;if(combat.rival)combat.rival.kills++;combat.blast(u.root.position,true);combat.fx.wreck(u.root.position,u.heading,u.card.id);this.scene.remove(u.root);dispose(u.root);return false;});
  }
 }
