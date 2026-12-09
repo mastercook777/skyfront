@@ -48,7 +48,7 @@ function build(s:Structure){
  box(critical,burn,w*.57,.10,d*.57,w*.12,h+.45,-d*.11);
  box(ruin,rubble,w*.95,.48,d*.93,0,.25,0);
  box(ruin,burn,w*.83,.22,d*.80,0,.60,0);
- for(let i=0;i<7;i++){const x=Math.sin(i*2.4)*w*.31,z=Math.cos(i*2.4)*d*.32,part=box(ruin,i%2?.55:1.1,.32+(i%3)*.28,.66,x,.73,z);part.rotation.y=i*.69;part.rotation.z=(i%3-1)*.25;}
+ for(let i=0;i<7;i++){const x=Math.sin(i*2.4)*w*.31,z=Math.cos(i*2.4)*d*.32,part=box(ruin,i%2?wall:rubble,i%2?.55:1.1,.32+(i%3)*.28,.66,x,.73,z);part.rotation.y=i*.69;part.rotation.z=(i%3-1)*.25;}
  box(ruin,wall,.32,1.2,d*.65,-w*.36,.85,0);box(ruin,wall,w*.55,.9,.30,0,.72,-d*.36);
  for(const g of [intact,damage,critical,ruin])batch(g);
  damage.visible=critical.visible=ruin.visible=false;
