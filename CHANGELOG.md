@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.55 — Warfield Art 2.2 / Functional Silhouettes
+- Reference-driven original hulls: multi-lobed forward-docking HQ, forked infantry shelters, open U-shaped vehicle works, triangular three-cell arsenal, open repair tracks and equipment beam. Remove common rectangular plinths; branch HQ paving. Share authored concave hull outlines with navigation/landing collision, preserving mirrored routing and production anchors. Role-specific ownership beacon positions; Playground facility camera inspection and targeted actual-scene captures. No combat/economy/AI stat changes; physical footprint changes intentionally affect local routing.
+
 ## v0.1.54 — Warfield Art 2.1 / Readability First
 - Replace HQ with a tapered armored citadel, central command core and corner bastions. Replace A/B/C boxes and common mast with low twin arched barracks, an open gantry crane motor pool and four vertical arsenal silos; mount ownership beacons at role-specific heights. Single connected riverbank terrain ribbon and non-overlapping road union replace stacked top faces; remove thin decorative seam lines. Animate water and broken highlights through two scrolling textures, no extra render pass. Preserve collision, capture, income, AI and combat rules. Geometry/flow tests and focused real-game camera capture added; phone visual/FPS acceptance remains required.
 

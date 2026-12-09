@@ -12,10 +12,9 @@ try{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:4173/');await page.waitForFunction(()=>document.querySelector('#practiceFps')?.textContent!=='--');
  const capture=async name=>{const img=await page.screenshot({path:'warfield-review/'+name+'.jpg',type:'jpeg',quality:68});console.log('SKYFRONT_WARFIELD_'+name+'='+img.toString('base64'));};
  await capture('hq-normal');await page.locator('#overview').click();await page.waitForTimeout(850);await capture('overview');await page.locator('#overview').click();
- // Normal camera, actual input rather than a standalone asset renderer.
- await page.keyboard.down('d');await page.waitForTimeout(2350);await page.keyboard.up('d');await page.waitForTimeout(650);await capture('midfield');
- await page.keyboard.down('w');await page.waitForTimeout(1650);await page.keyboard.up('w');await page.waitForTimeout(650);await capture('north');
- await page.keyboard.down('s');await page.waitForTimeout(3300);await page.keyboard.up('s');await page.waitForTimeout(650);await capture('south');
+ // Explicit Playground inspection uses the real scene and normal perspective, independent of software GPU simulation speed.
+ for(const key of ['hq','enemy','a','b','c','r']){await page.locator('#lab').click();await page.locator('#facilityView').selectOption(key);await page.waitForTimeout(1100);await capture('facility-'+key);}
+ await page.locator('#startBattle').click();if(await page.locator('#facilityViewRow').isVisible())throw Error('inspection leaked into battle');
  const v=await page.locator('#version').textContent();if(v!=='v'+version||errors.length)throw Error('Warfield runtime: '+v+' '+errors.join('; '));
  console.log('SKYFRONT_WARFIELD_RUNTIME_PASSED');
 }finally{await browser?.close();server.kill();}

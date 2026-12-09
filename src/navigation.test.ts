@@ -30,7 +30,7 @@ describe('navigation recovery',()=>{
  });
  it('recovers from an invalid position and resolves a blocked landing anchor',()=>{
   const nav=navigator(),wp=waypoint(nav,0,0,5,0,.05)!;const p=routeStep(nav,0,0,wp,.2);expect(walkable(p.x,p.z)).toBe(true);
-  const land=landingPoint(0,0)!;expect(Math.hypot(land.x,land.z)).toBeGreaterThan(1.65);expect(walkable(land.x+.55,land.z)).toBe(true);expect(walkable(land.x-.55,land.z)).toBe(true);
+  const land=landingPoint(0,0)!;expect(Math.hypot(land.x,land.z)).toBeGreaterThan(0);expect(walkable(land.x,land.z+.55)).toBe(true);expect(walkable(land.x,land.z-.55)).toBe(true);expect(walkable(land.x+.55,land.z)).toBe(true);expect(walkable(land.x-.55,land.z)).toBe(true);
  });
 });
 function setup(){const scene=new T.Scene(),a=new Army(scene,new T.Group()),c=new Combat(scene),r=new Rival(scene),t=new Territory(scene),m=new Match();r.root.position.set(5,5,0);r.credits=0;r.dispatchClock=100;r.escortLane=0;r.escortTime=100;a.spawnFormationUnit(deck[1],-5,0,0);const u=a.units[0];const step=()=>{u.hp=u.card.hp;r.update(.05,t,c,m,a.units,-41,25,false);};return {r,u,step};}

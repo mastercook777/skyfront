@@ -106,7 +106,12 @@ export function world(scene:T.Scene){
  for(const p of connectorRoads)paving.push({...p,material:2});
  for(const x of [-HQ_X+5,HQ_X-5])paving.push({x,z:0,w:3.4,d:58,material:2});
  for(const z of LANES){paving.push({x:0,z,w:HQ_X*2,d:4.41,material:1},{x:0,z,w:HQ_X*2,d:3.7,material:0});}
- for(const side of [-1,1])paving.push({x:side*(HQ_X-3.8),z:0,w:15.8,d:19.8,material:3});
+ for(const side of [-1,1]){
+  // Branching vehicle access, rather than a common rectangular parade ground.
+  paving.push({x:side*(HQ_X-3.8),z:0,w:14.8,d:6.8,material:3});
+  for(const z of [-6.9,6.9])paving.push({x:side*(HQ_X-3.4),z,w:9.6,d:3.5,material:3});
+  paving.push({x:side*(HQ_X-6.0),z:0,w:3.8,d:17.4,material:3});
+ }
  scene.add(roadSurface(paving,[materials.road,roadEdge,serviceRoad,materials.metal]));
  const bridgeParts:T.Mesh[]=[];
  for(const [index,z] of LANES.entries()){

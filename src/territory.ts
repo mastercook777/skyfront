@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {RepairNetwork} from './repair-sites';
-import {OUTPOST_BEACON_Y} from './facilities';
+import {OUTPOST_BEACON_Y,OUTPOST_BEACON_POS} from './facilities';
 import type {Soldier} from './army';
 import type {Combat} from './combat';
 export type Owner='neutral'|'blue'|'orange';
@@ -16,7 +16,7 @@ export class Territory{
   this.repairs=new RepairNetwork(scene);
   for(const [i,z] of lanes.entries()){
    const ring=new T.Mesh(new T.RingGeometry(5.45,5.72,64),new T.MeshBasicMaterial({color:colors.neutral,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(POST_X,.19,z);
-   const flag=new T.Mesh(new T.BoxGeometry(1.16,.24,1.16),new T.MeshStandardMaterial({color:colors.neutral,emissive:colors.neutral,emissiveIntensity:.25}));flag.position.set(POST_X,OUTPOST_BEACON_Y[i],z);
+   const flag=new T.Mesh(new T.BoxGeometry(1.16,.24,1.16),new T.MeshStandardMaterial({color:colors.neutral,emissive:colors.neutral,emissiveIntensity:.25}));flag.position.set(POST_X+OUTPOST_BEACON_POS[i][0],OUTPOST_BEACON_Y[i],z+OUTPOST_BEACON_POS[i][1]);
    const bg=new T.Mesh(new T.BoxGeometry(5,.09,.36),new T.MeshBasicMaterial({color:0x263839}));bg.position.set(POST_X, .21,z+6.1);
    const meter=new T.Mesh(new T.BoxGeometry(1,.1,.28),new T.MeshBasicMaterial({color:colors.neutral}));meter.position.set(POST_X,.28,z+6.1);
    scene.add(ring,flag,bg,meter);this.posts.push({name:sectors[i].name,title:sectors[i].title,z,owner:'neutral',progress:0,contested:false,threatened:false,orangeThreatened:false,supplyTime:0,ring,flag,meter});

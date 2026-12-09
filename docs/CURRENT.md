@@ -1,8 +1,8 @@
-# Current handoff — v0.1.54
+# Current handoff — v0.1.55
 Updated 2026-12-09. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Producer rejected v0.1.53 visual pass: fine cracks, HQ resembled airport terminal, three posts remained box-like, river static; 60 FPS on shown iPhone screenshot. v0.1.54 replaces primary models (armored citadel, twin arched barracks, open gantry motor pool, four silo arsenal), uses role-specific live ownership beacon mounts, one connected terrain ribbon and non-overlapping paving mesh, removes decorative thin seams and adds animated river textures/highlights. No gameplay or collision changes. Geometry/flow regressions and focused game-camera capture added; verify CI and phone appearance/FPS. v0.1.52 updates confirmed by producer.
+Producer rejected square-base mentality of v0.1.54 and requested Vanguard-style reference research. v0.1.55 uses Terran industrial modularity and C&C3 GDI functional compound references as principles only, not copied assets. Replaces square pads with multi-lobed HQ, forked infantry pods, U-shaped motor works, triangular silo cluster and open repair tracks. HQ paving branches. Authored solid polygons shared by collision; minor local routing changes are intentional, anchors and mirror fairness must pass. No stats/capture/AI/economy changes. LAB Playground facility inspection for real-camera QA. v0.1.54 continuous terrain and animated river retained.
 
 ## Next spiral
-Visual acceptance: HQ must read as command core, A/B/C identifiable without labels at normal camera, no unintended cracks, visible water flow. If accepted, refine vegetation and civilian districts; otherwise correct primary silhouettes/terrain before more detail. Keep AI/economy/combat frozen during art pass. Strategic comeback and AI repair use remain follow-up issues.
+Verify each silhouette at normal phone camera, collision clearance, performance, water motion. Do not move to vegetation/civilian buildings until producer accepts building grammar. Strategic comeback and AI repair remain later tasks.
