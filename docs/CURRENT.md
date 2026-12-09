@@ -1,8 +1,10 @@
-# Current handoff — v0.1.27
+# Current handoff — v0.1.28
 Updated 2026-12-09. Online https://mastercook777.github.io/skyfront/ ; verify main Actions before claiming deployment.
 
 ## Latest
-Producer defers audio listening acceptance and requests next development step. Frontline: both teams use shared live lane objectives, limited infantry garrison, local pressure, bank staging before HQ convergence, mobile support anchors, limited infantry capture-on-move, threat-aware paid dispatch and spaced spawn. HUD counts assigned forces and minimap shows real contact. Existing costs, rates, cap, airlift, ownership rules and hero unchanged. v0.1.26 audio hotfix remains unchanged, physical sound not yet accepted.
+Producer hears audio but rejects v0.1.25/26 tone-sweep shots, explosions, comic transformation and car-like flight sound. Sound Rebuild replaces core combat sounds with local CC0 sample bank and layered playback; mechanical unlock/servo/lock plus landing impact, broadband original jet airflow mix (no sawtooth oscillator/rev). Lab per-event auditions and bank status; preserve Web Audio unlock/mute/volume. See docs/audio-credits.md. No gameplay changes.
+
+v0.1.27 Frontline retains dynamic lane orders, support positioning, local garrisons, threat-aware paid dispatch, spaced spawns, HUD force counts and map contact.
 
 ## Next gate
-Review normal and seeded matches for capture frequency, garrison and bridge flow, support cohesion and map readability; physical phone FPS and audio still pending. This is first-pass lane doctrine, not a full squad command AI or ballistic cover system. Verify build/deployment and actual visual review separately.
+Producer listening acceptance on phone/headphones; revise actual samples and mix if needed. Then normal/seeded match review and battlefield wreckage/persistent battle damage. Verify build/deployment and actual listening separately.
