@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.34 — Airlift
+- Tap LOAD/C for one nearby friendly unit (or active stock pad); hold and move to repeatedly collect until released/full. No mandatory hover or snap. Existing troops retain identity, HP and shield duration; redeployment does not grant fresh-drop XP/shield. Blocked drop retains cargo; carrier death loses cargo. Outposts retain economy and forward supply. Rival still uses stock-pad logistics.
+- Built-in Vanguard missile (F), two targets/two missiles each, 9 damage each, 6s independent reload; passive +1 missile/target and 4s reload upgrades. G triggers optional skill. Both heroes have built-in missiles; touch controls compacted. Playtest parameters.
+
 ## v0.1.33 — Command
 - Compact PC army strip (max 410px) replaces full-width console; details collapsed. Both layouts use one card per role to toggle automatic production and deployment, 1–5 also toggles; no manual order action. Existing paid jobs finish, stock and field units persist when disabled.
 - Both teams prioritize missing roles using relative composition weights (INF/TNK/ART/AA/REP 30/30/15/15/10) across field, stock, cargo and queue. Save for selected expensive role instead of repeatedly buying affordable infantry; dispatch favors missing field roles. Same economy/cap/stats and reserve. Camera retained. Transport redesign and built-in Vanguard missiles remain proposals.
