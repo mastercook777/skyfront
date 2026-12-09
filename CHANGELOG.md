@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.35 — Missile Barrage
+- Vanguard locks 3 targets at base (2 missiles each), 4 after Expanded Missile Rack (3 each). Both sides share the same profile. Damage remains 9 per missile, reload 6s/4s; HUD shows ready lock/payload count. No other balance changes.
+
 ## v0.1.34 — Airlift
 - Tap LOAD/C for one nearby friendly unit (or active stock pad); hold and move to repeatedly collect until released/full. No mandatory hover or snap. Existing troops retain identity, HP and shield duration; redeployment does not grant fresh-drop XP/shield. Blocked drop retains cargo; carrier death loses cargo. Outposts retain economy and forward supply. Rival still uses stock-pad logistics.
 - Built-in Vanguard missile (F), two targets/two missiles each, 9 damage each, 6s independent reload; passive +1 missile/target and 4s reload upgrades. G triggers optional skill. Both heroes have built-in missiles; touch controls compacted. Playtest parameters.
