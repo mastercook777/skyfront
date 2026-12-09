@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.56 — Virtual Landscape
+- Remove blocking portrait gate. Rotate entire app surface in portrait touch mode, swap logical dimensions, map safe areas and joystick deltas, use logical container queries for HUD and dialogs, map overlay scroll gestures. Native landscape and desktop remain unrotated. Keep fullscreen and native orientation support when available; no system lock override claimed. Add portrait launch, simultaneous touch and orientation-switch checks. No gameplay or art changes.
+
 ## v0.1.55 — Warfield Art 2.2 / Functional Silhouettes
 - Reference-driven original hulls: multi-lobed forward-docking HQ, forked infantry shelters, open U-shaped vehicle works, triangular three-cell arsenal, open repair tracks and equipment beam. Remove common rectangular plinths; branch HQ paving. Share authored concave hull outlines with navigation/landing collision, preserving mirrored routing and production anchors. Role-specific ownership beacon positions; Playground facility camera inspection and targeted actual-scene captures. No combat/economy/AI stat changes; physical footprint changes intentionally affect local routing.
 

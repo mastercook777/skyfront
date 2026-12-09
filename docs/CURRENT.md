@@ -1,8 +1,8 @@
-# Current handoff — v0.1.55
-Updated 2026-12-09. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
+# Current handoff — v0.1.56
+Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Producer rejected square-base mentality of v0.1.54 and requested Vanguard-style reference research. v0.1.55 uses Terran industrial modularity and C&C3 GDI functional compound references as principles only, not copied assets. Replaces square pads with multi-lobed HQ, forked infantry pods, U-shaped motor works, triangular silo cluster and open repair tracks. HQ paving branches. Authored solid polygons shared by collision; minor local routing changes are intentional, anchors and mirror fairness must pass. No stats/capture/AI/economy changes. LAB Playground facility inspection for real-camera QA. v0.1.54 continuous terrain and animated river retained.
+Producer requested direct landscape without toggling iPhone orientation lock. v0.1.56 removes portrait gate, rotates whole app in touch portrait, swaps logical viewport, remaps safe areas and joystick coordinates and overlay scrolling, uses logical container queries. Native landscape and desktop unchanged; system UI and native select controls may remain OS-oriented. Browser multi-touch and rotation regressions added; real iOS home-screen acceptance required. v0.1.55 was successfully deployed before this pass: reference-driven multi-lobed HQ, forked barracks, U-shaped motor works, triangular silos, open repair tracks, actual outline collision and LAB facility camera. No new gameplay/art changes in 0.1.56.
 
 ## Next spiral
-Verify each silhouette at normal phone camera, collision clearance, performance, water motion. Do not move to vegetation/civilian buildings until producer accepts building grammar. Strategic comeback and AI repair remain later tasks.
+Confirm iPhone locked portrait launch, two-finger operation, LAB/results scrolling and update prompt. Then accept/revise building grammar at phone camera before vegetation/civilian art. Strategic comeback and AI repair remain later tasks.

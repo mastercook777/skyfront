@@ -21,8 +21,29 @@ try{
  await launch.close();
  const portrait=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
  await portrait.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{value:true});Object.defineProperty(document,'fullscreenEnabled',{value:false});Object.defineProperty(screen.orientation,'lock',{value:async()=>{throw Error('not supported');}});});
- await portrait.goto('http://127.0.0.1:4173/');assert(await portrait.locator('#rotateGate').isVisible());assert(await portrait.locator('#rotateInstall').isHidden());await portrait.locator('#tryLandscape').tap();await portrait.waitForFunction(()=>document.querySelector('#rotateStatus').textContent.includes('Rotate your phone'));
- await portrait.setViewportSize({width:844,height:390});await portrait.waitForFunction(()=>document.querySelector('#rotateGate').hidden);await portrait.locator('#startBattle').tap();assert.equal(await portrait.locator('#game').getAttribute('data-session'),'match');await portrait.close();
+ await portrait.goto('http://127.0.0.1:4173/');await portrait.waitForFunction(()=>document.querySelector('#app').dataset.rotation==='clockwise');
+ assert.equal(await portrait.locator('#rotateGate').count(),0);
+ const sizes=()=>portrait.evaluate(()=>{const a=document.querySelector('#app'),v=document.querySelector('#viewport'),r=a.getBoundingClientRect();return {rotation:a.dataset.rotation,w:v.clientWidth,h:v.clientHeight,x:r.x,y:r.y,rw:r.width,rh:r.height};});
+ const before=await sizes();assert.equal(before.w,844);assert.equal(before.h,390);assert.equal(before.rw,390);assert.equal(before.rh,844);assert(Math.abs(before.x)<1&&Math.abs(before.y)<1);
+ // Actual multi-touch input: physical +Y is logical right, physical -X is logical down.
+ const cdp=await portrait.context().newCDPSession(portrait);
+ const rect=await portrait.locator('#stick').boundingBox(),sx=rect.x+rect.width/2,sy=rect.y+rect.height/2;
+ const touch=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});
+ const knob=()=>portrait.locator('#knob').evaluate(n=>{const m=new DOMMatrix(getComputedStyle(n).transform);return [m.m41,m.m42];});
+ await touch('touchStart',[{x:sx,y:sy+rect.height*.28,id:1}]);await portrait.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('#knob')).transform).m41>5);
+ let k=await knob();assert(k[0]>5&&Math.abs(k[1])<2,'logical right '+k);
+ const transform=await portrait.locator('#transform').boundingBox();
+ await touch('touchStart',[{x:sx,y:sy+rect.height*.28,id:1},{x:transform.x+transform.width/2,y:transform.y+transform.height/2,id:2}]);await portrait.waitForFunction(()=>document.querySelector('#transform').getAttribute('aria-pressed')==='true');
+ k=await knob();assert(k[0]>5,'second finger must not clear first');
+ await touch('touchEnd',[{x:sx,y:sy+rect.height*.28,id:1}]);
+ await touch('touchMove',[{x:sx-rect.width*.28,y:sy,id:1}]);await portrait.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('#knob')).transform).m42>5);
+ k=await knob();assert(k[1]>5&&Math.abs(k[0])<2,'logical down '+k);
+ await touch('touchEnd',[]);await portrait.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('#knob')).transform).m42===0);
+ await portrait.locator('#startBattle').tap();assert.equal(await portrait.locator('#game').getAttribute('data-session'),'match');
+ await portrait.locator('#lab').tap();assert(await portrait.locator('#panel').isVisible());await portrait.locator('#close').tap();
+ await portrait.screenshot({path:'visual-review/virtual-landscape.jpg',type:'jpeg',quality:78});
+ await portrait.setViewportSize({width:844,height:390});await portrait.waitForFunction(()=>document.querySelector('#app').dataset.rotation==='native');const native=await sizes();assert.equal(native.w,844);assert.equal(native.h,390);assert.equal(await portrait.locator('#game').getAttribute('data-session'),'match');
+ await portrait.setViewportSize({width:390,height:844});await portrait.waitForFunction(()=>document.querySelector('#app').dataset.rotation==='clockwise');assert.equal(await portrait.locator('#game').getAttribute('data-session'),'match');await portrait.close();
  console.log('SKYFRONT_IMMERSIVE_LAUNCH_PASSED');
 
  for(const [width,height,inset] of [[844,390,0],[844,320,47],[667,280,0],[740,320,40],[932,430,59]]){
