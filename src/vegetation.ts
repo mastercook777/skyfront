@@ -2,6 +2,7 @@ import * as T from 'three';
 import {onConnector,defenseBlocked} from './warfield-layout';
 import {CHANNELS,LANES,HQ_X,FIELD_X,FIELD_Z,isWater} from './map';
 import {citySites} from './city-layout';
+import {terrainNoise,vegetationClear,forestWeight} from './terrain-art';
 
 export function groundSurface(x:number,z:number){
  if(isWater(x,z))return 'water';
@@ -13,7 +14,7 @@ export function groundSurface(x:number,z:number){
 export function surfaceY(x:number,z:number){return CHANNELS.some(c=>Math.abs(x-c)<3.75)&&LANES.some(l=>Math.abs(z-l)<2.25)?.46:0;}
 export function grassAllowed(x:number,z:number){
  return Math.abs(x)<FIELD_X-1&&Math.abs(z)<FIELD_Z-1&&groundSurface(x,z)==='grass'&&!CHANNELS.some(c=>Math.abs(x-c)<3.8)&&Math.abs(x)>5.5&&
- !citySites.some(p=>Math.abs(x-p.x)<p.w/2+1.2&&Math.abs(z-p.z)<p.d/2+1.2)&&
+ vegetationClear(x,z,.36)&&
  !(Math.abs(x)>HQ_X-12&&Math.abs(z)<14);
 }
 type Tuft={x:number;z:number;h:number;w:number;yaw:number;bx:number;bz:number;energy:number};
@@ -25,9 +26,9 @@ export class BattlefieldVegetation{
  readonly mesh:T.InstancedMesh;private tufts:Tuft[]=[];private cells=new Map<string,number[]>();private active=new Set<number>();private obj=new T.Object3D();
  constructor(scene:T.Scene){
   let seed=62419;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-  const add=(x:number,z:number)=>{if(!grassAllowed(x,z))return;this.tufts.push({x,z,h:.30+rand()*.58,w:.52+rand()*.65,yaw:rand()*Math.PI*2,bx:0,bz:0,energy:0});};
+  const add=(x:number,z:number)=>{if(!grassAllowed(x,z))return;this.tufts.push({x,z,h:.22+rand()*.42,w:.65+rand()*.7,yaw:rand()*Math.PI*2,bx:0,bz:0,energy:0});};
   // Irregular meadow patches plus thinner road verges. Empty space is intentional.
-  for(let i=0;i<130;i++){const cx=(rand()-.5)*124,cz=(rand()-.5)*84;for(let j=0;j<9;j++){const a=rand()*Math.PI*2,d=Math.sqrt(rand())*3.4;add(cx+Math.cos(a)*d,cz+Math.sin(a)*d);}}
+  for(let i=0;i<170;i++){const cx=(rand()-.5)*124,cz=(rand()-.5)*84;if(terrainNoise(cx*.18,cz*.18)<.37&&forestWeight(cx,cz)<.4)continue;for(let j=0;j<10;j++){const a=rand()*Math.PI*2,d=Math.sqrt(rand())*3.4;add(cx+Math.cos(a)*d,cz+Math.sin(a)*d);}}
   for(const lane of LANES)for(let i=0;i<65;i++){const x=(rand()-.5)*104,z=lane+(rand()<.5?-1:1)*(2.45+rand()*1.8);add(x,z);}
   const palette=[0x677b48,0x87935a,0x9c9d63,0x596e45,0x75884e];
   this.mesh=new T.InstancedMesh(tuftGeometry(),new T.MeshStandardMaterial({color:0xffffff,roughness:1,side:T.DoubleSide}),this.tufts.length);this.mesh.name='battlefield-grass';this.mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);this.mesh.receiveShadow=true;

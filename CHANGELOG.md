@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.61 — Warfield Art 2.3 / Natural Terrain
+- Replace scattered raised ground patches and uniform repeating grass with a deterministic world-space blended terrain texture: meadow, dry soil, woodland floor, gravel shoulders and damp banks. Separate broadleaf/conifer/understory/reed silhouettes using instanced meshes, clustered by region and excluded from roads, structures and bridge approaches. Low rolling relief outside the playable field only; no simulation height, routing, speed, capture, combat or building changes. Add terrain inspection viewpoints and regression checks. Phone visuals/FPS require producer review.
+
 ## v0.1.60 — Maximum Play Area
 - Remove v0.1.59's opaque status-edge overlay and artificial clearance following real iPhone feedback. Retain OS-provided safe-area insets, actual viewport sizing, foreground refresh, virtual landscape, touch mapping and updates. Recommend Safari Hide Toolbar on iOS; installed Web App remains optional. Restore translucent status-bar metadata for new installs; existing icons may retain OS metadata. No gameplay or art changes.
 

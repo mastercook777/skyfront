@@ -2,6 +2,7 @@ import * as T from 'three';
 import {createAircraft} from './vehicle';
 import {connectorRoads,onConnector,defenseBlocked,repairSites,woodlandGround,HQ_ASSAULT_RADIUS} from './warfield-layout';
 import {dressWarfield} from './warfield';
+import {terrainTexture,environmentStamps} from './terrain-art';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {inCity} from './city';
 import {createHQ,createOutpost,repairMark} from './facilities';
@@ -75,27 +76,37 @@ export function roadSurface(rects:Paving[],mats:T.Material[]){
 }
 // Batch bridge geometry across all six crossings (one mesh per material).
 function staticBatch(scene:T.Scene,name:string,items:T.Mesh[]){const groups=new Map<T.Material,T.Mesh[]>();for(const o of items){const m=o.material as T.Material;const list=groups.get(m)??[];list.push(o);groups.set(m,list);}for(const [m,list] of groups){const geos=list.map(o=>{o.updateMatrix();const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrix);return g;});const g=mergeGeometries(geos,false);for(const v of geos)v.dispose();for(const o of list)o.geometry.dispose();if(!g)throw Error('Bridge geometry merge failed');const o=new T.Mesh(g,m);o.name=name;o.castShadow=list.some(v=>v.castShadow);o.receiveShadow=true;scene.add(o);}}
-type TreeStamp={x:number;z:number;h:number;angle:number};
+// Separate broadleaf, conifer and scrub silhouettes, sharing five instanced draw batches.
 function woodland(scene:T.Scene){
- let seed=1989;const rand=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};
- const trees:TreeStamp[]=[],bushes:TreeStamp[]=[];
- const allowed=(x:number,z:number)=>!inCity(x,z,2)&&!onConnector(x,z,1.2)&&!defenseBlocked(x,z,1.5)&&!repairSites.some(p=>Math.hypot(x-p.x,z-p.z)<6)&&!CHANNELS.some(c=>Math.abs(x-c)<4.5)&&!LANES.some(l=>Math.abs(z-l)<5.2)&&Math.abs(x)>5.8&&!(Math.abs(x)>HQ_X-20&&Math.abs(z)<15)&&Math.abs(Math.abs(x)-(HQ_X-5))>5.8;
- // Broken wooded belts and groves instead of regularly scattered individual props.
- for(const cx of [-38,-23,23,38])for(const cz of [22,34])for(let i=0;i<23;i++){const a=rand()*Math.PI*2,r=Math.sqrt(rand())*8,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r*.85;if(woodlandGround(x,z)&&allowed(x,z)&&!trees.some(t=>Math.hypot(t.x-x,t.z-z)<1.45))trees.push({x,z,h:1.9+rand()*2.3,angle:rand()*Math.PI*2});}
- for(let i=0;i<85;i++){const x=(rand()-.5)*(FIELD_X*2-4),z=(rand()-.5)*(FIELD_Z*2-4);if(allowed(x,z)&&!trees.some(t=>Math.hypot(t.x-x,t.z-z)<1.2))bushes.push({x,z,h:.48+rand()*.65,angle:rand()*Math.PI*2});}
- const foliage=new T.IcosahedronGeometry(1,2),attr=foliage.getAttribute('position');for(let i=0;i<attr.count;i++){const x=attr.getX(i),y=attr.getY(i),z=attr.getZ(i),r=1+.13*Math.sin(x*9+z*5)*Math.cos(y*7-z*3)+.08*Math.sin(z*13+y*6);attr.setXYZ(i,x*r,y*r,z*r);}foliage.computeVertexNormals();
- const obj=new T.Object3D(),trunks=new T.InstancedMesh(new T.CylinderGeometry(.095,.19,1,6),materials.trunk,trees.length),canopies=new T.InstancedMesh(foliage,new T.MeshStandardMaterial({color:0xffffff,roughness:.96}),trees.length*4+bushes.length),palette=[0x486443,0x5a7348,0x718452,0x3e5941,0x7f8c55];let j=0;
- trees.forEach((t,i)=>{obj.position.set(t.x,t.h*.34,t.z);obj.rotation.set(0,t.angle,0);obj.scale.set(t.h*.36,t.h*.68,t.h*.36);obj.updateMatrix();trunks.setMatrixAt(i,obj.matrix);for(let k=0;k<4;k++){const a=t.angle+k*2.094,r=k===0?0:t.h*(.19+(k%2)*.06);obj.position.set(t.x+Math.cos(a)*r,t.h*(k===0?.88:.65+(k%3)*.09),t.z+Math.sin(a)*r);obj.rotation.set(.12,a,.1);const w=t.h*(k===0?.34:.30);obj.scale.set(w*(.85+rand()*.35),w*(.8+rand()*.6),w*(.75+rand()*.35));obj.updateMatrix();canopies.setMatrixAt(j,obj.matrix);canopies.setColorAt(j++,new T.Color(palette[Math.floor(rand()*palette.length)]));}});
- for(const t of bushes){obj.position.set(t.x,t.h*.42,t.z);obj.rotation.set(.1,t.angle,0);obj.scale.set(t.h,t.h*.45,t.h*.66);obj.updateMatrix();canopies.setMatrixAt(j,obj.matrix);canopies.setColorAt(j++,new T.Color(palette[Math.floor(rand()*palette.length)]));}
- trunks.castShadow=canopies.castShadow=true;trunks.receiveShadow=canopies.receiveShadow=true;scene.add(trunks,canopies);
+ const stamps=environmentStamps(),trees=stamps.filter(t=>t.kind==='broadleaf'||t.kind==='conifer'),broad=trees.filter(t=>t.kind==='broadleaf'),pine=trees.filter(t=>t.kind==='conifer'),scrub=stamps.filter(t=>t.kind==='scrub'),reeds=stamps.filter(t=>t.kind==='reed');
+ const o=new T.Object3D(),leaf=new T.MeshStandardMaterial({color:0xffffff,roughness:1}),palette=[0x435c3d,0x536d43,0x627b4a,0x72864e,0x82935e];
+ function make(name:string,geo:T.BufferGeometry,mat:T.Material,n:number,shadow:boolean){const m=new T.InstancedMesh(geo,mat,n);m.name=name;m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m;}
+ function write(m:T.InstancedMesh,i:number,x:number,y:number,z:number,sx:number,sy:number,sz:number,yaw:number,color?:number){o.position.set(x,y,z);o.rotation.set(0,yaw,0);o.scale.set(sx,sy,sz);o.updateMatrix();m.setMatrixAt(i,o.matrix);if(color!==undefined)m.setColorAt(i,new T.Color(color));}
+ const trunks=make('env-trunks',new T.CylinderGeometry(.075,.14,1,6),materials.trunk,trees.length,false);
+ const crownGeo=new T.IcosahedronGeometry(1,1),pos=crownGeo.getAttribute('position');for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),r=1+.12*Math.sin(x*9+z*5)*Math.cos(y*7-z*3);pos.setXYZ(i,x*r,y*r,z*r);}crownGeo.computeVertexNormals();
+ const crowns=make('env-broadleaf',crownGeo,leaf,broad.length*3+scrub.length*2,true);
+ const conifers=make('env-conifer',new T.CylinderGeometry(.13,1,1,7,1),leaf,pine.length*3,true);
+ const reedsMesh=make('env-reeds',new T.ConeGeometry(1,1,4),leaf,reeds.length*3,false);
+ trees.forEach((t,i)=>write(trunks,i,t.x,t.h*.34,t.z,t.h*.43,t.h*.68,t.h*.43,t.yaw));
+ let i=0;for(const t of broad){const color=palette[Math.floor(t.shade*palette.length)];for(let j=0;j<3;j++){const a=t.yaw+j*Math.PI*2/3,r=j===0?0:t.h*.19;write(crowns,i++,t.x+Math.cos(a)*r,t.h*(j===0?.82:.67),t.z+Math.sin(a)*r,t.h*(j===0?.37:.31),t.h*(j===0?.39:.30),t.h*.33,a,color);}}
+ for(const t of scrub)for(let j=0;j<2;j++){const a=t.yaw+j*Math.PI;write(crowns,i++,t.x+Math.cos(a)*t.h*.34,t.h*.45,t.z+Math.sin(a)*t.h*.34,t.h*.72,t.h*.55,t.h*.63,a,palette[Math.floor(t.shade*palette.length)]);}
+ i=0;for(const t of pine)for(let j=0;j<3;j++){const r=t.h*(.29-j*.055);write(conifers,i++,t.x,t.h*(.43+j*.22),t.z,r,t.h*.55,r,t.yaw+j*.4,[0x39583e,0x496843,0x60794b][j]);}
+ i=0;for(const t of reeds)for(let j=0;j<3;j++){const a=t.yaw+j*2.1;write(reedsMesh,i++,t.x+Math.cos(a)*.11,t.h*.43,t.z+Math.sin(a)*.11,.055,t.h*(.72+j*.12),.055,a,0x9a9b60);}
+ for(const m of [trunks,crowns,conifers,reedsMesh]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.computeBoundingSphere();}
+}
+// Relief outside the playable rectangle only: low rolling hills, no hidden gameplay obstacles.
+function peripheralRelief(scene:T.Scene){
+ const g=new T.PlaneGeometry(260,220,65,55);g.rotateX(-Math.PI/2);const p=g.getAttribute('position'),color:number[]=[];
+ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),d=Math.max(Math.abs(x)-FIELD_X,Math.abs(z)-FIELD_Z),fade=Math.max(0,Math.min(1,d/22)),n=.5+.5*Math.sin(x*.083+Math.sin(z*.08))*Math.cos(z*.098);p.setY(i,-.61+fade*(.35+n*5.0));const c=new T.Color(0x84966f).lerp(new T.Color(0x607d59),n*.65);color.push(c.r,c.g,c.b);}
+ g.setAttribute('color',new T.Float32BufferAttribute(color,3));g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:1}));m.name='peripheral-relief';m.receiveShadow=true;scene.add(m);
 }
 export function world(scene:T.Scene){
- materials.grass.map=groundTexture();materials.road.map=groundTexture(true);materials.road.map.repeat.set(1,1);
+ materials.grass.color.setHex(0xffffff);materials.grass.map=terrainTexture();materials.road.map=groundTexture(true);materials.road.map.repeat.set(1,1);
  const flow=waterTexture(),foam=waterTexture(true),waterMat=mat(0x34687a,.42);waterMat.map=flow;
  const foamMat=new T.MeshBasicMaterial({map:foam,transparent:true,opacity:.72,depthWrite:false,color:0xc7e8e7});
  materials.grass.needsUpdate=materials.road.needsUpdate=true;
- scene.add(box(260,.8,220,materials.grass,0,-.95,0,false));
- const shore=mat(0x90947f),roadEdge=mat(0x8d907f),bridgeDeck=mat(0x59646a),bridgeTrim=mat(0x9aa7a5),bridgePaint=mat(0xc2b48b),serviceRoad=mat(0x68736e);
+ peripheralRelief(scene);
+ const shore=mat(0xffffff),roadEdge=mat(0x999180),bridgeDeck=mat(0x59646a),bridgeTrim=mat(0x9aa7a5),bridgePaint=mat(0xc2b48b),serviceRoad=mat(0x737b73);shore.map=materials.grass.map;roadEdge.map=serviceRoad.map=materials.road.map;
  scene.add(terrainRibbon(materials.grass,shore));
  for(const x of CHANNELS){
   const water=mesh(new T.PlaneGeometry(5.50,FIELD_Z*2),waterMat,x,-.24,0,false);water.rotation.x=-Math.PI/2;water.name='river-surface';scene.add(water);
