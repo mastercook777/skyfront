@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.37 — Reinforcement Flow
+- Remove default per-role airlift stock hold for both sides now that field pickup exists. First paid unit can deploy immediately on cadence; optional player hold remains in DETAILS. Congested supply exits try alternatives rather than waiting indefinitely. No changes to costs, income, cap, damage or hero AI.
+- Compare both teams' field counts and cumulative auto dispatch/airlift in HUD and match summary; correct obsolete capture income text. Integration tests cover first dispatch, optional hold and opening paid output.
+
 ## v0.1.36 — Battlefield Polish
 - Both Vanguard rigs emit low, surface-colored dust at distance-driven foot contacts, larger landing plumes, no ordinary ground exhaust. Grass bends locally under footsteps, vehicles, blast impulses and player low-altitude jet wash; seeded instanced tapered grass patches, irregular layered tree crowns and subtler ground patches. Local disturbance budget 160 tufts, shared cloud cap 72.
 - Destroyed ground vehicles leave stylized charred nonblocking wrecks, capped at 32 with 90s lifetime; clear with reset. No combat, navigation, economy, camera or UI balance changes. Actual visual/mobile FPS acceptance pending.
