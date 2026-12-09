@@ -1,5 +1,5 @@
-# Audio credits — v0.1.29
-The local sample banks contain the following audio with source, authors and licenses retained. All original entries are CC0; the new metal-slide entry is CC BY 4.0. The bank is bundled locally; no third-party playback requests. All recipes, playback mixing, procedural air/crack/click and turbine-noise bed are original Skyfront code.
+# Audio credits — v0.1.30
+The local sample banks contain the following audio with source, authors and licenses retained. All original entries are CC0; the new metal-slide entry is CC BY 4.0. The bank is bundled locally; no third-party playback requests. All recipes, playback mixing, procedural air/crack/click and pulse laser audition are original Skyfront code.
 
 | Bank entry | Original sound / author | Source |
 |---|---|---|
@@ -12,6 +12,7 @@ The local sample banks contain the following audio with source, authors and lice
 | rocket | Excerpt from Missile Strike / BaDoink | Unciv android/assets/sounds/missile.mp3 |
 | boom | Deep Boom / Za-Games | voidclad-public assets/sfx/core_boom.wav (Freesound 539968) |
 | impact | ExplosionMetalGverb / qubodup | voidclad-public assets/sfx/impact_pen.wav (Tiny Naval Battle Sounds Set) |
+| jetLoop | Jet Plane Flyby / qubodup — CC0 | [AltSFX src/wav/59.wav](https://github.com/ALEX11BR/AltSFX/blob/master/src/wav/59.wav); [upstream credits](https://github.com/ALEX11BR/AltSFX/blob/master/readme.txt) |
 | heavy | GunShotGverb / qubodup — CC0 | voidclad-public assets/sfx/fire_heavy.wav (Tiny Naval Battle Sounds Set) |
 | slide | [Metal hit slide](https://freesound.org/people/orginaljun/sounds/149102/) by orginaljun — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Unciv android/assets/sounds/nonmetalhit.mp3 |
 
@@ -25,3 +26,5 @@ Source license records:
 The MP3 files retain upstream encoding; three WAV recordings converted to mono 22.05 kHz PCM. Runtime trims silence, normalizes peaks, and layers event-specific timing/rates. Credits apply only to the listed audio files, not other third-party repo assets or code. Audio quality requires producer listening approval.
 
 Metal hit slide by orginaljun (Freesound #149102, CC BY 4.0): re-encoded upstream; runtime mono conversion, trim, gain and playback-rate changes, layered with other sounds. In-game LAB links to this credits page. GunShotGverb: mono 22.05 kHz PCM conversion and event-specific playback gain/rate/trimming. No endorsement implied.
+
+Jet Plane Flyby by qubodup (CC0 per AltSFX source readme): mono 44.1 kHz PCM, select 2.6s central loud section and crossfade 0.28s into a 2.32s loop, normalized and filtered in-game. Not a raw engine test recording. No third-party audio requests at runtime.
