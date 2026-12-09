@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.25 — Combined Arms
+- Procedural Web Audio: weapon shots, impacts, missiles, saber, transformation, airlift, capture and variable flight engine; distance attenuation, stereo pan, low-pass, voice cap, compressor and Lab mute/volume. Unlock after interaction; no external assets.
+- Both teams use lane-based role slots, support depth, nearby column pace matching, complementary dispatch and staggered first shots. Bounded movement dust follows actual displacement. Existing costs, damage, sustained cadence, cap and supply retained. LAB seeded combined arms skirmish.
+
 ## v0.1.24 — Firestorm
 - Producer accepts civilian districts, requests real volume collision and richer warfare FX. Intact civilian footprints block ground movement, landing, deployment and routing with clearance; swept sliding, dynamic grid invalidation on destruction/restoration, restored-building recovery, roof-clearance flight height for both heroes. Rubble traversable, no projectile cover or new combat targeting rules.
 - Distinct moving tracer/shot cores, visible cannon muzzle cones, shell dust shockwaves, curved artillery and AA trails, white-hot explosion core, drifting soft smoke, sparks and capped ground scorch marks. Procedural textures and pooled smoke/marks; reset cleanup. Existing unit damage, attack cadence, balance and strategy unchanged, environmental damage still at actual impact. LAB firepower demonstration and counters; collision/FX tests. No audio or new formation AI.
