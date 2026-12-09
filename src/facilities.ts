@@ -80,8 +80,10 @@ export function createSupplyPad(kind:UnitKind,enemy=false){
  batch(staticPart);return {root,plate,ring};
 }
 export function repairMark(enemy=false){
- const g=new T.Group(),x=enemy?HQ_X-10:-HQ_X+10;g.position.set(x,.07,0);
- const m=new T.MeshBasicMaterial({color:0x9bd9b0,side:T.DoubleSide,depthWrite:false,transparent:true,opacity:.84});
- const ring=new T.Mesh(new T.RingGeometry(2.76,2.88,48,1,-Math.PI*.40,Math.PI*.80),m);ring.rotation.x=-Math.PI/2;ring.rotation.z=enemy?Math.PI:0;g.add(ring);
- const mark=new T.Mesh(new T.PlaneGeometry(.85,.14),m);mark.rotation.x=-Math.PI/2;mark.position.x=enemy?-1.6:1.6;const vert=mark.clone();vert.rotation.z=Math.PI/2;g.add(mark,vert);return g;
+ const g=new T.Group(),side=enemy?-1:1,x=(HQ_X-5)*-side;g.position.set(x,.075,0);
+ const m=new T.MeshBasicMaterial({color:0x9bd9b0,side:T.DoubleSide,depthWrite:false,transparent:true,opacity:.62});
+ // Unobtrusive dashed boundary of the actual rectangular service area.
+ for(const z of [-12,12])for(let i=-10;i<=10;i+=2){const mark=new T.Mesh(new T.PlaneGeometry(1.05,.12),m);mark.rotation.x=-Math.PI/2;mark.position.set(i,0,z);g.add(mark);}
+ for(const a of [-11,11])for(let z=-10;z<=10;z+=2){const mark=new T.Mesh(new T.PlaneGeometry(.12,1.05),m);mark.rotation.x=-Math.PI/2;mark.position.set(a,0,z);g.add(mark);}
+ for(const z of [-9.8,9.8]){const mark=new T.Mesh(new T.PlaneGeometry(1.4,.22),m);mark.rotation.x=-Math.PI/2;mark.position.set(side*7,0,z);const vert=mark.clone();vert.rotation.z=Math.PI/2;g.add(mark,vert);}return g;
 }
