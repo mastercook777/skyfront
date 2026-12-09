@@ -15,3 +15,5 @@ All game meshes, materials, rigid rigs and animation are generated in Three.js/T
 Review real front/side/rear/three-quarter, normal game camera and inspection; assess clips for motion/attack/transform. A unit test cannot certify art. Keep a known accepted silhouette and regression list; use producer phone review as gate. Measure transfer size (compressed JS/assets), startup, render calls/triangles, memory and actual FPS/frame time separately. Avoid per-frame geometry allocation; merge rigid pieces by material, share geometry, instance repeated props, optimize shadow casters and LOD based on measurements. Tiny packages can still be GPU-heavy.
 
 Vanguard is the first reference chassis for future heroes; its concrete model/motion/equipment acceptance lives in [vanguard-spec.md](vanguard-spec.md). Do not create duplicate standards documents.
+
+Producer-approved exception for 2D HUD assets (v0.1.44): use original AI-generated tactical pictograms for mobile UI; two replaceable local transparent atlases under public/ui, not external 3D meshes. Do not bake changing cooldowns, selection or unit counts into icon pixels. Review at phone-scale before further art expansion.

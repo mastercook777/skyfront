@@ -1,4 +1,4 @@
-# Current handoff — v0.1.43
+# Current handoff — v0.1.44
 Updated 2026-12-09. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
@@ -9,6 +9,8 @@ v0.1.41 adds PC battlefield LMB tap/hold load and RMB missile, using mouse event
 v0.1.42 fixes desktop Space activating focused HUD buttons (including switching back to Playground): active-game Space transforms; restore canvas focus after reset/mode change, LAB close and battlefield mouse actions. Preserve native keyboard behavior inside settings/upgrade/end overlays. Browser regression added to visual review. No balance changes.
 
 v0.1.43 fixes clipped landscape match-end controls: bounded result card, fixed header/footer and independently scrollable stats/builds, safe insets and reset scroll. No gameplay changes. Producer proposes functional sites (e.g. repair stations) and battlefield layout changes; design discussion only, preserve current three economic posts until reviewed.
+
+v0.1.44 introduces the producer-approved generated 2D icon atlases, mobile-only icon presentation for actions, unit cards and status, dynamic cooldown/count/state indicators and accessible labels. Existing 3D art and controls remain unchanged. No balance/map changes. Next visual gate is mobile readability and touch comfort; functional sites/repair stations remain a design proposal.
 
 ## Next gate
 Full match playtest; compare early lead, contested posts, time to HQ damage and ground losses. No proof that first-shot ordering caused observed results; if excessive early advantage persists, investigate actual reinforcement transit time, HQ defense and lane concentration. Avoid artificial comeback income. Device acceptance pending.

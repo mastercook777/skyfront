@@ -94,3 +94,105 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102
 #matchStats>div{min-width:0;overflow-wrap:anywhere}
 @media(max-height:450px){#matchEnd>.resultCard{padding:6px 10px;gap:4px}#matchEnd .resultHeader>small{font-size:9px}#matchEnd h2{font-size:22px;line-height:1.05;margin:3px}#matchSummary{margin:3px 0;line-height:1.15}#matchEnd .resultActions{padding-top:4px}#matchEnd .resultActions button{min-height:44px;font-size:12px}#matchStats{margin:4px 0;gap:4px}#matchStats>div{padding:4px 2px}#matchBuild>div{margin:3px 0}}
 @media(max-width:420px){#matchStats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* 044: generated mobile pictograms, two transparent 4x3 WebP atlases.
+   Keep the existing button hit zones; all cooldowns and states remain live DOM. */
+.hudIcon{display:none;flex:none;aspect-ratio:1;background-repeat:no-repeat;background-size:400% 300%;pointer-events:none}
+.mobileBadge{display:none}
+.icon-transform{background-image:url('/ui/actions.webp');background-position:0% 0%}
+.icon-missile{background-image:url('/ui/actions.webp');background-position:33.333333333333336% 0%}
+.icon-load{background-image:url('/ui/actions.webp');background-position:66.66666666666667% 0%}
+.icon-drop{background-image:url('/ui/actions.webp');background-position:100% 0%}
+.icon-skill{background-image:url('/ui/actions.webp');background-position:0% 50%}
+.icon-map{background-image:url('/ui/actions.webp');background-position:33.333333333333336% 50%}
+.icon-reset{background-image:url('/ui/actions.webp');background-position:66.66666666666667% 50%}
+.icon-lab{background-image:url('/ui/actions.webp');background-position:100% 50%}
+.icon-sound{background-image:url('/ui/actions.webp');background-position:0% 100%}
+.icon-target{background-image:url('/ui/actions.webp');background-position:33.333333333333336% 100%}
+.icon-flight{background-image:url('/ui/actions.webp');background-position:66.66666666666667% 100%}
+.icon-land{background-image:url('/ui/actions.webp');background-position:100% 100%}
+.icon-infantry{background-image:url('/ui/units.webp');background-position:0% 0%}
+.icon-tank{background-image:url('/ui/units.webp');background-position:33.333333333333336% 0%}
+.icon-artillery{background-image:url('/ui/units.webp');background-position:66.66666666666667% 0%}
+.icon-aa{background-image:url('/ui/units.webp');background-position:100% 0%}
+.icon-repair{background-image:url('/ui/units.webp');background-position:0% 50%}
+.icon-hero{background-image:url('/ui/units.webp');background-position:33.333333333333336% 50%}
+.icon-hq{background-image:url('/ui/units.webp');background-position:66.66666666666667% 50%}
+.icon-outpost{background-image:url('/ui/units.webp');background-position:100% 50%}
+.icon-health{background-image:url('/ui/units.webp');background-position:0% 100%}
+.icon-level{background-image:url('/ui/units.webp');background-position:33.333333333333336% 100%}
+.icon-cargo{background-image:url('/ui/units.webp');background-position:66.66666666666667% 100%}
+.icon-alert{background-image:url('/ui/units.webp');background-position:100% 100%}
+.touch-layout .hudIcon{display:inline-block}
+.touch-layout .legacyGlyph{display:none}
+.touch-layout #topTools{gap:5px}
+.touch-layout #topTools button:not(#startBattle){display:grid;place-items:center;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;background:transparent;border:0;box-shadow:none}
+.touch-layout #topTools button:not(#startBattle) .hudIcon{width:37px;height:37px}
+.touch-layout #topTools button:not(#startBattle) small,.touch-layout #lab .legacyLabel{display:none}
+.touch-layout #topTools button[aria-pressed=true] .hudIcon,.touch-layout #lab[aria-expanded=true] .hudIcon{filter:brightness(1.23) drop-shadow(0 0 3px #8ef4ec)}
+.touch-layout #startBattle{min-width:74px;min-height:40px;border:1px solid #93ded078;background:linear-gradient(160deg,#306b70e8,#173c45e8);border-radius:7px;font-size:10px;padding:4px 7px}
+.touch-layout #startBattle .hudIcon{width:23px;height:23px;vertical-align:middle;margin:0 2px 0 0}
+.touch-layout #startBattle .legacyGlyph{display:none}
+.touch-layout #minimap{top:calc(var(--top) + 46px);background:#102832b8;border:1px solid #6cbcb650;border-radius:7px}
+.touch-layout .actions{gap:5px}
+.touch-layout:not(.practice) .actions{grid-template-rows:repeat(2,50px) 58px}
+.touch-layout .actions button{position:relative;display:grid;place-items:center;background:none!important;border:0!important;box-shadow:none;padding:0;border-radius:8px;overflow:visible}
+.touch-layout .actions button .hudIcon{width:100%;height:100%;max-width:62px;max-height:62px}
+.touch-layout:not(.practice) .actions button{min-height:50px;height:50px}
+.touch-layout:not(.practice) #transform{width:100%;height:58px;justify-self:center}
+.touch-layout #transform .hudIcon{width:58px;height:58px;max-width:none;max-height:none}
+.touch-layout .actions button:active:not(:disabled) .hudIcon,.touch-layout #load[aria-pressed=true] .hudIcon{filter:brightness(1.3) drop-shadow(0 0 5px #6ce8bf)}
+.touch-layout .actions button:disabled{opacity:1!important}
+.touch-layout .actions button:disabled .hudIcon{filter:grayscale(.85) brightness(.56);opacity:.78}
+.touch-layout .actions button small{display:none}
+.touch-layout .actions button .mobileBadge{position:absolute;right:0;bottom:0;display:block;font:800 11px/1.1 system-ui,sans-serif;color:#fff2c8;background:#132d37ee;border:1px solid #a8c2c688;border-radius:5px;padding:2px 4px;min-width:20px;text-align:center;pointer-events:none;font-variant-numeric:tabular-nums}
+.touch-layout .actions button .mobileBadge:empty{display:none}
+.touch-layout .actions button[hidden]{display:none!important}
+.touch-layout #skillIcon .hudIcon{width:48px;height:48px}
+.touch-layout #skillIcon{display:grid;place-items:center;width:100%;height:100%}
+.touch-layout #heroHud{background:linear-gradient(140deg,#123039db,#14282c9c);border:1px solid #8ccac34f;border-radius:8px;padding:5px;gap:3px 4px}
+.touch-layout .heroHead{display:flex;align-items:center;gap:5px;justify-content:flex-start}
+.touch-layout .heroHead .hudIcon{width:31px;height:31px}
+.touch-layout .heroHead strong{display:none}
+.touch-layout .heroHead b{font-size:15px!important;margin-left:0;color:#ffe2a1}
+.touch-layout #mobileMode{font-size:0;display:flex;align-items:center;gap:3px}
+.touch-layout #mobileMode .hudIcon{width:17px;height:17px}
+.touch-layout #mobileHp{display:flex;align-items:center;justify-content:flex-end;gap:3px;font-size:10px}
+.touch-layout #mobileHp .hudIcon{width:15px;height:15px}
+.touch-layout #heroXpText{font-size:9px}
+.touch-layout #heroHud button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:32px;padding:3px;background:#1f424c99;border:1px solid #77b5b45c;border-radius:6px}
+.touch-layout #heroHud button .hudIcon{width:25px;height:25px}
+.touch-layout #heroHud button .legacyLabel{display:none}
+.touch-layout #heroHud #upgrade:disabled{display:none}
+.touch-layout #heroHud #heroBuild[hidden]{display:none}
+.touch-layout #heroHud #heroBuild .mobileBadge{display:inline;font-size:13px}
+.touch-layout #armyHud{padding:4px 5px;background:linear-gradient(180deg,#142f36a6,#11252cdd);border:1px solid #75b8ad40;border-radius:8px;gap:3px}
+.touch-layout .armyHeader{font-variant-numeric:tabular-nums;gap:6px}
+.touch-layout #armyDetails{background:transparent;border:0;min-height:28px;padding:0 3px}
+.touch-layout #armyDetails .hudIcon{width:24px;height:24px}
+.touch-layout #armyDetails .legacyLabel{display:none}
+.touch-layout #cargoCount{display:flex;align-items:center;gap:3px;font-size:11px}
+.touch-layout #cargoCount .hudIcon{width:23px;height:23px}
+.touch-layout #cargoCount .legacyLabel{display:none}
+.touch-layout #cargoCount .mobileBadge{display:inline}
+.touch-layout #cards{gap:3px}
+.touch-layout #cards .unitCard{position:relative;display:grid;place-items:center;grid-template-columns:1fr;grid-template-rows:1fr;min-height:48px;height:48px;padding:0;border:0;background:transparent;box-shadow:none;border-radius:6px}
+.touch-layout #cards .unitCard .hudIcon{width:100%;height:100%;max-width:48px;max-height:48px}
+.touch-layout #cards .unitCard strong,.touch-layout #cards .unitCard small,.touch-layout #cards .unitCard b{display:none}
+.touch-layout #cards .unitCard .unitCount{position:absolute;right:0;bottom:1px;border:1px solid #abc8c688;background:#132832ef;border-radius:4px;padding:1px 3px;min-width:16px;text-align:center;color:#e8f5f0;font-size:11px;font-weight:800}
+.touch-layout #cards .unitCard[aria-pressed=true] .hudIcon{filter:drop-shadow(0 0 2px #62d9b680)}
+.touch-layout #cards .unitCard[aria-pressed=false] .hudIcon{filter:grayscale(1) brightness(.58)}
+.touch-layout #cards .unitCard::before{content:'';display:block;position:absolute;left:3px;bottom:3px;top:auto;right:auto;width:6px;height:6px;border-radius:50%;background:#65787b;border:1px solid #adbfbd;z-index:1}
+.touch-layout #cards .unitCard[aria-pressed=true]::before{background:#98efbb;border-color:#d2ffe0;box-shadow:0 0 5px #73e7af}
+.touch-layout #cards .unitCard[data-queued]:not([data-queued=""])::after{top:2px;left:auto;right:1px;background:#1b2c31e8;border-radius:3px;padding:1px 2px;font-size:9px}
+.touch-layout #frontline{background:linear-gradient(180deg,#162c35d9,#142d3488);border-radius:7px;padding:4px}
+.touch-layout #frontline>span,.touch-layout #rivalStatus,.touch-layout #frontMessage{display:none}
+.touch-layout #matchHud>span{display:flex;align-items:center;justify-content:center;gap:2px}
+.touch-layout #matchHud>span .hudIcon{width:17px;height:17px}
+.touch-layout #matchHud>span .legacyLabel{display:none}
+.touch-layout #postHud .postChip{min-height:26px;padding:3px 2px 5px;gap:2px}
+.touch-layout #postHud .postChip b{font-size:11px}
+.touch-layout #postHud .postChip span{font-size:8px}
+.touch-layout #stick{background:radial-gradient(circle,#15343a66 0%,#18363f44 50%,#95d5d328 100%);border:1px solid #a4d3ce77;box-shadow:inset 0 0 0 5px #132d3940}
+.touch-layout #knob{background:radial-gradient(circle at 35% 30%,#d1e9e9c9,#719da4ba);border:1px solid #d3f7ef99;box-shadow:0 2px 8px #102a3788}
+@media(max-height:300px){.touch-layout:not(.practice) .actions{grid-template-rows:repeat(2,44px) 50px}.touch-layout:not(.practice) .actions button{height:44px;min-height:44px}.touch-layout:not(.practice) #transform{height:50px}.touch-layout #transform .hudIcon{width:50px;height:50px}.touch-layout #skillIcon .hudIcon{width:44px;height:44px}.touch-layout #cards .unitCard{height:44px;min-height:44px}.touch-layout #heroHud .heroHead .hudIcon{width:25px;height:25px}.touch-layout #heroHud button{min-height:28px}.touch-layout #heroHud button .hudIcon{width:20px;height:20px}}
