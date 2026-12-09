@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.36 — Battlefield Polish
+- Both Vanguard rigs emit low, surface-colored dust at distance-driven foot contacts, larger landing plumes, no ordinary ground exhaust. Grass bends locally under footsteps, vehicles, blast impulses and player low-altitude jet wash; seeded instanced tapered grass patches, irregular layered tree crowns and subtler ground patches. Local disturbance budget 160 tufts, shared cloud cap 72.
+- Destroyed ground vehicles leave stylized charred nonblocking wrecks, capped at 32 with 90s lifetime; clear with reset. No combat, navigation, economy, camera or UI balance changes. Actual visual/mobile FPS acceptance pending.
+
 ## v0.1.35 — Missile Barrage
 - Vanguard locks 3 targets at base (2 missiles each), 4 after Expanded Missile Rack (3 each). Both sides share the same profile. Damage remains 9 per missile, reload 6s/4s; HUD shows ready lock/payload count. No other balance changes.
 
