@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {groupGoal,groupSpeed,openingDelay} from './formation';
 import {createUnitModel,disposeUnit,unitMuzzle,unitWeapon,updateUnitVisual,aimUnit} from './unit-art';
 import {createUnitHealth} from './unit-health';
 import {createSupplyPad} from './facilities';
@@ -75,7 +76,7 @@ export class Army {
  }
  private addUnit(card:Card,root:T.Group,lane:number,goalX:number,fall:number,shield:boolean){
   const bar=createUnitHealth(root,card.id);this.scene.add(root);
-  this.units.push({card,root,hp:card.hp,cd:.4,lane,goalX,goalZ:lane,heading:Math.PI/2,bar,fall,nav:navigator(),shield:shield?25:0,shieldTime:shield?5:0});
+  this.units.push({card,root,hp:card.hp,cd:openingDelay(this.units.length),lane,goalX,goalZ:lane,heading:Math.PI/2,bar,fall,nav:navigator(),shield:shield?25:0,shieldTime:shield?5:0});
  }
  reinforceAt(x:number,z:number){if(this.total>=this.unitCap||!walkable(x,z))return false;const root=model(deck[0]);root.position.set(x,0,z);this.addUnit(deck[0],root,laneFor(z),4,0,false);return true;}
  update(dt:number,x:number,z:number,flight:boolean,combat:Combat,territory:Territory,speed=0,input=0,aura=false,match?:Match){
@@ -111,12 +112,13 @@ export class Army {
     continue;
    }
    if(match&&u.card.damage>0&&Math.hypot(p.x-HQ_X,p.z)<u.card.range+3){const aim=new T.Vector3(HQ_X,2,0);aimUnit(u.root,aim);if(u.cd===0){u.cd=u.card.interval;combat.shot(unitMuzzle(u.root,aim),aim,false,unitWeapon(u.card.id));match.damage('orange',u.card.damage);}continue;}
+   const formation=groupGoal(u,this.units,1,tx,tz,territory.owner(u.lane)==='blue',walkable);tx=formation.x;tz=formation.z;
    // Route west-bank units to a bridge before advancing east.
    const wp=waypoint(u.nav,p.x,p.z,tx,tz,dt);if(!wp)continue;tx=wp.x;tz=wp.z;
    // Local spacing prevents a stack of overlapping deployed units.
    let dx=tx-p.x,dz=tz-p.z,len=Math.hypot(dx,dz);if(len<.2)continue;
    for(const a of this.units){if(a===u||a.hp<=0)continue;const ax=p.x-a.root.position.x,az=p.z-a.root.position.z,d=Math.hypot(ax,az);if(d>.05&&d<1.5){dx+=ax/d*(1.5-d)*.45;dz+=az/d*(1.5-d)*.45;}}
-   len=Math.hypot(dx,dz);if(len>.01){const v=Math.min(len,u.card.speed*dt);const next=safeStep(p.x,p.z,dx/len*v,dz/len*v);const mx=next.x-p.x,mz=next.z-p.z;p.x=next.x;p.z=next.z;if(Math.hypot(mx,mz)>.001){const heading=Math.atan2(mx,mz);u.heading+=Math.atan2(Math.sin(heading-u.heading),Math.cos(heading-u.heading))*(1-Math.exp(-10*dt));u.root.rotation.y=u.heading;}}
+   len=Math.hypot(dx,dz);if(len>.01){const v=Math.min(len,groupSpeed(u,this.units,1)*dt);const next=safeStep(p.x,p.z,dx/len*v,dz/len*v);const mx=next.x-p.x,mz=next.z-p.z;p.x=next.x;p.z=next.z;if(Math.hypot(mx,mz)>.001){const heading=Math.atan2(mx,mz);u.heading+=Math.atan2(Math.sin(heading-u.heading),Math.cos(heading-u.heading))*(1-Math.exp(-10*dt));u.root.rotation.y=u.heading;}}
   }finally{updateUnitVisual(u.root,dt,u.fall===0);}}
   this.units=this.units.filter(u=>{if(u.hp>0)return true;combat.blast(u.root.position,true);this.scene.remove(u.root);dispose(u.root);return false;});
  }
