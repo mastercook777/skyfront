@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {START_CREDITS,STOCK_LIMIT,ROLE_STOCK_LIMIT,incomeFor,hqRepairZone,LOAD_SECONDS,tickProduction} from './operations';
+import {START_CREDITS,STOCK_LIMIT,ROLE_STOCK_LIMIT,incomeFor,hqRepairZone,LOAD_SECONDS,tickProduction,balancedChoice,ROLE_WEIGHT} from './operations';
 import {battleAudio,transformationCues} from './audio';
 import {selectWeapon} from './weapons';
 import {openSpawn} from './frontline';
@@ -29,10 +29,10 @@ export class Rival{
  private produce(dt:number,territory:Territory,combat:Combat,elapsed:number,friends:Soldier[]){
   this.credits=Math.min(999,this.credits+incomeFor(territory.orange)*dt);
   const bays=warPhase(elapsed).bays;this.ready.push(...tickProduction(this.queue,dt,bays));
-  const order=[deck[0],deck[1],deck[0],deck[1],deck[2],deck[3],deck[4]];
-  for(let slot=0;slot<bays&&this.queue.length<bays&&this.total(combat)<combat.unitCap&&this.ready.length+this.queue.length<STOCK_LIMIT;slot++){for(let i=0;i<order.length;i++){const n=(this.cursor+i)%order.length,c=order[n];if(this.stock(c)+this.queue.filter(q=>q.card.id===c.id).length>=ROLE_STOCK_LIMIT-1)continue;if(this.credits>=c.cost){this.credits-=c.cost;this.queue.push({card:c,remaining:c.time});this.cursor=(n+1)%order.length;break;}}}
+  const fieldCount=(c:Card)=>combat.enemies.filter(u=>u.hp>0&&u.card.id===c.id).length;
+  for(let slot=0;slot<bays&&this.queue.length<bays&&this.total(combat)<combat.unitCap&&this.ready.length+this.queue.length<STOCK_LIMIT;slot++){const c=balancedChoice(deck.filter(c=>this.stock(c)+this.queue.filter(q=>q.card.id===c.id).length<ROLE_STOCK_LIMIT-1),c=>fieldCount(c)+this.stock(c)+this.queue.filter(q=>q.card.id===c.id).length+this.cargo.filter(q=>q.id===c.id).length);if(!c||this.credits<c.cost)break;this.credits-=c.cost;this.queue.push({card:c,remaining:c.time});}
   this.dispatchClock=Math.max(0,this.dispatchClock-dt);if(this.dispatchClock>0)return;
-  for(const c of deck){if(!dispatchable(this.stock(c),true)||this.dock?.card===c.id&&this.load>0)continue;const post=selectPost(territory.posts,'orange',combat.enemies,c,friends),pad=dispatchPoint(c,'orange',territory,post.z),pos=pad&&openSpawn(pad,[...combat.enemies,...friends],walkable);if(pos&&combat.spawnUnit(c,pos.x,pos.z,post.z)){this.ready.splice(this.ready.findIndex(q=>q.id===c.id),1);this.dispatchClock=warPhase(elapsed).dispatch;combat.fx.pulse(new T.Vector3(pos.x,0,pos.z),0xffa858,2.5);break;}}
+  for(const c of [...deck].sort((a,b)=>fieldCount(a)/ROLE_WEIGHT[a.id]-fieldCount(b)/ROLE_WEIGHT[b.id])){if(!dispatchable(this.stock(c),true)||this.dock?.card===c.id&&this.load>0)continue;const post=selectPost(territory.posts,'orange',combat.enemies,c,friends),pad=dispatchPoint(c,'orange',territory,post.z),pos=pad&&openSpawn(pad,[...combat.enemies,...friends],walkable);if(pos&&combat.spawnUnit(c,pos.x,pos.z,post.z)){this.ready.splice(this.ready.findIndex(q=>q.id===c.id),1);this.dispatchClock=warPhase(elapsed).dispatch;combat.fx.pulse(new T.Vector3(pos.x,0,pos.z),0xffa858,2.5);break;}}
  }
  private move(dt:number,tx:number,tz:number){
   const p=this.root.position;let target={x:tx,z:tz};if(this.ground){const wp=waypoint(this.nav,p.x,p.z,tx,tz,dt);if(!wp)return;target=wp;}
