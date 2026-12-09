@@ -9,6 +9,7 @@ try{
  browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const page=await browser.newPage({viewport:{width:1120,height:640},deviceScaleFactor:1});page.on('pageerror',e=>console.error(e.message));
  await page.goto('http://127.0.0.1:4173/');
+ await page.locator('#lab').click();await page.locator('#armyLineup').click();await page.waitForFunction(()=>document.querySelector('#practiceNotice')?.textContent?.startsWith('ARMY LINEUP'),{},{timeout:10000});await page.waitForTimeout(600);mkdirSync('visual-review',{recursive:true});const lineup=await page.screenshot({path:'visual-review/army-lineup.jpg',type:'jpeg',quality:82});console.log('SKYFRONT_IMAGE_army-lineup='+lineup.toString('base64'));console.log('SKYFRONT_ARMY_LINEUP_PASSED');
  await page.locator('#lab').click();await page.locator('#clear').click();await page.locator('#inspectAngle').selectOption('front');await page.locator('#inspectMech').check();
  await page.locator('#transform').evaluate(el=>el.click());await page.waitForTimeout(2400);await page.waitForFunction(()=>document.querySelector('#practiceMode')?.textContent==='MECH',{},{timeout:15000});
  mkdirSync('visual-review',{recursive:true});

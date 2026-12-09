@@ -6,3 +6,5 @@ All new visual assets follow art-direction.md: military engineering, readable si
 
 ## Current quality convergence
 Producer accepts Vanguard v0.1.20 as an interim benchmark and pauses standalone chassis polish. Bring ordinary army models, infrastructure, terrain, unit movement/weapon FX, and battle feedback toward the same cohesive procedural real-robot quality. Proposed order: readable five-role army silhouettes and movement/attacks; HQ/outposts and terrain hierarchy; coordinated groups and battle readability; flight/airlift feedback and sound. Review in full matches, normal phone camera and desktop; don't blindly increase counts or change core logistics. This is a priority proposal, not final visual approval or implemented features.
+
+First convergence pass v0.1.21: five ordinary army rigs rebuilt with coherent military silhouettes, subdued armor and blue/orange team identity; retain Vanguard as benchmark. Inspect actual lineup and live match. Next infrastructure/terrain and formation/wave legibility; no increase in combat counts this pass.

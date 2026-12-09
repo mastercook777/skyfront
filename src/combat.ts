@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {BattleFX,type Weapon} from './fx';
+import {disposeUnit,unitMuzzle,unitWeapon,unitBarHeight,updateUnitVisual,aimUnit} from './unit-art';
 import {Melee} from './melee';
 import {Equipment} from './equipment';
 import {deck,model,type Card} from './army';
@@ -20,10 +21,10 @@ export class Combat {
   if(this.enemies.length>=this.unitCap)return false;
   const root=model(card,true);root.position.set(x,fall,z);root.rotation.y=-Math.PI/2;
   const background=new T.Mesh(barGeo,barBg),bar=new T.Mesh(barGeo,barFg);
-  background.scale.x=2.2;background.position.set(0,2.2,0);bar.scale.x=2.1;bar.position.set(0,2.25,0);root.add(background,bar);
+  background.scale.x=2.2;background.position.set(0,unitBarHeight(card.id),0);bar.scale.x=2.1;bar.position.set(0,unitBarHeight(card.id)+.05,0);root.add(background,bar);
   const e:Enemy={root,card,hp:card.hp,fall,shield:shield?25:0,shieldTime:shield?5:0,homeX:goalX,homeZ:lane,phase:0,lane,assault:false,cd:.4,bar,heading:-Math.PI/2,nav:navigator()};this.enemies.push(e);this.scene.add(root);return true;
  }
- remove(e:Enemy){this.scene.remove(e.root);e.root.traverse(o=>{if(o instanceof T.Mesh&&o.geometry!==barGeo)o.geometry.dispose()});}
+ remove(e:Enemy){this.scene.remove(e.root);disposeUnit(e.root,barGeo);}
  clear(){for(const e of this.enemies)this.remove(e);this.enemies=[];this.fx.clear();this.melee.reset();this.heroShots=[];this.heroAim=null;}
  reset(){this.clear();this.equipment.reset();this.unitCap=24;this.hp=100;this.maxHp=100;this.kills=0;this.rivalKills=0;this.cd=0;this.hit=0;this.blueDefense=this.orangeDefense=0;}
  nearest(x:number,z:number,range:number,air=false):Enemy|Rival|null{
@@ -44,11 +45,11 @@ export class Combat {
   const meleeBusy=this.melee.update(dt,ground&&this.hp>0,x,z,target?meleeTarget(target):null,this.cd===0&&this.equipment.ready('saber'),(angle,hit)=>this.fx.slash(x,z,angle,false,hit),()=>[...this.enemies,...(this.rival?[this.rival]:[])].map(meleeTarget),(point,secondary)=>this.fx.saberHit(point.x,point.z,false,secondary));
   if(target&&this.cd===0&&!meleeBusy&&this.equipment.ready('rifle')&&!close){this.cd=.24;const p=target.root.position.clone().add(new T.Vector3(0,1,0));const angle=Math.atan2(p.x-x,p.z-z),dx=Math.cos(angle)*.95,dz=-Math.sin(angle)*.95,penetrate=pierce&&'card' in target&&target.card.id==='tank',power=damage*(penetrate?1.3:1);this.heroAim=p;this.heroShots.push({target:p,weapon:penetrate?'pierce':'bullet',secondary:false});this.damageEnemy(target,power);if(twin){this.heroShots.push({target:p,weapon:penetrate?'pierce':'bullet',secondary:true});this.damageEnemy(target,power*.6);}}
   if(!meleeBusy&&!target&&hq&&match&&this.cd===0&&this.equipment.ready('rifle')){this.cd=.24;this.heroAim=new T.Vector3(HQ_X,2,0);this.heroShots.push({target:this.heroAim,weapon:'bullet',secondary:false});match.damage('orange',damage*(twin?1.6:1)*.65);}
-  if(training){for(const e of this.enemies)e.bar.scale.x=2.1*Math.max(0,e.hp/e.card.hp);this.fx.update(dt);return target&&target.hp>0?target:null;}
-  for(const e of this.enemies){
+  if(training){for(const e of this.enemies){e.bar.scale.x=2.1*Math.max(0,e.hp/e.card.hp);updateUnitVisual(e.root,dt,e.fall===0);}this.fx.update(dt);return target&&target.hp>0?target:null;}
+  for(const e of this.enemies){try{
    e.phase+=dt*.45;e.fall=Math.max(0,e.fall-dt*12);e.root.position.y=e.fall;e.shieldTime=Math.max(0,e.shieldTime-dt);if(!e.shieldTime)e.shield=0;if(e.fall>0)continue;const p=e.root.position,d=Math.hypot(x-p.x,z-p.z);const range=e.card.range;const canHitHero=ground||e.card.id==='aa';
    if(territory?.owner(e.lane)==='orange'){e.homeX=-HQ_X+6;e.homeZ=0;}else{e.homeX=POST_X+3.8;e.homeZ=e.lane;}
-   if(e.card.id==='repair'){const a=this.enemies.find(a=>a!==e&&a.hp<a.card.hp&&a.hp>0&&Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<range);if(a){e.cd=Math.max(0,e.cd-dt);if(!e.cd){a.hp=Math.min(a.card.hp,a.hp+8);e.cd=e.card.interval;}continue;}}
+   if(e.card.id==='repair'){const a=this.enemies.find(a=>a!==e&&a.hp<a.card.hp&&a.hp>0&&Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<range);if(a){const aim=a.root.position.clone().add(new T.Vector3(0,1,0));aimUnit(e.root,aim);e.cd=Math.max(0,e.cd-dt);if(!e.cd){a.hp=Math.min(a.card.hp,a.hp+8);e.cd=e.card.interval;this.shot(unitMuzzle(e.root,aim),aim,true,'repair');}continue;}}
    let victim:Soldier|undefined;let closest=canHitHero&&this.hp>0?d:Infinity;
    for(const a of friends){if(a.hp<=0||a.fall>0)continue;const dist=Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z);if(dist<closest){closest=dist;victim=a;}}
    const baseTarget=!!match&&e.card.damage>0&&Math.hypot(p.x+HQ_X,p.z)<range+3&&closest>=range;const engaging=e.card.damage>0&&(closest<range||baseTarget),aimX=baseTarget?-HQ_X:victim?victim.root.position.x:x,aimZ=baseTarget?0:victim?victim.root.position.z:z;
@@ -59,9 +60,9 @@ export class Combat {
    const heading=engaging?Math.atan2(aimX-p.x,aimZ-p.z):Math.atan2(dx,dz);
    e.heading+=Math.atan2(Math.sin(heading-e.heading),Math.cos(heading-e.heading))*(1-Math.exp(-6*dt));e.root.rotation.y=e.heading;
    e.bar.scale.x=2.1*Math.max(0,e.hp/e.card.hp);
-   e.cd=Math.max(0,e.cd-dt);
-   if(engaging&&e.cd===0){e.cd=e.card.interval/(this.rival?.hero.has('aura')&&Math.hypot(p.x-this.rival.root.position.x,p.z-this.rival.root.position.z)<12?1.15:1);this.shot(p.clone().add(new T.Vector3(0,1.3,0)),new T.Vector3(aimX,!victim&&!baseTarget&&!ground?5:1.7,aimZ),true,e.card.id==='artillery'?'artillery':e.card.id==='tank'?'shell':'bullet');if(baseTarget){match?.damage('blue',e.card.damage);}else if(victim){const absorb=Math.min(victim.shield,e.card.damage);victim.shield-=absorb;victim.hp=Math.max(0,victim.hp-(e.card.damage-absorb));}else{this.hp=Math.max(0,this.hp-e.card.damage*(e.card.id==='aa'&&!ground?2:1));this.hit=.18;}}
-  }
+   e.cd=Math.max(0,e.cd-dt);const aim=new T.Vector3(aimX,!victim&&!baseTarget&&!ground?5:1.7,aimZ);if(engaging)aimUnit(e.root,aim);
+   if(engaging&&e.cd===0){e.cd=e.card.interval/(this.rival?.hero.has('aura')&&Math.hypot(p.x-this.rival.root.position.x,p.z-this.rival.root.position.z)<12?1.15:1);this.shot(unitMuzzle(e.root,aim),aim,true,unitWeapon(e.card.id));if(baseTarget){match?.damage('blue',e.card.damage);}else if(victim){const absorb=Math.min(victim.shield,e.card.damage);victim.shield-=absorb;victim.hp=Math.max(0,victim.hp-(e.card.damage-absorb));}else{this.hp=Math.max(0,this.hp-e.card.damage*(e.card.id==='aa'&&!ground?2:1));this.hit=.18;}}
+  }finally{updateUnitVisual(e.root,dt,e.fall===0);}}
   // Both HQs defend themselves against nearby ground threats.
   if(match){
    this.blueDefense=Math.max(0,this.blueDefense-dt);this.orangeDefense=Math.max(0,this.orangeDefense-dt);

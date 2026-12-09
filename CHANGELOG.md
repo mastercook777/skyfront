@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.21 — Army Rebuild
+- Start game-wide quality convergence; leave accepted Vanguard unchanged. Replace five placeholder army models with original procedural infantry pair, tracked MBT, long-barrel artillery, twin anti-air launcher and repair vehicle. Coherent chamfered hulls, team-color armor, role-specific details, cached geometry and rigid material batching for all combat, cargo and stock displays. Shared movement presentation, actual muzzle origins, independent turret/elevation, recoil, AA projectile and repair feedback for both teams. Unit stats, production, capture, AI and dispatch unchanged. Playground LAB five-role lineup and real-browser capture, rig/geometry tests; physical phone performance and full-match feel pending.
+
 ## v0.1.20 — Armed Locomotion
 - Producer accepts most of Saber Impact but armed gait freezes arms and saber guard is too deliberately spread. Layer held rifle/saber offsets over phase-driven contralateral arm motion; larger free-arm swing and restrained carrying-arm swing through walk/run and aiming. Preserve existing foot phase, stride and body counter-rotation. Add bounded acceleration/deceleration and turn accents from actual rig heading; settle at rest, reset in flight. Narrow relaxed forward/down saber guard with moving guard endpoints for slash recovery and neutral wrist roll. No damage, range, movement speed, swap timing, geometry or exhaust changes. Unit rig clearance/attachment tests and real-browser run/stop captures for both held weapons; visual quality remains producer gate.
 

@@ -4,7 +4,7 @@ Read AGENTS.md + CURRENT.md + this index at session start. Open only the matchin
 | Topic | Read | Source |
 |---|---|---|
 | Stable product direction | PROTOTYPE.md | CURRENT.md |
-| Army, economy, logistics, capture | modules/army.md | src/army.ts, logistics.ts, territory.ts, map.ts |
+| Army, economy, logistics, capture | modules/army.md | src/army.ts, unit-art.ts, logistics.ts, territory.ts, map.ts |
 | Hero progression, combat rules, VFX | modules/combat.md | src/hero.ts, combat.ts, melee.ts, fx.ts, war.ts |
 | Rival AI and match | modules/match-ai.md | src/rival.ts, match.ts, awareness.ts |
 | Touch, UI, camera / playground | modules/mobile.md | src/main.ts, playground.ts, style.css, sim.ts |
