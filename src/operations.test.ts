@@ -1,0 +1,8 @@
+import {describe,it,expect} from 'vitest';
+import {advanceDock,inDock,stableDock,hqRepairZone,incomeFor,tickProduction,LOAD_SECONDS} from './operations';
+describe('warfront operations',()=>{
+ it('retains partial loading during short movement, resumes and completes',()=>{let s=advanceDock({progress:0,pause:0},LOAD_SECONDS/2,true,true);expect(s.progress).toBeCloseTo(.5);s=advanceDock(s,.4,true,false);expect(s.progress).toBeCloseTo(.5);s=advanceDock(s,LOAD_SECONDS/2,true,true);expect(s.progress).toBe(1);expect(s.pause).toBe(0);});
+ it('decays after grace, resets outside eligible pad, and uses hysteresis',()=>{const p={x:0,z:0};expect(inDock(3.8,0,p)).toBe(false);expect(inDock(3.8,0,p,true)).toBe(true);expect(inDock(4.3,0,p,true)).toBe(false);expect(stableDock(6,.4)).toBe(true);expect(stableDock(9,.1)).toBe(false);expect(advanceDock({progress:.8,pause:.7},.2,true,false).progress).toBeLessThan(.8);expect(advanceDock({progress:.8,pause:0},.01,false,true).progress).toBe(0);});
+ it('heals across the friendly HQ service area without a pad and mirrors sides',()=>{expect(hqRepairZone(-41,9)).toBe(true);expect(hqRepairZone(-50,-10)).toBe(true);expect(hqRepairZone(41,9,-1)).toBe(true);expect(hqRepairZone(41,9)).toBe(false);expect(hqRepairZone(-36,0)).toBe(false);});
+ it('runs parallel paid jobs without completing queued jobs prematurely',()=>{const q=[{card:'inf',remaining:1},{card:'tank',remaining:2},{card:'art',remaining:3}];expect(tickProduction(q,1,2)).toEqual(['inf']);expect(q.map(j=>j.remaining)).toEqual([1,3]);expect(tickProduction(q,1,2)).toEqual(['tank']);expect(q[0].remaining).toBe(2);expect(incomeFor(0)).toBe(15);expect(incomeFor(3)).toBe(30);});
+});
