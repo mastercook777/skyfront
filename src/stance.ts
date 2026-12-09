@@ -37,13 +37,25 @@ export function recoilPose(cooldown:number){
  const age=Math.max(0,.24-cooldown);
  return cooldown>0?Math.exp(-age*27):0;
 }
-// Open lowered guard, based on the supplied one-handed weapon reference.
-export function saberGuardPose(stride=0,phase=0){
- const sway=Math.sin(phase-.18)*stride;
- return {yaw:0,pitch:-.20-.22*stride+.06*sway,twist:-.16,elbow:-.28-.18*stride,roll:.43,bladeYaw:1.24,bladeY:-.55,hipShift:.055,hipTwist:.06,lean:-.035,offPitch:-.12-.15*stride,offRoll:-.29,offElbow:-.38};
+// Equipment adds offsets to the accepted contralateral gait, never freezes it.
+export function rifleCarryPose(phase:number,stride:number){
+ const run=gaitProfile(stride).run,motion=smooth(stride/.28);
+ const a=armPose(phase,stride,run,1),neutral=armPose(0,0,0,1);
+ return {pitch:-.32-.11*run+(a.pitch-neutral.pitch)*.46*motion,yaw:.035+(a.yaw-neutral.yaw)*.60*motion,roll:mix(.18,.13,run),
+  elbow:-.46-.12*run+(a.elbow-neutral.elbow)*.43*motion,wrist:-.075+a.wrist*.38*motion};
 }
-export function slashPose(t:number){
- const guard=saberGuardPose();
+// Lowered guard: relaxed shoulder, saber forward/down beside the leg.
+export function saberGuardPose(stride=0,phase=0){
+ const run=gaitProfile(stride).run,motion=smooth(stride/.28);
+ const a=armPose(phase,stride,run,1),neutral=armPose(0,0,0,1),off=armPose(phase,stride,run,-1);
+ const swing=(a.pitch-neutral.pitch)*motion;
+ return {yaw:(a.yaw-neutral.yaw)*.4*motion,pitch:-.15-.08*run+.62*swing,twist:-.10,elbow:-.27-.12*run+(a.elbow-neutral.elbow)*.55*motion,roll:mix(.22,.16,run),
+  bladeYaw:.49+.075*Math.sin(phase-.30)*motion,bladeY:-.77+.14*run-.11*swing,
+  hipShift:.025*(1-motion),hipTwist:.035*(1-motion),lean:-.015+.04*run,
+  offPitch:mix(-.13,off.pitch*.92,motion),offRoll:mix(-.22,off.roll,motion),offElbow:mix(-.31,off.elbow,motion)};
+}
+export function slashPose(t:number,stride=0,phase=0){
+ const guard=saberGuardPose(stride,phase);
  if(t<=0||t>=1)return guard;
  const keys=[{t:0,...guard},
  {t:.17,yaw:-.92,pitch:-.85,twist:-.48,elbow:-.86,roll:.41,bladeYaw:-1.36,bladeY:.35,hipShift:-.10,hipTwist:-.16,lean:-.10,offPitch:-.35,offRoll:-.43,offElbow:-.62},
@@ -57,9 +69,9 @@ export function slashPose(t:number){
 export type OffhandMode='open'|'dual-gun'|'shield'|'melee-balance';
 // Current default is open. Future equipment-specific modes do not change combat logic.
 export function riflePose(stride:number,kick:number,phase:number,mode:OffhandMode='open'){
- const sway=Math.sin(phase-.25)*stride;
- const primary={pitch:-1.02-kick*.075+.055*sway,yaw:.055,roll:.23,elbow:-.46-kick*.13-.035*sway};
- const offhand=mode==='dual-gun'?{pitch:-1.18,yaw:.12,roll:-.14,elbow:-.32}:mode==='shield'?{pitch:-.68,yaw:.10,roll:-.22,elbow:-.88}:mode==='melee-balance'?{pitch:-.30,yaw:-.14,roll:-.37,elbow:-.62}:{pitch:-.08-.13*stride+.16*sway,yaw:-.16,roll:-.33-.04*stride,elbow:-.39-.14*stride};
+ const run=gaitProfile(stride).run,motion=smooth(stride/.28),sway=Math.sin(phase-.25)*stride,off=armPose(phase,stride,run,-1);
+ const primary={pitch:-1.02-kick*.075+.085*sway,yaw:.055+.025*sway,roll:.23,elbow:-.46-kick*.13-.045*sway};
+ const offhand=mode==='dual-gun'?{pitch:-1.18,yaw:.12,roll:-.14,elbow:-.32}:mode==='shield'?{pitch:-.68,yaw:.10,roll:-.22,elbow:-.88}:mode==='melee-balance'?{pitch:-.30,yaw:-.14,roll:-.37,elbow:-.62}:{pitch:mix(-.12,off.pitch*.75-.055,motion),yaw:mix(-.12,off.yaw,motion),roll:mix(-.26,off.roll-.045,motion),elbow:mix(-.39,off.elbow,motion)};
  return {primary,offhand};
 }
 
@@ -70,3 +82,16 @@ export function rifleBlend(previous:number,wantsAim:boolean,canAim:boolean,fired
  return wantsAim&&fired?Math.max(.80,next):next<.015?0:next>.985?1:next;
 }
 export function blendAngle(from:number,to:number,weight:number){return from+Math.atan2(Math.sin(to-from),Math.cos(to-from))*clamp(weight);}
+
+export type ArmedMotion={previousStride:number;previousHeading:number|null;accel:number;turn:number};
+export function createArmedMotion():ArmedMotion{return {previousStride:0,previousHeading:null,accel:0,turn:0};}
+// Short lived presentation-only inertia. Heading follows the actual rig; wrap at +/- pi.
+export function updateArmedMotion(state:ArmedMotion,stride:number,heading:number,dt:number,grounded:boolean){
+ if(!grounded){state.previousStride=0;state.previousHeading=null;state.accel=state.turn=0;return state;}
+ const time=Math.max(.001,dt),clampSigned=(n:number)=>Math.max(-1,Math.min(1,n));
+ const delta=state.previousHeading===null?0:Math.atan2(Math.sin(heading-state.previousHeading),Math.cos(heading-state.previousHeading));
+ const turnTarget=clampSigned(delta/time/6),accelTarget=clampSigned((stride-state.previousStride)/time/3.5);
+ state.accel=mix(state.accel,accelTarget,1-Math.exp(-10*time));
+ state.turn=mix(state.turn,turnTarget,1-Math.exp(-12*time));
+ state.previousStride=stride;state.previousHeading=heading;return state;
+}

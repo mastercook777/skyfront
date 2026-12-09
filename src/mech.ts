@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {legPose,hipHeight,gaitProfile,strideRatio,LEG_UPPER,LEG_LOWER} from './gait';
-import {stancePose,armPose,recoilPose,slashPose,saberGuardPose,riflePose,rifleBlend,blendAngle} from './stance';
+import {stancePose,armPose,recoilPose,slashPose,saberGuardPose,riflePose,rifleCarryPose,rifleBlend,blendAngle,createArmedMotion,updateArmedMotion} from './stance';
 import {Equipment,weaponMountWeights} from './equipment';
 const mat=(color:number,metalness=.22,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
 const blue=mat(0x205dab),orange=mat(0xb9603b),ivory=mat(0xe2e7e5),dark=mat(0x283640,.35),steel=mat(0x65727c,.5,.43),gold=mat(0xd6a658,.3),glass=mat(0x193745,.5,.23),red=mat(0xc9323d,.24,.48),rivalTrim=mat(0x81503b,.3,.53),panelShade=mat(0xaebdc5,.26,.52),innerFrame=mat(0x34434c,.44,.48);
@@ -234,7 +234,7 @@ export function createMech(enemy=false){
  const gun=rifle(root,team,signal),muzzle=pivot(gun,0,RIFLE_MUZZLE,BORE_Z);
  const extraBarrel=pivot(gun,.25,0,BORE_Z);shell(extraBarrel,[[-1.75,.085,.085,0],[-1.5,.075,.08,0],[-.70,.11,.12,0]],steel);shell(extraBarrel,[[-1.84,.115,.115,0],[-1.67,.115,.115,0]],dark);const extraMuzzle=pivot(extraBarrel,0,RIFLE_MUZZLE,0);extraBarrel.visible=false;
  const {blade,beam}=makeSaber(root,team,signal,enemy),bladeTrail=makeBladeTrail(root,enemy);
- const m={root,pelvis,body,head,legs,knees,feet,arms,elbows,hands,wings,gun,blade,beam,bladeTrail,rifleHand,saberHand,rifleRack,saberRack,thighMounts,runJets,legJets,muzzle,extraMuzzle,extraBarrel,aimBlend:0,aimYaw:0,equipment:new Equipment(),recoil:0};
+ const m={root,pelvis,body,head,legs,knees,feet,arms,elbows,hands,wings,gun,blade,beam,bladeTrail,rifleHand,saberHand,rifleRack,saberRack,thighMounts,runJets,legJets,muzzle,extraMuzzle,extraBarrel,aimBlend:0,aimYaw:0,equipment:new Equipment(),recoil:0,motion:createArmedMotion()};
  syncWeapons(m);return m;
 }
 // The same meshes travel between mounts; neither weapon is duplicated or hidden.
@@ -263,9 +263,11 @@ function syncWeapons(m:ReturnType<typeof createMech>){
  m.root.updateWorldMatrix(true,true);
 }
 
+const motionForward=new T.Vector3();
 export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:number,transform:number,aim:number|null,melee=-1,maxSpeed=8,shotCooldown=0,twin=false,dt=1/60,equipment?:Equipment){
  if(equipment)m.equipment=equipment;else{if(transform<.90)m.equipment.reset();else if(melee>=0){m.equipment.held='saber';m.equipment.next=null;}else if(aim!==null){m.equipment.held='rifle';m.equipment.next=null;}}
  const stride=strideRatio(speed,maxSpeed),run=gaitProfile(stride).run,fold=1-transform;
+ m.root.getWorldDirection(motionForward);const inertia=updateArmedMotion(m.motion,stride,Math.atan2(motionForward.x,motionForward.z),dt,transform>.90);
  const heading=aim===null?0:Math.atan2(Math.sin(aim),Math.cos(aim));
  const attack=melee>=0&&transform>.95,wantsAim=aim!==null&&!attack&&transform>.90&&m.equipment.ready('rifle');
  m.aimBlend=rifleBlend(m.aimBlend,wantsAim,!attack&&transform>.90&&m.equipment.ready('rifle'),shotCooldown>=.235,dt);
@@ -274,7 +276,8 @@ export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:numb
  const pose=stancePose(phase,stride,run,fold),hipY=hipHeight(stride,phase,fold)+pose.hipYAdjustment;
  const aimWeight=attack?1:m.aimBlend,combatHeading=attack?heading:m.aimYaw;
  m.pelvis.position.set(pose.hipX,hipY,0);m.pelvis.rotation.set(0,pose.hipYaw+combatHeading*(.62-.42*stride)*aimWeight,pose.hipRoll);
- m.body.rotation.set(pose.chestPitch,blendAngle(pose.chestYaw,combatHeading-m.pelvis.rotation.y+pose.chestYaw*.55,aimWeight),pose.chestRoll);
+ const free=1-aimWeight;
+ m.body.rotation.set(pose.chestPitch+.055*inertia.accel*free,blendAngle(pose.chestYaw,combatHeading-m.pelvis.rotation.y+pose.chestYaw*.55,aimWeight)-.085*inertia.turn*free,pose.chestRoll-.045*inertia.turn*free);
  m.head.rotation.set(pose.headPitch,blendAngle(pose.headYaw,combatHeading*.035,aimWeight),-(pose.hipRoll+pose.chestRoll)*.7);
  for(let i=0;i<2;i++){
   const s=i===0?-1:1,g=legPose(phase,stride,hipY,s),swing=Math.sin(phase+i*Math.PI);
@@ -289,14 +292,14 @@ export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:numb
  }
  m.extraBarrel.visible=twin;m.recoil=0;
  // Low-ready rifle: stable carrying arm, loose offhand, independent leg gait.
- if(m.equipment.ready('rifle')){m.arms[1].rotation.set(-.36-.13*stride,.035,.19);m.elbows[1].rotation.set(-.53-.15*stride,0,0);m.hands[1].rotation.set(-.10,0,0);}
+ if(m.equipment.ready('rifle')){const carry=rifleCarryPose(phase,stride);m.arms[1].rotation.set(carry.pitch,carry.yaw,carry.roll);m.elbows[1].rotation.set(carry.elbow,0,0);m.hands[1].rotation.set(carry.wrist,0,0);}
  // Saber guard remains after the last strike, an open one-handed forward/downward blade.
- const saberPose=m.equipment.ready('saber')?(attack?slashPose(melee):saberGuardPose(stride,phase)):null;
+ const saberPose=m.equipment.ready('saber')?(attack?slashPose(melee,stride,phase):saberGuardPose(stride,phase)):null;
  if(m.equipment.next){const t=m.equipment.progress,stow=t<.5;const back=m.equipment.next==='saber'?stow:!stow;const envelope=Math.sin(Math.PI*(stow?t*2:(t-.5)*2));m.arms[1].rotation.set(back?.34+.22*envelope:-.65-.35*envelope,back?.32:-.68*envelope,.26+.16*envelope);m.elbows[1].rotation.x=-.70-.25*envelope;m.hands[1].rotation.set(0,0,0);m.arms[0].rotation.set(-.30-.35*envelope,.16,-.27);m.elbows[0].rotation.x=-.55;m.body.rotation.y+=(back?-.16:.15)*envelope;}
  if(shoot){
   const kick=recoilPose(shotCooldown);
   const w=m.aimBlend,mix=T.MathUtils.lerp;
-  m.body.rotation.x=mix(m.body.rotation.x,.045+.12*stride-kick*.075,w);m.body.rotation.y-=.25*w;m.body.rotation.z-=.035*w;
+  m.body.rotation.x=mix(m.body.rotation.x,.045+.12*stride-kick*.075+.035*inertia.accel,w);m.body.rotation.y-=.25*w;m.body.rotation.z-=.035*w;
   m.head.rotation.y=blendAngle(m.head.rotation.y,.25,w);m.head.rotation.x=mix(m.head.rotation.x,-.025,w);
   const arms=riflePose(stride,kick,phase);
   for(const [i,a] of [[1,arms.primary],[0,arms.offhand]] as const){
@@ -311,13 +314,15 @@ export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:numb
   const a=saberPose;
   m.arms[1].rotation.set(a.pitch,a.yaw,a.roll);m.elbows[1].rotation.set(a.elbow,0,0);
   m.body.rotation.y+=a.twist;m.body.rotation.x+=a.lean;m.pelvis.rotation.y+=a.hipTwist;m.pelvis.position.x+=a.hipShift*(1-.7*stride);
-  m.arms[0].rotation.set(a.offPitch,-.12-a.twist*.20,a.offRoll);m.elbows[0].rotation.x=a.offElbow;
+  m.arms[0].rotation.set(a.offPitch,blendAngle(-.12-a.twist*.20,armPose(phase,stride,run,-1).yaw,attack?0:stride),a.offRoll);m.elbows[0].rotation.x=a.offElbow;
   m.root.updateWorldMatrix(true,true);
   const direction=new T.Vector3(Math.sin((attack?heading:0)+a.bladeYaw),a.bladeY,Math.cos((attack?heading:0)+a.bladeYaw)).normalize();
   // Set the wrist itself so the hilt stays in the palm, not a disconnected blade.
   const wrist=m.hands[1],dir=direction.applyQuaternion(m.root.getWorldQuaternion(new T.Quaternion()));
   const local=dir.applyQuaternion(wrist.parent!.getWorldQuaternion(new T.Quaternion()).invert());
-  wrist.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),local);
+  // Preserve the authored neutral grip roll, then swing only the blade axis to its target.
+  wrist.rotation.set(-.08,0,0);const neutralAxis=new T.Vector3(0,-1,0).applyQuaternion(wrist.quaternion);
+  wrist.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(neutralAxis,local));
  }
  syncWeapons(m);updateBladeTrail(m,attack?melee:-1,dt);
 }

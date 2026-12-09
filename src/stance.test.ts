@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {stancePose,armPose,recoilPose,slashPose,saberGuardPose,riflePose,rifleBlend,blendAngle} from './stance';
+import {stancePose,armPose,recoilPose,slashPose,saberGuardPose,riflePose,rifleCarryPose,rifleBlend,blendAngle,createArmedMotion,updateArmedMotion} from './stance';
 import {footTarget} from './gait';
 describe('hero ready posture',()=>{
  it('opens both arms outward and spreads legs at rest without symmetric parade stance',()=>{const p=stancePose(0,0,0);const l=armPose(0,0,0,-1),r=armPose(0,0,0,1);expect(l.roll).toBeLessThan(-.15);expect(r.roll).toBeGreaterThan(.15);expect(p.legSpread).toBeGreaterThan(.1);expect(l.pitch).not.toBe(r.pitch);expect(p.chestPitch).toBeLessThan(0);});
@@ -13,8 +13,33 @@ describe('combat pose and contralateral gait',()=>{
  it('slash crosses center by the actual damage instant and recovers',()=>{expect(slashPose(.17).yaw).toBeLessThan(-.8);expect(slashPose(.23/.72).yaw).toBeGreaterThan(.5);expect(slashPose(1).yaw).toBe(0);});
 });
 
-describe('single rifle silhouette',()=>{it('keeps offhand outward and separated from primary at idle and speed',()=>{for(const s of [0,.5,1]){const p=riflePose(s,1,1);expect(p.primary.pitch).toBeLessThan(-1);expect(p.offhand.pitch).toBeGreaterThan(-.5);expect(p.offhand.roll).toBeLessThan(-.25);expect(p.primary.roll).toBeGreaterThan(0);}});it('reserves distinct future offhand poses',()=>{expect(riflePose(0,0,0,'shield').offhand.elbow).toBeLessThan(-.8);expect(riflePose(0,0,0,'dual-gun').offhand.pitch).toBeLessThan(-1);});});
+describe('single rifle silhouette',()=>{it('keeps offhand outward and separated from primary at idle and speed',()=>{for(const s of [0,.5,1]){const p=riflePose(s,1,1);expect(p.primary.pitch).toBeLessThan(-1);expect(p.offhand.pitch).toBeGreaterThan(-.5);expect(p.offhand.roll).toBeLessThan(-.12);expect(p.primary.roll).toBeGreaterThan(0);}});it('reserves distinct future offhand poses',()=>{expect(riflePose(0,0,0,'shield').offhand.elbow).toBeLessThan(-.8);expect(riflePose(0,0,0,'dual-gun').offhand.pitch).toBeLessThan(-1);});});
 
 describe('rifle transition',()=>{it('raises on real shot, releases smoothly, cancels on melee or flight',()=>{const a=rifleBlend(0,true,true,true,1/60);expect(a).toBeGreaterThanOrEqual(.8);const b=rifleBlend(a,false,true,false,1/60);expect(b).toBeGreaterThan(0);expect(b).toBeLessThan(a);expect(rifleBlend(a,true,false,true,1/60)).toBe(0);let x=b;for(let i=0;i<60;i++)x=rifleBlend(x,false,true,false,1/60);expect(x).toBe(0);});it('takes short angular path',()=>{expect(blendAngle(Math.PI-.1,-Math.PI+.1,.5)).toBeCloseTo(Math.PI);});});
 
-it('returns exactly to the lowered guard and points through the target at strike time',()=>{expect(slashPose(0)).toEqual(saberGuardPose());expect(slashPose(1)).toEqual(saberGuardPose());expect(slashPose(.23/.72).bladeYaw).toBeCloseTo(0);expect(saberGuardPose().bladeY).toBeLessThan(-.5);expect(saberGuardPose().roll).toBeGreaterThan(.3);});
+it('returns exactly to the lowered guard and points through the target at strike time',()=>{expect(slashPose(0)).toEqual(saberGuardPose());expect(slashPose(1)).toEqual(saberGuardPose());expect(slashPose(.23/.72).bladeYaw).toBeCloseTo(0);expect(saberGuardPose().bladeY).toBeLessThan(-.5);expect(saberGuardPose().roll).toBeGreaterThan(.12);expect(saberGuardPose().roll).toBeLessThan(.30);expect(saberGuardPose().bladeYaw).toBeLessThan(.65);});
+
+describe('armed gait layering',()=>{
+ const span=(v:number[])=>Math.max(...v)-Math.min(...v);
+ const phases=Array.from({length:80},(_,i)=>i*Math.PI/40);
+ it('restores phase-driven swings with controlled weapon hand and stronger free arm across speed tiers',()=>{
+  for(const stride of [.30,.65,1]){
+   const rifle=phases.map(p=>rifleCarryPose(p,stride)),saber=phases.map(p=>saberGuardPose(stride,p)),aim=phases.map(p=>riflePose(stride,0,p));
+   expect(span(rifle.map(p=>p.pitch))).toBeGreaterThan(.08);
+   expect(span(saber.map(p=>p.pitch))).toBeGreaterThan(.12);
+   expect(span(saber.map(p=>p.offPitch))).toBeGreaterThan(span(saber.map(p=>p.pitch)));
+   expect(span(aim.map(p=>p.offhand.pitch))).toBeGreaterThan(.10);
+   expect(rifle.every(p=>p.elbow<0&&Math.abs(p.pitch)<.85)).toBe(true);
+   expect(saber.every(p=>p.roll<.3&&p.bladeYaw>.3&&p.bladeYaw<.65&&p.bladeY<-.48)).toBe(true);
+  }
+  expect(span(phases.map(p=>rifleCarryPose(p,1).pitch))).toBeGreaterThan(span(phases.map(p=>rifleCarryPose(p,.3).pitch)));
+  expect(span(phases.map(p=>saberGuardPose(0,p).pitch))).toBe(0);
+ });
+ it('returns to the moving guard without a pose discontinuity, preserves strike direction',()=>{
+  for(const stride of [0,.35,1])for(const p of phases){expect(slashPose(0,stride,p)).toEqual(saberGuardPose(stride,p));expect(slashPose(1,stride,p)).toEqual(saberGuardPose(stride,p));expect(slashPose(.23/.72,stride,p).bladeYaw).toBeCloseTo(0);}
+ });
+ it('keeps acceleration/turn accents bounded, settles at rest and resets in flight',()=>{
+  const m=createArmedMotion();updateArmedMotion(m,0,Math.PI-.01,.016,true);updateArmedMotion(m,1,-Math.PI+.01,.016,true);expect(m.accel).toBeGreaterThan(0);expect(m.turn).toBeGreaterThan(0);expect(m.turn).toBeLessThan(.2);
+  updateArmedMotion(m,0,-Math.PI+.01,.1,true);expect(m.accel).toBeLessThan(0);for(let i=0;i<60;i++)updateArmedMotion(m,0,-Math.PI+.01,1/60,true);expect(Math.abs(m.accel)).toBeLessThan(.001);updateArmedMotion(m,1,0,.1,false);expect(m.accel).toBe(0);expect(m.turn).toBe(0);
+ });
+});

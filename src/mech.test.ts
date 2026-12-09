@@ -25,4 +25,21 @@ it('uses separate lower and upper leg lengths for the new profile',()=>{const m=
 
 it('moves actual weapon meshes between named mounts; saber hilt stored on forearm',()=>{const m=createMech();const e=m.equipment;poseMech(m,0,0,1,null,-1,8,0,false,1/60,e);expect(m.gun.getWorldPosition(m.gun.position.clone()).distanceTo(m.rifleHand.getWorldPosition(m.gun.position.clone()))).toBeLessThan(.001);e.update(0,true,'saber');e.update(.36,true,'saber');poseMech(m,0,0,1,null,-1,8,0,false,1/60,e);expect(m.gun.getWorldPosition(m.gun.position.clone()).distanceTo(m.rifleRack.getWorldPosition(m.gun.position.clone()))).toBeLessThan(.001);expect(m.beam.visible).toBe(true);expect(m.blade.getWorldPosition(m.blade.position.clone()).distanceTo(m.saberHand.getWorldPosition(m.blade.position.clone()))).toBeLessThan(.001);});
 
-it('renders a downward-outward guard and a bounded swept blade trail, then clears it',()=>{const m=createMech();poseMech(m,0,0,1,0,0);poseMech(m,0,0,1,null);const axis=m.blade.getWorldQuaternion(m.blade.quaternion.clone());const direction=m.blade.position.clone().set(0,-1,0).applyQuaternion(axis);expect(direction.x).toBeGreaterThan(.3);expect(direction.y).toBeLessThan(-.3);for(const t of [.15,.2,.26,.32,.4,.5])poseMech(m,0,0,1,0,t);expect(m.bladeTrail.ribbon.visible).toBe(true);expect(m.bladeTrail.ribbon.geometry.drawRange.count).toBeLessThanOrEqual(54);poseMech(m,0,0,0,null);expect(m.bladeTrail.ribbon.visible).toBe(false);});
+it('renders a downward-outward guard and a bounded swept blade trail, then clears it',()=>{const m=createMech();poseMech(m,0,0,1,0,0);poseMech(m,0,0,1,null);const axis=m.blade.getWorldQuaternion(m.blade.quaternion.clone());const direction=m.blade.position.clone().set(0,-1,0).applyQuaternion(axis);expect(direction.x).toBeGreaterThan(.25);expect(direction.x).toBeLessThan(.55);expect(direction.y).toBeLessThan(-.5);for(const t of [.15,.2,.26,.32,.4,.5])poseMech(m,0,0,1,0,t);expect(m.bladeTrail.ribbon.visible).toBe(true);expect(m.bladeTrail.ribbon.geometry.drawRange.count).toBeLessThanOrEqual(54);poseMech(m,0,0,0,null);expect(m.bladeTrail.ribbon.visible).toBe(false);});
+
+it('keeps both hands dynamic in actual held-weapon poses, with blade clearance and attached weapons',()=>{
+ for(const enemy of [false,true])for(const held of ['rifle','saber'] as const){
+  const m=createMech(enemy),e=m.equipment;e.held=held;
+  for(const speed of [2.4,5.2,8]){
+   const arm=[[] as number[],[] as number[]];
+   for(let i=0;i<48;i++){
+    poseMech(m,i*Math.PI/24,speed,1,null,-1,8,0,false,1/60,e);
+    for(let k=0;k<2;k++)arm[k].push(m.arms[k].rotation.x);
+    const obj=held==='rifle'?m.gun:m.blade,grip=held==='rifle'?m.rifleHand:m.saberHand;
+    expect(obj.getWorldPosition(obj.position.clone()).distanceTo(grip.getWorldPosition(obj.position.clone()))).toBeLessThan(.001);
+    if(held==='saber'){const tip=m.blade.localToWorld(m.blade.position.clone().set(0,-2.68,0));expect(tip.y).toBeGreaterThan(.10);}
+   }
+   for(const a of arm)expect(Math.max(...a)-Math.min(...a)).toBeGreaterThan(.075);
+  }
+ }
+});

@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 test('field loads and controls are usable',async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('/');await page.locator('#startBattle').click();await expect(page.locator('#viewport canvas')).toBeVisible();await expect(page.locator('#version')).toHaveText('v0.1.19');
+ await page.goto('/');await page.locator('#startBattle').click();await expect(page.locator('#viewport canvas')).toBeVisible();await expect(page.locator('#version')).toHaveText('v0.1.20');
  await expect(page.locator('#fps')).not.toHaveText('--',{timeout:15000});
  await expect(page.locator('#heroLevel')).toBeVisible();await expect(page.locator('#heroXpText')).toBeVisible();
  await expect.poll(async()=>Number((await page.locator('#heroXpText').textContent())?.split(' / ')[0]),{timeout:12000}).toBeGreaterThan(0);

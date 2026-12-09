@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.20 — Armed Locomotion
+- Producer accepts most of Saber Impact but armed gait freezes arms and saber guard is too deliberately spread. Layer held rifle/saber offsets over phase-driven contralateral arm motion; larger free-arm swing and restrained carrying-arm swing through walk/run and aiming. Preserve existing foot phase, stride and body counter-rotation. Add bounded acceleration/deceleration and turn accents from actual rig heading; settle at rest, reset in flight. Narrow relaxed forward/down saber guard with moving guard endpoints for slash recovery and neutral wrist roll. No damage, range, movement speed, swap timing, geometry or exhaust changes. Unit rig clearance/attachment tests and real-browser run/stop captures for both held weapons; visual quality remains producer gate.
+
 ## v0.1.19 — Saber Impact
 - Producer accepts swap concept; requests improved weapons, stronger melee reward and heroic lowered saber stance based on supplied model reference. Original long beam rifle with layered receiver, cooling vents, colored heat shield and aligned actual muzzle; mechanical saber hilt, tapered bright core/energy shell/glow. Keep waist/forearm mounts and persistent equipment.
 - Both heroes: melee damage 34→56, up to two additional grounded enemies in 65° half-angle forward arc within 4.25m take 24 each only on valid primary hit. Same 3.8m acquisition, .23s strike, .72s cycle and .36s swap; no forced movement or stun. Authored guard, anticipation/hip/chest shift, strike and recovery returning to guard; target-oriented wrist and bounded actual blade trail, contact flashes at real hit locations. Tests added; provisional balance and phone art not approved.
