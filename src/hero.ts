@@ -5,7 +5,7 @@ export const heroDeck=[
  {id:'twin',name:'Twin Cannons',branch:'assault',kind:'passive',desc:'Fire a second shot for 60% damage.'},
  {id:'armor',name:'Heavy Armor',branch:'assault',kind:'stat',desc:'+25 max HP and heal 25 HP.'},
  {id:'pierce',name:'Armor Piercing',branch:'assault',kind:'passive',desc:'+30% damage against enemy tanks.'},
- {id:'missiles',name:'Expanded Missile Rack',branch:'assault',kind:'passive',desc:'+1 missile per locked target.'},
+ {id:'missiles',name:'Expanded Missile Rack',branch:'assault',kind:'passive',desc:'+1 locked target and +1 missile per target.'},
  {id:'missileCycle',name:'Rapid Reload',branch:'assault',kind:'passive',desc:'Missile reload 6s → 4s.'},
  {id:'engine',name:'Overdrive Engine',branch:'logistics',kind:'stat',desc:'+20% flight speed.'},
  {id:'cargo',name:'Expanded Bay',branch:'logistics',kind:'stat',desc:'+1 cargo slot.'},
@@ -24,7 +24,7 @@ export class Hero{
  private seenPosts=new Set<string>();private kills=0;private drops=0;
  constructor(private random:()=>number=Math.random){}
  get missileInterval(){return this.has('missileCycle')?4:6;}
- get missileProfile(){return {...VANGUARD_SALVO,perTarget:VANGUARD_SALVO.perTarget+(this.has('missiles')?1:0)};}
+ get missileProfile(){return {...VANGUARD_SALVO,targets:VANGUARD_SALVO.targets+(this.has('missiles')?1:0),perTarget:VANGUARD_SALVO.perTarget+(this.has('missiles')?1:0)};}
  get level(){return 1+this.chosen.length;}
  get next(){return milestones[this.chosen.length]??null;}
  get progress(){const next=this.next;if(next===null)return 1;const start=milestones[this.chosen.length-1]??0;return Math.max(0,Math.min(1,(this.xp-start)/(next-start)));}
