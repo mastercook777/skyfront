@@ -18,6 +18,7 @@ type Cloud={sprite:T.Sprite;age:number;life:number;size:number;end:number;veloci
 type Scar={mesh:T.Mesh;age:number};
 const color={blue:0x9eefff,orange:0xffa858,hot:0xffe3a0,fire:0xff963e,smoke:0x65777b,dust:0xb6b9a1,green:0x8decc3,white:0xffffff,red:0xff795b};
 export class BattleFX{
+ private marchClock=new WeakMap<T.Object3D,number>();
  private particles:Particle[]=[];private projectiles:Projectile[]=[];private missiles:Missile[]=[];private locks:Lock[]=[];private pool:T.Mesh[]=[];private clouds:Cloud[]=[];private cloudPool:T.Sprite[]=[];private scars:Scar[]=[];private scarPool:T.Mesh[]=[];
  constructor(private scene:T.Scene){}
  get counts(){return {particles:this.particles.length,projectiles:this.projectiles.length,clouds:this.clouds.length,scars:this.scars.length};}
@@ -64,6 +65,7 @@ export class BattleFX{
   for(let i=0;i<(secondary?4:9)&&this.particles.length<180;i++){const a=i*2.39996,v=new T.Vector3(Math.sin(a)*(3+i*.18),1.8+i*.33,Math.cos(a)*(3+i*.18));
    this.particle(p,i%2?color.hot:c,1,.16,.16+i*.012,v);const s=this.particles[this.particles.length-1].mesh;s.geometry=sparkGeo;s.quaternion.setFromUnitVectors(up,v.clone().normalize());}
  }
+ march(root:T.Object3D,dt:number,heavy:boolean){const time=(this.marchClock.get(root)??0)+dt;if(time<(heavy?.24:.4)){this.marchClock.set(root,time);return;}this.marchClock.set(root,0);if(this.clouds.length>43)return;const p=root.position.clone();p.y=.18;this.cloud(p,0xb6a387,heavy?.38:.18,heavy?1.5:.68,heavy?.7:.38,new T.Vector3(.15,.22,.09),heavy?.46:.30);}
  pulse(pos:T.Vector3,c=color.blue,size=5){this.particle(new T.Vector3(pos.x,.3,pos.z),c,.8,size,.65,new T.Vector3(),true);for(let i=0;i<5;i++){const a=i*1.257;this.particle(pos.clone(),c,.17,.08,.5,new T.Vector3(Math.cos(a)*3,3,Math.sin(a)*3));}}
  shot(a:T.Vector3,b:T.Vector3,enemy=false,weapon:Weapon='bullet'){
   battleAudio.play(weapon,a);
