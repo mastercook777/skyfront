@@ -1,4 +1,4 @@
-import {describe,it,expect} from 'vitest';import {dispatchable,dispatchPoint,dispatchSpawn,supplies,selectPost} from './logistics';import {deck} from './army';import {walkable} from './map';import {Territory} from './territory';import * as T from 'three';
+import {describe,it,expect} from 'vitest';import {dispatchable,dispatchPoint,dispatchSpawn,counterattackPost,supplies,selectPost} from './logistics';import {deck} from './army';import {walkable} from './map';import {Territory} from './territory';import * as T from 'three';
 describe('shared supply dispatch',()=>{
  it('preserves one unit only if reserve is enabled',()=>{expect(dispatchable(1,true)).toBe(false);expect(dispatchable(2,true)).toBe(true);expect(dispatchable(1,false)).toBe(true);expect(dispatchable(0,false)).toBe(false);});
  it('uses owned connected specialized supply only, both teams',()=>{const t=new Territory(new T.Scene());const p=t.posts[1];p.owner='orange';p.supplyTime=5;expect(supplies('orange',t).filter(q=>q.post==='B').map(q=>q.card)).toEqual(['tank','repair']);expect(supplies('blue',t).some(q=>q.post==='B')).toBe(false);p.orangeThreatened=true;expect(supplies('orange',t).some(q=>q.post==='B')).toBe(false);});
@@ -7,3 +7,5 @@ describe('shared supply dispatch',()=>{
 });
 
 it('tries alternate supply exits when preferred spawn is congested on either side',()=>{const t=new Territory(new T.Scene());for(const side of ['blue','orange'] as const){let n=0;const first=dispatchPoint(deck[0],side,t,0)!;const second=dispatchSpawn(deck[0],side,t,0,p=>++n===1?null:p);expect(second).not.toBeNull();expect(second).not.toEqual(first);expect(dispatchSpawn(deck[0],side,t,0,()=>null)).toBeNull();}});
+
+it('selects a weak enemy-held lane only when the opponent owns at least two posts',()=>{const t=new Territory(new T.Scene());const unit=(x:number,z:number)=>({card:deck[1],hp:100,fall:0,root:{position:{x,z}}});t.posts[0].owner='blue';expect(counterattackPost(t.posts,'orange',[],[])).toBeNull();t.posts[1].owner='blue';expect(counterattackPost(t.posts,'orange',[],[unit(0,t.posts[0].z),unit(2,t.posts[0].z)])?.z).toBe(t.posts[1].z);expect(counterattackPost(t.posts,'orange',[unit(0,t.posts[0].z)],[unit(45,t.posts[1].z)])?.z).toBe(t.posts[0].z);});
