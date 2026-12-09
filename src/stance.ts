@@ -44,6 +44,7 @@ export function saberGuardPose(stride=0,phase=0){
 }
 export function slashPose(t:number){
  const guard=saberGuardPose();
+ if(t<=0||t>=1)return guard;
  const keys=[{t:0,...guard},
  {t:.17,yaw:-.92,pitch:-.85,twist:-.48,elbow:-.86,roll:.41,bladeYaw:-1.36,bladeY:.35,hipShift:-.10,hipTwist:-.16,lean:-.10,offPitch:-.35,offRoll:-.43,offElbow:-.62},
  {t:.23/.72,yaw:.68,pitch:-1.18,twist:.36,elbow:-.12,roll:.30,bladeYaw:0,bladeY:-.18,hipShift:.10,hipTwist:.16,lean:.14,offPitch:-.40,offRoll:-.43,offElbow:-.55},
