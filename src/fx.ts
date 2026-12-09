@@ -6,7 +6,7 @@ type Particle={mesh:T.Mesh;age:number;life:number;start:number;end:number;veloci
 type Projectile={mesh:T.Mesh;start:T.Vector3;end:T.Vector3;age:number;life:number;arc:number;weapon:Weapon;enemy:boolean};
 type Missile={body:T.Group;trail:T.Vector3[];line:T.Line;age:number;delay:number;life:number;start:T.Vector3;control:T.Vector3;target:LockTarget;damage:number;launched:boolean;last:T.Vector3;side:number;launchOrigin:()=>T.Vector3;initialOrigin:T.Vector3};
 type Lock={mesh:T.Group;target:LockTarget;age:number;life:number};
-const slashGeo=new T.RingGeometry(2.05,3.85,24,1,Math.PI*.17,Math.PI*.66);
+const slashGeo=new T.RingGeometry(3.45,4.20,32,1,Math.PI*.14,Math.PI*.72),slashCore=new T.RingGeometry(3.82,4.04,32,1,Math.PI*.14,Math.PI*.72),sparkGeo=new T.CapsuleGeometry(.055,.36,2,5);
 const ball=new T.IcosahedronGeometry(1,0),ring=new T.RingGeometry(.8,1,32),bullet=new T.CapsuleGeometry(.085,.68,2,5),shell=new T.CapsuleGeometry(.14,.48,2,6),rocket=new T.CapsuleGeometry(.15,.85,3,6),cone=new T.ConeGeometry(.18,.65,6),up=new T.Vector3(0,1,0);
 const color={blue:0x9eefff,orange:0xffa858,hot:0xffe3a0,fire:0xff963e,smoke:0x65777b,dust:0xb6b9a1,green:0x8decc3,white:0xffffff,red:0xff795b};
 export class BattleFX{
@@ -29,8 +29,15 @@ export class BattleFX{
  }
  slash(x:number,z:number,angle:number,enemy=false,hit=false){
   const c=enemy?color.orange:color.blue,pos=new T.Vector3(x,1.4,z);
-  if(this.particles.length<180){this.particle(pos,c,1,1.12,.20);const a=this.particles[this.particles.length-1].mesh;a.geometry=slashGeo;a.rotation.set(-Math.PI/2,0,angle+Math.PI);}
-  if(hit){const p=new T.Vector3(x+Math.sin(angle)*3,1.15,z+Math.cos(angle)*3);this.burst(p,false,color.hot);for(let i=0;i<5;i++)this.particle(p,color.hot,.19,.04,.25,new T.Vector3(Math.sin(angle+i)*3,2+i*.3,Math.cos(angle+i)*3));}
+  if(this.particles.length<178){this.particle(pos,c,1,1.035,hit?.17:.11);const a=this.particles[this.particles.length-1].mesh;a.geometry=slashGeo;a.rotation.set(-Math.PI/2,0,angle+Math.PI);
+   this.particle(pos.clone().add(new T.Vector3(0,.035,0)),color.white,1,1.02,.10);const core=this.particles[this.particles.length-1].mesh;core.geometry=slashCore;core.rotation.copy(a.rotation);}
+ }
+ saberHit(x:number,z:number,enemy=false,secondary=false){
+  const p=new T.Vector3(x,1.15,z),c=enemy?color.orange:color.blue;
+  this.particle(p,color.white,secondary?.23:.42,secondary?.55:1.05,.10);
+  this.particle(p,c,.22,secondary?.8:1.4,.23);
+  for(let i=0;i<(secondary?4:9)&&this.particles.length<180;i++){const a=i*2.39996,v=new T.Vector3(Math.sin(a)*(3+i*.18),1.8+i*.33,Math.cos(a)*(3+i*.18));
+   this.particle(p,i%2?color.hot:c,1,.16,.16+i*.012,v);const s=this.particles[this.particles.length-1].mesh;s.geometry=sparkGeo;s.quaternion.setFromUnitVectors(up,v.clone().normalize());}
  }
  pulse(pos:T.Vector3,c=color.blue,size=5){this.particle(new T.Vector3(pos.x,.3,pos.z),c,.8,size,.65,new T.Vector3(),true);for(let i=0;i<5;i++){const a=i*1.257;this.particle(pos.clone(),c,.17,.08,.5,new T.Vector3(Math.cos(a)*3,3,Math.sin(a)*3));}}
  shot(a:T.Vector3,b:T.Vector3,enemy=false,weapon:Weapon='bullet'){

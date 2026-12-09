@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {stancePose,armPose,recoilPose,slashPose,riflePose,rifleBlend,blendAngle} from './stance';
+import {stancePose,armPose,recoilPose,slashPose,saberGuardPose,riflePose,rifleBlend,blendAngle} from './stance';
 import {footTarget} from './gait';
 describe('hero ready posture',()=>{
  it('opens both arms outward and spreads legs at rest without symmetric parade stance',()=>{const p=stancePose(0,0,0);const l=armPose(0,0,0,-1),r=armPose(0,0,0,1);expect(l.roll).toBeLessThan(-.15);expect(r.roll).toBeGreaterThan(.15);expect(p.legSpread).toBeGreaterThan(.1);expect(l.pitch).not.toBe(r.pitch);expect(p.chestPitch).toBeLessThan(0);});
@@ -10,9 +10,11 @@ describe('hero ready posture',()=>{
 describe('combat pose and contralateral gait',()=>{
  it('forward foot pairs with opposite forward hand, across walk and run',()=>{for(const stride of [.35,.65,1]){let n=0;for(let i=0;i<80;i++){const phase=i*Math.PI/40,l=footTarget(phase,stride,-1),r=footTarget(phase,stride,1);if(Math.abs(l.z-r.z)<.5)continue;const a=armPose(phase,stride,stride,-1),b=armPose(phase,stride,stride,1);const hand=(p:typeof a)=>-.83*Math.sin(p.pitch)-.81*Math.sin(p.pitch+p.elbow);expect((l.z-r.z)*(hand(a)-hand(b))).toBeLessThan(0);n++;}expect(n).toBeGreaterThan(10);}});
  it('recoil is strongest at fire and recovers before the next shot',()=>{expect(recoilPose(.24)).toBe(1);expect(recoilPose(.12)).toBeLessThan(.05);expect(recoilPose(0)).toBe(0);});
- it('slash crosses center by the actual damage instant and recovers',()=>{expect(slashPose(.16).yaw).toBeLessThan(-1);expect(slashPose(.23/.72).yaw).toBeGreaterThan(.5);expect(slashPose(1).yaw).toBe(0);});
+ it('slash crosses center by the actual damage instant and recovers',()=>{expect(slashPose(.17).yaw).toBeLessThan(-.8);expect(slashPose(.23/.72).yaw).toBeGreaterThan(.5);expect(slashPose(1).yaw).toBe(0);});
 });
 
 describe('single rifle silhouette',()=>{it('keeps offhand outward and separated from primary at idle and speed',()=>{for(const s of [0,.5,1]){const p=riflePose(s,1,1);expect(p.primary.pitch).toBeLessThan(-1);expect(p.offhand.pitch).toBeGreaterThan(-.5);expect(p.offhand.roll).toBeLessThan(-.25);expect(p.primary.roll).toBeGreaterThan(0);}});it('reserves distinct future offhand poses',()=>{expect(riflePose(0,0,0,'shield').offhand.elbow).toBeLessThan(-.8);expect(riflePose(0,0,0,'dual-gun').offhand.pitch).toBeLessThan(-1);});});
 
 describe('rifle transition',()=>{it('raises on real shot, releases smoothly, cancels on melee or flight',()=>{const a=rifleBlend(0,true,true,true,1/60);expect(a).toBeGreaterThanOrEqual(.8);const b=rifleBlend(a,false,true,false,1/60);expect(b).toBeGreaterThan(0);expect(b).toBeLessThan(a);expect(rifleBlend(a,true,false,true,1/60)).toBe(0);let x=b;for(let i=0;i<60;i++)x=rifleBlend(x,false,true,false,1/60);expect(x).toBe(0);});it('takes short angular path',()=>{expect(blendAngle(Math.PI-.1,-Math.PI+.1,.5)).toBeCloseTo(Math.PI);});});
+
+it('returns exactly to the lowered guard and points through the target at strike time',()=>{expect(slashPose(0)).toEqual(saberGuardPose());expect(slashPose(1)).toEqual(saberGuardPose());expect(slashPose(.23/.72).bladeYaw).toBeCloseTo(0);expect(saberGuardPose().bladeY).toBeLessThan(-.5);expect(saberGuardPose().roll).toBeGreaterThan(.3);});

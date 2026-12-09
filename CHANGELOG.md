@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.19 — Saber Impact
+- Producer accepts swap concept; requests improved weapons, stronger melee reward and heroic lowered saber stance based on supplied model reference. Original long beam rifle with layered receiver, cooling vents, colored heat shield and aligned actual muzzle; mechanical saber hilt, tapered bright core/energy shell/glow. Keep waist/forearm mounts and persistent equipment.
+- Both heroes: melee damage 34→56, up to two additional grounded enemies in 65° half-angle forward arc within 4.25m take 24 each only on valid primary hit. Same 3.8m acquisition, .23s strike, .72s cycle and .36s swap; no forced movement or stun. Authored guard, anticipation/hip/chest shift, strike and recovery returning to guard; target-oriented wrist and bounded actual blade trail, contact flashes at real hit locations. Tests added; provisional balance and phone art not approved.
+
 ## v0.1.18 — Persistent Armament
 - Fix intersecting helmet crown geometry with one integrated-color shell; adjust free fist yaw and refine shin guard. Preserve accepted proportions and livery.
 - Shared persistent equipment state for both heroes: rifle held by default, .36s swap before attack, saber held after melee even without targets; ranged threat/HQ triggers rifle swap. Melee remains automatic and damage/range/fire interval unchanged; swap adds a brief intentional attack delay. Same rifle/hilt meshes move between hand, rear waist and left outer forearm mounts, blade lit only when drawn; future dual thigh mounts reserved. No new controls or external assets. First-pass swap choreography, not precise hand contact IK. Add close target LAB control, combat-level regression and browser persistence/swap check. Tests and actual visual review separate.

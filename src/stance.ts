@@ -37,10 +37,20 @@ export function recoilPose(cooldown:number){
  const age=Math.max(0,.24-cooldown);
  return cooldown>0?Math.exp(-age*27):0;
 }
+// Open lowered guard, based on the supplied one-handed weapon reference.
+export function saberGuardPose(stride=0,phase=0){
+ const sway=Math.sin(phase-.18)*stride;
+ return {yaw:0,pitch:-.13-.22*stride+.06*sway,twist:-.16,elbow:-.34-.18*stride,roll:.37,bladeYaw:.72,bladeY:-.63,hipShift:.055,hipTwist:.06,lean:-.035,offPitch:-.12-.15*stride,offRoll:-.29,offElbow:-.38};
+}
 export function slashPose(t:number){
- const keys=[{t:0,yaw:-.12,pitch:-.65,twist:-.08,elbow:-.58,roll:.25},{t:.16,yaw:-1.05,pitch:-1.05,twist:-.34,elbow:-.68,roll:.35},{t:.3195,yaw:.63,pitch:-1.43,twist:.28,elbow:-.12,roll:.14},{t:.48,yaw:1.15,pitch:-1.20,twist:.39,elbow:-.28,roll:.27},{t:1,yaw:0,pitch:-.22,twist:0,elbow:-.38,roll:.22}];
+ const guard=saberGuardPose();
+ const keys=[{t:0,...guard},
+ {t:.17,yaw:-.92,pitch:-.85,twist:-.48,elbow:-.86,roll:.41,bladeYaw:-1.36,bladeY:.35,hipShift:-.10,hipTwist:-.16,lean:-.10,offPitch:-.35,offRoll:-.43,offElbow:-.62},
+ {t:.23/.72,yaw:.68,pitch:-1.18,twist:.36,elbow:-.12,roll:.30,bladeYaw:0,bladeY:-.18,hipShift:.10,hipTwist:.16,lean:.14,offPitch:-.40,offRoll:-.43,offElbow:-.55},
+ {t:.49,yaw:1.12,pitch:-.78,twist:.47,elbow:-.29,roll:.48,bladeYaw:1.48,bladeY:-.36,hipShift:.14,hipTwist:.19,lean:.09,offPitch:-.22,offRoll:-.38,offElbow:-.49},
+ {t:1,...guard}];
  t=clamp(t);let i=1;while(i<keys.length-1&&t>keys[i].t)i++;
- const a=keys[i-1],b=keys[i],u=smooth((t-a.t)/(b.t-a.t));return {yaw:mix(a.yaw,b.yaw,u),pitch:mix(a.pitch,b.pitch,u),twist:mix(a.twist,b.twist,u),elbow:mix(a.elbow,b.elbow,u),roll:mix(a.roll,b.roll,u)};
+ const a=keys[i-1],b=keys[i],u=smooth((t-a.t)/(b.t-a.t));const out={...guard};for(const k of Object.keys(guard) as (keyof typeof guard)[])out[k]=mix(a[k],b[k],u);return out;
 }
 
 export type OffhandMode='open'|'dual-gun'|'shield'|'melee-balance';

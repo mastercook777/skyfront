@@ -12,7 +12,7 @@ try{
  await page.locator('#lab').click();await page.locator('#clear').click();await page.locator('#inspectAngle').selectOption('front');await page.locator('#inspectMech').check();
  await page.locator('#transform').evaluate(el=>el.click());await page.waitForTimeout(2400);await page.waitForFunction(()=>document.querySelector('#practiceMode')?.textContent==='MECH',{},{timeout:15000});
  mkdirSync('visual-review',{recursive:true});
- const capture=async(name)=>{const img=await page.screenshot({path:'visual-review/'+name+'.jpg',type:'jpeg',quality:75,clip:{x:400,y:30,width:320,height:580}});if(name==='front'||name==='head')console.log('SKYFRONT_IMAGE_'+name+'='+img.toString('base64'));};
+ const capture=async(name)=>{const img=await page.screenshot({path:'visual-review/'+name+'.jpg',type:'jpeg',quality:75,clip:{x:name==='saber-ready'||name==='rifle-return'?300:400,y:30,width:name==='saber-ready'||name==='rifle-return'?520:320,height:580}});if(['front','head','saber-ready','rifle-return'].includes(name))console.log('SKYFRONT_IMAGE_'+name+'='+img.toString('base64'));};
  await capture('front');
  for(const angle of ['head','side','rear','three']){await page.locator('#lab').click();await page.locator('#inspectAngle').selectOption(angle);await page.locator('#close').click();await page.waitForTimeout(1400);await capture(angle);}
  const assert=(ok,msg)=>{if(!ok)throw Error(msg);};
