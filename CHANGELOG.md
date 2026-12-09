@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.40 — Frontline Stability
+- Confirmed v0.1.39 playtest: 96s win, HQ 800/0, dispatch 30/30, airlift 0/0, ground losses 21/30, hero levels 3/4, control-seconds 178/21. Batch normal-match combat damage until both sides have evaluated their attacks; lethal ready shots may trade. Capture evaluation follows damage resolution, not blue-only actions. Playground immediate damage retained.
+- Forward supply requires 12 uninterrupted safe seconds instead of 5 cumulative seconds; hostile presence resets the link. Income, capture rate, unit stats, production and AI behavior unchanged. Match report explicitly displays version.
+
 ## v0.1.39 — Frontline Escort
 - Producer reports 142s victory, HQ 800/0, 44/38 auto dispatch, 2/0 airlift, 310/27 control-seconds, 39 kills, 1/2 hero takedowns/deaths. AI now prioritizes escort of actual frontline core troops with a committed lane, overrides with counterattack lane when applicable, and only attempts nearby stock pickup when two or more stock units are available and no immediate threat. Loaded cargo is delivered before escort resumes. Same economy and combat stats.
 - Red repair selects lowest HP ratio like blue. Match report adds ground losses, both hero levels and rival build. Actual match balance pending.
