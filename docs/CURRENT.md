@@ -1,8 +1,8 @@
-# Current handoff — v0.1.38
+# Current handoff — v0.1.39
 Updated 2026-12-09. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Producer reports v0.1.37 is now too easy: defend opening and hold two posts to win. Counteroffensive: shared diminishing post income 15/18/20/21 credits/s (0/1/2/3 posts), retain forward supply and capture XP. Rival selects weak hostile lane when blue owns >=2 posts, commits for up to 12s, directs two of every three paid auto dispatches there, supports with hero rather than shuttling stock. Rival ground troop kills now count team-wide via Army cleanup, no duplicate direct hero credit. No extra AI resources/HP/damage/free regular spawns. Reserve remains off by default. v0.1.36 visuals and v0.1.35 weapons unchanged.
-
+v0.1.38 producer playtest: victory 2:22, HQ 800/0, posts 3/0, auto dispatch 44/38, airlift 2/0, control-seconds 310/27, team kills 39, rival takedowns/deaths 1/2, LV4 twin/reload/aura. Economy gap modest but field effectiveness gap large; one match is not causal proof. v0.1.39 rival prioritizes actual frontline troop escort on committed lane (8s), counterattack lane override, only nearby multi-stock supply when safe, deliver cargo before escort. Red repair lowest HP ratio. End report adds ground losses, both hero levels and rival build. No economy, unit damage, cap or hero weapon changes.
+ 
 ## Next gate
-Full matches: opening defense, 2-post lead, 3-post lead, recovery after a lost lane. Observe AI counterattack and player win rate, HQ health, cumulative dispatch/airlift and upgrades. These parameters are provisional; unit tests do not establish match balance. Continue environment polish after tactical loop is validated.
+Compare full matches and new loss metrics. Investigate fixed-step blue-first combat sequencing and actual lane strength if imbalance persists. Device acceptance pending.
