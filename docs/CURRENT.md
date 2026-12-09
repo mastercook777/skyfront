@@ -1,10 +1,8 @@
-# Current handoff — v0.1.26
+# Current handoff — v0.1.27
 Updated 2026-12-09. Online https://mastercook777.github.io/skyfront/ ; verify main Actions before claiming deployment.
 
 ## Latest
-Producer reports no audible sound in v0.1.25. Audio hotfix uses trusted release gestures, Web Audio priming and retry, optional playback audio session, stronger audible mix and independent Lab two-tone test/status. Physical iOS listening not yet verified.
-
-Combined Arms: producer requests audio and group combat. Procedural Web Audio with shot/impact/missile/saber/transform/drop/capture/engine, spatial mix, capped voices, interaction unlock and Lab sound controls. Shared mirrored lane formations, support depth, local pace matching, complementary dispatch and staggered opening shots, movement dust. LAB combined arms skirmish seeds a match for immediate review. Firestorm collision and effects remain. No stat, cap, production cadence or economy changes.
+Producer defers audio listening acceptance and requests next development step. Frontline: both teams use shared live lane objectives, limited infantry garrison, local pressure, bank staging before HQ convergence, mobile support anchors, limited infantry capture-on-move, threat-aware paid dispatch and spaced spawn. HUD counts assigned forces and minimap shows real contact. Existing costs, rates, cap, airlift, ownership rules and hero unchanged. v0.1.26 audio hotfix remains unchanged, physical sound not yet accepted.
 
 ## Next gate
-Review phone audio mix, formation cohesion at bridges and contested posts, seeded and normal matches, visual and physical-device performance. Group behavior is a first pass, not full tactical squad AI. Verify build/deployment and manual audio/visual quality separately.
+Review normal and seeded matches for capture frequency, garrison and bridge flow, support cohesion and map readability; physical phone FPS and audio still pending. This is first-pass lane doctrine, not a full squad command AI or ballistic cover system. Verify build/deployment and actual visual review separately.
