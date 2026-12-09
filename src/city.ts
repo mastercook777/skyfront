@@ -1,14 +1,9 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-export type Structure={x:number;z:number;w:number;d:number;floors:number;kind:'apartments'|'warehouse'|'residential'};
+import {citySites,type Structure} from './city-layout';
+import {setCitySolid} from './map';
+export {citySites} from './city-layout';
 export type DamageState='intact'|'damaged'|'critical'|'destroyed';
-export const citySites:Structure[]=[];
-for(const side of [-1,1])for(const edge of [-1,1]){
- citySites.push({x:side*24,z:edge*35.7,w:4.5,d:3.8,floors:3,kind:'residential'},
- {x:side*31,z:edge*36.4,w:5,d:4.3,floors:5,kind:'apartments'},
- {x:side*39,z:edge*35.8,w:6.1,d:4.2,floors:2,kind:'warehouse'});
- citySites.push({x:side*28,z:edge*15.2,w:4.8,d:4.2,floors:4,kind:'apartments'},{x:side*36,z:edge*16.1,w:6,d:4.4,floors:2,kind:'warehouse'});
-}
 export const stateFor=(hp:number,max:number):DamageState=>hp<=0?'destroyed':hp/max<=.3?'critical':hp/max<=.7?'damaged':'intact';
 export function inCity(x:number,z:number,padding=1){return citySites.some(s=>Math.abs(x-s.x)<s.w/2+padding&&Math.abs(z-s.z)<s.d/2+padding);}
 const mat=(color:number)=>new T.MeshStandardMaterial({color,roughness:.83});
@@ -57,8 +52,8 @@ function build(s:Structure){
 export class CivilianDistrict{
  readonly buildings:ReturnType<typeof build>[];
  destroyed=0;
- constructor(scene:T.Scene,sites=citySites){this.buildings=sites.map(build);for(const b of this.buildings)scene.add(b.root);}
- private paint(b:ReturnType<typeof build>){const state=stateFor(b.hp,b.max);b.intact.visible=state!=='destroyed';b.damage.visible=state==='damaged'||state==='critical';b.critical.visible=state==='critical';b.ruin.visible=state==='destroyed';return state;}
+ constructor(scene:T.Scene,sites=citySites){this.buildings=sites.map(build);for(const b of this.buildings){scene.add(b.root);setCitySolid(b.s,true);}}
+ private paint(b:ReturnType<typeof build>){const state=stateFor(b.hp,b.max);b.intact.visible=state!=='destroyed';b.damage.visible=state==='damaged'||state==='critical';b.critical.visible=state==='critical';b.ruin.visible=state==='destroyed';setCitySolid(b.s,state!=='destroyed');return state;}
  reset(){this.destroyed=0;for(const b of this.buildings){b.hp=b.max;this.paint(b);}}
  impact(x:number,z:number,damage:number,radius:number,fx?:(p:T.Vector3,large:boolean)=>void){
   for(const b of this.buildings){if(b.hp<=0)continue;const dx=Math.max(0,Math.abs(x-b.s.x)-b.s.w/2),dz=Math.max(0,Math.abs(z-b.s.z)-b.s.d/2),distance=Math.hypot(dx,dz);if(distance>radius)continue;

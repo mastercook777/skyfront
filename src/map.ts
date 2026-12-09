@@ -1,3 +1,4 @@
+import {citySites,structureHeight,type Structure} from './city-layout';
 export const POST_X=0;
 export const LIMIT_X=60,LIMIT_Z=39,HQ_X=54,FIELD_X=66,FIELD_Z=45;
 export const LANES=[-28,0,28] as const;
@@ -8,25 +9,33 @@ export const homePads=[{card:'infantry',x:-HQ_X+7.5,z:0},{card:'tank',x:-HQ_X+7.
 export const sectors=[{name:'A',title:'BARRACKS',z:-28,cards:['infantry']},{name:'B',title:'MOTOR POOL',z:0,cards:['tank','repair']},{name:'C',title:'ARSENAL',z:28,cards:['artillery','aa']}] as const;
 export const frontPads=sectors.flatMap(s=>s.cards.map((card,i)=>({card,x:s.cards.length===1?0:i===0?-2.55:2.55,z:s.z+(s.z===28?-4.8:4.8),post:s.name})));
 export type Point={x:number;z:number};
+const solids=new Set<Structure>(citySites);let navRevision=0;let gridDirty=true;
+export function setCitySolid(s:Structure,solid:boolean){if(!citySites.includes(s)||solids.has(s)===solid)return;if(solid)solids.add(s);else solids.delete(s);navRevision++;gridDirty=true;}
+export function cityBlocked(x:number,z:number,padding=.55){for(const s of solids)if(Math.abs(x-s.x)<s.w/2+padding&&Math.abs(z-s.z)<s.d/2+padding)return true;return false;}
+// Aircraft automatically clear roof height, with a smooth approach margin.
+export function cityFlightHeight(x:number,z:number,base:number){let h=base;for(const s of solids){const d=Math.hypot(Math.max(0,Math.abs(x-s.x)-s.w/2-1.8),Math.max(0,Math.abs(z-s.z)-s.d/2-1.8));const t=Math.max(0,1-d/5);h=Math.max(h,base+Math.max(0,structureHeight(s)+1.15-base)*t*t*(3-2*t));}return h;}
 export function walkable(x:number,z:number){
  if(x< -LIMIT_X||x>LIMIT_X||z< -LIMIT_Z||z>LIMIT_Z)return false;
  if(CHANNELS.some(c=>Math.abs(x-c)<3.15)&&Math.abs(z-nearestLane(z))>1.25)return false;
  if(LANES.some(l=>Math.abs(x-POST_X)<1.65&&Math.abs(z-l)<1.65))return false;
  if(Math.abs(Math.abs(x)-HQ_X)<4.6&&Math.abs(z)<3.9)return false;
- return true;
+ return !cityBlocked(x,z);
 }
 export function safeStep(x:number,z:number,dx:number,dz:number):Point{
- // Allow recovery if a unit starts inside a blocked cell, otherwise never step through it.
- if(!walkable(x,z)||walkable(x+dx,z+dz))return {x:x+dx,z:z+dz};
- if(walkable(x+dx,z))return {x:x+dx,z};
- if(walkable(x,z+dz))return {x,z:z+dz};
+ // A restored building may cover an existing unit. Recover to the closest legal cell.
+ if(!walkable(x,z)){const n=nearestCell(x,z);return n<0?{x,z}:coord(n);}
+ // Swept incremental slide: never jump through a narrow obstacle on a long frame.
+ const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.20));
+ for(let i=0;i<steps;i++){const a=dx/steps,b=dz/steps;if(walkable(x+a,z+b)){x+=a;z+=b;}else if(walkable(x+a,z))x+=a;else if(walkable(x,z+b))z+=b;}
  return {x,z};
 }
 const W=LIMIT_X*2+1,H=LIMIT_Z*2+1,N=W*H;
 const idx=(x:number,z:number)=>(z+LIMIT_Z)*W+x+LIMIT_X;
 const coord=(i:number):Point=>({x:i%W-LIMIT_X,z:Math.floor(i/W)-LIMIT_Z});
-const grid=Array.from({length:N},(_,i)=>{const p=coord(i);return walkable(p.x,p.z);});
+const grid=new Uint8Array(N);
+function refreshGrid(){if(!gridDirty)return;for(let i=0;i<N;i++){const p=coord(i);grid[i]=walkable(p.x,p.z)?1:0;}gridDirty=false;}
 function nearestCell(x:number,z:number){
+ refreshGrid();
  const sx=Math.max(-LIMIT_X,Math.min(LIMIT_X,Math.round(x))),sz=Math.max(-LIMIT_Z,Math.min(LIMIT_Z,Math.round(z)));
  let best=-1,d=Infinity;
  for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){
@@ -64,13 +73,13 @@ export function findPath(x:number,z:number,tx:number,tz:number):Point[]{
  while(i<raw.length){let next=i;while(next+1<raw.length&&lineClear(anchor,raw[next+1]))next++;result.push(raw[next]);anchor=raw[next];i=next+1;}
  return result;
 }
-export type Navigator={path:Point[];goalX:number;goalZ:number;retry:number;lastX:number;lastZ:number};
-export const navigator=():Navigator=>({path:[],goalX:Infinity,goalZ:Infinity,retry:0,lastX:Infinity,lastZ:Infinity});
+export type Navigator={path:Point[];goalX:number;goalZ:number;retry:number;lastX:number;lastZ:number;revision:number};
+export const navigator=():Navigator=>({path:[],goalX:Infinity,goalZ:Infinity,retry:0,lastX:Infinity,lastZ:Infinity,revision:-1});
 export function waypoint(nav:Navigator,x:number,z:number,tx:number,tz:number,dt:number):Point|null{
  nav.retry-=dt;
  const changed=Math.hypot(tx-nav.goalX,tz-nav.goalZ)>1.5;
- if(changed||nav.retry<=0&&(!nav.path.length||Math.hypot(x-nav.lastX,z-nav.lastZ)<.4)){
-  nav.path=findPath(x,z,tx,tz);nav.goalX=tx;nav.goalZ=tz;nav.retry=1.25;nav.lastX=x;nav.lastZ=z;
+ if(nav.revision!==navRevision||changed||nav.retry<=0&&(!nav.path.length||Math.hypot(x-nav.lastX,z-nav.lastZ)<.4)){
+  nav.revision=navRevision;nav.path=findPath(x,z,tx,tz);nav.goalX=tx;nav.goalZ=tz;nav.retry=1.25;nav.lastX=x;nav.lastZ=z;
  }else if(nav.retry<=0){nav.retry=1.25;nav.lastX=x;nav.lastZ=z;}
  while(nav.path.length&&Math.hypot(x-nav.path[0].x,z-nav.path[0].z)<.35)nav.path.shift();
  return nav.path[0]??(walkable(tx,tz)&&lineClear({x,z},{x:tx,z:tz})?{x:tx,z:tz}:null);

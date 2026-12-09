@@ -63,7 +63,7 @@ export class Army {
  reset(){for(const u of this.units){this.scene.remove(u.root);dispose(u.root);}this.units=[];this.queue=[];this.ready=[];this.cargo=[];this.syncCargo();this.loadProgress=0;this.loadingPad=null;this.nearPad=null;this.auto=new Set<Card['id']>(['infantry','tank']);this.autoCursor=0;this.autoDeploy=new Set<Card['id']>(['infantry','tank']);this.reserve=true;this.dispatchClock=3;this.dispatchCursor=0;this.autoDeployed=0;this.unitCap=24;this.dispatchInterval=3;for(const p of this.pads){p.active=p.post===null;p.display.visible=false;p.enemyDisplay.visible=false;}this.capacity=3;this.income=6;this.credits=160;this.loaded=0;this.deployed=0;this.message='Choose a unit card to manufacture.';}
  canDrop(x:number,z:number,flight:boolean){return flight&&this.cargo.length>0&&walkable(x,z);}
  drop(x:number,z:number,flight:boolean,altitude:number,shield=false){
-  if(!this.canDrop(x,z,flight)){this.message=!flight?'Switch to flight mode to deploy.':!this.cargo.length?'Cargo is empty.':'Cannot deploy into water.';return false;}
+  if(!this.canDrop(x,z,flight)){this.message=!flight?'Switch to flight mode to deploy.':!this.cargo.length?'Cargo is empty.':'Cannot deploy onto blocked terrain.';return false;}
   const lane=laneFor(z), nearPost=Math.hypot(x-POST_X,z-lane)<9;
   for(const [i,card] of this.cargo.entries()){
    const root=model(card);const px=T.MathUtils.clamp(x+(i-(this.cargo.length-1)/2)*2,-LIMIT_X+1,LIMIT_X-1);

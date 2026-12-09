@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.24 — Firestorm
+- Producer accepts civilian districts, requests real volume collision and richer warfare FX. Intact civilian footprints block ground movement, landing, deployment and routing with clearance; swept sliding, dynamic grid invalidation on destruction/restoration, restored-building recovery, roof-clearance flight height for both heroes. Rubble traversable, no projectile cover or new combat targeting rules.
+- Distinct moving tracer/shot cores, visible cannon muzzle cones, shell dust shockwaves, curved artillery and AA trails, white-hot explosion core, drifting soft smoke, sparks and capped ground scorch marks. Procedural textures and pooled smoke/marks; reset cleanup. Existing unit damage, attack cadence, balance and strategy unchanged, environmental damage still at actual impact. LAB firepower demonstration and counters; collision/FX tests. No audio or new formation AI.
+
 ## v0.1.23 — Living Battlefield
 - Add 20 original procedural evacuated residential, apartment and industrial buildings in peripheral clusters, with four damage stages and persistent rubble. Actual shell/artillery and missile impact points trigger bounded environmental collateral damage, independent from unit combat damage; no targeting, scoring, collision or navigation changes. Playground LAB missile destruction demo and restoration, match reset restores buildings. Roads, bridge rails, shore strips and street paving refined; vegetation avoids new buildings. Geometry merged by material per building/state. No hero or economy changes.
 - Development contract: verify GitHub connector and operation rather than inferring missing access; close implementation/testing/deployment loop.

@@ -9,14 +9,14 @@ import type {Rival} from './rival';
 import type {Soldier} from './army';
 import type {Territory} from './territory';
 import type {Match} from './match';
-import {POST_X,HQ_X,LANES,navigator,waypoint,safeStep,type Navigator} from './map';
+import {POST_X,HQ_X,LANES,navigator,waypoint,safeStep,walkable,type Navigator} from './map';
 export type Enemy={root:T.Group;hp:number;card:Card;fall:number;shield:number;shieldTime:number;homeX:number;homeZ:number;phase:number;cd:number;lane:number;assault:boolean;bar:T.Mesh;heading:number;nav:Navigator};
 export class Combat {
  rival:Rival|null=null;enemies:Enemy[]=[];readonly fx:BattleFX;readonly melee=new Melee();readonly equipment=new Equipment();heroShots:{target:T.Vector3;weapon:Weapon;secondary:boolean}[]=[];heroAim:T.Vector3|null=null;unitCap=24;hp=100;maxHp=100;kills=0;rivalKills=0;cd=0;hit=0;enemyCredits=80;reinforceClock=10;reinforcements=0;blueDefense=0;orangeDefense=0;
  constructor(private scene:T.Scene){this.fx=new BattleFX(scene);}
  spawn(x:number,z:number,phase=0,goalX=x,goalZ=z,assault=false){return this.spawnUnit(deck[1],x,z,goalZ,0,false,goalX);}
  spawnUnit(card:Card,x:number,z:number,lane:number,fall=0,shield=false,goalX=POST_X+3.8){
-  if(this.enemies.length>=this.unitCap)return false;
+  if(this.enemies.length>=this.unitCap||!walkable(x,z))return false;
   const root=model(card,true);root.position.set(x,fall,z);root.rotation.y=-Math.PI/2;
   const bar=createUnitHealth(root,card.id,true);
   const e:Enemy={root,card,hp:card.hp,fall,shield:shield?25:0,shieldTime:shield?5:0,homeX:goalX,homeZ:lane,phase:0,lane,assault:false,cd:.4,bar,heading:-Math.PI/2,nav:navigator()};this.enemies.push(e);this.scene.add(root);return true;
