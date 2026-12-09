@@ -18,7 +18,7 @@ export function fronts<T extends Unit>(own:readonly T[],opponents:readonly Unit[
   const forward=local.filter(u=>core(u)&&Math.abs(u.root.position.z-lane)<10).sort((a,b)=>side*(b.root.position.x-a.root.position.x));
   const near=opponents.filter(u=>live(u)&&Math.abs(u.root.position.z-lane)<10&&Math.abs(u.root.position.x)<27);
   const hostile=near.map(u=>side*u.root.position.x).sort((a,b)=>a-b);
-  const lead=forward[Math.min(1,forward.length-1)]?.root.position;
+  const leader=forward[Math.min(1,forward.length-1)]?.root.position;const lead=leader?{x:leader.x,z:leader.z}:undefined;
   const owned=posts.find(p=>p.z===lane)?.owner===(side===1?'blue':'orange');
   // Keep at most one infantry close to a secured post, and only while
   // enough other frontline units remain to attack. Never recall a distant drop.
@@ -67,5 +67,5 @@ export function openSpawn(point:Point,units:readonly Unit[],valid:(x:number,z:nu
 }
 export function frontStatus(blue:readonly Unit[],orange:readonly Unit[],posts:readonly Post[]){
  const a=fronts(blue,orange,posts,1),b=fronts(orange,blue,posts,-1);
- return a.map((f,i)=>{const enemy=b[i];let contact:number|null=null,best=Infinity;for(const u of blue){if(!live(u)||Math.abs(u.root.position.z-f.lane)>10)continue;for(const v of orange){if(!live(v)||Math.abs(v.root.position.z-f.lane)>10)continue;const p=u.root.position,q=v.root.position,d=Math.hypot(p.x-q.x,p.z-q.z);if(d<Math.max(u.card.range,v.card.range)&&d<best){best=d;contact=(p.x+q.x)/2;}}}return {z:f.lane,blue:f.friendly,orange:enemy.friendly,contact,mode:f.mode};});
+ return a.map((f,i)=>{const enemy=b[i];let contact:number|null=null,best=Infinity;for(const u of blue){if(!live(u)||Math.abs(u.root.position.z-f.lane)>10)continue;for(const v of orange){if(!live(v)||Math.abs(v.root.position.z-f.lane)>10)continue;const p=u.root.position,q=v.root.position,d=Math.hypot(p.x-q.x,p.z-q.z);if(d<Math.max(u.card.id==='repair'?0:u.card.range,v.card.id==='repair'?0:v.card.range)&&d<best){best=d;contact=(p.x+q.x)/2;}}}return {z:f.lane,blue:f.friendly,orange:enemy.friendly,contact,mode:f.mode};});
 }
