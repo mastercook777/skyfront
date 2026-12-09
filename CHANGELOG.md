@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.38 — Counteroffensive
+- Outpost income now 15/18/20/21 per second for 0/1/2/3 posts on both sides; retain forward supply and capture benefits. AI commits to a weak hostile lane for up to 12s when player holds two or more posts, directs two of every three paid dispatches there and supports the attack with its hero rather than constantly shuttling stock. Remaining dispatches follow normal priorities. No artificial income, HP, damage or free units.
+- Rival XP now counts all destroyed enemy ground troops once, like blue team kills, instead of only hero attack kills. Actual match balance remains a playtest gate.
+
 ## v0.1.37 — Reinforcement Flow
 - Remove default per-role airlift stock hold for both sides now that field pickup exists. First paid unit can deploy immediately on cadence; optional player hold remains in DETAILS. Congested supply exits try alternatives rather than waiting indefinitely. No changes to costs, income, cap, damage or hero AI.
 - Compare both teams' field counts and cumulative auto dispatch/airlift in HUD and match summary; correct obsolete capture income text. Integration tests cover first dispatch, optional hold and opening paid output.
