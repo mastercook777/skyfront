@@ -42,7 +42,20 @@ try{
  k=await knob();assert(k[1]>5&&Math.abs(k[0])<2,'logical down '+k);
  await touch('touchEnd',[]);await portrait.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('#knob')).transform).m42===0);
  await portrait.locator('#overview').tap();await portrait.locator('#startBattle').tap();assert.equal(await portrait.locator('#game').getAttribute('data-session'),'match');
- await portrait.locator('#lab').tap();assert(await portrait.locator('#panel').isVisible());const panel=await portrait.locator('#panel').boundingBox();const px=panel.x+panel.width*.35,py=panel.y+panel.height*.5;await touch('touchStart',[{x:px,y:py,id:3}]);await touch('touchMove',[{x:px+Math.min(65,panel.width*.4),y:py,id:3}]);await touch('touchEnd',[]);assert(await portrait.locator('#panel').evaluate(n=>n.scrollTop)>0,'logical overlay scroll');await portrait.locator('#panel').evaluate(n=>n.scrollTop=0);await portrait.locator('#close').tap();
+ await portrait.locator('#lab').tap();assert(await portrait.locator('#panel').isVisible());const panel=await portrait.locator('#panel').boundingBox();
+ // Start on the panel's padding (not a slider/select), then swipe toward logical up.
+ const scrollPoint=await portrait.evaluate(r=>{
+  const panel=document.querySelector('#panel');
+  for(const fraction of [.25,.35,.45,.5])for(const inset of [5,8,10,12]){
+   const x=r.x+r.width*fraction,y=r.y+inset,target=document.elementFromPoint(x,y);
+   if(target&&panel.contains(target)&&!target.closest('input,select,textarea,button,a'))return {x,y,tag:target.tagName,scrollHeight:panel.scrollHeight,clientHeight:panel.clientHeight};
+  }
+  throw Error('No noninteractive scroll start');
+ },panel);assert(scrollPoint.scrollHeight>scrollPoint.clientHeight,'LAB must overflow');
+ await touch('touchStart',[{x:scrollPoint.x,y:scrollPoint.y,id:3}]);
+ for(const dx of [12,25,42,62]){await touch('touchMove',[{x:scrollPoint.x+dx,y:scrollPoint.y,id:3}]);await portrait.waitForTimeout(45);}
+ await portrait.waitForFunction(()=>document.querySelector('#panel').scrollTop>0,undefined,{timeout:4000}).catch(async e=>{throw Error('Logical scroll failed '+JSON.stringify({scrollPoint,top:await portrait.locator('#panel').evaluate(n=>n.scrollTop)})+' '+e.message);});
+ await touch('touchEnd',[]);await portrait.locator('#panel').evaluate(n=>n.scrollTop=0);await portrait.locator('#close').tap();
  await portrait.screenshot({path:'visual-review/virtual-landscape.jpg',type:'jpeg',quality:78});
  await portrait.setViewportSize({width:844,height:390});await portrait.waitForFunction(()=>document.querySelector('#app').dataset.rotation==='native');const native=await sizes();assert.equal(native.w,844);assert.equal(native.h,390);assert.equal(await portrait.locator('#game').getAttribute('data-session'),'match');
  await portrait.setViewportSize({width:390,height:844});await portrait.waitForFunction(()=>document.querySelector('#app').dataset.rotation==='clockwise');assert.equal(await portrait.locator('#game').getAttribute('data-session'),'match');await portrait.close();

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.58 — Virtual Landscape scroll validation
+- Bound logical overlay scrolling and recover stale scroll touch ownership. Exercise a physical horizontal swipe starting on noninteractive LAB padding rather than a native form control.
+
 ## v0.1.57 — Virtual Landscape regression fixes
 - Remove leftover rotation-gate selector; validate simultaneous joystick and map input without depending on landing legality. Move motor-pool crane trolley and crossbeam over the solid rear bay to eliminate inherited visual/collision mismatch. Add rotated LAB scrolling check.
 

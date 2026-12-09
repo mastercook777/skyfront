@@ -129,8 +129,8 @@ function moveStick(clientX:number,clientY:number){const r=stick.getBoundingClien
 // Scroll in logical Y even when the system's physical Y is horizontal to the game.
 for(const scroll of [el('panel'),el('heroChoices'),el('matchEnd').querySelector<HTMLElement>('.resultBody')!,el('updateNotice')]){
  let active:number|null=null,lastX=0,lastY=0,total=0;
- scroll.addEventListener('touchstart',e=>{if(!virtualLandscape||active!==null||e.target instanceof Element&&e.target.closest('input,select,textarea'))return;const t=e.changedTouches[0];if(!t)return;active=t.identifier;lastX=t.clientX;lastY=t.clientY;total=0;},{passive:true});
- scroll.addEventListener('touchmove',e=>{if(!virtualLandscape||active===null)return;const t=Array.from(e.changedTouches).find(v=>v.identifier===active);if(!t)return;const d=logicalDelta(t.clientX-lastX,t.clientY-lastY,true);lastX=t.clientX;lastY=t.clientY;total+=Math.abs(d.y);if(total>4&&scroll.scrollHeight>scroll.clientHeight){if(e.cancelable)e.preventDefault();scroll.scrollTop-=d.y;}},{passive:false});
+ scroll.addEventListener('touchstart',e=>{if(!virtualLandscape||e.target instanceof Element&&e.target.closest('input,select,textarea'))return;if(active!==null&&Array.from(e.touches).some(t=>t.identifier===active))return;const t=e.changedTouches[0];if(!t)return;active=t.identifier;lastX=t.clientX;lastY=t.clientY;total=0;},{passive:true});
+ scroll.addEventListener('touchmove',e=>{if(!virtualLandscape||active===null)return;const t=Array.from(e.changedTouches).find(v=>v.identifier===active);if(!t)return;const d=logicalDelta(t.clientX-lastX,t.clientY-lastY,true);lastX=t.clientX;lastY=t.clientY;total+=Math.abs(d.y);if(total>4&&scroll.scrollHeight>scroll.clientHeight){if(e.cancelable)e.preventDefault();scroll.scrollTop=Math.max(0,Math.min(scroll.scrollHeight-scroll.clientHeight,scroll.scrollTop-d.y));}},{passive:false});
  const end=(e:TouchEvent)=>{if(Array.from(e.changedTouches).some(t=>t.identifier===active))active=null;};
  scroll.addEventListener('touchend',end,{passive:true});scroll.addEventListener('touchcancel',end,{passive:true});
 }
