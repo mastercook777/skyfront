@@ -112,7 +112,7 @@ export class BattleAudio {
  private emit(kind:Sound,d:number,dx:number,strength:number,preview=false){
   const ctx=this.ctx,master=this.master;if(!ctx||!master||!this.running)return;
   const priority=kind==='explosion'||kind.startsWith('transform')||kind==='land'||kind==='shell'||kind==='artillery'||kind.startsWith('mech');
-  const cap=priority||preview?36:27;if(this.active>=cap)return;
+  const cap=preview||kind==='explosion'?36:kind.startsWith('transform')||kind==='land'?33:priority?30:24;if(this.active>=cap)return;
   const mix=spatialMix(d),pitch=.95+Math.random()*.10;
   for(const layer of soundDesign[kind]){
    if(this.active>=cap)break;const buffer=this.samples.get(layer.id);if(!buffer)continue;
