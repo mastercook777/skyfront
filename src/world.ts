@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {createAircraft} from './vehicle';
+import {connectorRoads,onConnector,defenseBlocked,repairSites,woodlandGround,HQ_ASSAULT_RADIUS} from './warfield-layout';
 import {dressWarfield} from './warfield';
 import {inCity} from './city';
 import {createHQ,createOutpost,repairMark} from './facilities';
@@ -28,10 +29,10 @@ type TreeStamp={x:number;z:number;h:number;angle:number};
 function woodland(scene:T.Scene){
  let seed=1989;const rand=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};
  const trees:TreeStamp[]=[],bushes:TreeStamp[]=[];
- const allowed=(x:number,z:number)=>!inCity(x,z,3)&&!CHANNELS.some(c=>Math.abs(x-c)<4.5)&&!LANES.some(l=>Math.abs(z-l)<5.2)&&Math.abs(x)>5.8&&!(Math.abs(x)>HQ_X-20&&Math.abs(z)<15)&&Math.abs(Math.abs(x)-(HQ_X-5))>5.8;
+ const allowed=(x:number,z:number)=>!inCity(x,z,2)&&!onConnector(x,z,1.2)&&!defenseBlocked(x,z,1.5)&&!repairSites.some(p=>Math.hypot(x-p.x,z-p.z)<6)&&!CHANNELS.some(c=>Math.abs(x-c)<4.5)&&!LANES.some(l=>Math.abs(z-l)<5.2)&&Math.abs(x)>5.8&&!(Math.abs(x)>HQ_X-20&&Math.abs(z)<15)&&Math.abs(Math.abs(x)-(HQ_X-5))>5.8;
  // Broken wooded belts and groves instead of regularly scattered individual props.
- for(const cx of [-38,-23,24,39])for(const cz of [-15,15])for(let i=0;i<17;i++){const a=rand()*Math.PI*2,r=Math.sqrt(rand())*8,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r*.85;if(allowed(x,z)&&!trees.some(t=>Math.hypot(t.x-x,t.z-z)<1.45))trees.push({x,z,h:1.9+rand()*2.3,angle:rand()*Math.PI*2});}
- for(let i=0;i<100;i++){const x=(rand()-.5)*(FIELD_X*2-4),z=(rand()-.5)*(FIELD_Z*2-4);if(allowed(x,z)&&!trees.some(t=>Math.hypot(t.x-x,t.z-z)<1.2))bushes.push({x,z,h:.48+rand()*.65,angle:rand()*Math.PI*2});}
+ for(const cx of [-38,-23,23,38])for(const cz of [22,34])for(let i=0;i<23;i++){const a=rand()*Math.PI*2,r=Math.sqrt(rand())*8,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r*.85;if(woodlandGround(x,z)&&allowed(x,z)&&!trees.some(t=>Math.hypot(t.x-x,t.z-z)<1.45))trees.push({x,z,h:1.9+rand()*2.3,angle:rand()*Math.PI*2});}
+ for(let i=0;i<85;i++){const x=(rand()-.5)*(FIELD_X*2-4),z=(rand()-.5)*(FIELD_Z*2-4);if(allowed(x,z)&&!trees.some(t=>Math.hypot(t.x-x,t.z-z)<1.2))bushes.push({x,z,h:.48+rand()*.65,angle:rand()*Math.PI*2});}
  const foliage=new T.IcosahedronGeometry(1,2),attr=foliage.getAttribute('position');for(let i=0;i<attr.count;i++){const x=attr.getX(i),y=attr.getY(i),z=attr.getZ(i),r=1+.13*Math.sin(x*9+z*5)*Math.cos(y*7-z*3)+.08*Math.sin(z*13+y*6);attr.setXYZ(i,x*r,y*r,z*r);}foliage.computeVertexNormals();
  const obj=new T.Object3D(),trunks=new T.InstancedMesh(new T.CylinderGeometry(.095,.19,1,6),materials.trunk,trees.length),canopies=new T.InstancedMesh(foliage,new T.MeshStandardMaterial({color:0xffffff,roughness:.96}),trees.length*4+bushes.length),palette=[0x486443,0x5a7348,0x718452,0x3e5941,0x7f8c55];let j=0;
  trees.forEach((t,i)=>{obj.position.set(t.x,t.h*.34,t.z);obj.rotation.set(0,t.angle,0);obj.scale.set(t.h*.36,t.h*.68,t.h*.36);obj.updateMatrix();trunks.setMatrixAt(i,obj.matrix);for(let k=0;k<4;k++){const a=t.angle+k*2.094,r=k===0?0:t.h*(.19+(k%2)*.06);obj.position.set(t.x+Math.cos(a)*r,t.h*(k===0?.88:.65+(k%3)*.09),t.z+Math.sin(a)*r);obj.rotation.set(.12,a,.1);const w=t.h*(k===0?.34:.30);obj.scale.set(w*(.85+rand()*.35),w*(.8+rand()*.6),w*(.75+rand()*.35));obj.updateMatrix();canopies.setMatrixAt(j,obj.matrix);canopies.setColorAt(j++,new T.Color(palette[Math.floor(rand()*palette.length)]));}});
@@ -52,9 +53,11 @@ export function world(scene:T.Scene){
    scene.add(createOutpost(index));
  }
  for(const x of [-HQ_X+5,HQ_X-5])scene.add(slab(3.4,58,materials.road,x,0));
+ const serviceRoad=mat(0x8e9385);for(const p of connectorRoads)scene.add(slab(p.w,p.d,serviceRoad,p.x,p.z,.052));
  scene.add(createHQ(false),createHQ(true),repairMark(false),repairMark(true));
  // Single continuous HQ apron; former dispatch anchors remain traversable.
- for(const side of [-1,1])scene.add(slab(15.8,19.8,materials.metal,side*(HQ_X-3.8),0,.045));
+ for(const side of [-1,1])scene.add(slab(15.8,19.8,materials.metal,side*(HQ_X-3.8),0,.060));
+  const perimeterMat=new T.MeshBasicMaterial({color:side<0?0xa4d8e0:0xe0ba90,transparent:true,opacity:.66,depthWrite:false,side:T.DoubleSide});const arc=new T.Mesh(new T.RingGeometry(HQ_ASSAULT_RADIUS-.10,HQ_ASSAULT_RADIUS+.08,64),perimeterMat);arc.rotation.x=-Math.PI/2;arc.position.set(side*HQ_X,.132,0);scene.add(arc);
  woodland(scene);
  dressWarfield(scene);
  // Boundary markings.

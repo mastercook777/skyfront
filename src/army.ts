@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {DEFAULT_AIRLIFT_RESERVE,START_CREDITS,STOCK_LIMIT,ROLE_STOCK_LIMIT,incomeFor,tickProduction,balancedChoice,ROLE_WEIGHT} from './operations';
 import {groupGoal,groupSpeed,openingDelay} from './formation';
+import {hqFireFactor,terrainSpeed} from './warfield-layout';
 import {fronts,frontGoal,captureAdvance,openSpawn} from './frontline';
 import {createUnitModel,disposeUnit,unitMuzzle,updateUnitVisual,aimUnit} from './unit-art';
 import {createUnitHealth} from './unit-health';
@@ -102,14 +103,15 @@ export class Army {
     if(u.cd===0){u.cd=u.card.interval/(aura&&Math.hypot(x-p.x,z-p.z)<12?1.15:1);combat.fireWeapon(unitMuzzle(u.root,aim),aim,false,u.card.weapon);combat.damageEnemy(target,u.card.id==='aa'&&'hero' in target&&!target.ground?u.card.damage*2:u.card.damage);}
     if(!captureAdvance(u,line,Math.hypot(q.x-p.x,q.z-p.z)))continue;
    }
-   if(match&&u.card.damage>0&&Math.hypot(p.x-HQ_X,p.z)<u.card.range+3){const aim=new T.Vector3(HQ_X,2,0);aimUnit(u.root,aim);if(u.cd===0){u.cd=u.card.interval;combat.fireWeapon(unitMuzzle(u.root,aim),aim,false,u.card.weapon);match.damage('orange',u.card.damage);}continue;}
+   const hqFactor=hqFireFactor(Math.hypot(p.x-HQ_X,p.z),u.card.range,u.card.id==='artillery');
+   if(match&&u.card.damage>0&&hqFactor>0){const aim=new T.Vector3(HQ_X,2,0);aimUnit(u.root,aim);if(u.cd===0){u.cd=u.card.interval;combat.fireWeapon(unitMuzzle(u.root,aim),aim,false,u.card.weapon);match.damage('orange',u.card.damage*hqFactor);}continue;}
    const formation=order.guard?order:groupGoal(u,this.units,1,tx,tz,order.assault,walkable);tx=formation.x;tz=formation.z;
    // Route west-bank units to a bridge before advancing east.
    const wp=waypoint(u.nav,p.x,p.z,tx,tz,dt);if(!wp)continue;tx=wp.x;tz=wp.z;
    // Local spacing prevents a stack of overlapping deployed units.
    let dx=tx-p.x,dz=tz-p.z,len=Math.hypot(dx,dz);if(len<.2)continue;
    for(const a of this.units){if(a===u||a.hp<=0)continue;const ax=p.x-a.root.position.x,az=p.z-a.root.position.z,d=Math.hypot(ax,az);if(d>.05&&d<1.5){dx+=ax/d*(1.5-d)*.45;dz+=az/d*(1.5-d)*.45;}}
-   len=Math.hypot(dx,dz);if(len>.01){const v=Math.min(len,groupSpeed(u,this.units,1)*dt);const next=safeStep(p.x,p.z,dx/len*v,dz/len*v);const mx=next.x-p.x,mz=next.z-p.z;p.x=next.x;p.z=next.z;if(Math.hypot(mx,mz)>.001){combat.fx.march(u.root,dt,u.card.id!=='infantry');const heading=Math.atan2(mx,mz);u.heading+=Math.atan2(Math.sin(heading-u.heading),Math.cos(heading-u.heading))*(1-Math.exp(-10*dt));u.root.rotation.y=u.heading;}}
+   len=Math.hypot(dx,dz);if(len>.01){const v=Math.min(len,groupSpeed(u,this.units,1)*terrainSpeed(p.x,p.z,u.card.id)*dt);const next=safeStep(p.x,p.z,dx/len*v,dz/len*v);const mx=next.x-p.x,mz=next.z-p.z;p.x=next.x;p.z=next.z;if(Math.hypot(mx,mz)>.001){combat.fx.march(u.root,dt,u.card.id!=='infantry');const heading=Math.atan2(mx,mz);u.heading+=Math.atan2(Math.sin(heading-u.heading),Math.cos(heading-u.heading))*(1-Math.exp(-10*dt));u.root.rotation.y=u.heading;}}
   }finally{updateUnitVisual(u.root,dt,u.fall===0);}}
   this.pruneLosses(combat);
  }

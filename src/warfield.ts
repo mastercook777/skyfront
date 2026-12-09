@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {defenseWalls,onConnector,woodlandGround} from './warfield-layout';
 import {inCity,citySites} from './city';
 import {FIELD_X,FIELD_Z,HQ_X,CHANNELS,LANES} from './map';
 type Stamp={x:number;y:number;z:number;w:number;h:number;d:number;angle?:number};
@@ -7,9 +8,10 @@ function batch(scene:T.Scene,items:Stamp[],color:number,shadow=false,organic=fal
  items.forEach((a,i)=>{o.position.set(a.x,a.y,a.z);o.scale.set(a.w,a.h,a.d);o.rotation.set(0,a.angle??0,0);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);});mesh.receiveShadow=true;mesh.castShadow=shadow;scene.add(mesh);
 }
 export function dressWarfield(scene:T.Scene){
+ const forest:Stamp[]=[],barricades:Stamp[]=[],wallCaps:Stamp[]=[],wallFeet:Stamp[]=[];
  const wear:Stamp[]=[],verges:Stamp[]=[],markings:Stamp[]=[],asphalt:Stamp[]=[],concrete:Stamp[]=[],dark:Stamp[]=[],blue:Stamp[]=[],orange:Stamp[]=[],sand:Stamp[]=[],patches:Stamp[]=[],lights:Stamp[]=[];
  let seed=731;const rand=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};
- for(let i=0;i<350;i++){const x=(rand()-.5)*(FIELD_X*2-2),z=(rand()-.5)*(FIELD_Z*2-2);if(inCity(x,z)||CHANNELS.some(c=>Math.abs(x-c)<4)||LANES.some(l=>Math.abs(z-l)<3)||Math.abs(x)<5||Math.abs(x)>HQ_X-11&&Math.abs(z)<10)continue;patches.push({x,y:.008,z,w:1+rand()*2,h:.008,d:.6+rand()*1.8,angle:rand()*Math.PI});}
+ for(let i=0;i<350;i++){const x=(rand()-.5)*(FIELD_X*2-2),z=(rand()-.5)*(FIELD_Z*2-2);if(inCity(x,z)||onConnector(x,z)||CHANNELS.some(c=>Math.abs(x-c)<4)||LANES.some(l=>Math.abs(z-l)<3)||Math.abs(x)<5||Math.abs(x)>HQ_X-11&&Math.abs(z)<10)continue;patches.push({x,y:.008,z,w:1+rand()*2,h:.008,d:.6+rand()*1.8,angle:rand()*Math.PI});}
  for(const z of LANES){
   for(let i=0;i<74;i++){const x=-HQ_X+rand()*HQ_X*2;if(CHANNELS.some(c=>Math.abs(x-c)<4.5)||Math.abs(x)<5.5)continue;const side=rand()<.5?-1:1;verges.push({x,y:.045,z:z+side*(2.0+rand()*.65),w:.6+rand()*2.1,h:.021,d:.35+rand()*.65,angle:rand()*.4-.2});wear.push({x,y:.096,z:z+side*(.65+rand()*.35),w:.3+rand()*2.3,h:.009,d:.10+rand()*.20,angle:(rand()-.5)*.09});}
 
@@ -26,6 +28,16 @@ export function dressWarfield(scene:T.Scene){
   for(const z of [-7,7])for(let i=0;i<5;i++){const x=side*(HQ_X-3+i*.8);dark.push({x,y:.39,z,w:.16,h:.07,d:1.5});}
   for(const z of [-11,11]){asphalt.push({x:side*(HQ_X-2),y:.065,z,w:8,h:.05,d:4.6});for(let i=0;i<3;i++){const x=side*(HQ_X-4+i*1.7);concrete.push({x,y:.21,z,w:1.4,h:.32,d:2.5});team.push({x,y:.39,z,w:1.15,h:.10,d:2.1});dark.push({x,y:.47,z,w:.16,h:.08,d:1.9});}}
  }
+ // Broken olive forest floor, matching the vehicle-only off-road penalty.
+ for(let i=0;i<190;i++){const x=(rand()<.5?-1:1)*(18+rand()*26),z=19+rand()*19;if(!woodlandGround(x,z)||inCity(x,z,1))continue;forest.push({x,y:.012,z,w:1.3+rand()*2.8,h:.012,d:1+rand()*1.8,angle:rand()*Math.PI});}
+ // Real collision blocks: footprints shared with map.walkable().
+ for(const w of defenseWalls){
+  barricades.push({x:w.x,y:w.h/2,z:w.z,w:w.w,h:w.h,d:w.d});
+  wallCaps.push({x:w.x,y:w.h-.08,z:w.z,w:w.w+.12,h:.16,d:w.d});
+  for(const z of [w.z-w.d/2+.35,w.z+w.d/2-.35]){wallFeet.push({x:w.x,y:.18,z,w:w.w,h:.36,d:.68});lights.push({x:w.x,y:w.h+.04,z,w:.26,h:.08,d:.35});}
+  for(let z=w.z-w.d/2+.8;z<w.z+w.d/2-.5;z+=1.3)dark.push({x:w.x,y:w.h+.012,z,w:w.w*.85,h:.035,d:.08});
+ }
+ batch(scene,forest,0x687d53,false,true);batch(scene,barricades,0x748380,true);batch(scene,wallCaps,0xa8b2a6,true);batch(scene,wallFeet,0x465957,true);
  // Peripheral civilian street blocks, pavement and parking markings; no navigation changes.
  for(const s of citySites){
   asphalt.push({x:s.x,y:.024,z:s.z,w:s.w+1.35,h:.042,d:s.d+1.35});

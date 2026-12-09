@@ -1,10 +1,17 @@
 export type Structure={x:number;z:number;w:number;d:number;floors:number;kind:'apartments'|'warehouse'|'residential'};
 export const citySites:Structure[]=[];
-for(const side of [-1,1])for(const edge of [-1,1]){
- citySites.push({x:side*24,z:edge*35.7,w:4.5,d:3.8,floors:3,kind:'residential'},
- {x:side*31,z:edge*36.4,w:5,d:4.3,floors:5,kind:'apartments'},
- {x:side*39,z:edge*35.8,w:6.1,d:4.2,floors:2,kind:'warehouse'});
- citySites.push({x:side*28,z:edge*15.2,w:4.8,d:4.2,floors:4,kind:'apartments'},{x:side*36,z:edge*16.1,w:6,d:4.4,floors:2,kind:'warehouse'});
+for(const side of [-1,1]){
+ // North: compact urban district with open east-west road and cross streets.
+ citySites.push({x:side*24,z:-35.7,w:4.5,d:3.8,floors:3,kind:'residential'},
+ {x:side*31,z:-36.4,w:5,d:4.3,floors:5,kind:'apartments'},
+ {x:side*39,z:-35.8,w:6.1,d:4.2,floors:2,kind:'warehouse'},
+ {x:side*28,z:-15.2,w:4.8,d:4.2,floors:4,kind:'apartments'},
+ {x:side*36,z:-16.1,w:6,d:4.4,floors:2,kind:'warehouse'},
+ {x:side*26,z:-21.5,w:4.2,d:3.7,floors:3,kind:'residential'},
+ {x:side*36,z:-22.1,w:5.3,d:3.6,floors:2,kind:'warehouse'});
+ // South: sparse structures on the outer edge, forest rather than repeated blocks.
+ citySites.push({x:side*29,z:36.4,w:4.4,d:3.7,floors:2,kind:'residential'},
+ {x:side*38,z:36.2,w:5.1,d:4,floors:2,kind:'warehouse'});
 }
 // Height covers the roof equipment as well as the main shell.
 export const structureHeight=(s:Structure)=>s.floors*.99+.90;

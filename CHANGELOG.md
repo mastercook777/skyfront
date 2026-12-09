@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.47 — Warfield 2.0 Alpha
+- Differentiated north urban, central open and south wooded lanes, mirrored connector roads and real staggered HQ approach barricades. Off-road forest movement 76% for ground vehicles, infantry/roads unchanged. Direct-fire HQ attacks require penetration of the visible 13m perimeter; artillery retains 35% standoff damage within weapon range. Both teams share rules; assault support slots close up enough to reach the perimeter. No economy, unit HP, production or capture changes. HQ and A/B/C roof silhouettes refined; minimap updated. Two future repair sites reserved, not active. Playtest routing, match pacing, mobile visibility and airlift value before further tuning.
+
 ## v0.1.46 — Clear Objectives
 - Producer accepts mobile HUD baseline; center match strip within safe bounds, tighten top tools. Remove role-specific raised platforms, ghost stock models and per-pad world labels. Simplify HQ apron and distinguish A/B/C structures with roof/garage/arsenal cues and ownership beacon. Preserve original spawn anchors, capture, income, repair and supply-link rules. Field pickup first; optional stock now loads in the whole friendly HQ service area or connected compatible outpost capture ring, with rival using facility-wide approach points. No hidden per-role loading spots. Next spiral: terrain/attack depth, then repair stations; no new objective rules yet.
 

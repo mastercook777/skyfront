@@ -1,14 +1,10 @@
-# Current handoff — v0.1.46
-Updated 2026-12-09. Online https://mastercook777.github.io/skyfront/ ; verify main and Actions before claiming deployment.
+# Current handoff — v0.1.47
+Updated 2026-12-09. Online https://mastercook777.github.io/skyfront/ ; verify Actions before reporting deployment.
 
-## Accepted baseline
-Producer accepts mobile HUD v0.1.45 at current product quality (five illustrated cards, separated buttons, no text clutter). Preserve visual language and core controls. Prior v0.1.40 fair combat exchange and 12s continuous supply link, v0.1.41–42 PC input, v0.1.43 result scrolling remain. Latest v0.1.46: center top match strip within safe bounds, tighter tools; remove role platform geometry, stock display models and per-pad labels. One continuous HQ apron, distinctive A/B/C structures and ownership beacon. Automatic dispatch retains original role anchors; no capture/income/damage/repair/nav changes. Field pickup preferred, optional paid stock within friendly HQ service area or connected specialized post capture ring. Rival approaches the same facilities instead of individual pads.
-
-## Spiral order
-1. UI final alignment — implemented; producer phone acceptance pending.
-2. Outpost clarity — first pass implemented; check visual readability and stock service.
-3. Warfield 2.0 terrain and tactical depth — next: differentiated city/open/woodland lanes, natural road connections, HQ approach depth; keep map symmetric and assess routing and match pacing before changing topology.
-4. Functional objectives — then two neutral repair stations between lanes; tentative infantry capture, contested service disabled, hero 6 HP/s, armor 3% max HP/s, 7m range, no income/production; not implemented. Separate economy posts from tactical service sites. Other objective types later.
-
-## Playtest
-v0.1.41 producer 3:27 victory, 61/58 auto dispatch, 50/65 ground losses, 6/3 captures/lost, HQ 800/0. Monitor early lead and HQ depth; do not rebalance from a single match. Verify physical Safari, full match, performance and new stock service. Follow owning modules and avoid new per-iteration documents.
+## Latest
+Producer reports another ~2-minute victory without airlift, simply attacking/defending outposts and recovering at HQ. UI v0.1.45–46 accepted interim baseline. Warfield 2.0 Alpha adds mirrored urban/open/woodland routes, connector roads, real staggered HQ barricades, 76% ordinary ground vehicle speed off-road in southern forest, and a visible 13m HQ assault perimeter: direct fire requires entry, artillery can bombard outside at 35% within range. Same rules on both sides; no general projectile LOS, no new unit/economy/capture stats. Assault support slots closer to HQ. Refined HQ and A/B/C roof silhouette; minimap shows roads and fortifications. Original capture/spawn anchors and HQ repair unchanged. Future repair sites at (0,±14) reserved, no functionality.
+ 
+## Spiral next
+1. Validate actual pathing, combat tempo, visual clarity and phone FPS. New terrain/perimeter parameters are hypotheses.
+2. Add distinct repair sites (infantry capture, contested service stops, tentative 6 HP/s hero, 3% max HP/s armor, 7m range, no income or production), evaluate transport value and AI use.
+3. Improve AI field pickup, tactical routing and further HQ/outpost art once map rules stabilize. Revisit prior modules as quality converges.

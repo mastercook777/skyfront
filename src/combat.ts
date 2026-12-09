@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {groupGoal,groupSpeed,openingDelay} from './formation';
+import {hqFireFactor,terrainSpeed} from './warfield-layout';
 import {fronts,frontGoal,captureAdvance} from './frontline';
 import {BattleFX,type Weapon} from './fx';
 import type {Sound} from './audio';
@@ -48,7 +49,7 @@ export class Combat {
  update(dt:number,x:number,z:number,ground:boolean,damage:number,range:number,friends:Soldier[]=[],twin=false,match?:Match,territory?:Territory,pierce=false,training=false){
   this.heroShots=[];this.cd=Math.max(0,this.cd-dt);if(!ground||this.cd===0)this.heroAim=null;this.hit=Math.max(0,this.hit-dt);
   const target=ground&&this.hp>0?this.nearest(x,z,range):null;
-  const hq=ground&&this.hp>0&&match&&Math.hypot(x-HQ_X,z)<range+3;
+  const hq=ground&&this.hp>0&&match&&hqFireFactor(Math.hypot(x-HQ_X,z),range)>0;
   const close=target&&Math.hypot(target.root.position.x-x,target.root.position.z-z)<=this.melee.profile.range&&(!('hero' in target)||target.form>.95);
   this.equipment.update(dt,ground&&this.hp>0,close?'saber':target||hq?'rifle':null,this.melee.active);
   const meleeTarget=(e:Enemy|Rival)=>({key:e,position:()=>e.root.position,alive:()=>e.hp>0&&('hero' in e?e===this.rival&&e.ground&&e.form>.95:this.enemies.includes(e)&&e.fall===0),hit:(d:number)=>this.damageEnemy(e,d)});
@@ -63,17 +64,17 @@ export class Combat {
    if(e.card.id==='repair'){const a=this.enemies.filter(a=>a!==e&&a.hp<a.card.hp&&a.hp>0&&a.fall===0&&Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<range).sort((a,b)=>a.hp/a.card.hp-b.hp/b.card.hp)[0];if(a){const aim=a.root.position.clone().add(new T.Vector3(0,1,0));aimUnit(e.root,aim);e.cd=Math.max(0,e.cd-dt);if(!e.cd){a.hp=Math.min(a.card.hp,a.hp+8);e.cd=e.card.interval;this.fireWeapon(unitMuzzle(e.root,aim),aim,true,e.card.weapon);}continue;}}
    let victim:Soldier|undefined;let closest=canHitHero&&this.hp>0?d:Infinity;
    for(const a of friends){if(a.hp<=0||a.fall>0)continue;const dist=Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z);if(dist<closest){closest=dist;victim=a;}}
-   const baseTarget=!!match&&e.card.damage>0&&Math.hypot(p.x+HQ_X,p.z)<range+3&&closest>=range;const engaging=e.card.damage>0&&(closest<range||baseTarget),aimX=baseTarget?-HQ_X:victim?victim.root.position.x:x,aimZ=baseTarget?0:victim?victim.root.position.z:z;
+   const hqFactor=hqFireFactor(Math.hypot(p.x+HQ_X,p.z),range,e.card.id==='artillery');const baseTarget=!!match&&e.card.damage>0&&hqFactor>0&&closest>=range;const engaging=e.card.damage>0&&(closest<range||baseTarget),aimX=baseTarget?-HQ_X:victim?victim.root.position.x:x,aimZ=baseTarget?0:victim?victim.root.position.z:z;
    const movingCapture=engaging&&!baseTarget&&captureAdvance(e,line,closest);const canMove=!engaging||movingCapture;
    const formation=order.guard?order:groupGoal(e,this.enemies,-1,e.homeX,e.homeZ,order.assault,walkable);
    const goal=!canMove?null:waypoint(e.nav,p.x,p.z,formation.x,formation.z,dt);let dx=(goal?.x??p.x)-p.x,dz=(goal?.z??p.z)-p.z;
    for(const other of this.enemies){if(other===e)continue;const ax=p.x-other.root.position.x,az=p.z-other.root.position.z,d=Math.hypot(ax,az);if(d>.05&&d<1.6){dx+=ax/d*(1.6-d)*.45;dz+=az/d*(1.6-d)*.45;}}
    const len=Math.hypot(dx,dz);
-   if(canMove&&len>.05){const v=Math.min(len,dt*groupSpeed(e,this.enemies,-1)),next=safeStep(p.x,p.z,dx/len*v,dz/len*v);if(Math.hypot(next.x-p.x,next.z-p.z)>.001){p.x=next.x;p.z=next.z;this.fx.march(e.root,dt,e.card.id!=='infantry');}}
+   if(canMove&&len>.05){const v=Math.min(len,dt*groupSpeed(e,this.enemies,-1)*terrainSpeed(p.x,p.z,e.card.id)),next=safeStep(p.x,p.z,dx/len*v,dz/len*v);if(Math.hypot(next.x-p.x,next.z-p.z)>.001){p.x=next.x;p.z=next.z;this.fx.march(e.root,dt,e.card.id!=='infantry');}}
    const heading=engaging?Math.atan2(aimX-p.x,aimZ-p.z):Math.atan2(dx,dz);
    e.heading+=Math.atan2(Math.sin(heading-e.heading),Math.cos(heading-e.heading))*(1-Math.exp(-6*dt));e.root.rotation.y=e.heading;
    e.cd=Math.max(0,e.cd-dt);const aim=new T.Vector3(aimX,!victim&&!baseTarget&&!ground?5:1.7,aimZ);if(engaging)aimUnit(e.root,aim);
-   if(engaging&&e.cd===0){e.cd=e.card.interval/(this.rival?.hero.has('aura')&&Math.hypot(p.x-this.rival.root.position.x,p.z-this.rival.root.position.z)<12?1.15:1);this.fireWeapon(unitMuzzle(e.root,aim),aim,true,e.card.weapon);if(baseTarget){match?.damage('blue',e.card.damage);}else if(victim){this.damageFriend(victim,e.card.damage);}else{this.damagePlayer(e.card.damage*(e.card.id==='aa'&&!ground?2:1));}}
+   if(engaging&&e.cd===0){e.cd=e.card.interval/(this.rival?.hero.has('aura')&&Math.hypot(p.x-this.rival.root.position.x,p.z-this.rival.root.position.z)<12?1.15:1);this.fireWeapon(unitMuzzle(e.root,aim),aim,true,e.card.weapon);if(baseTarget){match?.damage('blue',e.card.damage*hqFactor);}else if(victim){this.damageFriend(victim,e.card.damage);}else{this.damagePlayer(e.card.damage*(e.card.id==='aa'&&!ground?2:1));}}
   }finally{updateUnitVisual(e.root,dt,e.fall===0);}}
   // Both HQs defend themselves against nearby ground threats.
   if(match){
