@@ -4,6 +4,7 @@ import type {Combat} from './combat';
 export type Owner='neutral'|'blue'|'orange';
 import {LANES as lanes,nearestLane,POST_X,sectors} from './map';
 export {nearestLane} from './map';
+export const SUPPLY_LINK_SECONDS=12;
 const colors={neutral:0xe5d7a8,blue:0x62d6f5,orange:0xff9865};
 export type Post={name:string;title:string;z:number;owner:Owner;progress:number;contested:boolean;threatened:boolean;orangeThreatened:boolean;supplyTime:number;ring:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>;flag:T.Mesh<T.BoxGeometry,T.MeshStandardMaterial>;meter:T.Mesh<T.BoxGeometry,T.MeshBasicMaterial>};
 export class Territory{
@@ -21,7 +22,7 @@ export class Territory{
  get orange(){return this.posts.filter(p=>p.owner==='orange').length;}
  owner(z:number){return this.posts.find(p=>p.z===nearestLane(z))!.owner;}
  reset(){this.captures=this.enemyCaptures=0;this.message='Capture outposts with infantry.';for(const p of this.posts){p.owner='neutral';p.progress=0;p.contested=false;p.threatened=false;p.orangeThreatened=false;p.supplyTime=0;this.paint(p);}}
- supplyReady(name:string,side:'blue'|'orange'='blue'){const p=this.posts.find(q=>q.name===name);return !!p&&p.owner===side&&!(side==='blue'?p.threatened:p.orangeThreatened)&&p.supplyTime>=5;}
+ supplyReady(name:string,side:'blue'|'orange'='blue'){const p=this.posts.find(q=>q.name===name);return !!p&&p.owner===side&&!(side==='blue'?p.threatened:p.orangeThreatened)&&p.supplyTime>=SUPPLY_LINK_SECONDS;}
  private paint(p:Post){const c=colors[p.owner];p.ring.material.color.setHex(p.contested?0xffffff:c);p.flag.material.color.setHex(c);p.flag.material.emissive.setHex(c);p.meter.material.color.setHex(p.progress>0?colors.blue:p.progress<0?colors.orange:colors.neutral);p.meter.scale.x=Math.max(.02,Math.abs(p.progress)*4.8);}
  update(dt:number,units:Soldier[],combat:Combat){
   for(const p of this.posts){
@@ -40,7 +41,7 @@ export class Territory{
     if(p.progress>=1&&p.owner!=='blue'){p.owner='blue';this.captures++;this.message='Outpost '+p.name+' captured! Income and forward supply increased.';}
     if(p.progress<=-1&&p.owner!=='orange'){p.owner='orange';this.enemyCaptures++;this.message='Enemy captured outpost '+p.name+'.';}
    }
-   if(p.owner==='neutral')p.supplyTime=0;else if(!(p.owner==='blue'?p.threatened:p.orangeThreatened))p.supplyTime=Math.min(5,p.supplyTime+dt);
+   if(p.owner==='neutral'||(p.owner==='blue'?p.threatened:p.orangeThreatened))p.supplyTime=0;else p.supplyTime=Math.min(SUPPLY_LINK_SECONDS,p.supplyTime+dt);
    this.paint(p);
   }
  }
