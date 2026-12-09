@@ -18,6 +18,7 @@ At the start of every session read docs/CURRENT.md and docs/INDEX.md. Read only 
 - Prioritize playable iterations and producer feedback. Read the project brief and relevant code; avoid excessive planning documents.
 - Routine features, visual tuning and bug fixes may be committed directly to main. Use branches/PRs only for risky refactors, destructive changes or experiments that could disrupt the playable build. Never force-push.
 - Main CI runs dependency install and TypeScript/Vite build, then deploys on success. Keep fast unit tests advisory; full browser tests are manual, useful for milestones and regressions but never a routine release gate.
+- Before reporting a repository access blocker, discover the GitHub connector and actually verify repository metadata, main HEAD and the required operation. Never infer absent access from missing tool context or a new conversation; report the actual failed operation/error only. Producer authorization covers implementation, tests, fixes, main integration, deployment and online verification. A playable online build is the deliverable, not a plan.
 - Be explicit about checks actually performed and known limitations. Do not claim a successful deployment or visual test without evidence.
 - Keep changelog concise and update visible version for meaningful playable iterations.
 - Human playtest is the main product gate during prototyping. Reintroduce stricter release checks when the core loop is validated or the project enters public release preparation.

@@ -10,7 +10,7 @@ Read AGENTS.md + CURRENT.md + this index at session start. Open only the matchin
 | Touch, UI, camera / playground | modules/mobile.md | src/main.ts, playground.ts, style.css, sim.ts |
 | Art direction, procedural engineering and QA | modules/art-direction.md | src/mech.ts, vehicle.ts, world.ts, warfield.ts |
 | Vanguard reference chassis, poses, locomotion, equipment and transformation | modules/vanguard-spec.md | src/mech.ts, gait.ts, stance.ts, vehicle.ts |
-| Warfield art / scale | modules/warfield.md | src/world.ts, facilities.ts, warfield.ts, army.ts, combat.ts, unit-health.ts |
+| Warfield art / scale | modules/warfield.md | src/world.ts, facilities.ts, warfield.ts, city.ts, army.ts, combat.ts, unit-health.ts |
 | Producer feedback / historical decisions | history/2026-12-08.md | CHANGELOG.md (relevant version only) |
 
 ## End-of-session protocol

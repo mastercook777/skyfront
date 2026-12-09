@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.23 — Living Battlefield
+- Add 20 original procedural evacuated residential, apartment and industrial buildings in peripheral clusters, with four damage stages and persistent rubble. Actual shell/artillery and missile impact points trigger bounded environmental collateral damage, independent from unit combat damage; no targeting, scoring, collision or navigation changes. Playground LAB missile destruction demo and restoration, match reset restores buildings. Roads, bridge rails, shore strips and street paving refined; vegetation avoids new buildings. Geometry merged by material per building/state. No hero or economy changes.
+- Development contract: verify GitHub connector and operation rather than inferring missing access; close implementation/testing/deployment loop.
+
 ## v0.1.22 — Forward Command
 - Producer accepts rebuilt army models, requests health bar placement fix. Compact camera-facing fixed-pixel health strips above units, left-anchored fill, separate shield line; hide full-health and falling units by default, LAB show-all toggle. Shared geometry, independent of hull heading.
 - Original procedural military HQ with armored command deck, hangar, roof defense and antenna; distinct A barracks, B motor pool gantry and C arsenal silos with ownership beacon; unified marked supply platforms for both teams and repair zone markings. Keep map anchors, navigation, capture, repair, production, damage and Vanguard unchanged. Static material batching and facility/health regression tests. Phone review pending.

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {inCity,citySites} from './city';
 import {FIELD_X,FIELD_Z,HQ_X,CHANNELS,LANES,homePads,frontPads} from './map';
 type Stamp={x:number;y:number;z:number;w:number;h:number;d:number;angle?:number};
 function batch(scene:T.Scene,items:Stamp[],color:number,shadow=false){
@@ -8,7 +9,7 @@ function batch(scene:T.Scene,items:Stamp[],color:number,shadow=false){
 export function dressWarfield(scene:T.Scene){
  const markings:Stamp[]=[],asphalt:Stamp[]=[],concrete:Stamp[]=[],dark:Stamp[]=[],blue:Stamp[]=[],orange:Stamp[]=[],sand:Stamp[]=[],patches:Stamp[]=[],lights:Stamp[]=[];
  let seed=731;const rand=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};
- for(let i=0;i<350;i++){const x=(rand()-.5)*(FIELD_X*2-2),z=(rand()-.5)*(FIELD_Z*2-2);if(CHANNELS.some(c=>Math.abs(x-c)<4)||LANES.some(l=>Math.abs(z-l)<3)||Math.abs(x)<5||Math.abs(x)>HQ_X-11&&Math.abs(z)<10)continue;patches.push({x,y:.008,z,w:1+rand()*3,h:.012,d:.6+rand()*2.7,angle:rand()*Math.PI});}
+ for(let i=0;i<350;i++){const x=(rand()-.5)*(FIELD_X*2-2),z=(rand()-.5)*(FIELD_Z*2-2);if(inCity(x,z)||CHANNELS.some(c=>Math.abs(x-c)<4)||LANES.some(l=>Math.abs(z-l)<3)||Math.abs(x)<5||Math.abs(x)>HQ_X-11&&Math.abs(z)<10)continue;patches.push({x,y:.008,z,w:1+rand()*3,h:.012,d:.6+rand()*2.7,angle:rand()*Math.PI});}
  for(const z of LANES){
   for(let x=-HQ_X+9;x<HQ_X-8;x+=4){if(Math.abs(x)<5||CHANNELS.some(c=>Math.abs(x-c)<5))continue;markings.push({x,y:.105,z,w:1.5,h:.022,d:.09});}
   for(const x of CHANNELS){for(const s of [-1,1]){
@@ -25,5 +26,11 @@ export function dressWarfield(scene:T.Scene){
   for(const z of [-11,11]){asphalt.push({x:side*(HQ_X-2),y:.065,z,w:8,h:.05,d:4.6});for(let i=0;i<3;i++){const x=side*(HQ_X-4+i*1.7);concrete.push({x,y:.21,z,w:1.4,h:.32,d:2.5});team.push({x,y:.39,z,w:1.15,h:.10,d:2.1});dark.push({x,y:.47,z,w:.16,h:.08,d:1.9});}}
  }
  for(const h of frontPads){for(const s of [-1,1])markings.push({x:h.x+s*2.1,y:.36,z:h.z,w:.10,h:.03,d:3.7});}
+ // Peripheral civilian street blocks, pavement and parking markings; no navigation changes.
+ for(const s of citySites){
+  asphalt.push({x:s.x,y:.024,z:s.z,w:s.w+1.35,h:.042,d:s.d+1.35});
+  const edge=Math.sign(s.z);concrete.push({x:s.x,y:.039,z:s.z-edge*(s.d/2+.72),w:s.w+1.3,h:.065,d:.64});
+  for(let j=0;j<3;j++)markings.push({x:s.x+(j-1)*.85,y:.079,z:s.z-edge*(s.d/2+1.12),w:.07,h:.014,d:.65});
+ }
  batch(scene,patches,0x687f60);batch(scene,asphalt,0x84908a);batch(scene,concrete,0x969e98);batch(scene,dark,0x445058);batch(scene,sand,0xa5a18b);batch(scene,blue,0x478cac);batch(scene,orange,0xaf754d);batch(scene,markings,0xd7d2b6);batch(scene,lights,0xe8c279);
 }

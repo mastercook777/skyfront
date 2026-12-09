@@ -1,9 +1,9 @@
-# Current handoff — v0.1.22
-Updated 2026-12-09. Online https://mastercook777.github.io/skyfront/ ; verify latest main Actions before claiming deploy.
+# Current handoff — v0.1.23
+Updated 2026-12-09. Online https://mastercook777.github.io/skyfront/ ; verify latest main Actions before claiming deployment.
 
 ## Latest
-v0.1.21 Army Rebuild deployed (65 tests, 48226646166); real lineup/browser checks passed (48226646173). Producer approves army changes, flags odd health bars. v0.1.22 Forward Command: camera-facing compact left-anchored health strips, hide healthy/falling units by default, shield indicator and LAB show-all. Original procedural armored HQs, distinct A barracks/B motor pool/C arsenal, ownership beacon, unified role-marked supply pads and repair zone markings. Keep existing map/nav/capture/logistics/damage and Vanguard unchanged. Facility batches and tests, lineup/overview/browser captures. Verify latest Actions.
+Producer requests environmental polish and destructible civilian clusters, and explicitly requires actual GitHub verification rather than inferred access limits. v0.1.23 adds 20 evacuated residential/apartment/warehouse structures with damage states and persistent rubble. Shell, artillery and missile actual impact triggers local environmental damage; no collateral rewards, normal targeting, dynamic collision or navigation changes. LAB district strike and restore, reset restores city. Roads, bridge rails, shore and street paving improved; trees avoid building footprints. Vanguard, unit/economy stats unchanged. Verify latest CI and visual capture separately.
 ## Next gate
-Review normal camera/mobile readability, ownership and supply markings, building proportions. Then terrain/shore/road hierarchy, formation and frontline scale, feedback/airlift/audio/upgrade. Keep counts and strategy unchanged unless separately requested. Resume isolated hero polish only after convergence or blocking regression.
+Review city/terrain visual hierarchy and destruction at normal mobile scale, full match FPS and cosmetic buildings' traversal limitation. Next formations/frontline scale, flight/airlift feedback, audio and upgrade feedback.
 ## Limits
-No new formation AI/audio/Booster; existing approximate contacts and two-model transform. Physical-device FPS and full-match feel need review.
+City art is decorative collision-free, buildings do not block projectiles, no civilian entities or cover, no dynamic path changes; four-stage damage rather than physics collapse. Physical-device performance not yet tested.

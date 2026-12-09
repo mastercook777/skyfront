@@ -1,10 +1,11 @@
 import * as T from 'three';
 import {createAircraft} from './vehicle';
 import {dressWarfield} from './warfield';
+import {inCity} from './city';
 import {createHQ,createOutpost,createSupplyPad,repairMark} from './facilities';
 import {CHANNELS,POST_X,homePads,frontPads,LANES,HQ_X,FIELD_X,FIELD_Z} from './map';
 const mat=(color:number,roughness=.78)=>new T.MeshStandardMaterial({color,roughness});
-const materials={blue:mat(0x409ec9),white:mat(0xe5e5db),dark:mat(0x293b45),glass:mat(0x124a63,.24),orange:mat(0xd77b45),metal:mat(0x737b76),road:mat(0xb7ac8b),grass:mat(0x718b69),water:mat(0x427f8a,.46),leaf:mat(0x456c4f),leaf2:mat(0x729052),trunk:mat(0x765c42)};
+const materials={blue:mat(0x409ec9),white:mat(0xe5e5db),dark:mat(0x293b45),glass:mat(0x124a63,.24),orange:mat(0xd77b45),metal:mat(0x737b76),road:mat(0x969b8f),grass:mat(0x718b69),water:mat(0x416f80,.38),leaf:mat(0x456c4f),leaf2:mat(0x729052),trunk:mat(0x765c42)};
 function mesh(geo:T.BufferGeometry,material:T.Material,x=0,y=0,z=0,shadow=true){
  const m=new T.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;return m;
 }
@@ -24,10 +25,13 @@ export function tank(enemy=false){
 export function world(scene:T.Scene){
  scene.add(box(260,.8,220,materials.grass,0,-.95,0,false));scene.add(box(FIELD_X*2,1,FIELD_Z*2,materials.grass,0,-.5,0,false));
  // River is a lowered-color inset with crossing bridges; height is visual only in this milestone.
- for(const x of CHANNELS)scene.add(slab(5.5,FIELD_Z*2,materials.water,x,0,.075));
+ const shore=mat(0x9a9f8a),wet=mat(0x5b7977),roadEdge=mat(0xb5b5a3);
+ for(const x of CHANNELS){scene.add(slab(5.5,FIELD_Z*2,materials.water,x,0,.075));
+  for(const s of [-1,1]){scene.add(slab(.65,FIELD_Z*2,shore,x+s*3.05,0,.025));scene.add(slab(.23,FIELD_Z*2,wet,x+s*2.63,0,.13));}
+ }
  for(const [index,z] of LANES.entries()){
-   scene.add(slab(HQ_X*2,3.4,materials.road,0,z,.045));
-   for(const x of CHANNELS){scene.add(box(7.5,.42,4.6,materials.metal,x,.24,z));for(const s of [-1,1])scene.add(box(7.5,.48,.2,materials.dark,x,.67,z+s*2.25));}
+   scene.add(slab(HQ_X*2,3.4,materials.road,0,z,.045));for(const s of [-1,1])scene.add(slab(HQ_X*2,.45,roadEdge,0,z+s*1.98,.035));
+   for(const x of CHANNELS){scene.add(box(7.5,.42,4.6,materials.metal,x,.24,z));for(const s of [-1,1]){scene.add(box(7.5,.23,.20,materials.dark,x,.59,z+s*2.20));for(const dx of [-3,-1.5,0,1.5,3])scene.add(box(.18,.54,.23,materials.metal,x+dx,.73,z+s*2.2));}}
    scene.add(createOutpost(index));
  }
  for(const x of [-HQ_X+5,HQ_X-5])scene.add(slab(3.4,58,materials.road,x,0));
@@ -42,7 +46,7 @@ export function world(scene:T.Scene){
  let seed=1989;const rand=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};
  for(let i=0;i<145;i++){
    const x=(rand()-.5)*(FIELD_X*2-4),z=(rand()-.5)*(FIELD_Z*2-4);
-   if(Math.abs(x)<14||Math.abs(Math.abs(x)-(HQ_X-5))<5.5||LANES.some(v=>Math.abs(z-v)<5)||Math.abs(x)>HQ_X-21&&Math.abs(z)<14)continue;
+   if(inCity(x,z,2)||Math.abs(x)<14||Math.abs(Math.abs(x)-(HQ_X-5))<5.5||LANES.some(v=>Math.abs(z-v)<5)||Math.abs(x)>HQ_X-21&&Math.abs(z)<14)continue;
    const h=1.5+rand()*1.9;
    scene.add(cylinder(.12,.2,h*.65,materials.trunk,x,h*.32,z));
    scene.add(mesh(new T.DodecahedronGeometry(h*.53,0),rand()>.4?materials.leaf:materials.leaf2,x,h*.86,z));
