@@ -57,7 +57,7 @@ export class Rival{
   targets.sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z));
   const target=targets[0],distance=target?Math.hypot(target.x-p.x,target.z-p.z):Infinity;
   let shotPoint:T.Vector3|null=null;
-  const attack=(t:typeof target,damage:number,visual=true)=>{if(t.unit?.carried)return;if(visual)combat.fireWeapon(new T.Vector3(p.x,2.2,p.z),new T.Vector3(t.x,1.5,t.z),true,this.mech.equipment.rangedWeapon);if(t.unit){const absorb=Math.min(t.unit.shield,damage);t.unit.shield-=absorb;t.unit.hp=Math.max(0,t.unit.hp-damage+absorb);}else{const was=combat.hp;combat.hp=Math.max(0,combat.hp-damage);combat.hit=.18;if(was>0&&combat.hp===0)this.kills++;}};
+  const attack=(t:typeof target,damage:number,visual=true)=>{if(t.unit?.carried)return;if(visual)combat.fireWeapon(new T.Vector3(p.x,2.2,p.z),new T.Vector3(t.x,1.5,t.z),true,this.mech.equipment.rangedWeapon);if(t.unit)combat.damageFriend(t.unit,damage);else combat.damagePlayer(damage,true);};
   const beforeMoveX=p.x,beforeMoveZ=p.z;
   this.decision-=dt;
   if(this.hp<this.maxHp*.32||this.state==='RECOVER'&&this.hp<this.maxHp*.85){this.state='RECOVER';this.ground=false;this.dock=null;this.move(dt,HQ_X-10,0);}
