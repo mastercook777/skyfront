@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.39 — Frontline Escort
+- Producer reports 142s victory, HQ 800/0, 44/38 auto dispatch, 2/0 airlift, 310/27 control-seconds, 39 kills, 1/2 hero takedowns/deaths. AI now prioritizes escort of actual frontline core troops with a committed lane, overrides with counterattack lane when applicable, and only attempts nearby stock pickup when two or more stock units are available and no immediate threat. Loaded cargo is delivered before escort resumes. Same economy and combat stats.
+- Red repair selects lowest HP ratio like blue. Match report adds ground losses, both hero levels and rival build. Actual match balance pending.
+
 ## v0.1.38 — Counteroffensive
 - Outpost income now 15/18/20/21 per second for 0/1/2/3 posts on both sides; retain forward supply and capture benefits. AI commits to a weak hostile lane for up to 12s when player holds two or more posts, directs two of every three paid dispatches there and supports the attack with its hero rather than constantly shuttling stock. Remaining dispatches follow normal priorities. No artificial income, HP, damage or free units.
 - Rival XP now counts all destroyed enemy ground troops once, like blue team kills, instead of only hero attack kills. Actual match balance remains a playtest gate.
