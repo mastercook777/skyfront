@@ -11,7 +11,7 @@ export function immersiveMessage(result:ImmersiveResult,landscape:boolean){
  if(!landscape)return 'Virtual landscape · keep your system orientation lock on.';
  if(result.mode==='standalone')return 'Home-screen app · '+(result.locked?'Landscape locked':'Landscape active');
  if(result.mode==='fullscreen')return 'Fullscreen · '+(result.locked?'Landscape locked':'Landscape active');
- return 'Browser mode · Add to Home Screen for a toolbar-free game.';
+ return 'Browser mode · On iPhone Safari use Hide Toolbar if available.';
 }
 
 // A clockwise quarter-turn maps logical (u,v) to physical (-v,u).
@@ -26,6 +26,3 @@ export function stickVector(dx:number,dy:number,width:number,height:number,rotat
  const d=logicalDelta(dx,dy,rotated),x=d.x/Math.max(1,width*.34),z=d.y/Math.max(1,height*.34),mag=Math.max(1,Math.hypot(x,z));
  return {x:x/mag,z:z/mag};
 }
-
-// Never apply the legacy iOS status-bar guard to native landscape or browser tabs.
-export function usesStandaloneEdge(rotated:boolean,installed:boolean,appleMobile:boolean){return rotated&&installed&&appleMobile;}

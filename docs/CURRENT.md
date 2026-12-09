@@ -1,8 +1,8 @@
-# Current handoff — v0.1.59
+# Current handoff — v0.1.60
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Producer confirmed v0.1.58 virtual landscape works on real iPhone and accepted v0.1.55+ building silhouette direction in battle. Screenshot showed status-bar blur and opposite dark strip. WebKit bugs 301994, 313800, 317153 document similar installed PWA behavior; not independently measured on producer device. v0.1.59 keeps actual visual viewport, adds physical opaque edge and mapped left clearance only for installed Apple virtual landscape, matches background, uses default status bar for new icons, rechecks on foreground. Existing icons may retain old metadata; do not ask for reinstall routinely. No gameplay changes. v0.1.58 mobile HUD and result browser checks passed; separate long visual review timed out after army-lineup checks.
+Producer confirmed virtual landscape and accepted v0.1.55+ building silhouettes on iPhone. v0.1.59 opaque status-edge mitigation reduced usable screen area on real device; producer prefers Safari Hide Toolbar mode. v0.1.60 removes opaque overlay and extra inset, restores translucent status metadata for new installs, preserves true viewport, native safe areas, virtual landscape, foreground refresh, touch and updates. Safari Hide Toolbar recommended in LAB and README, existing Home Screen app optional. OS-reserved strips/blur may persist; do not pursue further PWA cosmetics unless playability is affected. Previous mobile HUD/results and warfield browser checks passed; long Vanguard visual suite failed later, unrelated to edge acceptance. Verify new build, deployment and mobile regression. No gameplay/art changes.
 
 ## Next spiral
-Validate iPhone edge mitigation, then Art 2.3 natural terrain and vegetation; preserve accepted functional building silhouettes, collision and map routing. Do not restart building design. Strategic comeback and AI repair remain later tasks.
+Art 2.3 natural terrain and vegetation: reduce flat grassy tabletop feel; preserve accepted functional building silhouettes, collision and map routing. Then civilian districts and lighting. Strategic comeback and AI repair remain later tasks.

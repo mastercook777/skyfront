@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.60 — Maximum Play Area
+- Remove v0.1.59's opaque status-edge overlay and artificial clearance following real iPhone feedback. Retain OS-provided safe-area insets, actual viewport sizing, foreground refresh, virtual landscape, touch mapping and updates. Recommend Safari Hide Toolbar on iOS; installed Web App remains optional. Restore translucent status-bar metadata for new installs; existing icons may retain OS metadata. No gameplay or art changes.
+
 ## v0.1.59 — iOS Safe Edge
 - Preserve the actual visual viewport; use a physical, opaque status-edge backing and matching page background only on installed Apple virtual landscape, remap logical HUD clearance, refresh viewport on foreground return. Use default status-bar style for new installs (older icons may retain their previous configuration). Do not claim control over OS-reserved strips. Producer accepts v0.1.55+ building silhouette direction; retain it for terrain pass.
 

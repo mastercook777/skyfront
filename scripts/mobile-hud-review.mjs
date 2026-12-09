@@ -25,14 +25,11 @@ try{
  assert.equal(await portrait.locator('#rotateGate').count(),0);
  const sizes=()=>portrait.evaluate(()=>{const a=document.querySelector('#app'),v=document.querySelector('#viewport'),r=a.getBoundingClientRect();return {rotation:a.dataset.rotation,w:v.clientWidth,h:v.clientHeight,x:r.x,y:r.y,rw:r.width,rh:r.height};});
  const before=await sizes();assert.equal(before.w,844);assert.equal(before.h,390);assert.equal(before.rw,390);assert.equal(before.rh,844);assert(Math.abs(before.x)<1&&Math.abs(before.y)<1);
- // Simulate legacy iPhone top inset and assert the physical status edge does
- // not intersect the HUD or change the render surface dimensions.
- await portrait.evaluate(()=>document.documentElement.style.setProperty('--physical-top','62px'));
- const edge=await portrait.locator('#systemEdge').boundingBox(),stickSafe=await portrait.locator('#stick').boundingBox();
- assert(edge&&Math.abs(edge.height-82)<1&&edge.width===390,'opaque status edge');
- assert(stickSafe.y>=edge.y+edge.height,'joystick overlaps status edge');
+ // No additional opaque status-edge overlay or artificial inset in installed mode.
+ assert.equal(await portrait.locator('#systemEdge').count(),0);
+ assert.equal(await portrait.locator('#game').evaluate(n=>parseFloat(getComputedStyle(n).getPropertyValue('--safe-l'))||0),0);
  assert.deepEqual(await sizes(),before);
-
+ assert.match(await portrait.locator('#installHelp').textContent(),/Hide Toolbar/);
  // Actual multi-touch input: physical +Y is logical right, physical -X is logical down.
  const cdp=await portrait.context().newCDPSession(portrait);
  const rect=await portrait.locator('#stick').boundingBox(),sx=rect.x+rect.width/2,sy=rect.y+rect.height/2;
@@ -65,7 +62,7 @@ try{
  await portrait.waitForFunction(()=>document.querySelector('#panel').scrollTop>0,undefined,{timeout:4000}).catch(async e=>{throw Error('Logical scroll failed '+JSON.stringify({scrollPoint,top:await portrait.locator('#panel').evaluate(n=>n.scrollTop)})+' '+e.message);});
  await touch('touchEnd',[]);await portrait.locator('#panel').evaluate(n=>n.scrollTop=0);await portrait.locator('#close').tap();
  await portrait.screenshot({path:'visual-review/virtual-landscape.jpg',type:'jpeg',quality:78});
- await portrait.setViewportSize({width:844,height:390});await portrait.waitForFunction(()=>document.querySelector('#app').dataset.rotation==='native');const native=await sizes();assert(await portrait.locator('#systemEdge').isHidden());assert.equal(native.w,844);assert.equal(native.h,390);assert.equal(await portrait.locator('#game').getAttribute('data-session'),'match');
+ await portrait.setViewportSize({width:844,height:390});await portrait.waitForFunction(()=>document.querySelector('#app').dataset.rotation==='native');const native=await sizes();assert.equal(await portrait.locator('#systemEdge').count(),0);assert.equal(native.w,844);assert.equal(native.h,390);assert.equal(await portrait.locator('#game').getAttribute('data-session'),'match');
  await portrait.setViewportSize({width:390,height:844});await portrait.waitForFunction(()=>document.querySelector('#app').dataset.rotation==='clockwise');assert.equal(await portrait.locator('#game').getAttribute('data-session'),'match');await portrait.close();
  console.log('SKYFRONT_IMMERSIVE_LAUNCH_PASSED');
 
