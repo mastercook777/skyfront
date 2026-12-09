@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {openSpawn} from './frontline';
 import {aircraft} from './world';
 import {disposeUnit} from './unit-art';
 import {poseAircraft} from './vehicle';
@@ -22,13 +23,13 @@ export class Rival{
  reset(){this.hero.reset();this.melee.reset();this.mech.equipment.reset();this.hp=this.maxHp=100;this.ground=false;this.form=0;this.credits=160;this.capacity=3;this.queue=[];this.ready=[];this.cargo=[];this.sync();this.state='SUPPLY';this.lane=0;this.heading=-Math.PI/2;this.respawn=this.cd=this.cursor=this.deployed=this.kills=this.decision=this.load=this.walk=0;this.dispatchClock=3;this.dock=null;this.nav=navigator();this.root.position.set(HQ_X-13,5,0);this.root.visible=true;this.plane.visible=true;this.mech.root.visible=false;for(const d of this.hqDisplays)d.root.visible=false;}
  stock(c:Card){return this.ready.filter(q=>q.id===c.id).length;}
  private total(combat:Combat){return combat.enemies.length+this.cargo.length+this.ready.length+this.queue.length;}
- private produce(dt:number,territory:Territory,combat:Combat,elapsed:number){
+ private produce(dt:number,territory:Territory,combat:Combat,elapsed:number,friends:Soldier[]){
   this.credits=Math.min(999,this.credits+(6+territory.orange*3)*dt);
   const job=this.queue[0];if(job){job.remaining-=dt;if(job.remaining<=0){this.ready.push(job.card);this.queue.shift();}}
   const order=[deck[0],deck[1],deck[0],deck[1],deck[2],deck[3],deck[4]];
   if(!this.queue.length&&this.total(combat)<combat.unitCap&&this.ready.length<8){for(let i=0;i<order.length;i++){const n=(this.cursor+i)%order.length,c=order[n];if(this.stock(c)>=2)continue;if(this.credits>=c.cost){this.credits-=c.cost;this.queue.push({card:c,remaining:c.time});this.cursor=(n+1)%order.length;}break;}}
   this.dispatchClock=Math.max(0,this.dispatchClock-dt);if(this.dispatchClock>0)return;
-  for(const c of deck){if(!dispatchable(this.stock(c),true)||this.dock?.card===c.id&&this.load>0)continue;const post=selectPost(territory.posts,'orange',combat.enemies,c),pos=dispatchPoint(c,'orange',territory,post.z);if(pos&&combat.spawnUnit(c,pos.x,pos.z,post.z)){this.ready.splice(this.ready.findIndex(q=>q.id===c.id),1);this.dispatchClock=warPhase(elapsed).dispatch;combat.fx.pulse(new T.Vector3(pos.x,0,pos.z),0xffa858,2.5);break;}}
+  for(const c of deck){if(!dispatchable(this.stock(c),true)||this.dock?.card===c.id&&this.load>0)continue;const post=selectPost(territory.posts,'orange',combat.enemies,c,friends),pad=dispatchPoint(c,'orange',territory,post.z),pos=pad&&openSpawn(pad,[...combat.enemies,...friends],walkable);if(pos&&combat.spawnUnit(c,pos.x,pos.z,post.z)){this.ready.splice(this.ready.findIndex(q=>q.id===c.id),1);this.dispatchClock=warPhase(elapsed).dispatch;combat.fx.pulse(new T.Vector3(pos.x,0,pos.z),0xffa858,2.5);break;}}
  }
  private move(dt:number,tx:number,tz:number){
   const p=this.root.position;let target={x:tx,z:tz};if(this.ground){const wp=waypoint(this.nav,p.x,p.z,tx,tz,dt);if(!wp)return;target=wp;}
@@ -41,7 +42,7 @@ export class Rival{
   this.cargo.splice(0,n);this.deployed+=n;this.sync();
  }
  update(dt:number,territory:Territory,combat:Combat,match:Match,friends:Soldier[],px:number,pz:number,playerGround:boolean){
-  this.playerX=px;this.playerZ=pz;this.playerY=playerGround?1.5:5;this.produce(dt,territory,combat,match.elapsed);for(const d of this.hqDisplays)d.root.visible=this.stock(d.card)>0;
+  this.playerX=px;this.playerZ=pz;this.playerY=playerGround?1.5:5;this.produce(dt,territory,combat,match.elapsed,friends);for(const d of this.hqDisplays)d.root.visible=this.stock(d.card)>0;
   const p=this.root.position;
   if(this.hp<=0){this.melee.reset();this.mech.equipment.reset();if(!this.respawn){this.respawn=7;this.cargo=[];this.sync();this.dock=null;this.load=0;}this.respawn=Math.max(0,this.respawn-dt);this.root.visible=false;this.state='RESPAWN';if(!this.respawn){this.hp=this.maxHp;p.set(HQ_X-13,5,0);this.ground=false;this.form=0;this.state='SUPPLY';}return;}
   this.root.visible=true;if(Math.hypot(p.x-HQ_X+10,p.z)<3)this.hp=Math.min(this.maxHp,this.hp+dt*18);this.cd=Math.max(0,this.cd-dt);
