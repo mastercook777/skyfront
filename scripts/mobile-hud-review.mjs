@@ -32,15 +32,17 @@ try{
  const knob=()=>portrait.locator('#knob').evaluate(n=>{const m=new DOMMatrix(getComputedStyle(n).transform);return [m.m41,m.m42];});
  await touch('touchStart',[{x:sx,y:sy+rect.height*.28,id:1}]);await portrait.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('#knob')).transform).m41>5);
  let k=await knob();assert(k[0]>5&&Math.abs(k[1])<2,'logical right '+k);
- const transform=await portrait.locator('#transform').boundingBox();
- await touch('touchStart',[{x:sx,y:sy+rect.height*.28,id:1},{x:transform.x+transform.width/2,y:transform.y+transform.height/2,id:2}]);await portrait.waitForFunction(()=>document.querySelector('#transform').getAttribute('aria-pressed')==='true');
+ const map=await portrait.locator('#overview').boundingBox();
+ // MAP is independent of landing legality, so this checks simultaneous input rather than pilot position.
+ await touch('touchStart',[{x:sx,y:sy+rect.height*.28,id:1},{x:map.x+map.width/2,y:map.y+map.height/2,id:2}]);await portrait.waitForFunction(()=>document.querySelector('#overview').getAttribute('aria-pressed')==='true',undefined,{timeout:10000});
  k=await knob();assert(k[0]>5,'second finger must not clear first');
- await touch('touchEnd',[{x:sx,y:sy+rect.height*.28,id:1}]);
- await touch('touchMove',[{x:sx-rect.width*.28,y:sy,id:1}]);await portrait.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('#knob')).transform).m42>5);
+ await touch('touchEnd',[]);
+ await portrait.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('#knob')).transform).m41===0);
+ await touch('touchStart',[{x:sx-rect.width*.28,y:sy,id:1}]);await portrait.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('#knob')).transform).m42>5);
  k=await knob();assert(k[1]>5&&Math.abs(k[0])<2,'logical down '+k);
  await touch('touchEnd',[]);await portrait.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('#knob')).transform).m42===0);
- await portrait.locator('#startBattle').tap();assert.equal(await portrait.locator('#game').getAttribute('data-session'),'match');
- await portrait.locator('#lab').tap();assert(await portrait.locator('#panel').isVisible());await portrait.locator('#close').tap();
+ await portrait.locator('#overview').tap();await portrait.locator('#startBattle').tap();assert.equal(await portrait.locator('#game').getAttribute('data-session'),'match');
+ await portrait.locator('#lab').tap();assert(await portrait.locator('#panel').isVisible());const panel=await portrait.locator('#panel').boundingBox();const px=panel.x+panel.width*.35,py=panel.y+panel.height*.5;await touch('touchStart',[{x:px,y:py,id:3}]);await touch('touchMove',[{x:px+Math.min(65,panel.width*.4),y:py,id:3}]);await touch('touchEnd',[]);assert(await portrait.locator('#panel').evaluate(n=>n.scrollTop)>0,'logical overlay scroll');await portrait.locator('#panel').evaluate(n=>n.scrollTop=0);await portrait.locator('#close').tap();
  await portrait.screenshot({path:'visual-review/virtual-landscape.jpg',type:'jpeg',quality:78});
  await portrait.setViewportSize({width:844,height:390});await portrait.waitForFunction(()=>document.querySelector('#app').dataset.rotation==='native');const native=await sizes();assert.equal(native.w,844);assert.equal(native.h,390);assert.equal(await portrait.locator('#game').getAttribute('data-session'),'match');
  await portrait.setViewportSize({width:390,height:844});await portrait.waitForFunction(()=>document.querySelector('#app').dataset.rotation==='clockwise');assert.equal(await portrait.locator('#game').getAttribute('data-session'),'match');await portrait.close();

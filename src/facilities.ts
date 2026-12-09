@@ -122,8 +122,8 @@ export function createOutpost(index:number){
   const back:Outline=[[-1.88,-2.53],[1.88,-2.53],[2.18,-1.89],[1.12,-.18],[-1.12,-.18],[-2.18,-1.89]];
   footprint(g,back,.75,1.42,roof);armorPanel(g,back,2.17,.62,steel);
   box(g,2.03,1.15,.09,dark,0,1.30,-.19);for(let i=0;i<5;i++)box(g,1.90,.06,.08,steel,0,.86+i*.19,-.13);
-  box(g,3.80,.43,.54,gold,0,3.16,.77);box(g,.78,.25,.72,dark,0,3.34,.77);
-  box(g,.44,.44,.40,steel,0,2.75,.77);beam(g,new T.Vector3(0,2.55,.77),new T.Vector3(0,1.86,.77),.075,steel);
+  box(g,3.80,.43,.54,gold,0,3.16,-.85);box(g,.78,.25,.72,dark,0,3.34,-.85);
+  box(g,.44,.44,.40,steel,0,2.75,-.85);beam(g,new T.Vector3(0,2.55,-.85),new T.Vector3(0,1.86,-.85),.075,steel);
   cyl(g,.49,.63,.22,roof,0,3.29,-1.72,8);box(g,.76,.36,.62,dark,0,2.99,-1.72);
   hazard(g,0,.115,3.35,8);
  }else{

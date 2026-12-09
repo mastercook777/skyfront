@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.57 — Virtual Landscape regression fixes
+- Remove leftover rotation-gate selector; validate simultaneous joystick and map input without depending on landing legality. Move motor-pool crane trolley and crossbeam over the solid rear bay to eliminate inherited visual/collision mismatch. Add rotated LAB scrolling check.
+
 ## v0.1.56 — Virtual Landscape
 - Remove blocking portrait gate. Rotate entire app surface in portrait touch mode, swap logical dimensions, map safe areas and joystick deltas, use logical container queries for HUD and dialogs, map overlay scroll gestures. Native landscape and desktop remain unrotated. Keep fullscreen and native orientation support when available; no system lock override claimed. Add portrait launch, simultaneous touch and orientation-switch checks. No gameplay or art changes.
 
