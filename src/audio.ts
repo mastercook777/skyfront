@@ -31,7 +31,7 @@ function makeNoise(ctx:AudioContext,seconds:number,kind:'air'|'click'|'crack'|'j
 }
 export class BattleAudio {
  private ctx:AudioContext|null=null;private master:GainNode|null=null;private engineGain:GainNode|null=null;private engineAir:GainNode|null=null;private engineCore:GainNode|null=null;private engineFilter:BiquadFilterNode|null=null;
- private samples=new Map<Sample,AudioBuffer>();private active=0;private last=new Map<string,number>();private bank:Promise<void>|null=null;private bankReady=false;
+ private samples=new Map<Sample,AudioBuffer>();private active=0;private last=new Map<string,number>();private bank:Promise<void>|null=null;private bankReady=false;private previewUntil=0;
  private x=0;private z=0;private enabled=true;private volume=.85;private error='';private primed=false;
  get status(){if(!this.enabled)return 'Muted';if(this.error)return this.error;if(!this.ctx)return 'Tap to enable audio';if(!this.running)return 'Audio '+this.ctx.state+' · tap Test sound';return this.bankReady?'Audio running · sample bank ready':'Audio running · loading samples';}
  get running(){return this.enabled&&this.ctx?.state==='running';}
@@ -82,16 +82,17 @@ export class BattleAudio {
  }
  async preview(kind:Sound|'flight'){
   if(!await this.unlock()||!this.ctx)return false;const ctx=this.ctx;await this.load(ctx);
-  if(kind==='flight'){this.flight(22,true);return true;}
+  if(kind==='flight'){this.previewUntil=ctx.currentTime+2.4;this.flight(22,true);return true;}
   this.emit(kind,0,0,1,true);return this.bankReady;
  }
  setEnabled(enabled:boolean){this.enabled=enabled;if(enabled)void this.unlock();this.master?.gain.setTargetAtTime(enabled?this.volume:0,this.ctx!.currentTime,.035);}
  setVolume(volume:number){this.volume=Math.max(0,Math.min(1,volume));this.master?.gain.setTargetAtTime(this.enabled?this.volume:0,this.ctx!.currentTime,.035);}
  listener(x:number,z:number){this.x=x;this.z=z;}
- flight(speed:number,active:boolean){
-  if(!this.ctx||!this.engineGain||!this.engineAir||!this.engineCore||!this.engineFilter)return;const t=this.ctx.currentTime,s=Math.max(0,Math.min(1,speed/28));
+ stopPreview(){this.previewUntil=0;this.flight(0,false);}
+ flight(speed:number,active:boolean,blend=1){
+  if(!this.ctx||!this.engineGain||!this.engineAir||!this.engineCore||!this.engineFilter)return;const t=this.ctx.currentTime;if(t<this.previewUntil){speed=22;active=true;blend=1;}const s=Math.max(0,Math.min(1,speed/28));
   // Jet exhaust changes mostly in airflow and loudness, never in piston-like pitch.
-  this.engineGain.gain.setTargetAtTime(active?.12+s*.14:0,t,.22);this.engineAir.gain.setTargetAtTime(.23+s*.35,t,.30);this.engineCore.gain.setTargetAtTime(.72-s*.12,t,.30);this.engineFilter.frequency.setTargetAtTime(1050+s*450,t,.30);
+  this.engineGain.gain.setTargetAtTime(active?(.12+s*.14)*Math.max(0,Math.min(1,blend)):0,t,.22);this.engineAir.gain.setTargetAtTime(.23+s*.35,t,.30);this.engineCore.gain.setTargetAtTime(.72-s*.12,t,.30);this.engineFilter.frequency.setTargetAtTime(1050+s*450,t,.30);
  }
  private emit(kind:Sound,d:number,dx:number,strength:number,preview=false){
   const ctx=this.ctx,master=this.master;if(!ctx||!master||!this.running)return;
