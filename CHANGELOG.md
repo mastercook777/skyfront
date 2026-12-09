@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.33 — Command
+- Compact PC army strip (max 410px) replaces full-width console; details collapsed. Both layouts use one card per role to toggle automatic production and deployment, 1–5 also toggles; no manual order action. Existing paid jobs finish, stock and field units persist when disabled.
+- Both teams prioritize missing roles using relative composition weights (INF/TNK/ART/AA/REP 30/30/15/15/10) across field, stock, cargo and queue. Save for selected expensive role instead of repeatedly buying affordable infantry; dispatch favors missing field roles. Same economy/cap/stats and reserve. Camera retained. Transport redesign and built-in Vanguard missiles remain proposals.
+
 ## v0.1.32 — Warfront
 - Terrain: coherent textured ground, broken forest groves with instanced layered crowns and bushes, irregular road shoulders/wear. Weak perspective (22° FOV, 50° pitch) with smoothed velocity lead, classic orthographic fallback, orthographic overview and inspection preserved.
 - Both teams start 280 credits, earn 15 + 5 per post/s, use 2/3 parallel factories, 36/42/48 total cap and 1.5/1.25/1s dispatch cadence. Same paid units and card stats; all roles auto by default, reserve retained. HQ repair area independent of loading pad, 18 HP/s. Loading .38s, acquire/retain radii 3.35/4.2, speed/input tolerance and .7s pause grace. PC command console with field count, parallel orders and service feedback. First balance/visual hypothesis; device playtest required.
