@@ -1,5 +1,7 @@
 import {HQ_X} from './map';
 export const START_CREDITS=280,STOCK_LIMIT=14,ROLE_STOCK_LIMIT=4;
+// Field pickup makes permanent stock reservations unnecessary for normal matches.
+export const DEFAULT_AIRLIFT_RESERVE=false;
 export const LOAD_SECONDS=.38,LOAD_ACQUIRE=3.35,LOAD_RETAIN=4.2,LOAD_SPEED=6.5,LOAD_GRACE=.7;
 export function incomeFor(posts:number){return 15+Math.max(0,posts)*5;}
 export function hqRepairZone(x:number,z:number,side:1|-1=1){return side*x<=-HQ_X+16&&side*x>=-HQ_X-6&&Math.abs(z)<=12;}
