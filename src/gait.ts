@@ -1,5 +1,5 @@
 // Distance-driven walk -> powered run. Visual only: no speed/collision/combat changes.
-export const LEG_UPPER=1.29,LEG_LOWER=1.40,ANKLE_HEIGHT=.22;
+export const LEG_UPPER=1.43,LEG_LOWER=1.56,ANKLE_HEIGHT=.22;
 const clamp=(x:number,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const smooth=(x:number,a:number,b:number)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
 export function gaitProfile(stride:number){

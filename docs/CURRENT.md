@@ -1,12 +1,14 @@
-# Current handoff — v0.1.14
+# Current handoff — v0.1.15
 Updated 2026-12-09. Online https://mastercook777.github.io/skyfront/ ; verify latest main Actions before claiming deploy.
 
 ## Playable
-Default Playground (flight, transform, targets, salvo, auto melee, LAB close-up); START BATTLE fresh 1v1. Original procedural Three.js; core rules unchanged.
+Default Playground (flight, transform, targets, salvo, auto melee, LAB five inspection angles); START BATTLE fresh 1v1. Original procedural Three.js; core rules unchanged.
 
 ## Latest
-v0.1.13 deployed successfully (48188560243). Producer requests real front screenshot comparison before refining appearance, no new checklist. LAB now has fixed front/side/rear/three-quarter/head inspection angles; independent visual capture workflow with screenshot artifact. First local preview capture failed (incorrect path), corrected. v0.1.14 uses available producer front screenshot and Dragonar-style face reference: faceted brow/eyes/cheeks, swept chest armor and intakes, angular shoulder panels, sculpted thigh/shin/knee/foot and slanted rear/calf nozzle mounts. Same skeleton lengths, gait, rifle transitions and no ground exhaust. Actual new screenshots and CI must be verified; do not claim approval.
+v0.1.14 deployed and real five-view capture succeeded (48192828334 / 48192828182; 43 tests passed). Producer front-view comparison with supplied Dragonar model exposed five-five body proportions, oversized fragmented chest/shoulders, short aerials, weak leg contours, wrong fist orientation. v0.1.15 replaces overlapping armor fragments with closed continuous contoured lofts, integrated color, narrower/shorter chest, hip skirts, long fuller thighs/calves (links 1.43/1.56), longer swept aerials, natural inward palms and toe-out idle. Same speed, cadence, attack rules, flight and disabled mech exhaust. Verify current build and screenshots; no final approval.
+
 ## Next gate
-Review before/after real front/head/side views, mobile zoom and running/one-hand aiming. Then action polish (contact, stops/turns, slash, transform), local refinements; no duplicate docs. Warfield landmarks/formations remain separate.
+Compare actual front/head/side render and phone zoom, ensure new leg length does not introduce sliding/clipping, check fist/grip during shooting/slash. Continue actions and local art; no duplicate docs. Warfield landmarks/formations separate.
+
 ## Limits
-Two-model transform, approximate contacts, visibility-switched weapons, no Booster/dual gun/shield/audio; real phone performance/visual gate pending.
+Two-model transformation, approximate contacts, weapon visibility swaps, no Booster/dual gun/shield/audio. Device dynamic review pending.

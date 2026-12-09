@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.15 — Ace Proportions
+- Producer front view vs Dragonar model: compact chest and waist, coherent shoulder shells, longer antennae, long powerful legs and neutral fists. Replace overlapping chest/shoulder/leg facets with contoured closed lofts and integrated color regions, unified chest inlay, articulated hip skirts, fuller thighs and aft calves. Upper/lower links 1.43/1.56 (+11% total), recalculate gait hip height, compact torso/shoulder/neck landmarks; keep speed and step timing. Longer swept aerials, toe-out idle and neutral inward palms; weapon hand releases for aim/slash. Inspection camera adjusted for height. Pure procedural, no gameplay or exhaust changes. CI and visual review separately verified.
+
 ## v0.1.14 — Sculpted Armor / visual review
 - Fixed LAB inspection angles (front, three-quarter, side, rear, head) and independent headless visual-review workflow. First capture failed due local preview URL; corrected. Use real screenshots, not concept mockups.
 - From producer-supplied front gameplay screenshot and Dragonar face reference: refine brow/eyes/mask/cheeks, reshape rounded chest into layered swept armor and paired recessed intakes, shape shoulders and waist, tapered thigh and shin panels, kneecaps, forearms and foot armor. Rear/calf nozzle mounts angle down and back; ordinary ground exhaust remains off. Preserve animation, bone lengths, gameplay, weapon logic. All art procedural; no final visual acceptance yet.
