@@ -1,4 +1,4 @@
-// Sample-based combat audio. Local licensed sample bank, original non-tonal turbine bed.
+// Sample-based combat audio. Local licensed sample bank, recorded jet loop.
 // No network request to third-party sites at runtime. See docs/audio-credits.md.
 export type Sound='bullet'|'pierce'|'shell'|'artillery'|'aa'|'repair'|'impact'|'explosion'|'slash'|'saber'|'missile'|'transform'|'deploy'|'capture'|'land'|'heavyAutocannon'|'armorPiercingAutocannon'|'transformRelease'|'transformDrive'|'transformShift'|'transformLock'|'pulseLaser';
 type Point={x:number;z:number};
@@ -37,16 +37,15 @@ export function transformationCues(previous:number,next:number){
  return transformStages.filter(s=>s.at===0?a<=.001&&b>a:a<s.at&&b>=s.at).map(s=>s.kind);
 }
 export function spatialMix(distance:number){return {gain:1/(1+(distance/23)**1.6),cutoff:Math.min(18000,1300+15500/(1+distance/13))};}
-function makeNoise(ctx:AudioContext,seconds:number,kind:'air'|'click'|'crack'|'jet'){
+function makeNoise(ctx:AudioContext,seconds:number,kind:'air'|'click'|'crack'){
  const b=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*seconds),ctx.sampleRate),a=b.getChannelData(0);let seed=0x8ade3f1,low=0,mid=0;
  for(let i=0;i<a.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const n=seed/2147483648-1,t=i/ctx.sampleRate,u=t/seconds;low+=(n-low)*.037;mid+=(n-mid)*.19;
-  if(kind==='jet'){a[i]=n*.52+mid*.54+low*.64;continue;}
   const envelope=Math.min(1,t/(kind==='air'?.045:.0015))*Math.exp(-t/(kind==='air'?.16:kind==='crack'?.022:.013))*Math.min(1,(1-u)*15);
   a[i]=envelope*(kind==='air'?(mid-low)*1.8+low*.8:kind==='crack'?n*.85+mid*.7:Math.sin(t*2*Math.PI*1200)*.22+(n-mid)*.45);
  }return b;
 }
 export class BattleAudio {
- private ctx:AudioContext|null=null;private master:GainNode|null=null;private engineGain:GainNode|null=null;private engineAir:GainNode|null=null;private engineCore:GainNode|null=null;private engineFilter:BiquadFilterNode|null=null;private engineSource:AudioBufferSourceNode|null=null;
+ private ctx:AudioContext|null=null;private master:GainNode|null=null;private engineGain:GainNode|null=null;private engineCore:GainNode|null=null;private engineFilter:BiquadFilterNode|null=null;private engineSource:AudioBufferSourceNode|null=null;
  private samples=new Map<Sample,AudioBuffer>();private active=0;private last=new Map<string,number>();private bank:Promise<void>|null=null;private bankReady=false;private previewUntil=0;private auditionUntil=0;
  private x=0;private z=0;private enabled=true;private volume=.85;private error='';private primed=false;
  get status(){if(!this.enabled)return 'Muted';if(this.error)return this.error;if(!this.ctx)return 'Tap to enable audio';if(!this.running)return 'Audio '+this.ctx.state+' · tap Test sound';return this.bankReady?'Audio running · sample bank ready':'Audio running · loading samples';}
@@ -72,7 +71,6 @@ export class BattleAudio {
   const total=this.engineGain=ctx.createGain();total.gain.value=0;total.connect(master);
   const body=this.engineFilter=ctx.createBiquadFilter();body.type='lowpass';body.frequency.value=2800;body.Q.value=.55;body.connect(total);
   const core=this.engineCore=ctx.createGain();core.gain.value=1;core.connect(body);
-  const air=this.engineAir=ctx.createGain();air.gain.value=0;air.connect(total);
  }
  private startJet(ctx:AudioContext,buffer:AudioBuffer){
   if(this.ctx!==ctx||!this.engineCore||this.engineSource)return;
@@ -100,7 +98,7 @@ export class BattleAudio {
  }
  async preview(kind:Sound|'flight'){
   if(!await this.unlock()||!this.ctx)return false;const ctx=this.ctx;await this.load(ctx);
-  if(kind==='flight'){this.previewUntil=ctx.currentTime+2.4;this.flight(22,true);return true;}
+  if(kind==='flight'){if(!this.engineSource)return false;this.previewUntil=ctx.currentTime+3.2;this.flight(22,true);return true;}
   this.previewUntil=0;this.auditionUntil=ctx.currentTime+1.7;this.emit(kind,0,0,1,true);return this.bankReady;
  }
  setEnabled(enabled:boolean){this.enabled=enabled;if(enabled)void this.unlock();this.master?.gain.setTargetAtTime(enabled?this.volume:0,this.ctx!.currentTime,.035);}
@@ -108,8 +106,8 @@ export class BattleAudio {
  listener(x:number,z:number){this.x=x;this.z=z;}
  stopPreview(){this.previewUntil=0;this.auditionUntil=0;this.flight(0,false);}
  flight(speed:number,active:boolean,blend=1){
-  if(!this.ctx||!this.engineGain||!this.engineAir||!this.engineCore||!this.engineFilter)return;const t=this.ctx.currentTime;if(t<this.previewUntil){speed=22;active=true;blend=1;}if(t<this.auditionUntil&&t>=this.previewUntil)active=false;const s=Math.max(0,Math.min(1,speed/28));
-  // Jet exhaust changes mostly in airflow and loudness, never in piston-like pitch.
+  if(!this.ctx||!this.engineGain||!this.engineCore||!this.engineFilter)return;const t=this.ctx.currentTime;if(t<this.previewUntil){speed=22;active=true;blend=1;}if(t<this.auditionUntil&&t>=this.previewUntil)active=false;const s=Math.max(0,Math.min(1,speed/28));
+  // Recorded jet loop; subtle pitch variation and larger changes in airflow/level.
   this.engineGain.gain.setTargetAtTime(active?(.10+s*.19)*Math.max(0,Math.min(1,blend)):0,t,.22);this.engineSource?.playbackRate.setTargetAtTime(.91+s*.10,t,.45);this.engineFilter.frequency.setTargetAtTime(2000+s*1500,t,.32);
  }
  private emit(kind:Sound,d:number,dx:number,strength:number,preview=false){
