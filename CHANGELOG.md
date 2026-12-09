@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.50 — Tactical Airlift
+- Rival transports existing paid field troops instead of relying only on transient stock. Committed pickup/delivery goals prioritize HQ relief, weak production or repair objectives and understrength fronts. Protect capturers, require meaningful travel savings, cap pickup radius and cargo, retain unit identity/HP/shield, no fresh-drop XP for transfers. Legal drop positions and timeout fallback; local HQ defenders stay to fight. Separate field-transfer metric for both teams. No map, healing, weapon, economy or production stat changes.
+
 ## v0.1.49 — Field Repair
 - Two independent neutral repair stations at (0,±14), with traversable marked service aprons and offset solid workshops. Infantry capture inside 4.8m; hostile ground presence inside 7m disables service. Both teams receive 6 HP/s hero recovery and 3% max HP/s landed non-infantry recovery, capped at maximum HP. No extra income, production, hero XP or victory scoring. One committed infantry per site when a lane has spare infantry or an owned post; airlifted squads within capture range can take the objective. Rival compares safe station versus HQ recovery/return time and falls back to HQ when cut off. Minimap repair crosses and compact world markers, separate healed-HP report. No weapon/economy changes.
 
