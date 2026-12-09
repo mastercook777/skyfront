@@ -11,8 +11,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    outputs:
-      version: ${{ steps.release.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,8 +18,6 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm run build
-      - id: release
-        run: echo "version=$(node -p 'require(\"./package.json\").version')" >> "$GITHUB_OUTPUT"
       - run: npm test
         continue-on-error: true
       - uses: actions/upload-pages-artifact@v3
@@ -38,22 +34,24 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/deploy-pages@v4
         id: deployment
 
       - name: Verify deployed version and game entry
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
-          EXPECTED_VERSION: ${{ needs.build.outputs.version }}
         run: |
           set -euo pipefail
+          EXPECTED_VERSION="$(jq -er '.version' package.json)"
           base="${PAGE_URL%/}/"
           for attempt in {1..10}; do
             nonce="$(date +%s)-$attempt"
             actual="$(curl -fsSL --max-time 12 -H 'Cache-Control: no-cache' "${base}version.json?_=$nonce" | jq -r '.version' || true)"
+            echo "Online version check: expected=$EXPECTED_VERSION actual=$actual"
             if [ "$actual" = "$EXPECTED_VERSION" ]; then
-              html="$(curl -fsSL --max-time 12 "${base}?_=$nonce")"
-              asset="$(printf '%s' "$html" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2)"
+              html="$(curl -fsSL --max-time 12 "${base}?_=$nonce" || true)"
+              asset="$(printf '%s' "$html" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
               if [ -n "$asset" ] && curl -fsSL --max-time 15 "${base}${asset#./}" -o /dev/null; then
                 echo "SKYFRONT_ONLINE_VERIFIED v$actual"
                 exit 0
