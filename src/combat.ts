@@ -55,7 +55,7 @@ export class Combat {
    const goal=engaging?null:waypoint(e.nav,p.x,p.z,formation.x,formation.z,dt);let dx=(goal?.x??p.x)-p.x,dz=(goal?.z??p.z)-p.z;
    for(const other of this.enemies){if(other===e)continue;const ax=p.x-other.root.position.x,az=p.z-other.root.position.z,d=Math.hypot(ax,az);if(d>.05&&d<1.6){dx+=ax/d*(1.6-d)*.45;dz+=az/d*(1.6-d)*.45;}}
    const len=Math.hypot(dx,dz);
-   if(!engaging&&len>.05){const v=Math.min(len,dt*groupSpeed(e,this.enemies,-1)),next=safeStep(p.x,p.z,dx/len*v,dz/len*v);p.x=next.x;p.z=next.z;}
+   if(!engaging&&len>.05){const v=Math.min(len,dt*groupSpeed(e,this.enemies,-1)),next=safeStep(p.x,p.z,dx/len*v,dz/len*v);if(Math.hypot(next.x-p.x,next.z-p.z)>.001){p.x=next.x;p.z=next.z;this.fx.march(e.root,dt,e.card.id!=='infantry');}}
    const heading=engaging?Math.atan2(aimX-p.x,aimZ-p.z):Math.atan2(dx,dz);
    e.heading+=Math.atan2(Math.sin(heading-e.heading),Math.cos(heading-e.heading))*(1-Math.exp(-6*dt));e.root.rotation.y=e.heading;
    e.cd=Math.max(0,e.cd-dt);const aim=new T.Vector3(aimX,!victim&&!baseTarget&&!ground?5:1.7,aimZ);if(engaging)aimUnit(e.root,aim);
