@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {groupGoal,groupSpeed,openingDelay} from './formation';
+import {fronts,frontGoal,captureAdvance,openSpawn} from './frontline';
 import {createUnitModel,disposeUnit,unitMuzzle,unitWeapon,updateUnitVisual,aimUnit} from './unit-art';
 import {createUnitHealth} from './unit-health';
 import {createSupplyPad} from './facilities';
@@ -45,7 +46,7 @@ export class Army {
  private dispatch(dt:number,territory:Territory,combat:Combat){
   this.dispatchClock=Math.max(0,this.dispatchClock-dt);if(this.dispatchClock>0)return;
   for(let i=0;i<deck.length;i++){const idx=(this.dispatchCursor+i)%deck.length,c=deck[idx];if(!this.autoDeploy.has(c.id)||!dispatchable(this.stock(c),this.reserve)||this.loadingPad?.card.id===c.id)continue;
-   const post=selectPost(territory.posts,'blue',this.units,c),pos=dispatchPoint(c,'blue',territory,post.z);if(!pos)continue;
+   const post=selectPost(territory.posts,'blue',this.units,c,combat.enemies),pad=dispatchPoint(c,'blue',territory,post.z),pos=pad&&openSpawn(pad,[...this.units,...combat.enemies],walkable);if(!pos)continue;
    const root=model(c);root.position.set(pos.x,0,pos.z);this.ready.splice(this.ready.findIndex(r=>r.id===c.id),1);this.addUnit(c,root,post.z,POST_X-3.8,0,false);this.autoDeployed++;this.dispatchCursor=(idx+1)%deck.length;this.dispatchClock=this.dispatchInterval;combat.fx.pulse(root.position,0x7dcfef,2.5);this.message=c.name+' dispatched toward '+post.name;return;
   }
  }
@@ -97,23 +98,23 @@ export class Army {
    if(this.loadProgress>=1){const idx=this.ready.findIndex(c=>c.id===pad.card.id);if(idx>=0){this.cargo.push(this.ready.splice(idx,1)[0]);this.loaded++;this.syncCargo();this.message=pad.card.name+' loaded.';}this.loadProgress=0;}
   }else{this.loadingPad=null;this.loadProgress=0;}
   this.dispatch(dt,territory,combat);
+  const lines=fronts(this.units,combat.enemies,territory.posts,1);
   for(const u of this.units){try{
    const p=u.root.position;u.shieldTime=Math.max(0,u.shieldTime-dt);if(!u.shieldTime)u.shield=0;const falling=u.fall>0;u.fall=Math.max(0,u.fall-dt*12);p.y=u.fall;if(falling&&u.fall===0)combat.fx.pulse(p,0xb5e9fa,3.5);if(u.fall>0)continue;
    u.cd=Math.max(0,u.cd-dt);
    if(u.hp<=0)continue;
    const target=combat.nearest(p.x,p.z,u.card.range,u.card.id==='aa');
-   let tx=u.goalX,tz=u.goalZ;
-   if(territory.owner(u.lane)==='blue'){tx=HQ_X-6;tz=0;}else if(u.card.id==='infantry'){tx=POST_X-3.8;tz=u.lane;}
+   const line=lines.find(f=>f.lane===laneFor(u.lane))!;const order=frontGoal(u,line,1);let tx=order.x,tz=order.z;
    if(u.card.id==='repair'){
     const ally=this.units.filter(a=>a!==u&&a.hp>0&&a.fall===0&&a.hp<a.card.hp&&Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<u.card.range).sort((a,b)=>a.hp/a.card.hp-b.hp/b.card.hp)[0];
     if(ally){const aim=ally.root.position.clone().add(new T.Vector3(0,1,0));aimUnit(u.root,aim);if(u.cd===0){ally.hp=Math.min(ally.card.hp,ally.hp+8);u.cd=u.card.interval;combat.shot(unitMuzzle(u.root,aim),aim,false,'repair');}continue;}
    }else if(target){
     const q=target.root.position;u.heading=Math.atan2(q.x-p.x,q.z-p.z);u.root.rotation.y=u.heading;const aim=q.clone().add(new T.Vector3(0,'hero' in target&&!target.ground?0:1,0));aimUnit(u.root,aim);
     if(u.cd===0){u.cd=u.card.interval/(aura&&Math.hypot(x-p.x,z-p.z)<12?1.15:1);combat.shot(unitMuzzle(u.root,aim),aim,false,unitWeapon(u.card.id));combat.damageEnemy(target,u.card.id==='aa'&&'hero' in target&&!target.ground?u.card.damage*2:u.card.damage);}
-    continue;
+    if(!captureAdvance(u,line,Math.hypot(q.x-p.x,q.z-p.z)))continue;
    }
    if(match&&u.card.damage>0&&Math.hypot(p.x-HQ_X,p.z)<u.card.range+3){const aim=new T.Vector3(HQ_X,2,0);aimUnit(u.root,aim);if(u.cd===0){u.cd=u.card.interval;combat.shot(unitMuzzle(u.root,aim),aim,false,unitWeapon(u.card.id));match.damage('orange',u.card.damage);}continue;}
-   const formation=groupGoal(u,this.units,1,tx,tz,territory.owner(u.lane)==='blue',walkable);tx=formation.x;tz=formation.z;
+   const formation=order.guard?order:groupGoal(u,this.units,1,tx,tz,order.assault,walkable);tx=formation.x;tz=formation.z;
    // Route west-bank units to a bridge before advancing east.
    const wp=waypoint(u.nav,p.x,p.z,tx,tz,dt);if(!wp)continue;tx=wp.x;tz=wp.z;
    // Local spacing prevents a stack of overlapping deployed units.
