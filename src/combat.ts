@@ -17,7 +17,14 @@ import {POST_X,HQ_X,LANES,nearestLane,navigator,waypoint,safeStep,walkable,type 
 export type Enemy={root:T.Group;hp:number;card:Card;fall:number;shield:number;shieldTime:number;homeX:number;homeZ:number;phase:number;cd:number;lane:number;assault:boolean;bar:T.Mesh;heading:number;nav:Navigator};
 export class Combat {
  rival:Rival|null=null;enemies:Enemy[]=[];readonly fx:BattleFX;readonly melee=new Melee();readonly equipment=new Equipment();heroShots:{target:T.Vector3;weapon:WeaponId;secondary:boolean}[]=[];heroAim:T.Vector3|null=null;unitCap=36;hp=100;maxHp=100;kills=0;rivalKills=0;cd=0;hit=0;enemyCredits=80;reinforceClock=10;reinforcements=0;blueDefense=0;orangeDefense=0;
+ private exchange:(()=>void)[]|null=null;
  constructor(private scene:T.Scene){this.fx=new BattleFX(scene);}
+ // Collect damage during both sides' decisions, then commit once per simulation step.
+ beginExchange(){this.exchange=[];}
+ resolveExchange(){const pending=this.exchange;this.exchange=null;for(const apply of pending??[])apply();}
+ private deal(apply:()=>void){if(this.exchange)this.exchange.push(apply);else apply();}
+ damageFriend(target:Soldier,damage:number){this.deal(()=>{if(target.hp<=0||target.carried)return;const absorb=Math.min(target.shield,damage);target.shield-=absorb;target.hp=Math.max(0,target.hp-(damage-absorb));});}
+ damagePlayer(damage:number,rivalHero=false){this.deal(()=>{if(this.hp<=0)return;this.hp=Math.max(0,this.hp-damage);this.hit=.18;if(this.hp===0&&rivalHero&&this.rival)this.rival.kills++;});}
  spawn(x:number,z:number,phase=0,goalX=x,goalZ=z,assault=false){return this.spawnUnit(deck[1],x,z,goalZ,0,false,goalX);}
  spawnUnit(card:Card,x:number,z:number,lane:number,fall=0,shield=false,goalX=POST_X+3.8){
   if(this.enemies.length>=this.unitCap||!walkable(x,z))return false;
@@ -26,7 +33,7 @@ export class Combat {
   const e:Enemy={root,card,hp:card.hp,fall,shield:shield?25:0,shieldTime:shield?5:0,homeX:goalX,homeZ:lane,phase:0,lane,assault:false,cd:openingDelay(this.enemies.length),bar,heading:-Math.PI/2,nav:navigator()};this.enemies.push(e);this.scene.add(root);return true;
  }
  remove(e:Enemy){this.scene.remove(e.root);disposeUnit(e.root);}
- clear(){for(const e of this.enemies)this.remove(e);this.enemies=[];this.fx.clear();this.melee.reset();this.heroShots=[];this.heroAim=null;}
+ clear(){this.exchange=null;for(const e of this.enemies)this.remove(e);this.enemies=[];this.fx.clear();this.melee.reset();this.heroShots=[];this.heroAim=null;}
  reset(){this.clear();this.equipment.reset();this.unitCap=36;this.hp=100;this.maxHp=100;this.kills=0;this.rivalKills=0;this.cd=0;this.hit=0;this.blueDefense=this.orangeDefense=0;}
  nearest(x:number,z:number,range:number,air=false):Enemy|Rival|null{
   let best:Enemy|Rival|null=null;for(const e of this.enemies){if(e.hp<=0||e.fall>0)continue;const d=Math.hypot(e.root.position.x-x,e.root.position.z-z);if(d<range){range=d;best=e;}}
@@ -36,7 +43,8 @@ export class Combat {
  fireWeapon(a:T.Vector3,b:T.Vector3,enemy:boolean,id:WeaponId){const p=weaponPresentation(id);if(!p.previewOnly&&p.visual)this.fx.shot(a,b,enemy,p.visual,p.sound,id);}
  blast(pos:T.Vector3,large=false){this.fx.burst(pos,large);}
  salvo(origin:T.Vector3,heading:number,targets:(Enemy|Rival)[],launchOrigin=()=>origin.clone(),profile?:import('./war').SalvoProfile){this.fx.salvo(origin,heading,targets.map(e=>({position:()=>e.root.position.clone().add(new T.Vector3(0,1,0)),alive:()=>e.hp>0&&('hero' in e?e===this.rival:this.enemies.includes(e)),hit:damage=>this.damageEnemy(e,damage)})),false,launchOrigin,false,profile);}
- damageEnemy(target:Enemy|Rival,damage:number){if(target.hp<=0)return;if('hero' in target){target.hp=Math.max(0,target.hp-damage);if(target.hp===0){this.kills++;this.rivalKills++;this.blast(target.root.position,true);}return;}const absorb=Math.min(target.shield,damage);target.shield-=absorb;target.hp-=damage-absorb;if(target.hp<=0){this.blast(target.root.position,true);this.fx.wreck(target.root.position,target.heading,target.card.id);this.remove(target);this.enemies=this.enemies.filter(e=>e!==target);this.kills++;}}
+ damageEnemy(target:Enemy|Rival,damage:number){this.deal(()=>this.applyEnemyDamage(target,damage));}
+ private applyEnemyDamage(target:Enemy|Rival,damage:number){if(target.hp<=0)return;if('hero' in target){target.hp=Math.max(0,target.hp-damage);if(target.hp===0){this.kills++;this.rivalKills++;this.blast(target.root.position,true);}return;}const absorb=Math.min(target.shield,damage);target.shield-=absorb;target.hp-=damage-absorb;if(target.hp<=0){this.blast(target.root.position,true);this.fx.wreck(target.root.position,target.heading,target.card.id);this.remove(target);this.enemies=this.enemies.filter(e=>e!==target);this.kills++;}}
  update(dt:number,x:number,z:number,ground:boolean,damage:number,range:number,friends:Soldier[]=[],twin=false,match?:Match,territory?:Territory,pierce=false,training=false){
   this.heroShots=[];this.cd=Math.max(0,this.cd-dt);if(!ground||this.cd===0)this.heroAim=null;this.hit=Math.max(0,this.hit-dt);
   const target=ground&&this.hp>0?this.nearest(x,z,range):null;
@@ -65,7 +73,7 @@ export class Combat {
    const heading=engaging?Math.atan2(aimX-p.x,aimZ-p.z):Math.atan2(dx,dz);
    e.heading+=Math.atan2(Math.sin(heading-e.heading),Math.cos(heading-e.heading))*(1-Math.exp(-6*dt));e.root.rotation.y=e.heading;
    e.cd=Math.max(0,e.cd-dt);const aim=new T.Vector3(aimX,!victim&&!baseTarget&&!ground?5:1.7,aimZ);if(engaging)aimUnit(e.root,aim);
-   if(engaging&&e.cd===0){e.cd=e.card.interval/(this.rival?.hero.has('aura')&&Math.hypot(p.x-this.rival.root.position.x,p.z-this.rival.root.position.z)<12?1.15:1);this.fireWeapon(unitMuzzle(e.root,aim),aim,true,e.card.weapon);if(baseTarget){match?.damage('blue',e.card.damage);}else if(victim){const absorb=Math.min(victim.shield,e.card.damage);victim.shield-=absorb;victim.hp=Math.max(0,victim.hp-(e.card.damage-absorb));}else{this.hp=Math.max(0,this.hp-e.card.damage*(e.card.id==='aa'&&!ground?2:1));this.hit=.18;}}
+   if(engaging&&e.cd===0){e.cd=e.card.interval/(this.rival?.hero.has('aura')&&Math.hypot(p.x-this.rival.root.position.x,p.z-this.rival.root.position.z)<12?1.15:1);this.fireWeapon(unitMuzzle(e.root,aim),aim,true,e.card.weapon);if(baseTarget){match?.damage('blue',e.card.damage);}else if(victim){this.damageFriend(victim,e.card.damage);}else{this.damagePlayer(e.card.damage*(e.card.id==='aa'&&!ground?2:1));}}
   }finally{updateUnitVisual(e.root,dt,e.fall===0);}}
   // Both HQs defend themselves against nearby ground threats.
   if(match){
@@ -75,8 +83,8 @@ export class Combat {
    const ally=friends.filter(u=>u.hp>0&&u.fall===0&&Math.hypot(u.root.position.x-HQ_X,u.root.position.z)<19).sort((a,b)=>Math.hypot(a.root.position.x-HQ_X,a.root.position.z)-Math.hypot(b.root.position.x-HQ_X,b.root.position.z))[0];
    const heroDistance=ground&&this.hp>0?Math.hypot(x-HQ_X,z):Infinity,allyDistance=ally?Math.hypot(ally.root.position.x-HQ_X,ally.root.position.z):Infinity;
    if(match.orange>0&&Math.min(heroDistance,allyDistance)<19&&this.orangeDefense===0){this.orangeDefense=.85;
-    if(ally&&allyDistance<heroDistance){this.fireWeapon(new T.Vector3(HQ_X,4.7,0),ally.root.position.clone().add(new T.Vector3(0,1,0)),true,'battleCannon');const absorb=Math.min(ally.shield,10);ally.shield-=absorb;ally.hp=Math.max(0,ally.hp-(10-absorb));}
-    else{this.shot(new T.Vector3(HQ_X,4.7,0),new T.Vector3(x,2, z),true);this.hp=Math.max(0,this.hp-10);this.hit=.18;}
+    if(ally&&allyDistance<heroDistance){this.fireWeapon(new T.Vector3(HQ_X,4.7,0),ally.root.position.clone().add(new T.Vector3(0,1,0)),true,'battleCannon');this.damageFriend(ally,10);}
+    else{this.fireWeapon(new T.Vector3(HQ_X,4.7,0),new T.Vector3(x,2,z),true,'battleCannon');this.damagePlayer(10);}
    }
   }
   this.fx.update(dt);
