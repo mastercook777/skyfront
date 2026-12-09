@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {Hero} from './hero';
+import {Hero,heroDeck} from './hero';
 describe('Hero Deck',()=>{
  it('earns its first offer from time alone and applies a level after choosing',()=>{const h=new Hero(()=>0);for(let i=0;i<24;i++)h.update(1,0,0,[]);expect(h.offers).toHaveLength(0);h.update(1,0,0,[]);expect(h.xp).toBe(25);expect(h.offers).toHaveLength(3);h.choose(h.offers[0].id);expect(h.level).toBe(2);expect(h.next).toBe(85);});
  it('draws three different branches and removes selected card',()=>{const h=new Hero(()=>0);h.grantDebug();expect(h.offers.length).toBe(3);expect(new Set(h.offers.map(c=>c.branch)).size).toBe(3);const id=h.offers[0].id;expect(h.choose(id)?.id).toBe(id);h.grantDebug();expect(h.offers.some(c=>c.id===id)).toBe(false);});
@@ -8,4 +8,6 @@ describe('Hero Deck',()=>{
  it('excludes extra active skills',()=>{const h=new Hero(()=>.99);h.grantDebug();const a=h.offers.find(c=>c.kind==='active')!;h.choose(a.id);h.grantDebug();expect(h.offers.every(c=>c.kind!=='active')).toBe(true);});
 });
 
-it('Vanguard has an independent baseline missile weapon and passive upgrades',()=>{const h=new Hero();expect(h.missileInterval).toBe(6);expect(h.missileProfile.perTarget).toBe(2);h.missileCooldown=6;h.update(1,0,0,[]);expect(h.missileCooldown).toBe(5);expect(h.cooldown).toBe(0);expect(h.active).toBeNull();});
+it('Vanguard has an independent baseline missile weapon and passive upgrades',()=>{const h=new Hero();expect(h.missileInterval).toBe(6);expect(h.missileProfile.targets).toBe(3);expect(h.missileProfile.perTarget).toBe(2);h.missileCooldown=6;h.update(1,0,0,[]);expect(h.missileCooldown).toBe(5);expect(h.cooldown).toBe(0);expect(h.active).toBeNull();});
+
+it('missile rack and reload upgrades independently alter coverage and cadence',()=>{const h=new Hero();h.offers=[heroDeck.find(c=>c.id==='missiles')!];h.choose('missiles');expect(h.missileProfile).toEqual({targets:4,perTarget:3,damage:9});expect(h.missileInterval).toBe(6);h.offers=[heroDeck.find(c=>c.id==='missileCycle')!];h.choose('missileCycle');expect(h.missileInterval).toBe(4);expect(h.active).toBeNull();});
