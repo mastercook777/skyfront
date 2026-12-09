@@ -1,7 +1,9 @@
+import type {WeaponId} from './weapons';
 export type HeldWeapon='rifle'|'saber';
 export const SWAP_SECONDS=.36;
 // Shared combat/presentation state. No target means keep last weapon, not stow it.
 export class Equipment{
+ constructor(public rangedWeapon:WeaponId='heavyAutocannon'){}
  held:HeldWeapon='rifle';next:HeldWeapon|null=null;age=0;
  get progress(){return this.next?Math.min(1,this.age/SWAP_SECONDS):1;}
  get label(){return this.next?'SWAP → '+this.next.toUpperCase():this.held.toUpperCase();}
