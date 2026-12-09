@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.29 — Mechanical Weight
+- Preserve accepted explosion recipe and jet mix. Replace short machinegun-led shots with a complete GunShotGverb recording and longer tails; distinguish Vanguard rifle/heavy shot from infantry, retain cannon/impact recipes and reserve heavy-event voices.
+- Transformation foley follows actual form progress for both heroes (release, drive, slide, lock), uses metal sliding recording rather than a button click; landing remains separate. LAB auditions include hero shots and briefly suppress the jet bed. Credit source recordings, including CC BY 4.0 metal slide. No gameplay or stat changes.
+
 ## v0.1.28 — Sound Rebuild
 - Producer rejects tone-sweep weapons, comic transformation and car-like engine. Replace combat with local CC0 sound bank (gunfire, tank/cannon, missile, metal, mechanical and explosion), trim/normalize, layer transient and tails, prioritize heavy events, reduce ordinary impact spam. Replace sawtooth engine with original filtered broadband jet exhaust and turbine-airflow layers; no engine rev pitch. Mechanical transformation uses unlock/servo/lock and landing contact. LAB independent auditions and sample-bank status. No gameplay changes; physical listening required. See docs/audio-credits.md.
 
