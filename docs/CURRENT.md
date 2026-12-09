@@ -1,9 +1,8 @@
-# Current handoff — v0.1.24
-Updated 2026-12-09. Online https://mastercook777.github.io/skyfront/ ; verify latest main Actions before claiming deployment.
+# Current handoff — v0.1.25
+Updated 2026-12-09. Online https://mastercook777.github.io/skyfront/ ; verify main Actions before claiming deployment.
 
 ## Latest
-Producer accepts v0.1.23 environment, requests solid civilian buildings and more convincing warfare. v0.1.24 Firestorm: ground collision at intact building footprint with clearance, swept slide, dynamic nav grid + revision, no landing/airdrop into buildings, restored overlap recovery, flight height clearance over roof. Destroyed buildings become passable rubble. Different bullet/shell/artillery/AA traces, muzzle flash, layered explosions, smoke sprites, sparks, dust waves and bounded scorch decals; original procedural art, pooled effects. LAB firepower demonstration, collision and FX tests. No new damage values for troops, cadence, formation or economy changes. Verify CI, deploy and browser capture.
+Combined Arms: producer requests audio and group combat. Procedural Web Audio with shot/impact/missile/saber/transform/drop/capture/engine, spatial mix, capped voices, interaction unlock and Lab sound controls. Shared mirrored lane formations, support depth, local pace matching, complementary dispatch and staggered opening shots, movement dust. LAB combined arms skirmish seeds a match for immediate review. Firestorm collision and effects remain. No stat, cap, production cadence or economy changes.
+
 ## Next gate
-Review ground collision/air overflight and destruction, normal phone-scale FX legibility/FPS and full match atmosphere. Then unit group formations, larger coherent frontline waves, flight/airlift feel, audio, progression feedback.
-## Limits
-Approximate rectangular building footprint, traversable rubble, no ballistic cover/LOS or physical debris/rigid-body system. Existing unit separation remains; normal shot damage instantaneous, visual flight not a new combat rule. Physical-device performance and dynamic art acceptance pending.
+Review phone audio mix, formation cohesion at bridges and contested posts, seeded and normal matches, visual and physical-device performance. Group behavior is a first pass, not full tactical squad AI. Verify build/deployment and manual audio/visual quality separately.
