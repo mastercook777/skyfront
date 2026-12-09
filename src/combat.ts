@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {groupGoal,groupSpeed,openingDelay} from './formation';
+import {fronts,frontGoal,captureAdvance} from './frontline';
 import {BattleFX,type Weapon} from './fx';
 import {disposeUnit,unitMuzzle,unitWeapon,updateUnitVisual,aimUnit} from './unit-art';
 import {createUnitHealth} from './unit-health';
@@ -10,7 +11,7 @@ import type {Rival} from './rival';
 import type {Soldier} from './army';
 import type {Territory} from './territory';
 import type {Match} from './match';
-import {POST_X,HQ_X,LANES,navigator,waypoint,safeStep,walkable,type Navigator} from './map';
+import {POST_X,HQ_X,LANES,nearestLane,navigator,waypoint,safeStep,walkable,type Navigator} from './map';
 export type Enemy={root:T.Group;hp:number;card:Card;fall:number;shield:number;shieldTime:number;homeX:number;homeZ:number;phase:number;cd:number;lane:number;assault:boolean;bar:T.Mesh;heading:number;nav:Navigator};
 export class Combat {
  rival:Rival|null=null;enemies:Enemy[]=[];readonly fx:BattleFX;readonly melee=new Melee();readonly equipment=new Equipment();heroShots:{target:T.Vector3;weapon:Weapon;secondary:boolean}[]=[];heroAim:T.Vector3|null=null;unitCap=24;hp=100;maxHp=100;kills=0;rivalKills=0;cd=0;hit=0;enemyCredits=80;reinforceClock=10;reinforcements=0;blueDefense=0;orangeDefense=0;
@@ -44,18 +45,20 @@ export class Combat {
   if(target&&this.cd===0&&!meleeBusy&&this.equipment.ready('rifle')&&!close){this.cd=.24;const p=target.root.position.clone().add(new T.Vector3(0,1,0));const angle=Math.atan2(p.x-x,p.z-z),dx=Math.cos(angle)*.95,dz=-Math.sin(angle)*.95,penetrate=pierce&&'card' in target&&target.card.id==='tank',power=damage*(penetrate?1.3:1);this.heroAim=p;this.heroShots.push({target:p,weapon:penetrate?'pierce':'bullet',secondary:false});this.damageEnemy(target,power);if(twin){this.heroShots.push({target:p,weapon:penetrate?'pierce':'bullet',secondary:true});this.damageEnemy(target,power*.6);}}
   if(!meleeBusy&&!target&&hq&&match&&this.cd===0&&this.equipment.ready('rifle')){this.cd=.24;this.heroAim=new T.Vector3(HQ_X,2,0);this.heroShots.push({target:this.heroAim,weapon:'bullet',secondary:false});match.damage('orange',damage*(twin?1.6:1)*.65);}
   if(training){for(const e of this.enemies){updateUnitVisual(e.root,dt,e.fall===0);}this.fx.update(dt);return target&&target.hp>0?target:null;}
+  const lines=fronts(this.enemies,friends,territory?.posts??[],-1);
   for(const e of this.enemies){try{
    e.phase+=dt*.45;e.fall=Math.max(0,e.fall-dt*12);e.root.position.y=e.fall;e.shieldTime=Math.max(0,e.shieldTime-dt);if(!e.shieldTime)e.shield=0;if(e.fall>0)continue;const p=e.root.position,d=Math.hypot(x-p.x,z-p.z);const range=e.card.range;const canHitHero=ground||e.card.id==='aa';
-   if(territory?.owner(e.lane)==='orange'){e.homeX=-HQ_X+6;e.homeZ=0;}else{e.homeX=POST_X+3.8;e.homeZ=e.lane;}
-   if(e.card.id==='repair'){const a=this.enemies.find(a=>a!==e&&a.hp<a.card.hp&&a.hp>0&&Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<range);if(a){const aim=a.root.position.clone().add(new T.Vector3(0,1,0));aimUnit(e.root,aim);e.cd=Math.max(0,e.cd-dt);if(!e.cd){a.hp=Math.min(a.card.hp,a.hp+8);e.cd=e.card.interval;this.shot(unitMuzzle(e.root,aim),aim,true,'repair');}continue;}}
+   const line=lines.find(f=>f.lane===nearestLane(e.lane))!,order=frontGoal(e,line,-1);e.homeX=order.x;e.homeZ=order.z;
+   if(e.card.id==='repair'){const a=this.enemies.find(a=>a!==e&&a.hp<a.card.hp&&a.hp>0&&a.fall===0&&Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<range);if(a){const aim=a.root.position.clone().add(new T.Vector3(0,1,0));aimUnit(e.root,aim);e.cd=Math.max(0,e.cd-dt);if(!e.cd){a.hp=Math.min(a.card.hp,a.hp+8);e.cd=e.card.interval;this.shot(unitMuzzle(e.root,aim),aim,true,'repair');}continue;}}
    let victim:Soldier|undefined;let closest=canHitHero&&this.hp>0?d:Infinity;
    for(const a of friends){if(a.hp<=0||a.fall>0)continue;const dist=Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z);if(dist<closest){closest=dist;victim=a;}}
    const baseTarget=!!match&&e.card.damage>0&&Math.hypot(p.x+HQ_X,p.z)<range+3&&closest>=range;const engaging=e.card.damage>0&&(closest<range||baseTarget),aimX=baseTarget?-HQ_X:victim?victim.root.position.x:x,aimZ=baseTarget?0:victim?victim.root.position.z:z;
-   const formation=groupGoal(e,this.enemies,-1,e.homeX,e.homeZ,territory?.owner(e.lane)==='orange',walkable);
-   const goal=engaging?null:waypoint(e.nav,p.x,p.z,formation.x,formation.z,dt);let dx=(goal?.x??p.x)-p.x,dz=(goal?.z??p.z)-p.z;
+   const movingCapture=engaging&&!baseTarget&&captureAdvance(e,line,closest);const canMove=!engaging||movingCapture;
+   const formation=order.guard?order:groupGoal(e,this.enemies,-1,e.homeX,e.homeZ,order.assault,walkable);
+   const goal=!canMove?null:waypoint(e.nav,p.x,p.z,formation.x,formation.z,dt);let dx=(goal?.x??p.x)-p.x,dz=(goal?.z??p.z)-p.z;
    for(const other of this.enemies){if(other===e)continue;const ax=p.x-other.root.position.x,az=p.z-other.root.position.z,d=Math.hypot(ax,az);if(d>.05&&d<1.6){dx+=ax/d*(1.6-d)*.45;dz+=az/d*(1.6-d)*.45;}}
    const len=Math.hypot(dx,dz);
-   if(!engaging&&len>.05){const v=Math.min(len,dt*groupSpeed(e,this.enemies,-1)),next=safeStep(p.x,p.z,dx/len*v,dz/len*v);if(Math.hypot(next.x-p.x,next.z-p.z)>.001){p.x=next.x;p.z=next.z;this.fx.march(e.root,dt,e.card.id!=='infantry');}}
+   if(canMove&&len>.05){const v=Math.min(len,dt*groupSpeed(e,this.enemies,-1)),next=safeStep(p.x,p.z,dx/len*v,dz/len*v);if(Math.hypot(next.x-p.x,next.z-p.z)>.001){p.x=next.x;p.z=next.z;this.fx.march(e.root,dt,e.card.id!=='infantry');}}
    const heading=engaging?Math.atan2(aimX-p.x,aimZ-p.z):Math.atan2(dx,dz);
    e.heading+=Math.atan2(Math.sin(heading-e.heading),Math.cos(heading-e.heading))*(1-Math.exp(-6*dt));e.root.rotation.y=e.heading;
    e.cd=Math.max(0,e.cd-dt);const aim=new T.Vector3(aimX,!victim&&!baseTarget&&!ground?5:1.7,aimZ);if(engaging)aimUnit(e.root,aim);
