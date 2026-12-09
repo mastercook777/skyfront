@@ -3,7 +3,9 @@ export const START_CREDITS=280,STOCK_LIMIT=14,ROLE_STOCK_LIMIT=4;
 // Field pickup makes permanent stock reservations unnecessary for normal matches.
 export const DEFAULT_AIRLIFT_RESERVE=false;
 export const LOAD_SECONDS=.38,LOAD_ACQUIRE=3.35,LOAD_RETAIN=4.2,LOAD_SPEED=6.5,LOAD_GRACE=.7;
-export function incomeFor(posts:number){return 15+Math.max(0,posts)*5;}
+// Diminishing returns keep territory valuable without doubling the economy.
+export const POST_INCOME=[0,3,5,6] as const;
+export function incomeFor(posts:number){return 15+POST_INCOME[Math.max(0,Math.min(3,Math.floor(posts)))];}
 export function hqRepairZone(x:number,z:number,side:1|-1=1){return side*x<=-HQ_X+16&&side*x>=-HQ_X-6&&Math.abs(z)<=12;}
 export type DockState={progress:number;pause:number};
 export function advanceDock(state:DockState,dt:number,eligible:boolean,stable:boolean):DockState{
