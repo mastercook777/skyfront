@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.30 — Weapon Identity
+- Producer accepts v0.1.29 rifle/transform; jet sounds like static and tank gun is too crisp. Replace noise bed with CC0 jet flyby recording crossfaded into a local loop; subdued filtered throttle mix. Rework cannon report with lower-pitched heavy gun, low-pass body and short rumble tail; leave explosion and accepted rifle/transform recipes intact.
+- Ranged weapon identity now owns audio/FX profile; both heroes carry configurable ranged weapon ID, army cards and HQ defense identify actual weapon, remove unit-art sound mapping. Weapon-specific AP variant and Lab-only pulse laser audio preview (no new equipable weapon or beam mechanics). No stat/economy changes.
+
 ## v0.1.29 — Mechanical Weight
 - Preserve accepted explosion recipe and jet mix. Replace short machinegun-led shots with a complete GunShotGverb recording and longer tails; distinguish Vanguard rifle/heavy shot from infantry, retain cannon/impact recipes and reserve heavy-event voices.
 - Transformation foley follows actual form progress for both heroes (release, drive, slide, lock), uses metal sliding recording rather than a button click; landing remains separate. LAB auditions include hero shots and briefly suppress the jet bed. Credit source recordings, including CC BY 4.0 metal slide. No gameplay or stat changes.
