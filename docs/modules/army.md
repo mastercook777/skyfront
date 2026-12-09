@@ -5,3 +5,5 @@ Five units INF/TNK/ART/AA/REP (cost 40/80/120/100/60). Credits start 160; +6/s a
 Visual layer (v0.1.21): unit-art.ts owns five shared original role rigs, instanced clones of cached rigid material batches; both sides and stock/cargo use the same model. Dispose instance-only geometry, not shared templates. Actual displacement drives infantry steps and track presentation; actual attacks use named muzzle/repair points, turret aim and recoil; projectile presentation does not change damage timing. LAB lineup is Playground-only. No new unit or balance changes.
 
 Health readout (v0.1.22): camera-facing screen-sized compact bar at role height, left anchored drain, shield line; hide full-health and falling units normally, LAB show-all. Geometry and material shared, presentation only. Supply pad model and role icon shared with enemy HQ; existing ownership/stock/ring feedback remains.
+
+Combined Arms (v0.1.25): mirrored role slots, staggered first shots, nearby tank/infantry pace matching and complementary dispatch bias. Support roles have deeper goals; existing combat, navigation, collision, cost, rate, cap and reserve remain. LAB seeded skirmish is not normal match start.
