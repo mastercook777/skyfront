@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {START_CREDITS,STOCK_LIMIT,ROLE_STOCK_LIMIT,incomeFor,inDock,stableDock,advanceDock,tickProduction,balancedChoice,ROLE_WEIGHT} from './operations';
+import {DEFAULT_AIRLIFT_RESERVE,START_CREDITS,STOCK_LIMIT,ROLE_STOCK_LIMIT,incomeFor,inDock,stableDock,advanceDock,tickProduction,balancedChoice,ROLE_WEIGHT} from './operations';
 import {groupGoal,groupSpeed,openingDelay} from './formation';
 import {fronts,frontGoal,captureAdvance,openSpawn} from './frontline';
 import {createUnitModel,disposeUnit,unitMuzzle,updateUnitVisual,aimUnit} from './unit-art';
@@ -8,7 +8,7 @@ import {createSupplyPad} from './facilities';
 import type {Combat} from './combat';
 import type {Territory} from './territory';
 import type {Match} from './match';
-import {dispatchPoint,dispatchable,selectPost} from './logistics';
+import {dispatchSpawn,dispatchable,selectPost} from './logistics';
 import {homePads,frontPads,isWater,POST_X,HQ_X,LANES,LIMIT_X,LIMIT_Z,walkable,safeStep,navigator,waypoint,type Navigator} from './map';
 
 export const deck=[
@@ -28,7 +28,7 @@ export function model(card:Card,enemy=false){return createUnitModel(card.id,enem
 function dispose(g:T.Group){disposeUnit(g);}
 const laneFor=(z:number)=>LANES.reduce((a,b)=>Math.abs(z-a)<=Math.abs(z-b)?a:b);
 export class Army {
- credits=START_CREDITS;income=incomeFor(0);capacity=3;queue:{card:Card;remaining:number}[]=[];ready:Card[]=[];cargo:Card[]=[];private carried=new Map<number,Soldier>();freshDeployed=0;units:Soldier[]=[];private cargoModels:T.Group[]=[];pads:Pad[]=[];auto=new Set<Card['id']>(['infantry','tank','artillery','aa','repair']);reserve=true;dispatchClock=1.5;autoDeployed=0;unitCap=36;dispatchInterval=1.5;productionBays=2;loadPause=0;loadProgress=0;loadingPad:Pad|null=null;nearPad:Pad|null=null;message='Choose a unit card to manufacture.';loaded=0;deployed=0;
+ credits=START_CREDITS;income=incomeFor(0);capacity=3;queue:{card:Card;remaining:number}[]=[];ready:Card[]=[];cargo:Card[]=[];private carried=new Map<number,Soldier>();freshDeployed=0;units:Soldier[]=[];private cargoModels:T.Group[]=[];pads:Pad[]=[];auto=new Set<Card['id']>(['infantry','tank','artillery','aa','repair']);reserve=DEFAULT_AIRLIFT_RESERVE;dispatchClock=1.5;autoDeployed=0;unitCap=36;dispatchInterval=1.5;productionBays=2;loadPause=0;loadProgress=0;loadingPad:Pad|null=null;nearPad:Pad|null=null;message='Automatic production and dispatch enabled.';loaded=0;deployed=0;
  constructor(private scene:T.Scene,private plane:T.Group){
   for(const spec of [...homePads.map(h=>({...h,post:null})),...frontPads]){
    const card=deck.find(c=>c.id===spec.card)!;
@@ -47,7 +47,7 @@ export class Army {
   this.dispatchClock=Math.max(0,this.dispatchClock-dt);if(this.dispatchClock>0)return;
   const candidates=deck.filter(c=>this.auto.has(c.id)&&dispatchable(this.stock(c),this.reserve)&&!(this.loadingPad?.card.id===c.id&&this.loadProgress>0)).sort((a,b)=>this.fieldCount(a)/ROLE_WEIGHT[a.id]-this.fieldCount(b)/ROLE_WEIGHT[b.id]);
   for(const c of candidates){
-   const post=selectPost(territory.posts,'blue',this.units,c,combat.enemies),pad=dispatchPoint(c,'blue',territory,post.z),pos=pad&&openSpawn(pad,[...this.units,...combat.enemies],walkable);if(!pos)continue;
+   const post=selectPost(territory.posts,'blue',this.units,c,combat.enemies),pos=dispatchSpawn(c,'blue',territory,post.z,p=>openSpawn(p,[...this.units,...combat.enemies],walkable));if(!pos)continue;
    const root=model(c);root.position.set(pos.x,0,pos.z);this.ready.splice(this.ready.findIndex(r=>r.id===c.id),1);this.addUnit(c,root,post.z,POST_X-3.8,0,false);this.autoDeployed++;this.dispatchClock=this.dispatchInterval;combat.fx.pulse(root.position,0x7dcfef,2.5);this.message=c.name+' dispatched toward '+post.name;return;
   }
  }
@@ -63,7 +63,7 @@ export class Army {
  nearestAvailable(x:number,z:number){return this.pads.filter(p=>p.active&&this.stock(p.card)>0).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]??null;}
  loseCargo(){for(const u of this.carried.values())dispose(u.root);this.carried.clear();this.cargo=[];this.syncCargo();this.loadProgress=0;this.loadPause=0;this.loadingPad=null;}
  private syncCargo(){for(const m of this.cargoModels){this.plane.remove(m);dispose(m);}this.cargoModels=this.cargo.map((card,i)=>{const m=model(card);m.scale.setScalar(.45);m.position.set((i-(this.cargo.length-1)/2)*1.1,-1.05,-.55);this.plane.add(m);return m;});}
- reset(){for(const u of this.units){this.scene.remove(u.root);dispose(u.root);}this.units=[];this.queue=[];this.ready=[];this.loseCargo();this.freshDeployed=0;this.loadProgress=0;this.loadPause=0;this.loadingPad=null;this.nearPad=null;this.auto=new Set<Card['id']>(['infantry','tank','artillery','aa','repair']);this.reserve=true;this.dispatchClock=1.5;this.autoDeployed=0;this.unitCap=36;this.dispatchInterval=1.5;this.productionBays=2;for(const p of this.pads){p.active=p.post===null;p.display.visible=false;p.enemyDisplay.visible=false;}this.capacity=3;this.income=incomeFor(0);this.credits=START_CREDITS;this.loaded=0;this.deployed=0;this.message='Choose a unit card to manufacture.';}
+ reset(){for(const u of this.units){this.scene.remove(u.root);dispose(u.root);}this.units=[];this.queue=[];this.ready=[];this.loseCargo();this.freshDeployed=0;this.loadProgress=0;this.loadPause=0;this.loadingPad=null;this.nearPad=null;this.auto=new Set<Card['id']>(['infantry','tank','artillery','aa','repair']);this.reserve=DEFAULT_AIRLIFT_RESERVE;this.dispatchClock=1.5;this.autoDeployed=0;this.unitCap=36;this.dispatchInterval=1.5;this.productionBays=2;for(const p of this.pads){p.active=p.post===null;p.display.visible=false;p.enemyDisplay.visible=false;}this.capacity=3;this.income=incomeFor(0);this.credits=START_CREDITS;this.loaded=0;this.deployed=0;this.message='Automatic production and dispatch enabled.';}
  pickup(x:number,z:number,flight:boolean){
   if(!flight||this.cargo.length>=this.capacity)return false;
   const u=this.units.filter(u=>u.hp>0&&u.fall===0&&Math.hypot(u.root.position.x-x,u.root.position.z-z)<=3.1).sort((a,b)=>Math.hypot(a.root.position.x-x,a.root.position.z-z)-Math.hypot(b.root.position.x-x,b.root.position.z-z))[0];
