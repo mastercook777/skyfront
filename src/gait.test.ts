@@ -10,3 +10,6 @@ describe('distance driven mech gait',()=>{
 it('uses longer legs without lowering the standing pose',()=>{expect(LEG_UPPER+LEG_LOWER).toBeGreaterThan(2.65);expect(hipHeight(0,0)).toBeGreaterThan(2.8);});
 
 it('keeps the lower leg visibly longer without increasing total chassis height',()=>{expect(LEG_LOWER/LEG_UPPER).toBeGreaterThan(1.60);expect(LEG_UPPER+LEG_LOWER).toBeCloseTo(2.99);});
+
+import {footContacts} from './gait';
+it('emits alternating contact only for actual displacement and handles phase wrap',()=>{expect(footContacts(3,3.3,.15,.6)).toEqual([1]);expect(footContacts(6.1,.2,.15,.6)).toEqual([0]);expect(footContacts(1,1.3,0,.6)).toEqual([]);expect(footContacts(3,3.3,.15,0)).toEqual([]);expect(footContacts(1,1.2,.15,.6)).toEqual([]);});
