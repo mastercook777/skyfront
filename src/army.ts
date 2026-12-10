@@ -116,7 +116,7 @@ export class Army {
     if(!(repairOrder?Math.hypot(p.x-repairOrder.x,p.z-repairOrder.z)>1.2&&Math.hypot(q.x-p.x,q.z-p.z)>3.8:captureAdvance(u,line,Math.hypot(q.x-p.x,q.z-p.z))))continue;
    }
    const hqFactor=hqFireFactor(Math.hypot(p.x-HQ_X,p.z),u.card.range,u.card.id==='artillery');
-   if(match&&u.card.damage>0&&hqFactor>0){const aim=new T.Vector3(HQ_X,2,0);aimUnit(u.root,aim);if(u.cd===0){u.cd=u.card.interval;combat.fireWeapon(unitMuzzle(u.root,aim,u.card.weapon),aim,false,u.card.weapon);match.damage('orange',u.card.damage*hqFactor);}continue;}
+   if(match&&u.card.damage>0&&hqFactor>0){const aim=new T.Vector3(HQ_X,2,0);aimUnit(u.root,aim);if(u.cd===0){u.cd=u.card.interval;combat.fireWeapon(unitMuzzle(u.root,aim,u.card.weapon),aim,false,u.card.weapon);match.damage('orange',u.card.damage*hqFactor,'ground');}continue;}
    const formation=order.guard?order:groupGoal(u,this.units,1,tx,tz,order.assault,walkable);tx=formation.x;tz=formation.z;
    // Route west-bank units to a bridge before advancing east.
    const wp=waypoint(u.nav,p.x,p.z,tx,tz,dt);if(!wp)continue;tx=wp.x;tz=wp.z;

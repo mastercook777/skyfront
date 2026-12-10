@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.4.2 — Pursuit Assist
+- Producer reports intermittent auto cannon during chase and 7:00 loss with similar field counts/control but 141 vs 433 HQ damage dealt. Shared forward acquisition 14m/150 degrees, retain same living target within 16m/176 degrees, no rear fire; evaluate tracking during cooldown and clear on loss/landing. Both heroes share rules, damage/cadence unchanged. Match result records actual capped HQ damage by attacking hero, ground army and helicopter for both sides. No score rule, economy, siege or army-stat changes; investigate source distribution before balance edits.
+
 ## v0.4.1 — Air Siege & Readability
 - Producer reports helicopter idling at road endpoint, weak aircraft cannon and hard-to-read aircraft (7:00 loss despite 3/0 posts, 55 HQ damage). Replace static endpoint with mirrored secured-front HQ approach, 65% guided missile damage (13), local ground threats prioritized including AA. HQ has limited independent helicopter-only self-defense (5/1.2s, range 12); existing ground and hero defense unchanged. Air/ground spawn separation.
 - Paired warm forward ballistic cannon traces and stronger flashes from both aircraft mounts, one sound and one 4-damage event per .3s, unchanged 120-degree/range 10 envelope. True-flight checks, existing HUD firing feedback, LAB air target. Helicopter 16% larger visual envelope, stronger team paint, rotor disc, compact persistent HP bar and minimap air triangles. Ground stats, economy, decks and controls unchanged. Physical playtest pending.
