@@ -52,3 +52,6 @@ F/G are original noise-driven friction and damped modal contact synthesis, no ne
 
 ## v0.2.6 chassis resonance
 H/I are independent original synthesis of resonant chassis modes with short mechanical excitations, downward relaxation and decay. Broad reference characteristics only; no source recording or spectral samples included. Original licensed recorded-sample baseline remains default.
+
+## v0.2.7 cascaded resonance study
+J uses original independent noise excitation and the same cascaded bandpass algorithm as the accepted beam sound. No external asset or reference recording included.

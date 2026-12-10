@@ -1,3 +1,4 @@
+import {band as cascadeResonance} from './beam-saber';
 // Original compact mechanical Foley. No downloaded samples or franchise audio.
 // Each sound is an independently triggered one-shot, with quiet, bounded peaks.
 export const mechanicalKinds=['latchRelease','gearDrive','hingeShift','latchSeat'] as const;
@@ -37,9 +38,9 @@ export function synthTransform(kind:MechanicalKind,rate:number){
 // of a producer-supplied reference: a low resonant body, a second movement
 // pulse, a brief upward metallic/electronic flourish and compact decay.
 // No reference recording, sampled waveform or extracted assets are used.
-export const resonantTransformKinds=['transformA','transformB','transformC','transformD','transformE','transformF','transformG','transformH','transformI'] as const;
+export const resonantTransformKinds=['transformA','transformB','transformC','transformD','transformE','transformF','transformG','transformH','transformI','transformJ'] as const;
 export type ResonantTransformKind=typeof resonantTransformKinds[number];
-export type TransformSlot='original'|'legacy'|'A'|'B'|'C'|'D'|'E'|'F'|'G'|'H'|'I';
+export type TransformSlot='original'|'legacy'|'A'|'B'|'C'|'D'|'E'|'F'|'G'|'H'|'I'|'J';
 export const resonantTransformProfiles={
  transformA:{duration:.80,body:1.15,texture:1.0,rise:.55,base:154,brightness:.88,seed:0x19837},
  transformB:{duration:.82,body:1.00,texture:1.04,rise:1.0,base:178,brightness:1.0,seed:0x29643},
@@ -49,12 +50,14 @@ export const resonantTransformProfiles={
  transformF:{duration:.94,body:.72,texture:1,rise:.22,base:178,brightness:1,seed:0x39ea1},
  transformG:{duration:1.12,body:.83,texture:1,rise:.12,base:178,brightness:1,seed:0x39ea1},
  transformH:{duration:.94,body:1,texture:.20,rise:0,base:286,brightness:1,seed:0xa5813},
- transformI:{duration:1.32,body:1,texture:.20,rise:0,base:286,brightness:1,seed:0xa5813}
+ transformI:{duration:1.32,body:1,texture:.20,rise:0,base:286,brightness:1,seed:0xa5813},
+ transformJ:{duration:2.20,body:1,texture:1,rise:0,base:280,brightness:1,seed:0x319a27}
 } as const;
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 const ease=(x:number)=>{x=clamp(x);return x*x*(3-2*x);};
 function envelope(t:number,points:readonly (readonly [number,number])[]){for(let i=1;i<points.length;i++)if(t<=points[i][0]){const [a,x]=points[i-1],[b,y]=points[i];return x+(y-x)*ease((t-a)/(b-a));}return points[points.length-1][1];}
 export function synthResonantTransform(kind:ResonantTransformKind,rate:number){
+ if(kind==='transformJ')return synthCascadeChassis(rate);
  if(kind==='transformH'||kind==='transformI')return synthResonantChassis(kind,rate);
  if(kind==='transformF'||kind==='transformG')return synthArticulatedMotion(kind,rate);
  if(kind==='transformD'||kind==='transformE')return synthMechanicalMotion(kind,rate);
@@ -242,4 +245,50 @@ export function synthResonantChassis(kind:'transformH'|'transformI',rate:number)
  }
  if(peak>0){const gain=.78/peak;for(let i=0;i<out.length;i++)out[i]*=gain;}
  return out;
+}
+
+
+// Apply the exact cascaded, RMS-normalized resonant filter used by the
+// approved beam sound, but with low chassis formants and independent envelopes.
+// Original hand-authored gesture; no sampled reference data or oscillators.
+// Full duration intentionally kept for timbre assessment, not final live timing.
+export function synthCascadeChassis(rate:number){
+ const duration=resonantTransformProfiles.transformJ.duration,length=Math.ceil(rate*duration);
+ const noiseA=new Float32Array(length),noiseB=new Float32Array(length);
+ let seed=0x319a27;
+ for(let i=0;i<length;i++){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;noiseA[i]=seed/2147483648-1;
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;noiseB[i]=seed/2147483648-1;
+ }
+ // Narrow, separately excited structural modes are traded off in time.
+ // Broader secondary bands add size and mechanical action without a noise bed.
+ const low=cascadeResonance(noiseA,rate,126,3.7),settle=cascadeResonance(noiseB,rate,184,6.0);
+ const travel=cascadeResonance(noiseA,rate,247,6.8),drive=cascadeResonance(noiseB,rate,286,8.2);
+ const lock=cascadeResonance(noiseA,rate,306,11.2),frame=cascadeResonance(noiseB,rate,413,5.0);
+ const link=cascadeResonance(noiseA,rate,685,4.1),actuator=cascadeResonance(noiseB,rate,1160,5.5);
+ const bright=cascadeResonance(noiseA,rate,1610,6.1),edge=cascadeResonance(noiseB,rate,2540,3.6);
+ const motion=cascadeResonance(noiseA,rate,31,1.4);
+ const onset:Env=[[0,0],[.024,.05],[.063,1],[.11,.43],[.17,.08],[.24,0],[1,0]];
+ const step:Env=[[0,0],[.13,0],[.20,.48],[.25,.36],[.30,.18],[.34,.58],[.38,1],[.43,.12],[.49,0],[1,0]];
+ const traveling:Env=[[0,0],[.05,0],[.12,.46],[.18,.88],[.26,1],[.33,.69],[.39,.51],[.44,.14],[.51,.08],[.57,.0],[1,0]];
+ const driveEnv:Env=[[0,0],[.07,0],[.15,.36],[.24,.76],[.31,.57],[.38,.49],[.44,.88],[.53,.64],[.59,.21],[.66,0],[1,0]];
+ const lockEnv:Env=[[0,0],[.31,0],[.39,.08],[.46,.82],[.51,1],[.57,.69],[.63,.06],[.68,0],[1,0]];
+ const release:Env=[[0,0],[.38,0],[.46,.14],[.53,.58],[.61,.92],[.70,.52],[.81,.13],[.94,.025],[1,0]];
+ const tail:Env=[[0,0],[.46,0],[.57,.07],[.66,.44],[.74,.33],[.83,.19],[.93,.06],[1,0]];
+ const out=new Float32Array(length);let peak=0;
+ for(let i=0;i<length;i++){
+  const t=i/rate,u=t/duration,a=envelope(u,onset),b=envelope(u,step);
+  const e1=envelope(u,traveling),e2=envelope(u,driveEnv),e3=envelope(u,lockEnv),e4=envelope(u,release),e5=envelope(u,tail);
+  const opening=(actuator[i]*.23+bright[i]*.33+edge[i]*.055)*a;
+  const coupling=(link[i]*.10+actuator[i]*.20+bright[i]*.25+edge[i]*.065)*b;
+  const flutter=1+.09*Math.tanh(motion[i]);
+  const core=(travel[i]*.28*e1+drive[i]*.37*e2+lock[i]*.55*e3)*flutter;
+  const weight=(settle[i]*.32+frame[i]*.11)*e4+(low[i]*.24+frame[i]*.075)*e5;
+  const support=(frame[i]*.075+link[i]*.047)*(e1+.45*e2);
+  const fade=Math.max(0,Math.min(1,t/.009,(length-1-i)/(rate*.065)));
+  out[i]=Math.tanh((opening+coupling+core+weight+support)*.75)*fade;
+  peak=Math.max(peak,Math.abs(out[i]));
+ }
+ const gain=.78/Math.max(.001,peak);for(let i=0;i<length;i++)out[i]*=gain;
+ out[0]=out[length-1]=0;return out;
 }

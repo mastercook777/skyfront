@@ -72,6 +72,7 @@ export const soundDesign:Record<Sound,readonly Layer[]>={
  transformG:[{id:'transformG',gain:.35,rate:1,fade:.04,cutoff:5700}],
  transformH:[{id:'transformH',gain:.35,rate:1,fade:.045,cutoff:5200}],
  transformI:[{id:'transformI',gain:.35,rate:1,fade:.045,cutoff:5200}],
+ transformJ:[{id:'transformJ',gain:.35,rate:1,fade:.065,cutoff:5200}],
  land:[{id:'clank',gain:.45,rate:.82,duration:.27},{id:'impact',gain:.28,rate:.9,duration:.28}],
  deploy:[{id:'clank',gain:.38,rate:1.05,duration:.25},{id:'air',gain:.25,rate:1.1,duration:.24}],
  pulseLaser:[{id:'pulse',gain:.60,rate:1,duration:.44,fade:.10}],
@@ -227,7 +228,7 @@ export class BattleAudio {
  async preview(kind:Sound|'flight'){
   if(!await this.unlock()||!this.ctx)return false;const ctx=this.ctx;await this.load(ctx);
   if(kind==='flight'){if(!this.engineSource)return false;this.previewUntil=ctx.currentTime+3.2;this.flight(22,true);return true;}
-  this.previewUntil=0;this.auditionUntil=ctx.currentTime+1.7;const actual=kind==='transform'?(this.transformSlot==='original'?'transformOriginal':this.transformSlot==='legacy'?'transform':('transform'+this.transformSlot) as ResonantTransformKind):kind;this.emit(actual,0,0,1,true);return !!this.activeBlade(actual)||this.bankReady||resonantTransformKinds.includes(actual as ResonantTransformKind);
+  this.previewUntil=0;this.auditionUntil=ctx.currentTime+(kind==='transform'&&this.transformSlot==='J'?2.3:1.7);const actual=kind==='transform'?(this.transformSlot==='original'?'transformOriginal':this.transformSlot==='legacy'?'transform':('transform'+this.transformSlot) as ResonantTransformKind):kind;this.emit(actual,0,0,1,true);return !!this.activeBlade(actual)||this.bankReady||resonantTransformKinds.includes(actual as ResonantTransformKind);
  }
  setEnabled(enabled:boolean){this.enabled=enabled;if(enabled)void this.unlock();this.master?.gain.setTargetAtTime(enabled?this.volume:0,this.ctx!.currentTime,.035);}
  setVolume(volume:number){this.volume=Math.max(0,Math.min(1,volume));this.master?.gain.setTargetAtTime(this.enabled?this.volume:0,this.ctx!.currentTime,.035);}

@@ -9,7 +9,7 @@ export const beamProfiles={
  C:{label:'Compact resonant slash',duration:.68}
 } as const;
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
-function band(input:Float32Array,rate:number,hz:number,q:number){
+export function band(input:Float32Array,rate:number,hz:number,q:number){
  // Constant-peak-gain RBJ bandpass, cascaded for controlled out-of-band energy.
  const w=2*Math.PI*Math.min(hz,rate*.43)/rate,alpha=Math.sin(w)/(2*q),d=1+alpha,b=alpha/d,a1=-2*Math.cos(w)/d,a2=(1-alpha)/d;
  let x1=0,x2=0,y1=0,y2=0,z1=0,z2=0,sum=0;

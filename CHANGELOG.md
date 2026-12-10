@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.2.7 — Cascaded Resonance Study
+- Producer rejects H/I and requests applying the accepted beam sound synthesis method instead of external tools. J is one full-length 2.2s original study using the unchanged beam-saber cascaded RMS-normalized bandpass helper, independently enveloped structural and actuator modes, and downward relaxation. No oscillator-led tone or broad noise bed; no source samples. Retain recorded-sample default and previous comparison choices. Audition isolation extended for full study. Subjective listening pending; no changes to blade sound, visuals or gameplay.
+
 ## v0.2.6 — Chassis Resonance Audition
 - Producer supplies a more directly relevant transformation reference and authorizes two candidates. H (.94s) and I (1.32s) use independent original synthesis: brief mechanical excitations, dominant low chassis resonance, downward pitch relaxation and natural decay. Prior experiments and v0.2.0 default retained. No source samples or exact spectral reconstruction bundled. Verify bounded waveform and descending dominant band; subjective listening gate remains. No visual/gameplay/other audio changes.
 

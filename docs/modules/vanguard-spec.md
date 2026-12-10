@@ -56,3 +56,5 @@ Producer says D/E direction improved but too muddy/electronic. v0.2.4 F/G: clear
 Producer rejects v0.2.4 F/G as sweep-like, pre-optimization sound preferable. v0.2.5 restores v0.2.0 recorded-sample recipes/timing/gain as default; experiments optional. Pause synthesis-only iteration, require recognizable mechanical source/audition before further sound replacements. Approved nose/transform visual unchanged.
 
 Producer supplies VF-1 transformation reference and authorizes H/I auditions (v0.2.6): short mechanical excitation, dominant low chassis resonance, downward relaxation and natural decay. Original independent synthesis, no source recording. Restored original remains default; require subjective approval before promotion. No visual changes.
+
+Producer regards transformation audio as foundational; rejects H/I and requests reuse of successful procedural beam approach. v0.2.7 J full-length timbre study shares unchanged cascaded bandpass function with beam synthesis, independent mode envelopes. Original remains default until listening acceptance. Do not conflate spectral checks with listening approval.
