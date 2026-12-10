@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.97 — Vanguard Coordinated Stance
+- Producer rejects over-wide v0.1.96 stance and mismatched arm spacing/wing paint. Rebalance idle leg splay .255→.18 rad, open both upper arms while returning free forearm inward; retain pelvis compensation and moving/attack pose logic. Keep wing dimensions, correct broad front/back skins to white with blue outer edge/red tip and angle slightly rearward for stow. Preserve flight model, combat and audio. Add direct pose capture ahead of longer visual review.
+
 ## v0.1.96 — Vanguard Stance and Wings
 - Producer annotated concept versus live stance: widen idle leg support toward shoulder width, compensate pelvis height for lateral leg projection, lift and turn the free forearm inward. Restore prominent tapered folded wing surfaces with red tips, longer span and more visible ground angle; preserve independent hinges and transition. Blend idle offsets out during movement/aim. No flight model, gameplay, audio or timing changes.
 

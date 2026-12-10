@@ -17,7 +17,7 @@ export function stancePose(phase:number,stride:number,run:number,fold=0){
   chestRoll:(-.018*idle-.065*sway)*active,
   headPitch:(-.035+.050*idle-.075*stride-.14*run)*active,
   headYaw:(-.015*idle+.025*twist)*active,
-  legSpread:mix(.255,.032,motion)*active,
+  legSpread:mix(.18,.032,motion)*active,
  };
 }
 export function armPose(phase:number,stride:number,run:number,side:number,fold=0){

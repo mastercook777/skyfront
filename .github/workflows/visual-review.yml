@@ -17,6 +17,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm run build
+      - run: node scripts/pose-review.mjs
       - run: node scripts/mobile-hud-review.mjs
       - run: node scripts/result-review.mjs
       - run: node scripts/visual-review.mjs
