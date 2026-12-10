@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {militaryMaterial} from './render-style';
+import {wingMarkings,wingUV,type WingPoint} from './wing-markings';
 import {legPose,hipHeight,gaitProfile,strideRatio,LEG_UPPER,LEG_LOWER} from './gait';
 import {fireSignatures,recoilAmount,type WeaponId} from './weapons';
 import {stancePose,armPose,recoilPose,slashPose,saberGuardPose,riflePose,rifleCarryPose,rifleBlend,blendAngle,createArmedMotion,updateArmedMotion} from './stance';
@@ -54,10 +55,10 @@ function facet(parent:T.Group,points:number[][],m:T.Material){
 type ArmorStroke={points:readonly (readonly [number,number])[];width:number;color:number};
 const armorDetailMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.73,metalness:.06,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,side:T.DoubleSide});
 const armorLine=(points:ArmorStroke['points'],width=.012,color=0x8998a1):ArmorStroke=>({points,width,color});
-function armorDetails(surface:T.Mesh,strokes:ArmorStroke[],name:string){
+function armorDetails(surface:T.Mesh,strokes:ArmorStroke[],name:string,side=1){
  const p=surface.geometry.attributes.position,idx=surface.geometry.index,verts:number[]=[],colors:number[]=[];
  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),hit=new T.Vector3(),ray=new T.Ray();
- function depth(x:number,y:number){ray.origin.set(x,y,4);ray.direction.set(0,0,-1);let z:number|undefined;for(let i=0;i<(idx?.count??p.count);i+=3){a.fromBufferAttribute(p,idx?idx.getX(i):i);b.fromBufferAttribute(p,idx?idx.getX(i+1):i+1);c.fromBufferAttribute(p,idx?idx.getX(i+2):i+2);if(ray.intersectTriangle(a,b,c,false,hit)&&(z===undefined||hit.z>z))z=hit.z;}return z===undefined?undefined:z+.005;}
+ function depth(x:number,y:number){ray.origin.set(x,y,side*4);ray.direction.set(0,0,-side);let z:number|undefined;for(let i=0;i<(idx?.count??p.count);i+=3){a.fromBufferAttribute(p,idx?idx.getX(i):i);b.fromBufferAttribute(p,idx?idx.getX(i+1):i+1);c.fromBufferAttribute(p,idx?idx.getX(i+2):i+2);if(ray.intersectTriangle(a,b,c,false,hit)&&(z===undefined||hit.z*side>z*side))z=hit.z;}return z===undefined?undefined:z+side*.005;}
  for(const line of strokes){const color=new T.Color(line.color);for(let i=1;i<line.points.length;i++){const [x0,y0]=line.points[i-1],[x1,y1]=line.points[i],dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy);if(len<1e-5)continue;const nx=-dy/len*line.width/2,ny=dx/len*line.width/2,n=Math.max(1,Math.ceil(len/.075));for(let j=0;j<n;j++){const t=j/n,u=(j+1)/n,q=[[x0+dx*t+nx,y0+dy*t+ny],[x0+dx*t-nx,y0+dy*t-ny],[x0+dx*u+nx,y0+dy*u+ny],[x0+dx*u-nx,y0+dy*u-ny]].map(([x,y])=>[x,y,depth(x,y)] as const);if(q.some(v=>v[2]===undefined))continue;for(const k of [0,1,2,2,1,3]){verts.push(q[k][0],q[k][1],q[k][2]!);colors.push(color.r,color.g,color.b);}}}}
  if(!verts.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();const o=new T.Mesh(g,armorDetailMat);o.name=name;o.castShadow=false;o.receiveShadow=true;surface.add(o);
 }
@@ -240,8 +241,23 @@ export function createMech(enemy=false){
   const wing=pivot(body,s*.64,1.16,-.76);wings.push(wing);
   // Flight wing stows span-down: broad skins remain white on both sides,
   // blue outboard edge and red tip follow the approved aircraft livery.
-  const foldedWing=contour(wing,[[-1.50,.12,.042,-.065,s*.28],[-1.30,.23,.057,-.05,s*.24],[-.70,.36,.085,-.025,s*.11],[-.12,.43,.105,0,0],[.30,.25,.085,.015,-s*.035]],ivory,team,(x,z,y)=>y<-1.30?2:s*x>.55?1:0,s*.20,0,0,true,signal);foldedWing.name='folded-flight-wing';
+  const wingRows=[[-1.50,.12,.042,-.065,s*.28],[-1.30,.23,.057,-.05,s*.24],[-.70,.36,.085,-.025,s*.11],[-.12,.43,.105,0,0],[.30,.25,.085,.015,-s*.035]];
+  const foldedWing=contour(wing,wingRows,ivory,team,(x,z,y)=>y<-1.30?2:s*x>.55?1:0,s*.20,0,0,true,signal);foldedWing.name='folded-flight-wing';
   armorDetails(foldedWing,[armorLine([[-s*.05,-1.15],[-s*.17,-.60],[-s*.15,-.28],[s*.05,.02]],.016)],'folded-wing-seam');
+  // Flight dorsal face is visible from the mech's rear. Preserve the approved
+  // folded silhouette and remap the SAME aircraft markings in span/chord space.
+  const stowedPoint=([u,t]:WingPoint):WingPoint=>{
+   const y=.26-1.55*u;let i=0;while(i<wingRows.length-2&&y>wingRows[i+1][0])i++;
+   const [ya,wa,,,ca]=wingRows[i],[yb,wb,,,cb]=wingRows[i+1],q=(y-ya)/(yb-ya);
+   const half=wa+(wb-wa)*q,center=ca+(cb-ca)*q;
+   return [center+s*half*1.10*(t-.5),y];
+  };
+  const rearMarks=wingMarkings(enemy).map(mark=>armorLine(mark.points.map(([span,z])=>stowedPoint(wingUV(span,z))),mark.width*.72,mark.color));
+  // Narrow hinge/aileron seam just inside the existing blue trailing edge.
+  rearMarks.push(armorLine([.20,.42,.65,.87].map(u=>stowedPoint([u,.98])),.014,0x8c9aa4));
+  // Small light insert on the red tip echoes the aircraft's navigation light.
+  rearMarks.push(armorLine([[s*.24-.045,-1.38],[s*.24+.045,-1.38]],.032,0xf0f4f5));
+  armorDetails(foldedWing,rearMarks,'folded-wing-flight-markings',-1);
   const hinge=cylinder(wing,.105,.18,steel,0,.11,.015);hinge.rotation.z=Math.PI/2;hinge.name='flight-wing-hinge';
   const engine=shell(body,[[-.05,.27,.29,0],[.34,.30,.32,0],[1.14,.25,.29,0]],dark,s*.46,.16,-.58);
   const exhaust=cylinder(body,.23,.16,steel,s*.46,.13,-.58);b(body,.26,.05,.26,eye,s*.46,.025,-.58);

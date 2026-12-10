@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {militaryMaterial} from './render-style';
+import {mainWingSections,wingMarkings} from './wing-markings';
 const mat=(color:number,metalness=.25,roughness=.48)=>militaryMaterial(color,metalness,roughness);
 const ivory=mat(0xdde5e8),dark=mat(0x253440,.45),gun=mat(0x53616a,.65),glass=new T.MeshPhysicalMaterial({color:0x17334e,metalness:.08,roughness:.19,clearcoat:.85,clearcoatRoughness:.14,transparent:true,opacity:.80,depthWrite:false}),blue=mat(0x205dab),packBlue=mat(0x395b87,.32,.53),panelGrey=mat(0xaab9c4,.32,.54),red=mat(0xc9323d),rivalTrim=mat(0x81503b),orange=mat(0xc86b3f),trim=mat(0xe5ad52),recess=mat(0x101b23,.28,.81),glow=new T.MeshBasicMaterial({color:0x91e8ff}),hot=new T.MeshBasicMaterial({color:0xffd294}),exhaust=new T.MeshBasicMaterial({color:0x65cfff,transparent:true,opacity:.65,depthWrite:false}),exhaustRed=new T.MeshBasicMaterial({color:0xffab63,transparent:true,opacity:.65,depthWrite:false});
 const plumeGeo=new T.ConeGeometry(.25,1.45,8);
@@ -20,7 +21,7 @@ function loft(g:T.Group,sections:Section[],m:T.Material,accent?:T.Material,paint
 // Spanwise airfoil: leading edge, lower skin, trailing edge, upper skin.
 // Same cross section used for swept wing, flap and tailplane.
 type WingSection=readonly [span:number,front:number,rear:number,centerY:number,thickness:number];
-function airfoil(g:T.Group,s:number,sections:WingSection[],m:T.Material){
+function airfoil(g:T.Group,s:number,sections:readonly WingSection[],m:T.Material){
  const rings=sections.map(([span,front,rear,y,h])=>{const x=s*span,c=front-rear;return [[x,y,front],[x,y-h*.40,front-c*.10],[x,y-h*.55,front-c*.40],[x,y-h*.22,rear+c*.12],[x,y,rear],[x,y+h*.22,rear+c*.12],[x,y+h*.55,front-c*.40],[x,y+h*.40,front-c*.10]];});
  return part(g,solid(rings,s<0),m);
 }
@@ -78,9 +79,9 @@ export function createAircraft(enemy=false){
   airfoil(shoulder,s,[[0,1.42,-1.82,.06,.32],[.40,.76,-2.0,.035,.25],[.90,-.22,-1.95,0,.13]],ivory);
   const wing=pivot(g,s<0?'port-main-wing':'starboard-main-wing',s*.91,.015,-.08);wings.push(wing);
   // Distinctive cranked leading edge; moderate sweep, tapered outer panel, real airfoil.
-  const wingSkin=airfoil(wing,s,[[0,.64,-1.13,.03,.19],[.54,.39,-1.42,.025,.17],[1.38,-.25,-1.66,0,.095],[2.22,-.91,-1.83,-.04,.043]],ivory);
+  const wingSkin=airfoil(wing,s,mainWingSections,ivory);
   const w=(pts:readonly (readonly [number,number])[])=>pts.map(([x,z])=>[s*x,z] as const);
-  surfaceDetails(wingSkin,[stroke(w([[.68,-.78],[.92,-.96],[1.08,-.96],[1.23,-1.10],[1.23,-1.44],[1.80,-1.59]]),.018),stroke(w([[1.30,-.40],[1.41,-.67],[1.65,-.79],[1.87,-1.21]]),.017),stroke(w([[1.23,-1.15],[1.69,-1.44]]),.11,enemy?0x81503b:0xc9323d),stroke(w([[1.43,-1.12],[1.91,-1.47]]),.10,enemy?0x81503b:0xc9323d),stroke(w([[.77,-1.20],[.98,-1.24]]),.045,goldMark)],1,'wing-panel-lines-and-stripes');
+  surfaceDetails(wingSkin,wingMarkings(enemy).map(mark=>stroke(w(mark.points),mark.width,mark.color)),1,'wing-panel-lines-and-stripes');
   airfoil(wing,s,[[.55,-1.37,-1.59,.02,.058],[1.38,-1.63,-1.84,0,.046],[2.22,-1.80,-1.99,-.04,.025]],team);
   // Restrained cool-grey hinge/actuator fairing breaks up the white wing root.
   airfoil(wing,s,[[.30,.36,-.33,.11,.055],[.58,.20,-.47,.105,.050],[.92,-.07,-.59,.073,.026]],enemy?team:panelGrey);

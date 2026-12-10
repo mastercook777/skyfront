@@ -1,0 +1,22 @@
+// Shared source for Vanguard's approved flight wing markings. Coordinates are
+// positive span and forward/aft in the flight wing's own frame; the mech's
+// stowed wing maps these to span-down coordinates, dorsal face toward rear.
+export type WingPoint=readonly [number,number];
+export type WingMark={points:readonly WingPoint[];width:number;color:number};
+export const mainWingSections:readonly (readonly [number,number,number,number,number])[]=[[0,.64,-1.13,.03,.19],[.54,.39,-1.42,.025,.17],[1.38,-.25,-1.66,0,.095],[2.22,-.91,-1.83,-.04,.043]];
+export function wingMarkings(enemy=false):WingMark[]{
+ const signal=enemy?0x81503b:0xc9323d;
+ return [
+  {points:[[.68,-.78],[.92,-.96],[1.08,-.96],[1.23,-1.10],[1.23,-1.44],[1.80,-1.59]],width:.018,color:0x8c9aa4},
+  {points:[[1.30,-.40],[1.41,-.67],[1.65,-.79],[1.87,-1.21]],width:.017,color:0x8c9aa4},
+  {points:[[1.23,-1.15],[1.69,-1.44]],width:.11,color:signal},
+  {points:[[1.43,-1.12],[1.91,-1.47]],width:.10,color:signal},
+  {points:[[.77,-1.20],[.98,-1.24]],width:.045,color:0xe5ad52}
+ ];
+}
+export function wingUV(span:number,z:number):WingPoint{
+ const rows=mainWingSections,last=rows[rows.length-1],x=Math.max(0,Math.min(last[0],span));
+ let i=0;while(i<rows.length-2&&x>rows[i+1][0])i++;
+ const [a,af,ar]=rows[i],[b,bf,br]=rows[i+1],t=(x-a)/(b-a),front=af+(bf-af)*t,rear=ar+(br-ar)*t;
+ return [x/last[0],Math.max(0,Math.min(1,(front-z)/(front-rear)))];
+}
