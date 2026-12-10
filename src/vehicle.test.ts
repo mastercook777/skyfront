@@ -8,3 +8,5 @@ describe('Vanguard interceptor airframe',()=>{
 });
 
 it('keeps the exhaust base at the nozzle while the plume scales with throttle and folding',()=>{for(const enemy of [false,true]){const g=createAircraft(enemy),r=g.userData.flightRig as FlightRig;for(const [form,speed,engine] of [[0,0,false],[0,18,false],[0,24,true],[.3,8,false]] as const){poseAircraft(g,form,speed,123,engine);for(const plume of r.plumes){expect(plume.position.z+.725*plume.scale.y).toBeCloseTo(-2.15,5);expect(plume.parent).toBe(r.pods[r.plumes.indexOf(plume)]);}}}});
+
+it('keeps an independently mounted armored magazine with a distinct hatch and saddle',()=>{for(const enemy of [false,true]){const g=createAircraft(enemy),r=g.userData.flightRig as FlightRig;for(const rack of r.missileRacks){const saddle=rack.getObjectByName('pack-mounting-saddle'),hatch=rack.getObjectByName('armored-magazine-hatch');expect(saddle?.parent).toBe(rack);expect(hatch?.parent).toBe(rack);expect(hatch!.children.length).toBeGreaterThan(1);expect(hatch!.position.y).toBeGreaterThan(.3);}}});

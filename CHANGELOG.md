@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.91 — Vanguard Armor Livery
+- Producer rejects overly plain v0.1.90 and weak magazine shape. Keep approved v0.1.89 primary airframe silhouette, restore moderate tapered blue dorsal panel, wing-root grey articulation accents and rear engine markings. Rebuild independent shoulder packs as beveled blue-grey housings on dark saddles with red armored hatch, visible hinge/latch and yellow accent; preserve pack mounting positions and adjust visual launch anchor. No copied assets, no gameplay or audio changes. Keep exhaust attachment fix.
+
 ## v0.1.90 — Vanguard Livery
 - Producer approves v0.1.89 top-down silhouette and magazine placement; reduce oversized blue fields to a narrow integrated dorsal stripe, white nacelle shoulders and magazine hatches, restrained blue fin panels. Preserve red identification and yellow accents, rival orange distinction and structural envelope. Actual v0.1.89 CI captures revealed detached low-throttle exhaust and dark canopy; anchor plume base to nozzle throughout scale changes and lighten canopy finish. Fix inspection capture hidden-close timeout; test plume attachment. No gameplay or transformation timing changes.
 
