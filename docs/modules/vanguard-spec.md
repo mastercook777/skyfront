@@ -52,3 +52,5 @@ Producer accepts v0.2.1 visual nose stow, rejects segmented mechanical audio. v0
 Producer rejects v0.2.2 periodic motor audio. v0.2.3 D/E candidates replace oscillator-led body with stochastic filtered friction bands and staggered rising resonances, longer decay, D default. Keep previous sets as comparison; subjective acceptance pending. No model or motion change.
 
 Producer says D/E direction improved but too muddy/electronic. v0.2.4 F/G: clearer two-stage mechanical articulation, less sustained bass, brief damped metallic contacts, no layered chirps or saturation; F default. Listening gate still open, no visual changes.
+
+Producer rejects v0.2.4 F/G as sweep-like, pre-optimization sound preferable. v0.2.5 restores v0.2.0 recorded-sample recipes/timing/gain as default; experiments optional. Pause synthesis-only iteration, require recognizable mechanical source/audition before further sound replacements. Approved nose/transform visual unchanged.

@@ -172,7 +172,7 @@ export class Rival{
    }
    }
   }
-  const prev=this.form;this.form=T.MathUtils.clamp(this.form+(this.ground?1:-1)*dt/(this.ground||!this.hero.has('takeoff')?.65:.4),0,1);battleAudio.playTransformation(prev,this.form,p,.65,!this.ground&&this.hero.has('takeoff')?.65/.4:1);
+  const prev=this.form;this.form=T.MathUtils.clamp(this.form+(this.ground?1:-1)*dt/(this.ground||!this.hero.has('takeoff')?.65:.4),0,1);battleAudio.playTransformation(prev,this.form,p,.65,!this.ground&&this.hero.has('takeoff')?.65/.4:1,.7);
   if(prev<1&&this.form===1)this.formHold=2.5;if(prev>0&&this.form===0)this.formHold=.8;
   if(prev<1&&this.form===1)combat.fx.landingDust(p.x,p.z);
   if(prev<1&&this.form===1&&this.hero.has('shock'))for(const t of targets)if(Math.hypot(t.x-p.x,t.z-p.z)<7)attack(t,18);

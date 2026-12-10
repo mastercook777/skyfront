@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.2.5 — Restore Original Transform Audio
+- Producer rejects F/G as sweep-like and finds pre-optimization audio better. Restore exact v0.2.0 recorded-sample transformation recipes, phase timing and player/rival playback gain as default. Keep v0.2.1 and experimental A–G selectable for comparison only. Stop blind procedural tuning; next audio attempt should start from recognizable mechanical source recordings or a verified reference audition, not spectral similarity alone. No animation, gameplay or other audio changes.
+
 ## v0.2.4 — Clean Mechanical Articulation
 - Producer accepts D/E direction but rejects murky, electronic/small-robot character. New F (0.94s, default) and G (1.12s) preserve two motion strokes with separated bass envelopes, correlated broad-band friction, short damped nonharmonic metal contacts and a single broad color change rather than stacked chirps. No saturation; reduce sustained low-band energy. Prior variants remain selectable. Original synthesis, no reference audio. Preserve animation, gameplay and other sound; subjective audition pending.
 

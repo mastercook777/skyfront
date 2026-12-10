@@ -1,8 +1,8 @@
-# Current handoff — v0.2.4
+# Current handoff — v0.2.5
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Producer says v0.2.3 D/E direction improved but too murky, electronic, small Transformer-like. v0.2.4 adds F (.94s, default) and G (1.12s), two clear friction strokes with separate low-band envelopes, shared stochastic carrier, short damped metal contacts, single broad resonance change instead of multiple electronic chirps. No hard saturation. Older sets retained in Lab. No source recording redistributed; visual/gameplay/other audio untouched. Subjective listening pending.
+Producer rejects F/G (sweep-like noise), says pre-optimization sounds better. v0.2.5 restores exact v0.2.0 recorded-sample transform recipe, cue thresholds, player/rival gains and playback rates as default. v0.2.1 and A–G remain optional in Lab. No new synthesis or new assets. Stop blind spectral tuning; future audio iteration must begin with a recognizable mechanical recording and listening comparison, with licensing verified before bundling. Original reference clip not distributed. Preserve approved visual rig and all other audio.
 
 ## Accepted baselines
 - Flight v0.1.93; mech surface v0.1.94, stance v0.1.97, wing v0.1.98, hardware v0.1.99, semi-continuous transform v0.2.0, nose stow v0.2.1 accepted.
@@ -10,4 +10,4 @@ Producer says v0.2.3 D/E direction improved but too murky, electronic, small Tra
 - Buildings functional silhouettes; prototype bounds provisional.
 
 ## Next spiral
-Producer auditions F/G against D/E. Once audio accepted, close chassis iteration and return to battlefield replayability before deferred title/tutorial/build/sortie/BGM/character radio.
+Confirm restored sound or defer sound research. Return to battlefield replayability before deferred title/tutorial/build/sortie/BGM/character radio.
