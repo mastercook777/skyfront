@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.94 — Vanguard Mech Surface
+- Producer closes flight art at v0.1.93 and supplies humanoid refinement reference. Preserve mech joint proportions, weapon mounts and motion; add projected shoulder wing stencil/072 serial, armor seams on thighs/shins/forearms, restrained helmet crest and red sensor accents, split gold chest intake vanes and shin vents. Refine existing folded wing surfaces in matching aircraft livery. No aircraft, gameplay, audio or transform timing changes.
+
 ## v0.1.93 — Vanguard Canopy Finish
 - Producer accepts v0.1.92 surface-detail direction; remove the fixed pale canopy reflection stroke visible as a white dash. Retain physical smoked glass, cockpit interior, dark frame and all approved airframe/livery details. Document AI-assisted screenshot refinement as a concept-reference workflow, not a replacement for procedural assets or real-game validation.
 
