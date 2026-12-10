@@ -1,7 +1,9 @@
-# Current handoff — v0.1.77
+# Current handoff — v0.1.78
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
+Producer rejects motor-like saber sound and repeated flight audio; requests Gundam-style blade and steps, Ace Combat/Macross-style flight. v0.1.78 short original plasma discharge plus licensed air-cutting sample, contact snap; stationary continuous turbine/airflow bed with restrained speed-dependent mix; footsteps on existing actual gait contacts for both mechs (road vs soil, water suppressed, independent of dust cap). LAB auditions; no gameplay or visual changes. Reference design: Gundam THE ORIGIN sound interview and Ace Combat 7 sound design. Not actual franchise audio; device listening required.
+
 Producer approves blade visuals, rejects visible metal slugs and comic blade audio. v0.1.77 uses short tapered amber trace-only rendering for autocannon and AP; original motor/electrical buzz with Doppler-like swing and gritty arc contact. No approved animation, combat stats, lock audio or movement changes. LAB previews retained. Device listening required; verify deployment.
 
 Producer accepts weapon weight, reports Vanguard fire reads like optical weapon, excessive gunfire loudness, wants fighter cockpit beep for lock and energy rather than metal sword clash. Combat 2.3 v0.1.76 uses compact metal autocannon/AP slug and short muted amber tracer, briefer flash/smoke; gunfire/impact gain reduced and dense voice-dependent attenuation, preserve engine/explosions/master. Original generated stable cockpit tones for scan/lock/full with reserved voice capacity, no pitch randomization/spatial attenuation; energy swing and contact synth replace metal clash. Refined saber windup/fast strike/follow-through, real blade trail fades by vertex age, remove separate ground arc, localized flash/sparks on confirmed hit. Preserve exact melee windup/damage/reach/cycle, movement, weapon cadence, missile/lock/AI rules. Added Lab audio preview and tests. Device audio/visual review required.

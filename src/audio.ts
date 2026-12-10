@@ -1,8 +1,8 @@
-// Sample-based combat audio. Local licensed sample bank, recorded jet loop.
+// Combat audio: licensed local one-shots and original procedural mecha/flight cues.
 // No network request to third-party sites at runtime. See docs/audio-credits.md.
-export type Sound='bullet'|'pierce'|'shell'|'artillery'|'aa'|'repair'|'impact'|'explosion'|'slash'|'saber'|'missile'|'transform'|'deploy'|'capture'|'land'|'heavyAutocannon'|'armorPiercingAutocannon'|'transformRelease'|'transformDrive'|'transformShift'|'transformLock'|'pulseLaser'|'missileScan'|'missileLock'|'missileFull';
+export type Sound='bullet'|'pierce'|'shell'|'artillery'|'aa'|'repair'|'impact'|'explosion'|'slash'|'saber'|'missile'|'transform'|'deploy'|'capture'|'land'|'heavyAutocannon'|'armorPiercingAutocannon'|'transformRelease'|'transformDrive'|'transformShift'|'transformLock'|'pulseLaser'|'missileScan'|'missileLock'|'missileFull'|'mechStep'|'mechStepHard';
 type Point={x:number;z:number};
-type Sample='rifle'|'tank'|'cannon'|'servo'|'clank'|'sweep'|'rocket'|'boom'|'impact'|'click'|'air'|'crack'|'heavy'|'slide'|'jetLoop'|'pulse'|'hudBeep'|'energySwing'|'energyContact';
+type Sample='rifle'|'tank'|'cannon'|'servo'|'clank'|'sweep'|'rocket'|'boom'|'impact'|'click'|'air'|'crack'|'heavy'|'slide'|'jetLoop'|'pulse'|'hudBeep'|'energySwing'|'energyContact'|'stepBody';
 type Layer={id:Sample;gain:number;rate:number;delay?:number;duration?:number;fade?:number;cutoff?:number};
 export const soundDesign:Record<Sound,readonly Layer[]>={
  // GunShotGverb is a complete recorded report, with body and natural reflection.
@@ -16,8 +16,11 @@ export const soundDesign:Record<Sound,readonly Layer[]>={
  missile:[{id:'rocket',gain:.7,rate:1.05,duration:.65},{id:'air',gain:.35,rate:1.0,duration:.55}],
  impact:[{id:'impact',gain:0.15,rate:1.45,duration:.24}],
  explosion:[{id:'boom',gain:.93,rate:1,duration:1.8},{id:'impact',gain:.40,rate:.95,delay:.018,duration:.65}],
- slash:[{id:'energySwing',gain:.55,rate:1,duration:.34,fade:.06}],
- saber:[{id:'energyContact',gain:.58,rate:1,duration:.27,fade:.055}],
+ // Short anime-style plasma discharge, with a real air-cutting transient under it.
+ slash:[{id:'energySwing',gain:.46,rate:1,duration:.22,fade:.025},{id:'sweep',gain:.14,rate:1.22,duration:.17,fade:.05,cutoff:4800}],
+ saber:[{id:'energyContact',gain:.48,rate:1,duration:.21,fade:.04}],
+ mechStep:[{id:'stepBody',gain:.28,rate:.96,duration:.23,fade:.05,cutoff:1700},{id:'servo',gain:.065,rate:1.35,delay:.022,duration:.13,fade:.045,cutoff:2400}],
+ mechStepHard:[{id:'stepBody',gain:.31,rate:1.04,duration:.23,fade:.05,cutoff:2400},{id:'clank',gain:.075,rate:.78,duration:.09,fade:.035,cutoff:2700},{id:'servo',gain:.05,rate:1.35,delay:.028,duration:.12,fade:.04,cutoff:2400}],
  // The live transition is driven by form progress. The composite is for Lab audition.
  transformRelease:[{id:'clank',gain:.20,rate:.85,duration:.16},{id:'impact',gain:.12,rate:1.20,duration:.20}],
  transformDrive:[{id:'servo',gain:.31,rate:.77,duration:.42,fade:.10},{id:'slide',gain:.39,rate:.68,duration:.38,fade:.08}],
@@ -45,27 +48,52 @@ function makeNoise(ctx:AudioContext,seconds:number,kind:'air'|'click'|'crack'){
   a[i]=envelope*(kind==='air'?(mid-low)*1.8+low*.8:kind==='crack'?n*.85+mid*.7:Math.sin(t*2*Math.PI*1200)*.22+(n-mid)*.45);
  }return b;
 }
-// Original cockpit and energy-blade cues, generated once at audio unlock.
-// Constant pitch cockpit tone, short attack/release; no weapon chirp or metal sample.
-export function synthCue(kind:'hudBeep'|'energySwing'|'energyContact',rate:number){
- const duration=kind==='hudBeep'?.11:kind==='energySwing'?.34:.27;
- const data=new Float32Array(Math.ceil(rate*duration));let phase=0,phase2=0,seed=0x7413,low=0,mid=0;
+// Original short anime-mecha one-shots. Avoid pitched motor sweeps or long humming.
+// The resonant bands are excited by noise, with an asymmetrical rapid discharge.
+export function synthCue(kind:'hudBeep'|'energySwing'|'energyContact'|'stepBody',rate:number){
+ const duration=kind==='hudBeep'?.11:kind==='energySwing'?.22:kind==='energyContact'?.21:.23;
+ const data=new Float32Array(Math.ceil(rate*duration));let seed=0x7413,lo=0,mid=0,hi=0,p=0,p2=0;
  for(let i=0;i<data.length;i++){
-  const t=i/rate,u=t/duration;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const noise=seed/2147483648-1;low+=(noise-low)*.14;
+  const t=i/rate,u=t/duration;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const n=seed/2147483648-1;
+  lo+=(n-lo)*(1-Math.exp(-2*Math.PI*110/rate));mid+=(n-mid)*(1-Math.exp(-2*Math.PI*670/rate));hi+=(n-hi)*(1-Math.exp(-2*Math.PI*3700/rate));
   if(kind==='hudBeep'){const env=Math.min(1,t/.004,(duration-t)/.012);data[i]=env*(.70*Math.sin(t*Math.PI*2*980)+.07*Math.sin(t*Math.PI*2*1960));continue;}
-  // Motor-like harmonic buzz plus irregular electrical texture, not a rising sine chirp.
-  // Doppler-style pass: approach, fast crossing, lower receding pitch.
-  const swing=kind==='energySwing',shift=swing?1-.32*Math.tanh((u-.44)*7):1+.16*Math.exp(-t*24);
-  phase+=2*Math.PI*116*shift/rate;phase2+=2*Math.PI*173*shift/rate;mid+=(noise-mid)*.065;
-  const buzz=.30*Math.sin(phase)+.23*Math.sin(2*phase)+.13*Math.sin(3*phase)+.095*Math.sin(5*phase)+.055*Math.sin(7*phase);
-  const motor=buzz+.16*Math.sin(phase2+.32*Math.sin(phase))+.085*Math.sin(phase2*3);
-  const grain=(low-mid)*2.4,flutter=.84+.16*Math.sin(2*Math.PI*37*t+.4*Math.sin(phase));
-  const env=swing?Math.min(1,t/.018)*Math.pow(Math.sin(Math.PI*u),.78)*Math.min(1,(1-u)*9):Math.min(1,t/.0025)*Math.exp(-t*10)*Math.min(1,(1-u)*9);
-  const arc=swing?grain*.14:grain*.68+(noise-low)*.28*Math.exp(-t*38);
-  const strike=swing?0:.18*Math.sin(phase*9+.7*Math.sin(phase2))*Math.exp(-t*24);
-  data[i]=Math.tanh((motor*flutter+arc+strike)*1.45)*env;
+  const tail=Math.min(1,(duration-t)/.035);
+  if(kind==='stepBody'){
+   // Compact load-bearing impact, upper-mid chassis texture audible on phone speakers.
+   p+=2*Math.PI*(64+58*Math.exp(-t*22))/rate;p2+=2*Math.PI*196/rate;
+   const attack=Math.min(1,t/.004),body=(.48*Math.sin(p)+.18*Math.sin(p2))*Math.exp(-t*19);
+   const ground=(mid-lo)*2.3*Math.exp(-t*24)+(hi-mid)*.48*Math.exp(-t*48);
+   data[i]=Math.tanh((body+ground)*1.25)*attack*tail;continue;
+  }
+  const swing=kind==='energySwing';
+  // Rapid, sharp front edge; broad sizzling energy body with short descending formant.
+  const hz=(swing?440:300)+(swing?570:680)*Math.exp(-t*(swing?12:23));
+  p+=2*Math.PI*hz/rate;p2+=2*Math.PI*(hz*.61+94)/rate;
+  const attack=Math.min(1,t/(swing?.014:.0025)),env=attack*Math.exp(-t*(swing?10:13))*tail;
+  const fizz=(hi-mid)*1.7+(n-hi)*.30,body=(mid-lo)*2.1;
+  const pulse=.72+.28*Math.sin(p+.9*Math.sin(p2)),texture=fizz*pulse+body*.55;
+  const plasma=(.22*Math.sin(p+2.1*Math.sin(p2))+.13*Math.sin(p2))*Math.exp(-t*19);
+  const snap=swing?0:(n-hi)*.55*Math.exp(-t*95)+.16*Math.sin(p2*.34)*Math.exp(-t*25);
+  data[i]=Math.tanh((texture+plasma+snap)*1.65)*env;
  }
  return data;
+}
+// Stationary non-tonal turbine/airflow bed, not a repeated flyby. Circular warmup
+// makes the low-pass states continuous across the loop seam at all sample rates.
+export function jetBed(rate:number){
+ const length=Math.round(rate*5),raw=new Float32Array(length),out=new Float32Array(length);let seed=0x4ac31,lo=0,mid=0,hi=0;
+ const a=1-Math.exp(-2*Math.PI*95/rate),b=1-Math.exp(-2*Math.PI*620/rate),c=1-Math.exp(-2*Math.PI*2400/rate);
+ for(let i=0;i<length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;raw[i]=seed/2147483648-1;}
+ for(let j=0;j<length+Math.min(length,Math.ceil(rate*.15));j++){const i=(j+length-Math.min(length,Math.ceil(rate*.15)))%length,n=raw[i];lo+=(n-lo)*a;mid+=(n-mid)*b;hi+=(n-hi)*c;if(j>=Math.min(length,Math.ceil(rate*.15))){const t=i/rate,rumble=.036*Math.sin(2*Math.PI*86*t)+.022*Math.sin(2*Math.PI*132*t);out[i]=Math.tanh(lo*2.6+(mid-lo)*1.5+(hi-mid)*.55+rumble);}}
+ return out;
+}
+export function flightMix(speed:number,active:boolean,blend=1){
+ const s=Math.max(0,Math.min(1,speed/28)),b=Math.max(0,Math.min(1,blend));
+ return {gain:active?(.055+.105*s)*b:0,cutoff:850+1550*s,rate:.92+.16*s};
+}
+export function footstepCue(surface:string,stride:number){
+ if(surface==='water'||stride<.025)return null;
+ return {kind:surface==='road'?'mechStepHard' as const:'mechStep' as const,strength:.55+.45*Math.max(0,Math.min(1,stride))};
 }
 export const isCockpitCue=(kind:Sound)=>kind==='missileScan'||kind==='missileLock'||kind==='missileFull';
 const gunSounds=new Set<Sound>(['bullet','pierce','heavyAutocannon','armorPiercingAutocannon','shell','artillery','aa','impact']);
@@ -78,12 +106,13 @@ export class BattleAudio {
  get running(){return this.enabled&&this.ctx?.state==='running';}
  private load(ctx:AudioContext){
   if(this.bank)return this.bank;
-  this.samples.set('air',makeNoise(ctx,.65,'air'));this.samples.set('crack',makeNoise(ctx,.14,'crack'));this.samples.set('click',makeNoise(ctx,.08,'click'));const pulse=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.46),ctx.sampleRate),wave=pulse.getChannelData(0);let phase=0;for(let i=0;i<wave.length;i++){const t=i/ctx.sampleRate;phase+=2*Math.PI*(1550*Math.exp(-t*6)+180)/ctx.sampleRate;wave[i]=Math.min(1,t/.012)*Math.exp(-t*11)*(.62*Math.sin(phase)+.22*Math.sin(phase*1.51));}this.samples.set('pulse',pulse);for(const kind of ['hudBeep','energySwing','energyContact'] as const){const data=synthCue(kind,ctx.sampleRate),b=ctx.createBuffer(1,data.length,ctx.sampleRate);b.getChannelData(0).set(data);this.samples.set(kind,b);}
+  this.samples.set('air',makeNoise(ctx,.65,'air'));this.samples.set('crack',makeNoise(ctx,.14,'crack'));this.samples.set('click',makeNoise(ctx,.08,'click'));const pulse=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.46),ctx.sampleRate),wave=pulse.getChannelData(0);let phase=0;for(let i=0;i<wave.length;i++){const t=i/ctx.sampleRate;phase+=2*Math.PI*(1550*Math.exp(-t*6)+180)/ctx.sampleRate;wave[i]=Math.min(1,t/.012)*Math.exp(-t*11)*(.62*Math.sin(phase)+.22*Math.sin(phase*1.51));}this.samples.set('pulse',pulse);for(const kind of ['hudBeep','energySwing','energyContact','stepBody'] as const){const data=synthCue(kind,ctx.sampleRate),b=ctx.createBuffer(1,data.length,ctx.sampleRate);b.getChannelData(0).set(data);this.samples.set(kind,b);}
+  const jet=jetBed(ctx.sampleRate),jetBuffer=ctx.createBuffer(1,jet.length,ctx.sampleRate);jetBuffer.getChannelData(0).set(jet);this.startJet(ctx,jetBuffer);
   this.bank=(async()=>{try{
-   const sources=await Promise.all(['battle-bank.json','weight-bank.json?v=0129','jet-bank.json?v=0130'].map(async path=>{const response=await fetch(import.meta.env.BASE_URL+'audio/'+path);if(!response.ok)throw Error('bank HTTP '+response.status);return await response.json() as Record<string,string>;}));
+   const sources=await Promise.all(['battle-bank.json','weight-bank.json?v=0129'].map(async path=>{const response=await fetch(import.meta.env.BASE_URL+'audio/'+path);if(!response.ok)throw Error('bank HTTP '+response.status);return await response.json() as Record<string,string>;}));
    const data=Object.assign({},...sources) as Record<string,string>;
    await Promise.all(Object.entries(data).map(async([id,b64])=>{const raw=atob(b64),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
-    const decoded=await ctx.decodeAudioData(bytes.buffer);if(id==='jetLoop'){if(this.ctx===ctx){this.samples.set('jetLoop',decoded);this.startJet(ctx,decoded);}return;}const sample=decoded.getChannelData(0);let first=0,peak=0;for(let i=0;i<sample.length;i++)peak=Math.max(peak,Math.abs(sample[i]));
+    const decoded=await ctx.decodeAudioData(bytes.buffer);if(id==='jetLoop')return;const sample=decoded.getChannelData(0);let first=0,peak=0;for(let i=0;i<sample.length;i++)peak=Math.max(peak,Math.abs(sample[i]));
     if(peak>.001){while(first<sample.length-1&&Math.abs(sample[first])<peak*.035)first++;first=Math.max(0,first-Math.floor(ctx.sampleRate*.002));}
     const length=decoded.length-first,trim=ctx.createBuffer(1,length,decoded.sampleRate),dst=trim.getChannelData(0);let max=0;
     for(let i=0;i<length;i++){let val=0;for(let c=0;c<decoded.numberOfChannels;c++)val+=decoded.getChannelData(c)[i+first];dst[i]=val/decoded.numberOfChannels;max=Math.max(max,Math.abs(dst[i]));}
@@ -95,7 +124,7 @@ export class BattleAudio {
  }
  private initEngine(ctx:AudioContext,master:GainNode){
   const total=this.engineGain=ctx.createGain();total.gain.value=0;total.connect(master);
-  const body=this.engineFilter=ctx.createBiquadFilter();body.type='lowpass';body.frequency.value=2800;body.Q.value=.55;body.connect(total);
+  const body=this.engineFilter=ctx.createBiquadFilter();body.type='lowpass';body.frequency.value=850;body.Q.value=.55;body.connect(total);
   const core=this.engineCore=ctx.createGain();core.gain.value=1;core.connect(body);
  }
  private startJet(ctx:AudioContext,buffer:AudioBuffer){
@@ -132,17 +161,17 @@ export class BattleAudio {
  listener(x:number,z:number){this.x=x;this.z=z;}
  stopPreview(){this.previewUntil=0;this.auditionUntil=0;this.flight(0,false);}
  flight(speed:number,active:boolean,blend=1){
-  if(!this.ctx||!this.engineGain||!this.engineCore||!this.engineFilter)return;const t=this.ctx.currentTime;if(t<this.previewUntil){speed=22;active=true;blend=1;}if(t<this.auditionUntil&&t>=this.previewUntil)active=false;const s=Math.max(0,Math.min(1,speed/28));
-  // Recorded jet loop; subtle pitch variation and larger changes in airflow/level.
-  this.engineGain.gain.setTargetAtTime(active?(.10+s*.19)*Math.max(0,Math.min(1,blend)):0,t,.22);this.engineSource?.playbackRate.setTargetAtTime(.91+s*.10,t,.45);this.engineFilter.frequency.setTargetAtTime(2000+s*1500,t,.32);
+  if(!this.ctx||!this.engineGain||!this.engineCore||!this.engineFilter)return;const t=this.ctx.currentTime;if(t<this.previewUntil){speed=22;active=true;blend=1;}if(t<this.auditionUntil&&t>=this.previewUntil)active=false;
+  const mix=flightMix(speed,active,blend);
+  this.engineGain.gain.setTargetAtTime(mix.gain,t,.28);this.engineSource?.playbackRate.setTargetAtTime(mix.rate,t,.5);this.engineFilter.frequency.setTargetAtTime(mix.cutoff,t,.35);
  }
  private emit(kind:Sound,d:number,dx:number,strength:number,preview=false){
   const ctx=this.ctx,master=this.master;if(!ctx||!master||!this.running)return;
   const priority=kind==='explosion'||kind.startsWith('transform')||kind==='land'||kind==='shell'||kind==='artillery'||(kind==='heavyAutocannon'||kind==='armorPiercingAutocannon');
-  const cockpit=isCockpitCue(kind),cap=cockpit?40:preview||kind==='explosion'?36:kind.startsWith('transform')||kind==='land'?33:priority?30:24;if(this.active>=cap)return;
+  const cockpit=isCockpitCue(kind),cap=cockpit?40:preview||kind==='explosion'?36:kind==='slash'||kind==='saber'?32:kind.startsWith('transform')||kind==='land'?33:priority?30:24;if(this.active>=cap)return;
   const mix=spatialMix(cockpit?0:d),pitch=.95+Math.random()*.10,bus=preview?1:gunMix(kind,this.active);
   for(const layer of soundDesign[kind]){
-   if(this.active>=cap)break;if(!preview&&layer.id==='clank'&&['heavyAutocannon','armorPiercingAutocannon','shell','artillery'].includes(kind)&&this.active>=18)continue;const buffer=this.samples.get(layer.id);if(!buffer)continue;
+   if(this.active>=cap)break;if(!preview&&kind.startsWith('mechStep')&&layer.id!=='stepBody'&&this.active>=18)continue;if(!preview&&layer.id==='clank'&&['heavyAutocannon','armorPiercingAutocannon','shell','artillery'].includes(kind)&&this.active>=18)continue;const buffer=this.samples.get(layer.id);if(!buffer)continue;
    const source=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();source.buffer=buffer;const rate=layer.rate*(kind.startsWith('transform')||preview||cockpit?1:pitch);source.playbackRate.value=rate;
    const start=ctx.currentTime+(layer.delay??0),duration=Math.min(buffer.duration,layer.duration??buffer.duration)/rate;
    const amplitude=layer.gain*strength*mix.gain*bus;gain.gain.setValueAtTime(amplitude,start);gain.gain.setValueAtTime(amplitude,start+Math.max(0,duration-(layer.fade??.025)));gain.gain.linearRampToValueAtTime(0,start+duration);
@@ -154,7 +183,7 @@ export class BattleAudio {
  play(kind:Sound,p:Point,strength=1){
   if(!this.running||!this.ctx)return;const dx=p.x-this.x,d=Math.hypot(dx,p.z-this.z);if(d>100)return;
   if(isCockpitCue(kind)){this.emit(kind,0,0,strength);return;}
-  const now=this.ctx.currentTime,key=kind+':'+Math.round(p.x/5)+':'+Math.round(p.z/5),gap=kind==='bullet'?.065:kind.startsWith('mech')?.075:kind==='impact'?.14:kind==='explosion'?.16:.08;
+  const now=this.ctx.currentTime,key=kind+':'+Math.round(p.x/5)+':'+Math.round(p.z/5),gap=kind==='bullet'?.065:kind.startsWith('mechStep')?.12:kind==='impact'?.14:kind==='explosion'?.16:.08;
   if(now-(this.last.get(key)??-10)<gap)return;
   if(this.last.size>256)for(const [k,t] of this.last)if(now-t>2)this.last.delete(k);
   if(this.last.size>512)this.last.clear();this.last.set(key,now);this.emit(kind,d,dx,strength);

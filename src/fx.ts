@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {battleAudio,type Sound} from './audio';
+import {battleAudio,footstepCue,type Sound} from './audio';
 import {missilePlan,type SalvoProfile} from './war';
 import {MissileTrail,TRAIL_LIMIT,circusPosition} from './missile-trail';
 import {isWater} from './map';
@@ -82,6 +82,7 @@ export class BattleFX{
  }
  footfall(pos:T.Vector3,heading:number,stride:number){
   const surface=groundSurface(pos.x,pos.z);if(surface==='water')return;
+  const cue=footstepCue(surface,stride);if(cue)battleAudio.play(cue.kind,pos,cue.strength);
   this.onGroundDisturbance?.(pos.x,pos.z,2.4,.75+stride*.45);
   if(this.clouds.length>58)return;
   const road=surface==='road',c=road?0xb6b3a6:0xc1b08a;

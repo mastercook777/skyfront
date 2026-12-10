@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.78 — Mecha Sound Pass
+- Replace motor-like blade sweeps with short resonant plasma/noise transients and a licensed air-cut sample; quieter contact with electrical snap. Replace repeated flyby engine with original seamless stationary turbine/airflow bed, subdued and speed-responsive. Add spatial mech footstep body and surface-specific mechanical layers at existing actual foot contacts for both heroes, independent of dust cap. LAB audition options and tests. No gameplay or visual changes.
+
 ## v0.1.77 — Tracer & Energy Blade Audio
 - Autocannon and AP render short, tapered warm tracer streaks without visible metal bodies or full beams; preserve trajectory timing, muzzle flash and impacts. Replace cartoon-like blade chirps with original low motor harmonics, Doppler-style pitch pass and electrical contact texture; no film/game samples. Keep approved blade animation and balance. LAB labels and regressions updated; device listening remains required.
 

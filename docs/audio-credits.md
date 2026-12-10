@@ -28,3 +28,6 @@ The MP3 files retain upstream encoding; three WAV recordings converted to mono 2
 Metal hit slide by orginaljun (Freesound #149102, CC BY 4.0): re-encoded upstream; runtime mono conversion, trim, gain and playback-rate changes, layered with other sounds. In-game LAB links to this credits page. GunShotGverb: mono 22.05 kHz PCM conversion and event-specific playback gain/rate/trimming. No endorsement implied.
 
 Jet Plane Flyby by qubodup (CC0 per AltSFX source readme): mono 44.1 kHz PCM, select 2.6s central loud section and crossfade 0.28s into a 2.32s loop, normalized and filtered in-game. Not a raw engine test recording. No third-party audio requests at runtime.
+
+## v0.1.78 sound pass
+Original procedural plasma blade, footfall body and stationary turbine/airflow bed; existing CC0 fast simple chop 1, tank reload and metal hit one-shots reused at event-specific rates/gains. The historical jet flyby bank remains in repository but is not requested or played by runtime. References (design only, no franchise recordings): [Gundam THE ORIGIN sound effects interview](https://www.gundam-the-origin.net/en/special/interview39.html), [ACE COMBAT 7 production interview](https://www.bandainamcostudios.com/en/behind-the-game/205).
