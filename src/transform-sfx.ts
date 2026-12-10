@@ -40,7 +40,7 @@ export function synthTransform(kind:MechanicalKind,rate:number){
 // No reference recording, sampled waveform or extracted assets are used.
 export const resonantTransformKinds=['transformA','transformB','transformC','transformD','transformE','transformF','transformG','transformH','transformI','transformJ','transformK'] as const;
 export type ResonantTransformKind=typeof resonantTransformKinds[number];
-export type TransformSlot='original'|'legacy'|'A'|'B'|'C'|'D'|'E'|'F'|'G'|'H'|'I'|'J'|'K';
+export type TransformSlot='original'|'enhanced'|'legacy'|'A'|'B'|'C'|'D'|'E'|'F'|'G'|'H'|'I'|'J'|'K';
 export const resonantTransformProfiles={
  transformA:{duration:.80,body:1.15,texture:1.0,rise:.55,base:154,brightness:.88,seed:0x19837},
  transformB:{duration:.82,body:1.00,texture:1.04,rise:1.0,base:178,brightness:1.0,seed:0x29643},

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.2.9 — Original Mechanical Mix Refinement
+- Producer ends A–K synthesis exploration and requests improving the v0.2.0 recording-based sound. Add Enhanced Lab choice using the exact same sample IDs, playback rates, stage thresholds and live gain scaling as Original. Reduce slide/air overlap and harshness, slightly emphasize the actuator and low-mid lock body with bounded per-layer EQ; no added samples or new synthesis. Original stays default pending listening approval. No animation/gameplay/other audio changes.
+
 ## v0.2.8 — Coupled Mechanical Motion Study
 - Producer rejects J and clarifies to reuse beam audio's reference-analysis methodology, not its algorithm. Reopen supplied VF-1 clip and analyze local harmonics, periodicity and modal transitions: early related partials around 140/280/420Hz, separate near-300Hz engagement, overlapping lower modes on release. K is one original full-length study using a coherent harmonic actuator, separate near-steady engagement, overlapping unloading modes and localized mechanical transients. Not a sampled or exact reconstruction. Original default and prior experiments retained; no blade/visual/gameplay changes. Listening pending.
 

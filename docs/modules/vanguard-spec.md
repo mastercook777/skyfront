@@ -57,4 +57,4 @@ Producer rejects v0.2.4 F/G as sweep-like, pre-optimization sound preferable. v0
 
 Producer supplies VF-1 transformation reference and authorizes H/I auditions (v0.2.6): short mechanical excitation, dominant low chassis resonance, downward relaxation and natural decay. Original independent synthesis, no source recording. Restored original remains default; require subjective approval before promotion. No visual changes.
 
-Producer regards transformation audio as foundational; J rejected. v0.2.8 K uses reference-specific harmonic actuator, separate periodic engagement, overlapping lower release modes and local mechanical transients instead of beam DSP. Original remains default pending subjective acceptance; no visual changes.
+Producer ends A–K synthesis exploration; v0.2.9 Enhanced uses v0.2.0 recordings, unchanged cue timings/rates, restrained event-specific EQ and reduced overlapping slide/air. Original default retained until approval. No visual changes.

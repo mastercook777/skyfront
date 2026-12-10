@@ -58,3 +58,6 @@ J uses original independent noise excitation and the same cascaded bandpass algo
 
 ## v0.2.8 coupled mechanical motion
 K is an original procedural study using coherent harmonic excitation, independent modal engagement/release and localized filtered noise; no source samples or extracted reference waveform.
+
+## v0.2.9 original mix refinement
+Enhanced reuses credited servo, slide, clank and impact recordings plus existing procedural air cue. Event-specific playback gain, duration, low-pass and mild EQ changes only. No additional assets or reference audio.
