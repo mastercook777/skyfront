@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.84 — Beam Saber Mix
+- Producer accepts the resonant slash sound direction pending a quieter mix. Reduce selected swing gain .62 → .46 (−2.6 dB); contact stays .29. Preserve all synthesis, timing and A/B/C choices. Record regular and compact resonance as the baseline family for future melee weapon variants.
+
 ## v0.1.83 — Beam Saber Resonance
 - Analyze third producer-provided slash reference (about 1.06s active, ~80% energy 1–4kHz); replace B/C swing with longer asynchronous resonant noise banks, low onset, sustained textured energy and brighter decay. B .96s default, C .68s compact; A Electric Edge and previous B contact retained. No source audio used. Add spectral/envelope tests. No gameplay changes.
 

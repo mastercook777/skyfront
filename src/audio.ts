@@ -5,6 +5,8 @@ export type Sound='bullet'|'pierce'|'shell'|'artillery'|'aa'|'repair'|'impact'|'
 type Point={x:number;z:number};
 export type BladeSlot='A'|'B'|'C';
 export type BladeEvent='slash'|'saber';
+// Approved resonant blade family: quieter swing, unchanged contact balance.
+export const bladePlaybackGain=(event:Sound)=>event==='saber'?.29:.46;
 type BladeCandidate={name:string;buffer:AudioBuffer};
 export class BladeCandidates<T>{
  selected:BladeSlot|'baseline'='baseline';
@@ -211,7 +213,7 @@ export class BattleAudio {
   const cockpit=isCockpitCue(kind),cap=cockpit?40:preview||kind==='explosion'?36:kind==='slash'||kind==='saber'?32:kind.startsWith('transform')||kind==='land'?33:priority?30:24;if(this.active>=cap)return;
   const mix=spatialMix(cockpit?0:d),pitch=.95+Math.random()*.10,bus=preview?1:gunMix(kind,this.active);
   const candidate=this.activeBlade(kind);
-  const layers:readonly Layer[]=candidate?[{id:'energySwing',gain:kind==='saber'?.29:.62,rate:1,fade:.035}]:soundDesign[kind];
+  const layers:readonly Layer[]=candidate?[{id:'energySwing',gain:bladePlaybackGain(kind),rate:1,fade:.035}]:soundDesign[kind];
   for(const layer of layers){
    if(this.active>=cap)break;if(!preview&&kind.startsWith('mechStep')&&layer.id!=='stepBody'&&this.active>=18)continue;if(!preview&&layer.id==='clank'&&['heavyAutocannon','armorPiercingAutocannon','shell','artillery'].includes(kind)&&this.active>=18)continue;const buffer=candidate?.buffer??this.samples.get(layer.id);if(!buffer)continue;
    const source=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();source.buffer=buffer;const rate=layer.rate*(candidate||kind.startsWith('transform')||preview||cockpit?1:pitch);source.playbackRate.value=rate;
