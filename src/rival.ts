@@ -6,7 +6,7 @@ import {selectWeapon} from './weapons';
 import {openSpawn} from './frontline';
 import {aircraft} from './world';
 import {disposeUnit} from './unit-art';
-import {poseAircraft} from './vehicle';
+import {poseAircraft,aircraftMissileOffset} from './vehicle';
 import {createMech,poseMech,aimRifle,rifleMuzzle} from './mech';
 import {advanceGait,strideRatio,footContacts} from './gait';
 import {deck,model,type Card,type Soldier} from './army';
@@ -180,7 +180,7 @@ export class Rival{
   const meleeTarget=(t:typeof target)=>({key:t.unit??combat,position:()=>t.unit?t.unit.root.position:{x:this.playerX,z:this.playerZ},alive:()=>t.unit?t.unit.hp>0&&!t.unit.carried&&t.unit.fall===0:combat.hp>0&&this.playerY<2,hit:(d:number)=>attack(t,d,false)});
   const meleeBusy=this.melee.update(dt,grounded,p.x,p.z,target?meleeTarget(target):null,this.cd===0&&this.mech.equipment.ready('saber'),(angle,hit)=>combat.fx.slash(p.x,p.z,angle,true,hit),()=>targets.map(meleeTarget),(point,secondary)=>combat.fx.saberHit(point.x,point.z,true,secondary));
   if(!meleeBusy&&grounded&&this.cd===0&&this.mech.equipment.ready('rifle')&&!close){if(target&&distance<14){this.cd=.24;shotPoint=new T.Vector3(target.x,1.5,target.z);attack(target,10*(this.hero.has('twin')?1.6:1)*(this.hero.has('pierce')&&target.unit?.card.id==='tank'?1.3:1),false);}else if(hqFireFactor(Math.hypot(p.x+HQ_X,p.z),14)>0){this.cd=.24;shotPoint=new T.Vector3(-HQ_X,2,0);match.damage('blue',6.5*(this.hero.has('twin')?1.6:1));}}
-  if(this.hero.missileCooldown===0&&this.hp>0){const pool=[...targets];if(combat.hp>0&&!pool.some(t=>!t.unit))pool.push({x:px,z:pz,unit:null});const locked=pool.filter(t=>Math.hypot(t.x-p.x,t.z-p.z)<18).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z)).slice(0,this.hero.missileProfile.targets);if(locked.length){combat.fx.salvo(p.clone().add(new T.Vector3(0,1,0)),this.heading,locked.map(t=>({position:()=>t.unit?t.unit.root.position.clone().add(new T.Vector3(0,1,0)):new T.Vector3(this.playerX,this.playerY,this.playerZ),alive:()=>t.unit?t.unit.hp>0&&!t.unit.carried:combat.hp>0,hit:d=>attack(t,d,false)})),true,()=>this.root.position.clone().add(new T.Vector3(0,1,0)),false,this.hero.missileProfile);this.hero.missileCooldown=this.hero.missileInterval;}}
+  if(this.hero.missileCooldown===0&&this.hp>0){const pool=[...targets];if(combat.hp>0&&!pool.some(t=>!t.unit))pool.push({x:px,z:pz,unit:null});const locked=pool.filter(t=>Math.hypot(t.x-p.x,t.z-p.z)<18).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z)).slice(0,this.hero.missileProfile.targets);if(locked.length){combat.fx.salvo(p.clone().add(new T.Vector3(0,1,0)),this.heading,locked.map(t=>({position:()=>t.unit?t.unit.root.position.clone().add(new T.Vector3(0,1,0)):new T.Vector3(this.playerX,this.playerY,this.playerZ),alive:()=>t.unit?t.unit.hp>0&&!t.unit.carried:combat.hp>0,hit:d=>attack(t,d,false)})),true,()=>this.root.position.clone().add(new T.Vector3(0,1,0)),false,this.hero.missileProfile,this.form<.025?aircraftMissileOffset:undefined);this.hero.missileCooldown=this.hero.missileInterval;}}
   if(this.hero.active&&!this.hero.cooldown){const id=this.hero.active.id;
    if(id==='repair'&&this.hp<this.maxHp-25){this.hp=Math.min(this.maxHp,this.hp+30);for(const a of combat.enemies)if(Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<12)a.hp=Math.min(a.card.hp,a.hp+25);this.hero.cooldown=20;}
    if(id==='reinforce'&&distance<18&&this.total(combat)<combat.unitCap&&walkable(p.x,p.z)&&combat.spawnUnit(deck[0],p.x,p.z,this.lane)){this.hero.cooldown=24;}

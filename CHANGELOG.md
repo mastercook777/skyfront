@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.88 — Vanguard Interceptor
+- Redesign rejected toy-like airframe: longer forebody and rear hull, less needle-like nose, narrow swept wings, lower canopy and tail, six visible semi-exposed missile stores in independent wing-root racks. Align flight missile visual origin with magazines; unchanged lock, damage, cooldown, payload and flight rules. Derive Lab camera framing from hull, remove obsolete absolute size bounds; add actual aircraft capture angles and functional geometry tests. No humanoid, audio or full transform changes.
+
 ## v0.1.87 — Combat 2.4 A / Vanguard Airframe
 - Replace slab-like aircraft with original faceted longitudinal lofts, tapered canopy/radome, spanwise airfoils, recessed intake/nozzle structures, tailplane and ventral folded-arm pivots. Both teams share geometry. Preserve flight/match stats and interim two-model transform; add aircraft top/underside Lab views and geometry/pivot tests. Next: shared aircraft motifs on mech, then semi-continuous transform and synchronized audio.
 

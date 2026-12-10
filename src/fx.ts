@@ -133,10 +133,10 @@ export class BattleFX{
   this.projectiles.push({mesh,trace,start:a.clone(),end:b.clone(),age:0,life,trajectory,distance,weapon,enemy,cosmetic,halo});
  }
  private removeProjectile(p:Projectile){this.scene.remove(p.mesh,p.trace);(p.mesh.material as T.Material).dispose();(p.trace.material as T.Material).dispose();if(p.halo){this.scene.remove(p.halo);(p.halo.material as T.Material).dispose();}}
- salvo(origin:T.Vector3,heading:number,targets:LockTarget[],enemy=false,launchOrigin=()=>origin.clone(),cosmetic=false,profile?:SalvoProfile){
+ salvo(origin:T.Vector3,heading:number,targets:LockTarget[],enemy=false,launchOrigin=()=>origin.clone(),cosmetic=false,profile?:SalvoProfile,launchOffset?:(side:number,heading:number)=>T.Vector3){
   const chosen=targets.slice(0,profile?.targets??3),plan=missilePlan(chosen.length,profile);
   for(const [lane,spec] of plan.entries()){
-   const target=chosen[spec.target],start=origin.clone().add(new T.Vector3(Math.cos(heading)*spec.side*1.15,.2,-Math.sin(heading)*spec.side*1.15));
+   const target=chosen[spec.target],start=origin.clone().add(launchOffset?launchOffset(spec.side,heading):new T.Vector3(Math.cos(heading)*spec.side*1.15,.2,-Math.sin(heading)*spec.side*1.15));
    // Compact finned projectile with a hot core and colored exhaust, not a line.
    const body=new T.Group();body.name='guided-missile';
    const hull=new T.Mesh(rocket,new T.MeshStandardMaterial({color:0xc9d0cd,roughness:.62,metalness:.15})),nose=new T.Mesh(missileNose,new T.MeshStandardMaterial({color:0x62747b,roughness:.66}));nose.position.y=.68;

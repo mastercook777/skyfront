@@ -4,7 +4,7 @@ import {battleAudio,transformationCues,type Sound,type BladeSlot,type BladeEvent
 import {weapons,type WeaponId} from './weapons';
 import {aircraft,world} from './world';
 import {BattlefieldVegetation} from './vegetation';
-import {poseAircraft} from './vehicle';
+import {poseAircraft,aircraftInspectionHalf,aircraftMissileOffset} from './vehicle';
 import {trainingPositions,type SessionMode} from './playground';
 import {createMech,poseMech,aimRifle,rifleMuzzle} from './mech';
 import {advanceGait,strideRatio,gaitProfile,footContacts} from './gait';
@@ -77,7 +77,7 @@ const config:Config={...defaults};let session:SessionMode='playground',pilot=sta
 const keys=new Set<string>(),joystick:Vec={x:0,z:0};let ground=false,form=0,half=23,walk=0,groundVisualSpeed=0;
 function renderTransformIcon(){const b=el('transform');b.innerHTML=ground?'<span class="hudIcon icon-flight" aria-hidden="true"></span><span class="legacyGlyph" aria-hidden="true">⇅</span><small>TAKE OFF</small>':'<span class="hudIcon icon-land" aria-hidden="true"></span><span class="legacyGlyph" aria-hidden="true">⇅</span><small>LAND</small>';b.setAttribute('aria-label',ground?'Take off and transform':'Land and transform');}
 function transform(){if(match.outcome!=='playing'||combat.hp<=0||form>.025&&form<.975)return;if(!ground&&!walkable(pilot.x,pilot.z)){army.message='Cannot land here · move to open ground.';return;}ground=!ground;el('transform').setAttribute('aria-pressed',String(ground));renderTransformIcon();}
-function frustumTarget(){if(session==='playground'&&facilityView&&!map)return 12;if(session==='playground'&&inspectMech&&!map)return inspectAngle==='head'&&ground?1.15:inspectAngle==='three'?5.2:!ground&&(inspectAngle==='top'||inspectAngle==='belly')?4.1:3.45;const aspect=el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight);return map?Math.max(FIELD_Z*.81+5,(FIELD_X+3)/Math.max(.5,aspect)):Math.min(T.MathUtils.lerp(session==='playground'?15:25,session==='playground'?11:18,form)/config.zoom,(FIELD_X-2)/Math.max(.5,aspect));}
+function frustumTarget(){if(session==='playground'&&facilityView&&!map)return 12;if(session==='playground'&&inspectMech&&!map)return !ground?aircraftInspectionHalf(plane,el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight)):inspectAngle==='head'?1.15:inspectAngle==='three'?5.2:3.45;const aspect=el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight);return map?Math.max(FIELD_Z*.81+5,(FIELD_X+3)/Math.max(.5,aspect)):Math.min(T.MathUtils.lerp(session==='playground'?15:25,session==='playground'?11:18,form)/config.zoom,(FIELD_X-2)/Math.max(.5,aspect));}
 function resize(){const w=el('viewport').clientWidth,h=el('viewport').clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);updateCameraFrustum(w/h);}
 function updateCameraFrustum(aspect=el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight)){orthoCamera.left=-half*aspect;orthoCamera.right=half*aspect;orthoCamera.top=half;orthoCamera.bottom=-half;orthoCamera.updateProjectionMatrix();perspectiveCamera.aspect=aspect;perspectiveCamera.updateProjectionMatrix();}
 let virtualLandscape=false;
@@ -92,7 +92,7 @@ function missileCandidates():MissileTarget[]{return [...combat.enemies,...(sessi
 function specialReady(){return match.outcome==='playing'&&combat.hp>0&&el('panel').hidden&&el('heroChoices').hidden&&el('updateNotice').hidden&&!document.hidden&&(session==='playground'||hero.missileCooldown<=0);}
 const lockWeapon=new LockOnWeapon<MissileTarget>({ready:specialReady,candidates:missileCandidates,capacity:()=>hero.missileProfile.targets,fire:targets=>{
  const origin=()=>new T.Vector3(pilot.x,Math.max(2,cityFlightHeight(pilot.x,pilot.z,config.altitude)*(1-form)),pilot.z);
- combat.salvo(origin(),pilot.heading,targets,origin,hero.missileProfile);
+ combat.salvo(origin(),pilot.heading,targets,origin,hero.missileProfile,form<.025?aircraftMissileOffset:undefined);
  if(session==='playground'){practiceSalvoCount++;el('practiceNotice').textContent='MISSILE SALVO #'+practiceSalvoCount+' · '+targets.length+' LOCKS';}else{hero.missileCooldown=hero.missileInterval;}
 },cue:kind=>{battleAudio.play(kind==='scan'?'missileScan':kind==='full'?'missileFull':'missileLock',pilot);},empty:()=>{if(session==='playground')el('practiceNotice').textContent='No lock · hold SALVO near targets';else army.message='No missile lock · hold to acquire.';}});
 const specialInput=new SpecialWeaponInput(lockWeapon),lockDisplay=new LockDisplay<MissileTarget>(el('lockOverlay'),scene,LOCK_RANGE);

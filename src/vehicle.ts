@@ -34,61 +34,81 @@ function intake(g:T.Group){
  // The rim bridges the lip to the nacelle; no front cap fills the aperture.
  part(g,solid([ring([.76,.44,-.30,.39]),ring(outer)],false,false),ivory);
 }
-export type FlightRig={wings:T.Group[];fins:T.Group[];plumes:T.Mesh[];nose:T.Group;pods:T.Group[];foldedArms:T.Group[];fuselage:T.Group;canopy:T.Group;tailplanes:T.Group[]};
+export type FlightRig={wings:T.Group[];fins:T.Group[];plumes:T.Mesh[];nose:T.Group;pods:T.Group[];foldedArms:T.Group[];fuselage:T.Group;canopy:T.Group;tailplanes:T.Group[];missileRacks:T.Group[];missileMounts:T.Group[];inspectionRadius:number};
 export function createAircraft(enemy=false){
- const g=new T.Group(),team=enemy?orange:blue,signal=enemy?rivalTrim:red,light=enemy?hot:glow,wings:T.Group[]=[],fins:T.Group[]=[],plumes:T.Mesh[]=[],pods:T.Group[]=[],foldedArms:T.Group[]=[],tailplanes:T.Group[]=[];
+ const g=new T.Group(),team=enemy?orange:blue,signal=enemy?rivalTrim:red,light=enemy?hot:glow,wings:T.Group[]=[],fins:T.Group[]=[],plumes:T.Mesh[]=[],pods:T.Group[]=[],foldedArms:T.Group[]=[],tailplanes:T.Group[]=[],missileRacks:T.Group[]=[],missileMounts:T.Group[]=[];
  g.name='vanguard-airframe';
  const fuselage=pivot(g,'central-fuselage');
- loft(fuselage,[[-2.17,.56,-.24,.21],[-1.76,.79,-.39,.37],[-.67,.98,-.43,.50],[.15,.80,-.35,.54],[.48,.67,-.24,.43]],ivory);
- loft(fuselage,[[-2.14,.45,.23,.29],[-1.55,.51,.35,.46],[-.75,.53,.45,.59],[-.12,.42,.50,.64],[.38,.30,.45,.57]],team);
- const nose=pivot(g,'nose-and-cockpit',0,0,1.05);
- loft(nose,[[-.73,.66,-.25,.43],[-.26,.63,-.28,.45],[.62,.49,-.22,.34],[1.45,.24,-.12,.18],[2.16,.045,-.025,.045]],ivory);
- // Upper nose recognition stripe follows the longitudinal taper.
- loft(nose,[[.66,.23,.345,.365],[1.44,.14,.175,.20],[2.13,.034,.042,.060]],team);
+ loft(fuselage,[[-2.95,.48,-.20,.19],[-2.38,.65,-.32,.32],[-1.25,.77,-.36,.44],[-.15,.73,-.32,.46],[.84,.59,-.25,.37],[1.25,.53,-.22,.34]],ivory);
+ loft(fuselage,[[-2.72,.27,.23,.29],[-2.15,.37,.32,.39],[-1.25,.42,.44,.49],[-.15,.36,.46,.51],[.76,.24,.39,.43],[1.18,.16,.35,.37]],team);
+ const nose=pivot(g,'nose-and-cockpit',0,0,1.68);
+ loft(nose,[[-.62,.54,-.23,.36],[-.08,.53,-.25,.37],[.72,.46,-.23,.34],[1.65,.34,-.17,.24],[2.48,.19,-.09,.13],[2.95,.095,-.055,.065],[3.12,.055,-.025,.035]],ivory);
+ // Radome has a compact blunt tip, not an oversized contrasting triangular stripe.
+ loft(nose,[[2.47,.19,-.09,.133],[2.95,.096,-.056,.067],[3.12,.056,-.026,.036]],gun);
  const canopy=pivot(nose,'canopy');
- loft(canopy,[[-.68,.31,.44,.47],[-.46,.43,.45,.70],[-.05,.43,.45,.80],[.46,.34,.37,.65],[.87,.18,.30,.40]],glass);
+ loft(canopy,[[-.68,.26,.37,.40],[-.42,.34,.37,.59],[.08,.36,.37,.67],[.65,.30,.35,.58],[1.19,.16,.29,.35]],glass);
  // Restrained canopy frame and dorsal recognition accents.
- loft(canopy,[[-.70,.31,.43,.48],[-.61,.34,.44,.56]],dark);
- loft(canopy,[[.76,.22,.32,.44],[.90,.18,.30,.37]],dark);
+ loft(canopy,[[-.70,.26,.37,.41],[-.56,.30,.37,.51]],dark);
+ loft(canopy,[[1.05,.20,.30,.42],[1.23,.15,.29,.36]],dark);
  for(const s of [-1,1]){
-  const wing=pivot(g,s<0?'port-main-wing':'starboard-main-wing',s*.65,.05,.4);wings.push(wing);
-  airfoil(wing,s,[[0,.78,-1.13,.03,.24],[.66,.48,-1.37,.025,.23],[1.75,-.08,-1.54,0,.13],[2.52,-.76,-1.47,-.035,.058]],ivory);
+  const wing=pivot(g,s<0?'port-main-wing':'starboard-main-wing',s*.63,.015,.35);wings.push(wing);
+  airfoil(wing,s,[[0,.88,-1.12,.02,.18],[.54,.37,-1.24,.015,.15],[1.40,-.47,-1.62,-.015,.095],[2.28,-1.49,-1.91,-.055,.042]],ivory);
   // Distinct trailing edge/flaperon, colored outer span with a clean panel boundary.
-  airfoil(wing,s,[[.69,-1.22,-1.53,.02,.082],[1.76,-1.37,-1.66,0,.067],[2.49,-1.39,-1.59,-.03,.038]],team);
-  plate(wing,[[s*1.66,-.08],[s*1.84,-.19],[s*2.31,-.67],[s*2.21,-.82],[s*1.67,-.47]],.014,signal,.106);
-  box(wing,.14,.065,.25,light,s*2.44,-.017,-1.10);
-  const pod=pivot(g,s<0?'port-engine-nacelle':'starboard-engine-nacelle',s*.99,-.08,-.68);pods.push(pod);
-  loft(pod,[[-1.48,.33,-.26,.27],[-1.20,.44,-.35,.36],[-.35,.47,-.39,.43],[.48,.48,-.36,.43],[.80,.44,-.30,.39]],team);
-  loft(pod,[[-1.34,.24,.235,.32],[-.82,.32,.35,.45],[.16,.33,.41,.53],[.67,.28,.36,.47]],ivory);
+  airfoil(wing,s,[[.57,-1.21,-1.48,.015,.062],[1.40,-1.59,-1.80,-.015,.048],[2.25,-1.88,-2.02,-.05,.025]],team);
+  plate(wing,[[s*1.72,-.91],[s*1.92,-1.15],[s*2.10,-1.38],[s*2.00,-1.50],[s*1.76,-1.21]],.012,signal,.046);
+  box(wing,.14,.065,.25,light,s*2.20,-.025,-1.73);
+  const pod=pivot(g,s<0?'port-engine-nacelle':'starboard-engine-nacelle',s*.91,-.085,-1.05);pods.push(pod);
+  loft(pod,[[-1.92,.30,-.22,.24],[-1.60,.40,-.29,.30],[-.45,.43,-.33,.37],[.48,.43,-.32,.37],[.80,.44,-.30,.39]],team);
+  loft(pod,[[-1.76,.19,.25,.30],[-1.23,.26,.32,.38],[-.12,.27,.38,.45],[.67,.23,.38,.44]],ivory);
   intake(pod);
-  for(let j=0;j<3;j++){const vent=box(pod,.24,.026,.055,dark,s*.17,.464,-.54-j*.14);vent.rotation.y=s*.14;}
+  for(let j=0;j<3;j++){const vent=box(pod,.24,.026,.055,dark,s*.12,.421,-.68-j*.19);vent.rotation.y=s*.14;}
   // Recessed nozzle and emission disk. The plume remains a separate moving mesh.
-  const nozzle=part(pod,new T.CylinderGeometry(.37,.31,.40,12,1,true),gun,0,0,-1.56);nozzle.rotation.x=Math.PI/2;
-  part(pod,new T.TorusGeometry(.35,.045,4,12),gun,0,0,-1.76);
-  const core=part(pod,new T.CylinderGeometry(.24,.24,.035,12),light,0,0,-1.64);core.rotation.x=Math.PI/2;
-  const flame=part(pod,plumeGeo,enemy?exhaustRed:exhaust,0,0,-2.43);flame.rotation.x=-Math.PI/2;flame.castShadow=false;flame.receiveShadow=false;plumes.push(flame);
-  const fin=pivot(g,s<0?'port-tail-fin':'starboard-tail-fin',s*1.05,.32,-1.48);fins.push(fin);
+  const nozzle=part(pod,new T.CylinderGeometry(.37,.31,.40,12,1,true),gun,0,0,-2.00);nozzle.rotation.x=Math.PI/2;
+  part(pod,new T.TorusGeometry(.35,.045,4,12),gun,0,0,-2.20);
+  const core=part(pod,new T.CylinderGeometry(.24,.24,.035,12),light,0,0,-2.08);core.rotation.x=Math.PI/2;
+  const flame=part(pod,plumeGeo,enemy?exhaustRed:exhaust,0,0,-2.87);flame.rotation.x=-Math.PI/2;flame.castShadow=false;flame.receiveShadow=false;plumes.push(flame);
+  const fin=pivot(g,s<0?'port-tail-fin':'starboard-tail-fin',s*.96,.27,-2.09);fins.push(fin);
   // Swept vertical airfoil using its own local hinge.
   const finSurface=pivot(fin,'vertical-stabilizer');finSurface.rotation.z=Math.PI/2;
-  airfoil(finSurface,1,[[0,.65,-.57,0,.15],[.45,.34,-.68,0,.11],[.80,.05,-.63,0,.075]],team);
-  airfoil(finSurface,1,[[.80,.05,-.63,0,.075],[1.02,-.10,-.64,0,.046]],ivory);
-  const tail=pivot(g,s<0?'port-tailplane':'starboard-tailplane',s*.98,.02,-1.69);tailplanes.push(tail);
-  airfoil(tail,s,[[.15,.32,-.60,0,.12],[.73,-.02,-.70,0,.085],[1.13,-.34,-.68,0,.035]],ivory);
+  airfoil(finSurface,1,[[0,.70,-.61,0,.12],[.32,.29,-.68,0,.083],[.62,-.04,-.70,0,.055]],team);
+  airfoil(finSurface,1,[[.62,-.04,-.70,0,.055],[.78,-.22,-.71,0,.034]],ivory);
+  const tail=pivot(g,s<0?'port-tailplane':'starboard-tailplane',s*.92,-.01,-2.26);tailplanes.push(tail);
+  airfoil(tail,s,[[.12,.35,-.53,0,.095],[.66,-.14,-.71,0,.067],[1.18,-.65,-.83,0,.032]],ivory);
+  // Three semi-exposed stores per side: conformal wing-root magazine, not a fat wing.
+  // The mount is independent of the wing and remains a future transform correspondence node.
+  const rack=pivot(g,s<0?'port-missile-magazine':'starboard-missile-magazine',s*1.77,.10,-.21);missileRacks.push(rack);
+  loft(rack,[[-1.18,.37,-.16,.01],[-.92,.46,-.17,.04],[.67,.46,-.14,.06],[.96,.35,-.10,.035]],dark);
+  for(const j of [-1,0,1]){
+   const mount=pivot(rack,'missile-store-'+(j+1),j*.285,.15,.02);missileMounts.push(mount);
+   loft(mount,[[-.84,.105,-.09,.09],[-.65,.126,-.11,.11],[.45,.126,-.11,.11],[.72,.092,-.08,.08],[.91,.045,-.035,.035]],ivory);
+   loft(mount,[[.69,.092,-.081,.081],[.91,.045,-.036,.036]],gun);
+   box(mount,.22,.028,.10,signal,0,.108,.24);
+   box(mount,.25,.048,.22,team,0,.015,-.64);
+  }
+  // Side rails define the bay silhouette while leaving the stores legible above the wing.
+  for(const j of [-1,1])loft(rack,[[-1.06,.055,-.035,.16],[.72,.055,-.035,.16],[.92,.045,-.04,.09]],team).position.x=j*.43;
   // Folded humanoid structures on the ventral side, separate transform pivots.
-  const arm=pivot(g,s<0?'port-folded-arm':'starboard-folded-arm',s*.54,-.38,.12);foldedArms.push(arm);
+  const arm=pivot(g,s<0?'port-folded-arm':'starboard-folded-arm',s*.46,-.36,.06);foldedArms.push(arm);
   loft(arm,[[-1.42,.20,-.22,.11],[-1.10,.29,-.31,.10],[-.27,.28,-.31,.12],[.10,.21,-.21,.11]],ivory);
   const hinge=part(arm,new T.CylinderGeometry(.20,.20,.38,10),gun,0,-.075,.12);hinge.rotation.z=Math.PI/2;
   loft(arm,[[-1.32,.13,-.25,-.20],[-.96,.20,-.34,-.29],[-.32,.20,-.34,-.28]],team);
-  const hardpoint=pivot(g,s<0?'port-hardpoint':'starboard-hardpoint',s*.64,-.22,1.05);
+  const hardpoint=pivot(g,s<0?'port-hardpoint':'starboard-hardpoint',s*.52,-.24,1.20);
   loft(hardpoint,[[-.16,.15,-.11,.10],[.52,.15,-.12,.12],[.80,.105,-.09,.08]],dark);
   const barrel=part(hardpoint,new T.CylinderGeometry(.065,.085,.75,8),gun,0,-.02,.50);barrel.rotation.x=Math.PI/2;
  }
- g.userData.flightRig={wings,fins,plumes,nose,pods,foldedArms,fuselage,canopy,tailplanes} satisfies FlightRig;
+ // Cache a hull-based inspection extent once; exhaust and carried units are not geometry limits.
+ const bounds=new T.Box3();g.updateMatrixWorld(true);g.traverse(o=>{if(o instanceof T.Mesh&&!plumes.includes(o)){o.geometry.computeBoundingBox();bounds.union(o.geometry.boundingBox!.clone().applyMatrix4(o.matrixWorld));}});
+ const inspectionRadius=Math.max(bounds.min.length(),bounds.max.length());
+ g.userData.flightRig={wings,fins,plumes,nose,pods,foldedArms,fuselage,canopy,tailplanes,missileRacks,missileMounts,inspectionRadius} satisfies FlightRig;
  return g;
 }
 export function poseAircraft(g:T.Group,form:number,speed:number,now:number,engine=false){
  const r=g.userData.flightRig as FlightRig|undefined;if(!r)return;
  const fold=T.MathUtils.smoothstep(form,0,.65);
- for(let i=0;i<2;i++){const s=i===0?-1:1;r.wings[i].rotation.y=s*fold*1.02;r.wings[i].rotation.z=-s*fold*.38;r.fins[i].rotation.z=-s*(.25+fold*.60);r.pods[i].rotation.x=fold*.72;r.foldedArms[i].rotation.x=-fold*.38;r.tailplanes[i].rotation.y=s*fold*.52;r.plumes[i].visible=form<.45;r.plumes[i].scale.set(1,(.55+Math.min(1.4,speed/18)*1.3+Math.sin(now*.032+i)*.13)*(engine?1.45:1)*(1-fold*.35),1);}
+ for(let i=0;i<2;i++){const s=i===0?-1:1;r.wings[i].rotation.y=s*fold*1.02;r.wings[i].rotation.z=-s*fold*.38;r.fins[i].rotation.z=-s*(.25+fold*.60);r.pods[i].rotation.x=fold*.72;r.foldedArms[i].rotation.x=-fold*.38;r.tailplanes[i].rotation.y=s*fold*.52;r.missileRacks[i].rotation.z=-s*fold*.34;r.plumes[i].visible=form<.45;r.plumes[i].scale.set(1,(.55+Math.min(1.4,speed/18)*1.3+Math.sin(now*.032+i)*.13)*(engine?1.45:1)*(1-fold*.35),1);}
  r.nose.rotation.x=-fold*.66;
 }
+
+// Authoritative visual launch positions; gameplay lock range/payload remain independent.
+export function aircraftMissileOffset(side:number,heading:number){return new T.Vector3(Math.cos(heading)*side*1.77,.24,-Math.sin(heading)*side*1.77);}
+export function aircraftInspectionHalf(g:T.Group,aspect:number){const r=g.userData.flightRig as FlightRig|undefined;return (r?.inspectionRadius??5)*1.14/Math.min(1,Math.max(.4,aspect));}

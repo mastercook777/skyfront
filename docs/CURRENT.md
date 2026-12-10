@@ -1,7 +1,9 @@
-# Current handoff — v0.1.87
+# Current handoff — v0.1.88
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
+v0.1.88 redesign after rejected v0.1.87: elongated fore/aft hull, reduced broad wing chord, lower canopy/fins, six visible stores in independent conformal racks. Remove legacy absolute size bounds; derive inspection framing from hull; align flight salvo side offset to racks while preserving gameplay. CI captures top/three/underside/rear; producer visual approval still required. Ground mech, audio, navigation and transform timings unchanged.
+
 Producer rejects v0.1.87 flight silhouette (chibi, short/needle nose, broad wings, absent signature missiles). New project-wide art rule: prototype dimensions and bounds are provisional; establish correct shape, adapt dependent systems/tests, preserve gameplay fairness and approved art. See art-direction.md and vanguard-spec.md; v0.1.87 vehicle.test.ts has old size bounds that must be revised with redesign. This is a docs-only update; no model/test changes yet.
 
 v0.1.87 Combat 2.4 A: rebuild Vanguard flight form with original longitudinal lofts, swept airfoil sections, tapered canopy, twin recessed intake/nozzles, separate tailplane and ventral folded-arm pivots, both teams. Add Lab top/underside views and geometry/pivot tests. Preserve existing flight/match stats, accepted mech, sounds, and interim two-model swap. Producer visual review required. Next 2.4 B: integrate matching cockpit/wing/engine motifs into mech; 2.4 C semi-transform, 2.4 D synchronized mechanical audio/VFX. Battlefield replay gate still applies; no title/voice/BGM work.
