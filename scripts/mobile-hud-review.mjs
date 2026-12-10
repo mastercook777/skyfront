@@ -39,7 +39,7 @@ try{
  const salvo=await portrait.locator('#practiceSalvo').boundingBox();
  await touch('touchStart',[{x:salvo.x+salvo.width/2,y:salvo.y+salvo.height/2,id:4}]);
  await portrait.waitForFunction(()=>Number(document.querySelector('#practiceSalvo').dataset.lockCount)>=1,undefined,{timeout:15000});
- assert(!(await portrait.locator('#practiceNotice').textContent()).includes('MISSILE SALVO'));await portrait.locator('#lockOverlay .missileLockReticle[data-locked=true]:visible').first().waitFor({state:'visible'});
+ assert(!(await portrait.locator('#practiceNotice').textContent()).includes('MISSILE SALVO'));await portrait.locator('#lockOverlay .missileLockReticle[data-locked=true]:visible').first().waitFor({state:'visible'});assert.equal(await portrait.locator('#lockOverlay .missileLockReticle[data-locked=true]:visible .lockConfirmation').first().textContent(),'LOCKED');
  await touch('touchEnd',[]);await portrait.waitForFunction(()=>document.querySelector('#practiceSalvo').dataset.lockState==='idle');
  assert((await portrait.locator('#practiceNotice').textContent()).includes('MISSILE SALVO #1'));
  await portrait.locator('#reset').tap();

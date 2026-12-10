@@ -20,7 +20,7 @@ export function createSearchRadar(range:number){
  const mesh=new T.Mesh(new T.PlaneGeometry(range*2,range*2),m);mesh.name='missile-search-radar';mesh.rotation.x=-Math.PI/2;mesh.visible=false;mesh.renderOrder=1;return mesh;
 }
 export class LockDisplay<A extends Target>{
- private nodes:HTMLElement[]=[];private point=new T.Vector3();
+ private nodes:HTMLElement[]=[];private assigned=new Map<A,HTMLElement>();private point=new T.Vector3();
  private radar:ReturnType<typeof createSearchRadar>;
  constructor(private host:HTMLElement,scene:T.Scene,range:number){this.radar=createSearchRadar(range);scene.add(this.radar);this.host.dataset.searching='false';}
  range(active:boolean,x:number,z:number,dt:number,full:boolean){
@@ -31,9 +31,23 @@ export class LockDisplay<A extends Target>{
  }
  update(state:LockState<A>,camera:T.Camera,w:number,h:number){
   const targets=state.active?[...state.locked,...(state.acquiring?[state.acquiring]:[])]:[];
-  while(this.nodes.length<targets.length){const n=document.createElement('div');n.className='missileLockReticle';n.hidden=true;n.innerHTML='<b></b><i></i>';this.host.append(n);this.nodes.push(n);}
-  this.nodes.forEach((n,i)=>{const target=targets[i];if(!target){n.hidden=true;return;}const p=this.point.copy(target.root.position);p.y+=1;p.project(camera);n.hidden=p.z< -1||p.z>1||Math.abs(p.x)>.98||Math.abs(p.y)>.98;if(n.hidden)return;
-   const locked=i<state.locked.length;n.dataset.locked=String(locked);n.style.transform='translate3d('+((p.x*.5+.5)*w).toFixed(1)+'px,'+((.5-p.y*.5)*h).toFixed(1)+'px,0) translate(-50%,-50%)';n.style.setProperty('--lock-progress',String(locked?1:state.progress));});
+  // Retain the node by target identity, not its index in the locked array.
+  // A different target must never inherit a previous target's confirmation.
+  const wanted=new Set(targets);
+  for(const [target,n] of this.assigned)if(!wanted.has(target)){n.hidden=true;n.dataset.locked='false';this.assigned.delete(target);}
+  const used=new Set(this.assigned.values());
+  for(const target of targets){
+   let n=this.assigned.get(target);
+   if(!n){n=this.nodes.find(node=>!used.has(node));
+    if(!n){n=document.createElement('div');n.className='missileLockReticle';n.hidden=true;n.innerHTML='<b></b><i></i><small class="lockConfirmation">LOCKED</small>';this.host.append(n);this.nodes.push(n);}
+    n.hidden=true;n.dataset.locked='false';this.assigned.set(target,n);used.add(n);
+   }
+   const locked=state.locked.includes(target),p=this.point.copy(target.root.position);p.y+=1;p.project(camera);
+   n.style.transform='translate3d('+((p.x*.5+.5)*w).toFixed(1)+'px,'+((.5-p.y*.5)*h).toFixed(1)+'px,0) translate(-50%,-50%)';
+   n.style.setProperty('--lock-progress',String(locked?1:state.progress));
+   n.dataset.locked=String(locked);
+   n.hidden=p.z< -1||p.z>1||Math.abs(p.x)>.98||Math.abs(p.y)>.98;
+  }
  }
- clear(){this.radar.visible=false;this.host.dataset.searching='false';for(const n of this.nodes)n.hidden=true;}
+ clear(){this.radar.visible=false;this.host.dataset.searching='false';this.assigned.clear();for(const n of this.nodes){n.hidden=true;n.dataset.locked='false';}}
 }

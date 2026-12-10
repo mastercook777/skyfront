@@ -23,4 +23,4 @@ Missile Circus (v0.1.67): keep finned bodies/exhaust, combine soft-edged continu
 
 Special weapon v0.1.70: SpecialWeapon press/hold/release/cancel interface and source ownership separate input from chassis behavior. Vanguard .20s sequential lock in original 18 range, capacity from hero profile, revalidate on release, no completed lock means no cooldown. Preserve damage, launch/impact timing, AI, separate active skill and Playground no-CD. Future sustained-fire magazine and charged weapons implement lifecycle, not new buttons; not implemented yet.
 
-v0.1.72 tactical presentation: translucent rotating radar at unchanged lock radius only while held; corner reticles, no legacy post-launch ground rings. No acquisition, timing or payload changes.
+v0.1.72–73 tactical presentation: translucent rotating radar at unchanged lock radius only while held; diamond-to-square corner reticle with small LOCKED confirmation, no post-launch ground rings. No acquisition, timing or payload changes.

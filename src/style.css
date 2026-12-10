@@ -302,11 +302,17 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102
 #missile,#practiceSalvo{touch-action:none;user-select:none;-webkit-user-select:none}
 :is(#missile,#practiceSalvo)[data-lock-state=scan]{outline:2px solid #92d9e3;outline-offset:1px}
 :is(#missile,#practiceSalvo)[data-lock-state=full]{outline:2px solid #ffcb77;outline-offset:2px}
-.missileLockReticle{position:absolute;left:0;top:0;width:40px;height:36px;pointer-events:none;color:#a7e7e7;z-index:3;filter:drop-shadow(0 1px 1px #0b2028aa);--lock-progress:0}
+.missileLockReticle{position:absolute;left:0;top:0;width:34px;height:34px;pointer-events:none;color:#a7e7e7;z-index:3;filter:drop-shadow(0 1px 1px #0b2028cc);--lock-progress:0}
 .missileLockReticle[hidden]{display:none}
-.missileLockReticle b{position:absolute;inset:0;opacity:.8;transform:scale(calc(1.2 - var(--lock-progress)*.2));background:linear-gradient(currentColor,currentColor) left top/9px 1.5px no-repeat,linear-gradient(currentColor,currentColor) left top/1.5px 8px no-repeat,linear-gradient(currentColor,currentColor) right top/9px 1.5px no-repeat,linear-gradient(currentColor,currentColor) right top/1.5px 8px no-repeat,linear-gradient(currentColor,currentColor) left bottom/9px 1.5px no-repeat,linear-gradient(currentColor,currentColor) left bottom/1.5px 8px no-repeat,linear-gradient(currentColor,currentColor) right bottom/9px 1.5px no-repeat,linear-gradient(currentColor,currentColor) right bottom/1.5px 8px no-repeat}
-.missileLockReticle i{position:absolute;bottom:-4px;left:18%;width:64%;height:2px;background:linear-gradient(to right,currentColor calc(var(--lock-progress)*100%),#203b43aa 0)}
-.missileLockReticle[data-locked=true]{color:#ffd095}.missileLockReticle[data-locked=true] b{opacity:1;transform:scale(.95)}.missileLockReticle[data-locked=true] i{left:42%;width:16%;height:2px}
+.missileLockReticle b{position:absolute;inset:0;opacity:.9;transform:rotate(45deg) scale(calc(1.12 - var(--lock-progress)*.18));background:linear-gradient(currentColor,currentColor) left top/8px 1.5px no-repeat,linear-gradient(currentColor,currentColor) left top/1.5px 8px no-repeat,linear-gradient(currentColor,currentColor) right top/8px 1.5px no-repeat,linear-gradient(currentColor,currentColor) right top/1.5px 8px no-repeat,linear-gradient(currentColor,currentColor) left bottom/8px 1.5px no-repeat,linear-gradient(currentColor,currentColor) left bottom/1.5px 8px no-repeat,linear-gradient(currentColor,currentColor) right bottom/8px 1.5px no-repeat,linear-gradient(currentColor,currentColor) right bottom/1.5px 8px no-repeat}
+.missileLockReticle i{position:absolute;top:calc(100% + 8px);left:18%;width:64%;height:2px;background:linear-gradient(to right,currentColor calc(var(--lock-progress)*100%),#203b43aa 0)}
+.missileLockReticle .lockConfirmation{display:none;position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font:700 8px/1 system-ui,sans-serif;letter-spacing:.10em;white-space:nowrap;color:inherit;text-shadow:0 1px 2px #07171c,0 0 3px #07171c}
+.missileLockReticle[data-locked=true]{color:#ffd095}
+.missileLockReticle[data-locked=true] b{opacity:1;transform:rotate(0deg) scale(.94);transition:transform 150ms cubic-bezier(.2,.8,.2,1)}
+.missileLockReticle[data-locked=true] i{display:none}
+.missileLockReticle[data-locked=true] .lockConfirmation{display:block;animation:lockConfirmed 240ms ease-out both}
+@keyframes lockConfirmed{0%{opacity:0}45%{opacity:1;color:#fff3ce}100%{opacity:1;color:inherit}}
+@media(prefers-reduced-motion:reduce){.missileLockReticle[data-locked=true] b{transition:none}.missileLockReticle[data-locked=true] .lockConfirmation{animation:none}}
 #lockOverlay{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
 
 /* World annotations: restrained label and ownership tint, capture indicator only during transitions. */

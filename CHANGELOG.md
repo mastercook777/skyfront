@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.73 — Lock HUD Polish
+- Acquisition uses a shrinking 45-degree diamond corner reticle; completed lock rotates to an upright square in 150 ms, with small LOCKED confirmation and a brief light accent. Keep target-specific DOM identity during sequential acquisition and reuse nodes without stale confirmation. Preserve the radar, hold/release, range, timing, payload and cooldown. Add browser acquisition/confirmation and touch regressions.
+
 ## v0.1.72 — Tactical Search HUD
 - Hide HQ, capture, repair range rings, ground debug meters and boundary guides by default; restore via explicit LAB range toggle. Keep ownership beacons, frontline status, capture progress, repair feedback and unchanged gameplay geometry. Missile hold uses a subtle translucent rotating world-space radar at the actual lock radius, corner reticles with progress instead of LOCK/ACQ labels; no ground lock rings after release. Ground pickup marker only while loading. Preserve lock timing, target selection, missile path, damage and cooldown.
 
