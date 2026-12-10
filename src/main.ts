@@ -5,6 +5,7 @@ import {weapons,type WeaponId} from './weapons';
 import {aircraft,world} from './world';
 import {BattlefieldVegetation} from './vegetation';
 import {poseAircraft,aircraftInspectionHalf,aircraftMissileOffset} from './vehicle';
+import {TransformationRig} from './transformation';
 import {trainingPositions,type SessionMode} from './playground';
 import {createMech,poseMech,aimRifle,rifleMuzzle} from './mech';
 import {advanceGait,strideRatio,gaitProfile,footContacts} from './gait';
@@ -57,6 +58,7 @@ const scene=new T.Scene();configureBattleLighting(scene);
 const animateWorld=world(scene);const vegetation=new BattlefieldVegetation(scene);const city=new CivilianDistrict(scene);configureSurfaceSampling(scene,renderer.capabilities.getMaxAnisotropy());
 const plane=aircraft();scene.add(plane);
 const mech=createMech();scene.add(mech.root);mech.root.visible=false;
+const transformation=new TransformationRig(plane,mech,scene);
 // Touchstart/pointerdown alone do not reliably grant WebKit activation.
 const unlockSound=(event:Event)=>{if(event.isTrusted)void battleAudio.unlock();};
 for(const event of ['touchend','pointerup','click','keydown'])window.addEventListener(event,unlockSound,{capture:true,passive:true});
@@ -108,7 +110,7 @@ function beginSpecial(source:string){if(!specialReady())return false;void battle
 function releaseSpecial(source:string){specialInput.release(source);if(!specialInput.held)lockDisplay.clear();renderSpecial();}
 function cancelSpecial(source?:string){specialInput.cancel(source);if(!specialInput.held)lockDisplay.clear();renderSpecial();}
 const clearInput=()=>{specialInput.cancel();lockDisplay.clear();renderSpecial();stopPickup();keys.clear();joystick.x=joystick.z=0;pointer=null;touchId=null;el('knob').style.transform='translate(0px,0px)';};
-function reset(){map=false;el('overview').setAttribute('aria-pressed','false');match.reset();awareness.reset();radarClock=0;upgradeTtl=warTtl=0;phaseName='OPENING';lastOrangeHp=lastBlueHp=HQ_HP;assaultShown=false;el('upgradeToast').hidden=true;el('warToast').hidden=true;el('battleAlert').hidden=true;el('matchEnd').hidden=true;el('respawnHud').hidden=true;pilot=start();presentation.reset(pilot);previousVisualHeading=pilot.heading;tilt=0;acc=0;camX=pilot.x;camZ=pilot.z;clearInput();acc=0;ground=false;form=0;walk=0;groundVisualSpeed=0;combat.reset();vegetation.reset();city.reset();army.reset();territory.reset();hero.reset();rival.reset();combat.rival=session==='match'?rival:null;rival.root.visible=session==='match';practiceSalvoCount=0;half=frustumTarget();el<HTMLInputElement>('reserveStock').checked=army.reserve;choiceMode='closed';el('heroChoices').hidden=true;choiceKey='';firstOfferShown=false;renderHero();el('transform').setAttribute('aria-pressed','false');renderTransformIcon();el('notice').textContent='Battle reset.';if(session==='playground')placeTargets();focusBattlefield();}
+function reset(){map=false;el('overview').setAttribute('aria-pressed','false');match.reset();awareness.reset();radarClock=0;upgradeTtl=warTtl=0;phaseName='OPENING';lastOrangeHp=lastBlueHp=HQ_HP;assaultShown=false;el('upgradeToast').hidden=true;el('warToast').hidden=true;el('battleAlert').hidden=true;el('matchEnd').hidden=true;el('respawnHud').hidden=true;pilot=start();presentation.reset(pilot);previousVisualHeading=pilot.heading;tilt=0;acc=0;camX=pilot.x;camZ=pilot.z;clearInput();acc=0;ground=false;form=0;walk=0;groundVisualSpeed=0;combat.reset();transformation.update(0,true);vegetation.reset();city.reset();army.reset();territory.reset();hero.reset();rival.reset();combat.rival=session==='match'?rival:null;rival.root.visible=session==='match';practiceSalvoCount=0;half=frustumTarget();el<HTMLInputElement>('reserveStock').checked=army.reserve;choiceMode='closed';el('heroChoices').hidden=true;choiceKey='';firstOfferShown=false;renderHero();el('transform').setAttribute('aria-pressed','false');renderTransformIcon();el('notice').textContent='Battle reset.';if(session==='playground')placeTargets();focusBattlefield();}
 function toggleMap(){map=!map;el('overview').setAttribute('aria-pressed',String(map));updateCameraFrustum();}
 window.addEventListener('keydown',e=>{if(!el('updateNotice').hidden||e.defaultPrevented||e.target instanceof Element&&e.target.closest('input,select,textarea,[contenteditable],a[href],#panel,#heroChoices,#matchEnd'))return;
  // In active desktop gameplay Space belongs to transformation, not a focused HUD button.
@@ -317,9 +319,9 @@ function frame(now:number){
  const altitude=T.MathUtils.lerp(cityFlightHeight(pilot.x,pilot.z,config.altitude),0,eased);
  plane.position.set(pilot.x,altitude+Math.sin(now*.004)*.12*(1-eased),pilot.z);
  plane.rotation.y=pilot.heading;plane.rotation.z=tilt*(1-eased);plane.rotation.x=-Math.min(.10,speed*.004)*(1-eased);poseAircraft(plane,form,speed,now,hero.has('engine'));
- plane.visible=combat.hp>0&&form<.58;plane.scale.setScalar(T.MathUtils.lerp(1,.65,T.MathUtils.smoothstep(form,.12,.58)));
- mech.root.visible=combat.hp>0&&form>.38;mech.root.position.set(pilot.x,altitude,pilot.z);mech.root.rotation.y=pilot.heading;
- mech.root.scale.setScalar(T.MathUtils.lerp(.42,1,T.MathUtils.smoothstep(form,.38,.9)));
+ plane.scale.setScalar(1);
+ mech.root.position.set(pilot.x,altitude,pilot.z);mech.root.rotation.y=pilot.heading;
+ mech.root.scale.setScalar(1);
  const oldWalk=walk;
  if(ground&&form>.85){if(simTime>0)groundVisualSpeed+=(moved/simTime-groundVisualSpeed)*(1-Math.exp(-14*simTime));walk=advanceGait(walk,moved,strideRatio(groundVisualSpeed,config.mechSpeed));}else{groundVisualSpeed=0;walk=0;}
  let target:ReturnType<Combat['update']>=null;let warning=awareness.warning;
@@ -358,6 +360,7 @@ function frame(now:number){
  tilt+=(T.MathUtils.clamp(-turn/Math.max(.008,dt)*.065,-.43,.43)-tilt)*(1-Math.exp(-7*dt));
  plane.position.set(visual.x,visualAltitude+Math.sin(now*.004)*.12*(1-eased),visual.z);plane.rotation.y=visual.heading;plane.rotation.z=tilt*(1-eased);
  mech.root.position.set(visual.x,visualAltitude,visual.z);mech.root.rotation.y=visual.heading;
+ transformation.update(form,combat.hp>0);
  marker.visible=combat.hp>0&&!practice&&pickupHeld&&!ground;marker.position.set(visual.x,.55,visual.z);tether.position.set(visual.x,.55,visual.z);tether.scale.y=Math.max(.01,(visualAltitude-.55)/5);tether.visible=!ground&&pickupHeld;marker.material.color.setHex(pickupHeld?0x9dffd1:0x9fe9ff);
  camX+=(visual.x+visual.vx*.20-camX)*(1-Math.exp(-4*dt));camZ+=(visual.z+visual.vz*.20-camZ)*(1-Math.exp(-4*dt));
  half+=(frustumTarget()-half)*(1-Math.exp(-5*dt));updateCameraFrustum();

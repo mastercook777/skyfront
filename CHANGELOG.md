@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.2.0 — Mechanical Transformation
+- Producer accepts v0.1.99 shared hardware. Replace whole-model scale swap with a visual-only articulated bridge for both heroes: move continuous shared magazines/nozzles, fold wings, deploy arms/legs/head, tuck nose and tail surfaces in staged part handoffs. Preserve approved endpoint meshes, existing movement/flight/landing/transform timing, cargo, weapon rules and audio. Reuse mesh geometry/materials; verify endpoint/reset/reverse behavior. This is a semi-continuous rig, not mechanically exact transformation; visual review required.
+
 ## v0.1.99 — Shared Flight Hardware
 - Producer accepts v0.1.98 folded wing detail. Reuse the original flight magazine assembly (casing, red lid, white marks, saddle, latch) in compact shoulder-mounted form, preserving shoulder insignia. Reuse flight circular nozzle hardware on rear calves with inactive dark cores, white/blue nacelle panels and maintenance marks; backpack remains auxiliary propulsion. Aircraft geometry/materials unchanged, no gameplay, launch routing, gait or timing changes. Validate shared geometry, hierarchy, and pose transforms; visual clearance requires review.
 
