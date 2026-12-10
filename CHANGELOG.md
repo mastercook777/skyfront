@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.83 — Beam Saber Resonance
+- Analyze third producer-provided slash reference (about 1.06s active, ~80% energy 1–4kHz); replace B/C swing with longer asynchronous resonant noise banks, low onset, sustained textured energy and brighter decay. B .96s default, C .68s compact; A Electric Edge and previous B contact retained. No source audio used. Add spectral/envelope tests. No gameplay changes.
+
 ## v0.1.82 — Beam Saber Cutting Edge
 - Preserve Electric Edge A unchanged. New B (default) and C use a fast attack, brief pitch bend and quickly decaying energy tail to reduce automatic-door character. Include previously omitted beam-saber tests in default npm test. No gameplay or unrelated audio changes.
 

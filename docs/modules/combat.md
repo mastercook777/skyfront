@@ -34,3 +34,5 @@ Combat 2.3 (v0.1.76): compact metal autocannon/AP slugs and short subdued amber 
 Combat 2.3 follow-up (v0.1.77): autocannon/AP trace-only warm tapered streak, no visible metal slug. Preserve projectile path/time, muzzle, recoil and impact. Original harmonically rich motor/electrical blade cues with Doppler-style descending pass and noisy contact; no licensed franchise recordings. Approved saber visuals unchanged.
 
 Combat 2.3 follow-up (v0.1.78): short Gundam-inspired original plasma transients plus existing licensed sweep, not motor sweep. Quieter continuous original jet airflow bed, speed/transform blend; spatial steps at both heroes' distance-driven foot contacts, road/soil accents, independent of dust cap. No combat or animation changes.
+
+Beam saber v0.1.83: A Electric Edge comparison, B Resonant Slash default, C compact, local overrides; original independent resonant synthesis informed by broad reference measurements. No source audio bundled. Contact and gameplay unchanged.

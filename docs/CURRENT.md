@@ -1,7 +1,9 @@
-# Current handoff — v0.1.82
+# Current handoff — v0.1.83
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
+v0.1.83: third slash reference pFaYOzuv3-U measured mono 44.1kHz, active ~.62–1.67s, ~80% energy 1–4kHz, ~12% below 500Hz. Irregular simultaneous resonances and long bright decay, not simple pitch glide. New B Resonant Slash .96s default, C compact .68s; A Electric Edge unchanged; previous B contact retained for both. Independently seeded synthesis, no reference PCM or phase. Test and producer audition required.
+
 v0.1.82: producer finds Electric Edge closer but automatic-door-like. A preserved unchanged; B Cutting Edge (.40s default) and C Snap Slash (.32s) use fast transient, local pitch bend and rapidly decaying body. Include beam-saber.test.ts in default npm test (previous omission). No reference audio or unrelated changes. Verify deployment and listening feedback.
 
 v0.1.81 producer reports muffled saber. Rechecked uploaded reference STFT (prominent midband resonances around 1.7–2.3 kHz and later ~3 kHz). A electric edge and C sharp arc introduce moving FM resonance, reduce sustained low body, increase edge band. B preserves exact v0.1.80 A; original v0.1.78 still available. A default. No reference audio copied; contact is original extrapolation. Verify deployment and subjective audition.

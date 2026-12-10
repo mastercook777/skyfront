@@ -5,8 +5,8 @@ export type BeamProfile='A'|'B'|'C';
 export type BeamEvent='slash'|'saber';
 export const beamProfiles={
  A:{label:'Electric edge',duration:.48},
- B:{label:'Cutting edge',duration:.40},
- C:{label:'Snap slash',duration:.32}
+ B:{label:'Resonant slash',duration:.96},
+ C:{label:'Compact resonant slash',duration:.68}
 } as const;
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 function band(input:Float32Array,rate:number,hz:number,q:number){
@@ -42,9 +42,9 @@ function electricEdge(event:BeamEvent,rate:number){
 
 // Fast transient and local pitch bend, followed by a rapidly decaying cut.
 // A remains the exact v0.1.81 Electric Edge comparison.
-export function synthBeam(profile:BeamProfile,event:BeamEvent,rate:number){
+function previousCut(profile:BeamProfile,event:BeamEvent,rate:number){
  if(profile==='A')return electricEdge(event,rate);
- const contact=event==='saber',snap=profile==='C',duration=contact?(snap?.16:.20):beamProfiles[profile].duration;
+ const contact=event==='saber',snap=profile==='C',duration=contact?(snap?.16:.20):(snap?.32:.40);
  const n=new Float32Array(Math.ceil(rate*duration));let seed=(0x86c351+profile.charCodeAt(0)*7919+(contact?1013:0))>>>0;
  for(let i=0;i<n.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;n[i]=seed/2147483648-1;}
  const low=band(n,rate,190,1.4),mid=band(n,rate,2050,3.2),edge=band(n,rate,3380,2.6),top=band(n,rate,5800,1.8),mod=band(n,rate,84,1.4);
@@ -64,4 +64,48 @@ export function synthBeam(profile:BeamProfile,event:BeamEvent,rate:number){
   const v=Math.tanh((transient+weight+cut+after)*.82)*attack*tail;out[i]=v;peak=Math.max(peak,Math.abs(v));
  }
  const gain=.82/Math.max(peak,.001);for(let i=0;i<out.length;i++)out[i]*=gain;out[0]=out[out.length-1]=0;return out;
+}
+
+// Third reference pass: broad low onset, layered asynchronous formants and a
+// bright, decaying residual. Measured reference describes a roughly 1s gesture,
+// with ~80% energy in 1–4kHz, rather than a single oscillator pitch sweep.
+// Every excitation is independent seeded noise; no source waveform or phase.
+export function synthBeam(profile:BeamProfile,event:BeamEvent,rate:number){
+ if(profile==='A')return electricEdge(event,rate);
+ if(event==='saber')return previousCut('B',event,rate);
+ const compact=profile==='C',duration=beamProfiles[profile].duration,length=Math.ceil(rate*duration);
+ const n=new Float32Array(length),n2=new Float32Array(length);let seed=0x6f1431+(compact?1139:0);
+ for(let i=0;i<length;i++){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;n[i]=seed/2147483648-1;
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;n2[i]=seed/2147483648-1;
+ }
+ // Inharmonic banks are independently excited, avoiding a single smooth FM glide.
+ const bass=band(n,rate,120,1.5),thud=band(n2,rate,240,1.8),
+ a=band(n,rate,1620,4.3),b=band(n2,rate,1920,6.1),
+ c=band(n,rate,2320,5.2),d=band(n2,rate,2670,4.6),
+ e=band(n,rate,3180,5.2),f=band(n2,rate,3780,5.6),
+ edge=band(n,rate,4850,2.1),jitter=band(n2,rate,27,1.1),grit=band(n,rate,115,1.1);
+ const out=new Float32Array(length);let peak=0,phase=0,phase2=0;
+ for(let i=0;i<length;i++){
+  const t=i/rate,u=t/duration,attack=clamp(t/.006),tail=clamp((duration-t)/.065);
+  // Quick low-frequency start, a sustained but irregular body, then a brighter tail.
+  const open=clamp((u-.015)/.065),late=clamp((u-.48)/.45);
+  const hold=1-.23*clamp((u-.15)/.40),release=Math.exp(-Math.pow(clamp((u-.52)/.48),1.45)*3.0);
+  const swell=.86+.14*Math.sin(2*Math.PI*(2.2*u+.08))+.075*Math.tanh(jitter[i]);
+  const movement=.5+.5*Math.sin(2*Math.PI*(u*2.65+.09)+.48*Math.tanh(jitter[i]));
+  const movement2=.5+.5*Math.sin(2*Math.PI*(u*3.3+.43)+.35*Math.tanh(grit[i]));
+  const bassEnv=.33*Math.exp(-u/.045)+.16*(1-late)*release;
+  const weight=(bass[i]*.77+thud[i]*.43)*bassEnv;
+  const mid=(a[i]*(.26+.16*movement)+b[i]*(.35+.12*movement2))*(1-.71*late);
+  const middle=c[i]*(.37+.15*(1-movement))+d[i]*(.20+.15*movement2);
+  const high=e[i]*(.22+.27*late)+f[i]*(.23+.16*movement+.16*late);
+  // Weak independent, irregular resonances add electric edge without a dominant musical chirp.
+  phase+=2*Math.PI*(2010+120*Math.sin(2*Math.PI*u*3.1)+55*Math.tanh(jitter[i]))/rate;
+  phase2+=2*Math.PI*(3460+180*Math.sin(2*Math.PI*(u*2.4+.35))+75*Math.tanh(grit[i]))/rate;
+  const arc=.13*Math.sin(phase+.8*Math.tanh(grit[i]))*(1-late)+.105*Math.sin(phase2+1.1*Math.tanh(jitter[i]))*(.45+.55*late);
+  const texture=(mid+middle+high+arc+edge[i]*.11)*open*hold*release*swell;
+  const crack=edge[i]*.12*Math.exp(-t/.018);
+  const v=Math.tanh((weight+texture+crack)*1.18)*attack*tail;out[i]=v;peak=Math.max(peak,Math.abs(v));
+ }
+ const gain=.82/Math.max(peak,.001);for(let i=0;i<length;i++)out[i]*=gain;out[0]=out[length-1]=0;return out;
 }

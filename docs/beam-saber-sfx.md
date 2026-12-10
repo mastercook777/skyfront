@@ -25,3 +25,6 @@ Reference clips rechecked offline with 1024-sample STFT: strong midband peaks ar
 
 ## v0.1.82 — attack gesture
 A preserves v0.1.81 Electric Edge. B and C replace continuous rising FM with brief attack, local pitch bend and decaying electrical tail. B default; previous beam-saber tests were absent from explicit npm test list, now included. No reference recordings reused.
+
+## v0.1.83 — third reference
+Clip pFaYOzuv3-U (AAC stereo, 44.1kHz), mono analysis with STFT 1024/hop128 and 10ms RMS: activity above 7% peak RMS at .62–1.67s; power fractions <500Hz 11.9%, 500–1000Hz 1.4%, 1–2kHz 22.3%, 2–4kHz 57.7%, 4–8kHz 6.7%, >8kHz .1%. Low onset followed by several changing, overlapping midband peaks and brighter decay, not a single pitch trajectory. Original independent noise banks and weak asynchronous oscillators; B .96s, C .68s for gameplay; preserve A and previous B hit. No recording/phase transferred. Audition required; electronic synthesis does not establish copyright clearance automatically.
