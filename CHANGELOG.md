@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.85 — Mech Footfall
+- Analyze producer-supplied walking reference: main event ~.92s, ~63% below 250 Hz, ~28% at 1–4 kHz. Replace short step body and separate clank/servo accents with independent layered resonant footfall synthesis, soil .62s and road .68s with restrained tail and gain. Preserve actual foot contact routing, blade audio and gameplay. No reference recording used.
+
 ## v0.1.84 — Beam Saber Mix
 - Producer accepts the resonant slash sound direction pending a quieter mix. Reduce selected swing gain .62 → .46 (−2.6 dB); contact stays .29. Preserve all synthesis, timing and A/B/C choices. Record regular and compact resonance as the baseline family for future melee weapon variants.
 

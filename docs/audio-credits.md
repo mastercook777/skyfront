@@ -34,3 +34,6 @@ Original procedural plasma blade, footfall body and stationary turbine/airflow b
 
 ## v0.1.80
 Beam saber A/B/C variants are original procedural audio from src/beam-saber.ts, based on broad offline frequency/timing observations of producer-supplied reference clips. No source recordings, spectral phase, or reconstructed waveform included. Contact variants are independent original design. No third-party requests.
+
+## v0.1.85
+Mech footfalls in src/mech-step.ts are independently generated noise bands and oscillators, informed by aggregate offline frequency/envelope measurements of a producer-supplied walking reference. No source audio, source phase or sampled impulse is included. Device listening remains required.

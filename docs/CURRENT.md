@@ -1,7 +1,9 @@
-# Current handoff — v0.1.84
+# Current handoff — v0.1.85
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
+v0.1.85: walking reference mono 44.1kHz STFT 1024/hop128: main event .68–1.59s at 5% peak 10ms RMS, ~62.8% energy below 250Hz and ~28.2% at 1–4kHz. Original generated step body: soil .62s, road .68s; measured local 44.1kHz synth road ~64% below 250Hz/~28.9% at 1–4kHz. Quiet tail and gain .24/.26, no separate clank/servo. Existing gait contacts and water suppression retained; blade unchanged. Verify online and producer listening.
+
 v0.1.84: producer accepts v0.1.83 resonant slash direction, requests slightly lower volume. Selected swing gain .62→.46 (~−2.6 dB), contact unchanged .29. B regular (.96s) and C compact (.68s) retained as future melee weapon sound family; B default, A comparison. No synthesis, gameplay or new weapons. Verify deployment and final listening feedback, then move on from saber tuning.
 
 v0.1.83: third slash reference pFaYOzuv3-U measured mono 44.1kHz, active ~.62–1.67s, ~80% energy 1–4kHz, ~12% below 500Hz. Irregular simultaneous resonances and long bright decay, not simple pitch glide. New B Resonant Slash .96s default, C compact .68s; A Electric Edge unchanged; previous B contact retained for both. Independently seeded synthesis, no reference PCM or phase. Test and producer audition required.
