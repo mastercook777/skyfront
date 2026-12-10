@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.90 — Vanguard Livery
+- Producer approves v0.1.89 top-down silhouette and magazine placement; reduce oversized blue fields to a narrow integrated dorsal stripe, white nacelle shoulders and magazine hatches, restrained blue fin panels. Preserve red identification and yellow accents, rival orange distinction and structural envelope. Actual v0.1.89 CI captures revealed detached low-throttle exhaust and dark canopy; anchor plume base to nozzle throughout scale changes and lighten canopy finish. Fix inspection capture hidden-close timeout; test plume attachment. No gameplay or transformation timing changes.
+
 ## v0.1.89 — Vanguard Flight Redesign
 - Producer rejects overlong nose and exposed top-wing missile racks; study VF-25 fighter and Super Pack references, rebuild original balanced forward hull, blended shoulders, moderate swept wings and twin nacelles. Closed conformal shoulder magazines with named launch ports replace exposed stores. White/blue/red with small yellow accents, rival orange. Preserve flight rules, payload, mech and audio. Derive visual launch offsets and test anchors; review real canvas.
 
