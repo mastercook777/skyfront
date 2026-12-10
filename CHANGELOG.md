@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.69 — Missile Circus 2.0
+- Replace target-influenced single curve with aircraft-relative outward/climbing fan, smooth turn and accelerated closing animation. Vary expansion radius, altitude and phase by sibling; continuous derivative at the phase join, exact original impact endpoint and clock. Keep finned missiles, pooled ribbons, staggered launch schedule, damage, cooldown and unrestricted Playground salvo. Seed smoke at actual launch nozzle. Add target-independent fan, smooth-turn, moving-origin, hit-clock and real-scene captures.
+
 ## v0.1.68 — Salvo fan refinement
 - Strengthen mid-flight lateral separation while preserving authored endpoints and timing. Use a dedicated trail tangent attribute and detect shader compilation errors in real-game browser review.
 

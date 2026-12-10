@@ -72,14 +72,27 @@ export class MissileTrail{
   return true;
  }
 }
-// Keep authored launch and impact endpoints and timing. A bounded, stylized
-// lateral weave separates sibling missiles in the overhead game camera.
-export function circusPosition(start:T.Vector3,control:T.Vector3,end:T.Vector3,t:number,side:number,lane:number){
- const u=1-t,p=start.clone().multiplyScalar(u*u).addScaledVector(control,2*u*t).addScaledVector(end,t*t);
- const dx=end.x-start.x,dz=end.z-start.z,len=Math.max(.001,Math.hypot(dx,dz));
- const env=Math.sin(Math.PI*t),phase=(lane%3)*.68;
- const swing=side*(1.65+(lane%4)*.38)*env*(.65+Math.sin(t*Math.PI*2.1+phase));
- p.x+=dz/len*swing;p.z-=dx/len*swing;
- p.y+=Math.sin(t*Math.PI*2)*side*.7+env*(.45+.20*(lane%3));
- return p;
+// Original stylized animation for the game: aircraft-relative outward fan,
+// a smooth turn, and a faster closing arc. No change to impact clock or payload.
+// The departure pose does not depend on the current target.
+export const spreadPhaseEnd=(lane:number)=>.33+(lane%4)*.018;
+function cubic(a:T.Vector3,b:T.Vector3,c:T.Vector3,d:T.Vector3,t:number){
+ const u=1-t;return a.clone().multiplyScalar(u*u*u).addScaledVector(b,3*u*u*t).addScaledVector(c,3*u*t*t).addScaledVector(d,t*t*t);
+}
+export function circusPosition(start:T.Vector3,heading:number,end:T.Vector3,t:number,side:number,lane:number,arc=4.8){
+ const phase=spreadPhaseEnd(lane),sibling=Math.floor(lane/2)%4;
+ const right=new T.Vector3(Math.cos(heading)*side,0,-Math.sin(heading)*side),forward=new T.Vector3(Math.sin(heading),0,Math.cos(heading));
+ const spread=4.35+arc*.27+sibling*.61,advance=1.65+(lane%3)*.47,rise=1.45+arc*.31+(sibling%3)*.42;
+ const apex=start.clone().addScaledVector(right,spread).addScaledVector(forward,advance);apex.y+=rise;
+ const first=start.clone().addScaledVector(right,spread*.28).addScaledVector(forward,.18);first.y+=.28+rise*.08;
+ const tangent=right.clone().multiplyScalar(.42+sibling*.08).addScaledVector(forward,.83+(lane%3)*.10);tangent.y=.24;
+ const approach=apex.clone().sub(tangent);
+ const q=T.MathUtils.clamp(t,0,1);
+ if(q<=phase)return cubic(start,first,approach,apex,q/phase);
+ // Match the derivative on both sides of the join. The slow initial closing
+ // parameter gives the visible turn room before the faster final dash.
+ const u=(q-phase)/(1-phase),p=.60*u+.40*u*u;
+ const turn=apex.clone().addScaledVector(tangent,(1-phase)/(phase*.60));
+ const finish=apex.clone().lerp(end,.77);finish.y+=.55+(sibling%3)*.22;
+ return cubic(apex,turn,finish,end,p);
 }

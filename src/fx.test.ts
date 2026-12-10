@@ -14,8 +14,43 @@ it('uses persistent finned missile meshes and bounded smoke; damage timing and r
  for(let i=0;i<60;i++)fx.update(.04);expect(hit.mock.calls).toEqual([[9],[9]]);expect(impact).toHaveBeenCalledTimes(2);expect(fx.counts.scars).toBe(0);expect(scene.getObjectByName('guided-missile')).toBeUndefined();fx.clear();expect(scene.children.length).toBe(0);});
 it('does not create ground scars or floor shockwaves for high aerial explosions',()=>{const scene=new T.Scene(),fx=new BattleFX(scene);fx.burst(new T.Vector3(20,8,10),true);expect(fx.counts.scars).toBe(0);expect(scene.children.filter(o=>o instanceof T.Mesh).every(o=>o.position.y>7)).toBe(true);fx.clear();expect(scene.children.length).toBe(0);});
 
-import {circusPosition,TRAIL_LIMIT,MissileTrail} from './missile-trail';
-it('weaves visual paths while retaining exact launch and impact endpoints',()=>{const a=new T.Vector3(0,6,0),b=new T.Vector3(4,11,5),c=new T.Vector3(17,2,0);expect(circusPosition(a,b,c,0,1,0).distanceTo(a)).toBeLessThan(1e-6);expect(circusPosition(a,b,c,1,1,0).distanceTo(c)).toBeLessThan(1e-6);expect(circusPosition(a,b,c,.4,1,0).distanceTo(circusPosition(a,b,c,.4,-1,1))).toBeGreaterThan(1);});
+import {circusPosition,spreadPhaseEnd,TRAIL_LIMIT,MissileTrail} from './missile-trail';
+it('first fans out relative to the aircraft independently of target position, then converges',()=>{
+ const a=new T.Vector3(0,6,0),c=new T.Vector3(17,2,0),other=new T.Vector3(-21,8,19);
+ for(const heading of [0,Math.PI/2,Math.PI])for(const side of [-1,1]){
+  const p=(t:number,end=c)=>circusPosition(a,heading,end,t,side,2);
+  expect(p(0).distanceTo(a)).toBeLessThan(1e-6);expect(p(1).distanceTo(c)).toBeLessThan(1e-6);
+  expect(p(.24).distanceTo(p(.24,other))).toBeLessThan(1e-6);
+  const delta=p(.24).sub(a),right=new T.Vector3(Math.cos(heading)*side,0,-Math.sin(heading)*side);
+  expect(delta.dot(right)).toBeGreaterThan(3.5);expect(delta.y).toBeGreaterThan(1);
+  expect(p(.8).distanceTo(p(.8,other))).toBeGreaterThan(8);
+ }
+ expect(circusPosition(a,0,c,.35,1,0).distanceTo(circusPosition(a,0,c,.35,-1,1))).toBeGreaterThan(8);
+});
+it('turns continuously and accelerates into the closing leg with varied sibling timing',()=>{
+ const a=new T.Vector3(0,6,0),end=new T.Vector3(0,2,19),eps=.0001;
+ for(let lane=0;lane<12;lane++){
+  const phase=spreadPhaseEnd(lane),p=(t:number)=>circusPosition(a,0,end,t,lane%2?1:-1,lane,4.8+Math.floor(lane/3)*1.6);
+  const mid=p(phase),before=mid.clone().sub(p(phase-eps)).divideScalar(eps),after=p(phase+eps).sub(mid).divideScalar(eps);
+  expect(before.distanceTo(after)).toBeLessThan(.15);
+  expect(p(.98).distanceTo(p(.94))).toBeGreaterThan(p(phase+.04).distanceTo(mid)*1.6);
+  expect(p(.99).distanceTo(end)).toBeLessThan(p(.90).distanceTo(end));
+ }
+ expect(spreadPhaseEnd(0)).not.toBe(spreadPhaseEnd(1));
+});
+it('launches from the current moving aircraft origin, keeps the fan fixed in world space, and hits on the original clock',()=>{
+ const scene=new T.Scene(),fx=new BattleFX(scene),hit=vi.fn();let origin=new T.Vector3(0,6,0),end=new T.Vector3(0,2,18);
+ const target={position:()=>end.clone(),alive:()=>true,hit};
+ fx.salvo(origin.clone(),0,[target],false,()=>origin.clone(),false,{targets:1,perTarget:1,damage:9});
+ fx.update(.12);origin.set(3,6,2);fx.update(.05);
+ const missile=scene.getObjectByName('guided-missile')!;expect(missile.visible).toBe(true);expect(missile.position.x).toBeGreaterThan(0);
+ const start=origin.clone().add(new T.Vector3(-1.15,.2,0)),life=.60+4.8*.045;
+ expect(missile.position.distanceTo(circusPosition(start,0,end,.01/life,-1,0,4.8))).toBeLessThan(1e-6);
+ origin.set(18,6,7);end.set(6,3,20);fx.update(.11);
+ expect(missile.position.distanceTo(circusPosition(start,0,end,.12/life,-1,0,4.8))).toBeLessThan(1e-6);
+ fx.update(.69);expect(hit).not.toHaveBeenCalled();fx.update(.01);expect(hit).toHaveBeenCalledExactlyOnceWith(9);
+ expect(scene.getObjectByName('guided-missile')).toBeUndefined();fx.clear();expect(scene.children.length).toBe(0);
+});
 it('keeps continuous ribbon buffers through flight and impact, then reuses them',()=>{const scene=new T.Scene(),fx=new BattleFX(scene),hit=vi.fn(),target={position:()=>new T.Vector3(20,6,0),alive:()=>true,hit};const fire=()=>fx.salvo(new T.Vector3(0,6,0),Math.PI/2,[target],false,undefined,false,{targets:1,perTarget:1,damage:9});
  fire();fx.update(.25);const ribbon=scene.getObjectByName('missile-smoke-ribbon') as T.Mesh;expect(ribbon.visible).toBe(true);const geo=ribbon.geometry;expect(geo.drawRange.count).toBeGreaterThan(6);fx.update(.2);expect(ribbon.geometry).toBe(geo);for(let i=0;i<19;i++)fx.update(.04);expect(hit).toHaveBeenCalledExactlyOnceWith(9);expect(scene.getObjectByName('guided-missile')).toBeUndefined();expect(ribbon.visible).toBe(true);fx.update(1.3);expect(scene.getObjectByName('missile-smoke-ribbon')).toBeUndefined();fire();fx.update(.25);expect(scene.getObjectByName('missile-smoke-ribbon')).toBe(ribbon);fx.clear();expect(scene.children.length).toBe(0);});
 it('bounds trail count during repeated no-cooldown salvos without suppressing damage',()=>{const scene=new T.Scene(),fx=new BattleFX(scene),hit=vi.fn(),target={position:()=>new T.Vector3(20,6,0),alive:()=>true,hit};for(let i=0;i<12;i++)fx.salvo(new T.Vector3(0,6,0),0,[target],false,undefined,false,{targets:1,perTarget:5,damage:9});fx.update(.6);expect(scene.children.filter(o=>o.name==='missile-smoke-ribbon')).toHaveLength(TRAIL_LIMIT);for(let i=0;i<50;i++)fx.update(.05);expect(hit).toHaveBeenCalledTimes(60);fx.clear();expect(scene.children.length).toBe(0);});

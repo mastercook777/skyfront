@@ -9,7 +9,7 @@ export type {Weapon} from './weapons';
 export type LockTarget={position:()=>T.Vector3;alive:()=>boolean;hit:(damage:number)=>void};
 type Particle={mesh:T.Mesh;age:number;life:number;start:number;end:number;velocity:T.Vector3};
 type Projectile={mesh:T.Mesh;trace:T.Mesh;start:T.Vector3;end:T.Vector3;age:number;life:number;trajectory:Trajectory;distance:number;weapon:Weapon;enemy:boolean;cosmetic:boolean;halo?:T.Mesh};
-type Missile={body:T.Group;flame:T.Mesh;smokeCarry:number;trail?:MissileTrail;lane:number;age:number;delay:number;life:number;start:T.Vector3;control:T.Vector3;target:LockTarget;damage:number;launched:boolean;last:T.Vector3;side:number;launchOrigin:()=>T.Vector3;initialOrigin:T.Vector3;cosmetic:boolean};
+type Missile={body:T.Group;flame:T.Mesh;smokeCarry:number;trail?:MissileTrail;lane:number;age:number;delay:number;life:number;start:T.Vector3;heading:number;arc:number;target:LockTarget;damage:number;launched:boolean;last:T.Vector3;side:number;launchOrigin:()=>T.Vector3;initialOrigin:T.Vector3;cosmetic:boolean};
 type Lock={mesh:T.Group;target:LockTarget;age:number;life:number};
 const slashGeo=new T.RingGeometry(3.45,4.20,32,1,Math.PI*.14,Math.PI*.72),slashCore=new T.RingGeometry(3.82,4.04,32,1,Math.PI*.14,Math.PI*.72),sparkGeo=new T.CapsuleGeometry(.055,.36,2,5);
 const ball=new T.IcosahedronGeometry(1,0),ring=new T.RingGeometry(.8,1,32),bullet=new T.CapsuleGeometry(.085,.68,2,5),shell=new T.CapsuleGeometry(.14,.48,2,6),rocket=new T.CapsuleGeometry(.15,.85,3,6),cone=new T.ConeGeometry(.18,.65,6),up=new T.Vector3(0,1,0);
@@ -127,14 +127,13 @@ export class BattleFX{
   }
   for(const [lane,spec] of plan.entries()){
    const target=chosen[spec.target],start=origin.clone().add(new T.Vector3(Math.cos(heading)*spec.side*1.15,.2,-Math.sin(heading)*spec.side*1.15));
-   const control=start.clone().add(new T.Vector3(Math.cos(heading)*spec.side*(5+spec.arc*.4)+Math.sin(heading)*2,spec.arc,-Math.sin(heading)*spec.side*(5+spec.arc*.4)+Math.cos(heading)*2));
    // Compact finned projectile with a hot core and colored exhaust, not a line.
    const body=new T.Group();body.name='guided-missile';
    const hull=new T.Mesh(rocket,new T.MeshStandardMaterial({color:0xc9d0cd,roughness:.62,metalness:.15})),nose=new T.Mesh(missileNose,new T.MeshStandardMaterial({color:0x62747b,roughness:.66}));nose.position.y=.68;
    const finMat=new T.MeshStandardMaterial({color:enemy?0xb46d48:0x487b9d,roughness:.74});body.add(hull,nose);
    for(let i=0;i<4;i++){const f=new T.Mesh(missileFin,finMat),q=i*Math.PI/2;f.position.set(Math.sin(q)*.16,-.43,Math.cos(q)*.16);f.rotation.y=q;body.add(f);}
    const flame=new T.Mesh(missileExhaust,new T.MeshBasicMaterial({color:0xffbc63,toneMapped:false,transparent:true,depthWrite:false}));flame.name='missile-exhaust';flame.position.y=-1.0;flame.rotation.z=Math.PI;body.add(flame);body.visible=false;this.scene.add(body);
-   this.missiles.push({body,flame,smokeCarry:0,lane,age:0,delay:spec.delay,life:.60+spec.arc*.045,start,control,target,damage:spec.damage,launched:false,last:start.clone(),side:spec.side,launchOrigin,initialOrigin:origin.clone(),cosmetic});
+   this.missiles.push({body,flame,smokeCarry:0,lane,age:0,delay:spec.delay,life:.60+spec.arc*.045,start,heading,arc:spec.arc,target,damage:spec.damage,launched:false,last:start.clone(),side:spec.side,launchOrigin,initialOrigin:origin.clone(),cosmetic});
   }
  }
  private removeMissile(m:Missile){m.trail?.finish();this.scene.remove(m.body);const materials=new Set<T.Material>();m.body.traverse(o=>{if(o instanceof T.Mesh)materials.add(o.material as T.Material);});for(const mat of materials)mat.dispose();}
@@ -152,14 +151,14 @@ export class BattleFX{
    if(t<1)return true;
    this.removeProjectile(p);this.impact(p.end,p.weapon,p.start.clone().sub(p.end).normalize());if(!p.cosmetic&&(p.weapon==='shell'||p.weapon==='artillery'))this.onStructureImpact?.(p.end,p.weapon==='artillery'?76:38,p.weapon==='artillery'?5.5:3.2);return false;
   });
-  this.missiles=this.missiles.filter(m=>{m.age+=dt;if(m.age<m.delay)return true;if(!m.launched){m.launched=true;const offset=m.launchOrigin().sub(m.initialOrigin);m.start.add(offset);m.control.add(offset);m.last.copy(m.start);m.smokeCarry=0;m.body.position.copy(m.start);m.body.visible=true;m.trail=this.acquireTrail();battleAudio.play(guidedMissile.sound,m.start);this.particle(m.start,color.hot,.3,.8,.16);}
+  this.missiles=this.missiles.filter(m=>{m.age+=dt;if(m.age<m.delay)return true;if(!m.launched){m.launched=true;const offset=m.launchOrigin().sub(m.initialOrigin);m.start.add(offset);m.last.copy(m.start);m.smokeCarry=0;m.body.position.copy(m.start);m.body.visible=true;m.trail=this.acquireTrail();const launchDirection=circusPosition(m.start,m.heading,m.target.position(),.001,m.side,m.lane,m.arc).sub(m.start).normalize();m.body.quaternion.setFromUnitVectors(up,launchDirection);m.trail?.append(m.start.clone().addScaledVector(launchDirection,-1.18),this.trailTime-Math.min(dt,m.age-m.delay));battleAudio.play(guidedMissile.sound,m.start);this.particle(m.start,color.hot,.3,.8,.16);}
    const t=Math.min(1,(m.age-m.delay)/m.life),end=m.target.position();
-   const next=circusPosition(m.start,m.control,end,t,m.side,m.lane);
+   const next=circusPosition(m.start,m.heading,end,t,m.side,m.lane,m.arc);
    const v=next.clone().sub(m.last),distance=v.length();if(distance>.00001)m.body.quaternion.setFromUnitVectors(up,v.clone().divideScalar(distance));m.body.position.copy(next);
    m.flame.scale.y=.82+.22*Math.sin(m.age*65);m.flame.position.y=-.56-.44*m.flame.scale.y;
    // Ribbon starts at the exhaust tip, follows the actual displayed path,
    // then persists after impact. Sparse soft puffs support the dense core.
-   if(m.trail){const tail=next.clone().add(new T.Vector3(0,-.56-.88*m.flame.scale.y,0).applyQuaternion(m.body.quaternion));if(m.trail.mesh.geometry.drawRange.count===0)m.trail.append(m.start.clone().add(new T.Vector3(0,-1.18,0).applyQuaternion(m.body.quaternion)),this.trailTime-dt);m.trail.append(tail,this.trailTime);}
+   if(m.trail){const tail=next.clone().add(new T.Vector3(0,-.56-.88*m.flame.scale.y,0).applyQuaternion(m.body.quaternion));m.trail.append(tail,this.trailTime);}
    const step=2.35;let emitted=0;
    for(let d=step-m.smokeCarry;d<=distance&&emitted<3;d+=step,emitted++){
     if(this.clouds.length>=56)break;
