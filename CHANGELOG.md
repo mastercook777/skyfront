@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.96 — Vanguard Stance and Wings
+- Producer annotated concept versus live stance: widen idle leg support toward shoulder width, compensate pelvis height for lateral leg projection, lift and turn the free forearm inward. Restore prominent tapered folded wing surfaces with red tips, longer span and more visible ground angle; preserve independent hinges and transition. Blend idle offsets out during movement/aim. No flight model, gameplay, audio or timing changes.
+
 ## v0.1.95 — Vanguard Heroic Stance
 - Producer approves heroic proportion/pose direction from four-view concept: reduce helmet visual scale, widen upper torso/shoulder placement and narrow abdomen/pelvis armor; taller quiet idle with less hip/chest twist and more relaxed low-ready rifle, blend back into established moving/attack poses. Replace thick backpack wing shapes with thinner tapered articulated flight surfaces, red tips and hinge; close during ground stance, unfold during transition. Preserve leg links, equipment, combat/flight rules and aircraft. Test actual rig idle, hinge and pose transitions.
 

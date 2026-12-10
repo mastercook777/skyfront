@@ -3,7 +3,7 @@
 A mobile-first action RTS prototype built with Three.js. Pilot a transforming aircraft/mech, transport ground forces, seize outposts and lead an army against an enemy base.
 
 ## Project status
-v0.1.95 — Combat 2.4 B / Vanguard Heroic Stance
+v0.1.96 — Combat 2.4 B / Vanguard Stance and Wings
 
 ## Design pillars
 - Be both a combat hero and a battlefield commander.

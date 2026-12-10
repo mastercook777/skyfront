@@ -239,8 +239,8 @@ export function createMech(enemy=false){
   const wrist=pivot(elbow,0,-.81,0);hands.push(handRig(wrist,s));
   const wing=pivot(body,s*.64,1.16,-.76);wings.push(wing);
   // Thin tapered flight surface, with its hinge at the upper backpack.
-  const foldedWing=contour(wing,[[-.90,.085,.040,-.045,s*.15],[-.74,.145,.055,-.035,s*.12],[-.34,.235,.083,-.015,s*.055],[.06,.275,.10,.0,0],[.28,.185,.085,.015,-s*.03]],ivory,team,(x,z,y)=>y<-.74?2:s*x>.55||z<-.65?1:0,s*.16,0,0,true,signal);foldedWing.name='folded-flight-wing';
-  armorDetails(foldedWing,[armorLine([[-s*.05,-.58],[-s*.10,-.18],[s*.05,.02]],.014)],'folded-wing-seam');
+  const foldedWing=contour(wing,[[-1.50,.12,.042,-.065,s*.28],[-1.30,.23,.057,-.05,s*.24],[-.70,.36,.085,-.025,s*.11],[-.12,.43,.105,0,0],[.30,.25,.085,.015,-s*.035]],ivory,team,(x,z,y)=>y<-1.30?2:s*x>.55||z<-.65?1:0,s*.20,0,0,true,signal);foldedWing.name='folded-flight-wing';
+  armorDetails(foldedWing,[armorLine([[-s*.05,-1.15],[-s*.17,-.60],[-s*.15,-.28],[s*.05,.02]],.016)],'folded-wing-seam');
   const hinge=cylinder(wing,.105,.18,steel,0,.11,.015);hinge.rotation.z=Math.PI/2;hinge.name='flight-wing-hinge';
   const engine=shell(body,[[-.05,.27,.29,0],[.34,.30,.32,0],[1.14,.25,.29,0]],dark,s*.46,.16,-.58);
   const exhaust=cylinder(body,.23,.16,steel,s*.46,.13,-.58);b(body,.26,.05,.26,eye,s*.46,.025,-.58);
@@ -302,8 +302,11 @@ export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:numb
  if(wantsAim)m.aimYaw=heading;else if(m.aimBlend===0)m.aimYaw=0;
  const shoot=m.aimBlend>.065;
  const pose=stancePose(phase,stride,run,fold),hipY=hipHeight(stride,phase,fold)+pose.hipYAdjustment;
+ // Keep the sagittal IK nearly straight while compensating for the wider stance.
+ // Reduce the pelvis height by the lateral projection loss only near grounded idle.
+ const spreadDrop=(1-Math.cos(pose.legSpread))*(hipY-.22)*pose.idle*(1-fold);
  const aimWeight=attack?1:m.aimBlend,combatHeading=attack?heading:m.aimYaw;
- m.pelvis.position.set(pose.hipX,hipY,0);m.pelvis.rotation.set(0,pose.hipYaw+combatHeading*(.62-.42*stride)*aimWeight,pose.hipRoll);
+ m.pelvis.position.set(pose.hipX,hipY-spreadDrop,0);m.pelvis.rotation.set(0,pose.hipYaw+combatHeading*(.62-.42*stride)*aimWeight,pose.hipRoll);
  const free=1-aimWeight;
  m.body.rotation.set(pose.chestPitch+.055*inertia.accel*free,blendAngle(pose.chestYaw,combatHeading-m.pelvis.rotation.y+pose.chestYaw*.55,aimWeight)-.085*inertia.turn*free,pose.chestRoll-.045*inertia.turn*free);
  m.head.rotation.set(pose.headPitch,blendAngle(pose.headYaw,combatHeading*.035,aimWeight),-(pose.hipRoll+pose.chestRoll)*.7);
@@ -314,7 +317,7 @@ export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:numb
   m.arms[i].rotation.set(a.pitch,a.yaw,a.roll);m.elbows[i].rotation.set(a.elbow,0,0);// Natural fists: thumb forward, knuckles out, palms toward the thighs.
   // Knuckles face forward/outward diagonally, not straight away from the body.
   m.hands[i].rotation.set(a.wrist,s*.40*(1-fold),0);
-  m.wings[i].rotation.set(fold*.65+run*.07,0,s*(.10+fold*.78+run*.04));
+  m.wings[i].rotation.set(fold*.65+run*.07,0,s*(.32+fold*.86-run*.08));
   // Ordinary ground locomotion is entirely leg-driven. Reserved hardware for a future explicit Booster action; never infer thrust from stick magnitude or run speed.
   m.runJets[i].visible=false;m.legJets[i].visible=false;
  }
@@ -324,7 +327,9 @@ export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:numb
   // Heroic relaxed low-ready at rest, blended away before walking/aiming.
   const proud=pose.idle*(1-fold)*(1-m.aimBlend);
   m.arms[1].rotation.x+=.10*proud;m.arms[1].rotation.z+=.025*proud;m.elbows[1].rotation.x+=.12*proud;
-  m.arms[0].rotation.x+=.065*proud;m.arms[0].rotation.z-=.020*proud;m.elbows[0].rotation.x+=.06*proud;}
+  // A gently lifted free forearm returns inward toward the hip instead of flaring out.
+  m.arms[0].rotation.x+=.035*proud;m.arms[0].rotation.z+=.075*proud;
+  m.elbows[0].rotation.x-=.16*proud;m.elbows[0].rotation.z+=.27*proud;}
  // Saber guard remains after the last strike, an open one-handed forward/downward blade.
  const saberPose=m.equipment.ready('saber')?(attack?slashPose(melee,stride,phase):saberGuardPose(stride,phase)):null;
  if(m.equipment.next){const t=m.equipment.progress,stow=t<.5;const back=m.equipment.next==='saber'?stow:!stow;const envelope=Math.sin(Math.PI*(stow?t*2:(t-.5)*2));m.arms[1].rotation.set(back?.34+.22*envelope:-.65-.35*envelope,back?.32:-.68*envelope,.26+.16*envelope);m.elbows[1].rotation.x=-.70-.25*envelope;m.hands[1].rotation.set(0,0,0);m.arms[0].rotation.set(-.30-.35*envelope,.16,-.27);m.elbows[0].rotation.x=-.55;m.body.rotation.y+=(back?-.16:.15)*envelope;}
