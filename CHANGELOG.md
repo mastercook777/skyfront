@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.68 — Salvo fan refinement
+- Strengthen mid-flight lateral separation while preserving authored endpoints and timing. Use a dedicated trail tangent attribute and detect shader compilation errors in real-game browser review.
+
 ## v0.1.67 — Missile Circus
 - Retain finned missile bodies and exhaust; restore continuous soft-edged, expanding smoke ribbons with sparse soft puffs, lingering after impact. Reuse fixed-size dynamic buffers, cap concurrent ribbons and lock markers. Bounded visual-only lateral weave differentiates sibling paths without changing launch schedule, impact endpoint, damage or match cooldown. Remove Playground salvo cooldown for repeated testing; match rules unchanged. Add path, buffer reuse, cleanup and repeated-salvo regression checks.
 

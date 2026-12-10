@@ -4,7 +4,7 @@ import * as T from 'three';
 export const TRAIL_LIMIT=48,TRAIL_POINTS=80,TRAIL_LIFE=1.22;
 const material=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
  vertexShader:`
- attribute vec3 tangent;
+ attribute vec3 trailTangent;
  attribute float edge;
  attribute float radius;
  attribute float alpha;
@@ -12,7 +12,7 @@ const material=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.Do
  varying float vAlpha;
  void main(){
   vec3 p=(modelMatrix*vec4(position,1.0)).xyz;
-  vec3 t=normalize(mat3(modelMatrix)*tangent);
+  vec3 t=normalize(mat3(modelMatrix)*trailTangent);
   vec3 view=normalize(cameraPosition-p);
   vec3 right=cross(t,view);
   if(dot(right,right)<0.00001)right=cross(t,vec3(0.0,1.0,0.0));
@@ -39,7 +39,7 @@ export class MissileTrail{
  live=false;
  constructor(){
   const g=new T.BufferGeometry();
-  for(const [name,size] of [['position',3],['tangent',3],['edge',1],['radius',1],['alpha',1]] as const)g.setAttribute(name,new T.BufferAttribute(new Float32Array(TRAIL_POINTS*2*size),size).setUsage(T.DynamicDrawUsage));
+  for(const [name,size] of [['position',3],['trailTangent',3],['edge',1],['radius',1],['alpha',1]] as const)g.setAttribute(name,new T.BufferAttribute(new Float32Array(TRAIL_POINTS*2*size),size).setUsage(T.DynamicDrawUsage));
   const index:number[]=[];for(let i=0;i<TRAIL_POINTS-1;i++){const j=i*2;index.push(j,j+1,j+2,j+1,j+3,j+2);}
   g.setIndex(index);g.setDrawRange(0,0);const edge=g.getAttribute('edge');for(let i=0;i<TRAIL_POINTS;i++){edge.setX(i*2,-1);edge.setX(i*2+1,1);}
   this.mesh=new T.Mesh(g,material);this.mesh.name='missile-smoke-ribbon';this.mesh.frustumCulled=false;this.mesh.visible=false;
@@ -61,7 +61,7 @@ export class MissileTrail{
   while(this.n&&now-this.times[this.first]>=TRAIL_LIFE){this.first=(this.first+1)%TRAIL_POINTS;this.n--;}
   const g=this.mesh.geometry;this.mesh.visible=this.n>1;g.setDrawRange(0,Math.max(0,this.n-1)*6);
   if(!this.mesh.visible)return this.live||this.n>0;
-  const p=g.getAttribute('position'),t=g.getAttribute('tangent'),r=g.getAttribute('radius'),a=g.getAttribute('alpha');
+  const p=g.getAttribute('position'),t=g.getAttribute('trailTangent'),r=g.getAttribute('radius'),a=g.getAttribute('alpha');
   for(let i=0;i<this.n;i++){
    const at=(this.first+i)%TRAIL_POINTS,prev=(this.first+Math.max(0,i-1))%TRAIL_POINTS,next=(this.first+Math.min(this.n-1,i+1))%TRAIL_POINTS;
    const age=Math.max(0,now-this.times[at]),u=Math.min(1,age/TRAIL_LIFE),dx=this.points[next*3]-this.points[prev*3],dy=this.points[next*3+1]-this.points[prev*3+1],dz=this.points[next*3+2]-this.points[prev*3+2];
@@ -78,7 +78,7 @@ export function circusPosition(start:T.Vector3,control:T.Vector3,end:T.Vector3,t
  const u=1-t,p=start.clone().multiplyScalar(u*u).addScaledVector(control,2*u*t).addScaledVector(end,t*t);
  const dx=end.x-start.x,dz=end.z-start.z,len=Math.max(.001,Math.hypot(dx,dz));
  const env=Math.sin(Math.PI*t),phase=(lane%3)*.68;
- const swing=side*(1.65+(lane%4)*.38)*env*Math.sin(t*Math.PI*2.1+phase);
+ const swing=side*(1.65+(lane%4)*.38)*env*(.65+Math.sin(t*Math.PI*2.1+phase));
  p.x+=dz/len*swing;p.z-=dx/len*swing;
  p.y+=Math.sin(t*Math.PI*2)*side*.7+env*(.45+.20*(lane%3));
  return p;
