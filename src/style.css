@@ -295,3 +295,5 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102
 .heroWorldHealth[data-team=enemy] .heroHealthTrack{border-color:#ffe0c8}.heroWorldHealth[data-team=enemy] .heroHealthTrack i{background:linear-gradient(#ffa985,#e75148)}
 .heroWorldHealth[data-low=true] .heroHealthTrack{border-color:#ffe48c;box-shadow:0 0 4px #ffc45d,0 1px 3px #000}.heroWorldHealth[data-team=player][data-low=true] .heroHealthTrack i{background:#ffbd54}
 .touch-layout .heroWorldHealth{width:70px;height:12px}.touch-layout .heroHealthLevel{width:12px;height:12px}.touch-layout .heroHealthTrack{height:8px}
+
+.heroHealthTrack .heroHealthDamage{position:absolute;inset:0;background:#ffdf9a;transform-origin:left center;transform:scaleX(0)}.heroHealthTrack i{position:relative}

@@ -1,8 +1,8 @@
-# Current handoff — v0.1.65
+# Current handoff — v0.1.66
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Producer accepts v0.1.64 lighting/material quality improvement and reports flight judder seems gone. Residual flicker at HQ-front container-like obstacles. Found shared side/end planes among defense-wall body/cap/feet; v0.1.65 replaces them with one non-overlapping exterior surface mesh, top paint regions instead of overlays, separates nearby cargo decoration layers. Preserve all six collision footprints/heights, approved lighting and motion interpolation, existing roads and buildings. Added geometry surface/normal/ray/footprint tests. Verify build, actual warfield scene, Pages deployment and physical flicker. v0.1.64 confirmed online, 183 tests and warfield/mobile/result checks passed.
+Producer wants combat feel as next art/gameplay intersection, especially hits, trajectories and missile FX. v0.1.66 focuses on original finned missile mesh, warm pulsing exhaust and distance-spaced pooled smoke replacing rebuilt line geometry; longer direct tracers with restrained non-additive cores, directional spark impact, separate aerial from ground burst effects, delayed damage chip on both hero health bars. All weapon timings, damage, path curves, cooldowns, AI, collision and lighting unchanged. Added FX tests for missile lifetime/hits/cleanup and aerial impacts. v0.1.65 online verified, 184 tests and warfield check passed; physical barrier flicker remains to be confirmed. Verify new build, online resources and browser regression; device feel still requires producer review.
 
 ## Next spiral
-Confirm localized flicker fix, then return to core battle/strategic depth. Additional road asymmetry later; no broad visual redesign needed now.
+Review combat FX at actual game camera, then iterate on sound/recoil/impact readability if needed; strategic comeback, AI repair and battle depth afterward.

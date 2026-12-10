@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.66 — Impact & Salvo presentation
+- Finned guided missile bodies and pulsing exhaust; distance-spaced pooled smoke instead of per-frame line geometry recreation. Slightly longer direct tracers with distinct non-washed-out cores. Directional impact sparks, no ground shockwave/scorch for high aerial bursts, ground ring height follows bridge/terrain. Both hero health bars show a brief delayed damage chip. Preserve all missile path/time/lock/damage and combat rules; keep cloud/particle caps. Device readability and frame pacing require playtest.
+
 ## v0.1.65 — HQ approach depth fix
 - Producer accepts Art 2.5 visual direction and reports flight judder appears gone; flicker remains on HQ-front container-like barricades. Replace six overlapping box stacks with one closed exterior mesh and inlaid cap markings, maintaining collision dimensions. Separate cargo dressing layers. Add surface-area, normal, ray and footprint regressions. No lighting, flight, stats or navigation changes; physical flicker verification pending.
 
