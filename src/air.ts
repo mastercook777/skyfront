@@ -31,3 +31,45 @@ export function airGunMuzzles(origin:Point,altitude:number,heading:number){
  const sx=Math.sin(heading),cz=Math.cos(heading);
  return [-1,1].map(side=>({x:origin.x+sx*1.70+cz*side*.50,y:altitude-.25,z:origin.z+cz*1.70-sx*side*.50}));
 }
+
+export const HELICOPTER_SUPPORT={minRange:10.7,preferredRange:11.1,maxRange:11.5,postRadius:15,allyRadius:12,frontLimit:35,retargetMargin:5} as const;
+type SupportUnit={card:{id:string;damage:number};hp:number;fall:number;carried?:boolean;root:{position:Point}};
+type SupportPost={z:number;owner:'blue'|'orange'|'neutral'};
+const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z);
+const groundLive=(u:SupportUnit)=>u.hp>0&&!u.carried&&!u.fall&&!isAir(u.card.id);
+// No vision/fog system exists yet. Strategic response can see battlefield threats,
+// but actual missile launches still require the original range of 12.
+export function helicopterTarget<T extends SupportUnit>(p:Point,opponents:readonly T[],own:readonly SupportUnit[],posts:readonly SupportPost[],side:1|-1,range:number,previous?:T,siege=false):T|undefined{
+ const owner=side===1?'blue':'orange';
+ const allies=own.filter(groundLive);
+ let best:T|undefined,bestScore=-Infinity;
+ for(const u of opponents){
+  if(!groundLive(u))continue;
+  const q=u.root.position,d=distance(p,q),id=u.card.id;
+  const nearPost=posts.some(post=>distance(q,{x:0,z:post.z})<HELICOPTER_SUPPORT.postRadius);
+  const threatenedPost=posts.some(post=>post.owner===owner&&distance(q,{x:0,z:post.z})<HELICOPTER_SUPPORT.postRadius);
+  const allyNear=allies.some(a=>distance(a.root.position,q)<HELICOPTER_SUPPORT.allyRadius);
+  const armor=id==='tank'||id==='artillery'||id==='aa'||id==='heavyTank'||id==='heavy-tank';
+  // Do not hunt idle units in the enemy HQ before a real breakthrough.
+  if(side*q.x>HELICOPTER_SUPPORT.frontLimit&&!siege&&!allyNear&&d>=range)continue;
+  if(!armor&&!nearPost&&!allyNear&&d>=range)continue;
+  const role=id==='tank'||id==='heavyTank'||id==='heavy-tank'?35:id==='aa'?22:id==='artillery'?24:id==='repair'?12:0;
+  const emergency=id==='aa'&&d<range+2?24:0;
+  const score=role+emergency+(nearPost?12:0)+(threatenedPost?7:0)+(allyNear?10:0)+(d<range?8:0)-d*.42+(u===previous?HELICOPTER_SUPPORT.retargetMargin:0);
+  if(score>bestScore){best=u;bestScore=score;}
+ }
+ return best;
+}
+// Prefer a band just inside the weapon envelope, pull back when rushed.
+// The caller retains normal map limits, separation and flight speed.
+export function helicopterStandoff(p:Point,target:Point,range:number,side:1|-1):Point{
+ const d=distance(p,target),preferred=Math.min(HELICOPTER_SUPPORT.preferredRange,range-.5);
+ if(d>=Math.min(HELICOPTER_SUPPORT.minRange,range-.8)&&d<=Math.min(HELICOPTER_SUPPORT.maxRange,range-.2))return {x:p.x,z:p.z};
+ const dx=d>1e-5?(p.x-target.x)/d:-side,dz=d>1e-5?(p.z-target.z)/d:0;
+ return {x:target.x+dx*preferred,z:target.z+dz*preferred};
+}
+export function helicopterMaySiege(own:readonly SupportUnit[],posts:readonly SupportPost[],side:1|-1,hqX:number){
+ const owner=side===1?'blue':'orange',held=posts.filter(p=>p.owner===owner).length;
+ const push=own.some(u=>groundLive(u)&&u.card.damage>0&&side*u.root.position.x>hqX-25);
+ return (held>0&&push)||held>=3;
+}

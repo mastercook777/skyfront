@@ -1,8 +1,10 @@
-# Current handoff — v0.4.5
+# Current handoff — v0.4.6
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Rollback: producer rejected tank-specific siege and requested restoring v0.4.3 before analyzing airlift and formation cohesion. All gameplay, tests and modules restored from v0.4.3; version and changelog only differ. No gameplay buffs. Historical AIRLIFT SUPPORT counts actual paid dispatches assigned to an active airlift plan, not arrivals or causal impact. Next evaluate signal persistence, formation arrivals, escort asymmetry and card-independent capabilities. Verify CI/Pages.
+Mobile Air Support: helicopters now seek armor and contested/frontline ground threats across lanes; nearby AA prioritized when dangerous. Small retarget margin. Actual range remains 12; maintain 10.7–11.5 band, back off when rushed. HQ secondary to field support; require owned post plus real forward ground attacker, or all three posts controlled. No specific ground card required. Existing costs, damage, ground AI, airlift and economy unchanged. Automated checks and playtest pending.
+
+Previous: Rollback: producer rejected tank-specific siege and requested restoring v0.4.3 before analyzing airlift and formation cohesion. All gameplay, tests and modules restored from v0.4.3; version and changelog only differ. No gameplay buffs. Historical AIRLIFT SUPPORT counts actual paid dispatches assigned to an active airlift plan, not arrivals or causal impact. Next evaluate signal persistence, formation arrivals, escort asymmetry and card-independent capabilities. Verify CI/Pages.
 
 Baseline: Breakthrough: producer won with 700/223 post-seconds, 228/0 HQ damage (91 helicopter, 137 ground), but no HQ destruction. Mirrored local ground HQ relief, identical ground turret targeting and reduced defense envelope 15m/8/1s, distinct assault approaches and retained committed assault. Air units no longer generate ground pressure. Existing economy, cards, flight gun, air HQ defense, timer unchanged. Test and verify via CI; human playtest pending.
 

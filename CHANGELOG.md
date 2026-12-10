@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.4.6 — Mobile Air Support
+- Helicopters search across lanes for meaningful ground threats, prioritize armor and active post/frontline threats, retain targets with a small score margin, and prioritize nearby hostile AA when dangerous. Separate strategic acquisition from unchanged 12m weapon range; hold 10.7–11.5m, approach or retreat to 11.1m. Avoid idle enemy rear units before breakthrough. HQ assault only with owned territory and actual forward ground firepower, or all three posts secured, and no higher-priority field target. Both teams share rules. No stat, economy, airlift or ground doctrine changes. Automated regression and human balance validation required.
+
 ## v0.4.5 — Breakthrough rollback baseline
 - Producer requests rollback of v0.4.4 before analyzing airlift and army cohesion. Restore the entire v0.4.3 gameplay tree, including original frontline, dispatch, territory and target selection. Preserve monotonic public version and historical changelog. No balance or telemetry changes. Next: evaluate observed airlift support, actual reinforcement arrival and sustained formation cohesion without requiring specific army cards.
 
