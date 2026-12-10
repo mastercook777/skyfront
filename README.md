@@ -3,7 +3,7 @@
 A mobile-first action RTS prototype built with Three.js. Pilot a transforming aircraft/mech, transport ground forces, seize outposts and lead an army against an enemy base.
 
 ## Project status
-v0.1.98 — Combat 2.4 B / Shared Wing Identity
+v0.1.99 — Combat 2.4 B / Shared Flight Hardware
 
 ## Design pillars
 - Be both a combat hero and a battlefield commander.

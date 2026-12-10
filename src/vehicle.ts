@@ -50,6 +50,33 @@ function surfaceDetails(surface:T.Mesh,strokes:Stroke[],side=1,name='surface-mar
 }
 const seam=0x8c9aa4,blueSeam=0x254576,whiteMark=0xf0f4f5,goldMark=0xe5ad52;
 const stroke=(points:Stroke['points'],width:number,color=seam):Stroke=>({points,width,color});
+// Same armored equipment subassembly in both forms. Parent supplies pose and
+// folded packaging scale; keep the accepted flight geometry and livery intact.
+export function buildFlightMagazine(rack:T.Group,enemy=false){
+ const team=enemy?orange:blue,signal=enemy?rivalTrim:red;
+  const saddle=pivot(rack,'pack-mounting-saddle');
+  loft(saddle,[[-1.03,.20,-.11,-.045],[-.78,.37,-.16,-.015],[.58,.36,-.15,-.015],[.94,.22,-.10,-.045]],gun);
+  const packSkin=loft(rack,[[-1.08,.22,-.045,.12],[-.79,.39,-.05,.31],[-.24,.40,-.05,.40],[.38,.38,-.05,.40],[.81,.29,-.04,.26],[1.06,.16,-.025,.10]],enemy?team:packBlue,ivory,(i,j)=>j===1||j===7||(i===0&&j===4));
+  surfaceDetails(packSkin,[stroke([[-.20,.70],[-.12,.81],[.12,.81],[.20,.70]],.02,blueSeam),stroke([[-.16,-.69],[.16,-.69]],.045,goldMark)],1,'pack-service-panels');
+  // Armored lid is a solid separate part with a visible dark perimeter and
+  // clipped corners; not a painted stripe pretending to be a door.
+  const hatch=pivot(rack,'armored-magazine-hatch',0,.405,.03);
+  loft(hatch,[[-.44,.22,-.024,.014],[-.30,.255,-.022,.025],[.29,.25,-.023,.025],[.52,.176,-.108,-.028]],dark);
+  const lid=loft(hatch,[[-.41,.19,.013,.030],[-.28,.22,.024,.047],[.26,.216,.024,.047],[.47,.151,-.071,-.025]],enemy?rivalTrim:signal,ivory,(i,j)=>i===0&&j===4);
+  surfaceDetails(lid,[stroke([[-.085,.03],[-.085,.20]],.062,whiteMark),stroke([[.045,.03],[.045,.20]],.062,whiteMark)],1,'hatch-identification');
+  // Larger but still sparse recognition markings, a latch and hinge blocks.
+  box(hatch,.115,.014,.12,trim,0,.054,-.13);
+  for(const j of [-1,1])box(rack,.09,.055,.16,gun,j*.26,.37,-.47);
+  const mount=pivot(rack,'enclosed-launch-port',0,.46,.34);return mount;
+
+}
+export function buildEngineNozzle(parent:T.Group,z:number,enemy=false,dormant=false){
+ const group=pivot(parent,'main-engine-nozzle',0,0,z);
+ const nozzle=part(group,new T.CylinderGeometry(.41,.35,.40,12,1,true),gun);nozzle.rotation.x=Math.PI/2;
+ const rim=part(group,new T.TorusGeometry(.39,.043,4,12),gun,0,0,-.20);rim.name='engine-metal-rim';
+ const core=part(group,new T.CylinderGeometry(.28,.28,.035,12),dormant?recess:enemy?hot:glow,0,0,-.07);core.rotation.x=Math.PI/2;core.name='engine-core';
+ return group;
+}
 export type FlightRig={wings:T.Group[];fins:T.Group[];plumes:T.Mesh[];nose:T.Group;pods:T.Group[];foldedArms:T.Group[];fuselage:T.Group;canopy:T.Group;tailplanes:T.Group[];missileRacks:T.Group[];missileMounts:T.Group[];inspectionRadius:number};
 export function createAircraft(enemy=false){
  const g=new T.Group(),team=enemy?orange:blue,signal=enemy?rivalTrim:red,light=enemy?hot:glow,wings:T.Group[]=[],fins:T.Group[]=[],plumes:T.Mesh[]=[],pods:T.Group[]=[],foldedArms:T.Group[]=[],tailplanes:T.Group[]=[],missileRacks:T.Group[]=[],missileMounts:T.Group[]=[];
@@ -93,9 +120,7 @@ export function createAircraft(enemy=false){
   surfaceDetails(nacelleSkin,[stroke([[-.24,-1.35],[.24,-1.35]],.018),stroke([[-.22,-.99],[-.22,-.79],[.22,-.79],[.22,-.99]],.018),stroke([[-.17,.43],[.17,.43]],.038,goldMark)],1,'engine-access-panels');
   intake(pod);
   for(let j=0;j<3;j++){const vent=box(pod,.22,.022,.065,dark,s*.12,.442,-.69-j*.16);vent.rotation.y=s*.12;}
-  const nozzle=part(pod,new T.CylinderGeometry(.41,.35,.40,12,1,true),gun,0,0,-1.95);nozzle.rotation.x=Math.PI/2;
-  part(pod,new T.TorusGeometry(.39,.043,4,12),gun,0,0,-2.15);
-  const core=part(pod,new T.CylinderGeometry(.28,.28,.035,12),light,0,0,-2.02);core.rotation.x=Math.PI/2;
+  buildEngineNozzle(pod,-1.95,enemy);
   const flame=part(pod,plumeGeo,enemy?exhaustRed:exhaust,0,0,-2.875);flame.rotation.x=-Math.PI/2;flame.castShadow=false;flame.receiveShadow=false;plumes.push(flame);
   const fin=pivot(g,s<0?'port-tail-fin':'starboard-tail-fin',s*1.18,.30,-1.98);fins.push(fin);
   const finSurface=pivot(fin,'vertical-stabilizer');finSurface.rotation.z=Math.PI/2;
@@ -108,20 +133,7 @@ export function createAircraft(enemy=false){
   // Original armored shoulder pack: separate dark mounting saddle, beveled
   // blue-grey enclosure and broad contrasting hatch, readable at combat zoom.
   const rack=pivot(g,s<0?'port-missile-magazine':'starboard-missile-magazine',s*1.17,.28,-.25);missileRacks.push(rack);
-  const saddle=pivot(rack,'pack-mounting-saddle');
-  loft(saddle,[[-1.03,.20,-.11,-.045],[-.78,.37,-.16,-.015],[.58,.36,-.15,-.015],[.94,.22,-.10,-.045]],gun);
-  const packSkin=loft(rack,[[-1.08,.22,-.045,.12],[-.79,.39,-.05,.31],[-.24,.40,-.05,.40],[.38,.38,-.05,.40],[.81,.29,-.04,.26],[1.06,.16,-.025,.10]],enemy?team:packBlue,ivory,(i,j)=>j===1||j===7||(i===0&&j===4));
-  surfaceDetails(packSkin,[stroke([[-.20,.70],[-.12,.81],[.12,.81],[.20,.70]],.02,blueSeam),stroke([[-.16,-.69],[.16,-.69]],.045,goldMark)],1,'pack-service-panels');
-  // Armored lid is a solid separate part with a visible dark perimeter and
-  // clipped corners; not a painted stripe pretending to be a door.
-  const hatch=pivot(rack,'armored-magazine-hatch',0,.405,.03);
-  loft(hatch,[[-.44,.22,-.024,.014],[-.30,.255,-.022,.025],[.29,.25,-.023,.025],[.52,.176,-.108,-.028]],dark);
-  const lid=loft(hatch,[[-.41,.19,.013,.030],[-.28,.22,.024,.047],[.26,.216,.024,.047],[.47,.151,-.071,-.025]],enemy?rivalTrim:signal,ivory,(i,j)=>i===0&&j===4);
-  surfaceDetails(lid,[stroke([[-.085,.03],[-.085,.20]],.062,whiteMark),stroke([[.045,.03],[.045,.20]],.062,whiteMark)],1,'hatch-identification');
-  // Larger but still sparse recognition markings, a latch and hinge blocks.
-  box(hatch,.115,.014,.12,trim,0,.054,-.13);
-  for(const j of [-1,1])box(rack,.09,.055,.16,gun,j*.26,.37,-.47);
-  const mount=pivot(rack,'enclosed-launch-port',0,.46,.34);missileMounts.push(mount);
+  missileMounts.push(buildFlightMagazine(rack,enemy));
   // Folded arm volumes live beneath the blended hull, leaving the central cargo clearance.
   const arm=pivot(g,s<0?'port-folded-arm':'starboard-folded-arm',s*.51,-.35,.03);foldedArms.push(arm);
   loft(arm,[[-1.40,.19,-.20,.11],[-1.10,.25,-.28,.10],[-.26,.25,-.28,.12],[.10,.20,-.19,.11]],ivory,team,(i,j)=>i===1&&j===0);

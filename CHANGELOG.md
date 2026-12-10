@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.99 — Shared Flight Hardware
+- Producer accepts v0.1.98 folded wing detail. Reuse the original flight magazine assembly (casing, red lid, white marks, saddle, latch) in compact shoulder-mounted form, preserving shoulder insignia. Reuse flight circular nozzle hardware on rear calves with inactive dark cores, white/blue nacelle panels and maintenance marks; backpack remains auxiliary propulsion. Aircraft geometry/materials unchanged, no gameplay, launch routing, gait or timing changes. Validate shared geometry, hierarchy, and pose transforms; visual clearance requires review.
+
 ## v0.1.98 — Shared Wing Identity
 - Producer accepts v0.1.97 stance direction and requests faithful folded wing detail. Extract existing aircraft wing section/marking data without changing flight appearance. Map the same red paired slashes, panel seams and yellow maintenance mark onto rear-facing folded wing skin in span/chord coordinates; add a restrained control-surface seam and tip light marking. Preserve existing folded silhouette, pose, front details, combat, audio and transform timing. Validate rear surface projection and team colors.
 

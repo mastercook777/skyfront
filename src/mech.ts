@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {militaryMaterial} from './render-style';
 import {wingMarkings,wingUV,type WingPoint} from './wing-markings';
+import {buildFlightMagazine,buildEngineNozzle} from './vehicle';
 import {legPose,hipHeight,gaitProfile,strideRatio,LEG_UPPER,LEG_LOWER} from './gait';
 import {fireSignatures,recoilAmount,type WeaponId} from './weapons';
 import {stancePose,armPose,recoilPose,slashPose,saberGuardPose,riflePose,rifleCarryPose,rifleBlend,blendAngle,createArmedMotion,updateArmedMotion} from './stance';
@@ -183,7 +184,7 @@ export function createMech(enemy=false){
  const mark=(x:number,y:number,w:number,h:number)=>{const q=b(body,w,h,.006,ivory,x,y,.451);q.castShadow=false;};
  for(const yy of [.796,.752])mark(-.23,yy,.035,.008);for(const xx of [-.247,-.213])mark(xx,.774,.008,.046);mark(-.177,.774,.008,.05);mark(-.185,.794,.019,.008);
  const head=headRig(body,team,eye);
- const legs:T.Group[]=[],knees:T.Group[]=[],feet:T.Group[]=[],arms:T.Group[]=[],elbows:T.Group[]=[],hands:T.Group[]=[],wings:T.Group[]=[],runJets:T.Mesh[]=[],legJets:T.Mesh[]=[];
+ const legs:T.Group[]=[],knees:T.Group[]=[],feet:T.Group[]=[],arms:T.Group[]=[],elbows:T.Group[]=[],hands:T.Group[]=[],wings:T.Group[]=[],runJets:T.Mesh[]=[],legJets:T.Mesh[]=[],missileRacks:T.Group[]=[],missileMounts:T.Group[]=[],mainEngines:T.Group[]=[];
  const jetGeo=new T.ConeGeometry(.16,1.0,8),jetMat=new T.MeshBasicMaterial({color:enemy?0xffbe80:0xa0eaff,transparent:true,opacity:.73,depthWrite:false});
  for(const s of [-1,1]){
   const hip=pivot(pelvis,s*.40,0,0);legs.push(hip);
@@ -206,12 +207,13 @@ export function createMech(enemy=false){
  facet(knee,[[-.035,-1.22,.418],[.035,-1.22,.418],[.035,-1.48,.428],[-.035,-1.48,.428]],innerFrame);
  for(const y of [-1.27,-1.34,-1.41])facet(knee,[[-.024,y+.026,.434],[.024,y+.026,.434],[.024,y-.020,.434],[-.024,y-.020,.434]],gold);
   // Large aft propulsion pod with a recognizable dark nozzle throat.
-  contour(knee,[[-1.59,.20,.19,-.025],[-1.26,.28,.24,-.04],[-.74,.31,.28,.005],[-.40,.17,.15,.045]],dark,steel,(x,z)=>z<-.80,0,0,-.31);
+  // The aircraft nacelle folds into the rear calf: white crown, blue side
+  // panels, dark mechanical joints and the same circular exhaust hardware.
+  const nacelle=contour(knee,[[-1.59,.20,.19,-.025],[-1.26,.28,.24,-.04],[-.74,.31,.28,.005],[-.40,.17,.15,.045]],ivory,team,(x,z,y)=>y< -1.26||Math.abs(x)>.55?1:0,0,0,-.31,true);nacelle.name='folded-engine-nacelle';
+  armorDetails(nacelle,[armorLine([[-.14,-1.22],[.14,-1.22]],.017),armorLine([[-.13,-.94],[-.13,-.81],[.13,-.81],[.13,-.94]],.016),armorLine([[-.08,-.61],[.08,-.61]],.036,0xe5ad52)],'nacelle-service-markings',-1);
   contour(knee,[[-1.51,.15,.13,0],[-1.19,.24,.16,-.01],[-.71,.27,.17,-.015],[-.49,.13,.09,.03]],ivory,team,(x,z,y)=>s*x>.55&&y>-1.22&&y<-.71,s*.245,0,-.31,true);
   const calfPort=pivot(knee,0,-1.43,-.64);calfPort.rotation.x=-Math.PI*.18;
-  const nozzle=mesh(calfPort,new T.CylinderGeometry(.22,.18,.22,16,1,true),steel);nozzle.rotation.x=-Math.PI/2;
-  const throat=mesh(calfPort,new T.CircleGeometry(.183,16),dark,0,0,-.116);throat.rotation.y=Math.PI;
-  const inner=mesh(calfPort,new T.RingGeometry(.085,.143,16),eye,0,0,-.121);inner.rotation.y=Math.PI;
+  const mainEngine=buildEngineNozzle(calfPort,0,enemy,true);mainEngine.scale.setScalar(.56);mainEngines.push(mainEngine);
   const legJet=mesh(calfPort,jetGeo,jetMat,0,0,-.62);legJet.rotation.x=-Math.PI/2;legJet.castShadow=false;legJet.receiveShadow=false;legJet.visible=false;legJets.push(legJet);
   // Secondary attitude-control port on the outer ankle.
   const sidePort=cylinder(knee,.087,.12,steel,s*.26,-1.59,-.18);sidePort.rotation.z=Math.PI/2;
@@ -227,6 +229,10 @@ export function createMech(enemy=false){
   // Taller in the outer shoulder and tapered toward the arm, no floating decals.
   const pauldron=contour(shoulder,[[-.29,.20,.25,.02,s*.045],[-.15,.33,.34,.005,s*.085],[-.07,.36,.35,-.01,s*.10],[.22,.37,.33,-.05,s*.12],[.34,.30,.26,-.09,s*.13],[.40,.24,.22,-.10,s*.14]],ivory,team,(x,z,y)=>s*x>.55?(y>-.15&&y<-.07?2:y>-.07?1:0):(!enemy&&s<0&&z>.8&&y>-.15&&y<.22?1:0),0,0,0,true,signal);
   pauldron.rotation.z=-s*.075;
+  // Keep the accepted front pauldron/insignia. A compacted copy of the real
+  // flight magazine sits above its rear shoulder, with its hatch facing up.
+  const rack=pivot(shoulder,s*.14,.43,-.10);rack.name=s<0?'port-missile-magazine':'starboard-missile-magazine';rack.rotation.x=-.15;rack.scale.set(.52,.55,.39);missileRacks.push(rack);
+  missileMounts.push(buildFlightMagazine(rack,enemy));
   if(s<0&&!enemy){const ink=0xe7eff2;armorDetails(pauldron,[armorLine([[-.10,.12],[-.10,-.055]],.033,ink),armorLine([[-.27,.12],[-.18,.055],[-.10,.018],[-.02,.055],[.07,.12]],.034,ink),armorLine([[-.27,.045],[-.18,-.015],[-.10,-.04],[-.02,-.015],[.07,.045]],.023,ink)],'shoulder-wing-insignia');}
   else armorDetails(pauldron,[...serialStrokes('072',s*.10-.125,.035,enemy?0x81503b:0x205dab),armorLine([[s*.10-.11,-.10],[s*.10+.09,-.10]])],'shoulder-serial-and-seam');
   shell(shoulder,[[-.79,.19,.21,0],[-.29,.23,.24,0]],ivory,s*.09,0,0);
@@ -259,7 +265,8 @@ export function createMech(enemy=false){
   rearMarks.push(armorLine([[s*.24-.045,-1.38],[s*.24+.045,-1.38]],.032,0xf0f4f5));
   armorDetails(foldedWing,rearMarks,'folded-wing-flight-markings',-1);
   const hinge=cylinder(wing,.105,.18,steel,0,.11,.015);hinge.rotation.z=Math.PI/2;hinge.name='flight-wing-hinge';
-  const engine=shell(body,[[-.05,.27,.29,0],[.34,.30,.32,0],[1.14,.25,.29,0]],dark,s*.46,.16,-.58);
+  // Auxiliary attitude-control backpack, not a second pair of main engines.
+  const engine=shell(body,[[-.05,.27,.29,0],[.34,.30,.32,0],[1.14,.25,.29,0]],dark,s*.46,.16,-.58);engine.name='auxiliary-propulsion-pack';
   const exhaust=cylinder(body,.23,.16,steel,s*.46,.13,-.58);b(body,.26,.05,.26,eye,s*.46,.025,-.58);
   const rearPort=pivot(body,s*.46,.36,-.91);rearPort.rotation.x=-Math.PI*.12;
   const port=mesh(rearPort,new T.CylinderGeometry(.19,.16,.24,12,1,true),steel);port.rotation.x=-Math.PI/2;
@@ -278,7 +285,7 @@ export function createMech(enemy=false){
  const gun=rifle(root,team,signal),muzzle=pivot(gun,0,RIFLE_MUZZLE,BORE_Z);
  const extraBarrel=pivot(gun,.25,0,BORE_Z);shell(extraBarrel,[[-1.75,.085,.085,0],[-1.5,.075,.08,0],[-.70,.11,.12,0]],steel);shell(extraBarrel,[[-1.84,.115,.115,0],[-1.67,.115,.115,0]],dark);const extraMuzzle=pivot(extraBarrel,0,RIFLE_MUZZLE,0);extraBarrel.visible=false;
  const {blade,beam}=makeSaber(root,team,signal,enemy),bladeTrail=makeBladeTrail(root,enemy);
- const m={root,pelvis,body,head,legs,knees,feet,arms,elbows,hands,wings,gun,blade,beam,bladeTrail,rifleHand,saberHand,rifleRack,saberRack,thighMounts,runJets,legJets,muzzle,extraMuzzle,extraBarrel,aimBlend:0,aimYaw:0,equipment:new Equipment(),recoil:0,shotAge:Infinity,shotWeapon:'heavyAutocannon' as WeaponId,motion:createArmedMotion()};
+ const m={root,pelvis,body,head,legs,knees,feet,arms,elbows,hands,wings,gun,blade,beam,bladeTrail,rifleHand,saberHand,rifleRack,saberRack,thighMounts,runJets,legJets,missileRacks,missileMounts,mainEngines,muzzle,extraMuzzle,extraBarrel,aimBlend:0,aimYaw:0,equipment:new Equipment(),recoil:0,shotAge:Infinity,shotWeapon:'heavyAutocannon' as WeaponId,motion:createArmedMotion()};
  syncWeapons(m);return m;
 }
 // The same meshes travel between mounts; neither weapon is duplicated or hidden.
