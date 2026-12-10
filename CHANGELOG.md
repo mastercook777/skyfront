@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.92 — Vanguard Surface Detail
+- Producer approves v0.1.91 direction and supplies close-up livery reference. Preserve silhouette and packs; add surface-conforming panel seams, white paired recognition marks, red swept wing stripes and sparse yellow service markings. Procedurally batch strokes per rigid surface; no texture dependency or per-frame geometry. Smoked translucent physical canopy with simple opaque cockpit insert and frame. No flight, weapon, audio or transformation rule changes.
+
 ## v0.1.91 — Vanguard Armor Livery
 - Producer rejects overly plain v0.1.90 and weak magazine shape. Keep approved v0.1.89 primary airframe silhouette, restore moderate tapered blue dorsal panel, wing-root grey articulation accents and rear engine markings. Rebuild independent shoulder packs as beveled blue-grey housings on dark saddles with red armored hatch, visible hinge/latch and yellow accent; preserve pack mounting positions and adjust visual launch anchor. No copied assets, no gameplay or audio changes. Keep exhaust attachment fix.
 

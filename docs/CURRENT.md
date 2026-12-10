@@ -1,7 +1,9 @@
-# Current handoff — v0.1.91
+# Current handoff — v0.1.92
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
+v0.1.92: producer approves v0.1.91 silhouette and packs, supplies close-up livery reference with paired white markings, red wing stripes, panel seams and dark glass. Preserve all primary volumes and anchors; add batched surface-projected strokes, small structural cockpit beneath translucent canopy. Prefer reference's paired white dorsal mark with short red end marks over long red centerline. No new assets, balance, audio or transform changes. Validate actual gameplay and Lab view before B/C/D.
+
 v0.1.91: producer rejects v0.1.90 too plain for low-poly and magazine design insufficient. Preserve accepted primary silhouette and pack positions; moderate tapered blue dorsal panel, rear nacelle accents, grey wing-root fairings. Original armored shoulder packs with dark mounting saddles, blue-grey casing, distinct red lid, yellow latch; rechecked Super Messiah model hatch reference (HobbySearch 10343500). Adjust launch anchor to new lid; preserve stats, exhaust, audio and mech. Actual visual acceptance pending.
 
 v0.1.90: producer approves v0.1.89 top-down outline and magazine location; blue area excessive. Reviewed actual CI top/three screenshots (run 48502632556) and VF-25F top/marking references. White primary, narrow integral dorsal stripe, reduced blue nacelle/hatch/fin fields; retain red/yellow and rival orange. Preserve hull proportions/anchors. Fix visible exhaust gap by anchoring cone base to nozzle; lighten canopy. Previous capture suite timed out clicking hidden close, fixed inspection loop. Geometry tests and visual review required. No balance or audio changes.

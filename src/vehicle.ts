@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {militaryMaterial} from './render-style';
 const mat=(color:number,metalness=.25,roughness=.48)=>militaryMaterial(color,metalness,roughness);
-const ivory=mat(0xdde5e8),dark=mat(0x253440,.45),gun=mat(0x53616a,.65),glass=mat(0x30566f,.28,.25),blue=mat(0x205dab),packBlue=mat(0x395b87,.32,.53),panelGrey=mat(0xaab9c4,.32,.54),red=mat(0xc9323d),rivalTrim=mat(0x81503b),orange=mat(0xc86b3f),trim=mat(0xe5ad52),recess=mat(0x101b23,.28,.81),glow=new T.MeshBasicMaterial({color:0x91e8ff}),hot=new T.MeshBasicMaterial({color:0xffd294}),exhaust=new T.MeshBasicMaterial({color:0x65cfff,transparent:true,opacity:.65,depthWrite:false}),exhaustRed=new T.MeshBasicMaterial({color:0xffab63,transparent:true,opacity:.65,depthWrite:false});
+const ivory=mat(0xdde5e8),dark=mat(0x253440,.45),gun=mat(0x53616a,.65),glass=new T.MeshPhysicalMaterial({color:0x17334e,metalness:.08,roughness:.19,clearcoat:.85,clearcoatRoughness:.14,transparent:true,opacity:.80,depthWrite:false}),blue=mat(0x205dab),packBlue=mat(0x395b87,.32,.53),panelGrey=mat(0xaab9c4,.32,.54),red=mat(0xc9323d),rivalTrim=mat(0x81503b),orange=mat(0xc86b3f),trim=mat(0xe5ad52),recess=mat(0x101b23,.28,.81),glow=new T.MeshBasicMaterial({color:0x91e8ff}),hot=new T.MeshBasicMaterial({color:0xffd294}),exhaust=new T.MeshBasicMaterial({color:0x65cfff,transparent:true,opacity:.65,depthWrite:false}),exhaustRed=new T.MeshBasicMaterial({color:0xffab63,transparent:true,opacity:.65,depthWrite:false});
 const plumeGeo=new T.ConeGeometry(.25,1.45,8);
 function part(g:T.Group,geo:T.BufferGeometry,m:T.Material|T.Material[],x=0,y=0,z=0){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
 function box(g:T.Group,w:number,h:number,d:number,m:T.Material,x=0,y=0,z=0){return part(g,new T.BoxGeometry(w,h,d),m,x,y,z);}
@@ -34,6 +34,21 @@ function intake(g:T.Group){
  // The rim bridges the lip to the nacelle; no front cap fills the aperture.
  part(g,solid([ring([.76,.44,-.30,.39]),ring(outer)],false,false),ivory);
 }
+// Surface-conforming markings: sample the existing shell triangles in local X/Z.
+// Batch all strokes on each rigid panel into one vertex-colored mesh; no textures,
+// no per-frame allocations, no floating flat decals across sloped armor.
+type Stroke={points:readonly (readonly [number,number])[];width:number;color:number};
+const detailMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.65,metalness:.08,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,side:T.DoubleSide});
+function surfaceDetails(surface:T.Mesh,strokes:Stroke[],side=1,name='surface-markings'){
+ const geo=surface.geometry,pos=geo.attributes.position,index=geo.index,verts:number[]=[],colors:number[]=[];
+ const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),ray=new T.Ray(),hit=new T.Vector3();
+ const height=(x:number,z:number)=>{ray.origin.set(x,side*4,z);ray.direction.set(0,-side,0);let best:number|undefined;for(let i=0;i<(index?.count??pos.count);i+=3){a.fromBufferAttribute(pos,index?index.getX(i):i);b.fromBufferAttribute(pos,index?index.getX(i+1):i+1);c.fromBufferAttribute(pos,index?index.getX(i+2):i+2);if(ray.intersectTriangle(a,b,c,false,hit)&&(best===undefined||hit.y*side>best*side))best=hit.y;}return best===undefined?undefined:best+side*.006;};
+ for(const stroke of strokes){const col=new T.Color(stroke.color);for(let i=1;i<stroke.points.length;i++){const [x0,z0]=stroke.points[i-1],[x1,z1]=stroke.points[i],dx=x1-x0,dz=z1-z0,len=Math.hypot(dx,dz);if(len<1e-5)continue;const nx=-dz/len*stroke.width/2,nz=dx/len*stroke.width/2,count=Math.max(1,Math.ceil(len/.10));for(let j=0;j<count;j++){const q0=j/count,q1=(j+1)/count,points=[[x0+dx*q0+nx,z0+dz*q0+nz],[x0+dx*q0-nx,z0+dz*q0-nz],[x0+dx*q1+nx,z0+dz*q1+nz],[x0+dx*q1-nx,z0+dz*q1-nz]].map(([x,z])=>[x,height(x,z),z] as const);if(points.some(p=>p[1]===undefined))continue;for(const k of [0,1,2,2,1,3]){const p=points[k];verts.push(p[0],p[1]!,p[2]);colors.push(col.r,col.g,col.b);}}}}
+ if(!verts.length)return;
+ const detail=new T.BufferGeometry();detail.setAttribute('position',new T.Float32BufferAttribute(verts,3));detail.setAttribute('color',new T.Float32BufferAttribute(colors,3));detail.computeVertexNormals();const mesh=new T.Mesh(detail,detailMaterial);mesh.name=name;mesh.castShadow=false;mesh.receiveShadow=true;surface.add(mesh);
+}
+const seam=0x8c9aa4,blueSeam=0x254576,whiteMark=0xf0f4f5,goldMark=0xe5ad52;
+const stroke=(points:Stroke['points'],width:number,color=seam):Stroke=>({points,width,color});
 export type FlightRig={wings:T.Group[];fins:T.Group[];plumes:T.Mesh[];nose:T.Group;pods:T.Group[];foldedArms:T.Group[];fuselage:T.Group;canopy:T.Group;tailplanes:T.Group[];missileRacks:T.Group[];missileMounts:T.Group[];inspectionRadius:number};
 export function createAircraft(enemy=false){
  const g=new T.Group(),team=enemy?orange:blue,signal=enemy?rivalTrim:red,light=enemy?hot:glow,wings:T.Group[]=[],fins:T.Group[]=[],plumes:T.Mesh[]=[],pods:T.Group[]=[],foldedArms:T.Group[]=[],tailplanes:T.Group[]=[],missileRacks:T.Group[]=[],missileMounts:T.Group[]=[];
@@ -41,12 +56,19 @@ export function createAircraft(enemy=false){
  // Reference-informed original airframe: balanced length/span, narrow forward
  // fuselage, blended shoulders, two substantial propulsion bodies and swept wings.
  const fuselage=pivot(g,'central-fuselage');
- loft(fuselage,[[-2.94,.45,-.18,.20],[-2.48,.68,-.30,.33],[-1.45,.83,-.35,.48],[-.35,.94,-.36,.47],[.42,.74,-.32,.39],[1.08,.57,-.25,.33],[1.40,.47,-.20,.28]],ivory,team,(i,j)=>enemy?i>=1&&i<=4&&j>=4&&j<=6:i>=1&&i<=3&&j===5,i=>[.12,.20,.43,.43,.20,.12,.10][i]);
+ const dorsal=loft(fuselage,[[-2.94,.45,-.18,.20],[-2.48,.68,-.30,.33],[-1.45,.83,-.35,.48],[-.35,.94,-.36,.47],[.42,.74,-.32,.39],[1.08,.57,-.25,.33],[1.40,.47,-.20,.28]],ivory,team,(i,j)=>enemy?i>=1&&i<=4&&j>=4&&j<=6:i>=1&&i<=3&&j===5,i=>[.12,.20,.43,.43,.20,.12,.10][i]);
+ surfaceDetails(dorsal,[stroke([[-.49,-2.28],[-.50,-1.91],[-.36,-1.75]],.019),stroke([[.49,-2.28],[.50,-1.91],[.36,-1.75]],.019),stroke([[-.23,-1.25],[.23,-1.25]],.015,blueSeam),stroke([[-.17,-.97],[-.05,-.65]],.105,whiteMark),stroke([[.02,-.97],[.14,-.65]],.105,whiteMark),stroke([[-.13,-2.30],[.13,-2.30]],.055,enemy?0x81503b:0xc9323d),stroke([[-.11,.32],[.11,.32]],.045,enemy?0x81503b:0xc9323d)],1,'dorsal-panel-lines-and-insignia');
  const nose=pivot(g,'nose-and-cockpit',0,0,1.16);
- loft(nose,[[-.58,.52,-.24,.34],[-.15,.52,-.25,.36],[.65,.46,-.23,.34],[1.32,.37,-.19,.26],[1.91,.25,-.13,.17],[2.30,.145,-.075,.085],[2.46,.068,-.035,.040]],ivory,team,(i,j)=>i<=1&&(j===3||j===5));
+ const forebody=loft(nose,[[-.58,.52,-.24,.34],[-.15,.52,-.25,.36],[.65,.46,-.23,.34],[1.32,.37,-.19,.26],[1.91,.25,-.13,.17],[2.30,.145,-.075,.085],[2.46,.068,-.035,.040]],ivory,team,(i,j)=>i<=1&&(j===3||j===5));
+ surfaceDetails(forebody,[stroke([[-.19,1.68],[-.12,1.79],[-.12,2.06],[0,2.15],[.12,2.06],[.12,1.79],[.19,1.68]],.014),stroke([[-.21,1.85],[.21,1.85]],.017),stroke([[-.13,2.12],[.13,2.12]],.035,goldMark)],1,'nose-access-panels');
  // Compact canopy reaching forward: enough visible nose without a spear-like radome.
  const canopy=pivot(nose,'canopy');
- loft(canopy,[[-.44,.23,.34,.39],[-.16,.33,.35,.57],[.45,.345,.34,.69],[1.02,.28,.28,.56],[1.47,.17,.23,.36]],glass);
+ // A dark interior below a translucent smoked shell; no empty transparent hull.
+ const cockpit=pivot(canopy,'cockpit-interior');
+ loft(cockpit,[[-.40,.21,.34,.39],[-.13,.27,.36,.43],[.46,.27,.34,.42],[1.06,.20,.28,.36],[1.44,.14,.23,.31]],recess);
+ box(cockpit,.19,.15,.23,gun,0,.47,.10);box(cockpit,.26,.075,.15,dark,0,.38,.94);
+ const glazing=loft(canopy,[[-.44,.23,.34,.39],[-.16,.33,.35,.57],[.45,.345,.34,.69],[1.02,.28,.28,.56],[1.47,.17,.23,.36]],glass);glazing.name='smoked-canopy-glass';glazing.castShadow=false;glazing.receiveShadow=false;
+ surfaceDetails(glazing,[stroke([[-.18,.04],[.18,.04]],.026,0x243744),stroke([[-.15,.79],[.15,.79]],.022,0x243744),stroke([[-.14,.17],[-.14,.39],[-.12,.58]],.045,0x69859a)],1,'canopy-frame-and-reflection');
  loft(canopy,[[-.49,.25,.34,.40],[-.37,.27,.34,.46]],dark);
  loft(canopy,[[1.41,.19,.23,.38],[1.52,.15,.22,.32]],dark);
  for(const s of [-1,1]){
@@ -55,7 +77,9 @@ export function createAircraft(enemy=false){
   airfoil(shoulder,s,[[0,1.42,-1.82,.06,.32],[.40,.76,-2.0,.035,.25],[.90,-.22,-1.95,0,.13]],ivory);
   const wing=pivot(g,s<0?'port-main-wing':'starboard-main-wing',s*.91,.015,-.08);wings.push(wing);
   // Distinctive cranked leading edge; moderate sweep, tapered outer panel, real airfoil.
-  airfoil(wing,s,[[0,.64,-1.13,.03,.19],[.54,.39,-1.42,.025,.17],[1.38,-.25,-1.66,0,.095],[2.22,-.91,-1.83,-.04,.043]],ivory);
+  const wingSkin=airfoil(wing,s,[[0,.64,-1.13,.03,.19],[.54,.39,-1.42,.025,.17],[1.38,-.25,-1.66,0,.095],[2.22,-.91,-1.83,-.04,.043]],ivory);
+  const w=(pts:readonly (readonly [number,number])[])=>pts.map(([x,z])=>[s*x,z] as const);
+  surfaceDetails(wingSkin,[stroke(w([[.68,-.78],[.92,-.96],[1.08,-.96],[1.23,-1.10],[1.23,-1.44],[1.80,-1.59]]),.018),stroke(w([[1.30,-.40],[1.41,-.67],[1.65,-.79],[1.87,-1.21]]),.017),stroke(w([[1.23,-1.15],[1.69,-1.44]]),.11,enemy?0x81503b:0xc9323d),stroke(w([[1.43,-1.12],[1.91,-1.47]]),.10,enemy?0x81503b:0xc9323d),stroke(w([[.77,-1.20],[.98,-1.24]]),.045,goldMark)],1,'wing-panel-lines-and-stripes');
   airfoil(wing,s,[[.55,-1.37,-1.59,.02,.058],[1.38,-1.63,-1.84,0,.046],[2.22,-1.80,-1.99,-.04,.025]],team);
   // Restrained cool-grey hinge/actuator fairing breaks up the white wing root.
   airfoil(wing,s,[[.30,.36,-.33,.11,.055],[.58,.20,-.47,.105,.050],[.92,-.07,-.59,.073,.026]],enemy?team:panelGrey);
@@ -63,7 +87,8 @@ export function createAircraft(enemy=false){
   airfoil(wing,s,[[2.22,-.91,-1.83,-.04,.043],[2.39,-1.04,-1.82,-.048,.032]],signal);
   box(wing,.10,.05,.19,light,s*2.32,-.036,-1.49);
   const pod=pivot(g,s<0?'port-engine-nacelle':'starboard-engine-nacelle',s*1.03,-.09,-.94);pods.push(pod);
-  loft(pod,[[-1.80,.36,-.26,.28],[-1.42,.48,-.36,.38],[-.52,.52,-.40,.43],[.42,.51,-.38,.43],[.80,.44,-.30,.39]],ivory,team,(i,j)=>enemy?j===2||j===6||j===3||j===5:(j===2||j===6)||(i<=1&&(j===3||j===5))||(i===0&&j===4));
+  const nacelleSkin=loft(pod,[[-1.80,.36,-.26,.28],[-1.42,.48,-.36,.38],[-.52,.52,-.40,.43],[.42,.51,-.38,.43],[.80,.44,-.30,.39]],ivory,team,(i,j)=>enemy?j===2||j===6||j===3||j===5:(j===2||j===6)||(i<=1&&(j===3||j===5))||(i===0&&j===4));
+  surfaceDetails(nacelleSkin,[stroke([[-.24,-1.35],[.24,-1.35]],.018),stroke([[-.22,-.99],[-.22,-.79],[.22,-.79],[.22,-.99]],.018),stroke([[-.17,.43],[.17,.43]],.038,goldMark)],1,'engine-access-panels');
   intake(pod);
   for(let j=0;j<3;j++){const vent=box(pod,.22,.022,.065,dark,s*.12,.442,-.69-j*.16);vent.rotation.y=s*.12;}
   const nozzle=part(pod,new T.CylinderGeometry(.41,.35,.40,12,1,true),gun,0,0,-1.95);nozzle.rotation.x=Math.PI/2;
@@ -73,7 +98,8 @@ export function createAircraft(enemy=false){
   const fin=pivot(g,s<0?'port-tail-fin':'starboard-tail-fin',s*1.18,.30,-1.98);fins.push(fin);
   const finSurface=pivot(fin,'vertical-stabilizer');finSurface.rotation.z=Math.PI/2;
   airfoil(finSurface,1,[[0,.64,-.67,0,.13],[.42,.22,-.68,0,.085],[.60,.0318,-.6964,0,.06905]],enemy?team:ivory);
-  airfoil(finSurface,1,[[.60,.0318,-.6964,0,.06905],[.86,-.24,-.72,0,.046]],team);
+  const finPaint=airfoil(finSurface,1,[[.60,.0318,-.6964,0,.06905],[.86,-.24,-.72,0,.046]],team);
+  for(const side of [-1,1])surfaceDetails(finPaint,[stroke([[.64,-.49],[.80,-.38]],.055,whiteMark),stroke([[.64,-.60],[.80,-.49]],.055,whiteMark)],side,'fin-insignia');
   airfoil(finSurface,1,[[.86,-.24,-.72,0,.046],[.98,-.35,-.73,0,.030]],signal);
   const tail=pivot(g,s<0?'port-tailplane':'starboard-tailplane',s*1.10,-.03,-2.18);tailplanes.push(tail);
   airfoil(tail,s,[[.10,.42,-.56,0,.10],[.66,-.04,-.76,0,.073],[1.23,-.51,-.85,0,.035]],ivory);
@@ -82,12 +108,14 @@ export function createAircraft(enemy=false){
   const rack=pivot(g,s<0?'port-missile-magazine':'starboard-missile-magazine',s*1.17,.28,-.25);missileRacks.push(rack);
   const saddle=pivot(rack,'pack-mounting-saddle');
   loft(saddle,[[-1.03,.20,-.11,-.045],[-.78,.37,-.16,-.015],[.58,.36,-.15,-.015],[.94,.22,-.10,-.045]],gun);
-  loft(rack,[[-1.08,.22,-.045,.12],[-.79,.39,-.05,.31],[-.24,.40,-.05,.40],[.38,.38,-.05,.40],[.81,.29,-.04,.26],[1.06,.16,-.025,.10]],enemy?team:packBlue,ivory,(i,j)=>j===1||j===7||(i===0&&j===4));
+  const packSkin=loft(rack,[[-1.08,.22,-.045,.12],[-.79,.39,-.05,.31],[-.24,.40,-.05,.40],[.38,.38,-.05,.40],[.81,.29,-.04,.26],[1.06,.16,-.025,.10]],enemy?team:packBlue,ivory,(i,j)=>j===1||j===7||(i===0&&j===4));
+  surfaceDetails(packSkin,[stroke([[-.20,.70],[-.12,.81],[.12,.81],[.20,.70]],.02,blueSeam),stroke([[-.16,-.69],[.16,-.69]],.045,goldMark)],1,'pack-service-panels');
   // Armored lid is a solid separate part with a visible dark perimeter and
   // clipped corners; not a painted stripe pretending to be a door.
   const hatch=pivot(rack,'armored-magazine-hatch',0,.405,.03);
   loft(hatch,[[-.44,.22,-.024,.014],[-.30,.255,-.022,.025],[.29,.25,-.023,.025],[.52,.176,-.108,-.028]],dark);
-  loft(hatch,[[-.41,.19,.013,.030],[-.28,.22,.024,.047],[.26,.216,.024,.047],[.47,.151,-.071,-.025]],enemy?rivalTrim:signal,ivory,(i,j)=>i===0&&j===4);
+  const lid=loft(hatch,[[-.41,.19,.013,.030],[-.28,.22,.024,.047],[.26,.216,.024,.047],[.47,.151,-.071,-.025]],enemy?rivalTrim:signal,ivory,(i,j)=>i===0&&j===4);
+  surfaceDetails(lid,[stroke([[-.085,.03],[-.085,.20]],.062,whiteMark),stroke([[.045,.03],[.045,.20]],.062,whiteMark)],1,'hatch-identification');
   // Larger but still sparse recognition markings, a latch and hinge blocks.
   box(hatch,.115,.014,.12,trim,0,.054,-.13);
   for(const j of [-1,1])box(rack,.09,.055,.16,gun,j*.26,.37,-.47);
