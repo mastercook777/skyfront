@@ -1,13 +1,13 @@
-# Current handoff — v0.1.94
+# Current handoff — v0.1.95
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Producer closes independent flight-form art at v0.1.93 for this phase. Supplied AI-assisted mech refinement sheet; v0.1.94 translates its shoulder wing stencil/072 serial, armor seams, split gold chest intakes, shin vents, helmet crest and red sensor accent. Existing folded wings now use aircraft-like white/blue/red regions. Keep accepted joint proportions, rig, weapon mounts, animations and gameplay; no flight-model changes. Actual in-game visual review required. Supplied rear view does not establish full transform part mapping; no full transformation rebuild yet.
+Producer approves direction from four-view AI mech sheet: more heroic silhouette/stance, recognizable foldable wings. v0.1.95 reduces helmet scale, broadens chest/shoulder placement, narrows waist/pelvis armor, raises idle hip by .04 and reduces idle twist, opens chest and relaxes rifle carry at rest. Thinner tapered hinged wings stow on ground and open as transform advances; no full transform rewrite. Leg links, equipment anchors relative to their limbs, moving/attack pose logic, accepted flight form and balance preserved. Actual visual and animated clearance review pending.
 
 ## Accepted baselines
-- Flight: v0.1.89 outline and magazine location; v0.1.91 armor/livery; v0.1.92 surface seams and insignia; v0.1.93 canopy. Freeze for current phase.
-- Mech: retain accepted proportions, armed gait and melee; v0.1.85 footfalls accepted. Blade resonance family B/C retained; v0.1.86 quieter swing/contact mix.
-- Buildings: distinct functional silhouettes, no square common plinth. Prototype envelope not a permanent art constraint.
+- Flight v0.1.93 frozen for this phase; v0.1.94 mech surface details retained.
+- Mech armed gait and melee, v0.1.85 footfalls, B/C blade resonance and v0.1.86 mix retained.
+- Buildings: functional silhouettes, no square common plinth; prototype bounds provisional.
 
 ## Next spiral
-Review v0.1.94 at combat zoom and Lab angles; then complete Combat 2.4 B aircraft/mech component correspondence (folded wings, calf nacelles, cockpit/pack cues as appropriate), C semi-continuous transform, D synchronized audio/FX. Preserve responsiveness, weapon mounts and accepted gait. Return to battlefield replayability before deferred title/tutorial/build/sortie/BGM/character radio (PROTOTYPE.md).
+Review v0.1.95 at battle zoom and Lab front/three/side/rear, idle/walk/run/aim/melee and wing clearance. Complete 2.4 B aircraft-to-mech correspondence (especially canopy/pack/engine cues); C semi-continuous transform; D synced sound/FX. Do not change flight art without producer approval. Return to replayability before deferred title/tutorial/build/sortie/BGM/character radio (PROTOTYPE.md).

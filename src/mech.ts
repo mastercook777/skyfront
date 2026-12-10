@@ -68,7 +68,7 @@ function serialStrokes(text:string,x:number,y:number,color:number){
 }
 function headRig(body:T.Group,team:T.Material,eye:T.Material){
  cylinder(body,.15,.28,steel,0,1.37,.01);
- const head=pivot(body,0,1.57,.015);head.scale.set(.80,.96,.86);
+ const head=pivot(body,0,1.57,.015);head.scale.set(.75,.93,.82);
  // Dark neck/inner frame, continuous ivory shell and swept team-color crown.
  // One watertight helmet shell; integrated crown color eliminates intersections with the ivory under-shell.
  const helmet=contour(head,[[-.22,.17,.20,-.04],[-.08,.26,.27,-.05],[.16,.32,.30,-.065],[.24,.346,.32,-.025],[.39,.355,.34,-.025],[.54,.25,.26,-.055],[.61,.11,.15,-.09]],ivory,team,(x,z,y)=>y>.20,0,0,0,true);
@@ -154,17 +154,17 @@ export function createMech(enemy=false){
  const team=enemy?orange:blue,eye=enemy?orangeEye:blueEye,signal=enemy?rivalTrim:red;
  const root=new T.Group(),pelvis=pivot(root,0,LEG_UPPER+LEG_LOWER+ .185,0),body=pivot(pelvis);
  // Compact pelvis with actual hip-joint separation, articulated skirt plates.
- contour(pelvis,[[-.22,.30,.30,0],[-.04,.48,.36,0],[.16,.41,.32,0]],dark);
+ contour(pelvis,[[-.22,.29,.29,0],[-.04,.45,.35,0],[.16,.39,.30,0]],dark);
  contour(pelvis,[[-.25,.115,.09,.29],[-.13,.16,.12,.32],[.09,.21,.13,.30],[.18,.18,.10,.27]],ivory,signal,(x,z,y)=>z>.7&&y>.05,0,0,0,true);
  for(const s of [-1,1]){
   const skirt=contour(pelvis,[[-.20,.13,.13,.01],[-.04,.19,.16,.01],[.18,.155,.12,-.03]],ivory,team,(x,z)=>s*x>.8,s*.39,-.015,.22);
   skirt.rotation.z=s*.13;
  }
  // Narrow abdominal column, distinct collar, and a single coherent thorax shell.
- contour(body,[[.03,.31,.29,0],[.18,.34,.32,.01],[.36,.32,.31,0],[.43,.35,.33,-.01]],innerFrame);
- contour(body,[[.085,.22,.09,.275],[.20,.28,.11,.285],[.36,.26,.09,.275]],ivory);
+ contour(body,[[.03,.28,.29,0],[.18,.30,.30,.01],[.36,.29,.30,0],[.43,.34,.33,-.01]],innerFrame);
+ contour(body,[[.085,.20,.09,.275],[.20,.25,.11,.285],[.36,.24,.09,.275]],ivory);
  // Broad planar chest with chamfered shoulders and distinct collar, rather than a rounded barrel.
- contour(body,[[.36,.32,.30,-.025],[.50,.48,.365,0],[.76,.60,.405,.018],[1.10,.62,.39,.005],[1.23,.52,.31,-.025],[1.30,.30,.25,-.045]],ivory,team,(x,z,y)=>y>1.10&&z>.4&&Math.abs(x)>.5,0,0,0,true);
+ contour(body,[[.36,.32,.30,-.025],[.50,.49,.365,0],[.76,.63,.405,.018],[1.10,.66,.39,.005],[1.23,.57,.31,-.025],[1.30,.32,.25,-.045]],ivory,team,(x,z,y)=>y>1.10&&z>.4&&Math.abs(x)>.5,0,0,0,true);
  contour(body,[[1.18,.24,.22,-.02],[1.30,.28,.25,-.035],[1.36,.19,.18,-.03]],innerFrame,innerFrame,()=>false,0,0,0,true);
  // One unified chest inlay with two intentional intake apertures. Flat planes
  // remain clear at phone zoom; no stacks of intersecting triangular overlays.
@@ -220,12 +220,12 @@ export function createMech(enemy=false){
  shell(foot,[[-.22,.29,.55,.18],[-.15,.31,.56,.18]],dark);
   contour(foot,[[-.09,.27,.40,.23],[.045,.26,.36,.22],[.17,.17,.22,.13]],ivory);
   b(foot,.17,.045,.06,team,0,-.035,.65);
-  const shoulder=pivot(body,s*.76,1.05,-.015);arms.push(shoulder);
+  const shoulder=pivot(body,s*.82,1.08,-.015);arms.push(shoulder);
   cylinder(shoulder,.23,.31,steel,s*.035,-.03,0).rotation.z=Math.PI/2;
   // Large, swept, coherent shoulder armor with integrated outer color cap.
   // Taller in the outer shoulder and tapered toward the arm, no floating decals.
   const pauldron=contour(shoulder,[[-.29,.20,.25,.02,s*.045],[-.15,.33,.34,.005,s*.085],[-.07,.36,.35,-.01,s*.10],[.22,.37,.33,-.05,s*.12],[.34,.30,.26,-.09,s*.13],[.40,.24,.22,-.10,s*.14]],ivory,team,(x,z,y)=>s*x>.55?(y>-.15&&y<-.07?2:y>-.07?1:0):(!enemy&&s<0&&z>.8&&y>-.15&&y<.22?1:0),0,0,0,true,signal);
-  pauldron.rotation.z=-s*.13;
+  pauldron.rotation.z=-s*.075;
   if(s<0&&!enemy){const ink=0xe7eff2;armorDetails(pauldron,[armorLine([[-.10,.12],[-.10,-.055]],.033,ink),armorLine([[-.27,.12],[-.18,.055],[-.10,.018],[-.02,.055],[.07,.12]],.034,ink),armorLine([[-.27,.045],[-.18,-.015],[-.10,-.04],[-.02,-.015],[.07,.045]],.023,ink)],'shoulder-wing-insignia');}
   else armorDetails(pauldron,[...serialStrokes('072',s*.10-.125,.035,enemy?0x81503b:0x205dab),armorLine([[s*.10-.11,-.10],[s*.10+.09,-.10]])],'shoulder-serial-and-seam');
   shell(shoulder,[[-.79,.19,.21,0],[-.29,.23,.24,0]],ivory,s*.09,0,0);
@@ -237,9 +237,11 @@ export function createMech(enemy=false){
  const cuff=contour(elbow,[[-.73,.185,.195,.01],[-.68,.195,.205,.01]],signal,signal,()=>false,0,0,0,true);
   shell(elbow,[[-.64,.035,.13,0],[-.37,.068,.18,-.01],[-.18,.045,.11,0]],steel,s*.235,0,-.025);
   const wrist=pivot(elbow,0,-.81,0);hands.push(handRig(wrist,s));
-  const wing=pivot(body,s*.57,1.10,-.50);wings.push(wing);
-  const foldedWing=contour(wing,[[-.76,.19,.23,-.03],[-.06,.23,.40,-.09],[.30,.15,.28,-.12],[.47,.13,.24,-.13]],ivory,team,(x,z,y)=>y>.30?2:s*x>.55||z<-.65?1:0,s*.19,0,0,true,signal);foldedWing.name='folded-flight-wing';
-  armorDetails(foldedWing,[armorLine([[-.08,-.52],[-.08,-.17],[.05,.02]],.014)],'folded-wing-seam');
+  const wing=pivot(body,s*.64,1.16,-.76);wings.push(wing);
+  // Thin tapered flight surface, with its hinge at the upper backpack.
+  const foldedWing=contour(wing,[[-.90,.085,.040,-.045,s*.15],[-.74,.145,.055,-.035,s*.12],[-.34,.235,.083,-.015,s*.055],[.06,.275,.10,.0,0],[.28,.185,.085,.015,-s*.03]],ivory,team,(x,z,y)=>y<-.74?2:s*x>.55||z<-.65?1:0,s*.16,0,0,true,signal);foldedWing.name='folded-flight-wing';
+  armorDetails(foldedWing,[armorLine([[-s*.05,-.58],[-s*.10,-.18],[s*.05,.02]],.014)],'folded-wing-seam');
+  const hinge=cylinder(wing,.105,.18,steel,0,.11,.015);hinge.rotation.z=Math.PI/2;hinge.name='flight-wing-hinge';
   const engine=shell(body,[[-.05,.27,.29,0],[.34,.30,.32,0],[1.14,.25,.29,0]],dark,s*.46,.16,-.58);
   const exhaust=cylinder(body,.23,.16,steel,s*.46,.13,-.58);b(body,.26,.05,.26,eye,s*.46,.025,-.58);
   const rearPort=pivot(body,s*.46,.36,-.91);rearPort.rotation.x=-Math.PI*.12;
@@ -312,13 +314,17 @@ export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:numb
   m.arms[i].rotation.set(a.pitch,a.yaw,a.roll);m.elbows[i].rotation.set(a.elbow,0,0);// Natural fists: thumb forward, knuckles out, palms toward the thighs.
   // Knuckles face forward/outward diagonally, not straight away from the body.
   m.hands[i].rotation.set(a.wrist,s*.40*(1-fold),0);
-  m.wings[i].rotation.set(fold*.65+run*.14,0,-s*(.40+fold*.58+run*.10));
+  m.wings[i].rotation.set(fold*.65+run*.07,0,s*(.10+fold*.78+run*.04));
   // Ordinary ground locomotion is entirely leg-driven. Reserved hardware for a future explicit Booster action; never infer thrust from stick magnitude or run speed.
   m.runJets[i].visible=false;m.legJets[i].visible=false;
  }
  m.extraBarrel.visible=twin;m.recoil=0;
  // Low-ready rifle: stable carrying arm, loose offhand, independent leg gait.
- if(m.equipment.ready('rifle')){const carry=rifleCarryPose(phase,stride);m.arms[1].rotation.set(carry.pitch,carry.yaw,carry.roll);m.elbows[1].rotation.set(carry.elbow,0,0);m.hands[1].rotation.set(carry.wrist,0,0);}
+ if(m.equipment.ready('rifle')){const carry=rifleCarryPose(phase,stride);m.arms[1].rotation.set(carry.pitch,carry.yaw,carry.roll);m.elbows[1].rotation.set(carry.elbow,0,0);m.hands[1].rotation.set(carry.wrist,0,0);
+  // Heroic relaxed low-ready at rest, blended away before walking/aiming.
+  const proud=pose.idle*(1-fold)*(1-m.aimBlend);
+  m.arms[1].rotation.x+=.10*proud;m.arms[1].rotation.z+=.025*proud;m.elbows[1].rotation.x+=.12*proud;
+  m.arms[0].rotation.x+=.065*proud;m.arms[0].rotation.z-=.020*proud;m.elbows[0].rotation.x+=.06*proud;}
  // Saber guard remains after the last strike, an open one-handed forward/downward blade.
  const saberPose=m.equipment.ready('saber')?(attack?slashPose(melee,stride,phase):saberGuardPose(stride,phase)):null;
  if(m.equipment.next){const t=m.equipment.progress,stow=t<.5;const back=m.equipment.next==='saber'?stow:!stow;const envelope=Math.sin(Math.PI*(stow?t*2:(t-.5)*2));m.arms[1].rotation.set(back?.34+.22*envelope:-.65-.35*envelope,back?.32:-.68*envelope,.26+.16*envelope);m.elbows[1].rotation.x=-.70-.25*envelope;m.hands[1].rotation.set(0,0,0);m.arms[0].rotation.set(-.30-.35*envelope,.16,-.27);m.elbows[0].rotation.x=-.55;m.body.rotation.y+=(back?-.16:.15)*envelope;}

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.95 — Vanguard Heroic Stance
+- Producer approves heroic proportion/pose direction from four-view concept: reduce helmet visual scale, widen upper torso/shoulder placement and narrow abdomen/pelvis armor; taller quiet idle with less hip/chest twist and more relaxed low-ready rifle, blend back into established moving/attack poses. Replace thick backpack wing shapes with thinner tapered articulated flight surfaces, red tips and hinge; close during ground stance, unfold during transition. Preserve leg links, equipment, combat/flight rules and aircraft. Test actual rig idle, hinge and pose transitions.
+
 ## v0.1.94 — Vanguard Mech Surface
 - Producer closes flight art at v0.1.93 and supplies humanoid refinement reference. Preserve mech joint proportions, weapon mounts and motion; add projected shoulder wing stencil/072 serial, armor seams on thighs/shins/forearms, restrained helmet crest and red sensor accents, split gold chest intake vanes and shin vents. Refine existing folded wing surfaces in matching aircraft livery. No aircraft, gameplay, audio or transform timing changes.
 

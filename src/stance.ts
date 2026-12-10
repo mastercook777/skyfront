@@ -8,15 +8,15 @@ export function stancePose(phase:number,stride:number,run:number,fold=0){
  const sway=Math.sin(phase-.18)*motion,twist=Math.cos(phase-.24)*motion;
  return {
   motion,idle,
-  hipX:(-.045*idle+.085*sway)*active,
-  hipYAdjustment:(-.035*idle+.025*Math.cos(phase*2-.2)*motion)*active,
-  hipYaw:(-.085*idle+.08*twist)*active,
-  hipRoll:(.025*idle+.035*sway)*active,
-  chestPitch:mix(-.045,.09+.17*run,motion)+fold*.35,
-  chestYaw:(.13*idle-.14*twist)*active,
-  chestRoll:(-.045*idle-.065*sway)*active,
-  headPitch:(-.035-.075*stride-.14*run)*active,
-  headYaw:(-.035*idle+.025*twist)*active,
+  hipX:(-.018*idle+.085*sway)*active,
+  hipYAdjustment:(.005*idle+.025*Math.cos(phase*2-.2)*motion)*active,
+  hipYaw:(-.040*idle+.08*twist)*active,
+  hipRoll:(.012*idle+.035*sway)*active,
+  chestPitch:mix(-.085,.09+.17*run,motion)+fold*.35,
+  chestYaw:(.065*idle-.14*twist)*active,
+  chestRoll:(-.018*idle-.065*sway)*active,
+  headPitch:(-.035+.050*idle-.075*stride-.14*run)*active,
+  headYaw:(-.015*idle+.025*twist)*active,
   legSpread:mix(.115,.032,motion)*active,
  };
 }

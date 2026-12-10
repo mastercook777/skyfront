@@ -45,3 +45,4 @@ describe('armed gait layering',()=>{
 });
 
 it('loads the blade until late windup, strikes at the existing damage instant and follows through',()=>{const a=slashPose(.235),b=slashPose(.23/.72),c=slashPose(.43);expect(a.bladeYaw).toBeLessThan(-1);expect(b.bladeYaw).toBe(0);expect(c.bladeYaw).toBeGreaterThan(1.4);expect(slashPose(.60).bladeYaw).toBeGreaterThan(.8);expect(slashPose(1)).toEqual(saberGuardPose());});
+it('holds a taller quieter idle without changing full-stride counter-rotation',()=>{const p=stancePose(0,0,0);expect(p.hipYAdjustment).toBeGreaterThanOrEqual(0);expect(Math.abs(p.hipRoll)).toBeLessThan(.02);expect(p.chestPitch).toBeLessThan(-.06);expect(Math.abs(p.chestYaw)).toBeLessThan(.1);const run=stancePose(1,1,1);expect(run.idle).toBe(0);expect(run.chestPitch).toBeCloseTo(.26);expect(run.hipYAdjustment).toBeCloseTo(.025*Math.cos(1.8));});
