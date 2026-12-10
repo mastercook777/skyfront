@@ -1,7 +1,9 @@
-# Current handoff — v0.1.88
+# Current handoff — v0.1.89
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
+v0.1.89: producer rejects v0.1.88 overlong nose and exposed top-wing missiles; VF-25 preferred design reference. Study fighter schematic/model and Super Pack hatch concept; original airframe redesign with shorter nose, balanced swept wings, blended shoulders, twin nacelles, closed conformal armored magazines. White/blue/red with yellow accents; rival orange. Named launch offsets match new mounts; gameplay, ground mech and audio unchanged. Visual approval pending; B/C/D blocked until flight silhouette passes. See vanguard-spec.md.
+
 v0.1.88 redesign after rejected v0.1.87: elongated fore/aft hull, reduced broad wing chord, lower canopy/fins, six visible stores in independent conformal racks. Remove legacy absolute size bounds; derive inspection framing from hull; align flight salvo side offset to racks while preserving gameplay. CI captures top/three/underside/rear; producer visual approval still required. Ground mech, audio, navigation and transform timings unchanged.
 
 Producer rejects v0.1.87 flight silhouette (chibi, short/needle nose, broad wings, absent signature missiles). New project-wide art rule: prototype dimensions and bounds are provisional; establish correct shape, adapt dependent systems/tests, preserve gameplay fairness and approved art. See art-direction.md and vanguard-spec.md; v0.1.87 vehicle.test.ts has old size bounds that must be revised with redesign. This is a docs-only update; no model/test changes yet.
@@ -19,4 +21,4 @@ v0.1.84: producer accepts v0.1.83 resonant slash direction, requests slightly lo
 Earlier sound iterations: see CHANGELOG and docs/beam-saber-sfx.md.
 
 ## Next spiral
-Redo Combat 2.4 A flight silhouette with elongated nose/forebody, slimmer wings, recognizable missile stores/bay and no legacy bounding-box constraint. Update relevant geometry tests, anchors and camera framing; review at match zoom and Lab angles. Only after producer approval move to 2.4 B/C/D, preserving accepted mech and responsive gameplay. Return to core battlefield replayability (AI counterplay, territory/logistics, tactical diversity, combat feel, readability/performance) before deferred experience work.
+Review v0.1.89 flight silhouette, nose/canopy ratio, shoulder magazine integration and livery; revise against reference if necessary, not legacy bounds. Update relevant geometry tests, anchors and camera framing; review at match zoom and Lab angles. Only after producer approval move to 2.4 B/C/D, preserving accepted mech and responsive gameplay. Return to core battlefield replayability (AI counterplay, territory/logistics, tactical diversity, combat feel, readability/performance) before deferred experience work.

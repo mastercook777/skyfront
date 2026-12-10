@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.89 — Vanguard Flight Redesign
+- Producer rejects overlong nose and exposed top-wing missile racks; study VF-25 fighter and Super Pack references, rebuild original balanced forward hull, blended shoulders, moderate swept wings and twin nacelles. Closed conformal shoulder magazines with named launch ports replace exposed stores. White/blue/red with small yellow accents, rival orange. Preserve flight rules, payload, mech and audio. Derive visual launch offsets and test anchors; review real canvas.
+
 ## v0.1.88 — Vanguard Interceptor
 - Redesign rejected toy-like airframe: longer forebody and rear hull, less needle-like nose, narrow swept wings, lower canopy and tail, six visible semi-exposed missile stores in independent wing-root racks. Align flight missile visual origin with magazines; unchanged lock, damage, cooldown, payload and flight rules. Derive Lab camera framing from hull, remove obsolete absolute size bounds; add actual aircraft capture angles and functional geometry tests. No humanoid, audio or full transform changes.
 
