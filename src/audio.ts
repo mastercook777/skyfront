@@ -7,11 +7,11 @@ type Layer={id:Sample;gain:number;rate:number;delay?:number;duration?:number;fad
 export const soundDesign:Record<Sound,readonly Layer[]>={
  // GunShotGverb is a complete recorded report, with body and natural reflection.
  bullet:[{id:'heavy',gain:.54,rate:1.19,duration:.74,fade:.16},{id:'rifle',gain:.14,rate:1.04,duration:.14}],
- heavyAutocannon:[{id:'heavy',gain:.88,rate:.94,duration:1.12,fade:.20},{id:'tank',gain:.19,rate:1.16,duration:.22,fade:.06}],
- armorPiercingAutocannon:[{id:'heavy',gain:.94,rate:.86,duration:1.24,fade:.22},{id:'tank',gain:.28,rate:1.05,duration:.30,fade:.08}],
+ heavyAutocannon:[{id:'heavy',gain:.88,rate:.94,duration:1.12,fade:.20},{id:'tank',gain:.19,rate:1.16,duration:.22,fade:.06},{id:'clank',gain:.075,rate:1.38,delay:.075,duration:.10,fade:.04}],
+ armorPiercingAutocannon:[{id:'heavy',gain:.94,rate:.86,duration:1.24,fade:.22},{id:'tank',gain:.28,rate:1.05,duration:.30,fade:.08},{id:'clank',gain:.085,rate:1.28,delay:.085,duration:.12,fade:.04}],
  pierce:[{id:'heavy',gain:.72,rate:1.02,duration:.94,fade:.18},{id:'tank',gain:.17,rate:1.22,duration:.22}],
- shell:[{id:'cannon',gain:.81,rate:.83,duration:1.28,fade:.24,cutoff:3200},{id:'tank',gain:.27,rate:.83,duration:.42,fade:.11,cutoff:2200},{id:'boom',gain:.30,rate:1.12,delay:.027,duration:.8,fade:.23,cutoff:1800}],
- artillery:[{id:'cannon',gain:.96,rate:.92,duration:1.3},{id:'boom',gain:.16,rate:1.3,delay:.07,duration:.65}],
+ shell:[{id:'cannon',gain:.81,rate:.83,duration:1.28,fade:.24,cutoff:3200},{id:'tank',gain:.27,rate:.83,duration:.42,fade:.11,cutoff:2200},{id:'boom',gain:.30,rate:1.12,delay:.027,duration:.8,fade:.23,cutoff:1800},{id:'clank',gain:.11,rate:.93,delay:.15,duration:.18,fade:.07}],
+ artillery:[{id:'cannon',gain:.96,rate:.92,duration:1.3},{id:'boom',gain:.16,rate:1.3,delay:.07,duration:.65},{id:'clank',gain:.12,rate:.78,delay:.22,duration:.22,fade:.08}],
  aa:[{id:'heavy',gain:.40,rate:1.34,duration:.52,fade:.12},{id:'rifle',gain:.17,rate:1.18,duration:.15}],
  missile:[{id:'rocket',gain:.7,rate:1.05,duration:.65},{id:'air',gain:.35,rate:1.0,duration:.55}],
  impact:[{id:'impact',gain:.27,rate:1.45,duration:.24}],
@@ -117,7 +117,7 @@ export class BattleAudio {
   const cap=preview||kind==='explosion'?36:kind.startsWith('transform')||kind==='land'?33:priority?30:24;if(this.active>=cap)return;
   const mix=spatialMix(d),pitch=.95+Math.random()*.10;
   for(const layer of soundDesign[kind]){
-   if(this.active>=cap)break;const buffer=this.samples.get(layer.id);if(!buffer)continue;
+   if(this.active>=cap)break;if(!preview&&layer.id==='clank'&&['heavyAutocannon','armorPiercingAutocannon','shell','artillery'].includes(kind)&&this.active>=18)continue;const buffer=this.samples.get(layer.id);if(!buffer)continue;
    const source=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();source.buffer=buffer;const rate=layer.rate*(kind.startsWith('transform')||preview?1:pitch);source.playbackRate.value=rate;
    const start=ctx.currentTime+(layer.delay??0),duration=Math.min(buffer.duration,layer.duration??buffer.duration)/rate;
    const amplitude=layer.gain*strength*mix.gain;gain.gain.setValueAtTime(amplitude,start);gain.gain.setValueAtTime(amplitude,start+Math.max(0,duration-(layer.fade??.025)));gain.gain.linearRampToValueAtTime(0,start+duration);

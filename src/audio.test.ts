@@ -8,3 +8,5 @@ describe('battle audio recipes',()=>{
 });
 
 it('has distinct short scan, lock and full electronic cues',()=>{expect(soundDesign.missileScan[0].rate).toBeLessThan(soundDesign.missileLock[0].rate);expect(soundDesign.missileFull).toHaveLength(2);});
+
+it('starts heavy reports immediately and adds a quiet mechanical recovery accent',()=>{for(const id of ['heavyAutocannon','armorPiercingAutocannon','shell','artillery'] as const){const layers=soundDesign[id];expect(layers[0].delay??0).toBe(0);const clank=layers.find(l=>l.id==='clank')!;expect(clank.delay).toBeGreaterThan(0);expect(clank.gain).toBeLessThan(.15);}expect(soundDesign.bullet.some(l=>l.id==='clank')).toBe(false);});

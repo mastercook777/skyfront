@@ -43,3 +43,5 @@ it('keeps both hands dynamic in actual held-weapon poses, with blade clearance a
   }
  }
 });
+
+it('uses actual shot events for hero recoil, decays to rest, clears on flight',()=>{const m=createMech();poseMech(m,0,0,1,0,-1,8,.24,false,1/60,m.equipment,null);expect(m.recoil).toBe(0);poseMech(m,0,0,1,0,-1,8,.24,false,1/60,m.equipment,'heavyAutocannon');expect(m.recoil).toBeGreaterThan(.08);const kick=m.recoil;poseMech(m,0,0,1,0,-1,8,.2,false,.04,m.equipment,null);expect(m.recoil).toBeLessThan(kick);poseMech(m,0,0,1,0,-1,8,0,false,.25,m.equipment,null);expect(m.recoil).toBe(0);poseMech(m,0,0,1,0,-1,8,.24,false,.016,m.equipment,'heavyAutocannon');poseMech(m,0,0,0,null,-1,8,0,false,.016,m.equipment,null);expect(m.recoil).toBe(0);});

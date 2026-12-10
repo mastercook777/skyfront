@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.75 — Weapon Weight & Sync
+- Complete Combat 2.2: player and rival rifle recoil now uses the actual fired weapon event rather than deriving a kick from the cooldown; weapon-specific recovery and existing aim/gait retained. Add quiet delayed mechanical accents to heavy reports using existing samples, skip optional accents under voice pressure. No new audio assets, no change to gameplay or missile HUD.
+
 ## v0.1.74 — Weapon Weight
 - Weapon-owned firing signatures for directional two-layer muzzle flashes, smoke, recoil travel and recovery. Artillery follows initial lob direction; no ballistic recoil or flame for repair/laser. Preserve existing particle cap and pooled meshes; new flash survives its first simulation update. Ground rigs recoil only the actual firing mount; hero rifle kick follows its equipped weapon. Existing firing event triggers existing audio, flash and tracer together. No damage, cadence, movement, lock or missile changes. Add signature, mount isolation, sound dispatch and lifecycle tests and browser cannon preview.
 

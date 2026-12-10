@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {militaryMaterial} from './render-style';
 import {legPose,hipHeight,gaitProfile,strideRatio,LEG_UPPER,LEG_LOWER} from './gait';
-import {fireSignatures} from './weapons';
+import {fireSignatures,recoilAmount,type WeaponId} from './weapons';
 import {stancePose,armPose,recoilPose,slashPose,saberGuardPose,riflePose,rifleCarryPose,rifleBlend,blendAngle,createArmedMotion,updateArmedMotion} from './stance';
 import {Equipment,weaponMountWeights} from './equipment';
 const mat=(color:number,metalness=.22,roughness=.55)=>militaryMaterial(color,metalness,roughness);
@@ -236,7 +236,7 @@ export function createMech(enemy=false){
  const gun=rifle(root,team,signal),muzzle=pivot(gun,0,RIFLE_MUZZLE,BORE_Z);
  const extraBarrel=pivot(gun,.25,0,BORE_Z);shell(extraBarrel,[[-1.75,.085,.085,0],[-1.5,.075,.08,0],[-.70,.11,.12,0]],steel);shell(extraBarrel,[[-1.84,.115,.115,0],[-1.67,.115,.115,0]],dark);const extraMuzzle=pivot(extraBarrel,0,RIFLE_MUZZLE,0);extraBarrel.visible=false;
  const {blade,beam}=makeSaber(root,team,signal,enemy),bladeTrail=makeBladeTrail(root,enemy);
- const m={root,pelvis,body,head,legs,knees,feet,arms,elbows,hands,wings,gun,blade,beam,bladeTrail,rifleHand,saberHand,rifleRack,saberRack,thighMounts,runJets,legJets,muzzle,extraMuzzle,extraBarrel,aimBlend:0,aimYaw:0,equipment:new Equipment(),recoil:0,motion:createArmedMotion()};
+ const m={root,pelvis,body,head,legs,knees,feet,arms,elbows,hands,wings,gun,blade,beam,bladeTrail,rifleHand,saberHand,rifleRack,saberRack,thighMounts,runJets,legJets,muzzle,extraMuzzle,extraBarrel,aimBlend:0,aimYaw:0,equipment:new Equipment(),recoil:0,shotAge:Infinity,shotWeapon:'heavyAutocannon' as WeaponId,motion:createArmedMotion()};
  syncWeapons(m);return m;
 }
 // The same meshes travel between mounts; neither weapon is duplicated or hidden.
@@ -266,13 +266,14 @@ function syncWeapons(m:ReturnType<typeof createMech>){
 }
 
 const motionForward=new T.Vector3();
-export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:number,transform:number,aim:number|null,melee=-1,maxSpeed=8,shotCooldown=0,twin=false,dt=1/60,equipment?:Equipment){
+export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:number,transform:number,aim:number|null,melee=-1,maxSpeed=8,shotCooldown=0,twin=false,dt=1/60,equipment?:Equipment,fired?:WeaponId|null){
  if(equipment)m.equipment=equipment;else{if(transform<.90)m.equipment.reset();else if(melee>=0){m.equipment.held='saber';m.equipment.next=null;}else if(aim!==null){m.equipment.held='rifle';m.equipment.next=null;}}
+ if(transform<.90||!m.equipment.ready('rifle'))m.shotAge=Infinity;else if(fired){m.shotAge=0;m.shotWeapon=fired;}else m.shotAge+=Math.max(0,dt);
  const stride=strideRatio(speed,maxSpeed),run=gaitProfile(stride).run,fold=1-transform;
  m.root.getWorldDirection(motionForward);const inertia=updateArmedMotion(m.motion,stride,Math.atan2(motionForward.x,motionForward.z),dt,transform>.90);
  const heading=aim===null?0:Math.atan2(Math.sin(aim),Math.cos(aim));
  const attack=melee>=0&&transform>.95,wantsAim=aim!==null&&!attack&&transform>.90&&m.equipment.ready('rifle');
- m.aimBlend=rifleBlend(m.aimBlend,wantsAim,!attack&&transform>.90&&m.equipment.ready('rifle'),shotCooldown>=.235,dt);
+ m.aimBlend=rifleBlend(m.aimBlend,wantsAim,!attack&&transform>.90&&m.equipment.ready('rifle'),fired===undefined?shotCooldown>=.235:!!fired,dt);
  if(wantsAim)m.aimYaw=heading;else if(m.aimBlend===0)m.aimYaw=0;
  const shoot=m.aimBlend>.065;
  const pose=stancePose(phase,stride,run,fold),hipY=hipHeight(stride,phase,fold)+pose.hipYAdjustment;
@@ -299,7 +300,7 @@ export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:numb
  const saberPose=m.equipment.ready('saber')?(attack?slashPose(melee,stride,phase):saberGuardPose(stride,phase)):null;
  if(m.equipment.next){const t=m.equipment.progress,stow=t<.5;const back=m.equipment.next==='saber'?stow:!stow;const envelope=Math.sin(Math.PI*(stow?t*2:(t-.5)*2));m.arms[1].rotation.set(back?.34+.22*envelope:-.65-.35*envelope,back?.32:-.68*envelope,.26+.16*envelope);m.elbows[1].rotation.x=-.70-.25*envelope;m.hands[1].rotation.set(0,0,0);m.arms[0].rotation.set(-.30-.35*envelope,.16,-.27);m.elbows[0].rotation.x=-.55;m.body.rotation.y+=(back?-.16:.15)*envelope;}
  if(shoot){
-  const kick=recoilPose(shotCooldown),signature=fireSignatures[m.equipment.rangedWeapon];
+  const signature=fireSignatures[fired===undefined?m.equipment.rangedWeapon:m.shotWeapon],kick=fired===undefined?recoilPose(shotCooldown):recoilAmount(signature,m.shotAge)/Math.max(.001,signature.kick);
   const w=m.aimBlend,mix=T.MathUtils.lerp;
   m.body.rotation.x=mix(m.body.rotation.x,.045+.12*stride-kick*signature.pitch+.035*inertia.accel,w);m.body.rotation.y-=.25*w;m.body.rotation.z-=.035*w;
   m.head.rotation.y=blendAngle(m.head.rotation.y,.25,w);m.head.rotation.x=mix(m.head.rotation.x,-.025,w);
