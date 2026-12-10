@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.93 — Vanguard Canopy Finish
+- Producer accepts v0.1.92 surface-detail direction; remove the fixed pale canopy reflection stroke visible as a white dash. Retain physical smoked glass, cockpit interior, dark frame and all approved airframe/livery details. Document AI-assisted screenshot refinement as a concept-reference workflow, not a replacement for procedural assets or real-game validation.
+
 ## v0.1.92 — Vanguard Surface Detail
 - Producer approves v0.1.91 direction and supplies close-up livery reference. Preserve silhouette and packs; add surface-conforming panel seams, white paired recognition marks, red swept wing stripes and sparse yellow service markings. Procedurally batch strokes per rigid surface; no texture dependency or per-frame geometry. Smoked translucent physical canopy with simple opaque cockpit insert and frame. No flight, weapon, audio or transformation rule changes.
 

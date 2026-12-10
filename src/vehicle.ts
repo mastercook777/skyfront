@@ -68,7 +68,8 @@ export function createAircraft(enemy=false){
  loft(cockpit,[[-.40,.21,.34,.39],[-.13,.27,.36,.43],[.46,.27,.34,.42],[1.06,.20,.28,.36],[1.44,.14,.23,.31]],recess);
  box(cockpit,.19,.15,.23,gun,0,.47,.10);box(cockpit,.26,.075,.15,dark,0,.38,.94);
  const glazing=loft(canopy,[[-.44,.23,.34,.39],[-.16,.33,.35,.57],[.45,.345,.34,.69],[1.02,.28,.28,.56],[1.47,.17,.23,.36]],glass);glazing.name='smoked-canopy-glass';glazing.castShadow=false;glazing.receiveShadow=false;
- surfaceDetails(glazing,[stroke([[-.18,.04],[.18,.04]],.026,0x243744),stroke([[-.15,.79],[.15,.79]],.022,0x243744),stroke([[-.14,.17],[-.14,.39],[-.12,.58]],.045,0x69859a)],1,'canopy-frame-and-reflection');
+ // Keep only structural frame markings; glass highlights must follow lighting, not a fixed painted dash.
+ surfaceDetails(glazing,[stroke([[-.18,.04],[.18,.04]],.026,0x243744),stroke([[-.15,.79],[.15,.79]],.022,0x243744)],1,'canopy-frame');
  loft(canopy,[[-.49,.25,.34,.40],[-.37,.27,.34,.46]],dark);
  loft(canopy,[[1.41,.19,.23,.38],[1.52,.15,.22,.32]],dark);
  for(const s of [-1,1]){
