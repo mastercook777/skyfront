@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {militaryMaterial} from './render-style';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {citySites,cityStyle,type Structure} from './city-layout';
 import {setCitySolid} from './map';
@@ -6,8 +7,8 @@ export {citySites} from './city-layout';
 export type DamageState='intact'|'damaged'|'critical'|'destroyed';
 export const stateFor=(hp:number,max:number):DamageState=>hp<=0?'destroyed':hp/max<=.3?'critical':hp/max<=.7?'damaged':'intact';
 export function inCity(x:number,z:number,padding=1){return citySites.some(s=>Math.abs(x-s.x)<s.w/2+padding&&Math.abs(z-s.z)<s.d/2+padding);}
-const mat=(color:number)=>new T.MeshStandardMaterial({color,roughness:.83});
-const wall=mat(0xc1c6b9),light=mat(0xd8d9ce),dark=mat(0x4d5b5d),roof=mat(0x758685),window=mat(0x355a63),steel=mat(0x909b96),burn=mat(0x4b4c48),rubble=mat(0x77756c),ground=mat(0x92968a);
+const mat=(color:number)=>militaryMaterial(color,.025,.86);
+const wall=mat(0xb4baaf),light=mat(0xc8c9bd),dark=mat(0x4d5b5d),roof=mat(0x68797a),window=mat(0x355a63),steel=mat(0x909b96),burn=mat(0x4b4c48),rubble=mat(0x77756c),ground=mat(0x92968a);
 const cube=new T.BoxGeometry(1,1,1);
 const brick=mat(0x9e8970),sand=mat(0xc8ba9d),cream=mat(0xd8d0b9),blueGlass=mat(0x466976),rust=mat(0x8b5f4b),asphalt=mat(0x646c69),concrete=mat(0xa9ada4),amber=mat(0xbca16b);
 function box(g:T.Group,m:T.Material,w:number,h:number,d:number,x:number,y:number,z:number){const o=new T.Mesh(cube,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
