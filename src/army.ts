@@ -4,7 +4,7 @@ import {DEFAULT_AIRLIFT_RESERVE,START_CREDITS,STOCK_LIMIT,ROLE_STOCK_LIMIT,incom
 import {groupGoal,groupSpeed,openingDelay} from './formation';
 import {defenseGoal,localHQRelief} from './tactical-airlift';
 import {hqFireFactor,terrainSpeed} from './warfield-layout';
-import {fronts,frontGoal,captureAdvance,openSpawn,coordinatedSiege} from './frontline';
+import {fronts,frontGoal,captureAdvance,openSpawn} from './frontline';
 import {createUnitModel,disposeUnit,unitMuzzle,updateUnitVisual,aimUnit} from './unit-art';
 import {createUnitHealth} from './unit-health';
 import type {Combat} from './combat';
@@ -99,7 +99,7 @@ export class Army {
   for(let i=0;i<this.productionBays;i++)this.autoOrder();
   for(const u of this.carried.values()){u.cd=Math.max(0,u.cd-dt);u.shieldTime=Math.max(0,u.shieldTime-dt);if(!u.shieldTime)u.shield=0;}
   this.dispatch(dt,territory,combat);
-  const lines=fronts(this.units,combat.enemies,territory.posts,1);const linked=territory.linked('blue');
+  const lines=fronts(this.units,combat.enemies,territory.posts,1);
   const hqRelief=match?defenseGoal(combat.enemies,combat.rival&&combat.rival.hp>0&&combat.rival.ground?combat.rival.root.position:null,-1):null;
   const repairOrders=match?territory.repairs.orders(this.units,'blue',territory.posts):undefined;
   for(const u of this.units){try{
@@ -108,17 +108,16 @@ export class Army {
    u.cd=Math.max(0,u.cd-dt);
    if(u.hp<=0)continue;
    const target=combat.nearest(p.x,p.z,u.card.range,u.card.id==='aa');
-   const hqFactor=hqFireFactor(Math.hypot(p.x-HQ_X,p.z),u.card.range,u.card.id==='artillery');
-   const focusHQ=!!match&&hqFactor>0&&coordinatedSiege(u,this.units,combat.enemies,linked,target?Math.hypot(target.root.position.x-p.x,target.root.position.z-p.z):Infinity);
    const line=lines.find(f=>f.lane===laneFor(u.lane))!;const repairOrder=repairOrders?.get(u);const order=localHQRelief(u,hqRelief,-1)&&hqRelief?{...hqRelief,guard:true,assault:false}:repairOrder?{...repairOrder,guard:true,assault:false}:frontGoal(u,line,1);u.assault=order.assault;let tx=order.x,tz=order.z;
    if(u.card.id==='repair'){
     const ally=this.units.filter(a=>a!==u&&a.hp>0&&a.fall===0&&!isAir(a.card.id)&&a.hp<a.card.hp&&Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<u.card.range).sort((a,b)=>a.hp/a.card.hp-b.hp/b.card.hp)[0];
     if(ally){const aim=ally.root.position.clone().add(new T.Vector3(0,1,0));aimUnit(u.root,aim);if(u.cd===0){ally.hp=Math.min(ally.card.hp,ally.hp+8);u.cd=u.card.interval;combat.fireWeapon(unitMuzzle(u.root,aim,u.card.weapon),aim,false,u.card.weapon);}continue;}
-   }else if(target&&!focusHQ){
+   }else if(target){
     const q=target.root.position;u.heading=Math.atan2(q.x-p.x,q.z-p.z);u.root.rotation.y=u.heading;const aim=q.clone().add(new T.Vector3(0,('hero' in target?!target.ground:isAir(target.card.id))?0:1,0));aimUnit(u.root,aim);
     if(u.cd===0){u.cd=u.card.interval/(aura&&Math.hypot(x-p.x,z-p.z)<12?1.15:1);combat.fireWeapon(unitMuzzle(u.root,aim,u.card.weapon),aim,false,u.card.weapon);combat.damageEnemy(target,aaDamage(u.card.damage,u.card.id,'hero' in target?!target.ground:isAir(target.card.id)));}
     if(!(repairOrder?Math.hypot(p.x-repairOrder.x,p.z-repairOrder.z)>1.2&&Math.hypot(q.x-p.x,q.z-p.z)>3.8:captureAdvance(u,line,Math.hypot(q.x-p.x,q.z-p.z))))continue;
    }
+   const hqFactor=hqFireFactor(Math.hypot(p.x-HQ_X,p.z),u.card.range,u.card.id==='artillery');
    if(match&&u.card.damage>0&&hqFactor>0){const aim=new T.Vector3(HQ_X,2,0);aimUnit(u.root,aim);if(u.cd===0){u.cd=u.card.interval;combat.fireWeapon(unitMuzzle(u.root,aim,u.card.weapon),aim,false,u.card.weapon);match.damage('orange',u.card.damage*hqFactor,'ground');}continue;}
    const formation=order.guard?order:groupGoal(u,this.units,1,tx,tz,order.assault,walkable);tx=formation.x;tz=formation.z;
    // Route west-bank units to a bridge before advancing east.

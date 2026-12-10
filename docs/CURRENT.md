@@ -1,10 +1,10 @@
-# Current handoff — v0.4.4
+# Current handoff — v0.4.5
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Contested Fronts: producer reports control too easy vs slow HQ conversion (6:26 win, 906/76 post-seconds, HQ 790/0). Local infantry guard retained with second core or threatened post, guard approach allowed, counterattack prioritizes weakest hostile post when losing two; unguarded threatened post infantry relief. Two mature links + screened local armor superiority enables tank HQ focus unless close threat. Shared both sides; no HP, damage, income, timer or control changes. CI and physical playtest pending.
+Rollback: producer rejected tank-specific siege and requested restoring v0.4.3 before analyzing airlift and formation cohesion. All gameplay, tests and modules restored from v0.4.3; version and changelog only differ. No gameplay buffs. Historical AIRLIFT SUPPORT counts actual paid dispatches assigned to an active airlift plan, not arrivals or causal impact. Next evaluate signal persistence, formation arrivals, escort asymmetry and card-independent capabilities. Verify CI/Pages.
 
-Previous: Breakthrough: producer won with 700/223 post-seconds, 228/0 HQ damage (91 helicopter, 137 ground), but no HQ destruction. Mirrored local ground HQ relief, identical ground turret targeting and reduced defense envelope 15m/8/1s, distinct assault approaches and retained committed assault. Air units no longer generate ground pressure. Existing economy, cards, flight gun, air HQ defense, timer unchanged. Test and verify via CI; human playtest pending.
+Baseline: Breakthrough: producer won with 700/223 post-seconds, 228/0 HQ damage (91 helicopter, 137 ground), but no HQ destruction. Mirrored local ground HQ relief, identical ground turret targeting and reduced defense envelope 15m/8/1s, distinct assault approaches and retained committed assault. Air units no longer generate ground pressure. Existing economy, cards, flight gun, air HQ defense, timer unchanged. Test and verify via CI; human playtest pending.
 
 Previous: Pursuit Assist: producer reports intermittent pursuit cannon and HQ damage 141/433 despite similar army/control stats. Both heroes now acquire within 14m/150°, retain living target within 16m/176°, never rear fire; update tracking during cooldown. Damage/cadence unchanged. Result reports actual HQ damage by hero, ground and helicopter for both sides. No score or army balance changes pending diagnostic playtest.
 
@@ -14,4 +14,4 @@ Previous: Air Siege & Readability: producer found helicopters stranded at fixed 
 v0.3.1 action-led dispatch and airlift support; no manual lane buttons. Vanguard flight/stance/rig, Enhanced transform audio, armed gait/melee and B/C blade resonance retained.
 
 ## Next spiral
-Validate air-vs-ground readability, airlift pressure, relative AA strength and opening economy. Add rocket infantry (65 credits), then heavy tank (180 credits); maintain five slots. Second map/mech after combat validation. Deferred production title/tutorial/build/sortie/BGM/character radio remain gated.
+Prioritize airlift-driven reinforcement cohesion and investigate rival escort vs player dispersal; verify with outcome/arrival metrics before balance changes. Validate air-vs-ground readability, relative AA strength and opening economy. Add rocket infantry (65 credits), then heavy tank (180 credits); maintain five slots. Second map/mech after combat validation. Deferred production title/tutorial/build/sortie/BGM/character radio remain gated.

@@ -3,7 +3,7 @@ import * as T from 'three';
 import {defenseGoal,localHQRelief} from './tactical-airlift';
 import {groupGoal,groupSpeed,openingDelay} from './formation';
 import {hqFireFactor,terrainSpeed,HQ_GROUND_DEFENSE} from './warfield-layout';
-import {fronts,frontGoal,captureAdvance,coordinatedSiege} from './frontline';
+import {fronts,frontGoal,captureAdvance} from './frontline';
 import {BattleFX,type Weapon} from './fx';
 import type {Sound} from './audio';
 import {selectWeapon,weaponPresentation,type WeaponId} from './weapons';
@@ -102,7 +102,7 @@ export class Combat {
   if(target&&this.cd===0&&!meleeBusy&&this.equipment.ready('rifle')&&!close){this.cd=.24;const p=target.root.position.clone().add(new T.Vector3(0,1,0));const angle=Math.atan2(p.x-x,p.z-z),dx=Math.cos(angle)*.95,dz=-Math.sin(angle)*.95,penetrate=pierce&&'card' in target&&target.card.id==='tank',power=damage*(penetrate?1.3:1);this.heroAim=p;this.heroShots.push({target:p,weapon:selectWeapon(this.equipment.rangedWeapon,penetrate),secondary:false});this.damageEnemy(target,power);if(twin){this.heroShots.push({target:p,weapon:selectWeapon(this.equipment.rangedWeapon,penetrate),secondary:true});this.damageEnemy(target,power*.6);}}
   if(!meleeBusy&&!target&&hq&&match&&this.cd===0&&this.equipment.ready('rifle')){this.cd=.24;this.heroAim=new T.Vector3(HQ_X,2,0);this.heroShots.push({target:this.heroAim,weapon:this.equipment.rangedWeapon,secondary:false});match.damage('orange',damage*(twin?1.6:1)*.65,'hero');}
   if(training){for(const e of this.enemies){updateUnitVisual(e.root,dt,e.fall===0);}this.fx.update(dt);return target&&target.hp>0?target:null;}
-  const lines=fronts(this.enemies,friends,territory?.posts??[],-1);const linked=territory?.linked('orange')??0;
+  const lines=fronts(this.enemies,friends,territory?.posts??[],-1);
   const hqRelief=match?defenseGoal(friends,ground&&this.hp>0?{x,z}:null):null;
   const repairOrders=match&&territory?territory.repairs.orders(this.enemies,'orange',territory.posts):undefined;
   for(const e of this.enemies){try{
@@ -114,7 +114,7 @@ export class Combat {
    let victim:Soldier|undefined;let closest=canHitHero&&this.hp>0?d:Infinity;
    let rank=closest<range?closest+(e.card.id==='aa'&&ground?range:0):Infinity;
    for(const a of friends){if(a.hp<=0||a.fall>0||a.carried||isAir(a.card.id)&&e.card.id!=='aa')continue;const dist=Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z),score=dist+(e.card.id==='aa'&&!isAir(a.card.id)?range:0);if(dist<range&&score<rank){rank=score;closest=dist;victim=a;}}
-   const hqFactor=hqFireFactor(Math.hypot(p.x+HQ_X,p.z),range,e.card.id==='artillery');const baseTarget=!!match&&e.card.damage>0&&hqFactor>0&&(closest>=range||coordinatedSiege(e,this.enemies,friends,linked,closest));const engaging=e.card.damage>0&&(closest<range||baseTarget),aimX=baseTarget?-HQ_X:victim?victim.root.position.x:x,aimZ=baseTarget?0:victim?victim.root.position.z:z;
+   const hqFactor=hqFireFactor(Math.hypot(p.x+HQ_X,p.z),range,e.card.id==='artillery');const baseTarget=!!match&&e.card.damage>0&&hqFactor>0&&closest>=range;const engaging=e.card.damage>0&&(closest<range||baseTarget),aimX=baseTarget?-HQ_X:victim?victim.root.position.x:x,aimZ=baseTarget?0:victim?victim.root.position.z:z;
    const movingCapture=engaging&&!baseTarget&&(repairOrder?Math.hypot(p.x-repairOrder.x,p.z-repairOrder.z)>1.2&&closest>3.8:captureAdvance(e,line,closest));const canMove=!engaging||movingCapture;
    const formation=order.guard?order:groupGoal(e,this.enemies,-1,e.homeX,e.homeZ,order.assault,walkable);
    const goal=!canMove?null:waypoint(e.nav,p.x,p.z,formation.x,formation.z,dt);const dx=(goal?.x??p.x)-p.x,dz=(goal?.z??p.z)-p.z;let ax=0,az=0;

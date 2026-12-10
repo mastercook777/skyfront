@@ -1,6 +1,9 @@
 # Changelog
 
-## v0.4.4 — Contested Fronts
+## v0.4.5 — Breakthrough rollback baseline
+- Producer requests rollback of v0.4.4 before analyzing airlift and army cohesion. Restore the entire v0.4.3 gameplay tree, including original frontline, dispatch, territory and target selection. Preserve monotonic public version and historical changelog. No balance or telemetry changes. Next: evaluate observed airlift support, actual reinforcement arrival and sustained formation cohesion without requiring specific army cards.
+
+## v0.4.4 — Contested Fronts (withdrawn in v0.4.5)
 - Producer reports easy post control but slow HQ conversion (v0.4.3 6:26 win, 906/76 post-seconds, HQ 790/0). Keep one nearby infantry guard with a second core or when threatened; no distant/committed recall. Guards can finish their approach while firing. Prioritize counterattack on weakest enemy-held lane when losing two posts; exclude aircraft from counterattack strength, favor infantry relief of unguarded threatened posts. Tanks with two mature supply links and local combined-arms superiority can attack HQ despite distant defenders; close threats, insufficient support and lost links return to ordinary combat. No extra damage, income, HQ changes, or controls. Mirrored rules and regression tests; match balance pending playtest.
 
 ## v0.4.3 — Breakthrough

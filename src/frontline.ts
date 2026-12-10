@@ -20,9 +20,9 @@ export function fronts<T extends Unit>(own:readonly T[],opponents:readonly Unit[
   const hostile=near.map(u=>side*u.root.position.x).sort((a,b)=>a-b);
   const leader=forward[Math.min(1,forward.length-1)]?.root.position;const lead=leader?{x:leader.x,z:leader.z}:undefined;
   const owned=posts.find(p=>p.z===lane)?.owner===(side===1?'blue':'orange');
-  // Keep one local infantry guard with a second core unit, or when the post is threatened.
-  // Never recall a distant drop or a committed assault.
-  const guard=owned&&(local.filter(core).length>=2||near.some(u=>Math.abs(u.root.position.x)<12))?local.filter(u=>u.card.id==='infantry'&&!u.assault&&Math.hypot(u.root.position.x,u.root.position.z-lane)<11).sort((a,b)=>Math.hypot(a.root.position.x,a.root.position.z-lane)-Math.hypot(b.root.position.x,b.root.position.z-lane))[0]:undefined;
+  // Keep at most one infantry close to a secured post, and only while
+  // enough other frontline units remain to attack. Never recall a distant drop.
+  const guard=owned&&local.filter(core).length>=3?local.filter(u=>u.card.id==='infantry'&&Math.hypot(u.root.position.x,u.root.position.z-lane)<11).sort((a,b)=>Math.hypot(a.root.position.x,a.root.position.z-lane)-Math.hypot(b.root.position.x,b.root.position.z-lane))[0]:undefined;
   const contact=hostile.length?hostile[0]:Infinity;
   const pressure=near.filter(u=>side*u.root.position.x<10).length;
   const line=clamp(contact-5,-23,24);
@@ -56,7 +56,7 @@ export function frontGoal<T extends Unit>(unit:T,front:Front<T>,side:Side):{x:nu
 // Close threats or arrival inside the capture circle retain stationary combat.
 export function captureAdvance(unit:Unit,front:Front,enemyDistance:number){
  const p=unit.root.position,d=Math.hypot(p.x,p.z-front.lane);
- return unit.card.id==='infantry'&&(!front.owned||unit===front.guard)&&d>5.1&&d<12&&enemyDistance>3.8;
+ return unit.card.id==='infantry'&&!front.owned&&d>5.1&&d<12&&enemyDistance>3.8;
 }
 // Choose a nearby legal offset for reinforcement so repeated dispatch from
 // the same pad doesn't spawn identical overlapping roots.
@@ -69,15 +69,4 @@ export function openSpawn(point:Point,units:readonly Unit[],valid:(x:number,z:nu
 export function frontStatus(blue:readonly Unit[],orange:readonly Unit[],posts:readonly Post[]){
  const a=fronts(blue,orange,posts,1),b=fronts(orange,blue,posts,-1);
  return a.map((f,i)=>{const enemy=b[i];let contact:number|null=null,best=Infinity;for(const u of blue){if(!live(u)||Math.abs(u.root.position.z-f.lane)>10)continue;for(const v of orange){if(!live(v)||Math.abs(v.root.position.z-f.lane)>10)continue;const p=u.root.position,q=v.root.position,d=Math.hypot(p.x-q.x,p.z-q.z);if(d<Math.max(u.card.id==='repair'?0:u.card.range,v.card.id==='repair'?0:v.card.range)&&d<best){best=d;contact=(p.x+q.x)/2;}}}return {z:f.lane,blue:f.friendly,orange:enemy.friendly,contact,mode:f.mode};});
-}
-
- // Coordinated siege: screened armor can focus HQ instead of wasting every
- // shot on freshly spawned defenders. Requires real local superiority and
- // two uninterrupted supply links; close threats always take priority.
-export function coordinatedSiege(unit:Unit,own:readonly Unit[],opponents:readonly Unit[],linkedPosts:number,nearestThreat:number){
- if(unit.card.id!=='tank'||!live(unit)||linkedPosts<2||nearestThreat<=4.5)return false;
- const p=unit.root.position;
- const nearby=(u:Unit)=>live(u)&&u.card.id!=='repair'&&Math.hypot(u.root.position.x-p.x,u.root.position.z-p.z)<10;
- const allies=own.filter(nearby),enemies=opponents.filter(nearby);
- return allies.length>=3&&allies.filter(core).length>=2&&allies.length>enemies.length+1;
 }
