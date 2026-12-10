@@ -1,8 +1,8 @@
-# Current handoff — v0.2.2
+# Current handoff — v0.2.3
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Producer accepts v0.2.1 nose stow/canopy-aft visual and transformation; rejects segmented mechanical audio. Supplies reference clip for broad acoustic analysis (low-frequency body, dip/restart, rising mid/high resonance, compact decay). v0.2.2 adds three original continuous synthesized alternatives, Lab selector + test button, B default, legacy retained. One live cue per transform direction, accelerated playback for upgraded takeoff, spatial mixing retained. No original recording or sampled waveform in repo. A heavier, B balanced, C compact brighter; subjective comparison pending. No visual, gameplay or other sound changes.
+Producer rejects v0.2.2 oscillator-led transformation sound. Reanalyzed supplied reference: broad turbulent low-mid body, second engagement, late staggered rising resonances. v0.2.3 original D (1.02s default) and E (1.36s) use independent bandpass noise and short rising resonances, not sustained tonal motor oscillators. Lab previous A/B/C and legacy still available. One cue per transformation, spatial mix and fast takeoff playback retained. No reference audio or sampled waveform bundled. Subjective listening pending; no visual/gameplay changes.
 
 ## Accepted baselines
 - Flight v0.1.93; mech surface v0.1.94, stance v0.1.97, wing v0.1.98, hardware v0.1.99, semi-continuous transformation v0.2.0, nose stow v0.2.1 accepted.
@@ -10,4 +10,4 @@ Producer accepts v0.2.1 nose stow/canopy-aft visual and transformation; rejects 
 - Buildings functional silhouettes; prototype bounds provisional.
 
 ## Next spiral
-Producer auditions A/B/C in Lab and actual transformations. Once audio accepted, close Combat 2.4 chassis iteration and return to battlefield replayability before deferred title/tutorial/build/sortie/BGM/character radio.
+Producer auditions D/E. Once audio accepted, close Combat 2.4 chassis iteration and return to battlefield replayability before deferred title/tutorial/build/sortie/BGM/character radio.

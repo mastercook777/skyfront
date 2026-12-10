@@ -37,18 +37,21 @@ export function synthTransform(kind:MechanicalKind,rate:number){
 // of a producer-supplied reference: a low resonant body, a second movement
 // pulse, a brief upward metallic/electronic flourish and compact decay.
 // No reference recording, sampled waveform or extracted assets are used.
-export const resonantTransformKinds=['transformA','transformB','transformC'] as const;
+export const resonantTransformKinds=['transformA','transformB','transformC','transformD','transformE'] as const;
 export type ResonantTransformKind=typeof resonantTransformKinds[number];
-export type TransformSlot='legacy'|'A'|'B'|'C';
+export type TransformSlot='legacy'|'A'|'B'|'C'|'D'|'E';
 export const resonantTransformProfiles={
  transformA:{duration:.80,body:1.15,texture:1.0,rise:.55,base:154,brightness:.88,seed:0x19837},
  transformB:{duration:.82,body:1.00,texture:1.04,rise:1.0,base:178,brightness:1.0,seed:0x29643},
- transformC:{duration:.72,body:.80,texture:.90,rise:1.18,base:197,brightness:1.10,seed:0x39751}
+ transformC:{duration:.72,body:.80,texture:.90,rise:1.18,base:197,brightness:1.10,seed:0x39751},
+ transformD:{duration:1.02,body:1,texture:1,rise:1,base:178,brightness:1,seed:0x67ab1},
+ transformE:{duration:1.36,body:1,texture:1,rise:1,base:178,brightness:1,seed:0x67ab1}
 } as const;
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 const ease=(x:number)=>{x=clamp(x);return x*x*(3-2*x);};
 function envelope(t:number,points:readonly (readonly [number,number])[]){for(let i=1;i<points.length;i++)if(t<=points[i][0]){const [a,x]=points[i-1],[b,y]=points[i];return x+(y-x)*ease((t-a)/(b-a));}return points[points.length-1][1];}
 export function synthResonantTransform(kind:ResonantTransformKind,rate:number){
+ if(kind==='transformD'||kind==='transformE')return synthMechanicalMotion(kind,rate);
  const p=resonantTransformProfiles[kind],out=new Float32Array(Math.ceil(rate*p.duration));
  let seed:number=p.seed,lo=0,mid=0,hi=0,phase=0,phase2=0,peak=0;
  let r1=0,r2=0,r3=0,r4=0;
@@ -75,5 +78,69 @@ export function synthResonantTransform(kind:ResonantTransformKind,rate:number){
   out[i]=Math.tanh((drive*(body+grain)+electric+seat)*1.25)*edge;peak=Math.max(peak,Math.abs(out[i]));
  }
  if(peak>0){const gain=Math.min(4,.78/peak);for(let i=0;i<out.length;i++)out[i]*=gain;}
+ return out;
+}
+
+
+// Second study: actual reference has broad turbulent energy below 350 Hz,
+// a second friction burst and staggered ascending resonances, not a periodic
+// motor buzz. Construct independent stochastic carriers, with broad hand-
+// authored envelopes and fresh noise; do not embed the reference waveform,
+// spectrogram bins, phase, or samples. Two durations for actual playtesting.
+type BP={z1:number;z2:number;b0:number;a1:number;a2:number};
+function bp(rate:number,hz:number,q:number):BP{
+ const w=2*Math.PI*hz/rate,alpha=Math.sin(w)/(2*q),a0=1+alpha;
+ return {z1:0,z2:0,b0:alpha/a0,a1:-2*Math.cos(w)/a0,a2:(1-alpha)/a0};
+}
+function tune(s:BP,rate:number,hz:number,q:number){
+ const w=2*Math.PI*hz/rate,alpha=Math.sin(w)/(2*q),a0=1+alpha;
+ s.b0=alpha/a0;s.a1=-2*Math.cos(w)/a0;s.a2=(1-alpha)/a0;
+}
+function band(s:BP,x:number){
+ const y=s.b0*x+s.z1;s.z1=s.z2-s.a1*y;s.z2=-s.b0*x-s.a2*y;
+ // Constant peak-gain bandpass; compensate bandwidth for comparable noise RMS.
+ return y*Math.sqrt(3/Math.max(.00001,s.b0));
+}
+type Env=readonly (readonly [number,number])[];
+const motionBands:readonly {hz:number;q:number;env:Env}[]=[
+ {hz:115,q:1.05,env:[[0,0],[.09,.12],[.17,.44],[.25,.43],[.30,.19],[.34,.26],[.48,.53],[.62,.64],[.74,.38],[.84,.28],[.95,.09],[1,0]]},
+ {hz:235,q:1.0,env:[[0,0],[.08,.12],[.17,.43],[.24,.40],[.29,.13],[.34,.18],[.49,.42],[.61,.49],[.72,.32],[.83,.14],[1,0]]},
+ {hz:530,q:.85,env:[[0,0],[.10,.12],[.20,.09],[.29,.05],[.34,.20],[.51,.24],[.64,.22],[.76,.10],[.90,.03],[1,0]]},
+ {hz:1070,q:1.3,env:[[0,0],[.09,.065],[.19,.09],[.29,.045],[.34,.22],[.48,.25],[.64,.26],[.78,.16],[.88,.03],[1,0]]},
+ {hz:1740,q:1.65,env:[[0,0],[.095,.13],[.18,.22],[.26,.11],[.30,.055],[.34,.36],[.46,.22],[.60,.31],[.69,.37],[.78,.42],[.86,.14],[.96,.015],[1,0]]},
+ {hz:3000,q:2.3,env:[[0,0],[.10,.09],[.18,.15],[.28,.035],[.40,.035],[.63,.045],[.76,.11],[.84,.13],[.94,.02],[1,0]]}
+];
+export function synthMechanicalMotion(kind:'transformD'|'transformE',rate:number){
+ const p=resonantTransformProfiles[kind],out=new Float32Array(Math.ceil(rate*p.duration));
+ const bands=motionBands.map(x=>bp(rate,x.hz,x.q)),sweeps=Array.from({length:4},()=>bp(rate,900,12));
+ const phases=[0,1.1,2.3,3.2];let seed:number=p.seed,peak=0,flutter=0;
+ const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2147483648-1;};
+ for(let i=0;i<out.length;i++){
+  const t=i/rate,u=t/p.duration;
+  flutter+=(random()-flutter)*(1-Math.exp(-2*Math.PI*31/rate));
+  let body=0;
+  for(let k=0;k<bands.length;k++){
+   const def=motionBands[k];
+   body+=band(bands[k],random())*envelope(u,def.env);
+  }
+  let sweep=0;
+  // Short stacked resonances with staggered starts and unequal slopes.
+  // Noise-excited bands give a metallic slide instead of a musical note.
+  for(let j=0;j<4;j++){
+   const start=.64+j*.027,span=.15+j*.009,w=(u-start)/span;
+   if(w<0||w>1)continue;
+   const hz=(j%2===0?860:1140)+j*150+(1850+j*160)*Math.pow(w,1.52);
+   tune(sweeps[j],rate,hz,9+j*1.5);
+   phases[j]+=2*Math.PI*hz/rate;
+   const env=Math.sin(Math.PI*w)**1.5;
+   sweep+=env*(band(sweeps[j],random())*.15+Math.sin(phases[j]+flutter*2.1)*.105);
+  }
+  // A brief initial friction transient and a stronger second engagement
+  // emerge from the same filtered texture, not a separate metal impact.
+  const grit=(1+.18*flutter)*body+sweep;
+  const edge=Math.max(0,Math.min(1,t/.009,(out.length-1-i)/(rate*.035)));
+  out[i]=Math.tanh(grit*.89)*edge;peak=Math.max(peak,Math.abs(out[i]));
+ }
+ if(peak>0){const gain=.78/peak;for(let i=0;i<out.length;i++)out[i]*=gain;}
  return out;
 }

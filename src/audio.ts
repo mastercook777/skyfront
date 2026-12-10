@@ -61,6 +61,8 @@ export const soundDesign:Record<Sound,readonly Layer[]>={
  transformA:[{id:'transformA',gain:.32,rate:1,fade:.04,cutoff:6500}],
  transformB:[{id:'transformB',gain:.32,rate:1,fade:.04,cutoff:6500}],
  transformC:[{id:'transformC',gain:.32,rate:1,fade:.04,cutoff:6500}],
+ transformD:[{id:'transformD',gain:.37,rate:1,fade:.04,cutoff:4800}],
+ transformE:[{id:'transformE',gain:.37,rate:1,fade:.04,cutoff:4800}],
  land:[{id:'clank',gain:.45,rate:.82,duration:.27},{id:'impact',gain:.28,rate:.9,duration:.28}],
  deploy:[{id:'clank',gain:.38,rate:1.05,duration:.25},{id:'air',gain:.25,rate:1.1,duration:.24}],
  pulseLaser:[{id:'pulse',gain:.60,rate:1,duration:.44,fade:.10}],
@@ -135,7 +137,7 @@ export class BattleAudio {
  private ctx:AudioContext|null=null;private master:GainNode|null=null;private engineGain:GainNode|null=null;private engineCore:GainNode|null=null;private engineFilter:BiquadFilterNode|null=null;private engineSource:AudioBufferSourceNode|null=null;
  readonly bladeCandidates=new BladeCandidates<BladeCandidate>();
  private readonly builtInBlades=new BladeCandidates<BladeCandidate>();
- transformSlot:TransformSlot='B';
+ transformSlot:TransformSlot='D';
  constructor(){this.bladeCandidates.selected='B';}
  private activeBlade(kind:Sound){this.builtInBlades.selected=this.bladeCandidates.selected;return this.bladeCandidates.resolve(kind)??this.builtInBlades.resolve(kind);}
  bladeLabel(slot:BladeSlot,event:BladeEvent){return this.bladeCandidates.get(slot,event)?.name??beamProfiles[slot].label+' · built-in';}

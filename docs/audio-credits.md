@@ -43,3 +43,6 @@ Original procedural mechanical Foley in `src/transform-sfx.ts` (seeded filtered 
 
 ## v0.2.2 transformation candidates
 Three original continuous resonant one-shots generated in `src/transform-sfx.ts` using deterministic noise, independent oscillators, broad envelopes and moving resonant filters. Broad acoustic inspiration only; no source recording, extracted audio or samples redistributed. Previous mechanical cues retained for Lab comparison.
+
+## v0.2.3 mechanical motion
+D/E are original procedural noise-driven bandpass and resonance-sweep one-shots. Broad acoustic reference analysis only, no source recording or extracted samples redistributed.

@@ -48,3 +48,5 @@ Producer accepts v0.1.99 hardware. Combat 2.4 C (v0.2.0) replaces whole-root sca
 Producer accepts v0.2.0 transform; v0.2.1 retains original nose/canopy on central backpack (compact nose-down, canopy-aft). Shared shell follows backward flip and roll, no disappearance; no duplicate in torso. Four short procedural mechanical cues release/drive/shift/seat share form keyframes in both directions; upgraded takeoff accelerates playback. Actual fit and listening approval pending. Preserve all other accepted baseline art and gameplay.
 
 Producer accepts v0.2.1 visual nose stow, rejects segmented mechanical audio. v0.2.2 original continuous transform A/B/C candidates (B default; legacy selectable) emphasize sustained resonant body and late electronic flourish. Preserve pose, rig, timing, and all other audio; no reference clip bundled. Producer listening gate remains.
+
+Producer rejects v0.2.2 periodic motor audio. v0.2.3 D/E candidates replace oscillator-led body with stochastic filtered friction bands and staggered rising resonances, longer decay, D default. Keep previous sets as comparison; subjective acceptance pending. No model or motion change.

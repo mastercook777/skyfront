@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.2.3 — Mechanical Motion Audio
+- Producer rejects v0.2.2 oscillator-led audio. Reanalyze reference's broad low-band friction body, second engagement and staggered rising resonances. New original noise-driven candidates D (1.02s, default) and E (1.36s) replace periodic motor body with independently filtered stochastic bands and short noisy chirps; earlier sets remain selectable. No reference samples or spectral data bundled, no animation, gameplay or other audio changes. Listening gate remains.
+
 ## v0.2.2 — Resonant Transformation Audio
 - Producer accepts stowed nose/visual transform; rejects four separate mechanical cues. Analyze broad dynamics of producer-provided sound reference (low resonant body, second pulse, rising electronic flourish, tail). Add three original continuous synthesized candidates A/B/C to Battle Lab, B default, previous selectable. Live transform triggers one cue per direction, keeps upgraded takeoff playback scaling and spatial mixing. No source recording bundled, no animation/combat/other audio changes. Listening approval pending.
 
