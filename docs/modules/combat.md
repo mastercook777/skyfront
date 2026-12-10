@@ -18,3 +18,5 @@ Trajectory Identity (v0.1.31): weapon profile also owns motion, body, stylized p
 Airlift v0.1.34: F fires built-in missile in either form; G optional skill. Both heroes use independent reload and same passive upgrades. No target means no cooldown. Numbers provisional.
 
 Impact & Salvo (v0.1.66): finned guided missile meshes, pulsing exhaust, distance-spaced pooled soft smoke instead of rebuilt line geometry; longer direct streaks, normal-blend readable tracer cores, directional impact sparks. High aerial explosions omit ground ring/scorch; ground rings follow surface height. Hero bars show delayed lost-health chip. Preserve all damage, path/timing/lock and cooldown rules; existing cloud/particle caps, reset/disposal. Review motion on physical device before expanding effects.
+
+Missile Circus (v0.1.67): keep finned bodies/exhaust, combine soft-edged continuous expanding ribbon (48 concurrent, 80 points, 1.22s history, reusable GPU buffers) and sparse puffs. Visual weave only; original launch/impact timing and damage preserved. Playground salvo has no cooldown; match unchanged. Review phone-scale smoke and performance.

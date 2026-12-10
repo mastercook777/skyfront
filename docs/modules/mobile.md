@@ -22,3 +22,5 @@ Producer accepts v0.1.45 as current UI baseline. v0.1.46 only centers match stri
 Hero overhead health (v0.1.63): fixed logical-screen size, green player/red rival and level badge, continuous flight/mech anchor, low HP warning, hide dead/offscreen; retain corner HUD, remove old rival floating text. Pointer-transparent, works with virtual landscape.
 
 Flight presentation v0.1.64: last-two fixed 60Hz state interpolation for pilot visuals, camera and overhead HP anchor; reset on respawn/mode/orientation/pause. Simulation and weapons remain authoritative. FPS uses wall-clock time, hero HUD updates at 20Hz in frame loop. Producer reports flight judder seems gone in v0.1.64; retain interpolation baseline.
+
+Playground v0.1.67: repeated SALVO/F/right-click actions have no cooldown; show salvo count in practice notice. Match missile cooldown remains unchanged.

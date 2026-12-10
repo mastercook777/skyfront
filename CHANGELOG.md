@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.67 — Missile Circus
+- Retain finned missile bodies and exhaust; restore continuous soft-edged, expanding smoke ribbons with sparse soft puffs, lingering after impact. Reuse fixed-size dynamic buffers, cap concurrent ribbons and lock markers. Bounded visual-only lateral weave differentiates sibling paths without changing launch schedule, impact endpoint, damage or match cooldown. Remove Playground salvo cooldown for repeated testing; match rules unchanged. Add path, buffer reuse, cleanup and repeated-salvo regression checks.
+
 ## v0.1.66 — Impact & Salvo presentation
 - Finned guided missile bodies and pulsing exhaust; distance-spaced pooled smoke instead of per-frame line geometry recreation. Slightly longer direct tracers with distinct non-washed-out cores. Directional impact sparks, no ground shockwave/scorch for high aerial bursts, ground ring height follows bridge/terrain. Both hero health bars show a brief delayed damage chip. Preserve all missile path/time/lock/damage and combat rules; keep cloud/particle caps. Device readability and frame pacing require playtest.
 

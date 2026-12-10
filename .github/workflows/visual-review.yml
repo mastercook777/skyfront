@@ -2,7 +2,7 @@ name: Vanguard visual review
 on:
   push:
     branches: [main]
-    paths: ['src/mech.ts', 'src/main.ts', 'src/render-style.ts', 'src/sim.ts', 'src/sim.test.ts', 'src/facilities.test.ts', 'src/gait.ts', 'src/stance.ts', 'src/facilities.ts', 'src/unit-health.ts', 'src/hero-health.ts', 'src/hero-health.test.ts', 'src/city.test.ts', 'src/world.ts', 'src/warfield.ts', 'src/terrain-art.ts', 'src/road-network.ts', 'src/road-network.test.ts', 'src/awareness.ts', 'src/warfield-layout.ts', 'src/vegetation.ts', 'src/vegetation.test.ts', 'src/city.ts', 'src/city-layout.ts', 'src/map.ts', 'src/fx.ts', 'src/fx.test.ts', 'src/weapons.ts', 'src/hero-health.ts', 'src/army.ts', 'src/combat.ts', 'scripts/visual-review.mjs', 'scripts/warfield-review.mjs', 'scripts/result-review.mjs', 'scripts/mobile-hud-review.mjs', 'src/style.css', '.github/workflows/visual-review.yml']
+    paths: ['src/mech.ts', 'src/main.ts', 'src/render-style.ts', 'src/sim.ts', 'src/sim.test.ts', 'src/facilities.test.ts', 'src/gait.ts', 'src/stance.ts', 'src/facilities.ts', 'src/unit-health.ts', 'src/hero-health.ts', 'src/hero-health.test.ts', 'src/city.test.ts', 'src/world.ts', 'src/warfield.ts', 'src/terrain-art.ts', 'src/road-network.ts', 'src/road-network.test.ts', 'src/awareness.ts', 'src/warfield-layout.ts', 'src/vegetation.ts', 'src/vegetation.test.ts', 'src/city.ts', 'src/city-layout.ts', 'src/map.ts', 'src/fx.ts', 'src/missile-trail.ts', 'src/fx.test.ts', 'src/weapons.ts', 'src/hero-health.ts', 'src/army.ts', 'src/combat.ts', 'scripts/visual-review.mjs', 'scripts/warfield-review.mjs', 'scripts/result-review.mjs', 'scripts/mobile-hud-review.mjs', 'src/style.css', '.github/workflows/visual-review.yml']
   workflow_dispatch:
 permissions:
   contents: read
