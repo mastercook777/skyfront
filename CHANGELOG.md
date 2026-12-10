@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.71 — Lock reticle visibility
+- Move lock reticles to their own pointer-transparent layer; Playground intentionally hides legacy world labels, which hid the new reticles despite successful acquisition. Assert real desktop/mobile reticle visibility and cleanup. No lock timing or gameplay changes.
+
 ## v0.1.70 — Special Weapon / Hold to Lock
 - Shared special-weapon press/hold/release/cancel lifecycle with source ownership; Vanguard sequential .20s target acquisition within original range, partial release, invalid lock removal and no cooldown on empty release. Screen-space animated reticles, world range ring, live lock badge and electronic scan/lock/full cues. Touch, F and right mouse share the same lifecycle; canceled/blurred/reset inputs never fire. Playground no-CD remains; use TARGETS to restore cleared targets. Match cooldown, salvo profile, damage, AI and flight animation unchanged. Future sustained/charged weapons can implement the same interface; no new chassis yet.
 

@@ -308,3 +308,5 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102
 .missileLockReticle b{position:absolute;inset:7px;border:1px solid currentColor;clip-path:polygon(0 0,32% 0,32% 7%,68% 7%,68% 0,100% 0,100% 32%,93% 32%,93% 68%,100% 68%,100% 100%,68% 100%,68% 93%,32% 93%,32% 100%,0 100%,0 68%,7% 68%,7% 32%,0 32%);}
 .missileLockReticle span{position:absolute;top:100%;left:50%;transform:translateX(-50%);font:800 9px/1 system-ui;letter-spacing:.1em;background:#142930dc;padding:2px 3px;border-radius:2px}
 .missileLockReticle[data-locked=true]{color:#ffc27e}.missileLockReticle[data-locked=true] i{border:2px solid currentColor;transform:scale(.92)}.missileLockReticle[data-locked=true] b{border:2px solid currentColor;inset:0}
+
+#lockOverlay{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
