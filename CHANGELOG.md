@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.2.2 — Resonant Transformation Audio
+- Producer accepts stowed nose/visual transform; rejects four separate mechanical cues. Analyze broad dynamics of producer-provided sound reference (low resonant body, second pulse, rising electronic flourish, tail). Add three original continuous synthesized candidates A/B/C to Battle Lab, B default, previous selectable. Live transform triggers one cue per direction, keeps upgraded takeoff playback scaling and spatial mixing. No source recording bundled, no animation/combat/other audio changes. Listening approval pending.
+
 ## v0.2.1 — Nose Fold and Mechanical Audio
 - Producer approves v0.2.0 transform and requests nose stay visible, folded backward into the central backpack. Share original nose/canopy geometry, swing over the torso and roll to a compact nose-down, canopy-aft stowed pose between auxiliary ports. No vanishing nose or duplicate torso copy. Replace stacked generic transformation samples with four short original mechanical cues (release, gear, shift, seat), triggered from shared form keyframes in both directions and time-compressed for upgraded takeoff. Preserve endpoint flight art, stance, gameplay and accepted audio outside transformation. Verify geometry, directional timing and bounded audio; visual/audio review required.
 

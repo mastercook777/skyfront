@@ -2,10 +2,11 @@
 // No network request to third-party sites at runtime. See docs/audio-credits.md.
 import {synthBeam,beamProfiles} from './beam-saber';
 import {synthMechStep} from './mech-step';
-import {mechanicalKinds,synthTransform,type MechanicalKind} from './transform-sfx';
+import {mechanicalKinds,synthTransform,type MechanicalKind,resonantTransformKinds,synthResonantTransform,type ResonantTransformKind,type TransformSlot} from './transform-sfx';
+export type {TransformSlot} from './transform-sfx';
 import {transformStages,reverseTransformStages} from './transform-timing';
 export {transformStages} from './transform-timing';
-export type Sound='bullet'|'pierce'|'shell'|'artillery'|'aa'|'repair'|'impact'|'explosion'|'slash'|'saber'|'missile'|'transform'|'deploy'|'capture'|'land'|'heavyAutocannon'|'armorPiercingAutocannon'|'transformRelease'|'transformDrive'|'transformShift'|'transformLock'|'pulseLaser'|'missileScan'|'missileLock'|'missileFull'|'mechStep'|'mechStepHard';
+export type Sound='bullet'|'pierce'|'shell'|'artillery'|'aa'|'repair'|'impact'|'explosion'|'slash'|'saber'|'missile'|'transform'|'deploy'|'capture'|'land'|'heavyAutocannon'|'armorPiercingAutocannon'|'transformRelease'|'transformDrive'|'transformShift'|'transformLock'|'pulseLaser'|'missileScan'|'missileLock'|'missileFull'|'mechStep'|'mechStepHard'|ResonantTransformKind;
 type Point={x:number;z:number};
 export type BladeSlot='A'|'B'|'C';
 export type BladeEvent='slash'|'saber';
@@ -32,7 +33,7 @@ export function prepareBladeSample(input:Float32Array,rate:number){
  for(let i=0;i<out.length;i++)out[i]=input[start+i]*gain*Math.min(1,i/Math.max(1,rate*.003),(out.length-1-i)/Math.max(1,rate*.025));
  if(out.length<rate*.025)throw Error('Audio is too short');return out;
 }
-type Sample='rifle'|'tank'|'cannon'|'servo'|'clank'|'sweep'|'rocket'|'boom'|'impact'|'click'|'air'|'crack'|'heavy'|'slide'|'jetLoop'|'pulse'|'hudBeep'|'energySwing'|'energyContact'|'stepBody'|'stepHardBody'|MechanicalKind;
+type Sample='rifle'|'tank'|'cannon'|'servo'|'clank'|'sweep'|'rocket'|'boom'|'impact'|'click'|'air'|'crack'|'heavy'|'slide'|'jetLoop'|'pulse'|'hudBeep'|'energySwing'|'energyContact'|'stepBody'|'stepHardBody'|MechanicalKind|ResonantTransformKind;
 type Layer={id:Sample;gain:number;rate:number;delay?:number;duration?:number;fade?:number;cutoff?:number};
 export const soundDesign:Record<Sound,readonly Layer[]>={
  // GunShotGverb is a complete recorded report, with body and natural reflection.
@@ -57,6 +58,9 @@ export const soundDesign:Record<Sound,readonly Layer[]>={
  transformShift:[{id:'hingeShift',gain:.25,rate:1,fade:.035}],
  transformLock:[{id:'latchSeat',gain:.29,rate:1,fade:.035}],
  transform:[],
+ transformA:[{id:'transformA',gain:.32,rate:1,fade:.04,cutoff:6500}],
+ transformB:[{id:'transformB',gain:.32,rate:1,fade:.04,cutoff:6500}],
+ transformC:[{id:'transformC',gain:.32,rate:1,fade:.04,cutoff:6500}],
  land:[{id:'clank',gain:.45,rate:.82,duration:.27},{id:'impact',gain:.28,rate:.9,duration:.28}],
  deploy:[{id:'clank',gain:.38,rate:1.05,duration:.25},{id:'air',gain:.25,rate:1.1,duration:.24}],
  pulseLaser:[{id:'pulse',gain:.60,rate:1,duration:.44,fade:.10}],
@@ -68,6 +72,12 @@ export function transformationCues(previous:number,next:number){
  if(previous===next)return [];
  const a=next>previous?previous:1-previous,b=next>previous?next:1-next;
  return (next>previous?transformStages:reverseTransformStages).filter(s=>s.at===0?a<=.001&&b>a:a<s.at&&b>=s.at).map(s=>s.kind);
+}
+// Continuous alternatives trigger exactly once at the start of a direction.
+export function liveTransformationCues(previous:number,next:number,slot:TransformSlot):Sound[]{
+ if(slot==='legacy')return transformationCues(previous,next);
+ if(previous===next)return [];
+ return (next>previous?previous<=.001:previous>=.999)?[('transform'+slot) as ResonantTransformKind]:[];
 }
 export function spatialMix(distance:number){return {gain:1/(1+(distance/23)**1.6),cutoff:Math.min(18000,1300+15500/(1+distance/13))};}
 function makeNoise(ctx:AudioContext,seconds:number,kind:'air'|'click'|'crack'){
@@ -125,6 +135,7 @@ export class BattleAudio {
  private ctx:AudioContext|null=null;private master:GainNode|null=null;private engineGain:GainNode|null=null;private engineCore:GainNode|null=null;private engineFilter:BiquadFilterNode|null=null;private engineSource:AudioBufferSourceNode|null=null;
  readonly bladeCandidates=new BladeCandidates<BladeCandidate>();
  private readonly builtInBlades=new BladeCandidates<BladeCandidate>();
+ transformSlot:TransformSlot='B';
  constructor(){this.bladeCandidates.selected='B';}
  private activeBlade(kind:Sound){this.builtInBlades.selected=this.bladeCandidates.selected;return this.bladeCandidates.resolve(kind)??this.builtInBlades.resolve(kind);}
  bladeLabel(slot:BladeSlot,event:BladeEvent){return this.bladeCandidates.get(slot,event)?.name??beamProfiles[slot].label+' · built-in';}
@@ -136,6 +147,7 @@ export class BattleAudio {
   if(this.bank)return this.bank;
   this.samples.set('air',makeNoise(ctx,.65,'air'));this.samples.set('crack',makeNoise(ctx,.14,'crack'));this.samples.set('click',makeNoise(ctx,.08,'click'));const pulse=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.46),ctx.sampleRate),wave=pulse.getChannelData(0);let phase=0;for(let i=0;i<wave.length;i++){const t=i/ctx.sampleRate;phase+=2*Math.PI*(1550*Math.exp(-t*6)+180)/ctx.sampleRate;wave[i]=Math.min(1,t/.012)*Math.exp(-t*11)*(.62*Math.sin(phase)+.22*Math.sin(phase*1.51));}this.samples.set('pulse',pulse);for(const kind of ['hudBeep','energySwing','energyContact','stepBody'] as const){const data=synthCue(kind,ctx.sampleRate),b=ctx.createBuffer(1,data.length,ctx.sampleRate);b.getChannelData(0).set(data);this.samples.set(kind,b);}
   for(const kind of mechanicalKinds){const data=synthTransform(kind,ctx.sampleRate),buffer=ctx.createBuffer(1,data.length,ctx.sampleRate);buffer.getChannelData(0).set(data);this.samples.set(kind,buffer);}
+  for(const kind of resonantTransformKinds){const data=synthResonantTransform(kind,ctx.sampleRate),buffer=ctx.createBuffer(1,data.length,ctx.sampleRate);buffer.getChannelData(0).set(data);this.samples.set(kind,buffer);}
   const hardStep=synthMechStep(ctx.sampleRate,true),hardBuffer=ctx.createBuffer(1,hardStep.length,ctx.sampleRate);hardBuffer.getChannelData(0).set(hardStep);this.samples.set('stepHardBody',hardBuffer);
   for(const slot of ['A','B','C'] as const)for(const event of ['slash','saber'] as const){const data=synthBeam(slot,event,ctx.sampleRate),buffer=ctx.createBuffer(1,data.length,ctx.sampleRate);buffer.getChannelData(0).set(data);this.builtInBlades.set(slot,event,{name:beamProfiles[slot].label,buffer});}
   const jet=jetBed(ctx.sampleRate),jetBuffer=ctx.createBuffer(1,jet.length,ctx.sampleRate);jetBuffer.getChannelData(0).set(jet);this.startJet(ctx,jetBuffer);
@@ -195,7 +207,7 @@ export class BattleAudio {
  async preview(kind:Sound|'flight'){
   if(!await this.unlock()||!this.ctx)return false;const ctx=this.ctx;await this.load(ctx);
   if(kind==='flight'){if(!this.engineSource)return false;this.previewUntil=ctx.currentTime+3.2;this.flight(22,true);return true;}
-  this.previewUntil=0;this.auditionUntil=ctx.currentTime+1.7;this.emit(kind,0,0,1,true);return !!this.activeBlade(kind)||this.bankReady;
+  this.previewUntil=0;this.auditionUntil=ctx.currentTime+1.7;const actual=kind==='transform'&&this.transformSlot!=='legacy'?('transform'+this.transformSlot) as ResonantTransformKind:kind;this.emit(actual,0,0,1,true);return !!this.activeBlade(actual)||this.bankReady||resonantTransformKinds.includes(actual as ResonantTransformKind);
  }
  setEnabled(enabled:boolean){this.enabled=enabled;if(enabled)void this.unlock();this.master?.gain.setTargetAtTime(enabled?this.volume:0,this.ctx!.currentTime,.035);}
  setVolume(volume:number){this.volume=Math.max(0,Math.min(1,volume));this.master?.gain.setTargetAtTime(this.enabled?this.volume:0,this.ctx!.currentTime,.035);}
@@ -223,6 +235,7 @@ export class BattleAudio {
    this.active++;source.onended=()=>{this.active=Math.max(0,this.active-1);source.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect();};source.start(start,0,Math.min(buffer.duration,layer.duration??buffer.duration));
   }
  }
+ playTransformation(previous:number,next:number,p:Point,strength=1,playback=1){for(const cue of liveTransformationCues(previous,next,this.transformSlot))this.play(cue,p,strength,playback);}
  play(kind:Sound,p:Point,strength=1,playback=1){
   if(!this.running||!this.ctx)return;const dx=p.x-this.x,d=Math.hypot(dx,p.z-this.z);if(d>100)return;
   if(isCockpitCue(kind)){this.emit(kind,0,0,strength);return;}

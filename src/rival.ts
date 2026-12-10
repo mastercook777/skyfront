@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {hqFireFactor} from './warfield-layout';
 import {DEFAULT_AIRLIFT_RESERVE,START_CREDITS,STOCK_LIMIT,ROLE_STOCK_LIMIT,incomeFor,hqRepairZone,LOAD_SECONDS,tickProduction,balancedChoice,ROLE_WEIGHT} from './operations';
-import {battleAudio,transformationCues} from './audio';
+import {battleAudio} from './audio';
 import {selectWeapon} from './weapons';
 import {openSpawn} from './frontline';
 import {aircraft} from './world';
@@ -172,7 +172,7 @@ export class Rival{
    }
    }
   }
-  const prev=this.form;this.form=T.MathUtils.clamp(this.form+(this.ground?1:-1)*dt/(this.ground||!this.hero.has('takeoff')?.65:.4),0,1);for(const cue of transformationCues(prev,this.form))battleAudio.play(cue,p,.65,!this.ground&&this.hero.has('takeoff')?.65/.4:1);
+  const prev=this.form;this.form=T.MathUtils.clamp(this.form+(this.ground?1:-1)*dt/(this.ground||!this.hero.has('takeoff')?.65:.4),0,1);battleAudio.playTransformation(prev,this.form,p,.65,!this.ground&&this.hero.has('takeoff')?.65/.4:1);
   if(prev<1&&this.form===1)this.formHold=2.5;if(prev>0&&this.form===0)this.formHold=.8;
   if(prev<1&&this.form===1)combat.fx.landingDust(p.x,p.z);
   if(prev<1&&this.form===1&&this.hero.has('shock'))for(const t of targets)if(Math.hypot(t.x-p.x,t.z-p.z)<7)attack(t,18);

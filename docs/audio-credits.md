@@ -40,3 +40,6 @@ Mech footfalls in src/mech-step.ts are independently generated noise bands and o
 
 ## v0.2.1 transformation
 Original procedural mechanical Foley in `src/transform-sfx.ts` (seeded filtered noise, short resonant metal transients and gear teeth modulation), no new external audio. Four one-shots follow shared visual keyframes; older CC0/CC BY samples remain credited above for other cues.
+
+## v0.2.2 transformation candidates
+Three original continuous resonant one-shots generated in `src/transform-sfx.ts` using deterministic noise, independent oscillators, broad envelopes and moving resonant filters. Broad acoustic inspiration only; no source recording, extracted audio or samples redistributed. Previous mechanical cues retained for Lab comparison.
