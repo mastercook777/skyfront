@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.81 — Beam Saber Electric Edge
+- Producer finds v0.1.80 too muffled. A and C now use short decaying low onset, moving narrowband FM arc and brighter independent noise bands; B preserves the exact previous A for comparison. A default; no change to peak or combat mix, movement, visuals or rules. Adds comparative spectral tests. No source audio reused.
+
 ## v0.1.80 — Reference-informed Beam Saber
 - Analyze two producer-supplied reference recordings offline (broad frequency ranges and timing only), build three original procedural plasma sound pairs with resonant noise bands and independent envelopes. A default, B heavy, C fast bright; previous sound retained as original comparison. Local import overrides retained. No original reference audio committed or played. Contact variants are design extrapolations, not analyzed contact recordings. Add spectral evolution tests.
 
