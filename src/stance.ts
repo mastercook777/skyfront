@@ -58,9 +58,11 @@ export function slashPose(t:number,stride=0,phase=0){
  const guard=saberGuardPose(stride,phase);
  if(t<=0||t>=1)return guard;
  const keys=[{t:0,...guard},
- {t:.17,yaw:-.92,pitch:-.85,twist:-.48,elbow:-.86,roll:.41,bladeYaw:-1.36,bladeY:.35,hipShift:-.10,hipTwist:-.16,lean:-.10,offPitch:-.35,offRoll:-.43,offElbow:-.62},
+ {t:.17,yaw:-.92,pitch:-.85,twist:-.52,elbow:-.86,roll:.41,bladeYaw:-1.36,bladeY:.35,hipShift:-.12,hipTwist:-.21,lean:-.10,offPitch:-.35,offRoll:-.43,offElbow:-.62},
+ {t:.235,yaw:-.76,pitch:-.94,twist:-.39,elbow:-.70,roll:.38,bladeYaw:-1.12,bladeY:.23,hipShift:-.08,hipTwist:-.13,lean:-.05,offPitch:-.37,offRoll:-.43,offElbow:-.60},
  {t:.23/.72,yaw:.68,pitch:-1.18,twist:.36,elbow:-.12,roll:.30,bladeYaw:0,bladeY:-.18,hipShift:.10,hipTwist:.16,lean:.14,offPitch:-.40,offRoll:-.43,offElbow:-.55},
- {t:.49,yaw:1.12,pitch:-.78,twist:.47,elbow:-.29,roll:.48,bladeYaw:1.48,bladeY:-.36,hipShift:.14,hipTwist:.19,lean:.09,offPitch:-.22,offRoll:-.38,offElbow:-.49},
+ {t:.43,yaw:1.12,pitch:-.78,twist:.49,elbow:-.29,roll:.45,bladeYaw:1.48,bladeY:-.36,hipShift:.14,hipTwist:.21,lean:.09,offPitch:-.22,offRoll:-.38,offElbow:-.49},
+ {t:.60,yaw:.83,pitch:-.56,twist:.33,elbow:-.32,roll:.35,bladeYaw:1.12,bladeY:-.51,hipShift:.085,hipTwist:.13,lean:.045,offPitch:-.17,offRoll:-.31,offElbow:-.40},
  {t:1,...guard}];
  t=clamp(t);let i=1;while(i<keys.length-1&&t>keys[i].t)i++;
  const a=keys[i-1],b=keys[i],u=smooth((t-a.t)/(b.t-a.t));const out={...guard};for(const k of Object.keys(guard) as (keyof typeof guard)[])out[k]=mix(a[k],b[k],u);return out;

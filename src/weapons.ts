@@ -7,8 +7,8 @@ export type Trajectory={motion:'direct'|'shallow'|'lob'|'beam'|'link';body:'trac
 type WeaponProfile={family:'ballistic'|'energy'|'utility';visual:Weapon;sound:Sound;label:string;trajectory:Trajectory;previewOnly?:boolean};
 export const weapons:Record<WeaponId,WeaponProfile>={
  serviceRifle:{family:'ballistic',visual:'bullet',sound:'bullet',label:'Service rifle',trajectory:{motion:'direct',body:'tracer',pace:90,minTime:.08,lift:0,maxLift:0,trail:'streak',trailTime:.044,trailWidth:.079,size:.68,glow:0xffe6a4}},
- heavyAutocannon:{family:'ballistic',visual:'bullet',sound:'heavyAutocannon',label:'Heavy autocannon',trajectory:{motion:'direct',body:'slug',pace:64,minTime:.15,lift:0,maxLift:0,trail:'short',trailTime:.064,trailWidth:.15,size:1.3,glow:0xffd08b}},
- armorPiercingAutocannon:{family:'ballistic',visual:'pierce',sound:'armorPiercingAutocannon',label:'AP autocannon',trajectory:{motion:'direct',body:'slug',pace:96,minTime:.095,lift:0,maxLift:0,trail:'short',trailTime:.054,trailWidth:.12,size:1.05,glow:0xfff1c5}},
+ heavyAutocannon:{family:'ballistic',visual:'bullet',sound:'heavyAutocannon',label:'Heavy autocannon',trajectory:{motion:'direct',body:'slug',pace:64,minTime:.15,lift:0,maxLift:0,trail:'short',trailTime:.022,trailWidth:.075,size:1.08,glow:0xffba65}},
+ armorPiercingAutocannon:{family:'ballistic',visual:'pierce',sound:'armorPiercingAutocannon',label:'AP autocannon',trajectory:{motion:'direct',body:'slug',pace:96,minTime:.095,lift:0,maxLift:0,trail:'short',trailTime:.018,trailWidth:.065,size:.95,glow:0xffce83}},
  battleCannon:{family:'ballistic',visual:'shell',sound:'shell',label:'Battle cannon',trajectory:{motion:'shallow',body:'shell',pace:42,minTime:.21,lift:.035,maxLift:.72,trail:'short',trailTime:.066,trailWidth:.19,size:1.5,glow:0xffa45c}},
  howitzer:{family:'ballistic',visual:'artillery',sound:'artillery',label:'Howitzer',trajectory:{motion:'lob',body:'shell',pace:24,minTime:.64,lift:.48,maxLift:10,trail:'smoke',trailTime:0,trailWidth:0,size:1.4,glow:0xffce8f}},
  rapidAACannon:{family:'ballistic',visual:'aa',sound:'aa',label:'Rapid AA cannon',trajectory:{motion:'direct',body:'tracer',pace:92,minTime:.12,lift:0,maxLift:0,trail:'streak',trailTime:.040,trailWidth:.10,size:.8,glow:0xffe9b0}},
@@ -30,8 +30,8 @@ export function pathLift(p:Trajectory,distance:number,t:number){const u=Math.max
 export type FireSignature={flash:number;length:number;life:number;smoke:number;kick:number;recover:number;pitch:number};
 export const fireSignatures:Record<WeaponId,FireSignature>={
  serviceRifle:{flash:.27,length:1.1,life:.065,smoke:0,kick:.045,recover:.115,pitch:.035},
- heavyAutocannon:{flash:.55,length:1.5,life:.095,smoke:.34,kick:.14,recover:.19,pitch:.08},
- armorPiercingAutocannon:{flash:.48,length:1.8,life:.080,smoke:.25,kick:.14,recover:.19,pitch:.08},
+ heavyAutocannon:{flash:.49,length:1.18,life:.065,smoke:.48,kick:.14,recover:.19,pitch:.08},
+ armorPiercingAutocannon:{flash:.43,length:1.32,life:.060,smoke:.36,kick:.14,recover:.19,pitch:.08},
  battleCannon:{flash:.89,length:1.4,life:.13,smoke:.85,kick:.29,recover:.32,pitch:0},
  howitzer:{flash:1.1,length:1.65,life:.16,smoke:1.12,kick:.43,recover:.46,pitch:0},
  rapidAACannon:{flash:.37,length:1.45,life:.075,smoke:.18,kick:.09,recover:.14,pitch:0},

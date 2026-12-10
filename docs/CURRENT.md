@@ -1,8 +1,8 @@
-# Current handoff — v0.1.75
+# Current handoff — v0.1.76
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Producer approves Combat 2.2 after v0.1.73 lock polish. v0.1.74 establishes weapon-specific two-layer directional muzzle flames/smoke and per-mount ground-unit recoil; build/deploy workflow passed. v0.1.75 preserves these changes and uses actual fired weapon event for both heroes' rifle/upper-body recoil instead of cooldown guess, with weapon-specific recovery and reset on takeoff/equipment change. Existing recorded reports plus quiet delayed mechanical accents on heavy guns; omit optional accents under voice pressure. No stats, aiming, locomotion, missile, radar, input or map changes. Added hero event and audio recipe checks. Device sound/motion and actual FPS remain producer acceptance.
+Producer accepts weapon weight, reports Vanguard fire reads like optical weapon, excessive gunfire loudness, wants fighter cockpit beep for lock and energy rather than metal sword clash. Combat 2.3 v0.1.76 uses compact metal autocannon/AP slug and short muted amber tracer, briefer flash/smoke; gunfire/impact gain reduced and dense voice-dependent attenuation, preserve engine/explosions/master. Original generated stable cockpit tones for scan/lock/full with reserved voice capacity, no pitch randomization/spatial attenuation; energy swing and contact synth replace metal clash. Refined saber windup/fast strike/follow-through, real blade trail fades by vertex age, remove separate ground arc, localized flash/sparks on confirmed hit. Preserve exact melee windup/damage/reach/cycle, movement, weapon cadence, missile/lock/AI rules. Added Lab audio preview and tests. Device audio/visual review required.
 
 ## Next spiral
-Review weapon weight on device, then Combat 2.3 melee impact and recovery; afterward combined-arms atmosphere.
+Review actual firing, cockpit sounds, energy blade and movement on phone; then Combat 2.4 combined-arms atmosphere.

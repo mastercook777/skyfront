@@ -2,22 +2,22 @@
 // No network request to third-party sites at runtime. See docs/audio-credits.md.
 export type Sound='bullet'|'pierce'|'shell'|'artillery'|'aa'|'repair'|'impact'|'explosion'|'slash'|'saber'|'missile'|'transform'|'deploy'|'capture'|'land'|'heavyAutocannon'|'armorPiercingAutocannon'|'transformRelease'|'transformDrive'|'transformShift'|'transformLock'|'pulseLaser'|'missileScan'|'missileLock'|'missileFull';
 type Point={x:number;z:number};
-type Sample='rifle'|'tank'|'cannon'|'servo'|'clank'|'sweep'|'rocket'|'boom'|'impact'|'click'|'air'|'crack'|'heavy'|'slide'|'jetLoop'|'pulse';
+type Sample='rifle'|'tank'|'cannon'|'servo'|'clank'|'sweep'|'rocket'|'boom'|'impact'|'click'|'air'|'crack'|'heavy'|'slide'|'jetLoop'|'pulse'|'hudBeep'|'energySwing'|'energyContact';
 type Layer={id:Sample;gain:number;rate:number;delay?:number;duration?:number;fade?:number;cutoff?:number};
 export const soundDesign:Record<Sound,readonly Layer[]>={
  // GunShotGverb is a complete recorded report, with body and natural reflection.
- bullet:[{id:'heavy',gain:.54,rate:1.19,duration:.74,fade:.16},{id:'rifle',gain:.14,rate:1.04,duration:.14}],
- heavyAutocannon:[{id:'heavy',gain:.88,rate:.94,duration:1.12,fade:.20},{id:'tank',gain:.19,rate:1.16,duration:.22,fade:.06},{id:'clank',gain:.075,rate:1.38,delay:.075,duration:.10,fade:.04}],
- armorPiercingAutocannon:[{id:'heavy',gain:.94,rate:.86,duration:1.24,fade:.22},{id:'tank',gain:.28,rate:1.05,duration:.30,fade:.08},{id:'clank',gain:.085,rate:1.28,delay:.085,duration:.12,fade:.04}],
- pierce:[{id:'heavy',gain:.72,rate:1.02,duration:.94,fade:.18},{id:'tank',gain:.17,rate:1.22,duration:.22}],
- shell:[{id:'cannon',gain:.81,rate:.83,duration:1.28,fade:.24,cutoff:3200},{id:'tank',gain:.27,rate:.83,duration:.42,fade:.11,cutoff:2200},{id:'boom',gain:.30,rate:1.12,delay:.027,duration:.8,fade:.23,cutoff:1800},{id:'clank',gain:.11,rate:.93,delay:.15,duration:.18,fade:.07}],
- artillery:[{id:'cannon',gain:.96,rate:.92,duration:1.3},{id:'boom',gain:.16,rate:1.3,delay:.07,duration:.65},{id:'clank',gain:.12,rate:.78,delay:.22,duration:.22,fade:.08}],
- aa:[{id:'heavy',gain:.40,rate:1.34,duration:.52,fade:.12},{id:'rifle',gain:.17,rate:1.18,duration:.15}],
+ bullet:[{id:'heavy',gain:0.2,rate:1.19,duration:.74,fade:.16},{id:'rifle',gain:0.055,rate:1.04,duration:.14}],
+ heavyAutocannon:[{id:'heavy',gain:0.34,rate:.94,duration:1.12,fade:.20},{id:'tank',gain:0.075,rate:1.16,duration:.22,fade:.06},{id:'clank',gain:0.035,rate:1.38,delay:.075,duration:.10,fade:.04}],
+ armorPiercingAutocannon:[{id:'heavy',gain:0.36,rate:.86,duration:1.24,fade:.22},{id:'tank',gain:0.095,rate:1.05,duration:.30,fade:.08},{id:'clank',gain:0.04,rate:1.28,delay:.085,duration:.12,fade:.04}],
+ pierce:[{id:'heavy',gain:0.28,rate:1.02,duration:.94,fade:.18},{id:'tank',gain:0.065,rate:1.22,duration:.22}],
+ shell:[{id:'cannon',gain:0.39,rate:.83,duration:1.28,fade:.24,cutoff:3200},{id:'tank',gain:0.12,rate:.83,duration:.42,fade:.11,cutoff:2200},{id:'boom',gain:0.12,rate:1.12,delay:.027,duration:.8,fade:.23,cutoff:1800},{id:'clank',gain:0.055,rate:.93,delay:.15,duration:.18,fade:.07}],
+ artillery:[{id:'cannon',gain:0.45,rate:.92,duration:1.3},{id:'boom',gain:0.075,rate:1.3,delay:.07,duration:.65},{id:'clank',gain:0.055,rate:.78,delay:.22,duration:.22,fade:.08}],
+ aa:[{id:'heavy',gain:0.16,rate:1.34,duration:.52,fade:.12},{id:'rifle',gain:0.065,rate:1.18,duration:.15}],
  missile:[{id:'rocket',gain:.7,rate:1.05,duration:.65},{id:'air',gain:.35,rate:1.0,duration:.55}],
- impact:[{id:'impact',gain:.27,rate:1.45,duration:.24}],
+ impact:[{id:'impact',gain:0.15,rate:1.45,duration:.24}],
  explosion:[{id:'boom',gain:.93,rate:1,duration:1.8},{id:'impact',gain:.40,rate:.95,delay:.018,duration:.65}],
- slash:[{id:'sweep',gain:.55,rate:1.0,duration:.35}],
- saber:[{id:'clank',gain:.57,rate:1.04,duration:.36},{id:'crack',gain:.16,rate:1.5}],
+ slash:[{id:'energySwing',gain:.34,rate:1,duration:.24},{id:'air',gain:.065,rate:1.6,duration:.18}],
+ saber:[{id:'energyContact',gain:.43,rate:1,duration:.19},{id:'crack',gain:.075,rate:1.7,duration:.08}],
  // The live transition is driven by form progress. The composite is for Lab audition.
  transformRelease:[{id:'clank',gain:.20,rate:.85,duration:.16},{id:'impact',gain:.12,rate:1.20,duration:.20}],
  transformDrive:[{id:'servo',gain:.31,rate:.77,duration:.42,fade:.10},{id:'slide',gain:.39,rate:.68,duration:.38,fade:.08}],
@@ -27,7 +27,7 @@ export const soundDesign:Record<Sound,readonly Layer[]>={
  land:[{id:'clank',gain:.45,rate:.82,duration:.27},{id:'impact',gain:.28,rate:.9,duration:.28}],
  deploy:[{id:'clank',gain:.38,rate:1.05,duration:.25},{id:'air',gain:.25,rate:1.1,duration:.24}],
  pulseLaser:[{id:'pulse',gain:.60,rate:1,duration:.44,fade:.10}],
- missileScan:[{id:'pulse',gain:.16,rate:.85,duration:.085}],missileLock:[{id:'pulse',gain:.22,rate:1.35,duration:.095}],missileFull:[{id:'pulse',gain:.22,rate:1.3,duration:.075},{id:'pulse',gain:.24,rate:1.85,delay:.085,duration:.10}],
+ missileScan:[{id:'hudBeep',gain:.15,rate:.85,duration:.055}],missileLock:[{id:'hudBeep',gain:.21,rate:1.15,duration:.075}],missileFull:[{id:'hudBeep',gain:.21,rate:1.15,duration:.060},{id:'hudBeep',gain:.23,rate:1.48,delay:.095,duration:.085}],
  repair:[{id:'click',gain:.09,rate:1.3}],capture:[{id:'click',gain:.22,rate:1},{id:'click',gain:.16,rate:1.5,delay:.15}]
 };
 export const transformStages=[{at:0,kind:'transformRelease'},{at:.18,kind:'transformDrive'},{at:.46,kind:'transformShift'},{at:.88,kind:'transformLock'}] as const;
@@ -45,6 +45,24 @@ function makeNoise(ctx:AudioContext,seconds:number,kind:'air'|'click'|'crack'){
   a[i]=envelope*(kind==='air'?(mid-low)*1.8+low*.8:kind==='crack'?n*.85+mid*.7:Math.sin(t*2*Math.PI*1200)*.22+(n-mid)*.45);
  }return b;
 }
+// Original cockpit and energy-blade cues, generated once at audio unlock.
+// Constant pitch cockpit tone, short attack/release; no weapon chirp or metal sample.
+export function synthCue(kind:'hudBeep'|'energySwing'|'energyContact',rate:number){
+ const duration=kind==='hudBeep'?.11:kind==='energySwing'?.26:.22;
+ const data=new Float32Array(Math.ceil(rate*duration));let phase=0,seed=0x7413,low=0;
+ for(let i=0;i<data.length;i++){
+  const t=i/rate,u=t/duration;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const noise=seed/2147483648-1;low+=(noise-low)*.14;
+  if(kind==='hudBeep'){const env=Math.min(1,t/.004,(duration-t)/.012);data[i]=env*(.70*Math.sin(t*Math.PI*2*980)+.07*Math.sin(t*Math.PI*2*1960));continue;}
+  const hz=kind==='energySwing'?260+950*Math.sin(Math.PI*u):210+1900*Math.exp(-t*20);
+  phase+=2*Math.PI*hz/rate;
+  const env=kind==='energySwing'?Math.sin(Math.PI*u)**1.35:Math.min(1,t/.002)*Math.exp(-t*18)*Math.min(1,(1-u)*12);
+  data[i]=env*(.43*Math.sin(phase)+.18*Math.sin(phase*1.98)+.14*Math.sin(phase*3.02)+(noise-low)*(kind==='energyContact'?.21:.095));
+ }
+ return data;
+}
+export const isCockpitCue=(kind:Sound)=>kind==='missileScan'||kind==='missileLock'||kind==='missileFull';
+const gunSounds=new Set<Sound>(['bullet','pierce','heavyAutocannon','armorPiercingAutocannon','shell','artillery','aa','impact']);
+export function gunMix(kind:Sound,voices:number){return gunSounds.has(kind)?1/(1+Math.max(0,voices-5)*.065):1;}
 export class BattleAudio {
  private ctx:AudioContext|null=null;private master:GainNode|null=null;private engineGain:GainNode|null=null;private engineCore:GainNode|null=null;private engineFilter:BiquadFilterNode|null=null;private engineSource:AudioBufferSourceNode|null=null;
  private samples=new Map<Sample,AudioBuffer>();private active=0;private last=new Map<string,number>();private bank:Promise<void>|null=null;private bankReady=false;private previewUntil=0;private auditionUntil=0;
@@ -53,7 +71,7 @@ export class BattleAudio {
  get running(){return this.enabled&&this.ctx?.state==='running';}
  private load(ctx:AudioContext){
   if(this.bank)return this.bank;
-  this.samples.set('air',makeNoise(ctx,.65,'air'));this.samples.set('crack',makeNoise(ctx,.14,'crack'));this.samples.set('click',makeNoise(ctx,.08,'click'));const pulse=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.46),ctx.sampleRate),wave=pulse.getChannelData(0);let phase=0;for(let i=0;i<wave.length;i++){const t=i/ctx.sampleRate;phase+=2*Math.PI*(1550*Math.exp(-t*6)+180)/ctx.sampleRate;wave[i]=Math.min(1,t/.012)*Math.exp(-t*11)*(.62*Math.sin(phase)+.22*Math.sin(phase*1.51));}this.samples.set('pulse',pulse);
+  this.samples.set('air',makeNoise(ctx,.65,'air'));this.samples.set('crack',makeNoise(ctx,.14,'crack'));this.samples.set('click',makeNoise(ctx,.08,'click'));const pulse=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.46),ctx.sampleRate),wave=pulse.getChannelData(0);let phase=0;for(let i=0;i<wave.length;i++){const t=i/ctx.sampleRate;phase+=2*Math.PI*(1550*Math.exp(-t*6)+180)/ctx.sampleRate;wave[i]=Math.min(1,t/.012)*Math.exp(-t*11)*(.62*Math.sin(phase)+.22*Math.sin(phase*1.51));}this.samples.set('pulse',pulse);for(const kind of ['hudBeep','energySwing','energyContact'] as const){const data=synthCue(kind,ctx.sampleRate),b=ctx.createBuffer(1,data.length,ctx.sampleRate);b.getChannelData(0).set(data);this.samples.set(kind,b);}
   this.bank=(async()=>{try{
    const sources=await Promise.all(['battle-bank.json','weight-bank.json?v=0129','jet-bank.json?v=0130'].map(async path=>{const response=await fetch(import.meta.env.BASE_URL+'audio/'+path);if(!response.ok)throw Error('bank HTTP '+response.status);return await response.json() as Record<string,string>;}));
    const data=Object.assign({},...sources) as Record<string,string>;
@@ -114,13 +132,13 @@ export class BattleAudio {
  private emit(kind:Sound,d:number,dx:number,strength:number,preview=false){
   const ctx=this.ctx,master=this.master;if(!ctx||!master||!this.running)return;
   const priority=kind==='explosion'||kind.startsWith('transform')||kind==='land'||kind==='shell'||kind==='artillery'||(kind==='heavyAutocannon'||kind==='armorPiercingAutocannon');
-  const cap=preview||kind==='explosion'?36:kind.startsWith('transform')||kind==='land'?33:priority?30:24;if(this.active>=cap)return;
-  const mix=spatialMix(d),pitch=.95+Math.random()*.10;
+  const cockpit=isCockpitCue(kind),cap=cockpit?40:preview||kind==='explosion'?36:kind.startsWith('transform')||kind==='land'?33:priority?30:24;if(this.active>=cap)return;
+  const mix=spatialMix(cockpit?0:d),pitch=.95+Math.random()*.10,bus=preview?1:gunMix(kind,this.active);
   for(const layer of soundDesign[kind]){
    if(this.active>=cap)break;if(!preview&&layer.id==='clank'&&['heavyAutocannon','armorPiercingAutocannon','shell','artillery'].includes(kind)&&this.active>=18)continue;const buffer=this.samples.get(layer.id);if(!buffer)continue;
-   const source=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();source.buffer=buffer;const rate=layer.rate*(kind.startsWith('transform')||preview?1:pitch);source.playbackRate.value=rate;
+   const source=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();source.buffer=buffer;const rate=layer.rate*(kind.startsWith('transform')||preview||cockpit?1:pitch);source.playbackRate.value=rate;
    const start=ctx.currentTime+(layer.delay??0),duration=Math.min(buffer.duration,layer.duration??buffer.duration)/rate;
-   const amplitude=layer.gain*strength*mix.gain;gain.gain.setValueAtTime(amplitude,start);gain.gain.setValueAtTime(amplitude,start+Math.max(0,duration-(layer.fade??.025)));gain.gain.linearRampToValueAtTime(0,start+duration);
+   const amplitude=layer.gain*strength*mix.gain*bus;gain.gain.setValueAtTime(amplitude,start);gain.gain.setValueAtTime(amplitude,start+Math.max(0,duration-(layer.fade??.025)));gain.gain.linearRampToValueAtTime(0,start+duration);
    filter.type='lowpass';filter.frequency.value=Math.min(mix.cutoff,layer.cutoff??18000);source.connect(filter);filter.connect(gain);
    const pan=typeof ctx.createStereoPanner==='function'?ctx.createStereoPanner():null;if(pan){pan.pan.value=Math.max(-.8,Math.min(.8,dx/25));gain.connect(pan);pan.connect(master);}else gain.connect(master);
    this.active++;source.onended=()=>{this.active=Math.max(0,this.active-1);source.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect();};source.start(start,0,Math.min(buffer.duration,layer.duration??buffer.duration));
@@ -128,6 +146,7 @@ export class BattleAudio {
  }
  play(kind:Sound,p:Point,strength=1){
   if(!this.running||!this.ctx)return;const dx=p.x-this.x,d=Math.hypot(dx,p.z-this.z);if(d>100)return;
+  if(isCockpitCue(kind)){this.emit(kind,0,0,strength);return;}
   const now=this.ctx.currentTime,key=kind+':'+Math.round(p.x/5)+':'+Math.round(p.z/5),gap=kind==='bullet'?.065:kind.startsWith('mech')?.075:kind==='impact'?.14:kind==='explosion'?.16:.08;
   if(now-(this.last.get(key)??-10)<gap)return;
   if(this.last.size>256)for(const [k,t] of this.last)if(now-t>2)this.last.delete(k);

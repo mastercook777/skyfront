@@ -43,3 +43,5 @@ describe('armed gait layering',()=>{
   updateArmedMotion(m,0,-Math.PI+.01,.1,true);expect(m.accel).toBeLessThan(0);for(let i=0;i<60;i++)updateArmedMotion(m,0,-Math.PI+.01,1/60,true);expect(Math.abs(m.accel)).toBeLessThan(.001);updateArmedMotion(m,1,0,.1,false);expect(m.accel).toBe(0);expect(m.turn).toBe(0);
  });
 });
+
+it('loads the blade until late windup, strikes at the existing damage instant and follows through',()=>{const a=slashPose(.235),b=slashPose(.23/.72),c=slashPose(.43);expect(a.bladeYaw).toBeLessThan(-1);expect(b.bladeYaw).toBe(0);expect(c.bladeYaw).toBeGreaterThan(1.4);expect(slashPose(.60).bladeYaw).toBeGreaterThan(.8);expect(slashPose(1)).toEqual(saberGuardPose());});

@@ -129,9 +129,9 @@ function makeSaber(parent:T.Group,team:T.Material,signal:T.Material,enemy:boolea
 }
 type BladeSample={base:T.Vector3;tip:T.Vector3;age:number};
 function makeBladeTrail(root:T.Group,enemy:boolean){
- const geo=new T.BufferGeometry(),positions=new Float32Array(9*6*3);geo.setAttribute('position',new T.BufferAttribute(positions,3).setUsage(T.DynamicDrawUsage));geo.setDrawRange(0,0);
- const material=new T.MeshBasicMaterial({color:enemy?0xffb86e:0x8deeff,transparent:true,opacity:.56,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending});
- const ribbon=new T.Mesh(geo,material);ribbon.frustumCulled=false;ribbon.visible=false;root.add(ribbon);return {ribbon,positions,samples:[] as BladeSample[]};
+ const geo=new T.BufferGeometry(),positions=new Float32Array(9*6*3),colors=new Float32Array(9*6*4);geo.setAttribute('position',new T.BufferAttribute(positions,3).setUsage(T.DynamicDrawUsage));geo.setAttribute('color',new T.BufferAttribute(colors,4).setUsage(T.DynamicDrawUsage));geo.setDrawRange(0,0);
+ const material=new T.MeshBasicMaterial({color:0xffffff,vertexColors:true,transparent:true,opacity:.82,side:T.DoubleSide,depthWrite:false,toneMapped:false,blending:T.NormalBlending});
+ const ribbon=new T.Mesh(geo,material);ribbon.frustumCulled=false;ribbon.visible=false;root.add(ribbon);return {ribbon,positions,colors,tint:new T.Color(enemy?0xffb86e:0x8deeff),samples:[] as BladeSample[]};
 }
 export function createMech(enemy=false){
  const team=enemy?orange:blue,eye=enemy?orangeEye:blueEye,signal=enemy?rivalTrim:red;
@@ -250,12 +250,12 @@ function updateBladeTrail(m:ReturnType<typeof createMech>,progress:number,dt:num
  const t=m.bladeTrail;
  if(!m.beam.visible){t.samples.length=0;t.ribbon.visible=false;return;}
  for(const s of t.samples)s.age+=dt;
- while(t.samples.length&&t.samples[0].age>.14)t.samples.shift();
- if(progress>=.13&&progress<=.58){const base=m.blade.localToWorld(new T.Vector3(0,SABER_BASE,0)),tip=m.blade.localToWorld(new T.Vector3(0,SABER_TIP,0));if(!t.samples.length||tip.distanceTo(t.samples[t.samples.length-1].tip)>.08){t.samples.push({base,tip,age:0});if(t.samples.length>10)t.samples.shift();}}
- let offset=0;const write=(v:T.Vector3)=>{const p=m.root.worldToLocal(v.clone());t.positions[offset++]=p.x;t.positions[offset++]=p.y;t.positions[offset++]=p.z;};
- for(let i=1;i<t.samples.length;i++){const a=t.samples[i-1],b=t.samples[i];write(a.base);write(a.tip);write(b.tip);write(a.base);write(b.tip);write(b.base);}
- t.ribbon.geometry.setDrawRange(0,offset/3);t.ribbon.geometry.attributes.position.needsUpdate=true;t.ribbon.visible=offset>0;
- t.ribbon.material.opacity=.58*Math.max(0,1-(t.samples[t.samples.length-1]?.age??.14)/.14);
+ while(t.samples.length&&t.samples[0].age>.16)t.samples.shift();
+ if(progress>=.205&&progress<=.48){const base=m.blade.localToWorld(new T.Vector3(0,SABER_BASE,0)),tip=m.blade.localToWorld(new T.Vector3(0,SABER_TIP,0));if(!t.samples.length||tip.distanceTo(t.samples[t.samples.length-1].tip)>.08){t.samples.push({base,tip,age:0});if(t.samples.length>10)t.samples.shift();}}
+ let offset=0,co=0;const write=(s:BladeSample,tip:boolean)=>{const v=tip?s.tip:s.base,p=m.root.worldToLocal(v.clone());t.positions[offset++]=p.x;t.positions[offset++]=p.y;t.positions[offset++]=p.z;const fade=Math.max(0,1-s.age/.16);t.colors[co++]=tip?Math.min(1,t.tint.r+.30):t.tint.r;t.colors[co++]=tip?Math.min(1,t.tint.g+.18):t.tint.g;t.colors[co++]=tip?Math.min(1,t.tint.b+.18):t.tint.b;t.colors[co++]=fade*fade*(tip?.86:.18);};
+ for(let i=1;i<t.samples.length;i++){const a=t.samples[i-1],b=t.samples[i];write(a,false);write(a,true);write(b,true);write(a,false);write(b,true);write(b,false);}
+ t.ribbon.geometry.setDrawRange(0,offset/3);t.ribbon.geometry.attributes.position.needsUpdate=true;t.ribbon.geometry.attributes.color.needsUpdate=true;t.ribbon.visible=offset>0;
+ t.ribbon.material.opacity=.82;
 }
 function syncWeapons(m:ReturnType<typeof createMech>){
  const w=weaponMountWeights(m.equipment);m.root.updateWorldMatrix(true,true);

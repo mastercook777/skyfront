@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.76 — Energy Blade & Audio Mix
+- Autocannon and AP use compact metal slugs and short subdued amber tracers with briefer muzzle flame, more smoke. Reduce gunfire/impact sample gains and attenuate new gun voices under dense battle load; retain explosions, engine and master settings. Original stable-pitch cockpit scan/lock/full beeps separated from laser audio and spatial/voice suppression. Original synthesized energy sweep and contact replace metallic saber clashes. Refine anticipation, strike and follow-through without altering melee timing; real blade ribbon fades per vertex, remove duplicate ground slash arc, add localized contact flash/sparks. Add Lab audio auditions, regressions and melee visual capture. No damage, movement, AI or missile changes.
+
 ## v0.1.75 — Weapon Weight & Sync
 - Complete Combat 2.2: player and rival rifle recoil now uses the actual fired weapon event rather than deriving a kick from the cooldown; weapon-specific recovery and existing aim/gait retained. Add quiet delayed mechanical accents to heavy reports using existing samples, skip optional accents under voice pressure. No new audio assets, no change to gameplay or missile HUD.
 

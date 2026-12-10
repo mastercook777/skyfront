@@ -18,3 +18,5 @@ Visual iteration workflow: LAB inspection supports front/side/rear/three-quarter
 Battlefield Polish v0.1.36: actual distance-driven swing-to-stance crossing emits localized low dust from posed foot positions, both heroes; no emission while stationary or flying. Landing plumes replace the ordinary landing ring; preserve shock skill, accepted gait and motion stats. Road/grass dust differs in color/intensity; no camera shake introduced. Review at normal game camera.
 
 Combat 2.2: rifle kick travel and chest pitch use equipped weapon firing signature, preserve approved pose, grip, gait and cooldown envelope; no root displacement or camera shake.
+
+Combat 2.3: held windup followed by faster release, existing .23s hit and .72s cycle, continuous follow-through to moving guard. Real wrist-driven ribbon with per-vertex fade, no duplicate ground arc; localized energy flash only at confirmed contact. Preserve grip, foot gait and root movement.

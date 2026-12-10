@@ -10,8 +10,8 @@ export type LockTarget={position:()=>T.Vector3;alive:()=>boolean;hit:(damage:num
 type Particle={mesh:T.Mesh;age:number;life:number;start:number;end:number;velocity:T.Vector3;fresh?:boolean;flashStretch?:number};
 type Projectile={mesh:T.Mesh;trace:T.Mesh;start:T.Vector3;end:T.Vector3;age:number;life:number;trajectory:Trajectory;distance:number;weapon:Weapon;enemy:boolean;cosmetic:boolean;halo?:T.Mesh};
 type Missile={body:T.Group;flame:T.Mesh;smokeCarry:number;trail?:MissileTrail;lane:number;age:number;delay:number;life:number;start:T.Vector3;heading:number;arc:number;target:LockTarget;damage:number;launched:boolean;last:T.Vector3;side:number;launchOrigin:()=>T.Vector3;initialOrigin:T.Vector3;cosmetic:boolean};
-const slashGeo=new T.RingGeometry(3.45,4.20,32,1,Math.PI*.14,Math.PI*.72),slashCore=new T.RingGeometry(3.82,4.04,32,1,Math.PI*.14,Math.PI*.72),sparkGeo=new T.CapsuleGeometry(.055,.36,2,5);
-const ball=new T.IcosahedronGeometry(1,0),ring=new T.RingGeometry(.8,1,32),bullet=new T.CapsuleGeometry(.085,.68,2,5),shell=new T.CapsuleGeometry(.14,.48,2,6),rocket=new T.CapsuleGeometry(.15,.85,3,6),cone=new T.ConeGeometry(.18,.65,6),up=new T.Vector3(0,1,0);
+const sparkGeo=new T.CapsuleGeometry(.055,.36,2,5);
+const ball=new T.IcosahedronGeometry(1,0),ring=new T.RingGeometry(.8,1,32),bullet=new T.CapsuleGeometry(.085,.68,2,5),slug=new T.CapsuleGeometry(.095,.30,3,6),shell=new T.CapsuleGeometry(.14,.48,2,6),rocket=new T.CapsuleGeometry(.15,.85,3,6),cone=new T.ConeGeometry(.18,.65,6),up=new T.Vector3(0,1,0);
 const tracerGeo=new T.CylinderGeometry(.5,.5,1,6),scarGeo=new T.PlaneGeometry(1,1);
 // A faceted expanding star envelope and narrow hot core, both anchored at y=0.
 function flashGeometry(core:boolean){
@@ -68,19 +68,17 @@ export class BattleFX{
   }
  }
  private impact(p:T.Vector3,w:Weapon,normal?:T.Vector3){if(w==='laser'){this.particle(p,0xd7ffff,.20,.65,.14);this.particle(p,0x82e8ff,.38,1.3,.24);return;}if(w==='repair'){this.cloud(p,color.green,.25,.8,.26,new T.Vector3(0,.4,0),.85);return;}this.burst(p,w==='artillery',w==='pierce'?color.hot:color.fire);if(w==='bullet'||w==='pierce'||w==='aa')this.sparks(p,w==='pierce'?5:3,w==='pierce'?5.4:3.6,normal);if(w==='shell'){if(p.y<3.4&&!isWater(p.x,p.z))this.onGroundDisturbance?.(p.x,p.z,3.2,.9);this.mark(p,2.45);this.cloud(p.clone().add(new T.Vector3(0,.3,0)),0x525556,.65,2.3,1.65,new T.Vector3(.30,1.05,.16),.72);this.sparks(p,4,4.4);if(p.y<3.4&&!isWater(p.x,p.z))this.particle(new T.Vector3(p.x,Math.max(.19,surfaceY(p.x,p.z)+.035),p.z),0xd7c9ad,.4,2.5,.27,new T.Vector3(),true);}}
- slash(x:number,z:number,angle:number,enemy=false,hit=false){
-  battleAudio.play('slash',{x,z});
-  const c=enemy?color.orange:color.blue,pos=new T.Vector3(x,1.4,z);
-  if(this.particles.length<178){this.particle(pos,c,1,1.035,hit?.17:.11);const a=this.particles[this.particles.length-1].mesh;a.geometry=slashGeo;a.rotation.set(-Math.PI/2,0,angle+Math.PI);
-   this.particle(pos.clone().add(new T.Vector3(0,.035,0)),color.white,1,1.02,.10);const core=this.particles[this.particles.length-1].mesh;core.geometry=slashCore;core.rotation.copy(a.rotation);}
- }
+ // The actual blade ribbon owns the swing silhouette. Do not draw a second
+ // circular attack arc detached from the hand; contact FX exist only on hits.
+ slash(x:number,z:number,_angle:number,_enemy=false,_hit=false){battleAudio.play('slash',{x,z});}
  saberHit(x:number,z:number,enemy=false,secondary=false){
   battleAudio.play('saber',{x,z},secondary?.55:1);
-  const p=new T.Vector3(x,1.15,z),c=enemy?color.orange:color.blue;
-  this.particle(p,color.white,secondary?.23:.42,secondary?.55:1.05,.10);
-  this.particle(p,c,.22,secondary?.8:1.4,.23);
-  for(let i=0;i<(secondary?4:9)&&this.particles.length<180;i++){const a=i*2.39996,v=new T.Vector3(Math.sin(a)*(3+i*.18),1.8+i*.33,Math.cos(a)*(3+i*.18));
-   this.particle(p,i%2?color.hot:c,1,.16,.16+i*.012,v);const s=this.particles[this.particles.length-1].mesh;s.geometry=sparkGeo;s.quaternion.setFromUnitVectors(up,v.clone().normalize());}
+  const p=new T.Vector3(x,1.15,z),c=enemy?0xffab62:0x78e9ff;
+  const flash=(tint:number,start:number,end:number,life:number,stretch=1)=>{if(this.particles.length>=180)return;this.particle(p,tint,start,end,life);const q=this.particles[this.particles.length-1];q.fresh=true;q.mesh.name='saber-contact';(q.mesh.material as T.MeshBasicMaterial).toneMapped=false;if(stretch!==1){q.flashStretch=stretch;q.mesh.scale.set(start,start*stretch,start);}};
+  flash(0xffffff,secondary?.22:.40,secondary?.48:.80,.075,1.7);
+  flash(c,secondary?.30:.48,secondary?.75:1.28,.15,1.3);
+  for(let i=0;i<(secondary?4:10)&&this.particles.length<180;i++){const angle=i*2.39996,v=new T.Vector3(Math.sin(angle)*(3.8+i*.2),1.2+i*.31,Math.cos(angle)*(3.8+i*.2));this.particle(p,i%3===0?color.hot:c,.8,.09,.12+i*.012,v);const q=this.particles[this.particles.length-1];q.mesh.geometry=sparkGeo;q.mesh.quaternion.setFromUnitVectors(up,v.clone().normalize());(q.mesh.material as T.MeshBasicMaterial).toneMapped=false;}
+  this.cloud(p,0x8a9d9e,secondary?.28:.43,secondary?.8:1.25,.40,new T.Vector3(.12,.78,.08),.42);
  }
  footfall(pos:T.Vector3,heading:number,stride:number){
   const surface=groundSurface(pos.x,pos.z);if(surface==='water')return;
@@ -127,8 +125,8 @@ export class BattleFX{
    if(signature.smoke>0&&this.clouds.length<60){const q=a.clone().addScaledVector(launch,.25);this.cloud(q,0x99958a,signature.smoke*.7,signature.smoke*2.4,.32+signature.smoke*.48,new T.Vector3(launch.x*.7,.55+signature.smoke*.35,launch.z*.7),.42+signature.smoke*.18);}
   }else this.particle(a,c,.17,.50,.11);
   if(this.projectiles.length>=96){if(heavy&&!cosmetic)this.onStructureImpact?.(b,weapon==='artillery'?76:38,weapon==='artillery'?5.5:3.2);return;}
-  const mesh=new T.Mesh(trajectory.body==='shell'?shell:trajectory.body==='slug'?bullet:trajectory.body==='orb'?ball:bullet,new T.MeshBasicMaterial({color:trajectory.body==='shell'?0xffbf75:trajectory.glow,toneMapped:false}));mesh.name='battle-projectile';mesh.position.copy(a);mesh.scale.setScalar(trajectory.body==='orb'?.16:trajectory.size);mesh.visible=trajectory.body!=='none';
-  const trace=new T.Mesh(tracerGeo,new T.MeshBasicMaterial({color:c,transparent:true,opacity:.87,depthWrite:false,toneMapped:false,blending:trajectory.motion==='beam'?T.AdditiveBlending:T.NormalBlending}));trace.name='battle-tracer';trace.visible=false;this.scene.add(mesh,trace);
+  const solid=trajectory.body==='slug';const mesh=new T.Mesh(trajectory.body==='shell'?shell:solid?slug:trajectory.body==='orb'?ball:bullet,solid?new T.MeshStandardMaterial({color:0x9c8e76,metalness:.25,roughness:.65}):new T.MeshBasicMaterial({color:trajectory.body==='shell'?0xffbf75:trajectory.glow,toneMapped:false}));mesh.name='battle-projectile';mesh.position.copy(a);mesh.scale.setScalar(trajectory.body==='orb'?.16:trajectory.size);mesh.visible=trajectory.body!=='none';
+  const trace=new T.Mesh(tracerGeo,new T.MeshBasicMaterial({color:c,transparent:true,opacity:solid?.65:.87,depthWrite:false,toneMapped:solid,blending:trajectory.motion==='beam'?T.AdditiveBlending:T.NormalBlending}));trace.name='battle-tracer';trace.visible=false;this.scene.add(mesh,trace);
   const distance=a.distanceTo(b),life=flightTime(trajectory,distance);let halo:T.Mesh|undefined;
   if(trajectory.motion==='beam'){halo=new T.Mesh(tracerGeo,new T.MeshBasicMaterial({color:c,transparent:true,opacity:.34,depthWrite:false,blending:T.AdditiveBlending}));halo.name='battle-beam-halo';this.scene.add(halo);const delta=b.clone().sub(a);for(const m of [trace,halo]){m.position.copy(a).lerp(b,.5);m.quaternion.setFromUnitVectors(up,dir);m.scale.set(m===trace?.10:trajectory.trailWidth,delta.length(),m===trace?.10:trajectory.trailWidth);m.visible=true;}trace.name='battle-beam';(trace.material as T.MeshBasicMaterial).color.setHex(0xe9ffff);this.impact(b,weapon);}
   this.projectiles.push({mesh,trace,start:a.clone(),end:b.clone(),age:0,life,trajectory,distance,weapon,enemy,cosmetic,halo});
