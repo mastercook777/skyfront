@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.2.6 — Chassis Resonance Audition
+- Producer supplies a more directly relevant transformation reference and authorizes two candidates. H (.94s) and I (1.32s) use independent original synthesis: brief mechanical excitations, dominant low chassis resonance, downward pitch relaxation and natural decay. Prior experiments and v0.2.0 default retained. No source samples or exact spectral reconstruction bundled. Verify bounded waveform and descending dominant band; subjective listening gate remains. No visual/gameplay/other audio changes.
+
 ## v0.2.5 — Restore Original Transform Audio
 - Producer rejects F/G as sweep-like and finds pre-optimization audio better. Restore exact v0.2.0 recorded-sample transformation recipes, phase timing and player/rival playback gain as default. Keep v0.2.1 and experimental A–G selectable for comparison only. Stop blind procedural tuning; next audio attempt should start from recognizable mechanical source recordings or a verified reference audition, not spectral similarity alone. No animation, gameplay or other audio changes.
 

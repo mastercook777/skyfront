@@ -70,6 +70,8 @@ export const soundDesign:Record<Sound,readonly Layer[]>={
  transformE:[{id:'transformE',gain:.37,rate:1,fade:.04,cutoff:4800}],
  transformF:[{id:'transformF',gain:.35,rate:1,fade:.04,cutoff:5700}],
  transformG:[{id:'transformG',gain:.35,rate:1,fade:.04,cutoff:5700}],
+ transformH:[{id:'transformH',gain:.35,rate:1,fade:.045,cutoff:5200}],
+ transformI:[{id:'transformI',gain:.35,rate:1,fade:.045,cutoff:5200}],
  land:[{id:'clank',gain:.45,rate:.82,duration:.27},{id:'impact',gain:.28,rate:.9,duration:.28}],
  deploy:[{id:'clank',gain:.38,rate:1.05,duration:.25},{id:'air',gain:.25,rate:1.1,duration:.24}],
  pulseLaser:[{id:'pulse',gain:.60,rate:1,duration:.44,fade:.10}],

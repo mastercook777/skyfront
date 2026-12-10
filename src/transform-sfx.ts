@@ -37,9 +37,9 @@ export function synthTransform(kind:MechanicalKind,rate:number){
 // of a producer-supplied reference: a low resonant body, a second movement
 // pulse, a brief upward metallic/electronic flourish and compact decay.
 // No reference recording, sampled waveform or extracted assets are used.
-export const resonantTransformKinds=['transformA','transformB','transformC','transformD','transformE','transformF','transformG'] as const;
+export const resonantTransformKinds=['transformA','transformB','transformC','transformD','transformE','transformF','transformG','transformH','transformI'] as const;
 export type ResonantTransformKind=typeof resonantTransformKinds[number];
-export type TransformSlot='original'|'legacy'|'A'|'B'|'C'|'D'|'E'|'F'|'G';
+export type TransformSlot='original'|'legacy'|'A'|'B'|'C'|'D'|'E'|'F'|'G'|'H'|'I';
 export const resonantTransformProfiles={
  transformA:{duration:.80,body:1.15,texture:1.0,rise:.55,base:154,brightness:.88,seed:0x19837},
  transformB:{duration:.82,body:1.00,texture:1.04,rise:1.0,base:178,brightness:1.0,seed:0x29643},
@@ -47,12 +47,15 @@ export const resonantTransformProfiles={
  transformD:{duration:1.02,body:1,texture:1,rise:1,base:178,brightness:1,seed:0x67ab1},
  transformE:{duration:1.36,body:1,texture:1,rise:1,base:178,brightness:1,seed:0x67ab1},
  transformF:{duration:.94,body:.72,texture:1,rise:.22,base:178,brightness:1,seed:0x39ea1},
- transformG:{duration:1.12,body:.83,texture:1,rise:.12,base:178,brightness:1,seed:0x39ea1}
+ transformG:{duration:1.12,body:.83,texture:1,rise:.12,base:178,brightness:1,seed:0x39ea1},
+ transformH:{duration:.94,body:1,texture:.20,rise:0,base:286,brightness:1,seed:0xa5813},
+ transformI:{duration:1.32,body:1,texture:.20,rise:0,base:286,brightness:1,seed:0xa5813}
 } as const;
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 const ease=(x:number)=>{x=clamp(x);return x*x*(3-2*x);};
 function envelope(t:number,points:readonly (readonly [number,number])[]){for(let i=1;i<points.length;i++)if(t<=points[i][0]){const [a,x]=points[i-1],[b,y]=points[i];return x+(y-x)*ease((t-a)/(b-a));}return points[points.length-1][1];}
 export function synthResonantTransform(kind:ResonantTransformKind,rate:number){
+ if(kind==='transformH'||kind==='transformI')return synthResonantChassis(kind,rate);
  if(kind==='transformF'||kind==='transformG')return synthArticulatedMotion(kind,rate);
  if(kind==='transformD'||kind==='transformE')return synthMechanicalMotion(kind,rate);
  const p=resonantTransformProfiles[kind],out=new Float32Array(Math.ceil(rate*p.duration));
@@ -197,6 +200,45 @@ export function synthArticulatedMotion(kind:'transformF'|'transformG',rate:numbe
   const highpassed=y-prev;prev+=.014*y-.014*prev;
   const edge=Math.max(0,Math.min(1,t/.008,(out.length-1-i)/(rate*.040)));
   out[i]=highpassed*edge;peak=Math.max(peak,Math.abs(out[i]));
+ }
+ if(peak>0){const gain=.78/peak;for(let i=0;i<out.length;i++)out[i]*=gain;}
+ return out;
+}
+
+
+// New reference study: a strong, predominantly low-frequency chassis response
+// to two short mechanical excitations, then a downward relaxation. This is
+// an independent authored sound, not a reconstruction of recorded samples,
+// phase, spectral bins, or a franchise-identical waveform.
+export function synthResonantChassis(kind:'transformH'|'transformI',rate:number){
+ const p=resonantTransformProfiles[kind],out=new Float32Array(Math.ceil(rate*p.duration));
+ const startBand=bp(rate,1530,1.8),edgeBand=bp(rate,2920,1.2),bodyBand=bp(rate,280,5),tailBand=bp(rate,185,2.1);
+ let seed:number=p.seed,peak=0,ph=0,ph2=0,ph3=0,irregular=0;
+ const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2147483648-1;};
+ const attack:Env=[[0,0],[.025,.25],[.055,1],[.10,.63],[.15,.12],[.21,0],[1,0]];
+ const engagement:Env=[[0,0],[.22,0],[.28,.15],[.31,1],[.355,.34],[.40,0],[1,0]];
+ const weight:Env=[[0,0],[.065,0],[.12,.30],[.19,.64],[.27,.65],[.31,.46],[.39,1],[.48,.93],[.56,.66],[.65,.38],[.76,.16],[.87,.055],[1,0]];
+ const relaxation:Env=[[0,0],[.31,0],[.39,.14],[.49,.54],[.60,.48],[.72,.27],[.86,.08],[1,0]];
+ for(let i=0;i<out.length;i++){
+  const t=i/rate,u=t/p.duration,n=random();
+  irregular+=(random()-irregular)*(1-Math.exp(-2*Math.PI*43/rate));
+  const lift=ease((u-.075)/.25),fall=ease((u-.43)/.28);
+  const hz=(250+36*lift-101*fall)*(1+.014*irregular);
+  const secondary=hz*.81+9+28*ease((u-.36)/.13)-25*ease((u-.51)/.2);
+  ph+=2*Math.PI*hz/rate;ph2+=2*Math.PI*secondary/rate;ph3+=2*Math.PI*(hz*.49+4)/rate;
+  const e= envelope(u,weight),r=envelope(u,relaxation);
+  tune(bodyBand,rate,hz,4.8);
+  const lowRes=band(bodyBand,n);
+  // Main moving modes are coherent but not a static electric motor chord.
+  // Mild nonlinear excitation produces a narrow, weighted mechanical timbre.
+  const mass=e*(.51*Math.sin(ph+.12*Math.sin(ph2))+.075*Math.sin(ph*2+.45)+.10*Math.sin(ph3)+.13*lowRes);
+  const release=r*(.26*Math.sin(ph2+.14*Math.sin(ph))+.075*band(tailBand,random()));
+  const a=envelope(u,attack),b=envelope(u,engagement);
+  const mechanism=(a*.31+b*.23)*band(startBand,n)+(a*.08+b*.12)*band(edgeBand,random());
+  const snap=(at:number,decay:number)=>{const d=t-at*p.duration;return d>0?Math.min(1,d/.0025)*Math.exp(-d/decay):0;};
+  const latch=snap(.034,.019)*.065*Math.sin(2*Math.PI*790*t)+snap(.34,.025)*.09*Math.sin(2*Math.PI*510*t);
+  const edge=Math.max(0,Math.min(1,t/.007,(out.length-1-i)/(rate*.045)));
+  out[i]=Math.tanh((mass+release+mechanism+latch)*.93)*edge;peak=Math.max(peak,Math.abs(out[i]));
  }
  if(peak>0){const gain=.78/peak;for(let i=0;i<out.length;i++)out[i]*=gain;}
  return out;

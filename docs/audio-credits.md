@@ -49,3 +49,6 @@ D/E are original procedural noise-driven bandpass and resonance-sweep one-shots.
 
 ## v0.2.4 articulated motion
 F/G are original noise-driven friction and damped modal contact synthesis, no new external assets. Prior candidates remain for comparison.
+
+## v0.2.6 chassis resonance
+H/I are independent original synthesis of resonant chassis modes with short mechanical excitations, downward relaxation and decay. Broad reference characteristics only; no source recording or spectral samples included. Original licensed recorded-sample baseline remains default.
