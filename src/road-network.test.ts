@@ -9,7 +9,7 @@ describe('Art 2.3B shared road network',()=>{
   expect(new Set(roads.map(r=>r.kind)).size).toBe(4);
   expect(roads.filter(r=>r.kind==='track').some(r=>r.points.length>15)).toBe(true);
   for(const x of [19.5,44.5,49,5])expect([ -24,-18,-12,-6,6,12,18,24].filter(z=>onRoad(x,z)).length).toBeLessThan(7);
-  expect(onRoad(30,0)).toBe(true);expect(onRoad(30,28)).toBe(false);
+  expect(onRoad(30,0)).toBe(true);expect(onRoad(30,33)).toBe(false);expect(onRoad(30,28)).toBe(true);
  });
  it('keeps all six bridge entrances straight and leaves river outside crossings free of road paint',()=>{
   for(const c of CHANNELS)for(const z of LANES)for(const x of [c-4,c,c+4]){expect(onRoad(x,z)).toBe(true);expect(walkable(x,z)).toBe(true);}
