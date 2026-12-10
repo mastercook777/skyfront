@@ -9,7 +9,7 @@ export function supplies(side:Side,territory:Territory):Supply[]{
  return [...homePads.map(p=>({...p,x:side==='blue'?p.x:-p.x,post:null})),...frontPads.filter(p=>territory.supplyReady(p.post,side))];
 }
 export function selectPost(posts:Post[],side:Side,forces:{lane:number;card?:Card;hp?:number}[],card:Card,opponents:readonly {hp:number;fall:number;card?:Card;root:{position:{x:number;z:number}}}[]=[]){
- const score=(p:Post)=>{const local=forces.filter(u=>nearestLane(u.lane)===p.z&&(u.hp??1)>0);const same=local.filter(u=>u.card?.id===card.id).length;const front=local.filter(u=>u.card?.id==='infantry'||u.card?.id==='tank').length;const support=card.id==='artillery'||card.id==='aa'||card.id==='repair';const complement=card.id==='tank'?local.some(u=>u.card?.id==='infantry'):card.id==='infantry'?local.some(u=>u.card?.id==='tank'):front>0;const pressure=opponents.filter(u=>u.hp>0&&u.fall===0&&!isAir(u.card?.id??'')&&Math.abs(u.root.position.z-p.z)<10&&Math.abs(u.root.position.x)<20).length;const threatened=p.owner===side&&(side==='blue'?p.threatened:p.orangeThreatened);const relief=(threatened||pressure>0)&&local.length<pressure+2?Math.min(3.8,pressure*.7+(threatened?1.8:0)):0;return (p.owner===side?(card.id==='infantry'?7:2):p.owner==='neutral'?0:1)+local.length*(support?.6:1.1)+same*1.35-(complement?(support?3.4:2.3):0)-relief;};
+ const score=(p:Post)=>{const local=forces.filter(u=>nearestLane(u.lane)===p.z&&(u.hp??1)>0);const same=local.filter(u=>u.card?.id===card.id).length;const front=local.filter(u=>u.card?.id==='infantry'||u.card?.id==='tank').length;const support=card.id==='artillery'||card.id==='aa'||card.id==='repair';const complement=card.id==='tank'?local.some(u=>u.card?.id==='infantry'):card.id==='infantry'?local.some(u=>u.card?.id==='tank'):front>0;const pressure=opponents.filter(u=>u.hp>0&&u.fall===0&&!isAir(u.card?.id??'')&&Math.abs(u.root.position.z-p.z)<10&&Math.abs(u.root.position.x)<20).length;const threatened=p.owner===side&&(side==='blue'?p.threatened:p.orangeThreatened);const relief=(threatened||pressure>0)&&local.length<pressure+2?Math.min(3.8,pressure*.7+(threatened?1.8:0)):0;const missingGuard=p.owner===side&&card.id==='infantry'&&!local.some(u=>u.card?.id==='infantry');return (p.owner===side?(card.id==='infantry'?(missingGuard&&threatened?-1:missingGuard?2:7):2):p.owner==='neutral'?0:1)+local.length*(support?.6:1.1)+same*1.35-(complement?(support?3.4:2.3):0)-relief;};
  return [...posts].sort((a,b)=>score(a)-score(b))[0];
 }
 // An autonomous focus is a priority, not a new source of troops. Reserve every third
@@ -76,7 +76,7 @@ export class TacticalDispatch{
   }
   // Existing weak-lane counterattack, now shared by both sides.
   const counter=counterattackPost(posts,side,own,opponents);
-  if(counter)candidates.push({lane:counter.z,reason:'counterattack',score:4.5});
+  if(counter)candidates.push({lane:counter.z,reason:'counterattack',score:7.8});
   candidates.sort((a,b)=>b.score-a.score);
   const best=candidates[0]??null;
   const current=this.plan&&candidates.find(p=>p.lane===this.plan!.lane&&p.reason===this.plan!.reason);
@@ -102,7 +102,7 @@ export function dispatchable(stock:number,reserve:boolean){return stock>(reserve
 // not distant units assigned to a lane. No extra resources or free spawns.
 export function counterattackPost(posts:readonly Post[],side:Side,own:readonly {hp:number;fall:number;root:{position:{x:number;z:number}};card:Card}[],opponents:readonly {hp:number;fall:number;root:{position:{x:number;z:number}};card:Card}[]){
  const hostile=posts.filter(p=>p.owner!=='neutral'&&p.owner!==side);if(hostile.length<2)return null;
- const strength=(units:typeof own,z:number)=>units.filter(u=>u.hp>0&&u.fall===0&&Math.abs(u.root.position.z-z)<10&&Math.abs(u.root.position.x)<23).reduce((sum,u)=>sum+Math.max(.2,u.hp/u.card.hp)*(u.card.id==='tank'?2:u.card.id==='artillery'?1.6:u.card.id==='repair'?.65:1),0);
+ const strength=(units:typeof own,z:number)=>units.filter(u=>u.hp>0&&u.fall===0&&!isAir(u.card.id)&&Math.abs(u.root.position.z-z)<10&&Math.abs(u.root.position.x)<23).reduce((sum,u)=>sum+Math.max(.2,u.hp/u.card.hp)*(u.card.id==='tank'?2:u.card.id==='artillery'?1.6:u.card.id==='repair'?.65:1),0);
  return [...hostile].sort((a,b)=>(strength(opponents,a.z)-.7*strength(own,a.z))-(strength(opponents,b.z)-.7*strength(own,b.z)))[0];
 }
 

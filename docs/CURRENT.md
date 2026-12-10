@@ -1,8 +1,10 @@
-# Current handoff — v0.4.3
+# Current handoff — v0.4.4
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Breakthrough: producer won with 700/223 post-seconds, 228/0 HQ damage (91 helicopter, 137 ground), but no HQ destruction. Mirrored local ground HQ relief, identical ground turret targeting and reduced defense envelope 15m/8/1s, distinct assault approaches and retained committed assault. Air units no longer generate ground pressure. Existing economy, cards, flight gun, air HQ defense, timer unchanged. Test and verify via CI; human playtest pending.
+Contested Fronts: producer reports control too easy vs slow HQ conversion (6:26 win, 906/76 post-seconds, HQ 790/0). Local infantry guard retained with second core or threatened post, guard approach allowed, counterattack prioritizes weakest hostile post when losing two; unguarded threatened post infantry relief. Two mature links + screened local armor superiority enables tank HQ focus unless close threat. Shared both sides; no HP, damage, income, timer or control changes. CI and physical playtest pending.
+
+Previous: Breakthrough: producer won with 700/223 post-seconds, 228/0 HQ damage (91 helicopter, 137 ground), but no HQ destruction. Mirrored local ground HQ relief, identical ground turret targeting and reduced defense envelope 15m/8/1s, distinct assault approaches and retained committed assault. Air units no longer generate ground pressure. Existing economy, cards, flight gun, air HQ defense, timer unchanged. Test and verify via CI; human playtest pending.
 
 Previous: Pursuit Assist: producer reports intermittent pursuit cannon and HQ damage 141/433 despite similar army/control stats. Both heroes now acquire within 14m/150°, retain living target within 16m/176°, never rear fire; update tracking during cooldown. Damage/cadence unchanged. Result reports actual HQ damage by hero, ground and helicopter for both sides. No score or army balance changes pending diagnostic playtest.
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.4.4 — Contested Fronts
+- Producer reports easy post control but slow HQ conversion (v0.4.3 6:26 win, 906/76 post-seconds, HQ 790/0). Keep one nearby infantry guard with a second core or when threatened; no distant/committed recall. Guards can finish their approach while firing. Prioritize counterattack on weakest enemy-held lane when losing two posts; exclude aircraft from counterattack strength, favor infantry relief of unguarded threatened posts. Tanks with two mature supply links and local combined-arms superiority can attack HQ despite distant defenders; close threats, insufficient support and lost links return to ordinary combat. No extra damage, income, HQ changes, or controls. Mirrored rules and regression tests; match balance pending playtest.
+
 ## v0.4.3 — Breakthrough
 - Producer reports poor conversion of map control into HQ damage; v0.4.2 win 700/223 post-seconds, 228/0 HQ damage (91 HEL, 137 ground). Shared local HQ relief now applies to both teams (within 20m of own HQ, no global recall). Symmetric ground turret 15m, 8 damage/1s instead of 19m, 10/.85s. Air HQ defense unchanged. Ground front pressure excludes helicopters; committed assault keeps direction when temporarily losing a lane, converges on three distinct HQ approaches rather than one central point. Unit stats, income, timer, controls and air gun unchanged. New parity/assault regression tests; balance requires playtest.
 

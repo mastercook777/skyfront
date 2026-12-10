@@ -25,6 +25,7 @@ export class Territory{
  }
  get blue(){return this.posts.filter(p=>p.owner==='blue').length;}
  get orange(){return this.posts.filter(p=>p.owner==='orange').length;}
+ linked(side:'blue'|'orange'){return this.posts.filter(p=>this.supplyReady(p.name,side)).length;}
  owner(z:number){return this.posts.find(p=>p.z===nearestLane(z))!.owner;}
  reset(){this.repairs.reset();this.captures=this.enemyCaptures=0;this.message='Capture outposts with infantry.';for(const p of this.posts){p.owner='neutral';p.progress=0;p.contested=false;p.threatened=false;p.orangeThreatened=false;p.supplyTime=0;this.paint(p);}}
  supplyReady(name:string,side:'blue'|'orange'='blue'){const p=this.posts.find(q=>q.name===name);return !!p&&p.owner===side&&!(side==='blue'?p.threatened:p.orangeThreatened)&&p.supplyTime>=SUPPLY_LINK_SECONDS;}
