@@ -37,20 +37,23 @@ export function synthTransform(kind:MechanicalKind,rate:number){
 // of a producer-supplied reference: a low resonant body, a second movement
 // pulse, a brief upward metallic/electronic flourish and compact decay.
 // No reference recording, sampled waveform or extracted assets are used.
-export const resonantTransformKinds=['transformA','transformB','transformC','transformD','transformE'] as const;
+export const resonantTransformKinds=['transformA','transformB','transformC','transformD','transformE','transformF','transformG'] as const;
 export type ResonantTransformKind=typeof resonantTransformKinds[number];
-export type TransformSlot='legacy'|'A'|'B'|'C'|'D'|'E';
+export type TransformSlot='legacy'|'A'|'B'|'C'|'D'|'E'|'F'|'G';
 export const resonantTransformProfiles={
  transformA:{duration:.80,body:1.15,texture:1.0,rise:.55,base:154,brightness:.88,seed:0x19837},
  transformB:{duration:.82,body:1.00,texture:1.04,rise:1.0,base:178,brightness:1.0,seed:0x29643},
  transformC:{duration:.72,body:.80,texture:.90,rise:1.18,base:197,brightness:1.10,seed:0x39751},
  transformD:{duration:1.02,body:1,texture:1,rise:1,base:178,brightness:1,seed:0x67ab1},
- transformE:{duration:1.36,body:1,texture:1,rise:1,base:178,brightness:1,seed:0x67ab1}
+ transformE:{duration:1.36,body:1,texture:1,rise:1,base:178,brightness:1,seed:0x67ab1},
+ transformF:{duration:.94,body:.72,texture:1,rise:.22,base:178,brightness:1,seed:0x39ea1},
+ transformG:{duration:1.12,body:.83,texture:1,rise:.12,base:178,brightness:1,seed:0x39ea1}
 } as const;
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 const ease=(x:number)=>{x=clamp(x);return x*x*(3-2*x);};
 function envelope(t:number,points:readonly (readonly [number,number])[]){for(let i=1;i<points.length;i++)if(t<=points[i][0]){const [a,x]=points[i-1],[b,y]=points[i];return x+(y-x)*ease((t-a)/(b-a));}return points[points.length-1][1];}
 export function synthResonantTransform(kind:ResonantTransformKind,rate:number){
+ if(kind==='transformF'||kind==='transformG')return synthArticulatedMotion(kind,rate);
  if(kind==='transformD'||kind==='transformE')return synthMechanicalMotion(kind,rate);
  const p=resonantTransformProfiles[kind],out=new Float32Array(Math.ceil(rate*p.duration));
  let seed:number=p.seed,lo=0,mid=0,hi=0,phase=0,phase2=0,peak=0;
@@ -140,6 +143,60 @@ export function synthMechanicalMotion(kind:'transformD'|'transformE',rate:number
   const grit=(1+.18*flutter)*body+sweep;
   const edge=Math.max(0,Math.min(1,t/.009,(out.length-1-i)/(rate*.035)));
   out[i]=Math.tanh(grit*.89)*edge;peak=Math.max(peak,Math.abs(out[i]));
+ }
+ if(peak>0){const gain=.78/peak;for(let i=0;i<out.length;i++)out[i]*=gain;}
+ return out;
+}
+
+
+// Third study: clear, large aviation-mechanical articulation. Avoid bass beds,
+// saturated sums, multi-chirp electronic flourishes and repeating gear buzz.
+// Two correlated strokes: release/slide, then a larger travel-and-seat motion.
+// The nonharmonic, rapidly damped steel modes are excited by short mechanical
+// contacts; they are not sustained oscillators or electronic beeps.
+export function synthArticulatedMotion(kind:'transformF'|'transformG',rate:number){
+ const p=resonantTransformProfiles[kind],out=new Float32Array(Math.ceil(rate*p.duration)),heavy=kind==='transformG';
+ const filters=[bp(rate,180,1.3),bp(rate,360,1.1),bp(rate,810,.82),bp(rate,1460,1.05),bp(rate,2600,1.25)];
+ const edgeFilter=bp(rate,2400,2.0);
+ const modes=[472,791,1379,2137,3061].map((hz,i)=>({hz,d:Math.exp(-(35+i*19)/rate),a:0,b:0}));
+ const coeff=modes.map(m=>2*m.d*Math.cos(2*Math.PI*m.hz/rate));
+ let seed:number=p.seed,peak=0,prev=0,pressure=0;
+ const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2147483648-1;};
+ const envA:Env=[[0,0],[.035,.03],[.07,.42],[.12,.83],[.19,.66],[.25,.21],[.30,.035],[.34,0],[1,0]];
+ const envB:Env=[[0,0],[.26,0],[.32,.09],[.38,.75],[.48,.88],[.57,1],[.65,.87],[.72,.45],[.78,.10],[.87,.025],[1,0]];
+ const lowA:Env=[[0,0],[.05,.08],[.12,.56],[.21,.35],[.29,.02],[1,0]];
+ const lowB:Env=[[0,0],[.32,0],[.40,.24],[.55,.43],[.65,.22],[.75,.04],[1,0]];
+ for(let i=0;i<out.length;i++){
+  const t=i/rate,u=t/p.duration,n=random();
+  pressure+=(random()-pressure)*(1-Math.exp(-2*Math.PI*43/rate));
+  const a=envelope(u,envA),b=envelope(u,envB),low=envelope(u,lowA)+envelope(u,lowB);
+  const x=filters.map(f=>band(f,n));
+  // A single shared noise carrier preserves the contact/friction character
+  // instead of a stack of unrelated constant noise beds.
+  const friction=(a*.83+b)*(x[2]*.23+x[3]*.28+x[4]*(heavy?.13:.18))*(1+.23*pressure);
+  const body=low*(x[0]*.29+x[1]*.18)*p.body;
+  const contact=(at:number,duration:number)=>{
+   const d=t-at*p.duration;
+   return d>0?Math.min(1,d/.0025)*Math.exp(-d/duration):0;
+  };
+  const unlock=contact(.053,.012),join=contact(.365,.017),seat=contact(.72,heavy?.028:.020);
+  const exc=n*(unlock*.18+join*.12+seat*(heavy?.22:.16));
+  let steel=0;
+  for(let j=0;j<modes.length;j++){
+   const m=modes[j],y=exc*(1-m.d)+coeff[j]*m.a-m.d*m.d*m.b;
+   m.b=m.a;m.a=y;steel+=y*(j===0?.32:j===1?.24:.11);
+  }
+  // A broad, brief change in friction color near the last travel, rather
+  // than four simultaneous pitched sweeps. F is brighter; G more physical.
+  const w=clamp((u-.57)/.17),slideEnv=envelope(u,[[0,0],[.54,0],[.60,.18],[.66,1],[.72,.28],[.79,0],[1,0]]);
+  tune(edgeFilter,rate,1550+1050*ease(w),2.1);
+  const slide=band(edgeFilter,n)*slideEnv*(heavy?.09:.15);
+  const snap=(unlock*.045+join*.035+seat*.10)*(x[2]+x[3])*.5;
+  const y=body+friction+slide+snap+steel;
+  // Gentle DC/subsonic rejection, no hard saturation/compression.
+  const highpassed=y-prev;prev+=.014*y-.014*prev;
+  const edge=Math.max(0,Math.min(1,t/.008,(out.length-1-i)/(rate*.040)));
+  out[i]=highpassed*edge;peak=Math.max(peak,Math.abs(out[i]));
  }
  if(peak>0){const gain=.78/peak;for(let i=0;i<out.length;i++)out[i]*=gain;}
  return out;

@@ -46,3 +46,6 @@ Three original continuous resonant one-shots generated in `src/transform-sfx.ts`
 
 ## v0.2.3 mechanical motion
 D/E are original procedural noise-driven bandpass and resonance-sweep one-shots. Broad acoustic reference analysis only, no source recording or extracted samples redistributed.
+
+## v0.2.4 articulated motion
+F/G are original noise-driven friction and damped modal contact synthesis, no new external assets. Prior candidates remain for comparison.

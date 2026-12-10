@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.2.4 — Clean Mechanical Articulation
+- Producer accepts D/E direction but rejects murky, electronic/small-robot character. New F (0.94s, default) and G (1.12s) preserve two motion strokes with separated bass envelopes, correlated broad-band friction, short damped nonharmonic metal contacts and a single broad color change rather than stacked chirps. No saturation; reduce sustained low-band energy. Prior variants remain selectable. Original synthesis, no reference audio. Preserve animation, gameplay and other sound; subjective audition pending.
+
 ## v0.2.3 — Mechanical Motion Audio
 - Producer rejects v0.2.2 oscillator-led audio. Reanalyze reference's broad low-band friction body, second engagement and staggered rising resonances. New original noise-driven candidates D (1.02s, default) and E (1.36s) replace periodic motor body with independently filtered stochastic bands and short noisy chirps; earlier sets remain selectable. No reference samples or spectral data bundled, no animation, gameplay or other audio changes. Listening gate remains.
 
