@@ -1,7 +1,9 @@
-# Current handoff — v0.1.78
+# Current handoff — v0.1.79
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
+Producer prefers source-based or AI-generated beam saber sounds using Laplus White's Gundam-style references. v0.1.79 adds live A/B/C local candidate import and audition; baseline remains v0.1.78. No generated assets bundled yet: external model connection and redistribution rights pending. See docs/beam-saber-sfx.md for brief.
+
 Producer rejects motor-like saber sound and repeated flight audio; requests Gundam-style blade and steps, Ace Combat/Macross-style flight. v0.1.78 short original plasma discharge plus licensed air-cutting sample, contact snap; stationary continuous turbine/airflow bed with restrained speed-dependent mix; footsteps on existing actual gait contacts for both mechs (road vs soil, water suppressed, independent of dust cap). LAB auditions; no gameplay or visual changes. Reference design: Gundam THE ORIGIN sound interview and Ace Combat 7 sound design. Not actual franchise audio; device listening required.
 
 Producer approves blade visuals, rejects visible metal slugs and comic blade audio. v0.1.77 uses short tapered amber trace-only rendering for autocannon and AP; original motor/electrical buzz with Doppler-like swing and gritty arc contact. No approved animation, combat stats, lock audio or movement changes. LAB previews retained. Device listening required; verify deployment.

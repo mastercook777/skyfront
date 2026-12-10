@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.79 — Beam Saber Sound Lab
+- Add A/B/C session-local blade candidate pairs, independent swing/contact import and audition, live battle switching with original fallback, mono normalization and bounded click-free one-shots. Files never uploaded. No AI generated or franchise samples bundled; original remains default. Document generation prompts and licensing gate.
+
 ## v0.1.78 — Mecha Sound Pass
 - Replace motor-like blade sweeps with short resonant plasma/noise transients and a licensed air-cut sample; quieter contact with electrical snap. Replace repeated flyby engine with original seamless stationary turbine/airflow bed, subdued and speed-responsive. Add spatial mech footstep body and surface-specific mechanical layers at existing actual foot contacts for both heroes, independent of dust cap. LAB audition options and tests. No gameplay or visual changes.
 

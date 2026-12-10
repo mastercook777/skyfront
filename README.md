@@ -3,7 +3,7 @@
 A mobile-first action RTS prototype built with Three.js. Pilot a transforming aircraft/mech, transport ground forces, seize outposts and lead an army against an enemy base.
 
 ## Project status
-v0.1.78 — Combat 2.3 / Mecha Sound Pass
+v0.1.79 — Combat 2.3 / Beam Saber Sound Lab
 
 ## Design pillars
 - Be both a combat hero and a battlefield commander.

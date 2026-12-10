@@ -2,6 +2,29 @@
 // No network request to third-party sites at runtime. See docs/audio-credits.md.
 export type Sound='bullet'|'pierce'|'shell'|'artillery'|'aa'|'repair'|'impact'|'explosion'|'slash'|'saber'|'missile'|'transform'|'deploy'|'capture'|'land'|'heavyAutocannon'|'armorPiercingAutocannon'|'transformRelease'|'transformDrive'|'transformShift'|'transformLock'|'pulseLaser'|'missileScan'|'missileLock'|'missileFull'|'mechStep'|'mechStepHard';
 type Point={x:number;z:number};
+export type BladeSlot='A'|'B'|'C';
+export type BladeEvent='slash'|'saber';
+type BladeCandidate={name:string;buffer:AudioBuffer};
+export class BladeCandidates<T>{
+ selected:BladeSlot|'baseline'='baseline';
+ private slots=new Map<string,T>();
+ set(slot:BladeSlot,event:BladeEvent,value:T){this.slots.set(slot+':'+event,value);}
+ get(slot:BladeSlot,event:BladeEvent){return this.slots.get(slot+':'+event);}
+ clear(slot:BladeSlot){for(const event of ['slash','saber'] as const)this.slots.delete(slot+':'+event);}
+ resolve(event:Sound){return this.selected!=='baseline'&&(event==='slash'||event==='saber')?this.get(this.selected,event):undefined;}
+}
+// Prepare an isolated mono one-shot. Silence trim, bounded peak and click-free edges;
+// no arbitrary time stretch or pitch change. Candidates remain local to this session.
+export function prepareBladeSample(input:Float32Array,rate:number){
+ let peak=0;for(const v of input){if(!Number.isFinite(v))throw Error('Invalid audio');peak=Math.max(peak,Math.abs(v));}
+ if(peak<.001)throw Error('Audio is silent');
+ let start=0,end=input.length;while(start<end&&Math.abs(input[start])<peak*.025)start++;
+ while(end>start&&Math.abs(input[end-1])<peak*.025)end--;
+ start=Math.max(0,start-Math.round(rate*.008));end=Math.min(input.length,end+Math.round(rate*.025),start+Math.round(rate*.85));
+ const out=new Float32Array(end-start),gain=Math.min(8,.82/peak);
+ for(let i=0;i<out.length;i++)out[i]=input[start+i]*gain*Math.min(1,i/Math.max(1,rate*.003),(out.length-1-i)/Math.max(1,rate*.025));
+ if(out.length<rate*.025)throw Error('Audio is too short');return out;
+}
 type Sample='rifle'|'tank'|'cannon'|'servo'|'clank'|'sweep'|'rocket'|'boom'|'impact'|'click'|'air'|'crack'|'heavy'|'slide'|'jetLoop'|'pulse'|'hudBeep'|'energySwing'|'energyContact'|'stepBody';
 type Layer={id:Sample;gain:number;rate:number;delay?:number;duration?:number;fade?:number;cutoff?:number};
 export const soundDesign:Record<Sound,readonly Layer[]>={
@@ -100,6 +123,7 @@ const gunSounds=new Set<Sound>(['bullet','pierce','heavyAutocannon','armorPierci
 export function gunMix(kind:Sound,voices:number){return gunSounds.has(kind)?1/(1+Math.max(0,voices-5)*.065):1;}
 export class BattleAudio {
  private ctx:AudioContext|null=null;private master:GainNode|null=null;private engineGain:GainNode|null=null;private engineCore:GainNode|null=null;private engineFilter:BiquadFilterNode|null=null;private engineSource:AudioBufferSourceNode|null=null;
+ readonly bladeCandidates=new BladeCandidates<BladeCandidate>();
  private samples=new Map<Sample,AudioBuffer>();private active=0;private last=new Map<string,number>();private bank:Promise<void>|null=null;private bankReady=false;private previewUntil=0;private auditionUntil=0;
  private x=0;private z=0;private enabled=true;private volume=.85;private error='';private primed=false;
  get status(){if(!this.enabled)return 'Muted';if(this.error)return this.error;if(!this.ctx)return 'Tap to enable audio';if(!this.running)return 'Audio '+this.ctx.state+' · tap Test sound';return this.bankReady?'Audio running · sample bank ready':'Audio running · loading samples';}
@@ -151,10 +175,20 @@ export class BattleAudio {
  async test(){if(!this.enabled)this.enabled=true;const ok=await this.unlock();if(!ok||!this.ctx||!this.master)return false;const ctx=this.ctx,t=ctx.currentTime;
   for(let i=0;i<2;i++){const osc=ctx.createOscillator(),gain=ctx.createGain(),at=t+i*.18;osc.type='sine';osc.frequency.setValueAtTime(i?880:660,at);gain.gain.setValueAtTime(.001,at);gain.gain.exponentialRampToValueAtTime(.35,at+.018);gain.gain.exponentialRampToValueAtTime(.001,at+.15);osc.connect(gain);gain.connect(this.master);osc.onended=()=>{osc.disconnect();gain.disconnect();};osc.start(at);osc.stop(at+.16);}return true;
  }
+ async importBlade(slot:BladeSlot,event:BladeEvent,file:File){
+  if(file.size>8*1024*1024)throw Error('Choose an audio file under 8 MB');
+  if(!await this.unlock()||!this.ctx)throw Error('Enable audio first');
+  const ctx=this.ctx,decoded=await ctx.decodeAudioData(await file.arrayBuffer());
+  if(decoded.duration>15)throw Error('Choose an isolated sound shorter than 15 seconds');
+  const mono=new Float32Array(decoded.length);
+  for(let c=0;c<decoded.numberOfChannels;c++){const data=decoded.getChannelData(c);for(let i=0;i<mono.length;i++)mono[i]+=data[i]/decoded.numberOfChannels;}
+  const data=prepareBladeSample(mono,decoded.sampleRate),buffer=ctx.createBuffer(1,data.length,decoded.sampleRate);buffer.getChannelData(0).set(data);
+  this.bladeCandidates.set(slot,event,{name:file.name,buffer});
+ }
  async preview(kind:Sound|'flight'){
   if(!await this.unlock()||!this.ctx)return false;const ctx=this.ctx;await this.load(ctx);
   if(kind==='flight'){if(!this.engineSource)return false;this.previewUntil=ctx.currentTime+3.2;this.flight(22,true);return true;}
-  this.previewUntil=0;this.auditionUntil=ctx.currentTime+1.7;this.emit(kind,0,0,1,true);return this.bankReady;
+  this.previewUntil=0;this.auditionUntil=ctx.currentTime+1.7;this.emit(kind,0,0,1,true);return !!this.bladeCandidates.resolve(kind)||this.bankReady;
  }
  setEnabled(enabled:boolean){this.enabled=enabled;if(enabled)void this.unlock();this.master?.gain.setTargetAtTime(enabled?this.volume:0,this.ctx!.currentTime,.035);}
  setVolume(volume:number){this.volume=Math.max(0,Math.min(1,volume));this.master?.gain.setTargetAtTime(this.enabled?this.volume:0,this.ctx!.currentTime,.035);}
@@ -170,9 +204,11 @@ export class BattleAudio {
   const priority=kind==='explosion'||kind.startsWith('transform')||kind==='land'||kind==='shell'||kind==='artillery'||(kind==='heavyAutocannon'||kind==='armorPiercingAutocannon');
   const cockpit=isCockpitCue(kind),cap=cockpit?40:preview||kind==='explosion'?36:kind==='slash'||kind==='saber'?32:kind.startsWith('transform')||kind==='land'?33:priority?30:24;if(this.active>=cap)return;
   const mix=spatialMix(cockpit?0:d),pitch=.95+Math.random()*.10,bus=preview?1:gunMix(kind,this.active);
-  for(const layer of soundDesign[kind]){
-   if(this.active>=cap)break;if(!preview&&kind.startsWith('mechStep')&&layer.id!=='stepBody'&&this.active>=18)continue;if(!preview&&layer.id==='clank'&&['heavyAutocannon','armorPiercingAutocannon','shell','artillery'].includes(kind)&&this.active>=18)continue;const buffer=this.samples.get(layer.id);if(!buffer)continue;
-   const source=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();source.buffer=buffer;const rate=layer.rate*(kind.startsWith('transform')||preview||cockpit?1:pitch);source.playbackRate.value=rate;
+  const candidate=this.bladeCandidates.resolve(kind);
+  const layers:readonly Layer[]=candidate?[{id:'energySwing',gain:.52,rate:1,fade:.025}]:soundDesign[kind];
+  for(const layer of layers){
+   if(this.active>=cap)break;if(!preview&&kind.startsWith('mechStep')&&layer.id!=='stepBody'&&this.active>=18)continue;if(!preview&&layer.id==='clank'&&['heavyAutocannon','armorPiercingAutocannon','shell','artillery'].includes(kind)&&this.active>=18)continue;const buffer=candidate?.buffer??this.samples.get(layer.id);if(!buffer)continue;
+   const source=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();source.buffer=buffer;const rate=layer.rate*(candidate||kind.startsWith('transform')||preview||cockpit?1:pitch);source.playbackRate.value=rate;
    const start=ctx.currentTime+(layer.delay??0),duration=Math.min(buffer.duration,layer.duration??buffer.duration)/rate;
    const amplitude=layer.gain*strength*mix.gain*bus;gain.gain.setValueAtTime(amplitude,start);gain.gain.setValueAtTime(amplitude,start+Math.max(0,duration-(layer.fade??.025)));gain.gain.linearRampToValueAtTime(0,start+duration);
    filter.type='lowpass';filter.frequency.value=Math.min(mix.cutoff,layer.cutoff??18000);source.connect(filter);filter.connect(gain);
