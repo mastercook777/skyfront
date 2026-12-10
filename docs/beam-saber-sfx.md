@@ -31,3 +31,6 @@ Clip pFaYOzuv3-U (AAC stereo, 44.1kHz), mono analysis with STFT 1024/hop128 and 
 
 ## v0.1.84 — producer-approved direction, mix adjustment
 Regular and compact resonant slash are the accepted tonal family pending final volume audition. Selected swing playback gain .62→.46 (~−2.6 dB); contact unchanged .29. Preserve waveforms and timing. Future distinct melee weapons may use regular/compact or related variants; no new weapons in this release.
+
+## v0.1.86 — quieter overlapping cues
+Producer accepts footfalls but blade still too loud. Selected swing gain .30, contact .16 (previous .46/.29). Preserve resonant waveforms, legacy comparison, gameplay and unrelated audio. Final listening feedback required.

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.86 — Blade Mix Refinement
+- Producer accepts walking sound; preserve it. Resonant blade still too loud. Lower selected swing gain .46→.30 and contact .29→.16 to reduce simultaneous peaks; preserve synthesis, timing, legacy baseline comparison and other sounds. Test both gain values and combined nominal gain.
+
 ## v0.1.85 — Mech Footfall
 - Analyze producer-supplied walking reference: main event ~.92s, ~63% below 250 Hz, ~28% at 1–4 kHz. Replace short step body and separate clank/servo accents with independent layered resonant footfall synthesis, soil .62s and road .68s with restrained tail and gain. Preserve actual foot contact routing, blade audio and gameplay. No reference recording used.
 
