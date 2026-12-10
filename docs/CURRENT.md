@@ -2,6 +2,8 @@
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
+Producer phase decision (2026-12-10): battlefield replayability first. Defer production title, tutorial, pre-battle build, sortie animation, BGM and live character radio until the producer confirms players want several more matches. Deferred ideas recorded in PROTOTYPE.md. No gameplay changes in this documentation update.
+
 v0.1.86: producer accepts mech footfall; freeze v0.1.85 steps. Resonant blade still too loud: selected swing .46→.30 (−3.7 dB), contact .29→.16 (−5.2 dB), since swing and hit may overlap. B/C waveforms unchanged; original comparison and all other audio preserved. Verify deploy and final volume audition.
 
 v0.1.85: walking reference mono 44.1kHz STFT 1024/hop128: main event .68–1.59s at 5% peak 10ms RMS, ~62.8% energy below 250Hz and ~28.2% at 1–4kHz. Original generated step body: soil .62s, road .68s; measured local 44.1kHz synth road ~64% below 250Hz/~28.9% at 1–4kHz. Quiet tail and gain .24/.26, no separate clank/servo. Existing gait contacts and water suppression retained; blade unchanged. Verify online and producer listening.
@@ -25,4 +27,4 @@ Producer approves blade visuals, rejects visible metal slugs and comic blade aud
 Producer accepts weapon weight, reports Vanguard fire reads like optical weapon, excessive gunfire loudness, wants fighter cockpit beep for lock and energy rather than metal sword clash. Combat 2.3 v0.1.76 uses compact metal autocannon/AP slug and short muted amber tracer, briefer flash/smoke; gunfire/impact gain reduced and dense voice-dependent attenuation, preserve engine/explosions/master. Original generated stable cockpit tones for scan/lock/full with reserved voice capacity, no pitch randomization/spatial attenuation; energy swing and contact synth replace metal clash. Refined saber windup/fast strike/follow-through, real blade trail fades by vertex age, remove separate ground arc, localized flash/sparks on confirmed hit. Preserve exact melee windup/damage/reach/cycle, movement, weapon cadence, missile/lock/AI rules. Added Lab audio preview and tests. Device audio/visual review required.
 
 ## Next spiral
-Review actual firing, cockpit sounds, energy blade and movement on phone; then Combat 2.4 combined-arms atmosphere.
+Validate v0.1.86 blade mix in battle; then prioritize core battlefield replayability: AI pressure/counterplay, meaningful territory and logistics, tactical variety, combat feel, readability and performance. Judge through repeat matches and playtest feedback, not feature count. Do not start deferred experience work until the explicit producer gate is met.
