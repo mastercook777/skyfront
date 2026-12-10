@@ -37,3 +37,6 @@ Beam saber A/B/C variants are original procedural audio from src/beam-saber.ts, 
 
 ## v0.1.85
 Mech footfalls in src/mech-step.ts are independently generated noise bands and oscillators, informed by aggregate offline frequency/envelope measurements of a producer-supplied walking reference. No source audio, source phase or sampled impulse is included. Device listening remains required.
+
+## v0.2.1 transformation
+Original procedural mechanical Foley in `src/transform-sfx.ts` (seeded filtered noise, short resonant metal transients and gear teeth modulation), no new external audio. Four one-shots follow shared visual keyframes; older CC0/CC BY samples remain credited above for other cues.

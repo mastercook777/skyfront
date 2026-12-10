@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.2.1 — Nose Fold and Mechanical Audio
+- Producer approves v0.2.0 transform and requests nose stay visible, folded backward into the central backpack. Share original nose/canopy geometry, swing over the torso and roll to a compact nose-down, canopy-aft stowed pose between auxiliary ports. No vanishing nose or duplicate torso copy. Replace stacked generic transformation samples with four short original mechanical cues (release, gear, shift, seat), triggered from shared form keyframes in both directions and time-compressed for upgraded takeoff. Preserve endpoint flight art, stance, gameplay and accepted audio outside transformation. Verify geometry, directional timing and bounded audio; visual/audio review required.
+
 ## v0.2.0 — Mechanical Transformation
 - Producer accepts v0.1.99 shared hardware. Replace whole-model scale swap with a visual-only articulated bridge for both heroes: move continuous shared magazines/nozzles, fold wings, deploy arms/legs/head, tuck nose and tail surfaces in staged part handoffs. Preserve approved endpoint meshes, existing movement/flight/landing/transform timing, cargo, weapon rules and audio. Reuse mesh geometry/materials; verify endpoint/reset/reverse behavior. This is a semi-continuous rig, not mechanically exact transformation; visual review required.
 

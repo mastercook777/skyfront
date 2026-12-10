@@ -1,6 +1,7 @@
 import * as T from 'three';
 import type {FlightRig} from './vehicle';
 import type {createMech} from './mech';
+import {noseFold} from './transform-timing';
 type Mech=ReturnType<typeof createMech>;
 type Link={original:T.Object3D;copy:T.Object3D};
 type Shell={root:T.Object3D;links:Link[];anchor:T.Vector3};
@@ -8,6 +9,10 @@ type Frame={p:T.Vector3;q:T.Quaternion;s:T.Vector3};
 const frame=():Frame=>({p:new T.Vector3(),q:new T.Quaternion(),s:new T.Vector3()});
 const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const qx=(a:number)=>new T.Quaternion().setFromAxisAngle(v(1,0,0),a);
+const foldAxisX=v(1,0,0),foldAxisZ=v(0,0,1);
+// Nose travels over the shoulder line, then rolls its canopy outward as it
+// settles nose-down. At the two endpoints this is exactly the authored pose.
+const foldedNoseRotation=qx(-Math.PI*1.5).multiply(new T.Quaternion().setFromAxisAngle(foldAxisZ,Math.PI));
 const smooth=(f:number,a:number,b:number)=>T.MathUtils.smoothstep(f,a,b);
 // A rigid visual-only copy, sharing all geometry/materials. Do not clone dynamic
 // blade trails, plumes, cargo, or other independently mapped assemblies.
@@ -26,6 +31,11 @@ type Part={name:string;a:T.Object3D;b:T.Object3D;left?:Shell;right?:Shell;from:F
 export class TransformationRig{
  readonly root=new T.Group();
  readonly parts:Part[]=[];
+ readonly stowedNose:T.Object3D;
+ private readonly noseBase=new T.Quaternion();
+ private readonly nosePitch=new T.Quaternion();
+ private readonly noseRoll=new T.Quaternion();
+ private readonly noseFoldInverse=foldedNoseRotation.clone().invert();
  private readonly flightChildren:T.Object3D[];
  private readonly inv=new T.Matrix4();
  private readonly matrix=new T.Matrix4();
@@ -37,7 +47,11 @@ export class TransformationRig{
   this.root.name='vanguard-transform-bridge';this.root.visible=false;parent.add(this.root);
   const r=plane.userData.flightRig as FlightRig;
   this.flightChildren=plane.children.slice();
-  const omit=new Set<T.Object3D>([...r.plumes,...mech.runJets,...mech.legJets,...mech.missileRacks,...mech.mainEngines]);
+  // Same original geometry and materials, not a decorative substitute. The
+  // body-local packing is compact enough to fit between the auxiliary ports.
+  this.stowedNose=r.nose.clone(true);this.stowedNose.name='stowed-nose-cockpit';
+  this.stowedNose.position.set(0,1.17,-.85);this.stowedNose.quaternion.copy(foldedNoseRotation);this.stowedNose.scale.set(.46,.48,.46);mech.body.add(this.stowedNose);
+  const omit=new Set<T.Object3D>([...r.plumes,...mech.runJets,...mech.legJets,...mech.missileRacks,...mech.mainEngines,this.stowedNose]);
   const add=(name:string,a:T.Object3D,b:T.Object3D,mode:Part['mode'],start:number,end:number,swap:number,align=new T.Quaternion(),aAnchor=v(),bAnchor=v(),sourceFit=v(1,1,1),targetFit=v(1,1,1),leftOmit=omit,rightOmit=omit)=>{
    const p:Part={name,a,b,mode,start,end,swap,align,invAlign:align.clone().invert(),aAnchor,bAnchor,sourceFit,targetFit,from:frame(),to:frame()};
    if(mode!=='emerge'){p.left=shell(a,aAnchor,leftOmit);p.left.root.name=name+'-flight';this.root.add(p.left.root);}
@@ -45,11 +59,12 @@ export class TransformationRig{
    this.parts.push(p);
   };
   // The central hull rotates into a torso. Pelvis and head deploy from its core,
-  // not from a tiny complete humanoid. Nose/canopy and tail panels tuck away.
+  // not from a tiny complete humanoid. The nose stays visible on its own
+  // shared path and becomes the central backpack; tail panels tuck away.
   const torsoOmit=new Set([...omit,mech.head,...mech.arms,...mech.wings]);
   const pelvisOmit=new Set([...omit,mech.body,...mech.legs]);
   add('torso',r.fuselage,mech.body,'pair',.06,.84,.47,qx(Math.PI/2),v(0,0,-.6),v(0,.8,0),v(.68,.9,.48),v(.95,.68,1.1),omit,torsoOmit);
-  add('nose-cockpit',r.nose,mech.body,'retract',.13,.71,.66,qx(Math.PI/2),v(0,0,.55),v(0,.52,.06),v(.45,.65,.55));
+  add('nose-cockpit',r.nose,this.stowedNose,'shared',noseFold.start,noseFold.end,noseFold.mid,new T.Quaternion(),v(0,0,-.40),v(0,0,-.40));
   add('pelvis',r.fuselage,mech.pelvis,'emerge',.22,.82,.38,new T.Quaternion(),v(0,-.1,-.55),v(),v(1,1,1),v(.75,.55,.75),omit,pelvisOmit);
   add('head',r.nose,mech.head,'emerge',.50,.91,.69,new T.Quaternion(),v(0,.25,-.22),v(0,.15,0),v(1,1,1),v(.55,.55,.55));
   for(let i=0;i<2;i++){
@@ -94,7 +109,18 @@ export class TransformationRig{
    if(p.left){
     const s=p.left;sync(s);
     if(p.mode==='shared'){
-     s.root.visible=true;this.rotation.copy(p.from.q).slerp(p.to.q,t);this.scale.copy(p.from.s).lerp(p.to.s,t);this.place(s,this.center,this.rotation,this.scale,1);
+     s.root.visible=true;
+     if(p.name==='nose-cockpit'){
+      // Backward fold is deliberate rather than the shortest quaternion path.
+      // Lift and travel rearward around the torso before seating on the pack.
+      this.noseBase.copy(p.to.q).multiply(this.noseFoldInverse);
+      this.rotation.copy(p.from.q).slerp(this.noseBase,t);
+      this.offset.set(0,.48,-.62).applyQuaternion(this.noseBase);this.center.addScaledVector(this.offset,arc);
+      this.nosePitch.setFromAxisAngle(foldAxisX,-Math.PI*1.5*t);
+      this.noseRoll.setFromAxisAngle(foldAxisZ,Math.PI*smooth(t,.32,1));
+      this.rotation.multiply(this.nosePitch).multiply(this.noseRoll);
+     }else this.rotation.copy(p.from.q).slerp(p.to.q,t);
+     this.scale.copy(p.from.s).lerp(p.to.s,t);this.place(s,this.center,this.rotation,this.scale,1);
     }else{
      const retire=p.mode==='retract'?smooth(f,p.swap-.16,p.end):smooth(f,p.swap-.10,p.swap+.025);
      s.root.visible=p.mode==='retract'?retire<.999:f<p.swap+.025;

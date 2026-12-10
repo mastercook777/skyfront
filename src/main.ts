@@ -305,7 +305,7 @@ function frame(now:number){
  if(!moving&&match.respawn===0){army.loseCargo();clearInput();ground=false;form=0;}
  if(match.tickRespawn(dt,moving)){pilot=start();presentation.reset(pilot);previousVisualHeading=pilot.heading;tilt=0;acc=0;camX=pilot.x;camZ=pilot.z;combat.hp=combat.maxHp;combat.cd=0;ground=false;form=0;walk=0;groundVisualSpeed=0;el('transform').setAttribute('aria-pressed','false');renderTransformIcon();}
  el('respawnHud').hidden=combat.hp>0;el('respawnHud').textContent='RESPAWNING · '+Math.ceil(match.respawn)+'s';
- const prevForm=form;form=T.MathUtils.clamp(form+(ground?1:-1)*dt/(ground||!hero.has('takeoff')?.65:.4),0,1);if(moving)for(const cue of transformationCues(prevForm,form))battleAudio.play(cue,pilot);
+ const prevForm=form;form=T.MathUtils.clamp(form+(ground?1:-1)*dt/(ground||!hero.has('takeoff')?.65:.4),0,1);if(moving)for(const cue of transformationCues(prevForm,form))battleAudio.play(cue,pilot,.9,!ground&&hero.has('takeoff')?.65/.4:1);
  if(moving&&ground&&prevForm<1&&form===1){combat.fx.landingDust(pilot.x,pilot.z);battleAudio.play('land',pilot,.7);}
  if(moving&&ground&&prevForm<1&&form===1&&hero.has('shock')){combat.blast(new T.Vector3(pilot.x,0,pilot.z),true);for(const e of [...combat.enemies,...(rival.ground&&rival.hp>0?[rival]:[])])if(Math.hypot(e.root.position.x-pilot.x,e.root.position.z-pilot.z)<7)combat.damageEnemy(e,18);}
  const eased=form*form*(3-2*form);

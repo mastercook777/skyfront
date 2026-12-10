@@ -2,6 +2,9 @@
 // No network request to third-party sites at runtime. See docs/audio-credits.md.
 import {synthBeam,beamProfiles} from './beam-saber';
 import {synthMechStep} from './mech-step';
+import {mechanicalKinds,synthTransform,type MechanicalKind} from './transform-sfx';
+import {transformStages,reverseTransformStages} from './transform-timing';
+export {transformStages} from './transform-timing';
 export type Sound='bullet'|'pierce'|'shell'|'artillery'|'aa'|'repair'|'impact'|'explosion'|'slash'|'saber'|'missile'|'transform'|'deploy'|'capture'|'land'|'heavyAutocannon'|'armorPiercingAutocannon'|'transformRelease'|'transformDrive'|'transformShift'|'transformLock'|'pulseLaser'|'missileScan'|'missileLock'|'missileFull'|'mechStep'|'mechStepHard';
 type Point={x:number;z:number};
 export type BladeSlot='A'|'B'|'C';
@@ -29,7 +32,7 @@ export function prepareBladeSample(input:Float32Array,rate:number){
  for(let i=0;i<out.length;i++)out[i]=input[start+i]*gain*Math.min(1,i/Math.max(1,rate*.003),(out.length-1-i)/Math.max(1,rate*.025));
  if(out.length<rate*.025)throw Error('Audio is too short');return out;
 }
-type Sample='rifle'|'tank'|'cannon'|'servo'|'clank'|'sweep'|'rocket'|'boom'|'impact'|'click'|'air'|'crack'|'heavy'|'slide'|'jetLoop'|'pulse'|'hudBeep'|'energySwing'|'energyContact'|'stepBody'|'stepHardBody';
+type Sample='rifle'|'tank'|'cannon'|'servo'|'clank'|'sweep'|'rocket'|'boom'|'impact'|'click'|'air'|'crack'|'heavy'|'slide'|'jetLoop'|'pulse'|'hudBeep'|'energySwing'|'energyContact'|'stepBody'|'stepHardBody'|MechanicalKind;
 type Layer={id:Sample;gain:number;rate:number;delay?:number;duration?:number;fade?:number;cutoff?:number};
 export const soundDesign:Record<Sound,readonly Layer[]>={
  // GunShotGverb is a complete recorded report, with body and natural reflection.
@@ -49,10 +52,10 @@ export const soundDesign:Record<Sound,readonly Layer[]>={
  mechStep:[{id:'stepBody',gain:.24,rate:1,fade:.065,cutoff:6500}],
  mechStepHard:[{id:'stepHardBody',gain:.26,rate:1,fade:.065,cutoff:7500}],
  // The live transition is driven by form progress. The composite is for Lab audition.
- transformRelease:[{id:'clank',gain:.20,rate:.85,duration:.16},{id:'impact',gain:.12,rate:1.20,duration:.20}],
- transformDrive:[{id:'servo',gain:.31,rate:.77,duration:.42,fade:.10},{id:'slide',gain:.39,rate:.68,duration:.38,fade:.08}],
- transformShift:[{id:'slide',gain:.44,rate:.83,duration:.35,fade:.08},{id:'air',gain:.12,rate:.87,duration:.27}],
- transformLock:[{id:'clank',gain:.43,rate:.72,duration:.26,fade:.06},{id:'impact',gain:.17,rate:.92,duration:.32,fade:.10}],
+ transformRelease:[{id:'latchRelease',gain:.24,rate:1,fade:.018}],
+ transformDrive:[{id:'gearDrive',gain:.27,rate:1,fade:.038}],
+ transformShift:[{id:'hingeShift',gain:.25,rate:1,fade:.035}],
+ transformLock:[{id:'latchSeat',gain:.29,rate:1,fade:.035}],
  transform:[],
  land:[{id:'clank',gain:.45,rate:.82,duration:.27},{id:'impact',gain:.28,rate:.9,duration:.28}],
  deploy:[{id:'clank',gain:.38,rate:1.05,duration:.25},{id:'air',gain:.25,rate:1.1,duration:.24}],
@@ -60,12 +63,11 @@ export const soundDesign:Record<Sound,readonly Layer[]>={
  missileScan:[{id:'hudBeep',gain:.15,rate:.85,duration:.055}],missileLock:[{id:'hudBeep',gain:.21,rate:1.15,duration:.075}],missileFull:[{id:'hudBeep',gain:.21,rate:1.15,duration:.060},{id:'hudBeep',gain:.23,rate:1.48,delay:.095,duration:.085}],
  repair:[{id:'click',gain:.09,rate:1.3}],capture:[{id:'click',gain:.22,rate:1},{id:'click',gain:.16,rate:1.5,delay:.15}]
 };
-export const transformStages=[{at:0,kind:'transformRelease'},{at:.18,kind:'transformDrive'},{at:.46,kind:'transformShift'},{at:.88,kind:'transformLock'}] as const;
 soundDesign.transform=transformStages.flatMap(stage=>soundDesign[stage.kind].map(layer=>({...layer,delay:stage.at*.65+(layer.delay??0)})));
 export function transformationCues(previous:number,next:number){
  if(previous===next)return [];
  const a=next>previous?previous:1-previous,b=next>previous?next:1-next;
- return transformStages.filter(s=>s.at===0?a<=.001&&b>a:a<s.at&&b>=s.at).map(s=>s.kind);
+ return (next>previous?transformStages:reverseTransformStages).filter(s=>s.at===0?a<=.001&&b>a:a<s.at&&b>=s.at).map(s=>s.kind);
 }
 export function spatialMix(distance:number){return {gain:1/(1+(distance/23)**1.6),cutoff:Math.min(18000,1300+15500/(1+distance/13))};}
 function makeNoise(ctx:AudioContext,seconds:number,kind:'air'|'click'|'crack'){
@@ -133,6 +135,7 @@ export class BattleAudio {
  private load(ctx:AudioContext){
   if(this.bank)return this.bank;
   this.samples.set('air',makeNoise(ctx,.65,'air'));this.samples.set('crack',makeNoise(ctx,.14,'crack'));this.samples.set('click',makeNoise(ctx,.08,'click'));const pulse=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.46),ctx.sampleRate),wave=pulse.getChannelData(0);let phase=0;for(let i=0;i<wave.length;i++){const t=i/ctx.sampleRate;phase+=2*Math.PI*(1550*Math.exp(-t*6)+180)/ctx.sampleRate;wave[i]=Math.min(1,t/.012)*Math.exp(-t*11)*(.62*Math.sin(phase)+.22*Math.sin(phase*1.51));}this.samples.set('pulse',pulse);for(const kind of ['hudBeep','energySwing','energyContact','stepBody'] as const){const data=synthCue(kind,ctx.sampleRate),b=ctx.createBuffer(1,data.length,ctx.sampleRate);b.getChannelData(0).set(data);this.samples.set(kind,b);}
+  for(const kind of mechanicalKinds){const data=synthTransform(kind,ctx.sampleRate),buffer=ctx.createBuffer(1,data.length,ctx.sampleRate);buffer.getChannelData(0).set(data);this.samples.set(kind,buffer);}
   const hardStep=synthMechStep(ctx.sampleRate,true),hardBuffer=ctx.createBuffer(1,hardStep.length,ctx.sampleRate);hardBuffer.getChannelData(0).set(hardStep);this.samples.set('stepHardBody',hardBuffer);
   for(const slot of ['A','B','C'] as const)for(const event of ['slash','saber'] as const){const data=synthBeam(slot,event,ctx.sampleRate),buffer=ctx.createBuffer(1,data.length,ctx.sampleRate);buffer.getChannelData(0).set(data);this.builtInBlades.set(slot,event,{name:beamProfiles[slot].label,buffer});}
   const jet=jetBed(ctx.sampleRate),jetBuffer=ctx.createBuffer(1,jet.length,ctx.sampleRate);jetBuffer.getChannelData(0).set(jet);this.startJet(ctx,jetBuffer);
@@ -203,7 +206,7 @@ export class BattleAudio {
   const mix=flightMix(speed,active,blend);
   this.engineGain.gain.setTargetAtTime(mix.gain,t,.28);this.engineSource?.playbackRate.setTargetAtTime(mix.rate,t,.5);this.engineFilter.frequency.setTargetAtTime(mix.cutoff,t,.35);
  }
- private emit(kind:Sound,d:number,dx:number,strength:number,preview=false){
+ private emit(kind:Sound,d:number,dx:number,strength:number,preview=false,playback=1){
   const ctx=this.ctx,master=this.master;if(!ctx||!master||!this.running)return;
   const priority=kind==='explosion'||kind.startsWith('transform')||kind==='land'||kind==='shell'||kind==='artillery'||(kind==='heavyAutocannon'||kind==='armorPiercingAutocannon');
   const cockpit=isCockpitCue(kind),cap=cockpit?40:preview||kind==='explosion'?36:kind==='slash'||kind==='saber'?32:kind.startsWith('transform')||kind==='land'?33:priority?30:24;if(this.active>=cap)return;
@@ -212,7 +215,7 @@ export class BattleAudio {
   const layers:readonly Layer[]=candidate?[{id:'energySwing',gain:bladePlaybackGain(kind==='saber'?'saber':'slash'),rate:1,fade:.035}]:soundDesign[kind];
   for(const layer of layers){
    if(this.active>=cap)break;if(!preview&&layer.id==='clank'&&['heavyAutocannon','armorPiercingAutocannon','shell','artillery'].includes(kind)&&this.active>=18)continue;const buffer=candidate?.buffer??this.samples.get(layer.id);if(!buffer)continue;
-   const source=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();source.buffer=buffer;const rate=layer.rate*(candidate||kind.startsWith('transform')||preview||cockpit?1:pitch);source.playbackRate.value=rate;
+   const source=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();source.buffer=buffer;const rate=layer.rate*(candidate||kind.startsWith('transform')||preview||cockpit?1:pitch)*(kind.startsWith('transform')?Math.max(.75,Math.min(1.7,playback)):1);source.playbackRate.value=rate;
    const start=ctx.currentTime+(layer.delay??0),duration=Math.min(buffer.duration,layer.duration??buffer.duration)/rate;
    const amplitude=layer.gain*strength*mix.gain*bus;gain.gain.setValueAtTime(amplitude,start);gain.gain.setValueAtTime(amplitude,start+Math.max(0,duration-(layer.fade??.025)));gain.gain.linearRampToValueAtTime(0,start+duration);
    filter.type='lowpass';filter.frequency.value=Math.min(mix.cutoff,layer.cutoff??18000);source.connect(filter);filter.connect(gain);
@@ -220,13 +223,13 @@ export class BattleAudio {
    this.active++;source.onended=()=>{this.active=Math.max(0,this.active-1);source.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect();};source.start(start,0,Math.min(buffer.duration,layer.duration??buffer.duration));
   }
  }
- play(kind:Sound,p:Point,strength=1){
+ play(kind:Sound,p:Point,strength=1,playback=1){
   if(!this.running||!this.ctx)return;const dx=p.x-this.x,d=Math.hypot(dx,p.z-this.z);if(d>100)return;
   if(isCockpitCue(kind)){this.emit(kind,0,0,strength);return;}
   const now=this.ctx.currentTime,key=kind+':'+Math.round(p.x/5)+':'+Math.round(p.z/5),gap=kind==='bullet'?.065:kind.startsWith('mechStep')?.12:kind==='impact'?.14:kind==='explosion'?.16:.08;
   if(now-(this.last.get(key)??-10)<gap)return;
   if(this.last.size>256)for(const [k,t] of this.last)if(now-t>2)this.last.delete(k);
-  if(this.last.size>512)this.last.clear();this.last.set(key,now);this.emit(kind,d,dx,strength);
+  if(this.last.size>512)this.last.clear();this.last.set(key,now);this.emit(kind,d,dx,strength,false,playback);
  }
 }
 export const battleAudio=new BattleAudio();

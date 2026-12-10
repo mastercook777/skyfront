@@ -3,7 +3,7 @@
 A mobile-first action RTS prototype built with Three.js. Pilot a transforming aircraft/mech, transport ground forces, seize outposts and lead an army against an enemy base.
 
 ## Project status
-v0.2.0 — Combat 2.4 C / Mechanical Transformation
+v0.2.1 — Combat 2.4 D / Nose Fold and Mechanical Audio
 
 ## Design pillars
 - Be both a combat hero and a battlefield commander.
