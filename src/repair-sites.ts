@@ -1,3 +1,4 @@
+import {isAir} from './air';
 import * as T from 'three';
 import {repairSites,repairStructures} from './warfield-layout';
 import {createRepairStation} from './facilities';
@@ -11,7 +12,7 @@ export type RepairHero=Point&{hp:number;maxHp:number;ground:boolean};
 type ProductionPost={z:number;owner:Owner};
 export type RepairSite=Point&{id:string;owner:Owner;progress:number;contested:boolean;threatened:boolean;orangeThreatened:boolean;root:T.Group;ring:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>;captureRing:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>;beacon:T.Mesh<T.BoxGeometry,T.MeshStandardMaterial>;meter:T.Mesh<T.BoxGeometry,T.MeshBasicMaterial>};
 const colors={neutral:0xe5d7a8,blue:0x62d6f5,orange:0xff9865};
-const live=(u:RepairUnit)=>u.hp>0&&u.fall===0;
+const live=(u:RepairUnit)=>u.hp>0&&u.fall===0&&!isAir(u.card.id);
 const dist=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z);
 export const repairActive=(s:RepairSite,side:Side)=>s.owner===side&&!(side==='blue'?s.threatened:s.orangeThreatened);
 const hostileGround=(hero:RepairHero|undefined,s:Point,r:number)=>!!hero&&hero.ground&&hero.hp>0&&dist(hero,s)<r;

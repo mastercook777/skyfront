@@ -2,7 +2,7 @@ import * as T from 'three';
 import {militaryMaterial} from './render-style';
 import {fireSignatures,recoilAmount,type WeaponId,type FireSignature} from './weapons';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-export type UnitKind='infantry'|'tank'|'artillery'|'aa'|'repair';
+export type UnitKind='infantry'|'tank'|'artillery'|'aa'|'repair'|'helicopter';
 const mat=(color:number,metalness=.18,roughness=.68)=>militaryMaterial(color,metalness,roughness);
 const armor=mat(0xc4cbc5),slate=mat(0x788b8c),dark=mat(0x26343b),rubber=mat(0x202a2e),steel=mat(0x627480,.42),blue=mat(0x205dab),orange=mat(0xb45e32),gold=mat(0xd4a154),green=mat(0x35967b),lamp=new T.MeshBasicMaterial({color:0xa5efc9}),glass=mat(0x173b47,.4,.25);
 const boxGeo=new T.BoxGeometry(1,1,1),cylGeo=new T.CylinderGeometry(1,1,1,10);
@@ -84,7 +84,30 @@ function repair(root:T.Group,team:T.Material){
  const arm=group(elev,'weapon0');box(arm,.24,.25,.94,team,0,0,.40);box(arm,.14,.13,.73,steel,0,.06,.91);
  hull(arm,.35,.27,.37,green,0,0,1.25);box(arm,.22,.08,.12,lamp,0,0,1.46);group(arm,'muzzle0',0,0,1.55);
 }
-// Merge rigid direct children by material. Dynamic pivots remain separate.
+// Original attack helicopter: narrow tandem cockpit, stub wings, tail boom and animated rotors.
+function helicopter(root:T.Group,team:T.Material){
+ hull(root,1.05,.70,2.55,armor,0,.02,.10,.78);
+ hull(root,.76,.56,1.30,glass,0,.19,.97,.80);
+ hull(root,.96,.48,1.42,team,0,.38,-.44,.82);
+ hull(root,.40,.38,2.32,slate,0,.03,-2.05,.66);
+ hull(root,.13,.88,.65,team,0,.46,-3.06,.82);
+ for(const s of [-1,1]){
+  hull(root,.92,.16,.64,team,s*.79,-.13,-.19,.92);
+  hull(root,.38,.29,.90,slate,s*.98,-.28,-.14,.87);
+  for(const x of [-.08,.08])tube(root,.055,.83,steel,s*.98+x,-.29,.20);
+  box(root,.09,.10,1.80,dark,s*.49,-.52,.07);
+  box(root,.08,.37,.09,steel,s*.49,-.34,.48);
+  box(root,.08,.37,.09,steel,s*.49,-.34,-.48);
+  group(root,'muzzle'+(s===-1?0:1),s*.98,-.28,.65);
+  box(root,.10,.08,.48,gold,s*.43,.22,-.45);
+ }
+ cyl(root,.12,.45,steel,0,.62,-.33);
+ const rotor=group(root,'rotor',0,.83,-.33);cyl(rotor,.23,.12,dark);
+ for(let i=0;i<4;i++){const blade=group(rotor,'blade'+i);blade.rotation.y=i*Math.PI/2;box(blade,.17,.04,2.03,dark,0,0,1.14);box(blade,.17,.04,.24,armor,0,0,2.06);}
+ const tail=group(root,'tailRotor',.10,.35,-3.05);tail.rotation.z=Math.PI/2;
+ box(tail,.085,.03,1.05,dark);box(tail,1.05,.03,.085,dark);
+}
+ // Merge rigid direct children by material. Dynamic pivots remain separate.
 function consolidate(g:T.Group){
  for(const c of [...g.children])if(c instanceof T.Group)consolidate(c);
  const batches=new Map<T.Material,T.Mesh[]>();
@@ -101,7 +124,7 @@ type Rig={kind:UnitKind;aim:T.Group[];weapon:T.Group[];weaponZ:number[];muzzle:T
 const templates=new Map<string,T.Group>(),rigs=new WeakMap<T.Group,Rig>();
 export function createUnitModel(kind:UnitKind,enemy=false){
  const key=kind+String(enemy);let template=templates.get(key);
- if(!template){template=new T.Group();const team=enemy?orange:blue;({infantry,tank:tankRig,artillery,aa,repair}[kind])(template,team);consolidate(template);templates.set(key,template);}
+ if(!template){template=new T.Group();const team=enemy?orange:blue;({infantry,tank:tankRig,artillery,aa,repair,helicopter}[kind])(template,team);consolidate(template);templates.set(key,template);}
  const root=template.clone(true);
  const get=(n:string)=>root.getObjectByName(n) as T.Group|undefined;
  const many=(names:string[])=>names.map(get).filter((x):x is T.Group=>!!x);
@@ -118,12 +141,13 @@ export function aimUnit(root:T.Group,target:T.Vector3){
  if(r.elev){const p=r.elev.getWorldPosition(new T.Vector3());root.worldToLocal(p);const elev=Math.atan2(aimLocal.y-p.y,Math.hypot(aimLocal.x-p.x,aimLocal.z-p.z));r.elev.rotation.x=-Math.max(r.kind==='artillery'?.25:0,Math.min(.95,elev));}
  r.aimed=true;
 }
-const defaultWeapon:Record<UnitKind,WeaponId>={infantry:'serviceRifle',tank:'battleCannon',artillery:'howitzer',aa:'rapidAACannon',repair:'repairEmitter'};
+const defaultWeapon:Record<UnitKind,WeaponId>={infantry:'serviceRifle',tank:'battleCannon',artillery:'howitzer',aa:'rapidAACannon',repair:'repairEmitter',helicopter:'battleCannon'};
 export function unitMuzzle(root:T.Group,target:T.Vector3,id?:WeaponId){const r=rigs.get(root);if(!r||!r.muzzle.length)return root.position.clone().add(new T.Vector3(0,1.2,0));
  aimUnit(root,target);const slot=r.serial++%r.muzzle.length;const origin=r.muzzle[slot].getWorldPosition(new T.Vector3());r.shots[slot]={age:0,fresh:true,profile:fireSignatures[id??defaultWeapon[r.kind]]};return origin;
 }
 export function updateUnitVisual(root:T.Group,dt:number,grounded=true){
  const r=rigs.get(root);if(!r)return;
+ if(r.kind==='helicopter'){const rotor=root.getObjectByName('rotor'),tail=root.getObjectByName('tailRotor');if(rotor)rotor.rotation.y+=dt*27;if(tail)tail.rotation.y+=dt*40;return;}
  const d=r.initialized&&grounded?Math.hypot(root.position.x-r.lastX,root.position.z-r.lastZ):0;r.lastX=root.position.x;r.lastZ=root.position.z;r.initialized=true;
  const moving=Math.min(1,d/Math.max(.001,dt)/2.5);r.motion=T.MathUtils.lerp(r.motion,moving,1-Math.exp(-12*dt));r.phase+=d*(r.kind==='infantry'?6:4);for(const shot of r.shots){if(!shot)continue;if(shot.fresh)shot.fresh=false;else shot.age+=dt;}
  const kick=(i:number)=>r.shots[i]?recoilAmount(r.shots[i].profile,r.shots[i].age):0;
@@ -138,4 +162,4 @@ export function updateUnitVisual(root:T.Group,dt:number,grounded=true){
  if(!r.aimed&&moving>.03){for(const a of r.aim)a.rotation.y*=Math.exp(-8*dt);if(r.elev)r.elev.rotation.x=T.MathUtils.lerp(r.elev.rotation.x,r.kind==='artillery'?-.30:r.kind==='aa'?-.28:-.43,1-Math.exp(-8*dt));}
  r.aimed=false;
 }
-export function unitBarHeight(kind:UnitKind){return kind==='infantry'?1.65:kind==='artillery'?2.6:kind==='aa'?2.35:2.05;}
+export function unitBarHeight(kind:UnitKind){return kind==='helicopter'?1.55:kind==='infantry'?1.65:kind==='artillery'?2.6:kind==='aa'?2.35:2.05;}

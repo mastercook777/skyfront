@@ -1,3 +1,4 @@
+import {isAir,canTransport} from './air';
 import {homePads,frontPads,HQ_X,nearestLane,walkable} from './map';
 import {hqRepairZone} from './operations';
 import type {Card} from './army';
@@ -88,6 +89,7 @@ export class TacticalDispatch{
 }
 export function dispatchPoints(card:Card,side:Side,territory:Territory,lane:number){
  const dir=side==='blue'?1:-1;
+ if(isAir(card.id))return [{x:-dir*(HQ_X-12),z:lane*.28},{x:-dir*(HQ_X-12),z:0}].filter(q=>walkable(q.x,q.z));
  const candidates=supplies(side,territory).filter(p=>p.card===card.id);
  const ordered=candidates.sort((a,b)=>Math.hypot(a.x+dir*3.8,a.z-lane)-Math.hypot(b.x+dir*3.8,b.z-lane));
  return ordered.flatMap(p=>[{x:p.x+dir*3,z:p.z},{x:p.x,z:p.z+3},{x:p.x,z:p.z-3},{x:p.x,z:p.z}]).concat([{x:-dir*(HQ_X-12),z:0}]).filter(q=>walkable(q.x,q.z));
@@ -106,11 +108,11 @@ export function counterattackPost(posts:readonly Post[],side:Side,own:readonly {
 
 // Stock service is facility-wide; supplies() retains original dispatch anchors.
 export function stockServiceAt(x:number,z:number,side:Side,territory:Territory|undefined,stock:readonly Card[]):Card|undefined{
- if(hqRepairZone(x,z,side==='blue'?1:-1))return stock[0];
+ if(hqRepairZone(x,z,side==='blue'?1:-1))return stock.find(c=>canTransport(c.id));
  const post=territory?.posts.find(p=>Math.hypot(x,p.z-z)<5.7&&territory.supplyReady(p.name,side));
  if(!post)return undefined;
  const roles=frontPads.filter(p=>p.post===post.name).map(p=>p.card);
- return stock.find(c=>roles.some(role=>role===c.id));
+ return stock.find(c=>canTransport(c.id)&&roles.some(role=>role===c.id));
 }
 export function stockServicePoints(side:Side,territory:Territory):Supply[]{
  const dir=side==='blue'?1:-1;

@@ -1,13 +1,11 @@
-# Current handoff — v0.3.1
+# Current handoff — v0.4.0
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-v0.3.0 proved concentration can finish a match quickly (producer 2:41 win, 49/49 paid dispatch, no blue airlift). Producer rejects manual lane clicking as added attention burden. v0.3.1 removes buttons, shares automatic TacticalDispatch for both sides: local breakthrough, relief, counterattack and temporary support for meaningful successful frontline airlift. Existing LOAD/DROP express intent; no free spawns, damage, economy or controls. Read-only priority feedback and airlift-support dispatch result count. Match balance and device feel pending.
+Air & Ground: first helicopter, shared air/ground targeting, AA air priority and both heroes' automatic forward air cannon. Default test deck INF/TNK/HEL/AA/REP; classic via Playground LAB. No extra combat controls. Air units use direct movement, guided missiles, no capture/ground contest, transport or HQ attacks. Existing ground roles unchanged. Initial numeric values and visual/device playtest pending.
 
 ## Accepted baselines
-- Vanguard flight/stance/rig and Enhanced transform mix accepted; no chassis changes.
-- Armed gait/melee, v0.1.85 footfalls, B/C blade resonance retained.
-- No changes to existing five role stats, production or map.
+v0.3.1 action-led dispatch and airlift support; no manual lane buttons. Vanguard flight/stance/rig, Enhanced transform audio, armed gait/melee and B/C blade resonance retained.
 
 ## Next spiral
-Producer wants to consider additional unit types, second battlefield and second mech after this iteration. Validate action-led tactical loop first, then plan a small content expansion with distinct strategic roles, not reskins; preserve five-slot Army Deck and no extra controls. Deferred title/tutorial/build/sortie/BGM/character radio remain gated until repeat-play approval.
+Validate air-vs-ground readability, airlift pressure, relative AA strength and opening economy. Add rocket infantry (65 credits), then heavy tank (180 credits); maintain five slots. Second map/mech after combat validation. Deferred production title/tutorial/build/sortie/BGM/character radio remain gated.

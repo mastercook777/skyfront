@@ -325,3 +325,6 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102
 
 /* Read-only automatic reinforcement feedback; no additional battlefield controls. */
 #postHud .postChip[data-focus=true]{outline:1px solid #8bd7e7;outline-offset:-2px}#dispatchFocusLabel{font-size:8px;font-weight:700;color:#a5e4ed;line-height:1.1;white-space:nowrap;pointer-events:none}#dispatchFocusLabel[hidden]{display:none}.touch-layout #dispatchFocusLabel{font-size:7px}
+
+/* Original rotor silhouette, shared team-neutral HUD glyph. */
+#cards .icon-helicopter{background:none;position:relative;display:inline-block}#cards .icon-helicopter:before{content:'';position:absolute;inset:8% 3%;background:#b9d9dd;clip-path:polygon(0 8%,100% 8%,100% 14%,55% 14%,55% 30%,82% 37%,94% 51%,88% 67%,57% 75%,32% 63%,5% 47%,0 31%,7% 31%,14% 44%,35% 45%,40% 29%,48% 26%,48% 14%,0 14%)}

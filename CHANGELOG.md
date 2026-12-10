@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.4.0 — Air & Ground
+- First attack helicopter (140 credits, 6s, 65 HP, 7.2 speed, 12 range, 20 damage/1.8s; 30 vs tanks), original rotor rig, ground-independent flight and guided missiles. No HQ assault, capture, ground repair or airlift. AA prioritizes air targets and applies its existing double damage. Both heroes gain forward automatic air-only cannon (4/0.3s, range 10, 120° cone); no extra controls or AI pursuit orders. Air-support five-card preset default, classic selectable before battle via LAB. Existing ground stats/economy unchanged. Numerical and physical-device acceptance pending.
+
 ## v0.3.1 — Action-led Command
 - Producer verifies concentration solves long stalemates (v0.3.0 2:41 victory, 49/49 paid dispatches) but rejects extra lane buttons as inconsistent with light action RTS. Remove manual lane selection; existing chips are read-only.
 - Shared TacticalDispatch for both sides identifies feasible local breakthroughs, relief and weak-lane counterattacks. Successful frontline airlifts of living landed combat troops, or support with a fighting core, can create a 16s support opportunity; field transfer must move ≥10m. Signals disappear on loss/recapture into cargo, expire, or invalid local situation. Two of three dispatches may prioritize valid plan, third other lanes; no new units, credits, XP, stats, or controls. Existing hero AI prioritizes its active plan for escort; recovery/HQ/airlift rules retained. Match result tracks paid airlift-support dispatches. All thresholds provisional.

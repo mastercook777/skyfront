@@ -1,3 +1,4 @@
+import {isAir} from './air';
 import * as T from 'three';
 import {RepairNetwork} from './repair-sites';
 import {OUTPOST_BEACON_Y,OUTPOST_BEACON_POS} from './facilities';
@@ -31,9 +32,9 @@ export class Territory{
  update(dt:number,units:Soldier[],combat:Combat){
   for(const p of this.posts){
    const inZone=(x:number,z:number)=>Math.hypot(x-POST_X,z-p.z)<5.7;
-   const friends=units.filter(u=>u.hp>0&&u.fall===0&&inZone(u.root.position.x,u.root.position.z));
+   const friends=units.filter(u=>u.hp>0&&u.fall===0&&!isAir(u.card.id)&&inZone(u.root.position.x,u.root.position.z));
    const infantry=friends.filter(u=>u.card.id==='infantry').length;
-   const enemies=combat.enemies.filter(e=>e.hp>0&&e.fall===0&&inZone(e.root.position.x,e.root.position.z));const foes=enemies.length;const enemyInfantry=enemies.filter(e=>e.card.id==='infantry').length;
+   const enemies=combat.enemies.filter(e=>e.hp>0&&e.fall===0&&!isAir(e.card.id)&&inZone(e.root.position.x,e.root.position.z));const foes=enemies.length;const enemyInfantry=enemies.filter(e=>e.card.id==='infantry').length;
    p.contested=friends.length>0&&foes>0;p.threatened=foes>0;p.orangeThreatened=friends.length>0;
    if(!p.contested){
     if(infantry){p.progress=Math.min(1,p.progress+dt*Math.min(2,infantry)/5);}

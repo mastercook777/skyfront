@@ -1,3 +1,4 @@
+import {isAir} from './air';
 import {HQ_X,nearestLane,walkable,type Point} from './map';
 import type {Enemy} from './combat';
 import type {Soldier} from './army';
@@ -6,7 +7,7 @@ import {openSpawn} from './frontline';
 export type LiftGoal=Point&{lane:number;kind:'capture'|'repair'|'reinforce'|'defend';id:string};
 export type LiftPlan={unit:Enemy;goal:LiftGoal;score:number};
 export const FIELD_PICKUP_RADIUS=3.1;
-const live=(u:Enemy|Soldier)=>u.hp>0&&u.fall===0;
+const live=(u:Enemy|Soldier)=>u.hp>0&&u.fall===0&&!isAir(u.card.id);
 const d=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z);
 const weight=(u:Enemy|Soldier)=>Math.max(.25,u.hp/u.card.hp)*(u.card.id==='tank'?2:u.card.id==='artillery'?1.6:u.card.id==='repair'?.5:1);
 const strength=(units:readonly (Enemy|Soldier)[],p:Point,r:number)=>units.filter(u=>live(u)&&d(u.root.position,p)<r).reduce((s,u)=>s+weight(u),0);

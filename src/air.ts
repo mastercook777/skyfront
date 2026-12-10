@@ -1,0 +1,20 @@
+// Simulation-only air/ground rules, shared by both teams.
+export const HELICOPTER_ALTITUDE=4.6;
+export const AIR_GUN={range:10,damage:4,interval:.3,halfAngle:Math.PI/3} as const;
+export const isAir=(id:string)=>id==='helicopter';
+export const canTransport=(id:string)=>!isAir(id);
+export const canTarget=(attacker:string,airborne:boolean)=>!airborne||attacker==='aa';
+export const aaDamage=(damage:number,attacker:string,airborne:boolean)=>damage*(attacker==='aa'&&airborne?2:1);
+export const helicopterDamage=(role:string)=>role==='tank'?30:20;
+type Point={x:number;z:number};
+export function inAirCone(origin:Point,heading:number,target:Point){
+ const dx=target.x-origin.x,dz=target.z-origin.z,d=Math.hypot(dx,dz);
+ return d>0&&d<AIR_GUN.range&&(Math.sin(heading)*dx+Math.cos(heading)*dz)/d>=Math.cos(AIR_GUN.halfAngle)-1e-8;
+}
+export function airGunTarget<T>(origin:Point,heading:number,targets:readonly T[],point:(t:T)=>Point):T|undefined{
+ return targets.filter(t=>inAirCone(origin,heading,point(t))).sort((a,b)=>Math.hypot(point(a).x-origin.x,point(a).z-origin.z)-Math.hypot(point(b).x-origin.x,point(b).z-origin.z))[0];
+}
+export function airStep(p:Point,target:Point,speed:number,dt:number){
+ const dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz),v=Math.min(d,speed*dt);
+ return d>0?{x:p.x+dx/d*v,z:p.z+dz/d*v}:{x:p.x,z:p.z};
+}

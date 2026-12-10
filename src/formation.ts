@@ -1,7 +1,7 @@
 // Shared mirrored formation geometry; does not change unit costs, range or damage.
-export type Role='infantry'|'tank'|'artillery'|'aa'|'repair';
+export type Role='infantry'|'tank'|'artillery'|'aa'|'repair'|'helicopter';
 type Member={card:{id:Role;speed:number};lane:number;hp:number;fall:number;root:{position:{x:number;z:number}}};
-const rear:Record<Role,number>={tank:0,infantry:0,aa:2.3,repair:3.8,artillery:5.5};
+const rear:Record<Role,number>={tank:0,infantry:0,aa:2.3,repair:3.8,artillery:5.5,helicopter:0};
 export function formationSlot(role:Role,ordinal:number,side:1|-1,x:number,z:number,lane:number,assault:boolean){
  const row=Math.floor(ordinal/3),col=ordinal%3,offset=[0,-1,1][col]*(role==='infantry'?1.65:2.5);
  // Keep infantry inside the capture ring, even for larger formations.
