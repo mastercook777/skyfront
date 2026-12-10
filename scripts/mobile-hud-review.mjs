@@ -35,6 +35,14 @@ try{
  const rect=await portrait.locator('#stick').boundingBox(),sx=rect.x+rect.width/2,sy=rect.y+rect.height/2;
  const touch=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});
  const knob=()=>portrait.locator('#knob').evaluate(n=>{const m=new DOMMatrix(getComputedStyle(n).transform);return [m.m41,m.m42];});
+ // Touch lock before the movement tests so the original targets stay within range.
+ const salvo=await portrait.locator('#practiceSalvo').boundingBox();
+ await touch('touchStart',[{x:salvo.x+salvo.width/2,y:salvo.y+salvo.height/2,id:4}]);
+ await portrait.waitForFunction(()=>Number(document.querySelector('#practiceSalvo').dataset.lockCount)>=1,undefined,{timeout:15000});
+ assert(!(await portrait.locator('#practiceNotice').textContent()).includes('MISSILE SALVO'));
+ await touch('touchEnd',[]);await portrait.waitForFunction(()=>document.querySelector('#practiceSalvo').dataset.lockState==='idle');
+ assert((await portrait.locator('#practiceNotice').textContent()).includes('MISSILE SALVO #1'));
+ await portrait.locator('#reset').tap();
  await touch('touchStart',[{x:sx,y:sy+rect.height*.28,id:1}]);await portrait.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('#knob')).transform).m41>5);
  let k=await knob();assert(k[0]>5&&Math.abs(k[1])<2,'logical right '+k);
  const map=await portrait.locator('#overview').boundingBox();

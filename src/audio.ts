@@ -1,6 +1,6 @@
 // Sample-based combat audio. Local licensed sample bank, recorded jet loop.
 // No network request to third-party sites at runtime. See docs/audio-credits.md.
-export type Sound='bullet'|'pierce'|'shell'|'artillery'|'aa'|'repair'|'impact'|'explosion'|'slash'|'saber'|'missile'|'transform'|'deploy'|'capture'|'land'|'heavyAutocannon'|'armorPiercingAutocannon'|'transformRelease'|'transformDrive'|'transformShift'|'transformLock'|'pulseLaser';
+export type Sound='bullet'|'pierce'|'shell'|'artillery'|'aa'|'repair'|'impact'|'explosion'|'slash'|'saber'|'missile'|'transform'|'deploy'|'capture'|'land'|'heavyAutocannon'|'armorPiercingAutocannon'|'transformRelease'|'transformDrive'|'transformShift'|'transformLock'|'pulseLaser'|'missileScan'|'missileLock'|'missileFull';
 type Point={x:number;z:number};
 type Sample='rifle'|'tank'|'cannon'|'servo'|'clank'|'sweep'|'rocket'|'boom'|'impact'|'click'|'air'|'crack'|'heavy'|'slide'|'jetLoop'|'pulse';
 type Layer={id:Sample;gain:number;rate:number;delay?:number;duration?:number;fade?:number;cutoff?:number};
@@ -27,6 +27,7 @@ export const soundDesign:Record<Sound,readonly Layer[]>={
  land:[{id:'clank',gain:.45,rate:.82,duration:.27},{id:'impact',gain:.28,rate:.9,duration:.28}],
  deploy:[{id:'clank',gain:.38,rate:1.05,duration:.25},{id:'air',gain:.25,rate:1.1,duration:.24}],
  pulseLaser:[{id:'pulse',gain:.60,rate:1,duration:.44,fade:.10}],
+ missileScan:[{id:'pulse',gain:.16,rate:.85,duration:.085}],missileLock:[{id:'pulse',gain:.22,rate:1.35,duration:.095}],missileFull:[{id:'pulse',gain:.22,rate:1.3,duration:.075},{id:'pulse',gain:.24,rate:1.85,delay:.085,duration:.10}],
  repair:[{id:'click',gain:.09,rate:1.3}],capture:[{id:'click',gain:.22,rate:1},{id:'click',gain:.16,rate:1.5,delay:.15}]
 };
 export const transformStages=[{at:0,kind:'transformRelease'},{at:.18,kind:'transformDrive'},{at:.46,kind:'transformShift'},{at:.88,kind:'transformLock'}] as const;

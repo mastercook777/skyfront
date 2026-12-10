@@ -297,3 +297,14 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102
 .touch-layout .heroWorldHealth{width:70px;height:12px}.touch-layout .heroHealthLevel{width:12px;height:12px}.touch-layout .heroHealthTrack{height:8px}
 
 .heroHealthTrack .heroHealthDamage{position:absolute;inset:0;background:#ffdf9a;transform-origin:left center;transform:scaleX(0)}.heroHealthTrack i{position:relative}
+
+/* Special weapon lock UI uses logical screen coordinates and never takes a touch. */
+#missile,#practiceSalvo{touch-action:none;user-select:none;-webkit-user-select:none}
+:is(#missile,#practiceSalvo)[data-lock-state=scan]{outline:2px solid #92d9e3;outline-offset:1px}
+:is(#missile,#practiceSalvo)[data-lock-state=full]{outline:2px solid #ffcb77;outline-offset:2px}
+.missileLockReticle{position:absolute;left:0;top:0;width:44px;height:44px;pointer-events:none;color:#b0e8ed;z-index:3;filter:drop-shadow(0 1px 2px #0b2028);--lock-progress:0}
+.missileLockReticle[hidden]{display:none}
+.missileLockReticle i{position:absolute;inset:2px;border:2px dashed currentColor;border-radius:50%;transform:rotate(calc(var(--lock-progress)*145deg)) scale(calc(1.35 - var(--lock-progress)*.35));opacity:.87}
+.missileLockReticle b{position:absolute;inset:7px;border:1px solid currentColor;clip-path:polygon(0 0,32% 0,32% 7%,68% 7%,68% 0,100% 0,100% 32%,93% 32%,93% 68%,100% 68%,100% 100%,68% 100%,68% 93%,32% 93%,32% 100%,0 100%,0 68%,7% 68%,7% 32%,0 32%);}
+.missileLockReticle span{position:absolute;top:100%;left:50%;transform:translateX(-50%);font:800 9px/1 system-ui;letter-spacing:.1em;background:#142930dc;padding:2px 3px;border-radius:2px}
+.missileLockReticle[data-locked=true]{color:#ffc27e}.missileLockReticle[data-locked=true] i{border:2px solid currentColor;transform:scale(.92)}.missileLockReticle[data-locked=true] b{border:2px solid currentColor;inset:0}

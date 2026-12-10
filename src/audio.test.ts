@@ -6,3 +6,5 @@ describe('battle audio recipes',()=>{
  it('attenuates and filters distant sound without eliminating near sound',()=>{expect(spatialMix(0).gain).toBe(1);expect(spatialMix(30).gain).toBeLessThan(spatialMix(10).gain);expect(spatialMix(30).cutoff).toBeLessThan(spatialMix(10).cutoff);expect(spatialMix(100).gain).toBeGreaterThan(0);});
  it('keeps all layers bounded and playable',()=>{for(const layers of Object.values(soundDesign))for(const l of layers){expect(l.gain).toBeGreaterThan(0);expect(l.gain).toBeLessThanOrEqual(1);expect(l.rate).toBeGreaterThan(0);expect(l.delay??0).toBeGreaterThanOrEqual(0);if(l.duration!==undefined)expect(l.duration).toBeGreaterThan(0);}});
 });
+
+it('has distinct short scan, lock and full electronic cues',()=>{expect(soundDesign.missileScan[0].rate).toBeLessThan(soundDesign.missileLock[0].rate);expect(soundDesign.missileFull).toHaveLength(2);});

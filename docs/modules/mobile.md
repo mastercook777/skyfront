@@ -23,4 +23,4 @@ Hero overhead health (v0.1.63): fixed logical-screen size, green player/red riva
 
 Flight presentation v0.1.64: last-two fixed 60Hz state interpolation for pilot visuals, camera and overhead HP anchor; reset on respawn/mode/orientation/pause. Simulation and weapons remain authoritative. FPS uses wall-clock time, hero HUD updates at 20Hz in frame loop. Producer reports flight judder seems gone in v0.1.64; retain interpolation baseline.
 
-Playground v0.1.67: repeated SALVO/F/right-click actions have no cooldown; show salvo count in practice notice. Match missile cooldown remains unchanged.
+Special weapon v0.1.70: hold SALVO/MISSILE, F or RMB to acquire; release to fire completed valid locks. Touch pointer ownership independent of joystick; cancel on blur, modal, death, reset, rotation or pointer cancellation. Reticles, range ring, lock count and cues. Playground no-CD, TARGETS restores cleared targets; match retains original cooldown.

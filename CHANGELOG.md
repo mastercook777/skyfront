@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.70 — Special Weapon / Hold to Lock
+- Shared special-weapon press/hold/release/cancel lifecycle with source ownership; Vanguard sequential .20s target acquisition within original range, partial release, invalid lock removal and no cooldown on empty release. Screen-space animated reticles, world range ring, live lock badge and electronic scan/lock/full cues. Touch, F and right mouse share the same lifecycle; canceled/blurred/reset inputs never fire. Playground no-CD remains; use TARGETS to restore cleared targets. Match cooldown, salvo profile, damage, AI and flight animation unchanged. Future sustained/charged weapons can implement the same interface; no new chassis yet.
+
 ## v0.1.69 — Missile Circus 2.0
 - Replace target-influenced single curve with aircraft-relative outward/climbing fan, smooth turn and accelerated closing animation. Vary expansion radius, altitude and phase by sibling; continuous derivative at the phase join, exact original impact endpoint and clock. Keep finned missiles, pooled ribbons, staggered launch schedule, damage, cooldown and unrestricted Playground salvo. Seed smoke at actual launch nozzle. Add target-independent fan, smooth-turn, moving-origin, hit-clock and real-scene captures.
 
