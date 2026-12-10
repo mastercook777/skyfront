@@ -1,7 +1,9 @@
-# Current handoff — v0.1.81
+# Current handoff — v0.1.82
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
+v0.1.82: producer finds Electric Edge closer but automatic-door-like. A preserved unchanged; B Cutting Edge (.40s default) and C Snap Slash (.32s) use fast transient, local pitch bend and rapidly decaying body. Include beam-saber.test.ts in default npm test (previous omission). No reference audio or unrelated changes. Verify deployment and listening feedback.
+
 v0.1.81 producer reports muffled saber. Rechecked uploaded reference STFT (prominent midband resonances around 1.7–2.3 kHz and later ~3 kHz). A electric edge and C sharp arc introduce moving FM resonance, reduce sustained low body, increase edge band. B preserves exact v0.1.80 A; original v0.1.78 still available. A default. No reference audio copied; contact is original extrapolation. Verify deployment and subjective audition.
 
 v0.1.80: offline FFT/STFT on two provided Laplus White clips: broad 1–4 kHz energy ~61–62%, low-frequency onset below 500 Hz, mid-body brightens rather than a simple descending pitch. Implement three original resonant noise-filter synthesis pairs (A .52s default, B .64s, C .43s), previous baseline and local overrides retained. Contact is an original extrapolation; no actual reference audio is used. Verify deploy and producer audition. See docs/beam-saber-sfx.md.

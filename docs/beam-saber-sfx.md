@@ -22,3 +22,6 @@ Original synthesis in src/beam-saber.ts: seeded noise, cascaded bandpass filters
 
 ## v0.1.81 — brighter edge pass
 Reference clips rechecked offline with 1024-sample STFT: strong midband peaks around 1.7–2.3 kHz, later around 3 kHz. User feedback prioritizes brightness over matching aggregate reference band energy. Original A/C moving FM arc plus independent band-limited noise, shorter low-frequency decay. In standalone local synthesis at 44.1 kHz A/C swing centroids ~2.91/3.09 kHz, energy above 3 kHz ~51.5/56.0%, peak .82. These are generated signal measurements, not claims of perceptual matching. B is exact old A. Contact design remains extrapolated. No reference recordings included.
+
+## v0.1.82 — attack gesture
+A preserves v0.1.81 Electric Edge. B and C replace continuous rising FM with brief attack, local pitch bend and decaying electrical tail. B default; previous beam-saber tests were absent from explicit npm test list, now included. No reference recordings reused.

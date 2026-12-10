@@ -3,7 +3,7 @@
 A mobile-first action RTS prototype built with Three.js. Pilot a transforming aircraft/mech, transport ground forces, seize outposts and lead an army against an enemy base.
 
 ## Project status
-v0.1.81 — Combat 2.3 / Beam Saber Electric Edge
+v0.1.82 — Combat 2.3 / Beam Saber Cutting Edge
 
 ## Design pillars
 - Be both a combat hero and a battlefield commander.

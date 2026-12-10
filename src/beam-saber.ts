@@ -5,8 +5,8 @@ export type BeamProfile='A'|'B'|'C';
 export type BeamEvent='slash'|'saber';
 export const beamProfiles={
  A:{label:'Electric edge',duration:.48},
- B:{label:'Previous balanced · v0.1.80',duration:.52},
- C:{label:'Sharp arc',duration:.43}
+ B:{label:'Cutting edge',duration:.40},
+ C:{label:'Snap slash',duration:.32}
 } as const;
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 function band(input:Float32Array,rate:number,hz:number,q:number){
@@ -17,31 +17,10 @@ function band(input:Float32Array,rate:number,hz:number,q:number){
  for(let i=0;i<input.length;i++){const x=input[i],y=b*(x-x2)-a1*y1-a2*y2,z=b*(y-y2)-a1*z1-a2*z2;x2=x1;x1=x;y2=y1;y1=y;z2=z1;z1=z;out[i]=z;sum+=z*z;}
  const gain=1/Math.max(.00001,Math.sqrt(sum/out.length));for(let i=0;i<out.length;i++)out[i]*=gain;return out;
 }
-// Preserve the previous A exactly for an in-game A/B comparison.
-function previousBeam(event:BeamEvent,rate:number){
- const profile='A',p={duration:.52,body:1,bright:1,shift:1,tail:.11},contact=event==='saber',duration=contact?.24:p.duration;
- const n=new Float32Array(Math.ceil(rate*duration));let seed=(0x7ad3b1+profile.charCodeAt(0)*7919+(contact?1013:0))>>>0;
- for(let i=0;i<n.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;n[i]=seed/2147483648-1;}
- const lo=band(n,rate,145,1.1),lo2=band(n,rate,285,1.3),mid=band(n,rate,1730*p.shift,2.5),mid2=band(n,rate,2350*p.shift,3.5),high=band(n,rate,3500*p.shift,2.2),top=band(n,rate,5200*p.shift,1.5),res=band(n,rate,925*p.shift,6);
- const out=new Float32Array(n.length);let peak=0;
- for(let i=0;i<n.length;i++){
-  const t=i/rate,u=t/duration,attack=clamp(t/(contact?.003:.009)),tail=clamp((duration-t)/(contact?.065:p.tail));
-  const emerge=contact?clamp(t/.008):clamp((t-.012)/.065),rise=clamp((u-.16)/.53);
-  const weight=(contact?(.25+.75*Math.exp(-t/.036)):(.48+.52*Math.exp(-t/.08)));
-  const airEnv=contact?Math.exp(-t*10):(.82+.18*Math.sin(2*Math.PI*(u*2.1+.15)))*Math.exp(-u*.6);
-  const bass=p.body*(lo[i]*(contact?.30:.20)+lo2[i]*(contact?.15:.13))*weight;
-  const energy=p.bright*emerge*airEnv*((mid[i]*.37+mid2[i]*.30)*(1-.27*rise)+high[i]*(.08+.19*rise)+top[i]*(contact?.07:.025)+res[i]*.10*rise);
-  const crack=contact?top[i]*.16*Math.exp(-t*48):0;
-  const value=Math.tanh((bass+energy+crack)*.70)*attack*tail;out[i]=value;peak=Math.max(peak,Math.abs(value));
- }
- const gain=.82/Math.max(peak,.001);for(let i=0;i<out.length;i++)out[i]*=gain;out[0]=out[out.length-1]=0;return out;
-}
-
 // Brief low transient, moving narrowband FM arc, and independently controlled bright noise.
 // Original oscillators and seeded noise only; no reference recordings or extracted waveform.
-export function synthBeam(profile:BeamProfile,event:BeamEvent,rate:number){
- if(profile==='B')return previousBeam(event,rate);
- const contact=event==='saber',sharp=profile==='C',duration=contact?(sharp?.19:.24):beamProfiles[profile].duration,n=new Float32Array(Math.ceil(rate*duration));let seed=(0x8b46c+profile.charCodeAt(0)*7919+(contact?1013:0))>>>0;
+function electricEdge(event:BeamEvent,rate:number){
+ const profile='A',contact=event==='saber',sharp=false,duration=contact?.24:.48,n=new Float32Array(Math.ceil(rate*duration));let seed=(0x8b46c+profile.charCodeAt(0)*7919+(contact?1013:0))>>>0;
  for(let i=0;i<n.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;n[i]=seed/2147483648-1;}
  const low=band(n,rate,170,1.3),mid=band(n,rate,1900,3.1),edge=band(n,rate,3450,2.8),top=band(n,rate,5700,2),mod=band(n,rate,38,1.2);
  const out=new Float32Array(n.length);let phase=0,carrier=0,peak=0;
@@ -57,6 +36,32 @@ export function synthBeam(profile:BeamProfile,event:BeamEvent,rate:number){
   const bright=mid[i]*.19*(1-.48*lift)+edge[i]*(.12+.19*lift)+top[i]*(sharp?.105:.07)+arc*(sharp?.40:.34);
   const spark=contact?top[i]*.21*Math.exp(-t*75):top[i]*.10*Math.exp(-Math.pow((t-.045)/.022,2));
   const v=Math.tanh((body+discharge*bright+spark)*.72)*attack*tail;out[i]=v;peak=Math.max(peak,Math.abs(v));
+ }
+ const gain=.82/Math.max(peak,.001);for(let i=0;i<out.length;i++)out[i]*=gain;out[0]=out[out.length-1]=0;return out;
+}
+
+// Fast transient and local pitch bend, followed by a rapidly decaying cut.
+// A remains the exact v0.1.81 Electric Edge comparison.
+export function synthBeam(profile:BeamProfile,event:BeamEvent,rate:number){
+ if(profile==='A')return electricEdge(event,rate);
+ const contact=event==='saber',snap=profile==='C',duration=contact?(snap?.16:.20):beamProfiles[profile].duration;
+ const n=new Float32Array(Math.ceil(rate*duration));let seed=(0x86c351+profile.charCodeAt(0)*7919+(contact?1013:0))>>>0;
+ for(let i=0;i<n.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;n[i]=seed/2147483648-1;}
+ const low=band(n,rate,190,1.4),mid=band(n,rate,2050,3.2),edge=band(n,rate,3380,2.6),top=band(n,rate,5800,1.8),mod=band(n,rate,84,1.4);
+ const out=new Float32Array(n.length);let phase=0,phase2=0,fm=0,peak=0;
+ for(let i=0;i<n.length;i++){
+  const t=i/rate,attack=clamp(t/.0035),tail=clamp((duration-t)/.052);
+  const strike=snap?.022:.037,decay=contact?.046:snap?.060:.085;
+  const bodyEnv=clamp(t/strike)*Math.exp(-Math.max(0,t-strike)/decay);
+  const bend=Math.exp(-Math.pow((t-strike)/(snap?.021:.030),2));
+  const hz=(snap?2160:1920)+(snap?880:730)*bend+60*mod[i];
+  phase+=2*Math.PI*hz/rate;phase2+=2*Math.PI*(hz*1.27+35*mod[i])/rate;fm+=2*Math.PI*(hz*.52+105)/rate;
+  const arc=(Math.sin(phase+1.25*Math.sin(fm)+.25*mod[i])+.30*Math.sin(phase2+.55*Math.sin(fm)))*(.86+.14*Math.tanh(mod[i]));
+  const transient=(edge[i]*.17+top[i]*(contact?.30:.22))*Math.exp(-t/.019);
+  const weight=low[i]*(contact?.26:.15)*Math.exp(-t/.026);
+  const cut=bodyEnv*(mid[i]*.16+edge[i]*.24+top[i]*.07+arc*(snap?.31:.38));
+  const after=clamp((t-strike)/.018)*Math.exp(-Math.max(0,t-strike)/.11)*(mid[i]*.08+edge[i]*.08+top[i]*.05);
+  const v=Math.tanh((transient+weight+cut+after)*.82)*attack*tail;out[i]=v;peak=Math.max(peak,Math.abs(v));
  }
  const gain=.82/Math.max(peak,.001);for(let i=0;i<out.length;i++)out[i]*=gain;out[0]=out[out.length-1]=0;return out;
 }

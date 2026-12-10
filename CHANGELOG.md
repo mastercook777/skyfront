@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.82 — Beam Saber Cutting Edge
+- Preserve Electric Edge A unchanged. New B (default) and C use a fast attack, brief pitch bend and quickly decaying energy tail to reduce automatic-door character. Include previously omitted beam-saber tests in default npm test. No gameplay or unrelated audio changes.
+
 ## v0.1.81 — Beam Saber Electric Edge
 - Producer finds v0.1.80 too muffled. A and C now use short decaying low onset, moving narrowband FM arc and brighter independent noise bands; B preserves the exact previous A for comparison. A default; no change to peak or combat mix, movement, visuals or rules. Adds comparative spectral tests. No source audio reused.
 
