@@ -167,7 +167,7 @@ export class BattleAudio {
  private ctx:AudioContext|null=null;private master:GainNode|null=null;private engineGain:GainNode|null=null;private engineCore:GainNode|null=null;private engineFilter:BiquadFilterNode|null=null;private engineSource:AudioBufferSourceNode|null=null;
  readonly bladeCandidates=new BladeCandidates<BladeCandidate>();
  private readonly builtInBlades=new BladeCandidates<BladeCandidate>();
- transformSlot:TransformSlot='original';
+ transformSlot:TransformSlot='enhanced';
  constructor(){this.bladeCandidates.selected='B';}
  private activeBlade(kind:Sound){this.builtInBlades.selected=this.bladeCandidates.selected;return this.bladeCandidates.resolve(kind)??this.builtInBlades.resolve(kind);}
  bladeLabel(slot:BladeSlot,event:BladeEvent){return this.bladeCandidates.get(slot,event)?.name??beamProfiles[slot].label+' · built-in';}

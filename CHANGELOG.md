@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.0 — Frontline Dispatch Priority
+- Producer accepts Enhanced transformation audio as baseline; promote as default without any further sound changes.
+- Return to battlefield replayability: tap an existing A/B/C frontline chip to prioritize that lane for two of three successful paid automatic dispatches. Remaining dispatch uses the ordinary selector among other lanes. Tap again to restore AUTO; reset clears focus. Show selected lane and status; no new units, resources, stat changes, existing-unit reassignment or new map. Original AI and airlift rules unchanged. Playtest strategic value and physical touch layout.
+
 ## v0.2.9 — Original Mechanical Mix Refinement
 - Producer ends A–K synthesis exploration and requests improving the v0.2.0 recording-based sound. Add Enhanced Lab choice using the exact same sample IDs, playback rates, stage thresholds and live gain scaling as Original. Reduce slide/air overlap and harshness, slightly emphasize the actuator and low-mid lock body with bounded per-layer EQ; no added samples or new synthesis. Original stays default pending listening approval. No animation/gameplay/other audio changes.
 

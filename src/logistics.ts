@@ -11,6 +11,17 @@ export function selectPost(posts:Post[],side:Side,forces:{lane:number;card?:Card
  const score=(p:Post)=>{const local=forces.filter(u=>nearestLane(u.lane)===p.z&&(u.hp??1)>0);const same=local.filter(u=>u.card?.id===card.id).length;const front=local.filter(u=>u.card?.id==='infantry'||u.card?.id==='tank').length;const support=card.id==='artillery'||card.id==='aa'||card.id==='repair';const complement=card.id==='tank'?local.some(u=>u.card?.id==='infantry'):card.id==='infantry'?local.some(u=>u.card?.id==='tank'):front>0;const pressure=opponents.filter(u=>u.hp>0&&u.fall===0&&Math.abs(u.root.position.z-p.z)<10&&Math.abs(u.root.position.x)<20).length;const threatened=p.owner===side&&(side==='blue'?p.threatened:p.orangeThreatened);const relief=(threatened||pressure>0)&&local.length<pressure+2?Math.min(3.8,pressure*.7+(threatened?1.8:0)):0;return (p.owner===side?(card.id==='infantry'?7:2):p.owner==='neutral'?0:1)+local.length*(support?.6:1.1)+same*1.35-(complement?(support?3.4:2.3):0)-relief;};
  return [...posts].sort((a,b)=>score(a)-score(b))[0];
 }
+// A player focus is a priority, not a new source of troops. Reserve every third
+// successful dispatch for the remaining lanes; fall back to ordinary routing
+// if a preferred lane has no usable exit.
+export function dispatchPriority(posts:Post[],focus:number|null,sequence:number,choose:(posts:Post[])=>Post):Post[]{
+ const selected=posts.find(p=>p.z===focus);
+ if(!selected)return posts.length?[choose(posts)]:[];
+ const others=posts.filter(p=>p!==selected);
+ if(!others.length)return [selected];
+ const alternate=choose(others);
+ return sequence%3===2?[alternate,selected]:[selected,alternate];
+}
 export function dispatchPoints(card:Card,side:Side,territory:Territory,lane:number){
  const dir=side==='blue'?1:-1;
  const candidates=supplies(side,territory).filter(p=>p.card===card.id);
