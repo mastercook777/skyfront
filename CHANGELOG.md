@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.62 — Warfield Art 2.3B / Road Network
+- Replace uniform longitudinal grid and parallel paved lanes with authored rounded road paths: straight central military arterial, northern urban access and dead ends, southern winding gravel tracks, short base and repair branches. One continuous terrain atlas paints roads, shoulders, ruts and lane markings without overlapping meshes; minimap, vegetation, ground effects and woodland speed exemptions use the same paths. Preserve six bridge anchors, all facility footprints and map navigation. Existing 76% woodland speed factor remains, but its road exemptions follow the new tracks. No combat/economy/AI tuning.
+
 ## v0.1.61 — Warfield Art 2.3 / Natural Terrain
 - Replace scattered raised ground patches and uniform repeating grass with a deterministic world-space blended terrain texture: meadow, dry soil, woodland floor, gravel shoulders and damp banks. Separate broadleaf/conifer/understory/reed silhouettes using instanced meshes, clustered by region and excluded from roads, structures and bridge approaches. Low rolling relief outside the playable field only; no simulation height, routing, speed, capture, combat or building changes. Add terrain inspection viewpoints and regression checks. Phone visuals/FPS require producer review.
 

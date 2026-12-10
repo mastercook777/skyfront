@@ -1,4 +1,5 @@
-import {connectorRoads,defenseWalls} from './warfield-layout';
+import {defenseWalls} from './warfield-layout';
+import {roads} from './road-network';
 import {FIELD_X,FIELD_Z,HQ_X,CHANNELS,LANES} from './map';
 import type {Owner} from './territory';
 type Position={x:number;z:number};
@@ -32,8 +33,10 @@ export function drawMinimap(canvas:HTMLCanvasElement,data:MapData){
  c.clearRect(0,0,w,h);c.fillStyle='#263c34';c.fillRect(0,0,w,h);
  for(const x of CHANNELS)rect(x,0,5.5,FIELD_Z*2,'#527e91');
  for(const x of [-31,31])rect(x,28,27,22,'#405c3d');
- for(const z of LANES)rect(0,z,HQ_X*2,3.4,'#87927b');
- for(const p of connectorRoads)rect(p.x,p.z,p.w,p.d,'#778679');
+ // Same sampled paths as terrain. Round joins and widths distinguish the lanes.
+ c.lineCap='round';c.lineJoin='round';
+ for(const p of [...roads].sort((a,b)=>a.width-b.width)){c.strokeStyle=p.kind==='track'?'#8f8064':p.kind==='service'?'#757f73':'#a0a69a';c.lineWidth=Math.max(1,p.width*w/(2*FIELD_X));c.beginPath();p.points.forEach(([x,z],i)=>i?c.lineTo(X(x),Z(z)):c.moveTo(X(x),Z(z)));c.stroke();}
+ c.lineCap='butt';c.lineJoin='miter';
  for(const p of defenseWalls)rect(p.x,p.z,p.w+1,p.d,'#a5b1a4');
  rect(-HQ_X,0,9,9,data.hqAlert?'#ff5953':'#5bc9ff');rect(HQ_X,0,9,9,'#ff9b61');
  for(const p of data.posts){c.beginPath();c.arc(X(0),Z(p.z),5.8,0,Math.PI*2);c.fillStyle=p.owner==='blue'?'#59c9ff':p.owner==='orange'?'#ff9b61':'#e8d7a4';c.fill();c.strokeStyle=p.threatened&&p.owner==='blue'?'#ff5555':'#17262b';c.lineWidth=2;c.stroke();c.fillStyle='#19282e';c.font='bold 8px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(p.name,X(0),Z(p.z));}

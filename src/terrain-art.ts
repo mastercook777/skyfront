@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {FIELD_X,FIELD_Z,HQ_X,LANES,CHANNELS} from './map';
-import {connectorRoads,woodlandGround,onConnector,defenseBlocked,repairSites} from './warfield-layout';
+import {woodlandGround,defenseBlocked,repairSites} from './warfield-layout';
+import {sampleRoad,roadDistance} from './road-network';
 import {citySites} from './city-layout';
 const clamp=(n:number)=>Math.max(0,Math.min(1,n));
 const smooth=(a:number,b:number,v:number)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t);};
@@ -8,8 +9,8 @@ const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
 function hash(x:number,z:number){let n=Math.imul(x,374761393)+Math.imul(z,668265263)|0;n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;}
 export function terrainNoise(x:number,z:number){const a=Math.floor(x),b=Math.floor(z),u=smooth(0,1,x-a),v=smooth(0,1,z-b);return mix(mix(hash(a,b),hash(a+1,b),u),mix(hash(a,b+1),hash(a+1,b+1),u),v);}
 function rectDistance(x:number,z:number,r:{x:number;z:number;w:number;d:number}){return Math.hypot(Math.max(0,Math.abs(x-r.x)-r.w/2),Math.max(0,Math.abs(z-r.z)-r.d/2));}
-const paving=[...connectorRoads,...[-1,1].flatMap(side=>[{x:side*(HQ_X-5),z:0,w:3.4,d:58},{x:side*(HQ_X-3.8),z:0,w:14.8,d:6.8},{x:side*(HQ_X-6),z:0,w:3.8,d:17.4},...[-6.9,6.9].map(z=>({x:side*(HQ_X-3.4),z,w:9.6,d:3.5}))]),...LANES.map(z=>({x:0,z,w:HQ_X*2,d:4.41}))];
-export function pavingDistance(x:number,z:number){let d=Infinity;for(const r of paving)d=Math.min(d,rectDistance(x,z,r));return d;}
+const baseAprons=[-1,1].flatMap(side=>[{x:side*(HQ_X-2.2),z:0,w:9.8,d:5.9},...[-6.9,6.9].map(z=>({x:side*(HQ_X-2.5),z,w:7.2,d:3.1}))]);
+export function pavingDistance(x:number,z:number){let d=roadDistance(x,z);for(const r of baseAprons)d=Math.min(d,rectDistance(x,z,r));return d;}
 export function bankDistance(x:number){return Math.min(...CHANNELS.map(c=>Math.abs(x-c)));}
 export function forestWeight(x:number,z:number){const a=Math.abs(x),n=terrainNoise(a*.11,z*.11);return smooth(16,22,a)*(1-smooth(40,46,a))*smooth(15,23,z)*(1-smooth(39,44,z))*(.62+.38*n);}
 export function vegetationClear(x:number,z:number,margin=.7){
@@ -25,11 +26,19 @@ export function terrainColor(x:number,z:number):RGB{
  let c=blend(meadow,green,smooth(.30,.72,macro));c=blend(c,dry,smooth(.45,.80,1-macro)*.66);
  const bare=smooth(.53,.80,mid*.73+detail*.27)*(.48+.38*(1-macro));c=blend(c,soil,bare);
  const forest=forestWeight(x,z);c=blend(c,blend(wood,leafLitter,mid*.55),forest*.95);
- const road=pavingDistance(x,z);c=blend(c,gravel,(1-smooth(.20,2.25+mid*.85,road))*(.62+.22*detail));
+ const r=sampleRoad(x,z),road=Math.max(0,r?.edge??Infinity);c=blend(c,gravel,(1-smooth(.05,1.25+mid*.7,road))*(.66+.16*detail));
  const bank=bankDistance(x);c=blend(c,gravel,(1-smooth(3.05,5.2+mid*.6,bank))*.83);c=blend(c,wet,1-smooth(2.25,3.32,bank));
+ // All roads are painted into the same continuous ground: smooth joins, no coplanar overlaps.
+ if(r&&bank>2.75){const kind=r.road.kind,asphalt:RGB=kind==='arterial'?[92,104,106]:kind==='street'?[110,119,116]:kind==='service'?[137,139,126]:[143,128,99];
+  const alpha=1-smooth(-.16,.19,r.edge+(kind==='track'?(detail-.5)*.20:0));
+  let surface=asphalt;
+  if(kind==='track'){const rut=1-smooth(.12,.28,Math.abs(r.center-r.road.width*.25));surface=blend(surface,[117,108,86],rut*.56);surface=blend(surface,soil,(mid-.5)*.28+.14);}
+  if(kind==='arterial'||kind==='street'){const dash=(r.along%4.5)<1.8,mark=(1-smooth(.045,.14,r.center))*(dash?1:0);surface=blend(surface,[208,208,187],mark*(kind==='arterial'?.91:.70));}
+  c=blend(c,surface,alpha);
+ }
  const variation=(detail-.5)*10+grain*9;return c.map(v=>Math.round(Math.max(0,Math.min(255,v+variation)))) as unknown as RGB;
 }
-export function terrainTexture(width=512,height=352){
+export function terrainTexture(width=1024,height=704){
  const bytes=new Uint8Array(width*height*4);
  for(let j=0;j<height;j++)for(let i=0;i<width;i++){const x=(i/(width-1)*2-1)*FIELD_X,z=(j/(height-1)*2-1)*FIELD_Z,c=terrainColor(x,z),k=(j*width+i)*4;bytes[k]=c[0];bytes[k+1]=c[1];bytes[k+2]=c[2];bytes[k+3]=255;}
  const t=new T.DataTexture(bytes,width,height,T.RGBAFormat);t.colorSpace=T.SRGBColorSpace;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;

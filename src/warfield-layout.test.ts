@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {defenseWalls,defenseBlocked,connectorRoads,repairSites,terrainSpeed,hqFireFactor,HQ_ASSAULT_RADIUS} from './warfield-layout';
+import {defenseWalls,defenseBlocked,repairSites,terrainSpeed,hqFireFactor,HQ_ASSAULT_RADIUS} from './warfield-layout';
 import {walkable,findPath,safeStep,LANES,HQ_X,homePads,frontPads} from './map';
 import {citySites} from './city-layout';
 import {formationSlot} from './formation';
@@ -18,7 +18,7 @@ describe('Warfield 2.0 spatial rules',()=>{
   }
  });
  it('keeps forest off-road penalties mirrored and infantry/roads fast',()=>{
-  for(const side of [-1,1]){expect(terrainSpeed(side*30,23,'tank')).toBe(.76);expect(terrainSpeed(side*30,23,'infantry')).toBe(1);expect(terrainSpeed(side*30,28,'tank')).toBe(1);expect(terrainSpeed(side*19.5,23,'tank')).toBe(1);expect(terrainSpeed(side*30,-23,'tank')).toBe(1);}
+  for(const side of [-1,1]){expect(terrainSpeed(side*30,21,'tank')).toBe(.76);expect(terrainSpeed(side*30,23,'infantry')).toBe(1);expect(terrainSpeed(side*30,28,'tank')).toBe(1);expect(terrainSpeed(side*19.5,23,'tank')).toBe(1);expect(terrainSpeed(side*30,-23,'tank')).toBe(1);}
   expect(citySites.filter(s=>s.z<0).length).toBeGreaterThan(citySites.filter(s=>s.z>0).length);
  });
  it('preserves weapon range while rewarding penetration of the HQ perimeter',()=>{

@@ -3,7 +3,7 @@
 A mobile-first action RTS prototype built with Three.js. Pilot a transforming aircraft/mech, transport ground forces, seize outposts and lead an army against an enemy base.
 
 ## Project status
-v0.1.61 — Warfield Art 2.3 / Natural Terrain
+v0.1.62 — Warfield Art 2.3B / Road Network
 
 ## Design pillars
 - Be both a combat hero and a battlefield commander.

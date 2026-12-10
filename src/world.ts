@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {createAircraft} from './vehicle';
-import {connectorRoads,onConnector,defenseBlocked,repairSites,woodlandGround,HQ_ASSAULT_RADIUS} from './warfield-layout';
+import {HQ_ASSAULT_RADIUS} from './warfield-layout';
 import {dressWarfield} from './warfield';
 import {terrainTexture,environmentStamps} from './terrain-art';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -112,18 +112,13 @@ export function world(scene:T.Scene){
   const water=mesh(new T.PlaneGeometry(5.50,FIELD_Z*2),waterMat,x,-.24,0,false);water.rotation.x=-Math.PI/2;water.name='river-surface';scene.add(water);
   const ripple=mesh(new T.PlaneGeometry(4.36,FIELD_Z*2),foamMat,x,-.225,0,false);ripple.rotation.x=-Math.PI/2;ripple.name='river-foam';ripple.receiveShadow=false;scene.add(ripple);
  }
+ // Roads are baked into the terrain atlas. Only compact functional HQ service pads are meshes.
  const paving:Paving[]=[];
- // Rectangles are ordered by priority; apron > main road > connector > shoulders.
- for(const p of connectorRoads)paving.push({...p,material:2});
- for(const x of [-HQ_X+5,HQ_X-5])paving.push({x,z:0,w:3.4,d:58,material:2});
- for(const z of LANES){paving.push({x:0,z,w:HQ_X*2,d:4.41,material:1},{x:0,z,w:HQ_X*2,d:3.7,material:0});}
  for(const side of [-1,1]){
-  // Branching vehicle access, rather than a common rectangular parade ground.
-  paving.push({x:side*(HQ_X-3.8),z:0,w:14.8,d:6.8,material:3});
-  for(const z of [-6.9,6.9])paving.push({x:side*(HQ_X-3.4),z,w:9.6,d:3.5,material:3});
-  paving.push({x:side*(HQ_X-6.0),z:0,w:3.8,d:17.4,material:3});
+  paving.push({x:side*(HQ_X-2.2),z:0,w:9.8,d:5.9,material:0});
+  for(const z of [-6.9,6.9])paving.push({x:side*(HQ_X-2.5),z,w:7.2,d:3.1,material:0});
  }
- scene.add(roadSurface(paving,[materials.road,roadEdge,serviceRoad,materials.metal]));
+ scene.add(roadSurface(paving,[materials.metal]));
  const bridgeParts:T.Mesh[]=[];
  for(const [index,z] of LANES.entries()){
    for(const x of CHANNELS){
