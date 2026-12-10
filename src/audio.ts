@@ -16,8 +16,8 @@ export const soundDesign:Record<Sound,readonly Layer[]>={
  missile:[{id:'rocket',gain:.7,rate:1.05,duration:.65},{id:'air',gain:.35,rate:1.0,duration:.55}],
  impact:[{id:'impact',gain:0.15,rate:1.45,duration:.24}],
  explosion:[{id:'boom',gain:.93,rate:1,duration:1.8},{id:'impact',gain:.40,rate:.95,delay:.018,duration:.65}],
- slash:[{id:'energySwing',gain:.34,rate:1,duration:.24},{id:'air',gain:.065,rate:1.6,duration:.18}],
- saber:[{id:'energyContact',gain:.43,rate:1,duration:.19},{id:'crack',gain:.075,rate:1.7,duration:.08}],
+ slash:[{id:'energySwing',gain:.55,rate:1,duration:.34,fade:.06}],
+ saber:[{id:'energyContact',gain:.58,rate:1,duration:.27,fade:.055}],
  // The live transition is driven by form progress. The composite is for Lab audition.
  transformRelease:[{id:'clank',gain:.20,rate:.85,duration:.16},{id:'impact',gain:.12,rate:1.20,duration:.20}],
  transformDrive:[{id:'servo',gain:.31,rate:.77,duration:.42,fade:.10},{id:'slide',gain:.39,rate:.68,duration:.38,fade:.08}],
@@ -48,15 +48,22 @@ function makeNoise(ctx:AudioContext,seconds:number,kind:'air'|'click'|'crack'){
 // Original cockpit and energy-blade cues, generated once at audio unlock.
 // Constant pitch cockpit tone, short attack/release; no weapon chirp or metal sample.
 export function synthCue(kind:'hudBeep'|'energySwing'|'energyContact',rate:number){
- const duration=kind==='hudBeep'?.11:kind==='energySwing'?.26:.22;
- const data=new Float32Array(Math.ceil(rate*duration));let phase=0,seed=0x7413,low=0;
+ const duration=kind==='hudBeep'?.11:kind==='energySwing'?.34:.27;
+ const data=new Float32Array(Math.ceil(rate*duration));let phase=0,phase2=0,seed=0x7413,low=0,mid=0;
  for(let i=0;i<data.length;i++){
   const t=i/rate,u=t/duration;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const noise=seed/2147483648-1;low+=(noise-low)*.14;
   if(kind==='hudBeep'){const env=Math.min(1,t/.004,(duration-t)/.012);data[i]=env*(.70*Math.sin(t*Math.PI*2*980)+.07*Math.sin(t*Math.PI*2*1960));continue;}
-  const hz=kind==='energySwing'?260+950*Math.sin(Math.PI*u):210+1900*Math.exp(-t*20);
-  phase+=2*Math.PI*hz/rate;
-  const env=kind==='energySwing'?Math.sin(Math.PI*u)**1.35:Math.min(1,t/.002)*Math.exp(-t*18)*Math.min(1,(1-u)*12);
-  data[i]=env*(.43*Math.sin(phase)+.18*Math.sin(phase*1.98)+.14*Math.sin(phase*3.02)+(noise-low)*(kind==='energyContact'?.21:.095));
+  // Motor-like harmonic buzz plus irregular electrical texture, not a rising sine chirp.
+  // Doppler-style pass: approach, fast crossing, lower receding pitch.
+  const swing=kind==='energySwing',shift=swing?1-.32*Math.tanh((u-.44)*7):1+.16*Math.exp(-t*24);
+  phase+=2*Math.PI*116*shift/rate;phase2+=2*Math.PI*173*shift/rate;mid+=(noise-mid)*.065;
+  const buzz=.30*Math.sin(phase)+.23*Math.sin(2*phase)+.13*Math.sin(3*phase)+.095*Math.sin(5*phase)+.055*Math.sin(7*phase);
+  const motor=buzz+.16*Math.sin(phase2+.32*Math.sin(phase))+.085*Math.sin(phase2*3);
+  const grain=(low-mid)*2.4,flutter=.84+.16*Math.sin(2*Math.PI*37*t+.4*Math.sin(phase));
+  const env=swing?Math.min(1,t/.018)*Math.pow(Math.sin(Math.PI*u),.78)*Math.min(1,(1-u)*9):Math.min(1,t/.0025)*Math.exp(-t*10)*Math.min(1,(1-u)*9);
+  const arc=swing?grain*.14:grain*.68+(noise-low)*.28*Math.exp(-t*38);
+  const strike=swing?0:.18*Math.sin(phase*9+.7*Math.sin(phase2))*Math.exp(-t*24);
+  data[i]=Math.tanh((motor*flutter+arc+strike)*1.45)*env;
  }
  return data;
 }

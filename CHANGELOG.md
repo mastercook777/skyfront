@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.77 — Tracer & Energy Blade Audio
+- Autocannon and AP render short, tapered warm tracer streaks without visible metal bodies or full beams; preserve trajectory timing, muzzle flash and impacts. Replace cartoon-like blade chirps with original low motor harmonics, Doppler-style pitch pass and electrical contact texture; no film/game samples. Keep approved blade animation and balance. LAB labels and regressions updated; device listening remains required.
+
 ## v0.1.76 — Energy Blade & Audio Mix
 - Autocannon and AP use compact metal slugs and short subdued amber tracers with briefer muzzle flame, more smoke. Reduce gunfire/impact sample gains and attenuate new gun voices under dense battle load; retain explosions, engine and master settings. Original stable-pitch cockpit scan/lock/full beeps separated from laser audio and spatial/voice suppression. Original synthesized energy sweep and contact replace metallic saber clashes. Refine anticipation, strike and follow-through without altering melee timing; real blade ribbon fades per vertex, remove duplicate ground slash arc, add localized contact flash/sparks. Add Lab audio auditions, regressions and melee visual capture. No damage, movement, AI or missile changes.
 
