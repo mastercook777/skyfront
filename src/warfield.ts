@@ -29,16 +29,11 @@ export function dressWarfield(scene:T.Scene){
  // Real collision blocks: footprints shared with map.walkable().
  for(const w of defenseWalls){
   barricades.push({x:w.x,y:w.h/2,z:w.z,w:w.w,h:w.h,d:w.d});
-  wallCaps.push({x:w.x,y:w.h-.08,z:w.z,w:w.w+.12,h:.16,d:w.d});
+  wallCaps.push({x:w.x,y:w.h-.045,z:w.z,w:w.w+.12,h:.16,d:w.d});
   for(const z of [w.z-w.d/2+.35,w.z+w.d/2-.35]){wallFeet.push({x:w.x,y:.18,z,w:w.w,h:.36,d:.68});lights.push({x:w.x,y:w.h+.04,z,w:.26,h:.08,d:.35});}
   for(let z=w.z-w.d/2+.8;z<w.z+w.d/2-.5;z+=1.3)dark.push({x:w.x,y:w.h+.012,z,w:w.w*.85,h:.035,d:.08});
  }
  batch(scene,barricades,0x748380,true);batch(scene,wallCaps,0xa8b2a6,true);batch(scene,wallFeet,0x465957,true);
- // Peripheral civilian street blocks, pavement and parking markings; no navigation changes.
- for(const s of citySites){
-  asphalt.push({x:s.x,y:.024,z:s.z,w:s.w+1.35,h:.042,d:s.d+1.35});
-  const edge=Math.sign(s.z);concrete.push({x:s.x,y:.039,z:s.z-edge*(s.d/2+.72),w:s.w+1.3,h:.065,d:.64});
-  for(let j=0;j<3;j++)markings.push({x:s.x+(j-1)*.85,y:.079,z:s.z-edge*(s.d/2+1.12),w:.07,h:.014,d:.65});
- }
+ // Civilian pavement and curbs are baked into the ground atlas.
  batch(scene,wear,0x626d67,false,true);batch(scene,asphalt,0x727d79);batch(scene,concrete,0x969e98);batch(scene,dark,0x445058);batch(scene,sand,0xa5a18b);batch(scene,blue,0x478cac);batch(scene,orange,0xaf754d);batch(scene,markings,0xd7d2b6);batch(scene,lights,0xe8c279);
 }

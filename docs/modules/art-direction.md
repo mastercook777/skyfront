@@ -17,3 +17,5 @@ Review real front/side/rear/three-quarter, normal game camera and inspection; as
 Vanguard is the first reference chassis for future heroes; its concrete model/motion/equipment acceptance lives in [vanguard-spec.md](vanguard-spec.md). Do not create duplicate standards documents.
 
 Producer-approved exception for 2D HUD assets (v0.1.44): use original AI-generated tactical pictograms for mobile UI; two replaceable local transparent atlases under public/ui, not external 3D meshes. Do not bake changing cooldowns, selection or unit counts into icon pixels. Review at phone-scale before further art expansion.
+
+Art 2.5 (v0.1.64): shared restrained physical material finish, lower exposure/fill, warm key and cool fill, worn cohesive terrain palette, anisotropic mip sampling. Preserve team contrast and accepted primary shapes. No postprocessing or extra shadow pass; review on device.

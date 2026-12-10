@@ -20,3 +20,5 @@ Mobile HUD Refinement v0.1.45: legacy unit span hiding fixed; use explicit 36px 
 Producer accepts v0.1.45 as current UI baseline. v0.1.46 only centers match strip subject to safe zones and reduces top tool gap; removes per-pad labels. Revisit UI in later spiral after warfield systems, not continuously. Stock detail remains optional; field pickup preferred.
 
 Hero overhead health (v0.1.63): fixed logical-screen size, green player/red rival and level badge, continuous flight/mech anchor, low HP warning, hide dead/offscreen; retain corner HUD, remove old rival floating text. Pointer-transparent, works with virtual landscape.
+
+Flight presentation v0.1.64: last-two fixed 60Hz state interpolation for pilot visuals, camera and overhead HP anchor; reset on respawn/mode/orientation/pause. Simulation and weapons remain authoritative. FPS uses wall-clock time, hero HUD updates at 20Hz in frame loop. Physical motion check still needed.

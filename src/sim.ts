@@ -17,3 +17,15 @@ export function step(p:Pilot,input:Vec,c:Config,dt:number){
     p.heading+=delta*(1-Math.exp(-12*dt));
   }
 }
+
+export const PILOT_TICK=1/60;
+// Render the interval between completed simulation states; never extrapolate.
+export class PilotPresentation{
+ private previous:Pilot;readonly visual:Pilot;
+ constructor(p:Pilot){this.previous={...p};this.visual={...p};}
+ reset(p:Pilot){Object.assign(this.previous,p);Object.assign(this.visual,p);}
+ beforeStep(p:Pilot){Object.assign(this.previous,p);}
+ sample(p:Pilot,remainder:number){const t=Math.max(0,Math.min(1,remainder/PILOT_TICK)),a=this.previous,v=this.visual;
+ v.x=a.x+(p.x-a.x)*t;v.z=a.z+(p.z-a.z)*t;v.vx=a.vx+(p.vx-a.vx)*t;v.vz=a.vz+(p.vz-a.vz)*t;
+ v.heading=a.heading+Math.atan2(Math.sin(p.heading-a.heading),Math.cos(p.heading-a.heading))*t;return v;}
+}

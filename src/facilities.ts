@@ -1,9 +1,10 @@
 import * as T from 'three';
+import {militaryMaterial} from './render-style';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {HQ_X,POST_X,LANES} from './map';
 import type {UnitKind} from './unit-art';
 import {HQ_HULL,BARRACKS_HULL,FACTORY_HULL,ARSENAL_HUB,SILO_CELLS,circleOutline,type Outline} from './facility-layout';
-const mat=(color:number,roughness=.78)=>new T.MeshStandardMaterial({color,roughness});
+const mat=(color:number,roughness=.78)=>militaryMaterial(color,.10,roughness);
 const steel=mat(0x73848a),white=mat(0xc0c9c5),dark=mat(0x26343d),roof=mat(0x465760),concrete=mat(0x858f8a),blue=mat(0x2b649c),orange=mat(0xb45e32),gold=mat(0xd6ac62),green=mat(0x458a77),glass=mat(0x153a48,.28),signal=new T.MeshBasicMaterial({color:0xc3f4ec});
 const cube=new T.BoxGeometry(1,1,1);
 function box(g:T.Group,w:number,h:number,d:number,m:T.Material,x=0,y=0,z=0){const o=new T.Mesh(cube,m);o.scale.set(w,h,d);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
@@ -156,7 +157,7 @@ export function createSupplyPad(kind:UnitKind,enemy=false){
  batch(staticPart);return {root,plate,ring};
 }
 export function repairMark(enemy=false){
- const g=new T.Group(),side=enemy?-1:1,x=(HQ_X-5)*-side;g.position.set(x,.075,0);
+ const g=new T.Group(),side=enemy?-1:1,x=(HQ_X-5)*-side;g.position.set(x,.108,0);
  const m=new T.MeshBasicMaterial({color:0x9bd9b0,side:T.DoubleSide,depthWrite:false,transparent:true,opacity:.62});
  // Unobtrusive dashed boundary of the actual rectangular service area.
  for(const z of [-12,12])for(let i=-10;i<=10;i+=2){const mark=new T.Mesh(new T.PlaneGeometry(1.05,.12),m);mark.rotation.x=-Math.PI/2;mark.position.set(i,0,z);g.add(mark);}

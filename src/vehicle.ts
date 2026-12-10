@@ -1,5 +1,6 @@
 import * as T from 'three';
-const mat=(color:number,metalness=.25,roughness=.48)=>new T.MeshStandardMaterial({color,metalness,roughness});
+import {militaryMaterial} from './render-style';
+const mat=(color:number,metalness=.25,roughness=.48)=>militaryMaterial(color,metalness,roughness);
 const ivory=mat(0xdde5e8),dark=mat(0x253440,.45),gun=mat(0x53616a,.65),glass=mat(0x173b55,.55,.18),blue=mat(0x205dab),red=mat(0xc9323d),rivalTrim=mat(0x81503b),orange=mat(0xc86b3f),trim=mat(0xe5ad52),glow=new T.MeshBasicMaterial({color:0x91e8ff}),hot=new T.MeshBasicMaterial({color:0xffd294}),exhaust=new T.MeshBasicMaterial({color:0x65cfff,transparent:true,opacity:.65,depthWrite:false}),exhaustRed=new T.MeshBasicMaterial({color:0xffab63,transparent:true,opacity:.65,depthWrite:false});
 const plumeGeo=new T.ConeGeometry(.25,1.45,8);
 function part(g:T.Group,geo:T.BufferGeometry,m:T.Material,x=0,y=0,z=0){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}

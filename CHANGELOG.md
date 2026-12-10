@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.64 — Art 2.5 / Cohesive Rendering
+- Unified restrained military material finish, lower exposure/ambient fill, warmer directional light, cooler fill, worn road/ground palette, lower water highlights, anisotropic mip sampling. No extra postprocess or shadow pass. Bake civilian pavement into the existing atlas and clip peripheral terrain to field boundaries; separate river overlays/markings and tune shadow bias. Interpolate fixed-step pilot visuals and camera from shared presentation sample, retain authoritative collision/weapon rules, reset on mode/respawn/rotation, correct elapsed FPS and throttle hero HUD writes. Device-specific jitter/flicker still needs verification.
+
 ## v0.1.63 — Districts & Ace Health
 - MOBA-style fixed-screen overhead health and level for both hero forms, player green and rival red, low HP warning, hide dead/offscreen; retain HUD and remove old rival floating text. Original civilian architecture: western terraces/towers/market/depot vs eastern offices/industrial sawtooth roofs and market; asymmetric painted courts/loading/parking, original mirrored solid envelopes and roads retained. Critical damage replaces the intact shell with exposed floors and columns; destroyed rubble remains low/passable. Add district damage inspection and both hero health screenshot checks. No combat stats or AI changes.
 

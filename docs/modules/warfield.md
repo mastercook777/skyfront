@@ -25,3 +25,5 @@ Producer accepts low-poly trees but rejects grid-like streets. Shared road-netwo
 
 ## Art 2.4 districts (v0.1.63)
 Producer accepts Art 2.3B roads, notes symmetry. Keep approved road/solid geometry and heights for fairness. Western terraces, balcony towers, market and depot vs eastern office glazing, market and sawtooth industry; asymmetric painted courts, parking, loading areas and minimap outlines. Critical state replaces full shell with exposed slabs, columns and missing roof; low rubble passable only at destruction, reset restores original. LAB district/damage views. Verify phone-scale readability and performance; route asymmetry deferred to later map-layout work.
+
+Art 2.5 depth stability: bake civilian paving/curbs into terrain atlas (no duplicate slab), exterior relief excludes exact playable rectangle, separate water overlay and boundary marks; no collision/terrain height changes. Verify flicker on physical Safari.

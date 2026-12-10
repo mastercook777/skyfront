@@ -1,7 +1,8 @@
 import * as T from 'three';
+import {militaryMaterial} from './render-style';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export type UnitKind='infantry'|'tank'|'artillery'|'aa'|'repair';
-const mat=(color:number,metalness=.18,roughness=.68)=>new T.MeshStandardMaterial({color,metalness,roughness});
+const mat=(color:number,metalness=.18,roughness=.68)=>militaryMaterial(color,metalness,roughness);
 const armor=mat(0xc4cbc5),slate=mat(0x788b8c),dark=mat(0x26343b),rubber=mat(0x202a2e),steel=mat(0x627480,.42),blue=mat(0x205dab),orange=mat(0xb45e32),gold=mat(0xd4a154),green=mat(0x35967b),lamp=new T.MeshBasicMaterial({color:0xa5efc9}),glass=mat(0x173b47,.4,.25);
 const boxGeo=new T.BoxGeometry(1,1,1),cylGeo=new T.CylinderGeometry(1,1,1,10);
 function group(p:T.Group,name='',x=0,y=0,z=0){const g=new T.Group();g.name=name;g.position.set(x,y,z);p.add(g);return g;}

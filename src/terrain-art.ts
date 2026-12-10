@@ -17,7 +17,7 @@ export function vegetationClear(x:number,z:number,margin=.7){
  return Math.abs(x)<FIELD_X-1&&Math.abs(z)<FIELD_Z-1&&bankDistance(x)>3.05+margin&&pavingDistance(x,z)>margin&&!defenseBlocked(x,z,margin)&&!repairSites.some(p=>Math.hypot(x-p.x,z-p.z)<5.6+margin)&&!LANES.some(l=>Math.hypot(x,z-l)<4.3+margin)&&!inCityLot(x,z,margin)&&!citySites.some(p=>rectDistance(x,z,p)<margin+1)&&!(Math.abs(x)>HQ_X-9&&Math.abs(z)<10+margin);
 }
 type RGB=readonly [number,number,number];
-const meadow:RGB=[133,153,107],dry:RGB=[166,159,119],green:RGB=[112,139,94],soil:RGB=[153,137,108],wood:RGB=[94,116,78],leafLitter:RGB=[112,112,81],gravel:RGB=[167,158,134],wet:RGB=[103,113,91];
+const meadow:RGB=[126,140,103],dry:RGB=[153,145,112],green:RGB=[104,125,91],soil:RGB=[141,126,101],wood:RGB=[83,102,73],leafLitter:RGB=[104,104,79],gravel:RGB=[153,147,130],wet:RGB=[90,104,88];
 function blend(a:RGB,b:RGB,t:number):RGB{return [mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)];}
 // World-space palette, no repeating islands or separate raised ground decals.
 // Macro moisture, middle-scale broken soil, small grain, road shoulder and river bank are baked into one texture.
@@ -31,14 +31,19 @@ export function terrainColor(x:number,z:number):RGB{
  // Urban lots are painted, not new obstacles. Asymmetric court, parking and loading layouts.
  if(z< -12||z>32)for(const p of cityLots){if(Math.abs(x-p.x)>p.w/2+.22||Math.abs(z-p.z)>p.d/2+.22)continue;const dx=x-p.x,dz=z-p.z,edge=Math.max(Math.abs(dx)-p.w/2,Math.abs(dz)-p.d/2);let lot:RGB=p.kind==='court'?[161,157,142]:p.kind==='parking'?[108,117,114]:[139,138,124];if(p.kind==='court'){if(Math.abs(dx%1.45)<.055||Math.abs(dz%.9)<.055)lot=blend(lot,[112,117,110],.50);}else if(p.kind==='parking'){if(Math.abs((dx+p.w/2)%1.25)<.08&&Math.abs(dz)<p.d*.43)lot=[204,201,177];}else if(Math.abs(dz)>p.d*.36&&Math.abs(dx)<p.w*.45){lot=blend(lot,Math.floor((dx+dz)*3)%2===0?[191,165,102]:[94,98,89],.65);}c=blend(c,lot,1-smooth(-.12,.20,edge));}
  // All roads are painted into the same continuous ground: smooth joins, no coplanar overlaps.
- if(r&&bank>2.75){const kind=r.road.kind,asphalt:RGB=kind==='arterial'?[92,104,106]:kind==='street'?[110,119,116]:kind==='service'?[137,139,126]:[143,128,99];
+ if(r&&bank>2.75){const kind=r.road.kind,asphalt:RGB=kind==='arterial'?[78,88,88]:kind==='street'?[93,103,101]:kind==='service'?[121,125,116]:[140,125,99];
   const alpha=1-smooth(-.16,.19,r.edge+(kind==='track'?(detail-.5)*.20:0));
-  let surface=asphalt;
+  let surface=blend(asphalt,gravel,(detail*.06+mid*.08));
   if(kind==='track'){const rut=1-smooth(.12,.28,Math.abs(r.center-r.road.width*.25));surface=blend(surface,[117,108,86],rut*.56);surface=blend(surface,soil,(mid-.5)*.28+.14);}
   if(kind==='arterial'||kind==='street'){const dash=(r.along%4.5)<1.8,mark=(1-smooth(.045,.14,r.center))*(dash?1:0);surface=blend(surface,[208,208,187],mark*(kind==='arterial'?.91:.70));}
   c=blend(c,surface,alpha);
  }
- const variation=(detail-.5)*10+grain*9;return c.map(v=>Math.round(Math.max(0,Math.min(255,v+variation)))) as unknown as RGB;
+ // Bake flat city pavement and contact shading into one depth surface.
+ if(Math.abs(x)>19&&(z< -12||z>32))for(const p of citySites){const dx=x-p.x,dz=z-p.z,edge=Math.max(Math.abs(dx)-p.w/2,Math.abs(dz)-p.d/2);if(edge>1.05)continue;
+ const paving=1-smooth(.58,.84,edge),concrete:RGB=[131,135,126];let pad=blend(concrete,[158,155,137],smooth(.44,.70,edge)*.55);
+ if(Math.abs(Math.abs(dz)-p.d/2-.61)<.075&&Math.abs(dx)<p.w*.46)pad=blend(pad,[179,178,160],.66);
+ c=blend(c,pad,paving);c=blend(c,[77,82,71],(1-smooth(.03,.52,edge))*.34);}
+ const variation=(detail-.5)*9+grain*4;return c.map(v=>Math.round(Math.max(0,Math.min(255,v+variation)))) as unknown as RGB;
 }
 export function terrainTexture(width=1024,height=704){
  const bytes=new Uint8Array(width*height*4);

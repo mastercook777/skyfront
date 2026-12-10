@@ -28,7 +28,7 @@ function build(s:Structure){
  const intact=new T.Group(),damage=new T.Group(),critical=new T.Group(),ruin=new T.Group();intact.name='intact';damage.name='damage';critical.name='critical';ruin.name='ruin';root.add(intact,damage,critical,ruin);
  const {w,d,floors}=s,h=floors*.99;
  const shell=style==='terrace'?sand:style==='tower'?cream:style==='market'?brick:style==='office'?steel:style==='sawtooth'?concrete:wall;
- box(root,ground,w+.45,.055,d+.45,0,.0275,0);
+ // Footpath is baked into the ground atlas; no duplicate base plane.
  box(intact,dark,w,.20,d,0,.18,0);
  if(style==='terrace'){
   // Low grouped rowhouses: three recessed entrances and independent pitched roofs.

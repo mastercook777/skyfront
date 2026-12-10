@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {createAircraft} from './vehicle';
+import {militaryMaterial,peripheralGeometry} from './render-style';
 import {HQ_ASSAULT_RADIUS} from './warfield-layout';
 import {dressWarfield} from './warfield';
 import {terrainTexture,environmentStamps} from './terrain-art';
@@ -7,7 +8,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {inCity} from './city';
 import {createHQ,createOutpost,repairMark} from './facilities';
 import {CHANNELS,POST_X,LANES,HQ_X,FIELD_X,FIELD_Z} from './map';
-const mat=(color:number,roughness=.78)=>new T.MeshStandardMaterial({color,roughness});
+const mat=(color:number,roughness=.78)=>militaryMaterial(color,.05,roughness);
 const materials={blue:mat(0x409ec9),white:mat(0xe5e5db),dark:mat(0x293b45),glass:mat(0x124a63,.24),orange:mat(0xd77b45),metal:mat(0x737b76),road:mat(0x606b6b),grass:mat(0x829478),water:mat(0x34687a,.46),leaf:mat(0x456c4f),leaf2:mat(0x729052),trunk:mat(0x765c42)};
 function mesh(geo:T.BufferGeometry,material:T.Material,x=0,y=0,z=0,shadow=true){
  const m=new T.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;return m;
@@ -96,21 +97,19 @@ function woodland(scene:T.Scene){
 }
 // Relief outside the playable rectangle only: low rolling hills, no hidden gameplay obstacles.
 function peripheralRelief(scene:T.Scene){
- const g=new T.PlaneGeometry(260,220,65,55);g.rotateX(-Math.PI/2);const p=g.getAttribute('position'),color:number[]=[];
- for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),d=Math.max(Math.abs(x)-FIELD_X,Math.abs(z)-FIELD_Z),fade=Math.max(0,Math.min(1,d/22)),n=.5+.5*Math.sin(x*.083+Math.sin(z*.08))*Math.cos(z*.098);p.setY(i,-.61+fade*(.35+n*5.0));const c=new T.Color(0x84966f).lerp(new T.Color(0x607d59),n*.65);color.push(c.r,c.g,c.b);}
- g.setAttribute('color',new T.Float32BufferAttribute(color,3));g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:1}));m.name='peripheral-relief';m.receiveShadow=true;scene.add(m);
+ const g=peripheralGeometry(FIELD_X,FIELD_Z);const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:1}));m.name='peripheral-relief';m.receiveShadow=true;scene.add(m);
 }
 export function world(scene:T.Scene){
  materials.grass.color.setHex(0xffffff);materials.grass.map=terrainTexture();materials.road.map=groundTexture(true);materials.road.map.repeat.set(1,1);
- const flow=waterTexture(),foam=waterTexture(true),waterMat=mat(0x34687a,.42);waterMat.map=flow;
- const foamMat=new T.MeshBasicMaterial({map:foam,transparent:true,opacity:.72,depthWrite:false,color:0xc7e8e7});
+ const flow=waterTexture(),foam=waterTexture(true),waterMat=mat(0x365f69,.57);waterMat.map=flow;
+ const foamMat=new T.MeshBasicMaterial({map:foam,transparent:true,opacity:.48,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,color:0xbdd3cf});
  materials.grass.needsUpdate=materials.road.needsUpdate=true;
  peripheralRelief(scene);
- const shore=mat(0xffffff),roadEdge=mat(0x999180),bridgeDeck=mat(0x59646a),bridgeTrim=mat(0x9aa7a5),bridgePaint=mat(0xc2b48b),serviceRoad=mat(0x737b73);shore.map=materials.grass.map;roadEdge.map=serviceRoad.map=materials.road.map;
+ const shore=mat(0xffffff),roadEdge=mat(0x999180),bridgeDeck=mat(0x515e61),bridgeTrim=mat(0x8d9b98,.66),bridgePaint=mat(0xc4b99a),serviceRoad=mat(0x737b73);shore.map=materials.grass.map;roadEdge.map=serviceRoad.map=materials.road.map;
  scene.add(terrainRibbon(materials.grass,shore));
  for(const x of CHANNELS){
   const water=mesh(new T.PlaneGeometry(5.50,FIELD_Z*2),waterMat,x,-.24,0,false);water.rotation.x=-Math.PI/2;water.name='river-surface';scene.add(water);
-  const ripple=mesh(new T.PlaneGeometry(4.36,FIELD_Z*2),foamMat,x,-.225,0,false);ripple.rotation.x=-Math.PI/2;ripple.name='river-foam';ripple.receiveShadow=false;scene.add(ripple);
+  const ripple=mesh(new T.PlaneGeometry(4.36,FIELD_Z*2),foamMat,x,-.20,0,false);ripple.rotation.x=-Math.PI/2;ripple.name='river-foam';ripple.receiveShadow=false;scene.add(ripple);
  }
  // Roads are baked into the terrain atlas. Only compact functional HQ service pads are meshes.
  const paving:Paving[]=[];
@@ -141,6 +140,6 @@ export function world(scene:T.Scene){
  woodland(scene);
  dressWarfield(scene);
  // Boundary markings.
- for(const s of [-1,1]){scene.add(slab(FIELD_X*2-1,.13,materials.white,0,s*(FIELD_Z-1),.06),slab(.13,FIELD_Z*2-1,materials.white,s*(FIELD_X-1),0,.06));}
+ for(const s of [-1,1]){scene.add(slab(FIELD_X*2-1,.13,materials.white,0,s*(FIELD_Z-1),.06),slab(.13,FIELD_Z*2-2.2,materials.white,s*(FIELD_X-1),0,.06));}
  return (dt:number)=>advanceRiverFlow(flow,foam,dt);
 }

@@ -25,7 +25,8 @@ import {SUPPLY_LINK_SECONDS,Territory,nearestLane} from './territory';
 import {bindBattleMouse} from './battle-mouse';
 import {POST_X,HQ_X,FIELD_X,FIELD_Z,LIMIT_X,LIMIT_Z,walkable,safeStep,cityFlightHeight} from './map';
 import {Match,HQ_HP,MATCH_SECONDS} from './match';
-import {defaults,start,step,type Config,type Vec} from './sim';
+import {defaults,start,step,PILOT_TICK,PilotPresentation,type Config,type Vec} from './sim';
+import {configureBattleLighting,configureSurfaceSampling} from './render-style';
 import {parseLayout,resolveLayout,type LayoutPreference} from './layout';
 import {newerVersion,updateUrl,updateAction,fetchRelease,UPDATE_PARAM} from './update';
 import './style.css';
@@ -47,13 +48,11 @@ const el=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById
 let renderer:T.WebGLRenderer;
 try{renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}
 catch(e){el('error').hidden=false;el('error').textContent='WebGL could not start. Try another browser or enable hardware acceleration.';throw e;}
-renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.13;
 el('viewport').appendChild(renderer.domElement);renderer.domElement.setAttribute('aria-label','3D battlefield');renderer.domElement.tabIndex=-1;
 function focusBattlefield(){if(el('game').dataset.layout==='desktop')renderer.domElement.focus({preventScroll:true});}
-const scene=new T.Scene();scene.background=new T.Color(0x253d40);scene.fog=new T.Fog(0x253d40,115,230);
-scene.add(new T.HemisphereLight(0xd6efff,0x7a7252,2.1));
-const sun=new T.DirectionalLight(0xffe3bf,2.6);sun.position.set(-36,65,-28);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);Object.assign(sun.shadow.camera,{left:-85,right:85,top:80,bottom:-80,near:1,far:150});sun.shadow.bias=-.0004;sun.shadow.normalBias=.045;scene.add(sun);
-const animateWorld=world(scene);const vegetation=new BattlefieldVegetation(scene);const city=new CivilianDistrict(scene);
+const scene=new T.Scene();configureBattleLighting(scene);
+const animateWorld=world(scene);const vegetation=new BattlefieldVegetation(scene);const city=new CivilianDistrict(scene);configureSurfaceSampling(scene,renderer.capabilities.getMaxAnisotropy());
 const plane=aircraft();scene.add(plane);
 const mech=createMech();scene.add(mech.root);mech.root.visible=false;
 // Touchstart/pointerdown alone do not reliably grant WebKit activation.
@@ -72,7 +71,7 @@ const tetherGeo=new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vect
 const marker=new T.Mesh(new T.RingGeometry(2.55,2.67,48),new T.MeshBasicMaterial({color:0x9fe9ff,transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false}));marker.rotation.x=-Math.PI/2;scene.add(marker);
 const grid=new T.GridHelper(100,25,0xd0e5cc,0x9bb9a2);grid.position.y=.13;grid.visible=false;scene.add(grid);
 const orthoCamera=new T.OrthographicCamera(-20,20,15,-15,.1,360),perspectiveCamera=new T.PerspectiveCamera(22,1,.1,360);let camera:T.Camera=orthoCamera;let weakPerspective=true;el<HTMLSelectElement>('cameraStyle').onchange=e=>{weakPerspective=(e.target as HTMLSelectElement).value==='perspective';};
-const config:Config={...defaults};let session:SessionMode='playground',pilot=start(),map=false,acc=0;let practiceSalvoCd=0,inspectMech=false;let inspectAngle='three',facilityView='';const facilityTargets:Record<string,Vec>={hq:{x:-HQ_X,z:0},enemy:{x:HQ_X,z:0},a:{x:0,z:-28},b:{x:0,z:0},c:{x:0,z:28},r:{x:0,z:14},forest:{x:-30,z:25},north:{x:-31,z:-23},eastcity:{x:31,z:-23},ruins:{x:-31,z:-23},river:{x:-12,z:12}};let camX=pilot.x,camZ=pilot.z;
+const config:Config={...defaults};let session:SessionMode='playground',pilot=start(),map=false,acc=0;let practiceSalvoCd=0,inspectMech=false;let inspectAngle='three',facilityView='';const facilityTargets:Record<string,Vec>={hq:{x:-HQ_X,z:0},enemy:{x:HQ_X,z:0},a:{x:0,z:-28},b:{x:0,z:0},c:{x:0,z:28},r:{x:0,z:14},forest:{x:-30,z:25},north:{x:-31,z:-23},eastcity:{x:31,z:-23},ruins:{x:-31,z:-23},river:{x:-12,z:12}};let camX=pilot.x,camZ=pilot.z;const presentation=new PilotPresentation(pilot);
 const keys=new Set<string>(),joystick:Vec={x:0,z:0};let ground=false,form=0,half=23,walk=0,groundVisualSpeed=0;
 function renderTransformIcon(){const b=el('transform');b.innerHTML=ground?'<span class="hudIcon icon-flight" aria-hidden="true"></span><span class="legacyGlyph" aria-hidden="true">⇅</span><small>TAKE OFF</small>':'<span class="hudIcon icon-land" aria-hidden="true"></span><span class="legacyGlyph" aria-hidden="true">⇅</span><small>LAND</small>';b.setAttribute('aria-label',ground?'Take off and transform':'Land and transform');}
 function transform(){if(match.outcome!=='playing'||combat.hp<=0||form>.025&&form<.975)return;if(!ground&&!walkable(pilot.x,pilot.z)){army.message='Cannot land here · move to open ground.';return;}ground=!ground;el('transform').setAttribute('aria-pressed',String(ground));renderTransformIcon();}
@@ -87,7 +86,7 @@ const stopPickup=(source?:PickupSource)=>{if(source&&source!==pickupSource)retur
 function pickupOne(){if(session!=='match'||match.outcome!=='playing'||combat.hp<=0)return false;const loaded=army.pickup(pilot.x,pilot.z,!ground&&form<.05,territory);if(loaded)battleAudio.play('deploy',pilot,.45);return loaded;}
 function beginPickup(source:PickupSource){if(pickupHeld||session!=='match'||match.outcome!=='playing'||combat.hp<=0||ground||form>=.05||army.cargo.length>=army.capacity)return false;pickupSource=source;pickupHeld=true;pickupDelay=.24;pickupOne();return true;}
 const clearInput=()=>{stopPickup();keys.clear();joystick.x=joystick.z=0;pointer=null;touchId=null;el('knob').style.transform='translate(0px,0px)';};
-function reset(){map=false;el('overview').setAttribute('aria-pressed','false');match.reset();awareness.reset();radarClock=0;upgradeTtl=warTtl=0;phaseName='OPENING';lastOrangeHp=lastBlueHp=HQ_HP;assaultShown=false;el('upgradeToast').hidden=true;el('warToast').hidden=true;el('battleAlert').hidden=true;el('matchEnd').hidden=true;el('respawnHud').hidden=true;pilot=start();camX=pilot.x;camZ=pilot.z;clearInput();acc=0;ground=false;form=0;walk=0;groundVisualSpeed=0;combat.reset();vegetation.reset();city.reset();army.reset();territory.reset();hero.reset();rival.reset();combat.rival=session==='match'?rival:null;rival.root.visible=session==='match';practiceSalvoCd=0;half=frustumTarget();el<HTMLInputElement>('reserveStock').checked=army.reserve;choiceMode='closed';el('heroChoices').hidden=true;choiceKey='';firstOfferShown=false;renderHero();el('transform').setAttribute('aria-pressed','false');renderTransformIcon();el('notice').textContent='Battle reset.';if(session==='playground')placeTargets();focusBattlefield();}
+function reset(){map=false;el('overview').setAttribute('aria-pressed','false');match.reset();awareness.reset();radarClock=0;upgradeTtl=warTtl=0;phaseName='OPENING';lastOrangeHp=lastBlueHp=HQ_HP;assaultShown=false;el('upgradeToast').hidden=true;el('warToast').hidden=true;el('battleAlert').hidden=true;el('matchEnd').hidden=true;el('respawnHud').hidden=true;pilot=start();presentation.reset(pilot);acc=0;camX=pilot.x;camZ=pilot.z;clearInput();acc=0;ground=false;form=0;walk=0;groundVisualSpeed=0;combat.reset();vegetation.reset();city.reset();army.reset();territory.reset();hero.reset();rival.reset();combat.rival=session==='match'?rival:null;rival.root.visible=session==='match';practiceSalvoCd=0;half=frustumTarget();el<HTMLInputElement>('reserveStock').checked=army.reserve;choiceMode='closed';el('heroChoices').hidden=true;choiceKey='';firstOfferShown=false;renderHero();el('transform').setAttribute('aria-pressed','false');renderTransformIcon();el('notice').textContent='Battle reset.';if(session==='playground')placeTargets();focusBattlefield();}
 function toggleMap(){map=!map;el('overview').setAttribute('aria-pressed',String(map));updateCameraFrustum();}
 window.addEventListener('keydown',e=>{if(!el('updateNotice').hidden||e.defaultPrevented||e.target instanceof Element&&e.target.closest('input,select,textarea,[contenteditable],a[href],#panel,#heroChoices,#matchEnd'))return;
  // In active desktop gameplay Space belongs to transformation, not a focused HUD button.
@@ -120,7 +119,7 @@ function updateLayout(){
  game.classList.toggle('touch-layout',mobile);
  if(mobile&&heroHud.parentElement!==game)game.appendChild(heroHud);
  if(!mobile&&heroHud.parentElement!==game)game.appendChild(heroHud);
- if(previous!==virtualLandscape){clearInput();acc=0;}
+ if(previous!==virtualLandscape){clearInput();acc=0;presentation.reset(pilot);}
  el('layoutDetected').textContent='Active: '+(mobile?(virtualLandscape?'Mobile / virtual landscape':'Mobile / native landscape'):'PC / keyboard & mouse');
  resize();
 }
@@ -269,14 +268,14 @@ el('formationDemo').onclick=()=>{if(session!=='playground')return;enterMode('mat
 el('restore').onclick=()=>{Object.assign(config,defaults);renderSettings();updateCameraFrustum();};
 el('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(config,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='skyfront-flight.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);el('notice').textContent='Configuration exported.';};
 el<HTMLInputElement>('grid').onchange=e=>{grid.visible=(e.target as HTMLInputElement).checked;};
-let last=performance.now(),fpsT=0,frames=0,tilt=0;
+let last=performance.now(),fpsT=0,frames=0,tilt=0,previousVisualHeading=pilot.heading,heroHudClock=0;
 function frame(now:number){
- const dt=Math.min(.08,(now-last)/1000);last=now;soundClock+=dt;if(soundClock>.5){soundClock=0;const status=el('soundStatus');if(!battleAudio.running||!status.textContent?.startsWith('Audio running · two-tone'))status.textContent=battleAudio.status;}if(match.outcome!=='playing'||document.hidden){battleAudio.stopPreview();acc=0;requestAnimationFrame(frame);return;}acc+=dt;
+ const wallDt=Math.max(0,(now-last)/1000),dt=Math.min(.08,wallDt);last=now;soundClock+=dt;if(soundClock>.5){soundClock=0;const status=el('soundStatus');if(!battleAudio.running||!status.textContent?.startsWith('Audio running · two-tone'))status.textContent=battleAudio.status;}if(match.outcome!=='playing'||document.hidden){battleAudio.stopPreview();acc=0;presentation.reset(pilot);requestAnimationFrame(frame);return;}acc+=dt;
  const x=joystick.x+Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
  const z=joystick.z+Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
  battleAudio.listener(pilot.x,pilot.z);const moving= combat.hp>0;const practice=session==='playground';
  if(!moving&&match.respawn===0){army.loseCargo();clearInput();ground=false;form=0;}
- if(match.tickRespawn(dt,moving)){pilot=start();camX=pilot.x;camZ=pilot.z;combat.hp=combat.maxHp;combat.cd=0;ground=false;form=0;walk=0;groundVisualSpeed=0;el('transform').setAttribute('aria-pressed','false');renderTransformIcon();}
+ if(match.tickRespawn(dt,moving)){pilot=start();presentation.reset(pilot);acc=0;camX=pilot.x;camZ=pilot.z;combat.hp=combat.maxHp;combat.cd=0;ground=false;form=0;walk=0;groundVisualSpeed=0;el('transform').setAttribute('aria-pressed','false');renderTransformIcon();}
  el('respawnHud').hidden=combat.hp>0;el('respawnHud').textContent='RESPAWNING · '+Math.ceil(match.respawn)+'s';
  const prevForm=form;form=T.MathUtils.clamp(form+(ground?1:-1)*dt/(ground||!hero.has('takeoff')?.65:.4),0,1);if(moving)for(const cue of transformationCues(prevForm,form))battleAudio.play(cue,pilot);
  if(moving&&ground&&prevForm<1&&form===1){combat.fx.landingDust(pilot.x,pilot.z);battleAudio.play('land',pilot,.7);}
@@ -284,14 +283,14 @@ function frame(now:number){
  const eased=form*form*(3-2*form);
  const activeSpeed=T.MathUtils.lerp(config.speed*(hero.has('engine')?1.2:1),config.mechSpeed,eased);
  let moved=0,simTime=0;
- while(acc>=1/60){const ox=pilot.x,oz=pilot.z;step(pilot,moving?{x,z}:{x:0,z:0},{...config,speed:activeSpeed},1/60);if(ground||form>.35){const next=safeStep(ox,oz,pilot.x-ox,pilot.z-oz);if(Math.abs(next.x-pilot.x)>.001)pilot.vx=0;if(Math.abs(next.z-pilot.z)>.001)pilot.vz=0;pilot.x=next.x;pilot.z=next.z;}moved+=Math.hypot(pilot.x-ox,pilot.z-oz);simTime+=1/60;acc-=1/60;}
+ const stepConfig={...config,speed:activeSpeed};while(acc+1e-10>=PILOT_TICK){presentation.beforeStep(pilot);const ox=pilot.x,oz=pilot.z;step(pilot,moving?{x,z}:{x:0,z:0},stepConfig,PILOT_TICK);if(ground||form>.35){const next=safeStep(ox,oz,pilot.x-ox,pilot.z-oz);if(Math.abs(next.x-pilot.x)>.001)pilot.vx=0;if(Math.abs(next.z-pilot.z)>.001)pilot.vz=0;pilot.x=next.x;pilot.z=next.z;}moved+=Math.hypot(pilot.x-ox,pilot.z-oz);simTime+=PILOT_TICK;acc=Math.max(0,acc-PILOT_TICK);
  const speed=Math.hypot(pilot.vx,pilot.vz),input=Math.hypot(x,z);
   battleAudio.flight(speed,moving&&form<.95,1-form);
  if(combat.hp>0&&hqRepairZone(pilot.x,pilot.z)){combat.hp=Math.min(combat.maxHp,combat.hp+dt*18);}
  if(pickupHeld&&!practice){if(ground||form>=.05||!moving||army.cargo.length>=army.capacity)stopPickup();else{pickupDelay-=dt;if(pickupDelay<=0){pickupOne();pickupDelay=.12;}}}
  const altitude=T.MathUtils.lerp(cityFlightHeight(pilot.x,pilot.z,config.altitude),0,eased);
  plane.position.set(pilot.x,altitude+Math.sin(now*.004)*.12*(1-eased),pilot.z);
- const turn=Math.atan2(Math.sin(pilot.heading-plane.rotation.y),Math.cos(pilot.heading-plane.rotation.y));plane.rotation.y=pilot.heading;tilt+=(T.MathUtils.clamp(-turn/Math.max(.016,dt)*.065,-.43,.43)-tilt)*(1-Math.exp(-7*dt));plane.rotation.z=tilt*(1-eased);plane.rotation.x=-Math.min(.10,speed*.004)*(1-eased);poseAircraft(plane,form,speed,now,hero.has('engine'));
+ plane.rotation.y=pilot.heading;plane.rotation.z=tilt*(1-eased);plane.rotation.x=-Math.min(.10,speed*.004)*(1-eased);poseAircraft(plane,form,speed,now,hero.has('engine'));
  plane.visible=combat.hp>0&&form<.58;plane.scale.setScalar(T.MathUtils.lerp(1,.65,T.MathUtils.smoothstep(form,.12,.58)));
  mech.root.visible=combat.hp>0&&form>.38;mech.root.position.set(pilot.x,altitude,pilot.z);mech.root.rotation.y=pilot.heading;
  mech.root.scale.setScalar(T.MathUtils.lerp(.42,1,T.MathUtils.smoothstep(form,.38,.9)));
@@ -317,7 +316,7 @@ function frame(now:number){
  match.update(dt,territory.blue,territory.orange);
  const time=Math.ceil(MATCH_SECONDS-match.elapsed);el('matchTime').textContent=Math.floor(time/60)+':'+String(time%60).padStart(2,'0');el('blueHp').textContent=Math.ceil(match.blue/HQ_HP*100)+'%';el('orangeHp').textContent=Math.ceil(match.orange/HQ_HP*100)+'%';el('blueBar').style.width=match.blue/HQ_HP*100+'%';el('orangeBar').style.width=match.orange/HQ_HP*100+'%';
  const outcome=String(match.outcome);if(outcome!=='playing'){clearInput();el('matchResult').textContent=outcome.toUpperCase();el('matchSummary').textContent='HQ '+Math.ceil(match.blue)+' / '+Math.ceil(match.orange)+' · Outposts '+territory.blue+' / '+territory.orange+' · LV '+hero.level+' · Kills '+combat.kills;el('matchStats').innerHTML=[['DURATION',formatTime(match.elapsed)],['AUTO DEPLOY · BLUE / RED',army.autoDeployed+' / '+rival.autoDeployed],['AIRLIFT · BLUE / RED',army.deployed+' / '+rival.deployed],['CAPTURES / LOST',awareness.captures+' / '+awareness.losses],['CONTROL · BLUE / ORANGE',Math.round(awareness.blueSeconds)+'s / '+Math.round(awareness.orangeSeconds)+'s'],['ENEMY HQ DAMAGE',Math.round(HQ_HP-match.orange)],['GROUND LOSSES · BLUE / RED',(army.groundLosses+army.units.filter(u=>u.hp<=0).length)+' / '+(combat.kills-combat.rivalKills)],['HERO LEVEL · BLUE / RED',hero.level+' / '+rival.hero.level],['RIVAL TAKEDOWNS / DEATHS',combat.rivalKills+' / '+match.deaths],['FIELD REPAIR HP · BLUE / RED',Math.round(territory.repairs.healed.blue)+' / '+Math.round(territory.repairs.healed.orange)],['FIELD TRANSFERS · BLUE / RED',army.fieldDeployed+' / '+rival.fieldDeployed]].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('');el('matchBuild').innerHTML='<small>YOUR BUILD</small><div>'+hero.chosen.map(c=>'<span data-branch="'+c.branch+'" title="'+c.desc+'">'+c.name+'</span>').join('')+'</div><small>RIVAL BUILD</small><div>'+rival.hero.chosen.map(c=>'<span data-branch="'+c.branch+'" title="'+c.desc+'">'+c.name+'</span>').join('')+'</div>';el('matchEnd').hidden=false;el('matchEnd').querySelector('.resultBody')!.scrollTop=0;refreshUpdateUI();}
- hero.update(dt,combat.kills,army.freshDeployed,territory.posts.filter(p=>p.owner==='blue').map(p=>p.name),combat.hp>0);renderHero();
+ hero.update(dt,combat.kills,army.freshDeployed,territory.posts.filter(p=>p.owner==='blue').map(p=>p.name),combat.hp>0);heroHudClock-=dt;if(heroHudClock<=0){heroHudClock=.05;renderHero();}
  }
  const aimPoint=combat.heroAim??(target?target.root.position.clone().add(new T.Vector3(0,1,0)):null);
  const aim=combat.melee.active?combat.melee.angle-pilot.heading:aimPoint?Math.atan2(aimPoint.x-pilot.x,aimPoint.z-pilot.z)-pilot.heading:null;
@@ -327,8 +326,14 @@ function frame(now:number){
  vegetation.update(dt);
  if(aimPoint&&mech.gun.visible)aimRifle(mech,aimPoint);
  for(const shot of combat.heroShots)combat.fireWeapon(rifleMuzzle(mech,shot.secondary),shot.target,false,shot.weapon);
- marker.visible=combat.hp>0&&!practice;marker.position.set(pilot.x,.55,pilot.z);tether.position.set(pilot.x,.55,pilot.z);tether.scale.y=Math.max(.01,(altitude-.55)/5);tether.visible=!ground&&pickupHeld;marker.material.color.setHex(pickupHeld?0x9dffd1:0x9fe9ff);
- camX+=(pilot.x+pilot.vx*.20-camX)*(1-Math.exp(-4*dt));camZ+=(pilot.z+pilot.vz*.20-camZ)*(1-Math.exp(-4*dt));
+ // Authoritative simulation and muzzle events above finish before visual sampling.
+ const visual=presentation.sample(pilot,acc),visualAltitude=T.MathUtils.lerp(cityFlightHeight(visual.x,visual.z,config.altitude),0,eased);
+ const turn=Math.atan2(Math.sin(visual.heading-previousVisualHeading),Math.cos(visual.heading-previousVisualHeading));previousVisualHeading=visual.heading;
+ tilt+=(T.MathUtils.clamp(-turn/Math.max(.008,dt)*.065,-.43,.43)-tilt)*(1-Math.exp(-7*dt));
+ plane.position.set(visual.x,visualAltitude+Math.sin(now*.004)*.12*(1-eased),visual.z);plane.rotation.y=visual.heading;plane.rotation.z=tilt*(1-eased);
+ mech.root.position.set(visual.x,visualAltitude,visual.z);mech.root.rotation.y=visual.heading;
+ marker.visible=combat.hp>0&&!practice;marker.position.set(visual.x,.55,visual.z);tether.position.set(visual.x,.55,visual.z);tether.scale.y=Math.max(.01,(visualAltitude-.55)/5);tether.visible=!ground&&pickupHeld;marker.material.color.setHex(pickupHeld?0x9dffd1:0x9fe9ff);
+ camX+=(visual.x+visual.vx*.20-camX)*(1-Math.exp(-4*dt));camZ+=(visual.z+visual.vz*.20-camZ)*(1-Math.exp(-4*dt));
  half+=(frustumTarget()-half)*(1-Math.exp(-5*dt));updateCameraFrustum();
  camera=weakPerspective&&!map&&!(practice&&inspectMech)?perspectiveCamera:orthoCamera;const aspect=el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight),boundX=Math.max(0,FIELD_X-half*aspect*.78),boundZ=Math.max(0,FIELD_Z-half*1.12);const inspection=practice&&!map?facilityTargets[facilityView]:undefined;const cx=map?0:inspection?inspection.x:T.MathUtils.clamp(camX,-boundX,boundX),cz=map?0:inspection?inspection.z:T.MathUtils.clamp(camZ,-boundZ,boundZ);if(practice&&inspectMech&&!map){const headView=inspectAngle==='head'&&ground,centerY=altitude+(ground?(headView?5.02:2.67):0),a=pilot.heading+(inspectAngle==='side'?Math.PI/2:inspectAngle==='rear'?Math.PI:inspectAngle==='three'?.72:0);camera.position.set(pilot.x+Math.sin(a)*16,inspectAngle==='three'?altitude+9:centerY+.20,pilot.z+Math.cos(a)*16);camera.lookAt(pilot.x,centerY,pilot.z);}else if(camera===perspectiveCamera){const d=half/Math.tan(T.MathUtils.degToRad(11)),pitch=T.MathUtils.degToRad(50);camera.position.set(cx,d*Math.sin(pitch),cz+d*Math.cos(pitch));camera.lookAt(cx,0,cz);}else{camera.position.set(cx,65,cz+48);camera.lookAt(cx,0,cz);}
  const showAllHealth=el<HTMLInputElement>('allUnitHealth').checked,worldPerPixel=2*half/Math.max(1,el('viewport').clientHeight);
@@ -369,7 +374,7 @@ function frame(now:number){
  el('objectiveTitle').textContent=combat.hp<=0?'Mech disabled':army.cargo.length?'Cargo aboard':ground?'Ground engagement':'Capture the frontline';
  el('objectiveText').textContent=combat.hp<=0?'Reinforcements incoming · respawning':army.cargo.length?'Drop near '+(territory.posts.find(p=>p.z===nearestLane(pilot.z))?.name??'outpost')+' • Infantry capture':ground?'Auto fire • Take off to transport':'LOAD over friendly troops • Control A / B / C';
  el('game').classList.toggle('hit',combat.hit>0);
- fpsT+=dt;frames++;if(fpsT>.5){el('fps').textContent=Math.round(frames/fpsT).toString();fpsT=0;frames=0;}
+ fpsT+=wallDt;frames++;if(fpsT>.5){el('fps').textContent=Math.round(frames/fpsT).toString();fpsT=0;frames=0;}
  requestAnimationFrame(frame);
 }
 // No service worker: compare the running build with the latest deployed manifest.

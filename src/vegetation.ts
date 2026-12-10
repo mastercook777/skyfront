@@ -29,7 +29,7 @@ export class BattlefieldVegetation{
   // Irregular meadow patches plus thinner road verges. Empty space is intentional.
   for(let i=0;i<170;i++){const cx=(rand()-.5)*124,cz=(rand()-.5)*84;if(terrainNoise(cx*.18,cz*.18)<.37&&forestWeight(cx,cz)<.4)continue;for(let j=0;j<10;j++){const a=rand()*Math.PI*2,d=Math.sqrt(rand())*3.4;add(cx+Math.cos(a)*d,cz+Math.sin(a)*d);}}
   for(const lane of LANES)for(let i=0;i<65;i++){const x=(rand()-.5)*104,z=lane+(rand()<.5?-1:1)*(2.45+rand()*1.8);add(x,z);}
-  const palette=[0x677b48,0x87935a,0x9c9d63,0x596e45,0x75884e];
+  const palette=[0x617447,0x7e8958,0x93935e,0x536744,0x6e8050];
   this.mesh=new T.InstancedMesh(tuftGeometry(),new T.MeshStandardMaterial({color:0xffffff,roughness:1,side:T.DoubleSide}),this.tufts.length);this.mesh.name='battlefield-grass';this.mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);this.mesh.receiveShadow=true;
   this.tufts.forEach((t,i)=>{this.write(i);this.mesh.setColorAt(i,new T.Color(palette[Math.floor(rand()*palette.length)]));const k=key(t.x,t.z),cell=this.cells.get(k)??[];cell.push(i);this.cells.set(k,cell);});this.mesh.computeBoundingSphere();scene.add(this.mesh);
  }
