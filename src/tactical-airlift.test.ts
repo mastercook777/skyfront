@@ -5,7 +5,7 @@ import {Combat} from './combat';
 import {Territory} from './territory';
 import {Rival} from './rival';
 import {Match} from './match';
-import {planAirlift,defenseGoal,airliftLanding} from './tactical-airlift';
+import {planAirlift,defenseGoal,airliftLanding,localHQRelief} from './tactical-airlift';
 import {walkable} from './map';
 function setup(){const scene=new T.Scene(),c=new Combat(scene),r=new Rival(scene),t=new Territory(scene),m=new Match(),a=new Army(scene,new T.Group());r.credits=0;r.dispatchClock=100;c.rival=r;return {scene,c,r,t,m,a};}
 describe('tactical field transport',()=>{
@@ -45,3 +45,6 @@ describe('tactical field transport',()=>{
 });
 
 it('rival successful forward airlift creates the same automatic support opportunity as player',()=>{const {c,r,t}=setup();r.cargo.push(deck[0]);r.root.position.set(4.3,5,28);r.lane=28;expect(r.drop(c)).toBe(1);c.enemies[0].fall=0;r.ready.push(deck[1]);r.dispatchClock=0;r['produce'](.5,t,c,20,[]);expect(r.tactics.plan?.reason).toBe('airlift');expect(r.tactics.plan?.lane).toBe(28);expect(r.tactics.airliftDispatches).toBe(1);expect(r.autoDeployed).toBe(1);});
+
+it('uses mirrored local HQ relief on both teams without recalling distant units',()=>{const {c,a}=setup();expect(a.spawnFormationUnit(deck[1],43,0,0)).toBe(true);expect(c.spawnUnit(deck[1],-43,0,0)).toBe(true);const red=defenseGoal(a.units,null,1),blue=defenseGoal(c.enemies,null,-1);expect(red).toMatchObject({x:44,z:5});expect(blue).toMatchObject({x:-44,z:5});expect(localHQRelief(a.units[0],blue,-1)).toBe(false);expect(localHQRelief(c.enemies[0],red,1)).toBe(false);a.units[0].root.position.x=-43;c.enemies[0].root.position.x=43;expect(localHQRelief(a.units[0],blue,-1)).toBe(true);expect(localHQRelief(c.enemies[0],red,1)).toBe(true);});
+it('HQ ground turrets are mirrored, stop at the new perimeter and leave approaching armor time to engage',()=>{const {c,a,t,m}=setup();c.rival=null;expect(a.spawnFormationUnit(deck[1],43,0,0)).toBe(true);expect(c.spawnUnit(deck[1],-43,0,0)).toBe(true);const b=a.units[0],r=c.enemies[0];b.root.position.set(38,0,0);r.root.position.set(-38,0,0);c.update(.016,0,30,false,10,14,a.units,false,m,t);expect(b.hp).toBe(100);expect(r.hp).toBe(100);b.root.position.set(43,0,0);r.root.position.set(-43,0,0);c.update(.016,0,30,false,10,14,a.units,false,m,t);expect(b.hp).toBe(92);expect(r.hp).toBe(92);c.update(.016,0,30,false,10,14,a.units,false,m,t);expect(b.hp).toBe(92);expect(r.hp).toBe(92);});

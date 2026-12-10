@@ -1,12 +1,12 @@
 import {LANES,HQ_X,nearestLane} from './map';
 import type {Role} from './formation';
 type Point={x:number;z:number};
-type Unit={card:{id:Role;speed:number;range:number;hp:number};root:{position:Point};lane:number;hp:number;fall:number};
+type Unit={card:{id:Role;speed:number;range:number;hp:number};root:{position:Point};lane:number;hp:number;fall:number;assault?:boolean;carried?:boolean};
 type Side=1|-1;
 type Post={z:number;owner:'blue'|'orange'|'neutral'};
 export type FrontMode='capture'|'hold'|'advance'|'siege';
 export type Front<T extends Unit=Unit>={lane:number;owned:boolean;guard:T|undefined;line:number;pressure:number;friendly:number;enemy:number;mode:FrontMode;lead:Point|undefined};
-const live=(u:Unit)=>u.hp>0&&u.fall===0;
+const live=(u:Unit)=>u.hp>0&&u.fall===0&&!u.carried&&u.card.id!=='helicopter';
 const supportDepth:Record<Role,number>={infantry:0,tank:0,aa:2.3,repair:3.8,artillery:5.5,helicopter:0};
 const core=(u:Unit)=>u.card.id==='infantry'||u.card.id==='tank';
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
@@ -32,6 +32,7 @@ export function fronts<T extends Unit>(own:readonly T[],opponents:readonly Unit[
 }
 export function frontGoal<T extends Unit>(unit:T,front:Front<T>,side:Side):{x:number;z:number;assault:boolean;guard:boolean}{
  const p=unit.root.position,signed=p.x*side,lane=front.lane,role=unit.card.id;
+ if(unit.assault&&signed>16)return {x:side*(HQ_X-6),z:lane/7,assault:true,guard:false};
  if(unit===front.guard)return {x:-3.25*side,z:lane,assault:false,guard:true};
  // Capture must be possible even without escorts; support may not hold back
  // the only available infantry. Secure lanes advance via the opposing bank.
@@ -39,8 +40,8 @@ export function frontGoal<T extends Unit>(unit:T,front:Front<T>,side:Side):{x:nu
  if(front.owned){
   if(front.pressure&&signed<19){x=clamp(front.line+4,-6,16);}
   else if(signed<21-supportDepth[role]){x=24;}
-  else{x=HQ_X-6;z=0;assault=true;}
- }else if(role!=='infantry'&&signed>21){x=HQ_X-6;z=0;assault=true;}else if(role==='tank'){x=Math.min(-3.8,Math.max(-16,front.line+3));}
+  else{x=HQ_X-6;z=lane/7;assault=true;}
+ }else if(role!=='infantry'&&signed>21){x=HQ_X-6;z=lane/7;assault=true;}else if(role==='tank'){x=Math.min(-3.8,Math.max(-16,front.line+3));}
  if(role==='aa'||role==='repair'||role==='artillery'){
   const lead=front.lead;
   if(lead&&Math.abs(lead.z-lane)<10&&Math.abs(lead.x-p.x)<24&&!assault){

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.4.3 — Breakthrough
+- Producer reports poor conversion of map control into HQ damage; v0.4.2 win 700/223 post-seconds, 228/0 HQ damage (91 HEL, 137 ground). Shared local HQ relief now applies to both teams (within 20m of own HQ, no global recall). Symmetric ground turret 15m, 8 damage/1s instead of 19m, 10/.85s. Air HQ defense unchanged. Ground front pressure excludes helicopters; committed assault keeps direction when temporarily losing a lane, converges on three distinct HQ approaches rather than one central point. Unit stats, income, timer, controls and air gun unchanged. New parity/assault regression tests; balance requires playtest.
+
 ## v0.4.2 — Pursuit Assist
 - Producer reports intermittent auto cannon during chase and 7:00 loss with similar field counts/control but 141 vs 433 HQ damage dealt. Shared forward acquisition 14m/150 degrees, retain same living target within 16m/176 degrees, no rear fire; evaluate tracking during cooldown and clear on loss/landing. Both heroes share rules, damage/cadence unchanged. Match result records actual capped HQ damage by attacking hero, ground army and helicopter for both sides. No score rule, economy, siege or army-stat changes; investigate source distribution before balance edits.
 

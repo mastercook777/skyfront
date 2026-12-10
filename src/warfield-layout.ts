@@ -16,6 +16,8 @@ export const woodlandGround=(x:number,z:number)=>Math.abs(x)>17&&Math.abs(x)<45&
 // Direct fire needs to penetrate the marked HQ armored perimeter. Howitzers
 // can bombard at reduced effectiveness beyond it; normal range still applies.
 export const HQ_ASSAULT_RADIUS=13;
+// HQ remains dangerous to unsupported squads but no longer dominates the entire approach.
+export const HQ_GROUND_DEFENSE={range:15,damage:8,interval:1} as const;
 export function hqFireFactor(distance:number,range:number,artillery=false){
  if(distance>=range+3)return 0;
  return distance<=HQ_ASSAULT_RADIUS?1:artillery?.35:0;

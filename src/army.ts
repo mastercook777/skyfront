@@ -2,6 +2,7 @@ import {isAir,canTransport,aaDamage} from './air';
 import * as T from 'three';
 import {DEFAULT_AIRLIFT_RESERVE,START_CREDITS,STOCK_LIMIT,ROLE_STOCK_LIMIT,incomeFor,tickProduction,balancedChoice,roleWeight} from './operations';
 import {groupGoal,groupSpeed,openingDelay} from './formation';
+import {defenseGoal,localHQRelief} from './tactical-airlift';
 import {hqFireFactor,terrainSpeed} from './warfield-layout';
 import {fronts,frontGoal,captureAdvance,openSpawn} from './frontline';
 import {createUnitModel,disposeUnit,unitMuzzle,updateUnitVisual,aimUnit} from './unit-art';
@@ -23,7 +24,7 @@ export const helicopter={id:'helicopter',weapon:'battleCannon',name:'Attack heli
 export type Card=typeof deck[number]|typeof helicopter;
 export const airDeck:readonly Card[]=[deck[0],deck[1],helicopter,deck[3],deck[4]];
 export const unitCatalog:readonly Card[]=[...deck,helicopter];
-export type Soldier={card:Card;root:T.Group;hp:number;cd:number;lane:number;goalX:number;goalZ:number;heading:number;bar:T.Mesh;fall:number;nav:Navigator;shield:number;shieldTime:number;carried?:boolean;};
+export type Soldier={card:Card;root:T.Group;hp:number;cd:number;lane:number;goalX:number;goalZ:number;heading:number;bar:T.Mesh;fall:number;nav:Navigator;shield:number;shieldTime:number;carried?:boolean;assault?:boolean;};
 const team=new T.MeshStandardMaterial({color:0x409ec9,roughness:.72}),dark=new T.MeshStandardMaterial({color:0x293b45}),white=new T.MeshStandardMaterial({color:0xe5e5db}),green=new T.MeshStandardMaterial({color:0x70cda1});
 const orange=new T.MeshStandardMaterial({color:0xd77b45,roughness:.72});
 function box(g:T.Group,w:number,h:number,d:number,m:T.Material,x=0,y=0,z=0){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
@@ -79,7 +80,7 @@ export class Army {
    if(!pos){if(u)retained.set(remaining.length,u);remaining.push(card);continue;}
    const origin=u?{x:u.root.position.x,z:u.root.position.z}:undefined;
    const fall=Math.max(.5,altitude-1);
-   if(u){this.fieldDeployed++;u.carried=false;u.root.position.set(pos.x,fall,pos.z);u.fall=fall;u.lane=lane;u.goalX=nearPost?4:HQ_X-7;u.goalZ=lane;u.nav=navigator();this.scene.add(u.root);this.units.push(u);}
+   if(u){this.fieldDeployed++;u.carried=false;u.root.position.set(pos.x,fall,pos.z);u.fall=fall;u.lane=lane;u.goalX=nearPost?4:HQ_X-7;u.goalZ=lane;u.assault=false;u.nav=navigator();this.scene.add(u.root);this.units.push(u);}
    else{const root=model(card);root.position.set(pos.x,fall,pos.z);this.addUnit(card,root,lane,nearPost?4:HQ_X-7,fall,shield);this.freshDeployed++;}
    this.tactics.noteDrop(u??this.units[this.units.length-1],'blue',origin);
    dropped++;
@@ -99,6 +100,7 @@ export class Army {
   for(const u of this.carried.values()){u.cd=Math.max(0,u.cd-dt);u.shieldTime=Math.max(0,u.shieldTime-dt);if(!u.shieldTime)u.shield=0;}
   this.dispatch(dt,territory,combat);
   const lines=fronts(this.units,combat.enemies,territory.posts,1);
+  const hqRelief=match?defenseGoal(combat.enemies,combat.rival&&combat.rival.hp>0&&combat.rival.ground?combat.rival.root.position:null,-1):null;
   const repairOrders=match?territory.repairs.orders(this.units,'blue',territory.posts):undefined;
   for(const u of this.units){try{
    if(isAir(u.card.id)){combat.updateHelicopter(u,this.units,combat.enemies,combat.rival&&combat.rival.hp>0&&combat.rival.ground?{position:combat.rival.root.position,hit:d=>combat.damageEnemy(combat.rival!,d),alive:()=>!!combat.rival&&combat.rival.hp>0&&combat.rival.ground}:undefined,1,dt,territory.posts,match);continue;}
@@ -106,7 +108,7 @@ export class Army {
    u.cd=Math.max(0,u.cd-dt);
    if(u.hp<=0)continue;
    const target=combat.nearest(p.x,p.z,u.card.range,u.card.id==='aa');
-   const line=lines.find(f=>f.lane===laneFor(u.lane))!;const repairOrder=repairOrders?.get(u);const order=repairOrder?{...repairOrder,guard:true,assault:false}:frontGoal(u,line,1);let tx=order.x,tz=order.z;
+   const line=lines.find(f=>f.lane===laneFor(u.lane))!;const repairOrder=repairOrders?.get(u);const order=localHQRelief(u,hqRelief,-1)&&hqRelief?{...hqRelief,guard:true,assault:false}:repairOrder?{...repairOrder,guard:true,assault:false}:frontGoal(u,line,1);u.assault=order.assault;let tx=order.x,tz=order.z;
    if(u.card.id==='repair'){
     const ally=this.units.filter(a=>a!==u&&a.hp>0&&a.fall===0&&!isAir(a.card.id)&&a.hp<a.card.hp&&Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<u.card.range).sort((a,b)=>a.hp/a.card.hp-b.hp/b.card.hp)[0];
     if(ally){const aim=ally.root.position.clone().add(new T.Vector3(0,1,0));aimUnit(u.root,aim);if(u.cd===0){ally.hp=Math.min(ally.card.hp,ally.hp+8);u.cd=u.card.interval;combat.fireWeapon(unitMuzzle(u.root,aim,u.card.weapon),aim,false,u.card.weapon);}continue;}

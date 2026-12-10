@@ -7,7 +7,7 @@ export function formationSlot(role:Role,ordinal:number,side:1|-1,x:number,z:numb
  // Keep infantry inside the capture ring, even for larger formations.
  const depth=(assault?Math.min(rear[role],2):rear[role])+(role==='infantry'?Math.min(row,2)*.4:Math.min(row,2)*1.2);
  const roleOffset=role==='tank'?-1.35:role==='infantry'?1.35:role==='aa'?1.4:role==='repair'?-1.4:0;
- return {x:x-side*depth,z:z+offset+roleOffset+(assault?lane/12:0)};
+ return {x:x-side*depth,z:z+offset+roleOffset};
 }
 export function groupGoal<T extends Member>(unit:T,units:readonly T[],side:1|-1,x:number,z:number,assault:boolean,valid:(x:number,z:number)=>boolean){
  let ordinal=0;for(const mate of units){if(mate===unit)break;if(mate.hp>0&&mate.lane===unit.lane&&mate.card.id===unit.card.id)ordinal++;}

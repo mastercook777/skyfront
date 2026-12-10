@@ -11,11 +11,16 @@ const live=(u:Enemy|Soldier)=>u.hp>0&&u.fall===0&&!isAir(u.card.id);
 const d=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z);
 const weight=(u:Enemy|Soldier)=>Math.max(.25,u.hp/u.card.hp)*(u.card.id==='tank'?2:u.card.id==='artillery'?1.6:u.card.id==='repair'?.5:1);
 const strength=(units:readonly (Enemy|Soldier)[],p:Point,r:number)=>units.filter(u=>live(u)&&d(u.root.position,p)<r).reduce((s,u)=>s+weight(u),0);
-export function defenseGoal(friends:readonly Soldier[],hero:Point|null):LiftGoal|null{
- const threats=friends.filter(u=>live(u)&&d(u.root.position,{x:HQ_X,z:0})<20);
- if(!threats.length&&(!hero||d(hero,{x:HQ_X,z:0})>=16))return null;
- const p=threats.sort((a,b)=>d(a.root.position,{x:HQ_X,z:0})-d(b.root.position,{x:HQ_X,z:0}))[0]?.root.position??hero!;
- return {x:44,z:p.z<0?-5:5,lane:nearestLane(p.z),kind:'defend',id:'HQ'};
+export function defenseGoal(friends:readonly (Soldier|Enemy)[],hero:Point|null,home:1|-1=1):LiftGoal|null{
+ const hq={x:home*HQ_X,z:0};
+ const threats=friends.filter(u=>live(u)&&!u.carried&&u.card.damage>0&&d(u.root.position,hq)<20);
+ if(!threats.length&&(!hero||d(hero,hq)>=16))return null;
+ const p=threats.sort((a,b)=>d(a.root.position,hq)-d(b.root.position,hq))[0]?.root.position??hero!;
+ return {x:home*44,z:p.z<0?-5:5,lane:nearestLane(p.z),kind:'defend',id:'HQ'};
+}
+// Shared local relief only; do not recall the field army or interrupt air operations.
+export function localHQRelief(unit:Soldier|Enemy,goal:LiftGoal|null,home:1|-1){
+ return !!goal&&live(unit)&&!unit.carried&&d(unit.root.position,{x:home*HQ_X,z:0})<20;
 }
 export function airliftGoals(t:Territory,own:readonly Enemy[],friends:readonly Soldier[],hq:LiftGoal|null):{goal:LiftGoal;value:number}[]{
  const goals:{goal:LiftGoal;value:number}[]=[];
