@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.65 — HQ approach depth fix
+- Producer accepts Art 2.5 visual direction and reports flight judder appears gone; flicker remains on HQ-front container-like barricades. Replace six overlapping box stacks with one closed exterior mesh and inlaid cap markings, maintaining collision dimensions. Separate cargo dressing layers. Add surface-area, normal, ray and footprint regressions. No lighting, flight, stats or navigation changes; physical flicker verification pending.
+
 ## v0.1.64 — Art 2.5 / Cohesive Rendering
 - Unified restrained military material finish, lower exposure/ambient fill, warmer directional light, cooler fill, worn road/ground palette, lower water highlights, anisotropic mip sampling. No extra postprocess or shadow pass. Bake civilian pavement into the existing atlas and clip peripheral terrain to field boundaries; separate river overlays/markings and tune shadow bias. Interpolate fixed-step pilot visuals and camera from shared presentation sample, retain authoritative collision/weapon rules, reset on mode/respawn/rotation, correct elapsed FPS and throttle hero HUD writes. Device-specific jitter/flicker still needs verification.
 

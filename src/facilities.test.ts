@@ -19,3 +19,25 @@ describe('Reference-driven actual footprint',()=>{
 
 import {peripheralGeometry,configureBattleLighting,militaryMaterial} from './render-style';
 it('keeps exterior triangle interiors outside the whole playable rectangle',()=>{const g=peripheralGeometry(FIELD_X,FIELD_Z),p=g.getAttribute('position'),idx=g.index!;for(let i=0;i<idx.count;i+=3){const a=idx.getX(i),b=idx.getX(i+1),c=idx.getX(i+2),x=(p.getX(a)+p.getX(b)+p.getX(c))/3,z=(p.getZ(a)+p.getZ(b)+p.getZ(c))/3;expect(Math.abs(x)>=FIELD_X||Math.abs(z)>=FIELD_Z).toBe(true);}g.dispose();const scene=new T.Scene();configureBattleLighting(scene);expect(scene.children.filter(o=>o instanceof T.DirectionalLight)).toHaveLength(1);expect(militaryMaterial(0x73848a,.1,.78).roughness).toBe(.78);});
+
+import {defenseBarrierGeometry} from './warfield';
+import {defenseWalls,defenseBlocked} from './warfield-layout';
+describe('HQ approach depth stability',()=>{
+ it('has a single non-overlapping exterior shell and painted top for every collision wall',()=>{
+  for(const w of defenseWalls){
+   const g=defenseBarrierGeometry([w]),p=g.getAttribute('position'),n=g.getAttribute('normal'),colors=g.getAttribute('color');
+   g.computeBoundingBox();const b=g.boundingBox!;
+   expect(b.min.x).toBeCloseTo(w.x-w.w/2,4);expect(b.max.x).toBeCloseTo(w.x+w.w/2,4);expect(b.min.z).toBeCloseTo(w.z-w.d/2,4);expect(b.max.z).toBeCloseTo(w.z+w.d/2,4);expect(b.max.y).toBeCloseTo(w.h,4);
+   let topArea=0,sideArea=0;const v=new T.Vector3(),u=new T.Vector3(),a=new T.Vector3(),topColors=new Set<string>();
+   for(let i=0;i<p.count;i+=3){a.fromBufferAttribute(p,i);v.fromBufferAttribute(p,i+1).sub(a);u.fromBufferAttribute(p,i+2).sub(a);const area=v.cross(u).length()/2;expect(area).toBeGreaterThan(1e-6);
+    if(n.getY(i)>.99){expect(a.y).toBeCloseTo(w.h,4);topArea+=area;topColors.add([colors.getX(i),colors.getY(i),colors.getZ(i)].join(','));}
+    else if(Math.abs(n.getY(i))<.01)sideArea+=area;
+   }
+   expect(topArea).toBeCloseTo(w.w*w.d,3);expect(sideArea).toBeCloseTo(2*(w.w+w.d)*(w.h-.012),3);expect(topColors.size).toBe(3);
+   const mesh=new T.Mesh(g,new T.MeshBasicMaterial());mesh.updateMatrixWorld(true);
+   for(const z of [-.41,-.22,.03,.27,.41]){const ray=new T.Raycaster(new T.Vector3(w.x+.071,w.h+4,w.z+w.d*z),new T.Vector3(0,-1,0));expect(ray.intersectObject(mesh).length).toBe(1);}
+   for(const z of [-.29,.11,.32]){const ray=new T.Raycaster(new T.Vector3(w.x-4,.6,w.z+w.d*z),new T.Vector3(1,0,0));expect(ray.intersectObject(mesh).length).toBe(1);}
+   expect(defenseBlocked(w.x,w.z,0)).toBe(true);g.dispose();mesh.material.dispose();
+  }
+ });
+});
