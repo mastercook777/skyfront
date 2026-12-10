@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.80 — Reference-informed Beam Saber
+- Analyze two producer-supplied reference recordings offline (broad frequency ranges and timing only), build three original procedural plasma sound pairs with resonant noise bands and independent envelopes. A default, B heavy, C fast bright; previous sound retained as original comparison. Local import overrides retained. No original reference audio committed or played. Contact variants are design extrapolations, not analyzed contact recordings. Add spectral evolution tests.
+
 ## v0.1.79 — Beam Saber Sound Lab
 - Add A/B/C session-local blade candidate pairs, independent swing/contact import and audition, live battle switching with original fallback, mono normalization and bounded click-free one-shots. Files never uploaded. No AI generated or franchise samples bundled; original remains default. Document generation prompts and licensing gate.
 

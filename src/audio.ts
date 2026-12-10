@@ -1,5 +1,6 @@
 // Combat audio: licensed local one-shots and original procedural mecha/flight cues.
 // No network request to third-party sites at runtime. See docs/audio-credits.md.
+import {synthBeam,beamProfiles} from './beam-saber';
 export type Sound='bullet'|'pierce'|'shell'|'artillery'|'aa'|'repair'|'impact'|'explosion'|'slash'|'saber'|'missile'|'transform'|'deploy'|'capture'|'land'|'heavyAutocannon'|'armorPiercingAutocannon'|'transformRelease'|'transformDrive'|'transformShift'|'transformLock'|'pulseLaser'|'missileScan'|'missileLock'|'missileFull'|'mechStep'|'mechStepHard';
 type Point={x:number;z:number};
 export type BladeSlot='A'|'B'|'C';
@@ -124,6 +125,10 @@ export function gunMix(kind:Sound,voices:number){return gunSounds.has(kind)?1/(1
 export class BattleAudio {
  private ctx:AudioContext|null=null;private master:GainNode|null=null;private engineGain:GainNode|null=null;private engineCore:GainNode|null=null;private engineFilter:BiquadFilterNode|null=null;private engineSource:AudioBufferSourceNode|null=null;
  readonly bladeCandidates=new BladeCandidates<BladeCandidate>();
+ private readonly builtInBlades=new BladeCandidates<BladeCandidate>();
+ constructor(){this.bladeCandidates.selected='A';}
+ private activeBlade(kind:Sound){this.builtInBlades.selected=this.bladeCandidates.selected;return this.bladeCandidates.resolve(kind)??this.builtInBlades.resolve(kind);}
+ bladeLabel(slot:BladeSlot,event:BladeEvent){return this.bladeCandidates.get(slot,event)?.name??beamProfiles[slot].label+' · built-in';}
  private samples=new Map<Sample,AudioBuffer>();private active=0;private last=new Map<string,number>();private bank:Promise<void>|null=null;private bankReady=false;private previewUntil=0;private auditionUntil=0;
  private x=0;private z=0;private enabled=true;private volume=.85;private error='';private primed=false;
  get status(){if(!this.enabled)return 'Muted';if(this.error)return this.error;if(!this.ctx)return 'Tap to enable audio';if(!this.running)return 'Audio '+this.ctx.state+' · tap Test sound';return this.bankReady?'Audio running · sample bank ready':'Audio running · loading samples';}
@@ -131,6 +136,7 @@ export class BattleAudio {
  private load(ctx:AudioContext){
   if(this.bank)return this.bank;
   this.samples.set('air',makeNoise(ctx,.65,'air'));this.samples.set('crack',makeNoise(ctx,.14,'crack'));this.samples.set('click',makeNoise(ctx,.08,'click'));const pulse=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.46),ctx.sampleRate),wave=pulse.getChannelData(0);let phase=0;for(let i=0;i<wave.length;i++){const t=i/ctx.sampleRate;phase+=2*Math.PI*(1550*Math.exp(-t*6)+180)/ctx.sampleRate;wave[i]=Math.min(1,t/.012)*Math.exp(-t*11)*(.62*Math.sin(phase)+.22*Math.sin(phase*1.51));}this.samples.set('pulse',pulse);for(const kind of ['hudBeep','energySwing','energyContact','stepBody'] as const){const data=synthCue(kind,ctx.sampleRate),b=ctx.createBuffer(1,data.length,ctx.sampleRate);b.getChannelData(0).set(data);this.samples.set(kind,b);}
+  for(const slot of ['A','B','C'] as const)for(const event of ['slash','saber'] as const){const data=synthBeam(slot,event,ctx.sampleRate),buffer=ctx.createBuffer(1,data.length,ctx.sampleRate);buffer.getChannelData(0).set(data);this.builtInBlades.set(slot,event,{name:beamProfiles[slot].label,buffer});}
   const jet=jetBed(ctx.sampleRate),jetBuffer=ctx.createBuffer(1,jet.length,ctx.sampleRate);jetBuffer.getChannelData(0).set(jet);this.startJet(ctx,jetBuffer);
   this.bank=(async()=>{try{
    const sources=await Promise.all(['battle-bank.json','weight-bank.json?v=0129'].map(async path=>{const response=await fetch(import.meta.env.BASE_URL+'audio/'+path);if(!response.ok)throw Error('bank HTTP '+response.status);return await response.json() as Record<string,string>;}));
@@ -188,7 +194,7 @@ export class BattleAudio {
  async preview(kind:Sound|'flight'){
   if(!await this.unlock()||!this.ctx)return false;const ctx=this.ctx;await this.load(ctx);
   if(kind==='flight'){if(!this.engineSource)return false;this.previewUntil=ctx.currentTime+3.2;this.flight(22,true);return true;}
-  this.previewUntil=0;this.auditionUntil=ctx.currentTime+1.7;this.emit(kind,0,0,1,true);return !!this.bladeCandidates.resolve(kind)||this.bankReady;
+  this.previewUntil=0;this.auditionUntil=ctx.currentTime+1.7;this.emit(kind,0,0,1,true);return !!this.activeBlade(kind)||this.bankReady;
  }
  setEnabled(enabled:boolean){this.enabled=enabled;if(enabled)void this.unlock();this.master?.gain.setTargetAtTime(enabled?this.volume:0,this.ctx!.currentTime,.035);}
  setVolume(volume:number){this.volume=Math.max(0,Math.min(1,volume));this.master?.gain.setTargetAtTime(this.enabled?this.volume:0,this.ctx!.currentTime,.035);}
@@ -204,8 +210,8 @@ export class BattleAudio {
   const priority=kind==='explosion'||kind.startsWith('transform')||kind==='land'||kind==='shell'||kind==='artillery'||(kind==='heavyAutocannon'||kind==='armorPiercingAutocannon');
   const cockpit=isCockpitCue(kind),cap=cockpit?40:preview||kind==='explosion'?36:kind==='slash'||kind==='saber'?32:kind.startsWith('transform')||kind==='land'?33:priority?30:24;if(this.active>=cap)return;
   const mix=spatialMix(cockpit?0:d),pitch=.95+Math.random()*.10,bus=preview?1:gunMix(kind,this.active);
-  const candidate=this.bladeCandidates.resolve(kind);
-  const layers:readonly Layer[]=candidate?[{id:'energySwing',gain:.52,rate:1,fade:.025}]:soundDesign[kind];
+  const candidate=this.activeBlade(kind);
+  const layers:readonly Layer[]=candidate?[{id:'energySwing',gain:kind==='saber'?.29:.62,rate:1,fade:.035}]:soundDesign[kind];
   for(const layer of layers){
    if(this.active>=cap)break;if(!preview&&kind.startsWith('mechStep')&&layer.id!=='stepBody'&&this.active>=18)continue;if(!preview&&layer.id==='clank'&&['heavyAutocannon','armorPiercingAutocannon','shell','artillery'].includes(kind)&&this.active>=18)continue;const buffer=candidate?.buffer??this.samples.get(layer.id);if(!buffer)continue;
    const source=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();source.buffer=buffer;const rate=layer.rate*(candidate||kind.startsWith('transform')||preview||cockpit?1:pitch);source.playbackRate.value=rate;

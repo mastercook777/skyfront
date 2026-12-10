@@ -31,3 +31,6 @@ Jet Plane Flyby by qubodup (CC0 per AltSFX source readme): mono 44.1 kHz PCM, se
 
 ## v0.1.78 sound pass
 Original procedural plasma blade, footfall body and stationary turbine/airflow bed; existing CC0 fast simple chop 1, tank reload and metal hit one-shots reused at event-specific rates/gains. The historical jet flyby bank remains in repository but is not requested or played by runtime. References (design only, no franchise recordings): [Gundam THE ORIGIN sound effects interview](https://www.gundam-the-origin.net/en/special/interview39.html), [ACE COMBAT 7 production interview](https://www.bandainamcostudios.com/en/behind-the-game/205).
+
+## v0.1.80
+Beam saber A/B/C variants are original procedural audio from src/beam-saber.ts, based on broad offline frequency/timing observations of producer-supplied reference clips. No source recordings, spectral phase, or reconstructed waveform included. Contact variants are independent original design. No third-party requests.

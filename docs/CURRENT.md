@@ -1,7 +1,9 @@
-# Current handoff — v0.1.79
+# Current handoff — v0.1.80
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
+v0.1.80: offline FFT/STFT on two provided Laplus White clips: broad 1–4 kHz energy ~61–62%, low-frequency onset below 500 Hz, mid-body brightens rather than a simple descending pitch. Implement three original resonant noise-filter synthesis pairs (A .52s default, B .64s, C .43s), previous baseline and local overrides retained. Contact is an original extrapolation; no actual reference audio is used. Verify deploy and producer audition. See docs/beam-saber-sfx.md.
+
 Producer prefers source-based or AI-generated beam saber sounds using Laplus White's Gundam-style references. v0.1.79 adds live A/B/C local candidate import and audition; baseline remains v0.1.78. No generated assets bundled yet: external model connection and redistribution rights pending. See docs/beam-saber-sfx.md for brief.
 
 Producer rejects motor-like saber sound and repeated flight audio; requests Gundam-style blade and steps, Ace Combat/Macross-style flight. v0.1.78 short original plasma discharge plus licensed air-cutting sample, contact snap; stationary continuous turbine/airflow bed with restrained speed-dependent mix; footsteps on existing actual gait contacts for both mechs (road vs soil, water suppressed, independent of dust cap). LAB auditions; no gameplay or visual changes. Reference design: Gundam THE ORIGIN sound interview and Ace Combat 7 sound design. Not actual franchise audio; device listening required.
