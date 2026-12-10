@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.74 — Weapon Weight
+- Weapon-owned firing signatures for directional two-layer muzzle flashes, smoke, recoil travel and recovery. Artillery follows initial lob direction; no ballistic recoil or flame for repair/laser. Preserve existing particle cap and pooled meshes; new flash survives its first simulation update. Ground rigs recoil only the actual firing mount; hero rifle kick follows its equipped weapon. Existing firing event triggers existing audio, flash and tracer together. No damage, cadence, movement, lock or missile changes. Add signature, mount isolation, sound dispatch and lifecycle tests and browser cannon preview.
+
 ## v0.1.73 — Lock HUD Polish
 - Acquisition uses a shrinking 45-degree diamond corner reticle; completed lock rotates to an upright square in 150 ms, with small LOCKED confirmation and a brief light accent. Keep target-specific DOM identity during sequential acquisition and reuse nodes without stale confirmation. Preserve the radar, hold/release, range, timing, payload and cooldown. Add browser acquisition/confirmation and touch regressions.
 

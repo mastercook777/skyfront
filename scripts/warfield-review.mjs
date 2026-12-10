@@ -12,6 +12,8 @@ try{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&/shader|WebGLProgram|VALIDATE_STATUS/i.test(m.text()))errors.push(m.text());});await page.goto('http://127.0.0.1:4173/');await page.waitForFunction(()=>document.querySelector('#practiceFps')?.textContent!=='--');
  const capture=async name=>{const img=await page.screenshot({path:'warfield-review/'+name+'.jpg',type:'jpeg',quality:68});console.log('SKYFRONT_WARFIELD_'+name+'='+img.toString('base64'));};
  await capture('hq-normal');
+ // Cosmetic trajectory preview runs the same weapon profile and muzzle event.
+ await page.locator('#lab').click();await page.locator('#trajectoryKind').selectOption('battleCannon');await page.locator('#trajectoryDemo').click();await page.waitForFunction(()=>document.querySelector('#practiceNotice').textContent.includes('LAB trajectory · battleCannon'));await capture('cannon-fire');await page.locator('#reset').click();
  const salvo=page.locator('#practiceSalvo'),box=await salvo.boundingBox();if(!box)throw Error('missing salvo');
  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
  await page.waitForFunction(()=>Array.from(document.querySelectorAll('#lockOverlay .missileLockReticle[data-locked=false]')).some(n=>!n.hidden&&Math.abs(new DOMMatrix(getComputedStyle(n.querySelector('b')).transform).m12)>.4&&getComputedStyle(n.querySelector('.lockConfirmation')).display==='none'));

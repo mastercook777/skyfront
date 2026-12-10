@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {militaryMaterial} from './render-style';
+import {fireSignatures,recoilAmount,type WeaponId,type FireSignature} from './weapons';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export type UnitKind='infantry'|'tank'|'artillery'|'aa'|'repair';
 const mat=(color:number,metalness=.18,roughness=.68)=>militaryMaterial(color,metalness,roughness);
@@ -96,7 +97,7 @@ function consolidate(g:T.Group){
   for(const old of meshes){g.remove(old);if(old.geometry!==boxGeo&&old.geometry!==cylGeo)old.geometry.dispose();}
  }
 }
-type Rig={kind:UnitKind;aim:T.Group[];weapon:T.Group[];weaponZ:number[];muzzle:T.Group[];elev:T.Group|null;tracks:T.Group[];legs:T.Group[];knees:T.Group[];arms:T.Group[];troopers:T.Group[];radar:T.Group|null;lastX:number;lastZ:number;phase:number;motion:number;recoil:number;serial:number;initialized:boolean;aimed:boolean};
+type Rig={kind:UnitKind;aim:T.Group[];weapon:T.Group[];weaponZ:number[];muzzle:T.Group[];elev:T.Group|null;tracks:T.Group[];legs:T.Group[];knees:T.Group[];arms:T.Group[];troopers:T.Group[];radar:T.Group|null;lastX:number;lastZ:number;phase:number;motion:number;shots:{age:number;fresh:boolean;profile:FireSignature}[];serial:number;initialized:boolean;aimed:boolean};
 const templates=new Map<string,T.Group>(),rigs=new WeakMap<T.Group,Rig>();
 export function createUnitModel(kind:UnitKind,enemy=false){
  const key=kind+String(enemy);let template=templates.get(key);
@@ -104,7 +105,7 @@ export function createUnitModel(kind:UnitKind,enemy=false){
  const root=template.clone(true);
  const get=(n:string)=>root.getObjectByName(n) as T.Group|undefined;
  const many=(names:string[])=>names.map(get).filter((x):x is T.Group=>!!x);
- rigs.set(root,{kind,aim:many(['aim0','aim1']),weapon:many(['weapon0','weapon1']),weaponZ:many(['weapon0','weapon1']).map(w=>w.position.z),muzzle:many(['muzzle0','muzzle1']),elev:get('elevation0')??null,tracks:many(['track-1','track1']),legs:many(['leg00','leg01','leg10','leg11']),knees:many(['knee00','knee01','knee10','knee11']),arms:many(['arm00','arm01','arm10','arm11']),troopers:many(['trooper0','trooper1']),radar:get('radar')??null,lastX:0,lastZ:0,phase:0,motion:0,recoil:0,serial:0,initialized:false,aimed:false});
+ rigs.set(root,{kind,aim:many(['aim0','aim1']),weapon:many(['weapon0','weapon1']),weaponZ:many(['weapon0','weapon1']).map(w=>w.position.z),muzzle:many(['muzzle0','muzzle1']),elev:get('elevation0')??null,tracks:many(['track-1','track1']),legs:many(['leg00','leg01','leg10','leg11']),knees:many(['knee00','knee01','knee10','knee11']),arms:many(['arm00','arm01','arm10','arm11']),troopers:many(['trooper0','trooper1']),radar:get('radar')??null,lastX:0,lastZ:0,phase:0,motion:0,shots:[],serial:0,initialized:false,aimed:false});
  return root;
 }
 // Template geometries/materials live for the game session; dispose instance-only attachments.
@@ -117,19 +118,21 @@ export function aimUnit(root:T.Group,target:T.Vector3){
  if(r.elev){const p=r.elev.getWorldPosition(new T.Vector3());root.worldToLocal(p);const elev=Math.atan2(aimLocal.y-p.y,Math.hypot(aimLocal.x-p.x,aimLocal.z-p.z));r.elev.rotation.x=-Math.max(r.kind==='artillery'?.25:0,Math.min(.95,elev));}
  r.aimed=true;
 }
-export function unitMuzzle(root:T.Group,target:T.Vector3){const r=rigs.get(root);if(!r||!r.muzzle.length)return root.position.clone().add(new T.Vector3(0,1.2,0));
- aimUnit(root,target);const slot=r.serial++%r.muzzle.length;const origin=r.muzzle[slot].getWorldPosition(new T.Vector3());r.recoil=1;return origin;
+const defaultWeapon:Record<UnitKind,WeaponId>={infantry:'serviceRifle',tank:'battleCannon',artillery:'howitzer',aa:'rapidAACannon',repair:'repairEmitter'};
+export function unitMuzzle(root:T.Group,target:T.Vector3,id?:WeaponId){const r=rigs.get(root);if(!r||!r.muzzle.length)return root.position.clone().add(new T.Vector3(0,1.2,0));
+ aimUnit(root,target);const slot=r.serial++%r.muzzle.length;const origin=r.muzzle[slot].getWorldPosition(new T.Vector3());r.shots[slot]={age:0,fresh:true,profile:fireSignatures[id??defaultWeapon[r.kind]]};return origin;
 }
 export function updateUnitVisual(root:T.Group,dt:number,grounded=true){
  const r=rigs.get(root);if(!r)return;
  const d=r.initialized&&grounded?Math.hypot(root.position.x-r.lastX,root.position.z-r.lastZ):0;r.lastX=root.position.x;r.lastZ=root.position.z;r.initialized=true;
- const moving=Math.min(1,d/Math.max(.001,dt)/2.5);r.motion=T.MathUtils.lerp(r.motion,moving,1-Math.exp(-12*dt));r.phase+=d*(r.kind==='infantry'?6:4);r.recoil=Math.max(0,r.recoil-dt*7);
+ const moving=Math.min(1,d/Math.max(.001,dt)/2.5);r.motion=T.MathUtils.lerp(r.motion,moving,1-Math.exp(-12*dt));r.phase+=d*(r.kind==='infantry'?6:4);for(const shot of r.shots){if(!shot)continue;if(shot.fresh)shot.fresh=false;else shot.age+=dt;}
+ const kick=(i:number)=>r.shots[i]?recoilAmount(r.shots[i].profile,r.shots[i].age):0;
  if(r.kind==='infantry'){for(let i=0;i<2;i++){const ph=r.phase+i*.65;
   for(let j=0;j<2;j++){const k=i*2+j,a=ph+j*Math.PI,swing=Math.sin(a)*r.motion;r.legs[k].rotation.x=.62*swing;r.knees[k].rotation.x=-.50*Math.max(0,-swing);r.arms[k].rotation.x=-.35*swing;}
-  r.troopers[i].position.y=.035*Math.abs(Math.sin(ph))*r.motion;r.weapon[i].position.z=r.weaponZ[i]-.045*r.recoil;
+  r.troopers[i].position.y=.035*Math.abs(Math.sin(ph))*r.motion;r.weapon[i].position.z=r.weaponZ[i]-kick(i);if(r.shots[i])r.arms[i*2+1].rotation.x-=r.shots[i].profile.pitch*kick(i)/Math.max(.001,r.shots[i].profile.kick);
  }}else{
   for(const t of r.tracks)t.position.z=((r.phase*.075)% .15)-.075;
-  for(const [i,w] of r.weapon.entries())w.position.z=r.weaponZ[i]-r.recoil*(r.kind==='artillery'?.22:r.kind==='tank'?.16:.045);
+  for(const [i,w] of r.weapon.entries())w.position.z=r.weaponZ[i]-kick(i);
   if(r.radar)r.radar.rotation.y+=dt*1.8;
  }
  if(!r.aimed&&moving>.03){for(const a of r.aim)a.rotation.y*=Math.exp(-8*dt);if(r.elev)r.elev.rotation.x=T.MathUtils.lerp(r.elev.rotation.x,r.kind==='artillery'?-.30:r.kind==='aa'?-.28:-.43,1-Math.exp(-8*dt));}

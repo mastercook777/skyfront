@@ -24,3 +24,18 @@ export function selectWeapon(id:WeaponId,armorPiercing=false):WeaponId{
 export function weaponPresentation(id:WeaponId){return weapons[id];}
 export function flightTime(p:Trajectory,distance:number){return p.motion==='beam'?p.minTime:Math.max(p.minTime,distance/p.pace);}
 export function pathLift(p:Trajectory,distance:number,t:number){const u=Math.max(0,Math.min(1,t));return Math.min(p.maxLift,distance*p.lift)*4*u*(1-u);}
+
+// Presentation-only firing signatures. Units share these with FX; no damage or
+// interval values here. Recoil travels along the local barrel axis, not the unit root.
+export type FireSignature={flash:number;length:number;life:number;smoke:number;kick:number;recover:number;pitch:number};
+export const fireSignatures:Record<WeaponId,FireSignature>={
+ serviceRifle:{flash:.27,length:1.1,life:.065,smoke:0,kick:.045,recover:.115,pitch:.035},
+ heavyAutocannon:{flash:.55,length:1.5,life:.095,smoke:.34,kick:.14,recover:.19,pitch:.08},
+ armorPiercingAutocannon:{flash:.48,length:1.8,life:.080,smoke:.25,kick:.14,recover:.19,pitch:.08},
+ battleCannon:{flash:.89,length:1.4,life:.13,smoke:.85,kick:.29,recover:.32,pitch:0},
+ howitzer:{flash:1.1,length:1.65,life:.16,smoke:1.12,kick:.43,recover:.46,pitch:0},
+ rapidAACannon:{flash:.37,length:1.45,life:.075,smoke:.18,kick:.09,recover:.14,pitch:0},
+ repairEmitter:{flash:0,length:0,life:0,smoke:0,kick:0,recover:.10,pitch:0},
+ pulseLaser:{flash:0,length:0,life:0,smoke:0,kick:0,recover:.10,pitch:0}
+};
+export function recoilAmount(profile:FireSignature,age:number){const t=Math.max(0,Math.min(1,age/profile.recover));return profile.kick*(1-t)*(1-t);}

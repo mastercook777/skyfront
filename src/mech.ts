@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {militaryMaterial} from './render-style';
 import {legPose,hipHeight,gaitProfile,strideRatio,LEG_UPPER,LEG_LOWER} from './gait';
+import {fireSignatures} from './weapons';
 import {stancePose,armPose,recoilPose,slashPose,saberGuardPose,riflePose,rifleCarryPose,rifleBlend,blendAngle,createArmedMotion,updateArmedMotion} from './stance';
 import {Equipment,weaponMountWeights} from './equipment';
 const mat=(color:number,metalness=.22,roughness=.55)=>militaryMaterial(color,metalness,roughness);
@@ -298,9 +299,9 @@ export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:numb
  const saberPose=m.equipment.ready('saber')?(attack?slashPose(melee,stride,phase):saberGuardPose(stride,phase)):null;
  if(m.equipment.next){const t=m.equipment.progress,stow=t<.5;const back=m.equipment.next==='saber'?stow:!stow;const envelope=Math.sin(Math.PI*(stow?t*2:(t-.5)*2));m.arms[1].rotation.set(back?.34+.22*envelope:-.65-.35*envelope,back?.32:-.68*envelope,.26+.16*envelope);m.elbows[1].rotation.x=-.70-.25*envelope;m.hands[1].rotation.set(0,0,0);m.arms[0].rotation.set(-.30-.35*envelope,.16,-.27);m.elbows[0].rotation.x=-.55;m.body.rotation.y+=(back?-.16:.15)*envelope;}
  if(shoot){
-  const kick=recoilPose(shotCooldown);
+  const kick=recoilPose(shotCooldown),signature=fireSignatures[m.equipment.rangedWeapon];
   const w=m.aimBlend,mix=T.MathUtils.lerp;
-  m.body.rotation.x=mix(m.body.rotation.x,.045+.12*stride-kick*.075+.035*inertia.accel,w);m.body.rotation.y-=.25*w;m.body.rotation.z-=.035*w;
+  m.body.rotation.x=mix(m.body.rotation.x,.045+.12*stride-kick*signature.pitch+.035*inertia.accel,w);m.body.rotation.y-=.25*w;m.body.rotation.z-=.035*w;
   m.head.rotation.y=blendAngle(m.head.rotation.y,.25,w);m.head.rotation.x=mix(m.head.rotation.x,-.025,w);
   const arms=riflePose(stride,kick,phase);
   for(const [i,a] of [[1,arms.primary],[0,arms.offhand]] as const){
@@ -309,7 +310,7 @@ export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:numb
    m.hands[i].rotation.x=mix(m.hands[i].rotation.x,i===1?-.08:.06,w);
    if(i===1)m.hands[i].rotation.y=blendAngle(m.hands[i].rotation.y,0,w);
   }
-  m.recoil=kick*.075*w;
+  m.recoil=kick*signature.kick*w;
  }
  if(saberPose){
   const a=saberPose;

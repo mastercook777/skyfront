@@ -4,15 +4,23 @@ import {missilePlan,type SalvoProfile} from './war';
 import {MissileTrail,TRAIL_LIMIT,circusPosition} from './missile-trail';
 import {isWater} from './map';
 import {groundSurface,surfaceY} from './vegetation';
-import {weapons,legacyWeapon,flightTime,pathLift,guidedMissile,type Weapon,type WeaponId,type Trajectory} from './weapons';
+import {weapons,legacyWeapon,flightTime,pathLift,guidedMissile,fireSignatures,type Weapon,type WeaponId,type Trajectory} from './weapons';
 export type {Weapon} from './weapons';
 export type LockTarget={position:()=>T.Vector3;alive:()=>boolean;hit:(damage:number)=>void};
-type Particle={mesh:T.Mesh;age:number;life:number;start:number;end:number;velocity:T.Vector3};
+type Particle={mesh:T.Mesh;age:number;life:number;start:number;end:number;velocity:T.Vector3;fresh?:boolean;flashStretch?:number};
 type Projectile={mesh:T.Mesh;trace:T.Mesh;start:T.Vector3;end:T.Vector3;age:number;life:number;trajectory:Trajectory;distance:number;weapon:Weapon;enemy:boolean;cosmetic:boolean;halo?:T.Mesh};
 type Missile={body:T.Group;flame:T.Mesh;smokeCarry:number;trail?:MissileTrail;lane:number;age:number;delay:number;life:number;start:T.Vector3;heading:number;arc:number;target:LockTarget;damage:number;launched:boolean;last:T.Vector3;side:number;launchOrigin:()=>T.Vector3;initialOrigin:T.Vector3;cosmetic:boolean};
 const slashGeo=new T.RingGeometry(3.45,4.20,32,1,Math.PI*.14,Math.PI*.72),slashCore=new T.RingGeometry(3.82,4.04,32,1,Math.PI*.14,Math.PI*.72),sparkGeo=new T.CapsuleGeometry(.055,.36,2,5);
 const ball=new T.IcosahedronGeometry(1,0),ring=new T.RingGeometry(.8,1,32),bullet=new T.CapsuleGeometry(.085,.68,2,5),shell=new T.CapsuleGeometry(.14,.48,2,6),rocket=new T.CapsuleGeometry(.15,.85,3,6),cone=new T.ConeGeometry(.18,.65,6),up=new T.Vector3(0,1,0);
 const tracerGeo=new T.CylinderGeometry(.5,.5,1,6),scarGeo=new T.PlaneGeometry(1,1);
+// A faceted expanding star envelope and narrow hot core, both anchored at y=0.
+function flashGeometry(core:boolean){
+ const p:number[]=[],idx:number[]=[],n=12,rings=core?[[0,.16],[.16,.29],[.73,.04],[1,0]]:[[0,.22],[.20,.50],[.50,.19],[1,0]];
+ for(const [y,r] of rings)for(let i=0;i<n;i++){const angle=i*Math.PI*2/n,rr=r*(core||i%2===0?1:.46);p.push(Math.cos(angle)*rr,y,Math.sin(angle)*rr);}
+ for(let j=0;j<rings.length-1;j++)for(let i=0;i<n;i++){const a=j*n+i,b=j*n+(i+1)%n,c=b+n,d=a+n;idx.push(a,b,c,a,c,d);}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(idx);g.computeVertexNormals();return g;
+}
+const flashEnvelope=flashGeometry(false),flashCore=flashGeometry(true);
 const missileFin=new T.BoxGeometry(.035,.27,.26),missileNose=new T.ConeGeometry(.15,.34,8),missileExhaust=new T.ConeGeometry(.15,.88,8);
 // Procedural soft alpha textures, no external artwork or DOM required.
 function softTexture(scorch=false){const n=64,rgba=new Uint8Array(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const dx=(x+.5-n/2)/(n/2),dy=(y+.5-n/2)/(n/2),r=Math.hypot(dx,dy),noise=.83+.12*Math.sin(x*.53+y*.71)+.05*Math.cos(x*1.33-y*.49);const a=Math.max(0,1-r);const i=(y*n+x)*4;rgba[i]=rgba[i+1]=rgba[i+2]=255;rgba[i+3]=Math.round(255*Math.min(1,(scorch?Math.pow(a,.85):Math.pow(a,1.8))*noise));}const t=new T.DataTexture(rgba,n,n,T.RGBAFormat);t.needsUpdate=true;t.magFilter=T.LinearFilter;t.minFilter=T.LinearFilter;return t;}
@@ -38,7 +46,7 @@ export class BattleFX{
  private particle(pos:T.Vector3,c:number,start:number,end:number,life:number,velocity=new T.Vector3(),isRing=false){
   if(this.particles.length>=180)return;
   const mesh=this.pool.pop()??new T.Mesh(ball,new T.MeshBasicMaterial({transparent:true,depthWrite:false,side:T.DoubleSide}));
-  mesh.geometry=isRing?ring:ball;const mat=mesh.material as T.MeshBasicMaterial;mat.color.setHex(c);mat.opacity=.9;mesh.position.copy(pos);mesh.rotation.set(isRing?-Math.PI/2:0,0,0);mesh.scale.setScalar(start);this.scene.add(mesh);this.particles.push({mesh,age:0,life,start,end,velocity});
+  mesh.geometry=isRing?ring:ball;mesh.name='battle-particle';const mat=mesh.material as T.MeshBasicMaterial;mat.toneMapped=true;mat.color.setHex(c);mat.opacity=.9;mesh.position.copy(pos);mesh.rotation.set(isRing?-Math.PI/2:0,0,0);mesh.scale.setScalar(start);this.scene.add(mesh);this.particles.push({mesh,age:0,life,start,end,velocity});
  }
  private release(mesh:T.Mesh){this.scene.remove(mesh);if(this.pool.length<180)this.pool.push(mesh);else (mesh.material as T.Material).dispose();}
  burst(pos:T.Vector3,large=false,c=color.fire){
@@ -104,9 +112,20 @@ export class BattleFX{
   const trajectory=weapons[id].trajectory;
   battleAudio.play(sound??weapons[id].sound,a);
   const c=trajectory.glow,heavy=weapon==='shell'||weapon==='artillery',dir=b.clone().sub(a).normalize();
-  this.particle(a,weapon==='laser'||weapon==='repair'?c:color.hot,heavy?.38:.17,heavy?1.05:.50,.11);
-  if(weapon!=='repair'&&weapon!=='laser'&&this.particles.length<180){this.particle(a.clone().addScaledVector(dir,.30),c,heavy?1.6:.85,.12,.085);const flash=this.particles[this.particles.length-1].mesh;flash.geometry=cone;flash.quaternion.setFromUnitVectors(up,dir);}
-  if(heavy)this.cloud(a,0x8d8c82,.42,1.8,.68,new T.Vector3(-dir.x*.6,.9,-dir.z*.6),.7);
+  const signature=fireSignatures[id];
+  if(signature.flash>0){
+   // Follow the initial visual path (including the lobbed artillery departure).
+   const launch=b.clone().sub(a);launch.y+=4*Math.min(trajectory.maxLift,a.distanceTo(b)*trajectory.lift);if(launch.lengthSq()>1e-8)launch.normalize();else launch.set(0,0,1);
+   for(const core of [false,true]){
+    if(this.particles.length>=180)break;
+    const size=signature.flash*(core?.72:1);
+    this.particle(a,core?0xfff5c9:c,size,size*.18,signature.life*(core?.72:1));
+    const p=this.particles[this.particles.length-1],m=p.mesh.material as T.MeshBasicMaterial;
+    p.mesh.name=core?'muzzle-hot-core':'muzzle-flash';p.mesh.geometry=core?flashCore:flashEnvelope;p.mesh.quaternion.setFromUnitVectors(up,launch);
+    p.fresh=true;p.flashStretch=signature.length;p.mesh.scale.set(size,size*signature.length,size);m.toneMapped=false;
+   }
+   if(signature.smoke>0&&this.clouds.length<60){const q=a.clone().addScaledVector(launch,.25);this.cloud(q,0x99958a,signature.smoke*.7,signature.smoke*2.4,.32+signature.smoke*.48,new T.Vector3(launch.x*.7,.55+signature.smoke*.35,launch.z*.7),.42+signature.smoke*.18);}
+  }else this.particle(a,c,.17,.50,.11);
   if(this.projectiles.length>=96){if(heavy&&!cosmetic)this.onStructureImpact?.(b,weapon==='artillery'?76:38,weapon==='artillery'?5.5:3.2);return;}
   const mesh=new T.Mesh(trajectory.body==='shell'?shell:trajectory.body==='slug'?bullet:trajectory.body==='orb'?ball:bullet,new T.MeshBasicMaterial({color:trajectory.body==='shell'?0xffbf75:trajectory.glow,toneMapped:false}));mesh.name='battle-projectile';mesh.position.copy(a);mesh.scale.setScalar(trajectory.body==='orb'?.16:trajectory.size);mesh.visible=trajectory.body!=='none';
   const trace=new T.Mesh(tracerGeo,new T.MeshBasicMaterial({color:c,transparent:true,opacity:.87,depthWrite:false,toneMapped:false,blending:trajectory.motion==='beam'?T.AdditiveBlending:T.NormalBlending}));trace.name='battle-tracer';trace.visible=false;this.scene.add(mesh,trace);
@@ -161,6 +180,6 @@ export class BattleFX{
   this.trails=this.trails.filter(t=>{if(t.update(this.trailTime))return true;this.scene.remove(t.mesh);this.trailPool.push(t);return false;});
   this.clouds=this.clouds.filter(c=>{c.age+=dt;const t=c.age/c.life;if(t>=1){this.releaseCloud(c.sprite);return false;}c.sprite.position.addScaledVector(c.velocity,dt);const size=T.MathUtils.lerp(c.size,c.end,Math.sqrt(t));c.sprite.scale.set(size,size*c.flatten,1);c.sprite.material.opacity=c.opacity*Math.min(1,t*12)*(1-t);return true;});
   this.scars=this.scars.filter(s=>{s.age+=dt;if(s.age>=50){this.scene.remove(s.mesh);this.scarPool.push(s.mesh);return false;}(s.mesh.material as T.MeshBasicMaterial).opacity=.73*Math.min(1,(50-s.age)/10);return true;});
-  this.particles=this.particles.filter(p=>{p.age+=dt;const t=p.age/p.life;if(t>=1){this.release(p.mesh);return false;}p.mesh.position.addScaledVector(p.velocity,dt);p.mesh.scale.setScalar(T.MathUtils.lerp(p.start,p.end,t));(p.mesh.material as T.MeshBasicMaterial).opacity=(1-t)*.9;return true;});
+  this.particles=this.particles.filter(p=>{if(p.fresh){p.fresh=false;return true;}p.age+=dt;const t=p.age/p.life;if(t>=1){this.release(p.mesh);return false;}p.mesh.position.addScaledVector(p.velocity,dt);const scale=T.MathUtils.lerp(p.start,p.end,t);if(p.flashStretch)p.mesh.scale.set(scale,scale*p.flashStretch,scale);else p.mesh.scale.setScalar(scale);(p.mesh.material as T.MeshBasicMaterial).opacity=(1-t)*.9;return true;});
  }
 }
