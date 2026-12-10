@@ -43,3 +43,5 @@ describe('tactical field transport',()=>{
   const {c,r,t,m}=setup();c.spawnUnit(deck[0],24,0,0);r.root.position.set(24,5,0);expect(r.pickupField(c,c.enemies[0])).toBe(true);r.hp=0;r.update(.05,t,c,m,[],-41,20,false);expect(r.cargo).toHaveLength(0);expect(c.enemies).toHaveLength(0);r.reset();expect(r.fieldLoaded).toBe(0);expect(r.fieldDeployed).toBe(0);
  });
 });
+
+it('rival successful forward airlift creates the same automatic support opportunity as player',()=>{const {c,r,t}=setup();r.cargo.push(deck[0]);r.root.position.set(4.3,5,28);r.lane=28;expect(r.drop(c)).toBe(1);c.enemies[0].fall=0;r.ready.push(deck[1]);r.dispatchClock=0;r['produce'](.5,t,c,20,[]);expect(r.tactics.plan?.reason).toBe('airlift');expect(r.tactics.plan?.lane).toBe(28);expect(r.tactics.airliftDispatches).toBe(1);expect(r.autoDeployed).toBe(1);});

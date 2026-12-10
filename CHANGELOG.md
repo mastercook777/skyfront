@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.1 — Action-led Command
+- Producer verifies concentration solves long stalemates (v0.3.0 2:41 victory, 49/49 paid dispatches) but rejects extra lane buttons as inconsistent with light action RTS. Remove manual lane selection; existing chips are read-only.
+- Shared TacticalDispatch for both sides identifies feasible local breakthroughs, relief and weak-lane counterattacks. Successful frontline airlifts of living landed combat troops, or support with a fighting core, can create a 16s support opportunity; field transfer must move ≥10m. Signals disappear on loss/recapture into cargo, expire, or invalid local situation. Two of three dispatches may prioritize valid plan, third other lanes; no new units, credits, XP, stats, or controls. Existing hero AI prioritizes its active plan for escort; recovery/HQ/airlift rules retained. Match result tracks paid airlift-support dispatches. All thresholds provisional.
+
 ## v0.3.0 — Frontline Dispatch Priority
 - Producer accepts Enhanced transformation audio as baseline; promote as default without any further sound changes.
 - Return to battlefield replayability: tap an existing A/B/C frontline chip to prioritize that lane for two of three successful paid automatic dispatches. Remaining dispatch uses the ordinary selector among other lanes. Tap again to restore AUTO; reset clears focus. Show selected lane and status; no new units, resources, stat changes, existing-unit reassignment or new map. Original AI and airlift rules unchanged. Playtest strategic value and physical touch layout.

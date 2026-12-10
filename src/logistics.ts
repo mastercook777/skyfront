@@ -11,7 +11,7 @@ export function selectPost(posts:Post[],side:Side,forces:{lane:number;card?:Card
  const score=(p:Post)=>{const local=forces.filter(u=>nearestLane(u.lane)===p.z&&(u.hp??1)>0);const same=local.filter(u=>u.card?.id===card.id).length;const front=local.filter(u=>u.card?.id==='infantry'||u.card?.id==='tank').length;const support=card.id==='artillery'||card.id==='aa'||card.id==='repair';const complement=card.id==='tank'?local.some(u=>u.card?.id==='infantry'):card.id==='infantry'?local.some(u=>u.card?.id==='tank'):front>0;const pressure=opponents.filter(u=>u.hp>0&&u.fall===0&&Math.abs(u.root.position.z-p.z)<10&&Math.abs(u.root.position.x)<20).length;const threatened=p.owner===side&&(side==='blue'?p.threatened:p.orangeThreatened);const relief=(threatened||pressure>0)&&local.length<pressure+2?Math.min(3.8,pressure*.7+(threatened?1.8:0)):0;return (p.owner===side?(card.id==='infantry'?7:2):p.owner==='neutral'?0:1)+local.length*(support?.6:1.1)+same*1.35-(complement?(support?3.4:2.3):0)-relief;};
  return [...posts].sort((a,b)=>score(a)-score(b))[0];
 }
-// A player focus is a priority, not a new source of troops. Reserve every third
+// An autonomous focus is a priority, not a new source of troops. Reserve every third
 // successful dispatch for the remaining lanes; fall back to ordinary routing
 // if a preferred lane has no usable exit.
 export function dispatchPriority(posts:Post[],focus:number|null,sequence:number,choose:(posts:Post[])=>Post):Post[]{
@@ -21,6 +21,70 @@ export function dispatchPriority(posts:Post[],focus:number|null,sequence:number,
  if(!others.length)return [selected];
  const alternate=choose(others);
  return sequence%3===2?[alternate,selected]:[selected,alternate];
+}
+type TacticalUnit={card:Card;hp:number;fall:number;lane:number;carried?:boolean;root:{position:{x:number;z:number}}};
+export type TacticalReason='airlift'|'breakthrough'|'relief'|'counterattack';
+type Plan={lane:number;reason:TacticalReason;score:number};
+const core=(u:TacticalUnit)=>u.card.id==='infantry'||u.card.id==='tank';
+const weight=(u:TacticalUnit)=>Math.max(0,Math.min(1,u.hp/u.card.hp))*(u.card.id==='tank'?2:u.card.id==='artillery'?1.5:u.card.id==='repair'?.5:1);
+const active=(u:TacticalUnit)=>u.hp>0&&!u.carried&&u.fall===0;
+const direction=(side:Side)=>side==='blue'?1:-1;
+const atFront=(u:TacticalUnit,lane:number,side:Side)=>Math.abs(u.root.position.z-lane)<=12&&direction(side)*u.root.position.x>=-22&&direction(side)*u.root.position.x<=37;
+export const FOOTHOLD_SECONDS=16;
+// The actual dropped object is the signal, not a button or a fixed map marker.
+// A transferred unit must move meaningfully; a pending/failing/remote drop
+// never commands new troops. Signals expire and cannot outlive their units.
+export class TacticalDispatch{
+ private signals=new Map<TacticalUnit,{lane:number;expires:number}>();
+ private clock=0;private think=0;private holdUntil=0;
+ plan:Plan|null=null;airliftDispatches=0;
+ reset(){this.signals.clear();this.clock=this.think=this.holdUntil=this.airliftDispatches=0;this.plan=null;}
+ noteDrop(unit:TacticalUnit,side:Side,origin?:{x:number;z:number}){
+  const p=unit.root.position;
+  if(!atFront(unit,nearestLane(unit.lane),side)||!walkable(p.x,p.z))return;
+  if(origin&&Math.hypot(origin.x-p.x,origin.z-p.z)<10)return;
+  this.signals.set(unit,{lane:nearestLane(unit.lane),expires:this.clock+FOOTHOLD_SECONDS});this.think=0;
+ }
+ update(dt:number,posts:Post[],side:Side,own:readonly TacticalUnit[],opponents:readonly TacticalUnit[]){
+  this.clock+=dt;
+  for(const [u,s] of this.signals){if(s.expires<=this.clock||u.hp<=0||u.carried||!own.includes(u)||!atFront(u,s.lane,side)){this.signals.delete(u);this.think=0;}}
+  this.think-=dt;if(this.think>0)return;this.think=.5;
+  const candidates:Plan[]=[];
+  const dir=direction(side);
+  for(const p of posts){
+   const local=own.filter(u=>active(u)&&atFront(u,p.z,side)&&nearestLane(u.lane)===p.z);
+   const enemy=opponents.filter(u=>active(u)&&atFront(u,p.z,side));
+   const allies=local.reduce((s,u)=>s+weight(u),0),hostile=enemy.reduce((s,u)=>s+weight(u),0),cores=local.filter(core);
+   const hostileOwned=p.owner!=='neutral'&&p.owner!==side,owned=p.owner===side;
+   const threatened=owned&&(side==='blue'?p.threatened:p.orangeThreatened);
+   const lifted=local.filter(u=>this.signals.get(u)?.lane===p.z);
+   const liftWeight=lifted.reduce((s,u)=>s+weight(u),0);
+   // Infantry or armor can establish a point; support alone needs an existing
+   // fighting core. Do not send reinforcements after a doomed isolated drop.
+   if(liftWeight>=.45&&cores.length&&hostile<=allies+3.5&&(!owned||hostile>.35||local.some(u=>dir*u.root.position.x>4))){
+    candidates.push({lane:p.z,reason:'airlift',score:8+Math.min(3,liftWeight)+Math.min(2,hostile*.4)+(!owned?1:0)});
+   }
+   // Defend a threatened held post when a feasible local fight exists.
+   if(threatened&&hostile>0&&hostile<=allies+4.5)candidates.push({lane:p.z,reason:'relief',score:5.4+Math.min(3,hostile)-Math.max(0,allies-hostile)*.25});
+   // Two real fighting units near the line can form a breakthrough. Do not
+   // flood an empty home lane, a hopeless meat grinder, or a vastly saturated front.
+   if(cores.length>=2&&allies>=2.2&&hostile<=allies+1.5&&(hostile>.25||!owned||cores.some(u=>dir*u.root.position.x>7))){
+    const margin=allies-hostile;
+    candidates.push({lane:p.z,reason:'breakthrough',score:4.6+Math.min(2,Math.max(-1,margin)*.6)+(hostileOwned?1:0)+(owned?.4:0)-Math.max(0,margin-6)*.45});
+   }
+  }
+  // Existing weak-lane counterattack, now shared by both sides.
+  const counter=counterattackPost(posts,side,own,opponents);
+  if(counter)candidates.push({lane:counter.z,reason:'counterattack',score:4.5});
+  candidates.sort((a,b)=>b.score-a.score);
+  const best=candidates[0]??null;
+  const current=this.plan&&candidates.find(p=>p.lane===this.plan!.lane&&p.reason===this.plan!.reason);
+  if(current&&best&&this.clock<this.holdUntil&&best.score-current.score<2){this.plan=current;return;}
+  if(best?.lane!==this.plan?.lane||best?.reason!==this.plan?.reason||this.clock>=this.holdUntil)this.holdUntil=this.clock+8;
+  this.plan=best;
+ }
+ choices(posts:Post[],sequence:number,choose:(posts:Post[])=>Post){return dispatchPriority(posts,this.plan?.lane??null,sequence,choose);}
+ dispatched(lane:number){if(this.plan?.reason==='airlift'&&this.plan.lane===lane)this.airliftDispatches++;}
 }
 export function dispatchPoints(card:Card,side:Side,territory:Territory,lane:number){
  const dir=side==='blue'?1:-1;

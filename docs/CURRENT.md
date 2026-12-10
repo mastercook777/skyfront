@@ -1,13 +1,13 @@
-# Current handoff — v0.3.0
+# Current handoff — v0.3.1
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Producer accepts v0.2.9 Enhanced transform mix; now default. Chassis/sound pass closed until wider quality gap or regression. Return to battlefield repeat-play gate. v0.3.0 adds optional player dispatch focus via existing A/B/C frontline chips: two of three successful paid dispatches toward selected lane, third toward other lanes using ordinary automatic selection; fallback other lane on blocked exits. Tap again for AUTO; reset clears. No change to existing units, airlift, production, resource/stat parameters or rival. New tactical lever, human match/physical touch acceptance pending.
+v0.3.0 proved concentration can finish a match quickly (producer 2:41 win, 49/49 paid dispatch, no blue airlift). Producer rejects manual lane clicking as added attention burden. v0.3.1 removes buttons, shares automatic TacticalDispatch for both sides: local breakthrough, relief, counterattack and temporary support for meaningful successful frontline airlift. Existing LOAD/DROP express intent; no free spawns, damage, economy or controls. Read-only priority feedback and airlift-support dispatch result count. Match balance and device feel pending.
 
 ## Accepted baselines
-- Flight v0.1.93; mech surface v0.1.94, stance v0.1.97, wing v0.1.98, hardware v0.1.99, transform v0.2.0, nose stow v0.2.1 accepted.
-- Armed gait/melee, v0.1.85 footfalls, B/C blade resonance v0.1.86 mix, Enhanced transform v0.2.9 retained.
-- Buildings functional silhouettes; prototype bounds provisional.
+- Vanguard flight/stance/rig and Enhanced transform mix accepted; no chassis changes.
+- Armed gait/melee, v0.1.85 footfalls, B/C blade resonance retained.
+- No changes to existing five role stats, production or map.
 
 ## Next spiral
-Play several matches, compare AUTO vs focus, try rescue a losing lane and coordinated airlift/flank. Review opening snowball and decision diversity before other changes. Deferred title/tutorial/build/sortie/BGM/character radio remain gated.
+Producer wants to consider additional unit types, second battlefield and second mech after this iteration. Validate action-led tactical loop first, then plan a small content expansion with distinct strategic roles, not reskins; preserve five-slot Army Deck and no extra controls. Deferred title/tutorial/build/sortie/BGM/character radio remain gated until repeat-play approval.
