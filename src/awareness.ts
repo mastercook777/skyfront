@@ -1,5 +1,6 @@
 import {defenseWalls} from './warfield-layout';
 import {roads} from './road-network';
+import {citySites,cityLots} from './city-layout';
 import {FIELD_X,FIELD_Z,HQ_X,CHANNELS,LANES} from './map';
 import type {Owner} from './territory';
 type Position={x:number;z:number};
@@ -34,6 +35,8 @@ export function drawMinimap(canvas:HTMLCanvasElement,data:MapData){
  for(const x of CHANNELS)rect(x,0,5.5,FIELD_Z*2,'#527e91');
  for(const x of [-31,31])rect(x,28,27,22,'#405c3d');
  // Same sampled paths as terrain. Round joins and widths distinguish the lanes.
+ for(const p of cityLots)rect(p.x,p.z,p.w,p.d,p.kind==='court'?'#727b70':'#5d6b65');
+ for(const p of citySites)rect(p.x,p.z,p.w,p.d,'#92988c');
  c.lineCap='round';c.lineJoin='round';
  for(const p of [...roads].sort((a,b)=>a.width-b.width)){c.strokeStyle=p.kind==='track'?'#8f8064':p.kind==='service'?'#757f73':'#a0a69a';c.lineWidth=Math.max(1,p.width*w/(2*FIELD_X));c.beginPath();p.points.forEach(([x,z],i)=>i?c.lineTo(X(x),Z(z)):c.moveTo(X(x),Z(z)));c.stroke();}
  c.lineCap='butt';c.lineJoin='miter';

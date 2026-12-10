@@ -2,7 +2,7 @@ import * as T from 'three';
 import {FIELD_X,FIELD_Z,HQ_X,LANES,CHANNELS} from './map';
 import {woodlandGround,defenseBlocked,repairSites} from './warfield-layout';
 import {sampleRoad,roadDistance} from './road-network';
-import {citySites} from './city-layout';
+import {citySites,cityLots,inCityLot} from './city-layout';
 const clamp=(n:number)=>Math.max(0,Math.min(1,n));
 const smooth=(a:number,b:number,v:number)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t);};
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
@@ -14,7 +14,7 @@ export function pavingDistance(x:number,z:number){let d=roadDistance(x,z);for(co
 export function bankDistance(x:number){return Math.min(...CHANNELS.map(c=>Math.abs(x-c)));}
 export function forestWeight(x:number,z:number){const a=Math.abs(x),n=terrainNoise(a*.11,z*.11);return smooth(16,22,a)*(1-smooth(40,46,a))*smooth(15,23,z)*(1-smooth(39,44,z))*(.62+.38*n);}
 export function vegetationClear(x:number,z:number,margin=.7){
- return Math.abs(x)<FIELD_X-1&&Math.abs(z)<FIELD_Z-1&&bankDistance(x)>3.05+margin&&pavingDistance(x,z)>margin&&!defenseBlocked(x,z,margin)&&!repairSites.some(p=>Math.hypot(x-p.x,z-p.z)<5.6+margin)&&!LANES.some(l=>Math.hypot(x,z-l)<4.3+margin)&&!citySites.some(p=>rectDistance(x,z,p)<margin+1)&&!(Math.abs(x)>HQ_X-9&&Math.abs(z)<10+margin);
+ return Math.abs(x)<FIELD_X-1&&Math.abs(z)<FIELD_Z-1&&bankDistance(x)>3.05+margin&&pavingDistance(x,z)>margin&&!defenseBlocked(x,z,margin)&&!repairSites.some(p=>Math.hypot(x-p.x,z-p.z)<5.6+margin)&&!LANES.some(l=>Math.hypot(x,z-l)<4.3+margin)&&!inCityLot(x,z,margin)&&!citySites.some(p=>rectDistance(x,z,p)<margin+1)&&!(Math.abs(x)>HQ_X-9&&Math.abs(z)<10+margin);
 }
 type RGB=readonly [number,number,number];
 const meadow:RGB=[133,153,107],dry:RGB=[166,159,119],green:RGB=[112,139,94],soil:RGB=[153,137,108],wood:RGB=[94,116,78],leafLitter:RGB=[112,112,81],gravel:RGB=[167,158,134],wet:RGB=[103,113,91];
@@ -28,6 +28,8 @@ export function terrainColor(x:number,z:number):RGB{
  const forest=forestWeight(x,z);c=blend(c,blend(wood,leafLitter,mid*.55),forest*.95);
  const r=sampleRoad(x,z),road=Math.max(0,r?.edge??Infinity);c=blend(c,gravel,(1-smooth(.05,1.25+mid*.7,road))*(.66+.16*detail));
  const bank=bankDistance(x);c=blend(c,gravel,(1-smooth(3.05,5.2+mid*.6,bank))*.83);c=blend(c,wet,1-smooth(2.25,3.32,bank));
+ // Urban lots are painted, not new obstacles. Asymmetric court, parking and loading layouts.
+ if(z< -12||z>32)for(const p of cityLots){if(Math.abs(x-p.x)>p.w/2+.22||Math.abs(z-p.z)>p.d/2+.22)continue;const dx=x-p.x,dz=z-p.z,edge=Math.max(Math.abs(dx)-p.w/2,Math.abs(dz)-p.d/2);let lot:RGB=p.kind==='court'?[161,157,142]:p.kind==='parking'?[108,117,114]:[139,138,124];if(p.kind==='court'){if(Math.abs(dx%1.45)<.055||Math.abs(dz%.9)<.055)lot=blend(lot,[112,117,110],.50);}else if(p.kind==='parking'){if(Math.abs((dx+p.w/2)%1.25)<.08&&Math.abs(dz)<p.d*.43)lot=[204,201,177];}else if(Math.abs(dz)>p.d*.36&&Math.abs(dx)<p.w*.45){lot=blend(lot,Math.floor((dx+dz)*3)%2===0?[191,165,102]:[94,98,89],.65);}c=blend(c,lot,1-smooth(-.12,.20,edge));}
  // All roads are painted into the same continuous ground: smooth joins, no coplanar overlaps.
  if(r&&bank>2.75){const kind=r.road.kind,asphalt:RGB=kind==='arterial'?[92,104,106]:kind==='street'?[110,119,116]:kind==='service'?[137,139,126]:[143,128,99];
   const alpha=1-smooth(-.16,.19,r.edge+(kind==='track'?(detail-.5)*.20:0));

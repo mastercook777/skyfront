@@ -284,3 +284,14 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102
 /* Virtual landscape: browser hit testing follows the transformed app. Explicit logical scroll handles WebKit gesture axes. */
 #app[data-rotation=clockwise] :is(#panel,#heroChoices,.resultBody,#updateNotice){touch-action:none}
 #app[data-rotation=clockwise] :is(input,select,textarea){touch-action:manipulation}
+
+/* MOBA-style ace health. Separate from world text labels, fixed logical screen pixels.
+   No pointer hit target: mobile joystick and action buttons retain priority. */
+.heroWorldHealth{position:absolute;left:0;top:0;display:flex;align-items:center;gap:3px;width:76px;height:13px;pointer-events:none;z-index:4;will-change:transform}
+.heroWorldHealth[hidden]{display:none!important}.heroHealthLevel{display:grid;place-items:center;width:13px;height:13px;flex:none;border:1px solid #a9e4ee;background:#102930;color:#e6f8ff;font:800 9px/1 system-ui,sans-serif;border-radius:2px;box-shadow:0 1px 3px #000b}
+.heroHealthTrack{position:relative;flex:1;height:9px;background:#182326;border:1px solid #e2f3ef;border-radius:2px;box-shadow:0 1px 3px #000b;overflow:hidden}
+.heroHealthTrack i{display:block;width:100%;height:100%;transform-origin:left center;background:linear-gradient(#b5f6a4,#50ce78)}
+.heroWorldHealth[data-team=enemy] .heroHealthLevel{border-color:#ffd1ae;background:#542d24;color:#ffe6d0}
+.heroWorldHealth[data-team=enemy] .heroHealthTrack{border-color:#ffe0c8}.heroWorldHealth[data-team=enemy] .heroHealthTrack i{background:linear-gradient(#ffa985,#e75148)}
+.heroWorldHealth[data-low=true] .heroHealthTrack{border-color:#ffe48c;box-shadow:0 0 4px #ffc45d,0 1px 3px #000}.heroWorldHealth[data-team=player][data-low=true] .heroHealthTrack i{background:#ffbd54}
+.touch-layout .heroWorldHealth{width:70px;height:12px}.touch-layout .heroHealthLevel{width:12px;height:12px}.touch-layout .heroHealthTrack{height:8px}

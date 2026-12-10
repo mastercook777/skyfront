@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.63 — Districts & Ace Health
+- MOBA-style fixed-screen overhead health and level for both hero forms, player green and rival red, low HP warning, hide dead/offscreen; retain HUD and remove old rival floating text. Original civilian architecture: western terraces/towers/market/depot vs eastern offices/industrial sawtooth roofs and market; asymmetric painted courts/loading/parking, original mirrored solid envelopes and roads retained. Critical damage replaces the intact shell with exposed floors and columns; destroyed rubble remains low/passable. Add district damage inspection and both hero health screenshot checks. No combat stats or AI changes.
+
 ## v0.1.62 — Warfield Art 2.3B / Road Network
 - Replace uniform longitudinal grid and parallel paved lanes with authored rounded road paths: straight central military arterial, northern urban access and dead ends, southern winding gravel tracks, short base and repair branches. One continuous terrain atlas paints roads, shoulders, ruts and lane markings without overlapping meshes; minimap, vegetation, ground effects and woodland speed exemptions use the same paths. Preserve six bridge anchors, all facility footprints and map navigation. Existing 76% woodland speed factor remains, but its road exemptions follow the new tracks. No combat/economy/AI tuning.
 

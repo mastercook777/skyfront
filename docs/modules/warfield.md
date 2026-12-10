@@ -22,3 +22,6 @@ Reference principles: World in Conflict aerial regional composition (https://www
 
 ## Art 2.3B road network (v0.1.62)
 Producer accepts low-poly trees but rejects grid-like streets. Shared road-network.ts defines rounded authored paths, military arterial, urban streets/dead ends, woodland dirt tracks and short service branches. Bake road paint/shoulders/ruts into terrain atlas, retaining only small HQ apron meshes. Use same paths for minimap, foliage clearance, ground surface and woodland speed exemption. Preserve all existing bridges, landmarks and collision geometry; road exemption locations change but .76 speed factor remains symmetric. No stat tuning. Inspect full map and normal camera before city pass.
+
+## Art 2.4 districts (v0.1.63)
+Producer accepts Art 2.3B roads, notes symmetry. Keep approved road/solid geometry and heights for fairness. Western terraces, balcony towers, market and depot vs eastern office glazing, market and sawtooth industry; asymmetric painted courts, parking, loading areas and minimap outlines. Critical state replaces full shell with exposed slabs, columns and missing roof; low rubble passable only at destruction, reset restores original. LAB district/damage views. Verify phone-scale readability and performance; route asymmetry deferred to later map-layout work.

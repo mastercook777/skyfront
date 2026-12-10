@@ -15,7 +15,7 @@ try{
  await launch.goto('http://127.0.0.1:4173/');await launch.locator('#startBattle').tap();
  await launch.waitForFunction(()=>window.immersiveCalls?.length>=2,undefined,{timeout:10000}).catch(async e=>{throw Error('Immersive gesture trace: '+JSON.stringify(await launch.evaluate(()=>({calls:window.immersiveCalls,layout:document.querySelector('#game')?.dataset.layout,session:document.querySelector('#game')?.dataset.session,status:document.querySelector('#fullscreenStatus')?.textContent})))+' '+e.message);});
  assert.deepEqual(await launch.evaluate(()=>window.immersiveCalls),['fullscreen','landscape']);
- assert.equal(await launch.locator('#game').getAttribute('data-session'),'match');
+ assert.equal(await launch.locator('#game').getAttribute('data-session'),'match');await launch.locator('#playerHealth').waitFor({state:'visible'});assert.equal(await launch.locator('#playerHealth [role=meter]').getAttribute('aria-valuemax'),'100');
  const assets=await launch.evaluate(async()=>{const m=await (await fetch(document.querySelector('link[rel=manifest]').href)).json();const sizes=[];for(const i of m.icons){const img=new Image();img.src=new URL(i.src,document.querySelector('link[rel=manifest]').href).href;await img.decode();sizes.push(img.naturalWidth);}return {display:m.display,orientation:m.orientation,sizes};});
  assert.deepEqual(assets,{display:'standalone',orientation:'landscape',sizes:[192,512]});
  await launch.close();
