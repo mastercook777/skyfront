@@ -16,7 +16,7 @@ function solid(rings:number[][][],flip=false,cap=true){
  if(flip)for(let i=0;i<idx.length;i+=3){const a=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=a;}
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);const flat=geo.toNonIndexed();geo.dispose();flat.computeVertexNormals();return flat;
 }
-function loft(g:T.Group,sections:Section[],m:T.Material,accent?:T.Material,paint?:(segment:number,face:number)=>boolean){const geo=solid(sections.map(ring));if(accent&&paint){for(let i=0;i<sections.length-1;i++)for(let j=0;j<8;j++)geo.addGroup((i*8+j)*6,6,paint(i,j)?1:0);geo.addGroup((sections.length-1)*48,36,0);return part(g,geo,[m,accent]);}return part(g,geo,m);}
+function loft(g:T.Group,sections:Section[],m:T.Material,accent?:T.Material,paint?:(segment:number,face:number)=>boolean){const geo=solid(sections.map(ring));if(accent&&paint){const ids:number[][]=[[],[]];for(let i=0;i<sections.length-1;i++)for(let j=0;j<8;j++){const target=ids[paint(i,j)?1:0],start=(i*8+j)*6;for(let k=0;k<6;k++)target.push(start+k);}for(let k=(sections.length-1)*48;k<geo.attributes.position.count;k++)ids[0].push(k);geo.setIndex([...ids[0],...ids[1]]);geo.addGroup(0,ids[0].length,0);geo.addGroup(ids[0].length,ids[1].length,1);return part(g,geo,[m,accent]);}return part(g,geo,m);}
 // Spanwise airfoil: leading edge, lower skin, trailing edge, upper skin.
 // Same cross section used for swept wing, flap and tailplane.
 type WingSection=readonly [span:number,front:number,rear:number,centerY:number,thickness:number];

@@ -11,7 +11,7 @@ try{
  await page.goto('http://127.0.0.1:4173/');
  // Capture the new flight form before the longer mech regression suite.
  mkdirSync('visual-review',{recursive:true});await page.locator('#lab').click();await page.locator('#clear').click();await page.locator('#inspectAngle').selectOption('top');await page.locator('#inspectMech').check();
- for(const angle of ['top','three','belly','rear']){if(angle!=='top'){await page.locator('#lab').click();await page.locator('#inspectAngle').selectOption(angle);await page.locator('#close').click();}await page.waitForTimeout(1500);const shot=await page.screenshot({path:'visual-review/airframe-'+angle+'.jpg',type:'jpeg',quality:76,clip:{x:280,y:45,width:560,height:550}});if(angle==='top'||angle==='three')console.log('SKYFRONT_IMAGE_airframe-'+angle+'='+shot.toString('base64'));}
+ for(const angle of ['top','three','side','belly','rear']){if(angle!=='top'){await page.locator('#lab').click();await page.locator('#inspectAngle').selectOption(angle);await page.locator('#close').click();}await page.waitForTimeout(1500);const shot=await page.screenshot({path:'visual-review/airframe-'+angle+'.jpg',type:'jpeg',quality:76,clip:{x:280,y:45,width:560,height:550}});if(angle==='top'||angle==='three')console.log('SKYFRONT_IMAGE_airframe-'+angle+'='+shot.toString('base64'));}
  await page.locator('#lab').click();await page.locator('#inspectMech').uncheck();await page.locator('#close').click();console.log('SKYFRONT_AIRFRAME_CAPTURED');
  // Real desktop input regression: the previous mode button retained focus and
  // Space natively clicked it, destroying the live match instead of transforming.
