@@ -2,6 +2,8 @@
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
+Producer rejects v0.1.87 flight silhouette (chibi, short/needle nose, broad wings, absent signature missiles). New project-wide art rule: prototype dimensions and bounds are provisional; establish correct shape, adapt dependent systems/tests, preserve gameplay fairness and approved art. See art-direction.md and vanguard-spec.md; v0.1.87 vehicle.test.ts has old size bounds that must be revised with redesign. This is a docs-only update; no model/test changes yet.
+
 v0.1.87 Combat 2.4 A: rebuild Vanguard flight form with original longitudinal lofts, swept airfoil sections, tapered canopy, twin recessed intake/nozzles, separate tailplane and ventral folded-arm pivots, both teams. Add Lab top/underside views and geometry/pivot tests. Preserve existing flight/match stats, accepted mech, sounds, and interim two-model swap. Producer visual review required. Next 2.4 B: integrate matching cockpit/wing/engine motifs into mech; 2.4 C semi-transform, 2.4 D synchronized mechanical audio/VFX. Battlefield replay gate still applies; no title/voice/BGM work.
 
 Producer phase decision (2026-12-10): battlefield replayability first. Defer production title, tutorial, pre-battle build, sortie animation, BGM and live character radio until the producer confirms players want several more matches. Deferred ideas recorded in PROTOTYPE.md. No gameplay changes in this documentation update.
@@ -15,4 +17,4 @@ v0.1.84: producer accepts v0.1.83 resonant slash direction, requests slightly lo
 Earlier sound iterations: see CHANGELOG and docs/beam-saber-sfx.md.
 
 ## Next spiral
-Review airframe at match zoom and Lab three-quarter, top, underside, rear; then 2.4 B/C/D in order, preserving accepted mech and responsive gameplay. Return to core battlefield replayability (AI counterplay, territory/logistics, tactical diversity, combat feel, readability/performance) before deferred experience work.
+Redo Combat 2.4 A flight silhouette with elongated nose/forebody, slimmer wings, recognizable missile stores/bay and no legacy bounding-box constraint. Update relevant geometry tests, anchors and camera framing; review at match zoom and Lab angles. Only after producer approval move to 2.4 B/C/D, preserving accepted mech and responsive gameplay. Return to core battlefield replayability (AI counterplay, territory/logistics, tactical diversity, combat feel, readability/performance) before deferred experience work.
