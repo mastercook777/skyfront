@@ -1,8 +1,8 @@
-# Current handoff — v0.2.7
+# Current handoff — v0.2.8
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Producer rejects H/I and stresses transform audio is foundational, wants same successful procedural method as beam saber rather than external tools. v0.2.7 J is a single 2.2s original timbre study using the exact unchanged cascaded/RMS-normalized bandpass helper from accepted beam synthesis. Separately enveloped structural resonances and two actuator accents, low-band peak and downward relaxation; no dominant oscillator or broad noise bed. Default remains v0.2.0 recorded-sample baseline; all prior variants retained. No reference recording redistributed. Subjective acceptance pending; don't shorten until timbre accepted. No blade/visual/gameplay changes.
+Producer rejects J as strange; reuse reference-analysis methodology, not beam DSP. Reopened VF-1 source and measured short-window periodicity and partials: initial harmonic relation near 140/280/420 Hz, second strong near-300 Hz mode, release adds lower modes rather than a single continuous pitch glide. K (2.2s) is independent original synthesis: coherent harmonic actuator, separate engagement, overlapping unloading/settling modes and localized mechanical transients. Prior J/A–I retained for comparison; original v0.2.0 remains default. No source audio distributed, no other audio, rig or gameplay changes. Subjective listening pending.
 
 ## Accepted baselines
 - Flight v0.1.93; mech surface v0.1.94, stance v0.1.97, wing v0.1.98, hardware v0.1.99, semi-continuous transform v0.2.0, nose stow v0.2.1 accepted.
@@ -10,4 +10,4 @@ Producer rejects H/I and stresses transform audio is foundational, wants same su
 - Buildings functional silhouettes; prototype bounds provisional.
 
 ## Next spiral
-Audition J in Lab; if timbre accepted, adapt duration and lock reusable transform sound baseline, then return to battlefield replayability before deferred title/tutorial/build/sortie/BGM/character radio.
+Audition K against original. Do not promote or shorten until timbre accepted; then lock reusable transform baseline and return to battlefield replayability before deferred title/tutorial/build/sortie/BGM/character radio.

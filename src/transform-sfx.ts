@@ -38,9 +38,9 @@ export function synthTransform(kind:MechanicalKind,rate:number){
 // of a producer-supplied reference: a low resonant body, a second movement
 // pulse, a brief upward metallic/electronic flourish and compact decay.
 // No reference recording, sampled waveform or extracted assets are used.
-export const resonantTransformKinds=['transformA','transformB','transformC','transformD','transformE','transformF','transformG','transformH','transformI','transformJ'] as const;
+export const resonantTransformKinds=['transformA','transformB','transformC','transformD','transformE','transformF','transformG','transformH','transformI','transformJ','transformK'] as const;
 export type ResonantTransformKind=typeof resonantTransformKinds[number];
-export type TransformSlot='original'|'legacy'|'A'|'B'|'C'|'D'|'E'|'F'|'G'|'H'|'I'|'J';
+export type TransformSlot='original'|'legacy'|'A'|'B'|'C'|'D'|'E'|'F'|'G'|'H'|'I'|'J'|'K';
 export const resonantTransformProfiles={
  transformA:{duration:.80,body:1.15,texture:1.0,rise:.55,base:154,brightness:.88,seed:0x19837},
  transformB:{duration:.82,body:1.00,texture:1.04,rise:1.0,base:178,brightness:1.0,seed:0x29643},
@@ -51,12 +51,14 @@ export const resonantTransformProfiles={
  transformG:{duration:1.12,body:.83,texture:1,rise:.12,base:178,brightness:1,seed:0x39ea1},
  transformH:{duration:.94,body:1,texture:.20,rise:0,base:286,brightness:1,seed:0xa5813},
  transformI:{duration:1.32,body:1,texture:.20,rise:0,base:286,brightness:1,seed:0xa5813},
- transformJ:{duration:2.20,body:1,texture:1,rise:0,base:280,brightness:1,seed:0x319a27}
+ transformJ:{duration:2.20,body:1,texture:1,rise:0,base:280,brightness:1,seed:0x319a27},
+ transformK:{duration:2.20,body:1,texture:.24,rise:0,base:140,brightness:1,seed:0x581fa2}
 } as const;
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 const ease=(x:number)=>{x=clamp(x);return x*x*(3-2*x);};
 function envelope(t:number,points:readonly (readonly [number,number])[]){for(let i=1;i<points.length;i++)if(t<=points[i][0]){const [a,x]=points[i-1],[b,y]=points[i];return x+(y-x)*ease((t-a)/(b-a));}return points[points.length-1][1];}
 export function synthResonantTransform(kind:ResonantTransformKind,rate:number){
+ if(kind==='transformK')return synthCoupledMechanism(rate);
  if(kind==='transformJ')return synthCascadeChassis(rate);
  if(kind==='transformH'||kind==='transformI')return synthResonantChassis(kind,rate);
  if(kind==='transformF'||kind==='transformG')return synthArticulatedMotion(kind,rate);
@@ -287,6 +289,59 @@ export function synthCascadeChassis(rate:number){
   const support=(frame[i]*.075+link[i]*.047)*(e1+.45*e2);
   const fade=Math.max(0,Math.min(1,t/.009,(length-1-i)/(rate*.065)));
   out[i]=Math.tanh((opening+coupling+core+weight+support)*.75)*fade;
+  peak=Math.max(peak,Math.abs(out[i]));
+ }
+ const gain=.78/Math.max(.001,peak);for(let i=0;i<length;i++)out[i]*=gain;
+ out[0]=out[length-1]=0;return out;
+}
+
+// Separate production mechanisms rather than imposing a previous sound's DSP.
+// Reference study indicates a harmonic first stroke, a more periodic second
+// engagement, and overlapping lower structural modes after engagement.
+// Original independently authored frequency/envelope choices and seeded noise;
+// no source samples, FFT bins, phase, extracted impulse or waveform included.
+export function synthCoupledMechanism(rate:number){
+ const duration=resonantTransformProfiles.transformK.duration,length=Math.ceil(rate*duration);
+ const out=new Float32Array(length);
+ const actuator=bp(rate,1480,1.8),metal=bp(rate,2320,2.1),under=bp(rate,185,1.5),ruffle=bp(rate,480,2.8);
+ let seed=0x581fa2,phase=0,engagePhase=0,releasePhase=0,lowerPhase=0,peak=0,jitter=0,slow=0;
+ const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2147483648-1;};
+ const start:Env=[[0,0],[.024,.16],[.065,1],[.105,.48],[.15,.13],[.21,0],[1,0]];
+ const joint:Env=[[0,0],[.17,0],[.23,.10],[.275,.94],[.315,.54],[.35,.12],[.38,0],[1,0]];
+ const stroke:Env=[[0,0],[.05,0],[.10,.20],[.145,.72],[.20,.90],[.24,.60],[.28,.32],[.33,.07],[.38,0],[1,0]];
+ const engage:Env=[[0,0],[.23,0],[.28,.18],[.325,.68],[.36,1],[.415,.84],[.46,.41],[.53,.10],[.60,0],[1,0]];
+ const unload:Env=[[0,0],[.34,0],[.39,.10],[.44,.70],[.49,.63],[.55,.39],[.63,.12],[.74,0],[1,0]];
+ const relax:Env=[[0,0],[.40,0],[.47,.18],[.52,.62],[.59,.46],[.66,.25],[.76,.095],[.88,.035],[1,0]];
+ const residual:Env=[[0,0],[.52,0],[.61,.12],[.72,.09],[.83,.045],[.92,.025],[1,0]];
+ const fastCoef=1-Math.exp(-2*Math.PI*37/rate),slowCoef=1-Math.exp(-2*Math.PI*9/rate);
+ for(let i=0;i<length;i++){
+  const t=i/rate,u=t/duration,n=rng();
+  jitter+=(rng()-jitter)*fastCoef;slow+=(rng()-slow)*slowCoef;
+  // One shared phase for the first actuator: 2f dominates, with weaker f and
+  // 3f. Mechanical jitter and coherent partials produce a vibrating body,
+  // not unrelated noise resonances or a pure sweeping electronic tone.
+  const f=132+9*ease((u-.08)/.12)+2.7*Math.sin(2*Math.PI*7.1*t)+24*jitter;
+  phase+=2*Math.PI*f/rate;
+  const first=(.24*Math.sin(phase+.28)+.53*Math.sin(2*phase)+.13*Math.sin(3*phase+.81)+.038*Math.sin(4*phase+.24));
+  // A separate engagement has a near-stable dominant mode. Keep it present
+  // while the unloading modes emerge instead of gliding it down in pitch.
+  const ef=288+12*ease((u-.27)/.10)+3*Math.sin(2*Math.PI*5.7*t)+18*jitter;
+  engagePhase+=2*Math.PI*ef/rate;
+  const second=.73*Math.sin(engagePhase+.26*Math.sin(phase))+.048*Math.sin(2*engagePhase+.4);
+  releasePhase+=2*Math.PI*(225+12*ease((u-.4)/.10)+4*Math.sin(2*Math.PI*4.5*t)+18*jitter)/rate;
+  lowerPhase+=2*Math.PI*(188+9*ease((u-.47)/.13)+3*Math.sin(2*Math.PI*4*t)+20*slow)/rate;
+  const e1=envelope(u,stroke),e2=envelope(u,engage),e3=envelope(u,unload),e4=envelope(u,relax),e5=envelope(u,residual);
+  const motor=(first*e1*(.86+.12*Math.sin(2*Math.PI*15.3*t)+.16*jitter)+second*e2*(.92+.09*Math.sin(2*Math.PI*11.1*t)+.12*jitter));
+  const unloading=.37*Math.sin(releasePhase+.4*Math.sin(lowerPhase))*e3;
+  const settling=(.36*Math.sin(lowerPhase)+.09*Math.sin(2*lowerPhase+.9))*e4;
+  // Midband transients are deliberately local to each operation, with very
+  // little broadband energy during the dominant periodic motion.
+  const bright=band(actuator,n),edge=band(metal,rng()),body=band(under,n),grain=band(ruffle,rng());
+  const a=envelope(u,start),b=envelope(u,joint);
+  const mechanical=(bright*.26+edge*.12)*(a+.85*b)+body*(.12*a+.09*b);
+  const texture=(body*.07+grain*.045)*(e1+.6*e2)+body*.24*e5;
+  const fade=Math.max(0,Math.min(1,t/.007,(length-1-i)/(rate*.055)));
+  out[i]=Math.tanh((motor+unloading+settling+mechanical+texture)*.92)*fade;
   peak=Math.max(peak,Math.abs(out[i]));
  }
  const gain=.78/Math.max(.001,peak);for(let i=0;i<length;i++)out[i]*=gain;

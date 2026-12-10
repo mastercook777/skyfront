@@ -55,3 +55,6 @@ H/I are independent original synthesis of resonant chassis modes with short mech
 
 ## v0.2.7 cascaded resonance study
 J uses original independent noise excitation and the same cascaded bandpass algorithm as the accepted beam sound. No external asset or reference recording included.
+
+## v0.2.8 coupled mechanical motion
+K is an original procedural study using coherent harmonic excitation, independent modal engagement/release and localized filtered noise; no source samples or extracted reference waveform.

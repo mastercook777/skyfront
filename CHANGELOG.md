@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.2.8 — Coupled Mechanical Motion Study
+- Producer rejects J and clarifies to reuse beam audio's reference-analysis methodology, not its algorithm. Reopen supplied VF-1 clip and analyze local harmonics, periodicity and modal transitions: early related partials around 140/280/420Hz, separate near-300Hz engagement, overlapping lower modes on release. K is one original full-length study using a coherent harmonic actuator, separate near-steady engagement, overlapping unloading modes and localized mechanical transients. Not a sampled or exact reconstruction. Original default and prior experiments retained; no blade/visual/gameplay changes. Listening pending.
+
 ## v0.2.7 — Cascaded Resonance Study
 - Producer rejects H/I and requests applying the accepted beam sound synthesis method instead of external tools. J is one full-length 2.2s original study using the unchanged beam-saber cascaded RMS-normalized bandpass helper, independently enveloped structural and actuator modes, and downward relaxation. No oscillator-led tone or broad noise bed; no source samples. Retain recorded-sample default and previous comparison choices. Audition isolation extended for full study. Subjective listening pending; no changes to blade sound, visuals or gameplay.
 
