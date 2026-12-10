@@ -302,11 +302,15 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102
 #missile,#practiceSalvo{touch-action:none;user-select:none;-webkit-user-select:none}
 :is(#missile,#practiceSalvo)[data-lock-state=scan]{outline:2px solid #92d9e3;outline-offset:1px}
 :is(#missile,#practiceSalvo)[data-lock-state=full]{outline:2px solid #ffcb77;outline-offset:2px}
-.missileLockReticle{position:absolute;left:0;top:0;width:44px;height:44px;pointer-events:none;color:#b0e8ed;z-index:3;filter:drop-shadow(0 1px 2px #0b2028);--lock-progress:0}
+.missileLockReticle{position:absolute;left:0;top:0;width:40px;height:36px;pointer-events:none;color:#a7e7e7;z-index:3;filter:drop-shadow(0 1px 1px #0b2028aa);--lock-progress:0}
 .missileLockReticle[hidden]{display:none}
-.missileLockReticle i{position:absolute;inset:2px;border:2px dashed currentColor;border-radius:50%;transform:rotate(calc(var(--lock-progress)*145deg)) scale(calc(1.35 - var(--lock-progress)*.35));opacity:.87}
-.missileLockReticle b{position:absolute;inset:7px;border:1px solid currentColor;clip-path:polygon(0 0,32% 0,32% 7%,68% 7%,68% 0,100% 0,100% 32%,93% 32%,93% 68%,100% 68%,100% 100%,68% 100%,68% 93%,32% 93%,32% 100%,0 100%,0 68%,7% 68%,7% 32%,0 32%);}
-.missileLockReticle span{position:absolute;top:100%;left:50%;transform:translateX(-50%);font:800 9px/1 system-ui;letter-spacing:.1em;background:#142930dc;padding:2px 3px;border-radius:2px}
-.missileLockReticle[data-locked=true]{color:#ffc27e}.missileLockReticle[data-locked=true] i{border:2px solid currentColor;transform:scale(.92)}.missileLockReticle[data-locked=true] b{border:2px solid currentColor;inset:0}
-
+.missileLockReticle b{position:absolute;inset:0;opacity:.8;transform:scale(calc(1.2 - var(--lock-progress)*.2));background:linear-gradient(currentColor,currentColor) left top/9px 1.5px no-repeat,linear-gradient(currentColor,currentColor) left top/1.5px 8px no-repeat,linear-gradient(currentColor,currentColor) right top/9px 1.5px no-repeat,linear-gradient(currentColor,currentColor) right top/1.5px 8px no-repeat,linear-gradient(currentColor,currentColor) left bottom/9px 1.5px no-repeat,linear-gradient(currentColor,currentColor) left bottom/1.5px 8px no-repeat,linear-gradient(currentColor,currentColor) right bottom/9px 1.5px no-repeat,linear-gradient(currentColor,currentColor) right bottom/1.5px 8px no-repeat}
+.missileLockReticle i{position:absolute;bottom:-4px;left:18%;width:64%;height:2px;background:linear-gradient(to right,currentColor calc(var(--lock-progress)*100%),#203b43aa 0)}
+.missileLockReticle[data-locked=true]{color:#ffd095}.missileLockReticle[data-locked=true] b{opacity:1;transform:scale(.95)}.missileLockReticle[data-locked=true] i{left:42%;width:16%;height:2px}
 #lockOverlay{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+
+/* World annotations: restrained label and ownership tint, capture indicator only during transitions. */
+.worldLabel:not(.padLabel){border:0;border-radius:2px;background:#14282cb8;padding:2px 5px;font-size:10px;font-weight:700;letter-spacing:.025em;text-shadow:0 1px 2px #000}
+.worldLabel[id^=postLabel]::before{content:'';display:inline-block;width:5px;height:5px;margin-right:4px;background:currentColor;transform:rotate(45deg);vertical-align:1px}
+.worldLabel[data-capturing=true]::after{content:'';position:absolute;left:0;bottom:-3px;width:calc(var(--capture-progress,0)*100%);height:2px;background:currentColor}
+.worldLabel.repairLabel{padding:3px 4px;background:#14282cbd;border:0;gap:4px}.worldLabel.repairLabel[data-near=false] .repairName{display:none}.worldLabel.repairLabel[data-owner=blue] .repairCross{color:#8de5bc}.worldLabel.repairLabel[data-owner=orange] .repairCross{color:#ffb18a}.touch-layout .worldLabel.repairLabel{padding:3px 4px}

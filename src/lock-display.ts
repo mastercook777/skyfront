@@ -1,18 +1,39 @@
 import * as T from 'three';
 import type {LockState} from './special-weapon';
 type Target={root:T.Object3D};
+// World-space search radius, not a decorative screen-space circle. One reusable
+// shader plane, no depth writes or dynamic geometry, subdued tactical projection.
+export function createSearchRadar(range:number){
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide,uniforms:{phase:{value:0},full:{value:0}},
+ vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec2 vUv;uniform float phase;uniform float full;
+ void main(){vec2 p=vUv*2.-1.;float r=length(p);if(r>1.)discard;
+ float angle=atan(p.y,p.x);float d=mod(phase-angle+6.2831853,6.2831853);
+ float sweep=(1.-smoothstep(0.,1.12,d))*smoothstep(.04,.25,r);
+ float lead=(1.-smoothstep(.012,.048,d))*smoothstep(.08,.22,r);
+ float outer=smoothstep(.982,.990,r)*(1.-smoothstep(.995,1.,r));
+ float inner=(1.-smoothstep(.005,.013,abs(r-.50)))*.32;
+ float ticks=step(.89,cos(angle*16.))*smoothstep(.94,.96,r)*(1.-smoothstep(.98,.99,r));
+ float alpha=.035*(1.-r*.4)+sweep*.13+lead*.14+outer*.25+inner*.12+ticks*.15;
+ vec3 tint=mix(vec3(.32,.82,.86),vec3(.55,.92,.75),full);
+ gl_FragColor=vec4(tint,min(.39,alpha));}`});
+ const mesh=new T.Mesh(new T.PlaneGeometry(range*2,range*2),m);mesh.name='missile-search-radar';mesh.rotation.x=-Math.PI/2;mesh.visible=false;mesh.renderOrder=1;return mesh;
+}
 export class LockDisplay<A extends Target>{
  private nodes:HTMLElement[]=[];private point=new T.Vector3();
- private ring:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>;
- constructor(private host:HTMLElement,scene:T.Scene,range:number){
-  this.ring=new T.Mesh(new T.RingGeometry(range-.055,range+.055,96),new T.MeshBasicMaterial({color:0x8bdce4,transparent:true,opacity:.29,depthWrite:false,side:T.DoubleSide}));this.ring.rotation.x=-Math.PI/2;this.ring.visible=false;scene.add(this.ring);
+ private radar:ReturnType<typeof createSearchRadar>;
+ constructor(private host:HTMLElement,scene:T.Scene,range:number){this.radar=createSearchRadar(range);scene.add(this.radar);this.host.dataset.searching='false';}
+ range(active:boolean,x:number,z:number,dt:number,full:boolean){
+  if(active&&!this.radar.visible)this.radar.material.uniforms.phase.value=0;
+  this.radar.visible=active;this.radar.position.set(x,.23,z);
+  if(active)this.radar.material.uniforms.phase.value=(this.radar.material.uniforms.phase.value+dt*4.4)%(Math.PI*2);
+  this.radar.material.uniforms.full.value=full?1:0;this.host.dataset.searching=String(active);
  }
- range(active:boolean,x:number,z:number){this.ring.visible=active;this.ring.position.set(x,.16,z);}
  update(state:LockState<A>,camera:T.Camera,w:number,h:number){
   const targets=state.active?[...state.locked,...(state.acquiring?[state.acquiring]:[])]:[];
-  while(this.nodes.length<targets.length){const n=document.createElement('div');n.className='missileLockReticle';n.hidden=true;n.innerHTML='<i></i><b></b><span></span>';this.host.append(n);this.nodes.push(n);}
+  while(this.nodes.length<targets.length){const n=document.createElement('div');n.className='missileLockReticle';n.hidden=true;n.innerHTML='<b></b><i></i>';this.host.append(n);this.nodes.push(n);}
   this.nodes.forEach((n,i)=>{const target=targets[i];if(!target){n.hidden=true;return;}const p=this.point.copy(target.root.position);p.y+=1;p.project(camera);n.hidden=p.z< -1||p.z>1||Math.abs(p.x)>.98||Math.abs(p.y)>.98;if(n.hidden)return;
-   const locked=i<state.locked.length;n.dataset.locked=String(locked);n.style.transform='translate3d('+((p.x*.5+.5)*w).toFixed(1)+'px,'+((.5-p.y*.5)*h).toFixed(1)+'px,0) translate(-50%,-50%)';n.style.setProperty('--lock-progress',String(locked?1:state.progress));n.querySelector('span')!.textContent=locked?'LOCK':'ACQ';});
+   const locked=i<state.locked.length;n.dataset.locked=String(locked);n.style.transform='translate3d('+((p.x*.5+.5)*w).toFixed(1)+'px,'+((.5-p.y*.5)*h).toFixed(1)+'px,0) translate(-50%,-50%)';n.style.setProperty('--lock-progress',String(locked?1:state.progress));});
  }
- clear(){this.ring.visible=false;for(const n of this.nodes)n.hidden=true;}
+ clear(){this.radar.visible=false;this.host.dataset.searching='false';for(const n of this.nodes)n.hidden=true;}
 }

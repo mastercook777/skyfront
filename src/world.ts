@@ -136,10 +136,10 @@ export function world(scene:T.Scene){
  scene.add(createHQ(false),createHQ(true),repairMark(false),repairMark(true));
  // Single continuous HQ apron; former dispatch anchors remain traversable.
  for(const side of [-1,1]){
-  const perimeterMat=new T.MeshBasicMaterial({color:side<0?0xa4d8e0:0xe0ba90,transparent:true,opacity:.66,depthWrite:false,side:T.DoubleSide});const arc=new T.Mesh(new T.RingGeometry(HQ_ASSAULT_RADIUS-.10,HQ_ASSAULT_RADIUS+.08,64),perimeterMat);arc.rotation.x=-Math.PI/2;arc.position.set(side*HQ_X,.132,0);scene.add(arc);}
+  const perimeterMat=new T.MeshBasicMaterial({color:side<0?0xa4d8e0:0xe0ba90,transparent:true,opacity:.66,depthWrite:false,side:T.DoubleSide});const arc=new T.Mesh(new T.RingGeometry(HQ_ASSAULT_RADIUS-.10,HQ_ASSAULT_RADIUS+.08,64),perimeterMat);arc.rotation.x=-Math.PI/2;arc.position.set(side*HQ_X,.132,0);arc.name='debug-range';arc.visible=false;scene.add(arc);}
  woodland(scene);
  dressWarfield(scene);
  // Boundary markings.
- for(const s of [-1,1]){scene.add(slab(FIELD_X*2-1,.13,materials.white,0,s*(FIELD_Z-1),.06),slab(.13,FIELD_Z*2-2.2,materials.white,s*(FIELD_X-1),0,.06));}
+ for(const s of [-1,1]){for(const edge of [slab(FIELD_X*2-1,.13,materials.white,0,s*(FIELD_Z-1),.06),slab(.13,FIELD_Z*2-2.2,materials.white,s*(FIELD_X-1),0,.06)]){edge.name='debug-range';edge.visible=false;scene.add(edge);}}
  return (dt:number)=>advanceRiverFlow(flow,foam,dt);
 }

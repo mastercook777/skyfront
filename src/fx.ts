@@ -10,7 +10,6 @@ export type LockTarget={position:()=>T.Vector3;alive:()=>boolean;hit:(damage:num
 type Particle={mesh:T.Mesh;age:number;life:number;start:number;end:number;velocity:T.Vector3};
 type Projectile={mesh:T.Mesh;trace:T.Mesh;start:T.Vector3;end:T.Vector3;age:number;life:number;trajectory:Trajectory;distance:number;weapon:Weapon;enemy:boolean;cosmetic:boolean;halo?:T.Mesh};
 type Missile={body:T.Group;flame:T.Mesh;smokeCarry:number;trail?:MissileTrail;lane:number;age:number;delay:number;life:number;start:T.Vector3;heading:number;arc:number;target:LockTarget;damage:number;launched:boolean;last:T.Vector3;side:number;launchOrigin:()=>T.Vector3;initialOrigin:T.Vector3;cosmetic:boolean};
-type Lock={mesh:T.Group;target:LockTarget;age:number;life:number};
 const slashGeo=new T.RingGeometry(3.45,4.20,32,1,Math.PI*.14,Math.PI*.72),slashCore=new T.RingGeometry(3.82,4.04,32,1,Math.PI*.14,Math.PI*.72),sparkGeo=new T.CapsuleGeometry(.055,.36,2,5);
 const ball=new T.IcosahedronGeometry(1,0),ring=new T.RingGeometry(.8,1,32),bullet=new T.CapsuleGeometry(.085,.68,2,5),shell=new T.CapsuleGeometry(.14,.48,2,6),rocket=new T.CapsuleGeometry(.15,.85,3,6),cone=new T.ConeGeometry(.18,.65,6),up=new T.Vector3(0,1,0);
 const tracerGeo=new T.CylinderGeometry(.5,.5,1,6),scarGeo=new T.PlaneGeometry(1,1);
@@ -28,7 +27,7 @@ export class BattleFX{
  private marchClock=new WeakMap<T.Object3D,number>();
  private wrecks:{root:T.Group;age:number}[]=[];
  onGroundDisturbance?:(x:number,z:number,radius:number,force:number)=>void;
- private particles:Particle[]=[];private projectiles:Projectile[]=[];private missiles:Missile[]=[];private locks:Lock[]=[];private pool:T.Mesh[]=[];private clouds:Cloud[]=[];private cloudPool:T.Sprite[]=[];private scars:Scar[]=[];private scarPool:T.Mesh[]=[];
+ private particles:Particle[]=[];private projectiles:Projectile[]=[];private missiles:Missile[]=[];private pool:T.Mesh[]=[];private clouds:Cloud[]=[];private cloudPool:T.Sprite[]=[];private scars:Scar[]=[];private scarPool:T.Mesh[]=[];
  constructor(private scene:T.Scene){}
  get counts(){return {particles:this.particles.length,projectiles:this.projectiles.length,clouds:this.clouds.length,scars:this.scars.length};}
  private cloud(pos:T.Vector3,c:number,size:number,end:number,life:number,velocity:T.Vector3,opacity=.8,flatten=.87){if(this.clouds.length>=72)return;const sprite=this.cloudPool.pop()??new T.Sprite(new T.SpriteMaterial({map:smokeTexture,transparent:true,depthWrite:false}));sprite.name='battle-cloud';sprite.material.color.setHex(c);sprite.material.opacity=0;sprite.material.rotation=Math.random()*Math.PI*2;sprite.position.copy(pos);sprite.scale.set(size,size,1);this.scene.add(sprite);this.clouds.push({sprite,age:0,life,size,end,velocity,opacity,flatten});}
@@ -117,14 +116,7 @@ export class BattleFX{
  }
  private removeProjectile(p:Projectile){this.scene.remove(p.mesh,p.trace);(p.mesh.material as T.Material).dispose();(p.trace.material as T.Material).dispose();if(p.halo){this.scene.remove(p.halo);(p.halo.material as T.Material).dispose();}}
  salvo(origin:T.Vector3,heading:number,targets:LockTarget[],enemy=false,launchOrigin=()=>origin.clone(),cosmetic=false,profile?:SalvoProfile){
-  const chosen=targets.slice(0,profile?.targets??3),plan=missilePlan(chosen.length,profile),team=enemy?color.orange:color.blue;
-  for(const target of chosen){
-   const group=new T.Group();const m=new T.MeshBasicMaterial({color:team,transparent:true,opacity:.9,side:T.DoubleSide,depthWrite:false});
-   const r=new T.Mesh(ring,m);r.rotation.x=-Math.PI/2;r.scale.setScalar(2.7);group.add(r);
-   for(let i=0;i<4;i++){const tick=new T.Mesh(new T.BoxGeometry(.25,.07,.85),m);const a=i*Math.PI/2;tick.position.set(Math.sin(a)*3,0,Math.cos(a)*3);tick.rotation.y=a;group.add(tick);}
-   if(this.locks.length>=18)this.removeLock(this.locks.shift()!);
-   group.position.copy(target.position());group.position.y=.42;this.scene.add(group);this.locks.push({mesh:group,target,age:0,life:2.1});
-  }
+  const chosen=targets.slice(0,profile?.targets??3),plan=missilePlan(chosen.length,profile);
   for(const [lane,spec] of plan.entries()){
    const target=chosen[spec.target],start=origin.clone().add(new T.Vector3(Math.cos(heading)*spec.side*1.15,.2,-Math.sin(heading)*spec.side*1.15));
    // Compact finned projectile with a hot core and colored exhaust, not a line.
@@ -137,8 +129,7 @@ export class BattleFX{
   }
  }
  private removeMissile(m:Missile){m.trail?.finish();this.scene.remove(m.body);const materials=new Set<T.Material>();m.body.traverse(o=>{if(o instanceof T.Mesh)materials.add(o.material as T.Material);});for(const mat of materials)mat.dispose();}
- private removeLock(l:Lock){this.scene.remove(l.mesh);l.mesh.traverse(o=>{if(o instanceof T.Mesh){if(o.geometry!==ring)o.geometry.dispose();}});const m=l.mesh.children[0] as T.Mesh;(m.material as T.Material).dispose();}
- clear(){for(const w of this.wrecks)this.scene.remove(w.root);this.wrecks=[];for(const c of this.clouds)this.releaseCloud(c.sprite);this.clouds=[];for(const s of this.scars){this.scene.remove(s.mesh);this.scarPool.push(s.mesh);}this.scars=[];for(const p of this.particles)this.release(p.mesh);this.particles=[];for(const p of this.projectiles)this.removeProjectile(p);this.projectiles=[];for(const m of this.missiles)this.removeMissile(m);this.missiles=[];for(const t of this.trails){this.scene.remove(t.mesh);this.trailPool.push(t);}this.trails=[];this.trailTime=0;for(const l of this.locks)this.removeLock(l);this.locks=[];}
+ clear(){for(const w of this.wrecks)this.scene.remove(w.root);this.wrecks=[];for(const c of this.clouds)this.releaseCloud(c.sprite);this.clouds=[];for(const s of this.scars){this.scene.remove(s.mesh);this.scarPool.push(s.mesh);}this.scars=[];for(const p of this.particles)this.release(p.mesh);this.particles=[];for(const p of this.projectiles)this.removeProjectile(p);this.projectiles=[];for(const m of this.missiles)this.removeMissile(m);this.missiles=[];for(const t of this.trails){this.scene.remove(t.mesh);this.trailPool.push(t);}this.trails=[];this.trailTime=0;}
  update(dt:number){
   this.trailTime+=dt;
   this.wrecks=this.wrecks.filter(w=>{w.age+=dt;if(w.age>90){this.scene.remove(w.root);return false;}if(w.age>85)w.root.scale.y=Math.max(.05,(90-w.age)/5);return true;});
@@ -168,7 +159,6 @@ export class BattleFX{
    m.smokeCarry=(m.smokeCarry+distance)%step;m.last.copy(next);
    if(t<1)return true;this.burst(end,true);if(!m.cosmetic){this.onStructureImpact?.(end,65,4.8);if(m.target.alive())m.target.hit(m.damage);}this.removeMissile(m);return false;});
   this.trails=this.trails.filter(t=>{if(t.update(this.trailTime))return true;this.scene.remove(t.mesh);this.trailPool.push(t);return false;});
-  this.locks=this.locks.filter(l=>{l.age+=dt;if(l.age>=l.life||!l.target.alive()){this.removeLock(l);return false;}l.mesh.position.copy(l.target.position());l.mesh.position.y=.4;l.mesh.rotation.y+=dt*2;l.mesh.scale.setScalar(1+.08*Math.sin(l.age*18));return true;});
   this.clouds=this.clouds.filter(c=>{c.age+=dt;const t=c.age/c.life;if(t>=1){this.releaseCloud(c.sprite);return false;}c.sprite.position.addScaledVector(c.velocity,dt);const size=T.MathUtils.lerp(c.size,c.end,Math.sqrt(t));c.sprite.scale.set(size,size*c.flatten,1);c.sprite.material.opacity=c.opacity*Math.min(1,t*12)*(1-t);return true;});
   this.scars=this.scars.filter(s=>{s.age+=dt;if(s.age>=50){this.scene.remove(s.mesh);this.scarPool.push(s.mesh);return false;}(s.mesh.material as T.MeshBasicMaterial).opacity=.73*Math.min(1,(50-s.age)/10);return true;});
   this.particles=this.particles.filter(p=>{p.age+=dt;const t=p.age/p.life;if(t>=1){this.release(p.mesh);return false;}p.mesh.position.addScaledVector(p.velocity,dt);p.mesh.scale.setScalar(T.MathUtils.lerp(p.start,p.end,t));(p.mesh.material as T.MeshBasicMaterial).opacity=(1-t)*.9;return true;});

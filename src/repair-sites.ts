@@ -23,10 +23,10 @@ export class RepairNetwork{
  constructor(scene:T.Scene){
   for(const [i,p] of repairSites.entries()){
    const building=repairStructures[i],root=createRepairStation(p.z<0?-1:1);root.position.set(p.x,0,p.z);scene.add(root);
-   const ring=new T.Mesh(new T.RingGeometry(REPAIR_RADIUS-.12,REPAIR_RADIUS,64),new T.MeshBasicMaterial({color:colors.neutral,side:T.DoubleSide,transparent:true,opacity:.52,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(p.x,.15,p.z);
-   const captureRing=new T.Mesh(new T.RingGeometry(CAPTURE_RADIUS-.07,CAPTURE_RADIUS,48),new T.MeshBasicMaterial({color:colors.neutral,side:T.DoubleSide,transparent:true,opacity:.48,depthWrite:false}));captureRing.rotation.x=-Math.PI/2;captureRing.position.set(p.x,.16,p.z);
+   const ring=new T.Mesh(new T.RingGeometry(REPAIR_RADIUS-.12,REPAIR_RADIUS,64),new T.MeshBasicMaterial({color:colors.neutral,side:T.DoubleSide,transparent:true,opacity:.52,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(p.x,.15,p.z);ring.name='debug-range';ring.visible=false;
+   const captureRing=new T.Mesh(new T.RingGeometry(CAPTURE_RADIUS-.07,CAPTURE_RADIUS,48),new T.MeshBasicMaterial({color:colors.neutral,side:T.DoubleSide,transparent:true,opacity:.48,depthWrite:false}));captureRing.rotation.x=-Math.PI/2;captureRing.position.set(p.x,.16,p.z);captureRing.name='debug-range';captureRing.visible=false;
    const beacon=new T.Mesh(new T.BoxGeometry(.84,.18,.84),new T.MeshStandardMaterial({color:colors.neutral,emissive:colors.neutral,emissiveIntensity:.25}));beacon.position.set(building.x,building.h+.14,building.z);
-   const meter=new T.Mesh(new T.BoxGeometry(1,.055,.21),new T.MeshBasicMaterial({color:colors.neutral}));meter.position.set(p.x,.23,p.z+ (p.z<0?1:-1)*5.35);
+   const meter=new T.Mesh(new T.BoxGeometry(1,.055,.21),new T.MeshBasicMaterial({color:colors.neutral}));meter.position.set(p.x,.23,p.z+ (p.z<0?1:-1)*5.35);meter.name='debug-range';meter.visible=false;
    scene.add(ring,captureRing,beacon,meter);
    this.sites.push({...p,id:'R'+(i+1),owner:'neutral',progress:0,contested:false,threatened:false,orangeThreatened:false,root,ring,captureRing,beacon,meter});
   }

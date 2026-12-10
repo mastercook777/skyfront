@@ -59,3 +59,5 @@ describe('independent tactical repair sites',()=>{
   s.orangeThreatened=true;r.update(.05,t,c,m,[],-41,20,false);expect(r.recoverySite).toBeNull();expect(r.root.position.x).toBeGreaterThan(0);
  });
 });
+
+it('keeps facility range graphics hidden by default and preserves capture and service rules',()=>{const scene=new T.Scene(),t=new Territory(scene);for(const p of t.posts)expect(p.ring.visible).toBe(false);for(const s of t.repairs.sites){expect(s.ring.visible).toBe(false);expect(s.captureRing.visible).toBe(false);}const site=t.repairs.sites[0];site.owner='blue';site.progress=1;expect(t.repairs.serviceAt(site,'blue')).toBe(site);t.repairs.update(.2,[],[]);expect(site.ring.visible).toBe(false);expect(site.captureRing.visible).toBe(false);});
