@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.87 — Combat 2.4 A / Vanguard Airframe
+- Replace slab-like aircraft with original faceted longitudinal lofts, tapered canopy/radome, spanwise airfoils, recessed intake/nozzle structures, tailplane and ventral folded-arm pivots. Both teams share geometry. Preserve flight/match stats and interim two-model transform; add aircraft top/underside Lab views and geometry/pivot tests. Next: shared aircraft motifs on mech, then semi-continuous transform and synchronized audio.
+
 ## v0.1.86 — Blade Mix Refinement
 - Producer accepts walking sound; preserve it. Resonant blade still too loud. Lower selected swing gain .46→.30 and contact .29→.16 to reduce simultaneous peaks; preserve synthesis, timing, legacy baseline comparison and other sounds. Test both gain values and combined nominal gain.
 
