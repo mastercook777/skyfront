@@ -46,7 +46,7 @@ export class Army {
   for(const c of candidates){
    const choices=this.tactics.choices(territory.posts,this.autoDeployed,posts=>selectPost(posts,'blue',this.units,c,combat.enemies));
    for(const post of choices){
-    const pos=dispatchSpawn(c,'blue',territory,post.z,p=>openSpawn(p,[...this.units,...combat.enemies],walkable));if(!pos)continue;
+    const pos=dispatchSpawn(c,'blue',territory,post.z,p=>openSpawn(p,[...this.units,...combat.enemies].filter(u=>isAir(u.card.id)===isAir(c.id)),walkable));if(!pos)continue;
     const root=model(c);root.position.set(pos.x,0,pos.z);this.ready.splice(this.ready.findIndex(r=>r.id===c.id),1);this.addUnit(c,root,post.z,POST_X-3.8,0,false);this.autoDeployed++;this.tactics.dispatched(post.z);this.dispatchClock=this.dispatchInterval;combat.fx.pulse(root.position,0x7dcfef,2.5);this.message=c.name+' dispatched toward '+post.name;return;
    }
   }
@@ -75,7 +75,7 @@ export class Army {
   const remaining:Card[]=[],retained=new Map<number,Soldier>();let dropped=0;
   for(const [i,card] of this.cargo.entries()){
    const u=this.carried.get(i),px=T.MathUtils.clamp(x+(i-(this.cargo.length-1)/2)*2,-LIMIT_X+1,LIMIT_X-1),pz=T.MathUtils.clamp(z+(i%2)*1.2,-LIMIT_Z+1,LIMIT_Z-1);
-   const pos=openSpawn({x:px,z:pz},this.units,walkable)??openSpawn({x,z},this.units,walkable);
+   const pos=openSpawn({x:px,z:pz},this.units.filter(u=>!isAir(u.card.id)),walkable)??openSpawn({x,z},this.units.filter(u=>!isAir(u.card.id)),walkable);
    if(!pos){if(u)retained.set(remaining.length,u);remaining.push(card);continue;}
    const origin=u?{x:u.root.position.x,z:u.root.position.z}:undefined;
    const fall=Math.max(.5,altitude-1);
@@ -101,7 +101,7 @@ export class Army {
   const lines=fronts(this.units,combat.enemies,territory.posts,1);
   const repairOrders=match?territory.repairs.orders(this.units,'blue',territory.posts):undefined;
   for(const u of this.units){try{
-   if(isAir(u.card.id)){combat.updateHelicopter(u,this.units,combat.enemies,combat.rival&&combat.rival.hp>0&&combat.rival.ground?{position:combat.rival.root.position,hit:d=>combat.damageEnemy(combat.rival!,d),alive:()=>!!combat.rival&&combat.rival.hp>0&&combat.rival.ground}:undefined,1,dt,territory.posts);continue;}
+   if(isAir(u.card.id)){combat.updateHelicopter(u,this.units,combat.enemies,combat.rival&&combat.rival.hp>0&&combat.rival.ground?{position:combat.rival.root.position,hit:d=>combat.damageEnemy(combat.rival!,d),alive:()=>!!combat.rival&&combat.rival.hp>0&&combat.rival.ground}:undefined,1,dt,territory.posts,match);continue;}
    const p=u.root.position;u.shieldTime=Math.max(0,u.shieldTime-dt);if(!u.shieldTime)u.shield=0;const falling=u.fall>0;u.fall=Math.max(0,u.fall-dt*12);p.y=u.fall;if(falling&&u.fall===0)combat.fx.pulse(p,0xb5e9fa,3.5);if(u.fall>0)continue;
    u.cd=Math.max(0,u.cd-dt);
    if(u.hp<=0)continue;

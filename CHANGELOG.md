@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.1 — Air Siege & Readability
+- Producer reports helicopter idling at road endpoint, weak aircraft cannon and hard-to-read aircraft (7:00 loss despite 3/0 posts, 55 HQ damage). Replace static endpoint with mirrored secured-front HQ approach, 65% guided missile damage (13), local ground threats prioritized including AA. HQ has limited independent helicopter-only self-defense (5/1.2s, range 12); existing ground and hero defense unchanged. Air/ground spawn separation.
+- Paired warm forward ballistic cannon traces and stronger flashes from both aircraft mounts, one sound and one 4-damage event per .3s, unchanged 120-degree/range 10 envelope. True-flight checks, existing HUD firing feedback, LAB air target. Helicopter 16% larger visual envelope, stronger team paint, rotor disc, compact persistent HP bar and minimap air triangles. Ground stats, economy, decks and controls unchanged. Physical playtest pending.
+
 ## v0.4.0 — Air & Ground
 - First attack helicopter (140 credits, 6s, 65 HP, 7.2 speed, 12 range, 20 damage/1.8s; 30 vs tanks), original rotor rig, ground-independent flight and guided missiles. No HQ assault, capture, ground repair or airlift. AA prioritizes air targets and applies its existing double damage. Both heroes gain forward automatic air-only cannon (4/0.3s, range 10, 120° cone); no extra controls or AI pursuit orders. Air-support five-card preset default, classic selectable before battle via LAB. Existing ground stats/economy unchanged. Numerical and physical-device acceptance pending.
 

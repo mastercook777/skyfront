@@ -18,3 +18,15 @@ export function airStep(p:Point,target:Point,speed:number,dt:number){
  const dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz),v=Math.min(d,speed*dt);
  return d>0?{x:p.x+dx/d*v,z:p.z+dz/d*v}:{x:p.x,z:p.z};
 }
+
+// Helicopters push through secured lanes, converge on HQ from separated approach
+// points, and never use the ground road endpoint as their final destination.
+export const HELICOPTER_SIEGE={factor:.65,standoff:8.5,hqDefenseRange:12,hqDefenseDamage:5,hqDefenseInterval:1.2} as const;
+export function helicopterGoal(side:1|-1,lane:number,hqX:number,secured:boolean){
+ return secured?{x:side*(hqX-HELICOPTER_SIEGE.standoff),z:lane*.13}:{x:side*2,z:lane};
+}
+export function helicopterSiegeDamage(damage:number){return damage*HELICOPTER_SIEGE.factor;}
+export function airGunMuzzles(origin:Point,altitude:number,heading:number){
+ const sx=Math.sin(heading),cz=Math.cos(heading);
+ return [-1,1].map(side=>({x:origin.x+sx*1.70+cz*side*.50,y:altitude-.25,z:origin.z+cz*1.70-sx*side*.50}));
+}

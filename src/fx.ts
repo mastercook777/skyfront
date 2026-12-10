@@ -107,9 +107,9 @@ export class BattleFX{
  }
  march(root:T.Object3D,dt:number,heavy:boolean){const time=(this.marchClock.get(root)??0)+dt;if(time<(heavy?.24:.4)){this.marchClock.set(root,time);return;}this.marchClock.set(root,0);const p=root.position.clone();this.onGroundDisturbance?.(p.x,p.z,heavy?2.1:1.2,heavy?.62:.28);if(this.clouds.length>43||isWater(p.x,p.z))return;p.y=surfaceY(p.x,p.z)+.18;this.cloud(p,groundSurface(p.x,p.z)==='road'?0xb6b3a6:0xb6a387,heavy?.38:.18,heavy?1.5:.68,heavy?.7:.38,new T.Vector3(.15,.12,.09),heavy?.46:.30,.48);}
  pulse(pos:T.Vector3,c=color.blue,size=5){this.particle(new T.Vector3(pos.x,.3,pos.z),c,.8,size,.65,new T.Vector3(),true);for(let i=0;i<5;i++){const a=i*1.257;this.particle(pos.clone(),c,.17,.08,.5,new T.Vector3(Math.cos(a)*3,3,Math.sin(a)*3));}}
- shot(a:T.Vector3,b:T.Vector3,enemy=false,weapon:Weapon='bullet',sound?:Sound,id:WeaponId=legacyWeapon[weapon],cosmetic=false){
+ shot(a:T.Vector3,b:T.Vector3,enemy=false,weapon:Weapon='bullet',sound?:Sound,id:WeaponId=legacyWeapon[weapon],cosmetic=false,audible=true){
   const trajectory=weapons[id].trajectory;
-  battleAudio.play(sound??weapons[id].sound,a);
+  if(audible)battleAudio.play(sound??weapons[id].sound,a);
   const c=trajectory.glow,heavy=weapon==='shell'||weapon==='artillery',dir=b.clone().sub(a).normalize();
   const signature=fireSignatures[id];
   if(signature.flash>0){

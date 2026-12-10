@@ -1,8 +1,8 @@
-# Current handoff — v0.4.0
+# Current handoff — v0.4.1
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Air & Ground: first helicopter, shared air/ground targeting, AA air priority and both heroes' automatic forward air cannon. Default test deck INF/TNK/HEL/AA/REP; classic via Playground LAB. No extra combat controls. Air units use direct movement, guided missiles, no capture/ground contest, transport or HQ attacks. Existing ground roles unchanged. Initial numeric values and visual/device playtest pending.
+Air Siege & Readability: producer found helicopters stranded at fixed road endpoints and aircraft fire/air unit readability weak. Secured fronts converge on HQ with guided missiles (13 damage); local ground targets first, HQ limited independent AA vs helicopters. Paired cannon traces/flash and actual mount offsets, one damage event unchanged; 16% larger HEL visual envelope, rotor disc, team paint, HP and minimap triangle. LAB air target. Default INF/TNK/HEL/AA/REP, classic optional, no extra combat controls. Existing ground stats unchanged; automated checks via CI and physical playtest pending.
 
 ## Accepted baselines
 v0.3.1 action-led dispatch and airlift support; no manual lane buttons. Vanguard flight/stance/rig, Enhanced transform audio, armed gait/melee and B/C blade resonance retained.

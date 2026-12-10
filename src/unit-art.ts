@@ -86,24 +86,26 @@ function repair(root:T.Group,team:T.Material){
 }
 // Original attack helicopter: narrow tandem cockpit, stub wings, tail boom and animated rotors.
 function helicopter(root:T.Group,team:T.Material){
- hull(root,1.05,.70,2.55,armor,0,.02,.10,.78);
+ root=group(root,'helicopter-airframe');root.scale.setScalar(1.16);
+ hull(root,1.15,.76,2.55,armor,0,.02,.10,.78);
  hull(root,.76,.56,1.30,glass,0,.19,.97,.80);
- hull(root,.96,.48,1.42,team,0,.38,-.44,.82);
+ hull(root,1.08,.54,1.46,team,0,.38,-.44,.82);
  hull(root,.40,.38,2.32,slate,0,.03,-2.05,.66);
  hull(root,.13,.88,.65,team,0,.46,-3.06,.82);
  for(const s of [-1,1]){
-  hull(root,.92,.16,.64,team,s*.79,-.13,-.19,.92);
-  hull(root,.38,.29,.90,slate,s*.98,-.28,-.14,.87);
+  hull(root,1.02,.20,.75,team,s*.79,-.13,-.19,.92);
+  hull(root,.46,.34,1.03,slate,s*.98,-.28,-.14,.87);
   for(const x of [-.08,.08])tube(root,.055,.83,steel,s*.98+x,-.29,.20);
   box(root,.09,.10,1.80,dark,s*.49,-.52,.07);
   box(root,.08,.37,.09,steel,s*.49,-.34,.48);
   box(root,.08,.37,.09,steel,s*.49,-.34,-.48);
   group(root,'muzzle'+(s===-1?0:1),s*.98,-.28,.65);
-  box(root,.10,.08,.48,gold,s*.43,.22,-.45);
+  box(root,.14,.09,.53,gold,s*.45,.27,-.45);
+  box(root,.18,.065,.32,armor,s*.89,-.006,-.17);box(root,.13,.10,.16,lamp,s*1.25,-.09,.10);
  }
  cyl(root,.12,.45,steel,0,.62,-.33);
  const rotor=group(root,'rotor',0,.83,-.33);cyl(rotor,.23,.12,dark);
- for(let i=0;i<4;i++){const blade=group(rotor,'blade'+i);blade.rotation.y=i*Math.PI/2;box(blade,.17,.04,2.03,dark,0,0,1.14);box(blade,.17,.04,.24,armor,0,0,2.06);}
+ for(let i=0;i<4;i++){const blade=group(rotor,'blade'+i);blade.rotation.y=i*Math.PI/2;box(blade,.23,.045,2.03,dark,0,0,1.14);box(blade,.23,.045,.34,armor,0,0,2.06);}
  const tail=group(root,'tailRotor',.10,.35,-3.05);tail.rotation.z=Math.PI/2;
  box(tail,.085,.03,1.05,dark);box(tail,1.05,.03,.085,dark);
 }
@@ -121,11 +123,13 @@ function consolidate(g:T.Group){
  }
 }
 type Rig={kind:UnitKind;aim:T.Group[];weapon:T.Group[];weaponZ:number[];muzzle:T.Group[];elev:T.Group|null;tracks:T.Group[];legs:T.Group[];knees:T.Group[];arms:T.Group[];troopers:T.Group[];radar:T.Group|null;lastX:number;lastZ:number;phase:number;motion:number;shots:{age:number;fresh:boolean;profile:FireSignature}[];serial:number;initialized:boolean;aimed:boolean};
+const rotorBlurGeo=new T.RingGeometry(.35,2.18,40),rotorBlurMat=new T.MeshBasicMaterial({color:0x364852,transparent:true,opacity:.15,side:T.DoubleSide,depthWrite:false});rotorBlurGeo.userData.sharedArmy=true;
 const templates=new Map<string,T.Group>(),rigs=new WeakMap<T.Group,Rig>();
 export function createUnitModel(kind:UnitKind,enemy=false){
  const key=kind+String(enemy);let template=templates.get(key);
  if(!template){template=new T.Group();const team=enemy?orange:blue;({infantry,tank:tankRig,artillery,aa,repair,helicopter}[kind])(template,team);consolidate(template);templates.set(key,template);}
  const root=template.clone(true);
+ if(kind==='helicopter'){const rotor=root.getObjectByName('rotor')!;const disk=new T.Mesh(rotorBlurGeo,rotorBlurMat);disk.rotation.x=-Math.PI/2;disk.position.y=.018;disk.name='rotor-motion';disk.castShadow=false;disk.receiveShadow=false;rotor.add(disk);}
  const get=(n:string)=>root.getObjectByName(n) as T.Group|undefined;
  const many=(names:string[])=>names.map(get).filter((x):x is T.Group=>!!x);
  rigs.set(root,{kind,aim:many(['aim0','aim1']),weapon:many(['weapon0','weapon1']),weaponZ:many(['weapon0','weapon1']).map(w=>w.position.z),muzzle:many(['muzzle0','muzzle1']),elev:get('elevation0')??null,tracks:many(['track-1','track1']),legs:many(['leg00','leg01','leg10','leg11']),knees:many(['knee00','knee01','knee10','knee11']),arms:many(['arm00','arm01','arm10','arm11']),troopers:many(['trooper0','trooper1']),radar:get('radar')??null,lastX:0,lastZ:0,phase:0,motion:0,shots:[],serial:0,initialized:false,aimed:false});
@@ -162,4 +166,4 @@ export function updateUnitVisual(root:T.Group,dt:number,grounded=true){
  if(!r.aimed&&moving>.03){for(const a of r.aim)a.rotation.y*=Math.exp(-8*dt);if(r.elev)r.elev.rotation.x=T.MathUtils.lerp(r.elev.rotation.x,r.kind==='artillery'?-.30:r.kind==='aa'?-.28:-.43,1-Math.exp(-8*dt));}
  r.aimed=false;
 }
-export function unitBarHeight(kind:UnitKind){return kind==='helicopter'?1.55:kind==='infantry'?1.65:kind==='artillery'?2.6:kind==='aa'?2.35:2.05;}
+export function unitBarHeight(kind:UnitKind){return kind==='helicopter'?1.86:kind==='infantry'?1.65:kind==='artillery'?2.6:kind==='aa'?2.35:2.05;}

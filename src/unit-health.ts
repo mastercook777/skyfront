@@ -14,11 +14,11 @@ const q=new T.Quaternion(),cameraQ=new T.Quaternion();
 export function updateUnitHealth(bar:T.Mesh,root:T.Group,camera:T.Camera,worldPerPixel:number,hp:number,maxHp:number,shieldValue:number,all=false,fall=0){
  const s=states.get(bar);if(!s)return;
  const fraction=T.MathUtils.clamp(hp/Math.max(1,maxHp),0,1);
- s.group.visible=hp>0&&fall<=0&&(all||fraction<.999||shieldValue>0);
+ s.group.visible=hp>0&&fall<=0&&(all||s.kind==='helicopter'||fraction<.999||shieldValue>0);
  if(!s.group.visible)return;
  // Face the camera independently of hull yaw, and maintain a consistent pixel size.
  root.getWorldQuaternion(q).invert();camera.getWorldQuaternion(cameraQ);s.group.quaternion.copy(q.multiply(cameraQ));
- const width=(s.kind==='infantry'?23:29)*worldPerPixel;
+ const width=(s.kind==='infantry'?23:s.kind==='helicopter'?24:29)*worldPerPixel;
  s.group.scale.set(width,5*worldPerPixel,1);
  bar.scale.set(.92*fraction,.60,1);bar.position.set(-.46+.46*fraction,0,.012);
  const sh=T.MathUtils.clamp(shieldValue/25,0,1);s.shield.visible=sh>0;s.shield.scale.set(.92*sh,.18,1);s.shield.position.set(-.46+.46*sh,.36,.014);
