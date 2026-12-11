@@ -14,3 +14,4 @@ describe('frontline doctrine',()=>{
 });
 
 it('retains a committed assault through route backtracking or lost ownership and does not treat helicopters as ground contact',()=>{for(const side of [1,-1] as const){const a={...unit('infantry',side*19,18,28),assault:true};const h=unit('helicopter',side*4,28,28);const f=fronts([a],[h],posts('neutral'),side)[2];expect(f.pressure).toBe(0);expect(frontGoal(a,f,side)).toMatchObject({x:side*48,z:4,assault:true});a.root.position.x=side*14;expect(frontGoal(a,f,side).assault).toBe(false);}});
+it('reserves larger dispatch clearance for heavy armor without changing capture range',()=>{const a=unit('heavyTank',0);const p=openSpawn({x:0,z:0},[a],()=>true,'heavyTank')!;expect(Math.hypot(p.x,p.z)).toBeGreaterThanOrEqual(3.06);});

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.4.9 — Army Silhouettes
+- Reference-first eight-role redesign: athletic segmented infantry, distinct shoulder launcher squad, low wedge tank, larger twin-barrel heavy armor, rear-cradle artillery, six-wheel AA with exposed guns, eight-wheel engineering truck, stepped tandem helicopter with tapered boom and working rotor. Shared ivory/graphite industrial palette and team accents; original lofted geometry, named pivots, cached material batches. Update health heights, cargo scale, soft footprint separation and spawn offsets; no changes to combat stats, capture, income, HQ or airlift rules. Center-line navigation preserved; full hull swept collision and real phone acceptance pending. LAB lineup uses two rows. New render review and regression tests.
+
 ## v0.4.8 — Heavy Armor
 - HTK 180 credits, 8s, 170 HP, 2.4 speed, 11 range, twin main guns 11×2 per 1.45s; independent guided AA missile 10 damage/2.2s, range 10. Main gun never retargets air, AA remains independent of ground fire and uses its own launch point/cooldown. Shared armor formation, support and motor pool logistics, ordinary transport and repair, anti-armor counters preserved. Original wide tracked chassis, twin guns, roof missile pod and HUD icon. Default INF/HTK/HEL/RKT/REP; optional TNK+HTK/AA/REP preset plus previous four. No economy, existing stats, airlift bonus or HQ changes. Eight-role catalog; free deck selection next. Initial balance and physical review pending.
 

@@ -29,7 +29,7 @@ const ivory=mat(0xdce0d9),graphite=mat(0x39464e),panel=mat(0x9daeb0),red=mat(0xa
 function loft(p:T.Group,sections:readonly (readonly [number,number,number,number])[],m:T.Material){
  const v:number[]=[],ix:number[]=[];
  for(const [z,w,b,t] of sections){const h=t-b;for(const [x,y] of [[-.72,b],[-1,b+h*.27],[-.86,b+h*.76],[-.52,t],[.52,t],[.86,b+h*.76],[1,b+h*.27],[.72,b]])v.push(x*w,y,z);}
- for(let i=0;i<sections.length-1;i++)for(let k=0;k<8;k++){const n=(k+1)%8,a=i*8+k,b=i*8+n,c=a+8,d=b+8;ix.push(a,b,c,b,d,c);}
+ for(let i=0;i<sections.length-1;i++)for(let k=0;k<8;k++){const n=(k+1)%8,a=i*8+k,b=i*8+n,c=a+8,d=b+8;ix.push(a,c,b,b,c,d);}
  for(let k=1;k<7;k++){ix.push(0,k,k+1);const j=(sections.length-1)*8;ix.push(j,j+k+1,j+k);}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);const flat=g.toNonIndexed();g.dispose();flat.computeVertexNormals();return mesh(p,flat,m);
 }
@@ -75,7 +75,7 @@ function rocket(root:T.Group,team:T.Material){infantry(root,team,true);}
 function bogies(root:T.Group,team:T.Material,width:number,length:number,heavy=false){
  for(const side of [-1,1]){
   const x=side*width*.5,tw=heavy?.64:.48;
-  loft(group(root,'bogie'+side,x,0,0),[[-length/2,tw*.35,.11,.44],[-length*.37,tw*.5,.03,.66],[length*.36,tw*.5,.03,.66],[length/2,tw*.35,.15,.48]],rubber);
+  loft(root,[[-length/2,tw*.35,.11,.44],[-length*.37,tw*.5,.03,.66],[length*.36,tw*.5,.03,.66],[length/2,tw*.35,.15,.48]],rubber).position.x=x;
   for(let i=0;i<(heavy?5:4);i++){const z=(i/(heavy?4:3)-.5)*length*.72;const wheel=cyl(root,heavy?.27:.23,.12,steel,x+side*tw*.44,.31,z);wheel.rotation.z=Math.PI/2;const cap=cyl(root,.10,.14,dark,x+side*tw*.5,.31,z);cap.rotation.z=Math.PI/2;}
   const belt=group(root,'track'+side,x,.66,0);for(let k=-4;k<=4;k++)box(belt,tw*.92,.035,.09,graphite,0,0,k*length*.085);
   for(let k=0;k<3;k++)hull(root,tw*1.12,heavy?.42:.28,length*.29,k===0?team:ivory,x,.77,(k-1)*length*.30,.88);

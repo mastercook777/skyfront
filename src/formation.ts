@@ -1,11 +1,12 @@
+import {unitFootprint} from './unit-scale';
 // Shared mirrored formation geometry; does not change unit costs, range or damage.
 export type Role='infantry'|'tank'|'artillery'|'aa'|'repair'|'helicopter'|'rocket'|'heavyTank';
 type Member={card:{id:Role;speed:number};lane:number;hp:number;fall:number;root:{position:{x:number;z:number}}};
 const rear:Record<Role,number>={tank:0,infantry:0,aa:2.3,repair:3.8,artillery:5.5,helicopter:0,rocket:2.0,heavyTank:0};
 export function formationSlot(role:Role,ordinal:number,side:1|-1,x:number,z:number,lane:number,assault:boolean){
- const row=Math.floor(ordinal/3),col=ordinal%3,offset=[0,-1,1][col]*(role==='infantry'?1.65:2.5);
+ const row=Math.floor(ordinal/3),col=ordinal%3,offset=[0,-1,1][col]*(role==='infantry'?1.65:Math.max(2.5,unitFootprint[role]*2+.24));
  // Keep infantry inside the capture ring, even for larger formations.
- const depth=(assault?Math.min(rear[role],2):rear[role])+(role==='infantry'?Math.min(row,2)*.4:Math.min(row,2)*1.2);
+ const depth=(assault?Math.min(rear[role],2):rear[role])+(role==='infantry'?Math.min(row,2)*.4:Math.min(row,2)*Math.max(1.2,unitFootprint[role]));
  const roleOffset=(role==='tank'||role==='heavyTank')?-1.35:role==='infantry'?1.35:role==='aa'?1.4:role==='repair'?-1.4:0;
  return {x:x-side*depth,z:z+offset+roleOffset};
 }

@@ -1,3 +1,4 @@
+import {unitSpacing} from './unit-scale';
 import {AIR_GUN,HELICOPTER_ALTITUDE,HELICOPTER_SIEGE,helicopterGoal,helicopterSiegeDamage,helicopterTarget,helicopterStandoff,helicopterMaySiege,airGunMuzzles,isAir,canTransport,canTarget,unitDamage,targetRank,helicopterDamage,airGunTarget,airStep,isFrontArmor,HEAVY_AA} from './air';
 import * as T from 'three';
 import {defenseGoal,localHQRelief} from './tactical-airlift';
@@ -134,7 +135,7 @@ export class Combat {
    const movingCapture=engaging&&!baseTarget&&(repairOrder?Math.hypot(p.x-repairOrder.x,p.z-repairOrder.z)>1.2&&closest>3.8:captureAdvance(e,line,closest));const canMove=!engaging||movingCapture;
    const formation=order.guard?order:groupGoal(e,this.enemies,-1,e.homeX,e.homeZ,order.assault,walkable);
    const goal=!canMove?null:waypoint(e.nav,p.x,p.z,formation.x,formation.z,dt);const dx=(goal?.x??p.x)-p.x,dz=(goal?.z??p.z)-p.z;let ax=0,az=0;
-   for(const other of this.enemies){if(other===e||isAir(other.card.id))continue;const sx=p.x-other.root.position.x,sz=p.z-other.root.position.z,d=Math.hypot(sx,sz);if(d>.05&&d<1.6){ax+=sx/d*(1.6-d)*.45;az+=sz/d*(1.6-d)*.45;}}
+   for(const other of this.enemies){if(other===e||isAir(other.card.id))continue;const sx=p.x-other.root.position.x,sz=p.z-other.root.position.z,d=Math.hypot(sx,sz),spacing=unitSpacing(e.card.id,other.card.id);if(d>.05&&d<spacing){ax+=sx/d*(spacing-d)*.45;az+=sz/d*(spacing-d)*.45;}}
    if(goal){const next=routeStep(e.nav,p.x,p.z,goal,dt*groupSpeed(e,this.enemies,-1)*terrainSpeed(p.x,p.z,e.card.id),ax,az);if(Math.hypot(next.x-p.x,next.z-p.z)>.001){p.x=next.x;p.z=next.z;this.fx.march(e.root,dt,e.card.id!=='infantry'&&e.card.id!=='rocket');}}
    const heading=engaging?Math.atan2(aimX-p.x,aimZ-p.z):Math.atan2(dx,dz);
    e.heading+=Math.atan2(Math.sin(heading-e.heading),Math.cos(heading-e.heading))*(1-Math.exp(-6*dt));e.root.rotation.y=e.heading;

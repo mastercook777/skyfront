@@ -192,7 +192,7 @@ function placeTargets(){
 function armyLineup(){
  if(session!=='playground')return;
  combat.clear();
- const candidates=unitCatalog.map((card,i)=>({card,x:pilot.x+Math.sin(pilot.heading)*9+Math.cos(pilot.heading)*(i-(unitCatalog.length-1)/2)*3.6,z:pilot.z+Math.cos(pilot.heading)*9-Math.sin(pilot.heading)*(i-(unitCatalog.length-1)/2)*3.6}));
+ const candidates=unitCatalog.map((card,i)=>{const forward=7+Math.floor(i/4)*6.2,lateral=(i%4-1.5)*4.6;return {card,x:pilot.x+Math.sin(pilot.heading)*forward+Math.cos(pilot.heading)*lateral,z:pilot.z+Math.cos(pilot.heading)*forward-Math.sin(pilot.heading)*lateral};});
  if(candidates.some(p=>!walkable(p.x,p.z))){el('notice').textContent='Move to open ground for the eight-role lineup.';return;}
  for(const p of candidates)combat.spawnUnit(p.card,p.x,p.z,nearestLane(p.z));
  el('practiceNotice').textContent='ARMY LINEUP · INF / TNK / ART / AA / REP / HEL / RKT / HTK';setPanel(false);

@@ -1,4 +1,5 @@
 import {LANES,HQ_X,nearestLane} from './map';
+import {unitSpacing} from './unit-scale';
 import type {Role} from './formation';
 type Point={x:number;z:number};
 type Unit={card:{id:Role;speed:number;range:number;hp:number};root:{position:Point};lane:number;hp:number;fall:number;assault?:boolean;carried?:boolean};
@@ -60,10 +61,10 @@ export function captureAdvance(unit:Unit,front:Front,enemyDistance:number){
 }
 // Choose a nearby legal offset for reinforcement so repeated dispatch from
 // the same pad doesn't spawn identical overlapping roots.
-export function openSpawn(point:Point,units:readonly Unit[],valid:(x:number,z:number)=>boolean):Point|null{
- for(const [dx,dz] of [[0,0],[0,1.8],[0,-1.8],[1.8,0],[-1.8,0],[1.8,1.8],[-1.8,-1.8],[0,3.2],[0,-3.2]]){
+export function openSpawn(point:Point,units:readonly Unit[],valid:(x:number,z:number)=>boolean,kind?:Role):Point|null{
+ for(const [dx,dz] of [[0,0],[0,1.8],[0,-1.8],[1.8,0],[-1.8,0],[1.8,1.8],[-1.8,-1.8],[0,3.2],[0,-3.2],[3.2,0],[-3.2,0],[2.6,2.6],[-2.6,-2.6]]){
   const x=point.x+dx,z=point.z+dz;
-  if(valid(x,z)&&!units.some(u=>u.hp>0&&Math.hypot(u.root.position.x-x,u.root.position.z-z)<1.35))return {x,z};
+  if(valid(x,z)&&!units.some(u=>u.hp>0&&Math.hypot(u.root.position.x-x,u.root.position.z-z)<(kind?unitSpacing(kind,u.card.id):1.35)))return {x,z};
  }return null;
 }
 export function frontStatus(blue:readonly Unit[],orange:readonly Unit[],posts:readonly Post[]){
