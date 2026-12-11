@@ -60,7 +60,7 @@ export function raidCargo(id:RaidShot,p:number){
   const release=.035+i*.105,land=.49+i*.105,fall=clamp((u-release)/(land-release)),phase=u<release?'carried':u<land?'falling':'grounded';
   const landX=28+i*1.65,landZ=13+(i-1)*2.45,age=Math.max(0,t-(RAID_DROP_START+land*DROP_DURATION));
   const progress=1-Math.exp(-age*.72),dx=[-9,-7,-6][i],dz=[-5.5,4.0,10][i];
-  const carrier=raidPose('airlift',release),x=mix(carrier.x-.55*Math.cos(carrier.pitch)+1.05*Math.sin(carrier.pitch),landX,ease(fall))+dx*progress,z=mix(13-(i-1)*1.1,landZ,ease(fall))+dz*progress;
+  const carrier=raidPose('airlift',release),x=mix(carrier.x-.55*Math.cos(carrier.pitch)-1.05*Math.sin(carrier.pitch),landX,ease(fall))+dx*progress,z=mix(13-(i-1)*1.1,landZ,ease(fall))+dz*progress;
   const yaw=phase==='grounded'?Math.PI/2+Math.atan2(Math.sin(Math.atan2(dx,dz)-Math.PI/2),Math.cos(Math.atan2(dx,dz)-Math.PI/2))*ease(age/.20):Math.PI/2;
   const target=RAID_SUPPORT_TARGETS[i],fireAge=age-.12-i*.045,period=[.48,.22,.62][i],cycle=fireAge>=0?fireAge%period:0,fire=phase==='grounded'&&fireAge>=0;
   return {phase,fall,x,y:(carrier.y-1.05*Math.cos(carrier.pitch)+.55*Math.sin(carrier.pitch))*(1-fall*fall),z,landX,landZ,dust:clamp(age/.22),age,travel:Math.hypot(dx,dz)*progress,yaw,target,fire,cycle,period};
