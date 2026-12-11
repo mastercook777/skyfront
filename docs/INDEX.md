@@ -8,6 +8,7 @@ Read AGENTS.md + CURRENT.md + this index at session start. Open only the matchin
 | Hero progression, combat rules, VFX | modules/combat.md | src/hero.ts, combat.ts, melee.ts, fx.ts, weapons.ts, audio.ts, war.ts |
 | Rival AI and match | modules/match-ai.md | src/rival.ts, match.ts, awareness.ts |
 | Touch, UI, camera / playground | modules/mobile.md; modules/hud-art.md | src/main.ts, playground.ts, style.css, sim.ts |
+| Asset intake and separation (game vs OP/Title) | ../art/README.md; ../art/2d/README.md; ../art/op/README.md | art/2d/, art/op/; public/ui/, public/op/ |
 | 2D art direction, canonical references and production prompts | modules/hud-art.md; art/2d-v1/production-prompts.md | docs/art/2d-v1/*.webp (reference only) |
 | Art direction, procedural engineering and QA | modules/art-direction.md | src/mech.ts, vehicle.ts, world.ts, warfield.ts |
 | Vanguard reference chassis, poses, locomotion, equipment and transformation | modules/vanguard-spec.md | src/mech.ts, gait.ts, stance.ts, vehicle.ts |

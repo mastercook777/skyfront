@@ -32,3 +32,6 @@ Attach c-lite.webp and integration.webp. Lower C-Lite and integrated sheet are r
 本聊天只负责 Skyfront C-Lite 日式机甲街机UI组件的生产。延续批准参考的深炭灰、银灰斜切装甲几何、适量三斜杠、分段式仪表语言。只生成本批指定的独立静态部件，例如HQ左右镜像端盖与中央计时器底板；无数字、文字、血条填充、冷却状态或完整HUD。真实透明底，清晰边缘，固定端盖和可伸缩中段分离。避免厚重金属装饰、霓虹发光及完整屏幕装甲框。可由程序精确绘制的简单几何无需生成位图。先验收，再进入下一组。
 ```
 System symbols can be clean vectors. Actual numbers and state layers belong to code. No concepts from rejected explorations may be added as references.
+
+## Approved asset intake
+Only after explicit producer approval, commit the original genuine-alpha asset to art/2d/units, skills, hud, system or portraits according to [the intake rules](../../../art/2d/README.md). Use the exact stable role filename. Never submit a chat screenshot, preview board, compressed runtime atlas or unapproved trial. Report actual file path, dimensions, bytes and commit. No runtime changes or version bump. Opening/title use art/op instead.

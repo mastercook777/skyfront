@@ -1,0 +1,17 @@
+# Opening / cinematic Title asset intake
+Independent from the core game 2D art library. [Opening brief](../../docs/modules/opening.md) controls shot direction, timing and producer acceptance. Source intake for newly approved original files: sortie/ (by shot), title/ (logo/portrait/background), portraits/ (pilot/operator cut-ins). Original private song stays local/private until permissions are verified; never put it in the public repo just to organize assets.
+
+The existing runtime images are already physically separated under public/op. Preserve their exact paths and shot registration; the following is an inventory, not a new visual acceptance or permission to alter accepted shots. Some high-resolution originals are not available in this repository; these runtime derivatives must not be described as original source masters.
+
+| Existing runtime path | Purpose / status |
+|---|---|
+| public/op/hangar.jpg, sky-horizon.jpg | Earlier OP Lab background plates. |
+| public/op/pilot.jpg, operator.jpg | Earlier portrait source/experiment images; retained. |
+| public/op/pilot-overlay.webp, operator-overlay.webp, cockpit-frame.webp | Portrait and cockpit plates reused by OP Lab and formal Sortie; currently under refinement/shot gates. |
+| public/op/sortie/fortress-bow.webp, gate-bow.webp | Formal exterior and gate layers; preserve approved shot. |
+| public/op/sortie/guide-painted.webp | Guide tunnel painting; middle-shot refinement. |
+| public/op/sortie/throttle-console.webp, throttle-grip.webp | Separate throttle artwork; middle-shot refinement. |
+| public/op/sortie/tunnel-painted.webp, plane-layer.webp, sky-hd.webp | Registered launch environment and aircraft layers. |
+| public/op/sortie/launch-9.webp, launch-atlas.webp | Retained earlier launch poses/reference atlases. |
+
+Title assets are not yet individually registered here; do not infer a finished title. Newly approved OP/Title masters enter this track only. Opening developers may reference core procedural assets for cinematic gameplay shots, but no duplication of game HUD art into this source tree, no automatic promotion to game portraits, and no change to main game entry without acceptance.

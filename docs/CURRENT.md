@@ -2,6 +2,8 @@
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
+Asset intake organized: art/2d (game approved masters + 9 isolated reuse candidates), art/op (opening/title source intake and existing runtime inventory), style references stay docs/art/2d-v1. All public/ui, public/op and audio paths unchanged; no runtime/version changes. ART/AA original source still to arrive from producing chat, not screenshots. Next approve candidates and finish ART/AA/REP/HEL. Opening gates unchanged. See art/README.md.
+
 2D art direction v1.0 approved: Japanese Real Robot × C-Lite Arcade. Five exact canonical reference images under docs/art/2d-v1, production prompts and gates in modules/hud-art.md. Reference approval is not asset approval. Next ART/AA independent transparent production and reuse audit, then REP/HEL, skills and UI components. No runtime, version, balance or opening changes in this docs-only commit; Pages not reverified for this handoff.
 
 Sortie P2.6: preserve accepted 0–5.892s exterior/gate and 12.676–16.073s launch. New guide-painted.webp with 11 registered lamp pairs, floor/beam spill and push-in; original integrated pilot/operator art with moving reflection and opaque angled comms; isolated illustrated throttle grip + console with pivot motion and green clearance. Source hand derived from generated storyboard component (not full-frame collage); new standalone HD glove remains a quality target. Local standalone renderer TypeScript compiled; Chromium sampled guide/grip before final color tuning, deterministic repeat-seek passed. Full build/CI/Pages and producer acceptance pending. Do not advance beyond middle without acceptance. See modules/opening.md.

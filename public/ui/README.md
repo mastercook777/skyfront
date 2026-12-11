@@ -6,3 +6,5 @@ Original AI-generated artwork, approved by producer for prototype integration. T
 - units: infantry, tank, artillery, aa, repair, hero, hq, outpost, health, level, cargo, alert.
 
 Use CSS 400% 300% background-size and x positions 0/33.333/66.667/100%, y 0/50/100%. Replace artwork without changing control logic. All gameplay states and numbers remain DOM-driven.
+
+Current prototype v3 atlases and retained legacy resources are catalogued in [art/2d/runtime-inventory.md](../../art/2d/runtime-inventory.md). New v1.0 originals are reviewed under art/2d/, never edited directly here by production studios. OP/Title assets stay under public/op. This note does not change runtime bindings.
