@@ -18,4 +18,15 @@ export function lampLevel(index:number,progress:number){return ease((progress-in
 export const LAUNCH_EXPOSURES=[0,.085,.17,.29,.43,.55,.66,.79,.90] as const;
 export function launchFrame(progress:number){const p=clamp(Number.isFinite(progress)?progress:0);let i=0;for(let j=1;j<LAUNCH_EXPOSURES.length;j++)if(p>=LAUNCH_EXPOSURES[j])i=j;return i;}
 export function launchMotion(progress:number){const p=clamp(progress),accel=ease((p-.18)/.35)*(1-ease((p-.68)/.24));return {zoom:1.035+.025*ease(p/.66)+.025*ease((p-.79)/.21),shake:accel*.003,streak:accel*.44,flash:.46*Math.max(0,1-Math.abs(p-.79)/.045)};}
+// Layered launch: a single registered aircraft sprite, separate perspective tunnel,
+// sky plate, engine anchors and optical FX. No redraw/morph of the airframe.
+export type LaunchPose={x:number;y:number;width:number;thrust:number;travel:number;exit:number;gear:number;shake:number};
+export function layeredLaunchPose(progress:number):LaunchPose{
+ const p=clamp(Number.isFinite(progress)?progress:0);
+ const travel=Math.pow(clamp((p-.16)/.64),2.25);
+ const exit=ease((p-.70)/.20);
+ return {x:218+251*travel-39*exit,y:208-38*travel-63*exit,width:400*(1-.79*travel)-20*exit,
+ thrust:.10+.90*ease((p-.04)/.32),travel,exit,gear:1-ease((p-.58)/.16),
+ shake:Math.sin(Math.PI*clamp((p-.21)/.58))*.8};
+}
 export function sortieAudioOffset(duration:number){if(!Number.isFinite(duration))return null;return Math.abs(duration-104.712)<3||Math.abs(duration-SORTIE_END)<.25&&duration>=SORTIE_END-.06?0:null;}

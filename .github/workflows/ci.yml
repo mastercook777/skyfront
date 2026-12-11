@@ -60,7 +60,7 @@ jobs:
                 sortie="$(curl -fsSL --max-time 12 "${base}sortie.html?_=$nonce" || true)"
                 sortieasset="$(printf '%s' "$sortie" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
                 if [ -z "$sortieasset" ] || ! curl -fsSL --max-time 15 "${base}${sortieasset#./}" -o /dev/null; then sleep 3; continue; fi
-                curl -fsSL --max-time 15 "${base}op/sortie/launch-9.webp" -o /dev/null
+                curl -fsSL --max-time 15 "${base}op/sortie/plane-layer.webp" -o /dev/null
                 echo "SKYFRONT_ONLINE_VERIFIED v$actual (game + opening + sortie + art)"
                 exit 0
               fi

@@ -1,3 +1,6 @@
+## v0.5.10 — Sortie layered launch
+- Replace full-frame swaps with continuous registered aircraft, projected tunnel, painted sky and independent nozzle/gear/speed FX. Preserve 12.676–16.073s cut and old atlas for reference; no battle changes. First-pass tunnel art awaits approval.
+
 ## v0.5.9 — Sortie launch animation
 - Nine illustrated launch poses with uneven timing, continuous edge speed streaks and restrained catapult camera vibration. Preserve beat anchors and all earlier shots; no game logic changes.
 

@@ -1,7 +1,9 @@
-# Current handoff — v0.5.9
+# Current handoff — v0.5.10
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
+Sortie layer-first: producer approves separating aircraft, tunnel and exhaust instead of increasing full-frame art. Launch now renders a single alpha aircraft sprite with continuous perspective travel, separate projected tunnel/guide lamps/rails, sky plate, gear, nozzle-anchored thrust and speed accents. Prior atlas retained. Independent painted tunnel generation failed (reference boards), procedural tunnel is first-pass and awaits visual approval. Other shots/beat anchors/game unchanged. Build/Pages/browser checks pending.
+
 Sortie launch polish: producer accepts opening storyboard. Replace four active launch poses with nine consistent green-light key poses, uneven exposure sheet, continuous edge streaks and restrained camera vibration. Preserve 12.676–16.073s beat anchors and other shots. Document limited-animation approach in opening.md. Existing game/HUD unchanged; build/Pages/browser checks and producer motion acceptance pending.
 
 Independent HUD Assets: do not generate or crop whole HUD pages for production. Separate alpha unit/action generation; normalized 128px cells, corrected dual-gun heavy armor and wheel/radar AA. Eight unit illustrations plus missile/transform/skill, matched cargo vectors retained until a semantically correct AI pair is approved. System status icons remain simple; no baked frames. Compact gear and larger effective action icon, center and touch bounds unchanged. Sortie preserved; CI/physical approval pending. See modules/hud-art.md.
