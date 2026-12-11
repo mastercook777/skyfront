@@ -1,7 +1,7 @@
 // Full Take 1 (141.5 BPM). Suno measured downbeats; 33.04402 is producer-approved title anchor.
 export const TITLE_ANCHOR=33.04402;
 export const LAUNCH_END=16.07306;
-export const SORTIE_END=19.467;
+export const SORTIE_END=36.43721; // two bars of title hold for animatic review
 export const SORTIE_SHOTS=[
  {at:0,id:'fortress',name:'SKY FORTRESS'},
  {at:2.50842,id:'gate',name:'BAY OPENING'},
@@ -9,7 +9,13 @@ export const SORTIE_SHOTS=[
  {at:9.28006,id:'pilot',name:'PILOT LINK'},
  {at:10.97617,id:'throttle',name:'LAUNCH CLEARANCE'},
  {at:12.67612,id:'launch',name:'CATAPULT'},
- {at:LAUNCH_END,id:'airlift',name:'TACTICAL AIRLIFT'}
+ {at:LAUNCH_END,id:'formation',name:'SQUADRON FLIGHT'},
+ {at:18.61817,id:'descent',name:'CLOUD DESCENT'},
+ {at:20.31690,id:'airlift',name:'COMBINED ARMS'},
+ {at:22.86571,id:'ground',name:'VANGUARD ENGAGES'},
+ {at:26.26065,id:'missiles',name:'MISSILE BARRAGE'},
+ {at:29.65252,id:'callback',name:'RETURN TO SKY'},
+ {at:TITLE_ANCHOR,id:'title',name:'SKYFRONT'}
 ] as const;
 export function sortieShot(time:number){const t=Math.min(SORTIE_END,Math.max(0,Number.isFinite(time)?time:0));let i=0;for(let j=1;j<SORTIE_SHOTS.length;j++)if(t>=SORTIE_SHOTS[j].at)i=j;const shot=SORTIE_SHOTS[i],end=SORTIE_SHOTS[i+1]?.at??SORTIE_END;return {shot,index:i,elapsed:t-shot.at,progress:(t-shot.at)/(end-shot.at)};}
 export const clamp=(p:number)=>Math.min(1,Math.max(0,p));
@@ -60,4 +66,15 @@ export function airliftPose(progress:number){
   return {phase,fall,x:p<release?x-.55:landX-3.45*(1-fall)+advance*8,y:p<release?y-1.05:5.45*(1-fall*fall),z:(i-1)*(-1.1-1.1*fall),landX,dust:clamp(advance/.18)};
  });
  return {progress:p,x,y,bank,units};
+}
+
+export type AnimaticShot='formation'|'descent'|'airlift'|'ground'|'missiles'|'callback'|'title';
+export function isAnimaticShot(id:string):id is AnimaticShot{return ['formation','descent','airlift','ground','missiles','callback','title'].includes(id);}
+export function animaticPose(id:AnimaticShot,progress:number){
+ const p=clamp(progress);
+ // Cloud veil peaks exactly at the invisible air-to-ground switch; no flash cut.
+ const veil=id==='descent'?ease(p/.5)*(1-ease((p-.5)/.5)):id==='callback'?1-ease(p/.36):0;
+ const join=id==='formation'?ease(p/.68):id==='callback'?ease(p/.48):1;
+ const pull=id==='formation'?.08*ease(p):id==='callback'?ease(p):id==='title'?1:0;
+ return {veil,join,pull,title:id==='title'?1:0};
 }

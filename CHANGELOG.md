@@ -1,3 +1,6 @@
+## v0.5.24 — Sortie P2.12 music animatic
+- Music-first full preview through 33.044s title and two-bar review hold. Three-plane formation, painted sky + live 3D, cloud-covered descent, wide combined arms/airlift, transform/ground, missile arcs and continuous sky callback. Timing draft only; no new art or normal game entry changes. Preserve six accepted renderers and exact Take 1.
+
 ## v0.5.23 — Sortie P2.11 tactical airlift
 - Producer approves vocal timing. Extend isolated opening to 19.467s: live Vanguard, three sequential cargo releases, landing shadows and dust, low ground follow-through. Preserve six earlier renderers, launch curve and soundtrack. No normal game or balance changes. New scene awaiting producer visual acceptance.
 
