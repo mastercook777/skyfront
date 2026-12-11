@@ -3,7 +3,17 @@ const W=824,H=464;
 type Point=[number,number];
 const wide:Point[]=[[508,201],[644,201],[670,223],[670,272],[647,298],[508,298],[485,273],[485,224]];
 const close:Point[]=[[369,217],[635,217],[680,247],[680,310],[640,344],[354,344],[324,310],[324,244]];
-export function bowGateOpen(progress:number){return ease((clamp(progress)-.13)/.72);}
+export function bowGateOpen(progress:number){
+ const p=clamp(progress);
+ // Hydraulic unlock, controlled heavy travel, then soft seating in the recess.
+ return .065*ease((p-.13)/.12)+.935*ease((p-.22)/.63);
+}
+export function bowEffects(progress:number){
+ const p=clamp(progress);
+ return {pressure:ease((p-.10)/.09)*(1-ease((p-.49)/.36)),
+ vibration:.85*ease((p-.13)/.05)*(1-ease((p-.27)/.12))+.40*ease((p-.75)/.05)*(1-ease((p-.86)/.09)),
+ cabinLight:.12,thrust:.86+.10*Math.sin(p*13)+.04*Math.sin(p*31)};
+}
 export function bowCamera(shot:'fortress'|'gate',progress:number){
  const p=clamp(progress),e=ease(p);
  return shot==='fortress'?{zoom:1.012+.105*e,cx:412+75*e,cy:232+7*e}:{zoom:1.018+.21*ease((p-.45)/.55),cx:412+68*e,cy:232+25*e};
@@ -27,21 +37,101 @@ function gates(c:CanvasRenderingContext2D,texture:HTMLImageElement,poly:Point[],
  }c.restore();
 }
 function glow(c:CanvasRenderingContext2D,x:number,y:number,r:number,color:string){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);}
-export function renderBow(c:CanvasRenderingContext2D,fortress:HTMLImageElement,gate:HTMLImageElement,shot:'fortress'|'gate',progress:number){
- const p=clamp(progress),cam=bowCamera(shot,p),open=shot==='gate'?bowGateOpen(p):0,poly=shot==='gate'?close:wide;
- c.save();c.setTransform(c.canvas.width/W,0,0,c.canvas.height/H,0,0);c.clearRect(0,0,W,H);c.fillStyle='#1c518c';c.fillRect(0,0,W,H);
- const dx=Math.max(W-W*cam.zoom,Math.min(0,W/2-cam.cx*cam.zoom)),dy=Math.max(H-H*cam.zoom,Math.min(0,H/2-cam.cy*cam.zoom));
- c.save();c.translate(dx,dy);c.scale(cam.zoom,cam.zoom);
- c.drawImage(shot==='gate'?gate:fortress,0,0,W,H);gates(c,gate,poly,open);
+// Cache the relit cabin once; compress the baked emissive fixtures along with
+// their warm spill, without dimming the outer armor or the moving door leaves.
+let darkSource:HTMLImageElement|null=null,darkPlate:HTMLCanvasElement|null=null;
+function darkCabin(img:HTMLImageElement){
+ if(darkSource===img&&darkPlate)return darkPlate;
+ const plate=document.createElement('canvas');plate.width=img.naturalWidth;plate.height=img.naturalHeight;
+ const c=plate.getContext('2d')!;c.drawImage(img,0,0);const pixels=c.getImageData(0,0,plate.width,plate.height),d=pixels.data;
+ const left=Math.floor(310*plate.width/W),right=Math.ceil(690*plate.width/W),top=Math.floor(210*plate.height/H),bottom=Math.ceil(350*plate.height/H);
+ for(let y=top;y<bottom;y++)for(let x=left;x<right;x++){
+  const i=(y*plate.width+x)*4,l=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
+  // Flatten luminous amber into dormant fixtures, preserving panel/rail texture.
+  const v=8+43*Math.pow(l/255,.93);d[i]=v*.78;d[i+1]=v*.94;d[i+2]=v*1.15;
+ }
+ c.putImageData(pixels,0,0);darkSource=img;darkPlate=plate;return plate;
+}
+function cabin(c:CanvasRenderingContext2D,img:HTMLImageElement,poly:Point[]){
+ c.save();path(c,poly);c.clip();c.drawImage(darkCabin(img),0,0,W,H);
+ const shade=c.createLinearGradient(0,217,0,346);shade.addColorStop(0,'rgba(2,7,15,.17)');shade.addColorStop(.70,'rgba(2,7,15,.25)');shade.addColorStop(1,'rgba(8,18,30,.06)');c.fillStyle=shade;c.fillRect(310,210,390,150);c.restore();
+}
+type Nozzle={x:number;y:number;rx:number;ry:number;length:number};
+// Traced from the painted 824×464 plate, including the smaller aft outlets.
+const nozzles:Nozzle[]=[{x:108,y:319,rx:6,ry:3,length:20},{x:140,y:339,rx:12,ry:5,length:31},{x:224,y:368,rx:16,ry:6,length:42},{x:368,y:380,rx:29,ry:10,length:60},{x:393,y:414,rx:16,ry:6,length:34},{x:489,y:414,rx:35,ry:11,length:58},{x:557,y:414,rx:15,ry:5,length:32},{x:611,y:380,rx:27,ry:9,length:57}];
+// Exterior-only matte below hull; no refraction across armor or ship markings.
+const airMatte:Point[]=[[0,310],[27,310],[44,319],[93,324],[122,337],[151,353],[183,355],[208,375],[245,380],[283,391],[315,403],[363,403],[383,427],[435,428],[463,434],[524,434],[545,426],[578,423],[596,397],[642,395],[669,363],[696,348],[729,323],[759,303],[824,285],[824,464],[0,464]];
+function airWake(c:CanvasRenderingContext2D,img:HTMLImageElement,p:number){
+ c.save();path(c,airMatte);c.clip();
+ // Displace only small cloud patches, feathered by an elliptical alpha matte.
+ // Draw the actual painting texture through flowing narrow strips, no per-frame readback.
+ for(const [i,n] of nozzles.entries()){
+  const cy=n.y+n.ry+25,rx=n.rx*2.8+10,ry=18+n.rx*.46;
+  if(cy-ry>H)continue;
+  c.save();c.beginPath();c.ellipse(n.x,cy,rx,ry,0,0,Math.PI*2);c.clip();
+  for(let y=Math.max(n.y+n.ry,cy-ry);y<Math.min(H,cy+ry);y+=4){
+   const k=1-Math.pow((y-cy)/ry,2),dx=Math.sin(p*13+y*.15+i)*3.5*k;
+   c.globalAlpha=.16*Math.max(0,k);crop(c,img,n.x-rx+dx,y,2*rx,4,n.x-rx,y,2*rx,4);
+  }c.restore();
+  // Expanding downwash mist: soft horizontal wisps, advected outwards.
+  for(let j=0;j<5;j++){
+   const t=(p*1.48+j*.2+i*.071)%1,side=j%2===0?-1:1;
+   const x=n.x+side*(n.rx*.35+t*(n.rx*2.3+14)),y=n.y+n.ry+12+t*22;
+   c.save();c.translate(x,y);c.scale(2.9, .64);glow(c,0,0,8+t*16,'rgba(226,239,255,'+(.14*Math.sin(Math.PI*t))+')');c.restore();
+  }
+ }
+ c.restore();
+}
+function engine(c:CanvasRenderingContext2D,n:Nozzle,p:number,i:number){
+ const phase=p*17+i*1.79,pulse=.83+.13*Math.sin(phase)+.04*Math.sin(phase*2.7),x=n.x,y=n.y+n.ry*.35;
+ const length=n.length*pulse;
  c.save();c.globalCompositeOperation='screen';
- if(shot==='fortress'){
- const nozzles:Point[]=[[139,337],[226,373],[370,380],[487,410],[609,378]];
- nozzles.forEach((q,i)=>glow(c,q[0],q[1],29,'rgba(65,166,255,'+(.10+.035*Math.sin(p*7+i*1.7))+')'));
- }else{
- const v=.07+.05*Math.sin(p*12);for(const q of [[305,266],[695,266]] as Point[])glow(c,q[0],q[1],24,'rgba(255,166,83,'+v+')');
- const steam=ease((p-.15)/.17)*(1-ease((p-.48)/.26));
- if(steam>0){for(const side of [-1,1])for(let i=0;i<5;i++){const q=(p*2.5+i*.17)%1,x=side<0?338-q*30:665+q*30,y=341+q*8;glow(c,x,y,8+q*15,'rgba(205,225,235,'+(steam*(1-q)*.14)+')');}}
- }c.restore();c.restore();
- if(shot==='gate'){const fade=ease((p-.91)/.09)*.65;c.fillStyle='rgba(4,9,18,'+fade+')';c.fillRect(0,0,W,H);}
- c.restore();return {open,zoom:cam.zoom};
+ // Broad blue mantle, narrower white-blue core, then advecting shear streaks.
+ for(const [j,width,alpha] of [[0,1.10,.38],[1,.65,.65],[2,.28,.87]] as const){
+  const len=length*(1-j*.23),r=n.rx*width,g=c.createLinearGradient(x,y,x-4,y+len);
+  g.addColorStop(0,'rgba(196,241,255,'+(alpha*pulse)+')');g.addColorStop(.25,'rgba(81,180,255,'+(alpha*.76*pulse)+')');g.addColorStop(.68,'rgba(43,133,255,'+(alpha*.25)+')');g.addColorStop(1,'rgba(32,110,255,0)');
+  c.fillStyle=g;c.beginPath();c.moveTo(x-r,y);c.bezierCurveTo(x-r*.80,y+len*.30,x-r*.65-3,y+len*.72,x-5,y+len);c.bezierCurveTo(x+r*.57-3,y+len*.72,x+r*.76,y+len*.30,x+r,y);c.quadraticCurveTo(x,y+n.ry*.7,x-r,y);c.fill();
+ }
+ for(let j=0;j<5;j++){
+  const t=(p*2.4+j*.2+i*.13)%1,xx=x+(j-2)*n.rx*.23-4*t,yy=y+t*length;
+  c.strokeStyle='rgba(182,233,255,'+(.22*Math.sin(Math.PI*t)*pulse)+')';c.lineWidth=Math.max(.5,n.rx*.055);c.beginPath();c.moveTo(xx,yy);c.lineTo(xx-1,yy+length*.15);c.stroke();
+ }
+ c.save();c.translate(x,n.y);c.scale(1,.42);glow(c,0,0,n.rx*1.65,'rgba(65,161,255,'+(.36*pulse)+')');glow(c,0,0,n.rx*.79,'rgba(194,240,255,'+(.45*pulse)+')');c.restore();c.restore();
+}
+// Cached soft, irregular dust texture: overlapping lobes rather than circles.
+let dust:HTMLCanvasElement|null=null;
+function dustTexture(){if(dust)return dust;dust=document.createElement('canvas');dust.width=96;dust.height=64;const c=dust.getContext('2d')!;
+ for(let i=0;i<11;i++){const x=19+(i*31%58),y=19+(i*17%26),r=10+(i*13%13)+i%3*3;glow(c,x,y,r,'rgba(193,201,204,.16)');}return dust;}
+function gateVapor(c:CanvasRenderingContext2D,p:number){
+ const {pressure}=bowEffects(p);if(pressure<=0)return;
+ c.save();const tex=dustTexture();
+ // One finite release per piston, no looping smoke or sparks. First fast jets,
+ // then heavy rolling lower dust and suspended debris.
+ for(const side of [-1,1])for(let j=0;j<7;j++){
+  const age=clamp((p-.12-j*.021)/.55);if(age<=0||age>=1)continue;
+  const x=(side<0?334:666)+side*(7+age*43)+(j%3-1)*5,y=328+age*17+(j%2)*5;
+  c.globalAlpha=pressure*Math.sin(Math.PI*age)*(.58+j%2*.13);c.save();c.translate(x,y);c.rotate(side*.09);const w=35+age*65;c.drawImage(tex,-w/2,-w*.28,w,w*.56);c.restore();
+ }
+ c.globalAlpha=1;for(let i=0;i<26;i++){
+  const age=clamp((p-.14-(i%8)*.009)/.48);if(age<=0||age>=1)continue;const side=i%2?-1:1,x=(side<0?336:664)+side*(age*(22+i%7*8)),y=329+(i%5-2)*3+age*age*20;
+  c.fillStyle='rgba(212,208,191,'+(.45*pressure*(1-age))+')';c.fillRect(x,y,.55+i%3*.26,.55+i%3*.20);
+ }c.restore();
+}
+export function renderBow(c:CanvasRenderingContext2D,fortress:HTMLImageElement,gate:HTMLImageElement,shot:'fortress'|'gate',progress:number){
+ const p=clamp(progress),cam=bowCamera(shot,p),fx=bowEffects(p),open=shot==='gate'?bowGateOpen(p):0,poly=shot==='gate'?close:wide;
+ c.save();c.setTransform(c.canvas.width/W,0,0,c.canvas.height/H,0,0);c.clearRect(0,0,W,H);c.fillStyle='#1c518c';c.fillRect(0,0,W,H);
+ const shake=shot==='gate'?fx.vibration:0,dx=Math.max(W-W*cam.zoom,Math.min(0,W/2-cam.cx*cam.zoom+shake*Math.sin(p*210))),dy=Math.max(H-H*cam.zoom,Math.min(0,H/2-cam.cy*cam.zoom+shake*Math.sin(p*247)));
+ c.save();c.translate(dx,dy);c.scale(cam.zoom,cam.zoom);
+ c.drawImage(shot==='gate'?gate:fortress,0,0,W,H);
+ if(shot==='gate')cabin(c,gate,poly);
+ gates(c,gate,poly,open);
+ if(shot==='fortress'){airWake(c,fortress,p);nozzles.forEach((n,i)=>engine(c,n,p,i));}
+ else{
+  // Exterior amber service indicators are distinct from internal red/green guides.
+  c.save();c.globalCompositeOperation='screen';const v=.065+.045*Math.sin(p*12);for(const q of [[305,266],[695,266]] as Point[])glow(c,q[0],q[1],24,'rgba(255,166,83,'+v+')');c.restore();
+  gateVapor(c,p);
+ }
+ c.restore();
+ if(shot==='gate'){const fade=ease((p-.93)/.07)*.23;c.fillStyle='rgba(4,9,18,'+fade+')';c.fillRect(0,0,W,H);}
+ c.restore();return {open,zoom:cam.zoom,pressure:shot==='gate'?fx.pressure:0,thrust:shot==='fortress'?fx.thrust:0,cabinLight:fx.cabinLight};
 }

@@ -1,3 +1,6 @@
+## v0.5.14 — Sortie P2.2 atmospheric bow and dark bay
+- Animated lift nozzles and localized cloud downwash; staged hydraulic gate movement, finite pressure vapor/dust, restrained vibration. Darken only the open cabin; maintain standby → sequential red guides → green clearance. Existing launch and timings unchanged.
+
 ## v0.5.13 — Sortie P2 bow and armored gate
 - Formal first two shots: forward longitudinal launch bay below bridge, painted bow plates, retracting armored doors, camera push and pressure mist. Preserve P1.1 launch, beat anchors and game entry; other guide/cockpit/throttle art is staging.
 

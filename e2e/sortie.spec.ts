@@ -9,3 +9,15 @@ test('sortie accepts full-length local audio from zero',async({page})=>{
  const rate=8000,n=Math.round(rate*104.712),b=Buffer.alloc(44+n*2);b.write('RIFF',0);b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(rate,24);b.writeUInt32LE(rate*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*2,40);
  await page.goto('/sortie.html');await expect(page.locator('#play')).toBeEnabled();await page.locator('#file').setInputFiles({name:'clock.wav',mimeType:'audio/wav',buffer:b});await expect(page.locator('#stage')).toHaveAttribute('data-audio','loaded',{timeout:20000});await page.locator('#play').click();await expect(page.locator('#play')).toHaveText('Ⅱ PAUSE');await expect.poll(async()=>Number(await page.locator('#stage').getAttribute('data-time'))).toBeGreaterThan(.15);await page.locator('#play').click();
 });
+
+test('bow thrust and pressure animation, dark bay, then red and green clearance',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/sortie.html');await expect(page.locator('#play')).toBeEnabled({timeout:20000});
+ const stage=page.locator('#stage'),canvas=page.locator('#launch');
+ const seek=async(t:number)=>page.locator('#seek').evaluate((el,v)=>{const x=el as HTMLInputElement;x.value=String(v);x.dispatchEvent(new Event('input'));},t);
+ await seek(.3);const thrust=await stage.getAttribute('data-bow-thrust');const a=await canvas.evaluate((el:HTMLCanvasElement)=>el.toDataURL());await seek(1.1);expect(await stage.getAttribute('data-bow-thrust')).not.toBe(thrust);expect(await canvas.evaluate((el:HTMLCanvasElement)=>el.toDataURL())).not.toBe(a);await seek(.3);expect(await canvas.evaluate((el:HTMLCanvasElement)=>el.toDataURL())).toBe(a);
+ await seek(3.5);expect(Number(await stage.getAttribute('data-bow-pressure'))).toBeGreaterThan(.8);await page.screenshot({path:'test-results/bow-pressure-'+test.info().project.name+'.png'});
+ await seek(5.5);await expect(stage).toHaveAttribute('data-guide-state','standby');await expect(stage).toHaveAttribute('data-gate-open','1.000');expect(Number(await stage.getAttribute('data-bow-pressure'))).toBe(0);
+ const lum=await canvas.evaluate((el:HTMLCanvasElement)=>{const c=el.getContext('2d')!,d=c.getImageData(620,350,140,70).data;let l=0;for(let i=0;i<d.length;i+=4)l+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];return l/(d.length/4);});expect(lum).toBeLessThan(65);
+ await page.screenshot({path:'test-results/bow-dark-cabin-'+test.info().project.name+'.png'});
+ await seek(5.90);await expect(stage).toHaveAttribute('data-guide-state','red');await expect(stage).toHaveAttribute('data-lamps','0');await seek(9.1);await expect(stage).toHaveAttribute('data-lamps','11');await seek(11.2);await expect(stage).toHaveAttribute('data-guide-state','red');await seek(12.4);await expect(stage).toHaveAttribute('data-guide-state','green');await seek(13);await expect(stage).toHaveAttribute('data-guide-state','green');expect(errors).toEqual([]);
+});

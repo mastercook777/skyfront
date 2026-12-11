@@ -1,8 +1,8 @@
-# Current handoff — v0.5.13
+# Current handoff — v0.5.14
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Sortie P2: producer accepts P1.1 near-final launch; rejects side-facing cargo door and approves forward longitudinal bow catapult below bridge. 0–5.892s uses two painted bow plates, aperture-registered upper/lower retracting leaves, camera push and glows/vapor. Both 1672×941. Earlier lateral concept not deployed. Existing guide/pilot/throttle staging and P1.1 launch retained; no game or timing changes. Build, browser and Pages verification pending. Next formal guide tunnel and pilot/throttle. See modules/opening.md.
+Sortie P2.2: producer approves bow direction, requests dynamic lift jets/cloud flow, gate dust/inertia and dark cabin before guide-light activation. Eight registered nozzles, tapered independent jets, local cloud distortion/downwash, two-stage hydraulic opening, brief pressure dust and camera vibration, cached aperture-only relighting. Standby dark → red sequential guide lights → green throttle clearance/launch. No new assets or timing/game changes; guide/pilot/throttle art still staging. Local six-pose render inspected; build/browser/Pages verification pending. Next formal tunnel and pilot/throttle. See modules/opening.md.
 
 
 Independent HUD Assets: do not generate or crop whole HUD pages for production. Separate alpha unit/action generation; normalized 128px cells, corrected dual-gun heavy armor and wheel/radar AA. Eight unit illustrations plus missile/transform/skill, matched cargo vectors retained until a semantically correct AI pair is approved. System status icons remain simple; no baked frames. Compact gear and larger effective action icon, center and touch bounds unchanged. Sortie preserved; CI/physical approval pending. See modules/hud-art.md.
