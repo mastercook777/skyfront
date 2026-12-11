@@ -1,3 +1,6 @@
+## v0.5.54 — Sortie P2.27 multi-lock clarity / intact grip
+- Reframe fire-control insert as near-frontal high-contrast airborne scope with four large independently acquiring reticles, amber confirmations and readable lock count. Replace clipped finger/cap animation with continuous inverse raster deformation of the complete approved grip, bounded smooth displacement and alpha-correct sampling, without altering source assets. Preserve P2.24 cameras, cut-in timing, all other shots and Title.
+
 ## v0.5.53 — Sortie P2.26 layered cockpit inserts and world-space return
 - Reuse approved painted throttle console and glove/grip raster in independently cropped cockpit inserts, perspective-registered moving lock display, clipped red switch and thumb press, layered emissive reflections. No new AI master; earlier art untouched. Replace erroneous screen-space wingman path with independent world-space rear/outboard approach and tangent attitude, retain accepted 34.745 lyric entry, all shot and Title cues. Preserve bridge depth fix.
 
