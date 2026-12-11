@@ -55,7 +55,7 @@ try{
  k=await knob();assert(k[1]>5&&Math.abs(k[0])<2,'logical down '+k);
  await touch('touchEnd',[]);await portrait.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('#knob')).transform).m42===0);
  await portrait.locator('#overview').tap();await portrait.locator('#startBattle').tap();assert.equal(await portrait.locator('#game').getAttribute('data-session'),'match');
- await portrait.locator('#lab').tap();assert(await portrait.locator('#panel').isVisible());const panel=await portrait.locator('#panel').boundingBox();
+ await portrait.locator('#lab').tap();assert(await portrait.locator('#panel').isVisible());await portrait.locator('#lab-settings > summary').tap();const panel=await portrait.locator('#panel').boundingBox();
  // Start on the panel's padding (not a slider/select), then swipe toward logical up.
  const scrollPoint=await portrait.evaluate(r=>{
   const panel=document.querySelector('#panel');

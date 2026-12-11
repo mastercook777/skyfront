@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.4.10 — Battle Lab Cleanup
+- Reorganize the existing LAB into quick actions and seven native collapsible sections. Separate next-match presets, combat tests, model/world inspection, game settings, visual overlays, live tuning and archived experiments. Keep original audio variants and test hooks, hide playground-only controls in live battles and guard destructive callbacks. Clear input on open, retain the logical mobile scroller; failed lineup placement no longer erases targets. No game balance or HUD layout changes. Update automated browser interactions to reveal the correct group; add dedicated LAB smoke coverage.
+
 ## v0.4.9 — Army Silhouettes
 - Reference-first eight-role redesign: athletic segmented infantry, distinct shoulder launcher squad, low wedge tank, larger twin-barrel heavy armor, rear-cradle artillery, six-wheel AA with exposed guns, eight-wheel engineering truck, stepped tandem helicopter with tapered boom and working rotor. Shared ivory/graphite industrial palette and team accents; original lofted geometry, named pivots, cached material batches. Update health heights, cargo scale, soft footprint separation and spawn offsets; no changes to combat stats, capture, income, HQ or airlift rules. Center-line navigation preserved; full hull swept collision and real phone acceptance pending. LAB lineup uses two rows. New render review and regression tests.
 

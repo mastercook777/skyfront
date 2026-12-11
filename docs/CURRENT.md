@@ -1,8 +1,10 @@
-# Current handoff — v0.4.9
+# Current handoff — v0.4.10
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Army Silhouettes: all eight roles reauthored, reference-first, distinctive functional chassis and palette; new loft geometry, retained rig names, size-aware soft spacing/spawn and cargo/health anchors. No stats or tactical rule edits. Center-point navigation retained (full swept hull collision not implemented). LAB two-row lineup and dedicated render review. CI/physical visual acceptance pending. Next HUD 2.0, then free deck.
+Battle Lab Cleanup: quick start/reset/lineup/training reset/clear; collapsed battle setup, combat, inspection, game settings, overlays, tuning, archive. Playground-only debug hidden in live battle, original controls retained. Stable IDs and updated browser tests; native disclosure, existing logical scroll. No balance or main HUD changes. CI/physical acceptance pending. Next battle HUD 2.0.
+
+Previous: Army Silhouettes: all eight roles reauthored, reference-first, distinctive functional chassis and palette; new loft geometry, retained rig names, size-aware soft spacing/spawn and cargo/health anchors. No stats or tactical rule edits. Center-point navigation retained (full swept hull collision not implemented). LAB two-row lineup and dedicated render review. CI/physical visual acceptance pending. Next HUD 2.0, then free deck.
 
 Previous: Heavy Armor: HTK 180/8s/170 HP/2.4 speed/11 range/22 damage per 1.45s (two barrels), independent guided AA 10/2.2s range 10. Mirrored armor formations/counters/logistics, airlift and repair, no capture. Default INF/HTK/HEL/RKT/REP; extra mixed armor preset, previous four retained. Eight roles now available in LAB; economy/HQ/airlift bonuses unchanged. CI and physical playtest pending. Next free five-of-eight deck selection, then per-role telemetry and balance.
 

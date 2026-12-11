@@ -332,3 +332,35 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102
 #cards .icon-rocket{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20fill%3D%22%23bedce2%22%20stroke%3D%22%23294550%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%2024h17l7%2011-5%2010-1%2013h-9l-2-14-5%2014h-9l3-19-5-7z%22%2F%3E%3Crect%20x%3D%2219%22%20y%3D%229%22%20width%3D%2217%22%20height%3D%2216%22%20rx%3D%225%22%2F%3E%3Cpath%20d%3D%22m13%2019%2034-13%208%207-35%2015z%22%2F%3E%3Cpath%20d%3D%22m44%206%208-3%207%2010-7%203z%22%2F%3E%3C%2Fg%3E%3Cpath%20fill%3D%22%2375a7b9%22%20d%3D%22M21%2017h13v4H21z%22%2F%3E%3C%2Fsvg%3E");background-size:100% 100%;background-position:center;background-repeat:no-repeat;display:inline-block}
 
 #cards .icon-heavyTank{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20fill%3D%22%23bedce2%22%20stroke%3D%22%23294550%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%226%22%20y%3D%2222%22%20width%3D%2212%22%20height%3D%2235%22%20rx%3D%224%22%2F%3E%3Crect%20x%3D%2246%22%20y%3D%2222%22%20width%3D%2212%22%20height%3D%2235%22%20rx%3D%224%22%2F%3E%3Cpath%20d%3D%22M18%2019h28l6%2012v19l-8%208H20l-8-8V31z%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2226%22%20width%3D%2224%22%20height%3D%2221%22%20rx%3D%224%22%2F%3E%3Crect%20x%3D%2223%22%20y%3D%224%22%20width%3D%226%22%20height%3D%2229%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%224%22%20width%3D%226%22%20height%3D%2229%22%20rx%3D%222%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2235%22%20y%3D%2248%22%20width%3D%229%22%20height%3D%228%22%20rx%3D%221%22%20fill%3D%22%2375a7b9%22%2F%3E%3Cpath%20d%3D%22M38%2050v4m3-4v4%22%20stroke%3D%22%23294550%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");background-size:100% 100%;background-position:center;background-repeat:no-repeat;display:inline-block}
+
+/* Battle Lab: compact quick actions and native collapsible groups; preserve the logical scroller. */
+#panel{width:min(400px,calc(100% - 40px));padding:12px;scrollbar-width:thin;}
+#panel [hidden]{display:none!important;}
+#panel .panelHead{align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line);}
+#panel .panelHead h2{font-size:18px;margin:3px 0;}
+#panel .panelHead #close{min-width:44px;min-height:44px;padding:0;font-size:24px;flex:none;}
+#panel .labMode{font-size:10px;font-weight:650;color:var(--accent);}
+#panel .labQuick{padding:9px 0 4px;}
+#panel h3,#panel h4{font-size:12px;margin:0 0 5px;font-weight:650;color:#e4efea;}
+#panel h4{margin-top:4px;}
+#panel .labButtons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+#panel button:not(#close){min-height:40px;padding:7px 9px;font-size:12px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;text-align:center;}
+#panel #labStart{background:#345b60;border-color:#90c9c488;}
+#panel #notice{margin:6px 0;min-height:0;line-height:1.35;overflow-wrap:anywhere;font-size:11px;}
+#panel .labGroups{display:grid;gap:5px;}
+#panel .labGroup{border:1px solid var(--line);border-radius:6px;min-width:0;}
+#panel .labGroup>summary{cursor:pointer;min-height:44px;padding:8px 10px;font-size:13px;font-weight:650;line-height:1.3;list-style-position:inside;}
+#panel .labGroup>summary small{display:block;margin:2px 0 0 14px;font-size:10px;font-weight:400;letter-spacing:0;line-height:1.2;color:#b7d2c9;}
+#panel .labGroup[open]>summary{border-bottom:1px solid var(--line);background:#29474b55;}
+#panel .labGroupBody{display:grid;gap:7px;padding:9px;min-width:0;}
+#panel .labGroupBody label{min-width:0;margin:0;font-size:12px;}
+#panel .labGroupBody select{display:block;width:100%;max-width:100%;min-height:36px;margin:4px 0 0;}
+#panel .labGroupBody .toggle{display:flex;align-items:center;gap:8px;min-height:34px;line-height:1.3;}
+#panel .labGroupBody .toggle input{flex:none;}
+#panel .labGroupBody small{letter-spacing:0;line-height:1.4;overflow-wrap:anywhere;}
+#panel #settings{display:grid;gap:7px;}
+#panel .labGroupBody .setting input{margin:3px 0 0;}
+.touch-layout #panel{width:min(390px,calc(100% - var(--safe-l) - var(--safe-r) - 16px));}
+.touch-layout #panel button:not(#close),.touch-layout #panel .labGroupBody select{min-height:44px;}
+.touch-layout #panel .labGroupBody .toggle{min-height:44px;}
+@container game-surface (max-height:320px){#panel{padding:8px;}#panel .labGroup>summary{padding:6px 9px;}}
