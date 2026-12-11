@@ -1,3 +1,6 @@
+## v0.5.5 — Opening Lab Hybrid Cut
+- Compose original transparent pilot, operator and cockpit over live aircraft/warfield; illustrated hangar and distant sky layer, beat-aligned occlusion wipes. Decode local full track or 20s cut once into Web Audio memory; no public track or gameplay changes.
+
 ## v0.5.4 — Opening Lab Director's Cut
 - Eleven measured shots with new original 2D artwork, shorter oblique transformation, improved aerial and combined-arms framing; local audio cache and opening-only browser review. No gameplay change or bundled song.
 

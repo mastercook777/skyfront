@@ -17,3 +17,6 @@ export type ShotId=(typeof SHOTS)[number]['id'];
 export function shotAt(time:number){const t=Math.max(OP_START,Math.min(OP_END,Number.isFinite(time)?time:OP_START));let index=0;for(let i=1;i<SHOTS.length;i++)if(t>=SHOTS[i].at)index=i;const shot=SHOTS[index];const end=SHOTS[index+1]?.at??OP_END;return {index,shot,elapsed:t-shot.at,progress:(t-shot.at)/(end-shot.at)};}
 export function shiftForm(elapsed:number){const x=Math.max(0,Math.min(1,(elapsed-.14)/1.12));return x*x*(3-2*x);}
 export function matchesTake1(duration:number){return Number.isFinite(duration)&&Math.abs(duration-104.68)<3&&duration>OP_END;}
+export function audioOffsetForDuration(duration:number):number|null{if(matchesTake1(duration))return OP_START;if(Number.isFinite(duration)&&Math.abs(duration-OP_DURATION)<.35&&duration>=OP_DURATION-.12)return 0;return null;}
+export function wipePhase(time:number):number|null{for(const cut of [31.34821,34.74075]){const p=(time-cut+.15)/.30;if(p>=0&&p<=1)return p;}return null;}
+

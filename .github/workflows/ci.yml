@@ -56,7 +56,7 @@ jobs:
                 op="$(curl -fsSL --max-time 12 "${base}op.html?_=$nonce" || true)"
                 opasset="$(printf '%s' "$op" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
                 if [ -z "$opasset" ] || ! curl -fsSL --max-time 15 "${base}${opasset#./}" -o /dev/null; then sleep 3; continue; fi
-                for image in hangar pilot operator; do curl -fsSL --max-time 15 "${base}op/$image.jpg" -o /dev/null; done
+                for image in hangar.jpg pilot-overlay.webp operator-overlay.webp cockpit-frame.webp sky-horizon.jpg; do curl -fsSL --max-time 15 "${base}op/$image" -o /dev/null; done
                 echo "SKYFRONT_ONLINE_VERIFIED v$actual (game + opening + art)"
                 exit 0
               fi

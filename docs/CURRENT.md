@@ -1,7 +1,9 @@
-# Current handoff — v0.5.4
+# Current handoff — v0.5.5
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
+Opening Lab 03: 2D/3D hybrid composition; actual Vanguard in illustrated hangar, alpha pilot and cockpit frame over live formation, operator comms over air/ground, distant painted horizon, timed occlusion wipes and shared grade. No full-screen character cards. Uploaded Take 1 verified 104.712s; Web Audio decodes local full track or 20s cut once, sample clock drives preview. No public audio. v0.2 desktop/mobile browser checks passed; v0.3 build, browser and Pages checks pending. No game logic changes.
+
 Opening Lab 02: 20s quality sample, eleven measured cuts, original male pilot/female operator/hangar art, rapid oblique transformation, varied air/ground framing, no shot subtitles. Local Take 1 cache and explicit mute fallback. Separate page; no game changes or public music. Build, opening-specific tests and Pages verification pending; phone visual/music review required. See modules/opening.md.
 
 Mobile Command HUD: icon-first live touch HUD, top A/B/C ownership/capture/link/cut, top-right map, inset joystick, separate load/drop with actual cargo pips, transformation above enlarged missile, optional skill reserve, centered bottom army icons and numeric counters. Hide duplicate tools in live touch only (LAB access retained), PC keeps full text and keyboard layout. Original shared 64px vector glyph family authored in code, no baked borders. No simulation changes. CI and real phone acceptance pending. Next per-role telemetry after producer approval.
