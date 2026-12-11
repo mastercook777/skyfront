@@ -5,7 +5,8 @@ import {TransformationRig} from './transformation';
 import {createUnitModel,type UnitKind} from './unit-art';
 import {cargoScale} from './unit-scale';
 import {world} from './world';
-import {BattlePanorama,battlefieldCamera,panoramaRoles} from './sortie-battlefield';
+import {BattlePanorama,panoramaRoles} from './sortie-battlefield';
+import {isRaidShot,raidPose,raidCargo,raidCamera,raidImpact,RAID_HIT,RAID_TARGETS} from './sortie-raid';
 import {FlightAtmosphere,FlightWake,flightComposition,polishedFlight,flightCloudMotion,cloudCycle} from './sortie-flight';
 import {airliftPose,clamp,ease,animaticPose,type AnimaticShot} from './sortie-timeline';
 
@@ -51,6 +52,10 @@ export class SortieAnimatic{
  private readonly ctx:CanvasRenderingContext2D;
  private readonly flight:FlightAtmosphere;
  private readonly panorama:BattlePanorama;
+ private readonly cleave=new T.Mesh(new T.RingGeometry(2.2,4.7,48,1,-1.18,2.36),new T.MeshBasicMaterial({color:0xa5f5ff,side:T.DoubleSide,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}));
+ private readonly hitFlashes:T.Sprite[]=[];
+ private readonly hitSparks:T.Mesh<T.BoxGeometry,T.MeshBasicMaterial>[]=[];
+ private readonly raidJet=new T.PointLight(0x8fdcff,0,12,2);
  private readonly wakes:FlightWake[]=[];
  private readonly flightSun=new T.DirectionalLight(0xffddb0,2.2);
  private readonly flightFill=new T.DirectionalLight(0xaccdff,1.05);
@@ -63,6 +68,9 @@ export class SortieAnimatic{
   this.ground.add(this.hero,...this.cargo,...this.troops);this.hero.add(this.groundPlane,this.mech.root);this.bridge=new TransformationRig(this.groundPlane,this.mech,this.hero);
   world(this.ground);this.panorama=new BattlePanorama(this.ground,this.flight.clouds[1]);
   const sprite=(s:T.Scene,color:number)=>{const o=new T.Sprite(new T.SpriteMaterial({map:this.cloudTex,color,transparent:true,depthWrite:false,opacity:.8}));s.add(o);return o;};
+  this.ground.add(this.cleave,this.raidJet);this.cleave.rotation.set(-Math.PI/2,0,Math.PI/2);
+  for(let i=0;i<3;i++){const s=sprite(this.ground,0xffb354);s.material.blending=T.AdditiveBlending;this.hitFlashes.push(s);}
+  for(let i=0;i<24;i++){const m=new T.Mesh(new T.BoxGeometry(.055,.055,.9),new T.MeshBasicMaterial({color:i%3===0?0xffe3a4:0xff922f,transparent:true,depthWrite:false}));this.ground.add(m);this.hitSparks.push(m);}
   for(let i=0;i<30;i++)this.clouds.push(sprite(this.air,0xf3f6ff));
   for(let i=0;i<24;i++)this.smoke.push(sprite(this.ground,i%3===0?0x746b65:0x91877b));
   for(let i=0;i<12;i++)this.dust.push(sprite(this.ground,0xc3b197));
@@ -112,26 +120,37 @@ export class SortieAnimatic{
   this.renderer.render(this.air,this.camera);
  }
  private groundFrame(t:number,p:number,id:AnimaticShot){
-  const drop=id==='airlift',descent=id==='descent',ascent=id==='ascent',a=airliftPose(drop?p:descent?0:1),g=drop?p:descent?0:ascent?2+p:1+p;
-  const q=animaticPose(id,p),f=q.form,entry=ease((p-.5)/.5),wide=descent||drop;
-  this.panorama.update(t,wide);(this.ground.fog as T.FogExp2).density=wide?battlefieldCamera(descent?'descent':'airlift',p).fog:.019;
-  this.hero.position.set(drop?a.x:descent?-52+17*entry:ascent?2+12*q.climb:-5+7*p,drop?a.y:descent?36-29.5*entry:ascent?17*q.climb:8.8*(1-ease(p/.56)),0);
-  this.hero.rotation.set(0,Math.PI/2,drop?-.12*Math.sin(Math.PI*p):0);
-  this.groundPlane.rotation.x=descent?.78*(1-entry):ascent?-.55*q.climb:0;
-  poseAircraft(this.groundPlane,f,26,t*1000,true);poseMech(this.mech,t*6,id==='ground'?3.8*ease((p-.5)/.2):0,f,.12);this.bridge.update(f);
-  this.hero.updateMatrixWorld(true);
-  this.cargo.forEach((u,i)=>{const q=a.units[i],s=cargoScale(cargoKinds[i]);if(q.phase==='carried'){u.position.copy(this.groundPlane.localToWorld(V((i-1)*1.1,-1.05,-.55)));u.quaternion.copy(this.hero.quaternion);u.scale.setScalar(s);}else{u.position.set(q.x+(id==='ground'?p*7:id==='ascent'?7+p*4:0),q.y,q.z);u.rotation.set(0,Math.PI/2,0);u.scale.setScalar(s+(1-s)*ease(q.fall/.6));}});
-  this.troops.forEach((u,i)=>{const enemy=i>=6,j=i%6;u.position.set((enemy?10:-30)+(enemy?-4:9)*g+(j%3)*2.4,0,(Math.floor(j/3)-.5)*9+(j%3-1)*2.5);u.rotation.y=enemy?-Math.PI/2:Math.PI/2;});
+  if(!isRaidShot(id))return {carried:0,grounded:0,form:0,kills:0,heroX:0,heroZ:0};
+  const drop=id==='airlift',ground=id==='ground',ascent=id==='ascent',pose=raidPose(id,p),cargo=raidCargo(id,p),shot=raidCamera(id,p),f=pose.form;
+  this.panorama.update(t,true);(this.ground.fog as T.FogExp2).density=shot.fog;
+  this.hero.position.set(pose.x,pose.y,pose.z);this.hero.rotation.set(0,pose.yaw,0);
+  this.groundPlane.rotation.set(pose.pitch,0,pose.bank);
+  poseAircraft(this.groundPlane,f,ascent?45:34,t*1000,true);
+  // Use the real saber rig, not a stand-in slash over an idle mech.
+  this.mech.equipment.reset();this.mech.aimBlend=0;this.mech.aimYaw=0;
+  this.mech.motion.previousHeading=null;this.mech.motion.previousStride=0;this.mech.motion.accel=0;this.mech.motion.turn=0;
+  poseMech(this.mech,t*7,ground?4.8*ease((p-.28)/.3):0,f,null,pose.melee);
+  this.bridge.update(f);this.hero.updateMatrixWorld(true);
+  this.cargo.forEach((u,i)=>{const q=cargo[i],s=cargoScale(cargoKinds[i]);if(q.phase==='carried'){u.position.copy(this.groundPlane.localToWorld(V((i-1)*1.1,-1.05,-.55)));u.quaternion.copy(this.hero.quaternion);u.scale.setScalar(s);}else{u.position.set(q.x,q.y,q.z);u.rotation.set(0,Math.PI/2,0);u.scale.setScalar(s+(1-s)*ease(q.fall/.6));}});
+  let kills=0;
+  this.troops.forEach((u,i)=>{
+   u.visible=true;u.scale.setScalar(1);u.rotation.set(0,i>=6?-Math.PI/2:Math.PI/2,0);
+   if(i>=6&&i<9){const j=i-6,target=RAID_TARGETS[j],hit=raidImpact(t,j);if(hit.destroyed)kills++;u.visible=hit.visible;u.position.set(target.x+Math.max(0,hit.age)*4,Math.max(0,Math.sin(Math.PI*clamp(hit.age/.23)))*.55,target.z);u.rotation.z=hit.destroyed?1.05*ease(hit.age/.23):0;}
+   else {const j=i%6;u.position.set((i>=9?18:-18)+(i>=9?-1:1)*clamp((t-19)/6)*4+(j%3)*2.4,0,(i>=9?0:-28)+(Math.floor(j/3)-.5)*4+(j%3-1)*2.1);}
+  });
   this.smoke.forEach((s,i)=>{const q=fract(t*.47+i*.137),x=-19+(i%6)*6.1,z=(Math.floor(i/6)-1.5)*6.5;s.position.set(x+q*2,1+q*6,z+Math.sin(i)*2);s.scale.set(3+q*5,2+q*4,1);s.material.opacity=.48*Math.sin(Math.PI*q);});
-  this.dust.forEach((s,i)=>{const u=a.units[i%3],q=drop?u.dust:id==='ground'?clamp((p-.43)/.35):ascent?clamp(p/.55):0;s.visible=q>0&&q<1;s.position.set((drop?u.landX:this.hero.position.x)+Math.sin(i*2.4)*q*4,.4+q*1.5,(drop?u.z:0)+Math.cos(i*2.4)*q*4);s.scale.set(2+q*4,1+q*1.7,1);s.material.opacity=.55*Math.sin(Math.PI*q);});
+  this.dust.forEach((s,i)=>{const u=cargo[i%3],q=drop?u.dust:ground?clamp((p-.24)/.30):ascent?clamp(p/.75):0;s.visible=q>0&&q<1;s.position.set((drop?u.landX:pose.x)+Math.sin(i*2.4)*q*4,.4+q*1.5,(drop?u.z:pose.z)+Math.cos(i*2.4)*q*4);s.scale.set(2+q*4,1+q*1.7,1);s.material.opacity=.62*Math.sin(Math.PI*q);});
   this.bursts.forEach((s,i)=>{const q=fract(t*1.6+i*.173);s.position.set(-13+i*3.2,.65+q*1.9,(i%3-1)*6);s.visible=q<.37;s.scale.setScalar(.7+q*8);s.material.opacity=.9*(1-q/.37);});
   this.tracers.forEach((m,i)=>{const q=fract(t*3.7+i*.113);m.position.set(-27+q*36,1.1+(i%3)*.3,(i%7-3)*2.7);m.rotation.y=Math.PI/2;});
-  const center=drop?-24+12*p:descent?-36+12*entry:ascent?-7+16*q.climb:-12+5*p;
-  // Keep the main action in a ~45 degree oblique, not level model inspection.
-  this.camera.fov=46;this.camera.position.set(center-17,24-(id==='ground'?3*p:0)+ (ascent?12*q.climb:descent?7*(1-entry):0),-20);this.camera.lookAt(center,ascent?10*q.climb:descent?5*(1-entry)+1.1:1.1,0);
-  if(wide){const shot=battlefieldCamera(descent?'descent':'airlift',p);this.camera.fov=shot.fov;this.camera.position.set(shot.x,shot.y,shot.z);this.camera.lookAt(shot.tx,shot.ty,shot.tz);}
+  const strike=clamp((t-(RAID_HIT-.09))/.30);
+  this.cleave.visible=strike>0&&strike<1;this.cleave.position.set(38.2,1.35,13);this.cleave.rotation.set(-Math.PI/2,0,Math.PI/2);this.cleave.scale.setScalar(.86+.34*strike);this.cleave.material.opacity=.80*Math.sin(Math.PI*strike);
+  this.hitFlashes.forEach((s,i)=>{const h=raidImpact(t,i),r=RAID_TARGETS[i];s.visible=h.burst>0;s.position.set(r.x,.8+Math.max(0,h.age)*2,r.z);s.scale.setScalar(1.8+Math.max(0,h.age)*9);s.material.opacity=h.burst;});
+  this.hitSparks.forEach((m,i)=>{const j=Math.floor(i/8),h=raidImpact(t,j),r=RAID_TARGETS[j],age=Math.max(0,h.age),angle=i*2.399;
+   m.visible=h.age>=0&&age<.34;m.position.set(r.x+Math.cos(angle)*age*12,.8+age*5-age*age*14,r.z+Math.sin(angle)*age*12);m.rotation.set(-.4,angle,0);m.material.opacity=1-clamp(age/.34);});
+  this.raidJet.position.set(pose.x,pose.y+.5,pose.z);this.raidJet.intensity=ascent?22*Math.sin(Math.PI*clamp(p/.8)):0;
+  this.camera.fov=shot.fov;this.camera.position.set(shot.x,shot.y,shot.z);this.camera.lookAt(shot.tx,shot.ty,shot.tz);
   this.camera.updateProjectionMatrix();this.renderer.render(this.ground,this.camera);
-  return {carried:a.units.filter(u=>u.phase==='carried').length,grounded:a.units.filter(u=>u.phase==='grounded').length,form:f};
+  return {carried:cargo.filter(u=>u.phase==='carried').length,grounded:cargo.filter(u=>u.phase==='grounded').length,form:f,kills,heroX:pose.x,heroZ:pose.z};
  }
  private cloudVeil(t:number,amount:number){
   const c=this.ctx;c.clearRect(0,0,1280,720);if(amount<=.001)return;
@@ -140,11 +159,11 @@ export class SortieAnimatic{
   c.globalAlpha=1;
  }
  render(id:AnimaticShot,p:number,t:number){
-  const q=animaticPose(id,p),ground=id==='airlift'||id==='ground'||(id==='descent'&&p>=.50)||(id==='ascent'&&p<.71),air=!ground;
+  const q=animaticPose(id,p),ground=id==='approach'||id==='airlift'||id==='ground'||(id==='descent'&&p>=.50)||(id==='ascent'&&p<.71),air=!ground;
   const polished=air&&polishedFlight(id);this.flightBack.hidden=!polished;this.plate.hidden=!air||polished;this.plate.src=this.sky.src;this.plate.style.transform='scale(1.08) translate('+(-1.8*Math.sin(t*.27))+'%, '+(id==='descent'?2*p:0)+'%)';
   if(polished)this.flight.background(t,id,p);
-  let counts={carried:0,grounded:0,form:0};if(ground)counts=this.groundFrame(t,p,id);else this.airFrame(t,p,id);
+  let counts={carried:0,grounded:0,form:0,kills:0,heroX:0,heroZ:0};if(ground)counts=this.groundFrame(t,p,id);else this.airFrame(t,p,id);
   this.cloudVeil(t,q.veil);if(polished)this.flight.foreground(t,id,p,1-ease(q.veil));
-  return {...q,...counts,form:q.form,polished,panorama:ground&&(id==='descent'||id==='airlift')?panoramaRoles.length:0,layer:ground?'battlefield':'painted-sky'};
+  return {...q,...counts,form:ground?counts.form:q.form,polished,panorama:ground?panoramaRoles.length:0,layer:ground?'battlefield':'painted-sky'};
  }
 }

@@ -1,3 +1,6 @@
+## v0.5.30 — Sortie P2.17 rear-line raid
+- OP-only contrast/saturation grade, tangent-banked curved dive into enemy rear, sequential cargo drop, actual Vanguard reverse rig and single saber cleave with three staged enemy impacts, immediate powered climb. Keep all 60 panorama units through ground action, retain accepted sky/early shots/music/Title and game/HUD.
+
 ## v0.5.29 — Sortie P2.16 large-scale battlefield reveal
 - OP-only cloud descent opens on the actual map from high altitude, three fronts populated with 60 instanced existing units, city structures, layered smoke/impacts and intermittent bidirectional tracer fire. Wide-to-airlift camera handoff; preserve approved flight, earlier shots, music and core game/HUD.
 

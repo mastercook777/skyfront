@@ -11,9 +11,10 @@ export const SORTIE_SHOTS=[
  {at:12.67612,id:'launch',name:'CATAPULT'},
  {at:LAUNCH_END,id:'formation',name:'SQUADRON FLIGHT'},
  {at:18.61817,id:'descent',name:'CLOUD DESCENT'},
- {at:20.31690,id:'airlift',name:'COMBINED ARMS'},
- {at:22.86571,id:'ground',name:'VANGUARD ENGAGES'},
- {at:24.56352,id:'ascent',name:'REVERSE TRANSFORM / CLIMB'},
+ {at:20.31690,id:'approach',name:'FLANKING APPROACH'},
+ {at:22.86571,id:'airlift',name:'REAR-LINE AIRDROP'},
+ {at:24.56352,id:'ground',name:'VANGUARD CLEAVE'},
+ {at:25.58,id:'ascent',name:'REVERSE TRANSFORM / CLIMB'},
  {at:26.26065,id:'missiles',name:'MISSILE BARRAGE'},
  {at:29.65252,id:'callback',name:'RETURN TO SKY'},
  {at:TITLE_ANCHOR,id:'title',name:'SKYFRONT'}
@@ -69,8 +70,8 @@ export function airliftPose(progress:number){
  return {progress:p,x,y,bank,units};
 }
 
-export type AnimaticShot='formation'|'descent'|'airlift'|'ground'|'ascent'|'missiles'|'callback'|'title';
-export function isAnimaticShot(id:string):id is AnimaticShot{return ['formation','descent','airlift','ground','ascent','missiles','callback','title'].includes(id);}
+export type AnimaticShot='formation'|'descent'|'approach'|'airlift'|'ground'|'ascent'|'missiles'|'callback'|'title';
+export function isAnimaticShot(id:string):id is AnimaticShot{return ['formation','descent','approach','airlift','ground','ascent','missiles','callback','title'].includes(id);}
 export function animaticPose(id:AnimaticShot,progress:number){
  const p=clamp(progress);
  const veil=id==='formation'?.68*Math.sin(Math.PI*clamp(p/.34)):id==='descent'?ease(p/.5)*(1-ease((p-.5)/.5)):id==='ascent'?ease((p-.48)/.23)*(1-ease((p-.71)/.29)):id==='callback'?.85*(1-ease(p/.32)):id==='missiles'?.85*ease((p-.85)/.15):0;
