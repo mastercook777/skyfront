@@ -1,7 +1,9 @@
-# Current handoff — v0.5.16
+# Current handoff — v0.5.17
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
+Sortie P2.5: producer approved P2.4 opening; guide tunnel, opaque pilot/operator cut-in and throttle clearance staging upgraded with original assets and deterministic cues. Preserve accepted shots and music anchors. CI/Pages and art acceptance pending. See modules/opening.md.
+
 Sortie P2.4: producer accepts whole-frame atmosphere, requests removal of repeated regular mist strips. Replace repeated stamps with two separate cached continuous density fields, asymmetric clusters, multi-scale warped noise, independent drift/shear/opacity. Preserve sky, hull, camera, thrust, gate, launch and all music anchors. Local Chromium six poses, 90 samples, repeat-seek equality and five gate poses pixel-identical to P2.3. CI/Pages and physical art acceptance pending. Next formal tunnel and cockpit/throttle. See modules/opening.md.
 
 

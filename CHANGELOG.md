@@ -1,3 +1,6 @@
+## v0.5.17 — Sortie P2.5 clearance staging
+- Layered guide lights, cockpit/operator cut-in, throttle indicators and detent. Preserve approved exterior and launch; stabilize canvas readback.
+
 ## v0.5.16 — Sortie P2.4 organic atmosphere
 - Replace repeated wisps with independent irregular continuous density fields, nonuniform shapes, gaps, subtle shear and density evolution. Preserve P2.3 parallax and all accepted shots.
 
