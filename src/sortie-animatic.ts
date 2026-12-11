@@ -1,11 +1,11 @@
 import * as T from 'three';
-import {createAircraft,poseAircraft} from './vehicle';
+import {createAircraft,poseAircraft,type FlightRig} from './vehicle';
 import {createMech,poseMech} from './mech';
 import {TransformationRig} from './transformation';
 import {createUnitModel,aimUnit,type UnitKind} from './unit-art';
 import {cargoScale} from './unit-scale';
 import {world} from './world';
-import {SalvoFX,salvoCue,salvoTarget,salvoHero,SALVO_END} from './sortie-salvo';
+import {SalvoFX,salvoCue,salvoTarget,salvoHero,salvoHatch,SALVO_END} from './sortie-salvo';
 import {drawSalvoCutins} from './sortie-salvo-cutin';
 import {RaidPropulsion,RaidEntryWake} from './sortie-entry-fx';
 import {CinematicCleave,cleaveEnvelope} from './sortie-cleave';
@@ -97,6 +97,8 @@ export class SortieAnimatic{
   if(climb){this.plane.position.set(climb.x,climb.y,climb.z);this.plane.rotation.set(climb.pitch,0,climb.bank);}
   if(attack){const h=salvoHero(t);this.plane.position.set(h.x,h.y,h.z);this.plane.rotation.set(h.pitch,0,h.bank);}
   poseAircraft(this.plane,0,28+22*q.surge,t*1000,true);
+  const hatch=attack?salvoHatch(t):0;const flightRig=this.plane.userData.flightRig as FlightRig;
+  for(const rack of flightRig.missileRacks){const lid=rack.getObjectByName('armored-magazine-hatch');if(lid){lid.rotation.x=-.93*hatch;lid.position.y=.405+.28*hatch;lid.position.z=.03-.18*hatch;}}
   this.wingmen.forEach((o,i)=>{const side=i===0?-1:1;o.visible=formation;o.position.set(side*(6.8+22*(1-q.join)),4.6+i*.45,-5.7-i*.8-13*(1-q.join));o.rotation.set(0,-side*.26*(1-q.join),side*(.04+.18*(1-q.join)));poseAircraft(o,0,28,t*1000,true);});
   this.enemies.forEach((o,i)=>{const e=salvoTarget(i,t);o.visible=attack&&e.visible;o.position.set(e.x,e.y,e.z);o.rotation.set(0,0,e.roll);poseAircraft(o,0,24,t*1000,true);});
   this.flightSun.visible=polish;this.flightFill.visible=polish;

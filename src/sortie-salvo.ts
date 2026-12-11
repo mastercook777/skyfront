@@ -7,7 +7,7 @@ const mix=(a:number,b:number,p:number)=>a+(b-a)*p;
 const rand=(i:number,s:number)=>{const n=Math.sin(i*127.1+s*311.7)*43758.5453;return n-Math.floor(n);};
 const start=RAID_MISSILES_START,duration=SALVO_END-start;
 export function salvoProgress(t:number){return clamp((t-start)/duration);}
-export function salvoHero(t:number){const p=salvoProgress(t),surge=ease((p-.78)/.22);return {x:0,y:5,z:15*surge,pitch:-.08*(1-surge),bank:-.24*Math.sin(Math.PI*p)};}
+export function salvoHero(t:number){const p=salvoProgress(t),surge=ease((p-.78)/.22);return {x:0,y:5,z:15*surge,pitch:-.08*(1-surge),bank:p<=0||p>=1?0:-.24*Math.sin(Math.PI*p)};}
 export function salvoTarget(i:number,t:number){
  const p=salvoProgress(t),x=[-16,8,-5,19][i],y=[8,12,19,5][i],z=[39,47,61,55][i],hit=[28.78,28.89,29.00,29.12][i];
  const u=clamp((t-hit)/.25),drift=Math.min(p,salvoProgress(hit));
@@ -18,8 +18,9 @@ export function salvoCue(t:number){
  const left=active?ease((t-start)/.085)*(1-ease((t-27.82)/.20)):0,right=active?ease((t-27.31)/.10)*(1-ease((t-27.80)/.18)):0;
  return {active,lock,left,right,press:ease((t-27.43)/.103)*(1-ease((t-27.68)/.13)),fire:t>=SALVO_FIRE,locked:lock.filter(v=>v>=.999).length};
 }
+export function salvoHatch(t:number){return ease((t-27.34)/.17)*(1-ease((t-28.10)/.24));}
 export function missileSpec(i:number){
- const wave=i<12?0:i<24?1:2,n=i-(wave===0?0:wave===1?12:24),side=i%2===0?-1:1,target=(Math.floor(i/2)+wave)%4,launch=SALVO_FIRE+[0,.19,.37][wave]+Math.floor(n/2)*.024+rand(i,4)*.012,hit=salvoTarget(target,SALVO_FIRE).hit-.045+rand(i,2)*.075;
+ const wave=i<12?0:i<24?1:2,n=i-(wave===0?0:wave===1?12:24),side=i%2===0?-1:1,target=Math.floor(i/2)%4,launch=SALVO_FIRE+[0,.19,.37][wave]+Math.floor(n/2)*.024+rand(i,4)*.012,hit=salvoTarget(target,SALVO_FIRE).hit-.045+rand(i,2)*.075;
  return {wave,side,target,launch,hit};
 }
 export function missilePosition(i:number,u:number){
@@ -34,7 +35,7 @@ export function missilePosition(i:number,u:number){
 }
 export function missileState(i:number,t:number){
  const m=missileSpec(i),u=clamp((t-m.launch)/(m.hit-m.launch)),age=t-m.launch,tail=t-m.hit;
- return {...m,u,body:age>=0&&tail<0,trail:age>=0&&tail<.52,position:missilePosition(i,u)};
+ return {...m,u,body:age>=0&&tail<0,trail:age>=0&&tail<.49,position:missilePosition(i,u)};
 }
 const SAMPLES=32;
 function trailGeometry(){
