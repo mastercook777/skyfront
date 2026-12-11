@@ -86,7 +86,7 @@ try{
   assert(d.army.h<=76,'compact army height '+tag+' '+d.army.h);
   assert.equal(d.cards.length,5);for(const c of d.cards){assert(c.icon.display!=='none'&&c.icon.rect.w>=28&&c.icon.rect.h>=28&&c.icon.background.includes('data:image/svg+xml'),'missing unit icon '+tag+JSON.stringify(c));assert(c.rect.x>=d.army.x-.5&&c.rect.right<=d.army.right+.5&&c.rect.h>=44,'clipped card '+tag);}
   for(let i=0;i<d.buttons.length;i++){const a=d.buttons[i];assert(a.w>=44&&a.h>=44,'undersized action '+tag);for(let j=i+1;j<d.buttons.length;j++)assert(separated(a,d.buttons[j],7),'action gap '+tag+JSON.stringify([a,d.buttons[j]]));}
-  const dimensions=await page.locator('#cards .hudIcon').first().evaluate(async n=>{const img=new Image();img.src=getComputedStyle(n).backgroundImage.slice(5,-2);await img.decode();return [img.naturalWidth,img.naturalHeight];});assert.deepEqual(dimensions,[512,384]);
+  const dimensions=await page.locator('#cards .hudIcon').first().evaluate(async n=>{const img=new Image();img.src=getComputedStyle(n).backgroundImage.slice(5,-2);await img.decode();return [img.naturalWidth,img.naturalHeight];});assert.deepEqual(dimensions,[64,64]);
   const card=page.locator('#cards .unitCard').first();await card.tap();await page.waitForFunction(()=>document.querySelector('#cards .unitCard').getAttribute('aria-pressed')==='false');await card.tap();await page.waitForFunction(()=>document.querySelector('#cards .unitCard').getAttribute('aria-pressed')==='true');
   // Activate an upgrade using existing LAB controls; force the optional slot visible
   // only to inspect its reserved rectangle, with no simulation changes.
