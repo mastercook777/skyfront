@@ -5,7 +5,7 @@ import {TransformationRig} from './transformation';
 import {createUnitModel,aimUnit,type UnitKind} from './unit-art';
 import {cargoScale} from './unit-scale';
 import {world} from './world';
-import {SalvoFX,salvoCue,salvoTarget,salvoHero,salvoHatch,SALVO_END} from './sortie-salvo';
+import {SalvoFX,salvoCue,salvoTarget,salvoHero,salvoHatch,salvoCamera,SALVO_END} from './sortie-salvo';
 import {drawSalvoCutins} from './sortie-salvo-cutin';
 import {RaidPropulsion,RaidEntryWake} from './sortie-entry-fx';
 import {CinematicCleave,cleaveEnvelope} from './sortie-cleave';
@@ -100,7 +100,7 @@ export class SortieAnimatic{
   const hatch=attack?salvoHatch(t):0;const flightRig=this.plane.userData.flightRig as FlightRig;
   for(const rack of flightRig.missileRacks){const lid=rack.getObjectByName('armored-magazine-hatch');if(lid){lid.rotation.x=-.93*hatch;lid.position.y=.405+.28*hatch;lid.position.z=.03-.18*hatch;}}
   this.wingmen.forEach((o,i)=>{const side=i===0?-1:1;o.visible=formation;o.position.set(side*(6.8+22*(1-q.join)),4.6+i*.45,-5.7-i*.8-13*(1-q.join));o.rotation.set(0,-side*.26*(1-q.join),side*(.04+.18*(1-q.join)));poseAircraft(o,0,28,t*1000,true);});
-  this.enemies.forEach((o,i)=>{const e=salvoTarget(i,t);o.visible=attack&&e.visible;o.position.set(e.x,e.y,e.z);o.rotation.set(0,0,e.roll);poseAircraft(o,0,24,t*1000,true);});
+  this.enemies.forEach((o,i)=>{const e=salvoTarget(i,t);o.visible=(attack||id==='ascent')&&e.visible;o.position.set(e.x,e.y,e.z);o.rotation.set(0,0,e.roll);poseAircraft(o,0,24,t*1000,true);});
   this.flightSun.visible=polish;this.flightFill.visible=polish;
   this.clouds.forEach((s,i)=>{const motion=flightCloudMotion(i,t);s.position.set((i*31%94)-47,-6+(i%5)*.8,motion.z);s.scale.set(18+i%5*4,5+i%3*1.6,1);s.material.map=polish?this.flight.clouds[i%3]:this.cloudTex;s.material.color.setHex(polish?0xffffff:0xf3f6ff);s.material.opacity=(polish?.45+(i%4)*.09:.48+(i%4)*.10)*motion.opacity;});
   this.contrails.forEach((m,i)=>{const o=i<2?this.plane:this.wingmen[Math.floor(i/2)-1];m.visible=o.visible&&!polish;m.position.copy(o.position).add(V(i%2===0?-1.1:1.1,-.1,-10).applyQuaternion(o.quaternion));m.quaternion.copy(o.quaternion).multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),Math.PI/2));m.scale.y=1+q.surge*.8;});
@@ -116,6 +116,7 @@ export class SortieAnimatic{
    this.camera.lookAt(0,h-5+compose.lookY-4*q.dive,this.plane.position.z+4);
   }
   if(climb){this.camera.fov=climb.fov;this.camera.position.set(climb.x+climb.side,climb.y+climb.height,climb.z+climb.back);this.camera.lookAt(climb.x+climb.lookX,climb.y+climb.lookY,climb.z+climb.lookZ);}
+  if(attack){const c=salvoCamera(t);this.camera.fov=c.fov;this.camera.position.set(c.x,c.y,c.z);this.camera.lookAt(c.tx,c.ty,c.tz);}
   this.camera.updateProjectionMatrix();
   this.wakes.forEach((wake,i)=>{const o=i<2?this.plane:this.wingmen[Math.floor(i/2)-1];wake.update(o,i%2===0?-1:1,this.camera,t,compose.wind,polish&&o.visible);});
   const salvo=this.salvo.update(t,this.camera,attack);this.renderer.render(this.air,this.camera);return salvo;
@@ -182,6 +183,6 @@ export class SortieAnimatic{
   if(polished)this.flight.background(t,id,p);
   let salvo={missiles:0,trails:0,hits:0};let counts={carried:0,grounded:0,form:0,kills:0,heroX:0,heroZ:0,engaged:0,cleaveShards:0,cleaveSparks:0,cleaveFlash:0,throttle:0,entryWake:false};if(ground)counts=this.groundFrame(t,p,id);else salvo=this.airFrame(t,p,id);
   if(id==='ascent'){this.ctx.clearRect(0,0,1280,720);if(q.veil>.001)this.flight.crossing(t,p,q.veil);}else this.cloudVeil(t,q.veil);if(polished)this.flight.foreground(t,id,p,1-ease(q.veil));if(ground)this.cleave.overlay(this.ctx,this.camera,t);if(id==='missiles')drawSalvoCutins(this.ctx,t,this.consoleArt);
-  return {...q,...counts,...salvo,locked:id==='missiles'?salvoCue(t).locked:0,cutinLeft:id==='missiles'?salvoCue(t).left:0,cutinRight:id==='missiles'?salvoCue(t).right:0,form:ground?counts.form:q.form,polished,panorama:ground?panoramaRoles.length:0,layer:ground?'battlefield':'painted-sky'};
+  return {...q,...counts,...salvo,enemyCount:!ground&&(id==='ascent'||id==='missiles')?this.enemies.filter(e=>e.visible).length:0,salvoCamera:id==='missiles'?salvoCamera(t).phase:'none',locked:id==='missiles'?salvoCue(t).locked:0,cutinLeft:id==='missiles'?salvoCue(t).left:0,cutinRight:id==='missiles'?salvoCue(t).right:0,form:ground?counts.form:q.form,polished,panorama:ground?panoramaRoles.length:0,layer:ground?'battlefield':'painted-sky'};
  }
 }

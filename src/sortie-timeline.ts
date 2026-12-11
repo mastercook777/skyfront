@@ -1,5 +1,7 @@
-// Full Take 1 (141.5 BPM). Suno measured downbeats; 33.04402 is producer-approved title anchor.
-export const TITLE_ANCHOR=33.04402;
+// Full Take 1 (141.5 BPM). Original measured Title anchor retained for comparison.
+export const ORIGINAL_TITLE_ANCHOR=33.04402;
+export const TITLE_ANCHOR=36.43721; // provisional two-bar extension, not a measured accent
+export const CALLBACK_START=33.468;
 export const LAUNCH_END=16.07306;
 export const RAID_DROP_START=22.01625; // interpolated half-bar
 export const RAID_GROUND_START=23.29016; // interpolated beat
@@ -7,7 +9,7 @@ export const RAID_ASCENT_START=24.98788; // interpolated beat after cleave
 export const RAID_CLOUD_ACCENT=26.26065; // measured downbeat: climb through cloud bank
 export const RAID_MISSILES_START=27.10931; // measured mid-bar: first salvo
 export const ASCENT_HANDOFF=(RAID_CLOUD_ACCENT-RAID_ASCENT_START)/(RAID_MISSILES_START-RAID_ASCENT_START);
-export const SORTIE_END=36.43721; // two bars of title hold for animatic review
+export const SORTIE_END=39.83040; // two bars of title hold for animatic review
 export const SORTIE_SHOTS=[
  {at:0,id:'fortress',name:'SKY FORTRESS'},
  {at:2.50842,id:'gate',name:'BAY OPENING'},
@@ -22,7 +24,7 @@ export const SORTIE_SHOTS=[
  {at:RAID_GROUND_START,id:'ground',name:'VANGUARD CLEAVE'},
  {at:RAID_ASCENT_START,id:'ascent',name:'REVERSE TRANSFORM / CLIMB'},
  {at:RAID_MISSILES_START,id:'missiles',name:'MISSILE BARRAGE'},
- {at:29.65252,id:'callback',name:'RETURN TO SKY'},
+ {at:CALLBACK_START,id:'callback',name:'RETURN TO SKY'},
  {at:TITLE_ANCHOR,id:'title',name:'SKYFRONT'}
 ] as const;
 export function sortieShot(time:number){const t=Math.min(SORTIE_END,Math.max(0,Number.isFinite(time)?time:0));let i=0;for(let j=1;j<SORTIE_SHOTS.length;j++)if(t>=SORTIE_SHOTS[j].at)i=j;const shot=SORTIE_SHOTS[i],end=SORTIE_SHOTS[i+1]?.at??SORTIE_END;return {shot,index:i,elapsed:t-shot.at,progress:(t-shot.at)/(end-shot.at)};}
@@ -91,5 +93,5 @@ export function animaticPose(id:AnimaticShot,progress:number){
  return {veil,join,pull,dive,climb,surge,painted,form,title:id==='title'?1:0};
 }
 export function titleReveal(t:number){
- return {logo:ease((t-TITLE_ANCHOR)/.34),pilot:ease((t-33.8925)/.62),operator:ease((t-34.74075)/.5),menu:[35.16492,35.58877,36.0131].map(at=>ease((t-at)/.32))};
+ return {logo:ease((t-TITLE_ANCHOR)/.34),pilot:ease((t-TITLE_ANCHOR-.84848)/.62),operator:ease((t-TITLE_ANCHOR-1.69673)/.5),menu:[2.12090,2.54475,2.96908].map(offset=>ease((t-TITLE_ANCHOR-offset)/.32))};
 }

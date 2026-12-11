@@ -1,3 +1,6 @@
+## v0.5.49 — Sortie P2.24 aerial rhythm trial
+- Producer requests a longer aerial climax and trial Title at 36.43721 (two bars later, provisional). Four enemies already present under ascent cloud cover. Longer lock/release cut-ins, 32 extended missile trajectories, close release, wide fan, moving missile tracking, enemy impact and surge cameras. Keep all ground/launch anchors, exact Take 1, previous 33.04402 cue and live HUD. Title hold shifted intact to 39.83040.
+
 ## v0.5.48 — C-Lite P9 hero identity and progression
 - Producer accepts P8 bounds. Remove duplicate corner HP and form text, enlarge permanent mech portrait and level, keep bounded EXP and upgrade/build actions. World health, other HUD, training and OP unchanged. Update responsive regression.
 

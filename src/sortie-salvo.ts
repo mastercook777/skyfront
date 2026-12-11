@@ -1,26 +1,28 @@
 import * as T from 'three';
-import {clamp,ease,RAID_MISSILES_START} from './sortie-timeline';
+import {clamp,ease,RAID_MISSILES_START,RAID_CLOUD_ACCENT,CALLBACK_START} from './sortie-timeline';
 import {aircraftMissileOffset} from './vehicle';
-export const SALVO_END=29.65252,SALVO_FIRE=27.533,SALVO_COUNT=32,SALVO_TARGETS=4;
+export const SALVO_END=CALLBACK_START,SALVO_FIRE=28.805,SALVO_COUNT=32,SALVO_TARGETS=4;
+export const SALVO_WAVES=[0,.36,.75] as const;
+export const SALVO_WIDE=30.078,SALVO_CHASE=31.10,SALVO_IMPACT=32.19619,SALVO_RETURN=33.04402;
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const mix=(a:number,b:number,p:number)=>a+(b-a)*p;
 const rand=(i:number,s:number)=>{const n=Math.sin(i*127.1+s*311.7)*43758.5453;return n-Math.floor(n);};
 const start=RAID_MISSILES_START,duration=SALVO_END-start;
 export function salvoProgress(t:number){return clamp((t-start)/duration);}
-export function salvoHero(t:number){const p=salvoProgress(t),surge=ease((p-.78)/.22);return {x:0,y:5,z:15*surge,pitch:-.08*(1-surge),bank:p<=0||p>=1?0:-.24*Math.sin(Math.PI*p)};}
+export function salvoHero(t:number){const p=salvoProgress(t),surge=ease((t-32.70)/(SALVO_END-32.70));return {x:0,y:5,z:15*surge,pitch:-.08*(1-surge),bank:p<=0||p>=1?0:-.24*Math.sin(Math.PI*p)};}
 export function salvoTarget(i:number,t:number){
- const p=salvoProgress(t),x=[-16,8,-5,19][i],y=[8,12,19,5][i],z=[39,47,61,55][i],hit=[28.78,28.89,29.00,29.12][i];
- const u=clamp((t-hit)/.25),drift=Math.min(p,salvoProgress(hit));
- return {x:x+(i%2?1:-1)*drift*3,y:y+Math.sin(drift*1.9+i)*.9,z:z+drift*5,hit,visible:t<hit+.13,roll:(i%2?1:-1)*(.16+.26*drift)+u*(i%2?-1:1)*1.9};
+ const x=[-14,8,-5,18][i],y=[8,12,18,5][i],z=[37,45,57,51][i],hit=[32.14,32.39,32.65,32.92][i];
+ const u=clamp((t-hit)/.25),drift=clamp((Math.min(t,hit)-RAID_CLOUD_ACCENT)/(SALVO_END-RAID_CLOUD_ACCENT)),evade=ease((Math.min(t,hit)-29.45)/1.9),side=i%2?1:-1;
+ return {x:x+side*(drift*2+evade*5)+Math.sin(drift*4+i)*1.4,y:y+Math.sin(drift*3+i)*1.4+(i===0||i===3?-1:1)*evade*3,z:z+drift*7,hit,visible:t<hit+.13,roll:side*(.12+.63*evade)+u*side*1.9};
 }
 export function salvoCue(t:number){
- const active=t>=start&&t<SALVO_END,lock=Array.from({length:4},(_,i)=>ease((t-start-.025-i*.052)/.17));
- const left=active?ease((t-start)/.085)*(1-ease((t-27.82)/.20)):0,right=active?ease((t-27.31)/.10)*(1-ease((t-27.80)/.18)):0;
- return {active,lock,left,right,press:ease((t-27.43)/.103)*(1-ease((t-27.68)/.13)),fire:t>=SALVO_FIRE,locked:lock.filter(v=>v>=.999).length};
+ const active=t>=start&&t<SALVO_END,lock=Array.from({length:4},(_,i)=>ease((t-27.53-.055-i*.16)/.30));
+ const left=active?ease((t-27.53)/.19)*(1-ease((t-28.92)/.28)):0,right=active?ease((t-28.05)/.18)*(1-ease((t-29.26)/.25)):0;
+ return {active,lock,left,right,press:ease((t-28.61)/.195)*(1-ease((t-29.10)/.23)),fire:t>=SALVO_FIRE,locked:lock.filter(v=>v>=.999).length};
 }
-export function salvoHatch(t:number){return ease((t-27.34)/.17)*(1-ease((t-28.10)/.24));}
+export function salvoHatch(t:number){return ease((t-28.38)/.30)*(1-ease((t-29.85)/.28));}
 export function missileSpec(i:number){
- const wave=i<12?0:i<24?1:2,n=i-(wave===0?0:wave===1?12:24),side=i%2===0?-1:1,target=Math.floor(i/2)%4,launch=SALVO_FIRE+[0,.19,.37][wave]+Math.floor(n/2)*.024+rand(i,4)*.012,hit=salvoTarget(target,SALVO_FIRE).hit-.045+rand(i,2)*.075;
+ const wave=i<12?0:i<24?1:2,n=i-(wave===0?0:wave===1?12:24),side=i%2===0?-1:1,target=Math.floor(i/2)%4,launch=SALVO_FIRE+SALVO_WAVES[wave]+Math.floor(n/2)*.052+rand(i,4)*.012,hit=salvoTarget(target,SALVO_FIRE).hit-.045+rand(i,2)*.075;
  return {wave,side,target,launch,hit};
 }
 export function missilePosition(i:number,u:number){
@@ -36,6 +38,28 @@ export function missilePosition(i:number,u:number){
 export function missileState(i:number,t:number){
  const m=missileSpec(i),u=clamp((t-m.launch)/(m.hit-m.launch)),age=t-m.launch,tail=t-m.hit;
  return {...m,u,body:age>=0&&tail<0,trail:age>=0&&tail<.49,position:missilePosition(i,u)};
+}
+// Shot-local camera choreography. All shots share the same deterministic world,
+// so cuts do not reset any missile or enemy; last frame matches callback camera.
+export function salvoCamera(t:number){
+ const h=salvoHero(t);
+ const pose=(x:number,y:number,z:number,tx:number,ty:number,tz:number,fov:number,phase:string)=>({x,y,z,tx,ty,tz,fov,phase});
+ const blend=(a:ReturnType<typeof pose>,b:ReturnType<typeof pose>,u:number,phase:string)=>{const p=ease(u);return pose(mix(a.x,b.x,p),mix(a.y,b.y,p),mix(a.z,b.z,p),mix(a.tx,b.tx,p),mix(a.ty,b.ty,p),mix(a.tz,b.tz,p),mix(a.fov,b.fov,p),phase);};
+ const startPose=pose(-13,10,-20,0,5,16,50,'encounter');
+ const lock=pose(-9,8,-15,0,6,13,47,'lock');
+ const near=pose(-7,8,-5,0,5.6,4,53,'release');
+ const wide=pose(-22,24,-29,0,8,23,62,'fan');
+ const chaseSpec=missileSpec(23),u=clamp((t-chaseSpec.launch)/(chaseSpec.hit-chaseSpec.launch)),m=missilePosition(23,u),ahead=missilePosition(23,clamp(u+.06)),dir=ahead.clone().sub(m).normalize();
+ const chase=pose(m.x-dir.x*7-3,m.y+2-dir.y*4,m.z-dir.z*8,m.x+dir.x*16,m.y+dir.y*13,m.z+dir.z*19,65,'chase');
+ const e=salvoTarget(1,t),enemy=pose(30,21,24,e.x,e.y,e.z,53,'impact');
+ const ret=pose(-14,h.y+12,h.z-44,0,h.y,h.z+4,46,'surge');
+ if(t<27.53)return blend(startPose,lock,(t-start)/.42,'encounter');
+ if(t<28.38)return blend(lock,near,(t-27.53)/.85,'lock');
+ if(t<SALVO_WIDE)return blend(near,pose(-8,11,-10,0,6,10,57,'release'),(t-28.38)/(SALVO_WIDE-28.38),'release');
+ if(t<SALVO_CHASE)return blend(pose(-13,17,-18,0,8,17,58,'fan'),wide,(t-SALVO_WIDE)/(SALVO_CHASE-SALVO_WIDE),'fan');
+ if(t<SALVO_IMPACT)return chase;
+ if(t<SALVO_RETURN)return blend(enemy,pose(23,17,31,0,10,50,59,'impact'),(t-SALVO_IMPACT)/(SALVO_RETURN-SALVO_IMPACT),'impact');
+ return blend(pose(-9,10,h.z-15,0,6,h.z+12,56,'surge'),ret,(t-SALVO_RETURN)/(SALVO_END-SALVO_RETURN),'surge');
 }
 const SAMPLES=32;
 function trailGeometry(){
@@ -74,7 +98,7 @@ export class SalvoFX{
    const attr=mesh.geometry.getAttribute('position') as T.BufferAttribute,opacity=mesh.geometry.getAttribute('opacity') as T.BufferAttribute;
    for(let j=0;j<SAMPLES;j++){
     const u=m.u*j/(SAMPLES-1),time=m.launch+u*(m.hit-m.launch),age=Math.max(0,t-time),point=missilePosition(i,u),tangent=missilePosition(i,Math.min(1,u+.008)).sub(missilePosition(i,Math.max(0,u-.008))).normalize(),across=tangent.cross(camera.position.clone().sub(point).normalize()).normalize();
-    const alpha=.79*(1-ease(age/1.02))*ease((t-m.launch)/.05),width=.065+.40*clamp(age/.8);
+    const alpha=.79*(1-ease(age/1.85))*ease((t-m.launch)/.05),width=.065+.40*clamp(age/1.45);
     for(let k=0;k<2;k++){const p=point.clone().addScaledVector(across,(k?1:-1)*width);attr.setXYZ(j*2+k,p.x,p.y,p.z);opacity.setX(j*2+k,alpha);}
    }attr.needsUpdate=opacity.needsUpdate=true;
   }
@@ -85,7 +109,7 @@ export class SalvoFX{
    for(let k=0;k<12;k++){const i=j*12+k,a=rand(i,1)*Math.PI*2;d.position.set(target.x+Math.cos(a)*u*15,target.y+Math.sin(a)*u*11-u*u*5,target.z+(rand(i,4)-.5)*u*20);d.rotation.set(u*12+i,u*5,i+u*9);d.scale.setScalar(age>=0&&age<.65?1-ease((u-.34)/.31):0);d.updateMatrix();this.shards.setMatrixAt(i,d.matrix);}
   }
   this.shards.instanceMatrix.needsUpdate=true;
-  for(let i=0;i<6;i++){const wave=Math.floor(i/2),side=i%2?-1:1,age=t-(SALVO_FIRE+[0,.19,.37][wave]),s=this.flashes[i],h=salvoHero(t);s.visible=age>=0&&age<.13;s.position.set(side*1.17,h.y+.74,h.z+.09);s.scale.setScalar(1.2+Math.max(0,age)*8);s.material.opacity=1-ease(age/.13);}
+  for(let i=0;i<6;i++){const wave=Math.floor(i/2),side=i%2?-1:1,age=t-(SALVO_FIRE+SALVO_WAVES[wave]),s=this.flashes[i],h=salvoHero(t);s.visible=age>=0&&age<.13;s.position.set(side*1.17,h.y+.74,h.z+.09);s.scale.setScalar(1.2+Math.max(0,age)*8);s.material.opacity=1-ease(age/.13);}
   return {missiles,trails,hits};
  }
 }
