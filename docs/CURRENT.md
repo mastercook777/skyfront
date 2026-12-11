@@ -1,8 +1,10 @@
-# Current handoff — v0.4.10
+# Current handoff — v0.5.0
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Battle Lab Cleanup: quick start/reset/lineup/training reset/clear; collapsed battle setup, combat, inspection, game settings, overlays, tuning, archive. Playground-only debug hidden in live battle, original controls retained. Stable IDs and updated browser tests; native disclosure, existing logical scroll. No balance or main HUD changes. CI/physical acceptance pending. Next battle HUD 2.0.
+Command Deck: pre-battle free five-of-eight selection (56 legal combos, nonblocking capture/AA warnings), saved loadout and independent varied/mirror/named AI deck, rematch retains both. HUD 2.0 shared unit glyphs, stock/field/production, contest/cut indication, result overview and expandable tactical report with actual decks. No combat stats, tactical AI, economy or airlift changes. CI/physical acceptance pending. Next per-role telemetry and balance, then airlift/formation review.
+
+Previous: Battle Lab Cleanup: quick start/reset/lineup/training reset/clear; collapsed battle setup, combat, inspection, game settings, overlays, tuning, archive. Playground-only debug hidden in live battle, original controls retained. Stable IDs and updated browser tests; native disclosure, existing logical scroll. No balance or main HUD changes. CI/physical acceptance pending. Next battle HUD 2.0.
 
 Previous: Army Silhouettes: all eight roles reauthored, reference-first, distinctive functional chassis and palette; new loft geometry, retained rig names, size-aware soft spacing/spawn and cargo/health anchors. No stats or tactical rule edits. Center-point navigation retained (full swept hull collision not implemented). LAB two-row lineup and dedicated render review. CI/physical visual acceptance pending. Next HUD 2.0, then free deck.
 

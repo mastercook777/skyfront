@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.5.0 — Command Deck
+- Pre-battle five-of-eight selector, all 56 combinations legal with warnings for no infantry/ground AA. Persist own selection and rival mode. Varied AI picks a different valid preset, mirror and explicit presets available; rematch retains both decks. LAB presets retained. Shared original eight-unit glyphs, visible stock/field/build statuses, clearer post contest and HUD hierarchy, result overview with both decks and collapsible full report. No balance, economy, airlift or AI tactical changes. Automated tests and physical acceptance pending.
+
 ## v0.4.10 — Battle Lab Cleanup
 - Reorganize the existing LAB into quick actions and seven native collapsible sections. Separate next-match presets, combat tests, model/world inspection, game settings, visual overlays, live tuning and archived experiments. Keep original audio variants and test hooks, hide playground-only controls in live battles and guard destructive callbacks. Clear input on open, retain the logical mobile scroller; failed lineup placement no longer erases targets. No game balance or HUD layout changes. Update automated browser interactions to reveal the correct group; add dedicated LAB smoke coverage.
 
