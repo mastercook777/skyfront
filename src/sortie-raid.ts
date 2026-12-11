@@ -1,5 +1,5 @@
 import {clamp,ease,type AnimaticShot} from './sortie-timeline';
-const mix=(a:number,b:number,p:number)=>a+(b-a)*p;
+const mix=(a:number,b:number,p:number)=>p<=0?a:p>=1?b:a+(b-a)*p;
 const bez=(a:number,b:number,c:number,d:number,p:number)=>a*(1-p)**3+3*b*(1-p)**2*p+3*c*(1-p)*p*p+d*p**3;
 const deriv=(a:number,b:number,c:number,d:number,p:number)=>3*(b-a)*(1-p)**2+6*(c-b)*(1-p)*p+3*(d-c)*p*p;
 export const RAID_HIT=25.10;
@@ -24,7 +24,7 @@ export function raidCargo(id:RaidShot,p:number){
  const drop=id==='airlift',after=id==='ground'||id==='ascent',u=drop?p:after?1:0;
  return Array.from({length:3},(_,i)=>{
   const release=.08+i*.12,land=.48+i*.12,fall=clamp((u-release)/(land-release)),phase=u<release?'carried':u<land?'falling':'grounded';
-  const landX=28.0+i*1.65,z=13+(i-1)*2.45,advance=after?(id==='ground'?p:1+p)*1.2:0;
+  const landX=28.0+i*1.65,z=mix(13-(i-1)*1.1,13+(i-1)*2.45,ease(fall)),advance=after?(id==='ground'?p:1+p)*1.2:0;
   return {phase,fall,x:mix(29+6*release-.55,landX,ease(fall))+advance,y:(raidPose('airlift',release).y-1.05)*(1-fall*fall),z,landX,dust:clamp((u-land)/.16)};
  });
 }
@@ -38,7 +38,7 @@ export function raidCamera(id:RaidShot,p:number){
  const climb={x:35,y:40,z:-9,tx:51,ty:18,tz:13,fov:48,fog:.008};
  const blend=(a:typeof wide,b:typeof wide,q:number)=>({x:mix(a.x,b.x,q),y:mix(a.y,b.y,q),z:mix(a.z,b.z,q),tx:mix(a.tx,b.tx,q),ty:mix(a.ty,b.ty,q),tz:mix(a.tz,b.tz,q),fov:mix(a.fov,b.fov,q),fog:mix(a.fog,b.fog,q)});
  if(id==='descent')return blend(wide,start,ease((p-.5)/.5));
- if(id==='approach'){const r=blend(start,end,ease(p));const arc=Math.sin(Math.PI*p);return {...r,x:r.x+9*arc,tx:r.tx+9*arc,tz:r.tz-6*arc};}
+ if(id==='approach'){const r=blend(start,end,ease(p));const arc=p<=0||p>=1?0:Math.sin(Math.PI*p);return {...r,x:r.x+9*arc,tx:r.tx+9*arc,tz:r.tz-6*arc};}
  if(id==='airlift')return blend(end,local,ease(p));
  if(id==='ground')return blend(local,finish,ease(p));
  return blend(finish,climb,ease(p));

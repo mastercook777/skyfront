@@ -68,7 +68,7 @@ export class SortieAnimatic{
   this.ground.add(this.hero,...this.cargo,...this.troops);this.hero.add(this.groundPlane,this.mech.root);this.bridge=new TransformationRig(this.groundPlane,this.mech,this.hero);
   world(this.ground);this.panorama=new BattlePanorama(this.ground,this.flight.clouds[1]);
   const sprite=(s:T.Scene,color:number)=>{const o=new T.Sprite(new T.SpriteMaterial({map:this.cloudTex,color,transparent:true,depthWrite:false,opacity:.8}));s.add(o);return o;};
-  this.ground.add(this.cleave,this.raidJet);this.cleave.rotation.set(-Math.PI/2,0,Math.PI/2);
+  this.ground.add(this.cleave,this.raidJet);this.cleave.rotation.set(-Math.PI/2,0,0);
   for(let i=0;i<3;i++){const s=sprite(this.ground,0xffb354);s.material.blending=T.AdditiveBlending;this.hitFlashes.push(s);}
   for(let i=0;i<24;i++){const m=new T.Mesh(new T.BoxGeometry(.055,.055,.9),new T.MeshBasicMaterial({color:i%3===0?0xffe3a4:0xff922f,transparent:true,depthWrite:false}));this.ground.add(m);this.hitSparks.push(m);}
   for(let i=0;i<30;i++)this.clouds.push(sprite(this.air,0xf3f6ff));
@@ -143,7 +143,7 @@ export class SortieAnimatic{
   this.bursts.forEach((s,i)=>{const q=fract(t*1.6+i*.173);s.position.set(-13+i*3.2,.65+q*1.9,(i%3-1)*6);s.visible=q<.37;s.scale.setScalar(.7+q*8);s.material.opacity=.9*(1-q/.37);});
   this.tracers.forEach((m,i)=>{const q=fract(t*3.7+i*.113);m.position.set(-27+q*36,1.1+(i%3)*.3,(i%7-3)*2.7);m.rotation.y=Math.PI/2;});
   const strike=clamp((t-(RAID_HIT-.09))/.30);
-  this.cleave.visible=strike>0&&strike<1;this.cleave.position.set(38.2,1.35,13);this.cleave.rotation.set(-Math.PI/2,0,Math.PI/2);this.cleave.scale.setScalar(.86+.34*strike);this.cleave.material.opacity=.80*Math.sin(Math.PI*strike);
+  this.cleave.visible=strike>0&&strike<1;this.cleave.position.set(38.2,1.35,13);this.cleave.rotation.set(-Math.PI/2,0,0);this.cleave.scale.setScalar(.86+.34*strike);this.cleave.material.opacity=.80*Math.sin(Math.PI*strike);
   this.hitFlashes.forEach((s,i)=>{const h=raidImpact(t,i),r=RAID_TARGETS[i];s.visible=h.burst>0;s.position.set(r.x,.8+Math.max(0,h.age)*2,r.z);s.scale.setScalar(1.8+Math.max(0,h.age)*9);s.material.opacity=h.burst;});
   this.hitSparks.forEach((m,i)=>{const j=Math.floor(i/8),h=raidImpact(t,j),r=RAID_TARGETS[j],age=Math.max(0,h.age),angle=i*2.399;
    m.visible=h.age>=0&&age<.34;m.position.set(r.x+Math.cos(angle)*age*12,.8+age*5-age*age*14,r.z+Math.sin(angle)*age*12);m.rotation.set(-.4,angle,0);m.material.opacity=1-clamp(age/.34);});

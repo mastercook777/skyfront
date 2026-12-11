@@ -1,3 +1,6 @@
+## v0.5.32 — Sortie P2.17.1 raid continuity correction
+- Exact camera interpolation endpoints, align cleave arc with forward strike and smoothly separate carried cargo into landing lanes. Preserve strict regression test and HUD Studio P2.
+
 ## v0.5.31 — C-Lite Studio P2 continuous HQ beam
 - Producer accepts P1 visual direction; connect both HQ panels with one continuous charcoal/silver beam underneath the existing foreground timer, at large and phone sizes. Preserve caps, values, segmented health, all other components, live HUD and OP. Add responsive geometry regression and screenshots; visual review pending.
 
