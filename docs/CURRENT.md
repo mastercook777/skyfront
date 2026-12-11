@@ -1,12 +1,9 @@
-# Current handoff — v0.5.11
+# Current handoff — v0.5.12
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Sortie P1 benchmark: producer approved final-quality launch sample before returning to frame zero. New independent hand-painted tunnel with alpha aperture, continuous camera push through opening, 1280×720 compositing, registered engine cores/tapered exhaust, local background heat refraction, reflected blue floor light, vapor, gear and wing condensation. Existing sky plate retained (low resolution); other shots and battle unchanged. Local six-pose Chromium render reviewed before final tweaks. CI/Pages and producer phone motion acceptance pending. Next P2: official fortress / bay / tunnel / hand assets from 0s after P1 review.
+Sortie P1.1: producer requested crisp cloudscape, contact smoke to cover procedural wheels, small airborne trim and finer exhaust. Standalone 1672×941 sky (~105 KB), timed twin contact puffs, rigid 2D attitude correction with shared FX anchors, four-layer plume, shock cells, nozzle detail, oriented local heat distortion and portal mist. Local six-frame Chromium render and repeat-seek pixel equality passed; CI/Pages/browser and phone acceptance pending. Existing 12.676–16.073s cut, earlier shots, 33.044s title anchor and game unchanged. After P1 acceptance return to frame zero for P2. See modules/opening.md.
 
-Sortie layer-first: producer approves separating aircraft, tunnel and exhaust instead of increasing full-frame art. Launch now renders a single alpha aircraft sprite with continuous perspective travel, separate projected tunnel/guide lamps/rails, sky plate, gear, nozzle-anchored thrust and speed accents. Prior atlas retained. Independent painted tunnel generation failed (reference boards), procedural tunnel is first-pass and awaits visual approval. Other shots/beat anchors/game unchanged. Build/Pages/browser checks pending.
-
-Sortie launch polish: producer accepts opening storyboard. Replace four active launch poses with nine consistent green-light key poses, uneven exposure sheet, continuous edge streaks and restrained camera vibration. Preserve 12.676–16.073s beat anchors and other shots. Document limited-animation approach in opening.md. Existing game/HUD unchanged; build/Pages/browser checks and producer motion acceptance pending.
 
 Independent HUD Assets: do not generate or crop whole HUD pages for production. Separate alpha unit/action generation; normalized 128px cells, corrected dual-gun heavy armor and wheel/radar AA. Eight unit illustrations plus missile/transform/skill, matched cargo vectors retained until a semantically correct AI pair is approved. System status icons remain simple; no baked frames. Compact gear and larger effective action icon, center and touch bounds unchanged. Sortie preserved; CI/physical approval pending. See modules/hud-art.md.
 

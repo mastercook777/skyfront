@@ -1,3 +1,6 @@
+## v0.5.12 — Sortie P1.1 launch performance polish
+- New standalone HD cloudscape, short wheel-contact vapor, small airborne attitude correction and continued climb, refined nozzle/plume/heat details and portal mist. Preserve shot timing and battle logic.
+
 ## v0.5.11 — Sortie P1 quality benchmark
 - Independent painted launch tunnel and true aperture mask, 1280×720 layer compositor, nozzle-registered core/plume, local thermal refraction, blue reflections, vapor, gear and open-air condensation. Preserve musical anchors, earlier shots, and game logic. Existing lower-resolution sky remains pending visual review.
 

@@ -6,7 +6,7 @@ import {readTrack,writeTrack} from './op-local-audio';
 const $=<E extends HTMLElement>(id:string)=>document.getElementById(id) as E;
 const stage=$('stage'),scene=$('scene'),portrait=$('portrait'),flash=$('flash'),launch=$<HTMLCanvasElement>('launch'),pilot=$<HTMLImageElement>('pilot'),operator=$<HTMLImageElement>('operator');
 const play=$<HTMLButtonElement>('play'),replay=$<HTMLButtonElement>('replay'),seek=$<HTMLInputElement>('seek'),file=$<HTMLInputElement>('file'),clear=$<HTMLButtonElement>('clear'),status=$('status');
-const planeLayer=new Image(),skyLayer=new Image(),tunnelLayer=new Image();tunnelLayer.src=import.meta.env.BASE_URL+'op/sortie/tunnel-painted.webp';planeLayer.src=import.meta.env.BASE_URL+'op/sortie/plane-layer.webp';skyLayer.src=import.meta.env.BASE_URL+'op/sky-horizon.jpg';pilot.src=import.meta.env.BASE_URL+'op/pilot-overlay.webp';operator.src=import.meta.env.BASE_URL+'op/operator-overlay.webp';
+const planeLayer=new Image(),skyLayer=new Image(),tunnelLayer=new Image();tunnelLayer.src=import.meta.env.BASE_URL+'op/sortie/tunnel-painted.webp';planeLayer.src=import.meta.env.BASE_URL+'op/sortie/plane-layer.webp';skyLayer.src=import.meta.env.BASE_URL+'op/sortie/sky-hd.webp';pilot.src=import.meta.env.BASE_URL+'op/pilot-overlay.webp';operator.src=import.meta.env.BASE_URL+'op/operator-overlay.webp';
 const ctx=launch.getContext('2d')!;
 const audio=new PreviewAudio(SORTIE_END,sortieAudioOffset);
 const AUDIO_KEY='sortie-take1';
@@ -21,7 +21,7 @@ function view(time:number){const {shot,progress:p,elapsed}=sortieShot(time);cons
  if(id==='tunnel'){for(const node of scene.querySelectorAll('.guide')){const n=Number(node.getAttribute('data-index'));node.setAttribute('opacity',String(.06+.94*lampLevel(n,p)));}attr('tunneldark','opacity',String(.76-.62*ease(p/.82)));stage.dataset.lamps=String(Array.from({length:11},(_,i)=>lampLevel(i,p)).filter(x=>x>.8).length);}
  if(id==='pilot'){pilot.style.transform='translateX('+(-1.5*e)+'%) scale('+(1+.055*e)+')';operator.style.transform='scale('+(1+.025*e)+')';}
  if(id==='throttle'){const q=ease((p-.12)/.58);transform('lever','rotate('+(12-26*q)+' 495 420)');attr('statuslamp','fill',p>.72?'#7cf2ac':'#ff4b36');stage.dataset.clearance=p>.72?'green':'red';}
- if(id==='launch'){const pose=renderLayeredLaunch(ctx,planeLayer,skyLayer,tunnelLayer,p,elapsed);stage.dataset.launchMode='layers';stage.dataset.launchQuality='painted';stage.dataset.planeX=pose.x.toFixed(3);stage.dataset.planeWidth=pose.width.toFixed(3);stage.dataset.thrust=pose.thrust.toFixed(3);stage.dataset.exit=pose.exit.toFixed(3);flash.style.opacity=String(.13*Math.max(0,1-Math.abs(p-.81)/.045));}
+ if(id==='launch'){const pose=renderLayeredLaunch(ctx,planeLayer,skyLayer,tunnelLayer,p,elapsed);stage.dataset.launchMode='layers';stage.dataset.launchQuality='painted';stage.dataset.skyWidth=String(skyLayer.naturalWidth);stage.dataset.attitude=pose.attitude.toFixed(5);stage.dataset.contactSmoke=pose.contactSmoke.toFixed(3);stage.dataset.planeX=pose.x.toFixed(3);stage.dataset.planeWidth=pose.width.toFixed(3);stage.dataset.thrust=pose.thrust.toFixed(3);stage.dataset.exit=pose.exit.toFixed(3);flash.style.opacity=String(.13*Math.max(0,1-Math.abs(p-.81)/.045));}
  seek.value=String(time);$('clock').textContent=time.toFixed(2)+' / '+SORTIE_END.toFixed(2);
 }
 function controls(){play.disabled=!ready||loading;replay.disabled=!ready||loading;}

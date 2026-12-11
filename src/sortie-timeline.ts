@@ -20,11 +20,16 @@ export function launchFrame(progress:number){const p=clamp(Number.isFinite(progr
 export function launchMotion(progress:number){const p=clamp(progress),accel=ease((p-.18)/.35)*(1-ease((p-.68)/.24));return {zoom:1.035+.025*ease(p/.66)+.025*ease((p-.79)/.21),shake:accel*.003,streak:accel*.44,flash:.46*Math.max(0,1-Math.abs(p-.79)/.045)};}
 // Layered launch: a single registered aircraft sprite, separate perspective tunnel,
 // sky plate, engine anchors and optical FX. No redraw/morph of the airframe.
-export type LaunchPose={x:number;y:number;width:number;thrust:number;travel:number;exit:number;gear:number;shake:number};
+export type LaunchPose={x:number;y:number;width:number;thrust:number;travel:number;exit:number;gear:number;shake:number;attitude:number;contactSmoke:number};
 export function layeredLaunchPose(progress:number):LaunchPose{
  const p=clamp(Number.isFinite(progress)?progress:0),travel=Math.pow(clamp((p-.16)/.64),2.25),exit=ease((p-.70)/.20);
  const portalX=501-181*ease(travel);
- return {x:218+(portalX-218)*travel+65*exit,y:225+24*travel-124*exit,width:400*(1-.76*travel)-15*exit,
- thrust:.10+.90*ease((p-.04)/.32),travel,exit,gear:1-ease((p-.61)/.15),shake:Math.sin(Math.PI*clamp((p-.21)/.58))*.8};
+ // Takeoff transition: brief nose-up, small corrective counter-motion, then steady climb.
+ const lift=ease((p-.75)/.085),settle=ease((p-.845)/.085),trim=ease((p-.93)/.07);
+ const attitude=(-6.2*lift+7.5*settle-2.8*trim)*Math.PI/180;
+ const contactSmoke=ease((p-.155)/.055)*(1-ease((p-.43)/.19));
+ const climb=ease((p-.83)/.17);
+ return {x:218+(portalX-218)*travel+65*exit+12*climb,y:225+24*travel-124*exit-14*climb-4*(lift-settle),width:400*(1-.76*travel)-15*exit-5*climb,
+ thrust:.10+.90*ease((p-.04)/.32),travel,exit,gear:1-ease((p-.61)/.15),shake:Math.sin(Math.PI*clamp((p-.21)/.58))*.8,attitude,contactSmoke};
 }
 export function sortieAudioOffset(duration:number){if(!Number.isFinite(duration))return null;return Math.abs(duration-104.712)<3||Math.abs(duration-SORTIE_END)<.25&&duration>=SORTIE_END-.06?0:null;}
