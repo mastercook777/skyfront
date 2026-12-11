@@ -1,4 +1,4 @@
-# Current handoff — v0.5.56
+# Current handoff — v0.5.57
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Opening — active production
@@ -6,7 +6,7 @@ Locked P2.24 aerial choreography and timing, except cut-in art. P2.27 v0.5.54 Pa
 
 ## HUD / source art
 C-Lite P9: producer confirms P8 iPhone clipping fix (14/14 HUD browser passes); requests remove duplicate upper-left HP and form text. World hero health remains unchanged and authoritative. Live card now permanent enlarged mech portrait, prominent level and full-width bounded EXP with real fraction/MAX; preserve upgrade/build actions, footprint width, other HUD, Playground and isolated Studio. Update responsive bounds regressions and check actual overhead HP. CI/Pages and phone visual review pending.
-Studio logistics C trial: producer prefers solid up/down arrows with internal C-Lite styling. Vector inverse pair, one panel seam and three slashes, existing ring; 54/44px and state/old-art comparison. Studio only, no runtime replacement until approval. CI/Pages/browser review pending.
+Producer accepts Studio C arrows; P11 integrates exact SVG into live controls, ready/held/blocked only, no fictional loading timer, remove duplicate button cargo pips (center remains authoritative). Player pickup immediate; .24s initial hold delay then .12s repeat; AI stock timing unchanged. Playground larger portrait, segmented live speed, FPS/target count, compact notice and shared action styling. Retain controls and fan. CI/Pages/browser/device review pending.
 Japanese Real Robot × C-Lite Arcade 2D v1.0 approved. Canonical refs docs/art/2d-v1; art/2d distinct from art/op, runtime public/ui and public/op unchanged. ART/AA and REP/HEL masters accepted/ingested, original blobs verified; REP/HEL lossless split x=875; runtime integrated with accepted Studio assets. Next verify actual phone layout and battle readability. Read modules/hud-art.md and art/README.md.
 
 ## Core game

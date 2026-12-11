@@ -1,4 +1,8 @@
 ## v0.5.56 — Sortie P2.28 practical MFD / rigid release
+
+## v0.5.57 — C-Lite logistics and Playground polish
+- Producer-approved C arrows in live load/drop; ready/held/blocked only, no synthetic loading progress, remove duplicate button cargo pips (authoritative central capacity retained). Preserve tap/hold behavior and fan. Studio reflects instant pickup.
+- Playground larger form portrait, real segmented speed, FPS and remaining targets, compact feedback; shared button hierarchy and steel/charcoal style, 20Hz telemetry. No balance, input or OP changes.
 - Restore original painted physical console and perspective-registered emissive glass, with restrained range/bearing lines, four prominent locks, optical reflection and bezel spill. Replace raster warp with cached separate stationary source, full-glove silhouette and rigid red switch, short independent translation and wrist pivot; underpaint concealed housing. Preserve accepted timings, aerial cameras, formation, exact Take 1 and live game/HUD.
 
 ## v0.5.54 — Sortie P2.27 multi-lock clarity / intact grip

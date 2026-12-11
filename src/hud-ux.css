@@ -142,3 +142,42 @@
 #app #heroChoices .heroCard .abilityArt{min-height:42px}
 #app #heroChoices .heroCard .abilityLabel{font-size:10px}
 #app #heroChoices .heroCard strong{font-size:12px}
+
+/* P11: producer-approved functional logistics pair; no fictional loading timer. */
+#game .actions :is(#load,#drop) .cl-logistics-glyph{display:block;pointer-events:none;filter:drop-shadow(0 1px 1px #0008)}
+#game.touch-layout:not(.practice) .actions :is(#load,#drop){--ring-color:#43b7f2}
+#game.touch-layout:not(.practice) .actions :is(#load,#drop) .cl-logistics-glyph{position:absolute;inset:20%;width:60%;height:60%}
+#game .actions :is(#load,#drop)[data-state=blocked] .cl-logistics-glyph{opacity:.32;filter:grayscale(1)}
+#game.touch-layout:not(.practice) .actions :is(#load,#drop)[data-state=blocked]{--ring-color:#606b77;--ring-fill:0%}
+#game.touch-layout:not(.practice) .actions #load[data-state=active]{--ring-color:#ffb552;--ring-fill:100%}
+#game.touch-layout:not(.practice) .actions :is(#load,#drop) .actionState{display:none!important}
+#game.desktop-layout .actions :is(#load,#drop) .cl-logistics-glyph{grid-column:1;grid-row:1/3;width:32px;height:32px;align-self:center;justify-self:center}
+/* Playground shares portrait, steel frame, live segmented readout and action grammar, not battle-only numbers. */
+#game.practice #practiceHud.cl-panel{width:224px;min-width:0;max-width:224px;grid-template-columns:62px minmax(0,1fr);gap:5px 8px;padding:7px 9px;box-sizing:border-box}
+#game #practiceHud .practicePortrait{border-right:1px solid #778695;background:#101923;clip-path:polygon(0 0,100% 0,88% 100%,0 100%);min-height:48px}
+#game #practiceHud .practicePortrait img{max-height:61px;object-fit:contain}
+#game #practiceHud .practiceData{align-content:center;gap:3px}
+#game #practiceHud .practiceKicker{font-size:9px;letter-spacing:.05em;color:#b2c3d0}
+#game #practiceMode{font-size:19px;line-height:1.1;font-style:italic;white-space:nowrap;letter-spacing:-.3px}
+#game #practiceWeapon{font-size:9px;line-height:1.15;overflow-wrap:anywhere;color:#b8c8d5}
+#game #practiceHud .practiceMetrics{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 35px 35px;align-items:center;gap:6px;border-top:1px solid #677786;padding-top:5px}
+#game #practiceHud .practiceMetrics span{max-width:none;line-height:1;white-space:nowrap}
+#game #practiceHud .practiceMetrics b{font-size:19px;line-height:1;font-weight:900;font-style:italic;font-variant-numeric:tabular-nums;color:#f2f5f6}
+#game #practiceHud .practiceMetrics small{font-size:8px;color:#aebdca;white-space:nowrap;font-weight:700}
+#game #practiceHud .practiceMetric{display:grid;justify-items:center;gap:2px;border-left:1px solid #526372}
+#game #practiceHud .practiceSpeedBlock{min-width:0;display:grid;gap:3px}
+#game #practiceSpeedMeter{min-width:0;overflow:hidden}
+#game #practiceSpeedMeter .cl-meter{width:100%;height:5px;display:flex;gap:2px;transform:none;box-sizing:border-box}
+#game #practiceSpeedMeter .cl-meter i{min-width:0;overflow:hidden;flex:1}
+#game #practiceHud #practiceNotice{font-size:10px;line-height:1.2;border-top:0;padding-top:1px;color:#c2d0dc;min-height:12px}
+#game.touch-layout.practice #practiceHud.cl-panel{width:180px;max-width:180px;grid-template-columns:49px minmax(0,1fr);gap:4px 6px;padding:5px 6px}
+#game.touch-layout #practiceHud .practicePortrait{min-height:41px}#game.touch-layout #practiceHud .practicePortrait img{max-height:47px}
+#game.touch-layout #practiceHud .practiceKicker{font-size:8px;letter-spacing:0}#game.touch-layout #practiceMode{font-size:14px}#game.touch-layout #practiceHud .practiceMetrics{grid-template-columns:minmax(0,1fr) 30px 28px;gap:5px;padding-top:4px}
+#game.touch-layout #practiceHud .practiceMetrics b{font-size:15px}#game.touch-layout #practiceHud #practiceNotice{font-size:9px}
+#game.touch-layout.practice .actions button .hudIcon{width:70%;height:70%}
+#game.touch-layout.practice .actions #practiceTargets .hudIcon{width:58%;height:58%;margin:0}
+#game.touch-layout.practice .actions #practiceTargets>small{display:none!important}
+#game.touch-layout.practice .actions button[data-state=blocked] .hudIcon{filter:grayscale(.65) brightness(.68)}
+#game.touch-layout.practice .actions #practiceSalvo .mobileBadge:empty{display:none}
+#game.desktop-layout.practice .actions button{background:linear-gradient(120deg,#283541,#141d26)!important;border-color:#95a3b0!important;color:#edf1f4}
+@container game-surface (max-width:540px){#game.touch-layout.practice #practiceHud.cl-panel{width:156px;max-width:156px;grid-template-columns:39px minmax(0,1fr)}#game.touch-layout #practiceMode{font-size:12px}#game.touch-layout #practiceHud .practiceKicker{font-size:7px}}

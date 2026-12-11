@@ -52,3 +52,5 @@ P8 v0.5.45: actual iPhone hero-card clipping feedback. Use header portrait/level
 P9: producer accepts P8 bounds, removes redundant corner HP and form labels. World overhead HP is authoritative in match; hero corner owns stable mech portrait, larger level and bounded full-width EXP; retain upgrade/build controls. Playground telemetry unchanged.
 
 Battle frame pacing v0.5.50: bulk army/frontline HUD at 20 Hz; action controls, camera, lock and world health tracking remain per-frame. Read viewport dimensions once per frame; skip hidden LAB counters and synchronous health-trail layout flush. FPS tooltip exposes worst frame interval, not GPU time. Physical-device validation pending.
+
+P11: producer approves shared logistics C arrow SVG. No player loading bar: tap picks up immediately, hold repeats after .24s then .12s, amber held ring, blocked dim, central cargo only. Preserve PC hints and touch fan. Playground uses matching portrait panel, actual eight-segment speed ratio, FPS/target count, compact notices and shared action style; 20Hz readout, no fake combat stats or new controls. Physical device review pending.
