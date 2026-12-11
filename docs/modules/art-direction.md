@@ -1,4 +1,5 @@
 # Art direction and procedural production
+For 2D art use [the approved 2D Art Direction v1.0](hud-art.md): Japanese Real Robot × C-Lite Arcade. It does not supersede this procedural 3D contract or opening shot gates.
 Skyfront: original Japanese real-robot military machines, aviation romance, melee and combined arms. Readability at phone-scale first, but procedural does not mean low-poly. Use references for design principles, never copy IP assets, distinctive silhouettes, names or logos.
 
 ## References and exclusions

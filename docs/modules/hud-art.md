@@ -1,7 +1,29 @@
-# HUD asset production standard (v0.5.8)
-Producer feedback: generate transparent independent assets by type and batch, never cut art out of a composed HUD/page mockup. Reject images containing UI, text, frames or backgrounds. Inspect true alpha, role silhouette and palette before packaging.
-- Unit batch: shared blue/ivory/graphite, three-quarter view facing right, original hard-surface forms. Eight normalized 128×128 transparent cells; source art already has alpha (crop alpha bounds only, no chroma key). Heavy tank + AA independently corrected: twin barrels and 6-wheel autocannon/radar.
-- Action batch: missile, transformation, active skill illustrated; candidate cargo bay and parachute with medical emblem rejected for production (retained as unused source tiles). Load/drop use matched existing crate arrow SVG until a correct pair is generated. Transform shows both forms, actual hero state and accessibility label remain separate.
-- Utility/state batch: keep semantic status symbols simple and vector; no new assets required this iteration. Preserve existing pilot portrait.
-- Runtime: public/ui/hud-units-v3.webp 512×256, tile order INF TNK ART AA / REP HEL RKT HTK. public/ui/hud-actions-v3.webp 384×256, tile order missile transform [unused load] / [unused drop] skill [empty]. CSS draws frames, state, cooldowns; images never include buttons or text. Actual alpha longest edge 100–122px in 128px cell. Atlas alpha and layout tests verify pixels, not merely file presence.
-- Accept only actual live HUD screenshots, not generated concepts; review at mobile sizes and on real device. Future cargo/hero refinements separate; no balance changes. Prior v0.5.6 page crop deprecated.
+# Skyfront 2D Art Direction v1.0
+Producer-approved 2026-12-11 — Japanese Real Robot × C-Lite Arcade.
+This locks the visual direction, not individual asset acceptance. No runtime replacement is authorized by this document alone. The 3D procedural contract and separate opening production gates remain intact.
+
+## Canonical visual references
+Only these five producer-selected concept references define the new 2D language. Original bytes archived outside public/; do not load them at runtime or crop UI components out of the boards.
+
+| Reference | Authority |
+|---|---|
+| [Vehicle pair](../art/2d-v1/vehicle.webp) | Tank/heavy tank: mechanical linework, warm ivory, deep blue, graphite, believable hard surfaces. |
+| [Infantry pair](../art/2d-v1/infantry.webp) | Shared human armor and helmet family; compact thigh-up weapon-first composition. |
+| [Five actions](../art/2d-v1/actions.webp) | Skill composition and graphic cel shading; separate target-form mech/fighter icons. Hero fidelity and matched load/drop still require acceptance. |
+| [C-Lite comparison](../art/2d-v1/c-lite.webp) | Lower half is primary geometry reference; retain selected segmented arcade rings and armored HQ caps, not the large page frame. |
+| [Integrated components](../art/2d-v1/integration.webp) | Primary interface/art relationship, typography, cooldown states and color hierarchy. Not a layout or numeric specification. |
+
+## Visual language
+- Real-robot mechanical illustration: controlled dark outlines, selective seams, clear cel-shaded planes, warm ivory and deep blue armor, charcoal mechanics, restrained teal optics. No glossy 3D-render look, chibi/toy proportions, dirty noise, gratuitous greebles or generic neon sci-fi.
+- Unit portraits: stable three-quarter view facing right; distinct functional silhouettes. Infantry and rocket are human soldiers, thigh-up. Heavy tank has twin main guns and separate AA pod; AA is a six-wheel autocannon/radar vehicle, not a missile truck. Preserve existing actual role and chassis identity; artistic refinement is not permission to change stats or geometry.
+- Skill icons: bolder and more compact than portraits, graphic mechanical cel shading, clear action, restrained accents. Transform displays target form only: current aircraft -> mech icon, current mech -> aircraft icon. No combined form or circular arrows. Both forms match actual Vanguard geometry/livery. Load/drop use the same bay, unit, perspective and scale; opposite direction cue. No medical box. Cooldown and disabled states are runtime layers.
+- C-Lite: charcoal panels, silver-gray angular cuts, selective armored end caps, segmented HP/progress/cooldown, bold slightly italic numbers, sparse triple slash motif. Blue/orange identify factions, muted amber indicates resource/action emphasis, green repair/availability, neutral gray. Color is not the only state cue. No full-screen armor border, heavy chrome, bright glass or excessive glow. Concept labels/prices/HP/EN/capacity are mock data: existing game state is authoritative.
+- Mobile: top observation, minimap upper right, inset joystick and right-thumb action fan; five-card strip and resources centered on screen, clear of both thumbs. Near-square compact battle cards, no persistent skill labels; numeric cooldown, counts and cargo pips. PC shares art tokens, not touch controls; keep keyboard hints and useful detail. Wide equipment cards belong to loadout. Result/title/menu may use more ceremony. OP/title share the world identity, not mandatory HUD framing; opening.md governs their own shot acceptance.
+
+## Production gates
+1. Separate clean chats by vehicle, infantry, skill, UI components, system symbols, portrait/cinematic. Supply only relevant canonical reference(s) and actual model screenshots for shape; no failed trials. One small homogeneous batch at a time.
+2. Generate isolated genuine alpha artwork, no fake checkerboard, text, baked border, background, shadow plane or entire HUD. UI concepts are reference only. Static frame parts can be dedicated transparent assets or vectors; dynamic state is programmatic. Preserve source separately, normalize alpha bounds without stretching; use independent images or role-specific atlases only after acceptance.
+3. Review silhouette, linework, matching chassis/weapon, direction semantics and actual 32–48px readability on dark and bright battlefield. Inspect edge alpha/halos and effective fill; avoid clipping. Existing candidate may be reused if it passes; no mandatory regeneration. Approve each batch before runtime integration.
+4. Implement separately from balance and input changes. Verify mobile aspect ratios, centered strip, safe areas, hit targets, cooldown/disabled states, portrait rotation and desktop controls. Actual screenshots and producer phone review are required; concept boards and geometry tests cannot certify visual quality.
+
+Next: unit batch completion (ART/AA/REP/HEL and reuse audit INF/RKT/TNK/HTK); then skills, UI components, separate mobile/PC integration, then out-of-battle screens. See [production prompts](../art/2d-v1/production-prompts.md). No new game mechanics or opening changes in this art phase.

@@ -2,6 +2,8 @@
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
+2D art direction v1.0 approved: Japanese Real Robot × C-Lite Arcade. Five exact canonical reference images under docs/art/2d-v1, production prompts and gates in modules/hud-art.md. Reference approval is not asset approval. Next ART/AA independent transparent production and reuse audit, then REP/HEL, skills and UI components. No runtime, version, balance or opening changes in this docs-only commit; Pages not reverified for this handoff.
+
 Sortie P2.5 — corrected producer handoff: 0–5.892s exterior/gate and 12.676–16.073s launch are accepted and locked. The three intervening shots (5.892–12.676s guide tunnel, male pilot/cockpit cut-in, gloved hand pushing throttle) are NOT accepted; producer found the procedural additions insufficient. Resume at 5.892s with substantive art/motion refinement, not at 16.073s. Preserve music anchors; only after middle-shot acceptance advance to airlift/ground action, missile barrage, cloud climb and dynamic title at 33.044s. Canonical storyboard, visual gates and OP handoff in modules/opening.md. CI/Pages not reverified in this documentation correction.
 
 Sortie P2.4: producer accepts whole-frame atmosphere, requests removal of repeated regular mist strips. Replace repeated stamps with two separate cached continuous density fields, asymmetric clusters, multi-scale warped noise, independent drift/shear/opacity. Preserve sky, hull, camera, thrust, gate, launch and all music anchors. Local Chromium six poses, 90 samples, repeat-seek equality and five gate poses pixel-identical to P2.3. CI/Pages and physical art acceptance pending. Next formal tunnel and cockpit/throttle. See modules/opening.md.
