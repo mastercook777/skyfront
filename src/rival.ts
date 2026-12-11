@@ -73,7 +73,7 @@ export class Rival{
   const remaining:Card[]=[],retained=new Map<number,Enemy>();let n=0;
   for(const [i,c] of this.cargo.entries()){
    const u=this.carried.get(i),x=T.MathUtils.clamp(p.x+(i-(this.cargo.length-1)/2)*2,-LIMIT_X+1,LIMIT_X-1),z=T.MathUtils.clamp(p.z+(i%2)*1.2,-LIMIT_Z+1,LIMIT_Z-1);
-   const units=[...combat.enemies,...friends].filter(u=>!isAir(u.card.id)),pos=openSpawn({x,z},units,walkable)??openSpawn(p,units,walkable),fall=Math.max(.5,p.y-1);
+   const units=[...combat.enemies,...friends].filter(u=>!isAir(u.card.id)),pos=openSpawn({x,z},units,walkable,c.id)??openSpawn(p,units,walkable,c.id),fall=Math.max(.5,p.y-1);
    const origin=u?{x:u.root.position.x,z:u.root.position.z}:undefined;
    const ok=!!pos&&(u?combat.restoreAirlift(u,pos.x,pos.z,this.lane,fall):combat.spawnUnit(c,pos.x,pos.z,this.lane,fall,this.hero.has('shield')));
    if(!ok){if(u)retained.set(remaining.length,u);remaining.push(c);continue;}
