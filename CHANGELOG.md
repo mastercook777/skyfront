@@ -1,4 +1,7 @@
 ## v0.5.63 — Sortie P3.2 grouped cast and musical title
+
+## v0.5.64 — One-tap battle report
+- Pin COPY BATTLE REPORT to result screen; native clipboard first, legacy copy or selectable text on denial. Compact full JSON includes both decks, role ledger, timeline and match/hero summary. Keep file export as secondary option. No gameplay or OP changes.
 - Group the existing portraits at left, align the original logo and fixed-slot C-Lite menu at right; ease a true camera truck/pullback only after the locked callback. Snap sequential menu reveals to strong nearby decoded transients around the provisional quarter-note grid, with deterministic fallback. Continue full Take 1 during live title hold, retain seek range, replay and navigation behavior; no change to game/HUD or accepted OP shots.
 
 ## v0.5.61 — Sortie P3.1 actual dynamic Title
