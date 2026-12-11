@@ -1,3 +1,6 @@
+## v0.5.20 — Sortie P2.8 music review
+- Producer accepts P2.7 launch sequence; lock all six shots through 16.073s. Restore local full Take 1 before enabling playback, fall back to compatible Lab cache, retain explicit removal, clarify full-song import and replay. No public audio, visual or timing changes; next airlift at 16.073s.
+
 ## v0.5.19 — Sortie P2.7 helmet and instrument polish
 - Producer accepted P2.6 tunnel and overall action; retain all accepted compositions and timings. New original helmeted pilot close-up, transparent visor with reflection clipped to glass; refine standby/launch instrument typography, inset raster glass, perspective and segmented readiness without changing throttle movement. No gameplay changes.
 

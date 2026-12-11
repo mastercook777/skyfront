@@ -20,7 +20,7 @@ pilotArt.src=import.meta.env.BASE_URL+'op/sortie/pilot-helmet.webp';operatorArt.
 gripArt.src=import.meta.env.BASE_URL+'op/sortie/throttle-grip.webp';consoleArt.src=import.meta.env.BASE_URL+'op/sortie/throttle-console.webp';
 const audio=new PreviewAudio(SORTIE_END,sortieAudioOffset);
 const AUDIO_KEY='sortie-take1';
-let last='',local=0,anchor=0,playing=false,starting=false,loaded=false,loading=false,ready=false,epoch=0,ticket=0;
+let last='',local=0,anchor=0,playing=false,starting=false,loaded=false,loading=false,ready=false,restoring=true,epoch=0,ticket=0;
 const transform=(id:string,value:string)=>scene.querySelector('#'+id)?.setAttribute('transform',value);
 const attr=(id:string,key:string,value:string)=>scene.querySelector('#'+id)?.setAttribute(key,value);
 function view(time:number){const {shot,progress:p,elapsed}=sortieShot(time);const id=shot.id,e=ease(p);stage.dataset.shot=id;stage.dataset.time=time.toFixed(3);$('shotname').textContent=shot.name;
@@ -33,16 +33,43 @@ function view(time:number){const {shot,progress:p,elapsed}=sortieShot(time);cons
  if(id==='launch'){stage.dataset.guideState='green';const pose=renderLayeredLaunch(ctx,planeLayer,skyLayer,tunnelLayer,p,elapsed);stage.dataset.launchMode='layers';stage.dataset.launchQuality='painted';stage.dataset.skyWidth=String(skyLayer.naturalWidth);stage.dataset.attitude=pose.attitude.toFixed(5);stage.dataset.contactSmoke=pose.contactSmoke.toFixed(3);stage.dataset.planeX=pose.x.toFixed(3);stage.dataset.planeWidth=pose.width.toFixed(3);stage.dataset.thrust=pose.thrust.toFixed(3);stage.dataset.exit=pose.exit.toFixed(3);flash.style.opacity=String(.13*Math.max(0,1-Math.abs(p-.81)/.045));}
  seek.value=String(time);$('clock').textContent=time.toFixed(2)+' / '+SORTIE_END.toFixed(2);
 }
-function controls(){play.disabled=!ready||loading;replay.disabled=!ready||loading;}
+function controls(){play.disabled=!ready||loading||restoring;replay.disabled=!ready||loading||restoring;}
 function stop(){if(playing&&loaded)local=audio.time;ticket++;playing=false;starting=false;audio.stop();play.textContent='▶ PLAY';}
 function seekTo(t:number){local=Math.max(0,Math.min(SORTIE_END,t));anchor=performance.now()-local*1000;if(playing&&loaded)audio.playAt(local);if(ready)view(local);}
-async function start(){if(!ready||loading||starting)return;if(local>=SORTIE_END-.02)seekTo(0);const gen=++ticket;starting=true;try{if(loaded){await audio.resume();if(gen!==ticket)return;audio.playAt(local);}}catch{if(gen===ticket){stop();status.textContent='Audio interrupted or blocked. Tap PLAY to retry.';}return;}if(gen!==ticket)return;starting=false;playing=true;anchor=performance.now()-local*1000;play.textContent='Ⅱ PAUSE';}
+async function start(){if(!ready||loading||restoring||starting)return;if(local>=SORTIE_END-.02)seekTo(0);const gen=++ticket;starting=true;try{if(loaded){await audio.resume();if(gen!==ticket)return;audio.playAt(local);}}catch{if(gen===ticket){stop();status.textContent='Audio interrupted or blocked. Tap PLAY to retry.';}return;}if(gen!==ticket)return;starting=false;playing=true;anchor=performance.now()-local*1000;play.textContent='Ⅱ PAUSE';}
 play.onclick=()=>{if(playing||starting)stop();else void start();};replay.onclick=()=>{stop();seekTo(0);void start();};seek.oninput=()=>seekTo(Number(seek.value));
 $('full').onclick=()=>{if(document.fullscreenElement)void document.exitFullscreen();else if(stage.requestFullscreen)void stage.requestFullscreen().catch(()=>{status.textContent='Rotate to landscape for larger preview.';});else status.textContent='Rotate to landscape for larger preview.';};
 function resetAudio(){stop();loaded=false;loading=false;epoch++;audio.use(null);stage.dataset.audio='silent';clear.hidden=true;file.value='';controls();}
-async function load(blob:Blob,save:boolean){resetAudio();const gen=epoch;loading=true;clear.hidden=false;stage.dataset.audio='decoding';controls();status.textContent='Decoding full Take 1 locally…';try{const b=await audio.decode(blob);if(gen!==epoch)return;audio.use(b);loaded=true;loading=false;stage.dataset.audio='loaded';controls();seekTo(0);status.textContent='TAKE 1 READY · Decoded locally. Tap PLAY.';if(save){try{await writeTrack(blob,AUDIO_KEY);if(gen===epoch)status.textContent='TAKE 1 READY · Saved on this device. Tap PLAY.';}catch{/* session audio still valid */}}}catch{if(gen!==epoch)return;resetAudio();status.textContent='This opening needs the full 104.7s song or the 0–16.07s cut, not the old 20s Lab cut. Silent preview available.';}}
-file.onchange=()=>{const f=file.files?.[0];if(f)void load(f,true);};clear.onclick=()=>{resetAudio();status.textContent='Local audio removed.';void writeTrack(null,AUDIO_KEY).catch(()=>{status.textContent='Audio removed for this session; browser storage could not be cleared.';});};
+async function load(blob:Blob,save:boolean):Promise<boolean>{
+ resetAudio();const gen=epoch;loading=true;clear.hidden=false;stage.dataset.audio='decoding';controls();status.textContent='Decoding Take 1 locally…';
+ try{const b=await audio.decode(blob);if(gen!==epoch)return false;audio.use(b);loaded=true;loading=false;stage.dataset.audio='loaded';controls();seekTo(0);status.textContent=save?'TAKE 1 READY · Saving on this device…':'TAKE 1 READY · Restored on this device. Tap PLAY.';
+  if(save){try{await writeTrack(blob,AUDIO_KEY);if(gen===epoch)status.textContent='TAKE 1 READY · Saved on this device. Tap PLAY.';}catch{if(gen===epoch)status.textContent='TAKE 1 READY · Cache unavailable; select the file again next visit.';}}
+  return gen===epoch;
+ }catch{if(gen!==epoch)return false;resetAudio();status.textContent='Select the full 104.7s Take 1 (recommended) or the matching production cut. Silent preview available.';return false;}
+}
+file.onchange=()=>{const f=file.files?.[0];if(f){restoring=false;void load(f,true);}};
+clear.onclick=()=>{restoring=false;resetAudio();status.textContent='SILENT PREVIEW · Local audio removed.';const gen=epoch;
+ // An empty private cache marker prevents the legacy Lab cache from resurrecting removed music.
+ void writeTrack(new Blob([]),AUDIO_KEY).catch(()=>{if(gen===epoch)status.textContent='Audio removed for this session; browser storage could not be cleared.';});
+};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});window.addEventListener('pagehide',stop);
-async function init(){try{await Promise.all([fortressLayer.decode(),gateLayer.decode(),planeLayer.decode(),skyLayer.decode(),tunnelLayer.decode(),pilot.decode(),operator.decode(),cockpitLayer.decode(),guideArt.decode(),pilotArt.decode(),operatorArt.decode(),gripArt.decode(),consoleArt.decode()]);}catch{status.textContent='Opening art failed to load. Refresh and retry.';return;}ready=true;controls();view(0);status.textContent='SILENT PREVIEW · Import full Take 1 for music from song zero.';const gen=epoch;try{const saved=await readTrack(AUDIO_KEY)??await readTrack();if(saved&&gen===epoch&&!playing&&!starting)void load(saved,false);}catch{/* local picker usable */}}
-function loop(){requestAnimationFrame(loop);if(!playing)return;if(loaded&&!audio.running){stop();status.textContent='Audio interrupted. Tap PLAY to resume.';return;}local=Math.min(SORTIE_END,loaded?audio.time:(performance.now()-anchor)/1000);view(local);if(local>=SORTIE_END-.008){stop();seekTo(SORTIE_END);status.textContent='SORTIE P2.7 · helmet and clearance instrument polish.';}}
+async function restoreAudio(){
+ stage.dataset.audio='restoring';status.textContent='Checking saved Take 1…';controls();
+ try{
+  const saved=await readTrack(AUDIO_KEY);if(!restoring)return;
+  if(saved?.size===0)return; // explicit removal
+  if(saved&&await load(saved,false))return;
+  if(!restoring)return;
+  // A Lab excerpt or stale production cut may be incompatible; never prevent silent review.
+  const legacy=await readTrack();if(!restoring)return;
+  if(legacy?.size&&await load(legacy,false))return;
+ }catch{/* private storage may be unavailable */}
+ finally{if(restoring){restoring=false;controls();if(!loaded){stage.dataset.audio='silent';status.textContent='SILENT PREVIEW · Select full Take 1 once for music on future visits.';}}}
+}
+async function init(){
+ try{await Promise.all([fortressLayer.decode(),gateLayer.decode(),planeLayer.decode(),skyLayer.decode(),tunnelLayer.decode(),pilot.decode(),operator.decode(),cockpitLayer.decode(),guideArt.decode(),pilotArt.decode(),operatorArt.decode(),gripArt.decode(),consoleArt.decode()]);}
+ catch{status.textContent='Opening art failed to load. Refresh and retry.';return;}
+ ready=true;controls();view(0);if(restoring)await restoreAudio();
+}
+function loop(){requestAnimationFrame(loop);if(!playing)return;if(loaded&&!audio.running){stop();status.textContent='Audio interrupted. Tap PLAY to resume.';return;}local=Math.min(SORTIE_END,loaded?audio.time:(performance.now()-anchor)/1000);view(local);if(local>=SORTIE_END-.008){stop();seekTo(SORTIE_END);status.textContent=loaded?'TAKE 1 · End of approved sortie. Tap REPLAY for music from zero.':'End of approved sortie. Select Take 1 for music or tap REPLAY.';}}
 void init();requestAnimationFrame(loop);

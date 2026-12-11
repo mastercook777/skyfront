@@ -1,4 +1,4 @@
-# Current handoff — v0.5.19
+# Current handoff — v0.5.20
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
@@ -6,7 +6,7 @@ Asset intake organized: art/2d (game approved masters + 9 isolated reuse candida
 
 2D art direction v1.0 approved: Japanese Real Robot × C-Lite Arcade. Five exact canonical reference images under docs/art/2d-v1, production prompts and gates in modules/hud-art.md. Reference approval is not asset approval. Next ART/AA independent transparent production and reuse audit, then REP/HEL, skills and UI components. No runtime, version, balance or opening changes in this docs-only commit; Pages not reverified for this handoff.
 
-Sortie P2.7: producer accepts P2.6 overall, locks guide tunnel and throttle action, requests helmet for realistic reflections and finer STANDBY/LAUNCH display. New pilot-helmet.webp original portrait, visor-clipped animation, perspective instrument glass/typography. Keep 0–9.280s and 12.676–16.073s locked, operator timing and throttle motion unchanged. Local isolated renderer strict TypeScript compiled and Chromium reviewed helmet and both instrument states; three repeat-seeks equal. Full build/Pages and producer review pending. P2.6 Pages v0.5.18 verified; browser 14 passed/4 failed in existing bow exact PNG repeat-seek tests, P2.6 middle tests passed. After final minor-shot review, resume at 16.073s airlift. See modules/opening.md.
+Sortie P2.8: producer accepts P2.7; lock all six rendered shots 0–16.073s. Existing full Take 1 (104.712s) remains private/local; formal preview restores it before enabling Play, falls back to compatible Lab cache, and retains explicit removal. Import once on the same browser, replay from song zero. No shot or anchor edits, no game entry change. P2.7 main build, unit tests, Pages online verification succeeded; separate browser review failed (inspect before claiming browser pass). P2.8 added reload/removal regression; build/Pages/browser verification pending at commit. Producer music review next, then resume 16.073s airlift; title at 33.044s. See modules/opening.md.
 
 Sortie P2.4: producer accepts whole-frame atmosphere, requests removal of repeated regular mist strips. Replace repeated stamps with two separate cached continuous density fields, asymmetric clusters, multi-scale warped noise, independent drift/shear/opacity. Preserve sky, hull, camera, thrust, gate, launch and all music anchors. Local Chromium six poses, 90 samples, repeat-seek equality and five gate poses pixel-identical to P2.3. CI/Pages and physical art acceptance pending. Next formal tunnel and cockpit/throttle. See modules/opening.md.
 
