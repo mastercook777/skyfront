@@ -26,7 +26,7 @@ function ribbon(color:number,opacity:number){
  const g=new T.BufferGeometry(),positions=new Float32Array(N*2*3),uv=new Float32Array(N*2*2),idx:number[]=[];
  for(let i=0;i<N;i++){uv.set([i/(N-1),0,i/(N-1),1],i*4);if(i<N-1){const j=i*2;idx.push(j,j+1,j+2,j+2,j+1,j+3);}}
  g.setAttribute('position',new T.BufferAttribute(positions,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(idx);
- const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{tint:{value:new T.Color(color)},alpha:{value:opacity}},vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 vUv;uniform vec3 tint;uniform float alpha;void main(){float edge=pow(max(0.,sin(3.14159*vUv.y)),.55);float tip=smoothstep(0.,.18,vUv.x)*smoothstep(1.,.87,vUv.x);gl_FragColor=vec4(tint,alpha*edge*tip);}'});
+ const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{tint:{value:new T.Color(color)},alpha:{value:opacity}},vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 vUv;uniform vec3 tint;uniform float alpha;void main(){float edge=pow(max(0.,sin(3.14159*vUv.y)),.55);float tip=smoothstep(0.,.18,vUv.x)*(1.-smoothstep(.87,1.,vUv.x));gl_FragColor=vec4(tint,alpha*edge*tip);}'});
  const mesh=new T.Mesh(g,mat);mesh.frustumCulled=false;mesh.renderOrder=3;return mesh;
 }
 function plateGeometry(){

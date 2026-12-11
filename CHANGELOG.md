@@ -1,3 +1,6 @@
+## v0.5.41 — Sortie P2.21.1 shader portability
+- Use defined GLSL smoothstep edge ordering for the saber ribbon taper on mobile GPUs.
+
 ## v0.5.40 — Sortie P2.21 cinematic cleave
 - Replace flat slash ring with a fast three-layer tapered crescent, 60 instanced angular armor shards and 96 ballistic sparks, detached vehicle turrets, sequential warm impact blooms, layered smoke/dust, localized flash/light and a brief camera impulse. All driven by the locked song time, no post-hit walk or new cuts; preserve ascent, game/HUD and current Title anchor.
 
