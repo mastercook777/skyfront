@@ -251,7 +251,8 @@ function drawDeck(){
  el<HTMLButtonElement>('deckLaunch').disabled=draft.length!==5;
 }
 function openDeck(){clearInput();setPanel(false);draft=[...activeDeck];draftOpponent=opponentMode;el<HTMLSelectElement>('opponentDeck').value=draftOpponent;el<HTMLSelectElement>('deckQuick').value='';el('deckDialog').hidden=false;drawDeck();el('deckBody').scrollTop=0;el('deckCancel').focus({preventScroll:true});}
-el('deckCancel').onclick=()=>{el('deckDialog').hidden=true;focusBattlefield();};
+function closeDeck(){el('deckDialog').hidden=true;if(el('matchEnd').hidden)focusBattlefield();else el('changeDeck').focus({preventScroll:true});}
+el('deckCancel').onclick=closeDeck;el('deckDialog').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeDeck();}else if(e.key==='Tab'){const focusable=Array.from(el('deckDialog').querySelectorAll<HTMLElement>('button:not(:disabled),select,[tabindex="0"]')).filter(n=>n.getClientRects().length);const first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 el('deckChoices').onclick=e=>{const b=(e.target as Element).closest<HTMLButtonElement>('[data-unit]');if(!b||b.disabled)return;const card=unitCatalog.find(c=>c.id===b.dataset.unit);if(!card)return;draft=draft.includes(card)?draft.filter(c=>c!==card):draft.length<5?[...draft,card]:draft;el<HTMLSelectElement>('deckQuick').value='';drawDeck();};
 el<HTMLSelectElement>('deckQuick').onchange=e=>{const key=(e.target as HTMLSelectElement).value;if(Object.prototype.hasOwnProperty.call(PRESETS,key)){draft=[...PRESETS[key as Preset]];drawDeck();}};
 el<HTMLSelectElement>('opponentDeck').onchange=e=>{draftOpponent=(e.target as HTMLSelectElement).value;};
