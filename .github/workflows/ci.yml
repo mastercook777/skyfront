@@ -56,11 +56,11 @@ jobs:
                 op="$(curl -fsSL --max-time 12 "${base}op.html?_=$nonce" || true)"
                 opasset="$(printf '%s' "$op" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
                 if [ -z "$opasset" ] || ! curl -fsSL --max-time 15 "${base}${opasset#./}" -o /dev/null; then sleep 3; continue; fi
-                for image in hangar.jpg pilot-overlay.webp operator-overlay.webp cockpit-frame.webp sky-horizon.jpg; do curl -fsSL --max-time 15 "${base}op/$image" -o /dev/null; done
+                for image in hangar.jpg pilot.jpg operator.jpg pilot-overlay.webp operator-overlay.webp cockpit-frame.webp sky-horizon.jpg; do curl -fsSL --max-time 15 "${base}op/$image" -o /dev/null; done
                 sortie="$(curl -fsSL --max-time 12 "${base}sortie.html?_=$nonce" || true)"
                 sortieasset="$(printf '%s' "$sortie" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
                 if [ -z "$sortieasset" ] || ! curl -fsSL --max-time 15 "${base}${sortieasset#./}" -o /dev/null; then sleep 3; continue; fi
-                for image in plane-layer.webp tunnel-painted.webp sky-hd.webp fortress-bow.webp gate-bow.webp; do curl -fsSL --max-time 15 "${base}op/sortie/$image" -o /dev/null; done
+                for image in plane-layer.webp tunnel-painted.webp sky-hd.webp fortress-bow.webp gate-bow.webp guide-painted.webp throttle-grip.webp throttle-console.webp; do curl -fsSL --max-time 15 "${base}op/sortie/$image" -o /dev/null; done
                 echo "SKYFRONT_ONLINE_VERIFIED v$actual (game + opening + sortie + art)"
                 exit 0
               fi

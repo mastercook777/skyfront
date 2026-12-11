@@ -1,3 +1,6 @@
+## v0.5.18 — Sortie P2.6 illustrated clearance
+- New painted corridor with registered sequential red lamp cores, local spill and floor reflection; integrated original cockpit portraits and angled operator communication; separately composited illustrated grip/lever and console with pivot motion and green clearance. Hand layer extracted from generated art, not a full-resolution independent key pose. Middle-shot producer review pending; preserve accepted exterior and launch, all timing and game entry.
+
 ## v0.5.17 — Sortie P2.5 clearance staging
 - Layered guide lights, cockpit/operator cut-in, throttle indicators and detent. Preserve approved exterior and launch; stabilize canvas readback.
 
