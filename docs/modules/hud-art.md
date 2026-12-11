@@ -1,0 +1,2 @@
+# HUD illustration asset
+Original AI concept art cropped into transparent 384×384 WebP (4×4, 96px cells). Tile order: INF TNK ART AA REP HEL RKT HTK MISSILE LAND LOAD DROP SKILL. Remaining three tiles empty. CSS renders dynamic panel frames, cooldown and state. Artwork is a stylized representation; AA and HTK need closer match to actual in-game weapons in a future art pass. No external IP assets used. Original hero portrait and takeoff glyph from existing assets.

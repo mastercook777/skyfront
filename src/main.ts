@@ -201,8 +201,8 @@ function placeTargets(){
 }
 function armyLineup(){
  if(session!=='playground')return;
- const candidates=unitCatalog.map((card,i)=>{const forward=7+Math.floor(i/4)*6.2,lateral=(i%4-1.5)*4.6;return {card,x:pilot.x+Math.sin(pilot.heading)*forward+Math.cos(pilot.heading)*lateral,z:pilot.z+Math.cos(pilot.heading)*forward-Math.sin(pilot.heading)*lateral};});
- if(candidates.some(p=>!walkable(p.x,p.z))){el('notice').textContent='Move to open ground for the eight-role lineup.';return;}
+ const offsets=[0,Math.PI/2,-Math.PI/2,Math.PI];const layouts=offsets.flatMap(angle=>[7,4,10].flatMap(distance=>[4.6,3.9].map(spacing=>unitCatalog.map((card,i)=>{const heading=pilot.heading+angle,forward=distance+Math.floor(i/4)*5.7,lateral=(i%4-1.5)*spacing;return {card,x:pilot.x+Math.sin(heading)*forward+Math.cos(heading)*lateral,z:pilot.z+Math.cos(heading)*forward-Math.sin(heading)*lateral};}))));
+ const candidates=layouts.find(layout=>layout.every(p=>walkable(p.x,p.z)));if(!candidates){el('notice').textContent='Move to open ground for the eight-role lineup.';return;}
  combat.clear();for(const p of candidates)combat.spawnUnit(p.card,p.x,p.z,nearestLane(p.z));
  el('practiceNotice').textContent='ARMY LINEUP · INF / TNK / ART / AA / REP / HEL / RKT / HTK';setPanel(false);
 }

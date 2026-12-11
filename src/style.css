@@ -648,3 +648,55 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102
 .touch-layout:not(.practice) .worldLabel[data-compact=true]{padding:3px 6px;font-size:11px;min-width:20px;text-align:center;background:#132c37cf}
 @container game-surface (max-height:340px) or (max-width:700px){.touch-layout:not(.practice){--action-size:44px;--primary-size:56px;--action-gap:8px;--thumb-inset:17px}.touch-layout:not(.practice) #stick{bottom:calc(var(--bottom) + 17px)}.touch-layout:not(.practice) .actions{bottom:calc(var(--bottom) + 10px)}.touch-layout:not(.practice) .actions button .hudIcon,.touch-layout:not(.practice) #transform .hudIcon,.touch-layout:not(.practice) #skillIcon .hudIcon{width:26px;height:26px}.touch-layout:not(.practice) .actions #missile .hudIcon{width:34px;height:34px}.touch-layout:not(.practice) #armyHud #cards .unitCard .hudIcon{width:29px;height:29px}}
 @container game-surface (max-width:590px){.touch-layout:not(.practice){--thumb-inset:8px;--action-gap:7px;--primary-size:50px}}
+
+/* v0.5.6: illustrated equipment atlas, transparent 96px tiles. State frames remain CSS. */
+.hudIcon.icon-infantry,#cards .icon-infantry,#deckChoices .icon-infantry{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:0% 0%}
+.hudIcon.icon-tank,#cards .icon-tank,#deckChoices .icon-tank{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:33.33333333333333% 0%}
+.hudIcon.icon-artillery,#cards .icon-artillery,#deckChoices .icon-artillery{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:66.66666666666666% 0%}
+.hudIcon.icon-aa,#cards .icon-aa,#deckChoices .icon-aa{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:100% 0%}
+.hudIcon.icon-repair,#cards .icon-repair,#deckChoices .icon-repair{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:0% 33.33333333333333%}
+.hudIcon.icon-helicopter,#cards .icon-helicopter,#deckChoices .icon-helicopter{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:33.33333333333333% 33.33333333333333%}
+.hudIcon.icon-rocket,#cards .icon-rocket,#deckChoices .icon-rocket{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:66.66666666666666% 33.33333333333333%}
+.hudIcon.icon-heavyTank,#cards .icon-heavyTank,#deckChoices .icon-heavyTank{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:100% 33.33333333333333%}
+.hudIcon.icon-missile,#cards .icon-missile,#deckChoices .icon-missile{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:0% 66.66666666666666%}
+.hudIcon.icon-land,#cards .icon-land,#deckChoices .icon-land{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:33.33333333333333% 66.66666666666666%}
+.hudIcon.icon-load,#cards .icon-load,#deckChoices .icon-load{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:66.66666666666666% 66.66666666666666%}
+.hudIcon.icon-drop,#cards .icon-drop,#deckChoices .icon-drop{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:100% 66.66666666666666%}
+.hudIcon.icon-skill,#cards .icon-skill,#deckChoices .icon-skill{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:0% 100%}
+.hudIcon.icon-transform{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:33.3333333333% 66.6666666667%}
+.hudIcon.icon-hero{background-image:url('/ui/units.webp');background-size:400% 300%;background-position:33.3333333333% 50%}
+.hudIcon.icon-flight{background-image:url('/ui/actions.webp');background-size:400% 300%;background-position:66.6666666667% 100%}
+/* Symmetric exclusion margin reserves the larger of the two control zones. */
+.touch-layout:not(.practice){--army-side:max(calc(var(--left) + var(--thumb-inset) + var(--rail) + 9px),calc(var(--right) + var(--action-width) + 14px))}
+.touch-layout:not(.practice) #armyHud{left:50%;right:auto;width:min(320px,calc(100% - 2 * var(--army-side)));max-width:320px;min-width:0;margin:0;transform:translateX(-50%);bottom:var(--bottom);gap:3px}
+.touch-layout:not(.practice) #armyHud .armyHeader{background:linear-gradient(105deg,#112c3aee,#1c4350e8 50%,#102a37ee);border:1px solid #6da8b880;border-radius:4px;box-shadow:0 1px 5px #091c2580,inset 0 1px #b1e6f018}
+.touch-layout:not(.practice) #armyHud #cards{gap:4px}
+.touch-layout:not(.practice) #armyHud #cards .unitCard{background:linear-gradient(155deg,#244657ee,#102936ed 65%);border:1px solid #628da2bb;border-radius:5px;box-shadow:inset 0 1px #d4f1ff19,0 2px 3px #10252d66;overflow:hidden}
+.touch-layout:not(.practice) #armyHud #cards .unitCard[aria-pressed=true]{border-color:#82cbd5;border-bottom:2px solid #78c9ac}
+.touch-layout:not(.practice) #armyHud #cards .unitCard .hudIcon{width:38px;height:38px;margin-top:-2px;filter:drop-shadow(0 1px 1px #061921aa)}
+.touch-layout:not(.practice) #armyHud #cards .unitCard[aria-pressed=false] .hudIcon{filter:grayscale(.85) brightness(.52)}
+.touch-layout:not(.practice) #armyHud #cards .unitCard .unitCount{background:#102632dd;border-radius:2px;font-weight:800;z-index:2}
+.touch-layout:not(.practice) #armyHud #cards .unitCard::before{box-shadow:0 0 3px #95d9bb55}
+.touch-layout:not(.practice) #matchHud>span{background:linear-gradient(120deg,#183e50e8,#0f2b3ae8);box-shadow:inset 0 0 0 1px #74bacd88}
+.touch-layout:not(.practice) #matchHud .baseOrange{background:linear-gradient(240deg,#563a2eeb,#2b2527eb);box-shadow:inset 0 0 0 1px #d19c7688}
+.touch-layout:not(.practice) #heroHud,.touch-layout:not(.practice) #minimap{background:linear-gradient(145deg,#173b49ec,#102733dd);border-color:#7eb6c5a0;box-shadow:inset 0 1px #c0e5ee20,0 2px 6px #0e253466}
+.touch-layout:not(.practice) #heroHud .heroHead .hudIcon{width:30px;height:30px}
+.touch-layout:not(.practice) #stick{box-shadow:inset 0 0 0 3px #17374390,inset 0 0 0 5px #80c4d440,0 1px 7px #10273366}
+.touch-layout:not(.practice) #knob{background:radial-gradient(circle at 38% 28%,#83bdd2c0,#326478dd 65%,#173e50e0);box-shadow:inset 0 1px 2px #c9ecf180,0 2px 5px #132b38aa}
+.touch-layout:not(.practice) .actions button{background:radial-gradient(circle at 40% 28%,#315d70ef,#132e40ed 70%,#0c2331ef)!important;box-shadow:inset 0 0 0 2px #8dd6e325,0 2px 6px #0e2333aa}
+.touch-layout:not(.practice) .actions #missile{box-shadow:inset 0 0 0 3px #81cfe340,0 2px 7px #102b3aaa}
+.touch-layout:not(.practice) .actions button[data-state=blocked]{background:#172a33e0!important;box-shadow:inset 0 0 0 1px #8aa2ab26}
+.touch-layout:not(.practice) .actions button .hudIcon,.touch-layout:not(.practice) #transform .hudIcon,.touch-layout:not(.practice) #skillIcon .hudIcon{width:36px;height:36px}
+.touch-layout:not(.practice) .actions #missile .hudIcon{width:46px;height:46px}
+.touch-layout:not(.practice) .actions button[data-state=cooling] .hudIcon{filter:brightness(.55)}
+.touch-layout:not(.practice) .actions button[data-state=blocked] .hudIcon{filter:grayscale(.85) brightness(.55)}
+.touch-layout:not(.practice) #load .hudIcon,.touch-layout:not(.practice) #drop .hudIcon{margin-top:-3px}
+#deckChoices .deckUnit .hudIcon{width:38px;height:38px}
+@container game-surface (max-height:340px) or (max-width:700px){
+ .touch-layout:not(.practice) #armyHud #cards .unitCard .hudIcon{width:34px;height:34px}
+ .touch-layout:not(.practice) .actions button .hudIcon,.touch-layout:not(.practice) #transform .hudIcon,.touch-layout:not(.practice) #skillIcon .hudIcon{width:31px;height:31px}
+ .touch-layout:not(.practice) .actions #missile .hudIcon{width:40px;height:40px}
+ .touch-layout:not(.practice) #heroHud .heroHead .hudIcon{width:26px;height:26px}
+ .touch-layout:not(.practice) #armyHud #cards{gap:3px}
+}
+@container game-surface (max-width:590px){.touch-layout:not(.practice) #armyHud #cards .unitCard .hudIcon{width:28px;height:28px}.touch-layout:not(.practice) #armyHud #cards{gap:2px}}

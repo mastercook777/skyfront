@@ -1,3 +1,6 @@
+## v0.5.6 — HUD Art Polish
+- Actual AI-generated transparent WebP atlas for eight unit and five action illustrations, shared by battle and deck UI; restored original hero portrait and flight icon. Center bottom army on logical screen axis with symmetric exclusion margin. Refine panel, card, joystick and skill surfaces; keep status glyphs and touch layout. Preserve all Opening Lab changes. Extend mobile browser checks to real decoded art, transparency, and centering. LAB lineup searches adjacent open patches. No balance changes. Stylized AA/heavy armor may need closer model matching; real device visual approval pending.
+
 ## v0.5.5 — Opening Lab Hybrid Cut
 - Compose original transparent pilot, operator and cockpit over live aircraft/warfield; illustrated hangar and distant sky layer, beat-aligned occlusion wipes. Decode local full track or 20s cut once into Web Audio memory; no public track or gameplay changes.
 
