@@ -1,7 +1,7 @@
 import {SORTIE_END,sortieShot,ease,clamp,lampLevel,sortieAudioOffset} from './sortie-timeline';
 import {renderLayeredLaunch} from './sortie-launch';
 import {tunnel,throttle} from './sortie-art';
-import {renderBow} from './sortie-bow';
+import {renderBow,highAirMotion} from './sortie-bow';
 import {PreviewAudio} from './op-audio-clock';
 import {readTrack,writeTrack} from './op-local-audio';
 const $=<E extends HTMLElement>(id:string)=>document.getElementById(id) as E;
@@ -18,7 +18,7 @@ const attr=(id:string,key:string,value:string)=>scene.querySelector('#'+id)?.set
 function view(time:number){const {shot,progress:p,elapsed}=sortieShot(time);const id=shot.id,e=ease(p);stage.dataset.shot=id;stage.dataset.time=time.toFixed(3);$('shotname').textContent=shot.name;
  if(last!==id){scene.innerHTML=id==='tunnel'?tunnel:id==='throttle'?throttle:'';last=id;}
  const paintedBow=id==='fortress'||id==='gate';portrait.hidden=id!=='pilot';launch.hidden=id!=='launch'&&!paintedBow;scene.hidden=id==='pilot'||id==='launch'||paintedBow;flash.style.opacity='0';
- if(id==='fortress'||id==='gate'){const bow=renderBow(ctx,fortressLayer,gateLayer,id,p);stage.dataset.bowQuality='painted';stage.dataset.bowWidth=String(fortressLayer.naturalWidth);stage.dataset.gateOpen=bow.open.toFixed(3);stage.dataset.bowZoom=bow.zoom.toFixed(3);stage.dataset.bowPressure=bow.pressure.toFixed(3);stage.dataset.bowThrust=bow.thrust.toFixed(3);stage.dataset.cabinLight=bow.cabinLight.toFixed(3);stage.dataset.guideState='standby';}
+ if(id==='fortress'||id==='gate'){const bow=renderBow(ctx,fortressLayer,gateLayer,id,p,skyLayer);stage.dataset.bowQuality='painted';stage.dataset.airLayers=id==='fortress'?'3':'0';stage.dataset.airDrift=id==='fortress'?highAirMotion(p).nearX.toFixed(2):'0';stage.dataset.bowWidth=String(fortressLayer.naturalWidth);stage.dataset.gateOpen=bow.open.toFixed(3);stage.dataset.bowZoom=bow.zoom.toFixed(3);stage.dataset.bowPressure=bow.pressure.toFixed(3);stage.dataset.bowThrust=bow.thrust.toFixed(3);stage.dataset.cabinLight=bow.cabinLight.toFixed(3);stage.dataset.guideState='standby';}
  if(id==='tunnel'){stage.dataset.guideState='red';for(const node of scene.querySelectorAll('.guide')){const n=Number(node.getAttribute('data-index'));node.setAttribute('opacity',String(.06+.94*lampLevel(n,p)));}attr('tunneldark','opacity',String(.76-.62*ease(p/.82)));stage.dataset.lamps=String(Array.from({length:11},(_,i)=>lampLevel(i,p)).filter(x=>x>.8).length);}
  if(id==='pilot'){pilot.style.transform='translateX('+(-1.5*e)+'%) scale('+(1+.055*e)+')';operator.style.transform='scale('+(1+.025*e)+')';}
  if(id==='throttle'){const q=ease((p-.12)/.58);transform('lever','rotate('+(12-26*q)+' 495 420)');attr('statuslamp','fill',p>.72?'#7cf2ac':'#ff4b36');stage.dataset.clearance=p>.72?'green':'red';stage.dataset.guideState=stage.dataset.clearance;}

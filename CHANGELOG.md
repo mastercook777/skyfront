@@ -1,3 +1,6 @@
+## v0.5.15 — Sortie P2.3 high-altitude atmosphere
+- Separate existing HD sky and original fortress holdout; three-depth atmospheric drift, textured foreground wisps across the hull, restrained hover. Preserve approved gate, propulsion, music anchors and game.
+
 ## v0.5.14 — Sortie P2.2 atmospheric bow and dark bay
 - Animated lift nozzles and localized cloud downwash; staged hydraulic gate movement, finite pressure vapor/dust, restrained vibration. Darken only the open cabin; maintain standby → sequential red guides → green clearance. Existing launch and timings unchanged.
 

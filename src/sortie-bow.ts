@@ -16,7 +16,7 @@ export function bowEffects(progress:number){
 }
 export function bowCamera(shot:'fortress'|'gate',progress:number){
  const p=clamp(progress),e=ease(p);
- return shot==='fortress'?{zoom:1.012+.105*e,cx:412+75*e,cy:232+7*e}:{zoom:1.018+.21*ease((p-.45)/.55),cx:412+68*e,cy:232+25*e};
+ return shot==='fortress'?{zoom:1.025+.095*e,cx:412+75*e+2.2*Math.sin(p*Math.PI),cy:232+7*e+2.6*Math.sin(p*Math.PI*2)}:{zoom:1.018+.21*ease((p-.45)/.55),cx:412+68*e,cy:232+25*e};
 }
 function path(c:CanvasRenderingContext2D,points:Point[]){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();}
 function crop(c:CanvasRenderingContext2D,img:HTMLImageElement,sx:number,sy:number,sw:number,sh:number,x:number,y:number,w:number,h:number){c.drawImage(img,sx*img.naturalWidth/W,sy*img.naturalHeight/H,sw*img.naturalWidth/W,sh*img.naturalHeight/H,x,y,w,h);}
@@ -82,6 +82,52 @@ function airWake(c:CanvasRenderingContext2D,img:HTMLImageElement,p:number){
  }
  c.restore();
 }
+// P2.3: separate sky motion from the rigid fortress. The hand-traced holdout
+// includes antennas and a narrow original-air margin so the approved silhouette
+// remains intact; no generative repaint or hull warping.
+const hull:Point[]=[[-5,232],[8,227],[55,211],[66,198],[80,180],[92,166],[101,154],[113,154],[115,139],[122,139],[126,159],[149,154],[152,139],[135,137],[137,130],[194,128],[231,120],[250,106],[256,88],[265,84],[265,73],[261,71],[261,53],[302,51],[302,35],[313,35],[315,52],[342,52],[342,77],[325,78],[324,95],[346,90],[357,84],[371,85],[382,68],[393,56],[388,47],[405,44],[407,31],[416,29],[420,6],[437,0],[485,0],[485,12],[496,7],[519,18],[528,34],[525,47],[555,52],[567,66],[565,85],[543,97],[566,102],[576,91],[576,61],[588,61],[588,101],[626,101],[634,87],[650,80],[666,86],[674,105],[719,117],[735,129],[819,132],[822,144],[767,153],[796,173],[813,197],[811,238],[794,257],[773,275],[747,289],[718,307],[691,326],[670,337],[651,360],[645,386],[625,399],[599,401],[578,423],[550,432],[526,430],[524,437],[461,440],[435,431],[414,430],[381,431],[361,407],[339,406],[313,402],[290,386],[271,381],[251,382],[218,383],[198,366],[185,365],[165,353],[145,350],[127,337],[112,333],[91,318],[70,312],[47,310],[25,299],[7,278],[-5,266]];
+let heldSource:HTMLImageElement|null=null,heldShip:HTMLCanvasElement|null=null;
+function shipHoldout(img:HTMLImageElement){
+ if(heldSource===img&&heldShip)return heldShip;
+ const out=document.createElement('canvas');out.width=img.naturalWidth;out.height=img.naturalHeight;
+ const c=out.getContext('2d')!;c.drawImage(img,0,0);c.globalCompositeOperation='destination-in';
+ c.setTransform(out.width/W,0,0,out.height/H,0,0);c.filter='blur(3px)';path(c,hull);c.fillStyle='#fff';c.fill();c.filter='none';
+ heldSource=img;heldShip=out;return out;
+}
+export function highAirMotion(progress:number){
+ const p=clamp(progress);
+ return {skyX:30-68*p,skyY:-11+7*p,midX:150-370*p,nearX:320-580*p,hover:2.2*Math.sin(p*Math.PI*1.6)};
+}
+// Cached irregular, anisotropic cloud texture. Broad soft lobes plus fine
+// filaments in the alpha channel; no repeating speed lines or flat white bars.
+let mist:HTMLCanvasElement|null=null;
+function mistTexture(){
+ if(mist)return mist;mist=document.createElement('canvas');mist.width=512;mist.height=128;const c=mist.getContext('2d')!;
+ const d=c.createImageData(512,128);const fract=(x:number)=>x-Math.floor(x);const rand=(x:number,y:number)=>fract(Math.sin(x*127.1+y*311.7)*43758.5453);
+ const noise=(x:number,y:number)=>{const ix=Math.floor(x),iy=Math.floor(y),u=ease(x-ix),v=ease(y-iy);return (rand(ix,iy)*(1-u)+rand(ix+1,iy)*u)*(1-v)+(rand(ix,iy+1)*(1-u)+rand(ix+1,iy+1)*u)*v;};
+ for(let y=0;y<128;y++)for(let x=0;x<512;x++){
+  const u=x/511,v=y/127,center=.5+.09*Math.sin(u*9)+.05*Math.sin(u*23),edge=Math.pow(Math.sin(Math.PI*u),1.15)*Math.exp(-Math.pow((v-center)/.21,2));
+  const n=.52*noise(x/75,y/22)+.30*noise(x/29,y/9)+.18*noise(x/11,y/3.5),f=.65+.35*Math.sin(y*.24+x*.035+noise(x/22,y/9)*5);
+  const i=(y*512+x)*4;d.data[i]=224;d.data[i+1]=240;d.data[i+2]=252;d.data[i+3]=Math.round(255*edge*Math.max(0,(n-.20)*2.2)*f);
+ }c.putImageData(d,0,0);return mist;
+}
+function highMist(c:CanvasRenderingContext2D,p:number,foreground:boolean){
+ const m=highAirMotion(p),tex=mistTexture();c.save();
+ const bands=foreground?[
+  {x:m.nearX+270,y:205,w:555,h:78,a:.77,r:-.12},
+  {x:m.nearX+75,y:318,w:530,h:105,a:.76,r:-.075},
+  {x:m.nearX+700,y:285,w:510,h:83,a:.65,r:-.13},
+  {x:m.nearX+435,y:116,w:390,h:56,a:.45,r:-.10}
+ ]:[
+  {x:m.midX+45,y:151,w:520,h:74,a:.48,r:-.08},
+  {x:m.midX+590,y:222,w:580,h:64,a:.48,r:-.07},
+  {x:m.midX+340,y:393,w:680,h:112,a:.52,r:-.08}
+ ];
+ for(const [i,b] of bands.entries()){c.save();c.translate(b.x,b.y+4*Math.sin(p*3+i));c.rotate(b.r);c.globalAlpha=b.a;c.drawImage(tex,-b.w/2,-b.h/2,b.w,b.h);c.restore();}c.restore();
+}
+function movingSky(c:CanvasRenderingContext2D,img:HTMLImageElement,p:number){
+ const m=highAirMotion(p);const w=W*1.22,h=H*1.22;c.drawImage(img,(W-w)/2+m.skyX,(H-h)/2+m.skyY,w,h);highMist(c,p,false);
+}
 function engine(c:CanvasRenderingContext2D,n:Nozzle,p:number,i:number){
  const phase=p*17+i*1.79,pulse=.83+.13*Math.sin(phase)+.04*Math.sin(phase*2.7),x=n.x,y=n.y+n.ry*.35;
  const length=n.length*pulse;
@@ -117,15 +163,22 @@ function gateVapor(c:CanvasRenderingContext2D,p:number){
   c.fillStyle='rgba(212,208,191,'+(.45*pressure*(1-age))+')';c.fillRect(x,y,.55+i%3*.26,.55+i%3*.20);
  }c.restore();
 }
-export function renderBow(c:CanvasRenderingContext2D,fortress:HTMLImageElement,gate:HTMLImageElement,shot:'fortress'|'gate',progress:number){
+export function renderBow(c:CanvasRenderingContext2D,fortress:HTMLImageElement,gate:HTMLImageElement,shot:'fortress'|'gate',progress:number,skyArt?:HTMLImageElement){
  const p=clamp(progress),cam=bowCamera(shot,p),fx=bowEffects(p),open=shot==='gate'?bowGateOpen(p):0,poly=shot==='gate'?close:wide;
  c.save();c.setTransform(c.canvas.width/W,0,0,c.canvas.height/H,0,0);c.clearRect(0,0,W,H);c.fillStyle='#1c518c';c.fillRect(0,0,W,H);
  const shake=shot==='gate'?fx.vibration:0,dx=Math.max(W-W*cam.zoom,Math.min(0,W/2-cam.cx*cam.zoom+shake*Math.sin(p*210))),dy=Math.max(H-H*cam.zoom,Math.min(0,H/2-cam.cy*cam.zoom+shake*Math.sin(p*247)));
  c.save();c.translate(dx,dy);c.scale(cam.zoom,cam.zoom);
- c.drawImage(shot==='gate'?gate:fortress,0,0,W,H);
+ if(shot==='fortress'&&skyArt){
+  movingSky(c,skyArt,p);
+  c.save();c.translate(0,highAirMotion(p).hover);c.drawImage(shipHoldout(fortress),0,0,W,H);
+ }else c.drawImage(shot==='gate'?gate:fortress,0,0,W,H);
  if(shot==='gate')cabin(c,gate,poly);
  gates(c,gate,poly,open);
- if(shot==='fortress'){airWake(c,fortress,p);nozzles.forEach((n,i)=>engine(c,n,p,i));}
+ if(shot==='fortress'){
+  // Retain existing registered lift jets. The new backdrop/foreground are independent.
+  airWake(c,skyArt??fortress,p);nozzles.forEach((n,i)=>engine(c,n,p,i));
+  if(skyArt){c.restore();highMist(c,p,true);}
+ }
  else{
   // Exterior amber service indicators are distinct from internal red/green guides.
   c.save();c.globalCompositeOperation='screen';const v=.065+.045*Math.sin(p*12);for(const q of [[305,266],[695,266]] as Point[])glow(c,q[0],q[1],24,'rgba(255,166,83,'+v+')');c.restore();
