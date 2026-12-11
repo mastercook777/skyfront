@@ -36,4 +36,4 @@ P3.4 candidate derivatives: `op/sortie/operator-rose-p3.4.webp` corrects visible
 P3.5 retires P3.4 full-head hair atlases from runtime after producer rejects crown motion. Existing master unchanged. Lossless 600px registered open/closed cels and small Operator free-lock patch only; pilot hair fixed. P3.4 rose cut-in accepted and preserved.
 
 
-P3.6 candidate independent hand-drawn hair-tip cels: `scripts/sortie-cast-motion.mjs` contains original registered vector drawings, three per character, composited over the unchanged P3.3 portrait master. Generated `op/title/{pilot,operator}-hair-drawn-p3.6.webp` lossless strips. No deformation or AI master claim. Await producer visual acceptance.
+P3.6 candidate independent hand-drawn hair-tip cels: `scripts/sortie-cast-motion.mjs` contains original registered vector drawings, five per character including independent in-betweens, composited over the unchanged P3.3 portrait master. Generated `op/title/{pilot,operator}-hair-drawn-p3.6.webp` lossless strips. No deformation or AI master claim. Await producer visual acceptance.

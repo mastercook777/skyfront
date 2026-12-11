@@ -5,8 +5,8 @@ export function titleHairCel(t:number,index:number){
  const age=Math.max(0,t-TITLE_ANCHOR);
  if(age<.7)return 0;
  const phase=(age-.7+index*.71)%3.6;
- const cuts=[.43,.69,1.05,1.31,2.06,2.39,2.71,3.05,3.6];
- const cels=[0,1,0,2,0,1,0,2,0];
+ const cuts=[.42,.53,.67,.78,.90,1.67,1.79,1.93,2.05,2.16,2.70,2.82,2.96,3.08,3.20,3.6];
+ const cels=[0,1,2,1,0,0,3,4,3,0,0,1,2,1,0,0];
  return cels[cuts.findIndex(c=>phase<c)]??0;
 }
 export function titleCastPose(t:number,index:number){

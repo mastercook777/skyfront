@@ -1,8 +1,8 @@
-# Current handoff — v0.5.68
+# Current handoff — v0.5.69
 Updated 2026-12-12. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Opening — active production
-P3.2 grouped Title composition, music-led menu and full Take 1 accepted in principle. Producer accepts P3.4 formation and rose cut-in; both locked. P3.5 hair motion rejected as too subtle. P3.6 original hand-drawn local vector tip cels for both portraits (3 independent exposures, no pixel warp); fixed crown/face/headset and staggered blinks. OP-only continuous curving rivers/roads and expanded natural landscape replace actual gameplay terrain, keep bridge anchors, facilities, raid choreography and music cues. No gameplay map or balance change. CI/Pages and visual acceptance pending.
+P3.2 grouped Title composition, music-led menu and full Take 1 accepted in principle. Producer accepts P3.4 formation and rose cut-in; both locked. P3.5 hair motion rejected as too subtle. P3.6 original hand-drawn local vector tip cels for both portraits (5 independent exposures including drawn in-betweens, registered stationary-root fade, no pixel warp); fixed crown/face/headset and staggered blinks. OP-only continuous curving rivers/roads and expanded natural landscape replace actual gameplay terrain, keep bridge anchors, facilities, raid choreography and music cues. No gameplay map or balance change. CI/Pages and visual acceptance pending.
 
 ## HUD / source art
 C-Lite P9: producer confirms P8 iPhone clipping fix (14/14 HUD browser passes); requests remove duplicate upper-left HP and form text. World hero health remains unchanged and authoritative. Live card now permanent enlarged mech portrait, prominent level and full-width bounded EXP with real fraction/MAX; preserve upgrade/build actions, footprint width, other HUD, Playground and isolated Studio. Update responsive bounds regressions and check actual overhead HP. CI/Pages and phone visual review pending.
