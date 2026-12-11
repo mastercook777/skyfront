@@ -18,7 +18,7 @@ export function createHeroHealth(node:HTMLElement,enemy=false){
  const chip=track.querySelector<HTMLElement>('.heroHealthDamage')!;let last='',lastFraction=1,lastMax=0,shown=false;
  return (camera:T.Camera,p:{x:number;y:number;z:number},form:number,w:number,h:number,hp:number,max:number,level:number,active:boolean)=>{
   const s=heroHealthState(hp,max),a=heroHealthPosition(camera,p,form,w,h);node.hidden=!active||!s.alive||!a.visible;if(node.hidden){shown=false;return;}
-  if(!shown||max!==lastMax||s.fraction>lastFraction){chip.style.transition='none';chip.style.transform='scaleX('+s.fraction+')';}else if(s.fraction<lastFraction){chip.style.transition='none';chip.style.transform='scaleX('+lastFraction+')';void chip.offsetWidth;chip.style.transition='transform .30s ease-out .10s';chip.style.transform='scaleX('+s.fraction+')';}shown=true;lastMax=max;lastFraction=s.fraction;
+  if(!shown||max!==lastMax||s.fraction>lastFraction){chip.style.transition='none';chip.style.transform='scaleX('+s.fraction+')';}else if(s.fraction<lastFraction){chip.style.transition='transform .30s ease-out .10s';chip.style.transform='scaleX('+s.fraction+')';}shown=true;lastMax=max;lastFraction=s.fraction;
   node.style.transform='translate3d('+a.x.toFixed(1)+'px,'+a.y.toFixed(1)+'px,0) translate(-50%,-100%)';
   fill.style.transform='scaleX('+s.fraction.toFixed(4)+')';node.dataset.low=String(s.low);
   const key=Math.ceil(hp)+'/'+max+'/'+level;if(key!==last){last=key;badge.textContent=String(level);track.setAttribute('aria-valuemax',String(max));track.setAttribute('aria-valuenow',String(Math.ceil(hp)));node.title=(enemy?'Rival':'Vanguard')+' · '+Math.ceil(hp)+' / '+max;}

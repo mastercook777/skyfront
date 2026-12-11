@@ -50,3 +50,5 @@ P7 v0.5.44: compact HUD removes ornamental slashes and corner mark, improves rea
 P8 v0.5.45: actual iPhone hero-card clipping feedback. Use header portrait/level/form and separate full-width HP/EXP rows; compact real fractions (MAX at level cap), individually clipped segments within padded unskewed tracks. Remove legacy generated level/HP and hidden XP CSS. Bounds tests include text Range and all segments at short landscape/rotated sizes; no other HUD or input change.
 
 P9: producer accepts P8 bounds, removes redundant corner HP and form labels. World overhead HP is authoritative in match; hero corner owns stable mech portrait, larger level and bounded full-width EXP; retain upgrade/build controls. Playground telemetry unchanged.
+
+Battle frame pacing v0.5.50: bulk army/frontline HUD at 20 Hz; action controls, camera, lock and world health tracking remain per-frame. Read viewport dimensions once per frame; skip hidden LAB counters and synchronous health-trail layout flush. FPS tooltip exposes worst frame interval, not GPU time. Physical-device validation pending.

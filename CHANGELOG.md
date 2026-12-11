@@ -1,4 +1,8 @@
 ## v0.5.49 — Sortie P2.24 aerial rhythm trial
+
+## v0.5.50 — Battle frame pacing first pass
+- Cache static integer landing footprints with city collision revision invalidation; retain exact continuous anchor and nearest legal fallback.
+- Sample slower army/frontline HUD at 20 Hz, skip closed LAB counters, reuse viewport dimensions, remove synchronous health-trail layout flush; keep actions and world anchors frame-rate responsive. Expose worst frame interval in FPS tooltip. No combat balance or OP changes.
 - Producer requests a longer aerial climax and trial Title at 36.43721 (two bars later, provisional). Four enemies already present under ascent cloud cover. Longer lock/release cut-ins, 32 extended missile trajectories, close release, wide fan, moving missile tracking, enemy impact and surge cameras. Keep all ground/launch anchors, exact Take 1, previous 33.04402 cue and live HUD. Title hold shifted intact to 39.83040.
 
 ## v0.5.48 — C-Lite P9 hero identity and progression

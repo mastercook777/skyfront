@@ -111,9 +111,17 @@ export function routeStep(nav:Navigator,x:number,z:number,goal:Point,speedStep:n
 }
 // Resolve an occupied flight anchor to a nearby clear landing footprint.
 export const canLand=(a:number,b:number)=>walkable(a,b)&&walkable(a+.55,b)&&walkable(a-.55,b)&&walkable(a,b+.55)&&walkable(a,b-.55);
+// Integer fallback footprints are static until the city collision revision changes.
+const landingCells=new Uint8Array(N);let landingRevision=-1;
+function cachedLandingCell(x:number,z:number){
+ if(x< -LIMIT_X||x>LIMIT_X||z< -LIMIT_Z||z>LIMIT_Z)return false;
+ if(landingRevision!==navRevision){landingCells.fill(0);landingRevision=navRevision;}
+ const i=idx(x,z);if(!landingCells[i])landingCells[i]=canLand(x,z)?1:2;
+ return landingCells[i]===1;
+}
 export function landingPoint(x:number,z:number):Point|null{
  if(canLand(x,z))return {x,z};
  let best:Point|null=null,d=Infinity;
- for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){const a=Math.round(x)+i,b=Math.round(z)+j,dd=(a-x)**2+(b-z)**2;if(dd<d&&canLand(a,b)){best={x:a,z:b};d=dd;}}
+ for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){const a=Math.round(x)+i,b=Math.round(z)+j,dd=(a-x)**2+(b-z)**2;if(dd<d&&cachedLandingCell(a,b)){best={x:a,z:b};d=dd;}}
  return best;
 }

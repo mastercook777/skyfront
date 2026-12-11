@@ -1,6 +1,7 @@
 import {describe,it,expect} from 'vitest';
 import * as T from 'three';
-import {walkable,LANES,navigator,waypoint,routeStep,landingPoint} from './map';
+import {walkable,LANES,navigator,waypoint,routeStep,landingPoint,canLand,setCitySolid} from './map';
+import {citySites} from './city-layout';
 import {Army,deck} from './army';
 import {Combat} from './combat';
 import {Rival} from './rival';
@@ -45,5 +46,13 @@ describe('rival transformation commitment',()=>{
  it('urgent recovery completes the current transition before takeoff',()=>{
   const {r,step}=setup();step();r.hp=10;step();expect(r.ground).toBe(true);expect(r.form).toBeGreaterThan(.05);
   for(let i=0;i<35;i++)step();expect(r.state).toBe('RECOVER');expect(r.ground).toBe(false);expect(r.form).toBe(0);
+ });
+});
+
+ describe('landing footprint cache',()=>{
+ it('matches the original nearest-footprint search as a moving anchor crosses blocked terrain and city geometry changes',()=>{
+  function reference(x:number,z:number){if(canLand(x,z))return {x,z};let best:{x:number;z:number}|null=null,d=Infinity;for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){const a=Math.round(x)+i,b=Math.round(z)+j,dd=(a-x)**2+(b-z)**2;if(dd<d&&canLand(a,b)){best={x:a,z:b};d=dd;}}return best;}
+  const site=citySites[3];const check=()=>{for(const [x,z] of [[0,0],[12,5],[60,39],[site.x,site.z],[site.x+site.w/2,site.z]])for(let i=0;i<8;i++){const a=x+i*.11,b=z-i*.08;expect(landingPoint(a,b)).toEqual(reference(a,b));}};
+  try{check();setCitySolid(site,false);check();}finally{setCitySolid(site,true);}check();
  });
 });
