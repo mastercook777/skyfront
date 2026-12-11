@@ -1,3 +1,6 @@
+## v0.5.40 — Sortie P2.21 cinematic cleave
+- Replace flat slash ring with a fast three-layer tapered crescent, 60 instanced angular armor shards and 96 ballistic sparks, detached vehicle turrets, sequential warm impact blooms, layered smoke/dust, localized flash/light and a brief camera impulse. All driven by the locked song time, no post-hit walk or new cuts; preserve ascent, game/HUD and current Title anchor.
+
 ## v0.5.39 — Sortie P2.20 sustained cloud ascent
 - Transfer two beats from salvo buildup to climb (2.121s), cloud crossing at 26.26065 and first salvo at 27.10931. Track the ascending hero, use organic volumetric-looking cloud sprites and ascent plume, map exact hero-relative ground camera/aircraft pitch into sky coordinates, and continue same layered sky and pose into salvo. Protect earlier actions, soundtrack, callback/title anchors and live HUD.
 

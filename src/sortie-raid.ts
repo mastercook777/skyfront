@@ -56,7 +56,7 @@ export function raidCamera(id:RaidShot,p:number){
  if(id==='ground')return blend(local,finish,ease(p));
  return blend(finish,climb,ease(p/.43));
 }
-export function raidImpact(t:number,i:number){const age=t-RAID_HIT-i*.025;return {age,destroyed:age>=0,visible:age<.23,burst:age>=0&&age<.58?Math.sin(Math.PI*clamp(age/.58)):0};}
+export function raidImpact(t:number,i:number){const age=t-RAID_HIT-(2-i)*.025;return {age,destroyed:age>=0,visible:age<.23,burst:age>=0&&age<.58?Math.sin(Math.PI*clamp(age/.58)):0};}
 
 // The ground flight direction (+X) maps into sky coordinates (+Z). At the
 // cloud crossing copy the camera's exact hero-relative frame, not a new shot.
