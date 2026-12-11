@@ -33,9 +33,11 @@ export function polishedFlight(id:AnimaticShot){return id==='formation'||id==='d
 export function flightComposition(id:AnimaticShot,p:number){
  const q=animaticPose(id,p),settle=id==='callback'?ease(p):id==='title'?1:0;
  const establish=id==='formation'?ease(p):id==='descent'?1:0;
- // Callback endpoint and Title start are identical. Flight stays well above
- // the portraits and menu, not buried under the interface.
- return {distance:mix(38,49,settle)-3*establish,side:mix(-17,-8,settle)+3*establish,height:mix(12,13.5,settle),lookY:mix(5,1.6,settle),fov:mix(43,41,settle),settle,wind:.23+.65*q.surge+.42*q.dive+(id==='ascent'?.30*Math.sin(Math.PI*p):0),join:q.join};
+ // Callback endpoint and Title start are identical. Only after the handoff,
+ // truck the camera and look target together to make room for the grouped cast.
+ // Aircraft world positions, formation lanes and all previous shots stay fixed.
+ const titleTruck=id==='title'?ease(p/.58):0;
+ return {distance:mix(38,49,settle)-3*establish+4*titleTruck,side:mix(-17,-8,settle)+3*establish+13.2*titleTruck,lookX:13.2*titleTruck,height:mix(12,13.5,settle),lookY:mix(5,1.6,settle)-2.5*titleTruck,fov:mix(43,41,settle),settle,wind:.23+.65*q.surge+.42*q.dive+(id==='ascent'?.30*Math.sin(Math.PI*p):0),join:q.join};
 }
 export class FlightAtmosphere{
  private readonly far=sheet(19);

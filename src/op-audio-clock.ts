@@ -3,18 +3,19 @@ import {OP_DURATION,audioOffsetForDuration} from './op-timeline';
  * AudioContext's hardware clock drives the animation; never stream/seek an MP3
  * during playback. A new one-shot source is created for every seek or replay. */
 export class PreviewAudio{
- constructor(private readonly duration=OP_DURATION,private readonly offsetForDuration:(duration:number)=>number|null=audioOffsetForDuration){}
+ constructor(private readonly duration=OP_DURATION,private readonly offsetForDuration:(duration:number)=>number|null=audioOffsetForDuration,private readonly preserveTail=false){}
  private ctx:AudioContext|null=null;
  private buffer:AudioBuffer|null=null;
  private source:AudioBufferSourceNode|null=null;
  private startTime=0;
  private position=0;
  private getContext(){if(this.ctx)return this.ctx;const C=window.AudioContext??(window as Window&{webkitAudioContext?:typeof AudioContext}).webkitAudioContext;if(!C)throw new Error('Web Audio unavailable');return this.ctx=new C();}
- async decode(blob:Blob,validateDuration?:(duration:number)=>boolean):Promise<AudioBuffer>{const ctx=this.getContext();const full=await ctx.decodeAudioData(await blob.arrayBuffer());if(validateDuration&&!validateDuration(full.duration))throw new Error('Unexpected official soundtrack duration.');const offset=this.offsetForDuration(full.duration);if(offset===null)throw new Error('Expected the full Take 1 or the matching preview cut.');const start=Math.round(offset*full.sampleRate),length=Math.round(this.duration*full.sampleRate);const trimmed=ctx.createBuffer(full.numberOfChannels,length,full.sampleRate);for(let i=0;i<full.numberOfChannels;i++){const samples=full.getChannelData(i).subarray(start,Math.min(full.length,start+length));trimmed.copyToChannel(samples,i);}return trimmed;}
+ async decode(blob:Blob,validateDuration?:(duration:number)=>boolean):Promise<AudioBuffer>{const ctx=this.getContext();const full=await ctx.decodeAudioData(await blob.arrayBuffer());if(validateDuration&&!validateDuration(full.duration))throw new Error('Unexpected official soundtrack duration.');const offset=this.offsetForDuration(full.duration);if(offset===null)throw new Error('Expected the full Take 1 or the matching preview cut.');if(this.preserveTail&&offset===0&&full.duration>=this.duration)return full;const start=Math.round(offset*full.sampleRate),length=Math.round(this.duration*full.sampleRate);const trimmed=ctx.createBuffer(full.numberOfChannels,length,full.sampleRate);for(let i=0;i<full.numberOfChannels;i++){const samples=full.getChannelData(i).subarray(start,Math.min(full.length,start+length));trimmed.copyToChannel(samples,i);}return trimmed;}
  use(buffer:AudioBuffer|null){this.stop();this.buffer=buffer;this.position=0;}
  async resume(){const ctx=this.getContext();if(ctx.state!=='running')await ctx.resume();if(ctx.state!=='running')throw new Error('Audio not running');}
- playAt(offset:number){this.stop();if(!this.buffer||!this.ctx)throw new Error('No decoded audio');const at=Math.max(0,Math.min(this.duration,offset));this.position=at;if(at>=this.duration-.001)return;const node=this.ctx.createBufferSource();node.buffer=this.buffer;node.connect(this.ctx.destination);this.startTime=this.ctx.currentTime;this.source=node;node.start(0,at);}
- get time(){return Math.min(this.duration,this.position+(this.source&&this.ctx?Math.max(0,this.ctx.currentTime-this.startTime):0));}
+ playAt(offset:number){this.stop();if(!this.buffer||!this.ctx)throw new Error('No decoded audio');const at=Math.max(0,Math.min(this.end,offset));this.position=at;if(at>=this.end-.001)return;const node=this.ctx.createBufferSource();node.buffer=this.buffer;node.connect(this.ctx.destination);this.startTime=this.ctx.currentTime;this.source=node;node.start(0,at);}
+ get end(){return this.buffer?.duration??this.duration;}
+ get time(){return Math.min(this.end,this.position+(this.source&&this.ctx?Math.max(0,this.ctx.currentTime-this.startTime):0));}
  get running(){return this.ctx?.state==='running';}
  stop(){this.position=this.time;if(this.source){try{this.source.stop();}catch{/* stopped */}this.source.disconnect();this.source=null;}}
 }

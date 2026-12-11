@@ -111,6 +111,20 @@ export function animaticPose(id:AnimaticShot,progress:number){
  const form=id==='ground'?ease(p/.42):id==='ascent'?1-ease((p-.06)/.46):0;
  return {veil,join,pull,dive,climb,surge,painted,form,title:id==='title'?1:0};
 }
-export function titleReveal(t:number){
- return {logo:ease((t-TITLE_ANCHOR)/.34),pilot:ease((t-TITLE_ANCHOR-.84848)/.62),operator:ease((t-TITLE_ANCHOR-1.69673)/.5),menu:[2.12090,2.54475,2.96908].map(offset=>ease((t-TITLE_ANCHOR-offset)/.32))};
+// Quarter-note candidates extrapolated from the measured grid. Snap only to a
+// strong nearby decoded PCM transient; never alter earlier locked music anchors.
+export const TITLE_MENU_CUES=[2.12090,2.54475,2.96908].map(offset=>TITLE_ANCHOR+offset);
+export function titleMenuOnsets(samples:Float32Array,rate:number){
+ if(!Number.isFinite(rate)||rate<1000)return [...TITLE_MENU_CUES];
+ const frame=.008,window=.080;
+ return TITLE_MENU_CUES.map(cue=>{
+  if(samples.length<(cue+window+.024)*rate)return cue;
+  const energy=(t:number)=>{let sum=0,n=0;const start=Math.max(2,Math.round(t*rate)),end=Math.min(samples.length,start+Math.round(frame*rate));for(let i=start;i<end;i+=2){const s=samples[i],d=s-samples[i-2];sum+=s*s+.65*d*d;n++;}return Math.sqrt(sum/Math.max(1,n));};
+  let best=cue,peak=0,mean=0,count=0;
+  for(let k=-10;k<=10;k++){const t=cue+k*frame;const before=(energy(t-frame)+energy(t-2*frame))*.5,after=energy(t);const rise=Math.max(0,after-before);mean+=rise;count++;if(rise>peak){peak=rise;best=t;}}
+  return peak>Math.max(.008,mean/count*2.2)?best:cue;
+ });
+}
+export function titleReveal(t:number,cues:readonly number[]=TITLE_MENU_CUES){
+ return {logo:ease((t-TITLE_ANCHOR)/.34),pilot:ease((t-TITLE_ANCHOR-.84848)/.62),operator:ease((t-TITLE_ANCHOR-1.69673)/.5),menu:cues.map(cue=>ease((t-cue)/.20)),menuHit:cues.map(cue=>t<cue?0:Math.exp(-(t-cue)/.095))};
 }

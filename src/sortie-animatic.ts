@@ -111,7 +111,7 @@ export class SortieAnimatic{
   if(polish&&!attack&&!climb){
    this.camera.fov=compose.fov+q.dive*5+q.surge*3;
    this.camera.position.set(compose.side+q.surge*3,h+compose.height+4*q.dive,this.plane.position.z-compose.distance-6*q.surge);
-   this.camera.lookAt(0,h-5+compose.lookY-4*q.dive,this.plane.position.z+4);
+   this.camera.lookAt(compose.lookX,h-5+compose.lookY-4*q.dive,this.plane.position.z+4);
   }
   if(climb){this.camera.fov=climb.fov;this.camera.position.set(climb.x+climb.side,climb.y+climb.height,climb.z+climb.back);this.camera.lookAt(climb.x+climb.lookX,climb.y+climb.lookY,climb.z+climb.lookZ);}
   if(attack){const c=salvoCamera(t);this.camera.fov=c.fov;this.camera.position.set(c.x,c.y,c.z);this.camera.lookAt(c.tx,c.ty,c.tz);}
