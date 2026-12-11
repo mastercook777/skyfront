@@ -1,0 +1,97 @@
+/* C-Lite P5: match thumb fan and complete existing game-screen visual system.
+   No new controls, simulation rules, touch handlers, or opening/title changes. */
+#app{--cl-shell:#151f29;--cl-surface:#24313e;--cl-edge:#8d9daa;--cl-text:#eef2f7;--cl-sub:#b6c4d0;--cl-accent:#42b4ef;--cl-gold:#ffbb63;--cl-frame:linear-gradient(145deg,#303e4b,#17212b 38%,#1b2732);--cl-chamfer:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+/* Right-hand fan: largest missile at thumb rest, transform above, logistics to left,
+   optional utility outside the arc. Reserve the widest footprint in the centered deck. */
+.touch-layout:not(.practice){--fan-main:78px;--fan-shift:58px;--fan-log:54px;--fan-extra:44px;--fan-width:190px;--fan-height:158px;--fan-shift-r:9px;--fan-shift-b:90px;--fan-load-r:78px;--fan-load-b:76px;--fan-drop-r:94px;--fan-drop-b:10px;--fan-extra-r:144px;--fan-extra-b:65px;--action-width:var(--fan-width)}
+.touch-layout:not(.practice) .actions{display:block;width:var(--fan-width);height:var(--fan-height);max-width:none;right:calc(var(--right) + 9px);bottom:calc(var(--bottom) + 16px);pointer-events:none}
+.touch-layout:not(.practice) .actions button{position:absolute;inset:auto;grid-column:auto;grid-row:auto;margin:0;display:grid;place-items:center;grid-template-rows:1fr;pointer-events:auto;padding:4px}
+.touch-layout:not(.practice) .actions #missile{width:var(--fan-main);height:var(--fan-main);right:0;bottom:0}
+.touch-layout:not(.practice) .actions #transform{width:var(--fan-shift);height:var(--fan-shift);right:var(--fan-shift-r);bottom:var(--fan-shift-b)}
+.touch-layout:not(.practice) .actions #load{width:var(--fan-log);height:var(--fan-log);right:var(--fan-load-r);bottom:var(--fan-load-b)}
+.touch-layout:not(.practice) .actions #drop{width:var(--fan-log);height:var(--fan-log);right:var(--fan-drop-r);bottom:var(--fan-drop-b)}
+.touch-layout:not(.practice) .actions #skill{width:var(--fan-extra);height:var(--fan-extra);right:var(--fan-extra-r);bottom:var(--fan-extra-b)}
+.touch-layout:not(.practice) .actions button[hidden]{display:none!important}
+.touch-layout:not(.practice) .actions button .hudIcon,.touch-layout:not(.practice) .actions #skillIcon,.touch-layout:not(.practice) .actions #skillIcon .hudIcon{width:76%;height:76%;max-width:none;max-height:none;pointer-events:none}
+.touch-layout:not(.practice) .actions #skillIcon .hudIcon{width:100%;height:100%}
+.touch-layout:not(.practice) .actions #missile .hudIcon{width:78%;height:78%}
+.touch-layout:not(.practice) .actions #load .hudIcon,.touch-layout:not(.practice) .actions #drop .hudIcon{width:72%;height:72%;margin-top:-3px}
+.touch-layout:not(.practice) .actions #missile::before{inset:4px}
+.touch-layout:not(.practice) .actions button[data-state=cooling] .mobileBadge{font-size:18px}
+.touch-layout:not(.practice) .actions #missile[data-state=cooling] .mobileBadge{font-size:24px}
+.touch-layout:not(.practice) .actions .cargoPips{bottom:5px}
+.touch-layout:not(.practice) #armyHud{--army-side:max(calc(var(--left) + var(--thumb-inset) + var(--rail) + 9px),calc(var(--right) + var(--fan-width) + 17px))}
+@container game-surface (max-width:720px) or (max-height:320px){.touch-layout:not(.practice){--fan-main:66px;--fan-shift:50px;--fan-log:46px;--fan-extra:44px;--fan-width:164px;--fan-height:135px;--fan-shift-r:5px;--fan-shift-b:77px;--fan-load-r:66px;--fan-load-b:66px;--fan-drop-r:80px;--fan-drop-b:8px;--fan-extra-r:120px;--fan-extra-b:56px}.touch-layout:not(.practice) .actions{right:calc(var(--right) + 6px);bottom:calc(var(--bottom) + 10px)}}
+@container game-surface (max-width:540px){.touch-layout:not(.practice){--fan-main:58px;--fan-shift:46px;--fan-log:44px;--fan-extra:44px;--fan-width:150px;--fan-height:121px;--fan-shift-r:4px;--fan-shift-b:68px;--fan-load-r:60px;--fan-load-b:58px;--fan-drop-r:69px;--fan-drop-b:5px;--fan-extra-r:106px;--fan-extra-b:56px}.touch-layout:not(.practice) #armyHud{width:min(250px,calc(100% - var(--safe-l) - var(--safe-r) - 16px));bottom:calc(var(--bottom) + 127px)}}
+/* The screenshot-approved combat rail is unchanged. Extend its neutral steel grammar
+   to existing screens instead of adding full-screen decorative borders. */
+#app :is(.deckShell,#heroChoices,#panel,.resultCard,.updateCard){background:var(--cl-frame);color:var(--cl-text);border:1px solid var(--cl-edge);border-radius:0;box-shadow:inset 0 2px #b9c5d35c,0 9px 28px #070d1599}
+#app :is(.deckHead,.deckFoot,.choiceHead,.panelHead,.resultHeader){position:relative;background:linear-gradient(100deg,#394957,#1a2631 75%);color:var(--cl-text);border-bottom:1px solid #93a1ad70}
+#app :is(.deckHead,.choiceHead,.panelHead,.resultHeader)::before{content:'';display:block;width:26px;height:4px;position:absolute;top:0;left:0;background:repeating-linear-gradient(120deg,transparent 0 3px,#65bff2 3px 6px,transparent 6px 9px);pointer-events:none}
+#app :is(.deckHead h2,.panelHead h2,#matchResult,.updateCard h2){font-style:italic;font-weight:900;letter-spacing:.025em;color:#f1f4f7}
+#app :is(.deckHead small,.deckFoot span,.panelHead small,.resultHeader small,.updateCard small){color:var(--cl-sub);letter-spacing:.08em;font-weight:700}
+#app :is(.deckFoot,.resultActions){border-top:1px solid #8d9daa80}
+#app #deckDialog,#app #matchEnd,#app #updateNotice{background:#0a111adf}
+#app #deckBody .deckIntro,#app .deckOptions label,#app .updateCard p{color:var(--cl-sub)}
+#app #deckSlots>span{min-height:44px;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:0;background:#121a23;color:#82909e;border-color:#657480}
+#app #deckSlots>span.filled{border:1px solid #a3b5c4;background:linear-gradient(130deg,#344858,#18232d);box-shadow:inset 0 -2px #83cfb1;color:#f1f4f7}
+#app #deckSlots .hudIcon{width:32px;height:29px;flex:none}
+#app #deckSlots b{font-style:italic;font-size:10px}
+#app #deckChoices .deckUnit{position:relative;grid-template-columns:52px minmax(0,1fr);min-height:76px;border-radius:0;clip-path:var(--cl-chamfer);background:linear-gradient(135deg,#344452,#151e28 55%);border:1px solid #81919e;box-shadow:inset 0 2px #a7b5c344;padding:6px}
+#app #deckChoices .deckUnit .hudIcon{width:52px;height:48px}
+#app #deckChoices .deckUnit strong{font-size:11px;color:#f1f4f7}
+#app #deckChoices .deckUnit small,#app #deckChoices .deckDesc{color:#b6c4d0}
+#app #deckChoices .deckUnit[aria-pressed=true]{border-color:#b6c7d3;background:linear-gradient(135deg,#40596a,#1a2b37 60%);box-shadow:inset 0 -3px #83cfb1,inset 0 2px #a6c2d6}
+#app #deckChoices .deckUnit:disabled{opacity:.48}
+#app #deckCount{color:#8bd0f7}
+#app :is(#deckLaunch,#replay,#updateNow,#resultUpdate,#labStart,#startBattle){background:linear-gradient(110deg,#386889,#203e55);border:1px solid #a5c9e0;color:#fff;font-weight:850;box-shadow:inset 0 2px #b8d8eb44}
+#app :is(#deckCancel,#closeChoices,#close,#changeDeck,#returnPractice,#updateLater,#armyDetails,#topTools button:not(#startBattle),#heroHud #heroBuild){background:linear-gradient(135deg,#374654,#19242e);border:1px solid #8b9aa8;color:var(--cl-text);border-radius:0}
+#app :is(#deckLaunch,#replay,#updateNow,#resultUpdate,#labStart,#startBattle,#deckCancel,#closeChoices,#close,#changeDeck,#returnPractice,#updateLater){border-radius:0;clip-path:var(--cl-chamfer)}
+#app :is(#deckLaunch,#replay,#updateNow,#resultUpdate,#labStart,#startBattle):disabled{opacity:.48}
+#app :is(#deckBody,#panel,#heroChoices,.resultBody){scrollbar-color:#8597a6 #19242f;scrollbar-width:thin}
+#app :is(.deckOptions,#panel) select{border:1px solid #8393a2;background:#151f29;color:#ecf2f6;border-radius:0}
+#app #deckWarning{color:#ffc885}
+#app #heroChoices{padding:7px}
+#app .choiceHead{padding:4px 7px;margin-bottom:6px}
+#app #heroChoices .heroCard{background:linear-gradient(145deg,#344451,#17212b 58%);border:1px solid #92a1ad;border-top:3px solid var(--accent);border-radius:0;clip-path:var(--cl-chamfer);color:#edf2f6;box-shadow:inset 0 -2px #465564}
+#app #heroChoices .abilityArt{background:radial-gradient(ellipse at 50% 46%,#53687977,transparent 70%),#101922;border-radius:0;border-bottom:1px solid #8d9daa55}
+#app #heroChoices .abilityArt b{font-style:italic;font-weight:900}
+#app #heroChoices .abilityArt svg{filter:drop-shadow(0 1px 1px #0009)}
+#app #heroChoices .abilityDesc,#app #heroChoices .abilityLabel{color:#c0ccd7}
+#app #heroChoices .heroCard strong{font-weight:800}
+#app #heroHud.upgradeReady #upgrade{background:linear-gradient(135deg,#88612e,#4b3621);border:1px solid #eac18a;border-radius:0;color:#fff2d0}
+#app #matchEnd .resultCard{border-top:3px solid #a8b9c7}
+#app #matchEnd[data-outcome=win] .resultCard{border-top-color:#42b4ef}
+#app #matchEnd[data-outcome=loss] .resultCard{border-top-color:#f3a04b}
+#app #matchResult{font-size:clamp(22px,4cqh,36px);letter-spacing:.08em}
+#app #matchEnd[data-outcome=win] #matchResult{color:#8cd5ff}
+#app #matchEnd[data-outcome=loss] #matchResult{color:#ffc180}
+#app #matchSummary{color:#d0dbe3}
+#app :is(#matchOverview,#matchStats)>div{background:linear-gradient(155deg,#2c3b48,#151f29);border:1px solid #70818e;border-radius:0;box-shadow:inset 0 2px #a0b2c33a}
+#app :is(#matchOverview,#matchStats) b{font-style:italic;font-weight:900;color:#edf2f7}
+#app :is(#matchOverview,#matchStats,#matchDecks,#matchBuild) small{color:#becbd6}
+#app #matchDecks>div{background:#1c2934;border-left:2px solid #42b4ef;align-items:center}
+#app #matchDecks>div[data-side=orange]{border-left-color:#f3a04b}
+#app .resultUnitStrip{display:flex;justify-content:flex-end;gap:5px;min-width:0}
+#app .resultUnit{display:grid;justify-items:center;min-width:0;gap:1px;padding:1px 3px;background:#111a23;border:1px solid #617382}
+#app .resultUnit .hudIcon{width:30px;height:24px}
+#app .resultUnit b{font-size:8px;font-style:italic}
+#app #resultDetails,#app #matchBuild span{border-radius:0;border-color:#82929e}
+#app #resultDetails summary{background:#263644;color:#dbe6ee}
+#app #panel .labGroup{background:#18242e;border:1px solid #728493;border-radius:0}
+#app #panel .labGroup>summary{color:#e3edf5;background:linear-gradient(100deg,#2e3e4b,#1c2833)}
+#app #panel .labGroup>summary small,#app #panel p{color:#b6c4d0}
+#app #panel .labGroup[open]>summary{border-bottom:1px solid #8d9daa;background:#324353}
+#app #panel .labGroupBody{background:#17212b}
+#app #panel button:not(#labStart):not(#close){background:linear-gradient(135deg,#304150,#1c2934);border:1px solid #8495a4;border-radius:0;color:#e8eff5}
+#app #panel input[type=checkbox],#app #panel input[type=range]{accent-color:#69bde9}
+#app :is(#battleAlert,#warToast,#upgradeToast,#respawnHud,#serviceFeedback){border-radius:0;clip-path:var(--cl-chamfer);background:#192630ee;border:1px solid #aab8c3;box-shadow:inset 0 2px #b6c4d34a;color:#ecf2f7}
+#app #battleAlert{border-left:3px solid #f3a04b;color:#ffe2bf}
+#app #battleAlert[data-kind=good],#app #serviceFeedback{border-left:3px solid #83cfb1;color:#c8f0dd}
+#app #upgradeToast,#app #warToast,#app #respawnHud{border-left:3px solid #ffbb63;color:#ffe2b9}
+#app #practiceHud,#app .telemetry,#app .objective,#app .hint{background:#17232dde;border-color:#92a2b0;color:#eef3f7}
+#app .top{border-color:#7c8d9a}
+#app .practice .actions button{background:#1b2b38!important;border-color:#9baab7!important}
+#app .practice .actions button[data-state=active]{border-color:#ffbb63!important}
+#app :is(button,select,input,summary):focus-visible{outline:2px solid #c5e6ff;outline-offset:2px}
+@container game-surface (max-height:340px){#app #deckChoices .deckUnit{min-height:52px;grid-template-columns:40px minmax(0,1fr);padding:4px}#app #deckChoices .deckUnit .hudIcon{width:40px;height:36px}#app #deckSlots>span{min-height:34px}#app #deckSlots .hudIcon{width:26px;height:23px}}

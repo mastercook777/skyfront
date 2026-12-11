@@ -1,3 +1,6 @@
+## v0.5.38 — C-Lite P5 MOBA thumb fan and complete UI rollout
+- Enlarge and stagger mobile combat buttons by priority, reserve deck clearance, adapt compact landscape and virtual rotation. Extend approved C-Lite visual language to existing deck, upgrades/build, result, settings, update, practice and battle notices; illustrate actual deck slots and result compositions. Preserve approved battle HUD and game/OP logic. Add browser layout and screen regression.
+
 ## v0.5.37 — Sortie P2.19 direct powered ascent
 - Remove the post-cleave walk, retain hit downbeat, transfer one beat (~0.424s) to climb. Preserve landing, airdrop support, missile/Title cues and concurrent live C-Lite HUD work.
 
