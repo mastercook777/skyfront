@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {createAircraft} from './vehicle';
+import {bridgeDeckGeometry} from './bridge-art';
 import {militaryMaterial,peripheralGeometry} from './render-style';
 import {HQ_ASSAULT_RADIUS} from './warfield-layout';
 import {dressWarfield} from './warfield';
@@ -119,16 +120,16 @@ export function world(scene:T.Scene){
  }
  scene.add(roadSurface(paving,[materials.metal]));
  const bridgeParts:T.Mesh[]=[];
+ const bridgeSurface=mat(0xffffff);bridgeSurface.vertexColors=true;
+ const bridgeColors=[materials.metal.color,bridgeDeck.color,materials.dark.color,bridgePaint.color];
  for(const [index,z] of LANES.entries()){
    for(const x of CHANNELS){
-    bridgeParts.push(box(7.5,.42,4.6,materials.metal,x,.24,z),box(7.38,.08,3.88,bridgeDeck,x,.42,z));
+    bridgeParts.push(mesh(bridgeDeckGeometry(bridgeColors),bridgeSurface,x,0,z));
     for(const s of [-1,1]){
-     bridgeParts.push(box(7.5,.22,.31,materials.dark,x,.15,z+s*2.14),box(7.5,.13,.17,bridgeTrim,x,.91,z+s*2.20),box(7.5,.12,.17,materials.dark,x,.61,z+s*2.20),box(7.4,.035,.10,bridgePaint,x,.475,z+s*1.77,false));
+     bridgeParts.push(box(7.5,.13,.17,bridgeTrim,x,.91,z+s*2.20),box(7.5,.12,.17,materials.dark,x,.61,z+s*2.20));
      for(const dx of [-3,-1.5,0,1.5,3]){bridgeParts.push(box(.18,.54,.23,materials.metal,x+dx,.73,z+s*2.2),box(.26,.12,.28,bridgeTrim,x+dx,.99,z+s*2.2));}
      for(const dx of [-2.55,2.55])bridgeParts.push(box(.70,.52,.40,materials.metal,x+dx,-.06,z+s*1.8));
     }
-    for(const dx of [-2.7,2.7])bridgeParts.push(box(.10,.016,3.8,materials.dark,x+dx,.475,z,false));
-    for(const dx of [-2,0,2])bridgeParts.push(box(.77,.025,.09,bridgePaint,x+dx,.484,z,false));
    }
    scene.add(createOutpost(index));
  }

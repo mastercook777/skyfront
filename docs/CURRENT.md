@@ -1,4 +1,4 @@
-# Current handoff — v0.5.51
+# Current handoff — v0.5.52
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Opening — active production
@@ -11,4 +11,6 @@ Japanese Real Robot × C-Lite Arcade 2D v1.0 approved. Canonical refs docs/art/2
 ## Core game
 Latest baseline: free five-of-eight Army Deck, saved presets, independent AI deck, command HUD and live touch controls, eight procedural unit silhouettes, airlift-led tactical dispatch. No manual lane orders; keep separate army credits/hero XP, spatial logistics and existing balance. Accepted Vanguard flight/stance/rig and armed gait/melee retained. Next core spiral: per-role telemetry, evaluate airlift reinforcement cohesion and AI escort vs player dispersal, validate AA/air readability and opening economy. Second map/mech after core validation. Formal isolated OP/title exception only; other deferred features remain gated. Topic modules own details; older CURRENT history available in Git.
 
-Performance feedback: intermittent battle/rival motion stutter. First pass caches fallback landing footprints (invalidated by city revision), reduces bulk HUD work to 20 Hz, avoids hidden LAB updates and forced health-trail layout; action controls and world tracking remain per-frame. FPS tooltip shows worst interval per sample. Navigation equivalence regression added; CI/Pages and physical-device frame pacing verification pending. No balance, render-quality or OP changes.
+Performance feedback: intermittent battle/rival motion stutter. First pass caches fallback landing footprints (invalidated by city revision), reduces bulk HUD work to 20 Hz, avoids hidden LAB updates and forced health-trail layout; action controls and world tracking remain per-frame. FPS tooltip shows worst interval per sample. Navigation equivalence regression passed; v0.5.50 Pages verified, producer reports much smoother combat. Existing three unrelated unit-test failures remain. No balance, render-quality or OP changes.
+
+Bridge feedback: flickering when camera passes central bridge. Replace all six overlapping bridge deck/mark/seam boxes with a single colored surface at .46 and remove embedded lower rail duplicate end faces. Preserve rail silhouettes and collision; no OP/HUD/performance regression intended. Geometry test and Pages/physical motion verification pending.
