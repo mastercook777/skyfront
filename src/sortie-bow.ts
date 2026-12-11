@@ -98,32 +98,43 @@ export function highAirMotion(progress:number){
  const p=clamp(progress);
  return {skyX:30-68*p,skyY:-11+7*p,midX:150-370*p,nearX:320-580*p,hover:2.2*Math.sin(p*Math.PI*1.6)};
 }
-// Cached irregular, anisotropic cloud texture. Broad soft lobes plus fine
-// filaments in the alpha channel; no repeating speed lines or flat white bars.
-let mist:HTMLCanvasElement|null=null;
-function mistTexture(){
- if(mist)return mist;mist=document.createElement('canvas');mist.width=512;mist.height=128;const c=mist.getContext('2d')!;
- const d=c.createImageData(512,128);const fract=(x:number)=>x-Math.floor(x);const rand=(x:number,y:number)=>fract(Math.sin(x*127.1+y*311.7)*43758.5453);
+// P2.4: two unique continuous density fields, not multiple copies of a wisp.
+// The painted sky remains separate. The field has locally curved, torn edges,
+// asymmetric density islands and gaps, so it reads as air rather than ribbons.
+const FIELD_W=1600,FIELD_H=520;
+const mistFields=new Map<boolean,HTMLCanvasElement>();
+export function organicMistMotion(progress:number,foreground:boolean){
+ const p=clamp(progress),m=highAirMotion(p);
+ return {x:(foreground?m.nearX-390:m.midX-220)+8*Math.sin(p*4+(foreground?1:0)),
+ y:-28+(foreground?11:5)*Math.sin(p*3.2+(foreground?.4:1.7)),
+ shear:(foreground?.026:.012)*Math.sin(p*4.1+(foreground?.7:2)),
+ stretch:1+(foreground?.025:.012)*Math.sin(p*3.8+.6),
+ opacity:foreground?.89+.08*Math.sin(p*4.8+.4):.68+.09*Math.sin(p*3.1+1)};
+}
+function mistField(foreground:boolean){
+ const existing=mistFields.get(foreground);if(existing)return existing;
+ const tex=document.createElement('canvas');tex.width=800;tex.height=260;const c=tex.getContext('2d')!,d=c.createImageData(tex.width,tex.height);
+ const seed=foreground?43:109,fract=(x:number)=>x-Math.floor(x);
+ const rand=(x:number,y:number)=>fract(Math.sin(x*127.1+y*311.7+seed*73.13)*43758.5453);
  const noise=(x:number,y:number)=>{const ix=Math.floor(x),iy=Math.floor(y),u=ease(x-ix),v=ease(y-iy);return (rand(ix,iy)*(1-u)+rand(ix+1,iy)*u)*(1-v)+(rand(ix,iy+1)*(1-u)+rand(ix+1,iy+1)*u)*v;};
- for(let y=0;y<128;y++)for(let x=0;x<512;x++){
-  const u=x/511,v=y/127,center=.5+.09*Math.sin(u*9)+.05*Math.sin(u*23),edge=Math.pow(Math.sin(Math.PI*u),1.15)*Math.exp(-Math.pow((v-center)/.21,2));
-  const n=.52*noise(x/75,y/22)+.30*noise(x/29,y/9)+.18*noise(x/11,y/3.5),f=.65+.35*Math.sin(y*.24+x*.035+noise(x/22,y/9)*5);
-  const i=(y*512+x)*4;d.data[i]=224;d.data[i+1]=240;d.data[i+2]=252;d.data[i+3]=Math.round(255*edge*Math.max(0,(n-.20)*2.2)*f);
- }c.putImageData(d,0,0);return mist;
+ // x, y, extent x/y, tilt, density: no common size, spacing or angle.
+ const islands=foreground?[
+ [170,310,180,48,-.16,.80],[480,174,220,48,.10,.78],[770,340,270,63,-.11,.91],
+ [935,115,155,37,.18,.55],[1220,242,250,51,-.19,.82],[1510,354,170,76,.07,.68]
+ ]:[ [140,126,190,47,-.12,.56],[460,324,210,67,.12,.68],[820,196,290,50,-.04,.67],[1130,390,225,69,-.16,.64],[1470,132,230,42,.08,.58] ];
+ for(let y=0;y<tex.height;y++)for(let x=0;x<tex.width;x++){
+  const X=x*2,Y=y*2,wx=X+(noise(X/180,Y/90)-.5)*90,wy=Y+(noise(X/145+21,Y/95)-.5)*76;
+  let envelope=0;
+  for(const [cx,cy,rx,ry,tilt,strength] of islands){const u=(wx-cx)/rx,v=(wy-cy-(wx-cx)*tilt)/ry;envelope=Math.max(envelope,strength*Math.exp(-u*u*1.6-v*v*1.7));}
+  const broad=noise(wx/112,wy/52),fold=noise(wx/51+7,wy/23+9),filament=noise(wx/24+noise(wx/105,wy/45)*2.5,wy/10),fine=noise(wx/12,wy/6);
+  const n=.48*broad+.29*fold+.17*filament+.06*fine;
+  const holes=ease((n-.29)/.43),density=envelope*holes*(.72+.28*fold);
+  const fade=ease(X/65)*ease((FIELD_W-X)/65)*ease(Y/38)*ease((FIELD_H-Y)/38);
+  const i=(y*tex.width+x)*4;d.data[i]=221+Math.round(13*broad);d.data[i+1]=234+Math.round(10*broad);d.data[i+2]=248;d.data[i+3]=Math.round(255*Math.min(.60,density*.92)*fade);
+ }c.putImageData(d,0,0);mistFields.set(foreground,tex);return tex;
 }
 function highMist(c:CanvasRenderingContext2D,p:number,foreground:boolean){
- const m=highAirMotion(p),tex=mistTexture();c.save();
- const bands=foreground?[
-  {x:m.nearX+270,y:205,w:555,h:78,a:.77,r:-.12},
-  {x:m.nearX+75,y:318,w:530,h:105,a:.76,r:-.075},
-  {x:m.nearX+700,y:285,w:510,h:83,a:.65,r:-.13},
-  {x:m.nearX+435,y:116,w:390,h:56,a:.45,r:-.10}
- ]:[
-  {x:m.midX+45,y:151,w:520,h:74,a:.48,r:-.08},
-  {x:m.midX+590,y:222,w:580,h:64,a:.48,r:-.07},
-  {x:m.midX+340,y:393,w:680,h:112,a:.52,r:-.08}
- ];
- for(const [i,b] of bands.entries()){c.save();c.translate(b.x,b.y+4*Math.sin(p*3+i));c.rotate(b.r);c.globalAlpha=b.a;c.drawImage(tex,-b.w/2,-b.h/2,b.w,b.h);c.restore();}c.restore();
+ const m=organicMistMotion(p,foreground),tex=mistField(foreground);c.save();c.translate(m.x,m.y);c.transform(m.stretch,m.shear,-m.shear*.45,1,0,0);c.globalAlpha=m.opacity;c.drawImage(tex,0,0,FIELD_W,FIELD_H);c.restore();
 }
 function movingSky(c:CanvasRenderingContext2D,img:HTMLImageElement,p:number){
  const m=highAirMotion(p);const w=W*1.22,h=H*1.22;c.drawImage(img,(W-w)/2+m.skyX,(H-h)/2+m.skyY,w,h);highMist(c,p,false);

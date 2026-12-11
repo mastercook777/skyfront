@@ -1,3 +1,6 @@
+## v0.5.16 — Sortie P2.4 organic atmosphere
+- Replace repeated wisps with independent irregular continuous density fields, nonuniform shapes, gaps, subtle shear and density evolution. Preserve P2.3 parallax and all accepted shots.
+
 ## v0.5.15 — Sortie P2.3 high-altitude atmosphere
 - Separate existing HD sky and original fortress holdout; three-depth atmospheric drift, textured foreground wisps across the hull, restrained hover. Preserve approved gate, propulsion, music anchors and game.
 

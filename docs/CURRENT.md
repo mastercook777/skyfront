@@ -1,8 +1,8 @@
-# Current handoff — v0.5.15
+# Current handoff — v0.5.16
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Sortie P2.3: producer accepts P2.2 except atmosphere too subtle; wants visible whole-frame high-altitude movement, not just bottom clouds. First shot uses cached feathered fortress holdout, independent existing HD sky, mid/near textured air wisps crossing hull and restrained hover. Local Chromium 90 samples, repeat-seek equality, five gate states pixel-identical to P2.2. No timing, battle, audio or gate changes. CI/Pages and producer phone acceptance pending. Next formal tunnel and pilot/throttle. See modules/opening.md.
+Sortie P2.4: producer accepts whole-frame atmosphere, requests removal of repeated regular mist strips. Replace repeated stamps with two separate cached continuous density fields, asymmetric clusters, multi-scale warped noise, independent drift/shear/opacity. Preserve sky, hull, camera, thrust, gate, launch and all music anchors. Local Chromium six poses, 90 samples, repeat-seek equality and five gate poses pixel-identical to P2.3. CI/Pages and physical art acceptance pending. Next formal tunnel and cockpit/throttle. See modules/opening.md.
 
 
 Independent HUD Assets: do not generate or crop whole HUD pages for production. Separate alpha unit/action generation; normalized 128px cells, corrected dual-gun heavy armor and wheel/radar AA. Eight unit illustrations plus missile/transform/skill, matched cargo vectors retained until a semantically correct AI pair is approved. System status icons remain simple; no baked frames. Compact gear and larger effective action icon, center and touch bounds unchanged. Sortie preserved; CI/physical approval pending. See modules/hud-art.md.
