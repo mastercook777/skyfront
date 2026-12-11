@@ -1,4 +1,7 @@
 ## v0.5.61 — Sortie P3.1 actual dynamic Title
+
+## v0.5.62 — Tactical report baseline
+- Track both teams by role: completed production, automatic dispatch, fresh drops/transfers, cargo loss, airlift-support assignments, effective damage/AA subset, HQ damage, kills and repair. Sample HQ and ownership every 15 seconds plus final state; expose expandable report and local JSON export. No balance, AI, input or opening changes.
 - Lock producer-accepted P2.31 opening. Add independent original vector wordmark, new Operator uniform candidate and existing pilot as separate live title layers; maintain continuous 3D sky and formation, shared C-Lite color/marks and functional Start Game, replay, fullscreen. Preserve accepted OP art, shot/music cues and normal game entry. Two-role composition pending review; no fake Rival or static concept board.
 
 ## v0.5.60 — Sortie P2.31 producer regression polish

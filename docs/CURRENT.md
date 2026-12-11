@@ -1,4 +1,4 @@
-# Current handoff — v0.5.61
+# Current handoff — v0.5.62
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Opening — active production
@@ -10,7 +10,7 @@ Producer accepts Studio C arrows; P11 integrates exact SVG into live controls, r
 Japanese Real Robot × C-Lite Arcade 2D v1.0 approved. Canonical refs docs/art/2d-v1; art/2d distinct from art/op, runtime public/ui and public/op unchanged. ART/AA and REP/HEL masters accepted/ingested, original blobs verified; REP/HEL lossless split x=875; runtime integrated with accepted Studio assets. Next verify actual phone layout and battle readability. Read modules/hud-art.md and art/README.md.
 
 ## Core game
-Latest baseline: free five-of-eight Army Deck, saved presets, independent AI deck, command HUD and live touch controls, eight procedural unit silhouettes, airlift-led tactical dispatch. No manual lane orders; keep separate army credits/hero XP, spatial logistics and existing balance. Accepted Vanguard flight/stance/rig and armed gait/melee retained. Next core spiral: per-role telemetry, evaluate airlift reinforcement cohesion and AI escort vs player dispersal, validate AA/air readability and opening economy. Second map/mech after core validation. Formal isolated OP/title exception only; other deferred features remain gated. Topic modules own details; older CURRENT history available in Git.
+Latest baseline: free five-of-eight Army Deck, saved presets, independent AI deck, command HUD and live touch controls, eight procedural unit silhouettes, airlift-led tactical dispatch. No manual lane orders; keep separate army credits/hero XP, spatial logistics and existing balance. Accepted Vanguard flight/stance/rig and armed gait/melee retained. Core spiral 1: per-role mirrored event telemetry, effective capped damage and healing, fresh drops vs transfers, support assignments (not arrivals), HQ/outpost 15s samples, expandable tactical report and JSON export. No balance changes. CI/Pages and actual match review pending. Next use real match reports to evaluate airlift cohesion, AI escort, AA and opening economy. Second map/mech after core validation. Formal isolated OP/title exception only; other deferred features remain gated. Topic modules own details; older CURRENT history available in Git.
 
 Performance feedback: intermittent battle/rival motion stutter. First pass caches fallback landing footprints (invalidated by city revision), reduces bulk HUD work to 20 Hz, avoids hidden LAB updates and forced health-trail layout; action controls and world tracking remain per-frame. FPS tooltip shows worst interval per sample. Navigation equivalence regression passed; v0.5.50 Pages verified, producer reports much smoother combat. Existing three unrelated unit-test failures remain. No balance, render-quality or OP changes.
 
