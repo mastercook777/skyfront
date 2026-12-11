@@ -1,3 +1,6 @@
+## v0.5.46 — Sortie P2.23 four-target cinematic barrage
+- Lock accepted ground and climb. Four staggered enemy aircraft, 32 cinematic missiles in three waves with independent fan-out/convergent curves, expanding age-faded ribbon wakes, port flashes and four impact bursts/debris. Left multi-lock display and right animated gloved thumb launch key are procedural 2D cut-ins with existing cockpit art. Keep callback/current Title anchor pending music-led review; no live game/HUD changes.
+
 ## v0.5.45 — C-Lite P8 hero HUD bounds
 - Rebuild only the live hero card header and HP/EXP rows to avoid actual iPhone overflow. Remove conflicting legacy generated/hidden values, use compact real fractions and bounded segmented meters. Preserve all other HUD, simulation and OP. Add responsive text/segment bounds regression.
 
