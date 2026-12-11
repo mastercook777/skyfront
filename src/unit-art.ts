@@ -21,109 +21,168 @@ function hull(p:T.Group,w:number,h:number,d:number,m:T.Material,x=0,y=0,z=0,tape
 }
 function tube(p:T.Group,r:number,len:number,m:T.Material,x=0,y=0,z=0){const o=cyl(p,r,len,m,x,y,z);o.rotation.x=Math.PI/2;return o;}
 function mark(p:T.Group,name:string,x:number,y:number,z:number,m:T.Material){const g=group(p,name,x,y,z);for(let i=0;i<3;i++)box(g,.06,.018,.19,m,(i-1)*.09,0,0);return g;}
+// Primary silhouettes designed separately; dimensions are authored in game space.
+// A small shared material palette connects the roster without a common hull.
+const ivory=mat(0xdce0d9),graphite=mat(0x39464e),panel=mat(0x9daeb0),red=mat(0xa94537);
+// Longitudinal loft: each station supplies half-width, lower and upper height.
+// Outward-facing triangles, planar facets, no per-frame mesh allocation.
+function loft(p:T.Group,sections:readonly (readonly [number,number,number,number])[],m:T.Material){
+ const v:number[]=[],ix:number[]=[];
+ for(const [z,w,b,t] of sections){const h=t-b;for(const [x,y] of [[-.72,b],[-1,b+h*.27],[-.86,b+h*.76],[-.52,t],[.52,t],[.86,b+h*.76],[1,b+h*.27],[.72,b]])v.push(x*w,y,z);}
+ for(let i=0;i<sections.length-1;i++)for(let k=0;k<8;k++){const n=(k+1)%8,a=i*8+k,b=i*8+n,c=a+8,d=b+8;ix.push(a,b,c,b,d,c);}
+ for(let k=1;k<7;k++){ix.push(0,k,k+1);const j=(sections.length-1)*8;ix.push(j,j+k+1,j+k);}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);const flat=g.toNonIndexed();g.dispose();flat.computeVertexNormals();return mesh(p,flat,m);
+}
 function infantry(root:T.Group,team:T.Material,rockets=false){
  for(let i=0;i<2;i++){
-  const p=group(root,'trooper'+i,(i-.5)*.88,0,(i-.5)*.26);
-  for(let j=0;j<2;j++){const s=j?1:-1,l=group(p,'leg'+i+j,s*.105,.61,0);box(l,.15,.35,.18,slate,0,-.18,0);const k=group(l,'knee'+i+j,0,-.35,0);box(k,.135,.22,.16,dark,0,-.11,0);box(k,.17,.09,.28,rubber,0,-.215,.06);}
-  const body=group(p,'aim'+i,0,.65,0);hull(body,rockets?.49:.43,.44,.27,armor,0,.23,0);
-  hull(body,.39,.16,.29,team,0,.36,.015);box(body,.28,.34,.15,slate,0,.20,-.18);
-  const head=group(body,'helmet',0,.56,0);hull(head,.29,.27,.29,armor,0,0,0,.92);box(head,.24,.09,.05,glass,0,-.02,.14);
-  for(const s of [-1,1]){const a=group(body,'arm'+i+(s>0?1:0),s*.26,.33,0);hull(a,.15,.20,.18,team,0,-.04,0);box(a,.12,.24,.14,slate,0,-.18,.055);box(a,.11,.10,.14,dark,0,-.29,.09);}
-  if(rockets){
-   const launcher=group(body,'weapon'+i,.30,.50,.06);tube(launcher,.11,.72,slate,0,0,.10);tube(launcher,.14,.12,team,0,0,.44);tube(launcher,.14,.11,dark,0,0,-.24);tube(launcher,.085,.035,dark,0,0,.505);box(launcher,.12,.11,.17,glass,-.10,.12,.21);group(launcher,'muzzle'+i,0,0,.54);
-   for(const x of [-.12,.12]){const spare=cyl(body,.075,.40,slate,x,.28,-.25);spare.rotation.z=.12;box(body,.13,.10,.15,team,x,.44,-.25);}
-   const arm=body.getObjectByName('arm'+i+'1')!;arm.rotation.x=-.65;
-   continue;
+  const p=group(root,'trooper'+i,(i-.5)*1.06,0,(i-.5)*.42);
+  // Athletic armored trooper: hip, thigh, knee and boot read independently.
+  hull(p,.36,.19,.25,dark,0,.69,0,.95);
+  for(let j=0;j<2;j++){const side=j?1:-1,l=group(p,'leg'+i+j,side*.13,.70,0);
+   hull(l,.19,.38,.24,slate,0,-.17,0,.95);hull(l,.17,.21,.075,armor,0,-.17,.12);
+   const k=group(l,'knee'+i+j,0,-.37,0);hull(k,.20,.14,.19,team,0,-.015,.04);
+   hull(k,.17,.26,.21,ivory,0,-.14,0,.85);box(k,.20,.09,.29,rubber,0,-.275,.05);
   }
-  const hand=body.getObjectByName('arm'+i+'1') as T.Group;const gun=group(hand,'weapon'+i,-.065,-.25,.13);box(gun,.13,.14,.43,dark,0,0,.13);box(gun,.15,.10,.28,team,0,.06,.15);tube(gun,.035,.27,steel,0,0,.43);group(gun,'muzzle'+i,0,0,.59);
+  const body=group(p,'aim'+i,0,.77,0);
+  hull(body,rockets?.55:.49,.44,.33,graphite,0,.21,0,.96);
+  loft(body,[[-.16,.20,.08,.39],[.04,.26,.05,.43],[.21,.17,.12,.37]],ivory);
+  hull(body,.49,.12,.30,team,0,.38,.025,.94);box(body,.26,.10,.05,slate,0,.15,.20);
+  hull(body,rockets?.37:.29,.37,.21,slate,0,.21,-.23);box(body,.19,.065,.09,gold,0,.41,-.24);
+  const head=group(body,'helmet',0,.56,0);loft(head,[[-.14,.12,-.13,.08],[0,.17,-.15,.16],[.15,.14,-.09,.10]],ivory);
+  hull(head,.27,.11,.065,glass,0,-.015,.139,.96);box(head,.09,.11,.05,dark,0,-.10,.13);
+  for(const side of [-1,1]){
+   const arm=group(body,'arm'+i+(side>0?1:0),side*.30,.34,0);
+   hull(arm,.22,.22,.27,team,0,-.035,0,.82);hull(arm,.13,.19,.17,graphite,0,-.17,0);
+   hull(arm,.15,.18,.18,ivory,0,-.24,.10);box(arm,.12,.10,.15,dark,0,-.32,.15);
+  }
+  if(rockets){
+   const w=group(body,'weapon'+i,.32,.50,.09);
+   tube(w,.12,.86,slate,0,0,.09);tube(w,.17,.16,ivory,0,0,.47);tube(w,.16,.14,team,0,0,-.32);tube(w,.105,.045,dark,0,0,.565);
+   hull(w,.14,.13,.23,graphite,-.12,.12,.18);box(w,.08,.075,.04,glass,-.12,.14,.30);group(w,'muzzle'+i,0,0,.60);
+   for(const x of [-.11,.11]){cyl(body,.077,.46,graphite,x,.23,-.31);cyl(body,.086,.10,team,x,.43,-.31);}
+   body.getObjectByName('arm'+i+'1')!.rotation.x=-.65;
+  }else{
+   const hand=body.getObjectByName('arm'+i+'1') as T.Group;
+   const w=group(hand,'weapon'+i,-.10,-.27,.17);
+   hull(w,.17,.18,.49,graphite,0,0,.13,.91);box(w,.13,.09,.34,ivory,0,.085,.15);
+   box(w,.09,.20,.13,dark,0,-.14,.07);tube(w,.038,.31,steel,0,0,.48);box(w,.09,.08,.07,glass,0,.14,.09);group(w,'muzzle'+i,0,0,.65);
+  }
  }
 }
 function rocket(root:T.Group,team:T.Material){infantry(root,team,true);}
-function tracks(root:T.Group,team:T.Material,width:number,length:number){
- for(const s of [-1,1]){
-  const x=s*width*.42;hull(root,.43,.52,length,rubber,x,.29,0,.95);
-  for(const z of [-length*.34,-length*.11,length*.12,length*.35]){
-   const wheel=cyl(root,.205,.085,steel,x+s*.19,.28,z);wheel.rotation.z=Math.PI/2;const cap=cyl(root,.085,.095,dark,x+s*.215,.28,z);cap.rotation.z=Math.PI/2;
-  }
-  const belt=group(root,'track'+s,x,.555,0);
-  for(let k=-3;k<=3;k++)box(belt,.40,.035,.07,steel,0,0,k*length*.117);
-  hull(root,.48,.22,length*.94,team,x,.65,0,.88);
+// Tracked bogies: visible side wheels, belt and segmented skirt. Body is
+// intentionally not part of this helper, so each vehicle has its own hull.
+function bogies(root:T.Group,team:T.Material,width:number,length:number,heavy=false){
+ for(const side of [-1,1]){
+  const x=side*width*.5,tw=heavy?.64:.48;
+  loft(group(root,'bogie'+side,x,0,0),[[-length/2,tw*.35,.11,.44],[-length*.37,tw*.5,.03,.66],[length*.36,tw*.5,.03,.66],[length/2,tw*.35,.15,.48]],rubber);
+  for(let i=0;i<(heavy?5:4);i++){const z=(i/(heavy?4:3)-.5)*length*.72;const wheel=cyl(root,heavy?.27:.23,.12,steel,x+side*tw*.44,.31,z);wheel.rotation.z=Math.PI/2;const cap=cyl(root,.10,.14,dark,x+side*tw*.5,.31,z);cap.rotation.z=Math.PI/2;}
+  const belt=group(root,'track'+side,x,.66,0);for(let k=-4;k<=4;k++)box(belt,tw*.92,.035,.09,graphite,0,0,k*length*.085);
+  for(let k=0;k<3;k++)hull(root,tw*1.12,heavy?.42:.28,length*.29,k===0?team:ivory,x,.77,(k-1)*length*.30,.88);
  }
- hull(root,width*.91,.43,length*.93,slate,0,.66,0,.85);hull(root,width*.83,.28,length*.82,armor,0,.96,0,.85);
- for(const s of [-1,1]){box(root,.16,.09,.07,glass,s*width*.28,.83,length*.43);box(root,.11,.05,.04,gold,s*width*.28,.84,length*.472);}
- mark(root,'serial',width*.28,1.106,-length*.23,dark);
 }
+function wheels(root:T.Group,halfWidth:number,length:number,axles:number){
+ for(const side of [-1,1])for(let i=0;i<axles;i++){const z=(i/(axles-1)-.5)*length*.79;
+  const tire=cyl(root,.36,.30,rubber,side*halfWidth,.37,z);tire.rotation.z=Math.PI/2;
+  const hub=cyl(root,.20,.32,steel,side*halfWidth,.37,z);hub.rotation.z=Math.PI/2;
+ }
+}
+function vents(root:T.Group,x:number,y:number,z:number,w:number){
+ box(root,w,.035,.48,graphite,x,y,z);for(let i=0;i<4;i++)box(root,w*.84,.035,.043,panel,x,y+.025,z-.16+i*.107);
+}
+function noseLights(root:T.Group,x:number,y:number,z:number){for(const side of [-1,1]){box(root,.18,.10,.06,glass,side*x,y,z);box(root,.10,.055,.025,gold,side*x,y,z+.035);}}
 function tankRig(root:T.Group,team:T.Material){
- tracks(root,team,2.15,2.9);
- cyl(root,.61,.13,dark,0,1.13,-.12);
- const turret=group(root,'aim0',0,1.17,-.12);hull(turret,1.37,.48,1.48,team,0,.25,0,.76);
- hull(turret,1.12,.17,.91,armor,0,.54,-.09);
- box(turret,.30,.13,.30,glass,-.34,.62,.14);mark(turret,'serial',.30,.64,-.14,armor);
- const barrel=group(turret,'weapon0',0,.32,.51);hull(barrel,.42,.32,.41,steel,0,0,.02);
- tube(barrel,.105,1.36,dark,0,0,.83);tube(barrel,.15,.36,armor,0,0,.57);tube(barrel,.15,.23,steel,0,0,1.49);group(barrel,'muzzle0',0,0,1.62);
+ bogies(root,team,1.78,3.25);
+ loft(root,[[-1.64,.73,.32,.91],[-1.19,.90,.29,1.13],[.56,.88,.26,1.08],[1.58,.70,.28,.72]],slate);
+ loft(root,[[-1.30,.77,.86,1.11],[.35,.79,.91,1.16],[1.55,.63,.68,.88]],ivory);
+ noseLights(root,.52,.70,1.57);vents(root,-.43,1.14,-.91,.51);
+ cyl(root,.72,.14,graphite,0,1.18,-.12);
+ const turret=group(root,'aim0',0,1.24,-.12);
+ loft(turret,[[-.94,.65,.02,.42],[-.45,.82,.02,.60],[.42,.75,.02,.55],[.82,.41,.03,.34]],ivory);
+ for(const side of [-1,1])hull(turret,.46,.34,1.13,team,side*.58,.28,-.14,.87);
+ box(turret,.28,.15,.29,glass,-.40,.62,.07);mark(turret,'serial',.36,.61,-.28,graphite);
+ const barrel=group(turret,'weapon0',0,.31,.64);hull(barrel,.43,.33,.53,steel,0,0,.08);
+ tube(barrel,.108,1.51,graphite,0,0,.96);tube(barrel,.16,.44,armor,0,0,.57);tube(barrel,.15,.25,steel,0,0,1.70);group(barrel,'muzzle0',0,0,1.85);
 }
 function heavyTank(root:T.Group,team:T.Material){
- tracks(root,team,2.68,3.35);for(const s of [-1,1]){hull(root,.37,.36,2.65,armor,s*1.23,.90,0,.93);box(root,.32,.12,.30,team,s*1.23,1.10,.62);}
- hull(root,2.16,.32,1.35,armor,0,1.17,.74,.78);cyl(root,.82,.16,dark,0,1.26,-.18);
- const turret=group(root,'aim0',0,1.34,-.14);hull(turret,1.97,.63,1.80,team,0,.25,0,.78);hull(turret,1.70,.19,1.32,armor,0,.62,-.10);
- box(turret,.32,.14,.27,glass,-.48,.75,.25);mark(turret,'serial',.42,.73,-.24,dark);
- for(let i=0;i<2;i++){const s=i?1:-1,barrel=group(turret,'weapon'+i,s*.39,.34,.71);hull(barrel,.53,.39,.43,steel,0,0,.02);tube(barrel,.13,1.45,dark,0,0,.89);tube(barrel,.18,.45,armor,0,0,.59);tube(barrel,.18,.26,steel,0,0,1.59);group(barrel,'muzzle'+i,0,0,1.74);}
- const pod=group(root,'heavy-aa-pod',.72,1.46,-1.14);hull(pod,.71,.61,.85,slate,0,.22,0,.88);for(const x of [-.16,.16])for(const z of [-.18,.18]){cyl(pod,.105,.055,dark,x,.54,z);cyl(pod,.061,.05,gold,x,.575,z);}group(pod,'heavy-aa-muzzle',0,.63,0);
+ bogies(root,team,2.30,3.85,true);
+ loft(root,[[-1.96,1.03,.32,1.16],[-1.34,1.19,.30,1.39],[.65,1.16,.30,1.35],[1.94,.89,.35,.88]],graphite);
+ loft(root,[[-1.59,.97,1.03,1.36],[.52,1.09,1.06,1.42],[1.88,.88,.81,1.02]],ivory);
+ for(const side of [-1,1]){hull(root,.50,.36,1.06,team,side*.91,1.21,.98,.83);box(root,.25,.06,.22,gold,side*.94,1.41,.95);}
+ noseLights(root,.66,.86,1.93);vents(root,-.55,1.38,-1.24,.67);
+ cyl(root,.97,.16,graphite,0,1.43,-.16);const turret=group(root,'aim0',0,1.53,-.16);
+ loft(turret,[[-1.02,.89,.02,.53],[-.59,1.04,.03,.77],[.49,.94,.03,.68],[.95,.65,.04,.44]],ivory);
+ for(const side of [-1,1])hull(turret,.53,.42,1.43,team,side*.77,.34,-.12,.87);
+ box(turret,.34,.13,.32,glass,-.52,.79,-.03);mark(turret,'serial',.42,.78,-.29,graphite);
+ for(let i=0;i<2;i++){const side=i?1:-1,w=group(turret,'weapon'+i,side*.43,.37,.77);
+  hull(w,.55,.44,.55,steel,0,0,.08);tube(w,.14,1.65,graphite,0,0,1.03);tube(w,.20,.47,armor,0,0,.65);tube(w,.19,.30,steel,0,0,1.83);group(w,'muzzle'+i,0,0,2.01);}
+ const pod=group(root,'heavy-aa-pod',.78,1.48,-1.32);hull(pod,.76,.55,.88,slate,0,.24,0,.93);for(const x of [-.17,.17])for(const z of [-.19,.19]){cyl(pod,.107,.05,dark,x,.52,z);cyl(pod,.066,.04,gold,x,.55,z);}group(pod,'heavy-aa-muzzle',0,.63,0);
 }
 export function heavyAAMuzzle(root:T.Group){return root.getObjectByName('heavy-aa-muzzle')?.getWorldPosition(new T.Vector3())??root.position.clone().add(new T.Vector3(0,2,0));}
 function artillery(root:T.Group,team:T.Material){
- tracks(root,team,2.03,3.05);hull(root,1.1,.33,.84,armor,0,1.24,-.80);
- const turret=group(root,'aim0',0,1.15,-.38);hull(turret,1.33,.40,1.16,team,0,.25,0,.82);
- for(const s of [-1,1]){hull(turret,.32,.36,.82,slate,s*.52,.38,0);box(turret,.19,.20,.58,dark,s*.53,.64,-.08);}
- const cradle=group(turret,'elevation0',0,.43,.18);cradle.rotation.x=-.30;
- const barrel=group(cradle,'weapon0');hull(barrel,.39,.34,.92,armor,0,0,.32);
- tube(barrel,.12,1.71,steel,0,0,1.35);tube(barrel,.19,.28,dark,0,0,2.17);
- group(barrel,'muzzle0',0,0,2.32);
- for(const s of [-1,1])box(root,.24,.24,.68,steel,s*.77,.46,-1.44);
+ // Long chassis, forward armored cab, rear exposed cradle and recoil assembly.
+ bogies(root,team,1.86,3.70);
+ loft(root,[[-1.88,.74,.27,.86],[-1.28,.85,.26,1.03],[.72,.88,.30,1.10],[1.84,.69,.31,.84]],slate);
+ loft(root,[[.24,.81,.86,1.48],[1.05,.70,.89,1.45],[1.78,.57,.85,1.10]],ivory);
+ hull(root,1.12,.13,.65,team,0,1.49,.87);hull(root,.90,.25,.055,glass,0,1.19,1.52);
+ for(const side of [-1,1]){box(root,.27,.32,.66,graphite,side*.78,.59,-1.66);hull(root,.34,.22,.46,steel,side*.78,.26,-1.95);}
+ const turret=group(root,'aim0',0,1.14,-.62);cyl(turret,.64,.17,graphite,0,.10,0);
+ for(const side of [-1,1]){hull(turret,.36,.72,1.08,team,side*.53,.48,-.07,.90);cyl(turret,.24,.15,steel,side*.65,.60,.11).rotation.z=Math.PI/2;}
+ const cradle=group(turret,'elevation0',0,.65,.12);cradle.rotation.x=-.30;
+ const w=group(cradle,'weapon0');hull(w,.56,.50,1.04,ivory,0,0,.13);tube(w,.16,2.13,graphite,0,0,1.43);tube(w,.23,.55,steel,0,0,.76);hull(w,.49,.38,.39,steel,0,0,2.54,.94);tube(w,.14,.05,dark,0,0,2.76);group(w,'muzzle0',0,0,2.80);
 }
 function aa(root:T.Group,team:T.Material){
- tracks(root,team,2.02,2.54);const turret=group(root,'aim0',0,1.09,-.13);
- hull(turret,1.16,.26,.95,slate,0,.16,0);const elev=group(turret,'elevation0',0,.32,.03);elev.rotation.x=-.28;
- for(let i=0;i<2;i++){const s=i?1:-1,p=group(elev,'weapon'+i,s*.47,0,0);
-  hull(p,.68,.56,1.50,team,0,0,0,.86);hull(p,.57,.43,.13,dark,0,0,.74,1);
-  for(const x of [-.14,.14])for(const y of [-.12,.12])tube(p,.081,.12,steel,x,y,.81);
-  box(p,.48,.055,.75,armor,0,.30,-.06);group(p,'muzzle'+i,0,.11,.89);
+ // Wheeled low hull plus open twin elevated autocannon assemblies.
+ wheels(root,.88,2.82,3);
+ loft(root,[[-1.50,.70,.37,1.12],[-.94,.80,.37,1.20],[.60,.79,.39,1.13],[1.55,.60,.40,.82]],ivory);
+ hull(root,1.30,.13,.84,team,0,1.14,.68);hull(root,.85,.18,.055,glass,0,.91,1.35);noseLights(root,.48,.67,1.55);
+ const turret=group(root,'aim0',0,1.17,-.22);cyl(turret,.56,.17,graphite,0,.09,0);hull(turret,1.22,.27,.92,slate,0,.22,0);
+ const elev=group(turret,'elevation0',0,.40,.06);elev.rotation.x=-.28;
+ for(let i=0;i<2;i++){const side=i?1:-1,w=group(elev,'weapon'+i,side*.53,0,0);
+  loft(w,[[-.63,.26,-.19,.24],[.16,.33,-.22,.29],[.57,.27,-.16,.18]],team);
+  for(const x of [-.115,.115]){tube(w,.074,.95,graphite,x,0,.79);tube(w,.10,.13,steel,x,0,1.27);}
+  box(w,.40,.05,.47,ivory,0,.29,-.08);group(w,'muzzle'+i,0,0,1.36);
  }
- const radar=group(turret,'radar',0,.78,-.52);box(radar,.50,.12,.15,glass);box(radar,.12,.19,.10,steel,0,-.12,0);
+ const radar=group(turret,'radar',0,1.02,-.64);box(radar,.10,.34,.10,steel,0,-.17,0);hull(radar,.73,.33,.14,graphite,0,.06,0,.95);box(radar,.60,.22,.035,panel,0,.06,.08);
 }
 function repair(root:T.Group,team:T.Material){
- tracks(root,team,1.98,2.76);hull(root,1.43,.57,1.20,armor,0,1.22,.25,.83);hull(root,1.28,.15,.93,team,0,1.56,.24);
- box(root,.87,.20,.05,glass,0,1.40,.79);
- for(const s of [-1,1]){hull(root,.39,.40,.82,slate,s*.61,1.12,-.71);box(root,.24,.045,.38,green,s*.61,1.35,-.71);box(root,.12,.045,.65,armor,s*.61,1.38,-.71);}
- const turret=group(root,'aim0',0,1.08,-.57);cyl(turret,.30,.23,steel,0,.17,0);
- const elev=group(turret,'elevation0',0,.34,0);elev.rotation.x=-.43;
- const arm=group(elev,'weapon0');box(arm,.24,.25,.94,team,0,0,.40);box(arm,.14,.13,.73,steel,0,.06,.91);
- hull(arm,.35,.27,.37,green,0,0,1.25);box(arm,.22,.08,.12,lamp,0,0,1.46);group(arm,'muzzle0',0,0,1.55);
+ // Tall forward cab, open rear equipment deck and articulated service emitter.
+ wheels(root,.97,3.44,4);
+ loft(root,[[-1.83,.83,.38,.86],[-1.19,.91,.38,.91],[.81,.91,.38,.94],[1.78,.67,.40,.82]],graphite);
+ loft(root,[[.08,.77,.88,1.69],[.95,.76,.88,1.72],[1.71,.59,.91,1.35]],ivory);
+ hull(root,1.36,.15,.92,team,0,1.71,.72);hull(root,1.04,.31,.06,glass,0,1.42,1.52);
+ for(const side of [-1,1]){hull(root,.51,.54,1.19,slate,side*.65,1.14,-.86,.94);box(root,.35,.055,.80,green,side*.65,1.43,-.86);box(root,.17,.04,.16,ivory,side*.65,1.46,-.65);}
+ noseLights(root,.50,.83,1.75);const turret=group(root,'aim0',0,1.10,-.71);cyl(turret,.36,.29,steel,0,.17,0);
+ const elev=group(turret,'elevation0',0,.43,0);elev.rotation.x=-.43;const w=group(elev,'weapon0');
+ hull(w,.31,.32,.89,ivory,0,0,.36);tube(w,.08,.69,steel,.14,.12,.42);hull(w,.25,.24,.75,team,0,.08,.97);
+ hull(w,.52,.32,.46,graphite,0,.08,1.42);for(const side of [-1,1]){box(w,.12,.13,.34,ivory,side*.19,.06,1.62);box(w,.075,.08,.12,lamp,side*.19,.06,1.80);}box(w,.28,.09,.07,green,0,.06,1.65);group(w,'muzzle0',0,.06,1.81);
 }
-// Original attack helicopter: narrow tandem cockpit, stub wings, tail boom and animated rotors.
 function helicopter(root:T.Group,team:T.Material){
- root=group(root,'helicopter-airframe');root.scale.setScalar(1.16);
- hull(root,1.15,.76,2.55,armor,0,.02,.10,.78);
- hull(root,.76,.56,1.30,glass,0,.19,.97,.80);
- hull(root,1.08,.54,1.46,team,0,.38,-.44,.82);
- hull(root,.40,.38,2.32,slate,0,.03,-2.05,.66);
- hull(root,.13,.88,.65,team,0,.46,-3.06,.82);
- for(const s of [-1,1]){
-  hull(root,1.02,.20,.75,team,s*.79,-.13,-.19,.92);
-  hull(root,.46,.34,1.03,slate,s*.98,-.28,-.14,.87);
-  for(const x of [-.08,.08])tube(root,.055,.83,steel,s*.98+x,-.29,.20);
-  box(root,.09,.10,1.80,dark,s*.49,-.52,.07);
-  box(root,.08,.37,.09,steel,s*.49,-.34,.48);
-  box(root,.08,.37,.09,steel,s*.49,-.34,-.48);
-  group(root,'muzzle'+(s===-1?0:1),s*.98,-.28,.65);
-  box(root,.14,.09,.53,gold,s*.45,.27,-.45);
-  box(root,.18,.065,.32,armor,s*.89,-.006,-.17);box(root,.13,.10,.16,lamp,s*1.25,-.09,.10);
+ // Narrow stepped tandem cockpit, shoulder nacelles, tapered boom and
+ // under-wing missile rails; original airframe rather than a scaled old hull.
+ loft(root,[[-1.75,.36,-.28,.30],[-1.03,.61,-.41,.58],[.08,.56,-.43,.46],[1.03,.40,-.34,.28],[1.76,.24,-.14,.03]],ivory);
+ loft(root,[[.01,.36,.29,.57],[.45,.38,.27,.73],[.83,.33,.22,.56],[1.30,.27,.07,.30],[1.67,.20,-.01,.10]],glass);
+ // Frame separates the two tandem canopy sections without an oversized glass cube.
+ hull(root,.66,.075,.12,ivory,0,.56,.66,.98);hull(root,.54,.07,.10,ivory,0,.28,1.37,.98);
+ loft(root,[[-3.55,.115,-.06,.15],[-2.84,.17,-.10,.21],[-1.48,.34,-.21,.35]],slate);
+ loft(root,[[-3.53,.10,.07,1.08],[-3.21,.12,.09,.88],[-2.82,.10,.13,.26]],team);
+ for(const side of [-1,1]){
+  const nacelle=group(root,'engine'+side,side*.53,.18,-.69);loft(nacelle,[[-.82,.20,-.15,.21],[-.35,.29,-.22,.36],[.54,.25,-.17,.27]],team);tube(nacelle,.17,.15,graphite,0,.03,-.82);box(nacelle,.24,.07,.33,panel,0,.32,-.14);
+  const wing=group(root,'wing'+side,side*.79,-.11,-.25);loft(wing,[[-.57,.63,-.055,.06],[.18,.60,-.07,.08],[.43,.38,-.06,.08]],ivory);hull(wing,.39,.10,.68,team,side*.37,.03,-.08);
+  const rack=group(wing,'rack',side*.26,-.20,0);box(rack,.37,.11,.85,graphite);
+  for(const x of [-.11,.11]){tube(rack,.075,.85,ivory,x,-.09,.03);tube(rack,.077,.11,gold,x,-.09,.37);}
+  group(rack,'muzzle'+(side===-1?0:1),0,-.09,.52);
+  const leg=group(root,'gear'+side,side*.41,-.30,.39);box(leg,.10,.40,.11,steel,0,-.14,0);const wheel=cyl(leg,.16,.11,rubber,0,-.32,0);wheel.rotation.z=Math.PI/2;
+  box(root,.14,.08,.44,team,side*.34,.02,1.05);box(root,.12,.07,.12,side===1?lamp:red,side*1.35,-.12,-.28);
  }
- cyl(root,.12,.45,steel,0,.62,-.33);
- const rotor=group(root,'rotor',0,.83,-.33);cyl(rotor,.23,.12,dark);
- for(let i=0;i<4;i++){const blade=group(rotor,'blade'+i);blade.rotation.y=i*Math.PI/2;box(blade,.23,.045,2.03,dark,0,0,1.14);box(blade,.23,.045,.34,armor,0,0,2.06);}
- const tail=group(root,'tailRotor',.10,.35,-3.05);tail.rotation.z=Math.PI/2;
- box(tail,.085,.03,1.05,dark);box(tail,1.05,.03,.085,dark);
+ const tailWheel=cyl(root,.12,.10,rubber,0,-.20,-2.66);tailWheel.rotation.z=Math.PI/2;
+ hull(root,.30,.24,.33,graphite,0,-.20,1.56);
+ cyl(root,.13,.45,steel,0,.62,-.43);const rotor=group(root,'rotor',0,.92,-.43);cyl(rotor,.27,.13,graphite);
+ for(let i=0;i<4;i++){const blade=group(rotor,'blade'+i);blade.rotation.y=i*Math.PI/2;
+  loft(blade,[[.19,.16,-.024,.024],[.58,.19,-.026,.026],[2.22,.145,-.020,.020],[2.62,.085,-.016,.016]],graphite);
+  box(blade,.20,.041,.29,ivory,0,.012,2.42);
+ }
+ const tail=group(root,'tailRotor',.13,.52,-3.34);tail.rotation.z=Math.PI/2;box(tail,.12,.04,1.21,graphite);box(tail,1.21,.04,.12,graphite);cyl(tail,.12,.11,steel);
 }
  // Merge rigid direct children by material. Dynamic pivots remain separate.
 function consolidate(g:T.Group){
@@ -139,7 +198,7 @@ function consolidate(g:T.Group){
  }
 }
 type Rig={kind:UnitKind;aim:T.Group[];weapon:T.Group[];weaponZ:number[];muzzle:T.Group[];elev:T.Group|null;tracks:T.Group[];legs:T.Group[];knees:T.Group[];arms:T.Group[];troopers:T.Group[];radar:T.Group|null;lastX:number;lastZ:number;phase:number;motion:number;shots:{age:number;fresh:boolean;profile:FireSignature}[];serial:number;initialized:boolean;aimed:boolean};
-const rotorBlurGeo=new T.RingGeometry(.35,2.18,40),rotorBlurMat=new T.MeshBasicMaterial({color:0x364852,transparent:true,opacity:.15,side:T.DoubleSide,depthWrite:false});rotorBlurGeo.userData.sharedArmy=true;
+const rotorBlurGeo=new T.RingGeometry(.35,2.62,40),rotorBlurMat=new T.MeshBasicMaterial({color:0x364852,transparent:true,opacity:.15,side:T.DoubleSide,depthWrite:false});rotorBlurGeo.userData.sharedArmy=true;
 const templates=new Map<string,T.Group>(),rigs=new WeakMap<T.Group,Rig>();
 export function createUnitModel(kind:UnitKind,enemy=false){
  const key=kind+String(enemy);let template=templates.get(key);
@@ -173,7 +232,7 @@ export function updateUnitVisual(root:T.Group,dt:number,grounded=true){
  const moving=Math.min(1,d/Math.max(.001,dt)/2.5);r.motion=T.MathUtils.lerp(r.motion,moving,1-Math.exp(-12*dt));r.phase+=d*((r.kind==='infantry'||r.kind==='rocket')?6:4);for(const shot of r.shots){if(!shot)continue;if(shot.fresh)shot.fresh=false;else shot.age+=dt;}
  const kick=(i:number)=>r.shots[i]?recoilAmount(r.shots[i].profile,r.shots[i].age):0;
  if(r.kind==='infantry'||r.kind==='rocket'){for(let i=0;i<2;i++){const ph=r.phase+i*.65;
-  for(let j=0;j<2;j++){const k=i*2+j,a=ph+j*Math.PI,swing=Math.sin(a)*r.motion;r.legs[k].rotation.x=.62*swing;r.knees[k].rotation.x=-.50*Math.max(0,-swing);r.arms[k].rotation.x=r.kind==='rocket'?(j===1?-.65:-.38)-.12*swing:-.35*swing;}
+  for(let j=0;j<2;j++){const k=i*2+j,a=ph+j*Math.PI,swing=Math.sin(a)*r.motion;r.legs[k].rotation.x=.62*swing;r.knees[k].rotation.x=-.50*Math.max(0,-swing);r.arms[k].rotation.x=r.kind==='rocket'?(j===1?-.65:-.38)-.12*swing:(j===1?-.78:-.56)-.18*swing;}
   r.troopers[i].position.y=.035*Math.abs(Math.sin(ph))*r.motion;r.weapon[i].position.z=r.weaponZ[i]-kick(i);if(r.shots[i])r.arms[i*2+1].rotation.x-=r.shots[i].profile.pitch*kick(i)/Math.max(.001,r.shots[i].profile.kick);
  }}else{
   for(const t of r.tracks)t.position.z=((r.phase*.075)% .15)-.075;
@@ -183,4 +242,4 @@ export function updateUnitVisual(root:T.Group,dt:number,grounded=true){
  if(!r.aimed&&moving>.03){for(const a of r.aim)a.rotation.y*=Math.exp(-8*dt);if(r.elev)r.elev.rotation.x=T.MathUtils.lerp(r.elev.rotation.x,r.kind==='artillery'?-.30:r.kind==='aa'?-.28:-.43,1-Math.exp(-8*dt));}
  r.aimed=false;
 }
-export function unitBarHeight(kind:UnitKind){return kind==='helicopter'?1.86:kind==='heavyTank'?2.72:kind==='rocket'?1.78:kind==='infantry'?1.65:kind==='artillery'?2.6:kind==='aa'?2.35:2.05;}
+export function unitBarHeight(kind:UnitKind){return kind==='helicopter'?1.35:kind==='heavyTank'?2.67:kind==='rocket'?1.96:kind==='infantry'?1.92:kind==='artillery'?3.12:kind==='aa'?2.65:kind==='repair'?2.70:2.28;}
