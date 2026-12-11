@@ -46,3 +46,5 @@ C-Lite P5 v0.5.38: user-approved real iPhone HUD except skill placement. Replace
 P6 v0.5.42: shared Studio visual components with stable live DOM and real state. Lock P5 fan; use actual segmented hero meters, cargo pips, framed compact unit cards, capture diamonds, directional stick and real minimap frame. Alert below objective row. No input or simulation change.
 
 P7 v0.5.44: compact HUD removes ornamental slashes and corner mark, improves readable HP/EXP and counts, stable deck clearance; fixed selected deck slots with direct removal, scrollable illustrated catalogue, pinned launch, matching training status and right-thumb fan. Mobile browser and producer visual review required.
+
+P8 v0.5.45: actual iPhone hero-card clipping feedback. Use header portrait/level/form and separate full-width HP/EXP rows; compact real fractions (MAX at level cap), individually clipped segments within padded unskewed tracks. Remove legacy generated level/HP and hidden XP CSS. Bounds tests include text Range and all segments at short landscape/rotated sizes; no other HUD or input change.

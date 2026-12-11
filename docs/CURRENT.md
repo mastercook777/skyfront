@@ -1,4 +1,4 @@
-# Current handoff — v0.5.44
+# Current handoff — v0.5.45
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Opening — active production
@@ -7,7 +7,7 @@ Producer locks 0–16.07306s, vocal exit 13.838s, Logo 33.04402s; P2.12 rhythm a
 P2.14 b128842: Pages/exact Take 1 verified, 322 unit passes/3 known failures. P2.13 browser 22 pass/4 historical fortress repeat failures. P2.14 browser review not yet verified. Keep normal game entry unchanged.
 
 ## HUD / source art
-C-Lite P7: producer rejects literal Studio scaling/ornament and requests complete mobile UX including loadout and Playground. P6 deployed/10 browser passes. P7 removes decorative slashes from tiny cards/hero/cargo/posts, increases meaningful numerics, trims panel geometry, simplifies hero HP/XP mobile readouts, retains accepted P5 match fan. Loadout: fixed removable selected slots, scrollable illustrated wide cards with real cost/stats, selection feedback, fixed deploy footer. Playground: actual training telemetry with current-form art and matching 3-action fan, no fake match info. CI/Pages/browser and real iPhone review pending. No OP or balance changes.
+C-Lite P8: P7 deployed (12/12 HUD browser tests, 338 unit passes/3 historical failures). Producer iPhone reports hero HP/EXP clipping and incomplete values. Live-only hero card moves compact portrait/level/form to header; HP and EXP each use full-width bounded ten-segment row and real compact numeric text; remove legacy ID pseudo-elements and hidden XP selector. Keep existing HUD footprint, controls, Studio preview, deck, Playground, OP and balance unchanged. Add real browser text Range and segment bounds regression across mobile/native/rotated/desktop with max HP, low/zero HP, near-full and max XP. CI/Pages and real-device visual review pending.
 Japanese Real Robot × C-Lite Arcade 2D v1.0 approved. Canonical refs docs/art/2d-v1; art/2d distinct from art/op, runtime public/ui and public/op unchanged. ART/AA and REP/HEL masters accepted/ingested, original blobs verified; REP/HEL lossless split x=875; runtime integrated with accepted Studio assets. Next verify actual phone layout and battle readability. Read modules/hud-art.md and art/README.md.
 
 ## Core game

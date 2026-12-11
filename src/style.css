@@ -601,12 +601,12 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102
 .touch-layout:not(.practice) #minimap{top:calc(var(--top) + var(--tool-size) + 4px);right:var(--right);width:clamp(86px,12cqw,118px);padding:3px;background:#112a35d9;border:1px solid #7dabb5a0;border-radius:3px}
 .touch-layout:not(.practice) #minimap small{display:none}
 .touch-layout:not(.practice) #heroHud{background:#112b36d9;border:1px solid #7dabb580;border-radius:3px;padding:4px;gap:2px;grid-template-columns:1fr}
-.touch-layout:not(.practice) #heroHud .heroHead strong,.touch-layout:not(.practice) #heroXpText,.touch-layout:not(.practice) #mobileVitals .legacyLabel{display:none!important}
+.touch-layout:not(.practice) #heroHud .heroHead strong,.touch-layout:not(.practice) #mobileVitals .legacyLabel{display:none!important}
 .touch-layout:not(.practice) #heroHud .heroHead{justify-content:flex-start;gap:5px}
-.touch-layout:not(.practice) #heroLevel{font-size:0!important;color:#e1f1f3;margin-left:auto}
-.touch-layout:not(.practice) #heroLevel::after{content:attr(data-level);font-size:17px;font-weight:800}
-.touch-layout:not(.practice) #mobileHpValue{font-size:0}
-.touch-layout:not(.practice) #mobileHpValue::after{content:attr(data-hp);font-size:11px;font-weight:700}
+
+
+
+
 .touch-layout:not(.practice) #mobileVitals{align-items:center}
 .touch-layout:not(.practice) #mobileVitals .hudIcon{width:18px;height:18px}
 .touch-layout:not(.practice) #heroHud button .legacyLabel{display:none!important}

@@ -1,3 +1,6 @@
+## v0.5.45 — C-Lite P8 hero HUD bounds
+- Rebuild only the live hero card header and HP/EXP rows to avoid actual iPhone overflow. Remove conflicting legacy generated/hidden values, use compact real fractions and bounded segmented meters. Preserve all other HUD, simulation and OP. Add responsive text/segment bounds regression.
+
 ## v0.5.44 — C-Lite P7 mobile UX, loadout and Playground
 - Adapt Studio grammar to actual compact dimensions; remove nonfunctional marks, improve live numerical hierarchy and upgrade touch areas. Rebuild deck selection with removable pinned lineup, illustrated cost/stat cards, scrollable catalogue and pinned deploy. Playground uses current-form telemetry and matching thumb fan. Preserve accepted match skill positions, mechanics and OP. Add task-flow regressions.
 
