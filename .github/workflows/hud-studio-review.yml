@@ -2,7 +2,7 @@ name: HUD Studio review
 on:
   push:
     branches: [main]
-    paths: ['hud.html','src/hud-clite*','src/hud-studio*','e2e/hud-studio.spec.ts','.github/workflows/hud-studio-review.yml']
+    paths: ['hud.html','src/hud-clite*','src/hud-studio*','e2e/hud-studio.spec.ts','e2e/hud-live.spec.ts','src/hud-live.css','scripts/build-clite-art.mjs','.github/workflows/hud-studio-review.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test e2e/hud-studio.spec.ts --workers=1
+      - run: npx playwright test e2e/hud-studio.spec.ts e2e/hud-live.spec.ts --workers=1
       - uses: actions/upload-artifact@v4
         if: always()
         with:

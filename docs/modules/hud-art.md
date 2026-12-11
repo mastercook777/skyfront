@@ -37,3 +37,5 @@ Standalone /hud.html, linked from Battle Lab. src/hud-clite.ts and CSS reusable 
 Studio P2: P1 visual direction accepted; producer requests a single uninterrupted HQ beam behind the foreground central timer. Preserve existing caps, faction HP segments, timer geometry and other components; use one shared rail with responsive height. Review dark/bright and phone sizes before live integration.
 
 Studio P3: preserve P2's uninterrupted beam and increase the timer's visual hierarchy. Foreground timer silhouette and digits must remain distinctly larger than the HQ beam and HP values at both large and phone sizes; no new ornament or other component changes.
+
+Live P4: producer explicitly accepts Studio P3 for formal battle use (2026-12-11). Four prior unit masters and nine reviewed candidate originals approved for this integration; copies retain exact source blobs. Build generates isolated cropped 256px maximum WebP derivatives; game uses existing state/control DOM, shared HQ/timer geometry, restyled live panels and separate target-form icons. No new mechanics, no OP change. Real device review remains the final visual gate.

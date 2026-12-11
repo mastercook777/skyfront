@@ -1,0 +1,68 @@
+/* Live C-Lite presentation. Existing event targets, game state and safe-area layout stay intact. */
+#matchHud.cl-front{--cl-beam-height:40px;display:flex;gap:0;align-items:center;isolation:isolate}
+#matchHud.cl-front .cl-hq{height:56px}
+#matchHud.cl-front .cl-cap{width:72px;height:56px}
+#matchHud.cl-front .cl-cap strong{font-size:25px}
+#matchHud.cl-front .cl-hq-body{padding:2px 8px 5px 13px;gap:3px}
+#matchHud.cl-front .cl-hq.orange .cl-hq-body{padding:2px 13px 5px 8px}
+#matchHud.cl-front .cl-hq-number b{font-size:18px;letter-spacing:0}
+#matchHud.cl-front .cl-hq-number span{font-size:10px}
+#matchHud.cl-front .cl-meter{height:9px}
+#matchHud.cl-front .cl-clock{height:60px;flex-basis:150px}
+#matchHud.cl-front #matchTime{font-size:32px!important;letter-spacing:-1px;background:none;border:0;padding:0 0 3px;min-width:0;color:#f1f4f7}
+#matchHud.hqAlert .cl-hq.blue .cl-cap{filter:drop-shadow(0 0 5px #ff7567)}
+.touch-layout:not(.practice) #matchHud.cl-front{--cl-beam-height:29px}
+.touch-layout:not(.practice) #matchHud.cl-front .cl-hq{height:42px}
+.touch-layout:not(.practice) #matchHud.cl-front .cl-cap{width:47px;height:42px}
+.touch-layout:not(.practice) #matchHud.cl-front .cl-cap strong{font-size:16px}
+.touch-layout:not(.practice) #matchHud.cl-front .cl-hq-body{margin-left:-8px;padding:1px 5px 4px 10px;gap:2px}
+.touch-layout:not(.practice) #matchHud.cl-front .cl-hq.orange .cl-hq-body{margin-left:0;margin-right:-8px;padding:1px 10px 4px 5px}
+.touch-layout:not(.practice) #matchHud.cl-front .cl-hq-number b{font-size:13px}
+.touch-layout:not(.practice) #matchHud.cl-front .cl-hq-number span{display:none}
+.touch-layout:not(.practice) #matchHud.cl-front .cl-meter{height:6px}
+.touch-layout:not(.practice) #matchHud.cl-front .cl-clock{height:43px;flex-basis:91px;margin:0 -6px}
+.touch-layout:not(.practice) #matchHud.cl-front #matchTime{font-size:24px!important}
+@container game-surface (max-width:660px){.touch-layout:not(.practice) #matchHud.cl-front .cl-cap{width:39px}.touch-layout:not(.practice) #matchHud.cl-front .cl-clock{flex-basis:76px}.touch-layout:not(.practice) #matchHud.cl-front #matchTime{font-size:21px!important}}
+/* Actual approved component artwork, independent alpha derivatives. */
+.hudIcon.icon-infantry,#cards .icon-infantry,#deckChoices .icon-infantry{background-image:url('/ui/clite/infantry.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
+.hudIcon.icon-rocket,#cards .icon-rocket,#deckChoices .icon-rocket{background-image:url('/ui/clite/rocket.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
+.hudIcon.icon-tank,#cards .icon-tank,#deckChoices .icon-tank{background-image:url('/ui/clite/tank.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
+.hudIcon.icon-heavyTank,#cards .icon-heavyTank,#deckChoices .icon-heavyTank{background-image:url('/ui/clite/heavyTank.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
+.hudIcon.icon-artillery,#cards .icon-artillery,#deckChoices .icon-artillery{background-image:url('/ui/clite/artillery.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
+.hudIcon.icon-aa,#cards .icon-aa,#deckChoices .icon-aa{background-image:url('/ui/clite/aa.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
+.hudIcon.icon-repair,#cards .icon-repair,#deckChoices .icon-repair{background-image:url('/ui/clite/repair.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
+.hudIcon.icon-helicopter,#cards .icon-helicopter,#deckChoices .icon-helicopter{background-image:url('/ui/clite/helicopter.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
+.actions .hudIcon.icon-missile,.actions .hudIcon.icon-land,.actions .hudIcon.icon-flight,.actions .hudIcon.icon-load,.actions .hudIcon.icon-drop,.heroHead .hudIcon.icon-hero{background-size:contain;background-position:center;background-repeat:no-repeat}
+.actions .hudIcon.icon-missile{background-image:url('/ui/clite/missile.webp')}
+.actions .hudIcon.icon-land,.heroHead .hudIcon.icon-hero{background-image:url('/ui/clite/land.webp')}
+.actions .hudIcon.icon-flight{background-image:url('/ui/clite/flight.webp')}
+.actions .hudIcon.icon-load{background-image:url('/ui/clite/load.webp')}
+.actions .hudIcon.icon-drop{background-image:url('/ui/clite/drop.webp')}
+#game:not(.practice) #armyHud #cards .unitCard{border-radius:0;clip-path:polygon(8% 0,92% 0,100% 10%,100% 90%,92% 100%,0 100%,0 10%);background:linear-gradient(145deg,#303f4e,#151e28 48%,#202b36);border:1px solid #a4b0ba;box-shadow:inset 0 2px #b8c4ce77;color:#f0f3f7}
+#game:not(.practice) #armyHud #cards .unitCard[aria-pressed=true]{border-bottom:2px solid #83cfb1}
+#game:not(.practice) #armyHud #cards .unitCard[aria-pressed=false]{border-color:#626e78}
+#game:not(.practice) #armyHud #cards .unitCard .unitCount{font-style:italic;font-weight:900;background:#121b24df;color:#fff}
+#game:not(.practice) #armyHud #cards .unitCard .unitStock{color:#c4d0dc}
+.touch-layout:not(.practice) #armyHud #cards .unitCard .hudIcon{width:min(100%,40px);height:38px}
+.desktop-layout:not(.practice) #armyHud #cards .unitCard .hudIcon{width:100%;height:32px}
+#game:not(.practice) #heroHud,#game:not(.practice) #minimap,#game:not(.practice) .armyHeader{background:linear-gradient(145deg,#26333f,#141d26);border:1px solid #95a3b0;border-radius:0;box-shadow:inset 0 2px #a6b3be55}
+#game:not(.practice) #heroHud{border-left:2px solid #9daab7}
+#game:not(.practice) #heroHud .heroXp,#game:not(.practice) #heroHud .mobileHpTrack{border-radius:0;overflow:hidden;background:#414b57}
+#game:not(.practice) #heroHud .heroXp i,#game:not(.practice) #heroHud .mobileHpTrack i{background:repeating-linear-gradient(115deg,#edbd58 0 7px,#35404b 7px 9px)}
+#game:not(.practice) #heroHud .mobileHpTrack i{background:repeating-linear-gradient(115deg,#42b4ef 0 7px,#35404b 7px 9px)}
+#game:not(.practice) #postHud .postDiamond::before{background:#17222d;border-color:#a7b2bd}
+#game:not(.practice) #postHud [data-owner=blue] .postDiamond::before{background:#203d52;border-color:#42b4ef}
+#game:not(.practice) #postHud [data-owner=orange] .postDiamond::before{background:#4e3626;border-color:#f3a04b}
+.touch-layout:not(.practice) #stick{background:radial-gradient(circle,#17212b55 0 62%,#33414e80 63% 68%,#141d26b8 69% 91%,#a7b3bf 92% 93%,#141d26aa 94%);border-color:#a7b3bf}
+.touch-layout:not(.practice) #knob{background:radial-gradient(circle at 35% 28%,#c4cdd6b8,#536270cc);border:1px solid #a7b3bf}
+.touch-layout:not(.practice) .actions button{--ring-color:#43b7f2;--ring-fill:100%;background:#101720!important;border:1px solid #a2adb8!important;box-shadow:inset 0 0 0 2px #34414e,0 2px 4px #0008}
+.touch-layout:not(.practice) .actions #load,.touch-layout:not(.practice) .actions #drop{--ring-color:#ffb552}
+.touch-layout:not(.practice) .actions button[data-state=blocked]{--ring-color:#606b77;--ring-fill:0%;background:#101720!important}
+.touch-layout:not(.practice) .actions button[data-state=cooling]{--ring-fill:var(--cooldown,0%)}
+.touch-layout:not(.practice) .actions button[data-state=active]{--ring-color:#ffb552}
+.touch-layout:not(.practice) .actions button::before{inset:3px;mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));background:repeating-conic-gradient(transparent 0deg 39deg,#101720 39deg 45deg),conic-gradient(var(--ring-color) var(--ring-fill),#48525e 0);z-index:1}
+.touch-layout:not(.practice) .actions button .hudIcon,.touch-layout:not(.practice) #transform .hudIcon{width:70%;height:70%;max-width:none;max-height:none}
+.touch-layout:not(.practice) .actions #missile .hudIcon{width:70%;height:70%}
+.touch-layout:not(.practice) .actions button[data-state=cooling] .mobileBadge{position:absolute;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);background:#111923dd;border:0;font-size:17px;font-style:italic;color:#fff;z-index:3;white-space:nowrap}
+.touch-layout:not(.practice) .actions button[data-state=ready]#missile,.touch-layout:not(.practice) .actions button[data-state=active]{border:1px solid #a2adb8!important}
+.desktop-layout:not(.practice) .actions button{background:linear-gradient(120deg,#283541,#141d26)!important;border-color:#95a3b0;color:#edf1f4}

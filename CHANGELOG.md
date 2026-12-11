@@ -1,3 +1,6 @@
+## v0.5.35 — C-Lite live battle HUD
+- Producer approves Studio P3 for live integration. Continuous HQ beam and prominent timer reuse shared SVG/CSS with live segmented HP; accepted 13 illustrations become cropped, compressed alpha WebP derivatives at build. Restyle cards, touch action rings, hero/economy, minimap and joystick; retain exact game controls, live state, PC key hints, safe areas and opening. Browser/physical review pending.
+
 ## v0.5.34 — C-Lite Studio P3 prominent timer
 - Preserve the continuous HQ beam; enlarge the foreground timer armor and digits at all review scales, including actual SVG silhouette height. Keep faction panels and other art unchanged. Add responsive prominence regression; CI and visual review pending.
 

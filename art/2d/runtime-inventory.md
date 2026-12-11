@@ -11,3 +11,5 @@ Current runtime paths remain unchanged. Inspected src/style.css and public/ui/RE
 | app-192.png, app-512.png | PWA icons, not battle art. |
 
 public/audio/{battle-bank,jet-bank,weight-bank}.json are game audio banks, with [credits](../../docs/audio-credits.md). public/manifest.webmanifest is application metadata. Original 3D units/terrain and procedural FX are code, not 2D image intake. No assets in public/op are game HUD originals. No runtime files moved, deleted or duplicated in this inventory pass.
+
+Live C-Lite P4: scripts/build-clite-art.mjs generates public/ui/clite/*.webp (13 independent 256px max alpha derivatives) on prebuild/predev from approved units/skills source. Existing atlases remain for unreviewed utility/active skill and legacy compatibility.
