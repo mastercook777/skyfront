@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.4.8 — Heavy Armor
+- HTK 180 credits, 8s, 170 HP, 2.4 speed, 11 range, twin main guns 11×2 per 1.45s; independent guided AA missile 10 damage/2.2s, range 10. Main gun never retargets air, AA remains independent of ground fire and uses its own launch point/cooldown. Shared armor formation, support and motor pool logistics, ordinary transport and repair, anti-armor counters preserved. Original wide tracked chassis, twin guns, roof missile pod and HUD icon. Default INF/HTK/HEL/RKT/REP; optional TNK+HTK/AA/REP preset plus previous four. No economy, existing stats, airlift bonus or HQ changes. Eight-role catalog; free deck selection next. Initial balance and physical review pending.
+
 ## v0.4.7 — Rocket Infantry
 - RKT 65 credits, 3s, 30 HP, speed 4.5, range 9, damage 9/1.2s; 1.65× armored ground, 1.6× air, no capture. Both teams prioritize air then armor for RKT; shared HQ/connected barracks dispatch and stock pickup, standard airlift, support formation. Original shoulder launcher squad, animated legs, rocket projectile/smoke and distinct HUD glyph. Default INF/TNK/HEL/RKT/REP, optional previous air/classic and dual-AA presets in LAB. No changes to prior unit stats, airlift bonuses, economy, capture or HQ. Initial balance pending physical playtest.
 

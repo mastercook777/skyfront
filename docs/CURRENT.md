@@ -1,8 +1,10 @@
-# Current handoff — v0.4.7
+# Current handoff — v0.4.8
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Rocket Infantry: RKT 65/3s/30HP/4.5 speed/9 range/9 damage per 1.2s; 1.65× armor and 1.6× air, no capture, transportable, shared barracks stock/dispatch, support formation, original shoulder rocket art/smoke. Both teams prioritize air then armor. Default INF/TNK/HEL/RKT/REP, classic and previous air plus dual-AA presets in LAB. Economy/airlift/HQ and existing card stats frozen. CI/physical playtest pending. Next heavy tank, then free deck selection; defer airlift grouping until roster evaluation.
+Heavy Armor: HTK 180/8s/170 HP/2.4 speed/11 range/22 damage per 1.45s (two barrels), independent guided AA 10/2.2s range 10. Mirrored armor formations/counters/logistics, airlift and repair, no capture. Default INF/HTK/HEL/RKT/REP; extra mixed armor preset, previous four retained. Eight roles now available in LAB; economy/HQ/airlift bonuses unchanged. CI and physical playtest pending. Next free five-of-eight deck selection, then per-role telemetry and balance.
+
+Previous: Rocket Infantry: RKT 65/3s/30HP/4.5 speed/9 range/9 damage per 1.2s; 1.65× armor and 1.6× air, no capture, transportable, shared barracks stock/dispatch, support formation, original shoulder rocket art/smoke. Both teams prioritize air then armor. Default INF/TNK/HEL/RKT/REP, classic and previous air plus dual-AA presets in LAB. Economy/airlift/HQ and existing card stats frozen. CI/physical playtest pending. Next heavy tank, then free deck selection; defer airlift grouping until roster evaluation.
 
 Previous: Mobile Air Support: helicopters now seek armor and contested/frontline ground threats across lanes; nearby AA prioritized when dangerous. Small retarget margin. Actual range remains 12; maintain 10.7–11.5 band, back off when rushed. HQ secondary to field support; require owned post plus real forward ground attacker, or all three posts controlled. No specific ground card required. Existing costs, damage, ground AI, airlift and economy unchanged. Automated checks and playtest pending.
 
