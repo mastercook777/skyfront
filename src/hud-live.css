@@ -69,3 +69,7 @@
 
 /* The legacy continuous HP bars used absolute <i> tags; restore segment flow in the shared rail. */
 #matchHud.cl-front .cl-meter i{position:relative;inset:auto;width:auto;height:auto;background:#3c4651}
+
+/* Override the legacy ID-specific combined transformation atlas in both forms. */
+#game #transform .hudIcon.icon-land{background-image:url('/ui/clite/land.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
+#game #transform .hudIcon.icon-flight{background-image:url('/ui/clite/flight.webp');background-size:contain;background-position:center;background-repeat:no-repeat}

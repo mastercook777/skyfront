@@ -1,3 +1,6 @@
+## v0.5.36 — C-Lite live HUD correction
+- Override old combined transform atlas at the actual ID-specific selector; retain separately approved mech and fighter target icons in both live forms. Improve icon regression diagnostics. No simulation or OP change.
+
 ## v0.5.35 — C-Lite live battle HUD
 - Producer approves Studio P3 for live integration. Continuous HQ beam and prominent timer reuse shared SVG/CSS with live segmented HP; accepted 13 illustrations become cropped, compressed alpha WebP derivatives at build. Restyle cards, touch action rings, hero/economy, minimap and joystick; retain exact game controls, live state, PC key hints, safe areas and opening. Browser/physical review pending.
 

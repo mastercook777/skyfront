@@ -1,4 +1,4 @@
-# Current handoff — v0.5.35
+# Current handoff — v0.5.36
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Opening — active production
@@ -7,7 +7,7 @@ Producer locks 0–16.07306s, vocal exit 13.838s, Logo 33.04402s; P2.12 rhythm a
 P2.14 b128842: Pages/exact Take 1 verified, 322 unit passes/3 known failures. P2.13 browser 22 pass/4 historical fortress repeat failures. P2.14 browser review not yet verified. Keep normal game entry unchanged.
 
 ## HUD / source art
-C-Lite live P4: producer approves Studio P3 for formal game integration 2026-12-11. Reuse continuous HQ beam, foreground timer and segmented HP with live bindings, promote 9 accepted reuse candidates (four other masters already approved), generate 13 alpha WebP derivatives at build. Restyle current cards, touch skills, hero/economy/map/stick; preserve event targets, mobile zones, PC labels and OP. CI/Pages/browser and actual-device review pending. Studio remains isolated review reference.
+C-Lite live P4: producer approves Studio P3 for formal game integration 2026-12-11. Reuse continuous HQ beam, foreground timer and segmented HP with live bindings, promote 9 accepted reuse candidates (four other masters already approved), generate 13 alpha WebP derivatives at build. Restyle current cards, touch skills, hero/economy/map/stick; preserve event targets, mobile zones, PC labels and OP. P4 initial Pages deployment succeeded; 330 unit passes, 3 pre-existing mech/audio failures. Browser 4 Studio passes, 2 live tests failed artwork assertion (legacy ID-specific transform atlas). P4.1 overrides the legacy selectors and adds per-icon diagnostics; repeat CI/Pages/browser and actual-device review pending. Studio remains isolated review reference.
 Japanese Real Robot × C-Lite Arcade 2D v1.0 approved. Canonical refs docs/art/2d-v1; art/2d distinct from art/op, runtime public/ui and public/op unchanged. ART/AA and REP/HEL masters accepted/ingested, original blobs verified; REP/HEL lossless split x=875; runtime integrated with accepted Studio assets. Next verify actual phone layout and battle readability. Read modules/hud-art.md and art/README.md.
 
 ## Core game
