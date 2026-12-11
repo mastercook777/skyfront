@@ -3,8 +3,11 @@ export const HELICOPTER_ALTITUDE=4.6;
 export const AIR_GUN={range:14,damage:4,interval:.3,halfAngle:Math.PI*75/180,holdRange:16,holdHalfAngle:Math.PI*88/180} as const;
 export const isAir=(id:string)=>id==='helicopter';
 export const canTransport=(id:string)=>!isAir(id);
-export const canTarget=(attacker:string,airborne:boolean)=>!airborne||attacker==='aa';
+export const canTarget=(attacker:string,airborne:boolean)=>!airborne||attacker==='aa'||attacker==='rocket';
 export const aaDamage=(damage:number,attacker:string,airborne:boolean)=>damage*(attacker==='aa'&&airborne?2:1);
+export const isArmor=(id:string)=>['tank','artillery','aa','repair','heavyTank','heavy-tank'].includes(id);
+export function unitDamage(damage:number,attacker:string,airborne:boolean,role:string){return attacker==='rocket'?damage*(airborne?1.6:isArmor(role)?1.65:1):aaDamage(damage,attacker,airborne);}
+export function targetRank(distance:number,range:number,attacker:string,airborne:boolean,role:string){return distance+(attacker==='aa'&&!airborne?range:attacker==='rocket'&&!airborne?(isArmor(role)?range:2*range):0);}
 export const helicopterDamage=(role:string)=>role==='tank'?30:20;
 type Point={x:number;z:number};
 export function inAirCone(origin:Point,heading:number,target:Point,tracking=false){
@@ -54,7 +57,7 @@ export function helicopterTarget<T extends SupportUnit>(p:Point,opponents:readon
   if(side*q.x>HELICOPTER_SUPPORT.frontLimit&&!siege&&!allyNear&&d>=range)continue;
   if(!armor&&!nearPost&&!allyNear&&d>=range)continue;
   const role=id==='tank'||id==='heavyTank'||id==='heavy-tank'?35:id==='aa'?22:id==='artillery'?24:id==='repair'?12:0;
-  const emergency=id==='aa'&&d<range+2?24:0;
+  const emergency=(id==='aa'||id==='rocket')&&d<range+2?24:0;
   const score=role+emergency+(nearPost?12:0)+(threatenedPost?7:0)+(allyNear?10:0)+(d<range?8:0)-d*.42+(u===previous?HELICOPTER_SUPPORT.retargetMargin:0);
   if(score>bestScore){best=u;bestScore=score;}
  }

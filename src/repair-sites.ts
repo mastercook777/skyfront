@@ -76,7 +76,7 @@ export class RepairNetwork{
    if(s.owner!=='neutral'&&repairActive(s,s.owner)){
     const side=s.owner,hero=side==='blue'?blueHero:orangeHero,army=side==='blue'?b:o;
     if(hero&&hero.hp>0&&dist(hero,s)<REPAIR_RADIUS){const n=Math.max(0,Math.min(hero.maxHp-hero.hp,HERO_REPAIR_RATE*dt));hero.hp+=n;this.healed[side]+=n;}
-    for(const u of army){if(u.card.id==='infantry'||dist(u.root.position,s)>=REPAIR_RADIUS)continue;const n=Math.max(0,Math.min(u.card.hp-u.hp,u.card.hp*ARMOR_REPAIR_RATE*dt));u.hp+=n;this.healed[side]+=n;}
+    for(const u of army){if((u.card.id==='infantry'||u.card.id==='rocket')||dist(u.root.position,s)>=REPAIR_RADIUS)continue;const n=Math.max(0,Math.min(u.card.hp-u.hp,u.card.hp*ARMOR_REPAIR_RATE*dt));u.hp+=n;this.healed[side]+=n;}
    }
    this.paint(s);
   }

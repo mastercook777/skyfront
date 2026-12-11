@@ -1,4 +1,4 @@
-import {isAir,canTransport,aaDamage} from './air';
+import {isAir,canTransport,canTarget,unitDamage} from './air';
 import * as T from 'three';
 import {DEFAULT_AIRLIFT_RESERVE,START_CREDITS,STOCK_LIMIT,ROLE_STOCK_LIMIT,incomeFor,tickProduction,balancedChoice,roleWeight} from './operations';
 import {groupGoal,groupSpeed,openingDelay} from './formation';
@@ -21,9 +21,12 @@ export const deck=[
  {id:'repair',weapon:'repairEmitter',name:'Repair',icon:'REP',cost:60,time:3,hp:65,speed:3.5,range:8,damage:0,interval:.7,slots:1,desc:'Heals nearby allied troops'}
 ] as const;
 export const helicopter={id:'helicopter',weapon:'battleCannon',name:'Attack helicopter',icon:'HEL',cost:140,time:6,hp:65,speed:7.2,range:12,damage:20,interval:1.8,slots:1,desc:'Airborne anti-armor; cannot capture or be transported'} as const;
-export type Card=typeof deck[number]|typeof helicopter;
+export const rocketInfantry={id:'rocket',weapon:'infantryRocket',name:'Rocket infantry',icon:'RKT',cost:65,time:3,hp:30,speed:4.5,range:9,damage:9,interval:1.2,slots:1,desc:'Light anti-armor and auxiliary anti-air; cannot capture'} as const;
+export type Card=typeof deck[number]|typeof helicopter|typeof rocketInfantry;
 export const airDeck:readonly Card[]=[deck[0],deck[1],helicopter,deck[3],deck[4]];
-export const unitCatalog:readonly Card[]=[...deck,helicopter];
+export const rocketDeck:readonly Card[]=[deck[0],deck[1],helicopter,rocketInfantry,deck[4]];
+export const combinedAirDeck:readonly Card[]=[deck[0],deck[1],helicopter,rocketInfantry,deck[3]];
+export const unitCatalog:readonly Card[]=[...deck,helicopter,rocketInfantry];
 export type Soldier={card:Card;root:T.Group;hp:number;cd:number;lane:number;goalX:number;goalZ:number;heading:number;bar:T.Mesh;fall:number;nav:Navigator;shield:number;shieldTime:number;carried?:boolean;assault?:boolean;};
 const team=new T.MeshStandardMaterial({color:0x409ec9,roughness:.72}),dark=new T.MeshStandardMaterial({color:0x293b45}),white=new T.MeshStandardMaterial({color:0xe5e5db}),green=new T.MeshStandardMaterial({color:0x70cda1});
 const orange=new T.MeshStandardMaterial({color:0xd77b45,roughness:.72});
@@ -107,14 +110,14 @@ export class Army {
    const p=u.root.position;u.shieldTime=Math.max(0,u.shieldTime-dt);if(!u.shieldTime)u.shield=0;const falling=u.fall>0;u.fall=Math.max(0,u.fall-dt*12);p.y=u.fall;if(falling&&u.fall===0)combat.fx.pulse(p,0xb5e9fa,3.5);if(u.fall>0)continue;
    u.cd=Math.max(0,u.cd-dt);
    if(u.hp<=0)continue;
-   const target=combat.nearest(p.x,p.z,u.card.range,u.card.id==='aa');
+   const target=combat.nearest(p.x,p.z,u.card.range,canTarget(u.card.id,true),u.card.id);
    const line=lines.find(f=>f.lane===laneFor(u.lane))!;const repairOrder=repairOrders?.get(u);const order=localHQRelief(u,hqRelief,-1)&&hqRelief?{...hqRelief,guard:true,assault:false}:repairOrder?{...repairOrder,guard:true,assault:false}:frontGoal(u,line,1);u.assault=order.assault;let tx=order.x,tz=order.z;
    if(u.card.id==='repair'){
     const ally=this.units.filter(a=>a!==u&&a.hp>0&&a.fall===0&&!isAir(a.card.id)&&a.hp<a.card.hp&&Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<u.card.range).sort((a,b)=>a.hp/a.card.hp-b.hp/b.card.hp)[0];
     if(ally){const aim=ally.root.position.clone().add(new T.Vector3(0,1,0));aimUnit(u.root,aim);if(u.cd===0){ally.hp=Math.min(ally.card.hp,ally.hp+8);u.cd=u.card.interval;combat.fireWeapon(unitMuzzle(u.root,aim,u.card.weapon),aim,false,u.card.weapon);}continue;}
    }else if(target){
     const q=target.root.position;u.heading=Math.atan2(q.x-p.x,q.z-p.z);u.root.rotation.y=u.heading;const aim=q.clone().add(new T.Vector3(0,('hero' in target?!target.ground:isAir(target.card.id))?0:1,0));aimUnit(u.root,aim);
-    if(u.cd===0){u.cd=u.card.interval/(aura&&Math.hypot(x-p.x,z-p.z)<12?1.15:1);combat.fireWeapon(unitMuzzle(u.root,aim,u.card.weapon),aim,false,u.card.weapon);combat.damageEnemy(target,aaDamage(u.card.damage,u.card.id,'hero' in target?!target.ground:isAir(target.card.id)));}
+    if(u.cd===0){u.cd=u.card.interval/(aura&&Math.hypot(x-p.x,z-p.z)<12?1.15:1);combat.fireWeapon(unitMuzzle(u.root,aim,u.card.weapon),aim,false,u.card.weapon);combat.damageEnemy(target,unitDamage(u.card.damage,u.card.id,'hero' in target?!target.ground:isAir(target.card.id),'card' in target?target.card.id:'hero'));}
     if(!(repairOrder?Math.hypot(p.x-repairOrder.x,p.z-repairOrder.z)>1.2&&Math.hypot(q.x-p.x,q.z-p.z)>3.8:captureAdvance(u,line,Math.hypot(q.x-p.x,q.z-p.z))))continue;
    }
    const hqFactor=hqFireFactor(Math.hypot(p.x-HQ_X,p.z),u.card.range,u.card.id==='artillery');
@@ -125,7 +128,7 @@ export class Army {
    // Local spacing prevents a stack of overlapping deployed units.
    let ax=0,az=0;
    for(const a of this.units){if(a===u||a.hp<=0||isAir(a.card.id))continue;const sx=p.x-a.root.position.x,sz=p.z-a.root.position.z,d=Math.hypot(sx,sz);if(d>.05&&d<1.5){ax+=sx/d*(1.5-d)*.45;az+=sz/d*(1.5-d)*.45;}}
-   {const next=routeStep(u.nav,p.x,p.z,wp,groupSpeed(u,this.units,1)*terrainSpeed(p.x,p.z,u.card.id)*dt,ax,az);const mx=next.x-p.x,mz=next.z-p.z;p.x=next.x;p.z=next.z;if(Math.hypot(mx,mz)>.001){combat.fx.march(u.root,dt,u.card.id!=='infantry');const heading=Math.atan2(mx,mz);u.heading+=Math.atan2(Math.sin(heading-u.heading),Math.cos(heading-u.heading))*(1-Math.exp(-10*dt));u.root.rotation.y=u.heading;}}
+   {const next=routeStep(u.nav,p.x,p.z,wp,groupSpeed(u,this.units,1)*terrainSpeed(p.x,p.z,u.card.id)*dt,ax,az);const mx=next.x-p.x,mz=next.z-p.z;p.x=next.x;p.z=next.z;if(Math.hypot(mx,mz)>.001){combat.fx.march(u.root,dt,u.card.id!=='infantry'&&u.card.id!=='rocket');const heading=Math.atan2(mx,mz);u.heading+=Math.atan2(Math.sin(heading-u.heading),Math.cos(heading-u.heading))*(1-Math.exp(-10*dt));u.root.rotation.y=u.heading;}}
   }finally{updateUnitVisual(u.root,dt,u.fall===0);}}
   this.pruneLosses(combat);
  }

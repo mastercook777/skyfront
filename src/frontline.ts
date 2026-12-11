@@ -7,7 +7,7 @@ type Post={z:number;owner:'blue'|'orange'|'neutral'};
 export type FrontMode='capture'|'hold'|'advance'|'siege';
 export type Front<T extends Unit=Unit>={lane:number;owned:boolean;guard:T|undefined;line:number;pressure:number;friendly:number;enemy:number;mode:FrontMode;lead:Point|undefined};
 const live=(u:Unit)=>u.hp>0&&u.fall===0&&!u.carried&&u.card.id!=='helicopter';
-const supportDepth:Record<Role,number>={infantry:0,tank:0,aa:2.3,repair:3.8,artillery:5.5,helicopter:0};
+const supportDepth:Record<Role,number>={infantry:0,tank:0,aa:2.3,repair:3.8,artillery:5.5,helicopter:0,rocket:2.0};
 const core=(u:Unit)=>u.card.id==='infantry'||u.card.id==='tank';
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
 // Snapshot per side per update. Real enemy positions, not assigned enemy lanes,
@@ -42,7 +42,7 @@ export function frontGoal<T extends Unit>(unit:T,front:Front<T>,side:Side):{x:nu
   else if(signed<21-supportDepth[role]){x=24;}
   else{x=HQ_X-6;z=lane/7;assault=true;}
  }else if(role!=='infantry'&&signed>21){x=HQ_X-6;z=lane/7;assault=true;}else if(role==='tank'){x=Math.min(-3.8,Math.max(-16,front.line+3));}
- if(role==='aa'||role==='repair'||role==='artillery'){
+ if(role==='aa'||role==='repair'||role==='artillery'||role==='rocket'){
   const lead=front.lead;
   if(lead&&Math.abs(lead.z-lane)<10&&Math.abs(lead.x-p.x)<24&&!assault){
    // groupGoal adds actual role depth. Keep the support anchor moving with
