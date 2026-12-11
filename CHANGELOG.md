@@ -1,3 +1,6 @@
+## v0.5.13 — Sortie P2 bow and armored gate
+- Formal first two shots: forward longitudinal launch bay below bridge, painted bow plates, retracting armored doors, camera push and pressure mist. Preserve P1.1 launch, beat anchors and game entry; other guide/cockpit/throttle art is staging.
+
 ## v0.5.12 — Sortie P1.1 launch performance polish
 - New standalone HD cloudscape, short wheel-contact vapor, small airborne attitude correction and continued climb, refined nozzle/plume/heat details and portal mist. Preserve shot timing and battle logic.
 
