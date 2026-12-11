@@ -1,4 +1,4 @@
-# Current handoff — v0.5.18
+# Current handoff — v0.5.19
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
@@ -6,7 +6,7 @@ Asset intake organized: art/2d (game approved masters + 9 isolated reuse candida
 
 2D art direction v1.0 approved: Japanese Real Robot × C-Lite Arcade. Five exact canonical reference images under docs/art/2d-v1, production prompts and gates in modules/hud-art.md. Reference approval is not asset approval. Next ART/AA independent transparent production and reuse audit, then REP/HEL, skills and UI components. No runtime, version, balance or opening changes in this docs-only commit; Pages not reverified for this handoff.
 
-Sortie P2.6: preserve accepted 0–5.892s exterior/gate and 12.676–16.073s launch. New guide-painted.webp with 11 registered lamp pairs, floor/beam spill and push-in; original integrated pilot/operator art with moving reflection and opaque angled comms; isolated illustrated throttle grip + console with pivot motion and green clearance. Source hand derived from generated storyboard component (not full-frame collage); new standalone HD glove remains a quality target. Local standalone renderer TypeScript compiled; Chromium sampled guide/grip before final color tuning, deterministic repeat-seek passed. Full build/CI/Pages and producer acceptance pending. Do not advance beyond middle without acceptance. See modules/opening.md.
+Sortie P2.7: producer accepts P2.6 overall, locks guide tunnel and throttle action, requests helmet for realistic reflections and finer STANDBY/LAUNCH display. New pilot-helmet.webp original portrait, visor-clipped animation, perspective instrument glass/typography. Keep 0–9.280s and 12.676–16.073s locked, operator timing and throttle motion unchanged. Local isolated renderer strict TypeScript compiled and Chromium reviewed helmet and both instrument states; three repeat-seeks equal. Full build/Pages and producer review pending. P2.6 Pages v0.5.18 verified; browser 14 passed/4 failed in existing bow exact PNG repeat-seek tests, P2.6 middle tests passed. After final minor-shot review, resume at 16.073s airlift. See modules/opening.md.
 
 Sortie P2.4: producer accepts whole-frame atmosphere, requests removal of repeated regular mist strips. Replace repeated stamps with two separate cached continuous density fields, asymmetric clusters, multi-scale warped noise, independent drift/shear/opacity. Preserve sky, hull, camera, thrust, gate, launch and all music anchors. Local Chromium six poses, 90 samples, repeat-seek equality and five gate poses pixel-identical to P2.3. CI/Pages and physical art acceptance pending. Next formal tunnel and cockpit/throttle. See modules/opening.md.
 

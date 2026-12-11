@@ -1,3 +1,6 @@
+## v0.5.19 — Sortie P2.7 helmet and instrument polish
+- Producer accepted P2.6 tunnel and overall action; retain all accepted compositions and timings. New original helmeted pilot close-up, transparent visor with reflection clipped to glass; refine standby/launch instrument typography, inset raster glass, perspective and segmented readiness without changing throttle movement. No gameplay changes.
+
 ## v0.5.18 — Sortie P2.6 illustrated clearance
 - New painted corridor with registered sequential red lamp cores, local spill and floor reflection; integrated original cockpit portraits and angled operator communication; separately composited illustrated grip/lever and console with pivot motion and green clearance. Hand layer extracted from generated art, not a full-resolution independent key pose. Middle-shot producer review pending; preserve accepted exterior and launch, all timing and game entry.
 

@@ -1,4 +1,4 @@
-// SORTIE P2.6: illustrated shots, registered lighting and localized action.
+// SORTIE P2.7: illustrated shots, registered lighting and localized action.
 // All positions are normalized to the existing 1280 x 720 cinematic canvas.
 // Pure song-progress functions: scrubbing does not create new random effects.
 const W=1280,H=720;
@@ -43,11 +43,11 @@ function light(c:CanvasRenderingContext2D,points:readonly Point[],level:number,d
 export function renderGuide(c:CanvasRenderingContext2D,img:HTMLImageElement,p:number){const pose=guidePose(p);reset(c);c.save();c.translate(640,452);c.scale(pose.zoom,pose.zoom);c.translate(-640,-452);cover(c,img,0,0,W,H);c.fillStyle=`rgba(1,5,13,${pose.ambient})`;c.fillRect(0,0,W,H);
  for(let i=FIXTURES.length-1;i>=0;i--){const f=FIXTURES[i],level=pose.levels[i];light(c,f.left,level,f.depth,-1);light(c,f.right,level,f.depth,1);}
  c.save();c.globalCompositeOperation='screen';radial(c,640,451,115,90,[[0,`rgba(173,212,255,${.10+.16*ease(p)})`],[1,'rgba(65,120,180,0)']]);c.restore();c.restore();vignette(c,.38);return pose;}
-// Both compositions are existing original art, not transparent boxes pasted over a gradient.
-export function renderPilot(c:CanvasRenderingContext2D,pilot:HTMLImageElement,operator:HTMLImageElement,p:number,elapsed:number){const pose=pilotPose(p);reset(c);c.save();c.translate(855,340);c.scale(pose.zoom,pose.zoom);c.translate(-855,-340);cover(c,pilot,0,0,W,H);c.restore();
- c.fillStyle='rgba(5,12,24,.10)';c.fillRect(0,0,W,H);c.save();c.globalCompositeOperation='screen';radial(c,810,390,300,230,[[0,`rgba(48,139,212,${.055+.09*pose.reflect})`],[1,'rgba(38,119,220,0)']]);radial(c,1150,70,440,160,[[0,'rgba(227,78,36,.16)'],[1,'rgba(227,78,36,0)']]);c.restore();
- // A subtle reflected scan moves across the integrated cockpit portrait; no fabricated face redraw.
- c.save();c.globalCompositeOperation='screen';c.globalAlpha=.40*pose.reflect;const x=580+360*ease(p/.8),g=c.createLinearGradient(x-100,0,x+100,60);g.addColorStop(0,'rgba(50,177,218,0)');g.addColorStop(.48,'rgba(50,177,218,.15)');g.addColorStop(.52,'rgba(125,224,255,.17)');g.addColorStop(1,'rgba(50,177,218,0)');c.fillStyle=g;c.fillRect(x-100,128,200,390);c.restore();
+// Helmet close-up: lock the moving reflection to the painted visor, in image coordinates.
+export function renderPilot(c:CanvasRenderingContext2D,pilot:HTMLImageElement,operator:HTMLImageElement,p:number,elapsed:number){const pose=pilotPose(p);reset(c);c.save();c.translate(855,340);c.scale(pose.zoom,pose.zoom);c.translate(-855,-340);cover(c,pilot,0,0,W,H);
+ c.save();c.scale(S,T);c.beginPath();c.moveTo(864,340);c.bezierCurveTo(864,232,950,167,1080,142);c.bezierCurveTo(1235,142,1435,211,1495,288);c.bezierCurveTo(1560,365,1508,546,1414,692);c.lineTo(1372,736);c.bezierCurveTo(1322,685,1260,693,1187,708);c.bezierCurveTo(1084,688,938,546,878,462);c.bezierCurveTo(861,430,859,381,864,340);c.closePath();c.clip();
+ c.globalCompositeOperation='screen';const x=950+390*ease(p/.9),g=c.createLinearGradient(x-115,180,x+115,235);g.addColorStop(0,'rgba(70,163,220,0)');g.addColorStop(.42,`rgba(69,173,223,${.055*pose.reflect})`);g.addColorStop(.55,`rgba(140,228,255,${.16*pose.reflect})`);g.addColorStop(1,'rgba(69,173,223,0)');c.fillStyle=g;c.fillRect(x-150,110,300,650);c.restore();c.restore();
+ c.fillStyle='rgba(5,12,24,.055)';c.fillRect(0,0,W,H);c.save();c.globalCompositeOperation='screen';radial(c,1150,70,440,160,[[0,'rgba(227,78,36,.12)'],[1,'rgba(227,78,36,0)']]);c.restore();
  // Opaque angled communication insert. It enters left, away from the hero's eyes.
  if(pose.link>.001){const shift=-(1-pose.link)*530; c.save();c.translate(shift,0);c.beginPath();c.moveTo(0,0);c.lineTo(525,0);c.lineTo(376,H);c.lineTo(0,H);c.closePath();c.clip();cover(c,operator,0,0,540,H,.54,.48);c.fillStyle='rgba(10,28,47,.13)';c.fillRect(0,0,540,H);const edge=c.createLinearGradient(0,0,540,0);edge.addColorStop(0,'rgba(4,12,24,.02)');edge.addColorStop(1,'rgba(4,12,24,.26)');c.fillStyle=edge;c.fillRect(0,0,540,H);c.restore();c.save();c.translate(shift,0);c.strokeStyle='#89aabd';c.lineWidth=2;c.globalAlpha=.8;c.beginPath();c.moveTo(525,0);c.lineTo(376,H);c.stroke();c.globalAlpha=1;c.fillStyle='rgba(4,15,25,.76)';c.fillRect(32,600,238,37);c.fillStyle='#9dd9e2';c.font='600 15px monospace';c.fillText('COMMS / LINK',44,624);for(let i=0;i<7;i++){const h=3+19*pose.talk*(.28+.72*Math.abs(Math.sin(elapsed*17+i*1.83)));c.fillStyle='#72d4d0';c.fillRect(191+i*9,619-h/2,4,h);}c.restore();}
  vignette(c,.36);return pose;}
@@ -57,9 +57,18 @@ export function renderThrottle(c:CanvasRenderingContext2D,guide:HTMLImageElement
  c.save();c.translate(pose.shake,0);
  const cs=1.48,cx=-28,cy=-5;c.drawImage(consoleArt,cx,cy,420*cs,504*cs);
  const color=pose.green?'72,255,155':'255,65,41',hot=pose.green?'#c1ffe0':'#ffc1a3';
- // The existing display is an actual skewed surface; constrain the new light and labels to its glass.
- c.save();c.translate(cx,cy);c.scale(cs,cs);c.beginPath();c.moveTo(146,155);c.lineTo(419,221);c.lineTo(419,345);c.lineTo(96,281);c.closePath();c.clip();c.fillStyle=`rgba(${color},.10)`;c.fillRect(86,146,360,205);c.save();c.translate(258,249);c.rotate(.223);c.textAlign='center';c.textBaseline='middle';c.shadowColor=`rgb(${color})`;c.shadowBlur=12;c.fillStyle=hot;c.font='bold 31px system-ui, sans-serif';c.fillText(pose.green?'LAUNCH':'STANDBY',0,1);c.shadowBlur=0;c.fillStyle=`rgba(${color},.9)`;c.fillRect(-80,28,160,2);c.restore();c.restore();
- c.save();c.translate(cx,cy);c.scale(cs,cs);c.lineWidth=1.7;c.strokeStyle=`rgba(${color},.76)`;c.shadowColor=`rgb(${color})`;c.shadowBlur=7;c.beginPath();c.moveTo(146,155);c.lineTo(417,220);c.moveTo(96,281);c.lineTo(417,345);c.moveTo(96,281);c.lineTo(146,155);c.stroke();c.shadowBlur=6;c.fillStyle=hot;c.beginPath();c.moveTo(34,4);c.lineTo(169,39);c.lineTo(165,56);c.lineTo(32,22);c.closePath();c.fill();c.restore();
+ // Paint the instrument's emissive glass in the perspective of the existing recess.
+ c.save();c.translate(cx,cy);c.scale(cs,cs);c.beginPath();c.moveTo(146,155);c.lineTo(419,221);c.lineTo(419,345);c.lineTo(96,281);c.closePath();c.clip();
+ c.transform(1,.242,-.397,1,146,155);const glass=c.createLinearGradient(0,0,0,128);glass.addColorStop(0,pose.green?'#102720':'#2b171a');glass.addColorStop(.55,pose.green?'#16382c':'#381c1c');glass.addColorStop(1,pose.green?'#0b1c19':'#1c1117');c.fillStyle=glass;c.fillRect(0,0,330,130);
+ c.lineWidth=.8;c.strokeStyle=`rgba(${color},.36)`;c.strokeRect(4,4,306,119);c.strokeStyle=`rgba(${color},.16)`;c.strokeRect(7,7,300,113);
+ // Compact instrument typography, with space reserved for the hand at full travel.
+ c.textAlign='left';c.textBaseline='middle';c.fillStyle=`rgba(${color},.75)`;c.font='600 10px monospace';c.fillText('CATAPULT  /  01',19,21);c.fillStyle=`rgba(${color},.32)`;c.fillRect(19,33,145,1);
+ c.shadowColor=`rgba(${color},.65)`;c.shadowBlur=4;c.fillStyle=hot;c.font='600 25px monospace';c.fillText(pose.green?'LAUNCH':'STANDBY',19,59);c.shadowBlur=0;
+ c.fillStyle=`rgba(${color},.78)`;c.font='500 9px monospace';c.fillText(pose.green?'CLEAR TO DEPART':'AWAIT CLEARANCE',19,80);
+ for(let i=0;i<9;i++){c.fillStyle=`rgba(${color},${pose.green?.78:i<Math.floor(pose.travel*9)?.67:.19})`;c.fillRect(19+i*13,94,10,4);}
+ // Faint raster texture and restrained specular edge, rather than an overlaid neon outline.
+ c.fillStyle='rgba(0,0,0,.075)';for(let i=1;i<128;i+=3)c.fillRect(0,i,330,.55);const sheen=c.createLinearGradient(0,0,180,128);sheen.addColorStop(0,'rgba(195,226,239,.065)');sheen.addColorStop(.46,'rgba(195,226,239,.015)');sheen.addColorStop(1,'rgba(195,226,239,0)');c.fillStyle=sheen;c.fillRect(0,0,330,128);c.restore();
+ c.save();c.translate(cx,cy);c.scale(cs,cs);c.shadowColor=`rgb(${color})`;c.shadowBlur=5;c.fillStyle=hot;c.beginPath();c.moveTo(34,4);c.lineTo(169,39);c.lineTo(165,56);c.lineTo(32,22);c.closePath();c.fill();c.restore();
  c.save();c.globalCompositeOperation='screen';radial(c,340,345,245,168,[[0,`rgba(${color},${pose.green?.26:.17})`],[1,`rgba(${color},0)`]]);radial(c,100,42,112,52,[[0,`rgba(${color},.44)`],[1,`rgba(${color},0)`]]);c.restore();
  // Positive travel is physical rotation about the bottom of the shaft. Grip, glove and cuff remain registered.
  const gx=500,gy=-25,gs=1.5,px=gx+105*gs,py=gy+504*gs;
