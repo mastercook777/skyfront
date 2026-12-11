@@ -542,7 +542,7 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102
 .touch-layout.practice .actions{width:calc(2 * var(--action-size) + var(--action-gap));grid-template-columns:repeat(2,var(--action-size));gap:var(--action-gap);bottom:calc(var(--bottom) + 9px)}
 .touch-layout.practice #transform{width:var(--action-size);height:var(--action-size)}
 .touch-layout #armyHud{left:calc(var(--left) + var(--thumb-inset) + var(--rail) + var(--hud-gap));right:calc(var(--right) + var(--action-width) + var(--hud-gap) + 3px);max-width:290px}
-.touch-layout #armyHud #cards .unitCard{height:48px;min-height:48px;border-radius:0;background:#142e39d9}
+.touch-layout #armyHud #cards .unitCard{height:44px;min-height:44px;border-radius:0;background:#142e39d9}
 .touch-layout #armyHud #cards .unitCard .hudIcon{width:30px;height:30px;margin-top:-5px}
 .touch-layout #armyHud #cards .unitCard strong{font-size:8px;bottom:1px;left:10px}
 .touch-layout #armyHud #cards .unitCard .unitStock{font-size:8px;top:1px;left:2px}
