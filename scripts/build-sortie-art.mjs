@@ -1,5 +1,6 @@
 import sharp from 'sharp';
 import {mkdir,copyFile} from 'node:fs/promises';
+import {buildHairAtlas} from './sortie-cast-motion.mjs';
 // Original candidate sheet retained in art/op; the two runtime images are
 // exact half-frame crops, uniformly resized and encoded without stretching.
 const source='art/op/sortie/release-key-poses-p2.29.png',out='public/op/sortie';
@@ -33,20 +34,22 @@ console.log('Sortie: generated isolated Title candidate assets');
   const cel=await sharp(castSource).extract({left:i*887,top:0,width:887,height:887}).png().toBuffer();
   const closed=await sharp(cel).composite([{input:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="887" height="887">'+eyelids[i]+'</svg>')}]).png().toBuffer();
   for(const [suffix,art] of [['open',cel],['closed',closed]])await sharp(art).resize(720,720).webp({quality:94,alphaQuality:100}).toFile(titleOut+'/'+name+'-p3.3-'+suffix+'.webp');
+  await buildHairAtlas(cel,i,titleOut+'/'+name+'-hair-p3.4.webp');
  }
  // Preserve the accepted operator cut-in registration, exact face and bridge
  // lighting; only repaint the visible cream uniform panels to dusty rose.
  // The lossless derivative keeps all unmasked decoded source pixels intact.
  const original=await sharp('public/op/operator.jpg').removeAlpha().raw().toBuffer({resolveWithObject:true});
  const ow=original.info.width,oh=original.info.height;
- const mask=await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="'+ow+'" height="'+oh+'" viewBox="0 0 960 540"><path d="M137 540 L159 495 Q177 465 207 452 L251 445 L296 432 L329 443 L365 467 L411 480 L470 500 L552 540Z" fill="white"/></svg>')).ensureAlpha().raw().toBuffer();
+ const mask=await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="'+ow+'" height="'+oh+'" viewBox="0 0 960 540"><path d="M141 540 L154 515 Q186 504 211 501 Q242 495 268 488 L284 471 Q299 478 316 492 L346 510 L368 540Z M291 453 Q303 455 316 465 L351 494 L390 521 L408 540 L371 540 L338 518 L308 486Z M401 502 L429 513 L459 520 L486 540 L411 540Z M480 505 L510 515 L542 522 L564 540 L503 540Z" fill="white"/></svg>')).ensureAlpha().raw().toBuffer();
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
  for(let i=0;i<ow*oh;i++){
   const o=i*3,r=original.data[o],g=original.data[o+1],b=original.data[o+2],l=.25*r+.6*g+.15*b;
-  const neutral=1-smooth((b-r-4)/28),gold=1-smooth((r-g-15)/28)*smooth((g-b-10)/20);
-  const weight=mask[i*4+3]/255*smooth((l-57)/50)*neutral*gold;
-  const target=[Math.min(255,l*1.06+5),Math.min(255,l*.72+8),Math.min(255,l*.76+8)];
+  const gold=1-smooth((r-g-15)/28)*smooth((g-b-10)/20);
+  const weight=mask[i*4+3]/255*smooth((l-26)/42)*gold*.96;
+  // Restore a visible rose body even on shaded blue cloth, retaining painted luminance.
+  const target=[Math.min(255,l*1.19+27),Math.min(255,l*.78+12),Math.min(255,l*.83+14)];
   for(let c=0;c<3;c++)original.data[o+c]=Math.round(original.data[o+c]*(1-weight)+target[c]*weight);
  }
- await sharp(original.data,{raw:{width:ow,height:oh,channels:3}}).webp({lossless:true}).toFile(out+'/operator-rose-p3.3.webp');
- console.log('Sortie P3.3: isolated cast, registered blink cels and costume-only cut-in derivative');
+ await sharp(original.data,{raw:{width:ow,height:oh,channels:3}}).webp({lossless:true}).toFile(out+'/operator-rose-p3.4.webp');
+ console.log('Sortie P3.4: cached local hair cels, registered blink patches and corrected rose body panels');

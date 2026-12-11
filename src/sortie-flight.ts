@@ -37,16 +37,20 @@ export function flightComposition(id:AnimaticShot,p:number){
  // truck the camera and look target together to make room for the grouped cast.
  // Aircraft world positions, formation lanes and all previous shots stay fixed.
  const titleTruck=id==='title'?ease(p/.58):0;
- return {distance:mix(38,49,settle)-3*establish+4*titleTruck,side:mix(-17,-8,settle)+3*establish+13.2*titleTruck,lookX:13.2*titleTruck,height:mix(12,13.5,settle),lookY:mix(5,1.6,settle)-8.5*titleTruck,fov:mix(43,41,settle),settle,wind:.23+.65*q.surge+.42*q.dive+(id==='ascent'?.30*Math.sin(Math.PI*p):0),join:q.join};
+ return {distance:mix(38,49,settle)-3*establish+4*titleTruck,side:mix(-17,-8,settle)+3*establish+13.2*titleTruck,lookX:13.2*titleTruck,height:mix(12,13.5,settle),lookY:mix(5,1.6,settle)-9.2*titleTruck,fov:mix(43,41,settle),settle,wind:.23+.65*q.surge+.42*q.dive+(id==='ascent'?.30*Math.sin(Math.PI*p):0),join:q.join};
 }
 // Title-only station keeping. All offsets ramp from zero after the approved
 // callback; aircraft do not fly in synchronized loops or change formation lanes.
 export function titleFlightMotion(t:number,index:number){
- const age=Math.max(0,t-TITLE_ANCHOR),a=ease(age/1.7),phase=index*2.13;
+ const age=Math.max(0,t-TITLE_ANCHOR),phase=index*2.13;
+ // Looking along +Z: screen-right is -X, positive Z roll lowers the
+ // screen-right wing, negative pitch raises the nose. Lead, then wingmen.
+ const u=clamp((age-index*.10)/1.90),travel=ease(u),turn=Math.sin(Math.PI*u)**2;
+ const a=ease((age-1.25)/1.35);
  const s=(f:number,shift=0)=>Math.sin(age*f+phase+shift);
- return {x:a*(.23*s(.43)+.12*s(.91,1.4)),y:a*(.28*s(.66)+.11*s(1.18,1.9)),z:a*.36*s(.48,2),
-  pitch:a*(.025*s(.69,1)+.010*s(1.37)),yaw:a*.027*s(.47,2),
-  roll:a*(.115*s(.47)+.035*s(.93,1.2))};
+ return {x:-1.85*travel+a*(.23*s(.43)+.12*s(.91,1.4)),y:.78*travel+a*(.28*s(.66)+.11*s(1.18,1.9)),z:.32*travel+a*.36*s(.48,2),
+  pitch:-.085*turn+a*(.025*s(.69,1)+.010*s(1.37)),yaw:-.095*turn+a*.027*s(.47,2),
+  roll:(.25-index*.026)*turn+a*(.115*s(.47)+.035*s(.93,1.2))};
 }
 export class FlightAtmosphere{
  private readonly far=sheet(19);

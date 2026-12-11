@@ -1,3 +1,6 @@
+## v0.5.66 — Sortie P3.4 coordinated title climb and cast polish
+- Title-only real aircraft right bank, staggered climb, slight extra logo clearance; retain callback and ongoing independent corrections. Correct visible rose cut-in body panels against original OP art; cache nine hair-only cels per character, independent eyelid overlays and 24Hz updates. Preserve OP cues, current logo/menu and gameplay.
+
 ## v0.5.65 — Sortie P3.3 living cast and formation
 - Raise title formation and add bounded independent station-keeping, preserve locked callback and all song anchors. Generate unhelmeted pilot and dusty-rose Operator based on original OP reference, independent cels with local hair movement, breathing and separate blinks. Repaint only the accepted cut-in uniform region using lossless derivative. Original art and game untouched.
 

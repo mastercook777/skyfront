@@ -116,7 +116,7 @@ export class SortieAnimatic{
   if(climb){this.camera.fov=climb.fov;this.camera.position.set(climb.x+climb.side,climb.y+climb.height,climb.z+climb.back);this.camera.lookAt(climb.x+climb.lookX,climb.y+climb.lookY,climb.z+climb.lookZ);}
   if(attack){const c=salvoCamera(t);this.camera.fov=c.fov;this.camera.position.set(c.x,c.y,c.z);this.camera.lookAt(c.tx,c.ty,c.tz);}
   this.camera.updateProjectionMatrix();
-  // Camera remains steady while the aircraft individually correct station and bank.
+  // Post-callback: coordinated climbing right turn, then independent station keeping. Camera is set before applying the aircraft offsets.
   if(id==='title')for(const [i,o] of [this.plane,...this.wingmen].entries()){const m=titleFlightMotion(t,i);o.position.x+=m.x;o.position.y+=m.y;o.position.z+=m.z;o.rotation.x+=m.pitch;o.rotation.y+=m.yaw;o.rotation.z+=m.roll;}
   this.wakes.forEach((wake,i)=>{const o=i<2?this.plane:this.wingmen[Math.floor(i/2)-1];wake.update(o,i%2===0?-1:1,this.camera,t,compose.wind,polish&&o.visible);});
   const salvo=this.salvo.update(t,this.camera,attack);this.renderer.render(this.air,this.camera);return salvo;

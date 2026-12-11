@@ -1,4 +1,4 @@
-/* P3.3 — runtime title, composed above the original live sky and aircraft.
+/* P3.4 — runtime title, composed above the original live sky and aircraft.
  * Shared C-Lite tokens, slash marks, steel/charcoal stepped bevels. */
 #stage[data-shot="title"] #lettertop,#stage[data-shot="title"] #letterbottom{display:none}
 #animatic-title{container-type:size;display:block;isolation:isolate;inset:0;padding:0;overflow:hidden;pointer-events:none;color:#f1f4f7;font-family:"Arial Narrow","Roboto Condensed",Arial,sans-serif;text-shadow:none}

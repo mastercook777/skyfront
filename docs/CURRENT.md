@@ -1,8 +1,8 @@
-# Current handoff — v0.5.65
+# Current handoff — v0.5.66
 Updated 2026-12-12. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Opening — active production
-P3.2 grouped Title composition, music-led menu and full Take 1 accepted in principle. P3.3: producer requests higher formation clearance, independent flight corrections, unhelmeted pilot, consistent dusty-rose Operator, hair motion and blinks. New candidate cast source based on original OP portraits; two isolated runtime cels each (registered closed eyes), local crown/hair flow and slight breathing. Costume-only recolor of the accepted OP cut-in preserves face and exact crop/lighting; original source unchanged. Title camera only lowers aim after locked callback to reserve logo space; independent bounded station-keeping. Preserve all OP timing and other shots, menu cues, logo size, normal entry and game. CI/Pages/actual phone art review pending.
+P3.2 grouped Title composition, music-led menu and full Take 1 accepted in principle. P3.3 candidate cast retained. Producer reports old-looking cut-in and requests natural hair and coordinated right/up bank. P3.4: registered rose body-panel mask expanded/corrected against original OP image (face, headset, navy collar and gold unchanged), offline nine hair-only cels per character with separately registered blink patches, coordinated actual aircraft rightward climb and staggered bank after the locked callback; independent cruise continues. No logo/menu/OP timing or game changes. CI/Pages and phone art/motion review pending.
 
 ## HUD / source art
 C-Lite P9: producer confirms P8 iPhone clipping fix (14/14 HUD browser passes); requests remove duplicate upper-left HP and form text. World hero health remains unchanged and authoritative. Live card now permanent enlarged mech portrait, prominent level and full-width bounded EXP with real fraction/MAX; preserve upgrade/build actions, footprint width, other HUD, Playground and isolated Studio. Update responsive bounds regressions and check actual overhead HP. CI/Pages and phone visual review pending.
