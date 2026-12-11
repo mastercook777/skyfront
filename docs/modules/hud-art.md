@@ -30,3 +30,6 @@ ART/AA/REP/HEL masters approved and ingested 2026-12-11 (see art/2d/units/README
 
 ## Asset intake
 See [core-game source library](../../art/2d/README.md). Approved masters go in art/2d/{units,skills,hud,system,portraits}; isolated reuse candidates in art/2d/candidates. Opening/title originals belong in art/op. Public/UI files are runtime derivatives, not source masters. The production studio commits only reviewed original files; the main game development session integrates them. Do not ingest screenshots or crop the integrated HUD board.
+
+## C-Lite Studio P1
+Standalone /hud.html, linked from Battle Lab. src/hud-clite.ts and CSS reusable visual primitives; src/hud-studio.ts and CSS only review state and layout. Uses original four approved unit masters plus nine isolated candidates in this separate preview, not live game or automatic asset promotion. Preview-only alpha-bound normalization preserves masters. Static armor geometry and real dynamic segment/state layers, full-size and phone-size modes, contrasting surface. Compare with integration.webp; producer acceptance at actual sizes before replacing live HUD. No OP changes. Test e2e/hud-studio.spec.ts. Existing live HUD remains authoritative for gameplay.

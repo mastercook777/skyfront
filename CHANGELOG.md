@@ -1,3 +1,6 @@
+## v0.5.28 — C-Lite HUD Studio P1
+- Isolated interactive component implementation and Battle Lab link; layered armor geometry, segmented meters and cooldowns, actual art preview for eight roles and five operations, wide/compact cards, hero/cargo/map/joystick. Bright surface and phone-scale reviews; candidates remain preview-only. No live battle HUD, balance or OP changes. Browser and Pages verification pending.
+
 ## v0.5.27 — Sortie P2.15 soft cloud recycling
 - Flight cloud sprites and 2D atmospheric sheets fade smoothly at both ends of their travel before spatial recycling; cloud mask detail and foreground optical layer fade continuously. Preserve flight composition, lighting, hero choreography, six locked shots and exact Take 1.
 

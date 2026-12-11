@@ -65,6 +65,10 @@ jobs:
                 track="public/op/audio/beyond-the-skyfront-take1.mp3"
                 curl -fsSL --max-time 30 -H 'Cache-Control: no-cache' "${base}op/audio/beyond-the-skyfront-take1.mp3?_=$nonce" -o /tmp/skyfront-take1.mp3
                 cmp "$track" /tmp/skyfront-take1.mp3
+                hud="$(curl -fsSL --max-time 12 "${base}hud.html?_=$nonce" || true)"
+                hudasset="$(printf '%s' "$hud" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
+                if [ -z "$hudasset" ] || ! curl -fsSL --max-time 15 "${base}${hudasset#./}" -o /dev/null; then sleep 3; continue; fi
+                echo "SKYFRONT_HUD_STUDIO_ONLINE_VERIFIED"
                 echo "SKYFRONT_ONLINE_VERIFIED v$actual (game + opening + sortie + art + exact Take 1)"
                 exit 0
               fi

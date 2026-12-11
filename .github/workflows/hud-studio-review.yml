@@ -1,0 +1,25 @@
+name: HUD Studio review
+on:
+  push:
+    branches: [main]
+    paths: ['hud.html','src/hud-clite*','src/hud-studio*','e2e/hud-studio.spec.ts','.github/workflows/hud-studio-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/hud-studio.spec.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hud-studio-review
+          path: test-results/
