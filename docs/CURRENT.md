@@ -1,8 +1,11 @@
-# Current handoff — v0.5.2
+# Current handoff — v0.5.3
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Opening Lab: producer-approved independent 20s OP experiment, /op.html. Take 1 measured section/downbeats, local audio clock or silent preview, existing Vanguard rig/warfield/army models, SVG eye placeholder, cinematic effects/title; no game changes and no song bundled. CI and device visual acceptance pending. See modules/opening.md.
+Mobile Command HUD: icon-first live touch HUD, top A/B/C ownership/capture/link/cut, top-right map, inset joystick, separate load/drop with actual cargo pips, transformation above enlarged missile, optional skill reserve, centered bottom army icons and numeric counters. Hide duplicate tools in live touch only (LAB access retained), PC keeps full text and keyboard layout. Original shared 64px vector glyph family authored in code, no baked borders. No simulation changes. CI and real phone acceptance pending. Next per-role telemetry after producer approval.
+
+
+Previous: Opening Lab: producer-approved independent 20s OP experiment, /op.html. Take 1 measured section/downbeats, local audio clock or silent preview, existing Vanguard rig/warfield/army models, SVG eye placeholder, cinematic effects/title; no game changes and no song bundled. CI and device visual acceptance pending. See modules/opening.md.
 
 Command HUD: producer approved layout first, icons separately. Numeric mirrored HQ bars, objective diamonds, shared angular panels, compact army status. PC vertical real-key action/status panels, no joystick; touch thumb fan with larger missile, inset joystick, cooldown ring, cargo/shift status. Presentation derived from existing state; no balance changes. Existing icon artwork temporary. CI/physical acceptance pending. Next unified AI icon assets then telemetry.
 

@@ -1,7 +1,11 @@
+# Changelog
+
+## v0.5.3 — Mobile Command HUD
+- Rework live mobile HUD as icon-first observation / operation / army zones. A/B/C ownership diamonds only, real capture bars, contested/cut/link shape cues; compact world labels. Move joystick inward/up, reserve right-thumb fan with large missile and transform above, separate load/drop and optional skill; cargo pips reflect actual capacity. Minimap stays top-right, remove duplicate map/reset/return controls from live HUD (LAB retains actions). Shared original vector silhouettes for eight units and action/status icons; PC retains full keyboard/status UI. No gameplay or balance changes. Mobile regression covers visible text removal and geometry; physical acceptance pending.
+
 ## v0.5.2 — Opening Lab
 - Separate 20-second cinematic preview with measured Take 1 cuts, local audio sync, existing Vanguard transformation and battle art; no gameplay changes. No bundled music.
 
-# Changelog
 
 ## v0.5.1 — Command HUD
 - Rebuild battle HUD with translucent angular framing, numeric HQ health, mirrored health bars and objective diamonds. PC vertical action/readiness panels with actual key bindings and no joystick; touch fan with enlarged missile action, inset thumbstick, reserved optional skill position. Bind missile/skill cooldown fill and remaining seconds, transformation state, cargo capacity and drop eligibility to existing simulation. Existing icon assets retained for next art pass; no combat or economy changes. Physical review pending.
