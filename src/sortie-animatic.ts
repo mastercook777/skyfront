@@ -5,7 +5,7 @@ import {TransformationRig} from './transformation';
 import {createUnitModel,type UnitKind} from './unit-art';
 import {cargoScale} from './unit-scale';
 import {world} from './world';
-import {FlightAtmosphere,FlightWake,flightComposition,polishedFlight} from './sortie-flight';
+import {FlightAtmosphere,FlightWake,flightComposition,polishedFlight,flightCloudMotion,cloudCycle} from './sortie-flight';
 import {airliftPose,clamp,ease,animaticPose,type AnimaticShot} from './sortie-timeline';
 
 // P2.13 animatic: deterministic choreography, existing art and actual game models.
@@ -84,7 +84,7 @@ export class SortieAnimatic{
   this.wingmen.forEach((o,i)=>{const side=i===0?-1:1;o.visible=formation;o.position.set(side*(6.8+22*(1-q.join)),4.6+i*.45,-5.7-i*.8-13*(1-q.join));o.rotation.set(0,-side*.26*(1-q.join),side*(.04+.18*(1-q.join)));poseAircraft(o,0,28,t*1000,true);});
   this.enemies.forEach((o,i)=>{o.visible=attack&&p<.83+i*.06;o.position.set(-8+i*16,7+i*2,33+p*4);o.rotation.set(0,0,.12*(i?1:-1));poseAircraft(o,0,24,t*1000,true);});
   this.flightSun.visible=polish;this.flightFill.visible=polish;
-  this.clouds.forEach((s,i)=>{const z=fract(i*.381-t*.085)*124-62;s.position.set((i*31%94)-47,-6+(i%5)*.8,z);s.scale.set(18+i%5*4,5+i%3*1.6,1);s.material.map=polish?this.flight.clouds[i%3]:this.cloudTex;s.material.color.setHex(polish?0xffffff:0xf3f6ff);s.material.opacity=polish?.45+(i%4)*.09:.48+(i%4)*.10;});
+  this.clouds.forEach((s,i)=>{const motion=flightCloudMotion(i,t);s.position.set((i*31%94)-47,-6+(i%5)*.8,motion.z);s.scale.set(18+i%5*4,5+i%3*1.6,1);s.material.map=polish?this.flight.clouds[i%3]:this.cloudTex;s.material.color.setHex(polish?0xffffff:0xf3f6ff);s.material.opacity=(polish?.45+(i%4)*.09:.48+(i%4)*.10)*motion.opacity;});
   this.contrails.forEach((m,i)=>{const o=i<2?this.plane:this.wingmen[Math.floor(i/2)-1];m.visible=o.visible&&!polish;m.position.copy(o.position).add(V(i%2===0?-1.1:1.1,-.1,-10).applyQuaternion(o.quaternion));m.quaternion.copy(o.quaternion).multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),Math.PI/2));m.scale.y=1+q.surge*.8;});
   this.missiles.forEach((m,i)=>{
    const f=clamp((p-.10-i*.035)/.62),target=this.enemies[i%2].position,side=i%2?1:-1;
@@ -132,7 +132,7 @@ export class SortieAnimatic{
  private cloudVeil(t:number,amount:number){
   const c=this.ctx;c.clearRect(0,0,1280,720);if(amount<=.001)return;
   c.globalAlpha=amount;c.fillStyle='#e0e9ed';c.fillRect(0,0,1280,720);
-  for(let i=0;i<12;i++){const x=fract(i*.319+t*.12)*1900-400,y=(i*131%840)-90,w=580+(i%4)*140;c.globalAlpha=amount*.85;c.drawImage(this.cloudImage,x-w/2,y-160,w,320);}
+  for(let i=0;i<12;i++){const cycle=cloudCycle(i*.319+t*.12,.24,.20),x=cycle.phase*1900-400,y=(i*131%840)-90,w=580+(i%4)*140;c.globalAlpha=amount*.85*cycle.opacity;c.drawImage(this.cloudImage,x-w/2,y-160,w,320);}
   c.globalAlpha=1;
  }
  render(id:AnimaticShot,p:number,t:number){
@@ -140,7 +140,7 @@ export class SortieAnimatic{
   const polished=air&&polishedFlight(id);this.flightBack.hidden=!polished;this.plate.hidden=!air||polished;this.plate.src=this.sky.src;this.plate.style.transform='scale(1.08) translate('+(-1.8*Math.sin(t*.27))+'%, '+(id==='descent'?2*p:0)+'%)';
   if(polished)this.flight.background(t,id,p);
   let counts={carried:0,grounded:0,form:0};if(ground)counts=this.groundFrame(t,p,id);else this.airFrame(t,p,id);
-  this.cloudVeil(t,q.veil);if(polished&&q.veil<.99)this.flight.foreground(t,id,p);
+  this.cloudVeil(t,q.veil);if(polished)this.flight.foreground(t,id,p,1-ease(q.veil));
   return {...q,...counts,form:q.form,polished,layer:ground?'battlefield':'painted-sky'};
  }
 }

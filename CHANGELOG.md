@@ -1,3 +1,6 @@
+## v0.5.27 — Sortie P2.15 soft cloud recycling
+- Flight cloud sprites and 2D atmospheric sheets fade smoothly at both ends of their travel before spatial recycling; cloud mask detail and foreground optical layer fade continuously. Preserve flight composition, lighting, hero choreography, six locked shots and exact Take 1.
+
 ## v0.5.26 — Sortie P2.14 shared flight photography
 - Reuse approved painted sky with cached independent organic cloud-density sheets, layered parallax, aviation light, camera-facing tapered wakes and restrained optical airflow. Wider formation/title framing, continuous callback/title camera. Keep battle draft, locked shots, soundtrack and title reveal schedule unchanged.
 

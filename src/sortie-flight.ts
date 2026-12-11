@@ -2,6 +2,16 @@ import * as T from 'three';
 import {clamp,ease,animaticPose,type AnimaticShot} from './sortie-timeline';
 const W=1280,H=720,fract=(x:number)=>x-Math.floor(x);
 const mix=(a:number,b:number,p:number)=>a+(b-a)*p;
+// Recycle only at zero opacity. Smoothstep gives zero slope at both ends,
+// independent of frame rate and seek history. Phase decreases for 3D travel.
+export function cloudCycle(raw:number,fadeIn=.19,fadeOut=.16){
+ const phase=fract(raw);
+ return {phase,opacity:ease(phase/fadeIn)*ease((1-phase)/fadeOut)};
+}
+export function flightCloudMotion(index:number,time:number){
+ const q=cloudCycle(index*.381-time*.085,.22,.24);
+ return {z:q.phase*124-62,opacity:q.opacity};
+}
 function hash(x:number,y:number,seed:number){return fract(Math.sin(x*127.1+y*311.7+seed*71.9)*43758.5453123);}
 function noise(x:number,y:number,seed:number){const a=Math.floor(x),b=Math.floor(y),u=ease(fract(x)),v=ease(fract(y));return mix(mix(hash(a,b,seed),hash(a+1,b,seed),u),mix(hash(a,b+1,seed),hash(a+1,b+1,seed),u),v);}
 function fbm(x:number,y:number,seed:number){return .52*noise(x,y,seed)+.25*noise(x*2.04,y*2.04,seed+1)+.15*noise(x*4.11,y*4.11,seed+2)+.08*noise(x*8.2,y*8.2,seed+3);}
@@ -44,18 +54,18 @@ export class FlightAtmosphere{
   c.drawImage(this.sky,-(w-W)/2+20*Math.sin(t*.09),-(h-H)/2+9*Math.sin(t*.13)+q.settle*16,w,h);
   const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(12,44,92,.19)');g.addColorStop(.48,'rgba(65,99,139,.025)');g.addColorStop(1,'rgba(242,209,163,.18)');c.fillStyle=g;c.fillRect(0,0,W,H);
   // Painted horizon and cloud banks move at distinct apparent distances.
-  for(let i=0;i<3;i++){const x=fract(i*.41+t*.008)*1900-630;c.globalAlpha=.23;c.drawImage(this.far,x,384+i%2*34,1000,218);}
-  for(let i=0;i<4;i++){const x=fract(i*.29+t*.029)*2450-900;c.globalAlpha=.61;c.drawImage(i%2?this.middle:this.near,x,487+(i*29%88),1000+i%3*100,245);}
+  for(let i=0;i<3;i++){const q=cloudCycle(i*.41+t*.008);const x=q.phase*1900-630;c.globalAlpha=.23*q.opacity;c.drawImage(this.far,x,384+i%2*34,1000,218);}
+  for(let i=0;i<4;i++){const q=cloudCycle(i*.29+t*.029);const x=q.phase*2450-900;c.globalAlpha=.61*q.opacity;c.drawImage(i%2?this.middle:this.near,x,487+(i*29%88),1000+i%3*100,245);}
   c.globalAlpha=1;
  }
- foreground(t:number,id:AnimaticShot,p:number){
+ foreground(t:number,id:AnimaticShot,p:number,visibility=1){
   const c=this.front,q=flightComposition(id,p);
   c.save();c.globalCompositeOperation='source-over';
   // Soft warm optical spill and a cool top grade; no baked sun disc or lens-flare chain.
-  const glow=c.createRadialGradient(1040,180,0,1040,180,700);glow.addColorStop(0,'rgba(255,226,178,.14)');glow.addColorStop(.40,'rgba(255,221,181,.06)');glow.addColorStop(1,'rgba(255,221,181,0)');c.fillStyle=glow;c.fillRect(0,0,W,H);
-  for(let i=0;i<3;i++){const x=fract(i*.37+t*.067)*2650-1150;const y=570+(i*43%118);c.globalAlpha=.28+q.wind*.12;c.drawImage(i===1?this.middle:this.near,x,y,1120,240);}
+  const glow=c.createRadialGradient(1040,180,0,1040,180,700);glow.addColorStop(0,'rgba(255,226,178,.14)');glow.addColorStop(.40,'rgba(255,221,181,.06)');glow.addColorStop(1,'rgba(255,221,181,0)');c.globalAlpha=visibility;c.fillStyle=glow;c.fillRect(0,0,W,H);
+  for(let i=0;i<3;i++){const cycle=cloudCycle(i*.37+t*.067,.22,.18);const x=cycle.phase*2650-1150;const y=570+(i*43%118);c.globalAlpha=(.28+q.wind*.12)*cycle.opacity*visibility;c.drawImage(i===1?this.middle:this.near,x,y,1120,240);}
   // Radially departing, non-uniform air filaments. Sparse at cruise/title.
-  const cx=680,cy=326;c.globalAlpha=1;c.lineCap='round';
+  const cx=680,cy=326;c.globalAlpha=visibility;c.lineCap='round';
   for(let i=0;i<22;i++){
    const angle=hash(i,2,17)*Math.PI*2,phase=fract(t*(.32+q.wind*.28)+hash(i,3,12)),radius=240+phase*620;
    const length=(14+hash(i,9,9)*40)*(1+q.wind*1.7),opacity=(.025+.085*q.wind)*Math.sin(Math.PI*phase);
