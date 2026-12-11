@@ -7,7 +7,7 @@ import {cargoScale} from './unit-scale';
 import {world} from './world';
 import {airliftPose,clamp,ease,animaticPose,type AnimaticShot} from './sortie-timeline';
 
-// P2.12 animatic: deterministic choreography, existing art and actual game models.
+// P2.13 animatic: deterministic choreography, existing art and actual game models.
 // The painted sky, live 3D and screen-space cloud veil are independently composited.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const fract=(v:number)=>v-Math.floor(v);
@@ -69,13 +69,16 @@ export class SortieAnimatic{
   for(let i=0;i<4;i++){const o=sprite(this.air,0xffb36b);o.material.blending=T.AdditiveBlending;this.airBursts.push(o);}
  }
  private airFrame(t:number,p:number,id:AnimaticShot){
-  const q=animaticPose(id,p),attack=id==='missiles',formation=!attack;
-  const bank=attack?-.24*Math.sin(Math.PI*p):-.09*Math.sin(t*.75);
-  this.plane.position.set(0,5,0);this.plane.rotation.set(attack?-.08:0,0,bank);poseAircraft(this.plane,0,28,t*1000,true);
-  this.wingmen.forEach((o,i)=>{const side=i===0?-1:1;o.visible=formation;o.position.set(side*(6.8+6*(1-q.join)),4.6+i*.45,-5.7-i*.8-4*(1-q.join));o.rotation.set(0,0,bank+side*.04);poseAircraft(o,0,28,t*1000,true);});
+  const q=animaticPose(id,p),attack=id==='missiles',formation=id==='formation'||id==='descent'||id==='callback'||id==='title';
+  const bank=id==='descent'?.46*q.dive:attack?-.24*Math.sin(Math.PI*p):-.09*Math.sin(t*.75);
+  const diveY=-10*q.dive,climbY=id==='ascent'?-5*(1-ease((p-.71)/.29)):0;
+  this.plane.position.set(0,5+diveY+climbY,15*q.surge+9*q.dive);
+  this.plane.rotation.set(id==='descent'?.79*q.dive:id==='ascent'?-.48*(1-ease((p-.72)/.28)):attack?-.08*(1-q.surge):0,0,bank);
+  poseAircraft(this.plane,0,28+22*q.surge,t*1000,true);
+  this.wingmen.forEach((o,i)=>{const side=i===0?-1:1;o.visible=formation;o.position.set(side*(6.8+22*(1-q.join)),4.6+i*.45,-5.7-i*.8-13*(1-q.join));o.rotation.set(0,-side*.26*(1-q.join),side*(.04+.18*(1-q.join)));poseAircraft(o,0,28,t*1000,true);});
   this.enemies.forEach((o,i)=>{o.visible=attack&&p<.83+i*.06;o.position.set(-8+i*16,7+i*2,33+p*4);o.rotation.set(0,0,.12*(i?1:-1));poseAircraft(o,0,24,t*1000,true);});
   this.clouds.forEach((s,i)=>{const z=fract(i*.381-t*.085)*124-62;s.position.set((i*31%94)-47,-6+(i%5)*.8,z);s.scale.set(18+i%5*4,5+i%3*1.6,1);s.material.opacity=.48+(i%4)*.10;});
-  this.contrails.forEach((m,i)=>{const o=i<2?this.plane:this.wingmen[Math.floor(i/2)-1];m.visible=o.visible;m.position.copy(o.position).add(V(i%2===0?-1.1:1.1,-.1,-10));});
+  this.contrails.forEach((m,i)=>{const o=i<2?this.plane:this.wingmen[Math.floor(i/2)-1];m.visible=o.visible;m.position.copy(o.position).add(V(i%2===0?-1.1:1.1,-.1,-10).applyQuaternion(o.quaternion));m.quaternion.copy(o.quaternion).multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),Math.PI/2));m.scale.y=1+q.surge*.8;});
   this.missiles.forEach((m,i)=>{
    const f=clamp((p-.10-i*.035)/.62),target=this.enemies[i%2].position,side=i%2?1:-1;
    const path=(u:number)=>V(T.MathUtils.lerp(side*1.1,target.x,u)+side*Math.sin(Math.PI*u)*(3+i*.75),5+(target.y-5)*u+Math.sin(Math.PI*u)*(2.0+i%3*2.1),-1+u*(target.z+1));
@@ -85,42 +88,44 @@ export class SortieAnimatic{
   });
   this.airBursts.forEach((s,i)=>{const f=clamp((p-.73-i*.035)/.19);s.visible=attack&&f>0&&f<1;s.position.copy(this.enemies[i%2].position).add(V((i-1.5)*1.2,0,0));s.scale.setScalar(1+f*8);s.material.opacity=.9*Math.sin(Math.PI*f);});
   // The callback and title use the same camera path, with continuous shot-local flight.
-  this.camera.fov=attack?50:48;
+  this.camera.fov=attack?50+7*q.surge:48+4*q.surge;
   const pull=q.pull;
-  this.camera.position.set(attack?-13+4*p:-13-8*pull,attack?10:10+4*pull,attack?-20:-24-12*pull);
-  this.camera.lookAt(0,5,attack?16:3+4*pull);
+  const h=this.plane.position.y;
+  this.camera.position.set(attack?-13+4*p:-13-8*pull+4*q.surge,h+5+4*pull+4*q.dive,this.plane.position.z+(attack?-20:-24-12*pull)-7*q.surge);
+  this.camera.lookAt(0,h-5*q.dive,this.plane.position.z+(attack?16:3+4*pull));
   this.camera.updateProjectionMatrix();this.renderer.render(this.air,this.camera);
  }
  private groundFrame(t:number,p:number,id:AnimaticShot){
-  const drop=id==='airlift',descent=id==='descent',a=airliftPose(drop?p:descent?0:1),g=drop?p:descent?0:1+p;
-  const f=id==='ground'?ease((p-.08)/.29):0;
-  this.hero.position.set(drop?a.x:descent?-35:-14+12*p,drop?a.y:descent?7:5.8*(1-ease((p-.12)/.45)),0);
+  const drop=id==='airlift',descent=id==='descent',ascent=id==='ascent',a=airliftPose(drop?p:descent?0:1),g=drop?p:descent?0:ascent?2+p:1+p;
+  const q=animaticPose(id,p),f=q.form,entry=ease((p-.5)/.5);
+  this.hero.position.set(drop?a.x:descent?-47+12*entry:ascent?2+12*q.climb:-5+7*p,drop?a.y:descent?18-11.5*entry:ascent?17*q.climb:8.8*(1-ease(p/.56)),0);
   this.hero.rotation.set(0,Math.PI/2,drop?-.12*Math.sin(Math.PI*p):0);
+  this.groundPlane.rotation.x=descent?.45*(1-entry):ascent?-.55*q.climb:0;
   poseAircraft(this.groundPlane,f,26,t*1000,true);poseMech(this.mech,t*6,id==='ground'?3.8*ease((p-.5)/.2):0,f,.12);this.bridge.update(f);
   this.hero.updateMatrixWorld(true);
-  this.cargo.forEach((u,i)=>{const q=a.units[i],s=cargoScale(cargoKinds[i]);if(q.phase==='carried'){u.position.copy(this.groundPlane.localToWorld(V((i-1)*1.1,-1.05,-.55)));u.quaternion.copy(this.hero.quaternion);u.scale.setScalar(s);}else{u.position.set(q.x+(id==='ground'?p*7:0),q.y,q.z);u.rotation.set(0,Math.PI/2,0);u.scale.setScalar(s+(1-s)*ease(q.fall/.6));}});
+  this.cargo.forEach((u,i)=>{const q=a.units[i],s=cargoScale(cargoKinds[i]);if(q.phase==='carried'){u.position.copy(this.groundPlane.localToWorld(V((i-1)*1.1,-1.05,-.55)));u.quaternion.copy(this.hero.quaternion);u.scale.setScalar(s);}else{u.position.set(q.x+(id==='ground'?p*7:id==='ascent'?7+p*4:0),q.y,q.z);u.rotation.set(0,Math.PI/2,0);u.scale.setScalar(s+(1-s)*ease(q.fall/.6));}});
   this.troops.forEach((u,i)=>{const enemy=i>=6,j=i%6;u.position.set((enemy?10:-30)+(enemy?-4:9)*g+(j%3)*2.4,0,(Math.floor(j/3)-.5)*9+(j%3-1)*2.5);u.rotation.y=enemy?-Math.PI/2:Math.PI/2;});
   this.smoke.forEach((s,i)=>{const q=fract(t*.47+i*.137),x=-19+(i%6)*6.1,z=(Math.floor(i/6)-1.5)*6.5;s.position.set(x+q*2,1+q*6,z+Math.sin(i)*2);s.scale.set(3+q*5,2+q*4,1);s.material.opacity=.48*Math.sin(Math.PI*q);});
-  this.dust.forEach((s,i)=>{const u=a.units[i%3],q=drop?u.dust:id==='ground'?clamp((p-.43)/.35):0;s.visible=q>0&&q<1;s.position.set((drop?u.landX:this.hero.position.x)+Math.sin(i*2.4)*q*4,.4+q*1.5,(drop?u.z:0)+Math.cos(i*2.4)*q*4);s.scale.set(2+q*4,1+q*1.7,1);s.material.opacity=.55*Math.sin(Math.PI*q);});
+  this.dust.forEach((s,i)=>{const u=a.units[i%3],q=drop?u.dust:id==='ground'?clamp((p-.43)/.35):ascent?clamp(p/.55):0;s.visible=q>0&&q<1;s.position.set((drop?u.landX:this.hero.position.x)+Math.sin(i*2.4)*q*4,.4+q*1.5,(drop?u.z:0)+Math.cos(i*2.4)*q*4);s.scale.set(2+q*4,1+q*1.7,1);s.material.opacity=.55*Math.sin(Math.PI*q);});
   this.bursts.forEach((s,i)=>{const q=fract(t*1.6+i*.173);s.position.set(-13+i*3.2,.65+q*1.9,(i%3-1)*6);s.visible=q<.37;s.scale.setScalar(.7+q*8);s.material.opacity=.9*(1-q/.37);});
   this.tracers.forEach((m,i)=>{const q=fract(t*3.7+i*.113);m.position.set(-27+q*36,1.1+(i%3)*.3,(i%7-3)*2.7);m.rotation.y=Math.PI/2;});
-  const center=drop?-24+12*p:descent?-23:-16+9*p;
+  const center=drop?-24+12*p:descent?-36+12*entry:ascent?-7+16*q.climb:-12+5*p;
   // Keep the main action in a ~45 degree oblique, not level model inspection.
-  this.camera.fov=46;this.camera.position.set(center-17,24-(id==='ground'?3*p:0),-20);this.camera.lookAt(center,1.1,0);
+  this.camera.fov=46;this.camera.position.set(center-17,24-(id==='ground'?3*p:0)+ (ascent?12*q.climb:descent?7*(1-entry):0),-20);this.camera.lookAt(center,ascent?10*q.climb:descent?5*(1-entry)+1.1:1.1,0);
   this.camera.updateProjectionMatrix();this.renderer.render(this.ground,this.camera);
   return {carried:a.units.filter(u=>u.phase==='carried').length,grounded:a.units.filter(u=>u.phase==='grounded').length,form:f};
  }
  private cloudVeil(t:number,amount:number){
   const c=this.ctx;c.clearRect(0,0,1280,720);if(amount<=.001)return;
-  c.globalAlpha=amount*.72;c.fillStyle='#e0e9ed';c.fillRect(0,0,1280,720);
+  c.globalAlpha=amount;c.fillStyle='#e0e9ed';c.fillRect(0,0,1280,720);
   for(let i=0;i<12;i++){const x=fract(i*.319+t*.12)*1900-400,y=(i*131%840)-90,w=580+(i%4)*140;c.globalAlpha=amount*.85;c.drawImage(this.cloudImage,x-w/2,y-160,w,320);}
   c.globalAlpha=1;
  }
  render(id:AnimaticShot,p:number,t:number){
-  const q=animaticPose(id,p),ground=id==='airlift'||id==='ground'||(id==='descent'&&p>=.50),air=!ground;
+  const q=animaticPose(id,p),ground=id==='airlift'||id==='ground'||(id==='descent'&&p>=.50)||(id==='ascent'&&p<.71),air=!ground;
   this.plate.hidden=!air;this.plate.src=this.sky.src;this.plate.style.transform='scale(1.08) translate('+(-1.8*Math.sin(t*.27))+'%, '+(id==='descent'?2*p:0)+'%)';
   let counts={carried:0,grounded:0,form:0};if(ground)counts=this.groundFrame(t,p,id);else this.airFrame(t,p,id);
   this.cloudVeil(t,q.veil);
-  return {...q,...counts,layer:ground?'battlefield':'painted-sky'};
+  return {...q,...counts,form:q.form,layer:ground?'battlefield':'painted-sky'};
  }
 }

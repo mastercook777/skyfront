@@ -1,5 +1,5 @@
 import {SortieAnimatic} from './sortie-animatic';
-import {SORTIE_END,sortieShot,ease,clamp,lampLevel,sortieAudioOffset,launchProgressAt,VOCAL_ENTRY,isAnimaticShot} from './sortie-timeline';
+import {SORTIE_END,sortieShot,ease,clamp,lampLevel,sortieAudioOffset,launchProgressAt,VOCAL_ENTRY,isAnimaticShot,titleReveal,LAUNCH_END} from './sortie-timeline';
 import {renderLayeredLaunch} from './sortie-launch';
 import {renderGuide,renderPilot,renderThrottle} from './sortie-clearance';
 import {renderBow,highAirMotion} from './sortie-bow';
@@ -22,28 +22,36 @@ const guideArt=new Image(),pilotArt=new Image(),operatorArt=new Image(),gripArt=
 guideArt.src=import.meta.env.BASE_URL+'op/sortie/guide-painted.webp';
 pilotArt.src=import.meta.env.BASE_URL+'op/sortie/pilot-helmet.webp';operatorArt.src=import.meta.env.BASE_URL+'op/operator.jpg';
 gripArt.src=import.meta.env.BASE_URL+'op/sortie/throttle-grip.webp';consoleArt.src=import.meta.env.BASE_URL+'op/sortie/throttle-console.webp';
+const titlePilot=$<HTMLImageElement>('title-pilot'),titleOperator=$<HTMLImageElement>('title-operator');
+titlePilot.src=pilot.src;titleOperator.src=operator.src;
+const titleLogo=$('title-logo'),titleMenu=Array.from(document.querySelectorAll<HTMLElement>('#title-menu a, #title-menu button'));
+function titlePart(el:HTMLElement,value:number){el.style.opacity=String(value);el.style.transform='translateY('+((1-value)*12)+'px)';el.hidden=value<=.001;if(el instanceof HTMLAnchorElement||el instanceof HTMLButtonElement){el.tabIndex=value>.95?0:-1;el.style.pointerEvents=value>.95?'auto':'none';}}
 const audio=new PreviewAudio(SORTIE_END,sortieAudioOffset);
 const AUDIO_KEY='sortie-take1';
 const BUNDLED_TAKE1=import.meta.env.BASE_URL+'op/audio/beyond-the-skyfront-take1.mp3';
-let last='',local=0,anchor=0,playing=false,starting=false,loaded=false,loading=false,ready=false,restoring=true,epoch=0,ticket=0;
+let titleIdle=0,last='',local=0,anchor=0,playing=false,starting=false,loaded=false,loading=false,ready=false,restoring=true,epoch=0,ticket=0;
 const transform=(id:string,value:string)=>scene.querySelector('#'+id)?.setAttribute('transform',value);
 const attr=(id:string,key:string,value:string)=>scene.querySelector('#'+id)?.setAttribute(key,value);
-function view(time:number){const {shot,progress,elapsed}=sortieShot(time);const id=shot.id,p=id==='launch'?launchProgressAt(time):progress,e=ease(p);stage.dataset.shot=id;stage.dataset.time=time.toFixed(3);$('shotname').textContent=shot.name;
+function view(time:number,visualTime=time){const {shot,progress,elapsed}=sortieShot(time);const id=shot.id,p=id==='launch'?launchProgressAt(time):progress,e=ease(p);stage.dataset.shot=id;stage.dataset.time=time.toFixed(3);$('shotname').textContent=shot.name;
  if(last!==id){scene.innerHTML='';last=id;}
- const later=isAnimaticShot(id);portrait.hidden=true;launch.hidden=later;airliftCanvas.hidden=!later;veil.hidden=!later;plate.hidden=true;title.hidden=true;scene.hidden=true;flash.style.opacity='0';
+ const later=isAnimaticShot(id);portrait.hidden=true;launch.hidden=later;airliftCanvas.hidden=!later;veil.hidden=!later;plate.hidden=true;title.hidden=true;scene.hidden=true;flash.style.opacity='0';launch.style.opacity='1';launch.style.zIndex='';
  if(id==='fortress'||id==='gate'){const bow=renderBow(ctx,fortressLayer,gateLayer,id,p,skyLayer);stage.dataset.bowQuality='painted';stage.dataset.airLayers=id==='fortress'?'3':'0';stage.dataset.airDrift=id==='fortress'?highAirMotion(p).nearX.toFixed(2):'0';stage.dataset.bowWidth=String(fortressLayer.naturalWidth);stage.dataset.gateOpen=bow.open.toFixed(3);stage.dataset.bowZoom=bow.zoom.toFixed(3);stage.dataset.bowPressure=bow.pressure.toFixed(3);stage.dataset.bowThrust=bow.thrust.toFixed(3);stage.dataset.cabinLight=bow.cabinLight.toFixed(3);stage.dataset.guideState='standby';}
  if(id==='tunnel'){const pose=renderGuide(ctx,guideArt,p);stage.dataset.guideState='red';stage.dataset.guideQuality='painted';stage.dataset.lamps=String(pose.levels.filter(x=>x>.8).length);stage.dataset.guideZoom=pose.zoom.toFixed(3);}
  if(id==='pilot'){const pose=renderPilot(ctx,pilotArt,operatorArt,p,elapsed);stage.dataset.guideState='red';stage.dataset.pilotLink=pose.link.toFixed(3);stage.dataset.pilotQuality='integrated';stage.dataset.pilotVisor='painted-clipped';}
  if(id==='throttle'){const pose=renderThrottle(ctx,guideArt,cockpitLayer,consoleArt,gripArt,p);stage.dataset.throttle=pose.travel.toFixed(3);stage.dataset.clearance=pose.green?'green':'red';stage.dataset.guideState=stage.dataset.clearance;stage.dataset.throttleQuality='illustrated-layers';stage.dataset.consoleGrade='perspective-instrument';stage.dataset.throttleAngle=pose.angle.toFixed(5);}
  if(id==='launch'){stage.dataset.guideState='green';const pose=renderLayeredLaunch(ctx,planeLayer,skyLayer,tunnelLayer,p,elapsed);stage.dataset.launchProgress=p.toFixed(5);stage.dataset.vocalEntry=String(VOCAL_ENTRY);stage.dataset.launchMode='layers';stage.dataset.launchQuality='painted';stage.dataset.skyWidth=String(skyLayer.naturalWidth);stage.dataset.attitude=pose.attitude.toFixed(5);stage.dataset.contactSmoke=pose.contactSmoke.toFixed(3);stage.dataset.planeX=pose.x.toFixed(3);stage.dataset.planeWidth=pose.width.toFixed(3);stage.dataset.thrust=pose.thrust.toFixed(3);stage.dataset.exit=pose.exit.toFixed(3);flash.style.opacity=String(.13*Math.max(0,1-Math.abs(p-.81)/.045));}
- if(later&&animatic){const pose=animatic.render(id,p,time);stage.dataset.animaticLayer=pose.layer;stage.dataset.animaticVeil=pose.veil.toFixed(3);stage.dataset.animaticJoin=pose.join.toFixed(3);stage.dataset.animaticForm=pose.form.toFixed(3);stage.dataset.airliftCarried=String(pose.carried);stage.dataset.airliftGrounded=String(pose.grounded);title.hidden=id!=='title';}
+ if(later&&animatic){
+  const pose=animatic.render(id,p,visualTime);stage.dataset.animaticLayer=pose.layer;stage.dataset.animaticVeil=pose.veil.toFixed(3);stage.dataset.animaticJoin=pose.join.toFixed(3);stage.dataset.animaticForm=pose.form.toFixed(3);stage.dataset.animaticDive=pose.dive.toFixed(3);stage.dataset.animaticClimb=pose.climb.toFixed(3);stage.dataset.animaticSurge=pose.surge.toFixed(3);stage.dataset.animaticPainted=pose.painted.toFixed(3);stage.dataset.airliftCarried=String(pose.carried);stage.dataset.airliftGrounded=String(pose.grounded);
+  if(id==='formation'&&pose.painted>.001){renderLayeredLaunch(ctx,planeLayer,skyLayer,tunnelLayer,1,LAUNCH_END-12.67612);launch.hidden=false;launch.style.zIndex='2';launch.style.opacity=String(pose.painted);}
+  if(id==='title'){title.hidden=false;const r=titleReveal(time);titlePart(titleLogo,r.logo);titlePart(titlePilot,r.pilot);titlePart(titleOperator,r.operator);titleMenu.forEach((m,i)=>titlePart(m,r.menu[i]));}
+ }
  seek.value=String(time);$('clock').textContent=time.toFixed(2)+' / '+SORTIE_END.toFixed(2);
 }
 function controls(){play.disabled=!ready||loading||restoring;replay.disabled=!ready||loading||restoring;defaultMusic.disabled=!ready||loading||restoring;}
 function stop(){if(playing&&loaded)local=audio.time;ticket++;playing=false;starting=false;audio.stop();play.textContent='▶ PLAY';}
-function seekTo(t:number){local=Math.max(0,Math.min(SORTIE_END,t));anchor=performance.now()-local*1000;if(playing&&loaded)audio.playAt(local);if(ready)view(local);}
-async function start(){if(!ready||loading||restoring||starting)return;if(local>=SORTIE_END-.02)seekTo(0);const gen=++ticket;starting=true;try{if(loaded){await audio.resume();if(gen!==ticket)return;audio.playAt(local);}}catch{if(gen===ticket){stop();status.textContent='Audio interrupted or blocked. Tap PLAY to retry.';}return;}if(gen!==ticket)return;starting=false;playing=true;anchor=performance.now()-local*1000;play.textContent='Ⅱ PAUSE';}
-play.onclick=()=>{if(playing||starting)stop();else void start();};replay.onclick=()=>{stop();seekTo(0);void start();};seek.oninput=()=>seekTo(Number(seek.value));
+function seekTo(t:number){titleIdle=0;local=Math.max(0,Math.min(SORTIE_END,t));anchor=performance.now()-local*1000;if(playing&&loaded)audio.playAt(local);if(ready)view(local);}
+async function start(){titleIdle=0;if(!ready||loading||restoring||starting)return;if(local>=SORTIE_END-.02)seekTo(0);const gen=++ticket;starting=true;try{if(loaded){await audio.resume();if(gen!==ticket)return;audio.playAt(local);}}catch{if(gen===ticket){stop();status.textContent='Audio interrupted or blocked. Tap PLAY to retry.';}return;}if(gen!==ticket)return;starting=false;playing=true;anchor=performance.now()-local*1000;play.textContent='Ⅱ PAUSE';}
+play.onclick=()=>{if(playing||starting)stop();else void start();};replay.onclick=()=>{stop();seekTo(0);void start();};$('title-replay').onclick=()=>replay.click();for(const link of titleMenu)if(link instanceof HTMLAnchorElement)link.addEventListener('click',stop);seek.oninput=()=>seekTo(Number(seek.value));
 $('full').onclick=()=>{if(document.fullscreenElement)void document.exitFullscreen();else if(stage.requestFullscreen)void stage.requestFullscreen().catch(()=>{status.textContent='Rotate to landscape for larger preview.';});else status.textContent='Rotate to landscape for larger preview.';};
 function resetAudio(){stop();loaded=false;loading=false;epoch++;audio.use(null);stage.dataset.audio='silent';delete stage.dataset.audioSource;clear.hidden=true;file.value='';controls();}
 async function load(blob:Blob,save:boolean,bundled=false):Promise<boolean>{
@@ -91,6 +99,6 @@ async function init(){
  try{animatic=new SortieAnimatic(airliftCanvas,skyLayer,plate,veil);}catch{status.textContent='WebGL unavailable for the animatic. Opening preview cannot initialize.';return;}
  ready=true;controls();view(0);if(restoring)await restoreAudio();
 }
-function loop(){requestAnimationFrame(loop);if(!playing)return;if(loaded&&!audio.running){stop();status.textContent='Audio interrupted. Tap PLAY to resume.';return;}local=Math.min(SORTIE_END,loaded?audio.time:(performance.now()-anchor)/1000);view(local);if(local>=SORTIE_END-.008){stop();seekTo(SORTIE_END);status.textContent=loaded?'TAKE 1 · End of current sortie. Tap REPLAY for music from zero.':'End of current sortie. Select Take 1 for music or tap REPLAY.';}}
+function loop(){requestAnimationFrame(loop);if(!playing){if(titleIdle&&!document.hidden)view(SORTIE_END,SORTIE_END+(performance.now()-titleIdle)/1000);return;}if(loaded&&!audio.running){stop();status.textContent='Audio interrupted. Tap PLAY to resume.';return;}local=Math.min(SORTIE_END,loaded?audio.time:(performance.now()-anchor)/1000);view(local);if(local>=SORTIE_END-.008){stop();seekTo(SORTIE_END);titleIdle=performance.now();status.textContent=loaded?'TAKE 1 · End of current sortie. Tap REPLAY for music from zero.':'End of current sortie. Select Take 1 for music or tap REPLAY.';}}
 for(const btn of document.querySelectorAll<HTMLButtonElement>('[data-cue]'))btn.onclick=()=>seekTo(Number(btn.dataset.cue));
 void init();requestAnimationFrame(loop);

@@ -1,3 +1,6 @@
+## v0.5.25 — Sortie P2.13 continuous hero action
+- Soft painted-to-3D bridge, solo dive, reverse transformation and climb, missile surge, wingman return, staged temporary title portraits and real navigation. Preserve music and six locked shots; isolated animatic only.
+
 ## v0.5.24 — Sortie P2.12 music animatic
 - Music-first full preview through 33.044s title and two-bar review hold. Three-plane formation, painted sky + live 3D, cloud-covered descent, wide combined arms/airlift, transform/ground, missile arcs and continuous sky callback. Timing draft only; no new art or normal game entry changes. Preserve six accepted renderers and exact Take 1.
 

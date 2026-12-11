@@ -13,6 +13,7 @@ export const SORTIE_SHOTS=[
  {at:18.61817,id:'descent',name:'CLOUD DESCENT'},
  {at:20.31690,id:'airlift',name:'COMBINED ARMS'},
  {at:22.86571,id:'ground',name:'VANGUARD ENGAGES'},
+ {at:24.56352,id:'ascent',name:'REVERSE TRANSFORM / CLIMB'},
  {at:26.26065,id:'missiles',name:'MISSILE BARRAGE'},
  {at:29.65252,id:'callback',name:'RETURN TO SKY'},
  {at:TITLE_ANCHOR,id:'title',name:'SKYFRONT'}
@@ -68,13 +69,20 @@ export function airliftPose(progress:number){
  return {progress:p,x,y,bank,units};
 }
 
-export type AnimaticShot='formation'|'descent'|'airlift'|'ground'|'missiles'|'callback'|'title';
-export function isAnimaticShot(id:string):id is AnimaticShot{return ['formation','descent','airlift','ground','missiles','callback','title'].includes(id);}
+export type AnimaticShot='formation'|'descent'|'airlift'|'ground'|'ascent'|'missiles'|'callback'|'title';
+export function isAnimaticShot(id:string):id is AnimaticShot{return ['formation','descent','airlift','ground','ascent','missiles','callback','title'].includes(id);}
 export function animaticPose(id:AnimaticShot,progress:number){
  const p=clamp(progress);
- // Cloud veil peaks exactly at the invisible air-to-ground switch; no flash cut.
- const veil=id==='descent'?ease(p/.5)*(1-ease((p-.5)/.5)):id==='callback'?1-ease(p/.36):0;
- const join=id==='formation'?ease(p/.68):id==='callback'?ease(p/.48):1;
- const pull=id==='formation'?.08*ease(p):id==='callback'?ease(p):id==='title'?1:0;
- return {veil,join,pull,title:id==='title'?1:0};
+ const veil=id==='formation'?.68*Math.sin(Math.PI*clamp(p/.34)):id==='descent'?ease(p/.5)*(1-ease((p-.5)/.5)):id==='ascent'?ease((p-.48)/.23)*(1-ease((p-.71)/.29)):id==='callback'?.85*(1-ease(p/.32)):id==='missiles'?.85*ease((p-.85)/.15):0;
+ const join=id==='formation'?ease(p/.68):id==='descent'?1-ease(p/.65):id==='callback'?ease((p-.24)/.66):id==='title'?1:0;
+ const pull=id==='formation'?.08*ease(p):id==='descent'?.08:id==='callback'?ease(p):id==='title'?1:0;
+ const dive=id==='descent'?ease(p/.56):0;
+ const climb=id==='ascent'?ease(p/.72):0;
+ const surge=id==='missiles'?ease((p-.78)/.22):id==='callback'?1-ease(p/.4):0;
+ const painted=id==='formation'?1-ease(p/.34):0;
+ const form=id==='ground'?ease(p/.42):id==='ascent'?1-ease((p-.12)/.48):0;
+ return {veil,join,pull,dive,climb,surge,painted,form,title:id==='title'?1:0};
+}
+export function titleReveal(t:number){
+ return {logo:ease((t-TITLE_ANCHOR)/.34),pilot:ease((t-33.8925)/.62),operator:ease((t-34.74075)/.5),menu:[35.16492,35.58877,36.0131].map(at=>ease((t-at)/.32))};
 }
