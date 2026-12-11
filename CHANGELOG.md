@@ -1,3 +1,6 @@
+## v0.5.68 — Sortie P3.6 cinematic landscape and drawn hair
+- Replace live-map terrain in OP only with continuous winding rivers, roads, expanded fields and woodland; preserve bridges, facilities, raid coordinates and all timing. Independently drawn local hair tip exposures for both portraits, no raster warp; accepted formation, cut-in and normal game unchanged.
+
 ## v0.5.67 — Sortie P3.5 anchored cast
 - Lock accepted P3.4 flight and cut-in. Remove crown motion and whole-portrait idle translation; preserve blink cels, static pilot hair and tiny root-anchored Operator free-lock patch below jaw. Lossless assets and crown pixel regression; no other OP/menu/game changes.
 

@@ -66,3 +66,7 @@ Producer reports cut-in still looks old and requests more natural hair plus a co
 
 ## P3.5 hair correction
 Producer accepts P3.4 formation and cut-in; lock both. Rejects moving crown as unnatural. Supersede P3.4 full-head hair atlases: both crowns, hair roots, headset and face fixed, male short hair static. Female loose lock below jaw only, tip bend from fixed root, 5 source pixels maximum, small lossless patch atlas; no idle whole-portrait translation. Keep registered blinks. Browser regression compares identical crown pixels across exposures. Art, menu, music, shot timing and gameplay unchanged. Producer visual review required.
+
+
+## P3.6 cinematic terrain and drawn hair exposures
+Producer requests visible but refined hair movement for both leads, independently drawn instead of deformation, and authorizes OP-only landscape changes. Three original locally drawn tip silhouettes per character replace P3.5 warp, staggered uneven holds; crown, face, headset, uniform and locked cut-in unchanged. Cinematic landscape uses its own continuous terrain, naturally bending channels and roads, fields/woods and extended relief; preserves six bridge anchors, actual models, raid coordinates, camera and music boundaries, no gameplay map change. Phone visual review required.
