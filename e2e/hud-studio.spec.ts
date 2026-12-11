@@ -10,3 +10,15 @@ test('C-Lite component art and interactive states',async({page})=>{
  await page.locator('#tone').click();await page.locator('#scale').click();await expect(page.locator('.studio-board')).toHaveClass(/bright phone/);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();expect(errors).toEqual([]);
  await page.screenshot({path:test.info().outputPath('phone-bright.jpg'),type:'jpeg',quality:82,fullPage:true});await page.locator('#tone').click();await page.locator('#scale').click();await page.screenshot({path:test.info().outputPath('component-board.jpg'),type:'jpeg',quality:85,fullPage:true});
 });
+
+test('continuous HQ beam under the foreground timer',async({page})=>{
+ for(const width of [1280,844,390]){
+  await page.setViewportSize({width,height:900});await page.goto('/hud.html');await expect(page.locator('.cl-clock b')).toHaveText('4:32');
+  for(const phone of [false,true]){
+   if(phone)await page.locator('#scale').click();
+   const state=await page.locator('.cl-front').evaluate(front=>{const rail=getComputedStyle(front,'::before'),a=front.querySelector('.cl-hq.blue .cl-hq-body')!,b=front.querySelector('.cl-hq.orange .cl-hq-body')!,clock=front.querySelector('.cl-clock')!,r=front.getBoundingClientRect(),c=clock.getBoundingClientRect(),l=a.getBoundingClientRect(),rr=b.getBoundingClientRect();return {beamHeight:parseFloat(rail.height),leftHeight:l.height,rightHeight:rr.height,beamWidth:parseFloat(rail.width),span:rr.right-l.left,beamCoversClock:r.left+parseFloat(rail.left)<c.left&&r.right-parseFloat(rail.right)>c.right,foreground:Number(getComputedStyle(clock).zIndex)>Number(rail.zIndex),unclipped:getComputedStyle(a).clipPath==='none'&&getComputedStyle(b).clipPath==='none',clockCentered:Math.abs((c.left+c.right-r.left-r.right)/2)<1,clockTaller:c.height>l.height}});
+   expect(state.beamHeight).toBeCloseTo(state.leftHeight);expect(state.beamHeight).toBeCloseTo(state.rightHeight);expect(state.beamWidth).toBeGreaterThan(0);expect(state.beamCoversClock).toBeTruthy();expect(state.foreground&&state.unclipped&&state.clockCentered&&state.clockTaller).toBeTruthy();
+   await page.locator('.studio-front').screenshot({path:test.info().outputPath('hq-'+width+'-'+(phone?'phone':'large')+'.png')});
+  }
+ }
+});

@@ -33,3 +33,5 @@ See [core-game source library](../../art/2d/README.md). Approved masters go in a
 
 ## C-Lite Studio P1
 Standalone /hud.html, linked from Battle Lab. src/hud-clite.ts and CSS reusable visual primitives; src/hud-studio.ts and CSS only review state and layout. Uses original four approved unit masters plus nine isolated candidates in this separate preview, not live game or automatic asset promotion. Preview-only alpha-bound normalization preserves masters. Static armor geometry and real dynamic segment/state layers, full-size and phone-size modes, contrasting surface. Compare with integration.webp; producer acceptance at actual sizes before replacing live HUD. No OP changes. Test e2e/hud-studio.spec.ts. Existing live HUD remains authoritative for gameplay.
+
+Studio P2: P1 visual direction accepted; producer requests a single uninterrupted HQ beam behind the foreground central timer. Preserve existing caps, faction HP segments, timer geometry and other components; use one shared rail with responsive height. Review dark/bright and phone sizes before live integration.

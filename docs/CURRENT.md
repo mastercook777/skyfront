@@ -1,4 +1,4 @@
-# Current handoff — v0.5.30
+# Current handoff — v0.5.31
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Opening — active production
@@ -7,6 +7,7 @@ Producer locks 0–16.07306s, vocal exit 13.838s, Logo 33.04402s; P2.12 rhythm a
 P2.14 b128842: Pages/exact Take 1 verified, 322 unit passes/3 known failures. P2.13 browser 22 pass/4 historical fortress repeat failures. P2.14 browser review not yet verified. Keep normal game entry unchanged.
 
 ## HUD / source art
+C-Lite Studio P2: producer accepts P1 visual quality, requests one uninterrupted HQ beam behind the central timer. Shared rail and size token replace clipped inner panel ends; existing timer overlays rail. Other components and live game untouched. Geometry regression at 1280/844/390, both size modes; CI/Pages and visual review pending. 
 C-Lite Studio P1: independent /hud.html and Battle Lab link; reusable armor caps, segmented bars/rings, compact/wide cards, hero/economy/map/stick, actual 8 unit and 5 action reference images (4 approved + 9 candidates; preview-only imports), interactive state, bright surface and phone scale. Preview-only alpha-bound trim. Local strict TypeScript and Chromium geometry/interaction test (four old placeholder fixtures) passed at 1280, 844, 390px before final trim; actual repository asset decode, CI/Pages/browser and producer visual acceptance pending. No live HUD, balance or OP changes. Next actual runtime asset promotion and Mobile integration after acceptance.
 Japanese Real Robot × C-Lite Arcade 2D v1.0 approved. Canonical refs docs/art/2d-v1; art/2d distinct from art/op, runtime public/ui and public/op unchanged. ART/AA and REP/HEL masters accepted/ingested, original blobs verified; REP/HEL lossless split x=875; runtime integration pending. Next audit INF/RKT/TNK/HTK reuse candidates, then skills/components. Read modules/hud-art.md and art/README.md.
 

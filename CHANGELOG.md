@@ -1,3 +1,6 @@
+## v0.5.31 — C-Lite Studio P2 continuous HQ beam
+- Producer accepts P1 visual direction; connect both HQ panels with one continuous charcoal/silver beam underneath the existing foreground timer, at large and phone sizes. Preserve caps, values, segmented health, all other components, live HUD and OP. Add responsive geometry regression and screenshots; visual review pending.
+
 ## v0.5.30 — Sortie P2.17 rear-line raid
 - OP-only contrast/saturation grade, tangent-banked curved dive into enemy rear, sequential cargo drop, actual Vanguard reverse rig and single saber cleave with three staged enemy impacts, immediate powered climb. Keep all 60 panorama units through ground action, retain accepted sky/early shots/music/Title and game/HUD.
 
