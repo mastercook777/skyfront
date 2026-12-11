@@ -5,6 +5,7 @@ import {TransformationRig} from './transformation';
 import {createUnitModel,type UnitKind} from './unit-art';
 import {cargoScale} from './unit-scale';
 import {world} from './world';
+import {BattlePanorama,battlefieldCamera,panoramaRoles} from './sortie-battlefield';
 import {FlightAtmosphere,FlightWake,flightComposition,polishedFlight,flightCloudMotion,cloudCycle} from './sortie-flight';
 import {airliftPose,clamp,ease,animaticPose,type AnimaticShot} from './sortie-timeline';
 
@@ -49,6 +50,7 @@ export class SortieAnimatic{
  private readonly cloudTex=new T.CanvasTexture(this.cloudImage);
  private readonly ctx:CanvasRenderingContext2D;
  private readonly flight:FlightAtmosphere;
+ private readonly panorama:BattlePanorama;
  private readonly wakes:FlightWake[]=[];
  private readonly flightSun=new T.DirectionalLight(0xffddb0,2.2);
  private readonly flightFill=new T.DirectionalLight(0xaccdff,1.05);
@@ -59,7 +61,7 @@ export class SortieAnimatic{
   illuminate(this.air);illuminate(this.ground);this.flightSun.position.set(35,27,34);this.flightFill.position.set(-20,4,-20);this.air.add(this.flightSun,this.flightFill);this.air.fog=new T.FogExp2(0xaabfd1,.005);this.ground.background=new T.Color(0x9ba6ad);this.ground.fog=new T.FogExp2(0x9ba6ad,.019);
   this.air.add(this.plane,...this.wingmen,...this.enemies);
   this.ground.add(this.hero,...this.cargo,...this.troops);this.hero.add(this.groundPlane,this.mech.root);this.bridge=new TransformationRig(this.groundPlane,this.mech,this.hero);
-  world(this.ground);
+  world(this.ground);this.panorama=new BattlePanorama(this.ground,this.flight.clouds[1]);
   const sprite=(s:T.Scene,color:number)=>{const o=new T.Sprite(new T.SpriteMaterial({map:this.cloudTex,color,transparent:true,depthWrite:false,opacity:.8}));s.add(o);return o;};
   for(let i=0;i<30;i++)this.clouds.push(sprite(this.air,0xf3f6ff));
   for(let i=0;i<24;i++)this.smoke.push(sprite(this.ground,i%3===0?0x746b65:0x91877b));
@@ -111,10 +113,11 @@ export class SortieAnimatic{
  }
  private groundFrame(t:number,p:number,id:AnimaticShot){
   const drop=id==='airlift',descent=id==='descent',ascent=id==='ascent',a=airliftPose(drop?p:descent?0:1),g=drop?p:descent?0:ascent?2+p:1+p;
-  const q=animaticPose(id,p),f=q.form,entry=ease((p-.5)/.5);
-  this.hero.position.set(drop?a.x:descent?-47+12*entry:ascent?2+12*q.climb:-5+7*p,drop?a.y:descent?18-11.5*entry:ascent?17*q.climb:8.8*(1-ease(p/.56)),0);
+  const q=animaticPose(id,p),f=q.form,entry=ease((p-.5)/.5),wide=descent||drop;
+  this.panorama.update(t,wide);(this.ground.fog as T.FogExp2).density=wide?battlefieldCamera(descent?'descent':'airlift',p).fog:.019;
+  this.hero.position.set(drop?a.x:descent?-52+17*entry:ascent?2+12*q.climb:-5+7*p,drop?a.y:descent?36-29.5*entry:ascent?17*q.climb:8.8*(1-ease(p/.56)),0);
   this.hero.rotation.set(0,Math.PI/2,drop?-.12*Math.sin(Math.PI*p):0);
-  this.groundPlane.rotation.x=descent?.45*(1-entry):ascent?-.55*q.climb:0;
+  this.groundPlane.rotation.x=descent?.78*(1-entry):ascent?-.55*q.climb:0;
   poseAircraft(this.groundPlane,f,26,t*1000,true);poseMech(this.mech,t*6,id==='ground'?3.8*ease((p-.5)/.2):0,f,.12);this.bridge.update(f);
   this.hero.updateMatrixWorld(true);
   this.cargo.forEach((u,i)=>{const q=a.units[i],s=cargoScale(cargoKinds[i]);if(q.phase==='carried'){u.position.copy(this.groundPlane.localToWorld(V((i-1)*1.1,-1.05,-.55)));u.quaternion.copy(this.hero.quaternion);u.scale.setScalar(s);}else{u.position.set(q.x+(id==='ground'?p*7:id==='ascent'?7+p*4:0),q.y,q.z);u.rotation.set(0,Math.PI/2,0);u.scale.setScalar(s+(1-s)*ease(q.fall/.6));}});
@@ -126,6 +129,7 @@ export class SortieAnimatic{
   const center=drop?-24+12*p:descent?-36+12*entry:ascent?-7+16*q.climb:-12+5*p;
   // Keep the main action in a ~45 degree oblique, not level model inspection.
   this.camera.fov=46;this.camera.position.set(center-17,24-(id==='ground'?3*p:0)+ (ascent?12*q.climb:descent?7*(1-entry):0),-20);this.camera.lookAt(center,ascent?10*q.climb:descent?5*(1-entry)+1.1:1.1,0);
+  if(wide){const shot=battlefieldCamera(descent?'descent':'airlift',p);this.camera.fov=shot.fov;this.camera.position.set(shot.x,shot.y,shot.z);this.camera.lookAt(shot.tx,shot.ty,shot.tz);}
   this.camera.updateProjectionMatrix();this.renderer.render(this.ground,this.camera);
   return {carried:a.units.filter(u=>u.phase==='carried').length,grounded:a.units.filter(u=>u.phase==='grounded').length,form:f};
  }
@@ -141,6 +145,6 @@ export class SortieAnimatic{
   if(polished)this.flight.background(t,id,p);
   let counts={carried:0,grounded:0,form:0};if(ground)counts=this.groundFrame(t,p,id);else this.airFrame(t,p,id);
   this.cloudVeil(t,q.veil);if(polished)this.flight.foreground(t,id,p,1-ease(q.veil));
-  return {...q,...counts,form:q.form,polished,layer:ground?'battlefield':'painted-sky'};
+  return {...q,...counts,form:q.form,polished,panorama:ground&&(id==='descent'||id==='airlift')?panoramaRoles.length:0,layer:ground?'battlefield':'painted-sky'};
  }
 }

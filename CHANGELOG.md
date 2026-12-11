@@ -1,3 +1,6 @@
+## v0.5.29 — Sortie P2.16 large-scale battlefield reveal
+- OP-only cloud descent opens on the actual map from high altitude, three fronts populated with 60 instanced existing units, city structures, layered smoke/impacts and intermittent bidirectional tracer fire. Wide-to-airlift camera handoff; preserve approved flight, earlier shots, music and core game/HUD.
+
 ## v0.5.28 — C-Lite HUD Studio P1
 - Isolated interactive component implementation and Battle Lab link; layered armor geometry, segmented meters and cooldowns, actual art preview for eight roles and five operations, wide/compact cards, hero/cargo/map/joystick. Bright surface and phone-scale reviews; candidates remain preview-only. No live battle HUD, balance or OP changes. Browser and Pages verification pending.
 
