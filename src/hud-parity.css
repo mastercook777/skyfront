@@ -85,3 +85,8 @@
 .touch-layout #stick>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .touch-layout #stick #knob{left:27.5%;top:27.5%;width:45%;height:45%;background:linear-gradient(135deg,#4d5a67,#232d38);border:2px solid #778695;border-radius:50%;box-shadow:inset 0 1px #aab6bf80,0 2px 3px #0007;pointer-events:none}
 @container game-surface (max-width:660px){.touch-layout #armyHud .cl-economy{padding:4px 5px;gap:3px}.touch-layout #armyHud .cl-economy .cl-res>svg,.touch-layout #armyHud .cl-economy .cl-cargo>svg{width:14px;height:14px}.touch-layout #armyHud .cl-res,.touch-layout #armyHud .cl-cargo{gap:3px}.touch-layout #armyHud .cl-economy b{font-size:12px}.touch-layout #armyHud .cl-pips i{width:6px}}
+
+/* Preserve the Studio art fill when a new deck is selected; keep frame from swallowing the real progress bar. */
+#game #cards .cl-card .cl-unit-art{background-size:contain;background-position:center;background-repeat:no-repeat}
+#game #postHud .cl-post svg{display:block;width:100%;height:100%}
+#game #heroHud .cl-hero-head strong{display:block}

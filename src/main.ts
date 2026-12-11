@@ -249,7 +249,7 @@ el('cards').innerHTML=activeDeck.map((c,i)=>liveUnitCard({id:c.id,name:c.name,sh
 const cardButtons=Array.from(el('cards').querySelectorAll<HTMLButtonElement>('.unitCard'));
 function applyDeck(cards:readonly Card[]){
  activeDeck=[...cards];try{localStorage.setItem('skyfront.armyDeck',JSON.stringify(ids(cards)));}catch{}
- cardButtons.forEach((b,i)=>{const c=activeDeck[i];b.dataset.card=c.id;b.setAttribute('aria-label',c.name+' automatic production and dispatch');b.querySelector('.hudIcon')!.className='hudIcon icon-'+c.id;b.querySelector('strong')!.textContent=c.icon;b.title=c.name+' · '+c.cost+' credits';});
+ cardButtons.forEach((b,i)=>{const c=activeDeck[i];b.dataset.card=c.id;b.setAttribute('aria-label',c.name+' automatic production and dispatch');b.querySelector('.hudIcon')!.className='hudIcon cl-unit-art icon-'+c.id;b.querySelector('strong')!.textContent=c.icon;b.title=c.name+' · '+c.cost+' credits';});
  const key=Object.keys(PRESETS).find(k=>ids(PRESETS[k as Preset]).join(',')===ids(activeDeck).join(','));
  el<HTMLSelectElement>('deckPreset').value=key??'custom';
 }

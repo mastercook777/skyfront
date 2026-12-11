@@ -2,7 +2,7 @@ name: HUD Studio review
 on:
   push:
     branches: [main]
-    paths: ['hud.html','src/hud-clite*','src/hud-studio*','e2e/hud-studio.spec.ts','e2e/hud-live.spec.ts','src/hud-live.css','src/hud-system.css','scripts/build-clite-art.mjs','.github/workflows/hud-studio-review.yml']
+    paths: ['hud.html','src/hud-clite*','src/hud-studio*','e2e/hud-studio.spec.ts','e2e/hud-live.spec.ts','src/hud-live.css','src/hud-system.css','src/hud-parity.css','scripts/build-clite-art.mjs','.github/workflows/hud-studio-review.yml']
   workflow_dispatch:
 permissions:
   contents: read
