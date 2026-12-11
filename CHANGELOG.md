@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.4.7 — Rocket Infantry
+- RKT 65 credits, 3s, 30 HP, speed 4.5, range 9, damage 9/1.2s; 1.65× armored ground, 1.6× air, no capture. Both teams prioritize air then armor for RKT; shared HQ/connected barracks dispatch and stock pickup, standard airlift, support formation. Original shoulder launcher squad, animated legs, rocket projectile/smoke and distinct HUD glyph. Default INF/TNK/HEL/RKT/REP, optional previous air/classic and dual-AA presets in LAB. No changes to prior unit stats, airlift bonuses, economy, capture or HQ. Initial balance pending physical playtest.
+
 ## v0.4.6 — Mobile Air Support
 - Helicopters search across lanes for meaningful ground threats, prioritize armor and active post/frontline threats, retain targets with a small score margin, and prioritize nearby hostile AA when dangerous. Separate strategic acquisition from unchanged 12m weapon range; hold 10.7–11.5m, approach or retreat to 11.1m. Avoid idle enemy rear units before breakthrough. HQ assault only with owned territory and actual forward ground firepower, or all three posts secured, and no higher-priority field target. Both teams share rules. No stat, economy, airlift or ground doctrine changes. Automated regression and human balance validation required.
 
