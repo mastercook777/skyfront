@@ -1,4 +1,4 @@
-import {isAir,canTransport} from './air';
+import {isAir,canTransport,isFrontArmor} from './air';
 import {homePads,frontPads,HQ_X,nearestLane,walkable} from './map';
 import {hqRepairZone} from './operations';
 import type {Card} from './army';
@@ -10,7 +10,7 @@ export function supplies(side:Side,territory:Territory):Supply[]{
  return [...pads,...pads.filter(p=>p.card==='infantry').map(p=>({...p,card:'rocket' as const}))];
 }
 export function selectPost(posts:Post[],side:Side,forces:{lane:number;card?:Card;hp?:number}[],card:Card,opponents:readonly {hp:number;fall:number;card?:Card;root:{position:{x:number;z:number}}}[]=[]){
- const score=(p:Post)=>{const local=forces.filter(u=>nearestLane(u.lane)===p.z&&(u.hp??1)>0);const same=local.filter(u=>u.card?.id===card.id).length;const front=local.filter(u=>u.card?.id==='infantry'||u.card?.id==='tank').length;const support=card.id==='artillery'||card.id==='aa'||card.id==='repair'||card.id==='rocket';const complement=card.id==='tank'?local.some(u=>u.card?.id==='infantry'):card.id==='infantry'?local.some(u=>u.card?.id==='tank'):front>0;const pressure=opponents.filter(u=>u.hp>0&&u.fall===0&&!isAir(u.card?.id??'')&&Math.abs(u.root.position.z-p.z)<10&&Math.abs(u.root.position.x)<20).length;const threatened=p.owner===side&&(side==='blue'?p.threatened:p.orangeThreatened);const relief=(threatened||pressure>0)&&local.length<pressure+2?Math.min(3.8,pressure*.7+(threatened?1.8:0)):0;return (p.owner===side?(card.id==='infantry'?7:2):p.owner==='neutral'?0:1)+local.length*(support?.6:1.1)+same*1.35-(complement?(support?3.4:2.3):0)-relief;};
+ const score=(p:Post)=>{const local=forces.filter(u=>nearestLane(u.lane)===p.z&&(u.hp??1)>0);const same=local.filter(u=>u.card?.id===card.id).length;const front=local.filter(u=>u.card?.id==='infantry'||isFrontArmor(u.card?.id??'')).length;const support=card.id==='artillery'||card.id==='aa'||card.id==='repair'||card.id==='rocket';const complement=isFrontArmor(card.id)?local.some(u=>u.card?.id==='infantry'):card.id==='infantry'?local.some(u=>isFrontArmor(u.card?.id??'')):front>0;const pressure=opponents.filter(u=>u.hp>0&&u.fall===0&&!isAir(u.card?.id??'')&&Math.abs(u.root.position.z-p.z)<10&&Math.abs(u.root.position.x)<20).length;const threatened=p.owner===side&&(side==='blue'?p.threatened:p.orangeThreatened);const relief=(threatened||pressure>0)&&local.length<pressure+2?Math.min(3.8,pressure*.7+(threatened?1.8:0)):0;return (p.owner===side?(card.id==='infantry'?7:2):p.owner==='neutral'?0:1)+local.length*(support?.6:1.1)+same*1.35-(complement?(support?3.4:2.3):0)-relief;};
  return [...posts].sort((a,b)=>score(a)-score(b))[0];
 }
 // An autonomous focus is a priority, not a new source of troops. Reserve every third
@@ -27,8 +27,8 @@ export function dispatchPriority(posts:Post[],focus:number|null,sequence:number,
 type TacticalUnit={card:Card;hp:number;fall:number;lane:number;carried?:boolean;root:{position:{x:number;z:number}}};
 export type TacticalReason='airlift'|'breakthrough'|'relief'|'counterattack';
 type Plan={lane:number;reason:TacticalReason;score:number};
-const core=(u:TacticalUnit)=>u.card.id==='infantry'||u.card.id==='tank';
-const weight=(u:TacticalUnit)=>Math.max(0,Math.min(1,u.hp/u.card.hp))*(u.card.id==='tank'?2:u.card.id==='artillery'?1.5:u.card.id==='repair'?.5:1);
+const core=(u:TacticalUnit)=>u.card.id==='infantry'||isFrontArmor(u.card.id);
+const weight=(u:TacticalUnit)=>Math.max(0,Math.min(1,u.hp/u.card.hp))*(u.card.id==='heavyTank'?2.8:u.card.id==='tank'?2:u.card.id==='artillery'?1.5:u.card.id==='repair'?.5:1);
 const active=(u:TacticalUnit)=>u.hp>0&&!u.carried&&u.fall===0&&!isAir(u.card.id);
 const direction=(side:Side)=>side==='blue'?1:-1;
 const atFront=(u:TacticalUnit,lane:number,side:Side)=>Math.abs(u.root.position.z-lane)<=12&&direction(side)*u.root.position.x>=-22&&direction(side)*u.root.position.x<=37;
@@ -91,7 +91,7 @@ export class TacticalDispatch{
 export function dispatchPoints(card:Card,side:Side,territory:Territory,lane:number){
  const dir=side==='blue'?1:-1;
  if(isAir(card.id))return [{x:-dir*(HQ_X-12),z:lane*.28},{x:-dir*(HQ_X-12),z:0}].filter(q=>walkable(q.x,q.z));
- const candidates=supplies(side,territory).filter(p=>p.card===card.id);
+ const candidates=supplies(side,territory).filter(p=>p.card===card.id||p.card==='tank'&&card.id==='heavyTank');
  const ordered=candidates.sort((a,b)=>Math.hypot(a.x+dir*3.8,a.z-lane)-Math.hypot(b.x+dir*3.8,b.z-lane));
  return ordered.flatMap(p=>[{x:p.x+dir*3,z:p.z},{x:p.x,z:p.z+3},{x:p.x,z:p.z-3},{x:p.x,z:p.z}]).concat([{x:-dir*(HQ_X-12),z:0}]).filter(q=>walkable(q.x,q.z));
 }
@@ -103,7 +103,7 @@ export function dispatchable(stock:number,reserve:boolean){return stock>(reserve
 // not distant units assigned to a lane. No extra resources or free spawns.
 export function counterattackPost(posts:readonly Post[],side:Side,own:readonly {hp:number;fall:number;root:{position:{x:number;z:number}};card:Card}[],opponents:readonly {hp:number;fall:number;root:{position:{x:number;z:number}};card:Card}[]){
  const hostile=posts.filter(p=>p.owner!=='neutral'&&p.owner!==side);if(hostile.length<2)return null;
- const strength=(units:typeof own,z:number)=>units.filter(u=>u.hp>0&&u.fall===0&&Math.abs(u.root.position.z-z)<10&&Math.abs(u.root.position.x)<23).reduce((sum,u)=>sum+Math.max(.2,u.hp/u.card.hp)*(u.card.id==='tank'?2:u.card.id==='artillery'?1.6:u.card.id==='repair'?.65:1),0);
+ const strength=(units:typeof own,z:number)=>units.filter(u=>u.hp>0&&u.fall===0&&Math.abs(u.root.position.z-z)<10&&Math.abs(u.root.position.x)<23).reduce((sum,u)=>sum+Math.max(.2,u.hp/u.card.hp)*(u.card.id==='heavyTank'?2.8:u.card.id==='tank'?2:u.card.id==='artillery'?1.6:u.card.id==='repair'?.65:1),0);
  return [...hostile].sort((a,b)=>(strength(opponents,a.z)-.7*strength(own,a.z))-(strength(opponents,b.z)-.7*strength(own,b.z)))[0];
 }
 
@@ -113,7 +113,7 @@ export function stockServiceAt(x:number,z:number,side:Side,territory:Territory|u
  const post=territory?.posts.find(p=>Math.hypot(x,p.z-z)<5.7&&territory.supplyReady(p.name,side));
  if(!post)return undefined;
  const roles=frontPads.filter(p=>p.post===post.name).map(p=>p.card);
- return stock.find(c=>canTransport(c.id)&&roles.some(role=>role===c.id||role==='infantry'&&c.id==='rocket'));
+ return stock.find(c=>canTransport(c.id)&&roles.some(role=>role===c.id||role==='infantry'&&c.id==='rocket'||role==='tank'&&c.id==='heavyTank'));
 }
 export function stockServicePoints(side:Side,territory:Territory):Supply[]{
  const dir=side==='blue'?1:-1;

@@ -1,4 +1,4 @@
-import {AIR_GUN,HELICOPTER_ALTITUDE,HELICOPTER_SIEGE,helicopterGoal,helicopterSiegeDamage,helicopterTarget,helicopterStandoff,helicopterMaySiege,airGunMuzzles,isAir,canTransport,canTarget,unitDamage,targetRank,helicopterDamage,airGunTarget,airStep} from './air';
+import {AIR_GUN,HELICOPTER_ALTITUDE,HELICOPTER_SIEGE,helicopterGoal,helicopterSiegeDamage,helicopterTarget,helicopterStandoff,helicopterMaySiege,airGunMuzzles,isAir,canTransport,canTarget,unitDamage,targetRank,helicopterDamage,airGunTarget,airStep,isFrontArmor,HEAVY_AA} from './air';
 import * as T from 'three';
 import {defenseGoal,localHQRelief} from './tactical-airlift';
 import {groupGoal,groupSpeed,openingDelay} from './formation';
@@ -7,7 +7,7 @@ import {fronts,frontGoal,captureAdvance} from './frontline';
 import {BattleFX,type Weapon} from './fx';
 import type {Sound} from './audio';
 import {selectWeapon,weaponPresentation,type WeaponId} from './weapons';
-import {disposeUnit,unitMuzzle,updateUnitVisual,aimUnit} from './unit-art';
+import {disposeUnit,unitMuzzle,updateUnitVisual,aimUnit,heavyAAMuzzle} from './unit-art';
 import {createUnitHealth} from './unit-health';
 import {Melee} from './melee';
 import {Equipment} from './equipment';
@@ -20,6 +20,7 @@ import {POST_X,HQ_X,LANES,nearestLane,navigator,waypoint,routeStep,walkable,city
 export type Enemy={carried?:boolean;root:T.Group;hp:number;card:Card;fall:number;shield:number;shieldTime:number;homeX:number;homeZ:number;phase:number;cd:number;lane:number;assault:boolean;bar:T.Mesh;heading:number;nav:Navigator};
 export class Combat {
  rival:Rival|null=null;enemies:Enemy[]=[];readonly fx:BattleFX;readonly melee=new Melee();readonly equipment=new Equipment();heroShots:{target:T.Vector3;weapon:WeaponId;secondary:boolean}[]=[];heroAim:T.Vector3|null=null;unitCap=36;hp=100;maxHp=100;kills=0;rivalKills=0;cd=0;hit=0;enemyCredits=80;reinforceClock=10;reinforcements=0;blueDefense=0;orangeDefense=0;
+ private heavyAACooldowns=new WeakMap<Soldier|Enemy,number>();private playerAirPosition=new T.Vector3();private playerAirborne=false;
  private helicopterTracks=new WeakMap<Soldier|Enemy,Soldier|Enemy>();private airCd=0;private airTrack:Enemy|Rival|undefined;private blueAirDefense=0;private orangeAirDefense=0;airGunFiring=false;
  private exchange:(()=>void)[]|null=null;
  constructor(private scene:T.Scene){this.fx=new BattleFX(scene);}
@@ -40,7 +41,7 @@ export class Combat {
  restoreAirlift(e:Enemy,x:number,z:number,lane:number,fall:number){if(!canTransport(e.card.id)||!e.carried||e.hp<=0||!walkable(x,z)||this.enemies.length>=this.unitCap)return false;e.carried=false;e.root.position.set(x,fall,z);e.fall=fall;e.lane=lane;e.homeX=POST_X+3.8;e.homeZ=lane;e.assault=false;e.nav=navigator();this.enemies.push(e);this.scene.add(e.root);return true;}
  remove(e:Enemy){this.scene.remove(e.root);disposeUnit(e.root);}
  clear(){this.exchange=null;for(const e of this.enemies)this.remove(e);this.enemies=[];this.fx.clear();this.melee.reset();this.heroShots=[];this.heroAim=null;}
- reset(){this.helicopterTracks=new WeakMap();this.airCd=this.blueAirDefense=this.orangeAirDefense=0;this.airGunFiring=false;this.airTrack=undefined;this.clear();this.equipment.reset();this.unitCap=36;this.hp=100;this.maxHp=100;this.kills=0;this.rivalKills=0;this.cd=0;this.hit=0;this.blueDefense=this.orangeDefense=0;}
+ reset(){this.heavyAACooldowns=new WeakMap();this.playerAirborne=false;this.helicopterTracks=new WeakMap();this.airCd=this.blueAirDefense=this.orangeAirDefense=0;this.airGunFiring=false;this.airTrack=undefined;this.clear();this.equipment.reset();this.unitCap=36;this.hp=100;this.maxHp=100;this.kills=0;this.rivalKills=0;this.cd=0;this.hit=0;this.blueDefense=this.orangeDefense=0;}
  nearest(x:number,z:number,range:number,air=false,attacker=air?'aa':'ground'):Enemy|Rival|null{
   let best:Enemy|Rival|null=null,score=Infinity;
   const consider=(t:Enemy|Rival,airborne:boolean)=>{if(t.hp<=0||airborne&&!air)return;const d=Math.hypot(t.root.position.x-x,t.root.position.z-z);if(d>=range)return;const s=targetRank(d,range,attacker,airborne,'card' in t?t.card.id:'hero');if(s<score){best=t;score=s;}};
@@ -84,12 +85,28 @@ export class Combat {
   const next=airStep(p,goal,u.card.speed,dt);p.x=T.MathUtils.clamp(next.x+ax*dt,-HQ_X+5,HQ_X-5);p.z=T.MathUtils.clamp(next.z+az*dt,LANES[0]-5,LANES[LANES.length-1]+5);p.y=cityFlightHeight(p.x,p.z,HELICOPTER_ALTITUDE);u.root.rotation.y=u.heading;
  }
  shot(a:T.Vector3,b:T.Vector3,enemy=false,weapon:Weapon='bullet',sound?:Sound){this.fx.shot(a,b,enemy,weapon,sound);}
+ // Both barrels fire once per volley; gameplay damage is resolved once (22 total).
+ fireArmyWeapon(u:Soldier|Enemy,aim:T.Vector3,enemy:boolean){this.fireWeapon(unitMuzzle(u.root,aim,u.card.weapon),aim,enemy,u.card.weapon);if(u.card.id==='heavyTank')this.fx.shot(unitMuzzle(u.root,aim,u.card.weapon),aim,enemy,'shell','shell','battleCannon',true,false);}
+ // Separate AA launcher/cooldown; no main gun retarget or movement interrupt.
+ updateHeavyAA(u:Soldier|Enemy,opponents:readonly (Soldier|Enemy)[],side:1|-1,dt:number){
+  if(u.card.id!=='heavyTank'||u.hp<=0||u.carried||u.fall>0)return;
+  const cd=Math.max(0,(this.heavyAACooldowns.get(u)??0)-dt);this.heavyAACooldowns.set(u,cd);if(cd>0)return;
+  type AirTarget={position:()=>T.Vector3;alive:()=>boolean;hit:(d:number)=>void};
+  const targets:AirTarget[]=opponents.filter(a=>isAir(a.card.id)&&a.hp>0&&!a.carried&&!a.fall).map(a=>({position:()=>a.root.position.clone(),alive:()=>a.hp>0&&!a.carried,hit:d=>side===1?this.damageEnemy(a as Enemy,d):this.damageFriend(a as Soldier,d)}));
+  const rival=this.rival;if(side===1&&rival&&rival.hp>0&&!rival.ground&&rival.form<.05)targets.push({position:()=>rival.root.position.clone().setY(cityFlightHeight(rival.root.position.x,rival.root.position.z,5)),alive:()=>this.rival===rival&&rival.hp>0&&!rival.ground&&rival.form<.05,hit:d=>this.damageEnemy(rival,d)});
+  if(side===-1&&this.playerAirborne)targets.push({position:()=>this.playerAirPosition.clone(),alive:()=>this.playerAirborne&&this.hp>0,hit:d=>this.damagePlayer(d)});
+  const dist=(t:AirTarget)=>{const q=t.position(),p=u.root.position;return Math.hypot(q.x-p.x,q.z-p.z);};
+  const target=targets.filter(t=>dist(t)<HEAVY_AA.range).sort((a,b)=>dist(a)-dist(b))[0];if(!target)return;
+  const origin=heavyAAMuzzle(u.root),q=target.position(),heading=Math.atan2(q.x-origin.x,q.z-origin.z);this.heavyAACooldowns.set(u,HEAVY_AA.interval);
+  this.fx.salvo(origin,heading,[target],side===-1,()=>origin.clone(),false,{targets:1,perTarget:1,damage:HEAVY_AA.damage},()=>new T.Vector3(),true);
+ }
  fireWeapon(a:T.Vector3,b:T.Vector3,enemy:boolean,id:WeaponId){const p=weaponPresentation(id);if(!p.previewOnly&&p.visual)this.fx.shot(a,b,enemy,p.visual,p.sound,id);}
  blast(pos:T.Vector3,large=false){this.fx.burst(pos,large);}
  salvo(origin:T.Vector3,heading:number,targets:(Enemy|Rival)[],launchOrigin=()=>origin.clone(),profile?:import('./war').SalvoProfile,launchOffset?:(side:number,heading:number)=>T.Vector3){this.fx.salvo(origin,heading,targets.map(e=>({position:()=>e.root.position.clone().add(new T.Vector3(0,1,0)),alive:()=>e.hp>0&&('hero' in e?e===this.rival:this.enemies.includes(e)),hit:damage=>this.damageEnemy(e,damage)})),false,launchOrigin,false,profile,launchOffset);}
  damageEnemy(target:Enemy|Rival,damage:number){this.deal(()=>this.applyEnemyDamage(target,damage));}
  private applyEnemyDamage(target:Enemy|Rival,damage:number){if(target.hp<=0||'card' in target&&target.carried)return;if('hero' in target){target.hp=Math.max(0,target.hp-damage);if(target.hp===0){this.kills++;this.rivalKills++;this.blast(target.root.position,true);}return;}const absorb=Math.min(target.shield,damage);target.shield-=absorb;target.hp-=damage-absorb;if(target.hp<=0){this.blast(target.root.position,true);this.fx.wreck(target.root.position,target.heading,target.card.id);this.remove(target);this.enemies=this.enemies.filter(e=>e!==target);this.kills++;}}
  update(dt:number,x:number,z:number,ground:boolean,damage:number,range:number,friends:Soldier[]=[],twin=false,match?:Match,territory?:Territory,pierce=false,training=false){
+  this.playerAirPosition.set(x,cityFlightHeight(x,z,5),z);this.playerAirborne=!ground&&this.hp>0;
   this.heroShots=[];this.cd=Math.max(0,this.cd-dt);if(!ground||this.cd===0)this.heroAim=null;this.hit=Math.max(0,this.hit-dt);
   const target=ground&&this.hp>0?this.nearest(x,z,range):null;
   const hq=ground&&this.hp>0&&match&&hqFireFactor(Math.hypot(x-HQ_X,z),range)>0;
@@ -97,7 +114,7 @@ export class Combat {
   this.equipment.update(dt,ground&&this.hp>0,close?'saber':target||hq?'rifle':null,this.melee.active);
   const meleeTarget=(e:Enemy|Rival)=>({key:e,position:()=>e.root.position,alive:()=>e.hp>0&&('hero' in e?e===this.rival&&e.ground&&e.form>.95:this.enemies.includes(e)&&e.fall===0&&!isAir(e.card.id)),hit:(d:number)=>this.damageEnemy(e,d)});
   const meleeBusy=this.melee.update(dt,ground&&this.hp>0,x,z,target?meleeTarget(target):null,this.cd===0&&this.equipment.ready('saber'),(angle,hit)=>this.fx.slash(x,z,angle,false,hit),()=>[...this.enemies,...(this.rival?[this.rival]:[])].map(meleeTarget),(point,secondary)=>this.fx.saberHit(point.x,point.z,false,secondary));
-  if(target&&this.cd===0&&!meleeBusy&&this.equipment.ready('rifle')&&!close){this.cd=.24;const p=target.root.position.clone().add(new T.Vector3(0,1,0));const angle=Math.atan2(p.x-x,p.z-z),dx=Math.cos(angle)*.95,dz=-Math.sin(angle)*.95,penetrate=pierce&&'card' in target&&target.card.id==='tank',power=damage*(penetrate?1.3:1);this.heroAim=p;this.heroShots.push({target:p,weapon:selectWeapon(this.equipment.rangedWeapon,penetrate),secondary:false});this.damageEnemy(target,power);if(twin){this.heroShots.push({target:p,weapon:selectWeapon(this.equipment.rangedWeapon,penetrate),secondary:true});this.damageEnemy(target,power*.6);}}
+  if(target&&this.cd===0&&!meleeBusy&&this.equipment.ready('rifle')&&!close){this.cd=.24;const p=target.root.position.clone().add(new T.Vector3(0,1,0));const angle=Math.atan2(p.x-x,p.z-z),dx=Math.cos(angle)*.95,dz=-Math.sin(angle)*.95,penetrate=pierce&&'card' in target&&isFrontArmor(target.card.id),power=damage*(penetrate?1.3:1);this.heroAim=p;this.heroShots.push({target:p,weapon:selectWeapon(this.equipment.rangedWeapon,penetrate),secondary:false});this.damageEnemy(target,power);if(twin){this.heroShots.push({target:p,weapon:selectWeapon(this.equipment.rangedWeapon,penetrate),secondary:true});this.damageEnemy(target,power*.6);}}
   if(!meleeBusy&&!target&&hq&&match&&this.cd===0&&this.equipment.ready('rifle')){this.cd=.24;this.heroAim=new T.Vector3(HQ_X,2,0);this.heroShots.push({target:this.heroAim,weapon:this.equipment.rangedWeapon,secondary:false});match.damage('orange',damage*(twin?1.6:1)*.65,'hero');}
   if(training){for(const e of this.enemies){updateUnitVisual(e.root,dt,e.fall===0);}this.fx.update(dt);return target&&target.hp>0?target:null;}
   const lines=fronts(this.enemies,friends,territory?.posts??[],-1);
@@ -107,8 +124,9 @@ export class Combat {
    if(isAir(e.card.id)){this.updateHelicopter(e,this.enemies,friends,ground&&this.hp>0?{position:new T.Vector3(x,0,z),hit:d=>this.damagePlayer(d),alive:()=>this.hp>0}:undefined,-1,dt,territory?.posts??[],match);continue;}
    if(e.hp<=0||e.carried)continue;
    e.phase+=dt*.45;e.fall=Math.max(0,e.fall-dt*12);e.root.position.y=e.fall;e.shieldTime=Math.max(0,e.shieldTime-dt);if(!e.shieldTime)e.shield=0;if(e.fall>0)continue;const p=e.root.position,d=Math.hypot(x-p.x,z-p.z);const range=e.card.range;const canHitHero=canTarget(e.card.id,!ground);
+   if(e.card.id==='heavyTank')this.updateHeavyAA(e,friends,-1,dt);
    const line=lines.find(f=>f.lane===nearestLane(e.lane))!,repairOrder=repairOrders?.get(e),order=localHQRelief(e,hqRelief,1)&&hqRelief?{...hqRelief,guard:true,assault:false}:repairOrder?{...repairOrder,guard:true,assault:false}:frontGoal(e,line,-1);e.homeX=order.x;e.homeZ=order.z;e.assault=order.assault;
-   if(e.card.id==='repair'){const a=this.enemies.filter(a=>a!==e&&!isAir(a.card.id)&&a.hp<a.card.hp&&a.hp>0&&a.fall===0&&Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<range).sort((a,b)=>a.hp/a.card.hp-b.hp/b.card.hp)[0];if(a){const aim=a.root.position.clone().add(new T.Vector3(0,1,0));aimUnit(e.root,aim);e.cd=Math.max(0,e.cd-dt);if(!e.cd){a.hp=Math.min(a.card.hp,a.hp+8);e.cd=e.card.interval;this.fireWeapon(unitMuzzle(e.root,aim,e.card.weapon),aim,true,e.card.weapon);}continue;}}
+   if(e.card.id==='repair'){const a=this.enemies.filter(a=>a!==e&&!isAir(a.card.id)&&a.hp<a.card.hp&&a.hp>0&&a.fall===0&&Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<range).sort((a,b)=>a.hp/a.card.hp-b.hp/b.card.hp)[0];if(a){const aim=a.root.position.clone().add(new T.Vector3(0,1,0));aimUnit(e.root,aim);e.cd=Math.max(0,e.cd-dt);if(!e.cd){a.hp=Math.min(a.card.hp,a.hp+8);e.cd=e.card.interval;this.fireArmyWeapon(e,aim,true);}continue;}}
    let victim:Soldier|undefined;let closest=canHitHero&&this.hp>0?d:Infinity;
    let rank=closest<range?targetRank(closest,range,e.card.id,!ground,'hero'):Infinity;
    for(const a of friends){if(a.hp<=0||a.fall>0||a.carried||!canTarget(e.card.id,isAir(a.card.id)))continue;const dist=Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z),score=targetRank(dist,range,e.card.id,isAir(a.card.id),a.card.id);if(dist<range&&score<rank){rank=score;closest=dist;victim=a;}}
@@ -121,7 +139,7 @@ export class Combat {
    const heading=engaging?Math.atan2(aimX-p.x,aimZ-p.z):Math.atan2(dx,dz);
    e.heading+=Math.atan2(Math.sin(heading-e.heading),Math.cos(heading-e.heading))*(1-Math.exp(-6*dt));e.root.rotation.y=e.heading;
    e.cd=Math.max(0,e.cd-dt);const aim=new T.Vector3(aimX,victim&&isAir(victim.card.id)?victim.root.position.y:!victim&&!baseTarget&&!ground?5:1.7,aimZ);if(engaging)aimUnit(e.root,aim);
-   if(engaging&&e.cd===0){e.cd=e.card.interval/(this.rival?.hero.has('aura')&&Math.hypot(p.x-this.rival.root.position.x,p.z-this.rival.root.position.z)<12?1.15:1);this.fireWeapon(unitMuzzle(e.root,aim,e.card.weapon),aim,true,e.card.weapon);if(baseTarget){match?.damage('blue',e.card.damage*hqFactor,'ground');}else if(victim){this.damageFriend(victim,unitDamage(e.card.damage,e.card.id,isAir(victim.card.id),victim.card.id));}else{this.damagePlayer(unitDamage(e.card.damage,e.card.id,!ground,'hero'));}}
+   if(engaging&&e.cd===0){e.cd=e.card.interval/(this.rival?.hero.has('aura')&&Math.hypot(p.x-this.rival.root.position.x,p.z-this.rival.root.position.z)<12?1.15:1);this.fireArmyWeapon(e,aim,true);if(baseTarget){match?.damage('blue',e.card.damage*hqFactor,'ground');}else if(victim){this.damageFriend(victim,unitDamage(e.card.damage,e.card.id,isAir(victim.card.id),victim.card.id));}else{this.damagePlayer(unitDamage(e.card.damage,e.card.id,!ground,'hero'));}}
   }finally{updateUnitVisual(e.root,dt,e.fall===0);}}
   // Limited independent HQ air defense against ordinary helicopters. Hero and ground defense unchanged.
   if(match){

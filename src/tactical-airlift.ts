@@ -9,7 +9,7 @@ export type LiftPlan={unit:Enemy;goal:LiftGoal;score:number};
 export const FIELD_PICKUP_RADIUS=3.1;
 const live=(u:Enemy|Soldier)=>u.hp>0&&u.fall===0&&!isAir(u.card.id);
 const d=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z);
-const weight=(u:Enemy|Soldier)=>Math.max(.25,u.hp/u.card.hp)*(u.card.id==='tank'?2:u.card.id==='artillery'?1.6:u.card.id==='repair'?.5:1);
+const weight=(u:Enemy|Soldier)=>Math.max(.25,u.hp/u.card.hp)*(u.card.id==='heavyTank'?2.8:u.card.id==='tank'?2:u.card.id==='artillery'?1.6:u.card.id==='repair'?.5:1);
 const strength=(units:readonly (Enemy|Soldier)[],p:Point,r:number)=>units.filter(u=>live(u)&&d(u.root.position,p)<r).reduce((s,u)=>s+weight(u),0);
 export function defenseGoal(friends:readonly (Soldier|Enemy)[],hero:Point|null,home:1|-1=1):LiftGoal|null{
  const hq={x:home*HQ_X,z:0};
@@ -55,7 +55,7 @@ export function planAirlift(p:Point,t:Territory,own:readonly Enemy[],friends:rea
    if(u.card.id==='infantry'&&goal.lane!==u.lane&&t.owner(u.lane)!=='orange'&&!own.some(v=>v!==u&&live(v)&&v.card.id==='infantry'&&v.lane===u.lane)&&goal.kind!=='defend')continue;
    const walking=travel/u.card.speed,flight=(pickup+travel)/18+1.2;
    if(walking-flight<1.5&&goal.kind!=='defend')continue;
-   const score=value+Math.min(7,(walking-flight)*.45)-pickup*.12+(u.card.id==='tank'&&goal.kind==='defend'?2:0);
+   const score=value+Math.min(7,(walking-flight)*.45)-pickup*.12+((u.card.id==='tank'||u.card.id==='heavyTank')&&goal.kind==='defend'?2:0);
    if(score>5&&(!best||score>best.score))best={unit:u,goal,score};
   }
  }

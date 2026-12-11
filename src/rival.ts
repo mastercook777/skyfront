@@ -1,4 +1,4 @@
-import {AIR_GUN,isAir,canTransport,airGunTarget} from './air';
+import {AIR_GUN,isAir,canTransport,airGunTarget,isFrontArmor} from './air';
 import * as T from 'three';
 import {hqFireFactor} from './warfield-layout';
 import {DEFAULT_AIRLIFT_RESERVE,START_CREDITS,STOCK_LIMIT,ROLE_STOCK_LIMIT,incomeFor,hqRepairZone,LOAD_SECONDS,tickProduction,balancedChoice,roleWeight} from './operations';
@@ -145,7 +145,7 @@ export class Rival{
    else if(this.escortLane===null||this.escortTime===0){
     const ranked=territory.posts.map(post=>{
      const allies=combat.enemies.filter(u=>u.hp>0&&u.fall===0&&u.lane===post.z);
-     const core=allies.filter(u=>u.card.id==='infantry'||u.card.id==='tank');
+     const core=allies.filter(u=>u.card.id==='infantry'||isFrontArmor(u.card.id));
      const forward=core.filter(u=>Math.abs(u.root.position.z-post.z)<12&&u.root.position.x<30);
      const hostile=friends.filter(u=>u.hp>0&&u.fall===0&&Math.abs(u.root.position.z-post.z)<10&&Math.abs(u.root.position.x)<23);
      return {post,score:forward.length*3+core.length+Math.min(3,hostile.length)*.65+(post.owner==='orange'?0:2)-Math.abs(p.z-post.z)*.035};
@@ -153,7 +153,7 @@ export class Rival{
     this.escortLane=ranked[0].post.z;this.escortTime=8;
    }
    const lane=hq?hq.lane:this.escortLane??0;this.lane=lane;
-   const local=combat.enemies.filter(u=>u.hp>0&&u.fall===0&&u.lane===lane&&Math.abs(u.root.position.z-lane)<12&&(u.card.id==='infantry'||u.card.id==='tank')).sort((a,b)=>a.root.position.x-b.root.position.x);
+   const local=combat.enemies.filter(u=>u.hp>0&&u.fall===0&&u.lane===lane&&Math.abs(u.root.position.z-lane)<12&&(u.card.id==='infantry'||isFrontArmor(u.card.id))).sort((a,b)=>a.root.position.x-b.root.position.x);
    const lead=local[0]?.root.position;
    const nearby=targets.find(t=>Math.abs(t.z-lane)<10&&Math.hypot(t.x-p.x,t.z-p.z)<14);
    const pads=stockServicePoints('orange',territory).filter(s=>this.ready.some(c=>canTransport(c.id)&&c.id===s.card));
@@ -190,7 +190,7 @@ export class Rival{
   this.mech.equipment.update(dt,grounded,close?'saber':target&&distance<14||hqFireFactor(Math.hypot(p.x+HQ_X,p.z),14)>0?'rifle':null,this.melee.active);
   const meleeTarget=(t:typeof target)=>({key:t.unit??combat,position:()=>t.unit?t.unit.root.position:{x:this.playerX,z:this.playerZ},alive:()=>t.unit?t.unit.hp>0&&!t.unit.carried&&t.unit.fall===0:combat.hp>0&&this.playerY<2,hit:(d:number)=>attack(t,d,false)});
   const meleeBusy=this.melee.update(dt,grounded,p.x,p.z,target?meleeTarget(target):null,this.cd===0&&this.mech.equipment.ready('saber'),(angle,hit)=>combat.fx.slash(p.x,p.z,angle,true,hit),()=>targets.map(meleeTarget),(point,secondary)=>combat.fx.saberHit(point.x,point.z,true,secondary));
-  if(!meleeBusy&&grounded&&this.cd===0&&this.mech.equipment.ready('rifle')&&!close){if(target&&distance<14){this.cd=.24;shotPoint=new T.Vector3(target.x,1.5,target.z);attack(target,10*(this.hero.has('twin')?1.6:1)*(this.hero.has('pierce')&&target.unit?.card.id==='tank'?1.3:1),false);}else if(hqFireFactor(Math.hypot(p.x+HQ_X,p.z),14)>0){this.cd=.24;shotPoint=new T.Vector3(-HQ_X,2,0);match.damage('blue',6.5*(this.hero.has('twin')?1.6:1),'hero');}}
+  if(!meleeBusy&&grounded&&this.cd===0&&this.mech.equipment.ready('rifle')&&!close){if(target&&distance<14){this.cd=.24;shotPoint=new T.Vector3(target.x,1.5,target.z);attack(target,10*(this.hero.has('twin')?1.6:1)*(this.hero.has('pierce')&&isFrontArmor(target.unit?.card.id??'')?1.3:1),false);}else if(hqFireFactor(Math.hypot(p.x+HQ_X,p.z),14)>0){this.cd=.24;shotPoint=new T.Vector3(-HQ_X,2,0);match.damage('blue',6.5*(this.hero.has('twin')?1.6:1),'hero');}}
   if(this.hero.missileCooldown===0&&this.hp>0){const pool=[...targets,...friends.filter(a=>a.hp>0&&!a.carried&&isAir(a.card.id)).map(a=>({x:a.root.position.x,z:a.root.position.z,unit:a}))];if(combat.hp>0&&!pool.some(t=>!t.unit))pool.push({x:px,z:pz,unit:null});const locked=pool.filter(t=>Math.hypot(t.x-p.x,t.z-p.z)<18).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z)).slice(0,this.hero.missileProfile.targets);if(locked.length){combat.fx.salvo(p.clone().add(new T.Vector3(0,this.form<.025?0:1,0)),this.heading,locked.map(t=>({position:()=>t.unit?t.unit.root.position.clone().add(new T.Vector3(0,1,0)):new T.Vector3(this.playerX,this.playerY,this.playerZ),alive:()=>t.unit?t.unit.hp>0&&!t.unit.carried:combat.hp>0,hit:d=>attack(t,d,false)})),true,()=>this.root.position.clone().add(new T.Vector3(0,this.form<.025?0:1,0)),false,this.hero.missileProfile,this.form<.025?aircraftMissileOffset:undefined);this.hero.missileCooldown=this.hero.missileInterval;}}
    this.airCd=Math.max(0,this.airCd-dt);if(!this.ground&&this.form<.05){const airTargets:{x:number;z:number;unit:Soldier|null}[]=friends.filter(a=>a.hp>0&&!a.carried&&isAir(a.card.id)).map(a=>({x:a.root.position.x,z:a.root.position.z,unit:a}));if(playerAirborne&&combat.hp>0)airTargets.push({x:px,z:pz,unit:null});const previous=airTargets.find(t=>t.unit===this.airTrack);const airTarget=airGunTarget(p,this.heading,airTargets,t=>t,previous);this.airTrack=airTarget?.unit;if(airTarget&&this.airCd===0){this.airCd=AIR_GUN.interval;const y=cityFlightHeight(p.x,p.z,5);combat.fireAirGun(p,y,this.heading,new T.Vector3(airTarget.x,airTarget.unit?.root.position.y??playerAltitude,airTarget.z),true);attack(airTarget,AIR_GUN.damage,false);}}else this.airTrack=undefined;
   if(this.hero.active&&!this.hero.cooldown){const id=this.hero.active.id;

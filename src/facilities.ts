@@ -145,7 +145,7 @@ export function createOutpost(index:number){
  }
  batch(g);return g;
 }
-const icons:Record<UnitKind,number[][]>={infantry:[[0,0,.15,1.15],[-.34,.32,.20,.58],[.34,.32,.20,.58]],tank:[[0,0,1.2,.22],[0,.20,.36,.76]],artillery:[[0,0,.82,.26],[0,.40,.17,1.0]],aa:[[-.27,0,.19,1],[.27,0,.19,1]],repair:[[0,0,.23,1.0],[0,0,1.0,.23]],helicopter:[[0,0,.20,1.10],[0,0,1.25,.12]],rocket:[[0,0,.30,1.1],[.36,.22,.24,.75]]};
+const icons:Record<UnitKind,number[][]>={infantry:[[0,0,.15,1.15],[-.34,.32,.20,.58],[.34,.32,.20,.58]],tank:[[0,0,1.2,.22],[0,.20,.36,.76]],artillery:[[0,0,.82,.26],[0,.40,.17,1.0]],aa:[[-.27,0,.19,1],[.27,0,.19,1]],repair:[[0,0,.23,1.0],[0,0,1.0,.23]],helicopter:[[0,0,.20,1.10],[0,0,1.25,.12]],rocket:[[0,0,.30,1.1],[.36,.22,.24,.75]],heavyTank:[[0,0,1.3,.3],[-.25,.22,.22,.85],[.25,.22,.22,.85]]};
 export function createSupplyPad(kind:UnitKind,enemy=false){
  const root=new T.Group(),staticPart=new T.Group();root.add(staticPart);
  chamfer(staticPart,4.85,.15,4.85,dark,0,.045);chamfer(staticPart,4.62,.08,4.62,steel,0,.115);
