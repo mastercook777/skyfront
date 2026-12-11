@@ -1,7 +1,9 @@
-# Current handoff — v0.5.21
+# Current handoff — v0.5.22
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
+Sortie P2.10: producer approved public Take 1 distribution. Default same-origin loader for public/op/audio/beyond-the-skyfront-take1.mp3, full duration validation, mute and local fallback, no shot/timing changes. Binary NOT yet imported: authorized Suno download only returned a temporary signed URL, container DNS failed, isolated GitHub intake run 48760008624 returned HTTP 403. Need the actual full MP3 at exact runtime path; no fake asset or external runtime stream. P2.9 online v0.5.21 verified; 17/17 sortie tests, three pre-existing game unit failures, browser 16 passed/4 failed (existing bow PNG comparisons). P2.10 build/Pages/browser verification pending; resume airlift after music review.
+
 Sortie P2.9: producer requests vocal entry at bay exit. Suno Take 1 lyric alignment first sung word 13.838s; previous exit flash 15.428s. Retimed launch exposure only using continuous monotonic curve, flash at 13.838s; earlier five shots and cuts unchanged, no new art/audio assets, song zero and 33.044s title unchanged. Launch pace is in revision pending producer music review; next airlift at 16.073s. Numerical monotonicity sampled before commit; CI/browser/Pages verification pending.
 
 Asset intake organized: art/2d (game approved masters + 9 isolated reuse candidates), art/op (opening/title source intake and existing runtime inventory), style references stay docs/art/2d-v1. All public/ui, public/op and audio paths unchanged; no runtime/version changes. ART/AA original source still to arrive from producing chat, not screenshots. Next approve candidates and finish ART/AA/REP/HEL. Opening gates unchanged. See art/README.md.

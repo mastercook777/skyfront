@@ -1,5 +1,5 @@
 # Opening / cinematic Title asset intake
-Independent from the core game 2D art library. [Opening brief](../../docs/modules/opening.md) controls shot direction, timing and producer acceptance. Source intake for newly approved original files: sortie/ (by shot), title/ (logo/portrait/background), portraits/ (pilot/operator cut-ins). Original private song stays local/private until permissions are verified; never put it in the public repo just to organize assets.
+Independent from the core game 2D art library. [Opening brief](../../docs/modules/opening.md) controls shot direction, timing and producer acceptance. Source intake for newly approved original files: sortie/ (by shot), title/ (logo/portrait/background), portraits/ (pilot/operator cut-ins). Producer approved distributing exact Take 1 on 2026-12-11; planned runtime public/op/audio/beyond-the-skyfront-take1.mp3. Binary intake pending, do not publish other private audio. Confirm applicable source/Suno rights before commercial release.
 
 The existing runtime images are already physically separated under public/op. Preserve their exact paths and shot registration; the following is an inventory, not a new visual acceptance or permission to alter accepted shots. Some high-resolution originals are not available in this repository; these runtime derivatives must not be described as original source masters.
 

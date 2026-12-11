@@ -1,3 +1,6 @@
+## v0.5.22 — Sortie P2.10 soundtrack intake readiness
+- Producer approved repository distribution of Take 1. Same-origin MP3 loader with duration validation, default music control, preserved mute and local fallback; exact existing soundtrack binary still pending: Suno signed download cannot be transferred from this runtime, CDN intake branch returned HTTP 403. No audio substitution, no shot changes. Browser test uses generated silent WAV only as a clock fixture.
+
 ## v0.5.21 — Sortie P2.9 vocal sync
 - First lyric aligned at 13.838s; retime only launch exposure curve to place existing exit flash at vocal entry, with continuous velocity and longer airborne release. Preserve five preceding shots, all cut boundaries, original audio clock, local cache and title anchor. Producer listening review pending.
 

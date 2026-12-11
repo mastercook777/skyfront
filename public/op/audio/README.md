@@ -1,0 +1,2 @@
+# Approved opening soundtrack intake
+Expected file: `beyond-the-skyfront-take1.mp3` (full Take 1, approximately 104.712 seconds, source Suno clip f19af22b-5e2a-40fd-b0c2-713db47f2368). Producer approved repository distribution 2026-12-11. Actual binary pending; do not substitute another track or commit temporary signed links. The formal preview uses the same-origin file when present and local fallback otherwise.

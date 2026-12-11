@@ -6,7 +6,7 @@ import {PreviewAudio} from './op-audio-clock';
 import {readTrack,writeTrack} from './op-local-audio';
 const $=<E extends HTMLElement>(id:string)=>document.getElementById(id) as E;
 const stage=$('stage'),scene=$('scene'),portrait=$('portrait'),flash=$('flash'),launch=$<HTMLCanvasElement>('launch'),pilot=$<HTMLImageElement>('pilot'),operator=$<HTMLImageElement>('operator');
-const play=$<HTMLButtonElement>('play'),replay=$<HTMLButtonElement>('replay'),seek=$<HTMLInputElement>('seek'),file=$<HTMLInputElement>('file'),clear=$<HTMLButtonElement>('clear'),status=$('status');
+const play=$<HTMLButtonElement>('play'),replay=$<HTMLButtonElement>('replay'),seek=$<HTMLInputElement>('seek'),file=$<HTMLInputElement>('file'),clear=$<HTMLButtonElement>('clear'),defaultMusic=$<HTMLButtonElement>('default-music'),status=$('status');
 const fortressLayer=new Image(),gateLayer=new Image();fortressLayer.src=import.meta.env.BASE_URL+'op/sortie/fortress-bow.webp';gateLayer.src=import.meta.env.BASE_URL+'op/sortie/gate-bow.webp';
 const planeLayer=new Image(),skyLayer=new Image(),tunnelLayer=new Image();tunnelLayer.src=import.meta.env.BASE_URL+'op/sortie/tunnel-painted.webp';planeLayer.src=import.meta.env.BASE_URL+'op/sortie/plane-layer.webp';skyLayer.src=import.meta.env.BASE_URL+'op/sortie/sky-hd.webp';pilot.src=import.meta.env.BASE_URL+'op/pilot-overlay.webp';operator.src=import.meta.env.BASE_URL+'op/operator-overlay.webp';
 // Use one raster backing from the first frame, including readback in review tests.
@@ -20,6 +20,7 @@ pilotArt.src=import.meta.env.BASE_URL+'op/sortie/pilot-helmet.webp';operatorArt.
 gripArt.src=import.meta.env.BASE_URL+'op/sortie/throttle-grip.webp';consoleArt.src=import.meta.env.BASE_URL+'op/sortie/throttle-console.webp';
 const audio=new PreviewAudio(SORTIE_END,sortieAudioOffset);
 const AUDIO_KEY='sortie-take1';
+const BUNDLED_TAKE1=import.meta.env.BASE_URL+'op/audio/beyond-the-skyfront-take1.mp3';
 let last='',local=0,anchor=0,playing=false,starting=false,loaded=false,loading=false,ready=false,restoring=true,epoch=0,ticket=0;
 const transform=(id:string,value:string)=>scene.querySelector('#'+id)?.setAttribute('transform',value);
 const attr=(id:string,key:string,value:string)=>scene.querySelector('#'+id)?.setAttribute(key,value);
@@ -33,39 +34,52 @@ function view(time:number){const {shot,progress,elapsed}=sortieShot(time);const 
  if(id==='launch'){stage.dataset.guideState='green';const pose=renderLayeredLaunch(ctx,planeLayer,skyLayer,tunnelLayer,p,elapsed);stage.dataset.launchProgress=p.toFixed(5);stage.dataset.vocalEntry=String(VOCAL_ENTRY);stage.dataset.launchMode='layers';stage.dataset.launchQuality='painted';stage.dataset.skyWidth=String(skyLayer.naturalWidth);stage.dataset.attitude=pose.attitude.toFixed(5);stage.dataset.contactSmoke=pose.contactSmoke.toFixed(3);stage.dataset.planeX=pose.x.toFixed(3);stage.dataset.planeWidth=pose.width.toFixed(3);stage.dataset.thrust=pose.thrust.toFixed(3);stage.dataset.exit=pose.exit.toFixed(3);flash.style.opacity=String(.13*Math.max(0,1-Math.abs(p-.81)/.045));}
  seek.value=String(time);$('clock').textContent=time.toFixed(2)+' / '+SORTIE_END.toFixed(2);
 }
-function controls(){play.disabled=!ready||loading||restoring;replay.disabled=!ready||loading||restoring;}
+function controls(){play.disabled=!ready||loading||restoring;replay.disabled=!ready||loading||restoring;defaultMusic.disabled=!ready||loading||restoring;}
 function stop(){if(playing&&loaded)local=audio.time;ticket++;playing=false;starting=false;audio.stop();play.textContent='▶ PLAY';}
 function seekTo(t:number){local=Math.max(0,Math.min(SORTIE_END,t));anchor=performance.now()-local*1000;if(playing&&loaded)audio.playAt(local);if(ready)view(local);}
 async function start(){if(!ready||loading||restoring||starting)return;if(local>=SORTIE_END-.02)seekTo(0);const gen=++ticket;starting=true;try{if(loaded){await audio.resume();if(gen!==ticket)return;audio.playAt(local);}}catch{if(gen===ticket){stop();status.textContent='Audio interrupted or blocked. Tap PLAY to retry.';}return;}if(gen!==ticket)return;starting=false;playing=true;anchor=performance.now()-local*1000;play.textContent='Ⅱ PAUSE';}
 play.onclick=()=>{if(playing||starting)stop();else void start();};replay.onclick=()=>{stop();seekTo(0);void start();};seek.oninput=()=>seekTo(Number(seek.value));
 $('full').onclick=()=>{if(document.fullscreenElement)void document.exitFullscreen();else if(stage.requestFullscreen)void stage.requestFullscreen().catch(()=>{status.textContent='Rotate to landscape for larger preview.';});else status.textContent='Rotate to landscape for larger preview.';};
-function resetAudio(){stop();loaded=false;loading=false;epoch++;audio.use(null);stage.dataset.audio='silent';clear.hidden=true;file.value='';controls();}
-async function load(blob:Blob,save:boolean):Promise<boolean>{
- resetAudio();const gen=epoch;loading=true;clear.hidden=false;stage.dataset.audio='decoding';controls();status.textContent='Decoding Take 1 locally…';
- try{const b=await audio.decode(blob);if(gen!==epoch)return false;audio.use(b);loaded=true;loading=false;stage.dataset.audio='loaded';controls();seekTo(0);status.textContent=save?'TAKE 1 READY · Saving on this device…':'TAKE 1 READY · Restored on this device. Tap PLAY.';
+function resetAudio(){stop();loaded=false;loading=false;epoch++;audio.use(null);stage.dataset.audio='silent';delete stage.dataset.audioSource;clear.hidden=true;file.value='';controls();}
+async function load(blob:Blob,save:boolean,bundled=false):Promise<boolean>{
+ resetAudio();const gen=epoch;loading=true;clear.hidden=false;stage.dataset.audio='decoding';controls();status.textContent=bundled?'Decoding bundled Take 1…':'Decoding Take 1 locally…';
+ try{const b=await audio.decode(blob,bundled?d=>Math.abs(d-104.712)<.3:undefined);if(gen!==epoch)return false;audio.use(b);loaded=true;loading=false;stage.dataset.audio='loaded';stage.dataset.audioSource=bundled?'bundled':'local';controls();seekTo(0);status.textContent=bundled?'TAKE 1 READY · Official soundtrack. Tap PLAY.':save?'TAKE 1 READY · Saving on this device…':'TAKE 1 READY · Restored on this device. Tap PLAY.';
   if(save){try{await writeTrack(blob,AUDIO_KEY);if(gen===epoch)status.textContent='TAKE 1 READY · Saved on this device. Tap PLAY.';}catch{if(gen===epoch)status.textContent='TAKE 1 READY · Cache unavailable; select the file again next visit.';}}
   return gen===epoch;
  }catch{if(gen!==epoch)return false;resetAudio();status.textContent='Select the full 104.7s Take 1 (recommended) or the matching production cut. Silent preview available.';return false;}
 }
 file.onchange=()=>{const f=file.files?.[0];if(f){restoring=false;void load(f,true);}};
-clear.onclick=()=>{restoring=false;resetAudio();status.textContent='SILENT PREVIEW · Local audio removed.';const gen=epoch;
- // An empty private cache marker prevents the legacy Lab cache from resurrecting removed music.
+clear.onclick=()=>{restoring=false;resetAudio();status.textContent='SILENT PREVIEW · Music disabled.';const gen=epoch;
+ // An empty marker preserves explicit mute across reloads, including bundled music.
  void writeTrack(new Blob([]),AUDIO_KEY).catch(()=>{if(gen===epoch)status.textContent='Audio removed for this session; browser storage could not be cleared.';});
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});window.addEventListener('pagehide',stop);
 async function restoreAudio(){
- stage.dataset.audio='restoring';status.textContent='Checking saved Take 1…';controls();
+ stage.dataset.audio='restoring';status.textContent='Preparing official Take 1…';controls();
+ let saved:Blob|null=null;
  try{
-  const saved=await readTrack(AUDIO_KEY);if(!restoring)return;
-  if(saved?.size===0)return; // explicit removal
-  if(saved&&await load(saved,false))return;
+  try{saved=await readTrack(AUDIO_KEY);}catch{/* storage may be unavailable */}
   if(!restoring)return;
-  // A Lab excerpt or stale production cut may be incompatible; never prevent silent review.
-  const legacy=await readTrack();if(!restoring)return;
-  if(legacy?.size&&await load(legacy,false))return;
- }catch{/* private storage may be unavailable */}
- finally{if(restoring){restoring=false;controls();if(!loaded){stage.dataset.audio='silent';status.textContent='SILENT PREVIEW · Select full Take 1 once for music on future visits.';}}}
+  if(saved?.size===0)return; // explicit mute survives refresh
+  try{
+   const response=await fetch(BUNDLED_TAKE1,{signal:AbortSignal.timeout(8000)});
+   if(response.ok&&!response.headers.get('content-type')?.includes('text/html')){
+    const blob=await response.blob();if(!restoring)return;
+    if(blob.size&&await load(blob,false,true))return;
+   }
+  }catch{/* missing or temporarily unavailable soundtrack; use private fallback */}
+  if(!restoring)return;
+  if(saved?.size&&await load(saved,false))return;
+  if(!restoring)return;
+  try{const legacy=await readTrack();if(restoring&&legacy?.size&&await load(legacy,false))return;}catch{/* storage may be unavailable */}
+ }finally{if(restoring){restoring=false;controls();if(!loaded){stage.dataset.audio='silent';status.textContent=saved?.size===0?'SILENT PREVIEW · Music disabled. Choose DEFAULT MUSIC to enable.':'SILENT PREVIEW · Bundled Take 1 unavailable. Local audio is optional fallback.';}}}
 }
+defaultMusic.onclick=async()=>{
+ if(restoring||loading)return;
+ restoring=true;resetAudio();status.textContent='Preparing official Take 1…';
+ try{const saved=await readTrack(AUDIO_KEY);if(saved?.size===0)await writeTrack(null,AUDIO_KEY);}catch{/* storage may be unavailable */}
+ if(restoring)await restoreAudio();
+};
 async function init(){
  try{await Promise.all([fortressLayer.decode(),gateLayer.decode(),planeLayer.decode(),skyLayer.decode(),tunnelLayer.decode(),pilot.decode(),operator.decode(),cockpitLayer.decode(),guideArt.decode(),pilotArt.decode(),operatorArt.decode(),gripArt.decode(),consoleArt.decode()]);}
  catch{status.textContent='Opening art failed to load. Refresh and retry.';return;}
