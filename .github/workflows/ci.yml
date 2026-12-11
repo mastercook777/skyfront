@@ -57,7 +57,11 @@ jobs:
                 opasset="$(printf '%s' "$op" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
                 if [ -z "$opasset" ] || ! curl -fsSL --max-time 15 "${base}${opasset#./}" -o /dev/null; then sleep 3; continue; fi
                 for image in hangar.jpg pilot-overlay.webp operator-overlay.webp cockpit-frame.webp sky-horizon.jpg; do curl -fsSL --max-time 15 "${base}op/$image" -o /dev/null; done
-                echo "SKYFRONT_ONLINE_VERIFIED v$actual (game + opening + art)"
+                sortie="$(curl -fsSL --max-time 12 "${base}sortie.html?_=$nonce" || true)"
+                sortieasset="$(printf '%s' "$sortie" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
+                if [ -z "$sortieasset" ] || ! curl -fsSL --max-time 15 "${base}${sortieasset#./}" -o /dev/null; then sleep 3; continue; fi
+                curl -fsSL --max-time 15 "${base}op/sortie/launch-atlas.webp" -o /dev/null
+                echo "SKYFRONT_ONLINE_VERIFIED v$actual (game + opening + sortie + art)"
                 exit 0
               fi
             fi

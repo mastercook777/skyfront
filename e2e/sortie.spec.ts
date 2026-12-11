@@ -1,0 +1,11 @@
+import {test,expect} from '@playwright/test';
+test('sortie production first six shots, gate, lamps and action seek',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/sortie.html');await expect(page.locator('#play')).toBeEnabled({timeout:20000});
+ const seek=async(t:number)=>{await page.locator('#seek').evaluate((el,v)=>{const x=el as HTMLInputElement;x.value=String(v);x.dispatchEvent(new Event('input'));},t);};
+ for(const [t,id] of [[0,'fortress'],[4.6,'gate'],[8.7,'tunnel'],[10,'pilot'],[12.4,'throttle'],[15.5,'launch']] as const){await seek(t);await expect(page.locator('#stage')).toHaveAttribute('data-shot',id);await page.screenshot({path:'test-results/sortie-'+test.info().project.name+'-'+id+'.png'});}
+ await expect(page.locator('#stage')).toHaveAttribute('data-frame','5');await seek(6.1);expect(Number(await page.locator('#stage').getAttribute('data-lamps'))).toBeLessThan(3);await seek(9.1);expect(Number(await page.locator('#stage').getAttribute('data-lamps'))).toBe(11);await seek(12.4);await expect(page.locator('#stage')).toHaveAttribute('data-clearance','green');await page.locator('#replay').click();await expect(page.locator('#play')).toHaveText('Ⅱ PAUSE');await page.locator('#play').click();expect(errors).toEqual([]);
+});
+test('sortie accepts full-length local audio from zero',async({page})=>{
+ const rate=8000,n=Math.round(rate*104.712),b=Buffer.alloc(44+n*2);b.write('RIFF',0);b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(rate,24);b.writeUInt32LE(rate*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*2,40);
+ await page.goto('/sortie.html');await expect(page.locator('#play')).toBeEnabled();await page.locator('#file').setInputFiles({name:'clock.wav',mimeType:'audio/wav',buffer:b});await expect(page.locator('#stage')).toHaveAttribute('data-audio','loaded',{timeout:20000});await page.locator('#play').click();await expect(page.locator('#play')).toHaveText('Ⅱ PAUSE');await expect.poll(async()=>Number(await page.locator('#stage').getAttribute('data-time'))).toBeGreaterThan(.15);await page.locator('#play').click();
+});

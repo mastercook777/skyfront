@@ -2,7 +2,7 @@ name: Opening Lab review
 on:
   push:
     branches: [main]
-    paths: ['src/op*.ts','src/op.css','op.html','public/op/**','e2e/opening.spec.ts','.github/workflows/opening-review.yml']
+    paths: ['src/op*.ts','src/op.css','op.html','src/sortie*.ts','src/sortie.css','sortie.html','e2e/sortie.spec.ts','public/op/**','e2e/opening.spec.ts','.github/workflows/opening-review.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test e2e/opening.spec.ts --workers=1
+      - run: npx playwright test e2e/opening.spec.ts e2e/sortie.spec.ts --workers=1
       - uses: actions/upload-artifact@v4
         if: always()
         with:

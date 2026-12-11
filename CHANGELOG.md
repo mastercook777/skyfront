@@ -1,3 +1,6 @@
+## v0.5.7 — Sortie Production 01
+- Canonical director brief: full song starts at zero, 33.044s title reveal. First production slice 0–16.073s with layered fortress, opening bay doors, sequential lamps, pilot/Operator, animated throttle and original AI launch keyframes. Separate /sortie.html, local music; existing game and hybrid Lab retained.
+
 ## v0.5.6 — HUD Art Polish
 - Actual AI-generated transparent WebP atlas for eight unit and five action illustrations, shared by battle and deck UI; restored original hero portrait and flight icon. Center bottom army on logical screen axis with symmetric exclusion margin. Refine panel, card, joystick and skill surfaces; keep status glyphs and touch layout. Preserve all Opening Lab changes. Extend mobile browser checks to real decoded art, transparency, and centering. LAB lineup searches adjacent open patches. No balance changes. Stylized AA/heavy armor may need closer model matching; real device visual approval pending.
 
