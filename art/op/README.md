@@ -17,3 +17,5 @@ The existing runtime images are already physically separated under public/op. Pr
 Title assets are not yet individually registered here; do not infer a finished title. Newly approved OP/Title masters enter this track only. Opening developers may reference core procedural assets for cinematic gameplay shots, but no duplication of game HUD art into this source tree, no automatic promotion to game portraits, and no change to main game entry without acceptance.
 
 P2.14 flight candidate: existing registered sky-hd.webp reused unchanged for far background; independent runtime-generated cloud sheets and optical layers in src/sortie-flight.ts (not AI-painted masters). No new binary intake; producer flight art acceptance pending.
+
+P2.26 candidate cut-ins: reuse public/op/sortie/throttle-console.webp and throttle-grip.webp without changing their bytes or original registration. New FCS glass/reticles and local thumb/switch motion are runtime layers in src/sortie-salvo-cutin.ts, not new AI masters. Await producer review before any new asset intake.

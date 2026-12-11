@@ -1,3 +1,6 @@
+## v0.5.53 — Sortie P2.26 layered cockpit inserts and world-space return
+- Reuse approved painted throttle console and glove/grip raster in independently cropped cockpit inserts, perspective-registered moving lock display, clipped red switch and thumb press, layered emissive reflections. No new AI master; earlier art untouched. Replace erroneous screen-space wingman path with independent world-space rear/outboard approach and tangent attitude, retain accepted 34.745 lyric entry, all shot and Title cues. Preserve bridge depth fix.
+
 ## v0.5.51 — Sortie P2.25 lyric-synced wingmen
 
 ## v0.5.52 — Bridge depth stability

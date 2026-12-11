@@ -6,10 +6,20 @@ export const CALLBACK_START=33.468;
 export const WINGMAN_ENTRY=34.745;
 export function callbackWingmanMotion(t:number){
  const p=clamp((t-WINGMAN_ENTRY)/(TITLE_ANCHOR-WINGMAN_ENTRY));
- const join=p<=0?0:p>=1?1:1-(1-p)**2.4;
- // Aircraft approach beyond the frame before the syllable, then cross the edge.
- const edge=1.16+.55*(1-clamp((t-CALLBACK_START)/(WINGMAN_ENTRY-CALLBACK_START)));
- return {join,edge};
+ return {join:p<=0?0:p>=1?1:1-(1-p)**2.4};
+}
+// Relative world-space formation paths, never screen-space unprojection.
+// Camera looks along +Z, so screen-left is positive world X. Asymmetric
+// outer distances compensate for the approved oblique camera composition.
+export function callbackWingmanPose(t:number,i:number,leadZ=0){
+ const side=i===0?-1:1,span=(i===0?26:23)-6.8,dt=TITLE_ANCHOR-WINGMAN_ENTRY;
+ const p=clamp((t-WINGMAN_ENTRY)/dt),join=callbackWingmanMotion(t).join;
+ const remaining=1-join,pre=Math.max(0,WINGMAN_ENTRY-t),approach=2.4/dt;
+ const extra=pre*approach;
+ const x=side*(6.8+span*(remaining+extra)),y=4.6+i*.45+.65*Math.sin(Math.PI*p),z=leadZ-5.7-i*.8-13*(remaining+extra);
+ const rate=t<WINGMAN_ENTRY?approach:approach*(1-p)**1.4;
+ const yaw=Math.atan2(-side*span*rate,32+13*rate);
+ return {x,y,z,yaw,bank:side*(.04+.24*Math.abs(yaw)),join};
 }
 export const LAUNCH_END=16.07306;
 export const RAID_DROP_START=22.01625; // interpolated half-bar

@@ -12,7 +12,7 @@ import {CinematicCleave,cleaveEnvelope} from './sortie-cleave';
 import {BattlePanorama,panoramaRoles} from './sortie-battlefield';
 import {isRaidShot,raidPose,raidCargo,raidCamera,raidImpact,raidGroundSpeed,raidThrottle,ascentSkyPose,RAID_HIT,RAID_TARGETS} from './sortie-raid';
 import {FlightAtmosphere,FlightWake,flightComposition,polishedFlight,flightCloudMotion,cloudCycle} from './sortie-flight';
-import {airliftPose,clamp,ease,animaticPose,callbackWingmanMotion,ASCENT_HANDOFF,RAID_DROP_START,type AnimaticShot} from './sortie-timeline';
+import {airliftPose,clamp,ease,animaticPose,callbackWingmanPose,ASCENT_HANDOFF,RAID_DROP_START,type AnimaticShot} from './sortie-timeline';
 
 // P2.13 animatic: deterministic choreography, existing art and actual game models.
 // The painted sky, live 3D and screen-space cloud veil are independently composited.
@@ -65,7 +65,7 @@ export class SortieAnimatic{
  private readonly wakes:FlightWake[]=[];
  private readonly flightSun=new T.DirectionalLight(0xffddb0,2.2);
  private readonly flightFill=new T.DirectionalLight(0xaccdff,1.05);
- constructor(canvas:HTMLCanvasElement,private readonly sky:HTMLImageElement,private readonly plate:HTMLImageElement,private readonly veil:HTMLCanvasElement,private readonly flightBack:HTMLCanvasElement,private readonly consoleArt:HTMLImageElement){
+ constructor(canvas:HTMLCanvasElement,private readonly sky:HTMLImageElement,private readonly plate:HTMLImageElement,private readonly veil:HTMLCanvasElement,private readonly flightBack:HTMLCanvasElement,private readonly consoleArt:HTMLImageElement,private readonly gripArt:HTMLImageElement){
   this.renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
   this.renderer.setSize(1280,720,false);this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.13;this.renderer.setClearColor(0,0);
   this.cloudTex.colorSpace=T.SRGBColorSpace;this.ctx=veil.getContext('2d')!;this.flight=new FlightAtmosphere(flightBack,veil,sky);
@@ -99,7 +99,7 @@ export class SortieAnimatic{
   poseAircraft(this.plane,0,28+22*q.surge,t*1000,true);
   const hatch=attack?salvoHatch(t):0;const flightRig=this.plane.userData.flightRig as FlightRig;
   for(const rack of flightRig.missileRacks){const lid=rack.getObjectByName('armored-magazine-hatch');if(lid){lid.rotation.x=-.93*hatch;lid.position.y=.405+.28*hatch;lid.position.z=.03-.18*hatch;}}
-  this.wingmen.forEach((o,i)=>{const side=i===0?-1:1;o.visible=formation;o.position.set(side*(6.8+22*(1-q.join)),4.6+i*.45,-5.7-i*.8-13*(1-q.join));o.rotation.set(0,-side*.26*(1-q.join),side*(.04+.18*(1-q.join)));poseAircraft(o,0,28,t*1000,true);});
+  this.wingmen.forEach((o,i)=>{const side=i===0?-1:1;o.visible=formation;o.position.set(side*(6.8+22*(1-q.join)),4.6+i*.45,-5.7-i*.8-13*(1-q.join));o.rotation.set(0,-side*.26*(1-q.join),side*(.04+.18*(1-q.join)));if(id==='callback'){const w=callbackWingmanPose(t,i,this.plane.position.z);o.position.set(w.x,w.y,w.z);o.rotation.set(0,w.yaw,w.bank);}poseAircraft(o,0,28,t*1000,true);});
   this.enemies.forEach((o,i)=>{const e=salvoTarget(i,t);o.visible=(attack||id==='ascent')&&e.visible;o.position.set(e.x,e.y,e.z);o.rotation.set(0,0,e.roll);poseAircraft(o,0,24,t*1000,true);});
   this.flightSun.visible=polish;this.flightFill.visible=polish;
   this.clouds.forEach((s,i)=>{const motion=flightCloudMotion(i,t);s.position.set((i*31%94)-47,-6+(i%5)*.8,motion.z);s.scale.set(18+i%5*4,5+i%3*1.6,1);s.material.map=polish?this.flight.clouds[i%3]:this.cloudTex;s.material.color.setHex(polish?0xffffff:0xf3f6ff);s.material.opacity=(polish?.45+(i%4)*.09:.48+(i%4)*.10)*motion.opacity;});
@@ -118,15 +118,6 @@ export class SortieAnimatic{
   if(climb){this.camera.fov=climb.fov;this.camera.position.set(climb.x+climb.side,climb.y+climb.height,climb.z+climb.back);this.camera.lookAt(climb.x+climb.lookX,climb.y+climb.lookY,climb.z+climb.lookZ);}
   if(attack){const c=salvoCamera(t);this.camera.fov=c.fov;this.camera.position.set(c.x,c.y,c.z);this.camera.lookAt(c.tx,c.ty,c.tz);}
   this.camera.updateProjectionMatrix();
-  if(id==='callback'){
-   // Project entry onto the actual camera frame, so both aircraft sweep in
-   // from outside the left/right edge rather than pop into an oblique shot.
-   this.camera.updateMatrixWorld(true);const m=callbackWingmanMotion(t);
-   this.wingmen.forEach((o,i)=>{const side=i===0?-1:1,target=V(side*6.8,4.6+i*.45,-5.7-i*.8),screen=target.clone().project(this.camera);
-    const entry=V(side*m.edge,screen.y,screen.z).unproject(this.camera);
-    o.position.copy(entry.lerp(target,m.join));
-   });
-  }
   this.wakes.forEach((wake,i)=>{const o=i<2?this.plane:this.wingmen[Math.floor(i/2)-1];wake.update(o,i%2===0?-1:1,this.camera,t,compose.wind,polish&&o.visible);});
   const salvo=this.salvo.update(t,this.camera,attack);this.renderer.render(this.air,this.camera);return salvo;
  }
@@ -191,7 +182,7 @@ export class SortieAnimatic{
   const polished=air&&polishedFlight(id);this.flightBack.hidden=!polished;this.plate.hidden=!air||polished;this.plate.src=this.sky.src;this.plate.style.transform='scale(1.08) translate('+(-1.8*Math.sin(t*.27))+'%, '+(id==='descent'?2*p:0)+'%)';
   if(polished)this.flight.background(t,id,p);
   let salvo={missiles:0,trails:0,hits:0};let counts={carried:0,grounded:0,form:0,kills:0,heroX:0,heroZ:0,engaged:0,cleaveShards:0,cleaveSparks:0,cleaveFlash:0,throttle:0,entryWake:false};if(ground)counts=this.groundFrame(t,p,id);else salvo=this.airFrame(t,p,id);
-  if(id==='ascent'){this.ctx.clearRect(0,0,1280,720);if(q.veil>.001)this.flight.crossing(t,p,q.veil);}else this.cloudVeil(t,q.veil);if(polished)this.flight.foreground(t,id,p,1-ease(q.veil));if(ground)this.cleave.overlay(this.ctx,this.camera,t);if(id==='missiles')drawSalvoCutins(this.ctx,t,this.consoleArt);
+  if(id==='ascent'){this.ctx.clearRect(0,0,1280,720);if(q.veil>.001)this.flight.crossing(t,p,q.veil);}else this.cloudVeil(t,q.veil);if(polished)this.flight.foreground(t,id,p,1-ease(q.veil));if(ground)this.cleave.overlay(this.ctx,this.camera,t);if(id==='missiles')drawSalvoCutins(this.ctx,t,this.consoleArt,this.gripArt);
   return {...q,...counts,...salvo,enemyCount:!ground&&(id==='ascent'||id==='missiles')?this.enemies.filter(e=>e.visible).length:0,salvoCamera:id==='missiles'?salvoCamera(t).phase:'none',locked:id==='missiles'?salvoCue(t).locked:0,cutinLeft:id==='missiles'?salvoCue(t).left:0,cutinRight:id==='missiles'?salvoCue(t).right:0,form:ground?counts.form:q.form,polished,panorama:ground?panoramaRoles.length:0,layer:ground?'battlefield':'painted-sky'};
  }
 }
