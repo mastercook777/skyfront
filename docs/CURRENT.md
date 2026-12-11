@@ -1,11 +1,11 @@
-# Current handoff — v0.5.47
+# Current handoff — v0.5.48
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Opening — active production
 Producer locks launch 0–16.07306, vocal exit 13.838, accepted ground dive/curve/drop/cleave/climb through 27.10931. P2.22 v0.5.43 deployed, exact Take 1 verified, 39 OP tests /338 total pass/3 historical audio/mech failures. P2.23 approved: four enemy planes, 32 cinematic missiles in overlapping waves with nonparallel curved paths, depth and dissipating smoke, four target impacts, left lock and right animated launch-key 2D cut-ins. Use actual aircraft mounts, OP-only art/FX, no live payload or gameplay/HUD change. Omit pilot face initially to preserve frame. Preserve current 29.65252 callback and provisional 33.04402 Title; reconsider Title with soundtrack after salvo visual review. P2.23.1 opens/closes actual magazine hatches, balances 8 missiles per target, and bounds wake lifetime. CI/Pages/browser and real-device review pending. See opening.md for music grid and shot rules. Prior browser fortress-repeat failures remain known.
 
 ## HUD / source art
-C-Lite P8: P7 deployed (12/12 HUD browser tests, 338 unit passes/3 historical failures). Producer iPhone reports hero HP/EXP clipping and incomplete values. Live-only hero card moves compact portrait/level/form to header; HP and EXP each use full-width bounded ten-segment row and real compact numeric text; remove legacy ID pseudo-elements and hidden XP selector. Keep existing HUD footprint, controls, Studio preview, deck, Playground, OP and balance unchanged. Add real browser text Range and segment bounds regression across mobile/native/rotated/desktop with max HP, low/zero HP, near-full and max XP. CI/Pages and real-device visual review pending.
+C-Lite P9: producer confirms P8 iPhone clipping fix (14/14 HUD browser passes); requests remove duplicate upper-left HP and form text. World hero health remains unchanged and authoritative. Live card now permanent enlarged mech portrait, prominent level and full-width bounded EXP with real fraction/MAX; preserve upgrade/build actions, footprint width, other HUD, Playground and isolated Studio. Update responsive bounds regressions and check actual overhead HP. CI/Pages and phone visual review pending.
 Japanese Real Robot × C-Lite Arcade 2D v1.0 approved. Canonical refs docs/art/2d-v1; art/2d distinct from art/op, runtime public/ui and public/op unchanged. ART/AA and REP/HEL masters accepted/ingested, original blobs verified; REP/HEL lossless split x=875; runtime integrated with accepted Studio assets. Next verify actual phone layout and battle readability. Read modules/hud-art.md and art/README.md.
 
 ## Core game

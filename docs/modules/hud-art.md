@@ -47,3 +47,5 @@ P6: producer accepts P5 fan, rejects other live approximations. Studio primitive
 P7: Studio is visual grammar, not a fixed-size template. In compact combat omit decorative slashes and redundant marks, prioritize readable live numbers/illustration/state; larger loadout cards show actual cost and stats, selected slots are removable, footer remains accessible. Playground uses actual training telemetry, target reset and shared action family. Keep accepted match fan and OP unchanged. Verify small-screen clipping and task completion, not just class presence.
 
 P8: compact live hero card uses dedicated header and two full-width segmented rows, explicit text not pseudo-element values. No forced Studio portrait column at phone scale. Keep track and every segment inside padded frame, check real text bounds and multiple live display states. Studio preview unchanged.
+
+P9 live refinement: permanent mech portrait and level are the identity focus; only EXP remains in corner. No duplicate HP or form text; world overhead health and visible transformation convey combat state. Preserve compact boundaries and upgrade actions; Studio reference unchanged.

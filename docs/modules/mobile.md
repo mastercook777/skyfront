@@ -48,3 +48,5 @@ P6 v0.5.42: shared Studio visual components with stable live DOM and real state.
 P7 v0.5.44: compact HUD removes ornamental slashes and corner mark, improves readable HP/EXP and counts, stable deck clearance; fixed selected deck slots with direct removal, scrollable illustrated catalogue, pinned launch, matching training status and right-thumb fan. Mobile browser and producer visual review required.
 
 P8 v0.5.45: actual iPhone hero-card clipping feedback. Use header portrait/level/form and separate full-width HP/EXP rows; compact real fractions (MAX at level cap), individually clipped segments within padded unskewed tracks. Remove legacy generated level/HP and hidden XP CSS. Bounds tests include text Range and all segments at short landscape/rotated sizes; no other HUD or input change.
+
+P9: producer accepts P8 bounds, removes redundant corner HP and form labels. World overhead HP is authoritative in match; hero corner owns stable mech portrait, larger level and bounded full-width EXP; retain upgrade/build controls. Playground telemetry unchanged.

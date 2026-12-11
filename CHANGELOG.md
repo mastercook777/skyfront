@@ -1,3 +1,6 @@
+## v0.5.48 — C-Lite P9 hero identity and progression
+- Producer accepts P8 bounds. Remove duplicate corner HP and form text, enlarge permanent mech portrait and level, keep bounded EXP and upgrade/build actions. World health, other HUD, training and OP unchanged. Update responsive regression.
+
 ## v0.5.47 — Sortie P2.23.1 synchronized magazines
 - Four exactly balanced target groups, retire wakes before callback, avoid signed-zero at handoff; physically open the existing magazine hatches in sync with release, then close. Preserve OP-only scope.
 

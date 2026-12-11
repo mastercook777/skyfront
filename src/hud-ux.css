@@ -1,18 +1,17 @@
 /* P7: scale-aware production UI. Studio defines visual grammar, not mandatory ornament.
    Match fan geometry is intentionally untouched. */
 #game #heroHud .cl-hero>.cl-slashes,#game #armyHud .cl-economy>.cl-slashes{display:none}
-/* P8 hero card: explicit header and full-width meter rows, no generated numeric text.
-   Keep the P7 footprint and safe-zone width; all children fit inside the clipped frame. */
+/* P9: identity and progression only. Health remains on the hero in the world.
+   Larger permanent mech portrait and level reuse P8's bounded card geometry. */
 #game #heroHud.cl-scope{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}
 #game #heroHud .cl-live-hero{display:grid;grid-template-columns:minmax(0,1fr);width:100%;box-sizing:border-box;min-width:0;min-height:0;padding:7px 8px;gap:0;clip-path:polygon(6px 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%,0 6px)}
 #game #heroHud .cl-live-hero::before,#game #armyHud .cl-economy::before{inset:1px;clip-path:inherit}
 #game #heroHud .cl-live-hero::after,#game #armyHud .cl-economy::after{display:none}
-#game #heroHud .cl-live-hero .cl-hero-data{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;width:100%}
-#game #heroHud .cl-live-hero .cl-hero-head{display:grid;grid-template-columns:28px max-content minmax(0,1fr);align-items:center;justify-content:initial;gap:4px;min-width:0;border-bottom:1px solid #52616f;padding:0 0 4px;white-space:nowrap}
-#game #heroHud .cl-live-hero .cl-portrait{display:grid;width:100%;height:26px;min-width:0;overflow:hidden;transform:none;border:0}
-#game #heroHud .cl-live-hero .cl-portrait img{display:block;width:100%;height:100%;max-height:26px;object-fit:contain;object-position:center;transform:none}
-#game #heroHud .cl-live-hero #heroLevel{display:block;margin:0;padding:2px 4px;font-size:12px;line-height:1.15;font-weight:900;color:#f1f4f7;text-align:center;white-space:nowrap}
-#game #heroHud .cl-live-hero #mobileMode{display:block;font-size:10px;line-height:1.2;text-align:right;white-space:nowrap;min-width:0}
+#game #heroHud .cl-live-hero .cl-hero-data{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;min-width:0;width:100%}
+#game #heroHud .cl-live-hero .cl-hero-head{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;justify-content:initial;gap:4px;min-width:0;border-bottom:1px solid #52616f;padding:0 0 4px;white-space:nowrap}
+#game #heroHud .cl-live-hero .cl-portrait{display:grid;width:100%;height:58px;min-width:0;overflow:hidden;transform:none;border:0}
+#game #heroHud .cl-live-hero .cl-portrait img{display:block;width:100%;height:100%;max-height:58px;object-fit:contain;object-position:center;transform:none}
+#game #heroHud .cl-live-hero #heroLevel{display:block;margin:0;padding:4px 7px;font-size:20px;line-height:1.15;font-weight:900;color:#f1f4f7;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 #game #heroHud .cl-live-hero .cl-hero-row{display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:auto 7px;align-items:center;gap:3px 4px;min-width:0;width:100%;font-variant-numeric:tabular-nums}
 #game #heroHud .cl-live-hero .cl-hero-row>span:not(.cl-meter){grid-row:1;grid-column:1;font-size:10px;line-height:1.15;white-space:nowrap}
 #game #heroHud .cl-live-hero .cl-hero-row> b{grid-column:2;grid-row:1;display:block;font-size:12px;line-height:1.15;min-width:0;text-align:right;white-space:nowrap;font-weight:900}
@@ -23,17 +22,17 @@
 #game #heroHud #upgrade:not(:disabled){border-color:#eac18a}
 #game.touch-layout #heroHud .cl-live-hero{padding:6px 6px 7px}
 #game.touch-layout #heroHud .cl-live-hero .cl-hero-data{gap:4px}
-#game.touch-layout #heroHud .cl-live-hero .cl-hero-head{grid-template-columns:18px max-content minmax(0,1fr);gap:3px;padding-bottom:3px}
-#game.touch-layout #heroHud .cl-live-hero .cl-portrait{height:20px}
-#game.touch-layout #heroHud .cl-live-hero #heroLevel{font-size:10px;padding:2px 3px}
-#game.touch-layout #heroHud .cl-live-hero #mobileMode{font-size:9px}
+#game.touch-layout #heroHud .cl-live-hero .cl-hero-head{gap:3px;padding-bottom:3px}
+#game.touch-layout #heroHud .cl-live-hero .cl-portrait{height:44px}
+#game.touch-layout #heroHud .cl-live-hero .cl-portrait img{max-height:44px}
+#game.touch-layout #heroHud .cl-live-hero #heroLevel{font-size:15px;padding:4px 4px}
 #game.touch-layout #heroHud .cl-live-hero .cl-hero-row{grid-template-rows:auto 6px;gap:2px 3px}
 #game.touch-layout #heroHud .cl-live-hero .cl-hero-row>span:not(.cl-meter){font-size:10px}
 #game.touch-layout #heroHud .cl-live-hero .cl-hero-row> b{font-size:12px}
 #game.touch-layout #heroHud .cl-live-hero .cl-hero-row .cl-meter{height:6px}
 #game.touch-layout #heroHud #upgrade,#game.touch-layout #heroHud #heroBuild{min-height:44px}
 #game.touch-layout #heroHud:has(#heroBuild[hidden]) #upgrade,#game.touch-layout #heroHud:has(#upgrade:disabled) #heroBuild{grid-column:1/-1}
-@container game-surface (max-width:720px){#game.touch-layout #heroHud .cl-live-hero .cl-hero-head{grid-template-columns:16px max-content minmax(0,1fr);gap:2px}#game.touch-layout #heroHud .cl-live-hero #heroLevel{font-size:9px}#game.touch-layout #heroHud .cl-live-hero #mobileMode{font-size:8px}}
+@container game-surface (max-width:720px){#game.touch-layout #heroHud .cl-live-hero #heroLevel{font-size:14px;padding:3px 3px}}
 #game #armyHud .cl-economy{clip-path:polygon(6px 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%,0 6px);align-items:center;gap:7px;min-width:0}
 .touch-layout #armyHud .cl-economy{padding:4px 7px;min-height:34px}
 .touch-layout #armyHud .cl-res,.touch-layout #armyHud .cl-cargo{gap:4px}
