@@ -1,3 +1,6 @@
+## v0.5.51 — Sortie P2.25 lyric-synced wingmen
+- Producer accepts P2.24 aerial camera/extended rhythm. Lock the accepted sortie through the last missile shot. Use verified Take 1 word alignment (second through, 34.745s) for both wingmen's screen-edge entrance and eased formation recovery. Keep Title/logo/portrait/menu cue times provisional and unchanged; preserve concurrent battle performance fixes.
+
 ## v0.5.49 — Sortie P2.24 aerial rhythm trial
 
 ## v0.5.50 — Battle frame pacing first pass

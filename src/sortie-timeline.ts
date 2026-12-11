@@ -2,6 +2,15 @@
 export const ORIGINAL_TITLE_ANCHOR=33.04402;
 export const TITLE_ANCHOR=36.43721; // provisional two-bar extension, not a measured accent
 export const CALLBACK_START=33.468;
+// Exact Take 1 word alignment (second “through”, not chorus first word).
+export const WINGMAN_ENTRY=34.745;
+export function callbackWingmanMotion(t:number){
+ const p=clamp((t-WINGMAN_ENTRY)/(TITLE_ANCHOR-WINGMAN_ENTRY));
+ const join=p<=0?0:p>=1?1:1-(1-p)**2.4;
+ // Aircraft approach beyond the frame before the syllable, then cross the edge.
+ const edge=1.16+.55*(1-clamp((t-CALLBACK_START)/(WINGMAN_ENTRY-CALLBACK_START)));
+ return {join,edge};
+}
 export const LAUNCH_END=16.07306;
 export const RAID_DROP_START=22.01625; // interpolated half-bar
 export const RAID_GROUND_START=23.29016; // interpolated beat
@@ -83,7 +92,7 @@ export function isAnimaticShot(id:string):id is AnimaticShot{return ['formation'
 export function animaticPose(id:AnimaticShot,progress:number){
  const p=clamp(progress);
  const veil=id==='formation'?.68*Math.sin(Math.PI*clamp(p/.34)):id==='descent'?ease(p/.5)*(1-ease((p-.5)/.5)):id==='ascent'?ease((p-.39)/(ASCENT_HANDOFF-.39))*(1-ease((p-ASCENT_HANDOFF)/.21)):id==='callback'?.85*(1-ease(p/.32)):id==='missiles'?.85*ease((p-.85)/.15):0;
- const join=id==='formation'?ease(p/.68):id==='descent'?1-ease(p/.65):id==='callback'?ease((p-.24)/.66):id==='title'?1:0;
+ const join=id==='formation'?ease(p/.68):id==='descent'?1-ease(p/.65):id==='callback'?callbackWingmanMotion(CALLBACK_START+p*(TITLE_ANCHOR-CALLBACK_START)).join:id==='title'?1:0;
  const pull=id==='formation'?.08*ease(p):id==='descent'?.08:id==='callback'?ease(p):id==='title'?1:0;
  const dive=id==='descent'?ease(p/.56):0;
  const climb=id==='ascent'?ease(p/.94):0;
