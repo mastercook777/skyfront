@@ -1,0 +1,3 @@
+import {describe,it,expect} from 'vitest';
+import {OP_START,OP_END,OP_DURATION,SHOTS,shotAt} from './op-timeline';
+describe('opening lab clock',()=>{it('covers measured section and downbeat cuts',()=>{expect(OP_DURATION).toBeCloseTo(20.05879,4);expect(shotAt(OP_START).index).toBe(0);for(let i=1;i<SHOTS.length;i++){expect(shotAt(SHOTS[i].at-.0001).index).toBe(i-1);expect(shotAt(SHOTS[i].at).index).toBe(i);}expect(shotAt(OP_END).progress).toBeCloseTo(1);});it('clamps seeks and invalid values',()=>{expect(shotAt(-100).index).toBe(0);expect(shotAt(NaN).index).toBe(0);expect(shotAt(999).index).toBe(4);});});

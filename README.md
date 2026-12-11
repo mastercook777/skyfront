@@ -3,7 +3,7 @@
 A mobile-first action RTS prototype built with Three.js. Pilot a transforming aircraft/mech, transport ground forces, seize outposts and lead an army against an enemy base.
 
 ## Project status
-v0.5.1 — Command HUD
+v0.5.2 — Opening Lab (separate preview)
 
 ## Design pillars
 - Be both a combat hero and a battlefield commander.
@@ -11,6 +11,8 @@ v0.5.1 — Command HUD
 - Make flight, transformation, ground combat and airlift feel distinct and satisfying.
 - Validate a short repeatable human-vs-AI match with dual-deck progression before adding multiplayer.
 - Use original assets and identity; classic action RTS games are design references only.
+
+Opening experiment: [Opening Lab](https://mastercook777.github.io/skyfront/op.html). Load a locally downloaded full Take 1 for music sync; no music is distributed.
 
 ## Mobile launch
 On iPhone, Safari → Page Menu → Hide Toolbar (if available) is recommended for maximum play area. Add to Home Screen → Open as Web App remains optional; iOS may reserve additional system space in installed mode. Virtual landscape rotates the game automatically when the system remains in portrait, so Portrait Orientation Lock can stay on. Supported browsers request fullscreen and landscape on the first Start Battle gesture; disable Auto fullscreen in LAB if desired. Online connection required; no offline service worker. The Home Screen icon stays valid across releases. The game checks the deployed version on launch and foreground return; a cold launch can retry the newest shell once, while live matches are never interrupted. Use LAB → Check for updates or the post-match update action to restart. Local preferences are not cleared.

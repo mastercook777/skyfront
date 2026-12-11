@@ -1,7 +1,9 @@
-# Current handoff — v0.5.1
-Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
+# Current handoff — v0.5.2
+Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
+Opening Lab: producer-approved independent 20s OP experiment, /op.html. Take 1 measured section/downbeats, local audio clock or silent preview, existing Vanguard rig/warfield/army models, SVG eye placeholder, cinematic effects/title; no game changes and no song bundled. CI and device visual acceptance pending. See modules/opening.md.
+
 Command HUD: producer approved layout first, icons separately. Numeric mirrored HQ bars, objective diamonds, shared angular panels, compact army status. PC vertical real-key action/status panels, no joystick; touch thumb fan with larger missile, inset joystick, cooldown ring, cargo/shift status. Presentation derived from existing state; no balance changes. Existing icon artwork temporary. CI/physical acceptance pending. Next unified AI icon assets then telemetry.
 
 Previous: Command Deck: pre-battle free five-of-eight selection (56 legal combos, nonblocking capture/AA warnings), saved loadout and independent varied/mirror/named AI deck, rematch retains both. HUD 2.0 shared unit glyphs, stock/field/production, contest/cut indication, result overview and expandable tactical report with actual decks. No combat stats, tactical AI, economy or airlift changes. CI/physical acceptance pending. Next per-role telemetry and balance, then airlift/formation review.

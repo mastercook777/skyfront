@@ -1,3 +1,6 @@
+## v0.5.2 — Opening Lab
+- Separate 20-second cinematic preview with measured Take 1 cuts, local audio sync, existing Vanguard transformation and battle art; no gameplay changes. No bundled music.
+
 # Changelog
 
 ## v0.5.1 — Command HUD
