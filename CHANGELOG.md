@@ -1,3 +1,6 @@
+## v0.5.43 — Sortie P2.22 continuous dive and throttle
+- C1 entry flight and camera tangents remove the descent/approach pause; retain drop/strike/ascent/music anchors. OP-only exhaust length/width/opacity respond to flight speed and powered climb, with a short fading cloud-to-battlefield wake. Preserve accepted cleave and concurrent HUD work.
+
 ## v0.5.42 — C-Lite P6 Studio fidelity
 - Producer accepts mobile action fan. Replace remaining legacy battle components with actual shared Studio geometry and live state: compact cards, hero status, economy/cargo, post diamonds, stick and minimap frame. Preserve existing input and OP. Add live parity regression.
 

@@ -11,16 +11,39 @@ export function raidGroundSpeed(t:number){return 4.8*ease((t-RAID_GROUND_START-.
 export const RAID_TARGETS=[{x:41.2,z:10.8},{x:42.0,z:13},{x:41.2,z:15.2}] as const;
 type RaidShot='descent'|'approach'|'airlift'|'ground'|'ascent';
 export const isRaidShot=(id:AnimaticShot):id is RaidShot=>['descent','approach','airlift','ground','ascent'].includes(id);
-function path(p:number){
- const x=bez(-23,-3,12,29,p),z=bez(-7,-11,13,13,p);
- const dx=deriv(-23,-3,12,29,p),dz=deriv(-7,-11,13,13,p);
- return {x,z,y:bez(20,20,9,5.5,p),yaw:Math.atan2(dx,dz),bank:-.38*Math.sin(Math.PI*p),pitch:.12*Math.sin(Math.PI*p)};
+export const RAID_REVEAL_START=(18.61817+20.31690)/2;
+export const RAID_APPROACH_START=20.31690;
+const APPROACH_DURATION=RAID_DROP_START-RAID_APPROACH_START,DESCENT_DURATION=RAID_APPROACH_START-RAID_REVEAL_START,AIRLIFT_DURATION=RAID_GROUND_START-RAID_DROP_START;
+type XYZ={x:number;y:number;z:number};
+const vEnd=6/AIRLIFT_DURATION;
+const a0={x:-23,y:20,z:-7},a1={x:-3,y:17,z:-11},a2={x:29-vEnd*APPROACH_DURATION/3,y:5.5,z:13},a3={x:29,y:5.5,z:13};
+const d0={x:-52,y:36,z:0},d1={x:-52+32*DESCENT_DURATION/3,y:36-27*DESCENT_DURATION/3,z:-4*DESCENT_DURATION/3},d3=a0;
+const d2={x:d3.x-(a1.x-a0.x)*DESCENT_DURATION/APPROACH_DURATION,y:d3.y-(a1.y-a0.y)*DESCENT_DURATION/APPROACH_DURATION,z:d3.z-(a1.z-a0.z)*DESCENT_DURATION/APPROACH_DURATION};
+function curve(a:XYZ,b:XYZ,c:XYZ,d:XYZ,p:number,dt:number){
+ const x=bez(a.x,b.x,c.x,d.x,p),y=bez(a.y,b.y,c.y,d.y,p),z=bez(a.z,b.z,c.z,d.z,p);
+ const vx=deriv(a.x,b.x,c.x,d.x,p)/dt,vy=deriv(a.y,b.y,c.y,d.y,p)/dt,vz=deriv(a.z,b.z,c.z,d.z,p)/dt;
+ return {x,y,z,vx,vy,vz,speed:Math.hypot(vx,vy,vz),yaw:Math.atan2(vx,vz),pitch:Math.atan2(-vy,Math.hypot(vx,vz))};
+}
+export function entryFlight(t:number){
+ if(t<RAID_REVEAL_START){const q=curve(d0,d1,d2,d3,0,DESCENT_DURATION),age=t-RAID_REVEAL_START;return {...q,x:q.x+q.vx*age,y:q.y+q.vy*age,z:q.z+q.vz*age,bank:0};}
+ if(t<RAID_APPROACH_START){const p=clamp((t-RAID_REVEAL_START)/DESCENT_DURATION),q=curve(d0,d1,d2,d3,p,DESCENT_DURATION);return {...q,bank:-.20*ease(p)};}
+ if(t<RAID_DROP_START){const p=clamp((t-RAID_APPROACH_START)/APPROACH_DURATION),q=curve(a0,a1,a2,a3,p,APPROACH_DURATION);return {...q,bank:-.20*(1-ease(p))-.28*Math.sin(Math.PI*p)};}
+ const p=clamp((t-RAID_DROP_START)/AIRLIFT_DURATION),u=clamp(p/.86),vy=-2.3*6*u*(1-u)/(.86*AIRLIFT_DURATION);
+ return {x:29+6*p,y:5.5-2.3*ease(p/.86),z:13,vx:vEnd,vy,vz:0,speed:Math.hypot(vEnd,vy),yaw:Math.PI/2,pitch:Math.atan2(-vy,vEnd),bank:.10*Math.sin(Math.PI*p)};
+}
+// OP-only throttle: velocity-driven deceleration and a powered climb override,
+// independently of the capped live aircraft plume formula.
+export function raidThrottle(id:RaidShot,p:number){
+ const t=id==='descent'?mix(18.61817,RAID_APPROACH_START,p):id==='approach'?mix(RAID_APPROACH_START,RAID_DROP_START,p):mix(RAID_DROP_START,RAID_GROUND_START,p);
+ if(id==='descent'||id==='approach'||id==='airlift'){const speed=entryFlight(t).speed;return .12+.79*ease((speed-4)/36);}
+ if(id==='ground')return .12*(1-ease(p/.20));
+ return .12+.88*ease(p/.13)*(1-.14*ease((p-.48)/.20));
 }
 export function raidPose(id:RaidShot,p:number){
  p=clamp(p);const e=ease(p);
- if(id==='descent'){const d=ease((p-.5)/.5);return {x:mix(-52,-23,d),y:mix(36,20,d),z:mix(0,-7,d),yaw:Math.atan2(20,-4),bank:-.10*Math.sin(Math.PI*d),pitch:.68*(1-d),form:0,melee:-1};}
- if(id==='approach')return {...path(p),form:0,melee:-1};
- if(id==='airlift')return {x:29+6*p,y:5.5-2.3*ease(p/.86),z:13,yaw:Math.PI/2,bank:.10*Math.sin(Math.PI*p),pitch:0,form:0,melee:-1};
+ if(id==='descent')return {...entryFlight(mix(RAID_REVEAL_START,RAID_APPROACH_START,clamp((p-.5)/.5))),form:0,melee:-1};
+ if(id==='approach')return {...entryFlight(mix(RAID_APPROACH_START,RAID_DROP_START,p)),form:0,melee:-1};
+ if(id==='airlift')return {...entryFlight(mix(RAID_DROP_START,RAID_GROUND_START,p)),form:0,melee:-1};
  if(id==='ground'){const t=mix(RAID_GROUND_START,RAID_ASCENT_START,p),age=t-RAID_GROUND_START,form=ease(age/.50),slash=clamp((t-RAID_SWING_START)/.72);const x=t<=RAID_HIT?35+3.2*ease((age-.50)/(RAID_HIT-RAID_GROUND_START-.50)):mix(38.2,RAID_LIFT_X,ease((t-RAID_HIT)/.18));return {x,y:3.2*(1-ease(age/.58)),z:13,yaw:Math.PI/2,bank:0,pitch:0,form,melee:t>=RAID_SWING_START?slash:-1};}
  const t=mix(RAID_ASCENT_START,RAID_MISSILES_START,p),lift=ease(p/.16),rise=p<=0?0:p>=1?1:p*p*(2-p);return {x:RAID_LIFT_X+13*rise,y:48*rise,z:13,yaw:Math.PI/2,bank:0,pitch:-.65*ease(p/.65),form:1-ease((p-.06)/.46),melee:t<RAID_SWING_END?clamp((t-RAID_SWING_START)/.72):-1,thrust:lift};
 }
@@ -50,9 +73,16 @@ export function raidCamera(id:RaidShot,p:number){
  const finish={x:20,y:19,z:-4,tx:RAID_LIFT_X,ty:1.8,tz:13,fov:43,fog:.011};
  const climb={x:hero.x-20,y:hero.y+8,z:hero.z+13,tx:hero.x+3,ty:hero.y+2,tz:hero.z,fov:48,fog:.008};
  const blend=(a:typeof wide,b:typeof wide,q:number)=>({x:mix(a.x,b.x,q),y:mix(a.y,b.y,q),z:mix(a.z,b.z,q),tx:mix(a.tx,b.tx,q),ty:mix(a.ty,b.ty,q),tz:mix(a.tz,b.tz,q),fov:mix(a.fov,b.fov,q),fog:mix(a.fog,b.fog,q)});
- if(id==='descent')return blend(wide,start,ease((p-.5)/.5));
- if(id==='approach'){const r=blend(start,end,ease(p));const arc=p<=0||p>=1?0:Math.sin(Math.PI*p);return {...r,x:r.x+9*arc,tx:r.tx+9*arc,tz:r.tz-6*arc};}
- if(id==='airlift')return blend(end,local,ease(p));
+ // Shared nonzero tangents remove the camera's stop/start at the reveal,
+ // approach and delivery boundaries. Preserve exact established endpoints.
+ const keys=['x','y','z','tx','ty','tz','fov','fog'] as const;
+ const tangent=(a:typeof wide,b:typeof wide,c:typeof wide,d1:number,d2:number,k:typeof keys[number])=>{const u=(b[k]-a[k])/d1,v=(c[k]-b[k])/d2;return u*v>0?2*u*v/(u+v):0;};
+ const leg=(a:typeof wide,b:typeof wide,u:number,dt:number,m0:(k:typeof keys[number])=>number,m1:(k:typeof keys[number])=>number)=>{if(u<=0)return a;if(u>=1)return b;const out={...a};for(const k of keys)out[k]=bez(a[k],a[k]+m0(k)*dt/3,b[k]-m1(k)*dt/3,b[k],u);return out;};
+ const m1=(k:typeof keys[number])=>tangent(wide,start,end,DESCENT_DURATION,APPROACH_DURATION,k);
+ const m2=(k:typeof keys[number])=>tangent(start,end,local,APPROACH_DURATION,AIRLIFT_DURATION,k);
+ if(id==='descent')return leg(wide,start,clamp((p-.5)/.5),DESCENT_DURATION,k=>(start[k]-wide[k])/DESCENT_DURATION,m1);
+ if(id==='approach')return leg(start,end,p,APPROACH_DURATION,m1,m2);
+ if(id==='airlift')return leg(end,local,p,AIRLIFT_DURATION,m2,()=>0);
  if(id==='ground')return blend(local,finish,ease(p));
  return blend(finish,climb,ease(p/.43));
 }

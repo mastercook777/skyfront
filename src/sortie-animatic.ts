@@ -5,11 +5,12 @@ import {TransformationRig} from './transformation';
 import {createUnitModel,aimUnit,type UnitKind} from './unit-art';
 import {cargoScale} from './unit-scale';
 import {world} from './world';
+import {RaidPropulsion,RaidEntryWake} from './sortie-entry-fx';
 import {CinematicCleave,cleaveEnvelope} from './sortie-cleave';
 import {BattlePanorama,panoramaRoles} from './sortie-battlefield';
-import {isRaidShot,raidPose,raidCargo,raidCamera,raidImpact,raidGroundSpeed,ascentSkyPose,RAID_HIT,RAID_TARGETS} from './sortie-raid';
+import {isRaidShot,raidPose,raidCargo,raidCamera,raidImpact,raidGroundSpeed,raidThrottle,ascentSkyPose,RAID_HIT,RAID_TARGETS} from './sortie-raid';
 import {FlightAtmosphere,FlightWake,flightComposition,polishedFlight,flightCloudMotion,cloudCycle} from './sortie-flight';
-import {airliftPose,clamp,ease,animaticPose,ASCENT_HANDOFF,type AnimaticShot} from './sortie-timeline';
+import {airliftPose,clamp,ease,animaticPose,ASCENT_HANDOFF,RAID_DROP_START,type AnimaticShot} from './sortie-timeline';
 
 // P2.13 animatic: deterministic choreography, existing art and actual game models.
 // The painted sky, live 3D and screen-space cloud veil are independently composited.
@@ -35,6 +36,8 @@ export class SortieAnimatic{
  private readonly enemies=[createAircraft(true),createAircraft(true)];
  private readonly hero=new T.Group();
  private readonly groundPlane=createAircraft();
+ private readonly raidPropulsion=new RaidPropulsion(this.groundPlane);
+ private readonly entryWake=new RaidEntryWake(this.ground);
  private readonly mech=createMech();
  private readonly bridge:TransformationRig;
  private readonly cargo=cargoKinds.map(k=>createUnitModel(k));
@@ -127,12 +130,13 @@ export class SortieAnimatic{
   this.renderer.render(this.air,this.camera);
  }
  private groundFrame(t:number,p:number,id:AnimaticShot){
-  if(!isRaidShot(id))return {carried:0,grounded:0,form:0,kills:0,heroX:0,heroZ:0,engaged:0,cleaveShards:0,cleaveSparks:0,cleaveFlash:0};
+  if(!isRaidShot(id))return {carried:0,grounded:0,form:0,kills:0,heroX:0,heroZ:0,engaged:0,cleaveShards:0,cleaveSparks:0,cleaveFlash:0,throttle:0,entryWake:false};
   const drop=id==='airlift',ground=id==='ground',ascent=id==='ascent',pose=raidPose(id,p),cargo=raidCargo(id,p),shot=raidCamera(id,p),f=pose.form;
   this.panorama.update(t,true);(this.ground.fog as T.FogExp2).density=shot.fog;
   this.hero.position.set(pose.x,pose.y,pose.z);this.hero.rotation.set(0,pose.yaw,0);
   this.groundPlane.rotation.set(pose.pitch,0,pose.bank);
-  poseAircraft(this.groundPlane,f,ascent?45:34,t*1000,true);
+  const throttle=raidThrottle(id,p);poseAircraft(this.groundPlane,f,throttle*25,t*1000,true);
+  this.raidPropulsion.update(throttle,t,f);
   // Use the real saber rig, not a stand-in slash over an idle mech.
   this.mech.equipment.reset();this.mech.aimBlend=0;this.mech.aimYaw=0;
   this.mech.motion.previousHeading=null;this.mech.motion.previousStride=0;this.mech.motion.accel=0;this.mech.motion.turn=0;
@@ -170,10 +174,10 @@ export class SortieAnimatic{
   const cleave=this.cleave.update(t),hit=cleaveEnvelope(t);
   this.climbClouds.forEach((s,i)=>{s.visible=ascent&&p>.22;const f=ease((p-.22)/.22);s.position.set(pose.x+(i%3-1)*13+7,13+(i%4)*3.7,pose.z+(Math.floor(i/3)-1)*16);s.scale.set(24+i%3*8,8+i%4*2,1);s.material.opacity=f*(.39+.08*(i%3));});
   this.climbPlumes.forEach((s,i)=>{const age=i*.055,back=Math.max(0,p-age),old=raidPose('ascent',back);s.visible=ascent&&p>age;s.position.set(old.x-.45,old.y-.9,old.z+(i%2?-.48:.48));s.scale.set(1.15+i*.23,2.1+i*.42,1);s.material.opacity=.75*ease((p-age)/.05)*(1-i/9);});
-  this.raidJet.position.set(pose.x,pose.y+.5,pose.z);this.raidJet.intensity=ascent?22*ease(p/.10)*(1-.4*ease((p-.5)/.2)):0;
+  this.raidJet.position.set(pose.x,pose.y+.5,pose.z);this.raidJet.intensity=ascent?22*throttle*ease(p/.07):(!ground?3.5*throttle:0);
   const kick=hit.shock*.28;this.camera.fov=shot.fov-hit.flash*.75;this.camera.position.set(shot.x+kick*Math.sin(hit.age*74),shot.y+kick*.52*Math.cos(hit.age*93),shot.z);this.camera.lookAt(shot.tx,shot.ty,shot.tz);
-  this.camera.updateProjectionMatrix();this.renderer.render(this.ground,this.camera);
-  return {carried:cargo.filter(u=>u.phase==='carried').length,grounded:cargo.filter(u=>u.phase==='grounded').length,form:f,kills,heroX:pose.x,heroZ:pose.z,engaged:cargo.filter(u=>u.fire).length,cleaveShards:cleave.shards,cleaveSparks:cleave.sparks,cleaveFlash:cleave.flash};
+  this.camera.updateProjectionMatrix();this.entryWake.update(t,this.camera,(id==='descent'||id==='approach'||id==='airlift')&&t<RAID_DROP_START+.42);this.renderer.render(this.ground,this.camera);
+  return {carried:cargo.filter(u=>u.phase==='carried').length,grounded:cargo.filter(u=>u.phase==='grounded').length,form:f,kills,heroX:pose.x,heroZ:pose.z,engaged:cargo.filter(u=>u.fire).length,cleaveShards:cleave.shards,cleaveSparks:cleave.sparks,cleaveFlash:cleave.flash,throttle,entryWake:id==='descent'||id==='approach'||id==='airlift'&&t<RAID_DROP_START+.42};
  }
  private cloudVeil(t:number,amount:number){
   const c=this.ctx;c.clearRect(0,0,1280,720);if(amount<=.001)return;
@@ -185,7 +189,7 @@ export class SortieAnimatic{
   const q=animaticPose(id,p),ground=id==='approach'||id==='airlift'||id==='ground'||(id==='descent'&&p>=.50)||(id==='ascent'&&p<ASCENT_HANDOFF),air=!ground;
   const polished=air&&polishedFlight(id);this.flightBack.hidden=!polished;this.plate.hidden=!air||polished;this.plate.src=this.sky.src;this.plate.style.transform='scale(1.08) translate('+(-1.8*Math.sin(t*.27))+'%, '+(id==='descent'?2*p:0)+'%)';
   if(polished)this.flight.background(t,id,p);
-  let counts={carried:0,grounded:0,form:0,kills:0,heroX:0,heroZ:0,engaged:0,cleaveShards:0,cleaveSparks:0,cleaveFlash:0};if(ground)counts=this.groundFrame(t,p,id);else this.airFrame(t,p,id);
+  let counts={carried:0,grounded:0,form:0,kills:0,heroX:0,heroZ:0,engaged:0,cleaveShards:0,cleaveSparks:0,cleaveFlash:0,throttle:0,entryWake:false};if(ground)counts=this.groundFrame(t,p,id);else this.airFrame(t,p,id);
   if(id==='ascent'){this.ctx.clearRect(0,0,1280,720);if(q.veil>.001)this.flight.crossing(t,p,q.veil);}else this.cloudVeil(t,q.veil);if(polished)this.flight.foreground(t,id,p,1-ease(q.veil));if(ground)this.cleave.overlay(this.ctx,this.camera,t);
   return {...q,...counts,form:ground?counts.form:q.form,polished,panorama:ground?panoramaRoles.length:0,layer:ground?'battlefield':'painted-sky'};
  }
