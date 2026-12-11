@@ -1,8 +1,10 @@
-# Current handoff — v0.5.0
+# Current handoff — v0.5.1
 Updated 2026-12-10. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
-Command Deck: pre-battle free five-of-eight selection (56 legal combos, nonblocking capture/AA warnings), saved loadout and independent varied/mirror/named AI deck, rematch retains both. HUD 2.0 shared unit glyphs, stock/field/production, contest/cut indication, result overview and expandable tactical report with actual decks. No combat stats, tactical AI, economy or airlift changes. CI/physical acceptance pending. Next per-role telemetry and balance, then airlift/formation review.
+Command HUD: producer approved layout first, icons separately. Numeric mirrored HQ bars, objective diamonds, shared angular panels, compact army status. PC vertical real-key action/status panels, no joystick; touch thumb fan with larger missile, inset joystick, cooldown ring, cargo/shift status. Presentation derived from existing state; no balance changes. Existing icon artwork temporary. CI/physical acceptance pending. Next unified AI icon assets then telemetry.
+
+Previous: Command Deck: pre-battle free five-of-eight selection (56 legal combos, nonblocking capture/AA warnings), saved loadout and independent varied/mirror/named AI deck, rematch retains both. HUD 2.0 shared unit glyphs, stock/field/production, contest/cut indication, result overview and expandable tactical report with actual decks. No combat stats, tactical AI, economy or airlift changes. CI/physical acceptance pending. Next per-role telemetry and balance, then airlift/formation review.
 
 Previous: Battle Lab Cleanup: quick start/reset/lineup/training reset/clear; collapsed battle setup, combat, inspection, game settings, overlays, tuning, archive. Playground-only debug hidden in live battle, original controls retained. Stable IDs and updated browser tests; native disclosure, existing logical scroll. No balance or main HUD changes. CI/physical acceptance pending. Next battle HUD 2.0.
 

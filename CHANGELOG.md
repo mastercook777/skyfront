@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.5.1 — Command HUD
+- Rebuild battle HUD with translucent angular framing, numeric HQ health, mirrored health bars and objective diamonds. PC vertical action/readiness panels with actual key bindings and no joystick; touch fan with enlarged missile action, inset thumbstick, reserved optional skill position. Bind missile/skill cooldown fill and remaining seconds, transformation state, cargo capacity and drop eligibility to existing simulation. Existing icon assets retained for next art pass; no combat or economy changes. Physical review pending.
+
 ## v0.5.0 — Command Deck
 - Pre-battle five-of-eight selector, all 56 combinations legal with warnings for no infantry/ground AA. Persist own selection and rival mode. Varied AI picks a different valid preset, mirror and explicit presets available; rematch retains both decks. LAB presets retained. Shared original eight-unit glyphs, visible stock/field/build statuses, clearer post contest and HUD hierarchy, result overview with both decks and collapsible full report. No balance, economy, airlift or AI tactical changes. Automated tests and physical acceptance pending.
 
