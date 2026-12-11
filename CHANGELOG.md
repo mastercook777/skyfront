@@ -1,3 +1,6 @@
+## v0.5.37 — Sortie P2.19 direct powered ascent
+- Remove the post-cleave walk, retain hit downbeat, transfer one beat (~0.424s) to climb. Preserve landing, airdrop support, missile/Title cues and concurrent live C-Lite HUD work.
+
 ## v0.5.36 — C-Lite live HUD correction
 - Override old combined transform atlas at the actual ID-specific selector; retain separately approved mech and fighter target icons in both live forms. Improve icon regression diagnostics. No simulation or OP change.
 

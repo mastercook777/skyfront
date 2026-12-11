@@ -6,7 +6,7 @@ import {createUnitModel,aimUnit,type UnitKind} from './unit-art';
 import {cargoScale} from './unit-scale';
 import {world} from './world';
 import {BattlePanorama,panoramaRoles} from './sortie-battlefield';
-import {isRaidShot,raidPose,raidCargo,raidCamera,raidImpact,RAID_HIT,RAID_TARGETS} from './sortie-raid';
+import {isRaidShot,raidPose,raidCargo,raidCamera,raidImpact,raidGroundSpeed,RAID_HIT,RAID_TARGETS} from './sortie-raid';
 import {FlightAtmosphere,FlightWake,flightComposition,polishedFlight,flightCloudMotion,cloudCycle} from './sortie-flight';
 import {airliftPose,clamp,ease,animaticPose,type AnimaticShot} from './sortie-timeline';
 
@@ -89,8 +89,8 @@ export class SortieAnimatic{
  private airFrame(t:number,p:number,id:AnimaticShot){
   const q=animaticPose(id,p),polish=polishedFlight(id),compose=flightComposition(id,p),attack=id==='missiles',formation=id==='formation'||id==='descent'||id==='callback'||id==='title';
   const bank=id==='descent'?.46*q.dive:attack?-.24*Math.sin(Math.PI*p):-.09*Math.sin(t*.75);
-  const diveY=-10*q.dive,climbY=id==='ascent'?-5*(1-ease((p-.71)/.29)):0;
-  this.plane.position.set(0,5+diveY+climbY,15*q.surge+9*q.dive);
+  const diveY=-10*q.dive,climbY=id==='ascent'?-7+10*ease((p-.71)/.29):0;
+  this.plane.position.set(0,5+diveY+climbY,15*q.surge+9*q.dive+(id==='ascent'?8*ease((p-.71)/.29):0));
   this.plane.rotation.set(id==='descent'?.79*q.dive:id==='ascent'?-.48*(1-ease((p-.72)/.28)):attack?-.08*(1-q.surge):0,0,bank);
   poseAircraft(this.plane,0,28+22*q.surge,t*1000,true);
   this.wingmen.forEach((o,i)=>{const side=i===0?-1:1;o.visible=formation;o.position.set(side*(6.8+22*(1-q.join)),4.6+i*.45,-5.7-i*.8-13*(1-q.join));o.rotation.set(0,-side*.26*(1-q.join),side*(.04+.18*(1-q.join)));poseAircraft(o,0,28,t*1000,true);});
@@ -131,7 +131,7 @@ export class SortieAnimatic{
   // Use the real saber rig, not a stand-in slash over an idle mech.
   this.mech.equipment.reset();this.mech.aimBlend=0;this.mech.aimYaw=0;
   this.mech.motion.previousHeading=null;this.mech.motion.previousStride=0;this.mech.motion.accel=0;this.mech.motion.turn=0;
-  poseMech(this.mech,t*7,ground?4.8*ease((p-.20)/.25)*(1-ease((p-.82)/.18)):0,f,null,pose.melee);
+  poseMech(this.mech,t*7,ground?raidGroundSpeed(t):0,f,null,pose.melee);
   this.bridge.update(f);this.hero.updateMatrixWorld(true);
   this.cargo.forEach((u,i)=>{
    const q=cargo[i],s=cargoScale(cargoKinds[i]),moving=q.phase==='grounded';
@@ -165,7 +165,7 @@ export class SortieAnimatic{
   this.hitFlashes.forEach((s,i)=>{const h=raidImpact(t,i),r=RAID_TARGETS[i];s.visible=h.burst>0;s.position.set(r.x,.8+Math.max(0,h.age)*2,r.z);s.scale.setScalar(1.8+Math.max(0,h.age)*9);s.material.opacity=h.burst;});
   this.hitSparks.forEach((m,i)=>{const j=Math.floor(i/8),h=raidImpact(t,j),r=RAID_TARGETS[j],age=Math.max(0,h.age),angle=i*2.399;
    m.visible=h.age>=0&&age<.34;m.position.set(r.x+Math.cos(angle)*age*12,.8+age*5-age*age*14,r.z+Math.sin(angle)*age*12);m.rotation.set(-.4,angle,0);m.material.opacity=1-clamp(age/.34);});
-  this.raidJet.position.set(pose.x,pose.y+.5,pose.z);this.raidJet.intensity=ascent?22*Math.sin(Math.PI*clamp(p/.8)):0;
+  this.raidJet.position.set(pose.x,pose.y+.5,pose.z);this.raidJet.intensity=ascent?22*ease(p/.10)*(1-.4*ease((p-.5)/.2)):0;
   this.camera.fov=shot.fov;this.camera.position.set(shot.x,shot.y,shot.z);this.camera.lookAt(shot.tx,shot.ty,shot.tz);
   this.camera.updateProjectionMatrix();this.renderer.render(this.ground,this.camera);
   return {carried:cargo.filter(u=>u.phase==='carried').length,grounded:cargo.filter(u=>u.phase==='grounded').length,form:f,kills,heroX:pose.x,heroZ:pose.z,engaged:cargo.filter(u=>u.fire).length};
