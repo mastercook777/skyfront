@@ -1,4 +1,4 @@
-# Current handoff — v0.5.41
+# Current handoff — v0.5.42
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Opening — active production
@@ -7,7 +7,7 @@ Producer locks 0–16.07306s, vocal exit 13.838s, Logo 33.04402s; P2.12 rhythm a
 P2.14 b128842: Pages/exact Take 1 verified, 322 unit passes/3 known failures. P2.13 browser 22 pass/4 historical fortress repeat failures. P2.14 browser review not yet verified. Keep normal game entry unchanged.
 
 ## HUD / source art
-C-Lite P5: producer accepts actual iPhone v0.5.36 HUD except skill layout; requests MOBA fan and complete UI rollout. P4.1 deployed and 6 browser tests passed (330 unit passes/3 historical mech/audio failures). P5 preserves approved top bar, card art, joystick and simulation; mobile missile 78px, transform 58px, logistics 54px, optional skill 44px, arc positions + compact fallback and centered deck exclusion. Unified C-Lite surfaces for existing deck/upgrade/build/results/settings/alerts/update/practice/desktop, actual illustrated deck slots and result units. No OP/title changes. CI/Pages and physical review pending.
+C-Lite P6: producer accepts P5 right-hand MOBA fan on iPhone; lock its sizes/positions. Reject legacy approximation of Studio elsewhere. Reuse actual shared compact card, portrait/level/HP/EXP panel, resource/cargo pips, post diamond, joystick and map-frame geometry with real game bindings; preserve live buttons, map canvas, gameplay, OP. Move alert below capture diamonds. P5 Pages and 8/8 browser tests passed. P6 CI/Pages and phone visual acceptance pending.
 Japanese Real Robot × C-Lite Arcade 2D v1.0 approved. Canonical refs docs/art/2d-v1; art/2d distinct from art/op, runtime public/ui and public/op unchanged. ART/AA and REP/HEL masters accepted/ingested, original blobs verified; REP/HEL lossless split x=875; runtime integrated with accepted Studio assets. Next verify actual phone layout and battle readability. Read modules/hud-art.md and art/README.md.
 
 ## Core game

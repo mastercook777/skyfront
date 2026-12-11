@@ -1,3 +1,6 @@
+## v0.5.42 — C-Lite P6 Studio fidelity
+- Producer accepts mobile action fan. Replace remaining legacy battle components with actual shared Studio geometry and live state: compact cards, hero status, economy/cargo, post diamonds, stick and minimap frame. Preserve existing input and OP. Add live parity regression.
+
 ## v0.5.41 — Sortie P2.21.1 shader portability
 - Use defined GLSL smoothstep edge ordering for the saber ribbon taper on mobile GPUs.
 
