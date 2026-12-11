@@ -1,4 +1,4 @@
-import {SORTIE_END,sortieShot,ease,clamp,lampLevel,sortieAudioOffset} from './sortie-timeline';
+import {SORTIE_END,sortieShot,ease,clamp,lampLevel,sortieAudioOffset,launchProgressAt,VOCAL_ENTRY} from './sortie-timeline';
 import {renderLayeredLaunch} from './sortie-launch';
 import {renderGuide,renderPilot,renderThrottle} from './sortie-clearance';
 import {renderBow,highAirMotion} from './sortie-bow';
@@ -23,14 +23,14 @@ const AUDIO_KEY='sortie-take1';
 let last='',local=0,anchor=0,playing=false,starting=false,loaded=false,loading=false,ready=false,restoring=true,epoch=0,ticket=0;
 const transform=(id:string,value:string)=>scene.querySelector('#'+id)?.setAttribute('transform',value);
 const attr=(id:string,key:string,value:string)=>scene.querySelector('#'+id)?.setAttribute(key,value);
-function view(time:number){const {shot,progress:p,elapsed}=sortieShot(time);const id=shot.id,e=ease(p);stage.dataset.shot=id;stage.dataset.time=time.toFixed(3);$('shotname').textContent=shot.name;
+function view(time:number){const {shot,progress,elapsed}=sortieShot(time);const id=shot.id,p=id==='launch'?launchProgressAt(time):progress,e=ease(p);stage.dataset.shot=id;stage.dataset.time=time.toFixed(3);$('shotname').textContent=shot.name;
  if(last!==id){scene.innerHTML='';last=id;}
  portrait.hidden=true;launch.hidden=false;scene.hidden=true;flash.style.opacity='0';
  if(id==='fortress'||id==='gate'){const bow=renderBow(ctx,fortressLayer,gateLayer,id,p,skyLayer);stage.dataset.bowQuality='painted';stage.dataset.airLayers=id==='fortress'?'3':'0';stage.dataset.airDrift=id==='fortress'?highAirMotion(p).nearX.toFixed(2):'0';stage.dataset.bowWidth=String(fortressLayer.naturalWidth);stage.dataset.gateOpen=bow.open.toFixed(3);stage.dataset.bowZoom=bow.zoom.toFixed(3);stage.dataset.bowPressure=bow.pressure.toFixed(3);stage.dataset.bowThrust=bow.thrust.toFixed(3);stage.dataset.cabinLight=bow.cabinLight.toFixed(3);stage.dataset.guideState='standby';}
  if(id==='tunnel'){const pose=renderGuide(ctx,guideArt,p);stage.dataset.guideState='red';stage.dataset.guideQuality='painted';stage.dataset.lamps=String(pose.levels.filter(x=>x>.8).length);stage.dataset.guideZoom=pose.zoom.toFixed(3);}
  if(id==='pilot'){const pose=renderPilot(ctx,pilotArt,operatorArt,p,elapsed);stage.dataset.guideState='red';stage.dataset.pilotLink=pose.link.toFixed(3);stage.dataset.pilotQuality='integrated';stage.dataset.pilotVisor='painted-clipped';}
  if(id==='throttle'){const pose=renderThrottle(ctx,guideArt,cockpitLayer,consoleArt,gripArt,p);stage.dataset.throttle=pose.travel.toFixed(3);stage.dataset.clearance=pose.green?'green':'red';stage.dataset.guideState=stage.dataset.clearance;stage.dataset.throttleQuality='illustrated-layers';stage.dataset.consoleGrade='perspective-instrument';stage.dataset.throttleAngle=pose.angle.toFixed(5);}
- if(id==='launch'){stage.dataset.guideState='green';const pose=renderLayeredLaunch(ctx,planeLayer,skyLayer,tunnelLayer,p,elapsed);stage.dataset.launchMode='layers';stage.dataset.launchQuality='painted';stage.dataset.skyWidth=String(skyLayer.naturalWidth);stage.dataset.attitude=pose.attitude.toFixed(5);stage.dataset.contactSmoke=pose.contactSmoke.toFixed(3);stage.dataset.planeX=pose.x.toFixed(3);stage.dataset.planeWidth=pose.width.toFixed(3);stage.dataset.thrust=pose.thrust.toFixed(3);stage.dataset.exit=pose.exit.toFixed(3);flash.style.opacity=String(.13*Math.max(0,1-Math.abs(p-.81)/.045));}
+ if(id==='launch'){stage.dataset.guideState='green';const pose=renderLayeredLaunch(ctx,planeLayer,skyLayer,tunnelLayer,p,elapsed);stage.dataset.launchProgress=p.toFixed(5);stage.dataset.vocalEntry=String(VOCAL_ENTRY);stage.dataset.launchMode='layers';stage.dataset.launchQuality='painted';stage.dataset.skyWidth=String(skyLayer.naturalWidth);stage.dataset.attitude=pose.attitude.toFixed(5);stage.dataset.contactSmoke=pose.contactSmoke.toFixed(3);stage.dataset.planeX=pose.x.toFixed(3);stage.dataset.planeWidth=pose.width.toFixed(3);stage.dataset.thrust=pose.thrust.toFixed(3);stage.dataset.exit=pose.exit.toFixed(3);flash.style.opacity=String(.13*Math.max(0,1-Math.abs(p-.81)/.045));}
  seek.value=String(time);$('clock').textContent=time.toFixed(2)+' / '+SORTIE_END.toFixed(2);
 }
 function controls(){play.disabled=!ready||loading||restoring;replay.disabled=!ready||loading||restoring;}

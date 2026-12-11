@@ -1,3 +1,6 @@
+## v0.5.21 — Sortie P2.9 vocal sync
+- First lyric aligned at 13.838s; retime only launch exposure curve to place existing exit flash at vocal entry, with continuous velocity and longer airborne release. Preserve five preceding shots, all cut boundaries, original audio clock, local cache and title anchor. Producer listening review pending.
+
 ## v0.5.20 — Sortie P2.8 music review
 - Producer accepts P2.7 launch sequence; lock all six shots through 16.073s. Restore local full Take 1 before enabling playback, fall back to compatible Lab cache, retain explicit removal, clarify full-song import and replay. No public audio, visual or timing changes; next airlift at 16.073s.
 

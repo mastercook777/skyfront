@@ -11,6 +11,20 @@ export const SORTIE_SHOTS=[
 ] as const;
 export function sortieShot(time:number){const t=Math.min(SORTIE_END,Math.max(0,Number.isFinite(time)?time:0));let i=0;for(let j=1;j<SORTIE_SHOTS.length;j++)if(t>=SORTIE_SHOTS[j].at)i=j;const shot=SORTIE_SHOTS[i],end=SORTIE_SHOTS[i+1]?.at??SORTIE_END;return {shot,index:i,elapsed:t-shot.at,progress:(t-shot.at)/(end-shot.at)};}
 export const clamp=(p:number)=>Math.min(1,Math.max(0,p));
+// Take 1 lyric alignment: first sung word begins at 13.838s (Suno alignment).
+// Retiming only the approved launch's exposure clock; retain every shot boundary.
+export const VOCAL_ENTRY=13.838;
+export const LAUNCH_EXIT_PROGRESS=.81;
+const LAUNCH_START=SORTIE_SHOTS[5].at;
+function launchHermite(t:number,duration:number,a:number,b:number,va:number,vb:number){
+ const x=clamp(t/duration),x2=x*x,x3=x2*x;
+ return (2*x3-3*x2+1)*a+(x3-2*x2+x)*duration*va+(-2*x3+3*x2)*b+(x3-x2)*duration*vb;
+}
+export function launchProgressAt(time:number){
+ const t=Math.max(LAUNCH_START,Math.min(SORTIE_END,Number.isFinite(time)?time:LAUNCH_START));
+ if(t<=VOCAL_ENTRY)return clamp(launchHermite(t-LAUNCH_START,VOCAL_ENTRY-LAUNCH_START,0,LAUNCH_EXIT_PROGRESS,.30,.18));
+ return clamp(launchHermite(t-VOCAL_ENTRY,SORTIE_END-VOCAL_ENTRY,LAUNCH_EXIT_PROGRESS,1,.18,.045));
+}
 export const ease=(p:number)=>{const x=clamp(p);return x*x*(3-2*x);};
 export function lampLevel(index:number,progress:number){return ease((progress-index*.073)/.11);}
 // Exposure sheet: deliberately uneven holds, not nine equally spaced storyboard cuts.

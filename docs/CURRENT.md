@@ -1,7 +1,9 @@
-# Current handoff — v0.5.20
+# Current handoff — v0.5.21
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
+Sortie P2.9: producer requests vocal entry at bay exit. Suno Take 1 lyric alignment first sung word 13.838s; previous exit flash 15.428s. Retimed launch exposure only using continuous monotonic curve, flash at 13.838s; earlier five shots and cuts unchanged, no new art/audio assets, song zero and 33.044s title unchanged. Launch pace is in revision pending producer music review; next airlift at 16.073s. Numerical monotonicity sampled before commit; CI/browser/Pages verification pending.
+
 Asset intake organized: art/2d (game approved masters + 9 isolated reuse candidates), art/op (opening/title source intake and existing runtime inventory), style references stay docs/art/2d-v1. All public/ui, public/op and audio paths unchanged; no runtime/version changes. ART/AA original source still to arrive from producing chat, not screenshots. Next approve candidates and finish ART/AA/REP/HEL. Opening gates unchanged. See art/README.md.
 
 2D art direction v1.0 approved: Japanese Real Robot × C-Lite Arcade. Five exact canonical reference images under docs/art/2d-v1, production prompts and gates in modules/hud-art.md. Reference approval is not asset approval. Next ART/AA independent transparent production and reuse audit, then REP/HEL, skills and UI components. No runtime, version, balance or opening changes in this docs-only commit; Pages not reverified for this handoff.
