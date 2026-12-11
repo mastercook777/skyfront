@@ -1,0 +1,26 @@
+name: Opening Lab review
+on:
+  push:
+    branches: [main]
+    paths: ['src/op*.ts','src/op.css','op.html','public/op/**','e2e/opening.spec.ts','.github/workflows/opening-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/opening.spec.ts --workers=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: opening-review
+          path: test-results

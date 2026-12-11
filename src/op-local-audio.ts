@@ -1,0 +1,5 @@
+// Local device only. No request to Suno or upload of the user's music.
+const DB='skyfront-opening-local-v1', STORE='assets', KEY='take1';
+async function openDB():Promise<IDBDatabase>{return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(new Error('Local cache blocked'));});}
+export async function readTrack():Promise<Blob|null>{const db=await openDB();try{return await new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readonly').objectStore(STORE).get(KEY);r.onsuccess=()=>resolve(r.result instanceof Blob?r.result:null);r.onerror=()=>reject(r.error);});}finally{db.close();}}
+export async function writeTrack(blob:Blob|null):Promise<void>{const db=await openDB();try{await new Promise<void>((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');const store=tx.objectStore(STORE);if(blob)store.put(blob,KEY);else store.delete(KEY);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}finally{db.close();}}

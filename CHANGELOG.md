@@ -1,3 +1,6 @@
+## v0.5.4 — Opening Lab Director's Cut
+- Eleven measured shots with new original 2D artwork, shorter oblique transformation, improved aerial and combined-arms framing; local audio cache and opening-only browser review. No gameplay change or bundled song.
+
 # Changelog
 
 ## v0.5.3 — Mobile Command HUD

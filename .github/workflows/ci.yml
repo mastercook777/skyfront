@@ -53,7 +53,11 @@ jobs:
               html="$(curl -fsSL --max-time 12 "${base}?_=$nonce" || true)"
               asset="$(printf '%s' "$html" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
               if [ -n "$asset" ] && curl -fsSL --max-time 15 "${base}${asset#./}" -o /dev/null; then
-                echo "SKYFRONT_ONLINE_VERIFIED v$actual"
+                op="$(curl -fsSL --max-time 12 "${base}op.html?_=$nonce" || true)"
+                opasset="$(printf '%s' "$op" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
+                if [ -z "$opasset" ] || ! curl -fsSL --max-time 15 "${base}${opasset#./}" -o /dev/null; then sleep 3; continue; fi
+                for image in hangar pilot operator; do curl -fsSL --max-time 15 "${base}op/$image.jpg" -o /dev/null; done
+                echo "SKYFRONT_ONLINE_VERIFIED v$actual (game + opening + art)"
                 exit 0
               fi
             fi
