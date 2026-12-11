@@ -1,3 +1,6 @@
+## v0.5.23 — Sortie P2.11 tactical airlift
+- Producer approves vocal timing. Extend isolated opening to 19.467s: live Vanguard, three sequential cargo releases, landing shadows and dust, low ground follow-through. Preserve six earlier renderers, launch curve and soundtrack. No normal game or balance changes. New scene awaiting producer visual acceptance.
+
 ## v0.5.22 — Sortie P2.10 soundtrack intake readiness
 - Producer approved repository distribution of Take 1. Same-origin MP3 loader with duration validation, default music control, preserved mute and local fallback; exact existing soundtrack binary still pending: Suno signed download cannot be transferred from this runtime, CDN intake branch returned HTTP 403. No audio substitution, no shot changes. Browser test uses generated silent WAV only as a clock fixture.
 

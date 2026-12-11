@@ -1,13 +1,15 @@
 // Full Take 1 (141.5 BPM). Suno measured downbeats; 33.04402 is producer-approved title anchor.
 export const TITLE_ANCHOR=33.04402;
-export const SORTIE_END=16.07306;
+export const LAUNCH_END=16.07306;
+export const SORTIE_END=19.467;
 export const SORTIE_SHOTS=[
  {at:0,id:'fortress',name:'SKY FORTRESS'},
  {at:2.50842,id:'gate',name:'BAY OPENING'},
  {at:5.89204,id:'tunnel',name:'GUIDE LIGHTS'},
  {at:9.28006,id:'pilot',name:'PILOT LINK'},
  {at:10.97617,id:'throttle',name:'LAUNCH CLEARANCE'},
- {at:12.67612,id:'launch',name:'CATAPULT'}
+ {at:12.67612,id:'launch',name:'CATAPULT'},
+ {at:LAUNCH_END,id:'airlift',name:'TACTICAL AIRLIFT'}
 ] as const;
 export function sortieShot(time:number){const t=Math.min(SORTIE_END,Math.max(0,Number.isFinite(time)?time:0));let i=0;for(let j=1;j<SORTIE_SHOTS.length;j++)if(t>=SORTIE_SHOTS[j].at)i=j;const shot=SORTIE_SHOTS[i],end=SORTIE_SHOTS[i+1]?.at??SORTIE_END;return {shot,index:i,elapsed:t-shot.at,progress:(t-shot.at)/(end-shot.at)};}
 export const clamp=(p:number)=>Math.min(1,Math.max(0,p));
@@ -21,9 +23,9 @@ function launchHermite(t:number,duration:number,a:number,b:number,va:number,vb:n
  return (2*x3-3*x2+1)*a+(x3-2*x2+x)*duration*va+(-2*x3+3*x2)*b+(x3-x2)*duration*vb;
 }
 export function launchProgressAt(time:number){
- const t=Math.max(LAUNCH_START,Math.min(SORTIE_END,Number.isFinite(time)?time:LAUNCH_START));
+ const t=Math.max(LAUNCH_START,Math.min(LAUNCH_END,Number.isFinite(time)?time:LAUNCH_START));
  if(t<=VOCAL_ENTRY)return clamp(launchHermite(t-LAUNCH_START,VOCAL_ENTRY-LAUNCH_START,0,LAUNCH_EXIT_PROGRESS,.30,.18));
- return clamp(launchHermite(t-VOCAL_ENTRY,SORTIE_END-VOCAL_ENTRY,LAUNCH_EXIT_PROGRESS,1,.18,.045));
+ return clamp(launchHermite(t-VOCAL_ENTRY,LAUNCH_END-VOCAL_ENTRY,LAUNCH_EXIT_PROGRESS,1,.18,.045));
 }
 export const ease=(p:number)=>{const x=clamp(p);return x*x*(3-2*x);};
 export function lampLevel(index:number,progress:number){return ease((progress-index*.073)/.11);}
@@ -47,3 +49,15 @@ export function layeredLaunchPose(progress:number):LaunchPose{
  thrust:.10+.90*ease((p-.04)/.32),travel,exit,gear:1-ease((p-.61)/.15),shake:Math.sin(Math.PI*clamp((p-.21)/.58))*.8,attitude,contactSmoke};
 }
 export function sortieAudioOffset(duration:number){if(!Number.isFinite(duration))return null;return Math.abs(duration-104.712)<3||Math.abs(duration-SORTIE_END)<.25&&duration>=SORTIE_END-.06?0:null;}
+
+// Authored OP-only choreography, not a change to the live airlift rules.
+export function airliftPose(progress:number){
+ const p=clamp(Number.isFinite(progress)?progress:0),x=-35+30*p,y=6.5+2.3*ease((p-.43)/.57),bank=.16*Math.sin(Math.PI*p);
+ const units=Array.from({length:3},(_,i)=>{
+  const release=.22+.085*i,land=.59+.085*i,fall=clamp((p-release)/(land-release)),advance=Math.max(0,p-land);
+  const landX=-35+30*release+2.9;
+  const phase=p<release?'carried':p<land?'falling':'grounded';
+  return {phase,fall,x:p<release?x-.55:landX-3.45*(1-fall)+advance*8,y:p<release?y-1.05:5.45*(1-fall*fall),z:(i-1)*(-1.1-1.1*fall),landX,dust:clamp(advance/.18)};
+ });
+ return {progress:p,x,y,bank,units};
+}
