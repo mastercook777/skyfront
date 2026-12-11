@@ -69,3 +69,21 @@ describe('P2.26 world-space wingman approach',()=>{it('never crosses the hero or
 
 import {fcsContacts,releasePaintPose} from './sortie-salvo-cutin';
 describe('P2.29 locked practical MFD and painted side-press',()=>{it('retains four separated contacts and completes acquisition before release',()=>{const a=fcsContacts(27.6),b=fcsContacts(SALVO_FIRE);expect(a.every(c=>!c.locked)).toBe(true);expect(b.every(c=>c.locked)).toBe(true);for(const x of b){expect(x.x).toBeGreaterThan(45);expect(x.x).toBeLessThan(290);expect(x.y).toBeGreaterThan(30);expect(x.y).toBeLessThan(125);}for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)expect(Math.hypot(b[i].x-b[j].x,b[i].y-b[j].y)).toBeGreaterThan(60);});it('switches exactly once to the independent pressed cel at fire and holds it through the right insert fade',()=>{expect(releasePaintPose(28.5)).toMatchObject({frame:'ready',visible:true,flash:0});expect(releasePaintPose(SALVO_FIRE-.000001).frame).toBe('ready');expect(releasePaintPose(SALVO_FIRE)).toEqual({frame:'pressed',visible:true,flash:1});expect(releasePaintPose(SALVO_FIRE+.2)).toMatchObject({frame:'pressed',visible:true,flash:0});expect(releasePaintPose(29.42).frame).toBe('pressed');expect(releasePaintPose(30.1).visible).toBe(false);expect(releasePaintPose(28.5).frame).toBe('ready');});});
+
+import {salvoDestruction,salvoHullPose} from './sortie-salvo';
+describe('P2.30 cinematic aircraft destruction',()=>{
+ it('starts contact at an actual missile arrival, then shows a hot rupture before the smoke wake',()=>{
+  for(let j=0;j<4;j++){const hit=salvoTarget(j,0).hit,first=Math.min(...Array.from({length:SALVO_COUNT},(_,i)=>missileSpec(i)).filter(m=>m.target===j).map(m=>m.hit));
+   expect(salvoDestruction(j,first-.001).contact).toBe(0);expect(salvoDestruction(j,first).contact).toBe(1);
+   expect(salvoDestruction(j,hit).fire).toBe(1);expect(salvoDestruction(j,hit).smoke).toBe(0);
+   expect(salvoDestruction(j,hit+.12).fire).toBeGreaterThan(.95);expect(salvoDestruction(j,hit+.29).smoke).toBeGreaterThan(.5);
+   expect(salvoDestruction(j,hit+1.1)).toMatchObject({fire:0,smoke:0,sparks:0,visible:false});
+  }
+ });
+ it('retains pre-impact choreography and renders a short forward tumbling wreck before hiding it',()=>{
+  for(let j=0;j<4;j++){const hit=salvoTarget(j,0).hit,b=salvoTarget(j,hit-.1),a=salvoHullPose(j,hit-.1),wreck=salvoHullPose(j,hit+.15);
+   expect(a).toMatchObject({x:b.x,y:b.y,z:b.z,roll:b.roll,engine:true,pitch:0});
+   expect(wreck.engine).toBe(false);expect(wreck.visible).toBe(true);expect(wreck.z).toBeGreaterThan(salvoTarget(j,hit).z);expect(wreck.y).toBeLessThan(salvoTarget(j,hit).y);expect(salvoHullPose(j,hit+.20).visible).toBe(false);expect(salvoHullPose(j,hit+.15)).toEqual(wreck);
+  }
+ });
+});

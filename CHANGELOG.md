@@ -1,3 +1,6 @@
+## v0.5.59 — Sortie P2.30 aerial destruction
+- Producer accepts P2.29 hand cut-in. Preserve both inserts, all approved flight/music/camera cues and game/HUD. Replace cloud-tinted impact with opaque-centered procedural hot fire pockets, first-contact flashes, tumbling forward wreck, larger panel debris and 96 pooled hot streaks; delayed warm smoke wake. Deterministic song-clock effects and phase regressions.
+
 ## v0.5.58 — Sortie P2.29 independent painted side-press cels
 - Lock producer-approved P2.28 left physical MFD pixel/render implementation. Replace rejected right rigid downward press with newly generated matched anime ready/pressed complete cels: thumb presses red SIDE switch into its recess, stick fixed. Exact source sheet retained under art/op, derived paired WebP crops at build/dev. Switch once at existing 28.805 salvo cue, hold through cut-in fade, brief reflected light only. No masks, deformation, layer translations or title/shot changes; preserve concurrent HUD work.
 

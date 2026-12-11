@@ -13,7 +13,7 @@ export function salvoHero(t:number){const p=salvoProgress(t),surge=ease((t-32.70
 export function salvoTarget(i:number,t:number){
  const x=[-14,8,-5,18][i],y=[8,12,18,5][i],z=[37,45,57,51][i],hit=[32.14,32.39,32.65,32.92][i];
  const u=clamp((t-hit)/.25),drift=clamp((Math.min(t,hit)-RAID_CLOUD_ACCENT)/(SALVO_END-RAID_CLOUD_ACCENT)),evade=ease((Math.min(t,hit)-29.45)/1.9),side=i%2?1:-1;
- return {x:x+side*(drift*2+evade*5)+Math.sin(drift*4+i)*1.4,y:y+Math.sin(drift*3+i)*1.4+(i===0||i===3?-1:1)*evade*3,z:z+drift*7,hit,visible:t<hit+.13,roll:side*(.12+.63*evade)+u*side*1.9};
+ return {x:x+side*(drift*2+evade*5)+Math.sin(drift*4+i)*1.4,y:y+Math.sin(drift*3+i)*1.4+(i===0||i===3?-1:1)*evade*3,z:z+drift*7,hit,visible:t<hit+.19,roll:side*(.12+.63*evade)+u*side*1.9};
 }
 export function salvoCue(t:number){
  const active=t>=start&&t<SALVO_END,lock=Array.from({length:4},(_,i)=>ease((t-27.53-.055-i*.16)/.30));
@@ -24,6 +24,22 @@ export function salvoHatch(t:number){return ease((t-28.38)/.30)*(1-ease((t-29.85
 export function missileSpec(i:number){
  const wave=i<12?0:i<24?1:2,n=i-(wave===0?0:wave===1?12:24),side=i%2===0?-1:1,target=Math.floor(i/2)%4,launch=SALVO_FIRE+SALVO_WAVES[wave]+Math.floor(n/2)*.052+rand(i,4)*.012,hit=salvoTarget(target,SALVO_FIRE).hit-.045+rand(i,2)*.075;
  return {wave,side,target,launch,hit};
+}
+// The first incoming missile triggers contact; the authored target hit is the
+// main rupture. Keep missile endpoints and the music/camera timeline unchanged.
+const FIRST_CONTACTS=Array.from({length:SALVO_TARGETS},(_,j)=>Math.min(...Array.from({length:SALVO_COUNT},(_,i)=>missileSpec(i)).filter(m=>m.target===j).map(m=>m.hit)));
+export function salvoDestruction(j:number,t:number){
+ const target=salvoTarget(j,t),age=t-target.hit,u=Math.max(0,age),contactAge=t-FIRST_CONTACTS[j];
+ const contact=contactAge>=0?1-ease(contactAge/.095):0;
+ const fire=age>=0?(1-ease((age-.12)/.29)):0;
+ const smoke=age>=0?ease((age-.13)/.20)*(1-ease((age-.52)/.48)):0;
+ const sparks=age>=0?1-ease((age-.10)/.40):0;
+ const hull=age>=0?clamp(age/.19):0;
+ return {age,u,contact,fire,smoke,sparks,hull,visible:target.visible};
+}
+export function salvoHullPose(j:number,t:number){
+ const e=salvoTarget(j,t),q=salvoDestruction(j,t),u=q.u,side=j%2?1:-1;
+ return {...e,x:e.x+side*u*3,y:e.y-u*2-u*u*10,z:e.z+u*7,pitch:.85*q.hull,roll:e.roll+side*.6*q.hull,engine:q.age<0};
 }
 export function missilePosition(i:number,u:number){
  const m=missileSpec(i),h=salvoHero(m.launch),e=salvoTarget(m.target,m.hit),p=clamp(u),s=m.side,phase=rand(i,1)*Math.PI*2;
@@ -61,6 +77,27 @@ export function salvoCamera(t:number){
  if(t<SALVO_RETURN)return blend(enemy,pose(23,17,31,0,10,50,59,'impact'),(t-SALVO_IMPACT)/(SALVO_RETURN-SALVO_IMPACT),'impact');
  return blend(pose(-9,10,h.z-15,0,6,h.z+12,56,'surge'),ret,(t-SALVO_RETURN)/(SALVO_END-SALVO_RETURN),'surge');
 }
+// Colored, opaque-centered flame artwork rather than tinting a translucent
+// white cloud. Normal alpha remains bright when composited over the painted sky.
+function impactTexture(core:boolean){
+ const c=document.createElement('canvas');c.width=c.height=192;const ctx=c.getContext('2d')!;
+ const lobe=(x:number,y:number,r:number,hot:boolean)=>{
+  const g=ctx.createRadialGradient(x,y,0,x,y,r);
+  if(hot){g.addColorStop(0,'#fffef0');g.addColorStop(.22,'#fff2a3');g.addColorStop(.49,'#ffc34a');g.addColorStop(.73,'rgba(255,105,28,.9)');g.addColorStop(1,'rgba(207,51,12,0)');}
+  else{g.addColorStop(0,'#ffdd70');g.addColorStop(.38,'#ffad36');g.addColorStop(.70,'rgba(239,74,15,.92)');g.addColorStop(1,'rgba(140,39,10,0)');}
+  ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
+ };
+ if(core){
+  lobe(96,96,87,true);
+  ctx.fillStyle='#fff9d5';
+  for(let i=0;i<9;i++){const a=i*Math.PI*2/9+.13,r=52+rand(i,11)*34;ctx.beginPath();ctx.moveTo(96+Math.cos(a-.105)*13,96+Math.sin(a-.105)*13);ctx.lineTo(96+Math.cos(a)*r,96+Math.sin(a)*r);ctx.lineTo(96+Math.cos(a+.105)*13,96+Math.sin(a+.105)*13);ctx.fill();}
+  lobe(96,96,39,true);
+ }else{
+  for(let i=0;i<9;i++){const a=i*2.39996,r=21+rand(i,12)*36;lobe(96+Math.cos(a)*r,96+Math.sin(a)*r,28+rand(i,13)*24,false);}
+  lobe(92,91,53,true);lobe(112,74,31,true);
+ }
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;return tex;
+}
 const SAMPLES=32;
 function trailGeometry(){
  const g=new T.BufferGeometry(),uv=new Float32Array(SAMPLES*4),indices:number[]=[];
@@ -76,15 +113,22 @@ export class SalvoFX{
  private readonly blasts:T.Sprite[]=[];
  private readonly smoke:T.Sprite[]=[];
  private readonly flashes:T.Sprite[]=[];
+ private readonly contacts:T.Sprite[]=[];
+ private readonly cores:T.Sprite[]=[];
+ private readonly sparks=new T.InstancedMesh(new T.CylinderGeometry(0,.065,1,4),new T.MeshBasicMaterial({color:0xffcb66,toneMapped:false}),96);
  private readonly shards=new T.InstancedMesh(new T.BoxGeometry(.21,.12,.44),new T.MeshStandardMaterial({color:0x937a67,roughness:.56}),48);
  private readonly dummy=new T.Object3D();
  private readonly axis=V(0,1,0);
  constructor(scene:T.Scene,puff:T.Texture){
-  scene.add(this.root);this.root.add(this.bodies,this.flames,this.shards,...this.trails);this.root.visible=false;
-  this.bodies.frustumCulled=this.flames.frustumCulled=this.shards.frustumCulled=false;this.trails.forEach(m=>m.frustumCulled=false);
-  for(const m of [this.bodies,this.flames,this.shards])m.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  scene.add(this.root);this.root.add(this.bodies,this.flames,this.shards,this.sparks,...this.trails);this.root.visible=false;
+  this.bodies.frustumCulled=this.flames.frustumCulled=this.shards.frustumCulled=this.sparks.frustumCulled=false;this.trails.forEach(m=>m.frustumCulled=false);
+  for(const m of [this.bodies,this.flames,this.shards,this.sparks])m.instanceMatrix.setUsage(T.DynamicDrawUsage);
   const sprite=(color:number,add:boolean)=>{const s=new T.Sprite(new T.SpriteMaterial({map:puff,color,transparent:true,depthWrite:false,blending:add?T.AdditiveBlending:T.NormalBlending,toneMapped:!add}));this.root.add(s);return s;};
-  for(let i=0;i<12;i++){this.blasts.push(sprite(i%3===0?0xfff4c7:i%3===1?0xffb048:0xff6331,true));this.smoke.push(sprite(i%3===0?0x7d7373:0x514f55,false));}
+  const flameTex=impactTexture(false),coreTex=impactTexture(true);
+  const fireSprite=(tex:T.Texture,order:number)=>{const s=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false}));s.renderOrder=order;this.root.add(s);return s;};
+  for(let i=0;i<16;i++){this.blasts.push(fireSprite(flameTex,2));const smoke=sprite(i%4===0?0x9d7760:i%4===1?0x80736a:0x625b58,false);smoke.renderOrder=1;this.smoke.push(smoke);}
+  for(let j=0;j<4;j++){this.contacts.push(fireSprite(coreTex,4));this.cores.push(fireSprite(coreTex,3));}
+  for(let i=0;i<48;i++)this.shards.setColorAt(i,new T.Color(i%4===0?0xb6b9b7:i%4===1?0x8d4e36:0x555e66));
   for(let i=0;i<6;i++)this.flashes.push(sprite(0xffe2a4,true));
  }
  update(t:number,camera:T.Camera,active:boolean){
@@ -103,12 +147,41 @@ export class SalvoFX{
    }attr.needsUpdate=opacity.needsUpdate=true;
   }
   this.bodies.instanceMatrix.needsUpdate=this.flames.instanceMatrix.needsUpdate=true;
-  let hits=0;for(let j=0;j<4;j++){
-   const target=salvoTarget(j,t),age=t-target.hit,u=Math.max(0,age);if(age>=0)hits++;
-   for(let k=0;k<3;k++){const i=j*3+k,b=this.blasts[i],s=this.smoke[i],a=u-k*.033,alpha=age>=k*.033?1-ease(a/(.18+k*.1)):0;b.visible=alpha>.001;b.position.set(target.x+(k-1)*u*2,target.y+u*2,target.z);b.scale.setScalar(2+k*1.8+u*13);b.material.opacity=alpha*[1,.7,.45][k];const f=ease(a/.14)*(1-ease((a-.32)/.55));s.visible=f>0;s.position.set(target.x+(k-1)*u*5,target.y+u*(3+k),target.z-u*2);s.scale.set(3+u*7,2+u*5,1);s.material.opacity=f*.64;}
-   for(let k=0;k<12;k++){const i=j*12+k,a=rand(i,1)*Math.PI*2;d.position.set(target.x+Math.cos(a)*u*15,target.y+Math.sin(a)*u*11-u*u*5,target.z+(rand(i,4)-.5)*u*20);d.rotation.set(u*12+i,u*5,i+u*9);d.scale.setScalar(age>=0&&age<.65?1-ease((u-.34)/.31):0);d.updateMatrix();this.shards.setMatrixAt(i,d.matrix);}
+  let hits=0;
+  for(let j=0;j<4;j++){
+   const target=salvoTarget(j,t),q=salvoDestruction(j,t),u=q.u,side=j%2?1:-1;if(q.age>=0)hits++;
+   const core=this.cores[j],contact=this.contacts[j];
+   contact.visible=q.contact>.001;contact.material.opacity=q.contact;contact.position.set(target.x,target.y,target.z);contact.scale.setScalar(2.7+2.6*(1-q.contact));
+   const flash=q.age>=0?1-ease((u-.035)/.14):0;
+   core.visible=flash>.001;core.material.opacity=flash;core.position.set(target.x+side*u*1.5,target.y,target.z+u*4);core.scale.setScalar(4.5+u*20);
+   // Four irregular expanding fire pockets, then a cooler swept wake.
+   for(let k=0;k<4;k++){
+    const i=j*4+k,b=this.blasts[i],s=this.smoke[i],a=u-k*.037,age=q.age-k*.037;
+    const alpha=age>=0?(.96-.12*k)*(1-ease((a-.12)/.27)):0;
+    const v=Math.max(0,a),angle=rand(i,6)*Math.PI*2;
+    b.visible=alpha>.001;b.material.opacity=alpha;b.material.rotation=angle;
+    b.position.set(target.x+Math.cos(angle)*(k*.55+v*7)+side*v*2,target.y+Math.sin(angle)*(k*.42+v*5),target.z+v*6+(k-1.5)*.48);
+    b.scale.setScalar(3.9+rand(i,8)*1.8+v*11);
+    const f=age>=0?ease((a-.13)/.20)*(1-ease((a-.49)/.44)):0;
+    s.visible=f>.001;s.position.set(target.x+side*v*3+Math.cos(angle)*v*6,target.y+v*(2+k*.5)+Math.sin(angle)*v*3,target.z+v*9-k*.75);
+    s.scale.set(3.0+v*8,2.7+v*5,1);s.material.opacity=f*.67;s.material.rotation=angle+v*.4;
+   }
+   // Large panel/wing-like pieces tumble on ballistic paths, retaining forward momentum.
+   for(let k=0;k<12;k++){
+    const i=j*12+k,a=rand(i,1)*Math.PI*2,speed=8+rand(i,2)*12,fade=q.age>=0&&u<.86?1-ease((u-.48)/.38):0;
+    d.position.set(target.x+Math.cos(a)*(.4+u*speed)+side*u*2,target.y+Math.sin(a)*(.3+u*speed*.7)-u*u*8,target.z+u*(5+(rand(i,4)-.5)*19));
+    d.rotation.set(u*(6+rand(i,5)*12)+i,u*7,i+u*9);
+    const large=k<4?3.8+rand(i,7)*1.5:1+rand(i,7)*1.4;
+    d.scale.set(large*fade,large*fade*.65,large*fade*(k<4?1.4:1));d.updateMatrix();this.shards.setMatrixAt(i,d.matrix);
+   }
+   // Radiating hot metal streaks are real depth-tested geometry, not white smoke.
+   for(let k=0;k<24;k++){
+    const i=j*24+k,a=rand(i,3)*Math.PI*2,v=V(Math.cos(a),Math.sin(a)*.78,(rand(i,5)-.45)*1.2).normalize(),speed=12+rand(i,9)*22,age=q.age-(k%3)*.018,h=Math.max(0,age),fade=age>=0?1-ease((h-.10)/.36):0;
+    d.position.set(target.x+v.x*(.7+h*speed),target.y+v.y*(.7+h*speed)-h*h*6,target.z+v.z*(.7+h*speed)+h*5);
+    d.quaternion.setFromUnitVectors(this.axis,v);d.scale.set(fade*(.6+rand(i,7)),fade*(.45+rand(i,8)*1.1),fade);d.updateMatrix();this.sparks.setMatrixAt(i,d.matrix);
+   }
   }
-  this.shards.instanceMatrix.needsUpdate=true;
+  this.shards.instanceMatrix.needsUpdate=this.sparks.instanceMatrix.needsUpdate=true;
   for(let i=0;i<6;i++){const wave=Math.floor(i/2),side=i%2?-1:1,age=t-(SALVO_FIRE+SALVO_WAVES[wave]),s=this.flashes[i],h=salvoHero(t);s.visible=age>=0&&age<.13;s.position.set(side*1.17,h.y+.74,h.z+.09);s.scale.setScalar(1.2+Math.max(0,age)*8);s.material.opacity=1-ease(age/.13);}
   return {missiles,trails,hits};
  }

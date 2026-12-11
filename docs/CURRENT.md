@@ -1,8 +1,8 @@
-# Current handoff — v0.5.58
+# Current handoff — v0.5.59
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Opening — active production
-Locked P2.24 aerial choreography/timing and P2.28 left physical MFD (producer accepts left; right rigid downward press rejected). P2.28 v0.5.56 Pages/exact Take 1 verified, 48 OP tests/349 pass/3 historical failures. P2.29 replaces right only with new independently painted matched complete side-press cels, thumb into red SIDE switch socket, stable grip/anatomy; source candidate art/op/sortie/release-key-poses-p2.29.png, build derivatives release-ready.webp and release-pressed.webp. Frame switch at existing 28.805 salvo cue, hold through fade, local flash, no warp/cutouts/part movement. Preserve first-six paintings, accepted MFD implementation, 34.745 lyric, provisional Title and all shot times. CI/Pages/browser and producer visual review pending. Later Title beat/portraits.
+Producer accepts P2.29 right independently painted side-press cels; both inserts now locked. v0.5.58 Build/Pages succeeded; opening browser review 22 pass/4 failures. P2.30 v0.5.59 changes aerial impact only: first-contact flash, opaque warm fireball, secondary pockets, short forward-tumbling wreck with engine off, larger panel fragments, pooled sparks and delayed smoke. All camera/music/trajectory cues unchanged, including 34.745 lyric, provisional Title and exact Take 1. Added deterministic phase/pose tests. CI/Pages and producer device review pending. Next Title beat/portraits.
 
 ## HUD / source art
 C-Lite P9: producer confirms P8 iPhone clipping fix (14/14 HUD browser passes); requests remove duplicate upper-left HP and form text. World hero health remains unchanged and authoritative. Live card now permanent enlarged mech portrait, prominent level and full-width bounded EXP with real fraction/MAX; preserve upgrade/build actions, footprint width, other HUD, Playground and isolated Studio. Update responsive bounds regressions and check actual overhead HP. CI/Pages and phone visual review pending.
