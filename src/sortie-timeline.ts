@@ -22,11 +22,9 @@ export function launchMotion(progress:number){const p=clamp(progress),accel=ease
 // sky plate, engine anchors and optical FX. No redraw/morph of the airframe.
 export type LaunchPose={x:number;y:number;width:number;thrust:number;travel:number;exit:number;gear:number;shake:number};
 export function layeredLaunchPose(progress:number):LaunchPose{
- const p=clamp(Number.isFinite(progress)?progress:0);
- const travel=Math.pow(clamp((p-.16)/.64),2.25);
- const exit=ease((p-.70)/.20);
- return {x:218+251*travel-39*exit,y:208-38*travel-63*exit,width:400*(1-.79*travel)-20*exit,
- thrust:.10+.90*ease((p-.04)/.32),travel,exit,gear:1-ease((p-.58)/.16),
- shake:Math.sin(Math.PI*clamp((p-.21)/.58))*.8};
+ const p=clamp(Number.isFinite(progress)?progress:0),travel=Math.pow(clamp((p-.16)/.64),2.25),exit=ease((p-.70)/.20);
+ const portalX=501-181*ease(travel);
+ return {x:218+(portalX-218)*travel+65*exit,y:225+24*travel-124*exit,width:400*(1-.76*travel)-15*exit,
+ thrust:.10+.90*ease((p-.04)/.32),travel,exit,gear:1-ease((p-.61)/.15),shake:Math.sin(Math.PI*clamp((p-.21)/.58))*.8};
 }
 export function sortieAudioOffset(duration:number){if(!Number.isFinite(duration))return null;return Math.abs(duration-104.712)<3||Math.abs(duration-SORTIE_END)<.25&&duration>=SORTIE_END-.06?0:null;}

@@ -1,7 +1,9 @@
-# Current handoff — v0.5.10
+# Current handoff — v0.5.11
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
+Sortie P1 benchmark: producer approved final-quality launch sample before returning to frame zero. New independent hand-painted tunnel with alpha aperture, continuous camera push through opening, 1280×720 compositing, registered engine cores/tapered exhaust, local background heat refraction, reflected blue floor light, vapor, gear and wing condensation. Existing sky plate retained (low resolution); other shots and battle unchanged. Local six-pose Chromium render reviewed before final tweaks. CI/Pages and producer phone motion acceptance pending. Next P2: official fortress / bay / tunnel / hand assets from 0s after P1 review.
+
 Sortie layer-first: producer approves separating aircraft, tunnel and exhaust instead of increasing full-frame art. Launch now renders a single alpha aircraft sprite with continuous perspective travel, separate projected tunnel/guide lamps/rails, sky plate, gear, nozzle-anchored thrust and speed accents. Prior atlas retained. Independent painted tunnel generation failed (reference boards), procedural tunnel is first-pass and awaits visual approval. Other shots/beat anchors/game unchanged. Build/Pages/browser checks pending.
 
 Sortie launch polish: producer accepts opening storyboard. Replace four active launch poses with nine consistent green-light key poses, uneven exposure sheet, continuous edge streaks and restrained camera vibration. Preserve 12.676–16.073s beat anchors and other shots. Document limited-animation approach in opening.md. Existing game/HUD unchanged; build/Pages/browser checks and producer motion acceptance pending.

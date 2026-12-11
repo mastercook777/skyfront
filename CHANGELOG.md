@@ -1,3 +1,6 @@
+## v0.5.11 — Sortie P1 quality benchmark
+- Independent painted launch tunnel and true aperture mask, 1280×720 layer compositor, nozzle-registered core/plume, local thermal refraction, blue reflections, vapor, gear and open-air condensation. Preserve musical anchors, earlier shots, and game logic. Existing lower-resolution sky remains pending visual review.
+
 ## v0.5.10 — Sortie layered launch
 - Replace full-frame swaps with continuous registered aircraft, projected tunnel, painted sky and independent nozzle/gear/speed FX. Preserve 12.676–16.073s cut and old atlas for reference; no battle changes. First-pass tunnel art awaits approval.
 
