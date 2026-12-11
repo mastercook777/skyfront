@@ -28,14 +28,14 @@ export function missileSpec(i:number){
 // The first incoming missile triggers contact; the authored target hit is the
 // main rupture. Keep missile endpoints and the music/camera timeline unchanged.
 const FIRST_CONTACTS=Array.from({length:SALVO_TARGETS},(_,j)=>Math.min(...Array.from({length:SALVO_COUNT},(_,i)=>missileSpec(i)).filter(m=>m.target===j).map(m=>m.hit)));
+function impactEnvelope(age:number){
+ return {fire:age>=0?1-ease((age-.12)/.29):0,smoke:age>=0?ease((age-.13)/.20)*(1-ease((age-.52)/.48)):0,sparks:age>=0?1-ease((age-.10)/.40):0};
+}
 export function salvoDestruction(j:number,t:number){
  const target=salvoTarget(j,t),age=t-target.hit,u=Math.max(0,age),contactAge=t-FIRST_CONTACTS[j];
  const contact=contactAge>=0?1-ease(contactAge/.095):0;
- const fire=age>=0?(1-ease((age-.12)/.29)):0;
- const smoke=age>=0?ease((age-.13)/.20)*(1-ease((age-.52)/.48)):0;
- const sparks=age>=0?1-ease((age-.10)/.40):0;
  const hull=age>=0?clamp(age/.19):0;
- return {age,u,contact,fire,smoke,sparks,hull,visible:target.visible};
+ return {age,u,contact,...impactEnvelope(age),hull,visible:target.visible};
 }
 export function salvoHullPose(j:number,t:number){
  const e=salvoTarget(j,t),q=salvoDestruction(j,t),u=q.u,side=j%2?1:-1;
@@ -157,12 +157,12 @@ export class SalvoFX{
    // Four irregular expanding fire pockets, then a cooler swept wake.
    for(let k=0;k<4;k++){
     const i=j*4+k,b=this.blasts[i],s=this.smoke[i],a=u-k*.037,age=q.age-k*.037;
-    const alpha=age>=0?(.96-.12*k)*(1-ease((a-.12)/.27)):0;
+    const envelope=impactEnvelope(age),alpha=(.96-.12*k)*envelope.fire;
     const v=Math.max(0,a),angle=rand(i,6)*Math.PI*2;
     b.visible=alpha>.001;b.material.opacity=alpha;b.material.rotation=angle;
     b.position.set(target.x+Math.cos(angle)*(k*.55+v*7)+side*v*2,target.y+Math.sin(angle)*(k*.42+v*5),target.z+v*6+(k-1.5)*.48);
     b.scale.setScalar(3.9+rand(i,8)*1.8+v*11);
-    const f=age>=0?ease((a-.13)/.20)*(1-ease((a-.49)/.44)):0;
+    const f=envelope.smoke;
     s.visible=f>.001;s.position.set(target.x+side*v*3+Math.cos(angle)*v*6,target.y+v*(2+k*.5)+Math.sin(angle)*v*3,target.z+v*9-k*.75);
     s.scale.set(3.0+v*8,2.7+v*5,1);s.material.opacity=f*.67;s.material.rotation=angle+v*.4;
    }
@@ -176,7 +176,7 @@ export class SalvoFX{
    }
    // Radiating hot metal streaks are real depth-tested geometry, not white smoke.
    for(let k=0;k<24;k++){
-    const i=j*24+k,a=rand(i,3)*Math.PI*2,v=V(Math.cos(a),Math.sin(a)*.78,(rand(i,5)-.45)*1.2).normalize(),speed=12+rand(i,9)*22,age=q.age-(k%3)*.018,h=Math.max(0,age),fade=age>=0?1-ease((h-.10)/.36):0;
+    const i=j*24+k,a=rand(i,3)*Math.PI*2,v=V(Math.cos(a),Math.sin(a)*.78,(rand(i,5)-.45)*1.2).normalize(),speed=12+rand(i,9)*22,age=q.age-(k%3)*.018,h=Math.max(0,age),fade=impactEnvelope(age).sparks;
     d.position.set(target.x+v.x*(.7+h*speed),target.y+v.y*(.7+h*speed)-h*h*6,target.z+v.z*(.7+h*speed)+h*5);
     d.quaternion.setFromUnitVectors(this.axis,v);d.scale.set(fade*(.6+rand(i,7)),fade*(.45+rand(i,8)*1.1),fade);d.updateMatrix();this.sparks.setMatrixAt(i,d.matrix);
    }
