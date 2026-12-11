@@ -23,3 +23,5 @@ P2.26 candidate cut-ins: reuse public/op/sortie/throttle-console.webp and thrott
 P2.27 supersedes P2.26 local cutout motion: intact grip inverse raster warp, near-frontal FCS display; same approved source bytes. Reference https://gundam-official.com/seed/seed/story/detail.php?id=33 only for multi-lock visual hierarchy, no external pixels imported. Candidate pending producer review.
 
 P2.28 supersedes P2.27 pixel warp and flat display: original painted console housing with projected emissive glass; full glove and red control cap are separate cached runtime rigid layers, with underpainted hidden mechanical surfaces. Original source bytes unchanged; no new approved master. Candidate pending visual review.
+
+P2.29 candidate: `art/op/sortie/release-key-poses-p2.29.png` (2172×724, original generated two-cel sheet, blob c75e407b89586f7af861589155fe68eced21dc34). Left ready, right side key depressed inward by thumb. `scripts/build-sortie-art.mjs` produces two 720×480 WebP runtime derivatives, no hand/button segmentation or warp. Producer approves P2.28 left physical MFD; preserve it. Right candidate awaits visual approval, never promote to live HUD.

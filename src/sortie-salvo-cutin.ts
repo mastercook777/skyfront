@@ -1,4 +1,4 @@
-import {salvoCue,salvoTarget} from './sortie-salvo';
+import {salvoCue,salvoTarget,SALVO_FIRE} from './sortie-salvo';
 import {clamp,ease} from './sortie-timeline';
 type Pt=[number,number];
 const W=340,H=208;
@@ -86,58 +86,28 @@ function fireControl(c:CanvasRenderingContext2D,t:number,consoleArt:HTMLImageEle
  c.save();c.globalCompositeOperation='screen';poly(c,[[34,4],[169,39],[165,56],[32,22]],hot?'#dca56a':'#91c3b4');c.restore();
  c.restore();
 }
-// Complete glove silhouette (all connected fingers, palm and cuff). This
-// mask follows the existing exterior contour; never divide the thumb.
-function handOutline(c:CanvasRenderingContext2D){
- c.beginPath();c.moveTo(57,194);c.bezierCurveTo(64,161,75,130,106,106);c.lineTo(141,79);c.bezierCurveTo(159,70,186,49,229,34);c.bezierCurveTo(264,18,283,39,315,48);c.lineTo(346,64);c.bezierCurveTo(384,64,398,49,429,62);c.lineTo(485,85);c.bezierCurveTo(519,63,548,44,581,37);c.lineTo(642,24);c.lineTo(695,18);c.lineTo(695,365);c.bezierCurveTo(642,369,583,364,535,346);c.lineTo(515,334);c.bezierCurveTo(491,351,475,372,441,382);c.bezierCurveTo(392,385,349,375,313,374);c.bezierCurveTo(260,386,219,384,181,368);c.lineTo(184,339);c.bezierCurveTo(193,346,212,351,228,343);c.bezierCurveTo(201,351,189,334,195,310);c.bezierCurveTo(204,286,221,267,222,252);c.bezierCurveTo(219,234,201,211,180,195);c.bezierCurveTo(159,184,131,179,107,182);c.bezierCurveTo(88,183,70,188,57,194);c.closePath();
+// Two complete, independently painted animation cels. The red switch is
+// on the SIDE of the grip and the thumb presses INTO the recess. No
+// cropping out fingers, masking the switch, warping, or moving parts.
+export function releasePaintPose(t:number){
+ const q=salvoCue(t),fire=t>=SALVO_FIRE,age=t-SALVO_FIRE;
+ return {frame:fire?'pressed':'ready',visible:q.right>.001,flash:fire?1-ease(age/.19):0} as const;
 }
-// Only the rigid red control cap is separated from the stationary shaft.
-// Its painted edge geometry is never rescaled or warped.
-const CAP:Pt[]=[[97,184],[141,185],[159,195],[174,226],[185,266],[177,337],[131,341],[135,267],[119,220]];
-type GripLayers={base:HTMLCanvasElement;hand:HTMLCanvasElement;cap:HTMLCanvasElement};
-const grips=new WeakMap<HTMLImageElement,GripLayers>();
-function layer(){const c=document.createElement('canvas');c.width=695;c.height=504;return c;}
-function gripLayers(grip:HTMLImageElement){
- let cached=grips.get(grip);if(cached)return cached;
- const base=layer(),hand=layer(),cap=layer(),b=base.getContext('2d')!,h=hand.getContext('2d')!,k=cap.getContext('2d')!;
- h.save();handOutline(h);h.clip();h.drawImage(grip,0,0,695,504);h.restore();
- k.save();outline(k,CAP);k.clip();k.drawImage(grip,0,0,695,504);k.restore();
- b.drawImage(grip,0,0,695,504);
- // Remove the moving assemblies once. Underpaint the small area that can
- // be uncovered by their short travel using matching dark cockpit/shaft colors.
- b.save();b.globalCompositeOperation='destination-out';handOutline(b);b.fill();outline(b,CAP);b.fill();b.restore();
- cached={base,hand,cap};grips.set(grip,cached);return cached;
+function releaseControl(c:CanvasRenderingContext2D,t:number,ready:HTMLImageElement,pressed:HTMLImageElement){
+ const m=releasePaintPose(t),art=m.frame==='pressed'?pressed:ready;
+ // Same 3:2 camera framing on both full cels. Tiny vertical crop only;
+ // the drawing never changes aspect or deforms. Hold the pressed cel
+ // until the cut-in exits; no distracting double exposure/crossfade.
+ const w=343,h=220,iw=art.naturalWidth,ih=art.naturalHeight;
+ const scale=Math.max(w/iw,h/ih),dw=iw*scale,dh=ih*scale;
+ c.drawImage(art,(w-dw)/2,(h-dh)/2,dw,dh);
+ if(m.flash>0){
+  glow(c,166,72,70,'255,173,90',m.flash*.32);
+  glow(c,205,91,107,'255,198,132',m.flash*.12);
+ }
 }
-export function rigidReleasePose(p:number){
- const q=clamp(p);return {handX:-1.8*q,handY:2.8*q,handAngle:-.006*q,capX:-1.8*q,capY:7*q};
-}
-export function rigidPoint(x:number,y:number,dx:number,dy:number,angle:number,pivotX=0,pivotY=0){
- const a=x-pivotX,b=y-pivotY,cs=Math.cos(angle),sn=Math.sin(angle);return {x:pivotX+dx+a*cs-b*sn,y:pivotY+dy+a*sn+b*cs};
-}
-function releaseControl(c:CanvasRenderingContext2D,t:number,consoleArt:HTMLImageElement,grip:HTMLImageElement){
- const q=salvoCue(t),hot=q.fire,m=rigidReleasePose(q.press),parts=gripLayers(grip);
- c.save();c.filter='blur(3px) brightness(.62) saturate(.83)';c.drawImage(consoleArt,-45,-95,390,460);c.restore();
- c.save();c.translate(-8,-2);c.scale(.64,.64);
- // Underpaint is limited to the vacated edges, not an artificial hand or
- // a duplicate button. Draw the original stationary plate on top of it.
- c.save();handOutline(c);c.clip();c.fillStyle='#222331';c.fillRect(0,0,695,504);poly(c,[[90,195],[174,193],[229,254],[194,382],[160,504],[46,504]],'#171c28');c.restore();
- c.save();outline(c,CAP);c.clip();c.fillStyle='#321e24';c.fillRect(86,176,108,176);c.restore();
- if(q.press<=.0001)c.drawImage(grip,0,0);else{
- c.drawImage(parts.base,0,0);
- // Rigid cap slides into its socket; fixed shaft does not move.
- c.save();c.translate(m.capX,m.capY);c.drawImage(parts.cap,0,0);c.restore();
- // Entire hand rotates a fraction about the cuff, with all anatomy intact.
- c.save();c.translate(530+m.handX,222+m.handY);c.rotate(m.handAngle);c.translate(-530,-222);c.drawImage(parts.hand,0,0);c.restore();}
- if(hot){glow(c,145+m.capX,245+m.capY,95,'255,159,67',.28);glow(c,202+m.handX,246+m.handY,125,'255,190,112',.12);}
- else glow(c,145,245,74,'142,183,218',.10);
- c.restore();
- // Tiny optical confirmation strip, not a full-size interface laid over art.
- const fade=c.createLinearGradient(0,174,0,220);fade.addColorStop(0,'rgba(6,13,22,0)');fade.addColorStop(1,'rgba(6,13,22,.78)');c.fillStyle=fade;c.fillRect(0,174,343,46);
- c.font='600 10px monospace';c.fillStyle='#b7c5d0';c.fillText('WEAPON RELEASE',16,190);
- c.font='bold 16px monospace';c.fillStyle=hot?'#ffdfa1':'#c5d9e0';c.shadowColor=hot?'#ffaa56':'#8db7cb';c.shadowBlur=hot?5:1;c.fillText(hot?'FIRE':'ARMED',16,208);c.shadowBlur=0;
-}
-export function drawSalvoCutins(c:CanvasRenderingContext2D,t:number,consoleArt:HTMLImageElement,gripArt:HTMLImageElement){
+export function drawSalvoCutins(c:CanvasRenderingContext2D,t:number,consoleArt:HTMLImageElement,releaseReady:HTMLImageElement,releasePressed:HTMLImageElement){
  const q=salvoCue(t);if(!q.active)return;
  panel(c,38,70,W,H,q.left,-1,()=>fireControl(c,t,consoleArt));
- panel(c,899,426,343,220,q.right,1,()=>releaseControl(c,t,consoleArt,gripArt));
+ panel(c,899,426,343,220,q.right,1,()=>releaseControl(c,t,releaseReady,releasePressed));
 }

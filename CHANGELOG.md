@@ -1,3 +1,6 @@
+## v0.5.58 — Sortie P2.29 independent painted side-press cels
+- Lock producer-approved P2.28 left physical MFD pixel/render implementation. Replace rejected right rigid downward press with newly generated matched anime ready/pressed complete cels: thumb presses red SIDE switch into its recess, stick fixed. Exact source sheet retained under art/op, derived paired WebP crops at build/dev. Switch once at existing 28.805 salvo cue, hold through cut-in fade, brief reflected light only. No masks, deformation, layer translations or title/shot changes; preserve concurrent HUD work.
+
 ## v0.5.56 — Sortie P2.28 practical MFD / rigid release
 
 ## v0.5.57 — C-Lite logistics and Playground polish
