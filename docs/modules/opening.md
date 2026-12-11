@@ -62,3 +62,7 @@ Producer accepts P3.2 direction and authorizes Operator costume change in pilot 
 
 ## P3.4 coordinated flight and cast refinements
 Producer reports cut-in still looks old and requests more natural hair plus a coordinated right bank on title transition. Keep approved original cut-in face/registration; repaint the visible body panels, preserve navy collar, headset and gold trim. Existing P3.3 title cast retained; nine offline alpha-correct local hair deformation cels per character with registered independent eyelids, 24Hz playback, reduced-motion neutral pose. No whole-face or torso deformation. Title-only aircraft travel toward screen-right (-X), climb, bank and nose-up with staggered lead/wingman cues; independent cruise resumes, camera and callback handoff preserved. No source promotion or other OP changes. Producer visual acceptance remains required.
+
+
+## P3.5 hair correction
+Producer accepts P3.4 formation and cut-in; lock both. Rejects moving crown as unnatural. Supersede P3.4 full-head hair atlases: both crowns, hair roots, headset and face fixed, male short hair static. Female loose lock below jaw only, tip bend from fixed root, 5 source pixels maximum, small lossless patch atlas; no idle whole-portrait translation. Keep registered blinks. Browser regression compares identical crown pixels across exposures. Art, menu, music, shot timing and gameplay unchanged. Producer visual review required.

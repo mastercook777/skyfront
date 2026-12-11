@@ -1,3 +1,6 @@
+## v0.5.67 — Sortie P3.5 anchored cast
+- Lock accepted P3.4 flight and cut-in. Remove crown motion and whole-portrait idle translation; preserve blink cels, static pilot hair and tiny root-anchored Operator free-lock patch below jaw. Lossless assets and crown pixel regression; no other OP/menu/game changes.
+
 ## v0.5.66 — Sortie P3.4 coordinated title climb and cast polish
 - Title-only real aircraft right bank, staggered climb, slight extra logo clearance; retain callback and ongoing independent corrections. Correct visible rose cut-in body panels against original OP art; cache nine hair-only cels per character, independent eyelid overlays and 24Hz updates. Preserve OP cues, current logo/menu and gameplay.
 

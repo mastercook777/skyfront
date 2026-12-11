@@ -34,7 +34,8 @@ console.log('Sortie: generated isolated Title candidate assets');
   const cel=await sharp(castSource).extract({left:i*887,top:0,width:887,height:887}).png().toBuffer();
   const closed=await sharp(cel).composite([{input:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="887" height="887">'+eyelids[i]+'</svg>')}]).png().toBuffer();
   for(const [suffix,art] of [['open',cel],['closed',closed]])await sharp(art).resize(720,720).webp({quality:94,alphaQuality:100}).toFile(titleOut+'/'+name+'-p3.3-'+suffix+'.webp');
-  await buildHairAtlas(cel,i,titleOut+'/'+name+'-hair-p3.4.webp');
+  for(const [suffix,art] of [['open',cel],['closed',closed]])await sharp(art).resize(600,600).webp({lossless:true}).toFile(titleOut+'/'+name+'-p3.5-'+suffix+'.webp');
+  if(i===1)await buildHairAtlas(cel,titleOut+'/operator-lock-p3.5.webp');
  }
  // Preserve the accepted operator cut-in registration, exact face and bridge
  // lighting; only repaint the visible cream uniform panels to dusty rose.
@@ -52,4 +53,4 @@ console.log('Sortie: generated isolated Title candidate assets');
   for(let c=0;c<3;c++)original.data[o+c]=Math.round(original.data[o+c]*(1-weight)+target[c]*weight);
  }
  await sharp(original.data,{raw:{width:ow,height:oh,channels:3}}).webp({lossless:true}).toFile(out+'/operator-rose-p3.4.webp');
- console.log('Sortie P3.4: cached local hair cels, registered blink patches and corrected rose body panels');
+ console.log('Sortie P3.5: fixed crown, isolated Operator free-lock atlas, registered blink cels, locked rose cut-in');

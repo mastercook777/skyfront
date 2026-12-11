@@ -31,3 +31,6 @@ P3.1 Title review candidates: `art/op/candidates/skyfront-p3.1.svg` (hand-author
 P3.3 candidate: `art/op/candidates/title-cast-p3.3.png` (1774×887 transparent original, blob 7b703c67f71d213e7e406d9f9acdbab65ac0a998; two separate non-overlapping production cels). Original OP male/female references unchanged. Build generates individual 720px open/closed cels, local registered eyelid artwork only; lossless `op/sortie/operator-rose-p3.3.webp` is a costume-only derivative of existing operator.jpg for formal cut-in, not a new master. Producer review required before approved asset intake.
 
 P3.4 candidate derivatives: `op/sortie/operator-rose-p3.4.webp` corrects visible body-panel mask using original operator.jpg; original face and shot registration retained. `op/title/{pilot,operator}-hair-p3.4.webp` are generated nine-cel atlases from P3.3 source, tapered local hair deformation and alpha-correct interpolation, separate from original masters. No new approved art intake.
+
+
+P3.5 retires P3.4 full-head hair atlases from runtime after producer rejects crown motion. Existing master unchanged. Lossless 600px registered open/closed cels and small Operator free-lock patch only; pilot hair fixed. P3.4 rose cut-in accepted and preserved.

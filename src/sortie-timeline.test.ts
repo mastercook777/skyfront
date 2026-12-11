@@ -111,3 +111,5 @@ describe('P3.3 living title',()=>{
 });
 
 describe('P3.4 coordinated title climb',()=>{it('banks right before settling, leads the wingmen, and preserves the previous shot boundary',()=>{const a=titleFlightMotion(TITLE_ANCHOR+.95,0),b=titleFlightMotion(TITLE_ANCHOR+.95,2);expect(a.roll).toBeGreaterThan(.22);expect(a.roll).toBeGreaterThan(b.roll);expect(a.x).toBeLessThan(b.x);expect(a.pitch).toBeLessThan(-.07);expect(a.y).toBeGreaterThan(0);const end=titleFlightMotion(TITLE_ANCHOR+2.2,0);expect(end.x).toBeLessThan(-1.5);expect(end.y).toBeGreaterThan(.4);expect(flightComposition('callback',1)).toEqual(flightComposition('title',0));});});
+
+describe('P3.5 anchored cast',()=>{it('never moves short pilot hair and retains independent limited Operator lock motion',()=>{for(let i=0;i<200;i++){const t=TITLE_ANCHOR+i*.1;expect(titleCastPose(t,0).hair).toBe(0);expect(Math.abs(titleCastPose(t,1).hair)).toBeLessThanOrEqual(1);}expect(titleCastPose(TITLE_ANCHOR+2,1).hair).not.toBe(titleCastPose(TITLE_ANCHOR+3,1).hair);});});
