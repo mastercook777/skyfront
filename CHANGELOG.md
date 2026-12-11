@@ -1,3 +1,6 @@
+## v0.5.9 — Sortie launch animation
+- Nine illustrated launch poses with uneven timing, continuous edge speed streaks and restrained catapult camera vibration. Preserve beat anchors and all earlier shots; no game logic changes.
+
 ## v0.5.8 — Independent HUD Assets
 - Replace page-derived icon crops with separately generated alpha unit and action sheets. Eight units normalized to 128px, corrected twin-barrel HTK and six-wheel gun/radar AA; 3 approved illustrated action icons (missile, transformation, active skill), retain matched up/down crate vectors for load/drop instead of confusing medical supply art. Tight alpha bounds, independent WebP atlases and explicit size/alpha browser checks. Enlarged effective action art, framed smaller gear; preserve centered deck, input targets, PC labels and separate Sortie work. No simulation changes. Physical-device approval pending.
 

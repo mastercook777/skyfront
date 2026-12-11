@@ -13,5 +13,9 @@ export function sortieShot(time:number){const t=Math.min(SORTIE_END,Math.max(0,N
 export const clamp=(p:number)=>Math.min(1,Math.max(0,p));
 export const ease=(p:number)=>{const x=clamp(p);return x*x*(3-2*x);};
 export function lampLevel(index:number,progress:number){return ease((progress-index*.073)/.11);}
-export function launchFrame(progress:number){const p=clamp(progress);return p<.23?2:p<.43?3:p<.68?4:5;}
+// Exposure sheet: deliberately uneven holds, not nine equally spaced storyboard cuts.
+// 0–2 ignition, 3–6 acceleration and exit, 7–8 airborne release.
+export const LAUNCH_EXPOSURES=[0,.085,.17,.29,.43,.55,.66,.79,.90] as const;
+export function launchFrame(progress:number){const p=clamp(Number.isFinite(progress)?progress:0);let i=0;for(let j=1;j<LAUNCH_EXPOSURES.length;j++)if(p>=LAUNCH_EXPOSURES[j])i=j;return i;}
+export function launchMotion(progress:number){const p=clamp(progress),accel=ease((p-.18)/.35)*(1-ease((p-.68)/.24));return {zoom:1.035+.025*ease(p/.66)+.025*ease((p-.79)/.21),shake:accel*.003,streak:accel*.44,flash:.46*Math.max(0,1-Math.abs(p-.79)/.045)};}
 export function sortieAudioOffset(duration:number){if(!Number.isFinite(duration))return null;return Math.abs(duration-104.712)<3||Math.abs(duration-SORTIE_END)<.25&&duration>=SORTIE_END-.06?0:null;}
