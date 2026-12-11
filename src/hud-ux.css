@@ -1,0 +1,139 @@
+/* P7: scale-aware production UI. Studio defines visual grammar, not mandatory ornament.
+   Match fan geometry is intentionally untouched. */
+#game #heroHud .cl-hero>.cl-slashes,#game #armyHud .cl-economy>.cl-slashes{display:none}
+#game #heroHud .cl-hero{clip-path:polygon(6px 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%,0 6px)}
+#game #heroHud .cl-hero::before,#game #armyHud .cl-economy::before{inset:1px;clip-path:inherit}
+#game #heroHud .cl-hero::after,#game #armyHud .cl-economy::after{display:none}
+#game #heroHud .cl-hero-data{gap:4px}
+#game #heroHud .cl-hero-head{border-bottom:0;flex-wrap:wrap;gap:2px}
+#game #heroHud .cl-hero-row{grid-template-columns:21px minmax(0,1fr);align-items:center}
+#game #heroHud .cl-hero-row>span:not(.cl-meter){font-size:10px;grid-row:1}
+#game #heroHud .cl-hero-row b{font-size:12px;line-height:1}
+#game #heroHud .cl-hero-row .cl-meter{grid-column:1/-1;height:6px}
+#game #heroHud .cl-portrait{width:29%;border-right:1px solid #9baab7}
+#game #heroHud .cl-lv{font-size:13px}
+#game #heroHud #mobileMode{font-size:9px}
+#game #heroHud #upgrade,#game #heroHud #heroBuild{min-height:34px}
+#game #heroHud #upgrade:not(:disabled){border-color:#eac18a}
+#game #heroHud #heroBuild[hidden]+*{display:none}
+#game #heroHud .cl-hero img{max-height:68px}
+.touch-layout #heroHud .cl-hero{padding:5px;gap:4px;min-height:60px}
+.touch-layout #heroHud .cl-hero-head{gap:1px}
+.touch-layout #heroHud .cl-lv{font-size:12px;padding:2px 4px}
+.touch-layout #heroHud #mobileMode{font-size:8px}
+.touch-layout #heroHud .cl-hero-row{grid-template-columns:19px minmax(0,1fr);gap:2px}
+.touch-layout #heroHud .cl-hero-row>span:not(.cl-meter){font-size:9px}
+.touch-layout #heroHud .cl-hero-row b[data-compact]{font-size:0}
+.touch-layout #heroHud .cl-hero-row b[data-compact]::after{content:attr(data-compact);font-size:12px;font-weight:900}
+.touch-layout #heroHud .cl-hero-row .cl-meter{height:5px}
+.touch-layout #heroHud #upgrade,.touch-layout #heroHud #heroBuild{min-height:44px}
+.touch-layout #heroHud:has(#heroBuild[hidden]) #upgrade,.touch-layout #heroHud:has(#upgrade:disabled) #heroBuild{grid-column:1/-1}
+#game #armyHud .cl-economy{clip-path:polygon(6px 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%,0 6px);align-items:center;gap:7px;min-width:0}
+.touch-layout #armyHud .cl-economy{padding:4px 7px;min-height:34px}
+.touch-layout #armyHud .cl-res,.touch-layout #armyHud .cl-cargo{gap:4px}
+.touch-layout #armyHud .cl-res{flex:1;padding-right:5px}
+.touch-layout #armyHud .cl-economy b{font-size:15px;line-height:1.1;letter-spacing:0}
+.touch-layout #armyHud .cl-economy #income{font-size:9px;letter-spacing:0}
+.touch-layout #armyHud .cl-pips{gap:2px;flex-wrap:wrap;max-width:52px}
+.touch-layout #armyHud .cl-pips i{width:7px;height:5px}
+.touch-layout #armyHud #armyDetails{min-width:44px;min-height:36px;flex:none;padding:2px}
+#game:not(.practice) #armyHud #cards .unitCard.cl-card{min-height:44px;max-height:76px}
+#game:not(.practice) #armyHud #cards .unitCard.cl-card .cl-card-mark{display:none!important}
+#game:not(.practice) #armyHud #cards .unitCard.cl-card::after{content:none}
+#game:not(.practice) #armyHud #cards .unitCard.cl-card::before{height:2px;width:16%}
+#game:not(.practice) #armyHud #cards .unitCard.cl-card .cl-card-title{width:auto;max-width:54%;height:13px;top:4%;left:4%;padding:1px 5px 1px 3px;font-size:10px;line-height:11px}
+#game:not(.practice) #armyHud #cards .unitCard.cl-card .cl-unit-art{height:74%;bottom:8%;width:94%}
+#game:not(.practice) #armyHud #cards .unitCard.cl-card .cl-count{font-size:14px;line-height:15px;bottom:4%;right:4%;padding:0 3px}
+#game:not(.practice) #armyHud #cards .unitCard.cl-card .cl-stock{top:5%;right:4%;font-size:10px;line-height:12px}
+#game:not(.practice) #armyHud #cards .unitCard.cl-card .cl-unit-state{bottom:5%;left:5%;gap:2px}
+#game:not(.practice) #armyHud #cards .unitCard.cl-card .cl-unit-state i{width:6px;height:6px}
+#game:not(.practice) #armyHud #cards .unitCard.cl-card[aria-pressed=false] .cl-card-inner{background:#19212a}
+#game #postHud.cl-post-row>.cl-slashes{display:none}
+#game #postHud.cl-post-row{gap:8px}
+#game #minimap .cl-map-frame{opacity:.85}
+.touch-layout:not(.practice) #battleAlert{max-width:calc(100% - 2 * (var(--hud-hero) + 16px));white-space:normal;text-align:center;line-height:1.15}
+@container game-surface (max-width:720px){.touch-layout #armyHud .cl-economy .cl-res>svg,.touch-layout #armyHud .cl-economy .cl-cargo>svg{width:16px;height:16px}.touch-layout #armyHud .cl-economy b{font-size:13px}.touch-layout #armyHud .cl-economy #income{font-size:8px}.touch-layout #armyHud #armyDetails{min-width:36px}.touch-layout #armyHud .cl-pips i{width:6px}}
+/* Loadout has room for information, not just enlarged combat cards. Fixed lineup and
+   footer, scrollable catalogue and options. Selected slots can be removed directly. */
+#app .deckShell{width:min(820px,100%);max-height:100%;min-height:0}
+#app .deckHead{padding:8px 13px}
+#app .deckHead h2{display:flex;align-items:center;gap:12px;font-size:22px}
+#app #deckCount{background:#245d87;color:#e3f4ff;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);padding:4px 12px;font-weight:900;margin:0}
+#app .deckSelection{padding:6px 12px 8px;flex:none;background:#101922;border-bottom:1px solid #657483}
+#app .deckSelectionHead,#app .deckCatalogHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 5px;color:#eef3f7}
+#app .deckSelectionHead strong,#app .deckCatalogHead strong{font-size:11px;font-style:italic;letter-spacing:.08em}
+#app .deckSelectionHead small,#app .deckCatalogHead small{font-size:10px;color:#aebeca}
+#app #deckSlots{margin:0;gap:5px}
+#app #deckSlots .deckSlot{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:44px;padding:3px 4px;border:1px solid #8596a5;border-radius:0;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);color:#eaf0f5;background:#1b2833}
+#app #deckSlots .deckSlot.filled{background:linear-gradient(135deg,#364b5d,#18242f);box-shadow:inset 0 -2px #83cfb1}
+#app #deckSlots .deckSlot.empty{border-style:dashed;color:#8596a5}
+#app #deckSlots .deckSlot .hudIcon{width:35px;height:32px;padding:0;border:0;background-color:transparent}
+#app #deckSlots .deckSlot b{font-size:11px}
+#app #deckSlots .deckSlot small{position:absolute;top:1px;right:3px;font-size:13px;line-height:1;color:#dbe3ea}
+#app #deckBody{padding:8px 12px;flex:1 1 auto;min-height:0;overflow:auto}
+#app #deckChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#app #deckChoices .deckUnit.cl-card{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:18px minmax(45px,1fr) auto auto;aspect-ratio:auto;min-height:116px;padding:5px;gap:3px;align-items:center;isolation:isolate;background:#a8b6c2;border:0;box-shadow:none;clip-path:polygon(6px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);text-align:left}
+#app #deckChoices .deckUnit .cl-card-inner{inset:1px;clip-path:inherit;pointer-events:none}
+#app #deckChoices .deckUnit.cl-card::before,#app #deckChoices .deckUnit.cl-card::after{content:none}
+#app #deckChoices .deckUnit .deckCardTitle{grid-column:1;grid-row:1;z-index:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:900;font-style:italic;color:#15202a;background:#c6d1db;clip-path:polygon(4px 0,100% 0,calc(100% - 6px) 100%,0 100%,0 4px);padding:2px 8px 2px 5px}
+#app #deckChoices .deckUnit .deckCardCost{grid-column:2;grid-row:1;z-index:1;color:#ffcf86;font-weight:900;font-style:italic;font-size:13px;white-space:nowrap}
+#app #deckChoices .deckUnit .deckCardCost small{font-size:8px;color:#b8c5d0}
+#app #deckChoices .deckUnit .hudIcon{display:block;grid-column:1/-1;grid-row:2;width:100%;height:60px;max-width:none;aspect-ratio:auto;z-index:1;filter:drop-shadow(0 2px 1px #0009)}
+#app #deckChoices .deckUnit .deckCardStats{grid-column:1/-1;grid-row:3;z-index:1;font-size:10px;color:#e6edf2;font-variant-numeric:tabular-nums}
+#app #deckChoices .deckUnit .deckDesc{grid-column:1/-1;grid-row:4;z-index:1;color:#b9c7d2;font-size:10px;line-height:1.2}
+#app #deckChoices .deckUnit .deckCardCheck{position:absolute;bottom:26px;right:7px;width:20px;height:20px;display:grid;place-items:center;background:#1a2732;border:1px solid #8d9daa;color:#b9c8d4;font-size:14px;z-index:2}
+#app #deckChoices .deckUnit[aria-pressed=true]{background:#83cfb1;box-shadow:none}
+#app #deckChoices .deckUnit[aria-pressed=true] .deckCardCheck{background:#32614f;border-color:#9ee5c3;color:#fff}
+#app #deckChoices .deckUnit:disabled{opacity:.56}
+#app #deckChoices .deckUnit:disabled .hudIcon{filter:grayscale(.25) brightness(.78)}
+#app .deckOptions{margin-top:9px;gap:8px}
+#app .deckOptions select{min-height:40px}
+#app .deckFoot{padding:6px 12px;gap:6px;flex:none}
+#app #deckLaunch{min-height:44px;min-width:150px}
+#app #deckWarning[hidden]{display:none!important}
+#app #deckWarning{line-height:1.2;margin:5px 0 0}
+@container game-surface (max-height:420px){#app .deckHead{padding:4px 9px}#app .deckHead h2{font-size:17px}#app .deckSelection{padding:4px 9px}#app .deckSelectionHead{margin-bottom:3px}#app #deckBody{padding:5px 9px}#app #deckChoices{gap:5px}#app #deckChoices .deckUnit.cl-card{min-height:78px;grid-template-rows:15px minmax(34px,1fr) auto;gap:2px;padding:4px}#app #deckChoices .deckUnit .hudIcon{height:40px}#app #deckChoices .deckUnit .deckDesc{display:none}#app #deckChoices .deckUnit .deckCardTitle{font-size:10px}#app #deckChoices .deckUnit .deckCardCost{font-size:11px}#app #deckChoices .deckUnit .deckCardCheck{bottom:17px;right:5px;width:16px;height:16px;font-size:12px}#app .deckFoot{padding:4px 9px}#app .deckOptions select{min-height:44px}}
+@container game-surface (max-width:600px){#app #deckChoices{grid-template-columns:repeat(2,minmax(0,1fr))}#app #deckSlots .deckSlot{gap:2px}#app #deckSlots .deckSlot .hudIcon{width:27px;height:28px}#app #deckSlots .deckSlot b{font-size:9px}}
+/* Playground: actual training information, not mock match data. Same action grammar
+   and thumb positions as combat, with the target reset in the inner arc. */
+#game.practice #practiceHud.cl-panel{display:grid;grid-template-columns:44px minmax(0,1fr);gap:5px;padding:7px 9px;background:#b1bcc6;border:0;min-width:190px;max-width:230px;clip-path:polygon(7px 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%,0 7px);color:#f1f4f7}
+#game.practice #practiceHud.cl-panel::before{inset:1px;clip-path:inherit}
+#game.practice #practiceHud.cl-panel::after{display:none}
+#game #practiceHud .practicePortrait{display:grid;place-items:center;align-self:stretch;border-right:1px solid #778695;min-width:0}
+#game #practiceHud .practicePortrait img{width:100%;height:100%;max-height:56px;object-fit:contain}
+#game #practiceHud .practiceData{display:grid;gap:3px;min-width:0}
+#game #practiceHud .practiceKicker{font-size:9px;color:#afbdc9;letter-spacing:.02em;white-space:nowrap}
+#game #practiceMode{font-size:16px;font-weight:900;font-style:italic;color:#f1f4f7;letter-spacing:0}
+#game #practiceHud .practiceReadings{display:flex;gap:9px;align-items:baseline}
+#game #practiceHud .practiceReadings span{white-space:nowrap}
+#game #practiceHud .practiceReadings b{font-size:16px;font-style:italic;color:#f1f4f7}
+#game #practiceHud .practiceReadings small{font-size:8px;color:#aebdca}
+#game #practiceWeapon{font-size:9px;color:#b8c8d5}
+#game #practiceHud #practiceNotice{grid-column:1/-1;border-top:1px solid #687986;padding-top:4px;font-size:10px;line-height:1.25;color:#d5e0e8;max-width:none;overflow-wrap:anywhere}
+#game.touch-layout.practice #practiceHud.cl-panel{min-width:0;width:160px;max-width:160px;padding:5px 6px;grid-template-columns:35px minmax(0,1fr);gap:4px}
+#game.touch-layout #practiceHud .practiceKicker{font-size:8px}
+#game.touch-layout #practiceMode{font-size:13px}
+#game.touch-layout #practiceHud .practiceReadings b{font-size:13px}
+#game.touch-layout #practiceHud #practiceNotice{font-size:9px}
+.touch-layout.practice{--practice-main:78px;--practice-shift:58px;--practice-target:54px}
+#game.touch-layout.practice .actions{display:block;position:absolute;width:144px;height:148px;max-width:none;right:calc(var(--right) + 9px);bottom:calc(var(--bottom) + 16px);pointer-events:none}
+#game.touch-layout.practice .actions button{position:absolute;inset:auto;grid-column:auto;grid-row:auto;display:grid;place-items:center;grid-template-rows:1fr;pointer-events:auto;padding:4px;border:1px solid #a2adb8!important;background:#101720!important;box-shadow:inset 0 0 0 2px #34414e,0 2px 4px #0008;--ring-color:#43b7f2;--ring-fill:100%;border-radius:50%}
+#game.touch-layout.practice .actions #practiceSalvo{width:var(--practice-main);height:var(--practice-main);right:0;bottom:0}
+#game.touch-layout.practice .actions #transform{width:var(--practice-shift);height:var(--practice-shift);right:9px;bottom:90px}
+#game.touch-layout.practice .actions #practiceTargets{width:var(--practice-target);height:var(--practice-target);right:78px;bottom:76px;--ring-color:#ffb552}
+#game.touch-layout.practice .actions button .hudIcon{width:76%;height:76%;max-width:none;max-height:none}
+#game.touch-layout.practice .actions #practiceTargets .hudIcon{width:55%;height:55%}
+#game.touch-layout.practice .actions button::before{inset:3px;mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));background:repeating-conic-gradient(transparent 0deg 39deg,#101720 39deg 45deg),conic-gradient(var(--ring-color) var(--ring-fill),#48525e 0);z-index:1}
+#game.touch-layout.practice .actions button[data-state=blocked]{--ring-fill:0%;--ring-color:#606b77}
+#game.touch-layout.practice .actions button[data-state=active]{--ring-color:#ffb552}
+#game.touch-layout.practice .actions button[data-state=cooling]{--ring-fill:var(--cooldown,0%)}
+#game.touch-layout.practice .actions button>small,#game.touch-layout.practice .actions .legacyGlyph,#game.touch-layout.practice .actions .actionState{display:none!important}
+#game.touch-layout.practice .actions #practiceTargets>small{display:block!important;position:absolute;bottom:5px;font-size:8px;font-weight:800;color:#f4e5cc}
+#game.touch-layout.practice .actions #practiceTargets .hudIcon{margin-top:-5px}
+#game.touch-layout.practice #topTools #startBattle{min-height:44px;font-size:11px;font-weight:900;font-style:italic}
+#game.desktop-layout.practice .actions button{background:linear-gradient(135deg,#303f4c,#17212b)!important;border-color:#95a3b0!important}
+@container game-surface (max-width:720px) or (max-height:320px){.touch-layout.practice{--practice-main:66px;--practice-shift:50px;--practice-target:46px}#game.touch-layout.practice .actions{width:125px;height:127px;bottom:calc(var(--bottom) + 10px);right:calc(var(--right) + 6px)}#game.touch-layout.practice .actions #transform{right:5px;bottom:77px}#game.touch-layout.practice .actions #practiceTargets{right:66px;bottom:66px}}
+/* Make the in-match warning concise; preserve all other notifications and controls. */
+#app #heroChoices .heroCard .abilityArt{min-height:42px}
+#app #heroChoices .heroCard .abilityLabel{font-size:10px}
+#app #heroChoices .heroCard strong{font-size:12px}

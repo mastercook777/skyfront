@@ -1,3 +1,6 @@
+## v0.5.44 — C-Lite P7 mobile UX, loadout and Playground
+- Adapt Studio grammar to actual compact dimensions; remove nonfunctional marks, improve live numerical hierarchy and upgrade touch areas. Rebuild deck selection with removable pinned lineup, illustrated cost/stat cards, scrollable catalogue and pinned deploy. Playground uses current-form telemetry and matching thumb fan. Preserve accepted match skill positions, mechanics and OP. Add task-flow regressions.
+
 ## v0.5.43 — Sortie P2.22 continuous dive and throttle
 - C1 entry flight and camera tangents remove the descent/approach pause; retain drop/strike/ascent/music anchors. OP-only exhaust length/width/opacity respond to flight speed and powered climb, with a short fading cloud-to-battlefield wake. Preserve accepted cleave and concurrent HUD work.
 
