@@ -3,7 +3,7 @@
 A mobile-first action RTS prototype built with Three.js. Pilot a transforming aircraft/mech, transport ground forces, seize outposts and lead an army against an enemy base.
 
 ## Project status
-v0.5.6 — HUD Art Polish
+v0.5.8 — Independent HUD Assets
 
 ## Design pillars
 - Be both a combat hero and a battlefield commander.

@@ -1,3 +1,6 @@
+## v0.5.8 — Independent HUD Assets
+- Replace page-derived icon crops with separately generated alpha unit and action sheets. Eight units normalized to 128px, corrected twin-barrel HTK and six-wheel gun/radar AA; 3 approved illustrated action icons (missile, transformation, active skill), retain matched up/down crate vectors for load/drop instead of confusing medical supply art. Tight alpha bounds, independent WebP atlases and explicit size/alpha browser checks. Enlarged effective action art, framed smaller gear; preserve centered deck, input targets, PC labels and separate Sortie work. No simulation changes. Physical-device approval pending.
+
 ## v0.5.7 — Sortie Production 01
 - Canonical director brief: full song starts at zero, 33.044s title reveal. First production slice 0–16.073s with layered fortress, opening bay doors, sequential lamps, pilot/Operator, animated throttle and original AI launch keyframes. Separate /sortie.html, local music; existing game and hybrid Lab retained.
 

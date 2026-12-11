@@ -1,7 +1,9 @@
-# Current handoff — v0.5.7
+# Current handoff — v0.5.8
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; verify Actions before claiming deployment.
 
 ## Latest
+Independent HUD Assets: do not generate or crop whole HUD pages for production. Separate alpha unit/action generation; normalized 128px cells, corrected dual-gun heavy armor and wheel/radar AA. Eight unit illustrations plus missile/transform/skill, matched cargo vectors retained until a semantically correct AI pair is approved. System status icons remain simple; no baked frames. Compact gear and larger effective action icon, center and touch bounds unchanged. Sortie preserved; CI/physical approval pending. See modules/hud-art.md.
+
 Sortie production approved: formal opening from song zero, climax/title at measured 33.044s; sortie ritual → airlift → ground action → missile barrage → clouds → title. Canonical brief in modules/opening.md. Phase 1 /sortie.html: 0–16.073s six shots, procedural first-pass fortress/gate/tunnel/throttle, AI-drawn launch atlas, existing portraits, private full-song clock. No game startup changes; /op.html retained. Phase 2 combat and dynamic title pending; phone art/music acceptance pending. Build and Pages verification required.
 
 HUD Art Polish: AI-generated transparent 384×384 WebP atlas (13 tiles), original pilot/flight artwork restored, true centered mobile army width based on symmetric safety exclusion, refined glass/metal frames. PC bindings retained. Actual icon decode/alpha and center regression, LAB lineup searches nearby ground. Opening Lab preserved. No balance changes. Stylized AA and heavy armor art not exact model replicas; real phone approval pending. CI/Pages verification required.

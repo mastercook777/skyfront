@@ -649,21 +649,18 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102
 @container game-surface (max-height:340px) or (max-width:700px){.touch-layout:not(.practice){--action-size:44px;--primary-size:56px;--action-gap:8px;--thumb-inset:17px}.touch-layout:not(.practice) #stick{bottom:calc(var(--bottom) + 17px)}.touch-layout:not(.practice) .actions{bottom:calc(var(--bottom) + 10px)}.touch-layout:not(.practice) .actions button .hudIcon,.touch-layout:not(.practice) #transform .hudIcon,.touch-layout:not(.practice) #skillIcon .hudIcon{width:26px;height:26px}.touch-layout:not(.practice) .actions #missile .hudIcon{width:34px;height:34px}.touch-layout:not(.practice) #armyHud #cards .unitCard .hudIcon{width:29px;height:29px}}
 @container game-surface (max-width:590px){.touch-layout:not(.practice){--thumb-inset:8px;--action-gap:7px;--primary-size:50px}}
 
-/* v0.5.6: illustrated equipment atlas, transparent 96px tiles. State frames remain CSS. */
-.hudIcon.icon-infantry,#cards .icon-infantry,#deckChoices .icon-infantry{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:0% 0%}
-.hudIcon.icon-tank,#cards .icon-tank,#deckChoices .icon-tank{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:33.33333333333333% 0%}
-.hudIcon.icon-artillery,#cards .icon-artillery,#deckChoices .icon-artillery{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:66.66666666666666% 0%}
-.hudIcon.icon-aa,#cards .icon-aa,#deckChoices .icon-aa{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:100% 0%}
-.hudIcon.icon-repair,#cards .icon-repair,#deckChoices .icon-repair{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:0% 33.33333333333333%}
-.hudIcon.icon-helicopter,#cards .icon-helicopter,#deckChoices .icon-helicopter{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:33.33333333333333% 33.33333333333333%}
-.hudIcon.icon-rocket,#cards .icon-rocket,#deckChoices .icon-rocket{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:66.66666666666666% 33.33333333333333%}
-.hudIcon.icon-heavyTank,#cards .icon-heavyTank,#deckChoices .icon-heavyTank{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:100% 33.33333333333333%}
-.hudIcon.icon-missile,#cards .icon-missile,#deckChoices .icon-missile{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:0% 66.66666666666666%}
-.hudIcon.icon-land,#cards .icon-land,#deckChoices .icon-land{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:33.33333333333333% 66.66666666666666%}
-.hudIcon.icon-load,#cards .icon-load,#deckChoices .icon-load{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:66.66666666666666% 66.66666666666666%}
-.hudIcon.icon-drop,#cards .icon-drop,#deckChoices .icon-drop{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:100% 66.66666666666666%}
-.hudIcon.icon-skill,#cards .icon-skill,#deckChoices .icon-skill{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:0% 100%}
-.hudIcon.icon-transform{background-image:url('/ui/hud-art-v2.webp');background-size:400% 400%;background-position:33.3333333333% 66.6666666667%}
+/* v0.5.8: independent transparent unit/action illustration batches; crop alpha bounds only. */
+.hudIcon.icon-infantry,#cards .icon-infantry,#deckChoices .icon-infantry{background-image:url('/ui/hud-units-v3.webp');background-size:400% 200%;background-position:0% 0%}
+.hudIcon.icon-tank,#cards .icon-tank,#deckChoices .icon-tank{background-image:url('/ui/hud-units-v3.webp');background-size:400% 200%;background-position:33.33333333333333% 0%}
+.hudIcon.icon-artillery,#cards .icon-artillery,#deckChoices .icon-artillery{background-image:url('/ui/hud-units-v3.webp');background-size:400% 200%;background-position:66.66666666666666% 0%}
+.hudIcon.icon-aa,#cards .icon-aa,#deckChoices .icon-aa{background-image:url('/ui/hud-units-v3.webp');background-size:400% 200%;background-position:100% 0%}
+.hudIcon.icon-repair,#cards .icon-repair,#deckChoices .icon-repair{background-image:url('/ui/hud-units-v3.webp');background-size:400% 200%;background-position:0% 100%}
+.hudIcon.icon-helicopter,#cards .icon-helicopter,#deckChoices .icon-helicopter{background-image:url('/ui/hud-units-v3.webp');background-size:400% 200%;background-position:33.33333333333333% 100%}
+.hudIcon.icon-rocket,#cards .icon-rocket,#deckChoices .icon-rocket{background-image:url('/ui/hud-units-v3.webp');background-size:400% 200%;background-position:66.66666666666666% 100%}
+.hudIcon.icon-heavyTank,#cards .icon-heavyTank,#deckChoices .icon-heavyTank{background-image:url('/ui/hud-units-v3.webp');background-size:400% 200%;background-position:100% 100%}
+.hudIcon.icon-missile{background-image:url('/ui/hud-actions-v3.webp');background-size:300% 200%;background-position:0% 0%}
+.hudIcon.icon-transform{background-image:url('/ui/hud-actions-v3.webp');background-size:300% 200%;background-position:50% 0%}
+.hudIcon.icon-skill{background-image:url('/ui/hud-actions-v3.webp');background-size:300% 200%;background-position:50% 100%}
 .hudIcon.icon-hero{background-image:url('/ui/units.webp');background-size:400% 300%;background-position:33.3333333333% 50%}
 .hudIcon.icon-flight{background-image:url('/ui/actions.webp');background-size:400% 300%;background-position:66.6666666667% 100%}
 /* Symmetric exclusion margin reserves the larger of the two control zones. */
@@ -700,3 +697,17 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102
  .touch-layout:not(.practice) #armyHud #cards{gap:3px}
 }
 @container game-surface (max-width:590px){.touch-layout:not(.practice) #armyHud #cards .unitCard .hudIcon{width:28px;height:28px}.touch-layout:not(.practice) #armyHud #cards{gap:2px}}
+
+/* Use one transform illustration in both directions; the live form and desktop label remain independent. */
+#transform .hudIcon.icon-flight,#transform .hudIcon.icon-land{background-image:url('/ui/hud-actions-v3.webp');background-size:300% 200%;background-position:50% 0%}
+/* Transport pair intentionally uses the existing matched crate-arrow vectors, not medical-drop concept art. */
+.touch-layout:not(.practice) #topTools #lab{background:linear-gradient(145deg,#234957e8,#112b38e8);border:1px solid #77a9b88a;border-radius:6px;box-shadow:inset 0 1px #c6e8ef20}
+.touch-layout:not(.practice) #topTools #lab .hudIcon{width:24px;height:24px}
+.touch-layout:not(.practice) #topTools #lab .legacyGlyph,.touch-layout:not(.practice) #topTools #lab .legacyLabel{display:none!important}
+.touch-layout:not(.practice) #armyHud #cards .unitCard .hudIcon{width:40px;height:40px;max-width:100%;margin-top:-1px}
+.touch-layout:not(.practice) .actions button .hudIcon,.touch-layout:not(.practice) #transform .hudIcon,.touch-layout:not(.practice) #skillIcon .hudIcon{width:calc(var(--action-size) - 8px);height:calc(var(--action-size) - 8px);max-width:none;max-height:none}
+.touch-layout:not(.practice) .actions #skillIcon{width:calc(var(--action-size) - 8px);height:calc(var(--action-size) - 8px)}
+.touch-layout:not(.practice) .actions #missile .hudIcon{width:calc(var(--primary-size) - 9px);height:calc(var(--primary-size) - 9px)}
+.touch-layout:not(.practice) .actions #load .hudIcon,.touch-layout:not(.practice) .actions #drop .hudIcon{width:calc(var(--action-size) - 14px);height:calc(var(--action-size) - 14px);margin-top:-3px}
+.touch-layout:not(.practice) .actions button[data-state=blocked] .hudIcon{filter:grayscale(.65) brightness(.68)}
+@container game-surface (max-width:590px){.touch-layout:not(.practice) #armyHud #cards .unitCard .hudIcon{width:30px;height:30px}}

@@ -7,7 +7,7 @@ Read AGENTS.md + CURRENT.md + this index at session start. Open only the matchin
 | Army, economy, logistics, capture | modules/army.md | src/army.ts, unit-art.ts, logistics.ts, territory.ts, map.ts |
 | Hero progression, combat rules, VFX | modules/combat.md | src/hero.ts, combat.ts, melee.ts, fx.ts, weapons.ts, audio.ts, war.ts |
 | Rival AI and match | modules/match-ai.md | src/rival.ts, match.ts, awareness.ts |
-| Touch, UI, camera / playground | modules/mobile.md | src/main.ts, playground.ts, style.css, sim.ts |
+| Touch, UI, camera / playground | modules/mobile.md; modules/hud-art.md | src/main.ts, playground.ts, style.css, sim.ts |
 | Art direction, procedural engineering and QA | modules/art-direction.md | src/mech.ts, vehicle.ts, world.ts, warfield.ts |
 | Vanguard reference chassis, poses, locomotion, equipment and transformation | modules/vanguard-spec.md | src/mech.ts, gait.ts, stance.ts, vehicle.ts |
 | Warfield art / scale | modules/warfield.md | src/world.ts, facilities.ts, warfield.ts, city.ts, city-layout.ts, map.ts, fx.ts, army.ts, combat.ts, unit-health.ts |
