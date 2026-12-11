@@ -1,8 +1,8 @@
-# Current handoff — v0.5.60
+# Current handoff — v0.5.61
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Opening — active production
-Producer accepts P2.30 aerial destruction, both cut-ins and barrage now locked. v0.5.59 Pages/exact Take 1 verified, 50 OP tests, 351 pass/3 historical failures. P2.31 v0.5.60 targeted producer regression: restore gate pressure and unclamped shake; touch launch cropped lower-cost refraction and prewarm; painted cuff extension and fixed cockpit sill; level airlift deceleration to rest with registered cargo; diagonal forward climb and no detached underside plumes. Preserve all shot, lyric, music and title anchors. CI/Pages, browser and actual phone review pending. Next Title after acceptance.
+Producer accepts P2.31 regression polish; all OP shots through callback now locked. v0.5.60 Pages/exact Take 1 verified, 55 OP tests, 356 pass/3 historical failures. P3.1 v0.5.61 begins actual dynamic Title at existing provisional 36.43721 cue: original path-based SKYFRONT wordmark, two-role pilot + Operator composition, candidate independently generated navy officer uniform portrait (old OP art unchanged), live formation/sky, real C-Lite start/replay/fullscreen controls, remove Lab from Title menu. All earlier shot/music timing untouched. No third-character placeholder; Rival awaits proper identity/portrait. Title assets/placement/timing pending producer review; CI/Pages and browser pending. Next title timing/audio continuation and character review.
 
 ## HUD / source art
 C-Lite P9: producer confirms P8 iPhone clipping fix (14/14 HUD browser passes); requests remove duplicate upper-left HP and form text. World hero health remains unchanged and authoritative. Live card now permanent enlarged mech portrait, prominent level and full-width bounded EXP with real fraction/MAX; preserve upgrade/build actions, footprint width, other HUD, Playground and isolated Studio. Update responsive bounds regressions and check actual overhead HP. CI/Pages and phone visual review pending.

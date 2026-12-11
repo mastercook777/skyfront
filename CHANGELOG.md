@@ -1,3 +1,6 @@
+## v0.5.61 — Sortie P3.1 actual dynamic Title
+- Lock producer-accepted P2.31 opening. Add independent original vector wordmark, new Operator uniform candidate and existing pilot as separate live title layers; maintain continuous 3D sky and formation, shared C-Lite color/marks and functional Start Game, replay, fullscreen. Preserve accepted OP art, shot/music cues and normal game entry. Two-role composition pending review; no fake Rival or static concept board.
+
 ## v0.5.60 — Sortie P2.31 producer regression polish
 - Lock P2.30 aerial combat and both cut-ins. Restore gate pressure and independent overscanned shake; prewarm launch textures, use smaller cropped background and reduced refraction strips on touch devices. Extend existing painted cuff below rotating crop and add fixed cockpit sill. Level delivery, smoothly brake to rest, register cargo release to carrier, diagonal forward climb and remove fake underside plume; dust remains at liftoff. All shot/music anchors unchanged. Add targeted regression and screenshot cues.
 

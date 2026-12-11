@@ -64,3 +64,15 @@ test('P2.31 gate pressure, compact launch, cuff and level drop review',async({pa
  for(const t of [11.2,12.35,13.1,13.838,14.5,15.5,22.1,22.6,23.15,25.45,25.9]){await seek(t);await page.screenshot({path:'test-results/p231-'+t+'-'+test.info().project.name+'.png'});if(t===13.838)await expect(stage).toHaveAttribute('data-launch-profile',test.info().project.name==='mobile'?'compact':'full');}
  expect(errors).toEqual([]);
 });
+
+test('P3.1 actual dynamic Title has independent art and bounded functional C-Lite controls',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/sortie.html');await expect(page.locator('#play')).toBeEnabled({timeout:30000});
+ const stage=page.locator('#stage'),seek=async(t:number)=>page.locator('#seek').evaluate((el,v)=>{const x=el as HTMLInputElement;x.value=String(v);x.dispatchEvent(new Event('input'));},t);
+ await seek(35.9);await expect(page.locator('#animatic-title')).toBeHidden();await seek(39.83);
+ await expect(page.locator('#animatic-title')).toBeVisible();await expect(page.locator('#flight-back')).toBeVisible();await expect(page.locator('#airlift')).toBeVisible();
+ for(const id of ['title-logo-art','title-pilot','title-operator']){const im=page.locator('#'+id);await expect(im).toBeVisible();expect(await im.evaluate((x:HTMLImageElement)=>x.complete&&x.naturalWidth>0)).toBe(true);}
+ await expect(page.locator('#title-operator')).toHaveAttribute('src',/op\/title\/operator-p3\.1\.webp$/);
+ const controls=page.locator('#title-menu .title-action');await expect(controls).toHaveCount(3);const bounds=await stage.boundingBox();if(!bounds)throw Error('stage missing');
+ for(let i=0;i<3;i++){const el=controls.nth(i);await expect(el).toBeVisible();const b=await el.boundingBox();if(!b)throw Error('button missing');expect(b.x).toBeGreaterThanOrEqual(bounds.x);expect(b.y).toBeGreaterThanOrEqual(bounds.y);expect(b.x+b.width).toBeLessThanOrEqual(bounds.x+bounds.width+1);expect(b.y+b.height).toBeLessThanOrEqual(bounds.y+bounds.height+1);}
+ await expect(controls.first()).toHaveAttribute('href','./');await page.screenshot({path:'test-results/p31-title-'+test.info().project.name+'.png'});await page.locator('#title-replay').click();await expect(stage).toHaveAttribute('data-shot','fortress');await expect(page.locator('#animatic-title')).toBeHidden();expect(errors).toEqual([]);
+});
