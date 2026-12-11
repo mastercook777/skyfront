@@ -1,3 +1,6 @@
+## v0.5.56 — Sortie P2.28 practical MFD / rigid release
+- Restore original painted physical console and perspective-registered emissive glass, with restrained range/bearing lines, four prominent locks, optical reflection and bezel spill. Replace raster warp with cached separate stationary source, full-glove silhouette and rigid red switch, short independent translation and wrist pivot; underpaint concealed housing. Preserve accepted timings, aerial cameras, formation, exact Take 1 and live game/HUD.
+
 ## v0.5.54 — Sortie P2.27 multi-lock clarity / intact grip
 
 ## v0.5.55 — HUD Studio C logistics arrow trial

@@ -21,3 +21,5 @@ P2.14 flight candidate: existing registered sky-hd.webp reused unchanged for far
 P2.26 candidate cut-ins: reuse public/op/sortie/throttle-console.webp and throttle-grip.webp without changing their bytes or original registration. New FCS glass/reticles and local thumb/switch motion are runtime layers in src/sortie-salvo-cutin.ts, not new AI masters. Await producer review before any new asset intake.
 
 P2.27 supersedes P2.26 local cutout motion: intact grip inverse raster warp, near-frontal FCS display; same approved source bytes. Reference https://gundam-official.com/seed/seed/story/detail.php?id=33 only for multi-lock visual hierarchy, no external pixels imported. Candidate pending producer review.
+
+P2.28 supersedes P2.27 pixel warp and flat display: original painted console housing with projected emissive glass; full glove and red control cap are separate cached runtime rigid layers, with underpainted hidden mechanical surfaces. Original source bytes unchanged; no new approved master. Candidate pending visual review.
