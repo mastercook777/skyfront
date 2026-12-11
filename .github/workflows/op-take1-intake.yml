@@ -1,0 +1,36 @@
+name: Import approved OP Take 1
+on:
+  push:
+    branches: ['op/take1-asset-intake']
+    paths: ['.github/workflows/op-take1-intake.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve and validate original audio
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p public/op/audio
+          id=f19af22b-5e2a-40fd-b0c2-713db47f2368
+          target=public/op/audio/beyond-the-skyfront-take1.mp3
+          for url in "https://cdn1.suno.ai/$id.mp3" "https://cdn2.suno.ai/$id.mp3"; do
+            if curl -fLsS --max-time 60 "$url" -o "$target.tmp" && ffprobe -v error -select_streams a:0 -show_entries format=duration -of csv=p=0 "$target.tmp" | awk '{exit !($1>=104.5 && $1<=104.9)}'; then
+              mv "$target.tmp" "$target"
+              break
+            fi
+          done
+          rm -f "$target.tmp"
+          test -s "$target"
+          ffprobe -v error -show_entries format=duration,size -of json "$target"
+          sha256sum "$target"
+      - name: Commit approved source audio to intake branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/op/audio/beyond-the-skyfront-take1.mp3
+          git commit -m "Import approved Beyond the Skyfront Take 1 MP3"
+          git push origin HEAD:op/take1-asset-intake
