@@ -1,3 +1,6 @@
+## v0.5.34 — C-Lite Studio P3 prominent timer
+- Preserve the continuous HQ beam; enlarge the foreground timer armor and digits at all review scales, including actual SVG silhouette height. Keep faction panels and other art unchanged. Add responsive prominence regression; CI and visual review pending.
+
 ## v0.5.33 — Sortie P2.18 ground action and active reinforcements
 - Compress approach/drop, extend ground action to 2.122s; cleave contact on measured 24.56352 downbeat, climb begins 25.41225; preserve missile/Title cues. Three dropped units spread, aim, animate existing joints and fire deterministic muzzle-linked support tracers immediately after landing.
 
