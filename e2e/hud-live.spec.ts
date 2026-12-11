@@ -8,7 +8,7 @@ test('approved C-Lite is live with stable battle controls and real state',async(
 });
 
 test('MOBA fan keeps buttons separated and existing screens share C-Lite',async({page},info)=>{
- await page.goto('/');await page.locator('#startBattle').click();await expect(page.locator('#deckDialog')).toBeVisible();await expect(page.locator('#deckSlots .filled .hudIcon')).toHaveCount(5);await expect(page.locator('#deckChoices .deckUnit')).toHaveCount(8);await expect(page.locator('.deckShell')).toHaveCSS('border-radius','0px');await page.screenshot({path:test.info().outputPath('deck-clite.png')});await page.locator('#deckLaunch').click();await expect(page.locator('#game')).toHaveAttribute('data-session','match');
+ await page.goto('/');await page.locator('#startBattle').click();await expect(page.locator('#deckDialog')).toBeVisible();await expect(page.locator('#deckSlots .filled .hudIcon')).toHaveCount(5);await expect(page.locator('#deckChoices .deckUnit')).toHaveCount(8);await expect(page.locator('#deckSlots .filled .hudIcon').first()).toBeVisible();await expect(page.locator('#deckChoices .deckUnit .hudIcon').first()).toBeVisible();await expect(page.locator('.deckShell')).toHaveCSS('border-radius','0px');await page.screenshot({path:test.info().outputPath('deck-clite.png')});await page.locator('#deckLaunch').click();await expect(page.locator('#game')).toHaveAttribute('data-session','match');
  if(info.project.name==='mobile'){
   for(const size of [{width:844,height:390},{width:667,height:300},{width:390,height:844}]){
    await page.setViewportSize(size);await expect(page.locator('#game')).toHaveClass(/touch-layout/);

@@ -98,3 +98,6 @@
 
 /* Legacy deck slot styles originally applied to every descendant span. */
 #app #deckSlots .hudIcon{border:0;padding:0;background-color:transparent;box-shadow:none}
+
+/* Unit artwork is a core visual on both PC and touch, not a touch-only icon. */
+#app #deckSlots .hudIcon,#app #deckChoices .deckUnit .hudIcon,#app .resultUnit .hudIcon{display:block}
