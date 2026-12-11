@@ -1,3 +1,6 @@
+## v0.5.33 — Sortie P2.18 ground action and active reinforcements
+- Compress approach/drop, extend ground action to 2.122s; cleave contact on measured 24.56352 downbeat, climb begins 25.41225; preserve missile/Title cues. Three dropped units spread, aim, animate existing joints and fire deterministic muzzle-linked support tracers immediately after landing.
+
 ## v0.5.32 — Sortie P2.17.1 raid continuity correction
 - Exact camera interpolation endpoints, align cleave arc with forward strike and smoothly separate carried cargo into landing lanes. Preserve strict regression test and HUD Studio P2.
 

@@ -1,6 +1,10 @@
 // Full Take 1 (141.5 BPM). Suno measured downbeats; 33.04402 is producer-approved title anchor.
 export const TITLE_ANCHOR=33.04402;
 export const LAUNCH_END=16.07306;
+export const RAID_DROP_START=22.01625; // interpolated half-bar
+export const RAID_GROUND_START=23.29016; // interpolated beat
+export const RAID_ASCENT_START=25.41225;
+export const RAID_MISSILES_START=26.26065;
 export const SORTIE_END=36.43721; // two bars of title hold for animatic review
 export const SORTIE_SHOTS=[
  {at:0,id:'fortress',name:'SKY FORTRESS'},
@@ -12,10 +16,10 @@ export const SORTIE_SHOTS=[
  {at:LAUNCH_END,id:'formation',name:'SQUADRON FLIGHT'},
  {at:18.61817,id:'descent',name:'CLOUD DESCENT'},
  {at:20.31690,id:'approach',name:'FLANKING APPROACH'},
- {at:22.86571,id:'airlift',name:'REAR-LINE AIRDROP'},
- {at:24.56352,id:'ground',name:'VANGUARD CLEAVE'},
- {at:25.58,id:'ascent',name:'REVERSE TRANSFORM / CLIMB'},
- {at:26.26065,id:'missiles',name:'MISSILE BARRAGE'},
+ {at:RAID_DROP_START,id:'airlift',name:'REAR-LINE AIRDROP'},
+ {at:RAID_GROUND_START,id:'ground',name:'VANGUARD CLEAVE'},
+ {at:RAID_ASCENT_START,id:'ascent',name:'REVERSE TRANSFORM / CLIMB'},
+ {at:RAID_MISSILES_START,id:'missiles',name:'MISSILE BARRAGE'},
  {at:29.65252,id:'callback',name:'RETURN TO SKY'},
  {at:TITLE_ANCHOR,id:'title',name:'SKYFRONT'}
 ] as const;
