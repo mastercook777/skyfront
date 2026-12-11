@@ -1,3 +1,6 @@
+## v0.5.60 — Sortie P2.31 producer regression polish
+- Lock P2.30 aerial combat and both cut-ins. Restore gate pressure and independent overscanned shake; prewarm launch textures, use smaller cropped background and reduced refraction strips on touch devices. Extend existing painted cuff below rotating crop and add fixed cockpit sill. Level delivery, smoothly brake to rest, register cargo release to carrier, diagonal forward climb and remove fake underside plume; dust remains at liftoff. All shot/music anchors unchanged. Add targeted regression and screenshot cues.
+
 ## v0.5.59 — Sortie P2.30 aerial destruction
 - Producer accepts P2.29 hand cut-in. Preserve both inserts, all approved flight/music/camera cues and game/HUD. Replace cloud-tinted impact with opaque-centered procedural hot fire pockets, first-contact flashes, tumbling forward wreck, larger panel debris and 96 pooled hot streaks; delayed warm smoke wake. Deterministic song-clock effects and phase regressions.
 

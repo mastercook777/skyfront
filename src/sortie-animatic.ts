@@ -10,7 +10,7 @@ import {drawSalvoCutins} from './sortie-salvo-cutin';
 import {RaidPropulsion,RaidEntryWake} from './sortie-entry-fx';
 import {CinematicCleave,cleaveEnvelope} from './sortie-cleave';
 import {BattlePanorama,panoramaRoles} from './sortie-battlefield';
-import {isRaidShot,raidPose,raidCargo,raidCamera,raidImpact,raidGroundSpeed,raidThrottle,ascentSkyPose,RAID_HIT,RAID_TARGETS} from './sortie-raid';
+import {isRaidShot,raidPose,raidCargo,raidCamera,raidImpact,raidGroundSpeed,raidThrottle,ascentSkyPose,RAID_HIT,RAID_TARGETS,RAID_LIFT_X} from './sortie-raid';
 import {FlightAtmosphere,FlightWake,flightComposition,polishedFlight,flightCloudMotion,cloudCycle} from './sortie-flight';
 import {airliftPose,clamp,ease,animaticPose,callbackWingmanPose,ASCENT_HANDOFF,RAID_DROP_START,type AnimaticShot} from './sortie-timeline';
 
@@ -59,7 +59,6 @@ export class SortieAnimatic{
  private readonly cleave:CinematicCleave;
  private readonly raidJet=new T.PointLight(0x8fdcff,0,12,2);
  private readonly climbClouds:T.Sprite[]=[];
- private readonly climbPlumes:T.Sprite[]=[];
  private readonly supportShots:T.Mesh<T.BoxGeometry,T.MeshBasicMaterial>[]=[];
  private readonly supportFlashes:T.Sprite[]=[];
  private readonly wakes:FlightWake[]=[];
@@ -77,7 +76,6 @@ export class SortieAnimatic{
   this.ground.add(this.raidJet);this.cleave=new CinematicCleave(this.ground,this.cloudTex,this.troops.slice(6,9));
   for(let i=0;i<3;i++){const f=sprite(this.ground,0xffdf9d);f.material.blending=T.AdditiveBlending;this.supportFlashes.push(f);const m=new T.Mesh(new T.BoxGeometry(i===2?.13:.065,i===2?.13:.065,i===0?2.2:i===1?1.4:1.1),new T.MeshBasicMaterial({color:i===2?0xffa65a:0xffe5a6}));this.ground.add(m);this.supportShots.push(m);}
   for(let i=0;i<9;i++){const s=sprite(this.ground,0xffffff);s.material.map=this.flight.clouds[i%3];s.visible=false;this.climbClouds.push(s);}
-  for(let i=0;i<8;i++){const s=sprite(this.ground,0xa5dbff);s.material.blending=T.AdditiveBlending;s.visible=false;this.climbPlumes.push(s);}
   for(let i=0;i<30;i++)this.clouds.push(sprite(this.air,0xf3f6ff));
   for(let i=0;i<24;i++)this.smoke.push(sprite(this.ground,i%3===0?0x746b65:0x91877b));
   for(let i=0;i<12;i++)this.dust.push(sprite(this.ground,0xc3b197));
@@ -158,14 +156,13 @@ export class SortieAnimatic{
    else {const j=i%6;u.position.set((i>=9?18:-18)+(i>=9?-1:1)*clamp((t-19)/6)*4+(j%3)*2.4,0,(i>=9?0:-28)+(Math.floor(j/3)-.5)*4+(j%3-1)*2.1);}
   });
   this.smoke.forEach((s,i)=>{const q=fract(t*.47+i*.137),x=-19+(i%6)*6.1,z=(Math.floor(i/6)-1.5)*6.5;s.position.set(x+q*2,1+q*6,z+Math.sin(i)*2);s.scale.set(3+q*5,2+q*4,1);s.material.opacity=.48*Math.sin(Math.PI*q);});
-  this.dust.forEach((s,i)=>{const u=cargo[i%3],q=drop?u.dust:ground?clamp((p-.24)/.30):ascent?clamp(p/.75):0;s.visible=q>0&&q<1;s.position.set((drop?u.landX:pose.x)+Math.sin(i*2.4)*q*4,.4+q*1.5,(drop?u.landZ:pose.z)+Math.cos(i*2.4)*q*4);s.scale.set(2+q*4,1+q*1.7,1);s.material.opacity=.62*Math.sin(Math.PI*q);});
+  this.dust.forEach((s,i)=>{const u=cargo[i%3],q=drop?u.dust:ground?clamp((p-.24)/.30):ascent?clamp(p/.16):0;s.visible=q>0&&q<1;s.position.set((drop?u.landX:ascent?RAID_LIFT_X:pose.x)+Math.sin(i*2.4)*q*4,.4+q*1.5,(drop?u.landZ:pose.z)+Math.cos(i*2.4)*q*4);s.scale.set(2+q*4,1+q*1.7,1);s.material.opacity=.62*Math.sin(Math.PI*q);});
   this.bursts.forEach((s,i)=>{const q=fract(t*1.6+i*.173);s.position.set(-13+i*3.2,.65+q*1.9,(i%3-1)*6);s.visible=q<.37;s.scale.setScalar(.7+q*8);s.material.opacity=.9*(1-q/.37);});
   this.tracers.forEach((m,i)=>{const q=fract(t*3.7+i*.113);m.position.set(-27+q*36,1.1+(i%3)*.3,(i%7-3)*2.7);m.rotation.y=Math.PI/2;});
   // Dedicated cinematic effect replaces the gameplay-like static ring.
   this.mech.bladeTrail.ribbon.visible=false;
   const cleave=this.cleave.update(t),hit=cleaveEnvelope(t);
   this.climbClouds.forEach((s,i)=>{s.visible=ascent&&p>.22;const f=ease((p-.22)/.22);s.position.set(pose.x+(i%3-1)*13+7,13+(i%4)*3.7,pose.z+(Math.floor(i/3)-1)*16);s.scale.set(24+i%3*8,8+i%4*2,1);s.material.opacity=f*(.39+.08*(i%3));});
-  this.climbPlumes.forEach((s,i)=>{const age=i*.055,back=Math.max(0,p-age),old=raidPose('ascent',back);s.visible=ascent&&p>age;s.position.set(old.x-.45,old.y-.9,old.z+(i%2?-.48:.48));s.scale.set(1.15+i*.23,2.1+i*.42,1);s.material.opacity=.75*ease((p-age)/.05)*(1-i/9);});
   this.raidJet.position.set(pose.x,pose.y+.5,pose.z);this.raidJet.intensity=ascent?22*throttle*ease(p/.07):(!ground?3.5*throttle:0);
   const kick=hit.shock*.28;this.camera.fov=shot.fov-hit.flash*.75;this.camera.position.set(shot.x+kick*Math.sin(hit.age*74),shot.y+kick*.52*Math.cos(hit.age*93),shot.z);this.camera.lookAt(shot.tx,shot.ty,shot.tz);
   this.camera.updateProjectionMatrix();this.entryWake.update(t,this.camera,(id==='descent'||id==='approach'||id==='airlift')&&t<RAID_DROP_START+.42);this.renderer.render(this.ground,this.camera);

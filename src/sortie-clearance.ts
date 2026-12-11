@@ -25,6 +25,7 @@ const FIXTURES:readonly Fixture[]=[
 export function guidePose(p:number){p=clamp(p);return {zoom:1+.105*ease(p),levels:FIXTURES.map((_,i)=>ease((p-i*.073)/.11)),ambient:.62-.44*ease(p/.87)};}
 export function pilotPose(p:number){p=clamp(p);return {zoom:1.015+.075*ease(p),link:ease((p-.22)/.17),talk:ease((p-.34)/.10)*(1-ease((p-.82)/.13)),reflect:ease((p-.06)/.19)*(1-ease((p-.72)/.23))};}
 export function throttlePose(p:number){p=clamp(p);const q=ease((p-.12)/.58),settle=Math.sin((p-.70)*48)*Math.exp(-Math.max(0,p-.7)*24)*ease((p-.70)/.035);return {travel:q,angle:.045-.285*q+.009*settle,green:p>.72,light:.18+.82*ease((p-.71)/.08),shake:.8*Math.sin(p*48)*ease((p-.12)/.13)*(1-ease((p-.57)/.13))};}
+export function throttleCuffExtension(angle:number){return Math.max(0,Math.ceil(695*1.5*Math.abs(Math.sin(angle))+26));}
 function reset(c:CanvasRenderingContext2D){c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.filter='none';c.fillStyle='#07101b';c.fillRect(0,0,W,H);}
 function cover(c:CanvasRenderingContext2D,img:HTMLImageElement,x:number,y:number,w:number,h:number,fx=.5,fy=.5){const z=Math.max(w/img.naturalWidth,h/img.naturalHeight),sw=w/z,sh=h/z;c.drawImage(img,(img.naturalWidth-sw)*fx,(img.naturalHeight-sh)*fy,sw,sh,x,y,w,h);}
 function polygon(c:CanvasRenderingContext2D,pts:readonly Point[]){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x*S,y*T):c.moveTo(x*S,y*T));c.closePath();}
@@ -72,8 +73,16 @@ export function renderThrottle(c:CanvasRenderingContext2D,guide:HTMLImageElement
  c.save();c.globalCompositeOperation='screen';radial(c,340,345,245,168,[[0,`rgba(${color},${pose.green?.26:.17})`],[1,`rgba(${color},0)`]]);radial(c,100,42,112,52,[[0,`rgba(${color},.44)`],[1,`rgba(${color},0)`]]);c.restore();
  // Positive travel is physical rotation about the bottom of the shaft. Grip, glove and cuff remain registered.
  const gx=500,gy=-25,gs=1.5,px=gx+105*gs,py=gy+504*gs;
+ // Fixed cockpit sill behind the moving cuff; it is not attached to the lever.
+ c.save();const sill=c.createLinearGradient(0,550,0,720);sill.addColorStop(0,'#34404e');sill.addColorStop(.08,'#202b38');sill.addColorStop(1,'#101923');c.fillStyle=sill;c.beginPath();c.moveTo(810,720);c.lineTo(1120,615);c.lineTo(1280,568);c.lineTo(1280,720);c.closePath();c.fill();c.strokeStyle='#485666';c.lineWidth=2;c.beginPath();c.moveTo(810,720);c.lineTo(1120,615);c.lineTo(1280,568);c.stroke();c.restore();
  // Deep base behind the rotating cutout hides its lower crop outside the actual hinge.
  c.save();c.fillStyle='#111b28';c.beginPath();c.moveTo(548,692);c.lineTo(733,666);c.lineTo(875,720);c.lineTo(514,720);c.closePath();c.fill();c.strokeStyle='#3d4957';c.lineWidth=3;c.stroke();c.restore();
- c.save();c.translate(px,py);c.rotate(pose.angle);c.translate(-px,-py);c.drawImage(grip,gx,gy,695*gs,504*gs);
+ c.save();c.translate(px,py);c.rotate(pose.angle);c.translate(-px,-py);
+ // Extend the existing painted cuff below its original crop in local space.
+ // Sample only the bottom few rows; the original hand/lever pixels remain intact.
+ // The extension follows the same rigid pivot and is clipped by the frame.
+ const ext=throttleCuffExtension(pose.angle),strip=Math.max(1,Math.round(grip.naturalHeight*8/504));
+ if(ext>0)c.drawImage(grip,0,grip.naturalHeight-strip,grip.naturalWidth,strip,gx,gy+504*gs-1,695*gs,ext);
+ c.drawImage(grip,gx,gy,695*gs,504*gs);
  c.save();c.globalCompositeOperation='screen';radial(c,640,286,185,125,[[0,`rgba(${color},${pose.green?.14:.075})`],[1,`rgba(${color},0)`]]);c.restore();c.restore();c.restore();
  vignette(c,.50);return pose;}

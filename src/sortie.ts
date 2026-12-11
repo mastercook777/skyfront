@@ -1,7 +1,7 @@
 import {SortieAnimatic} from './sortie-animatic';
 import {releasePaintPose} from './sortie-salvo-cutin';
 import {SORTIE_END,sortieShot,ease,clamp,lampLevel,sortieAudioOffset,launchProgressAt,VOCAL_ENTRY,isAnimaticShot,titleReveal,LAUNCH_END} from './sortie-timeline';
-import {renderLayeredLaunch} from './sortie-launch';
+import {renderLayeredLaunch,prepareLaunch} from './sortie-launch';
 import {renderGuide,renderPilot,renderThrottle} from './sortie-clearance';
 import {renderBow,highAirMotion} from './sortie-bow';
 import {PreviewAudio} from './op-audio-clock';
@@ -16,7 +16,8 @@ const airliftCanvas=$<HTMLCanvasElement>('airlift');
 const plate=$<HTMLImageElement>('animatic-plate'),veil=$<HTMLCanvasElement>('animatic-veil'),title=$('animatic-title');
 const flightBack=$<HTMLCanvasElement>('flight-back');
 let animatic:SortieAnimatic|null=null;
-const ctx=launch.getContext('2d',{willReadFrequently:true})!;
+const compactLaunch=matchMedia('(pointer: coarse)').matches;
+const ctx=launch.getContext('2d',{willReadFrequently:!compactLaunch})!;
 const cockpitLayer=new Image();cockpitLayer.id='cockpit-layer';cockpitLayer.alt='';cockpitLayer.src=import.meta.env.BASE_URL+'op/cockpit-frame.webp';portrait.prepend(cockpitLayer);
 const operatorPanel=document.createElement('div');operatorPanel.id='operator-panel';portrait.insertBefore(operatorPanel,operator);
 const linkSignal=document.createElement('span');linkSignal.id='link-signal';linkSignal.innerHTML='<b></b><b></b><b></b><b></b><b></b>';portrait.querySelector('#comms')?.append(linkSignal);
@@ -42,10 +43,10 @@ function view(time:number,visualTime=time){const {shot,progress,elapsed}=sortieS
  if(id==='tunnel'){const pose=renderGuide(ctx,guideArt,p);stage.dataset.guideState='red';stage.dataset.guideQuality='painted';stage.dataset.lamps=String(pose.levels.filter(x=>x>.8).length);stage.dataset.guideZoom=pose.zoom.toFixed(3);}
  if(id==='pilot'){const pose=renderPilot(ctx,pilotArt,operatorArt,p,elapsed);stage.dataset.guideState='red';stage.dataset.pilotLink=pose.link.toFixed(3);stage.dataset.pilotQuality='integrated';stage.dataset.pilotVisor='painted-clipped';}
  if(id==='throttle'){const pose=renderThrottle(ctx,guideArt,cockpitLayer,consoleArt,gripArt,p);stage.dataset.throttle=pose.travel.toFixed(3);stage.dataset.clearance=pose.green?'green':'red';stage.dataset.guideState=stage.dataset.clearance;stage.dataset.throttleQuality='illustrated-layers';stage.dataset.consoleGrade='perspective-instrument';stage.dataset.throttleAngle=pose.angle.toFixed(5);}
- if(id==='launch'){stage.dataset.guideState='green';const pose=renderLayeredLaunch(ctx,planeLayer,skyLayer,tunnelLayer,p,elapsed);stage.dataset.launchProgress=p.toFixed(5);stage.dataset.vocalEntry=String(VOCAL_ENTRY);stage.dataset.launchMode='layers';stage.dataset.launchQuality='painted';stage.dataset.skyWidth=String(skyLayer.naturalWidth);stage.dataset.attitude=pose.attitude.toFixed(5);stage.dataset.contactSmoke=pose.contactSmoke.toFixed(3);stage.dataset.planeX=pose.x.toFixed(3);stage.dataset.planeWidth=pose.width.toFixed(3);stage.dataset.thrust=pose.thrust.toFixed(3);stage.dataset.exit=pose.exit.toFixed(3);flash.style.opacity=String(.13*Math.max(0,1-Math.abs(p-.81)/.045));}
+ if(id==='launch'){stage.dataset.guideState='green';const pose=renderLayeredLaunch(ctx,planeLayer,skyLayer,tunnelLayer,p,elapsed,compactLaunch);stage.dataset.launchProgress=p.toFixed(5);stage.dataset.vocalEntry=String(VOCAL_ENTRY);stage.dataset.launchMode='layers';stage.dataset.launchProfile=compactLaunch?'compact':'full';stage.dataset.launchQuality='painted';stage.dataset.skyWidth=String(skyLayer.naturalWidth);stage.dataset.attitude=pose.attitude.toFixed(5);stage.dataset.contactSmoke=pose.contactSmoke.toFixed(3);stage.dataset.planeX=pose.x.toFixed(3);stage.dataset.planeWidth=pose.width.toFixed(3);stage.dataset.thrust=pose.thrust.toFixed(3);stage.dataset.exit=pose.exit.toFixed(3);flash.style.opacity=String(.13*Math.max(0,1-Math.abs(p-.81)/.045));}
  if(later&&animatic){
   const pose=animatic.render(id,p,visualTime);stage.dataset.animaticLayer=pose.layer;stage.dataset.panoramaUnits=String(pose.panorama);stage.dataset.raidKills=String(pose.kills);stage.dataset.salvoMissiles=String(pose.missiles);stage.dataset.salvoEnemies=String(pose.enemyCount);stage.dataset.salvoCamera=pose.salvoCamera;stage.dataset.salvoTrails=String(pose.trails);stage.dataset.salvoHits=String(pose.hits);stage.dataset.salvoLocked=String(pose.locked);stage.dataset.cutinArt=pose.cutinLeft>.001||pose.cutinRight>.001?'practical-mfd-painted-cels':'none';stage.dataset.cutinLeft=pose.cutinLeft.toFixed(3);stage.dataset.cutinRight=pose.cutinRight.toFixed(3);stage.dataset.releasePose=pose.cutinRight>.001?releasePaintPose(visualTime).frame:'none';stage.dataset.cleaveShards=String(pose.cleaveShards);stage.dataset.cleaveSparks=String(pose.cleaveSparks);stage.dataset.cleaveFlash=pose.cleaveFlash.toFixed(3);stage.dataset.raidThrottle=pose.throttle.toFixed(3);stage.dataset.entryWake=String(pose.entryWake);stage.dataset.raidEngaged=String(pose.engaged);stage.dataset.raidX=pose.heroX.toFixed(2);stage.dataset.raidZ=pose.heroZ.toFixed(2);stage.dataset.flightQuality=pose.polished?'layered-cinematic':'draft';stage.dataset.animaticVeil=pose.veil.toFixed(3);stage.dataset.animaticJoin=pose.join.toFixed(3);stage.dataset.animaticForm=pose.form.toFixed(3);stage.dataset.animaticDive=pose.dive.toFixed(3);stage.dataset.animaticClimb=pose.climb.toFixed(3);stage.dataset.animaticSurge=pose.surge.toFixed(3);stage.dataset.animaticPainted=pose.painted.toFixed(3);stage.dataset.airliftCarried=String(pose.carried);stage.dataset.airliftGrounded=String(pose.grounded);
-  if(id==='formation'&&pose.painted>.001){renderLayeredLaunch(ctx,planeLayer,skyLayer,tunnelLayer,1,LAUNCH_END-12.67612);launch.hidden=false;launch.style.zIndex='2';launch.style.opacity=String(pose.painted);}
+  if(id==='formation'&&pose.painted>.001){renderLayeredLaunch(ctx,planeLayer,skyLayer,tunnelLayer,1,LAUNCH_END-12.67612,compactLaunch);launch.hidden=false;launch.style.zIndex='2';launch.style.opacity=String(pose.painted);}
   if(id==='title'){title.hidden=false;const r=titleReveal(time);titlePart(titleLogo,r.logo);titlePart(titlePilot,r.pilot);titlePart(titleOperator,r.operator);titleMenu.forEach((m,i)=>titlePart(m,r.menu[i]));}
  }
  seek.value=String(time);$('clock').textContent=time.toFixed(2)+' / '+SORTIE_END.toFixed(2);
@@ -100,7 +101,7 @@ async function init(){
  try{await Promise.all([fortressLayer.decode(),gateLayer.decode(),planeLayer.decode(),skyLayer.decode(),tunnelLayer.decode(),pilot.decode(),operator.decode(),cockpitLayer.decode(),guideArt.decode(),pilotArt.decode(),operatorArt.decode(),gripArt.decode(),consoleArt.decode(),releaseReady.decode(),releasePressed.decode()]);}
  catch{status.textContent='Opening art failed to load. Refresh and retry.';return;}
  try{animatic=new SortieAnimatic(airliftCanvas,skyLayer,plate,veil,flightBack,consoleArt,releaseReady,releasePressed);}catch{status.textContent='WebGL unavailable for the animatic. Opening preview cannot initialize.';return;}
- ready=true;controls();view(0);if(restoring)await restoreAudio();
+ prepareLaunch(compactLaunch);ready=true;controls();view(0);if(restoring)await restoreAudio();
 }
 function loop(){requestAnimationFrame(loop);if(!playing){if(titleIdle&&!document.hidden)view(SORTIE_END,SORTIE_END+(performance.now()-titleIdle)/1000);return;}if(loaded&&!audio.running){stop();status.textContent='Audio interrupted. Tap PLAY to resume.';return;}local=Math.min(SORTIE_END,loaded?audio.time:(performance.now()-anchor)/1000);view(local);if(local>=SORTIE_END-.008){stop();seekTo(SORTIE_END);titleIdle=performance.now();status.textContent=loaded?'TAKE 1 · End of current sortie. Tap REPLAY for music from zero.':'End of current sortie. Select Take 1 for music or tap REPLAY.';}}
 for(const btn of document.querySelectorAll<HTMLButtonElement>('[data-cue]'))btn.onclick=()=>seekTo(Number(btn.dataset.cue));

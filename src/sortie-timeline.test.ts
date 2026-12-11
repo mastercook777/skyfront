@@ -87,3 +87,14 @@ describe('P2.30 cinematic aircraft destruction',()=>{
   }
  });
 });
+
+import {gateShake} from './sortie-bow';
+import {launchRenderProfile,launchVisibleCrop} from './sortie-launch';
+import {throttlePose,throttleCuffExtension} from './sortie-clearance';
+describe('P2.31 OP regression polish',()=>{
+ it('reserves shake overscan and restores a finite pressure pulse',()=>{const q=gateShake(.2);expect(Math.hypot(q.x,q.y)).toBeGreaterThan(.5);expect(q.overscan).toBeGreaterThan(1);expect(gateShake(0).x).toBe(0);expect(gateShake(1).x).toBe(0);expect(bowEffects(.3).pressure).toBe(1);});
+ it('uses bounded cropped tunnel sampling and fewer mobile heat draws without changing the launch camera',()=>{expect(launchRenderProfile(true).scale).toBeLessThan(launchRenderProfile(false).scale);expect(launchRenderProfile(true).heatStep).toBe(12);for(let i=0;i<=100;i++){const q=launchVisibleCrop(i/100);expect(q.sx).toBeGreaterThanOrEqual(0);expect(q.sy).toBeGreaterThanOrEqual(0);expect(q.sx+q.sw).toBeLessThanOrEqual(1.00000001);expect(q.sy+q.sh).toBeLessThanOrEqual(1.00000001);expect(q.dw).toBeGreaterThan(0);expect(q.dh).toBeGreaterThan(0);}});
+ it('extends the cuff through the maximum rotated crop without altering lever travel',()=>{expect(throttleCuffExtension(throttlePose(1).angle)).toBeGreaterThan(240);expect(throttlePose(1).green).toBe(true);});
+ it('brakes continuously to rest, keeps the nose level or slightly raised, and holds the carrier height through release',()=>{let vx=Infinity;for(let i=0;i<=100;i++){const p=i/100,q=entryFlight(RAID_DROP_START+(RAID_GROUND_START-RAID_DROP_START)*p);expect(q.vx).toBeLessThanOrEqual(vx+1e-9);vx=q.vx;expect(q.pitch).toBeLessThanOrEqual(1e-9);if(p<=.24)expect(q.y).toBeCloseTo(5.5);}expect(vx).toBeCloseTo(0);expect(raidPose('airlift',1).x).toBe(35);});
+ it('travels diagonally during the powered climb, preserving the locked sky handoff',()=>{const q=raidPose('ascent',.3);expect(q.x-RAID_LIFT_X).toBeGreaterThan(q.y*.8);expect(q.x-RAID_LIFT_X).toBeLessThan(q.y);expect(ascentSkyPose(1)).toMatchObject({x:0,y:5,z:0,pitch:-.08});});
+});

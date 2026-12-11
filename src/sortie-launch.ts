@@ -2,7 +2,8 @@ import {layeredLaunchPose,ease,clamp} from './sortie-timeline';
 // All distances are in the original 640×360 shot coordinate system. The output
 // canvas may be higher resolution; the painted scene and effects stay registered.
 type Point=[number,number];
-const W=640,H=360,DPR=2;
+const W=640,H=360;
+export function launchRenderProfile(compact:boolean){return compact?{scale:1.5,heatStep:12}:{scale:2,heatStep:3};}
 const PORTAL:Point=[501,211]; // traced aperture center in tunnel-painted.webp
 let plate:HTMLCanvasElement|undefined;
 let vapor:HTMLCanvasElement|undefined;
@@ -27,22 +28,34 @@ export function launchCamera(progress:number){
  return {zoom,cx,cy};
 }
 function cover(c:CanvasRenderingContext2D,img:HTMLImageElement,drift:number){const s=Math.max(W/img.naturalWidth,H/img.naturalHeight)*1.035;const w=img.naturalWidth*s,h=img.naturalHeight*s;c.drawImage(img,(W-w)*(.56+drift),(H-h)*.5,w,h);}
-function makePlate(sky:HTMLImageElement,tunnel:HTMLImageElement,p:number){
- if(!plate){plate=document.createElement('canvas');plate.width=W*DPR;plate.height=H*DPR;}
- const c=plate.getContext('2d')!;c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='#7da8d5';c.fillRect(0,0,W,H);cover(c,sky,.10*p);
+export function prepareLaunch(compact=false){
+ const {scale}=launchRenderProfile(compact);
+ if(!plate){plate=document.createElement('canvas');}
+ if(plate.width!==W*scale||plate.height!==H*scale){plate.width=W*scale;plate.height=H*scale;}
+ if(!vapor)vapor=makeVapor();if(!tireVapor)tireVapor=makeTireVapor();
+}
+export function launchVisibleCrop(p:number){
+ const a=launchCamera(p),x=a.cx-PORTAL[0]*a.zoom,y=a.cy-PORTAL[1]*a.zoom,w=W*a.zoom,h=H*a.zoom;
+ const dx=Math.max(0,x),dy=Math.max(0,y),dw=Math.min(W,x+w)-dx,dh=Math.min(H,y+h)-dy;
+ return {dx,dy,dw,dh,sx:(dx-x)/w,sy:(dy-y)/h,sw:dw/w,sh:dh/h};
+}
+function makePlate(sky:HTMLImageElement,tunnel:HTMLImageElement,p:number,compact:boolean){
+ prepareLaunch(compact);const out=plate!,scale=out.width/W;
+ const c=out.getContext('2d')!;c.setTransform(scale,0,0,scale,0,0);c.fillStyle='#7da8d5';c.fillRect(0,0,W,H);cover(c,sky,.10*p);
  const a=launchCamera(p);
- c.drawImage(tunnel,a.cx-PORTAL[0]*a.zoom,a.cy-PORTAL[1]*a.zoom,W*a.zoom,H*a.zoom);
+ if(compact){const q=launchVisibleCrop(p);if(q.dw>0&&q.dh>0)c.drawImage(tunnel,q.sx*tunnel.naturalWidth,q.sy*tunnel.naturalHeight,q.sw*tunnel.naturalWidth,q.sh*tunnel.naturalHeight,q.dx,q.dy,q.dw,q.dh);}
+ else c.drawImage(tunnel,a.cx-PORTAL[0]*a.zoom,a.cy-PORTAL[1]*a.zoom,W*a.zoom,H*a.zoom);
  // A cool interior, natural daylight through the hole; illumination is additive,
  // never a global white veil. Source art supplies the stationary light fixtures.
- return plate;
+ return out;
 }
-function heat(c:CanvasRenderingContext2D,bg:HTMLCanvasElement,x:number,y:number,length:number,r:number,elapsed:number,strength:number,angle:number){
+function heat(c:CanvasRenderingContext2D,bg:HTMLCanvasElement,x:number,y:number,length:number,r:number,elapsed:number,strength:number,angle:number,step:number){
  if(strength<.02||length<8)return;
  const ca=Math.cos(angle),sa=Math.sin(angle);
  const pts:Point[]=[[2,-r],[-length,-r*1.3],[-length,r*1.6],[0,r]].map(([u,v])=>[x+u*ca-v*sa,y+u*sa+v*ca]);
  c.save();poly(c,pts);c.clip();
  const left=Math.max(0,Math.floor(Math.min(...pts.map(v=>v[0])))),right=Math.min(W,Math.ceil(Math.max(...pts.map(v=>v[0]))));const top=Math.max(0,Math.floor(Math.min(...pts.map(v=>v[1])))),bottom=Math.min(H,Math.ceil(Math.max(...pts.map(v=>v[1]))));
- if(right>left&&bottom>top){for(let yy=top;yy<bottom;yy+=3){const hh=Math.min(3,bottom-yy);const shift=Math.sin(yy*.24+elapsed*42)*2.6*strength+Math.sin(yy*.11-elapsed*31)*1.1*strength;c.drawImage(bg,left*DPR,yy*DPR,(right-left)*DPR,hh*DPR,left+shift,yy,right-left,hh+.15);}}
+ if(right>left&&bottom>top){const scale=bg.width/W;for(let yy=top;yy<bottom;yy+=step){const hh=Math.min(step,bottom-yy);const shift=Math.sin(yy*.24+elapsed*42)*2.6*strength+Math.sin(yy*.11-elapsed*31)*1.1*strength;c.drawImage(bg,left*scale,yy*scale,(right-left)*scale,hh*scale,left+shift,yy,right-left,hh+.15);}}
  c.restore();
 }
 function jet(c:CanvasRenderingContext2D,nx:number,ny:number,r:number,length:number,thrust:number,elapsed:number,index:number){
@@ -70,17 +83,17 @@ function nozzle(c:CanvasRenderingContext2D,nx:number,ny:number,rx:number,ry:numb
  c.strokeStyle=rgba(105,189,255,.48*thrust);c.lineWidth=.045;c.beginPath();c.ellipse(0,0,.88,.88,0,0,2*Math.PI);c.stroke();
  for(let j=0;j<8;j++){const q=j*Math.PI/4+elapsed*.25;c.strokeStyle=rgba(174,228,255,.28*thrust);c.beginPath();c.moveTo(Math.cos(q)*.84,Math.sin(q)*.84);c.lineTo(Math.cos(q)*.96,Math.sin(q)*.96);c.stroke();}c.restore();
 }
-export function renderLayeredLaunch(c:CanvasRenderingContext2D,plane:HTMLImageElement,sky:HTMLImageElement,tunnel:HTMLImageElement,p:number,elapsed:number){
+export function renderLayeredLaunch(c:CanvasRenderingContext2D,plane:HTMLImageElement,sky:HTMLImageElement,tunnel:HTMLImageElement,p:number,elapsed:number,compact=false){
  const a=layeredLaunchPose(p),cam=launchCamera(p),w=a.width,h=w*plane.naturalHeight/plane.naturalWidth,x=a.x-w/2,y=a.y-h/2;
  const anchor=(u:number,v:number):Point=>[x+w*u,y+h*v];
  const ns=[anchor(.252,.725),anchor(.459,.729)],r=w*.044,ry=h*.127,thrust=a.thrust,len=w*(.055+.49*thrust),inside=1-a.exit;
  const rotatePoint=([px,py]:Point):Point=>{const dx=px-a.x,dy=py-a.y,co=Math.cos(a.attitude),si=Math.sin(a.attitude);return [a.x+dx*co-dy*si,a.y+dx*si+dy*co];};
- const bg=makePlate(sky,tunnel,p),sx=c.canvas.width/W,sy=c.canvas.height/H;
+ const bg=makePlate(sky,tunnel,p,compact),profile=launchRenderProfile(compact),sx=c.canvas.width/W,sy=c.canvas.height/H;
  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,c.canvas.width,c.canvas.height);c.save();c.scale(sx,sy);
  const jitter=a.shake*.55;c.translate(Math.sin(elapsed*52)*jitter,Math.sin(elapsed*63)*jitter);c.translate(W/2,H/2);c.scale(1.015,1.015);c.translate(-W/2,-H/2);
  c.drawImage(bg,0,0,W,H);
  // Thermal refraction: sample the actual painted background only behind nozzles.
- for(const [nx,ny] of ns.map(rotatePoint))heat(c,bg,nx,ny,len*1.22,r*1.6,elapsed,thrust*(.3+.7*inside),-.235+a.attitude);
+ for(const [nx,ny] of ns.map(rotatePoint))heat(c,bg,nx,ny,len*1.22,r*1.6,elapsed,thrust*(.3+.7*inside),-.235+a.attitude,profile.heatStep);
  // The plane interacts with the floor: soft contact shadow, wheel contact and
  // elongated blue reflected energy. These fade with the takeoff, not the tunnel.
  const floorY=y+h+19*w/400;

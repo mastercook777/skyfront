@@ -158,16 +158,23 @@ function engine(c:CanvasRenderingContext2D,n:Nozzle,p:number,i:number){
 // Cached soft, irregular dust texture: overlapping lobes rather than circles.
 let dust:HTMLCanvasElement|null=null;
 function dustTexture(){if(dust)return dust;dust=document.createElement('canvas');dust.width=96;dust.height=64;const c=dust.getContext('2d')!;
- for(let i=0;i<11;i++){const x=19+(i*31%58),y=19+(i*17%26),r=10+(i*13%13)+i%3*3;glow(c,x,y,r,'rgba(193,201,204,.16)');}return dust;}
+ for(let i=0;i<14;i++){const x=19+(i*31%58),y=19+(i*17%26),r=12+(i*7%13);glow(c,x,y,r,'rgba(224,231,237,.42)');}return dust;}
+export function gateShake(p:number){
+ const v=bowEffects(p).vibration;
+ return {x:3.1*v*Math.sin(p*210),y:2.3*v*Math.sin(p*247),overscan:1.012};
+}
 function gateVapor(c:CanvasRenderingContext2D,p:number){
  const {pressure}=bowEffects(p);if(pressure<=0)return;
  c.save();const tex=dustTexture();
+ // Short pressure jets are rooted on the lower side pistons, before the rolling cloud.
+ const jet=ease((p-.115)/.035)*(1-ease((p-.29)/.20));
+ for(const side of [-1,1]){const x=side<0?334:666,y=328;c.save();c.translate(x,y);c.scale(side,1);c.rotate(.13);const length=34+35*ease((p-.12)/.20),g=c.createLinearGradient(0,0,length,0);g.addColorStop(0,`rgba(240,247,252,${.92*jet})`);g.addColorStop(.25,`rgba(216,230,241,${.72*jet})`);g.addColorStop(1,'rgba(211,223,234,0)');c.fillStyle=g;c.beginPath();c.moveTo(-3,-4);c.quadraticCurveTo(length*.48,-15,length,0);c.quadraticCurveTo(length*.48,18,-3,4);c.closePath();c.fill();c.restore();}
  // One finite release per piston, no looping smoke or sparks. First fast jets,
  // then heavy rolling lower dust and suspended debris.
  for(const side of [-1,1])for(let j=0;j<7;j++){
   const age=clamp((p-.12-j*.021)/.55);if(age<=0||age>=1)continue;
   const x=(side<0?334:666)+side*(7+age*43)+(j%3-1)*5,y=328+age*17+(j%2)*5;
-  c.globalAlpha=pressure*Math.sin(Math.PI*age)*(.58+j%2*.13);c.save();c.translate(x,y);c.rotate(side*.09);const w=35+age*65;c.drawImage(tex,-w/2,-w*.28,w,w*.56);c.restore();
+  c.globalAlpha=pressure*Math.sin(Math.PI*age)*(.82+j%2*.12);c.save();c.translate(x,y);c.rotate(side*.09);const w=35+age*65;c.drawImage(tex,-w/2,-w*.28,w,w*.56);c.restore();
  }
  c.globalAlpha=1;for(let i=0;i<26;i++){
   const age=clamp((p-.14-(i%8)*.009)/.48);if(age<=0||age>=1)continue;const side=i%2?-1:1,x=(side<0?336:664)+side*(age*(22+i%7*8)),y=329+(i%5-2)*3+age*age*20;
@@ -177,8 +184,12 @@ function gateVapor(c:CanvasRenderingContext2D,p:number){
 export function renderBow(c:CanvasRenderingContext2D,fortress:HTMLImageElement,gate:HTMLImageElement,shot:'fortress'|'gate',progress:number,skyArt?:HTMLImageElement){
  const p=clamp(progress),cam=bowCamera(shot,p),fx=bowEffects(p),open=shot==='gate'?bowGateOpen(p):0,poly=shot==='gate'?close:wide;
  c.save();c.setTransform(c.canvas.width/W,0,0,c.canvas.height/H,0,0);c.clearRect(0,0,W,H);c.fillStyle='#1c518c';c.fillRect(0,0,W,H);
- const shake=shot==='gate'?fx.vibration:0,dx=Math.max(W-W*cam.zoom,Math.min(0,W/2-cam.cx*cam.zoom+shake*Math.sin(p*210))),dy=Math.max(H-H*cam.zoom,Math.min(0,H/2-cam.cy*cam.zoom+shake*Math.sin(p*247)));
- c.save();c.translate(dx,dy);c.scale(cam.zoom,cam.zoom);
+ const dx=Math.max(W-W*cam.zoom,Math.min(0,W/2-cam.cx*cam.zoom)),dy=Math.max(H-H*cam.zoom,Math.min(0,H/2-cam.cy*cam.zoom));
+ c.save();
+ // Clamp the base framing only. A separate overscanned transform leaves room
+ // for the mechanical kick even when the pan is already at the image edge.
+ if(shot==='gate'){const k=gateShake(p);c.translate(W/2+k.x,H/2+k.y);c.scale(k.overscan,k.overscan);c.translate(-W/2,-H/2);}
+ c.translate(dx,dy);c.scale(cam.zoom,cam.zoom);
  if(shot==='fortress'&&skyArt){
   movingSky(c,skyArt,p);
   c.save();c.translate(0,highAirMotion(p).hover);c.drawImage(shipHoldout(fortress),0,0,W,H);

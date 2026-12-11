@@ -15,7 +15,7 @@ export const RAID_REVEAL_START=(18.61817+20.31690)/2;
 export const RAID_APPROACH_START=20.31690;
 const APPROACH_DURATION=RAID_DROP_START-RAID_APPROACH_START,DESCENT_DURATION=RAID_APPROACH_START-RAID_REVEAL_START,AIRLIFT_DURATION=RAID_GROUND_START-RAID_DROP_START;
 type XYZ={x:number;y:number;z:number};
-const vEnd=6/AIRLIFT_DURATION;
+const vEnd=12/AIRLIFT_DURATION; // distance integral: 6 units, velocity falls to zero
 const a0={x:-23,y:20,z:-7},a1={x:-3,y:17,z:-11},a2={x:29-vEnd*APPROACH_DURATION/3,y:5.5,z:13},a3={x:29,y:5.5,z:13};
 const d0={x:-52,y:36,z:0},d1={x:-52+32*DESCENT_DURATION/3,y:36-27*DESCENT_DURATION/3,z:-4*DESCENT_DURATION/3},d3=a0;
 const d2={x:d3.x-(a1.x-a0.x)*DESCENT_DURATION/APPROACH_DURATION,y:d3.y-(a1.y-a0.y)*DESCENT_DURATION/APPROACH_DURATION,z:d3.z-(a1.z-a0.z)*DESCENT_DURATION/APPROACH_DURATION};
@@ -28,8 +28,10 @@ export function entryFlight(t:number){
  if(t<RAID_REVEAL_START){const q=curve(d0,d1,d2,d3,0,DESCENT_DURATION),age=t-RAID_REVEAL_START;return {...q,x:q.x+q.vx*age,y:q.y+q.vy*age,z:q.z+q.vz*age,bank:0};}
  if(t<RAID_APPROACH_START){const p=clamp((t-RAID_REVEAL_START)/DESCENT_DURATION),q=curve(d0,d1,d2,d3,p,DESCENT_DURATION);return {...q,bank:-.20*ease(p)};}
  if(t<RAID_DROP_START){const p=clamp((t-RAID_APPROACH_START)/APPROACH_DURATION),q=curve(a0,a1,a2,a3,p,APPROACH_DURATION);return {...q,bank:-.20*(1-ease(p))-.28*Math.sin(Math.PI*p)};}
- const p=clamp((t-RAID_DROP_START)/AIRLIFT_DURATION),u=clamp(p/.86),vy=-2.3*6*u*(1-u)/(.86*AIRLIFT_DURATION);
- return {x:29+6*p,y:5.5-2.3*ease(p/.86),z:13,vx:vEnd,vy,vz:0,speed:Math.hypot(vEnd,vy),yaw:Math.PI/2,pitch:Math.atan2(-vy,vEnd),bank:.10*Math.sin(Math.PI*p)};
+ const p=clamp((t-RAID_DROP_START)/AIRLIFT_DURATION),u=clamp((p-.26)/.74),vy=-2.3*6*u*(1-u)/(.74*AIRLIFT_DURATION),vx=vEnd*(1-p);
+ // The carrier first levels and brakes during the actual releases. Vertical
+ // settling later uses its lift authority, not a nose-down flight attitude.
+ return {x:29+6*(2*p-p*p),y:5.5-2.3*ease(u),z:13,vx,vy,vz:0,speed:Math.hypot(vx,vy),yaw:Math.PI/2,pitch:-.065*Math.sin(Math.PI*p),bank:0};
 }
 // OP-only throttle: velocity-driven deceleration and a powered climb override,
 // independently of the capped live aircraft plume formula.
@@ -45,7 +47,7 @@ export function raidPose(id:RaidShot,p:number){
  if(id==='approach')return {...entryFlight(mix(RAID_APPROACH_START,RAID_DROP_START,p)),form:0,melee:-1};
  if(id==='airlift')return {...entryFlight(mix(RAID_DROP_START,RAID_GROUND_START,p)),form:0,melee:-1};
  if(id==='ground'){const t=mix(RAID_GROUND_START,RAID_ASCENT_START,p),age=t-RAID_GROUND_START,form=ease(age/.50),slash=clamp((t-RAID_SWING_START)/.72);const x=t<=RAID_HIT?35+3.2*ease((age-.50)/(RAID_HIT-RAID_GROUND_START-.50)):mix(38.2,RAID_LIFT_X,ease((t-RAID_HIT)/.18));return {x,y:3.2*(1-ease(age/.58)),z:13,yaw:Math.PI/2,bank:0,pitch:0,form,melee:t>=RAID_SWING_START?slash:-1};}
- const t=mix(RAID_ASCENT_START,RAID_MISSILES_START,p),lift=ease(p/.16),rise=p<=0?0:p>=1?1:p*p*(2-p);return {x:RAID_LIFT_X+13*rise,y:48*rise,z:13,yaw:Math.PI/2,bank:0,pitch:-.65*ease(p/.65),form:1-ease((p-.06)/.46),melee:t<RAID_SWING_END?clamp((t-RAID_SWING_START)/.72):-1,thrust:lift};
+ const t=mix(RAID_ASCENT_START,RAID_MISSILES_START,p),lift=ease(p/.16),rise=p<=0?0:p>=1?1:p*p*(2-p);return {x:RAID_LIFT_X+42*rise,y:48*rise,z:13,yaw:Math.PI/2,bank:0,pitch:-.85*ease(p/.52),form:1-ease((p-.06)/.46),melee:t<RAID_SWING_END?clamp((t-RAID_SWING_START)/.72):-1,thrust:lift};
 }
 const DROP_DURATION=RAID_GROUND_START-RAID_DROP_START;
 export const RAID_SUPPORT_TARGETS=[{x:18,z:0},{x:19,z:8},{x:21,z:28}] as const;
@@ -58,10 +60,10 @@ export function raidCargo(id:RaidShot,p:number){
   const release=.035+i*.105,land=.49+i*.105,fall=clamp((u-release)/(land-release)),phase=u<release?'carried':u<land?'falling':'grounded';
   const landX=28+i*1.65,landZ=13+(i-1)*2.45,age=Math.max(0,t-(RAID_DROP_START+land*DROP_DURATION));
   const progress=1-Math.exp(-age*.72),dx=[-9,-7,-6][i],dz=[-5.5,4.0,10][i];
-  const x=mix(29+6*release-.55,landX,ease(fall))+dx*progress,z=mix(13-(i-1)*1.1,landZ,ease(fall))+dz*progress;
+  const carrier=raidPose('airlift',release),x=mix(carrier.x-.55*Math.cos(carrier.pitch)+1.05*Math.sin(carrier.pitch),landX,ease(fall))+dx*progress,z=mix(13-(i-1)*1.1,landZ,ease(fall))+dz*progress;
   const yaw=phase==='grounded'?Math.PI/2+Math.atan2(Math.sin(Math.atan2(dx,dz)-Math.PI/2),Math.cos(Math.atan2(dx,dz)-Math.PI/2))*ease(age/.20):Math.PI/2;
   const target=RAID_SUPPORT_TARGETS[i],fireAge=age-.12-i*.045,period=[.48,.22,.62][i],cycle=fireAge>=0?fireAge%period:0,fire=phase==='grounded'&&fireAge>=0;
-  return {phase,fall,x,y:(raidPose('airlift',release).y-1.05)*(1-fall*fall),z,landX,landZ,dust:clamp(age/.22),age,travel:Math.hypot(dx,dz)*progress,yaw,target,fire,cycle,period};
+  return {phase,fall,x,y:(carrier.y-1.05*Math.cos(carrier.pitch)+.55*Math.sin(carrier.pitch))*(1-fall*fall),z,landX,landZ,dust:clamp(age/.22),age,travel:Math.hypot(dx,dz)*progress,yaw,target,fire,cycle,period};
  });
 }
 export function raidCamera(id:RaidShot,p:number){
@@ -71,7 +73,7 @@ export function raidCamera(id:RaidShot,p:number){
  const end={x:6,y:32,z:-14,tx:30,ty:2,tz:13,fov:46,fog:.010};
  const local={x:12,y:20,z:-7,tx:38,ty:1.2,tz:13,fov:44,fog:.011};
  const finish={x:20,y:19,z:-4,tx:RAID_LIFT_X,ty:1.8,tz:13,fov:43,fog:.011};
- const climb={x:hero.x-20,y:hero.y+8,z:hero.z+13,tx:hero.x+3,ty:hero.y+2,tz:hero.z,fov:48,fog:.008};
+ const lag=1-ease(p/ASCENT_HANDOFF),climb={x:hero.x-20-7*lag,y:hero.y+8-3*lag,z:hero.z+13+5*lag,tx:hero.x+3,ty:hero.y+2,tz:hero.z,fov:48,fog:.008};
  const blend=(a:typeof wide,b:typeof wide,q:number)=>({x:mix(a.x,b.x,q),y:mix(a.y,b.y,q),z:mix(a.z,b.z,q),tx:mix(a.tx,b.tx,q),ty:mix(a.ty,b.ty,q),tz:mix(a.tz,b.tz,q),fov:mix(a.fov,b.fov,q),fog:mix(a.fog,b.fog,q)});
  // Shared nonzero tangents remove the camera's stop/start at the reveal,
  // approach and delivery boundaries. Preserve exact established endpoints.

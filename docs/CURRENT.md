@@ -1,8 +1,8 @@
-# Current handoff — v0.5.59
+# Current handoff — v0.5.60
 Updated 2026-12-11. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Opening — active production
-Producer accepts P2.29 right independently painted side-press cels; both inserts now locked. v0.5.58 Build/Pages succeeded; opening browser review 22 pass/4 failures. P2.30 v0.5.59 changes aerial impact only: first-contact flash, opaque warm fireball, secondary pockets, short forward-tumbling wreck with engine off, larger panel fragments, pooled sparks and delayed smoke. All camera/music/trajectory cues unchanged, including 34.745 lyric, provisional Title and exact Take 1. Added deterministic phase/pose tests. CI/Pages and producer device review pending. Next Title beat/portraits.
+Producer accepts P2.30 aerial destruction, both cut-ins and barrage now locked. v0.5.59 Pages/exact Take 1 verified, 50 OP tests, 351 pass/3 historical failures. P2.31 v0.5.60 targeted producer regression: restore gate pressure and unclamped shake; touch launch cropped lower-cost refraction and prewarm; painted cuff extension and fixed cockpit sill; level airlift deceleration to rest with registered cargo; diagonal forward climb and no detached underside plumes. Preserve all shot, lyric, music and title anchors. CI/Pages, browser and actual phone review pending. Next Title after acceptance.
 
 ## HUD / source art
 C-Lite P9: producer confirms P8 iPhone clipping fix (14/14 HUD browser passes); requests remove duplicate upper-left HP and form text. World hero health remains unchanged and authoritative. Live card now permanent enlarged mech portrait, prominent level and full-width bounded EXP with real fraction/MAX; preserve upgrade/build actions, footprint width, other HUD, Playground and isolated Studio. Update responsive bounds regressions and check actual overhead HP. CI/Pages and phone visual review pending.
