@@ -15,3 +15,5 @@ The existing runtime images are already physically separated under public/op. Pr
 | public/op/sortie/launch-9.webp, launch-atlas.webp | Retained earlier launch poses/reference atlases. |
 
 Title assets are not yet individually registered here; do not infer a finished title. Newly approved OP/Title masters enter this track only. Opening developers may reference core procedural assets for cinematic gameplay shots, but no duplication of game HUD art into this source tree, no automatic promotion to game portraits, and no change to main game entry without acceptance.
+
+P2.14 flight candidate: existing registered sky-hd.webp reused unchanged for far background; independent runtime-generated cloud sheets and optical layers in src/sortie-flight.ts (not AI-painted masters). No new binary intake; producer flight art acceptance pending.

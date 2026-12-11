@@ -1,3 +1,6 @@
+## v0.5.26 — Sortie P2.14 shared flight photography
+- Reuse approved painted sky with cached independent organic cloud-density sheets, layered parallax, aviation light, camera-facing tapered wakes and restrained optical airflow. Wider formation/title framing, continuous callback/title camera. Keep battle draft, locked shots, soundtrack and title reveal schedule unchanged.
+
 ## v0.5.25 — Sortie P2.13 continuous hero action
 - Soft painted-to-3D bridge, solo dive, reverse transformation and climb, missile surge, wingman return, staged temporary title portraits and real navigation. Preserve music and six locked shots; isolated animatic only.
 
