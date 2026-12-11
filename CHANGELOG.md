@@ -1,4 +1,7 @@
 ## v0.5.54 — Sortie P2.27 multi-lock clarity / intact grip
+
+## v0.5.55 — HUD Studio C logistics arrow trial
+- Replace Studio load/drop artwork with paired industrial vector arrows, warm ivory, restrained panel split and triple slash. Retain segmented C-Lite ring. Show 54/44px, ready/active/blocked and prior illustration comparison. Studio-only pending producer approval; no live controls or OP change.
 - Reframe fire-control insert as near-frontal high-contrast airborne scope with four large independently acquiring reticles, amber confirmations and readable lock count. Replace clipped finger/cap animation with continuous inverse raster deformation of the complete approved grip, bounded smooth displacement and alpha-correct sampling, without altering source assets. Preserve P2.24 cameras, cut-in timing, all other shots and Title.
 
 ## v0.5.53 — Sortie P2.26 layered cockpit inserts and world-space return

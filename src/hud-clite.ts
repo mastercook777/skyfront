@@ -46,3 +46,14 @@ export function liveStickArt(){return stick().match(/<svg[\s\S]*?<\/svg>/)![0];}
 export function liveMapFrame(){return svg('0 0 180 110','<path d="M12 2H168L178 12V98L168 108H12L2 98V12Z" fill="none" stroke="#a7b3bd" stroke-width="2"/><path d="M15 8H165L172 15V95L165 102H15L8 95V15Z" fill="none" stroke="#53616e"/><path d="M14 22H30M14 22V36M166 22H150M166 22V36M14 88H30M14 88V74M166 88H150M166 88V74" fill="none" stroke="#adb9c5" stroke-width="2"/>','cl-map-frame','none');}
 export function updateLiveMeter(bar:HTMLElement,fraction:number){const p=clamp(fraction),key=String(Math.round(p*1000));if(bar.dataset.fill===key)return;bar.dataset.fill=key;bar.setAttribute('aria-valuenow',String(Math.round(p*100)));const segments=bar.querySelectorAll<HTMLElement>('i b');segments.forEach((seg,i)=>seg.style.width=clamp(p*segments.length-i)*100+'%');}
 export function updateLiveCargo(pips:HTMLElement,cargo:number,capacity:number){const key=cargo+'/'+capacity;if(pips.dataset.fill===key)return;pips.dataset.fill=key;pips.setAttribute('aria-label',cargo+' of '+capacity+' slots');pips.innerHTML=Array.from({length:capacity},(_,i)=>'<i class="'+(i<cargo?'full':'')+'"></i>').join('');}
+
+// Studio candidate: functional logistics glyphs, not illustrated equipment.
+// One master silhouette, rotated exactly 180 degrees for the inverse action.
+export function logisticsArrow(direction:'load'|'drop'){
+ const rotation=direction==='drop'?' transform="rotate(180 40 40)"':'';
+ return '<svg class="cl-logistics-glyph" viewBox="0 0 80 80" aria-hidden="true" focusable="false" data-direction="'+direction+'"><g'+rotation+'><path class="cl-arrow-body" d="M40 5 72 38 72 44 58 44 50 36 50 70 46 74 34 74 30 70 30 36 22 44 8 44 8 38Z" fill="#dedfd6" stroke="#17232d" stroke-width="1.5" stroke-linejoin="round"/><path d="M40 5 72 38 72 44 58 44 50 36 50 70 46 74 40 74 40 29 62 40 65 40Z" fill="#aab5ba" opacity=".65"/><path d="M12 40H21L40 21 59 40H68" fill="none" stroke="#34434d" stroke-width="2" stroke-linejoin="round"/><path d="M34 53 46 46V50L34 57ZM34 60 46 53V57L34 64ZM34 67 46 60V64L34 71Z" fill="#34434d"/></g></svg>';
+}
+export function logisticsSkill(id:string,direction:'load'|'drop',state:'ready'|'active'|'blocked'='ready',progress=.65){
+ const label=direction==='load'?'Load':'Airdrop';
+ return `<button type="button" class="cl-skill cl-logistics ${state}" data-skill="${esc(id)}" aria-label="${label} ${state}" aria-disabled="${state==='blocked'}">${ring(progress,state==='active'?'cooling':state)}${logisticsArrow(direction)}</button>`;
+}

@@ -22,3 +22,22 @@ test('continuous HQ beam under the foreground timer',async({page})=>{
   }
  }
 });
+
+
+test('C logistics arrows stay readable and inverse at fixed phone sizes',async({page})=>{
+ for(const width of [1280,844,390]){
+  await page.setViewportSize({width,height:900});await page.goto('/hud.html');
+  await expect(page.locator('.studio-actions [data-skill="load"] .cl-logistics-glyph')).toHaveAttribute('data-direction','load');
+  await expect(page.locator('.studio-actions [data-skill="drop"] .cl-logistics-glyph g')).toHaveAttribute('transform','rotate(180 40 40)');
+  for(const direction of ['load','drop']){
+   const ready=page.locator('[data-skill="arrow-'+direction+'-ready"]'),active=page.locator('[data-skill="arrow-'+direction+'-active"]'),blocked=page.locator('[data-skill="arrow-'+direction+'-blocked"]');
+   await expect(ready).toHaveAttribute('aria-disabled','false');await expect(blocked).toHaveAttribute('aria-disabled','true');await expect(active.locator('.cl-cooldown')).toHaveCount(0);
+   expect(await ready.locator('img').count()).toBe(0);expect((await ready.boundingBox())!.width).toBeCloseTo(54);expect((await ready.locator('.cl-logistics-glyph').boundingBox())!.width).toBeCloseTo(32.4,0);
+   expect(await blocked.locator('.cl-logistics-glyph').evaluate(e=>parseFloat(getComputedStyle(e).opacity))).toBeLessThan(.5);
+  }
+  expect((await page.locator('[data-skill="arrow-small-load"]').boundingBox())!.width).toBeCloseTo(44);
+  await page.locator('#tone').click();await page.locator('#scale').click();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+  await page.locator('.studio-logistics-review').screenshot({path:test.info().outputPath('logistics-'+width+'-bright.png')});
+  await page.locator('#tone').click();await page.locator('.studio-logistics-review').screenshot({path:test.info().outputPath('logistics-'+width+'-dark.png')});
+ }
+});
