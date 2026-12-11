@@ -13,5 +13,5 @@ export function sortieShot(time:number){const t=Math.min(SORTIE_END,Math.max(0,N
 export const clamp=(p:number)=>Math.min(1,Math.max(0,p));
 export const ease=(p:number)=>{const x=clamp(p);return x*x*(3-2*x);};
 export function lampLevel(index:number,progress:number){return ease((progress-index*.073)/.11);}
-export function launchFrame(progress:number){const p=clamp(progress);return p<.12?1:p<.25?2:p<.43?3:p<.68?4:5;}
+export function launchFrame(progress:number){const p=clamp(progress);return p<.23?2:p<.43?3:p<.68?4:5;}
 export function sortieAudioOffset(duration:number){if(!Number.isFinite(duration))return null;return Math.abs(duration-104.712)<3||Math.abs(duration-SORTIE_END)<.25&&duration>=SORTIE_END-.06?0:null;}

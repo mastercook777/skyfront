@@ -1,5 +1,5 @@
 import {OP_DURATION,audioOffsetForDuration} from './op-timeline';
-/** Decode once from a local Blob. Only the 20s region is retained in memory.
+/** Decode once from a local Blob. Only the configured preview region is retained in memory.
  * AudioContext's hardware clock drives the animation; never stream/seek an MP3
  * during playback. A new one-shot source is created for every seek or replay. */
 export class PreviewAudio{
