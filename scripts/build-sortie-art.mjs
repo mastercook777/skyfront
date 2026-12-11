@@ -17,3 +17,36 @@ const operatorSource='art/op/candidates/title-operator-p3.1.png';const info=awai
 await sharp(operatorSource).trim({background:'#00000000',threshold:4}).resize({width:800,height:900,fit:'inside',withoutEnlargement:true}).webp({quality:93,alphaQuality:100}).toFile(titleOut+'/operator-p3.1.webp');
 await copyFile('art/op/candidates/skyfront-p3.1.svg',titleOut+'/skyfront-p3.1.svg');
 console.log('Sortie: generated isolated Title candidate assets');
+
+ // P3.3: two independent, non-overlapping transparent portrait cels in one
+ // production sheet (not a concept board). Retain the exact original source.
+ const castSource='art/op/candidates/title-cast-p3.3.png';
+ const castMeta=await sharp(castSource).metadata();
+ if(castMeta.width!==1774||castMeta.height!==887||!castMeta.hasAlpha)throw Error('Unexpected P3.3 cast sheet');
+ // Hand-registered closed-eye cels. Preserve eyebrows, facial silhouette,
+ // mouth, headset, and every other pixel; never squash the eyes or face.
+ const eyelids=[
+ `<path fill="#dbab80" d="M417 266 Q451 251 481 259 Q492 261 504 271 L500 284 Q497 294 490 298 Q453 294 429 281Z"/><path fill="none" stroke="#38261d" stroke-width="2.6" stroke-linecap="round" d="M418 266 Q454 291 483 289 Q494 287 501 276"/><path fill="#d7a67a" d="M568 310 Q579 297 595 300 Q611 303 616 320 L612 333 Q606 343 595 338 Q577 331 568 310Z"/><path fill="none" stroke="#38261d" stroke-width="2.3" stroke-linecap="round" d="M570 311 Q584 331 599 332 Q608 332 613 322"/>`,
+ `<g transform="translate(-887 0)"><path fill="#ebba97" d="M1354 288 Q1386 273 1417 278 Q1435 281 1447 293 Q1444 305 1433 323 Q1394 326 1363 310Z"/><path fill="none" stroke="#372921" stroke-width="2.8" stroke-linecap="round" d="M1356 288 Q1393 317 1425 316 Q1436 313 1443 300"/><path fill="#e8b590" d="M1510 321 Q1526 312 1540 318 Q1556 321 1558 338 L1551 354 Q1538 361 1527 353 Q1515 346 1510 321Z"/><path fill="none" stroke="#372921" stroke-width="2.4" stroke-linecap="round" d="M1512 322 Q1526 346 1541 349 Q1550 347 1556 338"/></g>`
+ ];
+ for(const [i,name] of ['pilot','operator'].entries()){
+  const cel=await sharp(castSource).extract({left:i*887,top:0,width:887,height:887}).png().toBuffer();
+  const closed=await sharp(cel).composite([{input:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="887" height="887">'+eyelids[i]+'</svg>')}]).png().toBuffer();
+  for(const [suffix,art] of [['open',cel],['closed',closed]])await sharp(art).resize(720,720).webp({quality:94,alphaQuality:100}).toFile(titleOut+'/'+name+'-p3.3-'+suffix+'.webp');
+ }
+ // Preserve the accepted operator cut-in registration, exact face and bridge
+ // lighting; only repaint the visible cream uniform panels to dusty rose.
+ // The lossless derivative keeps all unmasked decoded source pixels intact.
+ const original=await sharp('public/op/operator.jpg').removeAlpha().raw().toBuffer({resolveWithObject:true});
+ const ow=original.info.width,oh=original.info.height;
+ const mask=await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="'+ow+'" height="'+oh+'" viewBox="0 0 960 540"><path d="M137 540 L159 495 Q177 465 207 452 L251 445 L296 432 L329 443 L365 467 L411 480 L470 500 L552 540Z" fill="white"/></svg>')).ensureAlpha().raw().toBuffer();
+ const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ for(let i=0;i<ow*oh;i++){
+  const o=i*3,r=original.data[o],g=original.data[o+1],b=original.data[o+2],l=.25*r+.6*g+.15*b;
+  const neutral=1-smooth((b-r-4)/28),gold=1-smooth((r-g-15)/28)*smooth((g-b-10)/20);
+  const weight=mask[i*4+3]/255*smooth((l-57)/50)*neutral*gold;
+  const target=[Math.min(255,l*1.06+5),Math.min(255,l*.72+8),Math.min(255,l*.76+8)];
+  for(let c=0;c<3;c++)original.data[o+c]=Math.round(original.data[o+c]*(1-weight)+target[c]*weight);
+ }
+ await sharp(original.data,{raw:{width:ow,height:oh,channels:3}}).webp({lossless:true}).toFile(out+'/operator-rose-p3.3.webp');
+ console.log('Sortie P3.3: isolated cast, registered blink cels and costume-only cut-in derivative');

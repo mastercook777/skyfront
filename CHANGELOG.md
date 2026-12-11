@@ -1,3 +1,6 @@
+## v0.5.65 — Sortie P3.3 living cast and formation
+- Raise title formation and add bounded independent station-keeping, preserve locked callback and all song anchors. Generate unhelmeted pilot and dusty-rose Operator based on original OP reference, independent cels with local hair movement, breathing and separate blinks. Repaint only the accepted cut-in uniform region using lossless derivative. Original art and game untouched.
+
 ## v0.5.63 — Sortie P3.2 grouped cast and musical title
 
 ## v0.5.64 — One-tap battle report
