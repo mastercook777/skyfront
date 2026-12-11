@@ -1,4 +1,4 @@
-import {clamp,ease,RAID_DROP_START,RAID_GROUND_START,RAID_ASCENT_START,RAID_MISSILES_START,type AnimaticShot} from './sortie-timeline';
+import {clamp,ease,RAID_DROP_START,RAID_GROUND_START,RAID_ASCENT_START,RAID_MISSILES_START,ASCENT_HANDOFF,type AnimaticShot} from './sortie-timeline';
 const mix=(a:number,b:number,p:number)=>p<=0?a:p>=1?b:a+(b-a)*p;
 const bez=(a:number,b:number,c:number,d:number,p:number)=>a*(1-p)**3+3*b*(1-p)**2*p+3*c*(1-p)*p*p+d*p**3;
 const deriv=(a:number,b:number,c:number,d:number,p:number)=>3*(b-a)*(1-p)**2+6*(c-b)*(1-p)*p+3*(d-c)*p*p;
@@ -22,7 +22,7 @@ export function raidPose(id:RaidShot,p:number){
  if(id==='approach')return {...path(p),form:0,melee:-1};
  if(id==='airlift')return {x:29+6*p,y:5.5-2.3*ease(p/.86),z:13,yaw:Math.PI/2,bank:.10*Math.sin(Math.PI*p),pitch:0,form:0,melee:-1};
  if(id==='ground'){const t=mix(RAID_GROUND_START,RAID_ASCENT_START,p),age=t-RAID_GROUND_START,form=ease(age/.50),slash=clamp((t-RAID_SWING_START)/.72);const x=t<=RAID_HIT?35+3.2*ease((age-.50)/(RAID_HIT-RAID_GROUND_START-.50)):mix(38.2,RAID_LIFT_X,ease((t-RAID_HIT)/.18));return {x,y:3.2*(1-ease(age/.58)),z:13,yaw:Math.PI/2,bank:0,pitch:0,form,melee:t>=RAID_SWING_START?slash:-1};}
- const t=mix(RAID_ASCENT_START,RAID_MISSILES_START,p),lift=ease(p/.16),rise=p<=0?0:p>=1?1:p*p*(2-p);return {x:RAID_LIFT_X+13*rise,y:32*rise,z:13,yaw:Math.PI/2,bank:0,pitch:-.65*ease(p/.65),form:1-ease((p-.08)/.55),melee:t<RAID_SWING_END?clamp((t-RAID_SWING_START)/.72):-1,thrust:lift};
+ const t=mix(RAID_ASCENT_START,RAID_MISSILES_START,p),lift=ease(p/.16),rise=p<=0?0:p>=1?1:p*p*(2-p);return {x:RAID_LIFT_X+13*rise,y:48*rise,z:13,yaw:Math.PI/2,bank:0,pitch:-.65*ease(p/.65),form:1-ease((p-.06)/.46),melee:t<RAID_SWING_END?clamp((t-RAID_SWING_START)/.72):-1,thrust:lift};
 }
 const DROP_DURATION=RAID_GROUND_START-RAID_DROP_START;
 export const RAID_SUPPORT_TARGETS=[{x:18,z:0},{x:19,z:8},{x:21,z:28}] as const;
@@ -48,12 +48,20 @@ export function raidCamera(id:RaidShot,p:number){
  const end={x:6,y:32,z:-14,tx:30,ty:2,tz:13,fov:46,fog:.010};
  const local={x:12,y:20,z:-7,tx:38,ty:1.2,tz:13,fov:44,fog:.011};
  const finish={x:20,y:19,z:-4,tx:RAID_LIFT_X,ty:1.8,tz:13,fov:43,fog:.011};
- const climb={x:35,y:49,z:-9,tx:51,ty:26,tz:13,fov:48,fog:.008};
+ const climb={x:hero.x-20,y:hero.y+8,z:hero.z+13,tx:hero.x+3,ty:hero.y+2,tz:hero.z,fov:48,fog:.008};
  const blend=(a:typeof wide,b:typeof wide,q:number)=>({x:mix(a.x,b.x,q),y:mix(a.y,b.y,q),z:mix(a.z,b.z,q),tx:mix(a.tx,b.tx,q),ty:mix(a.ty,b.ty,q),tz:mix(a.tz,b.tz,q),fov:mix(a.fov,b.fov,q),fog:mix(a.fog,b.fog,q)});
  if(id==='descent')return blend(wide,start,ease((p-.5)/.5));
  if(id==='approach'){const r=blend(start,end,ease(p));const arc=p<=0||p>=1?0:Math.sin(Math.PI*p);return {...r,x:r.x+9*arc,tx:r.tx+9*arc,tz:r.tz-6*arc};}
  if(id==='airlift')return blend(end,local,ease(p));
  if(id==='ground')return blend(local,finish,ease(p));
- return blend(finish,climb,ease(p));
+ return blend(finish,climb,ease(p/.43));
 }
 export function raidImpact(t:number,i:number){const age=t-RAID_HIT-i*.025;return {age,destroyed:age>=0,visible:age<.23,burst:age>=0&&age<.58?Math.sin(Math.PI*clamp(age/.58)):0};}
+
+// The ground flight direction (+X) maps into sky coordinates (+Z). At the
+// cloud crossing copy the camera's exact hero-relative frame, not a new shot.
+export function ascentSkyPose(p:number){
+ const u=clamp((p-ASCENT_HANDOFF)/(1-ASCENT_HANDOFF)),s=ease(u),hero=raidPose('ascent',ASCENT_HANDOFF),camera=raidCamera('ascent',ASCENT_HANDOFF);
+ const x=0,y=mix(2,5,u),z=mix(-8,0,u),pitch=mix(hero.pitch,-.08,s);
+ return {x,y,z,pitch,bank:0,side:mix(-(camera.z-hero.z),-13,s),height:mix(camera.y-hero.y,5,s),back:mix(camera.x-hero.x,-20,s),lookX:mix(-(camera.tz-hero.z),0,s),lookY:mix(camera.ty-hero.y,0,s),lookZ:mix(camera.tx-hero.x,16,s),fov:mix(camera.fov,50,s)};
+}

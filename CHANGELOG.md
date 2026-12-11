@@ -1,3 +1,6 @@
+## v0.5.39 — Sortie P2.20 sustained cloud ascent
+- Transfer two beats from salvo buildup to climb (2.121s), cloud crossing at 26.26065 and first salvo at 27.10931. Track the ascending hero, use organic volumetric-looking cloud sprites and ascent plume, map exact hero-relative ground camera/aircraft pitch into sky coordinates, and continue same layered sky and pose into salvo. Protect earlier actions, soundtrack, callback/title anchors and live HUD.
+
 ## v0.5.38 — C-Lite P5 MOBA thumb fan and complete UI rollout
 - Enlarge and stagger mobile combat buttons by priority, reserve deck clearance, adapt compact landscape and virtual rotation. Extend approved C-Lite visual language to existing deck, upgrades/build, result, settings, update, practice and battle notices; illustrate actual deck slots and result compositions. Preserve approved battle HUD and game/OP logic. Add browser layout and screen regression.
 

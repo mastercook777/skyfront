@@ -4,7 +4,9 @@ export const LAUNCH_END=16.07306;
 export const RAID_DROP_START=22.01625; // interpolated half-bar
 export const RAID_GROUND_START=23.29016; // interpolated beat
 export const RAID_ASCENT_START=24.98788; // interpolated beat after cleave
-export const RAID_MISSILES_START=26.26065;
+export const RAID_CLOUD_ACCENT=26.26065; // measured downbeat: climb through cloud bank
+export const RAID_MISSILES_START=27.10931; // measured mid-bar: first salvo
+export const ASCENT_HANDOFF=(RAID_CLOUD_ACCENT-RAID_ASCENT_START)/(RAID_MISSILES_START-RAID_ASCENT_START);
 export const SORTIE_END=36.43721; // two bars of title hold for animatic review
 export const SORTIE_SHOTS=[
  {at:0,id:'fortress',name:'SKY FORTRESS'},
@@ -78,14 +80,14 @@ export type AnimaticShot='formation'|'descent'|'approach'|'airlift'|'ground'|'as
 export function isAnimaticShot(id:string):id is AnimaticShot{return ['formation','descent','approach','airlift','ground','ascent','missiles','callback','title'].includes(id);}
 export function animaticPose(id:AnimaticShot,progress:number){
  const p=clamp(progress);
- const veil=id==='formation'?.68*Math.sin(Math.PI*clamp(p/.34)):id==='descent'?ease(p/.5)*(1-ease((p-.5)/.5)):id==='ascent'?ease((p-.48)/.23)*(1-ease((p-.71)/.29)):id==='callback'?.85*(1-ease(p/.32)):id==='missiles'?.85*ease((p-.85)/.15):0;
+ const veil=id==='formation'?.68*Math.sin(Math.PI*clamp(p/.34)):id==='descent'?ease(p/.5)*(1-ease((p-.5)/.5)):id==='ascent'?ease((p-.39)/(ASCENT_HANDOFF-.39))*(1-ease((p-ASCENT_HANDOFF)/.21)):id==='callback'?.85*(1-ease(p/.32)):id==='missiles'?.85*ease((p-.85)/.15):0;
  const join=id==='formation'?ease(p/.68):id==='descent'?1-ease(p/.65):id==='callback'?ease((p-.24)/.66):id==='title'?1:0;
  const pull=id==='formation'?.08*ease(p):id==='descent'?.08:id==='callback'?ease(p):id==='title'?1:0;
  const dive=id==='descent'?ease(p/.56):0;
- const climb=id==='ascent'?ease(p/.72):0;
+ const climb=id==='ascent'?ease(p/.94):0;
  const surge=id==='missiles'?ease((p-.78)/.22):id==='callback'?1-ease(p/.4):0;
  const painted=id==='formation'?1-ease(p/.34):0;
- const form=id==='ground'?ease(p/.42):id==='ascent'?1-ease((p-.12)/.48):0;
+ const form=id==='ground'?ease(p/.42):id==='ascent'?1-ease((p-.06)/.46):0;
  return {veil,join,pull,dive,climb,surge,painted,form,title:id==='title'?1:0};
 }
 export function titleReveal(t:number){

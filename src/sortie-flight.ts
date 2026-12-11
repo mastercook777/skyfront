@@ -29,13 +29,13 @@ function sheet(seed:number,w=768,h=256){
  }
  ctx.putImageData(d,0,0);return c;
 }
-export function polishedFlight(id:AnimaticShot){return id==='formation'||id==='descent'||id==='callback'||id==='title';}
+export function polishedFlight(id:AnimaticShot){return id==='formation'||id==='descent'||id==='ascent'||id==='missiles'||id==='callback'||id==='title';}
 export function flightComposition(id:AnimaticShot,p:number){
  const q=animaticPose(id,p),settle=id==='callback'?ease(p):id==='title'?1:0;
  const establish=id==='formation'?ease(p):id==='descent'?1:0;
  // Callback endpoint and Title start are identical. Flight stays well above
  // the portraits and menu, not buried under the interface.
- return {distance:mix(38,49,settle)-3*establish,side:mix(-17,-8,settle)+3*establish,height:mix(12,13.5,settle),lookY:mix(5,1.6,settle),fov:mix(43,41,settle),settle,wind:.23+.65*q.surge+.42*q.dive,join:q.join};
+ return {distance:mix(38,49,settle)-3*establish,side:mix(-17,-8,settle)+3*establish,height:mix(12,13.5,settle),lookY:mix(5,1.6,settle),fov:mix(43,41,settle),settle,wind:.23+.65*q.surge+.42*q.dive+(id==='ascent'?.30*Math.sin(Math.PI*p):0),join:q.join};
 }
 export class FlightAtmosphere{
  private readonly far=sheet(19);
@@ -57,6 +57,14 @@ export class FlightAtmosphere{
   for(let i=0;i<3;i++){const q=cloudCycle(i*.41+t*.008);const x=q.phase*1900-630;c.globalAlpha=.23*q.opacity;c.drawImage(this.far,x,384+i%2*34,1000,218);}
   for(let i=0;i<4;i++){const q=cloudCycle(i*.29+t*.029);const x=q.phase*2450-900;c.globalAlpha=.61*q.opacity;c.drawImage(i%2?this.middle:this.near,x,487+(i*29%88),1000+i%3*100,245);}
   c.globalAlpha=1;
+ }
+ // Deep cloud bank sweeps down the lens as the aircraft climbs through it.
+ crossing(t:number,p:number,amount:number){
+  const c=this.front;c.save();c.globalCompositeOperation='source-over';
+  c.globalAlpha=amount;
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#bacddd');g.addColorStop(.43,'#dce7ea');g.addColorStop(1,'#f2f0e8');c.fillStyle=g;c.fillRect(0,0,W,H);
+  for(let i=0;i<5;i++){const q=cloudCycle(i*.213+t*.087,.16,.20),y=-240+p*900+(i*169%620)-200;c.globalAlpha=amount*(.48+.32*q.opacity);c.drawImage(i%2?this.middle:this.near,q.phase*1850-810,y,1340,420);}
+  c.restore();
  }
  foreground(t:number,id:AnimaticShot,p:number,visibility=1){
   const c=this.front,q=flightComposition(id,p);
