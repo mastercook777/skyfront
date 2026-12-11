@@ -1,0 +1,6 @@
+import {describe,it,expect} from 'vitest';import {cooldownHUD,shiftHUD,cargoHUD} from './hud-state';
+describe('presentation-only action states',()=>{
+ it('shows real remaining time and clamps progress for missile interval upgrades',()=>{expect(cooldownHUD(2,4)).toEqual({state:'cooling',progress:.5,text:'2.0s'});expect(cooldownHUD(6,4).progress).toBe(1);expect(cooldownHUD(0,6).state).toBe('ready');expect(cooldownHUD(0,6,true).state).toBe('blocked');expect(cooldownHUD(0,6,false,true).state).toBe('active');});
+ it('represents transformation without inventing a cooldown',()=>{expect(shiftHUD(true,.5,true,true)).toEqual({state:'active',progress:.5,text:'SHIFTING'});expect(shiftHUD(false,0,true,false).text).toBe('NO LAND');expect(shiftHUD(false,0,true,true).state).toBe('ready');expect(shiftHUD(true,1,false,true).state).toBe('blocked');});
+ it('shows capacity, loading and drop constraints',()=>{expect(cargoHUD(0,3,false,false,true).drop.text).toBe('EMPTY');expect(cargoHUD(3,3,false,true,false).load.text).toBe('FULL 3/3');expect(cargoHUD(1,3,true,false,false).load.state).toBe('active');expect(cargoHUD(1,3,false,false,true).drop.text).toBe('NO DROP · 1/3');});
+});
