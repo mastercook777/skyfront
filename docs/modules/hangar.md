@@ -22,3 +22,6 @@ P12: producer accepts P11 and requests live overhead frame displays plus glass/l
 
 
 P13: producer accepts P12 overhead motion, requests production fit and inward-facing Operator. Original P10 painting is coordinate authority: each of five dynamic displays uses an independently calibrated glass quadrilateral, strip projection, hard outer clipping and unchanged cover registration. No pixels on bevels or outside glass from display layer; keep glass reflection and real bay lighting. Mirror Hub portrait only, both static and live; do not mirror labels, comms frame or locked Title. Preserve accepted layout and motion. Phone visual acceptance pending.
+
+
+P14: producer requests meaningful bay text and less artificial ground traffic. Remove the separate floating bay caption; header carries location, one chest-anchored Vanguard marker opens the actual assigned-frame brief, and selected operation brief explains objective and five-slot Army Deck. No fictional readiness metrics. Use continuous integrated acceleration/stop profiles, distance-driven blended gait and time-based facing; trolley authored +X, aligned to lane with Z-axis axles and rolling wheels; reverse without rotating at stops. Keep registered routes, painted composition, live screens, Operator, cap and locked modules. Visual device review pending.

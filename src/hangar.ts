@@ -13,7 +13,7 @@ $('version').textContent='v'+__SKYFRONT_VERSION__;
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 function layout(){const s=landscapeSurface(window.innerWidth,window.innerHeight,touch);app.dataset.rotation=s.rotated?'clockwise':'none';app.style.width=s.width+'px';app.style.height=s.height+'px';app.style.setProperty('--physical-width',window.innerWidth+'px');return s;}
 layout();
-function show(mech:boolean){app.dataset.view=mech?'mech':'operation';$('mission').classList.toggle('active',!mech);$('unit').classList.toggle('active',mech);$('mission').setAttribute('aria-pressed',String(!mech));$('unit').setAttribute('aria-pressed',String(mech));$('frame-marker').setAttribute('aria-pressed',String(mech));$('info-kicker').innerHTML=(mech?'FRAME / 01':'MISSION / 01')+' <b>///</b>';$('info-title').textContent=mech?'VANGUARD':'FRONTLINE SKIRMISH';$('info-copy').textContent=mech?'Air support, ground combat and tactical airlift.':'Secure outposts. Break the enemy HQ.';$('info-detail').innerHTML=mech?'<span>DUAL FORM</span><strong>MECH / FIGHTER</strong>':'<span>1 VS 1</span><strong>ARMY DECK</strong>';}
+function show(mech:boolean){app.dataset.view=mech?'mech':'operation';$('mission').classList.toggle('active',!mech);$('unit').classList.toggle('active',mech);$('mission').setAttribute('aria-pressed',String(!mech));$('unit').setAttribute('aria-pressed',String(mech));$('frame-marker').setAttribute('aria-pressed',String(mech));$('marker-action').textContent=mech?'SELECTED':'VIEW FRAME';$('info-kicker').textContent=mech?'ASSIGNED FRAME':'CURRENT OPERATION';$('info-title').textContent=mech?'VANGUARD':'FRONTLINE SKIRMISH';$('info-copy').textContent=mech?'Airlift troops. Fight on land or in air.':'Capture outposts. Destroy enemy HQ.';$('info-detail').innerHTML=mech?'<span>DUAL FORM</span><strong>FIGHTER / MECH</strong>':'<span>1 VS 1</span><strong>5 UNIT SLOTS</strong>';}
 $('mission').onclick=()=>show(false);$('unit').onclick=()=>show(true);$('frame-marker').onclick=()=>show(true);
 const plate=$('hangar-plate') as HTMLImageElement;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -45,7 +45,7 @@ async function build(){
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
- const bay=buildBay();if(app.dataset.room==='painted-p10')displays.setModels(bay.mech.root);let camera=bayCamera(),raf=0,last=0,elapsed=0,frame=0,active=true;
+ const bay=buildBay();if(app.dataset.room==='painted-p10')displays.setModels(bay.mech.root);let camera=bayCamera(),raf=0,last=0,nextFrame=0,elapsed=0,frame=0,active=true;
  const samplePoint=new T.Vector3();
  app.dataset.pitch=String(BAY_PITCH);
  function draw(){drawInterface(elapsed);renderer.render(bay.scene,camera);app.dataset.frameCount=String(++frame);}
@@ -58,11 +58,11 @@ async function build(){
   app.style.setProperty('--frame-x',(fx*100)+'%');app.style.setProperty('--frame-y',(fy*100)+'%');
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25,1440/s.width,810/s.height));renderer.setSize(s.width,s.height);
   if(active&&!document.hidden)draw();}
- function pause(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}
+ function pause(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;nextFrame=0;}
  function loop(now:number){raf=0;if(!active||document.hidden)return;
   if(reduce.matches){drawInterface(0);return;}
   const interval=1000/(touch?24:30);
-  if(!last||now-last>=interval-1){elapsed+=last?Math.min(.16,(now-last)/1000):0;last=now;const pose=bay.update(elapsed);if(frame%5===0){app.dataset.crewPose=pose;app.dataset.crewDuty=bay.scene.userData.crewDuty;}draw();}
+  if(!nextFrame||now>=nextFrame-1){elapsed+=last?Math.min(.16,(now-last)/1000):0;last=now;nextFrame=nextFrame?Math.max(nextFrame+interval,now+1):now+interval;const pose=bay.update(elapsed);if(frame%5===0){app.dataset.crewPose=pose;app.dataset.crewDuty=bay.scene.userData.crewDuty;}draw();}
   raf=requestAnimationFrame(loop);}
  function start(){if(active&&!document.hidden&&!reduce.matches&&!raf)raf=requestAnimationFrame(loop);}
  app.dataset.crewPose=bay.update(0);resize();app.dataset.ready='true';status.hidden=true;

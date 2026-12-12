@@ -214,3 +214,11 @@
 #hangar .op-art #operator-art,#hangar .op-art #operator-live{scale:-1 1;height:115%;object-fit:contain;object-position:center top;filter:brightness(.99) saturate(.94)}
 #hangar[data-room=painted-p10] .frame-marker:not([aria-pressed=true]){background:linear-gradient(90deg,#162d3de8,#20394ac9);border-color:#9ab8c27a;border-left-color:#b2ced8}
 #hangar .hangar-button:focus-visible,#hangar .sortie-button:focus-visible{outline:none;filter:drop-shadow(0 0 4px #d0f1ff);color:#fff}
+
+
+/* P14: one functional bay marker; the lower brief owns detailed information. */
+#hangar .frame-marker{min-width:10.7cqw;gap:.45cqh;padding:.65cqh .7cqw;align-content:center}
+#hangar .frame-marker .marker-state{color:#abc6d4;font-size:clamp(8px,1.25cqh,10px);letter-spacing:.06em}
+#hangar .frame-marker .marker-state i{background:none;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(-45deg);width:5px;height:5px}
+#hangar .frame-marker[aria-pressed=true] .marker-state{color:#c0eadb}
+#hangar .frame-marker[aria-pressed=true] .marker-state i{transform:none;background:#a3d7b8;border:0}

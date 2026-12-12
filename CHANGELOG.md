@@ -1,3 +1,6 @@
+## v0.5.106 — P14 purpose-led bay information and ground traffic
+- Remove redundant floating bay caption; identify the location in the header and use one actionable Vanguard marker, with mission objective and actual five-slot deck / dual-form information in the selected brief. Ground traffic uses integrated acceleration/deceleration and distance-driven blended gait, time-based turning and corrected trolley axis/rolling wheels with a fixed reverse shuttle heading. Preserve painted room, displays, routes and OP/battle. Add motion and selection regressions.
+
 ## v0.5.105 — P13 production fit and comms polish
 - Re-register all five live display interiors against the exact original foreground image using independently measured quadrilaterals, hard outer alpha clipping and strip projection. Preserve original frames, remove unbounded screen spill from the display overlay, retain glass and real bay lights. Mirror only the Hub Operator portrait and live canvas (not typography, frame or Title); match fallback/live color and framing. Slightly soften the idle world marker and improve keyboard focus. Preserve approved animation and layout.
 

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {createMech,poseMech} from './mech';
+import {transitSample,trolleyYaw} from './hangar-motion';
 // Reference plate and camera share one registration. Never stretch the painting to fit a phone.
 export const PLATE_ASPECT=1672/941;
 export const BAY_PITCH=45;
@@ -39,17 +40,19 @@ function worker(scene:T.Scene,color:T.Material){
 type Route={a:T.Vector3;b:T.Vector3;speed:number;hold:number;phase:number};
 function route(ax:number,ay:number,bx:number,by:number,speed:number,hold:number,phase:number):Route{return {a:floorPoint(ax,ay),b:floorPoint(bx,by),speed,hold,phase};}
 function sample(r:Route,t:number){
- const length=r.a.distanceTo(r.b),walk=length/r.speed,period=2*(walk+r.hold),q=((t+r.phase)%period+period)%period;
- const reverse=q>=walk+r.hold,u=reverse?q-walk-r.hold:q,active=u<walk,progress=Math.min(1,u/walk);
- const a=reverse?r.b:r.a,b=reverse?r.a:r.b;
- return {a,b,active,progress,heading:Math.atan2(b.x-a.x,b.z-a.z),stride:progress*length/.64*Math.PI*2};
+ const s=transitSample(r.a.distanceTo(r.b),r.speed,r.hold,r.phase,t);
+ const a=s.reverse?r.b:r.a,b=s.reverse?r.a:r.b;
+ return {...s,a,b,heading:Math.atan2(b.x-a.x,b.z-a.z)};
 }
 function trolley(scene:T.Scene){
  const root=group(scene),amber=cloth(0xb89650),dark=cloth(0x28323c);
  part(root,1.05,.22,.66,dark,0,.23,0);part(root,.72,.43,.60,steel,0,.48,-.03);part(root,.78,.07,.65,amber,0,.73,-.03);
  part(root,.76,.045,.04,amber,0,.31,.35);part(root,.76,.045,.04,amber,0,.31,-.35);part(root,.055,.37,.05,dark,.36,.68,-.26);
  const beaconMat=new T.MeshBasicMaterial({color:0xffbc5e});part(root,.12,.12,.12,beaconMat,.36,.90,-.26);
- const wheels:T.Mesh[]=[];for(const x of [-.46,.46])for(const z of [-.22,.22]){const pivot=group(root,x,.15,z),w=new T.Mesh(wheelGeo,dark);w.rotation.z=Math.PI/2;w.castShadow=true;pivot.add(w);wheels.push(w);}
+ // The chassis runs along local X; axles run along Z, with rolling pivots.
+ const wheels:T.Group[]=[];for(const x of [-.36,.36])for(const z of [-.34,.34]){const pivot=group(root,x,.15,z),w=new T.Mesh(wheelGeo,dark);w.rotation.x=Math.PI/2;w.castShadow=true;pivot.add(w);wheels.push(pivot);}
+ const front=new T.MeshBasicMaterial({color:0xffe3ac}),rear=new T.MeshBasicMaterial({color:0xa94d35});
+ for(const z of [-.20,.20]){part(root,.028,.075,.10,front,.534,.31,z);part(root,.028,.065,.08,rear,-.534,.31,z);}
  const beaconLight=new T.PointLight(0xffae55,.65,2.5,2);beaconLight.position.set(.36,1.03,-.26);root.add(beaconLight);
  return {root,beaconMat,wheels,beaconLight};
 }
@@ -74,25 +77,35 @@ export function buildBay(){
   {model:worker(scene,vest),route:route(.326,.607,.359,.631,.48,3.2,2.7)}
  ];
  const cart=trolley(scene),cartRoute=route(.544,.603,.631,.567,.82,3.6,0);
+ // A service shuttle reverses along its lane instead of rotating 180 degrees at a stop.
+ cart.root.rotation.y=trolleyYaw(cartRoute.b.x-cartRoute.a.x,cartRoute.b.z-cartRoute.a.z);
+ let previousTime=-1;
  function update(time:number){
-  // The trolley eases into its stops; nearby crew use those stops to inspect and signal.
-  const cartSample=sample(cartRoute,time),travel=T.MathUtils.smoothstep(cartSample.progress,0,1);
-  cart.root.position.lerpVectors(cartSample.a,cartSample.b,travel);cart.root.rotation.y=cartSample.heading;
+  const dt=previousTime<0||time<previousTime?0:Math.min(.2,time-previousTime);previousTime=time;
+  const cartSample=sample(cartRoute,time);
+  cart.root.position.lerpVectors(cartSample.a,cartSample.b,cartSample.progress);
+  for(const wheel of cart.wheels)wheel.rotation.z=-cartSample.distance/.15;
   let duty='transit';
   for(const [index,{model:m,route:r}] of staff.entries()){
    const p=sample(r,time);m.root.position.lerpVectors(p.a,p.b,p.progress);const target=index===1?cart.root.position:mech.root.position;
    const inspect=Math.atan2(target.x-m.root.position.x,target.z-m.root.position.z);
-   const desired=p.active?p.heading:inspect;
+   const amp=p.velocity,phase=p.stride;
+   // Ease between facing the equipment and the walking heading, using time-based smoothing.
+   const turn=Math.atan2(Math.sin(p.heading-inspect),Math.cos(p.heading-inspect));
+   const desired=inspect+turn*T.MathUtils.smoothstep(amp,0,.65);
    const delta=Math.atan2(Math.sin(desired-m.root.rotation.y),Math.cos(desired-m.root.rotation.y));
-   m.root.rotation.y+=time===0?delta:delta*.19;
-   const phase=p.stride,amp=p.active?1:0;
-   m.body.position.y=.54+amp*.018*(1-Math.cos(2*phase));
-   for(let i=0;i<2;i++){const q=phase+i*Math.PI,s=Math.sin(q);m.legs[i].rotation.x=amp*.42*s;m.knees[i].rotation.x=amp*.34*Math.max(0,-s);m.arms[i].rotation.x=-amp*.35*s;m.elbows[i].rotation.x=p.active?-.10-.13*Math.max(0,s):-.20-.17*(1+Math.sin(time*1.9+i*.4));}
-   if(!p.active){
-    const wave=.5+.5*Math.sin(time*2.6+index*.8);
-    if(index===1&&!cartSample.active){m.arms[0].rotation.x=-.64-.28*wave;m.elbows[0].rotation.x=-.75;duty='cart-check';}
-    else{m.arms[1].rotation.x=-.28-.21*wave;m.elbows[1].rotation.x=-.68-.13*wave;if(duty==='transit')duty='frame-check';}
+   m.root.rotation.y+=time===0?delta:delta*(1-Math.exp(-dt*9));
+   m.body.position.y=.54+amp*.014*(1-Math.cos(2*phase));
+   const wave=.5+.5*Math.sin(time*2.6+index*.8),cartCheck=index===1&&!cartSample.active;
+   for(let i=0;i<2;i++){
+    const q=phase+i*Math.PI,s=Math.sin(q),inspectArm=i===(cartCheck?0:1);
+    const idleArm=inspectArm?(cartCheck?-.64-.28*wave:-.28-.21*wave):-.05;
+    const idleElbow=inspectArm?(cartCheck?-.75:-.68-.13*wave):-.17;
+    m.legs[i].rotation.x=amp*.38*s;m.knees[i].rotation.x=amp*.32*Math.max(0,-s);
+    m.arms[i].rotation.x=T.MathUtils.lerp(idleArm,-.32*s,amp);
+    m.elbows[i].rotation.x=T.MathUtils.lerp(idleElbow,-.10-.13*Math.max(0,s),amp);
    }
+   if(amp<.08){if(cartCheck)duty='cart-check';else if(duty==='transit')duty='frame-check';}
   }
   scene.userData.crewDuty=duty;
   const beaconOn=time%1.4<.4;cart.beaconMat.color.setHex(beaconOn?0xffdf91:0xa46b29);cart.beaconLight.intensity=beaconOn?1.1:.12;

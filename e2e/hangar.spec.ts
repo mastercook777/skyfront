@@ -102,3 +102,12 @@ test('P13 calibrated monitor alpha stays inside all five glass interiors; Operat
  await page.setViewportSize({width:640,height:390});await expectBriefFits(page);
  await page.locator('#unit').click();await expectBriefFits(page);
 });
+
+
+test('P14 bay marker is an action, brief follows selection and no duplicate bay label',async({page})=>{
+ await page.goto('/hangar.html');const hub=page.locator('#hangar');await expect(hub).toHaveAttribute('data-ready','true');
+ await expect(page.locator('.bay-caption')).toHaveCount(0);await expect(page.locator('#marker-action')).toHaveText('VIEW FRAME');
+ await expect(page.locator('#info-kicker')).toHaveText('CURRENT OPERATION');await expect(page.locator('#info-detail')).toContainText('5 UNIT SLOTS');await expectBriefFits(page);
+ await page.locator('#frame-marker').click();await expect(page.locator('#marker-action')).toHaveText('SELECTED');await expect(page.locator('#info-kicker')).toHaveText('ASSIGNED FRAME');await expect(page.locator('#info-detail')).toContainText('FIGHTER / MECH');await expectBriefFits(page);
+ await page.locator('#mission').click();await expect(page.locator('#marker-action')).toHaveText('VIEW FRAME');await expectBriefFits(page);
+});
