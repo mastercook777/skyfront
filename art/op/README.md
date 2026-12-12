@@ -48,4 +48,4 @@ P3.8 extends original-art hair motion: four pilot / five Operator independently 
 P3.9 candidate: supersedes P3.8 crop registration. Original painted master unchanged. Generated `op/title/{pilot,operator}-motion-p3.9.json`, registered lock atlases, neutral open cels and blink delta atlases. Full-pose union bounds and alpha/mask audit; no manual runtime rectangle offsets or new master promotion.
 
 
-P3.10 candidate runtime derivatives: source matte cleanup and complete local pose strips, eye-only blink; original P3.3 master unchanged. No approved art intake.
+P3.10 runtime motion accepted by producer 2026-12-12: source matte cleanup and complete local pose strips, eye-only blink; original P3.3 master unchanged. Preserve generated registered manifests/atlases and original bytes; no new source-master promotion inferred from motion acceptance. Reusable workflow and QA gates in docs/modules/opening.md.
