@@ -1,3 +1,6 @@
+## v0.5.123 — P23 horizontal projector fixture
+- Correct rear-high device perspective by remapping the existing illustrated lens, housing and base into a shallow console-mounted profile. Confine contact shadow to the tabletop; register optical origin to the new lens. Preserve map, ID animation, UI and JSD recovery; extend fixture and optical regressions.
+
 ## v0.5.122 — N4/P22 concurrent integration fix
 - Keep P22 tabletop geometry and contact shadow unchanged; wire projector image decode to shared CDN recovery and validate non-fallback registration rather than an obsolete visual iteration ID.
 

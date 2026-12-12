@@ -6,7 +6,7 @@ import {HQ_HULL,POST_HULLS,type Outline} from './facility-layout';
 import {defenseWalls,repairSites,repairStructures,woodlandGround} from './warfield-layout';
 import type {HubTurntables} from './hangar-turntable';
 import {blendProjection,targetMix,type HubMode,type ProjectionMix} from './hangar-modes';
-import {HOLO_W as W,HOLO_H as H,FIELD_WINDOW,EMITTER,PROJECTOR_MOUNT,FORCE_LABELS,projectHolo,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,opticalBeam,type OpticalMode,type P} from './hangar-projection-layout';
+import {HOLO_W as W,HOLO_H as H,FIELD_WINDOW,EMITTER,PROJECTOR_MOUNT,projectorBands,FORCE_LABELS,projectHolo,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,opticalBeam,type OpticalMode,type P} from './hangar-projection-layout';
 type V=[number,number,number];
 const CYAN='#7edee6',BLUE='#74d5ff',ORANGE='#ffb276',WHITE='#ddf8fc';
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
@@ -46,18 +46,15 @@ class Relief{
  // Static industrial housing, aligned to the central console, independent
  // of projection opacity. Dark side faces, inset emitter lens and fasteners.
  housing(){
-  const {x,y,lensY}=EMITTER;
-  const top:P[]=[[x-69,lensY+4],[x-43,lensY-7],[x+47,lensY-9],[x+71,lensY+1],[x+45,lensY+14],[x-43,lensY+16]];
-  const bottom:P[]=[[x-83,y-3],[x-52,y-12],[x+55,y-14],[x+84,y-6],[x+52,y+9],[x-55,y+11]];
-  this.path(bottom,'#283d4d','#16252f',1.8,true);
-  this.path([bottom[0],bottom[5],top[5],top[0]],'#435a68','#1b2b38',1.4,true);
-  this.path([bottom[5],bottom[4],top[4],top[5]],'#536876','#263b48',1.7,true);
-  this.path([bottom[4],bottom[3],top[3],top[4]],'#354c5c','#152632',1.4,true);
-  this.path(top,'#849ba4','#354a57',1.5,true);
-  this.path([[x-45,lensY+3],[x-28,lensY-2],[x+31,lensY-3],[x+46,lensY+2],[x+29,lensY+9],[x-30,lensY+10]],'#94adbb','#101f2d',1.5,true);
-  this.path([[x-25,lensY+3],[x+25,lensY+2]],'#506e7e',undefined,3);
-  this.path([[x-49,y-1],[x+45,y-3]],'#75909b',undefined,1.1);
-  for(const dx of [-57,57])this.path([[x+dx-3,lensY+4],[x+dx+3,lensY+4]],'#b0bec3',undefined,1.3);
+  const c=this.c,{x,y,lensY}=EMITTER;
+  // Network fallback has the same shallow chassis and contact footprint.
+  const top:P[]=[[x-55,y-16],[x+55,y-16],[x+73,y-9],[x+60,y-4],[x-60,y-4],[x-73,y-9]];
+  this.path([top[5],top[4],[x-60,y],[x-73,y-5]],'#435a68','#192832',1,true);
+  this.path([top[4],top[3],[x+60,y],[x-60,y]],'#536876','#263b48',1,true);
+  this.path([top[3],top[2],[x+73,y-5],[x+60,y]],'#354c5c','#152632',1,true);
+  this.path(top,'#637b89','#354a57',1,true);
+  const oval=(yy:number,rx:number,ry:number,fill:string,stroke:string)=>{c.beginPath();c.ellipse(x,yy,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();c.strokeStyle=stroke;c.lineWidth=1;c.stroke();};
+  oval(lensY+8,44,8,'#263542','#546b7a');oval(lensY,41,10,'#314754','#8ca1ae');oval(lensY,31,6,'#195d74','#76c7d6');
  }
  // Cached optical scattering volume: low-opacity nested footprints feather
  // the fan's silhouette instead of outlining it with a solid polygon.
@@ -293,12 +290,23 @@ export class HubProjection{
    // Soft ambient occlusion and a tight contact shadow seat the housing
    // against the console; preserve the original independent illustration.
    const contact=(yy:number,rx:number,ry:number,alpha:number)=>{hc.save();hc.translate(x,yy);hc.scale(rx,ry);const g=hc.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(3,9,16,'+alpha+')');g.addColorStop(.56,'rgba(3,9,16,'+alpha*.72+')');g.addColorStop(1,'rgba(3,9,16,0)');hc.fillStyle=g;hc.fillRect(-1,-1,2,2);hc.restore();};
-   // The contact is on the painted horizontal tabletop (y726–750), not
-   // the rear riser. No separate floating saddle or outlined platform.
-   contact(y-5,86,11,.48);contact(y-1,66,5,.86);
+   // Match the actual tabletop's narrow front/back span, with contact
+   // occlusion confined to that plane. No shadow climbs the rear riser.
+   hc.save();hc.beginPath();hc.rect(x-98,PROJECTOR_MOUNT.tableTop,196,PROJECTOR_MOUNT.tableFront-PROJECTOR_MOUNT.tableTop);hc.clip();
+   contact(y-7,83,10,.42);contact(y-2,65,4,.78);hc.restore();
    const {width,height,lensOffset}=PROJECTOR_MOUNT;
-   hc.drawImage(device,x-width/2,lensY-lensOffset,width,height);
-   hardware.dataset.registration='console-p22';hardware.dataset.mount='tabletop-contact';
+   // Remap the approved texture by structural bands once at decode time.
+   // The upper lens stays legible, the tall cylinder and front skirt
+   // become a low-profile embedded fixture, not a leaned-up sprite.
+   const mounted=document.createElement('canvas');mounted.width=176;mounted.height=48;
+   const mc=mounted.getContext('2d')!;
+   for(const band of projectorBands()){
+    const sy=band.from*device.naturalHeight/86,sh=(band.to-band.from)*device.naturalHeight/86;
+    mc.drawImage(device,0,sy,device.naturalWidth,sh,0,band.top,mounted.width,band.bottom-band.top);
+   }
+   hc.drawImage(mounted,x-width/2,lensY-lensOffset,width,height);
+   // Keep stable registration for existing immutable mirror acceptance.
+   hardware.dataset.registration='console-p22';hardware.dataset.mount='flush-tabletop';hardware.dataset.profile='p23-low-profile';
 
   };device.src=new URL('./hub/projector-p19.webp',document.baseURI).href;void decodeAssetImage(device).then(paintDevice).catch(()=>{hardware.dataset.registration='console-p22-fallback';});
  }

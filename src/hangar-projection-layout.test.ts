@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {projectHolo,FIELD_WINDOW,EMITTER,PROJECTOR_MOUNT,FORCE_LABELS,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,DRILL_SAFE,opticalBeam,opticalPose} from './hangar-projection-layout';
+import {projectHolo,FIELD_WINDOW,EMITTER,PROJECTOR_MOUNT,projectorBands,FORCE_LABELS,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,DRILL_SAFE,opticalBeam,opticalPose} from './hangar-projection-layout';
 import {FIELD_X,FIELD_Z} from './map';
 describe('P19 concept-registered optical field',()=>{
  it('keeps the full battlefield on the central field and above the console',()=>{
@@ -19,8 +19,8 @@ describe('P19 concept-registered optical field',()=>{
   expect(Math.abs(right[1]-left[1])).toBeLessThan(1);
   expect(left[1]-far[1]).toBeGreaterThan(250);
   expect(projectHolo(0,0)[1]).toBe(399);
-  expect(EMITTER.lensY-left[1]).toBeGreaterThan(135);
-  expect(EMITTER.lensY-left[1]).toBeLessThan(155);
+  expect(EMITTER.lensY-left[1]).toBeGreaterThan(165);
+  expect(EMITTER.lensY-left[1]).toBeLessThan(180);
   expect(EMITTER.lensY-PROJECTOR_MOUNT.lensOffset+PROJECTOR_MOUNT.height).toBeLessThanOrEqual(PROJECTOR_MOUNT.seatY+2);
   expect(PROJECTOR_MOUNT.seatY).toBeGreaterThan(PROJECTOR_MOUNT.tableTop);
   expect(PROJECTOR_MOUNT.seatY).toBeLessThan(PROJECTOR_MOUNT.tableFront);
@@ -32,6 +32,17 @@ describe('P19 concept-registered optical field',()=>{
   const vr=opticalBeam('simulator');expect(vr.footprint).toHaveLength(48);expect(vr.footprint[0]).toEqual(projectHolo(39,0,-3,'simulator'));
   expect(vr.footprint[12]).toEqual(projectHolo(39*Math.cos(Math.PI/2),39,-3,'simulator'));
   expect(EMITTER.lensY).toBeGreaterThan(FIELD_WINDOW.bottom);
+ });
+ it('fits a shallow horizontal fixture to the painted tabletop and keeps the lens registered',()=>{
+  const m=PROJECTOR_MOUNT,b=projectorBands();
+  expect(m.height/m.width).toBeLessThan(.30);
+  expect(m.footprintBack).toBeGreaterThan(m.tableTop);
+  expect(m.seatY).toBeLessThan(m.tableFront);
+  expect(m.seatY-m.footprintBack).toBeLessThan(m.tableFront-m.tableTop);
+  expect(m.seatY-m.height+m.lensOffset).toBe(EMITTER.lensY);
+  expect(b[0].from).toBe(0);expect(b[0].top).toBe(0);expect(b[b.length-1].to).toBe(86);expect(b[b.length-1].bottom).toBe(48);
+  for(let i=1;i<b.length;i++){expect(b[i].from).toBe(b[i-1].to);expect(b[i].top).toBe(b[i-1].bottom);}
+  expect((b[3].bottom-b[3].top)/(b[3].to-b[3].from)).toBeLessThan((b[0].bottom-b[0].top)/(b[0].to-b[0].from));
  });
  it('keeps the force legends lower and symmetrically inset without touching the map',()=>{
   expect(FORCE_LABELS.y).toBeGreaterThanOrEqual(250);

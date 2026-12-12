@@ -2,9 +2,16 @@
 export const HOLO_W=1672,HOLO_H=941;
 // The optical volume may cross the central window sill, in FRONT of it.
 export const FIELD_WINDOW={left:400,right:1292,top:205,bottom:650} as const;
-// P22: source-registered tabletop contact. Do not lift hardware to dodge UI.
-export const EMITTER={x:846,y:738,lensY:682} as const;
-export const PROJECTOR_MOUNT={width:146,height:71,lensOffset:15,seatY:738,tableTop:726,tableFront:750} as const;
+// P23: shallow horizontal optical fixture on the painted console. The
+// lens, upper housing, base bevel and front skirt have separate depths.
+export const PROJECTOR_MOUNT={width:146,height:40,lensOffset:9,seatY:742,tableTop:726,tableFront:750,footprintBack:728,sourceBands:[0,34,56,68,86],mountedBands:[0,20,30,41,48]} as const;
+export const EMITTER={x:846,y:PROJECTOR_MOUNT.seatY,lensY:PROJECTOR_MOUNT.seatY-PROJECTOR_MOUNT.height+PROJECTOR_MOUNT.lensOffset} as const;
+// Retain the original alpha artwork; remap its structural depth bands
+// rather than rotate or merely translate the tall source sprite.
+export function projectorBands(){
+ const m=PROJECTOR_MOUNT;
+ return m.sourceBands.slice(0,-1).map((from,i)=>({from,to:m.sourceBands[i+1],top:m.mountedBands[i],bottom:m.mountedBands[i+1]}));
+}
 // Screen-readable legend, deliberately inset from the optical/window rim.
 export const FORCE_LABELS={blueX:550,rivalX:1142,y:255,size:17} as const;
 export type P=[number,number];
