@@ -101,3 +101,29 @@ test('P4.2 production entry rotates portrait and never waits for blocked audio',
 test('P4.3 production entry consumes title return and persists mute without stopping playback',async({page})=>{test.setTimeout(90000);await page.goto('/sortie.html?mode=game&preview=title');const stage=page.locator('#stage'),sound=page.locator('#op-sound');await expect(page.locator('#title-replay')).toBeVisible({timeout:30000});expect(new URL(page.url()).searchParams.has('preview')).toBe(false);await page.reload();await expect(sound).toBeVisible({timeout:30000});await expect(page.locator('#animatic-title')).toBeHidden();if(await sound.getAttribute('data-sound')==='blocked'){await sound.click();await expect(sound).toHaveAttribute('data-sound','on');}await expect(sound).toHaveAttribute('data-sound','on');await sound.click();await expect(sound).toHaveAttribute('data-sound','muted');const t=Number(await stage.getAttribute('data-time'));await expect.poll(async()=>Number(await stage.getAttribute('data-time'))).toBeGreaterThan(t+.15);expect(await page.evaluate(()=>localStorage.getItem('skyfront.opening.muted'))).toBe('1');await sound.click();await expect(sound).toHaveAttribute('data-sound','on');await sound.click();await page.reload();await expect(sound).toHaveAttribute('data-sound','muted',{timeout:30000});await expect(page.locator('#skip-op')).toBeVisible({timeout:15000});await page.locator('#skip-op').click();await expect(page.locator('#title-replay')).toBeVisible({timeout:15000});await page.locator('#title-options').click();await expect(page.locator('#title-music')).toHaveText('OFF');await page.locator('#title-options-panel [data-close-title-panel]').first().click();await page.locator('#title-replay').click();await expect(sound).toBeVisible();await expect(sound).toHaveAttribute('data-sound','muted');await expect(page.locator('#animatic-title')).toBeHidden();});
 
 test('P4.4 cache reuse preserves painted transition and pauses inactive render loop',async({page})=>{test.setTimeout(90000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/sortie.html?perf=1');await expect(page.locator('#play')).toBeEnabled({timeout:30000});const stage=page.locator('#stage'),canvas=page.locator('#launch');const seek=async(t:number)=>page.locator('#seek').evaluate((el,v)=>{const x=el as HTMLInputElement;x.value=String(v);x.dispatchEvent(new Event('input'));},t);await seek(16.15);await expect(stage).toHaveAttribute('data-shot','formation');const count=await stage.getAttribute('data-perf-launch-tail-draws'),hash=await pixelDigest(canvas);await seek(16.25);await expect(stage).toHaveAttribute('data-perf-launch-tail-draws',count!);expect(await pixelDigest(canvas)).toBe(hash);await seek(16.40);expect(await pixelDigest(canvas)).toBe(hash);await seek(15.5);await seek(16.25);expect(await pixelDigest(canvas)).toBe(hash);expect(Number(await stage.getAttribute('data-perf-launch-tail-draws'))).toBe(Number(count)+1);await seek(12.05);const throttle=await pixelDigest(canvas);await seek(12.3);await seek(12.05);expect(await pixelDigest(canvas)).toBe(throttle);const frames=await stage.getAttribute('data-perf-frames');await page.waitForTimeout(400);await expect(stage).toHaveAttribute('data-perf-frames',frames!);expect(errors).toEqual([]);console.log('P4.4 cache audit',await stage.getAttribute('data-perf-frames'),await stage.getAttribute('data-perf-launch-tail-draws'),await stage.getAttribute('data-perf-render-ms'));});
+
+// Regression: the actual official 2.44 MB MP3 must survive a delay longer
+// than N1's previous four-second timeout, and play from the hardware clock.
+test('N1 audio slow official MP3 recovers and caches',async({page})=>{
+ test.setTimeout(90000);
+ let requests=0;
+ await page.route('**/op/audio/beyond-the-skyfront-take1.mp3',async route=>{
+  requests++;const response=await route.fetch();
+  await new Promise(resolve=>setTimeout(resolve,6000));
+  await route.fulfill({response});
+ });
+ await page.goto('/sortie.html');
+ const stage=page.locator('#stage');
+ await expect(page.locator('#play')).toBeEnabled({timeout:40000});
+ await expect(stage).toHaveAttribute('data-audio-source','bundled');
+ await expect(stage).toHaveAttribute('data-audio','loaded');
+ await page.locator('#play').click();
+ await expect.poll(async()=>Number(await stage.getAttribute('data-time'))).toBeGreaterThan(.15);
+ await page.locator('#play').click();
+ await page.waitForFunction(async()=>{const db=await new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('skyfront-opening-local-v1',1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});try{return await new Promise<boolean>((resolve,reject)=>{const r=db.transaction('assets','readonly').objectStore('assets').get('sortie-official-e57492b49257e8f4d80c6609a1758adaf18ae127');r.onsuccess=()=>resolve(r.result instanceof Blob&&r.result.size===2437295);r.onerror=()=>reject(r.error);});}finally{db.close();}});
+ await page.reload();
+ await expect(page.locator('#play')).toBeEnabled({timeout:30000});
+ await expect(stage).toHaveAttribute('data-audio-source','bundled');
+ await expect(stage).toHaveAttribute('data-audio-network','cache');
+ expect(requests).toBe(1);
+});

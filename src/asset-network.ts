@@ -44,3 +44,12 @@ export async function decodeAssetImage(image:HTMLImageElement):Promise<void>{
  }
  throw Error('Image unavailable: '+original);
 }
+
+// The 2.44 MB official track needs a separate budget from small artwork.
+// A cross-origin rejection must not consume or cancel the primary retry.
+export async function fetchOpeningAudio(url:string):Promise<Blob>{
+ try{return await getBlob(url,22000);}catch{
+  const primary=getBlob(url,20000,true),mirror=mirrorAssetUrl(url);
+  return mirror?Promise.any([primary,getBlob(mirror,20000)]):primary;
+ }
+}

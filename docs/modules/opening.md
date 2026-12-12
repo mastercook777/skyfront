@@ -134,3 +134,6 @@ Producer accepts P4.2. Production root always opens OP, one-shot explicit previe
 
 ## P4.4 runtime efficiency
 Producer reports heat and rapid battery drain on repeated iPhone 16 OP playback. Keep locked shots, grade, effects, meshes, 1280×720 rendering and frame cadence unchanged. Cache identical launch-tail and static throttle backdrop, stable DOM writes, cached flight gradients and vector scratch storage, calculate each panorama role once and stop re-uploading stationary instances; no hidden pose work. Schedule frames only while playing or visible dynamic Title. Opt-in `?perf=1` tracks rendered frame count, launch-tail draws and cumulative render CPU wall time (not GPU power). Validate fixed-frame cache equivalence and playback/idle scheduling; physical iOS thermal measurement remains required.
+
+## N1 audio hotfix
+Safari producer report after network changes. Keep exact Take 1, hardware clock and all shot/cue timings. Larger independent download/decode deadlines, same-origin retry independent of CNB, immutable official cache separate from imported track and mute marker. Expose download vs decode failure diagnostics. Verify actual delayed MP3 and WebKit decoding; physical iOS still required.

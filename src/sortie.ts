@@ -1,4 +1,4 @@
-import {bounded,fetchAssetBlob,decodeAssetImage} from './asset-network';
+import {bounded,fetchOpeningAudio,decodeAssetImage} from './asset-network';
 import './hud-clite.css';
 import './sortie-title.css';
 import {landscapeSurface,logicalDelta} from './immersive';
@@ -69,6 +69,9 @@ for(const panel of [titleDatabase,titleOptions]){const body=panel.querySelector<
 function titlePart(el:HTMLElement,value:number){const str=String(value);if(el.style.getPropertyValue('--reveal')!==str){el.style.setProperty('--reveal',str);el.style.opacity=str;}setHidden(el,value<=.001);if(el instanceof HTMLAnchorElement||el instanceof HTMLButtonElement){const tab=value>.95?0:-1,pe=value>.95?'auto':'none';if(el.tabIndex!==tab)el.tabIndex=tab;if(el.style.pointerEvents!==pe)el.style.pointerEvents=pe;}}
 const audio=new PreviewAudio(SORTIE_END,sortieAudioOffset,true);
 const AUDIO_KEY='sortie-take1';
+// Separate immutable official cache from the private imported track and mute marker.
+const OFFICIAL_CACHE_KEY='sortie-official-e57492b49257e8f4d80c6609a1758adaf18ae127';
+const OFFICIAL_BYTES=2437295;
 const BUNDLED_TAKE1=import.meta.env.BASE_URL+'op/audio/beyond-the-skyfront-take1.mp3';
 let titleCues=[...TITLE_MENU_CUES],titleIdleBase=SORTIE_END,titleIdle=0,last='',local=0,anchor=0,playing=false,starting=false,loaded=false,loading=false,ready=false,restoring=true,epoch=0,ticket=0;
 const setHidden=(el:HTMLElement,hidden:boolean)=>{if(el.hidden!==hidden)el.hidden=hidden;};
@@ -142,7 +145,8 @@ $('full').onclick=()=>{if(document.fullscreenElement)void document.exitFullscree
 function resetAudio(){stop();loaded=false;loading=false;epoch++;audio.use(null);titleCues=[...TITLE_MENU_CUES];stage.dataset.audio='silent';delete stage.dataset.audioSource;clear.hidden=true;file.value='';controls();}
 async function load(blob:Blob,save:boolean,bundled=false):Promise<boolean>{
  resetAudio();const gen=epoch;loading=true;clear.hidden=false;stage.dataset.audio='decoding';controls();status.textContent=bundled?'Decoding bundled Take 1…':'Decoding Take 1 locally…';
- try{const b=await bounded(audio.decode(blob,bundled?d=>Math.abs(d-104.712)<.3:undefined),5000);if(gen!==epoch)return false;audio.use(b);audio.setMuted(muted);titleCues=titleMenuOnsets(b.getChannelData(0),b.sampleRate);loaded=true;loading=false;stage.dataset.audio='loaded';stage.dataset.audioSource=bundled?'bundled':'local';controls();seekTo(0);status.textContent=bundled?'TAKE 1 READY · Official soundtrack. Tap PLAY.':save?'TAKE 1 READY · Saving on this device…':'TAKE 1 READY · Restored on this device. Tap PLAY.';
+ try{const b=await bounded(audio.decode(blob,bundled?d=>Math.abs(d-104.712)<.3:undefined),20000);if(gen!==epoch)return false;audio.use(b);audio.setMuted(muted);titleCues=titleMenuOnsets(b.getChannelData(0),b.sampleRate);loaded=true;loading=false;stage.dataset.audio='loaded';stage.dataset.audioSource=bundled?'bundled':'local';controls();seekTo(0);status.textContent=bundled?'TAKE 1 READY · Official soundtrack. Tap PLAY.':save?'TAKE 1 READY · Saving on this device…':'TAKE 1 READY · Restored on this device. Tap PLAY.';
+  if(bundled&&blob.size===OFFICIAL_BYTES)void writeTrack(blob,OFFICIAL_CACHE_KEY).catch(()=>{});
   if(save){try{await writeTrack(blob,AUDIO_KEY);if(gen===epoch)status.textContent='TAKE 1 READY · Saved on this device. Tap PLAY.';}catch{if(gen===epoch)status.textContent='TAKE 1 READY · Cache unavailable; select the file again next visit.';}}
   return gen===epoch;
  }catch{if(gen!==epoch)return false;resetAudio();status.textContent='Select the full 104.7s Take 1 (recommended) or the matching production cut. Silent preview available.';return false;}
@@ -161,14 +165,26 @@ async function restoreAudio(){
   if(!restoring)return;
   if(saved?.size===0){if(!production)return;if(!hasSoundPreference)setOpeningMuted(true);} // migrate legacy mute without discarding production soundtrack
   try{
-   const blob=await fetchAssetBlob(BUNDLED_TAKE1,4000);if(!restoring)return;
+   // A valid local copy avoids the network entirely on repeat visits.
+   let cached:Blob|null=null;
+   try{cached=await bounded(readTrack(OFFICIAL_CACHE_KEY),1500);}catch{/* optional cache */}
+   if(!restoring)return;
+   if(cached?.size===OFFICIAL_BYTES){
+    stage.dataset.audioNetwork='cache';
+    if(await load(cached,false,true))return;
+   }
+   if(!restoring)return;
+   stage.dataset.audioNetwork='downloading';
+   const blob=await fetchOpeningAudio(BUNDLED_TAKE1);if(!restoring)return;
+   stage.dataset.audioNetwork='downloaded';
    if(blob.size&&await load(blob,false,true))return;
-  }catch{/* missing or temporarily unavailable soundtrack; use private fallback */}
+   stage.dataset.audioNetwork='decode-failed';
+  }catch{stage.dataset.audioNetwork='download-failed';}
   if(!restoring)return;
   if(saved?.size&&await load(saved,false))return;
   if(!restoring)return;
   try{const legacy=await bounded(readTrack(),2000);if(restoring&&legacy?.size&&await load(legacy,false))return;}catch{/* storage may be unavailable */}
- }finally{if(restoring){restoring=false;controls();if(!loaded){stage.dataset.audio='silent';status.textContent=saved?.size===0?'SILENT PREVIEW · Music disabled. Choose DEFAULT MUSIC to enable.':'SILENT PREVIEW · Bundled Take 1 unavailable. Local audio is optional fallback.';}}}
+ }finally{if(restoring){restoring=false;controls();if(!loaded){stage.dataset.audio='silent';if(production)$('title-option-status').textContent='Music unavailable. Select OFF to retry the official soundtrack.';status.textContent=saved?.size===0?'SILENT PREVIEW · Music disabled. Choose DEFAULT MUSIC to enable.':'SILENT PREVIEW · Bundled Take 1 unavailable. Local audio is optional fallback.';}}}
 }
 async function enableDefaultMusic(){
  if(restoring||loading)return;
@@ -177,7 +193,7 @@ async function enableDefaultMusic(){
  if(restoring)await restoreAudio();
 }
 defaultMusic.onclick=()=>void enableDefaultMusic();
-titleMusic.onclick=async()=>{if(titleMusic.disabled)return;const info=$('title-option-status');if(production&&loaded){setOpeningMuted(!muted);info.textContent=muted?'Opening music muted.':'Opening music enabled.';return;}if(loaded){clear.click();if(production){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();}info.textContent='Opening music disabled.';return;}info.textContent='Preparing opening music…';await enableDefaultMusic();if(stage.dataset.shot!=='title')seekTo(SORTIE_END);if(production){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();}if(!titleOptions.open)titleOptions.showModal();info.textContent=loaded?'Opening music enabled. Replay OP to listen.':'Opening music unavailable.';};
+titleMusic.onclick=async()=>{if(titleMusic.disabled)return;const info=$('title-option-status');if(production&&loaded){setOpeningMuted(!muted);info.textContent=muted?'Opening music muted.':'Opening music enabled.';return;}if(loaded){clear.click();if(production){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();}info.textContent='Opening music disabled.';return;}info.textContent='Preparing opening music…';if(production)void tryAudioResume(500);await enableDefaultMusic();if(stage.dataset.shot!=='title')seekTo(SORTIE_END);if(production){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();}if(!titleOptions.open)titleOptions.showModal();info.textContent=loaded?'Opening music enabled. Replay OP to listen.':'Opening music unavailable.';};
 async function init(){
  try{
   const images=[fortressLayer,gateLayer,planeLayer,skyLayer,tunnelLayer,pilot,operator,cockpitLayer,guideArt,pilotArt,operatorArt,gripArt,consoleArt,releaseReady,releasePressed,...logoReviewImages];

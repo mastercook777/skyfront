@@ -1,0 +1,23 @@
+name: Opening audio regression
+on:
+  push:
+    branches: [main]
+    paths: ['src/asset-network.ts','src/sortie.ts','src/op-audio-clock.ts','qa/opening-audio.spec.mjs','playwright.audio.config.mjs','e2e/sortie.spec.ts','public/op/audio/**','.github/workflows/audio-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright test e2e/sortie.spec.ts --grep 'official Take 1 MP3|N1 audio slow official MP3' --workers=1
+      - run: npx playwright test -c playwright.audio.config.mjs --workers=1
+        if: always()
