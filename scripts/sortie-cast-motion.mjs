@@ -140,7 +140,8 @@ export async function buildHairLayers(cel,closed,index,titleOut,name){
   for(let y=Math.max(100,Math.floor((t-5)*S/N));y<=Math.min(S-1,Math.ceil((b+5)*S/N));y++){
    for(let x=Math.max(0,Math.floor((l-5)*S/N));x<=Math.min(S-1,Math.ceil((r+5)*S/N));x++){
     const k=(y*S+x)*4;
-    if(diff(closed600,base,k)>1)closed600.copy(blinkOnly,k,k+4);
+    // The hair union owns these pixels, including antialiasing margins.
+    if(!owner[y*S+x]&&diff(closed600,base,k)>1)closed600.copy(blinkOnly,k,k+4);
    }
   }
  }
