@@ -53,4 +53,4 @@ console.log('Sortie: generated isolated Title candidate assets');
   for(let c=0;c<3;c++)original.data[o+c]=Math.round(original.data[o+c]*(1-weight)+target[c]*weight);
  }
  await sharp(original.data,{raw:{width:ow,height:oh,channels:3}}).webp({lossless:true}).toFile(out+'/operator-rose-p3.4.webp');
- console.log('Sortie P3.9: complete local art, measured patch bounds, protected blink and full-frame audit; locked cut-in');
+ console.log('Sortie P3.10: complete local art, measured patch bounds, protected blink and full-frame audit; locked cut-in');

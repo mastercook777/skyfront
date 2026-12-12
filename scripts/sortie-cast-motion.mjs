@@ -1,139 +1,43 @@
 import sharp from 'sharp';
 import {writeFile} from 'node:fs/promises';
-// P3.9: render the complete local painted neighborhood, never extract a
-// polygon from a connected hair mass. Compact smooth supports leave the
-// stationary roots and all pixels outside the selected free locks untouched.
+// P3.10: clean the source matte and replace complete disjoint neighborhoods.
+// No strand cutout, sparse erase mask or frozen alpha edge pixels.
 const N=887,S=600,C=7;
-const regions=[
- [[535,302,40,43,10,-4],[735,267,78,95,11,-5],[160,327,83,102,-10,-10],[389,224,55,42,8,-5]],
- [[592,292,35,46,10,-4],[685,571,86,118,18,-6],[778,322,76,107,13,-6],[404,224,65,46,9,-5],[402,547,31,43,8,-3]]
-];
-const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
-const eyeBounds=[[[410,250,504,298],[568,300,624,346]],[[460,270,565,331],[617,306,675,364]]];
-function strength(index,j,x,y){
- const [cx,cy,rx,ry]=regions[index][j],r=((x-cx)/rx)**2+((y-cy)/ry)**2;
- if(r>=1||y<=151)return 0;
- let g=smooth(1-r)*smooth((y-151)/20);
- if(index===0){
-  if(j===0)g*=smooth((x-504)/14)*smooth((565-x)/12);
-  if(j===1)g*=smooth((x-655)/22);
-  if(j===2)g*=smooth((257-x)/20);
-  if(j===3)g*=smooth((250-y)/12);
- }else{
-  if(j===0)g*=smooth((x-563)/12)*smooth((616-x)/10);
-  if(j===1)g*=smooth((x-606)/22)*smooth((y-445)/30);
-  if(j===2)g*=smooth((x-703)/18);
-  if(j===3)g*=smooth((250-y)/12)*smooth((x-333)/16);
-  if(j===4)g*=smooth((y-502)/15)*smooth((438-x)/12);
+const regions=[[[531,308,44,37,8,-5],[725,302,63,91,11,-9],[151,341,76,78,-10,-13],[384,269,31,36,6,-7]],[[596,300,40,41,8,-5],[674,619,65,86,16,-6],[777,365,64,88,7,-4],[425,258,41,37,8,-5],[407,545,25,37,6,-4]]];
+const eyes=[[[413,251,505,303],[565,294,632,343]],[[465,272,555,329],[625,304,673,356]]];
+const raw=(buf,n)=>sharp(buf,{raw:{width:n,height:n,channels:4}}),resize=buf=>raw(buf,N).resize(S,S).raw().toBuffer();
+const smooth=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);};
+function diff(a,b,k){if(a[k+3]===0&&b[k+3]===0)return 0;return Math.max(...[0,1,2,3].map(c=>Math.abs(a[k+c]-b[k+c])));}
+// Suppress matte dust without eroding the connected hair silhouette.
+function cleanMatte(src,n){
+ const a=Buffer.from(src),seen=new Uint8Array(n*n),q=new Int32Array(n*n);let largest=[];
+ for(let p=0;p<n*n;p++){
+  if(seen[p]||a[p*4+3]<16)continue;let head=0,tail=0;seen[p]=1;q[tail++]=p;
+  while(head<tail){const k=q[head++],x=k%n,y=(k/n)|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||xx>=n||yy<0||yy>=n)continue;const j=yy*n+xx;if(seen[j]||a[j*4+3]<16)continue;seen[j]=1;q[tail++]=j;}}
+  if(tail>largest.length)largest=Array.from(q.subarray(0,tail));
  }
- for(const [l,t,r,b] of eyeBounds[index]){
-  const d=Math.hypot(Math.max(l-x,0,x-r),Math.max(t-y,0,y-b));
-  g*=smooth(d/7);
- }
- return g;
+ const keep=new Uint8Array(n*n);for(const p of largest)keep[p]=1;
+ for(let p=0;p<n*n;p++){const k=p*4,v=a[k+3];if(!keep[p]){a.fill(0,k,k+4);continue;}a[k+3]=Math.round(255*Math.max(0,Math.min(1,(v-16)/224)));if(a[k+3]===0)a.fill(0,k,k+4);}
+ return a;
 }
-function sample(src,x,y,out){
- const x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0;out.fill(0);
- for(let j=0;j<2;j++)for(let i=0;i<2;i++){
-  const xx=x0+i,yy=y0+j;if(xx<0||xx>=N||yy<0||yy>=N)continue;
-  const k=(yy*N+xx)*4,w=(i?fx:1-fx)*(j?fy:1-fy)*src[k+3]/255;
-  for(let c=0;c<3;c++)out[c]+=src[k+c]*w;out[3]+=w;
- }
+function guard(x,y,index){let g=1;for(const [l,t,r,b] of eyes[index])g*=smooth(Math.hypot(Math.max(l-x,0,x-r),Math.max(t-y,0,y-b))/12);return g;}
+function sample(src,x,y,out){const x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0;out.fill(0);for(let j=0;j<2;j++)for(let i=0;i<2;i++){const xx=x0+i,yy=y0+j;if(xx<0||xx>=N||yy<0||yy>=N)continue;const k=(yy*N+xx)*4,w=(i?fx:1-fx)*(j?fy:1-fy)*src[k+3]/255;for(let c=0;c<3;c++)out[c]+=src[k+c]*w;out[3]+=w;}}
+function bounds(frames,base){let l=S,t=S,r=-1,b=-1,peak=0;for(const f of frames){let count=0;for(let y=0;y<S;y++)for(let x=0;x<S;x++){const d=diff(f,base,(y*S+x)*4);if(!d)continue;l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y);if(d>12)count++;}peak=Math.max(peak,count);}if(r<l||peak<12)throw Error('Inactive motion '+peak);const x=Math.max(0,l-4),y=Math.max(0,t-4);return {x,y,w:Math.min(S,r+5)-x,h:Math.min(S,b+5)-y,frames:frames.length,peak};}
+function noNewHole(frame,base,label){const seen=new Uint8Array(S*S),queue=new Int32Array(S*S);for(let p=0;p<S*S;p++){if(seen[p]||frame[p*4+3]>=16)continue;let head=0,tail=0,old=false,edge=false;seen[p]=1;queue[tail++]=p;while(head<tail){const q=queue[head++],x=q%S,y=(q/S)|0;old||=base[q*4+3]<16;edge||=x===0||x===S-1||y===0||y===S-1;for(const n of [x>0?q-1:-1,x<S-1?q+1:-1,y>0?q-S:-1,y<S-1?q+S:-1]){if(n<0||seen[n]||frame[n*4+3]>=16)continue;seen[n]=1;queue[tail++]=n;}}if(!old&&!edge&&tail>3)throw Error(label+' new alpha island '+tail);}}
+function checkDust(frame,label){
+ const seen=new Uint8Array(S*S),q=new Int32Array(S*S);let main=0,other=0,count=0;
+ for(let p=0;p<S*S;p++){if(seen[p]||frame[p*4+3]<16)continue;let head=0,tail=0;seen[p]=1;q[tail++]=p;while(head<tail){const k=q[head++],x=k%S,y=(k/S)|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||xx>=S||yy<0||yy>=S)continue;const j=yy*S+xx;if(seen[j]||frame[j*4+3]<16)continue;seen[j]=1;q[tail++]=j;}}if(tail>main){other+=main;main=tail;}else other+=tail;count++;}
+ if(other>12)throw Error(label+' detached alpha pixels '+other+' ('+count+' components)');
 }
-const raw=(buf,n)=>sharp(buf,{raw:{width:n,height:n,channels:4}});
-const resize=buf=>raw(buf,N).resize(S,S).raw().toBuffer();
-function diff(a,b,k){if(a[k+3]===0&&b[k+3]===0)return 0;return Math.max(Math.abs(a[k]-b[k]),Math.abs(a[k+1]-b[k+1]),Math.abs(a[k+2]-b[k+2]),Math.abs(a[k+3]-b[k+3]));}
-// Opaque interior invariant: a transparent pixel farther than the
-// maximum tip travel from original transparency is never legal.
-function opaqueCore(base){
- const stride=S+1,integral=new Uint32Array(stride*stride),core=new Uint8Array(S*S);
- for(let y=0;y<S;y++)for(let x=0;x<S;x++){const k=(y+1)*stride+x+1;integral[k]=integral[k-1]+integral[k-stride]-integral[k-stride-1]+(base[(y*S+x)*4+3]<250?1:0);}
- for(let y=18;y<S-18;y++)for(let x=18;x<S-18;x++){
-  const a=x-18,b=y-18,c=x+19,d=y+19;
-  if(integral[d*stride+c]-integral[d*stride+a]-integral[b*stride+c]+integral[b*stride+a]===0)core[y*S+x]=1;
- }
- return core;
-}
-function bounds(frames,base){
- let l=S,t=S,r=-1,b=-1;
- for(const f of frames)for(let y=0;y<S;y++)for(let x=0;x<S;x++){const k=(y*S+x)*4;if(!diff(f,base,k))continue;l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y);}
- if(r<l)throw Error('Empty motion region');
- const x=Math.max(0,l-5),y=Math.max(0,t-5),w=Math.min(S,r+6)-x,h=Math.min(S,b+6)-y;
- return {x,y,w,h};
-}
-async function pack(frames,base,output,owner,ownerId,core,protectedPixels){
- const {x,y,w,h}=bounds(frames,base),n=frames.length,images=[],used=new Uint8Array(S*S);let peak=0;
- for(const [frame,f] of frames.entries()){
-  const patch=Buffer.alloc(w*h*4),erase=Buffer.alloc(w*h*4);let count=0;
-  // Check ALL original frame pixels, not only the crop.
-  for(let j=0;j<S;j++)for(let i=0;i<S;i++){
-   const pixel=j*S+i,k=pixel*4,d=diff(f,base,k);if(!d)continue;
-   if(i<x||i>=x+w||j<y||j>=y+h)throw Error('Lost motion pixel '+output);
-   if(core[pixel]&&f[k+3]<245)throw Error('New interior alpha hole '+output);
-   if(protectedPixels?.[pixel])throw Error('Moved protected pixel '+output);
-   if(owner[pixel]&&owner[pixel]!==ownerId)throw Error('Overlapping lock masks '+output);
-   used[pixel]=1;if(d>12)count++;
-   const dst=((j-y)*w+i-x)*4;f.copy(patch,dst,k,k+4);erase[dst]=erase[dst+1]=erase[dst+2]=erase[dst+3]=255;
-  }
-  peak=Math.max(peak,count);
-  // Verify encode input exactly reconstructs the full uncropped frame.
-  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
-   const k=((j+y)*S+i+x)*4,d=(j*w+i)*4;
-   const recovered=erase[d+3]?patch:base,offset=erase[d+3]?d:k;
-   if(f[k+3]===0&&recovered[offset+3]===0)continue;
-   for(let c=0;c<4;c++)if(f[k+c]!==recovered[offset+c])throw Error('Incomplete patch '+output);
-  }
-  images.push({input:await sharp(patch,{raw:{width:w,height:h,channels:4}}).png().toBuffer(),left:frame*w,top:0});
-  images.push({input:await sharp(erase,{raw:{width:w,height:h,channels:4}}).png().toBuffer(),left:frame*w,top:h});
- }
- if(peak<12)throw Error('Inactive motion '+output);
- for(let i=0;i<used.length;i++)if(used[i])owner[i]=ownerId;
- await sharp({create:{width:w*n,height:h*2,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite(images).webp({lossless:true}).toFile(output);
- // Decode the exported atlas and check every replacement alpha/mask;
- // transparent RGB is intentionally undefined in WebP.
- const atlas=await sharp(output).ensureAlpha().raw().toBuffer();
- for(let frame=0;frame<n;frame++)for(let j=0;j<h;j++)for(let i=0;i<w;i++){
-  const k=((y+j)*S+x+i)*4,a=(j*w*n+frame*w+i)*4,m=a+h*w*n*4;
-  const changed=diff(frames[frame],base,k)>0;
-  if(atlas[m+3]!== (changed?255:0)||atlas[a+3]!== (changed?frames[frame][k+3]:0))throw Error('Atlas alpha/mask roundtrip '+output);
- }
- console.log('P3.9 QA',output,'bounds',x,y,w,h,'peak pixels',peak,'frames',n);
- return {x,y,w,h,frames:n,peak};
-}
+async function pack(frames,base,rect,path){const {x,y,w,h}=rect;const pieces=[];for(const [i,p] of frames.entries())pieces.push({input:await raw(p,S).extract({left:x,top:y,width:w,height:h}).png().toBuffer(),left:i*w,top:0});await sharp({create:{width:w*frames.length,height:h,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite(pieces).webp({lossless:true}).toFile(path);const a=await sharp(path).ensureAlpha().raw().toBuffer();for(const [i,p] of frames.entries())for(let j=0;j<h;j++)for(let k=0;k<w;k++){const q=(j*w*frames.length+i*w+k)*4,d=((y+j)*S+x+k)*4;if(a[q+3]!==p[d+3])throw Error('atlas alpha mismatch '+path);if(a[q+3]>0)for(let c=0;c<3;c++)if(Math.abs(a[q+c]-p[d+c])*a[q+3]/255>3)throw Error('atlas visible RGB mismatch '+path);}}
+function overlap(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;}
 export async function buildHairLayers(cel,closed,index,titleOut,name){
- const original=await sharp(cel).ensureAlpha().raw().toBuffer(),base=await resize(original);
- const closed600=await resize(await sharp(closed).ensureAlpha().raw().toBuffer());
- await raw(base,S).webp({lossless:true}).toFile(titleOut+'/'+name+'-p3.9-open.webp');
- const owner=new Uint8Array(S*S),core=opaqueCore(base),protectedPixels=new Uint8Array(S*S),manifest={version:'p3.9',size:S,locks:[],blink:null};
- // Crown and exact closed-eye artwork are reserved before any lock generation.
- for(let p=0;p<S*S;p++)if(Math.floor(p/S)<100||diff(base,closed600,p*4))protectedPixels[p]=1;
- // Include a small protection halo around blink art to avoid seam overlap.
- const eyePixels=protectedPixels.slice();
- for(let p=100*S;p<S*S;p++)if(eyePixels[p]){const x=p%S,y=Math.floor(p/S);for(let j=Math.max(0,y-3);j<=Math.min(S-1,y+3);j++)for(let i=Math.max(0,x-3);i<=Math.min(S-1,x+3);i++)protectedPixels[j*S+i]=1;}
- for(const [id,[cx,cy,rx,ry,dx,dy]] of regions[index].entries()){
-  const active=[];
-  for(let y=Math.max(0,Math.floor(cy-ry));y<=Math.min(N-1,Math.ceil(cy+ry));y++)for(let x=Math.max(0,Math.floor(cx-rx));x<=Math.min(N-1,Math.ceil(cx+rx));x++){
-   const g=strength(index,id,x,y);if(g>0)active.push([x,y,g]);
-  }
-  const frames=[],tmp=[0,0,0,0];
-  for(let frame=0;frame<C;frame++){
-   if(frame===3){frames.push(base);continue;}
-   const full=Buffer.from(original),phase=(frame-3)/3;
-   for(const [x,y,g] of active){const k=(y*N+x)*4;sample(original,x-dx*phase*g,y-dy*phase*g,tmp);
-    if(tmp[3]>.0001){for(let c=0;c<3;c++)full[k+c]=Math.round(tmp[c]/tmp[3]);full[k+3]=Math.round(tmp[3]*255);}
-    else full.fill(0,k,k+4);
-   }
-   const pixels=await resize(full);
-   // Fixed eye/crown pixels are exact; negligible quantization noise outside
-   // the local region is removed. This is not a rectangular erase.
-   for(let p=0;p<S*S;p++){const k=p*4;if(protectedPixels[p]||diff(pixels,base,k)<=1)base.copy(pixels,k,k,k+4);}
-   frames.push(pixels);
-  }
-  const file=name+'-lock'+id+'-p3.9.webp';
-  manifest.locks.push({file,...await pack(frames,base,titleOut+'/'+file,owner,id+1,core,protectedPixels)});
- }
- const file=name+'-blink-p3.9.webp';
- manifest.blink={file,...await pack([closed600],base,titleOut+'/'+file,owner,regions[index].length+1,core,null)};
- await writeFile(titleOut+'/'+name+'-motion-p3.9.json',JSON.stringify(manifest));
- console.log('P3.9 full cast audit: all independent poses, exact crop bounds, no mask overlaps, protected crown/eyes, atlas roundtrip',name);
-}
+const original=cleanMatte(await sharp(cel).ensureAlpha().raw().toBuffer(),N),base=await resize(original),closed600=await resize(cleanMatte(await sharp(closed).ensureAlpha().raw().toBuffer(),N));
+for(let y=0;y<S;y++)for(let x=0;x<S;x++){const k=(y*S+x)*4,ox=x*N/S,oy=y*N/S;if(!eyes[index].some(([l,t,r,b])=>ox>=l-5&&ox<=r+5&&oy>=t-5&&oy<=b+5)||diff(closed600,base,k)<=1)base.copy(closed600,k,k,k+4);}
+await raw(base,S).webp({lossless:true}).toFile(titleOut+'/'+name+'-p3.10-open.webp');const locks=[],all=[];
+for(const [id,[cx,cy,rx,ry,dx,dy]] of regions[index].entries()){const frames=[];for(let n=0;n<C;n++){if(n===3){frames.push(base);continue;}const phase=(n-3)/3,full=Buffer.from(original),tmp=[0,0,0,0];for(let y=Math.floor(cy-ry);y<Math.ceil(cy+ry);y++)for(let x=Math.floor(cx-rx);x<Math.ceil(cx+rx);x++){const r=((x-cx)/rx)**2+((y-cy)/ry)**2;if(r>=1)continue;const g=(1-r)**2*guard(x,y,index);if(g===0)continue;sample(original,x-phase*dx*g,y-phase*dy*g,tmp);const k=(y*N+x)*4,a=tmp[3];full[k+3]=Math.round(a*255);for(let c=0;c<3;c++)full[k+c]=a>1e-7?Math.round(tmp[c]/a):0;}
+const pixels=await resize(full);for(let p=0;p<S*S;p++){const k=p*4;if(diff(closed600,base,k))base.copy(pixels,k,k,k+4);if((p<100*S||p>=490*S)&&diff(pixels,base,k))throw Error('protected silhouette '+name+' '+id);}noNewHole(pixels,base,name+' '+id+' '+n);checkDust(pixels,name+' '+id+' '+n);frames.push(pixels);}
+const rect=bounds(frames,base);if(locks.some(other=>overlap(other,rect)))throw Error('overlap '+name+' '+id);const file=name+'-lock'+id+'-p3.10.webp';await pack(frames,base,rect,titleOut+'/'+file);locks.push({...rect,file});all.push(frames);console.log('P3.10 QA',name,id,rect);}
+const blink=bounds([closed600],base);if(blink.w>200||blink.h>100)throw Error('blink scope');const patch=Buffer.alloc(blink.w*blink.h*4);for(let j=0;j<blink.h;j++)for(let i=0;i<blink.w;i++){const k=((blink.y+j)*S+blink.x+i)*4,d=(j*blink.w+i)*4;if(diff(closed600,base,k))closed600.copy(patch,d,k,k+4);}const blinkFile=name+'-blink-p3.10.webp';await sharp(patch,{raw:{width:blink.w,height:blink.h,channels:4}}).webp({lossless:true}).toFile(titleOut+'/'+blinkFile);
+for(let trial=0;trial<14;trial++){const full=Buffer.from(base);for(const [i,r] of locks.entries()){const p=all[i][trial<7?trial:(trial+i*2)%C];for(let j=0;j<r.h;j++){const k=((r.y+j)*S+r.x)*4;p.copy(full,k,k,k+r.w*4);}}if(trial%2)for(let k=0;k<base.length;k+=4)if(diff(closed600,base,k))closed600.copy(full,k,k,k+4);noNewHole(full,base,name+' combined '+trial);checkDust(full,name+' combined '+trial);for(let k=0;k<100*S*4;k+=4)if(diff(full,base,k))throw Error('combined crown drift');}
+await writeFile(titleOut+'/'+name+'-motion-p3.10.json',JSON.stringify({version:'p3.10',size:S,locks,blink:{...blink,file:blinkFile}}));console.log('P3.10 QA',name,'blink',blink,'14 combined poses');}

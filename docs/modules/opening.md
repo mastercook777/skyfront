@@ -82,3 +82,7 @@ Reuse the actual game's woodland geometry and materials with cinematic-specific 
 
 ## P3.9 full hair registration audit
 P3.8 battlefield accepted and locked. Producer rejects remaining title hair cut omissions. Replace polygon extraction with compact continuous neighborhood sampling around nine individual free-lock tips, avoiding connected hair mass holes; source master retained. Generate crop from the union of all full-pose pixel differences with padding and manifest, reserve crown/eyes, use exact independent masks and validated blink delta; stricter blink-only export trial withdrawn after failed build checks. Build verifies all exposures, no overlapping masks or new deep interior alpha holes, lossless atlas alpha/mask roundtrip. No other OP or game change. Device visual review required.
+
+
+## P3.10 clean matte and complete poses
+P3.9 edge debris rejected. Clean source alpha fringe and detached particles; replace sparse erase masks and frozen edge pixels with disjoint complete local pose rectangles. Preserve original connected hair, eye-only blink, seven poses per lock, measured union and decoded visible RGB/alpha, check new interior holes and detached alpha on every pose and fourteen mixed exposures per lead. P3.8 battlefield and all other accepted shots locked. Device visual acceptance pending.

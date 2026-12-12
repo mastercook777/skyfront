@@ -1,3 +1,6 @@
+## v0.5.74 — Sortie P3.10 clean hair silhouette
+- Remove source matte debris and replace sparse erase masks with complete disjoint local pose strips; audit detached pixels, holes, visible color and mixed poses; restrict blink to eyes. Preserve accepted OP and gameplay.
+
 ## v0.5.73 — P3.9 validated hair repair
 - Restore the validated v0.5.72 cast generator after the stricter blink-only export trial failed build assertions. Preserve the audited hair registration and accepted OP; no new blink-only claim.
 

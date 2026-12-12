@@ -29,30 +29,29 @@ export class TitleCast{
  private readonly name:string;
  constructor(private readonly canvas:HTMLCanvasElement,private readonly index:number,private readonly base:string){
   this.ctx=canvas.getContext('2d')!;this.name=index===0?'pilot':'operator';
-  this.open.src=base+'op/title/'+this.name+'-p3.9-open.webp';
+  this.open.src=base+'op/title/'+this.name+'-p3.10-open.webp';
  }
  async prepare(){
-  const url=this.base+'op/title/',res=await fetch(url+this.name+'-motion-p3.9.json');
+  const url=this.base+'op/title/',res=await fetch(url+this.name+'-motion-p3.10.json');
   if(!res.ok)throw Error('Missing title motion manifest: '+this.name);
   const m:Manifest=await res.json();
-  if(m.version!=='p3.9'||m.size!==600||m.locks.length!==titleLockCounts[this.index]||!m.locks.every(p=>validTitlePatch(p,7))||!validTitlePatch(m.blink,1))throw Error('Invalid title motion manifest');
-  const load=async(meta:Patch)=>{const image=new Image();image.src=url+meta.file;await image.decode();if(image.naturalWidth!==meta.w*meta.frames||image.naturalHeight!==meta.h*2)throw Error('Bad title atlas size: '+meta.file);return {meta,image};};
+  if(m.version!=='p3.10'||m.size!==600||m.locks.length!==titleLockCounts[this.index]||!m.locks.every(p=>validTitlePatch(p,7))||(!validTitlePatch(m.blink,1)||m.blink.w>200||m.blink.h>100)||m.locks.some((a,i)=>m.locks.slice(0,i).some(b=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h)))throw Error('Invalid title motion manifest');
+  const load=async(meta:Patch)=>{const image=new Image();image.src=url+meta.file;await image.decode();if(image.naturalWidth!==meta.w*meta.frames||image.naturalHeight!==meta.h)throw Error('Bad title atlas size: '+meta.file);return {meta,image};};
   const [layers,blink]=await Promise.all([Promise.all(m.locks.map(load)),load(m.blink),this.open.decode()]);
   this.layers=layers;this.blinkLayer=blink;
-  this.canvas.dataset.art='p3.9';this.canvas.dataset.hairLocks=String(this.layers.length);this.canvas.dataset.hairAudit='registered';
+  this.canvas.dataset.art='p3.10';this.canvas.dataset.hairLocks=String(this.layers.length);this.canvas.dataset.hairAudit='registered';this.canvas.dataset.blinkBounds=JSON.stringify(m.blink);
  }
  private patch(layer:{meta:Patch;image:HTMLImageElement},cel:number){
   const c=this.ctx,{meta:m,image}=layer,w=this.canvas.width,h=this.canvas.height;
   const x=m.x*w/600,y=m.y*h/600,pw=m.w*w/600,ph=m.h*h/600;
-  c.save();c.globalCompositeOperation='destination-out';c.drawImage(image,cel*m.w,m.h,m.w,m.h,x,y,pw,ph);
-  c.globalCompositeOperation='source-over';c.drawImage(image,cel*m.w,0,m.w,m.h,x,y,pw,ph);c.restore();
+  c.clearRect(x,y,pw,ph);c.drawImage(image,cel*m.w,0,m.w,m.h,x,y,pw,ph);
  }
  draw(t:number,reduced=false){
   const q=titleCastPose(t,this.index),blink=q.blink&&!reduced,poses=reduced?q.locks.map(()=>3):q.locks,key=poses.join(':')+':'+blink;
   if(key===this.previous)return;this.previous=key;
   const c=this.ctx,w=this.canvas.width,h=this.canvas.height;c.clearRect(0,0,w,h);c.drawImage(this.open,0,0,w,h);
   this.layers.forEach((layer,i)=>{if(poses[i]!==3)this.patch(layer,poses[i]);});
-  if(blink&&this.blinkLayer)this.patch(this.blinkLayer,0);
+  if(blink&&this.blinkLayer){const {meta:r,image}=this.blinkLayer;c.drawImage(image,r.x*w/600,r.y*h/600,r.w*w/600,r.h*h/600);}
   this.canvas.dataset.hairCel=poses.join(',');this.canvas.dataset.blink=blink?'closed':'open';this.canvas.dataset.hair=poses.join(',');this.canvas.style.setProperty('--breath','0');
  }
 }
