@@ -8,7 +8,7 @@ const $=(id:string)=>document.getElementById(id)!;
 const app=$('hangar'),host=$('hangar-scene'),status=$('scene-status');
 $('version').textContent='v'+__SKYFRONT_VERSION__;
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
-function layout(){const s=landscapeSurface(window.innerWidth,window.innerHeight,touch);app.dataset.rotation=s.rotated?'clockwise':'none';app.style.width=s.width+'px';app.style.height=s.height+'px';return s;}
+function layout(){const s=landscapeSurface(window.innerWidth,window.innerHeight,touch);app.dataset.rotation=s.rotated?'clockwise':'none';app.style.width=s.width+'px';app.style.height=s.height+'px';app.style.setProperty('--physical-width',window.innerWidth+'px');return s;}
 layout();
 function show(mech:boolean){app.dataset.view=mech?'mech':'operation';$('mission').classList.toggle('active',!mech);$('unit').classList.toggle('active',mech);$('mission').setAttribute('aria-pressed',String(!mech));$('unit').setAttribute('aria-pressed',String(mech));$('info-kicker').innerHTML=(mech?'FRAME / 01':'MISSION / 01')+' <b>///</b>';$('info-title').textContent=mech?'VANGUARD':'FRONTLINE SKIRMISH';$('info-copy').textContent=mech?'Frame standing by. Aerial support, ground combat and tactical airlift.':'All systems are standing by. Secure the outposts and deploy your army.';$('info-detail').innerHTML=mech?'<span>GENERAL PURPOSE</span><strong>MECH / FIGHTER</strong>':'<span>1 VS 1</span><strong>ARMY DECK</strong>';}
 $('mission').onclick=()=>show(false);$('unit').onclick=()=>show(true);

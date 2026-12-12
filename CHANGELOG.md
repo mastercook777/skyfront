@@ -1,3 +1,6 @@
+## v0.5.90 — Command Hub layout corrections
+- Fix rotated portrait surface origin and shared C-Lite SVG sizing that clipped nav labels. Add viewport/label bounds browser checks; retain P2 observation scene.
+
 ## v0.5.89 — Command Hub observation deck
 - Replace isolated mech showcase with fixed elevated view into deep service bay, contextual gantry and ground crew, restrained rear lighting, foreground observation window, existing Operator portrait and lower C-Lite navigation. Preserve original routes, OP artwork and battle. Add dedicated desktop/mobile/portrait screenshot review.
 
