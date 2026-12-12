@@ -1,5 +1,8 @@
-# Current handoff — v0.5.93
+# Current handoff — v0.5.94
 Updated 2026-12-12. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## Network reliability — N1
+Producer created public CNB skyfront and configured CNB_TOKEN in GitHub. Immutable built runtime asset snapshots on dedicated runtime branch/tag assets-<source SHA>; separate mirror CI checks public bytes and real Chromium CORS. Pages remains authoritative and independent. Opening retries bounded image/manifest/music requests (same-origin first, exact-commit mirror, primary retry); loading progress, direct battle fallback and static module watchdog. No art, gameplay or shot changes. CI/Pages/CNB browser and mainland device verification pending; no claim of offline support or full core JS failover. See modules/network.md.
 
 ## Command Hub — P5 art cohesion and near-side bridge
 P4 v0.5.92 Pages verified and Command Hub browser 4/4 passed. Producer identifies realistic plate vs procedural models mismatch and placeholder near-side bridge. P5 playable trial uses original stylized bay candidate and isolated painted near-side beams, independent glass and recessed command desk with mounted Operator, existing marker/menu/crew, slightly softer bay lighting and registered crew path. Keep previous bay via ?bay=p3. No model, battle, OP or title changes. P5 CI/Pages/browser and actual visual review pending; candidates not final masters. See modules/hangar.md.

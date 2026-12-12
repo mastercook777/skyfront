@@ -18,6 +18,8 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm run build
+        env:
+          VITE_SKYFRONT_MIRROR_REF: ${{ github.sha }}
       - run: npm test
         continue-on-error: true
       - uses: actions/upload-pages-artifact@v3

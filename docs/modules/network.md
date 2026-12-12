@@ -1,0 +1,5 @@
+# Runtime delivery
+
+GitHub main and Pages remain authoritative. CNB `heimdall-assistant/skyfront` is only an independent runtime asset mirror; no EdgeOne or ICP dependency. The producer configured `CNB_TOKEN` as an Actions secret; never expose it in logs or game. Dedicated runtime branch plus immutable `assets-<source SHA>` tag stores built op/ui/hub/audio and version/source metadata. No force push, no source art, no private/local audio. Mirror failures must not block Pages. Build embeds exact source SHA, not mutable latest. Verify anonymous raw byte equality and browser CORS on image/JSON/audio before claiming mirror usable.
+
+N1 opening uses bounded primary, exact snapshot mirror, primary retry; cross-origin image bytes must be readable before canvas use. Audio failures degrade to silent/local fallback; preserve approved timeline and visuals. Initial HTML/JS remains GitHub-dependent; static startup watchdog and direct battle link handle module failure when HTML is available. No offline/SW claim. Future work: validated weak-network route tests, version-aware persistent caching and other scenes. Physical mainland provider tests required.

@@ -1,0 +1,87 @@
+name: CNB runtime mirror
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: skyfront-cnb-runtime
+  cancel-in-progress: false
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+        env:
+          VITE_SKYFRONT_MIRROR_REF: ${{ github.sha }}
+      - name: Publish immutable runtime asset snapshot
+        env:
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$CNB_TOKEN" || { echo "CNB_TOKEN is not configured"; exit 1; }
+          askpass="$(mktemp)"
+          printf '#!/bin/sh\ncase "$1" in *Username*) echo cnb;; *) printf "%%s\\n" "$CNB_TOKEN";; esac\n' > "$askpass"
+          chmod 700 "$askpass"
+          export GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0
+          trap 'rm -f "$askpass"' EXIT
+          snapshot="$(mktemp -d)"
+          git -C "$snapshot" init -b runtime
+          git -C "$snapshot" remote add origin https://cnb.cool/heimdall-assistant/skyfront
+          git -C "$snapshot" config user.name 'Skyfront CI'
+          git -C "$snapshot" config user.email 'skyfront-ci@users.noreply.github.com'
+          tag="assets-$GITHUB_SHA"
+          refs="$(git -C "$snapshot" ls-remote origin refs/heads/runtime "refs/tags/$tag")"
+          if printf '%s\n' "$refs" | grep -q "refs/tags/$tag$"; then
+            echo "Immutable snapshot already exists"
+          else
+            if printf '%s\n' "$refs" | grep -q 'refs/heads/runtime$'; then
+              git -C "$snapshot" fetch --depth=1 origin runtime
+              git -C "$snapshot" checkout -B runtime FETCH_HEAD
+            fi
+            for dir in op ui hub audio; do
+              rm -rf "$snapshot/$dir"
+              cp -a "dist/$dir" "$snapshot/$dir"
+            done
+            cp dist/version.json "$snapshot/"
+            printf '%s\n' "$GITHUB_SHA" > "$snapshot/source-commit.txt"
+            git -C "$snapshot" add -A
+            git -C "$snapshot" commit -m "Runtime assets $GITHUB_SHA"
+            git -C "$snapshot" tag "$tag"
+            git -C "$snapshot" push origin HEAD:refs/heads/runtime "refs/tags/$tag"
+          fi
+      - name: Verify public mirror bytes and browser CORS
+        run: |
+          set -euo pipefail
+          base="https://cnb.cool/heimdall-assistant/skyfront/-/git/raw/assets-$GITHUB_SHA"
+          for path in version.json op/sortie/fortress-bow.webp op/title/pilot-motion-p3.10.json op/audio/beyond-the-skyfront-take1.mp3; do
+            curl -fsSL --retry 3 --retry-all-errors --max-time 30 -H 'Origin: https://mastercook777.github.io' -D /tmp/cnb-headers "$base/$path" -o /tmp/cnb-asset
+            cmp "dist/$path" /tmp/cnb-asset
+            echo "CNB byte verification: $path"
+            # Browser fetch needs a CORS header on every relevant redirect as well as final response.
+          done
+          npx playwright install --with-deps chromium
+          node --input-type=module <<'JS'
+          import { chromium } from '@playwright/test';
+          const browser=await chromium.launch({headless:true});
+          try{
+            const page=await browser.newPage();
+            await page.route('https://mastercook777.github.io/skyfront/cnb-probe',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><title>CNB CORS probe</title>'}));
+            await page.goto('https://mastercook777.github.io/skyfront/cnb-probe');
+            const base='https://cnb.cool/heimdall-assistant/skyfront/-/git/raw/assets-'+process.env.GITHUB_SHA;
+            for(const path of ['op/sortie/fortress-bow.webp','op/title/pilot-motion-p3.10.json','op/audio/beyond-the-skyfront-take1.mp3']){
+              const size=await page.evaluate(async url=>{const r=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('HTTP '+r.status);return (await r.blob()).size;},base+'/'+path);
+              if(!size)throw Error('Empty resource');
+              console.log('CNB browser CORS verified: '+path+' '+size);
+            }
+          }finally{await browser.close();}
+          JS

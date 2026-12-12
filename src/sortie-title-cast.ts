@@ -1,3 +1,4 @@
+import {decodeAssetImage,fetchAssetBlob} from './asset-network';
 import {TITLE_ANCHOR,ease} from './sortie-timeline';
 // Independent gust envelopes with recovery and quiet holds. Exterior
 // locks lag the fringe; each lead has a different cadence.
@@ -32,12 +33,11 @@ export class TitleCast{
   this.open.src=base+'op/title/'+this.name+'-p3.10-open.webp';
  }
  async prepare(){
-  const url=this.base+'op/title/',res=await fetch(url+this.name+'-motion-p3.10.json');
-  if(!res.ok)throw Error('Missing title motion manifest: '+this.name);
-  const m:Manifest=await res.json();
+  const url=this.base+'op/title/',blob=await fetchAssetBlob(url+this.name+'-motion-p3.10.json');
+  const m:Manifest=JSON.parse(await blob.text());
   if(m.version!=='p3.10'||m.size!==600||m.locks.length!==titleLockCounts[this.index]||!m.locks.every(p=>validTitlePatch(p,7))||(!validTitlePatch(m.blink,1)||m.blink.w>200||m.blink.h>100)||m.locks.some((a,i)=>m.locks.slice(0,i).some(b=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h)))throw Error('Invalid title motion manifest');
-  const load=async(meta:Patch)=>{const image=new Image();image.src=url+meta.file;await image.decode();if(image.naturalWidth!==meta.w*meta.frames||image.naturalHeight!==meta.h)throw Error('Bad title atlas size: '+meta.file);return {meta,image};};
-  const [layers,blink]=await Promise.all([Promise.all(m.locks.map(load)),load(m.blink),this.open.decode()]);
+  const load=async(meta:Patch)=>{const image=new Image();image.src=url+meta.file;await decodeAssetImage(image);if(image.naturalWidth!==meta.w*meta.frames||image.naturalHeight!==meta.h)throw Error('Bad title atlas size: '+meta.file);return {meta,image};};
+  const [layers,blink]=await Promise.all([Promise.all(m.locks.map(load)),load(m.blink),decodeAssetImage(this.open)]);
   this.layers=layers;this.blinkLayer=blink;
   this.canvas.dataset.art='p3.10';this.canvas.dataset.hairLocks=String(this.layers.length);this.canvas.dataset.hairAudit='registered';this.canvas.dataset.blinkBounds=JSON.stringify(m.blink);
  }
