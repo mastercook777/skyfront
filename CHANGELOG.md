@@ -1,3 +1,6 @@
+## v0.5.104 — P12 overhead display bounds
+- Extend the overhead backing to contain the complete third monitor and add restrained cool light spill on the monitor bezel. No layout changes.
+
 ## v0.5.103 — P12 active systems
 - Populate the three overhead displays with rotating cyan Vanguard fighter/mech views derived from the actual game meshes, plus frame identification and standby data. Bounded CPU projection, no additional WebGL context or assets. Add aperture-occluded warm/cool glass reflections, subtle Operator idle motion and more purposeful ground-crew checks with eased trolley movement. Keep accepted P11 composition, lower displays and all routes. Fix live reduced-motion switch; add browser pixel-motion, model-budget and glass checks.
 

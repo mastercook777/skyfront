@@ -25,7 +25,7 @@ export class HubDisplays{
  private last=-1;
  constructor(private readonly canvas:HTMLCanvasElement,glass:HTMLCanvasElement){
   canvas.width=836;canvas.height=471;this.c=canvas.getContext('2d')!;
-  this.upper.width=836;this.upper.height=62;
+  this.upper.width=836;this.upper.height=76;
   glass.width=836;glass.height=471;this.glassCtx=glass.getContext('2d')!;
   this.drawGlass(0);
  }
@@ -51,7 +51,11 @@ export class HubDisplays{
   const tick=reduced?0:Math.floor(time*10);
   if(tick===this.overheadTick)return;this.overheadTick=tick;
   const c=this.upperCtx,t=tick/10;
-  c.setTransform(.5,0,0,.5,0,0);c.clearRect(0,0,REF_W,124);
+  c.setTransform(.5,0,0,.5,0,0);c.clearRect(0,0,REF_W,152);
+  // Soft spill on the monitor's lower metal lip, not the display face or window.
+  c.save();c.translate(851,126);c.rotate(.10);c.scale(1,.10);
+  const spill=c.createRadialGradient(0,0,8,0,0,155);spill.addColorStop(0,'rgba(77,191,217,.10)');spill.addColorStop(1,'rgba(77,191,217,0)');
+  c.fillStyle=spill;c.fillRect(-155,-155,310,310);c.restore();
   overhead.forEach((p,i)=>{
    c.save();c.transform(p.ux/100,p.uy/100,p.vx/100,p.vy/100,p.x,p.y);
    c.beginPath();c.rect(2,2,96,96);c.clip();
