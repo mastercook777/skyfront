@@ -1,3 +1,6 @@
+## v0.5.85 — P4.2 seamless landscape opening
+- Producer rejects startup gate and generic skip styling; reuse virtual landscape sizing, rotate modal panels, automatic playback after loading, silent clock fallback when audio autoplay is blocked and synchronized unlock on first gesture. Loading uses approved R6 and thin rail only; compact C-Lite SVG skip retains 44px hit target. Preserve approved OP/title and battle entry.
+
 ## v0.5.84 — P4.1 production OP and Title entry
 - Producer accepts P3.19 title menu and authorizes main-game integration. Root opens the clean production Sortie player; first tap unlocks audio, SKIP after 3s seeks picture and soundtrack to 33.468s callback with wingmen/title preserved. START GAME opens existing gameplay at game.html; review remains sortie.html, normal gameplay and accepted shots unchanged. Direct fallback on opening failure, return-to-title link and migrated battle review routes.
 

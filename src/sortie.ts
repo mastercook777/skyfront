@@ -1,5 +1,6 @@
 import './hud-clite.css';
 import './sortie-title.css';
+import {landscapeSurface,logicalDelta} from './immersive';
 import {TitleCast} from './sortie-title-cast';
 import {SortieAnimatic} from './sortie-animatic';
 import {releasePaintPose} from './sortie-salvo-cutin';
@@ -35,9 +36,17 @@ const titleLogoArt=$<HTMLImageElement>('title-logo-art');
 const logoReviewButtons=[$<HTMLButtonElement>('logo-a'),$<HTMLButtonElement>('logo-c')],logoJump=$<HTMLButtonElement>('logo-jump');
 const logoReviewImages=['skyfront-logo-a-r6.svg','skyfront-logo-c-r2.svg'].map(file=>{const image=new Image();image.src=import.meta.env.BASE_URL+'op/title/'+file;return image;});
 const logoReviewQuery=new URLSearchParams(location.search),production=logoReviewQuery.get('mode')==='game';
-const entryGate=$('entry-gate'),entryStart=$<HTMLButtonElement>('entry-start'),entrySilent=$<HTMLButtonElement>('entry-silent'),entryFallback=$('entry-fallback'),entryMessage=$('entry-message'),skipOP=$<HTMLButtonElement>('skip-op');
-let entryFailure='',audioBlocked=false;
-if(production)document.documentElement.dataset.sortieMode='game';
+const entryGate=$('entry-gate'),entryFallback=$('entry-fallback'),entryMessage=$('entry-message'),skipOP=$<HTMLButtonElement>('skip-op');
+let entryFailure='',audioActive=false,unlocking=false,resumeOnVisible=false;
+const app=$('app');
+function layoutOpening(){
+ if(!production)return;
+ const vp=window.visualViewport,w=Math.round(vp?.width??innerWidth),h=Math.round(vp?.height??innerHeight),surface=landscapeSurface(w,h,true);
+ app.dataset.rotation=surface.rotated?'clockwise':'native';
+ const root=document.documentElement;root.dataset.sortieRotation=app.dataset.rotation;
+ root.style.setProperty('--op-view-w',surface.width+'px');root.style.setProperty('--op-view-h',surface.height+'px');root.style.setProperty('--op-shift',w+'px');
+}
+if(production){document.documentElement.dataset.sortieMode='game';layoutOpening();window.addEventListener('resize',layoutOpening);window.addEventListener('orientationchange',layoutOpening);window.visualViewport?.addEventListener('resize',layoutOpening);window.addEventListener('pageshow',layoutOpening);}
 function selectReviewLogo(i:number){titleLogoArt.src=logoReviewImages[i].src;titleLogoArt.dataset.variant=i===0?'a':'c';document.querySelector('.title-logo-fx')!.toggleAttribute('hidden',i!==0);logoReviewButtons.forEach((button,index)=>button.setAttribute('aria-pressed',String(i===index)));}
 selectReviewLogo(!production&&logoReviewQuery.get('logo')==='c'?1:0);
 logoReviewButtons.forEach((button,i)=>button.onclick=()=>selectReviewLogo(i));
@@ -47,6 +56,8 @@ const titleDatabase=$<HTMLDialogElement>('title-database-panel'),titleOptions=$<
 function closeTitlePanels(){for(const panel of [titleDatabase,titleOptions])if(panel.open)panel.close();}
 $('title-database').onclick=()=>{if(!titleDatabase.open)titleDatabase.showModal();};$('title-options').onclick=()=>{if(!titleOptions.open)titleOptions.showModal();};
 for(const panel of [titleDatabase,titleOptions]){for(const button of panel.querySelectorAll<HTMLButtonElement>('[data-close-title-panel]'))button.onclick=()=>panel.close();panel.addEventListener('click',event=>{if(event.target===panel){const r=panel.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)panel.close();}});}
+// Native modal top layer is separately rotated; map touch scrolling to logical Y.
+for(const panel of [titleDatabase,titleOptions]){const body=panel.querySelector<HTMLElement>('.title-panel-body')!;let lastX=0,lastY=0,active=false;body.addEventListener('touchstart',e=>{if(app.dataset.rotation!=='clockwise')return;active=true;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;},{passive:true});body.addEventListener('touchmove',e=>{if(!active||app.dataset.rotation!=='clockwise')return;const t=e.touches[0],d=logicalDelta(t.clientX-lastX,t.clientY-lastY,true);lastX=t.clientX;lastY=t.clientY;if(body.scrollHeight>body.clientHeight&&Math.abs(d.y)>1){if(e.cancelable)e.preventDefault();body.scrollTop-=d.y;}},{passive:false});for(const event of ['touchend','touchcancel'])body.addEventListener(event,()=>{active=false;});}
 function titlePart(el:HTMLElement,value:number){el.style.setProperty('--reveal',String(value));el.style.opacity=String(value);if(el.hidden!==(value<=.001))el.hidden=value<=.001;if(el instanceof HTMLAnchorElement||el instanceof HTMLButtonElement){el.tabIndex=value>.95?0:-1;el.style.pointerEvents=value>.95?'auto':'none';}}
 const audio=new PreviewAudio(SORTIE_END,sortieAudioOffset,true);
 const AUDIO_KEY='sortie-take1';
@@ -72,19 +83,37 @@ function view(time:number,visualTime=time){const {shot,progress,elapsed}=sortieS
 function syncEntry(time=local){
  const hideSkip=!playing||openingSkipTarget(time)===null;if(skipOP.hidden!==hideSkip)skipOP.hidden=hideSkip;
  if(!production)return;
- const hide=playing||stage.dataset.shot==='title';if(entryGate.hidden!==hide)entryGate.hidden=hide;
- if(hide)return;
- const busy=!ready||loading||restoring||starting;entryStart.disabled=busy||!!entryFailure;
- const label=starting?'STARTING…':busy?'LOADING…':time>.05?'RESUME OP':'TAP TO START';if(entryStart.textContent!==label)entryStart.textContent=label;
- const message=entryFailure||(audioBlocked?'Audio is blocked. Retry or play without music.':busy?'Preparing opening…':loaded?'Tap to begin with music.':'Tap to begin.');if(entryMessage.textContent!==message)entryMessage.textContent=message;
- entrySilent.hidden=!audioBlocked;entryFallback.hidden=!(entryFailure||audioBlocked||starting);
+ const show=!!entryFailure||(!playing&&stage.dataset.shot!=='title'&&(!ready||loading||restoring||starting));if(entryGate.hidden===show)entryGate.hidden=!show;
+ if(!show)return;
+ const message=entryFailure||'LOADING';if(entryMessage.textContent!==message)entryMessage.textContent=message;
+ entryGate.classList.toggle('failed',!!entryFailure);entryFallback.hidden=!entryFailure;
 }
 function controls(){play.disabled=!ready||loading||restoring;replay.disabled=!ready||loading||restoring;defaultMusic.disabled=!ready||loading||restoring;logoReviewButtons.forEach(button=>button.disabled=!ready);logoJump.disabled=!ready||loading||restoring;($<HTMLButtonElement>('logo-fx-preview')).disabled=!ready||loading||restoring;titleMusic.disabled=!ready||loading||restoring;titleMusic.textContent=loaded?'ON':'OFF';titleMusic.setAttribute('aria-pressed',String(loaded));syncEntry();}
-function stop(){if(playing&&loaded)local=audio.time;ticket++;playing=false;starting=false;audio.stop();play.textContent='▶ PLAY';syncEntry();}
-function seekTo(t:number,fadeIn=0){titleIdle=0;local=Math.max(0,Math.min(SORTIE_END,t));anchor=performance.now()-local*1000;if(playing&&loaded)audio.playAt(local,fadeIn);if(ready)view(local);}
-async function start(){titleIdle=0;if(!ready||loading||restoring||starting)return;if(local>=(loaded?audio.end:SORTIE_END)-.02)seekTo(0);const gen=++ticket;starting=true;audioBlocked=false;syncEntry();try{if(loaded){await audio.resume();if(gen!==ticket)return;audio.playAt(local);}}catch{if(gen===ticket){stop();audioBlocked=true;syncEntry();status.textContent='Audio interrupted or blocked. Tap PLAY to retry.';}return;}if(gen!==ticket)return;starting=false;playing=true;anchor=performance.now()-local*1000;play.textContent='Ⅱ PAUSE';syncEntry();}
-entryStart.onclick=()=>void start();entrySilent.onclick=()=>{audioBlocked=false;resetAudio();void start();};
-skipOP.onclick=()=>{if(!playing)return;const now=loaded?audio.time:Math.max(0,(performance.now()-anchor)/1000),target=openingSkipTarget(now);if(target===null)return;stage.dataset.skipTarget=target.toFixed(3);seekTo(target,.07);};
+function stop(){if(playing&&audioActive)local=audio.time;else if(playing)local=Math.min(loaded?audio.end:SORTIE_END,Math.max(0,(performance.now()-anchor)/1000));ticket++;playing=false;starting=false;audioActive=false;audio.stop();play.textContent='▶ PLAY';syncEntry();}
+function seekTo(t:number,fadeIn=0){titleIdle=0;local=Math.max(0,Math.min(SORTIE_END,t));anchor=performance.now()-local*1000;if(playing&&audioActive)audio.playAt(local,fadeIn);if(ready)view(local);}
+// Browsers may leave resume() pending until a trusted gesture. Never stall OP on it.
+async function tryAudioResume(timeout=350){
+ let timer=0;try{return await Promise.race([audio.resume().then(()=>true,()=>false),new Promise<boolean>(resolve=>{timer=window.setTimeout(()=>resolve(false),timeout);})]);}finally{clearTimeout(timer);}
+}
+async function start(){
+ titleIdle=0;if(!ready||loading||restoring||starting||playing)return;
+ if(local>=(loaded?audio.end:SORTIE_END)-.02)seekTo(0);
+ const gen=++ticket;starting=true;syncEntry();
+ if(loaded){
+  const unlocked=production?await tryAudioResume():await audio.resume().then(()=>true,()=>false);
+  if(gen!==ticket)return;
+  if(unlocked){try{audio.playAt(local);audioActive=true;}catch{audioActive=false;}}
+  if(!audioActive&&!production){stop();status.textContent='Audio interrupted or blocked. Tap PLAY to retry.';return;}
+ }
+ if(gen!==ticket)return;starting=false;playing=true;anchor=performance.now()-local*1000;play.textContent='Ⅱ PAUSE';stage.dataset.audioPlayback=audioActive?'audible':'silent';syncEntry();
+}
+async function unlockCurrentAudio(){
+ if(!production||!playing||!loaded||audioActive||unlocking||document.hidden)return;
+ const gen=ticket;unlocking=true;
+ try{if(!await tryAudioResume(500)||gen!==ticket||!playing||audioActive)return;local=Math.min(audio.end,Math.max(0,(performance.now()-anchor)/1000));audio.playAt(local,.07);audioActive=true;stage.dataset.audioPlayback='audible';}catch{/* silent OP remains usable */}finally{unlocking=false;}
+}
+if(production){document.addEventListener('click',()=>{void unlockCurrentAudio();},{capture:true});document.addEventListener('pointerup',()=>{void unlockCurrentAudio();},{capture:true});document.addEventListener('keydown',()=>{void unlockCurrentAudio();},{capture:true});}
+skipOP.onclick=()=>{if(!playing)return;const now=audioActive?audio.time:Math.max(0,(performance.now()-anchor)/1000),target=openingSkipTarget(now);if(target===null)return;stage.dataset.skipTarget=target.toFixed(3);seekTo(target,.07);void unlockCurrentAudio();};
 play.onclick=()=>{if(playing||starting)stop();else void start();};replay.onclick=()=>{stop();seekTo(0);void start();};$('title-replay').onclick=()=>{closeTitlePanels();replay.click();};$('title-full').onclick=()=>{closeTitlePanels();$('full').click();};for(const link of titleMenu)if(link instanceof HTMLAnchorElement)link.addEventListener('click',stop);seek.oninput=()=>seekTo(Number(seek.value));logoJump.onclick=()=>seekTo(SORTIE_END);
 $('logo-fx-preview').onclick=()=>{if(reduceCast.matches){status.textContent='REDUCED MOTION · Logo glint disabled by system preference.';return;}if(stage.dataset.shot!=='title')seekTo(SORTIE_END);selectReviewLogo(0);for(const animation of document.querySelector('.title-logo-fx')!.getAnimations({subtree:true})){animation.currentTime=0;animation.play();}};
 $('full').onclick=()=>{if(document.fullscreenElement)void document.exitFullscreen();else if(typeof (production?document.documentElement:stage).requestFullscreen==='function')void (production?document.documentElement:stage).requestFullscreen().catch(()=>{status.textContent='Rotate to landscape for larger preview.';});else status.textContent='Rotate to landscape for larger preview.';};
@@ -101,7 +130,7 @@ clear.onclick=()=>{restoring=false;resetAudio();status.textContent='SILENT PREVI
  // An empty marker preserves explicit mute across reloads, including bundled music.
  void writeTrack(new Blob([]),AUDIO_KEY).catch(()=>{if(gen===epoch)status.textContent='Audio removed for this session; browser storage could not be cleared.';});
 };
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});window.addEventListener('pagehide',stop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){resumeOnVisible=production&&playing;stop();}else if(resumeOnVisible){resumeOnVisible=false;void start();}});window.addEventListener('pagehide',stop);
 async function restoreAudio(){
  stage.dataset.audio='restoring';status.textContent='Preparing official Take 1…';controls();
  let saved:Blob|null=null;
@@ -129,13 +158,13 @@ async function enableDefaultMusic(){
  if(restoring)await restoreAudio();
 }
 defaultMusic.onclick=()=>void enableDefaultMusic();
-titleMusic.onclick=async()=>{if(titleMusic.disabled)return;const info=$('title-option-status');if(loaded){clear.click();info.textContent='Opening music disabled.';return;}info.textContent='Preparing opening music…';await enableDefaultMusic();if(stage.dataset.shot!=='title')seekTo(SORTIE_END);if(!titleOptions.open)titleOptions.showModal();info.textContent=loaded?'Opening music enabled. Replay OP to listen.':'Opening music unavailable.';};
+titleMusic.onclick=async()=>{if(titleMusic.disabled)return;const info=$('title-option-status');if(loaded){clear.click();if(production){titleIdleBase=SORTIE_END;titleIdle=performance.now();}info.textContent='Opening music disabled.';return;}info.textContent='Preparing opening music…';await enableDefaultMusic();if(stage.dataset.shot!=='title')seekTo(SORTIE_END);if(production){titleIdleBase=SORTIE_END;titleIdle=performance.now();}if(!titleOptions.open)titleOptions.showModal();info.textContent=loaded?'Opening music enabled. Replay OP to listen.':'Opening music unavailable.';};
 async function init(){
  try{await Promise.all([fortressLayer.decode(),gateLayer.decode(),planeLayer.decode(),skyLayer.decode(),tunnelLayer.decode(),pilot.decode(),operator.decode(),cockpitLayer.decode(),guideArt.decode(),pilotArt.decode(),operatorArt.decode(),gripArt.decode(),consoleArt.decode(),releaseReady.decode(),releasePressed.decode(),...logoReviewImages.map(image=>image.decode()),titleLogoArt.decode(),...cast.map(c=>c.prepare())]);}
  catch{status.textContent='Opening art failed to load. Refresh and retry.';entryFailure='Opening could not load. You can enter the game directly.';syncEntry();return;}
  try{animatic=new SortieAnimatic(airliftCanvas,skyLayer,plate,veil,flightBack,consoleArt,releaseReady,releasePressed);}catch{status.textContent='WebGL unavailable for the animatic. Opening preview cannot initialize.';entryFailure='Opening requires WebGL. You can try entering the game directly.';syncEntry();return;}
- prepareLaunch(compactLaunch);ready=true;controls();view(0);if(restoring)await restoreAudio();if(logoReviewQuery.get('preview')==='title'&&!playing&&!starting){seekTo(SORTIE_END);if(production){titleIdleBase=SORTIE_END;titleIdle=performance.now();}}syncEntry();
+ prepareLaunch(compactLaunch);ready=true;controls();view(0);if(restoring)await restoreAudio();if(logoReviewQuery.get('preview')==='title'&&!playing&&!starting){seekTo(SORTIE_END);if(production){titleIdleBase=SORTIE_END;titleIdle=performance.now();}}else if(production)void start();syncEntry();
 }
-function loop(){requestAnimationFrame(loop);if(!playing){if(titleIdle&&!document.hidden)view(SORTIE_END,titleIdleBase+(performance.now()-titleIdle)/1000);return;}if(loaded&&!audio.running){stop();status.textContent='Audio interrupted. Tap PLAY to resume.';return;}const end=loaded?audio.end:SORTIE_END;local=Math.min(end,loaded?audio.time:(performance.now()-anchor)/1000);view(Math.min(local,SORTIE_END),local);if(local>=end-.008){stop();local=end;titleIdleBase=end;view(SORTIE_END,end);titleIdle=performance.now();status.textContent=loaded?'TAKE 1 · Song complete. Tap REPLAY for music from zero.':'End of current sortie. Select Take 1 for music or tap REPLAY.';}}
+function loop(){requestAnimationFrame(loop);if(!playing){if(titleIdle&&!document.hidden)view(SORTIE_END,titleIdleBase+(performance.now()-titleIdle)/1000);return;}if(audioActive&&!audio.running){if(!production){stop();status.textContent='Audio interrupted. Tap PLAY to resume.';return;}local=audio.time;audio.stop();audioActive=false;anchor=performance.now()-local*1000;stage.dataset.audioPlayback='silent';}const end=loaded?audio.end:SORTIE_END;local=Math.min(end,audioActive?audio.time:(performance.now()-anchor)/1000);view(Math.min(local,SORTIE_END),local);if(local>=end-.008){stop();local=end;titleIdleBase=end;view(SORTIE_END,end);titleIdle=performance.now();status.textContent=loaded?'TAKE 1 · Song complete. Tap REPLAY for music from zero.':'End of current sortie. Select Take 1 for music or tap REPLAY.';}}
 for(const btn of document.querySelectorAll<HTMLButtonElement>('[data-cue]'))btn.onclick=()=>seekTo(Number(btn.dataset.cue));
-syncEntry();void init();requestAnimationFrame(loop);
+syncEntry();document.documentElement.dataset.sortieInitialized='true';void init();requestAnimationFrame(loop);
