@@ -1,3 +1,6 @@
+## v0.5.75 — Sortie P3.11 A/C vector logo review
+- Two R2 editable vector logo candidates in the live dynamic Title, equal width, independent preview controls and direct title links. A default for review only; no menu, music, portrait, cinematic or gameplay changes. Candidates remain unapproved.
+
 ## v0.5.74 — Sortie P3.10 clean hair silhouette
 - Remove source matte debris and replace sparse erase masks with complete disjoint local pose strips; audit detached pixels, holes, visible color and mixed poses; restrict blink to eyes. Preserve accepted OP and gameplay.
 

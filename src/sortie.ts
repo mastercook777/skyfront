@@ -32,7 +32,13 @@ gripArt.src=import.meta.env.BASE_URL+'op/sortie/throttle-grip.webp';consoleArt.s
 releaseReady.src=import.meta.env.BASE_URL+'op/sortie/release-ready.webp';releasePressed.src=import.meta.env.BASE_URL+'op/sortie/release-pressed.webp';
 const titlePilot=$<HTMLCanvasElement>('title-pilot'),titleOperator=$<HTMLCanvasElement>('title-operator');
 const cast=[new TitleCast(titlePilot,0,import.meta.env.BASE_URL),new TitleCast(titleOperator,1,import.meta.env.BASE_URL)],reduceCast=matchMedia('(prefers-reduced-motion: reduce)');
-const titleLogoArt=$<HTMLImageElement>('title-logo-art');titleLogoArt.src=import.meta.env.BASE_URL+'op/title/skyfront-p3.1.svg';
+const titleLogoArt=$<HTMLImageElement>('title-logo-art');
+const logoReviewButtons=[$<HTMLButtonElement>('logo-a'),$<HTMLButtonElement>('logo-c')],logoJump=$<HTMLButtonElement>('logo-jump');
+const logoReviewImages=['a','c'].map(n=>{const image=new Image();image.src=import.meta.env.BASE_URL+'op/title/skyfront-logo-'+n+'-r2.svg';return image;});
+const logoReviewQuery=new URLSearchParams(location.search);
+function selectReviewLogo(i:number){titleLogoArt.src=logoReviewImages[i].src;titleLogoArt.dataset.variant=i===0?'a':'c';logoReviewButtons.forEach((button,index)=>button.setAttribute('aria-pressed',String(i===index)));}
+selectReviewLogo(logoReviewQuery.get('logo')==='c'?1:0);
+logoReviewButtons.forEach((button,i)=>button.onclick=()=>selectReviewLogo(i));
 for(const mark of document.querySelectorAll('.title-action-mark'))mark.innerHTML=slashes();
 const titleLogo=$('title-logo'),titleMenu=Array.from(document.querySelectorAll<HTMLElement>('#title-menu a, #title-menu button'));
 function titlePart(el:HTMLElement,value:number){el.style.setProperty('--reveal',String(value));el.style.opacity=String(value);el.hidden=value<=.001;if(el instanceof HTMLAnchorElement||el instanceof HTMLButtonElement){el.tabIndex=value>.95?0:-1;el.style.pointerEvents=value>.95?'auto':'none';}}
@@ -57,11 +63,11 @@ function view(time:number,visualTime=time){const {shot,progress,elapsed}=sortieS
  }
  seek.value=String(time);$('clock').textContent=time.toFixed(2)+' / '+SORTIE_END.toFixed(2);
 }
-function controls(){play.disabled=!ready||loading||restoring;replay.disabled=!ready||loading||restoring;defaultMusic.disabled=!ready||loading||restoring;}
+function controls(){play.disabled=!ready||loading||restoring;replay.disabled=!ready||loading||restoring;defaultMusic.disabled=!ready||loading||restoring;logoReviewButtons.forEach(button=>button.disabled=!ready);logoJump.disabled=!ready||loading||restoring;}
 function stop(){if(playing&&loaded)local=audio.time;ticket++;playing=false;starting=false;audio.stop();play.textContent='▶ PLAY';}
 function seekTo(t:number){titleIdle=0;local=Math.max(0,Math.min(SORTIE_END,t));anchor=performance.now()-local*1000;if(playing&&loaded)audio.playAt(local);if(ready)view(local);}
 async function start(){titleIdle=0;if(!ready||loading||restoring||starting)return;if(local>=(loaded?audio.end:SORTIE_END)-.02)seekTo(0);const gen=++ticket;starting=true;try{if(loaded){await audio.resume();if(gen!==ticket)return;audio.playAt(local);}}catch{if(gen===ticket){stop();status.textContent='Audio interrupted or blocked. Tap PLAY to retry.';}return;}if(gen!==ticket)return;starting=false;playing=true;anchor=performance.now()-local*1000;play.textContent='Ⅱ PAUSE';}
-play.onclick=()=>{if(playing||starting)stop();else void start();};replay.onclick=()=>{stop();seekTo(0);void start();};$('title-replay').onclick=()=>replay.click();$('title-full').onclick=()=>$('full').click();for(const link of titleMenu)if(link instanceof HTMLAnchorElement)link.addEventListener('click',stop);seek.oninput=()=>seekTo(Number(seek.value));
+play.onclick=()=>{if(playing||starting)stop();else void start();};replay.onclick=()=>{stop();seekTo(0);void start();};$('title-replay').onclick=()=>replay.click();$('title-full').onclick=()=>$('full').click();for(const link of titleMenu)if(link instanceof HTMLAnchorElement)link.addEventListener('click',stop);seek.oninput=()=>seekTo(Number(seek.value));logoJump.onclick=()=>seekTo(SORTIE_END);
 $('full').onclick=()=>{if(document.fullscreenElement)void document.exitFullscreen();else if(stage.requestFullscreen)void stage.requestFullscreen().catch(()=>{status.textContent='Rotate to landscape for larger preview.';});else status.textContent='Rotate to landscape for larger preview.';};
 function resetAudio(){stop();loaded=false;loading=false;epoch++;audio.use(null);titleCues=[...TITLE_MENU_CUES];stage.dataset.audio='silent';delete stage.dataset.audioSource;clear.hidden=true;file.value='';controls();}
 async function load(blob:Blob,save:boolean,bundled=false):Promise<boolean>{
@@ -104,10 +110,10 @@ defaultMusic.onclick=async()=>{
  if(restoring)await restoreAudio();
 };
 async function init(){
- try{await Promise.all([fortressLayer.decode(),gateLayer.decode(),planeLayer.decode(),skyLayer.decode(),tunnelLayer.decode(),pilot.decode(),operator.decode(),cockpitLayer.decode(),guideArt.decode(),pilotArt.decode(),operatorArt.decode(),gripArt.decode(),consoleArt.decode(),releaseReady.decode(),releasePressed.decode(),titleLogoArt.decode(),...cast.map(c=>c.prepare())]);}
+ try{await Promise.all([fortressLayer.decode(),gateLayer.decode(),planeLayer.decode(),skyLayer.decode(),tunnelLayer.decode(),pilot.decode(),operator.decode(),cockpitLayer.decode(),guideArt.decode(),pilotArt.decode(),operatorArt.decode(),gripArt.decode(),consoleArt.decode(),releaseReady.decode(),releasePressed.decode(),...logoReviewImages.map(image=>image.decode()),titleLogoArt.decode(),...cast.map(c=>c.prepare())]);}
  catch{status.textContent='Opening art failed to load. Refresh and retry.';return;}
  try{animatic=new SortieAnimatic(airliftCanvas,skyLayer,plate,veil,flightBack,consoleArt,releaseReady,releasePressed);}catch{status.textContent='WebGL unavailable for the animatic. Opening preview cannot initialize.';return;}
- prepareLaunch(compactLaunch);ready=true;controls();view(0);if(restoring)await restoreAudio();
+ prepareLaunch(compactLaunch);ready=true;controls();view(0);if(restoring)await restoreAudio();if(logoReviewQuery.get('preview')==='title'&&!playing&&!starting)seekTo(SORTIE_END);
 }
 function loop(){requestAnimationFrame(loop);if(!playing){if(titleIdle&&!document.hidden)view(SORTIE_END,titleIdleBase+(performance.now()-titleIdle)/1000);return;}if(loaded&&!audio.running){stop();status.textContent='Audio interrupted. Tap PLAY to resume.';return;}const end=loaded?audio.end:SORTIE_END;local=Math.min(end,loaded?audio.time:(performance.now()-anchor)/1000);view(Math.min(local,SORTIE_END),local);if(local>=end-.008){stop();local=end;titleIdleBase=end;view(SORTIE_END,end);titleIdle=performance.now();status.textContent=loaded?'TAKE 1 · Song complete. Tap REPLAY for music from zero.':'End of current sortie. Select Take 1 for music or tap REPLAY.';}}
 for(const btn of document.querySelectorAll<HTMLButtonElement>('[data-cue]'))btn.onclick=()=>seekTo(Number(btn.dataset.cue));

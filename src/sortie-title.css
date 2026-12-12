@@ -27,3 +27,11 @@
 .title-version{position:absolute;bottom:1.9%;right:2%;font:600 1.15cqw/1 monospace;color:#e3eaf0;opacity:.75;z-index:5}
 @container (max-width:600px){#title-logo{top:46%;left:48%;width:48%}#title-menu{left:52%;width:40%;bottom:7%;grid-template-rows:13cqh 10cqh;gap:1.2cqh 1cqw}#title-menu .title-action.primary{height:13cqh;font-size:3.5cqw}#title-menu .title-action.secondary{height:10cqh;font-size:1.75cqw}#title-pilot{left:-5%;width:40%;height:89%}#title-operator{left:17%;width:35%;height:80%}}
 @media (prefers-reduced-motion:reduce){#title-logo,#title-pilot,#title-operator,#title-menu .title-action{transform:none}}
+
+/* P3.11 review: both logos share the menu's optical axis and identical width. */
+#title-logo{top:40%;left:49%;width:46%}
+@container (max-width:600px){#title-logo{top:39.5%;left:49%;width:46%}}
+.logo-review{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.logo-review>span{font:600 10px/1.2 system-ui;letter-spacing:.12em;color:#91adbf}
+.logo-review button[aria-pressed="true"]{border-color:#91d3ec;background:#234d68;color:#fff}
+@media(max-height:480px) and (orientation:landscape){.logo-review{margin-top:3px;gap:4px}.logo-review>span{display:none}}

@@ -17,6 +17,7 @@ const titleOut='public/op/title';await mkdir(titleOut,{recursive:true});
 const operatorSource='art/op/candidates/title-operator-p3.1.png';const info=await sharp(operatorSource).metadata();if(!info.hasAlpha)throw Error('Title operator must have alpha');
 await sharp(operatorSource).trim({background:'#00000000',threshold:4}).resize({width:800,height:900,fit:'inside',withoutEnlargement:true}).webp({quality:93,alphaQuality:100}).toFile(titleOut+'/operator-p3.1.webp');
 await copyFile('art/op/candidates/skyfront-p3.1.svg',titleOut+'/skyfront-p3.1.svg');
+for(const n of ['a','c']){const file='skyfront-logo-'+n+'-r2.svg';await copyFile('art/op/candidates/'+file,titleOut+'/'+file);}
 console.log('Sortie: generated isolated Title candidate assets');
 
  // P3.3: two independent, non-overlapping transparent portrait cels in one
