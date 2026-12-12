@@ -9,7 +9,7 @@ import {SalvoFX,salvoCue,salvoHullPose,salvoHero,salvoHatch,salvoCamera,SALVO_EN
 import {drawSalvoCutins} from './sortie-salvo-cutin';
 import {RaidPropulsion,RaidEntryWake} from './sortie-entry-fx';
 import {CinematicCleave,cleaveEnvelope} from './sortie-cleave';
-import {BattlePanorama,panoramaRoles} from './sortie-battlefield';
+import {BattlePanorama,panoramaRoles,panoramaSceneryClear} from './sortie-battlefield';
 import {isRaidShot,raidPose,raidCargo,raidCamera,raidImpact,raidGroundSpeed,raidThrottle,ascentSkyPose,RAID_HIT,RAID_TARGETS,RAID_LIFT_X} from './sortie-raid';
 import {FlightAtmosphere,FlightWake,flightComposition,polishedFlight,flightCloudMotion,cloudCycle,titleFlightMotion} from './sortie-flight';
 import {airliftPose,clamp,ease,animaticPose,callbackWingmanPose,ASCENT_HANDOFF,RAID_DROP_START,type AnimaticShot} from './sortie-timeline';
@@ -76,7 +76,7 @@ export class SortieAnimatic{
   const shadowTex=new T.CanvasTexture(shade);
   for(let i=0;i<7;i++){const m=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false,opacity:.7,polygonOffset:true,polygonOffsetFactor:-1}));m.rotation.x=-Math.PI/2;this.ground.add(m);this.contactShadows.push(m);}
   this.hero.add(this.groundPlane,this.mech.root);this.bridge=new TransformationRig(this.groundPlane,this.mech,this.hero);
-  createSortieLandscape(this.ground);this.panorama=new BattlePanorama(this.ground,this.flight.clouds[1]);
+  createSortieLandscape(this.ground,panoramaSceneryClear);this.panorama=new BattlePanorama(this.ground,this.flight.clouds[1]);
   const sprite=(s:T.Scene,color:number)=>{const o=new T.Sprite(new T.SpriteMaterial({map:this.cloudTex,color,transparent:true,depthWrite:false,opacity:.8}));s.add(o);return o;};
   this.ground.add(this.raidJet);this.cleave=new CinematicCleave(this.ground,this.cloudTex,this.troops.slice(6,9));
   for(let i=0;i<3;i++){const f=sprite(this.ground,0xffdf9d);f.material.blending=T.AdditiveBlending;this.supportFlashes.push(f);const m=new T.Mesh(new T.BoxGeometry(i===2?.13:.065,i===2?.13:.065,i===0?2.2:i===1?1.4:1.1),new T.MeshBasicMaterial({color:i===2?0xffa65a:0xffe5a6}));this.ground.add(m);this.supportShots.push(m);}

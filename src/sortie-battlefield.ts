@@ -41,6 +41,7 @@ for(const role of [...panoramaRoles].sort((a,b)=>panoramaEnvelope(b).hx-panorama
  if(!q)throw Error('No clear cinematic station for '+role.kind+' lane '+role.lane);
  stations.set(role,q);occupied.push({x:q.x-side*e.travel/2,z:q.z,hx:e.hx+e.travel/2+.15,hz:e.hz+.15});
 }
+export function panoramaSceneryClear(x:number,z:number,r:number){return !occupied.some(o=>Math.abs(x-o.x)<o.hx+r+.35&&Math.abs(z-o.z)<o.hz+r+.35);}
 export function panoramaUnit(role:Role,t:number){
  const q=stations.get(role)!;const side=role.enemy?1:-1,move=panoramaEnvelope(role).travel*clamp((t-19.3)/3.1);
  return {x:q.x-side*move,z:q.z,yaw:role.enemy?-Math.PI/2:Math.PI/2};
