@@ -1,3 +1,6 @@
+## v0.5.82 — Sortie P3.18 swift metallic glint
+- Producer accepts P3.17 optical appearance and requests a quicker aircraft-like sweep. Compress active band to ~1.2s, sparkle to 0.4s; preserve 10s cycle, gradient, geometry and peak brightness. Explicitly hide optics on C reference and reduced motion; no other Title or game changes.
+
 ## v0.5.81 — Sortie P3.17 visible logo glint
 - Preserve approved R6. Replace external CSS mask with exact inline SVG glyph clip, increase controlled highlight and T-tip sparkle, begin first pass within one second, retain 10s cycle. Keep Title visible across render frames and add TEST GLINT review action. No menu, cast, music or game changes.
 

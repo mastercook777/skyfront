@@ -36,7 +36,7 @@ const titleLogoArt=$<HTMLImageElement>('title-logo-art');
 const logoReviewButtons=[$<HTMLButtonElement>('logo-a'),$<HTMLButtonElement>('logo-c')],logoJump=$<HTMLButtonElement>('logo-jump');
 const logoReviewImages=['skyfront-logo-a-r6.svg','skyfront-logo-c-r2.svg'].map(file=>{const image=new Image();image.src=import.meta.env.BASE_URL+'op/title/'+file;return image;});
 const logoReviewQuery=new URLSearchParams(location.search);
-function selectReviewLogo(i:number){titleLogoArt.src=logoReviewImages[i].src;titleLogoArt.dataset.variant=i===0?'a':'c';logoReviewButtons.forEach((button,index)=>button.setAttribute('aria-pressed',String(i===index)));}
+function selectReviewLogo(i:number){titleLogoArt.src=logoReviewImages[i].src;titleLogoArt.dataset.variant=i===0?'a':'c';document.querySelector('.title-logo-fx')!.toggleAttribute('hidden',i!==0);logoReviewButtons.forEach((button,index)=>button.setAttribute('aria-pressed',String(i===index)));}
 selectReviewLogo(logoReviewQuery.get('logo')==='c'?1:0);
 logoReviewButtons.forEach((button,i)=>button.onclick=()=>selectReviewLogo(i));
 for(const mark of document.querySelectorAll('.title-action-mark'))mark.innerHTML=slashes();

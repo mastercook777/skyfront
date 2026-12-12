@@ -116,3 +116,6 @@ Producer approves R6 static design. Exact master registered at art/op/title/skyf
 
 ## P3.17 visible optics correction
 Producer reports P3.16 glint not perceptible. Code review found weak white-on-silver contrast and per-frame Title hide/show churn; actual iOS root cause not proven. Use registered inline SVG clip from exact R6 glyphs rather than external CSS image mask, brighter finite-width band and localized T-tip sparkle, first pass within one second and 10s loop. Avoid toggling Title visibility on every frame. TEST GLINT restarts optics without altering music when already on Title. Honor reduced-motion; C remains static. Verify actual rendered pixel differences at held phases, not only CSS properties. Master unchanged; device approval pending.
+
+## P3.18 swift optical pass
+Producer accepts P3.17 visual quality and requests a swift aviation-like glint. Only timing changes: main sweep 7.5–18.8% of 10s cycle, T sparkle 18.3–22.3%, peak 19.5%. Same colors, size, peak opacity, paths, and cycle; rest remains quiet. Explicit hidden attribute on C reference and reduced-motion display guard address P3.17 visibility regression (both projects passed pixel checks before C hide assertion). Preserve original R6 master and all other Title elements. Final tempo review pending.
