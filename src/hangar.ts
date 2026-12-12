@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {decodeAssetImage} from './asset-network';
 import './hud-clite.css';
 import './hangar.css';
 import {bayCamera,buildBay,BAY_PITCH} from './hangar-stage';
@@ -41,21 +42,19 @@ async function loadPaintedRoom(){
  // Producer accepted the P10 composition. Keep the prior vector room as an explicit comparison.
  if(new URLSearchParams(location.search).get('room')==='p9')return;
  const room=$('painted-room') as HTMLImageElement;
- let timeout=0;
  try{
   room.src='./hub/bridge-foreground-p10.webp';
-  await Promise.race([room.decode(),new Promise<never>((_,reject)=>{timeout=window.setTimeout(()=>reject(Error('Room art timeout')),6500);})]);
+  await decodeAssetImage(room);
   if(room.naturalWidth!==1672||room.naturalHeight!==941)throw Error('Room art dimensions');
   room.hidden=false;app.dataset.room='painted-p10';
   try{buildLampLayers(room,$('hub-lamps-operation') as HTMLCanvasElement,$('hub-lamps-simulator') as HTMLCanvasElement);app.dataset.lampFit='source-mask';}catch(e){console.warn('Cabin lamp mask unavailable',e);app.dataset.lampFit='ambient-only';}
  }catch{app.dataset.room='vector-fallback';room.removeAttribute('src');room.hidden=true;}
- finally{window.clearTimeout(timeout);}
 }
 async function build(){
  const paintedRoom=loadPaintedRoom();
  const legacy=new URLSearchParams(location.search).get('bay')==='p3';
  if(legacy)plate.src='./hub/service-bay-p3.webp';
- try{await plate.decode();app.dataset.plate=legacy?'painted-p3':'painted-p5';}catch{if(!legacy){plate.src='./hub/service-bay-p3.webp';try{await plate.decode();app.dataset.plate='painted-p3';}catch{app.dataset.plate='failed';}}else app.dataset.plate='failed';}
+ try{await decodeAssetImage(plate);app.dataset.plate=legacy?'painted-p3':'painted-p5';}catch{if(!legacy){plate.src='./hub/service-bay-p3.webp';try{await decodeAssetImage(plate);app.dataset.plate='painted-p3';}catch{app.dataset.plate='failed';}}else app.dataset.plate='failed';}
  await paintedRoom;
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;

@@ -1,55 +1,61 @@
-// Runtime assets only; never fetch executable scripts or credentials from the mirror.
+// Runtime assets only. Foreign bytes must match the primary build's SHA-256.
+declare const __SKYFRONT_ASSET_HASHES__:Record<string,string>;
 const primaryOrigin=()=>new URL(import.meta.env.BASE_URL,location.href);
 const mirrorRef=import.meta.env.VITE_SKYFRONT_MIRROR_REF as string|undefined;
-export function mirrorAssetUrl(url:string):string|null{
- if(!mirrorRef||!(/^[a-f0-9]{40}$/).test(mirrorRef))return null;
+const repo='heimdall-assistant/skyfront';
+export function nativeMirrorCandidates(path:string,ref:string):string[]{
+ if(!/^[a-f0-9]{40}$/.test(ref)||! /^(op|ui|hub|audio)\/[a-zA-Z0-9._/-]+$/.test(path)||path.split('/').some(p=>p==='..'||p==='.'||!p))return [];
+ const suffix=repo+'/-/git/raw/assets-'+ref+'/'+path;
+ return ['https://cnb.cool/'+suffix,'https://api.cnb.cool/'+suffix];
+}
+function assetRoute(url:string){
  const base=primaryOrigin(),asset=new URL(url,location.href);
  if(asset.origin!==base.origin||!asset.pathname.startsWith(base.pathname))return null;
  const path=asset.pathname.slice(base.pathname.length);
- if(!/^(op|ui|hub|audio)\/[a-zA-Z0-9._/-]+$/.test(path)||path.split('/').includes('..'))return null;
- return 'https://cnb.cool/heimdall-assistant/skyfront/-/git/raw/assets-'+mirrorRef+'/'+path;
+ const hash=typeof __SKYFRONT_ASSET_HASHES__==='undefined'?undefined:__SKYFRONT_ASSET_HASHES__[path];
+ if(!hash||!mirrorRef)return null;
+ const urls=nativeMirrorCandidates(path,mirrorRef);
+ return urls.length?{hash,urls}:null;
 }
+export function mirrorAssetUrl(url:string):string|null{return assetRoute(url)?.urls[0]??null;}
 export function bounded<T>(work:Promise<T>,ms:number):Promise<T>{
  let timer:ReturnType<typeof setTimeout>;
  return Promise.race([work,new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(new Error('Asset timed out')),ms);})]).finally(()=>clearTimeout(timer));
 }
-async function getBlob(url:string,ms:number,reload=false):Promise<Blob>{
+async function getBlob(url:string,ms:number,reload=false,expected?:string,outer?:AbortSignal):Promise<Blob>{
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);
+ const abort=()=>controller.abort();if(outer?.aborted)abort();else outer?.addEventListener('abort',abort,{once:true});
  try{
-  const r=await fetch(url,{signal:controller.signal,credentials:'omit',cache:reload?'reload':'default'});
+  const r=await fetch(url,{signal:controller.signal,credentials:'omit',cache:reload?'reload':'default',referrerPolicy:'no-referrer'});
   if(!r.ok||r.headers.get('content-type')?.includes('text/html'))throw Error('Asset unavailable');
-  const blob=await r.blob();if(!blob.size)throw Error('Empty asset');return blob;
- }finally{clearTimeout(timer);}
+  const blob=await r.blob();if(!blob.size)throw Error('Empty asset');
+  if(expected){const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),v=>v.toString(16).padStart(2,'0')).join('');if(hash!==expected)throw Error('Asset integrity mismatch');}
+  return blob;
+ }finally{clearTimeout(timer);outer?.removeEventListener('abort',abort);}
+}
+async function retryAsset(url:string,ms:number):Promise<Blob>{
+ const route=assetRoute(url),controller=new AbortController();
+ try{return await Promise.any([getBlob(url,ms,true,route?.hash,controller.signal),...(route?.urls.map(u=>getBlob(u,ms,false,route.hash,controller.signal))??[])]);}
+ finally{controller.abort();}
 }
 export async function fetchAssetBlob(url:string,ms=6500):Promise<Blob>{
- try{return await getBlob(url,ms);}catch{
-  const mirror=mirrorAssetUrl(url);
-  if(mirror){try{return await getBlob(mirror,ms);}catch{/* mirror may be unavailable or reject CORS */}}
-  return getBlob(url,ms,true);
- }
+ try{return await getBlob(url,assetRoute(url)?Math.min(ms,3500):ms);}catch{return retryAsset(url,ms);}
 }
 export async function decodeAssetImage(image:HTMLImageElement):Promise<void>{
  const original=image.src;
- try{await bounded(image.decode(),6500);return;}catch{/* retry without tainting canvas */}
- const mirror=mirrorAssetUrl(original);
- for(const url of mirror?[mirror,original]:[original]){
-  let objectUrl:string|undefined;
-  try{
-   const blob=await getBlob(url,6500,url===original);
-   // Raw servers may send octet-stream for SVG; retain the known image type.
-   const typed=/\.svg(?:\?|$)/i.test(original)?new Blob([blob],{type:'image/svg+xml'}):blob;
-   objectUrl=URL.createObjectURL(typed);image.src=objectUrl;
-   await bounded(image.decode(),3500);return;
-  }catch{if(objectUrl)URL.revokeObjectURL(objectUrl);}
- }
- throw Error('Image unavailable: '+original);
+ try{await bounded(image.decode(),assetRoute(original)?3500:6500);return;}catch{/* keep a readable, verified canvas source */}
+ const blob=await retryAsset(original,8500);
+ const ext=new URL(original).pathname.split('.').pop()?.toLowerCase();
+ const mime:Record<string,string>={svg:'image/svg+xml',webp:'image/webp',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg'};
+ const typed=ext&&mime[ext]?new Blob([blob],{type:mime[ext]}):blob;
+ const objectUrl=URL.createObjectURL(typed);image.src=objectUrl;
+ try{await bounded(image.decode(),3500);}catch(e){URL.revokeObjectURL(objectUrl);throw e;}
 }
-
-// The 2.44 MB official track needs a separate budget from small artwork.
-// A cross-origin rejection must not consume or cancel the primary retry.
+// Give the healthy primary its full budget while hedging early on a slow connection.
 export async function fetchOpeningAudio(url:string):Promise<Blob>{
- try{return await getBlob(url,22000);}catch{
-  const primary=getBlob(url,20000,true),mirror=mirrorAssetUrl(url);
-  return mirror?Promise.any([primary,getBlob(mirror,20000)]):primary;
- }
+ const route=assetRoute(url);if(!route){try{return await getBlob(url,22000);}catch{return getBlob(url,20000,true);}}
+ const controller=new AbortController();let timer:ReturnType<typeof setTimeout>|undefined;
+ const primary=getBlob(url,22000,false,undefined,controller.signal).catch(()=>getBlob(url,20000,true,route.hash,controller.signal));
+ const mirror=new Promise<Blob>((resolve,reject)=>{timer=setTimeout(()=>Promise.any(route.urls.map(u=>getBlob(u,20000,false,route.hash,controller.signal))).then(resolve,reject),2500);});
+ try{return await Promise.any([primary,mirror]);}finally{if(timer!==undefined)clearTimeout(timer);controller.abort();}
 }

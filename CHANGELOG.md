@@ -1,3 +1,6 @@
+## v0.5.116 — N2 CNB resource reliability
+- Validate both native CNB raw endpoints in Chromium/WebKit, require exact build SHA-256 for fallback assets, hedge slow audio, share image recovery with Command Hub, and skip failed OP to Command Hub instead of Playground. Third-party CDN candidate is diagnostic only. No locked art, timing or gameplay changes.
+
 ## v0.5.115 — P20 cinematic optical finish
 - Lower and inset force legends. Preserve accepted optical geometry and hardware art; cache feathered light volume, add restrained aperture glow, irregular depth shafts, local bounce and contact shadows. Keep all other modes and gameplay unchanged; extend label/beam regressions.
 
