@@ -44,3 +44,24 @@
 #hangar .op-label b{color:#809eaf}
 #hangar .hangar-info{background:linear-gradient(90deg,#162b3aee,#142633c0 70%,#14263340);border-top:1px solid #5a748152}
 @container (max-height:420px){#hangar .frame-marker{padding:4px 6px;min-width:15cqw}#hangar .operator{padding:3px 3px 0}}
+
+/* P5: actual painted interior frame above the live 3D bay; near desk and real controls remain separate. */
+#hangar .window-structure{background:none}
+#interior-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+#hangar .window-structure svg{position:absolute;inset:0}
+#hangar .hangar-grade{background:linear-gradient(0deg,#08121b40,transparent 32%),linear-gradient(90deg,#0b152a28,transparent 27%,transparent 70%,#0b152a30)}
+#hangar .hangar-head{top:2%;height:10%;padding:0 .6cqw;background:linear-gradient(90deg,#101c28e8,#162431d9 48%,#10202dbb);border-bottom:1px solid #73869280;box-shadow:0 3px 0 #0a121b60}
+#hangar .bay-caption{top:19%;left:13.5%;background:linear-gradient(90deg,#132733ad,transparent);padding:.4cqh 1cqw}
+#hangar .operator{right:4.1%;top:17%;width:22%;height:45%;padding:5px 5px 0;border:2px solid #8997a0;background:linear-gradient(145deg,#74848e,#364853 13%,#111e28 70%);box-shadow:3px 5px 0 #0c1821,5px 8px 0 #364751,0 12px 14px #0006}
+#hangar .operator:after{display:none}
+#hangar .op-art{border:2px solid #101923;box-shadow:inset 0 0 8px #0a131d}
+#hangar .op-label{padding:.65cqh .6cqw;background:linear-gradient(#21333e,#111e28)}
+#hangar .hangar-info{top:72%;height:13%;width:65.5%;left:3.4%;border:0;border-left:2px solid #86b7d3;background:linear-gradient(90deg,#142838,#152733 75%,#142331);padding:.5cqh 1cqw}
+#hangar .hangar-info h2{font-size:clamp(15px,3.1cqh,29px);margin:.2cqh 0}
+#hangar .hangar-info p{margin:.25cqh 0 0;font-size:clamp(10px,1.85cqh,16px)}
+#hangar .hangar-nav{left:3.4%;width:64.5%;bottom:3.5%}
+#hangar .hangar-foot{right:3.4%;width:25%;bottom:3.5%;height:15%}
+#hangar .hangar-button:before{background:linear-gradient(125deg,#405360,#202e39 75%)}
+#hangar .hangar-button.active:before,#hangar .hangar-button:hover:before{background:linear-gradient(125deg,#507a91,#284f68 80%)}
+#hangar .sortie-button:before{background:linear-gradient(135deg,#527c91,#29516b)}
+@container (max-height:420px){#hangar .hangar-info{top:70.5%;height:14.3%;padding:.3cqh .8cqw}#hangar .hangar-info p{font-size:10px}#hangar .hangar-info h2{font-size:clamp(14px,3.1cqh,20px)}#hangar .hangar-nav{bottom:2.8%;height:12%}#hangar .hangar-foot{bottom:2.8%;height:14%}#hangar .operator{padding:3px 3px 0}}

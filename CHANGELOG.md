@@ -1,3 +1,6 @@
+## v0.5.93 — P5 style and command-room depth trial
+- Replace the default painted bay with a stylized mechanical candidate; retain P3 via ?bay=p3. Independently mask illustrated foreground beams, composite live glass and a solid command console, seat the Operator terminal in its mount and integrate existing controls into recessed desk panels. Adjust local bay lighting and crew route, retain 45° camera, model, navigation and all OP/battle behavior. Verify original hashes and runtime assets, add visual comparison regression.
+
 ## v0.5.92 — P4 observation glass and frame readout
 - Layer aperture-clipped glazing, restrained reflections, machined window lip and sill above the live bay. Project a selectable Vanguard standby marker from the actual frame into the observation UI; no overhead combat bars or fictional telemetry. Compact the Operator comms terminal and separate the console surface. Preserve camera, scene, crew, title, battle and routes. Add marker projection and selection regression.
 

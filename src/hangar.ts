@@ -15,7 +15,9 @@ $('mission').onclick=()=>show(false);$('unit').onclick=()=>show(true);$('frame-m
 const plate=$('hangar-plate') as HTMLImageElement;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 async function build(){
- try{await plate.decode();app.dataset.plate='painted-p3';}catch{app.dataset.plate='failed';}
+ const legacy=new URLSearchParams(location.search).get('bay')==='p3';
+ if(legacy)plate.src='./hub/service-bay-p3.webp';
+ try{await plate.decode();app.dataset.plate=legacy?'painted-p3':'painted-p5';}catch{if(!legacy){plate.src='./hub/service-bay-p3.webp';try{await plate.decode();app.dataset.plate='painted-p3';}catch{app.dataset.plate='failed';}}else app.dataset.plate='failed';}
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);

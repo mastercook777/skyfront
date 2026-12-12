@@ -53,18 +53,18 @@ function trolley(scene:T.Scene){
  return {root,beaconMat,wheels};
 }
 export function buildBay(){
- const scene=new T.Scene();scene.add(new T.HemisphereLight(0xd6dfeb,0x62505b,1.13));
- const key=new T.DirectionalLight(0xffdfbd,2.55);key.position.set(-11,17,-8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.023;key.shadow.bias=-.00025;key.shadow.radius=2;scene.add(key,key.target);
- const bounce=new T.DirectionalLight(0x8faac8,.55);bounce.position.set(7,7,10);scene.add(bounce);
+ const scene=new T.Scene();scene.add(new T.HemisphereLight(0xd8e0ed,0x6b606d,1.21));
+ const key=new T.DirectionalLight(0xffdfbe,2.23);key.position.set(-11,17,-8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.023;key.shadow.bias=-.00025;key.shadow.radius=2;scene.add(key,key.target);
+ const bounce=new T.DirectionalLight(0xa4b9d3,.62);bounce.position.set(7,7,10);scene.add(bounce);
  // Invisible receiving plane leaves the real painted floor visible; all moving subjects share its depth.
- const shadow=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:.38}));shadow.rotation.x=-Math.PI/2;shadow.receiveShadow=true;scene.add(shadow);
+ const shadow=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:.32}));shadow.rotation.x=-Math.PI/2;shadow.receiveShadow=true;scene.add(shadow);
  const mech=createMech();scene.add(mech.root);poseMech(mech,0,0,1,null);mech.root.rotation.y=-.10;mech.root.updateMatrixWorld(true);
  const bounds=new T.Box3();for(const foot of mech.feet)bounds.union(new T.Box3().setFromObject(foot));
  if(Number.isFinite(bounds.min.y))mech.root.position.y=.015-bounds.min.y;
  // Register paths to clear painted floor lanes, not arbitrary world coordinates. Distinct duties, phases and speeds.
  const staff=[
   {model:worker(scene,vest),route:route(.267,.540,.318,.591,.68,1.8,1.2)},
-  {model:worker(scene,overalls),route:route(.578,.488,.633,.532,.55,2.6,4.2)},
+  {model:worker(scene,overalls),route:route(.556,.511,.608,.548,.55,2.6,4.2)},
   {model:worker(scene,vest),route:route(.326,.607,.359,.631,.48,3.2,2.7)}
  ];
  const cart=trolley(scene),cartRoute=route(.544,.603,.631,.567,.82,3.6,0);
