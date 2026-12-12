@@ -1,3 +1,6 @@
+## v0.5.86 — P4.3 opening sound and clean Title return
+- Producer accepts P4.2 landscape/auto opening. Consume production preview=title once, ignore it on reload; root always plays opening. C-Lite speaker toggle with independent gain, persist production mute without interrupting clock or picture. Split last Title row into REPLAY OP / OPTIONS on same third musical cue; retain approved upper menu, art and timing.
+
 ## v0.5.85 — P4.2 seamless landscape opening
 - Producer rejects startup gate and generic skip styling; reuse virtual landscape sizing, rotate modal panels, automatic playback after loading, silent clock fallback when audio autoplay is blocked and synchronized unlock on first gesture. Loading uses approved R6 and thin rail only; compact C-Lite SVG skip retains 44px hit target. Preserve approved OP/title and battle entry.
 
