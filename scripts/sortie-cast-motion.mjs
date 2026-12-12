@@ -1,76 +1,139 @@
 import sharp from 'sharp';
-// Registered against the original P3.3 887px portrait cels. Multiple separate
-// traced painted locks per lead; never deform the crown, eye, headset or body.
+import {writeFile} from 'node:fs/promises';
+// P3.9: render the complete local painted neighborhood, never extract a
+// polygon from a connected hair mass. Compact smooth supports leave the
+// stationary roots and all pixels outside the selected free locks untouched.
 const N=887,S=600,C=7;
-const layers=[[{"box":[488,281,94,65],"poly":"532,281 579,281 564,304 542,320 505,336 495,337 516,308","root":287,"tip":335,"skin":true,"dx":12,"dy":-4},{"box":[650,130,160,175],"poly":"666,140 703,132 753,150 793,210 805,300 755,303 756,279 747,249 735,224 719,206 697,191 664,173","root":169,"tip":282,"skin":false,"dx":14,"dy":-6},{"box":[100,206,151,194],"poly":"237,214 214,231 175,255 137,278 111,327 138,323 166,310 153,338 153,368 174,350 189,342 173,385 191,372 207,348 228,314 247,263","axis":"left","root":-223,"tip":-117,"skin":false,"dx":-9,"dy":-15},{"box":[359,155,123,112],"poly":"473,162 467,182 450,198 425,213 403,228 375,250 369,250 383,226 401,204 427,180 442,165","root":180,"tip":250,"skin":true,"dx":8,"dy":-8}],[{"box":[552,251,83,90],"poly":"608,253 627,253 620,280 607,305 588,325 565,337 555,337 579,317 594,293","root":264,"tip":335,"skin":true,"dx":11,"dy":-5},{"box":[600,420,168,280],"poly":"648,433 680,426 700,454 747,495 758,570 718,640 687,697 620,697 610,600 626,550 634,498","root":449,"tip":676,"skin":false,"dx":21,"dy":-7},{"box":[702,180,133,243],"poly":"733,184 770,197 797,222 822,263 833,296 830,338 810,375 809,340 804,305 790,284 780,330 774,360 754,393 733,415 747,377 756,341 756,303 745,262 723,221","root":206,"tip":410,"skin":false,"dx":15,"dy":-8},{"box":[314,164,149,115],"poly":"460,170 446,197 414,222 388,238 358,260 324,277 337,249 357,229 379,210 407,185 430,168","root":190,"tip":267,"skin":true,"dx":10,"dy":-7},{"box":[387,486,62,91],"poly":"422,489 432,502 417,522 409,538 404,552 408,574 398,563 394,545 398,525 409,504","root":499,"tip":573,"skin":true,"dx":9,"dy":-4}]];
+const regions=[
+ [[535,302,40,43,10,-4],[735,267,78,95,11,-5],[160,327,83,102,-10,-10],[389,224,55,42,8,-5]],
+ [[592,292,35,46,10,-4],[685,571,86,118,18,-6],[778,322,76,107,13,-6],[404,224,65,46,9,-5],[402,547,31,43,8,-3]]
+];
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
-const svg=poly=>Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="887" height="887"><polygon points="'+poly+'" fill="white"/></svg>');
-function skin(r,g,b,a){return a>245&&r>142&&r>g*1.10&&g>b*1.06;}
+const eyeBounds=[[[410,250,504,298],[568,300,624,346]],[[460,270,565,331],[617,306,675,364]]];
+function strength(index,j,x,y){
+ const [cx,cy,rx,ry]=regions[index][j],r=((x-cx)/rx)**2+((y-cy)/ry)**2;
+ if(r>=1||y<=151)return 0;
+ let g=smooth(1-r)*smooth((y-151)/20);
+ if(index===0){
+  if(j===0)g*=smooth((x-504)/14)*smooth((565-x)/12);
+  if(j===1)g*=smooth((x-655)/22);
+  if(j===2)g*=smooth((257-x)/20);
+  if(j===3)g*=smooth((250-y)/12);
+ }else{
+  if(j===0)g*=smooth((x-563)/12)*smooth((616-x)/10);
+  if(j===1)g*=smooth((x-606)/22)*smooth((y-445)/30);
+  if(j===2)g*=smooth((x-703)/18);
+  if(j===3)g*=smooth((250-y)/12)*smooth((x-333)/16);
+  if(j===4)g*=smooth((y-502)/15)*smooth((438-x)/12);
+ }
+ for(const [l,t,r,b] of eyeBounds[index]){
+  const d=Math.hypot(Math.max(l-x,0,x-r),Math.max(t-y,0,y-b));
+  g*=smooth(d/7);
+ }
+ return g;
+}
 function sample(src,x,y,out){
  const x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0;out.fill(0);
- for(let j=0;j<2;j++)for(let i=0;i<2;i++){const xx=x0+i,yy=y0+j;if(xx<0||xx>=N||yy<0||yy>=N)continue;
-  const k=(yy*N+xx)*4,w=(i?fx:1-fx)*(j?fy:1-fy)*src[k+3]/255;out[0]+=src[k]*w;out[1]+=src[k+1]*w;out[2]+=src[k+2]*w;out[3]+=w;}
-}
-export async function buildHairLayers(cel,index,titleOut,name){
- const original=await sharp(cel).ensureAlpha().raw().toBuffer();
- const base600=await sharp(cel).resize(S,S).ensureAlpha().raw().toBuffer();
- for(const [layerId,def] of layers[index].entries()){
-  const mask=await sharp(svg(def.poly)).ensureAlpha().raw().toBuffer();
-  const layer=Buffer.alloc(original.length),under=Buffer.from(original);
-  const [bx,by,bw,bh]=def.box;
-  // Preserve the painted strand's original detail. Reconstruct only skin
-  // underneath the fringe; the external lock uncovers transparent sky.
-  for(let y=by;y<by+bh;y++)for(let x=bx;x<bx+bw;x++){
-   const k=(y*N+x)*4,r=original[k],g=original[k+1],b=original[k+2],alpha=original[k+3];
-   const a=mask[k+3]/255*(1-smooth((r-74)/65));
-   if(a<=0||alpha===0)continue;
-   layer[k]=r;layer[k+1]=g;layer[k+2]=b;layer[k+3]=Math.round(alpha*a);
-   if(def.skin){
-    let color=[0,0,0],sum=0;
-    for(let radius=2;radius<=32;radius+=2){
-     for(const sign of [-1,1]){const xx=x+radius*sign;if(xx<0||xx>=N)continue;const q=(y*N+xx)*4;if(mask[q+3]>5||!skin(original[q],original[q+1],original[q+2],original[q+3]))continue;
-      const w=1/radius;for(let c=0;c<3;c++)color[c]+=original[q+c]*w;sum+=w;}
-     if(sum>.2)break;
-    }
-    if(sum>0)for(let c=0;c<3;c++)under[k+c]=Math.round(original[k+c]*(1-a)+color[c]/sum*a);
-    else {layer[k+3]=0;continue;}
-   }else under[k+3]=Math.round(alpha*(1-a));
-  }
-  // Whole-output-pixel registration and sufficient transparent swing margin.
-  const x0=Math.max(0,Math.floor((bx-24)*S/N)),y0=Math.max(0,Math.floor((by-16)*S/N)),x1=Math.min(S,Math.ceil((bx+bw+24)*S/N)),y1=Math.min(S,Math.ceil((by+bh+16)*S/N)),w=x1-x0,h=y1-y0;
-  const frames=[],masks=[],tmp=[0,0,0,0];let maximumChanged=0;
-  for(let frame=0;frame<C;frame++){
-   const phase=(frame-3)/3,full=Buffer.from(original);
-   if(frame!==3)for(let y=Math.max(0,by-14);y<Math.min(N,by+bh+14);y++)for(let x=Math.max(0,bx-23);x<Math.min(N,bx+bw+23);x++){
-    const coord=def.axis==='left'?-x:y,k=(y*N+x)*4,bend=smooth((coord-def.root)/(def.tip-def.root));
-    if(bend<.001)continue;
-    // Root stays fixed; only the isolated lock is posed along a tapered arc.
-    sample(layer,x-def.dx*phase*bend,y-def.dy*phase*bend,tmp);
-    const la=tmp[3];if(la<.0001&&layer[k+3]===0)continue;
-    const ua=under[k+3]/255,oa=la+ua*(1-la);
-    if(oa<.001){full[k]=full[k+1]=full[k+2]=full[k+3]=0;continue;}
-    for(let c=0;c<3;c++)full[k+c]=Math.round((tmp[c]+under[k+c]*ua*(1-la))/oa);
-    full[k+3]=Math.round(oa*255);
-    const gain=smooth((coord-def.root)/14);for(let c=0;c<4;c++)full[k+c]=Math.round(original[k+c]*(1-gain)+full[k+c]*gain);
-   }
-   const pixels=frame===3?base600:await sharp(full,{raw:{width:N,height:N,channels:4}}).resize(S,S).raw().toBuffer();
-   // A rectangular patch would restore neighboring locks to their still pose.
-   // Pack a replacement pixel strip and a separate erase mask; only pixels
-   // actually changed by this strand participate in compositing.
-   const patch=Buffer.alloc(w*h*4),erase=Buffer.alloc(w*h*4);let changed=0;
-   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
-    const k=((y0+j)*S+x0+i)*4,d=(j*w+i)*4;
-    const delta=Math.max(...[0,1,2,3].map(c=>Math.abs(pixels[k+c]-base600[k+c])));
-    if(delta===0||(pixels[k+3]===0&&base600[k+3]===0))continue;
-    pixels.copy(patch,d,k,k+4);erase[d]=erase[d+1]=erase[d+2]=erase[d+3]=255;
-    if(delta>12)changed++;
-   }
-   maximumChanged=Math.max(maximumChanged,changed);
-   frames.push(await sharp(patch,{raw:{width:w,height:h,channels:4}}).png().toBuffer());
-   masks.push(await sharp(erase,{raw:{width:w,height:h,channels:4}}).png().toBuffer());
-  }
-  if(maximumChanged<12)throw Error('Inactive portrait lock '+name+' '+layerId+' ('+maximumChanged+' pixels)');
-  await sharp({create:{width:w*C,height:h*2,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite([...frames.map((input,i)=>({input,left:i*w,top:0})),...masks.map((input,i)=>({input,left:i*w,top:h}))]).webp({lossless:true}).toFile(titleOut+'/'+name+'-lock'+layerId+'-p3.8.webp');
-  console.log('P3.8 registered layer',name,layerId,x0,y0,w,h,'visible changed pixels',maximumChanged);
+ for(let j=0;j<2;j++)for(let i=0;i<2;i++){
+  const xx=x0+i,yy=y0+j;if(xx<0||xx>=N||yy<0||yy>=N)continue;
+  const k=(yy*N+xx)*4,w=(i?fx:1-fx)*(j?fy:1-fy)*src[k+3]/255;
+  for(let c=0;c<3;c++)out[c]+=src[k+c]*w;out[3]+=w;
  }
+}
+const raw=(buf,n)=>sharp(buf,{raw:{width:n,height:n,channels:4}});
+const resize=buf=>raw(buf,N).resize(S,S).raw().toBuffer();
+function diff(a,b,k){if(a[k+3]===0&&b[k+3]===0)return 0;return Math.max(Math.abs(a[k]-b[k]),Math.abs(a[k+1]-b[k+1]),Math.abs(a[k+2]-b[k+2]),Math.abs(a[k+3]-b[k+3]));}
+// Opaque interior invariant: a transparent pixel farther than the
+// maximum tip travel from original transparency is never legal.
+function opaqueCore(base){
+ const stride=S+1,integral=new Uint32Array(stride*stride),core=new Uint8Array(S*S);
+ for(let y=0;y<S;y++)for(let x=0;x<S;x++){const k=(y+1)*stride+x+1;integral[k]=integral[k-1]+integral[k-stride]-integral[k-stride-1]+(base[(y*S+x)*4+3]<250?1:0);}
+ for(let y=18;y<S-18;y++)for(let x=18;x<S-18;x++){
+  const a=x-18,b=y-18,c=x+19,d=y+19;
+  if(integral[d*stride+c]-integral[d*stride+a]-integral[b*stride+c]+integral[b*stride+a]===0)core[y*S+x]=1;
+ }
+ return core;
+}
+function bounds(frames,base){
+ let l=S,t=S,r=-1,b=-1;
+ for(const f of frames)for(let y=0;y<S;y++)for(let x=0;x<S;x++){const k=(y*S+x)*4;if(!diff(f,base,k))continue;l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y);}
+ if(r<l)throw Error('Empty motion region');
+ const x=Math.max(0,l-5),y=Math.max(0,t-5),w=Math.min(S,r+6)-x,h=Math.min(S,b+6)-y;
+ return {x,y,w,h};
+}
+async function pack(frames,base,output,owner,ownerId,core,protectedPixels){
+ const {x,y,w,h}=bounds(frames,base),n=frames.length,images=[],used=new Uint8Array(S*S);let peak=0;
+ for(const [frame,f] of frames.entries()){
+  const patch=Buffer.alloc(w*h*4),erase=Buffer.alloc(w*h*4);let count=0;
+  // Check ALL original frame pixels, not only the crop.
+  for(let j=0;j<S;j++)for(let i=0;i<S;i++){
+   const pixel=j*S+i,k=pixel*4,d=diff(f,base,k);if(!d)continue;
+   if(i<x||i>=x+w||j<y||j>=y+h)throw Error('Lost motion pixel '+output);
+   if(core[pixel]&&f[k+3]<245)throw Error('New interior alpha hole '+output);
+   if(protectedPixels?.[pixel])throw Error('Moved protected pixel '+output);
+   if(owner[pixel]&&owner[pixel]!==ownerId)throw Error('Overlapping lock masks '+output);
+   used[pixel]=1;if(d>12)count++;
+   const dst=((j-y)*w+i-x)*4;f.copy(patch,dst,k,k+4);erase[dst]=erase[dst+1]=erase[dst+2]=erase[dst+3]=255;
+  }
+  peak=Math.max(peak,count);
+  // Verify encode input exactly reconstructs the full uncropped frame.
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+   const k=((j+y)*S+i+x)*4,d=(j*w+i)*4;
+   const recovered=erase[d+3]?patch:base,offset=erase[d+3]?d:k;
+   if(f[k+3]===0&&recovered[offset+3]===0)continue;
+   for(let c=0;c<4;c++)if(f[k+c]!==recovered[offset+c])throw Error('Incomplete patch '+output);
+  }
+  images.push({input:await sharp(patch,{raw:{width:w,height:h,channels:4}}).png().toBuffer(),left:frame*w,top:0});
+  images.push({input:await sharp(erase,{raw:{width:w,height:h,channels:4}}).png().toBuffer(),left:frame*w,top:h});
+ }
+ if(peak<12)throw Error('Inactive motion '+output);
+ for(let i=0;i<used.length;i++)if(used[i])owner[i]=ownerId;
+ await sharp({create:{width:w*n,height:h*2,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite(images).webp({lossless:true}).toFile(output);
+ // Decode the exported atlas and check every replacement alpha/mask;
+ // transparent RGB is intentionally undefined in WebP.
+ const atlas=await sharp(output).ensureAlpha().raw().toBuffer();
+ for(let frame=0;frame<n;frame++)for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const k=((y+j)*S+x+i)*4,a=(j*w*n+frame*w+i)*4,m=a+h*w*n*4;
+  const changed=diff(frames[frame],base,k)>0;
+  if(atlas[m+3]!== (changed?255:0)||atlas[a+3]!== (changed?frames[frame][k+3]:0))throw Error('Atlas alpha/mask roundtrip '+output);
+ }
+ console.log('P3.9 QA',output,'bounds',x,y,w,h,'peak pixels',peak,'frames',n);
+ return {x,y,w,h,frames:n,peak};
+}
+export async function buildHairLayers(cel,closed,index,titleOut,name){
+ const original=await sharp(cel).ensureAlpha().raw().toBuffer(),base=await resize(original);
+ const closed600=await resize(await sharp(closed).ensureAlpha().raw().toBuffer());
+ await raw(base,S).webp({lossless:true}).toFile(titleOut+'/'+name+'-p3.9-open.webp');
+ const owner=new Uint8Array(S*S),core=opaqueCore(base),protectedPixels=new Uint8Array(S*S),manifest={version:'p3.9',size:S,locks:[],blink:null};
+ // Crown and exact closed-eye artwork are reserved before any lock generation.
+ for(let p=0;p<S*S;p++)if(Math.floor(p/S)<100||diff(base,closed600,p*4))protectedPixels[p]=1;
+ // Include a small protection halo around blink art to avoid seam overlap.
+ const eyePixels=protectedPixels.slice();
+ for(let p=100*S;p<S*S;p++)if(eyePixels[p]){const x=p%S,y=Math.floor(p/S);for(let j=Math.max(0,y-3);j<=Math.min(S-1,y+3);j++)for(let i=Math.max(0,x-3);i<=Math.min(S-1,x+3);i++)protectedPixels[j*S+i]=1;}
+ for(const [id,[cx,cy,rx,ry,dx,dy]] of regions[index].entries()){
+  const active=[];
+  for(let y=Math.max(0,Math.floor(cy-ry));y<=Math.min(N-1,Math.ceil(cy+ry));y++)for(let x=Math.max(0,Math.floor(cx-rx));x<=Math.min(N-1,Math.ceil(cx+rx));x++){
+   const g=strength(index,id,x,y);if(g>0)active.push([x,y,g]);
+  }
+  const frames=[],tmp=[0,0,0,0];
+  for(let frame=0;frame<C;frame++){
+   if(frame===3){frames.push(base);continue;}
+   const full=Buffer.from(original),phase=(frame-3)/3;
+   for(const [x,y,g] of active){const k=(y*N+x)*4;sample(original,x-dx*phase*g,y-dy*phase*g,tmp);
+    if(tmp[3]>.0001){for(let c=0;c<3;c++)full[k+c]=Math.round(tmp[c]/tmp[3]);full[k+3]=Math.round(tmp[3]*255);}
+    else full.fill(0,k,k+4);
+   }
+   const pixels=await resize(full);
+   // Fixed eye/crown pixels are exact; negligible quantization noise outside
+   // the local region is removed. This is not a rectangular erase.
+   for(let p=0;p<S*S;p++){const k=p*4;if(protectedPixels[p]||diff(pixels,base,k)<=1)base.copy(pixels,k,k,k+4);}
+   frames.push(pixels);
+  }
+  const file=name+'-lock'+id+'-p3.9.webp';
+  manifest.locks.push({file,...await pack(frames,base,titleOut+'/'+file,owner,id+1,core,protectedPixels)});
+ }
+ const file=name+'-blink-p3.9.webp';
+ manifest.blink={file,...await pack([closed600],base,titleOut+'/'+file,owner,regions[index].length+1,core,null)};
+ await writeFile(titleOut+'/'+name+'-motion-p3.9.json',JSON.stringify(manifest));
+ console.log('P3.9 full cast audit: all independent poses, exact crop bounds, no mask overlaps, protected crown/eyes, atlas roundtrip',name);
 }

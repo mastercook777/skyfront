@@ -43,3 +43,6 @@ P3.7 supersedes P3.6 drawn hair cels. Original P3.3 painted portrait master reta
 
 
 P3.8 extends original-art hair motion: four pilot / five Operator independently registered lock atlases, each with seven cached poses plus exact erase-mask strip; `op/title/{pilot,operator}-lockN-p3.8.webp`. No new master promotion. Candidate visual acceptance pending.
+
+
+P3.9 candidate: supersedes P3.8 crop registration. Original painted master unchanged. Generated `op/title/{pilot,operator}-motion-p3.9.json`, registered lock atlases, neutral open cels and blink delta atlases. Full-pose union bounds and alpha/mask audit; no manual runtime rectangle offsets or new master promotion.

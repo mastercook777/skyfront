@@ -78,3 +78,7 @@ Producer accepts P3.6 wide landscape; rejects near texture/detail, intersecting 
 
 ## P3.8 final dressing and multi-lock motion candidate
 Reuse the actual game's woodland geometry and materials with cinematic-specific clustered positions, higher valley density and swept actor clearance. Preserve accepted far landscape and raid. Ground atlas adds fine soil variation, soft baked canopy shadows and small stones. Pilot four locks, Operator five; original painted hair, independent rooted poses, delayed gust and recovery, per-pixel erase/replacement strips so neighboring locks do not cancel each other. Build rejects inactive masks. Crown, headset, blink and accepted shots protected. Device visual review required.
+
+
+## P3.9 full hair registration audit
+P3.8 battlefield accepted and locked. Producer rejects remaining title hair cut omissions. Replace polygon extraction with compact continuous neighborhood sampling around nine individual free-lock tips, avoiding connected hair mass holes; source master retained. Generate crop from the union of all full-pose pixel differences with padding and manifest, reserve crown/eyes, use exact independent masks and exact blink delta. Build verifies all exposures, no overlapping masks or new deep interior alpha holes, lossless atlas alpha/mask roundtrip. No other OP or game change. Device visual review required.
