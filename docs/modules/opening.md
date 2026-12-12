@@ -113,3 +113,6 @@ Producer accepts R5 airframe/exhaust and requests slightly more separation from 
 
 ## P3.16 final R6 static logo / optical motion
 Producer approves R6 static design. Exact master registered at art/op/title/skyfront.svg; never redraw or move it without approval. Generate an independent transparent mask from eight exact letter paths; CSS-only low-frequency (10s) left-to-right sheen and single restrained T upper-right sparkle anchored at (1386,471). No effect on fighter, ring, sky, cues, menu or game. Runs only while A Title visible, disabled for reduced motion; C stays static comparison. Motion visual acceptance pending.
+
+## P3.17 visible optics correction
+Producer reports P3.16 glint not perceptible. Code review found weak white-on-silver contrast and per-frame Title hide/show churn; actual iOS root cause not proven. Use registered inline SVG clip from exact R6 glyphs rather than external CSS image mask, brighter finite-width band and localized T-tip sparkle, first pass within one second and 10s loop. Avoid toggling Title visibility on every frame. TEST GLINT restarts optics without altering music when already on Title. Honor reduced-motion; C remains static. Verify actual rendered pixel differences at held phases, not only CSS properties. Master unchanged; device approval pending.

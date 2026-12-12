@@ -79,7 +79,11 @@ await writeFile(titleOut+'/skyfront-r6-wordmark-mask.svg',maskSvg);
 const wordmarkMask=await sharp(Buffer.from(maskSvg)).resize({width:240}).ensureAlpha().raw().toBuffer({resolveWithObject:true});
 const logoAlphaAt=(x,y)=>wordmarkMask.data[(Math.floor(y*wordmarkMask.info.height)*wordmarkMask.info.width+Math.floor(x*wordmarkMask.info.width))*4+3];
 if(logoAlphaAt(.81,.17)!==0||logoAlphaAt(.50,.05)!==0||logoAlphaAt(.20,.40)<180)throw Error('R6 letter mask registration failed');
-console.log('Sortie: approved R6 unchanged; exact eight-glyph optical mask generated');
+const titleHtml=await readFile('sortie.html','utf8');
+const inlineClip=titleHtml.match(/<clipPath id="title-fx-wordmark"[\s\S]*?<\/clipPath>/)?.[0];
+const masterClip=approvedSvg.match(/<clipPath id="wordmark-clip"[\s\S]*?<\/clipPath>/)?.[0];
+if(!inlineClip||inlineClip.replace('title-fx-wordmark','wordmark-clip')!==masterClip||!titleHtml.includes('transform="translate(1386 471)"'))throw Error('Inline Title optics not registered to approved R6');
+console.log('Sortie: approved R6 unchanged; exact eight-glyph optical mask and inline clip registered');
 console.log('Sortie: generated isolated Title candidate assets');
 
  // P3.3: two independent, non-overlapping transparent portrait cels in one

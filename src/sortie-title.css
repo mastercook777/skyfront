@@ -5,14 +5,15 @@
 #animatic-title .title-shade{position:absolute;inset:0;background:linear-gradient(0deg,#0c1829d4,transparent 44%),linear-gradient(90deg,#0b162954,transparent 51%,transparent 90%,#0b16292b);pointer-events:none}
 #title-logo{position:absolute;display:block;top:48%;left:48%;right:auto;width:48%;height:auto;z-index:4;filter:drop-shadow(0 3px 6px #0a1726a0);transform:translateY(calc((1 - var(--reveal,0)) * -2cqh)) scale(calc(.96 + .04 * var(--reveal,0)));transform-origin:center center}
 #title-logo-art{width:100%;height:auto;display:block}
-.title-logo-glint,.title-logo-spark{display:none;position:absolute;pointer-events:none;opacity:0}
-#stage[data-shot="title"] #title-logo-art[data-variant="a"] ~ .title-logo-glint{display:block;inset:0;opacity:1;overflow:hidden;-webkit-mask-image:var(--wordmark-mask);mask-image:var(--wordmark-mask);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-.title-logo-glint::after{content:"";position:absolute;inset:0 auto 0 0;width:24%;background:linear-gradient(90deg,transparent 0%,#d9edff00 15%,#d9edff35 34%,#fff8 49%,#fff3 61%,transparent 84%);opacity:0;transform:translateX(-130%) skewX(-18deg);animation:title-metal-sweep 10s linear infinite}
-#stage[data-shot="title"] #title-logo-art[data-variant="a"] ~ .title-logo-spark{display:block;left:98.4375%;top:42.449%;width:3.6%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.5);background:radial-gradient(circle,#fff9 0%,#dcefff55 12%,#c4e5ff18 30%,transparent 65%);animation:title-tip-spark 10s linear infinite}
-.title-logo-spark::before{content:"";position:absolute;inset:0;background:#f5faff;clip-path:polygon(50% 0,55% 43%,100% 50%,55% 57%,50% 100%,45% 57%,0 50%,45% 43%);}
-@keyframes title-metal-sweep{0%,22%{opacity:0;transform:translateX(-130%) skewX(-18deg)}24%{opacity:.72}37%{opacity:.72;transform:translateX(375%) skewX(-18deg)}39%,100%{opacity:0;transform:translateX(490%) skewX(-18deg)}}
-@keyframes title-tip-spark{0%,36%{opacity:0;transform:translate(-50%,-50%) scale(.45)}37.8%{opacity:.8;transform:translate(-50%,-50%) scale(1)}41%,100%{opacity:0;transform:translate(-50%,-50%) scale(.7)}}
-@media(prefers-reduced-motion:reduce){#stage[data-shot="title"] #title-logo-art[data-variant="a"] ~ .title-logo-glint,#stage[data-shot="title"] #title-logo-art[data-variant="a"] ~ .title-logo-spark{display:none}.title-logo-glint::after,.title-logo-spark{animation:none!important}}
+/* P3.17: inline SVG clip avoids CSS image-mask compositing on mobile.
+ * One sparse, readable metallic pass; no motion on the static master. */
+.title-logo-fx{display:none;position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#stage[data-shot="title"] #title-logo-art[data-variant="a"] ~ .title-logo-fx{display:block}
+.title-logo-glint{opacity:0;transform:translateX(-110px);animation:title-metal-sweep 10s linear infinite}
+.title-logo-spark{opacity:0;animation:title-tip-spark 10s linear infinite}
+@keyframes title-metal-sweep{0%,6%{opacity:0;transform:translateX(-110px)}8%{opacity:.95}23%{opacity:.95;transform:translateX(1398px)}25.5%,100%{opacity:0;transform:translateX(1580px)}}
+@keyframes title-tip-spark{0%,22.5%{opacity:0}24.2%{opacity:.92}26%{opacity:.35}28.5%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#stage[data-shot="title"] #title-logo-art[data-variant="a"] ~ .title-logo-fx{display:none}.title-logo-glint,.title-logo-spark{animation:none!important}}
 .title-cast{position:absolute;inset:0;pointer-events:none}
 #title-pilot,#title-operator{position:absolute;object-fit:contain;object-position:center bottom;filter:drop-shadow(1px 3px 5px #07172877);bottom:0;left:auto;right:auto;mask-image:linear-gradient(0deg,transparent 0%,#000 14%,#000 100%);z-index:2}
 #title-pilot{left:-5%;width:39%;height:91%;z-index:3;transform:translateX(calc((1 - var(--reveal,0)) * -5cqw))}

@@ -1,3 +1,6 @@
+## v0.5.81 — Sortie P3.17 visible logo glint
+- Preserve approved R6. Replace external CSS mask with exact inline SVG glyph clip, increase controlled highlight and T-tip sparkle, begin first pass within one second, retain 10s cycle. Keep Title visible across render frames and add TEST GLINT review action. No menu, cast, music or game changes.
+
 ## v0.5.80 — Sortie P3.16 approved R6 logo / subtle glint
 - Producer approves static A R6, archive exact master under art/op/title. Separate generated eight-letter mask, 10s idle cycle with restrained left-to-right metallic sheen and brief T upper-right sparkle; reduced-motion disables FX. No static logo, menu, cast, music or gameplay change.
 
