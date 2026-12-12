@@ -1,7 +1,6 @@
 import './hud-clite.css';
 import './sortie-title.css';
 import {TitleCast} from './sortie-title-cast';
-import {slashes} from './hud-clite';
 import {SortieAnimatic} from './sortie-animatic';
 import {releasePaintPose} from './sortie-salvo-cutin';
 import {SORTIE_END,sortieShot,ease,clamp,lampLevel,sortieAudioOffset,launchProgressAt,VOCAL_ENTRY,isAnimaticShot,titleReveal,titleMenuOnsets,TITLE_MENU_CUES,LAUNCH_END} from './sortie-timeline';
@@ -39,8 +38,12 @@ const logoReviewQuery=new URLSearchParams(location.search);
 function selectReviewLogo(i:number){titleLogoArt.src=logoReviewImages[i].src;titleLogoArt.dataset.variant=i===0?'a':'c';document.querySelector('.title-logo-fx')!.toggleAttribute('hidden',i!==0);logoReviewButtons.forEach((button,index)=>button.setAttribute('aria-pressed',String(i===index)));}
 selectReviewLogo(logoReviewQuery.get('logo')==='c'?1:0);
 logoReviewButtons.forEach((button,i)=>button.onclick=()=>selectReviewLogo(i));
-for(const mark of document.querySelectorAll('.title-action-mark'))mark.innerHTML=slashes();
+
 const titleLogo=$('title-logo'),titleMenu=Array.from(document.querySelectorAll<HTMLElement>('#title-menu a, #title-menu button'));
+const titleDatabase=$<HTMLDialogElement>('title-database-panel'),titleOptions=$<HTMLDialogElement>('title-options-panel'),titleMusic=$<HTMLButtonElement>('title-music');
+function closeTitlePanels(){for(const panel of [titleDatabase,titleOptions])if(panel.open)panel.close();}
+$('title-database').onclick=()=>{if(!titleDatabase.open)titleDatabase.showModal();};$('title-options').onclick=()=>{if(!titleOptions.open)titleOptions.showModal();};
+for(const panel of [titleDatabase,titleOptions]){for(const button of panel.querySelectorAll<HTMLButtonElement>('[data-close-title-panel]'))button.onclick=()=>panel.close();panel.addEventListener('click',event=>{if(event.target===panel){const r=panel.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)panel.close();}});}
 function titlePart(el:HTMLElement,value:number){el.style.setProperty('--reveal',String(value));el.style.opacity=String(value);if(el.hidden!==(value<=.001))el.hidden=value<=.001;if(el instanceof HTMLAnchorElement||el instanceof HTMLButtonElement){el.tabIndex=value>.95?0:-1;el.style.pointerEvents=value>.95?'auto':'none';}}
 const audio=new PreviewAudio(SORTIE_END,sortieAudioOffset,true);
 const AUDIO_KEY='sortie-take1';
@@ -50,7 +53,7 @@ const transform=(id:string,value:string)=>scene.querySelector('#'+id)?.setAttrib
 const attr=(id:string,key:string,value:string)=>scene.querySelector('#'+id)?.setAttribute(key,value);
 function view(time:number,visualTime=time){const {shot,progress,elapsed}=sortieShot(time);const id=shot.id,p=id==='launch'?launchProgressAt(time):progress,e=ease(p);stage.dataset.shot=id;stage.dataset.time=time.toFixed(3);$('shotname').textContent=shot.name;
  if(last!==id){scene.innerHTML='';last=id;}
- const later=isAnimaticShot(id);portrait.hidden=true;launch.hidden=later;airliftCanvas.hidden=!later;veil.hidden=!later;plate.hidden=true;flightBack.hidden=true;if(title.hidden!==(id!=='title'))title.hidden=id!=='title';scene.hidden=true;flash.style.opacity='0';launch.style.opacity='1';launch.style.zIndex='';
+ const later=isAnimaticShot(id);portrait.hidden=true;launch.hidden=later;airliftCanvas.hidden=!later;veil.hidden=!later;plate.hidden=true;flightBack.hidden=true;if(title.hidden!==(id!=='title')){if(id!=='title')closeTitlePanels();title.hidden=id!=='title';}scene.hidden=true;flash.style.opacity='0';launch.style.opacity='1';launch.style.zIndex='';
  if(id==='fortress'||id==='gate'){const bow=renderBow(ctx,fortressLayer,gateLayer,id,p,skyLayer);stage.dataset.bowQuality='painted';stage.dataset.airLayers=id==='fortress'?'3':'0';stage.dataset.airDrift=id==='fortress'?highAirMotion(p).nearX.toFixed(2):'0';stage.dataset.bowWidth=String(fortressLayer.naturalWidth);stage.dataset.gateOpen=bow.open.toFixed(3);stage.dataset.bowZoom=bow.zoom.toFixed(3);stage.dataset.bowPressure=bow.pressure.toFixed(3);stage.dataset.bowThrust=bow.thrust.toFixed(3);stage.dataset.cabinLight=bow.cabinLight.toFixed(3);stage.dataset.guideState='standby';}
  if(id==='tunnel'){const pose=renderGuide(ctx,guideArt,p);stage.dataset.guideState='red';stage.dataset.guideQuality='painted';stage.dataset.lamps=String(pose.levels.filter(x=>x>.8).length);stage.dataset.guideZoom=pose.zoom.toFixed(3);}
  if(id==='pilot'){const pose=renderPilot(ctx,pilotArt,operatorArt,p,elapsed);stage.dataset.guideState='red';stage.dataset.pilotLink=pose.link.toFixed(3);stage.dataset.pilotQuality='integrated';stage.dataset.pilotVisor='painted-clipped';stage.dataset.operatorCostume='rose-p3.4';}
@@ -63,11 +66,11 @@ function view(time:number,visualTime=time){const {shot,progress,elapsed}=sortieS
  }
  seek.value=String(time);$('clock').textContent=time.toFixed(2)+' / '+SORTIE_END.toFixed(2);
 }
-function controls(){play.disabled=!ready||loading||restoring;replay.disabled=!ready||loading||restoring;defaultMusic.disabled=!ready||loading||restoring;logoReviewButtons.forEach(button=>button.disabled=!ready);logoJump.disabled=!ready||loading||restoring;($<HTMLButtonElement>('logo-fx-preview')).disabled=!ready||loading||restoring;}
+function controls(){play.disabled=!ready||loading||restoring;replay.disabled=!ready||loading||restoring;defaultMusic.disabled=!ready||loading||restoring;logoReviewButtons.forEach(button=>button.disabled=!ready);logoJump.disabled=!ready||loading||restoring;($<HTMLButtonElement>('logo-fx-preview')).disabled=!ready||loading||restoring;titleMusic.disabled=!ready||loading||restoring;titleMusic.textContent=loaded?'ON':'OFF';titleMusic.setAttribute('aria-pressed',String(loaded));}
 function stop(){if(playing&&loaded)local=audio.time;ticket++;playing=false;starting=false;audio.stop();play.textContent='▶ PLAY';}
 function seekTo(t:number){titleIdle=0;local=Math.max(0,Math.min(SORTIE_END,t));anchor=performance.now()-local*1000;if(playing&&loaded)audio.playAt(local);if(ready)view(local);}
 async function start(){titleIdle=0;if(!ready||loading||restoring||starting)return;if(local>=(loaded?audio.end:SORTIE_END)-.02)seekTo(0);const gen=++ticket;starting=true;try{if(loaded){await audio.resume();if(gen!==ticket)return;audio.playAt(local);}}catch{if(gen===ticket){stop();status.textContent='Audio interrupted or blocked. Tap PLAY to retry.';}return;}if(gen!==ticket)return;starting=false;playing=true;anchor=performance.now()-local*1000;play.textContent='Ⅱ PAUSE';}
-play.onclick=()=>{if(playing||starting)stop();else void start();};replay.onclick=()=>{stop();seekTo(0);void start();};$('title-replay').onclick=()=>replay.click();$('title-full').onclick=()=>$('full').click();for(const link of titleMenu)if(link instanceof HTMLAnchorElement)link.addEventListener('click',stop);seek.oninput=()=>seekTo(Number(seek.value));logoJump.onclick=()=>seekTo(SORTIE_END);
+play.onclick=()=>{if(playing||starting)stop();else void start();};replay.onclick=()=>{stop();seekTo(0);void start();};$('title-replay').onclick=()=>{closeTitlePanels();replay.click();};$('title-full').onclick=()=>{closeTitlePanels();$('full').click();};for(const link of titleMenu)if(link instanceof HTMLAnchorElement)link.addEventListener('click',stop);seek.oninput=()=>seekTo(Number(seek.value));logoJump.onclick=()=>seekTo(SORTIE_END);
 $('logo-fx-preview').onclick=()=>{if(reduceCast.matches){status.textContent='REDUCED MOTION · Logo glint disabled by system preference.';return;}if(stage.dataset.shot!=='title')seekTo(SORTIE_END);selectReviewLogo(0);for(const animation of document.querySelector('.title-logo-fx')!.getAnimations({subtree:true})){animation.currentTime=0;animation.play();}};
 $('full').onclick=()=>{if(document.fullscreenElement)void document.exitFullscreen();else if(stage.requestFullscreen)void stage.requestFullscreen().catch(()=>{status.textContent='Rotate to landscape for larger preview.';});else status.textContent='Rotate to landscape for larger preview.';};
 function resetAudio(){stop();loaded=false;loading=false;epoch++;audio.use(null);titleCues=[...TITLE_MENU_CUES];stage.dataset.audio='silent';delete stage.dataset.audioSource;clear.hidden=true;file.value='';controls();}
@@ -104,12 +107,14 @@ async function restoreAudio(){
   try{const legacy=await readTrack();if(restoring&&legacy?.size&&await load(legacy,false))return;}catch{/* storage may be unavailable */}
  }finally{if(restoring){restoring=false;controls();if(!loaded){stage.dataset.audio='silent';status.textContent=saved?.size===0?'SILENT PREVIEW · Music disabled. Choose DEFAULT MUSIC to enable.':'SILENT PREVIEW · Bundled Take 1 unavailable. Local audio is optional fallback.';}}}
 }
-defaultMusic.onclick=async()=>{
+async function enableDefaultMusic(){
  if(restoring||loading)return;
  restoring=true;resetAudio();status.textContent='Preparing official Take 1…';
  try{const saved=await readTrack(AUDIO_KEY);if(saved?.size===0)await writeTrack(null,AUDIO_KEY);}catch{/* storage may be unavailable */}
  if(restoring)await restoreAudio();
-};
+}
+defaultMusic.onclick=()=>void enableDefaultMusic();
+titleMusic.onclick=async()=>{if(titleMusic.disabled)return;const info=$('title-option-status');if(loaded){clear.click();info.textContent='Opening music disabled.';return;}info.textContent='Preparing opening music…';await enableDefaultMusic();if(stage.dataset.shot!=='title')seekTo(SORTIE_END);if(!titleOptions.open)titleOptions.showModal();info.textContent=loaded?'Opening music enabled. Replay OP to listen.':'Opening music unavailable.';};
 async function init(){
  try{await Promise.all([fortressLayer.decode(),gateLayer.decode(),planeLayer.decode(),skyLayer.decode(),tunnelLayer.decode(),pilot.decode(),operator.decode(),cockpitLayer.decode(),guideArt.decode(),pilotArt.decode(),operatorArt.decode(),gripArt.decode(),consoleArt.decode(),releaseReady.decode(),releasePressed.decode(),...logoReviewImages.map(image=>image.decode()),titleLogoArt.decode(),...cast.map(c=>c.prepare())]);}
  catch{status.textContent='Opening art failed to load. Refresh and retry.';return;}

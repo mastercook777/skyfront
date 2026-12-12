@@ -18,7 +18,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test e2e/sortie.spec.ts --grep 'P3.18 R6 optics' --workers=1
+      - run: npx playwright test e2e/sortie.spec.ts --grep 'P3.18 R6 optics|P3.19 formal Title menu' --workers=1
       - run: npx playwright test e2e/opening.spec.ts e2e/sortie.spec.ts --workers=1
       - uses: actions/upload-artifact@v4
         if: always()

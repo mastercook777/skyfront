@@ -119,3 +119,6 @@ Producer reports P3.16 glint not perceptible. Code review found weak white-on-si
 
 ## P3.18 swift optical pass
 Producer accepts P3.17 visual quality and requests a swift aviation-like glint. Only timing changes: main sweep 7.5–18.8% of 10s cycle, T sparkle 18.3–22.3%, peak 19.5%. Same colors, size, peak opacity, paths, and cycle; rest remains quiet. Explicit hidden attribute on C reference and reduced-motion display guard address P3.17 visibility regression (both projects passed pixel checks before C hide assertion). Preserve original R6 master and all other Title elements. Final tempo review pending.
+
+## P3.19 formal menu candidate
+Producer accepts P3.18 glint and approves START GAME / DATABASE / OPTIONS. Lock R6 plus P3.18 optical geometry and timing. Stack one dominant blue/silver and two quieter steel-blue vector plates on existing right optical axis; no pictorial raster buttons, no new recurring glow. Keep three musical reveal cues. START GAME goes to current playable entry unchanged; DATABASE opens a lightweight roster of existing eight approved units and two Vanguard forms, OPTIONS exposes existing opening music, fullscreen and replay; full database, mode select and global settings deferred. Native modal back/Escape/close and no new gameplay. Candidate pending actual phone review.

@@ -1,3 +1,6 @@
+## v0.5.83 — Sortie P3.19 formal Title menu
+- Producer approves final R6 and swift glint. Three vertically stacked C-Lite vector actions START GAME / DATABASE / OPTIONS, primary blue silver and subordinate steel plates; preserve beat cues and existing game entry. Lightweight real roster of approved art and opening-only music/fullscreen/replay settings; no new game modes, general settings or database system.
+
 ## v0.5.82 — Sortie P3.18 swift metallic glint
 - Producer accepts P3.17 optical appearance and requests a quicker aircraft-like sweep. Compress active band to ~1.2s, sparkle to 0.4s; preserve 10s cycle, gradient, geometry and peak brightness. Explicitly hide optics on C reference and reduced motion; no other Title or game changes.
 
