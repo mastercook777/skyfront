@@ -37,6 +37,15 @@ const oldDark=await phoneLogoAudit(logoR2),newDark=await phoneLogoAudit(logoR3);
 if(newDark<=oldDark)throw Error('R3 must increase opaque dark separation at phone width');
 await copyFile(logoR3,titleOut+'/skyfront-logo-a-r3.svg');
 console.log('Sortie A R3: eight unchanged glyphs, transparent 240px raster and increased dark separation '+oldDark+' -> '+newDark);
+// R4 changes the aircraft group only, keeping all accepted R3 lettering and contrast.
+const logoR4='art/op/candidates/skyfront-logo-a-r4.svg',r4svg=await readFile(logoR4,'utf8');
+const stableLogo=s=>s.replace(/<title id="title">[^<]*<\/title>/,'').replace(/<desc id="desc">[^<]*<\/desc>/,'').replace(/<g id="aircraft-and-contrails">[\s\S]*?(?=<g id="speed-marks">)/,'');
+if(stableLogo(r3svg)!==stableLogo(r4svg))throw Error('R4 modified protected R3 logo art');
+if(!r4svg.includes('data-view="front-quarter"')||!r4svg.includes('id="fighter-side"')||!r4svg.includes('id="near-wing"')||!r4svg.includes('id="far-wing"'))throw Error('R4 quarter-view vector audit failed');
+const r4Dark=await phoneLogoAudit(logoR4);
+if(r4Dark<newDark*.9)throw Error('R4 degraded R3 contrast proxy');
+await copyFile(logoR4,titleOut+'/skyfront-logo-a-r4.svg');
+console.log('Sortie A R4: protected R3 logo geometry and contrast, front-quarter fighter; 240px dark pixels '+r4Dark);
 console.log('Sortie: generated isolated Title candidate assets');
 
  // P3.3: two independent, non-overlapping transparent portrait cels in one

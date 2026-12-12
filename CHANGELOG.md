@@ -1,3 +1,6 @@
+## v0.5.77 — Sortie P3.13 A R4 fighter perspective
+- Redraw the logo aircraft in forward oblique three-quarter view with visible nose, raised canopy, near-side fuselage, asymmetrical wing projection and concealed exhaust outlets. Preserve all other A R3 art, stage layout, menu, music, shots and gameplay.
+
 ## v0.5.76 — Sortie P3.12 A R3 logo readability
 - Producer selects retro A direction. Preserve the exact eight letter outlines and flight-ring composition; deepen navy keylines and blue enamel, redraw a larger Vanguard-inspired swept-wing twin-engine emblem and separate contrails. Default A R3, retain C R2 comparison and A R2 source. No menu, OP timing, cast, music or game changes.
 

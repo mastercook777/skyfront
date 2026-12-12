@@ -53,3 +53,5 @@ P3.10 runtime motion accepted by producer 2026-12-12: source matte cleanup and c
 P3.11: `art/op/candidates/skyfront-logo-{a,c}-r2.svg` are reconstructed R2 vector candidates from the reviewed A/C outlines, stronger keyline/depth and C compact crest. Build copies into `public/op/title/`; no raster/font dependency or approved-master promotion. B rejected. Actual Title acceptance pending.
 
 P3.12: producer selects A direction; `art/op/candidates/skyfront-logo-a-r3.svg` is a focused editable derivative of A R2, exact letter outlines, deep navy edges and Vanguard-inspired emblem. Build validates and copies to `public/op/title/skyfront-logo-a-r3.svg`. C R2 and A R2 retained. No final-master promotion until R3 visual acceptance.
+
+P3.13: `art/op/candidates/skyfront-logo-a-r4.svg` replaces only A R3 aircraft and contrail paths with hand-authored front-quarter vector geometry; runtime `public/op/title/skyfront-logo-a-r4.svg`. Exact non-aircraft art protected at build. R3 remains archived; no final promotion before device review.
