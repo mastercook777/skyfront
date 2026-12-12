@@ -1,3 +1,6 @@
+## v0.5.98 — P7 Command Hub interior and interface finish
+- Preserve producer-accepted P6 aperture and existing registered 45° bay. Add a recessed window reveal, sill, cabin light spill, utility column and grounded communications terminal. Compact observation readouts, connect marker leader to actual projected anchor, improve console typography, selected state and Sortie icon. No new images, routes, mechanics, OP or network changes; targeted browser regression for marker endpoint and comms header.
+
 ## v0.5.96 — P6 reject mismatched command-room painting
 - Remove the second P5 interior candidate from runtime and build output; retain the first stylized bay and its exact live registration. Use a single smaller, solid near-side cabin aperture with machined frame, separate glazing and existing desk. Preserve controls, OP, battle and network fallback. Add source/runtime rejection checks to browser and Pages verification.
 

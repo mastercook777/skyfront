@@ -67,3 +67,35 @@
 
 /* Place the title on the overhead cabin beam, and bay captions inside the smaller opening. */
 #hangar .bay-caption{top:20%;left:14%;}
+
+/* P7 — physical carrier finish and independent C-Lite navigation. Preserve aperture and registered camera. */
+#hangar .hangar-head{top:1.7%;height:10.5%;background:none;border-bottom:0;box-shadow:none;padding:0 .5cqw}
+#hangar .location{gap:.45cqh}#hangar .location span{font-size:clamp(8px,1.35cqh,11px);letter-spacing:.15em}#hangar .location strong{font-size:clamp(18px,3.55cqh,31px)}
+#hangar .back{background:#172630;border-color:#71838d;min-height:40px}
+#hangar .system{color:#bfd0d7;font-size:clamp(8px,1.4cqh,12px)}
+#hangar .bay-caption{top:20.2%;left:14%;gap:.4cqh;padding:.3cqh .7cqw;background:linear-gradient(90deg,#142732ac,#14273200);border-left:1px solid #b3cdd4;text-shadow:0 1px 4px #07151f}
+#hangar .bay-caption span{font-size:clamp(8px,1.18cqh,11px);letter-spacing:.16em}#hangar .bay-caption strong{font-size:clamp(10px,1.9cqh,17px);letter-spacing:.08em}
+#hangar .frame-marker{min-width:12.5cqw;padding:.7cqh .7cqw;border-left:1px solid #bed8e0;background:linear-gradient(90deg,#132938d9,#13293866 70%,#13293800);gap:.15cqh}
+#hangar .frame-marker strong{font-size:clamp(11px,2.05cqh,18px)}#hangar .frame-marker .marker-id{font-size:clamp(8px,1.15cqh,10px)}
+#hangar .marker-lead{position:absolute;left:100%;top:50%;width:7.4cqw;height:4.2cqh;background:none;overflow:visible;stroke:#c1dce7;stroke-width:1px;opacity:.86}
+#hangar .marker-target{position:absolute;left:calc(100% + 7.4cqw);top:calc(50% + 4.2cqh);width:7px;height:7px;border:1px solid #d9eaf0;transform:translate(-50%,-50%) rotate(45deg);background:#20384570;pointer-events:none}
+#hangar[data-view=mech] .marker-target{border-color:#eaf8fb;background:#a7d5eb66}
+#hangar .operator{right:3.8%;top:20%;width:20%;height:41%;padding:5px 5px 0;border:1px solid #84949e;background:linear-gradient(145deg,#566b76,#2b3c46 13%,#15232c 70%);box-shadow:3px 5px 0 #111e26,6px 8px 0 #384c57,0 12px 12px #0005}
+#hangar .op-header{height:clamp(16px,3.3cqh,24px);display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 .35cqw;color:#b7cbd6;font-size:clamp(8px,1.2cqh,10px);letter-spacing:.08em;white-space:nowrap}
+#hangar .op-channel{display:flex;align-items:center;gap:4px;color:#b3d9c7}#hangar .op-channel i{width:5px;height:5px;background:#a8d8bb;border-radius:1px}
+#hangar .op-art{background:radial-gradient(ellipse at 49% 38%,#3c5d70,#172a39 79%);border:1px solid #111d26;box-shadow:inset 0 0 5px #0a131d}
+#hangar .op-art img{height:118%;filter:brightness(.98) saturate(.86)}#hangar[data-view=mech] .op-art{filter:none}
+#hangar .op-vignette{background:repeating-linear-gradient(0deg,#a6cde208 0 1px,transparent 1px 5px),linear-gradient(0deg,#0e1d2bc9,transparent 30%)}
+#hangar .op-label{height:clamp(19px,4cqh,29px);padding:0 .35cqw;font-size:clamp(9px,1.5cqh,13px);display:flex;justify-content:space-between;background:transparent;align-items:center}
+#hangar .op-speaker{width:3.2cqw;height:1.05cqh;background:repeating-linear-gradient(90deg,#111c25 0 2px,#566773 2px 3px,#263741 3px 5px);opacity:.8}
+#hangar .hangar-info{top:71%;height:14%;background:linear-gradient(90deg,#152b38,#172b36 78%,#182733);border-left:2px solid #86b7d3;padding:.6cqh 1cqw}
+#hangar .hangar-info h2{font-size:clamp(15px,3.1cqh,29px);letter-spacing:.035em}#hangar .hangar-info p{color:#c5d4dd}
+#hangar .info-detail{color:#a0bac8}#hangar .info-detail strong{color:#d9e4e9}
+#hangar .hangar-button{background:#6d828d}#hangar .hangar-button:before{background:linear-gradient(135deg,#344954,#202e39 70%)}
+#hangar .hangar-button.active{background:#afcedf}#hangar .hangar-button.active:before{background:linear-gradient(125deg,#416579,#254353)}
+#hangar .hangar-button.active:after{content:"";position:absolute;left:8%;right:8%;top:2px;height:2px;background:#b0d6e5;opacity:.9;pointer-events:none}
+#hangar .sortie-button{background:#d1e5ed}#hangar .sortie-button:before{background:linear-gradient(135deg,#507e93,#28536b)}
+#hangar .sortie-icon{flex:0 0 clamp(19px,4.5cqh,38px);width:clamp(19px,4.5cqh,38px);height:auto;color:#deedf4}
+#hangar .sortie-button small{letter-spacing:.05em}#hangar .sortie-button b{opacity:.65}
+#hangar .hangar-button:active:before,#hangar .sortie-button:active:before{filter:brightness(1.17)}
+@container (max-height:420px){#hangar .operator{padding:3px 3px 0}#hangar .hangar-info{top:70.5%;height:14.3%;padding:.3cqh .8cqw}#hangar .hangar-info h2{font-size:clamp(14px,3.1cqh,20px)}#hangar .frame-marker{min-width:13cqw;padding:4px 5px}#hangar .back{min-height:38px}}
