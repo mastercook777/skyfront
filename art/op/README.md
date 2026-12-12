@@ -59,3 +59,5 @@ P3.13: `art/op/candidates/skyfront-logo-a-r4.svg` replaces only A R3 aircraft an
 P3.14: `art/op/candidates/skyfront-logo-a-r5.svg` is the exact R3 airframe/wordmark with only twin nozzle-registered trails changed. R4 rejected; R3/R4 remain archived. Build validates and copies R5 into `public/op/title/`. Candidate, not approved master.
 
 P3.15: `art/op/candidates/skyfront-logo-a-r6.svg` preserves accepted R5 geometry and translates only the aircraft/exhaust group upward 32 SVG units. Build validates exact remainder and copies R6 into `public/op/title/`. R5 retained; candidate pending spacing approval.
+
+P3.16: producer formally approves A R6 static logo. Exact original SVG copied unchanged to `art/op/title/skyfront.svg` (canonical master); build asserts byte equality with R6 and generates `public/op/title/skyfront-r6-wordmark-mask.svg` from its eight glyph outlines. Runtime R6 SVG binding unchanged. Glint/spark are separate CSS effects awaiting device approval. No approved portrait changes.

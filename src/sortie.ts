@@ -4,7 +4,7 @@ import {TitleCast} from './sortie-title-cast';
 import {slashes} from './hud-clite';
 import {SortieAnimatic} from './sortie-animatic';
 import {releasePaintPose} from './sortie-salvo-cutin';
-import {SORTIE_END,sortieShot,ease,clamp,lampLevel,sortieAudioOffset,launchProgressAt,VOCAL_ENTRY,isAnimaticShot,titleReveal,titleMenuOnsets,TITLE_MENU_CUES,TITLE_ANCHOR,LAUNCH_END} from './sortie-timeline';
+import {SORTIE_END,sortieShot,ease,clamp,lampLevel,sortieAudioOffset,launchProgressAt,VOCAL_ENTRY,isAnimaticShot,titleReveal,titleMenuOnsets,TITLE_MENU_CUES,LAUNCH_END} from './sortie-timeline';
 import {renderLayeredLaunch,prepareLaunch} from './sortie-launch';
 import {renderGuide,renderPilot,renderThrottle} from './sortie-clearance';
 import {renderBow,highAirMotion} from './sortie-bow';
@@ -33,6 +33,7 @@ releaseReady.src=import.meta.env.BASE_URL+'op/sortie/release-ready.webp';release
 const titlePilot=$<HTMLCanvasElement>('title-pilot'),titleOperator=$<HTMLCanvasElement>('title-operator');
 const cast=[new TitleCast(titlePilot,0,import.meta.env.BASE_URL),new TitleCast(titleOperator,1,import.meta.env.BASE_URL)],reduceCast=matchMedia('(prefers-reduced-motion: reduce)');
 const titleLogoArt=$<HTMLImageElement>('title-logo-art');
+$('title-logo').style.setProperty('--wordmark-mask','url("'+import.meta.env.BASE_URL+'op/title/skyfront-r6-wordmark-mask.svg")');
 const logoReviewButtons=[$<HTMLButtonElement>('logo-a'),$<HTMLButtonElement>('logo-c')],logoJump=$<HTMLButtonElement>('logo-jump');
 const logoReviewImages=['skyfront-logo-a-r6.svg','skyfront-logo-c-r2.svg'].map(file=>{const image=new Image();image.src=import.meta.env.BASE_URL+'op/title/'+file;return image;});
 const logoReviewQuery=new URLSearchParams(location.search);
@@ -59,7 +60,7 @@ function view(time:number,visualTime=time){const {shot,progress,elapsed}=sortieS
  if(later&&animatic){
   const pose=animatic.render(id,p,visualTime);stage.dataset.animaticLayer=pose.layer;stage.dataset.opLandscape=pose.layer==='battlefield'?'cinematic-p3.8':'none';stage.dataset.panoramaUnits=String(pose.panorama);stage.dataset.raidKills=String(pose.kills);stage.dataset.salvoMissiles=String(pose.missiles);stage.dataset.salvoEnemies=String(pose.enemyCount);stage.dataset.salvoCamera=pose.salvoCamera;stage.dataset.salvoTrails=String(pose.trails);stage.dataset.salvoHits=String(pose.hits);stage.dataset.salvoLocked=String(pose.locked);stage.dataset.cutinArt=pose.cutinLeft>.001||pose.cutinRight>.001?'practical-mfd-painted-cels':'none';stage.dataset.cutinLeft=pose.cutinLeft.toFixed(3);stage.dataset.cutinRight=pose.cutinRight.toFixed(3);stage.dataset.releasePose=pose.cutinRight>.001?releasePaintPose(visualTime).frame:'none';stage.dataset.cleaveShards=String(pose.cleaveShards);stage.dataset.cleaveSparks=String(pose.cleaveSparks);stage.dataset.cleaveFlash=pose.cleaveFlash.toFixed(3);stage.dataset.raidThrottle=pose.throttle.toFixed(3);stage.dataset.entryWake=String(pose.entryWake);stage.dataset.raidEngaged=String(pose.engaged);stage.dataset.raidX=pose.heroX.toFixed(2);stage.dataset.raidZ=pose.heroZ.toFixed(2);stage.dataset.flightQuality=pose.polished?'layered-cinematic':'draft';stage.dataset.animaticVeil=pose.veil.toFixed(3);stage.dataset.animaticJoin=pose.join.toFixed(3);stage.dataset.animaticForm=pose.form.toFixed(3);stage.dataset.animaticDive=pose.dive.toFixed(3);stage.dataset.animaticClimb=pose.climb.toFixed(3);stage.dataset.animaticSurge=pose.surge.toFixed(3);stage.dataset.animaticPainted=pose.painted.toFixed(3);stage.dataset.airliftCarried=String(pose.carried);stage.dataset.airliftGrounded=String(pose.grounded);
   if(id==='formation'&&pose.painted>.001){renderLayeredLaunch(ctx,planeLayer,skyLayer,tunnelLayer,1,LAUNCH_END-12.67612,compactLaunch);launch.hidden=false;launch.style.zIndex='2';launch.style.opacity=String(pose.painted);}
-  if(id==='title'){title.hidden=false;const r=titleReveal(time,titleCues);title.style.setProperty('--logo-sweep',String(clamp((time-TITLE_ANCHOR-.12)/.85)));titlePart(titleLogo,r.logo);titlePart(titlePilot,r.pilot);titlePart(titleOperator,r.operator);if(r.pilot>.001)cast[0].draw(visualTime,reduceCast.matches);if(r.operator>.001)cast[1].draw(visualTime,reduceCast.matches);titleMenu.forEach((m,i)=>{titlePart(m,r.menu[i]);m.style.setProperty('--beat-hit',String(r.menuHit[i]));});stage.dataset.titleMenuCues=titleCues.map(c=>c.toFixed(3)).join(',');}
+  if(id==='title'){title.hidden=false;const r=titleReveal(time,titleCues);titlePart(titleLogo,r.logo);titlePart(titlePilot,r.pilot);titlePart(titleOperator,r.operator);if(r.pilot>.001)cast[0].draw(visualTime,reduceCast.matches);if(r.operator>.001)cast[1].draw(visualTime,reduceCast.matches);titleMenu.forEach((m,i)=>{titlePart(m,r.menu[i]);m.style.setProperty('--beat-hit',String(r.menuHit[i]));});stage.dataset.titleMenuCues=titleCues.map(c=>c.toFixed(3)).join(',');}
  }
  seek.value=String(time);$('clock').textContent=time.toFixed(2)+' / '+SORTIE_END.toFixed(2);
 }

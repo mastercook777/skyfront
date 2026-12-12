@@ -1,3 +1,6 @@
+## v0.5.80 — Sortie P3.16 approved R6 logo / subtle glint
+- Producer approves static A R6, archive exact master under art/op/title. Separate generated eight-letter mask, 10s idle cycle with restrained left-to-right metallic sheen and brief T upper-right sparkle; reduced-motion disables FX. No static logo, menu, cast, music or gameplay change.
+
 ## v0.5.79 — Sortie P3.15 A R6 aircraft spacing
 - Producer accepts A R5 fighter and aligned exhaust. Translate the entire aircraft/exhaust group upward 32 SVG units to improve wordmark clearance. No path, scale, angle, layout, menu, music or game changes. Keep R5 and C R2 for reference.
 

@@ -110,3 +110,6 @@ Producer rejects R4 viewpoint, explicitly requests R3 aircraft restored with onl
 
 ## P3.15 A R6 spacing
 Producer accepts R5 airframe/exhaust and requests slightly more separation from lettering. Translate the common aircraft-and-contrails group upward 32 SVG units only (approx. 7 px at a 300px-wide logo). All inner paths, relative nozzle alignment, colors, viewBox, wordmark, ring and Title layout unchanged. A R6 default, C R2 reference. Candidate awaiting spacing approval.
+
+## P3.16 final R6 static logo / optical motion
+Producer approves R6 static design. Exact master registered at art/op/title/skyfront.svg; never redraw or move it without approval. Generate an independent transparent mask from eight exact letter paths; CSS-only low-frequency (10s) left-to-right sheen and single restrained T upper-right sparkle anchored at (1386,471). No effect on fighter, ring, sky, cues, menu or game. Runs only while A Title visible, disabled for reduced motion; C stays static comparison. Motion visual acceptance pending.
