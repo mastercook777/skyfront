@@ -1,3 +1,6 @@
+## v0.5.113 — P19 reference-proportion calibration
+- Raise the large relief to the approved upright concept's near edge, seat the device at the central console, and preserve ~152 reference pixels between the near edge and lens for a clearly visible fan. Refine local labels and strengthen subtle ray connection. No other changes.
+
 ## v0.5.112 — P19 concept-first holographic composition
 - Rebuild Operation around the approved large, player-facing map; independent transparent projector illustration, registered lens and broad footprint light fan, translucent layered relief, brighter rim and enlarged VR stage. Preserve accepted lighting, antenna ID, menu, OP and gameplay. Update geometry and browser checks.
 ## v0.5.111 — P18 console-anchored optical volume

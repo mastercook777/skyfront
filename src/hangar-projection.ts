@@ -64,12 +64,12 @@ class Relief{
   const [farL,farR,nearR,nearL]=beam.corners;
   c.save();
   const g=c.createLinearGradient(x,lensY,x,Math.min(farL[1],farR[1]));
-  g.addColorStop(0,rgba(col,.55));g.addColorStop(.20,rgba(col,.16));g.addColorStop(.70,rgba(col,.065));g.addColorStop(1,rgba(col,.025));
+  g.addColorStop(0,rgba(col,.55));g.addColorStop(.30,rgba(col,.20));g.addColorStop(.70,rgba(col,.075));g.addColorStop(1,rgba(col,.025));
   this.path([beam.origin,nearL,farL,farR,nearR],'',undefined,1,true);c.fillStyle=g;c.fill();
   const core=c.createLinearGradient(x,lensY,...beam.center);
   core.addColorStop(0,rgba(col,.46));core.addColorStop(.28,rgba(col,.15));core.addColorStop(1,rgba(col,.025));
   this.path([beam.origin,[beam.center[0]-58,beam.center[1]],[beam.center[0]+58,beam.center[1]]],'',undefined,1,true);c.fillStyle=core;c.fill();
-  for(const corner of beam.corners)this.path([beam.origin,corner],rgba(col,.15),undefined,1);
+  for(const corner of beam.corners)this.path([beam.origin,corner],rgba(col,.23),undefined,1);
   for(let i=0;i<11;i++){const u=(i+.5)/11,a=.06+.05*Math.sin(t*.9+i*2.7),p:P=[nearL[0]+(nearR[0]-nearL[0])*u,nearL[1]+(nearR[1]-nearL[1])*u];this.path([beam.origin,p],rgba(col,a),undefined,.7);}
   c.restore();
   this.bloom(x,lensY,50,23,col,.82);this.bloom(x,lensY,21,9,WHITE,.78);
@@ -145,9 +145,9 @@ class Relief{
  }
  operation(t:number){
   this.mode='operation';const c=this.c;this.emitter(t);c.save();this.fieldClip();
-  this.bloom(846,455,440,200,'#3ab8db',.13);
+  this.bloom(846,399,440,200,'#3ab8db',.13);
   // The existing bottom mission brief owns the title. Keep only local force identification.
-  this.text('BLUE FORCE',501,251,17,BLUE);this.text('RIVAL FORCE',1191,251,17,ORANGE,'right');
+  this.text('BLUE FORCE',501,225,17,BLUE);this.text('RIVAL FORCE',1191,225,17,ORANGE,'right');
   this.cachedTerrain();
   const scan=-60+120*((t*.12)%1);
   this.path(this.rect(scan,0,1.6,78,.22),'rgba(133,236,248,.44)','rgba(120,223,238,.13)',1,true);
@@ -243,7 +243,7 @@ export class HubProjection{
   const device=new Image();device.onload=()=>{hc.clearRect(0,0,W,H);const {x,y,lensY}=EMITTER;
    hc.save();hc.translate(x,y-3);hc.scale(1,.15);const shadow=hc.createRadialGradient(0,0,0,0,0,100);shadow.addColorStop(0,'rgba(0,0,0,.6)');shadow.addColorStop(1,'rgba(0,0,0,0)');hc.fillStyle=shadow;hc.fillRect(-100,-100,200,200);hc.restore();
    // Normalized 176×86 genuine alpha asset; lens at 21% of its height.
-   hc.drawImage(device,x-88,lensY-18,176,86);hardware.dataset.registration='console-p19';
+   hc.drawImage(device,x-79,lensY-16,158,77);hardware.dataset.registration='console-p19';
   };device.onerror=()=>{hardware.dataset.registration='console-p19-fallback';};device.src=new URL('./hub/projector-p19.webp',document.baseURI).href;
  }
  setModels(models:HubTurntables|null){this.models=models;this.lastTick=-1;}

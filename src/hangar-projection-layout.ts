@@ -2,11 +2,11 @@
 export const HOLO_W=1672,HOLO_H=941;
 // The optical volume may cross the central window sill, in FRONT of it.
 export const FIELD_WINDOW={left:400,right:1292,top:205,bottom:650} as const;
-export const EMITTER={x:846,y:731,lensY:663} as const;
+export const EMITTER={x:846,y:751,lensY:691} as const;
 export type P=[number,number];
 export type OpticalMode='operation'|'simulator';
 export const opticalPose={
- operation:{cx:846,cy:455,scale:6.05,yaw:0,pitch:.57,distance:330},
+ operation:{cx:846,cy:399,scale:6.05,yaw:0,pitch:.53,distance:330},
  simulator:{cx:846,cy:500,scale:5,yaw:0,pitch:.49,distance:330}
 } as const;
 export function projectHolo(x:number,z:number,h=0,mode:OpticalMode='operation'):P{
