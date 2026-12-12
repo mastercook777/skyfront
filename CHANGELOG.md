@@ -1,3 +1,6 @@
+## v0.5.100 — P9 inward-facing side UI planes
+- Preserve P8 composition and live bay. Apply mirrored Y-axis perspective to the entire left navigation and right independent Operator UI, with their inner edges receding and real hit targets following the transform. Give the mission brief intrinsic height and safe inset, shorten copy without changing tasks, separate bay caption from frame marker. Add projection and compact-layout regressions.
+
 ## v0.5.99 — P8 producer-selected Command Hub composition
 - Implement the selected single concept as independent live layers: angled asymmetric cabin opening, mullion, receding console surfaces and local amber light; left three vertical actions, right screen-space Operator, amber lower-left Sortie and adjacent mission panel. Shift painted bay and live subjects together and update the projected marker. No concept-board crops, new baked characters, gameplay, OP or network changes. Browser layout/route checks updated.
 

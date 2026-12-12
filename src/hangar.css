@@ -144,3 +144,22 @@
 #hangar .hangar-info p{font-style:italic;font-size:clamp(10px,1.75cqh,15px)}
 #hangar .info-detail{font-style:italic;font-size:clamp(9px,1.65cqh,13px);border-left:1px solid #5e7c8c}
 @container (max-height:420px){#hangar .hangar-nav{height:39%;gap:1cqh}#hangar .hangar-button{padding:3px .8cqw;gap:.55cqw}#hangar .hangar-button svg{flex-basis:20px;width:20px;height:20px}#hangar .hangar-button small{font-size:9px}#hangar .hangar-info{padding:.45cqh 1.9cqw .45cqh 2.1cqw}#hangar .hangar-info p{font-size:10px}#hangar .operator{padding:3px 4px 0}#hangar .op-header{font-size:8px}#hangar .sortie-button small{font-size:9px}}
+
+/* P9: two virtual planes face the viewer; their inner edges recede.
+   Rotate each complete panel, including its actual hit targets, around Y.
+   No roll, per-button skew or distortion of the underlying world. */
+#hangar{--side-depth:70cqw;--side-yaw:16deg}
+#hangar .hangar-nav{transform-origin:50% 50%;transform:perspective(var(--side-depth)) rotateY(var(--side-yaw));filter:drop-shadow(0 4px 4px #070e18b0)}
+#hangar .operator{transform-origin:50% 50%;transform:perspective(var(--side-depth)) rotateY(calc(-1 * var(--side-yaw)))}
+/* Give the mission copy room to wrap without being clipped by its diagonal ends. */
+#hangar .hangar-info{top:auto;bottom:5.2%;height:auto;min-height:13.7%;width:49.5%;padding:1cqh 3.1cqw 1cqh 2.5cqw;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;align-content:center;row-gap:.25cqh}
+#hangar .hangar-info h2{margin:0;line-height:1.1;min-width:0}
+#hangar .hangar-info p{margin:0;line-height:1.22;min-width:0;overflow-wrap:break-word}
+#hangar .info-detail{gap:.7cqh;white-space:nowrap}
+#hangar .bay-caption{top:24.6%;left:32.5%}
+@container (max-height:420px){
+ #hangar .hangar-info{min-height:15%;padding:.7cqh 3cqw .7cqh 2.5cqw;row-gap:.3cqh}
+ #hangar .hangar-info h2{font-size:clamp(12px,3.05cqh,20px)}
+ #hangar .hangar-info p{font-size:clamp(10px,2.15cqh,12px)}
+ #hangar .info-detail{font-size:clamp(8px,1.55cqh,11px);padding-left:.8cqw}
+}
