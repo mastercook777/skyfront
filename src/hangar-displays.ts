@@ -76,7 +76,7 @@ export class HubDisplays{
   });
   this.canvas.dataset.overheadTick=String(tick);
  }
- draw(t:number,reduced=false,mode:HubMode='hangar'){
+ draw(t:number,reduced=false,mode:HubMode='hangar',drill='none'){
   if(mode!==this.mode){this.mode=mode;this.last=-1;this.overheadTick=-1;}this.canvas.dataset.mode=mode;
   const tick=reduced?0:Math.floor(t*15);
   if(tick===this.last)return;this.last=tick;
@@ -91,7 +91,7 @@ export class HubDisplays{
    if(mode!=='hangar'){
     c.fillStyle='#91d3e5';c.font='6px monospace';c.fillText(mode==='operation'?(index?'OBJECTIVE / ORDER':'SECTOR / FRONTLINE'):(index?'SYSTEMS / PRACTICE':'VR / EXERCISE'),7,10);
     if(mode==='operation'&&!index){const mx=(x:number)=>90+x*1.12,mz=(z:number)=>43+z*.67;c.strokeStyle='#508a9c';c.strokeRect(19,18,142,51);for(const x of CHANNELS){c.fillStyle='#245b80';c.fillRect(mx(x)-3,18,6,51);}for(const z of LANES){c.strokeStyle='#6aa5b5';c.beginPath();c.moveTo(25,mz(z));c.lineTo(155,mz(z));c.stroke();c.fillStyle='#b9e5ef';c.fillRect(87,mz(z)-2,6,4);}c.fillStyle='#68cfff';c.fillRect(mx(-HQ_X)-3,39,7,8);c.fillStyle='#ffad71';c.fillRect(mx(HQ_X)-3,39,7,8);c.strokeStyle='#9cdeea';c.strokeRect(24+(time*12)%125,18,2,51);}
-    else{const labels=mode==='operation'?['CAPTURE OUTPOSTS','BREAK ENEMY HQ','5 UNIT SLOTS']:index?['FLIGHT / TRANSFORM','MISSILE / AIRLIFT','FREE PRACTICE']:['FLIGHT PATH','TARGET LOCK','CARGO RELEASE'];labels.forEach((label,i)=>{const y=26+i*17,hot=i===Math.floor(time/3)%3;c.fillStyle=hot?'#b0eaf1':'#6999ac';c.fillRect(8,y-5,4,4);c.font='7px monospace';c.fillText(label,18,y);c.strokeStyle='rgba(101,177,201,.3)';c.beginPath();c.moveTo(8,y+5);c.lineTo(171,y+5);c.stroke();});}
+    else{const labels=mode==='operation'?['CAPTURE OUTPOSTS','BREAK ENEMY HQ','5 UNIT SLOTS']:index?['FLIGHT / TRANSFORM','MISSILE / AIRLIFT','FREE PRACTICE']:['FLIGHT PATH','TARGET LOCK','CARGO RELEASE'];labels.forEach((label,i)=>{const y=26+i*17,hot=mode==='simulator'&&!index?i===['flight','lock','airlift'].indexOf(drill):false;c.fillStyle=hot?'#b0eaf1':'#6999ac';c.fillRect(8,y-5,4,4);c.font='7px monospace';c.fillText(label,18,y);c.strokeStyle='rgba(101,177,201,.3)';c.beginPath();c.moveTo(8,y+5);c.lineTo(171,y+5);c.stroke();});}
     paintScreen(target,this.texture,p);return;
    }
    c.fillStyle='#91d3e5';c.font='5px monospace';c.fillText(index?'FRAME / DIAGNOSTIC BUS':'BAY / SURVEILLANCE',7,9);

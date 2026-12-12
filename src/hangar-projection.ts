@@ -5,7 +5,7 @@ import {HQ_HULL,POST_HULLS,type Outline} from './facility-layout';
 import {defenseWalls,repairSites,repairStructures,woodlandGround} from './warfield-layout';
 import type {HubTurntables} from './hangar-turntable';
 import {blendProjection,targetMix,type HubMode,type ProjectionMix} from './hangar-modes';
-import {HOLO_W as W,HOLO_H as H,FIELD_WINDOW,EMITTER,projectHolo,drillSample,type P} from './hangar-projection-layout';
+import {HOLO_W as W,HOLO_H as H,FIELD_WINDOW,EMITTER,projectHolo,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,type P} from './hangar-projection-layout';
 type V=[number,number,number];
 const CYAN='#7edee6',BLUE='#74d5ff',ORANGE='#ffb276',WHITE='#ddf8fc';
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
@@ -187,26 +187,26 @@ class Relief{
   for(let j=-2;j<=2;j++)this.line([j*12,4,0],[j*12,39,0],'rgba(121,199,220,.17)',1);
   for(let j=0;j<4;j++)this.line([-26,6+j*10,0],[26,6+j*10,0],'rgba(121,199,220,.17)',1);
   if(d.kind==='flight'){
-   const points:P[]=[];for(let i=0;i<=48;i++){const q=i/48;points.push(projectHolo(-46+90*q,8-22*Math.sin(q*Math.PI),14+8*Math.sin(q*Math.PI)));}
+   const points:P[]=[];for(let i=0;i<=48;i++){const q=i/48;points.push(flightDemoPoint(q));}
    c.setLineDash([6,7]);this.path(points,'#80cbdc',undefined,1.7);c.setLineDash([]);
-   for(let i=0;i<4;i++){const q=.17+i*.21,at=projectHolo(-46+90*q,8-22*Math.sin(q*Math.PI),14+8*Math.sin(q*Math.PI)),r=19+i*2;const pass=u>q;
+   for(let i=0;i<4;i++){const q=.17+i*.21,at=flightDemoPoint(q),r=19+i*2;const pass=u>q;
     c.beginPath();c.ellipse(at[0],at[1],r*.62,r,-.20,0,Math.PI*2);c.strokeStyle=pass?'rgba(109,228,191,.72)':'rgba(147,217,240,.44)';c.lineWidth=2;c.stroke();
    }
-   const q=.09+.82*smooth(u),p=projectHolo(-46+90*q,8-22*Math.sin(q*Math.PI),14+8*Math.sin(q*Math.PI));
-   const tail:P[]=[];for(let i=0;i<=14;i++){const v=Math.max(0,q-i*.011);tail.push(projectHolo(-46+90*v,8-22*Math.sin(v*Math.PI),14+8*Math.sin(v*Math.PI)));}this.path(tail,'rgba(151,239,255,.72)',undefined,3);
-   this.modelAt(models,0,.62+.25*Math.sin(u*Math.PI),p[0],p[1],98,t);this.text('FLIGHT PATH',535,563,16,WHITE);
+   const q=.09+.82*smooth(u),p=flightDemoPoint(q);
+   const tail:P[]=[];for(let i=0;i<=14;i++){const v=Math.max(0,q-i*.011);tail.push(flightDemoPoint(v));}this.path(tail,'rgba(151,239,255,.72)',undefined,3);
+   this.modelAt(models,0,.62+.25*Math.sin(u*Math.PI),p[0],p[1],FLIGHT_MODEL_RADIUS,t);this.text('FLIGHT PATH',535,563,16,WHITE);
   }else if(d.kind==='lock'){
-   const p=projectHolo(-28,13,20);this.modelAt(models,0,.65,p[0],p[1],117,t);
+   const p=projectHolo(-28,15,10);this.modelAt(models,0,.65,p[0],p[1],100,t);
    const targets=[[28,-16,10],[45,3,15],[26,23,7]] as const;
    targets.forEach(([x,z,h],i)=>{const lock=smooth((u-.08-i*.10)*4);this.target(x,z,h,lock);
     if(u>.56+i*.065){const v=clamp((u-.56-i*.065)*3.3),b=projectHolo(x,z,h),pts:P[]=[];for(let j=0;j<=18;j++){const q=Math.max(0,v-j*.034);pts.push([p[0]+(b[0]-p[0])*q,p[1]+(b[1]-p[1])*q-Math.sin(q*Math.PI)*36]);}this.path(pts,'rgba(159,236,255,.83)',undefined,2);const k=pts[0];this.bloom(k[0],k[1],9,9,'#d7faff',.58);if(v>.96)this.bloom(b[0],b[1],22,20,'#ffcc94',.42*(1-u));}
    });
    this.text(u<.56?'ACQUIRE TARGETS':'SALVO PREVIEW',535,563,16,WHITE);
   }else{
-   const land=projectHolo(11,14,0),p=projectHolo(-17+28*smooth(u),5+9*smooth(u),22-14*smooth(u));
+   const land=projectHolo(11,14,0),p=projectHolo(-17+28*smooth(u),12+4*smooth(u),12-5*smooth(u));
    const form=smooth((u-.50)*9);
-   if(form<.99){c.save();c.globalAlpha*=1-form;this.modelAt(models,0,.6,p[0],p[1],104,t);c.restore();}
-   if(form>.01){c.save();c.globalAlpha*=form;this.modelAt(models,1,.25+Math.sin(t*.6)*.18,land[0],land[1]-83,113,t);c.restore();}
+   if(form<.99){c.save();c.globalAlpha*=1-form;this.modelAt(models,0,.6,p[0],p[1],88,t);c.restore();}
+   if(form>.01){c.save();c.globalAlpha*=form;this.modelAt(models,1,.25+Math.sin(t*.6)*.18,land[0],land[1]-57,100,t);c.restore();}
    this.ring(11,14,9,.1,'#b9edff',2);
    for(let i=0;i<3;i++){const q=clamp((u-.28-i*.09)*2.9),x=8+(i-1)*8,z=15+i*3,h=(1-q)*18;if(q>0){this.box(x,z,3.4,4.6,2.3,'#91e5d9',h);if(q<1)this.line([x,z,h+2.5],[x,z,h+8],'rgba(168,233,245,.65)',1.3);}}
    this.path([[land[0]-28,land[1]+11],[land[0]+28,land[1]+11]],'#b7f4ef',undefined,2);this.text(u<.5?'CARGO RELEASE':'GROUND FORM',535,563,16,WHITE);
@@ -227,9 +227,10 @@ export class HubProjection{
   if(mode!==this.mode){this.from=this.sample(now,reduced);this.mode=mode;this.since=now;this.lastTick=-1;}
   this.draw(now,reduced);
  }
+ get drill(){return this.canvas.dataset.drill??'none';}
  sample(now:number,reduced:boolean){return blendProjection(this.from,this.mode,now-this.since,reduced);}
  draw(now:number,reduced:boolean){
-  const m=this.sample(now,reduced),c=this.c,t=reduced?0:Math.max(0,(now-this.since)/1000);
+  const m=this.sample(now,reduced),c=this.c,t=reduced?2.8:Math.max(0,(now-this.since)/1000);
   this.shade.style.opacity=String(m.glass);
   this.root.style.setProperty('--projection-light',String(Math.max(m.operation,m.simulator)));
   this.root.dataset.glass=m.glass>.995?'dark':m.glass<.005?'clear':'transition';

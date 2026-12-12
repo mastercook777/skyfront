@@ -35,7 +35,7 @@ const operatorCanvas=$('operator-live') as HTMLCanvasElement;
 const operatorCast=new TitleCast(operatorCanvas,1,import.meta.env.BASE_URL);
 let operatorReady=false,uiTime=0;
 void operatorCast.prepare().then(()=>{operatorReady=true;operatorCast.draw(TITLE_ANCHOR+uiTime,reduce.matches);app.dataset.operatorLive='ready';}).catch(()=>{app.dataset.operatorLive='static';});
-function drawInterface(t:number){uiTime=t;projection.draw(performance.now(),reduce.matches);if(app.dataset.room==='painted-p10')displays.draw(t,reduce.matches,app.dataset.view as HubMode);if(operatorReady)operatorCast.draw(TITLE_ANCHOR+t,reduce.matches);}
+function drawInterface(t:number){uiTime=t;projection.draw(performance.now(),reduce.matches);if(app.dataset.room==='painted-p10')displays.draw(t,reduce.matches,app.dataset.view as HubMode,projection.drill);if(operatorReady)operatorCast.draw(TITLE_ANCHOR+t,reduce.matches);}
 async function loadPaintedRoom(){
  // Producer accepted the P10 composition. Keep the prior vector room as an explicit comparison.
  if(new URLSearchParams(location.search).get('room')==='p9')return;

@@ -13,3 +13,9 @@ export function drillSample(time:number){
  const t=((time%18)+18)%18,index=Math.min(2,Math.floor(t/6)),u=(t-index*6)/6;
  return {index,kind:(['flight','lock','airlift'] as const)[index],u,fade:Math.min(1,u*12,(1-u)*12)};
 }
+
+// Keep the entire projected fighter inside the demonstration field, including
+// its silhouette radius. Avoid the title and phase strip above y=306.
+export const DRILL_SAFE={left:500,right:1220,top:307,bottom:554} as const;
+export function flightDemoPoint(u:number):P{return projectHolo(-39+78*u,13+8*Math.sin(u*Math.PI),6+6*Math.sin(u*Math.PI));}
+export const FLIGHT_MODEL_RADIUS=90;

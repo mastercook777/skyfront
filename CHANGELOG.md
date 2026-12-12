@@ -1,3 +1,6 @@
+## v0.5.109 — P16 projection composition follow-through
+- Keep the complete moving training silhouette below the phase strip, use a representative frozen reduced-motion pose, and synchronize the VR console cue with the actual demonstration phase.
+
 ## v0.5.108 — P16 optical production pass
 - Recompose projected field inside the window, remove sill text overlap, add registered emitter and local spill. Tactical relief uses actual road network, facility outlines, bridges, repair and woodland data with animated preview formations. Distinct circular VR stage cycles flight gates, target acquisition/salvo and cargo release/ground-form preview. Larger mesh-derived spectral silhouettes, contextual consoles, refined optical ID; retain transitions, routes, P14 crew and locked game/OP. Add layout/drill and browser regressions.
 
