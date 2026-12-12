@@ -78,8 +78,9 @@ jobs:
           import { resolve } from 'node:path';
           const suffix='heimdall-assistant/skyfront/-/git/raw/assets-'+process.env.GITHUB_SHA;
           const nativeBases=['https://cnb.cool/'+suffix,'https://api.cnb.cool/'+suffix];
-          const diagnosticBases=[...nativeBases,'https://cdn.jsdmirror.com/cnb/'+suffix];
-          const samples=['op/sortie/fortress-bow.webp','op/title/pilot-motion-p3.10.json','op/audio/beyond-the-skyfront-take1.mp3'];
+          const jsdBases=['https://cdn.jsdmirror.com','https://cdn.jsdmirror.cn'].map(host=>host+'/cnb/heimdall-assistant/skyfront@assets-'+process.env.GITHUB_SHA);
+          const diagnosticBases=[...nativeBases,...jsdBases,'https://cdn.jsdmirror.com/cnb/'+suffix];
+          const samples=['version.json','op/sortie/fortress-bow.webp','op/title/pilot-motion-p3.10.json','op/audio/beyond-the-skyfront-take1.mp3'];
           const results=[];
           for(const engine of [chromium,webkit]){
             const probeBrowser=await engine.launch({headless:true});
@@ -98,6 +99,13 @@ jobs:
             }finally{await probeBrowser.close();}
           }
           console.log('CNB_ENDPOINT_RESULTS '+JSON.stringify(results));
+          console.log('JSD_RECOMMENDED_RESULTS '+JSON.stringify(results.map(r=>({engine:r.engine,checks:r.checks.filter(c=>jsdBases.includes(c.base))}))));
+          // No production enablement from this test alone. Probe branch alias only for diagnosis; never consume mutable runtime in clients.
+          for(const host of ['https://cdn.jsdmirror.com','https://cdn.jsdmirror.cn']){
+            for(const path of ['/cnb/cnb/feedback@main/.cnb.yml','/cnb/heimdall-assistant/skyfront@runtime/version.json']){
+              try{const response=await fetch(host+path,{signal:AbortSignal.timeout(10000)});console.log('JSD_CONTROL '+host+path+' status='+response.status+' cors='+response.headers.get('access-control-allow-origin')+' mime='+response.headers.get('content-type'));}catch(e){console.log('JSD_CONTROL '+host+path+' '+e);}
+            }
+          }
           const nativePassed=results.every(r=>r.checks.some(c=>nativeBases.includes(c.base)&&c.passed));
           const browser=await chromium.launch({headless:true});
           try{
