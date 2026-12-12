@@ -2,7 +2,7 @@ name: Command Hub review
 on:
   push:
     branches: [main]
-    paths: ['hangar.html','src/hangar.ts','src/hangar.css','e2e/hangar.spec.ts','.github/workflows/hangar-review.yml']
+    paths: ['hangar.html','src/hangar*.ts','src/hangar.css','art/hub/**','scripts/build-hub-art.mjs','e2e/hangar.spec.ts','.github/workflows/hangar-review.yml']
   workflow_dispatch:
 permissions:
   contents: read

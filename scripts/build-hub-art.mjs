@@ -1,0 +1,11 @@
+import sharp from 'sharp';
+import {readFile,mkdir} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+const source='art/hub/candidates/service-bay-p3.png',out='public/hub';
+const bytes=await readFile(source);
+const digest=createHash('sha256').update(bytes).digest('hex');
+if(digest!=='fca3e4cb3eeb3110162423a0d29ff214874281ac6d3ce963b656d038cfcc2a83')throw Error('Unexpected P3 painted bay master');
+const {width,height}=await sharp(bytes).metadata();
+if(width!==1672||height!==941)throw Error('Unexpected P3 painted bay framing');
+await mkdir(out,{recursive:true});await sharp(bytes).webp({quality:91}).toFile(out+'/service-bay-p3.webp');
+console.log('Command Hub P3: registered 1672×941 painted candidate, original hash verified');

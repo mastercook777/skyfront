@@ -1,3 +1,6 @@
+## v0.5.91 — P3 painted bay and dynamic crew
+- True 45° fixed elevated camera with cover-registered painted maintenance-bay candidate, real Vanguard and ground shadow catcher, independent articulated ground crews and service cart. Limit frame rate and backing resolution; pause hidden/reduced-motion. Preserve OP/title, UI and battle routes. Add source hash, art decode, camera and motion checks.
+
 ## v0.5.90 — Command Hub layout corrections
 - Fix rotated portrait surface origin and shared C-Lite SVG sizing that clipped nav labels. Add viewport/label bounds browser checks; retain P2 observation scene.
 
