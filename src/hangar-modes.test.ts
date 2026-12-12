@@ -28,7 +28,7 @@ describe('P24 electrochromic appearance',()=>{
  it('eases optical density ahead of holograms, keeping settled states and continuous reversal',()=>{
   expect(glassAppearance(0)).toEqual({shade:0,reflection:1});
   expect(glassAppearance(1).shade).toBe(1);expect(glassAppearance(1).reflection).toBeCloseTo(.22);
-  const middle=glassAppearance(.5);expect(middle.shade).toBeGreaterThan(.5);expect(middle.shade).toBeLessThan(.7);
+  const middle=glassAppearance(.5);expect(middle.shade).toBeGreaterThan(.5);expect(middle.shade).toBeLessThan(.72);expect(middle.shade).toBeGreaterThan(.65);
   let last=glassAppearance(0);for(let i=1;i<=100;i++){const p=glassAppearance(i/100);expect(p.shade).toBeGreaterThan(last.shade);expect(p.reflection).toBeLessThan(last.reflection);last=p;}
  });
 });

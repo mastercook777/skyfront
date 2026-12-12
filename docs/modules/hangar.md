@@ -1,4 +1,4 @@
-# Carrier Command Hub — P24 observation glass finish
+# Carrier Command Hub — P25 interface finish
 Producer rejected P18 map composition as visually unchanged; accepted the left antenna ID. On 2026-12-12 producer approved the screenshot-derived concept: large player-facing horizontal relief, coherent near edge, physical projector and visible widening light fan. Rebuild optics from that composition, not incremental P18 placement. Keep persistent bridge, P10 C room/P5 bay, 45° Vanguard, inward menu/Operator, calibrated displays, P14 crew/cart, P16 content, P17 lighting and P18 antenna ID. Keep ?room=p9 and ?bay=p3 fallbacks. No gameplay, opening or title changes.
 
 ## Visual and engineering contract
@@ -15,3 +15,6 @@ Producer accepts P20 light treatment and confirmed player-facing map; do not rot
 
 ## P24 final glass pass
 Producer accepts P23 projector (improved, not perfect), P21 ID and prior Hub art. Lock camera, maps, hardware, UI, Operator, bay and cabin lights. Only observation glass: build one static source-alpha aperture coating from actual opaque frame and warm lamp distance fields, with cool grazing-edge sheen and restrained warm spill, center nearly transparent. No moving streaks, scratches, white bars or added WebGL. Fade reflection continuously with the existing glass mix; electrochromic optical density leads the fade slightly, endpoints, timing and projection/ID sequence unchanged. Source-mask extraction failure keeps neutral fallback; existing JSD recovery remains. Check cached pixels, alpha limits, all mode transitions, reduced motion and actual screenshots. Producer phone acceptance required before final visual lock.
+
+## P25 production edge pass
+Producer reports P24 glass change too subtle and small UI overflow/finish defects. Preserve accepted P23 projector, P21 ID, scene and side-plane composition. Correct duplicate action ornaments and bevel-alignment defects in existing P10 SVGs; make live content fit the inner bevel instead of clipping it with legacy outer polygons. Shared icon/text grid, distinct hover/selected states, inset brief copy, aligned comms rails and compact header safe areas. Strengthen aperture-bound grazing reflection and offset warm lamp reflections (not moving streaks); center remains clear and glass cache/timing preserved. Review all three modes at desktop, mobile and compact landscape using screenshot and content-range geometry regressions. No new image assets or gameplay changes. Producer visual approval remains the final gate.

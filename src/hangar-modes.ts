@@ -22,5 +22,5 @@ export const hubBrief={
 // light recedes smoothly as the pane switches into projection mode.
 export function glassAppearance(mix:number){
  const g=clamp(mix);
- return {shade:1-Math.pow(1-g,1.35),reflection:1-.78*g};
+ return {shade:1-Math.pow(1-g,1.6),reflection:1-.78*g};
 }

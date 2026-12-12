@@ -298,3 +298,78 @@
 /* P24 cached aperture coating behind the painted frame; driven by the
    same continuous electrochromic mix as the tactical transition. */
 #hangar #hub-glass{opacity:var(--glass-reflection-opacity,1)}
+
+
+/* P25: fit live contents to the actual P10 SVG INNER bevels, not the old
+   P8 CSS silhouette. The SVG owns the silhouette and decorative marks;
+   transparent corner hit areas remain usable. Preserve P11 side-plane yaw. */
+#hangar[data-room=painted-p10] .hangar-button,
+#hangar[data-room=painted-p10] .sortie-button{
+ clip-path:none;display:grid;grid-template-columns:auto minmax(0,1fr);
+ align-items:center;align-content:center;overflow:visible;min-height:0;
+ text-shadow:0 1px 2px #06111a;box-sizing:border-box;
+}
+#hangar[data-room=painted-p10] .hangar-button{
+ padding:0 13% 0 10%;gap:clamp(4px,.8cqw,12px);
+ font-size:clamp(11px,min(3.1cqh,1.85cqw),24px);line-height:1.12;font-weight:800;
+}
+#hangar[data-room=painted-p10] .hangar-button svg{
+ width:clamp(16px,min(4.35cqh,2.6cqw),38px);height:clamp(16px,min(4.35cqh,2.6cqw),38px);
+ stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;
+}
+#hangar[data-room=painted-p10] .hangar-button>span,
+#hangar[data-room=painted-p10] .sortie-button>div{min-width:0;display:grid;align-content:center;gap:clamp(2px,.55cqh,5px)}
+#hangar[data-room=painted-p10] .hangar-button small,
+#hangar[data-room=painted-p10] .sortie-button small{margin:0;line-height:1.15;font-size:clamp(9px,min(1.8cqh,1.4cqw),14px);letter-spacing:.01em}
+#hangar[data-room=painted-p10] .hangar-button:not(.active):hover:before{background:transparent url('/hub/p10-normal.svg') center/100% 100% no-repeat;filter:brightness(1.13)}
+#hangar[data-room=painted-p10] .hangar-button.active{filter:drop-shadow(0 0 2px #73d4f17a)}
+#hangar[data-room=painted-p10] .hangar-button.active svg{stroke:#d1f3ff}
+#hangar[data-room=painted-p10] .sortie-button{
+ padding:0 13% 0 13%;gap:clamp(5px,.9cqw,14px);
+ font-size:clamp(18px,min(4.6cqh,3.5cqw),40px);line-height:1.08;white-space:nowrap;
+}
+#hangar[data-room=painted-p10] .sortie-icon{width:clamp(16px,min(4.3cqh,3cqw),35px);height:auto}
+#hangar[data-room=painted-p10] .sortie-button b{display:none}
+#hangar[data-room=painted-p10][data-view=simulator] .sortie-button{font-size:clamp(17px,min(3.9cqh,3cqw),35px)}
+#hangar[data-room=painted-p10][data-view=simulator] .sortie-button:before{filter:hue-rotate(155deg) saturate(.70)}
+#hangar[data-room=painted-p10][data-view=simulator] .sortie-button,
+#hangar[data-room=painted-p10][data-view=simulator] .sortie-button small,
+#hangar[data-room=painted-p10][data-view=simulator] .sortie-icon{color:#d6edf6}
+/* All brief text fits the sloped inner field, including italic overhang. */
+#hangar[data-room=painted-p10] .hangar-info{
+ clip-path:none;padding-inline:3.1cqw 3.9cqw;column-gap:1.2cqw;
+}
+#hangar[data-room=painted-p10] .section-mark{line-height:1.15;letter-spacing:.105em}
+#hangar[data-room=painted-p10] .hangar-info h2{line-height:1.13;letter-spacing:.012em}
+#hangar[data-room=painted-p10] .hangar-info p{line-height:1.22}
+#hangar[data-room=painted-p10] .info-detail{gap:.45cqh;padding-left:.9cqw;line-height:1.18}
+/* The comms chrome and image use the same inner frame registration. */
+#hangar[data-room=painted-p10] .operator{
+ clip-path:none;padding:1.75cqh 1.2cqw 1.25cqh 1.35cqw;
+}
+#hangar[data-room=painted-p10] .op-header,#hangar[data-room=painted-p10] .op-label{
+ flex:none;padding:0 .16cqw;gap:clamp(3px,.45cqw,7px);line-height:1.12;
+}
+#hangar[data-room=painted-p10] .op-header{height:clamp(15px,3.6cqh,28px);font-size:clamp(8px,min(1.65cqh,1.12cqw),12px);letter-spacing:.035em}
+#hangar[data-room=painted-p10] .op-label{height:clamp(17px,4.25cqh,31px);font-size:clamp(8px,min(1.85cqh,1.32cqw),15px);letter-spacing:.055em}
+#hangar[data-room=painted-p10] .op-label span{align-items:center;gap:clamp(3px,.5cqw,7px);white-space:nowrap}
+#hangar[data-room=painted-p10] .op-channel i,#hangar[data-room=painted-p10] .op-label i{flex:none;width:clamp(4px,.65cqh,6px);height:clamp(4px,.65cqh,6px)}
+#hangar[data-room=painted-p10] .op-speaker{flex:none;width:1.65cqw;max-width:24px;height:1.6cqh}
+#hangar[data-room=painted-p10] .op-art{min-height:0;border-width:1px}
+#hangar .hangar-head .back{flex:none;line-height:1.1;padding-inline:clamp(7px,1cqw,15px)}
+#hangar .location{padding-inline-end:2.1cqw;min-width:0}
+#hangar .location strong{font-size:clamp(16px,min(3.6cqh,2.8cqw),32px);line-height:1.12}
+#hangar .system{line-height:1.15;gap:.55cqw;letter-spacing:.08em;padding-inline:.9cqw;flex:none}
+#hangar .system i{flex:none;width:clamp(5px,.85cqh,7px);height:clamp(5px,.85cqh,7px)}
+#hangar .system small{flex:none;letter-spacing:.015em}
+#hangar .frame-marker .marker-id,#hangar .marker-class,#hangar .marker-loadout{line-height:1.2}
+@container (max-width:700px){
+ #hangar[data-room=painted-p10] .hangar-button{gap:4px;font-size:11px}
+ #hangar[data-room=painted-p10] .hangar-button small{font-size:8px}
+ #hangar[data-room=painted-p10] .sortie-button{gap:5px;font-size:18px}
+ #hangar[data-room=painted-p10] .sortie-button small{font-size:8px}
+ #hangar[data-room=painted-p10] .hangar-info{column-gap:.8cqw;padding-inline:3.1cqw 3.9cqw}
+ #hangar[data-room=painted-p10] .op-header,#hangar[data-room=painted-p10] .op-label{font-size:8px;letter-spacing:0}
+ #hangar[data-room=painted-p10] .op-channel{gap:3px}
+ #hangar .system{font-size:8px;letter-spacing:.035em}
+}

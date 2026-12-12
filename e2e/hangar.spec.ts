@@ -183,15 +183,58 @@ test('P21 optical acquisition follows the visible bay and restarts only on retur
 
 test('P24 glass coating is aperture-bound, clear at center, cached and follows electrochromic state',async({page},info)=>{
  await page.goto('/hangar.html');const hub=page.locator('#hangar'),glass=page.locator('#hub-glass'),shade=page.locator('#hub-window-tint');
- await expect(hub).toHaveAttribute('data-ready','true');await expect(glass).toHaveAttribute('data-glass-fit','source-aperture-p24');
+ await expect(hub).toHaveAttribute('data-ready','true');await expect(glass).toHaveAttribute('data-glass-fit','source-aperture-p25');
  expect(Number(await glass.getAttribute('data-reflection-pixels'))).toBeGreaterThan(1000);
  const sample=()=>glass.evaluate((e:HTMLCanvasElement)=>{const c=e.getContext('2d')!,d=c.getImageData(0,0,e.width,e.height).data;let max=0,sum=0,hash=0;for(let i=3;i<d.length;i+=4){max=Math.max(max,d[i]);sum+=d[i];hash=(Math.imul(hash,31)+d[i])|0;}const p=(x:number,y:number)=>c.getImageData(Math.floor(x*e.width/1672),Math.floor(y*e.height/941),1,1).data[3];return{max,sum,hash,center:p(846,410),frame:p(846,30)};});
- const before=await sample();expect(before.max).toBeLessThanOrEqual(49);expect(before.center).toBeLessThanOrEqual(8);expect(before.frame).toBe(0);
+ const before=await sample();expect(before.max).toBeGreaterThan(35);expect(before.max).toBeLessThanOrEqual(82);expect(before.center).toBeLessThanOrEqual(8);expect(before.frame).toBe(0);
  await expect(glass).toHaveCSS('opacity','1');await expect(shade).toHaveCSS('opacity','0');
- await page.screenshot({path:'test-results/hub-p24-clear-'+info.project.name+'.png'});
+ await page.screenshot({path:'test-results/hub-p25-clear-'+info.project.name+'.png'});
  await page.locator('#mission').click();await expect(hub).toHaveAttribute('data-glass','dark');await expect(shade).toHaveCSS('opacity','1');await expect(glass).toHaveCSS('opacity','0.22');expect(await sample()).toEqual(before);
- await page.screenshot({path:'test-results/hub-p24-dark-'+info.project.name+'.png'});
+ await page.screenshot({path:'test-results/hub-p25-dark-'+info.project.name+'.png'});
  await page.locator('#training').click();await expect(hub).toHaveAttribute('data-glass','dark');expect(await sample()).toEqual(before);
  await page.locator('#unit').click();await expect(hub).toHaveAttribute('data-glass','clear');await expect(glass).toHaveCSS('opacity','1');await expect(shade).toHaveCSS('opacity','0');expect(await sample()).toEqual(before);
  await page.emulateMedia({reducedMotion:'reduce'});await page.locator('#mission').click();await expect(shade).toHaveCSS('opacity','1');await page.locator('#unit').click();await expect(shade).toHaveCSS('opacity','0');
+});
+
+
+test('P25 live UI content fits the actual inner bevels in all modes and compact layouts',async({page},info)=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/hangar.html');const hub=page.locator('#hangar');
+ await expect(hub).toHaveAttribute('data-ready','true');await expect(hub).toHaveAttribute('data-room','painted-p10');
+ const sizes=info.project.name==='mobile'?[[844,390],[640,390]]:[[1280,720],[1024,576]];
+ for(const [width,height] of sizes){
+  await page.setViewportSize({width,height});
+  for(const mode of ['unit','mission','training']){
+   await page.locator('#'+mode).click();
+   const overflow=await hub.evaluate(root=>{
+    const nav=root.querySelector('.hangar-nav') as HTMLElement,op=root.querySelector('.operator') as HTMLElement;
+    // Inspect unprojected content coordinates, then restore both real UI planes.
+    const old=[nav.style.transform,op.style.transform];nav.style.transform='none';op.style.transform='none';
+    const errors:string[]=[];
+    try{
+     const textRects=(el:Element)=>{const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const rects:DOMRect[]=[];let n:Node|null;while((n=walk.nextNode())){if(!n.textContent?.trim())continue;const range=document.createRange();range.selectNodeContents(n);rects.push(...Array.from(range.getClientRects()));}return rects;};
+     const check=(selector:string,child:string,margin:number[])=>{
+      for(const el of root.querySelectorAll(selector)){
+       const b=el.getBoundingClientRect(),[l,t,r,bot]=margin;
+       for(const n of el.querySelectorAll(child)){
+        const rects=n.tagName.toLowerCase()==='svg'?[n.getBoundingClientRect()]:textRects(n);
+        for(const a of rects)if(a.left<b.left+b.width*l-2||a.right>b.right-b.width*r+2||a.top<b.top+b.height*t-2||a.bottom>b.bottom-b.height*bot+2)errors.push(selector+': '+(n.textContent||n.tagName).trim());
+       }
+      }
+     };
+     check('.hangar-button','svg,span',[.075,.09,.085,.09]);
+     check('.sortie-button','svg,#hub-action,#hub-action-sub',[.11,.08,.10,.08]);
+     check('.hangar-info','#info-kicker,#info-title,#info-copy,#info-detail',[.047,.04,.062,.04]);
+     check('.operator','.op-header,.op-label',[.06,.025,.045,.025]);
+     const loc=root.querySelector('.location')!.getBoundingClientRect(),sys=root.querySelector('.system')!.getBoundingClientRect(),back=root.querySelector('.back')!.getBoundingClientRect();
+     if(back.right>loc.left||loc.right>sys.left)errors.push('header overlap');
+     for(const b of [loc,sys,back])if(b.left<-1||b.right>root.getBoundingClientRect().right+1)errors.push('header outside viewport');
+     const footer=root.querySelector('.hangar-foot')!.getBoundingClientRect(),brief=root.querySelector('.hangar-info')!.getBoundingClientRect();if(footer.right>brief.left)errors.push('footer overlap');
+     return errors;
+    }finally{nav.style.transform=old[0];op.style.transform=old[1];}
+   });
+   expect(overflow,mode+' '+width+'x'+height).toEqual([]);
+   await expectBriefFits(page);
+   await page.screenshot({path:'test-results/hub-p25-'+mode+'-'+width+'-'+info.project.name+'.png'});
+  }
+ }
 });

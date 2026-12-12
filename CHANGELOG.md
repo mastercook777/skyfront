@@ -1,3 +1,6 @@
+## v0.5.125 — P25 Command Hub interface finish
+- Fit all live labels and icons to the actual SVG bevels, correct cut and duplicate ornament details, align briefing/comms/header rails and compact sizing. Strengthen cached source-aperture glass and lamp reflections while preserving the clear center, optics, scene and mode timing. Add multi-size, all-mode geometry and screenshot regressions.
+
 ## v0.5.124 — P24 observation glass finish
 - Lock accepted Hub geometry and optics. Cache source-aperture glass coating with restrained cool edge and warm lamp reflection, clear center and continuously eased electrochromic transition. Remove per-frame glass redraw; extend glass and browser regression checks.
 

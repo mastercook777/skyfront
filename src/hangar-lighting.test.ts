@@ -20,7 +20,7 @@ describe('P24 source-registered glass coating',()=>{
   const center=glassCoating(100,120,0),rim=glassCoating(3,100,0),warm=glassCoating(3,5,0);
   expect(center[3]).toBeLessThanOrEqual(6);expect(rim[3]).toBeGreaterThan(center[3]*2);
   expect(warm[0]).toBeGreaterThan(rim[0]);expect(warm[2]).toBeLessThan(rim[2]);
-  expect(warm[3]).toBeLessThanOrEqual(49);expect(glassCoating(0,0,255)[3]).toBe(0);
+  expect(warm[3]).toBeGreaterThan(49);expect(warm[3]).toBeLessThanOrEqual(82);expect(glassCoating(8,38,0,2)[3]).toBeGreaterThan(glassCoating(8,38,0,38)[3]);expect(glassCoating(0,0,255)[3]).toBe(0);
   expect(glassCoating(3,5,128)[3]).toBeLessThan(warm[3]);
  });
 });
