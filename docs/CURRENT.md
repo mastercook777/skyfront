@@ -1,9 +1,8 @@
-# Current handoff — v0.5.120
+# Current handoff — v0.5.121
 Updated 2026-12-12. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
-## Network reliability — N2 confirmed server-side blocker
-v0.5.116 Pages deployed and live verified (run 48993280027); 386 unit tests pass/3 historical failures. CNB snapshot and four byte checks pass; real Chromium/WebKit fail native raw (200, CORS allows docs.cnb.cool only), API (401/CORS), third-party diagnostic (404). No documented CNB self-service cross-origin allowlist. 0.5.117 disables unverified native routes in production, retains explicit CI probe and independent static fallback regression. Hub image recovery, exact hash checking and Command Hub fallback remain. Need provisioned CORS-capable distribution endpoint or CNB provider policy change; no claim of mainland availability. See modules/network.md.
-N3 (run 48995097199): recommended JSDMirror immutable-tag .com/.cn routes passed 16/16 exact byte/CORS tests on Chromium/WebKit; raw-compatible 404/native CORS failures remain. Static escape and Pages passed. Production routes remain isolated; real app blocked-primary integration and mainland device acceptance outstanding. Producer requires zero cost.
+## Network reliability — N4 JSD production integration
+N3 immutable JSD .cn/.com passed 16/16 live SHA-256/CORS browser checks (run 48995097199); native CNB Raw/API blocked, legacy JSD path 404. v0.5.121 enables verified JSD fallback in Pages, exact build hash, staggered alternate, projector recovery and live blocked-primary OP/audio/Hub/deck + corruption/static escape tests. Zero cost, Pages independent, no art/gameplay changes. CI and mainland physical device acceptance pending. Initial HTML/JS/CSS still GitHub-dependent. See modules/network.md.
 
 ## Command Hub — P22 tabletop contact
 P21 Pages and Hub review passed. Producer iPhone screenshot rejects raised projector: its foot floats above the actual horizontal console. P22 removes artificial saddle and seats same hardware at y738 in painted tabletop band y726–750 (lens y682). Ultrawide-only footer clearance prevents unnecessary upward relocation. Keep P21 acquisition, P19 camera/map, P20 optics/labels and all other art. P22 CI and visual acceptance pending. See modules/hangar.md.

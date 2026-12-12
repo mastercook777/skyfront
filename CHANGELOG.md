@@ -1,3 +1,6 @@
+## v0.5.121 — N4 JSDMirror resource recovery
+- Enable verified immutable CNB-backed JSD routes for OP/Hub runtime resources, stagger CDN failover, retain byte integrity and normal primary loading, add projector fallback and live browser regression. No gameplay or art changes.
+
 ## v0.5.120 — P22 physical tabletop contact
 - Correct floating projector by seating it on the actual painted tabletop and removing raised mounting saddle. Align lens and beam; preserve ID animation and approved map/lighting. Reclaim minimal footer clearance only on ultrawide layouts.
 

@@ -2,13 +2,13 @@
 declare const __SKYFRONT_ASSET_HASHES__:Record<string,string>;
 const primaryOrigin=()=>new URL(import.meta.env.BASE_URL,location.href);
 const mirrorRef=import.meta.env.VITE_SKYFRONT_MIRROR_REF as string|undefined;
-// Native CNB CORS is a proven server-side blocker. Enable only in the live probe build until an endpoint is verified.
+// Only the verified JSDMirror immutable-tag routes are enabled. Direct CNB Raw rejects browser CORS.
 const mirrorEnabled=import.meta.env.VITE_SKYFRONT_MIRROR_ENABLED==='1';
 const repo='heimdall-assistant/skyfront';
-export function nativeMirrorCandidates(path:string,ref:string):string[]{
+export function jsdMirrorCandidates(path:string,ref:string):string[]{
  if(!/^[a-f0-9]{40}$/.test(ref)||! /^(op|ui|hub|audio)\/[a-zA-Z0-9._/-]+$/.test(path)||path.split('/').some(p=>p==='..'||p==='.'||!p))return [];
- const suffix=repo+'/-/git/raw/assets-'+ref+'/'+path;
- return ['https://cnb.cool/'+suffix,'https://api.cnb.cool/'+suffix];
+ const suffix='/cnb/'+repo+'@assets-'+ref+'/'+path;
+ return ['https://cdn.jsdmirror.cn'+suffix,'https://cdn.jsdmirror.com'+suffix];
 }
 function assetRoute(url:string){
  if(!mirrorEnabled)return null;
@@ -16,8 +16,8 @@ function assetRoute(url:string){
  if(asset.origin!==base.origin||!asset.pathname.startsWith(base.pathname))return null;
  const path=asset.pathname.slice(base.pathname.length);
  const hash=typeof __SKYFRONT_ASSET_HASHES__==='undefined'?undefined:__SKYFRONT_ASSET_HASHES__[path];
- if(!hash||!mirrorRef)return null;
- const urls=nativeMirrorCandidates(path,mirrorRef);
+ if(!hash||!mirrorRef||!globalThis.crypto?.subtle)return null;
+ const urls=jsdMirrorCandidates(path,mirrorRef);
  return urls.length?{hash,urls}:null;
 }
 export function mirrorAssetUrl(url:string):string|null{return assetRoute(url)?.urls[0]??null;}
@@ -36,9 +36,18 @@ async function getBlob(url:string,ms:number,reload=false,expected?:string,outer?
   return blob;
  }finally{clearTimeout(timer);outer?.removeEventListener('abort',abort);}
 }
+// Prefer one CDN request; start the second only if the first fails or is still slow.
+async function mirrorBlob(route:{hash:string;urls:string[]},ms:number,outer:AbortSignal):Promise<Blob>{
+ const [first,second]=route.urls,controller=new AbortController();
+ const abort=()=>controller.abort();if(outer.aborted)abort();else outer.addEventListener('abort',abort,{once:true});
+ let timer:ReturnType<typeof setTimeout>|undefined;let startSecond:()=>void=()=>{};
+ const alternate=new Promise<Blob>((resolve,reject)=>{let started=false;startSecond=()=>{if(started)return;started=true;if(timer!==undefined)clearTimeout(timer);getBlob(second,ms,false,route.hash,controller.signal).then(resolve,reject);};timer=setTimeout(startSecond,1800);});
+ const preferred=getBlob(first,ms,false,route.hash,controller.signal).catch(e=>{startSecond();throw e;});
+ try{return await Promise.any([preferred,alternate]);}finally{if(timer!==undefined)clearTimeout(timer);controller.abort();outer.removeEventListener('abort',abort);}
+}
 async function retryAsset(url:string,ms:number):Promise<Blob>{
  const route=assetRoute(url),controller=new AbortController();
- try{return await Promise.any([getBlob(url,ms,true,route?.hash,controller.signal),...(route?.urls.map(u=>getBlob(u,ms,false,route.hash,controller.signal))??[])]);}
+ try{return await Promise.any([getBlob(url,ms,true,route?.hash,controller.signal),...(route?[mirrorBlob(route,ms,controller.signal)]:[])]);}
  finally{controller.abort();}
 }
 export async function fetchAssetBlob(url:string,ms=6500):Promise<Blob>{
@@ -59,6 +68,6 @@ export async function fetchOpeningAudio(url:string):Promise<Blob>{
  const route=assetRoute(url);if(!route){try{return await getBlob(url,22000);}catch{return getBlob(url,20000,true);}}
  const controller=new AbortController();let timer:ReturnType<typeof setTimeout>|undefined;
  const primary=getBlob(url,22000,false,undefined,controller.signal).catch(()=>getBlob(url,20000,true,route.hash,controller.signal));
- const mirror=new Promise<Blob>((resolve,reject)=>{timer=setTimeout(()=>Promise.any(route.urls.map(u=>getBlob(u,20000,false,route.hash,controller.signal))).then(resolve,reject),2500);});
+ const mirror=new Promise<Blob>((resolve,reject)=>{timer=setTimeout(()=>mirrorBlob(route,20000,controller.signal).then(resolve,reject),2500);});
  try{return await Promise.any([primary,mirror]);}finally{if(timer!==undefined)clearTimeout(timer);controller.abort();}
 }

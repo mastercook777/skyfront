@@ -1,3 +1,4 @@
+import {decodeAssetImage} from './asset-network';
 import {CHANNELS,LANES,HQ_X,sectors,FIELD_X,FIELD_Z} from './map';
 import {citySites,structureHeight} from './city-layout';
 import {roads} from './road-network';

@@ -20,6 +20,7 @@ jobs:
       - run: npm run build
         env:
           VITE_SKYFRONT_MIRROR_REF: ${{ github.sha }}
+          VITE_SKYFRONT_MIRROR_ENABLED: '1'
       - run: npm test
         continue-on-error: true
       - uses: actions/upload-pages-artifact@v3
