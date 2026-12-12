@@ -76,9 +76,9 @@ if(approvedPaths.length!==8||!approvedPaths[7].includes('1386,471'))throw Error(
 const maskSvg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 263 1408 490">'+approvedPaths.map(d=>'<path d="'+d+'" fill="white" fill-rule="evenodd"/>').join('')+'</svg>';
 await writeFile(titleOut+'/skyfront-r6-wordmark-mask.svg',maskSvg);
 // Verify the mask is actually letter-only, transparent outside and nonempty at phone scale.
-const mask=await sharp(Buffer.from(maskSvg)).resize({width:240}).ensureAlpha().raw().toBuffer({resolveWithObject:true});
-const alphaAt=(x,y)=>mask.data[(Math.floor(y*mask.info.height)*mask.info.width+Math.floor(x*mask.info.width))*4+3];
-if(alphaAt(.81,.17)!==0||alphaAt(.50,.05)!==0||alphaAt(.20,.40)<180)throw Error('R6 letter mask registration failed');
+const wordmarkMask=await sharp(Buffer.from(maskSvg)).resize({width:240}).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+const logoAlphaAt=(x,y)=>wordmarkMask.data[(Math.floor(y*wordmarkMask.info.height)*wordmarkMask.info.width+Math.floor(x*wordmarkMask.info.width))*4+3];
+if(logoAlphaAt(.81,.17)!==0||logoAlphaAt(.50,.05)!==0||logoAlphaAt(.20,.40)<180)throw Error('R6 letter mask registration failed');
 console.log('Sortie: approved R6 unchanged; exact eight-glyph optical mask generated');
 console.log('Sortie: generated isolated Title candidate assets');
 
