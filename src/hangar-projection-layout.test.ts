@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {projectHolo,FIELD_WINDOW,EMITTER,FORCE_LABELS,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,DRILL_SAFE,opticalBeam,opticalPose} from './hangar-projection-layout';
+import {projectHolo,FIELD_WINDOW,EMITTER,PROJECTOR_MOUNT,FORCE_LABELS,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,DRILL_SAFE,opticalBeam,opticalPose} from './hangar-projection-layout';
 import {FIELD_X,FIELD_Z} from './map';
 describe('P19 concept-registered optical field',()=>{
  it('keeps the full battlefield on the central field and above the console',()=>{
@@ -19,8 +19,10 @@ describe('P19 concept-registered optical field',()=>{
   expect(Math.abs(right[1]-left[1])).toBeLessThan(1);
   expect(left[1]-far[1]).toBeGreaterThan(250);
   expect(projectHolo(0,0)[1]).toBe(399);
-  expect(EMITTER.lensY-left[1]).toBeGreaterThan(125);
-  expect(EMITTER.lensY-left[1]).toBeLessThan(145);
+  expect(EMITTER.lensY-left[1]).toBeGreaterThan(105);
+  expect(EMITTER.lensY-left[1]).toBeLessThan(125);
+  expect(EMITTER.lensY-PROJECTOR_MOUNT.lensOffset+PROJECTOR_MOUNT.height).toBeLessThanOrEqual(PROJECTOR_MOUNT.seatY+2);
+  expect(PROJECTOR_MOUNT.seatY).toBeLessThan(710);
   expect(left[1]).toBeGreaterThan(520);expect(left[1]).toBeLessThan(550);
   const b=opticalBeam('operation');
   expect(b.corners).toEqual([projectHolo(-62,-41,-3),projectHolo(62,-41,-3),projectHolo(62,41,-3),projectHolo(-62,41,-3)]);

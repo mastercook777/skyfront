@@ -21,13 +21,20 @@ const plate=$('hangar-plate') as HTMLImageElement;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const projection=new HubProjection($('hub-projection') as HTMLCanvasElement,$('hub-window-tint'),app);
 let fallbackRAF=0;
+ // Start identification only after a live bay frame and clear glass; leaving
+ // Hangar cancels the CSS sequence. Repeated selection/resize cannot replay it.
+ function syncOpticalID(){
+  const visible=app.dataset.ready==='true'&&app.dataset.view==='hangar'&&app.dataset.glass==='clear';
+  const next=visible?(reduce.matches?'steady':'scan'):'waiting';
+  if(app.dataset.opticalId!==next)app.dataset.opticalId=next;
+ }
 function show(next:HubMode){
  app.dataset.view=next;const light=roomLighting[next];app.style.setProperty('--room-brightness',String(light.brightness));app.style.setProperty('--room-saturation',String(light.saturation));
  for(const [id,value] of [['mission','operation'],['unit','hangar'],['training','simulator']] as const){const el=$(id);el.classList.toggle('active',next===value);el.setAttribute('aria-pressed',String(next===value));}
  const b=hubBrief[next];$('info-kicker').textContent=b.kicker;$('info-title').textContent=b.title;$('info-copy').textContent=b.copy;
  $('info-detail').innerHTML='<span>'+b.detail+'</span><strong>'+b.value+'</strong>';$('hub-system').textContent=b.system;
  $('hub-action').textContent=b.action;$('hub-action-sub').textContent=b.sub;($('sortie') as HTMLAnchorElement).setAttribute('href',b.href);
- projection.select(next,performance.now(),reduce.matches);
+ projection.select(next,performance.now(),reduce.matches);syncOpticalID();
  if(app.dataset.ready!=='true'&&!reduce.matches){cancelAnimationFrame(fallbackRAF);const end=performance.now()+650;const step=(t:number)=>{projection.draw(t,false);if(t<end&&app.dataset.ready!=='true'&&!document.hidden)fallbackRAF=requestAnimationFrame(step);};fallbackRAF=requestAnimationFrame(step);}
 }
 $('mission').onclick=()=>show('operation');$('unit').onclick=()=>show('hangar');$('training').onclick=()=>show('simulator');
@@ -37,7 +44,7 @@ const operatorCanvas=$('operator-live') as HTMLCanvasElement;
 const operatorCast=new TitleCast(operatorCanvas,1,import.meta.env.BASE_URL);
 let operatorReady=false,uiTime=0;
 void operatorCast.prepare().then(()=>{operatorReady=true;operatorCast.draw(TITLE_ANCHOR+uiTime,reduce.matches);app.dataset.operatorLive='ready';}).catch(()=>{app.dataset.operatorLive='static';});
-function drawInterface(t:number){uiTime=t;projection.draw(performance.now(),reduce.matches);if(app.dataset.room==='painted-p10')displays.draw(t,reduce.matches,app.dataset.view as HubMode,projection.drill);if(operatorReady)operatorCast.draw(TITLE_ANCHOR+t,reduce.matches);}
+function drawInterface(t:number){uiTime=t;projection.draw(performance.now(),reduce.matches);syncOpticalID();if(app.dataset.room==='painted-p10')displays.draw(t,reduce.matches,app.dataset.view as HubMode,projection.drill);if(operatorReady)operatorCast.draw(TITLE_ANCHOR+t,reduce.matches);}
 async function loadPaintedRoom(){
  // Producer accepted the P10 composition. Keep the prior vector room as an explicit comparison.
  if(new URLSearchParams(location.search).get('room')==='p9')return;
@@ -86,11 +93,11 @@ async function build(){
   if(!nextFrame||now>=nextFrame-1){elapsed+=last?Math.min(.16,(now-last)/1000):0;last=now;nextFrame=nextFrame?Math.max(nextFrame+interval,now+1):now+interval;const pose=bay.update(elapsed);if(frame%5===0){app.dataset.crewPose=pose;app.dataset.crewDuty=bay.scene.userData.crewDuty;}draw();}
   raf=requestAnimationFrame(loop);}
  function start(){if(active&&!document.hidden&&!reduce.matches&&!raf)raf=requestAnimationFrame(loop);}
- app.dataset.crewPose=bay.update(0);resize();app.dataset.ready='true';status.hidden=true;
+ app.dataset.crewPose=bay.update(0);resize();app.dataset.ready='true';status.hidden=true;syncOpticalID();
  window.addEventListener('resize',resize);window.addEventListener('pagehide',pause);window.addEventListener('pageshow',()=>{resize();start();});
  document.addEventListener('visibilitychange',()=>{app.dataset.suspended=String(document.hidden);if(document.hidden)pause();else{resize();start();}});
- reduce.addEventListener('change',()=>{if(reduce.matches){pause();drawInterface(0);}else start();});
- renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;pause();app.dataset.ready='fallback';status.hidden=false;status.textContent='DISPLAY PAUSED · SORTIE AVAILABLE';});
- renderer.domElement.addEventListener('webglcontextrestored',()=>{active=true;resize();app.dataset.ready='true';status.hidden=true;start();});start();
+ reduce.addEventListener('change',()=>{if(reduce.matches){pause();drawInterface(0);}else{syncOpticalID();start();}});
+ renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;pause();app.dataset.ready='fallback';syncOpticalID();status.hidden=false;status.textContent='DISPLAY PAUSED · SORTIE AVAILABLE';});
+ renderer.domElement.addEventListener('webglcontextrestored',()=>{active=true;resize();app.dataset.ready='true';status.hidden=true;syncOpticalID();start();});start();
 }
 void build().catch(e=>{console.error('Hangar display',e);app.dataset.ready='fallback';status.textContent='3D DISPLAY UNAVAILABLE · SORTIE AVAILABLE';});

@@ -153,16 +153,29 @@ test('P18 antenna optical ID and mode-specific source-mask practical lights',asy
 
 test('P19 illustrated console projector and wide tactical optical volume',async({page},info)=>{
  await page.goto('/hangar.html');const hub=page.locator('#hangar'),stage=page.locator('#hub-projection'),hardware=page.locator('#hub-projector');
- await expect(hub).toHaveAttribute('data-ready','true');await expect(hardware).toHaveAttribute('data-registration','console-p19');
+ await expect(hub).toHaveAttribute('data-ready','true');await expect(hardware).toHaveAttribute('data-registration','console-p21');await expect(hardware).toHaveAttribute('data-mount','recessed-console');
  const snap=()=>hardware.evaluate((e:HTMLCanvasElement)=>{const c=e.getContext('2d')!,x=Math.floor(740*e.width/1672),y=Math.floor(635*e.height/941),w=Math.ceil(212*e.width/1672),h=Math.ceil(120*e.height/941),d=c.getImageData(x,y,w,h).data;let count=0,minX=w,minY=h,maxX=0,maxY=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<64)continue;const xx=(i/4)%w,yy=Math.floor(i/4/w);count++;minX=Math.min(minX,xx);maxX=Math.max(maxX,xx);minY=Math.min(minY,yy);maxY=Math.max(maxY,yy);}return{d:Array.from(d),count,bounds:[minX,minY,maxX,maxY]};});
  const before=await snap();expect(before.count).toBeGreaterThan(1500);expect(before.bounds[2]-before.bounds[0]).toBeGreaterThan(85);expect(before.bounds[3]-before.bounds[1]).toBeGreaterThan(35);
  const stable=async()=>{const after=await snap();expect(after.bounds).toEqual(before.bounds);expect(Math.abs(after.count-before.count)).toBeLessThan(12);let total=0,bad=0;for(let i=0;i<before.d.length;i+=4){if(Math.max(before.d[i+3],after.d[i+3])<64)continue;let diff=0;for(let k=0;k<4;k++)diff+=Math.abs(before.d[i+k]-after.d[i+k]);total+=diff;if(diff>16)bad++;}expect(total/Math.max(1,before.count*4)).toBeLessThan(1.5);expect(bad).toBeLessThan(before.count*.01+2);};
  await page.locator('#mission').click();await expect(stage).toHaveAttribute('data-mix','1.000,0.000');await expect(stage).toHaveAttribute('data-optical-stage','console-p19');
  const foreground=await stage.evaluate((e:HTMLCanvasElement)=>{const c=e.getContext('2d')!,d=c.getImageData(0,0,e.width,e.height).data;let count=0;for(let y=0;y<e.height;y++)for(let x=0;x<e.width;x++){const xx=x*1672/e.width,yy=y*941/e.height;if(xx>=425&&xx<=1268&&yy>=480&&yy<=565&&d[(y*e.width+x)*4+3]>100)count++;}return count;});expect(foreground).toBeGreaterThan(2000);
  const wings=await stage.evaluate((e:HTMLCanvasElement)=>{const d=e.getContext('2d')!.getImageData(0,0,e.width,e.height).data;let left=0,right=0;for(let y=0;y<e.height;y++)for(let x=0;x<e.width;x++){const xx=x*1672/e.width,yy=y*941/e.height;if(yy<340||yy>640||d[(y*e.width+x)*4+3]<100)continue;if(xx<490)left++;if(xx>1202)right++;}return {left,right};});expect(wings.left).toBeGreaterThan(100);expect(wings.right).toBeGreaterThan(100);
- const lens=await stage.evaluate((e:HTMLCanvasElement)=>{const c=e.getContext('2d')!,sample=(x:number,y:number)=>{const d=c.getImageData(Math.round(x*e.width/1672),Math.round(y*e.height/941),1,1).data;return d[3];};return {core:sample(846,670),near:sample(846,648),off:sample(710,670),left:sample(800,630),right:sample(892,630)};});
+ const lens=await stage.evaluate((e:HTMLCanvasElement)=>{const c=e.getContext('2d')!,sample=(x:number,y:number)=>{const d=c.getImageData(Math.round(x*e.width/1672),Math.round(y*e.height/941),1,1).data;return d[3];};return {core:sample(846,652),near:sample(846,630),off:sample(710,652),left:sample(800,612),right:sample(892,612)};});
  expect(lens.core).toBeGreaterThan(130);expect(lens.core).toBeGreaterThan(lens.near);expect(lens.off).toBeLessThan(30);expect(lens.left+lens.right).toBeGreaterThan(20);
  await stable();await page.screenshot({path:'test-results/hub-p20-operation-'+info.project.name+'.png'});
  await page.locator('#training').click();await expect(stage).toHaveAttribute('data-mix','0.000,1.000');await stable();await page.screenshot({path:'test-results/hub-p20-simulator-'+info.project.name+'.png'});
  await page.locator('#unit').click();await expect(hub).toHaveAttribute('data-glass','clear');await stable();await page.screenshot({path:'test-results/hub-p20-hangar-'+info.project.name+'.png'});
+});
+
+
+test('P21 optical acquisition follows the visible bay and restarts only on return',async({page},info)=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/hangar.html');const hub=page.locator('#hangar'),marker=page.locator('#frame-marker');
+ await expect(hub).toHaveAttribute('data-ready','true');await expect(hub).toHaveAttribute('data-optical-id','scan');
+ const stages=await marker.evaluate(e=>{const anim=(s:string)=>{const a=e.querySelector(s)!.getAnimations()[0];if(!a||!a.effect)throw Error('missing acquisition animation '+s);return Number(a.effect.getTiming().delay);};return [anim('.marker-target'),anim('.marker-lead path'),anim('.marker-id'),anim('strong'),anim('.marker-loadout')];});
+ expect(stages).toEqual([320,560,820,890,1030]);await expect(marker.locator('.marker-loadout')).toHaveCSS('opacity','1');
+ await page.screenshot({path:'test-results/hub-p21-optical-id-'+info.project.name+'.png'});
+ await page.locator('#unit').click();await expect(hub).toHaveAttribute('data-optical-id','scan');await expect(marker.locator('.marker-loadout')).toHaveCSS('opacity','1');
+ await page.locator('#mission').click();await expect(marker).not.toBeVisible();await expect(hub).toHaveAttribute('data-optical-id','waiting');
+ await page.locator('#unit').click();await expect(hub).toHaveAttribute('data-glass','clear');await expect(hub).toHaveAttribute('data-optical-id','scan');await expect(marker.locator('.marker-loadout')).toHaveCSS('opacity','1');
+ await page.emulateMedia({reducedMotion:'reduce'});await expect(hub).toHaveAttribute('data-optical-id','steady');await expect(marker.locator('.marker-loadout')).toHaveCSS('opacity','1');
 });

@@ -1,3 +1,6 @@
+## v0.5.118 — P21 optical acquisition and projector seating
+- Reveal antenna ID after the live bay and cleared glass, target → leader → staggered text, with cancellation and reduced motion. Recess existing projector into console, slightly smaller/higher with contact mount; keep approved map geometry and P20 light treatment. Extend regression checks.
+
 ## v0.5.117 — N2 confirmed mirror isolation
 - Confirm CNB raw origin policy and API authentication block browser delivery; keep snapshot/diagnostic CI, disable failed native endpoints in production, test startup escape independently. Preserve all other game content and the safe Command Hub escape.
 

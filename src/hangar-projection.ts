@@ -5,7 +5,7 @@ import {HQ_HULL,POST_HULLS,type Outline} from './facility-layout';
 import {defenseWalls,repairSites,repairStructures,woodlandGround} from './warfield-layout';
 import type {HubTurntables} from './hangar-turntable';
 import {blendProjection,targetMix,type HubMode,type ProjectionMix} from './hangar-modes';
-import {HOLO_W as W,HOLO_H as H,FIELD_WINDOW,EMITTER,FORCE_LABELS,projectHolo,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,opticalBeam,type OpticalMode,type P} from './hangar-projection-layout';
+import {HOLO_W as W,HOLO_H as H,FIELD_WINDOW,EMITTER,PROJECTOR_MOUNT,FORCE_LABELS,projectHolo,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,opticalBeam,type OpticalMode,type P} from './hangar-projection-layout';
 type V=[number,number,number];
 const CYAN='#7edee6',BLUE='#74d5ff',ORANGE='#ffb276',WHITE='#ddf8fc';
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
@@ -287,15 +287,22 @@ export class HubProjection{
  private lastTick=-1;private lastMix='';private models:HubTurntables|null=null;
  constructor(private canvas:HTMLCanvasElement,private shade:HTMLElement,private root:HTMLElement){
   canvas.width=1254;canvas.height=706;this.c=canvas.getContext('2d')!;this.art=new Relief(this.c);
-  const hardware=document.getElementById('hub-projector') as HTMLCanvasElement;hardware.width=1254;hardware.height=706;const hc=hardware.getContext('2d',{willReadFrequently:true})!;hc.setTransform(hardware.width/W,0,0,hardware.height/H,0,0);new Relief(hc).housing();hardware.dataset.registration='console-p19-fallback';
+  const hardware=document.getElementById('hub-projector') as HTMLCanvasElement;hardware.width=1254;hardware.height=706;const hc=hardware.getContext('2d',{willReadFrequently:true})!;hc.setTransform(hardware.width/W,0,0,hardware.height/H,0,0);new Relief(hc).housing();hardware.dataset.registration='console-p21-fallback';
   const device=new Image();device.onload=()=>{hc.clearRect(0,0,W,H);const {x,y,lensY}=EMITTER;
    // Soft ambient occlusion and a tight contact shadow seat the housing
    // against the console; preserve the original independent illustration.
    const contact=(yy:number,rx:number,ry:number,alpha:number)=>{hc.save();hc.translate(x,yy);hc.scale(rx,ry);const g=hc.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(3,9,16,'+alpha+')');g.addColorStop(.56,'rgba(3,9,16,'+alpha*.72+')');g.addColorStop(1,'rgba(3,9,16,0)');hc.fillStyle=g;hc.fillRect(-1,-1,2,2);hc.restore();};
-   contact(y-5,98,19,.52);contact(y-1,72,7,.86);
-   // Normalized 176×86 genuine alpha asset; lens at 21% of its height.
-   hc.drawImage(device,x-79,lensY-16,158,77);hardware.dataset.registration='console-p19';
-  };device.onerror=()=>{hardware.dataset.registration='console-p19-fallback';};device.src=new URL('./hub/projector-p19.webp',document.baseURI).href;
+   contact(y-5,93,15,.48);contact(y-1,69,6,.78);
+   // Recessed mounting saddle matches the charcoal/silver console panels,
+   // not an additional pedestal. Its front lip is visible above the brief.
+   const seat:P[]=[[x-76,y-19],[x+76,y-19],[x+86,y-5],[x+72,y+2],[x-72,y+2],[x-86,y-5]];
+   hc.beginPath();hc.moveTo(...seat[0]);for(const p of seat.slice(1))hc.lineTo(...p);hc.closePath();
+   const metal=hc.createLinearGradient(x,y-19,x,y+2);metal.addColorStop(0,'#28323e');metal.addColorStop(.55,'#17212c');metal.addColorStop(1,'#0e1821');hc.fillStyle=metal;hc.fill();hc.strokeStyle='#4c5b68';hc.lineWidth=1.2;hc.stroke();
+   hc.beginPath();hc.moveTo(x-70,y+1);hc.lineTo(x+70,y+1);hc.strokeStyle='#63737e';hc.lineWidth=.8;hc.stroke();
+   const {width,height,lensOffset}=PROJECTOR_MOUNT;
+   hc.drawImage(device,x-width/2,lensY-lensOffset,width,height);hardware.dataset.registration='console-p21';hardware.dataset.mount='recessed-console';
+
+  };device.onerror=()=>{hardware.dataset.registration='console-p21-fallback';};device.src=new URL('./hub/projector-p19.webp',document.baseURI).href;
  }
  setModels(models:HubTurntables|null){this.models=models;this.lastTick=-1;}
  select(mode:HubMode,now:number,reduced:boolean){
