@@ -1,3 +1,6 @@
+## v0.5.70 — Sortie P3.7 terrain detail and layered cast
+- Preserve accepted wide landscape; restore central high-density terrain, road paint, river texture, multi-part vegetation and contact shadows. Shared swept panorama stations and dedicated raid reserve prevent background actor overlaps; remove duplicate extras. Replace rejected vector tip art with independently posed original-art locks and hidden-skin reconstruction; fixed head and blinks. No gameplay, OP timing or accepted shot changes.
+
 ## v0.5.69 — Sortie P3.6 registered hair refinement
 - Protect Operator jaw/cheek pixels and soften stationary root ink seam; add two separately drawn in-between exposures per character. No changes to cinematic landscape, locked OP, title formation or gameplay.
 

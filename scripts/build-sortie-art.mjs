@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 import {mkdir,copyFile} from 'node:fs/promises';
-import {buildHairAtlas} from './sortie-cast-motion.mjs';
+import {buildHairLayers} from './sortie-cast-motion.mjs';
 // Original candidate sheet retained in art/op; the two runtime images are
 // exact half-frame crops, uniformly resized and encoded without stretching.
 const source='art/op/sortie/release-key-poses-p2.29.png',out='public/op/sortie';
@@ -35,7 +35,7 @@ console.log('Sortie: generated isolated Title candidate assets');
   const closed=await sharp(cel).composite([{input:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="887" height="887">'+eyelids[i]+'</svg>')}]).png().toBuffer();
   for(const [suffix,art] of [['open',cel],['closed',closed]])await sharp(art).resize(720,720).webp({quality:94,alphaQuality:100}).toFile(titleOut+'/'+name+'-p3.3-'+suffix+'.webp');
   for(const [suffix,art] of [['open',cel],['closed',closed]])await sharp(art).resize(600,600).webp({lossless:true}).toFile(titleOut+'/'+name+'-p3.5-'+suffix+'.webp');
-  await buildHairAtlas(cel,i,titleOut+'/'+name+'-hair-drawn-p3.6.webp');
+  await buildHairLayers(cel,i,titleOut,name);
  }
  // Preserve the accepted operator cut-in registration, exact face and bridge
  // lighting; only repaint the visible cream uniform panels to dusty rose.
@@ -53,4 +53,4 @@ console.log('Sortie: generated isolated Title candidate assets');
   for(let c=0;c<3;c++)original.data[o+c]=Math.round(original.data[o+c]*(1-weight)+target[c]*weight);
  }
  await sharp(original.data,{raw:{width:ow,height:oh,channels:3}}).webp({lossless:true}).toFile(out+'/operator-rose-p3.4.webp');
- console.log('Sortie P3.6: independent hand-drawn tip cels for both portraits; locked rose cut-in');
+ console.log('Sortie P3.7: original-art independent rooted hair layers; locked rose cut-in');
