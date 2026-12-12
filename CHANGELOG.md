@@ -1,3 +1,6 @@
+## v0.5.92 — P4 observation glass and frame readout
+- Layer aperture-clipped glazing, restrained reflections, machined window lip and sill above the live bay. Project a selectable Vanguard standby marker from the actual frame into the observation UI; no overhead combat bars or fictional telemetry. Compact the Operator comms terminal and separate the console surface. Preserve camera, scene, crew, title, battle and routes. Add marker projection and selection regression.
+
 ## v0.5.91 — P3 painted bay and dynamic crew
 - True 45° fixed elevated camera with cover-registered painted maintenance-bay candidate, real Vanguard and ground shadow catcher, independent articulated ground crews and service cart. Limit frame rate and backing resolution; pause hidden/reduced-motion. Preserve OP/title, UI and battle routes. Add source hash, art decode, camera and motion checks.
 

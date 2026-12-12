@@ -10,8 +10,8 @@ $('version').textContent='v'+__SKYFRONT_VERSION__;
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 function layout(){const s=landscapeSurface(window.innerWidth,window.innerHeight,touch);app.dataset.rotation=s.rotated?'clockwise':'none';app.style.width=s.width+'px';app.style.height=s.height+'px';app.style.setProperty('--physical-width',window.innerWidth+'px');return s;}
 layout();
-function show(mech:boolean){app.dataset.view=mech?'mech':'operation';$('mission').classList.toggle('active',!mech);$('unit').classList.toggle('active',mech);$('mission').setAttribute('aria-pressed',String(!mech));$('unit').setAttribute('aria-pressed',String(mech));$('info-kicker').innerHTML=(mech?'FRAME / 01':'MISSION / 01')+' <b>///</b>';$('info-title').textContent=mech?'VANGUARD':'FRONTLINE SKIRMISH';$('info-copy').textContent=mech?'Frame standing by. Aerial support, ground combat and tactical airlift.':'All systems are standing by. Secure the outposts and deploy your army.';$('info-detail').innerHTML=mech?'<span>GENERAL PURPOSE</span><strong>MECH / FIGHTER</strong>':'<span>1 VS 1</span><strong>ARMY DECK</strong>';}
-$('mission').onclick=()=>show(false);$('unit').onclick=()=>show(true);
+function show(mech:boolean){app.dataset.view=mech?'mech':'operation';$('mission').classList.toggle('active',!mech);$('unit').classList.toggle('active',mech);$('mission').setAttribute('aria-pressed',String(!mech));$('unit').setAttribute('aria-pressed',String(mech));$('frame-marker').setAttribute('aria-pressed',String(mech));$('info-kicker').innerHTML=(mech?'FRAME / 01':'MISSION / 01')+' <b>///</b>';$('info-title').textContent=mech?'VANGUARD':'FRONTLINE SKIRMISH';$('info-copy').textContent=mech?'Frame standing by. Aerial support, ground combat and tactical airlift.':'All systems are standing by. Secure the outposts and deploy your army.';$('info-detail').innerHTML=mech?'<span>GENERAL PURPOSE</span><strong>MECH / FIGHTER</strong>':'<span>1 VS 1</span><strong>ARMY DECK</strong>';}
+$('mission').onclick=()=>show(false);$('unit').onclick=()=>show(true);$('frame-marker').onclick=()=>show(true);
 const plate=$('hangar-plate') as HTMLImageElement;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 async function build(){
@@ -25,6 +25,7 @@ async function build(){
  function draw(){renderer.render(bay.scene,camera);app.dataset.frameCount=String(++frame);}
  function resize(){const s=layout();if(s.width<1||s.height<1)return;camera=bayCamera(s.width/s.height);
   samplePoint.set(0,2.65,0).project(camera);app.dataset.frameX=((samplePoint.x+1)/2).toFixed(3);app.dataset.frameY=((1-samplePoint.y)/2).toFixed(3);
+  app.style.setProperty('--frame-x',((samplePoint.x+1)*50)+'%');app.style.setProperty('--frame-y',((1-samplePoint.y)*50)+'%');
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25,1440/s.width,810/s.height));renderer.setSize(s.width,s.height);
   if(active&&!document.hidden)draw();}
  function pause(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}
