@@ -37,7 +37,7 @@ export class HubDisplays{
   c.fillStyle=grade;c.fillRect(0,0,REF_W,REF_H);
   // Low-energy reflected strips echo the warm overhead luminaires, not a moving glare across the mech.
   c.save();c.translate(775,197);c.rotate(.085);c.scale(1,.13);
-  const warm=c.createRadialGradient(0,0,8,0,0,235);warm.addColorStop(0,'rgba(255,185,107,.095)');warm.addColorStop(1,'rgba(255,185,107,0)');
+  const warm=c.createRadialGradient(0,0,8,0,0,235),rgb=this.mode==='hangar'?'255,185,107':this.mode==='operation'?'88,168,184':'164,209,238';warm.addColorStop(0,'rgba('+rgb+','+(this.mode==='hangar'?.095:.045)+')');warm.addColorStop(1,'rgba('+rgb+',0)');
   c.fillStyle=warm;c.fillRect(-235,-235,470,470);c.restore();
   c.save();c.translate(1060,600);c.scale(1,.20);
   const cool=c.createRadialGradient(0,0,8,0,0,260);cool.addColorStop(0,'rgba(105,205,231,'+(.055+.009*Math.sin(time*.6))+')');cool.addColorStop(1,'rgba(105,205,231,0)');
@@ -68,7 +68,7 @@ export class HubDisplays{
     c.fillStyle='#b1dbe0';c.font='7px monospace';c.fillText('VANGUARD',6,25);
     c.font='5.5px monospace';c.fillStyle='#74b5c8';c.fillText('DUAL FORM',6,36);c.fillText('FIGHTER / MECH',6,46);
     c.strokeStyle='#4b869c';c.beginPath();c.moveTo(6,52);c.lineTo(94,52);c.stroke();
-    c.fillStyle='#8ed0ca';c.fillText(this.mode==='hangar'?'SERVICE BAY':this.mode==='operation'?'MISSION PREVIEW':'SIMULATION',6,63);c.fillText(this.mode==='hangar'?'OPTICAL LINK':this.mode==='operation'?'3 OUTPOSTS':'FREE PRACTICE',6,74);
+    c.fillStyle='#8ed0ca';c.fillText(this.mode==='hangar'?'RIFLE / SABER':this.mode==='operation'?'MISSION PREVIEW':'SIMULATION',6,63);c.fillText(this.mode==='hangar'?'MISSILE SALVO':this.mode==='operation'?'3 OUTPOSTS':'FREE PRACTICE',6,74);
     for(let j=0;j<6;j++){c.fillStyle=j===Math.floor(t*2)%6?'#9de1d9':'#285668';c.fillRect(6+j*15,83,10,4);}
    }
    c.fillStyle='rgba(128,200,222,.045)';c.fillRect(0,0,100,2);

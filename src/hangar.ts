@@ -7,6 +7,7 @@ import {TitleCast} from './sortie-title-cast';
 import {TITLE_ANCHOR} from './sortie-timeline';
 import {HubDisplays} from './hangar-displays';
 import {HubProjection} from './hangar-projection';
+import {buildLampLayers,roomLighting} from './hangar-lighting';
 import {hubBrief,type HubMode} from './hangar-modes';
 declare const __SKYFRONT_VERSION__:string;
 const $=(id:string)=>document.getElementById(id)!;
@@ -20,7 +21,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const projection=new HubProjection($('hub-projection') as HTMLCanvasElement,$('hub-window-tint'),app);
 let fallbackRAF=0;
 function show(next:HubMode){
- app.dataset.view=next;
+ app.dataset.view=next;const light=roomLighting[next];app.style.setProperty('--room-brightness',String(light.brightness));app.style.setProperty('--room-saturation',String(light.saturation));
  for(const [id,value] of [['mission','operation'],['unit','hangar'],['training','simulator']] as const){const el=$(id);el.classList.toggle('active',next===value);el.setAttribute('aria-pressed',String(next===value));}
  const b=hubBrief[next];$('info-kicker').textContent=b.kicker;$('info-title').textContent=b.title;$('info-copy').textContent=b.copy;
  $('info-detail').innerHTML='<span>'+b.detail+'</span><strong>'+b.value+'</strong>';$('hub-system').textContent=b.system;
@@ -46,6 +47,7 @@ async function loadPaintedRoom(){
   await Promise.race([room.decode(),new Promise<never>((_,reject)=>{timeout=window.setTimeout(()=>reject(Error('Room art timeout')),6500);})]);
   if(room.naturalWidth!==1672||room.naturalHeight!==941)throw Error('Room art dimensions');
   room.hidden=false;app.dataset.room='painted-p10';
+  try{buildLampLayers(room,$('hub-lamps-operation') as HTMLCanvasElement,$('hub-lamps-simulator') as HTMLCanvasElement);app.dataset.lampFit='source-mask';}catch(e){console.warn('Cabin lamp mask unavailable',e);app.dataset.lampFit='ambient-only';}
  }catch{app.dataset.room='vector-fallback';room.removeAttribute('src');room.hidden=true;}
  finally{window.clearTimeout(timeout);}
 }
@@ -59,15 +61,19 @@ async function build(){
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
  const bay=buildBay();displays.setModels(bay.mech.root);projection.setModels(displays.diagnosticModels);let camera=bayCamera(),raf=0,last=0,nextFrame=0,elapsed=0,frame=0,active=true;
- const samplePoint=new T.Vector3();
+ const samplePoint=new T.Vector3(),chestPoint=new T.Vector3();
  app.dataset.pitch=String(BAY_PITCH);
  function draw(){drawInterface(elapsed);if(app.dataset.glass!=='dark')renderer.render(bay.scene,camera);app.dataset.frameCount=String(++frame);}
  function resize(){const s=layout();if(s.width<1||s.height<1)return;camera=bayCamera(s.width/s.height);
-  samplePoint.set(0,2.65,0).project(camera);
+  // Project the actual helmet optical sensor, in the head's local rig space.
+  // localToWorld includes the final grounded offset and pose.
+  bay.mech.root.updateMatrixWorld(true);
+  samplePoint.set(0,.20,.37);bay.mech.head.localToWorld(samplePoint);samplePoint.project(camera);
+  chestPoint.set(0,2.65,0).project(camera);
   // Exactly the same screen-space transform is applied to the painted bay and live canvas.
   const style=getComputedStyle(app),scale=Number(style.getPropertyValue('--bay-scale')),shiftX=parseFloat(style.getPropertyValue('--bay-shift-x'))/100,shiftY=parseFloat(style.getPropertyValue('--bay-shift-y'))/100;
   const fx=.5+samplePoint.x*.5*scale+shiftX,fy=.5-samplePoint.y*.5*scale+shiftY;
-  app.dataset.frameX=fx.toFixed(3);app.dataset.frameY=fy.toFixed(3);
+  app.dataset.frameX=fx.toFixed(3);app.dataset.frameY=fy.toFixed(3);app.dataset.frameAnchor='helmet-sensor';app.dataset.chestY=(.5-chestPoint.y*.5*scale+shiftY).toFixed(3);
   app.style.setProperty('--frame-x',(fx*100)+'%');app.style.setProperty('--frame-y',(fy*100)+'%');
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25,1440/s.width,810/s.height));renderer.setSize(s.width,s.height);
   if(active&&!document.hidden)draw();}

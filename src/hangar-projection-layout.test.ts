@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {projectHolo,FIELD_WINDOW,EMITTER,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,DRILL_SAFE} from './hangar-projection-layout';
+import {projectHolo,FIELD_WINDOW,EMITTER,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,DRILL_SAFE,opticalBeam,opticalPose} from './hangar-projection-layout';
 import {FIELD_X,FIELD_Z} from './map';
 describe('P16 registered optical field',()=>{
  it('keeps the full battlefield on the central field and above the console',()=>{
@@ -7,6 +7,10 @@ describe('P16 registered optical field',()=>{
    const p=projectHolo(x,z,h);expect(p[0]).toBeGreaterThan(FIELD_WINDOW.left);expect(p[0]).toBeLessThan(FIELD_WINDOW.right);expect(p[1]).toBeGreaterThan(FIELD_WINDOW.top);expect(p[1]).toBeLessThan(FIELD_WINDOW.bottom);
   }
   expect(EMITTER.y).toBeGreaterThan(FIELD_WINDOW.bottom);
+ });
+ it('aligns both beam footprints to the stationary lens and expands the near edge',()=>{
+  for(const mode of ['operation','simulator'] as const){const b=opticalBeam(mode);expect(b.origin).toEqual([EMITTER.x,EMITTER.y-10]);expect(b.left[0]).toBeLessThan(b.center[0]);expect(b.right[0]).toBeGreaterThan(b.center[0]);expect(b.center[1]).toBeLessThan(b.origin[1]-70);expect(Math.abs(b.center[0]-b.origin[0])).toBeLessThan(30);const near=projectHolo(20,30,0,mode)[0]-projectHolo(-20,30,0,mode)[0],far=projectHolo(20,-30,0,mode)[0]-projectHolo(-20,-30,0,mode)[0];expect(near).toBeGreaterThan(far);}
+  expect(opticalPose.operation.sx).toBeGreaterThan(opticalPose.simulator.sx);
  });
  it('fits the entire moving aircraft below the phase strip',()=>{
   for(let i=0;i<=100;i++){const [x,y]=flightDemoPoint(i/100),r=FLIGHT_MODEL_RADIUS;expect(x-r).toBeGreaterThan(DRILL_SAFE.left);expect(x+r).toBeLessThan(DRILL_SAFE.right);expect(y-r).toBeGreaterThan(DRILL_SAFE.top);expect(y+r).toBeLessThan(DRILL_SAFE.bottom);}

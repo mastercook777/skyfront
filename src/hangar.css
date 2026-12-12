@@ -247,3 +247,21 @@
 #hangar .marker-target{width:10px;height:10px;background:transparent;box-shadow:0 0 8px #a1f2ff66}
 #hangar .marker-lead{stroke:#a9e2ea;stroke-width:1.1px}
 #hangar .frame-marker .marker-id{letter-spacing:.16em;color:#a9d7df}
+
+
+/* P17: same bridge, distinct practical light states. The source-derived
+   lamp overlays sit on the painting only, beneath the independent displays,
+   projections, Operator and UI. No full-page tint or extra renderer. */
+#hangar{--room-brightness:1;--room-saturation:1}
+#hangar[data-room=painted-p10] #painted-room{filter:brightness(var(--room-brightness)) saturate(var(--room-saturation));transition:filter .46s ease}
+#hangar .hub-lamp-layer{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none;opacity:0;transition:opacity .46s ease}
+#hangar[data-room=painted-p10][data-lamp-fit=source-mask] .hub-lamp-layer{display:block}
+#hangar[data-view=operation] #hub-lamps-operation{opacity:1}
+#hangar[data-view=simulator] #hub-lamps-simulator{opacity:1}
+#hangar[data-view=operation] .hangar-grade:after{background:radial-gradient(ellipse at 51% 76%,#5edbdc18,transparent 26%)}
+#hangar[data-view=simulator] .hangar-grade:after{background:radial-gradient(ellipse at 51% 76%,#b1e8ff1a,transparent 26%)}
+#hangar[data-room=painted-p10] .frame-marker:not([aria-pressed=true]),#hangar[data-ready=true] .frame-marker{background:none;border:0;gap:.24cqh;padding:.15cqh .7cqw .35cqh 0;max-width:22cqw;white-space:nowrap}
+#hangar .marker-class,#hangar .marker-loadout{font-size:clamp(8px,1.48cqh,12px);font-weight:600;line-height:1.16;letter-spacing:.035em;color:#c8e4ec;text-shadow:0 1px 3px #071b25,0 0 4px #071b25}
+#hangar .marker-loadout{font-size:clamp(7px,1.28cqh,10px);color:#aed3dd;letter-spacing:.06em;padding-top:.3cqh;border-top:1px solid #a7dce16b}
+#hangar .marker-target{width:8px;height:8px;border-color:#e3faff;box-shadow:0 0 5px #91e8ff88;background:transparent}
+@media(prefers-reduced-motion:reduce){#hangar[data-room=painted-p10] #painted-room,#hangar .hub-lamp-layer{transition:none}}

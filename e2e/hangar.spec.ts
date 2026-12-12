@@ -134,3 +134,18 @@ test('P16 optical field stays clear of menus and console; modes use distinct det
  await expect(projection).toHaveAttribute('data-drill','airlift',{timeout:9000});await page.screenshot({path:'test-results/hub-p16-airlift-'+info.project.name+'.png'});
  await page.locator('#unit').click();await expect(screens).toHaveAttribute('data-mode','hangar');await expect(hub).toHaveAttribute('data-glass','clear');
 });
+
+
+test('P17 helmet optical ID and mode-specific source-mask practical lights',async({page},info)=>{
+ await page.goto('/hangar.html');const hub=page.locator('#hangar'),room=page.locator('#painted-room');
+ await expect(hub).toHaveAttribute('data-ready','true');await expect(hub).toHaveAttribute('data-frame-anchor','helmet-sensor');await expect(hub).toHaveAttribute('data-lamp-fit','source-mask');
+ expect(Number(await hub.getAttribute('data-frame-y'))).toBeLessThan(Number(await hub.getAttribute('data-chest-y'))-.04);
+ await expect(page.locator('.marker-class')).toHaveText('VARIABLE ASSAULT FRAME');await expect(page.locator('.marker-loadout')).toHaveText('RIFLE / SABER / MISSILES');
+ const lamp=page.locator('#hub-lamps-operation'),sim=page.locator('#hub-lamps-simulator');
+ for(const layer of [lamp,sim]){expect(Number(await layer.getAttribute('data-lamp-pixels'))).toBeGreaterThan(200);const a=await layer.evaluate((e:HTMLCanvasElement)=>{const c=e.getContext('2d')!;return c.getImageData(300,150,1,1).data[3];});expect(a).toBe(0);}
+ await expect(lamp).toHaveCSS('opacity','0');await expect(sim).toHaveCSS('opacity','0');
+ await page.screenshot({path:'test-results/hub-p17-hangar-'+info.project.name+'.png'});
+ await page.locator('#mission').click();await expect(lamp).toHaveCSS('opacity','1');await expect(sim).toHaveCSS('opacity','0');await expect(room).toHaveCSS('filter','brightness(0.72) saturate(0.84)');await expect(page.locator('#frame-marker')).not.toBeVisible();await expect(page.locator('#hub-projection')).toHaveAttribute('data-mix','1.000,0.000');await page.screenshot({path:'test-results/hub-p17-operation-'+info.project.name+'.png'});
+ await page.locator('#training').click();await expect(lamp).toHaveCSS('opacity','0');await expect(sim).toHaveCSS('opacity','1');await expect(room).toHaveCSS('filter','brightness(0.86) saturate(0.9)');await expect(page.locator('#hub-projection')).toHaveAttribute('data-mix','0.000,1.000');await page.screenshot({path:'test-results/hub-p17-simulator-'+info.project.name+'.png'});
+ await page.locator('#unit').click();await expect(hub).toHaveAttribute('data-glass','clear');await expect(room).toHaveCSS('filter','brightness(1) saturate(1)');await expect(lamp).toHaveCSS('opacity','0');await expect(sim).toHaveCSS('opacity','0');
+});
