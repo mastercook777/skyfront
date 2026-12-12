@@ -1,3 +1,6 @@
+## v0.5.101 — P10 independent painted cabin and finished UI trial
+- Add an original painted near-side foreground with two keyed transparent apertures, no baked hangar, subjects, or UI. Source hash and alpha geometry validated; one compressed runtime layer. Opt-in room=p10 uses original dedicated beveled UI skins, retains P9 mirrored perspective and real controls, preserves aligned live bay and 45° camera. Default P9 remains unchanged until producer visual acceptance. Decode failure falls back to P9; add browser and Pages checks.
+
 ## v0.5.100 — P9 inward-facing side UI planes
 - Preserve P8 composition and live bay. Apply mirrored Y-axis perspective to the entire left navigation and right independent Operator UI, with their inner edges receding and real hit targets following the transform. Give the mission brief intrinsic height and safe inset, shorten copy without changing tasks, separate bay caption from frame marker. Add projection and compact-layout regressions.
 

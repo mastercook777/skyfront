@@ -29,3 +29,22 @@ test('Compact in-app landscape briefing stays readable',async({page})=>{
  await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true');
  await expectBriefFits(page);await page.locator('#unit').click();await expectBriefFits(page);
 });
+
+test('P10 independent foreground is opt-in and preserves live controls',async({page},info)=>{
+ const hub=page.locator('#hangar');await page.goto('/hangar.html?room=p10');
+ await expect(hub).toHaveAttribute('data-ready','true');await expect(hub).toHaveAttribute('data-room','painted-p10');
+ await expect(page.locator('#painted-room')).toBeVisible();await expect(page.locator('#painted-room')).toHaveJSProperty('naturalWidth',1672);
+ await expect(page.locator('#cabin-frame')).not.toBeVisible();
+ const before=await hub.getAttribute('data-crew-pose');await expect.poll(()=>hub.getAttribute('data-crew-pose'),{timeout:8000}).not.toBe(before);
+ const alpha=await page.locator('#painted-room').evaluate((img:HTMLImageElement)=>{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const ctx=c.getContext('2d')!;ctx.drawImage(img,0,0);return [[600,300],[300,300],[100,100]].map(([x,y])=>ctx.getImageData(x,y,1,1).data[3]);});
+ expect(alpha).toEqual([0,0,255]);
+ await page.locator('#unit').click();await expect(page.locator('#info-title')).toHaveText('VANGUARD');await expectBriefFits(page);
+ await page.locator('#mission').click();await expect(page.locator('#info-title')).toHaveText('FRONTLINE SKIRMISH');await expectBriefFits(page);
+ await page.screenshot({path:'test-results/hub-p10-'+info.project.name+'.png'});
+ await page.locator('#sortie').click();await expect(page.locator('#deckDialog')).toBeVisible({timeout:25000});
+});
+test('P10 room decode failure keeps playable vector scene',async({page})=>{
+ await page.route('**/bridge-foreground-p10.webp',route=>route.abort());await page.goto('/hangar.html?room=p10');
+ await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true');await expect(page.locator('#hangar')).toHaveAttribute('data-room','vector-fallback');
+ await expect(page.locator('#sortie')).toBeVisible();
+});

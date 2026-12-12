@@ -163,3 +163,25 @@
  #hangar .hangar-info p{font-size:clamp(10px,2.15cqh,12px)}
  #hangar .info-detail{font-size:clamp(8px,1.55cqh,11px);padding-left:.8cqw}
 }
+
+/* P10: isolated painted foreground and dedicated original interface skins.
+   Preserve P9's mirrored perspective, live inputs, and plate/canvas registration. */
+#painted-room{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
+#hangar[data-room=painted-p10]{--bay-scale:1;--bay-shift-x:7%;--bay-shift-y:-1%}
+#hangar[data-room=painted-p10] .window-structure{background:linear-gradient(125deg,#a5c9e30b,#809db006 50%,#a8c9dd0d)}
+#hangar[data-room=painted-p10] .window-structure>svg{display:none}
+#hangar[data-room=painted-p10] #painted-room{display:block}
+#hangar[data-room=painted-p10] .hangar-grade{background:linear-gradient(0deg,#07121b35,transparent 17%),linear-gradient(90deg,#0b142015,transparent 22%,transparent 76%,#0b142016)}
+#hangar[data-room=painted-p10] .hangar-button,#hangar[data-room=painted-p10] .sortie-button{background:transparent;text-shadow:0 1px 2px #071522}
+#hangar[data-room=painted-p10] .hangar-button:before{inset:0;clip-path:none;background:transparent url('/hub/p10-normal.svg') center/100% 100% no-repeat}
+#hangar[data-room=painted-p10] .hangar-button.active:before,#hangar[data-room=painted-p10] .hangar-button:hover:before{background:transparent url('/hub/p10-active.svg') center/100% 100% no-repeat}
+#hangar[data-room=painted-p10] .hangar-button.active:after{display:none}
+#hangar[data-room=painted-p10] .hangar-button.active{filter:drop-shadow(0 0 3px #73d4f1aa)}
+#hangar[data-room=painted-p10] .sortie-button:before{inset:0;clip-path:none;box-shadow:none;background:transparent url('/hub/p10-sortie.svg') center/100% 100% no-repeat}
+#hangar[data-room=painted-p10] .operator{border:0;padding:1cqh .85cqw .6cqh;background:transparent url('/hub/p10-operator.svg') center/100% 100% no-repeat;box-shadow:none}
+#hangar[data-room=painted-p10] .op-art{border-color:#80a5ba;box-shadow:inset 0 0 12px #06192380}
+#hangar[data-room=painted-p10] .op-header{color:#d3e4eb}
+#hangar[data-room=painted-p10] .hangar-info{background:transparent}
+#hangar[data-room=painted-p10] .hangar-info:before{inset:0;clip-path:none;background:transparent url('/hub/p10-brief.svg') center/100% 100% no-repeat}
+#hangar[data-room=painted-p10] .bay-caption{top:28%;left:32.5%}
+@container (max-height:420px){#hangar[data-room=painted-p10] .operator{padding:4px 5px 3px}}

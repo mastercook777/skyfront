@@ -14,10 +14,25 @@ function show(mech:boolean){app.dataset.view=mech?'mech':'operation';$('mission'
 $('mission').onclick=()=>show(false);$('unit').onclick=()=>show(true);$('frame-marker').onclick=()=>show(true);
 const plate=$('hangar-plate') as HTMLImageElement;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+async function loadPaintedRoom(){
+ // Candidate is opt-in until producer approves the actual composited view.
+ if(new URLSearchParams(location.search).get('room')!=='p10')return;
+ const room=$('painted-room') as HTMLImageElement;
+ let timeout=0;
+ try{
+  room.src='./hub/bridge-foreground-p10.webp';
+  await Promise.race([room.decode(),new Promise<never>((_,reject)=>{timeout=window.setTimeout(()=>reject(Error('Room art timeout')),6500);})]);
+  if(room.naturalWidth!==1672||room.naturalHeight!==941)throw Error('Room art dimensions');
+  room.hidden=false;app.dataset.room='painted-p10';
+ }catch{app.dataset.room='vector-fallback';room.removeAttribute('src');room.hidden=true;}
+ finally{window.clearTimeout(timeout);}
+}
 async function build(){
+ const paintedRoom=loadPaintedRoom();
  const legacy=new URLSearchParams(location.search).get('bay')==='p3';
  if(legacy)plate.src='./hub/service-bay-p3.webp';
  try{await plate.decode();app.dataset.plate=legacy?'painted-p3':'painted-p5';}catch{if(!legacy){plate.src='./hub/service-bay-p3.webp';try{await plate.decode();app.dataset.plate='painted-p3';}catch{app.dataset.plate='failed';}}else app.dataset.plate='failed';}
+ await paintedRoom;
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
