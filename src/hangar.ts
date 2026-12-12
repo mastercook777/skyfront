@@ -26,8 +26,12 @@ async function build(){
  app.dataset.pitch=String(BAY_PITCH);
  function draw(){renderer.render(bay.scene,camera);app.dataset.frameCount=String(++frame);}
  function resize(){const s=layout();if(s.width<1||s.height<1)return;camera=bayCamera(s.width/s.height);
-  samplePoint.set(0,2.65,0).project(camera);app.dataset.frameX=((samplePoint.x+1)/2).toFixed(3);app.dataset.frameY=((1-samplePoint.y)/2).toFixed(3);
-  app.style.setProperty('--frame-x',((samplePoint.x+1)*50)+'%');app.style.setProperty('--frame-y',((1-samplePoint.y)*50)+'%');
+  samplePoint.set(0,2.65,0).project(camera);
+  // Exactly the same screen-space transform is applied to the painted bay and live canvas.
+  const style=getComputedStyle(app),scale=Number(style.getPropertyValue('--bay-scale')),shiftX=parseFloat(style.getPropertyValue('--bay-shift-x'))/100,shiftY=parseFloat(style.getPropertyValue('--bay-shift-y'))/100;
+  const fx=.5+samplePoint.x*.5*scale+shiftX,fy=.5-samplePoint.y*.5*scale+shiftY;
+  app.dataset.frameX=fx.toFixed(3);app.dataset.frameY=fy.toFixed(3);
+  app.style.setProperty('--frame-x',(fx*100)+'%');app.style.setProperty('--frame-y',(fy*100)+'%');
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25,1440/s.width,810/s.height));renderer.setSize(s.width,s.height);
   if(active&&!document.hidden)draw();}
  function pause(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}

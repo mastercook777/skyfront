@@ -1,3 +1,6 @@
+## v0.5.99 — P8 producer-selected Command Hub composition
+- Implement the selected single concept as independent live layers: angled asymmetric cabin opening, mullion, receding console surfaces and local amber light; left three vertical actions, right screen-space Operator, amber lower-left Sortie and adjacent mission panel. Shift painted bay and live subjects together and update the projected marker. No concept-board crops, new baked characters, gameplay, OP or network changes. Browser layout/route checks updated.
+
 ## v0.5.98 — P7 Command Hub interior and interface finish
 - Preserve producer-accepted P6 aperture and existing registered 45° bay. Add a recessed window reveal, sill, cabin light spill, utility column and grounded communications terminal. Compact observation readouts, connect marker leader to actual projected anchor, improve console typography, selected state and Sortie icon. No new images, routes, mechanics, OP or network changes; targeted browser regression for marker endpoint and comms header.
 
