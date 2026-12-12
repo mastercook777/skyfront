@@ -1,0 +1,8 @@
+import {test,expect} from '@playwright/test';
+test('Command Hub composition, character and playable routes',async({page},info)=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/hangar.html');const hub=page.locator('#hangar');await expect(hub).toHaveAttribute('data-ready','true');await expect.poll(()=>page.locator('#operator-art').evaluate((e:HTMLImageElement)=>e.complete&&e.naturalWidth>0)).toBe(true);
+ const x=Number(await hub.getAttribute('data-frame-x')),y=Number(await hub.getAttribute('data-frame-y'));expect(x).toBeGreaterThan(.15);expect(x).toBeLessThan(.70);expect(y).toBeGreaterThan(.17);expect(y).toBeLessThan(.63);
+ await expect(page.locator('#info-title')).toHaveText('FRONTLINE SKIRMISH');await page.screenshot({path:'test-results/hub-'+info.project.name+'.png'});await page.locator('#unit').click();await expect(page.locator('#info-title')).toHaveText('VANGUARD');await page.locator('#mission').click();await expect(page.locator('#info-title')).toHaveText('FRONTLINE SKIRMISH');
+ if(info.project.name==='mobile'){await page.setViewportSize({width:390,height:844});await expect(hub).toHaveAttribute('data-rotation','clockwise');await page.screenshot({path:'test-results/hub-portrait.png'});await page.locator('#unit').click();await expect(page.locator('#info-title')).toHaveText('VANGUARD');await page.setViewportSize({width:844,height:390});}
+ await expect(page.locator('#training')).toHaveAttribute('href','./game.html');await page.locator('#sortie').click();await expect(page.locator('#deckDialog')).toBeVisible({timeout:25000});await page.locator('#deckLaunch').click();await expect(page.locator('#game')).toHaveAttribute('data-session','match');expect(errors).toEqual([]);
+});

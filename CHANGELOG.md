@@ -1,3 +1,6 @@
+## v0.5.89 — Command Hub observation deck
+- Replace isolated mech showcase with fixed elevated view into deep service bay, contextual gantry and ground crew, restrained rear lighting, foreground observation window, existing Operator portrait and lower C-Lite navigation. Preserve original routes, OP artwork and battle. Add dedicated desktop/mobile/portrait screenshot review.
+
 ## v0.5.88 — Carrier hangar first pass
 - START opens an independent real-time Vanguard maintenance bay with fixed front three-quarter camera, planted stance, C-Lite operation/mech information and training. SORTIE opens the existing army deck. Preserve locked OP/Title art, battle balance and direct game route. Add entry regression and online route checks.
 
