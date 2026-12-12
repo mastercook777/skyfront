@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import {mkdir,copyFile} from 'node:fs/promises';
+import {mkdir,copyFile,readFile} from 'node:fs/promises';
 import {buildHairLayers} from './sortie-cast-motion.mjs';
 // Original candidate sheet retained in art/op; the two runtime images are
 // exact half-frame crops, uniformly resized and encoded without stretching.
@@ -18,6 +18,25 @@ const operatorSource='art/op/candidates/title-operator-p3.1.png';const info=awai
 await sharp(operatorSource).trim({background:'#00000000',threshold:4}).resize({width:800,height:900,fit:'inside',withoutEnlargement:true}).webp({quality:93,alphaQuality:100}).toFile(titleOut+'/operator-p3.1.webp');
 await copyFile('art/op/candidates/skyfront-p3.1.svg',titleOut+'/skyfront-p3.1.svg');
 for(const n of ['a','c']){const file='skyfront-logo-'+n+'-r2.svg';await copyFile('art/op/candidates/'+file,titleOut+'/'+file);}
+// R3: audit the real SVG raster at a small phone-sized width; preserve R2 and C.
+const logoR2='art/op/candidates/skyfront-logo-a-r2.svg',logoR3='art/op/candidates/skyfront-logo-a-r3.svg';
+const [r2svg,r3svg]=await Promise.all([readFile(logoR2,'utf8'),readFile(logoR3,'utf8')]);
+const glyphPaths=s=>Array.from(s.matchAll(/<path id="letter-[^"]+" d="([^"]+)"/g),m=>m[1]);
+if(glyphPaths(r3svg).length!==8||JSON.stringify(glyphPaths(r2svg))!==JSON.stringify(glyphPaths(r3svg)))throw Error('R3 changed approved A wordmark geometry');
+if(/<(image|text|script)\b/.test(r3svg)||!r3svg.includes('id="fighter-canopy"')||!r3svg.includes('id="fighter-engines"'))throw Error('R3 vector audit failed');
+async function phoneLogoAudit(path){
+ const {data,info}=await sharp(path).resize({width:240}).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+ let dark=0,clear=0,clipped=0;for(let y=0;y<info.height;y++)for(let x=0;x<info.width;x++){
+  const i=(y*info.width+x)*4,a=data[i+3],l=.2126*data[i]+.7152*data[i+1]+.0722*data[i+2];
+  if(a>=220&&l<85)dark++;if(a===0)clear++;if((x===0||y===0||x===info.width-1||y===info.height-1)&&a>80)clipped++;
+ }
+ if(clear<info.width*info.height*.35||clipped)throw Error('Logo transparency or edge clipping '+path);
+ return dark;
+}
+const oldDark=await phoneLogoAudit(logoR2),newDark=await phoneLogoAudit(logoR3);
+if(newDark<=oldDark)throw Error('R3 must increase opaque dark separation at phone width');
+await copyFile(logoR3,titleOut+'/skyfront-logo-a-r3.svg');
+console.log('Sortie A R3: eight unchanged glyphs, transparent 240px raster and increased dark separation '+oldDark+' -> '+newDark);
 console.log('Sortie: generated isolated Title candidate assets');
 
  // P3.3: two independent, non-overlapping transparent portrait cels in one

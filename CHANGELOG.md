@@ -1,3 +1,6 @@
+## v0.5.76 — Sortie P3.12 A R3 logo readability
+- Producer selects retro A direction. Preserve the exact eight letter outlines and flight-ring composition; deepen navy keylines and blue enamel, redraw a larger Vanguard-inspired swept-wing twin-engine emblem and separate contrails. Default A R3, retain C R2 comparison and A R2 source. No menu, OP timing, cast, music or game changes.
+
 ## v0.5.75 — Sortie P3.11 A/C vector logo review
 - Two R2 editable vector logo candidates in the live dynamic Title, equal width, independent preview controls and direct title links. A default for review only; no menu, music, portrait, cinematic or gameplay changes. Candidates remain unapproved.
 

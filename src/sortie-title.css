@@ -35,3 +35,6 @@
 .logo-review>span{font:600 10px/1.2 system-ui;letter-spacing:.12em;color:#91adbf}
 .logo-review button[aria-pressed="true"]{border-color:#91d3ec;background:#234d68;color:#fff}
 @media(max-height:480px) and (orientation:landscape){.logo-review{margin-top:3px;gap:4px}.logo-review>span{display:none}}
+
+/* P3.12: restrained, stage-relative separation for the selected A/R3; no opaque backing plate. */
+#title-logo:has(> #title-logo-art[data-variant="a"]){filter:drop-shadow(0 .45cqh .7cqh #091a2dba)}
