@@ -94,7 +94,7 @@ html[data-sortie-rotation="clockwise"] .title-panel-body{touch-action:none}
 /* P4.3 split final menu row without shifting approved logo, cast or first two actions. */
 #title-menu{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1cqw}
 #title-start,#title-database{grid-column:1/-1}
-#title-replay,#title-options{grid-row:3;font-size:clamp(8px,1.55cqw,18px);letter-spacing:.045em;padding:0 4% 0 17%}
+#title-menu #title-replay,#title-menu #title-options{grid-row:3;font-size:clamp(8px,1.55cqw,18px);letter-spacing:.045em;padding:0 4% 0 17%}
 #title-replay .title-action-icon,#title-options .title-action-icon{left:7%;width:13%}
 #op-sound{position:absolute;z-index:8;left:2.5%;bottom:4.2%;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;background:none;border:0;border-radius:0;color:#d7e6ef;isolation:isolate;touch-action:manipulation;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 2px 3px #08131d80)}
 #op-sound .sound-skin{position:absolute;inset:7px 0;width:44px;height:30px;z-index:-1;pointer-events:none}
