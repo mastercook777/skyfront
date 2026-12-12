@@ -57,20 +57,23 @@ class Relief{
   this.path([[x-49,y-1],[x+45,y-3]],'#75909b',undefined,1.1);
   for(const dx of [-57,57])this.path([[x+dx-3,lensY+4],[x+dx+3,lensY+4]],'#b0bec3',undefined,1.3);
  }
- // Focused shaft from the raised lens to the volume's underside. The
- // foreground pedestal is always stationary even when the beam disappears.
+ // A soft wide light fan connects the actual lens to the entire footprint.
  emitter(t:number,vr=false){
-  const c=this.c,{x,y,lensY}=EMITTER,col=vr?'#c2ebff':'#7ce5ed',beam=opticalBeam(this.mode);
-  this.bloom(x,y,155,24,col,.17);
-  this.bloom(x,lensY+3,62,19,col,.62);
-  const l=c.createLinearGradient(...beam.origin,...beam.center);
-  l.addColorStop(0,rgba(col,.44));l.addColorStop(.35,rgba(col,.17));l.addColorStop(1,rgba(col,.025));
-  this.path([[x-21,lensY+3],beam.left,beam.right,[x+21,lensY+2]],'',undefined,1,true);c.fillStyle=l;c.fill();
-  this.path([[x-15,lensY+2],beam.left],rgba(col,.21),undefined,1);
-  this.path([[x+15,lensY+2],beam.right],rgba(col,.21),undefined,1);
-  this.bloom(beam.center[0],beam.center[1],vr?105:140,vr?19:25,col,.36);
-  this.path([[x-26,lensY+3],[x+26,lensY+2]],WHITE,undefined,3);
-  for(let i=0;i<15;i++){const u=(t*.48+i/15)%1,px=x+(beam.center[0]-x)*u+Math.sin(i*2.4+t*.35)*(8+24*u),py=lensY+2+(beam.center[1]-lensY-2)*u;c.fillStyle=rgba(col,(1-u)*.48);c.fillRect(px,py,1.5,2.5);}
+  const c=this.c,{x,y,lensY}=EMITTER,col=vr?'#a8e9ff':'#66dfff',beam=opticalBeam(this.mode);
+  this.bloom(x,y-5,145,25,col,.18);
+  const [farL,farR,nearR,nearL]=beam.corners;
+  c.save();
+  const g=c.createLinearGradient(x,lensY,x,Math.min(farL[1],farR[1]));
+  g.addColorStop(0,rgba(col,.55));g.addColorStop(.20,rgba(col,.16));g.addColorStop(.70,rgba(col,.065));g.addColorStop(1,rgba(col,.025));
+  this.path([beam.origin,nearL,farL,farR,nearR],'',undefined,1,true);c.fillStyle=g;c.fill();
+  const core=c.createLinearGradient(x,lensY,...beam.center);
+  core.addColorStop(0,rgba(col,.46));core.addColorStop(.28,rgba(col,.15));core.addColorStop(1,rgba(col,.025));
+  this.path([beam.origin,[beam.center[0]-58,beam.center[1]],[beam.center[0]+58,beam.center[1]]],'',undefined,1,true);c.fillStyle=core;c.fill();
+  for(const corner of beam.corners)this.path([beam.origin,corner],rgba(col,.15),undefined,1);
+  for(let i=0;i<11;i++){const u=(i+.5)/11,a=.06+.05*Math.sin(t*.9+i*2.7),p:P=[nearL[0]+(nearR[0]-nearL[0])*u,nearL[1]+(nearR[1]-nearL[1])*u];this.path([beam.origin,p],rgba(col,a),undefined,.7);}
+  c.restore();
+  this.bloom(x,lensY,50,23,col,.82);this.bloom(x,lensY,21,9,WHITE,.78);
+  for(let i=0;i<15;i++){const u=(t*.48+i/15)%1,px=x+(beam.center[0]-x)*u+Math.sin(i*2.4+t*.35)*(8+55*u),py=lensY+(beam.center[1]-lensY)*u;c.fillStyle=rgba(col,(1-u)*.44);c.fillRect(px,py,1.5,2.5);}
  }
  fieldClip(){const c=this.c;c.beginPath();c.rect(FIELD_WINDOW.left,FIELD_WINDOW.top,FIELD_WINDOW.right-FIELD_WINDOW.left,FIELD_WINDOW.bottom-FIELD_WINDOW.top);c.clip();}
  terrainLayer(){
@@ -78,8 +81,9 @@ class Relief{
   const hull:Outline=[[-r+5,-d], [r-5,-d],[r,-d+5],[r,d-5],[r-5,d],[-r+5,d],[-r,d-5],[-r,-d+5]];
   this.prism(hull,0,0,0,'#28778a',-3);
   const surface=hull.map(([x,z])=>this.project(x,z,0));
-  const g=c.createLinearGradient(0,300,0,570);g.addColorStop(0,'#153b4a');g.addColorStop(.55,'#20505b');g.addColorStop(1,'#163b48');
-  this.path(surface,'#89dfe7',undefined,2,true);c.fillStyle=g;c.fill();c.stroke();
+  const g=c.createLinearGradient(0,300,0,615);g.addColorStop(0,'rgba(18,58,77,.65)');g.addColorStop(.55,'rgba(29,84,103,.72)');g.addColorStop(1,'rgba(18,62,87,.60)');
+  this.path(hull.map(([x,z])=>this.project(x,z,-3)),'rgba(106,220,250,.48)','rgba(25,109,151,.15)',1.6,true);
+  this.path(surface,'#8de7fa',undefined,2.2,true);c.fillStyle=g;c.fill();c.stroke();
   c.save();this.path(surface,'',undefined,1,true);c.clip();
   // Faint geographical subdivisions instead of an all-dominant wire grid.
   for(let x=-r;x<r;x+=8)this.line([x,-d,0],[x,d,0],'rgba(118,210,222,.105)',.8);
@@ -118,7 +122,10 @@ class Relief{
    this.prism(HQ_HULL,x,0,4.7,col,0,side);this.prism(HQ_HULL.map(([a,b])=>[a*.56,b*.56] as const),x,0,2.8,col,4.7,side);
   }
   for(let i=0;i<sectors.length;i++){const s=sectors[i];this.ring(0,s.z,5,.3,'#9de3e4',2.2);for(const hull of POST_HULLS[i])this.prism(hull,0,s.z,i===2?3.8:3.1,'#9ed7df');}
-  // Register the layered lip and small calibrated ticks without covering terrain.
+  // Bright receiving rim and translucent lower optical layer.
+  c.save();c.shadowColor='#45ceff';c.shadowBlur=13;this.path(surface,'rgba(113,224,255,.82)',undefined,2.5,true);c.restore();
+  for(const [x,z] of hull){this.line([x,z,-3],[x,z,0],'rgba(146,233,255,.52)',1.4);}
+  // Calibrated ticks without covering terrain.
   for(let i=0;i<=16;i++){const x=-r+5+i*(2*r-10)/16;this.line([x,d,0],[x,d+1.7,-.1],'#89ccd9',1);}
  }
  cachedTerrain(){
@@ -128,8 +135,8 @@ class Relief{
  labelAt(s:string,p:P,col:string,sub?:string,dx=0,dy=-16){
   const [x,y]=p,tx=x+dx,ty=y+dy;
   this.path([[x,y],[x,y-6],[tx,ty+4]],rgba(col,.8),undefined,1.1);
-  const c=this.c;c.save();c.shadowColor='#061b26';c.shadowBlur=6;this.text(s,tx,ty,20,col,'center',700);
-  if(sub)this.text(sub,tx,ty+15,12,'#c1e5e8','center');c.restore();
+  const c=this.c;c.save();c.shadowColor='#061b26';c.shadowBlur=6;this.text(s,tx,ty,23,col,'center',700);
+  if(sub)this.text(sub,tx,ty+16,14,'#c1e5e8','center');c.restore();
  }
  formation(x:number,z:number,side:number,col:string){
   const p=this.project(x,z,1.4),q=this.project(x+side*2.1,z,1.4),b=this.project(x,z,0);
@@ -138,9 +145,9 @@ class Relief{
  }
  operation(t:number){
   this.mode='operation';const c=this.c;this.emitter(t);c.save();this.fieldClip();
-  this.bloom(846,522,315,143,'#3ab8db',.13);
+  this.bloom(846,455,440,200,'#3ab8db',.13);
   // The existing bottom mission brief owns the title. Keep only local force identification.
-  this.text('BLUE FORCE',595,377,14,BLUE);this.text('RIVAL FORCE',1097,377,14,ORANGE,'right');
+  this.text('BLUE FORCE',501,251,17,BLUE);this.text('RIVAL FORCE',1191,251,17,ORANGE,'right');
   this.cachedTerrain();
   const scan=-60+120*((t*.12)%1);
   this.path(this.rect(scan,0,1.6,78,.22),'rgba(133,236,248,.44)','rgba(120,223,238,.13)',1,true);
@@ -187,13 +194,13 @@ class Relief{
  }
  simulator(t:number,models:HubTurntables|null){
   this.mode='simulator';const c=this.c;this.emitter(t,true);c.save();this.fieldClip();
-  const d=drillSample(t),u=d.u;this.bloom(846,505,220,142,'#6ad8ed',.14);
+  const d=drillSample(t),u=d.u;this.bloom(846,500,290,170,'#6ad8ed',.14);
   const names=['FLIGHT','MISSILE LOCK','TACTICAL AIRLIFT'];
-  this.text('SYSTEMS DEMO   /   0'+(d.index+1),846,321,13,'#9bd0dc','center');
-  this.text(names[d.index],846,346,22,WHITE,'center',700);
-  for(let i=0;i<3;i++)this.path([[798+i*34,356],[824+i*34,356]],i===d.index?'#c6f5ff':'rgba(110,181,199,.31)',undefined,i===d.index?2.8:1.1);
+  this.text('SYSTEMS DEMO   /   0'+(d.index+1),846,229,15,'#9bd0dc','center');
+  this.text(names[d.index],846,256,25,WHITE,'center',700);
+  for(let i=0;i<3;i++)this.path([[798+i*34,268],[824+i*34,268]],i===d.index?'#c6f5ff':'rgba(110,181,199,.31)',undefined,i===d.index?2.8:1.1);
   // Persistent optical platform; only the demonstration content crossfades.
-  this.pod(0,0,22,t);this.pod(0,0,29,t*.7);
+  this.pod(0,0,31,t);this.pod(0,0,39,t*.7);
   for(let j=-2;j<=2;j++)this.line([j*9,-17,0],[j*9,17,0],'rgba(121,199,220,.13)',1);
   for(let j=-2;j<=2;j++)this.line([-17,j*9,0],[17,j*9,0],'rgba(121,199,220,.13)',1);
   const alpha=.25+.75*d.fade;c.save();c.globalAlpha*=alpha;
@@ -232,7 +239,12 @@ export class HubProjection{
  private lastTick=-1;private lastMix='';private models:HubTurntables|null=null;
  constructor(private canvas:HTMLCanvasElement,private shade:HTMLElement,private root:HTMLElement){
   canvas.width=1254;canvas.height=706;this.c=canvas.getContext('2d')!;this.art=new Relief(this.c);
-  const hardware=document.getElementById('hub-projector') as HTMLCanvasElement;hardware.width=1254;hardware.height=706;const hc=hardware.getContext('2d')!;hc.setTransform(hardware.width/W,0,0,hardware.height/H,0,0);new Relief(hc).housing();hardware.dataset.registration='console-p18';
+  const hardware=document.getElementById('hub-projector') as HTMLCanvasElement;hardware.width=1254;hardware.height=706;const hc=hardware.getContext('2d')!;hc.setTransform(hardware.width/W,0,0,hardware.height/H,0,0);new Relief(hc).housing();hardware.dataset.registration='console-p19-fallback';
+  const device=new Image();device.onload=()=>{hc.clearRect(0,0,W,H);const {x,y,lensY}=EMITTER;
+   hc.save();hc.translate(x,y-3);hc.scale(1,.15);const shadow=hc.createRadialGradient(0,0,0,0,0,100);shadow.addColorStop(0,'rgba(0,0,0,.6)');shadow.addColorStop(1,'rgba(0,0,0,0)');hc.fillStyle=shadow;hc.fillRect(-100,-100,200,200);hc.restore();
+   // Normalized 176×86 genuine alpha asset; lens at 21% of its height.
+   hc.drawImage(device,x-88,lensY-18,176,86);hardware.dataset.registration='console-p19';
+  };device.onerror=()=>{hardware.dataset.registration='console-p19-fallback';};device.src=new URL('./hub/projector-p19.webp',document.baseURI).href;
  }
  setModels(models:HubTurntables|null){this.models=models;this.lastTick=-1;}
  select(mode:HubMode,now:number,reduced:boolean){
@@ -246,7 +258,7 @@ export class HubProjection{
   this.shade.style.opacity=String(m.glass);
   this.root.style.setProperty('--projection-light',String(Math.max(m.operation,m.simulator)));
   this.root.dataset.glass=m.glass>.995?'dark':m.glass<.005?'clear':'transition';
-  this.canvas.dataset.projection=this.mode;this.canvas.dataset.opticalStage='console-p18';
+  this.canvas.dataset.projection=this.mode;this.canvas.dataset.opticalStage='console-p19';
   this.canvas.dataset.mix=m.operation.toFixed(3)+','+m.simulator.toFixed(3);
   const tick=reduced?0:Math.floor(now/66.7),transition=now-this.since<640&&!reduced;
   const mixKey=this.canvas.dataset.mix!;if(!transition&&(tick===this.lastTick&&mixKey===this.lastMix||mixKey==='0.000,0.000'&&this.lastMix===mixKey))return;this.lastTick=tick;this.lastMix=mixKey;

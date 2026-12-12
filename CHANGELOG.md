@@ -1,3 +1,5 @@
+## v0.5.112 — P19 concept-first holographic composition
+- Rebuild Operation around the approved large, player-facing map; independent transparent projector illustration, registered lens and broad footprint light fan, translucent layered relief, brighter rim and enlarged VR stage. Preserve accepted lighting, antenna ID, menu, OP and gameplay. Update geometry and browser checks.
 ## v0.5.111 — P18 console-anchored optical volume
 - Reference-driven shared perspective camera and substantially lower foreground optical field; raised persistent console projector and focused emission shaft, remove redundant floating headers/footers, central VR pod persists through training demonstrations. Anchor ID to actual viewer-left antenna loft tip with shorter leader. Preserve approved P17 lighting and existing gameplay/OP. Add foreground/anchor regression tests.
 

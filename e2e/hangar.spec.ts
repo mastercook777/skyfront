@@ -126,7 +126,7 @@ test('P16 optical field stays clear of menus and console; modes use distinct det
  await expect(hub).toHaveAttribute('data-ready','true');
  const faces=(await screens.getAttribute('data-projection-faces'))!.split(',').map(Number);for(const n of faces){expect(n).toBeGreaterThan(1800);expect(n).toBeLessThanOrEqual(6500);}
  await page.locator('#mission').click();await expect(projection).toHaveAttribute('data-mix','1.000,0.000');await expect(screens).toHaveAttribute('data-mode','operation');
- const bounds=await projection.evaluate((e:HTMLCanvasElement)=>{const c=e.getContext('2d')!,d=c.getImageData(0,0,e.width,e.height).data;let bad=0,field=0,emitter=0;for(let y=0;y<e.height;y++)for(let x=0;x<e.width;x++){if(d[(y*e.width+x)*4+3]<100)continue;const a=x*1672/e.width,b=y*941/e.height;if(a>=489&&a<=1232&&b>=204&&b<=651)field++;else if(a>=580&&a<=1110&&b>=500&&b<=755)emitter++;else bad++;}return{bad,field,emitter};});
+ const bounds=await projection.evaluate((e:HTMLCanvasElement)=>{const c=e.getContext('2d')!,d=c.getImageData(0,0,e.width,e.height).data;let bad=0,field=0,emitter=0;for(let y=0;y<e.height;y++)for(let x=0;x<e.width;x++){if(d[(y*e.width+x)*4+3]<100)continue;const a=x*1672/e.width,b=y*941/e.height;if(a>=400&&a<=1292&&b>=204&&b<=651)field++;else if(a>=580&&a<=1110&&b>=500&&b<=755)emitter++;else bad++;}return{bad,field,emitter};});
  expect(bounds.field).toBeGreaterThan(2000);expect(bounds.emitter).toBeGreaterThan(50);expect(bounds.bad).toBe(0);
  await page.screenshot({path:'test-results/hub-p16-operation-'+info.project.name+'.png'});
  await page.locator('#training').click();await expect(screens).toHaveAttribute('data-mode','simulator');await expect(projection).toHaveAttribute('data-drill','flight');await expect(projection).toHaveAttribute('data-mix','0.000,1.000');await page.screenshot({path:'test-results/hub-p16-flight-'+info.project.name+'.png'});
@@ -151,13 +151,14 @@ test('P18 antenna optical ID and mode-specific source-mask practical lights',asy
 });
 
 
-test('P18 permanent console projector and foreground tactical optical volume',async({page},info)=>{
+test('P19 illustrated console projector and wide tactical optical volume',async({page},info)=>{
  await page.goto('/hangar.html');const hub=page.locator('#hangar'),stage=page.locator('#hub-projection'),hardware=page.locator('#hub-projector');
- await expect(hub).toHaveAttribute('data-ready','true');await expect(hardware).toHaveAttribute('data-registration','console-p18');
+ await expect(hub).toHaveAttribute('data-ready','true');await expect(hardware).toHaveAttribute('data-registration','console-p19');
  const hash=()=>hardware.evaluate((e:HTMLCanvasElement)=>{const d=e.getContext('2d')!.getImageData(0,0,e.width,e.height).data;let h=0;for(let i=0;i<d.length;i+=4)h=(Math.imul(h,31)+d[i]+d[i+3])|0;return h;});const before=await hash();expect(before).not.toBe(0);
- await page.locator('#mission').click();await expect(stage).toHaveAttribute('data-mix','1.000,0.000');await expect(stage).toHaveAttribute('data-optical-stage','console-p18');
- const foreground=await stage.evaluate((e:HTMLCanvasElement)=>{const c=e.getContext('2d')!,d=c.getImageData(0,0,e.width,e.height).data;let count=0;for(let y=0;y<e.height;y++)for(let x=0;x<e.width;x++){const xx=x*1672/e.width,yy=y*941/e.height;if(xx>=515&&xx<=1150&&yy>=605&&yy<=650&&d[(y*e.width+x)*4+3]>100)count++;}return count;});expect(foreground).toBeGreaterThan(200);
- expect(await hash()).toBe(before);await page.screenshot({path:'test-results/hub-p18-operation-'+info.project.name+'.png'});
- await page.locator('#training').click();await expect(stage).toHaveAttribute('data-mix','0.000,1.000');expect(await hash()).toBe(before);await page.screenshot({path:'test-results/hub-p18-simulator-'+info.project.name+'.png'});
- await page.locator('#unit').click();await expect(hub).toHaveAttribute('data-glass','clear');expect(await hash()).toBe(before);await page.screenshot({path:'test-results/hub-p18-hangar-'+info.project.name+'.png'});
+ await page.locator('#mission').click();await expect(stage).toHaveAttribute('data-mix','1.000,0.000');await expect(stage).toHaveAttribute('data-optical-stage','console-p19');
+ const foreground=await stage.evaluate((e:HTMLCanvasElement)=>{const c=e.getContext('2d')!,d=c.getImageData(0,0,e.width,e.height).data;let count=0;for(let y=0;y<e.height;y++)for(let x=0;x<e.width;x++){const xx=x*1672/e.width,yy=y*941/e.height;if(xx>=425&&xx<=1268&&yy>=535&&yy<=640&&d[(y*e.width+x)*4+3]>100)count++;}return count;});expect(foreground).toBeGreaterThan(2000);
+ const wings=await stage.evaluate((e:HTMLCanvasElement)=>{const d=e.getContext('2d')!.getImageData(0,0,e.width,e.height).data;let left=0,right=0;for(let y=0;y<e.height;y++)for(let x=0;x<e.width;x++){const xx=x*1672/e.width,yy=y*941/e.height;if(yy<340||yy>640||d[(y*e.width+x)*4+3]<100)continue;if(xx<490)left++;if(xx>1202)right++;}return {left,right};});expect(wings.left).toBeGreaterThan(100);expect(wings.right).toBeGreaterThan(100);
+ expect(await hash()).toBe(before);await page.screenshot({path:'test-results/hub-p19-operation-'+info.project.name+'.png'});
+ await page.locator('#training').click();await expect(stage).toHaveAttribute('data-mix','0.000,1.000');expect(await hash()).toBe(before);await page.screenshot({path:'test-results/hub-p19-simulator-'+info.project.name+'.png'});
+ await page.locator('#unit').click();await expect(hub).toHaveAttribute('data-glass','clear');expect(await hash()).toBe(before);await page.screenshot({path:'test-results/hub-p19-hangar-'+info.project.name+'.png'});
 });
