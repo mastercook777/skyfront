@@ -9,8 +9,15 @@ describe('P16 registered optical field',()=>{
   expect(EMITTER.y).toBeGreaterThan(FIELD_WINDOW.bottom);
  });
  it('aligns both beam footprints to the stationary lens and expands the near edge',()=>{
-  for(const mode of ['operation','simulator'] as const){const b=opticalBeam(mode);expect(b.origin).toEqual([EMITTER.x,EMITTER.y-10]);expect(b.left[0]).toBeLessThan(b.center[0]);expect(b.right[0]).toBeGreaterThan(b.center[0]);expect(b.center[1]).toBeLessThan(b.origin[1]-70);expect(Math.abs(b.center[0]-b.origin[0])).toBeLessThan(30);const near=projectHolo(20,30,0,mode)[0]-projectHolo(-20,30,0,mode)[0],far=projectHolo(20,-30,0,mode)[0]-projectHolo(-20,-30,0,mode)[0];expect(near).toBeGreaterThan(far);}
-  expect(opticalPose.operation.sx).toBeGreaterThan(opticalPose.simulator.sx);
+  for(const mode of ['operation','simulator'] as const){const b=opticalBeam(mode);expect(b.origin).toEqual([EMITTER.x,EMITTER.lensY]);expect(b.left[0]).toBeLessThan(b.center[0]);expect(b.right[0]).toBeGreaterThan(b.center[0]);expect(b.center[1]).toBeLessThan(b.origin[1]-70);expect(Math.abs(b.center[0]-b.origin[0])).toBeLessThan(30);const near=projectHolo(20,30,0,mode)[0]-projectHolo(-20,30,0,mode)[0],far=projectHolo(20,-30,0,mode)[0]-projectHolo(-20,-30,0,mode)[0];expect(near).toBeGreaterThan(far);}
+  expect(opticalPose.operation.scale).toBeGreaterThan(opticalPose.simulator.scale);
+ });
+ it('moves the relief visibly in front of the central sill instead of constraining it to the window',()=>{
+  expect(projectHolo(0,0)[1]-451).toBeGreaterThanOrEqual(65);
+  expect(projectHolo(0,0,0,'simulator')[1]-502).toBeGreaterThanOrEqual(40);
+  expect(projectHolo(0,FIELD_Z-4)[1]).toBeGreaterThan(605);
+  expect(projectHolo(0,FIELD_Z-4)[1]).toBeLessThan(650);
+  expect(EMITTER.lensY).toBeGreaterThan(FIELD_WINDOW.bottom);
  });
  it('fits the entire moving aircraft below the phase strip',()=>{
   for(let i=0;i<=100;i++){const [x,y]=flightDemoPoint(i/100),r=FLIGHT_MODEL_RADIUS;expect(x-r).toBeGreaterThan(DRILL_SAFE.left);expect(x+r).toBeLessThan(DRILL_SAFE.right);expect(y-r).toBeGreaterThan(DRILL_SAFE.top);expect(y+r).toBeLessThan(DRILL_SAFE.bottom);}

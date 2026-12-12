@@ -1,3 +1,6 @@
+## v0.5.111 — P18 console-anchored optical volume
+- Reference-driven shared perspective camera and substantially lower foreground optical field; raised persistent console projector and focused emission shaft, remove redundant floating headers/footers, central VR pod persists through training demonstrations. Anchor ID to actual viewer-left antenna loft tip with shorter leader. Preserve approved P17 lighting and existing gameplay/OP. Add foreground/anchor regression tests.
+
 ## v0.5.110 — P17 spatial and lighting finish
 - Align two optical footprints to shared console lens with distinct perspective/scale and derived beam; move tactical field lower, retain VR demos. Original warm Hangar, dim teal Operation and cooler brighter Simulator practical lights using source-derived lamp masks and isolated room grade. Track actual Vanguard helmet sensor; passive class/armament ID and updated monitors. Preserve approved room, controls, routes, opening and battle. Add geometry, lighting and browser regressions.
 

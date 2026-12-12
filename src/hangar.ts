@@ -61,19 +61,22 @@ async function build(){
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
  const bay=buildBay();displays.setModels(bay.mech.root);projection.setModels(displays.diagnosticModels);let camera=bayCamera(),raf=0,last=0,nextFrame=0,elapsed=0,frame=0,active=true;
- const samplePoint=new T.Vector3(),chestPoint=new T.Vector3();
+ const samplePoint=new T.Vector3(),chestPoint=new T.Vector3(),otherTip=new T.Vector3();
  app.dataset.pitch=String(BAY_PITCH);
  function draw(){drawInterface(elapsed);if(app.dataset.glass!=='dark')renderer.render(bay.scene,camera);app.dataset.frameCount=String(++frame);}
  function resize(){const s=layout();if(s.width<1||s.height<1)return;camera=bayCamera(s.width/s.height);
-  // Project the actual helmet optical sensor, in the head's local rig space.
-  // localToWorld includes the final grounded offset and pose.
+  // Actual antenna loft tip, not a screen offset from the face. Pick the
+  // viewer-left antenna after camera projection so portrait/cover keep it left.
   bay.mech.root.updateMatrixWorld(true);
-  samplePoint.set(0,.20,.37);bay.mech.head.localToWorld(samplePoint);samplePoint.project(camera);
+  const a=bay.mech.head.getObjectByName('vanguard-antenna--1')!,b=bay.mech.head.getObjectByName('vanguard-antenna-1')!;
+  a.localToWorld(samplePoint.set(0,.71,-.18));samplePoint.project(camera);
+  b.localToWorld(otherTip.set(0,.71,-.18));otherTip.project(camera);
+  if(otherTip.x<samplePoint.x){const swap=samplePoint.clone();samplePoint.copy(otherTip);otherTip.copy(swap);}
   chestPoint.set(0,2.65,0).project(camera);
   // Exactly the same screen-space transform is applied to the painted bay and live canvas.
   const style=getComputedStyle(app),scale=Number(style.getPropertyValue('--bay-scale')),shiftX=parseFloat(style.getPropertyValue('--bay-shift-x'))/100,shiftY=parseFloat(style.getPropertyValue('--bay-shift-y'))/100;
   const fx=.5+samplePoint.x*.5*scale+shiftX,fy=.5-samplePoint.y*.5*scale+shiftY;
-  app.dataset.frameX=fx.toFixed(3);app.dataset.frameY=fy.toFixed(3);app.dataset.frameAnchor='helmet-sensor';app.dataset.chestY=(.5-chestPoint.y*.5*scale+shiftY).toFixed(3);
+  app.dataset.frameX=fx.toFixed(3);app.dataset.frameY=fy.toFixed(3);app.dataset.frameAnchor='left-antenna';app.dataset.otherAntennaX=(.5+otherTip.x*.5*scale+shiftX).toFixed(3);app.dataset.chestY=(.5-chestPoint.y*.5*scale+shiftY).toFixed(3);
   app.style.setProperty('--frame-x',(fx*100)+'%');app.style.setProperty('--frame-y',(fy*100)+'%');
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25,1440/s.width,810/s.height));renderer.setSize(s.width,s.height);
   if(active&&!document.hidden)draw();}

@@ -265,3 +265,9 @@
 #hangar .marker-loadout{font-size:clamp(7px,1.28cqh,10px);color:#aed3dd;letter-spacing:.06em;padding-top:.3cqh;border-top:1px solid #a7dce16b}
 #hangar .marker-target{width:8px;height:8px;border-color:#e3faff;box-shadow:0 0 5px #91e8ff88;background:transparent}
 @media(prefers-reduced-motion:reduce){#hangar[data-room=painted-p10] #painted-room,#hangar .hub-lamp-layer{transition:none}}
+
+/* P18: stationary physical projector in front of the sill; only emitted light animates. */
+#hub-projector{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
+#hangar .frame-marker{left:calc(var(--frame-x,48%) - 3.8cqw);top:calc(var(--frame-y,36%) - 2.6cqh)}
+#hangar .marker-lead{width:3.8cqw;height:2.6cqh}
+#hangar .marker-target{left:calc(100% + 3.8cqw);top:calc(50% + 2.6cqh);width:6px;height:6px}

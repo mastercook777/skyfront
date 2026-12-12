@@ -93,7 +93,7 @@ function headRig(body:T.Group,team:T.Material,eye:T.Material){
   facet(head,[pt(.326,.055,.271),pt(.34,.015,.22),pt(.205,-.182,.276),pt(.244,-.04,.314)],panelShade);
   const sensor=cylinder(head,.105,.07,team===orange?rivalTrim:red,s*.35,.11,-.09);sensor.rotation.z=Math.PI/2;
   const ear=shell(head,[[.045,.075,.14,0],[.26,.085,.15,-.04],[.40,.06,.085,-.08]],team,s*.345,0,-.105);ear.rotation.z=s*.12;
-  const antenna=shell(head,[[0,.064,.073,0],[.28,.043,.05,-.055],[.71,.010,.017,-.18]],ivory,s*.32,.31,-.19);antenna.rotation.x=-.30;antenna.rotation.z=-s*.40;
+  const antenna=shell(head,[[0,.064,.073,0],[.28,.043,.05,-.055],[.71,.010,.017,-.18]],ivory,s*.32,.31,-.19);antenna.rotation.x=-.30;antenna.rotation.z=-s*.40;antenna.name='vanguard-antenna-'+s;
   const mount=b(head,.10,.135,.105,team,s*.34,.37,-.20);mount.rotation.z=-s*.32;
  }
  // Tiny chin cap and compact brow sensor; no vertical protruding nasal strip.
