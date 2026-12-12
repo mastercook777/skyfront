@@ -1,3 +1,6 @@
+## v0.5.79 — Sortie P3.15 A R6 aircraft spacing
+- Producer accepts A R5 fighter and aligned exhaust. Translate the entire aircraft/exhaust group upward 32 SVG units to improve wordmark clearance. No path, scale, angle, layout, menu, music or game changes. Keep R5 and C R2 for reference.
+
 ## v0.5.78 — Sortie P3.14 A R5 nozzle-aligned exhaust
 - Restore exact A R3 airframe after R4 perspective rejection. Only two exhaust trails change: attach to paired engine outlets and taper strictly aft in the original aircraft local coordinates. Preserve all other R3 geometry, title layout and accepted OP; C R2 remains reference.
 

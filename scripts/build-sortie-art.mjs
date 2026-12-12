@@ -61,6 +61,13 @@ const r5Dark=await phoneLogoAudit(logoR5);
 if(r5Dark<newDark*.9)throw Error('R5 degraded R3 contrast proxy');
 await copyFile(logoR5,titleOut+'/skyfront-logo-a-r5.svg');
 console.log('Sortie A R5: exact R3 aircraft, twin nozzle-aligned aft trails; 240px dark pixels '+r5Dark);
+// R6: producer accepted R5 airframe and exhaust; only move their common group.
+const logoR6='art/op/candidates/skyfront-logo-a-r6.svg',r6svg=await readFile(logoR6,'utf8');
+if(r6svg.replace('SKYFRONT — A R6','SKYFRONT — A R5').replace('<g id="aircraft-and-contrails" transform="translate(0 -32)">','<g id="aircraft-and-contrails">')!==r5svg||!r6svg.includes('id="aircraft-and-contrails" transform="translate(0 -32)"'))throw Error('R6 must only translate the accepted R5 aircraft/exhaust group');
+const r6Dark=await phoneLogoAudit(logoR6);
+if(r6Dark<r5Dark*.95)throw Error('R6 degraded R5 contrast proxy');
+await copyFile(logoR6,titleOut+'/skyfront-logo-a-r6.svg');
+console.log('Sortie A R6: exact R5 group shifted upward 32 SVG units; 240px dark pixels '+r6Dark);
 console.log('Sortie: generated isolated Title candidate assets');
 
  // P3.3: two independent, non-overlapping transparent portrait cels in one

@@ -107,3 +107,6 @@ Producer accepts R3 contrast improvement but rejects the aircraft reading as top
 
 ## P3.14 A R5 nozzle registration
 Producer rejects R4 viewpoint, explicitly requests R3 aircraft restored with only exhaust position/direction fixed. Preserve every R3 path except cool/warm contrails. Both taper aft along local -X from paired nozzle centers (-113, ±16) in the unchanged translate(1140 376) rotate(-17) transform. Root overlaps the engine edge, avoids detached or sideways trails. A R5 default, C R2 reference; no change to letterforms, layout, cast, formation, music, menu or game. Phone approval pending.
+
+## P3.15 A R6 spacing
+Producer accepts R5 airframe/exhaust and requests slightly more separation from lettering. Translate the common aircraft-and-contrails group upward 32 SVG units only (approx. 7 px at a 300px-wide logo). All inner paths, relative nozzle alignment, colors, viewBox, wordmark, ring and Title layout unchanged. A R6 default, C R2 reference. Candidate awaiting spacing approval.

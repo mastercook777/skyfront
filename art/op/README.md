@@ -57,3 +57,5 @@ P3.12: producer selects A direction; `art/op/candidates/skyfront-logo-a-r3.svg` 
 P3.13: `art/op/candidates/skyfront-logo-a-r4.svg` replaces only A R3 aircraft and contrail paths with hand-authored front-quarter vector geometry; runtime `public/op/title/skyfront-logo-a-r4.svg`. Exact non-aircraft art protected at build. R3 remains archived; no final promotion before device review.
 
 P3.14: `art/op/candidates/skyfront-logo-a-r5.svg` is the exact R3 airframe/wordmark with only twin nozzle-registered trails changed. R4 rejected; R3/R4 remain archived. Build validates and copies R5 into `public/op/title/`. Candidate, not approved master.
+
+P3.15: `art/op/candidates/skyfront-logo-a-r6.svg` preserves accepted R5 geometry and translates only the aircraft/exhaust group upward 32 SVG units. Build validates exact remainder and copies R6 into `public/op/title/`. R5 retained; candidate pending spacing approval.

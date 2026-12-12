@@ -34,7 +34,7 @@ const titlePilot=$<HTMLCanvasElement>('title-pilot'),titleOperator=$<HTMLCanvasE
 const cast=[new TitleCast(titlePilot,0,import.meta.env.BASE_URL),new TitleCast(titleOperator,1,import.meta.env.BASE_URL)],reduceCast=matchMedia('(prefers-reduced-motion: reduce)');
 const titleLogoArt=$<HTMLImageElement>('title-logo-art');
 const logoReviewButtons=[$<HTMLButtonElement>('logo-a'),$<HTMLButtonElement>('logo-c')],logoJump=$<HTMLButtonElement>('logo-jump');
-const logoReviewImages=['skyfront-logo-a-r5.svg','skyfront-logo-c-r2.svg'].map(file=>{const image=new Image();image.src=import.meta.env.BASE_URL+'op/title/'+file;return image;});
+const logoReviewImages=['skyfront-logo-a-r6.svg','skyfront-logo-c-r2.svg'].map(file=>{const image=new Image();image.src=import.meta.env.BASE_URL+'op/title/'+file;return image;});
 const logoReviewQuery=new URLSearchParams(location.search);
 function selectReviewLogo(i:number){titleLogoArt.src=logoReviewImages[i].src;titleLogoArt.dataset.variant=i===0?'a':'c';logoReviewButtons.forEach((button,index)=>button.setAttribute('aria-pressed',String(i===index)));}
 selectReviewLogo(logoReviewQuery.get('logo')==='c'?1:0);
