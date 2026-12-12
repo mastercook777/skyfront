@@ -1,3 +1,6 @@
+## v0.5.96 — P6 reject mismatched command-room painting
+- Remove the second P5 interior candidate from runtime and build output; retain the first stylized bay and its exact live registration. Use a single smaller, solid near-side cabin aperture with machined frame, separate glazing and existing desk. Preserve controls, OP, battle and network fallback. Add source/runtime rejection checks to browser and Pages verification.
+
 ## v0.5.93 — P5 style and command-room depth trial
 - Replace the default painted bay with a stylized mechanical candidate; retain P3 via ?bay=p3. Independently mask illustrated foreground beams, composite live glass and a solid command console, seat the Operator terminal in its mount and integrate existing controls into recessed desk panels. Adjust local bay lighting and crew route, retain 45° camera, model, navigation and all OP/battle behavior. Verify original hashes and runtime assets, add visual comparison regression.
 

@@ -79,7 +79,8 @@ jobs:
                 hangar="$(curl -fsSL --max-time 12 "${base}hangar.html?_=$nonce" || true)"
                 hangarasset="$(printf '%s' "$hangar" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
                 if [ -z "$hangarasset" ] || ! curl -fsSL --max-time 15 "${base}${hangarasset#./}" -o /dev/null || ! printf '%s' "$hangar" | grep -q 'href="./game.html?prepare=1"'; then sleep 3; continue; fi
-                for image in service-bay-p3.webp service-bay-p5.webp bridge-interior-p5.webp; do curl -fsSL --max-time 15 "${base}hub/$image" -o /dev/null; done
+                for image in service-bay-p3.webp service-bay-p5.webp; do curl -fsSL --max-time 15 "${base}hub/$image" -o /dev/null; done
+                if ! printf '%s' "$hangar" | grep -q 'id="cabin-frame"' || printf '%s' "$hangar" | grep -q 'bridge-interior-p5.webp'; then sleep 3; continue; fi
                 echo "SKYFRONT_HANGAR_ONLINE_VERIFIED"
                 echo "SKYFRONT_HUD_STUDIO_ONLINE_VERIFIED"
                 echo "SKYFRONT_ONLINE_VERIFIED v$actual (game + opening + sortie + art + exact Take 1)"
