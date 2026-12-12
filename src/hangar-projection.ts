@@ -289,7 +289,7 @@ export class HubProjection{
  constructor(private canvas:HTMLCanvasElement,private shade:HTMLElement,private root:HTMLElement){
   canvas.width=1254;canvas.height=706;this.c=canvas.getContext('2d')!;this.art=new Relief(this.c);
   const hardware=document.getElementById('hub-projector') as HTMLCanvasElement;hardware.width=1254;hardware.height=706;const hc=hardware.getContext('2d',{willReadFrequently:true})!;hc.setTransform(hardware.width/W,0,0,hardware.height/H,0,0);new Relief(hc).housing();hardware.dataset.registration='console-p22-fallback';
-  const device=new Image();device.onload=()=>{hc.clearRect(0,0,W,H);const {x,y,lensY}=EMITTER;
+  const device=new Image();const paintDevice=()=>{hc.clearRect(0,0,W,H);const {x,y,lensY}=EMITTER;
    // Soft ambient occlusion and a tight contact shadow seat the housing
    // against the console; preserve the original independent illustration.
    const contact=(yy:number,rx:number,ry:number,alpha:number)=>{hc.save();hc.translate(x,yy);hc.scale(rx,ry);const g=hc.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(3,9,16,'+alpha+')');g.addColorStop(.56,'rgba(3,9,16,'+alpha*.72+')');g.addColorStop(1,'rgba(3,9,16,0)');hc.fillStyle=g;hc.fillRect(-1,-1,2,2);hc.restore();};
@@ -300,7 +300,7 @@ export class HubProjection{
    hc.drawImage(device,x-width/2,lensY-lensOffset,width,height);
    hardware.dataset.registration='console-p22';hardware.dataset.mount='tabletop-contact';
 
-  };device.onerror=()=>{hardware.dataset.registration='console-p22-fallback';};device.src=new URL('./hub/projector-p19.webp',document.baseURI).href;
+  };device.src=new URL('./hub/projector-p19.webp',document.baseURI).href;void decodeAssetImage(device).then(paintDevice).catch(()=>{hardware.dataset.registration='console-p22-fallback';});
  }
  setModels(models:HubTurntables|null){this.models=models;this.lastTick=-1;}
  select(mode:HubMode,now:number,reduced:boolean){

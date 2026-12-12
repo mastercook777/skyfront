@@ -1,3 +1,6 @@
+## v0.5.122 — N4/P22 concurrent integration fix
+- Keep P22 tabletop geometry and contact shadow unchanged; wire projector image decode to shared CDN recovery and validate non-fallback registration rather than an obsolete visual iteration ID.
+
 ## v0.5.121 — N4 JSDMirror resource recovery
 - Enable verified immutable CNB-backed JSD routes for OP/Hub runtime resources, stagger CDN failover, retain byte integrity and normal primary loading, add projector fallback and live browser regression. No gameplay or art changes.
 

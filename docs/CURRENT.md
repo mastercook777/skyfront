@@ -1,8 +1,8 @@
-# Current handoff — v0.5.121
+# Current handoff — v0.5.122
 Updated 2026-12-12. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Network reliability — N4 JSD production integration
-N3 immutable JSD .cn/.com passed 16/16 live SHA-256/CORS browser checks (run 48995097199); native CNB Raw/API blocked, legacy JSD path 404. v0.5.121 enables verified JSD fallback in Pages, exact build hash, staggered alternate, projector recovery and live blocked-primary OP/audio/Hub/deck + corruption/static escape tests. Zero cost, Pages independent, no art/gameplay changes. CI and mainland physical device acceptance pending. Initial HTML/JS/CSS still GitHub-dependent. See modules/network.md.
+N3 immutable JSD .cn/.com passed 16/16 live SHA-256/CORS browser checks (run 48995097199); native CNB Raw/API blocked, legacy JSD path 404. v0.5.121 enables verified JSD fallback in Pages, exact build hash, staggered alternate, projector recovery and live blocked-primary OP/audio/Hub/deck + corruption/static escape tests. Zero cost, Pages independent, no art/gameplay changes. v0.5.121 Pages verified, 388 unit passes/3 historical failures; Chromium live OP image/manifest/audio, corruption recovery and Hub room/plate passed before obsolete P21 projector assertion timed out (run 48995769831). v0.5.122 integrates projector recovery on P22 without visual changes, checks non-fallback registration. New CI and mainland physical device acceptance pending. Initial HTML/JS/CSS still GitHub-dependent. See modules/network.md.
 
 ## Command Hub — P22 tabletop contact
 P21 Pages and Hub review passed. Producer iPhone screenshot rejects raised projector: its foot floats above the actual horizontal console. P22 removes artificial saddle and seats same hardware at y738 in painted tabletop band y726–750 (lens y682). Ultrawide-only footer clearance prevents unnecessary upward relocation. Keep P21 acquisition, P19 camera/map, P20 optics/labels and all other art. P22 CI and visual acceptance pending. See modules/hangar.md.

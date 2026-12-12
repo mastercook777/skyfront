@@ -55,7 +55,7 @@ for(const engine of [chromium,webkit]){
   await app.locator('#title-start').click();await app.waitForURL('**/hangar.html');
   await expectAttr(app,'#hangar','data-ready','true');
   await expectAttr(app,'#hangar','data-room','painted-p10');await expectAttr(app,'#hangar','data-plate','painted-p5');
-  await expectAttr(app,'#hub-projector','data-registration','console-p21');
+  await app.locator('#hub-projector[data-registration]:not([data-registration$="-fallback"])').waitFor({state:'attached',timeout:35000});
   for(const p of ['hub/bridge-foreground-p10.webp','hub/service-bay-p5.webp','hub/projector-p19.webp'])if(!hits.has(p))throw Error('Missing Hub CDN recovery: '+p);
   await app.locator('#sortie').click();await app.waitForURL('**/game.html?prepare=1');
   await app.locator('#deckDialog').waitFor({state:'visible',timeout:30000});
