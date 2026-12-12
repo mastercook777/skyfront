@@ -55,3 +55,5 @@ P3.11: `art/op/candidates/skyfront-logo-{a,c}-r2.svg` are reconstructed R2 vecto
 P3.12: producer selects A direction; `art/op/candidates/skyfront-logo-a-r3.svg` is a focused editable derivative of A R2, exact letter outlines, deep navy edges and Vanguard-inspired emblem. Build validates and copies to `public/op/title/skyfront-logo-a-r3.svg`. C R2 and A R2 retained. No final-master promotion until R3 visual acceptance.
 
 P3.13: `art/op/candidates/skyfront-logo-a-r4.svg` replaces only A R3 aircraft and contrail paths with hand-authored front-quarter vector geometry; runtime `public/op/title/skyfront-logo-a-r4.svg`. Exact non-aircraft art protected at build. R3 remains archived; no final promotion before device review.
+
+P3.14: `art/op/candidates/skyfront-logo-a-r5.svg` is the exact R3 airframe/wordmark with only twin nozzle-registered trails changed. R4 rejected; R3/R4 remain archived. Build validates and copies R5 into `public/op/title/`. Candidate, not approved master.

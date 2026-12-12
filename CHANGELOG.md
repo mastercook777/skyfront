@@ -1,3 +1,6 @@
+## v0.5.78 — Sortie P3.14 A R5 nozzle-aligned exhaust
+- Restore exact A R3 airframe after R4 perspective rejection. Only two exhaust trails change: attach to paired engine outlets and taper strictly aft in the original aircraft local coordinates. Preserve all other R3 geometry, title layout and accepted OP; C R2 remains reference.
+
 ## v0.5.77 — Sortie P3.13 A R4 fighter perspective
 - Redraw the logo aircraft in forward oblique three-quarter view with visible nose, raised canopy, near-side fuselage, asymmetrical wing projection and concealed exhaust outlets. Preserve all other A R3 art, stage layout, menu, music, shots and gameplay.
 

@@ -46,6 +46,21 @@ const r4Dark=await phoneLogoAudit(logoR4);
 if(r4Dark<newDark*.9)throw Error('R4 degraded R3 contrast proxy');
 await copyFile(logoR4,titleOut+'/skyfront-logo-a-r4.svg');
 console.log('Sortie A R4: protected R3 logo geometry and contrast, front-quarter fighter; 240px dark pixels '+r4Dark);
+// R5 restores R3 airframe exactly, correcting only the two engine trails.
+const logoR5='art/op/candidates/skyfront-logo-a-r5.svg',r5svg=await readFile(logoR5,'utf8');
+const protectedR3=s=>s.replace(/<title id="title">[^<]*<\/title>/,'').replace(/<desc id="desc">[^<]*<\/desc>/,'').replace(/<!--[\s\S]*?-->/g,'').replace(/<path id="(?:cool|warm)-contrail"[^>]*\/>/g,'');
+if(protectedR3(r3svg)!==protectedR3(r5svg))throw Error('R5 must preserve every R3 path except the two trails');
+for(const [id,expectedY] of [['cool',-16],['warm',16]]){
+ const path=r5svg.match(new RegExp('<path id="'+id+'-contrail"[^>]*\\/>'))?.[0];
+ const coords=path?.match(/d="M(-?\d+) (-?\d+) L(-?\d+) (-?\d+) L(-?\d+) (-?\d+) Z"/)?.slice(1).map(Number);
+ if(!path?.includes('transform="translate(1140 376) rotate(-17)"')||!coords)throw Error('R5 missing registered trail '+id);
+ const [tipX,tipY,rootX,rootY1,rootX2,rootY2]=coords;
+ if(tipX>=-113||tipY!==expectedY||rootX!==-109||rootX2!==rootX||(rootY1+rootY2)/2!==expectedY||Math.abs(rootY2-rootY1)!==10)throw Error('R5 trail not centered on the engine axis '+id);
+}
+const r5Dark=await phoneLogoAudit(logoR5);
+if(r5Dark<newDark*.9)throw Error('R5 degraded R3 contrast proxy');
+await copyFile(logoR5,titleOut+'/skyfront-logo-a-r5.svg');
+console.log('Sortie A R5: exact R3 aircraft, twin nozzle-aligned aft trails; 240px dark pixels '+r5Dark);
 console.log('Sortie: generated isolated Title candidate assets');
 
  // P3.3: two independent, non-overlapping transparent portrait cels in one
