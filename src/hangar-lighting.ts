@@ -41,3 +41,35 @@ export function buildLampLayers(img:HTMLImageElement,operation:HTMLCanvasElement
   ctx.putImageData(image,0,0);out.dataset.lampPixels=String(count);
  }
 }
+
+
+// P24: the painted cabin's opaque pixels define the actual window apertures.
+// Two cheap distance fields are built ONCE after image decode, never per frame.
+export function cabinDistance(w:number,h:number,seeds:Uint8Array){
+ const d=new Float32Array(w*h);for(let i=0;i<d.length;i++)d[i]=seeds[i]?0:w+h;
+ const diag=Math.SQRT2;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;let v=d[i];if(x)v=Math.min(v,d[i-1]+1);if(y){v=Math.min(v,d[i-w]+1);if(x)v=Math.min(v,d[i-w-1]+diag);if(x+1<w)v=Math.min(v,d[i-w+1]+diag);}d[i]=v;}
+ for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x;let v=d[i];if(x+1<w)v=Math.min(v,d[i+1]+1);if(y+1<h){v=Math.min(v,d[i+w]+1);if(x)v=Math.min(v,d[i+w-1]+diag);if(x+1<w)v=Math.min(v,d[i+w+1]+diag);}d[i]=v;}
+ return d;
+}
+export function glassCoating(edge:number,lamp:number,alpha:number){
+ // Thin cool coating, mild grazing-angle reflection, warm spill only
+ // near a real cabin light. No broad white streak over the center.
+ const aperture=1-unit(alpha/255);
+ const rim=Math.exp(-edge/10),soft=Math.exp(-edge/30);
+ const cool=.018+.065*rim+.028*soft;
+ const warm=.12*Math.exp(-lamp/27)*Math.exp(-edge/36);
+ const total=cool+warm,ratio=warm/total;
+ return [Math.round(113+142*ratio),Math.round(180+11*ratio),Math.round(215-100*ratio),Math.round(255*Math.min(.19,total)*aperture)] as const;
+}
+export function buildObservationGlass(img:HTMLImageElement,out:HTMLCanvasElement){
+ const w=out.width,h=out.height,source=document.createElement('canvas');source.width=w;source.height=h;
+ const c=source.getContext('2d',{willReadFrequently:true})!;c.drawImage(img,0,0,w,h);
+ const data=c.getImageData(0,0,w,h).data,opaque=new Uint8Array(w*h),lamps=new Uint8Array(w*h);
+ for(let i=0;i<opaque.length;i++){const j=i*4;opaque[i]=data[j+3]>=245?1:0;lamps[i]=warmLampWeight(data[j],data[j+1],data[j+2],data[j+3])>.65?1:0;}
+ const edge=cabinDistance(w,h,opaque),lamp=cabinDistance(w,h,lamps);
+ const ctx=out.getContext('2d')!,image=ctx.createImageData(w,h);let count=0;
+ for(let i=0;i<opaque.length;i++){if(opaque[i])continue;const j=i*4,p=glassCoating(edge[i],lamp[i],data[j+3]);image.data.set(p,j);if(p[3]>10)count++;}
+ ctx.setTransform(1,0,0,1,0,0);ctx.putImageData(image,0,0);
+ out.dataset.glassFit='source-aperture-p24';out.dataset.reflectionPixels=String(count);
+}

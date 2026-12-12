@@ -294,3 +294,7 @@
  #hangar .hangar-info{bottom:1.6%;min-height:13%;padding-block:.45cqh}
  #hangar .hangar-foot{bottom:1.6%}
 }
+
+/* P24 cached aperture coating behind the painted frame; driven by the
+   same continuous electrochromic mix as the tactical transition. */
+#hangar #hub-glass{opacity:var(--glass-reflection-opacity,1)}

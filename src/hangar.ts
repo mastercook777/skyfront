@@ -54,6 +54,7 @@ async function loadPaintedRoom(){
   await decodeAssetImage(room);
   if(room.naturalWidth!==1672||room.naturalHeight!==941)throw Error('Room art dimensions');
   room.hidden=false;app.dataset.room='painted-p10';
+  try{displays.setGlassSource(room);}catch(e){console.warn('Observation glass mask unavailable',e);}
   try{buildLampLayers(room,$('hub-lamps-operation') as HTMLCanvasElement,$('hub-lamps-simulator') as HTMLCanvasElement);app.dataset.lampFit='source-mask';}catch(e){console.warn('Cabin lamp mask unavailable',e);app.dataset.lampFit='ambient-only';}
  }catch{app.dataset.room='vector-fallback';room.removeAttribute('src');room.hidden=true;}
 }

@@ -16,3 +16,11 @@ export const hubBrief={
  operation:{kicker:'MISSION PREVIEW',title:'FRONTLINE SKIRMISH',copy:'Capture outposts. Destroy enemy HQ.',detail:'1 VS 1',value:'5 UNIT SLOTS',system:'TACTICAL PROJECTION',action:'SORTIE',sub:'CONFIGURE & DEPLOY',href:'./game.html?prepare=1'},
  simulator:{kicker:'VIRTUAL TRAINING',title:'COMBAT SIMULATOR',copy:'Practice flight, transformation and weapons.',detail:'FREE PRACTICE',value:'PLAYGROUND',system:'VR PROJECTION',action:'ENTER SIM',sub:'START FREE PRACTICE',href:'./game.html'}
 } as const;
+
+// P24 electrochromic optical density leads the existing mode transition;
+// keep its endpoints and timing intact, while the reflected warm room
+// light recedes smoothly as the pane switches into projection mode.
+export function glassAppearance(mix:number){
+ const g=clamp(mix);
+ return {shade:1-Math.pow(1-g,1.35),reflection:1-.78*g};
+}

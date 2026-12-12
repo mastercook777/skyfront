@@ -3,6 +3,7 @@ import type {Object3D} from 'three';
 import type {HubMode} from './hangar-modes';
 import {LANES,HQ_X,CHANNELS} from './map';
 import {OVERHEAD,CONSOLES,paintScreen} from './hangar-screen-fit';
+import {buildObservationGlass} from './hangar-lighting';
 // Live display projection registered to the accepted 1672 x 941 cabin painting.
  // The canvas uses the very same cover crop as the foreground; only screen interiors are repainted.
 const REF_W=1672,REF_H=941,W=180,H=80;
@@ -22,26 +23,21 @@ export class HubDisplays{
   this.texture.width=360;this.texture.height=200;
   canvas.dataset.screenFit='quad-p13';
   glass.width=836;glass.height=471;this.glassCtx=glass.getContext('2d')!;
-  this.drawGlass(0);
+  this.drawGlassFallback();
  }
  get diagnosticModels(){return this.models;}
  setModels(root:Object3D){
   try{this.models=new HubTurntables(root);this.canvas.dataset.turntableFaces=this.models.counts.join(',');this.canvas.dataset.projectionFaces=this.models.projectionCounts.join(',');}
   catch(e){console.warn('Hub diagnostic models unavailable',e);this.canvas.dataset.turntableFaces='fallback';}
  }
- private drawGlass(time:number){
-  // This layer is BEHIND the opaque cabin painting: its actual alpha apertures
-  // occlude all reflections at beams, mullion and sill without a guessed polygon.
+ setGlassSource(img:HTMLImageElement){
+  buildObservationGlass(img,this.glassCtx.canvas);
+ }
+ private drawGlassFallback(){
+  // A neutral coating remains if source-mask extraction is unavailable.
   const c=this.glassCtx;c.setTransform(.5,0,0,.5,0,0);c.clearRect(0,0,REF_W,REF_H);
-  const grade=c.createLinearGradient(0,110,0,660);grade.addColorStop(0,'rgba(144,192,221,.060)');grade.addColorStop(.55,'rgba(96,151,185,.012)');grade.addColorStop(1,'rgba(108,181,204,.045)');
-  c.fillStyle=grade;c.fillRect(0,0,REF_W,REF_H);
-  // Low-energy reflected strips echo the warm overhead luminaires, not a moving glare across the mech.
-  c.save();c.translate(775,197);c.rotate(.085);c.scale(1,.13);
-  const warm=c.createRadialGradient(0,0,8,0,0,235),rgb=this.mode==='hangar'?'255,185,107':this.mode==='operation'?'88,168,184':'164,209,238';warm.addColorStop(0,'rgba('+rgb+','+(this.mode==='hangar'?.095:.045)+')');warm.addColorStop(1,'rgba('+rgb+',0)');
-  c.fillStyle=warm;c.fillRect(-235,-235,470,470);c.restore();
-  c.save();c.translate(1060,600);c.scale(1,.20);
-  const cool=c.createRadialGradient(0,0,8,0,0,260);cool.addColorStop(0,'rgba(105,205,231,'+(.055+.009*Math.sin(time*.6))+')');cool.addColorStop(1,'rgba(105,205,231,0)');
-  c.fillStyle=cool;c.fillRect(-260,-260,520,520);c.restore();
+  const grade=c.createLinearGradient(0,110,0,660);grade.addColorStop(0,'rgba(144,192,221,.045)');grade.addColorStop(.55,'rgba(96,151,185,.012)');grade.addColorStop(1,'rgba(108,181,204,.035)');
+  c.fillStyle=grade;c.fillRect(0,0,REF_W,REF_H);c.canvas.dataset.glassFit='neutral-fallback';
  }
  private drawOverhead(time:number,reduced:boolean){
   const tick=reduced?0:Math.floor(time*10);
@@ -120,7 +116,7 @@ export class HubDisplays{
    c.fillStyle='rgba(145,220,237,.21)';c.fillRect(5,74,W-10,1);paintScreen(target,this.texture,p);
   });
   this.drawOverhead(time,reduced);
-  target.setTransform(1,0,0,1,0,0);target.drawImage(this.upper,0,0);this.drawGlass(time);
+  target.setTransform(1,0,0,1,0,0);target.drawImage(this.upper,0,0);
   this.canvas.dataset.displayTick=String(tick);
  }
 }

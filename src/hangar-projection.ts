@@ -5,7 +5,7 @@ import {roads} from './road-network';
 import {HQ_HULL,POST_HULLS,type Outline} from './facility-layout';
 import {defenseWalls,repairSites,repairStructures,woodlandGround} from './warfield-layout';
 import type {HubTurntables} from './hangar-turntable';
-import {blendProjection,targetMix,type HubMode,type ProjectionMix} from './hangar-modes';
+import {blendProjection,targetMix,glassAppearance,type HubMode,type ProjectionMix} from './hangar-modes';
 import {HOLO_W as W,HOLO_H as H,FIELD_WINDOW,EMITTER,PROJECTOR_MOUNT,projectorBands,FORCE_LABELS,projectHolo,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,opticalBeam,type OpticalMode,type P} from './hangar-projection-layout';
 type V=[number,number,number];
 const CYAN='#7edee6',BLUE='#74d5ff',ORANGE='#ffb276',WHITE='#ddf8fc';
@@ -319,7 +319,9 @@ export class HubProjection{
  sample(now:number,reduced:boolean){return blendProjection(this.from,this.mode,now-this.since,reduced);}
  draw(now:number,reduced:boolean){
   const m=this.sample(now,reduced),c=this.c,t=reduced?2.8:Math.max(0,(now-this.since)/1000);
-  this.shade.style.opacity=String(m.glass);
+  const glass=glassAppearance(m.glass);
+  this.shade.style.opacity=String(glass.shade);
+  this.root.style.setProperty('--glass-reflection-opacity',String(glass.reflection));
   this.root.style.setProperty('--projection-light',String(Math.max(m.operation,m.simulator)));
   this.root.dataset.glass=m.glass>.995?'dark':m.glass<.005?'clear':'transition';
   this.canvas.dataset.projection=this.mode;this.canvas.dataset.opticalStage='console-p19';

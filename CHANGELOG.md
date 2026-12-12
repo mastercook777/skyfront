@@ -1,3 +1,6 @@
+## v0.5.124 — P24 observation glass finish
+- Lock accepted Hub geometry and optics. Cache source-aperture glass coating with restrained cool edge and warm lamp reflection, clear center and continuously eased electrochromic transition. Remove per-frame glass redraw; extend glass and browser regression checks.
+
 ## v0.5.123 — P23 horizontal projector fixture
 - Correct rear-high device perspective by remapping the existing illustrated lens, housing and base into a shallow console-mounted profile. Confine contact shadow to the tabletop; register optical origin to the new lens. Preserve map, ID animation, UI and JSD recovery; extend fixture and optical regressions.
 

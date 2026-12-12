@@ -179,3 +179,19 @@ test('P21 optical acquisition follows the visible bay and restarts only on retur
  await page.locator('#unit').click();await expect(hub).toHaveAttribute('data-glass','clear');await expect(hub).toHaveAttribute('data-optical-id','scan');await expect(marker.locator('.marker-loadout')).toHaveCSS('opacity','1');
  await page.emulateMedia({reducedMotion:'reduce'});await expect(hub).toHaveAttribute('data-optical-id','steady');await expect(marker.locator('.marker-loadout')).toHaveCSS('opacity','1');
 });
+
+
+test('P24 glass coating is aperture-bound, clear at center, cached and follows electrochromic state',async({page},info)=>{
+ await page.goto('/hangar.html');const hub=page.locator('#hangar'),glass=page.locator('#hub-glass'),shade=page.locator('#hub-window-tint');
+ await expect(hub).toHaveAttribute('data-ready','true');await expect(glass).toHaveAttribute('data-glass-fit','source-aperture-p24');
+ expect(Number(await glass.getAttribute('data-reflection-pixels'))).toBeGreaterThan(1000);
+ const sample=()=>glass.evaluate((e:HTMLCanvasElement)=>{const c=e.getContext('2d')!,d=c.getImageData(0,0,e.width,e.height).data;let max=0,sum=0,hash=0;for(let i=3;i<d.length;i+=4){max=Math.max(max,d[i]);sum+=d[i];hash=(Math.imul(hash,31)+d[i])|0;}const p=(x:number,y:number)=>c.getImageData(Math.floor(x*e.width/1672),Math.floor(y*e.height/941),1,1).data[3];return{max,sum,hash,center:p(846,410),frame:p(846,30)};});
+ const before=await sample();expect(before.max).toBeLessThanOrEqual(49);expect(before.center).toBeLessThanOrEqual(8);expect(before.frame).toBe(0);
+ await expect(glass).toHaveCSS('opacity','1');await expect(shade).toHaveCSS('opacity','0');
+ await page.screenshot({path:'test-results/hub-p24-clear-'+info.project.name+'.png'});
+ await page.locator('#mission').click();await expect(hub).toHaveAttribute('data-glass','dark');await expect(shade).toHaveCSS('opacity','1');await expect(glass).toHaveCSS('opacity','0.22');expect(await sample()).toEqual(before);
+ await page.screenshot({path:'test-results/hub-p24-dark-'+info.project.name+'.png'});
+ await page.locator('#training').click();await expect(hub).toHaveAttribute('data-glass','dark');expect(await sample()).toEqual(before);
+ await page.locator('#unit').click();await expect(hub).toHaveAttribute('data-glass','clear');await expect(glass).toHaveCSS('opacity','1');await expect(shade).toHaveCSS('opacity','0');expect(await sample()).toEqual(before);
+ await page.emulateMedia({reducedMotion:'reduce'});await page.locator('#mission').click();await expect(shade).toHaveCSS('opacity','1');await page.locator('#unit').click();await expect(shade).toHaveCSS('opacity','0');
+});
