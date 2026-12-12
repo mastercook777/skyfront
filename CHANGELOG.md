@@ -1,3 +1,6 @@
+## v0.5.88 — Carrier hangar first pass
+- START opens an independent real-time Vanguard maintenance bay with fixed front three-quarter camera, planted stance, C-Lite operation/mech information and training. SORTIE opens the existing army deck. Preserve locked OP/Title art, battle balance and direct game route. Add entry regression and online route checks.
+
 ## v0.5.87 — P4.4 opening render efficiency
 - Optimize OP without changing approved art, 1280×720 backing resolution, antialiasing, shot/audio timing, frame cadence, particles or title motion. Avoid redundant DOM visibility/state writes and hidden geometry poses; cache fixed cockpit background and repeated launch-tail image; reuse trail vectors and static grades; share panorama poses and skip stationary instance uploads. Demand-scheduled rendering pauses outside active playback/Title and when hidden. Add opt-in perf counters and deterministic cache/clock regression.
 

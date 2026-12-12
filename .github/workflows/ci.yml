@@ -63,7 +63,7 @@ jobs:
                 sortie="$(curl -fsSL --max-time 12 "${base}sortie.html?_=$nonce" || true)"
                 sortieasset="$(printf '%s' "$sortie" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
                 if [ -z "$sortieasset" ] || ! curl -fsSL --max-time 15 "${base}${sortieasset#./}" -o /dev/null; then sleep 3; continue; fi
-                if ! printf '%s' "$sortie" | grep -q 'id="skip-op"' || ! printf '%s' "$sortie" | grep -q 'href="./game.html"'; then sleep 3; continue; fi
+                if ! printf '%s' "$sortie" | grep -q 'id="skip-op"' || ! printf '%s' "$sortie" | grep -q 'href="./hangar.html"'; then sleep 3; continue; fi
                 for image in plane-layer.webp tunnel-painted.webp sky-hd.webp fortress-bow.webp gate-bow.webp guide-painted.webp throttle-grip.webp throttle-console.webp pilot-helmet.webp; do curl -fsSL --max-time 15 "${base}op/sortie/$image" -o /dev/null; done
                 for image in skyfront-r6-wordmark-mask.svg skyfront-logo-a-r6.svg skyfront-logo-a-r5.svg skyfront-logo-a-r4.svg skyfront-logo-a-r3.svg skyfront-logo-a-r2.svg skyfront-logo-c-r2.svg pilot-p3.10-open.webp operator-p3.10-open.webp pilot-blink-p3.10.webp operator-blink-p3.10.webp pilot-motion-p3.10.json operator-motion-p3.10.json pilot-lock0-p3.10.webp pilot-lock1-p3.10.webp pilot-lock2-p3.10.webp pilot-lock3-p3.10.webp operator-lock0-p3.10.webp operator-lock1-p3.10.webp operator-lock2-p3.10.webp operator-lock3-p3.10.webp operator-lock4-p3.10.webp; do curl -fsSL --max-time 15 "${base}op/title/$image" -o /dev/null; done
                 curl -fsSL --max-time 15 "${base}op/sortie/operator-rose-p3.4.webp" -o /dev/null
@@ -74,6 +74,10 @@ jobs:
                 hud="$(curl -fsSL --max-time 12 "${base}hud.html?_=$nonce" || true)"
                 hudasset="$(printf '%s' "$hud" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
                 if [ -z "$hudasset" ] || ! curl -fsSL --max-time 15 "${base}${hudasset#./}" -o /dev/null; then sleep 3; continue; fi
+                hangar="$(curl -fsSL --max-time 12 "${base}hangar.html?_=$nonce" || true)"
+                hangarasset="$(printf '%s' "$hangar" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
+                if [ -z "$hangarasset" ] || ! curl -fsSL --max-time 15 "${base}${hangarasset#./}" -o /dev/null || ! printf '%s' "$hangar" | grep -q 'href="./game.html?prepare=1"'; then sleep 3; continue; fi
+                echo "SKYFRONT_HANGAR_ONLINE_VERIFIED"
                 echo "SKYFRONT_HUD_STUDIO_ONLINE_VERIFIED"
                 echo "SKYFRONT_ONLINE_VERIFIED v$actual (game + opening + sortie + art + exact Take 1)"
                 exit 0
