@@ -61,16 +61,21 @@ class Relief{
  emitter(t:number,vr=false){
   const c=this.c,{x,y,lensY}=EMITTER,col=vr?'#a8e9ff':'#66dfff',beam=opticalBeam(this.mode);
   this.bloom(x,y-5,145,25,col,.18);
-  const [farL,farR,nearR,nearL]=beam.corners;
+  const [,,nearR,nearL]=beam.corners;
+  const pts=[...beam.footprint,beam.origin].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cross=(a:P,b:P,d:P)=>(b[0]-a[0])*(d[1]-a[1])-(b[1]-a[1])*(d[0]-a[0]);
+  const half=(list:P[])=>{const h:P[]=[];for(const p of list){while(h.length>1&&cross(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p);}h.pop();return h;};
+  const silhouette=[...half(pts),...half([...pts].reverse())];
   c.save();
-  const g=c.createLinearGradient(x,lensY,x,Math.min(farL[1],farR[1]));
-  g.addColorStop(0,rgba(col,.55));g.addColorStop(.30,rgba(col,.20));g.addColorStop(.70,rgba(col,.075));g.addColorStop(1,rgba(col,.025));
-  this.path([beam.origin,nearL,farL,farR,nearR],'',undefined,1,true);c.fillStyle=g;c.fill();
+  const g=c.createLinearGradient(x,lensY,x,Math.min(...beam.footprint.map(p=>p[1])));
+  g.addColorStop(0,rgba(col,.55));g.addColorStop(.30,rgba(col,.25));g.addColorStop(.70,rgba(col,.075));g.addColorStop(1,rgba(col,.025));
+  this.path(silhouette,'',undefined,1,true);c.fillStyle=g;c.fill();
   const core=c.createLinearGradient(x,lensY,...beam.center);
   core.addColorStop(0,rgba(col,.46));core.addColorStop(.28,rgba(col,.15));core.addColorStop(1,rgba(col,.025));
   this.path([beam.origin,[beam.center[0]-58,beam.center[1]],[beam.center[0]+58,beam.center[1]]],'',undefined,1,true);c.fillStyle=core;c.fill();
-  for(const corner of beam.corners)this.path([beam.origin,corner],rgba(col,.23),undefined,1);
-  for(let i=0;i<11;i++){const u=(i+.5)/11,a=.06+.05*Math.sin(t*.9+i*2.7),p:P=[nearL[0]+(nearR[0]-nearL[0])*u,nearL[1]+(nearR[1]-nearL[1])*u];this.path([beam.origin,p],rgba(col,a),undefined,.7);}
+  const rays=vr?[beam.footprint[0],beam.footprint[12],beam.footprint[24],beam.footprint[36]]:beam.corners;
+  for(const corner of rays)this.path([beam.origin,corner],rgba(col,vr?.12:.27),undefined,1);
+  for(let i=0;i<11;i++){const u=(i+.5)/11,a=.085+.045*Math.sin(t*.9+i*2.7),p:P=vr?beam.footprint[Math.round(24*u)]:[nearL[0]+(nearR[0]-nearL[0])*u,nearL[1]+(nearR[1]-nearL[1])*u];this.path([beam.origin,p],rgba(col,a),undefined,.8);}
   c.restore();
   this.bloom(x,lensY,50,23,col,.82);this.bloom(x,lensY,21,9,WHITE,.78);
   for(let i=0;i<15;i++){const u=(t*.48+i/15)%1,px=x+(beam.center[0]-x)*u+Math.sin(i*2.4+t*.35)*(8+55*u),py=lensY+(beam.center[1]-lensY)*u;c.fillStyle=rgba(col,(1-u)*.44);c.fillRect(px,py,1.5,2.5);}
@@ -239,7 +244,7 @@ export class HubProjection{
  private lastTick=-1;private lastMix='';private models:HubTurntables|null=null;
  constructor(private canvas:HTMLCanvasElement,private shade:HTMLElement,private root:HTMLElement){
   canvas.width=1254;canvas.height=706;this.c=canvas.getContext('2d')!;this.art=new Relief(this.c);
-  const hardware=document.getElementById('hub-projector') as HTMLCanvasElement;hardware.width=1254;hardware.height=706;const hc=hardware.getContext('2d')!;hc.setTransform(hardware.width/W,0,0,hardware.height/H,0,0);new Relief(hc).housing();hardware.dataset.registration='console-p19-fallback';
+  const hardware=document.getElementById('hub-projector') as HTMLCanvasElement;hardware.width=1254;hardware.height=706;const hc=hardware.getContext('2d',{willReadFrequently:true})!;hc.setTransform(hardware.width/W,0,0,hardware.height/H,0,0);new Relief(hc).housing();hardware.dataset.registration='console-p19-fallback';
   const device=new Image();device.onload=()=>{hc.clearRect(0,0,W,H);const {x,y,lensY}=EMITTER;
    hc.save();hc.translate(x,y-3);hc.scale(1,.15);const shadow=hc.createRadialGradient(0,0,0,0,0,100);shadow.addColorStop(0,'rgba(0,0,0,.6)');shadow.addColorStop(1,'rgba(0,0,0,0)');hc.fillStyle=shadow;hc.fillRect(-100,-100,200,200);hc.restore();
    // Normalized 176×86 genuine alpha asset; lens at 21% of its height.

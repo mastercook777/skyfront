@@ -1,3 +1,6 @@
+## v0.5.114 — P19 optical finish and static-device regression
+- Preserve the concept-calibrated map; raise the device slightly to retain visible housing on ultrawide screens, strengthen broad rays and use an actual circular VR receiving footprint. Stable software readback and meaningful per-pixel/bounds regression replace brittle whole-canvas hash. No other visual or gameplay changes.
+
 ## v0.5.113 — P19 reference-proportion calibration
 - Raise the large relief to the approved upright concept's near edge, seat the device at the central console, and preserve ~152 reference pixels between the near edge and lens for a clearly visible fan. Refine local labels and strengthen subtle ray connection. No other changes.
 

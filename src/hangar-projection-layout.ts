@@ -2,7 +2,7 @@
 export const HOLO_W=1672,HOLO_H=941;
 // The optical volume may cross the central window sill, in FRONT of it.
 export const FIELD_WINDOW={left:400,right:1292,top:205,bottom:650} as const;
-export const EMITTER={x:846,y:751,lensY:691} as const;
+export const EMITTER={x:846,y:730,lensY:670} as const;
 export type P=[number,number];
 export type OpticalMode='operation'|'simulator';
 export const opticalPose={
@@ -18,7 +18,8 @@ export function projectHolo(x:number,z:number,h=0,mode:OpticalMode='operation'):
 export function opticalBeam(mode:OpticalMode){
  const w=mode==='operation'?62:41,d=mode==='operation'?41:27;
  const corners=[projectHolo(-w,-d,-3,mode),projectHolo(w,-d,-3,mode),projectHolo(w,d,-3,mode),projectHolo(-w,d,-3,mode)];
- return {origin:[EMITTER.x,EMITTER.lensY] as P,center:projectHolo(0,0,-3,mode),left:corners[3],right:corners[2],corners};
+ const footprint=mode==='operation'?corners:Array.from({length:48},(_,i)=>{const a=i*Math.PI/24;return projectHolo(39*Math.cos(a),39*Math.sin(a),-3,mode);});
+ return {origin:[EMITTER.x,EMITTER.lensY] as P,center:projectHolo(0,0,-3,mode),left:corners[3],right:corners[2],corners,footprint};
 }
 export type Drill='flight'|'lock'|'airlift';
 export function drillSample(time:number){

@@ -19,12 +19,14 @@ describe('P19 concept-registered optical field',()=>{
   expect(Math.abs(right[1]-left[1])).toBeLessThan(1);
   expect(left[1]-far[1]).toBeGreaterThan(250);
   expect(projectHolo(0,0)[1]).toBe(399);
-  expect(EMITTER.lensY-left[1]).toBeGreaterThan(140);
-  expect(EMITTER.lensY-left[1]).toBeLessThan(165);
+  expect(EMITTER.lensY-left[1]).toBeGreaterThan(125);
+  expect(EMITTER.lensY-left[1]).toBeLessThan(145);
   expect(left[1]).toBeGreaterThan(520);expect(left[1]).toBeLessThan(550);
   const b=opticalBeam('operation');
   expect(b.corners).toEqual([projectHolo(-62,-41,-3),projectHolo(62,-41,-3),projectHolo(62,41,-3),projectHolo(-62,41,-3)]);
-  expect(b.left).toEqual(b.corners[3]);expect(b.right).toEqual(b.corners[2]);
+  expect(b.left).toEqual(b.corners[3]);expect(b.right).toEqual(b.corners[2]);expect(b.footprint).toEqual(b.corners);
+  const vr=opticalBeam('simulator');expect(vr.footprint).toHaveLength(48);expect(vr.footprint[0]).toEqual(projectHolo(39,0,-3,'simulator'));
+  expect(vr.footprint[12]).toEqual(projectHolo(39*Math.cos(Math.PI/2),39,-3,'simulator'));
   expect(EMITTER.lensY).toBeGreaterThan(FIELD_WINDOW.bottom);
  });
  it('fits the entire moving aircraft below the phase strip',()=>{
