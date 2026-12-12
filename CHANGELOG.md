@@ -1,3 +1,6 @@
+## v0.5.102 — P11 living Command Hub
+- Promote producer-accepted painted P10 room as default, retain room=p9 comparison and decode fallback. Increase left navigation depth, add two cover-registered procedural diagnostic displays, live TitleCast Operator and restrained scan sweep. Real warm point lights and cart beacon illumination affect live bay models; painted cabin keeps its baked material shading with procedural screen spill. Preserve routes and opening/battle. Honor reduced motion and existing frame cap; add motion and fallback checks.
+
 ## v0.5.101 — P10 independent painted cabin and finished UI trial
 - Add an original painted near-side foreground with two keyed transparent apertures, no baked hangar, subjects, or UI. Source hash and alpha geometry validated; one compressed runtime layer. Opt-in room=p10 uses original dedicated beveled UI skins, retains P9 mirrored perspective and real controls, preserves aligned live bay and 45° camera. Default P9 remains unchanged until producer visual acceptance. Decode failure falls back to P9; add browser and Pages checks.
 

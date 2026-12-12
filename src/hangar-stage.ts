@@ -50,12 +50,18 @@ function trolley(scene:T.Scene){
  part(root,.76,.045,.04,amber,0,.31,.35);part(root,.76,.045,.04,amber,0,.31,-.35);part(root,.055,.37,.05,dark,.36,.68,-.26);
  const beaconMat=new T.MeshBasicMaterial({color:0xffbc5e});part(root,.12,.12,.12,beaconMat,.36,.90,-.26);
  const wheels:T.Mesh[]=[];for(const x of [-.46,.46])for(const z of [-.22,.22]){const pivot=group(root,x,.15,z),w=new T.Mesh(wheelGeo,dark);w.rotation.z=Math.PI/2;w.castShadow=true;pivot.add(w);wheels.push(w);}
- return {root,beaconMat,wheels};
+ const beaconLight=new T.PointLight(0xffae55,.65,2.5,2);beaconLight.position.set(.36,1.03,-.26);root.add(beaconLight);
+ return {root,beaconMat,wheels,beaconLight};
 }
 export function buildBay(){
  const scene=new T.Scene();scene.add(new T.HemisphereLight(0xd8e0ed,0x6b606d,1.21));
  const key=new T.DirectionalLight(0xffdfbe,2.23);key.position.set(-11,17,-8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.023;key.shadow.bias=-.00025;key.shadow.radius=2;scene.add(key,key.target);
  const bounce=new T.DirectionalLight(0xa4b9d3,.62);bounce.position.set(7,7,10);scene.add(bounce);
+ // Actual local warm service lamps affect the live StandardMaterial models, not baked stickers.
+ // No extra shadow maps: the established directional shadow remains authoritative.
+ for(const [x,y,height,power] of [[.40,.48,3.7,13],[.65,.49,3.3,15]]){
+  const lamp=new T.PointLight(0xffba78,power,10,2);lamp.position.copy(floorPoint(x,y));lamp.position.y=height;scene.add(lamp);
+ }
  // Invisible receiving plane leaves the real painted floor visible; all moving subjects share its depth.
  const shadow=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:.32}));shadow.rotation.x=-Math.PI/2;shadow.receiveShadow=true;scene.add(shadow);
  const mech=createMech();scene.add(mech.root);poseMech(mech,0,0,1,null);mech.root.rotation.y=-.10;mech.root.updateMatrixWorld(true);
@@ -75,7 +81,7 @@ export function buildBay(){
    m.body.position.y=.54+amp*.018*(1-Math.cos(2*phase));
    for(let i=0;i<2;i++){const q=phase+i*Math.PI,s=Math.sin(q);m.legs[i].rotation.x=amp*.42*s;m.knees[i].rotation.x=amp*.34*Math.max(0,-s);m.arms[i].rotation.x=-amp*.35*s;m.elbows[i].rotation.x=p.active?-.10-.13*Math.max(0,s):-.20-.17*(1+Math.sin(time*1.9+i*.4));}
   }
-  const p=sample(cartRoute,time);cart.root.position.lerpVectors(p.a,p.b,p.progress);cart.root.rotation.y=p.heading;cart.beaconMat.color.setHex(time%1.4<.4?0xffdf91:0xa46b29);
+  const p=sample(cartRoute,time);cart.root.position.lerpVectors(p.a,p.b,p.progress);cart.root.rotation.y=p.heading;const beaconOn=time%1.4<.4;cart.beaconMat.color.setHex(beaconOn?0xffdf91:0xa46b29);cart.beaconLight.intensity=beaconOn?1.1:.12;
   return staff.map(s=>s.model.root.position.x.toFixed(3)+','+s.model.root.position.z.toFixed(3)).join(';');
  }
  update(0);return {scene,mech,update};

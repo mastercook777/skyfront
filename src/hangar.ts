@@ -3,6 +3,9 @@ import './hud-clite.css';
 import './hangar.css';
 import {bayCamera,buildBay,BAY_PITCH} from './hangar-stage';
 import {landscapeSurface} from './immersive';
+import {TitleCast} from './sortie-title-cast';
+import {TITLE_ANCHOR} from './sortie-timeline';
+import {HubDisplays} from './hangar-displays';
 declare const __SKYFRONT_VERSION__:string;
 const $=(id:string)=>document.getElementById(id)!;
 const app=$('hangar'),host=$('hangar-scene'),status=$('scene-status');
@@ -14,9 +17,15 @@ function show(mech:boolean){app.dataset.view=mech?'mech':'operation';$('mission'
 $('mission').onclick=()=>show(false);$('unit').onclick=()=>show(true);$('frame-marker').onclick=()=>show(true);
 const plate=$('hangar-plate') as HTMLImageElement;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const displayCanvas=$('hub-displays') as HTMLCanvasElement,displays=new HubDisplays(displayCanvas);
+const operatorCanvas=$('operator-live') as HTMLCanvasElement;
+const operatorCast=new TitleCast(operatorCanvas,1,import.meta.env.BASE_URL);
+let operatorReady=false,uiTime=0;
+void operatorCast.prepare().then(()=>{operatorReady=true;operatorCast.draw(TITLE_ANCHOR+uiTime,reduce.matches);app.dataset.operatorLive='ready';}).catch(()=>{app.dataset.operatorLive='static';});
+function drawInterface(t:number){uiTime=t;if(app.dataset.room==='painted-p10')displays.draw(t,reduce.matches);if(operatorReady)operatorCast.draw(TITLE_ANCHOR+t,reduce.matches);}
 async function loadPaintedRoom(){
- // Candidate is opt-in until producer approves the actual composited view.
- if(new URLSearchParams(location.search).get('room')!=='p10')return;
+ // Producer accepted the P10 composition. Keep the prior vector room as an explicit comparison.
+ if(new URLSearchParams(location.search).get('room')==='p9')return;
  const room=$('painted-room') as HTMLImageElement;
  let timeout=0;
  try{
@@ -39,7 +48,7 @@ async function build(){
  const bay=buildBay();let camera=bayCamera(),raf=0,last=0,elapsed=0,frame=0,active=true;
  const samplePoint=new T.Vector3();
  app.dataset.pitch=String(BAY_PITCH);
- function draw(){renderer.render(bay.scene,camera);app.dataset.frameCount=String(++frame);}
+ function draw(){drawInterface(elapsed);renderer.render(bay.scene,camera);app.dataset.frameCount=String(++frame);}
  function resize(){const s=layout();if(s.width<1||s.height<1)return;camera=bayCamera(s.width/s.height);
   samplePoint.set(0,2.65,0).project(camera);
   // Exactly the same screen-space transform is applied to the painted bay and live canvas.
@@ -57,7 +66,7 @@ async function build(){
  function start(){if(active&&!document.hidden&&!reduce.matches&&!raf)raf=requestAnimationFrame(loop);}
  app.dataset.crewPose=bay.update(0);resize();app.dataset.ready='true';status.hidden=true;
  window.addEventListener('resize',resize);window.addEventListener('pagehide',pause);window.addEventListener('pageshow',()=>{resize();start();});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else{resize();start();}});
+ document.addEventListener('visibilitychange',()=>{app.dataset.suspended=String(document.hidden);if(document.hidden)pause();else{resize();start();}});
  reduce.addEventListener('change',()=>{if(reduce.matches){pause();draw();}else start();});
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;pause();app.dataset.ready='fallback';status.hidden=false;status.textContent='DISPLAY PAUSED · SORTIE AVAILABLE';});
  renderer.domElement.addEventListener('webglcontextrestored',()=>{active=true;resize();app.dataset.ready='true';status.hidden=true;start();});start();

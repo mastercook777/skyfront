@@ -30,7 +30,7 @@ test('Compact in-app landscape briefing stays readable',async({page})=>{
  await expectBriefFits(page);await page.locator('#unit').click();await expectBriefFits(page);
 });
 
-test('P10 independent foreground is opt-in and preserves live controls',async({page},info)=>{
+test('P10 painted foreground remains available and preserves live controls',async({page},info)=>{
  const hub=page.locator('#hangar');await page.goto('/hangar.html?room=p10');
  await expect(hub).toHaveAttribute('data-ready','true');await expect(hub).toHaveAttribute('data-room','painted-p10');
  await expect(page.locator('#painted-room')).toBeVisible();await expect(page.locator('#painted-room')).toHaveJSProperty('naturalWidth',1672);
@@ -47,4 +47,23 @@ test('P10 room decode failure keeps playable vector scene',async({page})=>{
  await page.route('**/bridge-foreground-p10.webp',route=>route.abort());await page.goto('/hangar.html?room=p10');
  await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true');await expect(page.locator('#hangar')).toHaveAttribute('data-room','vector-fallback');
  await expect(page.locator('#sortie')).toBeVisible();
+});
+
+test('P11 living displays, operator and vector comparison',async({page})=>{
+ await page.goto('/hangar.html');const hub=page.locator('#hangar');
+ await expect(hub).toHaveAttribute('data-ready','true');await expect(hub).toHaveAttribute('data-room','painted-p10');
+ const displays=page.locator('#hub-displays'),operator=page.locator('#operator-live');
+ await expect(displays).toBeVisible();const tick=await displays.getAttribute('data-display-tick');
+ await expect.poll(()=>displays.getAttribute('data-display-tick')).not.toBe(tick);
+ await expect(hub).toHaveAttribute('data-operator-live','ready',{timeout:25000});
+ await expect(operator).toHaveAttribute('data-hair-locks','5');
+ const pose=await operator.getAttribute('data-hair');await expect.poll(()=>operator.getAttribute('data-hair'),{timeout:6500}).not.toBe(pose);
+ await page.emulateMedia({reducedMotion:'reduce'});await expect(displays).toHaveAttribute('data-display-tick','0');
+ await page.waitForTimeout(350);await expect(displays).toHaveAttribute('data-display-tick','0');
+ await page.goto('/hangar.html?room=p9');await expect(hub).toHaveAttribute('data-ready','true');await expect(hub).toHaveAttribute('data-room','vector');await expect(displays).not.toBeVisible();
+});
+test('P11 missing motion atlas retains static Operator and usable hub',async({page})=>{
+ await page.route('**/operator-motion-p3.10.json',route=>route.abort());
+ await page.goto('/hangar.html');const hub=page.locator('#hangar');await expect(hub).toHaveAttribute('data-ready','true');
+ await expect(hub).toHaveAttribute('data-operator-live','static',{timeout:30000});await expect(page.locator('#operator-art')).toBeVisible();await expect(page.locator('#sortie')).toBeVisible();
 });

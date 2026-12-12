@@ -185,3 +185,17 @@
 #hangar[data-room=painted-p10] .hangar-info:before{inset:0;clip-path:none;background:transparent url('/hub/p10-brief.svg') center/100% 100% no-repeat}
 #hangar[data-room=painted-p10] .bay-caption{top:28%;left:32.5%}
 @container (max-height:420px){#hangar[data-room=painted-p10] .operator{padding:4px 5px 3px}}
+
+/* P11: stronger navigation-plane depth, registered live consoles and independent comms motion. */
+#hangar[data-room=painted-p10] .hangar-nav{transform:perspective(47cqw) rotateY(27deg);transform-origin:50% 50%}
+#hub-displays{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
+#hangar[data-room=painted-p10] #hub-displays{display:block}
+#operator-live{display:none;position:absolute;left:0;top:0;width:100%;height:115%;object-fit:contain;object-position:center top;pointer-events:none}
+#hangar[data-operator-live=ready] #operator-live{display:block}
+#hangar[data-operator-live=ready] #operator-art{opacity:0}
+#hangar .op-scan{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#hangar .op-scan:after{content:"";position:absolute;left:0;right:0;top:0;height:18%;background:linear-gradient(0deg,transparent,#a1e3f216 73%,#b2eff52e 93%,transparent);transform:translateY(-110%);animation:hub-comms-sweep 6.4s linear infinite}
+@keyframes hub-comms-sweep{0%,12%{transform:translateY(-110%)}68%,100%{transform:translateY(680%)}}
+#hangar[data-suspended=true] .op-scan:after{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){#hangar .op-scan:after{animation:none;opacity:0}}
+@container (max-height:420px){#hangar[data-room=painted-p10] .hangar-nav{transform:perspective(49cqw) rotateY(24deg)}}
