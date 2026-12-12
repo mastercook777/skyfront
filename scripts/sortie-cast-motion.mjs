@@ -132,21 +132,8 @@ export async function buildHairLayers(cel,closed,index,titleOut,name){
   const file=name+'-lock'+id+'-p3.9.webp';
   manifest.locks.push({file,...await pack(frames,base,titleOut+'/'+file,owner,id+1,core,protectedPixels)});
  }
- // Keep the already validated hair protection map intact. Limit only the
- // final blink output to the actual eye neighborhoods, eliminating tiny
- // off-eye compositing differences without changing any hair exposure.
- const blinkOnly=Buffer.from(base);
- for(const [l,t,r,b] of eyeBounds[index]){
-  for(let y=Math.max(100,Math.floor((t-5)*S/N));y<=Math.min(S-1,Math.ceil((b+5)*S/N));y++){
-   for(let x=Math.max(0,Math.floor((l-5)*S/N));x<=Math.min(S-1,Math.ceil((r+5)*S/N));x++){
-    const k=(y*S+x)*4;
-    // The hair union owns these pixels, including antialiasing margins.
-    if(!owner[y*S+x]&&diff(closed600,base,k)>1)closed600.copy(blinkOnly,k,k+4);
-   }
-  }
- }
  const file=name+'-blink-p3.9.webp';
- manifest.blink={file,...await pack([blinkOnly],base,titleOut+'/'+file,owner,regions[index].length+1,core,null)};
+ manifest.blink={file,...await pack([closed600],base,titleOut+'/'+file,owner,regions[index].length+1,core,null)};
  await writeFile(titleOut+'/'+name+'-motion-p3.9.json',JSON.stringify(manifest));
  console.log('P3.9 full cast audit: all independent poses, exact crop bounds, no mask overlaps, protected crown/eyes, atlas roundtrip',name);
 }
