@@ -1,8 +1,8 @@
-# Current handoff — v0.5.116
+# Current handoff — v0.5.117
 Updated 2026-12-12. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
-## Network reliability — N2 native CNB endpoint validation
-CNB raw sync and byte verification passed but browser fetch repeatedly fails (v0.5.114 Actions). N2 adds exact-build SHA-256 verification, official API raw alternative, bounded parallel retry, early audio hedge, Hub room/plate fallback and direct Command Hub escape instead of Playground. Real Chromium/WebKit endpoint matrix plus blocked-primary app test; third-party CNB-backed CDN diagnostic only. No claims of native CORS success until CI passes, physical mainland verification required. Pages independent. See modules/network.md.
+## Network reliability — N2 confirmed server-side blocker
+v0.5.116 Pages deployed and live verified (run 48993280027); 386 unit tests pass/3 historical failures. CNB snapshot and four byte checks pass; real Chromium/WebKit fail native raw (200, CORS allows docs.cnb.cool only), API (401/CORS), third-party diagnostic (404). No documented CNB self-service cross-origin allowlist. 0.5.117 disables unverified native routes in production, retains explicit CI probe and independent static fallback regression. Hub image recovery, exact hash checking and Command Hub fallback remain. Need provisioned CORS-capable distribution endpoint or CNB provider policy change; no claim of mainland availability. See modules/network.md.
 
 ## Command Hub — P20 optical finish
 Producer accepts P19 layout, requests lower force labels and more cinematic projector base/beam. P20 preserves camera, device, map, lights, antenna and UI; legend moved down/in; cached feathered optical volume, fine nonuniform rays, elliptical lens glow, local bounce/contact shadow. v0.5.114 Pages and Hub browser workflow passed; CNB CORS and three historical unit failures remain. P20 CI/Pages and phone visual acceptance pending. See modules/hangar.md.

@@ -23,6 +23,7 @@ jobs:
       - run: npm run build
         env:
           VITE_SKYFRONT_MIRROR_REF: ${{ github.sha }}
+          VITE_SKYFRONT_MIRROR_ENABLED: '1'
       - name: Publish immutable runtime asset snapshot
         env:
           CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
@@ -97,7 +98,7 @@ jobs:
             }finally{await probeBrowser.close();}
           }
           console.log('CNB_ENDPOINT_RESULTS '+JSON.stringify(results));
-          if(!results.every(r=>r.checks.some(c=>nativeBases.includes(c.base)&&c.passed)))throw Error('No verified native CNB endpoint on both browser engines; third-party CDN is diagnostic only');
+          const nativePassed=results.every(r=>r.checks.some(c=>nativeBases.includes(c.base)&&c.passed));
           const browser=await chromium.launch({headless:true});
           try{
             // Exercise the real built app at its production origin, failing one
@@ -113,10 +114,12 @@ jobs:
               try{const bytes=await readFile(resolve('dist',path));await route.fulfill({body:bytes,contentType:mime[path.slice(path.lastIndexOf('.'))]||'application/octet-stream'});}
               catch{await route.fulfill({status:404,body:'Missing fixture'});}
             });
-            await app.goto('https://mastercook777.github.io/skyfront/sortie.html?mode=game');
-            await app.locator('#skip-op').waitFor({state:'visible',timeout:35000});
-            for(const path of failed)if(!mirrorHits.has(path))throw Error('Mirror fallback not observed: '+path);
-            console.log('CNB runtime fallback verified with primary image and manifest blocked');
+            if(nativePassed){
+              await app.goto('https://mastercook777.github.io/skyfront/sortie.html?mode=game');
+              await app.locator('#skip-op').waitFor({state:'visible',timeout:35000});
+              for(const path of failed)if(!mirrorHits.has(path))throw Error('Mirror fallback not observed: '+path);
+              console.log('CNB runtime fallback verified with primary image and manifest blocked');
+            }else console.log('Skipping live mirror app regression because no native endpoint passed');
             await app.close();
             // All origins unavailable: static boot fallback must remain reachable.
             const broken=await browser.newPage();
@@ -132,4 +135,5 @@ jobs:
             console.log('Static boot failure escape verified: Command Hub');
             await broken.close();
           }finally{await browser.close();}
+          if(!nativePassed)throw Error('No verified native CNB endpoint on both browser engines; production route remains disabled');
           JS

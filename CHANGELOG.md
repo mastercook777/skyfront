@@ -1,3 +1,6 @@
+## v0.5.117 — N2 confirmed mirror isolation
+- Confirm CNB raw origin policy and API authentication block browser delivery; keep snapshot/diagnostic CI, disable failed native endpoints in production, test startup escape independently. Preserve all other game content and the safe Command Hub escape.
+
 ## v0.5.116 — N2 CNB resource reliability
 - Validate both native CNB raw endpoints in Chromium/WebKit, require exact build SHA-256 for fallback assets, hedge slow audio, share image recovery with Command Hub, and skip failed OP to Command Hub instead of Playground. Third-party CDN candidate is diagnostic only. No locked art, timing or gameplay changes.
 

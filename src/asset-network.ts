@@ -2,6 +2,8 @@
 declare const __SKYFRONT_ASSET_HASHES__:Record<string,string>;
 const primaryOrigin=()=>new URL(import.meta.env.BASE_URL,location.href);
 const mirrorRef=import.meta.env.VITE_SKYFRONT_MIRROR_REF as string|undefined;
+// Native CNB CORS is a proven server-side blocker. Enable only in the live probe build until an endpoint is verified.
+const mirrorEnabled=import.meta.env.VITE_SKYFRONT_MIRROR_ENABLED==='1';
 const repo='heimdall-assistant/skyfront';
 export function nativeMirrorCandidates(path:string,ref:string):string[]{
  if(!/^[a-f0-9]{40}$/.test(ref)||! /^(op|ui|hub|audio)\/[a-zA-Z0-9._/-]+$/.test(path)||path.split('/').some(p=>p==='..'||p==='.'||!p))return [];
@@ -9,6 +11,7 @@ export function nativeMirrorCandidates(path:string,ref:string):string[]{
  return ['https://cnb.cool/'+suffix,'https://api.cnb.cool/'+suffix];
 }
 function assetRoute(url:string){
+ if(!mirrorEnabled)return null;
  const base=primaryOrigin(),asset=new URL(url,location.href);
  if(asset.origin!==base.origin||!asset.pathname.startsWith(base.pathname))return null;
  const path=asset.pathname.slice(base.pathname.length);
