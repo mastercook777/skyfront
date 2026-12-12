@@ -1,4 +1,4 @@
-# Current handoff — v0.5.118
+# Current handoff — v0.5.119
 Updated 2026-12-12. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Network reliability — N2 confirmed server-side blocker

@@ -1,3 +1,6 @@
+## v0.5.119 — P21 acquisition cascade correction
+- Ensure the class and armament lines retain their individual stagger delays under the shared marker CSS selector.
+
 ## v0.5.118 — P21 optical acquisition and projector seating
 - Reveal antenna ID after the live bay and cleared glass, target → leader → staggered text, with cancellation and reduced motion. Recess existing projector into console, slightly smaller/higher with contact mount; keep approved map geometry and P20 light treatment. Extend regression checks.
 
