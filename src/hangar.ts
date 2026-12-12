@@ -17,7 +17,7 @@ function show(mech:boolean){app.dataset.view=mech?'mech':'operation';$('mission'
 $('mission').onclick=()=>show(false);$('unit').onclick=()=>show(true);$('frame-marker').onclick=()=>show(true);
 const plate=$('hangar-plate') as HTMLImageElement;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const displayCanvas=$('hub-displays') as HTMLCanvasElement,displays=new HubDisplays(displayCanvas);
+const displayCanvas=$('hub-displays') as HTMLCanvasElement,displays=new HubDisplays(displayCanvas,$('hub-glass') as HTMLCanvasElement);
 const operatorCanvas=$('operator-live') as HTMLCanvasElement;
 const operatorCast=new TitleCast(operatorCanvas,1,import.meta.env.BASE_URL);
 let operatorReady=false,uiTime=0;
@@ -45,7 +45,7 @@ async function build(){
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
- const bay=buildBay();let camera=bayCamera(),raf=0,last=0,elapsed=0,frame=0,active=true;
+ const bay=buildBay();if(app.dataset.room==='painted-p10')displays.setModels(bay.mech.root);let camera=bayCamera(),raf=0,last=0,elapsed=0,frame=0,active=true;
  const samplePoint=new T.Vector3();
  app.dataset.pitch=String(BAY_PITCH);
  function draw(){drawInterface(elapsed);renderer.render(bay.scene,camera);app.dataset.frameCount=String(++frame);}
@@ -59,15 +59,16 @@ async function build(){
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25,1440/s.width,810/s.height));renderer.setSize(s.width,s.height);
   if(active&&!document.hidden)draw();}
  function pause(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}
- function loop(now:number){raf=0;if(!active||document.hidden||reduce.matches)return;
+ function loop(now:number){raf=0;if(!active||document.hidden)return;
+  if(reduce.matches){drawInterface(0);return;}
   const interval=1000/(touch?24:30);
-  if(!last||now-last>=interval-1){elapsed+=last?Math.min(.16,(now-last)/1000):0;last=now;const pose=bay.update(elapsed);if(frame%5===0)app.dataset.crewPose=pose;draw();}
+  if(!last||now-last>=interval-1){elapsed+=last?Math.min(.16,(now-last)/1000):0;last=now;const pose=bay.update(elapsed);if(frame%5===0){app.dataset.crewPose=pose;app.dataset.crewDuty=bay.scene.userData.crewDuty;}draw();}
   raf=requestAnimationFrame(loop);}
  function start(){if(active&&!document.hidden&&!reduce.matches&&!raf)raf=requestAnimationFrame(loop);}
  app.dataset.crewPose=bay.update(0);resize();app.dataset.ready='true';status.hidden=true;
  window.addEventListener('resize',resize);window.addEventListener('pagehide',pause);window.addEventListener('pageshow',()=>{resize();start();});
  document.addEventListener('visibilitychange',()=>{app.dataset.suspended=String(document.hidden);if(document.hidden)pause();else{resize();start();}});
- reduce.addEventListener('change',()=>{if(reduce.matches){pause();draw();}else start();});
+ reduce.addEventListener('change',()=>{if(reduce.matches){pause();drawInterface(0);}else start();});
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;pause();app.dataset.ready='fallback';status.hidden=false;status.textContent='DISPLAY PAUSED · SORTIE AVAILABLE';});
  renderer.domElement.addEventListener('webglcontextrestored',()=>{active=true;resize();app.dataset.ready='true';status.hidden=true;start();});start();
 }

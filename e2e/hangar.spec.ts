@@ -67,3 +67,20 @@ test('P11 missing motion atlas retains static Operator and usable hub',async({pa
  await page.goto('/hangar.html');const hub=page.locator('#hangar');await expect(hub).toHaveAttribute('data-ready','true');
  await expect(hub).toHaveAttribute('data-operator-live','static',{timeout:30000});await expect(page.locator('#operator-art')).toBeVisible();await expect(page.locator('#sortie')).toBeVisible();
 });
+
+test('P12 overhead diagnostics use bounded real models and visibly animate',async({page},info)=>{
+ await page.goto('/hangar.html');const hub=page.locator('#hangar'),display=page.locator('#hub-displays');
+ await expect(hub).toHaveAttribute('data-ready','true');await expect(page.locator('#hub-glass')).toBeVisible();
+ const counts=(await display.getAttribute('data-turntable-faces'))!.split(',').map(Number);
+ expect(counts).toHaveLength(2);for(const n of counts){expect(n).toBeGreaterThan(100);expect(n).toBeLessThanOrEqual(1800);}
+ const pixels=()=>display.evaluate((c:HTMLCanvasElement)=>{
+  const a=c.getContext('2d')!.getImageData(352,10,47,41).data,b=c.getContext('2d')!.getImageData(411,14,47,39).data;
+  let hash=0;for(const arr of [a,b])for(let i=0;i<arr.length;i+=4)hash=(Math.imul(hash,31)+arr[i]+arr[i+1]*3+arr[i+2]*7)|0;return hash;
+ });
+ const before=await pixels();await expect.poll(pixels,{timeout:8000}).not.toBe(before);
+ const tick=await display.getAttribute('data-overhead-tick');await expect.poll(()=>display.getAttribute('data-overhead-tick')).not.toBe(tick);
+ await page.screenshot({path:'test-results/hub-p12-'+info.project.name+'.png'});
+ await page.emulateMedia({reducedMotion:'reduce'});await expect(display).toHaveAttribute('data-overhead-tick','0');
+ const still=await pixels();await page.waitForTimeout(400);expect(await pixels()).toBe(still);
+ await page.locator('#unit').click();await expect(page.locator('#info-title')).toHaveText('VANGUARD');await expectBriefFits(page);
+});

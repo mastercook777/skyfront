@@ -1,3 +1,6 @@
+## v0.5.103 — P12 active systems
+- Populate the three overhead displays with rotating cyan Vanguard fighter/mech views derived from the actual game meshes, plus frame identification and standby data. Bounded CPU projection, no additional WebGL context or assets. Add aperture-occluded warm/cool glass reflections, subtle Operator idle motion and more purposeful ground-crew checks with eased trolley movement. Keep accepted P11 composition, lower displays and all routes. Fix live reduced-motion switch; add browser pixel-motion, model-budget and glass checks.
+
 ## v0.5.102 — P11 living Command Hub
 - Promote producer-accepted painted P10 room as default, retain room=p9 comparison and decode fallback. Increase left navigation depth, add two cover-registered procedural diagnostic displays, live TitleCast Operator and restrained scan sweep. Real warm point lights and cart beacon illumination affect live bay models; painted cabin keeps its baked material shading with procedural screen spill. Preserve routes and opening/battle. Honor reduced motion and existing frame cap; add motion and fallback checks.
 

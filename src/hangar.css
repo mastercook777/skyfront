@@ -199,3 +199,12 @@
 #hangar[data-suspended=true] .op-scan:after{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){#hangar .op-scan:after{animation:none;opacity:0}}
 @container (max-height:420px){#hangar[data-room=painted-p10] .hangar-nav{transform:perspective(49cqw) rotateY(24deg)}}
+
+/* P12: reflections occupy the observation glass, behind the actual painted cabin alpha. */
+#hub-glass{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
+#hangar[data-room=painted-p10] #hub-glass{display:block}
+#hangar .op-art img,#operator-live{transform-origin:50% 76%;}
+#hangar[data-operator-live=ready] #operator-live{animation:hub-operator-idle 5.8s ease-in-out infinite}
+@keyframes hub-operator-idle{0%,100%{transform:scale(1)}50%{transform:scale(1.008) translateY(.25%)}}
+#hangar[data-suspended=true] #operator-live{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){#hangar[data-operator-live=ready] #operator-live{animation:none}}

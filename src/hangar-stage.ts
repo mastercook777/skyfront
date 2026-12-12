@@ -56,7 +56,7 @@ function trolley(scene:T.Scene){
 export function buildBay(){
  const scene=new T.Scene();scene.add(new T.HemisphereLight(0xd8e0ed,0x6b606d,1.21));
  const key=new T.DirectionalLight(0xffdfbe,2.23);key.position.set(-11,17,-8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.023;key.shadow.bias=-.00025;key.shadow.radius=2;scene.add(key,key.target);
- const bounce=new T.DirectionalLight(0xa4b9d3,.62);bounce.position.set(7,7,10);scene.add(bounce);
+ const bounce=new T.DirectionalLight(0xa4cfe3,.68);bounce.position.set(7,7,10);scene.add(bounce);
  // Actual local warm service lamps affect the live StandardMaterial models, not baked stickers.
  // No extra shadow maps: the established directional shadow remains authoritative.
  for(const [x,y,height,power] of [[.40,.48,3.7,13],[.65,.49,3.3,15]]){
@@ -75,13 +75,27 @@ export function buildBay(){
  ];
  const cart=trolley(scene),cartRoute=route(.544,.603,.631,.567,.82,3.6,0);
  function update(time:number){
-  for(const {model:m,route:r} of staff){
-   const p=sample(r,time);m.root.position.lerpVectors(p.a,p.b,p.progress);m.root.rotation.y=p.heading;
+  // The trolley eases into its stops; nearby crew use those stops to inspect and signal.
+  const cartSample=sample(cartRoute,time),travel=T.MathUtils.smoothstep(cartSample.progress,0,1);
+  cart.root.position.lerpVectors(cartSample.a,cartSample.b,travel);cart.root.rotation.y=cartSample.heading;
+  let duty='transit';
+  for(const [index,{model:m,route:r}] of staff.entries()){
+   const p=sample(r,time);m.root.position.lerpVectors(p.a,p.b,p.progress);const target=index===1?cart.root.position:mech.root.position;
+   const inspect=Math.atan2(target.x-m.root.position.x,target.z-m.root.position.z);
+   const desired=p.active?p.heading:inspect;
+   const delta=Math.atan2(Math.sin(desired-m.root.rotation.y),Math.cos(desired-m.root.rotation.y));
+   m.root.rotation.y+=time===0?delta:delta*.19;
    const phase=p.stride,amp=p.active?1:0;
    m.body.position.y=.54+amp*.018*(1-Math.cos(2*phase));
    for(let i=0;i<2;i++){const q=phase+i*Math.PI,s=Math.sin(q);m.legs[i].rotation.x=amp*.42*s;m.knees[i].rotation.x=amp*.34*Math.max(0,-s);m.arms[i].rotation.x=-amp*.35*s;m.elbows[i].rotation.x=p.active?-.10-.13*Math.max(0,s):-.20-.17*(1+Math.sin(time*1.9+i*.4));}
+   if(!p.active){
+    const wave=.5+.5*Math.sin(time*2.6+index*.8);
+    if(index===1&&!cartSample.active){m.arms[0].rotation.x=-.64-.28*wave;m.elbows[0].rotation.x=-.75;duty='cart-check';}
+    else{m.arms[1].rotation.x=-.28-.21*wave;m.elbows[1].rotation.x=-.68-.13*wave;if(duty==='transit')duty='frame-check';}
+   }
   }
-  const p=sample(cartRoute,time);cart.root.position.lerpVectors(p.a,p.b,p.progress);cart.root.rotation.y=p.heading;const beaconOn=time%1.4<.4;cart.beaconMat.color.setHex(beaconOn?0xffdf91:0xa46b29);cart.beaconLight.intensity=beaconOn?1.1:.12;
+  scene.userData.crewDuty=duty;
+  const beaconOn=time%1.4<.4;cart.beaconMat.color.setHex(beaconOn?0xffdf91:0xa46b29);cart.beaconLight.intensity=beaconOn?1.1:.12;
   return staff.map(s=>s.model.root.position.x.toFixed(3)+','+s.model.root.position.z.toFixed(3)).join(';');
  }
  update(0);return {scene,mech,update};
