@@ -1,3 +1,6 @@
+## v0.5.115 — P20 cinematic optical finish
+- Lower and inset force legends. Preserve accepted optical geometry and hardware art; cache feathered light volume, add restrained aperture glow, irregular depth shafts, local bounce and contact shadows. Keep all other modes and gameplay unchanged; extend label/beam regressions.
+
 ## v0.5.114 — P19 optical finish and static-device regression
 - Preserve the concept-calibrated map; raise the device slightly to retain visible housing on ultrawide screens, strengthen broad rays and use an actual circular VR receiving footprint. Stable software readback and meaningful per-pixel/bounds regression replace brittle whole-canvas hash. No other visual or gameplay changes.
 

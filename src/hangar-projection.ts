@@ -5,7 +5,7 @@ import {HQ_HULL,POST_HULLS,type Outline} from './facility-layout';
 import {defenseWalls,repairSites,repairStructures,woodlandGround} from './warfield-layout';
 import type {HubTurntables} from './hangar-turntable';
 import {blendProjection,targetMix,type HubMode,type ProjectionMix} from './hangar-modes';
-import {HOLO_W as W,HOLO_H as H,FIELD_WINDOW,EMITTER,projectHolo,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,opticalBeam,type OpticalMode,type P} from './hangar-projection-layout';
+import {HOLO_W as W,HOLO_H as H,FIELD_WINDOW,EMITTER,FORCE_LABELS,projectHolo,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,opticalBeam,type OpticalMode,type P} from './hangar-projection-layout';
 type V=[number,number,number];
 const CYAN='#7edee6',BLUE='#74d5ff',ORANGE='#ffb276',WHITE='#ddf8fc';
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
@@ -13,6 +13,7 @@ const smooth=(v:number)=>{v=clamp(v);return v*v*(3-2*v);};
 const rgba=(color:string,a:number)=>color.startsWith('#')&&color.length===7?color+Math.round(clamp(a)*255).toString(16).padStart(2,'0'):color;
 class Relief{
  private terrain:HTMLCanvasElement|null=null;
+ private readonly lightFans=new Map<OpticalMode,HTMLCanvasElement>();
  private mode:OpticalMode='operation';
  private project(x:number,z:number,h=0):P{return projectHolo(x,z,h,this.mode);}
  private readonly model=document.createElement('canvas');
@@ -57,29 +58,71 @@ class Relief{
   this.path([[x-49,y-1],[x+45,y-3]],'#75909b',undefined,1.1);
   for(const dx of [-57,57])this.path([[x+dx-3,lensY+4],[x+dx+3,lensY+4]],'#b0bec3',undefined,1.3);
  }
- // A soft wide light fan connects the actual lens to the entire footprint.
+ // Cached optical scattering volume: low-opacity nested footprints feather
+ // the fan's silhouette instead of outlining it with a solid polygon.
+ private lightFan(mode:OpticalMode){
+  const cached=this.lightFans.get(mode);if(cached)return cached;
+  const a=document.createElement('canvas');a.width=836;a.height=471;
+  const c=a.getContext('2d')!;c.setTransform(a.width/W,0,0,a.height/H,0,0);
+  const b=opticalBeam(mode),col=mode==='simulator'?'#a8e9ff':'#66dfff';
+  const cross=(p:P,q:P,r:P)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+  const hull=(points:P[])=>{
+   const pts=[...points].sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
+   const half=(list:P[])=>{const h:P[]=[];for(const p of list){while(h.length>1&&cross(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p);}h.pop();return h;};
+   return [...half(pts),...half([...pts].reverse())];
+  };
+  const {x,lensY}=EMITTER;
+  for(let i=0;i<18;i++){
+   const u=i/17,scale=1-u*.84;
+   const footprint:P[]=b.footprint.map(p=>[b.center[0]+(p[0]-b.center[0])*scale,b.center[1]+(p[1]-b.center[1])*scale]);
+   const w=18-u*9;
+   const outline=hull([...footprint,[x-w,lensY],[x+w,lensY]]);
+   const g=c.createLinearGradient(x,lensY,x,Math.min(...footprint.map(p=>p[1])));
+   const weight=.012+.024*Math.sin(Math.PI*(.12+u*.76));
+   g.addColorStop(0,rgba(col,weight*1.75));g.addColorStop(.13,rgba(col,weight*1.18));g.addColorStop(.48,rgba(col,weight*.67));g.addColorStop(.82,rgba(col,weight*.30));g.addColorStop(1,rgba(col,0));
+   c.beginPath();c.moveTo(...outline[0]);for(const p of outline.slice(1))c.lineTo(...p);c.closePath();c.fillStyle=g;c.fill();
+  }
+  this.lightFans.set(mode,a);return a;
+ }
+ // Movie-inspired optical hierarchy: contact bounce, lens aperture, diffuse
+ // volume, fine depth rays and a restrained shifting energy density.
  emitter(t:number,vr=false){
   const c=this.c,{x,y,lensY}=EMITTER,col=vr?'#a8e9ff':'#66dfff',beam=opticalBeam(this.mode);
-  this.bloom(x,y-5,145,25,col,.18);
-  const [,,nearR,nearL]=beam.corners;
-  const pts=[...beam.footprint,beam.origin].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
-  const cross=(a:P,b:P,d:P)=>(b[0]-a[0])*(d[1]-a[1])-(b[1]-a[1])*(d[0]-a[0]);
-  const half=(list:P[])=>{const h:P[]=[];for(const p of list){while(h.length>1&&cross(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p);}h.pop();return h;};
-  const silhouette=[...half(pts),...half([...pts].reverse())];
+  const pulse=.94+.06*Math.sin(t*1.8);
+  this.bloom(x,y-7,139,24,col,.17);
+  this.bloom(x,y-1,74,9,col,.19);
+  this.bloom(x,lensY+15,76,31,col,.10);
   c.save();
-  const g=c.createLinearGradient(x,lensY,x,Math.min(...beam.footprint.map(p=>p[1])));
-  g.addColorStop(0,rgba(col,.55));g.addColorStop(.30,rgba(col,.25));g.addColorStop(.70,rgba(col,.075));g.addColorStop(1,rgba(col,.025));
-  this.path(silhouette,'',undefined,1,true);c.fillStyle=g;c.fill();
-  const core=c.createLinearGradient(x,lensY,...beam.center);
-  core.addColorStop(0,rgba(col,.46));core.addColorStop(.28,rgba(col,.15));core.addColorStop(1,rgba(col,.025));
-  this.path([beam.origin,[beam.center[0]-58,beam.center[1]],[beam.center[0]+58,beam.center[1]]],'',undefined,1,true);c.fillStyle=core;c.fill();
-  const rays=vr?[beam.footprint[0],beam.footprint[12],beam.footprint[24],beam.footprint[36]]:beam.corners;
-  for(const corner of rays)this.path([beam.origin,corner],rgba(col,vr?.12:.27),undefined,1);
-  for(let i=0;i<11;i++){const u=(i+.5)/11,a=.085+.045*Math.sin(t*.9+i*2.7),p:P=vr?beam.footprint[Math.round(24*u)]:[nearL[0]+(nearR[0]-nearL[0])*u,nearL[1]+(nearR[1]-nearL[1])*u];this.path([beam.origin,p],rgba(col,a),undefined,.8);}
+  c.globalAlpha*=pulse;c.drawImage(this.lightFan(this.mode),0,0,W,H);
+  const [,,nearR,nearL]=beam.corners;
+  // Uneven, softly feathered shafts; no hard frame rays or identical bars.
+  for(let i=0;i<17;i++){
+   const u=(i+.5)/17,jitter=Math.sin(i*3.17)*.012,v=clamp(u+jitter);
+   const p:P=vr?beam.footprint[Math.round(24*v)]:[nearL[0]+(nearR[0]-nearL[0])*v,nearL[1]+(nearR[1]-nearL[1])*v];
+   const sx=x+(v-.5)*32,sy=lensY+Math.sin(v*Math.PI)*1.8;
+   const a=(.025+.033*(.5+.5*Math.sin(i*2.71+t*.65)))*pulse;
+   const g=c.createLinearGradient(sx,sy,...p);
+   g.addColorStop(0,rgba(col,a*1.9));g.addColorStop(.18,rgba(col,a));g.addColorStop(.73,rgba(col,a*.64));g.addColorStop(1,rgba(col,0));
+   c.strokeStyle=g;c.lineCap='round';c.beginPath();c.moveTo(sx,sy);c.lineTo(...p);
+   c.lineWidth=5.2;c.globalAlpha*=.45;c.stroke();c.globalAlpha/=.45;c.lineWidth=1.15;c.stroke();
+  }
   c.restore();
-  this.bloom(x,lensY,50,23,col,.82);this.bloom(x,lensY,21,9,WHITE,.78);
-  for(let i=0;i<15;i++){const u=(t*.48+i/15)%1,px=x+(beam.center[0]-x)*u+Math.sin(i*2.4+t*.35)*(8+55*u),py=lensY+(beam.center[1]-lensY)*u;c.fillStyle=rgba(col,(1-u)*.44);c.fillRect(px,py,1.5,2.5);}
+  // The aperture is an ellipse in the same plane as the illustrated lens.
+  // Keep the white core small; blue falloff lights the lip, not the whole device.
+  this.bloom(x,lensY,60,24,col,.44*pulse);
+  this.bloom(x,lensY-1,32,12,col,.66*pulse);
+  this.bloom(x,lensY-1,15,5,WHITE,.79*pulse);
+  c.save();
+  const aperture=c.createRadialGradient(x,lensY,1,x,lensY,22);
+  aperture.addColorStop(0,rgba(WHITE,.78));aperture.addColorStop(.38,rgba(col,.57));aperture.addColorStop(1,rgba(col,0));
+  c.translate(x,lensY);c.scale(1,.28);c.translate(-x,-lensY);
+  c.fillStyle=aperture;c.fillRect(x-22,lensY-22,44,44);c.restore();
+  for(let i=0;i<14;i++){
+   const u=(t*.34+i/14)%1,px=x+(beam.center[0]-x)*u+Math.sin(i*2.4+t*.23)*(7+36*u),py=lensY+(beam.center[1]-lensY)*u;
+   this.bloom(px,py,2.2,2.8,col,.14*Math.sin(Math.PI*u));
+  }
  }
+
  fieldClip(){const c=this.c;c.beginPath();c.rect(FIELD_WINDOW.left,FIELD_WINDOW.top,FIELD_WINDOW.right-FIELD_WINDOW.left,FIELD_WINDOW.bottom-FIELD_WINDOW.top);c.clip();}
  terrainLayer(){
   const c=this.c,r=FIELD_X-4,d=FIELD_Z-4;
@@ -152,7 +195,7 @@ class Relief{
   this.mode='operation';const c=this.c;this.emitter(t);c.save();this.fieldClip();
   this.bloom(846,399,440,200,'#3ab8db',.13);
   // The existing bottom mission brief owns the title. Keep only local force identification.
-  this.text('BLUE FORCE',501,225,17,BLUE);this.text('RIVAL FORCE',1191,225,17,ORANGE,'right');
+  this.text('BLUE FORCE',FORCE_LABELS.blueX,FORCE_LABELS.y,FORCE_LABELS.size,BLUE);this.text('RIVAL FORCE',FORCE_LABELS.rivalX,FORCE_LABELS.y,FORCE_LABELS.size,ORANGE,'right');
   this.cachedTerrain();
   const scan=-60+120*((t*.12)%1);
   this.path(this.rect(scan,0,1.6,78,.22),'rgba(133,236,248,.44)','rgba(120,223,238,.13)',1,true);
@@ -246,7 +289,10 @@ export class HubProjection{
   canvas.width=1254;canvas.height=706;this.c=canvas.getContext('2d')!;this.art=new Relief(this.c);
   const hardware=document.getElementById('hub-projector') as HTMLCanvasElement;hardware.width=1254;hardware.height=706;const hc=hardware.getContext('2d',{willReadFrequently:true})!;hc.setTransform(hardware.width/W,0,0,hardware.height/H,0,0);new Relief(hc).housing();hardware.dataset.registration='console-p19-fallback';
   const device=new Image();device.onload=()=>{hc.clearRect(0,0,W,H);const {x,y,lensY}=EMITTER;
-   hc.save();hc.translate(x,y-3);hc.scale(1,.15);const shadow=hc.createRadialGradient(0,0,0,0,0,100);shadow.addColorStop(0,'rgba(0,0,0,.6)');shadow.addColorStop(1,'rgba(0,0,0,0)');hc.fillStyle=shadow;hc.fillRect(-100,-100,200,200);hc.restore();
+   // Soft ambient occlusion and a tight contact shadow seat the housing
+   // against the console; preserve the original independent illustration.
+   const contact=(yy:number,rx:number,ry:number,alpha:number)=>{hc.save();hc.translate(x,yy);hc.scale(rx,ry);const g=hc.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(3,9,16,'+alpha+')');g.addColorStop(.56,'rgba(3,9,16,'+alpha*.72+')');g.addColorStop(1,'rgba(3,9,16,0)');hc.fillStyle=g;hc.fillRect(-1,-1,2,2);hc.restore();};
+   contact(y-5,98,19,.52);contact(y-1,72,7,.86);
    // Normalized 176×86 genuine alpha asset; lens at 21% of its height.
    hc.drawImage(device,x-79,lensY-16,158,77);hardware.dataset.registration='console-p19';
   };device.onerror=()=>{hardware.dataset.registration='console-p19-fallback';};device.src=new URL('./hub/projector-p19.webp',document.baseURI).href;

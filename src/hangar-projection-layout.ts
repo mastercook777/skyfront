@@ -3,6 +3,8 @@ export const HOLO_W=1672,HOLO_H=941;
 // The optical volume may cross the central window sill, in FRONT of it.
 export const FIELD_WINDOW={left:400,right:1292,top:205,bottom:650} as const;
 export const EMITTER={x:846,y:730,lensY:670} as const;
+// Screen-readable legend, deliberately inset from the optical/window rim.
+export const FORCE_LABELS={blueX:550,rivalX:1142,y:255,size:17} as const;
 export type P=[number,number];
 export type OpticalMode='operation'|'simulator';
 export const opticalPose={

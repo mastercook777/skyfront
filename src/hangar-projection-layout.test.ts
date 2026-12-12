@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {projectHolo,FIELD_WINDOW,EMITTER,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,DRILL_SAFE,opticalBeam,opticalPose} from './hangar-projection-layout';
+import {projectHolo,FIELD_WINDOW,EMITTER,FORCE_LABELS,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,DRILL_SAFE,opticalBeam,opticalPose} from './hangar-projection-layout';
 import {FIELD_X,FIELD_Z} from './map';
 describe('P19 concept-registered optical field',()=>{
  it('keeps the full battlefield on the central field and above the console',()=>{
@@ -28,6 +28,13 @@ describe('P19 concept-registered optical field',()=>{
   const vr=opticalBeam('simulator');expect(vr.footprint).toHaveLength(48);expect(vr.footprint[0]).toEqual(projectHolo(39,0,-3,'simulator'));
   expect(vr.footprint[12]).toEqual(projectHolo(39*Math.cos(Math.PI/2),39,-3,'simulator'));
   expect(EMITTER.lensY).toBeGreaterThan(FIELD_WINDOW.bottom);
+ });
+ it('keeps the force legends lower and symmetrically inset without touching the map',()=>{
+  expect(FORCE_LABELS.y).toBeGreaterThanOrEqual(250);
+  expect(FORCE_LABELS.y).toBeLessThan(projectHolo(0,-41)[1]-20);
+  expect(FORCE_LABELS.blueX-501).toBeGreaterThanOrEqual(40);
+  expect(1191-FORCE_LABELS.rivalX).toBeGreaterThanOrEqual(40);
+  expect((FORCE_LABELS.blueX+FORCE_LABELS.rivalX)/2).toBe(EMITTER.x);
  });
  it('fits the entire moving aircraft below the phase strip',()=>{
   for(let i=0;i<=100;i++){const [x,y]=flightDemoPoint(i/100),r=FLIGHT_MODEL_RADIUS;expect(x-r).toBeGreaterThan(DRILL_SAFE.left);expect(x+r).toBeLessThan(DRILL_SAFE.right);expect(y-r).toBeGreaterThan(DRILL_SAFE.top);expect(y+r).toBeLessThan(DRILL_SAFE.bottom);}
