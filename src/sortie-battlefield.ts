@@ -69,6 +69,8 @@ export class BattlePanorama{
  private readonly city:CivilianDistrict;
  private readonly dummy=new T.Object3D();
  private readonly matrix=new T.Matrix4();
+ private readonly poses=new Map<Role,ReturnType<typeof panoramaUnit>>();
+ private previousTravel=-1;
  private readonly sites=Array.from({length:21},(_,i)=>({x:(i%7-3)*12+(random(i,4)-.5)*7,z:(Math.floor(i/7)-1)*28+(random(i,9)-.5)*9}));
  constructor(scene:T.Scene,cloud:T.Texture){
   scene.add(this.root);this.root.name='sortie-battle-panorama';
@@ -93,11 +95,13 @@ export class BattlePanorama{
   this.root.visible=visible;for(const b of this.city.buildings)b.root.visible=visible;
   if(!visible)return;
   const d=this.dummy;
+  const travel=clamp((t-19.3)/3.1);
+  if(travel!==this.previousTravel){this.previousTravel=travel;for(const role of panoramaRoles)this.poses.set(role,panoramaUnit(role,t));
   for(const batch of this.batches){
-   batch.roles.forEach((r,i)=>{const q=panoramaUnit(r,t);d.position.set(q.x,0,q.z);d.rotation.set(0,q.yaw,0);d.scale.setScalar(1);d.updateMatrix();batch.mesh.setMatrixAt(i,this.matrix.multiplyMatrices(d.matrix,batch.local));});
+   batch.roles.forEach((r,i)=>{const q=this.poses.get(r)!;d.position.set(q.x,0,q.z);d.rotation.set(0,q.yaw,0);d.scale.setScalar(1);d.updateMatrix();batch.mesh.setMatrixAt(i,this.matrix.multiplyMatrices(d.matrix,batch.local));});
    batch.mesh.instanceMatrix.needsUpdate=true;
   }
-  panoramaRoles.forEach((r,i)=>{const q=panoramaUnit(r,t);d.position.set(q.x,.10,q.z);d.rotation.set(-Math.PI/2,0,0);d.scale.setScalar(r.kind==='infantry'||r.kind==='rocket'?.48:1);d.updateMatrix();this.shadow.setMatrixAt(i,d.matrix);});this.shadow.instanceMatrix.needsUpdate=true;
+  panoramaRoles.forEach((r,i)=>{const q=this.poses.get(r)!;d.position.set(q.x,.10,q.z);d.rotation.set(-Math.PI/2,0,0);d.scale.setScalar(r.kind==='infantry'||r.kind==='rocket'?.48:1);d.updateMatrix();this.shadow.setMatrixAt(i,d.matrix);});this.shadow.instanceMatrix.needsUpdate=true;}
   this.smoke.forEach((s,i)=>{const site=this.sites[Math.floor(i/4)],layer=i%4,p=fract(t*.24+layer*.25+random(Math.floor(i/4),12));s.position.set(site.x+p*4,1.4+p*13,site.z+p*2.1);s.scale.set(3.6+p*8,3.8+p*10,1);s.material.opacity=(.47+.11*random(i,4))*Math.sin(Math.PI*p);});
   this.fire.forEach((s,i)=>{const site=this.sites[i],p=fract(t*(.72+random(i,2)*.32)+random(i,3));s.position.set(site.x,.65+p*1.3,site.z);s.scale.setScalar(1.5+p*7);s.material.opacity=p<.30?.88*(1-p/.30):0;});
   // Alternating fire in both directions at each front; intermittent salvos

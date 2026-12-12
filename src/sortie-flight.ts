@@ -58,16 +58,20 @@ export class FlightAtmosphere{
  private readonly near=sheet(137);
  private readonly ctx:CanvasRenderingContext2D;
  private readonly front:CanvasRenderingContext2D;
+ private readonly skyGrade:CanvasGradient;
+ private readonly warmGlow:CanvasGradient;
  readonly clouds:T.CanvasTexture[];
  constructor(private readonly canvas:HTMLCanvasElement,front:HTMLCanvasElement,private readonly sky:HTMLImageElement){
   this.ctx=canvas.getContext('2d')!;this.front=front.getContext('2d')!;
+  this.skyGrade=this.ctx.createLinearGradient(0,0,0,H);this.skyGrade.addColorStop(0,'rgba(12,44,92,.19)');this.skyGrade.addColorStop(.48,'rgba(65,99,139,.025)');this.skyGrade.addColorStop(1,'rgba(242,209,163,.18)');
+  this.warmGlow=this.front.createRadialGradient(1040,180,0,1040,180,700);this.warmGlow.addColorStop(0,'rgba(255,226,178,.14)');this.warmGlow.addColorStop(.40,'rgba(255,221,181,.06)');this.warmGlow.addColorStop(1,'rgba(255,221,181,0)');
   this.clouds=[this.far,this.middle,this.near].map(c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;});
  }
  background(t:number,id:AnimaticShot,p:number){
   const c=this.ctx,q=flightComposition(id,p),w=W*1.14,h=H*1.14;
   c.globalAlpha=1;c.globalCompositeOperation='source-over';c.clearRect(0,0,W,H);
   c.drawImage(this.sky,-(w-W)/2+20*Math.sin(t*.09),-(h-H)/2+9*Math.sin(t*.13)+q.settle*16,w,h);
-  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(12,44,92,.19)');g.addColorStop(.48,'rgba(65,99,139,.025)');g.addColorStop(1,'rgba(242,209,163,.18)');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.fillStyle=this.skyGrade;c.fillRect(0,0,W,H);
   // Painted horizon and cloud banks move at distinct apparent distances.
   for(let i=0;i<3;i++){const q=cloudCycle(i*.41+t*.008);const x=q.phase*1900-630;c.globalAlpha=.23*q.opacity;c.drawImage(this.far,x,384+i%2*34,1000,218);}
   for(let i=0;i<4;i++){const q=cloudCycle(i*.29+t*.029);const x=q.phase*2450-900;c.globalAlpha=.61*q.opacity;c.drawImage(i%2?this.middle:this.near,x,487+(i*29%88),1000+i%3*100,245);}
@@ -85,7 +89,7 @@ export class FlightAtmosphere{
   const c=this.front,q=flightComposition(id,p);
   c.save();c.globalCompositeOperation='source-over';
   // Soft warm optical spill and a cool top grade; no baked sun disc or lens-flare chain.
-  const glow=c.createRadialGradient(1040,180,0,1040,180,700);glow.addColorStop(0,'rgba(255,226,178,.14)');glow.addColorStop(.40,'rgba(255,221,181,.06)');glow.addColorStop(1,'rgba(255,221,181,0)');c.globalAlpha=visibility;c.fillStyle=glow;c.fillRect(0,0,W,H);
+  c.globalAlpha=visibility;c.fillStyle=this.warmGlow;c.fillRect(0,0,W,H);
   for(let i=0;i<3;i++){const cycle=cloudCycle(i*.37+t*.067,.22,.18);const x=cycle.phase*2650-1150;const y=570+(i*43%118);c.globalAlpha=(.28+q.wind*.12)*cycle.opacity*visibility;c.drawImage(i===1?this.middle:this.near,x,y,1120,240);}
   // Radially departing, non-uniform air filaments. Sparse at cruise/title.
   const cx=680,cy=326;c.globalAlpha=visibility;c.lineCap='round';
@@ -105,22 +109,23 @@ export class FlightWake{
  readonly mesh:T.Mesh<T.BufferGeometry,T.ShaderMaterial>;
  private readonly attr=new T.BufferAttribute(new Float32Array(25*2*3),3);
  private readonly uv=new T.BufferAttribute(new Float32Array(25*2*2),2);
+ private readonly start=new T.Vector3();private readonly direction=new T.Vector3();private readonly right=new T.Vector3();private readonly center=new T.Vector3();private readonly view=new T.Vector3();private readonly across=new T.Vector3();private readonly leftPoint=new T.Vector3();private readonly rightPoint=new T.Vector3();
  constructor(scene:T.Scene){
   const geo=new T.BufferGeometry(),indices:number[]=[];
   for(let i=0;i<25;i++){this.uv.setXY(i*2,0,i/24);this.uv.setXY(i*2+1,1,i/24);if(i<24){const j=i*2;indices.push(j,j+1,j+2,j+1,j+3,j+2);}}
-  geo.setAttribute('position',this.attr);geo.setAttribute('uv',this.uv);geo.setIndex(indices);
+  this.attr.setUsage(T.DynamicDrawUsage);geo.setAttribute('position',this.attr);geo.setAttribute('uv',this.uv);geo.setIndex(indices);
   const material=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{strength:{value:.6}},vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 vUv; uniform float strength; void main(){float edge=pow(max(0.,1.-abs(vUv.x*2.-1.)),1.8);float fade=pow(1.-vUv.y,1.65);vec3 c=mix(vec3(.71,.83,.94),vec3(.94,.98,1.),1.-vUv.y);gl_FragColor=vec4(c,edge*fade*strength);}'});
   this.mesh=new T.Mesh(geo,material);this.mesh.frustumCulled=false;scene.add(this.mesh);
  }
  update(plane:T.Group,side:number,camera:T.Camera,t:number,wind:number,visible:boolean){
   this.mesh.visible=visible;if(!visible)return;
   plane.updateWorldMatrix(true,false);
-  const start=plane.localToWorld(new T.Vector3(side*1.03,-.09,-3.7)),direction=new T.Vector3(0,0,-1).applyQuaternion(plane.quaternion),right=new T.Vector3(1,0,0).applyQuaternion(plane.quaternion);
+  const start=plane.localToWorld(this.start.set(side*1.03,-.09,-3.7)),direction=this.direction.set(0,0,-1).applyQuaternion(plane.quaternion),right=this.right.set(1,0,0).applyQuaternion(plane.quaternion);
   const length=15+12*wind;this.mesh.material.uniforms.strength.value=.54+.19*wind;
   for(let i=0;i<25;i++){
-   const f=i/24,center=start.clone().addScaledVector(direction,length*f).addScaledVector(right,Math.sin(f*3.4+t*.7+side)*f*f*.85);center.y+=f*f*.65;
-   const view=camera.position.clone().sub(center).normalize(),across=direction.clone().cross(view).normalize(),width=.06+.54*f;
-   const l=center.clone().addScaledVector(across,-width),r=center.clone().addScaledVector(across,width);this.attr.setXYZ(i*2,l.x,l.y,l.z);this.attr.setXYZ(i*2+1,r.x,r.y,r.z);
+   const f=i/24,center=this.center.copy(start).addScaledVector(direction,length*f).addScaledVector(right,Math.sin(f*3.4+t*.7+side)*f*f*.85);center.y+=f*f*.65;
+   const view=this.view.copy(camera.position).sub(center).normalize(),across=this.across.copy(direction).cross(view).normalize(),width=.06+.54*f;
+   const l=this.leftPoint.copy(center).addScaledVector(across,-width),r=this.rightPoint.copy(center).addScaledVector(across,width);this.attr.setXYZ(i*2,l.x,l.y,l.z);this.attr.setXYZ(i*2+1,r.x,r.y,r.z);
   }
   this.attr.needsUpdate=true;
  }

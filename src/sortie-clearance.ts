@@ -53,8 +53,13 @@ export function renderPilot(c:CanvasRenderingContext2D,pilot:HTMLImageElement,op
  if(pose.link>.001){const shift=-(1-pose.link)*530; c.save();c.translate(shift,0);c.beginPath();c.moveTo(0,0);c.lineTo(525,0);c.lineTo(376,H);c.lineTo(0,H);c.closePath();c.clip();cover(c,operator,0,0,540,H,.54,.48);c.fillStyle='rgba(10,28,47,.13)';c.fillRect(0,0,540,H);const edge=c.createLinearGradient(0,0,540,0);edge.addColorStop(0,'rgba(4,12,24,.02)');edge.addColorStop(1,'rgba(4,12,24,.26)');c.fillStyle=edge;c.fillRect(0,0,540,H);c.restore();c.save();c.translate(shift,0);c.strokeStyle='#89aabd';c.lineWidth=2;c.globalAlpha=.8;c.beginPath();c.moveTo(525,0);c.lineTo(376,H);c.stroke();c.globalAlpha=1;c.fillStyle='rgba(4,15,25,.76)';c.fillRect(32,600,238,37);c.fillStyle='#9dd9e2';c.font='600 15px monospace';c.fillText('COMMS / LINK',44,624);for(let i=0;i<7;i++){const h=3+19*pose.talk*(.28+.72*Math.abs(Math.sin(elapsed*17+i*1.83)));c.fillStyle='#72d4d0';c.fillRect(191+i*9,619-h/2,4,h);}c.restore();}
  vignette(c,.36);return pose;}
 // Isolated hand/lever art and the painted console housing are two separate alpha layers.
-export function renderThrottle(c:CanvasRenderingContext2D,guide:HTMLImageElement,cockpit:HTMLImageElement,consoleArt:HTMLImageElement,grip:HTMLImageElement,p:number){const pose=throttlePose(p);reset(c);c.save();c.filter='blur(7px) brightness(.33) saturate(.8)';cover(c,guide,-30,-30,W+60,H+60,.5,.6);c.restore();
+const throttleBackground=new WeakMap<CanvasRenderingContext2D,{guide:HTMLImageElement;cockpit:HTMLImageElement;guideSrc:string;cockpitSrc:string;plate:HTMLCanvasElement}>();
+export function renderThrottle(c:CanvasRenderingContext2D,guide:HTMLImageElement,cockpit:HTMLImageElement,consoleArt:HTMLImageElement,grip:HTMLImageElement,p:number){const pose=throttlePose(p);reset(c);
+ const cached=throttleBackground.get(c);
+ if(cached&&cached.guide===guide&&cached.cockpit===cockpit&&cached.guideSrc===guide.src&&cached.cockpitSrc===cockpit.src&&cached.plate.width===c.canvas.width&&cached.plate.height===c.canvas.height)c.drawImage(cached.plate,0,0);
+ else{c.save();c.filter='blur(7px) brightness(.33) saturate(.8)';cover(c,guide,-30,-30,W+60,H+60,.5,.6);c.restore();
  c.save();c.globalAlpha=.85;c.filter='brightness(.68) saturate(.9)';cover(c,cockpit,-150,-140,W+300,H+390,.5,.9);c.restore();
+ const plate=document.createElement('canvas');plate.width=c.canvas.width;plate.height=c.canvas.height;plate.getContext('2d')!.drawImage(c.canvas,0,0);throttleBackground.set(c,{guide,cockpit,guideSrc:guide.src,cockpitSrc:cockpit.src,plate});}
  c.save();c.translate(pose.shake,0);
  const cs=1.48,cx=-28,cy=-5;c.drawImage(consoleArt,cx,cy,420*cs,504*cs);
  const color=pose.green?'72,255,155':'255,65,41',hot=pose.green?'#c1ffe0':'#ffc1a3';

@@ -102,11 +102,11 @@ export class SortieAnimatic{
   poseAircraft(this.plane,0,28+22*q.surge,t*1000,true);
   const hatch=attack?salvoHatch(t):0;const flightRig=this.plane.userData.flightRig as FlightRig;
   for(const rack of flightRig.missileRacks){const lid=rack.getObjectByName('armored-magazine-hatch');if(lid){lid.rotation.x=-.93*hatch;lid.position.y=.405+.28*hatch;lid.position.z=.03-.18*hatch;}}
-  this.wingmen.forEach((o,i)=>{const side=i===0?-1:1;o.visible=formation;o.position.set(side*(6.8+22*(1-q.join)),4.6+i*.45,-5.7-i*.8-13*(1-q.join));o.rotation.set(0,-side*.26*(1-q.join),side*(.04+.18*(1-q.join)));if(id==='callback'){const w=callbackWingmanPose(t,i,this.plane.position.z);o.position.set(w.x,w.y,w.z);o.rotation.set(0,w.yaw,w.bank);}poseAircraft(o,0,28,t*1000,true);});
-  this.enemies.forEach((o,i)=>{const e=salvoHullPose(i,t);o.visible=(attack||id==='ascent')&&e.visible;o.position.set(e.x,e.y,e.z);o.rotation.set(e.pitch,0,e.roll);poseAircraft(o,0,24,t*1000,e.engine);for(const plume of (o.userData.flightRig as FlightRig).plumes)plume.visible=e.engine;});
+  this.wingmen.forEach((o,i)=>{const side=i===0?-1:1;o.visible=formation;if(!formation)return;o.position.set(side*(6.8+22*(1-q.join)),4.6+i*.45,-5.7-i*.8-13*(1-q.join));o.rotation.set(0,-side*.26*(1-q.join),side*(.04+.18*(1-q.join)));if(id==='callback'){const w=callbackWingmanPose(t,i,this.plane.position.z);o.position.set(w.x,w.y,w.z);o.rotation.set(0,w.yaw,w.bank);}poseAircraft(o,0,28,t*1000,true);});
+  this.enemies.forEach((o,i)=>{const e=salvoHullPose(i,t);o.visible=(attack||id==='ascent')&&e.visible;if(!o.visible)return;o.position.set(e.x,e.y,e.z);o.rotation.set(e.pitch,0,e.roll);poseAircraft(o,0,24,t*1000,e.engine);for(const plume of (o.userData.flightRig as FlightRig).plumes)plume.visible=e.engine;});
   this.flightSun.visible=polish;this.flightFill.visible=polish;
   this.clouds.forEach((s,i)=>{const motion=flightCloudMotion(i,t);s.position.set((i*31%94)-47,-6+(i%5)*.8,motion.z);s.scale.set(18+i%5*4,5+i%3*1.6,1);s.material.map=polish?this.flight.clouds[i%3]:this.cloudTex;s.material.color.setHex(polish?0xffffff:0xf3f6ff);s.material.opacity=(polish?.45+(i%4)*.09:.48+(i%4)*.10)*motion.opacity;});
-  this.contrails.forEach((m,i)=>{const o=i<2?this.plane:this.wingmen[Math.floor(i/2)-1];m.visible=o.visible&&!polish;m.position.copy(o.position).add(V(i%2===0?-1.1:1.1,-.1,-10).applyQuaternion(o.quaternion));m.quaternion.copy(o.quaternion).multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),Math.PI/2));m.scale.y=1+q.surge*.8;});
+  this.contrails.forEach((m,i)=>{const o=i<2?this.plane:this.wingmen[Math.floor(i/2)-1];m.visible=o.visible&&!polish;if(!m.visible)return;m.position.copy(o.position).add(V(i%2===0?-1.1:1.1,-.1,-10).applyQuaternion(o.quaternion));m.quaternion.copy(o.quaternion).multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),Math.PI/2));m.scale.y=1+q.surge*.8;});
   // The callback and title use the same camera path, with continuous shot-local flight.
   this.camera.fov=attack?50+9*ease(p/.25)+4*q.surge:48+4*q.surge;
   const pull=q.pull;
@@ -185,7 +185,7 @@ export class SortieAnimatic{
  }
  render(id:AnimaticShot,p:number,t:number){
   const q=animaticPose(id,p),ground=id==='approach'||id==='airlift'||id==='ground'||(id==='descent'&&p>=.50)||(id==='ascent'&&p<ASCENT_HANDOFF),air=!ground;
-  const polished=air&&polishedFlight(id);this.flightBack.hidden=!polished;this.plate.hidden=!air||polished;this.plate.src=this.sky.src;this.plate.style.transform='scale(1.08) translate('+(-1.8*Math.sin(t*.27))+'%, '+(id==='descent'?2*p:0)+'%)';
+  const polished=air&&polishedFlight(id),hidePlate=!air||polished;if(this.flightBack.hidden===polished)this.flightBack.hidden=!polished;if(this.plate.hidden!==hidePlate)this.plate.hidden=hidePlate;if(!hidePlate){if(this.plate.src!==this.sky.src)this.plate.src=this.sky.src;this.plate.style.transform='scale(1.08) translate('+(-1.8*Math.sin(t*.27))+'%, '+(id==='descent'?2*p:0)+'%)';}
   if(polished)this.flight.background(t,id,p);
   let salvo={missiles:0,trails:0,hits:0};let counts={carried:0,grounded:0,form:0,kills:0,heroX:0,heroZ:0,engaged:0,cleaveShards:0,cleaveSparks:0,cleaveFlash:0,throttle:0,entryWake:false};if(ground)counts=this.groundFrame(t,p,id);else salvo=this.airFrame(t,p,id);
   if(id==='ascent'){this.ctx.clearRect(0,0,1280,720);if(q.veil>.001)this.flight.crossing(t,p,q.veil);}else this.cloudVeil(t,q.veil);if(polished)this.flight.foreground(t,id,p,1-ease(q.veil));if(ground)this.cleave.overlay(this.ctx,this.camera,t);if(id==='missiles')drawSalvoCutins(this.ctx,t,this.consoleArt,this.releaseReady,this.releasePressed);

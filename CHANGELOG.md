@@ -1,3 +1,6 @@
+## v0.5.87 — P4.4 opening render efficiency
+- Optimize OP without changing approved art, 1280×720 backing resolution, antialiasing, shot/audio timing, frame cadence, particles or title motion. Avoid redundant DOM visibility/state writes and hidden geometry poses; cache fixed cockpit background and repeated launch-tail image; reuse trail vectors and static grades; share panorama poses and skip stationary instance uploads. Demand-scheduled rendering pauses outside active playback/Title and when hidden. Add opt-in perf counters and deterministic cache/clock regression.
+
 ## v0.5.86 — P4.3 opening sound and clean Title return
 - Producer accepts P4.2 landscape/auto opening. Consume production preview=title once, ignore it on reload; root always plays opening. C-Lite speaker toggle with independent gain, persist production mute without interrupting clock or picture. Split last Title row into REPLAY OP / OPTIONS on same third musical cue; retain approved upper menu, art and timing.
 
