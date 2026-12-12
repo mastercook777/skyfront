@@ -6,6 +6,8 @@ import {landscapeSurface} from './immersive';
 import {TitleCast} from './sortie-title-cast';
 import {TITLE_ANCHOR} from './sortie-timeline';
 import {HubDisplays} from './hangar-displays';
+import {HubProjection} from './hangar-projection';
+import {hubBrief,type HubMode} from './hangar-modes';
 declare const __SKYFRONT_VERSION__:string;
 const $=(id:string)=>document.getElementById(id)!;
 const app=$('hangar'),host=$('hangar-scene'),status=$('scene-status');
@@ -13,16 +15,27 @@ $('version').textContent='v'+__SKYFRONT_VERSION__;
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 function layout(){const s=landscapeSurface(window.innerWidth,window.innerHeight,touch);app.dataset.rotation=s.rotated?'clockwise':'none';app.style.width=s.width+'px';app.style.height=s.height+'px';app.style.setProperty('--physical-width',window.innerWidth+'px');return s;}
 layout();
-function show(mech:boolean){app.dataset.view=mech?'mech':'operation';$('mission').classList.toggle('active',!mech);$('unit').classList.toggle('active',mech);$('mission').setAttribute('aria-pressed',String(!mech));$('unit').setAttribute('aria-pressed',String(mech));$('frame-marker').setAttribute('aria-pressed',String(mech));$('marker-action').textContent=mech?'SELECTED':'VIEW FRAME';$('info-kicker').textContent=mech?'ASSIGNED FRAME':'CURRENT OPERATION';$('info-title').textContent=mech?'VANGUARD':'FRONTLINE SKIRMISH';$('info-copy').textContent=mech?'Airlift troops. Fight on land or in air.':'Capture outposts. Destroy enemy HQ.';$('info-detail').innerHTML=mech?'<span>DUAL FORM</span><strong>FIGHTER / MECH</strong>':'<span>1 VS 1</span><strong>5 UNIT SLOTS</strong>';}
-$('mission').onclick=()=>show(false);$('unit').onclick=()=>show(true);$('frame-marker').onclick=()=>show(true);
 const plate=$('hangar-plate') as HTMLImageElement;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const projection=new HubProjection($('hub-projection') as HTMLCanvasElement,$('hub-window-tint'),app);
+let fallbackRAF=0;
+function show(next:HubMode){
+ app.dataset.view=next;
+ for(const [id,value] of [['mission','operation'],['unit','hangar'],['training','simulator']] as const){const el=$(id);el.classList.toggle('active',next===value);el.setAttribute('aria-pressed',String(next===value));}
+ const b=hubBrief[next];$('info-kicker').textContent=b.kicker;$('info-title').textContent=b.title;$('info-copy').textContent=b.copy;
+ $('info-detail').innerHTML='<span>'+b.detail+'</span><strong>'+b.value+'</strong>';$('hub-system').textContent=b.system;
+ $('hub-action').textContent=b.action;$('hub-action-sub').textContent=b.sub;($('sortie') as HTMLAnchorElement).setAttribute('href',b.href);
+ projection.select(next,performance.now(),reduce.matches);
+ if(app.dataset.ready!=='true'&&!reduce.matches){cancelAnimationFrame(fallbackRAF);const end=performance.now()+650;const step=(t:number)=>{projection.draw(t,false);if(t<end&&app.dataset.ready!=='true'&&!document.hidden)fallbackRAF=requestAnimationFrame(step);};fallbackRAF=requestAnimationFrame(step);}
+}
+$('mission').onclick=()=>show('operation');$('unit').onclick=()=>show('hangar');$('training').onclick=()=>show('simulator');
+show('hangar');
 const displayCanvas=$('hub-displays') as HTMLCanvasElement,displays=new HubDisplays(displayCanvas,$('hub-glass') as HTMLCanvasElement);
 const operatorCanvas=$('operator-live') as HTMLCanvasElement;
 const operatorCast=new TitleCast(operatorCanvas,1,import.meta.env.BASE_URL);
 let operatorReady=false,uiTime=0;
 void operatorCast.prepare().then(()=>{operatorReady=true;operatorCast.draw(TITLE_ANCHOR+uiTime,reduce.matches);app.dataset.operatorLive='ready';}).catch(()=>{app.dataset.operatorLive='static';});
-function drawInterface(t:number){uiTime=t;if(app.dataset.room==='painted-p10')displays.draw(t,reduce.matches);if(operatorReady)operatorCast.draw(TITLE_ANCHOR+t,reduce.matches);}
+function drawInterface(t:number){uiTime=t;projection.draw(performance.now(),reduce.matches);if(app.dataset.room==='painted-p10')displays.draw(t,reduce.matches);if(operatorReady)operatorCast.draw(TITLE_ANCHOR+t,reduce.matches);}
 async function loadPaintedRoom(){
  // Producer accepted the P10 composition. Keep the prior vector room as an explicit comparison.
  if(new URLSearchParams(location.search).get('room')==='p9')return;
@@ -45,10 +58,10 @@ async function build(){
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
- const bay=buildBay();if(app.dataset.room==='painted-p10')displays.setModels(bay.mech.root);let camera=bayCamera(),raf=0,last=0,nextFrame=0,elapsed=0,frame=0,active=true;
+ const bay=buildBay();displays.setModels(bay.mech.root);projection.setModels(displays.diagnosticModels);let camera=bayCamera(),raf=0,last=0,nextFrame=0,elapsed=0,frame=0,active=true;
  const samplePoint=new T.Vector3();
  app.dataset.pitch=String(BAY_PITCH);
- function draw(){drawInterface(elapsed);renderer.render(bay.scene,camera);app.dataset.frameCount=String(++frame);}
+ function draw(){drawInterface(elapsed);if(app.dataset.glass!=='dark')renderer.render(bay.scene,camera);app.dataset.frameCount=String(++frame);}
  function resize(){const s=layout();if(s.width<1||s.height<1)return;camera=bayCamera(s.width/s.height);
   samplePoint.set(0,2.65,0).project(camera);
   // Exactly the same screen-space transform is applied to the painted bay and live canvas.

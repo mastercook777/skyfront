@@ -1,3 +1,6 @@
+## v0.5.107 — P15 three-mode observation bridge
+- Default Hangar with passive optical ID, Operation tactical relief from actual map geometry, Simulator free-practice VR relief with actual Vanguard projections. Electrochromatic aperture darkens before projection, returns after dissolve; rapid switching and reduced motion supported. Navigation selects in place; contextual ENTER SIM opens existing Playground; Sortie route retained. Preserve P14 crew, calibrated screens, painted room, Title and battle. Add transition and browser checks.
+
 ## v0.5.106 — P14 purpose-led bay information and ground traffic
 - Remove redundant floating bay caption; identify the location in the header and use one actionable Vanguard marker, with mission objective and actual five-slot deck / dual-form information in the selected brief. Ground traffic uses integrated acceleration/deceleration and distance-driven blended gait, time-based turning and corrected trolley axis/rolling wheels with a fixed reverse shuttle heading. Preserve painted room, displays, routes and OP/battle. Add motion and selection regressions.
 

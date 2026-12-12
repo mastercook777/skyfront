@@ -222,3 +222,18 @@
 #hangar .frame-marker .marker-state i{background:none;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(-45deg);width:5px;height:5px}
 #hangar .frame-marker[aria-pressed=true] .marker-state{color:#c0eadb}
 #hangar .frame-marker[aria-pressed=true] .marker-state i{transform:none;background:#a3d7b8;border:0}
+
+/* P15: dark electrochromatic glass behind the exact opaque cabin, and a
+   spatial optical relief in front of it. Neither changes the approved room. */
+#hub-window-tint{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(155deg,#07131e 0%,#0b1c2b 55%,#040b13 100%)}
+#hub-projection{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
+#hangar .hangar-grade:after{content:"";position:absolute;inset:0;opacity:var(--projection-light,0);background:radial-gradient(ellipse at 51% 70%,#5edfff20,transparent 38%),radial-gradient(ellipse at 50% 30%,#64dfff0b,transparent 42%);mix-blend-mode:screen;pointer-events:none}
+#hangar[data-view=operation] .frame-marker,#hangar[data-view=simulator] .frame-marker{opacity:0;visibility:hidden}
+#hangar[data-ready=true] .frame-marker,#hangar[data-room=painted-p10] .frame-marker:not([aria-pressed=true]){pointer-events:none;cursor:default;min-width:0;min-height:0;padding:.15cqh .6cqw .45cqh .2cqw;gap:.25cqh;background:none;border:0;border-bottom:1px solid #a6e4eeaa;text-shadow:0 1px 3px #061824,0 0 7px #56b8ce;transition:opacity .18s}
+#hangar .frame-marker strong{color:#e4faff;font-size:clamp(11px,2.1cqh,19px);letter-spacing:.07em}
+#hangar .frame-marker .marker-id{color:#c2e3eb;font-size:clamp(8px,1.35cqh,11px);letter-spacing:.1em}
+#hangar .marker-target{border-color:#c5f8ff;background:#204a5a55;box-shadow:0 0 6px #a1f2ff66}
+#hangar[data-view=simulator] .hangar-foot{filter:drop-shadow(0 0 5px #71dcff65)}
+#hangar[data-view=simulator] .sortie-button{font-size:clamp(17px,3.9cqh,35px)}
+#hangar[data-view=simulator] .sortie-button small{font-size:clamp(8px,1.4cqh,12px)}
+@media(prefers-reduced-motion:reduce){#hangar .frame-marker{transition:none}}

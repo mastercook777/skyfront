@@ -22,6 +22,7 @@ export class HubDisplays{
   glass.width=836;glass.height=471;this.glassCtx=glass.getContext('2d')!;
   this.drawGlass(0);
  }
+ get diagnosticModels(){return this.models;}
  setModels(root:Object3D){
   try{this.models=new HubTurntables(root);this.canvas.dataset.turntableFaces=this.models.counts.join(',');}
   catch(e){console.warn('Hub diagnostic models unavailable',e);this.canvas.dataset.turntableFaces='fallback';}
