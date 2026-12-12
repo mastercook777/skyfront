@@ -9,7 +9,7 @@ try{
  browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  mkdirSync('lab-review',{recursive:true});
  for(const [width,height,mobile] of [[1120,640,false],[844,320,true],[390,844,true]]){
-  const p=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,hasTouch:mobile,isMobile:mobile});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>localStorage.setItem('skyfront.autoImmersive','false'));await p.goto('http://127.0.0.1:4179/');
+  const p=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,hasTouch:mobile,isMobile:mobile});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>localStorage.setItem('skyfront.autoImmersive','false'));await p.goto('http://127.0.0.1:4179/game.html');
   await p.locator('#lab').click();assert(await p.locator('#panel').isVisible());assert.equal(await p.locator('#panel .labGroup').count(),7);assert.equal(await p.locator('#panel .labGroup[open]').count(),0);
   assert(await p.locator('#armyLineup').isVisible());assert(!(await p.locator('#transformSlot').isVisible()));assert(!(await p.locator('#param-speed').isVisible()));
   const duplicates=await p.locator('#panel').evaluate(n=>{const ids=[...n.querySelectorAll('[id]')].map(e=>e.id);return ids.filter((id,i)=>ids.indexOf(id)!==i);});assert.deepEqual(duplicates,[]);

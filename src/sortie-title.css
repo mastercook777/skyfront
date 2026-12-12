@@ -64,3 +64,22 @@
 /* Explicit visibility also protects the C reference from inherited SVG display rules. */
 #stage .title-logo-fx[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){#stage .title-logo-fx{display:none!important}}
+
+/* P4.1 production wrapper preserves the approved 16:9 scene at any device aspect. */
+html[data-sortie-mode="game"],html[data-sortie-mode="game"] body{background:#040810;overflow:hidden}
+html[data-sortie-mode="game"] body{min-height:100dvh;display:grid;place-items:center}
+html[data-sortie-mode="game"] #app{width:min(100vw,calc(100dvh * 16 / 9));padding:0}
+html[data-sortie-mode="game"] #app>header,html[data-sortie-mode="game"] #app>footer{display:none!important}
+html[data-sortie-mode="game"] #stage{width:100%;aspect-ratio:16/9;border:0}
+#skip-op{position:absolute;z-index:8;right:2.5%;bottom:5.5%;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:76px;padding:5px 12px;color:#e9f2f8;background:#142838c9;border:1px solid #88a8be99;border-radius:2px;font:800 italic clamp(10px,1.6cqw,15px)/1 Arial,sans-serif;letter-spacing:.09em;box-shadow:0 1px 6px #060c14a0;touch-action:manipulation}
+#skip-op svg{width:21px;height:15px;opacity:.86}
+#skip-op:active{background:#365c78}
+#entry-gate{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:linear-gradient(180deg,#07111d66,#07111dd9);text-align:center}
+.entry-gate-card{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px;max-width:92%;color:#e5eef6}
+#entry-message{margin:0;font:600 clamp(11px,1.65vw,17px)/1.25 system-ui,sans-serif}
+#entry-start,#entry-silent{justify-content:center;min-height:44px;min-width:min(220px,75vw);padding:10px 22px;border:1px solid #acc7da;border-radius:2px;color:#f5f9fc;background:linear-gradient(150deg,#3f6585,#1b3956 70%);font:800 italic clamp(13px,2vw,21px)/1 Arial,sans-serif;letter-spacing:.08em}
+#entry-silent{background:#243647;font-size:12px}
+#entry-fallback{font:700 11px system-ui,sans-serif;color:#c4ddec;text-decoration:underline}
+.entry-rotate{display:none;margin:0;color:#b4c7d5;font:600 10px system-ui,sans-serif}
+@media(orientation:portrait){.entry-rotate{display:block}}
+@media(max-height:480px) and (orientation:landscape){#skip-op{min-height:44px;padding:5px 10px}}

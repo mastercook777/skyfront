@@ -1,3 +1,6 @@
+## v0.5.84 — P4.1 production OP and Title entry
+- Producer accepts P3.19 title menu and authorizes main-game integration. Root opens the clean production Sortie player; first tap unlocks audio, SKIP after 3s seeks picture and soundtrack to 33.468s callback with wingmen/title preserved. START GAME opens existing gameplay at game.html; review remains sortie.html, normal gameplay and accepted shots unchanged. Direct fallback on opening failure, return-to-title link and migrated battle review routes.
+
 ## v0.5.83 — Sortie P3.19 formal Title menu
 - Producer approves final R6 and swift glint. Three vertically stacked C-Lite vector actions START GAME / DATABASE / OPTIONS, primary blue silver and subordinate steel plates; preserve beat cues and existing game entry. Lightweight real roster of approved art and opening-only music/fullscreen/replay settings; no new game modes, general settings or database system.
 

@@ -2,6 +2,9 @@
 export const ORIGINAL_TITLE_ANCHOR=33.04402;
 export const TITLE_ANCHOR=36.43721; // provisional two-bar extension, not a measured accent
 export const CALLBACK_START=33.468;
+export const OPENING_SKIP_AVAILABLE=3;
+/** Preserve the accepted return-to-sky and wingman handoff; never skip backwards. */
+export function openingSkipTarget(t:number):number|null{return Number.isFinite(t)&&t>=OPENING_SKIP_AVAILABLE&&t<CALLBACK_START?CALLBACK_START:null;}
 // Exact Take 1 word alignment (second “through”, not chorus first word).
 export const WINGMAN_ENTRY=34.745;
 export function callbackWingmanMotion(t:number){

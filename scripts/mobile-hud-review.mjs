@@ -12,7 +12,7 @@ try{
  // of headless Chromium's fullscreen implementation.
  const launch=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
  await launch.addInitScript(()=>{window.immersiveCalls=[];let full=false;Object.defineProperty(document,'fullscreenEnabled',{value:true});Object.defineProperty(document,'fullscreenElement',{get:()=>full?document.documentElement:null});Object.defineProperty(Element.prototype,'requestFullscreen',{configurable:true,value:async()=>{window.immersiveCalls.push('fullscreen');full=true;document.dispatchEvent(new Event('fullscreenchange'));}});Object.defineProperty(screen.orientation,'lock',{value:async mode=>{window.immersiveCalls.push(mode);}});});
- await launch.goto('http://127.0.0.1:4173/');await launch.locator('#startBattle').tap();if(await launch.locator('#deckLaunch').isVisible())await launch.locator('#deckLaunch').tap();
+ await launch.goto('http://127.0.0.1:4173/game.html');await launch.locator('#startBattle').tap();if(await launch.locator('#deckLaunch').isVisible())await launch.locator('#deckLaunch').tap();
  await launch.waitForFunction(()=>window.immersiveCalls?.length>=2,undefined,{timeout:10000}).catch(async e=>{throw Error('Immersive gesture trace: '+JSON.stringify(await launch.evaluate(()=>({calls:window.immersiveCalls,layout:document.querySelector('#game')?.dataset.layout,session:document.querySelector('#game')?.dataset.session,status:document.querySelector('#fullscreenStatus')?.textContent})))+' '+e.message);});
  assert.deepEqual(await launch.evaluate(()=>window.immersiveCalls),['fullscreen','landscape']);
  assert.equal(await launch.locator('#game').getAttribute('data-session'),'match');await launch.locator('#playerHealth').waitFor({state:'visible'});assert.equal(await launch.locator('#playerHealth [role=meter]').getAttribute('aria-valuemax'),'100');
@@ -21,7 +21,7 @@ try{
  await launch.close();
  const portrait=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
  await portrait.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{value:true});Object.defineProperty(document,'fullscreenEnabled',{value:false});Object.defineProperty(screen.orientation,'lock',{value:async()=>{throw Error('not supported');}});});
- await portrait.goto('http://127.0.0.1:4173/');await portrait.waitForFunction(()=>document.querySelector('#app').dataset.rotation==='clockwise');
+ await portrait.goto('http://127.0.0.1:4173/game.html');await portrait.waitForFunction(()=>document.querySelector('#app').dataset.rotation==='clockwise');
  assert.equal(await portrait.locator('#rotateGate').count(),0);
  const sizes=()=>portrait.evaluate(()=>{const a=document.querySelector('#app'),v=document.querySelector('#viewport'),r=a.getBoundingClientRect();return {rotation:a.dataset.rotation,w:v.clientWidth,h:v.clientHeight,x:r.x,y:r.y,rw:r.width,rh:r.height};});
  const before=await sizes();assert.equal(before.w,844);assert.equal(before.h,390);assert.equal(before.rw,390);assert.equal(before.rh,844);assert(Math.abs(before.x)<1&&Math.abs(before.y)<1);
@@ -77,7 +77,7 @@ try{
  for(const [width,height,inset] of [[844,390,0],[844,320,47],[667,280,0],[740,320,40],[932,430,59]]){
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,hasTouch:true,isMobile:true});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>localStorage.setItem('skyfront.autoImmersive','false'));
-  await page.goto('http://127.0.0.1:4173/');await page.locator('#startBattle').tap();if(await page.locator('#deckLaunch').isVisible())await page.locator('#deckLaunch').tap();
+  await page.goto('http://127.0.0.1:4173/game.html');await page.locator('#startBattle').tap();if(await page.locator('#deckLaunch').isVisible())await page.locator('#deckLaunch').tap();
   assert.equal(await page.locator('#game').getAttribute('data-layout'),'touch');
   await page.evaluate(inset=>{const game=document.querySelector('#game');game.style.setProperty('--safe-l',inset+'px');game.style.setProperty('--safe-r',inset+'px');},inset);
   const read=()=>page.evaluate(()=>{const r=s=>{const n=typeof s==='string'?document.querySelector(s):s;const b=n.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom};};const icon=n=>({rect:r(n),display:getComputedStyle(n).display,background:getComputedStyle(n).backgroundImage});return {game:r('#game'),hero:r('#heroHud'),front:r('#frontline'),tools:r('#topTools'),map:r('#minimap'),stick:r('#stick'),army:r('#armyHud'),actions:r('.actions'),cards:[...document.querySelectorAll('#cards .unitCard')].map(n=>({card:n.dataset.card,rect:r(n),icon:icon(n.querySelector('.hudIcon'))})),buttons:[...document.querySelectorAll('.actions button')].filter(n=>n.getBoundingClientRect().height>0).map(n=>({id:n.id,...r(n)}))};});

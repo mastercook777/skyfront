@@ -9,7 +9,7 @@ try{
  for(const [width,height,touch] of [[844,320,true],[667,280,true],[1280,720,false]]){
   const page=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch,deviceScaleFactor:1});
   await page.addInitScript(()=>localStorage.setItem('skyfront.autoImmersive','false'));
-  await page.goto('http://127.0.0.1:4173/');await page.locator('#startBattle').click();await page.locator('#deckLaunch').click();
+  await page.goto('http://127.0.0.1:4173/game.html');await page.locator('#startBattle').click();await page.locator('#deckLaunch').click();
   // Populate the real result DOM with a deliberately crowded report; no debug UI in game.
   await page.evaluate(()=>{document.querySelector('#matchResult').textContent='VICTORY';document.querySelector('#matchSummary').textContent='HQ 800 / 0 · Outposts 3 / 0 · LV 6 · Kills 127';document.querySelector('#matchStats').innerHTML=Array.from({length:9},(_,i)=>'<div><small>GROUND LOSSES · BLUE / RED '+i+'</small><b>100 / 120</b></div>').join('');document.querySelector('#matchBuild').innerHTML=['YOUR BUILD','RIVAL BUILD'].map(t=>'<small>'+t+'</small><div>'+Array.from({length:12},()=>'<span>Expanded Missile Rack</span>').join('')+'</div>').join('');document.querySelector('#matchEnd').hidden=false;document.querySelector('#resultDetails').open=true;});
   const layout=await page.evaluate(()=>{const rect=id=>{const b=document.querySelector(id).getBoundingClientRect();return {top:b.top,bottom:b.bottom,left:b.left,right:b.right,height:b.height};};const body=document.querySelector('.resultBody');return {viewport:rect('#game'),card:rect('.resultCard'),replay:rect('#replay'),back:rect('#returnPractice'),body:rect('.resultBody'),scroll:body.scrollHeight-body.clientHeight};});
