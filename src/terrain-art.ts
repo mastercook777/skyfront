@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {FIELD_X,FIELD_Z,HQ_X,LANES,CHANNELS} from './map';
 import {woodlandGround,defenseBlocked,repairSites} from './warfield-layout';
-import {sampleRoad,roadDistance} from './road-network';
+import {sampleRoad,roadDistance,type RoadSample} from './road-network';
 import {citySites,cityLots,inCityLot} from './city-layout';
 const clamp=(n:number)=>Math.max(0,Math.min(1,n));
 const smooth=(a:number,b:number,v:number)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t);};
@@ -21,13 +21,13 @@ const meadow:RGB=[126,140,103],dry:RGB=[153,145,112],green:RGB=[104,125,91],soil
 function blend(a:RGB,b:RGB,t:number):RGB{return [mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)];}
 // World-space palette, no repeating islands or separate raised ground decals.
 // Macro moisture, middle-scale broken soil, small grain, road shoulder and river bank are baked into one texture.
-export function terrainColor(x:number,z:number):RGB{
+export function terrainColor(x:number,z:number,layout?:{road:RoadSample|null;bank:number}):RGB{
  const a=Math.abs(x),macro=terrainNoise(a*.065+7,z*.075-3),mid=terrainNoise(a*.23+16,z*.22+8),detail=terrainNoise(a*.83,z*.87),grain=hash(Math.floor(a*12),Math.floor(z*12))-.5;
  let c=blend(meadow,green,smooth(.30,.72,macro));c=blend(c,dry,smooth(.45,.80,1-macro)*.66);
  const bare=smooth(.53,.80,mid*.73+detail*.27)*(.48+.38*(1-macro));c=blend(c,soil,bare);
  const forest=forestWeight(x,z);c=blend(c,blend(wood,leafLitter,mid*.55),forest*.95);
- const r=sampleRoad(x,z),road=Math.max(0,r?.edge??Infinity);c=blend(c,gravel,(1-smooth(.05,1.25+mid*.7,road))*(.66+.16*detail));
- const bank=bankDistance(x);c=blend(c,gravel,(1-smooth(3.05,5.2+mid*.6,bank))*.83);c=blend(c,wet,1-smooth(2.25,3.32,bank));
+ const r=layout?layout.road:sampleRoad(x,z),road=Math.max(0,r?.edge??Infinity);c=blend(c,gravel,(1-smooth(.05,1.25+mid*.7,road))*(.66+.16*detail));
+ const bank=layout?layout.bank:bankDistance(x);c=blend(c,gravel,(1-smooth(3.05,5.2+mid*.6,bank))*.83);c=blend(c,wet,1-smooth(2.25,3.32,bank));
  // Urban lots are painted, not new obstacles. Asymmetric court, parking and loading layouts.
  if(z< -12||z>32)for(const p of cityLots){if(Math.abs(x-p.x)>p.w/2+.22||Math.abs(z-p.z)>p.d/2+.22)continue;const dx=x-p.x,dz=z-p.z,edge=Math.max(Math.abs(dx)-p.w/2,Math.abs(dz)-p.d/2);let lot:RGB=p.kind==='court'?[161,157,142]:p.kind==='parking'?[108,117,114]:[139,138,124];if(p.kind==='court'){if(Math.abs(dx%1.45)<.055||Math.abs(dz%.9)<.055)lot=blend(lot,[112,117,110],.50);}else if(p.kind==='parking'){if(Math.abs((dx+p.w/2)%1.25)<.08&&Math.abs(dz)<p.d*.43)lot=[204,201,177];}else if(Math.abs(dz)>p.d*.36&&Math.abs(dx)<p.w*.45){lot=blend(lot,Math.floor((dx+dz)*3)%2===0?[191,165,102]:[94,98,89],.65);}c=blend(c,lot,1-smooth(-.12,.20,edge));}
  // All roads are painted into the same continuous ground: smooth joins, no coplanar overlaps.

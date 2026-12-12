@@ -44,6 +44,7 @@ export class SortieAnimatic{
  private readonly bridge:TransformationRig;
  private readonly cargo=cargoKinds.map(k=>createUnitModel(k));
  private readonly troops=Array.from({length:12},(_,i)=>createUnitModel(lineKinds[i%6],i>=6));
+ private readonly contactShadows:T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>[]=[];
  private readonly clouds:T.Sprite[]=[];
  private readonly smoke:T.Sprite[]=[];
  private readonly dust:T.Sprite[]=[];
@@ -70,7 +71,11 @@ export class SortieAnimatic{
   this.cloudTex.colorSpace=T.SRGBColorSpace;this.ctx=veil.getContext('2d')!;this.flight=new FlightAtmosphere(flightBack,veil,sky);
   illuminate(this.air);illuminate(this.ground);this.flightSun.position.set(35,27,34);this.flightFill.position.set(-20,4,-20);this.air.add(this.flightSun,this.flightFill);this.air.fog=new T.FogExp2(0xaabfd1,.005);this.ground.background=new T.Color(0x9ba6ad);this.ground.fog=new T.FogExp2(0x9ba6ad,.019);
   this.air.add(this.plane,...this.wingmen,...this.enemies);
-  this.ground.add(this.hero,...this.cargo,...this.troops);this.hero.add(this.groundPlane,this.mech.root);this.bridge=new TransformationRig(this.groundPlane,this.mech,this.hero);
+  this.ground.add(this.hero,...this.cargo,...this.troops);
+  const shade=document.createElement('canvas');shade.width=shade.height=64;const sh=shade.getContext('2d')!,grad=sh.createRadialGradient(32,32,3,32,32,31);grad.addColorStop(0,'rgba(22,27,23,.8)');grad.addColorStop(.5,'rgba(22,27,23,.48)');grad.addColorStop(1,'rgba(22,27,23,0)');sh.fillStyle=grad;sh.fillRect(0,0,64,64);
+  const shadowTex=new T.CanvasTexture(shade);
+  for(let i=0;i<7;i++){const m=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false,opacity:.7,polygonOffset:true,polygonOffsetFactor:-1}));m.rotation.x=-Math.PI/2;this.ground.add(m);this.contactShadows.push(m);}
+  this.hero.add(this.groundPlane,this.mech.root);this.bridge=new TransformationRig(this.groundPlane,this.mech,this.hero);
   createSortieLandscape(this.ground);this.panorama=new BattlePanorama(this.ground,this.flight.clouds[1]);
   const sprite=(s:T.Scene,color:number)=>{const o=new T.Sprite(new T.SpriteMaterial({map:this.cloudTex,color,transparent:true,depthWrite:false,opacity:.8}));s.add(o);return o;};
   this.ground.add(this.raidJet);this.cleave=new CinematicCleave(this.ground,this.cloudTex,this.troops.slice(6,9));
@@ -153,10 +158,12 @@ export class SortieAnimatic{
   });
   let kills=0;
   this.troops.forEach((u,i)=>{
-   u.visible=true;u.scale.setScalar(1);u.rotation.set(0,i>=6?-Math.PI/2:Math.PI/2,0);
+   u.visible=i>=6&&i<9;u.scale.setScalar(1);u.rotation.set(0,i>=6?-Math.PI/2:Math.PI/2,0);
    if(i>=6&&i<9){const j=i-6,target=RAID_TARGETS[j],hit=raidImpact(t,j);if(hit.destroyed)kills++;u.visible=hit.visible;u.position.set(target.x+Math.max(0,hit.age)*4,Math.max(0,Math.sin(Math.PI*clamp(hit.age/.23)))*.55,target.z);u.rotation.z=hit.destroyed?1.05*ease(hit.age/.23):0;}
-   else {const j=i%6;u.position.set((i>=9?18:-18)+(i>=9?-1:1)*clamp((t-19)/6)*4+(j%3)*2.4,0,(i>=9?0:-28)+(Math.floor(j/3)-.5)*4+(j%3-1)*2.1);}
+   // Remaining line actors are represented by the collision-checked panorama batch.
   });
+  const shadowActors=[this.hero,...this.cargo,...this.troops.slice(6,9)];
+  this.contactShadows.forEach((s,i)=>{const actor=shadowActors[i],y=actor.position.y; s.visible=actor.visible&&y<16;s.position.set(actor.position.x,.055,actor.position.z);s.rotation.set(-Math.PI/2,0,actor.rotation.y);const w=i===0?5.5:i===4?4.8:i===1||i===5?4.0:1.8;s.scale.set(w*(1+y*.045),w*.70*(1+y*.045),1);s.material.opacity=.72*(1-ease(y/16));});
   this.smoke.forEach((s,i)=>{const q=fract(t*.47+i*.137),x=-19+(i%6)*6.1,z=(Math.floor(i/6)-1.5)*6.5;s.position.set(x+q*2,1+q*6,z+Math.sin(i)*2);s.scale.set(3+q*5,2+q*4,1);s.material.opacity=.48*Math.sin(Math.PI*q);});
   this.dust.forEach((s,i)=>{const u=cargo[i%3],q=drop?u.dust:ground?clamp((p-.24)/.30):ascent?clamp(p/.16):0;s.visible=q>0&&q<1;s.position.set((drop?u.landX:ascent?RAID_LIFT_X:pose.x)+Math.sin(i*2.4)*q*4,.4+q*1.5,(drop?u.landZ:pose.z)+Math.cos(i*2.4)*q*4);s.scale.set(2+q*4,1+q*1.7,1);s.material.opacity=.62*Math.sin(Math.PI*q);});
   this.bursts.forEach((s,i)=>{const q=fract(t*1.6+i*.173);s.position.set(-13+i*3.2,.65+q*1.9,(i%3-1)*6);s.visible=q<.37;s.scale.setScalar(.7+q*8);s.material.opacity=.9*(1-q/.37);});

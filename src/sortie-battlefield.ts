@@ -2,6 +2,10 @@ import * as T from 'three';
 import {createUnitModel,type UnitKind} from './unit-art';
 import {CivilianDistrict} from './city';
 import {clamp,ease} from './sortie-timeline';
+import {sortieBankDistance,sortieRaidReserve} from './sortie-landscape';
+import {citySites} from './city-layout';
+import {defenseWalls,repairStructures} from './warfield-layout';
+import {facilityBlocked} from './facility-layout';
 
 const lerp=(a:number,b:number,p:number)=>a+(b-a)*p;
 const fract=(x:number)=>x-Math.floor(x);
@@ -12,11 +16,34 @@ const kinds:UnitKind[]=['tank','infantry','infantry','heavyTank','rocket','artil
 // Three actual lanes, two opposing armies; the hero's 12 existing local
 // soldiers and three cargo units remain separate. This is OP-only staging.
 export const panoramaRoles:Role[]=Array.from({length:60},(_,i)=>({kind:kinds[i%10],enemy:Math.floor(i/10)%2===1,lane:Math.floor(i/20),slot:i%10}));
+// Allocate all background actors once against swept hull/barrel envelopes.
+export function panoramaEnvelope(role:Role){
+ const foot=role.kind==='infantry'||role.kind==='rocket';
+ return {hx:foot?.65:role.kind==='heavyTank'?3.05:2.65,hz:foot?.55:role.kind==='heavyTank'?1.42:1.16,travel:role.kind==='artillery'||role.kind==='aa'?.25:1.1};
+}
+type Station={x:number;z:number;hx:number;hz:number};
+export function panoramaStationClear(x:number,z:number,hx:number,hz:number){
+ if(sortieRaidReserve(x,z,Math.max(hx,hz)))return false;
+ for(const dx of [-hx,0,hx])for(const dz of [-hz,0,hz])if(sortieBankDistance(x+dx,z+dz)<3.4||facilityBlocked(x+dx,z+dz,54,[-28,0,28],.3))return false;
+ return ![...citySites,...defenseWalls,...repairStructures].some(r=>Math.abs(x-r.x)<r.w/2+hx+.25&&Math.abs(z-r.z)<r.d/2+hz+.25);
+}
+const stations=new Map<Role,{x:number;z:number}>(),occupied:Station[]=[];
+for(const role of [...panoramaRoles].sort((a,b)=>panoramaEnvelope(b).hx-panoramaEnvelope(a).hx)){
+ const side=role.enemy?1:-1,lane=[-28,0,28][role.lane],e=panoramaEnvelope(role);
+ const prefX=17+Math.floor(role.slot/3)*7.5+random(role.slot,role.lane)*2.6,prefZ=lane+(role.slot%3-1)*2.35;
+ const candidates:{x:number;z:number;score:number}[]=[];
+ for(let x=18;x<=61;x+=1.25)for(let z=Math.max(-33,lane-8);z<=Math.min(33,lane+8);z+=1.25){
+  const center=side*(x-e.travel/2),hx=e.hx+e.travel/2+.15,hz=e.hz+.15;
+  if(!panoramaStationClear(center,z,hx,hz)||occupied.some(o=>Math.abs(center-o.x)<hx+o.hx+.18&&Math.abs(z-o.z)<hz+o.hz+.18))continue;
+  candidates.push({x:side*x,z,score:(x-prefX)**2+(z-prefZ)**2*1.3});
+ }
+ candidates.sort((a,b)=>a.score-b.score);const q=candidates[0];
+ if(!q)throw Error('No clear cinematic station for '+role.kind+' lane '+role.lane);
+ stations.set(role,q);occupied.push({x:q.x-side*e.travel/2,z:q.z,hx:e.hx+e.travel/2+.15,hz:e.hz+.15});
+}
 export function panoramaUnit(role:Role,t:number){
- const side=role.enemy?1:-1,z=[-28,0,28][role.lane],row=Math.floor(role.slot/3),column=role.slot%3;
- const distance=17+row*7.5+random(role.slot,role.lane)*2.6;
- const move=(role.kind==='artillery'||role.kind==='aa'?.25:1.1)*clamp((t-19.3)/3.1);
- return {x:side*(distance-move),z:z+(column-1)*2.35+(random(role.slot,6)-.5)*.45,yaw:role.enemy?-Math.PI/2:Math.PI/2};
+ const q=stations.get(role)!;const side=role.enemy?1:-1,move=panoramaEnvelope(role).travel*clamp((t-19.3)/3.1);
+ return {x:q.x-side*move,z:q.z,yaw:role.enemy?-Math.PI/2:Math.PI/2};
 }
 export function battlefieldCamera(id:'descent'|'airlift',p:number){
  const e=id==='descent'?ease((p-.5)/.5):ease(p/.63);

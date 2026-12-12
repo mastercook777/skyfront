@@ -4,6 +4,10 @@ import {createHQ,createOutpost,repairMark} from './facilities';
 import {bridgeDeckGeometry} from './bridge-art';
 import {dressWarfield} from './warfield';
 import {ease,clamp} from './sortie-timeline';
+import {terrainColor,terrainNoise,environmentStamps} from './terrain-art';
+import {sampleRoad,type RoadSample} from './road-network';
+import {citySites,cityLots} from './city-layout';
+import {defenseWalls,repairStructures} from './warfield-layout';
 // A separate OP-only landscape, not the symmetric gameplay world.
 // Existing bridge and local action coordinates are deliberately invariant.
 const X=156,Z=132;
@@ -26,6 +30,24 @@ export function sortieGroundHeight(x:number,z:number){
  const outer=ease(Math.max((Math.abs(x)-65)/44,(Math.abs(z)-45)/42));
  const bank=Math.min(...CHANNELS.map(c=>Math.abs(x-sortieRiver(c,z).x)));
  return outer*ease((bank-4)/10)*(2.4+9*(.5+.5*Math.sin(x*.047+z*.025))*(.5+.5*Math.cos(z*.065-x*.019)));
+}
+export function sortieRoadSample(x:number,z:number):RoadSample|null{
+ const local=sampleRoad(x,z);
+ let best:RoadSample|null=local&&!['military-main','north-crossing','south-crossing'].includes(local.road.id)?local:null;
+ for(const lane of LANES){
+  const slope=(sortieRoad(lane,x+.1)-sortieRoad(lane,x-.1))/.2;
+  const center=Math.abs(z-sortieRoad(lane,x))/Math.hypot(1,slope),width=lane===0?3.7:3.2,edge=center-width/2;
+  if(edge<=4.5&&(!best||edge<best.edge))best={road:{id:'cinematic-'+lane,kind:lane===0?'arterial':'street',width,points:[]},center,edge,along:x+X};
+ }
+ return best;
+}
+export function sortieBankDistance(x:number,z:number){return Math.min(...CHANNELS.map(c=>{const r=sortieRiver(c,z);return Math.abs(x-r.x)-r.half+2.75;}));}
+export function sortieRaidReserve(x:number,z:number,margin=0){return x>16-margin&&x<49+margin&&z>4-margin&&z<25+margin;}
+function clearScenery(x:number,z:number,margin:number){
+ return sortieBankDistance(x,z)>3.05+margin&&(sortieRoadSample(x,z)?.edge??Infinity)>margin&&
+ !sortieRaidReserve(x,z,margin)&&!LANES.some(l=>Math.abs(z-l)<8+margin&&Math.abs(x)<64)&&
+ ![...citySites,...cityLots,...defenseWalls,...repairStructures].some(r=>Math.abs(x-r.x)<r.w/2+margin&&Math.abs(z-r.z)<r.d/2+margin)&&
+ !(Math.abs(x)>HQ_X-9&&Math.abs(z)<12+margin)&&!LANES.some(l=>Math.hypot(x,z-l)<4+margin);
 }
 function groundTexture(){
  const n=1152,c=document.createElement('canvas');c.width=c.height=n;const ctx=c.getContext('2d')!;
@@ -58,7 +80,20 @@ function groundTexture(){
   ctx.fillStyle='#777c72';ctx.fillRect(px(side*HQ_X-6),py(5),12*n/(2*X),10*n/(2*Z));
  }
  const image=ctx.getImageData(0,0,n,n);for(let i=0;i<image.data.length;i+=4){const q=rand(i/4,17)*8-4;for(let k=0;k<3;k++)image.data[i+k]=Math.max(0,Math.min(255,image.data[i+k]+q));}ctx.putImageData(image,0,0);
- const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;return tex;
+ // Retain the accepted broad field colors outside the valley. Bake the
+ // high-density original material grammar into the same terrain texture,
+ // with roads and bank shading sampled in the new cinematic coordinates.
+ const final=document.createElement('canvas');final.width=2304;final.height=2048;const fc=final.getContext('2d')!;
+ fc.drawImage(c,0,0,final.width,final.height);
+ const detail=document.createElement('canvas');detail.width=960;detail.height=672;const dc=detail.getContext('2d')!,data=dc.createImageData(960,672);
+ for(let j=0;j<672;j++)for(let i=0;i<960;i++){
+  const x=(i/959*2-1)*70,z=(1-j/671*2)*49,k=(j*960+i)*4;
+  const a=(1-ease((Math.abs(x)-60)/10))*(1-ease((Math.abs(z)-39)/10));
+  const color=terrainColor(x,z,{road:sortieRoadSample(x,z),bank:sortieBankDistance(x,z)});
+  data.data[k]=color[0];data.data[k+1]=color[1];data.data[k+2]=color[2];data.data[k+3]=Math.round(a*255);
+ }
+ dc.putImageData(data,0,0);fc.drawImage(detail,(X-70)*final.width/(2*X),(Z-49)*final.height/(2*Z),140*final.width/(2*X),98*final.height/(2*Z));
+ const tex=new T.CanvasTexture(final);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;return tex;
 }
 function surface(rows:number[][][],material:T.Material,uvWorld=true){
  const p:number[]=[],uv:number[]=[],idx:number[]=[],cols=rows[0].length;
@@ -70,6 +105,8 @@ export function createSortieLandscape(scene:T.Scene){
  const root=new T.Group();root.name='op-cinematic-landscape';scene.add(root);
  const mat=(color:number)=>new T.MeshStandardMaterial({color,roughness:.91});
  const ground=mat(0xffffff);ground.map=groundTexture();
+ const detailBytes=new Uint8Array(128*128*4);for(let j=0;j<128;j++)for(let i=0;i<128;i++){const q=128+36*Math.sin(i/128*Math.PI*12+Math.sin(j/128*Math.PI*6))*Math.cos(j/128*Math.PI*8)+24*(rand(i+j*128,55)-.5),k=(i+j*128)*4;detailBytes[k]=detailBytes[k+1]=detailBytes[k+2]=q;detailBytes[k+3]=255;}
+ const bump=new T.DataTexture(detailBytes,128,128,T.RGBAFormat);bump.wrapS=bump.wrapT=T.RepeatWrapping;bump.repeat.set(80,68);bump.magFilter=T.LinearFilter;bump.minFilter=T.LinearMipmapLinearFilter;bump.generateMipmaps=true;bump.needsUpdate=true;ground.bumpMap=bump;ground.bumpScale=.055;
  const rows:number[][][]=[],waterRows=[[] as number[][][],[] as number[][][]];
  // Each river's bank, bed and surface share exact coordinates for every row.
  for(let z=-Z;z<=Z;z+=1.5){
@@ -85,6 +122,8 @@ export function createSortieLandscape(scene:T.Scene){
  }
  root.add(surface(rows,ground));
  const water=mat(0x3b686c);water.roughness=.52;
+ const wave=new Uint8Array(128*128*4);for(let j=0;j<128;j++)for(let i=0;i<128;i++){const a=i/128*Math.PI*2,b=j/128*Math.PI*2,w=Math.sin(a*5+b*2+Math.sin(b*3)*.8)*.48+Math.cos(a*11-b*4)*.22+Math.sin(b*7+a*3)*.18,k=(i+j*128)*4;wave[k]=204+w*24;wave[k+1]=224+w*25;wave[k+2]=235+w*20;wave[k+3]=255;}
+ const flow=new T.DataTexture(wave,128,128,T.RGBAFormat);flow.colorSpace=T.SRGBColorSpace;flow.wrapS=flow.wrapT=T.RepeatWrapping;flow.magFilter=T.LinearFilter;flow.minFilter=T.LinearMipmapLinearFilter;flow.generateMipmaps=true;flow.needsUpdate=true;water.map=flow;water.bumpMap=flow;water.bumpScale=.09;
  for(const r of waterRows)root.add(surface(r,water,false));
  const bridgeMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.83}),rail=mat(0x7b8884);
  const colors=[0x888e84,0x59615e,0x394541,0xb9b193].map(c=>new T.Color(c));
@@ -105,7 +144,7 @@ export function createSortieLandscape(scene:T.Scene){
   const outside=Math.abs(x)>65||Math.abs(z)>45;
   const woodland=Math.sin(x*.10+Math.sin(z*.07)*1.6)+Math.cos(z*.12-x*.03);
   if(woodland<(outside?-.05:1.35))continue;
-  if(!outside&&(Math.abs(x)<23||Math.abs(z)<18||Math.abs(x)>49))continue;
+  if(!outside)continue;
   if(CHANNELS.some(q=>{const r=sortieRiver(q,z);return Math.abs(x-r.x)<r.half+2.3;})||LANES.some(l=>Math.abs(z-sortieRoad(l,x))<4.5))continue;
   if(Math.abs(Math.abs(x)-(39+5*Math.sin(z*.065+Math.sign(x))+2*Math.cos(z*.11)))<3.4)continue;
   treeSites.push({x,z,h:1.6+rand(i,25)*2.5});
@@ -115,5 +154,25 @@ export function createSortieLandscape(scene:T.Scene){
  const obj=new T.Object3D(),palette=[0x4b6546,0x59744e,0x647953,0x7b8659,0x3f6048];
  treeSites.forEach(({x,z,h},i)=>{const y=sortieGroundHeight(x,z);obj.position.set(x,y+h*.63,z);obj.scale.set(h*.53,h*.65,h*.45);obj.rotation.set(0,rand(i,26)*6.28,0);obj.updateMatrix();crown.setMatrixAt(i,obj.matrix);crown.setColorAt(i,new T.Color(palette[i%palette.length]));obj.position.set(x,y+h*.26,z);obj.scale.set(1,h*.52,1);obj.updateMatrix();trunks.setMatrixAt(i,obj.matrix);});
  crown.instanceMatrix.needsUpdate=true;trunks.instanceMatrix.needsUpdate=true;crown.computeBoundingSphere();trunks.computeBoundingSphere();root.add(crown,trunks);
+ // Restore multi-part vegetation and physical small details. Use the new
+ // roads, banks and reserved actor corridors rather than the game map.
+ const stamps=environmentStamps().filter(s=>s.kind!=='reed'&&clearScenery(s.x,s.z,s.kind==='scrub'?.65:2.0));
+ const local:Array<{x:number;z:number;h:number;yaw:number;kind:string;shade:number}>=stamps.slice();
+ for(const c of CHANNELS)for(const side of [-1,1])for(let i=0;i<85;i++){
+  const z=-42+i+rand(i,c)*.8,r=sortieRiver(c,z),x=r.x+side*(r.half+1.05+rand(i,side+7)*.6);
+  if(LANES.some(l=>Math.abs(l-z)<4.6)||!clearScenery(x,z,.15))continue;
+  local.push({x,z,h:.35+rand(i,side+1)*.45,yaw:rand(i,83)*6.28,kind:'reed',shade:rand(i,12)});
+ }
+ for(let i=0;i<190;i++){const x=(rand(i,91)-.5)*124,z=(rand(i,92)-.5)*82;if(!clearScenery(x,z,.45)||terrainNoise(x*.2,z*.2)<.53)continue;local.push({x,z,h:.18+rand(i,93)*.36,yaw:rand(i,94)*6.28,kind:i%4===0?'rock':'scrub',shade:rand(i,95)});}
+ const pieces:{x:number;y:number;z:number;sx:number;sy:number;sz:number;a:number;color:number;geo:number}[]=[];
+ for(const s of local){const y=sortieGroundHeight(s.x,s.z),h=s.h,shade=palette[Math.min(4,Math.floor(s.shade*5))];
+  if(s.kind==='broadleaf'||s.kind==='conifer'){
+   pieces.push({x:s.x,y:y+h*.34,z:s.z,sx:h*.20,sy:h*.68,sz:h*.20,a:s.yaw,color:0x655541,geo:1});
+   for(let i=0;i<3;i++){const a=s.yaw+i*2.094,r=s.kind==='conifer'?0:h*(i===0?0:.20);pieces.push({x:s.x+Math.cos(a)*r,y:y+h*(s.kind==='conifer'?.44+i*.22:i===0?.81:.64),z:s.z+Math.sin(a)*r,sx:h*(s.kind==='conifer'?.29-i*.055:.35),sy:h*(s.kind==='conifer'?.55:.37),sz:h*.34,a,color:shade,geo:s.kind==='conifer'?2:0});}
+  }else if(s.kind==='reed'){for(let i=0;i<3;i++){const a=s.yaw+i*2.1;pieces.push({x:s.x+Math.cos(a)*.12,y:y+h*.42,z:s.z+Math.sin(a)*.12,sx:.065,sy:h*.86,sz:.065,a,color:0x9a9b60,geo:2});}}
+  else pieces.push({x:s.x,y:y+h*.35,z:s.z,sx:h*.78,sy:h*.54,sz:h*.62,a:s.yaw,color:s.kind==='rock'?0x8e8977:shade,geo:0});
+ }
+ const gs=[new T.IcosahedronGeometry(1,1),new T.CylinderGeometry(.38,.68,1,6),new T.ConeGeometry(1,1,7)];
+ for(let g=0;g<3;g++){const list=pieces.filter(p=>p.geo===g);if(!list.length)continue;const inst=new T.InstancedMesh(gs[g],mat(0xffffff),list.length);list.forEach((p,i)=>{obj.position.set(p.x,p.y,p.z);obj.scale.set(p.sx,p.sy,p.sz);obj.rotation.set(0,p.a,0);obj.updateMatrix();inst.setMatrixAt(i,obj.matrix);inst.setColorAt(i,new T.Color(p.color));});inst.instanceMatrix.needsUpdate=true;inst.computeBoundingSphere();root.add(inst);}
  return root;
 }
