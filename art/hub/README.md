@@ -9,3 +9,5 @@ P10 isolated foreground candidate: bridge-foreground-p10.png, original 1672×941
 
 P19 optical component candidate, 2026-12-12: independent AI-generated projector, transparent background, selected front/elevated industrial design. Source alpha cropped at threshold 10 with 2px padding, normalized to 176×86 WebP for actual scene size. Runtime `public/hub/projector-p19.webp`, SHA-256 a74c80db5469ad4368abf653d097da930b8305d61df04a9667b9a83cadab8815; original high-resolution generated image remains in the conversation, only verified normalized candidate bytes are in repo. No baked beam, terrain, text or UI. Runtime trial pending producer review; no master promotion. Lens anchored at (846,652); dynamic fan is procedural.
 P21: same P19 runtime image, no new art. Seat it on a recessed procedural console mounting saddle, 146×71 drawn footprint and lens (846,652); physical review pending.
+
+P22: producer rejected raised saddle placement. Same runtime artwork, 146×71; remove saddle, lens (846,682), physical contact y738 on painted tabletop, retain tight contact shadow.

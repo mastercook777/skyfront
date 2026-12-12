@@ -1,3 +1,6 @@
+## v0.5.120 — P22 physical tabletop contact
+- Correct floating projector by seating it on the actual painted tabletop and removing raised mounting saddle. Align lens and beam; preserve ID animation and approved map/lighting. Reclaim minimal footer clearance only on ultrawide layouts.
+
 ## v0.5.119 — P21 acquisition cascade correction
 - Ensure the class and armament lines retain their individual stagger delays under the shared marker CSS selector.
 

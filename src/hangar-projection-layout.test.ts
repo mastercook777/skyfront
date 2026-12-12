@@ -19,10 +19,12 @@ describe('P19 concept-registered optical field',()=>{
   expect(Math.abs(right[1]-left[1])).toBeLessThan(1);
   expect(left[1]-far[1]).toBeGreaterThan(250);
   expect(projectHolo(0,0)[1]).toBe(399);
-  expect(EMITTER.lensY-left[1]).toBeGreaterThan(105);
-  expect(EMITTER.lensY-left[1]).toBeLessThan(125);
+  expect(EMITTER.lensY-left[1]).toBeGreaterThan(135);
+  expect(EMITTER.lensY-left[1]).toBeLessThan(155);
   expect(EMITTER.lensY-PROJECTOR_MOUNT.lensOffset+PROJECTOR_MOUNT.height).toBeLessThanOrEqual(PROJECTOR_MOUNT.seatY+2);
-  expect(PROJECTOR_MOUNT.seatY).toBeLessThan(710);
+  expect(PROJECTOR_MOUNT.seatY).toBeGreaterThan(PROJECTOR_MOUNT.tableTop);
+  expect(PROJECTOR_MOUNT.seatY).toBeLessThan(PROJECTOR_MOUNT.tableFront);
+  expect(EMITTER.y).toBe(PROJECTOR_MOUNT.seatY);
   expect(left[1]).toBeGreaterThan(520);expect(left[1]).toBeLessThan(550);
   const b=opticalBeam('operation');
   expect(b.corners).toEqual([projectHolo(-62,-41,-3),projectHolo(62,-41,-3),projectHolo(62,41,-3),projectHolo(-62,41,-3)]);

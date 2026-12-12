@@ -287,3 +287,10 @@
 @keyframes hub-id-leader{from{stroke-dashoffset:-1;opacity:0}20%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
 @keyframes hub-id-copy{from{opacity:0;clip-path:inset(0 0 0 100%)}to{opacity:1;clip-path:inset(0)}}
 @media(prefers-reduced-motion:reduce){#hangar[data-optical-id=scan] .frame-marker *{animation:none!important;stroke-dasharray:none;opacity:1;clip-path:none}}
+
+/* P22: physical tabletop registration takes precedence over floating the
+   projector upward. Only ultrawide HUDs reclaim a little bottom clearance. */
+@container (min-aspect-ratio:2/1){
+ #hangar .hangar-info{bottom:1.6%;min-height:13%;padding-block:.45cqh}
+ #hangar .hangar-foot{bottom:1.6%}
+}

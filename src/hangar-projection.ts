@@ -287,22 +287,19 @@ export class HubProjection{
  private lastTick=-1;private lastMix='';private models:HubTurntables|null=null;
  constructor(private canvas:HTMLCanvasElement,private shade:HTMLElement,private root:HTMLElement){
   canvas.width=1254;canvas.height=706;this.c=canvas.getContext('2d')!;this.art=new Relief(this.c);
-  const hardware=document.getElementById('hub-projector') as HTMLCanvasElement;hardware.width=1254;hardware.height=706;const hc=hardware.getContext('2d',{willReadFrequently:true})!;hc.setTransform(hardware.width/W,0,0,hardware.height/H,0,0);new Relief(hc).housing();hardware.dataset.registration='console-p21-fallback';
+  const hardware=document.getElementById('hub-projector') as HTMLCanvasElement;hardware.width=1254;hardware.height=706;const hc=hardware.getContext('2d',{willReadFrequently:true})!;hc.setTransform(hardware.width/W,0,0,hardware.height/H,0,0);new Relief(hc).housing();hardware.dataset.registration='console-p22-fallback';
   const device=new Image();device.onload=()=>{hc.clearRect(0,0,W,H);const {x,y,lensY}=EMITTER;
    // Soft ambient occlusion and a tight contact shadow seat the housing
    // against the console; preserve the original independent illustration.
    const contact=(yy:number,rx:number,ry:number,alpha:number)=>{hc.save();hc.translate(x,yy);hc.scale(rx,ry);const g=hc.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(3,9,16,'+alpha+')');g.addColorStop(.56,'rgba(3,9,16,'+alpha*.72+')');g.addColorStop(1,'rgba(3,9,16,0)');hc.fillStyle=g;hc.fillRect(-1,-1,2,2);hc.restore();};
-   contact(y-5,93,15,.48);contact(y-1,69,6,.78);
-   // Recessed mounting saddle matches the charcoal/silver console panels,
-   // not an additional pedestal. Its front lip is visible above the brief.
-   const seat:P[]=[[x-76,y-19],[x+76,y-19],[x+86,y-5],[x+72,y+2],[x-72,y+2],[x-86,y-5]];
-   hc.beginPath();hc.moveTo(...seat[0]);for(const p of seat.slice(1))hc.lineTo(...p);hc.closePath();
-   const metal=hc.createLinearGradient(x,y-19,x,y+2);metal.addColorStop(0,'#28323e');metal.addColorStop(.55,'#17212c');metal.addColorStop(1,'#0e1821');hc.fillStyle=metal;hc.fill();hc.strokeStyle='#4c5b68';hc.lineWidth=1.2;hc.stroke();
-   hc.beginPath();hc.moveTo(x-70,y+1);hc.lineTo(x+70,y+1);hc.strokeStyle='#63737e';hc.lineWidth=.8;hc.stroke();
+   // The contact is on the painted horizontal tabletop (y726–750), not
+   // the rear riser. No separate floating saddle or outlined platform.
+   contact(y-5,86,11,.48);contact(y-1,66,5,.86);
    const {width,height,lensOffset}=PROJECTOR_MOUNT;
-   hc.drawImage(device,x-width/2,lensY-lensOffset,width,height);hardware.dataset.registration='console-p21';hardware.dataset.mount='recessed-console';
+   hc.drawImage(device,x-width/2,lensY-lensOffset,width,height);
+   hardware.dataset.registration='console-p22';hardware.dataset.mount='tabletop-contact';
 
-  };device.onerror=()=>{hardware.dataset.registration='console-p21-fallback';};device.src=new URL('./hub/projector-p19.webp',document.baseURI).href;
+  };device.onerror=()=>{hardware.dataset.registration='console-p22-fallback';};device.src=new URL('./hub/projector-p19.webp',document.baseURI).href;
  }
  setModels(models:HubTurntables|null){this.models=models;this.lastTick=-1;}
  select(mode:HubMode,now:number,reduced:boolean){
