@@ -1,3 +1,6 @@
+## v0.5.73 — P3.9 final blink isolation
+- Restrict blink changes to registered eyelid neighborhoods and remove off-eye quantization; verify opaque RGB as well as atlas alpha/masks. No other changes.
+
 ## v0.5.72 — Sortie P3.9 title hair registration
 - Lock accepted P3.8 battlefield. Replace destructive hair polygon extraction with continuous local lock motion and measured full-frame delta crops, generated manifests, disjoint masks and exact blink patches; audit full poses, opaque core and encoded alpha/mask. Other OP and game unchanged.
 

@@ -96,6 +96,7 @@ async function pack(frames,base,output,owner,ownerId,core,protectedPixels){
   const k=((y+j)*S+x+i)*4,a=(j*w*n+frame*w+i)*4,m=a+h*w*n*4;
   const changed=diff(frames[frame],base,k)>0;
   if(atlas[m+3]!== (changed?255:0)||atlas[a+3]!== (changed?frames[frame][k+3]:0))throw Error('Atlas alpha/mask roundtrip '+output);
+  if(changed&&atlas[a+3]===255)for(let c=0;c<3;c++)if(atlas[a+c]!==frames[frame][k+c])throw Error('Atlas opaque RGB roundtrip '+output);
  }
  console.log('P3.9 QA',output,'bounds',x,y,w,h,'peak pixels',peak,'frames',n);
  return {x,y,w,h,frames:n,peak};
@@ -103,6 +104,13 @@ async function pack(frames,base,output,owner,ownerId,core,protectedPixels){
 export async function buildHairLayers(cel,closed,index,titleOut,name){
  const original=await sharp(cel).ensureAlpha().raw().toBuffer(),base=await resize(original);
  const closed600=await resize(await sharp(closed).ensureAlpha().raw().toBuffer());
+ // Sharp's compositing can round RGB by one unit outside the painted lids.
+ // Restore the exact neutral image there, so blinking cannot affect the
+ // silhouette, crown, microphone or any previously animated hair.
+ for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+  const sx=x*N/S,sy=y*N/S,k=(y*S+x)*4;
+  if(!eyeBounds[index].some(([l,t,r,b])=>sx>=l-4&&sx<=r+4&&sy>=t-4&&sy<=b+4)||diff(closed600,base,k)<=1)base.copy(closed600,k,k+4);
+ }
  await raw(base,S).webp({lossless:true}).toFile(titleOut+'/'+name+'-p3.9-open.webp');
  const owner=new Uint8Array(S*S),core=opaqueCore(base),protectedPixels=new Uint8Array(S*S),manifest={version:'p3.9',size:S,locks:[],blink:null};
  // Crown and exact closed-eye artwork are reserved before any lock generation.
