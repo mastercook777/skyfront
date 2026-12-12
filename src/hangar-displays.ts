@@ -1,23 +1,14 @@
 import {HubTurntables} from './hangar-turntable';
 import type {Object3D} from 'three';
+import {OVERHEAD,CONSOLES,paintScreen} from './hangar-screen-fit';
 // Live display projection registered to the accepted 1672 x 941 cabin painting.
  // The canvas uses the very same cover crop as the foreground; only screen interiors are repainted.
 const REF_W=1672,REF_H=941,W=180,H=80;
-type Screen={x:number;y:number;ux:number;uy:number;vx:number;vy:number};
-const screens:Screen[]=[
- {x:320,y:646,ux:166,uy:-3,vx:36,vy:77},
- {x:1130,y:640,ux:166,uy:-3,vx:42,vy:71},
-];
-// Three physical overhead monitor interiors, measured in the same reference image coordinates.
-// Preserve the beveled borders; all rendered surfaces stay inside the original glass.
-const overhead:Screen[]=[
- {x:723,y:-1,ux:102,uy:10,vx:-29,vy:96},
- {x:840,y:11,ux:103,uy:10,vx:-33,vy:97},
- {x:957,y:24,ux:101,uy:10,vx:-32,vy:96}
-];
 export class HubDisplays{
  private models:HubTurntables|null=null;
  private overheadTick=-1;
+ private readonly texture=document.createElement('canvas');
+ private readonly textureCtx=this.texture.getContext('2d')!;
  private readonly upper=document.createElement('canvas');
  private readonly upperCtx=this.upper.getContext('2d')!;
  private readonly glassCtx:CanvasRenderingContext2D;
@@ -26,6 +17,8 @@ export class HubDisplays{
  constructor(private readonly canvas:HTMLCanvasElement,glass:HTMLCanvasElement){
   canvas.width=836;canvas.height=471;this.c=canvas.getContext('2d')!;
   this.upper.width=836;this.upper.height=76;
+  this.texture.width=360;this.texture.height=200;
+  canvas.dataset.screenFit='quad-p13';
   glass.width=836;glass.height=471;this.glassCtx=glass.getContext('2d')!;
   this.drawGlass(0);
  }
@@ -50,15 +43,11 @@ export class HubDisplays{
  private drawOverhead(time:number,reduced:boolean){
   const tick=reduced?0:Math.floor(time*10);
   if(tick===this.overheadTick)return;this.overheadTick=tick;
-  const c=this.upperCtx,t=tick/10;
-  c.setTransform(.5,0,0,.5,0,0);c.clearRect(0,0,REF_W,152);
-  // Soft spill on the monitor's lower metal lip, not the display face or window.
-  c.save();c.translate(851,126);c.rotate(.10);c.scale(1,.10);
-  const spill=c.createRadialGradient(0,0,8,0,0,155);spill.addColorStop(0,'rgba(77,191,217,.10)');spill.addColorStop(1,'rgba(77,191,217,0)');
-  c.fillStyle=spill;c.fillRect(-155,-155,310,310);c.restore();
-  overhead.forEach((p,i)=>{
-   c.save();c.transform(p.ux/100,p.uy/100,p.vx/100,p.vy/100,p.x,p.y);
-   c.beginPath();c.rect(2,2,96,96);c.clip();
+  const target=this.upperCtx,c=this.textureCtx,t=tick/10;
+  target.setTransform(.5,0,0,471/REF_H,0,0);target.clearRect(0,0,REF_W,152);
+  OVERHEAD.forEach((p,i)=>{
+   c.setTransform(3.6,0,0,2,0,0);
+   c.clearRect(0,0,100,100);
    c.fillStyle='#0b2636';c.fillRect(0,0,100,100);
    c.strokeStyle='rgba(91,178,213,.18)';c.lineWidth=.65;c.beginPath();
    for(let x=5;x<100;x+=12){c.moveTo(x,0);c.lineTo(x,100);}
@@ -79,24 +68,18 @@ export class HubDisplays{
     c.fillStyle='#8ed0ca';c.fillText('SERVICE BAY',6,63);c.fillText('STANDBY',6,74);
     for(let j=0;j<6;j++){c.fillStyle=j===Math.floor(t*2)%6?'#9de1d9':'#285668';c.fillRect(6+j*15,83,10,4);}
    }
-   c.restore();
+   c.fillStyle='rgba(128,200,222,.045)';c.fillRect(0,0,100,2);
+   paintScreen(target,this.texture,p);
   });
   this.canvas.dataset.overheadTick=String(tick);
  }
  draw(t:number,reduced=false){
   const tick=reduced?0:Math.floor(t*15);
   if(tick===this.last)return;this.last=tick;
-  const c=this.c,s=this.canvas.width/REF_W,h=this.canvas.height/REF_H,time=tick/15;
-  c.setTransform(s,0,0,h,0,0);c.clearRect(0,0,REF_W,REF_H);
-  screens.forEach((p,index)=>{
-   // Soft emitted cyan spill on the adjacent console lip, not an animated image.
-   const gx=p.x+(p.ux+p.vx)/2,gy=p.y+p.vy+3;
-   c.save();c.translate(gx,gy);c.scale(1,.30);
-   const spill=c.createRadialGradient(0,0,4,0,0,115);
-   spill.addColorStop(0,'rgba(69,178,220,.13)');spill.addColorStop(1,'rgba(69,178,220,0)');
-   c.fillStyle=spill;c.fillRect(-115,-115,230,230);c.restore();
-   c.save();c.transform(p.ux/W,p.uy/W,p.vx/H,p.vy/H,p.x,p.y);
-   c.beginPath();c.rect(1,1,W-2,H-2);c.clip();
+  const target=this.c,c=this.textureCtx,s=this.canvas.width/REF_W,h=this.canvas.height/REF_H,time=tick/15;
+  target.setTransform(s,0,0,h,0,0);target.clearRect(0,0,REF_W,REF_H);
+  CONSOLES.forEach((p,index)=>{
+   c.setTransform(2,0,0,2.5,0,0);c.clearRect(0,0,W,H);
    const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0b2537');bg.addColorStop(1,'#123d50');
    c.fillStyle=bg;c.fillRect(0,0,W,H);
    c.strokeStyle='rgba(91,182,216,.19)';c.lineWidth=.6;
@@ -124,10 +107,10 @@ export class HubDisplays{
      c.fillStyle='#26556a';c.fillRect(134,y,37,4);c.fillStyle='#69bdd4';c.fillRect(134,y,37*level,4);}
     c.fillStyle='rgba(130,224,242,.32)';c.fillRect(scan,14,1,56);
    }
-   c.fillStyle='rgba(145,220,237,.21)';c.fillRect(5,74,W-10,1);c.restore();
+   c.fillStyle='rgba(145,220,237,.21)';c.fillRect(5,74,W-10,1);paintScreen(target,this.texture,p);
   });
   this.drawOverhead(time,reduced);
-  c.setTransform(1,0,0,1,0,0);c.drawImage(this.upper,0,0);this.drawGlass(time);
+  target.setTransform(1,0,0,1,0,0);target.drawImage(this.upper,0,0);this.drawGlass(time);
   this.canvas.dataset.displayTick=String(tick);
  }
 }

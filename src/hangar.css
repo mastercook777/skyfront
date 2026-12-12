@@ -208,3 +208,9 @@
 @keyframes hub-operator-idle{0%,100%{transform:scale(1)}50%{transform:scale(1.008) translateY(.25%)}}
 #hangar[data-suspended=true] #operator-live{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){#hangar[data-operator-live=ready] #operator-live{animation:none}}
+
+/* P13: mirror only the character, not the comms frame or text. Separate scale
+   composes with the existing breathing transform and works for static fallback. */
+#hangar .op-art #operator-art,#hangar .op-art #operator-live{scale:-1 1;height:115%;object-fit:contain;object-position:center top;filter:brightness(.99) saturate(.94)}
+#hangar[data-room=painted-p10] .frame-marker:not([aria-pressed=true]){background:linear-gradient(90deg,#162d3de8,#20394ac9);border-color:#9ab8c27a;border-left-color:#b2ced8}
+#hangar .hangar-button:focus-visible,#hangar .sortie-button:focus-visible{outline:none;filter:drop-shadow(0 0 4px #d0f1ff);color:#fff}

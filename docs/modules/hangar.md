@@ -19,3 +19,6 @@ P11: producer accepts P10 fidelity and requests living command room. Default pai
 
 
 P12: producer accepts P11 and requests live overhead frame displays plus glass/light/ground crew refinement. Three monitor interiors registered to the same painted cover crop; first two show bounded faceted projections of actual Vanguard fighter/mech meshes, third shows known frame identity/standby. No new WebGL context, textures, fictional readiness values or model redesign. Reflections behind the cabin alpha mask; preserve static painted shading and actual live bay lighting. Ground crew turn to equipment during holds, trolley eases at endpoints; Operator retains exact TitleCast with restrained idle transform. Fix P11 reduced-motion live transition. Preserve routes/OP/battle; visual device approval pending.
+
+
+P13: producer accepts P12 overhead motion, requests production fit and inward-facing Operator. Original P10 painting is coordinate authority: each of five dynamic displays uses an independently calibrated glass quadrilateral, strip projection, hard outer clipping and unchanged cover registration. No pixels on bevels or outside glass from display layer; keep glass reflection and real bay lighting. Mirror Hub portrait only, both static and live; do not mirror labels, comms frame or locked Title. Preserve accepted layout and motion. Phone visual acceptance pending.

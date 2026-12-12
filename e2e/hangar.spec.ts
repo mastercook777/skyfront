@@ -84,3 +84,21 @@ test('P12 overhead diagnostics use bounded real models and visibly animate',asyn
  const still=await pixels();await page.waitForTimeout(400);expect(await pixels()).toBe(still);
  await page.locator('#unit').click();await expect(page.locator('#info-title')).toHaveText('VANGUARD');await expectBriefFits(page);
 });
+
+test('P13 calibrated monitor alpha stays inside all five glass interiors; Operator faces inward',async({page},info)=>{
+ await page.goto('/hangar.html');const hub=page.locator('#hangar'),canvas=page.locator('#hub-displays');
+ await expect(hub).toHaveAttribute('data-ready','true');await expect(canvas).toHaveAttribute('data-screen-fit','quad-p13');
+ const pixels=await canvas.evaluate((c:HTMLCanvasElement)=>{
+  const ctx=c.getContext('2d')!;
+  const alpha=(x:number,y:number)=>ctx.getImageData(Math.floor(x*c.width/1672),Math.floor(y*c.height/941),1,1).data[3];
+  return {inside:[[755,50],[875,67],[990,80],[425,685],[1230,673]].map(p=>alpha(p[0],p[1])),
+   outside:[[681,83],[800,116],[921,133],[1058,100],[310,685],[550,700],[1120,685],[1350,700],[850,150]].map(p=>alpha(p[0],p[1]))};
+ });
+ expect(pixels.inside.every(a=>a>245)).toBe(true);expect(pixels.outside).toEqual(Array(9).fill(0));
+ await expect(hub).toHaveAttribute('data-operator-live','ready',{timeout:25000});
+ for(const id of ['#operator-art','#operator-live'])expect(await page.locator(id).evaluate(e=>getComputedStyle(e).scale)).toBe('-1 1');
+ expect(await page.locator('.op-label').evaluate(e=>getComputedStyle(e).scale)).toBe('none');
+ await page.screenshot({path:'test-results/hub-p13-'+info.project.name+'.png'});
+ await page.setViewportSize({width:640,height:390});await expectBriefFits(page);
+ await page.locator('#unit').click();await expectBriefFits(page);
+});

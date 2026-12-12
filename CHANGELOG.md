@@ -1,3 +1,6 @@
+## v0.5.105 — P13 production fit and comms polish
+- Re-register all five live display interiors against the exact original foreground image using independently measured quadrilaterals, hard outer alpha clipping and strip projection. Preserve original frames, remove unbounded screen spill from the display overlay, retain glass and real bay lights. Mirror only the Hub Operator portrait and live canvas (not typography, frame or Title); match fallback/live color and framing. Slightly soften the idle world marker and improve keyboard focus. Preserve approved animation and layout.
+
 ## v0.5.104 — P12 overhead display bounds
 - Extend the overhead backing to contain the complete third monitor and add restrained cool light spill on the monitor bezel. No layout changes.
 
