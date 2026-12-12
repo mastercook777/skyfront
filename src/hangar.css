@@ -237,3 +237,13 @@
 #hangar[data-view=simulator] .sortie-button{font-size:clamp(17px,3.9cqh,35px)}
 #hangar[data-view=simulator] .sortie-button small{font-size:clamp(8px,1.4cqh,12px)}
 @media(prefers-reduced-motion:reduce){#hangar .frame-marker{transition:none}}
+
+/* P16 optical field: darker transmissive glass, subtle reflected edge light;
+   projector spill is registered on the console rather than a page-wide tint. */
+#hub-window-tint{background:radial-gradient(ellipse at 53% 48%,#132c3a 0%,#091925 48%,#050e17 100%)}
+#hangar .hangar-grade:after{background:radial-gradient(ellipse at 51% 76%,#5edfff13,transparent 27%)}
+#hangar .frame-marker{border-bottom:0!important}
+#hangar .frame-marker strong{letter-spacing:.10em;text-shadow:0 1px 4px #061824,0 0 8px #56b8ce}
+#hangar .marker-target{width:10px;height:10px;background:transparent;box-shadow:0 0 8px #a1f2ff66}
+#hangar .marker-lead{stroke:#a9e2ea;stroke-width:1.1px}
+#hangar .frame-marker .marker-id{letter-spacing:.16em;color:#a9d7df}

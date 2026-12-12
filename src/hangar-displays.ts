@@ -1,5 +1,7 @@
 import {HubTurntables} from './hangar-turntable';
 import type {Object3D} from 'three';
+import type {HubMode} from './hangar-modes';
+import {LANES,HQ_X,CHANNELS} from './map';
 import {OVERHEAD,CONSOLES,paintScreen} from './hangar-screen-fit';
 // Live display projection registered to the accepted 1672 x 941 cabin painting.
  // The canvas uses the very same cover crop as the foreground; only screen interiors are repainted.
@@ -13,7 +15,7 @@ export class HubDisplays{
  private readonly upperCtx=this.upper.getContext('2d')!;
  private readonly glassCtx:CanvasRenderingContext2D;
  private readonly c:CanvasRenderingContext2D;
- private last=-1;
+ private last=-1;private mode:HubMode='hangar';
  constructor(private readonly canvas:HTMLCanvasElement,glass:HTMLCanvasElement){
   canvas.width=836;canvas.height=471;this.c=canvas.getContext('2d')!;
   this.upper.width=836;this.upper.height=76;
@@ -24,7 +26,7 @@ export class HubDisplays{
  }
  get diagnosticModels(){return this.models;}
  setModels(root:Object3D){
-  try{this.models=new HubTurntables(root);this.canvas.dataset.turntableFaces=this.models.counts.join(',');}
+  try{this.models=new HubTurntables(root);this.canvas.dataset.turntableFaces=this.models.counts.join(',');this.canvas.dataset.projectionFaces=this.models.projectionCounts.join(',');}
   catch(e){console.warn('Hub diagnostic models unavailable',e);this.canvas.dataset.turntableFaces='fallback';}
  }
  private drawGlass(time:number){
@@ -66,7 +68,7 @@ export class HubDisplays{
     c.fillStyle='#b1dbe0';c.font='7px monospace';c.fillText('VANGUARD',6,25);
     c.font='5.5px monospace';c.fillStyle='#74b5c8';c.fillText('DUAL FORM',6,36);c.fillText('FIGHTER / MECH',6,46);
     c.strokeStyle='#4b869c';c.beginPath();c.moveTo(6,52);c.lineTo(94,52);c.stroke();
-    c.fillStyle='#8ed0ca';c.fillText('SERVICE BAY',6,63);c.fillText('STANDBY',6,74);
+    c.fillStyle='#8ed0ca';c.fillText(this.mode==='hangar'?'SERVICE BAY':this.mode==='operation'?'MISSION PREVIEW':'SIMULATION',6,63);c.fillText(this.mode==='hangar'?'OPTICAL LINK':this.mode==='operation'?'3 OUTPOSTS':'FREE PRACTICE',6,74);
     for(let j=0;j<6;j++){c.fillStyle=j===Math.floor(t*2)%6?'#9de1d9':'#285668';c.fillRect(6+j*15,83,10,4);}
    }
    c.fillStyle='rgba(128,200,222,.045)';c.fillRect(0,0,100,2);
@@ -74,7 +76,8 @@ export class HubDisplays{
   });
   this.canvas.dataset.overheadTick=String(tick);
  }
- draw(t:number,reduced=false){
+ draw(t:number,reduced=false,mode:HubMode='hangar'){
+  if(mode!==this.mode){this.mode=mode;this.last=-1;this.overheadTick=-1;}this.canvas.dataset.mode=mode;
   const tick=reduced?0:Math.floor(t*15);
   if(tick===this.last)return;this.last=tick;
   const target=this.c,c=this.textureCtx,s=this.canvas.width/REF_W,h=this.canvas.height/REF_H,time=tick/15;
@@ -85,6 +88,12 @@ export class HubDisplays{
    c.fillStyle=bg;c.fillRect(0,0,W,H);
    c.strokeStyle='rgba(91,182,216,.19)';c.lineWidth=.6;
    c.beginPath();for(let x=4;x<W;x+=15){c.moveTo(x,0);c.lineTo(x,H);}for(let y=4;y<H;y+=12){c.moveTo(0,y);c.lineTo(W,y);}c.stroke();
+   if(mode!=='hangar'){
+    c.fillStyle='#91d3e5';c.font='6px monospace';c.fillText(mode==='operation'?(index?'OBJECTIVE / ORDER':'SECTOR / FRONTLINE'):(index?'SYSTEMS / PRACTICE':'VR / EXERCISE'),7,10);
+    if(mode==='operation'&&!index){const mx=(x:number)=>90+x*1.12,mz=(z:number)=>43+z*.67;c.strokeStyle='#508a9c';c.strokeRect(19,18,142,51);for(const x of CHANNELS){c.fillStyle='#245b80';c.fillRect(mx(x)-3,18,6,51);}for(const z of LANES){c.strokeStyle='#6aa5b5';c.beginPath();c.moveTo(25,mz(z));c.lineTo(155,mz(z));c.stroke();c.fillStyle='#b9e5ef';c.fillRect(87,mz(z)-2,6,4);}c.fillStyle='#68cfff';c.fillRect(mx(-HQ_X)-3,39,7,8);c.fillStyle='#ffad71';c.fillRect(mx(HQ_X)-3,39,7,8);c.strokeStyle='#9cdeea';c.strokeRect(24+(time*12)%125,18,2,51);}
+    else{const labels=mode==='operation'?['CAPTURE OUTPOSTS','BREAK ENEMY HQ','5 UNIT SLOTS']:index?['FLIGHT / TRANSFORM','MISSILE / AIRLIFT','FREE PRACTICE']:['FLIGHT PATH','TARGET LOCK','CARGO RELEASE'];labels.forEach((label,i)=>{const y=26+i*17,hot=i===Math.floor(time/3)%3;c.fillStyle=hot?'#b0eaf1':'#6999ac';c.fillRect(8,y-5,4,4);c.font='7px monospace';c.fillText(label,18,y);c.strokeStyle='rgba(101,177,201,.3)';c.beginPath();c.moveTo(8,y+5);c.lineTo(171,y+5);c.stroke();});}
+    paintScreen(target,this.texture,p);return;
+   }
    c.fillStyle='#91d3e5';c.font='5px monospace';c.fillText(index?'FRAME / DIAGNOSTIC BUS':'BAY / SURVEILLANCE',7,9);
    c.fillStyle='#5c9fb7';c.fillText('LINK',W-23,9);
    const scan=(time*24)%(W-12)+6;

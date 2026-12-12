@@ -1,3 +1,6 @@
+## v0.5.108 — P16 optical production pass
+- Recompose projected field inside the window, remove sill text overlap, add registered emitter and local spill. Tactical relief uses actual road network, facility outlines, bridges, repair and woodland data with animated preview formations. Distinct circular VR stage cycles flight gates, target acquisition/salvo and cargo release/ground-form preview. Larger mesh-derived spectral silhouettes, contextual consoles, refined optical ID; retain transitions, routes, P14 crew and locked game/OP. Add layout/drill and browser regressions.
+
 ## v0.5.107 — P15 three-mode observation bridge
 - Default Hangar with passive optical ID, Operation tactical relief from actual map geometry, Simulator free-practice VR relief with actual Vanguard projections. Electrochromatic aperture darkens before projection, returns after dissolve; rapid switching and reduced motion supported. Navigation selects in place; contextual ENTER SIM opens existing Playground; Sortie route retained. Preserve P14 crew, calibrated screens, painted room, Title and battle. Add transition and browser checks.
 

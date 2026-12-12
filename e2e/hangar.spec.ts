@@ -119,3 +119,18 @@ test('P15 three in-place modes, glass transition, projected pixels and training 
  await page.emulateMedia({reducedMotion:'reduce'});await page.locator('#training').click();await expect(hub).toHaveAttribute('data-glass','dark');await expect(projection).toHaveAttribute('data-mix','0.000,1.000');
  await page.locator('#sortie').click();await expect(page.locator('#game')).toHaveAttribute('data-session','playground',{timeout:25000});
 });
+
+
+test('P16 optical field stays clear of menus and console; modes use distinct detail and drill animation',async({page},info)=>{
+ await page.goto('/hangar.html');const hub=page.locator('#hangar'),projection=page.locator('#hub-projection'),screens=page.locator('#hub-displays');
+ await expect(hub).toHaveAttribute('data-ready','true');
+ const faces=(await screens.getAttribute('data-projection-faces'))!.split(',').map(Number);for(const n of faces){expect(n).toBeGreaterThan(1800);expect(n).toBeLessThanOrEqual(6500);}
+ await page.locator('#mission').click();await expect(projection).toHaveAttribute('data-mix','1.000,0.000');await expect(screens).toHaveAttribute('data-mode','operation');
+ const bounds=await projection.evaluate((e:HTMLCanvasElement)=>{const c=e.getContext('2d')!,d=c.getImageData(0,0,e.width,e.height).data;let bad=0,field=0,emitter=0;for(let y=0;y<e.height;y++)for(let x=0;x<e.width;x++){if(d[(y*e.width+x)*4+3]<100)continue;const a=x*1672/e.width,b=y*941/e.height;if(a>=489&&a<=1232&&b>=204&&b<=606)field++;else if(a>=580&&a<=1110&&b>=500&&b<=755)emitter++;else bad++;}return{bad,field,emitter};});
+ expect(bounds.field).toBeGreaterThan(2000);expect(bounds.emitter).toBeGreaterThan(50);expect(bounds.bad).toBe(0);
+ await page.screenshot({path:'test-results/hub-p16-operation-'+info.project.name+'.png'});
+ await page.locator('#training').click();await expect(screens).toHaveAttribute('data-mode','simulator');await expect(projection).toHaveAttribute('data-drill','flight');await expect(projection).toHaveAttribute('data-mix','0.000,1.000');await page.screenshot({path:'test-results/hub-p16-flight-'+info.project.name+'.png'});
+ await expect(projection).toHaveAttribute('data-drill','lock',{timeout:9000});await page.screenshot({path:'test-results/hub-p16-lock-'+info.project.name+'.png'});
+ await expect(projection).toHaveAttribute('data-drill','airlift',{timeout:9000});await page.screenshot({path:'test-results/hub-p16-airlift-'+info.project.name+'.png'});
+ await page.locator('#unit').click();await expect(screens).toHaveAttribute('data-mode','hangar');await expect(hub).toHaveAttribute('data-glass','clear');
+});

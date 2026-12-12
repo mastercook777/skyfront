@@ -7,7 +7,7 @@ import {createAircraft,poseAircraft,type FlightRig} from './vehicle';
 type V=[number,number,number];
 type Face={a:V;b:V;c:V;area:number};
 type Surface={faces:Face[];weight:number};
-function capture(root:T.Object3D){
+function capture(root:T.Object3D,budget=1800){
  root.updateMatrixWorld(true);
  const surfaces:Surface[]=[],a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),u=new T.Vector3(),v=new T.Vector3();
  const read=(p:T.Vector3,attr:T.BufferAttribute|T.InterleavedBufferAttribute,i:number,m:T.Matrix4)=>p.set(attr.getX(i),attr.getY(i),attr.getZ(i)).applyMatrix4(m);
@@ -29,7 +29,7 @@ function capture(root:T.Object3D){
  });
  surfaces.sort((a,b)=>b.weight-a.weight);
  const faces:Face[]=[];
- for(const surface of surfaces)if(faces.length+surface.faces.length<=1800)faces.push(...surface.faces);
+ for(const surface of surfaces)if(faces.length+surface.faces.length<=budget)faces.push(...surface.faces);
  const bounds=new T.Box3();for(const face of faces)for(const p of [face.a,face.b,face.c])bounds.expandByPoint(a.set(...p));
  if(!faces.length||bounds.isEmpty())throw Error('Empty diagnostic model');
  const center=bounds.getCenter(a),radius=Math.max(...faces.map(f=>Math.max(...[f.a,f.b,f.c].map(p=>Math.hypot(p[0]-center.x,p[1]-center.y,p[2]-center.z)))));
@@ -39,16 +39,20 @@ function capture(root:T.Object3D){
 export class HubTurntables{
  private readonly fighter:Face[];
  private readonly mech:Face[];
+ private readonly largeFighter:Face[];
+ private readonly largeMech:Face[];
  constructor(root:T.Object3D){
   const aircraft=createAircraft();poseAircraft(aircraft,0,0,0);
   const rig=aircraft.userData.flightRig as FlightRig;rig.plumes.forEach(p=>p.visible=false);
   this.fighter=capture(aircraft);this.mech=capture(root);
+  this.largeFighter=capture(aircraft,6500);this.largeMech=capture(root,6500);
  }
  get counts(){return [this.fighter.length,this.mech.length];}
- draw(ctx:CanvasRenderingContext2D,index:number,angle:number,cx:number,cy:number,r:number){
-  const faces=index===0?this.fighter:this.mech;
+ get projectionCounts(){return [this.largeFighter.length,this.largeMech.length];}
+ draw(ctx:CanvasRenderingContext2D,index:number,angle:number,cx:number,cy:number,r:number,large=false){
+  const faces=large?(index===0?this.largeFighter:this.largeMech):(index===0?this.fighter:this.mech);
   const yaw=angle+(index===0?.55:-.60),co=Math.cos(yaw),si=Math.sin(yaw);
-  const pitch=index===0?.62:.20,cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const pitch=index===0?.62:large?.36:.20,cp=Math.cos(pitch),sp=Math.sin(pitch);
   const project=(p:V):V=>{const x=p[0]*co+p[2]*si,z=-p[0]*si+p[2]*co;return [x,p[1]*cp-z*sp,p[1]*sp+z*cp];};
   const visible:{a:V;b:V;c:V;depth:number;shade:number}[]=[];
   for(const f of faces){
@@ -62,10 +66,10 @@ export class HubTurntables{
   visible.sort((a,b)=>a.depth-b.depth);
   for(const f of visible){
    const q=f.shade;
-   ctx.fillStyle='rgb('+Math.round(30+86*q)+','+Math.round(75+113*q)+','+Math.round(91+124*q)+')';
+   ctx.fillStyle=large?'rgb('+Math.round(12+155*q)+','+Math.round(55+165*q)+','+Math.round(78+176*q)+')':'rgb('+Math.round(30+86*q)+','+Math.round(75+113*q)+','+Math.round(91+124*q)+')';
    ctx.beginPath();ctx.moveTo(cx+f.a[0]*r,cy-f.a[1]*r);ctx.lineTo(cx+f.b[0]*r,cy-f.b[1]*r);ctx.lineTo(cx+f.c[0]*r,cy-f.c[1]*r);ctx.closePath();ctx.fill();
    // A matching subpixel stroke closes raster cracks without adding noisy wireframe.
-   ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.30;ctx.stroke();
+   ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=large?.46:.30;ctx.stroke();
   }
  }
 }
