@@ -1,8 +1,8 @@
 import sharp from 'sharp';
-// Registered against the original P3.3 887px portrait cels. Two separate
+// Registered against the original P3.3 887px portrait cels. Multiple separate
 // traced painted locks per lead; never deform the crown, eye, headset or body.
 const N=887,S=600,C=7;
-const layers=[[{"box":[488,281,94,65],"poly":"532,281 579,281 564,304 542,320 505,336 495,337 516,308","root":287,"tip":335,"skin":true,"dx":11,"dy":-4},{"box":[650,130,160,175],"poly":"666,140 703,132 753,150 793,210 805,300 755,303 756,279 747,249 735,224 719,206 697,191 664,173","root":169,"tip":282,"skin":false,"dx":13,"dy":-5}],[{"box":[552,251,83,90],"poly":"608,253 627,253 620,280 607,305 588,325 565,337 555,337 579,317 594,293","root":264,"tip":335,"skin":true,"dx":10,"dy":-4},{"box":[600,420,168,280],"poly":"648,433 680,426 700,454 747,495 758,570 718,640 687,697 620,697 610,600 626,550 634,498","root":449,"tip":676,"skin":false,"dx":18,"dy":-6}]];
+const layers=[[{"box":[488,281,94,65],"poly":"532,281 579,281 564,304 542,320 505,336 495,337 516,308","root":287,"tip":335,"skin":true,"dx":12,"dy":-4},{"box":[650,130,160,175],"poly":"666,140 703,132 753,150 793,210 805,300 755,303 756,279 747,249 735,224 719,206 697,191 664,173","root":169,"tip":282,"skin":false,"dx":14,"dy":-6},{"box":[100,206,151,194],"poly":"237,214 214,231 175,255 137,278 111,327 138,323 166,310 153,338 153,368 174,350 189,342 173,385 191,372 207,348 228,314 247,263","axis":"left","root":-223,"tip":-117,"skin":false,"dx":-9,"dy":-15},{"box":[359,155,123,112],"poly":"473,162 467,182 450,198 425,213 403,228 375,250 369,250 383,226 401,204 427,180 442,165","root":180,"tip":250,"skin":true,"dx":8,"dy":-8}],[{"box":[552,251,83,90],"poly":"608,253 627,253 620,280 607,305 588,325 565,337 555,337 579,317 594,293","root":264,"tip":335,"skin":true,"dx":11,"dy":-5},{"box":[600,420,168,280],"poly":"648,433 680,426 700,454 747,495 758,570 718,640 687,697 620,697 610,600 626,550 634,498","root":449,"tip":676,"skin":false,"dx":21,"dy":-7},{"box":[702,180,133,243],"poly":"733,184 770,197 797,222 822,263 833,296 830,338 810,375 809,340 804,305 790,284 780,330 774,360 754,393 733,415 747,377 756,341 756,303 745,262 723,221","root":206,"tip":410,"skin":false,"dx":15,"dy":-8},{"box":[314,164,149,115],"poly":"460,170 446,197 414,222 388,238 358,260 324,277 337,249 357,229 379,210 407,185 430,168","root":190,"tip":267,"skin":true,"dx":10,"dy":-7},{"box":[387,486,62,91],"poly":"422,489 432,502 417,522 409,538 404,552 408,574 398,563 394,545 398,525 409,504","root":499,"tip":573,"skin":true,"dx":9,"dy":-4}]];
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 const svg=poly=>Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="887" height="887"><polygon points="'+poly+'" fill="white"/></svg>');
 function skin(r,g,b,a){return a>245&&r>142&&r>g*1.10&&g>b*1.06;}
@@ -38,11 +38,11 @@ export async function buildHairLayers(cel,index,titleOut,name){
   }
   // Whole-output-pixel registration and sufficient transparent swing margin.
   const x0=Math.max(0,Math.floor((bx-24)*S/N)),y0=Math.max(0,Math.floor((by-16)*S/N)),x1=Math.min(S,Math.ceil((bx+bw+24)*S/N)),y1=Math.min(S,Math.ceil((by+bh+16)*S/N)),w=x1-x0,h=y1-y0;
-  const frames=[],tmp=[0,0,0,0];
+  const frames=[],masks=[],tmp=[0,0,0,0];let maximumChanged=0;
   for(let frame=0;frame<C;frame++){
    const phase=(frame-3)/3,full=Buffer.from(original);
    if(frame!==3)for(let y=Math.max(0,by-14);y<Math.min(N,by+bh+14);y++)for(let x=Math.max(0,bx-23);x<Math.min(N,bx+bw+23);x++){
-    const k=(y*N+x)*4,bend=smooth((y-def.root)/(def.tip-def.root));
+    const coord=def.axis==='left'?-x:y,k=(y*N+x)*4,bend=smooth((coord-def.root)/(def.tip-def.root));
     if(bend<.001)continue;
     // Root stays fixed; only the isolated lock is posed along a tapered arc.
     sample(layer,x-def.dx*phase*bend,y-def.dy*phase*bend,tmp);
@@ -51,12 +51,26 @@ export async function buildHairLayers(cel,index,titleOut,name){
     if(oa<.001){full[k]=full[k+1]=full[k+2]=full[k+3]=0;continue;}
     for(let c=0;c<3;c++)full[k+c]=Math.round((tmp[c]+under[k+c]*ua*(1-la))/oa);
     full[k+3]=Math.round(oa*255);
-    const gain=smooth((y-def.root)/14);for(let c=0;c<4;c++)full[k+c]=Math.round(original[k+c]*(1-gain)+full[k+c]*gain);
+    const gain=smooth((coord-def.root)/14);for(let c=0;c<4;c++)full[k+c]=Math.round(original[k+c]*(1-gain)+full[k+c]*gain);
    }
    const pixels=frame===3?base600:await sharp(full,{raw:{width:N,height:N,channels:4}}).resize(S,S).raw().toBuffer();
-   frames.push(await sharp(pixels,{raw:{width:S,height:S,channels:4}}).extract({left:x0,top:y0,width:w,height:h}).png().toBuffer());
+   // A rectangular patch would restore neighboring locks to their still pose.
+   // Pack a replacement pixel strip and a separate erase mask; only pixels
+   // actually changed by this strand participate in compositing.
+   const patch=Buffer.alloc(w*h*4),erase=Buffer.alloc(w*h*4);let changed=0;
+   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+    const k=((y0+j)*S+x0+i)*4,d=(j*w+i)*4;
+    const delta=Math.max(...[0,1,2,3].map(c=>Math.abs(pixels[k+c]-base600[k+c])));
+    if(delta===0||(pixels[k+3]===0&&base600[k+3]===0))continue;
+    pixels.copy(patch,d,k,k+4);erase[d]=erase[d+1]=erase[d+2]=erase[d+3]=255;
+    if(delta>12)changed++;
+   }
+   maximumChanged=Math.max(maximumChanged,changed);
+   frames.push(await sharp(patch,{raw:{width:w,height:h,channels:4}}).png().toBuffer());
+   masks.push(await sharp(erase,{raw:{width:w,height:h,channels:4}}).png().toBuffer());
   }
-  await sharp({create:{width:w*C,height:h,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite(frames.map((input,i)=>({input,left:i*w,top:0}))).webp({lossless:true}).toFile(titleOut+'/'+name+'-lock'+layerId+'-p3.7.webp');
-  console.log('P3.7 registered layer',name,layerId,x0,y0,w,h);
+  if(maximumChanged<12)throw Error('Inactive portrait lock '+name+' '+layerId+' ('+maximumChanged+' pixels)');
+  await sharp({create:{width:w*C,height:h*2,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite([...frames.map((input,i)=>({input,left:i*w,top:0})),...masks.map((input,i)=>({input,left:i*w,top:h}))]).webp({lossless:true}).toFile(titleOut+'/'+name+'-lock'+layerId+'-p3.8.webp');
+  console.log('P3.8 registered layer',name,layerId,x0,y0,w,h,'visible changed pixels',maximumChanged);
  }
 }

@@ -1,3 +1,6 @@
+## v0.5.71 — Sortie P3.8 shared woodland and multi-lock title
+- Reuse live-game tree silhouettes, cluster valley dressing around swept actor envelopes, restore finer soil and canopy contact shading. Extend title hair to four pilot/five Operator locks with pixel-scoped compositing and independent gust timing; no crown drift, game balance, accepted OP or music change.
+
 ## v0.5.70 — Sortie P3.7 terrain detail and layered cast
 - Preserve accepted wide landscape; restore central high-density terrain, road paint, river texture, multi-part vegetation and contact shadows. Shared swept panorama stations and dedicated raid reserve prevent background actor overlaps; remove duplicate extras. Replace rejected vector tip art with independently posed original-art locks and hidden-skin reconstruction; fixed head and blinks. No gameplay, OP timing or accepted shot changes.
 

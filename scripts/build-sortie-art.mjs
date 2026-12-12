@@ -53,4 +53,4 @@ console.log('Sortie: generated isolated Title candidate assets');
   for(let c=0;c<3;c++)original.data[o+c]=Math.round(original.data[o+c]*(1-weight)+target[c]*weight);
  }
  await sharp(original.data,{raw:{width:ow,height:oh,channels:3}}).webp({lossless:true}).toFile(out+'/operator-rose-p3.4.webp');
- console.log('Sortie P3.7: original-art independent rooted hair layers; locked rose cut-in');
+ console.log('Sortie P3.8: multi-lock original-art motion and per-pixel composition; locked rose cut-in');

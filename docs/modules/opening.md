@@ -74,3 +74,7 @@ Producer requests visible but refined hair movement for both leads, independentl
 
 ## P3.7 close terrain and registered hair layers
 Producer accepts P3.6 wide landscape; rejects near texture/detail, intersecting tanks and drawn hair tips. Preserve geography, camera and far fields; feather original high-resolution terrain grammar over central area using cinematic roads and banks, add material relief, water pattern, multi-part vegetation and local contact shadows. Shared swept panorama stations avoid each other, buildings, barriers, banks and reserved raid corridor; remove redundant local extras without changing hit timing. Original portrait hair locks traced into independent layers, hidden skin reconstructed locally, fixed roots with staggered gusts and seven cached local patch poses per lock. No whole-head or face warp, no rejected vector hair. Device visual review required; no gameplay changes.
+
+
+## P3.8 final dressing and multi-lock motion candidate
+Reuse the actual game's woodland geometry and materials with cinematic-specific clustered positions, higher valley density and swept actor clearance. Preserve accepted far landscape and raid. Ground atlas adds fine soil variation, soft baked canopy shadows and small stones. Pilot four locks, Operator five; original painted hair, independent rooted poses, delayed gust and recovery, per-pixel erase/replacement strips so neighboring locks do not cancel each other. Build rejects inactive masks. Crown, headset, blink and accepted shots protected. Device visual review required.
