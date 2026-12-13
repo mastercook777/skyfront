@@ -1,8 +1,8 @@
-# Current handoff — v0.5.143
+# Current handoff — v0.5.144
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
-## Battle Sortie — BS07
-Producer approves warning B (qubodup Factory Warning Buzzer, CC0), with BS05 compact 3.7s pre-roll and BS06 independent smooth visuals. B is locked default, A remains manual Studio-only audition; never auto-substitute A. Preserve exact BS05 WAVs, 11.05s timeline, post-green choreography and locked OP. New CI/Pages pending. Actual match handoff and BGM loop deferred.
+## Battle Sortie — Live Battle Entry L1
+Producer accepts BS07 and authorizes real match handoff with concealed terrain limits. Confirm deck / rematch starts approved B warning and unchanged early cinematic; cloud-covered handoff halfway through dive into the real game renderer, presentation-only aircraft descent to existing spawn, camera converges to gameplay projection, HUD fades in; AI/economy/clock frozen until handoff. Existing relief plus temporary low-poly outer scenery; no navigation changes. Skip, bounded load fallback, continuous R2 music (whole-track demo loop, not seamless edit); Studio and OP remain unchanged. CI/Pages/physical visual review pending.
 
 ## Network reliability — N4 JSD production integration
 N3 immutable JSD .cn/.com passed 16/16 live SHA-256/CORS browser checks (run 48995097199); native CNB Raw/API blocked, legacy JSD path 404. v0.5.121 enables verified JSD fallback in Pages, exact build hash, staggered alternate, projector recovery and live blocked-primary OP/audio/Hub/deck + corruption/static escape tests. Zero cost, Pages independent, no art/gameplay changes. v0.5.121 Pages verified, 388 unit passes/3 historical failures; Chromium live OP image/manifest/audio, corruption recovery and Hub room/plate passed before obsolete P21 projector assertion timed out (run 48995769831). v0.5.122 integrates projector recovery on P22 without visual changes, checks non-fallback registration. New CI and mainland physical device acceptance pending. Initial HTML/JS/CSS still GitHub-dependent. See modules/network.md.

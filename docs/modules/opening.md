@@ -167,3 +167,7 @@ Producer accepts compact warning duration but rejects stepped camera/lighting. R
 
 ## BS07 — approved warning
 Producer selects B (Factory Warning Buzzer by qubodup, CC0). Lock B as default in Battle Sortie, retain A only as an explicit Studio review option; no automatic substitution if B unavailable. Preserve BS05 audio bytes and BS06 independent camera/lighting, 3.7s clearance and 11.05s total. Actual live match handoff remains separate.
+
+
+## L1 — live battle entry
+Producer approves BS07 visuals and B warning, requests actual battlefield with hidden edges. Deck confirmation and rematch use a dedicated overlay, prewarm existing assets and audio while choosing deck, keep early BS07 shots through sky-only animatic, switch at opaque descent cloud to the existing game scene/renderer, never render OP staged battlefield in live match. Presentation-only descent lands exactly at start() flight spawn and normal camera; freeze simulation/input until completion. Existing peripheral relief plus temporary outer scenery; no extra combat actors. HUD fades in; skip or bounded preload failure hands off to legal match state. R2 starts at green and same source continues (full-track demo loop, not verified seamless); global sound controls apply. Studio review unchanged; no OP edits. Verify real device quality.

@@ -31,3 +31,6 @@ Art 2.5 depth stability: bake civilian paving/curbs into terrain atlas (no dupli
 Producer accepts removal of permanent facility range overlays in v0.1.72. Default hides HQ/post/repair circles and ground debug meters, retains ownership beacons, world labels and capture/repair feedback; optional LAB range toggle. Simulation radii unchanged.
 
 Bridge depth stability v0.5.52: one closed exterior deck with non-overlapping top color regions (lane markings, expansion seams and shoulders), no buried lower rail end-face overlap. All six crossings retain the 7.5×4.6 footprint, .46 top, railing silhouettes and navigation rules. Coverage/non-overlap regression; physical motion acceptance required.
+
+
+Live entry L1: retain actual world, existing peripheral relief, extend with temporary outer relief and instanced trees only during cinematic; no navigation/physics, shadows, or normal-game render cost. First reveal under clouds, steep camera constrained to scenery footprint; exact gameplay camera endpoint.

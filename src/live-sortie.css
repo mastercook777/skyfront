@@ -1,0 +1,10 @@
+#live-sortie{position:absolute;inset:0;z-index:150;overflow:hidden;touch-action:manipulation;pointer-events:auto;background:transparent}
+#live-sortie[hidden]{display:none!important}
+.live-sortie-stage{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.live-sortie-stage canvas,.live-sortie-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.live-sortie-stage [hidden]{display:none!important}
+.live-sortie-note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#c6e3ed;font:600 13px system-ui;letter-spacing:.13em}
+#game[data-sortie-phase=loading] #live-sortie{background:#0b1926}
+.live-sortie-skip{position:absolute;right:calc(var(--logical-r,12px) + 14px);bottom:calc(var(--logical-b,12px) + 12px);padding:9px 18px;border:1px solid #9dd6e4aa;background:#132a3cbb;color:#deedf3;font:600 12px system-ui;letter-spacing:.10em;z-index:5}
+#game[data-sortie-active=true]>:not(#viewport):not(#live-sortie){opacity:var(--sortie-hud,0)!important;pointer-events:none!important}
+#game[data-sortie-active=true]>:not(#viewport):not(#live-sortie) *{pointer-events:none!important}

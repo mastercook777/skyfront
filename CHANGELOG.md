@@ -1,3 +1,6 @@
+## v0.5.144 — Live Battle Entry L1 (2026-12-13)
+- Connect approved battle sortie to real match, switch under cloud into actual battlefield renderer, hide map limits with temporary scenery, freeze simulation until exact spawn/camera handoff, retain continuous music and skip. OP and Studio protected.
+
 ## v0.5.143 — BS07 approved factory warning (2026-12-13)
 - Set B as the approved default; retain A for explicit Studio review. Preserve warning audio, continuous visuals and music timing.
 
