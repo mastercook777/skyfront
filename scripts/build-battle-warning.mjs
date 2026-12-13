@@ -8,7 +8,7 @@ async function master(name,hash,channels){
  if(createHash('sha256').update(b).digest('hex')!==hash)throw Error('Master integrity: '+name);
  if(b.toString('ascii',0,4)!=='RIFF'||b.toString('ascii',8,12)!=='WAVE')throw Error('Not WAVE');
  let fmt,data;
- for(let p=12;p+8<=b.length;){const id=b.toString('ascii',p,p+4),len=b.readUInt32LE(p+4),start=p+8;if(start+len>b.length)throw Error('Invalid WAV chunk');if(id==='fmt ')fmt=b.subarray(start,start+len);if(id==='data')data=b.subarray(start,start+len);p=start+len+(len%2);}
+ for(let p=12;p+8<=b.length;){const id=b.toString('ascii',p,p+4),len=b.readUInt32LE(p+4),start=p+8;if(id==='data'){const end=Math.min(start+len,b.length);data=b.subarray(start,end);if(end<start+len)console.log('Source declares a longer data chunk; retaining only actual complete PCM frames:',name,end-start,'of',len);if(fmt)break;}else{if(start+len>b.length)throw Error('Invalid WAV metadata chunk');if(id==='fmt ')fmt=b.subarray(start,start+len);}p=start+len+(len%2);}
  if(!fmt||!data||![1,65534].includes(fmt.readUInt16LE(0))||fmt.readUInt16LE(2)!==channels||fmt.readUInt32LE(4)!==rate||fmt.readUInt16LE(14)!==24)throw Error('Unexpected master format');
  return {frames:Math.floor(data.length/(3*channels)),channels,get:(i,c)=>data.readIntLE((i*channels+c)*3,3)/8388608};
 }

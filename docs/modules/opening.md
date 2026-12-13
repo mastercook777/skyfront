@@ -153,3 +153,5 @@ Producer rejects BS02 alarm as comical. Replace its competing noninteger pitches
 
 ## BS04 — sampled warning A/B
 Producer rejects BS03 and selects two CC0 candidates. Preserve complete supplied 24-bit/48kHz masters at art/audio/sortie. Build 6.5s PCM16 runtime warnings from original A (first three natural calls, gain .64) or B (three starts .32/2.52/4.72s, gain .48), with short anti-click and .32s end fade, no repitch or extra synthesis. Shared clock, A default, B selection resets timeline; failed downloads never substitute toy horn. Extend red power-up to 5.68s and green to 6.5s, all post-green beats unchanged; 13.85s preview. Original OP and R2 MP3 unchanged. Prioritize licensed samples and mixing over synthesis for mechanical/ambient sounds. Actual match integration remains gated.
+
+B master has an oversized RIFF/data length field; original hash is preserved and only complete available PCM frames are decoded (no invented padding or source rewrite).
