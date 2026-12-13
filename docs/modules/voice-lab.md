@@ -30,3 +30,5 @@ Producer accepts R1 Operator except the trailing victory callsign; rejects R1 Pi
 
 ## P01-R3 — complete briefing
 Producer accepts R2 Pilot and revised Operator victory; requests longer briefing. Restore exact P01 'Secure the outposts. Push toward enemy HQ.' (3.024s, cap 3.4s), preserve other twelve R2 cues byte-for-byte. Selection run 49111556500 verified 26 source files, duration metadata and 230 catalog hashes. No synthesis. R3 is the intended final review set, not yet bound to live game. Dialogue Studio's existing P01 selection and animation work untouched.
+
+C03: exact P01-R3 audio is bound only in `?comms=1` experiment, not default. Sortie windows 1.0/3.75/8.7s, ordinary tactical cooldown 15s max 5, HQ warning cooldown 20s, urgent higher-priority preemption, critical HQ <=200 HP and hero <=25% with recovery hysteresis. No queue of stale cues. Result uses actual outcome and 0.5/3.8s windows; early simultaneous HQ destruction suppresses time-up line. Shared audio, no source asset modification. Browser flow tested; producer listening review pending.
