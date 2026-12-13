@@ -1,0 +1,42 @@
+name: Voice Lab R05 R06 - deployed verification
+on:
+  push:
+    branches: [voice-review-r05-r06]
+    paths: ['.github/workflows/voice-r05-r06-live-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Verify deployed catalog and all new MP3s
+        run: |
+          python3 - <<'PY'
+          import urllib.request,json,hashlib,time
+          base='https://mastercook777.github.io/skyfront/voice-lab/'
+          src='https://raw.githubusercontent.com/mastercook777/skyfront/6193b403cfbf04361826ead3e58d038af53c22cd/public/voice-lab/'
+          def get(url):
+              with urllib.request.urlopen(url,timeout=10) as r:
+                  assert r.status==200
+                  return r.read()
+          expected=get(src+'catalog.json')
+          for i in range(40):
+              try:
+                  assert get(base+'catalog.json')==expected
+                  assert 'URLSearchParams(location.search)' in get(base+'index.html').decode()
+                  break
+              except Exception:
+                  if i==39: raise
+                  time.sleep(5)
+          catalog=json.loads(expected)
+          assert catalog['latest']=='R06'
+          assert sum(len(v['items'])*2 for v in catalog['versions'])==126
+          for version in ['r05','r06']:
+              manifest=json.loads(get(src+version+'/manifest.json'))['sha256']
+              assert get(base+version+'/index.html')
+              for n,digest in manifest.items():
+                  assert hashlib.sha256(get(base+version+'/'+n)).hexdigest()==digest,n
+                  print('PASS',version,n)
+          print('PASS public catalog and all 26 new MP3s')
+          PY
