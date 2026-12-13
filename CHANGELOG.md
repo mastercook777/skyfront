@@ -1,3 +1,6 @@
+## v0.5.149 — B2 contextual Army Loadout
+- Operation-only optical LOADOUT above SORTIE, enlarged C-Lite in-scene card editor with actual unit intelligence, custom preset/rival controls and explicit confirm/cancel. Preserve P33 closed layout, Hangar/Simulator and B1 direct sortie.
+
 ## v0.5.148 — L4 frame-safe sortie (2026-12-13)
 - Avoid handoff framebuffer reallocations/context teardown; guarantee covered sky-to-world transition under stalls; slim live sky initialization and reuse render resources. Preserve L3 visuals and B1 integration.
 

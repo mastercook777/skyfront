@@ -310,20 +310,25 @@ test('P31 large tilt stays at its limit across sensor branch and viewport resize
  await page.screenshot({path:'test-results/hub-p31-action-'+info.project.name+'.png'});
 });
 
-test('Operation config swaps, saves and launches the actual ordered deck from the Hub',async({page},info)=>{
+test('B2 context action, draft confirmation, cancel and actual ordered sortie',async({page},info)=>{
  test.setTimeout(90000);
  await page.setViewportSize({width:info.project.name==='mobile'?640:1280,height:info.project.name==='mobile'?390:720});
- await page.goto('/hangar.html');await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true');
- await page.locator('#mission').click();await page.locator('#hub-deck-edit').click();
- const panel=page.locator('#hub-deck');await expect(panel).toBeVisible();await expect(panel.locator('[data-slot]')).toHaveCount(5);await expect(panel.locator('[data-reserve]')).toHaveCount(3);
- await page.locator('#hub-deck-preset').selectOption('heavy');
+ await page.goto('/hangar.html');const hub=page.locator('#hangar'),entry=page.locator('#hub-deck-edit'),panel=page.locator('#hub-deck');await expect(hub).toHaveAttribute('data-ready','true');
+ await expect(entry).toBeHidden();await page.locator('#training').click();await expect(entry).toBeHidden();await page.locator('#mission').click();await expect(entry).toBeVisible();
+ const gap=await hub.evaluate(e=>{const a=e.querySelector('#hub-deck-edit')!.getBoundingClientRect(),b=e.querySelector('.hangar-foot')!.getBoundingClientRect(),n=e.querySelector('.hangar-nav')!.getBoundingClientRect();return {footer:b.top-a.bottom,nav:a.top-n.bottom};});expect(gap.footer).toBeGreaterThan(0);expect(gap.nav).toBeGreaterThanOrEqual(-2);
+ await expectBriefFits(page);await page.screenshot({path:'test-results/hub-b2-operation-'+info.project.name+'.png'});
+ await entry.click();await expect(panel).toBeVisible();await expect(panel.locator('[data-slot]')).toHaveCount(5);await expect(panel.locator('[data-reserve]')).toHaveCount(3);
+ await page.locator('#hub-deck-preset').click();await panel.locator('[data-choice="heavy"]').click();
  await panel.locator('[data-slot="1"]').click();await panel.locator('[data-reserve="tank"]').click();
  await expect(panel.locator('[data-slot="1"]')).toHaveAttribute('data-unit','tank');
- await page.locator('#hub-deck-rival').selectOption('mirror');
- const bounds=await panel.evaluate(e=>{const p=e.getBoundingClientRect();return Array.from(e.querySelectorAll('button,select')).every(n=>{const b=n.getBoundingClientRect();return b.left>=p.left-1&&b.right<=p.right+1&&b.top>=p.top-1&&b.bottom<=p.bottom+1;});});expect(bounds).toBe(true);
- await page.screenshot({path:'test-results/hub-loadout-'+info.project.name+'.png'});
+ await expect(page.locator('#hub-deck-inspect')).toContainText('Armored frontline');await expect(page.locator('#sortie')).toHaveAttribute('aria-disabled','true');
+ await page.locator('#hub-deck-rival').click();await panel.locator('[data-choice="mirror"]').click();
+ const bounds=await panel.evaluate(e=>{const p=e.getBoundingClientRect();return Array.from(e.querySelectorAll('button')).filter(n=>n.getClientRects().length).every(n=>{const b=n.getBoundingClientRect();return b.left>=p.left-1&&b.right<=p.right+1&&b.top>=p.top-1&&b.bottom<=p.bottom+1;});});expect(bounds).toBe(true);
+ await page.screenshot({path:'test-results/hub-b2-loadout-'+info.project.name+'.png'});
  await page.locator('#hub-deck-done').click();await expect(panel).toBeHidden();await expectBriefFits(page);
- await page.reload();await page.locator('#mission').click();await page.locator('#hub-deck-edit').click();await expect(panel.locator('[data-slot="1"]')).toHaveAttribute('data-unit','tank');await expect(page.locator('#hub-deck-rival')).toHaveValue('mirror');
+ await entry.click();await panel.locator('[data-slot="1"]').click();await panel.locator('[data-reserve="heavyTank"]').click();await page.locator('#hub-deck-cancel').click();await entry.click();await expect(panel.locator('[data-slot="1"]')).toHaveAttribute('data-unit','tank');
+ await page.locator('#unit').click();await expect(entry).toBeHidden();await expect(panel).toBeHidden();
+ await page.reload();await page.locator('#mission').click();await entry.click();await expect(panel.locator('[data-slot="1"]')).toHaveAttribute('data-unit','tank');await expect(page.locator('#hub-deck-rival')).toHaveAttribute('data-value','mirror');
  await page.locator('#hub-deck-done').click();await page.locator('#sortie').click();
  await expect(page.locator('#game')).toHaveAttribute('data-session','match',{timeout:25000});await expect(page.locator('#deckDialog')).toBeHidden();
  expect(await page.locator('#cards [data-card]').evaluateAll(es=>es.map(e=>(e as HTMLElement).dataset.card))).toEqual(['infantry','tank','helicopter','rocket','repair']);
