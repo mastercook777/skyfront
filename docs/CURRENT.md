@@ -1,6 +1,9 @@
 # Current handoff — v0.5.178
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
+## C03 — opt-in real-game Comms review
+Producer rejects simulated debrief and approves independent URL `/?comms=1` on the single-document game. Use accepted Operator D06, provisionally accepted Pilot D09 and exact P01-R3 radio clips; real sortie timing, actual hero-HUD rail, original resultCard with inline alternating speaker row, all original report/action controls. Shared AudioContext and music-only ducking; ordinary URL never mounts or prewarms module. Match cues event-driven, ordinary gap 15s/max five, HQ attacks 20s cooldown, critical thresholds with hysteresis; no draw time-up line for early simultaneous HQ destruction. Explicit additional `commsReview=1` flag gates test-only event hook. Build and mobile end-to-end test (ordinary direct entry, Title→Hub→sortie→HQ damage→real victory→Hub) passed 49118562999; physical iPhone visual/audio acceptance pending. No voice or portrait master edits. Keep default disabled.
+
 ## Dialogue animation acceptance — 2026-12-13
 Producer provisionally accepts Pilot D09 (v0.5.178), and previously accepted Operator D06. Freeze these exact portrait/cel assets and local rendering as the current Cut-in/Comms animation baseline; no additional aesthetic iteration without a concrete issue. Production binding remains a separate task. D09 build, unit tests, Pages deploy and dialogue browser test passed (49117052810 / 49117052875); unrelated-to-dialogue-test steps failed in runtime review, sortie subset and CNB public mirror byte/CORS verification (49117052822 / 49117052875 / 49117052829); cause not yet diagnosed. Do not claim all checks passed.
 
