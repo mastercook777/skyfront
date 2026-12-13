@@ -175,3 +175,6 @@ Producer approves BS07 visuals and B warning, requests actual battlefield with h
 
 ## L2 — real descent and continuous landscape
 Producer rejects L1 straight drop and hard flat HQ edges; defer Hub deck integration. Preserve locked early BS07 and B audio. Add 1.55s to live entry only, shared textured cloud overlay continuously crosses scene swap; real aircraft travels from rear landscape along descending arc with velocity-driven pitch, wake and oblique tracking camera, then eases to exact native projection and spawn. No fake battles. Textured permanent near relief and grouped trees hide hard edges during ordinary play too; temporary outer extent remains purely cosmetic. Whole-track music continuous. Actual frame review required.
+
+## L3 — polish accepted L2 entry
+Keep timing, audio and actual map reveal. Add lateral flight curvature, tangent-driven yaw/pitch, restrained banking and pull-up, exact zero-speed spawn. For mobile use reduced cinematic render resolution, lighter cloud layers, lower peripheral geometry cost and reuse static shadows while simulation is frozen; restore settings before player control. Log browser frame intervals and CPU render submission; physical iPhone GPU/FPS review still required. No OP or Studio changes.

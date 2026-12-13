@@ -19,9 +19,11 @@ export function entryCloudOpacity(t:number){return t<LIVE_REVEAL?smooth((t-(LIVE
 export function entryFlightPose(t:number,spawn:Pilot,altitude:number){
  const duration=LIVE_END-LIVE_REVEAL,p=clamp((t-LIVE_REVEAL)/duration),r=1-p;
  if(p===1)return {p,x:spawn.x,y:altitude,z:spawn.z,heading:spawn.heading,pitch:0,bank:0,speed:0};
- const x=spawn.x-64*r**1.85,y=altitude+47*r**2.65,z=spawn.z-10*r**2.25;
- const vx=64*1.85*r**.85/duration,vy=-47*2.65*r**1.65/duration,vz=10*2.25*r**1.25/duration;
- return {p,x,y,z,heading:Math.atan2(vx,vz),pitch:Math.atan2(-vy,Math.hypot(vx,vz))*(1-smooth((p-.72)/.28)),bank:-.13*Math.sin(Math.PI*p),speed:Math.hypot(vx,vy,vz)};
+ // A shallow lateral arc carries real horizontal curvature; analytic tangent drives yaw/pitch.
+ const x=spawn.x-64*r**1.85,y=altitude+47*r**2.65,z=spawn.z-13*r**2.25+15*Math.sin(Math.PI*p)**2*r;
+ const vx=64*1.85*r**.85/duration,vy=-47*2.65*r**1.65/duration,vz=(13*2.25*r**1.25+15*(Math.PI*Math.sin(2*Math.PI*p)*r-Math.sin(Math.PI*p)**2))/duration;
+ const yaw=Math.atan2(vx,vz),pitch=Math.atan2(-vy,Math.hypot(vx,vz)),settle=smooth((p-.73)/.27);
+ return {p,x,y,z,heading:mix(yaw,spawn.heading,settle),pitch:pitch*(1-settle)-.085*Math.sin(Math.PI*settle),bank:-.29*Math.sin(Math.PI*p)*Math.cos(Math.PI*p-.25),speed:Math.hypot(vx,vy,vz)};
 }
 export function liveEntryPose(t:number,spawn:Pilot,altitude:number,half:number,aspect:number,perspective:boolean){
  const flight=entryFlightPose(t,spawn,altitude),p=flight.p,end=gameplayView(spawn.x,spawn.z,half,aspect,perspective);

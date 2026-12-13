@@ -67,7 +67,7 @@ export class SortieAnimatic{
  private readonly flightFill=new T.DirectionalLight(0xaccdff,1.05);
  constructor(canvas:HTMLCanvasElement,private readonly sky:HTMLImageElement,private readonly plate:HTMLImageElement,private readonly veil:HTMLCanvasElement,private readonly flightBack:HTMLCanvasElement,private readonly consoleArt:HTMLImageElement,private readonly releaseReady:HTMLImageElement,private readonly releasePressed:HTMLImageElement,private readonly battlePreview=false,private readonly skyOnly=false){
   this.renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
-  this.renderer.setSize(1280,720,false);this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.13;this.renderer.setClearColor(0,0);
+  this.renderer.setSize(skyOnly&&matchMedia('(pointer:coarse)').matches?960:1280,skyOnly&&matchMedia('(pointer:coarse)').matches?540:720,false);this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.13;this.renderer.setClearColor(0,0);
   this.cloudTex.colorSpace=T.SRGBColorSpace;this.ctx=veil.getContext('2d')!;this.flight=new FlightAtmosphere(flightBack,veil,sky);
   illuminate(this.air);illuminate(this.ground);this.flightSun.position.set(35,27,34);this.flightFill.position.set(-20,4,-20);this.air.add(this.flightSun,this.flightFill);this.air.fog=new T.FogExp2(0xaabfd1,.005);this.ground.background=new T.Color(0x9ba6ad);this.ground.fog=new T.FogExp2(0x9ba6ad,.019);
   this.air.add(this.plane,...this.wingmen,...this.enemies);
@@ -96,7 +96,7 @@ export class SortieAnimatic{
  drawEntryCloud(c:CanvasRenderingContext2D,t:number,amount:number){
   c.clearRect(0,0,1280,720);if(amount<=.001)return;
   c.save();const g=c.createLinearGradient(0,0,1280,720);g.addColorStop(0,'#dce8ee');g.addColorStop(.65,'#cedfe8');g.addColorStop(1,'#e7edf0');c.globalAlpha=amount*amount;c.fillStyle=g;c.fillRect(0,0,1280,720);
-  for(let i=0;i<5;i++){const age=t-.5,x=-340+i*364-age*(190+i*21),y=-135+(i*193%620)-age*(85+i*9);c.globalAlpha=amount*(.68+i%2*.13);c.drawImage(this.flight.clouds[i%3].image as HTMLCanvasElement,x,y,1030+i%3*160,490+i%2*155);}
+  for(let i=0;i<(this.skyOnly&&matchMedia('(pointer:coarse)').matches?3:5);i++){const age=t-.5,x=-340+i*364-age*(190+i*21),y=-135+(i*193%620)-age*(85+i*9);c.globalAlpha=amount*(.68+i%2*.13);c.drawImage(this.flight.clouds[i%3].image as HTMLCanvasElement,x,y,1030+i%3*160,490+i%2*155);}
   c.restore();
  }
  private airFrame(t:number,p:number,id:AnimaticShot){

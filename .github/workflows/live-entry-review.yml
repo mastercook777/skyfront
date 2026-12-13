@@ -2,7 +2,7 @@ name: Live Battle Entry review
 on:
   push:
     branches: [main]
-    paths: ['src/live-sortie*','src/live-entry*','src/entry-scenery.ts','e2e/live-entry.spec.ts','.github/workflows/live-entry-review.yml']
+    paths: ['src/battle-boundary.ts','src/render-style.ts','src/terrain-art.ts','src/world.ts','src/live-sortie*','src/live-entry*','src/entry-scenery.ts','e2e/live-entry.spec.ts','.github/workflows/live-entry-review.yml']
   workflow_dispatch:
 permissions:
   contents: read

@@ -35,6 +35,7 @@ import {Match,HQ_HP,MATCH_SECONDS} from './match';
 import {defaults,start,step,PILOT_TICK,PilotPresentation,type Config,type Vec} from './sim';
 import {LiveSortie} from './live-sortie';
 import {liveEntryPose,LIVE_REVEAL,LIVE_END,entryFlightPose} from './live-entry-pose';
+import {BattleBoundary} from './battle-boundary';
 import {createEntryScenery,LiveEntryWake} from './entry-scenery';
 
 import './live-sortie.css';
@@ -70,8 +71,8 @@ catch(e){el('error').hidden=false;el('error').textContent='WebGL could not start
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.13;
 el('viewport').appendChild(renderer.domElement);renderer.domElement.setAttribute('aria-label','3D battlefield');renderer.domElement.tabIndex=-1;
 function focusBattlefield(){if(el('game').dataset.layout==='desktop')renderer.domElement.focus({preventScroll:true});}
-const scene=new T.Scene();configureBattleLighting(scene);let entryScenery:T.Group|null=null;let entryWake:LiveEntryWake|null=null;let entryWarm=false;
-const animateWorld=world(scene);const vegetation=new BattlefieldVegetation(scene);const city=new CivilianDistrict(scene);configureSurfaceSampling(scene,renderer.capabilities.getMaxAnisotropy());
+const scene=new T.Scene();configureBattleLighting(scene);let entryScenery:T.Group|null=null;let entryWake:LiveEntryWake|null=null;let entryWarm=false;let entryQuality=false;let entryShadowAuto=true;let entryPixelRatio=1;let entryFrames:number[]=[];let entryCpu:number[]=[];let entryLast=0;
+const animateWorld=world(scene);const battleBoundary=new BattleBoundary(scene);const vegetation=new BattlefieldVegetation(scene);const city=new CivilianDistrict(scene);configureSurfaceSampling(scene,renderer.capabilities.getMaxAnisotropy());
 const plane=aircraft();scene.add(plane);
 const mech=createMech();scene.add(mech.root);mech.root.visible=false;
 const transformation=new TransformationRig(plane,mech,scene);
@@ -227,7 +228,7 @@ function armyLineup(){
  el('practiceNotice').textContent='ARMY LINEUP · INF / TNK / ART / AA / REP / HEL / RKT / HTK';setPanel(false);
 }
 function enterMode(mode:SessionMode){
- liveSortie.cancel();if(entryScenery)entryScenery.visible=false;entryWake?.hide();perspectiveCamera.fov=22;perspectiveCamera.updateProjectionMatrix();
+ liveSortie.cancel();restoreEntryQuality();battleBoundary.update(0,0,false);if(entryScenery)entryScenery.visible=false;entryWake?.hide();perspectiveCamera.fov=22;perspectiveCamera.updateProjectionMatrix();
  el('deckDialog').hidden=true;
  session=mode;inspectMech=false;facilityView='';el<HTMLSelectElement>('facilityView').value='';el<HTMLInputElement>('inspectMech').checked=false;
  const practice=mode==='playground';for(const n of el('panel').querySelectorAll<HTMLElement>('[data-lab-playground]'))n.hidden=!practice;
@@ -369,17 +370,33 @@ el('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify
 el<HTMLInputElement>('grid').onchange=e=>{grid.visible=(e.target as HTMLInputElement).checked;};
 el<HTMLInputElement>('showRanges').onchange=e=>{const show=(e.target as HTMLInputElement).checked;scene.traverse(o=>{if(o.name==='debug-range')o.visible=show;});};
 let last=performance.now(),fpsT=0,frames=0,tilt=0,previousVisualHeading=pilot.heading,heroHudClock=0,telemetryClock=0,worstFrame=0;
+// The simulation is frozen during entry: reuse static shadow depth maps,
+// warm at the actual dive resolution before reveal, and restore normal settings.
+function prepareEntryQuality(){
+ if(entryQuality)return;entryQuality=true;entryShadowAuto=renderer.shadowMap.autoUpdate;entryPixelRatio=renderer.getPixelRatio();
+ if(matchMedia('(pointer:coarse)').matches&&entryPixelRatio>1)renderer.setPixelRatio(1);
+ renderer.shadowMap.autoUpdate=true;renderer.shadowMap.needsUpdate=true;
+ entryFrames=[];entryCpu=[];entryLast=0;
+}
+function restoreEntryQuality(){
+ if(!entryQuality)return;entryQuality=false;renderer.shadowMap.autoUpdate=entryShadowAuto;renderer.shadowMap.needsUpdate=true;
+ if(renderer.getPixelRatio()!==entryPixelRatio)renderer.setPixelRatio(entryPixelRatio);
+}
+function finishEntryMetrics(){
+ const stat=(a:number[],q:number)=>{if(!a.length)return 0;const sorted=[...a].sort((x,y)=>x-y);return Math.round(sorted[Math.floor((sorted.length-1)*q)]*10)/10;};
+ game.dataset.sortiePerf=JSON.stringify({frames:entryFrames.length,frameP50:stat(entryFrames,.5),frameP95:stat(entryFrames,.95),renderCpuP95:stat(entryCpu,.95),mobile:matchMedia('(pointer:coarse)').matches});
+}
 function syncSortieMix(){liveSortie.setMix(el<HTMLInputElement>('soundEnabled').checked,Number(el<HTMLInputElement>('soundVolume').value)/100);}
-function beginLiveSortie(){clearInput();battleAudio.stopPreview();battleAudio.flight(0,false,0);syncSortieMix();entryWarm=false;liveSortie.begin();if(!entryScenery){entryScenery=createEntryScenery();scene.add(entryScenery);}if(!entryWake)entryWake=new LiveEntryWake(scene);entryScenery.visible=true;for(const n of Array.from(game.children))if(n instanceof HTMLElement&&n.id!=='viewport'&&n!==liveSortie.root)n.inert=true;}
+function beginLiveSortie(){clearInput();battleAudio.stopPreview();battleAudio.flight(0,false,0);syncSortieMix();entryWarm=false;prepareEntryQuality();battleBoundary.update(0,0,false);delete game.dataset.sortiePerf;liveSortie.begin();if(!entryScenery){entryScenery=createEntryScenery();scene.add(entryScenery);}if(!entryWake)entryWake=new LiveEntryWake(scene);entryScenery.visible=true;for(const n of Array.from(game.children))if(n instanceof HTMLElement&&n.id!=='viewport'&&n!==liveSortie.root)n.inert=true;}
 function drawLiveEntry(t:number,now:number){
  const view=el('viewport'),aspect=view.clientWidth/Math.max(1,view.clientHeight),targetHalf=frustumTarget(),altitude=cityFlightHeight(pilot.x,pilot.z,config.altitude),p=liveEntryPose(t,pilot,altitude,targetHalf,aspect,weakPerspective);
  half=p.half;perspectiveCamera.fov=p.fov;updateCameraFrustum(aspect);camera=weakPerspective?perspectiveCamera:orthoCamera;camera.position.set(p.camera.x,p.camera.y,p.camera.z);camera.lookAt(p.camera.cx,p.camera.ty,p.camera.cz);
  plane.position.set(p.x,p.y+Math.sin(now*.004)*.12*p.p,p.z);plane.rotation.set(p.pitch,p.heading,p.bank,t>=LIVE_END?'XYZ':'YXZ');poseAircraft(plane,0,p.speed,now,false);plane.scale.setScalar(1);transformation.update(0,true);marker.visible=tether.visible=false;
- if(entryScenery)entryScenery.visible=t<LIVE_END;entryWake?.update(t,camera,at=>entryFlightPose(at,pilot,altitude),LIVE_REVEAL,LIVE_END);renderer.render(scene,camera);
+ if(entryScenery)entryScenery.visible=t<LIVE_END;entryWake?.update(t,camera,at=>entryFlightPose(at,pilot,altitude),LIVE_REVEAL,LIVE_END);battleBoundary.update(pilot.x,pilot.z,t>=LIVE_END);const renderStart=performance.now();renderer.render(scene,camera);if(entryQuality){renderer.shadowMap.autoUpdate=false;if(entryWarm&&t>LIVE_REVEAL&&t<LIVE_END){entryCpu.push(performance.now()-renderStart);if(entryLast>0)entryFrames.push(now-entryLast);entryLast=now;}}
  game.style.setProperty('--sortie-hud',String(p.hud));game.dataset.sortieElapsed=match.elapsed.toFixed(3);game.dataset.sortieCamera=p.p.toFixed(4);game.dataset.sortieAltitude=p.y.toFixed(2);game.dataset.sortieFov=p.fov.toFixed(2);
 }
 function finishLiveSortie(now:number){
- drawLiveEntry(LIVE_END,now);liveSortie.finish();if(entryScenery)entryScenery.visible=false;
+ finishEntryMetrics();restoreEntryQuality();drawLiveEntry(LIVE_END,now);liveSortie.finish();if(entryScenery)entryScenery.visible=false;
  for(const n of Array.from(game.children))if(n instanceof HTMLElement&&n.id!=='viewport'&&n!==liveSortie.root)n.inert=false;
  clearInput();presentation.reset(pilot);camX=pilot.x;camZ=pilot.z;half=frustumTarget();previousVisualHeading=pilot.heading;tilt=0;acc=0;telemetryClock=0;last=now;focusBattlefield();
 }
@@ -459,7 +476,7 @@ function frame(now:number){
  const showAllHealth=el<HTMLInputElement>('allUnitHealth').checked,worldPerPixel=2*half/Math.max(1,vh);
  for(const u of army.units)updateUnitHealth(u.bar,u.root,camera,worldPerPixel,u.hp,u.card.hp,u.shield,showAllHealth,u.fall);
  for(const u of combat.enemies)updateUnitHealth(u.bar,u.root,camera,worldPerPixel,u.hp,u.card.hp,u.shield,showAllHealth,u.fall);
- if(hudRefresh&&!el('panel').hidden){el('cityStatus').textContent='Structures destroyed: '+city.destroyed;const fxCount=combat.fx.counts;el('fxStatus').textContent='FX: '+fxCount.projectiles+' projectiles · '+fxCount.clouds+' clouds · '+fxCount.scars+' marks';}animateWorld(dt);renderer.render(scene,camera);
+ if(hudRefresh&&!el('panel').hidden){el('cityStatus').textContent='Structures destroyed: '+city.destroyed;const fxCount=combat.fx.counts;el('fxStatus').textContent='FX: '+fxCount.projectiles+' projectiles · '+fxCount.clouds+' clouds · '+fxCount.scars+' marks';}battleBoundary.update(visual.x,visual.z,!practice);animateWorld(dt);renderer.render(scene,camera);
  radarClock-=dt;if(!practice&&radarClock<=0){radarClock=.125;renderDispatchFocus();const fronts=frontStatus(army.units,combat.enemies,territory.posts);for(const [i,f] of fronts.entries()){const hud=el('hudPost'+territory.posts[i].name);hud.dataset.contact=String(f.contact!==null);hud.querySelector('em')!.textContent='BLUE '+f.blue+' / '+f.orange+' RED';hud.title=f.mode.toUpperCase()+' · '+f.blue+' allied / '+f.orange+' enemy assigned · '+(army.tactics.plan?.lane===f.z?'Automatic reinforcement priority':'Automatic distribution');}drawMinimap(el<HTMLCanvasElement>('radar'),{fronts,posts:territory.posts,repairs:territory.repairs.sites,friends:army.units.filter(u=>u.hp>0&&!isAir(u.card.id)).map(u=>u.root.position),enemies:combat.enemies.filter(e=>e.hp>0&&!isAir(e.card.id)).map(e=>e.root.position),friendlyAir:army.units.filter(u=>u.hp>0&&isAir(u.card.id)).map(u=>u.root.position),enemyAir:combat.enemies.filter(e=>e.hp>0&&isAir(e.card.id)).map(e=>e.root.position),player:combat.hp>0?pilot:null,rival:rival.hp>0?rival.root.position:null,center:{x:cx,z:cz},halfX:half*aspect,halfZ:half*Math.hypot(65,48)/65,hqAlert:!!warning?.hq,heading:pilot.heading});}
  lockDisplay.update(lockWeapon.state,camera,vw,vh);
  playerHealth(camera,plane.position,form,vw,vh,combat.hp,combat.maxHp,hero.level,!practice);rivalHealth(camera,rival.root.position,rival.form,vw,vh,rival.hp,rival.maxHp,rival.hero.level,!practice&&rival.root.visible);

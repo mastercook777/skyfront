@@ -17,7 +17,7 @@ export function configureSurfaceSampling(scene:T.Scene,maxAnisotropy:number){
  }});
 }
 // Exact boundary coordinates and no faces inside the playable rectangle.
-export function peripheralHeight(x:number,z:number,fieldX:number,fieldZ:number){const d=Math.max(Math.abs(x)-fieldX,Math.abs(z)-fieldZ),fade=Math.max(0,Math.min(1,d/22)),n=.5+.5*Math.sin(x*.083+Math.sin(z*.08))*Math.cos(z*.098);return fade*(.35+n*5);}
+export function peripheralHeight(x:number,z:number,fieldX:number,fieldZ:number){const d=Math.max(Math.abs(x)-fieldX,Math.abs(z)-fieldZ),u=Math.max(0,Math.min(1,(d-4)/22)),fade=u*u*(3-2*u),n=.5+.5*Math.sin(x*.083+Math.sin(z*.08))*Math.cos(z*.098);return fade*(.35+n*5);}
 export function peripheralGeometry(fieldX:number,fieldZ:number){
  const axis=(extent:number,field:number)=>[...new Set([...Array.from({length:Math.ceil(extent*2/4)+1},(_,i)=>-extent+Math.min(extent*2,i*4)),-field,field])].sort((a,b)=>a-b);
  const xs=axis(130,fieldX),zs=axis(110,fieldZ),pos:number[]=[],colors:number[]=[],uv:number[]=[],idx:number[]=[];

@@ -21,6 +21,7 @@ test('deck launch preserves frozen match, reveals real battlefield and hands off
  await expect(page.locator('#viewport canvas')).toBeVisible();
  await expect(page.locator('#matchTime')).toHaveText(/^[67]:[0-5][0-9]$|^7:00$/);
  expect(await game.getAttribute('data-sortie-elapsed')).toBe('0.000');
+ const perf=JSON.parse((await game.getAttribute('data-sortie-perf'))!);expect(perf.frames).toBeGreaterThan(0);console.log('L3_FRAME_TIMES '+info.project.name+' '+JSON.stringify(perf));
  await page.screenshot({path:'test-results/live-entry-'+info.project.name+'-playing.png'});
  expect(errors).toEqual([]);
 });

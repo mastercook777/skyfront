@@ -1,3 +1,6 @@
+## v0.5.146 — Live Battle Entry L3 (2026-12-13)
+- Refine curved dive and bank, unify perimeter material and slope, add proximity-sensitive tactical boundary, reduce mobile cinematic rendering load and instrument frame timing.
+
 ## v0.5.145 — Live Battle Entry L2 (2026-12-13)
 - Replace abrupt drop with real tracking descent, continuous clouds, vapor wake and exact camera convergence; texture and dress HQ perimeter; defer Hub deck integration.
 

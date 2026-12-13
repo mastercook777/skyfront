@@ -76,7 +76,7 @@ export function peripheralForest(x:number,z:number){
  return smooth(1.2,9,d)*smooth(.40,.72,.68*macro+.32*mid)*(1-.8*(1-smooth(3.5,8,bankDistance(x))))*(1-.85*(1-smooth(4,12,Math.abs(z))));
 }
 export function peripheralColor(x:number,z:number):RGB{
- const d=Math.max(0,Math.abs(x)-FIELD_X,Math.abs(z)-FIELD_Z),base=terrainColor(x,z,{road:d<.001?sampleRoad(x,z):null,bank:bankDistance(x)});
+ const d=Math.max(0,Math.abs(x)-FIELD_X,Math.abs(z)-FIELD_Z),base=terrainColor(x,z,{road:d<5?sampleRoad(x,z):null,bank:bankDistance(x)});
  const m=terrainNoise(x*.08+8,z*.076-17),n=terrainNoise(x*.34,z*.31),w=peripheralForest(x,z);
  let c=blend(base,[91,111,78],w*.76);
  const trackZ=4+6*Math.sin((Math.abs(x)-FIELD_X)*.052),track=Math.abs(z-trackZ),alpha=smooth(1,6,Math.abs(x)-FIELD_X)*(1-smooth(.72,1.7,track))*(1-smooth(116,130,Math.abs(x)));
@@ -90,7 +90,7 @@ export function peripheralTexture(width=768,height=650){
 }
 export function peripheralStamps(){
  let seed=49261;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296),list:TreeStamp[]=[];
- for(let z=-106;z<=106;z+=3.8)for(let x=-126;x<=126;x+=3.8){
+ for(let z=-106;z<=106;z+=4.3)for(let x=-126;x<=126;x+=4.3){
   const a=x+(rand()-.5)*2.7,b=z+(rand()-.5)*2.7,d=Math.max(Math.abs(a)-FIELD_X,Math.abs(b)-FIELD_Z);
   if(d<2||Math.abs(a)>129||Math.abs(b)>109||bankDistance(a)<5.5||Math.abs(b-(4+6*Math.sin((Math.abs(a)-FIELD_X)*.052)))<3&&Math.abs(a)>FIELD_X||rand()>peripheralForest(a,b)*.72)continue;
   list.push({x:a,z:b,h:1.7+rand()*2.7,yaw:rand()*Math.PI*2,kind:rand()<.36?'conifer':'broadleaf',shade:rand()});

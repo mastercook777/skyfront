@@ -79,13 +79,13 @@ export function roadSurface(rects:Paving[],mats:T.Material[]){
 // Batch bridge geometry across all six crossings (one mesh per material).
 function staticBatch(scene:T.Scene,name:string,items:T.Mesh[]){const groups=new Map<T.Material,T.Mesh[]>();for(const o of items){const m=o.material as T.Material;const list=groups.get(m)??[];list.push(o);groups.set(m,list);}for(const [m,list] of groups){const geos=list.map(o=>{o.updateMatrix();const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrix);return g;});const g=mergeGeometries(geos,false);for(const v of geos)v.dispose();for(const o of list)o.geometry.dispose();if(!g)throw Error('Bridge geometry merge failed');const o=new T.Mesh(g,m);o.name=name;o.castShadow=list.some(v=>v.castShadow);o.receiveShadow=true;scene.add(o);}}
 // Separate broadleaf, conifer and scrub silhouettes, sharing five instanced draw batches.
-export function woodland(scene:T.Object3D,stamps=environmentStamps(),height:(x:number,z:number)=>number=()=>0){
+export function woodland(scene:T.Object3D,stamps=environmentStamps(),height:(x:number,z:number)=>number=()=>0,peripheral=false){
  const trees=stamps.filter(t=>t.kind==='broadleaf'||t.kind==='conifer'),broad=trees.filter(t=>t.kind==='broadleaf'),pine=trees.filter(t=>t.kind==='conifer'),scrub=stamps.filter(t=>t.kind==='scrub'),reeds=stamps.filter(t=>t.kind==='reed');
  const o=new T.Object3D(),leaf=new T.MeshStandardMaterial({color:0xffffff,roughness:1}),palette=[0x435c3d,0x536d43,0x627b4a,0x72864e,0x82935e];
  function make(name:string,geo:T.BufferGeometry,mat:T.Material,n:number,shadow:boolean){const m=new T.InstancedMesh(geo,mat,n);m.name=name;m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m;}
  function write(m:T.InstancedMesh,i:number,x:number,y:number,z:number,sx:number,sy:number,sz:number,yaw:number,color?:number){o.position.set(x,y+height(x,z),z);o.rotation.set(0,yaw,0);o.scale.set(sx,sy,sz);o.updateMatrix();m.setMatrixAt(i,o.matrix);if(color!==undefined)m.setColorAt(i,new T.Color(color));}
  const trunks=make('env-trunks',new T.CylinderGeometry(.075,.14,1,6),materials.trunk,trees.length,false);
- const crownGeo=new T.IcosahedronGeometry(1,1),pos=crownGeo.getAttribute('position');for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),r=1+.12*Math.sin(x*9+z*5)*Math.cos(y*7-z*3);pos.setXYZ(i,x*r,y*r,z*r);}crownGeo.computeVertexNormals();
+ const crownGeo=new T.IcosahedronGeometry(1,peripheral?0:1),pos=crownGeo.getAttribute('position');for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),r=1+.12*Math.sin(x*9+z*5)*Math.cos(y*7-z*3);pos.setXYZ(i,x*r,y*r,z*r);}crownGeo.computeVertexNormals();
  const crowns=make('env-broadleaf',crownGeo,leaf,broad.length*3+scrub.length*2,true);
  const conifers=make('env-conifer',new T.CylinderGeometry(.13,1,1,7,1),leaf,pine.length*3,true);
  const reedsMesh=make('env-reeds',new T.ConeGeometry(1,1,4),leaf,reeds.length*3,false);
@@ -98,8 +98,8 @@ export function woodland(scene:T.Object3D,stamps=environmentStamps(),height:(x:n
 }
 // Relief outside the playable rectangle only: low rolling hills, no hidden gameplay obstacles.
 function peripheralRelief(scene:T.Scene){
- const g=peripheralGeometry(FIELD_X,FIELD_Z);const m=new T.Mesh(g,new T.MeshStandardMaterial({map:peripheralTexture(),roughness:1}));m.name='peripheral-relief';m.receiveShadow=true;scene.add(m);
- const rear=new T.Group();rear.name='peripheral-woodland';woodland(rear,peripheralStamps(),(x,z)=>peripheralHeight(x,z,FIELD_X,FIELD_Z));rear.traverse(o=>{if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(rear);
+ const g=peripheralGeometry(FIELD_X,FIELD_Z),ground=materials.grass.clone();ground.map=peripheralTexture();const m=new T.Mesh(g,ground);m.name='peripheral-relief';m.receiveShadow=true;scene.add(m);
+ const rear=new T.Group();rear.name='peripheral-woodland';woodland(rear,peripheralStamps(),(x,z)=>peripheralHeight(x,z,FIELD_X,FIELD_Z),true);rear.traverse(o=>{if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(rear);
 }
 export function world(scene:T.Scene){
  materials.grass.color.setHex(0xffffff);materials.grass.map=terrainTexture();materials.road.map=groundTexture(true);materials.road.map.repeat.set(1,1);
