@@ -1,12 +1,13 @@
 import * as T from 'three';
 import {FIELD_X,FIELD_Z,CHANNELS} from './map';
+import {peripheralColor} from './terrain-art';
 import {SCENERY_X,SCENERY_Z} from './live-entry-pose';
 // Extend existing peripheral relief (130x110 half extents) with matching
 // boundary heights and palette. No collision, shadows, gameplay state or LOD cost
 // in a normal match. Low-poly forests are one instanced mesh.
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 function height(x:number,z:number){const d=Math.max(Math.abs(x)-FIELD_X,Math.abs(z)-FIELD_Z),f=clamp(d/22),n=.5+.5*Math.sin(x*.083+Math.sin(z*.08))*Math.cos(z*.098);const outer=clamp(Math.max(Math.abs(x)-130,Math.abs(z)-110)/70);return f*(.35+n*5)+outer*(8+12*Math.sin(x*.034+z*.021)**2+7*Math.cos(z*.037)**2);}
-function shade(x:number,z:number){const n=.5+.5*Math.sin(x*.083+Math.sin(z*.08))*Math.cos(z*.098);return new T.Color(0x7b8a66).lerp(new T.Color(0x5e7357),n*.65);}
+function shade(x:number,z:number){const [r,g,b]=peripheralColor(x,z);return new T.Color().setRGB(r/255,g/255,b/255,T.SRGBColorSpace);}
 export function createEntryScenery(){
  const group=new T.Group();group.name='entry-scenery';group.visible=false;
  const axis=(n:number,inner:number)=>[...new Set([...Array.from({length:Math.ceil(n*2/5)+1},(_,i)=>Math.min(n,-n+i*5)),-inner,inner])].sort((a,b)=>a-b);
