@@ -421,8 +421,8 @@
 #hangar[data-room=painted-p10] .hangar-nav,#hangar[data-room=painted-p10] .operator{box-shadow:none;filter:none}
 #hangar[data-room=painted-p10] .op-art{border-color:#91b8cc8c;box-shadow:none}
 #hangar[data-room=painted-p10] .op-label{background:#142734b8;border-bottom:1px solid #7e98a86b}
-#hangar[data-room=painted-p10] .hangar-nav{--nav-depth:47cqw;--nav-yaw:27deg;transform:perspective(var(--nav-depth)) rotateY(calc(var(--nav-yaw) + var(--hub-ui-yaw,0deg))) rotateX(var(--hub-ui-pitch,0deg));translate:calc(var(--hub-tilt-x,0px) * .32) calc(var(--hub-tilt-y,0px) * .30)}
-#hangar[data-room=painted-p10] .operator{transform:perspective(var(--side-depth)) rotateY(calc(-1 * var(--side-yaw) + var(--hub-ui-yaw,0deg))) rotateX(var(--hub-ui-pitch,0deg));translate:calc(var(--hub-tilt-x,0px) * .40) calc(var(--hub-tilt-y,0px) * .35)}
+#hangar[data-room=painted-p10] .hangar-nav{--nav-depth:47cqw;--nav-yaw:27deg;transform:perspective(var(--nav-depth)) rotateY(calc(var(--nav-yaw) + var(--hub-ui-yaw,0deg))) rotateX(var(--hub-ui-pitch,0deg));translate:calc(var(--hub-tilt-x,0px) * .56) calc(var(--hub-tilt-y,0px) * .52)}
+#hangar[data-room=painted-p10] .operator{transform:perspective(var(--side-depth)) rotateY(calc(-1 * var(--side-yaw) + var(--hub-ui-yaw,0deg))) rotateX(var(--hub-ui-pitch,0deg));translate:calc(var(--hub-tilt-x,0px) * .65) calc(var(--hub-tilt-y,0px) * .60)}
 /* P29: stable physical rail. Only suspended screens change pose. */
 #hangar[data-room=painted-p10] .hangar-foot,#hangar[data-room=painted-p10] .hangar-info{translate:none}
 #hangar .system{translate:none}

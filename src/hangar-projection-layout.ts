@@ -20,13 +20,16 @@ export const opticalPose={
  operation:{cx:846,cy:399,scale:6.05,yaw:0,pitch:.53,distance:330},
  simulator:{cx:846,cy:500,scale:5,yaw:0,pitch:.49,distance:330}
 } as const;
-// P29: small, bounded observer angles; quantize only the 15 Hz optical
-// pass so static relief/scattering caches can be reused when settled.
+// P30: preserve the accepted pose envelope; fine sub-degree steps avoid
+// visible stair-stepping while allowing the settled relief cache to be reused.
 export type OpticalTilt={yaw:number;pitch:number};
 export const NEUTRAL_TILT:OpticalTilt={yaw:0,pitch:0};
 export function opticalTilt(x:number,y:number):OpticalTilt{
- const steps=(v:number,limit:number)=>(Math.round(Math.max(-limit,Math.min(limit,v)))||0)*Math.PI/360;
- return {yaw:steps(x*1.6,8),pitch:steps(-y*1.6,5)};
+ const steps=(v:number,limit:number)=>(Math.round(Math.max(-limit,Math.min(limit,v))*20)||0)*Math.PI/3600;
+ return {yaw:steps(x*.8,4),pitch:steps(-y*2.5/3,2.5)};
+}
+export function opticalInterval(next:OpticalTilt,previous:OpticalTilt){
+ return next.yaw!==previous.yaw||next.pitch!==previous.pitch?1000/30:1000/15;
 }
 export function projectHolo(x:number,z:number,h=0,mode:OpticalMode='operation',tilt=NEUTRAL_TILT):P{
  const p=opticalPose[mode],yaw=p.yaw+tilt.yaw,pitch=p.pitch+tilt.pitch;

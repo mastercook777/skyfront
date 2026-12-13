@@ -272,14 +272,16 @@ test('P29 independent optical pose, fixed console and bounded bay observation',a
  await expect(hub).toHaveAttribute('data-tilt','live');
  await expect.poll(()=>hub.evaluate(e=>Math.abs(parseFloat((e as HTMLElement).style.getPropertyValue('--hub-bay-x'))))).toBeGreaterThan(1);
  const moved=await dynamic();for(let i=0;i<5;i++)expect(moved[i]).not.toEqual(rest[i]);expect(await fixed()).toEqual(stable);
+ await expect.poll(()=>hub.evaluate(e=>Math.abs(parseFloat((e as HTMLElement).style.getPropertyValue('--hub-ui-yaw'))))).toBeGreaterThan(6);
  for(const id of ['mission','training']){
   await page.locator('#'+id).click();await expect(hub).toHaveAttribute('data-glass','dark');
   await expect.poll(async()=>await stage.getAttribute('data-optical-tilt')).not.toBe('0.0000,0.0000');
-  const physical=await fixed();const before=await stage.getAttribute('data-optical-tilt');
+  const physical=await fixed();const before=await stage.getAttribute('data-optical-tilt');const frames=Number(await stage.getAttribute('data-optical-frames'));
   await page.evaluate(sign=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:10+sign*25,gamma:sign*25})),id==='mission'?-1:1);
   await expect.poll(async()=>await stage.getAttribute('data-optical-tilt')).not.toBe(before);
+  await expect.poll(async()=>Number(await stage.getAttribute('data-optical-frames'))).toBeGreaterThan(frames+3);
   expect(await fixed()).toEqual(physical);expect(await scroll()).toEqual([0,0,0,0]);
-  await page.screenshot({path:'test-results/hub-p29-tilt-'+id+'-'+info.project.name+'.png'});
+  await page.screenshot({path:'test-results/hub-p30-tilt-'+id+'-'+info.project.name+'.png'});
  }
  await toggle.click();await expect(toggle).toHaveAttribute('aria-pressed','false');await expect.poll(async()=>await stage.getAttribute('data-optical-tilt')).toBe('0.0000,0.0000');
  await page.emulateMedia({reducedMotion:'reduce'});await expect(toggle).toBeHidden();

@@ -1,3 +1,6 @@
+## v0.5.134 — P30 smooth optical motion and stronger floating UI
+- Preserve accepted hologram excursion; finer .05° steps, 30Hz moving optical pass and independent RAF with time-normalized tilt. Increase side-plane rotation, retain stable console/footer and unchanged bay/art.
+
 ## v0.5.133 — P29 fixed observation viewport
 - Prevent focus-induced scroll of physical console when interacting with transformed UI. Assert zero viewport and root scroll offsets.
 

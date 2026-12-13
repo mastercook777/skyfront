@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {projectHolo,FIELD_WINDOW,EMITTER,PROJECTOR_MOUNT,projectorBands,FORCE_LABELS,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,DRILL_SAFE,opticalBeam,opticalPose,opticalTilt,NEUTRAL_TILT} from './hangar-projection-layout';
+import {projectHolo,FIELD_WINDOW,EMITTER,PROJECTOR_MOUNT,projectorBands,FORCE_LABELS,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,DRILL_SAFE,opticalBeam,opticalPose,opticalTilt,opticalInterval,NEUTRAL_TILT} from './hangar-projection-layout';
 import {FIELD_X,FIELD_Z} from './map';
 describe('P19 concept-registered optical field',()=>{
  it('keeps the full battlefield on the central field and above the console',()=>{
@@ -83,5 +83,18 @@ describe('P29 independent optical observer pose',()=>{
   expect(projectHolo(0,0,0,'operation',t)).toEqual(projectHolo(0,0));
   expect(flightDemoPoint(.5,t)).not.toEqual(flightDemoPoint(.5));
   expect(opticalTilt(999,999)).toEqual(opticalTilt(5,3));
+ });
+});
+
+describe('P30 smooth optical motion without larger excursions',()=>{
+ it('resolves sub-degree steps and preserves the approved endpoints',()=>{
+  const degrees=(v:number)=>v*180/Math.PI;
+  expect(degrees(opticalTilt(5,3).yaw)).toBeCloseTo(4,8);
+  expect(degrees(opticalTilt(5,3).pitch)).toBeCloseTo(-2.5,8);
+  const poses=Array.from({length:81},(_,i)=>opticalTilt(i/16,0));
+  expect(new Set(poses.map(p=>p.yaw)).size).toBeGreaterThan(70);
+  for(let i=1;i<poses.length;i++)expect(degrees(poses[i].yaw-poses[i-1].yaw)).toBeLessThan(.051);
+  expect(opticalInterval(poses[1],poses[0])).toBeCloseTo(1000/30);
+  expect(opticalInterval(poses[1],poses[1])).toBeCloseTo(1000/15);
  });
 });

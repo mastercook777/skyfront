@@ -48,7 +48,8 @@ const operatorCanvas=$('operator-live') as HTMLCanvasElement;
 const operatorCast=new TitleCast(operatorCanvas,1,import.meta.env.BASE_URL);
 let operatorReady=false,uiTime=0;
 void operatorCast.prepare().then(()=>{operatorReady=true;operatorCast.draw(TITLE_ANCHOR+uiTime,reduce.matches);app.dataset.operatorLive='ready';}).catch(()=>{app.dataset.operatorLive='static';});
-function drawInterface(t:number){uiTime=t;const pose=tilt.draw();projection.setTilt(pose.x,pose.y);projection.draw(performance.now(),reduce.matches);syncOpticalID();if(app.dataset.room==='painted-p10')displays.draw(t,reduce.matches,app.dataset.view as HubMode,projection.drill);if(operatorReady)operatorCast.draw(TITLE_ANCHOR+t,reduce.matches);}
+function drawOptics(now:number){const pose=tilt.draw(now);projection.setTilt(pose.x,pose.y);projection.draw(now,reduce.matches);syncOpticalID();}
+function drawInterface(t:number){uiTime=t;if(app.dataset.room==='painted-p10')displays.draw(t,reduce.matches,app.dataset.view as HubMode,projection.drill);if(operatorReady)operatorCast.draw(TITLE_ANCHOR+t,reduce.matches);}
 async function loadPaintedRoom(){
  // Producer accepted the P10 composition. Keep the prior vector room as an explicit comparison.
  if(new URLSearchParams(location.search).get('room')==='p9')return;
@@ -90,10 +91,11 @@ async function build(){
   app.dataset.frameX=fx.toFixed(3);app.dataset.frameY=fy.toFixed(3);app.dataset.frameAnchor='left-antenna';app.dataset.otherAntennaX=(.5+otherTip.x*.5*scale+shiftX).toFixed(3);app.dataset.chestY=(.5-chestPoint.y*.5*scale+shiftY).toFixed(3);
   app.style.setProperty('--frame-x',(fx*100)+'%');app.style.setProperty('--frame-y',(fy*100)+'%');
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25,1440/s.width,810/s.height));renderer.setSize(s.width,s.height);
-  if(active&&!document.hidden)draw();}
+  if(active&&!document.hidden){drawOptics(performance.now());draw();}}
  function pause(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;nextFrame=0;}
  function loop(now:number){raf=0;if(!active||document.hidden)return;
-  if(reduce.matches){drawInterface(0);return;}
+  if(reduce.matches){drawOptics(now);drawInterface(0);return;}
+  drawOptics(now);
   const interval=1000/(touch?24:30);
   if(!nextFrame||now>=nextFrame-1){elapsed+=last?Math.min(.16,(now-last)/1000):0;last=now;nextFrame=nextFrame?Math.max(nextFrame+interval,now+1):now+interval;const pose=bay.update(elapsed);if(frame%5===0){app.dataset.crewPose=pose;app.dataset.crewDuty=bay.scene.userData.crewDuty;}draw();}
   raf=requestAnimationFrame(loop);}
@@ -101,7 +103,7 @@ async function build(){
  app.dataset.crewPose=bay.update(0);resize();app.dataset.ready='true';status.hidden=true;syncOpticalID();
  window.addEventListener('resize',resize);window.addEventListener('pagehide',pause);window.addEventListener('pageshow',()=>{resize();start();});
  document.addEventListener('visibilitychange',()=>{app.dataset.suspended=String(document.hidden);if(document.hidden)pause();else{resize();start();}});
- reduce.addEventListener('change',()=>{if(reduce.matches){pause();drawInterface(0);}else{syncOpticalID();start();}});
+ reduce.addEventListener('change',()=>{if(reduce.matches){pause();drawOptics(performance.now());drawInterface(0);}else{syncOpticalID();start();}});
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;pause();app.dataset.ready='fallback';syncOpticalID();status.hidden=false;status.textContent='DISPLAY PAUSED · SORTIE AVAILABLE';});
  renderer.domElement.addEventListener('webglcontextrestored',()=>{active=true;resize();app.dataset.ready='true';status.hidden=true;syncOpticalID();start();});start();
 }

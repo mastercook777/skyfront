@@ -1,4 +1,4 @@
-# Carrier Command Hub — P29 optical spatial motion
+# Carrier Command Hub — P30 optical motion polish
 Producer rejected P18 map composition as visually unchanged; accepted the left antenna ID. On 2026-12-12 producer approved the screenshot-derived concept: large player-facing horizontal relief, coherent near edge, physical projector and visible widening light fan. Rebuild optics from that composition, not incremental P18 placement. Keep persistent bridge, P10 C room/P5 bay, 45° Vanguard, inward menu/Operator, calibrated displays, P14 crew/cart, P16 content, P17 lighting and P18 antenna ID. Keep ?room=p9 and ?bay=p3 fallbacks. No gameplay, opening or title changes.
 
 ## Visual and engineering contract
@@ -32,3 +32,6 @@ Producer rejects P27 heavy black borders and flattened CTA identity. Restore app
 Producer accepts P28 lighter UI, corrects motion concept: physical room, projector and bottom rail stay fixed. Suspended nav/comms rotate more than translate (max 4.25° yaw, 2.85° pitch, 2px translation); bay and antenna ID move together in opposite direction by up to 3/2.1px. Operation/Simulator reproject actual geometry using bounded ±4° yaw/±2.5° pitch at existing optical cadence; lens remains fixed, beam footprint follows, terrain and fan caches reuse latest pose, models adjust viewing angle. Keep P28 skins, permission, reset on resize/hide/off and reduced motion. Mode switches preserve resting calibration. Phone and performance review pending.
 
 P29 viewport guard: P28 mobile test observed 16px horizontal scroll after transformed navigation click; use non-scroll-container overflow clipping on root/document, verify fixed physical layer and zero scroll offsets.
+
+## P30
+Producer accepts P29 direction and hologram amplitude; asks smoother projection and stronger peripheral UI. Preserve ±4°/2.5° optical bounds, use .05° instead of .5° steps and 30Hz pose-change pass (15Hz settled); separate optical/tilt RAF from 24/30Hz bay/character rendering, time-normalize existing smoothing and snap subpixel settling. Nav/comms yaw ±8°, pitch ±5.25°, translation ≤3.25px/1.8px, retain fixed footer/cabin/lens and unchanged bay motion/art. P29 Pages/review/mirror passed. P30 physical phone fluidity and visual review pending.

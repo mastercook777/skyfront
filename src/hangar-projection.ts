@@ -6,7 +6,7 @@ import {HQ_HULL,POST_HULLS,type Outline} from './facility-layout';
 import {defenseWalls,repairSites,repairStructures,woodlandGround} from './warfield-layout';
 import type {HubTurntables} from './hangar-turntable';
 import {blendProjection,targetMix,glassAppearance,type HubMode,type ProjectionMix} from './hangar-modes';
-import {HOLO_W as W,HOLO_H as H,FIELD_WINDOW,EMITTER,PROJECTOR_MOUNT,projectorBands,FORCE_LABELS,projectHolo,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,opticalBeam,opticalTilt,NEUTRAL_TILT,type OpticalTilt,type OpticalMode,type P} from './hangar-projection-layout';
+import {HOLO_W as W,HOLO_H as H,FIELD_WINDOW,EMITTER,PROJECTOR_MOUNT,projectorBands,FORCE_LABELS,projectHolo,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,opticalBeam,opticalTilt,opticalInterval,NEUTRAL_TILT,type OpticalTilt,type OpticalMode,type P} from './hangar-projection-layout';
 type V=[number,number,number];
 const CYAN='#7edee6',BLUE='#74d5ff',ORANGE='#ffb276',WHITE='#ddf8fc';
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
@@ -288,7 +288,7 @@ class Relief{
 export class HubProjection{
  private readonly c:CanvasRenderingContext2D;private readonly art:Relief;
  private mode:HubMode='hangar';private from:ProjectionMix=targetMix('hangar');private since=0;
- private lastTick=-1;private lastMix='';private tilt=NEUTRAL_TILT;
+ private lastTick=-Infinity;private lastMix='';private tilt=NEUTRAL_TILT;private drawnTilt=NEUTRAL_TILT;
  setTilt(x:number,y:number){this.tilt=opticalTilt(x,y);}private models:HubTurntables|null=null;
  constructor(private canvas:HTMLCanvasElement,private shade:HTMLElement,private root:HTMLElement){
   canvas.width=1254;canvas.height=706;this.c=canvas.getContext('2d')!;this.art=new Relief(this.c);
@@ -317,9 +317,9 @@ export class HubProjection{
 
   };device.src=new URL('./hub/projector-p19.webp',document.baseURI).href;void decodeAssetImage(device).then(paintDevice).catch(()=>{hardware.dataset.registration='console-p22-fallback';});
  }
- setModels(models:HubTurntables|null){this.models=models;this.lastTick=-1;}
+ setModels(models:HubTurntables|null){this.models=models;this.lastTick=-Infinity;}
  select(mode:HubMode,now:number,reduced:boolean){
-  if(mode!==this.mode){this.from=this.sample(now,reduced);this.mode=mode;this.since=now;this.lastTick=-1;}
+  if(mode!==this.mode){this.from=this.sample(now,reduced);this.mode=mode;this.since=now;this.lastTick=-Infinity;}
   this.draw(now,reduced);
  }
  get drill(){return this.canvas.dataset.drill??'none';}
@@ -333,9 +333,16 @@ export class HubProjection{
   this.root.dataset.glass=m.glass>.995?'dark':m.glass<.005?'clear':'transition';
   this.canvas.dataset.projection=this.mode;this.canvas.dataset.opticalStage='console-p19';
   this.canvas.dataset.mix=m.operation.toFixed(3)+','+m.simulator.toFixed(3);
-  const tick=reduced?0:Math.floor(now/66.7),transition=now-this.since<640&&!reduced;
-  const mixKey=this.canvas.dataset.mix!;if(!transition&&(tick===this.lastTick&&mixKey===this.lastMix||mixKey==='0.000,0.000'&&this.lastMix===mixKey))return;this.lastTick=tick;this.lastMix=mixKey;
-  this.art.tilt=reduced?NEUTRAL_TILT:this.tilt;
+  const nextTilt=reduced?NEUTRAL_TILT:this.tilt,transition=now-this.since<640&&!reduced;
+  const mixKey=this.canvas.dataset.mix!,poseChanged=nextTilt.yaw!==this.drawnTilt.yaw||nextTilt.pitch!==this.drawnTilt.pitch;
+  const empty=mixKey==='0.000,0.000'&&this.lastMix===mixKey;
+  // Skip invisible optics; 30 Hz when moving, 15 Hz when settled.
+  if(empty){this.drawnTilt=nextTilt;return;}
+  if(reduced&&mixKey===this.lastMix&&!poseChanged&&Number.isFinite(this.lastTick))return;
+  if(!reduced&&now-this.lastTick+1.5<(transition?1000/30:opticalInterval(nextTilt,this.drawnTilt)))return;
+  this.lastTick=now;this.lastMix=mixKey;this.drawnTilt=nextTilt;
+  this.art.tilt=nextTilt;
+  this.canvas.dataset.opticalFrames=String(Number(this.canvas.dataset.opticalFrames??0)+1);
   this.canvas.dataset.opticalTilt=this.art.tilt.yaw.toFixed(4)+','+this.art.tilt.pitch.toFixed(4);
   this.canvas.dataset.drill=this.mode==='simulator'?drillSample(t).kind:'none';
   c.setTransform(this.canvas.width/W,0,0,this.canvas.height/H,0,0);c.clearRect(0,0,W,H);
