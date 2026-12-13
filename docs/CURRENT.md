@@ -1,5 +1,8 @@
-# Current handoff — v0.5.176
+# Current handoff — v0.5.177
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## D08 — mouth-relative sublabial motion / shared animation acceptance rule
+Producer rejects arbitrary minimal displacement: the shadow must visibly track the actual lower mouth edge, not an absolute 1–3 px rule. D07 Pilot lower edges measured .150/.303/.231 of registration span for HALF/OPEN/ROUND vs neutral ~.085; at default 111px width approximate shifts 7/24/16px, measured at runtime from the actual alpha/rotation. Restore entire old ink footprint before applying displaced original paint; narrower round, fixed face/visor and unchanged mouth atlas. Acceptance: inspect all four manual frames together; check mouth-shadow gap and silhouette, no residual or duplicated ink, no palette drift, then loop + existing voice. Preserve approved D06 Operator and concurrent C01. No production binding; visual acceptance pending.
 
 ## C01 — Comms / Cut-in Studio
 Producer approves isolated UI/timing review while Dialogue Animation continues. /comms.html uses approved helmet Pilot and P3.10 Operator neutral portraits, P01-R3 thirteen radio cues, seven captured game frames, sortie left/right, compact battle normal/urgent and alternating result portraits with illustrative report. Phone/PC, seek, replay, portrait scale/edge and safe guide. Build, capture and browser interactions passed 49113533522; visual/audio review pending. No live game, animation, OP/music or cue edits. Preserve concurrent D07.
