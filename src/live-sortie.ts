@@ -50,7 +50,7 @@ export class LiveSortie{
  }
  setMix(enabled:boolean,volume:number){this.soundEnabled=enabled;this.audio.setMix(enabled?volume:0,enabled?volume*.48:0);if(enabled)this.resumeOnGesture();}
  begin(fromHub=false){
-  this.cancel();this.fromHub=fromHub;this.active=true;this.musicPending=true;this.root.hidden=false;this.game.dataset.sortieActive='true';this.game.dataset.sortiePhase='loading';this.game.style.setProperty('--sortie-hud','0');
+  this.cancel();this.fromHub=fromHub;this.active=true;this.musicPending=true;this.root.hidden=false;this.game.dataset.sortieActive='true';this.game.dataset.sortiePhase='loading';this.game.dataset.sortieOptics='single-edge-veil';this.game.style.setProperty('--sortie-hud','0');
   for(const e of [this.paint,this.air,this.back,this.plate,this.veil,this.cloud,this.skyGroup])e.hidden=true;this.skyGroup.style.opacity='1';this.skyFrozen=false;delete this.game.dataset.sortieSkySnapshot;this.paint.style.opacity='1';
   this.skipRequested=false;this.waiting=performance.now();this.wall=this.waiting;this.time=0;this.rawTime=0;this.visualClock.reset();this.skip.focus({preventScroll:true});const g=++this.generation;
   // Resume from the trusted confirmation gesture before awaiting assets.
@@ -131,7 +131,7 @@ export class LiveSortie{
   else if(id==='clearance')renderGuide(c,a.guide,1,true,opt.guideCamera);
   else if(id==='throttle')renderThrottle(c,a.guide,a.cockpit,a.consoleArt,a.grip,progress,true);
   else if(id==='launch')renderLayeredLaunch(c,a.plane,a.sky,a.tunnel,opt.launch,time,matchMedia('(pointer:coarse)').matches);
-  else if(id==='flight'){const q=.35+.65*progress;this.animatic?.render('formation',q,16.07306+(18.61817-16.07306)*q);if(overlap)renderLayeredLaunch(c,a.plane,a.sky,a.tunnel,opt.launch,time,matchMedia('(pointer:coarse)').matches);if(opt.cloud>.001)renderLaunchVeil(this.cloud.getContext('2d')!,progress,opt.cloud);}
+  else if(id==='flight'){const q=.35+.65*progress;this.animatic?.render('formation',q,16.07306+(18.61817-16.07306)*q);if(overlap)renderLayeredLaunch(c,a.plane,a.sky,a.tunnel,opt.launch,time,matchMedia('(pointer:coarse)').matches);if(opt.cloud>.001)renderLaunchVeil(this.cloud.getContext('2d')!,progress,opt.cloud*.24);}
   else if(id==='dive')this.animatic?.render('descent',Math.min(.499999,progress),18.61817+(20.31690-18.61817)*progress);
  }
  finish(){
@@ -147,6 +147,6 @@ export class LiveSortie{
  cancel(){this.generation++;this.audio.stop();this.music=false;this.musicPending=false;if(this.active)this.releaseVisuals();this.active=false;this.root.hidden=true;delete this.game.dataset.sortieActive;delete this.game.dataset.sortiePhase;this.game.style.removeProperty('--sortie-hud');}
  dispose(){this.disposed=true;this.cancel();this.animatic?.dispose();this.animatic=null;for(const i of Object.values(this.assets??{}))releaseAssetImage(i);this.assets=null;this.trackBuffer=null;this.alarmBuffer=null;this.audio.dispose();}
  visibility(visible:boolean){if(this.active)this.wall=performance.now();void this.audio.visibility(visible);}
- fadeDeparture(){this.musicPending=false;this.audio.fadeOut(.55);}
- stopMusic(){this.musicPending=false;if(this.music){this.audio.fadeStop(.7);this.music=false;}}
+ fadeDeparture(){this.musicPending=false;this.audio.retire();this.music=false;}
+ stopMusic(){this.musicPending=false;if(this.music){this.audio.fadeStop();this.music=false;}}
 }

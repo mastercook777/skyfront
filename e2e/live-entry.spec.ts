@@ -13,6 +13,8 @@ test('deck launch preserves frozen match, reveals real battlefield and hands off
  await page.screenshot({path:'test-results/live-entry-'+info.project.name+'-cinematic.png'});
  await expect(game).toHaveAttribute('data-sortie-phase','live-entry',{timeout:25000});
  await expect(game).toHaveAttribute('data-sortie-sky-snapshot','true');
+ await expect(game).toHaveAttribute('data-sortie-optics','single-edge-veil');
+ const alpha=await page.locator('#live-sortie .live-sortie-stage > canvas:last-child').evaluate((canvas:HTMLCanvasElement)=>{const c=canvas.getContext('2d')!;return Math.max(...[320,640,960].flatMap(x=>[180,360,540].map(y=>c.getImageData(x,y,1,1).data[3])));});expect(alpha).toBeLessThanOrEqual(90);
  expect(await game.getAttribute('data-sortie-elapsed')).toBe('0.000');
  // While the cloud clears the actual viewport stays attached; screenshot
  // before handoff if the software GPU has sufficient frame time.

@@ -1,5 +1,8 @@
-# Current handoff — v0.5.158
+# Current handoff — v0.5.159
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## R4 / L7 — remove duplicate optical veils and restore source-frame transition
+Producer confirms two distinct white flashes (before dive and during live descent), inaudible fades and static dark runway regression. Source inspection identifies OP descent veil reaching full white plus the separate live full-screen gradient/cloud stack. Remove both in sky-only live sortie; retain faint edge clouds, stable sky snapshot, existing trajectory and OP optics. Root captures actual Hub DOM/canvas presentation into isolated temporary cover; hold source during mount, dissolve into moving sortie on reveal. No new renderer. Outgoing music sources/gains retire independently of scene teardown on shared audio time (1.25s); Hub fade starts at sortie reveal. Browser regressions added; real iPhone visual/audio acceptance remains open.
 
 ## R3 / L6 — continuous audiovisual transitions
 Producer confirms reproducible Safari flash about .5s before screenshot during real-world dive; R2 browser reviews passed but physical defect remained. Snapshot final sky WebGL pixels synchronously into a stable 2D layer, keep transparent overlays mounted through descent, defer framebuffer reallocations until rendered landing, count deferred resizes. Remove routine preparing boxes; copy approved OP skip SVG and CSS, music decode no longer gates visual start. Fade source buses only when destination prepared, .55s fade with .6s swap window; battle result .7s fade, uninterrupted battle music across cinematic handoff. No camera/timing/master asset changes. Physical Safari review pending.

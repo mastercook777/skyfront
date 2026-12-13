@@ -1,5 +1,5 @@
 import {SceneScope} from './scene-scope';
-import {bounded,decodeAssetImage,releaseAssetImage} from './asset-network';
+import {captureHub} from './hub-transition';
 import {activateAudio,suspendAudio} from './runtime-audio';
 import {setRuntimeNavigation,transitionTo,revealScene,setRuntimePrefetch} from './scene-transit';
 declare const __SKYFRONT_VERSION__:string;
@@ -59,29 +59,30 @@ function hubWatchdog(owner:SceneScope){
   else if(state==='fallback'||forced){if(state!=='fallback')hub.dataset.ready='fallback';status.hidden=true;recovery.hidden=false;revealScene();}};
  const observer=new MutationObserver(()=>check());observer.observe(hub,{attributes:true,attributeFilter:['data-ready']});owner.own(()=>observer.disconnect());owner.later(()=>check(true),18000);check();
 }
-// A real guide plate covers the expensive mount, not a black document fade.
-function departureCover(){
- const cover=document.createElement('div');cover.id='runtime-departure';cover.setAttribute('role','status');
- const image=new Image();image.alt='';image.src=new URL('op/sortie/guide-painted.webp',base).href;
- cover.setAttribute('aria-label','Preparing sortie');cover.append(image);document.body.append(cover);
- const ready=bounded(decodeAssetImage(image),4000).then(()=>{cover.dataset.plate='ready';},()=>{releaseAssetImage(image);});
- let closed=false;let timer=0;
- const remove=()=>{if(closed)return;closed=true;clearTimeout(timer);observer.disconnect();cover.remove();releaseAssetImage(image);delete root.dataset.runtimeDeparture;};
- const observer=new MutationObserver(()=>{if(root.dataset.sceneTransit==='revealed'&&!closed){cover.dataset.state='revealed';if(!timer)timer=window.setTimeout(remove,350);}});
+// Keep the actual outgoing Hub visible through the mount, then dissolve it
+// only once the moving sortie has produced its first real frame.
+function departureCover(owner:SceneScope){
+ const cover=captureHub(owner,styles);if(!cover)return null;
+ document.body.append(cover);root.dataset.runtimeDepartureSource='hub-frame';
+ let closed=false,timer=0;
+ const remove=()=>{if(closed)return;closed=true;clearTimeout(timer);observer.disconnect();cover.remove();delete root.dataset.runtimeDeparture;};
+ const observer=new MutationObserver(()=>{if(root.dataset.sceneTransit==='revealed'&&!closed){cover.dataset.state='revealed';if(!timer)timer=window.setTimeout(remove,820);}});
  observer.observe(root,{attributes:true,attributeFilter:['data-scene-transit']});
- return {cover,ready,remove};
+ return {cover,remove};
 }
 async function navigate(route:URL){
  const scene=destination(route);if(!scene||busy)return;
  busy=true;delete root.dataset.runtimeError;
  let nodes:HTMLElement[]|null=null,swapped=false;
- const departure=root.dataset.runtimeDeparture==='waiting'&&scene==='battle'?departureCover():null;
+ const hubDeparture=root.dataset.runtimeDeparture==='waiting'&&scene==='battle';
+ let departure:ReturnType<typeof departureCover>=null;
  try{
   const p=await prepare(scene);nodes=await loadStyles(p);
-  if(departure)await departure.ready;
-  if(scope){scope.fadeDeparture();delete root.dataset.runtimeWaiting;if(departure)root.dataset.runtimeDeparture='cover';await new Promise<void>(resolve=>window.setTimeout(resolve,600));}
-  else delete root.dataset.runtimeWaiting;
+  if(scope&&hubDeparture){departure=departureCover(scope);if(departure)root.dataset.runtimeDeparture='cover';}
+  delete root.dataset.runtimeWaiting;
+  if(scope&&!departure){delete root.dataset.runtimeDeparture;scope.fadeDeparture();await new Promise<void>(resolve=>window.setTimeout(resolve,600));}
   root.dataset.sceneTransit='covered';swapped=true;
+  if(departure)scope?.fadeDeparture(true);
   scope?.dispose();scope=null;
   for(const el of styles)el.remove();styles=nodes;nodes=null;
   for(const attr of Array.from(root.attributes))if(attr.name.startsWith('data-sortie-')||attr.name==='style')root.removeAttribute(attr.name);
@@ -92,7 +93,7 @@ async function navigate(route:URL){
   if(scene==='hub')hubWatchdog(owner);
   else if(scene==='opening'||!route.searchParams.has('deploy'))revealScene();
   owner.later(revealScene,18000);
- }catch(e){delete root.dataset.runtimeWaiting;departure?.remove();if(nodes)for(const el of nodes)el.remove();if(swapped){scope?.dispose();scope=null;}recover(route,e);}
+ }catch(e){delete root.dataset.runtimeWaiting;departure?.remove();delete root.dataset.runtimeDeparture;if(nodes)for(const el of nodes)el.remove();if(swapped){scope?.dispose();scope=null;}recover(route,e);}
  finally{busy=false;}
 }
 setRuntimeNavigation(url=>void navigate(url));

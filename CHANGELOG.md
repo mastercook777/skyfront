@@ -1,3 +1,8 @@
+## v0.5.159 — R4 / L7 source-frame dissolve and music retirement
+- Remove both stacked full-screen white veils from live sortie only. Keep a single faint edge-cloud transition and the existing live camera/handoff. OP and review animations retain their original optics.
+- Capture the actual Hub presentation and last rendered canvases before disposal; dissolve into the first moving sortie frame rather than hold a dark runway placeholder.
+- Transfer outgoing music to the shared audio clock for a 1.25s gain ramp and scheduled stop; Hub departure begins at the visible sortie reveal. Add regression assertions for the source frame, scheduled audio tail, and low-alpha live cloud. Physical Safari acceptance pending.
+
 ## v0.5.158 — R3 / L6 continuous audiovisual transitions
 - Remove transient preparation boxes, use the approved OP skip treatment, stop gating sortie visuals on full music decode. Fade source audio at the ready-bound transition and fade battle music at results.
 - Snapshot final sky submission into a stable canvas before live descent, retain overlay layers through landing, defer framebuffer reallocations and record them. Physical Safari review pending.

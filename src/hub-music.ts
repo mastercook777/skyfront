@@ -1,4 +1,4 @@
-import {audioContext} from './runtime-audio';
+import {audioContext,retireMusic} from './runtime-audio';
 import {SceneScope} from './scene-scope';
 import {fetchHubMusic} from './asset-network';
 import {transitionTo} from './scene-transit';
@@ -69,7 +69,7 @@ export function installHubMusic(root:HTMLElement,button:HTMLButtonElement,scope=
   if(muted)setGain(0);else{unlock();setGain(HUB_MUSIC_GAIN);}
   sync();
  });
- const depart=()=>{leaving=true;setGain(0,.55);sync();};
+ const depart=(defer=false)=>{if(leaving)return;leaving=true;if(scope.runtime&&ctx&&source&&gain){retireMusic(ctx,[gain],[source],defer);source=null;gain=null;}else setGain(0,.55);sync();};
  scope.onDeparture(depart);
  root.addEventListener('click',e=>{
   if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;

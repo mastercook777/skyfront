@@ -5,9 +5,10 @@ test('single document keeps one audio context through title, Hub, sortie, and re
  let navigations=0;page.on('framenavigated',frame=>{if(frame===page.mainFrame())navigations++;});
  await page.addInitScript(()=>{
   const C=window.AudioContext;
-  const probe={contexts:0,token:Math.random().toString(36),gesture:false};
+  const probe={contexts:0,token:Math.random().toString(36),gesture:false,fadeStops:0};
   Object.defineProperty(window,'__runtimeProbe',{value:probe});
   const resume=C.prototype.resume;C.prototype.resume=function(){if(!probe.gesture)return Promise.reject(Error('activation required'));return resume.call(this);};
+  const stop=AudioBufferSourceNode.prototype.stop;AudioBufferSourceNode.prototype.stop=function(when=0){if(when-this.context.currentTime>.9)probe.fadeStops++;return stop.call(this,when);};
   window.AudioContext=new Proxy(C,{construct(target,args){probe.contexts++;return Reflect.construct(target,args);}});
   document.addEventListener('pointerup',()=>{probe.gesture=true;},{capture:true});
   document.addEventListener('click',()=>{probe.gesture=true;},{capture:true});
@@ -27,12 +28,15 @@ test('single document keeps one audio context through title, Hub, sortie, and re
  await page.locator('#hub-deck [data-slot="1"]').click();await page.locator('#hub-deck [data-reserve="tank"]').click();
  await page.locator('#hub-deck-done').click();
  await page.screenshot({path:'test-results/runtime-hub-'+info.project.name+'.png'});
+ const fadesBefore=await page.evaluate(()=> (window as any).__runtimeProbe.fadeStops);
  await page.locator('#sortie').click();
  await expect(html).toHaveAttribute('data-runtime-departure',/waiting|cover/);await expect(page.locator('#runtime-departure span')).toHaveCount(0);
  await expect(html).toHaveAttribute('data-runtime-scene','battle',{timeout:30000});
  await expect(page.locator('#game')).toHaveAttribute('data-session','match',{timeout:25000});
  await expect(page.locator('#game')).toHaveAttribute('data-sortie-phase','cinematic',{timeout:25000});
  await expect(page.locator('#game')).toHaveAttribute('data-sortie-audio','running',{timeout:15000});
+ await expect(html).toHaveAttribute('data-runtime-departure-source','hub-frame');
+ await expect.poll(()=>page.evaluate(()=> (window as any).__runtimeProbe.fadeStops)).toBeGreaterThan(fadesBefore);
  await expect(page.locator('#hangar')).toHaveCount(0);await expect(page.locator('.live-sortie-skip .skip-skin')).toHaveCount(1);await expect(page.locator('.live-sortie-note')).toHaveCount(0);
  expect(await page.locator('#cards [data-card]').evaluateAll(es=>es.map(e=>(e as HTMLElement).dataset.card))).toEqual(['infantry','tank','helicopter','rocket','repair']);
  await page.locator('.live-sortie-skip').click();

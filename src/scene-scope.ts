@@ -4,9 +4,12 @@ import {releaseAssetImage} from './asset-network';
 export class SceneScope{
  private closed=false;
  private cleanups:(()=>void)[]=[];
- private departure:(()=>void)[]=[];
- onDeparture(fn:()=>void){if(!this.closed)this.departure.push(fn);}
- fadeDeparture(){for(const fn of this.departure.splice(0))try{fn();}catch(e){console.warn('Scene departure audio',e);}}
+ private departure:((defer:boolean)=>void)[]=[];
+ private snapshots:(()=>void)[]=[];
+ onDeparture(fn:(defer:boolean)=>void){if(!this.closed)this.departure.push(fn);}
+ fadeDeparture(defer=false){for(const fn of this.departure.splice(0))try{fn(defer);}catch(e){console.warn('Scene departure audio',e);}}
+ onSnapshot(fn:()=>void){if(!this.closed)this.snapshots.push(fn);}
+ refreshSnapshot(){for(const fn of this.snapshots)try{fn();}catch(e){console.warn('Scene snapshot',e);}}
  private frames=new Set<number>();
  private timers=new Set<number>();
  constructor(readonly runtime=false){}

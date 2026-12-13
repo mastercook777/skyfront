@@ -100,7 +100,11 @@ export class SortieAnimatic{
  disposeSkyPreview(){if(this.skyOnly)this.dispose();}
  drawEntryCloud(c:CanvasRenderingContext2D,t:number,amount:number){
   c.clearRect(0,0,1280,720);if(amount<=.001)return;
-  c.save();const g=c.createLinearGradient(0,0,1280,720);g.addColorStop(0,'#dce8ee');g.addColorStop(.65,'#cedfe8');g.addColorStop(1,'#e7edf0');c.globalAlpha=amount*amount;c.fillStyle=g;c.fillRect(0,0,1280,720);
+  c.save();
+  // Live sortie already dissolves the last sky frame into the real world.
+  // Never stack the OP's full-white veil or a second full-screen gradient.
+  if(this.skyOnly){const age=t-.5;for(let i=0;i<2;i++){const x=i===0?-690-age*110:970+age*110,y=i===0?-150-age*60:380+age*60;c.globalAlpha=amount*.24;c.drawImage(this.flight.clouds[i].image as HTMLCanvasElement,x,y,850,400);}c.restore();return;}
+  const g=c.createLinearGradient(0,0,1280,720);g.addColorStop(0,'#dce8ee');g.addColorStop(.65,'#cedfe8');g.addColorStop(1,'#e7edf0');c.globalAlpha=amount*amount;c.fillStyle=g;c.fillRect(0,0,1280,720);
   for(let i=0;i<(this.skyOnly&&matchMedia('(pointer:coarse)').matches?3:5);i++){const age=t-.5,x=-340+i*364-age*(190+i*21),y=-135+(i*193%620)-age*(85+i*9);c.globalAlpha=amount*(.68+i%2*.13);c.drawImage(this.flight.clouds[i%3].image as HTMLCanvasElement,x,y,1030+i%3*160,490+i%2*155);}
   c.restore();
  }
@@ -203,7 +207,7 @@ export class SortieAnimatic{
   const polished=air&&polishedFlight(id),hidePlate=!air||polished;if(this.flightBack.hidden===polished)this.flightBack.hidden=!polished;if(this.plate.hidden!==hidePlate)this.plate.hidden=hidePlate;if(!hidePlate){if(this.plate.src!==this.sky.src)this.plate.src=this.sky.src;this.plate.style.transform='scale(1.08) translate('+(-1.8*Math.sin(t*.27))+'%, '+(id==='descent'?2*p:0)+'%)';}
   if(polished)this.flight.background(t,id,p);
   let salvo={missiles:0,trails:0,hits:0};let counts={carried:0,grounded:0,form:0,kills:0,heroX:0,heroZ:0,engaged:0,cleaveShards:0,cleaveSparks:0,cleaveFlash:0,throttle:0,entryWake:false};if(ground)counts=this.groundFrame(t,p,id);else salvo=this.airFrame(t,p,id);
-  if(id==='ascent'){this.ctx.clearRect(0,0,1280,720);if(q.veil>.001)this.flight.crossing(t,p,q.veil);}else this.cloudVeil(t,q.veil);if(polished)this.flight.foreground(t,id,p,1-ease(q.veil));if(ground)this.cleave.overlay(this.ctx,this.camera,t);if(id==='missiles')drawSalvoCutins(this.ctx,t,this.consoleArt,this.releaseReady,this.releasePressed);
+  if(this.skyOnly){this.ctx.clearRect(0,0,1280,720);}else if(id==='ascent'){this.ctx.clearRect(0,0,1280,720);if(q.veil>.001)this.flight.crossing(t,p,q.veil);}else this.cloudVeil(t,q.veil);if(polished)this.flight.foreground(t,id,p,this.skyOnly?1:1-ease(q.veil));if(ground)this.cleave.overlay(this.ctx,this.camera,t);if(id==='missiles')drawSalvoCutins(this.ctx,t,this.consoleArt,this.releaseReady,this.releasePressed);
   return {...q,...counts,...salvo,enemyCount:!ground&&(id==='ascent'||id==='missiles')?this.enemies.filter(e=>e.visible).length:0,salvoCamera:id==='missiles'?salvoCamera(t).phase:'none',locked:id==='missiles'?salvoCue(t).locked:0,cutinLeft:id==='missiles'?salvoCue(t).left:0,cutinRight:id==='missiles'?salvoCue(t).right:0,form:ground?counts.form:q.form,polished,panorama:ground?panoramaRoles.length:0,layer:ground?'battlefield':'painted-sky'};
  }
 }

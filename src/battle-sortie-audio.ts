@@ -1,4 +1,4 @@
-import {audioContext} from './runtime-audio';
+import {audioContext,retireMusic} from './runtime-audio';
 import {BATTLE_GO,BATTLE_END} from './battle-sortie-timeline';
 export const WARNING_VARIANTS=['a','b'] as const;
 export type WarningVariant=typeof WARNING_VARIANTS[number];
@@ -16,8 +16,9 @@ export class BattlePreviewAudio{
  private startTime=0;private position=0;private active=false;
  private ramp(param:AudioParam,to:number,seconds:number){const t=this.ctx!.currentTime;if(typeof param.cancelAndHoldAtTime==='function')param.cancelAndHoldAtTime(t);else{const held=param.value;param.cancelScheduledValues(t);param.setValueAtTime(held,t);}param.linearRampToValueAtTime(to,t+seconds);}
  fadeOut(seconds=.55){if(!this.ctx)return;for(const g of [this.warningGain,this.musicGain])if(g)this.ramp(g.gain,0,seconds);}
- fadeStop(seconds=.7){if(!this.ctx||!this.active)return;this.position=this.time;this.active=false;this.fadeOut(seconds);for(const n of this.nodes)try{n.stop(this.ctx.currentTime+seconds);}catch{/* already stopped */}}
- private context(){if(this.disposed)throw Error('Audio scene disposed');if(this.ctx)return this.ctx;const ctx=this.ctx=audioContext();this.warningGain=ctx.createGain();this.musicGain=ctx.createGain();this.warningGain.gain.value=this.warningLevel;this.musicGain.gain.value=this.musicLevel;this.warningGain.connect(ctx.destination);this.musicGain.connect(ctx.destination);return ctx;}
+ fadeStop(seconds=1.25){if(!this.ctx||!this.active)return;this.retire(seconds);}
+ retire(seconds=1.25){if(!this.ctx)return;this.position=this.time;this.active=false;const nodes=this.nodes,gains=[this.warningGain,this.musicGain].filter((g):g is GainNode=>g!==null);this.nodes=[];this.warningGain=null;this.musicGain=null;retireMusic(this.ctx,gains,nodes,false,seconds);}
+ private context(){if(this.disposed)throw Error('Audio scene disposed');const ctx=this.ctx??=audioContext();if(!this.warningGain){this.warningGain=ctx.createGain();this.warningGain.gain.value=this.warningLevel;this.warningGain.connect(ctx.destination);}if(!this.musicGain){this.musicGain=ctx.createGain();this.musicGain.gain.value=this.musicLevel;this.musicGain.connect(ctx.destination);}return ctx;}
  async decode(blob:Blob,validate:(d:number)=>boolean){const b=await this.context().decodeAudioData(await blob.arrayBuffer());if(!validate(b.duration))throw Error('Unexpected track duration');return b;}
  use(b:AudioBuffer|null){this.stop();this.track=b;}
  setAlarm(buffer:AudioBuffer|null){this.stop();this.alarm=buffer;}
