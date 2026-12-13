@@ -1,0 +1,81 @@
+name: Voice Lab - unified review verification
+on:
+  push:
+    branches: [voice-design-r04]
+    paths: ['.github/workflows/voice-lab-review-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify catalog, all source checksums and JavaScript
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('public/voice-lab')
+          c=json.loads((p/'catalog.json').read_text())
+          assert c['latest']=='R04'
+          seen=set()
+          for v in c['versions']:
+              d=p if v['id']=='R01' else p/v['id'].lower()
+              m=json.loads((d/'manifest.json').read_text())['sha256']
+              assert (p/v['archive']).exists()
+              for x in v['items']:
+                  assert x['text'] and x['seconds']>0 and x['wall']>0
+                  for f in x['files'].values():
+                      assert f not in seen
+                      seen.add(f)
+                      assert hashlib.sha256((p/f).read_bytes()).hexdigest()==m[pathlib.Path(f).name]
+          assert len(seen)==100
+          pathlib.Path('/tmp/voice-ui.js').write_text((p/'index.html').read_text().split('<script>')[1].split('</script>')[0])
+          print('PASS 100 exact audio assets, 50 unique renditions')
+          PY
+          node --check /tmp/voice-ui.js
+      - name: Browser review at mobile and desktop widths
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --directory public >/tmp/voice-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({headless:true});
+          for(const width of [390,1280]){
+            const page=await browser.newPage({viewport:{width,height:844}});
+            const errors=[];page.on('pageerror',e=>errors.push(e.message));
+            await page.goto('http://127.0.0.1:8765/voice-lab/');
+            await page.locator('#app').waitFor({state:'visible'});
+            assert.equal(await page.locator('#version').inputValue(),'R04');
+            await page.locator('#scene').selectOption('warning');
+            assert.equal(await page.locator('[data-clip]').count(),4);
+            await page.locator('[data-clip]').first().click();
+            await page.waitForFunction(()=>document.querySelector('audio').readyState>=2);
+            assert.match(await page.locator('audio').getAttribute('src'),/A-warning-neutral-clean.mp3$/);
+            await page.locator('[data-mode=radio]').click();
+            await page.locator('[data-clip]').last().click();
+            await page.waitForFunction(()=>document.querySelector('audio').readyState>=2);
+            assert.match(await page.locator('audio').getAttribute('src'),/B-warning-urgent-radio.mp3$/);
+            await page.locator('.pick').last().click();
+            await page.locator('#note').fill('test review');
+            await page.reload();
+            await page.locator('#app').waitFor({state:'visible'});
+            assert.equal(await page.locator('#note').inputValue(),'test review');
+            assert.match(await page.locator('#selection').innerText(),/B/);
+            await page.locator('#version').selectOption('R02');
+            await page.locator('#role').selectOption('pilot');
+            assert.equal(await page.locator('[data-clip]').count(),4);
+            await page.locator('#version').selectOption('R01');
+            assert.equal(await page.locator('[data-clip]').count(),3);
+            assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+            assert.deepEqual(errors,[]);
+            await page.close();
+          }
+          await browser.close();
+          console.log('PASS mobile/desktop, version/role/scene switching, audio loading, radio and persistent reviews');
+          JS
