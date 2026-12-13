@@ -2,7 +2,7 @@ name: Opening Lab review
 on:
   push:
     branches: [main]
-    paths: ['index.html','game.html','src/entry.ts','src/op*.ts','src/op.css','op.html','src/sortie*.ts','src/sortie.css','src/sortie-title.css','sortie.html','e2e/sortie.spec.ts','public/op/**','e2e/opening.spec.ts','.github/workflows/opening-review.yml']
+    paths: ['index.html','game.html','src/entry.ts','src/op*.ts','src/op.css','op.html','src/sortie*.ts','src/sortie.css','src/sortie-title.css','sortie.html','e2e/sortie.spec.ts','public/op/**','e2e/opening.spec.ts','e2e/title-webkit.spec.ts','playwright.title-webkit.config.ts','vite.config.ts','.github/workflows/opening-review.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,4 +25,22 @@ jobs:
         if: always()
         with:
           name: opening-review
+          path: test-results
+
+  webkit-title:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test --config=playwright.title-webkit.config.ts --workers=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: title-webkit-review
           path: test-results

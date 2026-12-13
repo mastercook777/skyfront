@@ -184,3 +184,5 @@ Producer accepts L3 appearance; reports flash and performance concern. Keep chor
 
 ## Title regression guard
 Producer reports incorrect Title composition (logo above cast, four stacked narrow actions) on 2026-12-13. Legacy base CSS duplicated title geometry and could override approved P3.19/P4.3 styles after Vite bundling. Remove obsolete rules; sortie-title.css is sole geometry authority. Build injects current release into Title and studio label (previous static v0.5.87 was not evidence of old build). Assert logo/cast positions, split final row, menu bounds and release label on production logical landscape and rotated portrait. No art, audio, timing, or Hub changes.
+
+Producer still reports wrong Title on Safari with correct release label after v0.5.150; Chromium layout passed 2/2, broader opening checks 10/12 (two pixel-repeat failures). Cache not confirmed. Embed title styles in release HTML, use explicitly positioned P4.3 action slots instead of auto placement, add dedicated WebKit static layout audit and online style-release marker check. Physical iPhone retest required. No changes to shots, art, soundtrack or Hub.

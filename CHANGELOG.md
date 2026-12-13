@@ -1,3 +1,6 @@
+## v0.5.151 — release-atomic Title layout / WebKit guard
+- Embed Title CSS in release HTML, replace implicit menu grid with fixed approved logical slots, validate on WebKit and verify online style release marker. Preserve locked art, music and Hub.
+
 ## v0.5.150 — restore locked Title composition
 - Remove conflicting legacy title geometry from base CSS, retain approved title stylesheet and inject live build version. Production portrait/landscape layout regression and online version-label check. Preserve OP and Hub.
 

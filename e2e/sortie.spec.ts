@@ -143,7 +143,7 @@ test('Title lock production layout and release label in logical landscape and ro
    const box=(id:string)=>{const el=e(id);return {x:el.offsetLeft,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight};};
    return {w:(stage as HTMLElement).clientWidth,h:(stage as HTMLElement).clientHeight,logo:box('title-logo'),pilot:box('title-pilot'),op:box('title-operator'),menu:box('title-menu'),start:box('title-start'),db:box('title-database'),replay:box('title-replay'),options:box('title-options'),display:getComputedStyle(e('title-menu')).display};
   });
-  expect(g.display).toBe('grid');expect(g.logo.x/g.w).toBeCloseTo(.49,1);expect(g.logo.y/g.h).toBeCloseTo(.40,1);
+  expect(g.display).toBe('block');expect(g.logo.x/g.w).toBeCloseTo(.49,1);expect(g.logo.y/g.h).toBeCloseTo(.40,1);
   expect(g.pilot.x/g.w).toBeCloseTo(-.05,1);expect(g.op.x/g.w).toBeCloseTo(.17,1);
   expect(g.menu.x/g.w).toBeCloseTo(.525,1);expect(g.menu.y/g.h).toBeCloseTo(.695,1);
   expect(g.logo.y+g.logo.h).toBeLessThanOrEqual(g.menu.y+2);

@@ -104,3 +104,19 @@ html[data-sortie-rotation="clockwise"] .title-panel-body{touch-action:none}
 #op-sound[data-sound="on"] .sound-off{display:none}
 #op-sound[data-sound="muted"],#op-sound[data-sound="blocked"]{color:#aabcc9}
 #op-sound:active,#op-sound:focus-visible{filter:brightness(1.35)}
+
+/* P4.3 locked logical coordinates. Explicit slots avoid auto placement. */
+#stage #animatic-title #title-logo{top:40%;left:49%;right:auto;width:46%;bottom:auto}
+#stage #animatic-title #title-pilot{left:-5%;right:auto;top:auto;bottom:0;width:39%;height:91%}
+#stage #animatic-title #title-operator{left:17%;right:auto;top:auto;bottom:0;width:35%;height:81%}
+#stage #animatic-title #title-menu{position:absolute;display:block;left:52.5%;right:auto;top:69.5%;bottom:4%;width:39%;height:auto;z-index:5}
+#stage #title-menu .title-action{position:absolute;box-sizing:border-box;left:0;right:auto;top:0;bottom:auto;width:100%;height:35.56%;margin:0}
+#stage #title-menu #title-database{top:39.33%;height:28.45%}
+#stage #title-menu #title-replay,#stage #title-menu #title-options{top:71.55%;height:28.45%;width:48.72%}
+#stage #title-menu #title-options{left:51.28%}
+@container(max-width:600px){
+ #stage #animatic-title #title-logo{top:39.5%}
+ #stage #animatic-title #title-pilot{width:40%;height:89%}
+ #stage #animatic-title #title-operator{height:80%}
+ #stage #animatic-title #title-menu{left:51.5%;width:41%;top:69%}
+}

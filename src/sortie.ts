@@ -1,6 +1,6 @@
 import {bounded,fetchOpeningAudio,decodeAssetImage} from './asset-network';
 import './hud-clite.css';
-import './sortie-title.css';
+// Title CSS is embedded in the release HTML by Vite.
 import {landscapeSurface,logicalDelta} from './immersive';
 import {TitleCast} from './sortie-title-cast';
 import {SortieAnimatic} from './sortie-animatic';
