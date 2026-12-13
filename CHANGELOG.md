@@ -1,3 +1,6 @@
+## v0.5.135 — Battle Sortie BS02 (2026-12-13)
+- Add Hub-to-dark-bay dissolve, sequential red power-up and original carrier warning on a single audio clock with exact R2 music at green clearance. Blend animated painted launch into live 3D flight under a cloud veil; retain OP and match behavior.
+
 ## v0.5.134 — P30 smooth optical motion and stronger floating UI
 - Preserve accepted hologram excursion; finer .05° steps, 30Hz moving optical pass and independent RAF with time-normalized tilt. Increase side-plane rotation, retain stable console/footer and unchanged bay/art.
 

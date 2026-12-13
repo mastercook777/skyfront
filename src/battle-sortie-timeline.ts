@@ -1,9 +1,10 @@
 // Independent battle preview timeline. The 147 BPM grid is provisional, not measured onset alignment.
 export const BATTLE_BPM=147;
 export const BATTLE_BEAT=60/BATTLE_BPM;
-export const BATTLE_GO=1.2;
+export const BATTLE_GO=2.4;
 export const BATTLE_SHOTS=[
- {at:0,id:'standby',name:'STANDBY'},
+ {at:0,id:'menu',name:'COMMAND HUB'},
+ {at:.72,id:'standby',name:'BATTLE ALERT'},
  {at:BATTLE_GO,id:'clearance',name:'LAUNCH AUTHORIZED'},
  {at:BATTLE_GO+BATTLE_BEAT,id:'throttle',name:'FULL THROTTLE'},
  {at:BATTLE_GO+2*BATTLE_BEAT,id:'launch',name:'CATAPULT'},
@@ -19,3 +20,18 @@ export function battleShot(time:number){
  return {shot,index:i,progress:(t-shot.at)/(end-shot.at)};
 }
 export const battleMusicTime=(t:number)=>Math.max(0,t-BATTLE_GO);
+
+const clamp=(v:number)=>Math.max(0,Math.min(1,v));
+const smooth=(v:number)=>{const x=clamp(v);return x*x*(3-2*x);};
+// Pure envelopes, independent of RAF and safe for arbitrary seek order.
+export function battleOptics(t:number){
+ const {shot,progress:p}=battleShot(t);
+ const pre=t<BATTLE_GO;
+ const red=pre?smooth((t-.78)/1.30):1;
+ const menu=1-smooth((t-.08)/.70);
+ // Finish the painted launch under the incoming real-time sky, not a frozen last frame.
+ const blend=shot.id==='flight'?smooth(p/.36):shot.id==='launch'?0:shot.id==='dive'||shot.id==='entry'?1:0;
+ const launch=shot.id==='launch'?.90*p:shot.id==='flight'?.90+.10*smooth(p/.36):0;
+ const cloud=shot.id==='flight'?.72*Math.sin(Math.PI*smooth(p/.46)):0;
+ return {red,menu,blend,launch,cloud,alarm:pre&&t>.18};
+}

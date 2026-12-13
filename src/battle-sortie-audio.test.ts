@@ -1,0 +1,2 @@
+import {describe,it,expect} from 'vitest';import {alertSample} from './battle-sortie-audio';import {BATTLE_GO} from './battle-sortie-timeline';
+describe('original battle warning',()=>{it('is bounded, audible before clearance and silent after it',()=>{expect(alertSample(0)).toBe(0);expect(alertSample(BATTLE_GO)).toBe(0);let peak=0;for(let t=0;t<BATTLE_GO;t+=.00013)peak=Math.max(peak,Math.abs(alertSample(t)));expect(peak).toBeGreaterThan(.1);expect(peak).toBeLessThan(.35);});});
