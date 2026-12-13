@@ -181,3 +181,6 @@ Keep timing, audio and actual map reveal. Add lateral flight curvature, tangent-
 
 ## L4 — frame-safe handoff
 Producer accepts L3 appearance; reports flash and performance concern. Keep choreography and early audio sync. Guarantee opaque sky/world frames before cloud reveal even after a stalled RAF, continue descent by visual delta (cap .25s). Do not skip landing to catch music clock. Reuse a single sky renderer, omit ground models/wingmen/enemies/salvo from live sky-only mode; never force context loss at handoff. Maintain stable framebuffer DPR, skip redundant resize. Browser metrics and real iPhone acceptance separate. No OP/Studio edits.
+
+## Title regression guard
+Producer reports incorrect Title composition (logo above cast, four stacked narrow actions) on 2026-12-13. Legacy base CSS duplicated title geometry and could override approved P3.19/P4.3 styles after Vite bundling. Remove obsolete rules; sortie-title.css is sole geometry authority. Build injects current release into Title and studio label (previous static v0.5.87 was not evidence of old build). Assert logo/cast positions, split final row, menu bounds and release label on production logical landscape and rotated portrait. No art, audio, timing, or Hub changes.

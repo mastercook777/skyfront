@@ -14,6 +14,7 @@ export default defineConfig({
  define:{__SKYFRONT_VERSION__:JSON.stringify(pkg.version),__SKYFRONT_ASSET_HASHES__:JSON.stringify(assetHashes)},
  plugins:[{
   name:'skyfront-version',
+  transformIndexHtml(html){return html.replaceAll('__SKYFRONT_BUILD_VERSION__',pkg.version);},
   configureServer(server){server.middlewares.use('/version.json',(_req,res)=>{res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');res.end(versionManifest);});},
   generateBundle(){this.emitFile({type:'asset',fileName:'version.json',source:versionManifest});}
  }]

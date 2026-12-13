@@ -1,3 +1,6 @@
+## v0.5.150 — restore locked Title composition
+- Remove conflicting legacy title geometry from base CSS, retain approved title stylesheet and inject live build version. Production portrait/landscape layout regression and online version-label check. Preserve OP and Hub.
+
 ## v0.5.149 — B2 contextual Army Loadout
 - Operation-only optical LOADOUT above SORTIE, enlarged C-Lite in-scene card editor with actual unit intelligence, custom preset/rival controls and explicit confirm/cancel. Preserve P33 closed layout, Hangar/Simulator and B1 direct sortie.
 
