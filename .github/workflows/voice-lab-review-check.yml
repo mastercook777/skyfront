@@ -1,7 +1,7 @@
 name: Voice Lab - unified review verification
 on:
   push:
-    branches: [voice-design-r04]
+    branches: [voice-review-r05-r06]
     paths: ['.github/workflows/voice-lab-review-check.yml']
 permissions:
   contents: read
@@ -20,7 +20,7 @@ jobs:
           import pathlib,json,hashlib
           p=pathlib.Path('public/voice-lab')
           c=json.loads((p/'catalog.json').read_text())
-          assert c['latest']=='R04'
+          assert c['latest']=='R06'
           seen=set()
           for v in c['versions']:
               d=p if v['id']=='R01' else p/v['id'].lower()
@@ -32,9 +32,10 @@ jobs:
                       assert f not in seen
                       seen.add(f)
                       assert hashlib.sha256((p/f).read_bytes()).hexdigest()==m[pathlib.Path(f).name]
-          assert len(seen)==100
+          assert len(seen)==126
+          assert not list(p.rglob('*.wav'))
           pathlib.Path('/tmp/voice-ui.js').write_text((p/'index.html').read_text().split('<script>')[1].split('</script>')[0])
-          print('PASS 100 exact audio assets, 50 unique renditions')
+          print('PASS 126 exact audio assets, 63 unique renditions, no public WAVs')
           PY
           node --check /tmp/voice-ui.js
       - name: Browser review at mobile and desktop widths
@@ -51,22 +52,29 @@ jobs:
             const errors=[];page.on('pageerror',e=>errors.push(e.message));
             await page.goto('http://127.0.0.1:8765/voice-lab/');
             await page.locator('#app').waitFor({state:'visible'});
-            assert.equal(await page.locator('#version').inputValue(),'R04');
+            assert.equal(await page.locator('#version').inputValue(),'R06');
+            assert.equal(await page.locator('#role').inputValue(),'pilot');
             await page.locator('#scene').selectOption('warning');
             assert.equal(await page.locator('[data-clip]').count(),4);
             await page.locator('[data-clip]').first().click();
             await page.waitForFunction(()=>document.querySelector('audio').readyState>=2);
-            assert.match(await page.locator('audio').getAttribute('src'),/A-warning-neutral-clean.mp3$/);
+            assert.match(await page.locator('audio').getAttribute('src'),/r06\/A-warning-neutral-clean.mp3$/);
             await page.locator('[data-mode=radio]').click();
             await page.locator('[data-clip]').last().click();
             await page.waitForFunction(()=>document.querySelector('audio').readyState>=2);
-            assert.match(await page.locator('audio').getAttribute('src'),/B-warning-urgent-radio.mp3$/);
+            assert.match(await page.locator('audio').getAttribute('src'),/r06\/B-warning-urgent-radio.mp3$/);
             await page.locator('.pick').last().click();
             await page.locator('#note').fill('test review');
             await page.reload();
             await page.locator('#app').waitFor({state:'visible'});
             assert.equal(await page.locator('#note').inputValue(),'test review');
             assert.match(await page.locator('#selection').innerText(),/B/);
+            await page.locator('#version').selectOption('R05');
+            await page.locator('#scene').selectOption('new-urgent');
+            assert.equal(await page.locator('[data-clip]').count(),2);
+            await page.goto('http://127.0.0.1:8765/voice-lab/?version=R05');
+            await page.locator('#app').waitFor({state:'visible'});
+            assert.equal(await page.locator('#version').inputValue(),'R05');
             await page.locator('#version').selectOption('R02');
             await page.locator('#role').selectOption('pilot');
             assert.equal(await page.locator('[data-clip]').count(),4);
