@@ -1,8 +1,8 @@
-# Current handoff — v0.5.140
+# Current handoff — v0.5.141
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
-## Battle Sortie — BS05
-Producer rejects BS04 length and lamp synchronization. Both CC0 candidates now use three shared cue onsets .78/1.65/2.52s, each advances one third of registered red fixtures over .38s. Green/BGM at 3.7s (11.05s total), post-green choreography unchanged. A preserves native-rate attack/release via sustained-section edit; B uses short natural warning and tail. Distinct versioned WAV paths avoid stale caches; build verifies audible calls, gaps and fade. Masters unchanged. A/B selection retained; CI/Pages and physical listening pending. Actual match handoff deferred.
+## Battle Sortie — BS06
+Producer accepts BS05 warning duration, rejects beat-synchronized picture pauses. Separate continuous lighting progress (.76–3.01s) and camera push (.20s through green clearance) from warning cue envelopes; fully lit hold does not freeze camera. Preserve BS05 A/B WAVs, .78/1.65/2.52s sound cues, 3.7s green/BGM, 11.05s total, post-green choreography and locked OP defaults. BS05 Pages passed; BS06 CI/Pages and physical visual review pending. Actual match handoff deferred.
 
 ## Network reliability — N4 JSD production integration
 N3 immutable JSD .cn/.com passed 16/16 live SHA-256/CORS browser checks (run 48995097199); native CNB Raw/API blocked, legacy JSD path 404. v0.5.121 enables verified JSD fallback in Pages, exact build hash, staggered alternate, projector recovery and live blocked-primary OP/audio/Hub/deck + corruption/static escape tests. Zero cost, Pages independent, no art/gameplay changes. v0.5.121 Pages verified, 388 unit passes/3 historical failures; Chromium live OP image/manifest/audio, corruption recovery and Hub room/plate passed before obsolete P21 projector assertion timed out (run 48995769831). v0.5.122 integrates projector recovery on P22 without visual changes, checks non-fallback registration. New CI and mainland physical device acceptance pending. Initial HTML/JS/CSS still GitHub-dependent. See modules/network.md.

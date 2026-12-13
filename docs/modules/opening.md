@@ -158,4 +158,8 @@ B master has an oversized RIFF/data length field; original hash is preserved and
 
 
 ## BS05 — compact synchronized warning
-Replace BS04 6.5s pre-roll with 3.7s; three calls at .78/1.65/2.52s advance registered red fixtures in thirds over .38s. Shared JSON controls audio build and visual cue times. A edit retains source .24–.91s attack/body and 1.45–2.04s release with .12s crossfade, scheduled .06s early to align audible onset. B retains 1.09s native warning/tail per call. Neither repitched. Distinct runtime paths, unchanged source hashes, gains, post-green choreography and BGM. 11.05s total. Build tests call RMS, separation and end fade; physical listening still required.
+Replace BS04 6.5s pre-roll with 3.7s; three calls at .78/1.65/2.52s; BS05's fixture-bank synchronization was rejected by producer. Shared JSON controls audio build and green boundary. A edit retains source .24–.91s attack/body and 1.45–2.04s release with .12s crossfade, scheduled .06s early to align audible onset. B retains 1.09s native warning/tail per call. Neither repitched. Distinct runtime paths, unchanged source hashes, gains, post-green choreography and BGM. 11.05s total. Build tests call RMS, separation and end fade; physical listening still required.
+
+
+## BS06 — continuous independent visuals
+Producer accepts compact warning duration but rejects stepped camera/lighting. Red fixtures use continuous independent progress .76–3.01s; camera has separate smooth push from .20s through green clearance, continuing during fully lit hold. No warning-triggered visual pulses or camera plateaus. OP renderGuide default retains exact previous behavior; only Battle Studio passes independent camera parameter. No audio edits, no timeline length or post-green beat changes. Regression tests enforce continuous progress and unchanged sound cue times.

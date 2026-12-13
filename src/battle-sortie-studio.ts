@@ -28,15 +28,15 @@ function show(time:number){
  const {shot,progress,index}=battleShot(time),id=shot.id,opt=battleOptics(time),live=id==='flight'||id==='dive'||id==='entry';
  const overlap=id==='flight'&&opt.blend<.999;
  stage.dataset.shot=id;stage.dataset.time=time.toFixed(3);stage.dataset.music=startedMusic?'playing':loaded?'ready':'silent';
- stage.dataset.alarm=String(audioClock&&playing&&warningBuffers.has(selectedWarning)&&opt.alarm);stage.dataset.warning=selectedWarning;stage.dataset.red=opt.red.toFixed(3);stage.dataset.blend=opt.blend.toFixed(3);
+ stage.dataset.alarm=String(audioClock&&playing&&warningBuffers.has(selectedWarning)&&opt.alarm);stage.dataset.warning=selectedWarning;stage.dataset.red=opt.red.toFixed(3);stage.dataset.guideCamera=opt.guideCamera.toFixed(5);stage.dataset.blend=opt.blend.toFixed(3);
  paint.hidden=live&&!overlap;paint.style.opacity=overlap?String(1-opt.blend):'1';
  air.hidden=!live;veil.hidden=!live;if(!live){back.hidden=true;plate.hidden=true;}
  blendCanvas.hidden=opt.cloud<=.001;
  if(id==='menu'||id==='standby'){
-  renderGuide(ctx,guide,opt.red,false);
+  renderGuide(ctx,guide,opt.red,false,opt.guideCamera);
   if(opt.red<.2){ctx.fillStyle='rgba(3,9,16,'+(.19*(1-opt.red/.2))+')';ctx.fillRect(0,0,1280,720);}
   if(opt.menu>.001)renderHubExit(ctx,hubBay,hubRoom,hubOperator,opt.menu);
- }else if(id==='clearance')renderGuide(ctx,guide,1,true);
+ }else if(id==='clearance')renderGuide(ctx,guide,1,true,opt.guideCamera);
  else if(id==='throttle')renderThrottle(ctx,guide,cockpit,consoleArt,grip,progress,true);
  else if(id==='launch')renderLayeredLaunch(ctx,plane,sky,tunnel,opt.launch,time,compact);
  else if(id==='flight'){

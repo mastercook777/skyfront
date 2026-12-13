@@ -20,10 +20,19 @@ describe('BS02 optical continuity',()=>{
  });
 });
 
-describe('BS05 three synchronized power banks',()=>{
- it('advances one third of the red sequence per shared warning cue',()=>{
-  expect(battleOptics(WARNING_BEATS[0]-.001).red).toBe(0);
-  WARNING_BEATS.forEach((at,i)=>{expect(battleOptics(at+.4).red).toBeCloseTo((i+1)/3);});
+describe('BS06 independent camera and lighting',()=>{
+ it('lights continuously across warning calls and intervals',()=>{
+  expect(battleOptics(.76).red).toBe(0);
+  for(let i=0;i<224;i++){const at=.76+i*.01;expect(battleOptics(at+.01).red).toBeGreaterThan(battleOptics(at).red);}
+  expect(battleOptics(3.02).red).toBe(1);
   expect(battleOptics(BATTLE_GO-.2).red).toBe(1);
+ });
+ it('moves the camera continuously even after lamps are fully lit and through clearance',()=>{
+  for(let i=0;i<380;i++){const at=.2+i*.01;expect(battleOptics(at+.01).guideCamera).toBeGreaterThan(battleOptics(at).guideCamera);}
+  expect(battleOptics(BATTLE_GO+.0001).guideCamera-battleOptics(BATTLE_GO-.0001).guideCamera).toBeLessThan(.001);
+  expect(battleOptics(BATTLE_GO+BATTLE_BEAT).guideCamera).toBe(1);
+ });
+ it('retains approved audio timing and match preview duration',()=>{
+  expect(WARNING_BEATS).toEqual([.78,1.65,2.52]);expect(BATTLE_GO).toBe(3.7);expect(BATTLE_END).toBeCloseTo(11.0469388);
  });
 });

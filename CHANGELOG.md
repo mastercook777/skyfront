@@ -1,3 +1,6 @@
+## v0.5.141 — BS06 continuous launch preparation (2026-12-13)
+- Decouple red lamp power-up and camera push from the three warning pulses. Preserve BS05 warning audio and green/BGM timing; no formal OP changes.
+
 ## v0.5.140 — BS05 compact synchronized warning (2026-12-13)
 - Shorten pre-roll from 6.5 to 3.7s; three audible calls advance three red fixture banks at shared cue times. Native-pitch source edits, unchanged green/music relationship and OP.
 

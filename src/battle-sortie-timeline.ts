@@ -29,12 +29,14 @@ const smooth=(v:number)=>{const x=clamp(v);return x*x*(3-2*x);};
 export function battleOptics(t:number){
  const {shot,progress:p}=battleShot(t);
  const pre=t<BATTLE_GO;
- // Each audible call advances the existing registered fixture sequence by one bank.
- const red=pre?WARNING_BEATS.reduce((sum,at)=>sum+smooth((t-at)/.38)/WARNING_BEATS.length,0):1;
+ // Lighting follows its own continuous power-up, independent of warning calls.
+ const red=pre?clamp((t-.76)/2.25):1;
+ // Camera travels continuously through clearance; no plateaus at lamp or audio cues.
+ const guideCamera=clamp((t-.20)/(BATTLE_GO+BATTLE_BEAT-.20));
  const menu=1-smooth((t-.08)/.70);
  // Finish the painted launch under the incoming real-time sky, not a frozen last frame.
  const blend=shot.id==='flight'?smooth(p/.36):shot.id==='launch'?0:shot.id==='dive'||shot.id==='entry'?1:0;
  const launch=shot.id==='launch'?.90*p:shot.id==='flight'?.90+.10*smooth(p/.36):0;
  const cloud=shot.id==='flight'?.72*Math.sin(Math.PI*smooth(p/.46)):0;
- return {red,menu,blend,launch,cloud,alarm:pre&&t>=WARNING_BEATS[0]-.06};
+ return {red,guideCamera,menu,blend,launch,cloud,alarm:pre&&t>=WARNING_BEATS[0]-.06};
 }

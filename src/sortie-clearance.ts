@@ -41,7 +41,7 @@ function light(c:CanvasRenderingContext2D,points:readonly Point[],level:number,d
  c.restore();
  c.save();c.globalAlpha=level;polygon(c,points);const g=c.createLinearGradient(x-12*depth,y-24*depth,x+14*depth,y+24*depth);g.addColorStop(0,green?'#a1ffd2':'#ffad78');g.addColorStop(.29,green?'#38f28b':'#ff6243');g.addColorStop(.55,green?'#e4fff0':'#fff0c6');g.addColorStop(1,green?'#1fe477':'#f54628');c.fillStyle=g;c.fill();c.restore();
 }
-export function renderGuide(c:CanvasRenderingContext2D,img:HTMLImageElement,p:number,green=false){const pose=guidePose(p);reset(c);c.save();c.translate(640,452);c.scale(pose.zoom,pose.zoom);c.translate(-640,-452);cover(c,img,0,0,W,H);c.fillStyle=`rgba(1,5,13,${pose.ambient})`;c.fillRect(0,0,W,H);
+export function renderGuide(c:CanvasRenderingContext2D,img:HTMLImageElement,p:number,green=false,cameraProgress=p){const pose=guidePose(p);pose.zoom=guidePose(cameraProgress).zoom;reset(c);c.save();c.translate(640,452);c.scale(pose.zoom,pose.zoom);c.translate(-640,-452);cover(c,img,0,0,W,H);c.fillStyle=`rgba(1,5,13,${pose.ambient})`;c.fillRect(0,0,W,H);
  for(let i=FIXTURES.length-1;i>=0;i--){const f=FIXTURES[i],level=pose.levels[i];light(c,f.left,level,f.depth,-1,green);light(c,f.right,level,f.depth,1,green);}
  c.save();c.globalCompositeOperation='screen';radial(c,640,451,115,90,[[0,`rgba(173,212,255,${.10+.16*ease(p)})`],[1,'rgba(65,120,180,0)']]);c.restore();c.restore();vignette(c,.38);return pose;}
 // Helmet close-up: lock the moving reflection to the painted visor, in image coordinates.
