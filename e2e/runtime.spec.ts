@@ -28,6 +28,7 @@ test('single document keeps one audio context through title, Hub, sortie, and re
  await page.locator('#hub-deck-done').click();
  await page.screenshot({path:'test-results/runtime-hub-'+info.project.name+'.png'});
  await page.locator('#sortie').click();
+ await expect(html).toHaveAttribute('data-runtime-departure',/waiting|cover/);
  await expect(html).toHaveAttribute('data-runtime-scene','battle',{timeout:30000});
  await expect(page.locator('#game')).toHaveAttribute('data-session','match',{timeout:25000});
  await expect(page.locator('#game')).toHaveAttribute('data-sortie-phase','cinematic',{timeout:25000});
@@ -37,7 +38,13 @@ test('single document keeps one audio context through title, Hub, sortie, and re
  await page.locator('.live-sortie-skip').click();
  await expect(page.locator('#game')).toHaveAttribute('data-sortie-phase','playing',{timeout:25000});
  await page.screenshot({path:'test-results/runtime-battle-'+info.project.name+'.png'});
- await page.locator('#lab').click();await page.locator('#returnTitle').click();
+ await page.locator('#lab').click();await expect(page.locator('#panelTitle')).toHaveText('Mission paused');
+ await expect(page.locator('#game')).toHaveAttribute('data-mission-paused','true');
+ await expect(page.locator('#lab-overlays')).toBeHidden();await expect(page.locator('#reset')).toBeHidden();
+ await page.locator('#missionResume').click();await expect(page.locator('#game')).toHaveAttribute('data-mission-paused','false');
+ await page.locator('#lab').click();await page.locator('#returnTitle').click();await expect(page.locator('#missionConfirm')).toBeVisible();
+ await page.locator('#missionStay').click();await expect(page.locator('#missionConfirm')).toBeHidden();
+ await page.locator('#returnTitle').click();await page.locator('#missionLeave').click();
  await expect(html).toHaveAttribute('data-runtime-scene','hub',{timeout:30000});
  await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true',{timeout:30000});
  await expect(page.locator('#hangar')).toHaveAttribute('data-hub-music','playing',{timeout:30000});

@@ -3,7 +3,7 @@ import {revealScene} from './scene-transit';
 import {BattlePreviewAudio,warningDurationValid} from './battle-sortie-audio';
 import {BATTLE_GO,battleShot,battleOptics} from './battle-sortie-timeline';
 import {EntryFrameClock} from './live-entry-clock';
-import {LIVE_REVEAL,LIVE_END,entryCloudOpacity} from './live-entry-pose';
+import {LIVE_REVEAL,LIVE_END,entryCloudOpacity,entrySkyOpacity} from './live-entry-pose';
 import {renderHubExit,renderLaunchVeil} from './battle-sortie-optics';
 import {renderGuide,renderThrottle} from './sortie-clearance';
 import {prepareLaunch,renderLayeredLaunch} from './sortie-launch';
@@ -15,6 +15,7 @@ const img=(path:string)=>{const i=new Image();i.src=base+path;return i;};
 export class LiveSortie{
  readonly root=document.createElement('section');
  private readonly stage=document.createElement('div');
+ private readonly skyGroup=document.createElement('div');
  private readonly plate=document.createElement('img');
  private readonly back=this.canvas();private air=this.canvas();private readonly veil=this.canvas();private readonly paint=this.canvas();private readonly cloud=this.canvas();
  private readonly skip=document.createElement('button');private readonly note=document.createElement('div');private disposed=false;private fromHub=false;private soundEnabled=true;private musicPending=false;private gestureResume=false;private lateMusicOffset=BATTLE_GO;
@@ -28,7 +29,7 @@ export class LiveSortie{
  constructor(private game:HTMLElement){
   this.root.id='live-sortie';this.root.hidden=true;this.root.setAttribute('aria-label','Battle sortie');this.stage.className='live-sortie-stage';
   this.air.addEventListener('webglcontextlost',e=>{e.preventDefault();this.game.dataset.sortieSkyContextLost='true';if(this.active&&this.time<LIVE_REVEAL)this.skipRequested=true;});
-  this.plate.alt='';this.plate.hidden=true;this.stage.append(this.plate,this.back,this.air,this.veil,this.paint,this.cloud);
+  this.plate.alt='';this.plate.hidden=true;this.skyGroup.className='live-sortie-sky';this.skyGroup.hidden=true;this.skyGroup.append(this.plate,this.back,this.air,this.veil);this.stage.append(this.skyGroup,this.paint,this.cloud);
   this.note.className='live-sortie-note';this.skip.type='button';this.skip.className='live-sortie-skip';this.skip.textContent='SKIP ›';this.skip.onclick=()=>{this.skipRequested=true;};
   this.root.append(this.stage,this.note,this.skip);game.append(this.root);
  }
@@ -48,7 +49,7 @@ export class LiveSortie{
  setMix(enabled:boolean,volume:number){this.soundEnabled=enabled;this.audio.setMix(enabled?volume:0,enabled?volume*.48:0);if(enabled)this.resumeOnGesture();}
  begin(fromHub=false){
   this.cancel();this.fromHub=fromHub;this.active=true;this.musicPending=true;this.root.hidden=false;this.game.dataset.sortieActive='true';this.game.dataset.sortiePhase='loading';this.game.style.setProperty('--sortie-hud','0');
-  for(const e of [this.paint,this.air,this.back,this.plate,this.veil,this.cloud])e.hidden=true;
+  for(const e of [this.paint,this.air,this.back,this.plate,this.veil,this.cloud,this.skyGroup])e.hidden=true;this.skyGroup.style.opacity='1';
   this.note.textContent='PREPARING SORTIE';this.skipRequested=false;this.waiting=performance.now();this.wall=this.waiting;this.time=0;this.rawTime=0;this.visualClock.reset();this.skip.focus({preventScroll:true});const g=++this.generation;
   // Resume from the trusted confirmation gesture before awaiting assets.
   const unlocked=this.soundEnabled?bounded(this.audio.resume(),900).then(()=>true).catch(()=>false):Promise.resolve(false);
@@ -102,12 +103,12 @@ export class LiveSortie{
  }
  render(t:number){
   this.game.dataset.sortiePhase=t<LIVE_REVEAL?'cinematic':'live-entry';
-  if(t<LIVE_REVEAL)this.renderEarly(t);else for(const e of [this.paint,this.air,this.back,this.plate,this.veil])e.hidden=true;
-  if(t>=LIVE_REVEAL-.54){const opacity=entryCloudOpacity(t);this.stage.style.backgroundColor=opacity>.999?'#dce8ee':'';this.cloud.hidden=opacity<.001;this.cloud.style.opacity='1';if(opacity>.001)this.animatic?.drawEntryCloud(this.cloud.getContext('2d')!,t-LIVE_REVEAL+.54,opacity);}
+  if(t<LIVE_REVEAL)this.renderEarly(t);else{this.paint.hidden=true;const sky=entrySkyOpacity(t);this.skyGroup.style.opacity=String(sky);this.skyGroup.hidden=sky<=0;}
+  if(t>=LIVE_REVEAL-.54){const opacity=entryCloudOpacity(t)*.82;this.cloud.hidden=opacity<.001;this.cloud.style.opacity='1';if(opacity>.001)this.animatic?.drawEntryCloud(this.cloud.getContext('2d')!,t-LIVE_REVEAL+.54,opacity);}
  }
  private renderEarly(time:number){
   const a=this.assets;if(!a)return;const {shot,progress}=battleShot(time),id=shot.id,opt=battleOptics(time),live=id==='flight'||id==='dive',overlap=id==='flight'&&opt.blend<.999,c=this.paint.getContext('2d')!;
-  this.cloud.hidden=opt.cloud<=.001;this.cloud.style.opacity='1';this.paint.hidden=live&&!overlap;this.paint.style.opacity=overlap?String(1-opt.blend):'1';this.air.hidden=!live;this.veil.hidden=!live;if(!live){this.back.hidden=true;this.plate.hidden=true;}
+  this.skyGroup.hidden=!live;this.skyGroup.style.opacity='1';this.cloud.hidden=opt.cloud<=.001;this.cloud.style.opacity='1';this.paint.hidden=live&&!overlap;this.paint.style.opacity=overlap?String(1-opt.blend):'1';this.air.hidden=!live;this.veil.hidden=!live;if(!live){this.back.hidden=true;this.plate.hidden=true;}
   if(id==='menu'||id==='standby'){renderGuide(c,a.guide,opt.red,false,opt.guideCamera);if(opt.red<.2){c.fillStyle='rgba(3,9,16,'+(.19*(1-opt.red/.2))+')';c.fillRect(0,0,1280,720);}if(opt.menu>.001&&!this.fromHub)renderHubExit(c,a.hubBay,a.hubRoom,a.operator,opt.menu);}
   else if(id==='clearance')renderGuide(c,a.guide,1,true,opt.guideCamera);
   else if(id==='throttle')renderThrottle(c,a.guide,a.cockpit,a.consoleArt,a.grip,progress,true);
@@ -124,7 +125,7 @@ export class LiveSortie{
   this.releaseVisuals();this.active=false;this.root.hidden=true;revealScene();delete this.game.dataset.sortieActive;this.game.dataset.sortiePhase='playing';this.game.style.removeProperty('--sortie-hud');this.generation++;
  }
  private releaseVisuals(){this.stage.style.backgroundColor='';// Retain the single sky renderer across rematches. No context loss, canvas resize or GPU teardown at handoff.
-  for(const e of [this.paint,this.air,this.back,this.plate,this.veil,this.cloud])e.hidden=true;this.playing=false;this.clock=false;}
+  for(const e of [this.paint,this.air,this.back,this.plate,this.veil,this.cloud,this.skyGroup])e.hidden=true;this.skyGroup.style.opacity='1';this.playing=false;this.clock=false;}
  cancel(){this.generation++;this.audio.stop();this.music=false;this.musicPending=false;if(this.active)this.releaseVisuals();this.active=false;this.root.hidden=true;delete this.game.dataset.sortieActive;delete this.game.dataset.sortiePhase;this.game.style.removeProperty('--sortie-hud');}
  dispose(){this.disposed=true;this.cancel();this.animatic?.dispose();this.animatic=null;for(const i of Object.values(this.assets??{}))releaseAssetImage(i);this.assets=null;this.trackBuffer=null;this.alarmBuffer=null;this.audio.dispose();}
  visibility(visible:boolean){if(this.active)this.wall=performance.now();void this.audio.visibility(visible);}

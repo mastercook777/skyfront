@@ -181,3 +181,22 @@
 #game.touch-layout.practice .actions #practiceSalvo .mobileBadge:empty{display:none}
 #game.desktop-layout.practice .actions button{background:linear-gradient(120deg,#283541,#141d26)!important;border-color:#95a3b0!important;color:#edf1f4}
 @container game-surface (max-width:540px){#game.touch-layout.practice #practiceHud.cl-panel{width:156px;max-width:156px;grid-template-columns:39px minmax(0,1fr)}#game.touch-layout #practiceMode{font-size:12px}#game.touch-layout #practiceHud .practiceKicker{font-size:7px}}
+
+/* Formal mission controls are separate from the standalone developer Lab. */
+#missionBackdrop[hidden],#missionResume[hidden],#missionConfirm[hidden]{display:none!important}
+#game[data-production-match=true] #topTools :is(#startBattle,#reset,#overview){display:none!important}
+#game[data-production-match=true] #lab .hudIcon,#game[data-production-match=true] #lab .legacyGlyph{display:none!important}
+#game[data-production-match=true] #lab::before{content:"";display:inline-block;width:13px;height:16px;border-left:4px solid #d4e5f1;border-right:4px solid #d4e5f1;box-sizing:border-box;margin:0 4px}
+#game[data-production-match=true] #missionBackdrop{position:absolute;inset:0;z-index:79;background:#09131e8c;pointer-events:auto;touch-action:none}
+#app #game[data-production-match=true] #panel{position:absolute;z-index:80;left:50%;right:auto;top:50%;transform:translate(-50%,-50%);width:min(390px,calc(100% - 28px));max-height:calc(100% - 24px);padding:14px;overflow:auto;border:1px solid #91a6b5;background:linear-gradient(155deg,#263c4b,#15212c 70%);box-shadow:inset 0 2px #a9c0d366,0 15px 40px #050c18b0}
+#game[data-production-match=true] #panel .panelHead small,#game[data-production-match=true] #panel .labMode,#game[data-production-match=true] #panel .labQuick h3,#game[data-production-match=true] #panel .labQuick .labButtons,#game[data-production-match=true] #panel #notice,#game[data-production-match=true] #panel a[href="./hud.html"],#game[data-production-match=true] #panel #lab-overlays{display:none!important}
+#game[data-production-match=true] #panel .panelHead h2{letter-spacing:.07em;text-transform:uppercase}
+#app #game[data-production-match=true] #missionResume{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:10px 14px;margin:10px 0 4px;background:linear-gradient(100deg,#2f6177,#214051);border:1px solid #a0d0e4;font-weight:800;letter-spacing:.07em}
+#app #game[data-production-match=true] #returnTitle{display:block!important;margin:6px 0 10px!important;padding:10px 13px;min-height:40px;color:#e8c0af!important;border:1px solid #a07d71;background:#3b3030;text-decoration:none;font-size:12px}
+#game[data-production-match=true] #missionConfirm{margin:8px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#game[data-production-match=true] #missionConfirm p{grid-column:1/-1;margin:0 0 4px}
+#app #game[data-production-match=true] #missionLeave{background:#6b4140;border-color:#c88a79}
+#game[data-production-match=true] #panel .labQuick{margin:0;padding:0;border:0;background:none}
+#game[data-production-match=true] #panel .labGroupBody{padding:10px}
+@container game-surface (max-height:330px){#app #game[data-production-match=true] #panel{padding:8px;max-height:calc(100% - 16px)}}
+

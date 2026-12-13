@@ -9,3 +9,5 @@
 #game[data-sortie-active=true]>:not(#viewport):not(#live-sortie){opacity:var(--sortie-hud,0)!important;pointer-events:none!important}
 #game[data-sortie-active=true]>:not(#viewport):not(#live-sortie) *{pointer-events:none!important}
 
+
+.live-sortie-sky{position:absolute;inset:0;pointer-events:none;isolation:isolate}

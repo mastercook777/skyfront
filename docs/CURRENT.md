@@ -1,5 +1,8 @@
-# Current handoff — v0.5.156
+# Current handoff — v0.5.157
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## R2 / L5 — mission flow
+Producer reports black Hub→sortie delay and reproducible dive flash, requests right-upper menu replacement. Root holds Hub while destination HTML/styles prepare, uses verified approved guide plate over scene swap, reveals on real frame; fallback recovery remains. Keep final sky submission under continuous partial cloud blend into live world; no solid color threshold. Production match uses actual paused simulation/input, resume/settings/confirmed withdrawal; standalone Lab unaffected. CI and physical iPhone validation pending; no balance, audio master or locked visual changes.
 
 ## R1 — persistent single-document runtime
 Producer approves architectural integration. Root mounts Opening/Title, Hub, live sortie/battle/simulator in one document and one AudioContext; scene scopes own RAF, listeners, observers, renderer disposal and object URLs; 24MiB verified compressed asset memory and existing CacheStorage. Release-matched lazy presentation/styles; no hidden renderer. Results return to Hub or Operation Loadout; standalone review/escape routes retained. Validate branch runtime-review before main; physical iPhone/audio/long-session memory review required. See modules/runtime.md.

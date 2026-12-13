@@ -1,3 +1,7 @@
+## v0.5.157 — R2 / L5 mission flow
+- Retain the visible Hub until sortie presentation is ready, crossfade via the approved launch guide, and retain the sky frame during the real-world dive blend without a solid-color flash.
+- Production battle has a C-Lite pause menu, frozen simulation and input, resume, settings and confirmed withdrawal to Hub. Standalone LAB remains unchanged. Added optical and runtime regressions; device review pending.
+
 ## v0.5.156 — R1 single-document game runtime
 - Mount Opening/Title, Command Hub, live sortie and battle/simulator in one persistent document. Shared Web Audio context and bounded verified asset memory; lazy scene code and release-matched styles, explicit teardown of prior renderers/events/observers. Return to Hub or Army Loadout from results. Preserve standalone production review and lab routes as fallbacks.
 

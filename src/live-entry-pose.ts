@@ -16,6 +16,8 @@ export function gameplayView(x:number,z:number,half:number,aspect:number,perspec
 }
 // Wide oblique tracking shot, then exact native camera convergence.
 export function entryCloudOpacity(t:number){return t<LIVE_REVEAL?smooth((t-(LIVE_REVEAL-.54))/.54):1-smooth((t-LIVE_REVEAL)/1.05);}
+// Keep the last submitted sky frame visible until the real battlefield is already underneath it.
+export function entrySkyOpacity(t:number){return 1-smooth((t-LIVE_REVEAL)/.55);}
 export function entryFlightPose(t:number,spawn:Pilot,altitude:number){
  const duration=LIVE_END-LIVE_REVEAL,p=clamp((t-LIVE_REVEAL)/duration),r=1-p;
  if(p===1)return {p,x:spawn.x,y:altitude,z:spawn.z,heading:spawn.heading,pitch:0,bank:0,speed:0};
