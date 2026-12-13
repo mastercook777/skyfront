@@ -1,3 +1,6 @@
+## v0.5.130 — Battle R2 soundtrack intake (2026-12-13)
+- Bundle the exact producer-supplied Break Through R2 Take 1 MP3 for Battle Sortie Studio, with independent official cache and local fallback; verify deployed soundtrack byte-for-byte. No changes to opening music, choreography or live match.
+
 ## v0.5.129 — Battle Sortie Studio BS01 (2026-12-13)
 - Unified cinematic review navigation; isolated 8.55s battle sortie preview, reused OP guide/throttle/launch/flight/battlefield assets, optional green lights and solo camera, independent local BGM import and timeline.
 - Production opening/game unchanged; music binary intake and real match transition pending.

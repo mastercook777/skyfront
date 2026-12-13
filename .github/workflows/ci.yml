@@ -86,6 +86,10 @@ jobs:
                 battleasset="$(printf '%s' "$battle" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
                 if [ -z "$battleasset" ] || ! curl -fsSL --max-time 15 "${base}${battleasset#./}" -o /dev/null || ! printf '%s' "$battle" | grep -q 'id="battle-cues"'; then sleep 3; continue; fi
                 if ! printf '%s' "$sortie" | grep -q 'href="./battle-sortie.html"'; then sleep 3; continue; fi
+                curl -fsSL --max-time 30 -H 'Cache-Control: no-cache' "${base}op/audio/break-through-r2-take1.mp3?_=$nonce" -o /tmp/skyfront-battle-r2.mp3
+                cmp "public/op/audio/break-through-r2-take1.mp3" /tmp/skyfront-battle-r2.mp3
+                echo "0881c7d5d84c53de944177b41010803b33ffd949505394f6ba50987ae56636ab  /tmp/skyfront-battle-r2.mp3" | sha256sum -c -
+                echo "SKYFRONT_BATTLE_R2_AUDIO_ONLINE_VERIFIED"
                 echo "SKYFRONT_BATTLE_SORTIE_STUDIO_ONLINE_VERIFIED"
                 echo "SKYFRONT_HANGAR_ONLINE_VERIFIED"
                 echo "SKYFRONT_HUD_STUDIO_ONLINE_VERIFIED"
