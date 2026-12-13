@@ -1,0 +1,942 @@
+{
+  "schema": 1,
+  "latest": "R04",
+  "versions": [
+    {
+      "id": "R01",
+      "label": "Kokoro · 声线初选",
+      "run": 49086650732,
+      "archive": "r01.html",
+      "report": "report.json",
+      "items": [
+        {
+          "id": "A-af_sarah-launch",
+          "role": "operator",
+          "voice": "af_sarah",
+          "voiceLabel": "sarah",
+          "scene": "launch",
+          "sceneLabel": "出击许可",
+          "style": "default",
+          "text": "Vanguard, all systems are green. You're cleared for launch. Good luck out there, pilot.",
+          "direction": "",
+          "identity": "",
+          "seconds": 5.75,
+          "wall": 2.21,
+          "files": {
+            "clean": "A-af_sarah-launch-clean.mp3",
+            "radio": "A-af_sarah-launch-radio.mp3"
+          }
+        },
+        {
+          "id": "A-af_sarah-alert",
+          "role": "operator",
+          "voice": "af_sarah",
+          "voiceLabel": "sarah",
+          "scene": "alert",
+          "sceneLabel": "战况警报",
+          "style": "default",
+          "text": "Enemy forces are approaching the central outpost. Reinforcements are inbound.",
+          "direction": "",
+          "identity": "",
+          "seconds": 5.85,
+          "wall": 1.95,
+          "files": {
+            "clean": "A-af_sarah-alert-clean.mp3",
+            "radio": "A-af_sarah-alert-radio.mp3"
+          }
+        },
+        {
+          "id": "B-af_heart-launch",
+          "role": "operator",
+          "voice": "af_heart",
+          "voiceLabel": "heart",
+          "scene": "launch",
+          "sceneLabel": "出击许可",
+          "style": "default",
+          "text": "Vanguard, all systems are green. You're cleared for launch. Good luck out there, pilot.",
+          "direction": "",
+          "identity": "",
+          "seconds": 5.33,
+          "wall": 1.84,
+          "files": {
+            "clean": "B-af_heart-launch-clean.mp3",
+            "radio": "B-af_heart-launch-radio.mp3"
+          }
+        },
+        {
+          "id": "B-af_heart-alert",
+          "role": "operator",
+          "voice": "af_heart",
+          "voiceLabel": "heart",
+          "scene": "alert",
+          "sceneLabel": "战况警报",
+          "style": "default",
+          "text": "Enemy forces are approaching the central outpost. Reinforcements are inbound.",
+          "direction": "",
+          "identity": "",
+          "seconds": 5.3,
+          "wall": 1.85,
+          "files": {
+            "clean": "B-af_heart-alert-clean.mp3",
+            "radio": "B-af_heart-alert-radio.mp3"
+          }
+        },
+        {
+          "id": "C-af_bella-launch",
+          "role": "operator",
+          "voice": "af_bella",
+          "voiceLabel": "bella",
+          "scene": "launch",
+          "sceneLabel": "出击许可",
+          "style": "default",
+          "text": "Vanguard, all systems are green. You're cleared for launch. Good luck out there, pilot.",
+          "direction": "",
+          "identity": "",
+          "seconds": 5.83,
+          "wall": 2.14,
+          "files": {
+            "clean": "C-af_bella-launch-clean.mp3",
+            "radio": "C-af_bella-launch-radio.mp3"
+          }
+        },
+        {
+          "id": "C-af_bella-alert",
+          "role": "operator",
+          "voice": "af_bella",
+          "voiceLabel": "bella",
+          "scene": "alert",
+          "sceneLabel": "战况警报",
+          "style": "default",
+          "text": "Enemy forces are approaching the central outpost. Reinforcements are inbound.",
+          "direction": "",
+          "identity": "",
+          "seconds": 5.7,
+          "wall": 1.79,
+          "files": {
+            "clean": "C-af_bella-alert-clean.mp3",
+            "radio": "C-af_bella-alert-radio.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "label": "Kokoro · 角色导演",
+      "run": 49088628540,
+      "archive": "r02/",
+      "report": "r02/report.json",
+      "items": [
+        {
+          "id": "operator-af_heart-launch-neutral",
+          "role": "operator",
+          "voice": "af_heart",
+          "voiceLabel": "heart",
+          "scene": "launch",
+          "sceneLabel": "出击许可",
+          "style": "neutral",
+          "text": "Vanguard, all systems are green. You're cleared for launch. Good luck out there, pilot.",
+          "direction": "",
+          "identity": "",
+          "seconds": 5.42,
+          "wall": 4.21,
+          "files": {
+            "clean": "r02/operator-af_heart-launch-neutral-clean.mp3",
+            "radio": "r02/operator-af_heart-launch-neutral-radio.mp3"
+          }
+        },
+        {
+          "id": "operator-af_heart-launch-directed",
+          "role": "operator",
+          "voice": "af_heart",
+          "voiceLabel": "heart",
+          "scene": "launch",
+          "sceneLabel": "出击许可",
+          "style": "directed",
+          "text": "Vanguard, all systems are green. You're cleared for launch. Good luck out there, pilot.",
+          "direction": "Vanguard. / 1 / 160 / 0; All systems are green. / 1.04 / 130 / 0; You're cleared for launch! / 1.1 / 310 / 1; Good luck out there, pilot. / 0.94 / 0 / -1.2",
+          "identity": "",
+          "seconds": 5.34,
+          "wall": 4.79,
+          "files": {
+            "clean": "r02/operator-af_heart-launch-directed-clean.mp3",
+            "radio": "r02/operator-af_heart-launch-directed-radio.mp3"
+          }
+        },
+        {
+          "id": "operator-af_heart-warning-neutral",
+          "role": "operator",
+          "voice": "af_heart",
+          "voiceLabel": "heart",
+          "scene": "warning",
+          "sceneLabel": "紧急警告",
+          "style": "neutral",
+          "text": "Vanguard! Multiple hostiles approaching your position!",
+          "direction": "",
+          "identity": "",
+          "seconds": 3.8,
+          "wall": 2.5,
+          "files": {
+            "clean": "r02/operator-af_heart-warning-neutral-clean.mp3",
+            "radio": "r02/operator-af_heart-warning-neutral-radio.mp3"
+          }
+        },
+        {
+          "id": "operator-af_heart-warning-directed",
+          "role": "operator",
+          "voice": "af_heart",
+          "voiceLabel": "heart",
+          "scene": "warning",
+          "sceneLabel": "紧急警告",
+          "style": "directed",
+          "text": "Vanguard! Multiple hostiles approaching your position!",
+          "direction": "Vanguard! / 1.1 / 90 / 1.5; Multiple hostiles approaching your position! / 1.16 / 0 / 1",
+          "identity": "",
+          "seconds": 3.12,
+          "wall": 2.9,
+          "files": {
+            "clean": "r02/operator-af_heart-warning-directed-clean.mp3",
+            "radio": "r02/operator-af_heart-warning-directed-radio.mp3"
+          }
+        },
+        {
+          "id": "operator-af_heart-support-neutral",
+          "role": "operator",
+          "voice": "af_heart",
+          "voiceLabel": "heart",
+          "scene": "support",
+          "sceneLabel": "战场支援",
+          "style": "neutral",
+          "text": "Reinforcements are inbound. Just a little longer.",
+          "direction": "",
+          "identity": "",
+          "seconds": 3.62,
+          "wall": 2.33,
+          "files": {
+            "clean": "r02/operator-af_heart-support-neutral-clean.mp3",
+            "radio": "r02/operator-af_heart-support-neutral-radio.mp3"
+          }
+        },
+        {
+          "id": "operator-af_heart-support-directed",
+          "role": "operator",
+          "voice": "af_heart",
+          "voiceLabel": "heart",
+          "scene": "support",
+          "sceneLabel": "战场支援",
+          "style": "directed",
+          "text": "Reinforcements are inbound. Just a little longer.",
+          "direction": "Reinforcements are inbound. / 1.07 / 190 / 0.4; Just a little longer. / 0.92 / 0 / -0.8",
+          "identity": "",
+          "seconds": 3.04,
+          "wall": 2.75,
+          "files": {
+            "clean": "r02/operator-af_heart-support-directed-clean.mp3",
+            "radio": "r02/operator-af_heart-support-directed-radio.mp3"
+          }
+        },
+        {
+          "id": "operator-af_heart-return-neutral",
+          "role": "operator",
+          "voice": "af_heart",
+          "voiceLabel": "heart",
+          "scene": "return",
+          "sceneLabel": "胜利归来",
+          "style": "neutral",
+          "text": "Mission complete. Welcome home, Vanguard.",
+          "direction": "",
+          "identity": "",
+          "seconds": 3.33,
+          "wall": 2.19,
+          "files": {
+            "clean": "r02/operator-af_heart-return-neutral-clean.mp3",
+            "radio": "r02/operator-af_heart-return-neutral-radio.mp3"
+          }
+        },
+        {
+          "id": "operator-af_heart-return-directed",
+          "role": "operator",
+          "voice": "af_heart",
+          "voiceLabel": "heart",
+          "scene": "return",
+          "sceneLabel": "胜利归来",
+          "style": "directed",
+          "text": "Mission complete. Welcome home, Vanguard.",
+          "direction": "Mission complete. / 1.02 / 260 / 0.4; Welcome home, Vanguard. / 0.93 / 0 / -0.7",
+          "identity": "",
+          "seconds": 3.07,
+          "wall": 2.85,
+          "files": {
+            "clean": "r02/operator-af_heart-return-directed-clean.mp3",
+            "radio": "r02/operator-af_heart-return-directed-radio.mp3"
+          }
+        },
+        {
+          "id": "operator-af_sarah-launch-neutral",
+          "role": "operator",
+          "voice": "af_sarah",
+          "voiceLabel": "sarah",
+          "scene": "launch",
+          "sceneLabel": "出击许可",
+          "style": "neutral",
+          "text": "Vanguard, all systems are green. You're cleared for launch. Good luck out there, pilot.",
+          "direction": "",
+          "identity": "",
+          "seconds": 5.85,
+          "wall": 4.32,
+          "files": {
+            "clean": "r02/operator-af_sarah-launch-neutral-clean.mp3",
+            "radio": "r02/operator-af_sarah-launch-neutral-radio.mp3"
+          }
+        },
+        {
+          "id": "operator-af_sarah-launch-directed",
+          "role": "operator",
+          "voice": "af_sarah",
+          "voiceLabel": "sarah",
+          "scene": "launch",
+          "sceneLabel": "出击许可",
+          "style": "directed",
+          "text": "Vanguard, all systems are green. You're cleared for launch. Good luck out there, pilot.",
+          "direction": "Vanguard. / 1 / 160 / 0; All systems are green. / 1.04 / 130 / 0; You're cleared for launch! / 1.1 / 310 / 1; Good luck out there, pilot. / 0.94 / 0 / -1.2",
+          "identity": "",
+          "seconds": 5.48,
+          "wall": 5.66,
+          "files": {
+            "clean": "r02/operator-af_sarah-launch-directed-clean.mp3",
+            "radio": "r02/operator-af_sarah-launch-directed-radio.mp3"
+          }
+        },
+        {
+          "id": "operator-af_sarah-warning-neutral",
+          "role": "operator",
+          "voice": "af_sarah",
+          "voiceLabel": "sarah",
+          "scene": "warning",
+          "sceneLabel": "紧急警告",
+          "style": "neutral",
+          "text": "Vanguard! Multiple hostiles approaching your position!",
+          "direction": "",
+          "identity": "",
+          "seconds": 4.28,
+          "wall": 2.73,
+          "files": {
+            "clean": "r02/operator-af_sarah-warning-neutral-clean.mp3",
+            "radio": "r02/operator-af_sarah-warning-neutral-radio.mp3"
+          }
+        },
+        {
+          "id": "operator-af_sarah-warning-directed",
+          "role": "operator",
+          "voice": "af_sarah",
+          "voiceLabel": "sarah",
+          "scene": "warning",
+          "sceneLabel": "紧急警告",
+          "style": "directed",
+          "text": "Vanguard! Multiple hostiles approaching your position!",
+          "direction": "Vanguard! / 1.1 / 90 / 1.5; Multiple hostiles approaching your position! / 1.16 / 0 / 1",
+          "identity": "",
+          "seconds": 3.14,
+          "wall": 2.96,
+          "files": {
+            "clean": "r02/operator-af_sarah-warning-directed-clean.mp3",
+            "radio": "r02/operator-af_sarah-warning-directed-radio.mp3"
+          }
+        },
+        {
+          "id": "operator-af_sarah-support-neutral",
+          "role": "operator",
+          "voice": "af_sarah",
+          "voiceLabel": "sarah",
+          "scene": "support",
+          "sceneLabel": "战场支援",
+          "style": "neutral",
+          "text": "Reinforcements are inbound. Just a little longer.",
+          "direction": "",
+          "identity": "",
+          "seconds": 4.12,
+          "wall": 2.69,
+          "files": {
+            "clean": "r02/operator-af_sarah-support-neutral-clean.mp3",
+            "radio": "r02/operator-af_sarah-support-neutral-radio.mp3"
+          }
+        },
+        {
+          "id": "operator-af_sarah-support-directed",
+          "role": "operator",
+          "voice": "af_sarah",
+          "voiceLabel": "sarah",
+          "scene": "support",
+          "sceneLabel": "战场支援",
+          "style": "directed",
+          "text": "Reinforcements are inbound. Just a little longer.",
+          "direction": "Reinforcements are inbound. / 1.07 / 190 / 0.4; Just a little longer. / 0.92 / 0 / -0.8",
+          "identity": "",
+          "seconds": 3.1,
+          "wall": 3.31,
+          "files": {
+            "clean": "r02/operator-af_sarah-support-directed-clean.mp3",
+            "radio": "r02/operator-af_sarah-support-directed-radio.mp3"
+          }
+        },
+        {
+          "id": "operator-af_sarah-return-neutral",
+          "role": "operator",
+          "voice": "af_sarah",
+          "voiceLabel": "sarah",
+          "scene": "return",
+          "sceneLabel": "胜利归来",
+          "style": "neutral",
+          "text": "Mission complete. Welcome home, Vanguard.",
+          "direction": "",
+          "identity": "",
+          "seconds": 3.77,
+          "wall": 2.43,
+          "files": {
+            "clean": "r02/operator-af_sarah-return-neutral-clean.mp3",
+            "radio": "r02/operator-af_sarah-return-neutral-radio.mp3"
+          }
+        },
+        {
+          "id": "operator-af_sarah-return-directed",
+          "role": "operator",
+          "voice": "af_sarah",
+          "voiceLabel": "sarah",
+          "scene": "return",
+          "sceneLabel": "胜利归来",
+          "style": "directed",
+          "text": "Mission complete. Welcome home, Vanguard.",
+          "direction": "Mission complete. / 1.02 / 260 / 0.4; Welcome home, Vanguard. / 0.93 / 0 / -0.7",
+          "identity": "",
+          "seconds": 3.08,
+          "wall": 3.02,
+          "files": {
+            "clean": "r02/operator-af_sarah-return-directed-clean.mp3",
+            "radio": "r02/operator-af_sarah-return-directed-radio.mp3"
+          }
+        },
+        {
+          "id": "pilot-am_michael-launch-neutral",
+          "role": "pilot",
+          "voice": "am_michael",
+          "voiceLabel": "michael",
+          "scene": "launch",
+          "sceneLabel": "弹射出击",
+          "style": "neutral",
+          "text": "Vanguard, launching!",
+          "direction": "",
+          "identity": "",
+          "seconds": 2.27,
+          "wall": 1.77,
+          "files": {
+            "clean": "r02/pilot-am_michael-launch-neutral-clean.mp3",
+            "radio": "r02/pilot-am_michael-launch-neutral-radio.mp3"
+          }
+        },
+        {
+          "id": "pilot-am_michael-launch-directed",
+          "role": "pilot",
+          "voice": "am_michael",
+          "voiceLabel": "michael",
+          "scene": "launch",
+          "sceneLabel": "弹射出击",
+          "style": "directed",
+          "text": "Vanguard, launching!",
+          "direction": "Vanguard, launching! / 1.12 / 0 / 1.5",
+          "identity": "",
+          "seconds": 1.28,
+          "wall": 1.42,
+          "files": {
+            "clean": "r02/pilot-am_michael-launch-directed-clean.mp3",
+            "radio": "r02/pilot-am_michael-launch-directed-radio.mp3"
+          }
+        },
+        {
+          "id": "pilot-am_michael-fire-neutral",
+          "role": "pilot",
+          "voice": "am_michael",
+          "voiceLabel": "michael",
+          "scene": "fire",
+          "sceneLabel": "全弹发射",
+          "style": "neutral",
+          "text": "All targets locked. Fire!",
+          "direction": "",
+          "identity": "",
+          "seconds": 2.6,
+          "wall": 1.7,
+          "files": {
+            "clean": "r02/pilot-am_michael-fire-neutral-clean.mp3",
+            "radio": "r02/pilot-am_michael-fire-neutral-radio.mp3"
+          }
+        },
+        {
+          "id": "pilot-am_michael-fire-directed",
+          "role": "pilot",
+          "voice": "am_michael",
+          "voiceLabel": "michael",
+          "scene": "fire",
+          "sceneLabel": "全弹发射",
+          "style": "directed",
+          "text": "All targets locked. Fire!",
+          "direction": "All targets locked. / 1.05 / 120 / 0.6; Fire! / 1.12 / 0 / 2.2",
+          "identity": "",
+          "seconds": 2.08,
+          "wall": 2.28,
+          "files": {
+            "clean": "r02/pilot-am_michael-fire-directed-clean.mp3",
+            "radio": "r02/pilot-am_michael-fire-directed-radio.mp3"
+          }
+        },
+        {
+          "id": "pilot-am_michael-rescue-neutral",
+          "role": "pilot",
+          "voice": "am_michael",
+          "voiceLabel": "michael",
+          "scene": "rescue",
+          "sceneLabel": "紧急支援",
+          "style": "neutral",
+          "text": "Hang in there! I'm on my way!",
+          "direction": "",
+          "identity": "",
+          "seconds": 2.73,
+          "wall": 1.85,
+          "files": {
+            "clean": "r02/pilot-am_michael-rescue-neutral-clean.mp3",
+            "radio": "r02/pilot-am_michael-rescue-neutral-radio.mp3"
+          }
+        },
+        {
+          "id": "pilot-am_michael-rescue-directed",
+          "role": "pilot",
+          "voice": "am_michael",
+          "voiceLabel": "michael",
+          "scene": "rescue",
+          "sceneLabel": "紧急支援",
+          "style": "directed",
+          "text": "Hang in there! I'm on my way!",
+          "direction": "Hang in there! / 1.12 / 85 / 1; I'm on my way! / 1.16 / 0 / 1.7",
+          "identity": "",
+          "seconds": 2.05,
+          "wall": 2.16,
+          "files": {
+            "clean": "r02/pilot-am_michael-rescue-directed-clean.mp3",
+            "radio": "r02/pilot-am_michael-rescue-directed-radio.mp3"
+          }
+        },
+        {
+          "id": "pilot-am_michael-resolve-neutral",
+          "role": "pilot",
+          "voice": "am_michael",
+          "voiceLabel": "michael",
+          "scene": "resolve",
+          "sceneLabel": "受创反击",
+          "style": "neutral",
+          "text": "Not done yet!",
+          "direction": "",
+          "identity": "",
+          "seconds": 1.85,
+          "wall": 1.35,
+          "files": {
+            "clean": "r02/pilot-am_michael-resolve-neutral-clean.mp3",
+            "radio": "r02/pilot-am_michael-resolve-neutral-radio.mp3"
+          }
+        },
+        {
+          "id": "pilot-am_michael-resolve-directed",
+          "role": "pilot",
+          "voice": "am_michael",
+          "voiceLabel": "michael",
+          "scene": "resolve",
+          "sceneLabel": "受创反击",
+          "style": "directed",
+          "text": "Not done yet!",
+          "direction": "Not done yet! / 0.97 / 0 / 2",
+          "identity": "",
+          "seconds": 1.15,
+          "wall": 1.29,
+          "files": {
+            "clean": "r02/pilot-am_michael-resolve-directed-clean.mp3",
+            "radio": "r02/pilot-am_michael-resolve-directed-radio.mp3"
+          }
+        },
+        {
+          "id": "pilot-am_fenrir-launch-neutral",
+          "role": "pilot",
+          "voice": "am_fenrir",
+          "voiceLabel": "fenrir",
+          "scene": "launch",
+          "sceneLabel": "弹射出击",
+          "style": "neutral",
+          "text": "Vanguard, launching!",
+          "direction": "",
+          "identity": "",
+          "seconds": 1.9,
+          "wall": 1.61,
+          "files": {
+            "clean": "r02/pilot-am_fenrir-launch-neutral-clean.mp3",
+            "radio": "r02/pilot-am_fenrir-launch-neutral-radio.mp3"
+          }
+        },
+        {
+          "id": "pilot-am_fenrir-launch-directed",
+          "role": "pilot",
+          "voice": "am_fenrir",
+          "voiceLabel": "fenrir",
+          "scene": "launch",
+          "sceneLabel": "弹射出击",
+          "style": "directed",
+          "text": "Vanguard, launching!",
+          "direction": "Vanguard, launching! / 1.12 / 0 / 1.5",
+          "identity": "",
+          "seconds": 1.13,
+          "wall": 1.12,
+          "files": {
+            "clean": "r02/pilot-am_fenrir-launch-directed-clean.mp3",
+            "radio": "r02/pilot-am_fenrir-launch-directed-radio.mp3"
+          }
+        },
+        {
+          "id": "pilot-am_fenrir-fire-neutral",
+          "role": "pilot",
+          "voice": "am_fenrir",
+          "voiceLabel": "fenrir",
+          "scene": "fire",
+          "sceneLabel": "全弹发射",
+          "style": "neutral",
+          "text": "All targets locked. Fire!",
+          "direction": "",
+          "identity": "",
+          "seconds": 2.27,
+          "wall": 1.42,
+          "files": {
+            "clean": "r02/pilot-am_fenrir-fire-neutral-clean.mp3",
+            "radio": "r02/pilot-am_fenrir-fire-neutral-radio.mp3"
+          }
+        },
+        {
+          "id": "pilot-am_fenrir-fire-directed",
+          "role": "pilot",
+          "voice": "am_fenrir",
+          "voiceLabel": "fenrir",
+          "scene": "fire",
+          "sceneLabel": "全弹发射",
+          "style": "directed",
+          "text": "All targets locked. Fire!",
+          "direction": "All targets locked. / 1.05 / 120 / 0.6; Fire! / 1.12 / 0 / 2.2",
+          "identity": "",
+          "seconds": 1.86,
+          "wall": 2.05,
+          "files": {
+            "clean": "r02/pilot-am_fenrir-fire-directed-clean.mp3",
+            "radio": "r02/pilot-am_fenrir-fire-directed-radio.mp3"
+          }
+        },
+        {
+          "id": "pilot-am_fenrir-rescue-neutral",
+          "role": "pilot",
+          "voice": "am_fenrir",
+          "voiceLabel": "fenrir",
+          "scene": "rescue",
+          "sceneLabel": "紧急支援",
+          "style": "neutral",
+          "text": "Hang in there! I'm on my way!",
+          "direction": "",
+          "identity": "",
+          "seconds": 2.08,
+          "wall": 1.36,
+          "files": {
+            "clean": "r02/pilot-am_fenrir-rescue-neutral-clean.mp3",
+            "radio": "r02/pilot-am_fenrir-rescue-neutral-radio.mp3"
+          }
+        },
+        {
+          "id": "pilot-am_fenrir-rescue-directed",
+          "role": "pilot",
+          "voice": "am_fenrir",
+          "voiceLabel": "fenrir",
+          "scene": "rescue",
+          "sceneLabel": "紧急支援",
+          "style": "directed",
+          "text": "Hang in there! I'm on my way!",
+          "direction": "Hang in there! / 1.12 / 85 / 1; I'm on my way! / 1.16 / 0 / 1.7",
+          "identity": "",
+          "seconds": 1.75,
+          "wall": 1.86,
+          "files": {
+            "clean": "r02/pilot-am_fenrir-rescue-directed-clean.mp3",
+            "radio": "r02/pilot-am_fenrir-rescue-directed-radio.mp3"
+          }
+        },
+        {
+          "id": "pilot-am_fenrir-resolve-neutral",
+          "role": "pilot",
+          "voice": "am_fenrir",
+          "voiceLabel": "fenrir",
+          "scene": "resolve",
+          "sceneLabel": "受创反击",
+          "style": "neutral",
+          "text": "Not done yet!",
+          "direction": "",
+          "identity": "",
+          "seconds": 1.57,
+          "wall": 1.24,
+          "files": {
+            "clean": "r02/pilot-am_fenrir-resolve-neutral-clean.mp3",
+            "radio": "r02/pilot-am_fenrir-resolve-neutral-radio.mp3"
+          }
+        },
+        {
+          "id": "pilot-am_fenrir-resolve-directed",
+          "role": "pilot",
+          "voice": "am_fenrir",
+          "voiceLabel": "fenrir",
+          "scene": "resolve",
+          "sceneLabel": "受创反击",
+          "style": "directed",
+          "text": "Not done yet!",
+          "direction": "Not done yet! / 0.97 / 0 / 2",
+          "identity": "",
+          "seconds": 1.03,
+          "wall": 1.15,
+          "files": {
+            "clean": "r02/pilot-am_fenrir-resolve-directed-clean.mp3",
+            "radio": "r02/pilot-am_fenrir-resolve-directed-radio.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "label": "Qwen · 情绪验证",
+      "run": 49089602673,
+      "archive": "r03/",
+      "report": "r03/report.json",
+      "items": [
+        {
+          "id": "launch",
+          "role": "operator",
+          "voice": "Serena",
+          "voiceLabel": "Serena",
+          "scene": "launch",
+          "sceneLabel": "出击许可",
+          "style": "default",
+          "text": "Vanguard, you're cleared for launch. Good luck out there.",
+          "direction": "A professional young adult military flight controller. Calm, clear, precise, confidently gives launch clearance; then a subtle sincere warmth on the final sentence. Natural spoken English, restrained cinematic acting, not a narrator.",
+          "identity": "",
+          "seconds": 4.08,
+          "wall": 39.6,
+          "files": {
+            "clean": "r03/launch-clean.mp3",
+            "radio": "r03/launch-radio.mp3"
+          }
+        },
+        {
+          "id": "warning-neutral",
+          "role": "operator",
+          "voice": "Serena",
+          "voiceLabel": "Serena",
+          "scene": "warning",
+          "sceneLabel": "紧急警告",
+          "style": "neutral",
+          "text": "Vanguard! Break left! Incoming missiles!",
+          "direction": "Read the words in an even, neutral speaking voice. Clear pronunciation, no acting, no urgency.",
+          "identity": "",
+          "seconds": 3.68,
+          "wall": 34.83,
+          "files": {
+            "clean": "r03/warning-neutral-clean.mp3",
+            "radio": "r03/warning-neutral-radio.mp3"
+          }
+        },
+        {
+          "id": "warning-urgent",
+          "role": "operator",
+          "voice": "Serena",
+          "voiceLabel": "Serena",
+          "scene": "warning",
+          "sceneLabel": "紧急警告",
+          "style": "urgent",
+          "text": "Vanguard! Break left! Incoming missiles!",
+          "direction": "Act as a military flight controller who suddenly spots an immediate threat. Start with a sharp urgent call, fast clipped commands, a brief breath and strong emphasis on incoming missiles. Alarmed but in control. Project the voice with real urgency, not a flat announcer, not screaming.",
+          "identity": "",
+          "seconds": 3.28,
+          "wall": 29.91,
+          "files": {
+            "clean": "r03/warning-urgent-clean.mp3",
+            "radio": "r03/warning-urgent-radio.mp3"
+          }
+        },
+        {
+          "id": "return",
+          "role": "operator",
+          "voice": "Serena",
+          "voiceLabel": "Serena",
+          "scene": "return",
+          "sceneLabel": "胜利归来",
+          "style": "default",
+          "text": "You made it... Welcome home, Vanguard.",
+          "direction": "Act as the same warm young adult flight controller after a tense mission. Genuine relief, an audible softening, a short reflective pause after You made it, then a gentle smile in the voice. Intimate but professional, no melodrama.",
+          "identity": "",
+          "seconds": 3.2,
+          "wall": 28.57,
+          "files": {
+            "clean": "r03/return-clean.mp3",
+            "radio": "r03/return-radio.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "label": "Qwen · 美式原创声线",
+      "run": 49091049880,
+      "archive": "r04/",
+      "report": "r04/report.json",
+      "items": [
+        {
+          "id": "A-launch",
+          "role": "operator",
+          "voice": "A",
+          "voiceLabel": "A · 军事管制员 / Tactical",
+          "scene": "launch",
+          "sceneLabel": "出击许可",
+          "style": "default",
+          "text": "Vanguard, you're cleared for launch. Good luck out there.",
+          "direction": "A professional young adult military flight controller. Calm, clear, precise, confidently gives launch clearance; then a subtle sincere warmth on the final sentence. Natural spoken English, restrained cinematic acting, not a narrator.",
+          "identity": "Native General American English speaking woman in her late twenties. Medium to slightly lower register, focused resonant clear voice, crisp consonants, natural American rhotic vowels, grounded professional military radio operator. Quiet confidence and subtle warmth, no regional accent, no non-native pronunciation, no breathy glamour.",
+          "seconds": 3.36,
+          "wall": 36.66,
+          "files": {
+            "clean": "r04/A-launch-clean.mp3",
+            "radio": "r04/A-launch-radio.mp3"
+          }
+        },
+        {
+          "id": "A-warning-neutral",
+          "role": "operator",
+          "voice": "A",
+          "voiceLabel": "A · 军事管制员 / Tactical",
+          "scene": "warning",
+          "sceneLabel": "紧急警告",
+          "style": "neutral",
+          "text": "Vanguard! Break left! Incoming missiles!",
+          "direction": "Read the words in an even, neutral speaking voice. Clear pronunciation, no acting, no urgency.",
+          "identity": "Native General American English speaking woman in her late twenties. Medium to slightly lower register, focused resonant clear voice, crisp consonants, natural American rhotic vowels, grounded professional military radio operator. Quiet confidence and subtle warmth, no regional accent, no non-native pronunciation, no breathy glamour.",
+          "seconds": 2.96,
+          "wall": 30.85,
+          "files": {
+            "clean": "r04/A-warning-neutral-clean.mp3",
+            "radio": "r04/A-warning-neutral-radio.mp3"
+          }
+        },
+        {
+          "id": "A-warning-urgent",
+          "role": "operator",
+          "voice": "A",
+          "voiceLabel": "A · 军事管制员 / Tactical",
+          "scene": "warning",
+          "sceneLabel": "紧急警告",
+          "style": "urgent",
+          "text": "Vanguard! Break left! Incoming missiles!",
+          "direction": "Act as a military flight controller who suddenly spots an immediate threat. Start with a sharp urgent call, fast clipped commands, a brief breath and strong emphasis on incoming missiles. Alarmed but in control. Project the voice with real urgency, not a flat announcer, not screaming.",
+          "identity": "Native General American English speaking woman in her late twenties. Medium to slightly lower register, focused resonant clear voice, crisp consonants, natural American rhotic vowels, grounded professional military radio operator. Quiet confidence and subtle warmth, no regional accent, no non-native pronunciation, no breathy glamour.",
+          "seconds": 2.8,
+          "wall": 29.95,
+          "files": {
+            "clean": "r04/A-warning-urgent-clean.mp3",
+            "radio": "r04/A-warning-urgent-radio.mp3"
+          }
+        },
+        {
+          "id": "A-return",
+          "role": "operator",
+          "voice": "A",
+          "voiceLabel": "A · 军事管制员 / Tactical",
+          "scene": "return",
+          "sceneLabel": "胜利归来",
+          "style": "default",
+          "text": "You made it... Welcome home, Vanguard.",
+          "direction": "Act as the same warm young adult flight controller after a tense mission. Genuine relief, an audible softening, a short reflective pause after You made it, then a gentle smile in the voice. Intimate but professional, no melodrama.",
+          "identity": "Native General American English speaking woman in her late twenties. Medium to slightly lower register, focused resonant clear voice, crisp consonants, natural American rhotic vowels, grounded professional military radio operator. Quiet confidence and subtle warmth, no regional accent, no non-native pronunciation, no breathy glamour.",
+          "seconds": 2.88,
+          "wall": 30.67,
+          "files": {
+            "clean": "r04/A-return-clean.mp3",
+            "radio": "r04/A-return-radio.mp3"
+          }
+        },
+        {
+          "id": "B-launch",
+          "role": "operator",
+          "voice": "B",
+          "voiceLabel": "B · 机甲动画英配 / Heroic",
+          "scene": "launch",
+          "sceneLabel": "出击许可",
+          "style": "default",
+          "text": "Vanguard, you're cleared for launch. Good luck out there.",
+          "direction": "A professional young adult military flight controller. Calm, clear, precise, confidently gives launch clearance; then a subtle sincere warmth on the final sentence. Natural spoken English, restrained cinematic acting, not a narrator.",
+          "identity": "Native General American English speaking woman in her mid twenties. Bright mid to upper-middle register, youthful but adult, clear lively warm timbre, articulate natural American rhotic vowels, expressive professional English-language sci-fi animation voice actor. Friendly, courageous and emotionally present, not squeaky, not exaggerated, no non-native accent.",
+          "seconds": 3.52,
+          "wall": 36.97,
+          "files": {
+            "clean": "r04/B-launch-clean.mp3",
+            "radio": "r04/B-launch-radio.mp3"
+          }
+        },
+        {
+          "id": "B-warning-neutral",
+          "role": "operator",
+          "voice": "B",
+          "voiceLabel": "B · 机甲动画英配 / Heroic",
+          "scene": "warning",
+          "sceneLabel": "紧急警告",
+          "style": "neutral",
+          "text": "Vanguard! Break left! Incoming missiles!",
+          "direction": "Read the words in an even, neutral speaking voice. Clear pronunciation, no acting, no urgency.",
+          "identity": "Native General American English speaking woman in her mid twenties. Bright mid to upper-middle register, youthful but adult, clear lively warm timbre, articulate natural American rhotic vowels, expressive professional English-language sci-fi animation voice actor. Friendly, courageous and emotionally present, not squeaky, not exaggerated, no non-native accent.",
+          "seconds": 2.72,
+          "wall": 28.61,
+          "files": {
+            "clean": "r04/B-warning-neutral-clean.mp3",
+            "radio": "r04/B-warning-neutral-radio.mp3"
+          }
+        },
+        {
+          "id": "B-warning-urgent",
+          "role": "operator",
+          "voice": "B",
+          "voiceLabel": "B · 机甲动画英配 / Heroic",
+          "scene": "warning",
+          "sceneLabel": "紧急警告",
+          "style": "urgent",
+          "text": "Vanguard! Break left! Incoming missiles!",
+          "direction": "Act as a military flight controller who suddenly spots an immediate threat. Start with a sharp urgent call, fast clipped commands, a brief breath and strong emphasis on incoming missiles. Alarmed but in control. Project the voice with real urgency, not a flat announcer, not screaming.",
+          "identity": "Native General American English speaking woman in her mid twenties. Bright mid to upper-middle register, youthful but adult, clear lively warm timbre, articulate natural American rhotic vowels, expressive professional English-language sci-fi animation voice actor. Friendly, courageous and emotionally present, not squeaky, not exaggerated, no non-native accent.",
+          "seconds": 3.36,
+          "wall": 35.8,
+          "files": {
+            "clean": "r04/B-warning-urgent-clean.mp3",
+            "radio": "r04/B-warning-urgent-radio.mp3"
+          }
+        },
+        {
+          "id": "B-return",
+          "role": "operator",
+          "voice": "B",
+          "voiceLabel": "B · 机甲动画英配 / Heroic",
+          "scene": "return",
+          "sceneLabel": "胜利归来",
+          "style": "default",
+          "text": "You made it... Welcome home, Vanguard.",
+          "direction": "Act as the same warm young adult flight controller after a tense mission. Genuine relief, an audible softening, a short reflective pause after You made it, then a gentle smile in the voice. Intimate but professional, no melodrama.",
+          "identity": "Native General American English speaking woman in her mid twenties. Bright mid to upper-middle register, youthful but adult, clear lively warm timbre, articulate natural American rhotic vowels, expressive professional English-language sci-fi animation voice actor. Friendly, courageous and emotionally present, not squeaky, not exaggerated, no non-native accent.",
+          "seconds": 3.04,
+          "wall": 32.47,
+          "files": {
+            "clean": "r04/B-return-clean.mp3",
+            "radio": "r04/B-return-radio.mp3"
+          }
+        }
+      ]
+    }
+  ]
+}
