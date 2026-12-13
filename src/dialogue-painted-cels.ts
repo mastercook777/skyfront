@@ -1,36 +1,39 @@
-// D04 independently painted lower-face cels. Each 92×82 tile includes
-// both lips, mouth corners, lip shadow and surrounding skin. No repeated rows or warping.
-export const paintedOperatorUrl=new URL('../art/op/candidates/operator-mouth-d04.webp',import.meta.url).href;
-export const paintedCelWidth=92,paintedCelHeight=82;
-const W=paintedCelWidth,H=paintedCelHeight,ANCHOR_Y=20;
-const smooth=(v:number)=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
+// D02 candidate: three independently AI-painted mouth drawings; no displaced source pixels.
+// The 252×50 strip contains half, open, and round mouth cels cropped from the
+// generated 2106×747 review sheet. Only a rigid registration and local matte are applied.
+export const paintedOperatorUrl=new URL('../art/op/candidates/operator-mouth-d02.webp',import.meta.url).href;
+const W=84,H=50,LOWER_PAD=6;
+// D03: move the lower feather outside the painted lip; keep the original
+// cel geometry and neutral jaw intact. Coordinates are atlas pixels.
 export function paintedCelAlpha(px:number,py:number){
- // Taper toward the lower right to protect the three-quarter jaw and hair.
- const right=W-Math.max(0,py-35)*.65;
- return Math.round(255*smooth(Math.min((px+.5)/10,(right-px-.5)/10,(py+.5)/7,(H-py-.5)/10)));
+ const edge=Math.max(0,Math.min(1,(px+.5)/9,(W-px-.5)/9,(py+.5)/7,(H+LOWER_PAD-py-.5)/8));
+ return Math.round(255*edge*edge*(3-2*edge));
 }
-export function drawPaintedOperator(ctx:CanvasRenderingContext2D,patch:HTMLCanvasElement,pctx:CanvasRenderingContext2D,atlas:HTMLImageElement,neutral:ImageData,cel:1|2|3,x:number,y:number,span:number,angle:number){
- patch.width=W;patch.height=H;pctx.setTransform(1,0,0,1,0,0);
+export function drawPaintedOperator(ctx:CanvasRenderingContext2D, patch:HTMLCanvasElement, pctx:CanvasRenderingContext2D, atlas:HTMLImageElement, neutral:ImageData, cel:1|2|3, x:number,y:number,span:number,angle:number){
+ patch.width=W;patch.height=H+LOWER_PAD;
+ pctx.setTransform(1,0,0,1,0,0);
  pctx.drawImage(atlas,(cel-1)*W,0,W,H,0,0,W,H);
- const pixels=pctx.getImageData(0,0,W,H),d=pixels.data,scale=span/66,rotation=angle-5*Math.PI/180,cs=Math.cos(rotation),sn=Math.sin(rotation);
- const targetAt=(px:number,py:number)=>{const dx=(px-W/2)*scale,dy=(py-ANCHOR_Y)*scale,tx=Math.round(x+dx*cs-dy*sn),ty=Math.round(y+dx*sn+dy*cs);return tx>=0&&ty>=0&&tx<neutral.width&&ty<neutral.height?(ty*neutral.width+tx)*4:-1;};
+ // Extend only the existing bottom skin row for the feather; no mouth or jaw warp.
+ pctx.drawImage(atlas,(cel-1)*W,H-1,W,1,0,H,W,LOWER_PAD);
+ const pixels=pctx.getImageData(0,0,W,H+LOWER_PAD),d=pixels.data;
+ // Match only the skin tone at the compositing seam, never generate or reshape lips.
  const skin=[0,0,0],target=[0,0,0];let n=0;
- for(const [sx,sy] of [[12,3],[25,3],[46,3],[66,3],[78,3],[12,38],[18,68]]){
-  const k=(sy*W+sx)*4,t=targetAt(sx,sy);
-  if(t<0||neutral.data[t+3]<240||neutral.data[t]<130||neutral.data[t]-neutral.data[t+2]<15)continue;
-  for(let c=0;c<3;c++){skin[c]+=d[k+c];target[c]+=neutral.data[t+c];}n++;
+ for(const [sx,sy] of [[3,3],[W-4,3],[3,H-4],[W-4,H-4]]){const k=(sy*W+sx)*4;for(let c=0;c<3;c++)skin[c]+=d[k+c]/4;}
+ for(const ox of [-.4,0,.4])for(const oy of [-.42,-.32]){
+  const px=Math.round(x+span*ox),py=Math.round(y+span*oy);
+  if(px<0||py<0||px>=neutral.width||py>=neutral.height)continue;
+  const k=(py*neutral.width+px)*4;
+  if(neutral.data[k+3]<240||neutral.data[k]<130||neutral.data[k]-neutral.data[k+2]<15)continue;
+  for(let c=0;c<3;c++)target[c]+=neutral.data[k+c];n++;
  }
- const delta=skin.map((v,c)=>n?Math.max(-45,Math.min(45,(target[c]-v)/n)):0);
- for(let py=0;py<H;py++)for(let px=0;px<W;px++){
-  const k=(py*W+px)*4,t=targetAt(px,py);
-  // Protect the original silhouette and hardware at the periphery; allow
-  // complete replacement of the old mouth and sublabial shadow in the core.
-  const core=px>=13&&px<=78&&py>=8&&py<=73;
-  const safe=t>=0&&neutral.data[t+3]>240&&(core||neutral.data[t]>125&&neutral.data[t]-neutral.data[t+2]>12);
-  const weight=smooth((d[k]-85)/100)*smooth((d[k]-d[k+2])/35);
+ const delta=skin.map((v,c)=>n?Math.max(-45,Math.min(45,target[c]/n-v)):0);
+ for(let py=0;py<H+LOWER_PAD;py++)for(let px=0;px<W;px++){
+  const k=(py*W+px)*4;
+  const weight=Math.max(0,Math.min(1,(d[k]-100)/90))*Math.max(0,Math.min(1,(d[k]-d[k+2])/30));
   for(let c=0;c<3;c++)d[k+c]+=delta[c]*weight;
-  d[k+3]=safe?paintedCelAlpha(px,py):0;
+  d[k+3]=paintedCelAlpha(px,py);
  }
  pctx.putImageData(pixels,0,0);
- ctx.save();ctx.globalCompositeOperation='source-atop';ctx.translate(x,y);ctx.rotate(rotation);ctx.drawImage(patch,-W*scale/2,-ANCHOR_Y*scale,W*scale,H*scale);ctx.restore();
+ const scale=span/60,dw=W*scale,dh=H*scale;
+ ctx.save();ctx.globalCompositeOperation='source-atop';ctx.translate(x,y);ctx.rotate(angle-5*Math.PI/180);ctx.drawImage(patch,-dw/2,-dh/2,dw,(H+LOWER_PAD)*scale);ctx.restore();
 }

@@ -1,5 +1,8 @@
-# Current handoff — v0.5.173
+# Current handoff — v0.5.174
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## D05 — restore original Operator mouth art
+Producer rejects D04 for less natural motion, lipstick-like color and reference drift. Restore byte-identical D02 atlas and D03 matte/registration/playback; preserve static jaw, exact neutral and Pilot, retain rejected D04 asset for history only. No production scene or voice changes. Do not redraw lips or add makeup to solve motion; any future candidate must reference approved P3.10 and D02 art and preserve their palette and ink. Visual acceptance pending.
 
 ## D04 — complete painted lower-face cels
 Producer requests newly generated complete lip and sublabial-shadow artwork, not D03 row extension. New 276×82 atlas (three 92×82 crops from a generated 2172×724 sheet), art/op/candidates/operator-mouth-d04.webp; full source sheet retained in chat. Exact P3.10 neutral, D02 cadence, Pilot and production scenes unchanged. Rigid registration and localized skin seam matching only; taper lower-right edge and protect non-skin perimeter. Enlarged detail includes the shadow. Studio only; visual acceptance pending.
