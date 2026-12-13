@@ -1,0 +1,19 @@
+name: Battle R2 live browser verification
+on:
+  push:
+    branches: [asset-intake-battle-r2]
+    paths: ['.github/workflows/battle-r2-live-review.yml','qa/battle-r2-live-review.mjs']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: node qa/battle-r2-live-review.mjs
