@@ -437,11 +437,11 @@
    Focus/scrollIntoView on transformed controls must not pan physical art. */
 html,body,#hangar{overflow:clip;overscroll-behavior:none}
 
-/* P32: restrained optical spill, isolated from the CTA lettering. The
-   gradient on the rail is the material highlight, not a second outline. */
+/* P33: glass rail has its own baked optical gradient/bloom. A small
+   static exterior spill stays on the skin; no animation or geometry change. */
 #hangar[data-room=painted-p10] .hangar-foot{filter:none}
-#hangar[data-room=painted-p10] .sortie-button:before{filter:drop-shadow(0 0 2px #ffbc6960) drop-shadow(0 0 6px #e9a94b26)}
+#hangar[data-room=painted-p10] .sortie-button:before{filter:drop-shadow(0 0 2px #ffb65c66) drop-shadow(0 0 5px #ffab4826)}
 #hangar[data-room=painted-p10][data-view=simulator] .hangar-foot{filter:none}
-#hangar[data-room=painted-p10][data-view=simulator] .sortie-button:before{filter:hue-rotate(155deg) saturate(.70) drop-shadow(0 0 2px #71dcff60) drop-shadow(0 0 6px #71dcff26)}
+#hangar[data-room=painted-p10][data-view=simulator] .sortie-button:before{background-image:url('/hub/p10-sortie-sim.svg');filter:drop-shadow(0 0 2px #65c9f266) drop-shadow(0 0 5px #4cc4fa26)}
 #hangar[data-room=painted-p10] .sortie-button:active:before{filter:brightness(1.12) drop-shadow(0 0 3px #ffbc6970)}
-#hangar[data-room=painted-p10][data-view=simulator] .sortie-button:active:before{filter:hue-rotate(155deg) saturate(.70) brightness(1.12) drop-shadow(0 0 3px #71dcff70)}
+#hangar[data-room=painted-p10][data-view=simulator] .sortie-button:active:before{filter:brightness(1.12) drop-shadow(0 0 3px #71dcff70)}

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 100" preserveAspectRatio="none">
+ <defs>
+  <path id="outline" d="M42 4H336L355 48 322 96H4V74Z"/>
+  <clipPath id="inside"><use href="#outline"/></clipPath>
+  <linearGradient id="field" x1="0" y1="0" x2=".72" y2="1"><stop stop-color="#253e50"/><stop offset=".45" stop-color="#192733"/><stop offset="1" stop-color="#14232f"/></linearGradient>
+  <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="24" y1="6" x2="343" y2="83"><stop stop-color="#e2faff"/><stop offset=".23" stop-color="#a7e8ff"/><stop offset=".72" stop-color="#65c9f2"/><stop offset="1" stop-color="#377a9c"/></linearGradient>
+  <linearGradient id="bevel" x1="0" y1="0" x2=".65" y2="1"><stop stop-color="#a7e8ff" stop-opacity=".67"/><stop offset=".46" stop-color="#acc8d9" stop-opacity=".20"/><stop offset="1" stop-color="#65c9f2" stop-opacity=".48"/></linearGradient>
+  <linearGradient id="facet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c2dce9" stop-opacity=".21"/><stop offset="1" stop-color="#8eb4c7" stop-opacity=".035"/></linearGradient>
+  <radialGradient id="warm" gradientUnits="userSpaceOnUse" cx="36" cy="6" r="112" gradientTransform="translate(0 2) scale(1 .70)"><stop stop-color="#47677b" stop-opacity=".69"/><stop offset="1" stop-color="#47677b" stop-opacity="0"/></radialGradient>
+  <linearGradient id="grazing" gradientUnits="userSpaceOnUse" x1="40" y1="4" x2="178" y2="23"><stop stop-color="#e2faff"/><stop offset=".28" stop-color="#a7e8ff" stop-opacity=".83"/><stop offset="1" stop-color="#a7e8ff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="lower" gradientUnits="userSpaceOnUse" x1="9" y1="96" x2="215" y2="96"><stop stop-color="#a7e8ff" stop-opacity=".9"/><stop offset=".58" stop-color="#65c9f2" stop-opacity=".28"/><stop offset="1" stop-color="#65c9f2" stop-opacity="0"/></linearGradient>
+  <filter id="soft" x="-15%" y="-35%" width="130%" height="170%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.1"/></filter>
+  <filter id="bloom" x="-25%" y="-70%" width="150%" height="240%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="4.7"/></filter>
+ </defs>
+ <!-- P33: one optical rail: colored shoulder, bright core, directional bloom.
+      Glass facets sit inside the preserved silhouette, no opaque casing. -->
+ <use id="action-field" href="#outline" fill="url(#field)" fill-opacity=".95"/>
+ <g clip-path="url(#inside)">
+  <rect width="360" height="100" fill="url(#warm)"/>
+  <path id="action-facet-left" d="M42 4H74L4 92V74Z" fill="url(#facet)"/>
+  <path id="action-facet-right" d="M336 4L355 48 322 96H294Z" fill="url(#facet)" opacity=".58"/>
+  <path d="M52 9H332L349 48 319 91H10V76Z" fill="none" stroke="url(#bevel)" stroke-width="1.25"/>
+  <path d="M74 4L4 92M336 4L294 96" stroke="#b9d9e9" stroke-opacity=".10" stroke-width=".8"/>
+ </g>
+ <use id="action-halo" href="#outline" fill="none" stroke="#4cc4fa" stroke-width="9" opacity=".42" filter="url(#soft)"/>
+ <use href="#outline" fill="none" stroke="url(#rim)" stroke-width="5.6" stroke-linejoin="round" opacity=".78"/>
+ <use id="action-rim" href="#outline" fill="none" stroke="url(#rim)" stroke-width="2.85" stroke-linejoin="round"/>
+ <path id="action-grazing" d="M4 74L42 4H193" fill="none" stroke="url(#grazing)" stroke-width="3.6" stroke-linejoin="round"/>
+ <path d="M4 74L42 4H111" fill="none" stroke="#4cc4fa" stroke-width="10" opacity=".38" filter="url(#bloom)"/>
+ <path d="M4 74L42 4H83" fill="none" stroke="#e2faff" stroke-width="2.8" stroke-linejoin="round"/>
+ <path d="M4 74V96H215" fill="none" stroke="url(#lower)" stroke-width="2.8" stroke-linejoin="round"/>
+ <path d="M289 83l9 -11h6l-9 11z m11 0 9 -11h6l-9 11z" fill="#8bd5f3" opacity=".72"/>
+</svg>

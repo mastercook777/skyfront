@@ -1,4 +1,4 @@
-# Carrier Command Hub — P32 action rail material finish
+# Carrier Command Hub — P33 optical glass CTA
 Producer rejected P18 map composition as visually unchanged; accepted the left antenna ID. On 2026-12-12 producer approved the screenshot-derived concept: large player-facing horizontal relief, coherent near edge, physical projector and visible widening light fan. Rebuild optics from that composition, not incremental P18 placement. Keep persistent bridge, P10 C room/P5 bay, 45° Vanguard, inward menu/Operator, calibrated displays, P14 crew/cart, P16 content, P17 lighting and P18 antenna ID. Keep ?room=p9 and ?bay=p3 fallbacks. No gameplay, opening or title changes.
 
 ## Visual and engineering contract
@@ -41,3 +41,6 @@ Producer accepts P30 motion; reports large-angle rebound and requests luminous C
 
 ## P32
 Producer supplies concept reference for luminous action rail and requests final restrained polish. Keep approved asymmetric action contour, text, layout, gap, cool simulator variant and all P30/P31 motion. Replace stacked narrow edge lines with one luminous amber rail, top-left grazing highlight fading along same path, subtle low-opacity halo, muted cool charcoal interior with warm upper tint. Isolate optical spill to skin rather than lettering; retain active/focus affordances. No animation, other UI or scene changes. P31 Pages/mirror passed; browser review cancelled. P32 screenshot and phone acceptance pending.
+
+## P33
+Producer rejects P32 thin, weak CTA and approves concept B (second image of refined pair) as material target. Keep existing asymmetric action outline, text/layout and alignment. Real luminous rail with colored shoulder and bright core, local upper-left bloom restrained vs concept, diagonal glass facets, cool dark field with restrained warm reflection, small slash motif; no thick shell, separate glowing divider, animation or other UI changes. Separate matched cool Simulator SVG rather than hue-shifting the blue field. P32 Pages/mirror passed; review cancelled. P33 CI/screenshot and physical review pending.

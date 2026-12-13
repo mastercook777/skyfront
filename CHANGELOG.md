@@ -1,3 +1,6 @@
+## v0.5.142 — P33 optical glass CTA
+- Restore a distinct primary action material using approved concept B: bright rail core, refractive shoulders, angled glass facets and restrained local bloom. Matched warm/cool skins; preserve contour, copy, layout and motion.
+
 ## v0.5.141 — BS06 continuous launch preparation (2026-12-13)
 - Decouple red lamp power-up and camera push from the three warning pulses. Preserve BS05 warning audio and green/BGM timing; no formal OP changes.
 
