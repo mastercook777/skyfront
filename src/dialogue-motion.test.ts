@@ -26,22 +26,10 @@ it('D06 moves only original sublabial paint by a few pixels; source stays exact'
  expect(operatorLipShadow(source,2,1,y,span)).toBeNull();
 });
 
-import {pilotNeutralPatch,pilotShadowOffset,measurePilotLowerEdge} from './dialogue-pilot-cels';
-it('D08 confines Pilot changes to the original mouth and sublabial paint',()=>{
- const width=200,height=200,x=100,y=100,span=80,data=new Uint8ClampedArray(width*height*4);
- for(let j=0;j<height;j++)for(let i=0;i<width;i++){const k=(j*width+i)*4,ink=(Math.abs(j-100)<2&&Math.abs(i-100)<35?90:0)+45*Math.max(0,1-((i-110)/13)**2-((j-126)/4)**2);data.set([190-ink,135-ink,103-ink,255],k);}
- const source={width,height,data},before=data.slice(),p=pilotNeutralPatch(source,2,x,y,span)!;
- expect(p.left).toBeGreaterThan(40);expect(p.top).toBeGreaterThan(75);expect(p.top+p.height).toBeLessThan(160);
- expect(p.data[((100-p.top)*p.width+100-p.left)*4]).toBeGreaterThan(175);
- expect(pilotShadowOffset(2,111)).toBeGreaterThan(20);expect(pilotShadowOffset(1,111)).toBeGreaterThan(5);expect(pilotShadowOffset(3,111)).toBeGreaterThan(14);expect(data).toEqual(before);expect(pilotNeutralPatch(source,1,1,y,span)).toBeNull();
-});
-
-it('D08 tracks the measured opening and clears the old shadow rather than duplicating it',()=>{
- const width=220,height=220,x=100,y=90,span=100,data=new Uint8ClampedArray(width*height*4);
- for(let j=0;j<height;j++)for(let i=0;i<width;i++){
-  const k=(j*width+i)*4,ink=85*Math.max(0,1-((i-113)/20)**2-((j-122)/7)**2);data.set([190-ink,135-ink,103-ink,255],k);
- }
- const source={width,height,data},centers=[];for(const cel of [1,2,3] as const){const p=pilotNeutralPatch(source,cel,x,y,span)!;let total=0,weighted=0;for(let j=0;j<p.height;j++)for(let i=0;i<p.width;i++){const ink=Math.max(0,190-p.data[(j*p.width+i)*4]);total+=ink;weighted+=ink*(p.top+j);}centers.push(weighted/total);expect(centers.at(-1)).toBeCloseTo(122+pilotShadowOffset(cel,span),0);}
- expect(centers[1]-centers[0]).toBeGreaterThan(12);expect(centers[2]-centers[0]).toBeGreaterThan(6);
- const tile={width:120,height:63,data:new Uint8ClampedArray(120*63*4)};tile.data[(48*120+60)*4+3]=255;expect(measurePilotLowerEdge(tile,0)).toBeCloseTo(32/96-.06,5);
+import {pilotCelAlpha,pilotCelWidth,pilotCelHeight} from './dialogue-pilot-cels';
+it('D09 keeps mouth and lower-lip shadow inside one fully opaque painted core',()=>{
+ expect([pilotCelWidth,pilotCelHeight]).toEqual([144,94]);
+ for(const x of [20,72,110])for(const y of [15,28,55,73,82])expect(pilotCelAlpha(x,y)).toBe(255);
+ expect(pilotCelAlpha(0,40)).toBeLessThan(5);expect(pilotCelAlpha(72,93)).toBeLessThan(5);
+ expect(pilotCelAlpha(141,86)).toBe(0);
 });
