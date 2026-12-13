@@ -1,7 +1,7 @@
 import {bounded,decodeAssetImage,fetchOpeningAudio} from './asset-network';
 import {BattlePreviewAudio,warningDurationValid} from './battle-sortie-audio';
-import {BATTLE_END,BATTLE_GO,battleShot,battleOptics} from './battle-sortie-timeline';
-import {LIVE_REVEAL} from './live-entry-pose';
+import {BATTLE_GO,battleShot,battleOptics} from './battle-sortie-timeline';
+import {LIVE_REVEAL,LIVE_END,entryCloudOpacity} from './live-entry-pose';
 import {renderHubExit,renderLaunchVeil} from './battle-sortie-optics';
 import {renderGuide,renderThrottle} from './sortie-clearance';
 import {prepareLaunch,renderLayeredLaunch} from './sortie-launch';
@@ -16,7 +16,7 @@ export class LiveSortie{
  private readonly plate=document.createElement('img');
  private readonly back=this.canvas();private air=this.canvas();private readonly veil=this.canvas();private readonly paint=this.canvas();private readonly cloud=this.canvas();
  private readonly skip=document.createElement('button');private readonly note=document.createElement('div');
- private readonly audio=new BattlePreviewAudio();
+ private readonly audio=new BattlePreviewAudio(LIVE_END);
  private assets:ReturnType<LiveSortie['images']>|null=null;
  private animatic:SortieAnimatic|null=null;
  private preparePromise:Promise<boolean>|null=null;
@@ -63,18 +63,16 @@ export class LiveSortie{
  }
  // Return time to the existing game RAF; no independent animation loop.
  advance(now:number){
-  if(!this.active)return BATTLE_END;
-  if(this.skipRequested||!this.playing&&now-this.waiting>8500)return BATTLE_END;
+  if(!this.active)return LIVE_END;
+  if(this.skipRequested||!this.playing&&now-this.waiting>8500)return LIVE_END;
   if(!this.playing)return -1;
-  if(this.clock&&this.audio.running)this.time=Math.max(this.time,this.audio.time);else this.time=Math.min(BATTLE_END,this.time+Math.min(.1,Math.max(0,now-this.wall)/1000));
+  if(this.clock&&this.audio.running)this.time=Math.max(this.time,this.audio.time);else this.time=Math.min(LIVE_END,this.time+Math.min(.1,Math.max(0,now-this.wall)/1000));
   this.wall=now;return this.time;
  }
  render(t:number){
   this.game.dataset.sortiePhase=t<LIVE_REVEAL?'cinematic':'live-entry';
-  if(t<LIVE_REVEAL){this.renderEarly(t);return;}
-  for(const e of [this.paint,this.air,this.back,this.plate,this.veil])e.hidden=true;
-  const p=Math.max(0,Math.min(1,(t-LIVE_REVEAL)/.76)),opacity=1-p*p*(3-2*p);this.cloud.hidden=opacity<.001;this.cloud.style.opacity=String(opacity);
-  if(opacity>.001){const c=this.cloud.getContext('2d')!;renderLaunchVeil(c,p,1);c.save();c.globalCompositeOperation='destination-over';c.fillStyle='#e0e9ed';c.fillRect(0,0,1280,720);c.restore();}
+  if(t<LIVE_REVEAL)this.renderEarly(t);else for(const e of [this.paint,this.air,this.back,this.plate,this.veil])e.hidden=true;
+  if(t>=LIVE_REVEAL-.54){const opacity=entryCloudOpacity(t);this.cloud.hidden=opacity<.001;this.cloud.style.opacity='1';if(opacity>.001)this.animatic?.drawEntryCloud(this.cloud.getContext('2d')!,t-LIVE_REVEAL+.54,opacity);}
  }
  private renderEarly(time:number){
   const a=this.assets;if(!a)return;const {shot,progress}=battleShot(time),id=shot.id,opt=battleOptics(time),live=id==='flight'||id==='dive',overlap=id==='flight'&&opt.blend<.999,c=this.paint.getContext('2d')!;

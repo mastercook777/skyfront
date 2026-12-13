@@ -5,6 +5,7 @@ export type WarningVariant=typeof WARNING_VARIANTS[number];
 export const APPROVED_WARNING:WarningVariant='b';
 export const warningDurationValid=(d:number)=>Math.abs(d-BATTLE_GO)<.03;
 export class BattlePreviewAudio{
+ constructor(private readonly duration=BATTLE_END){}
  private ctx:AudioContext|null=null;
  private track:AudioBuffer|null=null;
  private alarm:AudioBuffer|null=null;
@@ -21,13 +22,13 @@ export class BattlePreviewAudio{
  async visibility(visible:boolean){if(!this.ctx)return;try{if(visible)await this.ctx.resume();else await this.ctx.suspend();}catch{/* gesture may be required */}}
  private source(b:AudioBuffer,at:number,offset:number,music=false,loop=false){const c=this.context(),n=c.createBufferSource();n.buffer=b;n.loop=loop;n.connect((music?this.musicGain:this.warningGain)??c.destination);n.start(at,offset);this.nodes.push(n);}
  playAt(time:number,loopMusic=false){
-  this.stop();const c=this.context();const offset=Math.max(0,Math.min(BATTLE_END,time));this.position=offset;this.startTime=c.currentTime;this.active=true;
+  this.stop();const c=this.context();const offset=Math.max(0,Math.min(this.duration,time));this.position=offset;this.startTime=c.currentTime;this.active=true;
   if(offset<BATTLE_GO){
    if(this.alarm)this.source(this.alarm,this.startTime,offset);
   }
   if(this.track&&Math.max(0,offset-BATTLE_GO)<this.track.duration)this.source(this.track,this.startTime+Math.max(0,BATTLE_GO-offset),Math.max(0,offset-BATTLE_GO),true,loopMusic);
  }
- get time(){return Math.min(BATTLE_END,this.position+(this.active&&this.ctx?Math.max(0,this.ctx.currentTime-this.startTime):0));}
+ get time(){return Math.min(this.duration,this.position+(this.active&&this.ctx?Math.max(0,this.ctx.currentTime-this.startTime):0));}
  get running(){return this.ctx?.state==='running';}
  stop(){this.position=this.time;this.active=false;for(const n of this.nodes){try{n.stop();}catch{}n.disconnect();}this.nodes=[];}
 }

@@ -34,3 +34,5 @@ Bridge depth stability v0.5.52: one closed exterior deck with non-overlapping to
 
 
 Live entry L1: retain actual world, existing peripheral relief, extend with temporary outer relief and instanced trees only during cinematic; no navigation/physics, shadows, or normal-game render cost. First reveal under clouds, steep camera constrained to scenery footprint; exact gameplay camera endpoint.
+
+L2: replace flat near peripheral color with continuous world-space terrain texture, rear dirt tracks and clustered noninteractive trees; no shadow casting or physics. Match playable terrain edge samples; keep near relief during battle, far ring only during entry. No changes to field boundaries, balance or pathing.

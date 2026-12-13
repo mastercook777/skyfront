@@ -1,10 +1,10 @@
 import * as T from 'three';
 import {createAircraft} from './vehicle';
 import {bridgeDeckGeometry} from './bridge-art';
-import {militaryMaterial,peripheralGeometry} from './render-style';
+import {militaryMaterial,peripheralGeometry,peripheralHeight} from './render-style';
 import {HQ_ASSAULT_RADIUS} from './warfield-layout';
 import {dressWarfield} from './warfield';
-import {terrainTexture,environmentStamps} from './terrain-art';
+import {terrainTexture,environmentStamps,peripheralTexture,peripheralStamps} from './terrain-art';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {inCity} from './city';
 import {createHQ,createOutpost,repairMark} from './facilities';
@@ -98,7 +98,8 @@ export function woodland(scene:T.Object3D,stamps=environmentStamps(),height:(x:n
 }
 // Relief outside the playable rectangle only: low rolling hills, no hidden gameplay obstacles.
 function peripheralRelief(scene:T.Scene){
- const g=peripheralGeometry(FIELD_X,FIELD_Z);const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:1}));m.name='peripheral-relief';m.receiveShadow=true;scene.add(m);
+ const g=peripheralGeometry(FIELD_X,FIELD_Z);const m=new T.Mesh(g,new T.MeshStandardMaterial({map:peripheralTexture(),roughness:1}));m.name='peripheral-relief';m.receiveShadow=true;scene.add(m);
+ const rear=new T.Group();rear.name='peripheral-woodland';woodland(rear,peripheralStamps(),(x,z)=>peripheralHeight(x,z,FIELD_X,FIELD_Z));rear.traverse(o=>{if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(rear);
 }
 export function world(scene:T.Scene){
  materials.grass.color.setHex(0xffffff);materials.grass.map=terrainTexture();materials.road.map=groundTexture(true);materials.road.map.repeat.set(1,1);

@@ -20,3 +20,18 @@ export function createEntryScenery(){
  points.forEach(({x,z,h},i)=>{m.position.set(x,height(x,z)+h*.39,z);m.rotation.set(0,rand()*Math.PI,0);m.scale.set(h*.42,h,h*.42);m.updateMatrix();trees.setMatrixAt(i,m.matrix);trees.setColorAt(i,new T.Color(0xffffff).lerp(new T.Color(0xb4c5a0),rand()*.6));});group.add(trees);
  return group;
 }
+
+// Faint camera-facing vapor ribbons from the actual flight path, cosmetic only.
+export class LiveEntryWake{
+ private readonly strips:T.Mesh<T.BufferGeometry,T.ShaderMaterial>[]=[];
+ constructor(scene:T.Scene){for(let j=0;j<2;j++){const g=new T.BufferGeometry(),n=24,uv=new Float32Array(n*4),indices:number[]=[];for(let i=0;i<n;i++){uv.set([0,i/(n-1),1,i/(n-1)],i*4);if(i<n-1){const k=i*2;indices.push(k,k+1,k+2,k+1,k+3,k+2);}}g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*6),3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('alpha',new T.BufferAttribute(new Float32Array(n*2),1));g.setIndex(indices);
+ const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:'attribute float alpha;varying float a;varying vec2 v;void main(){a=alpha;v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float a;varying vec2 v;void main(){gl_FragColor=vec4(.84,.91,.96,a*pow(max(0.,1.-abs(v.x*2.-1.)),1.6));}'});const mesh=new T.Mesh(g,mat);mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh);this.strips.push(mesh);}}
+ hide(){for(const m of this.strips)m.visible=false;}
+ update(t:number,camera:T.Camera,sample:(at:number)=>{x:number;y:number;z:number;heading:number;speed:number},start:number,end:number){
+ if(t>=end||t<start){this.hide();return;}const current=sample(t);
+ for(let j=0;j<2;j++){const m=this.strips[j];m.visible=current.speed>4;const pos=m.geometry.getAttribute('position') as T.BufferAttribute,a=m.geometry.getAttribute('alpha') as T.BufferAttribute;
+ for(let i=0;i<24;i++){const age=i/23*1.1,at=t-age,q=sample(at),r=sample(at+.015),f=new T.Vector3(Math.sin(q.heading),0,Math.cos(q.heading)),side=new T.Vector3(f.z,0,-f.x);const center=new T.Vector3(q.x,q.y,q.z).addScaledVector(f,-3.0).addScaledVector(side,j===0?-1.05:1.05);const dir=new T.Vector3(r.x-q.x,r.y-q.y,r.z-q.z);if(dir.lengthSq()<.00001)dir.copy(f);const across=dir.normalize().cross(camera.position.clone().sub(center).normalize()).normalize(),width=.045+age*.26,alpha=.29*clamp((at-start)/.18)*clamp((current.speed-4)/15)*(1-age/1.1);
+ for(let k=0;k<2;k++){const v=center.clone().addScaledVector(across,width*(k?1:-1));pos.setXYZ(i*2+k,v.x,v.y,v.z);a.setX(i*2+k,alpha);}}
+ pos.needsUpdate=a.needsUpdate=true;}
+ }
+}

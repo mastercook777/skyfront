@@ -68,3 +68,32 @@ export function environmentStamps(){
  for(const c of CHANNELS)for(const side of [-1,1])for(let z=-41;z<42;z+=2.3){if(rand()<.39)continue;for(let i=0;i<4;i++)add(c+side*(3.38+rand()*.85),z+(rand()-.5)*1.4,'reed',.32+rand()*.43);}
  return list;
 }
+
+// Same world-space palette/noise as the battlefield, continuous at its boundary.
+export function peripheralForest(x:number,z:number){
+ const d=Math.max(Math.abs(x)-FIELD_X,Math.abs(z)-FIELD_Z);
+ const macro=terrainNoise(x*.055+21,z*.058-13),mid=terrainNoise(x*.14-4,z*.16+8);
+ return smooth(1.2,9,d)*smooth(.40,.72,.68*macro+.32*mid)*(1-.8*(1-smooth(3.5,8,bankDistance(x))))*(1-.85*(1-smooth(4,12,Math.abs(z))));
+}
+export function peripheralColor(x:number,z:number):RGB{
+ const d=Math.max(0,Math.abs(x)-FIELD_X,Math.abs(z)-FIELD_Z),base=terrainColor(x,z,{road:d<.001?sampleRoad(x,z):null,bank:bankDistance(x)});
+ const m=terrainNoise(x*.08+8,z*.076-17),n=terrainNoise(x*.34,z*.31),w=peripheralForest(x,z);
+ let c=blend(base,[91,111,78],w*.76);
+ const trackZ=4+6*Math.sin((Math.abs(x)-FIELD_X)*.052),track=Math.abs(z-trackZ),alpha=smooth(1,6,Math.abs(x)-FIELD_X)*(1-smooth(.72,1.7,track))*(1-smooth(116,130,Math.abs(x)));
+ c=blend(c,[136,127,101],alpha*(.73+.18*n));c=blend(c,[104,117,87],smooth(2,12,d)*smooth(.52,.87,m)*.26);
+ return c.map(v=>Math.round(v)) as unknown as RGB;
+}
+export function peripheralTexture(width=768,height=650){
+ const bytes=new Uint8Array(width*height*4);
+ for(let j=0;j<height;j++)for(let i=0;i<width;i++){const x=(i/(width-1)*2-1)*130,z=(j/(height-1)*2-1)*110,c=peripheralColor(x,z),k=(j*width+i)*4;bytes[k]=c[0];bytes[k+1]=c[1];bytes[k+2]=c[2];bytes[k+3]=255;}
+ const t=new T.DataTexture(bytes,width,height,T.RGBAFormat);t.colorSpace=T.SRGBColorSpace;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;
+}
+export function peripheralStamps(){
+ let seed=49261;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296),list:TreeStamp[]=[];
+ for(let z=-106;z<=106;z+=3.8)for(let x=-126;x<=126;x+=3.8){
+  const a=x+(rand()-.5)*2.7,b=z+(rand()-.5)*2.7,d=Math.max(Math.abs(a)-FIELD_X,Math.abs(b)-FIELD_Z);
+  if(d<2||Math.abs(a)>129||Math.abs(b)>109||bankDistance(a)<5.5||Math.abs(b-(4+6*Math.sin((Math.abs(a)-FIELD_X)*.052)))<3&&Math.abs(a)>FIELD_X||rand()>peripheralForest(a,b)*.72)continue;
+  list.push({x:a,z:b,h:1.7+rand()*2.7,yaw:rand()*Math.PI*2,kind:rand()<.36?'conifer':'broadleaf',shade:rand()});
+ }
+ return list;
+}

@@ -17,11 +17,12 @@ export function configureSurfaceSampling(scene:T.Scene,maxAnisotropy:number){
  }});
 }
 // Exact boundary coordinates and no faces inside the playable rectangle.
+export function peripheralHeight(x:number,z:number,fieldX:number,fieldZ:number){const d=Math.max(Math.abs(x)-fieldX,Math.abs(z)-fieldZ),fade=Math.max(0,Math.min(1,d/22)),n=.5+.5*Math.sin(x*.083+Math.sin(z*.08))*Math.cos(z*.098);return fade*(.35+n*5);}
 export function peripheralGeometry(fieldX:number,fieldZ:number){
  const axis=(extent:number,field:number)=>[...new Set([...Array.from({length:Math.ceil(extent*2/4)+1},(_,i)=>-extent+Math.min(extent*2,i*4)),-field,field])].sort((a,b)=>a-b);
- const xs=axis(130,fieldX),zs=axis(110,fieldZ),pos:number[]=[],colors:number[]=[],idx:number[]=[];
+ const xs=axis(130,fieldX),zs=axis(110,fieldZ),pos:number[]=[],colors:number[]=[],uv:number[]=[],idx:number[]=[];
  const c0=new T.Color(0x7b8a66),c1=new T.Color(0x5e7357),c=new T.Color();
- for(const z of zs)for(const x of xs){const d=Math.max(Math.abs(x)-fieldX,Math.abs(z)-fieldZ),fade=Math.max(0,Math.min(1,d/22)),n=.5+.5*Math.sin(x*.083+Math.sin(z*.08))*Math.cos(z*.098);pos.push(x,fade*(.35+n*5),z);c.copy(c0).lerp(c1,n*.65);colors.push(c.r,c.g,c.b);}
+ for(const z of zs)for(const x of xs){const d=Math.max(Math.abs(x)-fieldX,Math.abs(z)-fieldZ),fade=Math.max(0,Math.min(1,d/22)),n=.5+.5*Math.sin(x*.083+Math.sin(z*.08))*Math.cos(z*.098);pos.push(x,peripheralHeight(x,z,fieldX,fieldZ),z);uv.push((x+130)/260,(z+110)/220);c.copy(c0).lerp(c1,n*.65);colors.push(c.r,c.g,c.b);}
  for(let j=0;j<zs.length-1;j++)for(let i=0;i<xs.length-1;i++){if(xs[i]>=-fieldX&&xs[i+1]<=fieldX&&zs[j]>=-fieldZ&&zs[j+1]<=fieldZ)continue;const a=j*xs.length+i,b=a+xs.length;idx.push(a,b,b+1,a,b+1,a+1);}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(idx);g.computeVertexNormals();return g;
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;
 }

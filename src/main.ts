@@ -34,9 +34,9 @@ import {POST_X,HQ_X,FIELD_X,FIELD_Z,LIMIT_X,LIMIT_Z,walkable,safeStep,cityFlight
 import {Match,HQ_HP,MATCH_SECONDS} from './match';
 import {defaults,start,step,PILOT_TICK,PilotPresentation,type Config,type Vec} from './sim';
 import {LiveSortie} from './live-sortie';
-import {liveEntryPose,LIVE_REVEAL} from './live-entry-pose';
-import {createEntryScenery} from './entry-scenery';
-import {BATTLE_END} from './battle-sortie-timeline';
+import {liveEntryPose,LIVE_REVEAL,LIVE_END,entryFlightPose} from './live-entry-pose';
+import {createEntryScenery,LiveEntryWake} from './entry-scenery';
+
 import './live-sortie.css';
 import {configureBattleLighting,configureSurfaceSampling} from './render-style';
 import {parseLayout,resolveLayout,type LayoutPreference} from './layout';
@@ -70,7 +70,7 @@ catch(e){el('error').hidden=false;el('error').textContent='WebGL could not start
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.13;
 el('viewport').appendChild(renderer.domElement);renderer.domElement.setAttribute('aria-label','3D battlefield');renderer.domElement.tabIndex=-1;
 function focusBattlefield(){if(el('game').dataset.layout==='desktop')renderer.domElement.focus({preventScroll:true});}
-const scene=new T.Scene();configureBattleLighting(scene);let entryScenery:T.Group|null=null;let entryWarm=false;
+const scene=new T.Scene();configureBattleLighting(scene);let entryScenery:T.Group|null=null;let entryWake:LiveEntryWake|null=null;let entryWarm=false;
 const animateWorld=world(scene);const vegetation=new BattlefieldVegetation(scene);const city=new CivilianDistrict(scene);configureSurfaceSampling(scene,renderer.capabilities.getMaxAnisotropy());
 const plane=aircraft();scene.add(plane);
 const mech=createMech();scene.add(mech.root);mech.root.visible=false;
@@ -227,7 +227,7 @@ function armyLineup(){
  el('practiceNotice').textContent='ARMY LINEUP · INF / TNK / ART / AA / REP / HEL / RKT / HTK';setPanel(false);
 }
 function enterMode(mode:SessionMode){
- liveSortie.cancel();if(entryScenery)entryScenery.visible=false;
+ liveSortie.cancel();if(entryScenery)entryScenery.visible=false;entryWake?.hide();perspectiveCamera.fov=22;perspectiveCamera.updateProjectionMatrix();
  el('deckDialog').hidden=true;
  session=mode;inspectMech=false;facilityView='';el<HTMLSelectElement>('facilityView').value='';el<HTMLInputElement>('inspectMech').checked=false;
  const practice=mode==='playground';for(const n of el('panel').querySelectorAll<HTMLElement>('[data-lab-playground]'))n.hidden=!practice;
@@ -370,21 +370,21 @@ el<HTMLInputElement>('grid').onchange=e=>{grid.visible=(e.target as HTMLInputEle
 el<HTMLInputElement>('showRanges').onchange=e=>{const show=(e.target as HTMLInputElement).checked;scene.traverse(o=>{if(o.name==='debug-range')o.visible=show;});};
 let last=performance.now(),fpsT=0,frames=0,tilt=0,previousVisualHeading=pilot.heading,heroHudClock=0,telemetryClock=0,worstFrame=0;
 function syncSortieMix(){liveSortie.setMix(el<HTMLInputElement>('soundEnabled').checked,Number(el<HTMLInputElement>('soundVolume').value)/100);}
-function beginLiveSortie(){clearInput();battleAudio.stopPreview();battleAudio.flight(0,false,0);syncSortieMix();entryWarm=false;liveSortie.begin();if(!entryScenery){entryScenery=createEntryScenery();scene.add(entryScenery);}entryScenery.visible=true;for(const n of Array.from(game.children))if(n instanceof HTMLElement&&n.id!=='viewport'&&n!==liveSortie.root)n.inert=true;}
+function beginLiveSortie(){clearInput();battleAudio.stopPreview();battleAudio.flight(0,false,0);syncSortieMix();entryWarm=false;liveSortie.begin();if(!entryScenery){entryScenery=createEntryScenery();scene.add(entryScenery);}if(!entryWake)entryWake=new LiveEntryWake(scene);entryScenery.visible=true;for(const n of Array.from(game.children))if(n instanceof HTMLElement&&n.id!=='viewport'&&n!==liveSortie.root)n.inert=true;}
 function drawLiveEntry(t:number,now:number){
  const view=el('viewport'),aspect=view.clientWidth/Math.max(1,view.clientHeight),targetHalf=frustumTarget(),altitude=cityFlightHeight(pilot.x,pilot.z,config.altitude),p=liveEntryPose(t,pilot,altitude,targetHalf,aspect,weakPerspective);
- half=p.half;updateCameraFrustum(aspect);camera=weakPerspective?perspectiveCamera:orthoCamera;camera.position.set(p.camera.x,p.camera.y,p.camera.z);camera.lookAt(p.camera.cx,0,p.camera.cz);
- plane.position.set(p.x,p.y+Math.sin(now*.004)*.12*p.p,p.z);plane.rotation.set(p.pitch,p.heading,0);poseAircraft(plane,0,p.speed,now,false);plane.scale.setScalar(1);transformation.update(0,true);marker.visible=tether.visible=false;
- if(entryScenery)entryScenery.visible=t<BATTLE_END;renderer.render(scene,camera);
- game.style.setProperty('--sortie-hud',String(p.hud));game.dataset.sortieElapsed=match.elapsed.toFixed(3);game.dataset.sortieCamera=p.p.toFixed(4);
+ half=p.half;perspectiveCamera.fov=p.fov;updateCameraFrustum(aspect);camera=weakPerspective?perspectiveCamera:orthoCamera;camera.position.set(p.camera.x,p.camera.y,p.camera.z);camera.lookAt(p.camera.cx,p.camera.ty,p.camera.cz);
+ plane.position.set(p.x,p.y+Math.sin(now*.004)*.12*p.p,p.z);plane.rotation.set(p.pitch,p.heading,p.bank,t>=LIVE_END?'XYZ':'YXZ');poseAircraft(plane,0,p.speed,now,false);plane.scale.setScalar(1);transformation.update(0,true);marker.visible=tether.visible=false;
+ if(entryScenery)entryScenery.visible=t<LIVE_END;entryWake?.update(t,camera,at=>entryFlightPose(at,pilot,altitude),LIVE_REVEAL,LIVE_END);renderer.render(scene,camera);
+ game.style.setProperty('--sortie-hud',String(p.hud));game.dataset.sortieElapsed=match.elapsed.toFixed(3);game.dataset.sortieCamera=p.p.toFixed(4);game.dataset.sortieAltitude=p.y.toFixed(2);game.dataset.sortieFov=p.fov.toFixed(2);
 }
 function finishLiveSortie(now:number){
- drawLiveEntry(BATTLE_END,now);liveSortie.finish();if(entryScenery)entryScenery.visible=false;
+ drawLiveEntry(LIVE_END,now);liveSortie.finish();if(entryScenery)entryScenery.visible=false;
  for(const n of Array.from(game.children))if(n instanceof HTMLElement&&n.id!=='viewport'&&n!==liveSortie.root)n.inert=false;
  clearInput();presentation.reset(pilot);camX=pilot.x;camZ=pilot.z;half=frustumTarget();previousVisualHeading=pilot.heading;tilt=0;acc=0;telemetryClock=0;last=now;focusBattlefield();
 }
 function frame(now:number){
- const wallDt=Math.max(0,(now-last)/1000),dt=Math.min(.08,wallDt);last=now;if(liveSortie.active){acc=0;if(document.hidden){requestAnimationFrame(frame);return;}const t=liveSortie.advance(now);if(t>=BATTLE_END){finishLiveSortie(now);requestAnimationFrame(frame);return;}if(!entryWarm||t>=LIVE_REVEAL){drawLiveEntry(Math.max(LIVE_REVEAL,t),now);entryWarm=true;}if(t>=0)liveSortie.render(t);requestAnimationFrame(frame);return;}if(session==='match'&&match.outcome!=='playing')liveSortie.stopMusic();soundClock+=dt;if(soundClock>.5){soundClock=0;const status=el('soundStatus');if(!battleAudio.running||!status.textContent?.startsWith('Audio running · two-tone'))status.textContent=battleAudio.status;}if(!el('deckDialog').hidden||match.outcome!=='playing'||document.hidden){battleAudio.stopPreview();acc=0;presentation.reset(pilot);requestAnimationFrame(frame);return;}acc+=dt;
+ const wallDt=Math.max(0,(now-last)/1000),dt=Math.min(.08,wallDt);last=now;if(liveSortie.active){acc=0;if(document.hidden){requestAnimationFrame(frame);return;}const t=liveSortie.advance(now);if(t>=LIVE_END){finishLiveSortie(now);requestAnimationFrame(frame);return;}if(!entryWarm||t>=LIVE_REVEAL){drawLiveEntry(Math.max(LIVE_REVEAL,t),now);entryWarm=true;}if(t>=0)liveSortie.render(t);requestAnimationFrame(frame);return;}if(session==='match'&&match.outcome!=='playing')liveSortie.stopMusic();soundClock+=dt;if(soundClock>.5){soundClock=0;const status=el('soundStatus');if(!battleAudio.running||!status.textContent?.startsWith('Audio running · two-tone'))status.textContent=battleAudio.status;}if(!el('deckDialog').hidden||match.outcome!=='playing'||document.hidden){battleAudio.stopPreview();acc=0;presentation.reset(pilot);requestAnimationFrame(frame);return;}acc+=dt;
  const view=el('viewport'),vw=view.clientWidth,vh=view.clientHeight,aspect=vw/Math.max(1,vh);
  telemetryClock-=dt;const hudRefresh=telemetryClock<=0;if(hudRefresh)telemetryClock=.05;
  const x=joystick.x+Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));

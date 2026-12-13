@@ -19,6 +19,10 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test e2e/live-entry.spec.ts --workers=1
+      - name: Emit compact actual review frames
+        if: always()
+        run: |
+          node --input-type=module -e "import sharp from 'sharp';import fs from 'node:fs';for(const f of fs.readdirSync('test-results').filter(f=>f.endsWith('.png'))){const b=await sharp('test-results/'+f).resize(560,315,{fit:'inside'}).jpeg({quality:72}).toBuffer();console.log('REVIEW_FRAME '+f+' '+b.toString('base64'));}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -93,6 +93,12 @@ export class SortieAnimatic{
   this.salvo=new SalvoFX(this.air,this.cloudTex);
  }
  disposeSkyPreview(){if(!this.skyOnly)return;this.renderer.dispose();this.renderer.forceContextLoss();}
+ drawEntryCloud(c:CanvasRenderingContext2D,t:number,amount:number){
+  c.clearRect(0,0,1280,720);if(amount<=.001)return;
+  c.save();const g=c.createLinearGradient(0,0,1280,720);g.addColorStop(0,'#dce8ee');g.addColorStop(.65,'#cedfe8');g.addColorStop(1,'#e7edf0');c.globalAlpha=amount*amount;c.fillStyle=g;c.fillRect(0,0,1280,720);
+  for(let i=0;i<5;i++){const age=t-.5,x=-340+i*364-age*(190+i*21),y=-135+(i*193%620)-age*(85+i*9);c.globalAlpha=amount*(.68+i%2*.13);c.drawImage(this.flight.clouds[i%3].image as HTMLCanvasElement,x,y,1030+i%3*160,490+i%2*155);}
+  c.restore();
+ }
  private airFrame(t:number,p:number,id:AnimaticShot){
   const q=animaticPose(id,p),polish=polishedFlight(id),compose=flightComposition(id,p),attack=id==='missiles',formation=id==='formation'||id==='descent'||id==='callback'||id==='title';
   const bank=id==='descent'?.46*q.dive:attack?-.24*Math.sin(Math.PI*p):-.09*Math.sin(t*.75);

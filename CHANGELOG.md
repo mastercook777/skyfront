@@ -1,3 +1,6 @@
+## v0.5.145 — Live Battle Entry L2 (2026-12-13)
+- Replace abrupt drop with real tracking descent, continuous clouds, vapor wake and exact camera convergence; texture and dress HQ perimeter; defer Hub deck integration.
+
 ## v0.5.144 — Live Battle Entry L1 (2026-12-13)
 - Connect approved battle sortie to real match, switch under cloud into actual battlefield renderer, hide map limits with temporary scenery, freeze simulation until exact spawn/camera handoff, retain continuous music and skip. OP and Studio protected.
 
