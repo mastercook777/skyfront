@@ -23,7 +23,7 @@ export function installHubConfig(root:HTMLElement){
   root.style.setProperty('--loadout-rail-top',H-top+'px');
   root.style.setProperty('--loadout-action-height',Math.max(27,Math.min(H*.098,62,space-H*.025))+'px');
  };
- const observer=new ResizeObserver(syncRail);observer.observe(root);observer.observe(foot);observer.observe(nav);syncRail();
+ if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(syncRail);observer.observe(root);observer.observe(foot);observer.observe(nav);}else window.addEventListener('resize',syncRail);syncRail();
  const updateHref=()=>{if(mode!=='simulator')launch.setAttribute('href',hubLaunchHref(committed));};
  const card=(c:Card,index:number|null)=>{
   const active=index!==null,selected=active?slot===index:inspect.id===c.id;

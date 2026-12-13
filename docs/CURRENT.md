@@ -1,10 +1,13 @@
-# Current handoff — v0.5.151
+# Current handoff — v0.5.152
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Battle Sortie — Live Battle Entry L4
 Producer accepts L3 aesthetics; reports occasional flash/stutter on iPhone. Preserve route, camera, ground/CTA/audio. L3 browser 4/4 pass; SwiftShader mobile median/P95 199.9/300.1ms, not physical GPU FPS. L4: stable mobile DPR cap 1.25 throughout game, skip unchanged framebuffer resize, guarantee covered sky/world submission before reveal even if audio clock jumps, independently advance descent from RAF with .25s hitch cap; reuse one sky context across rematches, omit unused staged models/effects, reduce sky overdraw/allocations. No forced context loss or framebuffer resize on normal handoff. Log framebuffer sizes, frame times and render counts. CI/device review pending. Preserve parallel Hub B1 work.
 
-## Network reliability — N4 JSD production integration
+## Network reliability — N5 bounded Hub initialization
+Friend reports stuck Hub on v0.5.150. v0.5.151 mirror verified both JSD hosts in Chromium then failed obsolete prepare=1 assertion. N5 parallel cosmetic join capped 12s, static Operator recovery, older WebView compatibility, independent 18s HTML escape/retry and corrected direct match mirror test. CI/device pending.
+
+### N4 JSD production integration
 N3 immutable JSD .cn/.com passed 16/16 live SHA-256/CORS browser checks (run 48995097199); native CNB Raw/API blocked, legacy JSD path 404. v0.5.121 enables verified JSD fallback in Pages, exact build hash, staggered alternate, projector recovery and live blocked-primary OP/audio/Hub/deck + corruption/static escape tests. Zero cost, Pages independent, no art/gameplay changes. v0.5.121 Pages verified, 388 unit passes/3 historical failures; Chromium live OP image/manifest/audio, corruption recovery and Hub room/plate passed before obsolete P21 projector assertion timed out (run 48995769831). v0.5.122 integrates projector recovery on P22 without visual changes, checks non-fallback registration. New CI and mainland physical device acceptance pending. Initial HTML/JS/CSS still GitHub-dependent. See modules/network.md.
 
 ## Command Hub — P33 LOCK / B2 Army Loadout

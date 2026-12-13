@@ -25,7 +25,7 @@ export function installHubTilt(root:HTMLElement,button:HTMLButtonElement,reduce:
    if(!eligible()||document.hidden)return;reset();enabled=true;button.setAttribute('aria-pressed','true');root.dataset.tilt='waiting';button.title='Disable motion parallax';window.addEventListener('deviceorientation',receive);
   }catch{root.dataset.tilt='unavailable';button.title='Motion access unavailable';}finally{pending=false;}
  });
- reduce.addEventListener('change',sync);document.addEventListener('visibilitychange',()=>{reset();if(enabled)root.dataset.tilt='waiting';});window.addEventListener('pagehide',off);sync();
+ if(typeof reduce.addEventListener==='function')reduce.addEventListener('change',sync);else reduce.addListener(sync);document.addEventListener('visibilitychange',()=>{reset();if(enabled)root.dataset.tilt='waiting';});window.addEventListener('pagehide',off);sync();
  return {reset,draw(now=performance.now()){
   if(!enabled||document.hidden||reduce.matches)return {x:0,y:0};
   // Same time constant as .16 at 24 Hz, independent of display cadence.

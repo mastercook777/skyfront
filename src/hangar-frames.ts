@@ -26,5 +26,5 @@ export function installHubFrames(root:HTMLElement){
    if(role==='action')continue;el.style.setProperty('--hub-skin',hubFrame(role,w,h,cut,rim));if(role==='nav')el.style.setProperty('--hub-skin-active',hubFrame(role,w,h,cut,rim,true));
   }root.dataset.frameSystem='p27-pixel-bevel';
  }
- const schedule=()=>{if(!raf)raf=requestAnimationFrame(update);};const observer=new ResizeObserver(schedule);observer.observe(root);for(const {el} of items)observer.observe(el);update();return schedule;
+ const schedule=()=>{if(!raf)raf=requestAnimationFrame(update);};if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(schedule);observer.observe(root);for(const {el} of items)observer.observe(el);}else window.addEventListener('resize',schedule);update();return schedule;
 }

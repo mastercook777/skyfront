@@ -43,25 +43,38 @@ async function mirrorBlob(route:{hash:string;urls:string[]},ms:number,outer:Abor
  let timer:ReturnType<typeof setTimeout>|undefined;let startSecond:()=>void=()=>{};
  const alternate=new Promise<Blob>((resolve,reject)=>{let started=false;startSecond=()=>{if(started)return;started=true;if(timer!==undefined)clearTimeout(timer);getBlob(second,ms,false,route.hash,controller.signal).then(resolve,reject);};timer=setTimeout(startSecond,1800);});
  const preferred=getBlob(first,ms,false,route.hash,controller.signal).catch(e=>{startSecond();throw e;});
- try{return await Promise.any([preferred,alternate]);}finally{if(timer!==undefined)clearTimeout(timer);controller.abort();outer.removeEventListener('abort',abort);}
+ try{return await firstAsset([preferred,alternate]);}finally{if(timer!==undefined)clearTimeout(timer);controller.abort();outer.removeEventListener('abort',abort);}
 }
 async function retryAsset(url:string,ms:number):Promise<Blob>{
  const route=assetRoute(url),controller=new AbortController();
- try{return await Promise.any([getBlob(url,ms,true,route?.hash,controller.signal),...(route?[mirrorBlob(route,ms,controller.signal)]:[])]);}
+ try{return await firstAsset([getBlob(url,ms,true,route?.hash,controller.signal),...(route?[mirrorBlob(route,ms,controller.signal)]:[])]);}
  finally{controller.abort();}
 }
 export async function fetchAssetBlob(url:string,ms=6500):Promise<Blob>{
  try{return await getBlob(url,assetRoute(url)?Math.min(ms,3500):ms);}catch{return retryAsset(url,ms);}
 }
+// Older embedded WebViews may lack Promise.any and HTMLImageElement.decode.
+export function firstAsset<T>(jobs:Promise<T>[]):Promise<T>{
+ return new Promise((resolve,reject)=>{let remaining=jobs.length;if(!remaining){reject(Error('No asset source'));return;}jobs.forEach(job=>job.then(resolve,e=>{if(--remaining===0)reject(e);}));});
+}
+function imageReady(image:HTMLImageElement):Promise<void>{
+ if(typeof image.decode==='function')return image.decode();
+ if(image.complete)return image.naturalWidth?Promise.resolve():Promise.reject(Error('Image unavailable'));
+ return new Promise((resolve,reject)=>{
+  const cleanup=()=>{image.removeEventListener('load',loaded);image.removeEventListener('error',failed);};
+  const loaded=()=>{cleanup();resolve();},failed=()=>{cleanup();reject(Error('Image unavailable'));};
+  image.addEventListener('load',loaded);image.addEventListener('error',failed);
+ });
+}
 export async function decodeAssetImage(image:HTMLImageElement):Promise<void>{
  const original=image.src;
- try{await bounded(image.decode(),assetRoute(original)?3500:6500);return;}catch{/* keep a readable, verified canvas source */}
- const blob=await retryAsset(original,8500);
+ try{await bounded(imageReady(image),assetRoute(original)?3500:6500);return;}catch{/* keep a readable, verified canvas source */}
+ const blob=await bounded(retryAsset(original,8500),12000);
  const ext=new URL(original).pathname.split('.').pop()?.toLowerCase();
  const mime:Record<string,string>={svg:'image/svg+xml',webp:'image/webp',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg'};
  const typed=ext&&mime[ext]?new Blob([blob],{type:mime[ext]}):blob;
  const objectUrl=URL.createObjectURL(typed);image.src=objectUrl;
- try{await bounded(image.decode(),3500);}catch(e){URL.revokeObjectURL(objectUrl);throw e;}
+ try{await bounded(imageReady(image),3500);}catch(e){URL.revokeObjectURL(objectUrl);throw e;}
 }
 // Give the healthy primary its full budget while hedging early on a slow connection.
 export async function fetchOpeningAudio(url:string):Promise<Blob>{
@@ -69,5 +82,5 @@ export async function fetchOpeningAudio(url:string):Promise<Blob>{
  const controller=new AbortController();let timer:ReturnType<typeof setTimeout>|undefined;
  const primary=getBlob(url,22000,false,undefined,controller.signal).catch(()=>getBlob(url,20000,true,route.hash,controller.signal));
  const mirror=new Promise<Blob>((resolve,reject)=>{timer=setTimeout(()=>mirrorBlob(route,20000,controller.signal).then(resolve,reject),2500);});
- try{return await Promise.any([primary,mirror]);}finally{if(timer!==undefined)clearTimeout(timer);controller.abort();}
+ try{return await firstAsset([primary,mirror]);}finally{if(timer!==undefined)clearTimeout(timer);controller.abort();}
 }

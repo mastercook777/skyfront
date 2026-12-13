@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {decodeAssetImage} from './asset-network';
+import {bounded,decodeAssetImage} from './asset-network';
 import './hud-clite.css';
 import './hangar.css';
 import {bayCamera,buildBay,BAY_PITCH} from './hangar-stage';
@@ -16,7 +16,7 @@ import {hubBrief,type HubMode} from './hangar-modes';
 declare const __SKYFRONT_VERSION__:string;
 const $=(id:string)=>document.getElementById(id)!;
 const app=$('hangar'),host=$('hangar-scene'),status=$('scene-status');
-$('version').textContent='v'+__SKYFRONT_VERSION__;
+$('version').textContent='v'+__SKYFRONT_VERSION__;app.dataset.boot='module';
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 function layout(){const s=landscapeSurface(window.innerWidth,window.innerHeight,touch);app.dataset.rotation=s.rotated?'clockwise':'none';app.style.width=s.width+'px';app.style.height=s.height+'px';app.style.setProperty('--physical-width',window.innerWidth+'px');return s;}
 layout();
@@ -47,6 +47,8 @@ $('mission').onclick=()=>show('operation');$('unit').onclick=()=>show('hangar');
 show('hangar');
 const displayCanvas=$('hub-displays') as HTMLCanvasElement,displays=new HubDisplays(displayCanvas,$('hub-glass') as HTMLCanvasElement);
 const operatorCanvas=$('operator-live') as HTMLCanvasElement;
+const operatorArt=$('operator-art') as HTMLImageElement;
+void decodeAssetImage(operatorArt).then(()=>{app.dataset.operatorStill='ready';}).catch(()=>{app.dataset.operatorStill='unavailable';});
 const operatorCast=new TitleCast(operatorCanvas,1,import.meta.env.BASE_URL);
 let operatorReady=false,uiTime=0;
 void operatorCast.prepare().then(()=>{operatorReady=true;operatorCast.draw(TITLE_ANCHOR+uiTime,reduce.matches);app.dataset.operatorLive='ready';}).catch(()=>{app.dataset.operatorLive='static';});
@@ -65,12 +67,19 @@ async function loadPaintedRoom(){
   try{buildLampLayers(room,$('hub-lamps-operation') as HTMLCanvasElement,$('hub-lamps-simulator') as HTMLCanvasElement);app.dataset.lampFit='source-mask';}catch(e){console.warn('Cabin lamp mask unavailable',e);app.dataset.lampFit='ambient-only';}
  }catch{app.dataset.room='vector-fallback';room.removeAttribute('src');room.hidden=true;}
 }
-async function build(){
- const paintedRoom=loadPaintedRoom();
+async function loadPlate(){
  const legacy=new URLSearchParams(location.search).get('bay')==='p3';
  if(legacy)plate.src='./hub/service-bay-p3.webp';
  try{await decodeAssetImage(plate);app.dataset.plate=legacy?'painted-p3':'painted-p5';}catch{if(!legacy){plate.src='./hub/service-bay-p3.webp';try{await decodeAssetImage(plate);app.dataset.plate='painted-p3';}catch{app.dataset.plate='failed';}}else app.dataset.plate='failed';}
- await paintedRoom;
+}
+async function build(){
+ app.dataset.boot='assets';
+ const art=Promise.all([loadPaintedRoom(),loadPlate()]);
+ // Scene art is cosmetic, not a prerequisite to playing. Cap the join;
+ // late successful resources can still promote the vector fallback.
+ await bounded(art,12000).catch(()=>{app.dataset.artBudget='expired';});
+ app.dataset.boot='renderer';
+
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
@@ -102,11 +111,12 @@ async function build(){
   if(!nextFrame||now>=nextFrame-1){elapsed+=last?Math.min(.16,(now-last)/1000):0;last=now;nextFrame=nextFrame?Math.max(nextFrame+interval,now+1):now+interval;const pose=bay.update(elapsed);if(frame%5===0){app.dataset.crewPose=pose;app.dataset.crewDuty=bay.scene.userData.crewDuty;}draw();}
   raf=requestAnimationFrame(loop);}
  function start(){if(active&&!document.hidden&&!reduce.matches&&!raf)raf=requestAnimationFrame(loop);}
- app.dataset.crewPose=bay.update(0);resize();app.dataset.ready='true';status.hidden=true;syncOpticalID();
+ app.dataset.crewPose=bay.update(0);resize();app.dataset.ready='true';app.dataset.boot='ready';status.hidden=true;syncOpticalID();
  window.addEventListener('resize',resize);window.addEventListener('pagehide',pause);window.addEventListener('pageshow',()=>{resize();start();});
  document.addEventListener('visibilitychange',()=>{app.dataset.suspended=String(document.hidden);if(document.hidden)pause();else{resize();start();}});
- reduce.addEventListener('change',()=>{if(reduce.matches){pause();drawOptics(performance.now());drawInterface(0);}else{syncOpticalID();start();}});
+ const motionChanged=()=>{if(reduce.matches){pause();drawOptics(performance.now());drawInterface(0);}else{syncOpticalID();start();}};if(typeof reduce.addEventListener==='function')reduce.addEventListener('change',motionChanged);else reduce.addListener(motionChanged);
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;pause();app.dataset.ready='fallback';syncOpticalID();status.hidden=false;status.textContent='DISPLAY PAUSED · SORTIE AVAILABLE';});
  renderer.domElement.addEventListener('webglcontextrestored',()=>{active=true;resize();app.dataset.ready='true';status.hidden=true;syncOpticalID();start();});start();
 }
-void build().catch(e=>{console.error('Hangar display',e);app.dataset.ready='fallback';status.textContent='3D DISPLAY UNAVAILABLE · SORTIE AVAILABLE';});
+void build().catch(e=>{console.error('Hangar display',e);app.dataset.ready='fallback';app.dataset.boot='renderer-failed';status.hidden=false;status.textContent='3D DISPLAY UNAVAILABLE · SORTIE AVAILABLE';});
+window.addEventListener('resize',()=>{if(app.dataset.ready!=='true'){layout();refreshFrames();}});

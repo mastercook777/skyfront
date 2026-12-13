@@ -57,8 +57,9 @@ for(const engine of [chromium,webkit]){
   await expectAttr(app,'#hangar','data-room','painted-p10');await expectAttr(app,'#hangar','data-plate','painted-p5');
   await app.locator('#hub-projector[data-registration]:not([data-registration$="-fallback"])').waitFor({state:'attached',timeout:35000});
   for(const p of ['hub/bridge-foreground-p10.webp','hub/service-bay-p5.webp','hub/projector-p19.webp'])if(!hits.has(p))throw Error('Missing Hub CDN recovery: '+p);
-  await app.locator('#sortie').click();await app.waitForURL('**/game.html?prepare=1');
-  await app.locator('#deckDialog').waitFor({state:'visible',timeout:30000});
+  await app.locator('#sortie').click();await app.waitForURL('**/game.html**');
+  await expectAttr(app,'#game','data-session','match',30000);
+  await app.locator('#deckDialog').waitFor({state:'hidden',timeout:30000});
   console.log('JSD_APP_VERIFIED: real CDN recovered blocked opening image/manifest/music, integrity mismatch, Hub artwork, and playable deck entry');
   await app.close();
   const broken=await browser.newPage();

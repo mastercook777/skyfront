@@ -1,3 +1,6 @@
+## v0.5.152 — N5 bounded Hub initialization
+- Limit cosmetic asset wait, recover static Operator art, support older WebViews and independently expose retry/battle entry when Hub stalls. Update live mirror test for direct sortie. Preserve accepted art and gameplay.
+
 ## v0.5.151 — release-atomic Title layout / WebKit guard
 - Embed Title CSS in release HTML, replace implicit menu grid with fixed approved logical slots, validate on WebKit and verify online style release marker. Preserve locked art, music and Hub.
 

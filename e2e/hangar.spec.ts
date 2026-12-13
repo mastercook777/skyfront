@@ -335,3 +335,23 @@ test('B2 context action, draft confirmation, cancel and actual ordered sortie',a
  await expect(page.locator('#game')).toHaveAttribute('data-sortie-active','true');expect(new URL(page.url()).searchParams.has('deploy')).toBe(false);
  await page.locator('.live-sortie-skip').click();await expect(page.locator('#game')).toHaveAttribute('data-sortie-phase','playing',{timeout:20000});
 });
+
+test('Hub recovers from stalled cosmetic assets without blocking deployment',async({page})=>{
+ test.setTimeout(60000);
+ await page.route('**/hub/bridge-foreground-p10.webp',()=>{});
+ await page.route('**/hub/service-bay-p5.webp',()=>{});
+ await page.route('**/op/title/operator-p3.10-open.webp',()=>{});
+ await page.goto('/hangar.html',{waitUntil:'domcontentloaded'});
+ const hub=page.locator('#hangar');await expect(hub).toHaveAttribute('data-ready','true',{timeout:23000});
+ await expect(page.locator('#scene-status')).toBeHidden();await expect(page.locator('#sortie')).toBeVisible();
+ await expect(page.locator('#sortie')).toHaveAttribute('href',/deploy=hub/);
+ await page.locator('#mission').click();await expect(page.locator('#hub-deck-edit')).toBeVisible();
+});
+test('Hub static recovery works even when module loading fails',async({page})=>{
+ test.setTimeout(45000);
+ await page.route('**/assets/*.js',r=>r.abort());
+ await page.goto('/hangar.html',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#hub-recovery')).toBeVisible({timeout:22000});
+ await expect(page.locator('#scene-status')).toBeHidden();
+ await expect(page.locator('#hub-recovery a')).toHaveAttribute('href','./game.html?prepare=1');
+});

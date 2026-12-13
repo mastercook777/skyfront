@@ -445,3 +445,6 @@ html,body,#hangar{overflow:clip;overscroll-behavior:none}
 #hangar[data-room=painted-p10][data-view=simulator] .sortie-button:before{background-image:url('/hub/p10-sortie-sim.svg');filter:drop-shadow(0 0 2px #65c9f266) drop-shadow(0 0 5px #4cc4fa26)}
 #hangar[data-room=painted-p10] .sortie-button:active:before{filter:brightness(1.12) drop-shadow(0 0 3px #ffbc6970)}
 #hangar[data-room=painted-p10][data-view=simulator] .sortie-button:active:before{filter:brightness(1.12) drop-shadow(0 0 3px #71dcff70)}
+
+/* Recovery only: never cover the action rail or alter the locked healthy scene. */
+#hub-recovery[hidden]{display:none!important}#hub-recovery{position:absolute;z-index:7;left:33%;right:29%;top:38%;display:grid;gap:6px;padding:10px;text-align:center;background:#132737ef;border:1px solid #9bbccd;color:#e4edf5;font:700 clamp(10px,2cqh,15px) Arial,sans-serif}#hub-recovery a,#hub-recovery button{display:block;padding:7px;border:1px solid #9bbccd;background:#294659;color:#f2f6fa;font:inherit;text-decoration:none;cursor:pointer}#hub-recovery a{border-color:#f4c787;color:#ffe4ae;background:#41382b}
