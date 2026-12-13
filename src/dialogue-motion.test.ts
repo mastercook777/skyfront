@@ -2,3 +2,6 @@ import {describe,it,expect} from 'vitest';import {mouthDefaults,validPreset,spea
 describe('dialogue preview',()=>{it('keeps presets bounded and states repeatable',()=>{for(const p of Object.values(mouthDefaults))expect(validPreset(p)).toEqual(p);expect(validPreset({...mouthDefaults.pilot,x:2})).toBeNull();expect(aperture(0)).toBe(0);expect(aperture(1)).toBeLessThan(aperture(2));const frames=Array.from({length:80},(_,i)=>speakingCel(i/8,8));expect(new Set(frames)).toEqual(new Set([0,1,2]));expect(frames).toEqual(Array.from({length:80},(_,i)=>speakingCel(i/8,8)));});});
 
  it('D02 offers all four independent states with silent holds',()=>{const frames=Array.from({length:88},(_,i)=>paintedSpeakingCel(i/8,8));expect(new Set(frames)).toEqual(new Set([0,1,2,3]));expect(frames[0]).toBe(0);expect(frames).toEqual(Array.from({length:88},(_,i)=>paintedSpeakingCel(i/8,8)));});
+
+import {paintedCelAlpha} from './dialogue-painted-cels';
+ it('D03 preserves lower painted lip and feathers only extended skin',()=>{for(const x of [12,42,70]){expect(paintedCelAlpha(x,44)).toBe(255);expect(paintedCelAlpha(x,47)).toBe(255);expect(paintedCelAlpha(x,49)).toBeGreaterThan(220);expect(paintedCelAlpha(x,55)).toBeLessThan(5);for(let y=48;y<55;y++)expect(paintedCelAlpha(x,y+1)).toBeLessThanOrEqual(paintedCelAlpha(x,y));}expect(paintedCelAlpha(0,44)).toBeLessThan(5);});
