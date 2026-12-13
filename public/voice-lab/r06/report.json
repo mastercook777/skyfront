@@ -1,0 +1,90 @@
+[
+  {
+    "cue": "launch",
+    "label": "出击 / Launch",
+    "text": "Vanguard, launching. I'll take point.",
+    "direction": "A pilot acknowledging launch clearance. Calm focus, confident resolve, slight lift on the last phrase. Spoken as cockpit dialogue, not a narrator.",
+    "voice": "A",
+    "voice_label": "冷静王牌 / Ace",
+    "identity": "Native General American English speaking man in his late twenties. Clear grounded mid-low register, youthful adult military pilot, controlled intensity, precise natural diction, confident but modest, warm underneath. Cinematic English-language sci-fi animation acting. No exaggerated gravel, no non-native accent.",
+    "seconds": 2.56,
+    "wall_seconds": 15.84
+  },
+  {
+    "cue": "warning-neutral",
+    "label": "紧急战况 · 默认 / Neutral",
+    "text": "I'm taking heavy fire! Need to pull back!",
+    "direction": "Read the words evenly without urgency, natural everyday speaking voice.",
+    "voice": "A",
+    "voice_label": "冷静王牌 / Ace",
+    "identity": "Native General American English speaking man in his late twenties. Clear grounded mid-low register, youthful adult military pilot, controlled intensity, precise natural diction, confident but modest, warm underneath. Cinematic English-language sci-fi animation acting. No exaggerated gravel, no non-native accent.",
+    "seconds": 3.52,
+    "wall_seconds": 20.47
+  },
+  {
+    "cue": "warning-urgent",
+    "label": "紧急战况 · 导演 / Urgent",
+    "text": "I'm taking heavy fire! Need to pull back!",
+    "direction": "React to sudden danger mid-battle, sharp breath, forceful clipped first phrase and urgent decision in the second. Determined rather than panicked. Remain intelligible over radio, do not scream.",
+    "voice": "A",
+    "voice_label": "冷静王牌 / Ace",
+    "identity": "Native General American English speaking man in his late twenties. Clear grounded mid-low register, youthful adult military pilot, controlled intensity, precise natural diction, confident but modest, warm underneath. Cinematic English-language sci-fi animation acting. No exaggerated gravel, no non-native accent.",
+    "seconds": 2.88,
+    "wall_seconds": 17.65
+  },
+  {
+    "cue": "return",
+    "label": "胜利归来 / Relief",
+    "text": "All clear. Nice work down there. Let's head home.",
+    "direction": "The same pilot after a hard-fought victory. Release the tension, audible relief and a small warm smile, restrained satisfaction, not a triumphant announcer.",
+    "voice": "A",
+    "voice_label": "冷静王牌 / Ace",
+    "identity": "Native General American English speaking man in his late twenties. Clear grounded mid-low register, youthful adult military pilot, controlled intensity, precise natural diction, confident but modest, warm underneath. Cinematic English-language sci-fi animation acting. No exaggerated gravel, no non-native accent.",
+    "seconds": 4.32,
+    "wall_seconds": 25.89
+  },
+  {
+    "cue": "launch",
+    "label": "出击 / Launch",
+    "text": "Vanguard, launching. I'll take point.",
+    "direction": "A pilot acknowledging launch clearance. Calm focus, confident resolve, slight lift on the last phrase. Spoken as cockpit dialogue, not a narrator.",
+    "voice": "B",
+    "voice_label": "热血先锋 / Vanguard",
+    "identity": "Native General American English speaking man in his mid twenties. Clear energetic middle register, youthful adult heroic fighter pilot, bright forward resonance, natural American diction, a lively courageous personality and sincere warmth. Expressive Japanese-style mecha animation English dubbing, never cartoonish or shouting by default, no non-native accent.",
+    "seconds": 2.4,
+    "wall_seconds": 14.68
+  },
+  {
+    "cue": "warning-neutral",
+    "label": "紧急战况 · 默认 / Neutral",
+    "text": "I'm taking heavy fire! Need to pull back!",
+    "direction": "Read the words evenly without urgency, natural everyday speaking voice.",
+    "voice": "B",
+    "voice_label": "热血先锋 / Vanguard",
+    "identity": "Native General American English speaking man in his mid twenties. Clear energetic middle register, youthful adult heroic fighter pilot, bright forward resonance, natural American diction, a lively courageous personality and sincere warmth. Expressive Japanese-style mecha animation English dubbing, never cartoonish or shouting by default, no non-native accent.",
+    "seconds": 3.52,
+    "wall_seconds": 20.76
+  },
+  {
+    "cue": "warning-urgent",
+    "label": "紧急战况 · 导演 / Urgent",
+    "text": "I'm taking heavy fire! Need to pull back!",
+    "direction": "React to sudden danger mid-battle, sharp breath, forceful clipped first phrase and urgent decision in the second. Determined rather than panicked. Remain intelligible over radio, do not scream.",
+    "voice": "B",
+    "voice_label": "热血先锋 / Vanguard",
+    "identity": "Native General American English speaking man in his mid twenties. Clear energetic middle register, youthful adult heroic fighter pilot, bright forward resonance, natural American diction, a lively courageous personality and sincere warmth. Expressive Japanese-style mecha animation English dubbing, never cartoonish or shouting by default, no non-native accent.",
+    "seconds": 3.52,
+    "wall_seconds": 20.74
+  },
+  {
+    "cue": "return",
+    "label": "胜利归来 / Relief",
+    "text": "All clear. Nice work down there. Let's head home.",
+    "direction": "The same pilot after a hard-fought victory. Release the tension, audible relief and a small warm smile, restrained satisfaction, not a triumphant announcer.",
+    "voice": "B",
+    "voice_label": "热血先锋 / Vanguard",
+    "identity": "Native General American English speaking man in his mid twenties. Clear energetic middle register, youthful adult heroic fighter pilot, bright forward resonance, natural American diction, a lively courageous personality and sincere warmth. Expressive Japanese-style mecha animation English dubbing, never cartoonish or shouting by default, no non-native accent.",
+    "seconds": 3.68,
+    "wall_seconds": 22.09
+  }
+]
