@@ -1,5 +1,8 @@
-# Current handoff — v0.5.171
+# Current handoff — v0.5.172
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## D03 — lower-lip matte refinement
+Producer approves D02 shapes and prefers static jaw over unnatural movement. Preserve exact D02 atlas and P3.10 neutral, registration, cadence and Pilot. Move lower feather into six extra pixels of existing edge skin; preserve lower lip opacity; no facial warp or invented shadow. Studio only. Add matte regression; physical visual acceptance pending.
 
 ## D02 — independent painted dialogue cels
 Producer rejects pixel displacement and approves independently generated mouth artwork. Three cropped generated mouth cels (half/open/round) plus exact approved P3.10 closed base, isolated Dialogue Studio only. Candidate strip art/op/candidates/operator-mouth-d02.webp; rigid placement and seam color/alpha matching only. No opening-shape slider for Operator; Pilot remains D01 legacy. Existing P01/local audio cadence is approximate, not amplitude synchronization. Full generated review sheet remains in chat; no approved master claim. Browser/device visual acceptance pending; no locked scene changes.
