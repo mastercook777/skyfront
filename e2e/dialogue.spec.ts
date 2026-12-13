@@ -1,0 +1,14 @@
+import {test,expect} from '@playwright/test';
+test('D01 real approved portraits, mouth states and voice preview',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/dialogue.html');const studio=page.locator('#dialogue-studio');await expect(studio).toHaveAttribute('data-art','ready');await expect(studio).toHaveAttribute('data-cel','0');await expect(page.locator('#cue option')).toHaveCount(3);
+ const snap=()=>page.locator('#portrait').evaluate((el:HTMLCanvasElement)=>{const c=el.getContext('2d')!,d=c.getImageData(0,0,el.width,el.height).data;let hash=0;for(let i=0;i<d.length;i++)hash=(hash*31+d[i])|0;return hash;});
+ for(const role of ['pilot','operator']){
+  await page.locator('#'+role).click();await expect(studio).toHaveAttribute('data-art','ready');await expect(studio).toHaveAttribute('data-cel','0');const closed=await snap();
+  await page.locator('[data-pose="2"]').click();await expect(studio).toHaveAttribute('data-cel','2');expect(await snap()).not.toBe(closed);
+  await page.locator('[data-pose="0"]').click();await expect(studio).toHaveAttribute('data-cel','0');expect(await snap()).toBe(closed);
+  await page.locator('#loop').click();await expect(studio).toHaveAttribute('data-cel',/[12]/);await page.locator('#stop').click();await expect(studio).toHaveAttribute('data-cel','0');
+  await page.locator('#speak').click();await expect(page.locator('#mode-label')).toHaveText('VOICE',{timeout:10000});await expect(page.locator('#mode-label')).toHaveText('IDLE',{timeout:12000});await expect(studio).toHaveAttribute('data-cel','0');
+ }
+ await page.locator('#slider-opening').fill('0.35');await expect(page.locator('#preset')).toHaveValue(/0.35/);await page.reload();await page.locator('#operator').click();await expect(page.locator('#preset')).toHaveValue(/0.35/);await page.locator('#reset').click();expect(errors).toEqual([]);
+});

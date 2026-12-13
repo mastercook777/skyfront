@@ -1,5 +1,8 @@
-# Current handoff — v0.5.167
+# Current handoff — v0.5.168
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## D01 — isolated dialogue animation review
+Producer accepts v0.5.167 visuals and requests a dedicated OP Studio mouth animation tab. Add /dialogue.html with approved helmet pilot and exact Hub P3.10 Operator, localized feathered mouth cels, adjustable registration/opening/cadence, manual/loop and actual P01 cue playback plus local audio, persistent independent presets and JSON. Defaults are trial registration, not accepted art; no production binding or changes to locked scenes. Verify actual portraits, closed/open pixels and playback in browser before marking delivery.
 
 ## R11.1 — close direct-entry inline matte gap
 R11 WebKit direct entry test detected old #102329 inline battle body background, despite correct runtime and root CSS. Set inline background to #07101b before scripts. No other changes. Re-run existing tests.

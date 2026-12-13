@@ -1,3 +1,7 @@
+## v0.5.168 — D01 dialogue animation Studio
+- Add dedicated Cinematic Studio dialogue tab, approved helmet Pilot and Hub Operator portraits, localized adjustable three-state speaking animation, magnified preview, manual/loop and P01/local voice playback, independent preset persistence and JSON.
+- Isolated review only; no game integration or locked art edits.
+
 ## v0.5.167 — complete R11 direct-entry matte
 - Align the standalone battle HTML inline body background with the unified matte, including before game scripts execute. No geometry or game changes.
 
