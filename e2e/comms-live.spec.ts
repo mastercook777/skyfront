@@ -1,0 +1,33 @@
+import {test,expect} from '@playwright/test';
+test('ordinary entry never mounts experiment',async({page})=>{
+ await page.goto('/game.html');
+ await expect(page.locator('#game')).toBeVisible({timeout:45000});
+ await expect(page.locator('.lc-card')).toHaveCount(0);
+ expect(await page.locator('#game').getAttribute('data-comms-experiment')).toBeNull();
+});
+test('opt-in single document real sortie, comms, debrief and exit',async({page},info)=>{
+ test.setTimeout(180000);
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ let nav=0;page.on('framenavigated',f=>{if(f===page.mainFrame())nav++;});
+ await page.goto('/?preview=title&comms=1&commsReview=1');
+ await expect(page.locator('#title-start')).toBeVisible({timeout:45000});await page.locator('#title-start').click();
+ await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true',{timeout:35000});
+ await page.locator('#mission').click();await page.locator('#sortie').click();
+ const game=page.locator('#game');
+ await expect(game).toHaveAttribute('data-comms-experiment','ready',{timeout:35000});
+ await expect(game).toHaveAttribute('data-comms-voices','13',{timeout:15000});
+ await expect(game).toHaveAttribute('data-comms-portraits','2');
+ await expect(game).toHaveAttribute('data-comms-cue','op.launch',{timeout:20000});
+ await expect(page.locator('#live-sortie .lc-card')).toBeVisible();await page.screenshot({path:'test-results/comms-sortie-'+info.project.name+'.png'});
+ await expect(game).toHaveAttribute('data-sortie-phase','playing',{timeout:30000});
+ const fire=async(detail:string)=>page.evaluate(detail=>window.dispatchEvent(new CustomEvent('skyfront-comms-review',{detail})),detail);
+ await fire('hq-attack');await expect(game).toHaveAttribute('data-comms-cue','op.hq.attack',{timeout:15000});
+ const box=page.locator('#game>.lc-card');await expect(box).toBeVisible();
+ const geometry=await page.evaluate(()=>{const r=document.querySelector<HTMLElement>('.lc-card')!,h=document.querySelector<HTMLElement>('#heroHud')!,g=document.querySelector<HTMLElement>('#game')!,lower=document.querySelector<HTMLElement>(g.classList.contains('touch-layout')?'#stick':'.telemetry')!;return {left:r.offsetLeft,heroLeft:h.offsetLeft,width:r.offsetWidth,heroWidth:h.offsetWidth,top:r.offsetTop,heroBottom:h.offsetTop+h.offsetHeight,bottom:r.offsetTop+r.offsetHeight,lowerTop:lower.offsetTop};});
+ expect(geometry.left).toBe(geometry.heroLeft);expect(geometry.width).toBe(geometry.heroWidth);expect(geometry.top).toBeGreaterThan(geometry.heroBottom);expect(geometry.bottom).toBeLessThanOrEqual(geometry.lowerTop);
+ await page.screenshot({path:'test-results/comms-battle-'+info.project.name+'.png'});
+ await fire('victory');await expect(page.locator('#matchEnd')).toBeVisible({timeout:15000});await expect(page.locator('#matchResult')).toHaveText('VICTORY');await expect(game).toHaveAttribute('data-comms-cue','op.victory',{timeout:10000});
+ await expect(page.locator('#matchEnd .lc-card')).toBeVisible();await expect(page.locator('#copyBattleReport')).toBeVisible();await expect(page.locator('#returnPractice')).toBeVisible();await page.screenshot({path:'test-results/comms-result-'+info.project.name+'.png'});
+ await page.locator('#returnPractice').click();await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true',{timeout:35000});await expect(page.locator('.lc-card')).toHaveCount(0);
+ expect(nav).toBe(1);expect(errors).toEqual([]);
+});
