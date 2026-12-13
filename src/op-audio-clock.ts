@@ -1,3 +1,4 @@
+import {audioContext} from './runtime-audio';
 import {OP_DURATION,audioOffsetForDuration} from './op-timeline';
 /** Decode once from a local Blob. Only the configured preview region is retained in memory.
  * AudioContext's hardware clock drives the animation; never stream/seek an MP3
@@ -12,7 +13,7 @@ export class PreviewAudio{
  setMuted(value:boolean){this.muted=value;if(this.gain&&this.ctx){const now=this.ctx.currentTime,param=this.gain.gain;param.cancelScheduledValues(now);param.setTargetAtTime(value?0:1,now,.012);}}
  private startTime=0;
  private position=0;
- private getContext(){if(this.ctx)return this.ctx;const C=window.AudioContext??(window as Window&{webkitAudioContext?:typeof AudioContext}).webkitAudioContext;if(!C)throw new Error('Web Audio unavailable');return this.ctx=new C();}
+ private getContext(){if(this.ctx)return this.ctx;return this.ctx=audioContext();}
  async decode(blob:Blob,validateDuration?:(duration:number)=>boolean):Promise<AudioBuffer>{const ctx=this.getContext();const full=await ctx.decodeAudioData(await blob.arrayBuffer());if(validateDuration&&!validateDuration(full.duration))throw new Error('Unexpected official soundtrack duration.');const offset=this.offsetForDuration(full.duration);if(offset===null)throw new Error('Expected the full Take 1 or the matching preview cut.');if(this.preserveTail&&offset===0&&full.duration>=this.duration)return full;const start=Math.round(offset*full.sampleRate),length=Math.round(this.duration*full.sampleRate);const trimmed=ctx.createBuffer(full.numberOfChannels,length,full.sampleRate);for(let i=0;i<full.numberOfChannels;i++){const samples=full.getChannelData(i).subarray(start,Math.min(full.length,start+length));trimmed.copyToChannel(samples,i);}return trimmed;}
  use(buffer:AudioBuffer|null){this.stop();this.buffer=buffer;this.position=0;}
  async resume(){const ctx=this.getContext();if(ctx.state!=='running')await ctx.resume();if(ctx.state!=='running')throw new Error('Audio not running');}

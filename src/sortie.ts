@@ -1,5 +1,4 @@
 import {bounded,fetchOpeningAudio,decodeAssetImage,prewarmHub} from './asset-network';
-import './hud-clite.css';
 // Title CSS is embedded in the release HTML by Vite.
 import {landscapeSurface,logicalDelta} from './immersive';
 import {TitleCast} from './sortie-title-cast';
@@ -12,7 +11,10 @@ import {renderBow,highAirMotion} from './sortie-bow';
 import {PreviewAudio} from './op-audio-clock';
 import {transitionTo,prefetchScene,revealScene} from './scene-transit';
 import {readTrack,writeTrack} from './op-local-audio';
-const $=<E extends HTMLElement>(id:string)=>document.getElementById(id) as E;
+import {SceneScope} from './scene-scope';
+export function mountOpening(scope:SceneScope,route=new URL(location.href)){
+const openingRoot=document.getElementById('app')!;
+const $=<E extends HTMLElement>(id:string)=>(id==='app'?openingRoot:openingRoot.querySelector('#'+id)) as E;
 const stage=$('stage'),scene=$('scene'),portrait=$('portrait'),flash=$('flash'),launch=$<HTMLCanvasElement>('launch'),pilot=$<HTMLImageElement>('pilot'),operator=$<HTMLImageElement>('operator');
 const play=$<HTMLButtonElement>('play'),replay=$<HTMLButtonElement>('replay'),seek=$<HTMLInputElement>('seek'),file=$<HTMLInputElement>('file'),clear=$<HTMLButtonElement>('clear'),defaultMusic=$<HTMLButtonElement>('default-music'),status=$('status');
 const fortressLayer=new Image(),gateLayer=new Image();fortressLayer.src=import.meta.env.BASE_URL+'op/sortie/fortress-bow.webp';gateLayer.src=import.meta.env.BASE_URL+'op/sortie/gate-bow.webp';
@@ -37,11 +39,11 @@ const cast=[new TitleCast(titlePilot,0,import.meta.env.BASE_URL),new TitleCast(t
 const titleLogoArt=$<HTMLImageElement>('title-logo-art');
 const logoReviewButtons=[$<HTMLButtonElement>('logo-a'),$<HTMLButtonElement>('logo-c')],logoJump=$<HTMLButtonElement>('logo-jump');
 const logoReviewImages=['skyfront-logo-a-r6.svg','skyfront-logo-c-r2.svg'].map(file=>{const image=new Image();image.src=import.meta.env.BASE_URL+'op/title/'+file;return image;});
-const logoReviewQuery=new URLSearchParams(location.search),production=logoReviewQuery.get('mode')==='game';
+const logoReviewQuery=route.searchParams,production=logoReviewQuery.get('mode')==='game';
 // Production Title return is a one-shot navigation request, never a sticky reload mode.
 const reload=performance.getEntriesByType('navigation').some(e=>(e as PerformanceNavigationTiming).type==='reload');
 const previewTitle=logoReviewQuery.get('preview')==='title'&&(!production||!reload);
-if(production&&logoReviewQuery.has('preview')){const clean=new URL(location.href);clean.searchParams.delete('preview');try{history.replaceState(history.state,'',clean.href);}catch{/* URL cleanup may be unavailable */}}
+if(!scope.runtime&&production&&logoReviewQuery.has('preview')){const clean=new URL(location.href);clean.searchParams.delete('preview');try{history.replaceState(history.state,'',clean.href);}catch{/* URL cleanup may be unavailable */}}
 const SOUND_KEY='skyfront.opening.muted';
 let muted=false,hasSoundPreference=false;
 if(production){try{const saved=localStorage.getItem(SOUND_KEY);hasSoundPreference=saved==='1'||saved==='0';muted=saved==='1';}catch{/* session only */}}
@@ -55,7 +57,7 @@ function layoutOpening(){
  const root=document.documentElement;root.dataset.sortieRotation=app.dataset.rotation;
  root.style.setProperty('--op-view-w',surface.width+'px');root.style.setProperty('--op-view-h',surface.height+'px');root.style.setProperty('--op-shift',w+'px');
 }
-if(production){document.documentElement.dataset.sortieMode='game';layoutOpening();window.addEventListener('resize',layoutOpening);window.addEventListener('orientationchange',layoutOpening);window.visualViewport?.addEventListener('resize',layoutOpening);window.addEventListener('pageshow',layoutOpening);}
+if(production){document.documentElement.dataset.sortieMode='game';layoutOpening();scope.events(window).addEventListener('resize',layoutOpening);scope.events(window).addEventListener('orientationchange',layoutOpening);scope.events(window.visualViewport)?.addEventListener('resize',layoutOpening);scope.events(window).addEventListener('pageshow',layoutOpening);}
 function selectReviewLogo(i:number){titleLogoArt.src=logoReviewImages[i].src;titleLogoArt.dataset.variant=i===0?'a':'c';document.querySelector('.title-logo-fx')!.toggleAttribute('hidden',i!==0);logoReviewButtons.forEach((button,index)=>button.setAttribute('aria-pressed',String(i===index)));}
 selectReviewLogo(!production&&logoReviewQuery.get('logo')==='c'?1:0);
 logoReviewButtons.forEach((button,i)=>button.onclick=()=>selectReviewLogo(i));
@@ -69,6 +71,7 @@ for(const panel of [titleDatabase,titleOptions]){for(const button of panel.query
 for(const panel of [titleDatabase,titleOptions]){const body=panel.querySelector<HTMLElement>('.title-panel-body')!;let lastX=0,lastY=0,active=false;body.addEventListener('touchstart',e=>{if(app.dataset.rotation!=='clockwise')return;active=true;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;},{passive:true});body.addEventListener('touchmove',e=>{if(!active||app.dataset.rotation!=='clockwise')return;const t=e.touches[0],d=logicalDelta(t.clientX-lastX,t.clientY-lastY,true);lastX=t.clientX;lastY=t.clientY;if(body.scrollHeight>body.clientHeight&&Math.abs(d.y)>1){if(e.cancelable)e.preventDefault();body.scrollTop-=d.y;}},{passive:false});for(const event of ['touchend','touchcancel'])body.addEventListener(event,()=>{active=false;});}
 function titlePart(el:HTMLElement,value:number){const str=String(value);if(el.style.getPropertyValue('--reveal')!==str){el.style.setProperty('--reveal',str);el.style.opacity=str;}setHidden(el,value<=.001);if(el instanceof HTMLAnchorElement||el instanceof HTMLButtonElement){const tab=value>.95?0:-1,pe=value>.95?'auto':'none';if(el.tabIndex!==tab)el.tabIndex=tab;if(el.style.pointerEvents!==pe)el.style.pointerEvents=pe;}}
 const audio=new PreviewAudio(SORTIE_END,sortieAudioOffset,true);
+scope.own(()=>{epoch++;titleIdle=0;stop();audio.use(null);animatic?.dispose();animatic=null;});
 $('title-start').addEventListener('click',e=>{if(!production||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();transitionTo(($('title-start') as HTMLAnchorElement).href,()=>audio.fadeOut());});
 const AUDIO_KEY='sortie-take1';
 // Separate immutable official cache from the private imported track and mute marker.
@@ -113,16 +116,16 @@ function syncEntry(time=local){
  entryGate.classList.toggle('failed',!!entryFailure);entryFallback.hidden=!entryFailure&&entryProgress==='LOADING';
 }
 function controls(){play.disabled=!ready||loading||restoring;replay.disabled=!ready||loading||restoring;defaultMusic.disabled=!ready||loading||restoring;logoReviewButtons.forEach(button=>button.disabled=!ready);logoJump.disabled=!ready||loading||restoring;($<HTMLButtonElement>('logo-fx-preview')).disabled=!ready||loading||restoring;titleMusic.disabled=!ready||loading||restoring;syncSound();syncEntry();}
-function schedule(){if(!raf&&!document.hidden&&(playing||titleIdle))raf=requestAnimationFrame(loop);}
-function cancelFrame(){if(raf){cancelAnimationFrame(raf);raf=0;}}
+function schedule(){if(scope.active&&!raf&&!document.hidden&&(playing||titleIdle))raf=scope.frame(loop);}
+function cancelFrame(){if(raf){scope.cancelFrame(raf);raf=0;}}
 function stop(){cancelFrame();if(playing&&audioActive)local=audio.time;else if(playing)local=Math.min(loaded?audio.end:SORTIE_END,Math.max(0,(performance.now()-anchor)/1000));ticket++;playing=false;starting=false;audioActive=false;audio.stop();play.textContent='▶ PLAY';syncEntry();}
 function seekTo(t:number,fadeIn=0){titleIdle=0;local=Math.max(0,Math.min(SORTIE_END,t));anchor=performance.now()-local*1000;if(playing&&audioActive)audio.playAt(local,fadeIn);if(ready)view(local);}
 // Browsers may leave resume() pending until a trusted gesture. Never stall OP on it.
 async function tryAudioResume(timeout=350){
- let timer=0;try{return await Promise.race([audio.resume().then(()=>true,()=>false),new Promise<boolean>(resolve=>{timer=window.setTimeout(()=>resolve(false),timeout);})]);}finally{clearTimeout(timer);}
+ let timer=0;try{return await Promise.race([audio.resume().then(()=>true,()=>false),new Promise<boolean>(resolve=>{timer=scope.later(()=>resolve(false),timeout);})]);}finally{clearTimeout(timer);}
 }
 async function start(){
- titleIdle=0;if(!ready||loading||restoring||starting||playing)return;
+ titleIdle=0;if(!scope.active||!ready||loading||restoring||starting||playing)return;
  if(local>=(loaded?audio.end:SORTIE_END)-.02)seekTo(0);
  const gen=++ticket;starting=true;syncEntry();
  if(loaded&&(!production||!muted)){
@@ -138,16 +141,16 @@ async function unlockCurrentAudio(){
  const gen=ticket;unlocking=true;
  try{if(!await tryAudioResume(500)||gen!==ticket||!playing||muted||audioActive)return;local=Math.min(audio.end,Math.max(0,(performance.now()-anchor)/1000));audio.playAt(local,.07);audioActive=true;syncSound();}catch{/* silent OP remains usable */}finally{unlocking=false;}
 }
-if(production){const gesture=(e:Event)=>{if(e.target instanceof Element&&e.target.closest('#op-sound,#title-music'))return;void unlockCurrentAudio();};document.addEventListener('click',gesture,{capture:true});document.addEventListener('pointerup',gesture,{capture:true});document.addEventListener('keydown',gesture,{capture:true});}
+if(production){const gesture=(e:Event)=>{if(e.target instanceof Element&&e.target.closest('#op-sound,#title-music'))return;void unlockCurrentAudio();};scope.events(document).addEventListener('click',gesture,{capture:true});scope.events(document).addEventListener('pointerup',gesture,{capture:true});scope.events(document).addEventListener('keydown',gesture,{capture:true});}
 opSound.onclick=()=>{if(!loaded)return;if(!muted&&!audioActive&&production){void unlockCurrentAudio();return;}setOpeningMuted(!muted);};
 skipOP.onclick=()=>{if(!playing)return;const now=audioActive?audio.time:Math.max(0,(performance.now()-anchor)/1000),target=openingSkipTarget(now);if(target===null)return;stage.dataset.skipTarget=target.toFixed(3);seekTo(target,.07);void unlockCurrentAudio();};
-play.onclick=()=>{if(playing||starting)stop();else void start();};replay.onclick=()=>{stop();seekTo(0);void start();};$('title-replay').onclick=()=>{closeTitlePanels();replay.click();};$('title-full').onclick=()=>{closeTitlePanels();$('full').click();};for(const link of titleMenu)if(link instanceof HTMLAnchorElement)link.addEventListener('click',stop);seek.oninput=()=>seekTo(Number(seek.value));logoJump.onclick=()=>seekTo(SORTIE_END);
+play.onclick=()=>{if(playing||starting)stop();else void start();};replay.onclick=()=>{stop();seekTo(0);void start();};$('title-replay').onclick=()=>{closeTitlePanels();replay.click();};$('title-full').onclick=()=>{closeTitlePanels();$('full').click();};for(const link of titleMenu)if(link instanceof HTMLAnchorElement)link.addEventListener('click',()=>{if(!scope.runtime)stop();});seek.oninput=()=>seekTo(Number(seek.value));logoJump.onclick=()=>seekTo(SORTIE_END);
 $('logo-fx-preview').onclick=()=>{if(reduceCast.matches){status.textContent='REDUCED MOTION · Logo glint disabled by system preference.';return;}if(stage.dataset.shot!=='title')seekTo(SORTIE_END);selectReviewLogo(0);for(const animation of document.querySelector('.title-logo-fx')!.getAnimations({subtree:true})){animation.currentTime=0;animation.play();}};
 $('full').onclick=()=>{if(document.fullscreenElement)void document.exitFullscreen();else if(typeof (production?document.documentElement:stage).requestFullscreen==='function')void (production?document.documentElement:stage).requestFullscreen().catch(()=>{status.textContent='Rotate to landscape for larger preview.';});else status.textContent='Rotate to landscape for larger preview.';};
 function resetAudio(){stop();loaded=false;loading=false;epoch++;audio.use(null);titleCues=[...TITLE_MENU_CUES];stage.dataset.audio='silent';delete stage.dataset.audioSource;clear.hidden=true;file.value='';controls();}
 async function load(blob:Blob,save:boolean,bundled=false):Promise<boolean>{
  resetAudio();const gen=epoch;loading=true;clear.hidden=false;stage.dataset.audio='decoding';controls();status.textContent=bundled?'Decoding bundled Take 1…':'Decoding Take 1 locally…';
- try{const b=await bounded(audio.decode(blob,bundled?d=>Math.abs(d-104.712)<.3:undefined),20000);if(gen!==epoch)return false;audio.use(b);audio.setMuted(muted);titleCues=titleMenuOnsets(b.getChannelData(0),b.sampleRate);loaded=true;loading=false;stage.dataset.audio='loaded';stage.dataset.audioSource=bundled?'bundled':'local';controls();seekTo(0);status.textContent=bundled?'TAKE 1 READY · Official soundtrack. Tap PLAY.':save?'TAKE 1 READY · Saving on this device…':'TAKE 1 READY · Restored on this device. Tap PLAY.';
+ try{const b=await bounded(audio.decode(blob,bundled?d=>Math.abs(d-104.712)<.3:undefined),20000);if(!scope.active||gen!==epoch)return false;audio.use(b);audio.setMuted(muted);titleCues=titleMenuOnsets(b.getChannelData(0),b.sampleRate);loaded=true;loading=false;stage.dataset.audio='loaded';stage.dataset.audioSource=bundled?'bundled':'local';controls();seekTo(0);status.textContent=bundled?'TAKE 1 READY · Official soundtrack. Tap PLAY.':save?'TAKE 1 READY · Saving on this device…':'TAKE 1 READY · Restored on this device. Tap PLAY.';
   if(bundled&&blob.size===OFFICIAL_BYTES)void writeTrack(blob,OFFICIAL_CACHE_KEY).catch(()=>{});
   if(save){try{await writeTrack(blob,AUDIO_KEY);if(gen===epoch)status.textContent='TAKE 1 READY · Saved on this device. Tap PLAY.';}catch{if(gen===epoch)status.textContent='TAKE 1 READY · Cache unavailable; select the file again next visit.';}}
   return gen===epoch;
@@ -158,7 +161,7 @@ clear.onclick=()=>{restoring=false;resetAudio();status.textContent='SILENT PREVI
  // An empty marker preserves explicit mute across reloads, including bundled music.
  void writeTrack(new Blob([]),AUDIO_KEY).catch(()=>{if(gen===epoch)status.textContent='Audio removed for this session; browser storage could not be cleared.';});
 };
-document.addEventListener('visibilitychange',()=>{if(document.hidden){resumeOnVisible=production&&playing;stop();}else if(resumeOnVisible){resumeOnVisible=false;void start();}else schedule();});window.addEventListener('pagehide',stop);window.addEventListener('pageshow',e=>{if(production&&e.persisted){if(stage.dataset.shot==='title'){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();view(SORTIE_END);}else if(ready&&!playing){seekTo(0);void start();}}});
+scope.events(document).addEventListener('visibilitychange',()=>{if(document.hidden){resumeOnVisible=production&&playing;stop();}else if(resumeOnVisible){resumeOnVisible=false;void start();}else schedule();});scope.events(window).addEventListener('pagehide',stop);scope.events(window).addEventListener('pageshow',e=>{if(production&&e.persisted){if(stage.dataset.shot==='title'){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();view(SORTIE_END);}else if(ready&&!playing){seekTo(0);void start();}}});
 async function restoreAudio(){
  stage.dataset.audio='restoring';status.textContent='Preparing official Take 1…';controls();
  let saved:Blob|null=null;
@@ -199,16 +202,20 @@ titleMusic.onclick=async()=>{if(titleMusic.disabled)return;const info=$('title-o
 async function init(){
  try{
   const images=[fortressLayer,gateLayer,planeLayer,skyLayer,tunnelLayer,pilot,operator,cockpitLayer,guideArt,pilotArt,operatorArt,gripArt,consoleArt,releaseReady,releasePressed,...logoReviewImages];
+  for(const image of images)scope.image(image);for(const c of cast)scope.own(()=>c.dispose());
   const jobs=[...images.map(image=>decodeAssetImage(image)),...cast.map(c=>c.prepare())];let done=0;
   await bounded(Promise.all(jobs.map(async job=>{await job;done++;entryProgress='VISUAL ASSETS '+done+'/'+jobs.length;syncEntry();})),22000);
-  selectReviewLogo(!production&&logoReviewQuery.get('logo')==='c'?1:0);await bounded(titleLogoArt.decode(),3500);
+  if(!scope.active)return;selectReviewLogo(!production&&logoReviewQuery.get('logo')==='c'?1:0);await bounded(titleLogoArt.decode(),3500);
  }
  catch{status.textContent='Opening art failed to load. Refresh and retry.';entryFailure='Opening could not load. You can skip opening and enter Command Hub.';syncEntry();return;}
+ if(!scope.active)return;
  try{animatic=new SortieAnimatic(airliftCanvas,skyLayer,plate,veil,flightBack,consoleArt,releaseReady,releasePressed);}catch{status.textContent='WebGL unavailable for the animatic. Opening preview cannot initialize.';entryFailure='Opening requires WebGL. You can try entering Command Hub.';syncEntry();return;}
- prepareLaunch(compactLaunch);ready=true;entryProgress='OPENING AUDIO';controls();view(0);if(restoring)await restoreAudio();if(previewTitle&&!playing&&!starting){seekTo(SORTIE_END);if(production){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();}}else if(production)void start();syncEntry();
+ prepareLaunch(compactLaunch);ready=true;entryProgress='OPENING AUDIO';controls();view(0);if(restoring)await restoreAudio();if(!scope.active)return;if(previewTitle&&!playing&&!starting){seekTo(SORTIE_END);if(production){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();}}else if(production)void start();syncEntry();
  revealScene();
- if(production)window.setTimeout(()=>{prefetchScene('./hangar.html');void prewarmHub((done,total)=>{stage.dataset.hubPrewarm=done+'/'+total;});},900);
+ if(production)scope.later(()=>{prefetchScene('./hangar.html');void prewarmHub((done,total)=>{stage.dataset.hubPrewarm=done+'/'+total;});},900);
 }
 function loop(){raf=0;if(document.hidden)return;if(!playing){if(titleIdle&&!document.hidden)view(SORTIE_END,titleIdleBase+(performance.now()-titleIdle)/1000);schedule();return;}if(audioActive&&!audio.running){if(!production){stop();status.textContent='Audio interrupted. Tap PLAY to resume.';return;}local=audio.time;audio.stop();audioActive=false;anchor=performance.now()-local*1000;syncSound();}const end=loaded?audio.end:SORTIE_END;local=Math.min(end,audioActive?audio.time:(performance.now()-anchor)/1000);view(Math.min(local,SORTIE_END),local);if(local>=end-.008){stop();local=end;titleIdleBase=end;view(SORTIE_END,end);titleIdle=performance.now();schedule();status.textContent=loaded?'TAKE 1 · Song complete. Tap REPLAY for music from zero.':'End of current sortie. Select Take 1 for music or tap REPLAY.';}schedule();}
 for(const btn of document.querySelectorAll<HTMLButtonElement>('[data-cue]'))btn.onclick=()=>seekTo(Number(btn.dataset.cue));
 syncEntry();document.documentElement.dataset.sortieInitialized='true';void init().catch(()=>{entryFailure='Opening initialization failed. You can skip opening and enter Command Hub.';syncEntry();});
+
+}

@@ -1,4 +1,4 @@
-import {decodeAssetImage,fetchAssetBlob} from './asset-network';
+import {decodeAssetImage,fetchAssetBlob,releaseAssetImage} from './asset-network';
 import {TITLE_ANCHOR,ease} from './sortie-timeline';
 // Independent gust envelopes with recovery and quiet holds. Exterior
 // locks lag the fringe; each lead has a different cadence.
@@ -26,7 +26,7 @@ export class TitleCast{
  private layers:{meta:Patch;image:HTMLImageElement}[]=[];
  private blinkLayer:{meta:Patch;image:HTMLImageElement}|null=null;
  private readonly ctx:CanvasRenderingContext2D;
- private previous='';
+ private previous='';private disposed=false;private pendingImages:HTMLImageElement[]=[];
  private readonly name:string;
  constructor(private readonly canvas:HTMLCanvasElement,private readonly index:number,private readonly base:string){
   this.ctx=canvas.getContext('2d')!;this.name=index===0?'pilot':'operator';
@@ -36,11 +36,12 @@ export class TitleCast{
   const url=this.base+'op/title/',blob=await fetchAssetBlob(url+this.name+'-motion-p3.10.json');
   const m:Manifest=JSON.parse(await blob.text());
   if(m.version!=='p3.10'||m.size!==600||m.locks.length!==titleLockCounts[this.index]||!m.locks.every(p=>validTitlePatch(p,7))||(!validTitlePatch(m.blink,1)||m.blink.w>200||m.blink.h>100)||m.locks.some((a,i)=>m.locks.slice(0,i).some(b=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h)))throw Error('Invalid title motion manifest');
-  const load=async(meta:Patch)=>{const image=new Image();image.src=url+meta.file;await decodeAssetImage(image);if(image.naturalWidth!==meta.w*meta.frames||image.naturalHeight!==meta.h)throw Error('Bad title atlas size: '+meta.file);return {meta,image};};
+  const load=async(meta:Patch)=>{const image=new Image();if(this.disposed)throw Error('Cast disposed');this.pendingImages.push(image);image.src=url+meta.file;await decodeAssetImage(image);if(image.naturalWidth!==meta.w*meta.frames||image.naturalHeight!==meta.h)throw Error('Bad title atlas size: '+meta.file);return {meta,image};};
   const [layers,blink]=await Promise.all([Promise.all(m.locks.map(load)),load(m.blink),decodeAssetImage(this.open)]);
-  this.layers=layers;this.blinkLayer=blink;
+  if(this.disposed)return;this.layers=layers;this.blinkLayer=blink;
   this.canvas.dataset.art='p3.10';this.canvas.dataset.hairLocks=String(this.layers.length);this.canvas.dataset.hairAudit='registered';this.canvas.dataset.blinkBounds=JSON.stringify(m.blink);
  }
+ dispose(){this.disposed=true;releaseAssetImage(this.open);for(const i of this.pendingImages)releaseAssetImage(i);this.pendingImages=[];this.layers=[];this.blinkLayer=null;}
  private patch(layer:{meta:Patch;image:HTMLImageElement},cel:number){
   const c=this.ctx,{meta:m,image}=layer,w=this.canvas.width,h=this.canvas.height;
   const x=m.x*w/600,y=m.y*h/600,pw=m.w*w/600,ph=m.h*h/600;

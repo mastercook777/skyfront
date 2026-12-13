@@ -1,3 +1,5 @@
+import {audioContext} from './runtime-audio';
+import {SceneScope} from './scene-scope';
 import {fetchHubMusic} from './asset-network';
 import {transitionTo} from './scene-transit';
 import {HUB_MUSIC_GAIN,HUB_EXIT_FADE,prepareHubLoop} from './hub-music-loop';
@@ -5,7 +7,7 @@ const KEY='skyfront.hub.muted',OPENING_KEY='skyfront.opening.muted';
 function initialMute(){try{return (localStorage.getItem(KEY)??localStorage.getItem(OPENING_KEY))==='1';}catch{return false;}}
 type State='loading'|'blocked'|'playing'|'muted'|'paused'|'unavailable';
 // One source for the whole Hub, independent of scene renderer and mode changes.
-export function installHubMusic(root:HTMLElement,button:HTMLButtonElement){
+export function installHubMusic(root:HTMLElement,button:HTMLButtonElement,scope=new SceneScope()){
  let ctx:AudioContext|null=null,gain:GainNode|null=null,buffer:AudioBuffer|null=null,source:AudioBufferSourceNode|null=null;
  let loop:{start:number;end:number}|null=null,loading:Promise<void>|null=null,failed=false,muted=initialMute(),leaving=false,disposed=false,starts=0;
  function sync(){
@@ -31,10 +33,8 @@ export function installHubMusic(root:HTMLElement,button:HTMLButtonElement){
  }
  function context(){
   if(ctx)return ctx;
-  const C=window.AudioContext??(window as Window&{webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
-  if(!C)throw Error('Web Audio unavailable');
-  const c=ctx=new C();
-  c.addEventListener('statechange',()=>{start();sync();});return c;
+  const c=ctx=audioContext();
+  scope.events(c).addEventListener('statechange',()=>{start();sync();});return c;
  }
  function resume(){
   if(disposed||leaving||document.hidden||muted||failed)return;
@@ -58,9 +58,9 @@ export function installHubMusic(root:HTMLElement,button:HTMLButtonElement){
  function gesture(e:Event){if(e.target instanceof Node&&button.contains(e.target))return;unlock();}
  // Re-attempt resume synchronously during trusted gestures; never await network
  // or a blocked autoplay promise before giving controls back to the player.
- document.addEventListener('pointerup',gesture,{capture:true});
- document.addEventListener('click',gesture,{capture:true});
- document.addEventListener('keydown',gesture,{capture:true});
+ scope.events(document).addEventListener('pointerup',gesture,{capture:true});
+ scope.events(document).addEventListener('click',gesture,{capture:true});
+ scope.events(document).addEventListener('keydown',gesture,{capture:true});
  button.addEventListener('click',()=>{
   if(failed){failed=false;muted=false;try{localStorage.setItem(KEY,'0');}catch{}unlock();sync();return;}
   if(!muted&&!source&&buffer&&ctx?.state!=='running'){unlock();return;}
@@ -78,13 +78,14 @@ export function installHubMusic(root:HTMLElement,button:HTMLButtonElement){
   transitionTo(a.href);
  });
  function pause(){if(ctx&&ctx.state==='running')void ctx.suspend().catch(()=>{});sync();}
- document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else{unlock();sync();}});
- window.addEventListener('pagehide',e=>{
+ scope.events(document).addEventListener('visibilitychange',()=>{if(document.hidden)pause();else{unlock();sync();}});
+ scope.events(window).addEventListener('pagehide',e=>{
   leaving=true;pause();
-  if(!e.persisted){disposed=true;try{source?.stop();}catch{}source?.disconnect();gain?.disconnect();buffer=null;source=null;gain=null;if(ctx)void ctx.close().catch(()=>{});}
+  if(!e.persisted){disposed=true;try{source?.stop();}catch{}source?.disconnect();gain?.disconnect();buffer=null;source=null;gain=null;/* Shared context belongs to the document. */}
  });
- window.addEventListener('pageshow',e=>{if(e.persisted&&!disposed){leaving=false;setGain(muted?0:HUB_MUSIC_GAIN,.2);unlock();sync();}});
+ scope.events(window).addEventListener('pageshow',e=>{if(e.persisted&&!disposed){leaving=false;setGain(muted?0:HUB_MUSIC_GAIN,.2);unlock();sync();}});
+ scope.own(()=>{disposed=true;leaving=true;try{source?.stop();}catch{}source?.disconnect();gain?.disconnect();buffer=null;source=null;gain=null;});
  root.dataset.hubMusicStarts='0';sync();
  // Cosmetic audio must not gate scene initialization or the sortie action.
- window.setTimeout(()=>{if(!document.hidden)unlock();},200);
+ scope.later(()=>{if(!document.hidden)unlock();},200);
 }

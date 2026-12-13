@@ -1,15 +1,13 @@
+import {SceneScope} from './scene-scope';
 import {unitCatalog,type Card} from './army';
 import {PRESETS,deckNames,readBattleSetup,saveBattleSetup,replaceDeckSlot,hubLaunchHref,isOpponentMode,deckWarnings,ids,type Preset} from './decks';
 import type {HubMode} from './hangar-modes';
 import {slashes} from './hud-clite';
-import './hud-clite.css';
-import './unit-portraits.css';
-import './hangar-config.css';
 
 const roles:Record<Card['id'],string>={infantry:'CAPTURE / LIGHT SQUAD',tank:'FRONTLINE / ARMOR',artillery:'FIRE SUPPORT / RANGE',aa:'AIR DEFENSE',repair:'FIELD SUPPORT / REPAIR',helicopter:'AIRBORNE / ANTI-ARMOR',rocket:'ANTI-ARMOR / AUX AA',heavyTank:'HEAVY ARMOR / AUX AA'};
 const namedPresets=Object.entries(deckNames);
 const rivalNames=[['varied','Varied AI'],['mirror','Mirror my deck'],...namedPresets];
-export function installHubConfig(root:HTMLElement){
+export function installHubConfig(root:HTMLElement,scope=new SceneScope()){
  let committed=readBattleSetup(),draft=committed,mode:HubMode='hangar',slot=-1,inspect:Card=committed.cards[0],open=false,stored=true,chooser:'preset'|'rival'|null=null;
  const launch=root.querySelector<HTMLAnchorElement>('#sortie')!,foot=root.querySelector<HTMLElement>('.hangar-foot')!,nav=root.querySelector<HTMLElement>('.hangar-nav')!,operator=root.querySelector<HTMLElement>('.operator')!;
  const entry=document.createElement('button');entry.id='hub-deck-edit';entry.type='button';entry.hidden=true;entry.setAttribute('aria-expanded','false');entry.setAttribute('aria-controls','hub-deck');
@@ -23,7 +21,7 @@ export function installHubConfig(root:HTMLElement){
   root.style.setProperty('--loadout-rail-top',H-top+'px');
   root.style.setProperty('--loadout-action-height',Math.max(27,Math.min(H*.098,62,space-H*.025))+'px');
  };
- if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(syncRail);observer.observe(root);observer.observe(foot);observer.observe(nav);}else window.addEventListener('resize',syncRail);syncRail();
+ if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(syncRail);observer.observe(root);observer.observe(foot);observer.observe(nav);scope.own(()=>observer.disconnect());}else scope.events(window).addEventListener('resize',syncRail);syncRail();
  const updateHref=()=>{if(mode!=='simulator')launch.setAttribute('href',hubLaunchHref(committed));};
  const card=(c:Card,index:number|null)=>{
   const active=index!==null,selected=active?slot===index:inspect.id===c.id;
@@ -69,6 +67,6 @@ export function installHubConfig(root:HTMLElement){
   }
  });
  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();if(chooser){const control=chooser==='preset'?preset:rival;dismissChoices();control.focus({preventScroll:true});}else close(true);}});
- window.addEventListener('pageshow',e=>{if(e.persisted){committed=readBattleSetup();close();updateHref();}});
+ scope.events(window).addEventListener('pageshow',e=>{if(e.persisted){committed=readBattleSetup();close();updateHref();}});
  return {mode(next:HubMode){mode=next;close();entry.hidden=mode!=='operation';syncRail();updateHref();}};
 }

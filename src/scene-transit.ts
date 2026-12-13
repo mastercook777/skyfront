@@ -1,12 +1,14 @@
 const key='skyfront.sceneArrival';
+let runtimeNavigation:((url:URL)=>void)|null=null;
+export function setRuntimeNavigation(navigate:(url:URL)=>void){runtimeNavigation=navigate;}
 export function revealScene(){if(document.documentElement.dataset.sceneTransit==='covered')document.documentElement.dataset.sceneTransit='revealed';}
 export function transitionTo(href:string,fade:()=>void=()=>{}){
  const root=document.documentElement;if(root.dataset.sceneTransit==='leaving')return;
  const url=new URL(href,location.href);if(url.origin!==location.origin){location.assign(url.href);return;}
- try{sessionStorage.setItem(key,JSON.stringify({path:url.pathname,at:Date.now()}));}catch{/* optional */}
+ if(!runtimeNavigation)try{sessionStorage.setItem(key,JSON.stringify({path:url.pathname,at:Date.now()}));}catch{/* optional */}
  root.dataset.sceneTransit='leaving';fade();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- window.setTimeout(()=>{try{location.assign(url.href);}catch{root.dataset.sceneTransit='revealed';}},reduced?0:250);
+ window.setTimeout(()=>{try{if(runtimeNavigation)runtimeNavigation(url);else location.assign(url.href);}catch{root.dataset.sceneTransit='revealed';}},reduced?0:250);
 }
 // HTTP cache hint only; no hidden game instance or additional GPU context.
 export function prefetchScene(path:string){

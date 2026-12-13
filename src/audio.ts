@@ -1,3 +1,4 @@
+import {audioContext} from './runtime-audio';
 // Combat audio: licensed local one-shots and original procedural mecha/flight cues.
 // No network request to third-party sites at runtime. See docs/audio-credits.md.
 import {synthBeam,beamProfiles} from './beam-saber';
@@ -213,8 +214,7 @@ export class BattleAudio {
   try{
    try{const session=(navigator as Navigator&{audioSession?:{type:string}}).audioSession;if(session)session.type='playback';}catch{}
    if(!this.ctx||this.ctx.state==='closed'){
-    const C=window.AudioContext??(window as unknown as {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;if(!C){this.error='Web Audio unavailable';return Promise.resolve(false);}
-    const ctx=this.ctx=new C(),master=this.master=ctx.createGain();master.gain.value=this.volume;
+    const ctx=this.ctx=audioContext(),master=this.master=ctx.createGain();master.gain.value=this.volume;
     const comp=ctx.createDynamicsCompressor();comp.threshold.value=-12;comp.knee.value=14;comp.ratio.value=5;comp.attack.value=.003;comp.release.value=.18;master.connect(comp);comp.connect(ctx.destination);
     this.samples.clear();this.last.clear();this.active=0;this.bank=null;this.bankReady=false;this.engineSource=null;this.initEngine(ctx,master);this.primed=false;void this.load(ctx);
    }
@@ -244,6 +244,9 @@ export class BattleAudio {
  setEnabled(enabled:boolean){this.enabled=enabled;if(enabled)void this.unlock();this.master?.gain.setTargetAtTime(enabled?this.volume:0,this.ctx!.currentTime,.035);}
  setVolume(volume:number){this.volume=Math.max(0,Math.min(1,volume));this.master?.gain.setTargetAtTime(this.enabled?this.volume:0,this.ctx!.currentTime,.035);}
  listener(x:number,z:number){this.x=x;this.z=z;}
+ get settings(){return {enabled:this.enabled,volume:this.volume};}
+ enterScene(){if(this.ctx&&this.master)this.master.gain.setTargetAtTime(this.enabled?this.volume:0,this.ctx.currentTime,.035);}
+ leaveScene(){this.stopPreview();if(this.ctx&&this.master)this.master.gain.setTargetAtTime(0,this.ctx.currentTime,.02);}
  stopPreview(){this.previewUntil=0;this.auditionUntil=0;this.flight(0,false);}
  flight(speed:number,active:boolean,blend=1){
   if(!this.ctx||!this.engineGain||!this.engineCore||!this.engineFilter)return;const t=this.ctx.currentTime;if(t<this.previewUntil){speed=22;active=true;blend=1;}if(t<this.auditionUntil&&t>=this.previewUntil)active=false;

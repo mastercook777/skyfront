@@ -2,8 +2,6 @@ import * as T from 'three';
 import {bounded,decodeAssetImage,prewarmBattle} from './asset-network';
 import {revealScene,prefetchScene} from './scene-transit';
 import {installHubMusic} from './hub-music';
-import './hud-clite.css';
-import './hangar.css';
 import {bayCamera,buildBay,BAY_PITCH} from './hangar-stage';
 import {landscapeSurface} from './immersive';
 import {TitleCast} from './sortie-title-cast';
@@ -16,18 +14,21 @@ import {installHubTilt} from './hangar-tilt';
 import {installHubConfig} from './hangar-config';
 import {hubBrief,type HubMode} from './hangar-modes';
 declare const __SKYFRONT_VERSION__:string;
-const $=(id:string)=>document.getElementById(id)!;
+import {SceneScope} from './scene-scope';
+export function mountHub(scope:SceneScope,route=new URL(location.href)){
+const hubRoot=document.getElementById('hangar')!;
+const $=(id:string)=>(id==='hangar'?hubRoot:hubRoot.querySelector('#'+id)) as HTMLElement;
 const app=$('hangar'),host=$('hangar-scene'),status=$('scene-status');
 $('version').textContent='v'+__SKYFRONT_VERSION__;app.dataset.boot='module';
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 function layout(){const s=landscapeSurface(window.innerWidth,window.innerHeight,touch);app.dataset.rotation=s.rotated?'clockwise':'none';app.style.width=s.width+'px';app.style.height=s.height+'px';app.style.setProperty('--physical-width',window.innerWidth+'px');return s;}
 layout();
-const plate=$('hangar-plate') as HTMLImageElement;
+const plate=scope.image($('hangar-plate') as HTMLImageElement);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const refreshFrames=installHubFrames(app);
-const configuration=installHubConfig(app);
-const tilt=installHubTilt(app,$('hub-tilt') as HTMLButtonElement,reduce,touch);
-const projection=new HubProjection($('hub-projection') as HTMLCanvasElement,$('hub-window-tint'),app);
+const refreshFrames=installHubFrames(app,scope);
+const configuration=installHubConfig(app,scope);
+const tilt=installHubTilt(app,$('hub-tilt') as HTMLButtonElement,reduce,touch,scope);
+const projection=new HubProjection($('hub-projection') as HTMLCanvasElement,$('hub-window-tint'),app,scope);
 let fallbackRAF=0;
  // Start identification only after a live bay frame and clear glass; leaving
  // Hangar cancels the CSS sequence. Repeated selection/resize cannot replay it.
@@ -43,24 +44,24 @@ function show(next:HubMode){
  $('info-detail').innerHTML='<span>'+b.detail+'</span><strong>'+b.value+'</strong>';$('hub-system').textContent=b.system;
  $('hub-action').textContent=b.action;$('hub-action-sub').textContent=b.sub;($('sortie') as HTMLAnchorElement).setAttribute('href',b.href);
  configuration.mode(next);projection.select(next,performance.now(),reduce.matches);syncOpticalID();refreshFrames();
- if(app.dataset.ready!=='true'&&!reduce.matches){cancelAnimationFrame(fallbackRAF);const end=performance.now()+650;const step=(t:number)=>{projection.draw(t,false);if(t<end&&app.dataset.ready!=='true'&&!document.hidden)fallbackRAF=requestAnimationFrame(step);};fallbackRAF=requestAnimationFrame(step);}
+ if(app.dataset.ready!=='true'&&!reduce.matches){scope.cancelFrame(fallbackRAF);const end=performance.now()+650;const step=(t:number)=>{projection.draw(t,false);if(t<end&&app.dataset.ready!=='true'&&!document.hidden)fallbackRAF=scope.frame(step);};fallbackRAF=scope.frame(step);}
 }
 $('mission').onclick=()=>show('operation');$('unit').onclick=()=>show('hangar');$('training').onclick=()=>show('simulator');
 show('hangar');
-installHubMusic(app,$('hub-music') as HTMLButtonElement);
+installHubMusic(app,$('hub-music') as HTMLButtonElement,scope);
 const displayCanvas=$('hub-displays') as HTMLCanvasElement,displays=new HubDisplays(displayCanvas,$('hub-glass') as HTMLCanvasElement);
 const operatorCanvas=$('operator-live') as HTMLCanvasElement;
-const operatorArt=$('operator-art') as HTMLImageElement;
+const operatorArt=scope.image($('operator-art') as HTMLImageElement);
 void decodeAssetImage(operatorArt).then(()=>{app.dataset.operatorStill='ready';}).catch(()=>{app.dataset.operatorStill='unavailable';});
-const operatorCast=new TitleCast(operatorCanvas,1,import.meta.env.BASE_URL);
+const operatorCast=new TitleCast(operatorCanvas,1,import.meta.env.BASE_URL);scope.own(()=>operatorCast.dispose());
 let operatorReady=false,uiTime=0;
-void operatorCast.prepare().then(()=>{operatorReady=true;operatorCast.draw(TITLE_ANCHOR+uiTime,reduce.matches);app.dataset.operatorLive='ready';}).catch(()=>{app.dataset.operatorLive='static';});
+void operatorCast.prepare().then(()=>{if(!scope.active)return;operatorReady=true;operatorCast.draw(TITLE_ANCHOR+uiTime,reduce.matches);app.dataset.operatorLive='ready';}).catch(()=>{app.dataset.operatorLive='static';});
 function drawOptics(now:number){const pose=tilt.draw(now);projection.setTilt(pose.x,pose.y);projection.draw(now,reduce.matches);syncOpticalID();}
 function drawInterface(t:number){uiTime=t;if(app.dataset.room==='painted-p10')displays.draw(t,reduce.matches,app.dataset.view as HubMode,projection.drill);if(operatorReady)operatorCast.draw(TITLE_ANCHOR+t,reduce.matches);}
 async function loadPaintedRoom(){
  // Producer accepted the P10 composition. Keep the prior vector room as an explicit comparison.
- if(new URLSearchParams(location.search).get('room')==='p9')return;
- const room=$('painted-room') as HTMLImageElement;
+ if(route.searchParams.get('room')==='p9')return;
+ const room=scope.image($('painted-room') as HTMLImageElement);
  try{
   room.src='./hub/bridge-foreground-p10.webp';
   await decodeAssetImage(room);
@@ -71,7 +72,7 @@ async function loadPaintedRoom(){
  }catch{app.dataset.room='vector-fallback';room.removeAttribute('src');room.hidden=true;}
 }
 async function loadPlate(){
- const legacy=new URLSearchParams(location.search).get('bay')==='p3';
+ const legacy=route.searchParams.get('bay')==='p3';
  if(legacy)plate.src='./hub/service-bay-p3.webp';
  try{await decodeAssetImage(plate);app.dataset.plate=legacy?'painted-p3':'painted-p5';}catch{if(!legacy){plate.src='./hub/service-bay-p3.webp';try{await decodeAssetImage(plate);app.dataset.plate='painted-p3';}catch{app.dataset.plate='failed';}}else app.dataset.plate='failed';}
 }
@@ -81,9 +82,9 @@ async function build(){
  // Scene art is cosmetic, not a prerequisite to playing. Cap the join;
  // late successful resources can still promote the vector fallback.
  await bounded(art,12000).catch(()=>{app.dataset.artBudget='expired';});
- app.dataset.boot='renderer';
+ if(!scope.active)return;app.dataset.boot='renderer';
 
- const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
+ const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});scope.own(()=>{renderer.dispose();renderer.forceContextLoss();});
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
  const bay=buildBay();displays.setModels(bay.mech.root);projection.setModels(displays.diagnosticModels);let camera=bayCamera(),raf=0,last=0,nextFrame=0,elapsed=0,frame=0,active=true;
@@ -106,21 +107,23 @@ async function build(){
   app.style.setProperty('--frame-x',(fx*100)+'%');app.style.setProperty('--frame-y',(fy*100)+'%');
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25,1440/s.width,810/s.height));renderer.setSize(s.width,s.height);
   if(active&&!document.hidden){drawOptics(performance.now());draw();}}
- function pause(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;nextFrame=0;}
+ function pause(){if(raf)scope.cancelFrame(raf);raf=0;last=0;nextFrame=0;}
  function loop(now:number){raf=0;if(!active||document.hidden)return;
   if(reduce.matches){drawOptics(now);drawInterface(0);return;}
   drawOptics(now);
   const interval=1000/(touch?24:30);
   if(!nextFrame||now>=nextFrame-1){elapsed+=last?Math.min(.16,(now-last)/1000):0;last=now;nextFrame=nextFrame?Math.max(nextFrame+interval,now+1):now+interval;const pose=bay.update(elapsed);if(frame%5===0){app.dataset.crewPose=pose;app.dataset.crewDuty=bay.scene.userData.crewDuty;}draw();}
-  raf=requestAnimationFrame(loop);}
- function start(){if(active&&!document.hidden&&!reduce.matches&&!raf)raf=requestAnimationFrame(loop);}
+  raf=scope.frame(loop);}
+ function start(){if(active&&!document.hidden&&!reduce.matches&&!raf)raf=scope.frame(loop);}
  app.dataset.crewPose=bay.update(0);resize();app.dataset.ready='true';app.dataset.boot='ready';status.hidden=true;syncOpticalID();revealScene();
- window.setTimeout(()=>{prefetchScene('./game.html');void prewarmBattle((done,total)=>{app.dataset.battlePrewarm=done+'/'+total;});},1800);
- window.addEventListener('resize',resize);window.addEventListener('pagehide',pause);window.addEventListener('pageshow',()=>{resize();start();});
- document.addEventListener('visibilitychange',()=>{app.dataset.suspended=String(document.hidden);if(document.hidden)pause();else{resize();start();}});
- const motionChanged=()=>{if(reduce.matches){pause();drawOptics(performance.now());drawInterface(0);}else{syncOpticalID();start();}};if(typeof reduce.addEventListener==='function')reduce.addEventListener('change',motionChanged);else reduce.addListener(motionChanged);
- renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;pause();app.dataset.ready='fallback';syncOpticalID();status.hidden=false;status.textContent='DISPLAY PAUSED · SORTIE AVAILABLE';});
- renderer.domElement.addEventListener('webglcontextrestored',()=>{active=true;resize();app.dataset.ready='true';status.hidden=true;syncOpticalID();start();});start();
+ scope.later(()=>{prefetchScene('./game.html');void prewarmBattle((done,total)=>{app.dataset.battlePrewarm=done+'/'+total;});},1800);
+ scope.events(window).addEventListener('resize',resize);scope.events(window).addEventListener('pagehide',pause);scope.events(window).addEventListener('pageshow',()=>{resize();start();});
+ scope.events(document).addEventListener('visibilitychange',()=>{app.dataset.suspended=String(document.hidden);if(document.hidden)pause();else{resize();start();}});
+ const motionChanged=()=>{if(reduce.matches){pause();drawOptics(performance.now());drawInterface(0);}else{syncOpticalID();start();}};if(typeof reduce.addEventListener==='function')scope.events(reduce).addEventListener('change',motionChanged);else{reduce.addListener(motionChanged);scope.own(()=>reduce.removeListener(motionChanged));}
+ scope.events(renderer.domElement).addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;pause();app.dataset.ready='fallback';syncOpticalID();status.hidden=false;status.textContent='DISPLAY PAUSED · SORTIE AVAILABLE';});
+ scope.events(renderer.domElement).addEventListener('webglcontextrestored',()=>{active=true;resize();app.dataset.ready='true';status.hidden=true;syncOpticalID();start();});start();
 }
 void build().catch(e=>{console.error('Hangar display',e);app.dataset.ready='fallback';app.dataset.boot='renderer-failed';status.hidden=false;status.textContent='3D DISPLAY UNAVAILABLE · SORTIE AVAILABLE';revealScene();});
-window.addEventListener('resize',()=>{if(app.dataset.ready!=='true'){layout();refreshFrames();}});
+scope.events(window).addEventListener('resize',()=>{if(app.dataset.ready!=='true'){layout();refreshFrames();}});
+
+}

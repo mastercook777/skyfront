@@ -96,7 +96,8 @@ export class SortieAnimatic{
   for(let i=0;i<(skyOnly?2:6);i++)this.wakes.push(new FlightWake(this.air));
   this.salvo=skyOnly?null:new SalvoFX(this.air,this.cloudTex);
  }
- disposeSkyPreview(){if(!this.skyOnly)return;this.renderer.dispose();this.renderer.forceContextLoss();}
+ dispose(){this.renderer.dispose();this.renderer.forceContextLoss();this.air.clear();this.ground.clear();}
+ disposeSkyPreview(){if(this.skyOnly)this.dispose();}
  drawEntryCloud(c:CanvasRenderingContext2D,t:number,amount:number){
   c.clearRect(0,0,1280,720);if(amount<=.001)return;
   c.save();const g=c.createLinearGradient(0,0,1280,720);g.addColorStop(0,'#dce8ee');g.addColorStop(.65,'#cedfe8');g.addColorStop(1,'#e7edf0');c.globalAlpha=amount*amount;c.fillStyle=g;c.fillRect(0,0,1280,720);

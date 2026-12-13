@@ -142,7 +142,10 @@ export function prewarmBattle(progress:(done:number,total:number)=>void=()=>{}){
   }
  })().finally(()=>{battleWarming=null;});return battleWarming;
 }
+const releasedImages=new WeakSet<HTMLImageElement>();
+export function releaseAssetImage(image:HTMLImageElement){releasedImages.add(image);if(image.src.startsWith('blob:'))URL.revokeObjectURL(image.src);image.removeAttribute('src');}
 export async function decodeAssetImage(image:HTMLImageElement):Promise<void>{
+ if(releasedImages.has(image))throw Error('Image disposed');
  const original=image.src;
  let blob=await readWarmAsset(original);
  if(blob){
@@ -153,6 +156,7 @@ export async function decodeAssetImage(image:HTMLImageElement):Promise<void>{
   void storeWarmAsset(original,blob);
  }
 
+ if(releasedImages.has(image))throw Error('Image disposed');
  const ext=new URL(original).pathname.split('.').pop()?.toLowerCase();
  const mime:Record<string,string>={svg:'image/svg+xml',webp:'image/webp',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg'};
  const typed=ext&&mime[ext]?new Blob([blob],{type:mime[ext]}):blob;

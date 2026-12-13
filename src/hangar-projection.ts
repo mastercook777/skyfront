@@ -1,3 +1,4 @@
+import type {SceneScope} from './scene-scope';
 import {decodeAssetImage} from './asset-network';
 import {CHANNELS,LANES,HQ_X,sectors,FIELD_X,FIELD_Z} from './map';
 import {citySites,structureHeight} from './city-layout';
@@ -290,10 +291,10 @@ export class HubProjection{
  private mode:HubMode='hangar';private from:ProjectionMix=targetMix('hangar');private since=0;
  private lastTick=-Infinity;private lastMix='';private tilt=NEUTRAL_TILT;private drawnTilt=NEUTRAL_TILT;
  setTilt(x:number,y:number){this.tilt=opticalTilt(x,y);}private models:HubTurntables|null=null;
- constructor(private canvas:HTMLCanvasElement,private shade:HTMLElement,private root:HTMLElement){
+ constructor(private canvas:HTMLCanvasElement,private shade:HTMLElement,private root:HTMLElement,scope?:SceneScope){
   canvas.width=1254;canvas.height=706;this.c=canvas.getContext('2d')!;this.art=new Relief(this.c);
   const hardware=document.getElementById('hub-projector') as HTMLCanvasElement;hardware.width=1254;hardware.height=706;const hc=hardware.getContext('2d',{willReadFrequently:true})!;hc.setTransform(hardware.width/W,0,0,hardware.height/H,0,0);new Relief(hc).housing();hardware.dataset.registration='console-p22-fallback';
-  const device=new Image();const paintDevice=()=>{hc.clearRect(0,0,W,H);const {x,y,lensY}=EMITTER;
+  const device=new Image();scope?.image(device);const paintDevice=()=>{if(scope&&!scope.active)return;hc.clearRect(0,0,W,H);const {x,y,lensY}=EMITTER;
    // Soft ambient occlusion and a tight contact shadow seat the housing
    // against the console; preserve the original independent illustration.
    const contact=(yy:number,rx:number,ry:number,alpha:number)=>{hc.save();hc.translate(x,yy);hc.scale(rx,ry);const g=hc.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(3,9,16,'+alpha+')');g.addColorStop(.56,'rgba(3,9,16,'+alpha*.72+')');g.addColorStop(1,'rgba(3,9,16,0)');hc.fillStyle=g;hc.fillRect(-1,-1,2,2);hc.restore();};

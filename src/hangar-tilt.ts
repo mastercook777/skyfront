@@ -1,6 +1,7 @@
+import {SceneScope} from './scene-scope';
 import {continuousHubTilt} from './hangar-motion';
 type PermissionOrientation=typeof DeviceOrientationEvent & {requestPermission?:()=>Promise<'granted'|'denied'>};
-export function installHubTilt(root:HTMLElement,button:HTMLButtonElement,reduce:MediaQueryList,touch:boolean){
+export function installHubTilt(root:HTMLElement,button:HTMLButtonElement,reduce:MediaQueryList,touch:boolean,scope=new SceneScope()){
  let lastDraw=0;const tracker=continuousHubTilt();
  let enabled=false,allowed=false,pending=false,target={x:0,y:0},current={x:0,y:0};
  const sensor=typeof DeviceOrientationEvent==='undefined'?null:DeviceOrientationEvent as PermissionOrientation;
@@ -22,10 +23,10 @@ export function installHubTilt(root:HTMLElement,button:HTMLButtonElement,reduce:
  button.addEventListener('click',async()=>{
   if(!eligible()||pending)return;if(enabled){off();return;}pending=true;
   try{if(!allowed&&sensor?.requestPermission){allowed=await sensor.requestPermission()==='granted';if(!allowed){root.dataset.tilt='denied';button.title='Motion access denied';return;}}else allowed=true;
-   if(!eligible()||document.hidden)return;reset();enabled=true;button.setAttribute('aria-pressed','true');root.dataset.tilt='waiting';button.title='Disable motion parallax';window.addEventListener('deviceorientation',receive);
+   if(!scope.active||!eligible()||document.hidden)return;reset();enabled=true;button.setAttribute('aria-pressed','true');root.dataset.tilt='waiting';button.title='Disable motion parallax';scope.events(window).addEventListener('deviceorientation',receive);
   }catch{root.dataset.tilt='unavailable';button.title='Motion access unavailable';}finally{pending=false;}
  });
- if(typeof reduce.addEventListener==='function')reduce.addEventListener('change',sync);else reduce.addListener(sync);document.addEventListener('visibilitychange',()=>{reset();if(enabled)root.dataset.tilt='waiting';});window.addEventListener('pagehide',off);sync();
+ if(typeof reduce.addEventListener==='function')scope.events(reduce).addEventListener('change',sync);else{reduce.addListener(sync);scope.own(()=>reduce.removeListener(sync));}scope.own(off);scope.events(document).addEventListener('visibilitychange',()=>{reset();if(enabled)root.dataset.tilt='waiting';});scope.events(window).addEventListener('pagehide',off);sync();
  return {reset,draw(now=performance.now()){
   if(!enabled||document.hidden||reduce.matches)return {x:0,y:0};
   // Same time constant as .16 at 24 Hz, independent of display cadence.

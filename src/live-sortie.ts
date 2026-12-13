@@ -1,4 +1,4 @@
-import {bounded,decodeAssetImage,fetchOpeningAudio} from './asset-network';
+import {bounded,decodeAssetImage,fetchOpeningAudio,releaseAssetImage} from './asset-network';
 import {revealScene} from './scene-transit';
 import {BattlePreviewAudio,warningDurationValid} from './battle-sortie-audio';
 import {BATTLE_GO,battleShot,battleOptics} from './battle-sortie-timeline';
@@ -17,7 +17,7 @@ export class LiveSortie{
  private readonly stage=document.createElement('div');
  private readonly plate=document.createElement('img');
  private readonly back=this.canvas();private air=this.canvas();private readonly veil=this.canvas();private readonly paint=this.canvas();private readonly cloud=this.canvas();
- private readonly skip=document.createElement('button');private readonly note=document.createElement('div');private fromHub=false;private soundEnabled=true;private musicPending=false;private gestureResume=false;private lateMusicOffset=BATTLE_GO;
+ private readonly skip=document.createElement('button');private readonly note=document.createElement('div');private disposed=false;private fromHub=false;private soundEnabled=true;private musicPending=false;private gestureResume=false;private lateMusicOffset=BATTLE_GO;
  private readonly audio=new BattlePreviewAudio(LIVE_END);
  private assets:ReturnType<LiveSortie['images']>|null=null;
  private animatic:SortieAnimatic|null=null;
@@ -42,7 +42,7 @@ export class LiveSortie{
   if(!this.audioPromise)this.audioPromise=Promise.all([
    (async()=>{try{const b=await fetchOpeningAudio(base+'op/audio/sortie-alert-b-bs05.wav');this.alarmBuffer=await bounded(this.audio.decode(b,warningDurationValid),12000);}catch{/* no substituted alarm */}})(),
    (async()=>{try{let b:Blob|null=null;try{b=await bounded(readTrack(KEY),1200);}catch{}if(b?.size!==4034603)b=await fetchOpeningAudio(base+TRACK);if(b.size!==4034603)throw Error('Track size');this.trackBuffer=await bounded(this.audio.decode(b,d=>Math.abs(d-178.8)<.35),15000);void writeTrack(b,KEY).catch(()=>{});}catch{/* silent fallback */}})()
-  ]).then(()=>{this.attachAvailableAudio();});
+  ]).then(()=>{if(!this.disposed)this.attachAvailableAudio();else this.audio.dispose();});
   return this.preparePromise;
  }
  setMix(enabled:boolean,volume:number){this.soundEnabled=enabled;this.audio.setMix(enabled?volume:0,enabled?volume*.48:0);if(enabled)this.resumeOnGesture();}
@@ -70,7 +70,7 @@ export class LiveSortie{
  }
  // Rejoin the already-running sequence, never replay the warning from zero.
  private attachAvailableAudio(){
-  if(!this.soundEnabled||!this.audio.running||!this.musicPending)return;
+  if(this.disposed||!this.soundEnabled||!this.audio.running||!this.musicPending)return;
   if(this.active){
    if(!this.playing||this.skipRequested)return;
    if(this.clock&&(!this.trackBuffer||this.music||this.rawTime<BATTLE_GO))return;
@@ -126,6 +126,7 @@ export class LiveSortie{
  private releaseVisuals(){this.stage.style.backgroundColor='';// Retain the single sky renderer across rematches. No context loss, canvas resize or GPU teardown at handoff.
   for(const e of [this.paint,this.air,this.back,this.plate,this.veil,this.cloud])e.hidden=true;this.playing=false;this.clock=false;}
  cancel(){this.generation++;this.audio.stop();this.music=false;this.musicPending=false;if(this.active)this.releaseVisuals();this.active=false;this.root.hidden=true;delete this.game.dataset.sortieActive;delete this.game.dataset.sortiePhase;this.game.style.removeProperty('--sortie-hud');}
+ dispose(){this.disposed=true;this.cancel();this.animatic?.dispose();this.animatic=null;for(const i of Object.values(this.assets??{}))releaseAssetImage(i);this.assets=null;this.audio.dispose();}
  visibility(visible:boolean){if(this.active)this.wall=performance.now();void this.audio.visibility(visible);}
  stopMusic(){this.musicPending=false;if(this.music){this.audio.stop();this.music=false;}}
 }

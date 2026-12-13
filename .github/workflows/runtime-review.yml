@@ -1,0 +1,27 @@
+name: Single document runtime review
+on:
+  push:
+    branches: ['runtime/single-document',main]
+    paths: ['src/**','index.html','sortie.html','hangar.html','game.html','vite.config.ts','e2e/runtime.spec.ts','.github/workflows/runtime-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/runtime.spec.ts --workers=1
+      - run: npx playwright test e2e/live-entry.spec.ts --grep 'skip hands off' --workers=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: runtime-review-frames
+          path: test-results
