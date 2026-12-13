@@ -1,0 +1,28 @@
+name: BS04 verified audio intake
+on:
+  push:
+    branches: [asset-intake-bs04]
+    paths: ['.asset-intake/bs04/**','.github/workflows/bs04-intake.yml']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          mkdir -p art/audio/sortie
+          a=art/audio/sortie/420650__kinoton__red-alert-klaxon-3.wav
+          b=art/audio/sortie/832414__qubodup__factory-warning-buzzer.wav
+          cat .asset-intake/bs04/part-* > "$a"
+          cp .asset-intake/bs04/factory.wav "$b"
+          echo "390af5b14ee1175df38efd96ed31251e9357da2188a0daca83bb4f9a6cbf9418  $a" | sha256sum -c -
+          echo "d69d06b9d0d5b6b1ee23ab6d4df3772e296c039884388aa861ae73c7e0a6de63  $b" | sha256sum -c -
+          test "$(git hash-object "$a")" = 77a6d31c2e54a83653d17351cddc7cd73e427203
+          test "$(git hash-object "$b")" = df654f663d2564d043764f72c9dd1088a67228a3
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add art/audio/sortie
+          git commit -m 'Assemble exact producer warning masters'
+          git push origin HEAD:refs/heads/asset-intake-bs04
