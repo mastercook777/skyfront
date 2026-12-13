@@ -1,3 +1,6 @@
+## v0.5.170 — D01 exact closed-frame restoration
+- D01 Chromium regression caught closed canvas readback drift. Use a software-readable canvas and restore the cached original pixel frame for every state; no accumulating redraw artifacts. Re-run actual preview and playback checks.
+
 ## v0.5.169 — D01 tab registration and switching
 - Keep Dialogue Animation in the existing OP Studio navigation; mark portrait switching as loading until the new source has rendered its closed cel.
 

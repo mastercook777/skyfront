@@ -1,4 +1,4 @@
-# Current handoff — v0.5.169
+# Current handoff — v0.5.170
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## D01 — isolated dialogue animation review

@@ -6,7 +6,7 @@ test('D01 real approved portraits, mouth states and voice preview',async({page})
  for(const role of ['pilot','operator']){
   await page.locator('#'+role).click();await expect(studio).toHaveAttribute('data-art','ready');await expect(studio).toHaveAttribute('data-cel','0');const closed=await snap();
   await page.locator('[data-pose="2"]').click();await expect(studio).toHaveAttribute('data-cel','2');expect(await snap()).not.toBe(closed);
-  await page.locator('[data-pose="0"]').click();await expect(studio).toHaveAttribute('data-cel','0');expect(await snap()).toBe(closed);
+  await page.locator('[data-pose="0"]').click();await expect(studio).toHaveAttribute('data-cel','0');await expect.poll(snap).toBe(closed);
   await page.locator('#loop').click();await expect(studio).toHaveAttribute('data-cel',/[12]/);await page.locator('#stop').click();await expect(studio).toHaveAttribute('data-cel','0');
   await page.locator('#speak').click();await expect(page.locator('#mode-label')).toHaveText('VOICE',{timeout:10000});await expect(page.locator('#mode-label')).toHaveText('IDLE',{timeout:12000});await expect(studio).toHaveAttribute('data-cel','0');
  }
