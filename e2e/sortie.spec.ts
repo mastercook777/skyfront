@@ -143,10 +143,9 @@ test('Title lock production layout and release label in logical landscape and ro
    const box=(id:string)=>{const el=e(id);return {x:el.offsetLeft,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight};};
    return {w:(stage as HTMLElement).clientWidth,h:(stage as HTMLElement).clientHeight,logo:box('title-logo'),pilot:box('title-pilot'),op:box('title-operator'),menu:box('title-menu'),start:box('title-start'),db:box('title-database'),replay:box('title-replay'),options:box('title-options'),display:getComputedStyle(e('title-menu')).display};
   });
-  expect(g.display).toBe('block');expect(g.w).toBe(Math.max(size.width,size.height));expect(g.h).toBe(Math.min(size.width,size.height));
-  if(g.w/g.h>=1.85){expect((g.logo.x+g.logo.w)/g.w).toBeCloseTo(.95,1);expect(g.logo.w/g.h).toBeCloseTo(.8178,1);expect(g.pilot.x/g.h).toBeCloseTo(-.0889,1);expect(g.op.x/g.h).toBeCloseTo(.3022,1);expect((g.menu.x+g.menu.w)/g.w).toBeCloseTo(.915,1);}
-  else{expect(g.logo.x/g.w).toBeCloseTo(.49,1);expect(g.pilot.x/g.w).toBeCloseTo(-.05,1);expect(g.op.x/g.w).toBeCloseTo(.17,1);expect(g.menu.x/g.w).toBeCloseTo(.525,1);}
-  expect(g.logo.y/g.h).toBeCloseTo(.40,1);expect(g.menu.y/g.h).toBeCloseTo(.695,1);
+  expect(g.display).toBe('block');expect(g.logo.x/g.w).toBeCloseTo(.49,1);expect(g.logo.y/g.h).toBeCloseTo(.40,1);
+  expect(g.pilot.x/g.w).toBeCloseTo(-.05,1);expect(g.op.x/g.w).toBeCloseTo(.17,1);
+  expect(g.menu.x/g.w).toBeCloseTo(.525,1);expect(g.menu.y/g.h).toBeCloseTo(.695,1);
   expect(g.logo.y+g.logo.h).toBeLessThanOrEqual(g.menu.y+2);
   expect(g.start.w).toBeGreaterThan(g.replay.w*1.8);expect(g.db.w).toBe(g.start.w);
   expect(Math.abs(g.replay.y-g.options.y)).toBeLessThanOrEqual(1);expect(g.replay.x+g.replay.w).toBeLessThan(g.options.x);
@@ -200,7 +199,7 @@ test('bootstrap Loading is logical landscape before the game module executes',as
     return {w:el.clientWidth,h:el.clientHeight,stageW:stage.clientWidth,stageH:stage.clientHeight,logoW:logo.clientWidth,transform:getComputedStyle(el).transform,physicalW:r.width,physicalH:r.height,viewportW:innerWidth,viewportH:innerHeight};
    });
    expect(q.w).toBeGreaterThan(q.h);
-   expect(q.stageW).toBe(q.w);expect(q.stageH).toBe(q.h);
+   expect(q.stageW/q.stageH).toBeCloseTo(16/9,1);
    expect(q.logoW).toBeGreaterThan(100);expect(q.logoW).toBeLessThanOrEqual(180);
    expect(q.physicalW).toBeLessThanOrEqual(q.viewportW+1);expect(q.physicalH).toBeLessThanOrEqual(q.viewportH+1);
    if(h>w)expect(q.transform).not.toBe('none');else expect(q.transform).toBe('none');

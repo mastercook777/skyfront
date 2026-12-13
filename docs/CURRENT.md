@@ -1,7 +1,10 @@
-# Current handoff — v0.5.163
+# Current handoff — v0.5.164
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
-## R8 — full available viewport, protected composition
+## R9 — rollback R8, Loading background continuity only
+Producer rejects R8 widescreen experiment; restore v0.5.162 layout for Title/OP/Hub, no change to battle. Screenshot pixel sampling confirms first Loading outer area near #080f1a, second outer area #040810 versus inner #07101b. Keep original 16:9 geometry and use #07101b on bootstrap and OP Loading outer surfaces until gate hides. No screen-occupancy work, no new links, preserve audio/voice work. WebKit background/geometry regression added; physical Safari acceptance pending.
+
+## R8 — full available viewport, protected composition (reverted by R9)
 Producer asks to improve usable screen ratio without damaging accepted scenes. Bootstrap and OP preparation fill the logical viewport; wide Title fills it with uniform sky cover and height-limited foreground anchored to edges, safe-area version/menu. Exact 16:9 composition and authored OP cuts retained; no forced cropping of OP or narrow desktop. Hub uses the same visualViewport measurement/listener as battle and opening, no idle art redesign. Battle already full-bleed with safe HUD; no changes to dive, camera or controls. OS Safari chrome remains outside webpage control. Updated WebKit/Chromium checks; physical acceptance pending.
 
 ## R7 — first-paint landscape

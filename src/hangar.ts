@@ -21,7 +21,7 @@ const $=(id:string)=>(id==='hangar'?hubRoot:hubRoot.querySelector('#'+id)) as HT
 const app=$('hangar'),host=$('hangar-scene'),status=$('scene-status');
 $('version').textContent='v'+__SKYFRONT_VERSION__;app.dataset.boot='module';
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
-function layout(){const v=window.visualViewport,w=Math.round(v?.width??window.innerWidth),h=Math.round(v?.height??window.innerHeight),s=landscapeSurface(w,h,touch);app.dataset.rotation=s.rotated?'clockwise':'none';app.style.width=s.width+'px';app.style.height=s.height+'px';app.style.setProperty('--physical-width',w+'px');return s;}
+function layout(){const s=landscapeSurface(window.innerWidth,window.innerHeight,touch);app.dataset.rotation=s.rotated?'clockwise':'none';app.style.width=s.width+'px';app.style.height=s.height+'px';app.style.setProperty('--physical-width',window.innerWidth+'px');return s;}
 layout();
 const plate=scope.image($('hangar-plate') as HTMLImageElement);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -118,13 +118,13 @@ async function build(){
  function start(){if(active&&!document.hidden&&!reduce.matches&&!raf)raf=scope.frame(loop);}
  app.dataset.crewPose=bay.update(0);resize();app.dataset.ready='true';app.dataset.boot='ready';status.hidden=true;syncOpticalID();revealScene();
  scope.later(()=>{prefetchScene('./game.html');void prewarmBattle((done,total)=>{if(scope.active)app.dataset.battlePrewarm=done+'/'+total;});},350);
- scope.events(window).addEventListener('resize',resize);scope.events(window.visualViewport)?.addEventListener('resize',resize);scope.events(window).addEventListener('pagehide',pause);scope.events(window).addEventListener('pageshow',()=>{resize();start();});
+ scope.events(window).addEventListener('resize',resize);scope.events(window).addEventListener('pagehide',pause);scope.events(window).addEventListener('pageshow',()=>{resize();start();});
  scope.events(document).addEventListener('visibilitychange',()=>{app.dataset.suspended=String(document.hidden);if(document.hidden)pause();else{resize();start();}});
  const motionChanged=()=>{if(reduce.matches){pause();drawOptics(performance.now());drawInterface(0);}else{syncOpticalID();start();}};if(typeof reduce.addEventListener==='function')scope.events(reduce).addEventListener('change',motionChanged);else{reduce.addListener(motionChanged);scope.own(()=>reduce.removeListener(motionChanged));}
  scope.events(renderer.domElement).addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;pause();app.dataset.ready='fallback';syncOpticalID();status.hidden=false;status.textContent='DISPLAY PAUSED · SORTIE AVAILABLE';});
  scope.events(renderer.domElement).addEventListener('webglcontextrestored',()=>{active=true;resize();app.dataset.ready='true';status.hidden=true;syncOpticalID();start();});start();
 }
 void build().catch(e=>{console.error('Hangar display',e);app.dataset.ready='fallback';app.dataset.boot='renderer-failed';status.hidden=false;status.textContent='3D DISPLAY UNAVAILABLE · SORTIE AVAILABLE';revealScene();});
-const loadingLayout=()=>{if(app.dataset.ready!=='true'){layout();refreshFrames();}};scope.events(window).addEventListener('resize',loadingLayout);scope.events(window.visualViewport)?.addEventListener('resize',loadingLayout);
+scope.events(window).addEventListener('resize',()=>{if(app.dataset.ready!=='true'){layout();refreshFrames();}});
 
 }

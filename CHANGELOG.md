@@ -1,3 +1,6 @@
+## v0.5.164 — R9 rollback wide-screen experiment, unify Loading background
+- Restore v0.5.162 stage/Title and Hub layout, including all geometry tests. Match only bootstrap and OP Loading background (#07101b), including outer letterbox, and return to authored background when Loading closes. Preserve other concurrent work.
+
 ## v0.5.163 — R8 safe wide-screen presentation
 - Full-viewport Loading and wide Title; retain proportional cast and menu, uniform sky cover and safe-area version label. Preserve 16:9 OP and Title composition, direct studios, battle visuals and controls.
 - Hub follows visualViewport size changes; add wide Title and Loading/OP geometry regression checks.

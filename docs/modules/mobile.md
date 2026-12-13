@@ -60,3 +60,5 @@ L4: cap coarse-pointer game DPR at 1.25 (desktop 1.5), stable throughout sortie 
 R2/L5: formal runtime match exposes pause icon and C-Lite mission menu, stops simulation/input on open, offers resume, existing settings and confirmed withdrawal to Hub; desktop reset shortcut and prototype buttons suppressed only in formal match. Standalone LAB stays available. Dive preserves sky canvas as an opacity group during the first .55s of live entry, no hard background color change; retain camera, descent time and existing warm frame.
 
 R8 (v0.5.163): Bootstrap and opening preparation fill logical visual viewport; Title expands on wide screens with uniform sky cover and height-limited cast/logo/menu, exact 16:9 layout unchanged. Authored OP cuts remain 16:9; Hub follows visualViewport resize like battle. No forced fullscreen, no safe-area removal, no changes to gameplay camera or HUD. Physical Safari acceptance pending.
+
+R9: R8 wider presentation reverted per producer; retain R7 exact stage/Title and Hub layout. Loading background continuity only. No fullscreen or viewport expansion changes.

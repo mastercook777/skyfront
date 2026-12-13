@@ -18,3 +18,5 @@ R6: normal production bootstrap and opening asset/audio loading expose no naviga
 R7: root first paint uses inline scoped CSS, the same clockwise virtual-landscape 16:9 stage and Loading appearance as production OP. It must work before module download and respond to physical rotation without a gate. Normal loading remains link-free; only actual failures show recovery. Preserve all scene layouts.
 
 R8: preserve the original OP frame and existing battle full-bleed surface, fill the viewport in Loading, expand wide Title only with height-bounded foreground and uniform sky scaling. Hub measures visualViewport consistently. No OS toolbar override or native fullscreen promise. Keep locked 16:9 layout and L7/L8 flash-free entry.
+
+R9: producer rejects R8; restore R7 geometry and Hub layout. Only match bootstrap and opening Loading background #07101b, including outside the 16:9 stage, while Loading visible. Restore normal authored background after gate closes. No further screen-ratio work.
