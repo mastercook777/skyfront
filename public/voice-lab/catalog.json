@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "latest": "R05",
+  "latest": "R06",
   "versions": [
     {
       "id": "R01",
@@ -975,7 +975,7 @@
           "direction": "Base ICL clone; no instruct. R04-B launch lossless reference, fixed for all four main trials.",
           "identity": "R04-B original synthetic character",
           "seconds": 2.16,
-          "wall": 14.0,
+          "wall": 14,
           "files": {
             "clean": "r05/lock-return-clean.mp3",
             "radio": "r05/lock-return-radio.mp3"
@@ -1033,6 +1033,159 @@
           "files": {
             "clean": "r05/urgent-ref-new-urgent-clean.mp3",
             "radio": "r05/urgent-ref-new-urgent-radio.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R06",
+      "label": "Qwen · 男主原创声线",
+      "run": 49095614632,
+      "archive": "r06/",
+      "report": "r06/report.json",
+      "items": [
+        {
+          "id": "A-launch",
+          "role": "pilot",
+          "voice": "A",
+          "voiceLabel": "A · 冷静王牌 / Ace",
+          "scene": "launch",
+          "sceneLabel": "出击",
+          "style": "default",
+          "text": "Vanguard, launching. I'll take point.",
+          "direction": "A pilot acknowledging launch clearance. Calm focus, confident resolve, slight lift on the last phrase. Spoken as cockpit dialogue, not a narrator.",
+          "identity": "Native General American English speaking man in his late twenties. Clear grounded mid-low register, youthful adult military pilot, controlled intensity, precise natural diction, confident but modest, warm underneath. Cinematic English-language sci-fi animation acting. No exaggerated gravel, no non-native accent.",
+          "seconds": 2.56,
+          "wall": 15.84,
+          "files": {
+            "clean": "r06/A-launch-clean.mp3",
+            "radio": "r06/A-launch-radio.mp3"
+          }
+        },
+        {
+          "id": "A-warning-neutral",
+          "role": "pilot",
+          "voice": "A",
+          "voiceLabel": "A · 冷静王牌 / Ace",
+          "scene": "warning",
+          "sceneLabel": "紧急战况",
+          "style": "neutral",
+          "text": "I'm taking heavy fire! Need to pull back!",
+          "direction": "Read the words evenly without urgency, natural everyday speaking voice.",
+          "identity": "Native General American English speaking man in his late twenties. Clear grounded mid-low register, youthful adult military pilot, controlled intensity, precise natural diction, confident but modest, warm underneath. Cinematic English-language sci-fi animation acting. No exaggerated gravel, no non-native accent.",
+          "seconds": 3.52,
+          "wall": 20.47,
+          "files": {
+            "clean": "r06/A-warning-neutral-clean.mp3",
+            "radio": "r06/A-warning-neutral-radio.mp3"
+          }
+        },
+        {
+          "id": "A-warning-urgent",
+          "role": "pilot",
+          "voice": "A",
+          "voiceLabel": "A · 冷静王牌 / Ace",
+          "scene": "warning",
+          "sceneLabel": "紧急战况",
+          "style": "urgent",
+          "text": "I'm taking heavy fire! Need to pull back!",
+          "direction": "React to sudden danger mid-battle, sharp breath, forceful clipped first phrase and urgent decision in the second. Determined rather than panicked. Remain intelligible over radio, do not scream.",
+          "identity": "Native General American English speaking man in his late twenties. Clear grounded mid-low register, youthful adult military pilot, controlled intensity, precise natural diction, confident but modest, warm underneath. Cinematic English-language sci-fi animation acting. No exaggerated gravel, no non-native accent.",
+          "seconds": 2.88,
+          "wall": 17.65,
+          "files": {
+            "clean": "r06/A-warning-urgent-clean.mp3",
+            "radio": "r06/A-warning-urgent-radio.mp3"
+          }
+        },
+        {
+          "id": "A-return",
+          "role": "pilot",
+          "voice": "A",
+          "voiceLabel": "A · 冷静王牌 / Ace",
+          "scene": "return",
+          "sceneLabel": "胜利归来",
+          "style": "default",
+          "text": "All clear. Nice work down there. Let's head home.",
+          "direction": "The same pilot after a hard-fought victory. Release the tension, audible relief and a small warm smile, restrained satisfaction, not a triumphant announcer.",
+          "identity": "Native General American English speaking man in his late twenties. Clear grounded mid-low register, youthful adult military pilot, controlled intensity, precise natural diction, confident but modest, warm underneath. Cinematic English-language sci-fi animation acting. No exaggerated gravel, no non-native accent.",
+          "seconds": 4.32,
+          "wall": 25.89,
+          "files": {
+            "clean": "r06/A-return-clean.mp3",
+            "radio": "r06/A-return-radio.mp3"
+          }
+        },
+        {
+          "id": "B-launch",
+          "role": "pilot",
+          "voice": "B",
+          "voiceLabel": "B · 热血先锋 / Vanguard",
+          "scene": "launch",
+          "sceneLabel": "出击",
+          "style": "default",
+          "text": "Vanguard, launching. I'll take point.",
+          "direction": "A pilot acknowledging launch clearance. Calm focus, confident resolve, slight lift on the last phrase. Spoken as cockpit dialogue, not a narrator.",
+          "identity": "Native General American English speaking man in his mid twenties. Clear energetic middle register, youthful adult heroic fighter pilot, bright forward resonance, natural American diction, a lively courageous personality and sincere warmth. Expressive Japanese-style mecha animation English dubbing, never cartoonish or shouting by default, no non-native accent.",
+          "seconds": 2.4,
+          "wall": 14.68,
+          "files": {
+            "clean": "r06/B-launch-clean.mp3",
+            "radio": "r06/B-launch-radio.mp3"
+          }
+        },
+        {
+          "id": "B-warning-neutral",
+          "role": "pilot",
+          "voice": "B",
+          "voiceLabel": "B · 热血先锋 / Vanguard",
+          "scene": "warning",
+          "sceneLabel": "紧急战况",
+          "style": "neutral",
+          "text": "I'm taking heavy fire! Need to pull back!",
+          "direction": "Read the words evenly without urgency, natural everyday speaking voice.",
+          "identity": "Native General American English speaking man in his mid twenties. Clear energetic middle register, youthful adult heroic fighter pilot, bright forward resonance, natural American diction, a lively courageous personality and sincere warmth. Expressive Japanese-style mecha animation English dubbing, never cartoonish or shouting by default, no non-native accent.",
+          "seconds": 3.52,
+          "wall": 20.76,
+          "files": {
+            "clean": "r06/B-warning-neutral-clean.mp3",
+            "radio": "r06/B-warning-neutral-radio.mp3"
+          }
+        },
+        {
+          "id": "B-warning-urgent",
+          "role": "pilot",
+          "voice": "B",
+          "voiceLabel": "B · 热血先锋 / Vanguard",
+          "scene": "warning",
+          "sceneLabel": "紧急战况",
+          "style": "urgent",
+          "text": "I'm taking heavy fire! Need to pull back!",
+          "direction": "React to sudden danger mid-battle, sharp breath, forceful clipped first phrase and urgent decision in the second. Determined rather than panicked. Remain intelligible over radio, do not scream.",
+          "identity": "Native General American English speaking man in his mid twenties. Clear energetic middle register, youthful adult heroic fighter pilot, bright forward resonance, natural American diction, a lively courageous personality and sincere warmth. Expressive Japanese-style mecha animation English dubbing, never cartoonish or shouting by default, no non-native accent.",
+          "seconds": 3.52,
+          "wall": 20.74,
+          "files": {
+            "clean": "r06/B-warning-urgent-clean.mp3",
+            "radio": "r06/B-warning-urgent-radio.mp3"
+          }
+        },
+        {
+          "id": "B-return",
+          "role": "pilot",
+          "voice": "B",
+          "voiceLabel": "B · 热血先锋 / Vanguard",
+          "scene": "return",
+          "sceneLabel": "胜利归来",
+          "style": "default",
+          "text": "All clear. Nice work down there. Let's head home.",
+          "direction": "The same pilot after a hard-fought victory. Release the tension, audible relief and a small warm smile, restrained satisfaction, not a triumphant announcer.",
+          "identity": "Native General American English speaking man in his mid twenties. Clear energetic middle register, youthful adult heroic fighter pilot, bright forward resonance, natural American diction, a lively courageous personality and sincere warmth. Expressive Japanese-style mecha animation English dubbing, never cartoonish or shouting by default, no non-native accent.",
+          "seconds": 3.68,
+          "wall": 22.09,
+          "files": {
+            "clean": "r06/B-return-clean.mp3",
+            "radio": "r06/B-return-radio.mp3"
           }
         }
       ]
