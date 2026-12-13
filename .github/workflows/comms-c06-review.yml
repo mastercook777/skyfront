@@ -24,3 +24,5 @@ jobs:
           name: comms-c06-review
           path: test-results
           if-no-files-found: ignore
+
+# C06 retry after standby render optimization
