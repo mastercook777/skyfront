@@ -1,0 +1,8 @@
+# Voice Lab — isolated audition and casting
+
+R01 (2026-12-13): producer authorizes mobile browser audition instead of ZIP extraction. URL: https://mastercook777.github.io/skyfront/voice-lab/ . Independent lab version R01; no production radio, audio context, gameplay, or menu bindings. Candidates are not approved assets.
+
+- Kokoro-82M (Apache-2.0 model and library), CPU runner; original EN scripts; fixed voices af_sarah, af_heart, af_bella. Source workflow run 49086650732, artifact 16664921638, archive SHA-256 e0127504cc32e07f15c289e3e487d1729adb657df9a5a40541f59ee8062beb09. Six unique utterances, 12 clean/radio MP3s, 548124 bytes; generation + processing ~12s after model initialization.
+- Exact artifact import (not regenerated), verified artifact digest, candidate manifest and 12 MP3 decode checks + JS syntax check in run 49087676147. First import failed because ffprobe absent; fixed by installing FFmpeg. Source WAVs remain in ephemeral artifact; committed MP3 candidates and provenance only.
+- Public standalone page under public/voice-lab/ copied by Vite; single player, explicit gesture, preload none, scene/signal toggle, local preference and copyable note. No additional initial game requests. Selection is not formal approval. Phone playback and creative listening remain producer acceptance.
+- Next: audition A/B/C, evaluate whether stronger expressive models are needed, then design candidate registry and trigger policy; no integration until voice and relevant production gate approved. Keep reusable pipeline and source license metadata; workflow import is R01-specific, not a generic production job.
