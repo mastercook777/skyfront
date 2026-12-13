@@ -2,18 +2,18 @@ type Mode='sortie'|'battle'|'result';
 type Size='phone'|'desktop';
 type Tone='normal'|'urgent';
 type Cue={id:string;role:'operator'|'pilot';text:string;phase:Mode;priority:number;window:{start:number;end:number}|null;encoded_seconds:{clean:number;radio:number};files:{clean:string;radio:string}};
-type Event={cue:Cue;start:number;end:number;tone:Tone};
+type CommsEvent={cue:Cue;start:number;end:number;tone:Tone};
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const base=import.meta.env.BASE_URL,stage=$('stage'),seek=$<HTMLInputElement>('seek'),play=$<HTMLButtonElement>('play'),replay=$<HTMLButtonElement>('replay'),sound=$<HTMLInputElement>('sound'),backdrop=$<HTMLImageElement>('backdrop'),portrait=$<HTMLImageElement>('portrait');
 const paths={operator:'op/title/operator-p3.10-open.webp',pilot:'op/sortie/pilot-helmet.webp'};
 const labels:Record<string,string>={'op.launch':'CLEARANCE','pilot.launch':'ACKNOWLEDGEMENT','op.arrival':'MISSION BRIEF','op.capture':'OUTPOST SECURED','op.post.lost':'OUTPOST LOST','op.hq.attack':'HQ UNDER ATTACK','op.hq.critical':'HQ CRITICAL','op.hero.critical':'ARMOR CRITICAL','op.victory':'VICTORY / OPERATOR','pilot.victory':'VICTORY / PILOT','op.defeat':'DEFEAT / OPERATOR','pilot.defeat':'DEFEAT / PILOT','op.draw':'DRAW'};
-let mode:Mode='sortie',size:Size='phone',outcome='victory',battleCue='op.capture',catalog:Cue[]=[],events:Event[]=[],duration=12.6,time=0,origin=0,raf=0,playing=false,active='',frame='',audioToken=0;
+let mode:Mode='sortie',size:Size='phone',outcome='victory',battleCue='op.capture',catalog:Cue[]=[],events:CommsEvent[]=[],duration=12.6,time=0,origin=0,raf=0,playing=false,active='',frame='',audioToken=0;
 const audio=new Audio();audio.preload='auto';
 const scale=$<HTMLInputElement>('scale'),offset=$<HTMLInputElement>('offset');
 function stopAudio(){audioToken++;audio.pause();audio.removeAttribute('src');audio.load();}
 function pause(){playing=false;cancelAnimationFrame(raf);raf=0;play.textContent='▶ PLAY';stopAudio();active='';}
 function applyLayout(){stage.style.setProperty('--scale',String(Number(scale.value)/100));stage.style.setProperty('--offset',offset.value+'%');$('scale-value').textContent=scale.value+'%';$('offset-value').textContent=offset.value+'%';}
-function event(cue:Cue,start:number):Event{return {cue,start,end:start+cue.encoded_seconds.radio,tone:cue.phase==='battle'&&cue.priority>=3?'urgent':'normal'};}
+function event(cue:Cue,start:number):CommsEvent{return {cue,start,end:start+cue.encoded_seconds.radio,tone:cue.phase==='battle'&&cue.priority>=3?'urgent':'normal'};}
 function configure(){
  pause();time=0;
  const list=catalog.filter(c=>c.phase===mode);
@@ -25,8 +25,8 @@ function configure(){
  $('result-layout').hidden=mode!=='result';$('outcome').textContent=outcome.toUpperCase();$('outcome').dataset.outcome=outcome;
  $('scene-note').textContent=mode==='sortie'?'Original Battle Sortie frames; real timeline, static scene samples.':mode==='battle'?'Actual battle HUD capture. This is a layout preview, not live gameplay.':'Captured battlefield with a proposed debrief layout and illustrative report data.';
  $('frame-note').textContent='C01 / STATIC PORTRAITS';
- document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
- document.querySelectorAll<HTMLButtonElement>('[data-size]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.size===size)));
+ document.querySelectorAll<HTMLButtonElement>('button[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+ document.querySelectorAll<HTMLButtonElement>('button[data-size]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.size===size)));
  const bands=$('bands');bands.replaceChildren();
  for(const e of events){const el=document.createElement('div');el.className='band';el.dataset.role=e.cue.role;el.dataset.tone=e.tone;el.style.left=(e.start/duration*100)+'%';el.style.width=((e.end-e.start)/duration*100)+'%';el.textContent=labels[e.cue.id]||e.cue.id;bands.append(el);}
  const cues=$('cues');cues.replaceChildren();
@@ -41,7 +41,7 @@ function setFrame(f:string){if(frame===f)return;frame=f;const requested=f;$('bgs
  backdrop.onload=()=>{if(frame===requested)$('bgstate').hidden=true;};backdrop.onerror=()=>{if(frame===requested){$('bgstate').hidden=false;$('bgstate').textContent='REFERENCE FRAME UNAVAILABLE';}};
  backdrop.src=base+'comms/frames/'+f+'.webp';if(backdrop.complete&&backdrop.naturalWidth)$('bgstate').hidden=true;
 }
-function setAudio(e:Event|null){stopAudio();if(!e||!playing||!sound.checked)return;const token=audioToken;audio.src=base+'voice-lab/'+e.cue.files.radio;const start=Math.max(0,time-e.start);
+function setAudio(e:CommsEvent|null){stopAudio();if(!e||!playing||!sound.checked)return;const token=audioToken;audio.src=base+'voice-lab/'+e.cue.files.radio;const start=Math.max(0,time-e.start);
  const begin=()=>{if(token!==audioToken||!playing)return;if(start>0)audio.currentTime=start;void audio.play().catch(()=>{$('status').textContent='Audio playback blocked; enable voice and replay. Visual timing continues.';});};
  if(audio.readyState>=1)begin();else audio.addEventListener('loadedmetadata',begin,{once:true});
 }
