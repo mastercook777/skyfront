@@ -96,7 +96,14 @@ with tempfile.TemporaryDirectory() as temp:
                     wavs,sr=model.generate_voice_clone(text=text,language='English',voice_clone_prompt=prompts[ref],max_new_tokens=256)
                 audio=np.asarray(wavs[0],dtype=np.float32).reshape(-1)
                 dur=len(audio)/sr
-                if not np.isfinite(audio).all() or np.max(np.abs(audio))<=.01 or not .45<dur<=cap-.065:
+                if not np.isfinite(audio).all() or np.max(np.abs(audio))<=.01 or not .45<dur<=cap:
+                    candidates.append({'trial':trial,'text':text,'seconds':round(dur,3),'accepted_duration':False})
+                    continue
+                # Check the actual encoded length before ranking close-to-budget candidates.
+                sf.write(wav,audio,sr)
+                probe=temp/'probe.mp3'
+                subprocess.run(['ffmpeg','-v','error','-y','-i',str(wav),'-af',filters['clean'],'-ar','24000','-ac','1','-b:a','64k',str(probe)],check=True)
+                if clip_seconds(probe)>cap:
                     candidates.append({'trial':trial,'text':text,'seconds':round(dur,3),'accepted_duration':False})
                     continue
                 f=features(audio,sr)
