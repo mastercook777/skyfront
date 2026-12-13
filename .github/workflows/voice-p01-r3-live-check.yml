@@ -1,0 +1,45 @@
+name: Voice P01-R3 - deployed verification
+on:
+  push:
+    branches: [voice-p01-r3]
+    paths: ['.github/workflows/voice-p01-r3-live-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Verify public manifest and exact 26 clips
+        run: |
+          python3 - <<'PY'
+          import urllib.request,json,hashlib,time
+          base='https://mastercook777.github.io/skyfront/voice-lab/'
+          src='https://raw.githubusercontent.com/mastercook777/skyfront/2938927a8b3a1df768b3f83bbc4135a142a1cb49/public/voice-lab/'
+          def get(url):
+              for i in range(4):
+                  try:
+                      with urllib.request.urlopen(url,timeout=10) as r:
+                          assert r.status==200
+                          return r.read()
+                  except Exception:
+                      if i==3: raise
+                      time.sleep(2**i)
+          expected=get(src+'p01-r3/manifest.json')
+          for i in range(50):
+              try:
+                  assert get(base+'p01-r3/manifest.json')==expected
+                  c=json.loads(get(base+'catalog.json'))
+                  assert c['latest']=='P01-R3'
+                  assert sum(len(v['items'])*2 for v in c['versions'])==230
+                  break
+              except Exception:
+                  if i==49: raise
+                  time.sleep(4)
+          m=json.loads(expected)['sha256']
+          assert len(m)==26
+          for name,digest in m.items():
+              assert hashlib.sha256(get(base+'p01-r3/'+name)).hexdigest()==digest,name
+              print('PASS',name,flush=True)
+          print('PASS deployed P01-R3 and 26 exact MP3s')
+          PY
