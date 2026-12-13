@@ -1,8 +1,8 @@
-# Current handoff — v0.5.135
+# Current handoff — v0.5.136
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
-## Battle Sortie — BS02
-Producer accepts BS01 feel; requests soft Hub exit into dormant launch bay, original carrier warning, sequential red lamps and soft painted-to-3D ascent. BS02 isolated preview: existing Hub art composite (not live Hub capture), 2.4s pre-roll, original synthetic alarm and exact R2 BGM scheduled on same audio clock, green clearance preserves relative music grid; overlapping animated launch tail and real-time 3D under moving cloud veil. Original OP and BGM untouched. 9.75s; true match handoff and seamless loop remain deferred until preview accepted. CI/Pages/physical review pending. See modules/opening.md.
+## Battle Sortie — BS03
+Producer rejects BS02 toy-like alarm; replace with original continuous-phase industrial horn, two sustained pressure calls, stable integer harmonics, short asymmetric metal-room reflections and subtle motor bed. Precompute stereo buffer before starting common audio clock. No visual, timeline, BGM or live match changes. BS02 Pages/mirror/live desktop/mobile browser review succeeded; BS03 DSP bounds and timing checked, new CI/Pages and human listening pending. See modules/opening.md.
 
 ## Network reliability — N4 JSD production integration
 N3 immutable JSD .cn/.com passed 16/16 live SHA-256/CORS browser checks (run 48995097199); native CNB Raw/API blocked, legacy JSD path 404. v0.5.121 enables verified JSD fallback in Pages, exact build hash, staggered alternate, projector recovery and live blocked-primary OP/audio/Hub/deck + corruption/static escape tests. Zero cost, Pages independent, no art/gameplay changes. v0.5.121 Pages verified, 388 unit passes/3 historical failures; Chromium live OP image/manifest/audio, corruption recovery and Hub room/plate passed before obsolete P21 projector assertion timed out (run 48995769831). v0.5.122 integrates projector recovery on P22 without visual changes, checks non-fallback registration. New CI and mainland physical device acceptance pending. Initial HTML/JS/CSS still GitHub-dependent. See modules/network.md.

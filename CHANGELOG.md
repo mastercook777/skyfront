@@ -1,3 +1,6 @@
+## v0.5.136 — BS03 carrier warning (2026-12-13)
+- Replace toy-like BS02 warning with original sustained industrial horn, single continuous rotor phase and stereo metallic-room reflections. Precompute alarm before scheduling; preserve visual timing and exact R2 BGM.
+
 ## v0.5.135 — Battle Sortie BS02 (2026-12-13)
 - Add Hub-to-dark-bay dissolve, sequential red power-up and original carrier warning on a single audio clock with exact R2 music at green clearance. Blend animated painted launch into live 3D flight under a cloud veil; retain OP and match behavior.
 

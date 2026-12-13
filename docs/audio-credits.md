@@ -61,3 +61,7 @@ K is an original procedural study using coherent harmonic excitation, independen
 
 ## v0.2.9 original mix refinement
 Enhanced reuses credited servo, slide, clank and impact recordings plus existing procedural air cue. Event-specific playback gain, duration, low-pass and mild EQ changes only. No additional assets or reference audio.
+
+
+## BS03 carrier alarm
+Original procedural motor/rotor horn, harmonic port pressure, short room reflections and quiet machinery bed in src/battle-sortie-audio.ts. No external sample or franchise audio. Producer listening approval pending.

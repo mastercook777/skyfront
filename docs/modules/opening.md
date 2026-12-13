@@ -145,3 +145,7 @@ Producer approved a battle sortie tab within the OP Studio, without altering loc
 
 ## BS02 — producer feedback
 Keep accepted BS01 launch/music beats relative to green; extend pre-roll to 2.4s (9.75s total). Studio-only Hub composite reuses approved bay/room/Operator artwork, fades into dormant guide plate, near-to-far red fixture power-up, brief fully powered hold, green starts exact R2 master. Original synthesized mechanical carrier warning/low bed; no sampled franchise audio. Schedule pre-roll and BGM together on one Web Audio clock; replay/pause/seek cancel both. Paint launch tail continues over first 0.59s of live 3D sky with moving cloud occlusion; existing descent veil covers ground reveal. Actual match/HUD handoff not enabled. Protect formal OP. Review actual phone audio, art registration, motion and loop separately.
+
+
+## BS03 — warning redesign
+Producer rejects BS02 alarm as comical. Replace its competing noninteger pitches and short oscillatory beeps with one continuous rotor phase, sustained dual pressure calls (0.18–1.04s and 1.22–2.10s), integer harmonic horn body, restrained motor bed, stereo short room reflections. Pre-render 44.1kHz stereo before common clock starts; tail fades before unchanged 2.4s green/BGM cue. Deterministic RMS/peak, pause/seek semantics. Original synthesis, no anime audio. Physical phone listening is the quality gate. All BS02 pictures and cue times unchanged.
