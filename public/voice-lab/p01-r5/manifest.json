@@ -1,0 +1,29 @@
+{
+  "revision": "P01-R5",
+  "status": "Voice Lab audition only; R4 runtime stays unchanged",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "model_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+  "design_model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "design_revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+  "original_pilot_reference": {
+    "path": "tools/voice-lab/references/r06/B-reference.wav",
+    "text": "Vanguard, launching. I'll take point.",
+    "sha256": "c4e99ad610d07600c7b15b92c0430a63391139bb7c21938b3a2580aab4d41f55"
+  },
+  "sha256": {
+    "pilot.takedown-a-clean.mp3": "864d146595ecf8fec2885494dfb5542c8d7524c82ab60d8d54318aecafeb61db",
+    "pilot.takedown-a-radio.mp3": "eb08104cf128cc6e8e65d723ea7e9d3ae104232f4a525c386b3b32eb61d5e82e",
+    "pilot.takedown-b-clean.mp3": "2c5621c9a0624dea2b641d4fc9ad9389cb459a0f223277ba7e69a8627f1eb845",
+    "pilot.takedown-b-radio.mp3": "74cc6397fb8aad1ae831d15749aa4cd4ea04d61757a0db26f0a05ba189f986fd",
+    "pilot.shotdown-a-clean.mp3": "d4f615ca05fd544220a7e4482c20a017c82caf049b8c656b6b506de2fbb8b875",
+    "pilot.shotdown-a-radio.mp3": "c353f3b4b15776bd2874be95ca99b120f7fb25cf69fd63cf4a362d0af56a426c",
+    "pilot.shotdown-b-clean.mp3": "216e4674e0c1796a644b8e6cdd062f491357b23195510f0fc28a6c99956fccc8",
+    "pilot.shotdown-b-radio.mp3": "198a6306c436a8aaf77f123016f020ca784faf95211ffdc7154e382231bc682c"
+  },
+  "reference_hashes": {
+    "pilot.takedown-a": "266bfea1d1720279d4e07105d3b59ab89ca029659eda9a8e0eb1b87647c0c1d1",
+    "pilot.takedown-b": "ad2f4c190673003c57890a217a8667b69776c13cfa969a5ba7e0eb5f16af894c",
+    "pilot.shotdown-a": "500c2c8342c51d390c53c8e4d2b738355ed84fb9583b175980c8695777ce7efb",
+    "pilot.shotdown-b": "6b6a8208c9d54384ee67a63b46b35e53cf6d5cde458a922d39a733ccd7f070a4"
+  }
+}
