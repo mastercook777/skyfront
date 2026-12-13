@@ -432,3 +432,7 @@
  #hangar[data-room=painted-p10] .operator{transform:perspective(var(--side-depth)) rotateY(calc(-1 * var(--side-yaw)));translate:none}
  #hangar[data-room=painted-p10] .hangar-foot,#hangar[data-room=painted-p10] .hangar-info,#hangar .system{translate:none}
 }
+
+/* P29: the observation deck is a fixed viewport, not a scroll container.
+   Focus/scrollIntoView on transformed controls must not pan physical art. */
+html,body,#hangar{overflow:clip;overscroll-behavior:none}

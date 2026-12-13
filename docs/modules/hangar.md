@@ -30,3 +30,5 @@ Producer rejects P27 heavy black borders and flattened CTA identity. Restore app
 
 ## P29
 Producer accepts P28 lighter UI, corrects motion concept: physical room, projector and bottom rail stay fixed. Suspended nav/comms rotate more than translate (max 4.25° yaw, 2.85° pitch, 2px translation); bay and antenna ID move together in opposite direction by up to 3/2.1px. Operation/Simulator reproject actual geometry using bounded ±4° yaw/±2.5° pitch at existing optical cadence; lens remains fixed, beam footprint follows, terrain and fan caches reuse latest pose, models adjust viewing angle. Keep P28 skins, permission, reset on resize/hide/off and reduced motion. Mode switches preserve resting calibration. Phone and performance review pending.
+
+P29 viewport guard: P28 mobile test observed 16px horizontal scroll after transformed navigation click; use non-scroll-container overflow clipping on root/document, verify fixed physical layer and zero scroll offsets.

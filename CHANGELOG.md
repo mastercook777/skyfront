@@ -1,3 +1,6 @@
+## v0.5.133 — P29 fixed observation viewport
+- Prevent focus-induced scroll of physical console when interacting with transformed UI. Assert zero viewport and root scroll offsets.
+
 ## v0.5.132 — P29 pose cache and test hardening
 - Normalize signed zero at neutral, reuse terrain painter across pose updates, alternate sensor direction in browser checks.
 

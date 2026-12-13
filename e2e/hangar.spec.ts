@@ -267,6 +267,7 @@ test('P29 independent optical pose, fixed console and bounded bay observation',a
  const fixed=()=>hub.evaluate(e=>['#painted-room','#hub-glass','#hub-projector','#hub-projection','.hangar-foot','.hangar-info','.system'].map(s=>{const b=e.querySelector(s)!.getBoundingClientRect();return [b.x,b.y,b.width,b.height];}));
  const dynamic=()=>hub.evaluate(e=>['.hangar-nav','.operator','#hangar-plate','#hangar-scene','.frame-marker'].map(s=>{const c=getComputedStyle(e.querySelector(s)!);return [c.transform,c.translate];}));
  const sample=()=>page.evaluate(()=>{window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:10,gamma:0}));window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:35,gamma:25}));});
+ const scroll=()=>hub.evaluate(e=>[e.scrollLeft,e.scrollTop,window.scrollX,window.scrollY]);expect(await scroll()).toEqual([0,0,0,0]);
  const stable=await fixed(),rest=await dynamic();await toggle.click();await sample();
  await expect(hub).toHaveAttribute('data-tilt','live');
  await expect.poll(()=>hub.evaluate(e=>Math.abs(parseFloat((e as HTMLElement).style.getPropertyValue('--hub-bay-x'))))).toBeGreaterThan(1);
@@ -277,7 +278,7 @@ test('P29 independent optical pose, fixed console and bounded bay observation',a
   const physical=await fixed();const before=await stage.getAttribute('data-optical-tilt');
   await page.evaluate(sign=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:10+sign*25,gamma:sign*25})),id==='mission'?-1:1);
   await expect.poll(async()=>await stage.getAttribute('data-optical-tilt')).not.toBe(before);
-  expect(await fixed()).toEqual(physical);
+  expect(await fixed()).toEqual(physical);expect(await scroll()).toEqual([0,0,0,0]);
   await page.screenshot({path:'test-results/hub-p29-tilt-'+id+'-'+info.project.name+'.png'});
  }
  await toggle.click();await expect(toggle).toHaveAttribute('aria-pressed','false');await expect.poll(async()=>await stage.getAttribute('data-optical-tilt')).toBe('0.0000,0.0000');
