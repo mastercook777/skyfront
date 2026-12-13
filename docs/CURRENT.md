@@ -1,5 +1,8 @@
-# Current handoff — v0.5.162
+# Current handoff — v0.5.163
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## R8 — full available viewport, protected composition
+Producer asks to improve usable screen ratio without damaging accepted scenes. Bootstrap and OP preparation fill the logical viewport; wide Title fills it with uniform sky cover and height-limited foreground anchored to edges, safe-area version/menu. Exact 16:9 composition and authored OP cuts retained; no forced cropping of OP or narrow desktop. Hub uses the same visualViewport measurement/listener as battle and opening, no idle art redesign. Battle already full-bleed with safe HUD; no changes to dive, camera or controls. OS Safari chrome remains outside webpage control. Updated WebKit/Chromium checks; physical acceptance pending.
 
 ## R7 — first-paint landscape
 Producer reports portrait bootstrap Loading after R6. Fix the root static HTML before JS/network completion: scoped CSS-only clockwise virtual landscape, matching OP 16:9 stage, logo size, rail and text; native landscape remains unrotated. No normal navigation links or orientation prompt. Add Chromium/WebKit tests with the game module deliberately held. No OP, Hub, battle or music changes. CI/device verification pending.

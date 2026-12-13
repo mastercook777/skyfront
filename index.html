@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#102329"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Skyfront"><link rel="apple-touch-icon" href="./ui/app-192.png"><link rel="icon" type="image/png" href="./ui/app-192.png"><link rel="manifest" href="./manifest.webmanifest"><title>Skyfront</title>
 <style id="entry-landscape-style">
-/* First paint uses the same clockwise logical surface and 16:9 stage as OP.
+/* First paint uses the same clockwise full-viewport Loading surface as OP.
    Scoped to the bootstrap DOM so it cannot affect mounted game scenes. */
 #entry-redirect{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;display:grid;place-items:center;overflow:hidden;transform-origin:0 0;background:#040810;text-align:center;box-sizing:border-box}
-#entry-redirect .boot-stage{width:min(100vw,calc(100vh * 16 / 9));width:min(100vw,calc(100dvh * 16 / 9));aspect-ratio:16/9;display:grid;place-items:center;background:#07101b}
+#entry-redirect .boot-stage{width:100%;height:100%;display:grid;place-items:center;background:#07101b}
 #entry-redirect .boot-card{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(34%,180px);color:#b5c7d8}
 #entry-redirect .boot-logo{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 5px #03080e)}
 #entry-redirect .boot-rail{position:relative;width:72%;height:3px;overflow:hidden;background:#25394c}
@@ -12,7 +12,7 @@
 #entry-boot-status{margin:0;font:700 10px/1.3 Arial,sans-serif;letter-spacing:.24em;color:#9eb6c9}
 #entry-redirect[data-failed] .boot-rail{display:none}
 @keyframes boot-loading{0%{transform:translateX(-100%)}100%{transform:translateX(390%)}}
-@media(orientation:portrait){#entry-redirect{width:100vh;width:100dvh;height:100vw;transform:translateX(100vw) rotate(90deg)}#entry-redirect .boot-stage{width:min(100vh,calc(100vw * 16 / 9));width:min(100dvh,calc(100vw * 16 / 9))}}
+@media(orientation:portrait){#entry-redirect{width:100vh;width:100dvh;height:100vw;transform:translateX(100vw) rotate(90deg)}}
 @media(prefers-reduced-motion:reduce){#entry-redirect .boot-rail::after{animation:none;width:100%}}
 </style></head>
 <body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#07101b;color:#dceaf1;font:600 14px system-ui,sans-serif"><main id="entry-redirect"><div class="boot-stage"><div class="boot-card"><img class="boot-logo" src="./op/title/skyfront-logo-a-r6.svg" alt="SKYFRONT"><div class="boot-rail" aria-hidden="true"></div><p id="entry-boot-status" role="status">LOADING</p><button id="entry-retry" type="button" hidden style="padding:10px 20px;border:1px solid #7393a6;background:#172b3a;color:inherit;font:inherit">RETRY</button><noscript><p>JavaScript is required to play Skyfront.</p></noscript></div></div></main><script>document.getElementById('entry-retry').onclick=function(){location.reload();};window.addEventListener('error',function(e){if(e.target&&e.target.id==='entry-module'){var status=document.getElementById('entry-boot-status'),retry=document.getElementById('entry-retry');if(status)status.textContent='CONNECTION FAILED';if(retry)retry.hidden=false;document.getElementById('entry-redirect')?.setAttribute('data-failed','');}},true);</script><script id="entry-module" type="module" src="/src/entry.ts"></script></body></html>

@@ -1,3 +1,7 @@
+## v0.5.163 — R8 safe wide-screen presentation
+- Full-viewport Loading and wide Title; retain proportional cast and menu, uniform sky cover and safe-area version label. Preserve 16:9 OP and Title composition, direct studios, battle visuals and controls.
+- Hub follows visualViewport size changes; add wide Title and Loading/OP geometry regression checks.
+
 ## v0.5.162 — R7 landscape first paint
 - Make the root Loading landscape from initial HTML paint, including portrait-held phones; match the OP logo, loading rail and 16:9 stage without depending on the game module. Add pre-module Chromium/WebKit layout regression.
 

@@ -16,3 +16,5 @@ R5/L8: producer accepts flash-free R4 and authorizes only sortie polish. Confirm
 R6: normal production bootstrap and opening asset/audio loading expose no navigation links (even on slow network). Keep approved logo/progress, actual failure recovery only; preserve OP playback Skip and independent developer routes.
 
 R7: root first paint uses inline scoped CSS, the same clockwise virtual-landscape 16:9 stage and Loading appearance as production OP. It must work before module download and respond to physical rotation without a gate. Normal loading remains link-free; only actual failures show recovery. Preserve all scene layouts.
+
+R8: preserve the original OP frame and existing battle full-bleed surface, fill the viewport in Loading, expand wide Title only with height-bounded foreground and uniform sky scaling. Hub measures visualViewport consistently. No OS toolbar override or native fullscreen promise. Keep locked 16:9 layout and L7/L8 flash-free entry.

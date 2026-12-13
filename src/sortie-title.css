@@ -120,3 +120,26 @@ html[data-sortie-rotation="clockwise"] .title-panel-body{touch-action:none}
  #stage #animatic-title #title-operator{height:80%}
  #stage #animatic-title #title-menu{left:51.5%;width:41%;top:69%}
 }
+
+/* R8 — use the real logical viewport without reopening the locked OP cuts.
+   The Loading stage fills the surface; OP retains its authored 16:9 frame.
+   Title expands only on wide surfaces, with proportional, height-limited
+   foreground and a uniformly scaled sky (never stretched). */
+html[data-sortie-mode="game"] #app{container:op-surface / size;--op-safe-r:env(safe-area-inset-right,0px);--op-safe-b:env(safe-area-inset-bottom,0px)}
+html[data-sortie-mode="game"] #app[data-rotation="clockwise"]{--op-safe-r:env(safe-area-inset-bottom,0px);--op-safe-b:env(safe-area-inset-left,0px)}
+html[data-sortie-mode="game"]:not([data-sortie-initialized]) #stage,
+html[data-sortie-mode="game"] #stage:has(#entry-gate:not([hidden])){width:100%;height:100%;aspect-ratio:auto}
+@container op-surface (min-aspect-ratio: 16/9){
+ html[data-sortie-mode="game"] #stage[data-shot="title"]{width:100%;height:100%;aspect-ratio:auto}
+}
+@container op-surface (min-aspect-ratio: 185/100){
+ html[data-sortie-mode="game"] #stage[data-shot="title"] :is(#airlift,#flight-back,#animatic-plate,#animatic-veil){object-fit:cover;object-position:50% 25%}
+ html[data-sortie-mode="game"] #stage[data-shot="title"] #animatic-title #title-logo{left:auto;right:max(5%,calc(var(--op-safe-r) + 12px));width:81.7778cqh;top:40%}
+ html[data-sortie-mode="game"] #stage[data-shot="title"] #animatic-title #title-pilot{left:-8.8889cqh;width:69.3333cqh;height:91%}
+ html[data-sortie-mode="game"] #stage[data-shot="title"] #animatic-title #title-operator{left:30.2222cqh;width:62.2222cqh;height:81%}
+ html[data-sortie-mode="game"] #stage[data-shot="title"] #animatic-title #title-menu{left:auto;right:max(8.5%,calc(var(--op-safe-r) + 14px));width:69.3333cqh;top:69.5%;bottom:4%}
+ html[data-sortie-mode="game"] #stage[data-shot="title"] #title-menu .title-action{font-size:clamp(9px,3.5911cqh,24px)}
+ html[data-sortie-mode="game"] #stage[data-shot="title"] #title-menu .title-action.primary{font-size:clamp(11px,4.7111cqh,34px)}
+ html[data-sortie-mode="game"] #stage[data-shot="title"] #title-menu :is(#title-replay,#title-options){font-size:clamp(8px,2.7556cqh,18px)}
+ html[data-sortie-mode="game"] #stage[data-shot="title"] .title-version{right:max(2%,calc(var(--op-safe-r) + 5px));bottom:max(1.9%,calc(var(--op-safe-b) + 3px));font-size:clamp(8px,2.0444cqh,16px)}
+}
