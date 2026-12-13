@@ -1,3 +1,6 @@
+## v0.5.161 — R6 clean loading
+- Remove timed direct-entry shortcuts from the root and normal opening visual/audio loading. Retain failure-only recovery, approved logo and loading status; preserve actual OP Skip, game and Studio routes.
+
 ## v0.5.160 — R5 / L8 sortie ritual and powered descent
 - Confirm Sortie instantly with tactile C-Lite feedback, brief muted-aware tone, transient UI withdrawal, earlier asset/style prewarm and paint before heavy mount.
 - Shallower live and sky-only dive pitch, restrained curvature-following roll and leveling; retain flight route and camera convergence. Restore depth with masked edge cloud parallax, airflow, stronger wake and layered HUD. Keep the flash-free L7 path and locked OP/Hub assets.

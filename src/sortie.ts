@@ -114,7 +114,8 @@ function syncEntry(time=local){
  const show=!!entryFailure||(!playing&&stage.dataset.shot!=='title'&&(!ready||loading||restoring||starting));if(entryGate.hidden===show)entryGate.hidden=!show;
  if(!show)return;
  const message=entryFailure||entryProgress;if(entryMessage.textContent!==message)entryMessage.textContent=message;
- entryGate.classList.toggle('failed',!!entryFailure);entryFallback.hidden=!entryFailure&&entryProgress==='LOADING';
+ entryGate.classList.toggle('failed',!!entryFailure);// Normal loading (including slow asset/audio downloads) never exposes navigation.
+ entryFallback.hidden=!entryFailure;
 }
 function controls(){play.disabled=!ready||loading||restoring;replay.disabled=!ready||loading||restoring;defaultMusic.disabled=!ready||loading||restoring;logoReviewButtons.forEach(button=>button.disabled=!ready);logoJump.disabled=!ready||loading||restoring;($<HTMLButtonElement>('logo-fx-preview')).disabled=!ready||loading||restoring;titleMusic.disabled=!ready||loading||restoring;syncSound();syncEntry();}
 function schedule(){if(scope.active&&!raf&&!document.hidden&&(playing||titleIdle))raf=scope.frame(loop);}

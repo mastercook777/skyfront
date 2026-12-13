@@ -1,5 +1,8 @@
-# Current handoff — v0.5.160
+# Current handoff — v0.5.161
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## R6 — clean production loading
+Producer accepts R5 sortie polish and requests removal of loading-screen navigation links. Root shows approved logo and loading state only; no timed direct-entry link. Opening visual/audio progress and slow connection never expose the skip-to-Hub link; explicit opening failure still exposes recovery, module load failure offers Retry. Preserve cinematic Skip and all studio/direct URLs outside normal loading. Regression added; CI/online verification pending.
 
 ## Voice Lab R04 / UI 1.0 — casting workspace
 R03 acting accepted, accent rejected. R04 two American VoiceDesign candidates; CPU run 49091049880 passed 16 MP3s, 24.64s speech, 261.98s generation/postprocessing. Unified `/voice-lab/` catalog 100 MP3s, defaults R04; compare by role/scene/voice/performance, sticky player, clean/radio, local feedback and production data. Archive R01–R04 preserved. No game bindings. Verify browser/Pages; producer accent/consistency audition pending. See modules/voice-lab.md.

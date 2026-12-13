@@ -169,3 +169,15 @@ test('N6 opening prewarms verified Hub art and next page reuses it',async({page}
  await expect(page.locator('#hangar')).toHaveAttribute('data-room','painted-p10');
  await expect(page.locator('#hangar')).toHaveAttribute('data-plate','painted-p5');
 });
+
+
+test('production loading never exposes a navigation shortcut during visual or audio preparation',async({page})=>{
+ test.setTimeout(70000);
+ await page.addInitScript(()=>{const observed={visible:false};Object.defineProperty(window,'__loadingLinkProbe',{value:observed});const check=()=>{const gate=document.getElementById('entry-gate'),link=document.getElementById('entry-fallback');if(gate&&!gate.hidden&&!gate.classList.contains('failed')&&link&&!link.hidden)observed.visible=true;};new MutationObserver(check).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']});});
+ await page.route('**/op/**',async route=>{if(route.request().url().includes('skyfront-logo-a-r6.svg'))return route.continue();await new Promise(resolve=>setTimeout(resolve,350));return route.continue();});
+ await page.goto('/');
+ await expect(page.locator('#skip-op')).toBeVisible({timeout:45000});
+ await expect(page.locator('#entry-fallback')).toBeHidden();
+ expect(await page.evaluate(()=> (window as any).__loadingLinkProbe.visible)).toBe(false);
+ await expect(page.locator('#entry-manual')).toHaveCount(0);
+});
