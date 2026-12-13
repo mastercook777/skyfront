@@ -1,0 +1,40 @@
+{
+  "revision": "P01-R3",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "model_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+  "locale": "en-US",
+  "status": "producer-approved R2 performances; full briefing restored for final review; no runtime bindings",
+  "source_manifests": {
+    "p01": "4e95985a2b430e6afcf02d6941c6ae2b153e625e02d45453de5ed826ef39a6e8",
+    "p01-r2": "80ae27006f5c6654d4bac9bc2eeac5b9d2ee34a8926e60ed9ccac1674625fee4"
+  },
+  "sha256": {
+    "op.launch-clean.mp3": "56185a1532179167326728909bd1634798e2be1007a914a9b6fce8332c1749d6",
+    "op.launch-radio.mp3": "aee92c1eefb0c2e6892625e71db9947ee9fdb34e036c4eb29d79480881db3d29",
+    "pilot.launch-clean.mp3": "fda66b4714880192517ebe42de44bb91ddb8f1c47f490da43c04d04c0a91e910",
+    "pilot.launch-radio.mp3": "bf7e2f8ed2faccb4427dbde5c01a9b9ff2d9e70e3eb03a622298ed52974ade93",
+    "op.arrival-clean.mp3": "97ff07c400fc809865ca68c23ef28cf07d296ff5c106ea3f6f8807a6a1431fd1",
+    "op.arrival-radio.mp3": "d1e73825de22c5f20c5ddce1dd04962dc3eff3f7294cc5a0f8fb495ece327b1d",
+    "op.capture-clean.mp3": "aa4866235735e89a6c36e228626c8fcdbbd26f1acd9e9831d14a1150b63ded7d",
+    "op.capture-radio.mp3": "84ecf2937eba3172ea0047286d2bb5546a5e9e45e5aa2a5ae5dea01fa9844a3a",
+    "op.post.lost-clean.mp3": "436c680f55a92c0181eda52b2cffe8146a9707fb38094c8658fdce47b16d5eec",
+    "op.post.lost-radio.mp3": "ce78178f61499978591ddca10dd1fb140ac111287e4fb432cd91b80561be0954",
+    "op.hq.attack-clean.mp3": "bec95dc996f8a913a332c0c34e947a8b18b0edc005231d0224aea73674e8997c",
+    "op.hq.attack-radio.mp3": "22523b624bc19f90680de5a84f7f8592648676167fe0c21d1f5d69f7784fd7fc",
+    "op.hq.critical-clean.mp3": "e94995cf2d559f1e5472f8d4bae0a41aa883c0c71e9f0d2366f820e6e0604f80",
+    "op.hq.critical-radio.mp3": "7c1f17c95457c8e751ed961e0707008beedc0a6cb73ecefaa4f13026b877407d",
+    "op.hero.critical-clean.mp3": "3b930a715c32c6bad4f646029e9af8c41af4294cd744d541b1b097dd50ec97b1",
+    "op.hero.critical-radio.mp3": "ecec9ebabc9fd5c6194554a4bd727b7fc34e46460127b478462637a33f501b7e",
+    "op.victory-clean.mp3": "7edeb2fba60566562fa5108861ad76cbddc86a5340e6e39fc1b04dabe73c98ed",
+    "op.victory-radio.mp3": "201639e30357b16b12c30cb55c06cc36e264675a2ba50a399b13efef8dd45f8b",
+    "pilot.victory-clean.mp3": "6c2076182f21aaf8cb8333f22ff0dc02bc4a075b94e81aaa03a86a7607119db4",
+    "pilot.victory-radio.mp3": "3e539442f20fcff063544275def0591e40d5528c80b10217470155e80d4d5233",
+    "op.defeat-clean.mp3": "4e8ecde024cab8e07bb65683113653516597b8b7489525d917aac602aac24e90",
+    "op.defeat-radio.mp3": "1fb931f9f268796c27690901788fa6dab1320b93a9ac86533ae97f57f83b7f11",
+    "pilot.defeat-clean.mp3": "a0999b20cbbba6c65c5c3dd4eece6c7dd40d88f8d3c251a3f0af7cc7a4f803b3",
+    "pilot.defeat-radio.mp3": "97652ff664c66be03a023ec7fdc7eb8db7506c1a6d37ef90c98672c8324f08bc",
+    "op.draw-clean.mp3": "b7f998857d2e241f78a98b796521a91a2c061843e36df10af5e66d2ba0b319df",
+    "op.draw-radio.mp3": "9b946ebc8b25856e3a4a1aedafe27c466e26ebb874b21b048e9405c9c4355d83"
+  },
+  "new_synthesis": 0
+}
