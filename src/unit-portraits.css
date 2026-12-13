@@ -1,0 +1,9 @@
+/* Single authoritative approved C-Lite unit artwork for all game surfaces. */
+.hudIcon.icon-infantry,#cards .icon-infantry,#deckChoices .icon-infantry,.hub-deck-art.icon-infantry{background-image:url('/ui/clite/infantry.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
+.hudIcon.icon-rocket,#cards .icon-rocket,#deckChoices .icon-rocket,.hub-deck-art.icon-rocket{background-image:url('/ui/clite/rocket.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
+.hudIcon.icon-tank,#cards .icon-tank,#deckChoices .icon-tank,.hub-deck-art.icon-tank{background-image:url('/ui/clite/tank.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
+.hudIcon.icon-heavyTank,#cards .icon-heavyTank,#deckChoices .icon-heavyTank,.hub-deck-art.icon-heavyTank{background-image:url('/ui/clite/heavyTank.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
+.hudIcon.icon-artillery,#cards .icon-artillery,#deckChoices .icon-artillery,.hub-deck-art.icon-artillery{background-image:url('/ui/clite/artillery.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
+.hudIcon.icon-aa,#cards .icon-aa,#deckChoices .icon-aa,.hub-deck-art.icon-aa{background-image:url('/ui/clite/aa.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
+.hudIcon.icon-repair,#cards .icon-repair,#deckChoices .icon-repair,.hub-deck-art.icon-repair{background-image:url('/ui/clite/repair.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
+.hudIcon.icon-helicopter,#cards .icon-helicopter,#deckChoices .icon-helicopter,.hub-deck-art.icon-helicopter{background-image:url('/ui/clite/helicopter.webp');background-size:contain;background-position:center;background-repeat:no-repeat}

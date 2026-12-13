@@ -35,7 +35,7 @@
 #hub-deck .hub-deck-card .cl-card-title{top:5%;left:4%;width:46%;height:20%;font-size:clamp(9px,1.85cqh,16px);padding-left:7%;letter-spacing:.02em}
 .hub-card-cost{position:absolute;top:6%;right:5%;font-size:clamp(10px,2.15cqh,19px);font-style:italic;font-weight:900;color:#f7d08f;z-index:2;line-height:1}
 .hub-card-cost small{font-size:.57em;color:#d6c0a0}
-.hub-deck-art{position:absolute;top:18%;bottom:15%;left:50%;transform:translateX(-50%);height:67%;aspect-ratio:1;max-width:96%;background-image:url('/ui/hud-units-v3.webp');background-size:400% 200%;background-repeat:no-repeat;pointer-events:none;filter:drop-shadow(0 2px 1px #0006)}
+.hub-deck-art{position:absolute;top:18%;bottom:15%;left:50%;transform:translateX(-50%);height:67%;aspect-ratio:1;max-width:96%;background-size:contain;background-position:center;background-repeat:no-repeat;pointer-events:none;filter:drop-shadow(0 2px 1px #0006)}
 .hub-card-name{position:absolute;bottom:5%;left:6%;right:18%;font-size:clamp(7px,1.45cqh,12px);line-height:1.05;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-weight:700}
 .hub-card-marker{position:absolute;top:28%;left:6%;font-size:clamp(8px,1.45cqh,12px);color:#94b3c6;font-style:italic}
 #hub-deck .hub-deck-card .cl-card-mark{right:5%;bottom:5%;width:12%;height:8%;opacity:.5}

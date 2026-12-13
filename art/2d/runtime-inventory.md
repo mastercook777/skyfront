@@ -3,11 +3,11 @@ Current runtime paths remain unchanged. Inspected src/style.css and public/ui/RE
 
 | File (public/ui/) | Purpose / lifecycle |
 |---|---|
-| hud-units-v3.webp | Current eight-unit prototype atlas; 4×2 128px cells. |
+| hud-units-v3.webp | Removed in B3; superseded by approved individual C-Lite units. |
 | hud-actions-v3.webp | Current prototype action atlas; missile/combined transform/skill. Old load/drop trials in unused cells. |
-| units.webp | Legacy 4×3 atlas; hero portrait still directly bound. Retain for compatibility. |
+| units.webp | Mixed legacy 4×3 atlas retained solely for still-bound utility cells; no unit/hero bindings. |
 | actions.webp | Legacy 4×3 atlas; flight and utility fallback bindings. Retain for compatibility. |
-| hud-art-v2.webp | Superseded page-crop atlas; no live binding in inspected stylesheet. Retain pending explicit runtime cleanup. |
+| hud-art-v2.webp | Removed in B3; unused superseded page-crop atlas. |
 | app-192.png, app-512.png | PWA icons, not battle art. |
 
 public/audio/{battle-bank,jet-bank,weight-bank}.json are game audio banks, with [credits](../../docs/audio-credits.md). public/manifest.webmanifest is application metadata. Original 3D units/terrain and procedural FX are code, not 2D image intake. No assets in public/op are game HUD originals. No runtime files moved, deleted or duplicated in this inventory pass.

@@ -153,3 +153,19 @@ test('Title lock production layout and release label in logical landscape and ro
   await page.screenshot({path:'test-results/title-lock-'+info.project.name+'-'+size.width+'.png'});
  }
 });
+
+test('N6 opening prewarms verified Hub art and next page reuses it',async({page})=>{
+ test.setTimeout(90000);
+ await page.goto('/sortie.html?mode=game&preview=title');
+ await expect(page.locator('#stage')).toHaveAttribute('data-hub-prewarm','4/4',{timeout:55000});
+ const keys=await page.evaluate(async()=> (await (await caches.open('skyfront-hub-art-v1')).keys()).map(r=>r.url));
+ expect(keys).toHaveLength(4);expect(keys.every(k=>/[?&]skyfront-sha256=[a-f0-9]{64}$/.test(k))).toBe(true);
+ await page.route('**/hub/bridge-foreground-p10.webp',r=>r.abort());
+ await page.route('**/hub/service-bay-p5.webp',r=>r.abort());
+ await page.goto('/hangar.html');
+ await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true',{timeout:20000});
+ await expect(page.locator('#painted-room')).toHaveAttribute('data-asset-source','warm-cache');
+ await expect(page.locator('#hangar-plate')).toHaveAttribute('data-asset-source','warm-cache');
+ await expect(page.locator('#hangar')).toHaveAttribute('data-room','painted-p10');
+ await expect(page.locator('#hangar')).toHaveAttribute('data-plate','painted-p5');
+});

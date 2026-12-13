@@ -355,3 +355,17 @@ test('Hub static recovery works even when module loading fails',async({page})=>{
  await expect(page.locator('#scene-status')).toBeHidden();
  await expect(page.locator('#hub-recovery a')).toHaveAttribute('href','./game.html?prepare=1');
 });
+
+test('B3 all eight loadout portraits use the canonical live C-Lite assets',async({page},info)=>{
+ await page.goto('/hangar.html');await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true');
+ await page.locator('#mission').click();await page.locator('#hub-deck-edit').click();
+ const cards=page.locator('#hub-deck [data-unit]');await expect(cards).toHaveCount(8);
+ const art=await cards.evaluateAll(async nodes=>Promise.all(nodes.map(async n=>{
+  const id=(n as HTMLElement).dataset.unit,el=n.querySelector('.hub-deck-art')!;
+  const url=getComputedStyle(el).backgroundImage.match(/^url\("(.*)"\)$/)?.[1]??'';
+  const img=new Image();img.src=url;await img.decode();
+  return {id,correct:url.endsWith('/ui/clite/'+id+'.webp'),width:img.naturalWidth};
+ })));
+ expect(art.every(a=>a.correct&&a.width>0)).toBe(true);expect(new Set(art.map(a=>a.id)).size).toBe(8);
+ await page.screenshot({path:'test-results/hub-b3-portraits-'+info.project.name+'.png'});
+});

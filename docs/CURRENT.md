@@ -1,17 +1,20 @@
-# Current handoff — v0.5.152
+# Current handoff — v0.5.153
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Battle Sortie — Live Battle Entry L4
 Producer accepts L3 aesthetics; reports occasional flash/stutter on iPhone. Preserve route, camera, ground/CTA/audio. L3 browser 4/4 pass; SwiftShader mobile median/P95 199.9/300.1ms, not physical GPU FPS. L4: stable mobile DPR cap 1.25 throughout game, skip unchanged framebuffer resize, guarantee covered sky/world submission before reveal even if audio clock jumps, independently advance descent from RAF with .25s hitch cap; reuse one sky context across rematches, omit unused staged models/effects, reduce sky overdraw/allocations. No forced context loss or framebuffer resize on normal handoff. Log framebuffer sizes, frame times and render counts. CI/device review pending. Preserve parallel Hub B1 work.
 
-## Network reliability — N5 bounded Hub initialization
+## Network reliability — N6 next-scene prewarm
+Producer clarifies slow cold start, not infinite loading. N5 Pages and mirror passed. N6 sequential verified four-asset prewarm after OP readiness, same-origin content-addressed cache reuse across navigation, optional bounded reads and data-saver skip. CI and physical timing pending.
+
+### N5 bounded Hub initialization
 Friend reports stuck Hub on v0.5.150. v0.5.151 mirror verified both JSD hosts in Chromium then failed obsolete prepare=1 assertion. N5 parallel cosmetic join capped 12s, static Operator recovery, older WebView compatibility, independent 18s HTML escape/retry and corrected direct match mirror test. CI/device pending.
 
 ### N4 JSD production integration
 N3 immutable JSD .cn/.com passed 16/16 live SHA-256/CORS browser checks (run 48995097199); native CNB Raw/API blocked, legacy JSD path 404. v0.5.121 enables verified JSD fallback in Pages, exact build hash, staggered alternate, projector recovery and live blocked-primary OP/audio/Hub/deck + corruption/static escape tests. Zero cost, Pages independent, no art/gameplay changes. v0.5.121 Pages verified, 388 unit passes/3 historical failures; Chromium live OP image/manifest/audio, corruption recovery and Hub room/plate passed before obsolete P21 projector assertion timed out (run 48995769831). v0.5.122 integrates projector recovery on P22 without visual changes, checks non-fallback registration. New CI and mainland physical device acceptance pending. Initial HTML/JS/CSS still GitHub-dependent. See modules/network.md.
 
 ## Command Hub — P33 LOCK / B2 Army Loadout
-Producer confirms Operation = Army loadout; Hangar = future frame/Hero loadout; Simulator = training. B1 function worked but visual/entry rejected. B2 contextual cold-blue LOADOUT above SORTIE only in Operation, enlarged C-Lite terminal with unit intelligence, custom preset/rival options, confirm/cancel transaction and direct sortie. Restore normal mission brief; preserve P33 closed scene, Hangar and Simulator; no placeholder hero controls. B1 build/Pages and live entry passed; Hub review cancelled, mirror/Vanguard review failed. B2 CI and visual acceptance pending. See modules/hangar.md.
+Producer confirms Operation = Army loadout; Hangar = future frame/Hero loadout; Simulator = training. B1 function worked but visual/entry rejected. B2 contextual cold-blue LOADOUT above SORTIE only in Operation, enlarged C-Lite terminal with unit intelligence, custom preset/rival options, confirm/cancel transaction and direct sortie. Restore normal mission brief; preserve P33 closed scene, Hangar and Simulator; no placeholder hero controls. B1 build/Pages and live entry passed; Hub review cancelled, mirror/Vanguard review failed. B2 producer accepts layout/interaction except wrong portraits; B3 shared approved individual C-Lite art and delete superseded standalone unit/page atlases. CI and visual review pending. See modules/hangar.md.
 
 ## Opening — active production
 Title regression: v0.5.150 deployed, Chromium layout 2/2 passed but Safari producer still reports wrong layout. Embed title CSS in release HTML, explicit locked action slots; add WebKit static layout and online marker checks. No art/shot/audio/Hub changes. CI and physical iPhone pending.

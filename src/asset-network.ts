@@ -66,10 +66,69 @@ function imageReady(image:HTMLImageElement):Promise<void>{
   image.addEventListener('load',loaded);image.addEventListener('error',failed);
  });
 }
+// Optional same-origin content-addressed cache for the next scene.
+export const HUB_WARM_PATHS=['hub/bridge-foreground-p10.webp','hub/service-bay-p5.webp','hub/projector-p19.webp','op/title/operator-p3.10-open.webp'] as const;
+const HUB_CACHE='skyfront-hub-art-v1';
+function warmKey(url:string){
+ if(!globalThis.caches||!globalThis.crypto?.subtle||typeof __SKYFRONT_ASSET_HASHES__==='undefined')return null;
+ const asset=new URL(url,location.href),base=primaryOrigin();
+ if(asset.origin!==base.origin||!asset.pathname.startsWith(base.pathname))return null;
+ const path=asset.pathname.slice(base.pathname.length);
+ if(!(HUB_WARM_PATHS as readonly string[]).includes(path))return null;
+ const hash=__SKYFRONT_ASSET_HASHES__[path];if(!hash)return null;
+ const key=new URL(asset.href);key.search='';key.hash='';key.searchParams.set('skyfront-sha256',hash);
+ return {key:key.href,hash,path:asset.pathname};
+}
+async function verified(blob:Blob,hash:string){
+ return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),v=>v.toString(16).padStart(2,'0')).join('')===hash;
+}
+async function readWarmAsset(url:string):Promise<Blob|null>{
+ const entry=warmKey(url);if(!entry)return null;
+ try{return await bounded((async()=>{const cache=await caches.open(HUB_CACHE),res=await cache.match(entry.key);if(!res)return null;
+  const blob=await res.blob();if(await verified(blob,entry.hash))return blob;await cache.delete(entry.key);return null;
+ })(),650);}catch{return null;}
+}
+async function storeWarmAsset(url:string,blob:Blob){
+ const entry=warmKey(url);if(!entry)return false;
+ try{if(!await verified(blob,entry.hash))return false;
+  return await bounded((async()=>{const cache=await caches.open(HUB_CACHE);await cache.put(entry.key,new Response(blob));
+   for(const key of await cache.keys())if(new URL(key.url).pathname===entry.path&&key.url!==entry.key)await cache.delete(key);
+   return true;
+  })(),1800);
+ }catch{return false;}
+}
+let warming:Promise<void>|null=null;
+// After critical OP art and audio settle, warm sequentially without
+// gating the opening clock or navigation.
+export function prewarmHub(progress:(done:number,total:number)=>void=()=>{}){
+ if(warming)return warming;
+ warming=(async()=>{
+  let done=0;const total=HUB_WARM_PATHS.length;
+  if((navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData){progress(0,total);return;}
+  for(const path of HUB_WARM_PATHS){
+   const url=new URL(path,primaryOrigin()).href;if(!warmKey(url))continue;
+   try{
+    let blob=await readWarmAsset(url);
+    if(!blob){const entry=warmKey(url)!;
+     try{blob=await getBlob(url,1800,false,entry.hash);}catch{blob=await retryAsset(url,8500);}
+     if(!await storeWarmAsset(url,blob))continue;
+    }
+    progress(++done,total);
+   }catch{/* next scene can still recover normally */}
+  }
+ })();return warming;
+}
 export async function decodeAssetImage(image:HTMLImageElement):Promise<void>{
  const original=image.src;
- try{await bounded(imageReady(image),assetRoute(original)?3500:6500);return;}catch{/* keep a readable, verified canvas source */}
- const blob=await bounded(retryAsset(original,8500),12000);
+ let blob=await readWarmAsset(original);
+ if(blob){
+  image.dataset.assetSource='warm-cache';
+ }else{
+  try{await bounded(imageReady(image),assetRoute(original)?3500:6500);return;}catch{/* keep a readable, verified canvas source */}
+  blob=await bounded(retryAsset(original,8500),12000);
+  void storeWarmAsset(original,blob);
+ }
+
  const ext=new URL(original).pathname.split('.').pop()?.toLowerCase();
  const mime:Record<string,string>={svg:'image/svg+xml',webp:'image/webp',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg'};
  const typed=ext&&mime[ext]?new Blob([blob],{type:mime[ext]}):blob;

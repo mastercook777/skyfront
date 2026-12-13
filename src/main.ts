@@ -46,6 +46,7 @@ import {newerVersion,updateUrl,updateAction,fetchRelease,UPDATE_PARAM} from './u
 import './style.css';
 import './hud-clite.css';
 import './hud-live.css';
+import './unit-portraits.css';
 import './hud-system.css';
 import './hud-parity.css';
 import './hud-ux.css';

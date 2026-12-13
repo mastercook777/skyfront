@@ -1,4 +1,4 @@
-import {bounded,fetchOpeningAudio,decodeAssetImage} from './asset-network';
+import {bounded,fetchOpeningAudio,decodeAssetImage,prewarmHub} from './asset-network';
 import './hud-clite.css';
 // Title CSS is embedded in the release HTML by Vite.
 import {landscapeSurface,logicalDelta} from './immersive';
@@ -204,6 +204,7 @@ async function init(){
  catch{status.textContent='Opening art failed to load. Refresh and retry.';entryFailure='Opening could not load. You can skip opening and enter Command Hub.';syncEntry();return;}
  try{animatic=new SortieAnimatic(airliftCanvas,skyLayer,plate,veil,flightBack,consoleArt,releaseReady,releasePressed);}catch{status.textContent='WebGL unavailable for the animatic. Opening preview cannot initialize.';entryFailure='Opening requires WebGL. You can try entering Command Hub.';syncEntry();return;}
  prepareLaunch(compactLaunch);ready=true;entryProgress='OPENING AUDIO';controls();view(0);if(restoring)await restoreAudio();if(previewTitle&&!playing&&!starting){seekTo(SORTIE_END);if(production){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();}}else if(production)void start();syncEntry();
+ if(production)window.setTimeout(()=>{void prewarmHub((done,total)=>{stage.dataset.hubPrewarm=done+'/'+total;});},900);
 }
 function loop(){raf=0;if(document.hidden)return;if(!playing){if(titleIdle&&!document.hidden)view(SORTIE_END,titleIdleBase+(performance.now()-titleIdle)/1000);schedule();return;}if(audioActive&&!audio.running){if(!production){stop();status.textContent='Audio interrupted. Tap PLAY to resume.';return;}local=audio.time;audio.stop();audioActive=false;anchor=performance.now()-local*1000;syncSound();}const end=loaded?audio.end:SORTIE_END;local=Math.min(end,audioActive?audio.time:(performance.now()-anchor)/1000);view(Math.min(local,SORTIE_END),local);if(local>=end-.008){stop();local=end;titleIdleBase=end;view(SORTIE_END,end);titleIdle=performance.now();schedule();status.textContent=loaded?'TAKE 1 · Song complete. Tap REPLAY for music from zero.':'End of current sortie. Select Take 1 for music or tap REPLAY.';}schedule();}
 for(const btn of document.querySelectorAll<HTMLButtonElement>('[data-cue]'))btn.onclick=()=>seekTo(Number(btn.dataset.cue));

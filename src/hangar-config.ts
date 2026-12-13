@@ -3,10 +3,10 @@ import {PRESETS,deckNames,readBattleSetup,saveBattleSetup,replaceDeckSlot,hubLau
 import type {HubMode} from './hangar-modes';
 import {slashes} from './hud-clite';
 import './hud-clite.css';
+import './unit-portraits.css';
 import './hangar-config.css';
 
 const roles:Record<Card['id'],string>={infantry:'CAPTURE / LIGHT SQUAD',tank:'FRONTLINE / ARMOR',artillery:'FIRE SUPPORT / RANGE',aa:'AIR DEFENSE',repair:'FIELD SUPPORT / REPAIR',helicopter:'AIRBORNE / ANTI-ARMOR',rocket:'ANTI-ARMOR / AUX AA',heavyTank:'HEAVY ARMOR / AUX AA'};
-const art=(c:Card)=>{const i=unitCatalog.findIndex(u=>u.id===c.id);return (i%4)*100/3+'% '+Math.floor(i/4)*100+'%';};
 const namedPresets=Object.entries(deckNames);
 const rivalNames=[['varied','Varied AI'],['mirror','Mirror my deck'],...namedPresets];
 export function installHubConfig(root:HTMLElement){
@@ -27,7 +27,7 @@ export function installHubConfig(root:HTMLElement){
  const updateHref=()=>{if(mode!=='simulator')launch.setAttribute('href',hubLaunchHref(committed));};
  const card=(c:Card,index:number|null)=>{
   const active=index!==null,selected=active?slot===index:inspect.id===c.id;
-  return '<button type="button" class="cl-card hub-deck-card '+(active?'deployed':'reserve-unit')+'" '+(active?'data-slot="'+index+'"':'data-reserve="'+c.id+'"')+' data-unit="'+c.id+'" aria-pressed="'+selected+'" aria-label="'+(active?'Select slot '+(index+1)+': ':'Reserve: ')+c.name+', '+c.cost+' credits"><span class="cl-card-inner"></span><span class="cl-card-title">'+c.icon+'</span><span class="hub-card-cost">'+c.cost+'<small> CR</small></span><span class="hub-deck-art" style="background-position:'+art(c)+'"></span><span class="hub-card-name">'+c.name+'</span><span class="hub-card-marker">'+(active?'0'+(index+1):'＋')+'</span><span class="cl-card-mark">'+slashes()+'</span></button>';
+  return '<button type="button" class="cl-card hub-deck-card '+(active?'deployed':'reserve-unit')+'" '+(active?'data-slot="'+index+'"':'data-reserve="'+c.id+'"')+' data-unit="'+c.id+'" aria-pressed="'+selected+'" aria-label="'+(active?'Select slot '+(index+1)+': ':'Reserve: ')+c.name+', '+c.cost+' credits"><span class="cl-card-inner"></span><span class="cl-card-title">'+c.icon+'</span><span class="hub-card-cost">'+c.cost+'<small> CR</small></span><span class="hub-deck-art icon-'+c.id+'"></span><span class="hub-card-name">'+c.name+'</span><span class="hub-card-marker">'+(active?'0'+(index+1):'＋')+'</span><span class="cl-card-mark">'+slashes()+'</span></button>';
  };
  function render(){
   el('hub-deck-slots').innerHTML=draft.cards.map((c,i)=>card(c,i)).join('');

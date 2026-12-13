@@ -1,3 +1,6 @@
+## v0.5.153 — N6/B3 Hub prewarm and canonical unit art
+- Prewarm verified cabin/bay/projector/Operator resources during production OP/Title and reuse across navigation; preserve slow-network recovery. Share approved individual unit illustrations across Hub and battle; remove unused prototype unit/page atlases, retain utility icons.
+
 ## v0.5.152 — N5 bounded Hub initialization
 - Limit cosmetic asset wait, recover static Operator art, support older WebViews and independently expose retry/battle entry when Hub stalls. Update live mirror test for direct sortie. Preserve accepted art and gameplay.
 

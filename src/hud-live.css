@@ -24,14 +24,6 @@
 .touch-layout:not(.practice) #matchHud.cl-front #matchTime{font-size:24px!important}
 @container game-surface (max-width:660px){.touch-layout:not(.practice) #matchHud.cl-front .cl-cap{width:39px}.touch-layout:not(.practice) #matchHud.cl-front .cl-clock{flex-basis:76px}.touch-layout:not(.practice) #matchHud.cl-front #matchTime{font-size:21px!important}}
 /* Actual approved component artwork, independent alpha derivatives. */
-.hudIcon.icon-infantry,#cards .icon-infantry,#deckChoices .icon-infantry{background-image:url('/ui/clite/infantry.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
-.hudIcon.icon-rocket,#cards .icon-rocket,#deckChoices .icon-rocket{background-image:url('/ui/clite/rocket.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
-.hudIcon.icon-tank,#cards .icon-tank,#deckChoices .icon-tank{background-image:url('/ui/clite/tank.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
-.hudIcon.icon-heavyTank,#cards .icon-heavyTank,#deckChoices .icon-heavyTank{background-image:url('/ui/clite/heavyTank.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
-.hudIcon.icon-artillery,#cards .icon-artillery,#deckChoices .icon-artillery{background-image:url('/ui/clite/artillery.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
-.hudIcon.icon-aa,#cards .icon-aa,#deckChoices .icon-aa{background-image:url('/ui/clite/aa.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
-.hudIcon.icon-repair,#cards .icon-repair,#deckChoices .icon-repair{background-image:url('/ui/clite/repair.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
-.hudIcon.icon-helicopter,#cards .icon-helicopter,#deckChoices .icon-helicopter{background-image:url('/ui/clite/helicopter.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
 .actions .hudIcon.icon-missile,.actions .hudIcon.icon-land,.actions .hudIcon.icon-flight,.actions .hudIcon.icon-load,.actions .hudIcon.icon-drop,.heroHead .hudIcon.icon-hero{background-size:contain;background-position:center;background-repeat:no-repeat}
 .actions .hudIcon.icon-missile{background-image:url('/ui/clite/missile.webp')}
 .actions .hudIcon.icon-land,.heroHead .hudIcon.icon-hero{background-image:url('/ui/clite/land.webp')}
