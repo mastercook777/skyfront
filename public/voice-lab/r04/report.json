@@ -1,0 +1,90 @@
+[
+  {
+    "cue": "launch",
+    "label": "出击许可 / Launch",
+    "text": "Vanguard, you're cleared for launch. Good luck out there.",
+    "direction": "A professional young adult military flight controller. Calm, clear, precise, confidently gives launch clearance; then a subtle sincere warmth on the final sentence. Natural spoken English, restrained cinematic acting, not a narrator.",
+    "voice": "A",
+    "voice_label": "军事管制员 / Tactical",
+    "identity": "Native General American English speaking woman in her late twenties. Medium to slightly lower register, focused resonant clear voice, crisp consonants, natural American rhotic vowels, grounded professional military radio operator. Quiet confidence and subtle warmth, no regional accent, no non-native pronunciation, no breathy glamour.",
+    "seconds": 3.36,
+    "wall_seconds": 36.66
+  },
+  {
+    "cue": "warning-neutral",
+    "label": "紧急警告 · 默认 / Neutral",
+    "text": "Vanguard! Break left! Incoming missiles!",
+    "direction": "Read the words in an even, neutral speaking voice. Clear pronunciation, no acting, no urgency.",
+    "voice": "A",
+    "voice_label": "军事管制员 / Tactical",
+    "identity": "Native General American English speaking woman in her late twenties. Medium to slightly lower register, focused resonant clear voice, crisp consonants, natural American rhotic vowels, grounded professional military radio operator. Quiet confidence and subtle warmth, no regional accent, no non-native pronunciation, no breathy glamour.",
+    "seconds": 2.96,
+    "wall_seconds": 30.85
+  },
+  {
+    "cue": "warning-urgent",
+    "label": "紧急警告 · 导演 / Urgent",
+    "text": "Vanguard! Break left! Incoming missiles!",
+    "direction": "Act as a military flight controller who suddenly spots an immediate threat. Start with a sharp urgent call, fast clipped commands, a brief breath and strong emphasis on incoming missiles. Alarmed but in control. Project the voice with real urgency, not a flat announcer, not screaming.",
+    "voice": "A",
+    "voice_label": "军事管制员 / Tactical",
+    "identity": "Native General American English speaking woman in her late twenties. Medium to slightly lower register, focused resonant clear voice, crisp consonants, natural American rhotic vowels, grounded professional military radio operator. Quiet confidence and subtle warmth, no regional accent, no non-native pronunciation, no breathy glamour.",
+    "seconds": 2.8,
+    "wall_seconds": 29.95
+  },
+  {
+    "cue": "return",
+    "label": "胜利归来 / Relief",
+    "text": "You made it... Welcome home, Vanguard.",
+    "direction": "Act as the same warm young adult flight controller after a tense mission. Genuine relief, an audible softening, a short reflective pause after You made it, then a gentle smile in the voice. Intimate but professional, no melodrama.",
+    "voice": "A",
+    "voice_label": "军事管制员 / Tactical",
+    "identity": "Native General American English speaking woman in her late twenties. Medium to slightly lower register, focused resonant clear voice, crisp consonants, natural American rhotic vowels, grounded professional military radio operator. Quiet confidence and subtle warmth, no regional accent, no non-native pronunciation, no breathy glamour.",
+    "seconds": 2.88,
+    "wall_seconds": 30.67
+  },
+  {
+    "cue": "launch",
+    "label": "出击许可 / Launch",
+    "text": "Vanguard, you're cleared for launch. Good luck out there.",
+    "direction": "A professional young adult military flight controller. Calm, clear, precise, confidently gives launch clearance; then a subtle sincere warmth on the final sentence. Natural spoken English, restrained cinematic acting, not a narrator.",
+    "voice": "B",
+    "voice_label": "机甲动画英配 / Heroic",
+    "identity": "Native General American English speaking woman in her mid twenties. Bright mid to upper-middle register, youthful but adult, clear lively warm timbre, articulate natural American rhotic vowels, expressive professional English-language sci-fi animation voice actor. Friendly, courageous and emotionally present, not squeaky, not exaggerated, no non-native accent.",
+    "seconds": 3.52,
+    "wall_seconds": 36.97
+  },
+  {
+    "cue": "warning-neutral",
+    "label": "紧急警告 · 默认 / Neutral",
+    "text": "Vanguard! Break left! Incoming missiles!",
+    "direction": "Read the words in an even, neutral speaking voice. Clear pronunciation, no acting, no urgency.",
+    "voice": "B",
+    "voice_label": "机甲动画英配 / Heroic",
+    "identity": "Native General American English speaking woman in her mid twenties. Bright mid to upper-middle register, youthful but adult, clear lively warm timbre, articulate natural American rhotic vowels, expressive professional English-language sci-fi animation voice actor. Friendly, courageous and emotionally present, not squeaky, not exaggerated, no non-native accent.",
+    "seconds": 2.72,
+    "wall_seconds": 28.61
+  },
+  {
+    "cue": "warning-urgent",
+    "label": "紧急警告 · 导演 / Urgent",
+    "text": "Vanguard! Break left! Incoming missiles!",
+    "direction": "Act as a military flight controller who suddenly spots an immediate threat. Start with a sharp urgent call, fast clipped commands, a brief breath and strong emphasis on incoming missiles. Alarmed but in control. Project the voice with real urgency, not a flat announcer, not screaming.",
+    "voice": "B",
+    "voice_label": "机甲动画英配 / Heroic",
+    "identity": "Native General American English speaking woman in her mid twenties. Bright mid to upper-middle register, youthful but adult, clear lively warm timbre, articulate natural American rhotic vowels, expressive professional English-language sci-fi animation voice actor. Friendly, courageous and emotionally present, not squeaky, not exaggerated, no non-native accent.",
+    "seconds": 3.36,
+    "wall_seconds": 35.8
+  },
+  {
+    "cue": "return",
+    "label": "胜利归来 / Relief",
+    "text": "You made it... Welcome home, Vanguard.",
+    "direction": "Act as the same warm young adult flight controller after a tense mission. Genuine relief, an audible softening, a short reflective pause after You made it, then a gentle smile in the voice. Intimate but professional, no melodrama.",
+    "voice": "B",
+    "voice_label": "机甲动画英配 / Heroic",
+    "identity": "Native General American English speaking woman in her mid twenties. Bright mid to upper-middle register, youthful but adult, clear lively warm timbre, articulate natural American rhotic vowels, expressive professional English-language sci-fi animation voice actor. Friendly, courageous and emotionally present, not squeaky, not exaggerated, no non-native accent.",
+    "seconds": 3.04,
+    "wall_seconds": 32.47
+  }
+]
