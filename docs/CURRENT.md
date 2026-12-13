@@ -1,5 +1,8 @@
-# Current handoff — v0.5.170
+# Current handoff — v0.5.171
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## D02 — independent painted dialogue cels
+Producer rejects pixel displacement and approves independently generated mouth artwork. Three cropped generated mouth cels (half/open/round) plus exact approved P3.10 closed base, isolated Dialogue Studio only. Candidate strip art/op/candidates/operator-mouth-d02.webp; rigid placement and seam color/alpha matching only. No opening-shape slider for Operator; Pilot remains D01 legacy. Existing P01/local audio cadence is approximate, not amplitude synchronization. Full generated review sheet remains in chat; no approved master claim. Browser/device visual acceptance pending; no locked scene changes.
 
 ## D01 — isolated dialogue animation review
 Producer accepts v0.5.167 visuals and requests a dedicated OP Studio mouth animation tab. Add /dialogue.html with approved helmet pilot and exact Hub P3.10 Operator, localized feathered mouth cels, adjustable registration/opening/cadence, manual/loop and actual P01 cue playback plus local audio, persistent independent presets and JSON. Defaults are trial registration, not accepted art; no production binding or changes to locked scenes. Verify actual portraits, closed/open pixels and playback in browser before marking delivery.

@@ -63,3 +63,5 @@ P3.15: `art/op/candidates/skyfront-logo-a-r6.svg` preserves accepted R5 geometry
 P3.16: producer formally approves A R6 static logo. Exact original SVG copied unchanged to `art/op/title/skyfront.svg` (canonical master); build asserts byte equality with R6 and generates `public/op/title/skyfront-r6-wordmark-mask.svg` from its eight glyph outlines. Runtime R6 SVG binding unchanged. Glint/spark are separate CSS effects awaiting device approval. No approved portrait changes.
 
 P3.17: inline `title-fx-wordmark` clip in sortie.html exactly matches canonical R6 clip; build asserts equality. Separate optical layers, no master edits. Older generated mask retained for compatibility.
+
+D02 dialogue candidate: art/op/candidates/operator-mouth-d02.webp (252×50, three cropped independently generated mouth cels from 2106×747 review sheet, WebP q90). Full sheet retained in producer chat, not an archived original master. Vite imports the strip only in Dialogue Studio; approved P3.10 neutral source unchanged. Rigid registration and skin seam matching, not deformation. Candidate pending visual acceptance.

@@ -1,3 +1,6 @@
+## v0.5.171 — D02 painted Operator mouth review
+- Independently generated half/open/round mouth cels, exact approved neutral portrait, rigid local registration and skin-tone seam matching; no Operator mouth displacement or production binding. Pilot stays D01 legacy pending approval. Four-state loop and existing cue timing, not audio-envelope sync.
+
 ## v0.5.170 — D01 exact closed-frame restoration
 - D01 Chromium regression caught closed canvas readback drift. Use a software-readable canvas and restore the cached original pixel frame for every state; no accumulating redraw artifacts. Re-run actual preview and playback checks.
 

@@ -107,6 +107,10 @@ jobs:
                 echo "SKYFRONT_BATTLE_R2_AUDIO_ONLINE_VERIFIED"
                 echo "SKYFRONT_BATTLE_SORTIE_STUDIO_ONLINE_VERIFIED"
                 echo "SKYFRONT_HANGAR_ONLINE_VERIFIED"
+                dialogue="$(curl -fsSL --max-time 12 "${base}dialogue.html?_=$nonce" || true)"
+                dialogueasset="$(printf '%s' "$dialogue" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
+                if [ -z "$dialogueasset" ] || ! curl -fsSL --max-time 15 "${base}${dialogueasset#./}" -o /dev/null || ! printf '%s' "$dialogue" | grep -q 'id="round-pose"'; then sleep 3; continue; fi
+                echo "SKYFRONT_DIALOGUE_D02_ONLINE_VERIFIED"
                 echo "SKYFRONT_HUD_STUDIO_ONLINE_VERIFIED"
                 echo "SKYFRONT_ONLINE_VERIFIED v$actual (game + opening + sortie + art + exact Take 1)"
                 exit 0

@@ -1,2 +1,4 @@
-import {describe,it,expect} from 'vitest';import {mouthDefaults,validPreset,speakingCel,aperture} from './dialogue-motion';
+import {describe,it,expect} from 'vitest';import {mouthDefaults,validPreset,speakingCel,paintedSpeakingCel,aperture} from './dialogue-motion';
 describe('dialogue preview',()=>{it('keeps presets bounded and states repeatable',()=>{for(const p of Object.values(mouthDefaults))expect(validPreset(p)).toEqual(p);expect(validPreset({...mouthDefaults.pilot,x:2})).toBeNull();expect(aperture(0)).toBe(0);expect(aperture(1)).toBeLessThan(aperture(2));const frames=Array.from({length:80},(_,i)=>speakingCel(i/8,8));expect(new Set(frames)).toEqual(new Set([0,1,2]));expect(frames).toEqual(Array.from({length:80},(_,i)=>speakingCel(i/8,8)));});});
+
+ it('D02 offers all four independent states with silent holds',()=>{const frames=Array.from({length:88},(_,i)=>paintedSpeakingCel(i/8,8));expect(new Set(frames)).toEqual(new Set([0,1,2,3]));expect(frames[0]).toBe(0);expect(frames).toEqual(Array.from({length:88},(_,i)=>paintedSpeakingCel(i/8,8)));});

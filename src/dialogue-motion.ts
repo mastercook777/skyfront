@@ -13,9 +13,11 @@ export function validPreset(value:unknown):MouthPreset|null{
  for(const key of Object.keys(limits) as (keyof MouthPreset)[]){const n=v[key],r=limits[key];if(typeof n!=='number'||!Number.isFinite(n)||n<r[0]||n>r[1])return null;out[key]=n;}
  return out;
 }
-export type MouthCel=0|1|2;
+export type MouthCel=0|1|2|3;
 const phrase:MouthCel[]=[0,1,2,1,2,0,1,2,1,0,0,1,2,1,2,1,0,1,2,0,1,0,0];
 export function speakingCel(seconds:number,tempo:number):MouthCel{return phrase[Math.floor(Math.max(0,seconds)*tempo)%phrase.length];}
+const paintedPhrase:MouthCel[]=[0,1,2,1,3,1,0,1,2,3,1,0,0,1,3,2,1,0,1,2,0,0];
+export function paintedSpeakingCel(seconds:number,tempo:number):MouthCel{return paintedPhrase[Math.floor(Math.max(0,seconds)*tempo)%paintedPhrase.length];}
 export function aperture(cel:MouthCel){return cel===2?1:cel===1?.48:0;}
 // Feathered local pixel displacement, preserving upper/lower lip pixels.
 export function mouthPatch(source:ImageData,span:number,opening:number,cel:MouthCel):ImageData{
