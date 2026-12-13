@@ -49,10 +49,10 @@ export class HubTurntables{
  }
  get counts(){return [this.fighter.length,this.mech.length];}
  get projectionCounts(){return [this.largeFighter.length,this.largeMech.length];}
- draw(ctx:CanvasRenderingContext2D,index:number,angle:number,cx:number,cy:number,r:number,large=false){
+ draw(ctx:CanvasRenderingContext2D,index:number,angle:number,cx:number,cy:number,r:number,large=false,pitchOffset=0){
   const faces=large?(index===0?this.largeFighter:this.largeMech):(index===0?this.fighter:this.mech);
   const yaw=angle+(index===0?.55:-.60),co=Math.cos(yaw),si=Math.sin(yaw);
-  const pitch=index===0?.62:large?.36:.20,cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const pitch=(index===0?.62:large?.36:.20)+pitchOffset,cp=Math.cos(pitch),sp=Math.sin(pitch);
   const project=(p:V):V=>{const x=p[0]*co+p[2]*si,z=-p[0]*si+p[2]*co;return [x,p[1]*cp-z*sp,p[1]*sp+z*cp];};
   const visible:{a:V;b:V;c:V;depth:number;shade:number}[]=[];
   for(const f of faces){

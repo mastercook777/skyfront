@@ -6,7 +6,7 @@ import {HQ_HULL,POST_HULLS,type Outline} from './facility-layout';
 import {defenseWalls,repairSites,repairStructures,woodlandGround} from './warfield-layout';
 import type {HubTurntables} from './hangar-turntable';
 import {blendProjection,targetMix,glassAppearance,type HubMode,type ProjectionMix} from './hangar-modes';
-import {HOLO_W as W,HOLO_H as H,FIELD_WINDOW,EMITTER,PROJECTOR_MOUNT,projectorBands,FORCE_LABELS,projectHolo,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,opticalBeam,type OpticalMode,type P} from './hangar-projection-layout';
+import {HOLO_W as W,HOLO_H as H,FIELD_WINDOW,EMITTER,PROJECTOR_MOUNT,projectorBands,FORCE_LABELS,projectHolo,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,opticalBeam,opticalTilt,NEUTRAL_TILT,type OpticalTilt,type OpticalMode,type P} from './hangar-projection-layout';
 type V=[number,number,number];
 const CYAN='#7edee6',BLUE='#74d5ff',ORANGE='#ffb276',WHITE='#ddf8fc';
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
@@ -14,9 +14,12 @@ const smooth=(v:number)=>{v=clamp(v);return v*v*(3-2*v);};
 const rgba=(color:string,a:number)=>color.startsWith('#')&&color.length===7?color+Math.round(clamp(a)*255).toString(16).padStart(2,'0'):color;
 class Relief{
  private terrain:HTMLCanvasElement|null=null;
- private readonly lightFans=new Map<OpticalMode,HTMLCanvasElement>();
+ private terrainKey='';
+ private readonly lightFans=new Map<OpticalMode,{canvas:HTMLCanvasElement;key:string}>();
+ tilt:OpticalTilt=NEUTRAL_TILT;
+ private get poseKey(){return this.tilt.yaw+','+this.tilt.pitch;}
  private mode:OpticalMode='operation';
- private project(x:number,z:number,h=0):P{return projectHolo(x,z,h,this.mode);}
+ private project(x:number,z:number,h=0):P{return projectHolo(x,z,h,this.mode,this.tilt);}
  private readonly model=document.createElement('canvas');
  private readonly mc:CanvasRenderingContext2D;
  constructor(readonly c:CanvasRenderingContext2D){this.model.width=this.model.height=360;this.mc=this.model.getContext('2d')!;}
@@ -59,10 +62,10 @@ class Relief{
  // Cached optical scattering volume: low-opacity nested footprints feather
  // the fan's silhouette instead of outlining it with a solid polygon.
  private lightFan(mode:OpticalMode){
-  const cached=this.lightFans.get(mode);if(cached)return cached;
-  const a=document.createElement('canvas');a.width=836;a.height=471;
-  const c=a.getContext('2d')!;c.setTransform(a.width/W,0,0,a.height/H,0,0);
-  const b=opticalBeam(mode),col=mode==='simulator'?'#a8e9ff':'#66dfff';
+  const key=this.poseKey,cached=this.lightFans.get(mode);if(cached?.key===key)return cached.canvas;
+  const a=cached?.canvas??document.createElement('canvas');if(!cached){a.width=836;a.height=471;}
+  const c=a.getContext('2d')!;c.setTransform(a.width/W,0,0,a.height/H,0,0);c.clearRect(0,0,W,H);
+  const b=opticalBeam(mode,this.tilt),col=mode==='simulator'?'#a8e9ff':'#66dfff';
   const cross=(p:P,q:P,r:P)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
   const hull=(points:P[])=>{
    const pts=[...points].sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
@@ -80,12 +83,12 @@ class Relief{
    g.addColorStop(0,rgba(col,weight*1.75));g.addColorStop(.13,rgba(col,weight*1.18));g.addColorStop(.48,rgba(col,weight*.67));g.addColorStop(.82,rgba(col,weight*.30));g.addColorStop(1,rgba(col,0));
    c.beginPath();c.moveTo(...outline[0]);for(const p of outline.slice(1))c.lineTo(...p);c.closePath();c.fillStyle=g;c.fill();
   }
-  this.lightFans.set(mode,a);return a;
+  this.lightFans.set(mode,{canvas:a,key});return a;
  }
  // Movie-inspired optical hierarchy: contact bounce, lens aperture, diffuse
  // volume, fine depth rays and a restrained shifting energy density.
  emitter(t:number,vr=false){
-  const c=this.c,{x,y,lensY}=EMITTER,col=vr?'#a8e9ff':'#66dfff',beam=opticalBeam(this.mode);
+  const c=this.c,{x,y,lensY}=EMITTER,col=vr?'#a8e9ff':'#66dfff',beam=opticalBeam(this.mode,this.tilt);
   const pulse=.94+.06*Math.sin(t*1.8);
   this.bloom(x,y-7,139,24,col,.17);
   this.bloom(x,y-1,74,9,col,.19);
@@ -175,7 +178,10 @@ class Relief{
   for(let i=0;i<=16;i++){const x=-r+5+i*(2*r-10)/16;this.line([x,d,0],[x,d+1.7,-.1],'#89ccd9',1);}
  }
  cachedTerrain(){
-  if(!this.terrain){const a=document.createElement('canvas');a.width=1254;a.height=706;const ctx=a.getContext('2d')!;ctx.setTransform(a.width/W,0,0,a.height/H,0,0);new Relief(ctx).terrainLayer();this.terrain=a;}
+  if(!this.terrain){this.terrain=document.createElement('canvas');this.terrain.width=1254;this.terrain.height=706;}
+  if(this.terrainKey!==this.poseKey){const a=this.terrain,ctx=a.getContext('2d')!;ctx.setTransform(a.width/W,0,0,a.height/H,0,0);ctx.clearRect(0,0,W,H);
+   // Reproject actual buildings/terrain at the same pose as animated units.
+   const relief=new Relief(ctx);relief.tilt=this.tilt;relief.terrainLayer();this.terrainKey=this.poseKey;}
   this.c.drawImage(this.terrain,0,0,W,H);
  }
  labelAt(s:string,p:P,col:string,sub?:string,dx=0,dy=-16){
@@ -218,7 +224,7 @@ class Relief{
  modelAt(models:HubTurntables|null,index:number,angle:number,x:number,y:number,r:number,t:number){
   if(!models){this.ring(0,0,8,8,WHITE);this.text('FRAME DATA',x,y,15,WHITE,'center');return;}
   const c=this.c,m=this.mc;m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,360,360);
-  models.draw(m,index,angle,180,180,168,true);
+  models.draw(m,index,angle+this.tilt.yaw,180,180,168,true,this.tilt.pitch);
   // Isolate the spectral lines to the actual silhouette; no scanning rectangle.
   m.globalCompositeOperation='source-atop';
   for(let y=0;y<360;y+=8){m.fillStyle='rgba(7,35,48,.25)';m.fillRect(0,y,360,1.6);}
@@ -251,13 +257,13 @@ class Relief{
   for(let j=-2;j<=2;j++)this.line([-17,j*9,0],[17,j*9,0],'rgba(121,199,220,.13)',1);
   const alpha=.25+.75*d.fade;c.save();c.globalAlpha*=alpha;
   if(d.kind==='flight'){
-   const points:P[]=[];for(let i=0;i<=48;i++){const q=i/48;points.push(flightDemoPoint(q));}
+   const points:P[]=[];for(let i=0;i<=48;i++){const q=i/48;points.push(flightDemoPoint(q,this.tilt));}
    c.setLineDash([6,7]);this.path(points,'#80cbdc',undefined,1.7);c.setLineDash([]);
-   for(let i=0;i<4;i++){const q=.17+i*.21,at=flightDemoPoint(q),r=19+i*2;const pass=u>q;
+   for(let i=0;i<4;i++){const q=.17+i*.21,at=flightDemoPoint(q,this.tilt),r=19+i*2;const pass=u>q;
     c.beginPath();c.ellipse(at[0],at[1],r*.62,r,-.20,0,Math.PI*2);c.strokeStyle=pass?'rgba(109,228,191,.72)':'rgba(147,217,240,.44)';c.lineWidth=2;c.stroke();
    }
-   const q=.09+.82*smooth(u),p=flightDemoPoint(q);
-   const tail:P[]=[];for(let i=0;i<=14;i++){const v=Math.max(0,q-i*.011);tail.push(flightDemoPoint(v));}this.path(tail,'rgba(151,239,255,.72)',undefined,3);
+   const q=.09+.82*smooth(u),p=flightDemoPoint(q,this.tilt);
+   const tail:P[]=[];for(let i=0;i<=14;i++){const v=Math.max(0,q-i*.011);tail.push(flightDemoPoint(v,this.tilt));}this.path(tail,'rgba(151,239,255,.72)',undefined,3);
    this.modelAt(models,0,.62+.25*Math.sin(u*Math.PI),p[0],p[1],FLIGHT_MODEL_RADIUS,t);
   }else if(d.kind==='lock'){
    const p=this.project(-20,1,16);this.modelAt(models,0,.65,p[0],p[1],100,t);
@@ -282,7 +288,8 @@ class Relief{
 export class HubProjection{
  private readonly c:CanvasRenderingContext2D;private readonly art:Relief;
  private mode:HubMode='hangar';private from:ProjectionMix=targetMix('hangar');private since=0;
- private lastTick=-1;private lastMix='';private models:HubTurntables|null=null;
+ private lastTick=-1;private lastMix='';private tilt=NEUTRAL_TILT;
+ setTilt(x:number,y:number){this.tilt=opticalTilt(x,y);}private models:HubTurntables|null=null;
  constructor(private canvas:HTMLCanvasElement,private shade:HTMLElement,private root:HTMLElement){
   canvas.width=1254;canvas.height=706;this.c=canvas.getContext('2d')!;this.art=new Relief(this.c);
   const hardware=document.getElementById('hub-projector') as HTMLCanvasElement;hardware.width=1254;hardware.height=706;const hc=hardware.getContext('2d',{willReadFrequently:true})!;hc.setTransform(hardware.width/W,0,0,hardware.height/H,0,0);new Relief(hc).housing();hardware.dataset.registration='console-p22-fallback';
@@ -328,6 +335,8 @@ export class HubProjection{
   this.canvas.dataset.mix=m.operation.toFixed(3)+','+m.simulator.toFixed(3);
   const tick=reduced?0:Math.floor(now/66.7),transition=now-this.since<640&&!reduced;
   const mixKey=this.canvas.dataset.mix!;if(!transition&&(tick===this.lastTick&&mixKey===this.lastMix||mixKey==='0.000,0.000'&&this.lastMix===mixKey))return;this.lastTick=tick;this.lastMix=mixKey;
+  this.art.tilt=reduced?NEUTRAL_TILT:this.tilt;
+  this.canvas.dataset.opticalTilt=this.art.tilt.yaw.toFixed(4)+','+this.art.tilt.pitch.toFixed(4);
   this.canvas.dataset.drill=this.mode==='simulator'?drillSample(t).kind:'none';
   c.setTransform(this.canvas.width/W,0,0,this.canvas.height/H,0,0);c.clearRect(0,0,W,H);
   // A central volumetric drawing, no opaque screen surface. UI planes remain above it.

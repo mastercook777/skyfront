@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {projectHolo,FIELD_WINDOW,EMITTER,PROJECTOR_MOUNT,projectorBands,FORCE_LABELS,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,DRILL_SAFE,opticalBeam,opticalPose} from './hangar-projection-layout';
+import {projectHolo,FIELD_WINDOW,EMITTER,PROJECTOR_MOUNT,projectorBands,FORCE_LABELS,drillSample,flightDemoPoint,FLIGHT_MODEL_RADIUS,DRILL_SAFE,opticalBeam,opticalPose,opticalTilt,NEUTRAL_TILT} from './hangar-projection-layout';
 import {FIELD_X,FIELD_Z} from './map';
 describe('P19 concept-registered optical field',()=>{
  it('keeps the full battlefield on the central field and above the console',()=>{
@@ -57,5 +57,31 @@ describe('P19 concept-registered optical field',()=>{
  it('cycles the three genuine free-practice previews, without claiming game progression',()=>{
   expect(drillSample(1).kind).toBe('flight');expect(drillSample(7).kind).toBe('lock');expect(drillSample(13).kind).toBe('airlift');expect(drillSample(19)).toEqual(drillSample(1));
   expect(drillSample(6).fade).toBe(0);expect(drillSample(3).fade).toBe(1);
+ });
+});
+
+describe('P29 independent optical observer pose',()=>{
+ it('preserves the neutral composition and keeps every moving footprint attached to the fixed lens',()=>{
+  expect(opticalTilt(0,0)).toEqual(NEUTRAL_TILT);
+  for(const x of [-5,0,5])for(const y of [-3,0,3]){
+   const tilt=opticalTilt(x,y);
+   for(const mode of ['operation','simulator'] as const){
+    const beam=opticalBeam(mode,tilt);
+    expect(beam.origin).toEqual([EMITTER.x,EMITTER.lensY]);
+    expect(beam.center).toEqual(projectHolo(0,0,-3,mode,tilt));
+    for(const [a,b] of beam.footprint){expect(a).toBeGreaterThan(FIELD_WINDOW.left);expect(a).toBeLessThan(FIELD_WINDOW.right);expect(b).toBeGreaterThan(FIELD_WINDOW.top);expect(b).toBeLessThan(FIELD_WINDOW.bottom);}
+   }
+   for(const a of [-62,62])for(const b of [-41,41])for(const h of [-3,0,8]){
+    const p=projectHolo(a,b,h,'operation',tilt);
+    expect(p[0]).toBeGreaterThan(FIELD_WINDOW.left);expect(p[0]).toBeLessThan(FIELD_WINDOW.right);expect(p[1]).toBeGreaterThan(FIELD_WINDOW.top);expect(p[1]).toBeLessThan(FIELD_WINDOW.bottom);
+   }
+  }
+ });
+ it('changes actual viewing geometry, not just the image position',()=>{
+  const t=opticalTilt(5,3),a=projectHolo(-62,41,0,'operation',t),b=projectHolo(62,41,0,'operation',t);
+  expect(Math.abs(a[1]-b[1])).toBeGreaterThan(10);
+  expect(projectHolo(0,0,0,'operation',t)).toEqual(projectHolo(0,0));
+  expect(flightDemoPoint(.5,t)).not.toEqual(flightDemoPoint(.5));
+  expect(opticalTilt(999,999)).toEqual(opticalTilt(5,3));
  });
 });

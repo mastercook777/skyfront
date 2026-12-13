@@ -1,3 +1,6 @@
+## v0.5.131 — P29 layered optical motion
+- Keep physical console and footer stable, rotate suspended UI, shift bay and ID slightly, reproject the actual holographic map and simulator geometry and beam about a fixed lens. Preserve P28 skins and permission/reduced-motion behavior; cache latest pose, no new WebGL.
+
 ## v0.5.130 — Battle R2 soundtrack intake (2026-12-13)
 - Bundle the exact producer-supplied Break Through R2 Take 1 MP3 for Battle Sortie Studio, with independent official cache and local fallback; verify deployed soundtrack byte-for-byte. No changes to opening music, choreography or live match.
 

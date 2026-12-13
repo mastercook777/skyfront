@@ -1,4 +1,4 @@
-# Carrier Command Hub — P28 optical UI planes
+# Carrier Command Hub — P29 optical spatial motion
 Producer rejected P18 map composition as visually unchanged; accepted the left antenna ID. On 2026-12-12 producer approved the screenshot-derived concept: large player-facing horizontal relief, coherent near edge, physical projector and visible widening light fan. Rebuild optics from that composition, not incremental P18 placement. Keep persistent bridge, P10 C room/P5 bay, 45° Vanguard, inward menu/Operator, calibrated displays, P14 crew/cart, P16 content, P17 lighting and P18 antenna ID. Keep ?room=p9 and ?bay=p3 fallbacks. No gameplay, opening or title changes.
 
 ## Visual and engineering contract
@@ -27,3 +27,6 @@ Producer requests shared geometry and footer alignment. Actual CSS-pixel SVG ski
 
 ## P28
 Producer rejects P27 heavy black borders and flattened CTA identity. Restore approved P25/P26 gold action SVG (training blue), thin translucent side and brief skins with no opaque outer plate, increase action/brief gap by 1.5% screen width with aligned rail. Preserve side yaw, add opt-in opposing near-layer parallax (nav up to 7px, comms 8px, 1.9° yaw/1.44° pitch); bottom rail moves as a unit, status follows right plane. All modes support UI motion; bay/ID only in Hangar. Projector, glass and holograms remain fixed. Preserve permission, calibration, reduced motion and gameplay. Physical device acceptance pending.
+
+## P29
+Producer accepts P28 lighter UI, corrects motion concept: physical room, projector and bottom rail stay fixed. Suspended nav/comms rotate more than translate (max 4.25° yaw, 2.85° pitch, 2px translation); bay and antenna ID move together in opposite direction by up to 3/2.1px. Operation/Simulator reproject actual geometry using bounded ±4° yaw/±2.5° pitch at existing optical cadence; lens remains fixed, beam footprint follows, terrain and fan caches reuse latest pose, models adjust viewing angle. Keep P28 skins, permission, reset on resize/hide/off and reduced motion. Mode switches preserve resting calibration. Phone and performance review pending.

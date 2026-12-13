@@ -259,12 +259,26 @@ test('P26 navigation uses matching crisp skins and the player-facing brief is sy
  }
 });
 
-test('P28 optional motion moves side planes and bottom rail while keeping projector fixed',async({page},info)=>{
- test.skip(info.project.name!=='mobile','touch only');await page.addInitScript(()=>{Object.defineProperty(DeviceOrientationEvent,'requestPermission',{configurable:true,value:async()=> 'granted'});});
- await page.goto('/hangar.html');const hub=page.locator('#hangar'),toggle=page.locator('#hub-tilt');await expect(hub).toHaveAttribute('data-ready','true');await expect(toggle).toBeVisible();await expect(toggle).toHaveAttribute('aria-pressed','false');
- const fixed=()=>hub.evaluate(e=>['#hub-projector','#hub-projection'].map(s=>{const b=e.querySelector(s)!.getBoundingClientRect();return [b.x,b.y,b.width,b.height];}));
- await expect(hub).toHaveAttribute('data-frame-system','p27-pixel-bevel');const before=await fixed();const side=()=>hub.evaluate(e=>['.hangar-nav','.operator','.hangar-foot','.hangar-info'].map(s=>{const b=e.querySelector(s)!.getBoundingClientRect();return [b.x,b.y];}));const rest=await side();await toggle.click();
- await page.evaluate(()=>{window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:10,gamma:0}));window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:35,gamma:25}));});
- await expect(hub).toHaveAttribute('data-tilt','live');await expect.poll(()=>hub.evaluate(e=>Math.abs(parseFloat((e as HTMLElement).style.getPropertyValue('--hub-tilt-x')))+Math.abs(parseFloat((e as HTMLElement).style.getPropertyValue('--hub-tilt-y'))))).toBeGreaterThan(1);expect(await fixed()).toEqual(before);expect(await side()).not.toEqual(rest);
- await page.locator('#mission').click();await expect.poll(()=>hub.evaluate(e=>parseFloat((e as HTMLElement).style.getPropertyValue('--hub-tilt-x')))).toBe(0);await page.evaluate(()=>{window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:10,gamma:0}));window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:35,gamma:25}));});await expect.poll(()=>hub.evaluate(e=>Math.abs(parseFloat((e as HTMLElement).style.getPropertyValue('--hub-tilt-x'))))).toBeGreaterThan(1);expect(await fixed()).toEqual(before);await toggle.click();await expect(toggle).toHaveAttribute('aria-pressed','false');await page.emulateMedia({reducedMotion:'reduce'});await expect(toggle).toBeHidden();
+test('P29 independent optical pose, fixed console and bounded bay observation',async({page},info)=>{
+ test.skip(info.project.name!=='mobile','touch only');
+ await page.addInitScript(()=>{Object.defineProperty(DeviceOrientationEvent,'requestPermission',{configurable:true,value:async()=> 'granted'});});
+ await page.goto('/hangar.html');const hub=page.locator('#hangar'),toggle=page.locator('#hub-tilt'),stage=page.locator('#hub-projection');
+ await expect(hub).toHaveAttribute('data-ready','true');await expect(hub).toHaveAttribute('data-room','painted-p10');await expect(toggle).toBeVisible();
+ const fixed=()=>hub.evaluate(e=>['#painted-room','#hub-glass','#hub-projector','#hub-projection','.hangar-foot','.hangar-info','.system'].map(s=>{const b=e.querySelector(s)!.getBoundingClientRect();return [b.x,b.y,b.width,b.height];}));
+ const dynamic=()=>hub.evaluate(e=>['.hangar-nav','.operator','#hangar-plate','#hangar-scene','.frame-marker'].map(s=>{const c=getComputedStyle(e.querySelector(s)!);return [c.transform,c.translate];}));
+ const sample=()=>page.evaluate(()=>{window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:10,gamma:0}));window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:35,gamma:25}));});
+ const stable=await fixed(),rest=await dynamic();await toggle.click();await sample();
+ await expect(hub).toHaveAttribute('data-tilt','live');
+ await expect.poll(()=>hub.evaluate(e=>Math.abs(parseFloat((e as HTMLElement).style.getPropertyValue('--hub-bay-x'))))).toBeGreaterThan(1);
+ const moved=await dynamic();for(let i=0;i<5;i++)expect(moved[i]).not.toEqual(rest[i]);expect(await fixed()).toEqual(stable);
+ for(const id of ['mission','training']){
+  await page.locator('#'+id).click();await expect(hub).toHaveAttribute('data-glass','dark');
+  await expect.poll(async()=>await stage.getAttribute('data-optical-tilt')).not.toBe('0.0000,0.0000');
+  const physical=await fixed();await page.evaluate(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:-15,gamma:-25})));
+  const before=await stage.getAttribute('data-optical-tilt');await expect.poll(async()=>await stage.getAttribute('data-optical-tilt')).not.toBe(before);
+  expect(await fixed()).toEqual(physical);
+  await page.screenshot({path:'test-results/hub-p29-tilt-'+id+'-'+info.project.name+'.png'});
+ }
+ await toggle.click();await expect(toggle).toHaveAttribute('aria-pressed','false');await expect.poll(async()=>await stage.getAttribute('data-optical-tilt')).toBe('0.0000,0.0000');
+ await page.emulateMedia({reducedMotion:'reduce'});await expect(toggle).toBeHidden();
 });

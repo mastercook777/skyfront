@@ -20,17 +20,26 @@ export const opticalPose={
  operation:{cx:846,cy:399,scale:6.05,yaw:0,pitch:.53,distance:330},
  simulator:{cx:846,cy:500,scale:5,yaw:0,pitch:.49,distance:330}
 } as const;
-export function projectHolo(x:number,z:number,h=0,mode:OpticalMode='operation'):P{
- const p=opticalPose[mode],u=Math.cos(p.yaw)*x+Math.sin(p.yaw)*z,v=-Math.sin(p.yaw)*x+Math.cos(p.yaw)*z,hy=h*1.45;
- const depth=1-(Math.cos(p.pitch)*v+Math.sin(p.pitch)*hy)/p.distance;
- return [p.cx+p.scale*u/depth,p.cy+p.scale*(Math.sin(p.pitch)*v-Math.cos(p.pitch)*hy)/depth];
+// P29: small, bounded observer angles; quantize only the 15 Hz optical
+// pass so static relief/scattering caches can be reused when settled.
+export type OpticalTilt={yaw:number;pitch:number};
+export const NEUTRAL_TILT:OpticalTilt={yaw:0,pitch:0};
+export function opticalTilt(x:number,y:number):OpticalTilt{
+ const steps=(v:number,limit:number)=>Math.round(Math.max(-limit,Math.min(limit,v)))*Math.PI/360;
+ return {yaw:steps(x*1.6,8),pitch:steps(-y*1.6,5)};
+}
+export function projectHolo(x:number,z:number,h=0,mode:OpticalMode='operation',tilt=NEUTRAL_TILT):P{
+ const p=opticalPose[mode],yaw=p.yaw+tilt.yaw,pitch=p.pitch+tilt.pitch;
+ const u=Math.cos(yaw)*x+Math.sin(yaw)*z,v=-Math.sin(yaw)*x+Math.cos(yaw)*z,hy=h*1.45;
+ const depth=1-(Math.cos(pitch)*v+Math.sin(pitch)*hy)/p.distance;
+ return [p.cx+p.scale*u/depth,p.cy+p.scale*(Math.sin(pitch)*v-Math.cos(pitch)*hy)/depth];
 }
 // Full surface footprint receives rays from the actual lens.
-export function opticalBeam(mode:OpticalMode){
+export function opticalBeam(mode:OpticalMode,tilt=NEUTRAL_TILT){
  const w=mode==='operation'?62:41,d=mode==='operation'?41:27;
- const corners=[projectHolo(-w,-d,-3,mode),projectHolo(w,-d,-3,mode),projectHolo(w,d,-3,mode),projectHolo(-w,d,-3,mode)];
- const footprint=mode==='operation'?corners:Array.from({length:48},(_,i)=>{const a=i*Math.PI/24;return projectHolo(39*Math.cos(a),39*Math.sin(a),-3,mode);});
- return {origin:[EMITTER.x,EMITTER.lensY] as P,center:projectHolo(0,0,-3,mode),left:corners[3],right:corners[2],corners,footprint};
+ const corners=[projectHolo(-w,-d,-3,mode,tilt),projectHolo(w,-d,-3,mode,tilt),projectHolo(w,d,-3,mode,tilt),projectHolo(-w,d,-3,mode,tilt)];
+ const footprint=mode==='operation'?corners:Array.from({length:48},(_,i)=>{const a=i*Math.PI/24;return projectHolo(39*Math.cos(a),39*Math.sin(a),-3,mode,tilt);});
+ return {origin:[EMITTER.x,EMITTER.lensY] as P,center:projectHolo(0,0,-3,mode,tilt),left:corners[3],right:corners[2],corners,footprint};
 }
 export type Drill='flight'|'lock'|'airlift';
 export function drillSample(time:number){
@@ -38,5 +47,5 @@ export function drillSample(time:number){
  return {index,kind:(['flight','lock','airlift'] as const)[index],u,fade:Math.min(1,u*12,(1-u)*12)};
 }
 export const DRILL_SAFE={left:450,right:1250,top:280,bottom:630} as const;
-export function flightDemoPoint(u:number):P{return projectHolo(-34+68*u,-3+8*Math.sin(u*Math.PI),13+4*Math.sin(u*Math.PI),'simulator');}
+export function flightDemoPoint(u:number,tilt=NEUTRAL_TILT):P{return projectHolo(-34+68*u,-3+8*Math.sin(u*Math.PI),13+4*Math.sin(u*Math.PI),'simulator',tilt);}
 export const FLIGHT_MODEL_RADIUS=104;
