@@ -55,16 +55,16 @@ with tempfile.TemporaryDirectory() as temp:
     # R04 B return was explicitly accepted as the same voice as launch. Use its restrained delivery for serious calls.
     op_return=checked_ref('r04','B-return-clean.mp3')
     op_wav=temp/'operator-return.wav';sf.write(op_wav,decode(op_return),24000,subtype='PCM_16')
-    # Pilot: combine original approved B launch and return, not a previous clone or a new character.
+    # Pilot: original B return performance, no new character or pitch manipulation.
     pilot_launch=refs['pilot'][0]
     pilot_return=checked_ref('r06','B-return-clean.mp3')
     pilot_wav=temp/'pilot-combined.wav'
-    pilot_audio=np.concatenate([decode(pilot_launch),np.zeros(4800,dtype=np.float32),decode(pilot_return)])
+    pilot_audio=decode(pilot_return)
     sf.write(pilot_wav,pilot_audio,24000,subtype='PCM_16')
     references={
       'briefing':(op_wav,"You made it... Welcome home, Vanguard.",[op_return]),
       'serious':(op_wav,"You made it... Welcome home, Vanguard.",[op_return]),
-      'pilot':(pilot_wav,refs['pilot'][1]+" All clear. Nice work down there. Let's head home.",[pilot_launch,pilot_return])
+      'pilot':(pilot_wav,"All clear. Nice work down there. Let's head home.",[pilot_return])
     }
     prompts={}
     for key,(p,transcript,sources) in references.items():
@@ -87,9 +87,8 @@ with tempfile.TemporaryDirectory() as temp:
         else:
             method='context reference regeneration'
             candidates=[];best=None
-            texts=list(dict.fromkeys([cue['synthesisText'],cue['synthesisShortText']]))
-            for trial in range(3):
-                text=texts[0] if trial<2 else texts[-1]
+            texts=list(dict.fromkeys([cue['synthesisText']]+cue.get('fallbackTexts',[cue['synthesisShortText']])))
+            for trial,text in enumerate([texts[0],texts[0]]+texts[1:]+[texts[-1]]):
                 attempts+=1
                 torch.manual_seed(20261215+trial)
                 with torch.inference_mode():
@@ -111,17 +110,25 @@ with tempfile.TemporaryDirectory() as temp:
                 ref_median=ref_report[ref]['features']['median_f0']
                 distance=abs(12*np.log2(median/ref_median)) if median and ref_median else 5
                 # Rank only feasible full utterances; preserve original voice without artificial pitch shift.
-                score=(distance+max(0,(tail if tail is not None else 1)-1)*.4) if ref=='pilot' else (max(0,tail if tail is not None else 2)*1.5+distance*.20)
+                score=(distance*.25+max(0,12*np.log2(median/old_features['median_f0']))*3+max(0,(tail if tail is not None else 1)-1)*.4) if ref=='pilot' and median and old_features['median_f0'] else (max(0,tail if tail is not None else 2)*1.5+distance*.20)
+                score+=0.65*(text!=texts[0])
                 candidates.append({'trial':trial,'text':text,'seconds':round(dur,3),'features':f,'score':round(float(score),3),'accepted_duration':True})
                 if best is None or score<best[0]:best=(score,text,audio,sr,f)
                 if trial>=1 and best is not None:break
-            if best is None:raise RuntimeError('No complete in-budget candidate: '+cue['id'])
-            _,chosen,audio,sr,selected_features=best;seconds=len(audio)/sr
-            sf.write(wav,audio,sr)
-            for mode,filt in filters.items():
-                name=cue['id']+'-'+mode+'.mp3';out=ROOT/name
-                subprocess.run(['ffmpeg','-v','error','-y','-i',str(wav),'-af',filt,'-ar','24000','-ac','1','-b:a','64k',str(out)],check=True)
-                files[mode]='p01-r1/'+name
+            if best is None:
+                method='fallback original - correction unresolved'
+                chosen=oldrow['text'];seconds=oldrow['seconds'];selected_features=old_features
+                for mode in filters:
+                    name=cue['id']+'-'+mode+'.mp3';src=old/name
+                    assert digest(src)==prior_manifest['sha256'][name]
+                    shutil.copyfile(src,ROOT/name);files[mode]='p01-r1/'+name
+            else:
+                _,chosen,audio,sr,selected_features=best;seconds=len(audio)/sr
+                sf.write(wav,audio,sr)
+                for mode,filt in filters.items():
+                    name=cue['id']+'-'+mode+'.mp3';out=ROOT/name
+                    subprocess.run(['ffmpeg','-v','error','-y','-i',str(wav),'-af',filt,'-ar','24000','-ac','1','-b:a','64k',str(out)],check=True)
+                    files[mode]='p01-r1/'+name
         encoded={}
         for mode,f in files.items():
             name=pathlib.Path(f).name;out=ROOT/name
@@ -133,7 +140,7 @@ with tempfile.TemporaryDirectory() as temp:
         report.append(row)
         print(json.dumps(row,ensure_ascii=False),flush=True)
 assert len(report)==13 and len(hashes)==26
-manifest={'revision':'P01-R1','model':MODEL,'model_revision':REVISION,'locale':'en-US','status':'targeted performance revision for producer listening','references':ref_report,'download_seconds':round(download_seconds,2),'load_seconds':round(load_seconds,2),'sha256':hashes}
+manifest={'revision':'P01-R1','model':MODEL,'model_revision':REVISION,'locale':'en-US','status':'targeted performance revision for producer listening','unresolved':[x['id'] for x in report if x['method'].startswith('fallback original')],'references':ref_report,'download_seconds':round(download_seconds,2),'load_seconds':round(load_seconds,2),'sha256':hashes}
 (ROOT/'manifest.json').write_text(json.dumps(manifest,indent=2,ensure_ascii=False))
 (ROOT/'report.json').write_text(json.dumps(report,indent=2,ensure_ascii=False))
 (ROOT/'LICENSE-NOTES.txt').write_text('Qwen3-TTS Apache-2.0; original synthetic Skyfront B references, original script; no pitch manipulation.')
@@ -142,4 +149,4 @@ catalog=json.loads((LAB/'catalog.json').read_text())
 catalog['versions']=[v for v in catalog['versions'] if v['id']!='P01-R1']+[dict(id='P01-R1',label='正式配音 · 表演修订',run=int(os.environ['GITHUB_RUN_ID']),archive='p01-r1/',report='p01-r1/report.json',items=report)]
 catalog['latest']='P01-R1'
 (LAB/'catalog.json').write_text(json.dumps(catalog,indent=2,ensure_ascii=False))
-print('PASS P01-R1 13 renditions / 26 MP3; two unchanged, eleven revised',sum(x['seconds'] for x in report),sum(x['wall'] for x in report),flush=True)
+print('PASS P01-R1 13 renditions / 26 MP3; check report for unresolved repairs',sum(x['seconds'] for x in report),sum(x['wall'] for x in report),flush=True)
