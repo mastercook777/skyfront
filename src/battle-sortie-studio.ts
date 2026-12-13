@@ -65,7 +65,7 @@ async function start(){if(!ready||loading||!warningReady||playing||starting)retu
 function chooseWarning(choice:WarningVariant){if(!warningBuffers.has(choice))return;selectedWarning=choice;warning.value=choice;audio.setAlarm(warningBuffers.get(choice)!);warningStatus.textContent=choice==='a'?'A · Kinoton / Red Alert Klaxon #3':'B · qubodup / Factory Warning Buzzer';jump(0);}
 warning.onchange=()=>chooseWarning(warning.value as WarningVariant);
 async function prepareWarnings(){
- await Promise.all(WARNING_VARIANTS.map(async id=>{try{const blob=await fetchOpeningAudio(base+'op/audio/sortie-alert-'+id+'.wav');const decoded=await bounded(audio.decode(blob,warningDurationValid),15000);warningBuffers.set(id,decoded);}catch{const option=warning.querySelector('option[value="'+id+'"]') as HTMLOptionElement|null;if(option)option.disabled=true;}}));
+ await Promise.all(WARNING_VARIANTS.map(async id=>{try{const blob=await fetchOpeningAudio(base+'op/audio/sortie-alert-'+id+'-bs05.wav');const decoded=await bounded(audio.decode(blob,warningDurationValid),15000);warningBuffers.set(id,decoded);}catch{const option=warning.querySelector('option[value="'+id+'"]') as HTMLOptionElement|null;if(option)option.disabled=true;}}));
  warningReady=true;
  if(warningBuffers.has('a'))chooseWarning('a');else if(warningBuffers.has('b'))chooseWarning('b');else warningStatus.textContent='Warning assets unavailable · no synthetic fallback';
  controls();

@@ -155,3 +155,7 @@ Producer rejects BS02 alarm as comical. Replace its competing noninteger pitches
 Producer rejects BS03 and selects two CC0 candidates. Preserve complete supplied 24-bit/48kHz masters at art/audio/sortie. Build 6.5s PCM16 runtime warnings from original A (first three natural calls, gain .64) or B (three starts .32/2.52/4.72s, gain .48), with short anti-click and .32s end fade, no repitch or extra synthesis. Shared clock, A default, B selection resets timeline; failed downloads never substitute toy horn. Extend red power-up to 5.68s and green to 6.5s, all post-green beats unchanged; 13.85s preview. Original OP and R2 MP3 unchanged. Prioritize licensed samples and mixing over synthesis for mechanical/ambient sounds. Actual match integration remains gated.
 
 B master has an oversized RIFF/data length field; original hash is preserved and only complete available PCM frames are decoded (no invented padding or source rewrite).
+
+
+## BS05 — compact synchronized warning
+Replace BS04 6.5s pre-roll with 3.7s; three calls at .78/1.65/2.52s advance registered red fixtures in thirds over .38s. Shared JSON controls audio build and visual cue times. A edit retains source .24–.91s attack/body and 1.45–2.04s release with .12s crossfade, scheduled .06s early to align audible onset. B retains 1.09s native warning/tail per call. Neither repitched. Distinct runtime paths, unchanged source hashes, gains, post-green choreography and BGM. 11.05s total. Build tests call RMS, separation and end fade; physical listening still required.

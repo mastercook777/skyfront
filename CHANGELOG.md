@@ -1,3 +1,6 @@
+## v0.5.140 — BS05 compact synchronized warning (2026-12-13)
+- Shorten pre-roll from 6.5 to 3.7s; three audible calls advance three red fixture banks at shared cue times. Native-pitch source edits, unchanged green/music relationship and OP.
+
 ## v0.5.139 — P32 luminous action rail finish
 - Refine the action skin against producer concept: single luminous rim, directional highlight, subdued charcoal interior and controlled glow on the skin, not text. Preserve geometry, layout, cool training variant and all motion/scene behavior.
 

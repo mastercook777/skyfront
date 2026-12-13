@@ -1,7 +1,9 @@
 // Independent battle preview timeline. The 147 BPM grid is provisional, not measured onset alignment.
 export const BATTLE_BPM=147;
 export const BATTLE_BEAT=60/BATTLE_BPM;
-export const BATTLE_GO=6.5;
+import warningTiming from './battle-warning-timing.json';
+export const BATTLE_GO=warningTiming.green;
+export const WARNING_BEATS=warningTiming.beats;
 export const BATTLE_SHOTS=[
  {at:0,id:'menu',name:'COMMAND HUB'},
  {at:.72,id:'standby',name:'BATTLE ALERT'},
@@ -27,11 +29,12 @@ const smooth=(v:number)=>{const x=clamp(v);return x*x*(3-2*x);};
 export function battleOptics(t:number){
  const {shot,progress:p}=battleShot(t);
  const pre=t<BATTLE_GO;
- const red=pre?smooth((t-.78)/4.90):1;
+ // Each audible call advances the existing registered fixture sequence by one bank.
+ const red=pre?WARNING_BEATS.reduce((sum,at)=>sum+smooth((t-at)/.38)/WARNING_BEATS.length,0):1;
  const menu=1-smooth((t-.08)/.70);
  // Finish the painted launch under the incoming real-time sky, not a frozen last frame.
  const blend=shot.id==='flight'?smooth(p/.36):shot.id==='launch'?0:shot.id==='dive'||shot.id==='entry'?1:0;
  const launch=shot.id==='launch'?.90*p:shot.id==='flight'?.90+.10*smooth(p/.36):0;
  const cloud=shot.id==='flight'?.72*Math.sin(Math.PI*smooth(p/.46)):0;
- return {red,menu,blend,launch,cloud,alarm:pre&&t>.18};
+ return {red,menu,blend,launch,cloud,alarm:pre&&t>=WARNING_BEATS[0]-.06};
 }
