@@ -5,13 +5,14 @@ test('single document keeps one audio context through title, Hub, sortie, and re
  let navigations=0;page.on('framenavigated',frame=>{if(frame===page.mainFrame())navigations++;});
  await page.addInitScript(()=>{
   const C=window.AudioContext;
-  const probe={contexts:0,token:Math.random().toString(36),gesture:false,fadeStops:0};
+  const probe={contexts:0,token:Math.random().toString(36),gesture:false,fadeStops:0,confirmed:false};
   Object.defineProperty(window,'__runtimeProbe',{value:probe});
   const resume=C.prototype.resume;C.prototype.resume=function(){if(!probe.gesture)return Promise.reject(Error('activation required'));return resume.call(this);};
   const stop=AudioBufferSourceNode.prototype.stop;AudioBufferSourceNode.prototype.stop=function(when=0){if(when-this.context.currentTime>.9)probe.fadeStops++;return stop.call(this,when);};
   window.AudioContext=new Proxy(C,{construct(target,args){probe.contexts++;return Reflect.construct(target,args);}});
   document.addEventListener('pointerup',()=>{probe.gesture=true;},{capture:true});
   document.addEventListener('click',()=>{probe.gesture=true;},{capture:true});
+  new MutationObserver(()=>{if(document.documentElement.dataset.sortieCommand==='confirmed')probe.confirmed=true;}).observe(document.documentElement,{attributes:true,attributeFilter:['data-sortie-command']});
  });
  await page.goto('/?preview=title');
  const html=page.locator('html');
@@ -36,6 +37,7 @@ test('single document keeps one audio context through title, Hub, sortie, and re
  await expect(page.locator('#game')).toHaveAttribute('data-sortie-phase','cinematic',{timeout:25000});
  await expect(page.locator('#game')).toHaveAttribute('data-sortie-audio','running',{timeout:15000});
  await expect(html).toHaveAttribute('data-runtime-departure-source','hub-frame');
+ expect(await page.evaluate(()=> (window as any).__runtimeProbe.confirmed)).toBe(true);
  await expect.poll(()=>page.evaluate(()=> (window as any).__runtimeProbe.fadeStops)).toBeGreaterThan(fadesBefore);
  await expect(page.locator('#hangar')).toHaveCount(0);await expect(page.locator('.live-sortie-skip .skip-skin')).toHaveCount(1);await expect(page.locator('.live-sortie-note')).toHaveCount(0);
  expect(await page.locator('#cards [data-card]').evaluateAll(es=>es.map(e=>(e as HTMLElement).dataset.card))).toEqual(['infantry','tank','helicopter','rocket','repair']);

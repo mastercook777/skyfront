@@ -19,6 +19,8 @@ test('deck launch preserves frozen match, reveals real battlefield and hands off
  // While the cloud clears the actual viewport stays attached; screenshot
  // before handoff if the software GPU has sufficient frame time.
  await page.waitForFunction(()=>{const n=Number(document.getElementById('game')?.dataset.sortieCamera);return n>=.29&&n<.79;},{},{timeout:10000});
+ expect(Math.abs(Number(await game.getAttribute('data-sortie-bank')))).toBeLessThanOrEqual(.115);
+ expect(Number(await game.getAttribute('data-sortie-pitch'))).toBeLessThanOrEqual(.40);
  await page.screenshot({path:'test-results/live-entry-'+info.project.name+'-reveal.png'});
  await expect(game).toHaveAttribute('data-sortie-phase','playing',{timeout:20000});
  await expect(page.locator('#live-sortie')).toBeHidden();

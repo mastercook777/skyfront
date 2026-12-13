@@ -7,7 +7,7 @@ describe('L2 live sortie',()=>{
 });
 
 describe('L3 polish',()=>{
- it('banks and follows a lateral arc, then settles exactly at spawn',()=>{const s=start(),d=LIVE_END-LIVE_REVEAL,q=(p:number)=>entryFlightPose(LIVE_REVEAL+p*d,s,5);expect(q(.15).z).toBeLessThan(0);expect(q(.50).z).toBeGreaterThan(0);expect(q(.30).bank).toBeLessThan(-.12);expect(q(.85).pitch).toBeLessThan(q(.30).pitch);expect(q(1).heading).toBe(s.heading);expect(q(1).bank).toBe(0);});
+ it('banks and follows a lateral arc, then settles exactly at spawn',()=>{const s=start(),d=LIVE_END-LIVE_REVEAL,q=(p:number)=>entryFlightPose(LIVE_REVEAL+p*d,s,5);expect(q(.15).z).toBeLessThan(0);expect(q(.50).z).toBeGreaterThan(0);expect(Math.abs(q(.30).bank)).toBeLessThanOrEqual(.115);expect(Math.abs(q(.30).bank)).toBeGreaterThan(.001);expect(q(.85).pitch).toBeLessThan(q(.30).pitch);expect(q(1).heading).toBe(s.heading);expect(q(1).bank).toBe(0);});
  it('uses the movement limits, with subtle distance feedback',()=>{expect(boundaryDistance(-LIMIT_X,0)[0]).toBe(0);expect(boundaryDistance(LIMIT_X,0)[1]).toBe(0);expect(boundaryDistance(0,-LIMIT_Z)[2]).toBe(0);expect(boundaryDistance(0,LIMIT_Z)[3]).toBe(0);expect(boundaryOpacity(0)).toBeGreaterThan(boundaryOpacity(5));expect(boundaryOpacity(11)).toBeCloseTo(.18);});
  it('keeps a flat shared normal apron around the texture join',()=>{for(const z of [-30,0,30]){expect(peripheralHeight(FIELD_X,z,FIELD_X,FIELD_Z)).toBe(0);expect(peripheralHeight(FIELD_X+4,z,FIELD_X,FIELD_Z)).toBe(0);expect(peripheralHeight(FIELD_X+25,z,FIELD_X,FIELD_Z)).toBeGreaterThan(0);}});
 });
@@ -23,3 +23,5 @@ describe('L4 frame-safe handoff',()=>{
 });
 
 describe('L5 optical handoff',()=>{it('keeps sky visible at the first real world frame and fades monotonically without a solid color cut',()=>{expect(entrySkyOpacity(LIVE_REVEAL-.00001)).toBe(1);expect(entrySkyOpacity(LIVE_REVEAL)).toBe(1);expect(entrySkyOpacity(LIVE_REVEAL+.275)).toBeCloseTo(.5);expect(entrySkyOpacity(LIVE_REVEAL+.55)).toBeCloseTo(0);let previous=1;for(let i=0;i<=55;i++){const a=entrySkyOpacity(LIVE_REVEAL+i*.01);expect(a).toBeLessThanOrEqual(previous);previous=a;}});});
+
+describe('L8 powered dive attitude',()=>{it('bounds nose-down angle and roll throughout the real entry, then levels without a yaw wrap',()=>{const s=start(),duration=LIVE_END-LIVE_REVEAL;let last=entryFlightPose(LIVE_REVEAL,s,5);for(let i=1;i<=200;i++){const q=entryFlightPose(LIVE_REVEAL+duration*i/200,s,5);expect(Number.isFinite(q.pitch+q.bank+q.heading)).toBe(true);expect(q.pitch).toBeLessThanOrEqual(.40);expect(q.pitch).toBeGreaterThanOrEqual(-.036);expect(Math.abs(q.bank)).toBeLessThanOrEqual(.115);expect(Math.abs(q.heading-last.heading)).toBeLessThan(.1);last=q;}expect(last.pitch).toBe(0);expect(last.bank).toBe(0);});});

@@ -457,3 +457,15 @@ html,body,#hangar{overflow:clip;overscroll-behavior:none}
 #hub-music[data-state=playing] .music-waves{display:block}#hub-music[data-state=playing] .music-off{display:none}
 #hub-music:focus-visible{outline:2px solid #fff;outline-offset:1px}
 @container (max-width:560px){#hangar .system #hub-system{display:none}}
+
+/* Transient sortie command feedback only. Idle P33 composition is unchanged. */
+#hangar .sortie-button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#hangar:not([data-view=simulator]) .sortie-button:active{scale:.97;filter:brightness(1.2)}
+#hangar[data-sortie-command=confirmed] #sortie{color:#fff1cd;pointer-events:none;animation:hub-sortie-confirm .44s ease-out both}
+#hangar[data-sortie-command=confirmed] #sortie:before{filter:brightness(1.34) drop-shadow(0 0 6px #ffd3819c)}
+#hangar[data-sortie-command=confirmed] #sortie:after{content:"";position:absolute;inset:8% 7%;pointer-events:none;clip-path:polygon(11% 0,93% 0,100% 48%,90% 100%,0 100%,0 72%);background:linear-gradient(105deg,transparent 28%,#fff2bd55 47%,#fff9e9aa 50%,transparent 66%);background-size:230% 100%;animation:hub-sortie-sweep .60s ease-out both}
+#hangar[data-sortie-command=confirmed] :is(.hangar-nav,.operator,.hangar-info,.hangar-head,.bay-caption){animation:hub-sortie-withdraw .50s ease-in-out .10s both;pointer-events:none}
+@keyframes hub-sortie-confirm{0%{scale:.97;filter:brightness(1.23)}42%{scale:1;filter:brightness(1.12)}100%{scale:1;filter:brightness(1)}}
+@keyframes hub-sortie-sweep{from{background-position:100% 0;opacity:.8}to{background-position:0 0;opacity:0}}
+@keyframes hub-sortie-withdraw{from{opacity:1}to{opacity:.22}}
+@media(prefers-reduced-motion:reduce){#hangar[data-sortie-command=confirmed] :is(#sortie,#sortie:after,.hangar-nav,.operator,.hangar-info,.hangar-head,.bay-caption){animation:none}#hangar[data-sortie-command=confirmed] #sortie:after{display:none}}

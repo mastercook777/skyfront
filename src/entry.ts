@@ -11,6 +11,8 @@ const base=new URL(import.meta.env.BASE_URL,location.href);
 const paths:Record<Scene,string>={opening:'sortie.html',hub:'hangar.html',battle:'game.html'};
 const modules:Record<Scene,()=>Promise<Mount>>={opening:()=>import('./sortie').then(m=>m.mountOpening),hub:()=>import('./hangar').then(m=>m.mountHub),battle:()=>import('./main').then(m=>m.mountBattle)};
 const cache=new Map<Scene,Promise<Presentation>>();
+// Warm inactive battle styles while the player is still in the Hub.
+const warmedStyles=new Map<Scene,Promise<HTMLElement[]>>();
 let scope:SceneScope|null=null,styles:HTMLElement[]=[],busy=false,serial=0;
 const destination=(route:URL):Scene|null=>route.origin===base.origin&&route.pathname===new URL(paths.opening,base).pathname?'opening':route.origin===base.origin&&route.pathname===new URL(paths.hub,base).pathname?'hub':route.origin===base.origin&&route.pathname===new URL(paths.battle,base).pathname?'battle':null;
 function prepare(scene:Scene){
@@ -31,7 +33,7 @@ function prepare(scene:Scene){
 }
 function hint(route:URL){
  const scene=destination(route);if(!scene)return;
- void prepare(scene).then(p=>{for(const s of p.styles){if(!s.href||document.head.querySelector('link[data-runtime-hint="'+s.href+'"]'))continue;const link=document.createElement('link');link.rel='prefetch';link.href=s.href;link.dataset.runtimeHint=s.href;document.head.append(link);}}).catch(()=>{});
+ void prepare(scene).then(p=>{if(scene==='battle'&&root.dataset.runtimeScene==='hub'){void warmStyles(scene,p).catch(()=>{});return;}for(const s of p.styles){if(!s.href||document.head.querySelector('link[data-runtime-hint="'+s.href+'"]'))continue;const link=document.createElement('link');link.rel='prefetch';link.href=s.href;link.dataset.runtimeHint=s.href;document.head.append(link);}}).catch(()=>{});
 }
 async function loadStyles(p:Presentation){
  const nodes:HTMLElement[]=[],jobs:Promise<void>[]=[];
@@ -44,7 +46,12 @@ async function loadStyles(p:Presentation){
  try{await Promise.race([Promise.all(jobs),new Promise<never>((_,reject)=>{timer=window.setTimeout(()=>reject(Error('Scene stylesheet timed out')),12000);})]);return nodes;}
  catch(e){for(const el of nodes)el.remove();throw e;}finally{clearTimeout(timer);}
 }
+function warmStyles(scene:Scene,p:Presentation){
+ const prior=warmedStyles.get(scene);if(prior)return prior;
+ const task=loadStyles(p).catch(e=>{warmedStyles.delete(scene);throw e;});warmedStyles.set(scene,task);return task;
+}
 function recover(route:URL,error:unknown){
+ const hub=document.getElementById('hangar');if(hub){delete hub.dataset.sortieCommand;const a=hub.querySelector('#sortie');a?.removeAttribute('aria-disabled');const sub=hub.querySelector('#hub-action-sub');if(sub)sub.textContent=hub.dataset.view==='simulator'?'START FREE PRACTICE':'DEPLOY TO FRONTLINE';}delete root.dataset.sortieCommand;
  console.error('Skyfront scene transition',error);root.dataset.runtimeError='true';root.dataset.sceneTransit='revealed';
  const old=document.getElementById('runtime-recovery');old?.remove();
  const box=document.createElement('div');box.id='runtime-recovery';box.setAttribute('role','alert');
@@ -77,7 +84,8 @@ async function navigate(route:URL){
  const hubDeparture=root.dataset.runtimeDeparture==='waiting'&&scene==='battle';
  let departure:ReturnType<typeof departureCover>=null;
  try{
-  const p=await prepare(scene);nodes=await loadStyles(p);
+  const p=await prepare(scene);
+  const warm=warmedStyles.get(scene);if(warm){try{nodes=await warm;}catch{nodes=await loadStyles(p);}warmedStyles.delete(scene);}else nodes=await loadStyles(p);
   if(scope&&hubDeparture){departure=departureCover(scope);if(departure)root.dataset.runtimeDeparture='cover';}
   delete root.dataset.runtimeWaiting;
   if(scope&&!departure){delete root.dataset.runtimeDeparture;scope.fadeDeparture();await new Promise<void>(resolve=>window.setTimeout(resolve,600));}
@@ -88,7 +96,7 @@ async function navigate(route:URL){
   for(const attr of Array.from(root.attributes))if(attr.name.startsWith('data-sortie-')||attr.name==='style')root.removeAttribute(attr.name);
   document.body.removeAttribute('style');document.body.innerHTML=p.body;if(departure)document.body.append(departure.cover);
   for(const el of styles)(el as HTMLStyleElement|HTMLLinkElement).media=el.dataset.runtimeMedia??'all';
-  root.dataset.runtimeScene=scene;root.dataset.runtimeMount=String(++serial);
+  root.dataset.runtimeScene=scene;root.dataset.runtimeMount=String(++serial);delete root.dataset.sortieCommand;
   const owner=scope=new SceneScope(true);if(departure)owner.own(departure.remove);p.mount(owner,route);
   if(scene==='hub')hubWatchdog(owner);
   else if(scene==='opening'||!route.searchParams.has('deploy'))revealScene();

@@ -103,17 +103,29 @@ export class SortieAnimatic{
   c.save();
   // Live sortie already dissolves the last sky frame into the real world.
   // Never stack the OP's full-white veil or a second full-screen gradient.
-  if(this.skyOnly){const age=t-.5;for(let i=0;i<2;i++){const x=i===0?-690-age*110:970+age*110,y=i===0?-150-age*60:380+age*60;c.globalAlpha=amount*.24;c.drawImage(this.flight.clouds[i].image as HTMLCanvasElement,x,y,850,400);}c.restore();return;}
+  if(this.skyOnly){
+   // Peripheral parallax banks, never a full-screen white fill. The central
+   // flight corridor is protected by an alpha-only radial mask.
+   const age=t-.5;
+   for(let i=0;i<4;i++){const side=i%2?1:-1,near=i>=2,travel=Math.max(0,t)* (near?240:115),w=near?900:720,h=near?440:310;
+    const x=side<0?-w*.56-travel:1280-w*.44+travel,y=(i<2?-80:395)+side*age*(near?90:38);
+    c.globalAlpha=amount*(near?.48:.32);c.drawImage(this.flight.clouds[i%3].image as HTMLCanvasElement,x,y,w,h);
+   }
+   // A few soft airflow streaks pull away from the center, disappearing with the cloud.
+   c.lineCap='round';for(let i=0;i<10;i++){const angle=(i%5-2)*.22+(i<5?Math.PI:0),r=440+(i%3)*85+Math.max(0,t)*140,x=640+Math.cos(angle)*r,y=360+Math.sin(angle)*r*.64,l=45+(i%4)*20;c.globalAlpha=amount*.13;c.strokeStyle='#d9edf3';c.lineWidth=1.1;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(angle)*l,y+Math.sin(angle)*l*.64);c.stroke();}
+   c.globalCompositeOperation='destination-in';c.globalAlpha=1;
+   const mask=c.createRadialGradient(640,360,145,640,360,650);mask.addColorStop(0,'rgba(0,0,0,0)');mask.addColorStop(.42,'rgba(0,0,0,.18)');mask.addColorStop(1,'rgba(0,0,0,1)');c.fillStyle=mask;c.fillRect(0,0,1280,720);c.restore();return;
+  }
   const g=c.createLinearGradient(0,0,1280,720);g.addColorStop(0,'#dce8ee');g.addColorStop(.65,'#cedfe8');g.addColorStop(1,'#e7edf0');c.globalAlpha=amount*amount;c.fillStyle=g;c.fillRect(0,0,1280,720);
   for(let i=0;i<(this.skyOnly&&matchMedia('(pointer:coarse)').matches?3:5);i++){const age=t-.5,x=-340+i*364-age*(190+i*21),y=-135+(i*193%620)-age*(85+i*9);c.globalAlpha=amount*(.68+i%2*.13);c.drawImage(this.flight.clouds[i%3].image as HTMLCanvasElement,x,y,1030+i%3*160,490+i%2*155);}
   c.restore();
  }
  private airFrame(t:number,p:number,id:AnimaticShot){
   const q=animaticPose(id,p),polish=polishedFlight(id),compose=flightComposition(id,p),attack=id==='missiles',formation=id==='formation'||id==='descent'||id==='callback'||id==='title';
-  const bank=id==='descent'?.46*q.dive:attack?-.24*Math.sin(Math.PI*p):-.09*Math.sin(t*.75);
+  const bank=id==='descent'?(this.skyOnly?.13:.46)*q.dive:attack?-.24*Math.sin(Math.PI*p):-.09*Math.sin(t*.75);
   const diveY=-10*q.dive,climbY=id==='ascent'?-7+10*ease((p-.71)/.29):0;
   this.plane.position.set(0,5+diveY+climbY,15*q.surge+9*q.dive+(id==='ascent'?8*ease((p-.71)/.29):0));
-  this.plane.rotation.set(id==='descent'?.79*q.dive:id==='ascent'?-.48*(1-ease((p-.72)/.28)):attack?-.08*(1-q.surge):0,0,bank);
+  this.plane.rotation.set(id==='descent'?(this.skyOnly?.40:.79)*q.dive:id==='ascent'?-.48*(1-ease((p-.72)/.28)):attack?-.08*(1-q.surge):0,0,bank);
   const climb=id==='ascent'?ascentSkyPose(p):null;
   if(climb){this.plane.position.set(climb.x,climb.y,climb.z);this.plane.rotation.set(climb.pitch,0,climb.bank);}
   if(attack){const h=salvoHero(t);this.plane.position.set(h.x,h.y,h.z);this.plane.rotation.set(h.pitch,0,h.bank);}

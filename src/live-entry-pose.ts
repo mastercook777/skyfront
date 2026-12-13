@@ -24,8 +24,16 @@ export function entryFlightPose(t:number,spawn:Pilot,altitude:number){
  // A shallow lateral arc carries real horizontal curvature; analytic tangent drives yaw/pitch.
  const x=spawn.x-64*r**1.85,y=altitude+47*r**2.65,z=spawn.z-13*r**2.25+15*Math.sin(Math.PI*p)**2*r;
  const vx=64*1.85*r**.85/duration,vy=-47*2.65*r**1.65/duration,vz=(13*2.25*r**1.25+15*(Math.PI*Math.sin(2*Math.PI*p)*r-Math.sin(Math.PI*p)**2))/duration;
- const yaw=Math.atan2(vx,vz),pitch=Math.atan2(-vy,Math.hypot(vx,vz)),settle=smooth((p-.73)/.27);
- return {p,x,y,z,heading:mix(yaw,spawn.heading,settle),pitch:pitch*(1-settle)-.085*Math.sin(Math.PI*settle),bank:-.29*Math.sin(Math.PI*p)*Math.cos(Math.PI*p-.25),speed:Math.hypot(vx,vy,vz)};
+ const yaw=Math.atan2(vx,vz),pathPitch=Math.atan2(-vy,Math.hypot(vx,vz)),settle=smooth((p-.62)/.38);
+ // Cinematic airframe attitude is intentionally shallower than the steep travel
+ // path: powered descent, not a nose-first plunge. Bank follows yaw curvature.
+ const ax=-64*1.85*.85*r**(-.15)/duration**2;
+ const az=(-13*2.25*1.25*r**.25+15*(2*Math.PI**2*Math.cos(2*Math.PI*p)*r-2*Math.PI*Math.sin(2*Math.PI*p)))/duration**2;
+ const turn=(vz*ax-vx*az)/Math.max(1,vx*vx+vz*vz);
+ const bank=Math.max(-.115,Math.min(.115,-turn*.38))*smooth(p/.12)*(1-settle);
+ const pitch=Math.min(.40,pathPitch*.57)*(1-settle)-.035*Math.sin(Math.PI*settle);
+ const delta=Math.atan2(Math.sin(spawn.heading-yaw),Math.cos(spawn.heading-yaw));
+ return {p,x,y,z,heading:yaw+delta*settle,pitch,bank,speed:Math.hypot(vx,vy,vz)};
 }
 export function liveEntryPose(t:number,spawn:Pilot,altitude:number,half:number,aspect:number,perspective:boolean){
  const flight=entryFlightPose(t,spawn,altitude),p=flight.p,end=gameplayView(spawn.x,spawn.z,half,aspect,perspective);
@@ -33,5 +41,5 @@ export function liveEntryPose(t:number,spawn:Pilot,altitude:number,half:number,a
  const u=smooth((p-.24)/.76),earlyHalf=Math.max(half,Math.min(36,70/Math.max(.5,aspect)));
  const early={cx:flight.x+19,cz:flight.z+3,x:flight.x-24,y:flight.y+49,z:flight.z+43,ty:flight.y*.23};
  const camera={cx:mix(early.cx,end.cx,u),cz:mix(early.cz,end.cz,u),x:mix(early.x,end.x,u),y:mix(early.y,end.y,u),z:mix(early.z,end.z,u),ty:mix(early.ty,0,u)};
- return {...flight,half:mix(earlyHalf,half,u),fov:mix(43,22,u),camera,cloud:entryCloudOpacity(t),hud:smooth((p-.88)/.12)};
+ return {...flight,half:mix(earlyHalf,half,u),fov:mix(43,22,u),camera,cloud:entryCloudOpacity(t),hud:smooth((p-.82)/.18)};
 }

@@ -11,7 +11,12 @@ export function transitionTo(href:string,fade:()=>void=()=>{}){
  if(runtimeNavigation){
   root.dataset.runtimeWaiting='true';
   if(root.dataset.runtimeScene==='hub'&&url.searchParams.get('deploy')==='hub')root.dataset.runtimeDeparture='waiting';
-  root.dataset.sceneTransit='leaving';runtimeNavigation(url);return;
+  root.dataset.sceneTransit='leaving';
+  if(root.dataset.runtimeDeparture==='waiting'){
+   // Guarantee a painted confirmation before expensive synchronous mount work.
+   let sent=false;const send=()=>{if(sent)return;sent=true;runtimeNavigation?.(url);};
+   requestAnimationFrame(()=>requestAnimationFrame(send));window.setTimeout(send,100);
+  }else runtimeNavigation(url);return;
  }
  root.dataset.sceneTransit='leaving';fade();
  window.setTimeout(()=>{try{location.assign(url.href);}catch{root.dataset.sceneTransit='revealed';}},600);

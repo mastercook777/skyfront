@@ -33,7 +33,7 @@ export class LiveEntryWake{
  if(t>=end||t<start){this.hide();return;}const current=sample(t),samples=Array.from({length:24},(_,i)=>{const age=i/23*1.1,at=t-age;return {age,at,q:sample(at),r:sample(at+.015)};});
  const f=new T.Vector3(),side=new T.Vector3(),center=new T.Vector3(),dir=new T.Vector3(),across=new T.Vector3(),view=new T.Vector3(),v=new T.Vector3();
  for(let j=0;j<2;j++){const m=this.strips[j];m.visible=current.speed>4;const pos=m.geometry.getAttribute('position') as T.BufferAttribute,a=m.geometry.getAttribute('alpha') as T.BufferAttribute;
- for(let i=0;i<24;i++){const {age,at,q,r}=samples[i];f.set(Math.sin(q.heading),0,Math.cos(q.heading));side.set(f.z,0,-f.x);center.set(q.x,q.y,q.z).addScaledVector(f,-3.0).addScaledVector(side,j===0?-1.05:1.05);dir.set(r.x-q.x,r.y-q.y,r.z-q.z);if(dir.lengthSq()<.00001)dir.copy(f);across.copy(dir.normalize()).cross(view.copy(camera.position).sub(center).normalize()).normalize();const width=.045+age*.26,alpha=.29*clamp((at-start)/.18)*clamp((current.speed-4)/15)*(1-age/1.1);
+ for(let i=0;i<24;i++){const {age,at,q,r}=samples[i];f.set(Math.sin(q.heading),0,Math.cos(q.heading));side.set(f.z,0,-f.x);center.set(q.x,q.y,q.z).addScaledVector(f,-3.0).addScaledVector(side,j===0?-1.05:1.05);dir.set(r.x-q.x,r.y-q.y,r.z-q.z);if(dir.lengthSq()<.00001)dir.copy(f);across.copy(dir.normalize()).cross(view.copy(camera.position).sub(center).normalize()).normalize();const width=.052+age*.34,alpha=.40*clamp((at-start)/.18)*clamp((current.speed-4)/15)*(1-age/1.1);
  for(let k=0;k<2;k++){v.copy(center).addScaledVector(across,width*(k?1:-1));pos.setXYZ(i*2+k,v.x,v.y,v.z);a.setX(i*2+k,alpha);}}
  pos.needsUpdate=a.needsUpdate=true;}
  }

@@ -117,7 +117,7 @@ async function build(){
   raf=scope.frame(loop);}
  function start(){if(active&&!document.hidden&&!reduce.matches&&!raf)raf=scope.frame(loop);}
  app.dataset.crewPose=bay.update(0);resize();app.dataset.ready='true';app.dataset.boot='ready';status.hidden=true;syncOpticalID();revealScene();
- scope.later(()=>{prefetchScene('./game.html');void prewarmBattle((done,total)=>{app.dataset.battlePrewarm=done+'/'+total;});},1800);
+ scope.later(()=>{prefetchScene('./game.html');void prewarmBattle((done,total)=>{if(scope.active)app.dataset.battlePrewarm=done+'/'+total;});},350);
  scope.events(window).addEventListener('resize',resize);scope.events(window).addEventListener('pagehide',pause);scope.events(window).addEventListener('pageshow',()=>{resize();start();});
  scope.events(document).addEventListener('visibilitychange',()=>{app.dataset.suspended=String(document.hidden);if(document.hidden)pause();else{resize();start();}});
  const motionChanged=()=>{if(reduce.matches){pause();drawOptics(performance.now());drawInterface(0);}else{syncOpticalID();start();}};if(typeof reduce.addEventListener==='function')scope.events(reduce).addEventListener('change',motionChanged);else{reduce.addListener(motionChanged);scope.own(()=>reduce.removeListener(motionChanged));}

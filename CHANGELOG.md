@@ -1,3 +1,7 @@
+## v0.5.160 — R5 / L8 sortie ritual and powered descent
+- Confirm Sortie instantly with tactile C-Lite feedback, brief muted-aware tone, transient UI withdrawal, earlier asset/style prewarm and paint before heavy mount.
+- Shallower live and sky-only dive pitch, restrained curvature-following roll and leveling; retain flight route and camera convergence. Restore depth with masked edge cloud parallax, airflow, stronger wake and layered HUD. Keep the flash-free L7 path and locked OP/Hub assets.
+
 ## v0.5.159 — R4 / L7 source-frame dissolve and music retirement
 - Remove both stacked full-screen white veils from live sortie only. Keep a single faint edge-cloud transition and the existing live camera/handoff. OP and review animations retain their original optics.
 - Capture the actual Hub presentation and last rendered canvases before disposal; dissolve into the first moving sortie frame rather than hold a dark runway placeholder.

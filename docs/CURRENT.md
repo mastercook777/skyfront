@@ -1,5 +1,8 @@
-# Current handoff — v0.5.159
+# Current handoff — v0.5.160
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## R5 / L8 — sortie ritual and powered descent
+Producer confirms L7 double white flash resolved; reports weaker cloud/dive visuals, ~1s unresponsive Sortie click and crash-like bank. Preserve L7 no-whiteout and source-frame/audio retirement. Add bounded pitch (0.40 rad) and curvature-derived bank (0.115 rad) in real entry, soften sky-only dive attitude, keep existing travel path/camera/timing. Add masked edge-only parallax clouds, airflow and stronger vapor ribbons, layered HUD reveal. Sortie immediately confirms with brief mechanical tone, transient CTA press/sweep/label and fading side UI; paint feedback before mount; earlier prewarm and inactive battle CSS warm. No locked idle Hub, OP, soundtrack or gameplay changes. Browser/physical review pending.
 
 ## R4 / L7 — remove duplicate optical veils and restore source-frame transition
 Producer confirms two distinct white flashes (before dive and during live descent), inaudible fades and static dark runway regression. Source inspection identifies OP descent veil reaching full white plus the separate live full-screen gradient/cloud stack. Remove both in sky-only live sortie; retain faint edge clouds, stable sky snapshot, existing trajectory and OP optics. Root captures actual Hub DOM/canvas presentation into isolated temporary cover; hold source during mount, dissolve into moving sortie on reveal. No new renderer. Outgoing music sources/gains retire independently of scene teardown on shared audio time (1.25s); Hub fade starts at sortie reveal. Browser regressions added; real iPhone visual/audio acceptance remains open.

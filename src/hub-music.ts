@@ -76,7 +76,17 @@ export function installHubMusic(root:HTMLElement,button:HTMLButtonElement,scope=
   const a=e.target instanceof Element?e.target.closest<HTMLAnchorElement>('a#sortie,a.back,#hub-recovery a'):null;
   if(!a||!a.href||a.inert||a.getAttribute('aria-disabled')==='true')return;
   if(leaving||document.documentElement.dataset.sceneTransit==='leaving'){e.preventDefault();return;}
-  e.preventDefault();transitionTo(a.href,depart);
+  e.preventDefault();
+  if(a.id==='sortie'&&new URL(a.href).searchParams.get('deploy')==='hub'){
+   // No network or model initialization may precede the confirmation.
+   root.dataset.sortieCommand='confirmed';document.documentElement.dataset.sortieCommand='confirmed';a.setAttribute('aria-disabled','true');
+   const sub=a.querySelector<HTMLElement>('#hub-action-sub');if(sub)sub.textContent='LAUNCH CONFIRMED';
+   if(!muted&&ctx?.state==='running'){
+    const c=ctx,t=c.currentTime,g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.145);g.connect(c.destination);
+    const o=c.createOscillator();o.type='triangle';o.frequency.setValueAtTime(440,t);o.frequency.setValueAtTime(660,t+.047);o.connect(g);o.onended=()=>{o.disconnect();g.disconnect();};o.start(t);o.stop(t+.16);
+   }
+  }
+  transitionTo(a.href,depart);
  });
  function pause(){if(ctx&&ctx.state==='running')void ctx.suspend().catch(()=>{});sync();}
  scope.events(document).addEventListener('visibilitychange',()=>{if(document.hidden)pause();else{unlock();sync();}});

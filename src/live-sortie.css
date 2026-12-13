@@ -14,3 +14,6 @@
 
 
 .live-sortie-sky{position:absolute;inset:0;pointer-events:none;isolation:isolate}
+
+/* HUD comes back in layers as the airframe finishes leveling; controls remain inert. */
+#game[data-sortie-active=true] :is(#topTools,#matchHud){opacity:calc(var(--sortie-hud,0) * var(--sortie-hud,0))!important}
