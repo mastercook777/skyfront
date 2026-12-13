@@ -101,7 +101,7 @@ async function navigate(route:URL){
   for(const el of styles)(el as HTMLStyleElement|HTMLLinkElement).media=el.dataset.runtimeMedia??'all';
   root.dataset.runtimeScene=scene;root.dataset.runtimeMount=String(++serial);delete root.dataset.sortieCommand;
   const owner=scope=new SceneScope(true);if(departure)owner.own(departure.remove);p.mount(owner,route);
-  if(scene==='hub')hubWatchdog(owner);
+  if(scene==='hub'){hubWatchdog(owner);if(new URL(location.href).searchParams.get('comms')==='1')void import('./live-comms').then(m=>m.prewarmComms()).catch(()=>{});}
   else if(scene==='opening'||!route.searchParams.has('deploy'))revealScene();
   owner.later(revealScene,18000);
  }catch(e){delete root.dataset.runtimeWaiting;departure?.remove();delete root.dataset.runtimeDeparture;if(nodes)for(const el of nodes)el.remove();if(swapped){scope?.dispose();scope=null;}recover(route,e);}

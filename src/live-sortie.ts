@@ -48,7 +48,7 @@ export class LiveSortie{
   ]).then(()=>{if(!this.disposed)this.attachAvailableAudio();else this.audio.dispose();});
   return this.preparePromise;
  }
- setMix(enabled:boolean,volume:number){this.soundEnabled=enabled;this.audio.setMix(enabled?volume:0,enabled?volume*.48:0);if(enabled)this.resumeOnGesture();}
+ setMix(enabled:boolean,volume:number,musicScale=1){this.soundEnabled=enabled;this.audio.setMix(enabled?volume:0,enabled?volume*.48*musicScale:0);if(enabled)this.resumeOnGesture();}
  begin(fromHub=false){
   this.cancel();this.fromHub=fromHub;this.active=true;this.musicPending=true;this.root.hidden=false;this.game.dataset.sortieActive='true';this.game.dataset.sortiePhase='loading';this.game.dataset.sortieOptics='single-edge-veil';this.game.style.setProperty('--sortie-hud','0');
   for(const e of [this.paint,this.air,this.back,this.plate,this.veil,this.cloud,this.skyGroup])e.hidden=true;this.skyGroup.style.opacity='1';this.skyFrozen=false;delete this.game.dataset.sortieSkySnapshot;this.paint.style.opacity='1';

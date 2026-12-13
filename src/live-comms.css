@@ -1,0 +1,21 @@
+/* Experiment-only, mounted solely by the opt-in dialogue module. */
+.lc-card[hidden]{display:none!important}.lc-card{pointer-events:none;box-sizing:border-box;color:#f1f6fb}.lc-card .lc-face{position:relative;overflow:hidden;background:linear-gradient(125deg,#24394a,#121c29)}.lc-card .lc-face canvas{display:block;width:100%;height:100%;object-fit:cover;object-position:center}.lc-subtitle{margin:0;font-weight:700;line-height:1.24;overflow-wrap:break-word}
+#live-sortie .lc-card[data-kind=sortie]{position:absolute;inset:0;z-index:4;pointer-events:none;animation:lc-in .18s ease-out both}
+#live-sortie .lc-card[data-kind=sortie] .lc-face{position:absolute;left:0;bottom:20%;width:46%;height:52%;clip-path:polygon(0 0,100% 0,76% 100%,0 100%);background:linear-gradient(115deg,#101b2a,#385467);animation:lc-left .22s cubic-bezier(.12,.85,.24,1) both}
+#live-sortie .lc-card[data-kind=sortie][data-role=pilot] .lc-face{left:auto;right:0;clip-path:polygon(24% 0,100% 0,100% 100%,0 100%);animation-name:lc-right}
+#live-sortie .lc-card[data-kind=sortie][data-brief=true] .lc-face{width:38%;height:43%}
+#live-sortie .lc-subtitle{position:absolute;left:12%;right:12%;bottom:6%;text-align:center;font-size:clamp(13px,1.85cqw,25px);text-shadow:0 2px 3px #000,0 0 5px #000,1px 0 #000,-1px 0 #000,0 -1px #000}
+#game>.lc-card[data-kind=battle]{position:absolute;z-index:12;border:1px solid #9baeba;background:#162635f5;display:flex;flex-direction:column;overflow:hidden;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%);animation:lc-in .14s ease-out}
+#game>.lc-card[data-kind=battle] .lc-face{height:var(--lc-face-height,60px);flex:none;border-bottom:1px solid #8296a5}
+#game>.lc-card[data-kind=battle] .lc-subtitle{font-size:var(--lc-font,11px);padding:4px 5px;background:linear-gradient(115deg,#263746,#162431);flex:none}
+#game>.lc-card[data-kind=battle][data-urgent=true]{border-color:#e5ab72}
+#game>.lc-card[data-kind=battle][data-urgent=true] .lc-face{border-bottom-color:#e5ab72}
+#game>.lc-card[data-kind=battle][data-urgent=true] .lc-face::after{content:'!';position:absolute;right:4px;top:4px;width:16px;height:16px;text-align:center;background:#e9ad72;color:#251c16;clip-path:polygon(50% 0,100% 100%,0 100%);font:900 12px/19px system-ui}
+#matchEnd .lc-card[data-kind=result]{display:flex;align-items:center;gap:10px;flex:0 0 auto;min-height:48px;margin:0 0 5px;background:linear-gradient(110deg,#263746,#162431);border:1px solid #8da4b5;animation:lc-in .18s ease-out}
+#matchEnd .lc-card[data-kind=result] .lc-face{width:84px;height:56px;flex:none;border-right:1px solid #8da4b5;clip-path:polygon(0 0,100% 0,90% 100%,0 100%)}
+#matchEnd .lc-card[data-kind=result] .lc-subtitle{font-size:clamp(12px,1.5cqw,16px);padding:5px 10px 5px 0}
+#matchEnd .lc-card[data-role=pilot]{flex-direction:row-reverse}
+#matchEnd .lc-card[data-role=pilot] .lc-subtitle{padding:5px 0 5px 10px;flex:1;text-align:right}
+#matchEnd .lc-card[data-role=pilot] .lc-face{border-right:0;border-left:1px solid #8da4b5;clip-path:polygon(10% 0,100% 0,100% 100%,0 100%)}
+@keyframes lc-in{from{opacity:0}to{opacity:1}}@keyframes lc-left{from{transform:translateX(-100%)}to{transform:translateX(0)}}@keyframes lc-right{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.lc-card,.lc-card .lc-face{animation:none!important}}
