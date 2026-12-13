@@ -44,9 +44,9 @@
  animation:lc04-counter .19s cubic-bezier(.15,.8,.25,1) both;
 }
 #live-sortie .lc-card[data-kind=sortie][data-cut=c04][data-role=pilot] .lc-face canvas{
- object-position:50% 43%;animation:lc04-counter-push 1.73s linear both;--lc04-mirror:1;
+ object-position:50% 43%;animation:lc04-counter-push 1.73s linear both;--lc04-start:1.025;--lc04-end:1.07;
 }
-#live-sortie .lc-card[data-kind=sortie][data-cut=c04][data-role=pilot][data-mirror=true] .lc-face canvas{--lc04-mirror:-1}
+#live-sortie .lc-card[data-kind=sortie][data-cut=c04][data-role=pilot][data-mirror=true] .lc-face canvas{--lc04-start:-1.025;--lc04-end:-1.07}
 #live-sortie .lc-card[data-kind=sortie][data-cut=c04][data-role=pilot] .lc-face::after{
  background:linear-gradient(108deg,#c6e6ff55,transparent 22%,transparent 86%,#a9dcff22);
 }
@@ -55,7 +55,7 @@
 @keyframes lc04-split{from{clip-path:polygon(0 0,0 0,0 100%,0 100%)}to{clip-path:polygon(0 0,100% 0,77% 100%,0 100%)}}
 @keyframes lc04-counter{from{clip-path:polygon(100% 0,100% 0,100% 100%,100% 100%)}to{clip-path:polygon(19% 0,100% 0,100% 100%,0 100%)}}
 @keyframes lc04-push{from{transform:scale(1.015) translateX(-.5%)}to{transform:scale(1.065) translateX(.5%)}}
-@keyframes lc04-counter-push{from{transform:scale(calc(1.025 * var(--lc04-mirror)),1.025) translateX(-1%)}to{transform:scale(calc(1.07 * var(--lc04-mirror)),1.07) translateX(1%)}}
+@keyframes lc04-counter-push{from{transform:scale(var(--lc04-start),1.025) translateX(-1%)}to{transform:scale(var(--lc04-end),1.07) translateX(1%)}}
 @keyframes lc04-caption{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){
  #live-sortie .lc-card[data-cut=c04] .lc-face,#live-sortie .lc-card[data-cut=c04] .lc-face canvas,#live-sortie .lc-card[data-cut=c04] .lc-subtitle{animation:none!important}
