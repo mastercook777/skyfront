@@ -42,7 +42,7 @@ export class LiveComms{
  private assets:Assets|null=null;private current:Playing|null=null;private source:AudioBufferSourceNode|null=null;private gain:GainNode|null=null;private prior=initial();private lastOrdinary=-Infinity;private ordinaryCount=0;private lastHQ=-Infinity;private criticalHQ=false;private criticalHero=false;private resultStart=-1;private resultIds:string[]=[];private fired=new Set<string>();private enabled=true;private volume=.85;private lastFrame='';private closed=false;
  private root=document.createElement('div');private image=document.createElement('canvas');private text=document.createElement('p');private face=document.createElement('div');
  constructor(private game:HTMLElement,private sortie:HTMLElement,private result:HTMLElement,private scope:SceneScope,private duck:(active:boolean)=>void){
-  this.root.className='lc-card';this.root.hidden=true;this.root.setAttribute('aria-hidden','true');this.face.className='lc-face';this.face.append(this.image);this.text.className='lc-subtitle';this.root.append(this.face,this.text);game.append(this.root);
+  this.root.className='lc-card';const query=new URL(location.href).searchParams;this.root.dataset.cut=query.get('commsCut')==='c03'?'c03':'c04';this.root.dataset.mirror=String(query.get('pilotMirror')!=='0');this.root.hidden=true;this.root.setAttribute('aria-hidden','true');this.face.className='lc-face';this.face.append(this.image);this.text.className='lc-subtitle';this.root.append(this.face,this.text);game.append(this.root);
   game.dataset.commsExperiment='loading';void prewarmComms().then(a=>{if(this.closed)return;this.assets=a;game.dataset.commsExperiment='ready';game.dataset.commsVoices=String(a.buffers.size);game.dataset.commsPortraits=String(Object.keys(a.portraits).length);});
   scope.own(()=>this.dispose());scope.onDeparture(()=>this.stop());scope.events(document).addEventListener('visibilitychange',()=>{if(document.hidden)this.stop();});scope.events(window).addEventListener('pagehide',()=>this.stop());
  }
@@ -52,7 +52,7 @@ export class LiveComms{
  private begin(id:string,kind:Playing['kind'],now:number,elapsed=0){
   const cue=this.assets?.cues.get(id),frames=cue&&this.assets?.portraits[cue.role];if(!cue||!frames||elapsed>=cue.encoded_seconds.radio)return false;
   this.stop();this.current={cue,kind,start:now-elapsed,end:now-elapsed+cue.encoded_seconds.radio};
-  this.root.dataset.kind=kind;this.root.dataset.role=cue.role;this.root.dataset.brief=String(id==='op.arrival');this.root.style.removeProperty('left');this.root.style.removeProperty('top');this.root.style.removeProperty('width');this.root.style.removeProperty('max-height');this.root.dataset.urgent=String(kind==='battle'&&cue.priority>=3);this.text.textContent=cue.text;
+  this.root.dataset.kind=kind;this.root.dataset.role=cue.role;this.root.dataset.brief=String(id==='op.arrival');this.face.hidden=kind==='sortie'&&id==='op.arrival'&&this.root.dataset.cut==='c04';this.root.style.removeProperty('left');this.root.style.removeProperty('top');this.root.style.removeProperty('width');this.root.style.removeProperty('max-height');this.root.dataset.urgent=String(kind==='battle'&&cue.priority>=3);this.text.textContent=cue.text;
   const parent=kind==='sortie'?this.sortie:kind==='result'?this.result:this.game;
   if(this.root.parentElement!==parent){if(kind==='result')parent.querySelector('.resultHeader')!.after(this.root);else parent.append(this.root);}
   this.root.hidden=false;this.game.dataset.commsCue=id;
@@ -63,6 +63,7 @@ export class LiveComms{
  private paint(now:number){
   const p=this.current;if(!p)return;if(now>=p.end){this.stop();return;}
   if(p.kind==='battle'&&!this.rail()){this.stop();return;}
+  if(this.face.hidden)return;
   const role=p.cue.role,cel=paintedSpeakingCel(now-p.start,mouthDefaults[role].tempo),key=role+':'+cel;const f=this.assets?.portraits[role]?.[cel];if(!f||key===this.lastFrame)return;
   this.lastFrame=key;this.image.width=f.width;this.image.height=f.height;this.image.getContext('2d')!.drawImage(f,0,0);
  }
