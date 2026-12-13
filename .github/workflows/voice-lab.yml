@@ -1,0 +1,78 @@
+name: Voice Lab - Kokoro CPU audition
+on:
+  push:
+    branches: [voice-lab-kokoro]
+    paths: ['.github/workflows/voice-lab.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audition:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU-only synthesis dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng ffmpeg
+          python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install kokoro==0.9.4 soundfile==0.13.1
+      - name: Generate original auditions and measure
+        env:
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+        run: |
+          mkdir -p audition
+          python - <<'PY'
+          import time, json, pathlib, subprocess
+          import numpy as np
+          import soundfile as sf
+          import torch
+          from kokoro import KPipeline
+          torch.set_num_threads(4)
+          root = pathlib.Path('audition')
+          pipeline = KPipeline(lang_code='a', device='cpu', repo_id='hexgrad/Kokoro-82M')
+          lines = {
+              'launch': "Vanguard, all systems are green. You're cleared for launch. Good luck out there, pilot.",
+              'alert': "Enemy forces are approaching the central outpost. Reinforcements are inbound."
+          }
+          voices = {'A': 'af_sarah', 'B': 'af_heart', 'C': 'af_bella'}
+          report = []
+          for label, voice in voices.items():
+              for cue, line in lines.items():
+                  start = time.monotonic()
+                  chunks = [np.asarray(a, dtype=np.float32) for _, _, a in pipeline(line, voice=voice, speed=1.0) if a is not None]
+                  assert chunks
+                  audio = np.concatenate(chunks)
+                  assert len(audio) > 12000 and np.isfinite(audio).all() and np.max(np.abs(audio)) > .01
+                  stem = f'{label}-{voice}-{cue}'
+                  wav = root / (stem + '.wav')
+                  sf.write(wav, audio, 24000)
+                  for variant, filt in [('clean', 'highpass=f=70,loudnorm=I=-18:TP=-2:LRA=7'), ('radio', 'highpass=f=300,lowpass=f=3400,acompressor=threshold=0.12:ratio=3,loudnorm=I=-18:TP=-2:LRA=7')]:
+                      mp3 = root / (stem + '-' + variant + '.mp3')
+                      subprocess.run(['ffmpeg','-v','error','-y','-i',str(wav),'-af',filt,'-ar','24000','-ac','1','-b:a','64k',str(mp3)],check=True)
+                      assert mp3.stat().st_size > 1000
+                  row = dict(voice=voice,cue=cue,text=line,seconds=round(len(audio)/24000,2),wall_seconds=round(time.monotonic()-start,2))
+                  report.append(row)
+                  print(json.dumps(row),flush=True)
+          (root/'report.json').write_text(json.dumps(report,indent=2))
+          (root/'LICENSE-NOTES.txt').write_text('Kokoro model and library: Apache-2.0. Upstream model card: https://huggingface.co/hexgrad/Kokoro-82M ; library: https://github.com/hexgrad/kokoro . Original Skyfront audition text. Candidate audio only; not approved production assets.')
+          page = ['<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Skyfront Voice Lab</title><style>body{font:16px system-ui;background:#131e29;color:#e8eef5;max-width:720px;margin:24px auto;padding:16px}section{border-top:1px solid #526878;padding:12px 0}audio{display:block;width:100%;margin:8px 0}</style><h1>Skyfront / Operator audition</h1><p>Three fixed Kokoro voices; clean and radio variants. Candidate audio only.</p>']
+          for row in report:
+              label = next(k for k,v in voices.items() if v==row['voice'])
+              stem = f"{label}-{row['voice']}-{row['cue']}"
+              page.append(f"<section><h2>{label} / {row['voice']} / {row['cue']}</h2><p>{row['text']}</p>")
+              for variant in ['clean','radio']:
+                  page.append(f'<label>{variant}<audio controls preload="none" src="{stem}-{variant}.mp3"></audio></label>')
+              page.append('</section>')
+          (root/'index.html').write_text(''.join(page))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skyfront-operator-audition
+          path: audition/
+          retention-days: 3
+          if-no-files-found: error
