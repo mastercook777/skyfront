@@ -27,3 +27,6 @@ Producer reports Operator's unsuitable upward inflections and Pilot sounding you
 
 ## P01-R2 — preferred takes
 Producer accepts R1 Operator except the trailing victory callsign; rejects R1 Pilot as less natural than P01. Keep nine Operator cues from R1, restore all three P01 Pilot cues byte-for-byte, generate only 'Mission complete. We did it!' (2.136s encoded). Run 49108789271 passed 26 MP3 decode/duration checks, 12 exact source comparisons and 204 catalog hashes. R1 capture fallback now retained by producer's general acceptance. No further blind voice tuning; review portraits and actual scenes next. No runtime bindings.
+
+## P01-R3 — complete briefing
+Producer accepts R2 Pilot and revised Operator victory; requests longer briefing. Restore exact P01 'Secure the outposts. Push toward enemy HQ.' (3.024s, cap 3.4s), preserve other twelve R2 cues byte-for-byte. Selection run 49111556500 verified 26 source files, duration metadata and 230 catalog hashes. No synthesis. R3 is the intended final review set, not yet bound to live game. Dialogue Studio's existing P01 selection and animation work untouched.
