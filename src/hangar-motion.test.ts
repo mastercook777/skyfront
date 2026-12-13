@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {transitProfile,transitSample,trolleyYaw,hubTilt} from './hangar-motion';
+import {transitProfile,transitSample,trolleyYaw,hubTilt,continuousHubTilt} from './hangar-motion';
 describe('hangar ground traffic',()=>{
  it('starts and stops at zero speed with monotone integrated distance',()=>{
   expect(transitProfile(0)).toEqual({progress:0,velocity:0});
@@ -27,3 +27,27 @@ describe('hangar ground traffic',()=>{
 describe('P27 relative device tilt',()=>{it('calibrates, dead zone, clamps and maps rotated UI',()=>{
  expect(hubTilt(25,7,25,7,0,false)).toEqual({x:0,y:0});expect(hubTilt(25.5,7.5,25,7,0,false)).toEqual({x:0,y:0});expect(hubTilt(80,60,0,0,0,false)).toEqual({x:5,y:3});expect(hubTilt(20,0,0,0,0,true).x).toBeGreaterThan(4);expect(hubTilt(0,20,0,0,0,true).y).toBe(-3);
 });});
+describe('P31 continuous orientation and saturation',()=>{
+ it('holds the limit across beta wrap and returns only with actual reverse motion',()=>{
+  const t=continuousHubTilt();expect(t.sample(150,0,0,false)).toEqual({x:0,y:0});
+  for(const b of [165,175,179,-179,-165,-150])expect(t.sample(b,0,0,false).y).toBeGreaterThan(0);
+  expect(t.sample(-140,0,0,false).y).toBe(3);
+  expect(t.sample(-170,0,0,false).y).toBe(3);
+  expect(t.sample(155,0,0,false).y).toBeCloseTo(.684);
+  expect(t.sample(150,0,0,false)).toEqual({x:0,y:0});
+ });
+ it('tracks a gamma branch crossing without a sign flip',()=>{
+  const t=continuousHubTilt();t.sample(20,60,0,false);
+  for(const [b,g] of [[20,75],[20,89],[160,-89],[160,-70],[160,-50]])expect(t.sample(b,g,0,false).x).toBeGreaterThan(0);
+  expect(t.sample(160,-40,0,false).x).toBe(5);
+  expect(t.sample(160,-89,0,false).x).toBe(5);
+  expect(t.sample(20,65,0,false).x).toBeCloseTo(.912);
+  expect(t.sample(20,60,0,false)).toEqual({x:0,y:0});
+ });
+ it('holds the current pose when the screen axes change, with explicit reset only',()=>{
+  const t=continuousHubTilt();t.sample(10,0,0,false);const p=t.sample(35,25,0,false);
+  expect(p).toEqual({x:5,y:3});expect(t.sample(35,25,90,false)).toEqual(p);
+  expect(t.sample(35,25,0,true)).toEqual(p);
+  t.reset();expect(t.sample(35,25,0,true)).toEqual({x:0,y:0});
+ });
+});

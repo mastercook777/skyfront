@@ -286,3 +286,24 @@ test('P29 independent optical pose, fixed console and bounded bay observation',a
  await toggle.click();await expect(toggle).toHaveAttribute('aria-pressed','false');await expect.poll(async()=>await stage.getAttribute('data-optical-tilt')).toBe('0.0000,0.0000');
  await page.emulateMedia({reducedMotion:'reduce'});await expect(toggle).toBeHidden();
 });
+
+test('P31 large tilt stays at its limit across sensor branch and viewport resize',async({page},info)=>{
+ test.skip(info.project.name!=='mobile','touch only');
+ await page.addInitScript(()=>{Object.defineProperty(DeviceOrientationEvent,'requestPermission',{configurable:true,value:async()=> 'granted'});});
+ await page.goto('/hangar.html');const hub=page.locator('#hangar'),toggle=page.locator('#hub-tilt');
+ await expect(hub).toHaveAttribute('data-ready','true');await expect(toggle).toBeVisible();await toggle.click();
+ const send=(beta:number,gamma:number)=>page.evaluate(([beta,gamma])=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta,gamma})),[beta,gamma]);
+ const magnitude=()=>hub.evaluate(e=>{const s=(e as HTMLElement).style;return Math.hypot(parseFloat(s.getPropertyValue('--hub-tilt-x')),parseFloat(s.getPropertyValue('--hub-tilt-y')));});
+ await send(20,60);await send(20,89);await expect.poll(magnitude).toBeGreaterThan(2.7);
+ const before=await hub.evaluate(e=>{const s=(e as HTMLElement).style;return [parseFloat(s.getPropertyValue('--hub-tilt-x')),parseFloat(s.getPropertyValue('--hub-tilt-y'))];});
+ await send(160,-89);await send(160,-65);
+ const size=page.viewportSize()!;await page.setViewportSize({width:size.width,height:size.height-8});
+ await send(160,-60);await expect.poll(magnitude).toBeGreaterThan(2.7);
+ const after=await hub.evaluate(e=>{const s=(e as HTMLElement).style;return [parseFloat(s.getPropertyValue('--hub-tilt-x')),parseFloat(s.getPropertyValue('--hub-tilt-y'))];});
+ expect(before[0]*after[0]+before[1]*after[1]).toBeGreaterThan(0);
+ await send(20,60);await expect.poll(magnitude).toBeLessThan(.05);
+ await toggle.click();
+ const skin=await page.evaluate(async()=>await(await fetch('./hub/p10-sortie.svg')).text());
+ expect(skin).not.toContain('fill="#0b1420"');expect(skin).toContain('stroke="url(#rim)"');
+ await page.screenshot({path:'test-results/hub-p31-action-'+info.project.name+'.png'});
+});

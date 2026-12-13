@@ -76,7 +76,7 @@ async function build(){
  const samplePoint=new T.Vector3(),chestPoint=new T.Vector3(),otherTip=new T.Vector3();
  app.dataset.pitch=String(BAY_PITCH);
  function draw(){drawInterface(elapsed);if(app.dataset.glass!=='dark')renderer.render(bay.scene,camera);app.dataset.frameCount=String(++frame);}
- function resize(){const s=layout();tilt.reset();refreshFrames();if(s.width<1||s.height<1)return;camera=bayCamera(s.width/s.height);
+ function resize(){const s=layout();refreshFrames();if(s.width<1||s.height<1)return;camera=bayCamera(s.width/s.height);
   // Actual antenna loft tip, not a screen offset from the face. Pick the
   // viewer-left antenna after camera projection so portrait/cover keep it left.
   bay.mech.root.updateMatrixWorld(true);

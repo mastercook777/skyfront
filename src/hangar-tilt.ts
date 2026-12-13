@@ -1,8 +1,8 @@
-import {hubTilt} from './hangar-motion';
+import {continuousHubTilt} from './hangar-motion';
 type PermissionOrientation=typeof DeviceOrientationEvent & {requestPermission?:()=>Promise<'granted'|'denied'>};
 export function installHubTilt(root:HTMLElement,button:HTMLButtonElement,reduce:MediaQueryList,touch:boolean){
- let lastDraw=0;
- let enabled=false,allowed=false,pending=false,base:[number,number]|null=null,target={x:0,y:0},current={x:0,y:0};
+ let lastDraw=0;const tracker=continuousHubTilt();
+ let enabled=false,allowed=false,pending=false,target={x:0,y:0},current={x:0,y:0};
  const sensor=typeof DeviceOrientationEvent==='undefined'?null:DeviceOrientationEvent as PermissionOrientation;
  const eligible=()=>touch&&!!sensor&&window.isSecureContext&&!reduce.matches;
  const paint=(x:number,y:number)=>{
@@ -10,12 +10,12 @@ export function installHubTilt(root:HTMLElement,button:HTMLButtonElement,reduce:
   root.style.setProperty('--hub-bay-x',(-x*.60).toFixed(2)+'px');root.style.setProperty('--hub-bay-y',(-y*.70).toFixed(2)+'px');
   root.style.setProperty('--hub-ui-yaw',(x*1.6).toFixed(2)+'deg');root.style.setProperty('--hub-ui-pitch',(-y*1.75).toFixed(2)+'deg');
  };
- const reset=()=>{lastDraw=0;base=null;target={x:0,y:0};current={x:0,y:0};paint(0,0);};
+ const reset=()=>{lastDraw=0;tracker.reset();target={x:0,y:0};current={x:0,y:0};paint(0,0);};
  const receive=(e:DeviceOrientationEvent)=>{
   if(!enabled||document.hidden||reduce.matches||e.beta===null||e.gamma===null||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
-  if(!base)base=[e.beta,e.gamma];const legacy=(window as Window & {orientation?:number}).orientation;
+  const legacy=(window as Window & {orientation?:number}).orientation;
   const angle=screen.orientation?.angle??(typeof legacy==='number'?legacy:0);
-  target=hubTilt(e.beta,e.gamma,...base,angle,root.dataset.rotation==='clockwise');root.dataset.tilt='live';
+  target=tracker.sample(e.beta,e.gamma,angle,root.dataset.rotation==='clockwise');root.dataset.tilt='live';
  };
  const off=()=>{enabled=false;window.removeEventListener('deviceorientation',receive);reset();button.setAttribute('aria-pressed','false');button.title='Enable motion parallax';root.dataset.tilt='off';};
  const sync=()=>{button.hidden=!eligible();if(!eligible())off();};

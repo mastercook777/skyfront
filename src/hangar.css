@@ -436,3 +436,7 @@
 /* P29: the observation deck is a fixed viewport, not a scroll container.
    Focus/scrollIntoView on transformed controls must not pan physical art. */
 html,body,#hangar{overflow:clip;overscroll-behavior:none}
+
+/* P31: optical action rim, not a thick opaque armor backing. */
+#hangar[data-room=painted-p10] .hangar-foot{filter:drop-shadow(0 0 3px #f8b76770) drop-shadow(0 0 8px #e9a94b30)}
+#hangar[data-room=painted-p10][data-view=simulator] .hangar-foot{filter:drop-shadow(0 0 3px #71dcff70) drop-shadow(0 0 8px #71dcff30)}

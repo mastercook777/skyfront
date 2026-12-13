@@ -1,4 +1,4 @@
-# Carrier Command Hub — P30 optical motion polish
+# Carrier Command Hub — P31 bounded motion and optical CTA
 Producer rejected P18 map composition as visually unchanged; accepted the left antenna ID. On 2026-12-12 producer approved the screenshot-derived concept: large player-facing horizontal relief, coherent near edge, physical projector and visible widening light fan. Rebuild optics from that composition, not incremental P18 placement. Keep persistent bridge, P10 C room/P5 bay, 45° Vanguard, inward menu/Operator, calibrated displays, P14 crew/cart, P16 content, P17 lighting and P18 antenna ID. Keep ?room=p9 and ?bay=p3 fallbacks. No gameplay, opening or title changes.
 
 ## Visual and engineering contract
@@ -35,3 +35,6 @@ P29 viewport guard: P28 mobile test observed 16px horizontal scroll after transf
 
 ## P30
 Producer accepts P29 direction and hologram amplitude; asks smoother projection and stronger peripheral UI. Preserve ±4°/2.5° optical bounds, use .05° instead of .5° steps and 30Hz pose-change pass (15Hz settled); separate optical/tilt RAF from 24/30Hz bay/character rendering, time-normalize existing smoothing and snap subpixel settling. Nav/comms yaw ±8°, pitch ±5.25°, translation ≤3.25px/1.8px, retain fixed footer/cabin/lens and unchanged bay motion/art. P29 Pages/review/mirror passed. P30 physical phone fluidity and visual review pending.
+
+## P31
+Producer accepts P30 motion; reports large-angle rebound and requests luminous CTA edge without black armor backing. Preserve P30 response envelope/cadence and bay/UI/optical layering. Track continuous nearest equivalent Euler branch (including beta wrap/gamma branch), accumulate screen displacement without wrapping baseline, saturate existing response; hold displacement during screen axis changes. Ordinary viewport resize no longer resets calibration. Explicit off/visibility reset remains. Retain action silhouette and inset copy; remove opaque black outer fill, thin amber luminous rim and subtle glow (blue training). Regression tests cover branch crossing, reverse motion and resize; physical iPhone retest required.

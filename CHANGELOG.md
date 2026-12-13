@@ -1,3 +1,6 @@
+## v0.5.137 — P31 stable saturated motion and luminous CTA
+- Track continuous sensor orientation across Euler boundaries, keep display motion saturated instead of wrapping, preserve calibration through ordinary resize; retain approved optical/UI motion bounds. Replace opaque action backing with thin luminous edge and preserve asymmetric silhouette.
+
 ## v0.5.136 — BS03 carrier warning (2026-12-13)
 - Replace toy-like BS02 warning with original sustained industrial horn, single continuous rotor phase and stereo metallic-room reflections. Precompute alarm before scheduling; preserve visual timing and exact R2 BGM.
 
