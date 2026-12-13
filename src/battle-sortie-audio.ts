@@ -6,7 +6,7 @@ export type WarningVariant=typeof WARNING_VARIANTS[number];
 export const APPROVED_WARNING:WarningVariant='b';
 export const warningDurationValid=(d:number)=>Math.abs(d-BATTLE_GO)<.03;
 export class BattlePreviewAudio{
- constructor(private readonly duration=BATTLE_END){}
+ constructor(private readonly duration=BATTLE_END,private readonly go=BATTLE_GO){}
  private ctx:AudioContext|null=null;private disposed=false;
  private track:AudioBuffer|null=null;
  private alarm:AudioBuffer|null=null;
@@ -28,10 +28,10 @@ export class BattlePreviewAudio{
  private source(b:AudioBuffer,at:number,offset:number,music=false,loop=false){const c=this.context(),n=c.createBufferSource();n.buffer=b;n.loop=loop;n.connect((music?this.musicGain:this.warningGain)??c.destination);n.start(at,offset);this.nodes.push(n);}
  playAt(time:number,loopMusic=false,fadeIn=0){
   this.stop();const c=this.context();for(const [g,level] of [[this.warningGain,this.warningLevel],[this.musicGain,this.musicLevel]] as const)if(g){g.gain.cancelScheduledValues(c.currentTime);g.gain.setValueAtTime(fadeIn>0?0:level,c.currentTime);if(fadeIn>0)g.gain.linearRampToValueAtTime(level,c.currentTime+fadeIn);}const offset=Math.max(0,Math.min(this.duration,time));this.position=offset;this.startTime=c.currentTime;this.active=true;
-  if(offset<BATTLE_GO){
+  if(offset<this.go){
    if(this.alarm)this.source(this.alarm,this.startTime,offset);
   }
-  if(this.track&&Math.max(0,offset-BATTLE_GO)<this.track.duration)this.source(this.track,this.startTime+Math.max(0,BATTLE_GO-offset),Math.max(0,offset-BATTLE_GO),true,loopMusic);
+  if(this.track&&Math.max(0,offset-this.go)<this.track.duration)this.source(this.track,this.startTime+Math.max(0,this.go-offset),Math.max(0,offset-this.go),true,loopMusic);
  }
  get time(){return Math.min(this.duration,this.position+(this.active&&this.ctx?Math.max(0,this.ctx.currentTime-this.startTime):0));}
  dispose(){this.disposed=true;this.stop();this.warningGain?.disconnect();this.musicGain?.disconnect();this.warningGain=null;this.musicGain=null;this.track=null;this.alarm=null;this.ctx=null;}
