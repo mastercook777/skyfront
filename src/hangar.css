@@ -448,3 +448,12 @@ html,body,#hangar{overflow:clip;overscroll-behavior:none}
 
 /* Recovery only: never cover the action rail or alter the locked healthy scene. */
 #hub-recovery[hidden]{display:none!important}#hub-recovery{position:absolute;z-index:7;left:33%;right:29%;top:38%;display:grid;gap:6px;padding:10px;text-align:center;background:#132737ef;border:1px solid #9bbccd;color:#e4edf5;font:700 clamp(10px,2cqh,15px) Arial,sans-serif}#hub-recovery a,#hub-recovery button{display:block;padding:7px;border:1px solid #9bbccd;background:#294659;color:#f2f6fa;font:inherit;text-decoration:none;cursor:pointer}#hub-recovery a{border-color:#f4c787;color:#ffe4ae;background:#41382b}
+
+/* Hub music: compact C-Lite companion to the existing system control. */
+#hub-music{display:grid;place-items:center;width:clamp(26px,4.8cqh,34px);height:clamp(26px,4.8cqh,34px);padding:3px;flex:none;border:1px solid #718b9d;background:#122735;color:#a9cbd9;cursor:pointer}
+#hub-music svg{width:100%;height:100%;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#hub-music .music-waves{display:none}#hub-music .music-off{display:block}
+#hub-music[data-state=playing]{color:#b9f3ff;border-color:#95e4f7;background:#21465a}
+#hub-music[data-state=playing] .music-waves{display:block}#hub-music[data-state=playing] .music-off{display:none}
+#hub-music:focus-visible{outline:2px solid #fff;outline-offset:1px}
+@container (max-width:560px){#hangar .system #hub-system{display:none}}

@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 const ref=process.env.GITHUB_SHA;if(!/^[a-f0-9]{40}$/.test(ref??''))throw Error('Missing source SHA');
 const origin='https://mastercook777.github.io',root=origin+'/skyfront/';
 const bases=['https://cdn.jsdmirror.cn','https://cdn.jsdmirror.com'].map(host=>host+'/cnb/heimdall-assistant/skyfront@assets-'+ref);
-const samples=['version.json','op/sortie/fortress-bow.webp','op/title/pilot-motion-p3.10.json','op/audio/beyond-the-skyfront-take1.mp3','hub/bridge-foreground-p10.webp','hub/projector-p19.webp'];
+const samples=['version.json','op/sortie/fortress-bow.webp','op/title/pilot-motion-p3.10.json','op/audio/beyond-the-skyfront-take1.mp3','hub/bridge-foreground-p10.webp','hub/projector-p19.webp','hub/audio/ready-room-take2.mp3'];
 const failed=new Set(samples.slice(1));
 failed.add('hub/service-bay-p5.webp');
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg','.png':'image/png','.jpg':'image/jpeg'};
@@ -57,6 +57,9 @@ for(const engine of [chromium,webkit]){
   await expectAttr(app,'#hangar','data-room','painted-p10');await expectAttr(app,'#hangar','data-plate','painted-p5');
   await app.locator('#hub-projector[data-registration]:not([data-registration$="-fallback"])').waitFor({state:'attached',timeout:35000});
   for(const p of ['hub/bridge-foreground-p10.webp','hub/service-bay-p5.webp','hub/projector-p19.webp'])if(!hits.has(p))throw Error('Missing Hub CDN recovery: '+p);
+  await app.locator('#mission').click();
+  await expectAttr(app,'#hangar','data-hub-music','playing',45000);
+  if(!hits.has('hub/audio/ready-room-take2.mp3'))throw Error('Missing real Hub music CDN recovery');
   await app.locator('#sortie').click();await app.waitForURL('**/game.html**');
   await expectAttr(app,'#game','data-session','match',30000);
   await app.locator('#deckDialog').waitFor({state:'hidden',timeout:30000});

@@ -82,6 +82,11 @@ jobs:
                 hangarasset="$(printf '%s' "$hangar" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
                 if [ -z "$hangarasset" ] || ! curl -fsSL --max-time 15 "${base}${hangarasset#./}" -o /dev/null || ! printf '%s' "$hangar" | grep -q 'href="./game.html?prepare=1"'; then sleep 3; continue; fi
                 for image in service-bay-p3.webp service-bay-p5.webp bridge-foreground-p10.webp p10-normal.svg p10-active.svg p10-sortie.svg p10-operator.svg p10-brief.svg; do curl -fsSL --max-time 15 "${base}hub/$image" -o /dev/null; done
+                curl -fsSL --max-time 30 -H 'Cache-Control: no-cache' "${base}hub/audio/ready-room-take2.mp3?_=$nonce" -o /tmp/skyfront-ready-room.mp3
+                cmp "public/hub/audio/ready-room-take2.mp3" /tmp/skyfront-ready-room.mp3
+                echo "0ebdbcf48c047e57751da08a4362cbf82d579fd8cf63e03d271c48a5a72e7c31  /tmp/skyfront-ready-room.mp3" | sha256sum -c -
+                printf '%s' "$hangar" | grep -q 'id="hub-music"'
+                echo "SKYFRONT_HUB_MUSIC_ONLINE_VERIFIED"
                 if ! printf '%s' "$hangar" | grep -q 'id="cabin-frame"' || printf '%s' "$hangar" | grep -q 'bridge-interior-p5.webp'; then sleep 3; continue; fi
                 battle="$(curl -fsSL --max-time 12 "${base}battle-sortie.html?_=$nonce" || true)"
                 battleasset="$(printf '%s' "$battle" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"

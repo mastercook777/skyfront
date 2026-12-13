@@ -1,4 +1,5 @@
 // Runtime assets only. Foreign bytes must match the primary build's SHA-256.
+import {HUB_MUSIC_PATH,HUB_MUSIC_BYTES,HUB_MUSIC_SHA256} from './hub-music-loop';
 declare const __SKYFRONT_ASSET_HASHES__:Record<string,string>;
 const primaryOrigin=()=>new URL(import.meta.env.BASE_URL,location.href);
 const mirrorRef=import.meta.env.VITE_SKYFRONT_MIRROR_REF as string|undefined;
@@ -74,7 +75,7 @@ function warmKey(url:string){
  const asset=new URL(url,location.href),base=primaryOrigin();
  if(asset.origin!==base.origin||!asset.pathname.startsWith(base.pathname))return null;
  const path=asset.pathname.slice(base.pathname.length);
- if(!(HUB_WARM_PATHS as readonly string[]).includes(path))return null;
+ if(!(HUB_WARM_PATHS as readonly string[]).includes(path)&&path!==HUB_MUSIC_PATH)return null;
  const hash=__SKYFRONT_ASSET_HASHES__[path];if(!hash)return null;
  const key=new URL(asset.href);key.search='';key.hash='';key.searchParams.set('skyfront-sha256',hash);
  return {key:key.href,hash,path:asset.pathname};
@@ -116,6 +117,8 @@ export function prewarmHub(progress:(done:number,total:number)=>void=()=>{}){
     progress(++done,total);
    }catch{/* next scene can still recover normally */}
   }
+  // Music follows the four critical images; it cannot delay entry or their progress.
+  void fetchHubMusic().catch(()=>{});
  })();return warming;
 }
 export async function decodeAssetImage(image:HTMLImageElement):Promise<void>{
@@ -142,4 +145,18 @@ export async function fetchOpeningAudio(url:string):Promise<Blob>{
  const primary=getBlob(url,22000,false,undefined,controller.signal).catch(()=>getBlob(url,20000,true,route.hash,controller.signal));
  const mirror=new Promise<Blob>((resolve,reject)=>{timer=setTimeout(()=>mirrorBlob(route,20000,controller.signal).then(resolve,reject),2500);});
  try{return await firstAsset([primary,mirror]);}finally{if(timer!==undefined)clearTimeout(timer);controller.abort();}
+}
+
+// Optional, hash-verified Hub music, shared by prewarm and the Hub loader.
+let hubMusicLoad:Promise<Blob>|null=null;
+export function fetchHubMusic():Promise<Blob>{
+ if(hubMusicLoad)return hubMusicLoad;
+ const url=new URL(HUB_MUSIC_PATH,primaryOrigin()).href;
+ const valid=async(b:Blob)=>b.size===HUB_MUSIC_BYTES&&(!globalThis.crypto?.subtle||await verified(b,HUB_MUSIC_SHA256));
+ hubMusicLoad=(async()=>{
+  const cached=await readWarmAsset(url);if(cached&&await valid(cached))return cached;
+  let blob=await fetchOpeningAudio(url);
+  if(!await valid(blob)){blob=await retryAsset(url,20000);if(!await valid(blob))throw Error('Hub music integrity mismatch');}
+  void storeWarmAsset(url,blob);return blob;
+ })().finally(()=>{hubMusicLoad=null;});return hubMusicLoad;
 }

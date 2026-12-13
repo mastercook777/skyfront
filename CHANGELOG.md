@@ -1,3 +1,6 @@
+## v0.5.154 — Ready Room Take 2 / persistent Hub music
+- Producer-selected original MP3, one shared Hub music source, sample-continuous loop candidate, unobtrusive mute, gesture retry, background pause and sortie fade. Verified optional prewarm/CDN fallback; preserve approved visuals, OP and battle music.
+
 ## v0.5.153 — N6/B3 Hub prewarm and canonical unit art
 - Prewarm verified cabin/bay/projector/Operator resources during production OP/Title and reuse across navigation; preserve slow-network recovery. Share approved individual unit illustrations across Hub and battle; remove unused prototype unit/page atlases, retain utility icons.
 

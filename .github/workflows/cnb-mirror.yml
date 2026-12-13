@@ -64,7 +64,7 @@ jobs:
         run: |
           set -euo pipefail
           base="https://cnb.cool/heimdall-assistant/skyfront/-/git/raw/assets-$GITHUB_SHA"
-          for path in version.json op/sortie/fortress-bow.webp op/title/pilot-motion-p3.10.json op/audio/beyond-the-skyfront-take1.mp3; do
+          for path in version.json op/sortie/fortress-bow.webp op/title/pilot-motion-p3.10.json op/audio/beyond-the-skyfront-take1.mp3 hub/audio/ready-room-take2.mp3; do
             curl -fsSL --retry 3 --retry-all-errors --max-time 30 -H 'Origin: https://mastercook777.github.io' -D /tmp/cnb-headers "$base/$path" -o /tmp/cnb-asset
             cmp "dist/$path" /tmp/cnb-asset
             echo "CNB byte verification: $path"

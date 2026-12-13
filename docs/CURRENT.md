@@ -1,4 +1,4 @@
-# Current handoff — v0.5.153
+# Current handoff — v0.5.154
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Battle Sortie — Live Battle Entry L4
@@ -13,7 +13,8 @@ Friend reports stuck Hub on v0.5.150. v0.5.151 mirror verified both JSD hosts in
 ### N4 JSD production integration
 N3 immutable JSD .cn/.com passed 16/16 live SHA-256/CORS browser checks (run 48995097199); native CNB Raw/API blocked, legacy JSD path 404. v0.5.121 enables verified JSD fallback in Pages, exact build hash, staggered alternate, projector recovery and live blocked-primary OP/audio/Hub/deck + corruption/static escape tests. Zero cost, Pages independent, no art/gameplay changes. v0.5.121 Pages verified, 388 unit passes/3 historical failures; Chromium live OP image/manifest/audio, corruption recovery and Hub room/plate passed before obsolete P21 projector assertion timed out (run 48995769831). v0.5.122 integrates projector recovery on P22 without visual changes, checks non-fallback registration. New CI and mainland physical device acceptance pending. Initial HTML/JS/CSS still GitHub-dependent. See modules/network.md.
 
-## Command Hub — P33 LOCK / B2 Army Loadout
+## Command Hub — Ready Room Take 2 / P33 LOCK / B2 Army Loadout
+Producer selects Ready Room R3 Take 2 after in-game listening; Take 1 remains rejected for foregrounded melody. Exact supplied 5,080,659-byte master, source SHA-256 verified in intake CI; 213.93s, stereo 48kHz. One shared source across all Hub modes and Loadout; optional prewarm, verified primary/CDN, persistent mute, gesture fallback and exit fade. Spectral loop candidate 34.75–208.35s with 1.5s in-memory splice; physical listening remains required. Do not change OP, battle soundtrack, approved P33 design or alarm. See modules/hangar.md.
 Producer confirms Operation = Army loadout; Hangar = future frame/Hero loadout; Simulator = training. B1 function worked but visual/entry rejected. B2 contextual cold-blue LOADOUT above SORTIE only in Operation, enlarged C-Lite terminal with unit intelligence, custom preset/rival options, confirm/cancel transaction and direct sortie. Restore normal mission brief; preserve P33 closed scene, Hangar and Simulator; no placeholder hero controls. B1 build/Pages and live entry passed; Hub review cancelled, mirror/Vanguard review failed. B2 producer accepts layout/interaction except wrong portraits; B3 shared approved individual C-Lite art and delete superseded standalone unit/page atlases. CI and visual review pending. See modules/hangar.md.
 
 ## Opening — active production

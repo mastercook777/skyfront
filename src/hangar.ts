@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {bounded,decodeAssetImage} from './asset-network';
+import {installHubMusic} from './hub-music';
 import './hud-clite.css';
 import './hangar.css';
 import {bayCamera,buildBay,BAY_PITCH} from './hangar-stage';
@@ -45,6 +46,7 @@ function show(next:HubMode){
 }
 $('mission').onclick=()=>show('operation');$('unit').onclick=()=>show('hangar');$('training').onclick=()=>show('simulator');
 show('hangar');
+installHubMusic(app,$('hub-music') as HTMLButtonElement);
 const displayCanvas=$('hub-displays') as HTMLCanvasElement,displays=new HubDisplays(displayCanvas,$('hub-glass') as HTMLCanvasElement);
 const operatorCanvas=$('operator-live') as HTMLCanvasElement;
 const operatorArt=$('operator-art') as HTMLImageElement;
