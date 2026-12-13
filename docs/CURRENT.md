@@ -1,5 +1,8 @@
-# Current handoff — v0.5.172
+# Current handoff — v0.5.173
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## D04 — complete painted lower-face cels
+Producer requests newly generated complete lip and sublabial-shadow artwork, not D03 row extension. New 276×82 atlas (three 92×82 crops from a generated 2172×724 sheet), art/op/candidates/operator-mouth-d04.webp; full source sheet retained in chat. Exact P3.10 neutral, D02 cadence, Pilot and production scenes unchanged. Rigid registration and localized skin seam matching only; taper lower-right edge and protect non-skin perimeter. Enlarged detail includes the shadow. Studio only; visual acceptance pending.
 
 ## D03 — lower-lip matte refinement
 Producer approves D02 shapes and prefers static jaw over unnatural movement. Preserve exact D02 atlas and P3.10 neutral, registration, cadence and Pilot. Move lower feather into six extra pixels of existing edge skin; preserve lower lip opacity; no facial warp or invented shadow. Studio only. Add matte regression; physical visual acceptance pending.
