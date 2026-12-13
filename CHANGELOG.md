@@ -1,3 +1,6 @@
+## v0.5.143 — BS07 approved factory warning (2026-12-13)
+- Set B as the approved default; retain A for explicit Studio review. Preserve warning audio, continuous visuals and music timing.
+
 ## v0.5.142 — P33 optical glass CTA
 - Restore a distinct primary action material using approved concept B: bright rail core, refractive shoulders, angled glass facets and restrained local bloom. Matched warm/cool skins; preserve contour, copy, layout and motion.
 

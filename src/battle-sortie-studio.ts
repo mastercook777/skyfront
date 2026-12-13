@@ -1,5 +1,5 @@
 import {bounded,decodeAssetImage,fetchOpeningAudio} from './asset-network';
-import {BattlePreviewAudio,WARNING_VARIANTS,warningDurationValid,type WarningVariant} from './battle-sortie-audio';
+import {BattlePreviewAudio,WARNING_VARIANTS,APPROVED_WARNING,warningDurationValid,type WarningVariant} from './battle-sortie-audio';
 import {renderHubExit,renderLaunchVeil} from './battle-sortie-optics';
 import {readTrack,writeTrack} from './op-local-audio';
 import {renderGuide,renderThrottle} from './sortie-clearance';
@@ -11,7 +11,7 @@ const stage=$('stage'),paint=$<HTMLCanvasElement>('launch'),ctx=paint.getContext
 const air=$<HTMLCanvasElement>('airlift'),back=$<HTMLCanvasElement>('flight-back'),veil=$<HTMLCanvasElement>('animatic-veil'),plate=$<HTMLImageElement>('animatic-plate');
 const seek=$<HTMLInputElement>('seek'),play=$<HTMLButtonElement>('play'),replay=$<HTMLButtonElement>('replay'),file=$<HTMLInputElement>('file'),clear=$<HTMLButtonElement>('clear');
 const warning=$<HTMLSelectElement>('warning-choice'),warningStatus=$('warning-status');
-const warningBuffers=new Map<WarningVariant,AudioBuffer>();let warningReady=false,selectedWarning:WarningVariant='a';
+const warningBuffers=new Map<WarningVariant,AudioBuffer>();let warningReady=false,selectedWarning:WarningVariant=APPROVED_WARNING;
 const status=$('status'),audioState=$('audio-state'),clock=$('clock'),label=$('cue-label'),shotname=$('shotname');
 const compact=matchMedia('(pointer: coarse)').matches;
 const base=import.meta.env.BASE_URL;
@@ -48,7 +48,7 @@ function show(time:number){
  shotname.textContent=shot.name;label.textContent=id==='menu'?'':id==='standby'?'VANGUARD / STANDBY':id==='entry'?'COMBAT ENTRY / PREVIEW':shot.name;
  label.hidden=id==='menu';label.dataset.go=String(time>=BATTLE_GO);clock.textContent=time.toFixed(2)+' / '+BATTLE_END.toFixed(2);seek.value=String(time);cues.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
 }
-function controls(){play.disabled=!ready||loading||!warningReady;replay.disabled=!ready||loading||!warningReady;warning.disabled=!warningReady||loading||warningBuffers.size<2;cues.forEach(b=>b.disabled=!ready);clear.hidden=!loaded;}
+function controls(){play.disabled=!ready||loading||!warningReady;replay.disabled=!ready||loading||!warningReady;warning.disabled=!warningReady||loading||warningBuffers.size===0;cues.forEach(b=>b.disabled=!ready);clear.hidden=!loaded;}
 function halt(){epoch++;if(raf)cancelAnimationFrame(raf);raf=0;playing=false;starting=false;startedMusic=false;audioClock=false;audio.stop();stage.dataset.alarm='false';play.textContent='▶ PLAY';stage.dataset.music=loaded?'ready':'silent';}
 function jump(value:number){halt();t=Math.max(0,Math.min(BATTLE_END,value));if(ready)show(t);}
 function tick(){raf=0;if(!playing)return;
@@ -62,12 +62,12 @@ async function start(){if(!ready||loading||!warningReady||playing||starting)retu
  if(ticket!==epoch)return;starting=false;playing=true;anchor=performance.now()-t*1000;
  play.textContent='Ⅱ PAUSE';raf=requestAnimationFrame(tick);
 }
-function chooseWarning(choice:WarningVariant){if(!warningBuffers.has(choice))return;selectedWarning=choice;warning.value=choice;audio.setAlarm(warningBuffers.get(choice)!);warningStatus.textContent=choice==='a'?'A · Kinoton / Red Alert Klaxon #3':'B · qubodup / Factory Warning Buzzer';jump(0);}
+function chooseWarning(choice:WarningVariant){if(!warningBuffers.has(choice))return;selectedWarning=choice;warning.value=choice;audio.setAlarm(warningBuffers.get(choice)!);warningStatus.textContent=choice==='a'?'A · Kinoton / Red Alert Klaxon #3':'B · qubodup / Factory Warning Buzzer · APPROVED';jump(0);}
 warning.onchange=()=>chooseWarning(warning.value as WarningVariant);
 async function prepareWarnings(){
  await Promise.all(WARNING_VARIANTS.map(async id=>{try{const blob=await fetchOpeningAudio(base+'op/audio/sortie-alert-'+id+'-bs05.wav');const decoded=await bounded(audio.decode(blob,warningDurationValid),15000);warningBuffers.set(id,decoded);}catch{const option=warning.querySelector('option[value="'+id+'"]') as HTMLOptionElement|null;if(option)option.disabled=true;}}));
  warningReady=true;
- if(warningBuffers.has('a'))chooseWarning('a');else if(warningBuffers.has('b'))chooseWarning('b');else warningStatus.textContent='Warning assets unavailable · no synthetic fallback';
+ if(warningBuffers.has(APPROVED_WARNING))chooseWarning(APPROVED_WARNING);else {warning.value=APPROVED_WARNING;warningStatus.textContent='Approved B unavailable · no automatic substitution';}
  controls();
 }
 play.onclick=()=>{if(playing||starting)halt();else void start();};

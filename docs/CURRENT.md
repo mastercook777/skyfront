@@ -1,8 +1,8 @@
-# Current handoff — v0.5.142
+# Current handoff — v0.5.143
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
-## Battle Sortie — BS06
-Producer accepts BS05 warning duration, rejects beat-synchronized picture pauses. Separate continuous lighting progress (.76–3.01s) and camera push (.20s through green clearance) from warning cue envelopes; fully lit hold does not freeze camera. Preserve BS05 A/B WAVs, .78/1.65/2.52s sound cues, 3.7s green/BGM, 11.05s total, post-green choreography and locked OP defaults. BS05 Pages passed; BS06 CI/Pages and physical visual review pending. Actual match handoff deferred.
+## Battle Sortie — BS07
+Producer approves warning B (qubodup Factory Warning Buzzer, CC0), with BS05 compact 3.7s pre-roll and BS06 independent smooth visuals. B is locked default, A remains manual Studio-only audition; never auto-substitute A. Preserve exact BS05 WAVs, 11.05s timeline, post-green choreography and locked OP. New CI/Pages pending. Actual match handoff and BGM loop deferred.
 
 ## Network reliability — N4 JSD production integration
 N3 immutable JSD .cn/.com passed 16/16 live SHA-256/CORS browser checks (run 48995097199); native CNB Raw/API blocked, legacy JSD path 404. v0.5.121 enables verified JSD fallback in Pages, exact build hash, staggered alternate, projector recovery and live blocked-primary OP/audio/Hub/deck + corruption/static escape tests. Zero cost, Pages independent, no art/gameplay changes. v0.5.121 Pages verified, 388 unit passes/3 historical failures; Chromium live OP image/manifest/audio, corruption recovery and Hub room/plate passed before obsolete P21 projector assertion timed out (run 48995769831). v0.5.122 integrates projector recovery on P22 without visual changes, checks non-fallback registration. New CI and mainland physical device acceptance pending. Initial HTML/JS/CSS still GitHub-dependent. See modules/network.md.

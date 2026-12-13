@@ -1,6 +1,8 @@
 import {BATTLE_GO,BATTLE_END} from './battle-sortie-timeline';
 export const WARNING_VARIANTS=['a','b'] as const;
 export type WarningVariant=typeof WARNING_VARIANTS[number];
+// Producer-approved default; A remains an explicit Studio-only audition candidate.
+export const APPROVED_WARNING:WarningVariant='b';
 export const warningDurationValid=(d:number)=>Math.abs(d-BATTLE_GO)<.03;
 export class BattlePreviewAudio{
  private ctx:AudioContext|null=null;

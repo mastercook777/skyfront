@@ -73,3 +73,5 @@ Original procedural motor/rotor horn, harmonic port pressure, short room reflect
 Exact producer-provided masters preserved under art/audio/sortie. Runtime first-three-call selection or repeated one-shot, gain, fade and 16-bit PCM conversion only; source pitch unchanged. Both source pages verified CC0 2026-12-13. No external runtime requests except existing verified asset mirrors.
 
 BS05: compact warning edit uses the same CC0 masters, native sample rate, A sustain edit/crossfade and B shortened tail; no new source or pitch changes.
+
+BS07: producer approves B Factory Warning Buzzer as the battle sortie default; A remains a Studio-only review candidate. No changes to audio bytes or source license.

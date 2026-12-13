@@ -163,3 +163,7 @@ Replace BS04 6.5s pre-roll with 3.7s; three calls at .78/1.65/2.52s; BS05's fixt
 
 ## BS06 — continuous independent visuals
 Producer accepts compact warning duration but rejects stepped camera/lighting. Red fixtures use continuous independent progress .76–3.01s; camera has separate smooth push from .20s through green clearance, continuing during fully lit hold. No warning-triggered visual pulses or camera plateaus. OP renderGuide default retains exact previous behavior; only Battle Studio passes independent camera parameter. No audio edits, no timeline length or post-green beat changes. Regression tests enforce continuous progress and unchanged sound cue times.
+
+
+## BS07 — approved warning
+Producer selects B (Factory Warning Buzzer by qubodup, CC0). Lock B as default in Battle Sortie, retain A only as an explicit Studio review option; no automatic substitution if B unavailable. Preserve BS05 audio bytes and BS06 independent camera/lighting, 3.7s clearance and 11.05s total. Actual live match handoff remains separate.
