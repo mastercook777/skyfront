@@ -71,8 +71,9 @@ for(const panel of [titleDatabase,titleOptions]){for(const button of panel.query
 for(const panel of [titleDatabase,titleOptions]){const body=panel.querySelector<HTMLElement>('.title-panel-body')!;let lastX=0,lastY=0,active=false;body.addEventListener('touchstart',e=>{if(app.dataset.rotation!=='clockwise')return;active=true;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;},{passive:true});body.addEventListener('touchmove',e=>{if(!active||app.dataset.rotation!=='clockwise')return;const t=e.touches[0],d=logicalDelta(t.clientX-lastX,t.clientY-lastY,true);lastX=t.clientX;lastY=t.clientY;if(body.scrollHeight>body.clientHeight&&Math.abs(d.y)>1){if(e.cancelable)e.preventDefault();body.scrollTop-=d.y;}},{passive:false});for(const event of ['touchend','touchcancel'])body.addEventListener(event,()=>{active=false;});}
 function titlePart(el:HTMLElement,value:number){const str=String(value);if(el.style.getPropertyValue('--reveal')!==str){el.style.setProperty('--reveal',str);el.style.opacity=str;}setHidden(el,value<=.001);if(el instanceof HTMLAnchorElement||el instanceof HTMLButtonElement){const tab=value>.95?0:-1,pe=value>.95?'auto':'none';if(el.tabIndex!==tab)el.tabIndex=tab;if(el.style.pointerEvents!==pe)el.style.pointerEvents=pe;}}
 const audio=new PreviewAudio(SORTIE_END,sortieAudioOffset,true);
+scope.onDeparture(()=>audio.fadeOut(.55));
 scope.own(()=>{epoch++;titleIdle=0;stop();audio.use(null);animatic?.dispose();animatic=null;});
-$('title-start').addEventListener('click',e=>{if(!production||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();transitionTo(($('title-start') as HTMLAnchorElement).href,()=>audio.fadeOut());});
+$('title-start').addEventListener('click',e=>{if(!production||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();transitionTo(($('title-start') as HTMLAnchorElement).href,()=>audio.fadeOut(.55));});
 const AUDIO_KEY='sortie-take1';
 // Separate immutable official cache from the private imported track and mute marker.
 const OFFICIAL_CACHE_KEY='sortie-official-e57492b49257e8f4d80c6609a1758adaf18ae127';

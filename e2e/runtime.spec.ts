@@ -28,12 +28,12 @@ test('single document keeps one audio context through title, Hub, sortie, and re
  await page.locator('#hub-deck-done').click();
  await page.screenshot({path:'test-results/runtime-hub-'+info.project.name+'.png'});
  await page.locator('#sortie').click();
- await expect(html).toHaveAttribute('data-runtime-departure',/waiting|cover/);
+ await expect(html).toHaveAttribute('data-runtime-departure',/waiting|cover/);await expect(page.locator('#runtime-departure span')).toHaveCount(0);
  await expect(html).toHaveAttribute('data-runtime-scene','battle',{timeout:30000});
  await expect(page.locator('#game')).toHaveAttribute('data-session','match',{timeout:25000});
  await expect(page.locator('#game')).toHaveAttribute('data-sortie-phase','cinematic',{timeout:25000});
  await expect(page.locator('#game')).toHaveAttribute('data-sortie-audio','running',{timeout:15000});
- await expect(page.locator('#hangar')).toHaveCount(0);
+ await expect(page.locator('#hangar')).toHaveCount(0);await expect(page.locator('.live-sortie-skip .skip-skin')).toHaveCount(1);await expect(page.locator('.live-sortie-note')).toHaveCount(0);
  expect(await page.locator('#cards [data-card]').evaluateAll(es=>es.map(e=>(e as HTMLElement).dataset.card))).toEqual(['infantry','tank','helicopter','rocket','repair']);
  await page.locator('.live-sortie-skip').click();
  await expect(page.locator('#game')).toHaveAttribute('data-sortie-phase','playing',{timeout:25000});

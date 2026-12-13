@@ -2,7 +2,7 @@ import {audioContext} from './runtime-audio';
 import {SceneScope} from './scene-scope';
 import {fetchHubMusic} from './asset-network';
 import {transitionTo} from './scene-transit';
-import {HUB_MUSIC_GAIN,HUB_EXIT_FADE,prepareHubLoop} from './hub-music-loop';
+import {HUB_MUSIC_GAIN,prepareHubLoop} from './hub-music-loop';
 const KEY='skyfront.hub.muted',OPENING_KEY='skyfront.opening.muted';
 function initialMute(){try{return (localStorage.getItem(KEY)??localStorage.getItem(OPENING_KEY))==='1';}catch{return false;}}
 type State='loading'|'blocked'|'playing'|'muted'|'paused'|'unavailable';
@@ -69,13 +69,14 @@ export function installHubMusic(root:HTMLElement,button:HTMLButtonElement,scope=
   if(muted)setGain(0);else{unlock();setGain(HUB_MUSIC_GAIN);}
   sync();
  });
+ const depart=()=>{leaving=true;setGain(0,.55);sync();};
+ scope.onDeparture(depart);
  root.addEventListener('click',e=>{
   if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   const a=e.target instanceof Element?e.target.closest<HTMLAnchorElement>('a#sortie,a.back,#hub-recovery a'):null;
   if(!a||!a.href||a.inert||a.getAttribute('aria-disabled')==='true')return;
-  if(leaving){e.preventDefault();return;}
-  e.preventDefault();leaving=true;setGain(0,HUB_EXIT_FADE);sync();
-  transitionTo(a.href);
+  if(leaving||document.documentElement.dataset.sceneTransit==='leaving'){e.preventDefault();return;}
+  e.preventDefault();transitionTo(a.href,depart);
  });
  function pause(){if(ctx&&ctx.state==='running')void ctx.suspend().catch(()=>{});sync();}
  scope.events(document).addEventListener('visibilitychange',()=>{if(document.hidden)pause();else{unlock();sync();}});

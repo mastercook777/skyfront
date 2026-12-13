@@ -63,8 +63,7 @@ function hubWatchdog(owner:SceneScope){
 function departureCover(){
  const cover=document.createElement('div');cover.id='runtime-departure';cover.setAttribute('role','status');
  const image=new Image();image.alt='';image.src=new URL('op/sortie/guide-painted.webp',base).href;
- const label=document.createElement('span');label.textContent='SORTIE LINK · PREPARING';
- cover.append(image,label);document.body.append(cover);
+ cover.setAttribute('aria-label','Preparing sortie');cover.append(image);document.body.append(cover);
  const ready=bounded(decodeAssetImage(image),4000).then(()=>{cover.dataset.plate='ready';},()=>{releaseAssetImage(image);});
  let closed=false;let timer=0;
  const remove=()=>{if(closed)return;closed=true;clearTimeout(timer);observer.disconnect();cover.remove();releaseAssetImage(image);delete root.dataset.runtimeDeparture;};
@@ -79,7 +78,9 @@ async function navigate(route:URL){
  const departure=root.dataset.runtimeDeparture==='waiting'&&scene==='battle'?departureCover():null;
  try{
   const p=await prepare(scene);nodes=await loadStyles(p);
-  if(departure){await departure.ready;root.dataset.runtimeDeparture='cover';await new Promise<void>(resolve=>window.setTimeout(resolve,matchMedia('(prefers-reduced-motion: reduce)').matches?0:260));}
+  if(departure)await departure.ready;
+  if(scope){scope.fadeDeparture();delete root.dataset.runtimeWaiting;if(departure)root.dataset.runtimeDeparture='cover';await new Promise<void>(resolve=>window.setTimeout(resolve,600));}
+  else delete root.dataset.runtimeWaiting;
   root.dataset.sceneTransit='covered';swapped=true;
   scope?.dispose();scope=null;
   for(const el of styles)el.remove();styles=nodes;nodes=null;
@@ -91,7 +92,7 @@ async function navigate(route:URL){
   if(scene==='hub')hubWatchdog(owner);
   else if(scene==='opening'||!route.searchParams.has('deploy'))revealScene();
   owner.later(revealScene,18000);
- }catch(e){departure?.remove();if(nodes)for(const el of nodes)el.remove();if(swapped){scope?.dispose();scope=null;}recover(route,e);}
+ }catch(e){delete root.dataset.runtimeWaiting;departure?.remove();if(nodes)for(const el of nodes)el.remove();if(swapped){scope?.dispose();scope=null;}recover(route,e);}
  finally{busy=false;}
 }
 setRuntimeNavigation(url=>void navigate(url));

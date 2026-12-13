@@ -1,3 +1,7 @@
+## v0.5.158 — R3 / L6 continuous audiovisual transitions
+- Remove transient preparation boxes, use the approved OP skip treatment, stop gating sortie visuals on full music decode. Fade source audio at the ready-bound transition and fade battle music at results.
+- Snapshot final sky submission into a stable canvas before live descent, retain overlay layers through landing, defer framebuffer reallocations and record them. Physical Safari review pending.
+
 ## v0.5.157 — R2 / L5 mission flow
 - Retain the visible Hub until sortie presentation is ready, crossfade via the approved launch guide, and retain the sky frame during the real-world dive blend without a solid-color flash.
 - Production battle has a C-Lite pause menu, frozen simulation and input, resume, settings and confirmed withdrawal to Hub. Standalone LAB remains unchanged. Added optical and runtime regressions; device review pending.

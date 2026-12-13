@@ -12,6 +12,7 @@ test('deck launch preserves frozen match, reveals real battlefield and hands off
  await expect(game).toHaveAttribute('data-sortie-elapsed','0.000');
  await page.screenshot({path:'test-results/live-entry-'+info.project.name+'-cinematic.png'});
  await expect(game).toHaveAttribute('data-sortie-phase','live-entry',{timeout:25000});
+ await expect(game).toHaveAttribute('data-sortie-sky-snapshot','true');
  expect(await game.getAttribute('data-sortie-elapsed')).toBe('0.000');
  // While the cloud clears the actual viewport stays attached; screenshot
  // before handoff if the software GPU has sufficient frame time.

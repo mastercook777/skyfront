@@ -4,6 +4,9 @@ import {releaseAssetImage} from './asset-network';
 export class SceneScope{
  private closed=false;
  private cleanups:(()=>void)[]=[];
+ private departure:(()=>void)[]=[];
+ onDeparture(fn:()=>void){if(!this.closed)this.departure.push(fn);}
+ fadeDeparture(){for(const fn of this.departure.splice(0))try{fn();}catch(e){console.warn('Scene departure audio',e);}}
  private frames=new Set<number>();
  private timers=new Set<number>();
  constructor(readonly runtime=false){}

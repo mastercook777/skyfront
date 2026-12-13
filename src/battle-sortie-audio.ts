@@ -14,6 +14,9 @@ export class BattlePreviewAudio{
  private warningGain:GainNode|null=null;private musicGain:GainNode|null=null;
  private warningLevel=1;private musicLevel=1;
  private startTime=0;private position=0;private active=false;
+ private ramp(param:AudioParam,to:number,seconds:number){const t=this.ctx!.currentTime;if(typeof param.cancelAndHoldAtTime==='function')param.cancelAndHoldAtTime(t);else{const held=param.value;param.cancelScheduledValues(t);param.setValueAtTime(held,t);}param.linearRampToValueAtTime(to,t+seconds);}
+ fadeOut(seconds=.55){if(!this.ctx)return;for(const g of [this.warningGain,this.musicGain])if(g)this.ramp(g.gain,0,seconds);}
+ fadeStop(seconds=.7){if(!this.ctx||!this.active)return;this.position=this.time;this.active=false;this.fadeOut(seconds);for(const n of this.nodes)try{n.stop(this.ctx.currentTime+seconds);}catch{/* already stopped */}}
  private context(){if(this.disposed)throw Error('Audio scene disposed');if(this.ctx)return this.ctx;const ctx=this.ctx=audioContext();this.warningGain=ctx.createGain();this.musicGain=ctx.createGain();this.warningGain.gain.value=this.warningLevel;this.musicGain.gain.value=this.musicLevel;this.warningGain.connect(ctx.destination);this.musicGain.connect(ctx.destination);return ctx;}
  async decode(blob:Blob,validate:(d:number)=>boolean){const b=await this.context().decodeAudioData(await blob.arrayBuffer());if(!validate(b.duration))throw Error('Unexpected track duration');return b;}
  use(b:AudioBuffer|null){this.stop();this.track=b;}
@@ -22,8 +25,8 @@ export class BattlePreviewAudio{
  setMix(warning:number,music:number){this.warningLevel=warning;this.musicLevel=music;if(this.ctx){this.warningGain?.gain.setTargetAtTime(warning,this.ctx.currentTime,.035);this.musicGain?.gain.setTargetAtTime(music,this.ctx.currentTime,.035);}}
  async visibility(visible:boolean){if(!this.ctx)return;try{if(visible)await this.ctx.resume();else await this.ctx.suspend();}catch{/* gesture may be required */}}
  private source(b:AudioBuffer,at:number,offset:number,music=false,loop=false){const c=this.context(),n=c.createBufferSource();n.buffer=b;n.loop=loop;n.connect((music?this.musicGain:this.warningGain)??c.destination);n.start(at,offset);this.nodes.push(n);}
- playAt(time:number,loopMusic=false){
-  this.stop();const c=this.context();const offset=Math.max(0,Math.min(this.duration,time));this.position=offset;this.startTime=c.currentTime;this.active=true;
+ playAt(time:number,loopMusic=false,fadeIn=0){
+  this.stop();const c=this.context();for(const [g,level] of [[this.warningGain,this.warningLevel],[this.musicGain,this.musicLevel]] as const)if(g){g.gain.cancelScheduledValues(c.currentTime);g.gain.setValueAtTime(fadeIn>0?0:level,c.currentTime);if(fadeIn>0)g.gain.linearRampToValueAtTime(level,c.currentTime+fadeIn);}const offset=Math.max(0,Math.min(this.duration,time));this.position=offset;this.startTime=c.currentTime;this.active=true;
   if(offset<BATTLE_GO){
    if(this.alarm)this.source(this.alarm,this.startTime,offset);
   }

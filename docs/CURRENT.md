@@ -1,5 +1,8 @@
-# Current handoff — v0.5.157
+# Current handoff — v0.5.158
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## R3 / L6 — continuous audiovisual transitions
+Producer confirms reproducible Safari flash about .5s before screenshot during real-world dive; R2 browser reviews passed but physical defect remained. Snapshot final sky WebGL pixels synchronously into a stable 2D layer, keep transparent overlays mounted through descent, defer framebuffer reallocations until rendered landing, count deferred resizes. Remove routine preparing boxes; copy approved OP skip SVG and CSS, music decode no longer gates visual start. Fade source buses only when destination prepared, .55s fade with .6s swap window; battle result .7s fade, uninterrupted battle music across cinematic handoff. No camera/timing/master asset changes. Physical Safari review pending.
 
 ## R2 / L5 — mission flow
 Producer reports black Hub→sortie delay and reproducible dive flash, requests right-upper menu replacement. Root holds Hub while destination HTML/styles prepare, uses verified approved guide plate over scene swap, reveals on real frame; fallback recovery remains. Keep final sky submission under continuous partial cloud blend into live world; no solid color threshold. Production match uses actual paused simulation/input, resume/settings/confirmed withdrawal; standalone Lab unaffected. CI and physical iPhone validation pending; no balance, audio master or locked visual changes.
