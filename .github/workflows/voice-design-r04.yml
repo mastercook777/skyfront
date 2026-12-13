@@ -1,0 +1,50 @@
+name: Voice Lab R04 - Qwen VoiceDesign American casting
+on:
+  push:
+    branches: [voice-design-r04]
+    paths: ['.github/workflows/voice-design-r04.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: voice-design-r04
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install official model CPU dependencies
+        run: |
+          free -h
+          df -h .
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg sox libsox-fmt-all
+          python -m pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install qwen-tts==0.1.1 soundfile==0.13.1
+      - name: Generate and decode 16 candidates
+        env:
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+          HF_HUB_DISABLE_XET: '1'
+          PYTHONUNBUFFERED: '1'
+        run: python tools/voice-lab/generate-r04.py
+      - name: Verify page and commit audition only
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('public/voice-lab/index.html')
+          s=p.read_text()
+          link='<p><a href="r04/">R04 / 美式英语原创声线试音 →</a></p>'
+          if link not in s: p.write_text(s.replace('</header>',link+'</header>',1))
+          Path('/tmp/voice-r04.js').write_text(Path('public/voice-lab/r04/index.html').read_text().split('<script>')[1].split('</script>')[0])
+          PY
+          node --check /tmp/voice-r04.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/voice-lab
+          git commit -m 'Voice Lab R04: Qwen3-TTS VoiceDesign American casting'
+          git push origin HEAD:voice-design-r04
