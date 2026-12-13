@@ -1,5 +1,8 @@
-# Current handoff — v0.5.178
+# Current handoff — v0.5.179
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## C04 — sortie composition trial (not approved design)
+Producer requests reference-led real-game iteration after C03 iPhone review. Operator clearance: diagonal split at upper left, smaller footprint and restrained camera push; Pilot response: narrower upper-right counter-shot with mirrored canvas (original still available); arrival: audio + subtitle only to protect the live dive trajectory. `?comms=1` defaults to C04; `&pilotMirror=0` compares original facing; `&commsCut=c03` restores prior sortie composition. P01-R3, D06/D09, cue timing, battle and result UI unchanged. Do not formalize visual rules before producer acceptance. Test run 49124890625 in progress.
 
 ## C03 — opt-in real-game Comms review
 Producer rejects simulated debrief and approves independent URL `/?comms=1` on the single-document game. Use accepted Operator D06, provisionally accepted Pilot D09 and exact P01-R3 radio clips; real sortie timing, actual hero-HUD rail, original resultCard with inline alternating speaker row, all original report/action controls. Shared AudioContext and music-only ducking; ordinary URL never mounts or prewarms module. Match cues event-driven, ordinary gap 15s/max five, HQ attacks 20s cooldown, critical thresholds with hysteresis; no draw time-up line for early simultaneous HQ destruction. Explicit additional `commsReview=1` flag gates test-only event hook. Build and mobile end-to-end test (ordinary direct entry, Title→Hub→sortie→HQ damage→real victory→Hub) passed 49118562999; physical iPhone visual/audio acceptance pending. No voice or portrait master edits. Keep default disabled.
