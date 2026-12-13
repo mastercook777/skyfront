@@ -25,7 +25,7 @@ function show(time:number){
  paint.hidden=live;air.hidden=!live;veil.hidden=!live;if(!live){back.hidden=true;plate.hidden=true;}
  if(id==='standby')renderGuide(ctx,guide,.85+.15*progress,false);
  else if(id==='clearance')renderGuide(ctx,guide,1,true);
- else if(id==='throttle')renderThrottle(ctx,guide,cockpit,consoleArt,progress,true);
+ else if(id==='throttle')renderThrottle(ctx,guide,cockpit,consoleArt,grip,progress,true);
  else if(id==='launch')renderLayeredLaunch(ctx,plane,sky,tunnel,progress,progress*1.7,compact);
  else if(id==='flight')animatic?.render('formation',.35+.65*progress,16.07306+(18.61817-16.07306)*(.35+.65*progress));
  else if(id==='dive')animatic?.render('descent',progress,18.61817+(20.31690-18.61817)*progress);

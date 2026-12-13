@@ -82,6 +82,11 @@ jobs:
                 if [ -z "$hangarasset" ] || ! curl -fsSL --max-time 15 "${base}${hangarasset#./}" -o /dev/null || ! printf '%s' "$hangar" | grep -q 'href="./game.html?prepare=1"'; then sleep 3; continue; fi
                 for image in service-bay-p3.webp service-bay-p5.webp bridge-foreground-p10.webp p10-normal.svg p10-active.svg p10-sortie.svg p10-operator.svg p10-brief.svg; do curl -fsSL --max-time 15 "${base}hub/$image" -o /dev/null; done
                 if ! printf '%s' "$hangar" | grep -q 'id="cabin-frame"' || printf '%s' "$hangar" | grep -q 'bridge-interior-p5.webp'; then sleep 3; continue; fi
+                battle="$(curl -fsSL --max-time 12 "${base}battle-sortie.html?_=$nonce" || true)"
+                battleasset="$(printf '%s' "$battle" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
+                if [ -z "$battleasset" ] || ! curl -fsSL --max-time 15 "${base}${battleasset#./}" -o /dev/null || ! printf '%s' "$battle" | grep -q 'id="battle-cues"'; then sleep 3; continue; fi
+                if ! printf '%s' "$sortie" | grep -q 'href="./battle-sortie.html"'; then sleep 3; continue; fi
+                echo "SKYFRONT_BATTLE_SORTIE_STUDIO_ONLINE_VERIFIED"
                 echo "SKYFRONT_HANGAR_ONLINE_VERIFIED"
                 echo "SKYFRONT_HUD_STUDIO_ONLINE_VERIFIED"
                 echo "SKYFRONT_ONLINE_VERIFIED v$actual (game + opening + sortie + art + exact Take 1)"
