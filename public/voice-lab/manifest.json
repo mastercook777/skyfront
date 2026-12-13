@@ -1,0 +1,18 @@
+{
+  "source_run": 49086650732,
+  "artifact_id": 16664921638,
+  "sha256": {
+    "A-af_sarah-launch-clean.mp3": "b0a79d44e22b3c4b5cd62345648aae4336a9f875f044ebdcd13017410d787e05",
+    "A-af_sarah-launch-radio.mp3": "8aa27c81c32c7e26b9576f735a259397adb1721a559d9f8c7257f9c9a3d1fe7b",
+    "A-af_sarah-alert-clean.mp3": "14610f9792e669fe9e6a07958ce8cb0719f92298285807f691a3e9772c610f17",
+    "A-af_sarah-alert-radio.mp3": "dfd201726990e7588696642774c37bc0025b6cfb5202e62d6bd44c96af1ecee4",
+    "B-af_heart-launch-clean.mp3": "767626fc9b0163e1aba0f581590ca3ef35f23369647bec74e5d46971a0d01a46",
+    "B-af_heart-launch-radio.mp3": "1ced6cf1da65c3e14448599a085bf3b498f016fa139801c1827aef2495403c2e",
+    "B-af_heart-alert-clean.mp3": "5b794bb24aea9b05773b7df1c636998a8df4a0d5c58723c612287b47b87d954a",
+    "B-af_heart-alert-radio.mp3": "fab27b3de32e3924d962a6a380f6c0005ba15d4658bdf1d3d8fd3d91392e40bd",
+    "C-af_bella-launch-clean.mp3": "1ee0a149c00f1c9051ed296a2228429e57d28026bd1b312ed55f2f8881a79fc9",
+    "C-af_bella-launch-radio.mp3": "490f0950ad8842846383275f6d34954e3a1b9660e4ac195fc4341efe9d14e4d1",
+    "C-af_bella-alert-clean.mp3": "122a5742ad1f517cb34f0770e44319e4186cf438b0662109c938a817d645f52b",
+    "C-af_bella-alert-radio.mp3": "bf98606a602d88c5f9eedc4018e5c2a5729dd98a7421d9b852395e7c96032282"
+  }
+}

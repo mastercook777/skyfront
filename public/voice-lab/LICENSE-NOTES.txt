@@ -1,0 +1,1 @@
+Kokoro model and library: Apache-2.0. Upstream model card: https://huggingface.co/hexgrad/Kokoro-82M ; library: https://github.com/hexgrad/kokoro . Original Skyfront audition text. Candidate audio only; not approved production assets.

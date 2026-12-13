@@ -1,0 +1,44 @@
+[
+  {
+    "voice": "af_sarah",
+    "cue": "launch",
+    "text": "Vanguard, all systems are green. You're cleared for launch. Good luck out there, pilot.",
+    "seconds": 5.75,
+    "wall_seconds": 2.21
+  },
+  {
+    "voice": "af_sarah",
+    "cue": "alert",
+    "text": "Enemy forces are approaching the central outpost. Reinforcements are inbound.",
+    "seconds": 5.85,
+    "wall_seconds": 1.95
+  },
+  {
+    "voice": "af_heart",
+    "cue": "launch",
+    "text": "Vanguard, all systems are green. You're cleared for launch. Good luck out there, pilot.",
+    "seconds": 5.33,
+    "wall_seconds": 1.84
+  },
+  {
+    "voice": "af_heart",
+    "cue": "alert",
+    "text": "Enemy forces are approaching the central outpost. Reinforcements are inbound.",
+    "seconds": 5.3,
+    "wall_seconds": 1.85
+  },
+  {
+    "voice": "af_bella",
+    "cue": "launch",
+    "text": "Vanguard, all systems are green. You're cleared for launch. Good luck out there, pilot.",
+    "seconds": 5.83,
+    "wall_seconds": 2.14
+  },
+  {
+    "voice": "af_bella",
+    "cue": "alert",
+    "text": "Enemy forces are approaching the central outpost. Reinforcements are inbound.",
+    "seconds": 5.7,
+    "wall_seconds": 1.79
+  }
+]
