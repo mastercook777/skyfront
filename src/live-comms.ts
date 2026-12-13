@@ -19,7 +19,7 @@ async function frames(role:Role){
  for(const cel of [0,1,2,3] as MouthCel[]){
   ctx.putImageData(neutral,0,0);
   if(cel){if(role==='operator')drawPaintedOperator(ctx,patch,pctx,atlas,neutral,cel,x,y,span,angle);else drawPaintedPilot(ctx,patch,pctx,atlas,neutral,cel,x,y,span,angle);}
-  const frame=document.createElement('canvas'),ratio=Math.min(1,960/canvas.width,960/canvas.height);frame.width=Math.round(canvas.width*ratio);frame.height=Math.round(canvas.height*ratio);frame.getContext('2d')!.drawImage(canvas,0,0,frame.width,frame.height);results.push(frame);
+  const frame=document.createElement('canvas'),ch=Math.min(canvas.height*.62,canvas.width/1.45),cw=ch*1.45,cx=Math.max(0,Math.min(canvas.width-cw,x-cw*.5)),cy=Math.max(0,Math.min(canvas.height-ch,y-ch*.63));frame.width=640;frame.height=Math.round(640/1.45);frame.getContext('2d')!.drawImage(canvas,cx,cy,cw,ch,0,0,frame.width,frame.height);results.push(frame);
  }
  canvas.width=canvas.height=patch.width=patch.height=1;return results;
 }
@@ -52,7 +52,7 @@ export class LiveComms{
  private begin(id:string,kind:Playing['kind'],now:number,elapsed=0){
   const cue=this.assets?.cues.get(id),frames=cue&&this.assets?.portraits[cue.role];if(!cue||!frames||elapsed>=cue.encoded_seconds.radio)return false;
   this.stop();this.current={cue,kind,start:now-elapsed,end:now-elapsed+cue.encoded_seconds.radio};
-  this.root.dataset.kind=kind;this.root.dataset.role=cue.role;this.root.dataset.urgent=String(kind==='battle'&&cue.priority>=3);this.text.textContent=cue.text;
+  this.root.dataset.kind=kind;this.root.dataset.role=cue.role;this.root.dataset.brief=String(id==='op.arrival');this.root.style.removeProperty('left');this.root.style.removeProperty('top');this.root.style.removeProperty('width');this.root.style.removeProperty('max-height');this.root.dataset.urgent=String(kind==='battle'&&cue.priority>=3);this.text.textContent=cue.text;
   const parent=kind==='sortie'?this.sortie:kind==='result'?this.result:this.game;
   if(this.root.parentElement!==parent){if(kind==='result')parent.querySelector('.resultHeader')!.after(this.root);else parent.append(this.root);}
   this.root.hidden=false;this.game.dataset.commsCue=id;
@@ -73,9 +73,9 @@ export class LiveComms{
   const bottom=lower&&lower.offsetHeight>0?lower.offsetTop-6:h*.68;
   const room=bottom-y;if(room<38||w<60)return false;
   this.root.style.left=x+'px';this.root.style.top=y+'px';this.root.style.width=w+'px';this.root.style.maxHeight=room+'px';
-  this.root.style.setProperty('--lc-face-height',Math.max(24,Math.min(w*.65,room*.48))+'px');
+  const textHeight=this.text.scrollHeight;this.root.style.setProperty('--lc-face-height',Math.max(18,Math.min(w*.65,room*.48,room-textHeight-4))+'px');
   this.root.style.setProperty('--lc-font',Math.max(10,Math.min(15,w*.097))+'px');
-  return true;
+  return this.root.scrollHeight<=room+2;
  }
  sortieAt(t:number){if(t<0){this.stop();return;}const cue=Array.from(this.assets?.cues.values()??[]).find(c=>c.phase==='sortie'&&c.window&&t>=c.window.start&&t<c.window.start+c.encoded_seconds.radio);
   if(!cue){if(this.current?.kind==='sortie')this.stop();return;}
