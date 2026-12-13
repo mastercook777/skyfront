@@ -1,4 +1,5 @@
 import {bounded,decodeAssetImage,fetchOpeningAudio} from './asset-network';
+import {revealScene} from './scene-transit';
 import {BattlePreviewAudio,warningDurationValid} from './battle-sortie-audio';
 import {BATTLE_GO,battleShot,battleOptics} from './battle-sortie-timeline';
 import {EntryFrameClock} from './live-entry-clock';
@@ -16,7 +17,7 @@ export class LiveSortie{
  private readonly stage=document.createElement('div');
  private readonly plate=document.createElement('img');
  private readonly back=this.canvas();private air=this.canvas();private readonly veil=this.canvas();private readonly paint=this.canvas();private readonly cloud=this.canvas();
- private readonly skip=document.createElement('button');private readonly note=document.createElement('div');private readonly launch=document.createElement('button');private awaitingGesture=false;
+ private readonly skip=document.createElement('button');private readonly note=document.createElement('div');private fromHub=false;private soundEnabled=true;private musicPending=false;private gestureResume=false;private lateMusicOffset=BATTLE_GO;
  private readonly audio=new BattlePreviewAudio(LIVE_END);
  private assets:ReturnType<LiveSortie['images']>|null=null;
  private animatic:SortieAnimatic|null=null;
@@ -29,28 +30,28 @@ export class LiveSortie{
   this.air.addEventListener('webglcontextlost',e=>{e.preventDefault();this.game.dataset.sortieSkyContextLost='true';if(this.active&&this.time<LIVE_REVEAL)this.skipRequested=true;});
   this.plate.alt='';this.plate.hidden=true;this.stage.append(this.plate,this.back,this.air,this.veil,this.paint,this.cloud);
   this.note.className='live-sortie-note';this.skip.type='button';this.skip.className='live-sortie-skip';this.skip.textContent='SKIP ›';this.skip.onclick=()=>{this.skipRequested=true;};
-  this.launch.type='button';this.launch.className='live-sortie-launch';this.launch.textContent='LAUNCH ›';this.launch.hidden=true;this.root.append(this.stage,this.note,this.launch,this.skip);game.append(this.root);
+  this.root.append(this.stage,this.note,this.skip);game.append(this.root);
  }
  private canvas(){const c=document.createElement('canvas');c.width=1280;c.height=720;c.hidden=true;return c;}
  private images(){return {guide:img('op/sortie/guide-painted.webp'),cockpit:img('op/cockpit-frame.webp'),grip:img('op/sortie/throttle-grip.webp'),consoleArt:img('op/sortie/throttle-console.webp'),plane:img('op/sortie/plane-layer.webp'),sky:img('op/sortie/sky-hd.webp'),tunnel:img('op/sortie/tunnel-painted.webp'),hubBay:img('hub/service-bay-p5.webp'),hubRoom:img('hub/bridge-foreground-p10.webp'),operator:img('op/title/operator-p3.10-open.webp'),releaseReady:img('op/sortie/release-ready.webp'),releasePressed:img('op/sortie/release-pressed.webp')};}
  prewarm(){
   if(!this.preparePromise){
    const assets=this.assets??=this.images();
-   this.preparePromise=bounded(Promise.all(Object.values(assets).map(decodeAssetImage)),22000).then(()=>{return true;}).catch(()=>{this.preparePromise=null;this.assets=null;return false;});
+   this.preparePromise=bounded(Promise.all(Object.values(assets).map(decodeAssetImage)),22000).then(()=>{this.game.dataset.sortieWarmHits=String(Object.values(assets).filter(i=>i.dataset.assetSource==='warm-cache').length);return true;}).catch(()=>{this.preparePromise=null;this.assets=null;return false;});
   }
   if(!this.audioPromise)this.audioPromise=Promise.all([
    (async()=>{try{const b=await fetchOpeningAudio(base+'op/audio/sortie-alert-b-bs05.wav');this.alarmBuffer=await bounded(this.audio.decode(b,warningDurationValid),12000);}catch{/* no substituted alarm */}})(),
    (async()=>{try{let b:Blob|null=null;try{b=await bounded(readTrack(KEY),1200);}catch{}if(b?.size!==4034603)b=await fetchOpeningAudio(base+TRACK);if(b.size!==4034603)throw Error('Track size');this.trackBuffer=await bounded(this.audio.decode(b,d=>Math.abs(d-178.8)<.35),15000);void writeTrack(b,KEY).catch(()=>{});}catch{/* silent fallback */}})()
-  ]).then(()=>{});
+  ]).then(()=>{this.attachAvailableAudio();});
   return this.preparePromise;
  }
- setMix(enabled:boolean,volume:number){this.audio.setMix(enabled?volume:0,enabled?volume*.48:0);}
- begin(requireGesture=false){
-  this.cancel();this.active=true;this.root.hidden=false;this.game.dataset.sortieActive='true';this.game.dataset.sortiePhase='loading';this.game.style.setProperty('--sortie-hud','0');
+ setMix(enabled:boolean,volume:number){this.soundEnabled=enabled;this.audio.setMix(enabled?volume:0,enabled?volume*.48:0);if(enabled)this.resumeOnGesture();}
+ begin(fromHub=false){
+  this.cancel();this.fromHub=fromHub;this.active=true;this.musicPending=true;this.root.hidden=false;this.game.dataset.sortieActive='true';this.game.dataset.sortiePhase='loading';this.game.style.setProperty('--sortie-hud','0');
   for(const e of [this.paint,this.air,this.back,this.plate,this.veil,this.cloud])e.hidden=true;
   this.note.textContent='PREPARING SORTIE';this.skipRequested=false;this.waiting=performance.now();this.wall=this.waiting;this.time=0;this.rawTime=0;this.visualClock.reset();this.skip.focus({preventScroll:true});const g=++this.generation;
   // Resume from the trusted confirmation gesture before awaiting assets.
-  const unlocked=bounded(this.audio.resume(),900).then(()=>true).catch(()=>false);
+  const unlocked=this.soundEnabled?bounded(this.audio.resume(),900).then(()=>true).catch(()=>false):Promise.resolve(false);
   const visuals=this.prewarm();
   void Promise.all([visuals,unlocked,bounded(this.audioPromise!,6000).catch(()=>{})]).then(([ok,clock])=>{
    if(g!==this.generation||!this.active)return;
@@ -58,27 +59,43 @@ export class LiveSortie{
    try{const a=this.assets!;this.animatic??=new SortieAnimatic(this.air,a.sky,this.plate,this.veil,this.back,a.consoleArt,a.releaseReady,a.releasePressed,true,true);prepareLaunch(matchMedia('(pointer:coarse)').matches);this.animatic.render('formation',.35,16.96385);}
    catch{this.skipRequested=true;return;}
    this.audio.setAlarm(this.alarmBuffer);this.audio.use(this.trackBuffer);this.trackReady=!!this.trackBuffer;
-   const start=(audioReady:boolean)=>{
-    if(g!==this.generation||!this.active||this.skipRequested)return;
-    this.awaitingGesture=false;this.launch.hidden=true;this.launch.onclick=null;
-    this.clock=audioReady&&this.audio.running;this.wall=performance.now();this.playing=true;this.note.textContent='';
-    if(this.clock){this.audio.playAt(0,true);this.music=this.trackReady;}
-    this.renderEarly(0);
-   };
-   if(requireGesture&&!clock&&!this.audio.running){
-    // Cross-document autoplay restrictions: never force the deck editor
-    // back into the flow. Keep the match frozen and request one gesture.
-    this.awaitingGesture=true;this.note.textContent='AUDIO PERMISSION · TAP TO LAUNCH';
-    this.launch.hidden=false;this.launch.disabled=false;this.launch.focus({preventScroll:true});
-    this.launch.onclick=()=>{this.launch.disabled=true;void bounded(this.audio.resume(),900).then(()=>start(true),()=>start(false));};
-   }else start(clock||!!this.audio.running);
+   if(this.skipRequested)return;
+   // Autoplay may be blocked in a new document. Never gate launch.
+   this.clock=clock&&!!this.audio.running&&this.soundEnabled&&!!(this.alarmBuffer||this.trackBuffer);this.wall=performance.now();this.playing=true;this.note.textContent='';
+   this.game.dataset.sortieAudio=this.clock?'running':this.soundEnabled?'deferred':'muted';
+   if(this.clock){this.audio.playAt(0,true);this.music=this.trackReady;}
+   this.renderEarly(0);revealScene();
+
   });
+ }
+ // Rejoin the already-running sequence, never replay the warning from zero.
+ private attachAvailableAudio(){
+  if(!this.soundEnabled||!this.audio.running||!this.musicPending)return;
+  if(this.active){
+   if(!this.playing||this.skipRequested)return;
+   if(this.clock&&(!this.trackBuffer||this.music||this.rawTime<BATTLE_GO))return;
+   if(!this.alarmBuffer&&!this.trackBuffer)return;
+   this.audio.setAlarm(this.alarmBuffer);this.audio.use(this.trackBuffer);
+   this.audio.playAt(this.rawTime,true);this.clock=true;this.music=!!this.trackBuffer;this.trackReady=!!this.trackBuffer;
+   this.game.dataset.sortieAudio='running';
+  }else if(this.trackBuffer&&!this.music){
+   this.audio.use(this.trackBuffer);this.audio.playAt(this.lateMusicOffset,true);this.music=true;
+   this.game.dataset.sortieAudio='running';
+  }
+ }
+ resumeOnGesture(){
+  if(!this.soundEnabled||!this.musicPending||this.gestureResume)return;
+  if(this.audio.running){this.attachAvailableAudio();return;}
+  this.gestureResume=true;
+  void bounded(this.audio.resume(),900).then(()=>this.attachAvailableAudio(),()=>{}).finally(()=>{this.gestureResume=false;});
  }
  // Return time to the existing game RAF; no independent animation loop.
  advance(now:number){
   if(!this.active)return LIVE_END;
-  if(this.skipRequested||!this.playing&&!this.awaitingGesture&&now-this.waiting>8500)return LIVE_END;
+  if(this.skipRequested||!this.playing&&now-this.waiting>8500)return LIVE_END;
   if(!this.playing)return -1;
+  if(this.clock&&!this.audio.running)this.clock=false;
+  if(!this.clock||!this.music&&this.rawTime>=BATTLE_GO)this.attachAvailableAudio();
   const dt=Math.max(0,(now-this.wall)/1000);this.wall=now;
   if(this.clock&&this.audio.running)this.rawTime=Math.max(this.rawTime,this.audio.time);else this.rawTime=Math.min(LIVE_END,this.rawTime+Math.min(.1,dt));
   this.time=this.visualClock.advance(this.rawTime,dt);return this.time;
@@ -91,7 +108,7 @@ export class LiveSortie{
  private renderEarly(time:number){
   const a=this.assets;if(!a)return;const {shot,progress}=battleShot(time),id=shot.id,opt=battleOptics(time),live=id==='flight'||id==='dive',overlap=id==='flight'&&opt.blend<.999,c=this.paint.getContext('2d')!;
   this.cloud.hidden=opt.cloud<=.001;this.cloud.style.opacity='1';this.paint.hidden=live&&!overlap;this.paint.style.opacity=overlap?String(1-opt.blend):'1';this.air.hidden=!live;this.veil.hidden=!live;if(!live){this.back.hidden=true;this.plate.hidden=true;}
-  if(id==='menu'||id==='standby'){renderGuide(c,a.guide,opt.red,false,opt.guideCamera);if(opt.red<.2){c.fillStyle='rgba(3,9,16,'+(.19*(1-opt.red/.2))+')';c.fillRect(0,0,1280,720);}if(opt.menu>.001)renderHubExit(c,a.hubBay,a.hubRoom,a.operator,opt.menu);}
+  if(id==='menu'||id==='standby'){renderGuide(c,a.guide,opt.red,false,opt.guideCamera);if(opt.red<.2){c.fillStyle='rgba(3,9,16,'+(.19*(1-opt.red/.2))+')';c.fillRect(0,0,1280,720);}if(opt.menu>.001&&!this.fromHub)renderHubExit(c,a.hubBay,a.hubRoom,a.operator,opt.menu);}
   else if(id==='clearance')renderGuide(c,a.guide,1,true,opt.guideCamera);
   else if(id==='throttle')renderThrottle(c,a.guide,a.cockpit,a.consoleArt,a.grip,progress,true);
   else if(id==='launch')renderLayeredLaunch(c,a.plane,a.sky,a.tunnel,opt.launch,time,matchMedia('(pointer:coarse)').matches);
@@ -103,11 +120,12 @@ export class LiveSortie{
   // Skipping before clearance starts the approved music once at its head;
   // normal completion leaves the very same scheduled source playing.
   if((!this.playing||this.time<BATTLE_GO)&&this.audio.running&&this.trackBuffer){this.audio.use(this.trackBuffer);this.audio.playAt(BATTLE_GO,true);this.music=true;}
-  this.releaseVisuals();this.active=false;this.root.hidden=true;delete this.game.dataset.sortieActive;this.game.dataset.sortiePhase='playing';this.game.style.removeProperty('--sortie-hud');this.generation++;
+  this.lateMusicOffset=this.playing&&this.time>=BATTLE_GO?LIVE_END:BATTLE_GO;
+  this.releaseVisuals();this.active=false;this.root.hidden=true;revealScene();delete this.game.dataset.sortieActive;this.game.dataset.sortiePhase='playing';this.game.style.removeProperty('--sortie-hud');this.generation++;
  }
- private releaseVisuals(){this.stage.style.backgroundColor='';this.awaitingGesture=false;this.launch.hidden=true;this.launch.onclick=null;// Retain the single sky renderer across rematches. No context loss, canvas resize or GPU teardown at handoff.
+ private releaseVisuals(){this.stage.style.backgroundColor='';// Retain the single sky renderer across rematches. No context loss, canvas resize or GPU teardown at handoff.
   for(const e of [this.paint,this.air,this.back,this.plate,this.veil,this.cloud])e.hidden=true;this.playing=false;this.clock=false;}
- cancel(){this.generation++;this.audio.stop();this.music=false;if(this.active)this.releaseVisuals();this.active=false;this.root.hidden=true;delete this.game.dataset.sortieActive;delete this.game.dataset.sortiePhase;this.game.style.removeProperty('--sortie-hud');}
+ cancel(){this.generation++;this.audio.stop();this.music=false;this.musicPending=false;if(this.active)this.releaseVisuals();this.active=false;this.root.hidden=true;delete this.game.dataset.sortieActive;delete this.game.dataset.sortiePhase;this.game.style.removeProperty('--sortie-hud');}
  visibility(visible:boolean){if(this.active)this.wall=performance.now();void this.audio.visibility(visible);}
- stopMusic(){if(this.music){this.audio.stop();this.music=false;}}
+ stopMusic(){this.musicPending=false;if(this.music){this.audio.stop();this.music=false;}}
 }

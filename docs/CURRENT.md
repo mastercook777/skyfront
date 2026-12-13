@@ -1,5 +1,8 @@
-# Current handoff — v0.5.154
+# Current handoff — v0.5.155
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## T1/N7 — continuous entry and sortie prewarm
+Producer requests seamless Title→Hub→sortie and no second sound gate. Short source/destination optical fade and existing gain fade; ready-bound reveal, reduced motion/timeout recovery. Warm 12 sortie visuals + 2 audio assets in Hub with verified shared cache, optional HTML prefetch. Direct launch uses real guide without mismatched reconstructed Hub, no mandatory audio confirmation; wall time on blocked new-document audio, retry at current cue on ordinary gestures. Preserve approved scenes, battle timeline and Ready Room Take 2. CI/physical review pending.
 
 ## Battle Sortie — Live Battle Entry L4
 Producer accepts L3 aesthetics; reports occasional flash/stutter on iPhone. Preserve route, camera, ground/CTA/audio. L3 browser 4/4 pass; SwiftShader mobile median/P95 199.9/300.1ms, not physical GPU FPS. L4: stable mobile DPR cap 1.25 throughout game, skip unchanged framebuffer resize, guarantee covered sky/world submission before reveal even if audio clock jumps, independently advance descent from RAF with .25s hitch cap; reuse one sky context across rematches, omit unused staged models/effects, reduce sky overdraw/allocations. No forced context loss or framebuffer resize on normal handoff. Log framebuffer sizes, frame times and render counts. CI/device review pending. Preserve parallel Hub B1 work.

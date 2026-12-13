@@ -9,4 +9,3 @@
 #game[data-sortie-active=true]>:not(#viewport):not(#live-sortie){opacity:var(--sortie-hud,0)!important;pointer-events:none!important}
 #game[data-sortie-active=true]>:not(#viewport):not(#live-sortie) *{pointer-events:none!important}
 
-.live-sortie-launch{position:absolute;left:50%;top:57%;transform:translateX(-50%);z-index:5;padding:12px 28px;border:1px solid #f6cb86;background:#3c352b;color:#fff1c8;font:800 14px system-ui;letter-spacing:.09em;cursor:pointer}.live-sortie-launch[hidden]{display:none!important}

@@ -10,6 +10,7 @@ import {renderLayeredLaunch,prepareLaunch} from './sortie-launch';
 import {renderGuide,renderPilot,renderThrottle} from './sortie-clearance';
 import {renderBow,highAirMotion} from './sortie-bow';
 import {PreviewAudio} from './op-audio-clock';
+import {transitionTo,prefetchScene,revealScene} from './scene-transit';
 import {readTrack,writeTrack} from './op-local-audio';
 const $=<E extends HTMLElement>(id:string)=>document.getElementById(id) as E;
 const stage=$('stage'),scene=$('scene'),portrait=$('portrait'),flash=$('flash'),launch=$<HTMLCanvasElement>('launch'),pilot=$<HTMLImageElement>('pilot'),operator=$<HTMLImageElement>('operator');
@@ -68,6 +69,7 @@ for(const panel of [titleDatabase,titleOptions]){for(const button of panel.query
 for(const panel of [titleDatabase,titleOptions]){const body=panel.querySelector<HTMLElement>('.title-panel-body')!;let lastX=0,lastY=0,active=false;body.addEventListener('touchstart',e=>{if(app.dataset.rotation!=='clockwise')return;active=true;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;},{passive:true});body.addEventListener('touchmove',e=>{if(!active||app.dataset.rotation!=='clockwise')return;const t=e.touches[0],d=logicalDelta(t.clientX-lastX,t.clientY-lastY,true);lastX=t.clientX;lastY=t.clientY;if(body.scrollHeight>body.clientHeight&&Math.abs(d.y)>1){if(e.cancelable)e.preventDefault();body.scrollTop-=d.y;}},{passive:false});for(const event of ['touchend','touchcancel'])body.addEventListener(event,()=>{active=false;});}
 function titlePart(el:HTMLElement,value:number){const str=String(value);if(el.style.getPropertyValue('--reveal')!==str){el.style.setProperty('--reveal',str);el.style.opacity=str;}setHidden(el,value<=.001);if(el instanceof HTMLAnchorElement||el instanceof HTMLButtonElement){const tab=value>.95?0:-1,pe=value>.95?'auto':'none';if(el.tabIndex!==tab)el.tabIndex=tab;if(el.style.pointerEvents!==pe)el.style.pointerEvents=pe;}}
 const audio=new PreviewAudio(SORTIE_END,sortieAudioOffset,true);
+$('title-start').addEventListener('click',e=>{if(!production||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();transitionTo(($('title-start') as HTMLAnchorElement).href,()=>audio.fadeOut());});
 const AUDIO_KEY='sortie-take1';
 // Separate immutable official cache from the private imported track and mute marker.
 const OFFICIAL_CACHE_KEY='sortie-official-e57492b49257e8f4d80c6609a1758adaf18ae127';
@@ -204,7 +206,8 @@ async function init(){
  catch{status.textContent='Opening art failed to load. Refresh and retry.';entryFailure='Opening could not load. You can skip opening and enter Command Hub.';syncEntry();return;}
  try{animatic=new SortieAnimatic(airliftCanvas,skyLayer,plate,veil,flightBack,consoleArt,releaseReady,releasePressed);}catch{status.textContent='WebGL unavailable for the animatic. Opening preview cannot initialize.';entryFailure='Opening requires WebGL. You can try entering Command Hub.';syncEntry();return;}
  prepareLaunch(compactLaunch);ready=true;entryProgress='OPENING AUDIO';controls();view(0);if(restoring)await restoreAudio();if(previewTitle&&!playing&&!starting){seekTo(SORTIE_END);if(production){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();}}else if(production)void start();syncEntry();
- if(production)window.setTimeout(()=>{void prewarmHub((done,total)=>{stage.dataset.hubPrewarm=done+'/'+total;});},900);
+ revealScene();
+ if(production)window.setTimeout(()=>{prefetchScene('./hangar.html');void prewarmHub((done,total)=>{stage.dataset.hubPrewarm=done+'/'+total;});},900);
 }
 function loop(){raf=0;if(document.hidden)return;if(!playing){if(titleIdle&&!document.hidden)view(SORTIE_END,titleIdleBase+(performance.now()-titleIdle)/1000);schedule();return;}if(audioActive&&!audio.running){if(!production){stop();status.textContent='Audio interrupted. Tap PLAY to resume.';return;}local=audio.time;audio.stop();audioActive=false;anchor=performance.now()-local*1000;syncSound();}const end=loaded?audio.end:SORTIE_END;local=Math.min(end,audioActive?audio.time:(performance.now()-anchor)/1000);view(Math.min(local,SORTIE_END),local);if(local>=end-.008){stop();local=end;titleIdleBase=end;view(SORTIE_END,end);titleIdle=performance.now();schedule();status.textContent=loaded?'TAKE 1 · Song complete. Tap REPLAY for music from zero.':'End of current sortie. Select Take 1 for music or tap REPLAY.';}schedule();}
 for(const btn of document.querySelectorAll<HTMLButtonElement>('[data-cue]'))btn.onclick=()=>seekTo(Number(btn.dataset.cue));

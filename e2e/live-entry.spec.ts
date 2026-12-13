@@ -34,3 +34,29 @@ test('skip hands off safely without starting AI or input early',async({page})=>{
  expect(await page.locator('#game').getAttribute('data-sortie-elapsed')).toBe('0.000');
  await expect(page.locator('#transform')).toBeVisible();
 });
+
+test('N7 Hub prewarm, continuous scene reveal and blocked audio never gate sortie',async({page})=>{
+ test.setTimeout(100000);
+ await page.addInitScript(()=>{
+  const C=window.AudioContext;if(C){const resume=C.prototype.resume;C.prototype.resume=function(){if(!navigator.userActivation?.hasBeenActive)return Promise.reject(Error('autoplay blocked'));return resume.call(this);};}
+ });
+ await page.goto('/sortie.html?mode=game&preview=title');
+ await expect(page.locator('#title-start')).toBeVisible({timeout:40000});
+ await page.locator('#title-start').click();
+ await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true',{timeout:25000});
+ await expect(page.locator('html')).toHaveAttribute('data-scene-transit','revealed');
+ await expect(page.locator('#hangar')).toHaveAttribute('data-battle-prewarm','14/14',{timeout:45000});
+ const keys=await page.evaluate(async()=> (await (await caches.open('skyfront-hub-art-v1')).keys()).map(r=>r.url));
+ expect(keys.some(k=>k.includes('/op/audio/break-through-r2-take1.mp3?skyfront-sha256='))).toBe(true);
+ await page.route('**/op/sortie/guide-painted.webp',r=>r.abort());await page.route('**/op/sortie/sky-hd.webp',r=>r.abort());
+ await page.route('**/op/audio/sortie-alert-b-bs05.wav',r=>r.abort());await page.route('**/op/audio/break-through-r2-take1.mp3',r=>r.abort());
+ await page.locator('#sortie').click();
+ const game=page.locator('#game');await expect(game).toHaveAttribute('data-session','match',{timeout:25000});
+ await expect(game).toHaveAttribute('data-sortie-phase','cinematic',{timeout:25000});
+ await expect(page.locator('html')).toHaveAttribute('data-scene-transit','revealed');
+ await expect(game).toHaveAttribute('data-sortie-warm-hits','12');
+ await expect(page.locator('.live-sortie-launch')).toHaveCount(0);
+ await expect(game).toHaveAttribute('data-sortie-audio',/deferred|running|muted/);
+ await page.screenshot({path:'test-results/n7-direct-'+test.info().project.name+'.png'});
+ await page.locator('.live-sortie-skip').click();await expect(game).toHaveAttribute('data-sortie-phase','playing',{timeout:20000});
+});

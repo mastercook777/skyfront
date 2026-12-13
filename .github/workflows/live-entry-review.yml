@@ -18,7 +18,8 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test e2e/live-entry.spec.ts --workers=1
+      - run: npx playwright test e2e/live-entry.spec.ts --grep 'N7 Hub prewarm' --workers=1
+      - run: npx playwright test e2e/live-entry.spec.ts --grep-invert 'N7 Hub prewarm' --workers=1
       - name: Emit compact actual review frames
         if: always()
         run: |

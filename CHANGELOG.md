@@ -1,3 +1,6 @@
+## v0.5.155 — T1/N7 continuous entry
+- Fade Title→Hub and Hub→sortie across navigation, reveal after real first frame. Prewarm verified sortie assets/audio while configuring; remove mandatory repeated audio confirmation and rejoin current cue on ordinary input. Preserve approved visual/audio assets and battle timeline.
+
 ## v0.5.154 — Ready Room Take 2 / persistent Hub music
 - Producer-selected original MP3, one shared Hub music source, sample-continuous loop candidate, unobtrusive mute, gesture retry, background pause and sortie fade. Verified optional prewarm/CDN fallback; preserve approved visuals, OP and battle music.
 

@@ -1,0 +1,7 @@
+/* Neutral optical occlusion across document boundaries. No scene geometry changes. */
+html::after{content:"";position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:#0b1520;opacity:0;transition:opacity .28s ease-out}
+html[data-scene-transit=leaving]::after,html[data-scene-transit=covered]::after{opacity:1}
+html[data-scene-transit=covered]::after{transition:none}
+html[data-scene-transit=leaving]::after{pointer-events:auto;transition:opacity .22s ease-in}
+html[data-scene-transit=covered],html[data-scene-transit=leaving]{background:#0b1520}
+@media(prefers-reduced-motion:reduce){html::after{transition:none!important}}

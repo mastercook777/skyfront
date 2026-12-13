@@ -17,6 +17,7 @@ export class PreviewAudio{
  use(buffer:AudioBuffer|null){this.stop();this.buffer=buffer;this.position=0;}
  async resume(){const ctx=this.getContext();if(ctx.state!=='running')await ctx.resume();if(ctx.state!=='running')throw new Error('Audio not running');}
  playAt(offset:number,fadeIn=0){this.stop();if(!this.buffer||!this.ctx)throw new Error('No decoded audio');const at=Math.max(0,Math.min(this.end,offset));this.position=at;if(at>=this.end-.001)return;const node=this.ctx.createBufferSource();node.buffer=this.buffer;{const gain=this.ctx.createGain(),level=this.muted?0:1;gain.gain.setValueAtTime(fadeIn>0?0:level,this.ctx.currentTime);if(fadeIn>0)gain.gain.linearRampToValueAtTime(level,this.ctx.currentTime+Math.min(.2,fadeIn));node.connect(gain);gain.connect(this.ctx.destination);this.gain=gain;}this.startTime=this.ctx.currentTime;this.source=node;node.start(0,at);}
+ fadeOut(seconds=.22){if(this.gain&&this.ctx){const p=this.gain.gain,t=this.ctx.currentTime;p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(0,t+seconds);}}
  get end(){return this.buffer?.duration??this.duration;}
  get time(){return Math.min(this.end,this.position+(this.source&&this.ctx?Math.max(0,this.ctx.currentTime-this.startTime):0));}
  get running(){return this.ctx?.state==='running';}

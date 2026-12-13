@@ -1,0 +1,16 @@
+const key='skyfront.sceneArrival';
+export function revealScene(){if(document.documentElement.dataset.sceneTransit==='covered')document.documentElement.dataset.sceneTransit='revealed';}
+export function transitionTo(href:string,fade:()=>void=()=>{}){
+ const root=document.documentElement;if(root.dataset.sceneTransit==='leaving')return;
+ const url=new URL(href,location.href);if(url.origin!==location.origin){location.assign(url.href);return;}
+ try{sessionStorage.setItem(key,JSON.stringify({path:url.pathname,at:Date.now()}));}catch{/* optional */}
+ root.dataset.sceneTransit='leaving';fade();
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ window.setTimeout(()=>{try{location.assign(url.href);}catch{root.dataset.sceneTransit='revealed';}},reduced?0:250);
+}
+// HTTP cache hint only; no hidden game instance or additional GPU context.
+export function prefetchScene(path:string){
+ const href=new URL(path,location.href).href;if(document.head.querySelector('link[data-scene-prefetch="'+href+'"]'))return;
+ if((navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData)return;
+ const link=document.createElement('link');link.rel='prefetch';link.href=href;link.dataset.scenePrefetch=href;document.head.append(link);
+}

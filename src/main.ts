@@ -391,7 +391,7 @@ function finishEntryMetrics(){
  game.dataset.sortiePerf=JSON.stringify({frames:entryFrames.length,frameP50:stat(entryFrames,.5),frameP95:stat(entryFrames,.95),renderCpuP95:stat(entryCpu,.95),maxFrame:Math.round(Math.max(0,...entryFrames)),drawCallsP50:stat(entryCalls,.5),trianglesP50:stat(entryTriangles,.5),pixelRatio:renderer.getPixelRatio(),bufferBefore:entryHandoffSize,bufferAfter:renderer.domElement.width+'x'+renderer.domElement.height,mobile:matchMedia('(pointer:coarse)').matches});
 }
 function syncSortieMix(){liveSortie.setMix(el<HTMLInputElement>('soundEnabled').checked,Number(el<HTMLInputElement>('soundVolume').value)/100);}
-function beginLiveSortie(direct=false){clearInput();battleAudio.stopPreview();battleAudio.flight(0,false,0);syncSortieMix();entryWarm=false;prepareEntryQuality();battleBoundary.update(0,0,false);delete game.dataset.sortiePerf;liveSortie.begin(direct&&el<HTMLInputElement>('soundEnabled').checked);if(!entryScenery){entryScenery=createEntryScenery();scene.add(entryScenery);}if(!entryWake)entryWake=new LiveEntryWake(scene);entryScenery.visible=true;for(const n of Array.from(game.children))if(n instanceof HTMLElement&&n.id!=='viewport'&&n!==liveSortie.root)n.inert=true;}
+function beginLiveSortie(direct=false){clearInput();battleAudio.stopPreview();battleAudio.flight(0,false,0);syncSortieMix();entryWarm=false;prepareEntryQuality();battleBoundary.update(0,0,false);delete game.dataset.sortiePerf;liveSortie.begin(direct);if(!entryScenery){entryScenery=createEntryScenery();scene.add(entryScenery);}if(!entryWake)entryWake=new LiveEntryWake(scene);entryScenery.visible=true;for(const n of Array.from(game.children))if(n instanceof HTMLElement&&n.id!=='viewport'&&n!==liveSortie.root)n.inert=true;}
 function drawLiveEntry(t:number,now:number){
  const view=el('viewport'),aspect=view.clientWidth/Math.max(1,view.clientHeight),targetHalf=frustumTarget(),altitude=cityFlightHeight(pilot.x,pilot.z,config.altitude),p=liveEntryPose(t,pilot,altitude,targetHalf,aspect,weakPerspective);
  half=p.half;perspectiveCamera.fov=p.fov;updateCameraFrustum(aspect);camera=weakPerspective?perspectiveCamera:orthoCamera;camera.position.set(p.camera.x,p.camera.y,p.camera.z);camera.lookAt(p.camera.cx,p.camera.ty,p.camera.cz);
@@ -567,7 +567,9 @@ el('updateNow').onclick=restartForUpdate;el('resultUpdate').onclick=restartForUp
 el('updateLater').onclick=()=>{dismissedVersion=pendingVersion;refreshUpdateUI();focusBattlefield();};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshUpdateUI();void checkUpdates();}});
 window.addEventListener('pageshow',event=>{if(event.persisted){refreshUpdateUI();void checkUpdates();}});
-const liveSortie=new LiveSortie(game);document.addEventListener('visibilitychange',()=>liveSortie.visibility(!document.hidden));window.addEventListener('pagehide',()=>liveSortie.visibility(false));
+const liveSortie=new LiveSortie(game);
+for(const event of ['touchend','pointerup','click','keydown'])window.addEventListener(event,e=>{if(e.isTrusted)liveSortie.resumeOnGesture();},{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>liveSortie.visibility(!document.hidden));window.addEventListener('pagehide',()=>liveSortie.visibility(false));
 const entryUrl=new URL(location.href),hubRequested=entryUrl.searchParams.get('deploy')==='hub',hubSetup=parseHubLaunch(entryUrl.searchParams);
 enterMode('playground');
 if(hubRequested){for(const key of ['deploy','army','rival'])entryUrl.searchParams.delete(key);try{history.replaceState(history.state,'',entryUrl);}catch{}if(hubSetup)deployDeck(hubSetup.cards,hubSetup.opponent,true);else openDeck();}

@@ -159,7 +159,7 @@ test('N6 opening prewarms verified Hub art and next page reuses it',async({page}
  await page.goto('/sortie.html?mode=game&preview=title');
  await expect(page.locator('#stage')).toHaveAttribute('data-hub-prewarm','4/4',{timeout:55000});
  const keys=await page.evaluate(async()=> (await (await caches.open('skyfront-hub-art-v1')).keys()).map(r=>r.url));
- expect(keys).toHaveLength(4);expect(keys.every(k=>/[?&]skyfront-sha256=[a-f0-9]{64}$/.test(k))).toBe(true);
+ expect(keys.filter(k=>/\/(bridge-foreground-p10|service-bay-p5|projector-p19|operator-p3\.10-open)\.webp\?/.test(k))).toHaveLength(4);expect(keys.every(k=>/[?&]skyfront-sha256=[a-f0-9]{64}$/.test(k))).toBe(true);
  await page.route('**/hub/bridge-foreground-p10.webp',r=>r.abort());
  await page.route('**/hub/service-bay-p5.webp',r=>r.abort());
  await page.goto('/hangar.html');

@@ -69,13 +69,14 @@ function imageReady(image:HTMLImageElement):Promise<void>{
 }
 // Optional same-origin content-addressed cache for the next scene.
 export const HUB_WARM_PATHS=['hub/bridge-foreground-p10.webp','hub/service-bay-p5.webp','hub/projector-p19.webp','op/title/operator-p3.10-open.webp'] as const;
+export const BATTLE_WARM_PATHS=['op/sortie/guide-painted.webp','op/audio/sortie-alert-b-bs05.wav','op/cockpit-frame.webp','op/sortie/throttle-grip.webp','op/sortie/throttle-console.webp','op/sortie/plane-layer.webp','op/sortie/sky-hd.webp','op/sortie/tunnel-painted.webp','op/sortie/release-ready.webp','op/sortie/release-pressed.webp','hub/service-bay-p5.webp','hub/bridge-foreground-p10.webp','op/title/operator-p3.10-open.webp','op/audio/break-through-r2-take1.mp3'] as const;
 const HUB_CACHE='skyfront-hub-art-v1';
 function warmKey(url:string){
  if(!globalThis.caches||!globalThis.crypto?.subtle||typeof __SKYFRONT_ASSET_HASHES__==='undefined')return null;
  const asset=new URL(url,location.href),base=primaryOrigin();
  if(asset.origin!==base.origin||!asset.pathname.startsWith(base.pathname))return null;
  const path=asset.pathname.slice(base.pathname.length);
- if(!(HUB_WARM_PATHS as readonly string[]).includes(path)&&path!==HUB_MUSIC_PATH)return null;
+ if(!(HUB_WARM_PATHS as readonly string[]).includes(path)&&path!==HUB_MUSIC_PATH&&!(BATTLE_WARM_PATHS as readonly string[]).includes(path))return null;
  const hash=__SKYFRONT_ASSET_HASHES__[path];if(!hash)return null;
  const key=new URL(asset.href);key.search='';key.hash='';key.searchParams.set('skyfront-sha256',hash);
  return {key:key.href,hash,path:asset.pathname};
@@ -121,6 +122,26 @@ export function prewarmHub(progress:(done:number,total:number)=>void=()=>{}){
   void fetchHubMusic().catch(()=>{});
  })();return warming;
 }
+let battleWarming:Promise<void>|null=null;
+export function prewarmBattle(progress:(done:number,total:number)=>void=()=>{}){
+ if(battleWarming)return battleWarming;
+ battleWarming=(async()=>{
+  let done=0;const total=BATTLE_WARM_PATHS.length;
+  if((navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData){progress(0,total);return;}
+  for(const path of BATTLE_WARM_PATHS){
+   if(document.hidden)break;
+   const url=new URL(path,primaryOrigin()).href,entry=warmKey(url);if(!entry)continue;
+   try{
+    if(!await readWarmAsset(url)){
+     const audio=path.endsWith('.mp3')||path.endsWith('.wav');
+     let blob:Blob;try{blob=await getBlob(url,audio?2500:1800,false,entry.hash);}catch{blob=await retryAsset(url,audio?20000:8500);}
+     if(!await storeWarmAsset(url,blob))continue;
+    }
+    progress(++done,total);
+   }catch{/* no impact on launch */}
+  }
+ })().finally(()=>{battleWarming=null;});return battleWarming;
+}
 export async function decodeAssetImage(image:HTMLImageElement):Promise<void>{
  const original=image.src;
  let blob=await readWarmAsset(original);
@@ -139,12 +160,17 @@ export async function decodeAssetImage(image:HTMLImageElement):Promise<void>{
  try{await bounded(imageReady(image),3500);}catch(e){URL.revokeObjectURL(objectUrl);throw e;}
 }
 // Give the healthy primary its full budget while hedging early on a slow connection.
-export async function fetchOpeningAudio(url:string):Promise<Blob>{
+async function downloadOpeningAudio(url:string):Promise<Blob>{
  const route=assetRoute(url);if(!route){try{return await getBlob(url,22000);}catch{return getBlob(url,20000,true);}}
  const controller=new AbortController();let timer:ReturnType<typeof setTimeout>|undefined;
  const primary=getBlob(url,22000,false,undefined,controller.signal).catch(()=>getBlob(url,20000,true,route.hash,controller.signal));
  const mirror=new Promise<Blob>((resolve,reject)=>{timer=setTimeout(()=>mirrorBlob(route,20000,controller.signal).then(resolve,reject),2500);});
  try{return await firstAsset([primary,mirror]);}finally{if(timer!==undefined)clearTimeout(timer);controller.abort();}
+}
+
+export async function fetchOpeningAudio(url:string):Promise<Blob>{
+ const cached=await readWarmAsset(url);if(cached)return cached;
+ const blob=await downloadOpeningAudio(url);void storeWarmAsset(url,blob);return blob;
 }
 
 // Optional, hash-verified Hub music, shared by prewarm and the Hub loader.

@@ -1,4 +1,5 @@
 import {fetchHubMusic} from './asset-network';
+import {transitionTo} from './scene-transit';
 import {HUB_MUSIC_GAIN,HUB_EXIT_FADE,prepareHubLoop} from './hub-music-loop';
 const KEY='skyfront.hub.muted',OPENING_KEY='skyfront.opening.muted';
 function initialMute(){try{return (localStorage.getItem(KEY)??localStorage.getItem(OPENING_KEY))==='1';}catch{return false;}}
@@ -73,9 +74,8 @@ export function installHubMusic(root:HTMLElement,button:HTMLButtonElement){
   const a=e.target instanceof Element?e.target.closest<HTMLAnchorElement>('a#sortie,a.back,#hub-recovery a'):null;
   if(!a||!a.href||a.inert||a.getAttribute('aria-disabled')==='true')return;
   if(leaving){e.preventDefault();return;}
-  if(!source||muted||ctx?.state!=='running')return;
   e.preventDefault();leaving=true;setGain(0,HUB_EXIT_FADE);sync();
-  window.setTimeout(()=>location.assign(a.href),Math.round(HUB_EXIT_FADE*1000)+20);
+  transitionTo(a.href);
  });
  function pause(){if(ctx&&ctx.state==='running')void ctx.suspend().catch(()=>{});sync();}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else{unlock();sync();}});

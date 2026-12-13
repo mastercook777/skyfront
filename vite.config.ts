@@ -1,4 +1,4 @@
-import {defineConfig} from 'vite';
+import {defineConfig,type HtmlTagDescriptor} from 'vite';
 import pkg from './package.json';
 import {createHash} from 'node:crypto';
 import {existsSync,readdirSync,readFileSync} from 'node:fs';
@@ -16,8 +16,11 @@ export default defineConfig({
   name:'skyfront-version',
   transformIndexHtml:{order:'post',handler(html,ctx){
    const versioned=html.replaceAll('__SKYFRONT_BUILD_VERSION__',pkg.version);
-   if(!ctx.path.endsWith('/sortie.html'))return versioned;
-   return {html:versioned,tags:[{tag:'style',attrs:{id:'title-release-style','data-release':pkg.version},children:readFileSync('src/sortie-title.css','utf8'),injectTo:'head'}]};
+   if(!/\/(sortie|hangar|game)\.html$/.test(ctx.path))return versioned;
+   const tags:HtmlTagDescriptor[]=[{tag:'style',attrs:{id:'scene-transit-style'},children:readFileSync('src/scene-transit.css','utf8'),injectTo:'head' as const},
+    {tag:'script',attrs:{id:'scene-transit-boot'},children:readFileSync('src/scene-transit-boot.js','utf8'),injectTo:'head' as const}];
+   if(ctx.path.endsWith('/sortie.html'))tags.push({tag:'style',attrs:{id:'title-release-style','data-release':pkg.version},children:readFileSync('src/sortie-title.css','utf8'),injectTo:'head'});
+   return {html:versioned,tags};
   }},
   configureServer(server){server.middlewares.use('/version.json',(_req,res)=>{res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');res.end(versionManifest);});},
   generateBundle(){this.emitFile({type:'asset',fileName:'version.json',source:versionManifest});}
