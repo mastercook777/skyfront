@@ -1,0 +1,24 @@
+name: Voice P01-R3 - exact preferred selection
+on:
+  push:
+    branches: [voice-p01-r3]
+    paths: ['.github/workflows/voice-p01-r3.yml']
+permissions:
+  contents: write
+jobs:
+  select:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: voice-p01-r3
+      - name: Restore full briefing and verify exact audio selection
+        run: python3 tools/voice-lab/select-p01-r3.py
+      - name: Commit reviewed selection
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/voice-lab/p01-r3 public/voice-lab/catalog.json
+          git commit -m 'P01-R3: restore complete briefing; preserve all approved takes'
+          git push origin HEAD:voice-p01-r3
