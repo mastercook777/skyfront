@@ -1,0 +1,41 @@
+name: Comms C01 - public verification
+on:
+  push:
+    branches: [comms-c01-integration]
+    paths: ['.github/workflows/comms-c01-public-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Verify public entry and all seven captured frames
+        run: |
+          python3 - <<'PY'
+          import urllib.request,time,json,hashlib,re
+          base='https://mastercook777.github.io/skyfront/'
+          src='https://raw.githubusercontent.com/mastercook777/skyfront/04174cd5f19e09f0bc4089e10e1913f82dae1f68/'
+          def get(url):
+              with urllib.request.urlopen(url,timeout=12) as r:
+                  assert r.status==200
+                  return r.read()
+          for i in range(45):
+              try:
+                  html=get(base+'comms.html').decode()
+                  assert 'COMMS / CUT-IN' in html and 'P01-R3' in html
+                  assert 'comms.html' in get(base+'dialogue.html').decode()
+                  break
+              except Exception:
+                  if i==44: raise
+                  time.sleep(4)
+          expected=get(src+'public/comms/frames/manifest.json')
+          assert get(base+'comms/frames/manifest.json')==expected
+          for name in json.loads(expected)['frames']:
+              path='comms/frames/'+name+'.webp'
+              assert hashlib.sha256(get(base+path)).digest()==hashlib.sha256(get(src+'public/'+path)).digest(),path
+              print('PASS',path)
+          for asset in re.findall(r'(?:src|href)="(\./assets/[^"]+)"',html):
+              assert get(base+asset[2:])
+          print('PASS deployed Comms Studio and current dialogue navigation')
+          PY
