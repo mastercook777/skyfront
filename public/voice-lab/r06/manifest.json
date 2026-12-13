@@ -1,0 +1,33 @@
+{
+  "revision": "R06",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "model_revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+  "voices": {
+    "A": [
+      "\u51b7\u9759\u738b\u724c / Ace",
+      "Native General American English speaking man in his late twenties. Clear grounded mid-low register, youthful adult military pilot, controlled intensity, precise natural diction, confident but modest, warm underneath. Cinematic English-language sci-fi animation acting. No exaggerated gravel, no non-native accent."
+    ],
+    "B": [
+      "\u70ed\u8840\u5148\u950b / Vanguard",
+      "Native General American English speaking man in his mid twenties. Clear energetic middle register, youthful adult heroic fighter pilot, bright forward resonance, natural American diction, a lively courageous personality and sincere warmth. Expressive Japanese-style mecha animation English dubbing, never cartoonish or shouting by default, no non-native accent."
+    ]
+  },
+  "sha256": {
+    "A-launch-clean.mp3": "16a3bae49e583a67155b35e5a6e0ad2f9a7154a6078495e9400f766067045f0e",
+    "A-launch-radio.mp3": "63c426dc2f2ce7fecae15dc4b98d55add34da72354bc27f4ce276e33923ae888",
+    "A-warning-neutral-clean.mp3": "e1dbe66548215f18d70f3f665ce6a19bf1e27e605a6971bf89876f5c6304298e",
+    "A-warning-neutral-radio.mp3": "e122260a0fac05b01cf6ebd06ddf69f87565802593657b994c061b78ed71b38d",
+    "A-warning-urgent-clean.mp3": "98cd3e7bc16eb8cca627016471eda72fa652d2738823e4086d147d1b8b1f3e11",
+    "A-warning-urgent-radio.mp3": "94770b4558590aa1268ba6c8f423e0c7e9d1da156fc0f350457bd8c51d342ef2",
+    "A-return-clean.mp3": "eeee9ff360397fad57ca75f76b88b3d9563d0b5caf8a528c1f5699f46cf2f28e",
+    "A-return-radio.mp3": "303c5db3ee3c4965e5acd200b9295e374528ccc68b0d14ff6a6063e3596a1703",
+    "B-launch-clean.mp3": "a3861d834e1d339df2bbada1c55ece4f539582531d0e31029e4e174fcf48dd4d",
+    "B-launch-radio.mp3": "7ab920fad5cf15da54f8594e04dc893e79c19e1dc848c00c6ef692f8beb85ba9",
+    "B-warning-neutral-clean.mp3": "b1a083ebef6208f918959f1488c2e514da03c820c5dcd20382cf08d34b5b662b",
+    "B-warning-neutral-radio.mp3": "e57bcc071ecf8ff92c5b0aa2b9e88159bf3dfd02342a9c6355e28da0327035f4",
+    "B-warning-urgent-clean.mp3": "764382987afcc5a9d5a7fdd8d837f56dacd2ae80a8cc32d89817160832ecf1a1",
+    "B-warning-urgent-radio.mp3": "c046a2f5de469d44a072a5e9aa4015dc24f1d428720c92d5d96e854a9579d5eb",
+    "B-return-clean.mp3": "48985c3d0a263090a755a033b2bf514cb719e4f74165bf3c5c77c8f48535727f",
+    "B-return-radio.mp3": "1f0d20673eda3f3e86f4b7d3b6b95494c0aeb027a9f2f2083a172d718b7fb250"
+  }
+}
