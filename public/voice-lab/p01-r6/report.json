@@ -1,0 +1,92 @@
+[
+  {
+    "id": "pilot.how-that-a",
+    "role": "pilot",
+    "voice": "A",
+    "voiceLabel": "A · How's that?!",
+    "scene": "how-that",
+    "sceneLabel": "A · How's that?!",
+    "style": "王牌对决 · 情绪演绎",
+    "text": "How's that?!",
+    "direction": "Just defeated a formidable rival ace after a hard fight. A sudden satisfied, confident challenge, with a firm accented HOW and decisive THAT, grounded adult resonance and a slight grin. Strong and energetic, not a squeal or a high rising question. No extra words.",
+    "identity": "Original Pilot B speaker embedding + directed expressive reference tokens; experimental, listening required",
+    "seconds": 1.68,
+    "encoded_seconds": {
+      "clean": 1.728,
+      "radio": 1.728
+    },
+    "maxSeconds": 2.5,
+    "files": {
+      "clean": "p01-r6/pilot.how-that-a-clean.mp3",
+      "radio": "p01-r6/pilot.how-that-a-radio.mp3"
+    },
+    "speaker_similarity": 0.9647,
+    "attempts": 4,
+    "selected_seed_index": 2,
+    "wall": 61.83,
+    "pitch_median_hz": 337.6,
+    "pitch_p90_hz": 384.7,
+    "reference_text": "That was a tough fight. How's that?!",
+    "reference_sha256": "c5adbfb146f5b10b3484750383a717d35b65e386f66b0a1710d0d212d05d84a7"
+  },
+  {
+    "id": "pilot.not-this-time-b",
+    "role": "pilot",
+    "voice": "B",
+    "voiceLabel": "B · Not this time!",
+    "scene": "not-this-time",
+    "sceneLabel": "B · Not this time!",
+    "style": "王牌对决 · 情绪演绎",
+    "text": "Not this time!",
+    "direction": "After a close duel against an equally skilled rival ace, a triumphant release of determination. Punch NOT, then drive THIS TIME with firm adult vocal weight and a decisive fall. Energetic and defiant, no smug contempt, no high pitch, no extra words.",
+    "identity": "Original Pilot B speaker embedding + directed expressive reference tokens; experimental, listening required",
+    "seconds": 1.04,
+    "encoded_seconds": {
+      "clean": 1.104,
+      "radio": 1.104
+    },
+    "maxSeconds": 2.5,
+    "files": {
+      "clean": "p01-r6/pilot.not-this-time-b-clean.mp3",
+      "radio": "p01-r6/pilot.not-this-time-b-radio.mp3"
+    },
+    "speaker_similarity": 0.9738,
+    "attempts": 4,
+    "selected_seed_index": 1,
+    "wall": 62.27,
+    "pitch_median_hz": 231.9,
+    "pitch_p90_hz": 288.6,
+    "reference_text": "You almost had me. Not this time!",
+    "reference_sha256": "0d37ce70673b5e2bece9c3eccdddd2f4a0536990a65559ff70c46d3564f76b0d"
+  },
+  {
+    "id": "pilot.now-fight-c",
+    "role": "pilot",
+    "voice": "C",
+    "voiceLabel": "C · Now that's a fight!",
+    "scene": "now-fight",
+    "sceneLabel": "C · Now that's a fight!",
+    "style": "王牌对决 · 情绪演绎",
+    "text": "Now that's a fight!",
+    "direction": "A hard-fought victory against a respected rival ace. Catch the breath and release the tension in a forceful, delighted, confident reaction. Stress NOW and FIGHT, strong adult chest resonance, genuine satisfaction and admiration, energetic Japanese mecha dub but not childish or overly shrill. No extra words.",
+    "identity": "Original Pilot B speaker embedding + directed expressive reference tokens; experimental, listening required",
+    "seconds": 1.28,
+    "encoded_seconds": {
+      "clean": 1.344,
+      "radio": 1.344
+    },
+    "maxSeconds": 3.0,
+    "files": {
+      "clean": "p01-r6/pilot.now-fight-c-clean.mp3",
+      "radio": "p01-r6/pilot.now-fight-c-radio.mp3"
+    },
+    "speaker_similarity": 0.9768,
+    "attempts": 4,
+    "selected_seed_index": 3,
+    "wall": 61.46,
+    "pitch_median_hz": 247.2,
+    "pitch_p90_hz": 300.5,
+    "reference_text": "That was close! Now that's a fight!",
+    "reference_sha256": "f60742693c739579c2fa0525a0ac581f64caf227d8825f023a857ec9b69f0f41"
+  }
+]
