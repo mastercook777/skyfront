@@ -1,0 +1,38 @@
+name: Voice Lab - deployed asset verification
+on:
+  push:
+    branches: [voice-lab-kokoro]
+    paths: ['.github/workflows/voice-lab-live-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check public page and exact audio bytes
+        run: |
+          python3 - <<'PY'
+          import urllib.request, hashlib, json, time
+          base='https://mastercook777.github.io/skyfront/voice-lab/'
+          manifest_url='https://raw.githubusercontent.com/mastercook777/skyfront/baa7f36cf4a99d4a09ef76e8294e674a03be2167/public/voice-lab/manifest.json'
+          def get(url):
+              for i in range(5):
+                  try:
+                      with urllib.request.urlopen(url,timeout=15) as r:
+                          assert r.status==200
+                          return r.read()
+                  except Exception:
+                      if i==4: raise
+                      time.sleep(3)
+          page=get(base+'index.html').decode()
+          assert 'Skyfront / Voice Lab' in page and 'data-play="A"' in page and 'data-play="B"' in page and 'data-play="C"' in page
+          expected=json.loads(get(manifest_url))
+          assert json.loads(get(base+'manifest.json'))==expected
+          for name, digest in expected['sha256'].items():
+              data=get(base+name)
+              assert hashlib.sha256(data).hexdigest()==digest, name
+              print('PASS',name,len(data))
+          assert len(expected['sha256'])==12
+          print('PASS online page and 12 exact MP3 assets')
+          PY
