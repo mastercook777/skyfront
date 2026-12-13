@@ -1,3 +1,6 @@
+## v0.5.132 — P29 pose cache and test hardening
+- Normalize signed zero at neutral, reuse terrain painter across pose updates, alternate sensor direction in browser checks.
+
 ## v0.5.131 — P29 layered optical motion
 - Keep physical console and footer stable, rotate suspended UI, shift bay and ID slightly, reproject the actual holographic map and simulator geometry and beam about a fixed lens. Preserve P28 skins and permission/reduced-motion behavior; cache latest pose, no new WebGL.
 

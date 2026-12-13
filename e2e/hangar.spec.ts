@@ -274,8 +274,9 @@ test('P29 independent optical pose, fixed console and bounded bay observation',a
  for(const id of ['mission','training']){
   await page.locator('#'+id).click();await expect(hub).toHaveAttribute('data-glass','dark');
   await expect.poll(async()=>await stage.getAttribute('data-optical-tilt')).not.toBe('0.0000,0.0000');
-  const physical=await fixed();await page.evaluate(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:-15,gamma:-25})));
-  const before=await stage.getAttribute('data-optical-tilt');await expect.poll(async()=>await stage.getAttribute('data-optical-tilt')).not.toBe(before);
+  const physical=await fixed();const before=await stage.getAttribute('data-optical-tilt');
+  await page.evaluate(sign=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:10+sign*25,gamma:sign*25})),id==='mission'?-1:1);
+  await expect.poll(async()=>await stage.getAttribute('data-optical-tilt')).not.toBe(before);
   expect(await fixed()).toEqual(physical);
   await page.screenshot({path:'test-results/hub-p29-tilt-'+id+'-'+info.project.name+'.png'});
  }

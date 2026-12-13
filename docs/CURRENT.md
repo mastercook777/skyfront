@@ -1,4 +1,4 @@
-# Current handoff — v0.5.131
+# Current handoff — v0.5.132
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Battle Sortie — BS01

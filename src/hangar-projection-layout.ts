@@ -25,7 +25,7 @@ export const opticalPose={
 export type OpticalTilt={yaw:number;pitch:number};
 export const NEUTRAL_TILT:OpticalTilt={yaw:0,pitch:0};
 export function opticalTilt(x:number,y:number):OpticalTilt{
- const steps=(v:number,limit:number)=>Math.round(Math.max(-limit,Math.min(limit,v)))*Math.PI/360;
+ const steps=(v:number,limit:number)=>(Math.round(Math.max(-limit,Math.min(limit,v)))||0)*Math.PI/360;
  return {yaw:steps(x*1.6,8),pitch:steps(-y*1.6,5)};
 }
 export function projectHolo(x:number,z:number,h=0,mode:OpticalMode='operation',tilt=NEUTRAL_TILT):P{

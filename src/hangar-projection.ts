@@ -14,7 +14,7 @@ const smooth=(v:number)=>{v=clamp(v);return v*v*(3-2*v);};
 const rgba=(color:string,a:number)=>color.startsWith('#')&&color.length===7?color+Math.round(clamp(a)*255).toString(16).padStart(2,'0'):color;
 class Relief{
  private terrain:HTMLCanvasElement|null=null;
- private terrainKey='';
+ private terrainKey='';private terrainArt:Relief|null=null;
  private readonly lightFans=new Map<OpticalMode,{canvas:HTMLCanvasElement;key:string}>();
  tilt:OpticalTilt=NEUTRAL_TILT;
  private get poseKey(){return this.tilt.yaw+','+this.tilt.pitch;}
@@ -181,7 +181,7 @@ class Relief{
   if(!this.terrain){this.terrain=document.createElement('canvas');this.terrain.width=1254;this.terrain.height=706;}
   if(this.terrainKey!==this.poseKey){const a=this.terrain,ctx=a.getContext('2d')!;ctx.setTransform(a.width/W,0,0,a.height/H,0,0);ctx.clearRect(0,0,W,H);
    // Reproject actual buildings/terrain at the same pose as animated units.
-   const relief=new Relief(ctx);relief.tilt=this.tilt;relief.terrainLayer();this.terrainKey=this.poseKey;}
+   const relief=this.terrainArt??(this.terrainArt=new Relief(ctx));relief.tilt=this.tilt;relief.terrainLayer();this.terrainKey=this.poseKey;}
   this.c.drawImage(this.terrain,0,0,W,H);
  }
  labelAt(s:string,p:P,col:string,sub?:string,dx=0,dy=-16){
