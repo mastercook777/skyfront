@@ -9,7 +9,7 @@ import {renderGuide,renderThrottle} from './sortie-clearance';
 import {prepareLaunch,renderLayeredLaunch} from './sortie-launch';
 import {SortieAnimatic} from './sortie-animatic';
 import {readTrack,writeTrack} from './op-local-audio';
-import {C06,C06_END,c06Enabled,c06Alarm,c06ActualTime,c06SceneTime} from './comms-sortie-timing';
+import {C06,C06_END,C07_BLEND,C07_SETTLE,C07_WARNING,c06Enabled,c07Enabled,c06Alarm,c06ActualTime,c06SceneTime} from './comms-sortie-timing';
 import {audioContext} from './runtime-audio';
 const base=import.meta.env.BASE_URL;
 const TRACK='op/audio/break-through-r2-take1.mp3',KEY='battle-sortie-official-5d2c337c268ff4d846d340e72d04025b0932c9fb';
@@ -22,11 +22,14 @@ export class LiveSortie{
  private readonly back=this.canvas();private air=this.canvas();private readonly veil=this.canvas();private readonly paint=this.canvas();private readonly cloud=this.canvas();
  private readonly skip=document.createElement('button');private disposed=false;private fromHub=false;private soundEnabled=true;private musicPending=false;private gestureResume=false;private lateMusicOffset=BATTLE_GO;
  private readonly c06=c06Enabled();
+ private readonly c07=c07Enabled();
+ private readonly reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
  private readonly go=this.c06?C06.go:BATTLE_GO;
  private readonly end=this.c06?C06_END:LIVE_END;
  private readonly audio=new BattlePreviewAudio(this.end,this.go);
  private readonly throttleCut=this.canvas();
  private readonly standbyFrame=this.canvas();
+ private readonly guideEnd=this.canvas();
  private standbyPrepared=false;
  private throttleSeen=false;
  actualTime(t:number){return this.c06&&t>=0?c06ActualTime(t):t;}
@@ -51,7 +54,7 @@ export class LiveSortie{
    const assets=this.assets??=this.images();
    this.preparePromise=bounded(Promise.all(Object.values(assets).map(decodeAssetImage)),22000).then(()=>{this.game.dataset.sortieWarmHits=String(Object.values(assets).filter(i=>i.dataset.assetSource==='warm-cache').length);return true;}).catch(()=>{this.preparePromise=null;this.assets=null;return false;});
   }
-  if(!this.alarmPromise)this.alarmPromise=(async()=>{try{const b=await fetchOpeningAudio(base+'op/audio/sortie-alert-b-bs05.wav');const original=await bounded(this.audio.decode(b,warningDurationValid),12000);this.alarmBuffer=this.c06?c06Alarm(original,audioContext()):original;}catch{/* no substituted alarm */}})();
+  if(!this.alarmPromise)this.alarmPromise=(async()=>{try{const b=await fetchOpeningAudio(base+'op/audio/sortie-alert-b-bs05.wav');const original=await bounded(this.audio.decode(b,warningDurationValid),12000);this.alarmBuffer=this.c06?c06Alarm(original,audioContext(),this.c07):original;}catch{/* no substituted alarm */}})();
   if(!this.audioPromise)this.audioPromise=Promise.all([
    this.alarmPromise,
    (async()=>{try{let b:Blob|null=null;try{b=await bounded(readTrack(KEY),1200);}catch{}if(b?.size!==4034603)b=await fetchOpeningAudio(base+TRACK);if(b.size!==4034603)throw Error('Track size');this.trackBuffer=await bounded(this.audio.decode(b,d=>Math.abs(d-178.8)<.35),15000);void writeTrack(b,KEY).catch(()=>{});}catch{/* silent fallback */}})()
@@ -62,7 +65,8 @@ export class LiveSortie{
  begin(fromHub=false){
   this.cancel();this.fromHub=fromHub;this.active=true;this.musicPending=true;this.root.hidden=false;this.game.dataset.sortieActive='true';this.game.dataset.sortiePhase='loading';this.game.dataset.sortieOptics='single-edge-veil';this.game.style.setProperty('--sortie-hud','0');
   for(const e of [this.paint,this.air,this.back,this.plate,this.veil,this.cloud,this.skyGroup])e.hidden=true;this.skyGroup.style.opacity='1';this.skyFrozen=false;delete this.game.dataset.sortieSkySnapshot;this.paint.style.opacity='1';
-  this.standbyPrepared=false;this.throttleSeen=false;delete this.game.dataset.sortieThrottleSeen;
+  this.standbyPrepared=false;this.throttleSeen=false;delete this.game.dataset.sortieThrottleSeen;delete this.game.dataset.sortieTransitionSeen;delete this.game.dataset.sortieImpactSeen;delete this.game.dataset.sortieThrottleGreenSeen;
+  this.stage.style.transform='';this.throttleCut.style.transform='';this.throttleCut.style.opacity='';if(this.c07)this.game.dataset.sortieWarningCount=String(C07_WARNING.length);
   this.skipRequested=false;this.waiting=performance.now();this.wall=this.waiting;this.time=0;this.rawTime=0;this.visualClock.reset();this.skip.focus({preventScroll:true});const g=++this.generation;
   // Resume from the trusted confirmation gesture before awaiting assets.
   const unlocked=this.soundEnabled?bounded(this.audio.resume(),900).then(()=>true).catch(()=>false):Promise.resolve(false);
@@ -71,7 +75,7 @@ export class LiveSortie{
    if(g!==this.generation||!this.active)return;
    if(!ok){this.skipRequested=true;return;}
    try{const a=this.assets!;this.animatic??=new SortieAnimatic(this.air,a.sky,this.plate,this.veil,this.back,a.consoleArt,a.releaseReady,a.releasePressed,true,true);prepareLaunch(matchMedia('(pointer:coarse)').matches);this.animatic.render('formation',.35,16.96385);
-    if(this.c06){renderLayeredLaunch(this.standbyFrame.getContext('2d')!,a.plane,a.sky,a.tunnel,0,0,matchMedia('(pointer:coarse)').matches,true);this.standbyPrepared=true;renderThrottle(this.throttleCut.getContext('2d')!,a.guide,a.cockpit,a.consoleArt,a.grip,0,false);}
+    if(this.c06){renderLayeredLaunch(this.standbyFrame.getContext('2d')!,a.plane,a.sky,a.tunnel,0,0,matchMedia('(pointer:coarse)').matches,true,this.c07);this.standbyPrepared=true;if(this.c07)renderGuide(this.guideEnd.getContext('2d')!,a.guide,1,false,1);renderThrottle(this.throttleCut.getContext('2d')!,a.guide,a.cockpit,a.consoleArt,a.grip,0,false);}
    }
    catch{this.skipRequested=true;return;}
    this.audio.setAlarm(this.alarmBuffer);this.audio.use(this.trackBuffer);this.trackReady=!!this.trackBuffer;
@@ -118,7 +122,8 @@ export class LiveSortie{
  }
  render(t:number){
   this.game.dataset.sortiePhase=t<LIVE_REVEAL?'cinematic':'live-entry';
-  if(this.c06){this.game.dataset.sortieActualTime=this.actualTime(t).toFixed(3);this.game.dataset.sortieGreen=String(t>=BATTLE_GO);if(t>=BATTLE_GO)this.throttleCut.hidden=true;}
+  if(this.c06){this.game.dataset.sortieActualTime=this.actualTime(t).toFixed(3);this.game.dataset.sortieGreen=String(t>=BATTLE_GO);if(t>=BATTLE_GO)this.throttleCut.hidden=true;
+   if(this.c07){const u=this.actualTime(t)-C06.go;this.stage.style.transform='';this.throttleCut.style.transform='';this.throttleCut.style.opacity='';if(u>=0&&u<.42){this.game.dataset.sortieImpactSeen='true';if(!this.reduceMotion){const k=Math.exp(-u*9)*(1-Math.min(1,u/.42)),dx=-.78*k*Math.cos(u*36),dy=.34*k*Math.cos(u*27);this.stage.style.transform='translate('+dx+'%,'+dy+'%) scale('+(1+.032*k)+')';}}}}
   if(t<LIVE_REVEAL){
    this.renderEarly(t);
    // Snapshot while the submitted WebGL pixels are still valid.
@@ -142,8 +147,8 @@ export class LiveSortie{
   const a=this.assets;if(!a)return;
   if(this.c06&&time<BATTLE_GO){const t=this.actualTime(time),c=this.paint.getContext('2d')!;this.skyGroup.hidden=true;this.cloud.hidden=true;this.paint.hidden=false;this.paint.style.opacity='1';this.air.hidden=this.veil.hidden=this.back.hidden=this.plate.hidden=true;
    if(t<C06.standby){renderGuide(c,a.guide,Math.min(1,Math.max(0,(t-.76)/2.25)),false,Math.min(1,t/C06.standby));this.game.dataset.sortieShot='warning';}
-   else{if(this.standbyPrepared){c.setTransform(1,0,0,1,0,0);c.drawImage(this.standbyFrame,0,0);}else renderLayeredLaunch(c,a.plane,a.sky,a.tunnel,0,t,matchMedia('(pointer:coarse)').matches,true);this.game.dataset.sortieShot='red-standby';}
-   if(t>=C06.throttle){if(!this.throttleSeen){this.throttleSeen=true;this.game.dataset.sortieThrottleSeen='true';}this.throttleCut.hidden=false;renderThrottle(this.throttleCut.getContext('2d')!,a.guide,a.cockpit,a.consoleArt,a.grip,.70*Math.min(1,(t-C06.throttle)/(C06.go-C06.throttle)),false);}
+   else{if(this.standbyPrepared){c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.drawImage(this.standbyFrame,0,0);if(this.c07&&t<C06.standby+C07_BLEND){const x=Math.max(0,Math.min(1,(t-C06.standby)/C07_BLEND)),q=x*x*(3-2*x),zoom=this.reduceMotion?1:1+.035*q;this.game.dataset.sortieTransitionSeen='true';c.save();c.globalAlpha=1-q;c.translate(640,360);c.scale(zoom,zoom);c.drawImage(this.guideEnd,-640,-360);c.restore();}}else renderLayeredLaunch(c,a.plane,a.sky,a.tunnel,0,t,matchMedia('(pointer:coarse)').matches,true,this.c07);this.game.dataset.sortieShot='red-standby';}
+   if(t>=C06.throttle){if(!this.throttleSeen){this.throttleSeen=true;this.game.dataset.sortieThrottleSeen='true';}this.throttleCut.hidden=false;const p=.70*Math.min(1,(t-C06.throttle)/(C06.go-C06.throttle-(this.c07?.14:0)));renderThrottle(this.throttleCut.getContext('2d')!,a.guide,a.cockpit,a.consoleArt,a.grip,p,false);if(this.c07&&!this.reduceMotion){const u=t-(C06.go-.14);if(u>=0){const k=Math.exp(-u*15);this.throttleCut.style.transform='translate('+(.5*Math.cos(u*42)*k)+'%,'+(.7*k)+'%) scale('+(1+.025*k)+')';}}}
    return;
   }
   let visual=time;if(this.c06&&time>=BATTLE_GO&&time<BATTLE_GO+10*BATTLE_BEAT){const u=time-BATTLE_GO;visual=u<C06.flight?BATTLE_GO+2*BATTLE_BEAT+u/C06.flight*4*BATTLE_BEAT:BATTLE_GO+6*BATTLE_BEAT+(u-C06.flight)/(10*BATTLE_BEAT-C06.flight)*4*BATTLE_BEAT;}
@@ -153,8 +158,8 @@ export class LiveSortie{
   if(id==='menu'||id==='standby'){renderGuide(c,a.guide,opt.red,false,opt.guideCamera);if(opt.red<.2){c.fillStyle='rgba(3,9,16,'+(.19*(1-opt.red/.2))+')';c.fillRect(0,0,1280,720);}if(opt.menu>.001&&!this.fromHub)renderHubExit(c,a.hubBay,a.hubRoom,a.operator,opt.menu);}
   else if(id==='clearance')renderGuide(c,a.guide,1,true,opt.guideCamera);
   else if(id==='throttle')renderThrottle(c,a.guide,a.cockpit,a.consoleArt,a.grip,progress,true);
-  else if(id==='launch')renderLayeredLaunch(c,a.plane,a.sky,a.tunnel,opt.launch,time,matchMedia('(pointer:coarse)').matches);
-  else if(id==='flight'){const q=.35+.65*progress;this.animatic?.render('formation',q,16.07306+(18.61817-16.07306)*q);if(overlap)renderLayeredLaunch(c,a.plane,a.sky,a.tunnel,opt.launch,time,matchMedia('(pointer:coarse)').matches);if(opt.cloud>.001)renderLaunchVeil(this.cloud.getContext('2d')!,progress,opt.cloud*.24);}
+  else if(id==='launch'){renderLayeredLaunch(c,a.plane,a.sky,a.tunnel,opt.launch,time,matchMedia('(pointer:coarse)').matches,false,this.c07);if(this.c07){const u=this.actualTime(time)-C06.go;if(u>=0&&(u<C07_SETTLE||(!this.game.dataset.sortieThrottleGreenSeen&&u<.45))){this.throttleCut.hidden=false;this.game.dataset.sortieThrottleGreenSeen='true';this.throttleCut.style.opacity=String(Math.max(.18,1-Math.pow(u/C07_SETTLE,2)));renderThrottle(this.throttleCut.getContext('2d')!,a.guide,a.cockpit,a.consoleArt,a.grip,.86,true);if(!this.reduceMotion){const k=Math.exp(-u*18);this.throttleCut.style.transform='translate('+(-.7*k)+'%,'+(.6*k)+'%) scale('+(1+.025*k)+')';}}}}
+  else if(id==='flight'){const q=.35+.65*progress;this.animatic?.render('formation',q,16.07306+(18.61817-16.07306)*q);if(overlap)renderLayeredLaunch(c,a.plane,a.sky,a.tunnel,opt.launch,time,matchMedia('(pointer:coarse)').matches,false,this.c07);if(opt.cloud>.001)renderLaunchVeil(this.cloud.getContext('2d')!,progress,opt.cloud*.24);}
   else if(id==='dive')this.animatic?.render('descent',Math.min(.499999,progress),18.61817+(20.31690-18.61817)*progress);
  }
  finish(){
@@ -165,7 +170,7 @@ export class LiveSortie{
   this.lateMusicOffset=this.playing&&this.time>=BATTLE_GO?this.end:this.go;
   this.releaseVisuals();this.active=false;this.root.hidden=true;revealScene();delete this.game.dataset.sortieActive;this.game.dataset.sortiePhase='playing';this.game.style.removeProperty('--sortie-hud');this.generation++;
  }
- private releaseVisuals(){this.throttleCut.hidden=true;this.stage.style.backgroundColor='';// Retain the single sky renderer across rematches. No context loss, canvas resize or GPU teardown at handoff.
+ private releaseVisuals(){this.stage.style.transform='';this.throttleCut.style.transform='';this.throttleCut.style.opacity='';this.throttleCut.hidden=true;this.stage.style.backgroundColor='';// Retain the single sky renderer across rematches. No context loss, canvas resize or GPU teardown at handoff.
   for(const e of [this.paint,this.air,this.back,this.plate,this.veil,this.cloud,this.skyGroup])e.hidden=true;this.skyGroup.style.opacity='1';this.playing=false;this.clock=false;}
  cancel(){this.generation++;this.audio.stop();this.music=false;this.musicPending=false;if(this.active)this.releaseVisuals();this.active=false;this.root.hidden=true;delete this.game.dataset.sortieActive;delete this.game.dataset.sortiePhase;this.game.style.removeProperty('--sortie-hud');}
  dispose(){this.disposed=true;this.cancel();this.animatic?.dispose();this.animatic=null;for(const i of Object.values(this.assets??{}))releaseAssetImage(i);this.assets=null;this.trackBuffer=null;this.alarmBuffer=null;this.audio.dispose();}
