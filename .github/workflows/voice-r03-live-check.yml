@@ -1,0 +1,39 @@
+name: Voice Lab R03 - deployed asset verification
+on:
+  push:
+    branches: [voice-qwen-r03]
+    paths: ['.github/workflows/voice-r03-live-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check public R03 page and exact audio bytes
+        run: |
+          python3 - <<'PY'
+          import urllib.request, hashlib, json, time
+          base='https://mastercook777.github.io/skyfront/voice-lab/r03/'
+          source='https://raw.githubusercontent.com/mastercook777/skyfront/beeb559847e461260990d71d90c4376342555036/public/voice-lab/r03/manifest.json'
+          def get(url):
+              with urllib.request.urlopen(url,timeout=10) as r:
+                  assert r.status==200
+                  return r.read()
+          expected=json.loads(get(source))
+          for i in range(24):
+              try:
+                  page=get(base+'index.html').decode()
+                  assert 'Voice Lab R03' in page and 'warning-urgent' in page
+                  assert json.loads(get(base+'manifest.json'))==expected
+                  break
+              except Exception:
+                  if i==23: raise
+                  time.sleep(5)
+          for name, digest in expected['sha256'].items():
+              data=get(base+name)
+              assert hashlib.sha256(data).hexdigest()==digest, name
+              print('PASS',name,len(data))
+          assert len(expected['sha256'])==8
+          print('PASS online page and 8 exact MP3 assets')
+          PY
