@@ -1,0 +1,106 @@
+[
+  {
+    "id": "pilot.takedown-a",
+    "role": "pilot",
+    "voice": "A",
+    "voiceLabel": "A · 战斗激情",
+    "scene": "takedown",
+    "sceneLabel": "击坠敌方主角机",
+    "style": "A",
+    "text": "Got him!",
+    "direction": "A sudden victorious burst during a fierce dogfight. Audible delighted adrenaline, punchy rising attack, stress the first word and snap the final consonant. Strong, not conversational. No laughter or extra words.",
+    "identity": "Original Pilot B speaker embedding + directed expressive reference tokens; experimental, listening required",
+    "seconds": 0.88,
+    "encoded_seconds": {
+      "clean": 0.936,
+      "radio": 0.936
+    },
+    "maxSeconds": 1.8,
+    "files": {
+      "clean": "p01-r5/pilot.takedown-a-clean.mp3",
+      "radio": "p01-r5/pilot.takedown-a-radio.mp3"
+    },
+    "speaker_similarity": 0.9537,
+    "attempts": 1,
+    "reference_text": "Yes! That's what I'm talking about!",
+    "reference_sha256": "266bfea1d1720279d4e07105d3b59ab89ca029659eda9a8e0eb1b87647c0c1d1"
+  },
+  {
+    "id": "pilot.takedown-b",
+    "role": "pilot",
+    "voice": "B",
+    "voiceLabel": "B · 日式机甲动画感",
+    "scene": "takedown",
+    "sceneLabel": "击坠敌方主角机",
+    "style": "B",
+    "text": "Got him!",
+    "direction": "High-energy Japanese mecha anime English dub: young hero finally defeats the rival. Fierce bright triumphant shout with a sharp attack, soaring confident pitch and decisive clipped release. Much more intensity than ordinary speech; no extra words.",
+    "identity": "Original Pilot B speaker embedding + directed expressive reference tokens; experimental, listening required",
+    "seconds": 0.88,
+    "encoded_seconds": {
+      "clean": 0.936,
+      "radio": 0.936
+    },
+    "maxSeconds": 1.8,
+    "files": {
+      "clean": "p01-r5/pilot.takedown-b-clean.mp3",
+      "radio": "p01-r5/pilot.takedown-b-radio.mp3"
+    },
+    "speaker_similarity": 0.925,
+    "attempts": 1,
+    "reference_text": "Yes! That's what I'm talking about!",
+    "reference_sha256": "ad2f4c190673003c57890a217a8667b69776c13cfa969a5ba7e0eb5f16af894c"
+  },
+  {
+    "id": "pilot.shotdown-a",
+    "role": "pilot",
+    "voice": "A",
+    "voiceLabel": "A · 战斗激情",
+    "scene": "shotdown",
+    "sceneLabel": "自身被击坠",
+    "style": "A",
+    "text": "Damn it! I'm going down!",
+    "direction": "A violent sudden impact in the cockpit. Explosive angry frustrated first exclamation, short breath, then rapid strained urgent words as the craft falls. Fight against the loss of control, not a calm status report. No extra words.",
+    "identity": "Original Pilot B speaker embedding + directed expressive reference tokens; experimental, listening required",
+    "seconds": 1.68,
+    "encoded_seconds": {
+      "clean": 1.728,
+      "radio": 1.728
+    },
+    "maxSeconds": 3.2,
+    "files": {
+      "clean": "p01-r5/pilot.shotdown-a-clean.mp3",
+      "radio": "p01-r5/pilot.shotdown-a-radio.mp3"
+    },
+    "speaker_similarity": 0.9755,
+    "attempts": 1,
+    "reference_text": "Damn it! I can't hold her steady!",
+    "reference_sha256": "500c2c8342c51d390c53c8e4d2b738355ed84fb9583b175980c8695777ce7efb"
+  },
+  {
+    "id": "pilot.shotdown-b",
+    "role": "pilot",
+    "voice": "B",
+    "voiceLabel": "B · 日式机甲动画感",
+    "scene": "shotdown",
+    "sceneLabel": "自身被击坠",
+    "style": "B",
+    "text": "Damn it! I'm going down!",
+    "direction": "High-intensity Japanese mecha anime English dub: the brave young hero is hit hard. An explosive raw shout of furious disbelief, a tiny broken breath, then desperate forceful strained falling delivery as he loses control. Still intelligible, no cartoon voice, no extra words.",
+    "identity": "Original Pilot B speaker embedding + directed expressive reference tokens; experimental, listening required",
+    "seconds": 2.88,
+    "encoded_seconds": {
+      "clean": 2.928,
+      "radio": 2.928
+    },
+    "maxSeconds": 3.2,
+    "files": {
+      "clean": "p01-r5/pilot.shotdown-b-clean.mp3",
+      "radio": "p01-r5/pilot.shotdown-b-radio.mp3"
+    },
+    "speaker_similarity": 0.9839,
+    "attempts": 1,
+    "reference_text": "Damn it! I can't hold her steady!",
+    "reference_sha256": "6b6a8208c9d54384ee67a63b46b35e53cf6d5cde458a922d39a733ccd7f070a4"
+  }
+]
