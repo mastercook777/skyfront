@@ -1,7 +1,7 @@
 import {bounded,decodeAssetImage,fetchOpeningAudio,releaseAssetImage} from './asset-network';
 import {revealScene} from './scene-transit';
 import {BattlePreviewAudio,warningDurationValid} from './battle-sortie-audio';
-import {BATTLE_GO,battleShot,battleOptics} from './battle-sortie-timeline';
+import {BATTLE_GO,BATTLE_BEAT,battleShot,battleOptics} from './battle-sortie-timeline';
 import {EntryFrameClock} from './live-entry-clock';
 import {LIVE_REVEAL,LIVE_END,entryCloudOpacity,entrySkyOpacity} from './live-entry-pose';
 import {renderHubExit,renderLaunchVeil} from './battle-sortie-optics';
@@ -9,6 +9,8 @@ import {renderGuide,renderThrottle} from './sortie-clearance';
 import {prepareLaunch,renderLayeredLaunch} from './sortie-launch';
 import {SortieAnimatic} from './sortie-animatic';
 import {readTrack,writeTrack} from './op-local-audio';
+import {C06,C06_END,c06Enabled,c06Alarm,c06ActualTime,c06SceneTime} from './comms-sortie-timing';
+import {audioContext} from './runtime-audio';
 const base=import.meta.env.BASE_URL;
 const TRACK='op/audio/break-through-r2-take1.mp3',KEY='battle-sortie-official-5d2c337c268ff4d846d340e72d04025b0932c9fb';
 const img=(path:string)=>{const i=new Image();i.src=base+path;return i;};
@@ -19,7 +21,12 @@ export class LiveSortie{
  private readonly plate=document.createElement('img');
  private readonly back=this.canvas();private air=this.canvas();private readonly veil=this.canvas();private readonly paint=this.canvas();private readonly cloud=this.canvas();
  private readonly skip=document.createElement('button');private disposed=false;private fromHub=false;private soundEnabled=true;private musicPending=false;private gestureResume=false;private lateMusicOffset=BATTLE_GO;
- private readonly audio=new BattlePreviewAudio(LIVE_END);
+ private readonly c06=c06Enabled();
+ private readonly go=this.c06?C06.go:BATTLE_GO;
+ private readonly end=this.c06?C06_END:LIVE_END;
+ private readonly audio=new BattlePreviewAudio(this.end,this.go);
+ private readonly throttleCut=this.canvas();
+ actualTime(t:number){return this.c06&&t>=0?c06ActualTime(t):t;}
  private assets:ReturnType<LiveSortie['images']>|null=null;
  private animatic:SortieAnimatic|null=null;
  private preparePromise:Promise<boolean>|null=null;
@@ -32,7 +39,7 @@ export class LiveSortie{
   this.air.addEventListener('webglcontextlost',e=>{e.preventDefault();this.game.dataset.sortieSkyContextLost='true';if(this.active&&this.time<LIVE_REVEAL)this.skipRequested=true;});
   this.plate.alt='';this.plate.hidden=true;this.skyGroup.className='live-sortie-sky';this.skyGroup.hidden=true;this.skyGroup.append(this.plate,this.back,this.air,this.veil);this.stage.append(this.skyGroup,this.paint,this.cloud);
   this.skip.type='button';this.skip.className='live-sortie-skip';this.skip.innerHTML='<svg class="skip-skin" viewBox="0 0 104 32" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M10 1H96L103 8V24L95 31H1V10Z" fill="#0b1622" fill-opacity=".78" stroke="#647f93" stroke-width="1"/><path d="M11 3H94L100 9V23L94 28H4V11Z" fill="#1e3448" fill-opacity=".75"/><path d="M11 2H34L30 4H8Z" fill="#b0c4d4"/><path d="M6 27H92L98 22" stroke="#63839c" stroke-opacity=".7" fill="none"/></svg><span>SKIP</span><svg class="skip-glyph" viewBox="0 0 28 20" aria-hidden="true" focusable="false"><path d="M2 3L13 10L2 17ZM13 3L24 10L13 17Z" fill="currentColor"/><path d="M26 3V17" stroke="currentColor" stroke-width="2"/></svg>';this.skip.setAttribute('aria-label','Skip sortie to battle');this.skip.onclick=()=>{this.skipRequested=true;};
-  this.root.append(this.stage,this.skip);game.append(this.root);
+  this.throttleCut.className='c06-throttle-cut';this.throttleCut.hidden=true;this.root.append(this.stage,this.throttleCut,this.skip);game.append(this.root);
  }
  private canvas(){const c=document.createElement('canvas');c.width=1280;c.height=720;c.hidden=true;return c;}
  private images(){return {guide:img('op/sortie/guide-painted.webp'),cockpit:img('op/cockpit-frame.webp'),grip:img('op/sortie/throttle-grip.webp'),consoleArt:img('op/sortie/throttle-console.webp'),plane:img('op/sortie/plane-layer.webp'),sky:img('op/sortie/sky-hd.webp'),tunnel:img('op/sortie/tunnel-painted.webp'),hubBay:img('hub/service-bay-p5.webp'),hubRoom:img('hub/bridge-foreground-p10.webp'),operator:img('op/title/operator-p3.10-open.webp'),releaseReady:img('op/sortie/release-ready.webp'),releasePressed:img('op/sortie/release-pressed.webp')};}
@@ -41,7 +48,7 @@ export class LiveSortie{
    const assets=this.assets??=this.images();
    this.preparePromise=bounded(Promise.all(Object.values(assets).map(decodeAssetImage)),22000).then(()=>{this.game.dataset.sortieWarmHits=String(Object.values(assets).filter(i=>i.dataset.assetSource==='warm-cache').length);return true;}).catch(()=>{this.preparePromise=null;this.assets=null;return false;});
   }
-  if(!this.alarmPromise)this.alarmPromise=(async()=>{try{const b=await fetchOpeningAudio(base+'op/audio/sortie-alert-b-bs05.wav');this.alarmBuffer=await bounded(this.audio.decode(b,warningDurationValid),12000);}catch{/* no substituted alarm */}})();
+  if(!this.alarmPromise)this.alarmPromise=(async()=>{try{const b=await fetchOpeningAudio(base+'op/audio/sortie-alert-b-bs05.wav');const original=await bounded(this.audio.decode(b,warningDurationValid),12000);this.alarmBuffer=this.c06?c06Alarm(original,audioContext()):original;}catch{/* no substituted alarm */}})();
   if(!this.audioPromise)this.audioPromise=Promise.all([
    this.alarmPromise,
    (async()=>{try{let b:Blob|null=null;try{b=await bounded(readTrack(KEY),1200);}catch{}if(b?.size!==4034603)b=await fetchOpeningAudio(base+TRACK);if(b.size!==4034603)throw Error('Track size');this.trackBuffer=await bounded(this.audio.decode(b,d=>Math.abs(d-178.8)<.35),15000);void writeTrack(b,KEY).catch(()=>{});}catch{/* silent fallback */}})()
@@ -76,7 +83,7 @@ export class LiveSortie{
   if(this.disposed||!this.soundEnabled||!this.audio.running||!this.musicPending)return;
   if(this.active){
    if(!this.playing||this.skipRequested)return;
-   if(this.clock&&(!this.trackBuffer||this.music||this.rawTime<BATTLE_GO))return;
+   if(this.clock&&(!this.trackBuffer||this.music||this.rawTime<this.go))return;
    if(!this.alarmBuffer&&!this.trackBuffer)return;
    this.audio.setAlarm(this.alarmBuffer);this.audio.use(this.trackBuffer);
    this.audio.playAt(this.rawTime,true,.15);this.clock=true;this.music=!!this.trackBuffer;this.trackReady=!!this.trackBuffer;
@@ -98,13 +105,14 @@ export class LiveSortie{
   if(this.skipRequested||!this.playing&&now-this.waiting>8500)return LIVE_END;
   if(!this.playing)return -1;
   if(this.clock&&!this.audio.running)this.clock=false;
-  if(!this.clock||!this.music&&this.rawTime>=BATTLE_GO)this.attachAvailableAudio();
+  if(!this.clock||!this.music&&this.rawTime>=this.go)this.attachAvailableAudio();
   const dt=Math.max(0,(now-this.wall)/1000);this.wall=now;
-  if(this.clock&&this.audio.running)this.rawTime=Math.max(this.rawTime,this.audio.time);else this.rawTime=Math.min(LIVE_END,this.rawTime+Math.min(.1,dt));
-  this.time=this.visualClock.advance(this.rawTime,dt);return this.time;
+  if(this.clock&&this.audio.running)this.rawTime=Math.max(this.rawTime,this.audio.time);else this.rawTime=Math.min(this.end,this.rawTime+Math.min(.1,dt));
+  this.time=this.visualClock.advance(this.c06?c06SceneTime(this.rawTime):this.rawTime,dt);return this.time;
  }
  render(t:number){
   this.game.dataset.sortiePhase=t<LIVE_REVEAL?'cinematic':'live-entry';
+  if(this.c06){this.game.dataset.sortieActualTime=this.actualTime(t).toFixed(3);this.game.dataset.sortieGreen=String(t>=BATTLE_GO);this.throttleCut.hidden=true;}
   if(t<LIVE_REVEAL){
    this.renderEarly(t);
    // Snapshot while the submitted WebGL pixels are still valid.
@@ -125,7 +133,16 @@ export class LiveSortie{
   this.paint.style.opacity='1';this.paint.hidden=false;this.skyGroup.hidden=true;this.skyFrozen=true;this.game.dataset.sortieSkySnapshot='true';
  }
  private renderEarly(time:number){
-  const a=this.assets;if(!a)return;const {shot,progress}=battleShot(time),id=shot.id,opt=battleOptics(time),live=id==='flight'||id==='dive',overlap=id==='flight'&&opt.blend<.999,c=this.paint.getContext('2d')!;
+  const a=this.assets;if(!a)return;
+  if(this.c06&&time<BATTLE_GO){const t=this.actualTime(time),c=this.paint.getContext('2d')!;this.skyGroup.hidden=true;this.cloud.hidden=true;this.paint.hidden=false;this.paint.style.opacity='1';this.air.hidden=this.veil.hidden=this.back.hidden=this.plate.hidden=true;
+   if(t<C06.standby){renderGuide(c,a.guide,Math.min(1,Math.max(0,(t-.76)/2.25)),false,Math.min(1,t/C06.standby));this.game.dataset.sortieShot='warning';}
+   else{renderLayeredLaunch(c,a.plane,a.sky,a.tunnel,0,t,matchMedia('(pointer:coarse)').matches,true);this.game.dataset.sortieShot='red-standby';}
+   if(t>=C06.throttle){this.throttleCut.hidden=false;renderThrottle(this.throttleCut.getContext('2d')!,a.guide,a.cockpit,a.consoleArt,a.grip,.70*Math.min(1,(t-C06.throttle)/(C06.go-C06.throttle)),false);}
+   return;
+  }
+  let visual=time;if(this.c06&&time>=BATTLE_GO&&time<BATTLE_GO+10*BATTLE_BEAT){const u=time-BATTLE_GO;visual=u<C06.flight?BATTLE_GO+2*BATTLE_BEAT+u/C06.flight*4*BATTLE_BEAT:BATTLE_GO+6*BATTLE_BEAT+(u-C06.flight)/(10*BATTLE_BEAT-C06.flight)*4*BATTLE_BEAT;}
+  const {shot,progress}=battleShot(visual),id=shot.id,opt=battleOptics(visual),live=id==='flight'||id==='dive',overlap=id==='flight'&&opt.blend<.999,c=this.paint.getContext('2d')!;
+  if(this.c06)this.game.dataset.sortieShot=id;
   this.skyGroup.hidden=!live;this.skyGroup.style.opacity='1';this.cloud.hidden=opt.cloud<=.001;this.cloud.style.opacity='1';this.paint.hidden=live&&!overlap;this.paint.style.opacity=overlap?String(1-opt.blend):'1';this.air.hidden=!live;this.veil.hidden=!live;if(!live){this.back.hidden=true;this.plate.hidden=true;}
   if(id==='menu'||id==='standby'){renderGuide(c,a.guide,opt.red,false,opt.guideCamera);if(opt.red<.2){c.fillStyle='rgba(3,9,16,'+(.19*(1-opt.red/.2))+')';c.fillRect(0,0,1280,720);}if(opt.menu>.001&&!this.fromHub)renderHubExit(c,a.hubBay,a.hubRoom,a.operator,opt.menu);}
   else if(id==='clearance')renderGuide(c,a.guide,1,true,opt.guideCamera);
@@ -138,11 +155,11 @@ export class LiveSortie{
   if(!this.active)return;
   // Skipping before clearance starts the approved music once at its head;
   // normal completion leaves the very same scheduled source playing.
-  if((!this.playing||this.time<BATTLE_GO)&&this.audio.running&&this.trackBuffer){this.audio.use(this.trackBuffer);this.audio.playAt(BATTLE_GO,true);this.music=true;}
-  this.lateMusicOffset=this.playing&&this.time>=BATTLE_GO?LIVE_END:BATTLE_GO;
+  if((!this.playing||this.time<BATTLE_GO)&&this.audio.running&&this.trackBuffer){this.audio.use(this.trackBuffer);this.audio.playAt(this.go,true);this.music=true;}
+  this.lateMusicOffset=this.playing&&this.time>=BATTLE_GO?this.end:this.go;
   this.releaseVisuals();this.active=false;this.root.hidden=true;revealScene();delete this.game.dataset.sortieActive;this.game.dataset.sortiePhase='playing';this.game.style.removeProperty('--sortie-hud');this.generation++;
  }
- private releaseVisuals(){this.stage.style.backgroundColor='';// Retain the single sky renderer across rematches. No context loss, canvas resize or GPU teardown at handoff.
+ private releaseVisuals(){this.throttleCut.hidden=true;this.stage.style.backgroundColor='';// Retain the single sky renderer across rematches. No context loss, canvas resize or GPU teardown at handoff.
   for(const e of [this.paint,this.air,this.back,this.plate,this.veil,this.cloud,this.skyGroup])e.hidden=true;this.skyGroup.style.opacity='1';this.playing=false;this.clock=false;}
  cancel(){this.generation++;this.audio.stop();this.music=false;this.musicPending=false;if(this.active)this.releaseVisuals();this.active=false;this.root.hidden=true;delete this.game.dataset.sortieActive;delete this.game.dataset.sortiePhase;this.game.style.removeProperty('--sortie-hud');}
  dispose(){this.disposed=true;this.cancel();this.animatic?.dispose();this.animatic=null;for(const i of Object.values(this.assets??{}))releaseAssetImage(i);this.assets=null;this.trackBuffer=null;this.alarmBuffer=null;this.audio.dispose();}
