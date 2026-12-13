@@ -1,3 +1,6 @@
+## v0.5.169 — D01 tab registration and switching
+- Keep Dialogue Animation in the existing OP Studio navigation; mark portrait switching as loading until the new source has rendered its closed cel.
+
 ## v0.5.168 — D01 dialogue animation Studio
 - Add dedicated Cinematic Studio dialogue tab, approved helmet Pilot and Hub Operator portraits, localized adjustable three-state speaking animation, magnified preview, manual/loop and P01/local voice playback, independent preset persistence and JSON.
 - Isolated review only; no game integration or locked art edits.
