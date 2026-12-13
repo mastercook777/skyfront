@@ -1,0 +1,65 @@
+name: Voice P01-R2 - preferred takes
+on:
+  push:
+    branches: [voice-production-p01-revision2]
+    paths: ['.github/workflows/voice-production-p01-revision2.yml']
+permissions:
+  contents: write
+jobs:
+  produce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: voice-production-p01-revision2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install validated CPU dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg sox libsox-fmt-all
+          python -m pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install qwen-tts==0.1.1 soundfile==0.13.1
+      - name: Select 12 exact takes and generate one corrected line
+        env:
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+          HF_HUB_DISABLE_XET: '1'
+          PYTHONUNBUFFERED: '1'
+        run: python tools/voice-lab/generate-p01-revision2.py
+      - name: Validate source provenance, all durations and catalog
+        run: |
+          python3 - <<'PY'
+          import json,hashlib,pathlib
+          p=pathlib.Path('public/voice-lab')
+          c=json.loads((p/'catalog.json').read_text())
+          assert c['latest']=='P01-R2'
+          seen=set()
+          for v in c['versions']:
+              d=p if v['id']=='R01' else p/v['id'].lower()
+              m=json.loads((d/'manifest.json').read_text())['sha256']
+              for row in v['items']:
+                  for f in row['files'].values():
+                      assert f not in seen
+                      seen.add(f)
+                      assert hashlib.sha256((p/f).read_bytes()).hexdigest()==m[pathlib.Path(f).name],f
+          assert len(seen)==204
+          rows=json.loads((p/'p01-r2/report.json').read_text())
+          for row in rows:
+              assert all(s<=row['maxSeconds'] for s in row['encoded_seconds'].values())
+              src=row['source_revision']
+              for file in row['files'].values():
+                  if src!='new':
+                      assert (p/file).read_bytes()==(p/src/pathlib.Path(file).name).read_bytes()
+              if row['role']=='pilot':assert src=='p01'
+              if row['id']=='op.victory':assert row['text']=='Mission complete. We did it!' and src=='new'
+          assert not list(p.rglob('*.wav'))
+          print('PASS 204 checksums, exact 12 source takes, 1 new cue, all time budgets')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/voice-lab/p01-r2 public/voice-lab/catalog.json
+          git commit -m 'P01-R2: retain preferred takes and remove victory callsign'
+          git push origin HEAD:voice-production-p01-revision2
