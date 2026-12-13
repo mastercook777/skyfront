@@ -1,0 +1,23 @@
+{
+  "revision": "R05",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "model_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+  "reference_sha256": {
+    "tools/voice-lab/references/r04/B-reference.wav": "093052b2297072b030724ad203a50b5cc34c8ab9ded4366a7ce17b397aaf7bb9",
+    "r04/B-warning-urgent-clean.mp3": "f2df592413f87f6adbb3f72c77a1cef50833f4c95aa926f0ea94bd65abc70ce3"
+  },
+  "download_seconds": 12.71,
+  "load_seconds": 2.01,
+  "sha256": {
+    "lock-warning-clean.mp3": "c43fcc3942ef2406d0d172bba04197243e23d325e24d5d7408f2b92845e9aca8",
+    "lock-warning-radio.mp3": "b064a66c1f9da00d70054a3db775d8ff52c5916c6c20d77f9338f40d91ce36bf",
+    "lock-return-clean.mp3": "d6eab9b3c363c129bc75ba00c6e839fde1425b3e40bf0bef5af77568f5feecc8",
+    "lock-return-radio.mp3": "ae02561420b21d6ec12edd15555a9593882c3da45be4a8664af2bcc708dad89f",
+    "lock-new-calm-clean.mp3": "4fc500b3c74b282bdf5f739a65cc3861af764c29d0e3c0c15fb988a2d2615c61",
+    "lock-new-calm-radio.mp3": "46b9338fcf968aa01ddb93b3124d6c8d1af75f1f5a05927ba88446c0e3bd7769",
+    "lock-new-urgent-clean.mp3": "d102e4b0c8e40bb9bba39fffbf5d050c924bdbfcc59f6793cdb95fbb14812adc",
+    "lock-new-urgent-radio.mp3": "49cc4f38dcae2fa1daba085fd750536fecd5d9db0badfb1a7b1f90fb880530ee",
+    "urgent-ref-new-urgent-clean.mp3": "e1faf66c38db922fbd285b563d0e7af70a1ea7515600eddcabe5374549d70094",
+    "urgent-ref-new-urgent-radio.mp3": "4d7655099f13dc85f9e89290eaeff237bdce75ab5bca0d684cb1c990b224a426"
+  }
+}

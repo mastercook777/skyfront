@@ -1,0 +1,83 @@
+name: Voice Lab R05 - fixed B voice and storage hygiene
+on:
+  push:
+    branches: [voice-lock-r05]
+    paths: ['.github/workflows/voice-lock-r05.yml']
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: voice-lock-r05
+      - name: Audit existing files and move reference masters out of public tree
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,hashlib,shutil
+          p=pathlib.Path('public/voice-lab')
+          def stats(root):
+              files=[x for x in root.rglob('*') if x.is_file()]
+              return {'files':len(files),'bytes':sum(x.stat().st_size for x in files),'mp3_bytes':sum(x.stat().st_size for x in files if x.suffix=='.mp3'),'wav_bytes':sum(x.stat().st_size for x in files if x.suffix=='.wav')}
+          before=stats(p)
+          refs=pathlib.Path('tools/voice-lab/references/r04')
+          refs.mkdir(parents=True,exist_ok=True)
+          hashes={}
+          for v in ['A','B']:
+              src=p/'r04'/f'{v}-reference.wav'
+              dest=refs/src.name
+              if src.exists():
+                  original=hashlib.sha256(src.read_bytes()).hexdigest()
+                  shutil.move(src,dest)
+                  assert hashlib.sha256(dest.read_bytes()).hexdigest()==original
+              assert dest.exists()
+              hashes[dest.name]=hashlib.sha256(dest.read_bytes()).hexdigest()
+          report={'before_public':before,'after_public':stats(p),'reference_masters':stats(refs),'reference_sha256':hashes}
+          out=pathlib.Path('tools/voice-lab/storage-r04.json')
+          out.write_text(json.dumps(report,indent=2))
+          print(json.dumps(report))
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg sox libsox-fmt-all
+          python -m pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install qwen-tts==0.1.1 soundfile==0.13.1
+      - name: Generate 10 decoded candidates
+        env:
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+          HF_HUB_DISABLE_XET: '1'
+          PYTHONUNBUFFERED: '1'
+        run: python tools/voice-lab/generate-r05.py
+      - name: Validate catalog integrity and publish branch results
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('public/voice-lab')
+          c=json.loads((p/'catalog.json').read_text())
+          seen=set()
+          for v in c['versions']:
+              d=p if v['id']=='R01' else p/v['id'].lower()
+              m=json.loads((d/'manifest.json').read_text())['sha256']
+              for row in v['items']:
+                  for f in row['files'].values():
+                      assert f not in seen
+                      seen.add(f)
+                      assert hashlib.sha256((p/f).read_bytes()).hexdigest()==m[pathlib.Path(f).name],f
+          assert c['latest']=='R05' and len(seen)==110
+          assert not list(p.rglob('*.wav'))
+          pathlib.Path('/tmp/voice-ui.js').write_text((p/'index.html').read_text().split('<script>')[1].split('</script>')[0])
+          print('PASS 110 exact audition files; no public WAV masters')
+          PY
+          node --check /tmp/voice-ui.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/voice-lab tools/voice-lab
+          git commit -m 'Voice Lab R05: B voice-lock candidates and reference master relocation'
+          git push origin HEAD:voice-lock-r05
