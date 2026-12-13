@@ -1,6 +1,5 @@
 /* P3.5 — runtime title, composed above the original live sky and aircraft.
  * Shared C-Lite tokens, slash marks, steel/charcoal stepped bevels. */
-#stage[data-shot="title"] #lettertop,#stage[data-shot="title"] #letterbottom{display:none}
 #animatic-title{container-type:size;display:block;isolation:isolate;inset:0;padding:0;overflow:hidden;pointer-events:none;color:#f1f4f7;font-family:"Arial Narrow","Roboto Condensed",Arial,sans-serif;text-shadow:none}
 #animatic-title .title-shade{position:absolute;inset:0;background:linear-gradient(0deg,#0c1829d4,transparent 44%),linear-gradient(90deg,#0b162954,transparent 51%,transparent 90%,#0b16292b);pointer-events:none}
 #title-logo{position:absolute;display:block;top:48%;left:48%;right:auto;width:48%;height:auto;z-index:4;filter:drop-shadow(0 3px 6px #0a1726a0);transform:translateY(calc((1 - var(--reveal,0)) * -2cqh)) scale(calc(.96 + .04 * var(--reveal,0)));transform-origin:center center}

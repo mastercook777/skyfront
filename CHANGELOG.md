@@ -1,3 +1,7 @@
+## v0.5.166 — R11 remove OP bars and unify outer background
+- Remove both original 3% OP letterbox overlays; preserve 16:9 stage, shot composition and timing.
+- Unify document matte, direct-entry theme and transition covers to existing Loading #07101b across all game scenes. No viewport, HUD or gameplay changes. Add direct-entry WebKit and persistent runtime checks.
+
 ## v0.5.165 — R10 stable startup matte
 - Keep the existing Loading navy background through OP and Title outer margins; align root theme and manifest colors. Remove the generic scene cover only for the cold bootstrap-to-opening swap. No geometry, camera or gameplay changes.
 - Verify actual cold runtime matte/cover continuity and original WebKit layout.

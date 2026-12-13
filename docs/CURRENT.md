@@ -1,5 +1,8 @@
-# Current handoff — v0.5.165
+# Current handoff — v0.5.166
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## R11 — remove OP bars and stabilize global matte
+Producer authorizes removal of two 3% OP letterbox overlays introduced in v0.5.7 (48bd638), and one consistent outer background across production flow. Delete both overlay DOM nodes and CSS; keep original 16:9 stage, all shots, timing, camera and HUD. Use existing Loading #07101b for document/body, direct entry theme, scene occlusion and empty departure fallback; persistent runtime root rule prevents scene-local colors resurfacing. No viewport expansion or changes to in-scene colors. WebKit direct-entry and runtime cross-scene matte checks added; physical Safari acceptance pending.
 
 ## R10 — stable outer matte, no geometry changes
 Producer still sees blue/black background alternation after R9. Compare R7 tree: Hub, battle, live sortie, opening source and base CSS identical; R9 only added conditional outer background. R9 still restored #040810 when Loading hid, root theme remained #102329, and cold swap used #0b1520 cover. Unify root meta/installed app startup and opening outer matte to existing Loading #07101b through Title; skip generic cover for cold bootstrap swap only. Preserve actual 16:9 stage/art, other scene transitions, Hub/battle and voice work. Add real root handoff and WebKit matte regression. Physical Safari chrome appearance remains OS-controlled and requires producer verification.

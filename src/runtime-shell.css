@@ -1,11 +1,12 @@
 #runtime-recovery{position:fixed;z-index:2147483647;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:10px;min-width:240px;max-width:90vw;padding:20px;background:#172c3b;border:1px solid #98c4d8;color:#eef7fc;font:700 13px/1.4 system-ui;text-align:center}
 #runtime-recovery p{margin:0}#runtime-recovery button,#runtime-recovery a{display:block;padding:10px;border:1px solid #9ac5d9;background:#254559;color:#e7f5fc;text-decoration:none;font:inherit;cursor:pointer}
-html[data-skyfront-runtime] body:empty{background:#0b1520}
+/* Persistent document matte stays stable even while swapping scene styles. */
+html[data-skyfront-runtime],html[data-skyfront-runtime] body{background:#07101b}
 
 /* Actual source frame, isolated from the incoming scene's CSS. The Hub
    clone already carries its own landscape rotation; never rotate it twice. */
 html[data-runtime-departure]::after{opacity:0!important;pointer-events:none!important}
 html[data-runtime-waiting]::after{opacity:0!important;pointer-events:auto!important}
-#runtime-departure{position:fixed;inset:0;z-index:2147483646;isolation:isolate;overflow:hidden;pointer-events:auto;background:#101b26;opacity:1}
+#runtime-departure{position:fixed;inset:0;z-index:2147483646;isolation:isolate;overflow:hidden;pointer-events:auto;background:#07101b;opacity:1}
 #runtime-departure[data-state=revealed]{opacity:0;pointer-events:none;transition:opacity .75s cubic-bezier(.35,.05,.25,1)}
 @media(prefers-reduced-motion:reduce){#runtime-departure[data-state=revealed]{transition:opacity .15s linear}}

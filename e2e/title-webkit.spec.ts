@@ -75,3 +75,20 @@ test('bootstrap and opening Loading share background without changing authored f
  await page.evaluate(()=>{document.getElementById('stage')!.dataset.shot='title';});
  expect(await page.locator('#app').evaluate(e=>getComputedStyle(e).backgroundColor)).toBe('rgb(7, 16, 27)');
 });
+
+test('R11 no OP letterbox overlays and same outer matte on all direct game entries',async({page})=>{
+ await page.route('**/assets/*.js',r=>r.abort());
+ await page.setViewportSize({width:390,height:844});
+ for(const url of ['/sortie.html?mode=game','/hangar.html','/game.html']){
+  await page.goto(url);
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content','#07101b');
+  const colors=await page.evaluate(()=>[getComputedStyle(document.documentElement).backgroundColor,getComputedStyle(document.body).backgroundColor,getComputedStyle(document.documentElement,'::after').backgroundColor]);
+  expect(colors).toEqual(Array(3).fill('rgb(7, 16, 27)'));
+  if(url.startsWith('/sortie')){
+   await expect(page.locator('#lettertop,#letterbottom')).toHaveCount(0);
+   await page.evaluate(()=>{document.documentElement.dataset.sortieInitialized='true';document.getElementById('entry-gate')!.hidden=true;});
+   const ratio=await page.locator('#stage').evaluate(e=>e.clientWidth/e.clientHeight);
+   expect(ratio).toBeCloseTo(16/9,1);
+  }
+ }
+});
