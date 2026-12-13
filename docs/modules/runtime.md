@@ -20,3 +20,5 @@ R7: root first paint uses inline scoped CSS, the same clockwise virtual-landscap
 R8: preserve the original OP frame and existing battle full-bleed surface, fill the viewport in Loading, expand wide Title only with height-bounded foreground and uniform sky scaling. Hub measures visualViewport consistently. No OS toolbar override or native fullscreen promise. Keep locked 16:9 layout and L7/L8 flash-free entry.
 
 R9: producer rejects R8; restore R7 geometry and Hub layout. Only match bootstrap and opening Loading background #07101b, including outside the 16:9 stage, while Loading visible. Restore normal authored background after gate closes. No further screen-ratio work.
+
+R10: no screen-ratio changes. Stable #07101b bootstrap/OP/Title outer matte and root/manifest theme; no cold bootstrap scene cover, since both Loading stages match. Other transitions keep original occlusion. Keep authored geometry, OP art and Hub/battle unchanged. Physical Safari chrome still OS-controlled.

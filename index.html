@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#102329"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Skyfront"><link rel="apple-touch-icon" href="./ui/app-192.png"><link rel="icon" type="image/png" href="./ui/app-192.png"><link rel="manifest" href="./manifest.webmanifest"><title>Skyfront</title>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#07101b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Skyfront"><link rel="apple-touch-icon" href="./ui/app-192.png"><link rel="icon" type="image/png" href="./ui/app-192.png"><link rel="manifest" href="./manifest.webmanifest"><title>Skyfront</title>
 <style id="entry-landscape-style">
 /* First paint uses the same clockwise logical surface and 16:9 stage as OP.
    Scoped to the bootstrap DOM so it cannot affect mounted game scenes. */
-html:has(#entry-redirect){background:#07101b}
+html:not([data-runtime-scene]){background:#07101b}
 #entry-redirect{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;display:grid;place-items:center;overflow:hidden;transform-origin:0 0;background:#07101b;text-align:center;box-sizing:border-box}
 #entry-redirect .boot-stage{width:min(100vw,calc(100vh * 16 / 9));width:min(100vw,calc(100dvh * 16 / 9));aspect-ratio:16/9;display:grid;place-items:center;background:#07101b}
 #entry-redirect .boot-card{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(34%,180px);color:#b5c7d8}

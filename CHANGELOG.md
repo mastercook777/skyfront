@@ -1,3 +1,7 @@
+## v0.5.165 — R10 stable startup matte
+- Keep the existing Loading navy background through OP and Title outer margins; align root theme and manifest colors. Remove the generic scene cover only for the cold bootstrap-to-opening swap. No geometry, camera or gameplay changes.
+- Verify actual cold runtime matte/cover continuity and original WebKit layout.
+
 ## v0.5.164 — R9 rollback wide-screen experiment, unify Loading background
 - Restore v0.5.162 stage/Title and Hub layout, including all geometry tests. Match only bootstrap and OP Loading background (#07101b), including outer letterbox, and return to authored background when Loading closes. Preserve other concurrent work.
 

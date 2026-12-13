@@ -62,6 +62,7 @@ test('bootstrap and opening Loading share background without changing authored f
   await expect(page.locator('#entry-redirect')).toBeVisible();
   const boot=await page.evaluate(()=>[document.documentElement,document.body,document.getElementById('entry-redirect')!,document.querySelector('.boot-stage')!].map(e=>getComputedStyle(e).backgroundColor));
   expect(boot).toEqual(Array(4).fill('rgb(7, 16, 27)'));
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content','#07101b');
  }finally{release();}
  await page.goto('/sortie.html?mode=game');
  const gate=page.locator('#entry-gate');await expect(gate).toBeVisible();
@@ -69,5 +70,8 @@ test('bootstrap and opening Loading share background without changing authored f
  expect(opening).toEqual(Array(4).fill('rgb(7, 16, 27)'));
  await page.evaluate(()=>{document.documentElement.dataset.sortieInitialized='true';document.getElementById('entry-gate')!.hidden=true;});
  const stage=await page.locator('#stage').evaluate(e=>({ratio:e.clientWidth/e.clientHeight,bg:getComputedStyle(document.documentElement).backgroundColor}));
- expect(stage.ratio).toBeCloseTo(16/9,1);expect(stage.bg).toBe('rgb(4, 8, 16)');
+ expect(stage.ratio).toBeCloseTo(16/9,1);expect(stage.bg).toBe('rgb(7, 16, 27)');
+ await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content','#07101b');
+ await page.evaluate(()=>{document.getElementById('stage')!.dataset.shot='title';});
+ expect(await page.locator('#app').evaluate(e=>getComputedStyle(e).backgroundColor)).toBe('rgb(7, 16, 27)');
 });

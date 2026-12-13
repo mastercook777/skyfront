@@ -206,3 +206,25 @@ test('bootstrap Loading is logical landscape before the game module executes',as
   }
  }finally{release();}
 });
+
+test('cold runtime Loading handoff never changes outer matte or uses the scene cover',async({page})=>{
+ test.setTimeout(70000);
+ await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(()=>{
+  const samples:{phase:string;root:string;body:string;theme:string;cover:string}[]=[];
+  Object.defineProperty(window,'__bootMatteSamples',{value:samples});
+  const check=()=>{
+   const html=document.documentElement,body=document.body;if(!body)return;
+   const phase=document.getElementById('entry-redirect')?'bootstrap':html.dataset.runtimeScene==='opening'?'opening':'';
+   if(!phase)return;
+   const s={phase,root:getComputedStyle(html).backgroundColor,body:getComputedStyle(body).backgroundColor,theme:document.querySelector('meta[name="theme-color"]')?.getAttribute('content')??'',cover:html.dataset.sceneTransit??''};
+   const last=samples[samples.length-1];if(!last||JSON.stringify(last)!==JSON.stringify(s))samples.push(s);
+  };
+  new MutationObserver(check).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['data-runtime-scene','data-scene-transit','data-sortie-mode','hidden','style']});
+ });
+ await page.goto('/');
+ await expect(page.locator('#skip-op')).toBeVisible({timeout:45000});
+ const samples=await page.evaluate(()=> (window as any).__bootMatteSamples as {phase:string;root:string;body:string;theme:string;cover:string}[]);
+ expect(samples.some(s=>s.phase==='bootstrap')).toBe(true);expect(samples.some(s=>s.phase==='opening')).toBe(true);
+ for(const s of samples){expect(s.root).toBe('rgb(7, 16, 27)');expect(s.body).toBe('rgb(7, 16, 27)');expect(s.theme).toBe('#07101b');expect(s.cover).not.toBe('covered');}
+});

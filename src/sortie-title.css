@@ -66,7 +66,7 @@
 @media(prefers-reduced-motion:reduce){#stage .title-logo-fx{display:none!important}}
 
 /* P4.2 production: same clockwise virtual landscape as battle; no orientation gate. */
-html[data-sortie-mode="game"],html[data-sortie-mode="game"] body{background:#040810;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+html[data-sortie-mode="game"],html[data-sortie-mode="game"] body{background:#07101b;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
 html[data-sortie-mode="game"] #app{position:fixed;left:0;top:0;width:var(--op-view-w,100vw);height:var(--op-view-h,100dvh);max-width:none;padding:0;display:grid;place-items:center;overflow:hidden;transform-origin:0 0}
 html[data-sortie-mode="game"] #app[data-rotation="clockwise"]{transform:translateX(var(--op-shift,100vw)) rotate(90deg)}
 html[data-sortie-mode="game"] #app>header,html[data-sortie-mode="game"] #app>footer{display:none!important}
@@ -121,11 +121,6 @@ html[data-sortie-rotation="clockwise"] .title-panel-body{touch-action:none}
  #stage #animatic-title #title-menu{left:51.5%;width:41%;top:69%}
 }
 
-/* R9 — unify only the two Loading backgrounds, including letterbox space.
-   Keep the authored 16:9 stage, Logo, Title and all gameplay geometry intact. */
-html[data-sortie-mode="game"]:has(#entry-gate:not([hidden])),
-html[data-sortie-mode="game"]:has(#entry-gate:not([hidden])) body,
-html[data-sortie-mode="game"]:has(#entry-gate:not([hidden])) #app,
-html[data-sortie-mode="game"]:not([data-sortie-initialized]),
-html[data-sortie-mode="game"]:not([data-sortie-initialized]) body,
-html[data-sortie-mode="game"]:not([data-sortie-initialized]) #app{background:#07101b}
+/* R10 — keep the outer matte the same throughout bootstrap/Loading/OP/Title.
+   Only background color changes; the authored frame and all art stay intact. */
+html[data-sortie-mode="game"] #app{background:#07101b}

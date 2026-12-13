@@ -81,6 +81,9 @@ async function navigate(route:URL){
  const scene=destination(route);if(!scene||busy)return;
  busy=true;delete root.dataset.runtimeError;
  let nodes:HTMLElement[]|null=null,swapped=false;
+ // Cold opening already has a matching Loading screen. Do not introduce a
+ // differently colored scene cover during the synchronous bootstrap swap.
+ const coldOpening=!scope&&scene==='opening'&&!!document.getElementById('entry-redirect');
  const hubDeparture=root.dataset.runtimeDeparture==='waiting'&&scene==='battle';
  let departure:ReturnType<typeof departureCover>=null;
  try{
@@ -89,7 +92,7 @@ async function navigate(route:URL){
   if(scope&&hubDeparture){departure=departureCover(scope);if(departure)root.dataset.runtimeDeparture='cover';}
   delete root.dataset.runtimeWaiting;
   if(scope&&!departure){delete root.dataset.runtimeDeparture;scope.fadeDeparture();await new Promise<void>(resolve=>window.setTimeout(resolve,600));}
-  root.dataset.sceneTransit='covered';swapped=true;
+  root.dataset.sceneTransit=coldOpening?'revealed':'covered';swapped=true;
   if(departure)scope?.fadeDeparture(true);
   scope?.dispose();scope=null;
   for(const el of styles)el.remove();styles=nodes;nodes=null;

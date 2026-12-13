@@ -1,5 +1,8 @@
-# Current handoff — v0.5.164
+# Current handoff — v0.5.165
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## R10 — stable outer matte, no geometry changes
+Producer still sees blue/black background alternation after R9. Compare R7 tree: Hub, battle, live sortie, opening source and base CSS identical; R9 only added conditional outer background. R9 still restored #040810 when Loading hid, root theme remained #102329, and cold swap used #0b1520 cover. Unify root meta/installed app startup and opening outer matte to existing Loading #07101b through Title; skip generic cover for cold bootstrap swap only. Preserve actual 16:9 stage/art, other scene transitions, Hub/battle and voice work. Add real root handoff and WebKit matte regression. Physical Safari chrome appearance remains OS-controlled and requires producer verification.
 
 ## R9 — rollback R8, Loading background continuity only
 Producer rejects R8 widescreen experiment; restore v0.5.162 layout for Title/OP/Hub, no change to battle. Screenshot pixel sampling confirms first Loading outer area near #080f1a, second outer area #040810 versus inner #07101b. Keep original 16:9 geometry and use #07101b on bootstrap and OP Loading outer surfaces until gate hides. No screen-occupancy work, no new links, preserve audio/voice work. WebKit background/geometry regression added; physical Safari acceptance pending.
