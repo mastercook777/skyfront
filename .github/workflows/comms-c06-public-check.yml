@@ -1,0 +1,44 @@
+name: C06 deployed opt-in verification
+on:
+  push:
+    branches: [comms-c06-integration]
+    paths: ['.github/workflows/comms-c06-public-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Check deployed C06 and all R4 radio assets
+        run: |
+          python3 - <<'PY'
+          import urllib.request,urllib.parse,time,re,json,hashlib
+          base='https://mastercook777.github.io/skyfront/'
+          def get(path):
+              with urllib.request.urlopen(urllib.parse.urljoin(base,path),timeout=12) as r:
+                  assert r.status==200
+                  return r.read()
+          for i in range(60):
+              try:
+                  html=get('?comms=1').decode()
+                  assert '0.5.181' in get('game.html').decode()
+                  scripts=re.findall(r'<script[^>]+src="([^"]+)"',html)
+                  entry=b''.join(get(s) for s in scripts)
+                  match=re.search(rb'live-comms-[A-Za-z0-9_-]+\.js',entry)
+                  assert match
+                  code=get('assets/'+match.group(0).decode())
+                  assert b'p01-r4/report.json' in code and b'c06' in code
+                  report=json.loads(get('voice-lab/p01-r4/report.json'))
+                  manifest=json.loads(get('voice-lab/p01-r4/manifest.json'))
+                  assert len(report)==15
+                  for row in report:
+                      path=row['files']['radio']
+                      assert hashlib.sha256(get('voice-lab/'+path)).hexdigest()==manifest['sha256'][path.split('/')[-1]]
+                  print('PASS public v0.5.181 C06 and all 15 R4 radio clips')
+                  break
+              except Exception as e:
+                  print('await publication:',str(e),flush=True)
+                  if i==59: raise
+                  time.sleep(4)
+          PY
