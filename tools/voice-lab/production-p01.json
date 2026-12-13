@@ -1,0 +1,227 @@
+{
+  "batch": "P01",
+  "locale": "en-US",
+  "status": "production-ready-for-review",
+  "lines": [
+    {
+      "id": "op.launch",
+      "role": "operator",
+      "scene": "launch",
+      "label": "出击许可",
+      "text": "Vanguard, you're cleared for launch. Good luck out there.",
+      "trigger": "sortie clearance",
+      "priority": 1,
+      "cooldown": 0,
+      "oncePerMatch": true
+    },
+    {
+      "id": "pilot.launch",
+      "role": "pilot",
+      "scene": "launch",
+      "label": "出击回应",
+      "text": "Vanguard, launching. I'll take point.",
+      "trigger": "after op.launch",
+      "priority": 1,
+      "cooldown": 0,
+      "oncePerMatch": true
+    },
+    {
+      "id": "op.arrival",
+      "role": "operator",
+      "scene": "arrival",
+      "label": "抵达战场",
+      "text": "You're in the combat zone. Secure the outposts and push toward enemy headquarters.",
+      "trigger": "battle starts",
+      "priority": 1,
+      "cooldown": 0,
+      "oncePerMatch": true
+    },
+    {
+      "id": "op.capture.a",
+      "role": "operator",
+      "scene": "capture-a",
+      "label": "占领 A",
+      "text": "Outpost A is ours. Keep the pressure on.",
+      "trigger": "A ownership becomes blue",
+      "priority": 1,
+      "cooldown": 25,
+      "oncePerMatch": false
+    },
+    {
+      "id": "op.capture.b",
+      "role": "operator",
+      "scene": "capture-b",
+      "label": "占领 B",
+      "text": "Outpost B secured.",
+      "trigger": "B ownership becomes blue",
+      "priority": 1,
+      "cooldown": 25,
+      "oncePerMatch": false
+    },
+    {
+      "id": "op.capture.c",
+      "role": "operator",
+      "scene": "capture-c",
+      "label": "占领 C",
+      "text": "Outpost C secured. Well done.",
+      "trigger": "C ownership becomes blue",
+      "priority": 1,
+      "cooldown": 25,
+      "oncePerMatch": false
+    },
+    {
+      "id": "op.post.lost",
+      "role": "operator",
+      "scene": "post-lost",
+      "label": "据点丢失",
+      "text": "We've lost an outpost. Regroup and take it back.",
+      "trigger": "blue post ownership lost",
+      "priority": 2,
+      "cooldown": 25,
+      "oncePerMatch": false
+    },
+    {
+      "id": "op.post.threat",
+      "role": "operator",
+      "scene": "post-threat",
+      "label": "据点受袭",
+      "text": "One of our outposts is under attack.",
+      "trigger": "blue post newly threatened",
+      "priority": 2,
+      "cooldown": 35,
+      "oncePerMatch": false
+    },
+    {
+      "id": "op.hq.attack",
+      "role": "operator",
+      "scene": "hq-attack",
+      "label": "总部受袭",
+      "text": "Vanguard! Our headquarters is under attack!",
+      "trigger": "blue HQ damage begins",
+      "priority": 3,
+      "cooldown": 40,
+      "oncePerMatch": false
+    },
+    {
+      "id": "op.hq.critical",
+      "role": "operator",
+      "scene": "hq-critical",
+      "label": "总部告急",
+      "text": "Our headquarters is in critical condition! We need you back, now!",
+      "trigger": "blue HQ crosses 25% HP",
+      "priority": 4,
+      "cooldown": 0,
+      "oncePerMatch": true
+    },
+    {
+      "id": "op.hero.critical",
+      "role": "operator",
+      "scene": "hero-critical",
+      "label": "机体告急",
+      "text": "Vanguard, your armor is failing! Get out of there!",
+      "trigger": "player crosses 25% HP",
+      "priority": 3,
+      "cooldown": 35,
+      "oncePerMatch": false
+    },
+    {
+      "id": "pilot.hero.critical",
+      "role": "pilot",
+      "scene": "hero-critical",
+      "label": "机体告急回应",
+      "text": "I'm taking heavy fire! Pulling back!",
+      "trigger": "optional response to op.hero.critical if appropriate",
+      "priority": 2,
+      "cooldown": 35,
+      "oncePerMatch": false
+    },
+    {
+      "id": "op.respawn",
+      "role": "operator",
+      "scene": "respawn",
+      "label": "重新出击",
+      "text": "Vanguard, you're back on the field. Stay sharp.",
+      "trigger": "player respawn completes",
+      "priority": 1,
+      "cooldown": 20,
+      "oncePerMatch": false
+    },
+    {
+      "id": "op.time",
+      "role": "operator",
+      "scene": "time",
+      "label": "时间告急",
+      "text": "One minute remaining. Make it count.",
+      "trigger": "60 seconds remaining",
+      "priority": 2,
+      "cooldown": 0,
+      "oncePerMatch": true
+    },
+    {
+      "id": "op.victory",
+      "role": "operator",
+      "scene": "victory",
+      "label": "胜利",
+      "text": "Enemy forces are down. We did it, Vanguard!",
+      "trigger": "victory",
+      "priority": 3,
+      "cooldown": 0,
+      "oncePerMatch": true
+    },
+    {
+      "id": "pilot.victory",
+      "role": "pilot",
+      "scene": "victory",
+      "label": "胜利回应",
+      "text": "All clear. Nice work down there. Let's head home.",
+      "trigger": "after op.victory",
+      "priority": 2,
+      "cooldown": 0,
+      "oncePerMatch": true
+    },
+    {
+      "id": "op.defeat",
+      "role": "operator",
+      "scene": "defeat",
+      "label": "战败",
+      "text": "The mission is lost. Fall back, Vanguard.",
+      "trigger": "defeat",
+      "priority": 3,
+      "cooldown": 0,
+      "oncePerMatch": true
+    },
+    {
+      "id": "pilot.defeat",
+      "role": "pilot",
+      "scene": "defeat",
+      "label": "战败回应",
+      "text": "Understood. We'll get them next time.",
+      "trigger": "after op.defeat",
+      "priority": 2,
+      "cooldown": 0,
+      "oncePerMatch": true
+    },
+    {
+      "id": "op.draw",
+      "role": "operator",
+      "scene": "draw",
+      "label": "平局",
+      "text": "Time's up. Neither side has won. Return to base.",
+      "trigger": "draw",
+      "priority": 3,
+      "cooldown": 0,
+      "oncePerMatch": true
+    },
+    {
+      "id": "op.return",
+      "role": "operator",
+      "scene": "return",
+      "label": "归航",
+      "text": "You made it... Welcome home, Vanguard.",
+      "trigger": "successful return if implemented",
+      "priority": 1,
+      "cooldown": 0,
+      "oncePerMatch": true
+    }
+  ]
+}
