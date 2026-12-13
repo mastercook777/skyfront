@@ -1,6 +1,9 @@
 # Current handoff — v0.5.160
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
+## Voice Lab R01 — isolated mobile audition
+Producer requests web audition instead of ZIP. Original Kokoro CPU run 49086650732; 12 clean/radio MP3s (548124 bytes), exact artifact import and decode/JS checks passed run 49087676147 after missing-FFmpeg fix. Standalone `/voice-lab/` only; no production bindings or game version change. Phone playback, casting and release verification pending. See modules/voice-lab.md.
+
 ## R5 / L8 — sortie ritual and powered descent
 Producer confirms L7 double white flash resolved; reports weaker cloud/dive visuals, ~1s unresponsive Sortie click and crash-like bank. Preserve L7 no-whiteout and source-frame/audio retirement. Add bounded pitch (0.40 rad) and curvature-derived bank (0.115 rad) in real entry, soften sky-only dive attitude, keep existing travel path/camera/timing. Add masked edge-only parallax clouds, airflow and stronger vapor ribbons, layered HUD reveal. Sortie immediately confirms with brief mechanical tone, transient CTA press/sweep/label and fading side UI; paint feedback before mount; earlier prewarm and inactive battle CSS warm. No locked idle Hub, OP, soundtrack or gameplay changes. Browser/physical review pending.
 
