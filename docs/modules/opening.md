@@ -178,3 +178,6 @@ Producer rejects L1 straight drop and hard flat HQ edges; defer Hub deck integra
 
 ## L3 — polish accepted L2 entry
 Keep timing, audio and actual map reveal. Add lateral flight curvature, tangent-driven yaw/pitch, restrained banking and pull-up, exact zero-speed spawn. For mobile use reduced cinematic render resolution, lighter cloud layers, lower peripheral geometry cost and reuse static shadows while simulation is frozen; restore settings before player control. Log browser frame intervals and CPU render submission; physical iPhone GPU/FPS review still required. No OP or Studio changes.
+
+## L4 — frame-safe handoff
+Producer accepts L3 appearance; reports flash and performance concern. Keep choreography and early audio sync. Guarantee opaque sky/world frames before cloud reveal even after a stalled RAF, continue descent by visual delta (cap .25s). Do not skip landing to catch music clock. Reuse a single sky renderer, omit ground models/wingmen/enemies/salvo from live sky-only mode; never force context loss at handoff. Maintain stable framebuffer DPR, skip redundant resize. Browser metrics and real iPhone acceptance separate. No OP/Studio edits.

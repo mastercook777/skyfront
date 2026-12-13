@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 test('deck launch preserves frozen match, reveals real battlefield and hands off controls',async({page},info)=>{
  test.setTimeout(90000);
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{if(matchMedia('(pointer:coarse)').matches)Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:()=>3});});
  await page.goto('/game.html?prepare=1');
  await expect(page.locator('#deckDialog')).toBeVisible();
  await page.locator('#deckLaunch').click();
@@ -21,7 +22,7 @@ test('deck launch preserves frozen match, reveals real battlefield and hands off
  await expect(page.locator('#viewport canvas')).toBeVisible();
  await expect(page.locator('#matchTime')).toHaveText(/^[67]:[0-5][0-9]$|^7:00$/);
  expect(await game.getAttribute('data-sortie-elapsed')).toBe('0.000');
- const perf=JSON.parse((await game.getAttribute('data-sortie-perf'))!);expect(perf.frames).toBeGreaterThan(0);console.log('L3_FRAME_TIMES '+info.project.name+' '+JSON.stringify(perf));
+ const perf=JSON.parse((await game.getAttribute('data-sortie-perf'))!);expect(perf.frames).toBeGreaterThan(0);expect(perf.bufferBefore).toBe(perf.bufferAfter);expect(await game.getAttribute('data-sortie-sky-context-lost')).toBeNull();if(info.project.name==='mobile')expect(perf.pixelRatio).toBe(1.25);console.log('L4_FRAME_TIMES '+info.project.name+' '+JSON.stringify(perf));
  await page.screenshot({path:'test-results/live-entry-'+info.project.name+'-playing.png'});
  expect(errors).toEqual([]);
 });

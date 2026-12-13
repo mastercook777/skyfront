@@ -1,3 +1,6 @@
+## v0.5.148 — L4 frame-safe sortie (2026-12-13)
+- Avoid handoff framebuffer reallocations/context teardown; guarantee covered sky-to-world transition under stalls; slim live sky initialization and reuse render resources. Preserve L3 visuals and B1 integration.
+
 ## v0.5.147 — B1 in-Hub battle preparation
 - Configure ordered army slots and rival in the Operation terminal, save valid swaps and deploy directly to the existing live sortie. Preserve P33 design, Simulator and Playground; audio gesture fallback on blocked cross-document autoplay.
 

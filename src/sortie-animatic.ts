@@ -34,16 +34,16 @@ export class SortieAnimatic{
  private readonly air=new T.Scene();
  private readonly ground=new T.Scene();
  private readonly plane=createAircraft();
- private readonly wingmen=[createAircraft(),createAircraft()];
- private readonly enemies=Array.from({length:4},()=>createAircraft(true));
+ private readonly wingmen:T.Group[];
+ private readonly enemies:T.Group[];
  private readonly hero=new T.Group();
- private readonly groundPlane=createAircraft();
- private readonly raidPropulsion=new RaidPropulsion(this.groundPlane);
- private readonly entryWake=new RaidEntryWake(this.ground);
- private readonly mech=createMech();
+ private readonly groundPlane!:ReturnType<typeof createAircraft>;
+ private readonly raidPropulsion!:RaidPropulsion;
+ private readonly entryWake!:RaidEntryWake;
+ private readonly mech!:ReturnType<typeof createMech>;
  private readonly bridge!:TransformationRig;
- private readonly cargo=cargoKinds.map(k=>createUnitModel(k));
- private readonly troops=Array.from({length:12},(_,i)=>createUnitModel(lineKinds[i%6],i>=6));
+ private readonly cargo:ReturnType<typeof createUnitModel>[];
+ private readonly troops:ReturnType<typeof createUnitModel>[];
  private readonly contactShadows:T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>[]=[];
  private readonly clouds:T.Sprite[]=[];
  private readonly smoke:T.Sprite[]=[];
@@ -51,7 +51,7 @@ export class SortieAnimatic{
  private readonly bursts:T.Sprite[]=[];
  private readonly tracers:T.Mesh<T.BoxGeometry,T.MeshBasicMaterial>[]=[];
  private readonly contrails:T.Mesh<T.CylinderGeometry,T.MeshBasicMaterial>[]=[];
- private readonly salvo:SalvoFX;
+ private readonly salvo:SalvoFX|null;
  private readonly cloudImage=puffTexture();
  private readonly cloudTex=new T.CanvasTexture(this.cloudImage);
  private readonly ctx:CanvasRenderingContext2D;
@@ -66,13 +66,17 @@ export class SortieAnimatic{
  private readonly flightSun=new T.DirectionalLight(0xffddb0,2.2);
  private readonly flightFill=new T.DirectionalLight(0xaccdff,1.05);
  constructor(canvas:HTMLCanvasElement,private readonly sky:HTMLImageElement,private readonly plate:HTMLImageElement,private readonly veil:HTMLCanvasElement,private readonly flightBack:HTMLCanvasElement,private readonly consoleArt:HTMLImageElement,private readonly releaseReady:HTMLImageElement,private readonly releasePressed:HTMLImageElement,private readonly battlePreview=false,private readonly skyOnly=false){
-  this.renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+  const lightSky=skyOnly&&matchMedia('(pointer:coarse)').matches;
+  this.wingmen=skyOnly?[]:[createAircraft(),createAircraft()];this.enemies=skyOnly?[]:Array.from({length:4},()=>createAircraft(true));
+  this.cargo=skyOnly?[]:cargoKinds.map(k=>createUnitModel(k));this.troops=skyOnly?[]:Array.from({length:12},(_,i)=>createUnitModel(lineKinds[i%6],i>=6));
+  this.renderer=new T.WebGLRenderer({canvas,antialias:!lightSky,alpha:true,powerPreference:'high-performance'});
   this.renderer.setSize(skyOnly&&matchMedia('(pointer:coarse)').matches?960:1280,skyOnly&&matchMedia('(pointer:coarse)').matches?540:720,false);this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.13;this.renderer.setClearColor(0,0);
   this.cloudTex.colorSpace=T.SRGBColorSpace;this.ctx=veil.getContext('2d')!;this.flight=new FlightAtmosphere(flightBack,veil,sky);
   illuminate(this.air);illuminate(this.ground);this.flightSun.position.set(35,27,34);this.flightFill.position.set(-20,4,-20);this.air.add(this.flightSun,this.flightFill);this.air.fog=new T.FogExp2(0xaabfd1,.005);this.ground.background=new T.Color(0x9ba6ad);this.ground.fog=new T.FogExp2(0x9ba6ad,.019);
   this.air.add(this.plane,...this.wingmen,...this.enemies);
   const sprite=(s:T.Scene,color:number)=>{const o=new T.Sprite(new T.SpriteMaterial({map:this.cloudTex,color,transparent:true,depthWrite:false,opacity:.8}));s.add(o);return o;};
   if(!this.skyOnly){
+  this.groundPlane=createAircraft();this.raidPropulsion=new RaidPropulsion(this.groundPlane);this.entryWake=new RaidEntryWake(this.ground);this.mech=createMech();
   this.ground.add(this.hero,...this.cargo,...this.troops);
   const shade=document.createElement('canvas');shade.width=shade.height=64;const sh=shade.getContext('2d')!,grad=sh.createRadialGradient(32,32,3,32,32,31);grad.addColorStop(0,'rgba(22,27,23,.8)');grad.addColorStop(.5,'rgba(22,27,23,.48)');grad.addColorStop(1,'rgba(22,27,23,0)');sh.fillStyle=grad;sh.fillRect(0,0,64,64);
   const shadowTex=new T.CanvasTexture(shade);
@@ -87,10 +91,10 @@ export class SortieAnimatic{
   for(let i=0;i<8;i++){const s=sprite(this.ground,0xffa345);s.material.blending=T.AdditiveBlending;this.bursts.push(s);}
   for(let i=0;i<24;i++){const m=new T.Mesh(new T.BoxGeometry(.07,.07,1.8),new T.MeshBasicMaterial({color:i%3===0?0xffa25c:0xffe6b4}));this.ground.add(m);this.tracers.push(m);}
   }
-  for(let i=0;i<30;i++)this.clouds.push(sprite(this.air,0xf3f6ff));
-  for(let i=0;i<6;i++){const m=new T.Mesh(new T.CylinderGeometry(.015,.11,12,6),new T.MeshBasicMaterial({color:0xd9f2ff,transparent:true,opacity:.37,depthWrite:false}));m.rotation.x=Math.PI/2;this.air.add(m);this.contrails.push(m);}
-  for(let i=0;i<6;i++)this.wakes.push(new FlightWake(this.air));
-  this.salvo=new SalvoFX(this.air,this.cloudTex);
+  for(let i=0;i<(lightSky?20:30);i++)this.clouds.push(sprite(this.air,0xf3f6ff));
+  for(let i=0;i<(skyOnly?2:6);i++){const m=new T.Mesh(new T.CylinderGeometry(.015,.11,12,6),new T.MeshBasicMaterial({color:0xd9f2ff,transparent:true,opacity:.37,depthWrite:false}));m.rotation.x=Math.PI/2;this.air.add(m);this.contrails.push(m);}
+  for(let i=0;i<(skyOnly?2:6);i++)this.wakes.push(new FlightWake(this.air));
+  this.salvo=skyOnly?null:new SalvoFX(this.air,this.cloudTex);
  }
  disposeSkyPreview(){if(!this.skyOnly)return;this.renderer.dispose();this.renderer.forceContextLoss();}
  drawEntryCloud(c:CanvasRenderingContext2D,t:number,amount:number){
@@ -133,7 +137,7 @@ export class SortieAnimatic{
   // Post-callback: coordinated climbing right turn, then independent station keeping. Camera is set before applying the aircraft offsets.
   if(id==='title')for(const [i,o] of [this.plane,...this.wingmen].entries()){const m=titleFlightMotion(t,i);o.position.x+=m.x;o.position.y+=m.y;o.position.z+=m.z;o.rotation.x+=m.pitch;o.rotation.y+=m.yaw;o.rotation.z+=m.roll;}
   this.wakes.forEach((wake,i)=>{const o=i<2?this.plane:this.wingmen[Math.floor(i/2)-1];wake.update(o,i%2===0?-1:1,this.camera,t,compose.wind,polish&&o.visible);});
-  const salvo=this.salvo.update(t,this.camera,attack);this.renderer.render(this.air,this.camera);return salvo;
+  const salvo=this.salvo?.update(t,this.camera,attack)??{missiles:0,trails:0,hits:0};this.renderer.render(this.air,this.camera);return salvo;
  }
  private groundFrame(t:number,p:number,id:AnimaticShot){
   if(!isRaidShot(id))return {carried:0,grounded:0,form:0,kills:0,heroX:0,heroZ:0,engaged:0,cleaveShards:0,cleaveSparks:0,cleaveFlash:0,throttle:0,entryWake:false};

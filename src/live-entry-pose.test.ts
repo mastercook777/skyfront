@@ -1,3 +1,4 @@
+import {EntryFrameClock,battleRenderRatio} from './live-entry-clock';
 import {describe,it,expect} from 'vitest';import * as T from 'three';import {start,defaults} from './sim';import {BATTLE_END,BATTLE_GO} from './battle-sortie-timeline';import {LIVE_REVEAL,LIVE_END,liveEntryPose,gameplayView,entryCloudOpacity,entryFlightPose,SCENERY_X,SCENERY_Z} from './live-entry-pose';import {FIELD_X,FIELD_Z,cityFlightHeight} from './map';import {boundaryDistance,boundaryOpacity} from './battle-boundary';import {LIMIT_X,LIMIT_Z} from './map';import {peripheralHeight} from './render-style';import {terrainColor,peripheralColor,peripheralStamps,peripheralTexture} from './terrain-art';
 describe('L2 live sortie',()=>{
  it('retains native endpoint and gives actual ground descent more screen time',()=>{expect(LIVE_END-BATTLE_END).toBeCloseTo(1.55);for(const aspect of [1.33,16/9,844/390,2.8])for(const perspective of [true,false]){const s=start(),half=Math.min(25,(FIELD_X-2)/aspect),alt=cityFlightHeight(s.x,s.z,defaults.altitude),p=liveEntryPose(LIVE_END,s,alt,half,aspect,perspective);expect(p.x).toBe(s.x);expect(p.z).toBe(s.z);expect(p.y).toBe(alt);expect(p.heading).toBe(s.heading);expect(p.pitch).toBe(0);expect(p.speed).toBe(0);expect(p.camera).toEqual({...gameplayView(s.x,s.z,half,aspect,perspective),ty:0});expect(p.fov).toBe(22);expect(p.half).toBe(half);expect(p.cloud).toBe(0);expect(p.hud).toBe(1);}});
@@ -9,4 +10,14 @@ describe('L3 polish',()=>{
  it('banks and follows a lateral arc, then settles exactly at spawn',()=>{const s=start(),d=LIVE_END-LIVE_REVEAL,q=(p:number)=>entryFlightPose(LIVE_REVEAL+p*d,s,5);expect(q(.15).z).toBeLessThan(0);expect(q(.50).z).toBeGreaterThan(0);expect(q(.30).bank).toBeLessThan(-.12);expect(q(.85).pitch).toBeLessThan(q(.30).pitch);expect(q(1).heading).toBe(s.heading);expect(q(1).bank).toBe(0);});
  it('uses the movement limits, with subtle distance feedback',()=>{expect(boundaryDistance(-LIMIT_X,0)[0]).toBe(0);expect(boundaryDistance(LIMIT_X,0)[1]).toBe(0);expect(boundaryDistance(0,-LIMIT_Z)[2]).toBe(0);expect(boundaryDistance(0,LIMIT_Z)[3]).toBe(0);expect(boundaryOpacity(0)).toBeGreaterThan(boundaryOpacity(5));expect(boundaryOpacity(11)).toBeCloseTo(.18);});
  it('keeps a flat shared normal apron around the texture join',()=>{for(const z of [-30,0,30]){expect(peripheralHeight(FIELD_X,z,FIELD_X,FIELD_Z)).toBe(0);expect(peripheralHeight(FIELD_X+4,z,FIELD_X,FIELD_Z)).toBe(0);expect(peripheralHeight(FIELD_X+25,z,FIELD_X,FIELD_Z)).toBeGreaterThan(0);}});
+});
+
+describe('L4 frame-safe handoff',()=>{
+ it('preserves the audio-led opening, requires two opaque handoff frames and never jumps straight to landing after a stall',()=>{
+  const c=new EntryFrameClock();expect(c.advance(2,.016)).toBe(2);expect(c.advance(LIVE_REVEAL-.2,.016)).toBeCloseTo(LIVE_REVEAL-.2);
+  const sky=c.advance(LIVE_END,.8);expect(sky).toBeLessThan(LIVE_REVEAL);expect(entryCloudOpacity(sky)).toBeGreaterThan(.999);
+  expect(c.advance(LIVE_END,.8)).toBe(LIVE_REVEAL);expect(c.advance(LIVE_END,.8)).toBeCloseTo(LIVE_REVEAL+.25);
+  let t=0;for(let i=0;i<100;i++)t=c.advance(LIVE_END,.1);expect(t).toBe(LIVE_END);c.reset();expect(c.advance(0,.016)).toBe(0);
+ });
+ it('keeps stable mobile render resolution without a handoff allocation',()=>{expect(battleRenderRatio(3,true)).toBe(1.25);expect(battleRenderRatio(2,false)).toBe(1.5);expect(battleRenderRatio(1,true)).toBe(1);});
 });
