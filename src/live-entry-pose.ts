@@ -18,6 +18,7 @@ export function gameplayView(x:number,z:number,half:number,aspect:number,perspec
 export function liveEntryPose(t:number,spawn:Pilot,altitude:number,half:number,aspect:number,perspective:boolean){
  const p=clamp((t-LIVE_REVEAL)/(BATTLE_END-LIVE_REVEAL)),u=smooth(p),move=1-(1-p)**2.6;
  const end=gameplayView(spawn.x,spawn.z,half,aspect,perspective);
+ if(p===1)return {p,half,camera:end,x:spawn.x,y:altitude,z:spawn.z,heading:spawn.heading,pitch:0,speed:0,cloud:0,hud:1};
  const startHalf=Math.max(half,Math.min(34,66/Math.max(.5,aspect)));
  const cameraHalf=mix(startHalf,half,u),d=startHalf/Math.tan(11*Math.PI/180),angle=67*Math.PI/180;
  const sx=spawn.x-16,sy=altitude+21,sz=spawn.z-5;

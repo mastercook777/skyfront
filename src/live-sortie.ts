@@ -21,7 +21,7 @@ export class LiveSortie{
  private animatic:SortieAnimatic|null=null;
  private preparePromise:Promise<boolean>|null=null;
  private audioPromise:Promise<void>|null=null;
- private trackReady=false;private prepared=false;private playing=false;private generation=0;private time=0;private wall=0;private clock=false;private waiting=0;private skipRequested=false;
+ private trackBuffer:AudioBuffer|null=null;private alarmBuffer:AudioBuffer|null=null;private trackReady=false;private playing=false;private generation=0;private time=0;private wall=0;private clock=false;private waiting=0;private skipRequested=false;
  active=false;music=false;
  constructor(private game:HTMLElement){
   this.root.id='live-sortie';this.root.hidden=true;this.root.setAttribute('aria-label','Battle sortie');this.stage.className='live-sortie-stage';
@@ -34,17 +34,18 @@ export class LiveSortie{
  prewarm(){
   if(!this.preparePromise){
    const assets=this.assets??=this.images();
-   this.preparePromise=bounded(Promise.all(Object.values(assets).map(decodeAssetImage)),22000).then(()=>{this.prepared=true;return true;}).catch(()=>{this.preparePromise=null;this.assets=null;this.prepared=false;return false;});
+   this.preparePromise=bounded(Promise.all(Object.values(assets).map(decodeAssetImage)),22000).then(()=>{return true;}).catch(()=>{this.preparePromise=null;this.assets=null;return false;});
   }
   if(!this.audioPromise)this.audioPromise=Promise.all([
-   (async()=>{try{const b=await fetchOpeningAudio(base+'op/audio/sortie-alert-b-bs05.wav');this.audio.setAlarm(await bounded(this.audio.decode(b,warningDurationValid),12000));}catch{/* no substituted alarm */}})(),
-   (async()=>{try{let b:Blob|null=null;try{b=await bounded(readTrack(KEY),1200);}catch{}if(b?.size!==4034603)b=await fetchOpeningAudio(base+TRACK);if(b.size!==4034603)throw Error('Track size');this.audio.use(await bounded(this.audio.decode(b,d=>Math.abs(d-178.8)<.35),15000));this.trackReady=true;void writeTrack(b,KEY).catch(()=>{});}catch{/* silent fallback */}})()
+   (async()=>{try{const b=await fetchOpeningAudio(base+'op/audio/sortie-alert-b-bs05.wav');this.alarmBuffer=await bounded(this.audio.decode(b,warningDurationValid),12000);}catch{/* no substituted alarm */}})(),
+   (async()=>{try{let b:Blob|null=null;try{b=await bounded(readTrack(KEY),1200);}catch{}if(b?.size!==4034603)b=await fetchOpeningAudio(base+TRACK);if(b.size!==4034603)throw Error('Track size');this.trackBuffer=await bounded(this.audio.decode(b,d=>Math.abs(d-178.8)<.35),15000);void writeTrack(b,KEY).catch(()=>{});}catch{/* silent fallback */}})()
   ]).then(()=>{});
   return this.preparePromise;
  }
  setMix(enabled:boolean,volume:number){this.audio.setMix(enabled?volume:0,enabled?volume*.48:0);}
  begin(){
   this.cancel();this.active=true;this.root.hidden=false;this.game.dataset.sortieActive='true';this.game.dataset.sortiePhase='loading';this.game.style.setProperty('--sortie-hud','0');
+  for(const e of [this.paint,this.air,this.back,this.plate,this.veil,this.cloud])e.hidden=true;
   this.note.textContent='PREPARING SORTIE';this.skipRequested=false;this.waiting=performance.now();this.wall=this.waiting;this.time=0;this.skip.focus({preventScroll:true});const g=++this.generation;
   // Resume from the trusted confirmation gesture before awaiting assets.
   const unlocked=bounded(this.audio.resume(),900).then(()=>true).catch(()=>false);
@@ -52,8 +53,9 @@ export class LiveSortie{
   void Promise.all([visuals,unlocked,bounded(this.audioPromise!,6000).catch(()=>{})]).then(([ok,clock])=>{
    if(g!==this.generation||!this.active)return;
    if(!ok){this.skipRequested=true;return;}
-   try{const a=this.assets!;this.animatic=new SortieAnimatic(this.air,a.sky,this.plate,this.veil,this.back,a.consoleArt,a.releaseReady,a.releasePressed,true,true);prepareLaunch(matchMedia('(pointer:coarse)').matches);}
+   try{const a=this.assets!;this.animatic=new SortieAnimatic(this.air,a.sky,this.plate,this.veil,this.back,a.consoleArt,a.releaseReady,a.releasePressed,true,true);prepareLaunch(matchMedia('(pointer:coarse)').matches);this.animatic.render('formation',.35,16.96385);}
    catch{this.skipRequested=true;return;}
+   this.audio.setAlarm(this.alarmBuffer);this.audio.use(this.trackBuffer);this.trackReady=!!this.trackBuffer;
    this.clock=clock&&this.audio.running;this.wall=performance.now();this.playing=true;this.note.textContent='';
    if(this.clock){this.audio.playAt(0,true);this.music=this.trackReady;}
    this.renderEarly(0);
@@ -64,7 +66,7 @@ export class LiveSortie{
   if(!this.active)return BATTLE_END;
   if(this.skipRequested||!this.playing&&now-this.waiting>8500)return BATTLE_END;
   if(!this.playing)return -1;
-  if(this.clock&&this.audio.running)this.time=this.audio.time;else this.time=Math.min(BATTLE_END,this.time+Math.min(.1,Math.max(0,now-this.wall)/1000));
+  if(this.clock&&this.audio.running)this.time=Math.max(this.time,this.audio.time);else this.time=Math.min(BATTLE_END,this.time+Math.min(.1,Math.max(0,now-this.wall)/1000));
   this.wall=now;return this.time;
  }
  render(t:number){
@@ -88,7 +90,7 @@ export class LiveSortie{
   if(!this.active)return;
   // Skipping before clearance starts the approved music once at its head;
   // normal completion leaves the very same scheduled source playing.
-  if((!this.playing||this.time<BATTLE_GO)&&this.audio.running&&this.trackReady){this.audio.playAt(BATTLE_GO,true);this.music=true;}
+  if((!this.playing||this.time<BATTLE_GO)&&this.audio.running&&this.trackBuffer){this.audio.use(this.trackBuffer);this.audio.playAt(BATTLE_GO,true);this.music=true;}
   this.releaseVisuals();this.active=false;this.root.hidden=true;delete this.game.dataset.sortieActive;this.game.dataset.sortiePhase='playing';this.game.style.removeProperty('--sortie-hud');this.generation++;
  }
  private releaseVisuals(){this.animatic?.disposeSkyPreview();this.animatic=null;this.air.remove();this.air=this.canvas();this.stage.insertBefore(this.air,this.veil);this.playing=false;this.clock=false;}
