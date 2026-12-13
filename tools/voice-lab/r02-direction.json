@@ -1,0 +1,174 @@
+{
+  "operator": {
+    "name": "Operator / 作战管制员",
+    "direction": "专业、冷静、关怀；危急时更紧凑，不喊叫。",
+    "voices": [
+      "af_heart",
+      "af_sarah"
+    ],
+    "cues": [
+      {
+        "id": "launch",
+        "label": "出击许可",
+        "text": "Vanguard, all systems are green. You're cleared for launch. Good luck out there, pilot.",
+        "parts": [
+          [
+            "Vanguard.",
+            1,
+            160,
+            0
+          ],
+          [
+            "All systems are green.",
+            1.04,
+            130,
+            0
+          ],
+          [
+            "You're cleared for launch!",
+            1.1,
+            310,
+            1
+          ],
+          [
+            "Good luck out there, pilot.",
+            0.94,
+            0,
+            -1.2
+          ]
+        ]
+      },
+      {
+        "id": "warning",
+        "label": "紧急警告",
+        "text": "Vanguard! Multiple hostiles approaching your position!",
+        "parts": [
+          [
+            "Vanguard!",
+            1.1,
+            90,
+            1.5
+          ],
+          [
+            "Multiple hostiles approaching your position!",
+            1.16,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "support",
+        "label": "战场支援",
+        "text": "Reinforcements are inbound. Just a little longer.",
+        "parts": [
+          [
+            "Reinforcements are inbound.",
+            1.07,
+            190,
+            0.4
+          ],
+          [
+            "Just a little longer.",
+            0.92,
+            0,
+            -0.8
+          ]
+        ]
+      },
+      {
+        "id": "return",
+        "label": "胜利归来",
+        "text": "Mission complete. Welcome home, Vanguard.",
+        "parts": [
+          [
+            "Mission complete.",
+            1.02,
+            260,
+            0.4
+          ],
+          [
+            "Welcome home, Vanguard.",
+            0.93,
+            0,
+            -0.7
+          ]
+        ]
+      }
+    ]
+  },
+  "pilot": {
+    "name": "Pilot / Vanguard 驾驶员",
+    "direction": "年轻、自信、果断；关键战斗瞬间短促有力，不刻意压低嗓音。",
+    "voices": [
+      "am_michael",
+      "am_fenrir"
+    ],
+    "cues": [
+      {
+        "id": "launch",
+        "label": "弹射出击",
+        "text": "Vanguard, launching!",
+        "parts": [
+          [
+            "Vanguard, launching!",
+            1.12,
+            0,
+            1.5
+          ]
+        ]
+      },
+      {
+        "id": "fire",
+        "label": "全弹发射",
+        "text": "All targets locked. Fire!",
+        "parts": [
+          [
+            "All targets locked.",
+            1.05,
+            120,
+            0.6
+          ],
+          [
+            "Fire!",
+            1.12,
+            0,
+            2.2
+          ]
+        ]
+      },
+      {
+        "id": "rescue",
+        "label": "紧急支援",
+        "text": "Hang in there! I'm on my way!",
+        "parts": [
+          [
+            "Hang in there!",
+            1.12,
+            85,
+            1
+          ],
+          [
+            "I'm on my way!",
+            1.16,
+            0,
+            1.7
+          ]
+        ]
+      },
+      {
+        "id": "resolve",
+        "label": "受创反击",
+        "text": "Not done yet!",
+        "parts": [
+          [
+            "Not done yet!",
+            0.97,
+            0,
+            2
+          ]
+        ]
+      }
+    ]
+  }
+}
