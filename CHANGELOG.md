@@ -1,3 +1,6 @@
+## C03 — opt-in real-game character presentation (v0.5.178 experiment)
+- `?comms=1` enables animated sortie Cut-in, event-driven tactical comms and dialogue within actual battle results. Default game unchanged. Reuses exact P01-R3 and accepted dialogue cels. Mobile single-document flow test passed; producer device review pending.
+
 ## v0.5.171 — D02 painted Operator mouth review
 - Independently generated half/open/round mouth cels, exact approved neutral portrait, rigid local registration and skin-tone seam matching; no Operator mouth displacement or production binding. Pilot stays D01 legacy pending approval. Four-state loop and existing cue timing, not audio-envelope sync.
 
