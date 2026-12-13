@@ -65,7 +65,11 @@
       "revisionReference": "pilot",
       "performanceTarget": "Mature original B, composed resolve, no boyish excitement.",
       "synthesisText": "Roger. Launching.",
-      "synthesisShortText": "Launching."
+      "synthesisShortText": "Launching.",
+      "fallbackTexts": [
+        "Roger. Launching.",
+        "Launching."
+      ]
     },
     {
       "id": "op.arrival",
@@ -87,7 +91,12 @@
       "revisionReference": "briefing",
       "performanceTarget": "Calm, clear instructions, decisive falling endings; not excited.",
       "synthesisText": "Secure the outposts. Push toward enemy HQ.",
-      "synthesisShortText": "Secure the outposts. Target enemy HQ."
+      "synthesisShortText": "Secure the outposts. Target enemy HQ.",
+      "fallbackTexts": [
+        "Secure the outposts. Target enemy HQ.",
+        "Secure outposts. Attack enemy HQ.",
+        "Secure the outposts."
+      ]
     },
     {
       "id": "op.capture",
@@ -106,7 +115,11 @@
       "revisionReference": "briefing",
       "performanceTarget": "Matter-of-fact report, no celebratory lift.",
       "synthesisText": "Outpost secured.",
-      "synthesisShortText": "Outpost secured."
+      "synthesisShortText": "Outpost secured.",
+      "fallbackTexts": [
+        "Outpost secured.",
+        "Outpost secure."
+      ]
     },
     {
       "id": "op.post.lost",
@@ -125,7 +138,11 @@
       "revisionReference": "serious",
       "performanceTarget": "Concerned, controlled, declarative falling ending.",
       "synthesisText": "We've lost an outpost.",
-      "synthesisShortText": "Outpost lost."
+      "synthesisShortText": "Outpost lost.",
+      "fallbackTexts": [
+        "We've lost an outpost.",
+        "Outpost lost."
+      ]
     },
     {
       "id": "op.hq.attack",
@@ -144,7 +161,11 @@
       "revisionReference": "serious",
       "performanceTarget": "Urgent, direct, emphasis on HQ, no cheerful upward finish.",
       "synthesisText": "Our HQ is under attack.",
-      "synthesisShortText": "HQ under attack."
+      "synthesisShortText": "HQ under attack.",
+      "fallbackTexts": [
+        "Our HQ is under attack.",
+        "HQ under attack."
+      ]
     },
     {
       "id": "op.hq.critical",
@@ -163,7 +184,11 @@
       "revisionReference": "serious",
       "performanceTarget": "Firm, immediate and serious; no upbeat cadence.",
       "synthesisText": "HQ critical. We need you back.",
-      "synthesisShortText": "HQ critical. Fall back."
+      "synthesisShortText": "HQ critical. Fall back.",
+      "fallbackTexts": [
+        "HQ critical. Fall back.",
+        "HQ critical. Return now."
+      ]
     },
     {
       "id": "op.hero.critical",
@@ -182,7 +207,11 @@
       "revisionReference": "serious",
       "performanceTarget": "Firm warning, concern, not cheerful.",
       "synthesisText": "Vanguard, critical damage.",
-      "synthesisShortText": "Critical damage."
+      "synthesisShortText": "Critical damage.",
+      "fallbackTexts": [
+        "Vanguard, critical damage.",
+        "Critical damage."
+      ]
     },
     {
       "id": "op.victory",
@@ -224,7 +253,11 @@
       "revisionReference": "pilot",
       "performanceTarget": "Original B warmth and grounded satisfaction, no youthful exaggeration.",
       "synthesisText": "Nice work, everyone. Let's head home.",
-      "synthesisShortText": "Nice work. Let's head home."
+      "synthesisShortText": "Nice work. Let's head home.",
+      "fallbackTexts": [
+        "Nice work. Let's head home.",
+        "Let's head home."
+      ]
     },
     {
       "id": "op.defeat",
@@ -246,7 +279,11 @@
       "revisionReference": "serious",
       "performanceTarget": "Restrained disappointment, low-key finality.",
       "synthesisText": "The mission is lost. Fall back, Vanguard.",
-      "synthesisShortText": "Mission lost. Fall back, Vanguard."
+      "synthesisShortText": "Mission lost. Fall back, Vanguard.",
+      "fallbackTexts": [
+        "Mission lost. Fall back, Vanguard.",
+        "Mission lost. Fall back."
+      ]
     },
     {
       "id": "pilot.defeat",
@@ -268,7 +305,11 @@
       "revisionReference": "pilot",
       "performanceTarget": "Original B restrained disappointment and resolve.",
       "synthesisText": "Understood. We'll get them next time.",
-      "synthesisShortText": "We'll get them next time."
+      "synthesisShortText": "We'll get them next time.",
+      "fallbackTexts": [
+        "Understood. We'll get them next time.",
+        "We'll get them next time."
+      ]
     },
     {
       "id": "op.draw",
@@ -290,7 +331,11 @@
       "revisionReference": "serious",
       "performanceTarget": "Neutral finality, no celebratory intonation.",
       "synthesisText": "Time's up. Return to base.",
-      "synthesisShortText": "Return to base."
+      "synthesisShortText": "Return to base.",
+      "fallbackTexts": [
+        "Time's up. Return to base.",
+        "Return to base."
+      ]
     }
   ]
 }
