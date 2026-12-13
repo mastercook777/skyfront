@@ -1,5 +1,8 @@
-# Current handoff — v0.5.174
+# Current handoff — v0.5.175
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## D06 — localized lower-lip shadow only
+Producer explicitly rejects broader face/jaw or mouth redesign. Preserve D02 atlas, D03 matte, D05 registration and cadence byte-for-byte; extract existing sublabial paint from approved neutral locally and reposition by about 1–3 native pixels for half/open/round (round slightly narrower). No new colors, face warping or new art; closed remains exact neutral. Enlarge detail to show the shadow. Studio only; visual acceptance pending.
 
 ## D05 — restore original Operator mouth art
 Producer rejects D04 for less natural motion, lipstick-like color and reference drift. Restore byte-identical D02 atlas and D03 matte/registration/playback; preserve static jaw, exact neutral and Pilot, retain rejected D04 asset for history only. No production scene or voice changes. Do not redraw lips or add makeup to solve motion; any future candidate must reference approved P3.10 and D02 art and preserve their palette and ink. Visual acceptance pending.

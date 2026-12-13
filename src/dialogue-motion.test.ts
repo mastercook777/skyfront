@@ -5,3 +5,23 @@ describe('dialogue preview',()=>{it('keeps presets bounded and states repeatable
 
 import {paintedCelAlpha} from './dialogue-painted-cels';
  it('D03 preserves lower painted lip and feathers only extended skin',()=>{for(const x of [12,42,70]){expect(paintedCelAlpha(x,44)).toBe(255);expect(paintedCelAlpha(x,47)).toBe(255);expect(paintedCelAlpha(x,49)).toBeGreaterThan(220);expect(paintedCelAlpha(x,55)).toBeLessThan(5);for(let y=48;y<55;y++)expect(paintedCelAlpha(x,y+1)).toBeLessThanOrEqual(paintedCelAlpha(x,y));}expect(paintedCelAlpha(0,44)).toBeLessThan(5);});
+
+import {operatorLipShadow,lipShadowMotion} from './dialogue-painted-cels';
+it('D06 moves only original sublabial paint by a few pixels; source stays exact',()=>{
+ const width=100,height=100,x=50,y=30,span=40,data=new Uint8ClampedArray(width*height*4);
+ for(let j=0;j<height;j++)for(let i=0;i<width;i++){
+  const k=(j*width+i)*4,ink=35*Math.max(0,1-((i-53)/7)**2-((j-49)/3)**2);
+  data.set([240-ink,186-ink,151-ink,255],k);
+ }
+ const source={width,height,data},before=data.slice();
+ const center=(p:NonNullable<ReturnType<typeof operatorLipShadow>>)=>{
+  let total=0,weighted=0;for(let j=0;j<p.height;j++)for(let i=0;i<p.width;i++){const d=Math.max(0,240-p.data[(j*p.width+i)*4]);total+=d;weighted+=d*(p.top+j);}
+  return weighted/total;
+ };
+ const half=operatorLipShadow(source,1,x,y,span)!,open=operatorLipShadow(source,2,x,y,span)!,round=operatorLipShadow(source,3,x,y,span)!;
+ expect(half.top).toBeGreaterThan(y+span*.25);expect(open.top+open.height).toBeLessThanOrEqual(y+span*.8);
+ expect(center(half)).toBeGreaterThan(49.4);expect(center(open)).toBeGreaterThan(center(half)+1);
+ expect(center(round)).toBeGreaterThan(center(half));expect(lipShadowMotion[3].width).toBeLessThan(1);
+ expect(data).toEqual(before);expect(open.data[3]).toBe(255);
+ expect(operatorLipShadow(source,2,1,y,span)).toBeNull();
+});

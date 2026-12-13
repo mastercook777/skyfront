@@ -9,7 +9,52 @@ export function paintedCelAlpha(px:number,py:number){
  const edge=Math.max(0,Math.min(1,(px+.5)/9,(W-px-.5)/9,(py+.5)/7,(H+LOWER_PAD-py-.5)/8));
  return Math.round(255*edge*edge*(3-2*edge));
 }
+// D06: move only the existing sublabial paint, never the mouth or jaw.
+// Coordinates are in units of the approved mouth registration span.
+export const lipShadowMotion={1:{dy:.025,width:1},2:{dy:.085,width:.91},3:{dy:.06,width:.78}} as const;
+type PortraitPixels={width:number;height:number;data:Uint8ClampedArray};
+const smooth=(v:number)=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
+export function operatorLipShadow(source:PortraitPixels,cel:1|2|3,x:number,y:number,span:number){
+ const left=Math.floor(x-span*.34),right=Math.ceil(x+span*.46),top=Math.floor(y+span*.30),bottom=Math.ceil(y+span*.77);
+ const w=right-left,h=bottom-top;
+ if(w<4||h<4||left<0||top<0||right>source.width||bottom>source.height)return null;
+ const data=new Uint8ClampedArray(w*h*4),ink=new Float32Array(w*h*3);
+ const at=(px:number,py:number)=>(py*source.width+px)*4;
+ for(let j=0;j<h;j++){
+  const a=at(left,top+j),b=at(right-1,top+j);
+  const skin=(k:number)=>source.data[k+3]>240&&source.data[k]>145&&source.data[k]-source.data[k+2]>20;
+  // Never touch a row crossing hair, hardware or the transparent silhouette.
+  const safe=skin(a)&&skin(b);
+  for(let i=0;i<w;i++){
+   const k=at(left+i,top+j),o=(j*w+i)*4;
+   data.set(source.data.subarray(k,k+4),o);
+   if(!safe||!skin(k))continue;
+   const u=(left+i-x)/span,v=(top+j-y)/span;
+   const radial=((u-.065)/.30)**2+((v-.48)/.19)**2;
+   const mask=smooth((1-radial)*3);
+   const t=i/(w-1),base=[0,1,2].map(c=>source.data[a+c]*(1-t)+source.data[b+c]*t);
+   const loss=(base[0]-source.data[k])*.3+(base[1]-source.data[k+1])*.59+(base[2]-source.data[k+2])*.11;
+   const weight=mask*smooth((loss-2)/9);
+   for(let c=0;c<3;c++)ink[(j*w+i)*3+c]=(base[c]-source.data[k+c])*weight;
+  }
+ }
+ const sample=(i:number,j:number,c:number)=>{
+  const ix=Math.floor(i),iy=Math.floor(j),fx=i-ix,fy=j-iy;
+  const get=(a:number,b:number)=>a>=0&&b>=0&&a<w&&b<h?ink[(b*w+a)*3+c]:0;
+  return (get(ix,iy)*(1-fx)+get(ix+1,iy)*fx)*(1-fy)+(get(ix,iy+1)*(1-fx)+get(ix+1,iy+1)*fx)*fy;
+ };
+ const motion=lipShadowMotion[cel],cx=x+span*.065-left;
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const o=(j*w+i)*4;if(data[o+3]<241||data[o]<145||data[o]-data[o+2]<20)continue;
+  for(let c=0;c<3;c++)data[o+c]+=ink[(j*w+i)*3+c]-sample(cx+(i-cx)/motion.width,j-motion.dy*span,c);
+ }
+ return {left,top,width:w,height:h,data};
+}
+
 export function drawPaintedOperator(ctx:CanvasRenderingContext2D, patch:HTMLCanvasElement, pctx:CanvasRenderingContext2D, atlas:HTMLImageElement, neutral:ImageData, cel:1|2|3, x:number,y:number,span:number,angle:number){
+ // Restore and reposition the tiny original painted shadow before drawing the unchanged D02 mouth.
+ const sublabial=operatorLipShadow(neutral,cel,x,y,span);
+ if(sublabial)ctx.putImageData(new ImageData(sublabial.data,sublabial.width,sublabial.height),sublabial.left,sublabial.top);
  patch.width=W;patch.height=H+LOWER_PAD;
  pctx.setTransform(1,0,0,1,0,0);
  pctx.drawImage(atlas,(cel-1)*W,0,W,H,0,0,W,H);
