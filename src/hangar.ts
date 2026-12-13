@@ -46,7 +46,7 @@ function show(next:HubMode){
  configuration.mode(next);projection.select(next,performance.now(),reduce.matches);syncOpticalID();refreshFrames();
  if(app.dataset.ready!=='true'&&!reduce.matches){scope.cancelFrame(fallbackRAF);const end=performance.now()+650;const step=(t:number)=>{projection.draw(t,false);if(t<end&&app.dataset.ready!=='true'&&!document.hidden)fallbackRAF=scope.frame(step);};fallbackRAF=scope.frame(step);}
 }
-$('mission').onclick=()=>show('operation');$('unit').onclick=()=>show('hangar');$('training').onclick=()=>show('simulator');
+$('mission').onclick=()=>show('operation');$('unit').onclick=()=>show(route.searchParams.get('view')==='operation'?'operation':'hangar');if(route.searchParams.get('loadout')==='1')configuration.open();$('training').onclick=()=>show('simulator');
 show('hangar');
 installHubMusic(app,$('hub-music') as HTMLButtonElement,scope);
 const displayCanvas=$('hub-displays') as HTMLCanvasElement,displays=new HubDisplays(displayCanvas,$('hub-glass') as HTMLCanvasElement);

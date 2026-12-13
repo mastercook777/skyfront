@@ -7,14 +7,14 @@ export const APPROVED_WARNING:WarningVariant='b';
 export const warningDurationValid=(d:number)=>Math.abs(d-BATTLE_GO)<.03;
 export class BattlePreviewAudio{
  constructor(private readonly duration=BATTLE_END){}
- private ctx:AudioContext|null=null;
+ private ctx:AudioContext|null=null;private disposed=false;
  private track:AudioBuffer|null=null;
  private alarm:AudioBuffer|null=null;
  private nodes:AudioBufferSourceNode[]=[];
  private warningGain:GainNode|null=null;private musicGain:GainNode|null=null;
  private warningLevel=1;private musicLevel=1;
  private startTime=0;private position=0;private active=false;
- private context(){if(this.ctx)return this.ctx;const ctx=this.ctx=audioContext();this.warningGain=ctx.createGain();this.musicGain=ctx.createGain();this.warningGain.gain.value=this.warningLevel;this.musicGain.gain.value=this.musicLevel;this.warningGain.connect(ctx.destination);this.musicGain.connect(ctx.destination);return ctx;}
+ private context(){if(this.disposed)throw Error('Audio scene disposed');if(this.ctx)return this.ctx;const ctx=this.ctx=audioContext();this.warningGain=ctx.createGain();this.musicGain=ctx.createGain();this.warningGain.gain.value=this.warningLevel;this.musicGain.gain.value=this.musicLevel;this.warningGain.connect(ctx.destination);this.musicGain.connect(ctx.destination);return ctx;}
  async decode(blob:Blob,validate:(d:number)=>boolean){const b=await this.context().decodeAudioData(await blob.arrayBuffer());if(!validate(b.duration))throw Error('Unexpected track duration');return b;}
  use(b:AudioBuffer|null){this.stop();this.track=b;}
  setAlarm(buffer:AudioBuffer|null){this.stop();this.alarm=buffer;}
@@ -30,7 +30,7 @@ export class BattlePreviewAudio{
   if(this.track&&Math.max(0,offset-BATTLE_GO)<this.track.duration)this.source(this.track,this.startTime+Math.max(0,BATTLE_GO-offset),Math.max(0,offset-BATTLE_GO),true,loopMusic);
  }
  get time(){return Math.min(this.duration,this.position+(this.active&&this.ctx?Math.max(0,this.ctx.currentTime-this.startTime):0));}
- dispose(){this.stop();this.warningGain?.disconnect();this.musicGain?.disconnect();this.warningGain=null;this.musicGain=null;this.track=null;this.alarm=null;this.ctx=null;}
+ dispose(){this.disposed=true;this.stop();this.warningGain?.disconnect();this.musicGain?.disconnect();this.warningGain=null;this.musicGain=null;this.track=null;this.alarm=null;this.ctx=null;}
  get running(){return this.ctx?.state==='running';}
  stop(){this.position=this.time;this.active=false;for(const n of this.nodes){try{n.stop();}catch{}n.disconnect();}this.nodes=[];}
 }

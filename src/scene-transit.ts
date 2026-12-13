@@ -1,5 +1,6 @@
 const key='skyfront.sceneArrival';
-let runtimeNavigation:((url:URL)=>void)|null=null;
+let runtimeNavigation:((url:URL)=>void)|null=null,runtimePrefetch:((url:URL)=>void)|null=null;
+export function setRuntimePrefetch(prefetch:(url:URL)=>void){runtimePrefetch=prefetch;}
 export function setRuntimeNavigation(navigate:(url:URL)=>void){runtimeNavigation=navigate;}
 export function revealScene(){if(document.documentElement.dataset.sceneTransit==='covered')document.documentElement.dataset.sceneTransit='revealed';}
 export function transitionTo(href:string,fade:()=>void=()=>{}){
@@ -14,5 +15,6 @@ export function transitionTo(href:string,fade:()=>void=()=>{}){
 export function prefetchScene(path:string){
  const href=new URL(path,location.href).href;if(document.head.querySelector('link[data-scene-prefetch="'+href+'"]'))return;
  if((navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData)return;
+ if(runtimePrefetch){runtimePrefetch(new URL(href));return;}
  const link=document.createElement('link');link.rel='prefetch';link.href=href;link.dataset.scenePrefetch=href;document.head.append(link);
 }

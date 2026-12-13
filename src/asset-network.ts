@@ -71,8 +71,10 @@ function imageReady(image:HTMLImageElement):Promise<void>{
 export const HUB_WARM_PATHS=['hub/bridge-foreground-p10.webp','hub/service-bay-p5.webp','hub/projector-p19.webp','op/title/operator-p3.10-open.webp'] as const;
 export const BATTLE_WARM_PATHS=['op/sortie/guide-painted.webp','op/audio/sortie-alert-b-bs05.wav','op/cockpit-frame.webp','op/sortie/throttle-grip.webp','op/sortie/throttle-console.webp','op/sortie/plane-layer.webp','op/sortie/sky-hd.webp','op/sortie/tunnel-painted.webp','op/sortie/release-ready.webp','op/sortie/release-pressed.webp','hub/service-bay-p5.webp','hub/bridge-foreground-p10.webp','op/title/operator-p3.10-open.webp','op/audio/break-through-r2-take1.mp3'] as const;
 const HUB_CACHE='skyfront-hub-art-v1';
+const warmMemory=new Map<string,Blob>();let warmBytes=0;const WARM_LIMIT=24*1024*1024;
+function keepWarm(key:string,blob:Blob){if(blob.size>WARM_LIMIT)return;const old=warmMemory.get(key);if(old){warmBytes-=old.size;warmMemory.delete(key);}while(warmBytes+blob.size>WARM_LIMIT&&warmMemory.size){const first=warmMemory.keys().next().value!;warmBytes-=warmMemory.get(first)!.size;warmMemory.delete(first);}warmMemory.set(key,blob);warmBytes+=blob.size;}
 function warmKey(url:string){
- if(!globalThis.caches||!globalThis.crypto?.subtle||typeof __SKYFRONT_ASSET_HASHES__==='undefined')return null;
+ if(!globalThis.crypto?.subtle||typeof __SKYFRONT_ASSET_HASHES__==='undefined')return null;
  const asset=new URL(url,location.href),base=primaryOrigin();
  if(asset.origin!==base.origin||!asset.pathname.startsWith(base.pathname))return null;
  const path=asset.pathname.slice(base.pathname.length);
@@ -86,18 +88,20 @@ async function verified(blob:Blob,hash:string){
 }
 async function readWarmAsset(url:string):Promise<Blob|null>{
  const entry=warmKey(url);if(!entry)return null;
+ const memory=warmMemory.get(entry.key);if(memory){keepWarm(entry.key,memory);return memory;}
+ if(!globalThis.caches)return null;
  try{return await bounded((async()=>{const cache=await caches.open(HUB_CACHE),res=await cache.match(entry.key);if(!res)return null;
-  const blob=await res.blob();if(await verified(blob,entry.hash))return blob;await cache.delete(entry.key);return null;
+  const blob=await res.blob();if(await verified(blob,entry.hash)){keepWarm(entry.key,blob);return blob;}await cache.delete(entry.key);return null;
  })(),650);}catch{return null;}
 }
 async function storeWarmAsset(url:string,blob:Blob){
  const entry=warmKey(url);if(!entry)return false;
- try{if(!await verified(blob,entry.hash))return false;
+ try{if(!await verified(blob,entry.hash))return false;keepWarm(entry.key,blob);if(!globalThis.caches)return true;
   return await bounded((async()=>{const cache=await caches.open(HUB_CACHE);await cache.put(entry.key,new Response(blob));
    for(const key of await cache.keys())if(new URL(key.url).pathname===entry.path&&key.url!==entry.key)await cache.delete(key);
    return true;
   })(),1800);
- }catch{return false;}
+ }catch{return warmMemory.has(entry.key);}
 }
 let warming:Promise<void>|null=null;
 // After critical OP art and audio settle, warm sequentially without

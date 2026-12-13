@@ -4,7 +4,7 @@ import {setRuntimeNavigation,transitionTo,revealScene,setRuntimePrefetch} from '
 declare const __SKYFRONT_VERSION__:string;
 type Scene='opening'|'hub'|'battle';
 type Mount=(scope:SceneScope,route:URL)=>void;
-type Presentation={body:string;styles:{href?:string;text?:string;media:string;id:string}[];mount:Mount};
+type Presentation={body:string;styles:{href?:string;text?:string;media:string;id:string;release:string|null}[];mount:Mount};
 const root=document.documentElement;
 const base=new URL(import.meta.env.BASE_URL,location.href);
 const paths:Record<Scene,string>={opening:'sortie.html',hub:'hangar.html',battle:'game.html'};
@@ -21,7 +21,7 @@ function prepare(scene:Scene){
   try{const response=await fetch(url,{signal:controller.signal,credentials:'same-origin'});if(!response.ok)throw Error('Scene presentation '+response.status);html=await response.text();}finally{clearTimeout(timer);}
   const doc=new DOMParser().parseFromString(html,'text/html');
   if(doc.querySelector('meta[name="skyfront-release"]')?.getAttribute('content')!==__SKYFRONT_VERSION__)throw Error('Scene release mismatch');
-  const presentation=Array.from(doc.head.querySelectorAll<HTMLLinkElement|HTMLStyleElement>('link[rel="stylesheet"],style')).filter(e=>e.id!=='scene-transit-style').map(e=>({href:e.tagName==='LINK'?new URL(e.getAttribute('href')!,url).href:undefined,text:e.tagName==='STYLE'?e.textContent??'':undefined,media:e.getAttribute('media')??'all',id:e.id}));
+  const presentation=Array.from(doc.head.querySelectorAll<HTMLLinkElement|HTMLStyleElement>('link[rel="stylesheet"],style')).filter(e=>e.id!=='scene-transit-style').map(e=>({href:e.tagName==='LINK'?new URL(e.getAttribute('href')!,url).href:undefined,text:e.tagName==='STYLE'?e.textContent??'':undefined,media:e.getAttribute('media')??'all',id:e.id,release:e.getAttribute('data-release')}));
   for(const e of doc.body.querySelectorAll('script'))e.remove();
   const mount=await modules[scene]();
   return {body:doc.body.innerHTML,styles:presentation,mount};
@@ -37,7 +37,7 @@ async function loadStyles(p:Presentation){
  for(const s of p.styles){
   if(s.href){const el=document.createElement('link');el.rel='stylesheet';el.href=s.href;el.media='not all';el.dataset.runtimeMedia=s.media;
    const loaded=new Promise<void>((resolve,reject)=>{el.onload=()=>resolve();el.onerror=()=>reject(Error('Scene stylesheet unavailable'));});jobs.push(loaded);nodes.push(el);document.head.append(el);}
-  else{const el=document.createElement('style');el.textContent=s.text??'';el.media='not all';el.dataset.runtimeMedia=s.media;nodes.push(el);document.head.append(el);}
+  else{const el=document.createElement('style');el.textContent=s.text??'';if(s.id)el.id=s.id;if(s.release)el.dataset.release=s.release;el.media='not all';el.dataset.runtimeMedia=s.media;nodes.push(el);document.head.append(el);}
  }
  let timer=0;
  try{await Promise.race([Promise.all(jobs),new Promise<never>((_,reject)=>{timer=window.setTimeout(()=>reject(Error('Scene stylesheet timed out')),12000);})]);return nodes;}
@@ -55,7 +55,7 @@ function recover(route:URL,error:unknown){
 function hubWatchdog(owner:SceneScope){
  const hub=document.getElementById('hangar')!,status=document.getElementById('scene-status')!,recovery=document.getElementById('hub-recovery')!;
  const check=(forced=false)=>{const state=hub.dataset.ready;if(state==='true'){recovery.hidden=true;status.hidden=true;revealScene();}
-  else if(state==='fallback'||forced){hub.dataset.ready='fallback';status.hidden=true;recovery.hidden=false;revealScene();}};
+  else if(state==='fallback'||forced){if(state!=='fallback')hub.dataset.ready='fallback';status.hidden=true;recovery.hidden=false;revealScene();}};
  const observer=new MutationObserver(()=>check());observer.observe(hub,{attributes:true,attributeFilter:['data-ready']});owner.own(()=>observer.disconnect());owner.later(()=>check(true),18000);check();
 }
 async function navigate(route:URL){

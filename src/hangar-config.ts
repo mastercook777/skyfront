@@ -68,5 +68,5 @@ export function installHubConfig(root:HTMLElement,scope=new SceneScope()){
  });
  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();if(chooser){const control=chooser==='preset'?preset:rival;dismissChoices();control.focus({preventScroll:true});}else close(true);}});
  scope.events(window).addEventListener('pageshow',e=>{if(e.persisted){committed=readBattleSetup();close();updateHref();}});
- return {mode(next:HubMode){mode=next;close();entry.hidden=mode!=='operation';syncRail();updateHref();}};
+ return {open:show,mode(next:HubMode){mode=next;close();entry.hidden=mode!=='operation';syncRail();updateHref();}};
 }

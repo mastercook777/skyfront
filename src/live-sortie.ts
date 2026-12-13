@@ -126,7 +126,7 @@ export class LiveSortie{
  private releaseVisuals(){this.stage.style.backgroundColor='';// Retain the single sky renderer across rematches. No context loss, canvas resize or GPU teardown at handoff.
   for(const e of [this.paint,this.air,this.back,this.plate,this.veil,this.cloud])e.hidden=true;this.playing=false;this.clock=false;}
  cancel(){this.generation++;this.audio.stop();this.music=false;this.musicPending=false;if(this.active)this.releaseVisuals();this.active=false;this.root.hidden=true;delete this.game.dataset.sortieActive;delete this.game.dataset.sortiePhase;this.game.style.removeProperty('--sortie-hud');}
- dispose(){this.disposed=true;this.cancel();this.animatic?.dispose();this.animatic=null;for(const i of Object.values(this.assets??{}))releaseAssetImage(i);this.assets=null;this.audio.dispose();}
+ dispose(){this.disposed=true;this.cancel();this.animatic?.dispose();this.animatic=null;for(const i of Object.values(this.assets??{}))releaseAssetImage(i);this.assets=null;this.trackBuffer=null;this.alarmBuffer=null;this.audio.dispose();}
  visibility(visible:boolean){if(this.active)this.wall=performance.now();void this.audio.visibility(visible);}
  stopMusic(){this.musicPending=false;if(this.music){this.audio.stop();this.music=false;}}
 }

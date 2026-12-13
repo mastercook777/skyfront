@@ -58,7 +58,7 @@ function layoutOpening(){
  root.style.setProperty('--op-view-w',surface.width+'px');root.style.setProperty('--op-view-h',surface.height+'px');root.style.setProperty('--op-shift',w+'px');
 }
 if(production){document.documentElement.dataset.sortieMode='game';layoutOpening();scope.events(window).addEventListener('resize',layoutOpening);scope.events(window).addEventListener('orientationchange',layoutOpening);scope.events(window.visualViewport)?.addEventListener('resize',layoutOpening);scope.events(window).addEventListener('pageshow',layoutOpening);}
-function selectReviewLogo(i:number){titleLogoArt.src=logoReviewImages[i].src;titleLogoArt.dataset.variant=i===0?'a':'c';document.querySelector('.title-logo-fx')!.toggleAttribute('hidden',i!==0);logoReviewButtons.forEach((button,index)=>button.setAttribute('aria-pressed',String(i===index)));}
+function selectReviewLogo(i:number){titleLogoArt.src=logoReviewImages[i].src;titleLogoArt.dataset.variant=i===0?'a':'c';openingRoot.querySelector('.title-logo-fx')!.toggleAttribute('hidden',i!==0);logoReviewButtons.forEach((button,index)=>button.setAttribute('aria-pressed',String(i===index)));}
 selectReviewLogo(!production&&logoReviewQuery.get('logo')==='c'?1:0);
 logoReviewButtons.forEach((button,i)=>button.onclick=()=>selectReviewLogo(i));
 
@@ -149,7 +149,7 @@ $('logo-fx-preview').onclick=()=>{if(reduceCast.matches){status.textContent='RED
 $('full').onclick=()=>{if(document.fullscreenElement)void document.exitFullscreen();else if(typeof (production?document.documentElement:stage).requestFullscreen==='function')void (production?document.documentElement:stage).requestFullscreen().catch(()=>{status.textContent='Rotate to landscape for larger preview.';});else status.textContent='Rotate to landscape for larger preview.';};
 function resetAudio(){stop();loaded=false;loading=false;epoch++;audio.use(null);titleCues=[...TITLE_MENU_CUES];stage.dataset.audio='silent';delete stage.dataset.audioSource;clear.hidden=true;file.value='';controls();}
 async function load(blob:Blob,save:boolean,bundled=false):Promise<boolean>{
- resetAudio();const gen=epoch;loading=true;clear.hidden=false;stage.dataset.audio='decoding';controls();status.textContent=bundled?'Decoding bundled Take 1…':'Decoding Take 1 locally…';
+ if(!scope.active)return false;resetAudio();const gen=epoch;loading=true;clear.hidden=false;stage.dataset.audio='decoding';controls();status.textContent=bundled?'Decoding bundled Take 1…':'Decoding Take 1 locally…';
  try{const b=await bounded(audio.decode(blob,bundled?d=>Math.abs(d-104.712)<.3:undefined),20000);if(!scope.active||gen!==epoch)return false;audio.use(b);audio.setMuted(muted);titleCues=titleMenuOnsets(b.getChannelData(0),b.sampleRate);loaded=true;loading=false;stage.dataset.audio='loaded';stage.dataset.audioSource=bundled?'bundled':'local';controls();seekTo(0);status.textContent=bundled?'TAKE 1 READY · Official soundtrack. Tap PLAY.':save?'TAKE 1 READY · Saving on this device…':'TAKE 1 READY · Restored on this device. Tap PLAY.';
   if(bundled&&blob.size===OFFICIAL_BYTES)void writeTrack(blob,OFFICIAL_CACHE_KEY).catch(()=>{});
   if(save){try{await writeTrack(blob,AUDIO_KEY);if(gen===epoch)status.textContent='TAKE 1 READY · Saved on this device. Tap PLAY.';}catch{if(gen===epoch)status.textContent='TAKE 1 READY · Cache unavailable; select the file again next visit.';}}
