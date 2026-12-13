@@ -24,3 +24,5 @@ R9: producer rejects R8; restore R7 geometry and Hub layout. Only match bootstra
 R10: no screen-ratio changes. Stable #07101b bootstrap/OP/Title outer matte and root/manifest theme; no cold bootstrap scene cover, since both Loading stages match. Other transitions keep original occlusion. Keep authored geometry, OP art and Hub/battle unchanged. Physical Safari chrome still OS-controlled.
 
 R11: producer explicitly approves deleting both original 3% OP bars. Keep authored 16:9 stage and all scene geometry. Bootstrap, OP, Title, Hub, battle, direct-entry meta and scene covers use #07101b for outer document matte; no timing or internal art changes. Safari chrome remains OS-controlled. Do not add framing masks without approval.
+
+C03 experiment: `?comms=1` is read from persistent document URL through scene changes; Hub prewarms only when opted in. Scene-owned voice sources use existing audioContext; music-only duck factor .55, alarm and FX unchanged. No new document, no dialogue gate, stop on skip/reset/departure/hidden, result stays immediately actionable. Optional additional `commsReview=1` gates automated match-damage test hook only. No change to normal entry.
