@@ -1,0 +1,25 @@
+name: Battle R2 verified asset intake
+on:
+  push:
+    branches: [asset-intake-battle-r2]
+    paths: ['.asset-intake/battle-r2/**', '.github/workflows/battle-r2-intake.yml']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble and verify producer master
+        run: |
+          set -euo pipefail
+          track=public/op/audio/break-through-r2-take1.mp3
+          cat .asset-intake/battle-r2/part-* > "$track"
+          test "$(wc -c < "$track")" = 4034603
+          echo "0881c7d5d84c53de944177b41010803b33ffd949505394f6ba50987ae56636ab  $track" | sha256sum -c -
+          test "$(git hash-object "$track")" = 5d2c337c268ff4d846d340e72d04025b0932c9fb
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$track"
+          git commit -m 'Assemble byte-exact producer battle soundtrack'
+          git push origin HEAD:refs/heads/asset-intake-battle-r2
