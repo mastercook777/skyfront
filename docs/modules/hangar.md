@@ -1,4 +1,4 @@
-# Carrier Command Hub — P31 bounded motion and optical CTA
+# Carrier Command Hub — P32 action rail material finish
 Producer rejected P18 map composition as visually unchanged; accepted the left antenna ID. On 2026-12-12 producer approved the screenshot-derived concept: large player-facing horizontal relief, coherent near edge, physical projector and visible widening light fan. Rebuild optics from that composition, not incremental P18 placement. Keep persistent bridge, P10 C room/P5 bay, 45° Vanguard, inward menu/Operator, calibrated displays, P14 crew/cart, P16 content, P17 lighting and P18 antenna ID. Keep ?room=p9 and ?bay=p3 fallbacks. No gameplay, opening or title changes.
 
 ## Visual and engineering contract
@@ -38,3 +38,6 @@ Producer accepts P29 direction and hologram amplitude; asks smoother projection 
 
 ## P31
 Producer accepts P30 motion; reports large-angle rebound and requests luminous CTA edge without black armor backing. Preserve P30 response envelope/cadence and bay/UI/optical layering. Track continuous nearest equivalent Euler branch (including beta wrap/gamma branch), accumulate screen displacement without wrapping baseline, saturate existing response; hold displacement during screen axis changes. Ordinary viewport resize no longer resets calibration. Explicit off/visibility reset remains. Retain action silhouette and inset copy; remove opaque black outer fill, thin amber luminous rim and subtle glow (blue training). Regression tests cover branch crossing, reverse motion and resize; physical iPhone retest required.
+
+## P32
+Producer supplies concept reference for luminous action rail and requests final restrained polish. Keep approved asymmetric action contour, text, layout, gap, cool simulator variant and all P30/P31 motion. Replace stacked narrow edge lines with one luminous amber rail, top-left grazing highlight fading along same path, subtle low-opacity halo, muted cool charcoal interior with warm upper tint. Isolate optical spill to skin rather than lettering; retain active/focus affordances. No animation, other UI or scene changes. P31 Pages/mirror passed; browser review cancelled. P32 screenshot and phone acceptance pending.

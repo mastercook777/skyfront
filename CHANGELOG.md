@@ -1,3 +1,6 @@
+## v0.5.139 — P32 luminous action rail finish
+- Refine the action skin against producer concept: single luminous rim, directional highlight, subdued charcoal interior and controlled glow on the skin, not text. Preserve geometry, layout, cool training variant and all motion/scene behavior.
+
 ## v0.5.138 — BS04 sampled carrier warning A/B (2026-12-13)
 - Preserve two producer-supplied CC0 warning masters, build original-tone three-call candidates, add A/B selector and lengthen pre-roll to 6.5s. Keep the exact battle music, post-green choreography and formal OP unchanged.
 

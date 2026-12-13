@@ -255,7 +255,7 @@ test('P26 navigation uses matching crisp skins and the player-facing brief is sy
   await expect(hub).toHaveAttribute('data-frame-system','p27-pixel-bevel');expect(await b.evaluate(e=>decodeURIComponent(getComputedStyle(e,'::before').backgroundImage))).toContain('#91dbf5');
   const p=await page.locator('.hangar-info').evaluate(e=>{const c=getComputedStyle(e);return [c.paddingLeft,c.paddingRight,c.transform];});
   expect(p[0]).toBe(p[1]);expect(p[2]).toBe('none');expect(await page.locator('#sortie').evaluate(e=>getComputedStyle(e,'::before').backgroundImage)).toContain('p10-sortie.svg');await expectBriefFits(page);await expect.poll(()=>hub.evaluate(root=>{const a=root.querySelector('.hangar-info')!.getBoundingClientRect(),b=root.querySelector('.hangar-foot')!.getBoundingClientRect();return a.left-b.right;})).toBeGreaterThan(12);await expect.poll(()=>hub.evaluate(root=>{const a=root.querySelector('.hangar-info')!.getBoundingClientRect(),b=root.querySelector('.hangar-foot')!.getBoundingClientRect();return Math.max(Math.abs(a.top-b.top),Math.abs(a.bottom-b.bottom));})).toBeLessThanOrEqual(1);
-  await page.screenshot({path:'test-results/hub-p28-skin-'+id+'-'+info.project.name+'.png'});
+  await page.screenshot({path:'test-results/hub-p32-skin-'+id+'-'+info.project.name+'.png'});
  }
 });
 
@@ -305,5 +305,6 @@ test('P31 large tilt stays at its limit across sensor branch and viewport resize
  await toggle.click();
  const skin=await page.evaluate(async()=>await(await fetch('./hub/p10-sortie.svg')).text());
  expect(skin).not.toContain('fill="#0b1420"');expect(skin).toContain('stroke="url(#rim)"');
+ expect(skin.match(/id="action-rim"/g)).toHaveLength(1);expect(skin).toContain('id="action-grazing"');expect(skin).toContain('id="action-halo"');
  await page.screenshot({path:'test-results/hub-p31-action-'+info.project.name+'.png'});
 });

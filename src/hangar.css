@@ -437,6 +437,11 @@
    Focus/scrollIntoView on transformed controls must not pan physical art. */
 html,body,#hangar{overflow:clip;overscroll-behavior:none}
 
-/* P31: optical action rim, not a thick opaque armor backing. */
-#hangar[data-room=painted-p10] .hangar-foot{filter:drop-shadow(0 0 3px #f8b76770) drop-shadow(0 0 8px #e9a94b30)}
-#hangar[data-room=painted-p10][data-view=simulator] .hangar-foot{filter:drop-shadow(0 0 3px #71dcff70) drop-shadow(0 0 8px #71dcff30)}
+/* P32: restrained optical spill, isolated from the CTA lettering. The
+   gradient on the rail is the material highlight, not a second outline. */
+#hangar[data-room=painted-p10] .hangar-foot{filter:none}
+#hangar[data-room=painted-p10] .sortie-button:before{filter:drop-shadow(0 0 2px #ffbc6960) drop-shadow(0 0 6px #e9a94b26)}
+#hangar[data-room=painted-p10][data-view=simulator] .hangar-foot{filter:none}
+#hangar[data-room=painted-p10][data-view=simulator] .sortie-button:before{filter:hue-rotate(155deg) saturate(.70) drop-shadow(0 0 2px #71dcff60) drop-shadow(0 0 6px #71dcff26)}
+#hangar[data-room=painted-p10] .sortie-button:active:before{filter:brightness(1.12) drop-shadow(0 0 3px #ffbc6970)}
+#hangar[data-room=painted-p10][data-view=simulator] .sortie-button:active:before{filter:hue-rotate(155deg) saturate(.70) brightness(1.12) drop-shadow(0 0 3px #71dcff70)}
