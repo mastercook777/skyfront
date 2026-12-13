@@ -1,3 +1,6 @@
+## v0.5.181 — C06 dialogue-led sortie rehearsal
+- Space warnings around clearance, red aircraft standby, original-facing Pilot and throttle action inset; launch/music/green after reply, brief during flight before reveal. Opt-in only; C05 comparison retained.
+
 ## v0.5.180 — C05 provisional sortie music and image match
 - Bring briefing forward to late catapult (5.5–8.524s) before live reveal, retain original full line; native crop and contextual shot lighting, no master art edits. Preserve C03/C04 comparison and default-off experiment.
 
