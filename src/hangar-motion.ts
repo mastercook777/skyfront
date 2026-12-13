@@ -19,3 +19,11 @@ export function transitSample(length:number,speed:number,hold:number,phase:numbe
 }
 // Crew are authored facing +Z; the service trolley is authored along +X.
 export function trolleyYaw(dx:number,dz:number){return Math.atan2(dx,dz)-Math.PI/2;}
+
+export function hubTilt(beta:number,gamma:number,baseBeta:number,baseGamma:number,angle:number,rotated:boolean){
+ const delta=(a:number,b:number)=>((a-b+540)%360)-180;
+ const x=delta(gamma,baseGamma),y=delta(beta,baseBeta),r=(angle+(rotated?90:0))*Math.PI/180;
+ const dead=(v:number)=>Math.sign(v)*Math.max(0,Math.abs(v)-1.2);
+ const limit=(v:number,max:number)=>Math.max(-max,Math.min(max,v));
+ return {x:limit(dead(x*Math.cos(r)+y*Math.sin(r))*.24,5),y:limit(dead(-x*Math.sin(r)+y*Math.cos(r))*.18,3)};
+}

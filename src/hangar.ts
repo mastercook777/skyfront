@@ -9,6 +9,8 @@ import {TITLE_ANCHOR} from './sortie-timeline';
 import {HubDisplays} from './hangar-displays';
 import {HubProjection} from './hangar-projection';
 import {buildLampLayers,roomLighting} from './hangar-lighting';
+import {installHubFrames} from './hangar-frames';
+import {installHubTilt} from './hangar-tilt';
 import {hubBrief,type HubMode} from './hangar-modes';
 declare const __SKYFRONT_VERSION__:string;
 const $=(id:string)=>document.getElementById(id)!;
@@ -19,6 +21,8 @@ function layout(){const s=landscapeSurface(window.innerWidth,window.innerHeight,
 layout();
 const plate=$('hangar-plate') as HTMLImageElement;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const refreshFrames=installHubFrames(app);
+const tilt=installHubTilt(app,$('hub-tilt') as HTMLButtonElement,reduce,touch);
 const projection=new HubProjection($('hub-projection') as HTMLCanvasElement,$('hub-window-tint'),app);
 let fallbackRAF=0;
  // Start identification only after a live bay frame and clear glass; leaving
@@ -34,7 +38,7 @@ function show(next:HubMode){
  const b=hubBrief[next];$('info-kicker').textContent=b.kicker;$('info-title').textContent=b.title;$('info-copy').textContent=b.copy;
  $('info-detail').innerHTML='<span>'+b.detail+'</span><strong>'+b.value+'</strong>';$('hub-system').textContent=b.system;
  $('hub-action').textContent=b.action;$('hub-action-sub').textContent=b.sub;($('sortie') as HTMLAnchorElement).setAttribute('href',b.href);
- projection.select(next,performance.now(),reduce.matches);syncOpticalID();
+ projection.select(next,performance.now(),reduce.matches);syncOpticalID();refreshFrames();tilt.reset();
  if(app.dataset.ready!=='true'&&!reduce.matches){cancelAnimationFrame(fallbackRAF);const end=performance.now()+650;const step=(t:number)=>{projection.draw(t,false);if(t<end&&app.dataset.ready!=='true'&&!document.hidden)fallbackRAF=requestAnimationFrame(step);};fallbackRAF=requestAnimationFrame(step);}
 }
 $('mission').onclick=()=>show('operation');$('unit').onclick=()=>show('hangar');$('training').onclick=()=>show('simulator');
@@ -44,7 +48,7 @@ const operatorCanvas=$('operator-live') as HTMLCanvasElement;
 const operatorCast=new TitleCast(operatorCanvas,1,import.meta.env.BASE_URL);
 let operatorReady=false,uiTime=0;
 void operatorCast.prepare().then(()=>{operatorReady=true;operatorCast.draw(TITLE_ANCHOR+uiTime,reduce.matches);app.dataset.operatorLive='ready';}).catch(()=>{app.dataset.operatorLive='static';});
-function drawInterface(t:number){uiTime=t;projection.draw(performance.now(),reduce.matches);syncOpticalID();if(app.dataset.room==='painted-p10')displays.draw(t,reduce.matches,app.dataset.view as HubMode,projection.drill);if(operatorReady)operatorCast.draw(TITLE_ANCHOR+t,reduce.matches);}
+function drawInterface(t:number){uiTime=t;tilt.draw();projection.draw(performance.now(),reduce.matches);syncOpticalID();if(app.dataset.room==='painted-p10')displays.draw(t,reduce.matches,app.dataset.view as HubMode,projection.drill);if(operatorReady)operatorCast.draw(TITLE_ANCHOR+t,reduce.matches);}
 async function loadPaintedRoom(){
  // Producer accepted the P10 composition. Keep the prior vector room as an explicit comparison.
  if(new URLSearchParams(location.search).get('room')==='p9')return;
@@ -71,7 +75,7 @@ async function build(){
  const samplePoint=new T.Vector3(),chestPoint=new T.Vector3(),otherTip=new T.Vector3();
  app.dataset.pitch=String(BAY_PITCH);
  function draw(){drawInterface(elapsed);if(app.dataset.glass!=='dark')renderer.render(bay.scene,camera);app.dataset.frameCount=String(++frame);}
- function resize(){const s=layout();if(s.width<1||s.height<1)return;camera=bayCamera(s.width/s.height);
+ function resize(){const s=layout();tilt.reset();refreshFrames();if(s.width<1||s.height<1)return;camera=bayCamera(s.width/s.height);
   // Actual antenna loft tip, not a screen offset from the face. Pick the
   // viewer-left antenna after camera projection so portrait/cover keep it left.
   bay.mech.root.updateMatrixWorld(true);

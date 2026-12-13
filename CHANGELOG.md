@@ -1,3 +1,6 @@
+## v0.5.127 — P27 unified frame geometry and optional phone parallax
+- Use actual-pixel shared bevels and align lower rail; optional local, bounded sensor parallax on bay and ID only. Preserve scene and gameplay.
+
 ## v0.5.126 — P26 matched Command Hub frames
 - Refine normal/active navigation bevels and eliminate group filter blur while preserving side perspective. Replace skewed briefing trapezoid with a symmetric chamfered frame and equal insets. Preserve approved Sortie, Operator, glass and scene. Add frame and state regressions.
 

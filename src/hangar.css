@@ -391,3 +391,24 @@
  #hangar[data-room=painted-p10] .hangar-button{gap:4px;padding-inline:10% 13%}
  #hangar[data-room=painted-p10] .hangar-info{padding-inline:3.5cqw;column-gap:.8cqw}
 }
+
+/* P27 actual-pixel skins and shared bottom datum. */
+#hangar[data-room=painted-p10][data-frame-system=p27-pixel-bevel] .hangar-button:before,
+#hangar[data-room=painted-p10][data-frame-system=p27-pixel-bevel] .hangar-button:not(.active):hover:before,
+#hangar[data-room=painted-p10][data-frame-system=p27-pixel-bevel] .sortie-button:before,
+#hangar[data-room=painted-p10][data-frame-system=p27-pixel-bevel] .hangar-info:before{background:transparent var(--hub-skin) center/100% 100% no-repeat}
+#hangar[data-room=painted-p10][data-frame-system=p27-pixel-bevel] .hangar-button.active:before{background:transparent var(--hub-skin-active) center/100% 100% no-repeat}
+#hangar[data-room=painted-p10][data-frame-system=p27-pixel-bevel][data-view=simulator] .sortie-button:before{background:transparent var(--hub-skin-training) center/100% 100% no-repeat;filter:none}
+#hangar[data-room=painted-p10][data-frame-system=p27-pixel-bevel] .operator{background:transparent var(--hub-skin) center/100% 100% no-repeat}
+#hangar[data-room=painted-p10] .hangar-foot{height:var(--hub-footer-height,13.7%)}
+#hangar[data-room=painted-p10] .hangar-info{min-height:13.7%;padding-inline:3.5cqw}
+@container (max-height:420px){#hangar[data-room=painted-p10] .hangar-info{min-height:15%}}
+@container (min-aspect-ratio:2/1){#hangar[data-room=painted-p10] .hangar-info{min-height:13%}}
+#hangar .hangar-head .back{border-color:#8ca6b5;box-shadow:inset 0 0 0 2px #142631}
+#hub-tilt{display:grid;place-items:center;width:clamp(22px,4.8cqh,34px);height:clamp(22px,4.8cqh,34px);padding:3px;flex:none;border:1px solid #718b9d;background:#122735;color:#a9cbd9;cursor:pointer}
+#hub-tilt[hidden]{display:none}#hub-tilt svg{width:100%;height:100%;stroke:currentColor;stroke-width:1.6;fill:none}
+#hub-tilt[aria-pressed=true]{color:#b9f3ff;border-color:#95e4f7;background:#21465a}
+#hub-tilt:focus-visible{outline:2px solid #fff;outline-offset:1px}
+#hangar[data-view=hangar] #hangar-plate,#hangar[data-view=hangar] #hangar-scene{transform:translate(calc(var(--bay-shift-x) + var(--hub-tilt-x,0px)),calc(var(--bay-shift-y) + var(--hub-tilt-y,0px))) scale(var(--bay-scale))}
+#hangar[data-view=hangar] .frame-marker{translate:var(--hub-tilt-x,0px) var(--hub-tilt-y,0px)}
+@media(prefers-reduced-motion:reduce){#hangar[data-view=hangar] #hangar-plate,#hangar[data-view=hangar] #hangar-scene{transform:translate(var(--bay-shift-x),var(--bay-shift-y)) scale(var(--bay-scale))}#hangar .frame-marker{translate:none}}

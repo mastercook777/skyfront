@@ -1,0 +1,5 @@
+import {describe,it,expect} from 'vitest';import {frameGeometry,frameMetrics,hubFrame} from './hangar-frames';
+describe('P27 pixel bevel system',()=>{
+ it('keeps corners mirrored and at 45 degrees independent of panel width',()=>{for(const w of [150,400,700]){const p=frameGeometry('brief',w,60,8,2);expect(p[1][0]+p[0][0]).toBeCloseTo(w);expect(p[2][0]-p[1][0]).toBeCloseTo(p[2][1]-p[1][1]);expect(p[3][0]-p[4][0]).toBeCloseTo(p[4][1]-p[3][1]);}});
+ it('shares bevel scale and exact dimensions with distinct selected colors',()=>{expect(frameMetrics(390).cut).toBeCloseTo(7.02);const a=decodeURIComponent(hubFrame('nav',155,54,7,2.3)),b=decodeURIComponent(hubFrame('nav',155,54,7,2.3,true));expect(a).toContain('viewBox="0 0 155 54"');expect(a).toContain('#718b9d');expect(b).toContain('#91dbf5');expect(a.match(/ d="[^"]+"/g)).toEqual(b.match(/ d="[^"]+"/g));});
+});

@@ -1,4 +1,4 @@
-# Carrier Command Hub — P26 matched interface frames
+# Carrier Command Hub — P27 shared frames and optional motion
 Producer rejected P18 map composition as visually unchanged; accepted the left antenna ID. On 2026-12-12 producer approved the screenshot-derived concept: large player-facing horizontal relief, coherent near edge, physical projector and visible widening light fan. Rebuild optics from that composition, not incremental P18 placement. Keep persistent bridge, P10 C room/P5 bay, 45° Vanguard, inward menu/Operator, calibrated displays, P14 crew/cart, P16 content, P17 lighting and P18 antenna ID. Keep ?room=p9 and ?bay=p3 fallbacks. No gameplay, opening or title changes.
 
 ## Visual and engineering contract
@@ -21,3 +21,6 @@ Producer reports P24 glass change too subtle and small UI overflow/finish defect
 
 ## P26 frame finish
 Producer accepts P25 Sortie, Operator and glass; freeze those. Rejects remaining nav finish and skewed brief. Nav normal/active share identical vertically symmetric chamfer geometry, matched bevel/highlight/ornament registration, no parent filter flattening the approved perspective; selected contrast is intrinsic to skin. Brief is an unrotated, horizontally and vertically mirrored eight-sided frame with equal content insets, same rim/field family. Preserve placement, functionality, other art and glass. Recheck screenshots and all-mode compact content bounds; producer visual acceptance remains required.
+
+## P27
+Producer requests shared geometry and footer alignment. Actual CSS-pixel SVG skins share cut/rim scale across nav/action/brief/comms; mirrored shallow end cuts on information panels, preserved side-plane yaw. Footer matches natural brief height and common bottom datum. Optional local HTTPS touch DeviceOrientationEvent with explicit toggle/permission, resting baseline, dead zone, smoothing, ±5/3px bay and ID only. Controls, projector, map and glass remain stable. Reset on resize/mode/hide; reduced motion disables; no sensor upload. Phone sensor and visual acceptance pending.

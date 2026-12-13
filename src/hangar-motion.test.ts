@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {transitProfile,transitSample,trolleyYaw} from './hangar-motion';
+import {transitProfile,transitSample,trolleyYaw,hubTilt} from './hangar-motion';
 describe('hangar ground traffic',()=>{
  it('starts and stops at zero speed with monotone integrated distance',()=>{
   expect(transitProfile(0)).toEqual({progress:0,velocity:0});
@@ -23,3 +23,7 @@ describe('hangar ground traffic',()=>{
   }
  });
 });
+
+describe('P27 relative device tilt',()=>{it('calibrates, dead zone, clamps and maps rotated UI',()=>{
+ expect(hubTilt(25,7,25,7,0,false)).toEqual({x:0,y:0});expect(hubTilt(25.5,7.5,25,7,0,false)).toEqual({x:0,y:0});expect(hubTilt(80,60,0,0,0,false)).toEqual({x:5,y:3});expect(hubTilt(20,0,0,0,0,true).x).toBeGreaterThan(4);expect(hubTilt(0,20,0,0,0,true).y).toBe(-3);
+});});
