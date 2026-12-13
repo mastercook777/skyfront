@@ -156,6 +156,7 @@ export async function decodeAssetImage(image:HTMLImageElement):Promise<void>{
   image.dataset.assetSource='warm-cache';
  }else{
   try{await bounded(imageReady(image),assetRoute(original)?3500:6500);return;}catch{/* keep a readable, verified canvas source */}
+  if(releasedImages.has(image))throw Error('Image disposed');
   blob=await bounded(retryAsset(original,8500),12000);
   void storeWarmAsset(original,blob);
  }

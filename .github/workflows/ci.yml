@@ -53,6 +53,8 @@ jobs:
             actual="$(curl -fsSL --max-time 12 -H 'Cache-Control: no-cache' "${base}version.json?_=$nonce" | jq -r '.version' || true)"
             echo "Online version check: expected=$EXPECTED_VERSION actual=$actual"
             if [ "$actual" = "$EXPECTED_VERSION" ]; then
+                runtime="$(curl -fsSL --max-time 12 "${base}index.html?_=$nonce" || true)"
+                if ! printf '%s' "$runtime" | grep -q 'id="runtime-shell-style"' || ! printf '%s' "$runtime" | grep -q "name=\"skyfront-release\" content=\"$EXPECTED_VERSION\""; then sleep 3; continue; fi
               html="$(curl -fsSL --max-time 12 "${base}?_=$nonce" || true)"
               asset="$(printf '%s' "$html" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
               if [ -n "$asset" ] && curl -fsSL --max-time 15 "${base}${asset#./}" -o /dev/null; then

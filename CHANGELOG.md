@@ -1,3 +1,6 @@
+## v0.5.156 — R1 single-document game runtime
+- Mount Opening/Title, Command Hub, live sortie and battle/simulator in one persistent document. Shared Web Audio context and bounded verified asset memory; lazy scene code and release-matched styles, explicit teardown of prior renderers/events/observers. Return to Hub or Army Loadout from results. Preserve standalone production review and lab routes as fallbacks.
+
 ## v0.5.155 — T1/N7 continuous entry
 - Fade Title→Hub and Hub→sortie across navigation, reveal after real first frame. Prewarm verified sortie assets/audio while configuring; remove mandatory repeated audio confirmation and rejoin current cue on ordinary input. Preserve approved visual/audio assets and battle timeline.
 

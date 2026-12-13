@@ -13,6 +13,7 @@ Read AGENTS.md + CURRENT.md + this index at session start. Open only the matchin
 | Art direction, procedural engineering and QA | modules/art-direction.md | src/mech.ts, vehicle.ts, world.ts, warfield.ts |
 | Vanguard reference chassis, poses, locomotion, equipment and transformation | modules/vanguard-spec.md | src/mech.ts, gait.ts, stance.ts, vehicle.ts |
 | Warfield art / scale | modules/warfield.md | src/world.ts, facilities.ts, warfield.ts, city.ts, city-layout.ts, map.ts, fx.ts, army.ts, combat.ts, unit-health.ts |
+| Persistent production scene runtime | modules/runtime.md | src/entry.ts, scene-scope.ts, runtime-audio.ts, scene-transit.ts, src/sortie.ts, hangar.ts, main.ts |
 | Network / runtime delivery | modules/network.md | src/asset-network.ts, .github/workflows/cnb-mirror.yml, src/sortie.ts |
 | Hangar / post-title entry | modules/hangar.md | hangar.html, src/hangar.ts, src/hangar-stage.ts, src/hangar-projection.ts, src/hangar.css, art/hub/ |
 | Formal sortie / opening / title and legacy Lab | modules/opening.md | src/sortie.ts, sortie-timeline.ts, sortie-art.ts, sortie-bow.ts, sortie-launch.ts, sortie.html, src/op.ts, op.html, battle-sortie.html, src/battle-sortie-studio.ts, battle-sortie-timeline.ts |

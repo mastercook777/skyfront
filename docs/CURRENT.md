@@ -1,7 +1,10 @@
-# Current handoff — v0.5.155
+# Current handoff — v0.5.156
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
-## T1/N7 — continuous entry and sortie prewarm
+## R1 — persistent single-document runtime
+Producer approves architectural integration. Root mounts Opening/Title, Hub, live sortie/battle/simulator in one document and one AudioContext; scene scopes own RAF, listeners, observers, renderer disposal and object URLs; 24MiB verified compressed asset memory and existing CacheStorage. Release-matched lazy presentation/styles; no hidden renderer. Results return to Hub or Operation Loadout; standalone review/escape routes retained. Validate branch runtime-review before main; physical iPhone/audio/long-session memory review required. See modules/runtime.md.
+
+### T1/N7 — continuous entry and sortie prewarm
 Producer requests seamless Title→Hub→sortie and no second sound gate. Short source/destination optical fade and existing gain fade; ready-bound reveal, reduced motion/timeout recovery. Warm 12 sortie visuals + 2 audio assets in Hub with verified shared cache, optional HTML prefetch. Direct launch uses real guide without mismatched reconstructed Hub, no mandatory audio confirmation; wall time on blocked new-document audio, retry at current cue on ordinary gestures. Preserve approved scenes, battle timeline and Ready Room Take 2. CI/physical review pending.
 
 ## Battle Sortie — Live Battle Entry L4
