@@ -4,10 +4,10 @@ export function installHubTilt(root:HTMLElement,button:HTMLButtonElement,reduce:
  let enabled=false,allowed=false,pending=false,base:[number,number]|null=null,target={x:0,y:0},current={x:0,y:0};
  const sensor=typeof DeviceOrientationEvent==='undefined'?null:DeviceOrientationEvent as PermissionOrientation;
  const eligible=()=>touch&&!!sensor&&window.isSecureContext&&!reduce.matches;
- const paint=(x:number,y:number)=>{root.style.setProperty('--hub-tilt-x',x.toFixed(2)+'px');root.style.setProperty('--hub-tilt-y',y.toFixed(2)+'px');};
+ const paint=(x:number,y:number)=>{root.style.setProperty('--hub-tilt-x',x.toFixed(2)+'px');root.style.setProperty('--hub-tilt-y',y.toFixed(2)+'px');root.style.setProperty('--hub-ui-yaw',(x*.38).toFixed(2)+'deg');root.style.setProperty('--hub-ui-pitch',(-y*.48).toFixed(2)+'deg');};
  const reset=()=>{base=null;target={x:0,y:0};current={x:0,y:0};paint(0,0);};
  const receive=(e:DeviceOrientationEvent)=>{
-  if(!enabled||document.hidden||reduce.matches||root.dataset.view!=='hangar'||e.beta===null||e.gamma===null||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
+  if(!enabled||document.hidden||reduce.matches||e.beta===null||e.gamma===null||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
   if(!base)base=[e.beta,e.gamma];const legacy=(window as Window & {orientation?:number}).orientation;
   const angle=screen.orientation?.angle??(typeof legacy==='number'?legacy:0);
   target=hubTilt(e.beta,e.gamma,...base,angle,root.dataset.rotation==='clockwise');root.dataset.tilt='live';

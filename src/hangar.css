@@ -395,10 +395,9 @@
 /* P27 actual-pixel skins and shared bottom datum. */
 #hangar[data-room=painted-p10][data-frame-system=p27-pixel-bevel] .hangar-button:before,
 #hangar[data-room=painted-p10][data-frame-system=p27-pixel-bevel] .hangar-button:not(.active):hover:before,
-#hangar[data-room=painted-p10][data-frame-system=p27-pixel-bevel] .sortie-button:before,
 #hangar[data-room=painted-p10][data-frame-system=p27-pixel-bevel] .hangar-info:before{background:transparent var(--hub-skin) center/100% 100% no-repeat}
 #hangar[data-room=painted-p10][data-frame-system=p27-pixel-bevel] .hangar-button.active:before{background:transparent var(--hub-skin-active) center/100% 100% no-repeat}
-#hangar[data-room=painted-p10][data-frame-system=p27-pixel-bevel][data-view=simulator] .sortie-button:before{background:transparent var(--hub-skin-training) center/100% 100% no-repeat;filter:none}
+
 #hangar[data-room=painted-p10][data-frame-system=p27-pixel-bevel] .operator{background:transparent var(--hub-skin) center/100% 100% no-repeat}
 #hangar[data-room=painted-p10] .hangar-foot{height:var(--hub-footer-height,13.7%)}
 #hangar[data-room=painted-p10] .hangar-info{min-height:13.7%;padding-inline:3.5cqw}
@@ -412,3 +411,24 @@
 #hangar[data-view=hangar] #hangar-plate,#hangar[data-view=hangar] #hangar-scene{transform:translate(calc(var(--bay-shift-x) + var(--hub-tilt-x,0px)),calc(var(--bay-shift-y) + var(--hub-tilt-y,0px))) scale(var(--bay-scale))}
 #hangar[data-view=hangar] .frame-marker{translate:var(--hub-tilt-x,0px) var(--hub-tilt-y,0px)}
 @media(prefers-reduced-motion:reduce){#hangar[data-view=hangar] #hangar-plate,#hangar[data-view=hangar] #hangar-scene{transform:translate(var(--bay-shift-x),var(--bay-shift-y)) scale(var(--bay-scale))}#hangar .frame-marker{translate:none}}
+
+
+/* P28: command CTA keeps its approved asymmetric gold silhouette.
+   Peripheral display planes are thin optical panels, not opaque armor. */
+#hangar[data-room=painted-p10] .sortie-button:before{background:transparent url('/hub/p10-sortie.svg') center/100% 100% no-repeat}
+#hangar[data-room=painted-p10][data-view=simulator] .sortie-button:before{filter:hue-rotate(155deg) saturate(.70)}
+#hangar[data-room=painted-p10] .hangar-info{left:33.5%;width:48%;padding-inline:3.5cqw}
+#hangar[data-room=painted-p10] .hangar-nav,#hangar[data-room=painted-p10] .operator{box-shadow:none;filter:none}
+#hangar[data-room=painted-p10] .op-art{border-color:#91b8cc8c;box-shadow:none}
+#hangar[data-room=painted-p10] .op-label{background:#142734b8;border-bottom:1px solid #7e98a86b}
+#hangar[data-room=painted-p10] .hangar-nav{--nav-depth:47cqw;--nav-yaw:27deg;transform:perspective(var(--nav-depth)) rotateY(calc(var(--nav-yaw) + var(--hub-ui-yaw,0deg))) rotateX(var(--hub-ui-pitch,0deg));translate:calc(var(--hub-tilt-x,0px) * -1.4) calc(var(--hub-tilt-y,0px) * -1.25)}
+#hangar[data-room=painted-p10] .operator{transform:perspective(var(--side-depth)) rotateY(calc(-1 * var(--side-yaw) + var(--hub-ui-yaw,0deg))) rotateX(var(--hub-ui-pitch,0deg));translate:calc(var(--hub-tilt-x,0px) * -1.6) calc(var(--hub-tilt-y,0px) * -1.4)}
+/* Bottom rail moves as a unit so its gap and shared baseline never break. */
+#hangar[data-room=painted-p10] .hangar-foot,#hangar[data-room=painted-p10] .hangar-info{translate:calc(var(--hub-tilt-x,0px) * -.8) calc(var(--hub-tilt-y,0px) * -.7)}
+#hangar .system{translate:calc(var(--hub-tilt-x,0px) * -1.6) calc(var(--hub-tilt-y,0px) * -1.4)}
+@container (max-height:420px){#hangar[data-room=painted-p10] .hangar-nav{--nav-depth:49cqw;--nav-yaw:24deg}}
+@media(prefers-reduced-motion:reduce){
+ #hangar[data-room=painted-p10] .hangar-nav{transform:perspective(var(--nav-depth)) rotateY(var(--nav-yaw));translate:none}
+ #hangar[data-room=painted-p10] .operator{transform:perspective(var(--side-depth)) rotateY(calc(-1 * var(--side-yaw)));translate:none}
+ #hangar[data-room=painted-p10] .hangar-foot,#hangar[data-room=painted-p10] .hangar-info,#hangar .system{translate:none}
+}

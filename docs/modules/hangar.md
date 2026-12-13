@@ -1,4 +1,4 @@
-# Carrier Command Hub — P27 shared frames and optional motion
+# Carrier Command Hub — P28 optical UI planes
 Producer rejected P18 map composition as visually unchanged; accepted the left antenna ID. On 2026-12-12 producer approved the screenshot-derived concept: large player-facing horizontal relief, coherent near edge, physical projector and visible widening light fan. Rebuild optics from that composition, not incremental P18 placement. Keep persistent bridge, P10 C room/P5 bay, 45° Vanguard, inward menu/Operator, calibrated displays, P14 crew/cart, P16 content, P17 lighting and P18 antenna ID. Keep ?room=p9 and ?bay=p3 fallbacks. No gameplay, opening or title changes.
 
 ## Visual and engineering contract
@@ -24,3 +24,6 @@ Producer accepts P25 Sortie, Operator and glass; freeze those. Rejects remaining
 
 ## P27
 Producer requests shared geometry and footer alignment. Actual CSS-pixel SVG skins share cut/rim scale across nav/action/brief/comms; mirrored shallow end cuts on information panels, preserved side-plane yaw. Footer matches natural brief height and common bottom datum. Optional local HTTPS touch DeviceOrientationEvent with explicit toggle/permission, resting baseline, dead zone, smoothing, ±5/3px bay and ID only. Controls, projector, map and glass remain stable. Reset on resize/mode/hide; reduced motion disables; no sensor upload. Phone sensor and visual acceptance pending.
+
+## P28
+Producer rejects P27 heavy black borders and flattened CTA identity. Restore approved P25/P26 gold action SVG (training blue), thin translucent side and brief skins with no opaque outer plate, increase action/brief gap by 1.5% screen width with aligned rail. Preserve side yaw, add opt-in opposing near-layer parallax (nav up to 7px, comms 8px, 1.9° yaw/1.44° pitch); bottom rail moves as a unit, status follows right plane. All modes support UI motion; bay/ID only in Hangar. Projector, glass and holograms remain fixed. Preserve permission, calibration, reduced motion and gameplay. Physical device acceptance pending.

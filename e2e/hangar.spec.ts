@@ -188,9 +188,9 @@ test('P24 glass coating is aperture-bound, clear at center, cached and follows e
  const sample=()=>glass.evaluate((e:HTMLCanvasElement)=>{const c=e.getContext('2d')!,d=c.getImageData(0,0,e.width,e.height).data;let max=0,sum=0,hash=0;for(let i=3;i<d.length;i+=4){max=Math.max(max,d[i]);sum+=d[i];hash=(Math.imul(hash,31)+d[i])|0;}const p=(x:number,y:number)=>c.getImageData(Math.floor(x*e.width/1672),Math.floor(y*e.height/941),1,1).data[3];return{max,sum,hash,center:p(846,410),frame:p(846,30)};});
  const before=await sample();expect(before.max).toBeGreaterThan(35);expect(before.max).toBeLessThanOrEqual(82);expect(before.center).toBeLessThanOrEqual(8);expect(before.frame).toBe(0);
  await expect(glass).toHaveCSS('opacity','1');await expect(shade).toHaveCSS('opacity','0');
- await page.screenshot({path:'test-results/hub-p27-clear-'+info.project.name+'.png'});
+ await page.screenshot({path:'test-results/hub-p28-clear-'+info.project.name+'.png'});
  await page.locator('#mission').click();await expect(hub).toHaveAttribute('data-glass','dark');await expect(shade).toHaveCSS('opacity','1');await expect(glass).toHaveCSS('opacity','0.22');expect(await sample()).toEqual(before);
- await page.screenshot({path:'test-results/hub-p27-dark-'+info.project.name+'.png'});
+ await page.screenshot({path:'test-results/hub-p28-dark-'+info.project.name+'.png'});
  await page.locator('#training').click();await expect(hub).toHaveAttribute('data-glass','dark');expect(await sample()).toEqual(before);
  await page.locator('#unit').click();await expect(hub).toHaveAttribute('data-glass','clear');await expect(glass).toHaveCSS('opacity','1');await expect(shade).toHaveCSS('opacity','0');expect(await sample()).toEqual(before);
  await page.emulateMedia({reducedMotion:'reduce'});await page.locator('#mission').click();await expect(shade).toHaveCSS('opacity','1');await page.locator('#unit').click();await expect(shade).toHaveCSS('opacity','0');
@@ -234,7 +234,7 @@ test('P25 live UI content fits the actual inner bevels in all modes and compact 
    });
    expect(overflow,mode+' '+width+'x'+height).toEqual([]);
    await expectBriefFits(page);
-   await page.screenshot({path:'test-results/hub-p27-'+mode+'-'+width+'-'+info.project.name+'.png'});
+   await page.screenshot({path:'test-results/hub-p28-'+mode+'-'+width+'-'+info.project.name+'.png'});
   }
  }
 });
@@ -254,17 +254,17 @@ test('P26 navigation uses matching crisp skins and the player-facing brief is sy
   const b=page.locator('#'+id);await b.click();await expect(b).toHaveAttribute('aria-pressed','true');
   await expect(hub).toHaveAttribute('data-frame-system','p27-pixel-bevel');expect(await b.evaluate(e=>decodeURIComponent(getComputedStyle(e,'::before').backgroundImage))).toContain('#91dbf5');
   const p=await page.locator('.hangar-info').evaluate(e=>{const c=getComputedStyle(e);return [c.paddingLeft,c.paddingRight,c.transform];});
-  expect(p[0]).toBe(p[1]);expect(p[2]).toBe('none');await expectBriefFits(page);await expect.poll(()=>hub.evaluate(root=>{const a=root.querySelector('.hangar-info')!.getBoundingClientRect(),b=root.querySelector('.hangar-foot')!.getBoundingClientRect();return Math.max(Math.abs(a.top-b.top),Math.abs(a.bottom-b.bottom));})).toBeLessThanOrEqual(1);
-  await page.screenshot({path:'test-results/hub-p27-skin-'+id+'-'+info.project.name+'.png'});
+  expect(p[0]).toBe(p[1]);expect(p[2]).toBe('none');expect(await page.locator('#sortie').evaluate(e=>getComputedStyle(e,'::before').backgroundImage)).toContain('p10-sortie.svg');await expectBriefFits(page);await expect.poll(()=>hub.evaluate(root=>{const a=root.querySelector('.hangar-info')!.getBoundingClientRect(),b=root.querySelector('.hangar-foot')!.getBoundingClientRect();return a.left-b.right;})).toBeGreaterThan(12);await expect.poll(()=>hub.evaluate(root=>{const a=root.querySelector('.hangar-info')!.getBoundingClientRect(),b=root.querySelector('.hangar-foot')!.getBoundingClientRect();return Math.max(Math.abs(a.top-b.top),Math.abs(a.bottom-b.bottom));})).toBeLessThanOrEqual(1);
+  await page.screenshot({path:'test-results/hub-p28-skin-'+id+'-'+info.project.name+'.png'});
  }
 });
 
-test('P27 optional motion calibrates and never moves controls or projector',async({page},info)=>{
+test('P28 optional motion moves side planes and bottom rail while keeping projector fixed',async({page},info)=>{
  test.skip(info.project.name!=='mobile','touch only');await page.addInitScript(()=>{Object.defineProperty(DeviceOrientationEvent,'requestPermission',{configurable:true,value:async()=> 'granted'});});
  await page.goto('/hangar.html');const hub=page.locator('#hangar'),toggle=page.locator('#hub-tilt');await expect(hub).toHaveAttribute('data-ready','true');await expect(toggle).toBeVisible();await expect(toggle).toHaveAttribute('aria-pressed','false');
- const fixed=()=>hub.evaluate(e=>['.hangar-nav','.operator','.hangar-info','#sortie','#hub-projector','#hub-projection'].map(s=>{const b=e.querySelector(s)!.getBoundingClientRect();return [b.x,b.y,b.width,b.height];}));
- await expect(hub).toHaveAttribute('data-frame-system','p27-pixel-bevel');const before=await fixed();await toggle.click();
+ const fixed=()=>hub.evaluate(e=>['#hub-projector','#hub-projection'].map(s=>{const b=e.querySelector(s)!.getBoundingClientRect();return [b.x,b.y,b.width,b.height];}));
+ await expect(hub).toHaveAttribute('data-frame-system','p27-pixel-bevel');const before=await fixed();const side=()=>hub.evaluate(e=>['.hangar-nav','.operator','.hangar-foot','.hangar-info'].map(s=>{const b=e.querySelector(s)!.getBoundingClientRect();return [b.x,b.y];}));const rest=await side();await toggle.click();
  await page.evaluate(()=>{window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:10,gamma:0}));window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:35,gamma:25}));});
- await expect(hub).toHaveAttribute('data-tilt','live');await expect.poll(()=>hub.evaluate(e=>Math.abs(parseFloat((e as HTMLElement).style.getPropertyValue('--hub-tilt-x')))+Math.abs(parseFloat((e as HTMLElement).style.getPropertyValue('--hub-tilt-y'))))).toBeGreaterThan(1);expect(await fixed()).toEqual(before);
- await page.locator('#mission').click();await expect.poll(()=>hub.evaluate(e=>parseFloat((e as HTMLElement).style.getPropertyValue('--hub-tilt-x')))).toBe(0);await toggle.click();await expect(toggle).toHaveAttribute('aria-pressed','false');await page.emulateMedia({reducedMotion:'reduce'});await expect(toggle).toBeHidden();
+ await expect(hub).toHaveAttribute('data-tilt','live');await expect.poll(()=>hub.evaluate(e=>Math.abs(parseFloat((e as HTMLElement).style.getPropertyValue('--hub-tilt-x')))+Math.abs(parseFloat((e as HTMLElement).style.getPropertyValue('--hub-tilt-y'))))).toBeGreaterThan(1);expect(await fixed()).toEqual(before);expect(await side()).not.toEqual(rest);
+ await page.locator('#mission').click();await expect.poll(()=>hub.evaluate(e=>parseFloat((e as HTMLElement).style.getPropertyValue('--hub-tilt-x')))).toBe(0);await page.evaluate(()=>{window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:10,gamma:0}));window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:35,gamma:25}));});await expect.poll(()=>hub.evaluate(e=>Math.abs(parseFloat((e as HTMLElement).style.getPropertyValue('--hub-tilt-x'))))).toBeGreaterThan(1);expect(await fixed()).toEqual(before);await toggle.click();await expect(toggle).toHaveAttribute('aria-pressed','false');await page.emulateMedia({reducedMotion:'reduce'});await expect(toggle).toBeHidden();
 });

@@ -1,3 +1,6 @@
+## v0.5.128 — P28 lighter floating UI and restored CTA
+- Restore expressive gold CTA and blue training variant, increase aligned footer separation, reduce dark framing with translucent optical skins, add bounded side-plane motion in all modes while keeping projector and map fixed.
+
 ## v0.5.127 — P27 unified frame geometry and optional phone parallax
 - Use actual-pixel shared bevels and align lower rail; optional local, bounded sensor parallax on bay and ID only. Preserve scene and gameplay.
 
