@@ -1,0 +1,61 @@
+{
+  "source": "Actual current Skyfront browser render; static review captures, no new art",
+  "frames": {
+    "sortie-standby": {
+      "width": 1116,
+      "height": 629,
+      "route": "battle-sortie.html",
+      "seek": 2.1
+    },
+    "sortie-clearance": {
+      "width": 1116,
+      "height": 629,
+      "route": "battle-sortie.html",
+      "seek": 3.86
+    },
+    "sortie-launch": {
+      "width": 1116,
+      "height": 629,
+      "route": "battle-sortie.html",
+      "seek": 5.25
+    },
+    "sortie-flight": {
+      "width": 1116,
+      "height": 629,
+      "route": "battle-sortie.html",
+      "seek": 6.9
+    },
+    "sortie-dive": {
+      "width": 1116,
+      "height": 629,
+      "route": "battle-sortie.html",
+      "seek": 8.3
+    },
+    "battle-phone": {
+      "width": 844,
+      "height": 390,
+      "route": "game.html",
+      "mode": "match after skipping sortie",
+      "heroHud": {
+        "x": 6,
+        "y": 6,
+        "width": 112,
+        "height": 86.796875
+      },
+      "joystick": null
+    },
+    "battle-desktop": {
+      "width": 1280,
+      "height": 720,
+      "route": "game.html",
+      "mode": "match after skipping sortie",
+      "heroHud": {
+        "x": 16,
+        "y": 126,
+        "width": 174,
+        "height": 142.796875
+      },
+      "joystick": null
+    }
+  }
+}
