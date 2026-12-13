@@ -1,0 +1,248 @@
+{
+  "batch": "P01",
+  "revision": "core-1",
+  "locale": "en-US",
+  "status": "approved scope; production review pending",
+  "sourceTimeline": {
+    "green": 3.7,
+    "bpm": 147,
+    "liveEnd": 12.596938775510203
+  },
+  "policy": {
+    "normalCommsGapSeconds": 15,
+    "staleEventSeconds": 3,
+    "urgentPreemptsOrdinary": true,
+    "oneVoiceAtATime": true,
+    "skipExpired": true,
+    "noGameplayDelay": true,
+    "leaveSilent": [
+      "opening",
+      "title",
+      "hub-navigation",
+      "frequent-actions"
+    ],
+    "maxNormalBattleCalls": 5,
+    "referenceMaster": "fixed B role-specific WAV"
+  },
+  "lines": [
+    {
+      "id": "op.launch",
+      "role": "operator",
+      "scene": "launch",
+      "label": "出击许可",
+      "text": "Vanguard, cleared for launch.",
+      "shortText": "Vanguard, cleared to launch.",
+      "maxSeconds": 2.5,
+      "phase": "sortie",
+      "window": {
+        "start": 1,
+        "end": 3.5
+      },
+      "priority": 1,
+      "cooldown": 0,
+      "maxPerMatch": 1,
+      "trigger": "normal sortie clock at 1.0; do not play on late load/skip"
+    },
+    {
+      "id": "pilot.launch",
+      "role": "pilot",
+      "scene": "launch",
+      "label": "出击回应",
+      "text": "Roger. Launching!",
+      "shortText": "Launching!",
+      "maxSeconds": 1.8,
+      "phase": "sortie",
+      "window": {
+        "start": 3.75,
+        "end": 5.55
+      },
+      "priority": 1,
+      "cooldown": 0,
+      "maxPerMatch": 1,
+      "trigger": "normal sortie clock 3.75, after clearance; skip if expired"
+    },
+    {
+      "id": "op.arrival",
+      "role": "operator",
+      "scene": "arrival",
+      "label": "任务简报",
+      "text": "Secure the outposts. Push toward enemy HQ.",
+      "shortText": "Secure the outposts. Target enemy HQ.",
+      "maxSeconds": 3.4,
+      "phase": "sortie",
+      "window": {
+        "start": 8.7,
+        "end": 12.1
+      },
+      "priority": 1,
+      "cooldown": 0,
+      "maxPerMatch": 1,
+      "trigger": "normal live entry clock 8.7; skip if expired"
+    },
+    {
+      "id": "op.capture",
+      "role": "operator",
+      "scene": "capture",
+      "label": "占领据点",
+      "text": "Outpost secured.",
+      "shortText": "Outpost secured.",
+      "maxSeconds": 1.5,
+      "phase": "battle",
+      "window": null,
+      "priority": 1,
+      "cooldown": 25,
+      "maxPerMatch": 3,
+      "trigger": "real blue ownership transition"
+    },
+    {
+      "id": "op.post.lost",
+      "role": "operator",
+      "scene": "post-lost",
+      "label": "丢失据点",
+      "text": "We've lost an outpost.",
+      "shortText": "Outpost lost.",
+      "maxSeconds": 2,
+      "phase": "battle",
+      "window": null,
+      "priority": 2,
+      "cooldown": 25,
+      "maxPerMatch": 2,
+      "trigger": "real blue ownership loss"
+    },
+    {
+      "id": "op.hq.attack",
+      "role": "operator",
+      "scene": "hq-attack",
+      "label": "HQ受袭",
+      "text": "Our HQ is under attack!",
+      "shortText": "HQ under attack!",
+      "maxSeconds": 2.5,
+      "phase": "battle",
+      "window": null,
+      "priority": 3,
+      "cooldown": 40,
+      "maxPerMatch": 2,
+      "trigger": "new HQ damage episode; only if threat remains current"
+    },
+    {
+      "id": "op.hq.critical",
+      "role": "operator",
+      "scene": "hq-critical",
+      "label": "HQ告急",
+      "text": "HQ critical! We need you back!",
+      "shortText": "HQ critical! Fall back!",
+      "maxSeconds": 3,
+      "phase": "battle",
+      "window": null,
+      "priority": 4,
+      "cooldown": 0,
+      "maxPerMatch": 1,
+      "trigger": "blue HQ crosses 25% HP"
+    },
+    {
+      "id": "op.hero.critical",
+      "role": "operator",
+      "scene": "hero-critical",
+      "label": "主角机告急",
+      "text": "Vanguard, critical damage!",
+      "shortText": "Critical damage!",
+      "maxSeconds": 2.5,
+      "phase": "battle",
+      "window": null,
+      "priority": 3,
+      "cooldown": 35,
+      "maxPerMatch": 2,
+      "trigger": "living player's health crosses 25%, rearm above 45%"
+    },
+    {
+      "id": "op.victory",
+      "role": "operator",
+      "scene": "victory",
+      "label": "胜利",
+      "text": "Mission complete. We did it, Vanguard!",
+      "shortText": "Mission complete, Vanguard!",
+      "maxSeconds": 3,
+      "phase": "result",
+      "window": {
+        "start": 0.5,
+        "end": 3.5
+      },
+      "priority": 3,
+      "cooldown": 0,
+      "maxPerMatch": 1,
+      "trigger": "victory result reveal"
+    },
+    {
+      "id": "pilot.victory",
+      "role": "pilot",
+      "scene": "victory",
+      "label": "胜利回应",
+      "text": "Nice work, everyone. Let's head home.",
+      "shortText": "Nice work. Let's head home.",
+      "maxSeconds": 3.2,
+      "phase": "result",
+      "window": {
+        "start": 3.8,
+        "end": 7
+      },
+      "priority": 2,
+      "cooldown": 0,
+      "maxPerMatch": 1,
+      "trigger": "after op.victory, while victory result remains mounted"
+    },
+    {
+      "id": "op.defeat",
+      "role": "operator",
+      "scene": "defeat",
+      "label": "战败",
+      "text": "The mission is lost. Fall back, Vanguard.",
+      "shortText": "Mission lost. Fall back, Vanguard.",
+      "maxSeconds": 3,
+      "phase": "result",
+      "window": {
+        "start": 0.5,
+        "end": 3.5
+      },
+      "priority": 3,
+      "cooldown": 0,
+      "maxPerMatch": 1,
+      "trigger": "defeat result reveal"
+    },
+    {
+      "id": "pilot.defeat",
+      "role": "pilot",
+      "scene": "defeat",
+      "label": "战败回应",
+      "text": "Understood. We'll get them next time.",
+      "shortText": "We'll get them next time.",
+      "maxSeconds": 3.2,
+      "phase": "result",
+      "window": {
+        "start": 3.8,
+        "end": 7
+      },
+      "priority": 2,
+      "cooldown": 0,
+      "maxPerMatch": 1,
+      "trigger": "after op.defeat, while defeat result remains mounted"
+    },
+    {
+      "id": "op.draw",
+      "role": "operator",
+      "scene": "draw",
+      "label": "平局",
+      "text": "Time's up. Return to base.",
+      "shortText": "Return to base.",
+      "maxSeconds": 2.5,
+      "phase": "result",
+      "window": {
+        "start": 0.5,
+        "end": 3
+      },
+      "priority": 3,
+      "cooldown": 0,
+      "maxPerMatch": 1,
+      "trigger": "draw result reveal"
+    }
+  ]
+}

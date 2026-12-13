@@ -1,0 +1,52 @@
+{
+  "revision": "P01",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "model_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+  "locale": "en-US",
+  "status": "core production batch awaiting in-context creative acceptance and runtime binding",
+  "script_sha256": "9beacfe4af6ed554d6b582034d0584677ba19f96023188d5a8c98fd1de2bfa93",
+  "reused": 3,
+  "references": {
+    "operator": {
+      "path": "tools/voice-lab/references/r04/B-reference.wav",
+      "text": "Vanguard, you're cleared for launch. Good luck out there.",
+      "sha256": "093052b2297072b030724ad203a50b5cc34c8ab9ded4366a7ce17b397aaf7bb9"
+    },
+    "pilot": {
+      "path": "tools/voice-lab/references/r06/B-reference.wav",
+      "text": "Vanguard, launching. I'll take point.",
+      "sha256": "c4e99ad610d07600c7b15b92c0430a63391139bb7c21938b3a2580aab4d41f55"
+    }
+  },
+  "download_seconds": 13.76,
+  "load_seconds": 1.99,
+  "prompt_seconds": 10.57,
+  "sha256": {
+    "op.launch-clean.mp3": "56185a1532179167326728909bd1634798e2be1007a914a9b6fce8332c1749d6",
+    "op.launch-radio.mp3": "aee92c1eefb0c2e6892625e71db9947ee9fdb34e036c4eb29d79480881db3d29",
+    "pilot.launch-clean.mp3": "fda66b4714880192517ebe42de44bb91ddb8f1c47f490da43c04d04c0a91e910",
+    "pilot.launch-radio.mp3": "bf7e2f8ed2faccb4427dbde5c01a9b9ff2d9e70e3eb03a622298ed52974ade93",
+    "op.arrival-clean.mp3": "97ff07c400fc809865ca68c23ef28cf07d296ff5c106ea3f6f8807a6a1431fd1",
+    "op.arrival-radio.mp3": "d1e73825de22c5f20c5ddce1dd04962dc3eff3f7294cc5a0f8fb495ece327b1d",
+    "op.capture-clean.mp3": "aa4866235735e89a6c36e228626c8fcdbbd26f1acd9e9831d14a1150b63ded7d",
+    "op.capture-radio.mp3": "84ecf2937eba3172ea0047286d2bb5546a5e9e45e5aa2a5ae5dea01fa9844a3a",
+    "op.post.lost-clean.mp3": "903b2351aa856f07c4282b822693547b235b514a489b55d4fc111c47c85205e5",
+    "op.post.lost-radio.mp3": "81f6e9aee4223108a54a0943df9e5114e1814a155ffa81a2cd815f3a586d00de",
+    "op.hq.attack-clean.mp3": "a390eb02d48bb0c67e7d85b43b428e5a69f1d8fa74582a28936021ca64261b1b",
+    "op.hq.attack-radio.mp3": "9ebd4e580ac358fcc48dbf93077cddaaad2d63570692dd71eaefa04340658164",
+    "op.hq.critical-clean.mp3": "fb8be9ac9dca6dc8c868dbaf2451305a41cebcbf0e92084a09ce28f6ae44ffd8",
+    "op.hq.critical-radio.mp3": "e3ac1cda6ec2990828b7cc2356ceb7c8b1238d7bdfe9204c0aae1e65b6aba27b",
+    "op.hero.critical-clean.mp3": "f2d6fcd924faf8a1116c4d5c4a003892fbfa511c73a9eccd077aae6cce303f48",
+    "op.hero.critical-radio.mp3": "48d41d577e4d573d0c779d0abd392abf246ca85c4cf34e4aa541ba73871a2d6c",
+    "op.victory-clean.mp3": "ab0ec53bc13b1b84f9332dc31d35bafff02510c712c2477843aa5c02c32ea213",
+    "op.victory-radio.mp3": "a1318f3e9f5ce0b36cedcc936ca15399c4b1de8c80de599f74a58cc0cf6cf9a0",
+    "pilot.victory-clean.mp3": "6c2076182f21aaf8cb8333f22ff0dc02bc4a075b94e81aaa03a86a7607119db4",
+    "pilot.victory-radio.mp3": "3e539442f20fcff063544275def0591e40d5528c80b10217470155e80d4d5233",
+    "op.defeat-clean.mp3": "5c2f8e34ed90b509be05571ed9b608006f9f7f2d4522ba0cc0665f41a0c45164",
+    "op.defeat-radio.mp3": "685b2ca6d27c409ef235d896279d1d99595cab681ae00819ba46afa3d2904ec7",
+    "pilot.defeat-clean.mp3": "a0999b20cbbba6c65c5c3dd4eece6c7dd40d88f8d3c251a3f0af7cc7a4f803b3",
+    "pilot.defeat-radio.mp3": "97652ff664c66be03a023ec7fdc7eb8db7506c1a6d37ef90c98672c8324f08bc",
+    "op.draw-clean.mp3": "5622cc44a60fc5171201adaa3015249718f765dc26caec27b349616fbc7d72c9",
+    "op.draw-radio.mp3": "de35aa4ede5e2b893ea3281e70c02617ea5272a96e567dd4eecc8c536f9d4771"
+  }
+}

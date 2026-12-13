@@ -1,0 +1,1 @@
+Qwen3-TTS Apache-2.0; original synthetic Skyfront B reference voices, original English scripts. No third-party reference.

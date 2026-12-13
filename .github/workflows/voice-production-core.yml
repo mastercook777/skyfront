@@ -1,0 +1,69 @@
+name: Voice production P01 - compact timed dialogue batch
+on:
+  push:
+    branches: [voice-production-core]
+    paths: ['.github/workflows/voice-production-core.yml']
+permissions:
+  contents: write
+jobs:
+  produce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: voice-production-core
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install validated CPU dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg sox libsox-fmt-all
+          python -m pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install qwen-tts==0.1.1 soundfile==0.13.1
+      - name: Produce 13 timed game dialogue cues
+        env:
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+          HF_HUB_DISABLE_XET: '1'
+          PYTHONUNBUFFERED: '1'
+        run: |
+          # Import the earlier reserve only if it has completed. Never publish its full batch.
+          mkdir -p /tmp/p01-reserve-tree
+          if git fetch --no-tags origin voice-production-p01 && git cat-file -e FETCH_HEAD:public/voice-lab/p01/report.json; then
+            git archive FETCH_HEAD public/voice-lab/p01 | tar -x -C /tmp/p01-reserve-tree
+            export P01_RESERVE_DIR=/tmp/p01-reserve-tree/public/voice-lab/p01
+          fi
+          python tools/voice-lab/generate-p01-core.py
+      - name: Verify batch and commit staged production assets
+        run: |
+          python - <<'PY'
+          import json,hashlib,pathlib
+          p=pathlib.Path('public/voice-lab')
+          c=json.loads((p/'catalog.json').read_text())
+          assert c['latest']=='P01'
+          seen=set()
+          for v in c['versions']:
+              d=p if v['id']=='R01' else p/v['id'].lower()
+              m=json.loads((d/'manifest.json').read_text())['sha256']
+              for row in v['items']:
+                  for f in row['files'].values():
+                      assert f not in seen
+                      seen.add(f)
+                      assert hashlib.sha256((p/f).read_bytes()).hexdigest()==m[pathlib.Path(f).name],f
+          assert len(seen)==152
+          rows=json.loads((p/'p01/report.json').read_text())
+          assert len(rows)==13
+          for row in rows:
+              assert all(s<=row['maxSeconds'] for s in row['encoded_seconds'].values())
+              if row['window']:
+                  assert row['window']['end']-row['window']['start']+1e-6>=row['maxSeconds']
+          assert not list(p.rglob('*.wav'))
+          print('PASS 152 catalog assets; 26 time-budgeted P01 MP3s')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/voice-lab/p01 public/voice-lab/catalog.json
+          git commit -m 'P01: thirteen compact production dialogue cues'
+          git push origin HEAD:voice-production-core
