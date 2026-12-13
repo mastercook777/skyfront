@@ -1,0 +1,49 @@
+name: Comms live - online verification
+on:
+  push:
+    branches: [comms-live-integration]
+    paths: ['.github/workflows/comms-live-public-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Verify actual public opt-in build and all voice files
+        run: |
+          python3 - <<'PY'
+          import urllib.request,json,re,time,hashlib,urllib.parse
+          root='https://mastercook777.github.io/skyfront/'
+          def get(path):
+              url=urllib.parse.urljoin(root,path)
+              for i in range(3):
+                  try:
+                      with urllib.request.urlopen(url,timeout=12) as r:
+                          assert r.status==200
+                          return r.read()
+                  except Exception:
+                      if i==2: raise
+                      time.sleep(2)
+          for i in range(45):
+              try:
+                  html=get('?comms=1').decode()
+                  scripts=re.findall(r'<script[^>]+src="([^"]+)"',html)
+                  assert scripts
+                  entry=b''.join(get(s) for s in scripts)
+                  assert b'prewarmComms' in entry or b'live-comms' in entry
+                  game=get('game.html').decode()
+                  assert 'skyfront-release' in game
+                  break
+              except Exception:
+                  if i==44: raise
+                  time.sleep(4)
+          report=json.loads(get('voice-lab/p01-r3/report.json'))
+          manifest=json.loads(get('voice-lab/p01-r3/manifest.json'))
+          assert len(report)==13
+          for row in report:
+              p=row['files']['radio']
+              assert hashlib.sha256(get('voice-lab/'+p)).hexdigest()==manifest['sha256'][p.split('/')[-1]],p
+              print('PASS',p)
+          print('PASS deployed opt-in build and 13 exact radio clips')
+          PY
