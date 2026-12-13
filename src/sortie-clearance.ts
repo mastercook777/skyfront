@@ -31,18 +31,18 @@ function cover(c:CanvasRenderingContext2D,img:HTMLImageElement,x:number,y:number
 function polygon(c:CanvasRenderingContext2D,pts:readonly Point[]){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x*S,y*T):c.moveTo(x*S,y*T));c.closePath();}
 function radial(c:CanvasRenderingContext2D,x:number,y:number,rx:number,ry:number,stops:readonly (readonly [number,string])[]){c.save();c.translate(x,y);c.scale(rx,ry);const g=c.createRadialGradient(0,0,0,0,0,1);for(const [offset,color] of stops)g.addColorStop(offset,color);c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();}
 function vignette(c:CanvasRenderingContext2D,strength=.5){const v=c.createRadialGradient(660,340,270,660,340,755);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,`rgba(3,6,14,${strength})`);c.fillStyle=v;c.fillRect(0,0,W,H);}
-function light(c:CanvasRenderingContext2D,points:readonly Point[],level:number,depth:number,side:number){if(level<.002)return;const x=points.reduce((v,p)=>v+p[0],0)/points.length*S,y=points.reduce((v,p)=>v+p[1],0)/points.length*T;
+function light(c:CanvasRenderingContext2D,points:readonly Point[],level:number,depth:number,side:number,green=false){if(level<.002)return;const x=points.reduce((v,p)=>v+p[0],0)/points.length*S,y=points.reduce((v,p)=>v+p[1],0)/points.length*T;
  // Wall/beam spill is broad and anisotropic. Reflections stay on floor below the horizon.
  c.save();c.globalCompositeOperation='screen';c.globalAlpha=level;
- radial(c,x+side*13*depth,y+11*depth,104*depth+4,112*depth+3,[[0,'rgba(250,47,22,.40)'],[.34,'rgba(206,33,14,.19)'],[1,'rgba(100,5,0,0)']]);
+ radial(c,x+side*13*depth,y+11*depth,104*depth+4,112*depth+3,[[0,green?'rgba(41,245,131,.40)':'rgba(250,47,22,.40)'],[.34,green?'rgba(20,194,98,.19)':'rgba(206,33,14,.19)'],[1,green?'rgba(0,100,45,0)':'rgba(100,5,0,0)']]);
  const floorY=477+145*depth, floorX=640+(x-640)*1.05;
- radial(c,floorX,floorY,45*depth+2,113*depth+2,[[0,'rgba(234,46,24,.30)'],[.24,'rgba(225,31,11,.16)'],[1,'rgba(150,12,0,0)']]);
- radial(c,x,y,44*depth+2,44*depth+2,[[0,'rgba(255,97,54,.85)'],[.26,'rgba(255,44,16,.44)'],[1,'rgba(255,25,0,0)']]);
+ radial(c,floorX,floorY,45*depth+2,113*depth+2,[[0,green?'rgba(34,225,120,.30)':'rgba(234,46,24,.30)'],[.24,green?'rgba(25,215,100,.16)':'rgba(225,31,11,.16)'],[1,green?'rgba(0,150,63,0)':'rgba(150,12,0,0)']]);
+ radial(c,x,y,44*depth+2,44*depth+2,[[0,green?'rgba(100,255,175,.85)':'rgba(255,97,54,.85)'],[.26,green?'rgba(30,255,112,.44)':'rgba(255,44,16,.44)'],[1,green?'rgba(0,255,100,0)':'rgba(255,25,0,0)']]);
  c.restore();
- c.save();c.globalAlpha=level;polygon(c,points);const g=c.createLinearGradient(x-12*depth,y-24*depth,x+14*depth,y+24*depth);g.addColorStop(0,'#ffad78');g.addColorStop(.29,'#ff6243');g.addColorStop(.55,'#fff0c6');g.addColorStop(1,'#f54628');c.fillStyle=g;c.fill();c.restore();
+ c.save();c.globalAlpha=level;polygon(c,points);const g=c.createLinearGradient(x-12*depth,y-24*depth,x+14*depth,y+24*depth);g.addColorStop(0,green?'#a1ffd2':'#ffad78');g.addColorStop(.29,green?'#38f28b':'#ff6243');g.addColorStop(.55,green?'#e4fff0':'#fff0c6');g.addColorStop(1,green?'#1fe477':'#f54628');c.fillStyle=g;c.fill();c.restore();
 }
-export function renderGuide(c:CanvasRenderingContext2D,img:HTMLImageElement,p:number){const pose=guidePose(p);reset(c);c.save();c.translate(640,452);c.scale(pose.zoom,pose.zoom);c.translate(-640,-452);cover(c,img,0,0,W,H);c.fillStyle=`rgba(1,5,13,${pose.ambient})`;c.fillRect(0,0,W,H);
- for(let i=FIXTURES.length-1;i>=0;i--){const f=FIXTURES[i],level=pose.levels[i];light(c,f.left,level,f.depth,-1);light(c,f.right,level,f.depth,1);}
+export function renderGuide(c:CanvasRenderingContext2D,img:HTMLImageElement,p:number,green=false){const pose=guidePose(p);reset(c);c.save();c.translate(640,452);c.scale(pose.zoom,pose.zoom);c.translate(-640,-452);cover(c,img,0,0,W,H);c.fillStyle=`rgba(1,5,13,${pose.ambient})`;c.fillRect(0,0,W,H);
+ for(let i=FIXTURES.length-1;i>=0;i--){const f=FIXTURES[i],level=pose.levels[i];light(c,f.left,level,f.depth,-1,green);light(c,f.right,level,f.depth,1,green);}
  c.save();c.globalCompositeOperation='screen';radial(c,640,451,115,90,[[0,`rgba(173,212,255,${.10+.16*ease(p)})`],[1,'rgba(65,120,180,0)']]);c.restore();c.restore();vignette(c,.38);return pose;}
 // Helmet close-up: lock the moving reflection to the painted visor, in image coordinates.
 export function renderPilot(c:CanvasRenderingContext2D,pilot:HTMLImageElement,operator:HTMLImageElement,p:number,elapsed:number){const pose=pilotPose(p);reset(c);c.save();c.translate(855,340);c.scale(pose.zoom,pose.zoom);c.translate(-855,-340);cover(c,pilot,0,0,W,H);
@@ -54,7 +54,7 @@ export function renderPilot(c:CanvasRenderingContext2D,pilot:HTMLImageElement,op
  vignette(c,.36);return pose;}
 // Isolated hand/lever art and the painted console housing are two separate alpha layers.
 const throttleBackground=new WeakMap<CanvasRenderingContext2D,{guide:HTMLImageElement;cockpit:HTMLImageElement;guideSrc:string;cockpitSrc:string;plate:HTMLCanvasElement}>();
-export function renderThrottle(c:CanvasRenderingContext2D,guide:HTMLImageElement,cockpit:HTMLImageElement,consoleArt:HTMLImageElement,grip:HTMLImageElement,p:number){const pose=throttlePose(p);reset(c);
+export function renderThrottle(c:CanvasRenderingContext2D,guide:HTMLImageElement,cockpit:HTMLImageElement,consoleArt:HTMLImageElement,grip:HTMLImageElement,p:number,authorized=false){const pose=throttlePose(p);if(authorized){pose.green=true;pose.light=1;}reset(c);
  const cached=throttleBackground.get(c);
  if(cached&&cached.guide===guide&&cached.cockpit===cockpit&&cached.guideSrc===guide.src&&cached.cockpitSrc===cockpit.src&&cached.plate.width===c.canvas.width&&cached.plate.height===c.canvas.height)c.drawImage(cached.plate,0,0);
  else{c.save();c.filter='blur(7px) brightness(.33) saturate(.8)';cover(c,guide,-30,-30,W+60,H+60,.5,.6);c.restore();

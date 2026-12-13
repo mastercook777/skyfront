@@ -1,3 +1,7 @@
+## v0.5.129 — Battle Sortie Studio BS01 (2026-12-13)
+- Unified cinematic review navigation; isolated 8.55s battle sortie preview, reused OP guide/throttle/launch/flight/battlefield assets, optional green lights and solo camera, independent local BGM import and timeline.
+- Production opening/game unchanged; music binary intake and real match transition pending.
+
 ## v0.5.128 — P28 lighter floating UI and restored CTA
 - Restore expressive gold CTA and blue training variant, increase aligned footer separation, reduce dark framing with translucent optical skins, add bounded side-plane motion in all modes while keeping projector and map fixed.
 

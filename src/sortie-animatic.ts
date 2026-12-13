@@ -65,7 +65,7 @@ export class SortieAnimatic{
  private readonly wakes:FlightWake[]=[];
  private readonly flightSun=new T.DirectionalLight(0xffddb0,2.2);
  private readonly flightFill=new T.DirectionalLight(0xaccdff,1.05);
- constructor(canvas:HTMLCanvasElement,private readonly sky:HTMLImageElement,private readonly plate:HTMLImageElement,private readonly veil:HTMLCanvasElement,private readonly flightBack:HTMLCanvasElement,private readonly consoleArt:HTMLImageElement,private readonly releaseReady:HTMLImageElement,private readonly releasePressed:HTMLImageElement){
+ constructor(canvas:HTMLCanvasElement,private readonly sky:HTMLImageElement,private readonly plate:HTMLImageElement,private readonly veil:HTMLCanvasElement,private readonly flightBack:HTMLCanvasElement,private readonly consoleArt:HTMLImageElement,private readonly releaseReady:HTMLImageElement,private readonly releasePressed:HTMLImageElement,private readonly battlePreview=false){
   this.renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
   this.renderer.setSize(1280,720,false);this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.13;this.renderer.setClearColor(0,0);
   this.cloudTex.colorSpace=T.SRGBColorSpace;this.ctx=veil.getContext('2d')!;this.flight=new FlightAtmosphere(flightBack,veil,sky);
@@ -102,7 +102,7 @@ export class SortieAnimatic{
   poseAircraft(this.plane,0,28+22*q.surge,t*1000,true);
   const hatch=attack?salvoHatch(t):0;const flightRig=this.plane.userData.flightRig as FlightRig;
   for(const rack of flightRig.missileRacks){const lid=rack.getObjectByName('armored-magazine-hatch');if(lid){lid.rotation.x=-.93*hatch;lid.position.y=.405+.28*hatch;lid.position.z=.03-.18*hatch;}}
-  this.wingmen.forEach((o,i)=>{const side=i===0?-1:1;o.visible=formation;if(!formation)return;o.position.set(side*(6.8+22*(1-q.join)),4.6+i*.45,-5.7-i*.8-13*(1-q.join));o.rotation.set(0,-side*.26*(1-q.join),side*(.04+.18*(1-q.join)));if(id==='callback'){const w=callbackWingmanPose(t,i,this.plane.position.z);o.position.set(w.x,w.y,w.z);o.rotation.set(0,w.yaw,w.bank);}poseAircraft(o,0,28,t*1000,true);});
+  this.wingmen.forEach((o,i)=>{const side=i===0?-1:1;o.visible=formation&&!this.battlePreview;if(!o.visible)return;o.position.set(side*(6.8+22*(1-q.join)),4.6+i*.45,-5.7-i*.8-13*(1-q.join));o.rotation.set(0,-side*.26*(1-q.join),side*(.04+.18*(1-q.join)));if(id==='callback'){const w=callbackWingmanPose(t,i,this.plane.position.z);o.position.set(w.x,w.y,w.z);o.rotation.set(0,w.yaw,w.bank);}poseAircraft(o,0,28,t*1000,true);});
   this.enemies.forEach((o,i)=>{const e=salvoHullPose(i,t);o.visible=(attack||id==='ascent')&&e.visible;if(!o.visible)return;o.position.set(e.x,e.y,e.z);o.rotation.set(e.pitch,0,e.roll);poseAircraft(o,0,24,t*1000,e.engine);for(const plume of (o.userData.flightRig as FlightRig).plumes)plume.visible=e.engine;});
   this.flightSun.visible=polish;this.flightFill.visible=polish;
   this.clouds.forEach((s,i)=>{const motion=flightCloudMotion(i,t);s.position.set((i*31%94)-47,-6+(i%5)*.8,motion.z);s.scale.set(18+i%5*4,5+i%3*1.6,1);s.material.map=polish?this.flight.clouds[i%3]:this.cloudTex;s.material.color.setHex(polish?0xffffff:0xf3f6ff);s.material.opacity=(polish?.45+(i%4)*.09:.48+(i%4)*.10)*motion.opacity;});
@@ -140,7 +140,7 @@ export class SortieAnimatic{
   poseMech(this.mech,t*7,ground?raidGroundSpeed(t):0,f,null,pose.melee);
   this.bridge.update(f);this.hero.updateMatrixWorld(true);
   this.cargo.forEach((u,i)=>{
-   const q=cargo[i],s=cargoScale(cargoKinds[i]),moving=q.phase==='grounded';
+   const q=cargo[i],s=cargoScale(cargoKinds[i]),moving=q.phase==='grounded';u.visible=!this.battlePreview;
    if(q.phase==='carried'){u.position.copy(this.groundPlane.localToWorld(V((i-1)*1.1,-1.05,-.55)));u.quaternion.copy(this.hero.quaternion);u.scale.setScalar(s);}else{u.position.set(q.x,q.y,q.z);u.rotation.set(0,q.yaw,0);u.scale.setScalar(s+(1-s)*ease(q.fall/.6));}
    // Sample the existing troop joints by distance, so seeking is reproducible.
    for(let n=0;n<2;n++){const phase=q.travel*5.3+n*.65,amp=moving?ease(q.age/.14)*(1-.45*ease(q.age/3)):0;
@@ -153,13 +153,13 @@ export class SortieAnimatic{
    u.updateMatrixWorld(true);
    const muzzle=u.getObjectByName('muzzle0')?.getWorldPosition(V())??u.position.clone().add(V(0,1,0));
    const flash=this.supportFlashes[i],shot=this.supportShots[i],travel=clamp(q.cycle/(i===2?.23:.12));
-   flash.visible=q.fire&&q.cycle<.075;flash.position.copy(muzzle);flash.scale.setScalar((i===0?2.2:i===1?1.1:1.7)*(1-.7*clamp(q.cycle/.075)));flash.material.opacity=1-clamp(q.cycle/.075);
-   shot.visible=q.fire&&travel<1;shot.position.copy(muzzle).lerp(target,travel);shot.quaternion.setFromUnitVectors(V(0,0,1),target.clone().sub(muzzle).normalize());
+   flash.visible=!this.battlePreview&&q.fire&&q.cycle<.075;flash.position.copy(muzzle);flash.scale.setScalar((i===0?2.2:i===1?1.1:1.7)*(1-.7*clamp(q.cycle/.075)));flash.material.opacity=1-clamp(q.cycle/.075);
+   shot.visible=!this.battlePreview&&q.fire&&travel<1;shot.position.copy(muzzle).lerp(target,travel);shot.quaternion.setFromUnitVectors(V(0,0,1),target.clone().sub(muzzle).normalize());
   });
   let kills=0;
   this.troops.forEach((u,i)=>{
-   u.visible=i>=6&&i<9;u.scale.setScalar(1);u.rotation.set(0,i>=6?-Math.PI/2:Math.PI/2,0);
-   if(i>=6&&i<9){const j=i-6,target=RAID_TARGETS[j],hit=raidImpact(t,j);if(hit.destroyed)kills++;u.visible=hit.visible;u.position.set(target.x+Math.max(0,hit.age)*4,Math.max(0,Math.sin(Math.PI*clamp(hit.age/.23)))*.55,target.z);u.rotation.z=hit.destroyed?1.05*ease(hit.age/.23):0;}
+   u.visible=!this.battlePreview&&i>=6&&i<9;u.scale.setScalar(1);u.rotation.set(0,i>=6?-Math.PI/2:Math.PI/2,0);
+   if(i>=6&&i<9){const j=i-6,target=RAID_TARGETS[j],hit=raidImpact(t,j);if(hit.destroyed)kills++;u.visible=!this.battlePreview&&hit.visible;u.position.set(target.x+Math.max(0,hit.age)*4,Math.max(0,Math.sin(Math.PI*clamp(hit.age/.23)))*.55,target.z);u.rotation.z=hit.destroyed?1.05*ease(hit.age/.23):0;}
    // Remaining line actors are represented by the collision-checked panorama batch.
   });
   const shadowActors=[this.hero,...this.cargo,...this.troops.slice(6,9)];
@@ -173,7 +173,7 @@ export class SortieAnimatic{
   const cleave=this.cleave.update(t),hit=cleaveEnvelope(t);
   this.climbClouds.forEach((s,i)=>{s.visible=ascent&&p>.22;const f=ease((p-.22)/.22);s.position.set(pose.x+(i%3-1)*13+7,13+(i%4)*3.7,pose.z+(Math.floor(i/3)-1)*16);s.scale.set(24+i%3*8,8+i%4*2,1);s.material.opacity=f*(.39+.08*(i%3));});
   this.raidJet.position.set(pose.x,pose.y+.5,pose.z);this.raidJet.intensity=ascent?22*throttle*ease(p/.07):(!ground?3.5*throttle:0);
-  const kick=hit.shock*.28;this.camera.fov=shot.fov-hit.flash*.75;this.camera.position.set(shot.x+kick*Math.sin(hit.age*74),shot.y+kick*.52*Math.cos(hit.age*93),shot.z);this.camera.lookAt(shot.tx,shot.ty,shot.tz);
+  const kick=hit.shock*.28;this.camera.fov=shot.fov-hit.flash*.75;this.camera.position.set(shot.x+kick*Math.sin(hit.age*74),shot.y+kick*.52*Math.cos(hit.age*93),shot.z);if(this.battlePreview&&id==='approach'){const w=ease((p-.35)/.65);this.camera.position.lerp(V(pose.x-26,pose.y+32,pose.z-24),w);this.camera.fov=shot.fov+(45-shot.fov)*w;this.camera.lookAt(shot.tx+(pose.x-shot.tx)*w,shot.ty+(pose.y-shot.ty)*w,shot.tz+(pose.z-shot.tz)*w);}else this.camera.lookAt(shot.tx,shot.ty,shot.tz);
   this.camera.updateProjectionMatrix();this.entryWake.update(t,this.camera,(id==='descent'||id==='approach'||id==='airlift')&&t<RAID_DROP_START+.42);this.renderer.render(this.ground,this.camera);
   return {carried:cargo.filter(u=>u.phase==='carried').length,grounded:cargo.filter(u=>u.phase==='grounded').length,form:f,kills,heroX:pose.x,heroZ:pose.z,engaged:cargo.filter(u=>u.fire).length,cleaveShards:cleave.shards,cleaveSparks:cleave.sparks,cleaveFlash:cleave.flash,throttle,entryWake:id==='descent'||id==='approach'||id==='airlift'&&t<RAID_DROP_START+.42};
  }

@@ -1,0 +1,72 @@
+import {bounded,decodeAssetImage,fetchOpeningAudio} from './asset-network';
+import {PreviewAudio} from './op-audio-clock';
+import {readTrack,writeTrack} from './op-local-audio';
+import {renderGuide,renderThrottle} from './sortie-clearance';
+import {prepareLaunch,renderLayeredLaunch} from './sortie-launch';
+import {SortieAnimatic} from './sortie-animatic';
+import {BATTLE_SHOTS,BATTLE_END,BATTLE_GO,battleShot,battleMusicTime} from './battle-sortie-timeline';
+const $=<E extends HTMLElement>(id:string)=>document.getElementById(id) as E;
+const stage=$('stage'),paint=$<HTMLCanvasElement>('launch'),ctx=paint.getContext('2d')!;
+const air=$<HTMLCanvasElement>('airlift'),back=$<HTMLCanvasElement>('flight-back'),veil=$<HTMLCanvasElement>('animatic-veil'),plate=$<HTMLImageElement>('animatic-plate');
+const seek=$<HTMLInputElement>('seek'),play=$<HTMLButtonElement>('play'),replay=$<HTMLButtonElement>('replay'),file=$<HTMLInputElement>('file'),clear=$<HTMLButtonElement>('clear');
+const status=$('status'),audioState=$('audio-state'),clock=$('clock'),label=$('cue-label'),shotname=$('shotname');
+const compact=matchMedia('(pointer: coarse)').matches;
+const base=import.meta.env.BASE_URL;
+function image(path:string){const img=new Image();img.src=base+path;return img;}
+const guide=image('op/sortie/guide-painted.webp'),cockpit=image('op/cockpit-frame.webp'),grip=image('op/sortie/throttle-grip.webp'),consoleArt=image('op/sortie/throttle-console.webp'),plane=image('op/sortie/plane-layer.webp'),sky=image('op/sortie/sky-hd.webp'),tunnel=image('op/sortie/tunnel-painted.webp');
+const releaseReady=image('op/sortie/release-ready.webp'),releasePressed=image('op/sortie/release-pressed.webp');
+const AUDIO_KEY='battle-sortie-r2-take1',audio=new PreviewAudio(BATTLE_END,()=>0,true);
+let animatic:SortieAnimatic|null=null,ready=false,loaded=false,loading=false,playing=false,starting=false,startedMusic=false,t=0,anchor=0,raf=0,epoch=0,audioEpoch=0;
+seek.max=String(BATTLE_END);
+const cues=BATTLE_SHOTS.map(s=>{const b=document.createElement('button');b.type='button';b.textContent=s.at.toFixed(2)+' · '+s.name;b.onclick=()=>jump(s.at);$('battle-cues').append(b);return b;});
+function show(time:number){
+ const {shot,progress,index}=battleShot(time),id=shot.id,live=index>=4;
+ stage.dataset.shot=id;stage.dataset.time=time.toFixed(3);stage.dataset.music=startedMusic?'playing':loaded?'ready':'silent';
+ paint.hidden=live;air.hidden=!live;veil.hidden=!live;if(!live){back.hidden=true;plate.hidden=true;}
+ if(id==='standby')renderGuide(ctx,guide,.85+.15*progress,false);
+ else if(id==='clearance')renderGuide(ctx,guide,1,true);
+ else if(id==='throttle')renderThrottle(ctx,guide,cockpit,consoleArt,progress,true);
+ else if(id==='launch')renderLayeredLaunch(ctx,plane,sky,tunnel,progress,progress*1.7,compact);
+ else if(id==='flight')animatic?.render('formation',.35+.65*progress,16.07306+(18.61817-16.07306)*(.35+.65*progress));
+ else if(id==='dive')animatic?.render('descent',progress,18.61817+(20.31690-18.61817)*progress);
+ else animatic?.render('approach',progress,20.31690+(22.01625-20.31690)*progress);
+ shotname.textContent=shot.name;label.textContent=id==='standby'?'VANGUARD / STANDBY':id==='clearance'?'LAUNCH AUTHORIZED':id==='entry'?'COMBAT ENTRY / PREVIEW':shot.name;
+ label.dataset.go=String(index>0);clock.textContent=time.toFixed(2)+' / '+BATTLE_END.toFixed(2);seek.value=String(time);cues.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+}
+function controls(){play.disabled=!ready||loading;replay.disabled=!ready||loading;cues.forEach(b=>b.disabled=!ready);clear.hidden=!loaded;}
+function halt(){epoch++;if(raf)cancelAnimationFrame(raf);raf=0;playing=false;starting=false;startedMusic=false;audio.stop();play.textContent='▶ PLAY';stage.dataset.music=loaded?'ready':'silent';}
+function jump(value:number){halt();t=Math.max(0,Math.min(BATTLE_END,value));if(ready)show(t);}
+function tick(){raf=0;if(!playing)return;
+ let next=(performance.now()-anchor)/1000;
+ if(loaded&&!startedMusic&&next>=BATTLE_GO){try{audio.playAt(battleMusicTime(next));startedMusic=true;}catch{status.textContent='Audio blocked · silent preview';}}
+ if(startedMusic&&audio.running)next=BATTLE_GO+audio.time;
+ t=Math.min(BATTLE_END,next);show(t);
+ if(t>=BATTLE_END){halt();status.textContent='Preview complete · replay or inspect a cue.';return;}
+ raf=requestAnimationFrame(tick);
+}
+async function start(){if(!ready||loading||playing||starting)return;if(t>=BATTLE_END-.005)jump(0);const ticket=++epoch;starting=true;
+ if(loaded){try{await bounded(audio.resume(),900);}catch{if(ticket!==epoch)return;starting=false;status.textContent='Audio unavailable · tap PLAY again or remove audio.';return;}}
+ if(ticket!==epoch)return;starting=false;playing=true;anchor=performance.now()-t*1000;
+ if(loaded&&t>=BATTLE_GO){try{audio.playAt(battleMusicTime(t));startedMusic=true;}catch{halt();return;}}
+ play.textContent='Ⅱ PAUSE';raf=requestAnimationFrame(tick);
+}
+play.onclick=()=>{if(playing||starting)halt();else void start();};
+replay.onclick=()=>{jump(0);void start();};seek.oninput=()=>jump(Number(seek.value));
+$('full').onclick=()=>{if(document.fullscreenElement)void document.exitFullscreen();else if(stage.requestFullscreen)void stage.requestFullscreen().catch(()=>{status.textContent='Rotate for larger preview.';});};
+async function load(blob:Blob,save:boolean){const ticket=++audioEpoch;halt();loading=true;controls();audioState.textContent='Decoding battle BGM…';
+ try{const decoded=await bounded(audio.decode(blob,d=>d>=BATTLE_END-BATTLE_GO),20000);if(ticket!==audioEpoch)return;audio.use(decoded);loaded=true;audioState.textContent='Battle BGM ready · '+decoded.duration.toFixed(1)+'s · starts at green light';if(save)void writeTrack(blob,AUDIO_KEY).catch(()=>{audioState.textContent='Battle BGM ready · local cache unavailable';});}
+ catch{if(ticket!==audioEpoch)return;loaded=false;audio.use(null);audioState.textContent='Audio could not be decoded · select the approved MP3';}
+ finally{if(ticket===audioEpoch){loading=false;controls();if(ready)show(t);}}
+}
+file.onchange=()=>{const f=file.files?.[0];if(f)void load(f,true);};
+clear.onclick=()=>{audioEpoch++;halt();loaded=false;loading=false;audio.use(null);file.value='';audioState.textContent='Silent preview · import R2 Take 1';void writeTrack(null,AUDIO_KEY).catch(()=>{});controls();if(ready)show(t);};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)halt();});window.addEventListener('pagehide',halt);
+async function init(){
+ try{await bounded(Promise.all([guide,cockpit,grip,consoleArt,plane,sky,tunnel,releaseReady,releasePressed].map(decodeAssetImage)),22000);
+ animatic=new SortieAnimatic(air,sky,plate,veil,back,consoleArt,releaseReady,releasePressed,true);prepareLaunch(compact);ready=true;controls();show(0);status.textContent='Ready · isolated preview, live match integration pending.';
+ const ticket=audioEpoch;let saved:Blob|null=null;try{saved=await bounded(readTrack(AUDIO_KEY),1500);}catch{/* optional */}
+ if(ticket!==audioEpoch)return;
+ if(saved?.size)await load(saved,false);else {try{const blob=await fetchOpeningAudio(base+'op/audio/break-through-r2-take1.mp3');if(ticket===audioEpoch&&blob.size)await load(blob,false);}catch{if(ticket===audioEpoch)audioState.textContent='No bundled battle track · import approved MP3 (cached locally).';}}
+ }catch{status.textContent='Shared OP assets or WebGL unavailable · refresh and retry.';}
+}
+controls();void init();

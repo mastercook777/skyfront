@@ -15,7 +15,7 @@ Read AGENTS.md + CURRENT.md + this index at session start. Open only the matchin
 | Warfield art / scale | modules/warfield.md | src/world.ts, facilities.ts, warfield.ts, city.ts, city-layout.ts, map.ts, fx.ts, army.ts, combat.ts, unit-health.ts |
 | Network / runtime delivery | modules/network.md | src/asset-network.ts, .github/workflows/cnb-mirror.yml, src/sortie.ts |
 | Hangar / post-title entry | modules/hangar.md | hangar.html, src/hangar.ts, src/hangar-stage.ts, src/hangar-projection.ts, src/hangar.css, art/hub/ |
-| Formal sortie / opening / title and legacy Lab | modules/opening.md | src/sortie.ts, sortie-timeline.ts, sortie-art.ts, sortie-bow.ts, sortie-launch.ts, sortie.html, src/op.ts, op.html |
+| Formal sortie / opening / title and legacy Lab | modules/opening.md | src/sortie.ts, sortie-timeline.ts, sortie-art.ts, sortie-bow.ts, sortie-launch.ts, sortie.html, src/op.ts, op.html, battle-sortie.html, src/battle-sortie-studio.ts, battle-sortie-timeline.ts |
 | Producer feedback / historical decisions | history/2026-12-08.md | CHANGELOG.md (relevant version only) |
 
 ## End-of-session protocol

@@ -10,7 +10,7 @@ for(const path of ['op','ui','hub','audio'])hashAssets(path);
 const versionManifest=JSON.stringify({version:pkg.version});
 export default defineConfig({
  base:'./',
- build:{rollupOptions:{input:{main:'index.html',game:'game.html',hangar:'hangar.html',opening:'op.html',sortie:'sortie.html',hud:'hud.html'}}},
+ build:{rollupOptions:{input:{main:'index.html',game:'game.html',hangar:'hangar.html',opening:'op.html',sortie:'sortie.html',battleSortie:'battle-sortie.html',hud:'hud.html'}}},
  define:{__SKYFRONT_VERSION__:JSON.stringify(pkg.version),__SKYFRONT_ASSET_HASHES__:JSON.stringify(assetHashes)},
  plugins:[{
   name:'skyfront-version',
