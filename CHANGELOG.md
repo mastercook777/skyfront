@@ -1,3 +1,6 @@
+## v0.5.183 — C08 opt-in warning continuity
+- Five equidistant same-source warning calls, guide-matched warm red lens/core/spill on standby; preserve accepted C07 impact, launch timing, voice masters and ordinary game. C07 comparison retained.
+
 ## v0.5.182 — C07 opt-in sortie impact polish
 - Smooth red standby transition, fourth warning to throttle latch, matched red/green emissive plates, brief green action inset and damped launch recoil. Keep C06 dialogue and music timing; no prelaunch music ducking. Preserve C06 comparison and normal mode.
 
