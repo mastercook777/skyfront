@@ -1,0 +1,82 @@
+name: P01-R4 battle voice production and live review
+on:
+  push:
+    branches: [comms-battle-voice-p01-r4]
+    paths: ['.github/workflows/voice-production-p01-revision4.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  produce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore exact previously generated audio
+        uses: actions/download-artifact@v4
+        with:
+          name: battle-voice-r4-review
+          run-id: 49125841233
+          github-token: ${{ github.token }}
+          path: .
+      - name: Verify audio and reconstruct catalog
+        run: |
+          python3 - <<'PY'
+          import json, hashlib, pathlib
+          p=pathlib.Path('public/voice-lab')
+          d=p/'p01-r4'
+          m=json.loads((d/'manifest.json').read_text())
+          rows=json.loads((d/'report.json').read_text())
+          old=json.loads((p/'p01-r3/manifest.json').read_text())
+          assert len(rows)==15 and len(m['sha256'])==30
+          assert sum(r['source_revision']=='new' for r in rows)==3
+          for r in rows:
+              for mode, name in r['files'].items():
+                  f=p/name
+                  digest=hashlib.sha256(f.read_bytes()).hexdigest()
+                  assert digest==m['sha256'][f.name]
+                  assert 0<r['encoded_seconds'][mode]<=r['maxSeconds']
+                  if r['source_revision']!='new': assert digest==old['sha256'][f.name]
+          c=json.loads((p/'catalog.json').read_text())
+          c['versions']=[v for v in c['versions'] if v['id']!='P01-R4']+[dict(id='P01-R4',label='战斗语音补充',run=49125841233,archive='p01-r4/',report='p01-r4/report.json',items=rows)]
+          c['latest']='P01-R4'
+          (p/'catalog.json').write_text(json.dumps(c,indent=2,ensure_ascii=False))
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - name: Compare full suite with unmodified baseline, reject new failures
+        run: |
+          git worktree add --detach /tmp/skyfront-baseline beeaf1b9f95c740a25b1e19990c0feb5efa07b10
+          ln -s "$PWD/node_modules" /tmp/skyfront-baseline/node_modules
+          (cd /tmp/skyfront-baseline && npm test -- --reporter=json --outputFile=/tmp/baseline.json) || true
+          npm test -- --reporter=json --outputFile=/tmp/candidate.json || true
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+          const base=read('/tmp/baseline.json'), next=read('/tmp/candidate.json');
+          const fails=r=>r.testResults.flatMap(f=>f.assertionResults.filter(t=>t.status==='failed').map(t=>f.name.split('/').pop()+': '+t.fullName)).sort();
+          console.log('Baseline failures', fails(base)); console.log('Candidate failures', fails(next));
+          if (base.numTotalTests!==next.numTotalTests || JSON.stringify(fails(base))!==JSON.stringify(fails(next)) || next.numFailedTests!==fails(next).length) process.exit(1);
+          JS
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/comms-live.spec.ts --project=mobile --workers=1
+      - name: Commit assets only after generation and regression pass
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/voice-lab/p01-r4 public/voice-lab/catalog.json
+          git commit -m 'P01-R4: validated three battle lines and exact retained cues'
+          git push origin HEAD:comms-battle-voice-p01-r4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: battle-voice-r4-review
+          path: |
+            public/voice-lab/p01-r4
+            test-results
+          if-no-files-found: ignore
