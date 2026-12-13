@@ -11,7 +11,7 @@ type Portraits=Record<Role,HTMLCanvasElement[]>;
 type Assets={cues:Map<string,Cue>;buffers:Map<string,AudioBuffer>;portraits:Partial<Portraits>};
 const base=import.meta.env.BASE_URL;
 const cutVersion=commsCut;
-const dialogueClock=()=>cutVersion()==='c06'||cutVersion()==='c07';
+const dialogueClock=()=>cutVersion()==='c06'||cutVersion()==='c07'||cutVersion()==='c08';
 // P01-R3 Pilot ends at 5.478s. Begin on the late catapult shot, not after the battlefield is visible.
 const BRIEF_START=5.5;
 const sortieStart=(c:Cue)=>dialogueClock()?(c.id==='op.launch'?C06.operator:c.id==='pilot.launch'?C06.pilot:C06.go+C06.brief):c.id==='op.arrival'&&cutVersion()==='c05'?BRIEF_START:c.window!.start;
@@ -66,7 +66,7 @@ export class LiveComms{
   if(this.root.parentElement!==parent){if(kind==='result')parent.querySelector('.resultHeader')!.after(this.root);else parent.append(this.root);}
   this.root.hidden=false;this.game.dataset.commsCue=id;this.game.dataset.commsCueStart=this.current.start.toFixed(3);this.game.dataset.commsCueEnd=this.current.end.toFixed(3);
   const buffer=this.assets?.buffers.get(id);
-  if(buffer&&this.enabled){try{const ctx=audioContext();if(ctx.state==='running'&&elapsed<buffer.duration){const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=this.volume;source.connect(gain);gain.connect(ctx.destination);source.start(0,elapsed);this.source=source;this.gain=gain;if(!(cutVersion()==='c07'&&kind==='sortie'&&id!=='op.arrival'))this.duck(true);}}catch{/* visual fallback */}}
+  if(buffer&&this.enabled){try{const ctx=audioContext();if(ctx.state==='running'&&elapsed<buffer.duration){const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=this.volume;source.connect(gain);gain.connect(ctx.destination);source.start(0,elapsed);this.source=source;this.gain=gain;if(!((cutVersion()==='c07'||cutVersion()==='c08')&&kind==='sortie'&&id!=='op.arrival'))this.duck(true);}}catch{/* visual fallback */}}
   this.paint(now);return true;
  }
  private paint(now:number){
