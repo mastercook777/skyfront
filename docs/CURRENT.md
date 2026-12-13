@@ -1,6 +1,9 @@
 # Current handoff — v0.5.176
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
+## C01 — Comms / Cut-in Studio
+Producer approves isolated UI/timing review while Dialogue Animation continues. /comms.html uses approved helmet Pilot and P3.10 Operator neutral portraits, P01-R3 thirteen radio cues, seven captured game frames, sortie left/right, compact battle normal/urgent and alternating result portraits with illustrative report. Phone/PC, seek, replay, portrait scale/edge and safe guide. Build, capture and browser interactions passed 49113533522; visual/audio review pending. No live game, animation, OP/music or cue edits. Preserve concurrent D07.
+
 ## D07 — helmet Pilot dialogue candidate
 Producer accepts D06 Operator and approves exact OP helmet portrait for future Cut-in and Comms. Add independent generated Pilot half/open/round strip (360×63), original neutral, local neutral-mouth cleanup and existing sublabial ink reposition. No facial or visor deformation. Generated sheet is visually guided by the inspected portrait, not a direct image-conditioned edit; visual acceptance pending. D06 Operator code and asset unchanged. Studio only; no production binding.
 

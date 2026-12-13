@@ -16,7 +16,7 @@ Read AGENTS.md + CURRENT.md + this index at session start. Open only the matchin
 | Persistent production scene runtime | modules/runtime.md | src/entry.ts, scene-scope.ts, runtime-audio.ts, scene-transit.ts, src/sortie.ts, hangar.ts, main.ts |
 | Network / runtime delivery | modules/network.md | src/asset-network.ts, .github/workflows/cnb-mirror.yml, src/sortie.ts |
 | Hangar / post-title entry | modules/hangar.md | hangar.html, src/hangar.ts, src/hangar-stage.ts, src/hangar-projection.ts, src/hangar.css, art/hub/ |
-| Formal sortie / opening / title and legacy Lab | modules/opening.md | src/sortie.ts, sortie-timeline.ts, sortie-art.ts, sortie-bow.ts, sortie-launch.ts, sortie.html, src/op.ts, op.html, battle-sortie.html, src/battle-sortie-studio.ts, battle-sortie-timeline.ts |
+| Formal sortie / opening / title and legacy Lab | modules/opening.md | src/sortie.ts, sortie-timeline.ts, sortie-art.ts, sortie-bow.ts, sortie-launch.ts, sortie.html, src/op.ts, op.html, battle-sortie.html, src/battle-sortie-studio.ts, battle-sortie-timeline.ts, comms.html, src/comms-studio.ts |
 | Voice auditions and candidate pipeline | modules/voice-lab.md | public/voice-lab/, tools/voice-lab/, .github/workflows/voice*.yml |
 | Producer feedback / historical decisions | history/2026-12-08.md | CHANGELOG.md (relevant version only) |
 
