@@ -22,5 +22,8 @@
     "vitest": "3.0.7",
     "@playwright/test": "1.51.1",
     "sharp": "0.33.5"
+  },
+  "overrides": {
+    "rollup": "4.70.2"
   }
 }
