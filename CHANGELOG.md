@@ -1,3 +1,6 @@
+## v0.5.182 — C07 opt-in sortie impact polish
+- Smooth red standby transition, fourth warning to throttle latch, matched red/green emissive plates, brief green action inset and damped launch recoil. Keep C06 dialogue and music timing; no prelaunch music ducking. Preserve C06 comparison and normal mode.
+
 ## v0.5.181 — C06 dialogue-led sortie rehearsal
 - Space warning calls around clearance, red standby, original-facing Pilot and throttle insert; synchronized launch/music/green, airborne brief before reveal. Preserve P01-R4 battle voice additions and opt-in isolation.
 
