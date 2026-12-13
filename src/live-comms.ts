@@ -28,15 +28,15 @@ export function prewarmComms(){
  preload=(async()=>{
   const a:Assets={cues:new Map(),buffers:new Map(),portraits:{}};
   const portraitJobs=(['operator','pilot'] as const).map(async role=>{try{a.portraits[role]=await frames(role);}catch(e){console.warn('Comms portrait',role,e);}});
-  try{const response=await fetch(base+'voice-lab/p01-r3/report.json');if(!response.ok)throw Error('voice catalog');const rows=await response.json() as Cue[];if(rows.length!==13)throw Error('voice count');for(const row of rows)a.cues.set(row.id,row);
+  try{const response=await fetch(base+'voice-lab/p01-r4/report.json');if(!response.ok)throw Error('voice catalog');const rows=await response.json() as Cue[];if(rows.length!==15)throw Error('voice count');for(const row of rows)a.cues.set(row.id,row);
    const ctx=audioContext();
    await Promise.all(rows.map(async row=>{try{const r=await fetch(base+'voice-lab/'+row.files.radio);if(!r.ok)throw Error('voice fetch');const b=await ctx.decodeAudioData(await r.arrayBuffer());if(Math.abs(b.duration-row.encoded_seconds.radio)<.2)a.buffers.set(row.id,b);}catch(e){console.warn('Comms cue',row.id,e);}}));
   }catch(e){console.warn('Comms catalog',e);}
   await Promise.all(portraitJobs);return a;
  })();return preload;
 }
-type Snapshot={captures:number;losses:number;hq:number;hero:number;heroMax:number};
-const initial=():Snapshot=>({captures:0,losses:0,hq:800,hero:100,heroMax:100});
+type Snapshot={captures:number;losses:number;hq:number;hero:number;heroMax:number;rivalKills:number};
+const initial=():Snapshot=>({captures:0,losses:0,hq:800,hero:100,heroMax:100,rivalKills:0});
 type Playing={cue:Cue;start:number;end:number;kind:'sortie'|'battle'|'result'};
 export class LiveComms{
  private assets:Assets|null=null;private current:Playing|null=null;private source:AudioBufferSourceNode|null=null;private gain:GainNode|null=null;private prior=initial();private lastOrdinary=-Infinity;private ordinaryCount=0;private lastHQ=-Infinity;private criticalHQ=false;private criticalHero=false;private resultStart=-1;private resultIds:string[]=[];private fired=new Set<string>();private enabled=true;private volume=.85;private lastFrame='';private closed=false;
@@ -88,7 +88,7 @@ export class LiveComms{
   this.paint(t);
   const hqCritical=s.hq<=200&&s.hq>0,heroCritical=s.hero>0&&s.hero<=s.heroMax*.25;
   if(s.hq>260)this.criticalHQ=false;if(s.hero>s.heroMax*.4||s.hero<=0)this.criticalHero=false;
-  const ids:string[]=[];if(hqCritical&&!this.criticalHQ){this.criticalHQ=true;ids.push('op.hq.critical');}if(heroCritical&&!this.criticalHero){this.criticalHero=true;ids.push('op.hero.critical');}if(s.hq<before.hq&&t-this.lastHQ>=20&&!hqCritical){this.lastHQ=t;ids.push('op.hq.attack');}if(s.losses>before.losses)ids.push('op.post.lost');if(s.captures>before.captures)ids.push('op.capture');
+  const ids:string[]=[];if(before.hero>0&&s.hero<=0)ids.push('pilot.shotdown');else if(s.rivalKills>before.rivalKills&&s.hero>0)ids.push('pilot.takedown');if(hqCritical&&!this.criticalHQ){this.criticalHQ=true;ids.push('op.hq.critical');}if(heroCritical&&!this.criticalHero){this.criticalHero=true;ids.push('op.hero.critical');}if(s.hq<before.hq&&t-this.lastHQ>=20&&!hqCritical){this.lastHQ=t;ids.push('op.hq.attack');}if(s.losses>before.losses)ids.push('op.post.lost');if(s.captures>before.captures)ids.push('op.capture');
   for(const id of ids){const cue=this.assets?.cues.get(id);if(!cue)continue;const urgent=cue.priority>=3;if(this.current&&(!urgent||this.current.cue.priority>=cue.priority))continue;if(!urgent&&(this.ordinaryCount>=5||t-this.lastOrdinary<15))continue;if(this.begin(id,'battle',t)){if(!urgent){this.ordinaryCount++;this.lastOrdinary=t;}break;}}
  }
  resultAt(now:number,outcome:string,timeout:boolean){
