@@ -1,3 +1,6 @@
+## v0.5.126 — P26 matched Command Hub frames
+- Refine normal/active navigation bevels and eliminate group filter blur while preserving side perspective. Replace skewed briefing trapezoid with a symmetric chamfered frame and equal insets. Preserve approved Sortie, Operator, glass and scene. Add frame and state regressions.
+
 ## v0.5.125 — P25 Command Hub interface finish
 - Fit all live labels and icons to the actual SVG bevels, correct cut and duplicate ornament details, align briefing/comms/header rails and compact sizing. Strengthen cached source-aperture glass and lamp reflections while preserving the clear center, optics, scene and mode timing. Add multi-size, all-mode geometry and screenshot regressions.
 

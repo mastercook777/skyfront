@@ -373,3 +373,21 @@
  #hangar[data-room=painted-p10] .op-channel{gap:3px}
  #hangar .system{font-size:8px;letter-spacing:.035em}
 }
+
+
+/* P26: the approved action/comms finish is the reference. Keep the actual
+   side-plane perspective, but remove group filters that rasterize its text
+   and border. Selected state is drawn in the SVG, not a fuzzy group glow. */
+#hangar[data-room=painted-p10] .hangar-nav,
+#hangar[data-room=painted-p10] .hangar-button.active{filter:none}
+#hangar[data-room=painted-p10] .hangar-button{padding-inline:11% 14%;gap:clamp(4px,.72cqw,11px)}
+#hangar[data-room=painted-p10] .hangar-button:focus-visible{filter:drop-shadow(0 0 3px #d0f1ff)}
+#hangar[data-room=painted-p10] .hangar-button small{color:#c5d9e4}
+#hangar[data-room=painted-p10] .hangar-button.active small{color:#d0e8f4}
+/* Information is a player-facing panel, not a third tilted plane.
+   Mirror all four chamfers and use symmetric internal padding. */
+#hangar[data-room=painted-p10] .hangar-info{padding-inline:3.5cqw;column-gap:1.2cqw}
+@container (max-width:700px){
+ #hangar[data-room=painted-p10] .hangar-button{gap:4px;padding-inline:10% 13%}
+ #hangar[data-room=painted-p10] .hangar-info{padding-inline:3.5cqw;column-gap:.8cqw}
+}

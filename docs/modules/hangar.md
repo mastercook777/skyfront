@@ -1,4 +1,4 @@
-# Carrier Command Hub — P25 interface finish
+# Carrier Command Hub — P26 matched interface frames
 Producer rejected P18 map composition as visually unchanged; accepted the left antenna ID. On 2026-12-12 producer approved the screenshot-derived concept: large player-facing horizontal relief, coherent near edge, physical projector and visible widening light fan. Rebuild optics from that composition, not incremental P18 placement. Keep persistent bridge, P10 C room/P5 bay, 45° Vanguard, inward menu/Operator, calibrated displays, P14 crew/cart, P16 content, P17 lighting and P18 antenna ID. Keep ?room=p9 and ?bay=p3 fallbacks. No gameplay, opening or title changes.
 
 ## Visual and engineering contract
@@ -18,3 +18,6 @@ Producer accepts P23 projector (improved, not perfect), P21 ID and prior Hub art
 
 ## P25 production edge pass
 Producer reports P24 glass change too subtle and small UI overflow/finish defects. Preserve accepted P23 projector, P21 ID, scene and side-plane composition. Correct duplicate action ornaments and bevel-alignment defects in existing P10 SVGs; make live content fit the inner bevel instead of clipping it with legacy outer polygons. Shared icon/text grid, distinct hover/selected states, inset brief copy, aligned comms rails and compact header safe areas. Strengthen aperture-bound grazing reflection and offset warm lamp reflections (not moving streaks); center remains clear and glass cache/timing preserved. Review all three modes at desktop, mobile and compact landscape using screenshot and content-range geometry regressions. No new image assets or gameplay changes. Producer visual approval remains the final gate.
+
+## P26 frame finish
+Producer accepts P25 Sortie, Operator and glass; freeze those. Rejects remaining nav finish and skewed brief. Nav normal/active share identical vertically symmetric chamfer geometry, matched bevel/highlight/ornament registration, no parent filter flattening the approved perspective; selected contrast is intrinsic to skin. Brief is an unrotated, horizontally and vertically mirrored eight-sided frame with equal content insets, same rim/field family. Preserve placement, functionality, other art and glass. Recheck screenshots and all-mode compact content bounds; producer visual acceptance remains required.

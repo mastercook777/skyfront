@@ -188,9 +188,9 @@ test('P24 glass coating is aperture-bound, clear at center, cached and follows e
  const sample=()=>glass.evaluate((e:HTMLCanvasElement)=>{const c=e.getContext('2d')!,d=c.getImageData(0,0,e.width,e.height).data;let max=0,sum=0,hash=0;for(let i=3;i<d.length;i+=4){max=Math.max(max,d[i]);sum+=d[i];hash=(Math.imul(hash,31)+d[i])|0;}const p=(x:number,y:number)=>c.getImageData(Math.floor(x*e.width/1672),Math.floor(y*e.height/941),1,1).data[3];return{max,sum,hash,center:p(846,410),frame:p(846,30)};});
  const before=await sample();expect(before.max).toBeGreaterThan(35);expect(before.max).toBeLessThanOrEqual(82);expect(before.center).toBeLessThanOrEqual(8);expect(before.frame).toBe(0);
  await expect(glass).toHaveCSS('opacity','1');await expect(shade).toHaveCSS('opacity','0');
- await page.screenshot({path:'test-results/hub-p25-clear-'+info.project.name+'.png'});
+ await page.screenshot({path:'test-results/hub-p26-clear-'+info.project.name+'.png'});
  await page.locator('#mission').click();await expect(hub).toHaveAttribute('data-glass','dark');await expect(shade).toHaveCSS('opacity','1');await expect(glass).toHaveCSS('opacity','0.22');expect(await sample()).toEqual(before);
- await page.screenshot({path:'test-results/hub-p25-dark-'+info.project.name+'.png'});
+ await page.screenshot({path:'test-results/hub-p26-dark-'+info.project.name+'.png'});
  await page.locator('#training').click();await expect(hub).toHaveAttribute('data-glass','dark');expect(await sample()).toEqual(before);
  await page.locator('#unit').click();await expect(hub).toHaveAttribute('data-glass','clear');await expect(glass).toHaveCSS('opacity','1');await expect(shade).toHaveCSS('opacity','0');expect(await sample()).toEqual(before);
  await page.emulateMedia({reducedMotion:'reduce'});await page.locator('#mission').click();await expect(shade).toHaveCSS('opacity','1');await page.locator('#unit').click();await expect(shade).toHaveCSS('opacity','0');
@@ -234,7 +234,27 @@ test('P25 live UI content fits the actual inner bevels in all modes and compact 
    });
    expect(overflow,mode+' '+width+'x'+height).toEqual([]);
    await expectBriefFits(page);
-   await page.screenshot({path:'test-results/hub-p25-'+mode+'-'+width+'-'+info.project.name+'.png'});
+   await page.screenshot({path:'test-results/hub-p26-'+mode+'-'+width+'-'+info.project.name+'.png'});
   }
+ }
+});
+
+
+test('P26 navigation uses matching crisp skins and the player-facing brief is symmetric',async({page},info)=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/hangar.html');const hub=page.locator('#hangar');
+ await expect(hub).toHaveAttribute('data-room','painted-p10');
+ await expect(page.locator('.hangar-nav')).toHaveCSS('filter','none');
+ const skins=await page.evaluate(async()=>{
+  const paths=(async(name:string)=>{const text=await (await fetch('./hub/'+name+'.svg')).text();return Array.from(new DOMParser().parseFromString(text,'image/svg+xml').querySelectorAll('path')).map(p=>p.getAttribute('d'));});
+  return {normal:await paths('p10-normal'),active:await paths('p10-active'),brief:await paths('p10-brief')};
+ });
+ expect(skins.normal).toEqual(skins.active);
+ expect(skins.brief.slice(0,3)).toEqual(['M18 2H582L598 18V82L582 98H18L2 82V18Z','M21 6H579L594 21V79L579 94H21L6 79V21Z','M24 11H576L588 23V77L576 89H24L12 77V23Z']);
+ for(const id of ['mission','unit','training']){
+  const b=page.locator('#'+id);await b.click();await expect(b).toHaveAttribute('aria-pressed','true');
+  expect(await b.evaluate(e=>getComputedStyle(e,'::before').backgroundImage)).toContain('p10-active.svg');
+  const p=await page.locator('.hangar-info').evaluate(e=>{const c=getComputedStyle(e);return [c.paddingLeft,c.paddingRight,c.transform];});
+  expect(p[0]).toBe(p[1]);expect(p[2]).toBe('none');await expectBriefFits(page);
+  await page.screenshot({path:'test-results/hub-p26-skin-'+id+'-'+info.project.name+'.png'});
  }
 });
