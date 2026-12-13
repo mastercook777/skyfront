@@ -1,0 +1,24 @@
+name: BS02 live browser verification
+on:
+  push:
+    branches: [asset-intake-battle-r2]
+    paths: ['qa/bs02-live.mjs','.github/workflows/bs02-live.yml']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: node qa/bs02-live.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bs02-live-frames
+          path: test-results/
