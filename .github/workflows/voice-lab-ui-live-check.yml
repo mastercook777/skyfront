@@ -1,0 +1,43 @@
+name: Voice Lab UI - deployed verification
+on:
+  push:
+    branches: [voice-design-r04]
+    paths: ['.github/workflows/voice-lab-ui-live-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Verify public review UI and audio
+        run: |
+          python3 - <<'PY'
+          import urllib.request, json, hashlib, time
+          base='https://mastercook777.github.io/skyfront/voice-lab/'
+          source='https://raw.githubusercontent.com/mastercook777/skyfront/aff409a5be4d07835261788de11abde4ac9a6e12/public/voice-lab/'
+          def get(url):
+              with urllib.request.urlopen(url, timeout=10) as r:
+                  assert r.status==200
+                  return r.read()
+          expected=get(source+'catalog.json')
+          for i in range(30):
+              try:
+                  assert get(base+'catalog.json')==expected
+                  assert 'UI 1.0' in get(base+'index.html').decode()
+                  break
+              except Exception:
+                  if i==29: raise
+                  time.sleep(5)
+          data=json.loads(expected)
+          assert data['latest']=='R04'
+          assert sum(len(v['items'])*2 for v in data['versions'])==100
+          for v in data['versions']:
+              prefix='' if v['id']=='R01' else v['id'].lower()+'/'
+              manifest=json.loads(get(source+prefix+'manifest.json'))['sha256']
+              assert get(base+v['archive'])
+              names=list(manifest) if v['id']=='R04' else list(manifest)[:2]
+              for n in names:
+                  assert hashlib.sha256(get(base+prefix+n)).hexdigest()==manifest[n], n
+          print('PASS public unified UI, catalog, all archives, 16 R04 and six historical exact MP3s')
+          PY
