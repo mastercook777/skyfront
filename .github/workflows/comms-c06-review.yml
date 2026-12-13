@@ -1,7 +1,7 @@
 name: Comms C06 real sortie review
 on:
   push:
-    branches: [comms-c06]
+    branches: [comms-c06, comms-c06-integration]
     paths: ['.github/workflows/comms-c06-review.yml']
 permissions:
   contents: read
