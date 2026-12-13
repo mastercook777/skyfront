@@ -1,5 +1,5 @@
 import {bounded,decodeAssetImage,fetchOpeningAudio} from './asset-network';
-import {BattlePreviewAudio} from './battle-sortie-audio';
+import {BattlePreviewAudio,WARNING_VARIANTS,warningDurationValid,type WarningVariant} from './battle-sortie-audio';
 import {renderHubExit,renderLaunchVeil} from './battle-sortie-optics';
 import {readTrack,writeTrack} from './op-local-audio';
 import {renderGuide,renderThrottle} from './sortie-clearance';
@@ -10,6 +10,8 @@ const $=<E extends HTMLElement>(id:string)=>document.getElementById(id) as E;
 const stage=$('stage'),paint=$<HTMLCanvasElement>('launch'),ctx=paint.getContext('2d')!;
 const air=$<HTMLCanvasElement>('airlift'),back=$<HTMLCanvasElement>('flight-back'),veil=$<HTMLCanvasElement>('animatic-veil'),plate=$<HTMLImageElement>('animatic-plate');
 const seek=$<HTMLInputElement>('seek'),play=$<HTMLButtonElement>('play'),replay=$<HTMLButtonElement>('replay'),file=$<HTMLInputElement>('file'),clear=$<HTMLButtonElement>('clear');
+const warning=$<HTMLSelectElement>('warning-choice'),warningStatus=$('warning-status');
+const warningBuffers=new Map<WarningVariant,AudioBuffer>();let warningReady=false,selectedWarning:WarningVariant='a';
 const status=$('status'),audioState=$('audio-state'),clock=$('clock'),label=$('cue-label'),shotname=$('shotname');
 const compact=matchMedia('(pointer: coarse)').matches;
 const base=import.meta.env.BASE_URL;
@@ -26,7 +28,7 @@ function show(time:number){
  const {shot,progress,index}=battleShot(time),id=shot.id,opt=battleOptics(time),live=id==='flight'||id==='dive'||id==='entry';
  const overlap=id==='flight'&&opt.blend<.999;
  stage.dataset.shot=id;stage.dataset.time=time.toFixed(3);stage.dataset.music=startedMusic?'playing':loaded?'ready':'silent';
- stage.dataset.alarm=String(audioClock&&playing&&opt.alarm);stage.dataset.red=opt.red.toFixed(3);stage.dataset.blend=opt.blend.toFixed(3);
+ stage.dataset.alarm=String(audioClock&&playing&&warningBuffers.has(selectedWarning)&&opt.alarm);stage.dataset.warning=selectedWarning;stage.dataset.red=opt.red.toFixed(3);stage.dataset.blend=opt.blend.toFixed(3);
  paint.hidden=live&&!overlap;paint.style.opacity=overlap?String(1-opt.blend):'1';
  air.hidden=!live;veil.hidden=!live;if(!live){back.hidden=true;plate.hidden=true;}
  blendCanvas.hidden=opt.cloud<=.001;
@@ -46,7 +48,7 @@ function show(time:number){
  shotname.textContent=shot.name;label.textContent=id==='menu'?'':id==='standby'?'VANGUARD / STANDBY':id==='entry'?'COMBAT ENTRY / PREVIEW':shot.name;
  label.hidden=id==='menu';label.dataset.go=String(time>=BATTLE_GO);clock.textContent=time.toFixed(2)+' / '+BATTLE_END.toFixed(2);seek.value=String(time);cues.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
 }
-function controls(){play.disabled=!ready||loading;replay.disabled=!ready||loading;cues.forEach(b=>b.disabled=!ready);clear.hidden=!loaded;}
+function controls(){play.disabled=!ready||loading||!warningReady;replay.disabled=!ready||loading||!warningReady;warning.disabled=!warningReady||loading||warningBuffers.size<2;cues.forEach(b=>b.disabled=!ready);clear.hidden=!loaded;}
 function halt(){epoch++;if(raf)cancelAnimationFrame(raf);raf=0;playing=false;starting=false;startedMusic=false;audioClock=false;audio.stop();stage.dataset.alarm='false';play.textContent='▶ PLAY';stage.dataset.music=loaded?'ready':'silent';}
 function jump(value:number){halt();t=Math.max(0,Math.min(BATTLE_END,value));if(ready)show(t);}
 function tick(){raf=0;if(!playing)return;
@@ -55,10 +57,18 @@ function tick(){raf=0;if(!playing)return;
  if(t>=BATTLE_END){halt();status.textContent='Preview complete · replay or inspect a cue.';return;}
  raf=requestAnimationFrame(tick);
 }
-async function start(){if(!ready||loading||playing||starting)return;if(t>=BATTLE_END-.005)jump(0);const ticket=++epoch;starting=true;
+async function start(){if(!ready||loading||!warningReady||playing||starting)return;if(t>=BATTLE_END-.005)jump(0);const ticket=++epoch;starting=true;
  try{await bounded(audio.resume(),900);if(ticket!==epoch)return;audio.playAt(t);audioClock=true;}catch{if(ticket!==epoch)return;audioClock=false;status.textContent='Audio blocked · silent preview';}
  if(ticket!==epoch)return;starting=false;playing=true;anchor=performance.now()-t*1000;
  play.textContent='Ⅱ PAUSE';raf=requestAnimationFrame(tick);
+}
+function chooseWarning(choice:WarningVariant){if(!warningBuffers.has(choice))return;selectedWarning=choice;warning.value=choice;audio.setAlarm(warningBuffers.get(choice)!);warningStatus.textContent=choice==='a'?'A · Kinoton / Red Alert Klaxon #3':'B · qubodup / Factory Warning Buzzer';jump(0);}
+warning.onchange=()=>chooseWarning(warning.value as WarningVariant);
+async function prepareWarnings(){
+ await Promise.all(WARNING_VARIANTS.map(async id=>{try{const blob=await fetchOpeningAudio(base+'op/audio/sortie-alert-'+id+'.wav');const decoded=await bounded(audio.decode(blob,warningDurationValid),15000);warningBuffers.set(id,decoded);}catch{const option=warning.querySelector('option[value="'+id+'"]') as HTMLOptionElement|null;if(option)option.disabled=true;}}));
+ warningReady=true;
+ if(warningBuffers.has('a'))chooseWarning('a');else if(warningBuffers.has('b'))chooseWarning('b');else warningStatus.textContent='Warning assets unavailable · no synthetic fallback';
+ controls();
 }
 play.onclick=()=>{if(playing||starting)halt();else void start();};
 replay.onclick=()=>{jump(0);void start();};seek.oninput=()=>jump(Number(seek.value));
@@ -72,8 +82,9 @@ file.onchange=()=>{const f=file.files?.[0];if(f)void load(f,true);};
 clear.onclick=()=>{audioEpoch++;halt();loaded=false;loading=false;delete stage.dataset.audioSource;audio.use(null);file.value='';audioState.textContent='BGM removed · battle warning remains available';void writeTrack(null,AUDIO_KEY).catch(()=>{});controls();if(ready)show(t);};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)halt();});window.addEventListener('pagehide',halt);
 async function init(){
+ const warnings=prepareWarnings();
  try{await bounded(Promise.all([guide,cockpit,grip,consoleArt,plane,sky,tunnel,releaseReady,releasePressed,hubBay,hubRoom,hubOperator].map(decodeAssetImage)),22000);
- animatic=new SortieAnimatic(air,sky,plate,veil,back,consoleArt,releaseReady,releasePressed,true);prepareLaunch(compact);ready=true;loading=true;controls();show(0);status.textContent='Ready · preparing official battle BGM…';
+ animatic=new SortieAnimatic(air,sky,plate,veil,back,consoleArt,releaseReady,releasePressed,true);prepareLaunch(compact);ready=true;loading=true;controls();show(0);await warnings;status.textContent='Ready · preparing official battle BGM…';
  const ticket=audioEpoch;
  try{
   let cached:Blob|null=null;try{cached=await bounded(readTrack(OFFICIAL_KEY),1500);}catch{/* optional */}

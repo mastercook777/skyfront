@@ -1,8 +1,8 @@
-# Current handoff — v0.5.137
+# Current handoff — v0.5.138
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
-## Battle Sortie — BS03
-Producer rejects BS02 toy-like alarm; replace with original continuous-phase industrial horn, two sustained pressure calls, stable integer harmonics, short asymmetric metal-room reflections and subtle motor bed. Precompute stereo buffer before starting common audio clock. No visual, timeline, BGM or live match changes. BS02 Pages/mirror/live desktop/mobile browser review succeeded; BS03 DSP bounds and timing checked, new CI/Pages and human listening pending. See modules/opening.md.
+## Battle Sortie — BS04
+Producer rejects BS03 synthetic horn, approves two CC0 source candidates. Exact uploaded WAV masters under art/audio/sortie, verified SHA-256. A Kinoton natural first three calls, B qubodup crane warning repeated three times; 48kHz PCM16 runtime, level match and tail fade only. A default, B selector, no synthetic fallback, 6.5s pre-roll/13.85s total; red lamps progress over longer pre-roll, post-green beats and OP unchanged. Source credits in audio-credits.md. CI/Pages and producer A/B listening pending. Actual match handoff deferred.
 
 ## Network reliability — N4 JSD production integration
 N3 immutable JSD .cn/.com passed 16/16 live SHA-256/CORS browser checks (run 48995097199); native CNB Raw/API blocked, legacy JSD path 404. v0.5.121 enables verified JSD fallback in Pages, exact build hash, staggered alternate, projector recovery and live blocked-primary OP/audio/Hub/deck + corruption/static escape tests. Zero cost, Pages independent, no art/gameplay changes. v0.5.121 Pages verified, 388 unit passes/3 historical failures; Chromium live OP image/manifest/audio, corruption recovery and Hub room/plate passed before obsolete P21 projector assertion timed out (run 48995769831). v0.5.122 integrates projector recovery on P22 without visual changes, checks non-fallback registration. New CI and mainland physical device acceptance pending. Initial HTML/JS/CSS still GitHub-dependent. See modules/network.md.

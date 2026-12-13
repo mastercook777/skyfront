@@ -149,3 +149,7 @@ Keep accepted BS01 launch/music beats relative to green; extend pre-roll to 2.4s
 
 ## BS03 — warning redesign
 Producer rejects BS02 alarm as comical. Replace its competing noninteger pitches and short oscillatory beeps with one continuous rotor phase, sustained dual pressure calls (0.18–1.04s and 1.22–2.10s), integer harmonic horn body, restrained motor bed, stereo short room reflections. Pre-render 44.1kHz stereo before common clock starts; tail fades before unchanged 2.4s green/BGM cue. Deterministic RMS/peak, pause/seek semantics. Original synthesis, no anime audio. Physical phone listening is the quality gate. All BS02 pictures and cue times unchanged.
+
+
+## BS04 — sampled warning A/B
+Producer rejects BS03 and selects two CC0 candidates. Preserve complete supplied 24-bit/48kHz masters at art/audio/sortie. Build 6.5s PCM16 runtime warnings from original A (first three natural calls, gain .64) or B (three starts .32/2.52/4.72s, gain .48), with short anti-click and .32s end fade, no repitch or extra synthesis. Shared clock, A default, B selection resets timeline; failed downloads never substitute toy horn. Extend red power-up to 5.68s and green to 6.5s, all post-green beats unchanged; 13.85s preview. Original OP and R2 MP3 unchanged. Prioritize licensed samples and mixing over synthesis for mechanical/ambient sounds. Actual match integration remains gated.

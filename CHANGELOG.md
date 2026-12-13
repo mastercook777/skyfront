@@ -1,3 +1,6 @@
+## v0.5.138 — BS04 sampled carrier warning A/B (2026-12-13)
+- Preserve two producer-supplied CC0 warning masters, build original-tone three-call candidates, add A/B selector and lengthen pre-roll to 6.5s. Keep the exact battle music, post-green choreography and formal OP unchanged.
+
 ## v0.5.137 — P31 stable saturated motion and luminous CTA
 - Track continuous sensor orientation across Euler boundaries, keep display motion saturated instead of wrapping, preserve calibration through ordinary resize; retain approved optical/UI motion bounds. Replace opaque action backing with thin luminous edge and preserve asymmetric silhouette.
 

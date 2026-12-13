@@ -8,7 +8,7 @@ describe('battle sortie preview clock',()=>{
 describe('BS02 optical continuity',()=>{
  it('starts on the hub, reveals a dormant tunnel, then powers all red lamps before clearance',()=>{
   expect(battleOptics(0).menu).toBe(1);expect(battleOptics(.72).red).toBe(0);
-  expect(battleOptics(1.45).red).toBeGreaterThan(0);expect(battleOptics(2.2).red).toBe(1);
+  expect(battleOptics(1.45).red).toBeGreaterThan(0);expect(battleOptics(6.1).red).toBe(1);
   expect(battleOptics(BATTLE_GO).alarm).toBe(false);
  });
  it('continues launch travel at the overlapping 3D boundary',()=>{

@@ -1,7 +1,7 @@
 // Independent battle preview timeline. The 147 BPM grid is provisional, not measured onset alignment.
 export const BATTLE_BPM=147;
 export const BATTLE_BEAT=60/BATTLE_BPM;
-export const BATTLE_GO=2.4;
+export const BATTLE_GO=6.5;
 export const BATTLE_SHOTS=[
  {at:0,id:'menu',name:'COMMAND HUB'},
  {at:.72,id:'standby',name:'BATTLE ALERT'},
@@ -27,7 +27,7 @@ const smooth=(v:number)=>{const x=clamp(v);return x*x*(3-2*x);};
 export function battleOptics(t:number){
  const {shot,progress:p}=battleShot(t);
  const pre=t<BATTLE_GO;
- const red=pre?smooth((t-.78)/1.30):1;
+ const red=pre?smooth((t-.78)/4.90):1;
  const menu=1-smooth((t-.08)/.70);
  // Finish the painted launch under the incoming real-time sky, not a frozen last frame.
  const blend=shot.id==='flight'?smooth(p/.36):shot.id==='launch'?0:shot.id==='dive'||shot.id==='entry'?1:0;

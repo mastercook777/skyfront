@@ -10,3 +10,6 @@ test-results/
 *.local
 
 /public/ui/clite/
+
+/public/op/audio/sortie-alert-a.wav
+/public/op/audio/sortie-alert-b.wav

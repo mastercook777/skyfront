@@ -65,3 +65,9 @@ Enhanced reuses credited servo, slide, clank and impact recordings plus existing
 
 ## BS03 carrier alarm
 Original procedural motor/rotor horn, harmonic port pressure, short room reflections and quiet machinery bed in src/battle-sortie-audio.ts. No external sample or franchise audio. Producer listening approval pending.
+
+
+## BS04 — CC0 recorded/designed warning candidates
+- A: Red Alert Klaxon #3 by Kinoton, https://freesound.org/people/Kinoton/sounds/420650/ (CC0; original stereo 48kHz PCM24, 15s; SHA-256 390af5b14ee1175df38efd96ed31251e9357da2188a0daca83bb4f9a6cbf9418).
+- B: Factory Warning Buzzer by qubodup, https://freesound.org/people/qubodup/sounds/832414/ (CC0; derived from AstraPLanetshine's CC0 22 Ton Bridge Crane recording; mono 48kHz PCM24, 2.951s; SHA-256 d69d06b9d0d5b6b1ee23ab6d4df3772e296c039884388aa861ae73c7e0a6de63).
+Exact producer-provided masters preserved under art/audio/sortie. Runtime first-three-call selection or repeated one-shot, gain, fade and 16-bit PCM conversion only; source pitch unchanged. Both source pages verified CC0 2026-12-13. No external runtime requests except existing verified asset mirrors.

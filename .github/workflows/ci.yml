@@ -89,6 +89,13 @@ jobs:
                 curl -fsSL --max-time 30 -H 'Cache-Control: no-cache' "${base}op/audio/break-through-r2-take1.mp3?_=$nonce" -o /tmp/skyfront-battle-r2.mp3
                 cmp "public/op/audio/break-through-r2-take1.mp3" /tmp/skyfront-battle-r2.mp3
                 echo "0881c7d5d84c53de944177b41010803b33ffd949505394f6ba50987ae56636ab  /tmp/skyfront-battle-r2.mp3" | sha256sum -c -
+                node scripts/build-battle-warning.mjs
+                for cue in sortie-alert-a.wav sortie-alert-b.wav; do
+                  curl -fsSL --max-time 30 "${base}op/audio/$cue?_=$nonce" -o "/tmp/$cue"
+                  cmp "public/op/audio/$cue" "/tmp/$cue"
+                done
+                printf '%s' "$battle" | grep -q 'id="warning-choice"'
+                echo "SKYFRONT_BS04_WARNINGS_ONLINE_VERIFIED"
                 echo "SKYFRONT_BATTLE_R2_AUDIO_ONLINE_VERIFIED"
                 echo "SKYFRONT_BATTLE_SORTIE_STUDIO_ONLINE_VERIFIED"
                 echo "SKYFRONT_HANGAR_ONLINE_VERIFIED"
