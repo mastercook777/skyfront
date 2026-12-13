@@ -1,5 +1,8 @@
-# Current handoff — v0.5.179
+# Current handoff — v0.5.180
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## C05 — provisional shot and music review
+Producer identifies mismatched portrait/image quality and asks earlier briefing to leave the battlefield music accent clear. C05 keeps original approved artwork and cels, removes forced 640px intermediate resampling (native crop), tries contextual blurred bridge/cockpit background and subtle color match, smaller edge-anchored cut. Full original 3.024s brief now begins 5.5s, just after Pilot ends 5.478s and near catapult exit (skybound shot starts 6.149s); ends 8.524s before LIVE_REVEAL 8.598s. Existing music duck releases before visible battlefield; no track or original cue edit. `?comms=1` defaults C05, `&commsCut=c04` prior composition/timing, `&commsCut=c03` baseline. No battle/result changes. Test 49127572918 pending; aesthetic acceptance pending, not a locked spec.
 
 ## C04 — sortie composition trial (not approved design)
 Producer requests reference-led real-game iteration after C03 iPhone review. Operator clearance: diagonal split at upper left, smaller footprint and restrained camera push; Pilot response: narrower upper-right counter-shot with mirrored canvas (original still available); arrival: audio + subtitle only to protect the live dive trajectory. `?comms=1` defaults to C04; `&pilotMirror=0` compares original facing; `&commsCut=c03` restores prior sortie composition. P01-R3, D06/D09, cue timing, battle and result UI unchanged. Do not formalize visual rules before producer acceptance. Build and mobile full-flow regression 49124890625 passed on C04 code before version-only bump; verified actual mirrored transform and hidden portrait during arrival. Physical iPhone and creative acceptance pending.
