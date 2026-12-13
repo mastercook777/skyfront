@@ -108,30 +108,30 @@
 }
 
 /* C06: dialogue-led sequence, fixed small original-facing pilot and paired action inset. */
-#live-sortie .lc-card[data-kind=sortie]:is([data-cut=c06],[data-cut=c07]){animation:none}
-#live-sortie .lc-card[data-kind=sortie]:is([data-cut=c06],[data-cut=c07]) .lc-face{
+#live-sortie .lc-card[data-kind=sortie]:is([data-cut=c06],[data-cut=c07],[data-cut=c08]){animation:none}
+#live-sortie .lc-card[data-kind=sortie]:is([data-cut=c06],[data-cut=c07],[data-cut=c08]) .lc-face{
  left:0;top:16%;bottom:auto;width:34%;height:49%;isolation:isolate;overflow:hidden;
  background:#182637;clip-path:polygon(0 0,100% 0,86% 100%,0 100%);
  animation:lc05-operator-cut .18s cubic-bezier(.22,.9,.3,1) both;
 }
-#live-sortie .lc-card[data-kind=sortie]:is([data-cut=c06],[data-cut=c07]) .lc-face::before{
+#live-sortie .lc-card[data-kind=sortie]:is([data-cut=c06],[data-cut=c07],[data-cut=c08]) .lc-face::before{
  content:'';position:absolute;inset:-6%;background:linear-gradient(105deg,#0e192bc0,#233b5080),var(--lc-scene-plate);background-size:cover;background-position:center;filter:blur(3px);
 }
-#live-sortie .lc-card[data-kind=sortie]:is([data-cut=c06],[data-cut=c07]) .lc-face canvas{
+#live-sortie .lc-card[data-kind=sortie]:is([data-cut=c06],[data-cut=c07],[data-cut=c08]) .lc-face canvas{
  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:57% 46%;
  filter:saturate(.91) brightness(.96);animation:lc05-push 2.136s ease-out both;
 }
-#live-sortie .lc-card[data-kind=sortie]:is([data-cut=c06],[data-cut=c07])[data-role=pilot] .lc-face{
+#live-sortie .lc-card[data-kind=sortie]:is([data-cut=c06],[data-cut=c07],[data-cut=c08])[data-role=pilot] .lc-face{
  left:3%;right:auto;top:5%;bottom:auto;width:23%;height:29%;
  clip-path:polygon(0 0,100% 0,90% 100%,0 100%);
  animation:lc06-pilot .16s ease-out both;
 }
-#live-sortie .lc-card[data-kind=sortie]:is([data-cut=c06],[data-cut=c07])[data-role=pilot] .lc-face canvas{
+#live-sortie .lc-card[data-kind=sortie]:is([data-cut=c06],[data-cut=c07],[data-cut=c08])[data-role=pilot] .lc-face canvas{
  object-position:50% 43%;animation:none;transform:none;
 }
-#live-sortie .lc-card[data-kind=sortie]:is([data-cut=c06],[data-cut=c07])[data-brief=true] .lc-face{display:none!important}
-#live-sortie .lc-card[data-kind=sortie]:is([data-cut=c06],[data-cut=c07]) .lc-subtitle{left:12%;right:12%;bottom:6%;animation:lc04-caption .12s ease-out both}
+#live-sortie .lc-card[data-kind=sortie]:is([data-cut=c06],[data-cut=c07],[data-cut=c08])[data-brief=true] .lc-face{display:none!important}
+#live-sortie .lc-card[data-kind=sortie]:is([data-cut=c06],[data-cut=c07],[data-cut=c08]) .lc-subtitle{left:12%;right:12%;bottom:6%;animation:lc04-caption .12s ease-out both}
 @keyframes lc06-pilot{from{clip-path:polygon(0 0,0 0,0 100%,0 100%)}to{clip-path:polygon(0 0,100% 0,90% 100%,0 100%)}}
 #live-sortie .c06-throttle-cut{position:absolute;top:15%;right:0;width:36%;height:43%;object-fit:cover;pointer-events:none;z-index:3;clip-path:polygon(12% 0,100% 0,100% 100%,0 100%);animation:lc05-pilot-cut .15s ease-out both}
 #live-sortie .c06-throttle-cut[hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){#live-sortie .lc-card:is([data-cut=c06],[data-cut=c07]) .lc-face,#live-sortie .lc-card:is([data-cut=c06],[data-cut=c07]) .lc-face canvas,#live-sortie .c06-throttle-cut{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#live-sortie .lc-card:is([data-cut=c06],[data-cut=c07],[data-cut=c08]) .lc-face,#live-sortie .lc-card:is([data-cut=c06],[data-cut=c07],[data-cut=c08]) .lc-face canvas,#live-sortie .c06-throttle-cut{animation:none!important}}
