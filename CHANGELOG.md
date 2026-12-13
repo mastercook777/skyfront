@@ -1,3 +1,6 @@
+## v0.5.180 — C05 provisional sortie music and image match
+- Bring briefing forward to late catapult (5.5–8.524s) before live reveal, retain original full line; native crop and contextual shot lighting, no master art edits. Preserve C03/C04 comparison and default-off experiment.
+
 ## v0.5.179 — C04 opt-in sortie composition trial
 - Replace C03 clearance and response panels with diagonal split and narrow mirrored counter-shot. Arrival keeps voice and subtitle only. Original composition and Pilot facing remain URL-selectable for review; no voice, portrait, battle, or result changes.
 
