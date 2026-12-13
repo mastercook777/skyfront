@@ -6,6 +6,7 @@ const W=640,H=360;
 export function launchRenderProfile(compact:boolean){return compact?{scale:1.5,heatStep:12}:{scale:2,heatStep:3};}
 const PORTAL:Point=[501,211]; // traced aperture center in tunnel-painted.webp
 let plate:HTMLCanvasElement|undefined;
+let redPlate:HTMLCanvasElement|undefined,redSource:HTMLImageElement|undefined;
 let vapor:HTMLCanvasElement|undefined;
 let tireVapor:HTMLCanvasElement|undefined;
 const rgba=(r:number,g:number,b:number,a:number)=>`rgba(${r},${g},${b},${clamp(a)})`;
@@ -39,12 +40,19 @@ export function launchVisibleCrop(p:number){
  const dx=Math.max(0,x),dy=Math.max(0,y),dw=Math.min(W,x+w)-dx,dh=Math.min(H,y+h)-dy;
  return {dx,dy,dw,dh,sx:(dx-x)/w,sy:(dy-y)/h,sw:dw/w,sh:dh/h};
 }
-function makePlate(sky:HTMLImageElement,tunnel:HTMLImageElement,p:number,compact:boolean){
+function makePlate(sky:HTMLImageElement,tunnel:HTMLImageElement,p:number,compact:boolean,standby=false){
  prepareLaunch(compact);const out=plate!,scale=out.width/W;
+ if(standby&&redPlate&&redSource===tunnel&&redPlate.width===out.width&&redPlate.height===out.height)return redPlate;
  const c=out.getContext('2d')!;c.setTransform(scale,0,0,scale,0,0);c.fillStyle='#7da8d5';c.fillRect(0,0,W,H);cover(c,sky,.10*p);
  const a=launchCamera(p);
  if(compact){const q=launchVisibleCrop(p);if(q.dw>0&&q.dh>0)c.drawImage(tunnel,q.sx*tunnel.naturalWidth,q.sy*tunnel.naturalHeight,q.sw*tunnel.naturalWidth,q.sh*tunnel.naturalHeight,q.dx,q.dy,q.dw,q.dh);}
  else c.drawImage(tunnel,a.cx-PORTAL[0]*a.zoom,a.cy-PORTAL[1]*a.zoom,W*a.zoom,H*a.zoom);
+ if(standby){
+  // Change only green emissive pixels and reflected green spill; preserve the original tunnel painting.
+  const red=document.createElement('canvas');red.width=out.width;red.height=out.height;const rc=red.getContext('2d',{willReadFrequently:true})!;rc.drawImage(out,0,0);const pixels=rc.getImageData(0,0,red.width,red.height),d=pixels.data;
+  for(let i=0;i<d.length;i+=4){const g=d[i+1],r=d[i],b=d[i+2],excess=Math.max(0,g-Math.max(r,b));if(excess>3){const w=Math.min(1,(excess-3)/18);d[i]=Math.min(255,r+1.75*excess*w);d[i+1]=Math.max(0,g-.75*excess*w);d[i+2]=Math.max(0,b-.35*excess*w);}}
+  rc.putImageData(pixels,0,0);redPlate=red;redSource=tunnel;return red;
+ }
  // A cool interior, natural daylight through the hole; illumination is additive,
  // never a global white veil. Source art supplies the stationary light fixtures.
  return out;
@@ -83,12 +91,12 @@ function nozzle(c:CanvasRenderingContext2D,nx:number,ny:number,rx:number,ry:numb
  c.strokeStyle=rgba(105,189,255,.48*thrust);c.lineWidth=.045;c.beginPath();c.ellipse(0,0,.88,.88,0,0,2*Math.PI);c.stroke();
  for(let j=0;j<8;j++){const q=j*Math.PI/4+elapsed*.25;c.strokeStyle=rgba(174,228,255,.28*thrust);c.beginPath();c.moveTo(Math.cos(q)*.84,Math.sin(q)*.84);c.lineTo(Math.cos(q)*.96,Math.sin(q)*.96);c.stroke();}c.restore();
 }
-export function renderLayeredLaunch(c:CanvasRenderingContext2D,plane:HTMLImageElement,sky:HTMLImageElement,tunnel:HTMLImageElement,p:number,elapsed:number,compact=false){
+export function renderLayeredLaunch(c:CanvasRenderingContext2D,plane:HTMLImageElement,sky:HTMLImageElement,tunnel:HTMLImageElement,p:number,elapsed:number,compact=false,standby=false){
  const a=layeredLaunchPose(p),cam=launchCamera(p),w=a.width,h=w*plane.naturalHeight/plane.naturalWidth,x=a.x-w/2,y=a.y-h/2;
  const anchor=(u:number,v:number):Point=>[x+w*u,y+h*v];
- const ns=[anchor(.252,.725),anchor(.459,.729)],r=w*.044,ry=h*.127,thrust=a.thrust,len=w*(.055+.49*thrust),inside=1-a.exit;
+ const ns=[anchor(.252,.725),anchor(.459,.729)],r=w*.044,ry=h*.127,thrust=standby?.035:a.thrust,len=w*(.055+.49*thrust),inside=1-a.exit;
  const rotatePoint=([px,py]:Point):Point=>{const dx=px-a.x,dy=py-a.y,co=Math.cos(a.attitude),si=Math.sin(a.attitude);return [a.x+dx*co-dy*si,a.y+dx*si+dy*co];};
- const bg=makePlate(sky,tunnel,p,compact),profile=launchRenderProfile(compact),sx=c.canvas.width/W,sy=c.canvas.height/H;
+ const bg=makePlate(sky,tunnel,p,compact,standby),profile=launchRenderProfile(compact),sx=c.canvas.width/W,sy=c.canvas.height/H;
  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,c.canvas.width,c.canvas.height);c.save();c.scale(sx,sy);
  const jitter=a.shake*.55;c.translate(Math.sin(elapsed*52)*jitter,Math.sin(elapsed*63)*jitter);c.translate(W/2,H/2);c.scale(1.015,1.015);c.translate(-W/2,-H/2);
  c.drawImage(bg,0,0,W,H);
