@@ -1,5 +1,8 @@
-# Current handoff — v0.5.182
+# Current handoff — v0.5.183
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## C08 — provisional warning continuity and matching light palette
+Producer accepts C07 launch impact; asks matching red lighting, continuous warning cadence and reconsidered Operator delivery. Keep C06/C07 exact launch and brief anchors. Use five copies of the same existing .87s warning segment at .78/2/3.22/4.44/5.66s (1.22s spacing, short edge fades, final tail ends at 6.528s green/music). Match standby emitter warm-white core #fff0c6, lens #f54628 and red spill #fa2f16 to accepted guide shot, preserve green and launch choreography. Existing P01-R4 voices unchanged until audition/approval. `?comms=1` defaults C08; `&commsCut=c07` comparison. Browser review pending; producer device listening/color acceptance pending.
 
 ## C07 — launch impact polish (provisional)
 Producer accepts C06 pacing; requests smooth transition to aircraft standby, fourth horn through throttle completion, clear matching red/green lighting, stronger launch impact. Keep C06 exact dialogue/music and entry anchors. Add .34s guide→standby dissolve with slight push, fourth horn 5.348–6.528s using approved last pulse, cache source-registered warm red/bright green emissive and reflected spill, throttle locks ~.14s early and remains green briefly at music cue, short damped camera recoil (<.42s, reduced-motion safe). No whole-screen flash or new sound effect. Prelaunch dialogue no longer ducks the scheduled first beat. `?comms=1` C07; `&commsCut=c06` baseline; ordinary timing and existing R4 battle voices preserved. Build and mobile complete-flow browser test 49134803527 passed; physical iPhone visual/audio acceptance pending. R6 audition assets on main preserved without changing runtime voice selection.
