@@ -1,0 +1,258 @@
+[
+  {
+    "role": "operator",
+    "voice": "af_heart",
+    "cue": "launch",
+    "style": "neutral",
+    "seconds": 5.42,
+    "wall_seconds": 4.21
+  },
+  {
+    "role": "operator",
+    "voice": "af_heart",
+    "cue": "launch",
+    "style": "directed",
+    "seconds": 5.34,
+    "wall_seconds": 4.79
+  },
+  {
+    "role": "operator",
+    "voice": "af_heart",
+    "cue": "warning",
+    "style": "neutral",
+    "seconds": 3.8,
+    "wall_seconds": 2.5
+  },
+  {
+    "role": "operator",
+    "voice": "af_heart",
+    "cue": "warning",
+    "style": "directed",
+    "seconds": 3.12,
+    "wall_seconds": 2.9
+  },
+  {
+    "role": "operator",
+    "voice": "af_heart",
+    "cue": "support",
+    "style": "neutral",
+    "seconds": 3.62,
+    "wall_seconds": 2.33
+  },
+  {
+    "role": "operator",
+    "voice": "af_heart",
+    "cue": "support",
+    "style": "directed",
+    "seconds": 3.04,
+    "wall_seconds": 2.75
+  },
+  {
+    "role": "operator",
+    "voice": "af_heart",
+    "cue": "return",
+    "style": "neutral",
+    "seconds": 3.33,
+    "wall_seconds": 2.19
+  },
+  {
+    "role": "operator",
+    "voice": "af_heart",
+    "cue": "return",
+    "style": "directed",
+    "seconds": 3.07,
+    "wall_seconds": 2.85
+  },
+  {
+    "role": "operator",
+    "voice": "af_sarah",
+    "cue": "launch",
+    "style": "neutral",
+    "seconds": 5.85,
+    "wall_seconds": 4.32
+  },
+  {
+    "role": "operator",
+    "voice": "af_sarah",
+    "cue": "launch",
+    "style": "directed",
+    "seconds": 5.48,
+    "wall_seconds": 5.66
+  },
+  {
+    "role": "operator",
+    "voice": "af_sarah",
+    "cue": "warning",
+    "style": "neutral",
+    "seconds": 4.28,
+    "wall_seconds": 2.73
+  },
+  {
+    "role": "operator",
+    "voice": "af_sarah",
+    "cue": "warning",
+    "style": "directed",
+    "seconds": 3.14,
+    "wall_seconds": 2.96
+  },
+  {
+    "role": "operator",
+    "voice": "af_sarah",
+    "cue": "support",
+    "style": "neutral",
+    "seconds": 4.12,
+    "wall_seconds": 2.69
+  },
+  {
+    "role": "operator",
+    "voice": "af_sarah",
+    "cue": "support",
+    "style": "directed",
+    "seconds": 3.1,
+    "wall_seconds": 3.31
+  },
+  {
+    "role": "operator",
+    "voice": "af_sarah",
+    "cue": "return",
+    "style": "neutral",
+    "seconds": 3.77,
+    "wall_seconds": 2.43
+  },
+  {
+    "role": "operator",
+    "voice": "af_sarah",
+    "cue": "return",
+    "style": "directed",
+    "seconds": 3.08,
+    "wall_seconds": 3.02
+  },
+  {
+    "role": "pilot",
+    "voice": "am_michael",
+    "cue": "launch",
+    "style": "neutral",
+    "seconds": 2.27,
+    "wall_seconds": 1.77
+  },
+  {
+    "role": "pilot",
+    "voice": "am_michael",
+    "cue": "launch",
+    "style": "directed",
+    "seconds": 1.28,
+    "wall_seconds": 1.42
+  },
+  {
+    "role": "pilot",
+    "voice": "am_michael",
+    "cue": "fire",
+    "style": "neutral",
+    "seconds": 2.6,
+    "wall_seconds": 1.7
+  },
+  {
+    "role": "pilot",
+    "voice": "am_michael",
+    "cue": "fire",
+    "style": "directed",
+    "seconds": 2.08,
+    "wall_seconds": 2.28
+  },
+  {
+    "role": "pilot",
+    "voice": "am_michael",
+    "cue": "rescue",
+    "style": "neutral",
+    "seconds": 2.73,
+    "wall_seconds": 1.85
+  },
+  {
+    "role": "pilot",
+    "voice": "am_michael",
+    "cue": "rescue",
+    "style": "directed",
+    "seconds": 2.05,
+    "wall_seconds": 2.16
+  },
+  {
+    "role": "pilot",
+    "voice": "am_michael",
+    "cue": "resolve",
+    "style": "neutral",
+    "seconds": 1.85,
+    "wall_seconds": 1.35
+  },
+  {
+    "role": "pilot",
+    "voice": "am_michael",
+    "cue": "resolve",
+    "style": "directed",
+    "seconds": 1.15,
+    "wall_seconds": 1.29
+  },
+  {
+    "role": "pilot",
+    "voice": "am_fenrir",
+    "cue": "launch",
+    "style": "neutral",
+    "seconds": 1.9,
+    "wall_seconds": 1.61
+  },
+  {
+    "role": "pilot",
+    "voice": "am_fenrir",
+    "cue": "launch",
+    "style": "directed",
+    "seconds": 1.13,
+    "wall_seconds": 1.12
+  },
+  {
+    "role": "pilot",
+    "voice": "am_fenrir",
+    "cue": "fire",
+    "style": "neutral",
+    "seconds": 2.27,
+    "wall_seconds": 1.42
+  },
+  {
+    "role": "pilot",
+    "voice": "am_fenrir",
+    "cue": "fire",
+    "style": "directed",
+    "seconds": 1.86,
+    "wall_seconds": 2.05
+  },
+  {
+    "role": "pilot",
+    "voice": "am_fenrir",
+    "cue": "rescue",
+    "style": "neutral",
+    "seconds": 2.08,
+    "wall_seconds": 1.36
+  },
+  {
+    "role": "pilot",
+    "voice": "am_fenrir",
+    "cue": "rescue",
+    "style": "directed",
+    "seconds": 1.75,
+    "wall_seconds": 1.86
+  },
+  {
+    "role": "pilot",
+    "voice": "am_fenrir",
+    "cue": "resolve",
+    "style": "neutral",
+    "seconds": 1.57,
+    "wall_seconds": 1.24
+  },
+  {
+    "role": "pilot",
+    "voice": "am_fenrir",
+    "cue": "resolve",
+    "style": "directed",
+    "seconds": 1.03,
+    "wall_seconds": 1.15
+  }
+]

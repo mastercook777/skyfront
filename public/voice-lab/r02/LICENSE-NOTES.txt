@@ -1,0 +1,1 @@
+Kokoro-82M model/library: Apache-2.0. https://huggingface.co/hexgrad/Kokoro-82M ; https://github.com/hexgrad/kokoro . Original Skyfront scripts. Audition only; no approved production bindings.
