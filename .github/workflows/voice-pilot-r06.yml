@@ -1,0 +1,52 @@
+name: Voice Lab R06 - Pilot American voice casting
+on:
+  push:
+    branches: [voice-pilot-r06]
+    paths: ['.github/workflows/voice-pilot-r06.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: voice-pilot-r06
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install official model CPU dependencies
+        run: |
+          free -h
+          df -h .
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg sox libsox-fmt-all
+          python -m pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install qwen-tts==0.1.1 soundfile==0.13.1
+      - name: Generate and decode 16 candidates
+        env:
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+          HF_HUB_DISABLE_XET: '1'
+          PYTHONUNBUFFERED: '1'
+        run: python tools/voice-lab/generate-r06.py
+      - name: Verify and commit isolated Pilot candidates
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('public/voice-lab/r06')
+          manifest=json.loads((p/'manifest.json').read_text())['sha256']
+          assert len(manifest)==16
+          for f,digest in manifest.items():
+              assert hashlib.sha256((p/f).read_bytes()).hexdigest()==digest
+          assert len(json.loads((p/'report.json').read_text()))==8
+          assert not list(p.glob('*.wav'))
+          print('PASS Pilot candidates; original WAVs outside public tree')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/voice-lab/r06 tools/voice-lab/references/r06
+          git commit -m 'Voice Lab R06: Pilot American casting candidates'
+          git push origin HEAD:voice-pilot-r06
