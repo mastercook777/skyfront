@@ -1,0 +1,16 @@
+{
+  "revision": "R03",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Serena",
+  "sha256": {
+    "launch-clean.mp3": "362d8fa8f112f1b104fad4257fa4e4cb00cb37167fad14783d7d657d490c4211",
+    "launch-radio.mp3": "111d4dbc259090e9b98d8688732af94f1747f17a994f889c9e9ecab9c6e009c6",
+    "warning-neutral-clean.mp3": "c619dbceb721847f90abe9ddc85447c6c476e26ad69ccb8020d3f1d7a5188d64",
+    "warning-neutral-radio.mp3": "2a3a62c74069990de669723606e361c6f22335008b70ed76ff2426d8387825ab",
+    "warning-urgent-clean.mp3": "41a632e1851bd5cba5970e3c7a0f9f780a9c8fc1f32a41f1f7ee3b0bcaafc6fc",
+    "warning-urgent-radio.mp3": "071f3069fc46aa316c9f3ff29019aeb76fcd51acfd0c17859ce3cba4d63df468",
+    "return-clean.mp3": "4bc5a0c7ae6d16e42ec91af39ab9565951b29395503a9489c00f440e240daca4",
+    "return-radio.mp3": "3c32dc16d990009120dac6ee059d8ec30e894a6b0d11452ff519f36d776e6901"
+  }
+}

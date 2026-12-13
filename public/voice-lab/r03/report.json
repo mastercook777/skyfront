@@ -1,0 +1,38 @@
+[
+  {
+    "cue": "launch",
+    "label": "出击许可 / Launch",
+    "text": "Vanguard, you're cleared for launch. Good luck out there.",
+    "direction": "A professional young adult military flight controller. Calm, clear, precise, confidently gives launch clearance; then a subtle sincere warmth on the final sentence. Natural spoken English, restrained cinematic acting, not a narrator.",
+    "speaker": "Serena",
+    "seconds": 4.08,
+    "wall_seconds": 39.6
+  },
+  {
+    "cue": "warning-neutral",
+    "label": "紧急警告 · 默认 / Neutral",
+    "text": "Vanguard! Break left! Incoming missiles!",
+    "direction": "Read the words in an even, neutral speaking voice. Clear pronunciation, no acting, no urgency.",
+    "speaker": "Serena",
+    "seconds": 3.68,
+    "wall_seconds": 34.83
+  },
+  {
+    "cue": "warning-urgent",
+    "label": "紧急警告 · 导演 / Urgent",
+    "text": "Vanguard! Break left! Incoming missiles!",
+    "direction": "Act as a military flight controller who suddenly spots an immediate threat. Start with a sharp urgent call, fast clipped commands, a brief breath and strong emphasis on incoming missiles. Alarmed but in control. Project the voice with real urgency, not a flat announcer, not screaming.",
+    "speaker": "Serena",
+    "seconds": 3.28,
+    "wall_seconds": 29.91
+  },
+  {
+    "cue": "return",
+    "label": "胜利归来 / Relief",
+    "text": "You made it... Welcome home, Vanguard.",
+    "direction": "Act as the same warm young adult flight controller after a tense mission. Genuine relief, an audible softening, a short reflective pause after You made it, then a gentle smile in the voice. Intimate but professional, no melodrama.",
+    "speaker": "Serena",
+    "seconds": 3.2,
+    "wall_seconds": 28.57
+  }
+]
