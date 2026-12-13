@@ -1,0 +1,101 @@
+import {audioContext} from './runtime-audio';
+import {mouthDefaults,paintedSpeakingCel,type Role,type MouthCel} from './dialogue-motion';
+import {paintedOperatorUrl,drawPaintedOperator} from './dialogue-painted-cels';
+import {pilotMouthUrl,drawPaintedPilot} from './dialogue-pilot-cels';
+import type {SceneScope} from './scene-scope';
+import './live-comms.css';
+type Cue={id:string;role:Role;text:string;phase:'sortie'|'battle'|'result';window:{start:number;end:number}|null;priority:number;encoded_seconds:{radio:number};files:{radio:string}};
+type Portraits=Record<Role,HTMLCanvasElement[]>;
+type Assets={cues:Map<string,Cue>;buffers:Map<string,AudioBuffer>;portraits:Partial<Portraits>};
+const base=import.meta.env.BASE_URL;
+const loadImage=async(src:string)=>{const img=new Image();img.src=src;await img.decode();return img;};
+let preload:Promise<Assets>|null=null;
+async function frames(role:Role){
+ const [art,atlas]=await Promise.all([loadImage(base+(role==='operator'?'op/title/operator-p3.10-open.webp':'op/sortie/pilot-helmet.webp')),loadImage(role==='operator'?paintedOperatorUrl:pilotMouthUrl)]);
+ const canvas=document.createElement('canvas'),patch=document.createElement('canvas');canvas.width=art.naturalWidth;canvas.height=art.naturalHeight;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true})!,pctx=patch.getContext('2d',{willReadFrequently:true})!;
+ ctx.drawImage(art,0,0);const neutral=ctx.getImageData(0,0,canvas.width,canvas.height),p=mouthDefaults[role],x=p.x*canvas.width,y=p.y*canvas.height,span=p.width*canvas.width,angle=p.angle*Math.PI/180;
+ const results:HTMLCanvasElement[]=[];
+ for(const cel of [0,1,2,3] as MouthCel[]){
+  ctx.putImageData(neutral,0,0);
+  if(cel){if(role==='operator')drawPaintedOperator(ctx,patch,pctx,atlas,neutral,cel,x,y,span,angle);else drawPaintedPilot(ctx,patch,pctx,atlas,neutral,cel,x,y,span,angle);}
+  const frame=document.createElement('canvas'),ratio=Math.min(1,960/canvas.width,960/canvas.height);frame.width=Math.round(canvas.width*ratio);frame.height=Math.round(canvas.height*ratio);frame.getContext('2d')!.drawImage(canvas,0,0,frame.width,frame.height);results.push(frame);
+ }
+ canvas.width=canvas.height=patch.width=patch.height=1;return results;
+}
+export function prewarmComms(){
+ if(preload)return preload;
+ preload=(async()=>{
+  const a:Assets={cues:new Map(),buffers:new Map(),portraits:{}};
+  const portraitJobs=(['operator','pilot'] as const).map(async role=>{try{a.portraits[role]=await frames(role);}catch(e){console.warn('Comms portrait',role,e);}});
+  try{const response=await fetch(base+'voice-lab/p01-r3/report.json');if(!response.ok)throw Error('voice catalog');const rows=await response.json() as Cue[];if(rows.length!==13)throw Error('voice count');for(const row of rows)a.cues.set(row.id,row);
+   const ctx=audioContext();
+   await Promise.all(rows.map(async row=>{try{const r=await fetch(base+'voice-lab/'+row.files.radio);if(!r.ok)throw Error('voice fetch');const b=await ctx.decodeAudioData(await r.arrayBuffer());if(Math.abs(b.duration-row.encoded_seconds.radio)<.2)a.buffers.set(row.id,b);}catch(e){console.warn('Comms cue',row.id,e);}}));
+  }catch(e){console.warn('Comms catalog',e);}
+  await Promise.all(portraitJobs);return a;
+ })();return preload;
+}
+type Snapshot={captures:number;losses:number;hq:number;hero:number;heroMax:number};
+const initial=():Snapshot=>({captures:0,losses:0,hq:800,hero:100,heroMax:100});
+type Playing={cue:Cue;start:number;end:number;kind:'sortie'|'battle'|'result'};
+export class LiveComms{
+ private assets:Assets|null=null;private current:Playing|null=null;private source:AudioBufferSourceNode|null=null;private gain:GainNode|null=null;private prior=initial();private lastOrdinary=-Infinity;private ordinaryCount=0;private lastHQ=-Infinity;private criticalHQ=false;private criticalHero=false;private resultStart=-1;private resultIds:string[]=[];private fired=new Set<string>();private enabled=true;private volume=.85;private lastFrame='';private closed=false;
+ private root=document.createElement('div');private image=document.createElement('canvas');private text=document.createElement('p');private face=document.createElement('div');
+ constructor(private game:HTMLElement,private sortie:HTMLElement,private result:HTMLElement,private scope:SceneScope,private duck:(active:boolean)=>void){
+  this.root.className='lc-card';this.root.hidden=true;this.root.setAttribute('aria-hidden','true');this.face.className='lc-face';this.face.append(this.image);this.text.className='lc-subtitle';this.root.append(this.face,this.text);game.append(this.root);
+  game.dataset.commsExperiment='loading';void prewarmComms().then(a=>{if(this.closed)return;this.assets=a;game.dataset.commsExperiment='ready';game.dataset.commsVoices=String(a.buffers.size);game.dataset.commsPortraits=String(Object.keys(a.portraits).length);});
+  scope.own(()=>this.dispose());scope.onDeparture(()=>this.stop());scope.events(document).addEventListener('visibilitychange',()=>{if(document.hidden)this.stop();});scope.events(window).addEventListener('pagehide',()=>this.stop());
+ }
+ setMix(enabled:boolean,volume:number){this.enabled=enabled;this.volume=volume;if(this.gain){const ctx=audioContext();this.gain.gain.setTargetAtTime(enabled?volume:0,ctx.currentTime,.035);}if(!enabled)this.duck(false);}
+ reset(){this.stop();this.prior=initial();this.lastOrdinary=this.lastHQ=-Infinity;this.ordinaryCount=0;this.criticalHQ=this.criticalHero=false;this.resultStart=-1;this.resultIds=[];this.fired.clear();}
+ stop(){if(this.source){try{this.source.stop();}catch{}this.source.disconnect();this.source=null;}this.gain?.disconnect();this.gain=null;this.current=null;this.root.hidden=true;this.lastFrame='';delete this.game.dataset.commsCue;this.duck(false);}
+ private begin(id:string,kind:Playing['kind'],now:number,elapsed=0){
+  const cue=this.assets?.cues.get(id),frames=cue&&this.assets?.portraits[cue.role];if(!cue||!frames||elapsed>=cue.encoded_seconds.radio)return false;
+  this.stop();this.current={cue,kind,start:now-elapsed,end:now-elapsed+cue.encoded_seconds.radio};
+  this.root.dataset.kind=kind;this.root.dataset.role=cue.role;this.root.dataset.urgent=String(kind==='battle'&&cue.priority>=3);this.text.textContent=cue.text;
+  const parent=kind==='sortie'?this.sortie:kind==='result'?this.result:this.game;
+  if(this.root.parentElement!==parent){if(kind==='result')parent.querySelector('.resultHeader')!.after(this.root);else parent.append(this.root);}
+  this.root.hidden=false;this.game.dataset.commsCue=id;
+  const buffer=this.assets?.buffers.get(id);
+  if(buffer&&this.enabled){try{const ctx=audioContext();if(ctx.state==='running'&&elapsed<buffer.duration){const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=this.volume;source.connect(gain);gain.connect(ctx.destination);source.start(0,elapsed);this.source=source;this.gain=gain;this.duck(true);}}catch{/* visual fallback */}}
+  this.paint(now);return true;
+ }
+ private paint(now:number){
+  const p=this.current;if(!p)return;if(now>=p.end){this.stop();return;}
+  if(p.kind==='battle'&&!this.rail()){this.stop();return;}
+  const role=p.cue.role,cel=paintedSpeakingCel(now-p.start,mouthDefaults[role].tempo),key=role+':'+cel;const f=this.assets?.portraits[role]?.[cel];if(!f||key===this.lastFrame)return;
+  this.lastFrame=key;this.image.width=f.width;this.image.height=f.height;this.image.getContext('2d')!.drawImage(f,0,0);
+ }
+ private rail(){
+  const hero=this.game.querySelector<HTMLElement>('#heroHud');if(!hero)return false;
+  const h=this.game.clientHeight,w=hero.offsetWidth,x=hero.offsetLeft,y=hero.offsetTop+hero.offsetHeight+6;
+  const lower=this.game.querySelector<HTMLElement>(this.game.classList.contains('touch-layout')?'#stick':'.telemetry');
+  const bottom=lower&&lower.offsetHeight>0?lower.offsetTop-6:h*.68;
+  const room=bottom-y;if(room<38||w<60)return false;
+  this.root.style.left=x+'px';this.root.style.top=y+'px';this.root.style.width=w+'px';this.root.style.maxHeight=room+'px';
+  this.root.style.setProperty('--lc-face-height',Math.max(24,Math.min(w*.65,room*.48))+'px');
+  this.root.style.setProperty('--lc-font',Math.max(10,Math.min(15,w*.097))+'px');
+  return true;
+ }
+ sortieAt(t:number){if(t<0){this.stop();return;}const cue=Array.from(this.assets?.cues.values()??[]).find(c=>c.phase==='sortie'&&c.window&&t>=c.window.start&&t<c.window.start+c.encoded_seconds.radio);
+  if(!cue){if(this.current?.kind==='sortie')this.stop();return;}
+  if(this.current?.cue.id!==cue.id&&!this.fired.has(cue.id)&&t-cue.window!.start<.6){if(this.begin(cue.id,'sortie',t,t-cue.window!.start))this.fired.add(cue.id);}this.paint(t);
+ }
+ battleAt(t:number,s:Snapshot,blocked:boolean){
+  const before=this.prior;this.prior=s;
+  if(blocked){if(this.current?.kind==='battle')this.stop();return;}
+  this.paint(t);
+  const hqCritical=s.hq<=200&&s.hq>0,heroCritical=s.hero>0&&s.hero<=s.heroMax*.25;
+  if(s.hq>260)this.criticalHQ=false;if(s.hero>s.heroMax*.4||s.hero<=0)this.criticalHero=false;
+  const ids:string[]=[];if(hqCritical&&!this.criticalHQ){this.criticalHQ=true;ids.push('op.hq.critical');}if(heroCritical&&!this.criticalHero){this.criticalHero=true;ids.push('op.hero.critical');}if(s.hq<before.hq&&t-this.lastHQ>=20&&!hqCritical){this.lastHQ=t;ids.push('op.hq.attack');}if(s.losses>before.losses)ids.push('op.post.lost');if(s.captures>before.captures)ids.push('op.capture');
+  for(const id of ids){const cue=this.assets?.cues.get(id);if(!cue)continue;const urgent=cue.priority>=3;if(this.current&&(!urgent||this.current.cue.priority>=cue.priority))continue;if(!urgent&&(this.ordinaryCount>=5||t-this.lastOrdinary<15))continue;if(this.begin(id,'battle',t)){if(!urgent){this.ordinaryCount++;this.lastOrdinary=t;}break;}}
+ }
+ resultAt(now:number,outcome:string,timeout:boolean){
+  if(this.resultStart<0){this.stop();this.resultStart=now;this.resultIds=outcome==='draw'?(timeout?['op.draw']:[]):['op.'+outcome,'pilot.'+outcome];}
+  const t=(now-this.resultStart)/1000;
+  const cue=this.resultIds.map(id=>this.assets?.cues.get(id)).find(c=>c&&c.window&&t>=c.window.start&&t<c.window.start+c.encoded_seconds.radio);
+  if(!cue){if(this.current?.kind==='result')this.stop();return;}
+  if(this.current?.cue.id!==cue.id&&!this.fired.has(cue.id)&&t-cue.window!.start<.6){if(this.begin(cue.id,'result',t,t-cue.window!.start))this.fired.add(cue.id);}this.paint(t);
+ }
+ dispose(){if(this.closed)return;this.closed=true;this.stop();this.root.remove();}
+}
