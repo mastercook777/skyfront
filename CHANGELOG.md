@@ -1,3 +1,6 @@
+## v0.5.162 — R7 landscape first paint
+- Make the root Loading landscape from initial HTML paint, including portrait-held phones; match the OP logo, loading rail and 16:9 stage without depending on the game module. Add pre-module Chromium/WebKit layout regression.
+
 ## v0.5.161 — R6 clean loading
 - Remove timed direct-entry shortcuts from the root and normal opening visual/audio loading. Retain failure-only recovery, approved logo and loading status; preserve actual OP Skip, game and Studio routes.
 

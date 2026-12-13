@@ -1,5 +1,8 @@
-# Current handoff — v0.5.161
+# Current handoff — v0.5.162
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## R7 — first-paint landscape
+Producer reports portrait bootstrap Loading after R6. Fix the root static HTML before JS/network completion: scoped CSS-only clockwise virtual landscape, matching OP 16:9 stage, logo size, rail and text; native landscape remains unrotated. No normal navigation links or orientation prompt. Add Chromium/WebKit tests with the game module deliberately held. No OP, Hub, battle or music changes. CI/device verification pending.
 
 ## R6 — clean production loading
 Producer accepts R5 sortie polish and requests removal of loading-screen navigation links. Root shows approved logo and loading state only; no timed direct-entry link. Opening visual/audio progress and slow connection never expose the skip-to-Hub link; explicit opening failure still exposes recovery, module load failure offers Retry. Preserve cinematic Skip and all studio/direct URLs outside normal loading. Regression added. First build blocked at npm install by registry 404 for Rollup 4.71.0; pin compatible 4.70.2 to restore repeatable installs. CI/online verification pending.

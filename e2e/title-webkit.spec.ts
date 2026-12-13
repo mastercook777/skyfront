@@ -27,3 +27,28 @@ test('release-atomic Title layout in WebKit portrait and landscape',async({page}
   await page.screenshot({path:'test-results/webkit-title-'+w+'.png'});
  }
 });
+
+test('bootstrap Loading is logical landscape before the game module executes',async({page})=>{
+ // Hold the entry module, not merely the scene: test the literal first-paint HTML.
+ let release!:()=>void;const gate=new Promise<void>(resolve=>{release=resolve;});
+ await page.route('**/assets/*.js',async route=>{await gate;await route.abort();});
+ try{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/',{waitUntil:'commit'});
+  await expect(page.locator('#entry-redirect')).toBeVisible();
+  await expect(page.locator('#entry-boot-status')).toHaveText('LOADING');
+  await expect(page.locator('#entry-redirect a')).toHaveCount(0);
+  for(const [w,h] of [[390,844],[844,390],[1280,720]]){
+   await page.setViewportSize({width:w,height:h});
+   const q=await page.locator('#entry-redirect').evaluate(e=>{
+    const el=e as HTMLElement,stage=el.querySelector<HTMLElement>('.boot-stage')!,logo=el.querySelector<HTMLElement>('.boot-logo')!,r=el.getBoundingClientRect();
+    return {w:el.clientWidth,h:el.clientHeight,stageW:stage.clientWidth,stageH:stage.clientHeight,logoW:logo.clientWidth,transform:getComputedStyle(el).transform,physicalW:r.width,physicalH:r.height,viewportW:innerWidth,viewportH:innerHeight};
+   });
+   expect(q.w).toBeGreaterThan(q.h);
+   expect(q.stageW/q.stageH).toBeCloseTo(16/9,1);
+   expect(q.logoW).toBeGreaterThan(100);expect(q.logoW).toBeLessThanOrEqual(180);
+   expect(q.physicalW).toBeLessThanOrEqual(q.viewportW+1);expect(q.physicalH).toBeLessThanOrEqual(q.viewportH+1);
+   if(h>w)expect(q.transform).not.toBe('none');else expect(q.transform).toBe('none');
+  }
+ }finally{release();}
+});

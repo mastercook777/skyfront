@@ -14,3 +14,5 @@ R4/L7: replace the guide-plate bridge with an isolated snapshot of the actual Hu
 R5/L8: producer accepts flash-free R4 and authorizes only sortie polish. Confirm Sortie synchronously (CTA, brief muted-aware tone, peripheral UI recedes); paint before mount. Earlier verified asset prewarm and inactive battle CSS warm without new renderer. Keep actual source frame and audio-clock retirement. Live-only powered descent bounded pitch/curvature bank, edge-masked clouds/airflow and stronger wake; no full-frame white fill. Retain trajectory, camera convergence, OP and locked idle Hub. Physical review pending.
 
 R6: normal production bootstrap and opening asset/audio loading expose no navigation links (even on slow network). Keep approved logo/progress, actual failure recovery only; preserve OP playback Skip and independent developer routes.
+
+R7: root first paint uses inline scoped CSS, the same clockwise virtual-landscape 16:9 stage and Loading appearance as production OP. It must work before module download and respond to physical rotation without a gate. Normal loading remains link-free; only actual failures show recovery. Preserve all scene layouts.
