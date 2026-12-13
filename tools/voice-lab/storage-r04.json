@@ -1,0 +1,24 @@
+{
+  "before_public": {
+    "files": 120,
+    "bytes": 3165425,
+    "mp3_bytes": 2723220,
+    "wav_bytes": 330328
+  },
+  "after_public": {
+    "files": 118,
+    "bytes": 2835097,
+    "mp3_bytes": 2723220,
+    "wav_bytes": 0
+  },
+  "reference_masters": {
+    "files": 2,
+    "bytes": 330328,
+    "mp3_bytes": 0,
+    "wav_bytes": 330328
+  },
+  "reference_sha256": {
+    "A-reference.wav": "b232be4207360385ecfac10bb8825c124ebec6c167d99a0ee79d12caeb90189a",
+    "B-reference.wav": "093052b2297072b030724ad203a50b5cc34c8ab9ded4366a7ce17b397aaf7bb9"
+  }
+}

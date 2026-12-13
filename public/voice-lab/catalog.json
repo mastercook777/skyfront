@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "latest": "R04",
+  "latest": "R05",
   "versions": [
     {
       "id": "R01",
@@ -934,6 +934,105 @@
           "files": {
             "clean": "r04/B-return-clean.mp3",
             "radio": "r04/B-return-radio.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R05",
+      "label": "Qwen · B 声线固定",
+      "run": 49095469433,
+      "archive": "r05/",
+      "report": "r05/report.json",
+      "items": [
+        {
+          "id": "lock-warning",
+          "role": "operator",
+          "voice": "lock",
+          "voiceLabel": "B · 固定出击母带",
+          "scene": "warning",
+          "sceneLabel": "紧急警告",
+          "style": "urgent",
+          "text": "Vanguard! Break left! Incoming missiles!",
+          "direction": "Base ICL clone; no instruct. R04-B launch lossless reference, fixed for all four main trials.",
+          "identity": "R04-B original synthetic character",
+          "seconds": 2.8,
+          "wall": 17.53,
+          "files": {
+            "clean": "r05/lock-warning-clean.mp3",
+            "radio": "r05/lock-warning-radio.mp3"
+          }
+        },
+        {
+          "id": "lock-return",
+          "role": "operator",
+          "voice": "lock",
+          "voiceLabel": "B · 固定出击母带",
+          "scene": "return",
+          "sceneLabel": "胜利归来",
+          "style": "default",
+          "text": "You made it... Welcome home, Vanguard.",
+          "direction": "Base ICL clone; no instruct. R04-B launch lossless reference, fixed for all four main trials.",
+          "identity": "R04-B original synthetic character",
+          "seconds": 2.16,
+          "wall": 14.0,
+          "files": {
+            "clean": "r05/lock-return-clean.mp3",
+            "radio": "r05/lock-return-radio.mp3"
+          }
+        },
+        {
+          "id": "lock-new-calm",
+          "role": "operator",
+          "voice": "lock",
+          "voiceLabel": "B · 固定出击母带",
+          "scene": "new-calm",
+          "sceneLabel": "新台词 · 常态",
+          "style": "default",
+          "text": "Vanguard, the eastern outpost is secure. Continue to the next objective.",
+          "direction": "Base ICL clone; no instruct. R04-B launch lossless reference, fixed for all four main trials.",
+          "identity": "R04-B original synthetic character",
+          "seconds": 4.88,
+          "wall": 29.25,
+          "files": {
+            "clean": "r05/lock-new-calm-clean.mp3",
+            "radio": "r05/lock-new-calm-radio.mp3"
+          }
+        },
+        {
+          "id": "lock-new-urgent",
+          "role": "operator",
+          "voice": "lock",
+          "voiceLabel": "B · 固定出击母带",
+          "scene": "new-urgent",
+          "sceneLabel": "新台词 · 紧急",
+          "style": "urgent",
+          "text": "Vanguard, enemy armor is closing in! Pull up, now!",
+          "direction": "Base ICL clone; no instruct. R04-B launch lossless reference, fixed for all four main trials.",
+          "identity": "R04-B original synthetic character",
+          "seconds": 4.24,
+          "wall": 25.48,
+          "files": {
+            "clean": "r05/lock-new-urgent-clean.mp3",
+            "radio": "r05/lock-new-urgent-radio.mp3"
+          }
+        },
+        {
+          "id": "urgent-ref-new-urgent",
+          "role": "operator",
+          "voice": "urgent-ref",
+          "voiceLabel": "B · 紧急参考对照",
+          "scene": "new-urgent",
+          "sceneLabel": "新台词 · 紧急",
+          "style": "urgent",
+          "text": "Vanguard, enemy armor is closing in! Pull up, now!",
+          "direction": "Base ICL clone; no instruct. R04-B urgent clean MP3 decoded as alternate reference; possible voice drift and reference-quality confound.",
+          "identity": "R04-B original synthetic character",
+          "seconds": 4.16,
+          "wall": 25.13,
+          "files": {
+            "clean": "r05/urgent-ref-new-urgent-clean.mp3",
+            "radio": "r05/urgent-ref-new-urgent-radio.mp3"
           }
         }
       ]
