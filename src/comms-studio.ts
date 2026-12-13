@@ -21,10 +21,10 @@ function configure(){
  else if(mode==='battle'){duration=4.5;events=list.filter(c=>c.id===battleCue).map(c=>event(c,.6));}
  else{duration=7.5;events=list.filter(c=>c.id.endsWith('.'+outcome)&&c.window).map(c=>event(c,c.window!.start));}
  events.sort((a,b)=>a.start-b.start);
- stage.dataset.mode=mode;stage.dataset.size=size;seek.max=String(duration);
+ stage.dataset.mode=mode;stage.dataset.size=size;seek.max=String(duration);offset.disabled=mode!=='sortie';scale.disabled=mode==='result';
  $('result-layout').hidden=mode!=='result';$('outcome').textContent=outcome.toUpperCase();$('outcome').dataset.outcome=outcome;
- $('scene-note').textContent=mode==='sortie'?'Original Battle Sortie frames; real timeline, static scene samples.':mode==='battle'?'Actual battle HUD capture. This is a layout preview, not live gameplay.':'Captured battlefield with a proposed debrief layout and illustrative report data.';
- $('frame-note').textContent='C01 / STATIC PORTRAITS';
+ $('scene-note').textContent=mode==='sortie'?'Anime-style portrait cuts over original sortie frames; no communications chrome.':mode==='battle'?'Actual battle HUD capture; portrait and subtitle constrained to the hero rail.':'Captured battlefield with a proposed debrief layout and illustrative report data.';
+ $('frame-note').textContent='C02 / STATIC PORTRAITS';
  document.querySelectorAll<HTMLButtonElement>('button[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
  document.querySelectorAll<HTMLButtonElement>('button[data-size]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.size===size)));
  const bands=$('bands');bands.replaceChildren();
@@ -52,7 +52,7 @@ function render(){
  stage.dataset.scene=mode==='sortie'?(time>=8.7?'briefing':f.replace('sortie-','')):mode;
  $('scene-label').textContent=mode==='sortie'?(time>=8.7?'SORTIE / COMBAT ENTRY':'SORTIE / '+f.replace('sortie-','').toUpperCase()):mode==='battle'?'BATTLE / COMMS REVIEW':'RESULT / '+outcome.toUpperCase();
  stage.dataset.active=String(!!e);stage.dataset.tone=e?.tone||'normal';stage.dataset.role=e?.cue.role||'operator';
- if(e){const role=e.cue.role,name=role==='pilot'?'VANGUARD':'OPERATOR';$('speaker').textContent=name;$('channel').textContent=role==='pilot'?'COMMS / 02':'COMMS / 01';$('priority').textContent=e.tone==='urgent'?'! PRIORITY TRANSMISSION':mode==='sortie'?'FLIGHT CONTROL':'TACTICAL UPDATE';$('subtitle').textContent=e.cue.text;
+ if(e){const role=e.cue.role,name=role==='pilot'?'VANGUARD':'OPERATOR';$('subtitle').textContent=e.cue.text;
  if(portrait.getAttribute('data-role')!==role){portrait.src=base+paths[role];portrait.dataset.role=role;}
  $('result-speaker').textContent=name;$('result-line').textContent=e.cue.text;}
  $('result-subtitle').hidden=!(mode==='result'&&e);
