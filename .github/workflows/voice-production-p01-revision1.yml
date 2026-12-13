@@ -22,7 +22,7 @@ jobs:
           sudo apt-get install -y -qq ffmpeg sox libsox-fmt-all
           python -m pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install qwen-tts==0.1.1 soundfile==0.13.1 praat-parselmouth==0.4.6
-      - name: Revise 11 lines and preserve two exact clips
+      - name: Revise 11 lines with bounded per-cue retries
         env:
           OMP_NUM_THREADS: '4'
           MKL_NUM_THREADS: '4'
