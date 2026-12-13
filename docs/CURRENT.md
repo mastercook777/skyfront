@@ -1,5 +1,8 @@
-# Current handoff — v0.5.166
+# Current handoff — v0.5.167
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## R11.1 — close direct-entry inline matte gap
+R11 WebKit direct entry test detected old #102329 inline battle body background, despite correct runtime and root CSS. Set inline background to #07101b before scripts. No other changes. Re-run existing tests.
 
 ## R11 — remove OP bars and stabilize global matte
 Producer authorizes removal of two 3% OP letterbox overlays introduced in v0.5.7 (48bd638), and one consistent outer background across production flow. Delete both overlay DOM nodes and CSS; keep original 16:9 stage, all shots, timing, camera and HUD. Use existing Loading #07101b for document/body, direct entry theme, scene occlusion and empty departure fallback; persistent runtime root rule prevents scene-local colors resurfacing. No viewport expansion or changes to in-scene colors. WebKit direct-entry and runtime cross-scene matte checks added; physical Safari acceptance pending.

@@ -1,3 +1,6 @@
+## v0.5.167 — complete R11 direct-entry matte
+- Align the standalone battle HTML inline body background with the unified matte, including before game scripts execute. No geometry or game changes.
+
 ## v0.5.166 — R11 remove OP bars and unify outer background
 - Remove both original 3% OP letterbox overlays; preserve 16:9 stage, shot composition and timing.
 - Unify document matte, direct-entry theme and transition covers to existing Loading #07101b across all game scenes. No viewport, HUD or gameplay changes. Add direct-entry WebKit and persistent runtime checks.
