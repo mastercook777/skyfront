@@ -12,8 +12,8 @@ export function blendProjection(from:ProjectionMix,mode:HubMode,ms:number,reduce
  simulator:mix(from.simulator,to.simulator,to.simulator?380:180,to.simulator&&from.simulator<.04?delay:0)};
 }
 export const hubBrief={
- hangar:{kicker:'ASSIGNED FRAME',title:'VANGUARD',copy:'Air superiority. Ground support. Tactical airlift.',detail:'DUAL FORM',value:'FIGHTER / MECH',system:'OBSERVATION DECK',action:'SORTIE',sub:'CONFIGURE & DEPLOY',href:'./game.html?prepare=1'},
- operation:{kicker:'MISSION PREVIEW',title:'FRONTLINE SKIRMISH',copy:'Capture outposts. Destroy enemy HQ.',detail:'1 VS 1',value:'5 UNIT SLOTS',system:'TACTICAL PROJECTION',action:'SORTIE',sub:'CONFIGURE & DEPLOY',href:'./game.html?prepare=1'},
+ hangar:{kicker:'ASSIGNED FRAME',title:'VANGUARD',copy:'Air superiority. Ground support. Tactical airlift.',detail:'DUAL FORM',value:'FIGHTER / MECH',system:'OBSERVATION DECK',action:'SORTIE',sub:'DEPLOY TO FRONTLINE',href:'./game.html?prepare=1'},
+ operation:{kicker:'MISSION PREVIEW',title:'FRONTLINE SKIRMISH',copy:'Capture outposts. Destroy enemy HQ.',detail:'1 VS 1',value:'5 UNIT SLOTS',system:'TACTICAL PROJECTION',action:'SORTIE',sub:'DEPLOY TO FRONTLINE',href:'./game.html?prepare=1'},
  simulator:{kicker:'VIRTUAL TRAINING',title:'COMBAT SIMULATOR',copy:'Practice flight, transformation and weapons.',detail:'FREE PRACTICE',value:'PLAYGROUND',system:'VR PROJECTION',action:'ENTER SIM',sub:'START FREE PRACTICE',href:'./game.html'}
 } as const;
 

@@ -16,7 +16,7 @@ import {incomeFor,hqRepairZone} from './operations';
 import {Rival} from './rival';
 import {isAir} from './air';
 import {cooldownHUD,shiftHUD,cargoHUD,type ActionState} from './hud-state';
-import {PRESETS,deckNames,parseDeck,ids,deckWarnings,rivalDeck,type Preset} from './decks';
+import {PRESETS,deckNames,parseDeck,ids,deckWarnings,rivalDeck,parseHubLaunch,readBattleSetup,saveBattleSetup,isOpponentMode,type Preset} from './decks';
 import {Army,deck,airDeck,rocketDeck,combinedAirDeck,heavyDeck,heavyMixedDeck,unitCatalog,helicopter,type Card} from './army';
 import {updateUnitHealth} from './unit-health';
 import {CivilianDistrict} from './city';
@@ -50,7 +50,7 @@ import './hud-parity.css';
 import './hud-ux.css';
 import {liveFront,updateLiveHQ,liveUnitCard,liveHero,liveEconomy,livePost,liveStickArt,liveMapFrame,updateLiveMeter,updateLiveCargo,slashes,logisticsArrow,meter} from './hud-clite';
 declare const __SKYFRONT_VERSION__:string;
-let activeDeck:readonly Card[]=heavyDeck;let enemyDeck:readonly Card[]=heavyDeck;let opponentMode='varied';try{activeDeck=parseDeck(JSON.parse(localStorage.getItem('skyfront.armyDeck')??'null'))??heavyDeck;const mode=localStorage.getItem('skyfront.opponentMode');if(mode==='mirror'||mode==='varied'||mode&&Object.prototype.hasOwnProperty.call(PRESETS,mode))opponentMode=mode;}catch{}
+const storedSetup=readBattleSetup();let activeDeck:readonly Card[]=storedSetup.cards;let enemyDeck:readonly Card[]=heavyDeck;let opponentMode=storedSetup.opponent;
 const CURRENT_VERSION=__SKYFRONT_VERSION__,BUILD_ID=CURRENT_VERSION.split('.').slice(1).map((n,i)=>i===0?n:n.padStart(2,'0')).join('').padStart(4,'0');
 const app=document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML=`<main id="game"><div id="viewport"></div>
@@ -270,7 +270,7 @@ function applyDeck(cards:readonly Card[]){
  const key=Object.keys(PRESETS).find(k=>ids(PRESETS[k as Preset]).join(',')===ids(activeDeck).join(','));
  el<HTMLSelectElement>('deckPreset').value=key??'custom';
 }
-let draft:Card[]=[];let draftOpponent='varied';
+let draft:Card[]=[];let draftOpponent:string='varied';
 const options=Object.entries(deckNames).map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('');
 el('deckQuick').insertAdjacentHTML('beforeend',options);el('opponentDeck').insertAdjacentHTML('beforeend',options);
 function drawDeck(){
@@ -288,7 +288,8 @@ el('deckSlots').onclick=e=>{const b=(e.target as Element).closest<HTMLButtonElem
 el('deckChoices').onclick=e=>{const b=(e.target as Element).closest<HTMLButtonElement>('[data-unit]');if(!b||b.disabled)return;const card=unitCatalog.find(c=>c.id===b.dataset.unit);if(!card)return;draft=draft.includes(card)?draft.filter(c=>c!==card):draft.length<5?[...draft,card]:draft;el<HTMLSelectElement>('deckQuick').value='';drawDeck();};
 el<HTMLSelectElement>('deckQuick').onchange=e=>{const key=(e.target as HTMLSelectElement).value;if(Object.prototype.hasOwnProperty.call(PRESETS,key)){draft=[...PRESETS[key as Preset]];drawDeck();}};
 el<HTMLSelectElement>('opponentDeck').onchange=e=>{draftOpponent=(e.target as HTMLSelectElement).value;};
-el('deckLaunch').onclick=()=>{const selected=parseDeck(ids(draft));if(!selected)return;applyDeck(selected);opponentMode=draftOpponent;try{localStorage.setItem('skyfront.opponentMode',opponentMode);}catch{}enemyDeck=rivalDeck(activeDeck,opponentMode);enterMode('match');beginLiveSortie();};
+function deployDeck(cards:readonly Card[],opponent:string,direct=false){const selected=parseDeck(ids(cards));if(!selected||!isOpponentMode(opponent))return;applyDeck(selected);opponentMode=opponent;saveBattleSetup({cards:activeDeck,opponent:opponentMode});enemyDeck=rivalDeck(activeDeck,opponentMode);enterMode('match');beginLiveSortie(direct);}
+el('deckLaunch').onclick=()=>deployDeck(draft,draftOpponent);
 el<HTMLSelectElement>('deckPreset').onchange=e=>{if(session!=='playground')return;const key=(e.target as HTMLSelectElement).value;if(!Object.prototype.hasOwnProperty.call(PRESETS,key)){openDeck();return;}applyDeck(PRESETS[key as Preset]);reset();el('notice').textContent='Next battle: '+activeDeck.map(c=>c.icon).join(' / ');};
 applyDeck(activeDeck);
 el<HTMLInputElement>('reserveStock').onchange=e=>{army.reserve=(e.target as HTMLInputElement).checked;};
@@ -387,7 +388,7 @@ function finishEntryMetrics(){
  game.dataset.sortiePerf=JSON.stringify({frames:entryFrames.length,frameP50:stat(entryFrames,.5),frameP95:stat(entryFrames,.95),renderCpuP95:stat(entryCpu,.95),mobile:matchMedia('(pointer:coarse)').matches});
 }
 function syncSortieMix(){liveSortie.setMix(el<HTMLInputElement>('soundEnabled').checked,Number(el<HTMLInputElement>('soundVolume').value)/100);}
-function beginLiveSortie(){clearInput();battleAudio.stopPreview();battleAudio.flight(0,false,0);syncSortieMix();entryWarm=false;prepareEntryQuality();battleBoundary.update(0,0,false);delete game.dataset.sortiePerf;liveSortie.begin();if(!entryScenery){entryScenery=createEntryScenery();scene.add(entryScenery);}if(!entryWake)entryWake=new LiveEntryWake(scene);entryScenery.visible=true;for(const n of Array.from(game.children))if(n instanceof HTMLElement&&n.id!=='viewport'&&n!==liveSortie.root)n.inert=true;}
+function beginLiveSortie(direct=false){clearInput();battleAudio.stopPreview();battleAudio.flight(0,false,0);syncSortieMix();entryWarm=false;prepareEntryQuality();battleBoundary.update(0,0,false);delete game.dataset.sortiePerf;liveSortie.begin(direct&&el<HTMLInputElement>('soundEnabled').checked);if(!entryScenery){entryScenery=createEntryScenery();scene.add(entryScenery);}if(!entryWake)entryWake=new LiveEntryWake(scene);entryScenery.visible=true;for(const n of Array.from(game.children))if(n instanceof HTMLElement&&n.id!=='viewport'&&n!==liveSortie.root)n.inert=true;}
 function drawLiveEntry(t:number,now:number){
  const view=el('viewport'),aspect=view.clientWidth/Math.max(1,view.clientHeight),targetHalf=frustumTarget(),altitude=cityFlightHeight(pilot.x,pilot.z,config.altitude),p=liveEntryPose(t,pilot,altitude,targetHalf,aspect,weakPerspective);
  half=p.half;perspectiveCamera.fov=p.fov;updateCameraFrustum(aspect);camera=weakPerspective?perspectiveCamera:orthoCamera;camera.position.set(p.camera.x,p.camera.y,p.camera.z);camera.lookAt(p.camera.cx,p.camera.ty,p.camera.cz);
@@ -564,4 +565,8 @@ el('updateLater').onclick=()=>{dismissedVersion=pendingVersion;refreshUpdateUI()
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshUpdateUI();void checkUpdates();}});
 window.addEventListener('pageshow',event=>{if(event.persisted){refreshUpdateUI();void checkUpdates();}});
 const liveSortie=new LiveSortie(game);document.addEventListener('visibilitychange',()=>liveSortie.visibility(!document.hidden));window.addEventListener('pagehide',()=>liveSortie.visibility(false));
-enterMode('playground');if(new URLSearchParams(location.search).get('prepare')==='1')openDeck();requestAnimationFrame(frame);void checkUpdates(false,true);
+const entryUrl=new URL(location.href),hubRequested=entryUrl.searchParams.get('deploy')==='hub',hubSetup=parseHubLaunch(entryUrl.searchParams);
+enterMode('playground');
+if(hubRequested){for(const key of ['deploy','army','rival'])entryUrl.searchParams.delete(key);try{history.replaceState(history.state,'',entryUrl);}catch{}if(hubSetup)deployDeck(hubSetup.cards,hubSetup.opponent,true);else openDeck();}
+else if(entryUrl.searchParams.get('prepare')==='1')openDeck();
+requestAnimationFrame(frame);void checkUpdates(false,true);

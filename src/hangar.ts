@@ -11,6 +11,7 @@ import {HubProjection} from './hangar-projection';
 import {buildLampLayers,roomLighting} from './hangar-lighting';
 import {installHubFrames} from './hangar-frames';
 import {installHubTilt} from './hangar-tilt';
+import {installHubConfig} from './hangar-config';
 import {hubBrief,type HubMode} from './hangar-modes';
 declare const __SKYFRONT_VERSION__:string;
 const $=(id:string)=>document.getElementById(id)!;
@@ -22,6 +23,7 @@ layout();
 const plate=$('hangar-plate') as HTMLImageElement;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const refreshFrames=installHubFrames(app);
+const configuration=installHubConfig(app);
 const tilt=installHubTilt(app,$('hub-tilt') as HTMLButtonElement,reduce,touch);
 const projection=new HubProjection($('hub-projection') as HTMLCanvasElement,$('hub-window-tint'),app);
 let fallbackRAF=0;
@@ -38,7 +40,7 @@ function show(next:HubMode){
  const b=hubBrief[next];$('info-kicker').textContent=b.kicker;$('info-title').textContent=b.title;$('info-copy').textContent=b.copy;
  $('info-detail').innerHTML='<span>'+b.detail+'</span><strong>'+b.value+'</strong>';$('hub-system').textContent=b.system;
  $('hub-action').textContent=b.action;$('hub-action-sub').textContent=b.sub;($('sortie') as HTMLAnchorElement).setAttribute('href',b.href);
- projection.select(next,performance.now(),reduce.matches);syncOpticalID();refreshFrames();
+ configuration.mode(next);projection.select(next,performance.now(),reduce.matches);syncOpticalID();refreshFrames();
  if(app.dataset.ready!=='true'&&!reduce.matches){cancelAnimationFrame(fallbackRAF);const end=performance.now()+650;const step=(t:number)=>{projection.draw(t,false);if(t<end&&app.dataset.ready!=='true'&&!document.hidden)fallbackRAF=requestAnimationFrame(step);};fallbackRAF=requestAnimationFrame(step);}
 }
 $('mission').onclick=()=>show('operation');$('unit').onclick=()=>show('hangar');$('training').onclick=()=>show('simulator');

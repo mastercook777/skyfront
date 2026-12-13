@@ -15,7 +15,7 @@ export class LiveSortie{
  private readonly stage=document.createElement('div');
  private readonly plate=document.createElement('img');
  private readonly back=this.canvas();private air=this.canvas();private readonly veil=this.canvas();private readonly paint=this.canvas();private readonly cloud=this.canvas();
- private readonly skip=document.createElement('button');private readonly note=document.createElement('div');
+ private readonly skip=document.createElement('button');private readonly note=document.createElement('div');private readonly launch=document.createElement('button');private awaitingGesture=false;
  private readonly audio=new BattlePreviewAudio(LIVE_END);
  private assets:ReturnType<LiveSortie['images']>|null=null;
  private animatic:SortieAnimatic|null=null;
@@ -27,7 +27,7 @@ export class LiveSortie{
   this.root.id='live-sortie';this.root.hidden=true;this.root.setAttribute('aria-label','Battle sortie');this.stage.className='live-sortie-stage';
   this.plate.alt='';this.plate.hidden=true;this.stage.append(this.plate,this.back,this.air,this.veil,this.paint,this.cloud);
   this.note.className='live-sortie-note';this.skip.type='button';this.skip.className='live-sortie-skip';this.skip.textContent='SKIP ›';this.skip.onclick=()=>{this.skipRequested=true;};
-  this.root.append(this.stage,this.note,this.skip);game.append(this.root);
+  this.launch.type='button';this.launch.className='live-sortie-launch';this.launch.textContent='LAUNCH ›';this.launch.hidden=true;this.root.append(this.stage,this.note,this.launch,this.skip);game.append(this.root);
  }
  private canvas(){const c=document.createElement('canvas');c.width=1280;c.height=720;c.hidden=true;return c;}
  private images(){return {guide:img('op/sortie/guide-painted.webp'),cockpit:img('op/cockpit-frame.webp'),grip:img('op/sortie/throttle-grip.webp'),consoleArt:img('op/sortie/throttle-console.webp'),plane:img('op/sortie/plane-layer.webp'),sky:img('op/sortie/sky-hd.webp'),tunnel:img('op/sortie/tunnel-painted.webp'),hubBay:img('hub/service-bay-p5.webp'),hubRoom:img('hub/bridge-foreground-p10.webp'),operator:img('op/title/operator-p3.10-open.webp'),releaseReady:img('op/sortie/release-ready.webp'),releasePressed:img('op/sortie/release-pressed.webp')};}
@@ -43,7 +43,7 @@ export class LiveSortie{
   return this.preparePromise;
  }
  setMix(enabled:boolean,volume:number){this.audio.setMix(enabled?volume:0,enabled?volume*.48:0);}
- begin(){
+ begin(requireGesture=false){
   this.cancel();this.active=true;this.root.hidden=false;this.game.dataset.sortieActive='true';this.game.dataset.sortiePhase='loading';this.game.style.setProperty('--sortie-hud','0');
   for(const e of [this.paint,this.air,this.back,this.plate,this.veil,this.cloud])e.hidden=true;
   this.note.textContent='PREPARING SORTIE';this.skipRequested=false;this.waiting=performance.now();this.wall=this.waiting;this.time=0;this.skip.focus({preventScroll:true});const g=++this.generation;
@@ -56,15 +56,26 @@ export class LiveSortie{
    try{const a=this.assets!;this.animatic=new SortieAnimatic(this.air,a.sky,this.plate,this.veil,this.back,a.consoleArt,a.releaseReady,a.releasePressed,true,true);prepareLaunch(matchMedia('(pointer:coarse)').matches);this.animatic.render('formation',.35,16.96385);}
    catch{this.skipRequested=true;return;}
    this.audio.setAlarm(this.alarmBuffer);this.audio.use(this.trackBuffer);this.trackReady=!!this.trackBuffer;
-   this.clock=clock&&this.audio.running;this.wall=performance.now();this.playing=true;this.note.textContent='';
-   if(this.clock){this.audio.playAt(0,true);this.music=this.trackReady;}
-   this.renderEarly(0);
+   const start=(audioReady:boolean)=>{
+    if(g!==this.generation||!this.active||this.skipRequested)return;
+    this.awaitingGesture=false;this.launch.hidden=true;this.launch.onclick=null;
+    this.clock=audioReady&&this.audio.running;this.wall=performance.now();this.playing=true;this.note.textContent='';
+    if(this.clock){this.audio.playAt(0,true);this.music=this.trackReady;}
+    this.renderEarly(0);
+   };
+   if(requireGesture&&!clock&&!this.audio.running){
+    // Cross-document autoplay restrictions: never force the deck editor
+    // back into the flow. Keep the match frozen and request one gesture.
+    this.awaitingGesture=true;this.note.textContent='AUDIO PERMISSION · TAP TO LAUNCH';
+    this.launch.hidden=false;this.launch.disabled=false;this.launch.focus({preventScroll:true});
+    this.launch.onclick=()=>{this.launch.disabled=true;void bounded(this.audio.resume(),900).then(()=>start(true),()=>start(false));};
+   }else start(clock||!!this.audio.running);
   });
  }
  // Return time to the existing game RAF; no independent animation loop.
  advance(now:number){
   if(!this.active)return LIVE_END;
-  if(this.skipRequested||!this.playing&&now-this.waiting>8500)return LIVE_END;
+  if(this.skipRequested||!this.playing&&!this.awaitingGesture&&now-this.waiting>8500)return LIVE_END;
   if(!this.playing)return -1;
   if(this.clock&&this.audio.running)this.time=Math.max(this.time,this.audio.time);else this.time=Math.min(LIVE_END,this.time+Math.min(.1,Math.max(0,now-this.wall)/1000));
   this.wall=now;return this.time;
@@ -91,7 +102,7 @@ export class LiveSortie{
   if((!this.playing||this.time<BATTLE_GO)&&this.audio.running&&this.trackBuffer){this.audio.use(this.trackBuffer);this.audio.playAt(BATTLE_GO,true);this.music=true;}
   this.releaseVisuals();this.active=false;this.root.hidden=true;delete this.game.dataset.sortieActive;this.game.dataset.sortiePhase='playing';this.game.style.removeProperty('--sortie-hud');this.generation++;
  }
- private releaseVisuals(){this.animatic?.disposeSkyPreview();this.animatic=null;this.air.remove();this.air=this.canvas();this.stage.insertBefore(this.air,this.veil);this.playing=false;this.clock=false;}
+ private releaseVisuals(){this.awaitingGesture=false;this.launch.hidden=true;this.launch.onclick=null;this.animatic?.disposeSkyPreview();this.animatic=null;this.air.remove();this.air=this.canvas();this.stage.insertBefore(this.air,this.veil);this.playing=false;this.clock=false;}
  cancel(){this.generation++;this.audio.stop();this.music=false;if(this.active)this.releaseVisuals();this.active=false;this.root.hidden=true;delete this.game.dataset.sortieActive;delete this.game.dataset.sortiePhase;this.game.style.removeProperty('--sortie-hud');}
  visibility(visible:boolean){if(!visible&&this.active)this.wall=performance.now();void this.audio.visibility(visible);}
  stopMusic(){if(this.music){this.audio.stop();this.music=false;}}

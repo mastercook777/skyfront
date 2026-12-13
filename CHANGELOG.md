@@ -1,3 +1,6 @@
+## v0.5.147 — B1 in-Hub battle preparation
+- Configure ordered army slots and rival in the Operation terminal, save valid swaps and deploy directly to the existing live sortie. Preserve P33 design, Simulator and Playground; audio gesture fallback on blocked cross-document autoplay.
+
 ## v0.5.146 — Live Battle Entry L3 (2026-12-13)
 - Refine curved dive and bank, unify perimeter material and slope, add proximity-sensitive tactical boundary, reduce mobile cinematic rendering load and instrument frame timing.
 

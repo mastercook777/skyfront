@@ -19,3 +19,36 @@ export function rivalDeck(own:readonly Card[],mode:string,random=Math.random):re
  const options=Object.values(PRESETS).filter(d=>ids(d).slice().sort().join(',')!==key);
  return [...options[Math.min(options.length-1,Math.max(0,Math.floor(random()*options.length)))]];
 }
+
+
+// Shared pre-battle contract for the Command Hub and live game. Every
+// committed lineup is valid; reserve swaps preserve the ordered five slots.
+export type OpponentMode='varied'|'mirror'|Preset;
+export type BattleSetup={cards:readonly Card[];opponent:OpponentMode};
+export function isOpponentMode(value:unknown):value is OpponentMode{
+ return typeof value==='string'&&(value==='varied'||value==='mirror'||Object.prototype.hasOwnProperty.call(PRESETS,value));
+}
+export function readBattleSetup(storage?:Pick<Storage,'getItem'>):BattleSetup{
+ let cards:readonly Card[]=heavyDeck,opponent:OpponentMode='varied';
+ try{const s=storage??localStorage;cards=parseDeck(JSON.parse(s.getItem('skyfront.armyDeck')??'null'))??heavyDeck;
+ const value=s.getItem('skyfront.opponentMode');if(isOpponentMode(value))opponent=value;}catch{}
+ return {cards,opponent};
+}
+export function saveBattleSetup(setup:BattleSetup,storage?:Pick<Storage,'setItem'>){
+ if(!parseDeck(ids(setup.cards))||!isOpponentMode(setup.opponent))return false;
+ try{const s=storage??localStorage;s.setItem('skyfront.armyDeck',JSON.stringify(ids(setup.cards)));s.setItem('skyfront.opponentMode',setup.opponent);return true;}catch{return false;}
+}
+export function replaceDeckSlot(cards:readonly Card[],slot:number,id:string):Card[]|null{
+ if(!Number.isInteger(slot)||slot<0||slot>=5||!parseDeck(ids(cards)))return null;
+ const card=unitCatalog.find(c=>c.id===id);if(!card||cards.some(c=>c.id===id))return null;
+ const next=[...cards];next[slot]=card;return next;
+}
+export function hubLaunchHref(setup:BattleSetup){
+ const query=new URLSearchParams({deploy:'hub',army:ids(setup.cards).join(','),rival:setup.opponent});
+ return './game.html?'+query.toString();
+}
+export function parseHubLaunch(query:URLSearchParams):BattleSetup|null{
+ if(query.get('deploy')!=='hub')return null;
+ const cards=parseDeck(query.get('army')?.split(',')),opponent=query.get('rival');
+ return cards&&isOpponentMode(opponent)?{cards,opponent}:null;
+}
