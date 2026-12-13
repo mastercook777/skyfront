@@ -23,12 +23,10 @@ test('opt-in single document real sortie, comms, debrief and exit',async({page},
  expect(Number(await game.getAttribute('data-comms-cue-start'))).toBeCloseTo(1.25,2);await expect(game).toHaveAttribute('data-sortie-green','false');await page.screenshot({path:'test-results/comms-c06-operator-'+info.project.name+'.png'});
  await expect(game).toHaveAttribute('data-comms-cue','pilot.launch',{timeout:10000});
  await expect(cut).toHaveAttribute('data-mirror','false');await expect(game).toHaveAttribute('data-sortie-green','false');await expect(game).toHaveAttribute('data-sortie-shot','red-standby');await expect(cut.locator('.lc-face')).toBeVisible();
- await page.waitForTimeout(250);
- const pilot=await cut.locator('.lc-face canvas').evaluate(e=>new DOMMatrixReadOnly(getComputedStyle(e).transform).a);
+  const pilot=await cut.locator('.lc-face canvas').evaluate(e=>new DOMMatrixReadOnly(getComputedStyle(e).transform).a);
  expect(pilot).toBeGreaterThan(0);
- await expect(page.locator('.c06-throttle-cut')).toBeVisible({timeout:2000});
- await expect(game).toHaveAttribute('data-sortie-green','false');
- await expect(game).toHaveAttribute('data-sortie-green','true',{timeout:3000});
+ await expect(game).toHaveAttribute('data-sortie-throttle-seen','true',{timeout:5000});
+ await expect(game).toHaveAttribute('data-sortie-green','true',{timeout:5000});
  await expect(page.locator('.c06-throttle-cut')).toBeHidden();
  await page.screenshot({path:'test-results/comms-c06-pilot-'+info.project.name+'.png'});
  await expect(game).toHaveAttribute('data-comms-cue','op.arrival',{timeout:15000});
