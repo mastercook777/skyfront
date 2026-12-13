@@ -1,3 +1,6 @@
+## v0.5.179 — C04 opt-in sortie composition trial
+- Replace C03 clearance and response panels with diagonal split and narrow mirrored counter-shot. Arrival keeps voice and subtitle only. Original composition and Pilot facing remain URL-selectable for review; no voice, portrait, battle, or result changes.
+
 ## C03 — opt-in real-game character presentation (v0.5.178 experiment)
 - `?comms=1` enables animated sortie Cut-in, event-driven tactical comms and dialogue within actual battle results. Default game unchanged. Reuses exact P01-R3 and accepted dialogue cels. Mobile single-document flow test passed; producer device review pending.
 
