@@ -1,8 +1,8 @@
 # Current handoff — v0.5.160
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
-## Voice Lab R02 — role direction audition
-R01 producer accepts clarity/diversity, rejects flat emotion; public asset hashes passed 49087967802. R02 Operator (Heart/Sarah) and Pilot (Michael/Fenrir), four cues each, matched neutral/directed + clean/radio. CPU run 49088628540 passed 64 MP3 decode and JS syntax checks, 77.27s synthesis/processing. R01 preserved, R02 standalone `/voice-lab/r02/`, no runtime bindings. Pages verification and phone creative audition pending. See modules/voice-lab.md.
+## Voice Lab R03 — expressive model audition
+Producer rejects R02 character acting, approves Qwen3-TTS 1.7B CustomVoice. CPU run 49089602673 passed 4 utterances, 8 decoded MP3s, 132.91s generation/processing. Preset Serena, matched neutral/urgent warning and launch/relief. R01/R02 retained; R03 `/voice-lab/r03/`, no production bindings. Pages verification and phone acting/accent review pending. See modules/voice-lab.md.
 
 ## R5 / L8 — sortie ritual and powered descent
 Producer confirms L7 double white flash resolved; reports weaker cloud/dive visuals, ~1s unresponsive Sortie click and crash-like bank. Preserve L7 no-whiteout and source-frame/audio retirement. Add bounded pitch (0.40 rad) and curvature-derived bank (0.115 rad) in real entry, soften sky-only dive attitude, keep existing travel path/camera/timing. Add masked edge-only parallax clouds, airflow and stronger vapor ribbons, layered HUD reveal. Sortie immediately confirms with brief mechanical tone, transient CTA press/sweep/label and fading side UI; paint feedback before mount; earlier prewarm and inactive battle CSS warm. No locked idle Hub, OP, soundtrack or gameplay changes. Browser/physical review pending.
