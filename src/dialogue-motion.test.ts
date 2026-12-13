@@ -25,3 +25,13 @@ it('D06 moves only original sublabial paint by a few pixels; source stays exact'
  expect(data).toEqual(before);expect(open.data[3]).toBe(255);
  expect(operatorLipShadow(source,2,1,y,span)).toBeNull();
 });
+
+import {pilotNeutralPatch,pilotShadowMotion} from './dialogue-pilot-cels';
+it('D07 confines Pilot changes to the original mouth and sublabial paint',()=>{
+ const width=200,height=200,x=100,y=100,span=80,data=new Uint8ClampedArray(width*height*4);
+ for(let j=0;j<height;j++)for(let i=0;i<width;i++){const k=(j*width+i)*4,ink=(Math.abs(j-100)<2&&Math.abs(i-100)<35?90:0)+45*Math.max(0,1-((i-110)/13)**2-((j-126)/4)**2);data.set([190-ink,135-ink,103-ink,255],k);}
+ const source={width,height,data},before=data.slice(),p=pilotNeutralPatch(source,2,x,y,span)!;
+ expect(p.left).toBeGreaterThan(40);expect(p.top).toBeGreaterThan(75);expect(p.top+p.height).toBeLessThan(150);
+ expect(p.data[((100-p.top)*p.width+100-p.left)*4]).toBeGreaterThan(175);
+ expect(pilotShadowMotion[2]).toBeGreaterThan(pilotShadowMotion[1]);expect(data).toEqual(before);expect(pilotNeutralPatch(source,1,1,y,span)).toBeNull();
+});

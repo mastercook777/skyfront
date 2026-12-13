@@ -1,5 +1,8 @@
-# Current handoff — v0.5.175
+# Current handoff — v0.5.176
 Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## D07 — helmet Pilot dialogue candidate
+Producer accepts D06 Operator and approves exact OP helmet portrait for future Cut-in and Comms. Add independent generated Pilot half/open/round strip (360×63), original neutral, local neutral-mouth cleanup and existing sublabial ink reposition. No facial or visor deformation. Generated sheet is visually guided by the inspected portrait, not a direct image-conditioned edit; visual acceptance pending. D06 Operator code and asset unchanged. Studio only; no production binding.
 
 ## D06 — localized lower-lip shadow only
 Producer explicitly rejects broader face/jaw or mouth redesign. Preserve D02 atlas, D03 matte, D05 registration and cadence byte-for-byte; extract existing sublabial paint from approved neutral locally and reposition by about 1–3 native pixels for half/open/round (round slightly narrower). No new colors, face warping or new art; closed remains exact neutral. Enlarge detail to show the shadow. Studio only; visual acceptance pending.
