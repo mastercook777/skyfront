@@ -1,0 +1,52 @@
+name: P01-R4 battle voice production and live review
+on:
+  push:
+    branches: [comms-battle-voice-p01-r4]
+    paths: ['.github/workflows/voice-production-p01-revision4.yml']
+permissions:
+  contents: write
+jobs:
+  produce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install validated CPU dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg sox libsox-fmt-all
+          python -m pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install qwen-tts==0.1.1 soundfile==0.13.1
+      - name: Produce three battle cues with fixed role references
+        env:
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+          HF_HUB_DISABLE_XET: '1'
+          PYTHONUNBUFFERED: '1'
+        run: python tools/voice-lab/generate-p01-revision4.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/comms-live.spec.ts --project=mobile --workers=1
+      - name: Commit assets only after generation and regression pass
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/voice-lab/p01-r4 public/voice-lab/catalog.json
+          git commit -m 'P01-R4: validated three battle lines and exact retained cues'
+          git push origin HEAD:comms-battle-voice-p01-r4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: battle-voice-r4-review
+          path: |
+            public/voice-lab/p01-r4
+            test-results
+          if-no-files-found: ignore
