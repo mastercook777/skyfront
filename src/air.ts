@@ -1,4 +1,5 @@
 // Simulation-only air/ground rules, shared by both teams.
+import {finishingStrike} from './finishing-strike';
 export const HELICOPTER_ALTITUDE=4.6;
 export const AIR_GUN={range:14,damage:4,interval:.3,halfAngle:Math.PI*75/180,holdRange:16,holdHalfAngle:Math.PI*88/180} as const;
 export const isAir=(id:string)=>id==='helicopter';
@@ -77,4 +78,24 @@ export function helicopterMaySiege(own:readonly SupportUnit[],posts:readonly Sup
  const owner=side===1?'blue':'orange',held=posts.filter(p=>p.owner===owner).length;
  const push=own.some(u=>groundLive(u)&&u.card.damage>0&&side*u.root.position.x>hqX-25);
  return (held>0&&push)||held>=3;
+}
+
+type SiegeUnit=SupportUnit&{card:{id:string;damage:number;hp:number;range:number;interval:number;speed:number}};
+const siegeLive=(u:SiegeUnit)=>u.hp>0&&!u.carried&&!u.fall;
+const antiAirDps=(u:SiegeUnit)=>u.card.id==='heavyTank'?HEAVY_AA.damage/HEAVY_AA.interval:canTarget(u.card.id,true)?unitDamage(u.card.damage,u.card.id,true,'helicopter')/u.card.interval:0;
+export function helicopterFinish<T extends SiegeUnit>(u:T,own:readonly SiegeUnit[],opponents:readonly T[],posts:readonly SupportPost[],side:1|-1,hqX:number,enemyHp:number,homeHp:number,maxHp:number,active:boolean,enemyHero?:Point){
+ const base={x:side*hqX,z:0},home={x:-side*hqX,z:0},p=u.root.position;
+ const held=posts.some(post=>post.owner===(side===1?'blue':'orange'));
+ const exposed=helicopterMaySiege(own,posts,side,hqX)||distance(p,base)<u.card.range+2&&(held||active);
+ const flight=own.filter(a=>siegeLive(a)&&isAir(a.card.id)&&distance(a.root.position,base)<26);
+ const forces=flight.map(a=>({hp:a.hp,dps:helicopterSiegeDamage(a.card.damage)/a.card.interval,travel:Math.max(0,distance(a.root.position,base)-a.card.range+.5)/a.card.speed}));
+ const threats=opponents.filter(a=>groundLive(a)&&antiAirDps(a)>0&&(distance(a.root.position,base)<17||flight.some(v=>distance(v.root.position,a.root.position)<a.card.range+2)));
+ const defenseDps=HELICOPTER_SIEGE.hqDefenseDamage/HELICOPTER_SIEGE.hqDefenseInterval+threats.reduce((s,a)=>s+antiAirDps(a),0);
+ const homeThreats=opponents.filter(a=>siegeLive(a)&&a.card.damage>0&&distance(a.root.position,home)<a.card.range+2);
+ const incomingHomeDps=homeThreats.reduce((s,a)=>s+(isAir(a.card.id)?helicopterSiegeDamage(a.card.damage):a.card.damage)/a.card.interval,0)+(enemyHero&&distance(enemyHero,home)<14?8:0);
+ const decision=finishingStrike({enemyHp,enemyMaxHp:maxHp,homeHp,incomingHomeDps,defenseDps,forces,active,exposed});
+ // Only actual local AA may interrupt a committed strike. Never chase a far target.
+ const threat=threats.filter(a=>distance(p,a.root.position)<u.card.range).sort((a,b)=>antiAirDps(b)-antiAirDps(a)||distance(p,a.root.position)-distance(p,b.root.position))[0];
+ const homeTarget=homeThreats.filter(groundLive).sort((a,b)=>distance(a.root.position,home)-distance(b.root.position,home))[0];
+ return {...decision,commit:decision.commit&&flight.includes(u),threat,homeTarget};
 }

@@ -50,3 +50,18 @@ describe('heavy tank combined arms',()=>{
  it('does not launch AA out of range or against ground units and does not alter the main gun cooldown',()=>{const scene=new T.Scene(),a=new Army(scene,new T.Group()),c=new Combat(scene);expect(a.spawnFormationUnit(heavyTank,-5,0,0)).toBe(true);expect(c.spawnUnit(helicopter,5,0,0)).toBe(true);const h=a.units[0],hel=c.enemies[0];h.root.position.set(-6,0,0);hel.root.position.set(6,4.6,0);h.cd=.7;c.updateHeavyAA(h,c.enemies,1,.016);for(let i=0;i<12;i++)c.fx.update(.1);expect(hel.hp).toBe(65);expect(h.cd).toBe(.7);});
  it('heavy tank can be airlifted and cannot capture',()=>{const scene=new T.Scene(),a=new Army(scene,new T.Group()),c=new Combat(scene),t=new Territory(scene);expect(a.spawnFormationUnit(heavyTank,-3,0,0)).toBe(true);for(let i=0;i<100;i++)t.update(.1,a.units,c);expect(t.posts[1].owner).toBe('neutral');expect(a.pickup(-3,0,true,t)).toBe(true);expect(a.cargo[0]).toBe(heavyTank);});
 });
+
+describe('finishing strike',()=>{
+ for(const side of [1,-1] as const){
+  it('three full helicopters finish a 344 HP HQ rather than chasing remote armor '+side,()=>{
+   const scene=new T.Scene(),a=new Army(scene,new T.Group()),c=new Combat(scene),t=new Territory(scene),m=new Match();
+   const own=side===1?a.units:c.enemies,foes=side===1?c.enemies:a.units,enemy=side===1?'orange':'blue',team=side===1?'blue':'orange';
+   t.posts[1].owner=team;m[enemy]=344;
+   for(const z of [-3,0,3]){if(side===1)expect(a.spawnFormationUnit(helicopter,-5,z,0)).toBe(true);else expect(c.spawnUnit(helicopter,5,z,0)).toBe(true);own[own.length-1].root.position.set(side*(HQ_X-8.5),4.6,z);}
+   if(side===1)expect(c.spawnUnit(deck[1],5,0,0)).toBe(true);else expect(a.spawnFormationUnit(deck[1],-5,0,0)).toBe(true);
+   foes[0].root.position.set(side*4,0,28);
+   for(let i=0;i<260&&m[enemy]>0;i++){for(const h of own)c.updateHelicopter(h,own,foes,undefined,side,.1,t.posts,m);c.fx.update(.1);if(i%12===0){const h=own.find(u=>u.hp>0);if(h)h.hp=Math.max(0,h.hp-5);}}
+   expect(m[enemy]).toBe(0);expect(foes[0].hp).toBe(100);expect(c.report.ai[team].finishingStarts).toBeGreaterThanOrEqual(3);expect(c.report.ai[team].finishingHQDamage).toBeGreaterThan(200);
+  });
+ }
+});

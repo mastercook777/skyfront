@@ -2,7 +2,7 @@ import {BattleReport,type Role} from './battle-report';
 import {GroundCommand,type GroundTask} from './ground-command';
 import {repairSites as tacticalRepairSites} from './warfield-layout';
 import {unitSpacing} from './unit-scale';
-import {AIR_GUN,HELICOPTER_ALTITUDE,HELICOPTER_SIEGE,helicopterGoal,helicopterSiegeDamage,helicopterTarget,helicopterStandoff,helicopterMaySiege,airGunMuzzles,isAir,canTransport,canTarget,unitDamage,targetRank,helicopterDamage,airGunTarget,airStep,isFrontArmor,HEAVY_AA} from './air';
+import {AIR_GUN,HELICOPTER_ALTITUDE,HELICOPTER_SIEGE,helicopterGoal,helicopterSiegeDamage,helicopterTarget,helicopterStandoff,helicopterMaySiege,helicopterFinish,airGunMuzzles,isAir,canTransport,canTarget,unitDamage,targetRank,helicopterDamage,airGunTarget,airStep,isFrontArmor,HEAVY_AA} from './air';
 import * as T from 'three';
 import {defenseGoal,localHQRelief} from './tactical-airlift';
 import {groupGoal,groupSpeed,openingDelay} from './formation';
@@ -19,13 +19,13 @@ import {deck,model,type Card} from './army';
 import type {Rival} from './rival';
 import type {Soldier} from './army';
 import type {Territory} from './territory';
-import type {Match,HQDamageSource} from './match';
+import {HQ_HP,type Match,type HQDamageSource} from './match';
 import {POST_X,HQ_X,LANES,nearestLane,navigator,waypoint,routeStep,walkable,cityFlightHeight,type Navigator} from './map';
 export type Enemy={carried?:boolean;root:T.Group;hp:number;card:Card;fall:number;shield:number;shieldTime:number;homeX:number;homeZ:number;phase:number;cd:number;lane:number;assault:boolean;bar:T.Mesh;heading:number;nav:Navigator;repairDrop?:boolean;frontGuard?:boolean};
 export class Combat {
  rival:Rival|null=null;enemies:Enemy[]=[];readonly fx:BattleFX;readonly melee=new Melee();readonly equipment=new Equipment();heroShots:{target:T.Vector3;weapon:WeaponId;secondary:boolean}[]=[];heroAim:T.Vector3|null=null;unitCap=36;hp=100;maxHp=100;kills=0;rivalKills=0;cd=0;hit=0;enemyCredits=80;reinforceClock=10;reinforcements=0;blueDefense=0;orangeDefense=0;
  private heavyAACooldowns=new WeakMap<Soldier|Enemy,number>();private playerAirPosition=new T.Vector3();private playerAirborne=false;
- private helicopterTracks=new WeakMap<Soldier|Enemy,Soldier|Enemy>();private airCd=0;private airTrack:Enemy|Rival|undefined;private blueAirDefense=0;private orangeAirDefense=0;airGunFiring=false;
+ private helicopterTracks=new WeakMap<Soldier|Enemy,Soldier|Enemy>();private helicopterFinishing=new WeakSet<Soldier|Enemy>();private airCd=0;private airTrack:Enemy|Rival|undefined;private blueAirDefense=0;private orangeAirDefense=0;airGunFiring=false;
  private exchange:(()=>void)[]|null=null;
  onTrainingHit:((kind:'rifle'|'saber'|'missile',air:boolean,killed:boolean)=>void)|null=null;
  private playerHit(target:Enemy|Rival,damage:number,kind:'rifle'|'saber'|'missile'){const before=target.hp,shield='card' in target?target.shield:0;this.damageEnemy(target,damage);if(this.onTrainingHit&&before>0&&'card' in target&&(target.hp<before||target.shield<shield))this.onTrainingHit(kind,isAir(target.card.id),target.hp<=0);}
@@ -48,7 +48,7 @@ export class Combat {
  restoreAirlift(e:Enemy,x:number,z:number,lane:number,fall:number){if(!canTransport(e.card.id)||!e.carried||e.hp<=0||!walkable(x,z)||this.enemies.length>=this.unitCap)return false;e.carried=false;e.root.position.set(x,fall,z);e.fall=fall;e.lane=lane;e.homeX=POST_X+3.8;e.homeZ=lane;e.assault=false;e.nav=navigator();e.repairDrop=tacticalRepairSites.some(s=>Math.hypot(s.x-x,s.z-z)<4.8);this.groundCommand.drop(e);this.enemies.push(e);this.scene.add(e.root);return true;}
  remove(e:Enemy){this.scene.remove(e.root);disposeUnit(e.root);}
  clear(){this.exchange=null;for(const e of this.enemies)this.remove(e);this.enemies=[];this.fx.clear();this.melee.reset();this.heroShots=[];this.heroAim=null;}
- reset(){this.groundCommand.reset();this.heavyAACooldowns=new WeakMap();this.playerAirborne=false;this.helicopterTracks=new WeakMap();this.airCd=this.blueAirDefense=this.orangeAirDefense=0;this.airGunFiring=false;this.airTrack=undefined;this.clear();this.equipment.reset();this.unitCap=36;this.hp=100;this.maxHp=100;this.kills=0;this.rivalKills=0;this.cd=0;this.hit=0;this.blueDefense=this.orangeDefense=0;}
+ reset(){this.groundCommand.reset();this.heavyAACooldowns=new WeakMap();this.playerAirborne=false;this.helicopterTracks=new WeakMap();this.helicopterFinishing=new WeakSet();this.airCd=this.blueAirDefense=this.orangeAirDefense=0;this.airGunFiring=false;this.airTrack=undefined;this.clear();this.equipment.reset();this.unitCap=36;this.hp=100;this.maxHp=100;this.kills=0;this.rivalKills=0;this.cd=0;this.hit=0;this.blueDefense=this.orangeDefense=0;}
  nearest(x:number,z:number,range:number,air=false,attacker=air?'aa':'ground'):Enemy|Rival|null{
   let best:Enemy|Rival|null=null,score=Infinity;
   const consider=(t:Enemy|Rival,airborne:boolean)=>{if(t.hp<=0||airborne&&!air)return;const d=Math.hypot(t.root.position.x-x,t.root.position.z-z);if(d>=range)return;const s=targetRank(d,range,attacker,airborne,'card' in t?t.card.id:'hero');if(s<score){best=t;score=s;}};
@@ -73,15 +73,20 @@ export class Combat {
   const distance=(q:{x:number;z:number})=>Math.hypot(q.x-p.x,q.z-p.z);
   const enemy=side===1?'orange':'blue';
   const secured=helicopterMaySiege(own,posts,side,HQ_X);
-  const victim=helicopterTarget(p,opponents,own,posts,side,u.card.range,this.helicopterTracks.get(u),secured);
+  const wasFinishing=this.helicopterFinishing.has(u),team=side===1?'blue':'orange';
+  const finish=match&&match.outcome==='playing'?helicopterFinish(u,own,opponents,posts,side,HQ_X,match[enemy],match[team],HQ_HP,wasFinishing,hero?.alive()?hero.position:undefined):undefined;
+  const finishing=!!finish?.commit;
+  if(finishing){if(!wasFinishing){this.helicopterFinishing.add(u);this.report.ai[team].finishingStarts++;}this.report.ai[team].finishingSeconds+=dt;}
+  else if(wasFinishing){this.helicopterFinishing.delete(u);if(match&&match[enemy]>0&&match.outcome==='playing')this.report.ai[team].finishingAborts++;}
+  const victim=finishing?finish?.threat:finish?.reason==='defend'&&finish.homeTarget?finish.homeTarget:helicopterTarget(p,opponents,own,posts,side,u.card.range,this.helicopterTracks.get(u),secured);
   if(victim){this.helicopterTracks.set(u,victim);u.lane=nearestLane(victim.root.position.z);}else this.helicopterTracks.delete(u);
-  const h=hero&&hero.alive()&&distance(hero.position)<u.card.range?hero:undefined;
+  const h=!finishing&&hero&&hero.alive()&&distance(hero.position)<u.card.range?hero:undefined;
   const unitTarget=victim?{position:()=>victim.root.position.clone().add(new T.Vector3(0,1,0)),alive:()=>victim.hp>0&&!victim.carried&&victim.fall===0,hit:(d:number)=>side===1?this.damageEnemy(victim as Enemy,d,u.card.id):this.damageFriend(victim as Soldier,d,u.card.id),damage:helicopterDamage(victim.card.id)}:h?{position:()=>h.position.clone().add(new T.Vector3(0,1,0)),alive:h.alive,hit:h.hit,damage:20}:undefined;
   const basePoint=new T.Vector3(side*HQ_X,2.5,0);
-  const canSiege=!!match&&match.outcome==='playing'&&match[enemy]>0&&secured&&distance(basePoint)<u.card.range;
-  const baseTarget=canSiege?{position:()=>basePoint.clone(),alive:()=>match!.outcome==='playing'&&match![enemy]>0,hit:(d:number)=>this.damageHQ(match!,enemy,d,'helicopter',u.card.id),damage:helicopterSiegeDamage(u.card.damage)}:undefined;
+  const canSiege=!!match&&match.outcome==='playing'&&match[enemy]>0&&(secured||finishing)&&distance(basePoint)<u.card.range;
+  const baseTarget=canSiege?{position:()=>basePoint.clone(),alive:()=>match!.outcome==='playing'&&match![enemy]>0,hit:(d:number)=>{const before=match![enemy];this.damageHQ(match!,enemy,d,'helicopter',u.card.id);if(finishing)this.report.ai[team].finishingHQDamage+=before-match![enemy];},damage:helicopterSiegeDamage(u.card.damage)}:undefined;
   const t=unitTarget??baseTarget;
-  let goal=helicopterGoal(side,u.lane,HQ_X,secured&&!!match);
+  let goal=helicopterGoal(side,u.lane,HQ_X,(secured||finishing)&&!!match);
   if(t){const q=t.position();if(unitTarget)goal=helicopterStandoff(p,q,u.card.range,side);
    u.heading=Math.atan2(q.x-p.x,q.z-p.z);u.root.rotation.y=u.heading;
    // Strategic target may be in another lane; don't launch beyond weapon range.

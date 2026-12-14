@@ -1,3 +1,6 @@
+## v0.5.209 — Tactical AI 2.2 finishing strike
+- A nearby viable helicopter group commits to a damaged enemy HQ rather than chasing remote ground threats. Shared geometry-independent finish estimator evaluates firepower, attrition, local AA and HQ race; existing siege rules remain for normal combat. Local anti-air and urgent defense may interrupt. Both sides identical; no numerical combat/economy changes. Add finishing diagnostics and mirrored 344 HP HQ regressions.
+
 ## v0.5.208 — R7 standard-issue wingman review
 - Preserve R7 geometry; gray-white and navy service livery, light blue wing stripes, metal grille, 02/03 surface-conforming serials, shared 07 exhaust. Isolated orbitable three-aircraft review at wingman.html; OP, Title, combat and previous R7 unchanged.
 

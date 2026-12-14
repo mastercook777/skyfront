@@ -1,4 +1,4 @@
-# Current handoff — v0.5.208
+# Current handoff — v0.5.209
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## R7 wingman review
@@ -6,6 +6,9 @@ Producer approves gray-white/navy/light-blue R7 production escort livery and thr
 
 ## Vanguard movement review
 Opt-in game-astra.html?airframe=07&motion=m12 uses the promoted rig on a cleared range. LAB compares standard and trial movement. Local build and 524 tests passed. Desktop freeze A/B and emulated touch verified. Producer authorized Pages publication of the parameterized Playground only. Default Playground and matches keep production motion. See modules/vanguard-spec.md. Phone feel and producer acceptance pending. Preserve default movement until approval.
+
+## Tactical AI 2.2
+Producer reports three full helicopters abandoned a 344 HP enemy HQ for distant support. Shared finishing estimator compares nearby force DPS, health, approach time, local AA and own HQ race; committed helicopter strikes ignore remote armor, can engage local AA or abandon losing races. Existing normal siege rules and stats unchanged; diagnostics added. Build/live and human match acceptance pending.
 
 ## Tactical AI 2.1
 Producer reports repeated one-sided territory lockout and rare low-HP in-place revival. Shared counter objective selection, bounded rear rally, capture infantry priority, committed guard/repair escort, raw vs sustained transitions, mirrored diagnostics. Heavy Armor preserves zero HP during death; respawn latch. Current map adapter remains lane-based; alternate map requires integration. Build/online and match playtest pending.
