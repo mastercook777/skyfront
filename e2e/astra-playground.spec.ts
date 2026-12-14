@@ -1,0 +1,21 @@
+import {test,expect} from '@playwright/test';
+test('isolated Astra lab and legacy comparison use the same playable scene',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/game-astra.html');
+ const game=page.locator('#game');
+ await expect(game).toHaveAttribute('data-vanguard-model','astra-06.1');
+ await expect(game).toHaveAttribute('data-session','playground');
+ await expect(page.locator('#viewport canvas')).toBeVisible();
+ await page.locator('#transform').click();
+ await expect(page.locator('#transform')).toHaveAttribute('aria-pressed','true');
+ await page.locator('#transform').click();
+ await expect(page.locator('#transform')).toHaveAttribute('aria-pressed','false');
+ await page.locator('#lab').click();
+ await page.locator('#vanguardModelSwitch').click();
+ await expect(game).toHaveAttribute('data-vanguard-model','legacy');
+ await expect(game).toHaveAttribute('data-session','playground');
+ await page.goto('/game.html');
+ await expect(game).toHaveAttribute('data-session','playground');
+ await expect(game).not.toHaveAttribute('data-vanguard-model',/./);
+ expect(errors).toEqual([]);
+});

@@ -1,3 +1,6 @@
+## v0.5.191 — Isolated Vanguard Astra 06.1 combat review
+- Dedicated `game-astra.html` uses the real Battle Lab with the candidate player rig and retargeted pose. Legacy comparison reloads the same route. Production game, Hub, aircraft and rival stay unchanged. Model approval remains pending.
+
 ## v0.5.188 — Simulator P4 / course objectives and visual hierarchy
 - ENTER SIM shares gold SORTIE skin; separate blue course configuration. Original tactical vector diagrams and local completion check marks for four optional programs. Ordered actual-action goals, gate and landing markers, load/drop/capture direction and feedback, no unlocks or forced exits. Free practice stays unscored.
 
