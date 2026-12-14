@@ -24,16 +24,30 @@ export class LockDisplay<A extends Target>{
  private radar:ReturnType<typeof createSearchRadar>;
  constructor(private host:HTMLElement,private scene:T.Scene,range:number,capacity=4){this.radar=createSearchRadar(range);scene.add(this.radar);this.host.dataset.searching='false';for(let i=0;i<capacity;i++)this.createNode();}
  private createNode(){const n=document.createElement('div');n.className='missileLockReticle';n.hidden=true;n.innerHTML='<b></b><i></i><small class="lockConfirmation">LOCKED</small>';this.host.append(n);this.nodes.push(n);return n;}
- /** Submit the real shader and geometry to the same screen renderer before
-  * interactive play. A separate scene, color writes disabled and no clear
-  * ensure no radar pixel is exposed or left in the player's framebuffer. */
+ /** Draw the exact live shader variant with the real scene's lighting and
+  * fog, but only in an isolated camera layer, with color/depth writes off.
+  * This primes the screen framebuffer's GPU pipeline, not a different
+  * render-target variant. No gameplay object or visible pixel is changed. */
  prewarm(renderer:T.WebGLRenderer){
-  const material=this.radar.material,scene=new T.Scene(),mesh=new T.Mesh(this.radar.geometry,material),camera=new T.OrthographicCamera(-1,1,1,-1,.1,10);mesh.rotation.x=-Math.PI/2;mesh.frustumCulled=false;scene.add(mesh);camera.position.set(0,2,0);camera.up.set(0,0,-1);camera.lookAt(0,0,0);
-  const colorWrite=material.colorWrite,autoClear=renderer.autoClear;
+  const scene=this.scene,radar=this.radar,material=radar.material,camera=new T.PerspectiveCamera(50,1,.1,100);
+  camera.position.set(0,40,0);camera.up.set(0,0,-1);camera.lookAt(0,0,0);camera.layers.set(31);
+  const lights:T.Light[]=[];const masks:number[]=[];
+  scene.traverseVisible(obj=>{if(obj instanceof T.Light&&obj.layers.isEnabled(0)){lights.push(obj);masks.push(obj.layers.mask);}});
+  const colorWrite=material.colorWrite,autoClear=renderer.autoClear,background=scene.background,visible=radar.visible,mask=radar.layers.mask,culled=radar.frustumCulled,position=radar.position.clone();
+  const shadowAuto=renderer.shadowMap.autoUpdate,shadowNeeds=renderer.shadowMap.needsUpdate;
   const viewport=renderer.getViewport(new T.Vector4()),scissor=renderer.getScissor(new T.Vector4()),scissorTest=renderer.getScissorTest();
-  try{material.colorWrite=false;renderer.autoClear=false;renderer.setViewport(0,0,2,2);renderer.setScissor(0,0,2,2);renderer.setScissorTest(true);renderer.render(scene,camera);this.host.dataset.warm='ready';}
-  catch(e){this.host.dataset.warm='fallback';console.warn('Missile radar warmup',e);}
-  finally{material.colorWrite=colorWrite;renderer.autoClear=autoClear;renderer.setViewport(viewport);renderer.setScissor(scissor);renderer.setScissorTest(scissorTest);scene.remove(mesh);}
+  try{
+   for(const light of lights)light.layers.enable(31);
+   radar.layers.set(31);radar.visible=true;radar.frustumCulled=false;radar.position.set(0,0,0);
+   material.colorWrite=false;renderer.autoClear=false;scene.background=null;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;
+   renderer.setViewport(0,0,2,2);renderer.setScissor(0,0,2,2);renderer.setScissorTest(true);renderer.render(scene,camera);this.host.dataset.warm='ready';
+  }catch(e){this.host.dataset.warm='fallback';console.warn('Missile radar warmup',e);}
+  finally{
+   for(let i=0;i<lights.length;i++)lights[i].layers.mask=masks[i];
+   radar.layers.mask=mask;radar.visible=visible;radar.frustumCulled=culled;radar.position.copy(position);
+   material.colorWrite=colorWrite;renderer.autoClear=autoClear;scene.background=background;renderer.shadowMap.autoUpdate=shadowAuto;renderer.shadowMap.needsUpdate=shadowNeeds;
+   renderer.setViewport(viewport);renderer.setScissor(scissor);renderer.setScissorTest(scissorTest);
+  }
  }
  dispose(){this.clear();this.scene.remove(this.radar);this.radar.geometry.dispose();this.radar.material.dispose();for(const n of this.nodes)n.remove();this.nodes=[];}
  range(active:boolean,x:number,z:number,dt:number,full:boolean){
