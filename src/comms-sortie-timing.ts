@@ -30,3 +30,11 @@ export function c06Alarm(source:AudioBuffer,ctx:AudioContext,polish=false,unifie
  if(polish&&!unified){const at=Math.round(C07_WARNING[3]*rate),offset=Math.round(2.52*rate),n=Math.min(source.length-offset,out.length-at);for(let ch=0;ch<source.numberOfChannels;ch++){const src=source.getChannelData(ch),dst=out.getChannelData(ch);for(let i=0;i<n;i++)dst[at+i]=src[offset+i]*Math.min(1,i/(.018*rate),(n-i)/(.065*rate));}}
  return out;
 }
+
+/** Schedule against the hardware clock, not a narrow RAF onset window.
+ * Preserve all approved start times; late attachment resumes at the correct
+ * offset, and expired cues are never replayed over the next shot. */
+export function sortieVoiceSchedule(start:number,duration:number,position:number,clock:number){
+ if(![start,duration,position,clock].every(Number.isFinite)||duration<=0||position>=start+duration)return null;
+ return {at:clock+Math.max(0,start-position),offset:Math.max(0,position-start)};
+}
