@@ -1,0 +1,68 @@
+name: R4 release regression and public voice verification
+on:
+  push:
+    branches: [fix-release-baseline-assertions-r4]
+    paths: ['.github/workflows/r4-release-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify public Pages game bundle and all 30 R4 voice bytes
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib,urllib.request,urllib.parse,time,re
+          base='https://mastercook777.github.io/skyfront/'
+          root=pathlib.Path('public/voice-lab/p01-r4')
+          def get(path):
+              for attempt in range(6):
+                  try:
+                      u=urllib.parse.urljoin(base,path)
+                      u+=('?' if '?' not in u else '&')+'r4check='+str(time.time_ns())
+                      return urllib.request.urlopen(urllib.request.Request(u,headers={'Cache-Control':'no-cache'}),timeout=20).read()
+                  except Exception as e:
+                      print(path,e,flush=True)
+                      if attempt==5:raise
+                      time.sleep(3)
+          manifest=json.loads((root/'manifest.json').read_text())
+          for f in ['report.json','manifest.json']:
+              assert get('voice-lab/p01-r4/'+f)==(root/f).read_bytes(),f
+          for f,h in manifest['sha256'].items():
+              assert hashlib.sha256(get('voice-lab/p01-r4/'+f)).hexdigest()==h,f
+          # Entry module references main runtime; inspect deployed bundle names by traversing JS imports.
+          html=get('index.html').decode()
+          seen=set()
+          queue=re.findall(r'<script[^>]*src="([^"]+\.js)"',html)
+          found=False
+          while queue and len(seen)<60:
+              p=queue.pop()
+              p=urllib.parse.urljoin(base,p)
+              if p in seen:continue
+              seen.add(p)
+              code=get(p).decode()
+              if 'voice-lab/p01-r4/report.json' in code and 'pilot.takedown' in code and 'pilot.shotdown' in code:found=True;break
+              for name in re.findall(r'["\x27](\./[^"\x27]+\.js)["\x27]',code):
+                  queue.append(urllib.parse.urljoin(p,name))
+          assert found,'R4 runtime not found in deployed entry dependency graph'
+          print('PASS actual public entry runtime, report, manifest and all 30 audio hashes')
+          PY
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/comms-live.spec.ts --project=mobile --workers=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r4-release-browser
+          path: test-results
+          if-no-files-found: ignore
