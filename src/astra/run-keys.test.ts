@@ -35,7 +35,7 @@ it('authored full-body pose retains grip, ground envelope, true flight keys and 
  expect(keys[7].air).toBeGreaterThan(.1)
 })
 
-it.each(['d1','d2','d3'] as RunPreset[])('%s keys are independent, bounded and preserve actual grip and flight clearance',preset=>{
+it.each(['d1','d2','d3','d4'] as RunPreset[])('%s keys are independent, bounded and preserve actual grip and flight clearance',preset=>{
  const keys=defaultRunKeys(preset),m=refine(createMech(),false),box=new T.Box3()
  expect(keys).toHaveLength(8)
  for(let i=0;i<64;i++){
@@ -60,4 +60,23 @@ it('preserves D1 and differentiates authored D2 and D3 poses, not only playback 
  expect(d3[1].lKnee).toBeGreaterThan(d2[1].lKnee)
  expect(d2[3].air).toBeGreaterThan(d3[3].air)
  for(let i=0;i<8;i++){expect(d1[i]).not.toEqual(d2[i]);expect(d2[i]).not.toEqual(d3[i])}
+})
+
+it('D4 preserves natural low rifle carry and restrained torso motion with distinct support and recovery poses',()=>{
+ const d4=defaultRunKeys('d4'),d2=defaultRunKeys('d2')
+ expect(d4[1].rKnee).toBeGreaterThan(90)
+ expect(d4[5].lKnee).toBeGreaterThan(90)
+ expect(d4[3].air).toBeGreaterThan(.1)
+ expect(d4[7].air).toBeGreaterThan(.1)
+ expect(Math.max(...d4.map(k=>k.chestPitch))).toBeLessThan(Math.max(...d2.map(k=>k.chestPitch)))
+ expect(Math.max(...d4.map(k=>k.chestPitch))-Math.min(...d4.map(k=>k.chestPitch))).toBeGreaterThan(8)
+ const m=refine(createMech(),false),down=new T.Vector3(0,-1,0)
+ for(let i=0;i<8;i++){
+  poseRunKey(m,d4[i],i/8)
+  // Gun's longitudinal axis extends along local -Y. In D4 it points
+  // predominantly down, instead of being carried near horizontal.
+  expect(down.clone().applyQuaternion(m.gun.getWorldQuaternion(new T.Quaternion())).y).toBeLessThan(-.5)
+  expect([...m.runJets,...m.legJets].every(j=>!j.visible)).toBe(true)
+  expect(d4[i].wing).toBe(16)
+ }
 })

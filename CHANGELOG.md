@@ -1,3 +1,6 @@
+## v0.5.221 — Motion Studio D4 natural armed run
+- New independent eight-pose candidate: relaxed low rifle carry, natural forward lean, distinct trailing heel recovery and stable wing spread. Default preview D4; preserve D1–D3 and historical A/B/C, local per-preset drafts and export. Studio only, no gameplay motion changes.
+
 ## v0.5.220 — Motion Studio D2/D3
 - Preserve D1 exactly; author independent agile and weight-driven eight-pose loops at the same cadence. D2 auto-plays by default, direct same-phase D1/D2/D3 and historical A/B/C switching, advanced editor collapsed, separate local drafts and export. Review only, no combat changes.
 

@@ -53,14 +53,28 @@ const powerRows=[
  [.055,.16,0, 10,8,2, 26,-7,-3, -25,1,1, -42,53,4, 24,12,35, 19,-19,-49, -40,17,-49,20],
  [0,.13,.12, 5,9,0, 14,-10,0, -14,2,0, -36,19,-7, 28,52,32, 25,-18,-46, -41,17,-48,18]
 ] as const
-export type RunPreset='d1'|'d2'|'d3'
+// D4: natural armed running study informed by the producer's Z reference.
+// Low rifle carry, trailing heel recovery, modest torso motion, fixed wing spread.
+// These are original poses fitted to Vanguard, not measured source joint angles.
+const naturalRows=[
+ [-.033,.04,0, 4,7,-2, 12,-8,2, -11,2,-1, -33,15,-5, 17,79,19, 19,-14,-42, -8,16,-28,16],
+ [-.065,.08,0, 7,3,-3, 20,-4,3, -18,1,-1, -18,37,0, -12,99,15, 3,-15,-54, -13,16,-31,16],
+ [-.036,.14,0, 9,-6,-1, 23,7,1, -21,-1,0, 21,10,31, -43,49,3, -26,-15,-65, -18,16,-32,16],
+ [0,.12,.15, 5,-8,0, 15,9,0, -14,-2,0, 23,67,24, -38,13,-7, -32,-14,-66, -20,16,-33,16],
+ [.033,.04,0, 4,-7,2, 12,8,-2, -11,-2,1, 17,79,19, -33,15,-5, -28,-14,-63, -21,16,-34,16],
+ [.065,.08,0, 7,-3,3, 20,4,-3, -18,-1,1, -12,99,15, -18,37,0, -12,-15,-58, -15,16,-31,16],
+ [.036,.14,0, 9,6,1, 23,-7,-1, -21,1,0, -43,49,3, 21,10,31, 16,-15,-45, -8,16,-27,16],
+ [0,.12,.15, 5,8,0, 15,-9,0, -14,2,0, -38,13,-7, 23,67,24, 24,-14,-41, -6,16,-27,16]
+] as const
+export type RunPreset='d1'|'d2'|'d3'|'d4'
 export const runPresets:Record<RunPreset,{label:string,description:string}>={
  d1:{label:'D1 · 原版',description:'保留已获初步认可的全身关键帧'},
  d2:{label:'D2 · 敏捷',description:'前冲重心、快速收腿、紧凑持枪'},
- d3:{label:'D3 · 力量',description:'承重压缩、蹬地伸展、低腾空'}
+ d3:{label:'D3 · 力量',description:'承重压缩、蹬地伸展、低腾空'},
+ d4:{label:'D4 · 自然',description:'自然前倾、单手低位持枪、后腿折叠、背翼稳定'}
 }
 export function defaultRunKeys(preset:RunPreset='d1'):RunKey[]{
- const source=preset==='d2'?agileRows:preset==='d3'?powerRows:rows
+ const source=preset==='d2'?agileRows:preset==='d3'?powerRows:preset==='d4'?naturalRows:rows
  return source.map(row=>Object.fromEntries(channels.map((c,i)=>[c[0],row[i]])) as RunKey)
 }
 // Periodic bounded cubic interpolation: continuous motion through the keys,
