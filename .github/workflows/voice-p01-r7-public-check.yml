@@ -1,0 +1,39 @@
+name: P01-R7 public audition verification
+on:
+  push:
+    branches: [voice-p01-r7-operator-launch]
+    paths: ['.github/workflows/voice-p01-r7-public-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Verify online R7 catalog and six exact audio files
+        run: |
+          python - <<'PY'
+          import urllib.request,json,hashlib,time
+          root='https://mastercook777.github.io/skyfront/voice-lab/'
+          def get(p):
+              with urllib.request.urlopen(root+p,timeout=15) as r:
+                  assert r.status==200
+                  return r.read()
+          for i in range(60):
+              try:
+                  c=json.loads(get('catalog.json'))
+                  v=next(v for v in c['versions'] if v['id']=='P01-R7')
+                  rows=json.loads(get('p01-r7/report.json'))
+                  m=json.loads(get('p01-r7/manifest.json'))
+                  assert len(rows)==3 and v['items']==rows
+                  for row in rows:
+                      for p in row['files'].values():
+                          assert hashlib.sha256(get(p)).hexdigest()==m['sha256'][p.split('/')[-1]],p
+                  assert get('?version=P01-R7')
+                  print('PASS all six exact R7 files and public catalog')
+                  break
+              except Exception as e:
+                  print('Await publication:',str(e),flush=True)
+                  if i==59: raise
+                  time.sleep(4)
+          PY
