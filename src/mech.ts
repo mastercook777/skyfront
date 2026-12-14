@@ -315,7 +315,7 @@ function syncWeapons(m:ReturnType<typeof createMech>){
 }
 
 const motionForward=new T.Vector3();
-export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:number,transform:number,aim:number|null,melee=-1,maxSpeed=8,shotCooldown=0,twin=false,dt=1/60,equipment?:Equipment,fired?:WeaponId|null){
+export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:number,transform:number,aim:number|null,melee=-1,maxSpeed=8,shotCooldown=0,twin=false,dt=1/60,equipment?:Equipment,fired?:WeaponId|null,locomotion?:(rig:ReturnType<typeof createMech>,phase:number,speed:number,form:number,max:number,dt:number)=>void){
  if(equipment)m.equipment=equipment;else{if(transform<.90)m.equipment.reset();else if(melee>=0){m.equipment.held='saber';m.equipment.next=null;}else if(aim!==null){m.equipment.held='rifle';m.equipment.next=null;}}
  if(transform<.90||!m.equipment.ready('rifle'))m.shotAge=Infinity;else if(fired){m.shotAge=0;m.shotWeapon=fired;}else m.shotAge+=Math.max(0,dt);
  const stride=strideRatio(speed,maxSpeed),run=gaitProfile(stride).run,fold=1-transform;
@@ -385,6 +385,7 @@ export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:numb
   wrist.rotation.set(-.08,0,0);const neutralAxis=new T.Vector3(0,-1,0).applyQuaternion(wrist.quaternion);
   wrist.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(neutralAxis,local));
  }
+ if(!attack)locomotion?.(m,phase,speed,transform,maxSpeed,dt);
  syncWeapons(m);updateBladeTrail(m,attack?melee:-1,dt);
 }
 // Solve the actual barrel axis, including its offset above the grip. At close
@@ -428,4 +429,3 @@ export function aimRifle(m:ReturnType<typeof createMech>,target:T.Vector3){
  syncWeapons(m);
 }
 export function rifleMuzzle(m:ReturnType<typeof createMech>,secondary=false){return (secondary?m.extraMuzzle:m.muzzle).getWorldPosition(new T.Vector3());}
-

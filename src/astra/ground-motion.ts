@@ -1,0 +1,149 @@
+import * as T from 'three'
+import {gaitProfile, LEG_UPPER, LEG_LOWER, strideRatio} from '../gait'
+import type {Rig} from './armor'
+import {poseStudy} from './balance'
+
+const {lerp:mix, smoothstep:smooth,clamp}=T.MathUtils
+const tau=2*Math.PI
+const reach=LEG_UPPER+LEG_LOWER-.017
+const acos=(x:number)=>Math.acos(clamp(x,-1,1))
+
+// The same distance clock as footContacts. Each half cycle begins at touchdown.
+// Change time in support, not the speed of the planted foot.
+export function stepArc(p:number,stride:number){
+ const g=gaitProfile(stride),run=g.run
+ const support=g.stance-.074*run
+ const span=g.reach*support/g.stance
+ const contact=p<support
+ const t=contact?p/support:(p-support)/(1-support)
+ const a=smooth(t,0,1),arc=Math.sin(Math.PI*t)
+ const drive=contact?1-2*t:2*a-1
+ // Heel folds early behind the hip, then the knee leads through the passing pose.
+ // Blend both ends into the ground tangent to avoid a skating foot before contact.
+ const z=span*(drive-(contact?0:arc*(.36+.37*run)*Math.cos(Math.PI*t)))
+ const toe=mix(.115,.36,run)*stride
+ const pitch=contact?toe*smooth(t,.66,1):toe*(1-smooth(t,.26,.74))+
+  run*(.485*arc*(1-smooth(t,.26,.68))-.17*Math.sin(Math.PI*smooth(t,.61,1)))
+ const lift=contact?0:arc*(.135*stride+.605*run)*(1+.24*Math.cos(Math.PI*t))
+ // Support under the forward tread or rear heel as it rolls. Keep the raised toe clear.
+ const c=Math.cos(pitch),s=Math.sin(pitch)
+ const y=Math.max(.22*c+.613*s,.177*c+.777*s,.22*c-.279*s,.188*c-.332*s)+lift
+ return {z,y,pitch,contact,drive}
+}
+
+type Target={x:number,y:number,z:number,yaw:number,pitch:number}
+const target=():Target=>({x:0,y:0,z:0,yaw:0,pitch:0})
+
+// One controller per opt-in lab. The standard pose supplies combat layers and the
+// equipment clock. Solve before attachment matrices and the 06.1 length remap.
+export class GroundMotion{
+ enabled=true
+ private time=0
+ private brake=0
+ private lead=1
+ private turn=0
+ private turnRate=0
+ private feet=[target(),target()]
+ private q=new T.Quaternion()
+ private basis=new T.Quaternion()
+ private v=new T.Vector3()
+ private e=new T.Euler()
+ private ankle=new T.Quaternion()
+ private clear(){
+  this.brake=this.turn=this.turnRate=this.time=0
+ }
+ pose:typeof poseStudy=(m,phase,speed,form,aim,melee=-1,max=8,cd,twin,dt=1/60,equipment,fired)=>{
+  if(!this.enabled||form<.91)this.clear()
+  poseStudy(m,phase,speed,form,aim,melee,max,cd,twin,dt,equipment,fired,
+   this.enabled&&form>.91?this.apply:undefined)
+ }
+ private apply=(m:Rig,phase:number,speed:number,form:number,max:number,dt:number)=>{
+  const s=strideRatio(speed,max),run=gaitProfile(s).run
+  const moving=smooth(s,.015,.42),idle=1-moving
+  const weight=smooth(form,.91,1)
+  const {accel,turn}=m.motion
+  const start=Math.max(0,accel)*moving
+  this.time+=dt
+  // Latch which foot catches the mass. Do not flip stance as the last few
+  // centimeters of travel carry the distance clock over a phase boundary.
+  const braking=Math.max(0,-accel)
+  if(braking>.15&&this.brake<=.15)this.lead=Math.cos(phase+.35)>=0?1:-1
+  this.brake=Math.max(braking,this.brake*Math.exp(-dt*(s>.35?11:6.8)))
+  const stop=this.brake
+  // A signed, damped bank settles independently of pilot yaw. Even a reversal
+  // retains a short outside-foot brace as the input crosses through zero.
+  this.turnRate=mix(this.turnRate,turn,1-Math.exp(-23*dt))
+  this.turn=mix(this.turn,this.turnRate,1-Math.exp(-15*dt))
+  const bank=this.turn*moving,corner=Math.abs(bank)
+  const breath=Math.sin(this.time*1.91)*idle
+  const u=phase/tau
+  const sway=Math.sin(phase+.27)*moving,twist=Math.cos(phase+.15)*moving
+  const free=1-m.aimBlend
+  const neutral=m.equipment.ready('rifle')?free:0
+  const pulse=Math.cos(2*phase+.75)
+  const pelvis=m.pelvis
+  const shift=(.079-.031*run)*sway+.124*bank-.06*this.lead*stop
+  const flex=.14*start+.235*stop+.112*corner
+  const base=mix(3.117,3.04-.129*run,moving)+(.03+.075*run)*pulse*moving-flex
+  // Root translation and heading remain owned by the simulation.
+  const x=mix(pelvis.position.x,shift,weight)
+  const z=mix(pelvis.position.z,.046*idle+.093*start-.102*stop,weight)
+  pelvis.rotation.y+=weight*free*(.03*idle+.06*twist+.088*bank+.09*this.lead*stop)
+  pelvis.rotation.z+=weight*(.018*sway-.087*bank)
+  let h=base
+  for(let i=0;i<2;i++){
+   const side=i?1:-1,p=(u+i*.5)%1,f=stepArc(p,s),t=this.feet[i]
+   const brace=-side*this.lead
+   const footX=side*(mix(.958,.545,moving)+.152*corner+.078*stop)
+   const footZ=f.z-side*.105*idle+brace*stop*.43
+   const toe=side*mix(.33,.055,moving)+.16*bank
+   t.yaw=toe;t.pitch=f.pitch
+   // Keep the requested ankle fixed as hip yaw and roll change.
+   this.v.copy(m.legs[i].position).applyQuaternion(pelvis.quaternion)
+   const dx=footX-this.v.x-x,dz=footZ-this.v.z-z
+   t.x=dx*Math.cos(toe)-dz*Math.sin(toe)
+   t.z=dz*Math.cos(toe)+dx*Math.sin(toe)
+   t.y=f.y-this.v.y
+   h=Math.min(h,t.y+Math.sqrt(Math.max(.01,reach*reach-dx*dx-dz*dz)))
+  }
+  pelvis.position.set(x,mix(pelvis.position.y,h,weight),z)
+  for(let i=0;i<2;i++)this.solve(m,i,h,weight)
+  // The chest pursues the acceleration, then counters the planted pelvis.
+  // Let the upper body carry less motion during tracking, preserving aim.
+  const w=weight*neutral
+  const pitch=.16*run+.164*start-.124*stop+.034*corner+.031*moving*pulse-.016*breath
+  m.body.rotation.x+=w*pitch
+  m.body.rotation.y+=w*(-.11*twist+.143*bank-.115*idle)
+  m.body.rotation.z-=weight*(.198*bank+.047*sway)*(.45+.55*free)
+  m.head.rotation.x+=w*(-pitch*.76+.089*idle)
+  m.head.rotation.y+=w*(.126*twist+.204*bank+.08*idle+.05*Math.sin(this.time*.85)*idle)
+  m.head.rotation.z+=weight*.21*bank
+  for(let i=0;i<2;i++){
+   const side=i?1:-1
+   const wing=m.wings[i].rotation
+   wing.x+=weight*(.073*run+.055*start-.09*stop)
+   wing.z+=weight*(side*(.265*idle+.12*run+.2*stop)+.085*bank)
+  }
+  const pump=Math.cos(phase+.24)*run
+  m.arms[0].rotation.x+=w*(.36*pump+.074*run+.23*idle-.115*stop)
+  m.arms[0].rotation.z-=w*(.131*run+.23*stop+.20*Math.max(0,bank))
+  m.elbows[0].rotation.x-=w*(.55*run+.19*start+.032*breath)
+  m.arms[1].rotation.x+=w*(.205*idle-.109*pump-.041*run)
+  m.arms[1].rotation.z+=w*(.051*idle+.159*run+.095*stop)
+  m.elbows[1].rotation.x-=w*(.31*run-.06*idle+.012*breath)
+ }
+ private solve(m:Rig,i:number,h:number,w:number){
+  const t=this.feet[i],hip=m.legs[i],knee=m.knees[i],foot=m.feet[i]
+  const down=h-t.y,drop=Math.hypot(t.x,down),d=Math.hypot(drop,t.z)
+  const flex=acos((d*d-LEG_UPPER**2-LEG_LOWER**2)/(2*LEG_UPPER*LEG_LOWER))
+  const a=-Math.atan2(t.z,drop)-acos((d*d+LEG_UPPER**2-LEG_LOWER**2)/(2*LEG_UPPER*d))
+  this.basis.setFromEuler(this.e.set(a,t.yaw,Math.atan2(t.x,down),'YZX'))
+  this.q.copy(m.pelvis.quaternion).invert().multiply(this.basis)
+  hip.quaternion.slerp(this.q,w)
+  knee.rotation.x=mix(knee.rotation.x,flex,w)
+  this.q.setFromEuler(this.e.set(flex,0,0))
+  this.ankle.copy(this.basis).multiply(this.q).invert()
+  this.q.setFromEuler(this.e.set(t.pitch,t.yaw,0,'YXZ'))
+  foot.quaternion.slerp(this.ankle.multiply(this.q),w)
+ }
+}

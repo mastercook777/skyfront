@@ -81,3 +81,26 @@ it.each([true,false])('keeps equipment and fists clear of thighs and knees in th
  }
  expect(contacts).toEqual([])
 })
+
+import {GroundMotion} from './ground-motion'
+it('samples M1/M2 limb and folded wing clearance on the combat rig',()=>{
+ const rig=refine(createMech(),false),motion=new GroundMotion()
+ const hits:Record<string,number[]>={}
+ for(const speed of [0,3,8]){
+  for(let i=-24;i<40;i++){
+   motion.pose(rig,i/40*Math.PI*2,speed,1,null)
+   if(i<0)continue
+   rig.root.updateMatrixWorld(true)
+   const check=(name:string,a:T.Object3D,b:T.Object3D)=>{
+    if(overlap(a,b))(hits[speed+' '+name]??=[]).push(i)
+   }
+   check('calves',rig.knees[0],rig.knees[1])
+   for(const j of [0,1]){
+    check('wing'+j,rig.wings[j],rig.arms[j])
+    check('hand'+j,rig.hands[j],rig.legs[j])
+    check('pod'+j,rig.gun,rig.legs[j])
+   }
+  }
+ }
+ expect(hits).toEqual({})
+},15000)

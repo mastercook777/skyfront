@@ -1,0 +1,94 @@
+// Review controls belong only to game-astra.html?airframe=07&motion=m12.
+// Demo uses the normal input path, including acceleration, blockers and footfall FX.
+import type {GroundMotion} from './ground-motion'
+
+const loop=[
+ [1.2,0,.32],[.92,0,1],[.53,0,0],[.84,0,-1],
+ [.64,-1,0],[.64,1,0],[.464,0,-1],[.85,0,0]
+]
+export class MotionTrial{
+ readonly start={x:-21,z:0}
+ rate=1
+ playing=false
+ private index=0
+ private elapsed=0
+ private readonly stick={x:0,z:0}
+ refresh=()=>{}
+ reset(){
+  this.playing=false
+  this.index=this.elapsed=0
+  this.rate=1
+  this.refresh()
+ }
+ input(dt:number,manual:boolean,ground:boolean,ready:boolean){
+  if(!this.playing)return
+  if(manual||!ground){
+   this.playing=false
+   this.refresh()
+   return
+  }
+  if(!ready)return
+  // Integrate across segment boundaries to avoid drift at different refresh rates.
+  let remain=dt
+  this.stick.x=this.stick.z=0
+  while(remain>0){
+   const [duration,x,z]=loop[this.index]
+   const sample=Math.min(duration-this.elapsed,remain)
+   this.stick.x+=x*sample/dt
+   this.stick.z+=z*sample/dt
+   this.elapsed+=sample
+   remain-=sample
+   if(this.elapsed>=duration-1e-8){
+    this.index=(this.index+1)%loop.length
+    this.elapsed=0
+   }
+  }
+  return this.stick
+ }
+}
+
+export function installTrial(section:HTMLElement,game:HTMLElement,motion:GroundMotion,trial:MotionTrial){
+ const controls=document.createElement('section')
+ controls.className='labQuick'
+ controls.dataset.labPlayground=''
+ controls.innerHTML='<h3>GROUND MOTION · M1 + M2</h3><div class="motionButtons"></div>'
+ section.before(controls)
+ const row=controls.querySelector<HTMLElement>('.motionButtons')!
+ row.style.cssText='display:flex;gap:6px;flex-wrap:wrap'
+ const el=(id:string)=>document.getElementById(id)!
+ const add=(id:string,action:()=>void)=>{
+  const button=document.createElement('button')
+  button.type='button'
+  button.id=id
+  button.onclick=()=>{action();trial.refresh();el('close').click()}
+  row.append(button)
+  return button
+ }
+ const toggle=add('motionSwitch',()=>{motion.enabled=!motion.enabled})
+ const camera=add('motionCamera',()=>{
+  const angle=el('inspectAngle') as HTMLSelectElement
+  angle.value='three';angle.dispatchEvent(new Event('change'))
+  el('inspectMech').click()
+ })
+ camera.textContent='跟随 / 斜前方'
+ const demo=add('motionDemo',()=>{
+  if(trial.playing){trial.playing=false;return}
+  const rate=trial.rate
+  el('reset').click()
+  trial.playing=true
+  trial.rate=rate||1
+ })
+ const slow=add('motionSlow',()=>{trial.rate=trial.rate===.35?1:.35})
+ const pause=add('motionPause',()=>{trial.rate=trial.rate===0?1:0})
+ const kicker=document.querySelector<HTMLElement>('.practiceKicker')!
+ trial.refresh=()=>{
+  game.dataset.motion=motion.enabled?'m12':'original'
+  kicker.textContent=(trial.playing?'DEMO':'VANGUARD')+' / '+(motion.enabled?'M1+2':'BASE')+(trial.rate===0?' Ⅱ':trial.rate<1?' ×.35':'')
+  toggle.textContent=motion.enabled?'B · M1 + M2 → A 原版':'A · 原版 → B 新版'
+  toggle.setAttribute('aria-pressed',String(motion.enabled))
+  demo.textContent=trial.playing?'停止演示':'复位并自动演示'
+  slow.textContent=trial.rate===.35?'恢复原速':'慢放 ×0.35'
+  pause.textContent=trial.rate===0?'继续':'定格'
+ }
+ trial.refresh()
+}
