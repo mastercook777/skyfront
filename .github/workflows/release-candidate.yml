@@ -1,0 +1,154 @@
+name: Release candidate
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [ci/release-infrastructure]
+    paths: ['.github/workflows/release-candidate.yml']
+permissions: {}
+concurrency:
+  group: skyfront-candidate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  prepare:
+    if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && startsWith(github.event.pull_request.head.ref, 'release/') && !github.event.pull_request.draft)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      candidate: ${{ steps.identify.outputs.candidate }}
+      tree: ${{ steps.identify.outputs.tree }}
+      base: ${{ steps.identify.outputs.base }}
+      version: ${{ steps.identify.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || format('refs/pull/{0}/merge', github.event.pull_request.number) }}
+          fetch-depth: 2
+          persist-credentials: false
+      - id: identify
+        env:
+          EVENT: ${{ github.event_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          candidate=$(git rev-parse HEAD)
+          tree=$(git rev-parse 'HEAD^{tree}')
+          version=$(jq -er '.version | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))' package.json)
+          if [ "$EVENT" = pull_request_target ]; then
+            test "$(git rev-parse HEAD^1)" = "$BASE_SHA"
+            test "$(git rev-parse HEAD^2)" = "$HEAD_SHA"
+            previous=$(git show "$BASE_SHA:package.json" | jq -er .version)
+            node -e 'const [a,b]=process.argv.slice(1).map(v=>v.split(".").map(Number));const i=a.findIndex((x,i)=>x!==b[i]);if(i<0||a[i]<=b[i])throw Error("Release version must increase")' "$version" "$previous"
+          fi
+          printf 'candidate=%s\ntree=%s\nbase=%s\nversion=%s\n' "$candidate" "$tree" "$BASE_SHA" "$version" >> "$GITHUB_OUTPUT"
+          printf '### TESTING v%s\nCandidate: %s\n' "$version" "$candidate" >> "$GITHUB_STEP_SUMMARY"
+  verify:
+    needs: prepare
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [unit, runtime, comms, lock, live-entry, opening, webkit, visual]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.candidate }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - if: matrix.suite == 'unit'
+        run: npm test
+      - if: matrix.suite != 'unit'
+        run: npx playwright install --with-deps ${{ matrix.suite == 'webkit' && 'webkit' || 'chromium' }}
+      - name: Required browser and art review
+        if: matrix.suite != 'unit'
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -euo pipefail
+          case "$SUITE" in
+            runtime) npx playwright test e2e/runtime.spec.ts e2e/release-recovery.spec.ts --workers=1 ;;
+            comms) npx playwright test e2e/comms-live.spec.ts --grep 'PRODUCTION|ordinary entry|R12' --workers=1 ;;
+            lock) npx playwright test e2e/missile-lock-prewarm.spec.ts --workers=1 ;;
+            live-entry) npx playwright test e2e/live-entry.spec.ts --workers=1 ;;
+            opening) npx playwright test e2e/opening.spec.ts e2e/sortie.spec.ts e2e/dialogue.spec.ts --workers=1 ;;
+            webkit) npx playwright test --config=playwright.title-webkit.config.ts --workers=1 ;;
+            visual) node scripts/pose-review.mjs; node scripts/mobile-hud-review.mjs; node scripts/result-review.mjs; node scripts/visual-review.mjs; node scripts/warfield-review.mjs; node scripts/army-review.mjs; node scripts/lab-review.mjs ;;
+            *) exit 1 ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-review-${{ matrix.suite }}
+          path: |
+            test-results
+            visual-review
+            warfield-review
+            army-review
+            lab-review
+          if-no-files-found: ignore
+  handoff:
+    needs: [prepare, verify]
+    if: always() && github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && startsWith(github.event.pull_request.head.ref, 'release/') && !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    concurrency:
+      group: skyfront-release-merge
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      BASE_SHA: ${{ needs.prepare.outputs.base }}
+      TREE: ${{ needs.prepare.outputs.tree }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      PREPARE_RESULT: ${{ needs.prepare.result }}
+      TEST_RESULT: ${{ needs.verify.result }}
+    steps:
+      - name: Record result, merge exact tested candidate, and dispatch main deployment
+        run: |
+          set -euo pipefail
+          run="$GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID"
+          note(){ gh api "repos/$REPO/issues/$PR/comments" -f body="$1" >/dev/null; printf '%s\n' "$1" >> "$GITHUB_STEP_SUMMARY"; }
+          trap 'note "BLOCKED · release handoff failed. Head: $HEAD_SHA. Run: $run. Inspect failed step; do not assume deployed." || true' ERR
+          pr=$(gh api "repos/$REPO/pulls/$PR")
+          if [ "$(jq -r .head.sha <<< "$pr")" != "$HEAD_SHA" ]; then
+            echo "Superseded candidate; newer head owns delivery." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          if [ "$PREPARE_RESULT" != success ] || [ "$TEST_RESULT" != success ]; then
+            note "BLOCKED · candidate verification ($PREPARE_RESULT / $TEST_RESULT). Head: $HEAD_SHA. Run: $run. Fix on the same release branch; its next push triggers a fresh candidate."
+            exit 1
+          fi
+          test "$(jq -r .base.ref <<< "$pr")" = main
+          test "$(jq -r .draft <<< "$pr")" = false
+          if [ "$(jq -r .merged <<< "$pr")" = true ]; then
+            merged=$(jq -er .merge_commit_sha <<< "$pr")
+          else
+            test "$(jq -r .state <<< "$pr")" = open
+            main=$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
+            if [ "$main" != "$BASE_SHA" ]; then
+              note "BLOCKED · main advanced after candidate testing. Tested base: $BASE_SHA; current main: $main. Rebase/merge current main into this branch, bump version if needed, and retest. Run: $run."
+              exit 1
+            fi
+            result=$(gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f sha="$HEAD_SHA" -f merge_method=merge)
+            test "$(jq -r .merged <<< "$result")" = true
+            merged=$(jq -er .sha <<< "$result")
+          fi
+          test "$(gh api "repos/$REPO/git/commits/$merged" --jq .tree.sha)" = "$TREE"
+          test "$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)" = "$merged"
+          note "DEPLOYING · v$VERSION, merged $merged. Candidate checks passed: $run. Final result will be recorded by Build and deploy."
+          # Token-originated pushes do not trigger ordinary push workflows.
+          gh api -X POST "repos/$REPO/actions/workflows/ci.yml/dispatches" -f ref=main -f "inputs[expected_sha]=$merged" -f "inputs[release_pr]=$PR" -f "inputs[candidate_run]=$GITHUB_RUN_ID"
