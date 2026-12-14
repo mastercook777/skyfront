@@ -58,3 +58,15 @@ it('R2 rebuilds the flight silhouette while preserving the shared launch and noz
  let triangles=0,meshes=0;b.traverse(o=>{if(o instanceof T.Mesh){meshes++;const p=o.geometry.attributes.position;expect(p.array.every(Number.isFinite)).toBe(true);triangles+=(o.geometry.index?.count??p.count)/3;}});
  expect(meshes).toBeLessThan(120);expect(triangles).toBeLessThan(10500);
 });
+
+it('R3 has a raised structural crown, distinct calf shells and recessed magazine faces, with original launch frames',()=>{
+ const a=createAircraft(),b=createAircraft(false,'astra-r3'),ra=a.userData.flightRig as FlightRig,rb=b.userData.flightRig as FlightRig;
+ expect(b.userData.airframeStyle).toBe('astra-r3');expect(createAircraft(true,'astra-r3').userData.airframeStyle).toBe('legacy');
+ const crown=b.getObjectByName('r3-raised-dorsal-hull') as T.Mesh;
+ const pos=crown.geometry.attributes.position;let top=0;for(let i=0;i<pos.count;i++)top=Math.max(top,pos.getY(i));expect(top).toBeGreaterThan(.7);
+ expect(b.getObjectByName('r3-continuous-forebody')).toBeDefined();
+ for(let i=0;i<2;i++){expect(rb.pods[i].getObjectByName('r3-sculpted-calf-nacelle')).toBeDefined();expect(rb.missileRacks[i].getObjectByName('r3-magazine-recess')).toBeDefined();expect(rb.missileMounts[i].getWorldPosition(new T.Vector3()).distanceTo(aircraftMissileOffset(i===0?-1:1,0))).toBeLessThan(.001);}
+ for(const form of [0,.15,.5,.9,1,0]){poseAircraft(a,form,16,100);poseAircraft(b,form,16,100);for(const key of ['wings','pods','fins','tailplanes','foldedArms','missileMounts','missileRacks'] as const)for(let i=0;i<2;i++){expect(ra[key][i].position.distanceTo(rb[key][i].position)).toBeLessThan(1e-8);expect(ra[key][i].quaternion.angleTo(rb[key][i].quaternion)).toBeLessThan(1e-7);}}
+ let tris=0,meshes=0;b.traverse(o=>{if(o instanceof T.Mesh){meshes++;const pos=o.geometry.attributes.position;expect(pos.array.every(Number.isFinite)).toBe(true);tris+=(o.geometry.index?.count??pos.count)/3;}});
+ expect(meshes).toBeLessThan(120);expect(tris).toBeLessThan(11500);
+});

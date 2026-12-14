@@ -11,14 +11,15 @@ const route=new URL(location.href);
 const legacy=route.searchParams.get('model')==='legacy';
 const flightAstra=!legacy&&route.searchParams.get('airframe')==='astra';
 const flightR2=!legacy&&route.searchParams.get('airframe')==='r2';
-const gray=flightR2&&route.searchParams.get('gray')==='1';
-function reviewAircraft(){const plane=createAircraft(false,flightR2?'astra-r2':'astra');if(gray){const material=new T.MeshStandardMaterial({color:0xb9c0c7,roughness:.72,metalness:.08});plane.traverse(o=>{if(o instanceof T.Mesh){if(o.material instanceof T.MeshBasicMaterial)return;if(/markings|panel-lines|insignia|identification|access-panels|service-panels/i.test(o.name)){o.visible=false;return;}o.material=material;}});}return plane;}
+const flightR3=!legacy&&route.searchParams.get('airframe')==='r3';
+const gray=(flightR2||flightR3)&&route.searchParams.get('gray')==='1';
+function reviewAircraft(){const plane=createAircraft(false,flightR3?'astra-r3':flightR2?'astra-r2':'astra');if(gray){const material=new T.MeshStandardMaterial({color:0xb9c0c7,roughness:.72,metalness:.08});plane.traverse(o=>{if(o instanceof T.Mesh){if(o.material instanceof T.MeshBasicMaterial)return;if(/markings|panel-lines|insignia|identification|access-panels|service-panels/i.test(o.name)){o.visible=false;return;}o.material=material;}});}return plane;}
 // Prevent the review URL from becoming a Hub launch; a full test match can still be started in the Lab.
 for(const key of ['deploy','prepare','army','rival','sim','course'])route.searchParams.delete(key);
-mountBattle(new SceneScope(),route,legacy?undefined:{create:()=>refine(createMech(),false),pose:poseStudy,aircraft:flightAstra||flightR2?reviewAircraft:undefined});
+mountBattle(new SceneScope(),route,legacy?undefined:{create:()=>refine(createMech(),false),pose:poseStudy,aircraft:flightAstra||flightR2||flightR3?reviewAircraft:undefined});
 const game=document.querySelector<HTMLElement>('#game')!;
 game.dataset.vanguardModel=legacy?'legacy':'astra-06.1';
-game.dataset.airframe=flightR2?'r2':flightAstra?'astra':'legacy';
+game.dataset.airframe=flightR3?'r3':flightR2?'r2':flightAstra?'astra':'legacy';
 const title=document.querySelector<HTMLElement>('#panelTitle')!;
 title.textContent=legacy?'Vanguard Lab · Legacy':'Vanguard Lab · Astra 06.1';
 const panel=document.querySelector<HTMLElement>('#panel')!;
@@ -33,4 +34,5 @@ switcher.onclick=()=>{const next=new URL(location.href);if(legacy)next.searchPar
 section.append(h,switcher);
 if(!legacy){const flight=document.createElement('button');flight.type='button';flight.id='airframeSwitch';flight.textContent=flightAstra?'Flight: ASTRA R1 · switch to legacy (reset)':'Flight: LEGACY · switch to ASTRA R1 (reset)';flight.onclick=()=>{const next=new URL(location.href);if(flightAstra)next.searchParams.delete('airframe');else next.searchParams.set('airframe','astra');location.assign(next.href);};section.append(flight);}
 if(!legacy){const r2=document.createElement('button');r2.type='button';r2.id='airframeR2Switch';r2.textContent=flightR2?'Flight: ASTRA R2 · switch to legacy (reset)':'Flight: switch to ASTRA R2 (reset)';r2.onclick=()=>{const next=new URL(location.href);next.searchParams.delete('gray');if(flightR2)next.searchParams.delete('airframe');else next.searchParams.set('airframe','r2');location.assign(next.href);};section.append(r2);if(flightR2){const g=document.createElement('button');g.type='button';g.textContent=gray?'R2: painted skin (reset)':'R2: gray model (reset)';g.onclick=()=>{const next=new URL(location.href);if(gray)next.searchParams.delete('gray');else next.searchParams.set('gray','1');location.assign(next.href);};section.append(g);}}
+if(!legacy){const b=document.createElement('button');b.type='button';b.id='airframeR3Switch';b.textContent=flightR3?'Flight: ASTRA R3 · switch to legacy (reset)':'Flight: switch to ASTRA R3 (reset)';b.onclick=()=>{const next=new URL(location.href);next.searchParams.delete('gray');if(flightR3)next.searchParams.delete('airframe');else next.searchParams.set('airframe','r3');location.assign(next.href);};section.append(b);if(flightR3){const g=document.createElement('button');g.type='button';g.textContent=gray?'R3: painted skin (reset)':'R3: gray model (reset)';g.onclick=()=>{const next=new URL(location.href);if(gray)next.searchParams.delete('gray');else next.searchParams.set('gray','1');location.assign(next.href);};section.append(g);}}
 panel.querySelector('.panelHead')?.insertAdjacentElement('afterend',section);

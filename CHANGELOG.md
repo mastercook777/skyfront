@@ -1,3 +1,6 @@
+## v0.5.197 — Vanguard flight R3 structural study
+- New procedural airframe with raised faceted dorsal crown, continuous forebody, blended wing-root shoulders, recessed armored magazine faces and shaped calf nacelles. Restores blue/white structural color regions and restrained gold hardware accents. Opt-in `game-astra.html?airframe=r3` or `&gray=1`; R2/R1/legacy unchanged. Preserve equipment anchors and production default.
+
 ## v0.5.196 — Vanguard Astra Flight R2
 - Opt-in `game-astra.html?airframe=r2`: sortie-art-inspired geometry, sculpted calf-like engine armor, larger nozzle diameter, swept wing and taller twin fins, lower-profile integrated nose/canopy and reshaped missile fairings. White-led dorsal livery with narrow blue spine and gold lines replaces the oversized blue field. R1 and legacy retained; optional gray study. No gameplay, human model source or production route changes.
 

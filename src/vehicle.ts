@@ -80,8 +80,9 @@ export function buildEngineNozzle(parent:T.Group,z:number,enemy=false,dormant=fa
  return group;
 }
 export type FlightRig={wings:T.Group[];fins:T.Group[];plumes:T.Mesh[];nose:T.Group;pods:T.Group[];foldedArms:T.Group[];fuselage:T.Group;canopy:T.Group;tailplanes:T.Group[];missileRacks:T.Group[];missileMounts:T.Group[];inspectionRadius:number};
-export function createAircraft(enemy=false,style:'legacy'|'astra'|'astra-r2'='legacy'){
+export function createAircraft(enemy=false,style:'legacy'|'astra'|'astra-r2'|'astra-r3'='legacy'){
  // Candidate airframe changes only the authored skin; all approved folding and hardpoint frames remain shared.
+ if(!enemy&&style==='astra-r3')return createFlightR3();
  const astra=!enemy&&style==='astra',r2=!enemy&&style==='astra-r2';
  const amberGlass=new T.MeshPhysicalMaterial({color:0x283d50,metalness:.10,roughness:.17,clearcoat:.95,clearcoatRoughness:.11,transparent:true,opacity:.83,depthWrite:false});
  const goldFlight=0xe9a13b;
@@ -167,6 +168,105 @@ export function createAircraft(enemy=false,style:'legacy'|'astra'|'astra-r2'='le
  g.userData.flightRig={wings,fins,plumes,nose,pods,foldedArms,fuselage,canopy,tailplanes,missileRacks,missileMounts,inspectionRadius} satisfies FlightRig;
  return g;
 }
+
+// R3 is a new authored shell, not a repaint of the flat-top eight-sided hull.
+// Independent roof, shoulder, chine and belly controls at each longitudinal station.
+// [z, half width, keel, chine height, shoulder height, crown, crown half-width ratio]
+type R3Station=readonly [number,number,number,number,number,number,number];
+function r3Ring([z,w,b,c,s,t,k]:R3Station){
+ return [[-.43*w,b,z],[.43*w,b,z],[.86*w,b+(c-b)*.52,z],[w,c,z],[.76*w,s,z],[k*w,t,z],[-k*w,t,z],[-.76*w,s,z],[-w,c,z],[-.86*w,b+(c-b)*.52,z]];
+}
+function r3Shell(g:T.Group,name:string,rows:readonly R3Station[],materials:T.Material[],paint:(i:number,j:number)=>number,cap=true){
+ const rings=rows.map(r3Ring),geo=solid(rings,false,cap),n=rings[0].length,ids=materials.map(()=>[] as number[]);
+ for(let i=0;i<rings.length-1;i++)for(let j=0;j<n;j++){const start=(i*n+j)*6;for(let k=0;k<6;k++)ids[paint(i,j)].push(start+k);}
+ for(let k=(rings.length-1)*n*6;k<geo.attributes.position.count;k++)ids[0].push(k);
+ geo.setIndex(ids.flat());let offset=0;ids.forEach((a,i)=>{if(a.length)geo.addGroup(offset,a.length,i);offset+=a.length;});
+ const mesh=part(g,geo,materials);mesh.name=name;return mesh;
+}
+const r3Blue=mat(0x254e89,.27,.50),r3White=mat(0xe1e5e7,.20,.53),r3Dark=mat(0x26384d,.35,.53);
+const r3Glass=new T.MeshPhysicalMaterial({color:0x18344f,metalness:.12,roughness:.16,clearcoat:.95,clearcoatRoughness:.12,transparent:true,opacity:.88,depthWrite:false});
+const r3Gold=0xe9b35a;
+function r3Magazine(rack:T.Group){
+ const saddle=pivot(rack,'pack-mounting-saddle');
+ r3Shell(saddle,'blended-magazine-saddle',[[-1.38,.24,-.28,-.10,.015,.045,.50],[-.90,.43,-.27,-.08,.025,.09,.60],[.50,.43,-.28,-.08,.02,.07,.60],[.96,.31,-.24,-.07,.02,.04,.55]],[r3White,r3Dark],(_,j)=>j<3||j>7?1:0);
+ const casing=r3Shell(rack,'r3-magazine-armored-housing',[[-1.34,.22,-.08,.02,.11,.16,.55],[-.96,.33,-.11,.06,.23,.30,.62],[-.56,.405,-.12,.10,.30,.39,.68],[.31,.40,-.12,.10,.30,.39,.68],[.67,.36,-.13,.08,.24,.30,.62],[.94,.29,-.13,.055,.15,.20,.58]],[r3Blue,r3Dark,r3White],(i,j)=>j===0||j===1||j===9?1:i===0&&j===5?2:0,false);
+ // Actual recessed mechanical grille on the slanted front face; gold is local hardware, not decoration.
+ const mouth:R3Station=[.94,.29,-.13,.055,.15,.20,.58],inner:R3Station=[.96,.205,-.065,.035,.105,.13,.57],floor:R3Station=[.79,.20,-.063,.034,.10,.128,.57];
+ part(rack,solid([r3Ring(mouth),r3Ring(inner),r3Ring(floor)],false,false),gun);
+ const back=part(rack,solid([r3Ring([.77,.20,-.063,.034,.10,.128,.57]),r3Ring(floor)]),recess);back.name='r3-magazine-recess';
+ for(const y of [-.025,.03,.085])box(rack,.27,.022,.026,trim,0,y,.912);
+ surfaceDetails(casing,[stroke([[-.22,.44],[-.24,.59],[-.18,.75]],.023,0x182b42),stroke([[.22,.44],[.24,.59],[.18,.75]],.023,0x182b42),stroke([[-.18,-.66],[-.05,-.66]],.045,r3Gold),stroke([[.05,-.66],[.18,-.66]],.045,r3Gold)],1,'pack-service-panels');
+ const hatch=pivot(rack,'armored-magazine-hatch',0,.392,-.02);
+ r3Shell(hatch,'hatch-gasket',[[-.47,.19,-.035,-.012,.015,.024,.68],[-.32,.257,-.035,-.009,.020,.030,.70],[.33,.247,-.035,-.009,.02,.030,.70],[.53,.165,-.07,-.04,-.02,-.01,.68]],[dark],()=>0);
+ const lid=r3Shell(hatch,'red-armored-lid',[[-.44,.17,.011,.023,.036,.044,.65],[-.30,.22,.015,.032,.051,.063,.70],[.30,.218,.015,.032,.051,.063,.70],[.49,.143,-.039,-.025,-.010,.006,.65]],[red],()=>0);
+ surfaceDetails(lid,[stroke([[-.09,-.16],[-.09,.13]],.045,whiteMark),stroke([[.055,-.16],[.055,.13]],.045,whiteMark),stroke([[-.08,-.28],[.08,-.28]],.035,r3Gold)],1,'hatch-identification');
+ for(const x of [-.26,.26])box(rack,.10,.057,.18,gun,x,.345,-.46);
+ return pivot(rack,'enclosed-launch-port',0,.46,.34);
+}
+function createFlightR3(){
+ const g=new T.Group(),wings:T.Group[]=[],fins:T.Group[]=[],plumes:T.Mesh[]=[],pods:T.Group[]=[],foldedArms:T.Group[]=[],tailplanes:T.Group[]=[],missileRacks:T.Group[]=[],missileMounts:T.Group[]=[];
+ g.name='vanguard-airframe';g.userData.airframeStyle='astra-r3';
+ const fuselage=pivot(g,'central-fuselage');
+ const hull=r3Shell(fuselage,'r3-raised-dorsal-hull',[
+ [-3.02,.40,-.32,-.03,.21,.30,.45],[-2.56,.62,-.43,-.01,.30,.43,.51],[-1.89,.91,-.47,.035,.39,.60,.56],[-1.17,1.08,-.49,.045,.46,.72,.56],[-.40,1.02,-.46,.05,.44,.70,.54],[.30,.79,-.39,.08,.36,.59,.48],[.86,.59,-.32,.10,.32,.49,.42],[1.40,.47,-.27,.07,.30,.42,.40]
+ ],[r3White,r3Blue,r3Dark],(i,j)=>j===0||j===1||j===9?2:j===5&&i>=1&&i<=5?1:0);
+ // The blue crown is an actual elevated armored roof; white shoulder slopes fall away from it.
+ surfaceDetails(hull,[stroke([[-.17,-1.48],[.17,-1.48]],.018,0x1b385e),stroke([[-.18,-.84],[-.18,-.52]],.082,whiteMark),stroke([[.08,-.84],[.08,-.52]],.082,whiteMark),stroke([[-.43,-1.87],[-.55,-1.58],[-.60,-1.26]],.022),stroke([[.43,-1.87],[.55,-1.58],[.60,-1.26]],.022),stroke([[-.49,.13],[-.36,.32]],.036,r3Gold),stroke([[.49,.13],[.36,.32]],.036,r3Gold)],1,'dorsal-panel-lines-and-insignia');
+ const nose=pivot(g,'nose-and-cockpit',0,0,1.16);
+ const forebody=r3Shell(nose,'r3-continuous-forebody',[
+ [-.65,.57,-.32,.095,.32,.45,.40],[-.15,.55,-.32,.10,.31,.44,.44],[.35,.49,-.30,.08,.27,.41,.46],[.85,.39,-.24,.055,.22,.33,.48],[1.32,.29,-.18,.034,.16,.25,.49],[1.73,.21,-.12,.015,.11,.18,.48],[2.10,.13,-.07,.0,.065,.106,.46],[2.43,.057,-.035,-.005,.026,.047,.45],[2.58,.020,-.012,0,.008,.014,.45]
+ ],[r3White,r3Blue,r3Dark],(i,j)=>j===0||j===1||j===9?2:(j===2||j===8)&&i<4?1:0);
+ surfaceDetails(forebody,[stroke([[-.31,.40],[-.26,.72],[-.20,1.04]],.038,r3Gold),stroke([[.31,.40],[.26,.72],[.20,1.04]],.038,r3Gold),stroke([[-.14,1.86],[.14,1.86]],.017)],1,'nose-access-panels');
+ const canopy=pivot(nose,'canopy'),cockpit=pivot(canopy,'cockpit-interior');
+ r3Shell(cockpit,'cockpit-tub',[[-.48,.20,.39,.41,.43,.46,.50],[-.14,.275,.40,.43,.48,.53,.50],[.45,.26,.35,.39,.44,.49,.50],[.98,.18,.28,.32,.35,.40,.50],[1.55,.07,.20,.21,.23,.25,.50]],[recess],()=>0);
+ box(cockpit,.18,.12,.22,gun,0,.51,.03);
+ const glazing=r3Shell(canopy,'smoked-canopy-glass',[[-.56,.20,.405,.43,.47,.48,.60],[-.32,.32,.415,.45,.60,.69,.48],[.08,.345,.40,.46,.68,.77,.47],[.49,.30,.36,.42,.61,.70,.47],[.91,.23,.29,.34,.46,.54,.47],[1.28,.15,.24,.27,.33,.39,.48],[1.60,.065,.19,.215,.24,.27,.48]],[r3Glass],()=>0);
+ // Single material for physical transparency and no fake fixed highlight.
+ glazing.material=r3Glass;glazing.castShadow=false;glazing.receiveShadow=false;
+ surfaceDetails(glazing,[stroke([[-.20,.12],[.20,.12]],.024,0x243744),stroke([[-.14,.95],[.14,.95]],.021,0x243744)],1,'canopy-frame');
+ // Broad shoulder root grows out of the sloped fuselage and under the magazine.
+ for(const s of [-1,1]){
+  const shoulder=pivot(fuselage,s<0?'port-shoulder':'starboard-shoulder',s*.46,.025,-.05);
+  const blend=airfoil(shoulder,s,[[0,1.47,-2.30,.23,.58],[.35,1.22,-2.33,.21,.53],[.73,.80,-2.28,.13,.43],[1.07,.18,-2.12,.065,.27],[1.22,-.30,-1.98,.03,.15]],r3White,r3Dark,(i,j)=>j<3);
+  surfaceDetails(blend,[stroke([[s*.36,.71],[s*.68,.42],[s*.91,.04]],.026,r3Gold)],1,'r3-shoulder-markings');
+  const wing=pivot(g,s<0?'port-main-wing':'starboard-main-wing',s*.91,.015,-.08);wings.push(wing);
+  const wingSkin=airfoil(wing,s,[[0,.81,-1.50,.11,.32],[.51,.56,-1.68,.075,.27],[1.18,.02,-1.84,.02,.19],[1.80,-.60,-2.01,-.025,.11],[2.27,-1.08,-2.05,-.05,.052]],r3White,r3Blue,(i,j)=>j<=2||j===4||j===5);
+  const w=(points:readonly (readonly [number,number])[])=>points.map(([x,z])=>[s*x,z] as const);
+  surfaceDetails(wingSkin,[stroke(w([[.83,-.38],[1.14,-.60],[1.35,-.62],[1.67,-.95],[1.75,-1.36]]),.021),stroke(w([[1.15,-1.0],[1.56,-1.28]]),.13,0xc9323d),stroke(w([[1.37,-.98],[1.84,-1.34]]),.10,0xc9323d),stroke(w([[.85,-1.42],[1.13,-1.55]]),.044,r3Gold)],1,'wing-panel-lines-and-stripes');
+  airfoil(wing,s,[[.53,-1.66,-1.83,.075,.075],[1.18,-1.82,-2.02,.02,.06],[1.8,-1.99,-2.17,-.025,.043],[2.27,-2.03,-2.19,-.05,.026]],r3Blue);
+  airfoil(wing,s,[[2.27,-1.08,-2.05,-.05,.052],[2.45,-1.29,-2.02,-.063,.027]],red);
+  box(wing,.09,.045,.16,glow,s*2.37,-.046,-1.62);
+  const pod=pivot(g,s<0?'port-engine-nacelle':'starboard-engine-nacelle',s*1.03,-.09,-.94);pods.push(pod);
+  // Continuous calf shell, not a cylinder with side boxes glued on. Wider hip-like
+  // shoulders sweep down to a narrow armored ankle at the open exhaust.
+  const nacelle=r3Shell(pod,'r3-sculpted-calf-nacelle',[
+   [-1.95,.46,-.39,-.03,.30,.43,.50],[-1.66,.58,-.50,-.03,.43,.61,.54],[-1.23,.60,-.52,.015,.46,.66,.55],[-.72,.55,-.47,.035,.41,.59,.54],[-.18,.49,-.42,.035,.36,.49,.53],[.43,.46,-.36,.02,.28,.40,.52],[.80,.44,-.30,.0,.23,.39,.50]
+  ],[r3White,r3Blue,r3Dark],(i,j)=>j===0||j===1||j===9?2:j===2||j===8||j===5&&i<2?1:0);
+  surfaceDetails(nacelle,[stroke([[-.27,-1.58],[-.29,-1.31],[-.23,-1.03]],.032),stroke([[.27,-1.58],[.29,-1.31],[.23,-1.03]],.032),stroke([[-.17,-.78],[.17,-.78]],.042,r3Gold)],1,'engine-access-panels');
+  // Lower outer shin armor has a long chamfer and breaks away at the nozzle.
+  const shin=pivot(pod,'r3-calf-side-armor',s*.37,-.15,.0);
+  r3Shell(shin,'r3-calf-panel',[[-1.88,.17,-.21,-.06,.10,.14,.53],[-1.55,.25,-.27,-.03,.17,.25,.58],[-1.05,.25,-.28,-.03,.18,.26,.57],[-.55,.18,-.21,-.035,.11,.16,.55],[-.26,.08,-.11,-.03,.035,.06,.50]],[r3White,r3Blue],(i,j)=>j<3||j>7?1:0);
+  intake(pod);const nozzle=buildEngineNozzle(pod,-1.95);nozzle.scale.set(1.12,1.12,1);
+  const flame=part(pod,plumeGeo,exhaust,0,0,-2.875);flame.rotation.x=-Math.PI/2;flame.castShadow=false;flame.receiveShadow=false;plumes.push(flame);
+  const fin=pivot(g,s<0?'port-tail-fin':'starboard-tail-fin',s*1.18,.30,-1.98);fins.push(fin);
+  const fs=pivot(fin,'vertical-stabilizer');fs.rotation.z=Math.PI/2;
+  airfoil(fs,1,[[0,.83,-.91,0,.19],[.50,.40,-1.02,0,.14],[.92,-.04,-1.10,0,.095],[1.12,-.27,-1.14,0,.067]],r3White,r3Blue,(i,j)=>j===0||j===1||j===6||j===7);
+  airfoil(fs,1,[[1.12,-.27,-1.14,0,.067],[1.29,-.48,-1.15,0,.038]],red);
+  const tail=pivot(g,s<0?'port-tailplane':'starboard-tailplane',s*1.10,-.03,-2.18);tailplanes.push(tail);
+  airfoil(tail,s,[[.10,.49,-.66,0,.16],[.68,-.03,-.91,0,.10],[1.20,-.57,-1.02,0,.04]],r3White,r3Blue,(i,j)=>j<=2);
+  const rack=pivot(g,s<0?'port-missile-magazine':'starboard-missile-magazine',s*1.17,.28,-.25);missileRacks.push(rack);missileMounts.push(r3Magazine(rack));
+  const arm=pivot(g,s<0?'port-folded-arm':'starboard-folded-arm',s*.51,-.35,.03);foldedArms.push(arm);
+  loft(arm,[[-1.40,.19,-.20,.11],[-1.10,.25,-.28,.10],[-.26,.25,-.28,.12],[.10,.20,-.19,.11]],ivory,blue,(i,j)=>i===1&&j===0);
+  const hinge=part(arm,new T.CylinderGeometry(.18,.18,.34,10),gun,0,-.055,.12);hinge.rotation.z=Math.PI/2;
+  const hardpoint=pivot(g,s<0?'port-hardpoint':'starboard-hardpoint',s*.50,-.23,.96);
+  loft(hardpoint,[[-.16,.13,-.10,.10],[.52,.13,-.11,.11],[.70,.09,-.08,.08]],dark);
+  const barrel=part(hardpoint,new T.CylinderGeometry(.055,.075,.62,8),gun,0,-.02,.43);barrel.rotation.x=Math.PI/2;
+ }
+ const bounds=new T.Box3();g.updateMatrixWorld(true);g.traverse(o=>{if(o instanceof T.Mesh&&!plumes.includes(o)){o.geometry.computeBoundingBox();bounds.union(o.geometry.boundingBox!.clone().applyMatrix4(o.matrixWorld));}});
+ g.userData.flightRig={wings,fins,plumes,nose,pods,foldedArms,fuselage,canopy,tailplanes,missileRacks,missileMounts,inspectionRadius:Math.max(bounds.min.length(),bounds.max.length())} satisfies FlightRig;
+ return g;
+}
+
 export function poseAircraft(g:T.Group,form:number,speed:number,now:number,engine=false){
  const r=g.userData.flightRig as FlightRig|undefined;if(!r)return;
  const fold=T.MathUtils.smoothstep(form,0,.65);
