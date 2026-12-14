@@ -3,6 +3,7 @@ import * as T from 'three';
 import {createAircraft,poseAircraft,aircraftInspectionHalf,aircraftMissileOffset,type FlightRig} from './vehicle';
 import {refitFlightR4} from './astra/flight';
 import {refitFlightR5} from './astra/flight-r5';
+import {refitFlightR6} from './astra/flight-r6';
 describe('Vanguard interceptor airframe',()=>{
  it('keeps bilateral functional pivots, two enclosed shoulder magazines and finite economical geometry',()=>{for(const enemy of [false,true]){const g=createAircraft(enemy),r=g.userData.flightRig as FlightRig;poseAircraft(g,0,0,0);expect(r.nose.children).toContain(r.canopy);for(const pair of [r.wings,r.pods,r.fins,r.foldedArms,r.tailplanes,r.missileRacks]){expect(pair).toHaveLength(2);expect(pair[0].position.x).toBeCloseTo(-pair[1].position.x);}expect(r.missileMounts).toHaveLength(2);for(const rack of r.missileRacks){expect(r.missileMounts.filter(m=>m.parent===rack)).toHaveLength(1);expect(rack.getObjectByName('armored-magazine-hatch')).toBeDefined();expect(rack.getObjectByName('missile-store-0')).toBeUndefined();}let meshes=0,triangles=0;g.traverse(o=>{if(o instanceof T.Mesh){meshes++;if(Array.isArray(o.material))expect(o.geometry.groups.length).toBeLessThanOrEqual(2);const p=o.geometry.attributes.position;expect(p.array.every((v:number)=>Number.isFinite(v))).toBe(true);triangles+=(o.geometry.index?.count??p.count)/3;}});expect(meshes).toBeLessThan(105);expect(triangles).toBeLessThan(8500);const hull=new T.Box3();g.updateMatrixWorld(true);g.traverse(o=>{if(o instanceof T.Mesh&&!r.plumes.includes(o)){o.geometry.computeBoundingBox();hull.union(o.geometry.boundingBox!.clone().applyMatrix4(o.matrixWorld));}});const size=hull.getSize(new T.Vector3());expect(size.z).toBeGreaterThan(size.x);expect(aircraftInspectionHalf(g,1)).toBeGreaterThan(Math.max(size.x,size.z)/2);expect(aircraftInspectionHalf(g,.6)).toBeGreaterThan(aircraftInspectionHalf(g,1));}});
  it('matches visual launch offset to the center magazine and rotates with heading',()=>{const g=createAircraft(),r=g.userData.flightRig as FlightRig;for(const side of [-1,1]){const mount=r.missileMounts[side===-1?0:1],o=aircraftMissileOffset(side,0);expect(o.distanceTo(mount.getWorldPosition(new T.Vector3()))).toBeLessThan(.001);expect(aircraftMissileOffset(side,Math.PI/2).distanceTo(o.clone().applyAxisAngle(new T.Vector3(0,1,0),Math.PI/2))).toBeLessThan(.001);}});
@@ -107,4 +108,15 @@ it('R5 preserves exact legacy nose, wings, tail and canopy geometry and all flig
  expect(r.inspectionRadius).toBeCloseTo(old.inspectionRadius,1);
  for(const pair of [r.pods,r.missileRacks])for(const g of pair){let batches=0;g.traverse(o=>{if(o instanceof T.Mesh&&o.name.startsWith('astra-')){batches++;expect(o.geometry.attributes.position.array.every(Number.isFinite)).toBe(true);}});expect(batches).toBeGreaterThan(0);}
  let triangles=0;b.traverse(o=>{if(o instanceof T.Mesh)triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;});expect(triangles).toBeLessThan(14000);
+});
+
+it.each(['hull','engine','magazine','combined'] as const)('R6 %s retains the accepted planform and launch axes',study=>{
+ const a=createAircraft(),b=createAircraft(),r=b.userData.flightRig as FlightRig,old=a.userData.flightRig as FlightRig;
+ const parts=[r.nose,...r.wings,...r.fins,...r.tailplanes];
+ const geometry=parts.map(g=>{const out:T.BufferGeometry[]=[];g.traverse(o=>{if(o instanceof T.Mesh)out.push(o.geometry);});return out;});
+ refitFlightR6(b,study);expect(b.userData.r6Study).toBe(study);
+ for(let i=0;i<parts.length;i++){const out:T.BufferGeometry[]=[];parts[i].traverse(o=>{if(o instanceof T.Mesh)out.push(o.geometry);});expect(out).toEqual(geometry[i]);}
+ for(const f of [0,.2,.5,.9,1,0]){poseAircraft(a,f,12,100);poseAircraft(b,f,12,100);for(const key of ['wings','pods','fins','tailplanes','foldedArms','missileMounts','missileRacks'] as const)for(let i=0;i<2;i++){expect(old[key][i].position.distanceTo(r[key][i].position)).toBeLessThan(1e-8);expect(old[key][i].quaternion.angleTo(r[key][i].quaternion)).toBeLessThan(1e-7);}}
+ let tris=0;b.traverse(o=>{if(o instanceof T.Mesh){const pos=o.geometry.attributes.position;expect(pos.array.every(Number.isFinite)).toBe(true);tris+=(o.geometry.index?.count??pos.count)/3;}});expect(tris).toBeLessThan(14000);
+ expect(r.inspectionRadius).toBeCloseTo(old.inspectionRadius,1);
 });

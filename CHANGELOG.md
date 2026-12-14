@@ -1,3 +1,6 @@
+## v0.5.202 — Vanguard R6 structural studies
+- Isolated R6 variants for deeper fuselage, calf nacelle armor and recessed magazine integration; original nose, canopy, wings and tails retained. Opt-in combined and individual studies in Astra Playground. No production promotion or balance changes.
+
 ## v0.5.201 — Tactical AI 2.0
 - Shared ground command: surplus/stranded units can reinforce other lanes, with 12s commitment, arrival accounting and protection for capture infantry, active fights and airlifts. Main outposts before ordinary recovery capture; intentional recovery drops preserved. Repair vehicles follow real escorts, match pace, wait or evade and retain rear depth during siege. Match export adds mirrored AI diagnostics. No economy or combat-stat changes.
 
