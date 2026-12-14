@@ -15,7 +15,7 @@ const live=(u:Unit)=>u.hp>0&&u.fall===0&&!u.carried&&u.card.id!=='helicopter';
 const armor=(u:Unit)=>u.card.id==='tank'||u.card.id==='heavyTank';
 const core=(u:Unit)=>armor(u)||u.card.id==='infantry';
 const fighting=(u:Unit)=>live(u)&&u.card.id!=='repair';
-const owner=(side:Side):Owner=>side===1?'blue':'orange';
+const owner=(side:Side):Exclude<Owner,'neutral'>=>side===1?'blue':'orange';
 const threatened=(p:Post,side:Side)=>side===1?p.threatened:p.orangeThreatened;
 const nearLane=(u:Unit,z:number)=>Math.abs(u.root.position.z-z)<11;
 const point=(u:Unit)=>u.root.position;
