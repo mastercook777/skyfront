@@ -1,7 +1,9 @@
 name: CNB runtime mirror
 on:
-  push:
-    branches: [main]
+  workflow_call:
+    secrets:
+      CNB_TOKEN:
+        required: true
   workflow_dispatch:
 permissions:
   contents: read
