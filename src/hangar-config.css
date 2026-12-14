@@ -84,3 +84,6 @@
 #hub-course-intel strong{font-size:clamp(12px,2.5cqh,22px);font-style:italic}#hub-course-intel p{font-size:clamp(9px,1.7cqh,14px);margin:0;color:#c4dce7}
 #hub-course-status{align-self:center}#hub-course .hub-deck-footer{min-height:34px}
 @container(max-height:330px){#hub-course{top:11.5%;grid-template-rows:auto auto minmax(54px,1fr) minmax(45px,.65fr) auto;gap:3px}.hub-course-card{padding:3px!important}.hub-course-card b{font-size:8px}}
+
+/* Course diagrams are original tactical schematics, not reused weapon icons. */
+#hub-course .hub-course-card{position:relative;gap:2px;overflow:hidden}.hub-course-art svg{width:100%;height:100%;max-height:100%;object-fit:contain}.hub-course-card .course-check{position:absolute;top:3px;right:4px;display:grid;place-items:center;width:clamp(13px,2.9cqh,22px);height:clamp(13px,2.9cqh,22px);border:1px solid #94d5ad;color:#c3f5d6;background:#193c37;border-radius:50%;font-size:clamp(10px,2cqh,16px);line-height:1}.hub-course-card[data-complete=true] small{color:#a4d7b9}

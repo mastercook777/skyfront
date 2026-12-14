@@ -1,3 +1,6 @@
+## v0.5.188 — Simulator P4 / course objectives and visual hierarchy
+- ENTER SIM shares gold SORTIE skin; separate blue course configuration. Original tactical vector diagrams and local completion check marks for four optional programs. Ordered actual-action goals, gate and landing markers, load/drop/capture direction and feedback, no unlocks or forced exits. Free practice stays unscored.
+
 ## v0.5.187 — Simulator P3 / course configuration
 - Separate Courses configuration in Simulator Hub, matching Loadout interaction; free training is default. Flight gates, ground target line, mixed air/ground weapons range and real stock/load/drop/capture drill. In-SIM course switch rebuilds shared VR arena with unchanged Ready Room source. No scoring or locks.
 

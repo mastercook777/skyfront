@@ -3,7 +3,7 @@ import {CHANNELS,HQ_X,LANES,LIMIT_X,LIMIT_Z} from './map';
 import {HQ_HULL,POST_HULLS,type Outline} from './facility-layout';
 import {defenseWalls,repairStructures} from './warfield-layout';
 import {citySites,structureHeight} from './city-layout';
-import {flightGates,airliftPad,airliftDrop,courseTargets,type CourseId} from './simulator-courses';
+import {flightGates,flightLanding,airliftPad,airliftDrop,courseTargets,type CourseId} from './simulator-courses';
 
 export const SIM_BUILD_SECONDS=2.25;
 const ease=(a:number,b:number,t:number)=>{const u=T.MathUtils.clamp((t-a)/(b-a),0,1);return u*u*(3-2*u);};
@@ -67,6 +67,9 @@ export class SimulatorArena{
  private readonly arrival:T.Group;
  private readonly courseArt=new T.Group();
  private gates:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>[]=[];
+ private landing:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>|null=null;
+ private airliftRings:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>[]=[];
+ private guide:T.LineSegments|null=null;
  private readonly body:T.MeshStandardMaterial;
  private readonly edge:T.LineBasicMaterial;
  private readonly originalBackground:T.Scene['background'];
@@ -111,13 +114,16 @@ export class SimulatorArena{
   this.arrival.add(lines('vr-materialization-ring',pts,0xc5f2ff,.88));this.arrival.visible=false;r.add(this.arrival,this.courseArt);
  }
  setCourse(id:CourseId){
-  for(const o of [...this.courseArt.children]){this.courseArt.remove(o);o.traverse(n=>{if(n instanceof T.Mesh||n instanceof T.LineSegments){n.geometry.dispose();for(const m of Array.isArray(n.material)?n.material:[n.material]){if('map' in m&&m.map instanceof T.Texture)m.map.dispose();m.dispose();}}});}this.gates=[];
+  for(const o of [...this.courseArt.children]){this.courseArt.remove(o);o.traverse(n=>{if(n instanceof T.Mesh||n instanceof T.LineSegments){n.geometry.dispose();for(const m of Array.isArray(n.material)?n.material:[n.material]){if('map' in m&&m.map instanceof T.Texture)m.map.dispose();m.dispose();}}});}this.gates=[];this.landing=null;this.airliftRings=[];this.guide=null;
   const ring=(x:number,z:number,radius:number,color:number,vertical=false)=>{const m=new T.Mesh(new T.RingGeometry(radius-.10,radius,64),new T.MeshBasicMaterial({color,side:T.DoubleSide,transparent:true,opacity:.85,depthWrite:false,toneMapped:false}));m.position.set(x,vertical?5:.048,z);m.rotation.set(vertical?0:-Math.PI/2,vertical?Math.PI/2:0,0);this.courseArt.add(m);return m;};
-  if(id==='flight'){flightGates.forEach(p=>this.gates.push(ring(p.x,p.z,3.1,0x8ad5ec,true)));this.setGate(0);for(const [i,p] of flightGates.entries())this.courseArt.add(stamp('GATE '+(i+1),7,1.75,p.x,p.z+3.8));}
-  else if(id==='airlift'){ring(airliftPad.x,airliftPad.z,4.4,0x9be1ff);ring(airliftDrop.x,airliftDrop.z,2.8,0xb8e9cf);ring(0,0,5.7,0x8bd3ee);this.courseArt.add(stamp('LOAD',6,1.5,airliftPad.x,5),stamp('DROP / B',9,2.25,airliftDrop.x,6));}
+  if(id==='flight'){let prev={x:-41,z:0};flightGates.forEach(p=>{const g=ring(p.x,p.z,3.1,0x8ad5ec,true);g.rotation.y=Math.atan2(p.x-prev.x,p.z-prev.z);this.gates.push(g);prev=p;});this.landing=ring(flightLanding.x,flightLanding.z,3,0x8ad5ec);this.setGate(0);for(const [i,p] of flightGates.entries())this.courseArt.add(stamp('GATE '+(i+1),7,1.75,p.x,p.z+3.8));this.courseArt.add(stamp('LAND / TAKEOFF',11,2.75,flightLanding.x,flightLanding.z+5));}
+  else if(id==='airlift'){this.airliftRings=[ring(airliftPad.x,airliftPad.z,6.9,0x9be1ff),ring(airliftDrop.x,airliftDrop.z,2.8,0xb8e9cf),ring(0,0,5.7,0x8bd3ee)];this.courseArt.add(stamp('01 / LOAD',9,2.25,airliftPad.x,8),stamp('02 / DROP',9,2.25,airliftDrop.x,6),stamp('B / CAPTURE',10,2.5,0,-7));this.setAirliftStage(0,0);}
   else if(id!=='free'){for(const p of courseTargets(id))ring(p.x,p.z,2.25,0xd6a58a);}
+  if(id==='flight'||id==='airlift'){const g=lines('vr-course-navigation',[0,.06,0,1,.06,0,0,.06,0,1,.06,0,0,.06,0,1,.06,0],0xc5edff,.86);g.frustumCulled=false;g.visible=false;this.guide=g;this.courseArt.add(g);}
  }
- setGate(index:number){this.gates.forEach((g,i)=>{g.material.color.setHex(i<index?0x75e0b3:i===index?0xb8efff:0x57798d);g.material.opacity=i<index?.30:i===index?.95:.48;});}
+ setGate(index:number){this.gates.forEach((g,i)=>{g.material.color.setHex(i<index?0x75e0b3:i===index?0xb8efff:0x57798d);g.material.opacity=i<index?.20:i===index?.98:.35;});if(this.landing){this.landing.material.opacity=index>=this.gates.length?.96:.24;this.landing.material.color.setHex(index>=this.gates.length?0xb8efff:0x57798d);}}
+ setAirliftStage(stage:number,progress:number){const active=stage===0?0:stage<=2?1:2;this.airliftRings.forEach((g,i)=>{g.material.color.setHex(stage<0||i<active?0x78c9aa:i===active?0xb9f1ff:0x55798d);g.material.opacity=stage<0?.55:i===active?1:i<active?.3:.25;});const capture=this.airliftRings[2];if(capture&&stage===3){capture.material.color.setHex(0x8be7bf);capture.material.opacity=.48+.52*Math.max(0,Math.min(1,progress));}}
+ guideTo(from:{x:number;z:number},to:{x:number;z:number}|null){if(!this.guide)return;this.guide.visible=!!to;if(!to)return;const dx=to.x-from.x,dz=to.z-from.z,d=Math.hypot(dx,dz);if(d<.9){this.guide.visible=false;return;}const ux=dx/d,uz=dz/d,len=Math.min(6,d),x=from.x+ux*len,z=from.z+uz*len,ax=x-ux*1.5,az=z-uz*1.5;const arr=this.guide.geometry.getAttribute('position') as T.BufferAttribute;arr.setXYZ(0,from.x+ux*1.4,.075,from.z+uz*1.4);arr.setXYZ(1,x,.075,z);arr.setXYZ(2,ax-uz*.7,.075,az+ux*.7);arr.setXYZ(3,x,.075,z);arr.setXYZ(4,ax+uz*.7,.075,az-ux*.7);arr.setXYZ(5,x,.075,z);arr.needsUpdate=true;}
  build(t:number,altitude=5){
   const f=simulatorBuild(t),done=t>=SIM_BUILD_SECONDS;
   const x=-LIMIT_X+LIMIT_X*2*f.scan;this.scanPlane.constant=x+.02;

@@ -331,10 +331,10 @@
 #hangar[data-room=painted-p10] .sortie-icon{width:clamp(16px,min(4.3cqh,3cqw),35px);height:auto}
 #hangar[data-room=painted-p10] .sortie-button b{display:none}
 #hangar[data-room=painted-p10][data-view=simulator] .sortie-button{font-size:clamp(17px,min(3.9cqh,3cqw),35px)}
-#hangar[data-room=painted-p10][data-view=simulator] .sortie-button:before{filter:hue-rotate(155deg) saturate(.70)}
+
 #hangar[data-room=painted-p10][data-view=simulator] .sortie-button,
 #hangar[data-room=painted-p10][data-view=simulator] .sortie-button small,
-#hangar[data-room=painted-p10][data-view=simulator] .sortie-icon{color:#d6edf6}
+
 /* All brief text fits the sloped inner field, including italic overhang. */
 #hangar[data-room=painted-p10] .hangar-info{
  clip-path:none;padding-inline:3.1cqw 3.9cqw;column-gap:1.2cqw;
@@ -416,7 +416,7 @@
 /* P28: command CTA keeps its approved asymmetric gold silhouette.
    Peripheral display planes are thin optical panels, not opaque armor. */
 #hangar[data-room=painted-p10] .sortie-button:before{background:transparent url('/hub/p10-sortie.svg') center/100% 100% no-repeat}
-#hangar[data-room=painted-p10][data-view=simulator] .sortie-button:before{filter:hue-rotate(155deg) saturate(.70)}
+
 #hangar[data-room=painted-p10] .hangar-info{left:33.5%;width:48%;padding-inline:3.5cqw}
 #hangar[data-room=painted-p10] .hangar-nav,#hangar[data-room=painted-p10] .operator{box-shadow:none;filter:none}
 #hangar[data-room=painted-p10] .op-art{border-color:#91b8cc8c;box-shadow:none}
@@ -442,9 +442,9 @@ html,body,#hangar{overflow:clip;overscroll-behavior:none}
 #hangar[data-room=painted-p10] .hangar-foot{filter:none}
 #hangar[data-room=painted-p10] .sortie-button:before{filter:drop-shadow(0 0 2px #ffb65c66) drop-shadow(0 0 5px #ffab4826)}
 #hangar[data-room=painted-p10][data-view=simulator] .hangar-foot{filter:none}
-#hangar[data-room=painted-p10][data-view=simulator] .sortie-button:before{background-image:url('/hub/p10-sortie-sim.svg');filter:drop-shadow(0 0 2px #65c9f266) drop-shadow(0 0 5px #4cc4fa26)}
+
 #hangar[data-room=painted-p10] .sortie-button:active:before{filter:brightness(1.12) drop-shadow(0 0 3px #ffbc6970)}
-#hangar[data-room=painted-p10][data-view=simulator] .sortie-button:active:before{filter:brightness(1.12) drop-shadow(0 0 3px #71dcff70)}
+
 
 /* Recovery only: never cover the action rail or alter the locked healthy scene. */
 #hub-recovery[hidden]{display:none!important}#hub-recovery{position:absolute;z-index:7;left:33%;right:29%;top:38%;display:grid;gap:6px;padding:10px;text-align:center;background:#132737ef;border:1px solid #9bbccd;color:#e4edf5;font:700 clamp(10px,2cqh,15px) Arial,sans-serif}#hub-recovery a,#hub-recovery button{display:block;padding:7px;border:1px solid #9bbccd;background:#294659;color:#f2f6fa;font:inherit;text-decoration:none;cursor:pointer}#hub-recovery a{border-color:#f4c787;color:#ffe4ae;background:#41382b}
@@ -460,7 +460,7 @@ html,body,#hangar{overflow:clip;overscroll-behavior:none}
 
 /* Transient sortie command feedback only. Idle P33 composition is unchanged. */
 #hangar .sortie-button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#hangar:not([data-view=simulator]) .sortie-button:active{scale:.97;filter:brightness(1.2)}
+#hangar .sortie-button:active{scale:.97;filter:brightness(1.2)}
 #hangar[data-sortie-command=confirmed] #sortie{color:#fff1cd;pointer-events:none;animation:hub-sortie-confirm .44s ease-out both}
 #hangar[data-sortie-command=confirmed] #sortie:before{filter:brightness(1.34) drop-shadow(0 0 6px #ffd3819c)}
 #hangar[data-sortie-command=confirmed] #sortie:after{content:"";position:absolute;inset:8% 7%;pointer-events:none;clip-path:polygon(11% 0,93% 0,100% 48%,90% 100%,0 100%,0 72%);background:linear-gradient(105deg,transparent 28%,#fff2bd55 47%,#fff9e9aa 50%,transparent 66%);background-size:230% 100%;animation:hub-sortie-sweep .60s ease-out both}
