@@ -8,7 +8,22 @@ const loop=[
 ]
 export class MotionTrial{
  readonly motion=new GroundMotion()
- readonly pose=this.motion.pose
+ private sample?:Parameters<GroundMotion['pose']>
+ private shown=true
+ readonly pose:GroundMotion['pose']=(...args)=>{
+  this.sample=args
+  this.shown=this.motion.enabled
+  this.motion.pose(...args)
+ }
+ // Only resample the pose. Do not step simulation, consume input or replay shot events.
+ redraw(){
+  if(!this.sample||this.shown===this.motion.enabled)return false
+  this.shown=this.motion.enabled
+  const [m,phase,speed,form,aim,melee=-1,max,cd,twin,,equipment]=this.sample
+  if(form!==1||melee>=0)return false
+  this.motion.pose(m,phase,speed,form,aim,melee,max,cd,twin,0,equipment,null)
+  return true
+ }
  readonly start={x:-21,z:0}
  rate=1
  playing=false
@@ -17,6 +32,7 @@ export class MotionTrial{
  private readonly stick={x:0,z:0}
  refresh=()=>{}
  reset(){
+  this.sample=undefined
   this.playing=false
   this.index=this.elapsed=0
   this.rate=1

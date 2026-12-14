@@ -319,7 +319,7 @@ export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:numb
  if(equipment)m.equipment=equipment;else{if(transform<.90)m.equipment.reset();else if(melee>=0){m.equipment.held='saber';m.equipment.next=null;}else if(aim!==null){m.equipment.held='rifle';m.equipment.next=null;}}
  if(transform<.90||!m.equipment.ready('rifle'))m.shotAge=Infinity;else if(fired){m.shotAge=0;m.shotWeapon=fired;}else m.shotAge+=Math.max(0,dt);
  const stride=strideRatio(speed,maxSpeed),run=gaitProfile(stride).run,fold=1-transform;
- m.root.getWorldDirection(motionForward);const inertia=updateArmedMotion(m.motion,stride,Math.atan2(motionForward.x,motionForward.z),dt,transform>.90);
+ m.root.getWorldDirection(motionForward);const inertia=locomotion&&dt===0?m.motion:updateArmedMotion(m.motion,stride,Math.atan2(motionForward.x,motionForward.z),dt,transform>.90);
  const heading=aim===null?0:Math.atan2(Math.sin(aim),Math.cos(aim));
  const attack=melee>=0&&transform>.95,wantsAim=aim!==null&&!attack&&transform>.90&&m.equipment.ready('rifle');
  m.aimBlend=rifleBlend(m.aimBlend,wantsAim,!attack&&transform>.90&&m.equipment.ready('rifle'),fired===undefined?shotCooldown>=.235:!!fired,dt);

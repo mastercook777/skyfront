@@ -53,7 +53,7 @@ import {liveFront,updateLiveHQ,liveUnitCard,liveHero,liveEconomy,livePost,liveSt
 declare const __SKYFRONT_VERSION__:string;
 import {transitionTo} from './scene-transit';
 import {SceneScope} from './scene-scope';
-type GroundTrial={pose:typeof poseMech;start:Vec;rate:number;reset():void;input(dt:number,manual:boolean,ground:boolean,ready:boolean):Vec|undefined};
+type GroundTrial={pose:typeof poseMech;start:Vec;rate:number;reset():void;redraw():boolean;input(dt:number,manual:boolean,ground:boolean,ready:boolean):Vec|undefined};
 export type BattleMechVisual={trial?:GroundTrial;create:typeof createMech;pose:typeof poseMech;aircraft?:()=>T.Group;matchForms?:(plane:T.Group,mech:ReturnType<typeof createMech>)=>void;packForm?:(bridge:TransformationRig)=>void};
 export function mountBattle(scope:SceneScope,route=new URL(location.href),mechVisual:BattleMechVisual=vanguardVisual){
 const simRequested=route.searchParams.get('sim')==='1';let simCourse=parseCourse(route.searchParams.get('course')),flightGate=0,courseGoals=new CourseObjectives(simCourse);
@@ -490,10 +490,17 @@ function drawSimulatorBuild(now:number){
  if(!simBuildStarted){simBuildStarted=true;revealScene();}
  if(simBuildTime>=SIM_BUILD_SECONDS)finishSimulatorBuild();
 }
+let reviewAim:T.Vector3|null=null;
 function frame(now:number){
  if(!scope.active)return;
  const trial=session==='playground'?mechVisual?.trial:undefined;
- if(trial?.rate===0){last=now;scope.frame(frame);return;}
+ if(trial?.rate===0){
+  if(trial.redraw()){
+   if(reviewAim&&mech.gun.visible)aimRifle(mech,reviewAim);
+   renderer.render(scene,camera);
+  }
+  last=now;scope.frame(frame);return;
+ }
  const wallDt=Math.max(0,(now-last)/1000),dt=Math.min(.08,wallDt)*(trial?.rate??1);last=now;if(simBuilding){acc=0;drawSimulatorBuild(now);scope.frame(frame);return;}if(liveSortie.active){acc=0;if(document.hidden){scope.frame(frame);return;}const t=liveSortie.advance(now);if(t>=LIVE_END){finishLiveSortie(now);scope.frame(frame);return;}if(!entryWarm){drawLiveEntry(LIVE_REVEAL,now);entryWarm=true;}else if(t>=LIVE_REVEAL)drawLiveEntry(t,now);if(t>=0){comms?.sortieAt(liveSortie.actualTime(t),liveSortie.voiceClock());liveSortie.render(t);}scope.frame(frame);return;}if(session==='match'&&match.outcome!=='playing'){liveSortie.stopMusic();if(!document.hidden&&el('deckDialog').hidden&&el('panel').hidden&&!el('matchEnd').hidden)comms?.resultAt(now,match.outcome,match.elapsed>=MATCH_SECONDS);else comms?.stop();}soundClock+=dt;if(soundClock>.5){soundClock=0;const status=el('soundStatus');if(!battleAudio.running||!status.textContent?.startsWith('Audio running · two-tone'))status.textContent=battleAudio.status;}if(!el('deckDialog').hidden||game.dataset.missionPaused==='true'||match.outcome!=='playing'||document.hidden){battleAudio.stopPreview();acc=0;presentation.reset(pilot);scope.frame(frame);return;}acc+=dt;
  const view=el('viewport'),vw=view.clientWidth,vh=view.clientHeight,aspect=vw/Math.max(1,vh);
  telemetryClock-=dt;const hudRefresh=telemetryClock<=0;if(hudRefresh)telemetryClock=.05;
@@ -550,6 +557,7 @@ function frame(now:number){
  hero.update(dt,combat.kills,army.freshDeployed,territory.posts.filter(p=>p.owner==='blue').map(p=>p.name),combat.hp>0);heroHudClock-=dt;if(heroHudClock<=0){heroHudClock=.05;renderHero();}
  }
  const aimPoint=combat.heroAim??(target?target.root.position.clone().add(new T.Vector3(0,1,0)):null);
+ if(trial)reviewAim=aimPoint;
  const aim=combat.melee.active?combat.melee.angle-pilot.heading:aimPoint?Math.atan2(aimPoint.x-pilot.x,aimPoint.z-pilot.z)-pilot.heading:null;
  (trial?.pose??mechVisual?.pose??poseMech)(mech,walk,groundVisualSpeed,eased,aim,combat.melee.progress,config.mechSpeed,combat.cd,hero.has('twin'),dt,combat.equipment,combat.heroShots[0]?.weapon??null);
  if(moving&&ground&&prevForm>.98&&form>.98){const stride=strideRatio(groundVisualSpeed,config.mechSpeed);for(const foot of footContacts(oldWalk,walk,moved,stride))combat.fx.footfall(mech.feet[foot].getWorldPosition(new T.Vector3()),pilot.heading,stride);}

@@ -72,6 +72,23 @@ it('braces on a reversal without rotating the pilot or emitting thrust',()=>{
  }
  expect(m.body.rotation.z).toBeLessThan(-.1)
 })
+it('resamples a frozen turn B/A/B without advancing motion or replaying the frame',()=>{
+ const trial=new MotionTrial(),m=make()
+ for(let i=0;i<18;i++){
+  m.root.rotation.y=i*.06
+  trial.pose(m,i*.22,7,1,null)
+ }
+ const motion={...m.motion},b=at(m.feet[0])
+ trial.rate=0
+ trial.motion.enabled=false
+ expect(trial.redraw()).toBe(true)
+ expect(at(m.feet[0]).distanceTo(b)).toBeGreaterThan(.05)
+ expect(trial.redraw()).toBe(false)
+ trial.motion.enabled=true
+ expect(trial.redraw()).toBe(true)
+ expect(at(m.feet[0]).distanceTo(b)).toBeLessThan(1e-6)
+ expect(m.motion).toEqual(motion)
+})
 it('integrates one closed demonstration and yields instantly to the stick',()=>{
  const trial=new MotionTrial()
  trial.playing=true

@@ -53,9 +53,9 @@ export class GroundMotion{
   this.brake=this.turn=this.turnRate=this.time=0
  }
  pose:typeof poseStudy=(m,phase,speed,form,aim,melee=-1,max=8,cd,twin,dt=1/60,equipment,fired)=>{
-  if(!this.enabled||form<.91)this.clear()
+  if(form<.91)this.clear()
   poseStudy(m,phase,speed,form,aim,melee,max,cd,twin,dt,equipment,fired,
-   this.enabled&&form>.91?this.apply:undefined)
+   form>.91?this.apply:undefined)
  }
  private apply=(m:Rig,phase:number,speed:number,form:number,max:number,dt:number)=>{
   const s=strideRatio(speed,max),run=gaitProfile(s).run
@@ -77,6 +77,8 @@ export class GroundMotion{
   // retains a short outside-foot brace as the input crosses through zero.
   this.turnRate=mix(this.turnRate,turn,1-Math.exp(-36*dt))
   this.turn=mix(this.turn,this.turnRate,1-Math.exp(-24*dt))
+  // Keep the trial's timing warm while A is visible for a reversible comparison.
+  if(!this.enabled)return
   const bank=this.turn*moving,corner=Math.abs(bank)
   const pivot=Math.abs(this.turnRate)*moving
   const breath=Math.sin(this.time*1.91)*idle
