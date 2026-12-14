@@ -1,16 +1,19 @@
 import {test,expect} from '@playwright/test';
-test('Wingman Lab A2 panel review preserves camera and renders both seam versions',async({page},info)=>{
+test('Wingman Lab A2 panel review preserves camera and renders three seam versions',async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/wingman.html?stripes=edge-flow');
  await expect(page.locator('body')).toHaveAttribute('data-ready','true',{timeout:30000});
- await expect(page.locator('body')).toHaveAttribute('data-panels','refined');
+ await expect(page.locator('body')).toHaveAttribute('data-panels','minimal');
+ await page.screenshot({path:info.outputPath('a2-minimal-formation.png')});
  await page.locator('#burn').click();await page.locator('#close').click();
  await expect(page.locator('body')).toHaveAttribute('data-view','lead');
- await page.screenshot({path:info.outputPath('a2-refined-close.png')});
+ await page.screenshot({path:info.outputPath('a2-minimal-close.png')});
  await page.locator('#panels').click();await expect(page.locator('body')).toHaveAttribute('data-panels','old');
  await page.screenshot({path:info.outputPath('a2-old-close.png')});
- await page.locator('#panels').click();await page.locator('#top').click();
- await page.screenshot({path:info.outputPath('a2-refined-top.png')});
+ await page.locator('#panels').click();await expect(page.locator('body')).toHaveAttribute('data-panels','refined');
+ await page.screenshot({path:info.outputPath('a2-refined-close.png')});
+ await page.locator('#panels').click();await expect(page.locator('body')).toHaveAttribute('data-panels','minimal');await page.locator('#top').click();
+ await page.screenshot({path:info.outputPath('a2-minimal-top.png')});
  await page.locator('[data-stripes="edge-pair"]').click();await expect(page.locator('#panels')).toBeDisabled();
  await page.locator('[data-stripes="edge-flow"]').click();await expect(page.locator('#panels')).toBeEnabled();
  expect(errors).toEqual([]);

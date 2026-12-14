@@ -29,7 +29,7 @@ function facesOf(group:T.Group):Face[]{
  }
  return faces;
 }
-function project(group:T.Group,seams:Seam[],name:string,axis:Axis='top',side=1){
+function project(group:T.Group,seams:Seam[],name:string,axis:Axis='top',side=1,minimal=false){
  const faces=facesOf(group),ray=new T.Ray(),out=new T.Vector3(),positions:number[]=[],colors:number[]=[],ids:string[]=[];
  const sample=([u,z]:P):Hit|undefined=>{
   if(axis==='top'){ray.origin.set(u,5*side,z);ray.direction.set(0,-side,0);}
@@ -48,11 +48,11 @@ function project(group:T.Group,seams:Seam[],name:string,axis:Axis='top',side=1){
   positions.push(p.x,p.y,p.z);
   // Darker version of the actual underlying paint. No black line over blue,
   // white line over red, or fixed-color stripe masquerading as a panel seam.
-  const color=h.color.clone().multiplyScalar(.48).lerp(new T.Color(0x35465a),.14);
+  const color=h.color.clone().multiplyScalar(minimal?.73:.48).lerp(new T.Color(0x35465a),minimal?.06:.14);
   colors.push(color.r,color.g,color.b);
  };
  for(const seam of seams){
-  const start=positions.length,path=seam.path;
+  const start=positions.length,path=seam.path;let complete=true;
   const closed=path[0][0]===path[path.length-1][0]&&path[0][1]===path[path.length-1][1];
   const normals=path.map(([x,z],i)=>{
    const prev=path[i===0?(closed?path.length-2:0):i-1],next=path[i===path.length-1?(closed?1:i):i+1];
@@ -67,13 +67,14 @@ function project(group:T.Group,seams:Seam[],name:string,axis:Axis='top',side=1){
    let last=section(0);
    for(let j=1;j<=n;j++){
     const next=section(j/n),all=[...last,...next];last=next;
-    if(all.some(x=>!x))continue;
+    if(all.some(x=>!x)){complete=false;continue;}
     const hit=all as Hit[],height=hit.map(x=>coord(x.p));
     // Never bridge a step, hole, intake or separate armor plate.
-    if(Math.max(...height)-Math.min(...height)>.065)continue;
+    if(Math.max(...height)-Math.min(...height)>(minimal?.032:.065)){complete=false;continue;}
     for(const k of [0,2,1,1,2,3])add(hit[k]);
    }
   }
+  if(minimal&&!complete){positions.length=start;colors.length=start;}
   if(positions.length>start)ids.push(seam.id);
  }
  if(!positions.length)return;
@@ -132,13 +133,74 @@ export function applyFlightPanels(r:FlightRig){
   // The hatch and grille already have real armor boundaries. Replace only
   // the legacy random seam on the blue pack, not its gold service marker.
   const rack=r.missileRacks[i];
-  rack.traverse(o=>{
+  retainMagazineIdentifier(rack);
+  project(rack,[-1,1].map(k=>mirror(service('pack-rail',[[.24,-.62],[.29,-.44],[.29,.42],[.21,.63]]),k)),'magazine');
+ }
+}
+
+function retainMagazineIdentifier(rack:T.Group){
+ rack.traverse(o=>{
    if(!(o instanceof T.Mesh)||o.name!=='pack-service-panels')return;
    const g=o.geometry.clone(),c=g.attributes.color,indices:number[]=[],gold=new T.Color(0xe5ad52);
    // Preserve the original gold service identification stroke.
    for(let k=0;k<c.count;k+=3)if(Math.abs(c.getX(k)-gold.r)+Math.abs(c.getY(k)-gold.g)+Math.abs(c.getZ(k)-gold.b)<.001)indices.push(k,k+1,k+2);
    g.setIndex(indices);o.geometry=g;o.name='pack-service-identifier';
   });
-  project(rack,[-1,1].map(k=>mirror(service('pack-rail',[[.24,-.62],[.29,-.44],[.29,.42],[.21,.63]]),k)),'magazine');
+}
+type FoilRow=readonly [number,number,number,number,number];
+const fine=(id:string,path:readonly P[],width=.007):Seam=>({id,path,width});
+// One continuous hinge cut follows the actual trailing-edge chord stations.
+// The short returns end at the trailing skin, not arbitrarily in its center.
+// Existing root and colored tip assembly boundaries are already explicit.
+function hinge(rows:readonly FoilRow[],id:string,first:number,last:number,fraction=.795):Seam{
+ const at=(x:number,v:number):P=>{
+  let j=0;while(j<rows.length-2&&x>rows[j+1][0])j++;
+  const [a,af,ar]=rows[j],[b,bf,br]=rows[j+1],t=(x-a)/(b-a);
+  return [x,T.MathUtils.lerp(T.MathUtils.lerp(af,bf,t),T.MathUtils.lerp(ar,br,t),v)];
+ };
+ const positions=[first,...rows.map(r=>r[0]).filter(x=>x>first&&x<last),last];
+ return fine(id,[at(first,.955),...positions.map(x=>at(x,fraction)),at(last,.955)],.010);
+}
+export function minimalFoilJoint(group:T.Group,rows:readonly FoilRow[],side:number,name:'wing'|'tailplane'|'rudder'){
+ const [first,last]=name==='wing'?[.76,2.39]:name==='tailplane'?[.24,1.19]:[.19,1.06];
+ const seam=hinge(rows,name==='wing'?'flaperon-hinge':name==='tailplane'?'elevator-hinge':'rudder-hinge',first,last);
+ if(name==='rudder'){
+  for(const face of [-1,1])project(group,[seam],'minimal-rudder-'+face,'top',face,true);
+ }else project(group,[mirror(seam,side)],'minimal-'+name,'top',1,true);
+}
+// True circumferential radome boundary: interpolate directly along the
+// existing loft rings on both sides of a manufactured nose station.
+export function minimalRadomeJoint(group:T.Group,rings:readonly (readonly [number,number,number][])[],station:number){
+ const mid=rings[station],before=rings[station-1],after=rings[station+1];
+ const p=(k:number,other:readonly (readonly [number,number,number])[])=>{
+  const a=new T.Vector3(...mid[k]),b=new T.Vector3(...other[k]);
+  const t=.005/Math.abs(b.z-a.z),v=a.lerp(b,t);
+  const center=mid.reduce((sum,q)=>sum+q[1],0)/mid.length;
+  const radial=new T.Vector3(v.x,v.y-center,0).normalize();
+  return v.addScaledVector(radial,.0018);
+ };
+ const position:number[]=[],color:number[]=[];
+ for(let k=0;k<mid.length;k++){
+  const j=(k+1)%mid.length;
+  const a=p(k,before),b=p(j,before),c=p(j,after),d=p(k,after);
+  const tint=new T.Color(k===0?0xa4b6c5:0xe1e9ee).multiplyScalar(.73);
+  for(const v of [a,b,c,a,c,d]){position.push(v.x,v.y,v.z);color.push(tint.r,tint.g,tint.b);}
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(position,3));g.setAttribute('color',new T.Float32BufferAttribute(color,3));g.computeVertexNormals();
+ const mesh=new T.Mesh(g,material);mesh.name='panel-seams-minimal-radome';mesh.userData.seamIds=['radome-joint'];mesh.castShadow=false;mesh.receiveShadow=true;group.add(mesh);
+}
+export function applyMinimalFlightPanels(r:FlightRig){
+ // Service covers remain on one uninterrupted armor surface. A failed
+ // projection rejects the whole cover instead of leaving broken fragments.
+ for(const side of [-1,1]){
+  project(r.nose,[fine('avionics-cover',[[.005,1.03],[.065,1.09],[.065,1.30],[.012,1.36],[-.035,1.29],[-.035,1.08],[.005,1.03]])],'minimal-avionics-'+side,'side',side,true);
+ }
+ project(r.fuselage,[fine('dorsal-cover',[[-.095,-.59],[-.095,-.32],[-.065,-.27],[.065,-.27],[.095,-.32],[.095,-.59],[-.095,-.59]])],'minimal-spine','top',1,true);
+ for(let i=0;i<2;i++){
+  const side=i===0?-1:1;
+  project(r.pods[i],[mirror(fine('engine-access',[[.19,-.30],[.30,-.26],[.32,.12],[.27,.21],[.16,.16],[.16,-.23],[.19,-.30]]),side)],'minimal-engine','top',1,true);
+  // Existing intake lip, nozzle collar, wing pivots and magazine hatch are
+  // genuine part boundaries: no extra drawn lines across them.
+  retainMagazineIdentifier(r.missileRacks[i]);
  }
 }

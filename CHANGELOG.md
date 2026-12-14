@@ -1,3 +1,6 @@
+## v0.5.219 — A2-P1 minimal panel redesign
+- Reject busy refined panel layout; default to minimal, with true loft-based radome joint, chord-station-derived control-surface cuts, restrained service covers and no redundant shoulder/magazine lines. Reject incomplete projected covers; suppress fine seams at distant review camera. Preserve A2 paint and all existing part geometry. Cycle MINIMAL / OLD / REFINED in Wingman Lab only.
+
 ## v0.5.218 — Vanguard full-body Motion Studio D
 - Independent real-model pose authoring at motion.html: eight editable full-body keys, periodic interpolation, actual sole-height preview, phase-synced A/B/C/D, camera views and local draft/export. D is an animation study only; no battle motion changes.
 

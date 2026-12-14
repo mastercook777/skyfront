@@ -2,7 +2,7 @@ import * as T from 'three'
 import {createAircraft,type FlightRig} from '../vehicle'
 import {mainWingSections,aceWingMarkings,wingUV,aceEdgeFlow,wingDepthAt,type AceStripeLayout} from '../wing-markings'
 import {Skin,type Point,white,pearl,ink,navy,blue,red,gold,gunmetal,steel,ice} from './skin'
-import {applyFlightPanels} from './flight-panels'
+import {applyFlightPanels,applyMinimalFlightPanels,minimalRadomeJoint,minimalFoilJoint} from './flight-panels'
 import type {TransformationRig} from '../transformation'
 import {strip,type Rig} from './armor'
 
@@ -22,19 +22,21 @@ function shell(g:Skin,rows:Station[],paint:Paint,front=pearl,rear=gunmetal){
 const glass=new T.MeshPhysicalMaterial({color:0x0b2544,roughness:.15,metalness:.16,clearcoat:.79,
  clearcoatRoughness:.12,transparent:true,opacity:.79,depthWrite:false})
 
-function cockpit(r:FlightRig,near:boolean,stripes:AceStripeLayout){
+function cockpit(r:FlightRig,near:boolean,stripes:AceStripeLayout,minimal=false){
  const {nose,canopy}=r
  strip(nose)
  const interior=canopy.getObjectByName('cockpit-interior') as T.Group
  strip(canopy);strip(interior)
  const g=new Skin(nose)
- shell(g,[[-.54,.493,-.213,.39],[-.27,.538,-.235,.429],[.21,.516,-.249,.405],[.87,.426,-.207,.342],
-  [1.37,.351,-.173,.254],[1.646,.313,-.161,.199],[2.14,.257,-.13,.115],[2.72,.152,-.093,.046],[3.04,.041,-.078,-.008]],
+ const noseRows:Station[]=[[-.54,.493,-.213,.39],[-.27,.538,-.235,.429],[.21,.516,-.249,.405],[.87,.426,-.207,.342],
+  [1.37,.351,-.173,.254],[1.646,.313,-.161,.199],[2.14,.257,-.13,.115],[2.72,.152,-.093,.046],[3.04,.041,-.078,-.008]]
+ shell(g,noseRows,
   (i,j)=>stripes==='nose'&&(i===5||i===6)&&(j===5||j===8)?0xc9323d:i===7?pearl:j===0?pearl:i<5&&(j===3||j===9)?blue:i<4&&(j===4||j===8)?navy:white)
  // A flush service cap and the same gold datum as the head crest.
  shell(g,[[1.773,.119,.13,.188],[1.862,.162,.105,.171],[2.08,.103,.08,.131]],(i,j)=>j===5||j===8?steel:white,pearl)
  shell(g,[[1.824,.039,.166,.185],[1.93,.029,.138,.167]],gold,gold)
  g.bake()
+ if(minimal)minimalRadomeJoint(nose,noseRows.map(section),6)
  const well=new Skin(interior)
  shell(well,[[-.458,.215,.335,.534],[-.11,.32,.32,.497],[.51,.309,.306,.456],[1.088,.227,.268,.358],[1.56,.107,.218,.27]],ink,ink)
  if(near){
@@ -172,7 +174,7 @@ function airfoil(g:Skin,rows:Span[],paint:Paint,tip:number){
  g.join(rings,paint,tip,pearl)
  return rings
 }
-function surfaces(r:FlightRig,i:number,s:number,near:boolean,stripes:AceStripeLayout,panels:boolean){
+function surfaces(r:FlightRig,i:number,s:number,near:boolean,stripes:AceStripeLayout,panels:boolean|'minimal'){
  const wing=r.wings[i],tail=r.tailplanes[i],fin=r.fins[i].getObjectByName('vertical-stabilizer') as T.Group
  strip(wing);strip(tail);strip(fin)
  const g=new Skin(wing,s,near)
@@ -236,13 +238,17 @@ function surfaces(r:FlightRig,i:number,s:number,near:boolean,stripes:AceStripeLa
  const a=nav(2.526,-1.628),b=nav(2.68,-1.681),c=nav(2.68,-1.764),d=nav(2.526,-1.731)
  g.tri(a,b,c,ice);g.tri(a,c,d,ice)
  g.bake()
+ if(panels==='minimal')minimalFoilJoint(wing,rows,s,'wing')
  const stabilizer=new Skin(tail,s,near)
- airfoil(stabilizer,[[.042,.628,-.626,-.036,.123],[.518,.28,-.802,-.023,.082],[1.328,-.479,-1.081,.088,.028]],
+ const tailRows:Span[]=[[.042,.628,-.626,-.036,.123],[.518,.28,-.802,-.023,.082],[1.328,-.479,-1.081,.088,.028]]
+ airfoil(stabilizer,tailRows,
   (b,j)=>j===5||j===6?blue:j===9?pearl:white,blue)
  stabilizer.bake()
+ if(panels==='minimal')minimalFoilJoint(tail,tailRows,s,'tailplane')
  const rudder=new Skin(fin)
- airfoil(rudder,[[-.083,.725,-.663,0,.114],[.342,.419,-.772,.022,.082],[.86,-.116,-.874,.064,.054],
-  [1.164,-.433,-.912,.106,.038],[1.256,-.553,-.921,.125,.027]],
+ const finRows:Span[]=[[-.083,.725,-.663,0,.114],[.342,.419,-.772,.022,.082],[.86,-.116,-.874,.064,.054],
+  [1.164,-.433,-.912,.106,.038],[1.256,-.553,-.921,.125,.027]]
+ airfoil(rudder,finRows,
   (b,j)=>b===3?red:b===2?blue:j>=4&&j<=6?navy:white,red)
  // Dual bars on both sides of both fins.
  for(const face of [-1,1]){
@@ -254,14 +260,15 @@ function surfaces(r:FlightRig,i:number,s:number,near:boolean,stripes:AceStripeLa
   }
  }
  rudder.bake()
+ if(panels==='minimal')minimalFoilJoint(fin,finRows,1,'rudder')
 }
 
 // Only replace skins on an unshared, newly-created player rig. Keep all moving
 // assemblies, cargo space, named pivots and the common tail nozzles intact.
-export function flightStudy(near=true,stripes:AceStripeLayout='original',panels=false){
+export function flightStudy(near=true,stripes:AceStripeLayout='original',panels:boolean|'minimal'=false){
  const plane=createAircraft(),r=plane.userData.flightRig as FlightRig
  plane.userData.airframeStyle='astra-07'
- cockpit(r,near,stripes);spine(r,near,stripes)
+ cockpit(r,near,stripes,panels==='minimal');spine(r,near,stripes)
  for(const i of [0,1]){
   const s=i?1:-1
   r.missileRacks[i].add(grille())
@@ -275,7 +282,8 @@ export function flightStudy(near=true,stripes:AceStripeLayout='original',panels=
   shell(folded,[[-1.141,.103,-.248,-.138],[-.967,.159,-.29,-.154],[-.488,.147,-.315,-.155],[-.294,.129,-.264,-.128]],(b,j)=>b===0?red:j===2||j===10?navy:white)
   folded.bake()
  }
- if(panels)applyFlightPanels(r)
+ if(panels==='minimal')applyMinimalFlightPanels(r)
+ else if(panels)applyFlightPanels(r)
  const bounds=new T.Box3()
  plane.updateMatrixWorld(true)
  plane.traverse(o=>{

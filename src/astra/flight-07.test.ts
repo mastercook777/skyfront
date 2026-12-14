@@ -180,3 +180,17 @@ it('A2 refined panel layout is optional, batched, mirrored and leaves structural
  expect(r.missileRacks[0].getObjectByName('hatch-identification')!.visible).toBe(true);
  for(const rack of r.missileRacks){const marker=rack.getObjectByName('pack-service-identifier') as T.Mesh;expect(marker.geometry.index!.count).toBeGreaterThan(0);}
 });
+
+it('minimal panel study uses fewer lower-density seams, preserves the A2 color geometry and real part breaks',()=>{
+ const old=flightStudy(true,'edge-flow',true),model=flightStudy(true,'edge-flow','minimal'),r=rig(model);
+ const seams=(o:T.Object3D)=>{const list:T.Mesh[]=[];o.traverse(n=>{if(n instanceof T.Mesh&&n.name.startsWith('panel-seams-'))list.push(n);});return list;};
+ const count=(o:T.Object3D)=>seams(o).reduce((n,m)=>n+m.geometry.attributes.position.count,0);
+ expect(seams(model).length).toBeLessThan(seams(old).length);expect(count(model)).toBeLessThan(count(old)*.65);
+ expect(r.nose.getObjectByName('panel-seams-minimal-radome')).toBeDefined();
+ for(const w of r.wings){const m=w.getObjectByName('panel-seams-minimal-wing') as T.Mesh;expect(m.userData.seamIds).toEqual(['flaperon-hinge']);}
+ for(const w of r.tailplanes)expect(w.getObjectByName('panel-seams-minimal-tailplane')).toBeDefined();
+ for(const rack of r.missileRacks){expect(seams(rack)).toHaveLength(0);expect((rack.getObjectByName('pack-service-identifier') as T.Mesh).geometry.index!.count).toBeGreaterThan(0);}
+ for(const key of ['wings','pods','fins','tailplanes','missileRacks','missileMounts'] as const)expect(r[key].map(x=>x.position.toArray())).toEqual(rig(old)[key].map(x=>x.position.toArray()));
+ const skin=(o:T.Object3D)=>{const out:unknown[]=[];o.traverse(n=>{if(n instanceof T.Mesh&&!n.name.startsWith('panel-seams-'))out.push([n.name,Array.from(n.geometry.attributes.position.array),n.geometry.attributes.color?Array.from(n.geometry.attributes.color.array):null]);});return out;};
+ expect(skin(model)).toEqual(skin(old));
+});
