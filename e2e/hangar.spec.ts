@@ -1,4 +1,29 @@
 import {test,expect,type Page} from '@playwright/test';
+test('Desktop mouse parallax shares P33 optics and keeps physical controls fixed',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','desktop mouse only');
+ await page.goto('/hangar.html');const hub=page.locator('#hangar'),stage=page.locator('#hub-projection');
+ await expect(hub).toHaveAttribute('data-ready','true');await expect(hub).toHaveAttribute('data-tilt','mouse');
+ await expect(page.locator('#hub-tilt')).toBeHidden();
+ const size=page.viewportSize()!;
+ const pose=()=>hub.evaluate(e=>['--hub-tilt-x','--hub-tilt-y'].map(k=>parseFloat((e as HTMLElement).style.getPropertyValue(k))));
+ const fixed=()=>hub.evaluate(e=>['#painted-room','#hub-glass','#hub-projector','#hub-projection','.hangar-foot','.hangar-info','.system'].map(s=>{const b=e.querySelector(s)!.getBoundingClientRect();return [b.x,b.y,b.width,b.height];}));
+ const panels=()=>hub.evaluate(e=>['.hangar-nav','.operator','#hangar-plate','#hangar-scene','.frame-marker'].map(s=>{const c=getComputedStyle(e.querySelector(s)!);return [c.transform,c.translate];}));
+ await page.mouse.move(size.width/2,size.height/2);await expect.poll(pose).toEqual([0,0]);
+ const rest=await panels(),stable=await fixed();
+ await page.mouse.move(size.width-2,size.height-2);
+ await expect.poll(async()=>(await pose())[0]).toBeGreaterThan(4);
+ expect((await pose())[1]).toBeGreaterThan(2);
+ expect((await pose())[0]).toBeLessThanOrEqual(5);expect((await pose())[1]).toBeLessThanOrEqual(3);
+ const moved=await panels();for(let i=0;i<rest.length;i++)expect(moved[i]).not.toEqual(rest[i]);expect(await fixed()).toEqual(stable);
+ await page.mouse.move(2,2);await expect.poll(async()=>(await pose())[0]).toBeLessThan(-4);
+ await hub.dispatchEvent('pointerleave',{pointerType:'mouse'});await expect.poll(pose,{timeout:5000}).toEqual([0,0]);
+ await page.locator('#mission').click();await expect(hub).toHaveAttribute('data-view','operation');
+ await page.mouse.move(size.width-2,size.height/2);await expect.poll(()=>stage.getAttribute('data-optical-tilt')).not.toBe('0.0000,0.0000');
+ await page.locator('#training').click();await expect(hub).toHaveAttribute('data-view','simulator');
+ await page.emulateMedia({reducedMotion:'reduce'});await expect.poll(pose).toEqual([0,0]);
+ await page.mouse.move(2,2);await expect.poll(pose).toEqual([0,0]);
+});
+
 async function expectBriefFits(page:Page){
  const fits=await page.locator('.hangar-info').evaluate(e=>{
   const box=e.getBoundingClientRect(),style=getComputedStyle(e);

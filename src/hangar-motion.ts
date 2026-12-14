@@ -56,3 +56,11 @@ export function continuousHubTilt(){
   return tiltResponse(x,y);
  }};
 }
+
+// Desktop pointer uses the same bounded optical pose as the calibrated sensor.
+// A small central dead zone avoids motion when the cursor rests near center.
+export function hubPointer(clientX:number,clientY:number,rect:{left:number;top:number;width:number;height:number}){
+ if(!(rect.width>0&&rect.height>0)||!Number.isFinite(clientX)||!Number.isFinite(clientY))return {x:0,y:0};
+ const axis=(v:number,max:number)=>Math.sign(v)*Math.min(1,Math.max(0,(Math.abs(v)-.04)/.96))*max||0;
+ return {x:axis((clientX-rect.left)/rect.width*2-1,5),y:axis((clientY-rect.top)/rect.height*2-1,3)};
+}

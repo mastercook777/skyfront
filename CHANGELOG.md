@@ -1,3 +1,6 @@
+## v0.5.183 — Desktop Command Hub mouse parallax
+- Reuse the P33 mobile optical pose and smoothing for fine-pointer mouse movement; center/leave return, fixed physical rails, reduced-motion support and no change to touch sensor permission or approved composition.
+
 ## v0.5.182 — C07 opt-in sortie impact polish
 - Smooth red standby transition, fourth warning to throttle latch, matched red/green emissive plates, brief green action inset and damped launch recoil. Keep C06 dialogue and music timing; no prelaunch music ducking. Preserve C06 comparison and normal mode.
 

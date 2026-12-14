@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {transitProfile,transitSample,trolleyYaw,hubTilt,continuousHubTilt} from './hangar-motion';
+import {transitProfile,transitSample,trolleyYaw,hubTilt,continuousHubTilt,hubPointer} from './hangar-motion';
 describe('hangar ground traffic',()=>{
  it('starts and stops at zero speed with monotone integrated distance',()=>{
   expect(transitProfile(0)).toEqual({progress:0,velocity:0});
@@ -49,5 +49,20 @@ describe('P31 continuous orientation and saturation',()=>{
   expect(p).toEqual({x:5,y:3});expect(t.sample(35,25,90,false)).toEqual(p);
   expect(t.sample(35,25,0,true)).toEqual(p);
   t.reset();expect(t.sample(35,25,0,true)).toEqual({x:0,y:0});
+ });
+});
+
+describe('desktop Hub pointer parallax',()=>{
+ const rect={left:100,top:50,width:1000,height:600};
+ it('centers, ignores a tiny dead zone and scales with the viewport',()=>{
+  expect(hubPointer(600,350,rect)).toEqual({x:0,y:0});
+  expect(hubPointer(610,355,rect)).toEqual({x:0,y:0});
+  expect(hubPointer(850,500,rect)).toEqual(hubPointer(1500,750,{left:0,top:0,width:2000,height:1000}));
+ });
+ it('clamps to the existing mobile limits and safely handles invalid dimensions',()=>{
+  expect(hubPointer(1100,650,rect)).toEqual({x:5,y:3});
+  expect(hubPointer(-500,-500,rect)).toEqual({x:-5,y:-3});
+  expect(hubPointer(0,0,{...rect,width:0})).toEqual({x:0,y:0});
+  expect(hubPointer(NaN,0,rect)).toEqual({x:0,y:0});
  });
 });

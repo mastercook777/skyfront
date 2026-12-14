@@ -1,5 +1,8 @@
-# Current handoff — v0.5.182
-Updated 2026-12-13. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+# Current handoff — v0.5.183
+Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## Desktop Command Hub mouse parallax
+Producer requests PC equivalent of the approved mobile gyro. Fine-pointer mouse automatically drives the existing P33 bounded pose, with central dead zone, eased recentering, fixed console/CTA/info and original mobile sensor permission. Shared scoped lifecycle and no new render loop. Added pointer mapping and desktop browser regressions; CI/Pages and physical visual review pending.
 
 ## C07 — launch impact polish (provisional)
 Producer accepts C06 pacing; requests smooth transition to aircraft standby, fourth horn through throttle completion, clear matching red/green lighting, stronger launch impact. Keep C06 exact dialogue/music and entry anchors. Add .34s guide→standby dissolve with slight push, fourth horn 5.348–6.528s using approved last pulse, cache source-registered warm red/bright green emissive and reflected spill, throttle locks ~.14s early and remains green briefly at music cue, short damped camera recoil (<.42s, reduced-motion safe). No whole-screen flash or new sound effect. Prelaunch dialogue no longer ducks the scheduled first beat. `?comms=1` C07; `&commsCut=c06` baseline; ordinary timing and existing R4 battle voices preserved. Build and mobile complete-flow browser test 49134803527 passed; physical iPhone visual/audio acceptance pending. R6 audition assets on main preserved without changing runtime voice selection.
