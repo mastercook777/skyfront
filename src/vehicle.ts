@@ -42,7 +42,7 @@ function intake(g:T.Group){
 // no per-frame allocations, no floating flat decals across sloped armor.
 type Stroke={points:readonly (readonly [number,number])[];width:number;color:number};
 const detailMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.65,metalness:.08,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,side:T.DoubleSide});
-function surfaceDetails(surface:T.Mesh,strokes:Stroke[],side=1,name='surface-markings'){
+export function surfaceDetails(surface:T.Mesh,strokes:Stroke[],side=1,name='surface-markings'){
  const geo=surface.geometry,pos=geo.attributes.position,index=geo.index,verts:number[]=[],colors:number[]=[];
  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),ray=new T.Ray(),hit=new T.Vector3();
  const height=(x:number,z:number)=>{ray.origin.set(x,side*4,z);ray.direction.set(0,-side,0);let best:number|undefined;for(let i=0;i<(index?.count??pos.count);i+=3){a.fromBufferAttribute(pos,index?index.getX(i):i);b.fromBufferAttribute(pos,index?index.getX(i+1):i+1);c.fromBufferAttribute(pos,index?index.getX(i+2):i+2);if(ray.intersectTriangle(a,b,c,false,hit)&&(best===undefined||hit.y*side>best*side))best=hit.y;}return best===undefined?undefined:best+side*.006;};

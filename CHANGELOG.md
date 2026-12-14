@@ -1,3 +1,6 @@
+## v0.5.208 — R7 standard-issue wingman review
+- Preserve R7 geometry; gray-white and navy service livery, light blue wing stripes, metal grille, 02/03 surface-conforming serials, shared 07 exhaust. Isolated orbitable three-aircraft review at wingman.html; OP, Title, combat and previous R7 unchanged.
+
 ## v0.5.207 — Tactical AI 2.1 / respawn latch
 - Both sides assemble paid rear ground units at a weak objective while losing territory; bounded rally, infantry priority, shared dispatch focus and rival escort. Abstract objective selection uses positions, radius and route cost; existing map adapter still uses current lanes. Stable guard/repair escort selection, separate raw and sustained task transitions and counter diagnostics. No bonus credits or unit stats.
 - Heavy Armor no longer heals a downed hero; respawn remains latched through the full countdown and returns at HQ with upgraded max HP.

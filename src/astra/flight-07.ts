@@ -264,7 +264,7 @@ export function flightStudy(near=true){
 // Several fading lobes follow one indexed profile rather than overlapping cones.
 const exhaust=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,
  side:T.DoubleSide,forceSinglePass:true,toneMapped:false})
-function glowTrail(flame:T.Mesh,near:boolean){
+export function glowTrail(flame:T.Mesh,near:boolean){
  const count=near?24:12
  const vertices:number[]=[],colors:number[]=[],indices:number[]=[]
  const profiles=[
