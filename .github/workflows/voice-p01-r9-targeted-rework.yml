@@ -1,0 +1,79 @@
+name: P01-R9 targeted battle voice rework
+on:
+  push:
+    branches: [voice-p01-r9-targeted-rework]
+    paths: ['.github/workflows/voice-p01-r9-targeted-rework.yml']
+permissions:
+  contents: write
+jobs:
+  produce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install validated CPU dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg sox libsox-fmt-all
+          python -m pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install qwen-tts==0.1.1 soundfile==0.13.1 praat-parselmouth==0.4.6
+      - name: Generate only the five rejected cues using direct same-role references
+        env:
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+          HF_HUB_DISABLE_XET: '1'
+          PYTHONUNBUFFERED: '1'
+        run: python tools/voice-lab/generate-p01-revision9.py
+      - name: Validate immutable approvals and audition isolation
+        run: |
+          python - <<'PY'
+          import json,pathlib,hashlib,subprocess
+          lab=pathlib.Path('public/voice-lab')
+          def read(p):return json.loads((lab/p).read_text())
+          old={r['id']:r for r in read('p01-r8/report.json')}
+          new={r['id']:r for r in read('p01-r9/report.json')}
+          m=read('p01-r9/manifest.json'); prior=read('p01-r8/manifest.json')
+          seed=read('reviews/p01-r9.json'); review=read('reviews/p01-r8.json')
+          passed={k for k,v in review['decisions'].items() if v['status']=='pass'}
+          failed={k for k,v in review['decisions'].items() if v['status']=='fail'}
+          assert len(passed)==10 and len(failed)==5 and set(seed['decisions'])==passed
+          assert set(old)==set(new) and len(new)==23
+          assert {k for k in new if new[k]!=old[k]}==failed
+          for p,h in m['sha256'].items():assert hashlib.sha256((lab/p).read_bytes()).hexdigest()==h,p
+          for p,h in prior['sha256'].items():assert hashlib.sha256((lab/p).read_bytes()).hexdigest()==h,p
+          for k in failed:
+              assert all(p.startswith('p01-r9/') for p in new[k]['files'].values())
+              assert new[k]['approved_anchor_id'] in passed
+          assert new['pilot.shotdown.alt']['text']=="Damn! They got me!"
+          c=read('catalog.json');assert c['latest']=='P01-R9' and len(c['versions'][-1]['items'])==15
+          assert not subprocess.check_output(['git','diff','--name-only','--','src','public/voice-lab/p01-r8'],text=True).strip()
+          print('PASS 10 accepted cues untouched; 5 new cues only; R8 historical assets and runtime unchanged')
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/voice-lab-review.spec.ts --workers=1
+      - name: Commit reviewed audition batch to review branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/voice-lab/p01-r9 public/voice-lab/catalog.json public/voice-lab/reviews/p01-r9.json
+          git commit -m 'P01-R9: five reworks, ten immutable inherited approvals'
+          git push origin HEAD:voice-p01-r9-targeted-rework
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p01-r9-targeted-rework
+          path: |
+            public/voice-lab/p01-r9
+            public/voice-lab/catalog.json
+            public/voice-lab/reviews
+            test-results
+          if-no-files-found: ignore
