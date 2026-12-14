@@ -22,7 +22,20 @@ export function createSearchRadar(range:number){
 export class LockDisplay<A extends Target>{
  private nodes:HTMLElement[]=[];private assigned=new Map<A,HTMLElement>();private point=new T.Vector3();
  private radar:ReturnType<typeof createSearchRadar>;
- constructor(private host:HTMLElement,scene:T.Scene,range:number){this.radar=createSearchRadar(range);scene.add(this.radar);this.host.dataset.searching='false';}
+ constructor(private host:HTMLElement,private scene:T.Scene,range:number,capacity=4){this.radar=createSearchRadar(range);scene.add(this.radar);this.host.dataset.searching='false';for(let i=0;i<capacity;i++)this.createNode();}
+ private createNode(){const n=document.createElement('div');n.className='missileLockReticle';n.hidden=true;n.innerHTML='<b></b><i></i><small class="lockConfirmation">LOCKED</small>';this.host.append(n);this.nodes.push(n);return n;}
+ /** Submit the real shader and geometry to the same screen renderer before
+  * interactive play. A separate scene, color writes disabled and no clear
+  * ensure no radar pixel is exposed or left in the player's framebuffer. */
+ prewarm(renderer:T.WebGLRenderer){
+  const material=this.radar.material,scene=new T.Scene(),mesh=new T.Mesh(this.radar.geometry,material),camera=new T.OrthographicCamera(-1,1,1,-1,.1,10);mesh.rotation.x=-Math.PI/2;mesh.frustumCulled=false;scene.add(mesh);camera.position.set(0,2,0);camera.up.set(0,0,-1);camera.lookAt(0,0,0);
+  const colorWrite=material.colorWrite,autoClear=renderer.autoClear;
+  const viewport=renderer.getViewport(new T.Vector4()),scissor=renderer.getScissor(new T.Vector4()),scissorTest=renderer.getScissorTest();
+  try{material.colorWrite=false;renderer.autoClear=false;renderer.setViewport(0,0,2,2);renderer.setScissor(0,0,2,2);renderer.setScissorTest(true);renderer.render(scene,camera);this.host.dataset.warm='ready';}
+  catch(e){this.host.dataset.warm='fallback';console.warn('Missile radar warmup',e);}
+  finally{material.colorWrite=colorWrite;renderer.autoClear=autoClear;renderer.setViewport(viewport);renderer.setScissor(scissor);renderer.setScissorTest(scissorTest);scene.remove(mesh);}
+ }
+ dispose(){this.clear();this.scene.remove(this.radar);this.radar.geometry.dispose();this.radar.material.dispose();for(const n of this.nodes)n.remove();this.nodes=[];}
  range(active:boolean,x:number,z:number,dt:number,full:boolean){
   if(active&&!this.radar.visible)this.radar.material.uniforms.phase.value=0;
   this.radar.visible=active;this.radar.position.set(x,.23,z);
@@ -39,7 +52,7 @@ export class LockDisplay<A extends Target>{
   for(const target of targets){
    let n=this.assigned.get(target);
    if(!n){n=this.nodes.find(node=>!used.has(node));
-    if(!n){n=document.createElement('div');n.className='missileLockReticle';n.hidden=true;n.innerHTML='<b></b><i></i><small class="lockConfirmation">LOCKED</small>';this.host.append(n);this.nodes.push(n);}
+    if(!n)n=this.createNode();
     n.hidden=true;n.dataset.locked='false';this.assigned.set(target,n);used.add(n);
    }
    const locked=state.locked.includes(target),p=this.point.copy(target.root.position);p.y+=1;p.project(camera);
