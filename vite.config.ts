@@ -7,6 +7,10 @@ import {join} from 'node:path';
 const assetHashes:Record<string,string>={};
 function hashAssets(path:string){const dir=join('public',path);if(!existsSync(dir))return;for(const entry of readdirSync(dir,{withFileTypes:true})){const name=path+'/'+entry.name;if(entry.isDirectory())hashAssets(name);else if(entry.isFile()&&/\.(webp|png|jpe?g|svg|json|mp3|wav|ogg|m4a)$/i.test(name))assetHashes[name]=createHash('sha256').update(readFileSync(join('public',name))).digest('hex');}}
 for(const path of ['op','ui','hub','audio'])hashAssets(path);
+// Include only the released voice catalog and exact radio assets, not the draft lab.
+const voiceReport='voice-lab/rehearsal-r12/report.json';
+const voiceRows=JSON.parse(readFileSync(join('public',voiceReport),'utf8')) as {files:{radio:string}}[];
+for(const path of [voiceReport,...voiceRows.map(row=>'voice-lab/'+row.files.radio)])assetHashes[path]=createHash('sha256').update(readFileSync(join('public',path))).digest('hex');
 const versionManifest=JSON.stringify({version:pkg.version});
 export default defineConfig({
  base:'./',

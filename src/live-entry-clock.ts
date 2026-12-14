@@ -6,7 +6,10 @@ import {LIVE_REVEAL,LIVE_END} from './live-entry-pose';
 export class EntryFrameClock{
  private t=0;private phase:0|1|2|3=0;
  reset(){this.t=0;this.phase=0;}
- advance(raw:number,elapsed:number){
+ advance(raw:number,elapsed:number,launchAnchor?:number){
+  // One actual green-lamp/catapult frame survives a skipped RAF interval.
+  // Audio remains authoritative; the next frame catches up to raw time.
+  if(this.phase===0&&launchAnchor!==undefined&&this.t<launchAnchor&&raw>=launchAnchor)return this.t=launchAnchor;
   if(this.phase===0){if(raw<LIVE_REVEAL){this.t=Math.max(this.t,raw);return this.t;}this.phase=1;return this.t=LIVE_REVEAL-.00001;}
   if(this.phase===1){this.phase=2;return this.t=LIVE_REVEAL;}
   if(this.phase===2)this.phase=3;

@@ -1,3 +1,4 @@
+import {productionCommsProfile} from './comms-profile';
 import {BattleReport,reportMarkup} from './battle-report';
 import {enterImmersive,immersiveMessage,landscapeSurface,logicalDelta,stickVector,type ImmersiveHost} from './immersive';
 import * as T from 'three';
@@ -54,7 +55,7 @@ import {SceneScope} from './scene-scope';
 export function mountBattle(scope:SceneScope,route=new URL(location.href)){
 const simRequested=route.searchParams.get('sim')==='1';let simCourse=parseCourse(route.searchParams.get('course')),flightGate=0,courseGoals=new CourseObjectives(simCourse);
 const airliftPractice=()=>simRequested&&session==='playground'&&simCourse==='airlift';
-const commsEnabled=new URL(location.href).searchParams.get('comms')==='1'||route.searchParams.get('comms')==='1';
+const commsEnabled=!simRequested&&(productionCommsProfile().enabled||route.searchParams.get('comms')==='1'&&new URL(location.href).searchParams.get('comms')!=='0');
 let comms:import('./live-comms').LiveComms|null=null,commsDucking=false;
 
 const storedSetup=readBattleSetup();let activeDeck:readonly Card[]=storedSetup.cards;let enemyDeck:readonly Card[]=heavyDeck;let opponentMode=storedSetup.opponent;
@@ -484,7 +485,7 @@ function drawSimulatorBuild(now:number){
 }
 function frame(now:number){
  if(!scope.active)return;
- const wallDt=Math.max(0,(now-last)/1000),dt=Math.min(.08,wallDt);last=now;if(simBuilding){acc=0;drawSimulatorBuild(now);scope.frame(frame);return;}if(liveSortie.active){acc=0;if(document.hidden){scope.frame(frame);return;}const t=liveSortie.advance(now);if(t>=LIVE_END){finishLiveSortie(now);scope.frame(frame);return;}if(!entryWarm){drawLiveEntry(LIVE_REVEAL,now);entryWarm=true;}else if(t>=LIVE_REVEAL)drawLiveEntry(t,now);if(t>=0){liveSortie.render(t);comms?.sortieAt(liveSortie.actualTime(t));}scope.frame(frame);return;}if(session==='match'&&match.outcome!=='playing'){liveSortie.stopMusic();if(!document.hidden&&el('deckDialog').hidden&&el('panel').hidden&&!el('matchEnd').hidden)comms?.resultAt(now,match.outcome,match.elapsed>=MATCH_SECONDS);else comms?.stop();}soundClock+=dt;if(soundClock>.5){soundClock=0;const status=el('soundStatus');if(!battleAudio.running||!status.textContent?.startsWith('Audio running · two-tone'))status.textContent=battleAudio.status;}if(!el('deckDialog').hidden||game.dataset.missionPaused==='true'||match.outcome!=='playing'||document.hidden){battleAudio.stopPreview();acc=0;presentation.reset(pilot);scope.frame(frame);return;}acc+=dt;
+ const wallDt=Math.max(0,(now-last)/1000),dt=Math.min(.08,wallDt);last=now;if(simBuilding){acc=0;drawSimulatorBuild(now);scope.frame(frame);return;}if(liveSortie.active){acc=0;if(document.hidden){scope.frame(frame);return;}const t=liveSortie.advance(now);if(t>=LIVE_END){finishLiveSortie(now);scope.frame(frame);return;}if(!entryWarm){drawLiveEntry(LIVE_REVEAL,now);entryWarm=true;}else if(t>=LIVE_REVEAL)drawLiveEntry(t,now);if(t>=0){comms?.sortieAt(liveSortie.actualTime(t),liveSortie.voiceClock());liveSortie.render(t);}scope.frame(frame);return;}if(session==='match'&&match.outcome!=='playing'){liveSortie.stopMusic();if(!document.hidden&&el('deckDialog').hidden&&el('panel').hidden&&!el('matchEnd').hidden)comms?.resultAt(now,match.outcome,match.elapsed>=MATCH_SECONDS);else comms?.stop();}soundClock+=dt;if(soundClock>.5){soundClock=0;const status=el('soundStatus');if(!battleAudio.running||!status.textContent?.startsWith('Audio running · two-tone'))status.textContent=battleAudio.status;}if(!el('deckDialog').hidden||game.dataset.missionPaused==='true'||match.outcome!=='playing'||document.hidden){battleAudio.stopPreview();acc=0;presentation.reset(pilot);scope.frame(frame);return;}acc+=dt;
  const view=el('viewport'),vw=view.clientWidth,vh=view.clientHeight,aspect=vw/Math.max(1,vh);
  telemetryClock-=dt;const hudRefresh=telemetryClock<=0;if(hudRefresh)telemetryClock=.05;
  const x=joystick.x+Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
@@ -648,7 +649,7 @@ el('updateNow').onclick=restartForUpdate;el('resultUpdate').onclick=restartForUp
 el('updateLater').onclick=()=>{dismissedVersion=pendingVersion;refreshUpdateUI();focusBattlefield();};
 scope.events(document).addEventListener('visibilitychange',()=>{if(!document.hidden){refreshUpdateUI();void checkUpdates();}});
 scope.events(window).addEventListener('pageshow',event=>{if(event.persisted){refreshUpdateUI();void checkUpdates();}});
-const liveSortie=new LiveSortie(game);
+const liveSortie=new LiveSortie(game,commsEnabled);
 if(commsEnabled){game.dataset.commsExperiment='loading';void import('./live-comms').then(m=>{if(!scope.active)return;comms=new m.LiveComms(game,liveSortie.root,el('matchEnd').querySelector<HTMLElement>('.resultCard')!,scope,active=>{if(commsDucking===active)return;commsDucking=active;liveSortie.setMix(el<HTMLInputElement>('soundEnabled').checked,Number(el<HTMLInputElement>('soundVolume').value)/100,active?.55:1);});syncSortieMix();}).catch(e=>{game.dataset.commsExperiment='unavailable';console.warn('Comms experiment',e);});}
 scope.onDeparture(()=>{liveSortie.fadeDeparture();battleAudio.leaveScene();});scope.own(()=>{liveSortie.dispose();battleAudio.leaveScene();});battleAudio.enterScene();el<HTMLInputElement>('soundEnabled').checked=battleAudio.settings.enabled;el<HTMLInputElement>('soundVolume').value=String(Math.round(battleAudio.settings.volume*100));
 for(const event of ['touchend','pointerup','click','keydown'])scope.events(window).addEventListener(event,e=>{if(e.isTrusted)liveSortie.resumeOnGesture();},{capture:true,passive:true});

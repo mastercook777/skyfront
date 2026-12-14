@@ -1,6 +1,8 @@
+import {productionCommsProfile} from './comms-profile';
+import {fetchAssetBlob,decodeAssetImage,releaseAssetImage} from './asset-network';
 import {audioContext} from './runtime-audio';
 import {LIVE_REVEAL} from './live-entry-pose';
-import {C06,C06_REVEAL,commsCut,C07_SETTLE,r12CompositionEnabled,cutinExitOpacity} from './comms-sortie-timing';
+import {C06,C06_REVEAL,commsCut,C07_SETTLE,r12CompositionEnabled,cutinExitOpacity,sortieVoiceSchedule} from './comms-sortie-timing';
 import {mouthDefaults,paintedSpeakingCel,type Role,type MouthCel} from './dialogue-motion';
 import {paintedOperatorUrl,drawPaintedOperator} from './dialogue-painted-cels';
 import {pilotMouthUrl,drawPaintedPilot} from './dialogue-pilot-cels';
@@ -11,7 +13,7 @@ type Cue={id:string;eventId?:string;role:Role;text:string;phase:'sortie'|'battle
 type Portraits=Record<Role,HTMLCanvasElement[]>;
 type Assets={cues:Map<string,Cue>;buffers:Map<string,AudioBuffer>;portraits:Partial<Portraits>};
 const base=import.meta.env.BASE_URL;
-const poolVersion=()=>new URL(location.href).searchParams.get('voicePool');
+const poolVersion=()=>productionCommsProfile().pool;
 const poolEnabled=()=>poolVersion()==='r8'||poolVersion()==='r12';
 const voiceCatalog=()=>poolVersion()==='r12'?'rehearsal-r12':poolEnabled()?'p01-r8':'p01-r4';
 const cutVersion=commsCut;
@@ -20,7 +22,7 @@ const dialogueClock=()=>cutVersion()==='c06'||cutVersion()==='c07'||cutVersion()
 const BRIEF_START=5.5;
 const sortieStart=(c:Cue)=>dialogueClock()?(c.id==='op.launch'?C06.operator:c.id==='pilot.launch'?C06.pilot:C06.go+C06.brief):c.id==='op.arrival'&&cutVersion()==='c05'?BRIEF_START:c.window!.start;
 
-const loadImage=async(src:string)=>{const img=new Image();img.src=src;await img.decode();return img;};
+const loadImage=async(src:string)=>{const img=new Image();img.src=src;await decodeAssetImage(img);return img;};
 let preload:Promise<Assets>|null=null;
 async function frames(role:Role){
  const [art,atlas]=await Promise.all([loadImage(base+(role==='operator'?'op/title/operator-p3.10-open.webp':'op/sortie/pilot-helmet.webp')),loadImage(role==='operator'?paintedOperatorUrl:pilotMouthUrl)]);
@@ -33,16 +35,16 @@ async function frames(role:Role){
   if(cel){if(role==='operator')drawPaintedOperator(ctx,patch,pctx,atlas,neutral,cel,x,y,span,angle);else drawPaintedPilot(ctx,patch,pctx,atlas,neutral,cel,x,y,span,angle);}
   const frame=document.createElement('canvas'),ch=Math.min(canvas.height*.62,canvas.width/1.45),cw=ch*1.45,cx=Math.max(0,Math.min(canvas.width-cw,x-cw*.5)),cy=Math.max(0,Math.min(canvas.height-ch,y-ch*.63));frame.width=(cutVersion()==='c05'||dialogueClock())?Math.round(cw):640;frame.height=(cutVersion()==='c05'||dialogueClock())?Math.round(ch):Math.round(640/1.45);const out=frame.getContext('2d')!;out.imageSmoothingQuality='high';out.drawImage(canvas,cx,cy,cw,ch,0,0,frame.width,frame.height);results.push(frame);
  }
- canvas.width=canvas.height=patch.width=patch.height=1;return results;
+ canvas.width=canvas.height=patch.width=patch.height=1;releaseAssetImage(art);releaseAssetImage(atlas);return results;
 }
 export function prewarmComms(){
  if(preload)return preload;
  preload=(async()=>{
   const a:Assets={cues:new Map(),buffers:new Map(),portraits:{}};
   const portraitJobs=(['operator','pilot'] as const).map(async role=>{try{a.portraits[role]=await frames(role);}catch(e){console.warn('Comms portrait',role,e);}});
-  try{const response=await fetch(base+'voice-lab/'+voiceCatalog()+'/report.json');if(!response.ok)throw Error('voice catalog');const rows=await response.json() as Cue[];if(rows.length!==(poolEnabled()?23:15))throw Error('voice count');for(const row of rows)a.cues.set(row.id,row);
+  try{const response=await fetchAssetBlob(base+'voice-lab/'+voiceCatalog()+'/report.json');const rows=JSON.parse(await response.text()) as Cue[];if(rows.length!==(poolEnabled()?23:15))throw Error('voice count');for(const row of rows)a.cues.set(row.id,row);
    const ctx=audioContext();
-   await Promise.all(rows.map(async row=>{try{const r=await fetch(base+'voice-lab/'+row.files.radio);if(!r.ok)throw Error('voice fetch');const b=await ctx.decodeAudioData(await r.arrayBuffer());if(Math.abs(b.duration-row.encoded_seconds.radio)<.2)a.buffers.set(row.id,b);}catch(e){console.warn('Comms cue',row.id,e);}}));
+   await Promise.all(rows.map(async row=>{try{const r=await fetchAssetBlob(base+'voice-lab/'+row.files.radio);const b=await ctx.decodeAudioData(await r.arrayBuffer());if(Math.abs(b.duration-row.encoded_seconds.radio)<.2)a.buffers.set(row.id,b);}catch(e){console.warn('Comms cue',row.id,e);}}));
   }catch(e){console.warn('Comms catalog',e);}
   await Promise.all(portraitJobs);return a;
  })();return preload;
@@ -53,29 +55,34 @@ type Playing={cue:Cue;start:number;end:number;kind:'sortie'|'battle'|'result'};
 export class LiveComms{
  private picker=new BattleVoicePicker();private assets:Assets|null=null;private current:Playing|null=null;private source:AudioBufferSourceNode|null=null;private gain:GainNode|null=null;private prior=initial();private lastOrdinary=-Infinity;private ordinaryCount=0;private lastHQ=-Infinity;private criticalHQ=false;private criticalHero=false;private resultStart=-1;private resultIds:string[]=[];private fired=new Set<string>();private enabled=true;private volume=.85;private lastFrame='';private closed=false;
  private readonly diagonal=r12CompositionEnabled();
+ private sortieSources=new Map<string,AudioBufferSourceNode>();private sortieGain:GainNode|null=null;private scheduledSortie=new Set<string>();
+ private stopSortieAudio(){for(const source of this.sortieSources.values()){try{source.stop();}catch{}source.disconnect();}this.sortieSources.clear();this.scheduledSortie.clear();this.sortieGain?.disconnect();this.sortieGain=null;}
+ private scheduleSortie(position:number){if(!this.assets)return;try{const ctx=audioContext();if(ctx.state!=='running')return;for(const cue of this.assets.cues.values()){if(cue.phase!=='sortie'||!cue.window||this.scheduledSortie.has(cue.id)||this.fired.has(cue.id))continue;const buffer=this.assets.buffers.get(cue.id);if(!buffer)continue;const plan=sortieVoiceSchedule(sortieStart(cue),buffer.duration,position,ctx.currentTime);if(!plan)continue;if(!this.sortieGain){this.sortieGain=ctx.createGain();this.sortieGain.gain.value=this.enabled?this.volume:0;this.sortieGain.connect(ctx.destination);}const source=ctx.createBufferSource();source.buffer=buffer;source.connect(this.sortieGain);source.start(plan.at,plan.offset);this.scheduledSortie.add(cue.id);this.sortieSources.set(cue.id,source);source.onended=()=>{source.disconnect();if(this.sortieSources.get(cue.id)===source)this.sortieSources.delete(cue.id);};this.game.dataset.sortieVoiceScheduled=[...this.scheduledSortie].join(',');}}catch{/* ordinary visual/voice fallback remains available */}}
+
  private root=document.createElement('div');private image=document.createElement('canvas');private text=document.createElement('p');private face=document.createElement('div');
  constructor(private game:HTMLElement,private sortie:HTMLElement,private result:HTMLElement,private scope:SceneScope,private duck:(active:boolean)=>void){
   this.root.className='lc-card';const query=new URL(location.href).searchParams;this.root.dataset.cut=cutVersion();this.root.dataset.mirror=String(!dialogueClock()&&query.get('pilotMirror')!=='0');this.root.hidden=true;this.root.setAttribute('aria-hidden','true');this.face.className='lc-face';this.face.append(this.image);this.text.className='lc-subtitle';this.root.append(this.face,this.text);game.append(this.root);
   game.dataset.commsExperiment='loading';void prewarmComms().then(a=>{if(this.closed)return;this.assets=a;game.dataset.commsExperiment='ready';game.dataset.commsVoices=String(a.buffers.size);game.dataset.commsPortraits=String(Object.keys(a.portraits).length);});
   scope.own(()=>this.dispose());scope.onDeparture(()=>this.stop());scope.events(document).addEventListener('visibilitychange',()=>{if(document.hidden)this.stop();});scope.events(window).addEventListener('pagehide',()=>this.stop());
  }
- setMix(enabled:boolean,volume:number){this.enabled=enabled;this.volume=volume;if(this.gain){const ctx=audioContext();this.gain.gain.setTargetAtTime(enabled?volume:0,ctx.currentTime,.035);}if(!enabled)this.duck(false);}
- reset(){this.stop();this.prior=initial();this.lastOrdinary=this.lastHQ=-Infinity;this.ordinaryCount=0;this.criticalHQ=this.criticalHero=false;this.resultStart=-1;this.resultIds=[];this.fired.clear();this.picker.reset();}
- stop(){if(this.source){try{this.source.stop();}catch{}this.source.disconnect();this.source=null;}this.gain?.disconnect();this.gain=null;this.current=null;this.root.hidden=true;this.root.style.removeProperty('opacity');this.text.hidden=false;this.lastFrame='';delete this.game.dataset.commsCue;delete this.game.dataset.commsVariant;delete this.game.dataset.commsCueStart;delete this.game.dataset.commsCueEnd;this.duck(false);}
+ setMix(enabled:boolean,volume:number){this.enabled=enabled;this.volume=volume;if(this.gain){const ctx=audioContext();this.gain.gain.setTargetAtTime(enabled?volume:0,ctx.currentTime,.035);}if(this.sortieGain){const ctx=audioContext();this.sortieGain.gain.setTargetAtTime(enabled?volume:0,ctx.currentTime,.035);}if(!enabled)this.duck(false);}
+ reset(){this.stop();delete this.game.dataset.sortieVoiceScheduled;this.prior=initial();this.lastOrdinary=this.lastHQ=-Infinity;this.ordinaryCount=0;this.criticalHQ=this.criticalHero=false;this.resultStart=-1;this.resultIds=[];this.fired.clear();this.picker.reset();}
+ stop(keepSortieAudio=false){if(!keepSortieAudio)this.stopSortieAudio();if(this.source){try{this.source.stop();}catch{}this.source.disconnect();this.source=null;}this.gain?.disconnect();this.gain=null;this.current=null;this.root.hidden=true;this.root.style.removeProperty('opacity');this.text.hidden=false;this.lastFrame='';delete this.game.dataset.commsCue;delete this.game.dataset.commsVariant;delete this.game.dataset.commsCueStart;delete this.game.dataset.commsCueEnd;this.duck(false);}
  private begin(id:string,kind:Playing['kind'],now:number,elapsed=0){
   const cue=this.assets?.cues.get(id),frames=cue&&this.assets?.portraits[cue.role];if(!cue||!frames||elapsed>=cue.encoded_seconds.radio)return false;
-  this.stop();this.current={cue,kind,start:now-elapsed,end:now-elapsed+cue.encoded_seconds.radio};
+  this.stop(kind==='sortie');this.current={cue,kind,start:now-elapsed,end:now-elapsed+cue.encoded_seconds.radio};
   this.root.dataset.kind=kind;this.root.dataset.role=cue.role;this.root.dataset.brief=String(id==='op.arrival');this.face.hidden=kind==='sortie'&&id==='op.arrival'&&this.root.dataset.cut!=='c03';
   this.face.style.setProperty('--lc-scene-plate','url("'+base+(cue.role==='operator'?'hub/bridge-foreground-p10.webp':'op/cockpit-frame.webp')+'")');this.root.style.removeProperty('left');this.root.style.removeProperty('top');this.root.style.removeProperty('width');this.root.style.removeProperty('max-height');this.root.dataset.urgent=String(kind==='battle'&&cue.priority>=3&&(!poolEnabled()||cue.eventId!=='pilot.takedown'));this.text.textContent=cue.text;
   const parent=kind==='sortie'?this.sortie:kind==='result'?this.result:this.game;
   if(this.root.parentElement!==parent){if(kind==='result')parent.querySelector('.resultHeader')!.after(this.root);else parent.append(this.root);}
   this.root.hidden=false;this.game.dataset.commsCue=cue.eventId??id;this.game.dataset.commsVariant=id;this.game.dataset.commsCueStart=this.current.start.toFixed(3);this.game.dataset.commsCueEnd=this.current.end.toFixed(3);
   const buffer=this.assets?.buffers.get(id);
-  if(buffer&&this.enabled){try{const ctx=audioContext();if(ctx.state==='running'&&elapsed<buffer.duration){const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=this.volume;source.connect(gain);gain.connect(ctx.destination);source.start(0,elapsed);this.source=source;this.gain=gain;if(!((cutVersion()==='c07'||cutVersion()==='c08')&&kind==='sortie'&&id!=='op.arrival'))this.duck(true);}}catch{/* visual fallback */}}
+  if(kind==='sortie'&&this.scheduledSortie.has(id)){if(this.enabled&&id==='op.arrival')this.duck(true);}
+  else if(buffer&&this.enabled){try{const ctx=audioContext();if(ctx.state==='running'&&elapsed<buffer.duration){const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=this.volume;source.connect(gain);gain.connect(ctx.destination);source.start(0,elapsed);this.source=source;this.gain=gain;if(!((cutVersion()==='c07'||cutVersion()==='c08')&&kind==='sortie'&&id!=='op.arrival'))this.duck(true);}}catch{/* visual fallback */}}
   this.paint(now);return true;
  }
  private paint(now:number){
-  const p=this.current;if(!p)return;if(now>=p.end){this.stop();return;}
+  const p=this.current;if(!p)return;if(now>=p.end){this.stop(p.kind==='sortie');return;}
   if(p.kind==='battle'&&!this.rail()){this.stop();return;}
   if(this.face.hidden)return;
   const role=p.cue.role,cel=paintedSpeakingCel(now-p.start,mouthDefaults[role].tempo),key=role+':'+cel;const f=this.assets?.portraits[role]?.[cel];if(!f||key===this.lastFrame)return;
@@ -92,14 +99,14 @@ export class LiveComms{
   this.root.style.setProperty('--lc-font',Math.max(10,Math.min(15,w*.097))+'px');
   return this.root.scrollHeight<=room+2;
  }
- sortieAt(t:number){if(t<0){this.stop();return;}
+ sortieAt(t:number,clock:number|null=null){if(t<0){this.stop();return;}if(this.diagonal&&clock!==null)this.scheduleSortie(clock);
   // Pilot audio ends exactly at go. Retain only a neutral visual frame during
   // the shared 180ms action-panel exit; never extend/restart the spoken cue.
   if(this.diagonal&&this.current?.kind==='sortie'&&this.current.cue.id==='pilot.launch'&&t>=C06.go&&t<C06.go+C07_SETTLE){
    this.text.hidden=true;this.root.style.opacity=String(cutinExitOpacity(t));const f=this.assets?.portraits.pilot?.[0];if(f&&this.lastFrame!=='pilot:0'){this.lastFrame='pilot:0';this.image.width=f.width;this.image.height=f.height;this.image.getContext('2d')!.drawImage(f,0,0);}return;
   }if((cutVersion()==='c05'&&t>=LIVE_REVEAL)||(dialogueClock()&&t>=C06_REVEAL)){if(this.current?.kind==='sortie')this.stop();return;}const cue=Array.from(this.assets?.cues.values()??[]).find(c=>c.phase==='sortie'&&c.window&&t>=sortieStart(c)&&t<sortieStart(c)+c.encoded_seconds.radio);
-  if(!cue){if(this.current?.kind==='sortie')this.stop();return;}
-  if(this.current?.cue.id!==cue.id&&!this.fired.has(cue.id)&&t-sortieStart(cue)<.6){if(this.begin(cue.id,'sortie',t,t-sortieStart(cue)))this.fired.add(cue.id);}this.paint(t);
+  if(!cue){if(this.current?.kind==='sortie')this.stop(true);return;}
+  if(this.current?.cue.id!==cue.id&&!this.fired.has(cue.id)){if(this.begin(cue.id,'sortie',t,t-sortieStart(cue)))this.fired.add(cue.id);}this.paint(t);
  }
  battleAt(t:number,s:Snapshot,blocked:boolean){
   const before=this.prior;this.prior=s;

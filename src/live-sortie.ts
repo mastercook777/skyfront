@@ -1,3 +1,4 @@
+import {productionCommsProfile} from './comms-profile';
 import {bounded,decodeAssetImage,fetchOpeningAudio,releaseAssetImage} from './asset-network';
 import {revealScene} from './scene-transit';
 import {BattlePreviewAudio,warningDurationValid} from './battle-sortie-audio';
@@ -22,15 +23,15 @@ export class LiveSortie{
  private readonly plate=document.createElement('img');
  private readonly back=this.canvas();private air=this.canvas();private readonly veil=this.canvas();private readonly paint=this.canvas();private readonly cloud=this.canvas();
  private readonly skip=document.createElement('button');private disposed=false;private fromHub=false;private soundEnabled=true;private musicPending=false;private gestureResume=false;private lateMusicOffset=BATTLE_GO;
- private readonly c06=c06Enabled();
- private readonly c07=c07Enabled();
- private readonly c08=c08Enabled();
- private readonly diagonal=r12CompositionEnabled();
- private readonly impactPolish=this.c08&&new URL(location.href).searchParams.get('voicePool')==='r12'&&new URL(location.href).searchParams.get('impact')!=='legacy';
+ private readonly c06:boolean;
+ private readonly c07:boolean;
+ private readonly c08:boolean;
+ private readonly diagonal:boolean;
+ private readonly impactPolish:boolean;
  private readonly reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
- private readonly go=this.c06?C06.go:BATTLE_GO;
- private readonly end=this.c06?C06_END:LIVE_END;
- private readonly audio=new BattlePreviewAudio(this.end,this.go);
+ private readonly go:number;
+ private readonly end:number;
+ private readonly audio:BattlePreviewAudio;
  private readonly throttleCut=this.canvas();
  private readonly standbyFrame=this.canvas();
  private readonly guideEnd=this.canvas();
@@ -38,6 +39,8 @@ export class LiveSortie{
  private standbyTick=-1;
  private throttleSeen=false;
  actualTime(t:number){return this.c06&&t>=0?c06ActualTime(t):t;}
+ // Read the current hardware position, even when a render frame took time.
+ voiceClock(){return this.active&&this.playing&&this.clock&&this.audio.running?this.audio.time:null;}
  private assets:ReturnType<LiveSortie['images']>|null=null;
  private animatic:SortieAnimatic|null=null;
  private preparePromise:Promise<boolean>|null=null;
@@ -45,7 +48,8 @@ export class LiveSortie{
  private alarmPromise:Promise<void>|null=null;private skyFrozen=false;
  private readonly visualClock=new EntryFrameClock();private rawTime=0;private trackBuffer:AudioBuffer|null=null;private alarmBuffer:AudioBuffer|null=null;private trackReady=false;private playing=false;private generation=0;private time=0;private wall=0;private clock=false;private waiting=0;private skipRequested=false;
  active=false;music=false;
- constructor(private game:HTMLElement){
+ constructor(private game:HTMLElement,enabled=productionCommsProfile().enabled){
+  this.c06=enabled&&c06Enabled();this.c07=enabled&&c07Enabled();this.c08=enabled&&c08Enabled();this.diagonal=enabled&&r12CompositionEnabled();this.impactPolish=this.c08&&productionCommsProfile().pool==='r12'&&new URL(location.href).searchParams.get('impact')!=='legacy';this.go=this.c06?C06.go:BATTLE_GO;this.end=this.c06?C06_END:LIVE_END;this.audio=new BattlePreviewAudio(this.end,this.go);
   this.root.id='live-sortie';if(this.diagonal)this.root.dataset.composition='diagonal';this.root.hidden=true;this.root.setAttribute('aria-label','Battle sortie');this.stage.className='live-sortie-stage';
   this.air.addEventListener('webglcontextlost',e=>{e.preventDefault();this.game.dataset.sortieSkyContextLost='true';if(this.active&&this.time<LIVE_REVEAL)this.skipRequested=true;});
   this.plate.alt='';this.plate.hidden=true;this.skyGroup.className='live-sortie-sky';this.skyGroup.hidden=true;this.skyGroup.append(this.plate,this.back,this.air,this.veil);this.stage.append(this.skyGroup,this.paint,this.cloud);
@@ -123,7 +127,7 @@ export class LiveSortie{
   if(!this.clock||!this.music&&this.rawTime>=this.go)this.attachAvailableAudio();
   const dt=Math.max(0,(now-this.wall)/1000);this.wall=now;
   if(this.clock&&this.audio.running)this.rawTime=Math.max(this.rawTime,this.audio.time);else this.rawTime=Math.min(this.end,this.rawTime+Math.min(.1,dt));
-  this.time=this.visualClock.advance(this.c06?c06SceneTime(this.rawTime):this.rawTime,dt);return this.time;
+  this.time=this.visualClock.advance(this.c06?c06SceneTime(this.rawTime):this.rawTime,dt,this.diagonal?BATTLE_GO+.075:undefined);return this.time;
  }
  render(t:number){
   this.game.dataset.sortiePhase=t<LIVE_REVEAL?'cinematic':'live-entry';

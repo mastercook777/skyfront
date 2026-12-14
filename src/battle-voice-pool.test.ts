@@ -21,3 +21,9 @@ describe('battle voice pools',()=>{
   expect(p.pick('kill',[variants[2]])?.id).toBe('kill.c');expect(p.pick('none',[])).toBeUndefined();
  });
 });
+
+import {productionCommsProfile} from './comms-profile';
+describe('production comms profile',()=>{const profile=(path:string)=>productionCommsProfile(new URL(path,'https://mastercook777.github.io'));
+ it('defaults only the formal root to approved R12',()=>{expect(profile('/skyfront/')).toEqual({enabled:true,pool:'r12'});expect(profile('/skyfront/index.html')).toEqual({enabled:true,pool:'r12'});expect(profile('/skyfront/game.html')).toEqual({enabled:false,pool:'r4'});});
+ it('preserves explicit lab comparisons and opt-out',()=>{expect(profile('/skyfront/?comms=1')).toEqual({enabled:true,pool:'r4'});expect(profile('/skyfront/?comms=1&voicePool=r8')).toEqual({enabled:true,pool:'r8'});expect(profile('/skyfront/?comms=1&voicePool=r12')).toEqual({enabled:true,pool:'r12'});expect(profile('/skyfront/?comms=0')).toEqual({enabled:false,pool:'r12'});});
+});
