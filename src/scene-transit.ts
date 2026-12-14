@@ -10,7 +10,7 @@ export function transitionTo(href:string,fade:()=>void=()=>{}){
  // Persistent runtime prepares the destination before fading the source.
  if(runtimeNavigation){
   root.dataset.runtimeWaiting='true';
-  if(root.dataset.runtimeScene==='hub'&&url.searchParams.get('deploy')==='hub')root.dataset.runtimeDeparture='waiting';
+  if(root.dataset.runtimeScene==='hub'&&url.searchParams.get('deploy')==='hub'){root.dataset.runtimeDeparture='waiting';}
   root.dataset.sceneTransit='leaving';
   if(root.dataset.runtimeDeparture==='waiting'){
    // Guarantee a painted confirmation before expensive synchronous mount work.

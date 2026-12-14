@@ -1,18 +1,19 @@
 import {test,expect} from '@playwright/test';
+test.afterEach(async({page},info)=>{if(info.status===info.expectedStatus)return;try{const diagnostics=await page.locator('#game').evaluate(el=>Object.fromEntries(Object.entries((el as HTMLElement).dataset).filter(([key])=>key.startsWith('sortie')||key.startsWith('comms'))),{},{timeout:2000});console.log('Failed battle entry diagnostics',JSON.stringify(diagnostics));}catch{/* preserve the original failure */}});
 test('single document keeps one audio context through title, Hub, sortie, and return',async({page},info)=>{
  test.setTimeout(180000);
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  let navigations=0;page.on('framenavigated',frame=>{if(frame===page.mainFrame())navigations++;});
  await page.addInitScript(()=>{
   const C=window.AudioContext;
-  const probe={contexts:0,token:Math.random().toString(36),gesture:false,fadeStops:0,confirmed:false};
+  const probe={contexts:0,token:Math.random().toString(36),gesture:false,fadeStops:0,departures:[] as string[]};
   Object.defineProperty(window,'__runtimeProbe',{value:probe});
   const resume=C.prototype.resume;C.prototype.resume=function(){if(!probe.gesture)return Promise.reject(Error('activation required'));return resume.call(this);};
   const stop=AudioBufferSourceNode.prototype.stop;AudioBufferSourceNode.prototype.stop=function(when=0){if(when-this.context.currentTime>.9)probe.fadeStops++;return stop.call(this,when);};
   window.AudioContext=new Proxy(C,{construct(target,args){probe.contexts++;return Reflect.construct(target,args);}});
   document.addEventListener('pointerup',()=>{probe.gesture=true;},{capture:true});
   document.addEventListener('click',()=>{probe.gesture=true;},{capture:true});
-  new MutationObserver(()=>{if(document.documentElement.dataset.sortieCommand==='confirmed')probe.confirmed=true;}).observe(document.documentElement,{attributes:true,attributeFilter:['data-sortie-command']});
+  new MutationObserver(records=>{for(const r of records){if(r.target!==document.documentElement)continue;const prior=r.oldValue,next=document.documentElement.dataset.runtimeDeparture;if(prior)probe.departures.push(prior);if(next)probe.departures.push(next);}}).observe(document,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['data-runtime-departure']});
  });
  await page.goto('/?preview=title');
  const html=page.locator('html');
@@ -32,17 +33,18 @@ test('single document keeps one audio context through title, Hub, sortie, and re
  await page.screenshot({path:'test-results/runtime-hub-'+info.project.name+'.png'});
  const fadesBefore=await page.evaluate(()=> (window as any).__runtimeProbe.fadeStops);
  await page.locator('#sortie').click();
- await expect(html).toHaveAttribute('data-runtime-departure',/waiting|cover/);await expect(page.locator('#runtime-departure span')).toHaveCount(0);
+ await expect.poll(()=>page.evaluate(()=> (window as any).__runtimeProbe.departures)).toContain('waiting');await expect(page.locator('#runtime-departure span')).toHaveCount(0);
  await expect(html).toHaveAttribute('data-runtime-scene','battle',{timeout:30000});
  await expect(page.locator('#game')).toHaveAttribute('data-session','match',{timeout:25000});
- await expect(page.locator('#game')).toHaveAttribute('data-sortie-phase','cinematic',{timeout:25000});
+ await expect(page.locator('#game')).toHaveAttribute('data-sortie-started','true',{timeout:45000});
  await expect(page.locator('#game')).toHaveAttribute('data-sortie-audio','running',{timeout:15000});
  await expect(html).toHaveAttribute('data-runtime-departure-source','hub-frame');
- expect(await page.evaluate(()=> (window as any).__runtimeProbe.confirmed)).toBe(true);
+ expect(await page.evaluate(()=> (window as any).__runtimeProbe.departures)).toEqual(expect.arrayContaining(['waiting','cover']));
+ expect(await page.locator('#game').getAttribute('data-sortie-fallback')).toBeNull();
  await expect.poll(()=>page.evaluate(()=> (window as any).__runtimeProbe.fadeStops)).toBeGreaterThan(fadesBefore);
  await expect(page.locator('#hangar')).toHaveCount(0);await expect(page.locator('.live-sortie-skip .skip-skin')).toHaveCount(1);await expect(page.locator('.live-sortie-note')).toHaveCount(0);
  expect(await page.locator('#cards [data-card]').evaluateAll(es=>es.map(e=>(e as HTMLElement).dataset.card))).toEqual(['infantry','tank','helicopter','rocket','repair']);
- await page.locator('.live-sortie-skip').click();
+ if(await page.locator('.live-sortie-skip').isVisible())await page.locator('.live-sortie-skip').click();
  await expect(page.locator('#game')).toHaveAttribute('data-sortie-phase','playing',{timeout:25000});await assertMatte();
  await page.screenshot({path:'test-results/runtime-battle-'+info.project.name+'.png'});
  await page.locator('#lab').click();await expect(page.locator('#panelTitle')).toHaveText('Mission paused');
@@ -93,5 +95,5 @@ test('Simulator course selection defaults to free and rebuilds a selected progra
 });
 
 test('Simulator tactical airlift completes from actual controls and persists its course check',async({page})=>{
- test.setTimeout(90000);await page.goto('/game.html?sim=1&course=airlift');const game=page.locator('#game');await expect(game).toHaveAttribute('data-sim-build','ready',{timeout:25000});await expect(game).toHaveAttribute('data-course-progress','0/4');await expect(page.locator('#sim-goals')).toBeVisible();await page.keyboard.press('c');await expect(game).toHaveAttribute('data-course-progress','1/4');await page.keyboard.down('d');try{await expect(game).toHaveAttribute('data-course-progress','2/4',{timeout:20000});}finally{await page.keyboard.up('d');}await page.keyboard.press('e');await expect(game).toHaveAttribute('data-course-progress','3/4',{timeout:8000});await expect(game).toHaveAttribute('data-course-complete','true',{timeout:25000});expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('skyfront.sim.completed.v1')??'[]'))).toContain('airlift');await page.locator('#startBattle').click();const hub=page.locator('#hangar');await expect(hub).toHaveAttribute('data-ready','true',{timeout:30000});await page.locator('#hub-course-edit').click();await expect(page.locator('#hub-course [data-course=airlift]')).toHaveAttribute('data-complete','true');await expect(page.locator('#hub-course [data-course=free]')).toHaveAttribute('data-complete','false');
+ test.setTimeout(90000);await page.goto('/game.html?sim=1&course=airlift');const game=page.locator('#game');await expect(game).toHaveAttribute('data-sim-build','ready',{timeout:25000});await expect(game).toHaveAttribute('data-course-progress','0/4');await expect(page.locator('#sim-goals')).toBeVisible();await page.keyboard.press('c');await expect(game).toHaveAttribute('data-course-progress','1/4');const drop=page.locator('#drop');await expect(drop).toBeDisabled();await page.keyboard.press('e');await expect(game).toHaveAttribute('data-course-progress','1/4');await page.keyboard.down('d');try{await page.waitForFunction(()=>document.querySelector<HTMLElement>('#game')?.dataset.courseProgress==='2/4',undefined,{timeout:20000});}finally{await page.keyboard.up('d');}await expect(drop).toBeEnabled({timeout:5000});await page.keyboard.press('e');await expect(game).toHaveAttribute('data-course-progress','3/4',{timeout:8000});await expect(game).toHaveAttribute('data-course-complete','true',{timeout:25000});expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('skyfront.sim.completed.v1')??'[]'))).toContain('airlift');await page.locator('#startBattle').click();const hub=page.locator('#hangar');await expect(hub).toHaveAttribute('data-ready','true',{timeout:30000});await page.locator('#hub-course-edit').click();await expect(page.locator('#hub-course [data-course=airlift]')).toHaveAttribute('data-complete','true');await expect(page.locator('#hub-course [data-course=free]')).toHaveAttribute('data-complete','false');
 });

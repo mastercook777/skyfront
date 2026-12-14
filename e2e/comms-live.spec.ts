@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+test.afterEach(async({page},info)=>{if(info.status===info.expectedStatus)return;try{const diagnostics=await page.locator('#game').evaluate(el=>Object.fromEntries(Object.entries((el as HTMLElement).dataset).filter(([key])=>key.startsWith('sortie')||key.startsWith('comms'))),{},{timeout:2000});console.log('Failed battle entry diagnostics',JSON.stringify(diagnostics));}catch{/* preserve the original failure */}});
 test('ordinary entry never mounts experiment',async({page})=>{
  await page.goto('/game.html');
  await expect(page.locator('#game')).toBeVisible({timeout:45000});
@@ -22,7 +23,8 @@ for(const revision of ['r4','r8','r12','production'] as const)test('single docum
  const game=page.locator('#game');
  await expect(game).toHaveAttribute('data-comms-experiment','ready',{timeout:35000});
  await expect(game).toHaveAttribute('data-comms-voices',pool?'23':'15',{timeout:15000});
- await expect(game).toHaveAttribute('data-comms-portraits','2');
+ await expect(game).toHaveAttribute('data-comms-portraits','2');await expect(game).toHaveAttribute('data-comms-portrait-errors','{}');
+ await expect(game).toHaveAttribute('data-sortie-started','true',{timeout:45000});expect(await game.getAttribute('data-sortie-fallback')).toBeNull();
  await expect(game).toHaveAttribute('data-comms-cue','op.launch',{timeout:20000});if(approved){const scheduled=await game.getAttribute('data-sortie-voice-scheduled');expect(scheduled?.split(',')).toEqual(expect.arrayContaining(['op.launch','pilot.launch','op.arrival']));}
  const cut=page.locator('#live-sortie .lc-card');
  await expect(cut).toBeVisible();await expect(cut).toHaveAttribute('data-cut','c08');await expect(game).toHaveAttribute('data-sortie-warning-count','5');await expect(cut.locator('.lc-face')).toBeVisible();

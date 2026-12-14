@@ -57,9 +57,10 @@ const throttleBackground=new WeakMap<CanvasRenderingContext2D,{guide:HTMLImageEl
 export function renderThrottle(c:CanvasRenderingContext2D,guide:HTMLImageElement,cockpit:HTMLImageElement,consoleArt:HTMLImageElement,grip:HTMLImageElement,p:number,authorized=false){const pose=throttlePose(p);if(authorized){pose.green=true;pose.light=1;}reset(c);
  const cached=throttleBackground.get(c);
  if(cached&&cached.guide===guide&&cached.cockpit===cockpit&&cached.guideSrc===guide.src&&cached.cockpitSrc===cockpit.src&&cached.plate.width===c.canvas.width&&cached.plate.height===c.canvas.height)c.drawImage(cached.plate,0,0);
- else{c.save();c.filter='blur(7px) brightness(.33) saturate(.8)';cover(c,guide,-30,-30,W+60,H+60,.5,.6);c.restore();
- c.save();c.globalAlpha=.85;c.filter='brightness(.68) saturate(.9)';cover(c,cockpit,-150,-140,W+300,H+390,.5,.9);c.restore();
- const plate=document.createElement('canvas');plate.width=c.canvas.width;plate.height=c.canvas.height;plate.getContext('2d')!.drawImage(c.canvas,0,0);throttleBackground.set(c,{guide,cockpit,guideSrc:guide.src,cockpitSrc:cockpit.src,plate});}
+ else{const plate=document.createElement('canvas');plate.width=c.canvas.width;plate.height=c.canvas.height;const b=plate.getContext('2d',{willReadFrequently:true})!;reset(b);
+ b.save();b.filter='blur(7px) brightness(.33) saturate(.8)';cover(b,guide,-30,-30,W+60,H+60,.5,.6);b.restore();
+ b.save();b.globalAlpha=.85;b.filter='brightness(.68) saturate(.9)';cover(b,cockpit,-150,-140,W+300,H+390,.5,.9);b.restore();
+ throttleBackground.set(c,{guide,cockpit,guideSrc:guide.src,cockpitSrc:cockpit.src,plate});c.drawImage(plate,0,0);}
  c.save();c.translate(pose.shake,0);
  const cs=1.48,cx=-28,cy=-5;c.drawImage(consoleArt,cx,cy,420*cs,504*cs);
  const color=pose.green?'72,255,155':'255,65,41',hot=pose.green?'#c1ffe0':'#ffc1a3';

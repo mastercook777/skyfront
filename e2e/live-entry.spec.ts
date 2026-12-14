@@ -53,13 +53,18 @@ test('N7 Hub prewarm, continuous scene reveal and blocked audio never gate sorti
  await expect(page.locator('#hangar')).toHaveAttribute('data-battle-prewarm','14/14',{timeout:45000});
  const keys=await page.evaluate(async()=> (await (await caches.open('skyfront-hub-art-v1')).keys()).map(r=>r.url));
  expect(keys.some(k=>k.includes('/op/audio/break-through-r2-take1.mp3?skyfront-sha256='))).toBe(true);
- await page.route('**/op/sortie/guide-painted.webp',r=>r.abort());await page.route('**/op/sortie/sky-hd.webp',r=>r.abort());
+ // Legacy sortie uses these ten actual visual sources; sky-only no longer
+ // loads the two unused OP missile-release cut-in cels. Block all ten primary
+ // requests, not only guide/sky, to prove full cache recovery.
+ const requiredArt=['op/sortie/guide-painted.webp','op/cockpit-frame.webp','op/sortie/throttle-grip.webp','op/sortie/throttle-console.webp','op/sortie/plane-layer.webp','op/sortie/sky-hd.webp','op/sortie/tunnel-painted.webp','hub/service-bay-p5.webp','hub/bridge-foreground-p10.webp','op/title/operator-p3.10-open.webp'];
+ for(const path of requiredArt){expect(keys.some(key=>key.includes('/'+path+'?skyfront-sha256=')),path+' verified cache').toBe(true);await page.route('**/'+path,r=>r.abort());}
  await page.route('**/op/audio/sortie-alert-b-bs05.wav',r=>r.abort());await page.route('**/op/audio/break-through-r2-take1.mp3',r=>r.abort());
  await page.locator('#sortie').click();
  const game=page.locator('#game');await expect(game).toHaveAttribute('data-session','match',{timeout:25000});
  await expect(game).toHaveAttribute('data-sortie-phase','cinematic',{timeout:25000});
  await expect(page.locator('html')).toHaveAttribute('data-scene-transit','revealed');
- await expect(game).toHaveAttribute('data-sortie-warm-hits','12');
+ await expect(game).toHaveAttribute('data-sortie-warm-hits',String(requiredArt.length));
+ await expect(game).toHaveAttribute('data-sortie-asset-errors','');expect(await game.getAttribute('data-sortie-fallback')).toBeNull();
  await expect(page.locator('.live-sortie-launch')).toHaveCount(0);
  await expect(game).toHaveAttribute('data-sortie-audio',/deferred|running|muted/);
  await page.screenshot({path:'test-results/n7-direct-'+test.info().project.name+'.png'});

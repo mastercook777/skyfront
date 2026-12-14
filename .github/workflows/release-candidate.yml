@@ -1,0 +1,215 @@
+name: Release candidate
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  schedule:
+    - cron: '0 19 * * *' # daily 03:00 Singapore time; audit only, never deploy
+  push:
+    branches: [ci/release-infrastructure]
+    # Every repair to the fixed bootstrap branch must trigger verification.
+permissions: {}
+concurrency:
+  group: skyfront-candidate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  prepare:
+    if: github.event_name == 'schedule' || (github.event_name == 'push' && github.repository == 'mastercook777/skyfront' && github.ref == 'refs/heads/ci/release-infrastructure') || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && startsWith(github.event.pull_request.head.ref, 'release/') && !github.event.pull_request.draft)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      candidate: ${{ steps.identify.outputs.candidate }}
+      tree: ${{ steps.identify.outputs.tree }}
+      base: ${{ steps.identify.outputs.base }}
+      version: ${{ steps.identify.outputs.version }}
+      level: ${{ steps.identify.outputs.level }}
+      suites: ${{ steps.identify.outputs.suites }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name != 'pull_request_target' && github.sha || format('refs/pull/{0}/merge', github.event.pull_request.number) }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: identify
+        env:
+          EVENT: ${{ github.event_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          candidate=$(git rev-parse HEAD)
+          tree=$(git rev-parse 'HEAD^{tree}')
+          version=$(jq -er '.version | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))' package.json)
+          if [ "$EVENT" = pull_request_target ]; then
+            test "$(git rev-parse HEAD^1)" = "$BASE_SHA"
+            test "$(git rev-parse HEAD^2)" = "$HEAD_SHA"
+          elif [ "$EVENT" = schedule ]; then
+            BASE_SHA="$candidate"
+          else
+            # First installation: the fixed owner-controlled bootstrap PR must
+            # be based on current main. No auto-release for any other push.
+            test "$candidate" = "$HEAD_SHA"
+            BASE_SHA=$(git rev-parse refs/remotes/origin/main)
+            git merge-base --is-ancestor "$BASE_SHA" HEAD
+          fi
+          if [ "$EVENT" != schedule ]; then
+            previous=$(git show "$BASE_SHA:package.json" | jq -er .version)
+            node -e 'const [a,b]=process.argv.slice(1).map(v=>v.split(".").map(Number));const i=a.findIndex((x,i)=>x!==b[i]);if(i<0||a[i]<=b[i])throw Error("Release version must increase")' "$version" "$previous"
+          fi
+          if [ "$EVENT" = pull_request_target ]; then
+            # Classifier is taken from trusted base, not the submitted changes.
+            git show "$BASE_SHA:scripts/release-scope.mjs" > "$RUNNER_TEMP/release-scope.mjs"
+            plan=$(node "$RUNNER_TEMP/release-scope.mjs" "$BASE_SHA" "$candidate" "$HEAD_REF")
+          else
+            plan=$(node scripts/release-scope.mjs "$BASE_SHA" "$candidate" "$HEAD_REF" full)
+          fi
+          printf 'level=%s\nsuites=%s\n' "$(jq -er .level <<< "$plan")" "$(jq -c .suites <<< "$plan")" >> "$GITHUB_OUTPUT"
+          printf '### Risk-based verification plan\n\n```json\n%s\n```\n' "$plan" >> "$GITHUB_STEP_SUMMARY"
+          printf 'candidate=%s\ntree=%s\nbase=%s\nversion=%s\n' "$candidate" "$tree" "$BASE_SHA" "$version" >> "$GITHUB_OUTPUT"
+          printf '### TESTING v%s\nCandidate: %s\n' "$version" "$candidate" >> "$GITHUB_STEP_SUMMARY"
+  verify:
+    needs: prepare
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ fromJSON(needs.prepare.outputs.suites) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.candidate }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - if: matrix.suite == 'unit'
+        run: npm test
+      - if: matrix.suite == 'unit'
+        name: Release policy and context budget tests
+        run: node --test scripts/release-scope.test.mjs scripts/context-budget.test.mjs
+      - if: matrix.suite == 'unit' && needs.prepare.outputs.level == 'L3'
+        name: Lint release orchestration
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 -shellcheck='' .github/workflows/release-candidate.yml .github/workflows/ci.yml .github/workflows/cnb-mirror.yml
+      - if: matrix.suite != 'unit'
+        run: npx playwright install --with-deps ${{ matrix.suite == 'webkit' && 'webkit' || 'chromium' }}
+      - name: Required browser and art review
+        if: matrix.suite != 'unit'
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -euo pipefail
+          case "$SUITE" in
+            runtime) npx playwright test e2e/runtime.spec.ts e2e/release-recovery.spec.ts --workers=1 ;;
+            comms) npx playwright test e2e/comms-live.spec.ts --grep 'PRODUCTION|ordinary entry|R12' --workers=1 ;;
+            lock) npx playwright test e2e/missile-lock-prewarm.spec.ts --workers=1 ;;
+            live-entry) npx playwright test e2e/live-entry.spec.ts --workers=1 ;;
+            opening) npx playwright test e2e/opening.spec.ts e2e/sortie.spec.ts e2e/dialogue.spec.ts --workers=1 ;;
+            webkit) npx playwright test --config=playwright.title-webkit.config.ts --workers=1 ;;
+            visual) failed=0; for review in pose mobile-hud result visual warfield army lab; do echo "::group::${review} review"; node "scripts/$review-review.mjs" || failed=1; echo '::endgroup::'; done; exit "$failed" ;;
+            *) exit 1 ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-review-${{ matrix.suite }}
+          path: |
+            test-results
+            visual-review
+            warfield-review
+            army-review
+            lab-review
+          if-no-files-found: ignore
+  handoff:
+    needs: [prepare, verify]
+    if: always() && ((github.event_name == 'push' && github.repository == 'mastercook777/skyfront' && github.ref == 'refs/heads/ci/release-infrastructure') || (github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && startsWith(github.event.pull_request.head.ref, 'release/') && !github.event.pull_request.draft))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    concurrency:
+      group: skyfront-release-merge
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number || 32 }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      OWNER: ${{ github.repository_owner }}
+      HEAD_REF: ${{ github.event.pull_request.head.ref || 'ci/release-infrastructure' }}
+      BASE_SHA: ${{ needs.prepare.outputs.base }}
+      TREE: ${{ needs.prepare.outputs.tree }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      LEVEL: ${{ needs.prepare.outputs.level }}
+      PREPARE_RESULT: ${{ needs.prepare.result }}
+      TEST_RESULT: ${{ needs.verify.result }}
+    steps:
+      - name: Record result, merge exact tested candidate, and dispatch main deployment
+        run: |
+          set -euo pipefail
+          run="$GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID"
+          note(){ gh api "repos/$REPO/issues/$PR/comments" -f body="$1" >/dev/null; printf '%s\n' "$1" >> "$GITHUB_STEP_SUMMARY"; }
+          trap 'note "BLOCKED · release handoff failed. Head: $HEAD_SHA. Run: $run. Inspect failed step; do not assume deployed." || true' ERR
+          pr=$(gh api "repos/$REPO/pulls/$PR")
+          test "$(jq -r .user.login <<< "$pr")" = "$OWNER"
+          test "$(jq -r .head.repo.full_name <<< "$pr")" = "$REPO"
+          test "$(jq -r .head.ref <<< "$pr")" = "$HEAD_REF"
+          if [ "$(jq -r .head.sha <<< "$pr")" != "$HEAD_SHA" ]; then
+            echo "Superseded candidate; newer head owns delivery." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          if [ "$PREPARE_RESULT" != success ] || [ "$TEST_RESULT" != success ]; then
+            note "BLOCKED · candidate verification ($PREPARE_RESULT / $TEST_RESULT). Head: $HEAD_SHA. Run: $run. Fix on the same release branch; its next push triggers a fresh candidate."
+            exit 1
+          fi
+          test "$(jq -r .base.ref <<< "$pr")" = main
+          test "$(jq -r .draft <<< "$pr")" = false
+          if [ "$(jq -r .merged <<< "$pr")" = true ]; then
+            merged=$(jq -er .merge_commit_sha <<< "$pr")
+          else
+            test "$(jq -r .state <<< "$pr")" = open
+            active=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=main&per_page=20" --jq '.workflow_runs[] | select(.status != "completed") | .html_url')
+            if [ -n "$active" ]; then note "BLOCKED · another deployment owns main. Re-run the failed handoff after it finishes; no merge performed. $active"; exit 1; fi
+            main=$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
+            if [ "$main" != "$BASE_SHA" ]; then
+              note "BLOCKED · main advanced after candidate testing. Tested base: $BASE_SHA; current main: $main. Rebase/merge current main into this branch, bump version if needed, and retest. Run: $run."
+              exit 1
+            fi
+            result=$(gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f sha="$HEAD_SHA" -f merge_method=merge)
+            test "$(jq -r .merged <<< "$result")" = true
+            merged=$(jq -er .sha <<< "$result")
+          fi
+          test "$(gh api "repos/$REPO/git/commits/$merged" --jq .tree.sha)" = "$TREE"
+          test "$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)" = "$merged"
+          note "DEPLOYING · v$VERSION ($LEVEL), merged $merged. Candidate checks passed: $run. Final result will be recorded by Build and deploy."
+          # Token-originated pushes do not trigger ordinary push workflows.
+          gh api -X POST "repos/$REPO/actions/workflows/ci.yml/dispatches" -f ref=main -f "inputs[expected_sha]=$merged" -f "inputs[release_pr]=$PR" -f "inputs[candidate_run]=$GITHUB_RUN_ID" -f "inputs[release_level]=$LEVEL"
+          jq -n --arg status DEPLOYING --arg pr "$PR" --arg head "$HEAD_SHA" --arg sha "$merged" --arg version "$VERSION" --arg level "$LEVEL" --arg run "$run" '{status:$status,pr:$pr,head:$head,sha:$sha,version:$version,level:$level,run:$run}' > candidate-status.json
+      - name: Preserve blocked checkpoint
+        if: failure()
+        run: jq -n --arg status BLOCKED --arg pr "$PR" --arg head "$HEAD_SHA" --arg version "$VERSION" --arg level "$LEVEL" --arg prepare "$PREPARE_RESULT" --arg tests "$TEST_RESULT" --arg run "$GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID" '{status:$status,pr:$pr,head:$head,version:$version,level:$level,prepare:$prepare,tests:$tests,run:$run}' > candidate-status.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-status
+          path: candidate-status.json
+          if-no-files-found: ignore
+  nightly-report:
+    if: always() && github.event_name == 'schedule'
+    needs: [prepare, verify]
+    runs-on: ubuntu-24.04
+    permissions: {}
+    env:
+      PREPARE_RESULT: ${{ needs.prepare.result }}
+      TEST_RESULT: ${{ needs.verify.result }}
+    steps:
+      - name: Record nightly audit (no deployment)
+        run: |
+          printf '### Nightly full audit\n\nSHA: %s\nPrepare: %s\nTests: %s\nNo deployment performed.\n' "$GITHUB_SHA" "$PREPARE_RESULT" "$TEST_RESULT" >> "$GITHUB_STEP_SUMMARY"
+          test "$PREPARE_RESULT/$TEST_RESULT" = success/success

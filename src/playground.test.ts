@@ -1,2 +1,5 @@
-import {describe,it,expect} from 'vitest';import {trainingPositions} from './playground';import {walkable,HQ_X} from './map';
+import {describe,it,expect} from 'vitest';import {trainingPositions,trainingTargetPosition} from './playground';import {walkable,HQ_X} from './map';
 describe('training range',()=>{it('provides three legal, spaced targets near the default pilot',()=>{const p=trainingPositions(-HQ_X+13,0,Math.PI/2);expect(p).toHaveLength(3);expect(p.every(q=>walkable(q.x,q.z))).toBe(true);expect(Math.hypot(p[0].x-p[1].x,p[0].z-p[1].z)).toBeGreaterThanOrEqual(3);});it('never places targets outside legal terrain at the boundary',()=>{expect(trainingPositions(60,39,Math.PI/2).every(q=>walkable(q.x,q.z))).toBe(true);});});
+
+it('finds a close target beside the HQ defense wall without leaving saber range',()=>{const x=-HQ_X+13,z=0;expect(walkable(x+2.8,z)).toBe(false);const p=trainingTargetPosition(x,z,Math.PI/2,2.8);expect(p).not.toBeNull();expect(walkable(p!.x,p!.z)).toBe(true);expect(Math.hypot(p!.x-x,p!.z-z)).toBeLessThan(3.8);});
+it('keeps ranged targets beyond saber range at the map edge',()=>{const p=trainingTargetPosition(58,0,Math.PI/2,7);expect(p).not.toBeNull();expect(walkable(p!.x,p!.z)).toBe(true);expect(Math.hypot(p!.x-58,p!.z)).toBeGreaterThan(3.8);});

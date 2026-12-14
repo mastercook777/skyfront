@@ -148,9 +148,14 @@ export function prewarmBattle(progress:(done:number,total:number)=>void=()=>{}){
 }
 const releasedImages=new WeakSet<HTMLImageElement>();
 export function releaseAssetImage(image:HTMLImageElement){releasedImages.add(image);if(image.src.startsWith('blob:'))URL.revokeObjectURL(image.src);image.removeAttribute('src');}
-export async function decodeAssetImage(image:HTMLImageElement):Promise<void>{
+export function decodeAssetImage(image:HTMLImageElement):Promise<void>{return decodeImage(image,false);}
+export function decodeDepartureAssetImage(image:HTMLImageElement):Promise<void>{return decodeImage(image,true);}
+async function decodeImage(image:HTMLImageElement,preferLoadedPrimary:boolean):Promise<void>{
  if(releasedImages.has(image))throw Error('Image disposed');
  const original=image.src;
+ // A healthy already-loaded same-origin image needs neither another blob nor
+ // another decoder surface. Avoid competing with WebGL startup on desktop.
+ if(preferLoadedPrimary&&image.complete&&image.naturalWidth){try{await bounded(imageReady(image),3500);return;}catch{/* recover through normal verified sources */}}
  let blob=await readWarmAsset(original);
  if(blob){
   image.dataset.assetSource='warm-cache';
@@ -166,7 +171,11 @@ export async function decodeAssetImage(image:HTMLImageElement):Promise<void>{
  const mime:Record<string,string>={svg:'image/svg+xml',webp:'image/webp',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg'};
  const typed=ext&&mime[ext]?new Blob([blob],{type:mime[ext]}):blob;
  const objectUrl=URL.createObjectURL(typed);image.src=objectUrl;
- try{await bounded(imageReady(image),3500);}catch(e){URL.revokeObjectURL(objectUrl);throw e;}
+ try{await bounded(imageReady(image),preferLoadedPrimary?6500:3500);}catch(e){URL.revokeObjectURL(objectUrl);if(!preferLoadedPrimary||releasedImages.has(image))throw e;
+  // A verified warm blob can still fail to decode under memory/CPU pressure.
+  // Restore the trusted primary rather than treating cache failure as fatal.
+  delete image.dataset.assetSource;image.src=original;await bounded(imageReady(image),6500);
+ }
 }
 // Give the healthy primary its full budget while hedging early on a slow connection.
 async function downloadOpeningAudio(url:string):Promise<Blob>{

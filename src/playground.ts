@@ -9,3 +9,13 @@ export function trainingPositions(x:number,z:number,heading:number){
  }
  return points;
 }
+
+// LAB target buttons must preserve the requested combat distance even if the
+// preferred forward position intersects a wall or the playable boundary.
+export function trainingTargetPosition(x:number,z:number,heading:number,distance:number){
+ for(const radius of [distance,distance*.85,distance*1.15])for(const offset of [0,Math.PI/6,-Math.PI/6,Math.PI/3,-Math.PI/3,Math.PI/2,-Math.PI/2,Math.PI]){
+  const px=x+Math.sin(heading+offset)*radius,pz=z+Math.cos(heading+offset)*radius;
+  if(Math.abs(px)<=LIMIT_X-1&&Math.abs(pz)<=LIMIT_Z-1&&walkable(px,pz))return {x:px,z:pz};
+ }
+ return null;
+}

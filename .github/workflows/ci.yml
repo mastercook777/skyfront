@@ -3,16 +3,45 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact merged candidate SHA (empty for manual main release)
+        type: string
+        default: ''
+      release_pr:
+        description: Originating release PR number
+        type: string
+        default: ''
+      candidate_run:
+        description: Candidate verification run ID
+        type: string
+        default: ''
+      release_level:
+        description: Verified candidate risk tier (manual defaults to full)
+        type: string
+        default: 'L3'
 permissions:
   contents: read
 concurrency:
   group: skyfront-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.identity.outputs.version }}
     steps:
       - uses: actions/checkout@v4
+      - name: Require exact main candidate
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          LEVEL: ${{ inputs.release_level || 'L3' }}
+        run: |
+          set -euo pipefail
+          case "$LEVEL" in L1|L2|L3) ;; *) exit 1 ;; esac
+          test "$GITHUB_REF" = refs/heads/main
+          test -z "$EXPECTED_SHA" || test "$GITHUB_SHA" = "$EXPECTED_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -22,7 +51,12 @@ jobs:
           VITE_SKYFRONT_MIRROR_REF: ${{ github.sha }}
           VITE_SKYFRONT_MIRROR_ENABLED: '1'
       - run: npm test
-        continue-on-error: true
+      - name: Write immutable release identity
+        id: identity
+        run: |
+          version=$(jq -er .version package.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          jq -n --arg sha "$GITHUB_SHA" --arg version "$version" '{sha:$sha,version:$version}' > dist/release.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -30,6 +64,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     needs: build
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -38,6 +73,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Refuse stale deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api repos/$GITHUB_REPOSITORY/git/ref/heads/main --jq .object.sha)" = "$GITHUB_SHA"
       - uses: actions/deploy-pages@v4
         id: deployment
 
@@ -120,3 +161,70 @@ jobs:
           done
           echo "Online verification did not confirm v$EXPECTED_VERSION" >&2
           exit 1
+
+  mirror:
+    needs: build
+    uses: ./.github/workflows/cnb-mirror.yml
+    with:
+      release_level: ${{ inputs.release_level || 'L3' }}
+    secrets:
+      CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+  online:
+    needs: [deploy, mirror]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Verify actual deployed release at selected tier
+        env:
+          RELEASE_LEVEL: ${{ inputs.release_level || 'L3' }}
+        run: node scripts/release-online.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: online-release-evidence
+          path: release-online-results
+          if-no-files-found: ignore
+  report:
+    needs: [build, deploy, mirror, online]
+    if: always()
+    permissions:
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ inputs.release_pr }}
+      CANDIDATE: ${{ inputs.candidate_run }}
+      EXPECTED_SHA: ${{ inputs.expected_sha }}
+      VERSION: ${{ needs.build.outputs.version }}
+      LEVEL: ${{ inputs.release_level || 'L3' }}
+      BUILD: ${{ needs.build.result }}
+      DEPLOY: ${{ needs.deploy.result }}
+      MIRROR: ${{ needs.mirror.result }}
+      ONLINE: ${{ needs.online.result }}
+    steps:
+      - name: Write final machine-readable delivery outcome
+        run: |
+          set -euo pipefail
+          status=BLOCKED
+          if [ "$BUILD/$DEPLOY/$MIRROR/$ONLINE" = success/success/success/success ]; then status=COMPLETED; fi
+          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          jq -n --arg status "$status" --arg sha "$GITHUB_SHA" --arg expected "$EXPECTED_SHA" --arg version "$VERSION" --arg level "$LEVEL" --arg pr "$PR" --arg candidate "$CANDIDATE" --arg run "$run" --arg build "$BUILD" --arg deploy "$DEPLOY" --arg mirror "$MIRROR" --arg online "$ONLINE" '{status:$status,sha:$sha,expected_sha:$expected,version:$version,level:$level,pr:$pr,candidate_run:$candidate,run:$run,stages:{build:$build,deploy:$deploy,mirror:$mirror,online:$online}}' > release-status.json
+          body=$(printf '### %s · Skyfront v%s (%s)\n\nSHA: `%s`\n\nBuild: %s · Pages: %s · CNB: %s · online browser: %s\n\n[Delivery run](%s) · [Game](https://mastercook777.github.io/skyfront/)\n\nCOMPLETED requires all four stages. BLOCKED may mean Pages is already live but mirror/online verification failed.' "$status" "$VERSION" "$LEVEL" "$GITHUB_SHA" "$BUILD" "$DEPLOY" "$MIRROR" "$ONLINE" "$run")
+          printf '%s\n' "$body" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$PR" =~ ^[0-9]+$ ]]; then gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" >/dev/null; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-status
+          path: release-status.json
+      - name: Fail incomplete delivery
+        run: test "$(jq -r .status release-status.json)" = COMPLETED
