@@ -112,7 +112,7 @@ jobs:
             live-entry) npx playwright test e2e/live-entry.spec.ts --workers=1 ;;
             opening) npx playwright test e2e/opening.spec.ts e2e/sortie.spec.ts e2e/dialogue.spec.ts --workers=1 ;;
             webkit) npx playwright test --config=playwright.title-webkit.config.ts --workers=1 ;;
-            visual) node scripts/pose-review.mjs; node scripts/mobile-hud-review.mjs; node scripts/result-review.mjs; node scripts/visual-review.mjs; node scripts/warfield-review.mjs; node scripts/army-review.mjs; node scripts/lab-review.mjs ;;
+            visual) failed=0; for review in pose mobile-hud result visual warfield army lab; do echo "::group::${review} review"; node "scripts/$review-review.mjs" || failed=1; echo '::endgroup::'; done; exit "$failed" ;;
             *) exit 1 ;;
           esac
       - uses: actions/upload-artifact@v4
