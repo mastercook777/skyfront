@@ -1,5 +1,5 @@
 import {productionCommsProfile} from './comms-profile';
-import {fetchAssetBlob,decodeAssetImage,releaseAssetImage} from './asset-network';
+import {fetchAssetBlob,decodeDepartureAssetImage,releaseAssetImage} from './asset-network';
 import {audioContext} from './runtime-audio';
 import {LIVE_REVEAL} from './live-entry-pose';
 import {C06,C06_REVEAL,commsCut,C07_SETTLE,r12CompositionEnabled,cutinExitOpacity,sortieVoiceSchedule} from './comms-sortie-timing';
@@ -11,7 +11,7 @@ import './live-comms.css';
 import {battleVoicePool,BattleVoicePicker} from './battle-voice-pool';
 type Cue={id:string;eventId?:string;role:Role;text:string;phase:'sortie'|'battle'|'result';window:{start:number;end:number}|null;priority:number;encoded_seconds:{radio:number};files:{radio:string}};
 type Portraits=Record<Role,HTMLCanvasElement[]>;
-type Assets={cues:Map<string,Cue>;buffers:Map<string,AudioBuffer>;portraits:Partial<Portraits>};
+type Assets={cues:Map<string,Cue>;buffers:Map<string,AudioBuffer>;portraits:Partial<Portraits>;portraitErrors:Partial<Record<Role,string>>};
 const base=import.meta.env.BASE_URL;
 const poolVersion=()=>productionCommsProfile().pool;
 const poolEnabled=()=>poolVersion()==='r8'||poolVersion()==='r12';
@@ -22,11 +22,14 @@ const dialogueClock=()=>cutVersion()==='c06'||cutVersion()==='c07'||cutVersion()
 const BRIEF_START=5.5;
 const sortieStart=(c:Cue)=>dialogueClock()?(c.id==='op.launch'?C06.operator:c.id==='pilot.launch'?C06.pilot:C06.go+C06.brief):c.id==='op.arrival'&&cutVersion()==='c05'?BRIEF_START:c.window!.start;
 
-const loadImage=async(src:string)=>{const img=new Image();img.src=src;await decodeAssetImage(img);return img;};
+const loadImage=async(src:string)=>{const img=new Image();img.src=src;try{await decodeDepartureAssetImage(img);return img;}catch(e){releaseAssetImage(img);throw Error(src+': '+(e instanceof Error?e.message:String(e)));}};
 let preload:Promise<Assets>|null=null;
 async function frames(role:Role){
- const [art,atlas]=await Promise.all([loadImage(base+(role==='operator'?'op/title/operator-p3.10-open.webp':'op/sortie/pilot-helmet.webp')),loadImage(role==='operator'?paintedOperatorUrl:pilotMouthUrl)]);
+ const loaded=await Promise.allSettled([loadImage(base+(role==='operator'?'op/title/operator-p3.10-open.webp':'op/sortie/pilot-helmet.webp')),loadImage(role==='operator'?paintedOperatorUrl:pilotMouthUrl)]);
+ const [artResult,atlasResult]=loaded;if(artResult.status==='rejected'||atlasResult.status==='rejected'){for(const result of loaded)if(result.status==='fulfilled')releaseAssetImage(result.value);throw Error(loaded.filter(result=>result.status==='rejected').map(result=>String(result.reason)).join('; '));}
+ const art=artResult.value,atlas=atlasResult.value;
  const canvas=document.createElement('canvas'),patch=document.createElement('canvas');canvas.width=art.naturalWidth;canvas.height=art.naturalHeight;
+ try{
  const ctx=canvas.getContext('2d',{willReadFrequently:true})!,pctx=patch.getContext('2d',{willReadFrequently:true})!;
  ctx.drawImage(art,0,0);const neutral=ctx.getImageData(0,0,canvas.width,canvas.height),p=mouthDefaults[role],x=p.x*canvas.width,y=p.y*canvas.height,span=p.width*canvas.width,angle=p.angle*Math.PI/180;
  const results:HTMLCanvasElement[]=[];
@@ -35,18 +38,24 @@ async function frames(role:Role){
   if(cel){if(role==='operator')drawPaintedOperator(ctx,patch,pctx,atlas,neutral,cel,x,y,span,angle);else drawPaintedPilot(ctx,patch,pctx,atlas,neutral,cel,x,y,span,angle);}
   const frame=document.createElement('canvas'),ch=Math.min(canvas.height*.62,canvas.width/1.45),cw=ch*1.45,cx=Math.max(0,Math.min(canvas.width-cw,x-cw*.5)),cy=Math.max(0,Math.min(canvas.height-ch,y-ch*.63));frame.width=(cutVersion()==='c05'||dialogueClock())?Math.round(cw):640;frame.height=(cutVersion()==='c05'||dialogueClock())?Math.round(ch):Math.round(640/1.45);const out=frame.getContext('2d')!;out.imageSmoothingQuality='high';out.drawImage(canvas,cx,cy,cw,ch,0,0,frame.width,frame.height);results.push(frame);
  }
- canvas.width=canvas.height=patch.width=patch.height=1;releaseAssetImage(art);releaseAssetImage(atlas);return results;
+ return results;
+ }finally{canvas.width=canvas.height=patch.width=patch.height=1;releaseAssetImage(art);releaseAssetImage(atlas);}
 }
 export function prewarmComms(){
  if(preload)return preload;
  preload=(async()=>{
-  const a:Assets={cues:new Map(),buffers:new Map(),portraits:{}};
-  const portraitJobs=(['operator','pilot'] as const).map(async role=>{try{a.portraits[role]=await frames(role);}catch(e){console.warn('Comms portrait',role,e);}});
+  const a:Assets={cues:new Map(),buffers:new Map(),portraits:{},portraitErrors:{}};
+  const roles=['operator','pilot'] as const;
+  const preparePortrait=async(role:Role)=>{try{a.portraits[role]=await frames(role);delete a.portraitErrors[role];}catch(e){a.portraitErrors[role]=e instanceof Error?e.message:String(e);console.warn('Comms portrait',role,e);}};
+  const portraitJobs=roles.map(preparePortrait);
   try{const response=await fetchAssetBlob(base+'voice-lab/'+voiceCatalog()+'/report.json');const rows=JSON.parse(await response.text()) as Cue[];if(rows.length!==(poolEnabled()?23:15))throw Error('voice count');for(const row of rows)a.cues.set(row.id,row);
    const ctx=audioContext();
    await Promise.all(rows.map(async row=>{try{const r=await fetchAssetBlob(base+'voice-lab/'+row.files.radio);const b=await ctx.decodeAudioData(await r.arrayBuffer());if(Math.abs(b.duration-row.encoded_seconds.radio)<.2)a.buffers.set(row.id,b);}catch(e){console.warn('Comms cue',row.id,e);}}));
   }catch(e){console.warn('Comms catalog',e);}
-  await Promise.all(portraitJobs);return a;
+  await Promise.all(portraitJobs);
+  // Retry missing portraits after parallel voice downloads have settled. A
+  // transient decode/cache failure must not poison the shared Hub preload.
+  await Promise.all(roles.filter(role=>!a.portraits[role]).map(preparePortrait));return a;
  })();return preload;
 }
 type Snapshot={captures:number;losses:number;hq:number;hero:number;heroMax:number;rivalKills:number};
@@ -62,7 +71,7 @@ export class LiveComms{
  private root=document.createElement('div');private image=document.createElement('canvas');private text=document.createElement('p');private face=document.createElement('div');
  constructor(private game:HTMLElement,private sortie:HTMLElement,private result:HTMLElement,private scope:SceneScope,private duck:(active:boolean)=>void){
   this.root.className='lc-card';const query=new URL(location.href).searchParams;this.root.dataset.cut=cutVersion();this.root.dataset.mirror=String(!dialogueClock()&&query.get('pilotMirror')!=='0');this.root.hidden=true;this.root.setAttribute('aria-hidden','true');this.face.className='lc-face';this.face.append(this.image);this.text.className='lc-subtitle';this.root.append(this.face,this.text);game.append(this.root);
-  game.dataset.commsExperiment='loading';void prewarmComms().then(a=>{if(this.closed)return;this.assets=a;game.dataset.commsExperiment='ready';game.dataset.commsVoices=String(a.buffers.size);game.dataset.commsPortraits=String(Object.keys(a.portraits).length);});
+  game.dataset.commsExperiment='loading';void prewarmComms().then(a=>{if(this.closed)return;this.assets=a;game.dataset.commsExperiment='ready';game.dataset.commsVoices=String(a.buffers.size);game.dataset.commsPortraits=String(Object.keys(a.portraits).length);game.dataset.commsPortraitErrors=JSON.stringify(a.portraitErrors);});
   scope.own(()=>this.dispose());scope.onDeparture(()=>this.stop());scope.events(document).addEventListener('visibilitychange',()=>{if(document.hidden)this.stop();});scope.events(window).addEventListener('pagehide',()=>this.stop());
  }
  setMix(enabled:boolean,volume:number){this.enabled=enabled;this.volume=volume;if(this.gain){const ctx=audioContext();this.gain.gain.setTargetAtTime(enabled?volume:0,ctx.currentTime,.035);}if(this.sortieGain){const ctx=audioContext();this.sortieGain.gain.setTargetAtTime(enabled?volume:0,ctx.currentTime,.035);}if(!enabled)this.duck(false);}

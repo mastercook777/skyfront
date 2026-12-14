@@ -23,7 +23,7 @@ for(const revision of ['r4','r8','r12','production'] as const)test('single docum
  const game=page.locator('#game');
  await expect(game).toHaveAttribute('data-comms-experiment','ready',{timeout:35000});
  await expect(game).toHaveAttribute('data-comms-voices',pool?'23':'15',{timeout:15000});
- await expect(game).toHaveAttribute('data-comms-portraits','2');
+ await expect(game).toHaveAttribute('data-comms-portraits','2');await expect(game).toHaveAttribute('data-comms-portrait-errors','{}');
  await expect(game).toHaveAttribute('data-sortie-started','true',{timeout:45000});expect(await game.getAttribute('data-sortie-fallback')).toBeNull();
  await expect(game).toHaveAttribute('data-comms-cue','op.launch',{timeout:20000});if(approved){const scheduled=await game.getAttribute('data-sortie-voice-scheduled');expect(scheduled?.split(',')).toEqual(expect.arrayContaining(['op.launch','pilot.launch','op.arrival']));}
  const cut=page.locator('#live-sortie .lc-card');
