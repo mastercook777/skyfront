@@ -1,0 +1,69 @@
+name: P01-R7 Operator clearance Voice Lab only
+on:
+  push:
+    branches: [voice-p01-r7-operator-launch]
+    paths: ['.github/workflows/voice-p01-r7-launch.yml']
+permissions:
+  contents: write
+jobs:
+  produce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install validated CPU dependencies
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg sox libsox-fmt-all
+          python -m pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install qwen-tts==0.1.1 soundfile==0.13.1 praat-parselmouth==0.4.6
+      - name: Generate three directed clearance auditions with original Operator embedding
+        env:
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+          HF_HUB_DISABLE_XET: '1'
+          PYTHONUNBUFFERED: '1'
+        run: python tools/voice-lab/generate-p01-revision7.py
+      - name: Verify scope and Voice Lab catalog
+        run: |
+          python - <<'PY'
+          import json,pathlib,hashlib,subprocess
+          lab=pathlib.Path('public/voice-lab')
+          d=lab/'p01-r7'
+          rows=json.loads((d/'report.json').read_text())
+          c=json.loads((lab/'catalog.json').read_text())
+          m=json.loads((d/'manifest.json').read_text())
+          assert c['latest']=='P01-R7' and c['versions'][-1]['items']==rows
+          assert len(rows)==3 and {r['voice'] for r in rows}=={'A','B','C'} and all(r['role']=='operator' and r['scene']=='launch' for r in rows)
+          for r in rows:
+              assert r['text']=='Vanguard, cleared for launch.' and all(0<d<=2.5 for d in r['encoded_seconds'].values())
+              for f in r['files'].values():
+                  p=lab/f
+                  assert hashlib.sha256(p.read_bytes()).hexdigest()==m['sha256'][p.name]
+          assert subprocess.check_output(['git','diff','--name-only']).decode().splitlines()==['public/voice-lab/catalog.json']
+          prior=json.loads((lab/'p01-r5/manifest.json').read_text())
+          for mode in ['clean','radio']:
+              f='pilot.shotdown-b-'+mode+'.mp3'
+              assert hashlib.sha256((lab/'p01-r5'/f).read_bytes()).hexdigest()==prior['sha256'][f]
+          assert 'p01-r4/report.json' in pathlib.Path('src/live-comms.ts').read_text()
+          assert "searchParams.get('comms')==='1'" in pathlib.Path('src/main.ts').read_text()
+          assert len(set(m['sha256'].values()))==6
+          print('PASS R7 catalog, identical words, six distinct verified MP3s, R4 runtime unchanged')
+          PY
+      - name: Commit audition assets to review branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/voice-lab/p01-r7 public/voice-lab/catalog.json
+          git commit -m 'P01-R7: three same-line Operator launch auditions, lab only'
+          git push origin HEAD:voice-p01-r7-operator-launch
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p01-r7-emotion-auditions
+          path: public/voice-lab/p01-r7
+          if-no-files-found: ignore
