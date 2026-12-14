@@ -9,6 +9,10 @@ export const C07_WARNING=[...C06.warning,C06.go-1.18] as const;
 export const C08_WARNING=[.78,2,3.22,4.44,5.66] as const;
 export const C07_BLEND=.34;
 export const C07_SETTLE=.18;
+// R12 composition only: paired shot entrance at the Pilot call; shared exit on go.
+export function r12CompositionEnabled(){const q=new URL(location.href).searchParams;return c08Enabled()&&q.get('voicePool')==='r12'&&q.get('cutin')!=='legacy';}
+export function cutinExitOpacity(t:number){const u=Math.max(0,Math.min(1,(t-C06.go)/C07_SETTLE));return 1-u*u;}
+
 export function commsCut(){const q=new URL(location.href).searchParams.get('commsCut');return q==='c03'||q==='c04'||q==='c05'||q==='c06'||q==='c07'?q:'c08';}
 export function c06Enabled(){return new URL(location.href).searchParams.get('comms')==='1'&&(commsCut()==='c06'||commsCut()==='c07'||commsCut()==='c08');}
 export function c07Enabled(){return c06Enabled()&&(commsCut()==='c07'||commsCut()==='c08');}
