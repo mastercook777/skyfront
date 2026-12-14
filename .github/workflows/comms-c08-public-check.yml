@@ -1,0 +1,42 @@
+name: C08 public experiment verification
+on:
+  push:
+    branches: [comms-c08-integration]
+    paths: ['.github/workflows/comms-c08-public-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Check deployed C08, entry and existing voice catalogs
+        run: |
+          python - <<'PY'
+          import urllib.request,json,re,time
+          root='https://mastercook777.github.io/skyfront/'
+          def get(p):
+              with urllib.request.urlopen(root+p,timeout=15) as r:
+                  assert r.status==200
+                  return r.read()
+          for i in range(60):
+              try:
+                  html=get('').decode()
+                  game=get('game.html').decode()
+                  assert '0.5.184' in game
+                  script=re.search(r'<script[^>]+src="([^"]+)"',html).group(1)
+                  js=get(script.removeprefix('/skyfront/').removeprefix('./'))
+                  paths=re.findall(rb'live-comms-[A-Za-z0-9_-]+\.js',js)
+                  assert paths
+                  code=get('assets/'+paths[0].decode())
+                  assert b'c08' in code and b'c07' in code and b'p01-r8' in code and b'p01-r4' in code
+                  for rev in ['p01-r4','p01-r8','p01-r9']:
+                      assert json.loads(get('voice-lab/'+rev+'/report.json'))
+                  assert get('?comms=1&commsCut=c08')
+                  print('PASS public C08 entry, comparison and voice pools')
+                  break
+              except Exception as e:
+                  print('Await publication:',repr(e),flush=True)
+                  if i==59: raise
+                  time.sleep(4)
+          PY
