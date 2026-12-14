@@ -31,7 +31,8 @@ for(const revision of ['r4','r8','r12','production'] as const)test('single docum
  await expect(game).toHaveAttribute('data-sortie-throttle-seen','true',{timeout:5000});
  await expect(game).toHaveAttribute('data-sortie-green','true',{timeout:5000});
  await expect(game).toHaveAttribute('data-sortie-impact-seen','true');if(approved){await expect(game).toHaveAttribute('data-sortie-impact-mode','translation');await expect(game).toHaveAttribute('data-sortie-dust-seen','true',{timeout:5000});expect(await page.locator('.live-sortie-stage').evaluate(e=>e.style.transform)).toBe('');}await expect(game).toHaveAttribute('data-sortie-throttle-green-seen','true');await expect(page.locator('.c06-throttle-cut')).toBeHidden();if(approved){await expect(cut).toBeHidden();expect(Number(await game.getAttribute('data-sortie-launch-thrust'))).toBeGreaterThanOrEqual(.24);}
- await page.screenshot({path:'test-results/comms-c08-pilot-'+info.project.name+'.png'});
+ // The paired-action frame already captures the pilot. Do not synchronously
+ // read back the GPU during the brief's narrow real-time onset window.
  await expect(game).toHaveAttribute('data-comms-cue','op.arrival',{timeout:15000});
  await expect(cut.locator('.lc-face')).toBeHidden();
  await expect(cut.locator('.lc-subtitle')).toHaveText('Secure the outposts. Push toward enemy HQ.');
