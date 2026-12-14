@@ -137,3 +137,6 @@ describe('R12 diagonal launch composition',()=>{
  it('maintains visible standby thrust without a dip at release',()=>{expect(prelitLaunchThrust(0,true)).toBe(.24);expect(prelitLaunchThrust(0,false)).toBe(.24);let previous=.24;for(let i=0;i<=100;i++){const v=prelitLaunchThrust(i/100,false);expect(v).toBeGreaterThanOrEqual(previous-1e-8);previous=v;}expect(previous).toBe(1);});
  it('uses the same bounded 180ms visual exit after the unchanged catapult cue',()=>{expect(cutinExitOpacity(C06.go-.1)).toBe(1);expect(cutinExitOpacity(C06.go)).toBe(1);expect(cutinExitOpacity(C06.go+C07_SETTLE/2)).toBeCloseTo(.75);expect(cutinExitOpacity(C06.go+C07_SETTLE+.0001)).toBe(0);});
 });
+
+import {sortieVoiceSchedule} from './comms-sortie-timing';
+describe('hardware scheduled sortie dialogue',()=>{it('schedules the whole brief ahead of a delayed render at the approved clock time',()=>{expect(sortieVoiceSchedule(8.228,3.024,0,100)).toEqual({at:108.228,offset:0});expect(sortieVoiceSchedule(8.228,3.024,7,107)).toEqual({at:108.228,offset:0});});it('attaches late without restarting the line or carrying it past its window',()=>{const late=sortieVoiceSchedule(8.228,3.024,9,109)!;expect(late.at).toBe(109);expect(late.offset).toBeCloseTo(.772);expect(sortieVoiceSchedule(8.228,3.024,12,112)).toBeNull();});});
