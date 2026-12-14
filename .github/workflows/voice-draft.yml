@@ -36,7 +36,7 @@ jobs:
           assert re.fullmatch(r'P[0-9]+-R[0-9]+(?:-[A-Za-z0-9-]+)?',batch),batch
           assert re.fullmatch(r'tools/voice-lab/generate-[A-Za-z0-9._-]+\.py',generator),generator
           assert pathlib.Path(generator).is_file()
-          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('batch='+batch+'\ngenerator='+generator+'\n')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('batch='+batch+'\ngenerator='+generator+'\nfolder='+batch.lower()+'\n')
           PY
       - uses: actions/setup-python@v5
         with:
@@ -93,6 +93,6 @@ jobs:
         with:
           name: voice-draft-${{ steps.request.outputs.batch }}
           path: |
-            public/voice-lab/${{ steps.request.outputs.batch }}
+            public/voice-lab/${{ steps.request.outputs.folder }}
             public/voice-lab/catalog.json
           if-no-files-found: ignore
