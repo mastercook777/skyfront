@@ -208,16 +208,23 @@ export class BattleAudio {
   const source=this.engineSource=ctx.createBufferSource();source.buffer=buffer;source.loop=true;source.playbackRate.value=.94;
   source.connect(this.engineCore);source.start();
  }
+ // Build the bank and graph before the first gameplay action. Do not resume
+ // a suspended context here: trusted input still owns audio activation.
+ prepare(){if(typeof window==='undefined'||!this.enabled)return;
+  try{if(!this.ctx||this.ctx.state==='closed'){
+    const ctx=this.ctx=audioContext(),master=this.master=ctx.createGain();master.gain.value=this.volume;
+    const comp=ctx.createDynamicsCompressor();comp.threshold.value=-12;comp.knee.value=14;comp.ratio.value=5;comp.attack.value=.003;comp.release.value=.18;master.connect(comp);comp.connect(ctx.destination);
+    this.samples.clear();this.last.clear();this.active=0;this.bank=null;this.bankReady=false;this.engineSource=null;this.initEngine(ctx,master);this.primed=false;void this.load(ctx);
+   }
+  }catch{this.error='Audio initialization failed · retry';}
+ }
  unlock():Promise<boolean>{
   if(typeof window==='undefined'||!this.enabled)return Promise.resolve(false);
   if(this.running){if(this.ctx&&!this.bankReady&&!this.bank)void this.load(this.ctx);return Promise.resolve(true);}
   try{
    try{const session=(navigator as Navigator&{audioSession?:{type:string}}).audioSession;if(session)session.type='playback';}catch{}
-   if(!this.ctx||this.ctx.state==='closed'){
-    const ctx=this.ctx=audioContext(),master=this.master=ctx.createGain();master.gain.value=this.volume;
-    const comp=ctx.createDynamicsCompressor();comp.threshold.value=-12;comp.knee.value=14;comp.ratio.value=5;comp.attack.value=.003;comp.release.value=.18;master.connect(comp);comp.connect(ctx.destination);
-    this.samples.clear();this.last.clear();this.active=0;this.bank=null;this.bankReady=false;this.engineSource=null;this.initEngine(ctx,master);this.primed=false;void this.load(ctx);
-   }
+   this.prepare();
+   if(!this.ctx)return Promise.resolve(false);
    const ctx=this.ctx;this.error='';
    if(!this.primed){const prime=ctx.createBufferSource();prime.buffer=ctx.createBuffer(1,1,ctx.sampleRate);prime.connect(ctx.destination);prime.onended=()=>prime.disconnect();prime.start(0);this.primed=true;}
    return ctx.resume().then(()=>ctx.state==='running').catch(()=>{this.error='Audio blocked · tap Test sound';return false;});
@@ -245,7 +252,7 @@ export class BattleAudio {
  setVolume(volume:number){this.volume=Math.max(0,Math.min(1,volume));this.master?.gain.setTargetAtTime(this.enabled?this.volume:0,this.ctx!.currentTime,.035);}
  listener(x:number,z:number){this.x=x;this.z=z;}
  get settings(){return {enabled:this.enabled,volume:this.volume};}
- enterScene(){if(this.ctx&&this.master)this.master.gain.setTargetAtTime(this.enabled?this.volume:0,this.ctx.currentTime,.035);}
+ enterScene(){this.prepare();if(this.ctx&&this.master)this.master.gain.setTargetAtTime(this.enabled?this.volume:0,this.ctx.currentTime,.035);}
  leaveScene(){this.stopPreview();if(this.ctx&&this.master)this.master.gain.setTargetAtTime(0,this.ctx.currentTime,.02);}
  stopPreview(){this.previewUntil=0;this.auditionUntil=0;this.flight(0,false);}
  flight(speed:number,active:boolean,blend=1){

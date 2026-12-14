@@ -135,7 +135,8 @@ const lockWeapon=new LockOnWeapon<MissileTarget>({ready:specialReady,candidates:
  combat.salvo(origin(),pilot.heading,targets,origin,hero.missileProfile,form<.025?aircraftMissileOffset:undefined);
  if(session==='playground'){if(simRequested&&simCourse==='weapons'&&targets.length>=3)courseEvent('salvo3');practiceSalvoCount++;el('practiceNotice').textContent='MISSILE SALVO #'+practiceSalvoCount+' · '+targets.length+' LOCKS';}else{hero.missileCooldown=hero.missileInterval;}
 },cue:kind=>{battleAudio.play(kind==='scan'?'missileScan':kind==='full'?'missileFull':'missileLock',pilot);},empty:()=>{if(session==='playground')el('practiceNotice').textContent='No lock · hold SALVO near targets';else army.message='No missile lock · hold to acquire.';}});
-const specialInput=new SpecialWeaponInput(lockWeapon),lockDisplay=new LockDisplay<MissileTarget>(el('lockOverlay'),scene,LOCK_RANGE);
+const specialInput=new SpecialWeaponInput(lockWeapon),lockDisplay=new LockDisplay<MissileTarget>(el('lockOverlay'),scene,LOCK_RANGE,hero.missileProfile.targets+1);
+scope.own(()=>lockDisplay.dispose());scope.events(renderer.domElement).addEventListener('webglcontextrestored',()=>lockDisplay.prewarm(renderer));
 function setActionState(id:string,state:ActionState,progress:number,message:string){
  const b=el(id),v=String(Math.round(Math.max(0,Math.min(1,progress))*100))+'%';
  if(b.dataset.state!==state)b.dataset.state=state;
@@ -684,6 +685,9 @@ const simCoursePicker=document.createElement('section');simCoursePicker.id='sim-
 const simCourseSelect=simCoursePicker.querySelector<HTMLSelectElement>('select')!;simCoursePicker.querySelector<HTMLButtonElement>('button')!.onclick=()=>{if(!simRequested||session!=='playground'||simBuilding)return;simCourse=parseCourse(simCourseSelect.value);courseGoals=new CourseObjectives(simCourse);enterMode('playground');beginSimulatorBuild();};
 const entryUrl=new URL(route.href),hubRequested=entryUrl.searchParams.get('deploy')==='hub',hubSetup=parseHubLaunch(entryUrl.searchParams);
 enterMode('playground');
+// Both actual battle and VR use the same renderer and lock HUD. Prepare once
+// before entering either playable scene; never perform warmup on lock input.
+lockDisplay.prewarm(renderer);
 if(hubRequested){for(const key of ['deploy','army','rival'])entryUrl.searchParams.delete(key);try{if(!scope.runtime)history.replaceState(history.state,'',entryUrl);}catch{}if(hubSetup)deployDeck(hubSetup.cards,hubSetup.opponent,true);else openDeck();}
 else if(entryUrl.searchParams.get('prepare')==='1')openDeck();
 else if(simRequested)beginSimulatorBuild();
