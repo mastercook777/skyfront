@@ -1,7 +1,6 @@
 import * as T from 'three';
-import {createAircraft,poseAircraft} from './vehicle';
-import {createMech,poseMech} from './mech';
-import {TransformationRig} from './transformation';
+import {poseAircraft} from './vehicle';
+import {createVanguardAircraft,createVanguardMech,createVanguardDisplayMech,poseVanguardMech,createVanguardBridge} from './vanguard-production';
 import {createUnitModel} from './unit-art';
 import {world} from './world';
 import {OP_START,OP_DURATION,shotAt,shiftForm,wipePhase} from './op-timeline';
@@ -21,9 +20,9 @@ function illuminate(scene:T.Scene,color:number){scene.background=new T.Color(col
 illuminate(air,0x83a3c4);illuminate(ground,0x8899a9);
 // Air uses the 2D distant backdrop and depth-sorted procedural clouds.
 air.background=null;
-const plane=createAircraft(),mech=createMech(),hero=new T.Group();air.add(hero);hero.add(plane,mech.root);const bridge=new TransformationRig(plane,mech,hero);
-const escorts=[createAircraft(),createAircraft()];escorts.forEach(o=>air.add(o));
-const groundPlane=createAircraft(),groundMech=createMech();ground.add(groundPlane,groundMech.root);world(ground);
+const plane=createVanguardAircraft(),mech=createVanguardMech(),hero=new T.Group();air.add(hero);hero.add(plane,mech.root);const bridge=createVanguardBridge(plane,mech,hero);
+const escorts=[createVanguardAircraft(),createVanguardAircraft()];escorts.forEach(o=>air.add(o));
+const groundPlane=createVanguardAircraft(),groundMech=createVanguardDisplayMech();ground.add(groundPlane,groundMech.root);world(ground);
 const units=[createUnitModel('heavyTank'),createUnitModel('tank'),createUnitModel('rocket'),createUnitModel('infantry'),createUnitModel('tank',true),createUnitModel('heavyTank',true)];
 units.forEach(o=>ground.add(o));
 const canvas=document.createElement('canvas');canvas.width=256;canvas.height=128;const ctx=canvas.getContext('2d')!;
@@ -67,7 +66,7 @@ function view(t:number){const {shot,elapsed,progress:p}=shotAt(OP_START+t);const
   camera.fov=id==='armor'?41:id==='strike'?55:42;
   const advance=clamp((OP_START+t-38.13392)/5.08987);
   groundPlane.visible=id!=='armor';groundPlane.position.set(-23+46*advance,7+2*Math.sin(advance*Math.PI),-6+10*advance);groundPlane.rotation.set(-.09,Math.PI/2,-.24);poseAircraft(groundPlane,0,26,t*1000,true);
-  groundMech.root.visible=id==='frontline';groundMech.root.position.set(-7+6*p,0,5);groundMech.root.rotation.y=Math.PI/2;poseMech(groundMech,elapsed*6,4.2,1,.12);
+  groundMech.root.visible=id==='frontline';groundMech.root.position.set(-7+6*p,0,5);groundMech.root.rotation.y=Math.PI/2;poseVanguardMech(groundMech,elapsed*6,4.2,1,.12);
   units.forEach((u,i)=>{const enemy=i>=4;u.position.set((enemy?15:-20)+(enemy?-11:15)*advance,0,((i%4)-1.5)*3.0);u.rotation.y=enemy?-Math.PI/2:Math.PI/2;});
   bursts.forEach((b,i)=>{const q=(advance*5+i*.163)%1;b.position.set(-4+i*2,1.2+q*1.5,(i%3-1)*3);b.scale.setScalar(.12+q*1.4);b.visible=q<.23;});
   smoke.forEach((m,i)=>{const q=(advance*1.5+i*.18)%1;m.position.set(-3+i%5*3+q*1.5,1.1+q*4,(i%3-1)*4);m.scale.set(2+q*6,1.5+q*3,1);});
@@ -82,7 +81,7 @@ function view(t:number){const {shot,elapsed,progress:p}=shotAt(OP_START+t);const
   const ap=clamp((OP_START+t-27.95679)/(33.04402-27.95679));
   hero.position.set(0,isHangar?.18:shift?4-1.6*form:heroShot?2.4:4,0);hero.rotation.set(0,isHangar?.65:formation?.12+.12*ap:wing?.25:shift?.35+.22*e:heroShot?.50:.15,formation?-.14-.13*Math.sin(ap*Math.PI):wing?-.26:shift?-.24*(1-form):0);
   hangarShadow.visible=isHangar;hangarShadow.rotation.z=-hero.rotation.y;
-  poseAircraft(plane,form,isHangar?0:formation||wing?28:20,t*1000,!isHangar);poseMech(mech,elapsed*5,0,form,heroShot?.18:null);bridge.update(form);
+  poseAircraft(plane,form,isHangar?0:formation||wing?28:20,t*1000,!isHangar);poseVanguardMech(mech,elapsed*5,0,form,heroShot?.18:null);bridge.update(form);
   escorts.forEach((o,i)=>{o.visible=!isHangar&&(formation||final);o.position.set((i===0?-1:1)*(6.3+(formation?ap:e)*1.4),2.9+i*.8,-6-i*1.8);o.rotation.copy(hero.rotation);poseAircraft(o,0,24,t*1000);});
   clouds.forEach((c,i)=>{const x=(i*29%117)-58,z=((i*43-t*28)%160+160)%160-80;c.position.set(x,-4.7+(i%5)*.68,z);c.visible=!isHangar;});
   trails.forEach((m,i)=>{m.visible=!isHangar&&(formation||final);m.position.set(i===0?-1.1:1.1,3.9,-10.1);});

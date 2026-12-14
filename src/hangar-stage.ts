@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {createMech,poseMech} from './mech';
+import {createVanguardDisplayMech,poseVanguardMech} from './vanguard-production';
 import {transitSample,trolleyYaw} from './hangar-motion';
 // Reference plate and camera share one registration. Never stretch the painting to fit a phone.
 export const PLATE_ASPECT=1672/941;
@@ -67,7 +67,7 @@ export function buildBay(){
  }
  // Invisible receiving plane leaves the real painted floor visible; all moving subjects share its depth.
  const shadow=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:.32}));shadow.rotation.x=-Math.PI/2;shadow.receiveShadow=true;scene.add(shadow);
- const mech=createMech();scene.add(mech.root);poseMech(mech,0,0,1,null);mech.root.rotation.y=-.10;mech.root.updateMatrixWorld(true);
+ const mech=createVanguardDisplayMech(true);scene.add(mech.root);poseVanguardMech(mech,0,0,1,null);mech.root.rotation.y=-.10;mech.root.updateMatrixWorld(true);
  const bounds=new T.Box3();for(const foot of mech.feet)bounds.union(new T.Box3().setFromObject(foot));
  if(Number.isFinite(bounds.min.y))mech.root.position.y=.015-bounds.min.y;
  // Register paths to clear painted floor lanes, not arbitrary world coordinates. Distinct duties, phases and speeds.

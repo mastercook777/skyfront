@@ -1,11 +1,14 @@
-# Current handoff — v0.5.204
+# Current handoff — v0.5.205
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Tactical AI 2.0
 Producer requests dynamic ground tasks, primary outpost priority and repair escort safety. Shared GroundCommand, committed cross-lane orders, explicit recovery drops and match export AI counters; no combat/economy changes. Added mirrored regressions. CI/online and physical match acceptance pending; existing CI and paused PR #32 unchanged.
 
+## Astra 07 — production promotion
+Producer accepted the Astra 07 full match and authorized all-scene integration. v0.5.205 binds the shared production Vanguard adapter to battle/SIM, Hub bay/turntables, formal OP/Title and legacy OP; legacy rival and isolated review variants remain. Painted launch uses existing registered nozzle centers with larger warm-root/violet-tail effect; original artwork and timing preserved. Build, CI, online and visual acceptance pending.
+
 ## Astra — isolated playable review
-Producer authorizes Codex Astra 07 extraction from b3d521c, not whole-branch merge. Preview `game-astra.html?airframe=07`: combat-detail flight study, shared shoulder grilles and shorter packed nose on current accepted 06.1 humanoid. Preserve chest louvers, close rifle fix, existing motion and weapon interfaces. R7 kept as possible recolored mass-production aircraft later; no unit or balance implementation yet. Earlier previews and production defaults unchanged. Review CI 49294927885 passed build, 55 focused tests and 10 real Playground captures including reversible transformation for R7/07. Chest and held weapon geometry preserved by regression. Rear view partially obstructed by terrain buildings; mobile acceptance pending. No promotion.
+Producer authorizes Codex Astra 07 extraction from b3d521c, not whole-branch merge. Preview `game-astra.html?airframe=07`: combat-detail flight study, shared shoulder grilles and shorter packed nose on current accepted 06.1 humanoid. Preserve chest louvers, close rifle fix, existing motion and weapon interfaces. R7 kept as possible recolored mass-production aircraft later; no unit or balance implementation yet. Earlier previews preserved; production promoted in v0.5.205. Review CI 49294927885 passed build, 55 focused tests and 10 real Playground captures including reversible transformation for R7/07. Chest and held weapon geometry preserved by regression. Rear view partially obstructed by terrain buildings; producer subsequently accepted full-match playtest.
 
 ## C08 — warning continuity and matching red lights (provisional)
 Producer accepts C07 launch impact; requests matching red lights and continuous warning cadence. Five identical .87s warning segments at .78/2/3.22/4.44/5.66s with 1.22s spacing; final tail meets unchanged 6.528s launch/music. Match standby warm-white core #fff0c6, lens #f54628 and red spill #fa2f16 to guide shot. Keep C07 choreography and dialogue clocks; preserve all subsequent Hub and opt-in R8 battle-pool changes. `?comms=1` C08; `&commsCut=c07` comparison. Original C08 build/mobile flow passed retry 49178941781; combined review pending. Physical acceptance pending.

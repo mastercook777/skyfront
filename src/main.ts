@@ -13,6 +13,7 @@ import {bindReadyRoom} from './hub-music';
 import {BattlefieldVegetation} from './vegetation';
 import {poseAircraft,aircraftInspectionHalf,aircraftMissileOffset} from './vehicle';
 import {TransformationRig} from './transformation';
+import {vanguardVisual} from './vanguard-production';
 import {trainingPositions,type SessionMode} from './playground';
 import {createMech,poseMech,aimRifle,rifleMuzzle} from './mech';
 import {advanceGait,strideRatio,gaitProfile,footContacts} from './gait';
@@ -53,7 +54,7 @@ declare const __SKYFRONT_VERSION__:string;
 import {transitionTo} from './scene-transit';
 import {SceneScope} from './scene-scope';
 export type BattleMechVisual={create:typeof createMech;pose:typeof poseMech;aircraft?:()=>T.Group;matchForms?:(plane:T.Group,mech:ReturnType<typeof createMech>)=>void;packForm?:(bridge:TransformationRig)=>void};
-export function mountBattle(scope:SceneScope,route=new URL(location.href),mechVisual?:BattleMechVisual){
+export function mountBattle(scope:SceneScope,route=new URL(location.href),mechVisual:BattleMechVisual=vanguardVisual){
 const simRequested=route.searchParams.get('sim')==='1';let simCourse=parseCourse(route.searchParams.get('course')),flightGate=0,courseGoals=new CourseObjectives(simCourse);
 const airliftPractice=()=>simRequested&&session==='playground'&&simCourse==='airlift';
 const commsEnabled=!simRequested&&(productionCommsProfile().enabled||route.searchParams.get('comms')==='1'&&new URL(location.href).searchParams.get('comms')!=='0');

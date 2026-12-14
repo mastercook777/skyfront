@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {createAircraft,poseAircraft,type FlightRig} from './vehicle';
+import {poseAircraft,type FlightRig} from './vehicle';
+import {createVanguardAircraft} from './vanguard-production';
 
 // The diagnostic display is derived from actual Vanguard meshes, not an alternate chassis.
 // Capture the larger complete mesh surfaces once, omitting decals and tiny hardware.
@@ -42,7 +43,7 @@ export class HubTurntables{
  private readonly largeFighter:Face[];
  private readonly largeMech:Face[];
  constructor(root:T.Object3D){
-  const aircraft=createAircraft();poseAircraft(aircraft,0,0,0);
+  const aircraft=createVanguardAircraft();poseAircraft(aircraft,0,0,0);
   const rig=aircraft.userData.flightRig as FlightRig;rig.plumes.forEach(p=>p.visible=false);
   this.fighter=capture(aircraft);this.mech=capture(root);
   this.largeFighter=capture(aircraft,6500);this.largeMech=capture(root,6500);

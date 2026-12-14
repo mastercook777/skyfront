@@ -1,4 +1,8 @@
 ## v0.5.204 — Astra 07 paired-form Playground
+
+## v0.5.205 — Vanguard Astra 07 production integration
+- Promote accepted Astra 07 player airframe and paired humanoid across battle, SIM, Hub, OP and Title; preserve rival and archived Lab variants. Shared cinematic flight plume, amber/violet layered catapult effects; preserve original painted nozzle registration and cue timing.
+- Add production adapter and cinematic propulsion regressions. Online/visual review pending.
 - Extract Codex flight study b3d521c into an independent module. Share shoulder grille geometry with the current refined humanoid and compensate the longer stowed nose. Preserve the accepted chest louvers, close rifle pose, R1–R7 previews and production defaults. `game-astra.html?airframe=07`. R7 retained as a future mass-production airframe candidate, not an approved new unit.
 
 ## v0.5.203 — R7 detail recovery

@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {createAircraft,poseAircraft,type FlightRig} from './vehicle';
-import {createMech,poseMech} from './mech';
-import {TransformationRig} from './transformation';
+import {poseAircraft,type FlightRig} from './vehicle';
+import type {TransformationRig} from './transformation';
+import {createVanguardAircraft,createVanguardMech,poseVanguardMech,createVanguardBridge} from './vanguard-production';
 import {createUnitModel,aimUnit,type UnitKind} from './unit-art';
 import {cargoScale} from './unit-scale';
 import {createSortieLandscape} from './sortie-landscape';
@@ -33,14 +33,14 @@ export class SortieAnimatic{
  private readonly camera=new T.PerspectiveCamera(48,16/9,.1,240);
  private readonly air=new T.Scene();
  private readonly ground=new T.Scene();
- private readonly plane=createAircraft();
+ private readonly plane=createVanguardAircraft();
  private readonly wingmen:T.Group[];
  private readonly enemies:T.Group[];
  private readonly hero=new T.Group();
- private readonly groundPlane!:ReturnType<typeof createAircraft>;
+ private readonly groundPlane!:ReturnType<typeof createVanguardAircraft>;
  private readonly raidPropulsion!:RaidPropulsion;
  private readonly entryWake!:RaidEntryWake;
- private readonly mech!:ReturnType<typeof createMech>;
+ private readonly mech!:ReturnType<typeof createVanguardMech>;
  private readonly bridge!:TransformationRig;
  private readonly cargo:ReturnType<typeof createUnitModel>[];
  private readonly troops:ReturnType<typeof createUnitModel>[];
@@ -67,7 +67,7 @@ export class SortieAnimatic{
  private readonly flightFill=new T.DirectionalLight(0xaccdff,1.05);
  constructor(canvas:HTMLCanvasElement,private readonly sky:HTMLImageElement,private readonly plate:HTMLImageElement,private readonly veil:HTMLCanvasElement,private readonly flightBack:HTMLCanvasElement,private readonly consoleArt:HTMLImageElement,private readonly releaseReady:HTMLImageElement,private readonly releasePressed:HTMLImageElement,private readonly battlePreview=false,private readonly skyOnly=false){
   const lightSky=skyOnly&&matchMedia('(pointer:coarse)').matches;
-  this.wingmen=skyOnly?[]:[createAircraft(),createAircraft()];this.enemies=skyOnly?[]:Array.from({length:4},()=>createAircraft(true));
+  this.wingmen=skyOnly?[]:[createVanguardAircraft(),createVanguardAircraft()];this.enemies=skyOnly?[]:Array.from({length:4},()=>createVanguardAircraft(true));
   this.cargo=skyOnly?[]:cargoKinds.map(k=>createUnitModel(k));this.troops=skyOnly?[]:Array.from({length:12},(_,i)=>createUnitModel(lineKinds[i%6],i>=6));
   this.renderer=new T.WebGLRenderer({canvas,antialias:!lightSky,alpha:true,powerPreference:'high-performance'});
   this.renderer.setSize(skyOnly&&matchMedia('(pointer:coarse)').matches?960:1280,skyOnly&&matchMedia('(pointer:coarse)').matches?540:720,false);this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.13;this.renderer.setClearColor(0,0);
@@ -76,12 +76,12 @@ export class SortieAnimatic{
   this.air.add(this.plane,...this.wingmen,...this.enemies);
   const sprite=(s:T.Scene,color:number)=>{const o=new T.Sprite(new T.SpriteMaterial({map:this.cloudTex,color,transparent:true,depthWrite:false,opacity:.8}));s.add(o);return o;};
   if(!this.skyOnly){
-  this.groundPlane=createAircraft();this.raidPropulsion=new RaidPropulsion(this.groundPlane);this.entryWake=new RaidEntryWake(this.ground);this.mech=createMech();
+  this.groundPlane=createVanguardAircraft();this.raidPropulsion=new RaidPropulsion(this.groundPlane);this.entryWake=new RaidEntryWake(this.ground);this.mech=createVanguardMech();
   this.ground.add(this.hero,...this.cargo,...this.troops);
   const shade=document.createElement('canvas');shade.width=shade.height=64;const sh=shade.getContext('2d')!,grad=sh.createRadialGradient(32,32,3,32,32,31);grad.addColorStop(0,'rgba(22,27,23,.8)');grad.addColorStop(.5,'rgba(22,27,23,.48)');grad.addColorStop(1,'rgba(22,27,23,0)');sh.fillStyle=grad;sh.fillRect(0,0,64,64);
   const shadowTex=new T.CanvasTexture(shade);
   for(let i=0;i<7;i++){const m=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false,opacity:.7,polygonOffset:true,polygonOffsetFactor:-1}));m.rotation.x=-Math.PI/2;this.ground.add(m);this.contactShadows.push(m);}
-  this.hero.add(this.groundPlane,this.mech.root);this.bridge=new TransformationRig(this.groundPlane,this.mech,this.hero);
+  this.hero.add(this.groundPlane,this.mech.root);this.bridge=createVanguardBridge(this.groundPlane,this.mech,this.hero);
   createSortieLandscape(this.ground,panoramaSceneryClear);this.panorama=new BattlePanorama(this.ground,this.flight.clouds[1]);
   this.ground.add(this.raidJet);this.cleave=new CinematicCleave(this.ground,this.cloudTex,this.troops.slice(6,9));
   for(let i=0;i<3;i++){const f=sprite(this.ground,0xffdf9d);f.material.blending=T.AdditiveBlending;this.supportFlashes.push(f);const m=new T.Mesh(new T.BoxGeometry(i===2?.13:.065,i===2?.13:.065,i===0?2.2:i===1?1.4:1.1),new T.MeshBasicMaterial({color:i===2?0xffa65a:0xffe5a6}));this.ground.add(m);this.supportShots.push(m);}
@@ -167,7 +167,7 @@ export class SortieAnimatic{
   // Use the real saber rig, not a stand-in slash over an idle mech.
   this.mech.equipment.reset();this.mech.aimBlend=0;this.mech.aimYaw=0;
   this.mech.motion.previousHeading=null;this.mech.motion.previousStride=0;this.mech.motion.accel=0;this.mech.motion.turn=0;
-  poseMech(this.mech,t*7,ground?raidGroundSpeed(t):0,f,null,pose.melee);
+  poseVanguardMech(this.mech,t*7,ground?raidGroundSpeed(t):0,f,null,pose.melee);
   this.bridge.update(f);this.hero.updateMatrixWorld(true);
   this.cargo.forEach((u,i)=>{
    const q=cargo[i],s=cargoScale(cargoKinds[i]),moving=q.phase==='grounded';u.visible=!this.battlePreview;
