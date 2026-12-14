@@ -1,0 +1,98 @@
+name: Voice Lab independent draft production
+on:
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: New unique batch ID (e.g. P01-R12)
+        required: true
+        type: string
+      generator:
+        description: Existing tools/voice-lab/generate-*.py path
+        required: true
+        type: string
+  push:
+    branches: ['voice-draft-*']
+    paths: ['tools/voice-lab/draft-request.json']
+permissions:
+  contents: write
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate request
+        id: request
+        env:
+          INPUT_BATCH: ${{ inputs.batch }}
+          INPUT_GENERATOR: ${{ inputs.generator }}
+        run: |
+          python - <<'PY'
+          import json,os,pathlib,re
+          if os.environ['GITHUB_EVENT_NAME']=='workflow_dispatch':
+              r={'batch':os.environ['INPUT_BATCH'],'generator':os.environ['INPUT_GENERATOR']}
+          else:r=json.loads(pathlib.Path('tools/voice-lab/draft-request.json').read_text())
+          batch=r['batch'];generator=r['generator']
+          assert re.fullmatch(r'P[0-9]+-R[0-9]+(?:-[A-Za-z0-9-]+)?',batch),batch
+          assert re.fullmatch(r'tools/voice-lab/generate-[A-Za-z0-9._-]+\.py',generator),generator
+          assert pathlib.Path(generator).is_file()
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('batch='+batch+'\ngenerator='+generator+'\n')
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install production dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg sox libsox-fmt-all
+          python -m pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install qwen-tts==0.1.1 soundfile==0.13.1 praat-parselmouth==0.4.6
+      - name: Hydrate independent store and reject existing batch IDs
+        env:
+          BATCH: ${{ steps.request.outputs.batch }}
+        run: |
+          python tools/voice-lab/draft_store.py hydrate
+          python - <<'PY'
+          import json,os,pathlib
+          c=json.loads(pathlib.Path('public/voice-lab/catalog.json').read_text())
+          assert not any(v['id']==os.environ['BATCH'] for v in c['versions']), 'Use a new batch ID'
+          PY
+      - name: Generate requested audition
+        env:
+          GENERATOR: ${{ steps.request.outputs.generator }}
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+          HF_HUB_DISABLE_XET: '1'
+          PYTHONUNBUFFERED: '1'
+        run: python "$GENERATOR"
+      - name: Validate and publish draft directly (no game build or PR)
+        env:
+          BATCH: ${{ steps.request.outputs.batch }}
+        run: python tools/voice-lab/draft_store.py publish "$BATCH"
+      - name: Refresh CDN registry cache
+        run: |
+          curl --max-time 15 -fsS 'https://purge.jsdelivr.net/gh/mastercook777/skyfront@voice-lab-assets/voice-lab-store/catalog.json' || echo 'CDN refresh unavailable; raw origin remains authoritative'
+      - name: Check public registry
+        env:
+          BATCH: ${{ steps.request.outputs.batch }}
+        run: |
+          python - <<'PY'
+          import json,os,time,urllib.request
+          url='https://raw.githubusercontent.com/mastercook777/skyfront/voice-lab-assets/voice-lab-store/catalog.json'
+          for i in range(8):
+              try:
+                  with urllib.request.urlopen(url+'?run='+os.environ['GITHUB_RUN_ID']+'&attempt='+str(i),timeout=15) as r:c=json.load(r)
+                  if any(e['version']['id']==os.environ['BATCH'] for e in c['versions']):
+                      print('PUBLIC DRAFT FOUND',os.environ['BATCH']);break
+              except Exception as e:print(str(e))
+              time.sleep(5)
+          else:raise RuntimeError('Public registry not yet reachable; inspect published branch')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-draft-${{ steps.request.outputs.batch }}
+          path: |
+            public/voice-lab/${{ steps.request.outputs.batch }}
+            public/voice-lab/catalog.json
+          if-no-files-found: ignore
