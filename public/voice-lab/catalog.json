@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "latest": "P01-R6",
+  "latest": "P01-R7",
   "versions": [
     {
       "id": "R01",
@@ -5264,6 +5264,105 @@
           "pitch_p90_hz": 300.5,
           "reference_text": "That was close! Now that's a fight!",
           "reference_sha256": "f60742693c739579c2fa0525a0ac581f64caf227d8825f023a857ec9b69f0f41"
+        }
+      ]
+    },
+    {
+      "id": "P01-R7",
+      "label": "女主 · 出击许可三版",
+      "run": 49183315858,
+      "archive": "p01-r7/",
+      "report": "p01-r7/report.json",
+      "items": [
+        {
+          "id": "op.launch-a",
+          "role": "operator",
+          "voice": "A",
+          "voiceLabel": "A · 坚定放行",
+          "scene": "launch",
+          "sceneLabel": "出击许可",
+          "style": "出击许可 · A · 坚定放行",
+          "text": "Vanguard, cleared for launch.",
+          "direction": "A capable carrier operator authorizes the hero aircraft amid a repeating launch alarm. Clear, forward, focused projection, brisk and firmly confident, a small lift in energy on CLEARED, decisive downbeat on LAUNCH. Natural animated military sci-fi dialogue, emotionally engaged but not a shout, no long pause, no extra words.",
+          "identity": "Original Operator B speaker embedding + directed expressive reference tokens; experimental, listening required",
+          "seconds": 2.24,
+          "encoded_seconds": {
+            "clean": 2.304,
+            "radio": 2.304
+          },
+          "maxSeconds": 2.5,
+          "files": {
+            "clean": "p01-r7/op.launch-a-clean.mp3",
+            "radio": "p01-r7/op.launch-a-radio.mp3"
+          },
+          "speaker_similarity": 0.9831,
+          "attempts": 2,
+          "selected_seed_index": 2,
+          "wall": 76.17,
+          "pitch_median_hz": 428.6,
+          "pitch_p90_hz": 578.9,
+          "reference_text": "All systems ready. Vanguard, cleared for launch.",
+          "reference_sha256": "a2f4668b0e1c8918d444b592418358382ad2a6d8fa2684f82279aa8a27838d45"
+        },
+        {
+          "id": "op.launch-b",
+          "role": "operator",
+          "voice": "B",
+          "voiceLabel": "B · 战时指令",
+          "scene": "launch",
+          "sceneLabel": "出击许可",
+          "style": "出击许可 · B · 战时指令",
+          "text": "Vanguard, cleared for launch.",
+          "direction": "Urgent operational launch clearance, eyes on instruments, controlled tension and authority. Compact phrasing, sharply articulated callsign, strong clean stress on LAUNCH, firm falling finish. Project through the alarm with intent rather than pitch elevation. No screaming, no robotic announcement, no added words.",
+          "identity": "Original Operator B speaker embedding + directed expressive reference tokens; experimental, listening required",
+          "seconds": 2.0,
+          "encoded_seconds": {
+            "clean": 2.064,
+            "radio": 2.064
+          },
+          "maxSeconds": 2.5,
+          "files": {
+            "clean": "p01-r7/op.launch-b-clean.mp3",
+            "radio": "p01-r7/op.launch-b-radio.mp3"
+          },
+          "speaker_similarity": 0.9888,
+          "attempts": 3,
+          "selected_seed_index": 0,
+          "wall": 60.59,
+          "pitch_median_hz": 365.9,
+          "pitch_p90_hz": 466.3,
+          "reference_text": "Stand by. Vanguard, cleared for launch.",
+          "reference_sha256": "0c6b35605ae538f148edafcc0cfd064e42f51019d75002a77c5ace6c749262b2"
+        },
+        {
+          "id": "op.launch-c",
+          "role": "operator",
+          "voice": "C",
+          "voiceLabel": "C · 信任与期待",
+          "scene": "launch",
+          "sceneLabel": "出击许可",
+          "style": "出击许可 · C · 信任与期待",
+          "text": "Vanguard, cleared for launch.",
+          "direction": "A trusted operator sends her ace into battle. Warm confident recognition of the callsign, a quick natural breath, purposeful clear authorization with an energized but grounded ending. Subtle personal encouragement inside a professional command, not sentimental, not sing-song, no drawn-out vowels or extra words.",
+          "identity": "Original Operator B speaker embedding + directed expressive reference tokens; experimental, listening required",
+          "seconds": 2.4,
+          "encoded_seconds": {
+            "clean": 2.448,
+            "radio": 2.448
+          },
+          "maxSeconds": 2.5,
+          "files": {
+            "clean": "p01-r7/op.launch-c-clean.mp3",
+            "radio": "p01-r7/op.launch-c-radio.mp3"
+          },
+          "speaker_similarity": 0.9849,
+          "attempts": 3,
+          "selected_seed_index": 1,
+          "wall": 69.59,
+          "pitch_median_hz": 404.3,
+          "pitch_p90_hz": 448.0,
+          "reference_text": "You're ready. Vanguard, cleared for launch.",
+          "reference_sha256": "26c1fef10a0e64e5dcadbaf2a81316ebd8a0d4fa1a05d82c8a9920b62b32a41b"
         }
       ]
     }

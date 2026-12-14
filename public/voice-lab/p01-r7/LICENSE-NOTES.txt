@@ -1,0 +1,1 @@
+Qwen3-TTS Apache-2.0. Original synthetic Skyfront Operator B, no third-party voice source. Experimental acting only.
