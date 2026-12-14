@@ -1,4 +1,4 @@
-# Current handoff — v0.5.217
+# Current handoff — v0.5.218
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## R7 wingman review
@@ -8,6 +8,8 @@ Producer accepts R7 livery and Vanguard A2 edge-flow paint. Requests coherent cl
 Opt-in game-astra.html?airframe=07&motion=m12 uses the promoted rig on a cleared range. LAB compares standard and trial movement. Local build and 524 tests passed. Desktop freeze A/B and emulated touch verified. Producer authorized Pages publication of the parameterized Playground only. Default Playground and matches keep production motion. See modules/vanguard-spec.md. Phone feel and producer acceptance pending. Preserve default movement until approval.
 
 M3: producer requests true-run visual alternative using RX-78-2 side-view footage. `game-astra.html?airframe=07&motion=m3` defaults C and retains A/B at the same pose phase. Authored heel-fold/reach keys, restrained torso and raised combat carry; M2 support, distance clock, braking, turn, clearance and production defaults retained. Focused regression added; CI, Pages and visual acceptance pending.
+
+Producer rejects M3's rigid upright upper body as well as M2's excessive sway. `motion.html` D is a separate full-body eight-key pose study with independent editing, loop/scrub, matched phase A/B/C, actual Astra 07 and sole-height correction. No world-space plant or combat integration yet; approve poses/playback before adding IK. Build, tests, online and visual review pending.
 
 ## Tactical AI 2.2
 Producer reports three full helicopters abandoned a 344 HP enemy HQ for distant support. Shared finishing estimator compares nearby force DPS, health, approach time, local AA and own HQ race; committed helicopter strikes ignore remote armor, can engage local AA or abandon losing races. Existing normal siege rules and stats unchanged; diagnostics added. Build/live and human match acceptance pending.

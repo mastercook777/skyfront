@@ -1,0 +1,76 @@
+import * as T from 'three'
+import type {Rig} from './armor'
+import {poseStudy} from './balance'
+
+// Full-body poses, not offsets on top of a sine-wave run. Degrees except
+// root translation and flight clearance (model units). Eight separate keys.
+export const channels=[
+ ['shift','骨盆横移',-.25,.25,.01],['advance','骨盆前移',-.3,.3,.01],['air','脚底离地',0,.35,.01],
+ ['hipPitch','骨盆俯仰',-20,25,1],['hipYaw','骨盆扭转',-25,25,1],['hipRoll','骨盆侧倾',-15,15,1],
+ ['chestPitch','胸部前倾',-10,40,1],['chestYaw','胸部扭转',-35,35,1],['chestRoll','胸部侧倾',-20,20,1],
+ ['headPitch','头部俯仰',-40,20,1],['headYaw','头部转向',-20,20,1],['headRoll','头部侧倾',-15,15,1],
+ ['lHip','左大腿',-80,50,1],['lKnee','左膝',0,115,1],['lFoot','左脚掌俯仰',-45,55,1],
+ ['rHip','右大腿',-80,50,1],['rKnee','右膝',0,115,1],['rFoot','右脚掌俯仰',-45,55,1],
+ ['lArm','左肩前后',-75,65,1],['lOut','左肩外展',-40,-4,1],['lElbow','左肘',-115,-5,1],
+ ['rArm','持枪肩前后',-85,25,1],['rOut','持枪肩外展',4,40,1],['rElbow','持枪肘',-115,-5,1],
+ ['wing','背翼张角',8,32,1]
+] as const
+export type Channel=typeof channels[number][0]
+export type RunKey=Record<Channel,number>
+export const keyNames=['左脚触地','左脚承重','左脚蹬地','腾空 / 右腿前伸','右脚触地','右脚承重','右脚蹬地','腾空 / 左腿前伸'] as const
+const rows=[
+ // root xyz, pelvis xyz, chest xyz, head xyz, left leg, right leg, left arm, right arm, wing
+ [-.035,.035,0, 3,8,-2, 11,-11,3, -13,3,-1, -30,18,-5, 12,75,26, 24,-14,-47, -50,13,-54,15],
+ [-.075,.08,0, 6,3,-4, 19,-4,5, -20,1,-2, -23,36,0, -25,92,20, 8,-15,-58, -44,14,-58,16],
+ [-.04,.13,0, 8,-7,-2, 23,9,2, -24,-2,-1, 8,12,28, -48,62,4, -27,-17,-70, -32,14,-61,17],
+ [0,.11,.14, 5,-10,0, 15,12,-1, -16,-3,0, 26,46,33, -37,14,-8, -37,-15,-72, -29,13,-60,15],
+ [.035,.035,0, 3,-8,2, 12,11,-3, -14,-3,1, 12,75,26, -30,18,-5, -31,-15,-71, -28,13,-62,15],
+ [.075,.08,0, 6,-3,4, 20,4,-5, -21,-1,2, -25,92,20, -23,36,0, -17,-16,-63, -35,14,-60,16],
+ [.04,.13,0, 8,7,2, 24,-9,-2, -25,2,1, -48,62,4, 8,12,28, 17,-16,-49, -46,14,-54,17],
+ [0,.11,.14, 5,10,0, 15,-12,1, -16,3,0, -37,14,-8, 26,46,33, 31,-14,-46, -52,13,-52,15]
+] as const
+export function defaultRunKeys():RunKey[]{
+ return rows.map(row=>Object.fromEntries(channels.map((c,i)=>[c[0],row[i]])) as RunKey)
+}
+// Periodic bounded cubic interpolation: continuous motion through the keys,
+// no stop at every pose and no overshoot beyond the adjacent authored range.
+export function sampleRun(keys:RunKey[],phase:number):RunKey{
+ const x=((phase%1+1)%1)*8,i=Math.floor(x),t=x-i
+ const a=keys[i],b=keys[(i+1)%8],p=keys[(i+7)%8],q=keys[(i+2)%8]
+ const out={} as RunKey
+ for(const [k] of channels){
+  const d=b[k]-a[k],m=(a[k]-p[k])*d>0?Math.sign(d)*Math.min(Math.abs(d),Math.abs(b[k]-p[k])*.5):0
+  const n=(q[k]-b[k])*d>0?Math.sign(d)*Math.min(Math.abs(d),Math.abs(q[k]-a[k])*.5):0
+  const v=(2*t*t*t-3*t*t+1)*a[k]+(t*t*t-2*t*t+t)*m+(-2*t*t*t+3*t*t)*b[k]+(t*t*t-t*t)*n
+  out[k]=T.MathUtils.clamp(v,Math.min(a[k],b[k]),Math.max(a[k],b[k]))
+ }
+ return out
+}
+const rad=T.MathUtils.degToRad
+const box=new T.Box3()
+// Studio-only FK pose. Keep the accepted rig/equipment attachment path.
+// Root height is corrected against the actual sole geometry for inspection;
+// this is NOT a planted-foot solver or a gameplay motion implementation.
+export function poseRunKey(m:Rig,k:RunKey,phase:number){
+ m.root.position.y=0
+ poseStudy(m,phase*Math.PI*2,8,1,null,-1,8,0,false,0,undefined,null,rig=>{
+  rig.pelvis.position.set(k.shift,3.0,k.advance)
+  rig.pelvis.rotation.set(rad(k.hipPitch),rad(k.hipYaw),rad(k.hipRoll))
+  rig.body.rotation.set(rad(k.chestPitch-k.hipPitch),rad(k.chestYaw),rad(k.chestRoll))
+  rig.head.rotation.set(rad(k.headPitch),rad(k.headYaw),rad(k.headRoll))
+  for(let i=0;i<2;i++){
+   const side=i?1:-1,hip=i?k.rHip:k.lHip,knee=i?k.rKnee:k.lKnee,foot=i?k.rFoot:k.lFoot
+   rig.legs[i].rotation.set(rad(hip),side*.025,side*.045)
+   rig.knees[i].rotation.set(rad(knee),0,0)
+   rig.feet[i].rotation.set(rad(foot-hip-knee-k.hipPitch),-side*.025,-side*.045-rad(k.hipRoll))
+   rig.arms[i].rotation.set(rad(i?k.rArm:k.lArm),i?.045:-.04,rad(i?k.rOut:k.lOut))
+   rig.elbows[i].rotation.set(rad(i?k.rElbow:k.lElbow),0,0)
+   rig.hands[i].rotation.set(i?-.075:.03,i?0:-.40,0)
+   rig.wings[i].rotation.set(.19,0,side*rad(k.wing))
+  }
+ })
+ m.root.updateMatrixWorld(true)
+ const low=Math.min(...m.feet.map(f=>box.setFromObject(f,true).min.y))
+ m.root.position.y=k.air-low
+ m.root.updateMatrixWorld(true)
+}

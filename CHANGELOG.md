@@ -1,3 +1,6 @@
+## v0.5.218 — Vanguard full-body Motion Studio D
+- Independent real-model pose authoring at motion.html: eight editable full-body keys, periodic interpolation, actual sole-height preview, phase-synced A/B/C/D, camera views and local draft/export. D is an animation study only; no battle motion changes.
+
 ## v0.5.217 — Panel projection type fix
 - Explicitly type the structural BufferGeometry used for material-group lookup.
 
