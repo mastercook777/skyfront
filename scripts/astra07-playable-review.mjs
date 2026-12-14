@@ -2,6 +2,7 @@ import {chromium} from '@playwright/test';
 import {spawn,execSync} from 'node:child_process';
 import {mkdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
+import {labControl} from './lab-control.mjs';
 const server=spawn('npm',['run','preview','--','--host','127.0.0.1','--port','4179','--strictPort'],{stdio:'ignore'});let browser;
 try{
  for(let i=0;i<100;i++){try{if((await fetch('http://127.0.0.1:4179/')).ok)break;}catch{}await new Promise(r=>setTimeout(r,250));}
@@ -21,10 +22,10 @@ try{
  await p.locator('#transform').click();await p.waitForSelector('#transform[aria-pressed="'+ground+'"]');await p.waitForTimeout(2200);await capture(ground?'ground':'return');
  }
  await p.locator('#lab').click();
- const select=p.locator('#inspectAngle');await select.selectOption('three',{force:true});
- const inspect=p.locator('#inspectMech');await inspect.check({force:true});
+ const select=await labControl(p,'#inspectAngle');await select.selectOption('three');
+ const inspect=await labControl(p,'#inspectMech');if(!(await inspect.isChecked()))await inspect.check();
  if(await p.locator('#close').isVisible())await p.locator('#close').click();await p.waitForTimeout(900);await capture('flight-three');
- await p.locator('#lab').click();await p.locator('#inspectAngle').selectOption('rear',{force:true});if(await p.locator('#close').isVisible())await p.locator('#close').click();await p.waitForTimeout(900);await capture('flight-rear');
+ await p.locator('#lab').click();await (await labControl(p,'#inspectAngle')).selectOption('rear');if(await p.locator('#close').isVisible())await p.locator('#close').click();await p.waitForTimeout(900);await capture('flight-rear');
  assert.deepEqual(errors,[]);
  await p.close();
  }
