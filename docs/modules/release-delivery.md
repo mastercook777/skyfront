@@ -1,27 +1,27 @@
-# Release delivery contract — event-driven (2026-12-14)
+# Event-driven release contract
 
-Producer approved replacing chat-driven CI polling with repository-owned delivery. The deliverable remains a verified playable public release. **Submitted is not completed.** No agent promises automatic repair or background work.
+**Submitted is not completed.** The deliverable is a verified public playable release.
 
 ## Submit
+Create `release/<task>` from current main, make scoped changes, increase package version and open a non-draft owner PR with acceptance criteria and recovery context. Other prefixes/drafts never auto-merge. Use `release/l2-...` or `release/l3-...` to raise (not lower) the minimum test tier. No force-push.
 
-1. Read current main, the owning module and the current release status. Create a fresh same-repository branch named `release/<short-task>` from main. Make scoped changes, increase package.json version and update the owning module/CURRENT. Include concrete acceptance criteria, relevant test additions, producer decisions, and recovery context in the PR body.
-2. Open a non-draft PR into main as repository owner. Its branch prefix is the release authorization. No extra manual approval or polling is required after submission. For an experiment not authorized for production use any other prefix (or a draft). Existing non-release branches are never auto-merged.
-3. The trusted base workflow `release-candidate.yml` tests the exact PR merge tree, not merely the branch tip. Tests run on read-only isolated jobs without deployment secrets or persisted checkout credentials. All required suites must pass. Tests include build, unit, runtime/SIM, formal and R12 communications, cold missile lock, live entry, opening/dialogue, WebKit title, and visual review. Add task-specific checks to the relevant suite; do not replace them with claims in a PR description.
-4. The separate write-capable handoff job runs no candidate code. It checks the exact PR head, tested base, merged tree and version; rejects competing in-flight deployment or stale base. It merges and explicitly dispatches `ci.yml` at main with the expected merge SHA and PR number. The standard token does not trigger ordinary push workflows on merge, hence explicit dispatch. A newer candidate must not silently publish an older commit.
+## Risk tiers
+The trusted main copy of scripts/release-scope.mjs classifies the exact candidate diff; combined changes take the union of required suites. Unknown paths, dependencies, shared runtime/audio/network and CI changes force L3. Local CSS or documentation/version-only changes can use L1. Core feature changes usually require L2. If a cosmetic file changes layout/interaction, raise to L2 explicitly.
+- L1: build, all unit tests, release policy/context tests; online identity and real desktop battle entry.
+- L2: L1 plus affected browser suites; online desktop/mobile battle and SIM.
+- L3: all suites (runtime, comms, lock, live entry, opening, WebKit, visual), workflow lint, full online and CDN fault-injection checks.
+Every release still publishes and verifies immutable CNB bytes and real Chromium/WebKit CORS/hash samples. Nightly 03:00 Singapore time, GitHub runs full pre-release regression read-only against main, without merging or deploying. The same exact merge-tree and version checks apply to all tiers. Test execution uses read-only jobs without secrets; the separate privileged handoff executes no candidate code. It rejects stale base, changed head, wrong merged tree and competing delivery, then explicitly dispatches main deployment (token-originated merges do not trigger normal push CI).
 
-## Delivery and status
+## Status
+- TESTING: open PR + candidate run, with selected level and required suites.
+- DEPLOYING: tested merge recorded in PR and candidate-status.json.
+- VERIFYING: Pages deployed; mirror/online checks pending.
+- COMPLETED: build, Pages, CNB and tier-specific real online checks succeeded; final PR comment and release-status.json include SHA/version/level/run.
+- BLOCKED: any required stage failed or cancelled. Pages can already be live after a later-stage failure; do not call that completed.
 
-- **DEVELOPING**: branch changes not yet submitted.
-- **TESTING**: open release PR and running Release candidate workflow; matrix suite conclusions and artifacts are the evidence.
-- **DEPLOYING**: candidate passed and merged; PR comment records SHA/version and candidate run. Build and deploy explicitly publishes Pages and calls the existing CNB workflow, then runs the real online browser checks.
-- **VERIFYING**: Pages deployed; CNB and real public battle/SIM/identity checks still running. Pages includes release.json (version and immutable source SHA).
-- **COMPLETED**: Build and deploy's final report confirms build, deploy (existing online bytes and entry checks), CNB and actual online Chromium battle/SIM checks all succeeded. PR comment and release-status.json artifact provide durable machine-readable result.
-- **BLOCKED**: prepare/test/handoff/deployment/mirror/online failed. PR comment or Actions failed/cancelled run identifies the exact stage; candidate-status.json or release-status.json records the checkpoint when report job runs. A cancelled run is never a success. Pages may already be live if later verification failed; report it as deployed but unverified, not completed.
+Resume via PR/Actions, not chat polling. Before merge, fix and push same branch; stale base requires update and retest. If merge succeeded but dispatch failed, rerun handoff or explicitly dispatch exact SHA/PR. After merge, code fixes use a new release PR; infrastructure-only failures may rerun failed jobs if SHA is still current. No guarantee an AI wakes automatically; GitHub notification delivery depends on subscriptions. Prefer one delivery at a time. Manual main push remains emergency-only and defaults to L3 online checks.
 
-Find the latest release via the release PR, linked Actions run and its report artifact. Resume only the exact failed task. For pre-merge failure fix on the same branch and push; for stale base update branch to main, recheck version and retest. For infrastructure-only failure rerun failed jobs if the tested SHA is still current. If merge succeeded but dispatch failed, rerun handoff (or dispatch Build and deploy manually with exact SHA/PR). For post-merge code failure create a new release PR from current main; do not force push or silently roll back. Manual main pushes remain an emergency/legacy route, not the default. The final report still gates those deployments, but candidate PR tests apply only to release PRs. GitHub notification delivery depends on the user's GitHub subscription settings; the PR/run itself is authoritative.
+Bootstrap PR #32 installs this mechanism on its fixed owner-controlled branch after L3 passes; then prove a regular release PR before declaring autonomy validated. Existing v0.5.190 Pages succeeded, while old CNB JS-loss recovery, sortie confirmation, intermittent desktop comms and mobile HUD checks exposed debt. Recovery/confirmation and pose entry fixes are in PR #32; remaining failed suites must be investigated, not silently waived.
 
-GitHub Actions concurrency retains at most one pending run in a group; a cancelled run remains visibly cancelled and must be retried if still wanted. Prefer one approved delivery at a time; independent development branches are fine. No waiting loop or scheduled ChatGPT polling. No guarantee that a failed run will wake an AI; inspect PR checkpoint when resuming. Bootstrap this workflow on a non-release branch, verify it before installation, then exercise a real `release/` PR before declaring autonomous delivery validated.
-
-## Initial baseline repairs
-
-Existing v0.5.190 Pages deployed, while CNB recovery test failed because the static opening watchdog never exposed the skip link under total JS loss. Restore the link and a root retry watchdog; ordinary loading remains unchanged. The existing single-document test expected an explicit accepted sortie marker absent since integration; restore the marker at actual command acceptance (not a test-only flag). Legacy pose review targets the explicit Playground route rather than formal root. These are scoped recovery and regression compatibility fixes, not game content changes.
+## Context budget
+Only AGENTS.md (3 KiB maximum) and CURRENT.md (1.5 KiB maximum) are mandatory at start. The CI policy test enforces both. Use INDEX and owning modules on demand, archive superseded decisions, never accumulate history in CURRENT.
