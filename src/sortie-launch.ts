@@ -1,4 +1,4 @@
-import {layeredLaunchPose,ease,clamp} from './sortie-timeline';
+import {layeredLaunchPose,ease,clamp,catapultImpact} from './sortie-timeline';
 // All distances are in the original 640×360 shot coordinate system. The output
 // canvas may be higher resolution; the painted scene and effects stay registered.
 type Point=[number,number];
@@ -119,14 +119,15 @@ function nozzle(c:CanvasRenderingContext2D,nx:number,ny:number,rx:number,ry:numb
  c.strokeStyle=rgba(105,189,255,.48*thrust);c.lineWidth=.045;c.beginPath();c.ellipse(0,0,.88,.88,0,0,2*Math.PI);c.stroke();
  for(let j=0;j<8;j++){const q=j*Math.PI/4+elapsed*.25;c.strokeStyle=rgba(174,228,255,.28*thrust);c.beginPath();c.moveTo(Math.cos(q)*.84,Math.sin(q)*.84);c.lineTo(Math.cos(q)*.96,Math.sin(q)*.96);c.stroke();}c.restore();
 }
-export function renderLayeredLaunch(c:CanvasRenderingContext2D,plane:HTMLImageElement,sky:HTMLImageElement,tunnel:HTMLImageElement,p:number,elapsed:number,compact=false,standby=false,polish=false,unified=false){
+export function renderLayeredLaunch(c:CanvasRenderingContext2D,plane:HTMLImageElement,sky:HTMLImageElement,tunnel:HTMLImageElement,p:number,elapsed:number,compact=false,standby=false,polish=false,unified=false,impact?:{elapsed:number;motion:boolean}){
  const a=layeredLaunchPose(p),cam=launchCamera(p),w=a.width,h=w*plane.naturalHeight/plane.naturalWidth,x=a.x-w/2,y=a.y-h/2;
  const anchor=(u:number,v:number):Point=>[x+w*u,y+h*v];
  const ns=[anchor(.252,.725),anchor(.459,.729)],r=w*.044,ry=h*.127,thrust=standby?.035:a.thrust,len=w*(.055+.49*thrust),inside=1-a.exit;
  const rotatePoint=([px,py]:Point):Point=>{const dx=px-a.x,dy=py-a.y,co=Math.cos(a.attitude),si=Math.sin(a.attitude);return [a.x+dx*co-dy*si,a.y+dx*si+dy*co];};
  const bg=makePlate(sky,tunnel,p,compact,standby,polish,unified),profile=launchRenderProfile(compact),sx=c.canvas.width/W,sy=c.canvas.height/H;
  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,c.canvas.width,c.canvas.height);c.save();c.scale(sx,sy);
- const jitter=a.shake*.55;c.translate(Math.sin(elapsed*52)*jitter,Math.sin(elapsed*63)*jitter);c.translate(W/2,H/2);c.scale(1.015,1.015);c.translate(-W/2,-H/2);
+ const hit=impact&&!standby?catapultImpact(impact.elapsed):{x:0,y:0,dust:0};
+ const jitter=impact&&!impact.motion?0:a.shake*.55;c.translate(Math.sin(elapsed*52)*jitter+(impact?.motion?hit.x:0),Math.sin(elapsed*63)*jitter+(impact?.motion?hit.y:0));c.translate(W/2,H/2);c.scale(1.015,1.015);c.translate(-W/2,-H/2);
  c.drawImage(bg,0,0,W,H);
  // Thermal refraction: sample the actual painted background only behind nozzles.
  for(const [nx,ny] of ns.map(rotatePoint))heat(c,bg,nx,ny,len*1.22,r*1.6,elapsed,thrust*(.3+.7*inside),-.235+a.attitude,profile.heatStep);
@@ -142,6 +143,16 @@ export function renderLayeredLaunch(c:CanvasRenderingContext2D,plane:HTMLImageEl
  // never a timer-driven emitter: scrubbing and replay give identical frames.
  const smoke=ease((p-.07)/.25)*(1-ease((p-.70)/.17));
  if(smoke>.001){c.save();for(let i=0;i<13;i++){const q=(elapsed*.85+i*.381966)%1,spread=(i%2?1:-1),vx=a.x-w*.27-q*(w*.68+28),vy=floorY-2+spread*(3+q*9)-q*10;const size=w*(.19+.28*q);c.globalAlpha=smoke*(1-q)*(.32+.09*(i%3));c.drawImage(vapor,vx-size/2,vy-size*.19,size,size*.38);}c.restore();}
+ // First-beat mechanical pressure burst. Reuse the OP tire-vapour texture;
+ // the emission stays at the catapult's initial wheel contact instead of
+ // chasing the aircraft. Floor-only, no white screen or new particle loop.
+ if(hit.dust>.001){const start=layeredLaunchPose(0),w0=start.width,h0=w0*plane.naturalHeight/plane.naturalWidth,x0=start.x-w0/2,y0=start.y-h0/2,age=clamp(impact!.elapsed/.52);
+  c.save();
+  for(let wheel=0;wheel<2;wheel++){const gx=x0+w0*(wheel===0?.35:.58),gy=y0+h0*.86+24*w0/400;
+   for(let i=0;i<5;i++){const offset=(i-2)*8,spread=age*(16+i*5),size=48+age*(60+i*7);c.globalAlpha=hit.dust*(.40-i*.035);c.drawImage(tireVapor,gx-15-age*54+offset-spread-size*.5,gy-5-age*9+(i%2?4:-2)-size*.24,size,size*.43);}
+  }
+  c.restore();
+ }
  if(a.gear>.001){c.save();c.globalAlpha=a.gear;for(const u of [.35,.58]){const [gx,gy]=anchor(u,.86),s=w/400;const gy2=gy+24*s*a.gear;c.strokeStyle='#87939c';c.lineWidth=Math.max(.6,4*s);c.beginPath();c.moveTo(gx,gy);c.lineTo(gx+3*s,gy2);c.stroke();c.strokeStyle='#17212b';c.lineWidth=Math.max(.4,1.3*s);c.beginPath();c.moveTo(gx-2*s,gy);c.lineTo(gx+1*s,gy2);c.stroke();c.fillStyle='#141c27';c.beginPath();c.ellipse(gx+3*s,gy2,Math.max(.2,5.3*s*a.gear),Math.max(.2,9*s*a.gear),0,0,2*Math.PI);c.fill();c.fillStyle='#53626f';c.beginPath();c.ellipse(gx+3*s,gy2,Math.max(.15,2.4*s*a.gear),Math.max(.15,4*s*a.gear),0,0,2*Math.PI);c.fill();}c.restore();}
  // Rigid attitude correction: body, plume, nozzle and wing anchors rotate together.
  c.save();c.translate(a.x,a.y);c.rotate(a.attitude);c.translate(-a.x,-a.y);
