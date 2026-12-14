@@ -6,7 +6,7 @@ import {TransformationRig} from '../transformation'
 import {poseStudy} from './balance'
 import {refine} from './refine'
 import {flightStudy,matchShoulders,packNose} from './flight-07'
-import {aceWingMarkings,wingUV} from '../wing-markings'
+import {aceWingMarkings,wingUV,mainWingSections} from '../wing-markings'
 
 const rig=(p:T.Group)=>p.userData.flightRig as FlightRig
 const pivots=(r:FlightRig)=>[r.nose,r.canopy,r.fuselage,...r.wings,...r.pods,...r.foldedArms,...r.missileRacks,
@@ -109,4 +109,35 @@ it('moves the two red bars outboard in parallel without increasing stripe area',
  }
  const slope=(m:typeof b[number])=>(m.points[1][1]-m.points[0][1])/(m.points[1][0]-m.points[0][0]);
  expect(slope(b[2])).toBeCloseTo(slope(b[3]));
+});
+
+it('keeps new livery strokes inside the authored wing, including both edges of each stroke',()=>{
+ for(const layout of ['edge-pair','single','nose'] as const){
+  const marks=aceWingMarkings(layout).filter(m=>m.color===0xc9323d);
+  expect(marks).toHaveLength(layout==='nose'?0:2);
+  for(const mark of marks)for(let i=1;i<mark.points.length;i++){
+   const [x,z]=mark.points[i-1],[u,v]=mark.points[i],scale=mark.width*.56/Math.hypot(u-x,v-z);
+   for(let k=0;k<=8;k++)for(const side of [-1,1]){
+    const span=x+(u-x)*k/8+(z-v)*scale*side,depth=z+(v-z)*k/8+(u-x)*scale*side;
+    expect(span).toBeGreaterThan(0);expect(span).toBeLessThan(2.22);
+    let j=0;while(j<2&&span>mainWingSections[j+1][0])j++;
+    const [a,af,ar]=mainWingSections[j],[b,bf,br]=mainWingSections[j+1],t=(span-a)/(b-a);
+    expect(depth).toBeLessThan(af+(bf-af)*t);expect(depth).toBeGreaterThan(ar+(br-ar)*t);
+   }
+  }
+ }
+});
+it('preserves geometry of the nose and non-wing meshes for all three livery candidates',()=>{
+ const original=flightStudy(true);
+ const data=(p:T.Group)=>{const out:unknown[]=[];p.traverse(n=>{
+  if(!(n instanceof T.Mesh))return;
+  let node:T.Object3D|null=n;while(node){if(rig(p).wings.some(w=>w===node))return;node=node.parent;}
+  out.push([n.name,Array.from(n.geometry.attributes.position.array)]);
+ });return out;};
+ const wingData=(p:T.Group)=>rig(p).wings.map(w=>{const out:unknown[]=[];w.traverse(n=>{if(n instanceof T.Mesh)out.push(Array.from(n.geometry.attributes.position.array));});return out;});
+ const noseColors=(p:T.Group)=>{const out:unknown[]=[];rig(p).nose.traverse(n=>{if(n instanceof T.Mesh&&n.geometry.attributes.color)out.push(Array.from(n.geometry.attributes.color.array));});return out;};
+ for(const layout of ['edge-pair','single','nose'] as const){
+  const candidate=flightStudy(true,layout);expect(data(candidate)).toEqual(data(original));expect(wingData(candidate)).not.toEqual(wingData(original));
+  if(layout==='nose')expect(noseColors(candidate)).not.toEqual(noseColors(original));else expect(noseColors(candidate)).toEqual(noseColors(original));
+ }
 });

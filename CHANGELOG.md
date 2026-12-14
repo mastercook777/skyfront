@@ -1,3 +1,6 @@
+## v0.5.212 — Vanguard livery studies A/B/C
+- Wingman Lab: A follows the leading edge with staggered paired bars, B uses one dominant stripe and small outer recognition tick, C removes dorsal wing bars and moves red to the nose facets while keeping red tips. Original and previous comparison preserved; lazy-loaded candidate models and fixed camera on switch. No production change.
+
 ## v0.5.211 — Finishing strike boundary regression
 - Correct solo-aircraft survival regression: 78 HP HQ remains feasible; 100 HP HQ fails the conservative survival budget. Preserve production behavior and risk guard.
 

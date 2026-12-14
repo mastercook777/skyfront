@@ -1,8 +1,8 @@
-# Current handoff — v0.5.211
+# Current handoff — v0.5.212
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## R7 wingman review
-Producer approves gray-white/navy/light-blue R7 production escort livery and three-ship preview. `wingman.html` compares Astra 07 with 02/03 in flight; orbit, solo inspection, plume toggle. Existing R7 geometry and previous Lab remain; no new combat unit or OP/Title change until visual acceptance. Producer accepts R7 appearance and requests Vanguard red-bar placement review. Wingman Lab defaults to B (outboard parallel bars), A toggle preserves original, plus solo Vanguard and top view. Production defaults unchanged; new visual acceptance and Pages check pending.
+Producer approves gray-white/navy/light-blue R7 production escort livery and three-ship preview. `wingman.html` compares Astra 07 with 02/03 in flight; orbit, solo inspection, plume toggle. Existing R7 geometry and previous Lab remain; no new combat unit or OP/Title change until visual acceptance. Producer accepts R7 appearance and requests Vanguard red-bar placement review. Producer finds previous parallel bars awkward; compare three new directions in Wingman Lab: A leading-edge paired bars, B one stripe + small tick, C clean wings with red nose facets and existing red tips. ORIGINAL and PREVIOUS preserved, same camera, solo/formation/top view. Production defaults unchanged; visual acceptance and Pages check pending.
 
 ## Vanguard movement review
 Opt-in game-astra.html?airframe=07&motion=m12 uses the promoted rig on a cleared range. LAB compares standard and trial movement. Local build and 524 tests passed. Desktop freeze A/B and emulated touch verified. Producer authorized Pages publication of the parameterized Playground only. Default Playground and matches keep production motion. See modules/vanguard-spec.md. Phone feel and producer acceptance pending. Preserve default movement until approval.

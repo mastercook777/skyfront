@@ -17,21 +17,30 @@ document.querySelector('#stage')!.append(renderer.domElement);
 const camera=new T.PerspectiveCamera(39,innerWidth/innerHeight,.1,180);
 const orbit=new OrbitControls(camera,renderer.domElement);
 orbit.enableDamping=true;orbit.enablePan=false;orbit.minDistance=6;orbit.maxDistance=52;
-const originalLead=createVanguardAircraft(false,true),sweptLead=flightStudy(true,'swept'),left=createR7Wingman('02'),right=createR7Wingman('03');
-scene.add(originalLead,sweptLead,left,right);
-let mode='formation',burn=true,stripes:AceStripeLayout=new URL(location.href).searchParams.get('stripes')==='original'?'original':'swept';
+const left=createR7Wingman('02'),right=createR7Wingman('03');
+scene.add(left,right);
+const labels:Record<AceStripeLayout,string>={original:'ORIGINAL',swept:'PREVIOUS', 'edge-pair':'A · EDGE PAIR',single:'B · SINGLE + TICK',nose:'C · CLEAN WING'};
+const requested=new URL(location.href).searchParams.get('stripes');
+let mode='formation',burn=true,stripes:AceStripeLayout=requested&&Object.prototype.hasOwnProperty.call(labels,requested)?requested as AceStripeLayout:'edge-pair';
+const leads=new Map<AceStripeLayout,T.Group>();
+function getLead(){
+ let lead=leads.get(stripes);
+ if(!lead){lead=stripes==='original'?createVanguardAircraft(false,true):flightStudy(true,stripes);leads.set(stripes,lead);scene.add(lead);}
+ return lead;
+}
 const status=document.querySelector<HTMLElement>('#status')!;
 function refreshStripes(){
  const show=mode==='formation'||mode==='lead';
- originalLead.visible=show&&stripes==='original';sweptLead.visible=show&&stripes==='swept';
+ const selected=getLead();
+ for(const lead of leads.values()){lead.visible=show&&lead===selected;lead.position.set(0,mode==='formation'?.45:0,mode==='formation'?3.8:0);}
  document.body.dataset.stripes=stripes;
- const b=document.querySelector<HTMLButtonElement>('#stripes')!;b.textContent=stripes==='swept'?'RED BARS · B':'RED BARS · A';b.setAttribute('aria-pressed',String(stripes==='swept'));
- status.textContent=mode==='formation'?'VANGUARD / R7 02 / R7 03 · '+stripes.toUpperCase():mode==='lead'?'VANGUARD · '+stripes.toUpperCase():'R7 / '+mode+' · STANDARD ISSUE';
+ document.querySelectorAll<HTMLButtonElement>('[data-stripes]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.stripes===stripes)));
+ status.textContent=mode==='formation'?'VANGUARD / R7 02 / R7 03 · '+labels[stripes]:mode==='lead'?'VANGUARD · '+labels[stripes]:'R7 / '+mode+' · STANDARD ISSUE';
 }
 function view(next:string){
  mode=next;const formation=mode==='formation';
  left.visible=formation||mode==='02';right.visible=formation||mode==='03';
- for(const lead of [originalLead,sweptLead])lead.position.set(0,formation?.45:0,formation?3.8:0);left.position.set(formation?-5.3:0,formation?-.35:0,formation?-1.5:0);
+ left.position.set(formation?-5.3:0,formation?-.35:0,formation?-1.5:0);
  right.position.set(formation?5.3:0,formation?-.35:0,formation?-1.5:0);
  orbit.target.set(0,0,formation?.2:0);
  const d=formation?Math.max(24,25/camera.aspect):12;
@@ -43,9 +52,9 @@ function view(next:string){
 document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b=>b.onclick=()=>view(b.dataset.mode!));
 document.querySelector<HTMLButtonElement>('#burn')!.onclick=e=>{burn=!burn;(e.currentTarget as HTMLButtonElement).setAttribute('aria-pressed',String(burn));};
 document.querySelector<HTMLButtonElement>('#reset')!.onclick=()=>view(mode);
-document.querySelector<HTMLButtonElement>('#stripes')!.onclick=()=>{stripes=stripes==='original'?'swept':'original';refreshStripes();};
+document.querySelectorAll<HTMLButtonElement>('[data-stripes]').forEach(b=>b.onclick=()=>{stripes=b.dataset.stripes as AceStripeLayout;refreshStripes();});
 document.querySelector<HTMLButtonElement>('#top')!.onclick=()=>{const d=mode==='formation'?Math.max(26,25/camera.aspect):13;camera.position.copy(orbit.target).add(new T.Vector3(0,d,.001));orbit.update();};
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);view(mode);});
 view('formation');
-renderer.setAnimationLoop(t=>{for(const plane of [originalLead,sweptLead,left,right])if(plane.visible){poseAircraft(plane,0,burn?19:0,t,burn);for(const plume of plane.userData.flightRig.plumes as T.Mesh[])plume.visible=burn;}orbit.update();renderer.render(scene,camera);});
+renderer.setAnimationLoop(t=>{for(const plane of [...leads.values(),left,right])if(plane.visible){poseAircraft(plane,0,burn?19:0,t,burn);for(const plume of plane.userData.flightRig.plumes as T.Mesh[])plume.visible=burn;}orbit.update();renderer.render(scene,camera);});
 document.body.dataset.ready='true';

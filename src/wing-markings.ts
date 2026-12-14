@@ -21,11 +21,16 @@ export function wingUV(span:number,z:number):WingPoint{
  return [x/last[0],Math.max(0,Math.min(1,(front-z)/(front-rear)))];
 }
 
-export type AceStripeLayout='original'|'swept';
+export type AceStripeLayout='original'|'swept'|'edge-pair'|'single'|'nose';
 // Lab-only candidate. Shared source coordinates keep both bars on the existing
 // wing surface; preserve signal hue, widths, and all non-signal markings.
 export function aceWingMarkings(layout:AceStripeLayout='original'):WingMark[]{
  const marks=wingMarkings();
  if(layout==='original')return marks;
+ // A: paired, leading-edge-following marks with staggered lengths. B: one
+ // dominant stripe and one short recognition tick. C: clean wing, nose accents.
+ if(layout==='edge-pair')return marks.map((mark,i)=>i===2?{...mark,width:.095,points:[[1.13,-.39],[1.38,-.58],[1.89,-.98]]}:i===3?{...mark,width:.075,points:[[1.48,-.85],[2.00,-1.26]]}:mark);
+ if(layout==='single')return marks.map((mark,i)=>i===2?{...mark,width:.125,points:[[1.17,-.65],[1.43,-.85],[1.94,-1.25]]}:i===3?{...mark,width:.055,points:[[1.91,-1.02],[2.10,-1.17]]}:mark);
+ if(layout==='nose')return marks.filter((_,i)=>i!==2&&i!==3);
  return marks.map((mark,i)=>i===2?{...mark,points:[[1.39,-1.12],[1.83,-1.45]]}:i===3?{...mark,points:[[1.64,-.96],[2.08,-1.29]]}:mark);
 }

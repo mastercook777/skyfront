@@ -21,7 +21,7 @@ function shell(g:Skin,rows:Station[],paint:Paint,front=pearl,rear=gunmetal){
 const glass=new T.MeshPhysicalMaterial({color:0x0b2544,roughness:.15,metalness:.16,clearcoat:.79,
  clearcoatRoughness:.12,transparent:true,opacity:.79,depthWrite:false})
 
-function cockpit(r:FlightRig,near:boolean){
+function cockpit(r:FlightRig,near:boolean,stripes:AceStripeLayout){
  const {nose,canopy}=r
  strip(nose)
  const interior=canopy.getObjectByName('cockpit-interior') as T.Group
@@ -29,7 +29,7 @@ function cockpit(r:FlightRig,near:boolean){
  const g=new Skin(nose)
  shell(g,[[-.54,.493,-.213,.39],[-.27,.538,-.235,.429],[.21,.516,-.249,.405],[.87,.426,-.207,.342],
   [1.37,.351,-.173,.254],[1.646,.313,-.161,.199],[2.14,.257,-.13,.115],[2.72,.152,-.093,.046],[3.04,.041,-.078,-.008]],
-  (i,j)=>i===7?pearl:j===0?pearl:i<5&&(j===3||j===9)?blue:i<4&&(j===4||j===8)?navy:white)
+  (i,j)=>stripes==='nose'&&(i===5||i===6)&&(j===5||j===8)?0xc9323d:i===7?pearl:j===0?pearl:i<5&&(j===3||j===9)?blue:i<4&&(j===4||j===8)?navy:white)
  // A flush service cap and the same gold datum as the head crest.
  shell(g,[[1.773,.119,.13,.188],[1.862,.162,.105,.171],[2.08,.103,.08,.131]],(i,j)=>j===5||j===8?steel:white,pearl)
  shell(g,[[1.824,.039,.166,.185],[1.93,.029,.138,.167]],gold,gold)
@@ -238,7 +238,7 @@ function surfaces(r:FlightRig,i:number,s:number,near:boolean,stripes:AceStripeLa
 export function flightStudy(near=true,stripes:AceStripeLayout='original'){
  const plane=createAircraft(),r=plane.userData.flightRig as FlightRig
  plane.userData.airframeStyle='astra-07'
- cockpit(r,near);spine(r,near)
+ cockpit(r,near,stripes);spine(r,near)
  for(const i of [0,1]){
   const s=i?1:-1
   r.missileRacks[i].add(grille())
