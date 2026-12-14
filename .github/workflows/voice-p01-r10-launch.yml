@@ -1,0 +1,82 @@
+name: P01-R10 professional operator launch auditions
+on:
+  push:
+    branches: [voice-p01-r10-operator-professional-launch]
+    paths: ['.github/workflows/voice-p01-r10-launch.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  produce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install validated CPU dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg sox libsox-fmt-all
+          python -m pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install qwen-tts==0.1.1 soundfile==0.13.1 praat-parselmouth==0.4.6
+      - name: Recover A and B from original audio artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: p01-r10-launch
+          run-id: 49199913970
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/r10-original
+      - name: Restore A/B and synthesize C only
+        env:
+          R10_RECOVERY_DIR: ${{ runner.temp }}/r10-original
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+          HF_HUB_DISABLE_XET: '1'
+          PYTHONUNBUFFERED: '1'
+        run: python tools/voice-lab/generate-p01-revision10.py
+      - name: Validate isolated batch and unchanged preceding versions
+        run: |
+          python - <<'PY'
+          import json,pathlib,hashlib,subprocess
+          lab=pathlib.Path('public/voice-lab')
+          def read(p):return json.loads((lab/p).read_text())
+          prior=json.loads(subprocess.check_output(['git','show','HEAD:public/voice-lab/catalog.json']))
+          c=read('catalog.json');assert c['latest']=='P01-R10' and c['versions'][:-1]==prior['versions']
+          r=read('p01-r10/report.json');m=read('p01-r10/manifest.json')
+          assert c['versions'][-1]['items']==r and len(r)==3 and len(m['sha256'])==6
+          assert all(x['text']=='Vanguard, cleared for launch.' and x['encoded_seconds']['radio']<=2.5 for x in r)
+          assert r[0]['reference_id']=='master' and r[1]['reference_id']=='op.hq.attack.alt'
+          assert r[2]['reference_id'] in {'master','op.post.lost.original','op.hq.critical.original','op.hq.attack.alt'}
+          for key in ('op.launch-a','op.launch-b'):
+              assert m['diagnostics'][key]['recovered_from_artifact']==16711659274
+          for p,h in m['sha256'].items():assert hashlib.sha256((lab/p).read_bytes()).hexdigest()==h,p
+          for p,h in read('p01-r9/manifest.json')['sha256'].items():assert hashlib.sha256((lab/p).read_bytes()).hexdigest()==h,p
+          assert not subprocess.check_output(['git','diff','--name-only','--','src','public/voice-lab/p01-r7','public/voice-lab/p01-r9'],text=True).strip()
+          print('PASS three R10 launch candidates; R7 and R9 catalog/audio unchanged; runtime untouched')
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/voice-lab-launch-r10.spec.ts --workers=1
+      - name: Commit only audition assets and catalog
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/voice-lab/p01-r10 public/voice-lab/catalog.json
+          git commit -m 'P01-R10: professional calm operator launch audition'
+          git push origin HEAD:voice-p01-r10-operator-professional-launch
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p01-r10-launch
+          path: |
+            public/voice-lab/p01-r10
+            public/voice-lab/catalog.json
+            test-results
+          if-no-files-found: ignore
