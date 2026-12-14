@@ -1,3 +1,6 @@
+## v0.5.211 — Finishing strike boundary regression
+- Correct solo-aircraft survival regression: 78 HP HQ remains feasible; 100 HP HQ fails the conservative survival budget. Preserve production behavior and risk guard.
+
 ## v0.5.210 — Vanguard recognition-bar A/B
 - Wingman Lab only: B shifts the two red wing bars outboard, parallel to sweep and further apart; A preserves original. Instant toggle, solo Vanguard and top view. Production aircraft, escorts and OP/Title unchanged.
 
