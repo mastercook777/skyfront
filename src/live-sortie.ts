@@ -14,6 +14,7 @@ import {readTrack,writeTrack} from './op-local-audio';
 import {C06,C06_END,C07_BLEND,C07_SETTLE,C07_WARNING,C08_WARNING,c06Enabled,c07Enabled,c08Enabled,c06Alarm,c06ActualTime,c06SceneTime,r12CompositionEnabled,cutinExitOpacity} from './comms-sortie-timing';
 import {audioContext} from './runtime-audio';
 const base=import.meta.env.BASE_URL;
+const SORTIE_VISUAL_BUDGET=22000,SORTIE_START_BUDGET=SORTIE_VISUAL_BUDGET+2000;
 const TRACK='op/audio/break-through-r2-take1.mp3',KEY='battle-sortie-official-5d2c337c268ff4d846d340e72d04025b0932c9fb';
 const img=(path:string)=>{const i=new Image();i.src=base+path;return i;};
 export class LiveSortie{
@@ -46,7 +47,7 @@ export class LiveSortie{
  private preparePromise:Promise<boolean>|null=null;
  private audioPromise:Promise<void>|null=null;
  private alarmPromise:Promise<void>|null=null;private skyFrozen=false;
- private readonly visualClock=new EntryFrameClock();private rawTime=0;private trackBuffer:AudioBuffer|null=null;private alarmBuffer:AudioBuffer|null=null;private trackReady=false;private playing=false;private generation=0;private time=0;private wall=0;private clock=false;private waiting=0;private skipRequested=false;
+ private readonly visualClock=new EntryFrameClock();private rawTime=0;private trackBuffer:AudioBuffer|null=null;private alarmBuffer:AudioBuffer|null=null;private trackReady=false;private prepared=false;private worldReady=false;private startClock=false;private playing=false;private generation=0;private time=0;private wall=0;private clock=false;private waiting=0;private skipRequested=false;
  active=false;music=false;
  constructor(private game:HTMLElement,enabled=productionCommsProfile().enabled){
   this.c06=enabled&&c06Enabled();this.c07=enabled&&c07Enabled();this.c08=enabled&&c08Enabled();this.diagonal=enabled&&r12CompositionEnabled();this.impactPolish=this.c08&&productionCommsProfile().pool==='r12'&&new URL(location.href).searchParams.get('impact')!=='legacy';this.go=this.c06?C06.go:BATTLE_GO;this.end=this.c06?C06_END:LIVE_END;this.audio=new BattlePreviewAudio(this.end,this.go);
@@ -61,7 +62,7 @@ export class LiveSortie{
  prewarm(){
   if(!this.preparePromise){
    const assets=this.assets??=this.images();
-   this.preparePromise=bounded(Promise.all(Object.values(assets).map(decodeAssetImage)),22000).then(()=>{this.game.dataset.sortieWarmHits=String(Object.values(assets).filter(i=>i.dataset.assetSource==='warm-cache').length);return true;}).catch(()=>{this.preparePromise=null;this.assets=null;return false;});
+   this.preparePromise=bounded(Promise.all(Object.values(assets).map(decodeAssetImage)),SORTIE_VISUAL_BUDGET).then(()=>{this.game.dataset.sortieWarmHits=String(Object.values(assets).filter(i=>i.dataset.assetSource==='warm-cache').length);return true;}).catch(()=>{this.preparePromise=null;this.assets=null;return false;});
   }
   if(!this.alarmPromise)this.alarmPromise=(async()=>{try{const b=await fetchOpeningAudio(base+'op/audio/sortie-alert-b-bs05.wav');const original=await bounded(this.audio.decode(b,warningDurationValid),12000);this.alarmBuffer=this.c06?c06Alarm(original,audioContext(),this.c07,this.c08):original;}catch{/* no substituted alarm */}})();
   if(!this.audioPromise)this.audioPromise=Promise.all([
@@ -76,26 +77,32 @@ export class LiveSortie{
   for(const e of [this.paint,this.air,this.back,this.plate,this.veil,this.cloud,this.skyGroup])e.hidden=true;this.skyGroup.style.opacity='1';this.skyFrozen=false;delete this.game.dataset.sortieSkySnapshot;this.paint.style.opacity='1';
   this.standbyPrepared=false;this.standbyTick=-1;delete this.game.dataset.sortieStandbyThrust;delete this.game.dataset.sortieLaunchThrust;delete this.game.dataset.sortieThrottleMotionSeen;this.throttleSeen=false;delete this.game.dataset.sortieThrottleSeen;delete this.game.dataset.sortieTransitionSeen;delete this.game.dataset.sortieImpactSeen;delete this.game.dataset.sortieThrottleGreenSeen;delete this.game.dataset.sortieDustSeen;if(this.c07)this.game.dataset.sortieImpactMode=this.impactPolish?'translation':'legacy-scale';
   this.stage.style.transform='';this.throttleCut.style.transform='';this.throttleCut.style.opacity='';if(this.c07)this.game.dataset.sortieWarningCount=String(this.c08?C08_WARNING.length:C07_WARNING.length);
-  this.skipRequested=false;this.waiting=performance.now();this.wall=this.waiting;this.time=0;this.rawTime=0;this.visualClock.reset();this.skip.focus({preventScroll:true});const g=++this.generation;
+  this.skipRequested=false;this.prepared=false;this.worldReady=false;this.startClock=false;delete this.game.dataset.sortieFallback;delete this.game.dataset.sortieStarted;this.waiting=performance.now();this.wall=this.waiting;this.time=0;this.rawTime=0;this.visualClock.reset();this.skip.focus({preventScroll:true});const g=++this.generation;
   // Resume from the trusted confirmation gesture before awaiting assets.
   const unlocked=this.soundEnabled?bounded(this.audio.resume(),900).then(()=>true).catch(()=>false):Promise.resolve(false);
   const visuals=this.prewarm();
   void Promise.all([visuals,unlocked,bounded(this.alarmPromise!,650).catch(()=>{})]).then(([ok,clock])=>{
    if(g!==this.generation||!this.active)return;
-   if(!ok){this.skipRequested=true;return;}
+   if(!ok){this.game.dataset.sortieFallback='visual-assets';this.skipRequested=true;return;}
    try{const a=this.assets!;this.animatic??=new SortieAnimatic(this.air,a.sky,this.plate,this.veil,this.back,a.consoleArt,a.releaseReady,a.releasePressed,true,true);prepareLaunch(matchMedia('(pointer:coarse)').matches);this.animatic.render('formation',.35,16.96385);
     if(this.c06){renderLayeredLaunch(this.standbyFrame.getContext('2d')!,a.plane,a.sky,a.tunnel,0,0,matchMedia('(pointer:coarse)').matches,true,this.c07,this.c08,undefined,this.diagonal);this.standbyPrepared=true;if(this.c07)renderGuide(this.guideEnd.getContext('2d')!,a.guide,1,false,1);renderThrottle(this.throttleCut.getContext('2d')!,a.guide,a.cockpit,a.consoleArt,a.grip,0,false);}
    }
-   catch{this.skipRequested=true;return;}
+   catch{this.game.dataset.sortieFallback='visual-render';this.skipRequested=true;return;}
    this.audio.setAlarm(this.alarmBuffer);this.audio.use(this.trackBuffer);this.trackReady=!!this.trackBuffer;
    if(this.skipRequested)return;
-   // Autoplay may be blocked in a new document. Never gate launch.
-   this.clock=clock&&!!this.audio.running&&this.soundEnabled&&!!(this.alarmBuffer||this.trackBuffer);this.wall=performance.now();this.playing=true;
-   this.game.dataset.sortieAudio=this.clock?'running':this.soundEnabled?'deferred':'muted';
-   if(this.clock){this.audio.playAt(0,true);this.music=this.trackReady;}
-   this.renderEarly(0);revealScene();
+   // Prepare actual first visual before starting the hardware clock. World
+   // shader compilation may still be pending; never consume the first lines
+   // of dialogue while the first covered battlefield render is blocked.
+   this.renderEarly(0);this.startClock=clock;this.prepared=true;this.startWhenReady();
 
   });
+ }
+ worldPrepared(){this.worldReady=true;this.startWhenReady();}
+ private startWhenReady(){
+  if(!this.active||!this.prepared||!this.worldReady||this.skipRequested||this.playing)return;
+  this.clock=this.startClock&&!!this.audio.running&&this.soundEnabled&&!!(this.alarmBuffer||this.trackBuffer);this.wall=performance.now();this.playing=true;
+  this.game.dataset.sortiePhase='cinematic';this.game.dataset.sortieStarted='true';this.game.dataset.sortieAudio=this.clock?'running':this.soundEnabled?'deferred':'muted';
+  if(this.clock){this.audio.playAt(0,true);this.music=this.trackReady;}revealScene();
  }
  // Rejoin the already-running sequence, never replay the warning from zero.
  private attachAvailableAudio(){
@@ -121,7 +128,8 @@ export class LiveSortie{
  // Return time to the existing game RAF; no independent animation loop.
  advance(now:number){
   if(!this.active)return LIVE_END;
-  if(this.skipRequested||!this.playing&&now-this.waiting>8500)return LIVE_END;
+  if(this.skipRequested)return LIVE_END;
+  if(!this.playing&&now-this.waiting>SORTIE_START_BUDGET){this.game.dataset.sortieFallback='start-timeout';return LIVE_END;}
   if(!this.playing)return -1;
   if(this.clock&&!this.audio.running)this.clock=false;
   if(!this.clock||!this.music&&this.rawTime>=this.go)this.attachAvailableAudio();
