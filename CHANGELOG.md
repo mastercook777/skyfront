@@ -1,3 +1,6 @@
+## v0.5.195 — Legacy opening connection fallback
+- Restore the static Command Hub escape link after 12 seconds when opening JavaScript cannot initialize. Preserve normal opening, runtime and release workflows.
+
 ## v0.5.194 — Astra flight study R1
 - Opt-in flight candidate in `game-astra.html?airframe=astra`: tapered nose and lower canopy, sculpted spine and nacelles, integrated blue wing/airframe accents. Keeps all flight pivots, transformation timing, launch points, shared wing stations and production defaults. Approved humanoid retained; new stowed nose inherits the candidate geometry.
 
