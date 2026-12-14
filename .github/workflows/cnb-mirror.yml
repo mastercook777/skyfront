@@ -1,6 +1,10 @@
 name: CNB runtime mirror
 on:
   workflow_call:
+    inputs:
+      release_level:
+        type: string
+        default: L3
     secrets:
       CNB_TOKEN:
         required: true
@@ -66,6 +70,8 @@ jobs:
             git -C "$snapshot" push origin HEAD:refs/heads/runtime "refs/tags/$tag"
           fi
       - name: Verify public mirror bytes and browser CORS
+        env:
+          RELEASE_LEVEL: ${{ inputs.release_level || 'L3' }}
         run: |
           set -euo pipefail
           base="https://cnb.cool/heimdall-assistant/skyfront/-/git/raw/assets-$GITHUB_SHA"
@@ -76,4 +82,8 @@ jobs:
             # Browser fetch needs a CORS header on every relevant redirect as well as final response.
           done
           npx playwright install --with-deps chromium webkit
-          node scripts/jsd-review.mjs
+          if [ "$RELEASE_LEVEL" = L3 ]; then
+            node scripts/jsd-review.mjs
+          else
+            node scripts/jsd-review.mjs --samples-only
+          fi
