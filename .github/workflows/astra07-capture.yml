@@ -1,0 +1,29 @@
+name: Astra 07 independent visual review
+on:
+  push:
+    branches: ['review/astra07-capture']
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx vitest run src/astra/flight.test.ts
+      - run: |
+          npm run dev -- --host 127.0.0.1 --port 5187 --strictPort > /tmp/astra07-vite.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:5187/vanguard.html >/dev/null && break; sleep 1; done
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          export LAB_URL="http://127.0.0.1:5187/vanguard.html?flight"
+          export COMPACT=1
+          node scripts/vanguard-review.mjs astra07-review studio-plane high-plane grille-plane rear-plane side-plane battle-plane studio-compare
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: astra07-review
+          path: output/playwright/astra07-review
