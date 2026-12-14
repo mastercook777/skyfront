@@ -388,13 +388,35 @@ export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:numb
  syncWeapons(m);updateBladeTrail(m,attack?melee:-1,dt);
 }
 // Target-aligned right wrist with a stable roll; no left-hand support IK.
-const wristPos=new T.Vector3(),forward=new T.Vector3(),right=new T.Vector3(),localY=new T.Vector3(),localZ=new T.Vector3(),worldUp=new T.Vector3(0,1,0),basis=new T.Matrix4(),wristWorld=new T.Quaternion(),parentInverse=new T.Quaternion();
+const wristPos=new T.Vector3(),forward=new T.Vector3(),closeHeading=new T.Vector3(),rootPos=new T.Vector3(),right=new T.Vector3(),localY=new T.Vector3(),localZ=new T.Vector3(),worldUp=new T.Vector3(0,1,0),basis=new T.Matrix4(),wristWorld=new T.Quaternion(),parentInverse=new T.Quaternion();
 export function aimRifle(m:ReturnType<typeof createMech>,target:T.Vector3){
  if(!m.equipment.ready('rifle')||m.aimBlend<=.065)return;
  m.root.updateWorldMatrix(true,true);
  const wrist=m.hands[1],parent=wrist.parent!;
+ // At close range the extended arm can put the wrist almost over the target,
+ // forcing a near-vertical wrist-only aim. Lower and tuck the upper arm,
+ // then use a bounded downward guard instead of folding the wrist back.
+ m.root.getWorldPosition(rootPos);
+ closeHeading.copy(target).sub(rootPos);closeHeading.y=0;
+ const close=1-T.MathUtils.smoothstep(closeHeading.length(),2.7,6.0);
+ if(close>0){
+  const w=close*m.aimBlend,arm=m.arms[1],elbow=m.elbows[1];
+  arm.rotation.x+=.34*w;arm.rotation.z+=.09*w;
+  elbow.rotation.x-=.10*w;
+  m.root.updateWorldMatrix(true,true);
+ }
  wrist.getWorldPosition(wristPos);forward.copy(target).sub(wristPos);
  if(forward.lengthSq()<.001)return;forward.normalize();
+ if(close>0){
+  if(closeHeading.lengthSq()<.001){m.root.getWorldDirection(closeHeading);closeHeading.y=0;}
+  closeHeading.normalize();
+  // Blend toward the target's body-relative bearing if the wrist has passed it.
+  const horizontal=Math.hypot(forward.x,forward.z);
+  const pitch=Math.atan2(forward.y,horizontal);
+  const bounded=T.MathUtils.clamp(pitch,-Math.PI*.30,Math.PI*.30);
+  closeHeading.set(closeHeading.x*Math.cos(bounded),Math.sin(bounded),closeHeading.z*Math.cos(bounded));
+  forward.lerp(closeHeading,close).normalize();
+ }
  right.crossVectors(worldUp,forward);if(right.lengthSq()<.001)right.set(1,0,0);else right.normalize();
  localY.copy(forward).negate();localZ.crossVectors(right,localY).normalize();
  basis.makeBasis(right,localY,localZ);wristWorld.setFromRotationMatrix(basis);

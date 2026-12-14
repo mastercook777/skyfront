@@ -1,8 +1,8 @@
-# Current handoff — v0.5.191
+# Current handoff — v0.5.192
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Astra 06.1 — isolated playable review
-Producer authorizes a playable experiment only. `game-astra.html` selects the candidate player rig; `?model=legacy` uses the production rig with identical lab controls. The LAB model switch reloads/reset the scenario. Start Battle runs a local test match. Production root, standard game.html, Hub, rival and aircraft retain existing models. Source pinned to cac48b28; build/CI and device/art acceptance pending.
+Producer authorizes a playable experiment only. `game-astra.html` selects the candidate player rig; `?model=legacy` uses the production rig with identical lab controls. The LAB model switch reloads/reset the scenario. Start Battle runs a local test match. Production root, standard game.html, Hub, rival and aircraft retain existing models. Source pinned to cac48b28; v0.5.191 build and 475 tests passed. Producer accepts overall model and actions; v0.5.192 restores combat chest louvers and addresses shared close rifle guard. No other art change or formal Astra promotion. New visual/device acceptance pending.
 
 ## C08 — warning continuity and matching red lights (provisional)
 Producer accepts C07 launch impact; requests matching red lights and continuous warning cadence. Five identical .87s warning segments at .78/2/3.22/4.44/5.66s with 1.22s spacing; final tail meets unchanged 6.528s launch/music. Match standby warm-white core #fff0c6, lens #f54628 and red spill #fa2f16 to guide shot. Keep C07 choreography and dialogue clocks; preserve all subsequent Hub and opt-in R8 battle-pool changes. `?comms=1` C08; `&commsCut=c07` comparison. Original C08 build/mobile flow passed retry 49178941781; combined review pending. Physical acceptance pending.

@@ -75,3 +75,24 @@ describe.each([true,false])('Astra 06 close=%s',near=>{
   expect(meshes).toBeLessThan(145)
  })
 })
+
+it.each([true,false])('keeps bilateral gold chest louvers visible from an elevated view (near=%s)',near=>{
+ const m=refine(createMech(),near);m.root.updateMatrixWorld(true);
+ const gold=new T.Color(0xf5ab40);
+ for(const side of [-1,1]){
+  let visible=0;
+  for(const y of [.86,.934,1.008]){
+   const x=(.246+.475+(y-.86)*.36)/2,cy=y+.054;
+   const point=m.body.localToWorld(new T.Vector3(side*x,cy,.663-.34*x-.06*cy));
+   const direction=new T.Vector3(0,1,1).normalize().applyQuaternion(m.body.getWorldQuaternion(new T.Quaternion()));
+   const ray=new T.Raycaster(point.clone().addScaledVector(direction,2),direction.clone().negate());
+   const first=ray.intersectObject(m.body,false); // children are batched armor meshes, not the limbs
+   const hit=first[0]??ray.intersectObjects(m.body.children.filter(n=>n instanceof T.Mesh),false)[0];
+   if(!hit||!(hit.object instanceof T.Mesh)||!hit.face)continue;
+   const c=hit.object.geometry.getAttribute('color');if(!c)continue;
+   const col=new T.Color().fromBufferAttribute(c,hit.face.a);
+   if(Math.abs(col.r-gold.r)<.05&&Math.abs(col.g-gold.g)<.05&&Math.abs(col.b-gold.b)<.05)visible++;
+  }
+  expect(visible).toBeGreaterThanOrEqual(2);
+ }
+});

@@ -80,10 +80,12 @@ export function trunk(m:Rig,near:boolean){
   const rib=new Skin(m.body,s,near),hip=new Skin(m.pelvis,s,near)
   rib.loft([[.56,.13,.19,.038,.23,.05],[.79,.255,.232,-.045,.36,.115],[1.09,.265,.238,-.033,.405,.09],[1.22,.206,.24,-.01,.383,.044]],white)
   // Paired swept ducts with a recessed throat and overhanging clavicle.
-  rib.plate([[.095,1.14],[.477,1.22],[.667,1.11],[.573,.851],[.211,.653],[.121,.749]],.672,.174,blue,-.34,-.06,true,navy)
-  for(const y of near?[.86,.934,1.008]:[.934]){
+  rib.plate([[.095,1.14],[.477,1.22],[.667,1.11],[.573,.851],[.211,.653],[.121,.749]],.672,.174,blue,-.34,-.06,true,navy,.078)
+  // Same three recognition louvers in both LODs, ahead of the recessed throat
+  // but just behind the armor rim. A shallow upward-facing surface reads at battle pitch.
+  for(const y of [.86,.934,1.008]){
    const a=.246,b=.475+(y-.86)*.36
-   rib.plate([[a,y],[b,y+.062],[b-.013,y+(near?.091:.13)],[a+.002,y+(near?.032:.072)]],.585,.057,gold,-.34,-.06,false,gunmetal)
+   rib.plate([[a,y],[b,y+.062],[b-.013,y+.108],[a+.002,y+.046]],.663,.039,gold,-.34,-.06,false,gunmetal)
   }
   rib.loft([[1.072,.211,.147,.22,.334,.055],[1.167,.32,.24,.221,.381,.095],[1.261,.264,.187,.118,.403,.067],[1.335,.13,.109,.035,.389,.048]],(r,i)=>r===0?pearl:i===2?blue:white)
   // Connect the harness to the pack and flank the stowed central canopy.

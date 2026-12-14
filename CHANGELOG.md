@@ -1,3 +1,6 @@
+## v0.5.192 — Vanguard chest louvers and close-range rifle guard
+- Restore three gold louvers per side at combat detail with a recessed intake throat. Shared close-range rifle stance tucks the upper arm and bounds downward aim, without changing damage, range or equipment timing. Astra stays opt-in in the separate Playground.
+
 ## v0.5.191 — Isolated Vanguard Astra 06.1 combat review
 - Dedicated `game-astra.html` uses the real Battle Lab with the candidate player rig and retargeted pose. Legacy comparison reloads the same route. Production game, Hub, aircraft and rival stay unchanged. Model approval remains pending.
 

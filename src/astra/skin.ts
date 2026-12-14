@@ -64,7 +64,7 @@ export class Skin{
   },cap,base)
  }
  // Biased extrusion of a planar profile, optionally stepping back inside its rim.
- plate(path:number[][],z:number,depth:number,color:number,dx=0,dy=0,inset=false,edge=pearl){
+ plate(path:number[][],z:number,depth:number,color:number,dx=0,dy=0,inset=false,edge=pearl,mouthRecess?:number){
   let area=0
   path.forEach(([x,y],i)=>{const q=path[(i+1)%path.length];area+=x*q[1]-y*q[0]})
   const pts=area>0?path:[...path].reverse()
@@ -76,12 +76,12 @@ export class Skin{
   if(!this.near){
    // A rim and a dark mouth retain the silhouette at combat zoom.
    const loops=[loop(.95,-depth),loop(.96,0)]
-   if(inset)loops.push(loop(.73,0))
+   if(inset){loops.push(loop(.73,0));if(mouthRecess!==undefined)loops.push(loop(.68,-mouthRecess))}
    this.join(loops,r=>r===0?edge:color,inset?ink:color)
    return
   }
   const rings=[loop(.95,-depth),loop(1,-depth*.18),loop(.92,0)]
-  if(inset)rings.push(loop(.76,0),loop(.64,-depth*.66))
+  if(inset)rings.push(loop(.76,0),loop(.64,-(mouthRecess??depth*.66)))
   this.join(rings,(r)=>[edge,color,color,gunmetal][r],inset?ink:color,gunmetal)
  }
  // Turn a stepped axial section around the outboard hinge.

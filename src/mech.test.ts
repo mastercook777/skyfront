@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {createMech,poseMech} from './mech';
+import {createMech,poseMech,aimRifle,rifleMuzzle} from './mech';
 import {createAircraft,type FlightRig} from './vehicle';
 describe('ground propulsion visibility',()=>{
  it('keeps backpack and calf exhaust off during all normal locomotion and combat poses for both teams',()=>{
@@ -60,3 +60,26 @@ it('preserves white broad wing skins on both faces, with colored edges and tip',
 it('carries the approved flight wing colors and detail onto the rear of both folded wings',()=>{for(const enemy of [false,true]){const m=createMech(enemy);for(const w of m.wings){const shell=w.getObjectByName('folded-flight-wing') as T.Mesh,marks=w.getObjectByName('folded-wing-flight-markings') as T.Mesh;expect(marks.parent).toBe(shell);expect(marks.castShadow).toBe(false);expect(marks.geometry.attributes.position.count).toBeGreaterThan(48);const pos=marks.geometry.attributes.position,c=marks.geometry.attributes.color;const ray=new T.Ray(),a=new T.Vector3(),b=new T.Vector3(),d=new T.Vector3(),hit=new T.Vector3(),p=shell.geometry.attributes.position,idx=shell.geometry.index;const signal=new T.Color(enemy?0x81503b:0xc9323d),gold=new T.Color(0xe5ad52);let red=0,yellow=0;for(let i=0;i<pos.count;i++){ray.origin.set(pos.getX(i),pos.getY(i),-4);ray.direction.set(0,0,1);let z=Infinity;for(let j=0;j<(idx?.count??p.count);j+=3){a.fromBufferAttribute(p,idx?idx.getX(j):j);b.fromBufferAttribute(p,idx?idx.getX(j+1):j+1);d.fromBufferAttribute(p,idx?idx.getX(j+2):j+2);if(ray.intersectTriangle(a,b,d,false,hit))z=Math.min(z,hit.z);}expect(pos.getZ(i)).toBeCloseTo(z-.005,4);if(Math.abs(c.getX(i)-signal.r)+Math.abs(c.getY(i)-signal.g)+Math.abs(c.getZ(i)-signal.b)<.001)red++;if(Math.abs(c.getX(i)-gold.r)+Math.abs(c.getY(i)-gold.g)+Math.abs(c.getZ(i)-gold.b)<.001)yellow++;}expect(red).toBeGreaterThan(12);expect(yellow).toBeGreaterThan(0);}}});
 
 it('shares the actual magazine and nozzle geometry between flight and humanoid forms',()=>{for(const enemy of [false,true]){const m=createMech(enemy),air=createAircraft(enemy),f=air.userData.flightRig as FlightRig;expect(m.missileRacks).toHaveLength(2);expect(m.mainEngines).toHaveLength(2);for(let i=0;i<2;i++){const rack=m.missileRacks[i],flight=f.missileRacks[i];expect(rack.parent).toBe(m.arms[i]);expect(m.missileMounts[i].parent).toBe(rack);for(const name of ['pack-mounting-saddle','armored-magazine-hatch','hatch-identification','pack-service-panels']){const a=rack.getObjectByName(name)!,b=flight.getObjectByName(name)!;expect(a).toBeDefined();expect(b).toBeDefined();expect(a.children.length).toBe(b.children.length);if(a instanceof T.Mesh&&b instanceof T.Mesh){expect(Array.from(a.geometry.attributes.position.array)).toEqual(Array.from(b.geometry.attributes.position.array));expect(Array.from(a.geometry.attributes.color.array)).toEqual(Array.from(b.geometry.attributes.color.array));}}const nozzle=m.mainEngines[i],flightNozzle=f.pods[i].getObjectByName('main-engine-nozzle')!;expect(nozzle.parent).toBe(m.legJets[i].parent);const rim=nozzle.getObjectByName('engine-metal-rim') as T.Mesh,flightRim=flightNozzle.getObjectByName('engine-metal-rim') as T.Mesh;expect(Array.from(rim.geometry.attributes.position.array)).toEqual(Array.from(flightRim.geometry.attributes.position.array));const core=nozzle.getObjectByName('engine-core') as T.Mesh;expect(core.material).toBeInstanceOf(T.MeshStandardMaterial);expect(m.knees[i].getObjectByName('nacelle-service-markings')).toBeDefined();}for(const [speed,form,aim,melee] of [[0,1,null,-1],[5,1,null,-1],[0,1,.3,.35],[0,.5,null,-1]] as [number,number,number|null,number][]){poseMech(m,1,speed,form,aim,melee);m.root.updateMatrixWorld(true);for(const node of [...m.missileRacks,...m.mainEngines])expect(node.matrixWorld.elements.every(Number.isFinite)).toBe(true);expect(m.legJets.every(j=>!j.visible)).toBe(true);}}});
+
+// Near guard belongs to shared legacy/Astra pose logic, not the replacement skin.
+it('tucks the firing arm and keeps a forward, nonvertical close-range rifle guard on both teams',()=>{
+ for(const enemy of [false,true])for(const heading of [0,Math.PI/2,-Math.PI*.7]){
+  const m=createMech(enemy);m.root.rotation.y=heading;
+  const direction=new T.Vector3(Math.sin(heading),0,Math.cos(heading));
+  const target=direction.clone().multiplyScalar(2.8);target.y=1;
+  poseMech(m,0,0,1,0,-1,8,.24,false);
+  const before=m.arms[1].rotation.x;
+  aimRifle(m,target);
+  expect(m.arms[1].rotation.x).toBeGreaterThan(before+.15);
+  const axis=new T.Vector3(0,-1,0).applyQuaternion(m.gun.getWorldQuaternion(new T.Quaternion()));
+  expect(axis.dot(direction)).toBeGreaterThan(.30);
+  expect(axis.y).toBeGreaterThan(-.9);
+  expect(rifleMuzzle(m).y).toBeGreaterThan(0);
+  expect(m.gun.getWorldPosition(new T.Vector3()).distanceTo(m.rifleHand.getWorldPosition(new T.Vector3()))).toBeLessThan(.25);
+  poseMech(m,0,0,1,0,-1,8,.24,false);
+  const mid=m.arms[1].rotation.x,far=direction.clone().multiplyScalar(10);far.y=1;
+  aimRifle(m,far);expect(m.arms[1].rotation.x).toBeCloseTo(mid,8);
+  poseMech(m,0,0,1,0,.3);const blade=m.hands[1].quaternion.clone();
+  aimRifle(m,target);expect(m.hands[1].quaternion.angleTo(blade)).toBeLessThan(1e-6);
+ }
+});
