@@ -16,6 +16,10 @@ on:
         description: Candidate verification run ID
         type: string
         default: ''
+      release_level:
+        description: Verified candidate risk tier (manual defaults to full)
+        type: string
+        default: 'L3'
 permissions:
   contents: read
 concurrency:
@@ -31,8 +35,10 @@ jobs:
       - name: Require exact main candidate
         env:
           EXPECTED_SHA: ${{ inputs.expected_sha }}
+          LEVEL: ${{ inputs.release_level || 'L3' }}
         run: |
           set -euo pipefail
+          case "$LEVEL" in L1|L2|L3) ;; *) exit 1 ;; esac
           test "$GITHUB_REF" = refs/heads/main
           test -z "$EXPECTED_SHA" || test "$GITHUB_SHA" = "$EXPECTED_SHA"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
@@ -159,6 +165,8 @@ jobs:
   mirror:
     needs: build
     uses: ./.github/workflows/cnb-mirror.yml
+    with:
+      release_level: ${{ inputs.release_level || 'L3' }}
     secrets:
       CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
   online:
@@ -174,7 +182,9 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
-      - name: Verify actual deployed game and SIM
+      - name: Verify actual deployed release at selected tier
+        env:
+          RELEASE_LEVEL: ${{ inputs.release_level || 'L3' }}
         run: node scripts/release-online.mjs
       - uses: actions/upload-artifact@v4
         if: always()
@@ -195,6 +205,7 @@ jobs:
       CANDIDATE: ${{ inputs.candidate_run }}
       EXPECTED_SHA: ${{ inputs.expected_sha }}
       VERSION: ${{ needs.build.outputs.version }}
+      LEVEL: ${{ inputs.release_level || 'L3' }}
       BUILD: ${{ needs.build.result }}
       DEPLOY: ${{ needs.deploy.result }}
       MIRROR: ${{ needs.mirror.result }}
@@ -206,8 +217,8 @@ jobs:
           status=BLOCKED
           if [ "$BUILD/$DEPLOY/$MIRROR/$ONLINE" = success/success/success/success ]; then status=COMPLETED; fi
           run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          jq -n --arg status "$status" --arg sha "$GITHUB_SHA" --arg expected "$EXPECTED_SHA" --arg version "$VERSION" --arg pr "$PR" --arg candidate "$CANDIDATE" --arg run "$run" --arg build "$BUILD" --arg deploy "$DEPLOY" --arg mirror "$MIRROR" --arg online "$ONLINE" '{status:$status,sha:$sha,expected_sha:$expected,version:$version,pr:$pr,candidate_run:$candidate,run:$run,stages:{build:$build,deploy:$deploy,mirror:$mirror,online:$online}}' > release-status.json
-          body=$(printf '### %s · Skyfront v%s\n\nSHA: `%s`\n\nBuild: %s · Pages: %s · CNB: %s · online browser: %s\n\n[Delivery run](%s) · [Game](https://mastercook777.github.io/skyfront/)\n\nCOMPLETED requires all four stages. BLOCKED may mean Pages is already live but mirror/online verification failed.' "$status" "$VERSION" "$GITHUB_SHA" "$BUILD" "$DEPLOY" "$MIRROR" "$ONLINE" "$run")
+          jq -n --arg status "$status" --arg sha "$GITHUB_SHA" --arg expected "$EXPECTED_SHA" --arg version "$VERSION" --arg level "$LEVEL" --arg pr "$PR" --arg candidate "$CANDIDATE" --arg run "$run" --arg build "$BUILD" --arg deploy "$DEPLOY" --arg mirror "$MIRROR" --arg online "$ONLINE" '{status:$status,sha:$sha,expected_sha:$expected,version:$version,level:$level,pr:$pr,candidate_run:$candidate,run:$run,stages:{build:$build,deploy:$deploy,mirror:$mirror,online:$online}}' > release-status.json
+          body=$(printf '### %s · Skyfront v%s (%s)\n\nSHA: `%s`\n\nBuild: %s · Pages: %s · CNB: %s · online browser: %s\n\n[Delivery run](%s) · [Game](https://mastercook777.github.io/skyfront/)\n\nCOMPLETED requires all four stages. BLOCKED may mean Pages is already live but mirror/online verification failed.' "$status" "$VERSION" "$LEVEL" "$GITHUB_SHA" "$BUILD" "$DEPLOY" "$MIRROR" "$ONLINE" "$run")
           printf '%s\n' "$body" >> "$GITHUB_STEP_SUMMARY"
           if [[ "$PR" =~ ^[0-9]+$ ]]; then gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" >/dev/null; fi
       - uses: actions/upload-artifact@v4
