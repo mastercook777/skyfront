@@ -12,6 +12,7 @@ import {buildLampLayers,roomLighting} from './hangar-lighting';
 import {installHubFrames} from './hangar-frames';
 import {installHubTilt} from './hangar-tilt';
 import {installHubConfig} from './hangar-config';
+import {installHubCourses} from './hangar-courses';
 import {hubBrief,type HubMode} from './hangar-modes';
 declare const __SKYFRONT_VERSION__:string;
 import {SceneScope} from './scene-scope';
@@ -26,7 +27,7 @@ layout();
 const plate=scope.image($('hangar-plate') as HTMLImageElement);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const refreshFrames=installHubFrames(app,scope);
-const configuration=installHubConfig(app,scope);
+const configuration=installHubConfig(app,scope),courseConfig=installHubCourses(app,route);
 const tilt=installHubTilt(app,$('hub-tilt') as HTMLButtonElement,reduce,touch,scope);
 const projection=new HubProjection($('hub-projection') as HTMLCanvasElement,$('hub-window-tint'),app,scope);
 let fallbackRAF=0;
@@ -43,7 +44,7 @@ function show(next:HubMode){
  const b=hubBrief[next];$('info-kicker').textContent=b.kicker;$('info-title').textContent=b.title;$('info-copy').textContent=b.copy;
  $('info-detail').innerHTML='<span>'+b.detail+'</span><strong>'+b.value+'</strong>';$('hub-system').textContent=b.system;
  $('hub-action').textContent=b.action;$('hub-action-sub').textContent=b.sub;($('sortie') as HTMLAnchorElement).setAttribute('href',b.href);
- configuration.mode(next);projection.select(next,performance.now(),reduce.matches);syncOpticalID();refreshFrames();
+ configuration.mode(next);courseConfig.mode(next);projection.select(next,performance.now(),reduce.matches);syncOpticalID();refreshFrames();
  if(app.dataset.ready!=='true'&&!reduce.matches){scope.cancelFrame(fallbackRAF);const end=performance.now()+650;const step=(t:number)=>{projection.draw(t,false);if(t<end&&app.dataset.ready!=='true'&&!document.hidden)fallbackRAF=scope.frame(step);};fallbackRAF=scope.frame(step);}
 }
 $('mission').onclick=()=>show('operation');$('unit').onclick=()=>show(route.searchParams.get('view')==='operation'?'operation':'hangar');if(route.searchParams.get('loadout')==='1')configuration.open();$('training').onclick=()=>show('simulator');

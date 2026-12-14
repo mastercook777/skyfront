@@ -200,3 +200,6 @@
 #game[data-production-match=true] #panel .labGroupBody{padding:10px}
 @container game-surface (max-height:330px){#app #game[data-production-match=true] #panel{padding:8px;max-height:calc(100% - 16px)}}
 
+
+#game.touch-layout.practice[data-course=airlift] .actions #load{width:var(--practice-target);height:var(--practice-target);right:78px;bottom:76px}#game.touch-layout.practice[data-course=airlift] .actions #drop{width:var(--practice-main);height:var(--practice-main);right:0;bottom:0}#game.touch-layout.practice[data-course=airlift] .actions :is(#load,#drop) .cl-logistics-glyph{width:65%;height:65%}#game.desktop-layout.practice[data-course=airlift] .actions #load{grid-column:1;grid-row:1}#game.desktop-layout.practice[data-course=airlift] .actions #drop{grid-column:2;grid-row:1}
+@container game-surface (max-width:720px) or (max-height:320px){#game.touch-layout.practice[data-course=airlift] .actions #load{right:66px;bottom:66px}}

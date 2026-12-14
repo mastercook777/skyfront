@@ -3,6 +3,7 @@ import {CHANNELS,HQ_X,LANES,LIMIT_X,LIMIT_Z} from './map';
 import {HQ_HULL,POST_HULLS,type Outline} from './facility-layout';
 import {defenseWalls,repairStructures} from './warfield-layout';
 import {citySites,structureHeight} from './city-layout';
+import {flightGates,airliftPad,airliftDrop,courseTargets,type CourseId} from './simulator-courses';
 
 export const SIM_BUILD_SECONDS=2.25;
 const ease=(a:number,b:number,t:number)=>{const u=T.MathUtils.clamp((t-a)/(b-a),0,1);return u*u*(3-2*u);};
@@ -64,6 +65,8 @@ export class SimulatorArena{
  private readonly marks:T.Object3D[]=[];
  private readonly scan:T.LineSegments;
  private readonly arrival:T.Group;
+ private readonly courseArt=new T.Group();
+ private gates:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>[]=[];
  private readonly body:T.MeshStandardMaterial;
  private readonly edge:T.LineBasicMaterial;
  private readonly originalBackground:T.Scene['background'];
@@ -105,8 +108,16 @@ export class SimulatorArena{
   r.add(...this.marks);
   this.arrival=new T.Group();this.arrival.name='vr-frame-registration';this.arrival.position.set(-41,0,0);
   const pts:number[]=[];for(let i=0;i<64;i++){const a=i*Math.PI/32,b=(i+1)*Math.PI/32;pts.push(Math.cos(a)*4.2,0,Math.sin(a)*4.2,Math.cos(b)*4.2,0,Math.sin(b)*4.2);}
-  this.arrival.add(lines('vr-materialization-ring',pts,0xc5f2ff,.88));this.arrival.visible=false;r.add(this.arrival);
+  this.arrival.add(lines('vr-materialization-ring',pts,0xc5f2ff,.88));this.arrival.visible=false;r.add(this.arrival,this.courseArt);
  }
+ setCourse(id:CourseId){
+  for(const o of [...this.courseArt.children]){this.courseArt.remove(o);o.traverse(n=>{if(n instanceof T.Mesh||n instanceof T.LineSegments){n.geometry.dispose();for(const m of Array.isArray(n.material)?n.material:[n.material]){if('map' in m&&m.map instanceof T.Texture)m.map.dispose();m.dispose();}}});}this.gates=[];
+  const ring=(x:number,z:number,radius:number,color:number,vertical=false)=>{const m=new T.Mesh(new T.RingGeometry(radius-.10,radius,64),new T.MeshBasicMaterial({color,side:T.DoubleSide,transparent:true,opacity:.85,depthWrite:false,toneMapped:false}));m.position.set(x,vertical?5:.048,z);m.rotation.set(vertical?0:-Math.PI/2,vertical?Math.PI/2:0,0);this.courseArt.add(m);return m;};
+  if(id==='flight'){flightGates.forEach(p=>this.gates.push(ring(p.x,p.z,3.1,0x8ad5ec,true)));this.setGate(0);for(const [i,p] of flightGates.entries())this.courseArt.add(stamp('GATE '+(i+1),7,1.75,p.x,p.z+3.8));}
+  else if(id==='airlift'){ring(airliftPad.x,airliftPad.z,4.4,0x9be1ff);ring(airliftDrop.x,airliftDrop.z,2.8,0xb8e9cf);ring(0,0,5.7,0x8bd3ee);this.courseArt.add(stamp('LOAD',6,1.5,airliftPad.x,5),stamp('DROP / B',9,2.25,airliftDrop.x,6));}
+  else if(id!=='free'){for(const p of courseTargets(id))ring(p.x,p.z,2.25,0xd6a58a);}
+ }
+ setGate(index:number){this.gates.forEach((g,i)=>{g.material.color.setHex(i<index?0x75e0b3:i===index?0xb8efff:0x57798d);g.material.opacity=i<index?.30:i===index?.95:.48;});}
  build(t:number,altitude=5){
   const f=simulatorBuild(t),done=t>=SIM_BUILD_SECONDS;
   const x=-LIMIT_X+LIMIT_X*2*f.scan;this.scanPlane.constant=x+.02;
@@ -117,7 +128,7 @@ export class SimulatorArena{
   if(this.body.transparent!==wireOnly){this.body.transparent=wireOnly;this.body.depthWrite=!wireOnly;this.body.needsUpdate=true;}
   this.body.opacity=f.solid;this.edge.opacity=.72+(1-f.solid)*.22;
   for(const o of this.obstacles){o.visible=f.wire>0;o.scale.y=Math.max(.001,f.wire);o.castShadow=f.solid>.8;}
-  for(const o of this.marks)o.visible=f.marks>.45;
+  for(const o of this.marks)o.visible=f.marks>.45;this.courseArt.visible=f.marks>.45;
   this.arrival.visible=t>=1.35&&t<2.06;this.arrival.position.y=altitude*ease(1.35,1.83,t)+.08;
   this.arrival.scale.setScalar(1+.16*(1-ease(1.35,2.06,t)));
   if(done){this.scanPlane.constant=LIMIT_X+1;this.scan.visible=this.arrival.visible=false;}

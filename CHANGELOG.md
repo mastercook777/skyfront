@@ -1,3 +1,6 @@
+## v0.5.187 — Simulator P3 / course configuration
+- Separate Courses configuration in Simulator Hub, matching Loadout interaction; free training is default. Flight gates, ground target line, mixed air/ground weapons range and real stock/load/drop/capture drill. In-SIM course switch rebuilds shared VR arena with unchanged Ready Room source. No scoring or locks.
+
 ## v0.5.186 — Simulator P2 / VR initialization
 - Formal Simulator uses live battle follow-camera scale (25/18); classic lab and inspection remain unchanged. A 2.25s live construction scan draws the grid, raises boundary/obstacle outlines, fills modules, registers Vanguard and targets, then releases HUD/input. Reduced motion bypasses the sequence; Ready Room source continues unchanged.
 

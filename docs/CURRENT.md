@@ -1,8 +1,11 @@
-# Current handoff — v0.5.186
+# Current handoff — v0.5.187
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## C08 — warning continuity and matching red lights (provisional)
 Producer accepts C07 launch impact; requests matching red lights and continuous warning cadence. Five identical .87s warning segments at .78/2/3.22/4.44/5.66s with 1.22s spacing; final tail meets unchanged 6.528s launch/music. Match standby warm-white core #fff0c6, lens #f54628 and red spill #fa2f16 to guide shot. Keep C07 choreography and dialogue clocks; preserve all subsequent Hub and opt-in R8 battle-pool changes. `?comms=1` C08; `&commsCut=c07` comparison. Original C08 build/mobile flow passed retry 49178941781; combined review pending. Physical acceptance pending.
+
+## Simulator P3 — course selection
+Producer accepts P2 and requests course entry like Army Loadout, default free. Separate COURSES button and confirm/cancel draft; launch route carries course; returning to Hub retains it, fresh entry defaults free. Shared VR shell and actual navigation retained. Flight gates, ground target line, mixed weapons targets, airlift stock + capture B using real Army/Territory. Course switch in LAB rebuilds without audio restart. No ratings, locks or forced instruction. Build/deploy and browser/physical review pending.
 
 ## Simulator P2 — combat camera and entry ritual
 Producer accepts P1 scene and requests same follow camera as battle plus VR construction. Formal SIM shares 25/18 flight/mech scale, FOV, pitch, clamping and follow logic; legacy lab and explicit inspection retain their scales. Live 2.25s grid scan, rising boundary/obstacle edges, solid fill, frame registration ring, targets, HUD handoff; sim clock/input frozen, reduced motion skips, background pauses. Existing low-level lock cues, no Ready Room restart. Build/deploy and visual review pending.

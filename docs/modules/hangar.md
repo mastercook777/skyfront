@@ -33,3 +33,5 @@ T1: accepted B3/P33 preserved. Title and Hub use short optical fade with destina
 R1: root uses a scoped Hub mount and shared AudioContext, disposes prior scene renderer/observers on navigation, result change-deck reopens Operation Loadout. Preserve P33/B3 art and existing Ready Room loop. Standalone hangar.html remains independent. See runtime.md.
 
 Simulator P1: producer accepts v0.5.183 pointer motion and requests VR training plus continued Ready Room BGM. ENTER SIM uses game.html?sim=1; return to the existing Simulator tab. Preserve all P33 projection/design. Persistent runtime retains the exact music source, loop, gain and mute across Hub↔SIM; ordinary sortie still retires it. See mobile.md and runtime.md.
+
+Simulator P3: separate COURSES entry in same rail and optical configuration frame as Army Loadout; only in Simulator. Confirm/cancel draft, default free for fresh Hub, route-selected course survives return. ENTER SIM remains direct, no mandatory course selection. Preserve P33 glass and room.
