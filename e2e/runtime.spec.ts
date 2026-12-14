@@ -32,7 +32,7 @@ test('single document keeps one audio context through title, Hub, sortie, and re
  await page.screenshot({path:'test-results/runtime-hub-'+info.project.name+'.png'});
  const fadesBefore=await page.evaluate(()=> (window as any).__runtimeProbe.fadeStops);
  await page.locator('#sortie').click();
- await expect(html).toHaveAttribute('data-runtime-departure',/waiting|cover/);await expect(page.locator('#runtime-departure span')).toHaveCount(0);
+ await expect.poll(()=>page.evaluate(()=> (window as any).__runtimeProbe.departures)).toContain('waiting');await expect(page.locator('#runtime-departure span')).toHaveCount(0);
  await expect(html).toHaveAttribute('data-runtime-scene','battle',{timeout:30000});
  await expect(page.locator('#game')).toHaveAttribute('data-session','match',{timeout:25000});
  await expect(page.locator('#game')).toHaveAttribute('data-sortie-started','true',{timeout:45000});
