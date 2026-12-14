@@ -14,18 +14,18 @@ At the start of every session read docs/CURRENT.md and docs/INDEX.md. Read only 
 - Battle Lab must expose live parameters, spawning, health, range and path overlays, and reset. No debug features in normal matches unless explicitly enabled.
 - Show version and build identifier on screen. Avoid secrets in client assets or git history.
 
-## Workflow — rapid prototype mode
+## Workflow — event-driven production delivery
 - Use spiral development: establish a playable quality baseline per module, fix narrow feedback, move to the next module, then revisit earlier modules as overall quality rises. Avoid mixing major UI, map and balance experiments in one release.
 - Prioritize playable iterations and producer feedback. Read the project brief and relevant code; avoid excessive planning documents.
-- Routine features, visual tuning and bug fixes may be committed directly to main. Use branches/PRs only for risky refactors, destructive changes or experiments that could disrupt the playable build. Never force-push.
-- Main CI runs dependency install and TypeScript/Vite build, then deploys on success. Keep fast unit tests advisory; full browser tests are manual, useful for milestones and regressions but never a routine release gate.
+- Producer-authorized production changes use a fresh same-repository `release/<task>` branch and non-draft PR into main. See [release delivery](docs/modules/release-delivery.md). Drafts and other branch prefixes do not auto-release. Never force-push; direct main pushes are emergency/legacy only.
+- The release candidate gate must pass before automatic merge; the main deployment explicitly runs Pages, CNB and real online checks. Report submitted/blocked/deployed-but-unverified honestly; only the final COMPLETED report is a verified playable delivery. Do not spend chat turns polling deterministic CI stages; preserve concrete PR acceptance and failure recovery context.
 - Before reporting a repository access blocker, discover the GitHub connector and actually verify repository metadata, main HEAD and the required operation. Never infer absent access from missing tool context or a new conversation; report the actual failed operation/error only. Producer authorization covers implementation, tests, fixes, main integration, deployment and online verification. A playable online build is the deliverable, not a plan.
 - Be explicit about checks actually performed and known limitations. Do not claim a successful deployment or visual test without evidence.
 - Keep changelog concise and update visible version for meaningful playable iterations.
 - Human playtest is the main product gate during prototyping. Reintroduce stricter release checks when the core loop is validated or the project enters public release preparation.
 
 ## Session handoff (required)
-Follow docs/INDEX.md end-of-session protocol. Update the owning module instead of adding one document per idea; consolidate overlap and superseded requirements. Keep CURRENT short and current, update affected topic docs only, write dated playtest notes separately. Verify main HEAD and Actions before reporting deployment. No need to read whole history or rely on prior conversation. Keep public repo docs free of private personal information.
+Follow docs/INDEX.md end-of-session protocol. Update the owning module instead of adding one document per idea; consolidate overlap and superseded requirements. Keep CURRENT short and current, update affected topic docs only, write dated playtest notes separately. Verify the exact release PR/SHA and final Actions report before claiming deployment; if not final, give the release PR and current phase. No need to read whole history or rely on prior conversation. Keep public repo docs free of private personal information.
 
 ## Art and combat direction
 Asset intake is split: art/2d/ is core game source art; art/op/ is opening/title source art. Read art/README.md. Only producer-approved masters enter approved category directories; candidates remain separate. Preserve public/ui/ and public/op/ runtime bindings unless explicitly integrating approved art. No cross-track asset promotion or unapproved private OP music upload. Producer-approved Take 1 distribution exception is documented in modules/opening.md.
