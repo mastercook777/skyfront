@@ -1,0 +1,24 @@
+name: R7 detail art review
+on:
+  push:
+    branches: ['review/r7-detail']
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx vitest run src/vehicle.test.ts src/transformation.test.ts
+      - run: node scripts/r7-screenshot-review.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r7-comparison
+          path: r7-frames

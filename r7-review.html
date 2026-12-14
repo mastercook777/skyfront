@@ -1,0 +1,15 @@
+<!doctype html><html><head><style>body{margin:0;overflow:hidden;background:#26313e}canvas{display:block}</style></head><body><script type="module">
+import * as T from 'three';
+import {createAircraft,poseAircraft} from './src/vehicle.ts';
+import {refitFlightR5} from './src/astra/flight-r5.ts';
+import {refitFlightR6,refitFlightR7} from './src/astra/flight-r6.ts';
+import {configureBattleLighting} from './src/render-style.ts';
+const q=new URLSearchParams(location.search),study=q.get('study')||'original',gray=q.get('gray')==='1';
+const g=createAircraft();if(study==='r5')refitFlightR5(g);else if(study==='r7')refitFlightR7(g);else if(study!=='original')refitFlightR6(g,study);
+poseAircraft(g,0,0,0);g.userData.flightRig.plumes.forEach(o=>o.visible=false);
+if(gray){const mat=new T.MeshStandardMaterial({color:0xb9c0c7,roughness:.72,metalness:.08});g.traverse(o=>{if(o instanceof T.Mesh){if(o.material instanceof T.MeshBasicMaterial){o.visible=false;return;}if(/markings|panel-lines|insignia|identification|access-panels|service-panels/i.test(o.name)){o.visible=false;return;}o.material=mat;}});}
+const scene=new T.Scene();configureBattleLighting(scene);scene.background=new T.Color(0x26313e);scene.fog=null;scene.add(g);
+const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(640,500);renderer.setPixelRatio(1);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1;document.body.append(renderer.domElement);
+const camera=new T.OrthographicCamera(-4.8,4.8,3.75,-3.75,.1,100);
+window.draw=(angle)=>{const dirs={top:[0,16,.001],three:[10,11,14],side:[16,1.5,0],rear:[-9,5,-15],battle:[10,17,10],front:[0,7,16]};camera.position.set(...dirs[angle]);camera.lookAt(0,0,0);renderer.render(scene,camera);};window.draw('three');document.body.dataset.ready='yes';
+</script></body></html>
