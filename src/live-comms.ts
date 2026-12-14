@@ -1,3 +1,5 @@
+import {productionCommsProfile} from './comms-profile';
+import {fetchAssetBlob,decodeAssetImage,releaseAssetImage} from './asset-network';
 import {audioContext} from './runtime-audio';
 import {LIVE_REVEAL} from './live-entry-pose';
 import {C06,C06_REVEAL,commsCut,C07_SETTLE,r12CompositionEnabled,cutinExitOpacity} from './comms-sortie-timing';
@@ -11,7 +13,7 @@ type Cue={id:string;eventId?:string;role:Role;text:string;phase:'sortie'|'battle
 type Portraits=Record<Role,HTMLCanvasElement[]>;
 type Assets={cues:Map<string,Cue>;buffers:Map<string,AudioBuffer>;portraits:Partial<Portraits>};
 const base=import.meta.env.BASE_URL;
-const poolVersion=()=>new URL(location.href).searchParams.get('voicePool');
+const poolVersion=()=>productionCommsProfile().pool;
 const poolEnabled=()=>poolVersion()==='r8'||poolVersion()==='r12';
 const voiceCatalog=()=>poolVersion()==='r12'?'rehearsal-r12':poolEnabled()?'p01-r8':'p01-r4';
 const cutVersion=commsCut;
@@ -20,7 +22,7 @@ const dialogueClock=()=>cutVersion()==='c06'||cutVersion()==='c07'||cutVersion()
 const BRIEF_START=5.5;
 const sortieStart=(c:Cue)=>dialogueClock()?(c.id==='op.launch'?C06.operator:c.id==='pilot.launch'?C06.pilot:C06.go+C06.brief):c.id==='op.arrival'&&cutVersion()==='c05'?BRIEF_START:c.window!.start;
 
-const loadImage=async(src:string)=>{const img=new Image();img.src=src;await img.decode();return img;};
+const loadImage=async(src:string)=>{const img=new Image();img.src=src;await decodeAssetImage(img);return img;};
 let preload:Promise<Assets>|null=null;
 async function frames(role:Role){
  const [art,atlas]=await Promise.all([loadImage(base+(role==='operator'?'op/title/operator-p3.10-open.webp':'op/sortie/pilot-helmet.webp')),loadImage(role==='operator'?paintedOperatorUrl:pilotMouthUrl)]);
@@ -33,16 +35,16 @@ async function frames(role:Role){
   if(cel){if(role==='operator')drawPaintedOperator(ctx,patch,pctx,atlas,neutral,cel,x,y,span,angle);else drawPaintedPilot(ctx,patch,pctx,atlas,neutral,cel,x,y,span,angle);}
   const frame=document.createElement('canvas'),ch=Math.min(canvas.height*.62,canvas.width/1.45),cw=ch*1.45,cx=Math.max(0,Math.min(canvas.width-cw,x-cw*.5)),cy=Math.max(0,Math.min(canvas.height-ch,y-ch*.63));frame.width=(cutVersion()==='c05'||dialogueClock())?Math.round(cw):640;frame.height=(cutVersion()==='c05'||dialogueClock())?Math.round(ch):Math.round(640/1.45);const out=frame.getContext('2d')!;out.imageSmoothingQuality='high';out.drawImage(canvas,cx,cy,cw,ch,0,0,frame.width,frame.height);results.push(frame);
  }
- canvas.width=canvas.height=patch.width=patch.height=1;return results;
+ canvas.width=canvas.height=patch.width=patch.height=1;releaseAssetImage(art);releaseAssetImage(atlas);return results;
 }
 export function prewarmComms(){
  if(preload)return preload;
  preload=(async()=>{
   const a:Assets={cues:new Map(),buffers:new Map(),portraits:{}};
   const portraitJobs=(['operator','pilot'] as const).map(async role=>{try{a.portraits[role]=await frames(role);}catch(e){console.warn('Comms portrait',role,e);}});
-  try{const response=await fetch(base+'voice-lab/'+voiceCatalog()+'/report.json');if(!response.ok)throw Error('voice catalog');const rows=await response.json() as Cue[];if(rows.length!==(poolEnabled()?23:15))throw Error('voice count');for(const row of rows)a.cues.set(row.id,row);
+  try{const response=await fetchAssetBlob(base+'voice-lab/'+voiceCatalog()+'/report.json');const rows=JSON.parse(await response.text()) as Cue[];if(rows.length!==(poolEnabled()?23:15))throw Error('voice count');for(const row of rows)a.cues.set(row.id,row);
    const ctx=audioContext();
-   await Promise.all(rows.map(async row=>{try{const r=await fetch(base+'voice-lab/'+row.files.radio);if(!r.ok)throw Error('voice fetch');const b=await ctx.decodeAudioData(await r.arrayBuffer());if(Math.abs(b.duration-row.encoded_seconds.radio)<.2)a.buffers.set(row.id,b);}catch(e){console.warn('Comms cue',row.id,e);}}));
+   await Promise.all(rows.map(async row=>{try{const r=await fetchAssetBlob(base+'voice-lab/'+row.files.radio);const b=await ctx.decodeAudioData(await r.arrayBuffer());if(Math.abs(b.duration-row.encoded_seconds.radio)<.2)a.buffers.set(row.id,b);}catch(e){console.warn('Comms cue',row.id,e);}}));
   }catch(e){console.warn('Comms catalog',e);}
   await Promise.all(portraitJobs);return a;
  })();return preload;
