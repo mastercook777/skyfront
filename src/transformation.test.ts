@@ -6,7 +6,7 @@ import {TransformationRig} from './transformation';
 import {refine} from './astra/refine';
 import {refitFlightR4} from './astra/flight';
 import {refitFlightR5} from './astra/flight-r5';
-import {refitFlightR6} from './astra/flight-r6';
+import {refitFlightR6,refitFlightR7} from './astra/flight-r6';
 describe('Vanguard mechanical transformation bridge',()=>{
  it('keeps exact endpoints and independent hardware paths, reversibly, for both teams',()=>{for(const enemy of [false,true]){
  const parent=new T.Group(),plane=createAircraft(enemy),mech=createMech(enemy);parent.add(plane,mech.root);
@@ -29,8 +29,8 @@ describe('Vanguard mechanical transformation bridge',()=>{
 
 it('retains one recognizable original nose through the fold, then seats it nose-down with the canopy facing aft',()=>{for(const enemy of [false,true]){const parent=new T.Group(),plane=createAircraft(enemy),mech=createMech(enemy);parent.add(plane,mech.root);const rig=new TransformationRig(plane,mech,parent),p=rig.parts.find(p=>p.name==='nose-cockpit')!;expect(p.mode).toBe('shared');expect(p.right).toBeUndefined();expect(rig.stowedNose.parent).toBe(mech.body);const original=p.a.getObjectByName('smoked-canopy-glass') as T.Mesh,stowed=rig.stowedNose.getObjectByName('smoked-canopy-glass') as T.Mesh,bridge=p.left!.root.getObjectByName('smoked-canopy-glass') as T.Mesh;expect(stowed.geometry).toBe(original.geometry);expect(bridge.geometry).toBe(original.geometry);expect(stowed.material).toBe(original.material);expect(rig.parts.find(p=>p.name==='torso')!.right!.root.getObjectByName('stowed-nose-cockpit')).toBeUndefined();const down=new T.Vector3(0,0,1).applyQuaternion(rig.stowedNose.quaternion),aft=new T.Vector3(0,1,0).applyQuaternion(rig.stowedNose.quaternion);expect(down.y).toBeLessThan(-.999);expect(aft.z).toBeLessThan(-.999);const localBounds=new T.Box3().setFromObject(rig.stowedNose);expect(localBounds.isEmpty()).toBe(false);for(const f of [.02,.12,.3,.46,.65,.90,.98]){poseAircraft(plane,f,0,0);poseMech(mech,0,0,f,null);rig.update(f);expect(p.left!.root.visible).toBe(true);expect(p.left!.root.scale.x).toBeGreaterThanOrEqual(.459);expect(mech.root.visible).toBe(false);if(f===.46){const dir=new T.Vector3(0,0,1).applyQuaternion(p.left!.root.quaternion);expect(dir.z).toBeLessThan(-.3);}}parent.updateMatrixWorld(true);expect(p.left!.root.position.distanceTo(rig.stowedNose.getWorldPosition(new T.Vector3()))).toBeLessThan(.001);expect(p.left!.root.quaternion.angleTo(rig.stowedNose.getWorldQuaternion(new T.Quaternion()))).toBeLessThan(.001);rig.update(1);expect(mech.root.visible&&rig.stowedNose.visible).toBe(true);expect(rig.root.visible).toBe(false);rig.update(0);expect(plane.visible).toBe(true);expect(mech.root.visible).toBe(false);}});
 
-it.each(['astra-r2','astra-r3','astra-r4','astra-r5','astra-r6'] as const)('%s aircraft transforms reversibly with the accepted Astra humanoid and unchanged equipment anchors',style=>{
- const parent=new T.Group(),plane=style==='astra-r6'?refitFlightR6(createAircraft()):style==='astra-r5'?refitFlightR5(createAircraft()):style==='astra-r4'?refitFlightR4(createAircraft(false,'astra')):createAircraft(false,style),mech=refine(createMech(),false);
+it.each(['astra-r2','astra-r3','astra-r4','astra-r5','astra-r6','astra-r7'] as const)('%s aircraft transforms reversibly with the accepted Astra humanoid and unchanged equipment anchors',style=>{
+ const parent=new T.Group(),plane=style==='astra-r7'?refitFlightR7(createAircraft()):style==='astra-r6'?refitFlightR6(createAircraft()):style==='astra-r5'?refitFlightR5(createAircraft()):style==='astra-r4'?refitFlightR4(createAircraft(false,'astra')):createAircraft(false,style),mech=refine(createMech(),false);
  parent.add(plane,mech.root);const rig=new TransformationRig(plane,mech,parent);
  for(const form of [0,.15,.38,.62,.9,1,.8,.45,.12,0,1]){
   poseAircraft(plane,form,0,0);poseMech(mech,0,0,form,null);rig.update(form);parent.updateMatrixWorld(true);

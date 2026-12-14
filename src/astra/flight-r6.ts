@@ -60,26 +60,116 @@ function engine(pod:T.Group){
  const n=new Skin(group(nozzle,'r6-nozzle-metal'),1,true);
  for(let i=0;i<12;i++){const a=i*Math.PI/6+.04,b=(i+1)*Math.PI/6-.04;const p=(r:number,t:number,z:number):Point=>[r*Math.cos(t),r*Math.sin(t),z];n.tri(p(.398,a,-.16),p(.378,b,.025),p(.398,b,-.16),i%3?gunmetal:steel);n.tri(p(.398,a,-.16),p(.378,a,.025),p(.378,b,.025),i%3?gunmetal:steel);}n.bake();
 }
-function magazine(rack:T.Group){
+function magazine(rack:T.Group,detail=false){
  const old=primary(rack),g=new Skin(group(rack,'r6-integrated-magazine'),1,true);
  const rows:Station[]=[[-1.08,.22,-.08,.015,.09,.12,.50],[-.79,.39,-.13,.035,.24,.31,.64],[-.24,.40,-.12,.055,.32,.40,.67],[.38,.38,-.12,.055,.32,.40,.65],[.73,.32,-.11,.035,.21,.29,.59],[.96,.23,-.10,.015,.10,.16,.53],[1.06,.19,-.09,.005,.07,.12,.54]];
  const loops=rows.map(r=>chamfer(ring(r)));
+ if(detail){
+  // Full-width forward/upward-facing cooling mouth. Real lip, return and
+  // dark throat; the red hatch and the existing saddle remain in place.
+  const centerY=.075,front=1.065,slope=-.73;
+  const mouth=chamfer([[-.225,-.085,0],[.225,-.085,0],[.292,-.023,0],[.285,.155,0],[.205,.242,0],[-.205,.242,0],[-.285,.155,0],[-.292,-.023,0]]);
+  const rim=(k:number,depth:number):Point[]=>mouth.map(([x,y])=>{
+   const yy=centerY+(y-centerY)*k;return [x*k,yy,front+slope*(yy-centerY)-depth];
+  });
+  const frames=[...loops.slice(0,5),rim(1,0),rim(.83,-.006),rim(.78,.115)];
+  g.join(frames,(i,j)=>i===frames.length-3?steel:i===frames.length-2?gunmetal:Math.floor(j/2)===0?ink:Math.floor(j/2)===1||Math.floor(j/2)===7?navy:0x395b87,ink,gunmetal);
+  const vent=group(rack,'r7-cooling-grille'),h=new Skin(vent,1,true);
+  // Three solid, non-emissive brass alloy slats. Their face follows the
+  // mouth angle and sits forward of the throat but behind the rim.
+  for(const y of [-.012,.062,.136]){
+   h.plate([[-.183,y],[.183,y],[.183,y+.032],[-.183,y+.032]],front-slope*centerY-.044,.033,gold,0,slope,false,gunmetal);
+  }
+  h.bake();
+  vent.userData.mouthWidth=.584;vent.userData.clearWidth=.584*.83;vent.userData.slats=3;
+ }else{
  // The final loops turn back into the shell: a real hollow face, not a cap
  // with a black panel pasted over it.
  const mouth=loops[loops.length-1],cx=0,cy=.015;
  const inset=(factor:number,z:number):Point[]=>mouth.map(([x,y])=>[cx+(x-cx)*factor,cy+(y-cy)*factor,z]);
  g.join([...loops,inset(.77,1.075),inset(.68,.94)],(i,j)=>i>=loops.length-1?i===loops.length-1?steel:gunmetal:Math.floor(j/2)===0?ink:Math.floor(j/2)===1||Math.floor(j/2)===7?navy:0x395b87,ink,gunmetal);
  for(const y of [-.025,.022,.069])g.plate([[-.091,y],[.091,y],[.091,y+.015],[-.091,y+.015]],1.055,.025,gold,0,-.10,false,gunmetal);
+ }
  g.bake();rack.remove(old);
  // Low tapered fairing bridges the rack to the wing root without moving it.
  const saddle=rack.getObjectByName('pack-mounting-saddle') as T.Group;
  if(saddle){saddle.clear();const h=new Skin(saddle,1,true);shell(h,[[-1.12,.20,-.26,-.15,-.065,-.025,.65],[-.74,.39,-.28,-.15,-.045,.035,.62],[.44,.37,-.27,-.14,-.05,.025,.62],[.94,.23,-.21,-.13,-.07,-.04,.55]],(_,j)=>j===0||j===1||j===7?gunmetal:navy);h.bake();}
 }
-export function refitFlightR6(plane:T.Group,study:R6Study='combined'){
+export function refitFlightR6(plane:T.Group,study:R6Study='combined',detail=false){
  if(plane.userData.airframeStyle!=='legacy')throw Error('R6 requires production proportions');
  const r=plane.userData.flightRig as FlightRig;
  if(study==='hull'||study==='combined')dorsal(r);
- for(let i=0;i<2;i++){if(study==='engine'||study==='combined')engine(r.pods[i]);if(study==='magazine'||study==='combined')magazine(r.missileRacks[i]);}
+ for(let i=0;i<2;i++){if(study==='engine'||study==='combined')engine(r.pods[i]);if(study==='magazine'||study==='combined')magazine(r.missileRacks[i],detail);}
+ if(detail)restoreFlightDetails(r);
  const bounds=new T.Box3();plane.updateMatrixWorld(true);plane.traverse(o=>{if(o instanceof T.Mesh&&!r.plumes.includes(o)){o.geometry.computeBoundingBox();bounds.union(o.geometry.boundingBox!.clone().applyMatrix4(o.matrixWorld));}});
- r.inspectionRadius=Math.max(bounds.min.length(),bounds.max.length());plane.userData.airframeStyle='astra-r6';plane.userData.r6Study=study;return plane;
+ r.inspectionRadius=Math.max(bounds.min.length(),bounds.max.length());plane.userData.airframeStyle=detail?'astra-r7':'astra-r6';plane.userData.r6Study=study;return plane;
 }
+
+// R7 restores the service markings removed along with the old hull. Sample
+// the actual baked triangles in local space, so every stroke follows the
+// new surface instead of hovering above or intersecting it.
+type Stroke={path:readonly (readonly [number,number])[],width:number,color:number};
+const line=(path:Stroke['path'],width:number,color:number):Stroke=>({path,width,color});
+const seam=0x8799a9,blueSeam=0x24436c,serviceGold=0xe5b34d,serviceRed=0xc9323d;
+function projectDetail(surface:T.Object3D,strokes:Stroke[],name:string){
+ const faces:Point[][]=[];
+ surface.traverse(o=>{if(!(o instanceof T.Mesh))return;const pos=o.geometry.attributes.position,idx=o.geometry.index;
+  for(let i=0;i<(idx?.count??pos.count);i+=3){const face:Point[]=[];for(let j=0;j<3;j++){const k=idx?idx.getX(i+j):i+j;face.push([pos.getX(k),pos.getY(k),pos.getZ(k)]);}faces.push(face);}
+ });
+ const ray=new T.Ray(),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),hit=new T.Vector3();
+ const sample=(x:number,z:number):Point|undefined=>{
+  let y=-Infinity;ray.origin.set(x,4,z);ray.direction.set(0,-1,0);
+  for(const tri of faces){a.set(...tri[0]);b.set(...tri[1]);c.set(...tri[2]);if(ray.intersectTriangle(a,b,c,false,hit))y=Math.max(y,hit.y);}
+  return Number.isFinite(y)?[x,y+.009,z]:undefined;
+ };
+ const target=group(surface as T.Group,name),g=new Skin(target,1,true);
+ for(const {path,width,color} of strokes)for(let i=1;i<path.length;i++){
+  const [x,z]=path[i-1],[u,v]=path[i],dx=u-x,dz=v-z,l=Math.hypot(dx,dz);if(l<1e-5)continue;
+  const nx=-dz/l*width/2,nz=dx/l*width/2,n=Math.ceil(l/.045);
+  for(let j=0;j<n;j++){const q=j/n,t=(j+1)/n;
+   const a=sample(x+q*dx+nx,z+q*dz+nz),b=sample(x+q*dx-nx,z+q*dz-nz),c=sample(x+t*dx+nx,z+t*dz+nz),d=sample(x+t*dx-nx,z+t*dz-nz);
+   if(a&&b&&c&&d){g.tri(a,c,b,color);g.tri(c,d,b,color);}
+  }
+ }
+ g.bake();for(const o of target.children){o.name=name;o.castShadow=false;}
+}
+function restoreFlightDetails(r:FlightRig){
+ const hull=r.fuselage.getObjectByName('r6-structural-hull')!;
+ const strokes:Stroke[]=[
+  line([[-.26,-1.29],[.26,-1.29]],.025,blueSeam),
+  line([[-.34,-.38],[.34,-.38]],.024,blueSeam),
+  line([[-.10,-2.30],[.10,-2.30]],.055,serviceRed),
+  line([[-.10,.32],[.10,.32]],.045,serviceRed)
+ ];
+ for(const s of [-1,1]){
+  strokes.push(
+   line([[s*.32,-2.21],[s*.43,-1.95],[s*.36,-1.70],[s*.26,-1.70]],.027,seam),
+   line([[s*.51,-1.66],[s*.64,-1.40],[s*.66,-.81],[s*.54,-.67]],.027,seam),
+   line([[s*.47,-.56],[s*.62,-.52],[s*.51,.02],[s*.34,.18]],.025,seam),
+   line([[s*.24,.54],[s*.33,.56],[s*.28,.82]],.025,seam),
+   line([[s*.39,-1.89],[s*.47,-1.72]],.055,serviceGold),
+   line([[s*.43,-.22],[s*.36,-.06]],.052,serviceGold)
+  );
+ }
+ projectDetail(hull,strokes,'r7-dorsal-panel-lines-and-markings');
+ for(let i=0;i<2;i++){
+  const pod=r.pods[i],skin=pod.getObjectByName('r6-calf-shell')!,s=i===0?-1:1;
+  projectDetail(skin,[
+   line([[-.24,-1.35],[.24,-1.35]],.027,seam),
+   line([[-.23,-1.12],[-.23,-.81],[.23,-.81],[.23,-1.12]],.026,seam),
+   line([[-.19,.34],[.19,.34]],.052,serviceGold),
+   line([[s*.30,-1.42],[s*.36,-1.22],[s*.34,-.93]],.027,blueSeam),
+   line([[s*.30,-.61],[s*.25,-.41],[s*.13,-.41]],.030,seam),
+   line([[-.18,-.17],[.18,-.17]],.028,blueSeam),
+   line([[s*.29,-1.52],[s*.20,-1.52]],.050,serviceGold),
+  ],'r7-engine-access-panels-and-markings');
+  const rack=r.missileRacks[i],pack=rack.getObjectByName('r6-integrated-magazine')!;
+  projectDetail(pack,[
+   line([[-.23,-.70],[-.29,-.49],[-.30,.40],[-.22,.64]],.024,0x20344d),
+   line([[.23,-.70],[.29,-.49],[.30,.40],[.22,.64]],.024,0x20344d),
+   line([[-.16,-.66],[.16,-.66]],.045,serviceGold),
+   line([[-.17,.64],[.17,.64]],.027,steel)
+  ],'r7-pack-service-panels-and-markings');
+ }
+}
+export function refitFlightR7(plane:T.Group){return refitFlightR6(plane,'combined',true);}

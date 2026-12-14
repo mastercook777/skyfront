@@ -3,7 +3,7 @@ import * as T from 'three';
 import {createAircraft,poseAircraft,aircraftInspectionHalf,aircraftMissileOffset,type FlightRig} from './vehicle';
 import {refitFlightR4} from './astra/flight';
 import {refitFlightR5} from './astra/flight-r5';
-import {refitFlightR6} from './astra/flight-r6';
+import {refitFlightR6,refitFlightR7} from './astra/flight-r6';
 describe('Vanguard interceptor airframe',()=>{
  it('keeps bilateral functional pivots, two enclosed shoulder magazines and finite economical geometry',()=>{for(const enemy of [false,true]){const g=createAircraft(enemy),r=g.userData.flightRig as FlightRig;poseAircraft(g,0,0,0);expect(r.nose.children).toContain(r.canopy);for(const pair of [r.wings,r.pods,r.fins,r.foldedArms,r.tailplanes,r.missileRacks]){expect(pair).toHaveLength(2);expect(pair[0].position.x).toBeCloseTo(-pair[1].position.x);}expect(r.missileMounts).toHaveLength(2);for(const rack of r.missileRacks){expect(r.missileMounts.filter(m=>m.parent===rack)).toHaveLength(1);expect(rack.getObjectByName('armored-magazine-hatch')).toBeDefined();expect(rack.getObjectByName('missile-store-0')).toBeUndefined();}let meshes=0,triangles=0;g.traverse(o=>{if(o instanceof T.Mesh){meshes++;if(Array.isArray(o.material))expect(o.geometry.groups.length).toBeLessThanOrEqual(2);const p=o.geometry.attributes.position;expect(p.array.every((v:number)=>Number.isFinite(v))).toBe(true);triangles+=(o.geometry.index?.count??p.count)/3;}});expect(meshes).toBeLessThan(105);expect(triangles).toBeLessThan(8500);const hull=new T.Box3();g.updateMatrixWorld(true);g.traverse(o=>{if(o instanceof T.Mesh&&!r.plumes.includes(o)){o.geometry.computeBoundingBox();hull.union(o.geometry.boundingBox!.clone().applyMatrix4(o.matrixWorld));}});const size=hull.getSize(new T.Vector3());expect(size.z).toBeGreaterThan(size.x);expect(aircraftInspectionHalf(g,1)).toBeGreaterThan(Math.max(size.x,size.z)/2);expect(aircraftInspectionHalf(g,.6)).toBeGreaterThan(aircraftInspectionHalf(g,1));}});
  it('matches visual launch offset to the center magazine and rotates with heading',()=>{const g=createAircraft(),r=g.userData.flightRig as FlightRig;for(const side of [-1,1]){const mount=r.missileMounts[side===-1?0:1],o=aircraftMissileOffset(side,0);expect(o.distanceTo(mount.getWorldPosition(new T.Vector3()))).toBeLessThan(.001);expect(aircraftMissileOffset(side,Math.PI/2).distanceTo(o.clone().applyAxisAngle(new T.Vector3(0,1,0),Math.PI/2))).toBeLessThan(.001);}});
@@ -119,4 +119,33 @@ it.each(['hull','engine','magazine','combined'] as const)('R6 %s retains the acc
  for(const f of [0,.2,.5,.9,1,0]){poseAircraft(a,f,12,100);poseAircraft(b,f,12,100);for(const key of ['wings','pods','fins','tailplanes','foldedArms','missileMounts','missileRacks'] as const)for(let i=0;i<2;i++){expect(old[key][i].position.distanceTo(r[key][i].position)).toBeLessThan(1e-8);expect(old[key][i].quaternion.angleTo(r[key][i].quaternion)).toBeLessThan(1e-7);}}
  let tris=0;b.traverse(o=>{if(o instanceof T.Mesh){const pos=o.geometry.attributes.position;expect(pos.array.every(Number.isFinite)).toBe(true);tris+=(o.geometry.index?.count??pos.count)/3;}});expect(tris).toBeLessThan(14000);
  expect(r.inspectionRadius).toBeCloseTo(old.inspectionRadius,1);
+});
+
+it('R7 restores surface details on the R6 hull and engines without replacing their primary geometry',()=>{
+ const a=refitFlightR6(createAircraft()),b=refitFlightR7(createAircraft()),r=b.userData.flightRig as FlightRig;
+ expect(b.userData.airframeStyle).toBe('astra-r7');
+ for(const name of ['r6-structural-hull','r6-calf-shell']){
+  const aMesh=a.getObjectByName(name)!.children[0] as T.Mesh,bMesh=b.getObjectByName(name)!.children[0] as T.Mesh;
+  expect(Array.from(bMesh.geometry.attributes.position.array)).toEqual(Array.from(aMesh.geometry.attributes.position.array));
+ }
+ for(const name of ['r7-dorsal-panel-lines-and-markings','r7-engine-access-panels-and-markings','r7-pack-service-panels-and-markings']){
+  const detail=b.getObjectByName(name)!;expect(detail.children.length).toBeGreaterThan(0);
+  detail.traverse(o=>{if(o instanceof T.Mesh){expect(o.geometry.attributes.position.count).toBeGreaterThan(0);expect(o.geometry.attributes.position.array.every(Number.isFinite)).toBe(true);}});
+ }
+ b.updateMatrixWorld(true);
+ for(const rack of r.missileRacks){
+  const grille=rack.getObjectByName('r7-cooling-grille')!;
+  expect(grille.userData.clearWidth).toBeGreaterThan(.47*.76);expect(grille.userData.slats).toBe(3);
+  const box=new T.Box3().setFromObject(grille);expect(box.getSize(new T.Vector3()).x).toBeGreaterThan(.34);
+  for(const y of [.005,.079,.153]){
+   const z=1.065-.73*(y-.075)-.044;
+   const point=rack.localToWorld(new T.Vector3(0,y+.21,z+.29)),end=rack.localToWorld(new T.Vector3(0,y,z));
+   const ray=new T.Raycaster(point,end.sub(point).normalize());
+   const hit=ray.intersectObject(rack,true)[0];expect(hit).toBeDefined();
+   expect(hit.object.parent).toBe(grille);
+  }
+ }
+ const old=a.userData.flightRig as FlightRig;
+ for(const f of [0,.2,.5,.9,1,0]){poseAircraft(a,f,12,100);poseAircraft(b,f,12,100);for(const key of ['wings','pods','fins','tailplanes','foldedArms','missileMounts','missileRacks'] as const)for(let i=0;i<2;i++){expect(old[key][i].position.distanceTo(r[key][i].position)).toBeLessThan(1e-8);expect(old[key][i].quaternion.angleTo(r[key][i].quaternion)).toBeLessThan(1e-7);}}
+ let tris=0;b.traverse(o=>{if(o instanceof T.Mesh)tris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;});expect(tris).toBeLessThan(17000);
 });

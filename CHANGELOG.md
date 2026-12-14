@@ -1,3 +1,6 @@
+## v0.5.203 — R7 detail recovery
+- R6 structural airframe with restored surface-conforming service markings, panel seams and gold accents; enlarged angled cooling mouths with three recessed solid metal louvers. R6 and earlier comparisons retained. Opt-in `game-astra.html?airframe=r7`; no production model or gameplay change.
+
 ## v0.5.202 — Vanguard R6 structural studies
 - Isolated R6 variants for deeper fuselage, calf nacelle armor and recessed magazine integration; original nose, canopy, wings and tails retained. Opt-in combined and individual studies in Astra Playground. No production promotion or balance changes.
 

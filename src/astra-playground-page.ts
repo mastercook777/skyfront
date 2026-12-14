@@ -7,7 +7,7 @@ import {refine} from './astra/refine';
 import {poseStudy} from './astra/balance';
 import {refitFlightR4} from './astra/flight';
 import {refitFlightR5} from './astra/flight-r5';
-import {refitFlightR6,type R6Study} from './astra/flight-r6';
+import {refitFlightR6,refitFlightR7,type R6Study} from './astra/flight-r6';
 
 // Dedicated development entry. Neither the production scene nor game.html imports this adapter.
 const route=new URL(location.href);
@@ -18,15 +18,16 @@ const flightR3=!legacy&&route.searchParams.get('airframe')==='r3';
 const flightR4=!legacy&&route.searchParams.get('airframe')==='r4';
 const flightR5=!legacy&&route.searchParams.get('airframe')==='r5';
 const flightR6=!legacy&&route.searchParams.get('airframe')==='r6';
+const flightR7=!legacy&&route.searchParams.get('airframe')==='r7';
 const studyParam=route.searchParams.get('study');const study:R6Study=studyParam==='hull'||studyParam==='engine'||studyParam==='magazine'?studyParam:'combined';
 const gray=!legacy&&route.searchParams.get('gray')==='1';
-function reviewAircraft(){const plane=createAircraft(false,flightR5||(!flightR2&&!flightR3&&!flightR4&&!flightAstra)?'legacy':flightR3?'astra-r3':flightR2?'astra-r2':'astra');if(flightR4)refitFlightR4(plane);if(flightR5)refitFlightR5(plane);if(flightR6)refitFlightR6(plane,study);if(gray){const material=new T.MeshStandardMaterial({color:0xb9c0c7,roughness:.72,metalness:.08});plane.traverse(o=>{if(o instanceof T.Mesh){if(o.material instanceof T.MeshBasicMaterial)return;if(/markings|panel-lines|insignia|identification|access-panels|service-panels/i.test(o.name)){o.visible=false;return;}o.material=material;}});}return plane;}
+function reviewAircraft(){const plane=createAircraft(false,flightR5||(!flightR2&&!flightR3&&!flightR4&&!flightAstra)?'legacy':flightR3?'astra-r3':flightR2?'astra-r2':'astra');if(flightR4)refitFlightR4(plane);if(flightR5)refitFlightR5(plane);if(flightR6)refitFlightR6(plane,study);if(flightR7)refitFlightR7(plane);if(gray){const material=new T.MeshStandardMaterial({color:0xb9c0c7,roughness:.72,metalness:.08});plane.traverse(o=>{if(o instanceof T.Mesh){if(o.material instanceof T.MeshBasicMaterial)return;if(/markings|panel-lines|insignia|identification|access-panels|service-panels/i.test(o.name)){o.visible=false;return;}o.material=material;}});}return plane;}
 // Prevent the review URL from becoming a Hub launch; a full test match can still be started in the Lab.
 for(const key of ['deploy','prepare','army','rival','sim','course'])route.searchParams.delete(key);
-mountBattle(new SceneScope(),route,legacy?undefined:{create:()=>refine(createMech(),false),pose:poseStudy,aircraft:flightAstra||flightR2||flightR3||flightR4||flightR5||flightR6||gray?reviewAircraft:undefined});
+mountBattle(new SceneScope(),route,legacy?undefined:{create:()=>refine(createMech(),false),pose:poseStudy,aircraft:flightAstra||flightR2||flightR3||flightR4||flightR5||flightR6||flightR7||gray?reviewAircraft:undefined});
 const game=document.querySelector<HTMLElement>('#game')!;
 game.dataset.vanguardModel=legacy?'legacy':'astra-06.1';
-game.dataset.airframe=flightR6?'r6':flightR5?'r5':flightR4?'r4':flightR3?'r3':flightR2?'r2':flightAstra?'astra':'legacy';
+game.dataset.airframe=flightR7?'r7':flightR6?'r6':flightR5?'r5':flightR4?'r4':flightR3?'r3':flightR2?'r2':flightAstra?'astra':'legacy';
 const title=document.querySelector<HTMLElement>('#panelTitle')!;
 title.textContent=legacy?'Vanguard Lab · Legacy':'Vanguard Lab · Astra 06.1';
 const panel=document.querySelector<HTMLElement>('#panel')!;
@@ -45,4 +46,5 @@ if(!legacy){const b=document.createElement('button');b.type='button';b.id='airfr
 if(!legacy){const b=document.createElement('button');b.type='button';b.id='airframeR4Switch';b.textContent=flightR4?'Flight: ASTRA R4 · compare R1 (reset)':'Flight: switch to ASTRA R4 (reset)';b.onclick=()=>{const next=new URL(location.href);next.searchParams.delete('gray');next.searchParams.set('airframe',flightR4?'astra':'r4');location.assign(next.href);};section.append(b);if(flightR4){const g=document.createElement('button');g.type='button';g.textContent=gray?'R4: painted skin (reset)':'R4: gray model (reset)';g.onclick=()=>{const next=new URL(location.href);if(gray)next.searchParams.delete('gray');else next.searchParams.set('gray','1');location.assign(next.href);};section.append(g);}}
 if(!legacy){const b=document.createElement('button');b.type='button';b.id='airframeR5Switch';b.textContent=flightR5?'Flight: R5 · compare original (reset)':'Flight: switch to R5 (reset)';b.onclick=()=>{const next=new URL(location.href);if(flightR5)next.searchParams.delete('airframe');else next.searchParams.set('airframe','r5');location.assign(next.href);};section.append(b);if(flightR5||(!flightAstra&&!flightR2&&!flightR3&&!flightR4)){const g=document.createElement('button');g.type='button';g.textContent=gray?'Painted model (reset)':'Gray model (reset)';g.onclick=()=>{const next=new URL(location.href);if(gray)next.searchParams.delete('gray');else next.searchParams.set('gray','1');location.assign(next.href);};section.append(g);}}
 if(!legacy){const b=document.createElement('button');b.type='button';b.id='airframeR6Switch';b.textContent=flightR6?'Flight: R6 · compare original (reset)':'Flight: switch to R6 (reset)';b.onclick=()=>{const next=new URL(location.href);next.searchParams.delete('study');if(flightR6)next.searchParams.delete('airframe');else next.searchParams.set('airframe','r6');location.assign(next.href);};section.append(b);}
+if(!legacy){const b=document.createElement('button');b.type='button';b.id='airframeR7Switch';b.textContent=flightR7?'Flight: R7 · compare R6 (reset)':'Flight: switch to R7 (reset)';b.onclick=()=>{const next=new URL(location.href);next.searchParams.delete('study');next.searchParams.set('airframe',flightR7?'r6':'r7');location.assign(next.href);};section.append(b);}
 panel.querySelector('.panelHead')?.insertAdjacentElement('afterend',section);

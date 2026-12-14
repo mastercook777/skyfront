@@ -83,3 +83,6 @@ Producer considers R4 only equal to original: repeatedly sharpening the nose and
 
 ## R6 structural studies
 R5 visually accepted as proportion-preserving but improvement too small. Preserve original nose/canopy/wing/tail geometry. Explore vertical hull depth, integrated calf nacelles and recessed magazine/saddle in separate Skin studies and a combined candidate. CI 49276781481 compared 6 variants in 4 fixed model-only views, color and gray, plus original/combined game frames. Combined retains the three studies for playable review: coherent central slope and deeper calf profile, less disconnected saddle; improvement at battle scale remains modest. No art promotion before producer phone review. Opt-in `game-astra.html?airframe=r6`, optional `study=hull|engine|magazine` and `gray=1`.
+
+## R7 detail recovery
+R6 structure retained, but producer notes lost surface detail and smaller magazine cooling mouths. Restore meaningful hull/engine/magazine seams and yellow marks on actual new geometry; enlarge slanted mouth beyond R5, keep three solid non-emissive louvers readable at battle scale. Preserve R6 saddle, all approved primary proportions and transform anchors. Opt-in `?airframe=r7`; review R5/R6/R7 at identical cameras and mobile scale before promotion.
