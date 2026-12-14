@@ -132,7 +132,13 @@ export function applyFlightPanels(r:FlightRig){
   // The hatch and grille already have real armor boundaries. Replace only
   // the legacy random seam on the blue pack, not its gold service marker.
   const rack=r.missileRacks[i];
-  rack.traverse(o=>{if(o.name==='pack-service-panels')o.visible=false;});
-  project(rack,[{id:'rear-pack-service',path:[[-.16,-.69],[.16,-.69]],width:.009},...[-1,1].map(k=>mirror(service('pack-rail',[[.24,-.62],[.29,-.44],[.29,.42],[.21,.63]]),k))],'magazine');
+  rack.traverse(o=>{
+   if(!(o instanceof T.Mesh)||o.name!=='pack-service-panels')return;
+   const g=o.geometry.clone(),c=g.attributes.color,indices:number[]=[],gold=new T.Color(0xe5ad52);
+   // Preserve the original gold service identification stroke.
+   for(let k=0;k<c.count;k+=3)if(Math.abs(c.getX(k)-gold.r)+Math.abs(c.getY(k)-gold.g)+Math.abs(c.getZ(k)-gold.b)<.001)indices.push(k,k+1,k+2);
+   g.setIndex(indices);o.geometry=g;o.name='pack-service-identifier';
+  });
+  project(rack,[-1,1].map(k=>mirror(service('pack-rail',[[.24,-.62],[.29,-.44],[.29,.42],[.21,.63]]),k)),'magazine');
  }
 }

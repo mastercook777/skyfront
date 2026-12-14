@@ -178,4 +178,5 @@ it('A2 refined panel layout is optional, batched, mirrored and leaves structural
   expect(r[key].map(x=>x.position.toArray())).toEqual(rig(a)[key].map(x=>x.position.toArray()));
  expect(r.inspectionRadius).toBeCloseTo(rig(a).inspectionRadius,1);
  expect(r.missileRacks[0].getObjectByName('hatch-identification')!.visible).toBe(true);
+ for(const rack of r.missileRacks){const marker=rack.getObjectByName('pack-service-identifier') as T.Mesh;expect(marker.geometry.index!.count).toBeGreaterThan(0);}
 });

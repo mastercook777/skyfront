@@ -1,3 +1,6 @@
+## v0.5.215 — A2 panel review follow-up
+- Preserve original gold magazine identifier when replacing its seam; add close-up A/B and top-view browser captures to existing runtime review.
+
 ## v0.5.214 — A2 airframe panel-line review
 - Producer accepts A2 color direction. Replace random wing seam strokes with mirrored functional control-surface splits, closed service hatches and assembly breaks across nose, fuselage, shoulders, wing, engines, magazines and tail. Surface-projected paint-relative seams, two widths; no structural changes. A2 Lab close-up and old/refined toggle; production default unchanged pending art acceptance.
 

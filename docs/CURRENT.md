@@ -1,4 +1,4 @@
-# Current handoff — v0.5.214
+# Current handoff — v0.5.215
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## R7 wingman review
