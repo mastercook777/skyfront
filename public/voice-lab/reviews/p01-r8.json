@@ -1,0 +1,70 @@
+{
+  "schema": "skyfront.voice-review.v2",
+  "batch": "P01-R8",
+  "source": "2026-12-14 producer feedback in chat",
+  "decisions": {
+    "op.capture.alt": {
+      "status": "pass",
+      "note": "占领据点通过。"
+    },
+    "op.post.lost.alt": {
+      "status": "fail",
+      "issues": [
+        "声线漂移",
+        "情绪不符"
+      ],
+      "note": "声线变年轻，情绪高昂而不是失落或紧张。"
+    },
+    "op.hq.attack.original": {
+      "status": "fail",
+      "issues": [
+        "声线漂移"
+      ],
+      "note": "原句声线偏年轻。"
+    },
+    "op.hq.attack.alt": {
+      "status": "pass",
+      "note": "新演绎通过。"
+    },
+    "op.hq.critical.alt": {
+      "status": "fail",
+      "issues": [
+        "情绪不符"
+      ],
+      "note": "高昂的正向情绪不适合HQ告急，应有紧迫与危机感。"
+    },
+    "op.hero.critical.alt": {
+      "status": "pass",
+      "note": "主角机告急通过。"
+    },
+    "pilot.takedown.a": {
+      "status": "pass",
+      "note": "R6 已通过，保留原音频。"
+    },
+    "pilot.takedown.b": {
+      "status": "pass",
+      "note": "R6 已通过，保留原音频。"
+    },
+    "pilot.takedown.c": {
+      "status": "fail",
+      "issues": [
+        "音质/电子感",
+        "情绪不符"
+      ],
+      "note": "听起来有电子调音感，演绎不成立。应以原始母带重新生成，不对上一版音频做变调。"
+    },
+    "pilot.shotdown.b": {
+      "status": "pass",
+      "note": "R5 已通过，保留原音频。"
+    },
+    "pilot.shotdown.alt": {
+      "status": "fail",
+      "issues": [
+        "台词不符",
+        "声音不符"
+      ],
+      "note": "声音不对；No! Not like this! 像临死遗言，不符合被击坠但可重返战斗的场景。"
+    }
+  },
+  "notes": "未明确评论的旧句保留待审；占领据点、主角机告急等场景通过先对应本批新增演绎。用户称据点被攻击，对应目前唯一受袭事件 HQ受袭。被击坠的‘声音不对’原因未细分。"
+}
