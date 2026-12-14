@@ -29,7 +29,7 @@ for(const engine of [chromium,webkit]){
    }));return {base,passed:passed.every(Boolean)};
   }));
   results.push({engine:engine.name(),checks});await page.close();
-  if(engine.name()!=='chromium')continue;
+  if(engine.name()!=='chromium'||process.argv.includes('--samples-only'))continue;
   const app=await browser.newPage({viewport:{width:1280,height:720}});
   app.on('pageerror',e=>console.log('APP ERROR '+e.message));
   const hits=new Set();
