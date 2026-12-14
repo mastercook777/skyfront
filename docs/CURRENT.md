@@ -1,11 +1,11 @@
-# Current handoff — v0.5.206
+# Current handoff — v0.5.207
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Vanguard movement review
 Opt-in game-astra.html?airframe=07&motion=m12 uses the promoted rig on a cleared range. LAB compares standard and trial movement. Local build and 524 tests passed. Desktop freeze A/B and emulated touch verified. Producer authorized Pages publication of the parameterized Playground only. Default Playground and matches keep production motion. See modules/vanguard-spec.md. Phone feel and producer acceptance pending. Preserve default movement until approval.
 
-## Tactical AI 2.0
-Producer requests dynamic ground tasks, primary outpost priority and repair escort safety. Shared GroundCommand, committed cross-lane orders, explicit recovery drops and match export AI counters; no combat/economy changes. Added mirrored regressions. CI/online and physical match acceptance pending; existing CI and paused PR #32 unchanged.
+## Tactical AI 2.1
+Producer reports repeated one-sided territory lockout and rare low-HP in-place revival. Shared counter objective selection, bounded rear rally, capture infantry priority, committed guard/repair escort, raw vs sustained transitions, mirrored diagnostics. Heavy Armor preserves zero HP during death; respawn latch. Current map adapter remains lane-based; alternate map requires integration. Build/online and match playtest pending.
 
 ## Astra 07 — production promotion
 Producer accepted the Astra 07 full match and authorized all-scene integration. v0.5.205 binds the shared production Vanguard adapter to battle/SIM, Hub bay/turntables, formal OP/Title and legacy OP; legacy rival and isolated review variants remain. Painted launch uses existing registered nozzle centers with larger warm-root/violet-tail effect; original artwork and timing preserved. Build and all 514 tests passed; Pages 49308527507 verified live v0.5.205 and required entries/assets. Visual script had pre-existing root/OP route timeout; corrected to game.html and added actual production model identity checks. Broader review and physical device acceptance pending.

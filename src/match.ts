@@ -1,4 +1,5 @@
 export const HQ_HP=800,MATCH_SECONDS=420,RESPAWN_SECONDS=7;
+export function applyArmorUpgrade(hp:number,maxHp:number,respawning=false){const max=maxHp+25;return {maxHp:max,hp:hp<=0||respawning?0:Math.min(max,hp+25)};}
 export type Outcome='playing'|'victory'|'defeat'|'draw';
 export type HQDamageSource='hero'|'ground'|'helicopter'|'other';
 const damageLedger=()=>({hero:0,ground:0,helicopter:0,other:0});
@@ -11,5 +12,5 @@ export class Match {
  if(this.blue===0||this.orange===0)this.outcome=this.blue===this.orange?'draw':this.orange===0?'victory':'defeat';
  else if(this.elapsed>=MATCH_SECONDS)this.outcome=this.blue===this.orange?(bluePosts===orangePosts?'draw':bluePosts>orangePosts?'victory':'defeat'):this.blue>this.orange?'victory':'defeat';
  }
- tickRespawn(dt:number,alive:boolean){if(alive||this.outcome!=='playing')return false;if(this.respawn<=0){this.respawn=RESPAWN_SECONDS;this.deaths++;return false;}this.respawn=Math.max(0,this.respawn-dt);return this.respawn===0;}
+ tickRespawn(dt:number,alive:boolean){if(this.outcome!=='playing')return false;if(this.respawn<=0){if(alive)return false;this.respawn=RESPAWN_SECONDS;this.deaths++;return false;}this.respawn=Math.max(0,this.respawn-dt);return this.respawn===0;}
 }

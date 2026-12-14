@@ -38,7 +38,7 @@ import {bindBattleMouse} from './battle-mouse';
 import {LockOnWeapon,SpecialWeaponInput,LOCK_RANGE} from './special-weapon';
 import {LockDisplay} from './lock-display';
 import {POST_X,HQ_X,FIELD_X,FIELD_Z,LIMIT_X,LIMIT_Z,walkable,safeStep,cityFlightHeight} from './map';
-import {Match,HQ_HP,MATCH_SECONDS} from './match';
+import {applyArmorUpgrade,Match,HQ_HP,MATCH_SECONDS} from './match';
 import {defaults,start,step,PILOT_TICK,PilotPresentation,type Config,type Vec} from './sim';
 import {LiveSortie} from './live-sortie';
 import {liveEntryPose,LIVE_REVEAL,LIVE_END,entryFlightPose} from './live-entry-pose';
@@ -326,7 +326,7 @@ cardButtons.forEach((b,i)=>b.onclick=()=>{army.toggleAuto(activeDeck[i]);b.blur(
 let choiceMode:'closed'|'offers'|'build'='closed',choiceKey='',firstOfferShown=false;
 function choose(id:UpgradeId){
  const c=hero.choose(id);if(!c)return;
- if(id==='armor'){combat.maxHp+=25;combat.hp=Math.min(combat.maxHp,combat.hp+25);}
+ if(id==='armor'){const next=applyArmorUpgrade(combat.hp,combat.maxHp,match.respawn>0);combat.maxHp=next.maxHp;combat.hp=next.hp;}
  if(id==='cargo')army.capacity++;combat.fx.pulse(new T.Vector3(pilot.x,0,pilot.z),c.branch==='assault'?0xffbd72:c.branch==='logistics'?0x8ce8bd:0x9ccaff,5);el('upgradeToast').innerHTML=cardArt(c.id)+'<strong>LV '+hero.level+' · '+c.name+'</strong>';el('upgradeToast').dataset.branch=c.branch;el('upgradeToast').hidden=false;upgradeTtl=2.4;
  choiceMode='closed';choiceKey='';el('heroChoices').hidden=true;army.message='Hero upgrade: '+c.name;
 }
@@ -507,9 +507,9 @@ function frame(now:number){
  let x=joystick.x+Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
  let z=joystick.z+Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
  const demo=trial?.input(dt,!!(x||z),ground,form===1);if(demo){x=demo.x;z=demo.z;}
- battleAudio.listener(pilot.x,pilot.z);const moving= combat.hp>0;const practice=session==='playground';
+ battleAudio.listener(pilot.x,pilot.z);if(match.respawn>0)combat.hp=0;let moving=combat.hp>0;const practice=session==='playground';
  if(!moving&&match.respawn===0){army.loseCargo();clearInput();ground=false;form=0;}
- if(match.tickRespawn(dt,moving)){pilot=start();presentation.reset(pilot);previousVisualHeading=pilot.heading;tilt=0;acc=0;camX=pilot.x;camZ=pilot.z;combat.hp=combat.maxHp;combat.cd=0;ground=false;form=0;walk=0;groundVisualSpeed=0;el('transform').setAttribute('aria-pressed','false');renderTransformIcon();}
+ if(match.tickRespawn(dt,moving)){pilot=start();presentation.reset(pilot);previousVisualHeading=pilot.heading;tilt=0;acc=0;camX=pilot.x;camZ=pilot.z;combat.hp=combat.maxHp;moving=true;combat.cd=0;ground=false;form=0;walk=0;groundVisualSpeed=0;el('transform').setAttribute('aria-pressed','false');renderTransformIcon();}
  el('respawnHud').hidden=combat.hp>0;el('respawnHud').textContent='RESPAWNING · '+Math.ceil(match.respawn)+'s';
  const prevForm=form;form=T.MathUtils.clamp(form+(ground?1:-1)*dt/(ground||!hero.has('takeoff')?.65:.4),0,1);if(moving)battleAudio.playTransformation(prevForm,form,pilot,.9,!ground&&hero.has('takeoff')?.65/.4:1,1);
  if(moving&&ground&&prevForm<1&&form===1){combat.fx.landingDust(pilot.x,pilot.z);battleAudio.play('land',pilot,.7);}

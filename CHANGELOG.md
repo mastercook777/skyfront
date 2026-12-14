@@ -1,3 +1,7 @@
+## v0.5.207 — Tactical AI 2.1 / respawn latch
+- Both sides assemble paid rear ground units at a weak objective while losing territory; bounded rally, infantry priority, shared dispatch focus and rival escort. Abstract objective selection uses positions, radius and route cost; existing map adapter still uses current lanes. Stable guard/repair escort selection, separate raw and sustained task transitions and counter diagnostics. No bonus credits or unit stats.
+- Heavy Armor no longer heals a downed hero; respawn remains latched through the full countdown and returns at HQ with upgraded max HP.
+
 ## v0.5.206 — Vanguard ground motion trial
 - Add optional M1 + M2 movement and live A/B controls at game-astra.html?airframe=07&motion=m12. Default motion, models, combat and navigation remain unchanged.
 
