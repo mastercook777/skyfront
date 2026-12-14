@@ -7,12 +7,12 @@ import type {Owner} from './territory';
 
 export const REPAIR_RADIUS=7,CAPTURE_RADIUS=4.8,HERO_REPAIR_RATE=6,ARMOR_REPAIR_RATE=.03;
 type Side='blue'|'orange';
-export type RepairUnit={hp:number;fall:number;lane:number;card:{id:string;hp:number};root:{position:Point}};
+export type RepairUnit={hp:number;fall:number;lane:number;card:{id:string;hp:number};repairDrop?:boolean;carried?:boolean;root:{position:Point}};
 export type RepairHero=Point&{hp:number;maxHp:number;ground:boolean};
-type ProductionPost={z:number;owner:Owner};
+type ProductionPost={z:number;owner:Owner;threatened?:boolean;orangeThreatened?:boolean};
 export type RepairSite=Point&{id:string;owner:Owner;progress:number;contested:boolean;threatened:boolean;orangeThreatened:boolean;root:T.Group;ring:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>;captureRing:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>;beacon:T.Mesh<T.BoxGeometry,T.MeshStandardMaterial>;meter:T.Mesh<T.BoxGeometry,T.MeshBasicMaterial>};
 const colors={neutral:0xe5d7a8,blue:0x62d6f5,orange:0xff9865};
-const live=(u:RepairUnit)=>u.hp>0&&u.fall===0&&!isAir(u.card.id);
+const live=(u:RepairUnit)=>u.hp>0&&u.fall===0&&!u.carried&&!isAir(u.card.id);
 const dist=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z);
 export const repairActive=(s:RepairSite,side:Side)=>s.owner===side&&!(side==='blue'?s.threatened:s.orangeThreatened);
 const hostileGround=(hero:RepairHero|undefined,s:Point,r:number)=>!!hero&&hero.ground&&hero.hp>0&&dist(hero,s)<r;
@@ -40,12 +40,13 @@ export class RepairNetwork{
  orders(own:readonly RepairUnit[],side:Side,posts:readonly ProductionPost[]):Map<RepairUnit,Point>{
   const result=new Map<RepairUnit,Point>(),used=new Set<RepairUnit>(),assign=this.assigned[side],inf=own.filter(u=>live(u)&&u.card.id==='infantry');
   const dir=side==='blue'?1:-1;
+  for(const u of inf)if(u.repairDrop&&!this.sites.some(s=>s.owner!==side&&dist(u.root.position,s)<CAPTURE_RADIUS))u.repairDrop=false;
   for(const s of this.sites){
-   if(s.owner===side){assign.delete(s.id);continue;}
-   let u=assign.get(s.id);if(!u||!inf.includes(u)||used.has(u)||dist(u.root.position,s)>27){
-    u=inf.filter(a=>!used.has(a)&&Math.abs(a.lane-s.z)<=14&&dist(a.root.position,s)<20&&(dist(a.root.position,s)<CAPTURE_RADIUS||posts.some(p=>p.z===a.lane&&p.owner===side)||inf.some(b=>b!==a&&b.lane===a.lane))).sort((a,b)=>dist(a.root.position,s)-dist(b.root.position,s))[0];
-    // Airlifted infantry may have a different original lane assignment.
-    const airborneArrival=inf.filter(a=>!used.has(a)&&dist(a.root.position,s)<CAPTURE_RADIUS).sort((a,b)=>dist(a.root.position,s)-dist(b.root.position,s))[0];if(airborneArrival)u=airborneArrival;
+   if(s.owner===side){const previous=assign.get(s.id);if(previous)previous.repairDrop=false;assign.delete(s.id);continue;}
+   // Ordinary infantry may divert only from an already secure main outpost.
+   const allowed=(a:RepairUnit)=>!used.has(a)&&(!!a.repairDrop&&dist(a.root.position,s)<CAPTURE_RADIUS||posts.some(p=>p.z===a.lane&&p.owner===side&&!(side==='blue'?p.threatened:p.orangeThreatened))&&Math.abs(a.lane-s.z)<=14&&dist(a.root.position,s)<20);
+   let u=assign.get(s.id);if(!u||!inf.includes(u)||!allowed(u)){
+    u=inf.filter(allowed).sort((a,b)=>Number(!!b.repairDrop)-Number(!!a.repairDrop)||dist(a.root.position,s)-dist(b.root.position,s))[0];
    }
    if(!u){assign.delete(s.id);continue;}assign.set(s.id,u);used.add(u);
    const goal={x:s.x-dir*2.4,z:s.z};if(walkable(goal.x,goal.z))result.set(u,goal);

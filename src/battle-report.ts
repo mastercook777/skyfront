@@ -1,4 +1,5 @@
 import type {Card} from './army';
+import {newAIStats} from './ground-command';
 export type Side='blue'|'orange';
 export type Role=Card['id'];
 export type RoleStats={built:number;dispatch:number;freshDrop:number;transfer:number;loaded:number;lost:number;cargoLost:number;support:number;damage:number;airDamage:number;hq:number;kills:number;healing:number;captures:number};
@@ -7,8 +8,8 @@ const empty=():RoleStats=>({built:0,dispatch:0,freshDrop:0,transfer:0,loaded:0,l
 const ledger=()=>Object.fromEntries(roles.map(r=>[r,empty()])) as Record<Role,RoleStats>;
 type Sample={t:number;blue:number;orange:number;posts:('blue'|'orange'|'neutral')[]};
 export class BattleReport{
- sides={blue:ledger(),orange:ledger()};timeline:Sample[]=[];private next=0;
- reset(){this.sides={blue:ledger(),orange:ledger()};this.timeline=[];this.next=0;}
+ sides={blue:ledger(),orange:ledger()};ai={blue:newAIStats(),orange:newAIStats()};timeline:Sample[]=[];private next=0;
+ reset(){this.sides={blue:ledger(),orange:ledger()};this.ai={blue:newAIStats(),orange:newAIStats()};this.timeline=[];this.next=0;}
  add(side:Side,role:Role,key:keyof RoleStats,n=1){if(Number.isFinite(n)&&n>0)this.sides[side][role][key]+=n;}
  hit(side:Side,role:Role|undefined,before:number,after:number,shieldBefore=0,shieldAfter=0,air=false,unit=true){
   if(!role)return;const actual=Math.max(0,before-Math.max(0,after))+Math.max(0,shieldBefore-shieldAfter);
@@ -19,7 +20,7 @@ export class BattleReport{
   const point={t,blue,orange,posts:[...posts]};if(this.timeline.at(-1)?.t===t)this.timeline[this.timeline.length-1]=point;else this.timeline.push(point);
   this.next=(Math.floor((t+1e-6)/15)+1)*15;
  }
- snapshot(){return {sides:structuredClone(this.sides),timeline:this.timeline.map(s=>({...s,posts:[...s.posts]}))};}
+ snapshot(){return {sides:structuredClone(this.sides),ai:structuredClone(this.ai),timeline:this.timeline.map(s=>({...s,posts:[...s.posts]}))};}
 }
 const labels:Record<Role,string>={infantry:'INF',tank:'TNK',artillery:'ART',aa:'AA',repair:'REP',helicopter:'HEL',rocket:'RKT',heavyTank:'HTK'};
 const num=(n:number)=>Math.round(n);

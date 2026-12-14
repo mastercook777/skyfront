@@ -1,4 +1,6 @@
 import {BattleReport,type Role} from './battle-report';
+import {GroundCommand,repairDirective,type GroundTask} from './ground-command';
+import {repairSites as tacticalRepairSites} from './warfield-layout';
 import {cargoScale,unitSpacing} from './unit-scale';
 import {isAir,canTransport,canTarget,unitDamage} from './air';
 import * as T from 'three';
@@ -32,7 +34,7 @@ export const combinedAirDeck:readonly Card[]=[deck[0],deck[1],helicopter,rocketI
 export const heavyDeck:readonly Card[]=[deck[0],heavyTank,helicopter,rocketInfantry,deck[4]];
 export const heavyMixedDeck:readonly Card[]=[deck[0],deck[1],heavyTank,deck[3],deck[4]];
 export const unitCatalog:readonly Card[]=[...deck,helicopter,rocketInfantry,heavyTank];
-export type Soldier={card:Card;root:T.Group;hp:number;cd:number;lane:number;goalX:number;goalZ:number;heading:number;bar:T.Mesh;fall:number;nav:Navigator;shield:number;shieldTime:number;carried?:boolean;assault?:boolean;};
+export type Soldier={card:Card;root:T.Group;hp:number;cd:number;lane:number;goalX:number;goalZ:number;heading:number;bar:T.Mesh;fall:number;nav:Navigator;shield:number;shieldTime:number;carried?:boolean;assault?:boolean;repairDrop?:boolean;};
 const team=new T.MeshStandardMaterial({color:0x409ec9,roughness:.72}),dark=new T.MeshStandardMaterial({color:0x293b45}),white=new T.MeshStandardMaterial({color:0xe5e5db}),green=new T.MeshStandardMaterial({color:0x70cda1});
 const orange=new T.MeshStandardMaterial({color:0xd77b45,roughness:.72});
 function box(g:T.Group,w:number,h:number,d:number,m:T.Material,x=0,y=0,z=0){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
@@ -41,6 +43,7 @@ function dispose(g:T.Group){disposeUnit(g);}
 const laneFor=(z:number)=>LANES.reduce((a,b)=>Math.abs(z-a)<=Math.abs(z-b)?a:b);
 export class Army {
  cards:readonly Card[]=deck; credits=START_CREDITS;income=incomeFor(0);capacity=3;queue:{card:Card;remaining:number}[]=[];ready:Card[]=[];cargo:Card[]=[];private carried=new Map<number,Soldier>();freshDeployed=0;fieldDeployed=0;groundLosses=0;units:Soldier[]=[];private cargoModels:T.Group[]=[];auto=new Set<Card['id']>(['infantry','tank','artillery','aa','repair']);reserve:boolean=DEFAULT_AIRLIFT_RESERVE;dispatchClock=1.5;autoDeployed=0;readonly tactics=new TacticalDispatch();unitCap=36;dispatchInterval=1.5;productionBays=2;message='Automatic production and dispatch enabled.';loaded=0;deployed=0;
+ readonly groundCommand=new GroundCommand();
  constructor(private scene:T.Scene,private plane:T.Group,readonly report=new BattleReport()){}
  get total(){return this.units.length+this.cargo.length+this.ready.length+this.queue.length;}
  stock(card:Card){return this.ready.filter(c=>c.id===card.id).length;}
@@ -69,7 +72,7 @@ export class Army {
  }
  loseCargo(){for(const c of this.cargo)this.report.add('blue',c.id,'cargoLost');for(const u of this.carried.values())dispose(u.root);this.carried.clear();this.cargo=[];this.syncCargo();}
  private syncCargo(){for(const m of this.cargoModels){this.plane.remove(m);dispose(m);}this.cargoModels=this.cargo.map((card,i)=>{const m=model(card);m.scale.setScalar(cargoScale(card.id));m.position.set((i-(this.cargo.length-1)/2)*1.1,-1.05,-.55);this.plane.add(m);return m;});}
- reset(){for(const u of this.units){this.scene.remove(u.root);dispose(u.root);}this.units=[];this.queue=[];this.ready=[];this.loseCargo();this.freshDeployed=0;this.fieldDeployed=0;this.groundLosses=0;this.auto=new Set<Card['id']>(this.cards.map(c=>c.id));this.reserve=DEFAULT_AIRLIFT_RESERVE;this.dispatchClock=1.5;this.autoDeployed=0;this.tactics.reset();this.unitCap=36;this.dispatchInterval=1.5;this.productionBays=2;this.capacity=3;this.income=incomeFor(0);this.credits=START_CREDITS;this.loaded=0;this.deployed=0;this.message='Automatic production and dispatch enabled.';}
+ reset(){this.groundCommand.reset();for(const u of this.units){this.scene.remove(u.root);dispose(u.root);}this.units=[];this.queue=[];this.ready=[];this.loseCargo();this.freshDeployed=0;this.fieldDeployed=0;this.groundLosses=0;this.auto=new Set<Card['id']>(this.cards.map(c=>c.id));this.reserve=DEFAULT_AIRLIFT_RESERVE;this.dispatchClock=1.5;this.autoDeployed=0;this.tactics.reset();this.unitCap=36;this.dispatchInterval=1.5;this.productionBays=2;this.capacity=3;this.income=incomeFor(0);this.credits=START_CREDITS;this.loaded=0;this.deployed=0;this.message='Automatic production and dispatch enabled.';}
  pickup(x:number,z:number,flight:boolean,territory?:Territory){
   if(!flight||this.cargo.length>=this.capacity)return false;
   const u=this.units.filter(u=>u.hp>0&&u.fall===0&&canTransport(u.card.id)&&Math.hypot(u.root.position.x-x,u.root.position.z-z)<=3.1).sort((a,b)=>Math.hypot(a.root.position.x-x,a.root.position.z-z)-Math.hypot(b.root.position.x-x,b.root.position.z-z))[0];
@@ -90,7 +93,7 @@ export class Army {
    const fall=Math.max(.5,altitude-1);
    if(u){this.fieldDeployed++;u.carried=false;u.root.position.set(pos.x,fall,pos.z);u.fall=fall;u.lane=lane;u.goalX=nearPost?4:HQ_X-7;u.goalZ=lane;u.assault=false;u.nav=navigator();this.scene.add(u.root);this.units.push(u);}
    else{const root=model(card);root.position.set(pos.x,fall,pos.z);this.addUnit(card,root,lane,nearPost?4:HQ_X-7,fall,shield);this.freshDeployed++;}
-   this.tactics.noteDrop(u??this.units[this.units.length-1],'blue',origin);
+   const droppedUnit=u??this.units[this.units.length-1];droppedUnit.repairDrop=tacticalRepairSites.some(s=>Math.hypot(s.x-pos.x,s.z-pos.z)<4.8);this.groundCommand.drop(droppedUnit);this.tactics.noteDrop(droppedUnit,'blue',origin);
    this.report.add('blue',card.id,u?'transfer':'freshDrop');dropped++;
   }
   this.deployed+=dropped;this.message=dropped?'Squad deployed':'No clear landing space';this.cargo=remaining;this.carried=retained;this.syncCargo();return dropped>0;
@@ -107,7 +110,8 @@ export class Army {
   for(let i=0;i<this.productionBays;i++)this.autoOrder();
   for(const u of this.carried.values()){u.cd=Math.max(0,u.cd-dt);u.shieldTime=Math.max(0,u.shieldTime-dt);if(!u.shieldTime)u.shield=0;}
   this.dispatch(dt,territory,combat);
-  const lines=fronts(this.units,combat.enemies,territory.posts,1);
+  const groundHero=combat.rival&&combat.rival.hp>0&&combat.rival.ground?combat.rival.root.position:undefined;if(match)this.groundCommand.update(dt,this.units,combat.enemies,territory.posts,1,this.report.ai.blue,groundHero);
+   const lines=fronts(this.units,combat.enemies,territory.posts,1);
   const hqRelief=match?defenseGoal(combat.enemies,combat.rival&&combat.rival.hp>0&&combat.rival.ground?combat.rival.root.position:null,-1):null;
   const repairOrders=match?territory.repairs.orders(this.units,'blue',territory.posts):undefined;
   for(const u of this.units){try{
@@ -117,10 +121,10 @@ export class Army {
    if(u.hp<=0)continue;
    if(u.card.id==='heavyTank')combat.updateHeavyAA(u,combat.enemies,1,dt);
    const target=combat.nearest(p.x,p.z,u.card.range,canTarget(u.card.id,true),u.card.id);
-   const line=lines.find(f=>f.lane===laneFor(u.lane))!;const repairOrder=repairOrders?.get(u);const order=localHQRelief(u,hqRelief,-1)&&hqRelief?{...hqRelief,guard:true,assault:false}:repairOrder?{...repairOrder,guard:true,assault:false}:frontGoal(u,line,1);u.assault=order.assault;let tx=order.x,tz=order.z;
+   const line=lines.find(f=>f.lane===laneFor(u.lane))!;const repairOrder=repairOrders?.get(u);const repair=match&&u.card.id==='repair'?repairDirective(u,this.units,combat.enemies,territory.posts,1,groundHero):undefined,relief=localHQRelief(u,hqRelief,-1)&&hqRelief,order=repair??(relief?{...relief,guard:true,assault:false}:repairOrder?{...repairOrder,guard:true,assault:false}:frontGoal(u,line,1));if(match){const task:GroundTask=repair?.task??(relief?'hq-defense':repairOrder?'repair-site':this.groundCommand.transferring(u)?'reinforce':order.guard?'guard':order.assault?'siege':line.owned?'advance':'capture');this.groundCommand.task(u,task,this.report.ai.blue,repair?.exposed);}u.assault=order.assault;let tx=order.x,tz=order.z;
    if(u.card.id==='repair'){
     const ally=this.units.filter(a=>a!==u&&a.hp>0&&a.fall===0&&!isAir(a.card.id)&&a.hp<a.card.hp&&Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<u.card.range).sort((a,b)=>a.hp/a.card.hp-b.hp/b.card.hp)[0];
-    if(ally){const aim=ally.root.position.clone().add(new T.Vector3(0,1,0));aimUnit(u.root,aim);if(u.cd===0){const before=ally.hp;ally.hp=Math.min(ally.card.hp,ally.hp+8);this.report.add('blue',u.card.id,'healing',ally.hp-before);u.cd=u.card.interval;combat.fireArmyWeapon(u,aim,false);}continue;}
+    if(ally){const aim=ally.root.position.clone().add(new T.Vector3(0,1,0));aimUnit(u.root,aim);if(u.cd===0){const before=ally.hp;ally.hp=Math.min(ally.card.hp,ally.hp+8);this.report.add('blue',u.card.id,'healing',ally.hp-before);u.cd=u.card.interval;combat.fireArmyWeapon(u,aim,false);}if(!repair||repair.task!=='evade'&&Math.hypot(p.x-repair.x,p.z-repair.z)<2.5)continue;}
    }else if(target){
     const q=target.root.position;u.heading=Math.atan2(q.x-p.x,q.z-p.z);u.root.rotation.y=u.heading;const aim=q.clone().add(new T.Vector3(0,('hero' in target?!target.ground:isAir(target.card.id))?0:1,0));aimUnit(u.root,aim);
     if(u.cd===0){u.cd=u.card.interval/(aura&&Math.hypot(x-p.x,z-p.z)<12?1.15:1);combat.fireArmyWeapon(u,aim,false);combat.damageEnemy(target,unitDamage(u.card.damage,u.card.id,'hero' in target?!target.ground:isAir(target.card.id),'card' in target?target.card.id:'hero'),u.card.id);}
@@ -134,7 +138,7 @@ export class Army {
    // Local spacing prevents a stack of overlapping deployed units.
    let ax=0,az=0;
    for(const a of this.units){if(a===u||a.hp<=0||isAir(a.card.id))continue;const sx=p.x-a.root.position.x,sz=p.z-a.root.position.z,d=Math.hypot(sx,sz),spacing=unitSpacing(u.card.id,a.card.id);if(d>.05&&d<spacing){ax+=sx/d*(spacing-d)*.45;az+=sz/d*(spacing-d)*.45;}}
-   {const next=routeStep(u.nav,p.x,p.z,wp,groupSpeed(u,this.units,1)*terrainSpeed(p.x,p.z,u.card.id)*dt,ax,az);const mx=next.x-p.x,mz=next.z-p.z;p.x=next.x;p.z=next.z;if(Math.hypot(mx,mz)>.001){combat.fx.march(u.root,dt,u.card.id!=='infantry'&&u.card.id!=='rocket');const heading=Math.atan2(mx,mz);u.heading+=Math.atan2(Math.sin(heading-u.heading),Math.cos(heading-u.heading))*(1-Math.exp(-10*dt));u.root.rotation.y=u.heading;}}
+   {const next=routeStep(u.nav,p.x,p.z,wp,(repair?.speed??groupSpeed(u,this.units,1))*terrainSpeed(p.x,p.z,u.card.id)*dt,ax,az);const mx=next.x-p.x,mz=next.z-p.z;p.x=next.x;p.z=next.z;if(Math.hypot(mx,mz)>.001){combat.fx.march(u.root,dt,u.card.id!=='infantry'&&u.card.id!=='rocket');const heading=Math.atan2(mx,mz);u.heading+=Math.atan2(Math.sin(heading-u.heading),Math.cos(heading-u.heading))*(1-Math.exp(-10*dt));u.root.rotation.y=u.heading;}}
   }finally{updateUnitVisual(u.root,dt,u.fall===0);}}
   this.pruneLosses(combat);
  }

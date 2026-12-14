@@ -48,7 +48,7 @@ export function frontGoal<T extends Unit>(unit:T,front:Front<T>,side:Side):{x:nu
   if(lead&&Math.abs(lead.z-lane)<10&&Math.abs(lead.x-p.x)<24&&!assault){
    // groupGoal adds actual role depth. Keep the support anchor moving with
    // the column, but do not pull it into the opposite side of the contact.
-   x=Math.min(x,side*lead.x+4);x=Math.max(x,signed-8);
+   x=Math.min(x,side*lead.x+1);x=Math.max(x,signed-8);
   }
  }
  return {x:x*side,z,assault,guard:false};

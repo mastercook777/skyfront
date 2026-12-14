@@ -1,3 +1,6 @@
+## v0.5.201 — Tactical AI 2.0
+- Shared ground command: surplus/stranded units can reinforce other lanes, with 12s commitment, arrival accounting and protection for capture infantry, active fights and airlifts. Main outposts before ordinary recovery capture; intentional recovery drops preserved. Repair vehicles follow real escorts, match pace, wait or evade and retain rear depth during siege. Match export adds mirrored AI diagnostics. No economy or combat-stat changes.
+
 ## v0.5.200 — R5 original-proportion quality pass
 - Retain exact production nose, canopy, wings, fins and primary hull proportions. Astra Skin armor panels on the original dorsal surface, chamfered nacelle shells, local calf armor, segmented nozzle returns and recessed magazine fronts; original red hatch retained. Isolated R5 and original gray comparison. Production defaults unchanged.
 

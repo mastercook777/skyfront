@@ -35,12 +35,12 @@ describe('independent tactical repair sites',()=>{
   n.update(5,[b],[]);expect(s.owner).toBe('blue');
   n.update(5,[],[o]);expect(s.owner).toBe('neutral');n.update(5,[],[o]);expect(s.owner).toBe('orange');
  });
- it('keeps a lone opening infantry on its lane, commits one surplus squad and accepts airlifted infantry',()=>{
+ it('keeps all opening infantry on the unsecured primary lane and accepts explicit airlift',()=>{
   const n=new RepairNetwork(new T.Scene()),s=n.sites[0],a=unit('infantry',-6,-21),b=unit('infantry',-8,-22);
-  const posts=[{z:-28,owner:'neutral' as const}];
-  expect(n.orders([a],'blue',posts).size).toBe(0);const first=n.orders([a,b],'blue',posts);expect(first.size).toBe(1);expect(first.has(a)).toBe(true);b.root.position.x=-2;expect(n.orders([a,b],'blue',posts).has(a)).toBe(true);
+  const posts:{z:number;owner:'neutral'|'blue'|'orange'}[]=[{z:-28,owner:'neutral'}];
+  expect(n.orders([a],'blue',posts).size).toBe(0);expect(n.orders([a,b],'blue',posts).size).toBe(0);posts[0].owner='blue';const first=n.orders([a,b],'blue',posts);expect(first.size).toBe(1);expect(first.has(a)).toBe(true);b.root.position.x=-2;expect(n.orders([a,b],'blue',posts).has(a)).toBe(true);
   s.owner='blue';expect(n.orders([a,b],'blue',posts).size).toBe(0);n.reset();
-  const landed=unit('infantry',0,s.z,28);expect(n.orders([landed],'blue',posts).has(landed)).toBe(true);
+  const landed={...unit('infantry',0,s.z,28),repairDrop:true};posts[0].owner='neutral';expect(n.orders([landed],'blue',posts).has(landed)).toBe(true);
  });
  it('keeps workshop collision accurate and routes through the open service apron',()=>{
   for(const s of repairStructures){expect(walkable(s.x,s.z)).toBe(false);const z=s.z-Math.sign(s.z)*3.1;expect(walkable(0,z)).toBe(true);let p={x:-6,z:s.z},nav=navigator();for(let i=0;i<300&&Math.hypot(p.x-6,p.z-s.z)>.4;i++){const wp=waypoint(nav,p.x,p.z,6,s.z,.05);if(wp)p=routeStep(nav,p.x,p.z,wp,.2);expect(walkable(p.x,p.z)).toBe(true);}expect(Math.hypot(p.x-6,p.z-s.z)).toBeLessThan(.45);}
