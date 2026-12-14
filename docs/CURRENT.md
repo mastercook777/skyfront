@@ -1,7 +1,7 @@
 # Current handoff — v0.5.188
 
-## Branch review · Vanguard Astra 06 · 2026-12-14
-Isolated /vanguard.html on experiment/vanguard-astra-r2 compares Astra 05 (d20b491) with 06. See modules/vanguard-spec.md for offline build, match captures and performance. Build, 458 existing tests and 15 study checks passed. Art and physical handset review remain open. Production handoff below unchanged.
+## Branch review · Vanguard Astra 06.1 · 2026-12-14
+Isolated /vanguard.html on experiment/vanguard-astra-r2 compares Astra 05 (d20b491) with 06.1 (rebalanced lower legs and Ka stance). See modules/vanguard-spec.md for offline build, match captures and performance. Build, 458 existing tests and 17 study checks passed. Art and physical handset review remain open. Production handoff below unchanged.
 
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 

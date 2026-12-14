@@ -36,23 +36,25 @@ export function poseStudy(...args:Parameters<typeof poseMech>){
 }
 
 export function balance(m:Rig){
- m.pelvis.position.set(-.039,3.124,0)
- m.pelvis.rotation.set(0,.082,0)
- m.body.rotation.set(-.104,-.183,-.028)
- m.head.rotation.set(.133,.105,.026)
- m.arms[0].rotation.set(.067,-.075,-.289)
- m.elbows[0].rotation.set(-.432,.055,.235)
- m.hands[0].rotation.set(.046,-.33,.014)
- m.arms[1].rotation.set(-.065,.07,.236)
- m.elbows[1].rotation.set(-.53,.193,-.036)
- m.hands[1].rotation.set(-.062,0,-.049)
+ // Katoki-style stance. Open at the hips, keep the chest high and bring
+ // the fists back under the shoulder line. No camera-dependent corrections.
+ m.pelvis.position.set(-.014,3.132,.065)
+ m.pelvis.rotation.set(0,.038,0)
+ m.body.rotation.set(-.123,-.096,-.014)
+ m.head.rotation.set(.213,.06,.013)
+ m.arms[0].rotation.set(.119,-.081,-.239)
+ m.elbows[0].rotation.set(-.313,.035,.252)
+ m.hands[0].rotation.set(.066,-.48,.098)
+ m.arms[1].rotation.set(.055,.105,.209)
+ m.elbows[1].rotation.set(-.352,.146,-.048)
+ m.hands[1].rotation.set(-.057,0,-.037)
  for(let i=0;i<2;i++){
   const s=i?1:-1
   // Toe and knee use a common yaw. Roll splays the whole bending plane.
-  const yaw=i?.282:-.23
-  const roll=s*(i?.169:.145)
+  const yaw=i?.354:-.401
+  const roll=s*(i?.198:.191)
   const y=(m.pelvis.position.y-ANKLE_HEIGHT)/Math.cos(roll)
-  const z=i?-.19:.32,d=Math.hypot(y,z)
+  const z=i?.036:.191,d=Math.hypot(y,z)
   const flex=acos((d*d-thigh*thigh-shin*shin)/(2*thigh*shin))
   const hip=-Math.atan2(z,y)-acos((thigh*thigh+d*d-shin*shin)/(2*thigh*d))
   m.legs[i].rotation.set(hip,yaw-m.pelvis.rotation.y,roll,'YZX').reorder('XYZ')
