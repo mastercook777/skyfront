@@ -35,3 +35,26 @@ it('changes the candidate airframe geometry without moving shared transformation
  let triangles=0,meshes=0;b.traverse(o=>{if(o instanceof T.Mesh){meshes++;const p=o.geometry.attributes.position;expect(p.array.every(Number.isFinite)).toBe(true);triangles+=(o.geometry.index?.count??p.count)/3;}});
  expect(meshes).toBeLessThan(105);expect(triangles).toBeLessThan(8500);
 });
+
+it('R2 rebuilds the flight silhouette while preserving the shared launch and nozzle axes',()=>{
+ const a=createAircraft(),b=createAircraft(false,'astra-r2'),ra=a.userData.flightRig as FlightRig,rb=b.userData.flightRig as FlightRig;
+ expect(b.userData.airframeStyle).toBe('astra-r2');
+ expect(createAircraft(true,'astra-r2').userData.airframeStyle).toBe('legacy');
+ expect(b.getObjectByName('r2-calf-dorsal-shell')).toBeDefined();
+ for(const [i,pod] of rb.pods.entries()){
+  expect(pod.children.filter(x=>x.name==='r2-calf-armor')).toHaveLength(2);
+  expect(pod.getObjectByName('main-engine-nozzle')!.position.equals(ra.pods[i].getObjectByName('main-engine-nozzle')!.position)).toBe(true);
+  expect(rb.missileMounts[i].getWorldPosition(new T.Vector3()).distanceTo(aircraftMissileOffset(i===0?-1:1,0))).toBeLessThan(.001);
+  expect(rb.fins[i].position.equals(ra.fins[i].position)).toBe(true);
+  expect(new T.Box3().setFromObject(rb.fins[i]).getSize(new T.Vector3()).y).toBeGreaterThan(new T.Box3().setFromObject(ra.fins[i]).getSize(new T.Vector3()).y*1.15);
+ }
+ for(const f of [0,.15,.5,.9,1,0]){
+  poseAircraft(a,f,15,100);poseAircraft(b,f,15,100);
+  for(const key of ['wings','pods','fins','tailplanes','foldedArms','missileMounts','missileRacks'] as const)for(let i=0;i<2;i++){
+   expect(ra[key][i].position.distanceTo(rb[key][i].position)).toBeLessThan(1e-8);
+   expect(ra[key][i].quaternion.angleTo(rb[key][i].quaternion)).toBeLessThan(1e-7);
+  }
+ }
+ let triangles=0,meshes=0;b.traverse(o=>{if(o instanceof T.Mesh){meshes++;const p=o.geometry.attributes.position;expect(p.array.every(Number.isFinite)).toBe(true);triangles+=(o.geometry.index?.count??p.count)/3;}});
+ expect(meshes).toBeLessThan(120);expect(triangles).toBeLessThan(10500);
+});

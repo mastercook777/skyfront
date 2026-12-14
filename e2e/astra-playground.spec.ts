@@ -31,3 +31,12 @@ test('Astra flight preview is opt-in and keeps the accepted humanoid',async({pag
  await page.locator('#lab').click();await page.locator('#airframeSwitch').click();
  await expect(game).toHaveAttribute('data-airframe','legacy');await expect(game).toHaveAttribute('data-vanguard-model','astra-06.1');expect(errors).toEqual([]);
 });
+
+test('R2 flight candidate stays opt-in and can return to the baseline airframe',async({page})=>{
+ await page.goto('/game-astra.html?airframe=r2');
+ const game=page.locator('#game');await expect(game).toHaveAttribute('data-airframe','r2');
+ await expect(game).toHaveAttribute('data-vanguard-model','astra-06.1');
+ await expect(page.locator('#viewport canvas')).toBeVisible();
+ await page.locator('#lab').click();await page.locator('#airframeR2Switch').click();
+ await expect(game).toHaveAttribute('data-airframe','legacy');
+});
