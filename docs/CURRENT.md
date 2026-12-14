@@ -2,7 +2,7 @@
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Vanguard movement review
-Opt-in game-astra.html?airframe=07&motion=m12 uses the promoted rig on a cleared range. LAB compares standard and trial movement. Local build and 524 tests passed. Desktop freeze A/B and emulated touch verified. Branch only, pending publication. See modules/vanguard-spec.md. Phone feel and producer acceptance pending. Preserve default movement until approval.
+Opt-in game-astra.html?airframe=07&motion=m12 uses the promoted rig on a cleared range. LAB compares standard and trial movement. Local build and 524 tests passed. Desktop freeze A/B and emulated touch verified. Producer authorized Pages publication of the parameterized Playground only. Default Playground and matches keep production motion. See modules/vanguard-spec.md. Phone feel and producer acceptance pending. Preserve default movement until approval.
 
 ## Tactical AI 2.0
 Producer requests dynamic ground tasks, primary outpost priority and repair escort safety. Shared GroundCommand, committed cross-lane orders, explicit recovery drops and match export AI counters; no combat/economy changes. Added mirrored regressions. CI/online and physical match acceptance pending; existing CI and paused PR #32 unchanged.
