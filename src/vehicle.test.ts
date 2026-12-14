@@ -14,3 +14,24 @@ it('keeps an independently mounted armored magazine with a distinct hatch and sa
 it('adds batched surface markings and a real translucent canopy over an opaque cockpit',()=>{for(const enemy of [false,true]){const g=createAircraft(enemy),r=g.userData.flightRig as FlightRig;const glass=r.canopy.getObjectByName('smoked-canopy-glass') as T.Mesh;expect(glass.material).toBeInstanceOf(T.MeshPhysicalMaterial);const m=glass.material as T.MeshPhysicalMaterial;expect(m.transparent).toBe(true);expect(m.opacity).toBeGreaterThan(.5);expect(m.opacity).toBeLessThan(1);expect(m.depthWrite).toBe(false);expect(glass.castShadow).toBe(false);expect(r.canopy.getObjectByName('cockpit-interior')).toBeDefined();for(const name of ['dorsal-panel-lines-and-insignia','wing-panel-lines-and-stripes','hatch-identification','engine-access-panels','canopy-frame']){const detail=g.getObjectByName(name) as T.Mesh;expect(detail).toBeInstanceOf(T.Mesh);expect(detail.parent).toBeInstanceOf(T.Mesh);expect(detail.geometry.attributes.position.count).toBeGreaterThan(0);expect(detail.geometry.attributes.color.count).toBe(detail.geometry.attributes.position.count);expect(detail.castShadow).toBe(false);}}});
 
 it('keeps canopy framing dark and leaves reflections to the physical glass material',()=>{for(const enemy of [false,true]){const g=createAircraft(enemy),frame=g.getObjectByName('canopy-frame') as T.Mesh;const c=frame.geometry.attributes.color,expected=new T.Color(0x243744);expect(c.count).toBeGreaterThan(0);for(let i=0;i<c.count;i++){expect(c.getX(i)).toBeCloseTo(expected.r,5);expect(c.getY(i)).toBeCloseTo(expected.g,5);expect(c.getZ(i)).toBeCloseTo(expected.b,5);}expect(g.getObjectByName('canopy-frame-and-reflection')).toBeUndefined();}});
+
+// Astra is an isolated flight skin; pivots, equipment and folding remain identical.
+it('changes the candidate airframe geometry without moving shared transformation and launch frames',()=>{
+ const a=createAircraft(),b=createAircraft(false,'astra'),ra=a.userData.flightRig as FlightRig,rb=b.userData.flightRig as FlightRig;
+ expect(a.userData.airframeStyle).toBe('legacy');expect(b.userData.airframeStyle).toBe('astra');
+ expect(createAircraft(true,'astra').userData.airframeStyle).toBe('legacy');
+ const shell=(g:T.Group)=>g.children.find(o=>o instanceof T.Mesh) as T.Mesh;
+ expect(Array.from(shell(ra.nose).geometry.attributes.position.array)).not.toEqual(Array.from(shell(rb.nose).geometry.attributes.position.array));
+ expect(Array.from(shell(ra.fuselage).geometry.attributes.position.array)).not.toEqual(Array.from(shell(rb.fuselage).geometry.attributes.position.array));
+ for(const form of [0,.15,.5,.9,1,0]){
+  poseAircraft(a,form,16,100);poseAircraft(b,form,16,100);
+  for(const key of ['wings','pods','fins','tailplanes','foldedArms','missileMounts','missileRacks'] as const)for(let i=0;i<2;i++){
+   expect(ra[key][i].position.distanceTo(rb[key][i].position)).toBeLessThan(1e-8);
+   expect(ra[key][i].quaternion.angleTo(rb[key][i].quaternion)).toBeLessThan(1e-7);
+  }
+  expect(ra.nose.quaternion.angleTo(rb.nose.quaternion)).toBeLessThan(1e-7);
+  expect(ra.plumes.map(p=>p.visible)).toEqual(rb.plumes.map(p=>p.visible));
+ }
+ let triangles=0,meshes=0;b.traverse(o=>{if(o instanceof T.Mesh){meshes++;const p=o.geometry.attributes.position;expect(p.array.every(Number.isFinite)).toBe(true);triangles+=(o.geometry.index?.count??p.count)/3;}});
+ expect(meshes).toBeLessThan(105);expect(triangles).toBeLessThan(8500);
+});

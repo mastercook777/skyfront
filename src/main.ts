@@ -52,7 +52,7 @@ import {liveFront,updateLiveHQ,liveUnitCard,liveHero,liveEconomy,livePost,liveSt
 declare const __SKYFRONT_VERSION__:string;
 import {transitionTo} from './scene-transit';
 import {SceneScope} from './scene-scope';
-export type BattleMechVisual={create:typeof createMech;pose:typeof poseMech};
+export type BattleMechVisual={create:typeof createMech;pose:typeof poseMech;aircraft?:()=>T.Group};
 export function mountBattle(scope:SceneScope,route=new URL(location.href),mechVisual?:BattleMechVisual){
 const simRequested=route.searchParams.get('sim')==='1';let simCourse=parseCourse(route.searchParams.get('course')),flightGate=0,courseGoals=new CourseObjectives(simCourse);
 const airliftPractice=()=>simRequested&&session==='playground'&&simCourse==='airlift';
@@ -87,7 +87,7 @@ const terrainArt=new T.Group();terrainArt.name='real-world-art';if(simRequested)
 const battleBoundary=new BattleBoundary(scene);configureSurfaceSampling(scene,renderer.capabilities.getMaxAnisotropy());
 const simulator=simRequested?new SimulatorArena(scene):null;if(simulator){renderer.localClippingEnabled=true;scope.own(()=>simulator.dispose());}
 let simBuilding=false,simBuildTime=0,simBuildLast=0,simBuildPhase='',simBuildStarted=false;
-const plane=aircraft();scene.add(plane);
+const plane=(mechVisual?.aircraft??aircraft)();scene.add(plane);
 const mech=(mechVisual?.create??createMech)();scene.add(mech.root);mech.root.visible=false;
 const transformation=new TransformationRig(plane,mech,scene);
 // Touchstart/pointerdown alone do not reliably grant WebKit activation.

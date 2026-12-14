@@ -19,3 +19,15 @@ test('isolated Astra lab and legacy comparison use the same playable scene',asyn
  await expect(game).not.toHaveAttribute('data-vanguard-model',/./);
  expect(errors).toEqual([]);
 });
+
+test('Astra flight preview is opt-in and keeps the accepted humanoid',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/game-astra.html?airframe=astra');const game=page.locator('#game');
+ await expect(game).toHaveAttribute('data-vanguard-model','astra-06.1');
+ await expect(game).toHaveAttribute('data-airframe','astra');
+ await expect(page.locator('#viewport canvas')).toBeVisible();
+ await page.locator('#transform').click();await expect(page.locator('#transform')).toHaveAttribute('aria-pressed','true');
+ await page.locator('#transform').click();await expect(page.locator('#transform')).toHaveAttribute('aria-pressed','false');
+ await page.locator('#lab').click();await page.locator('#airframeSwitch').click();
+ await expect(game).toHaveAttribute('data-airframe','legacy');await expect(game).toHaveAttribute('data-vanguard-model','astra-06.1');expect(errors).toEqual([]);
+});

@@ -1,3 +1,6 @@
+## v0.5.194 — Astra flight study R1
+- Opt-in flight candidate in `game-astra.html?airframe=astra`: tapered nose and lower canopy, sculpted spine and nacelles, integrated blue wing/airframe accents. Keeps all flight pivots, transformation timing, launch points, shared wing stations and production defaults. Approved humanoid retained; new stowed nose inherits the candidate geometry.
+
 ## v0.5.193 — Close rifle forearm alignment
 - Producer accepts chest louvers; near firing still looked like a hanging gun. Replace wrist-only correction with a retracted upper arm and target-aligned forearm, solving the barrel offset from the grip. Preserve the far pose, weapon mounts, melee and gameplay. Astra remains in the separate review route.
 
