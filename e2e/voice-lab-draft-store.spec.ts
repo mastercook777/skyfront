@@ -6,8 +6,8 @@ test('independent draft registry discovers new batch without game deployment and
  let available=false;
  await page.route('https://raw.githubusercontent.com/mastercook777/skyfront/voice-lab-assets/**',async route=>{
   const url=route.request().url();
-  if(url.endsWith('/voice-lab-store/catalog.json'))return route.fulfill({json:{schema:'skyfront.voice-draft-store.v1',versions:available?[{version,assets}]:[]}});
-  if(url.endsWith('/reviews/p01-test-draft.json'))return route.fulfill({json:{batch:version.id,decisions:{}}});
+  if(url.endsWith('/voice-lab-store/catalog.json'))return route.fulfill({headers:{'access-control-allow-origin':'*'},json:{schema:'skyfront.voice-draft-store.v1',versions:available?[{version,assets}]:[]}});
+  if(url.endsWith('/reviews/p01-test-draft.json'))return route.fulfill({headers:{'access-control-allow-origin':'*'},json:{batch:version.id,decisions:{}}});
   if(url.endsWith('.mp3'))return route.abort();
   return route.fulfill({status:404});
  });
