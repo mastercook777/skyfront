@@ -131,3 +131,14 @@ export function titleMenuOnsets(samples:Float32Array,rate:number){
 export function titleReveal(t:number,cues:readonly number[]=TITLE_MENU_CUES){
  return {logo:ease((t-TITLE_ANCHOR)/.34),pilot:ease((t-TITLE_ANCHOR-.84848)/.62),operator:ease((t-TITLE_ANCHOR-1.69673)/.5),menu:cues.map(cue=>ease((t-cue)/.20)),menuHit:cues.map(cue=>t<cue?0:Math.exp(-(t-cue)/.095))};
 }
+
+/** R12 performance rehearsal: short translational camera impulse in 640x360
+ * shot coordinates. No focal-length/scale change. Fixed renderer overscan
+ * already covers these bounds. Smoke is independent of reduced motion. */
+export function catapultImpact(elapsed:number){
+ if(!Number.isFinite(elapsed)||elapsed<0||elapsed>=.52)return {x:0,y:0,dust:0};
+ const k=elapsed<.32?Math.exp(-elapsed*12)*(1-ease(elapsed/.32)):0;
+ const oscillation=Math.cos(elapsed*2*Math.PI*10.5);
+ return {x:-2.4*k*oscillation,y:1.5*k*oscillation,
+  dust:ease(elapsed/.075)*(1-ease((elapsed-.13)/.39))};
+}
