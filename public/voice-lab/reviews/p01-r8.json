@@ -1,7 +1,7 @@
 {
   "schema": "skyfront.voice-review.v2",
   "batch": "P01-R8",
-  "source": "2026-12-14 producer feedback in chat",
+  "source": "2026-12-14 producer exported complete R8 review: 10 pass, 5 fail, 0 pending",
   "decisions": {
     "op.capture.alt": {
       "status": "pass",
@@ -64,7 +64,23 @@
         "声音不符"
       ],
       "note": "声音不对；No! Not like this! 像临死遗言，不符合被击坠但可重返战斗的场景。"
+    },
+    "op.capture.original": {
+      "status": "pass",
+      "note": "R8 完整批次验收通过，原音频锁定。"
+    },
+    "op.post.lost.original": {
+      "status": "pass",
+      "note": "R8 完整批次验收通过，原音频锁定。"
+    },
+    "op.hq.critical.original": {
+      "status": "pass",
+      "note": "R8 完整批次验收通过，原音频锁定。"
+    },
+    "op.hero.critical.original": {
+      "status": "pass",
+      "note": "R8 完整批次验收通过，原音频锁定。"
     }
   },
-  "notes": "未明确评论的旧句保留待审；占领据点、主角机告急等场景通过先对应本批新增演绎。用户称据点被攻击，对应目前唯一受袭事件 HQ受袭。被击坠的‘声音不对’原因未细分。"
+  "notes": "完整批次验收已收齐，10条通过的干声和无线电资产逐字节锁定，5条不通过仅在下一批返工；历史R8素材不覆盖。"
 }
