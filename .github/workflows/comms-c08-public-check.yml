@@ -23,7 +23,7 @@ jobs:
               try:
                   html=get('').decode()
                   game=get('game.html').decode()
-                  assert '0.5.184' in game
+                  assert re.search(r'0\.5\.(?:18[4-9]|19[0-9]|[2-9][0-9]{2,})\b',game), 'C08 release or later required'
                   script=re.search(r'<script[^>]+src="([^"]+)"',html).group(1)
                   js=get(script.removeprefix('/skyfront/').removeprefix('./'))
                   paths=re.findall(rb'live-comms-[A-Za-z0-9_-]+\.js',js)
