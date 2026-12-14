@@ -1,0 +1,72 @@
+name: P01-R11 final takedown stress auditions
+on:
+  push:
+    branches: [voice-p01-r11-takedown-stress]
+    paths: ['.github/workflows/voice-p01-r11-takedown.yml']
+permissions:
+  contents: write
+jobs:
+  produce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install validated CPU dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg sox libsox-fmt-all
+          python -m pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install qwen-tts==0.1.1 soundfile==0.13.1 praat-parselmouth==0.4.6
+      - name: Produce three fresh connected-speech candidates
+        env:
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+          HF_HUB_DISABLE_XET: '1'
+          PYTHONUNBUFFERED: '1'
+        run: python tools/voice-lab/generate-p01-revision11.py
+      - name: Verify fourteen accepted cues and historical assets
+        run: |
+          python - <<'PY'
+          import json,pathlib,hashlib,subprocess
+          lab=pathlib.Path('public/voice-lab')
+          def read(p):return json.loads((lab/p).read_text())
+          old={r['id']:r for r in read('p01-r9/report.json')}
+          new={r['id']:r for r in read('p01-r11/report.json')}
+          prior=read('p01-r9/manifest.json');m=read('p01-r11/manifest.json')
+          seed=read('reviews/p01-r11.json')
+          assert len(seed['decisions'])==14 and all(v['status']=='pass' for v in seed['decisions'].values())
+          assert set(old)-set(new)=={'pilot.takedown.c'}
+          assert set(new)-set(old)=={'pilot.takedown.c1','pilot.takedown.c2','pilot.takedown.c3'}
+          assert all(old[k]==new[k] for k in set(old)&set(new))
+          for p,h in {**prior['sha256'],**m['sha256']}.items():assert hashlib.sha256((lab/p).read_bytes()).hexdigest()==h,p
+          assert not subprocess.check_output(['git','diff','--name-only','--','src','public/voice-lab/p01-r9'],text=True).strip()
+          print('PASS accepted audio immutable, three pending alternatives, no runtime changes')
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/voice-lab-review.spec.ts --workers=1
+      - name: Commit verified auditions
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/voice-lab/p01-r11 public/voice-lab/catalog.json public/voice-lab/reviews/p01-r11.json
+          git commit -m 'P01-R11: three C auditions, fourteen locked passes'
+          git push origin HEAD:voice-p01-r11-takedown-stress
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p01-r11-auditions
+          path: |
+            public/voice-lab/p01-r11
+            public/voice-lab/catalog.json
+            public/voice-lab/reviews
+            test-results
+          if-no-files-found: ignore
