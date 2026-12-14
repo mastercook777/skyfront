@@ -1,3 +1,6 @@
+## v0.5.204 — Astra 07 paired-form Playground
+- Extract Codex flight study b3d521c into an independent module. Share shoulder grille geometry with the current refined humanoid and compensate the longer stowed nose. Preserve the accepted chest louvers, close rifle pose, R1–R7 previews and production defaults. `game-astra.html?airframe=07`. R7 retained as a future mass-production airframe candidate, not an approved new unit.
+
 ## v0.5.203 — R7 detail recovery
 - R6 structural airframe with restored surface-conforming service markings, panel seams and gold accents; enlarged angled cooling mouths with three recessed solid metal louvers. R6 and earlier comparisons retained. Opt-in `game-astra.html?airframe=r7`; no production model or gameplay change.
 

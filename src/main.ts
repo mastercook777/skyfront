@@ -52,7 +52,7 @@ import {liveFront,updateLiveHQ,liveUnitCard,liveHero,liveEconomy,livePost,liveSt
 declare const __SKYFRONT_VERSION__:string;
 import {transitionTo} from './scene-transit';
 import {SceneScope} from './scene-scope';
-export type BattleMechVisual={create:typeof createMech;pose:typeof poseMech;aircraft?:()=>T.Group};
+export type BattleMechVisual={create:typeof createMech;pose:typeof poseMech;aircraft?:()=>T.Group;matchForms?:(plane:T.Group,mech:ReturnType<typeof createMech>)=>void;packForm?:(bridge:TransformationRig)=>void};
 export function mountBattle(scope:SceneScope,route=new URL(location.href),mechVisual?:BattleMechVisual){
 const simRequested=route.searchParams.get('sim')==='1';let simCourse=parseCourse(route.searchParams.get('course')),flightGate=0,courseGoals=new CourseObjectives(simCourse);
 const airliftPractice=()=>simRequested&&session==='playground'&&simCourse==='airlift';
@@ -89,7 +89,9 @@ const simulator=simRequested?new SimulatorArena(scene):null;if(simulator){render
 let simBuilding=false,simBuildTime=0,simBuildLast=0,simBuildPhase='',simBuildStarted=false;
 const plane=(mechVisual?.aircraft??aircraft)();scene.add(plane);
 const mech=(mechVisual?.create??createMech)();scene.add(mech.root);mech.root.visible=false;
+mechVisual?.matchForms?.(plane,mech);
 const transformation=new TransformationRig(plane,mech,scene);
+mechVisual?.packForm?.(transformation);
 // Touchstart/pointerdown alone do not reliably grant WebKit activation.
 const unlockSound=(event:Event)=>{if(event.isTrusted)void battleAudio.unlock();};
 for(const event of ['touchend','pointerup','click','keydown'])scope.events(window).addEventListener(event,unlockSound,{capture:true,passive:true});

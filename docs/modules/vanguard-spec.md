@@ -86,3 +86,6 @@ R5 visually accepted as proportion-preserving but improvement too small. Preserv
 
 ## R7 detail recovery
 R6 structure retained, but producer notes lost surface detail and smaller magazine cooling mouths. Restore meaningful hull/engine/magazine seams and yellow marks on actual new geometry; enlarge slanted mouth beyond R5, keep three solid non-emissive louvers readable at battle scale. Preserve R6 saddle, all approved primary proportions and transform anchors. Opt-in `?airframe=r7`; review R5/R6/R7 at identical cameras and mobile scale before promotion.
+
+## Astra 07 integration — 2026-12-14
+Producer approves extraction of Codex b3d521c into `src/astra/flight-07.ts`, isolated from R4's flight.ts. Use combat-detail model, match shared shoulder grilles before the transformation bridge, compensate packed nose length after creation. Current refined humanoid stays authoritative: retain visible chest louvers and close rifle guard. Opt-in `game-astra.html?airframe=07`; no formal promotion until actual game and phone review. R7 remains a future mass-production aircraft design candidate (recolor later), not an implemented additional unit.
