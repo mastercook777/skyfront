@@ -1,0 +1,76 @@
+{
+  "schema": "skyfront.voice-approval.v1",
+  "batch": "P01-R12",
+  "status": "approved_launch_candidates",
+  "source": "Producer complete P01-R12 Voice Lab export, 2026-12-14",
+  "summary": {
+    "pass": 2,
+    "fail": 1,
+    "pending": 0
+  },
+  "approved": [
+    {
+      "id": "op.launch-a",
+      "text": "Vanguard, cleared for launch.",
+      "files": {
+        "clean": "p01-r12/op.launch-a-clean.mp3",
+        "radio": "p01-r12/op.launch-a-radio.mp3"
+      },
+      "sha256": {
+        "clean": "26fa6782f22659cd0f493579bc70592f448cf7d0998f75e4d32d7e3c10ae2380",
+        "radio": "851f99eb897f4fdfbbb99510581f145c60683afaa6fafaf78e552e0c211d5452"
+      },
+      "encoded_seconds": {
+        "clean": 2.304,
+        "radio": 2.304
+      }
+    },
+    {
+      "id": "op.launch-b",
+      "text": "Vanguard, you're cleared for launch.",
+      "files": {
+        "clean": "p01-r12/op.launch-b-clean.mp3",
+        "radio": "p01-r12/op.launch-b-radio.mp3"
+      },
+      "sha256": {
+        "clean": "69da7ec7ad54859a5599d63f783546577148c9d689f2e5ae31d2245ee15f919d",
+        "radio": "f5e97885ba57650e53b493092ab046d34c8ddb7fe5ecad95a5165ad7f709ff02"
+      },
+      "encoded_seconds": {
+        "clean": 2.376,
+        "radio": 2.376
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "id": "op.launch-c",
+      "text": "Vanguard, you are cleared for launch.",
+      "files": {
+        "clean": "p01-r12/op.launch-c-clean.mp3",
+        "radio": "p01-r12/op.launch-c-radio.mp3"
+      },
+      "sha256": {
+        "clean": "b53406d39e1d7753b2c6fe485b0980fc5e8894fede33afd0692b2a480fde4ba1",
+        "radio": "5f21b63bf65ed3f7c4ee1baffccc4965cbaf4e86b4f326f918f3ab90f089f2de"
+      },
+      "encoded_seconds": {
+        "clean": 2.376,
+        "radio": 2.376
+      }
+    }
+  ],
+  "decisions": {
+    "op.launch-a": {
+      "status": "pass"
+    },
+    "op.launch-b": {
+      "status": "pass"
+    },
+    "op.launch-c": {
+      "status": "fail"
+    }
+  },
+  "selected_final": null,
+  "runtime": "Not promoted; two approved takes, final launch runtime selection not yet specified."
+}
