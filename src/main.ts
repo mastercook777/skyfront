@@ -91,6 +91,7 @@ let simBuilding=false,simBuildTime=0,simBuildLast=0,simBuildPhase='',simBuildSta
 const plane=(mechVisual?.aircraft??aircraft)();scene.add(plane);
 const mech=(mechVisual?.create??createMech)();scene.add(mech.root);mech.root.visible=false;
 mechVisual?.matchForms?.(plane,mech);
+el('game').dataset.vanguardModel=String(plane.userData.airframeStyle??'legacy');
 const transformation=new TransformationRig(plane,mech,scene);
 mechVisual?.packForm?.(transformation);
 // Touchstart/pointerdown alone do not reliably grant WebKit activation.

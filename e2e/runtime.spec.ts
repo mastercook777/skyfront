@@ -18,11 +18,11 @@ test('single document keeps one audio context through title, Hub, sortie, and re
  const html=page.locator('html');
  const assertMatte=async()=>{const q=await page.evaluate(()=>[getComputedStyle(document.documentElement).backgroundColor,getComputedStyle(document.body).backgroundColor,getComputedStyle(document.documentElement,'::after').backgroundColor,document.querySelector('meta[name="theme-color"]')?.getAttribute('content')]);expect(q).toEqual(['rgb(7, 16, 27)','rgb(7, 16, 27)','rgb(7, 16, 27)','#07101b']);};
  await expect(html).toHaveAttribute('data-runtime-scene','opening',{timeout:30000});
- await expect(page.locator('#title-start')).toBeVisible({timeout:45000});await assertMatte();await expect(page.locator('#lettertop,#letterbottom')).toHaveCount(0);
+ await expect(page.locator('#title-start')).toBeVisible({timeout:45000});await expect(page.locator('#airlift')).toHaveAttribute('data-vanguard-model','astra-07');await assertMatte();await expect(page.locator('#lettertop,#letterbottom')).toHaveCount(0);
  const token=await page.evaluate(()=> (window as any).__runtimeProbe.token);
  await page.locator('#title-start').click();
  await expect(html).toHaveAttribute('data-runtime-scene','hub',{timeout:30000});
- await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true',{timeout:30000});await assertMatte();
+ await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true',{timeout:30000});await expect(page.locator('#hangar')).toHaveAttribute('data-vanguard-model','astra-07');await assertMatte();
  await expect(page.locator('#hangar')).toHaveAttribute('data-hub-music','playing',{timeout:30000});
  await expect(page.locator('#stage')).toHaveCount(0);
  await page.locator('#mission').click();await page.locator('#hub-deck-edit').click();
@@ -34,7 +34,7 @@ test('single document keeps one audio context through title, Hub, sortie, and re
  await page.locator('#sortie').click();
  await expect(html).toHaveAttribute('data-runtime-departure',/waiting|cover/);await expect(page.locator('#runtime-departure span')).toHaveCount(0);
  await expect(html).toHaveAttribute('data-runtime-scene','battle',{timeout:30000});
- await expect(page.locator('#game')).toHaveAttribute('data-session','match',{timeout:25000});
+ await expect(page.locator('#game')).toHaveAttribute('data-session','match',{timeout:25000});await expect(page.locator('#game')).toHaveAttribute('data-vanguard-model','astra-07');
  await expect(page.locator('#game')).toHaveAttribute('data-sortie-phase','cinematic',{timeout:25000});
  await expect(page.locator('#game')).toHaveAttribute('data-sortie-audio','running',{timeout:15000});
  await expect(html).toHaveAttribute('data-runtime-departure-source','hub-frame');
@@ -69,7 +69,7 @@ test('VR Simulator retains the exact Ready Room source through entry and exit',a
  const hub=page.locator('#hangar');await expect(hub).toHaveAttribute('data-ready','true',{timeout:30000});await expect(hub).toHaveAttribute('data-hub-music','playing',{timeout:30000});
  const source=await hub.getAttribute('data-hub-music-source'),clock=await hub.getAttribute('data-hub-music-started-at');
  await page.locator('#training').click();await page.locator('#sortie').click();
- const game=page.locator('#game');await expect(game).toHaveAttribute('data-training','vr',{timeout:30000});await expect(game).toHaveAttribute('data-session','playground');await expect(game).toHaveAttribute('data-hub-music','playing');
+ const game=page.locator('#game');await expect(game).toHaveAttribute('data-training','vr',{timeout:30000});await expect(game).toHaveAttribute('data-vanguard-model','astra-07');await expect(game).toHaveAttribute('data-session','playground');await expect(game).toHaveAttribute('data-hub-music','playing');
  await expect(game).toHaveAttribute('data-sim-build','ready',{timeout:15000});await expect(page.locator('#sim-build')).toBeHidden();
  await expect(game).toHaveAttribute('data-hub-music-source',source!);await expect(game).toHaveAttribute('data-hub-music-started-at',clock!);
  await expect(page.locator('#practiceTargets')).toBeVisible();await expect(page.locator('#practiceSalvo')).toBeVisible();await page.locator('#practiceTargets').click();await expect(page.locator('#practiceTargetCount')).not.toHaveText('0');

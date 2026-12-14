@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {createAircraft,poseAircraft} from './vehicle';
+import {poseAircraft} from './vehicle';
+import {createVanguardAircraft} from './vanguard-production';
 import {createUnitModel,type UnitKind} from './unit-art';
 import {cargoScale} from './unit-scale';
 import {world} from './world';
@@ -11,7 +12,7 @@ export class SortieAirlift{
  readonly renderer:T.WebGLRenderer;
  private readonly scene=new T.Scene();
  private readonly camera=new T.PerspectiveCamera(48,16/9,.1,240);
- private readonly plane=createAircraft();
+ private readonly plane=createVanguardAircraft();
  private readonly troops=kinds.map(k=>createUnitModel(k));
  private readonly dust:T.Sprite[]=[];
  private readonly shadows:T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>[]=[];

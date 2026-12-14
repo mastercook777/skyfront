@@ -58,7 +58,7 @@ export class SortieAnimatic{
  private readonly flight:FlightAtmosphere;
  private readonly panorama!:BattlePanorama;
  private readonly cleave!:CinematicCleave;
- private readonly raidJet=new T.PointLight(0x8fdcff,0,12,2);
+ private readonly raidJet=new T.PointLight(0xffa35c,0,12,2);
  private readonly climbClouds:T.Sprite[]=[];
  private readonly supportShots:T.Mesh<T.BoxGeometry,T.MeshBasicMaterial>[]=[];
  private readonly supportFlashes:T.Sprite[]=[];
@@ -74,6 +74,7 @@ export class SortieAnimatic{
   this.cloudTex.colorSpace=T.SRGBColorSpace;this.ctx=veil.getContext('2d')!;this.flight=new FlightAtmosphere(flightBack,veil,sky);
   illuminate(this.air);illuminate(this.ground);this.flightSun.position.set(35,27,34);this.flightFill.position.set(-20,4,-20);this.air.add(this.flightSun,this.flightFill);this.air.fog=new T.FogExp2(0xaabfd1,.005);this.ground.background=new T.Color(0x9ba6ad);this.ground.fog=new T.FogExp2(0x9ba6ad,.019);
   this.air.add(this.plane,...this.wingmen,...this.enemies);
+  canvas.dataset.vanguardModel=String(this.plane.userData.airframeStyle);
   const sprite=(s:T.Scene,color:number)=>{const o=new T.Sprite(new T.SpriteMaterial({map:this.cloudTex,color,transparent:true,depthWrite:false,opacity:.8}));s.add(o);return o;};
   if(!this.skyOnly){
   this.groundPlane=createVanguardAircraft();this.raidPropulsion=new RaidPropulsion(this.groundPlane);this.entryWake=new RaidEntryWake(this.ground);this.mech=createVanguardMech();

@@ -134,6 +134,8 @@ function flightHelmet(m:Rig,near:boolean){
   f.hub(.35,.139,-.096,.142)
   f.loft([[.038,.059,.089,-.087,.317],[.159,.089,.149,-.127,.341],[.302,.081,.159,-.167,.352],[.382,.053,.094,-.206,.344]],(b,j)=>b===0&&j===2?red:b===1?blue:navy,azure)
   f.loft([[.29,.052,.091,-.177,.339],[.489,.046,.078,-.271,.421],[.905,.014,.024,-.497,.606],[.997,.005,.01,-.553,.651]],(b,j)=>j===2?pearl:white,white)
+  // Non-rendered registration at the actual loft cap for the Hub optical ID.
+  const tip=new T.Object3D();tip.name='astra-antenna-tip-'+s;tip.position.set(s*.651,.997,-.553);m.head.add(tip)
   f.plate([[.008,.194],[.302,.289],[.277,.129],[.091,.062],[.016,.106]],.431,.149,ink,-.363,0,false,navy)
   f.plate([[.041,.15],[.269,.247],[.233,.167],[.109,.108],[.046,.123]],.449,.026,ice,-.355,0,false,blue)
   f.plate([[0,.181],[.343,.302],[.302,.379],[.064,.315],[0,.277]],.485,.151,blue,-.394,-.117,false,navy)

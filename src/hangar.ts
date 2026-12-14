@@ -88,7 +88,7 @@ async function build(){
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});scope.own(()=>{renderer.dispose();renderer.forceContextLoss();});
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
- const bay=buildBay();displays.setModels(bay.mech.root);projection.setModels(displays.diagnosticModels);let camera=bayCamera(),raf=0,last=0,nextFrame=0,elapsed=0,frame=0,active=true;
+ const bay=buildBay();app.dataset.vanguardModel=String(bay.mech.root.userData.vanguardModel);displays.setModels(bay.mech.root);projection.setModels(displays.diagnosticModels);let camera=bayCamera(),raf=0,last=0,nextFrame=0,elapsed=0,frame=0,active=true;
  const samplePoint=new T.Vector3(),chestPoint=new T.Vector3(),otherTip=new T.Vector3();
  app.dataset.pitch=String(BAY_PITCH);
  function draw(){drawInterface(elapsed);if(app.dataset.glass!=='dark')renderer.render(bay.scene,camera);app.dataset.frameCount=String(++frame);}
@@ -97,9 +97,9 @@ async function build(){
   // Actual antenna loft tip, not a screen offset from the face. Pick the
   // viewer-left antenna after camera projection so portrait/cover keep it left.
   bay.mech.root.updateMatrixWorld(true);
-  const a=bay.mech.head.getObjectByName('vanguard-antenna--1')!,b=bay.mech.head.getObjectByName('vanguard-antenna-1')!;
-  a.localToWorld(samplePoint.set(0,.71,-.18));samplePoint.project(camera);
-  b.localToWorld(otherTip.set(0,.71,-.18));otherTip.project(camera);
+  const a=bay.mech.head.getObjectByName('astra-antenna-tip--1')!,b=bay.mech.head.getObjectByName('astra-antenna-tip-1')!;
+  a.getWorldPosition(samplePoint).project(camera);
+  b.getWorldPosition(otherTip).project(camera);
   if(otherTip.x<samplePoint.x){const swap=samplePoint.clone();samplePoint.copy(otherTip);otherTip.copy(swap);}
   chestPoint.set(0,2.65,0).project(camera);
   // Exactly the same screen-space transform is applied to the painted bay and live canvas.

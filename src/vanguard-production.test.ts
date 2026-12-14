@@ -18,6 +18,7 @@ describe('production Vanguard 07',()=>{
  it('uses paired display geometry without replacing orange opponents',()=>{
   const m=createVanguardDisplayMech(true);
   expect(m.root.getObjectByName('stowed-nose-cockpit')).toBeDefined();
+  for(const s of [-1,1]){const tip=m.head.getObjectByName('astra-antenna-tip-'+s)!;expect(tip.position.toArray()).toEqual([s*.651,.997,-.553]);}
   expect(m.missileRacks.every(r=>!!r.getObjectByName('astra-amber-vanes'))).toBe(true);
   expect(createVanguardAircraft(true).userData.airframeStyle).toBe('legacy');
   expect(createVanguardMech().missileRacks.every(r=>!r.getObjectByName('astra-amber-vanes'))).toBe(true);
