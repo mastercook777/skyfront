@@ -5,12 +5,12 @@ test('ordinary entry never mounts experiment',async({page})=>{
  await expect(page.locator('.lc-card')).toHaveCount(0);
  expect(await page.locator('#game').getAttribute('data-comms-experiment')).toBeNull();
 });
-for(const revision of ['r4','r8','r12'] as const)test('opt-in single document real sortie, comms, debrief and exit '+revision.toUpperCase(),async({page},info)=>{
- const pool=revision!=='r4',approved=revision==='r12';
+for(const revision of ['r4','r8','r12','production'] as const)test('single document real sortie, comms, debrief and exit '+revision.toUpperCase(),async({page},info)=>{
+ const pool=revision!=='r4',approved=revision==='r12'||revision==='production';
  test.setTimeout(180000);
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  let nav=0;page.on('framenavigated',f=>{if(f===page.mainFrame())nav++;});
- await page.goto('/?preview=title&comms=1&commsReview=1'+(pool?'&voicePool='+revision:''));
+ await page.goto(revision==='production'?'/?preview=title&commsReview=1':'/?preview=title&comms=1&commsReview=1'+(pool?'&voicePool='+revision:''));
  await expect(page.locator('#title-start')).toBeVisible({timeout:45000});await page.locator('#title-start').click();
  await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true',{timeout:35000});
  await page.locator('#mission').click();await page.locator('#sortie').click();
