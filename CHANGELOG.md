@@ -1,3 +1,6 @@
+## v0.5.217 — Panel projection type fix
+- Explicitly type the structural BufferGeometry used for material-group lookup.
+
 ## v0.5.216 — Vanguard M3 ground motion study
 - Opt-in Astra Playground C: authored swing key poses, composed upper body and raised combat carry, preserving M2 distance-driven support, inertial transitions and A/B comparison. Production motion and previous review route unchanged.
 

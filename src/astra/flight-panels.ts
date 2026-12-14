@@ -17,7 +17,7 @@ function facesOf(group:T.Group):Face[]{
  const faces:Face[]=[];
  for(const node of group.children){
   if(!(node instanceof T.Mesh)||node.material instanceof T.MeshBasicMaterial||/markings|panel-lines|service-panels|insignia|identification|panel-seams|afterglow/.test(node.name))continue;
-  node.updateMatrix();const g=node.geometry,positions=g.attributes.position,colors=g.attributes.color,idx=g.index;
+  node.updateMatrix();const g:T.BufferGeometry=node.geometry;const positions=g.attributes.position,colors=g.attributes.color,idx=g.index;
   for(let i=0;i<(idx?.count??positions.count);i+=3){
    const indices=[0,1,2].map(j=>idx?idx.getX(i+j):i+j);
    const verts=indices.map(j=>new T.Vector3().fromBufferAttribute(positions,j).applyMatrix4(node.matrix));
