@@ -139,6 +139,6 @@ export function catapultImpact(elapsed:number){
  if(!Number.isFinite(elapsed)||elapsed<0||elapsed>=.52)return {x:0,y:0,dust:0};
  const k=elapsed<.32?Math.exp(-elapsed*12)*(1-ease(elapsed/.32)):0;
  const oscillation=Math.cos(elapsed*2*Math.PI*10.5);
- return {x:-2.4*k*oscillation,y:1.5*k*oscillation,
+ return {x:k===0?0:-2.4*k*oscillation,y:k===0?0:1.5*k*oscillation,
   dust:ease(elapsed/.075)*(1-ease((elapsed-.13)/.39))};
 }
