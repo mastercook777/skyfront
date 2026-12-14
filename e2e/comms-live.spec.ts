@@ -5,11 +5,12 @@ test('ordinary entry never mounts experiment',async({page})=>{
  await expect(page.locator('.lc-card')).toHaveCount(0);
  expect(await page.locator('#game').getAttribute('data-comms-experiment')).toBeNull();
 });
-for(const pool of [false,true])test('opt-in single document real sortie, comms, debrief and exit '+(pool?'R8':'R4'),async({page},info)=>{
+for(const revision of ['r4','r8','r12'] as const)test('opt-in single document real sortie, comms, debrief and exit '+revision.toUpperCase(),async({page},info)=>{
+ const pool=revision!=='r4',approved=revision==='r12';
  test.setTimeout(180000);
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  let nav=0;page.on('framenavigated',f=>{if(f===page.mainFrame())nav++;});
- await page.goto('/?preview=title&comms=1&commsReview=1'+(pool?'&voicePool=r8':''));
+ await page.goto('/?preview=title&comms=1&commsReview=1'+(pool?'&voicePool='+revision:''));
  await expect(page.locator('#title-start')).toBeVisible({timeout:45000});await page.locator('#title-start').click();
  await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true',{timeout:35000});
  await page.locator('#mission').click();await page.locator('#sortie').click();
@@ -20,6 +21,7 @@ for(const pool of [false,true])test('opt-in single document real sortie, comms, 
  await expect(game).toHaveAttribute('data-comms-cue','op.launch',{timeout:20000});
  const cut=page.locator('#live-sortie .lc-card');
  await expect(cut).toBeVisible();await expect(cut).toHaveAttribute('data-cut','c08');await expect(game).toHaveAttribute('data-sortie-warning-count','5');await expect(cut.locator('.lc-face')).toBeVisible();
+ if(approved){await expect(cut.locator('.lc-subtitle')).toHaveText("Vanguard, you're cleared for launch.");expect(Number(await game.getAttribute('data-comms-cue-end'))).toBeCloseTo(3.626,2);}
  expect(Number(await game.getAttribute('data-comms-cue-start'))).toBeCloseTo(1.25,2);await expect(game).toHaveAttribute('data-sortie-green','false');await page.screenshot({path:'test-results/comms-c08-operator-'+info.project.name+'.png'});
  await expect(game).toHaveAttribute('data-comms-cue','pilot.launch',{timeout:10000});
  await expect(cut).toHaveAttribute('data-mirror','false');await expect(game).toHaveAttribute('data-sortie-green','false');await expect(game).toHaveAttribute('data-sortie-shot','red-standby');await expect(game).toHaveAttribute('data-sortie-transition-seen','true');await expect(cut.locator('.lc-face')).toBeVisible();
@@ -46,10 +48,10 @@ for(const pool of [false,true])test('opt-in single document real sortie, comms, 
  expect(geometry.left).toBe(geometry.heroLeft);expect(geometry.width).toBe(geometry.heroWidth);expect(geometry.top).toBeGreaterThan(geometry.heroBottom);expect(geometry.bottom).toBeLessThanOrEqual(geometry.lowerTop);
  await page.screenshot({path:'test-results/comms-battle-'+info.project.name+'.png'});
  await expect(game).not.toHaveAttribute('data-comms-cue','op.hq.attack',{timeout:10000});
- await fire('rival-shotdown');await expect(game).toHaveAttribute('data-comms-cue','pilot.takedown',{timeout:10000});if(pool)await expect(game).toHaveAttribute('data-comms-variant',/^pilot\.takedown\.[abc]$/);await expect(box.locator('.lc-subtitle')).toHaveText(pool?/^(How's that\?!|Not this time!|Now that's a fight!)$/: 'Got him!');
+ await fire('rival-shotdown');await expect(game).toHaveAttribute('data-comms-cue','pilot.takedown',{timeout:10000});if(pool)await expect(game).toHaveAttribute('data-comms-variant',approved?/^pilot\.takedown\.(a|b|c1)$/:/^pilot\.takedown\.[abc]$/);await expect(box.locator('.lc-subtitle')).toHaveText(pool?/^(How's that\?!|Not this time!|Now that's a fight!)$/: 'Got him!');
  await expect(game).not.toHaveAttribute('data-comms-cue','pilot.takedown',{timeout:10000});
  await fire('hero-critical');await expect(game).toHaveAttribute('data-comms-cue','op.hero.critical',{timeout:10000});await expect(box.locator('.lc-subtitle')).toHaveText(pool?/^(Watch out! You're taking too much damage!|Vanguard, you're in serious trouble!)$/:"Watch out! You're taking too much damage!");
- await fire('hero-shotdown');await expect(game).toHaveAttribute('data-comms-cue','pilot.shotdown',{timeout:10000});await expect(box.locator('.lc-subtitle')).toHaveText(pool?/^(Damn it! I'm going down!|No! Not like this!)$/:"I'm hit! Going down!");
+ await fire('hero-shotdown');await expect(game).toHaveAttribute('data-comms-cue','pilot.shotdown',{timeout:10000});await expect(box.locator('.lc-subtitle')).toHaveText(approved?/^(Damn it! I'm going down!|Damn! They got me!)$/:pool?/^(Damn it! I'm going down!|No! Not like this!)$/:"I'm hit! Going down!");
  await fire('victory');await expect(page.locator('#matchEnd')).toBeVisible({timeout:15000});await expect(page.locator('#matchResult')).toHaveText('VICTORY');await expect(game).toHaveAttribute('data-comms-cue','op.victory',{timeout:10000});
  await expect(page.locator('#matchEnd .lc-card')).toBeVisible();await expect(page.locator('#copyBattleReport')).toBeVisible();await expect(page.locator('#returnPractice')).toBeVisible();await page.screenshot({path:'test-results/comms-result-'+info.project.name+'.png'});
  await page.locator('#returnPractice').click();await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true',{timeout:35000});await expect(page.locator('.lc-card')).toHaveCount(0);
