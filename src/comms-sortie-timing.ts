@@ -1,3 +1,4 @@
+import {productionCommsProfile} from './comms-profile';
 import {BATTLE_GO} from './battle-sortie-timeline';
 import {LIVE_REVEAL,LIVE_END} from './live-entry-pose';
 // C06 rehearsal: actual dialogue clock, with the existing post-launch music/reveal relationship.
@@ -10,11 +11,11 @@ export const C08_WARNING=[.78,2,3.22,4.44,5.66] as const;
 export const C07_BLEND=.34;
 export const C07_SETTLE=.18;
 // R12 composition only: paired shot entrance at the Pilot call; shared exit on go.
-export function r12CompositionEnabled(){const q=new URL(location.href).searchParams;return c08Enabled()&&q.get('voicePool')==='r12'&&q.get('cutin')!=='legacy';}
+export function r12CompositionEnabled(){const q=new URL(location.href).searchParams;return c08Enabled()&&productionCommsProfile().pool==='r12'&&q.get('cutin')!=='legacy';}
 export function cutinExitOpacity(t:number){const u=Math.max(0,Math.min(1,(t-C06.go)/C07_SETTLE));return 1-u*u;}
 
 export function commsCut(){const q=new URL(location.href).searchParams.get('commsCut');return q==='c03'||q==='c04'||q==='c05'||q==='c06'||q==='c07'?q:'c08';}
-export function c06Enabled(){return new URL(location.href).searchParams.get('comms')==='1'&&(commsCut()==='c06'||commsCut()==='c07'||commsCut()==='c08');}
+export function c06Enabled(){return productionCommsProfile().enabled&&(commsCut()==='c06'||commsCut()==='c07'||commsCut()==='c08');}
 export function c07Enabled(){return c06Enabled()&&(commsCut()==='c07'||commsCut()==='c08');}
 export function c08Enabled(){return c06Enabled()&&commsCut()==='c08';}
 export const c06SceneTime=(t:number)=>t<C06.go?t*BATTLE_GO/C06.go:t-C06_OFFSET;
