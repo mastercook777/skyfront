@@ -1,0 +1,237 @@
+{
+  "revision": "P01-R10",
+  "status": "Voice Lab audition only; all runtime voices unchanged",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "model_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+  "original_operator_reference": {
+    "path": "tools/voice-lab/references/r04/B-reference.wav",
+    "text": "Vanguard, you're cleared for launch. Good luck out there.",
+    "sha256": "093052b2297072b030724ad203a50b5cc34c8ab9ded4366a7ce17b397aaf7bb9"
+  },
+  "original_pitch": [
+    441.53839514385834,
+    207.3975276576793,
+    530.404462695753
+  ],
+  "r7_b_comparison_pitch": [
+    370.17391431668705,
+    225.0998630631754,
+    468.19825919596
+  ],
+  "sha256": {
+    "p01-r10/op.launch-a-clean.mp3": "903763c74c0d6564134df12dddf05e1017214310d6727063f5cc25d51ccb2355",
+    "p01-r10/op.launch-a-radio.mp3": "2f8f3eb2fdc81e5e7e67867bb87acdb202ffe9ca3cb117c9eadb870f6b36723b",
+    "p01-r10/op.launch-b-clean.mp3": "00bdcc43f56cee0f1bdce321243c623961bad2adef64435b74444eca8acfe92d",
+    "p01-r10/op.launch-b-radio.mp3": "7f72d6edd1c4cd64061c8e4a15efdacc5313e8eba078722cfa2e36f8cbf3ccff",
+    "p01-r10/op.launch-c-clean.mp3": "ca8307ad4c64cb91f2d6727606eefc0b9ef06ee50a7eb989c876a687ad306b28",
+    "p01-r10/op.launch-c-radio.mp3": "48f525f090b7c7099ebafd1353c6246e0e8403cdeff6cc1d571ef6c7f57ff143"
+  },
+  "diagnostics": {
+    "op.launch-a": {
+      "anchor": "master",
+      "anchor_hash": "093052b2297072b030724ad203a50b5cc34c8ab9ded4366a7ce17b397aaf7bb9",
+      "anchor_pitch": [
+        441.53839514385834,
+        207.3975276576793,
+        530.404462695753
+      ],
+      "selected": {
+        "trial": 2,
+        "seconds": 2.0,
+        "master_similarity": 0.9903,
+        "anchor_similarity": 0.9903,
+        "pitch_median_hz": 420.6,
+        "pitch_p10_hz": 228.6,
+        "pitch_p90_hz": 559.8,
+        "score": 0.9891
+      },
+      "recovered_from_run": 49199913970,
+      "recovered_from_artifact": 16711659274,
+      "selection_metrics_source": "original successful generation step log",
+      "sha256": {
+        "p01-r10/op.launch-a-clean.mp3": "903763c74c0d6564134df12dddf05e1017214310d6727063f5cc25d51ccb2355",
+        "p01-r10/op.launch-a-radio.mp3": "2f8f3eb2fdc81e5e7e67867bb87acdb202ffe9ca3cb117c9eadb870f6b36723b"
+      }
+    },
+    "op.launch-b": {
+      "anchor": "op.hq.attack.alt",
+      "anchor_hash": "8d9ec8571441d3043728bb6937ad8e2241274c4a457cbc697cb3bdf7e8000f13",
+      "anchor_pitch": [
+        413.8556857716735,
+        285.2851795786658,
+        503.707065777272
+      ],
+      "selected": {
+        "trial": 6,
+        "seconds": 2.16,
+        "master_similarity": 0.984,
+        "anchor_similarity": 0.9775,
+        "pitch_median_hz": 403.4,
+        "pitch_p10_hz": 268.5,
+        "pitch_p90_hz": 508.1,
+        "score": 0.9702
+      },
+      "recovered_from_run": 49199913970,
+      "recovered_from_artifact": 16711659274,
+      "selection_metrics_source": "original successful generation step log",
+      "sha256": {
+        "p01-r10/op.launch-b-clean.mp3": "00bdcc43f56cee0f1bdce321243c623961bad2adef64435b74444eca8acfe92d",
+        "p01-r10/op.launch-b-radio.mp3": "7f72d6edd1c4cd64061c8e4a15efdacc5313e8eba078722cfa2e36f8cbf3ccff"
+      }
+    },
+    "op.launch-c": {
+      "anchor": "op.hq.attack.alt",
+      "anchor_hash": "8d9ec8571441d3043728bb6937ad8e2241274c4a457cbc697cb3bdf7e8000f13",
+      "anchor_pitch": [
+        413.8556857716735,
+        285.2851795786658,
+        503.707065777272
+      ],
+      "selected": {
+        "reference": "op.hq.attack.alt",
+        "trial": 2,
+        "seconds": 2.0,
+        "master_similarity": 0.9794,
+        "anchor_similarity": 0.9768,
+        "pitch_median_hz": 331.6,
+        "pitch_p10_hz": 231.7,
+        "pitch_p90_hz": 405.5,
+        "score": 0.9771
+      },
+      "trials": [
+        {
+          "reference": "op.post.lost.original",
+          "trial": 2,
+          "seconds": 2.16,
+          "master_similarity": 0.9659,
+          "anchor_similarity": 0.9783,
+          "pitch_median_hz": 315.9,
+          "pitch_p10_hz": 195.2,
+          "pitch_p90_hz": 387.5,
+          "score": 0.9583
+        },
+        {
+          "reference": "op.hq.critical.original",
+          "trial": 0,
+          "seconds": 1.92,
+          "master_similarity": 0.9633,
+          "anchor_similarity": 0.9804,
+          "pitch_median_hz": 290.0,
+          "pitch_p10_hz": 231.8,
+          "pitch_p90_hz": 339.8,
+          "score": 0.9694
+        },
+        {
+          "reference": "op.hq.critical.original",
+          "trial": 1,
+          "seconds": 2.24,
+          "master_similarity": 0.9667,
+          "anchor_similarity": 0.9825,
+          "pitch_median_hz": 304.8,
+          "pitch_p10_hz": 230.8,
+          "pitch_p90_hz": 347.3,
+          "score": 0.9657
+        },
+        {
+          "reference": "op.hq.critical.original",
+          "trial": 3,
+          "seconds": 2.32,
+          "master_similarity": 0.9668,
+          "anchor_similarity": 0.9832,
+          "pitch_median_hz": 313.2,
+          "pitch_p10_hz": 239.5,
+          "pitch_p90_hz": 421.4,
+          "score": 0.9565
+        },
+        {
+          "reference": "op.hq.attack.alt",
+          "trial": 0,
+          "seconds": 2.08,
+          "master_similarity": 0.9798,
+          "anchor_similarity": 0.9762,
+          "pitch_median_hz": 421.1,
+          "pitch_p10_hz": 248.4,
+          "pitch_p90_hz": 471.4,
+          "score": 0.9517
+        },
+        {
+          "reference": "op.hq.attack.alt",
+          "trial": 1,
+          "seconds": 1.92,
+          "master_similarity": 0.9793,
+          "anchor_similarity": 0.9685,
+          "pitch_median_hz": 303.0,
+          "pitch_p10_hz": 208.1,
+          "pitch_p90_hz": 426.3,
+          "score": 0.9613
+        },
+        {
+          "reference": "op.hq.attack.alt",
+          "trial": 2,
+          "seconds": 2.0,
+          "master_similarity": 0.9794,
+          "anchor_similarity": 0.9768,
+          "pitch_median_hz": 331.6,
+          "pitch_p10_hz": 231.7,
+          "pitch_p90_hz": 405.5,
+          "score": 0.9771
+        },
+        {
+          "reference": "op.hq.attack.alt",
+          "trial": 3,
+          "seconds": 2.08,
+          "master_similarity": 0.9795,
+          "anchor_similarity": 0.9744,
+          "pitch_median_hz": 318.6,
+          "pitch_p10_hz": 204.2,
+          "pitch_p90_hz": 406.7,
+          "score": 0.9638
+        },
+        {
+          "reference": "master",
+          "trial": 0,
+          "seconds": 1.76,
+          "master_similarity": 0.9846,
+          "anchor_similarity": 0.9846,
+          "pitch_median_hz": 499.6,
+          "pitch_p10_hz": 218.5,
+          "pitch_p90_hz": 595.7,
+          "score": 0.8798
+        },
+        {
+          "reference": "master",
+          "trial": 1,
+          "seconds": 2.0,
+          "master_similarity": 0.9904,
+          "anchor_similarity": 0.9904,
+          "pitch_median_hz": 436.9,
+          "pitch_p10_hz": 227.8,
+          "pitch_p90_hz": 588.6,
+          "score": 0.9311
+        },
+        {
+          "reference": "master",
+          "trial": 2,
+          "seconds": 1.76,
+          "master_similarity": 0.9882,
+          "anchor_similarity": 0.9882,
+          "pitch_median_hz": 409.1,
+          "pitch_p10_hz": 236.8,
+          "pitch_p90_hz": 471.1,
+          "score": 0.9714
+        },
+        {
+          "reference": "master",
+          "trial": 3,
+          "seconds": 2.0,
+          "master_similarity": 0.9879,
+          "anchor_similarity": 0.9879,
+          "pitch_median_hz": 419.4,
+          "pitch_p10_hz": 200.9,
+          "pitch_p90_hz": 469.8,
+          "score": 0.9701
+        }
+      ]
+    }
+  }
+}

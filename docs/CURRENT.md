@@ -1,8 +1,14 @@
-# Current handoff — v0.5.183
+# Current handoff — v0.5.185
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
+## C08 — warning continuity and matching red lights (provisional)
+Producer accepts C07 launch impact; requests matching red lights and continuous warning cadence. Five identical .87s warning segments at .78/2/3.22/4.44/5.66s with 1.22s spacing; final tail meets unchanged 6.528s launch/music. Match standby warm-white core #fff0c6, lens #f54628 and red spill #fa2f16 to guide shot. Keep C07 choreography and dialogue clocks; preserve all subsequent Hub and opt-in R8 battle-pool changes. `?comms=1` C08; `&commsCut=c07` comparison. Original C08 build/mobile flow passed retry 49178941781; combined review pending. Physical acceptance pending.
+
+## Simulator P1 — producer-authorized VR training
+Producer accepts mouse parallax and requests a fighting-game-like VR simulator, extending Ready Room music from Hub. Official ENTER SIM uses game.html?sim=1; matte cool grid, scale ticks, virtual walls and existing collision footprints instead of natural landscape. Same gameplay, original unit materials and practice HUD; classic game.html remains development warfield. EXIT SIM returns to Simulator Hub; LAB can still start battle. Shared Ready Room source/loop/mute persists across runtime handoff; actual sortie retires it. Added geometry and full Hub→Sim→Hub source identity tests. Build, deploy and physical visual/audio acceptance pending.
+
 ## Desktop Command Hub mouse parallax
-Producer requests PC equivalent of the approved mobile gyro. Fine-pointer mouse automatically drives the existing P33 bounded pose, with central dead zone, eased recentering, fixed console/CTA/info and original mobile sensor permission. Shared scoped lifecycle and no new render loop. Added pointer mapping and desktop browser regressions; CI/Pages and physical visual review pending.
+Producer requests PC equivalent of the approved mobile gyro. Fine-pointer mouse automatically drives the existing P33 bounded pose, with central dead zone, eased recentering, fixed console/CTA/info and original mobile sensor permission. Shared scoped lifecycle and no new render loop. Added pointer mapping and desktop browser regressions; v0.5.183 build/438 tests/Pages verified, producer accepts visual result.
 
 ## C07 — launch impact polish (provisional)
 Producer accepts C06 pacing; requests smooth transition to aircraft standby, fourth horn through throttle completion, clear matching red/green lighting, stronger launch impact. Keep C06 exact dialogue/music and entry anchors. Add .34s guide→standby dissolve with slight push, fourth horn 5.348–6.528s using approved last pulse, cache source-registered warm red/bright green emissive and reflected spill, throttle locks ~.14s early and remains green briefly at music cue, short damped camera recoil (<.42s, reduced-motion safe). No whole-screen flash or new sound effect. Prelaunch dialogue no longer ducks the scheduled first beat. `?comms=1` C07; `&commsCut=c06` baseline; ordinary timing and existing R4 battle voices preserved. Build and mobile complete-flow browser test 49134803527 passed; physical iPhone visual/audio acceptance pending. R6 audition assets on main preserved without changing runtime voice selection.

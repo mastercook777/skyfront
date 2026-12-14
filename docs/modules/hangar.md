@@ -31,3 +31,5 @@ Producer approves R3 Take 2 (Suno 759bf79f-4b3a-4ecc-a571-ed4e51f4a6e4) after co
 T1: accepted B3/P33 preserved. Title and Hub use short optical fade with destination reveal after ready/first sortie frame. Ready Room exits on existing gain fade even when muted. Direct sortie never blocks on new document audio permission; normal gesture retry. After healthy Hub settles, prefetch game HTML (browser hint) and warm sortie assets/audio sequentially, no hidden renderer. Independent opening/Hub mute settings unchanged.
 
 R1: root uses a scoped Hub mount and shared AudioContext, disposes prior scene renderer/observers on navigation, result change-deck reopens Operation Loadout. Preserve P33/B3 art and existing Ready Room loop. Standalone hangar.html remains independent. See runtime.md.
+
+Simulator P1: producer accepts v0.5.183 pointer motion and requests VR training plus continued Ready Room BGM. ENTER SIM uses game.html?sim=1; return to the existing Simulator tab. Preserve all P33 projection/design. Persistent runtime retains the exact music source, loop, gain and mute across Hub↔SIM; ordinary sortie still retires it. See mobile.md and runtime.md.

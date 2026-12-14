@@ -19,8 +19,8 @@ for(const pool of [false,true])test('opt-in single document real sortie, comms, 
  await expect(game).toHaveAttribute('data-comms-portraits','2');
  await expect(game).toHaveAttribute('data-comms-cue','op.launch',{timeout:20000});
  const cut=page.locator('#live-sortie .lc-card');
- await expect(cut).toBeVisible();await expect(cut).toHaveAttribute('data-cut','c07');await expect(game).toHaveAttribute('data-sortie-warning-count','4');await expect(cut.locator('.lc-face')).toBeVisible();
- expect(Number(await game.getAttribute('data-comms-cue-start'))).toBeCloseTo(1.25,2);await expect(game).toHaveAttribute('data-sortie-green','false');await page.screenshot({path:'test-results/comms-c07-operator-'+info.project.name+'.png'});
+ await expect(cut).toBeVisible();await expect(cut).toHaveAttribute('data-cut','c08');await expect(game).toHaveAttribute('data-sortie-warning-count','5');await expect(cut.locator('.lc-face')).toBeVisible();
+ expect(Number(await game.getAttribute('data-comms-cue-start'))).toBeCloseTo(1.25,2);await expect(game).toHaveAttribute('data-sortie-green','false');await page.screenshot({path:'test-results/comms-c08-operator-'+info.project.name+'.png'});
  await expect(game).toHaveAttribute('data-comms-cue','pilot.launch',{timeout:10000});
  await expect(cut).toHaveAttribute('data-mirror','false');await expect(game).toHaveAttribute('data-sortie-green','false');await expect(game).toHaveAttribute('data-sortie-shot','red-standby');await expect(game).toHaveAttribute('data-sortie-transition-seen','true');await expect(cut.locator('.lc-face')).toBeVisible();
   const pilot=await cut.locator('.lc-face canvas').evaluate(e=>new DOMMatrixReadOnly(getComputedStyle(e).transform).a);
@@ -28,14 +28,14 @@ for(const pool of [false,true])test('opt-in single document real sortie, comms, 
  await expect(game).toHaveAttribute('data-sortie-throttle-seen','true',{timeout:5000});
  await expect(game).toHaveAttribute('data-sortie-green','true',{timeout:5000});
  await expect(game).toHaveAttribute('data-sortie-impact-seen','true');await expect(game).toHaveAttribute('data-sortie-throttle-green-seen','true');await expect(page.locator('.c06-throttle-cut')).toBeHidden();
- await page.screenshot({path:'test-results/comms-c07-pilot-'+info.project.name+'.png'});
+ await page.screenshot({path:'test-results/comms-c08-pilot-'+info.project.name+'.png'});
  await expect(game).toHaveAttribute('data-comms-cue','op.arrival',{timeout:15000});
  await expect(cut.locator('.lc-face')).toBeHidden();
  await expect(cut.locator('.lc-subtitle')).toHaveText('Secure the outposts. Push toward enemy HQ.');
  expect(Number(await game.getAttribute('data-comms-cue-start'))).toBeCloseTo(8.228,2);
  expect(Number(await game.getAttribute('data-comms-cue-end'))).toBeLessThan(11.426);
  await expect(game).toHaveAttribute('data-sortie-phase','cinematic');
- await page.screenshot({path:'test-results/comms-c07-dive-'+info.project.name+'.png'});
+ await page.screenshot({path:'test-results/comms-c08-dive-'+info.project.name+'.png'});
  await expect(game).toHaveAttribute('data-sortie-phase','live-entry',{timeout:15000});
  await expect(cut).toBeHidden();expect(await game.getAttribute('data-comms-cue')).toBeNull();
  await expect(game).toHaveAttribute('data-sortie-phase','playing',{timeout:30000});

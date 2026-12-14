@@ -7143,6 +7143,102 @@
       ]
     },
     {
+      "id": "P01-R10",
+      "label": "女主出击许可 · 专业冷静",
+      "run": 49202843838,
+      "archive": "p01-r10/",
+      "report": "p01-r10/report.json",
+      "items": [
+        {
+          "id": "op.launch-a",
+          "role": "operator",
+          "voice": "A",
+          "voiceLabel": "A · 标准放行",
+          "scene": "launch",
+          "sceneLabel": "出击许可",
+          "style": "专业管制 · A · 标准放行",
+          "text": "Vanguard, cleared for launch.",
+          "direction": "原始女主母带；自然清晰、标准军事许可，不增加戏剧性。",
+          "identity": "Same-character direct clone. No third-party recording or pitch/time modification; perceptual acceptance pending.",
+          "seconds": 2.0,
+          "encoded_seconds": {
+            "clean": 2.064,
+            "radio": 2.064
+          },
+          "maxSeconds": 2.5,
+          "files": {
+            "clean": "p01-r10/op.launch-a-clean.mp3",
+            "radio": "p01-r10/op.launch-a-radio.mp3"
+          },
+          "source_revision": "p01-r10",
+          "speaker_similarity": 0.9903,
+          "pitch_median_hz": 420.6,
+          "pitch_p90_hz": 559.8,
+          "reference_id": "master",
+          "reference_text": "Vanguard, you're cleared for launch. Good luck out there.",
+          "wall": 0.13
+        },
+        {
+          "id": "op.launch-b",
+          "role": "operator",
+          "voice": "B",
+          "voiceLabel": "B · 战时管制",
+          "scene": "launch",
+          "sceneLabel": "出击许可",
+          "style": "专业管制 · B · 战时管制",
+          "text": "Vanguard, cleared for launch.",
+          "direction": "已通过的HQ受袭干声；发声有力、字头清楚、短促坚定，能穿透警报。",
+          "identity": "Same-character direct clone. No third-party recording or pitch/time modification; perceptual acceptance pending.",
+          "seconds": 2.16,
+          "encoded_seconds": {
+            "clean": 2.208,
+            "radio": 2.208
+          },
+          "maxSeconds": 2.5,
+          "files": {
+            "clean": "p01-r10/op.launch-b-clean.mp3",
+            "radio": "p01-r10/op.launch-b-radio.mp3"
+          },
+          "source_revision": "p01-r10",
+          "speaker_similarity": 0.984,
+          "pitch_median_hz": 403.4,
+          "pitch_p90_hz": 508.1,
+          "reference_id": "op.hq.attack.alt",
+          "reference_text": "Enemy forces are hitting our HQ!",
+          "wall": 0.32
+        },
+        {
+          "id": "op.launch-c",
+          "role": "operator",
+          "voice": "C",
+          "voiceLabel": "C · 冷静指令",
+          "scene": "launch",
+          "sceneLabel": "出击许可",
+          "style": "专业管制 · C · 冷静指令",
+          "text": "Vanguard, cleared for launch.",
+          "direction": "冷静、清楚、连贯，短而有力，句尾自然收住；采用已通过的同角色参考或原始母带，不增加戏剧性。",
+          "identity": "Same-character direct clone. No third-party recording or pitch/time modification; perceptual acceptance pending.",
+          "seconds": 2.0,
+          "encoded_seconds": {
+            "clean": 2.064,
+            "radio": 2.064
+          },
+          "maxSeconds": 2.5,
+          "files": {
+            "clean": "p01-r10/op.launch-c-clean.mp3",
+            "radio": "p01-r10/op.launch-c-radio.mp3"
+          },
+          "source_revision": "p01-r10",
+          "speaker_similarity": 0.9794,
+          "pitch_median_hz": 331.6,
+          "pitch_p90_hz": 405.5,
+          "reference_id": "op.hq.attack.alt",
+          "reference_text": "Enemy forces are hitting our HQ!",
+          "wall": 220.42
+        }
+      ]
+    },
+    {
       "id": "P01-R11",
       "label": "男主王牌击坠 · C 三候选",
       "run": 49202365814,

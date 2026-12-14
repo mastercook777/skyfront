@@ -8,10 +8,11 @@ const PORTAL:Point=[501,211]; // traced aperture center in tunnel-painted.webp
 let plate:HTMLCanvasElement|undefined;
 let redPlate:HTMLCanvasElement|undefined,redSource:HTMLImageElement|undefined;
 const c07LightCache=new WeakMap<HTMLImageElement,{red:HTMLCanvasElement;green:HTMLCanvasElement}>();
+const c08LightCache=new WeakMap<HTMLImageElement,{red:HTMLCanvasElement;green:HTMLCanvasElement}>();
 // Register light changes to the painted emitters, including their floor reflections.
 // Preserve the original neutral structure, yellow markings and transparent aperture.
-function c07LightArt(img:HTMLImageElement,red:boolean){
- let pair=c07LightCache.get(img);if(!pair){
+function c07LightArt(img:HTMLImageElement,red:boolean,unified=false){
+ const cache=unified?c08LightCache:c07LightCache;let pair=cache.get(img);if(!pair){
  const w=img.naturalWidth,h=img.naturalHeight,make=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
  const original=make(),o=original.getContext('2d',{willReadFrequently:true})!;o.drawImage(img,0,0);const src=o.getImageData(0,0,w,h);
  const mask=make(),mc=mask.getContext('2d')!;const m=mc.createImageData(w,h);
@@ -19,16 +20,19 @@ function c07LightArt(img:HTMLImageElement,red:boolean){
  const redPixels=rc.createImageData(w,h),greenPixels=gc.createImageData(w,h);
  redPixels.data.set(src.data);greenPixels.data.set(src.data);
  for(let i=0;i<src.data.length;i+=4){const r=src.data[i],g=src.data[i+1],b=src.data[i+2],a=src.data[i+3];if(!a)continue;
- const excess=Math.max(0,Math.min(g-r,g-b));const k=ease(clamp((excess-3)/22)),bright=ease(clamp((g-80)/140));
+ const excess=Math.max(0,Math.min(g-r,g-b));const k=ease(clamp((excess-(unified?2:3))/(unified?15:22))),bright=ease(clamp((g-80)/140));
  // Saturated warm housing and almost-white warm light core. Lower luminance spill stays red.
- const rr=Math.min(255,g*1.19+27*bright),rg=g*(.22+.37*bright),rb=g*(.12+.20*bright);
+ // C08 uses the approved guide shot lens (#f54628), warm-white core (#fff0c6),
+ // and spill (250,47,22) instead of independent orange/pink toning.
+ const core=ease(clamp((g-165)/80)),level=clamp(g/180);
+ const rr=unified?(245+10*core)*level:Math.min(255,g*1.19+27*bright),rg=unified?(70+170*core)*level:g*(.22+.37*bright),rb=unified?(40+158*core)*level:g*(.12+.20*bright);
  redPixels.data[i]=r+(rr-r)*k;redPixels.data[i+1]=g+(rg-g)*k;redPixels.data[i+2]=b+(rb-b)*k;
  greenPixels.data[i]=r+(Math.min(255,r+16*bright)-r)*k;greenPixels.data[i+1]=g+(Math.min(255,g+28*bright)-g)*k;greenPixels.data[i+2]=b+(Math.min(255,b+13*bright)-b)*k;
  m.data[i]=255;m.data[i+1]=255;m.data[i+2]=255;m.data[i+3]=Math.round(a*k*bright*.88);
  }
  mc.putImageData(m,0,0);rc.putImageData(redPixels,0,0);gc.putImageData(greenPixels,0,0);
- for(const [c,color,level] of [[rc,'#ff492a',.72],[gc,'#4bff9b',.53]] as const){const glow=make(),g=glow.getContext('2d')!;g.drawImage(mask,0,0);g.globalCompositeOperation='source-in';g.fillStyle=color;g.fillRect(0,0,w,h);c.save();c.globalCompositeOperation='screen';c.globalAlpha=level;c.filter='blur(16px)';c.drawImage(glow,0,0);c.filter='blur(5px)';c.globalAlpha=level*.55;c.drawImage(glow,0,0);c.restore();c.globalCompositeOperation='destination-in';c.drawImage(original,0,0);c.globalCompositeOperation='source-over';glow.width=1;glow.height=1;}
- pair={red:redArt,green:greenArt};c07LightCache.set(img,pair);original.width=mask.width=1;original.height=mask.height=1;
+ for(const [c,color,level] of [[rc,unified?'#fa2f16':'#ff492a',unified?.68:.72],[gc,'#4bff9b',.53]] as const){const glow=make(),g=glow.getContext('2d')!;g.drawImage(mask,0,0);g.globalCompositeOperation='source-in';g.fillStyle=color;g.fillRect(0,0,w,h);c.save();c.globalCompositeOperation='screen';c.globalAlpha=level;c.filter='blur(16px)';c.drawImage(glow,0,0);c.filter='blur(5px)';c.globalAlpha=level*.55;c.drawImage(glow,0,0);c.restore();c.globalCompositeOperation='destination-in';c.drawImage(original,0,0);c.globalCompositeOperation='source-over';glow.width=1;glow.height=1;}
+ pair={red:redArt,green:greenArt};cache.set(img,pair);original.width=mask.width=1;original.height=mask.height=1;
  }return red?pair.red:pair.green;
 }
 let vapor:HTMLCanvasElement|undefined;
@@ -64,11 +68,11 @@ export function launchVisibleCrop(p:number){
  const dx=Math.max(0,x),dy=Math.max(0,y),dw=Math.min(W,x+w)-dx,dh=Math.min(H,y+h)-dy;
  return {dx,dy,dw,dh,sx:(dx-x)/w,sy:(dy-y)/h,sw:dw/w,sh:dh/h};
 }
-function makePlate(sky:HTMLImageElement,tunnel:HTMLImageElement,p:number,compact:boolean,standby=false,polish=false){
+function makePlate(sky:HTMLImageElement,tunnel:HTMLImageElement,p:number,compact:boolean,standby=false,polish=false,unified=false){
  prepareLaunch(compact);const out=plate!,scale=out.width/W;
  if(!polish&&standby&&redPlate&&redSource===tunnel&&redPlate.width===out.width&&redPlate.height===out.height)return redPlate;
  const c=out.getContext('2d')!;c.setTransform(scale,0,0,scale,0,0);c.fillStyle='#7da8d5';c.fillRect(0,0,W,H);cover(c,sky,.10*p);
- const a=launchCamera(p),art=polish?c07LightArt(tunnel,standby):tunnel;
+ const a=launchCamera(p),art=polish?c07LightArt(tunnel,standby,unified):tunnel;
  if(compact){const q=launchVisibleCrop(p);if(q.dw>0&&q.dh>0)c.drawImage(art,q.sx*tunnel.naturalWidth,q.sy*tunnel.naturalHeight,q.sw*tunnel.naturalWidth,q.sh*tunnel.naturalHeight,q.dx,q.dy,q.dw,q.dh);}
  else c.drawImage(art,a.cx-PORTAL[0]*a.zoom,a.cy-PORTAL[1]*a.zoom,W*a.zoom,H*a.zoom);
  if(standby&&!polish){
@@ -115,12 +119,12 @@ function nozzle(c:CanvasRenderingContext2D,nx:number,ny:number,rx:number,ry:numb
  c.strokeStyle=rgba(105,189,255,.48*thrust);c.lineWidth=.045;c.beginPath();c.ellipse(0,0,.88,.88,0,0,2*Math.PI);c.stroke();
  for(let j=0;j<8;j++){const q=j*Math.PI/4+elapsed*.25;c.strokeStyle=rgba(174,228,255,.28*thrust);c.beginPath();c.moveTo(Math.cos(q)*.84,Math.sin(q)*.84);c.lineTo(Math.cos(q)*.96,Math.sin(q)*.96);c.stroke();}c.restore();
 }
-export function renderLayeredLaunch(c:CanvasRenderingContext2D,plane:HTMLImageElement,sky:HTMLImageElement,tunnel:HTMLImageElement,p:number,elapsed:number,compact=false,standby=false,polish=false){
+export function renderLayeredLaunch(c:CanvasRenderingContext2D,plane:HTMLImageElement,sky:HTMLImageElement,tunnel:HTMLImageElement,p:number,elapsed:number,compact=false,standby=false,polish=false,unified=false){
  const a=layeredLaunchPose(p),cam=launchCamera(p),w=a.width,h=w*plane.naturalHeight/plane.naturalWidth,x=a.x-w/2,y=a.y-h/2;
  const anchor=(u:number,v:number):Point=>[x+w*u,y+h*v];
  const ns=[anchor(.252,.725),anchor(.459,.729)],r=w*.044,ry=h*.127,thrust=standby?.035:a.thrust,len=w*(.055+.49*thrust),inside=1-a.exit;
  const rotatePoint=([px,py]:Point):Point=>{const dx=px-a.x,dy=py-a.y,co=Math.cos(a.attitude),si=Math.sin(a.attitude);return [a.x+dx*co-dy*si,a.y+dx*si+dy*co];};
- const bg=makePlate(sky,tunnel,p,compact,standby,polish),profile=launchRenderProfile(compact),sx=c.canvas.width/W,sy=c.canvas.height/H;
+ const bg=makePlate(sky,tunnel,p,compact,standby,polish,unified),profile=launchRenderProfile(compact),sx=c.canvas.width/W,sy=c.canvas.height/H;
  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,c.canvas.width,c.canvas.height);c.save();c.scale(sx,sy);
  const jitter=a.shake*.55;c.translate(Math.sin(elapsed*52)*jitter,Math.sin(elapsed*63)*jitter);c.translate(W/2,H/2);c.scale(1.015,1.015);c.translate(-W/2,-H/2);
  c.drawImage(bg,0,0,W,H);
