@@ -6,7 +6,7 @@ import {channels,defaultRunKeys,keyNames,poseRunKey,sampleRun,type RunKey} from 
 import './run-studio.css'
 
 const app=document.querySelector<HTMLElement>('#motionStudio')!
-app.innerHTML=`<header><div><small>SKYFRONT / VANGUARD 07</small><h1>Motion Studio <span>v__SKYFRONT_BUILD_VERSION__</span></h1></div><a href="./game-astra.html?airframe=07&motion=m3">进入 A/B/C 实战实验室 ↗</a></header>
+app.innerHTML=`<header><div><small>SKYFRONT / VANGUARD 07</small><h1>Motion Studio <span></span></h1></div><a href="./game-astra.html?airframe=07&motion=m3">进入 A/B/C 实战实验室 ↗</a></header>
 <main><section class="viewport"><div id="stage"></div><div class="viewTools"><div id="modes"><button data-mode="a">A 原版</button><button data-mode="b">B M2</button><button data-mode="c">C M3</button><button data-mode="d">D 全身关键帧</button></div><div id="views"><button data-view="side">侧面</button><button data-view="three">斜前</button><button data-view="front">正面</button><button data-view="game">战斗视角</button></div></div><div id="poseStatus" class="poseStatus"></div></section>
 <section class="tools"><div class="transport"><button id="play">播放</button><button id="prev">‹ 前一帧</button><button id="next">后一帧 ›</button><label>速度 <select id="rate"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select></label></div>
 <div id="frames" class="frames"></div><input id="phase" type="range" min="0" max="0.999" step="0.001" value="0" aria-label="动作相位">
@@ -14,7 +14,7 @@ app.innerHTML=`<header><div><small>SKYFRONT / VANGUARD 07</small><h1>Motion Stud
 <div id="editors"></div><div class="actions"><button id="resetAll">重置全部</button><button id="exportKeys">导出姿态 JSON</button></div><textarea id="exportText" hidden readonly aria-label="姿态 JSON"></textarea><p class="note">D 是全身姿态预演，不是已接入战斗的动作。脚底高度按实际模型校正；未实现世界空间脚锁。A/B/C 使用同一相位与机体。拖动视窗可转动相机。</p></section></main>`
 const byId=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as E
 // The version replacement is done on HTML, not this module.
-app.querySelector('h1 span')!.textContent='v'+__SKYFRONT_VERSION__
+app.querySelector('h1 span')!.textContent='v'+(app.dataset.version||'dev')
 let keys=defaultRunKeys()
 const storage='skyfront-run-keys-d1'
 try{
