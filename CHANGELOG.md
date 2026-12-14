@@ -1,3 +1,6 @@
+## v0.5.184 — C08 opt-in warning continuity
+- Five equidistant same-source warning calls and guide-matched warm red lens/core/spill on standby; retain C07 impact and dialogue timing, Hub mouse parallax and opt-in R8 voice pools. C07 comparison retained.
+
 ## v0.5.183 — Desktop Command Hub mouse parallax
 - Reuse the P33 mobile optical pose and smoothing for fine-pointer mouse movement; center/leave return, fixed physical rails, reduced-motion support and no change to touch sensor permission or approved composition.
 

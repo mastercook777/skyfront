@@ -6,20 +6,22 @@ export const C06_OFFSET=C06.go-BATTLE_GO;
 export const C06_REVEAL=LIVE_REVEAL+C06_OFFSET;
 export const C06_END=LIVE_END+C06_OFFSET;
 export const C07_WARNING=[...C06.warning,C06.go-1.18] as const;
+export const C08_WARNING=[.78,2,3.22,4.44,5.66] as const;
 export const C07_BLEND=.34;
 export const C07_SETTLE=.18;
-export function commsCut(){const q=new URL(location.href).searchParams.get('commsCut');return q==='c03'||q==='c04'||q==='c05'||q==='c06'?q:'c07';}
-export function c06Enabled(){return new URL(location.href).searchParams.get('comms')==='1'&&(commsCut()==='c06'||commsCut()==='c07');}
-export function c07Enabled(){return c06Enabled()&&commsCut()==='c07';}
+export function commsCut(){const q=new URL(location.href).searchParams.get('commsCut');return q==='c03'||q==='c04'||q==='c05'||q==='c06'||q==='c07'?q:'c08';}
+export function c06Enabled(){return new URL(location.href).searchParams.get('comms')==='1'&&(commsCut()==='c06'||commsCut()==='c07'||commsCut()==='c08');}
+export function c07Enabled(){return c06Enabled()&&(commsCut()==='c07'||commsCut()==='c08');}
+export function c08Enabled(){return c06Enabled()&&commsCut()==='c08';}
 export const c06SceneTime=(t:number)=>t<C06.go?t*BATTLE_GO/C06.go:t-C06_OFFSET;
 export const c06ActualTime=(t:number)=>t<BATTLE_GO?t*C06.go/BATTLE_GO:t+C06_OFFSET;
 // Copy the first approved warning pulse, preserving its pitch and attack. The
 // source contains overlapping calls, so use the isolated first inter-onset span.
 // A short fade at the cut avoids a discontinuity; silence spaces the three calls.
-export function c06Alarm(source:AudioBuffer,ctx:AudioContext,polish=false){
+export function c06Alarm(source:AudioBuffer,ctx:AudioContext,polish=false,unified=false){
  const rate=source.sampleRate,from=Math.round(.78*rate),count=Math.round(.87*rate),fade=Math.round(.07*rate);
  const out=ctx.createBuffer(source.numberOfChannels,Math.ceil(C06.go*rate),rate);
- for(let ch=0;ch<source.numberOfChannels;ch++){const src=source.getChannelData(ch),dst=out.getChannelData(ch);for(const beat of C06.warning){const start=Math.round(beat*rate);for(let i=0;i<count&&from+i<src.length;i++)dst[start+i]=src[from+i]*Math.min(1,(count-i)/fade);}}
- if(polish){const at=Math.round(C07_WARNING[3]*rate),offset=Math.round(2.52*rate),n=Math.min(source.length-offset,out.length-at);for(let ch=0;ch<source.numberOfChannels;ch++){const src=source.getChannelData(ch),dst=out.getChannelData(ch);for(let i=0;i<n;i++)dst[at+i]=src[offset+i]*Math.min(1,i/(.018*rate),(n-i)/(.065*rate));}}
+ for(let ch=0;ch<source.numberOfChannels;ch++){const src=source.getChannelData(ch),dst=out.getChannelData(ch);for(const beat of unified?C08_WARNING:C06.warning){const start=Math.round(beat*rate);for(let i=0;i<count&&from+i<src.length&&start+i<dst.length;i++)dst[start+i]=src[from+i]*Math.min(1,(count-i)/fade,unified?i/(.008*rate):1,(dst.length-start-i)/fade);}}
+ if(polish&&!unified){const at=Math.round(C07_WARNING[3]*rate),offset=Math.round(2.52*rate),n=Math.min(source.length-offset,out.length-at);for(let ch=0;ch<source.numberOfChannels;ch++){const src=source.getChannelData(ch),dst=out.getChannelData(ch);for(let i=0;i<n;i++)dst[at+i]=src[offset+i]*Math.min(1,i/(.018*rate),(n-i)/(.065*rate));}}
  return out;
 }
