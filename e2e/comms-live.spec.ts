@@ -10,6 +10,11 @@ for(const revision of ['r4','r8','r12','production'] as const)test('single docum
  test.setTimeout(180000);
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  let nav=0;page.on('framenavigated',f=>{if(f===page.mainFrame())nav++;});
+ // Record the actual DOM state at cue changes, before the browser/test
+ // driver can miss a short-lived frame. This is not a synthetic cue.
+ await page.addInitScript(()=>{const probe:{start:number;end:number;text:string;faceHidden:boolean;phase:string|undefined}[]=[];(window as any).__arrivalProbe=probe;
+  new MutationObserver(()=>{const game=document.getElementById('game'),card=game?.querySelector<HTMLElement>('#live-sortie .lc-card');if(game?.dataset.commsCue!=='op.arrival'||!card||card.hidden||probe.length)return;probe.push({start:Number(game.dataset.commsCueStart),end:Number(game.dataset.commsCueEnd),text:card.querySelector('.lc-subtitle')?.textContent??'',faceHidden:!!card.querySelector<HTMLElement>('.lc-face')?.hidden,phase:game.dataset.sortiePhase});}).observe(document,{subtree:true,attributes:true,childList:true});
+ });
  await page.goto(revision==='production'?'/?preview=title&commsReview=1':'/?preview=title&comms=1&commsReview=1'+(pool?'&voicePool='+revision:''));
  await expect(page.locator('#title-start')).toBeVisible({timeout:45000});await page.locator('#title-start').click();
  await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true',{timeout:35000});
@@ -18,7 +23,7 @@ for(const revision of ['r4','r8','r12','production'] as const)test('single docum
  await expect(game).toHaveAttribute('data-comms-experiment','ready',{timeout:35000});
  await expect(game).toHaveAttribute('data-comms-voices',pool?'23':'15',{timeout:15000});
  await expect(game).toHaveAttribute('data-comms-portraits','2');
- await expect(game).toHaveAttribute('data-comms-cue','op.launch',{timeout:20000});
+ await expect(game).toHaveAttribute('data-comms-cue','op.launch',{timeout:20000});if(approved){const scheduled=await game.getAttribute('data-sortie-voice-scheduled');expect(scheduled?.split(',')).toEqual(expect.arrayContaining(['op.launch','pilot.launch','op.arrival']));}
  const cut=page.locator('#live-sortie .lc-card');
  await expect(cut).toBeVisible();await expect(cut).toHaveAttribute('data-cut','c08');await expect(game).toHaveAttribute('data-sortie-warning-count','5');await expect(cut.locator('.lc-face')).toBeVisible();
  if(approved){await expect(page.locator('#live-sortie')).toHaveAttribute('data-composition','diagonal');expect(await cut.locator('.lc-face').evaluate(e=>({x:(e as HTMLElement).offsetLeft,y:(e as HTMLElement).offsetTop}))).toEqual({x:0,y:0});await expect(cut.locator('.lc-subtitle')).toHaveText("Vanguard, you're cleared for launch.");expect(Number(await game.getAttribute('data-comms-cue-end'))).toBeCloseTo(3.626,2);}
@@ -33,13 +38,10 @@ for(const revision of ['r4','r8','r12','production'] as const)test('single docum
  await expect(game).toHaveAttribute('data-sortie-impact-seen','true');if(approved){await expect(game).toHaveAttribute('data-sortie-impact-mode','translation');await expect(game).toHaveAttribute('data-sortie-dust-seen','true',{timeout:5000});expect(await page.locator('.live-sortie-stage').evaluate(e=>e.style.transform)).toBe('');}await expect(game).toHaveAttribute('data-sortie-throttle-green-seen','true');await expect(page.locator('.c06-throttle-cut')).toBeHidden();if(approved){await expect(cut).toBeHidden();expect(Number(await game.getAttribute('data-sortie-launch-thrust'))).toBeGreaterThanOrEqual(.24);}
  // The paired-action frame already captures the pilot. Do not synchronously
  // read back the GPU during the brief's narrow real-time onset window.
- await expect(game).toHaveAttribute('data-comms-cue','op.arrival',{timeout:15000});
- await expect(cut.locator('.lc-face')).toBeHidden();
- await expect(cut.locator('.lc-subtitle')).toHaveText('Secure the outposts. Push toward enemy HQ.');
- expect(Number(await game.getAttribute('data-comms-cue-start'))).toBeCloseTo(8.228,2);
- expect(Number(await game.getAttribute('data-comms-cue-end'))).toBeLessThan(11.426);
- await expect(game).toHaveAttribute('data-sortie-phase','cinematic');
- await page.screenshot({path:'test-results/comms-c08-dive-'+info.project.name+'.png'});
+ await page.waitForFunction(()=>((window as any).__arrivalProbe??[]).length===1,{},{timeout:15000});
+ const brief=await page.evaluate(()=> (window as any).__arrivalProbe[0] as {start:number;end:number;text:string;faceHidden:boolean;phase:string});
+ expect(brief.faceHidden).toBe(true);expect(brief.text).toBe('Secure the outposts. Push toward enemy HQ.');expect(brief.start).toBeCloseTo(8.228,2);expect(brief.end).toBeLessThan(11.426);expect(brief.phase).toBe('cinematic');
+ if(await game.getAttribute('data-comms-cue')==='op.arrival')await page.screenshot({path:'test-results/comms-c08-dive-'+info.project.name+'.png'});
  await expect(game).toHaveAttribute('data-sortie-phase','live-entry',{timeout:15000});
  await expect(cut).toBeHidden();expect(await game.getAttribute('data-comms-cue')).toBeNull();
  await expect(game).toHaveAttribute('data-sortie-phase','playing',{timeout:30000});
