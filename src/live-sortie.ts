@@ -58,11 +58,16 @@ export class LiveSortie{
   this.throttleCut.className='c06-throttle-cut';this.throttleCut.hidden=true;this.root.append(this.stage,this.throttleCut,this.skip);game.append(this.root);
  }
  private canvas(){const c=document.createElement('canvas');c.width=1280;c.height=720;c.hidden=true;return c;}
- private images(){return {guide:img('op/sortie/guide-painted.webp'),cockpit:img('op/cockpit-frame.webp'),grip:img('op/sortie/throttle-grip.webp'),consoleArt:img('op/sortie/throttle-console.webp'),plane:img('op/sortie/plane-layer.webp'),sky:img('op/sortie/sky-hd.webp'),tunnel:img('op/sortie/tunnel-painted.webp'),hubBay:img('hub/service-bay-p5.webp'),hubRoom:img('hub/bridge-foreground-p10.webp'),operator:img('op/title/operator-p3.10-open.webp'),releaseReady:img('op/sortie/release-ready.webp'),releasePressed:img('op/sortie/release-pressed.webp')};}
+ private images(){const legacyHub=(path:string)=>this.c06?new Image():img(path);return {guide:img('op/sortie/guide-painted.webp'),cockpit:img('op/cockpit-frame.webp'),grip:img('op/sortie/throttle-grip.webp'),consoleArt:img('op/sortie/throttle-console.webp'),plane:img('op/sortie/plane-layer.webp'),sky:img('op/sortie/sky-hd.webp'),tunnel:img('op/sortie/tunnel-painted.webp'),hubBay:legacyHub('hub/service-bay-p5.webp'),hubRoom:legacyHub('hub/bridge-foreground-p10.webp'),operator:legacyHub('op/title/operator-p3.10-open.webp'),releaseReady:new Image(),releasePressed:new Image()};}
  prewarm(){
   if(!this.preparePromise){
    const assets=this.assets??=this.images();
-   this.preparePromise=bounded(Promise.all(Object.values(assets).map(decodeAssetImage)),SORTIE_VISUAL_BUDGET).then(()=>{this.game.dataset.sortieWarmHits=String(Object.values(assets).filter(i=>i.dataset.assetSource==='warm-cache').length);return true;}).catch(()=>{this.preparePromise=null;this.assets=null;return false;});
+   // C06+ never draws the legacy Hub overlay, and the sky-only renderer
+   // never renders the OP missile cut-ins. Do not gate departure on unused art.
+   const entries=Object.entries(assets).filter(([,image])=>image.hasAttribute('src'));
+   const pending=new Set(entries.map(([name])=>name));const errors:string[]=[];
+   const diagnostics=()=>{this.game.dataset.sortieAssetPending=[...pending].join(',');this.game.dataset.sortieAssetErrors=errors.join(';');};diagnostics();
+   this.preparePromise=bounded(Promise.all(entries.map(async([name,image])=>{try{await decodeAssetImage(image,true);}catch(error){errors.push(name+': '+(error instanceof Error?error.message:String(error)));throw error;}finally{pending.delete(name);diagnostics();}})),SORTIE_VISUAL_BUDGET).then(()=>{this.game.dataset.sortieWarmHits=String(entries.filter(([,i])=>i.dataset.assetSource==='warm-cache').length);return true;}).catch(error=>{this.game.dataset.sortieAssetFailure=error instanceof Error?error.message:String(error);this.preparePromise=null;this.assets=null;return false;});
   }
   if(!this.alarmPromise)this.alarmPromise=(async()=>{try{const b=await fetchOpeningAudio(base+'op/audio/sortie-alert-b-bs05.wav');const original=await bounded(this.audio.decode(b,warningDurationValid),12000);this.alarmBuffer=this.c06?c06Alarm(original,audioContext(),this.c07,this.c08):original;}catch{/* no substituted alarm */}})();
   if(!this.audioPromise)this.audioPromise=Promise.all([

@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+test.afterEach(async({page},info)=>{if(info.status===info.expectedStatus)return;try{const diagnostics=await page.locator('#game').evaluate(el=>Object.fromEntries(Object.entries((el as HTMLElement).dataset).filter(([key])=>key.startsWith('sortie')||key.startsWith('comms'))),{},{timeout:2000});console.log('Failed battle entry diagnostics',JSON.stringify(diagnostics));}catch{/* preserve the original failure */}});
 test('single document keeps one audio context through title, Hub, sortie, and return',async({page},info)=>{
  test.setTimeout(180000);
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));

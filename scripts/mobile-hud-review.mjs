@@ -97,7 +97,7 @@ try{
   });
   for(const item of art){assert(item.width>=128&&item.height>=128&&item.visible>1000&&item.transparent>500,'invalid independent approved portrait '+JSON.stringify(item));}
   for(const c of d.cards)assert(c.icon.background.includes('/ui/clite/'+c.card+'.webp'),'wrong live unit portrait '+c.card);
-  assert((await page.locator('#transform .hudIcon').evaluate(n=>getComputedStyle(n).backgroundImage)).includes('hud-actions-v3.webp'));
+  const transformArt=await page.locator('#transform .hudIcon').evaluate(async n=>{const url=getComputedStyle(n).backgroundImage.slice(5,-2),img=new Image();img.src=url;await img.decode();return {url,w:img.naturalWidth,h:img.naturalHeight};});assert(transformArt.url.includes('/ui/clite/land.webp')&&transformArt.w>=128&&transformArt.h>=128,'approved transform art '+JSON.stringify(transformArt));
   for(const id of ['load','drop']){assert.equal(await page.locator('#'+id+' svg.cl-logistics-glyph:visible').getAttribute('data-direction'),id);}
   assert(await page.locator('#topTools #lab .hudIcon').evaluate(n=>n.getBoundingClientRect().width<=26));
   const mIcon=await page.locator('#missile .hudIcon').boundingBox();assert(mIcon.width>=d.buttons.find(b=>b.id==='missile').w*.76,'missile effective icon too small '+tag);
