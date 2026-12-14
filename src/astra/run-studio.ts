@@ -2,26 +2,29 @@ import * as T from 'three'
 import {createVanguardDisplayMech} from '../vanguard-production'
 import {poseStudy} from './balance'
 import {GroundMotion} from './ground-motion'
-import {channels,defaultRunKeys,keyNames,poseRunKey,sampleRun,type RunKey} from './run-keys'
+import {channels,defaultRunKeys,keyNames,poseRunKey,sampleRun,runPresets,type RunKey,type RunPreset} from './run-keys'
 import './run-studio.css'
 
 const app=document.querySelector<HTMLElement>('#motionStudio')!
 app.innerHTML=`<header><div><small>SKYFRONT / VANGUARD 07</small><h1>Motion Studio <span></span></h1></div><a href="./game-astra.html?airframe=07&motion=m3">进入 A/B/C 实战实验室 ↗</a></header>
-<main><section class="viewport"><div id="stage"></div><div class="viewTools"><div id="modes"><button data-mode="a">A 原版</button><button data-mode="b">B M2</button><button data-mode="c">C M3</button><button data-mode="d">D 全身关键帧</button></div><div id="views"><button data-view="side">侧面</button><button data-view="three">斜前</button><button data-view="front">正面</button><button data-view="game">战斗视角</button></div></div><div id="poseStatus" class="poseStatus"></div></section>
+<main><section class="viewport"><div id="stage"></div><div class="viewTools"><div id="modes"><button data-mode="a">A 原版</button><button data-mode="b">B M2</button><button data-mode="c">C M3</button><button data-mode="d1">D1 原版</button><button data-mode="d2">D2 敏捷</button><button data-mode="d3">D3 力量</button></div><div id="views"><button data-view="side">侧面</button><button data-view="three">斜前</button><button data-view="front">正面</button><button data-view="game">战斗视角</button></div></div><div id="poseStatus" class="poseStatus"></div></section>
 <section class="tools"><div class="transport"><button id="play">播放</button><button id="prev">‹ 前一帧</button><button id="next">后一帧 ›</button><label>速度 <select id="rate"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select></label></div>
-<div id="frames" class="frames"></div><input id="phase" type="range" min="0" max="0.999" step="0.001" value="0" aria-label="动作相位">
-<div class="editHead"><div><small>POSE AUTHORING / D</small><h2 id="keyTitle"></h2></div><button id="restore">恢复本帧</button></div>
-<div id="editors"></div><div class="actions"><button id="resetAll">重置全部</button><button id="exportKeys">导出姿态 JSON</button></div><textarea id="exportText" hidden readonly aria-label="姿态 JSON"></textarea><p class="note">D 是全身姿态预演，不是已接入战斗的动作。脚底高度按实际模型校正；未实现世界空间脚锁。A/B/C 使用同一相位与机体。拖动视窗可转动相机。</p></section></main>`
+<p id="presetNote" class="presetNote"></p><div id="frames" class="frames"></div><input id="phase" type="range" min="0" max="0.999" step="0.001" value="0" aria-label="动作相位">
+<details class="authoring"><summary>高级 · 关键帧编辑（可选）</summary><div class="editHead"><div><small>POSE AUTHORING / D</small><h2 id="keyTitle"></h2></div><button id="restore">恢复本帧</button></div>
+<div id="editors"></div><div class="actions"><button id="resetAll">重置全部</button><button id="exportKeys">导出姿态 JSON</button></div><textarea id="exportText" hidden readonly aria-label="姿态 JSON"></textarea></details><p class="note">D1/D2/D3 是全身姿态预演，不是已接入战斗的动作。脚底高度按实际模型校正；未实现世界空间脚锁。A/B/C 使用同一相位与机体。拖动视窗可转动相机。</p></section></main>`
 const byId=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as E
 // The version replacement is done on HTML, not this module.
 app.querySelector('h1 span')!.textContent='v'+(app.dataset.version||'dev')
-let keys=defaultRunKeys()
-const storage='skyfront-run-keys-d1'
-try{
- const raw=JSON.parse(localStorage.getItem(storage)||'null')
- if(Array.isArray(raw)&&raw.length===8&&raw.every(k=>k&&channels.every(([name,,min,max])=>typeof k[name]==='number'&&Number.isFinite(k[name])&&k[name]>=min&&k[name]<=max)))keys=raw as RunKey[]
-}catch{}
-function save(){try{localStorage.setItem(storage,JSON.stringify(keys))}catch{}}
+let preset:RunPreset='d2'
+function loadKeys(id:RunPreset):RunKey[]{
+ try{
+  const raw=JSON.parse(localStorage.getItem('skyfront-run-keys-'+id)||'null')
+  if(Array.isArray(raw)&&raw.length===8&&raw.every(k=>k&&channels.every(([name,,min,max])=>typeof k[name]==='number'&&Number.isFinite(k[name])&&k[name]>=min&&k[name]<=max)))return raw as RunKey[]
+ }catch{}
+ return defaultRunKeys(id)
+}
+let keys=loadKeys(preset)
+function save(){try{localStorage.setItem('skyfront-run-keys-'+preset,JSON.stringify(keys))}catch{}}
 const scene=new T.Scene()
 scene.background=new T.Color(0x142333)
 scene.fog=new T.Fog(0x142333,22,65)
@@ -42,7 +45,7 @@ const camera=new T.PerspectiveCamera(36,1,.1,100)
 let yaw=Math.PI/2,pitch=.10,distance=12,view='side'
 const presets:Record<string,[number,number,number]>={side:[Math.PI/2,.10,12],three:[.70,.22,12],front:[0,.08,12],game:[.65,.86,25]}
 function setView(v:string){view=v;[yaw,pitch,distance]=presets[v];dirty=true;refreshButtons()}
-let mode='d',playing=false,phase=0,selected=0,dirty=true,last=0
+let mode:string=preset,playing=true,phase=0,selected=0,dirty=true,last=0
 const comparison=new GroundMotion()
 const phaseInput=byId<HTMLInputElement>('phase')
 const frameBox=byId('frames'),editor=byId('editors')
@@ -54,7 +57,7 @@ const controls=channels.map(([name,label,min,max,step],i)=>{
  const title=document.createElement('span');title.textContent=label
  const input=document.createElement('input');input.type='range';input.min=String(min);input.max=String(max);input.step=String(step)
  const num=document.createElement('output')
- input.oninput=()=>{if(mode!=='d')mode='d';playing=false;phase=selected/8;keys[selected][name]=Number(input.value);num.value=input.value+(i<3?'':'°');save();dirty=true;refreshButtons()}
+ input.oninput=()=>{if(mode!==preset)mode=preset;playing=false;phase=selected/8;keys[selected][name]=Number(input.value);num.value=input.value+(i<3?'':'°');save();dirty=true;refreshButtons()}
  line.append(title,input,num);editor.append(line)
  return {name,input,num,unit:i<3?'':'°'}
 })
@@ -63,20 +66,25 @@ function refreshButtons(){
  app.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)))
  frameButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)))
  byId('play').textContent=playing?'暂停':'播放'
+ byId('presetNote').textContent=mode in runPresets?runPresets[preset].description:'A/B/C 历史参考 · 同相位对照'
  byId('keyTitle').textContent='K'+(selected+1)+' · '+keyNames[selected]
  phaseInput.value=String(phase)
 }
 function refreshEditors(){for(const {name,input,num,unit} of controls){input.value=String(keys[selected][name]);num.value=input.value+unit}refreshButtons()}
 function selectKey(i:number){selected=(i+8)%8;phase=selected/8;playing=false;dirty=true;refreshEditors()}
-app.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode!;dirty=true;refreshButtons()})
+app.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b=>b.onclick=()=>{
+ mode=b.dataset.mode!
+ if(mode in runPresets){preset=mode as RunPreset;keys=loadKeys(preset);byId('exportText').hidden=true}
+ dirty=true;refreshEditors()
+})
 app.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view!))
 byId('play').onclick=()=>{playing=!playing;dirty=true;refreshButtons()}
 byId('prev').onclick=()=>selectKey(selected-1)
 byId('next').onclick=()=>selectKey(selected+1)
 phaseInput.oninput=()=>{playing=false;phase=Number(phaseInput.value);selected=Math.floor(phase*8);dirty=true;refreshEditors()}
-byId('restore').onclick=()=>{keys[selected]=defaultRunKeys()[selected];mode='d';selectKey(selected);save()}
-byId('resetAll').onclick=()=>{keys=defaultRunKeys();mode='d';selectKey(0);save()}
-byId('exportKeys').onclick=()=>{const out=byId<HTMLTextAreaElement>('exportText');out.hidden=false;out.value=JSON.stringify({schema:'vanguard-d1',duration:.71,keys},null,2);out.select()}
+byId('restore').onclick=()=>{keys[selected]=defaultRunKeys(preset)[selected];mode=preset;selectKey(selected);save()}
+byId('resetAll').onclick=()=>{keys=defaultRunKeys(preset);mode=preset;selectKey(0);save()}
+byId('exportKeys').onclick=()=>{const out=byId<HTMLTextAreaElement>('exportText');out.hidden=false;out.value=JSON.stringify({schema:'vanguard-'+preset,duration:.71,keys},null,2);out.select()}
 let drag=false,px=0,py=0
 const canvas=renderer.domElement
 canvas.onpointerdown=e=>{drag=true;px=e.clientX;py=e.clientY;canvas.setPointerCapture(e.pointerId)}
@@ -87,7 +95,7 @@ const resize=()=>{const stage=byId('stage'),w=stage.clientWidth,h=stage.clientHe
 new ResizeObserver(resize).observe(byId('stage'))
 function draw(){
  mech.root.position.y=0
- if(mode==='d')poseRunKey(mech,sampleRun(keys,phase),phase)
+ if(mode in runPresets)poseRunKey(mech,sampleRun(keys,phase),phase)
  else if(mode==='a')poseStudy(mech,phase*Math.PI*2,8,1,null,-1,8,0,false,0)
  else{comparison.variant=mode==='b'?'m12':'m3';comparison.pose(mech,phase*Math.PI*2,8,1,null,-1,8,0,false,0)}
  grid.position.z=-(phase*5.68)%1

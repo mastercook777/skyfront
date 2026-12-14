@@ -1,3 +1,6 @@
+## v0.5.220 — Motion Studio D2/D3
+- Preserve D1 exactly; author independent agile and weight-driven eight-pose loops at the same cadence. D2 auto-plays by default, direct same-phase D1/D2/D3 and historical A/B/C switching, advanced editor collapsed, separate local drafts and export. Review only, no combat changes.
+
 ## v0.5.219 — A2-P1 minimal panel redesign
 - Reject busy refined panel layout; default to minimal, with true loft-based radome joint, chord-station-derived control-surface cuts, restrained service covers and no redundant shoulder/magazine lines. Reject incomplete projected covers; suppress fine seams at distant review camera. Preserve A2 paint and all existing part geometry. Cycle MINIMAL / OLD / REFINED in Wingman Lab only.
 

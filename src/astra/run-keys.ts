@@ -29,8 +29,39 @@ const rows=[
  [.04,.13,0, 8,7,2, 24,-9,-2, -25,2,1, -48,62,4, 8,12,28, 17,-16,-49, -46,14,-54,17],
  [0,.11,.14, 5,10,0, 15,-12,1, -16,3,0, -37,14,-8, 26,46,33, 31,-14,-46, -52,13,-52,15]
 ] as const
-export function defaultRunKeys():RunKey[]{
- return rows.map(row=>Object.fromEntries(channels.map((c,i)=>[c[0],row[i]])) as RunKey)
+// D2 and D3 are separately authored poses on the same eight event markers.
+// D2: aggressive forward travel, quick heel recovery and compact weapon carry.
+// D3: longer supporting-leg compression, substantial push-off, quieter equipment.
+// Original producer footage (RX-78/Unicorn) informs design; not extracted angles.
+const agileRows=[
+ [-.035,.10,0, 9,9,-2, 23,-12,2, -22,2,0, -37,13,-4, 19,70,24, 28,-16,-52, -48,14,-64,16],
+ [-.060,.14,0, 12,4,-4, 30,-7,4, -29,1,-1, -16,35,0, -14,101,18, 6,-17,-65, -42,13,-66,16],
+ [-.025,.20,0, 14,-8,-1, 29,8,1, -28,-1,0, 23,9,33, -48,43,2, -39,-16,-77, -28,13,-66,17],
+ [0,.17,.19, 10,-10,0, 22,12,0, -21,-2,0, 17,69,27, -41,10,-9, -42,-16,-78, -24,13,-65,16],
+ [.035,.10,0, 9,-9,2, 23,12,-2, -22,-2,0, 19,70,24, -37,13,-4, -38,-16,-75, -25,13,-66,16],
+ [.060,.14,0, 12,-4,4, 30,7,-4, -29,-1,1, -14,101,18, -16,35,0, -10,-17,-63, -35,13,-67,16],
+ [.025,.20,0, 14,8,1, 29,-8,-1, -28,1,0, -48,43,2, 23,9,33, 24,-16,-52, -49,14,-62,17],
+ [0,.17,.19, 10,10,0, 22,-12,0, -21,2,0, -41,10,-9, 17,69,27, 33,-16,-50, -52,14,-62,16]
+] as const
+const powerRows=[
+ [-.055,.04,0, 4,6,-2, 13,-8,2, -13,2,0, -34,20,-6, 15,60,23, 20,-19,-48, -37,17,-49,18],
+ [-.105,.08,0, 8,2,-5, 24,-5,5, -23,0,-2, -24,48,0, -12,91,23, 6,-21,-60, -33,18,-55,19],
+ [-.055,.16,0, 10,-8,-2, 26,7,3, -25,-1,-1, 24,12,35, -42,53,4, -29,-19,-65, -24,17,-58,20],
+ [0,.13,.12, 5,-9,0, 14,10,0, -14,-2,0, 28,52,32, -36,19,-7, -32,-18,-66, -24,17,-57,18],
+ [.055,.04,0, 4,-6,2, 13,8,-2, -13,-2,0, 15,60,23, -34,20,-6, -27,-19,-64, -25,17,-58,18],
+ [.105,.08,0, 8,-2,5, 24,5,-5, -23,0,2, -12,91,23, -24,48,0, -8,-21,-57, -32,18,-54,19],
+ [.055,.16,0, 10,8,2, 26,-7,-3, -25,1,1, -42,53,4, 24,12,35, 19,-19,-49, -40,17,-49,20],
+ [0,.13,.12, 5,9,0, 14,-10,0, -14,2,0, -36,19,-7, 28,52,32, 25,-18,-46, -41,17,-48,18]
+] as const
+export type RunPreset='d1'|'d2'|'d3'
+export const runPresets:Record<RunPreset,{label:string,description:string}>={
+ d1:{label:'D1 · 原版',description:'保留已获初步认可的全身关键帧'},
+ d2:{label:'D2 · 敏捷',description:'前冲重心、快速收腿、紧凑持枪'},
+ d3:{label:'D3 · 力量',description:'承重压缩、蹬地伸展、低腾空'}
+}
+export function defaultRunKeys(preset:RunPreset='d1'):RunKey[]{
+ const source=preset==='d2'?agileRows:preset==='d3'?powerRows:rows
+ return source.map(row=>Object.fromEntries(channels.map((c,i)=>[c[0],row[i]])) as RunKey)
 }
 // Periodic bounded cubic interpolation: continuous motion through the keys,
 // no stop at every pose and no overshoot beyond the adjacent authored range.
