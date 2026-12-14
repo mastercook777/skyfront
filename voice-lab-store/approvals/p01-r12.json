@@ -71,6 +71,6 @@
       "status": "fail"
     }
   },
-  "selected_final": null,
-  "runtime": "Not promoted; two approved takes, final launch runtime selection not yet specified."
+  "selected_final": "op.launch-b",
+  "runtime": "Selected for opt-in performance rehearsal only; A retained as approved alternate; default runtime unchanged."
 }
