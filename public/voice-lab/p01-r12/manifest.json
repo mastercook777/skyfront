@@ -1,0 +1,227 @@
+{
+  "revision": "P01-R12",
+  "status": "audition only; R10-C reference unchanged; runtime untouched",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "model_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+  "reference": {
+    "batch": "P01-R10",
+    "id": "op.launch-c",
+    "path": "p01-r10/op.launch-c-clean.mp3",
+    "sha256": "ca8307ad4c64cb91f2d6727606eefc0b9ef06ee50a7eb989c876a687ad306b28",
+    "text": "Vanguard, cleared for launch."
+  },
+  "sha256": {
+    "p01-r12/op.launch-a-clean.mp3": "26fa6782f22659cd0f493579bc70592f448cf7d0998f75e4d32d7e3c10ae2380",
+    "p01-r12/op.launch-a-radio.mp3": "851f99eb897f4fdfbbb99510581f145c60683afaa6fafaf78e552e0c211d5452",
+    "p01-r12/op.launch-b-clean.mp3": "69da7ec7ad54859a5599d63f783546577148c9d689f2e5ae31d2245ee15f919d",
+    "p01-r12/op.launch-b-radio.mp3": "f5e97885ba57650e53b493092ab046d34c8ddb7fe5ecad95a5165ad7f709ff02",
+    "p01-r12/op.launch-c-clean.mp3": "b53406d39e1d7753b2c6fe485b0980fc5e8894fede33afd0692b2a480fde4ba1",
+    "p01-r12/op.launch-c-radio.mp3": "5f21b63bf65ed3f7c4ee1baffccc4965cbaf4e86b4f326f918f3ab90f089f2de"
+  },
+  "diagnostics": {
+    "op.launch-a": {
+      "selected": {
+        "trial": 4,
+        "spoken_prompt": "Vanguard. Cleared for launch.",
+        "seconds": 2.24,
+        "early_gap_seconds": 0.23,
+        "early_gap_start_seconds": 0.7,
+        "master_similarity": 0.9763,
+        "anchor_similarity": 0.9921,
+        "pitch_median_hz": 325.4,
+        "pitch_p90_hz": 433.9,
+        "score": 0.9862
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "spoken_prompt": "Vanguard. Cleared for launch.",
+          "seconds": 2.08,
+          "early_gap_seconds": 0.07,
+          "early_gap_start_seconds": 0.62,
+          "master_similarity": 0.9787,
+          "anchor_similarity": 0.9928,
+          "pitch_median_hz": 383.1,
+          "pitch_p90_hz": 451.3,
+          "score": 0.9462
+        },
+        {
+          "trial": 2,
+          "spoken_prompt": "Vanguard. Cleared for launch.",
+          "seconds": 1.92,
+          "early_gap_seconds": 0.09,
+          "early_gap_start_seconds": 0.6,
+          "master_similarity": 0.9774,
+          "anchor_similarity": 0.9932,
+          "pitch_median_hz": 349.2,
+          "pitch_p90_hz": 429.4,
+          "score": 0.9565
+        },
+        {
+          "trial": 3,
+          "spoken_prompt": "Vanguard. Cleared for launch.",
+          "seconds": 1.84,
+          "early_gap_seconds": 0.1,
+          "early_gap_start_seconds": 0.56,
+          "master_similarity": 0.9775,
+          "anchor_similarity": 0.9921,
+          "pitch_median_hz": 363.7,
+          "pitch_p90_hz": 424.5,
+          "score": 0.956
+        },
+        {
+          "trial": 4,
+          "spoken_prompt": "Vanguard. Cleared for launch.",
+          "seconds": 2.24,
+          "early_gap_seconds": 0.23,
+          "early_gap_start_seconds": 0.7,
+          "master_similarity": 0.9763,
+          "anchor_similarity": 0.9921,
+          "pitch_median_hz": 325.4,
+          "pitch_p90_hz": 433.9,
+          "score": 0.9862
+        },
+        {
+          "trial": 5,
+          "spoken_prompt": "Vanguard. Cleared for launch.",
+          "seconds": 2.08,
+          "early_gap_seconds": 0.29,
+          "early_gap_start_seconds": 0.68,
+          "master_similarity": 0.9747,
+          "anchor_similarity": 0.9908,
+          "pitch_median_hz": 317.3,
+          "pitch_p90_hz": 444.5,
+          "score": 0.9716
+        }
+      ]
+    },
+    "op.launch-b": {
+      "selected": {
+        "trial": 2,
+        "spoken_prompt": "Vanguard. You're cleared for launch.",
+        "seconds": 2.32,
+        "early_gap_seconds": 0.27,
+        "early_gap_start_seconds": 0.64,
+        "master_similarity": 0.9771,
+        "anchor_similarity": 0.9928,
+        "pitch_median_hz": 311.7,
+        "pitch_p90_hz": 414.3,
+        "score": 0.9781
+      },
+      "trials": [
+        {
+          "trial": 0,
+          "spoken_prompt": "Vanguard. You're cleared for launch.",
+          "seconds": 2.32,
+          "early_gap_seconds": 0.35,
+          "early_gap_start_seconds": 0.56,
+          "master_similarity": 0.9773,
+          "anchor_similarity": 0.9916,
+          "pitch_median_hz": 374.3,
+          "pitch_p90_hz": 457.0,
+          "score": 0.9577
+        },
+        {
+          "trial": 1,
+          "spoken_prompt": "Vanguard. You're cleared for launch.",
+          "seconds": 2.32,
+          "early_gap_seconds": 0.38,
+          "early_gap_start_seconds": 0.65,
+          "master_similarity": 0.9789,
+          "anchor_similarity": 0.9906,
+          "pitch_median_hz": 327.3,
+          "pitch_p90_hz": 415.0,
+          "score": 0.9575
+        },
+        {
+          "trial": 2,
+          "spoken_prompt": "Vanguard. You're cleared for launch.",
+          "seconds": 2.32,
+          "early_gap_seconds": 0.27,
+          "early_gap_start_seconds": 0.64,
+          "master_similarity": 0.9771,
+          "anchor_similarity": 0.9928,
+          "pitch_median_hz": 311.7,
+          "pitch_p90_hz": 414.3,
+          "score": 0.9781
+        },
+        {
+          "trial": 3,
+          "spoken_prompt": "Vanguard. You're cleared for launch.",
+          "seconds": 2.4,
+          "early_gap_seconds": 0.34,
+          "early_gap_start_seconds": 0.65,
+          "master_similarity": 0.9771,
+          "anchor_similarity": 0.9924,
+          "pitch_median_hz": 334.0,
+          "pitch_p90_hz": 439.8,
+          "score": 0.9636
+        },
+        {
+          "trial": 7,
+          "spoken_prompt": "Vanguard. You're cleared for launch.",
+          "seconds": 2.4,
+          "early_gap_seconds": 0.24,
+          "early_gap_start_seconds": 0.71,
+          "master_similarity": 0.9786,
+          "anchor_similarity": 0.9921,
+          "pitch_median_hz": 338.8,
+          "pitch_p90_hz": 482.1,
+          "score": 0.9749
+        }
+      ]
+    },
+    "op.launch-c": {
+      "selected": {
+        "trial": 8,
+        "spoken_prompt": "Vanguard, you are cleared for launch.",
+        "seconds": 2.32,
+        "early_gap_seconds": 0.25,
+        "early_gap_start_seconds": 0.56,
+        "master_similarity": 0.9776,
+        "anchor_similarity": 0.9924,
+        "pitch_median_hz": 326.9,
+        "pitch_p90_hz": 430.8,
+        "score": 0.9816
+      },
+      "trials": [
+        {
+          "trial": 2,
+          "spoken_prompt": "Vanguard. You are cleared for launch.",
+          "seconds": 2.24,
+          "early_gap_seconds": 0.06,
+          "early_gap_start_seconds": 0.89,
+          "master_similarity": 0.976,
+          "anchor_similarity": 0.9928,
+          "pitch_median_hz": 358.9,
+          "pitch_p90_hz": 393.9,
+          "score": 0.9559
+        },
+        {
+          "trial": 7,
+          "spoken_prompt": "Vanguard. You are cleared for launch.",
+          "seconds": 2.24,
+          "early_gap_seconds": 0.27,
+          "early_gap_start_seconds": 0.6,
+          "master_similarity": 0.9781,
+          "anchor_similarity": 0.9924,
+          "pitch_median_hz": 351.8,
+          "pitch_p90_hz": 443.6,
+          "score": 0.9798
+        },
+        {
+          "trial": 8,
+          "spoken_prompt": "Vanguard, you are cleared for launch.",
+          "seconds": 2.32,
+          "early_gap_seconds": 0.25,
+          "early_gap_start_seconds": 0.56,
+          "master_similarity": 0.9776,
+          "anchor_similarity": 0.9924,
+          "pitch_median_hz": 326.9,
+          "pitch_p90_hz": 430.8,
+          "score": 0.9816
+        }
+      ]
+    }
+  }
+}

@@ -1142,6 +1142,117 @@
         "reviews/p01-r11.json": "76573f9a7c0227b51c5ac6f97890b0322d593a0b8d25e52dcf1bfe1af71c8e29"
       },
       "publishedAt": "2026-12-14T03:35:12.840380+00:00"
+    },
+    {
+      "version": {
+        "id": "P01-R12",
+        "label": "女主出击 · 呼号停顿与台词三版",
+        "run": 49210137585,
+        "report": "p01-r12/report.json",
+        "items": [
+          {
+            "id": "op.launch-a",
+            "role": "operator",
+            "voice": "A",
+            "voiceLabel": "A · 原台词 · 呼号停顿",
+            "scene": "launch",
+            "sceneLabel": "出击许可",
+            "style": "呼号停顿 · A · 原台词 · 呼号停顿",
+            "text": "Vanguard, cleared for launch.",
+            "direction": "保留原台词，呼号之后自然短停，再清楚地给出许可。",
+            "identity": "Direct R10-C same-character reference; no pitch or time processing; pause/stress require listening.",
+            "seconds": 2.24,
+            "encoded_seconds": {
+              "clean": 2.304,
+              "radio": 2.304
+            },
+            "maxSeconds": 2.5,
+            "files": {
+              "clean": "p01-r12/op.launch-a-clean.mp3",
+              "radio": "p01-r12/op.launch-a-radio.mp3"
+            },
+            "source_revision": "p01-r12",
+            "speaker_similarity": 0.9763,
+            "anchor_similarity": 0.9921,
+            "pitch_median_hz": 325.4,
+            "pitch_p90_hz": 433.9,
+            "reference_id": "P01-R10/op.launch-c",
+            "reference_text": "Vanguard, cleared for launch.",
+            "wall": 81.38
+          },
+          {
+            "id": "op.launch-b",
+            "role": "operator",
+            "voice": "B",
+            "voiceLabel": "B · 自然交流 · you're",
+            "scene": "launch",
+            "sceneLabel": "出击许可",
+            "style": "呼号停顿 · B · 自然交流 · you're",
+            "text": "Vanguard, you're cleared for launch.",
+            "direction": "优先方向：呼号之后短停，you’re 自然带入，cleared 发音坚定，尾句利落。",
+            "identity": "Direct R10-C same-character reference; no pitch or time processing; pause/stress require listening.",
+            "seconds": 2.32,
+            "encoded_seconds": {
+              "clean": 2.376,
+              "radio": 2.376
+            },
+            "maxSeconds": 2.5,
+            "files": {
+              "clean": "p01-r12/op.launch-b-clean.mp3",
+              "radio": "p01-r12/op.launch-b-radio.mp3"
+            },
+            "source_revision": "p01-r12",
+            "speaker_similarity": 0.9771,
+            "anchor_similarity": 0.9928,
+            "pitch_median_hz": 311.7,
+            "pitch_p90_hz": 414.3,
+            "reference_id": "P01-R10/op.launch-c",
+            "reference_text": "Vanguard, cleared for launch.",
+            "wall": 117.88
+          },
+          {
+            "id": "op.launch-c",
+            "role": "operator",
+            "voice": "C",
+            "voiceLabel": "C · 正式授权 · you are",
+            "scene": "launch",
+            "sceneLabel": "出击许可",
+            "style": "呼号停顿 · C · 正式授权 · you are",
+            "text": "Vanguard, you are cleared for launch.",
+            "direction": "正式、成熟的舰载战斗管制员，呼号与指令分开，不拖长音，不增加戏剧感。",
+            "identity": "Direct R10-C same-character reference; no pitch or time processing; pause/stress require listening.",
+            "seconds": 2.32,
+            "encoded_seconds": {
+              "clean": 2.376,
+              "radio": 2.376
+            },
+            "maxSeconds": 2.5,
+            "files": {
+              "clean": "p01-r12/op.launch-c-clean.mp3",
+              "radio": "p01-r12/op.launch-c-radio.mp3"
+            },
+            "source_revision": "p01-r12",
+            "speaker_similarity": 0.9776,
+            "anchor_similarity": 0.9924,
+            "pitch_median_hz": 326.9,
+            "pitch_p90_hz": 430.8,
+            "reference_id": "P01-R10/op.launch-c",
+            "reference_text": "Vanguard, cleared for launch.",
+            "wall": 132.9
+          }
+        ]
+      },
+      "assets": {
+        "p01-r12/manifest.json": "30a7e15d0faf22ba648486cf45db5f2f2e4780926387c89f7354ed18258c2551",
+        "p01-r12/op.launch-a-clean.mp3": "26fa6782f22659cd0f493579bc70592f448cf7d0998f75e4d32d7e3c10ae2380",
+        "p01-r12/op.launch-a-radio.mp3": "851f99eb897f4fdfbbb99510581f145c60683afaa6fafaf78e552e0c211d5452",
+        "p01-r12/op.launch-b-clean.mp3": "69da7ec7ad54859a5599d63f783546577148c9d689f2e5ae31d2245ee15f919d",
+        "p01-r12/op.launch-b-radio.mp3": "f5e97885ba57650e53b493092ab046d34c8ddb7fe5ecad95a5165ad7f709ff02",
+        "p01-r12/op.launch-c-clean.mp3": "b53406d39e1d7753b2c6fe485b0980fc5e8894fede33afd0692b2a480fde4ba1",
+        "p01-r12/op.launch-c-radio.mp3": "5f21b63bf65ed3f7c4ee1baffccc4965cbaf4e86b4f326f918f3ab90f089f2de",
+        "p01-r12/report.json": "cf9a4267869d1c8a54df61bcef9fa1402f012805710d9189dc2f53109062f4ff"
+      },
+      "publishedAt": "2026-12-14T04:15:59.004324+00:00"
     }
   ]
 }
