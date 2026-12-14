@@ -91,6 +91,7 @@ async function navigate(route:URL){
   const warm=warmedStyles.get(scene);if(warm){try{nodes=await warm;}catch{nodes=await loadStyles(p);}warmedStyles.delete(scene);}else nodes=await loadStyles(p);
   if(scope&&hubDeparture){departure=departureCover(scope);if(departure)root.dataset.runtimeDeparture='cover';}
   delete root.dataset.runtimeWaiting;
+  if(scope)scope.keepReadyRoom=(root.dataset.runtimeScene==='hub'&&scene==='battle'&&route.searchParams.get('sim')==='1')||(root.dataset.runtimeScene==='battle'&&document.getElementById('game')?.dataset.training==='vr'&&scene==='hub');
   if(scope&&!departure){delete root.dataset.runtimeDeparture;scope.fadeDeparture();await new Promise<void>(resolve=>window.setTimeout(resolve,600));}
   root.dataset.sceneTransit=coldOpening?'revealed':'covered';swapped=true;
   if(departure)scope?.fadeDeparture(true);
@@ -104,7 +105,7 @@ async function navigate(route:URL){
   if(scene==='hub'){hubWatchdog(owner);if(new URL(location.href).searchParams.get('comms')==='1')void import('./live-comms').then(m=>m.prewarmComms()).catch(()=>{});}
   else if(scene==='opening'||!route.searchParams.has('deploy'))revealScene();
   owner.later(revealScene,18000);
- }catch(e){delete root.dataset.runtimeWaiting;departure?.remove();delete root.dataset.runtimeDeparture;if(nodes)for(const el of nodes)el.remove();if(swapped){scope?.dispose();scope=null;}recover(route,e);}
+ }catch(e){delete root.dataset.runtimeWaiting;departure?.remove();delete root.dataset.runtimeDeparture;if(nodes)for(const el of nodes)el.remove();if(swapped){scope?.dispose();scope=null;void import('./hub-music').then(m=>m.stopReadyRoom(false,.05)).catch(()=>{});}recover(route,e);}
  finally{busy=false;}
 }
 setRuntimeNavigation(url=>void navigate(url));

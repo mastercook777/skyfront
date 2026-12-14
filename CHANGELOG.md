@@ -1,3 +1,6 @@
+## v0.5.185 — Simulator P1 / continuous Ready Room
+- Hub ENTER SIM opens cool matte VR grid arena with bounded walls, virtual collision proxies and range markings. Preserve practice controls, LAB and classic direct game.html. Same Ready Room source across persistent Hub/Simulator round trip; actual sortie retires it.
+
 ## v0.5.184 — C08 opt-in warning continuity
 - Five equidistant same-source warning calls and guide-matched warm red lens/core/spill on standby; retain C07 impact and dialogue timing, Hub mouse parallax and opt-in R8 voice pools. C07 comparison retained.
 

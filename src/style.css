@@ -698,3 +698,10 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#071
 .touch-layout:not(.practice) .actions #load .hudIcon,.touch-layout:not(.practice) .actions #drop .hudIcon{width:calc(var(--action-size) - 14px);height:calc(var(--action-size) - 14px);margin-top:-3px}
 .touch-layout:not(.practice) .actions button[data-state=blocked] .hudIcon{filter:grayscale(.65) brightness(.68)}
 @container game-surface (max-width:590px){.touch-layout:not(.practice) #armyHud #cards .unitCard .hudIcon{width:30px;height:30px}}
+
+/* Simulator P1: preserve the existing compact training controls. */
+#game[data-training=vr] #startBattle{background:#244658;color:#d9edf7;border-color:#8fb9ce;letter-spacing:.09em}
+#game[data-training=vr] #practiceHud .practiceKicker{color:#a6d6ec;letter-spacing:.13em}
+#game[data-training=vr] #practiceHud{border-left-color:#91c4e1}
+#sim-music[data-state=playing]{border-color:#8fb9ce;color:#bbdeef}
+#sim-music[data-state=muted]{opacity:.65}

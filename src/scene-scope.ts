@@ -2,6 +2,8 @@ import {releaseAssetImage} from './asset-network';
 // Scene-owned events, render loops, timers and resources. Standalone labs
 // use the same mount contract; the persistent runtime disposes on exit.
 export class SceneScope{
+ // Set only on committed navigation between the Hub and VR practice.
+ keepReadyRoom=false;
  private closed=false;
  private cleanups:(()=>void)[]=[];
  private departure:((defer:boolean)=>void)[]=[];

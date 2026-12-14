@@ -18,7 +18,7 @@ describe('three-state command hub',()=>{
  });
  it('reduced motion snaps and routes distinguish preview from entry',()=>{
   expect(blendProjection(targetMix('hangar'),'simulator',0,true)).toEqual(targetMix('simulator'));
-  expect(hubBrief.simulator.href).toBe('./game.html');
+  expect(hubBrief.simulator.href).toBe('./game.html?sim=1');
   expect(hubBrief.hangar.href).toBe('./game.html?prepare=1');
   expect(hubBrief.operation.href).toBe(hubBrief.hangar.href);
  });

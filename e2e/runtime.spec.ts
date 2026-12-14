@@ -60,3 +60,20 @@ test('single document keeps one audio context through title, Hub, sortie, and re
  expect(await page.evaluate(()=> (window as any).__runtimeProbe.contexts)).toBe(1);
  expect(navigations).toBe(1);expect(errors).toEqual([]);
 });
+
+test('VR Simulator retains the exact Ready Room source through entry and exit',async({page},info)=>{
+ test.setTimeout(120000);
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{const start=AudioBufferSourceNode.prototype.start;const p={readyRoomStarts:0};Object.defineProperty(window,'__readyRoomProbe',{value:p});AudioBufferSourceNode.prototype.start=function(...args:Parameters<AudioBufferSourceNode['start']>){if(this.loop&&this.buffer&&Math.abs(this.buffer.duration-213.9335)<.6)p.readyRoomStarts++;return start.apply(this,args);};});
+ await page.goto('/?preview=title');await page.locator('#title-start').click({timeout:45000});
+ const hub=page.locator('#hangar');await expect(hub).toHaveAttribute('data-ready','true',{timeout:30000});await expect(hub).toHaveAttribute('data-hub-music','playing',{timeout:30000});
+ const source=await hub.getAttribute('data-hub-music-source'),clock=await hub.getAttribute('data-hub-music-started-at');
+ await page.locator('#training').click();await page.locator('#sortie').click();
+ const game=page.locator('#game');await expect(game).toHaveAttribute('data-training','vr',{timeout:30000});await expect(game).toHaveAttribute('data-session','playground');await expect(game).toHaveAttribute('data-hub-music','playing');
+ await expect(game).toHaveAttribute('data-hub-music-source',source!);await expect(game).toHaveAttribute('data-hub-music-started-at',clock!);
+ await expect(page.locator('#practiceTargets')).toBeVisible();await expect(page.locator('#practiceSalvo')).toBeVisible();await page.locator('#practiceTargets').click();await expect(page.locator('#practiceTargetCount')).not.toHaveText('0');
+ await page.screenshot({path:'test-results/vr-simulator-'+info.project.name+'.png'});
+ await page.locator('#startBattle').click();await expect(hub).toHaveAttribute('data-ready','true',{timeout:30000});await expect(hub).toHaveAttribute('data-view','simulator');await expect(hub).toHaveAttribute('data-hub-music','playing');
+ await expect(hub).toHaveAttribute('data-hub-music-source',source!);await expect(hub).toHaveAttribute('data-hub-music-started-at',clock!);
+ expect(await page.evaluate(()=> (window as any).__readyRoomProbe.readyRoomStarts)).toBe(1);expect(errors).toEqual([]);
+});
