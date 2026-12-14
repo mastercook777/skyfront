@@ -99,7 +99,7 @@ export class LiveComms{
   this.root.style.setProperty('--lc-font',Math.max(10,Math.min(15,w*.097))+'px');
   return this.root.scrollHeight<=room+2;
  }
- sortieAt(t:number,clock:number|null=null){if(t<0){this.stop();return;}if(clock!==null)this.scheduleSortie(clock);
+ sortieAt(t:number,clock:number|null=null){if(t<0){this.stop();return;}if(this.diagonal&&clock!==null)this.scheduleSortie(clock);
   // Pilot audio ends exactly at go. Retain only a neutral visual frame during
   // the shared 180ms action-panel exit; never extend/restart the spoken cue.
   if(this.diagonal&&this.current?.kind==='sortie'&&this.current.cue.id==='pilot.launch'&&t>=C06.go&&t<C06.go+C07_SETTLE){
