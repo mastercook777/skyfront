@@ -1,7 +1,7 @@
 // A browser-only module substitution. No editor or production route receives this code.
 import {chromium} from 'playwright'
 import {mkdir,writeFile} from 'node:fs/promises'
-const out='output/playwright/match'
+const out='output/playwright/r2-match'
 await mkdir(out,{recursive:true})
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:['--enable-unsafe-swiftshader']})
 const data=[]
@@ -10,10 +10,14 @@ try{
   const page=await browser.newPage({viewport:{width:844,height:390},deviceScaleFactor:2,hasTouch:true,isMobile:true})
   const errors=[]
   page.on('pageerror',e=>{errors.push(e.message);console.error(e)})
-  if(id==='B')await page.route(/\/src\/main\.ts(\?.*)?$/, async route=>{
+  await page.route(/\/src\/main\.ts(\?.*)?$/, async route=>{
    const response=await route.fetch()
    const js=await response.text()
-   const body="import {refit} from '/src/astra/armor.ts';\n"+js.replace('const mech = createMech();','const mech = refit(createMech(),false);')
+   const candidate=id==='B'
+   if(!js.includes('const mech = createMech();')||!js.includes('poseMech(mech,'))throw Error('Unexpected game entry')
+   const imports=candidate?"import {refine} from '/src/astra/refine.ts';import {poseStudy} from '/src/astra/balance.ts';":"import {refit} from '/src/astra/armor.ts';"
+   const body=imports+'\n'+js.replace('const mech = createMech();','const mech = '+(candidate?'refine':'refit')+'(createMech(),false);')
+    .replace('poseMech(mech,',candidate?'poseStudy(mech,':'poseMech(mech,')
    await route.fulfill({response,body})
   })
   await page.goto('http://127.0.0.1:5187/game.html')
@@ -35,7 +39,8 @@ try{
    const canvas=document.querySelector('#viewport canvas')
    return {fps:120000/times.reduce((a,b)=>a+b),p95:times.sort((a,b)=>a-b)[113],canvas:[canvas?.width,canvas?.height],mode:document.querySelector('#game').dataset.session,ground:document.querySelector('#transform').ariaPressed}
   })
-  if(id==='B'&&!await page.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.includes('/astra/armor.ts'))))throw Error('Candidate was not loaded')
+  const study=await page.evaluate(()=>performance.getEntriesByType('resource').map(e=>e.name).filter(s=>s.includes('/astra/')))
+  if(!study.some(s=>s.includes('armor.ts'))||study.some(s=>s.includes('refine.ts'))!==(id==='B'))throw Error('Unexpected model loaded')
   if(errors.length||result.ground!=='true')throw Error(JSON.stringify({errors,result}))
   console.log(id,result)
   data.push({id,...result})

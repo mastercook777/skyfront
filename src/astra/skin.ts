@@ -24,7 +24,7 @@ export class Skin{
   }
  }
  // Join matching loops. Reversing travel in depth creates an intake wall.
- private join(rings:Point[][],color:Finish,cap:number,base?:number){
+ join(rings:Point[][],color:Finish,cap:number,base?:number){
   for(let r=1;r<rings.length;r++){
    const a=rings[r-1],b=rings[r]
    for(let i=0;i<a.length;i++){

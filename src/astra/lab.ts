@@ -1,4 +1,6 @@
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
+import {balance,idlePulse,poseStudy,redistribute} from './balance'
+import {refine} from './refine'
 import {ready} from './ready'
 import * as T from 'three'
 import {createMech,poseMech} from '../mech'
@@ -51,14 +53,14 @@ function build(m:ReturnType<typeof createMech>){
  const bridge=new TransformationRig(plane,m,group)
  return {group,m,plane,bridge}
 }
-const rigs=[build(createMech()),build(refit(createMech()))]
-let distant:ReturnType<typeof build>|undefined
+const rigs=[build(refit(createMech())),build(refine(createMech()))]
+const distant:ReturnType<typeof build>[]=[]
 function active(i:number){
- if(i===1&&view.value==='battle')return distant??=build(refit(createMech(),false))
+ if(view.value==='battle')return distant[i]??=build((i?refine:refit)(createMech(),false))
  return rigs[i]
 }
 let bay:ReturnType<typeof buildBay>|undefined,field:T.Scene|undefined
-let yaw=0,zoom=1,time=0,playing=false,gray=false,busy=false,last=0
+let orbit=false,yaw=0,zoom=1,time=0,playing=false,gray=false,busy=false,last=0
 const cam=new T.PerspectiveCamera(23,1,.1,360)
 
 function sceneForView(){
@@ -82,34 +84,54 @@ function sceneForView(){
 }
 function animate(i:number,t:number){
  const {m,plane,bridge,group}=active(i),p=pose.value
- const f=p==='fold'?.5+.5*Math.sin(t*1.7+.83):1
+ const f=p==='plane'?0:p==='fold'?.5+.5*Math.sin(t*1.7):1
  const a=p==='aim'
  group.position.z=view.value==='battle'?7:0
- group.rotation.y=yaw+(p==='idle'?t*.53:0)+(view.value==='bay'?-.10:view.value==='battle'?-.7:0)
+ group.rotation.y=yaw+(view.value==='bay'?-.10:view.value==='battle'?-.7:0)
  m.root.position.y=plane.position.y=(1-f)*2.65
  poseAircraft(plane,f,0,t*1000,false)
  m.equipment.reset()
  m.aimBlend=a?1:0
- poseMech(m,t*8+.7,p==='run'?8:0,f,a?.18:null,p==='slash'?(t+.32)%1:-1)
- if(i===1&&p==='idle'&&button('stance').ariaPressed==='true')ready(m)
+ const poseRig=i?poseStudy:poseMech
+ poseRig(m,t*(p==='walk'?4.9:8)+.7,p==='run'?8:p==='walk'?2.7:0,f,a?.18:null,p==='slash'?(t+.32)%1:-1)
+ if(p==='idle'){
+  if(i&&button('stance').ariaPressed==='true')balance(m)
+  else {
+   ready(m)
+   if(i)redistribute(m)
+  }
+  if(t)idlePulse(m,t)
+ }
+ const inspecting=p!=='fold'&&p!=='plane'&&button('inspect').ariaPressed==='true'
+ m.gun.visible=!(view.value.startsWith('grip')&&inspecting)
+ for(const arm of m.arms)arm.visible=!(view.value.startsWith('head')&&inspecting)
  bridge.update(f)
  bridge.stowedNose.visible=view.value!=='bay'
 }
 function camera(aspect:number){
  const v=view.value
  if(v==='bay')return bayCamera(aspect)
- const battle=v==='battle',fold=pose.value==='fold',head=v==='head'&&!fold
+ const battle=v==='battle',fold=pose.value==='fold'||pose.value==='plane',head=v.startsWith('head')&&!fold
+ const detail=!fold&&['fist','fistSide','fistRear','grip','gripSide','gripRear','pod'].includes(v)
  const pitch=T.MathUtils.degToRad(battle?50:v==='high'?45:head?5:v==='studio'?5:1)
- const azimuth=v==='rear'?2.58:v==='right'?.65:battle||v==='front'?0:v==='back'?Math.PI:v==='side'?Math.PI/2:head?-.27:-.54
- const cy=battle?0:head?4.76:2.73
- const half=battle?trainingCameraHalf(1,false):head?1.22:fold?5.6:pose.value==='slash'?4.75:pose.value==='aim'?4.64:3.32
+ const azimuth=v==='headFront'?0:v==='headSide'?Math.PI/2:v==='headQuarter'||v==='quarter'?Math.PI/4:v==='gripSide'||v==='pod'?Math.PI/2:v==='fistSide'?-Math.PI/2:v.endsWith('Rear')?Math.PI:detail?0:v==='rear'?2.58:v==='right'?.65:battle||v==='front'?0:v==='back'?Math.PI:v==='side'?Math.PI/2:head?-.27:-.54
+ const focus=new T.Vector3(0,battle?0:head?4.83:2.73,battle?7:0)
+ if(detail){
+  focus.set(0,0,0)
+  for(const i of [0,1]){
+   const {m}=active(i)
+   const wrist=m.hands[v.startsWith('fist')?0:1]
+   focus.addScaledVector(wrist.localToWorld(new T.Vector3(0,-.135,0)),v==='pod'?.27:.5)
+   if(v==='pod')focus.addScaledVector(m.muzzle.getWorldPosition(new T.Vector3()),.23)
+  }
+ }
+ const half=battle?trainingCameraHalf(1,false):detail?(v==='pod'?1.53:.62):head?.735:fold?5.6:pose.value==='slash'?4.75:pose.value==='aim'?4.64:3.32
  cam.aspect=aspect
  cam.fov=battle?22:23
  const d=half/Math.tan(T.MathUtils.degToRad(cam.fov/2))/zoom/(battle?1:Math.min(1,aspect/(head?1.3:.83)))
  cam.position.setFromSphericalCoords(d,Math.PI/2-pitch,azimuth)
- cam.position.y+=cy
- if(battle)cam.position.z+=7
- cam.lookAt(0,cy,battle?7:0)
+ cam.position.add(focus)
+ cam.lookAt(focus)
  cam.updateProjectionMatrix()
  return cam
 }
@@ -117,6 +139,7 @@ function draw(){
  if(busy)return
  const w=Math.floor(host.clientWidth/2),h=host.clientHeight
  if(!w||!h)return
+ animate(0,time);animate(1,time)
  const scene=sceneForView(),eye=camera(w/h)
  renderer.toneMappingExposure=view.value==='bay'?1.04:1.13
  renderer.shadowMap.enabled=true
@@ -125,7 +148,6 @@ function draw(){
  renderer.setScissorTest(true)
  const stats=rigs.map((_,i)=>{
   const {group}=active(i)
-  animate(i,time)
   scene.add(group)
   renderer.setViewport(i*w,0,w,h);renderer.setScissor(i*w,0,w,h)
   renderer.render(scene,eye)
@@ -133,13 +155,17 @@ function draw(){
   const {calls,triangles}=renderer.info.render
   return calls+' calls · '+triangles+' tris'
  })
- output.textContent=(view.value==='battle'?'B 远景 · ':'')+'A  '+stats[0]+'     /     B  '+stats[1]
+ output.textContent=(view.value==='battle'?'远景 · ':'')+'A  '+stats[0]+'     /     B  '+stats[1]
  host.dataset.frame=view.value+'-'+pose.value
+ host.dataset.seconds=time.toFixed(3)
 }
 function reset(){
- yaw=time=0;zoom=1
+ yaw=time=0;zoom=1;orbit=false;button('orbit').ariaPressed='false'
  if(playing)play()
- button('play').textContent=pose.value==='idle'?'环视':'播放'
+ button('play').textContent='播放'
+ button('inspect').hidden=['plane','fold'].includes(pose.value)||!view.value.startsWith('grip')&&!view.value.startsWith('head')
+ button('inspect').textContent=view.value.startsWith('head')?'隐藏肩臂':'隐藏机炮'
+ button('inspect').ariaPressed='false'
  button('stance').disabled=pose.value!=='idle'
  host.classList.toggle('bay',view.value==='bay')
  draw()
@@ -152,16 +178,24 @@ function resize(){
 let raf=0
 function tick(now:number){
  if(!playing)return
- time+=Math.min(.06,(now-last)/1000);last=now
+ const dt=Math.min(.06,(now-last)/1000);last=now
+ time+=dt
+ if(orbit)yaw+=dt*.53
  draw();raf=requestAnimationFrame(tick)
 }
 function play(){
  playing=!playing
- button('play').textContent=playing?'暂停':pose.value==='idle'?'环视':'播放'
+ button('play').textContent=playing?'暂停':'播放'
  if(playing){last=performance.now();raf=requestAnimationFrame(tick)}else cancelAnimationFrame(raf)
 }
+button('inspect').onclick=()=>{const b=button('inspect');b.ariaPressed=String(b.ariaPressed!=='true');draw()}
 button('stance').onclick=()=>{const b=button('stance');b.ariaPressed=String(b.ariaPressed!=='true');draw()}
 button('play').onclick=play
+button('orbit').onclick=()=>{
+ orbit=!orbit
+ button('orbit').ariaPressed=String(orbit)
+ if(orbit&&!playing)play()
+}
 button('clay').onclick=()=>{gray=!gray;button('clay').setAttribute('aria-pressed',String(gray));draw()}
 button('reset').onclick=view.onchange=pose.onchange=reset
 const pointers=new Map<number,[number,number]>()
@@ -188,7 +222,10 @@ async function measure(){
  if(busy)return
  if(playing)play()
  busy=true
- const prev=pose.value,oldView=view.value,oldYaw=yaw,oldZoom=zoom
+ const inspect=button('inspect').ariaPressed
+ button('inspect').ariaPressed='false'
+ const prev=pose.value,oldView=view.value,oldYaw=yaw,oldZoom=zoom,oldOrbit=orbit
+ orbit=false
  yaw=0;zoom=1
  document.querySelector('nav')!.inert=true
  const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info')
@@ -226,11 +263,26 @@ async function measure(){
    const mean=ts.reduce((a,b)=>a+b,0)/ts.length
    return {calls,triangles,n:ts.length,ms:mean,fps:1000/mean,p95:ts[Math.ceil(ts.length*.95)-1],cpu50:cpu[Math.floor(cpu.length/2)]}
   })
-  return {gpu,stats}
+  const describe=({m}:ReturnType<typeof build>)=>{
+   const materials=new Set<T.Material>()
+   let calls=0,triangles=0
+   m.root.traverseVisible(o=>{
+    if(!(o instanceof T.Mesh))return
+    const list:T.Material[]=Array.isArray(o.material)?o.material:[o.material]
+    for(const mat of list)materials.add(mat)
+    calls+=Array.isArray(o.material)?o.geometry.groups.length:1
+    triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3
+   })
+   return {calls,triangles,materials:materials.size}
+  }
+  view.value='studio'
+  animate(0,0);animate(1,0)
+  return {gpu,stats,near:rigs.map(describe),combat:distant.map(describe)}
  }finally{
+  button('inspect').ariaPressed=inspect
   pose.value=prev;view.value=oldView
   renderer.setPixelRatio(Math.min(devicePixelRatio,2))
-  yaw=oldYaw;zoom=oldZoom;busy=false;document.querySelector('nav')!.inert=false;resize()
+  orbit=oldOrbit;yaw=oldYaw;zoom=oldZoom;busy=false;document.querySelector('nav')!.inert=false;resize()
  }
 }
 Object.assign(window,{measureVanguard:measure})

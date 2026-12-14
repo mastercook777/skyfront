@@ -4,7 +4,7 @@ import {Skin,white,pearl,blue,navy,azure,red,gold,ink,gunmetal,steel,ice} from '
 export type Rig=ReturnType<typeof createMech>
 
 // The lab owns this fresh rig. Replace only direct armor meshes, never a pivot or a nested assembly.
-function strip(node:T.Group,keep:(part:T.Mesh)=>boolean=()=>false){
+export function strip(node:T.Group,keep:(part:T.Mesh)=>boolean=()=>false){
  for(const part of [...node.children])if(part instanceof T.Mesh&&!keep(part))node.remove(part)
 }
 function helmet(m:Rig,near:boolean){
@@ -59,7 +59,7 @@ function shoulderPaint(cap:Skin,s:number){
  }
 }
 
-function trunk(m:Rig,near:boolean){
+export function trunk(m:Rig,near:boolean){
  strip(m.body,o=>o.position.z<-.45)
  strip(m.pelvis,o=>o.position.z<-.45)
  const t=new Skin(m.body,1,near),h=new Skin(m.pelvis,1,near)
@@ -109,7 +109,7 @@ function gauntlet(hand:T.Group,s:number){
  g.bake()
 }
 
-function arm(m:Rig,i:number,s:number,near:boolean){
+export function arm(m:Rig,i:number,s:number,near:boolean){
  const a=m.arms[i],e=m.elbows[i]
  strip(a);strip(e,o=>o.position.x===-.26)
  const cap=new Skin(a,s,near),sleeve=new Skin(e,s,near)

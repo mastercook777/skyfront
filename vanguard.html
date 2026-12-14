@@ -17,13 +17,13 @@ label+label{left:52%;border-color:#59d1ff}main:after{content:'';position:absolut
 output{color:#84daff;margin-left:auto}
 @media(max-width:900px){nav{margin:0;gap:4px}header,footer{padding:5px;gap:4px}select,button{padding:4px}footer span{display:none}}
 </style>
-<header><strong>VANGUARD</strong><small>__SKYFRONT_BUILD_VERSION__ / ASTRA 05</small>
+<header><strong>VANGUARD</strong><small>__SKYFRONT_BUILD_VERSION__ / ASTRA 06</small>
 <nav>
-<select id="view" aria-label="视角"><option value="studio">整机展示</option><option value="high">45° 俯视</option><option value="battle">战斗跟随</option><option value="bay">机库展示</option><option value="front">正面</option><option value="side">侧面</option><option value="back">背面</option><option value="right">右前</option><option value="rear">右后</option><option value="head">头胸特写</option></select>
-<select id="pose" aria-label="姿态"><option value="idle">待机</option><option value="run">奔跑</option><option value="aim">瞄准</option><option value="slash">近战</option><option value="fold">变形</option></select>
-<button id="stance" aria-pressed="true">新站姿</button><button id="play">环视</button><button id="clay">灰模</button><button id="reset">复位</button><button id="bench">测帧</button>
+<select id="view" aria-label="视角"><option value="studio">整机展示</option><option value="quarter">正面 45°</option><option value="high">45° 俯视</option><option value="battle">战斗跟随</option><option value="bay">机库展示</option><option value="front">正面</option><option value="side">侧面</option><option value="back">背面</option><option value="right">右前</option><option value="rear">右后</option><option value="pod">装备全貌</option><option value="grip">持握 · 正面</option><option value="gripSide">持握 · 侧面</option><option value="gripRear">持握 · 背面</option><option value="fist">握拳 · 正面</option><option value="fistSide">握拳 · 侧面</option><option value="fistRear">握拳 · 背面</option><option value="head">头部特写</option><option value="headFront">头部 · 正面</option><option value="headQuarter">头部 · 45°</option><option value="headSide">头部 · 侧面</option></select>
+<select id="pose" aria-label="姿态"><option value="idle">待机</option><option value="walk">行走</option><option value="run">奔跑</option><option value="aim">瞄准</option><option value="slash">近战</option><option value="fold">变形</option><option value="plane">战机对照</option></select>
+<button hidden id="inspect" aria-pressed="false">隐藏装备</button><button id="stance" aria-pressed="true">新站姿</button><button id="play">播放</button><button id="orbit">环视</button><button id="clay">灰模</button><button id="reset">复位</button><button id="bench">测帧</button>
 </nav></header>
-<main><i></i><i></i><label>A　现役</label><label>B　实验</label></main>
+<main><i></i><i></i><label>A　Astra 05</label><label>B　Astra 06</label></main>
 <footer><span>拖动旋转 · 滚轮或双指缩放</span><output></output></footer>
 <script type="module" src="/src/astra/lab.ts"></script>
 </html>
