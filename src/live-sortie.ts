@@ -1,5 +1,5 @@
 import {productionCommsProfile} from './comms-profile';
-import {bounded,decodeAssetImage,fetchOpeningAudio,releaseAssetImage} from './asset-network';
+import {bounded,decodeDepartureAssetImage,fetchOpeningAudio,releaseAssetImage} from './asset-network';
 import {revealScene} from './scene-transit';
 import {BattlePreviewAudio,warningDurationValid} from './battle-sortie-audio';
 import {BATTLE_GO,BATTLE_BEAT,battleShot,battleOptics} from './battle-sortie-timeline';
@@ -67,7 +67,7 @@ export class LiveSortie{
    const entries=Object.entries(assets).filter(([,image])=>image.hasAttribute('src'));
    const pending=new Set(entries.map(([name])=>name));const errors:string[]=[];
    const diagnostics=()=>{this.game.dataset.sortieAssetPending=[...pending].join(',');this.game.dataset.sortieAssetErrors=errors.join(';');};diagnostics();
-   this.preparePromise=bounded(Promise.all(entries.map(async([name,image])=>{try{await decodeAssetImage(image,true);}catch(error){errors.push(name+': '+(error instanceof Error?error.message:String(error)));throw error;}finally{pending.delete(name);diagnostics();}})),SORTIE_VISUAL_BUDGET).then(()=>{this.game.dataset.sortieWarmHits=String(entries.filter(([,i])=>i.dataset.assetSource==='warm-cache').length);return true;}).catch(error=>{this.game.dataset.sortieAssetFailure=error instanceof Error?error.message:String(error);this.preparePromise=null;this.assets=null;return false;});
+   this.preparePromise=bounded(Promise.all(entries.map(async([name,image])=>{try{await decodeDepartureAssetImage(image);}catch(error){errors.push(name+': '+(error instanceof Error?error.message:String(error)));throw error;}finally{pending.delete(name);diagnostics();}})),SORTIE_VISUAL_BUDGET).then(()=>{this.game.dataset.sortieWarmHits=String(entries.filter(([,i])=>i.dataset.assetSource==='warm-cache').length);return true;}).catch(error=>{this.game.dataset.sortieAssetFailure=error instanceof Error?error.message:String(error);this.preparePromise=null;this.assets=null;return false;});
   }
   if(!this.alarmPromise)this.alarmPromise=(async()=>{try{const b=await fetchOpeningAudio(base+'op/audio/sortie-alert-b-bs05.wav');const original=await bounded(this.audio.decode(b,warningDurationValid),12000);this.alarmBuffer=this.c06?c06Alarm(original,audioContext(),this.c07,this.c08):original;}catch{/* no substituted alarm */}})();
   if(!this.audioPromise)this.audioPromise=Promise.all([

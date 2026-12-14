@@ -148,7 +148,9 @@ export function prewarmBattle(progress:(done:number,total:number)=>void=()=>{}){
 }
 const releasedImages=new WeakSet<HTMLImageElement>();
 export function releaseAssetImage(image:HTMLImageElement){releasedImages.add(image);if(image.src.startsWith('blob:'))URL.revokeObjectURL(image.src);image.removeAttribute('src');}
-export async function decodeAssetImage(image:HTMLImageElement,preferLoadedPrimary=false):Promise<void>{
+export function decodeAssetImage(image:HTMLImageElement):Promise<void>{return decodeImage(image,false);}
+export function decodeDepartureAssetImage(image:HTMLImageElement):Promise<void>{return decodeImage(image,true);}
+async function decodeImage(image:HTMLImageElement,preferLoadedPrimary:boolean):Promise<void>{
  if(releasedImages.has(image))throw Error('Image disposed');
  const original=image.src;
  // A healthy already-loaded same-origin image needs neither another blob nor
