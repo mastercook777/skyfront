@@ -1,0 +1,43 @@
+name: Voice Lab review V2 browser checks
+on:
+  push:
+    branches: [voice-lab-review-v2]
+    paths: ['.github/workflows/voice-lab-review-v2.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/voice-lab-review.spec.ts --workers=1
+      - name: Verify recorded review and approved asset isolation
+        run: |
+          python - <<'PY'
+          import json,pathlib,hashlib,subprocess
+          lab=pathlib.Path('public/voice-lab')
+          c=json.loads((lab/'catalog.json').read_text())
+          seed=json.loads((lab/'reviews/p01-r8.json').read_text())
+          v=next(v for v in c['versions'] if v['id']=='P01-R8')
+          assert set(seed['decisions'])<={r['id'] for r in v['items']}
+          assert len(seed['decisions'])==11
+          assert sum(x['status']=='pass' for x in seed['decisions'].values())==6
+          assert sum(x['status']=='fail' for x in seed['decisions'].values())==5
+          m=json.loads((lab/'p01-r8/manifest.json').read_text())
+          for p,h in m['sha256'].items():assert hashlib.sha256((lab/p).read_bytes()).hexdigest()==h,p
+          print('PASS all R8 audio hashes unchanged, all review ids valid')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-lab-review-browser
+          path: test-results
+          if-no-files-found: ignore
