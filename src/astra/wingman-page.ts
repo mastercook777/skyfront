@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {createVanguardAircraft} from '../vanguard-production';
+import {flightStudy} from './flight-07';
+import type {AceStripeLayout} from '../wing-markings';
 import {poseAircraft} from '../vehicle';
 import {createR7Wingman} from './wingman';
 const scene=new T.Scene();
@@ -15,26 +17,35 @@ document.querySelector('#stage')!.append(renderer.domElement);
 const camera=new T.PerspectiveCamera(39,innerWidth/innerHeight,.1,180);
 const orbit=new OrbitControls(camera,renderer.domElement);
 orbit.enableDamping=true;orbit.enablePan=false;orbit.minDistance=6;orbit.maxDistance=52;
-const lead=createVanguardAircraft(false,true),left=createR7Wingman('02'),right=createR7Wingman('03');
-scene.add(lead,left,right);
-let mode='formation',burn=true;
+const originalLead=createVanguardAircraft(false,true),sweptLead=flightStudy(true,'swept'),left=createR7Wingman('02'),right=createR7Wingman('03');
+scene.add(originalLead,sweptLead,left,right);
+let mode='formation',burn=true,stripes:AceStripeLayout=new URL(location.href).searchParams.get('stripes')==='original'?'original':'swept';
 const status=document.querySelector<HTMLElement>('#status')!;
+function refreshStripes(){
+ const show=mode==='formation'||mode==='lead';
+ originalLead.visible=show&&stripes==='original';sweptLead.visible=show&&stripes==='swept';
+ document.body.dataset.stripes=stripes;
+ const b=document.querySelector<HTMLButtonElement>('#stripes')!;b.textContent=stripes==='swept'?'RED BARS · B':'RED BARS · A';b.setAttribute('aria-pressed',String(stripes==='swept'));
+ status.textContent=mode==='formation'?'VANGUARD / R7 02 / R7 03 · '+stripes.toUpperCase():mode==='lead'?'VANGUARD · '+stripes.toUpperCase():'R7 / '+mode+' · STANDARD ISSUE';
+}
 function view(next:string){
  mode=next;const formation=mode==='formation';
- lead.visible=formation;left.visible=formation||mode==='02';right.visible=formation||mode==='03';
- lead.position.set(0,.45,3.8);left.position.set(formation?-5.3:0,formation?-.35:0,formation?-1.5:0);
+ left.visible=formation||mode==='02';right.visible=formation||mode==='03';
+ for(const lead of [originalLead,sweptLead])lead.position.set(0,formation?.45:0,formation?3.8:0);left.position.set(formation?-5.3:0,formation?-.35:0,formation?-1.5:0);
  right.position.set(formation?5.3:0,formation?-.35:0,formation?-1.5:0);
  orbit.target.set(0,0,formation?.2:0);
  const d=formation?Math.max(24,25/camera.aspect):12;
  camera.position.set(d*.59,d*.58,d*.80);orbit.update();
- status.textContent=formation?'VANGUARD / R7 02 / R7 03': 'R7 / '+mode+' · STANDARD ISSUE';
+ refreshStripes();
  document.body.dataset.view=mode;
  document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
 }
 document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b=>b.onclick=()=>view(b.dataset.mode!));
 document.querySelector<HTMLButtonElement>('#burn')!.onclick=e=>{burn=!burn;(e.currentTarget as HTMLButtonElement).setAttribute('aria-pressed',String(burn));};
 document.querySelector<HTMLButtonElement>('#reset')!.onclick=()=>view(mode);
+document.querySelector<HTMLButtonElement>('#stripes')!.onclick=()=>{stripes=stripes==='original'?'swept':'original';refreshStripes();};
+document.querySelector<HTMLButtonElement>('#top')!.onclick=()=>{const d=mode==='formation'?Math.max(26,25/camera.aspect):13;camera.position.copy(orbit.target).add(new T.Vector3(0,d,.001));orbit.update();};
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);view(mode);});
 view('formation');
-renderer.setAnimationLoop(t=>{for(const plane of [lead,left,right])if(plane.visible){poseAircraft(plane,0,burn?19:0,t,burn);for(const plume of plane.userData.flightRig.plumes as T.Mesh[])plume.visible=burn;}orbit.update();renderer.render(scene,camera);});
+renderer.setAnimationLoop(t=>{for(const plane of [originalLead,sweptLead,left,right])if(plane.visible){poseAircraft(plane,0,burn?19:0,t,burn);for(const plume of plane.userData.flightRig.plumes as T.Mesh[])plume.visible=burn;}orbit.update();renderer.render(scene,camera);});
 document.body.dataset.ready='true';

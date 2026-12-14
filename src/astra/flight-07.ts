@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {createAircraft,type FlightRig} from '../vehicle'
-import {mainWingSections,wingMarkings,wingUV} from '../wing-markings'
+import {mainWingSections,aceWingMarkings,wingUV,type AceStripeLayout} from '../wing-markings'
 import {Skin,type Point,white,pearl,ink,navy,blue,red,gold,gunmetal,steel,ice} from './skin'
 import type {TransformationRig} from '../transformation'
 import {strip,type Rig} from './armor'
@@ -171,7 +171,7 @@ function airfoil(g:Skin,rows:Span[],paint:Paint,tip:number){
  g.join(rings,paint,tip,pearl)
  return rings
 }
-function surfaces(r:FlightRig,i:number,s:number,near:boolean){
+function surfaces(r:FlightRig,i:number,s:number,near:boolean,stripes:AceStripeLayout){
  const wing=r.wings[i],tail=r.tailplanes[i],fin=r.fins[i].getObjectByName('vertical-stabilizer') as T.Group
  strip(wing);strip(tail);strip(fin)
  const g=new Skin(wing,s,near)
@@ -195,7 +195,7 @@ function surfaces(r:FlightRig,i:number,s:number,near:boolean){
   return [0,1,2].map(d=>rings[i][j][d]*(1-Math.max(a,b))+rings[i+1][k][d]*Math.min(a,b)+
    (a>b?rings[i+1][j][d]:rings[i][k][d])*Math.abs(a-b)+(d===1?.006:0)) as Point
  }
- for(const mark of wingMarkings()){
+ for(const mark of aceWingMarkings(stripes)){
   if(mark.width<.04&&!near)continue
   for(let seg=1;seg<mark.points.length;seg++){
    const [x,y]=mark.points[seg-1],[u,v]=mark.points[seg]
@@ -235,7 +235,7 @@ function surfaces(r:FlightRig,i:number,s:number,near:boolean){
 
 // Only replace skins on an unshared, newly-created player rig. Keep all moving
 // assemblies, cargo space, named pivots and the common tail nozzles intact.
-export function flightStudy(near=true){
+export function flightStudy(near=true,stripes:AceStripeLayout='original'){
  const plane=createAircraft(),r=plane.userData.flightRig as FlightRig
  plane.userData.airframeStyle='astra-07'
  cockpit(r,near);spine(r,near)
@@ -244,7 +244,7 @@ export function flightStudy(near=true){
   r.missileRacks[i].add(grille())
   glowTrail(r.plumes[i],near)
   nacelle(r,i,s,near)
-  surfaces(r,i,s,near)
+  surfaces(r,i,s,near,stripes)
   const arm=r.foldedArms[i]
   strip(arm,o=>o.geometry.type==='CylinderGeometry')
   const folded=new Skin(arm,s,near)

@@ -6,6 +6,7 @@ import {TransformationRig} from '../transformation'
 import {poseStudy} from './balance'
 import {refine} from './refine'
 import {flightStudy,matchShoulders,packNose} from './flight-07'
+import {aceWingMarkings,wingUV} from '../wing-markings'
 
 const rig=(p:T.Group)=>p.userData.flightRig as FlightRig
 const pivots=(r:FlightRig)=>[r.nose,r.canopy,r.fuselage,...r.wings,...r.pods,...r.foldedArms,...r.missileRacks,
@@ -80,4 +81,32 @@ it('07 form pairing retains the current chest, hands and held weapon geometry',(
  for(let i=0;i<protectedMeshes.length;i++){const o=protectedMeshes[i];expect([o.parent,o.geometry,o.material]).toEqual(before[i]);}
  expect(bridge.stowedNose.scale.z).toBeCloseTo(.46*2.46/3.04);
  expect(plane.userData.airframeStyle).toBe('astra-07');
+});
+
+it('keeps the production aircraft unchanged and isolates the swept stripe candidate to the wings',()=>{
+ const a=flightStudy(true),b=flightStudy(true,'original'),c=flightStudy(true,'swept');
+ const data=(o:T.Group,excludeWings=false)=>{
+  const out:unknown[]=[];const wings=rig(o).wings;
+  o.traverse(n=>{
+   if(!(n instanceof T.Mesh))return;
+   if(excludeWings&&wings.some(w=>{let p:T.Object3D|null=n;while(p){if(p===w)return true;p=p.parent;}return false;}))return;
+   out.push([n.name,Array.from(n.geometry.attributes.position.array),n.geometry.attributes.color?Array.from(n.geometry.attributes.color.array):null]);
+  });return out;
+ };
+ expect(data(a)).toEqual(data(b));expect(data(a,true)).toEqual(data(c,true));expect(data(a)).not.toEqual(data(c));
+ expect(rig(a).wings.map(w=>w.position.toArray())).toEqual(rig(c).wings.map(w=>w.position.toArray()));
+});
+
+it('moves the two red bars outboard in parallel without increasing stripe area',()=>{
+ const a=aceWingMarkings(),b=aceWingMarkings('swept');
+ for(const i of [0,1,4])expect(a[i]).toEqual(b[i]);
+ const area=(m:typeof a[number])=>m.width*Math.hypot(m.points[1][0]-m.points[0][0],m.points[1][1]-m.points[0][1]);
+ for(const i of [2,3]){
+  expect(b[i].color).toBe(a[i].color);expect(b[i].width).toBe(a[i].width);
+  expect(b[i].points[0][0]).toBeGreaterThan(a[i].points[0][0]);
+  expect(area(b[i])).toBeLessThanOrEqual(area(a[i])*1.02);
+  for(const [x,z] of b[i].points){const [u,v]=wingUV(x,z);expect(u).toBeGreaterThan(0);expect(u).toBeLessThan(1);expect(v).toBeGreaterThan(.05);expect(v).toBeLessThan(.95);}
+ }
+ const slope=(m:typeof b[number])=>(m.points[1][1]-m.points[0][1])/(m.points[1][0]-m.points[0][0]);
+ expect(slope(b[2])).toBeCloseTo(slope(b[3]));
 });

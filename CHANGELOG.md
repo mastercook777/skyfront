@@ -1,3 +1,6 @@
+## v0.5.210 — Vanguard recognition-bar A/B
+- Wingman Lab only: B shifts the two red wing bars outboard, parallel to sweep and further apart; A preserves original. Instant toggle, solo Vanguard and top view. Production aircraft, escorts and OP/Title unchanged.
+
 ## v0.5.209 — Tactical AI 2.2 finishing strike
 - A nearby viable helicopter group commits to a damaged enemy HQ rather than chasing remote ground threats. Shared geometry-independent finish estimator evaluates firepower, attrition, local AA and HQ race; existing siege rules remain for normal combat. Local anti-air and urgent defense may interrupt. Both sides identical; no numerical combat/economy changes. Add finishing diagnostics and mirrored 344 HP HQ regressions.
 

@@ -20,3 +20,12 @@ export function wingUV(span:number,z:number):WingPoint{
  const [a,af,ar]=rows[i],[b,bf,br]=rows[i+1],t=(x-a)/(b-a),front=af+(bf-af)*t,rear=ar+(br-ar)*t;
  return [x/last[0],Math.max(0,Math.min(1,(front-z)/(front-rear)))];
 }
+
+export type AceStripeLayout='original'|'swept';
+// Lab-only candidate. Shared source coordinates keep both bars on the existing
+// wing surface; preserve signal hue, widths, and all non-signal markings.
+export function aceWingMarkings(layout:AceStripeLayout='original'):WingMark[]{
+ const marks=wingMarkings();
+ if(layout==='original')return marks;
+ return marks.map((mark,i)=>i===2?{...mark,points:[[1.39,-1.12],[1.83,-1.45]]}:i===3?{...mark,points:[[1.64,-.96],[2.08,-1.29]]}:mark);
+}
