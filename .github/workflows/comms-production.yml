@@ -2,9 +2,12 @@ name: Production R12 release verification
 on:
   push:
     branches: [production-comms-r12]
-    paths: ['.github/workflows/comms-production.yml','e2e/comms-live.spec.ts','src/**']
+    paths: ['.github/workflows/comms-production.yml']
 permissions:
   contents: read
+concurrency:
+  group: production-comms-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-24.04
