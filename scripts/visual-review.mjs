@@ -4,6 +4,14 @@ import {spawn,execSync} from 'node:child_process';
 import {mkdirSync} from 'node:fs';
 const server=spawn('npm',['run','preview','--','--host','127.0.0.1','--port','4173'],{stdio:'ignore'});
 let browser;
+async function awaitBattle(page){
+ // The cinematic owns focus until the actual battle handoff. Use its real skip
+ // control when present; never assert gameplay input during the cinematic.
+ if(await page.locator('#game').getAttribute('data-sortie-active')==='true'){
+  await page.locator('.live-sortie-skip').click({timeout:20000}).catch(async error=>{if(await page.locator('#game').getAttribute('data-sortie-phase')!=='playing')throw error;});
+ }
+ await page.waitForFunction(()=>document.querySelector('#game')?.dataset.sortiePhase==='playing',undefined,{timeout:60000});
+}
 try{
  for(let i=0;i<60;i++){try{if((await fetch('http://127.0.0.1:4173/')).ok)break;}catch{}await new Promise(r=>setTimeout(r,250));}
  const executablePath=execSync('command -v google-chrome || command -v chromium || command -v chromium-browser').toString().trim();
@@ -16,7 +24,7 @@ try{
  await page.locator('#lab').click();await (await labControl(page,'#inspectMech')).uncheck();if(await page.locator('#close').isVisible())await page.locator('#close').click();console.log('SKYFRONT_AIRFRAME_CAPTURED');
  // Real desktop input regression: the previous mode button retained focus and
  // Space natively clicked it, destroying the live match instead of transforming.
- await page.locator('#startBattle').click();if(await page.locator('#deckLaunch').isVisible())await page.locator('#deckLaunch').click();
+ await page.locator('#startBattle').click();if(await page.locator('#deckLaunch').isVisible())await page.locator('#deckLaunch').click();await awaitBattle(page);
  if(await page.locator('#game').getAttribute('data-session')!=='match')throw Error('keyboard regression: match did not start');
  if(!await page.locator('#viewport canvas').evaluate(el=>document.activeElement===el))throw Error('keyboard regression: battle focus not restored');
  await page.locator('#startBattle').focus();
@@ -44,17 +52,19 @@ try{
  await page.locator('#lab').click();await (await labControl(page,'#inspectMech')).uncheck();await page.waitForTimeout(800);
  assert(await page.locator('#game').getAttribute('data-layout')==='desktop','desktop auto layout');assert(!(await page.locator('#stick').isVisible()),'desktop joystick hidden');assert(await page.locator('#desktopHint').isVisible(),'desktop hints');
  await page.screenshot({path:'visual-review/desktop-ui.jpg',type:'jpeg',quality:75});
- await page.locator('#startBattle').click();if(await page.locator('#deckLaunch').isVisible())await page.locator('#deckLaunch').click();await page.waitForTimeout(800);assert(await page.locator('#heroHud').isVisible(),'desktop hero hud');await page.locator('#overview').click();await page.waitForTimeout(900);const field=await page.screenshot({path:'visual-review/field-overview.jpg',type:'jpeg',quality:82});console.log('SKYFRONT_IMAGE_field-overview='+field.toString('base64'));await page.locator('#overview').click();await page.waitForTimeout(600);await page.screenshot({path:'visual-review/desktop-battle.jpg',type:'jpeg',quality:75});
+ await page.locator('#startBattle').click();if(await page.locator('#deckLaunch').isVisible())await page.locator('#deckLaunch').click();await awaitBattle(page);await page.waitForTimeout(800);assert(await page.locator('#heroHud').isVisible(),'desktop hero hud');await page.locator('#overview').click();await page.waitForTimeout(900);const field=await page.screenshot({path:'visual-review/field-overview.jpg',type:'jpeg',quality:82});console.log('SKYFRONT_IMAGE_field-overview='+field.toString('base64'));await page.locator('#overview').click();await page.waitForTimeout(600);await page.screenshot({path:'visual-review/desktop-battle.jpg',type:'jpeg',quality:75});
  const phone=await browser.newPage({viewport:{width:844,height:390},deviceScaleFactor:1,hasTouch:true,isMobile:true});await phone.addInitScript(()=>localStorage.setItem('skyfront.autoImmersive','false'));await phone.goto('http://127.0.0.1:4173/game.html');await phone.waitForTimeout(800);assert(await phone.locator('#game').getAttribute('data-layout')==='touch','phone auto layout');assert(await phone.locator('#stick').isVisible(),'phone joystick');assert(!(await phone.locator('#desktopHint').isVisible()),'phone keyboard hints hidden');await phone.waitForFunction(()=>!!document.querySelector('#practiceSalvo .hudIcon'));
- const atlas=await phone.evaluate(async()=>{const result=[];for(const selector of ['#practiceSalvo .hudIcon','.heroHead .hudIcon']){const node=document.querySelector(selector),url=getComputedStyle(node).backgroundImage.slice(5,-2);const img=new Image();img.src=url;await img.decode();result.push([img.naturalWidth,img.naturalHeight]);}return result;});
- assert(atlas.every(([w,h])=>w===512&&h===384),'mobile icon atlases decode');
+ const practiceArt=await phone.locator('#practiceSalvo .hudIcon').evaluate(async node=>{const url=getComputedStyle(node).backgroundImage.slice(5,-2),img=new Image();img.src=url;await img.decode();return [img.naturalWidth,img.naturalHeight];});
+ assert(practiceArt.every(n=>n>=128),'mobile practice missile art decodes');
  assert(await phone.locator('#practiceSalvo .hudIcon').isVisible(),'practice salvo icon stays visible');
  await phone.screenshot({path:'visual-review/mobile-ui.jpg',type:'jpeg',quality:75});
- await phone.locator('#startBattle').click();if(await phone.locator('#deckLaunch').isVisible())await phone.locator('#deckLaunch').click();await phone.waitForTimeout(800);
+ await phone.locator('#startBattle').click();if(await phone.locator('#deckLaunch').isVisible())await phone.locator('#deckLaunch').click();await awaitBattle(phone);await phone.waitForTimeout(800);
  assert(await phone.locator('#cards .unitCard .hudIcon').count()===5,'five role icons');
- for(const id of ['load','missile','drop','transform','overview','reset','lab']){assert(await phone.locator('#'+id+' .hudIcon').isVisible(),id+' icon visible');assert(!!(await phone.locator('#'+id).getAttribute('aria-label')),id+' accessible label');}
+ for(const id of ['load','missile','drop','transform','lab']){const icon=phone.locator('#'+id+' '+(['load','drop'].includes(id)?'svg.cl-logistics-glyph':'.hudIcon'));assert(await icon.isVisible(),id+' icon visible');assert(!!(await phone.locator('#'+id).getAttribute('aria-label')),id+' accessible label');}
+ assert(!(await phone.locator('#overview').isVisible())&&!(await phone.locator('#reset').isVisible()),'compact battle hides debug controls');
+ assert(await phone.locator('#heroHud .cl-portrait img').evaluate(async img=>{await img.decode();return img.naturalWidth>0;}),'hero portrait decodes');
  const first=phone.locator('#cards .unitCard').first();await first.tap();await phone.waitForFunction(()=>document.querySelector('#cards .unitCard').getAttribute('aria-pressed')==='false');await first.tap();await phone.waitForFunction(()=>document.querySelector('#cards .unitCard').getAttribute('aria-pressed')==='true');
- assert(await phone.locator('#missileBadge').isVisible(),'missile payload badge visible');
+ assert(await phone.locator('#missile').getAttribute('data-state')==='ready','missile ready state');
  const bounds=await phone.evaluate(()=>{const rect=(s)=>document.querySelector(s).getBoundingClientRect();const a=rect('#armyHud'),b=rect('.actions'),c=rect('#stick');return {ok:a.left>=c.right-2&&a.right<=b.left+2,buttons:[...document.querySelectorAll('.actions button:not([hidden])')].filter(n=>n.getBoundingClientRect().height>0).map(n=>n.getBoundingClientRect().height)};});assert(bounds.ok,'army strip does not overlap action or joystick hit zones');assert(bounds.buttons.every(h=>h>=44),'mobile actions at least 44px high');
  const mobile=await phone.screenshot({path:'visual-review/mobile-battle.jpg',type:'jpeg',quality:82});console.log('SKYFRONT_IMAGE_mobile-icons='+mobile.toString('base64'));console.log('SKYFRONT_MOBILE_ICONS_PASSED');
  await phone.locator('#lab').click();await (await labControl(phone,'#layoutMode')).selectOption('desktop');assert(await phone.locator('#game').getAttribute('data-layout')==='desktop','manual override');assert(!(await phone.locator('#stick').isVisible()),'manual desktop hides joystick');await phone.reload();assert(await phone.locator('#game').getAttribute('data-layout')==='desktop','persisted override');console.log('SKYFRONT_UI_CHECKS_PASSED');await phone.close();

@@ -263,7 +263,8 @@ function enterMode(mode:SessionMode){
  if(mode==='match'){Object.assign(config,defaults);renderSettings();}
  setPanel(false);reset();refreshUpdateUI();
 }
-function drop(){const infantry=airliftPractice()&&army.cargo.some(c=>c.id==='infantry');if(!simBuilding&&(session==='match'||airliftPractice())&&match.outcome==='playing'&&combat.hp>0&&army.drop(pilot.x,pilot.z,!ground&&form<.05,config.altitude,hero.has('shield'))){battleAudio.play('deploy',pilot);if(infantry&&inDropZone(pilot)){courseEvent('arrive');courseEvent('drop');}}}
+function courseDropAllowed(){return !airliftPractice()||courseGoals.complete||inDropZone(pilot);}
+function drop(){if(!courseDropAllowed())return;const infantry=airliftPractice()&&army.cargo.some(c=>c.id==='infantry');if(!simBuilding&&(session==='match'||airliftPractice())&&match.outcome==='playing'&&combat.hp>0&&army.drop(pilot.x,pilot.z,!ground&&form<.05,config.altitude,hero.has('shield'))){battleAudio.play('deploy',pilot);if(infantry&&inDropZone(pilot)){courseEvent('arrive');courseEvent('drop');}}}
 const loadButton=el<HTMLButtonElement>('load');
 loadButton.addEventListener('pointerdown',e=>{if(e.button!==0||pickupPointer!==null)return;e.preventDefault();if(beginPickup('button')){pickupPointer=e.pointerId;loadButton.setPointerCapture(e.pointerId);}});
 function endLoad(e:PointerEvent){if(e.pointerId===pickupPointer)stopPickup('button');}
@@ -597,7 +598,7 @@ function frame(now:number){
  cardButtons.forEach((b,i)=>{const c=activeDeck[i],on=army.auto.has(c.id),n=army.pending(c),stock=army.stock(c),field=army.fieldCount(c);b.dataset.queued=n?String(n):'';b.dataset.stock=String(stock);b.setAttribute('aria-pressed',String(on));b.querySelector('.cl-on')!.textContent=on?'ON':'OFF';b.querySelector('.unitCount')!.textContent=String(field);b.querySelector('.unitStock')!.textContent=stock?'◈ '+stock:'';b.querySelector('.unitStock')!.classList.toggle('empty',stock===0);b.title=c.name+' · '+c.cost+' credits · '+field+' field / '+stock+' stock / '+n+' building · Click to toggle';});
  }
  loadButton.setAttribute('aria-pressed',String(pickupHeld));loadButton.disabled=ground||form>=.05||combat.hp<=0||army.cargo.length>=army.capacity;
- const dropButton=el<HTMLButtonElement>('drop');dropButton.disabled=!army.canDrop(pilot.x,pilot.z,!ground&&form<.05)||combat.hp<=0;
+ const dropButton=el<HTMLButtonElement>('drop');dropButton.disabled=!courseDropAllowed()||!army.canDrop(pilot.x,pilot.z,!ground&&form<.05)||combat.hp<=0;
  const cargo=cargoHUD(army.cargo.length,army.capacity,pickupHeld,loadButton.disabled,dropButton.disabled);setActionState('load',cargo.load.state,0,cargo.load.text);setActionState('drop',cargo.drop.state,0,cargo.drop.text);
  const shift=shiftHUD(ground,form,combat.hp>0,walkable(pilot.x,pilot.z));setActionState('transform',shift.state,shift.progress,shift.text);
  el('objectiveTitle').textContent=combat.hp<=0?'Mech disabled':army.cargo.length?'Cargo aboard':ground?'Ground engagement':'Capture the frontline';

@@ -43,7 +43,7 @@ let darkSource:HTMLImageElement|null=null,darkPlate:HTMLCanvasElement|null=null;
 function darkCabin(img:HTMLImageElement){
  if(darkSource===img&&darkPlate)return darkPlate;
  const plate=document.createElement('canvas');plate.width=img.naturalWidth;plate.height=img.naturalHeight;
- const c=plate.getContext('2d')!;c.drawImage(img,0,0);const pixels=c.getImageData(0,0,plate.width,plate.height),d=pixels.data;
+ const c=plate.getContext('2d',{willReadFrequently:true})!;c.drawImage(img,0,0);const pixels=c.getImageData(0,0,plate.width,plate.height),d=pixels.data;
  const left=Math.floor(310*plate.width/W),right=Math.ceil(690*plate.width/W),top=Math.floor(210*plate.height/H),bottom=Math.ceil(350*plate.height/H);
  for(let y=top;y<bottom;y++)for(let x=left;x<right;x++){
   const i=(y*plate.width+x)*4,l=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
@@ -90,7 +90,7 @@ let heldSource:HTMLImageElement|null=null,heldShip:HTMLCanvasElement|null=null;
 function shipHoldout(img:HTMLImageElement){
  if(heldSource===img&&heldShip)return heldShip;
  const out=document.createElement('canvas');out.width=img.naturalWidth;out.height=img.naturalHeight;
- const c=out.getContext('2d')!;c.drawImage(img,0,0);c.globalCompositeOperation='destination-in';
+ const c=out.getContext('2d',{willReadFrequently:true})!;c.drawImage(img,0,0);c.globalCompositeOperation='destination-in';
  c.setTransform(out.width/W,0,0,out.height/H,0,0);c.filter='blur(3px)';path(c,hull);c.fillStyle='#fff';c.fill();c.filter='none';
  heldSource=img;heldShip=out;return out;
 }
@@ -113,7 +113,7 @@ export function organicMistMotion(progress:number,foreground:boolean){
 }
 function mistField(foreground:boolean){
  const existing=mistFields.get(foreground);if(existing)return existing;
- const tex=document.createElement('canvas');tex.width=800;tex.height=260;const c=tex.getContext('2d')!,d=c.createImageData(tex.width,tex.height);
+ const tex=document.createElement('canvas');tex.width=800;tex.height=260;const c=tex.getContext('2d',{willReadFrequently:true})!,d=c.createImageData(tex.width,tex.height);
  const seed=foreground?43:109,fract=(x:number)=>x-Math.floor(x);
  const rand=(x:number,y:number)=>fract(Math.sin(x*127.1+y*311.7+seed*73.13)*43758.5453);
  const noise=(x:number,y:number)=>{const ix=Math.floor(x),iy=Math.floor(y),u=ease(x-ix),v=ease(y-iy);return (rand(ix,iy)*(1-u)+rand(ix+1,iy)*u)*(1-v)+(rand(ix,iy+1)*(1-u)+rand(ix+1,iy+1)*u)*v;};
@@ -157,7 +157,7 @@ function engine(c:CanvasRenderingContext2D,n:Nozzle,p:number,i:number){
 }
 // Cached soft, irregular dust texture: overlapping lobes rather than circles.
 let dust:HTMLCanvasElement|null=null;
-function dustTexture(){if(dust)return dust;dust=document.createElement('canvas');dust.width=96;dust.height=64;const c=dust.getContext('2d')!;
+function dustTexture(){if(dust)return dust;dust=document.createElement('canvas');dust.width=96;dust.height=64;const c=dust.getContext('2d',{willReadFrequently:true})!;
  for(let i=0;i<14;i++){const x=19+(i*31%58),y=19+(i*17%26),r=12+(i*7%13);glow(c,x,y,r,'rgba(224,231,237,.42)');}return dust;}
 export function gateShake(p:number){
  const v=bowEffects(p).vibration;
