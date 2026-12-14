@@ -33,3 +33,25 @@ test('unreachable draft store leaves existing local batch available',async({page
  await expect(page.locator('#draftStatus')).toContainText('历史批次仍可用');
  await expect(page.locator('#counts')).toHaveText('14 通过 · 0 不通过 · 3 待审');
 });
+
+test('draft sync is on page load or explicit refresh only',async({page})=>{
+ let requests=0;
+ await page.route('https://raw.githubusercontent.com/mastercook777/skyfront/voice-lab-assets/**',async route=>{
+  requests++;
+  return route.fulfill({headers:{'access-control-allow-origin':'*'},json:{schema:'skyfront.voice-draft-store.v1',versions:[]}});
+ });
+ await page.clock.install();
+ await page.goto('/voice-lab/?version=P01-R9&drafts=1');
+ await expect(page.locator('#draftStatus')).toContainText('已同步');
+ expect(requests).toBe(1);
+ await page.clock.fastForward(3*60*1000);
+ await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+ await page.clock.fastForward(5000);
+ expect(requests).toBe(1);
+ await page.locator('#refreshDrafts').click();
+ await expect(page.locator('#draftStatus')).toContainText('已同步');
+ expect(requests).toBe(2);
+ await page.reload();
+ await expect(page.locator('#draftStatus')).toContainText('已同步');
+ expect(requests).toBe(3);
+});
