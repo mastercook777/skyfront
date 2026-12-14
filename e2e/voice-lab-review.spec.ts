@@ -33,4 +33,6 @@ test('audio mode switches source on active clip and approval is independent',asy
  await expect(clip).toHaveAttribute('data-status','pass');
 });
 
-test('R9 inherits only ten unchanged accepted assets and leaves five reworks pending',async({page})=>{await page.goto('/voice-lab/?version=P01-R9');await expect(page.locator('#counts')).toHaveText('10 通过 · 0 不通过 · 5 待审');await page.locator('#next').click();await expect(page.locator('[data-item]')).toHaveCount(5);await expect(page.locator('[data-item="pilot.shotdown.alt"]')).toContainText("Damn! They got me!");await expect(page.locator('[data-item="pilot.takedown.c"]')).toHaveAttribute('data-status','pending');});
+test('R9 retains its completed producer review',async({page})=>{await page.goto('/voice-lab/?version=P01-R9');await expect(page.locator('#counts')).toHaveText('14 通过 · 1 不通过 · 0 待审');await expect(page.locator('#next')).toBeDisabled();await expect(page.locator('[data-item="pilot.shotdown.alt"]')).toContainText("Damn! They got me!");await expect(page.locator('[data-item="pilot.takedown.c"]')).toHaveAttribute('data-status','fail');});
+
+test('R11 locks fourteen prior approvals and offers exactly three fresh C takes',async({page})=>{await page.goto('/voice-lab/?version=P01-R11');await expect(page.locator('#counts')).toHaveText('14 通过 · 0 不通过 · 3 待审');await page.locator('#next').click();await expect(page.locator('[data-item]')).toHaveCount(3);for(const id of ['c1','c2','c3'])await expect(page.locator('[data-item="pilot.takedown.'+id+'"]')).toContainText("Now that's a fight!");});

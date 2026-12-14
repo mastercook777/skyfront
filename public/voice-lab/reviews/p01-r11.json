@@ -1,0 +1,63 @@
+{
+  "schema": "skyfront.voice-review.v2",
+  "batch": "P01-R11",
+  "source": "R9 complete review; accepted files inherited unchanged",
+  "decisions": {
+    "op.capture.alt": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "op.capture.original": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "op.hero.critical.alt": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "op.hero.critical.original": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "op.hq.attack.alt": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "op.hq.attack.original": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "op.hq.critical.alt": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "op.hq.critical.original": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "op.post.lost.alt": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "op.post.lost.original": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "pilot.shotdown.alt": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "pilot.shotdown.b": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "pilot.takedown.a": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "pilot.takedown.b": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    }
+  }
+}
