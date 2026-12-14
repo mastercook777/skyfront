@@ -1,0 +1,42 @@
+{
+  "schema": "skyfront.voice-approval.v1",
+  "batch": "P01-R10",
+  "status": "provisional_reference_only",
+  "source": "Producer R10 review and follow-up, 2026-12-14",
+  "summary": {
+    "pass": 1,
+    "fail": 2,
+    "pending": 0
+  },
+  "decisions": {
+    "op.launch-a": {
+      "status": "fail",
+      "issues": [
+        "情绪不符"
+      ]
+    },
+    "op.launch-b": {
+      "status": "fail",
+      "issues": [
+        "重音/节奏"
+      ]
+    },
+    "op.launch-c": {
+      "status": "pass",
+      "note": "演绎方向通过，作为后续参考；出击播报尚未最终定稿，需调整 Vanguard 与后续许可之间的停顿。"
+    }
+  },
+  "reference": {
+    "id": "op.launch-c",
+    "text": "Vanguard, cleared for launch.",
+    "files": {
+      "clean": "p01-r10/op.launch-c-clean.mp3",
+      "radio": "p01-r10/op.launch-c-radio.mp3"
+    },
+    "sha256": {
+      "clean": "ca8307ad4c64cb91f2d6727606eefc0b9ef06ee50a7eb989c876a687ad306b28",
+      "radio": "48f525f090b7c7099ebafd1353c6246e0e8403cdeff6cc1d571ef6c7f57ff143"
+    }
+  },
+  "runtime": "Not approved for runtime promotion; wording and pause revision pending."
+}
