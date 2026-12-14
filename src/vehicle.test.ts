@@ -84,3 +84,14 @@ it('R4 actually reuses Astra vertex-color batches, preserves R1 anchors and econ
  expect(meshes).toBeLessThan(100);expect(tris).toBeLessThan(15000);
  expect(rb.inspectionRadius).toBeGreaterThan(3);expect(rb.inspectionRadius).toBeLessThan(ra.inspectionRadius*1.12);
 });
+
+it('R4 wing recognition stripes face the dorsal camera on both mirrored wings',()=>{
+ const plane=refitFlightR4(createAircraft(false,'astra')),r=plane.userData.flightRig as FlightRig;
+ poseAircraft(plane,0,0,0);plane.updateMatrixWorld(true);
+ for(let i=0;i<2;i++){
+  const s=i===0?-1:1,point=r.wings[i].localToWorld(new T.Vector3(s*(1.23+.46*.43),4,-1.15-.29*.43));
+  const ray=new T.Raycaster(point,new T.Vector3(0,-1,0));const hit=ray.intersectObject(r.wings[i],true)[0];
+  expect(hit).toBeDefined();const mesh=hit.object as T.Mesh,colors=mesh.geometry.attributes.color;expect(colors).toBeDefined();
+  const c=new T.Color().fromBufferAttribute(colors,hit.face!.a),red=new T.Color(0xc9323d);expect(c.r).toBeCloseTo(red.r,3);expect(c.g).toBeCloseTo(red.g,3);expect(c.b).toBeCloseTo(red.b,3);
+ }
+});

@@ -1,3 +1,6 @@
+## v0.5.199 — R4 dorsal stripe winding
+- Correct mirrored wing recognition-mark normals and retain wingtip navigation lights. Add a two-sided dorsal ray test before review.
+
 ## v0.5.198 — Vanguard flight R4 / Astra Skin study
 - Actual Astra Skin-based refit of the R1 flight scaffold, with layered axial hull, nose, calf nacelles, recessed magazines and mirrored shared-station wing armor. Vertex color batches and local-up shading; retained R1 fins, tailplanes, canopy and weapon/transform pivots. Isolated `game-astra.html?airframe=r4` or `&gray=1`; no promotion.
 

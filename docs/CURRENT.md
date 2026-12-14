@@ -1,4 +1,4 @@
-# Current handoff — v0.5.198
+# Current handoff — v0.5.199
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Astra 06.1 — isolated playable review

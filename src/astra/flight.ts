@@ -63,13 +63,14 @@ function wingMarks(g:Skin,loops:Point[][]){
    const n=Math.max(1,Math.ceil(len/.08)),nx=-dz/len*width/2,nz=dx/len*width/2;
    for(let j=0;j<n;j++){const q=j/n,r=(j+1)/n;
     const a=sample(x+dx*q+nx,z+dz*q+nz),b=sample(x+dx*q-nx,z+dz*q-nz),c=sample(x+dx*r+nx,z+dz*r+nz),d=sample(x+dx*r-nx,z+dz*r-nz);
-    if(a&&b&&c&&d){g.tri(a,b,c,color);g.tri(c,b,d,color);}
+    if(a&&b&&c&&d){g.tri(a,c,b,color);g.tri(c,d,b,color);}
    }
   }
  }
 }
 function wing(parent:T.Group,s:number){
- clear(parent);
+ // Keep the existing wingtip navigation light, including its original material.
+ clear(parent,parent.children.filter(o=>o instanceof T.Mesh&&o.material instanceof T.MeshBasicMaterial));
  const g=new Skin(parent,s,true);
  const rows=mainWingSections.map(([x,f,r,y,h],i)=>[x,f,r,y+(i===0?.04:0),h*(i===0?1.35:i===1?1.20:1)] as WingRow);
  rows.push([2.39,-1.04,-1.82,-.048,.032]);
