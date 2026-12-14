@@ -58,3 +58,6 @@ Producer rejects v0.2.4 F/G as sweep-like, pre-optimization sound preferable. v0
 Producer supplies VF-1 transformation reference and authorizes H/I auditions (v0.2.6): short mechanical excitation, dominant low chassis resonance, downward relaxation and natural decay. Original independent synthesis, no source recording. Restored original remains default; require subjective approval before promotion. No visual changes.
 
 Producer accepts v0.2.9 Enhanced (same v0.2.0 mechanical recordings, refined EQ/mix); default from v0.3.0. End isolated chassis/audio pass; revisit only for wider quality convergence or regressions.
+
+## Astra 06.1 playable review — 2026-12-14
+Candidate imported from experiment/vanguard-astra-r2 at cac48b28; producer authorizes isolated Battle Lab testing, not model promotion. Use `game-astra.html` or `game-astra.html?model=legacy`; model switch in LAB resets the scene. Candidate uses combat-detail geometry and poseStudy (not studio Ka idle). Standard routes remain on the accepted production rig; aircraft, rival, timings and simulation untouched. Compare movement, equipment, transforms, muzzle positions and sustained mobile frame time before any formal replacement. Source-study test results are not new integration results.

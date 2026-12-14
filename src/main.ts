@@ -52,7 +52,8 @@ import {liveFront,updateLiveHQ,liveUnitCard,liveHero,liveEconomy,livePost,liveSt
 declare const __SKYFRONT_VERSION__:string;
 import {transitionTo} from './scene-transit';
 import {SceneScope} from './scene-scope';
-export function mountBattle(scope:SceneScope,route=new URL(location.href)){
+export type BattleMechVisual={create:typeof createMech;pose:typeof poseMech};
+export function mountBattle(scope:SceneScope,route=new URL(location.href),mechVisual?:BattleMechVisual){
 const simRequested=route.searchParams.get('sim')==='1';let simCourse=parseCourse(route.searchParams.get('course')),flightGate=0,courseGoals=new CourseObjectives(simCourse);
 const airliftPractice=()=>simRequested&&session==='playground'&&simCourse==='airlift';
 const commsEnabled=!simRequested&&(productionCommsProfile().enabled||route.searchParams.get('comms')==='1'&&new URL(location.href).searchParams.get('comms')!=='0');
@@ -87,7 +88,7 @@ const battleBoundary=new BattleBoundary(scene);configureSurfaceSampling(scene,re
 const simulator=simRequested?new SimulatorArena(scene):null;if(simulator){renderer.localClippingEnabled=true;scope.own(()=>simulator.dispose());}
 let simBuilding=false,simBuildTime=0,simBuildLast=0,simBuildPhase='',simBuildStarted=false;
 const plane=aircraft();scene.add(plane);
-const mech=createMech();scene.add(mech.root);mech.root.visible=false;
+const mech=(mechVisual?.create??createMech)();scene.add(mech.root);mech.root.visible=false;
 const transformation=new TransformationRig(plane,mech,scene);
 // Touchstart/pointerdown alone do not reliably grant WebKit activation.
 const unlockSound=(event:Event)=>{if(event.isTrusted)void battleAudio.unlock();};
@@ -543,7 +544,7 @@ function frame(now:number){
  }
  const aimPoint=combat.heroAim??(target?target.root.position.clone().add(new T.Vector3(0,1,0)):null);
  const aim=combat.melee.active?combat.melee.angle-pilot.heading:aimPoint?Math.atan2(aimPoint.x-pilot.x,aimPoint.z-pilot.z)-pilot.heading:null;
- poseMech(mech,walk,groundVisualSpeed,eased,aim,combat.melee.progress,config.mechSpeed,combat.cd,hero.has('twin'),dt,combat.equipment,combat.heroShots[0]?.weapon??null);
+ (mechVisual?.pose??poseMech)(mech,walk,groundVisualSpeed,eased,aim,combat.melee.progress,config.mechSpeed,combat.cd,hero.has('twin'),dt,combat.equipment,combat.heroShots[0]?.weapon??null);
  if(moving&&ground&&prevForm>.98&&form>.98){const stride=strideRatio(groundVisualSpeed,config.mechSpeed);for(const foot of footContacts(oldWalk,walk,moved,stride))combat.fx.footfall(mech.feet[foot].getWorldPosition(new T.Vector3()),pilot.heading,stride);}
  if(!simulator?.root.visible&&moving&&!ground&&form<.1&&altitude<5.8&&speed>3)vegetation.disturb(pilot.x-Math.sin(pilot.heading)*2,pilot.z-Math.cos(pilot.heading)*2,3.2,.23* Math.min(1,speed/12));
  if(!simulator?.root.visible)vegetation.update(dt);
