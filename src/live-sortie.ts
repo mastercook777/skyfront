@@ -86,6 +86,7 @@ export class LiveSortie{
    if(!ok){this.game.dataset.sortieFallback='visual-assets';this.skipRequested=true;return;}
    try{const a=this.assets!;this.animatic??=new SortieAnimatic(this.air,a.sky,this.plate,this.veil,this.back,a.consoleArt,a.releaseReady,a.releasePressed,true,true);prepareLaunch(matchMedia('(pointer:coarse)').matches);this.animatic.render('formation',.35,16.96385);
     if(this.c06){renderLayeredLaunch(this.standbyFrame.getContext('2d')!,a.plane,a.sky,a.tunnel,0,0,matchMedia('(pointer:coarse)').matches,true,this.c07,this.c08,undefined,this.diagonal);this.standbyPrepared=true;if(this.c07)renderGuide(this.guideEnd.getContext('2d')!,a.guide,1,false,1);renderThrottle(this.throttleCut.getContext('2d')!,a.guide,a.cockpit,a.consoleArt,a.grip,0,false);}
+    this.renderEarly(0);
    }
    catch{this.game.dataset.sortieFallback='visual-render';this.skipRequested=true;return;}
    this.audio.setAlarm(this.alarmBuffer);this.audio.use(this.trackBuffer);this.trackReady=!!this.trackBuffer;
@@ -93,7 +94,7 @@ export class LiveSortie{
    // Prepare actual first visual before starting the hardware clock. World
    // shader compilation may still be pending; never consume the first lines
    // of dialogue while the first covered battlefield render is blocked.
-   this.renderEarly(0);this.startClock=clock;this.prepared=true;this.startWhenReady();
+   this.startClock=clock;this.prepared=true;this.startWhenReady();
 
   });
  }
