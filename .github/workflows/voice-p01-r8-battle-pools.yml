@@ -1,0 +1,83 @@
+name: P01-R8 preserve launch auditions and release battle pools
+on:
+  push:
+    branches: [voice-p01-r8-battle-pools]
+    paths: ['.github/workflows/voice-p01-r8-battle-pools.yml']
+permissions:
+  contents: write
+jobs:
+  migrate-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import validated battle experiment without overwriting launch R7
+        run: |
+          git fetch --no-tags origin 56562c8686fdf98c6c630ebcfa8848c5e03b4317
+          python - <<'PY'
+          import json, pathlib, subprocess, hashlib, shutil
+          lab=pathlib.Path('public/voice-lab')
+          source='56562c8686fdf98c6c630ebcfa8848c5e03b4317'
+          def show(p): return subprocess.check_output(['git','show',source+':'+str(p)])
+          def load(p): return json.loads(p.read_text())
+          def save(p,d): p.write_text(json.dumps(d,ensure_ascii=False,indent=2))
+          def rename(s): return s.replace('p01-r7','p01-r8').replace('P01-R7','P01-R8')
+          old=load(lab/'catalog.json')
+          assert old['latest']=='P01-R7'
+          launch=next(v for v in old['versions'] if v['id']=='P01-R7')
+          assert len(launch['items'])==3 and all(r['id'].startswith('op.launch-') for r in launch['items'])
+          launch_files={p:hashlib.sha256(p.read_bytes()).hexdigest() for p in (lab/'p01-r7').rglob('*') if p.is_file()}
+          battle=json.loads(show(lab/'catalog.json'))
+          v=next(v for v in battle['versions'] if v['id']=='P01-R7')
+          assert len(v['items'])==15
+          dest=lab/'p01-r8';dest.mkdir(exist_ok=False)
+          paths=subprocess.check_output(['git','ls-tree','-r','--name-only',source,str(lab/'p01-r7')],text=True).splitlines()
+          for p in paths:
+              target=dest/pathlib.Path(p).name
+              content=show(p)
+              target.write_bytes(rename(content.decode()).encode() if target.suffix in ('.json','.html','.txt') else content)
+          m=load(dest/'manifest.json')
+          rows=load(dest/'report.json')
+          assert len(rows)==23 and len(m['sha256'])==46
+          for rel,h in m['sha256'].items():assert hashlib.sha256((lab/rel).read_bytes()).hexdigest()==h,rel
+          assert all(hashlib.sha256(p.read_bytes()).hexdigest()==h for p,h in launch_files.items())
+          old['versions'].append(json.loads(rename(json.dumps(v,ensure_ascii=False))))
+          old['latest']='P01-R8'
+          save(lab/'catalog.json',old)
+          assert next(x for x in load(lab/'catalog.json')['versions'] if x['id']=='P01-R7')==launch
+          for name in ['src/battle-voice-pool.ts','src/battle-voice-pool.test.ts','src/live-comms.ts','e2e/comms-live.spec.ts','public/voice-lab/index.html']:
+              p=pathlib.Path(name)
+              content=rename(show(p).decode()).replace("==='r7'","==='r8'").replace('voicePool=r7','voicePool=r8').replace("'R7'","'R8'").replace('R7 battle','R8 battle').replace('R7 is','R8 is')
+              p.write_text(content)
+          p=pathlib.Path('tools/voice-lab/generate-p01-revision8.py')
+          p.write_text(rename(show('tools/voice-lab/generate-p01-revision7.py').decode()))
+          p=pathlib.Path('package.json');j=load(p)
+          if 'src/battle-voice-pool.test.ts' not in j['scripts']['test']:j['scripts']['test']+=' src/battle-voice-pool.test.ts'
+          save(p,j)
+          assert "p01-r8" in pathlib.Path('src/live-comms.ts').read_text()
+          print('PASS existing launch R7 byte-identical, battle R8 has all 46 matching asset hashes; no new synthesis')
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/comms-live.spec.ts --project=mobile --workers=1
+      - name: Commit verified coexistence
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/voice-lab/p01-r8 public/voice-lab/catalog.json public/voice-lab/index.html src/live-comms.ts src/battle-voice-pool.ts src/battle-voice-pool.test.ts e2e/comms-live.spec.ts package.json tools/voice-lab/generate-p01-revision8.py
+          git commit -m 'P01-R8: release validated battle voice pools, preserve launch R7'
+          git push origin HEAD:voice-p01-r8-battle-pools
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p01-r8-battle-pools
+          path: |
+            public/voice-lab/p01-r8
+            public/voice-lab/catalog.json
+            test-results
+          if-no-files-found: ignore
