@@ -20,7 +20,7 @@ On iPhone, Safari → Page Menu → Hide Toolbar (if available) is recommended f
 ## Development
 Stack: Three.js, TypeScript, Vite, HTML/CSS, Vitest and Playwright. Target desktop and landscape touch browsers first.
 
-New development sessions: read [AGENTS.md](AGENTS.md), [CURRENT.md](docs/CURRENT.md), and relevant topic from [INDEX.md](docs/INDEX.md); do not load all history. See [prototype brief](docs/PROTOTYPE.md) for stable design.
+New development sessions: read only [AGENTS.md](AGENTS.md) and [CURRENT.md](docs/CURRENT.md); use [INDEX.md](docs/INDEX.md) only as needed to find the affected module. Do not load all history. See [prototype brief](docs/PROTOTYPE.md) for stable design.
 
 ### Run locally
 ```sh
