@@ -1,0 +1,4 @@
+{
+  "batch": "P01-R12",
+  "generator": "tools/voice-lab/generate-p01-revision12.py"
+}
