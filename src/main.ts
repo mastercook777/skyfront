@@ -1,3 +1,4 @@
+import {productionCommsProfile} from './comms-profile';
 import {BattleReport,reportMarkup} from './battle-report';
 import {enterImmersive,immersiveMessage,landscapeSurface,logicalDelta,stickVector,type ImmersiveHost} from './immersive';
 import * as T from 'three';
@@ -54,7 +55,7 @@ import {SceneScope} from './scene-scope';
 export function mountBattle(scope:SceneScope,route=new URL(location.href)){
 const simRequested=route.searchParams.get('sim')==='1';let simCourse=parseCourse(route.searchParams.get('course')),flightGate=0,courseGoals=new CourseObjectives(simCourse);
 const airliftPractice=()=>simRequested&&session==='playground'&&simCourse==='airlift';
-const commsEnabled=new URL(location.href).searchParams.get('comms')==='1'||route.searchParams.get('comms')==='1';
+const commsEnabled=!simRequested&&(productionCommsProfile().enabled||route.searchParams.get('comms')==='1'&&new URL(location.href).searchParams.get('comms')!=='0');
 let comms:import('./live-comms').LiveComms|null=null,commsDucking=false;
 
 const storedSetup=readBattleSetup();let activeDeck:readonly Card[]=storedSetup.cards;let enemyDeck:readonly Card[]=heavyDeck;let opponentMode=storedSetup.opponent;
@@ -648,7 +649,7 @@ el('updateNow').onclick=restartForUpdate;el('resultUpdate').onclick=restartForUp
 el('updateLater').onclick=()=>{dismissedVersion=pendingVersion;refreshUpdateUI();focusBattlefield();};
 scope.events(document).addEventListener('visibilitychange',()=>{if(!document.hidden){refreshUpdateUI();void checkUpdates();}});
 scope.events(window).addEventListener('pageshow',event=>{if(event.persisted){refreshUpdateUI();void checkUpdates();}});
-const liveSortie=new LiveSortie(game);
+const liveSortie=new LiveSortie(game,commsEnabled);
 if(commsEnabled){game.dataset.commsExperiment='loading';void import('./live-comms').then(m=>{if(!scope.active)return;comms=new m.LiveComms(game,liveSortie.root,el('matchEnd').querySelector<HTMLElement>('.resultCard')!,scope,active=>{if(commsDucking===active)return;commsDucking=active;liveSortie.setMix(el<HTMLInputElement>('soundEnabled').checked,Number(el<HTMLInputElement>('soundVolume').value)/100,active?.55:1);});syncSortieMix();}).catch(e=>{game.dataset.commsExperiment='unavailable';console.warn('Comms experiment',e);});}
 scope.onDeparture(()=>{liveSortie.fadeDeparture();battleAudio.leaveScene();});scope.own(()=>{liveSortie.dispose();battleAudio.leaveScene();});battleAudio.enterScene();el<HTMLInputElement>('soundEnabled').checked=battleAudio.settings.enabled;el<HTMLInputElement>('soundVolume').value=String(Math.round(battleAudio.settings.volume*100));
 for(const event of ['touchend','pointerup','click','keydown'])scope.events(window).addEventListener(event,e=>{if(e.isTrusted)liveSortie.resumeOnGesture();},{capture:true,passive:true});
