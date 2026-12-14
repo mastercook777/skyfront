@@ -7,7 +7,7 @@ const mirrorRef=import.meta.env.VITE_SKYFRONT_MIRROR_REF as string|undefined;
 const mirrorEnabled=import.meta.env.VITE_SKYFRONT_MIRROR_ENABLED==='1';
 const repo='heimdall-assistant/skyfront';
 export function jsdMirrorCandidates(path:string,ref:string):string[]{
- if(!/^[a-f0-9]{40}$/.test(ref)||! /^(op|ui|hub|audio)\/[a-zA-Z0-9._/-]+$/.test(path)||path.split('/').some(p=>p==='..'||p==='.'||!p))return [];
+ if(!/^[a-f0-9]{40}$/.test(ref)||! /^(?:(?:op|ui|hub|audio)\/[a-zA-Z0-9._/-]+|voice-lab\/(?:rehearsal-r12\/report\.json|(?:p01-r\d+|rehearsal-r12)\/[a-zA-Z0-9._-]+-radio\.mp3))$/.test(path)||path.split('/').some(p=>p==='..'||p==='.'||!p))return [];
  const suffix='/cnb/'+repo+'@assets-'+ref+'/'+path;
  return ['https://cdn.jsdmirror.cn'+suffix,'https://cdn.jsdmirror.com'+suffix];
 }
