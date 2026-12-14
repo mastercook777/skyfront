@@ -11,7 +11,9 @@ type Cue={id:string;eventId?:string;role:Role;text:string;phase:'sortie'|'battle
 type Portraits=Record<Role,HTMLCanvasElement[]>;
 type Assets={cues:Map<string,Cue>;buffers:Map<string,AudioBuffer>;portraits:Partial<Portraits>};
 const base=import.meta.env.BASE_URL;
-const poolEnabled=()=>new URL(location.href).searchParams.get('voicePool')==='r8';
+const poolVersion=()=>new URL(location.href).searchParams.get('voicePool');
+const poolEnabled=()=>poolVersion()==='r8'||poolVersion()==='r12';
+const voiceCatalog=()=>poolVersion()==='r12'?'rehearsal-r12':poolEnabled()?'p01-r8':'p01-r4';
 const cutVersion=commsCut;
 const dialogueClock=()=>cutVersion()==='c06'||cutVersion()==='c07'||cutVersion()==='c08';
 // P01-R3 Pilot ends at 5.478s. Begin on the late catapult shot, not after the battlefield is visible.
@@ -38,7 +40,7 @@ export function prewarmComms(){
  preload=(async()=>{
   const a:Assets={cues:new Map(),buffers:new Map(),portraits:{}};
   const portraitJobs=(['operator','pilot'] as const).map(async role=>{try{a.portraits[role]=await frames(role);}catch(e){console.warn('Comms portrait',role,e);}});
-  try{const response=await fetch(base+'voice-lab/'+(poolEnabled()?'p01-r8':'p01-r4')+'/report.json');if(!response.ok)throw Error('voice catalog');const rows=await response.json() as Cue[];if(rows.length!==(poolEnabled()?23:15))throw Error('voice count');for(const row of rows)a.cues.set(row.id,row);
+  try{const response=await fetch(base+'voice-lab/'+voiceCatalog()+'/report.json');if(!response.ok)throw Error('voice catalog');const rows=await response.json() as Cue[];if(rows.length!==(poolEnabled()?23:15))throw Error('voice count');for(const row of rows)a.cues.set(row.id,row);
    const ctx=audioContext();
    await Promise.all(rows.map(async row=>{try{const r=await fetch(base+'voice-lab/'+row.files.radio);if(!r.ok)throw Error('voice fetch');const b=await ctx.decodeAudioData(await r.arrayBuffer());if(Math.abs(b.duration-row.encoded_seconds.radio)<.2)a.buffers.set(row.id,b);}catch(e){console.warn('Comms cue',row.id,e);}}));
   }catch(e){console.warn('Comms catalog',e);}
