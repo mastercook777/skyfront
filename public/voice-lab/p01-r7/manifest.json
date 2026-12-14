@@ -1,0 +1,29 @@
+{
+  "revision": "P01-R7",
+  "status": "Voice Lab audition only; R4 runtime stays unchanged",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "model_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+  "design_model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "design_revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+  "original_operator_reference": {
+    "path": "tools/voice-lab/references/r04/B-reference.wav",
+    "text": "Vanguard, you're cleared for launch. Good luck out there.",
+    "sha256": "093052b2297072b030724ad203a50b5cc34c8ab9ded4366a7ce17b397aaf7bb9"
+  },
+  "original_pitch_median_hz": 438.880467092562,
+  "original_pitch_p90_hz": 533.9905879021401,
+  "comparison_reference": "p01-r4/op.launch-radio.mp3 (retained unchanged)",
+  "sha256": {
+    "op.launch-a-clean.mp3": "c0eeb1e8cce01c72d45793efda58f640ad39adc3294e108fee6d817b25f3837c",
+    "op.launch-a-radio.mp3": "3c94ea5b363fec37ff3ab7576c62da7744edf160fc957c7e408414c5bf7c4f4f",
+    "op.launch-b-clean.mp3": "af45d5dc779079645712c06b10b2f61fb062cf5e7ab68feb06857b8e7b453e9d",
+    "op.launch-b-radio.mp3": "e7ef97c473a52bef8ec6292bc4f0867867c804c9b7e872ca6bf9c9f7379f58f3",
+    "op.launch-c-clean.mp3": "33de7375fa95bce6721568d7eb39ebd3edc2d83ed06c73482683a90046563e00",
+    "op.launch-c-radio.mp3": "269bde92391c203270fd21e44042cca777dd46713be62dce7461963453dcd4b6"
+  },
+  "reference_hashes": {
+    "op.launch-a": "a2f4668b0e1c8918d444b592418358382ad2a6d8fa2684f82279aa8a27838d45",
+    "op.launch-b": "0c6b35605ae538f148edafcc0cfd064e42f51019d75002a77c5ace6c749262b2",
+    "op.launch-c": "26c1fef10a0e64e5dcadbaf2a81316ebd8a0d4fa1a05d82c8a9920b62b32a41b"
+  }
+}
