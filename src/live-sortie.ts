@@ -127,7 +127,7 @@ export class LiveSortie{
   if(!this.clock||!this.music&&this.rawTime>=this.go)this.attachAvailableAudio();
   const dt=Math.max(0,(now-this.wall)/1000);this.wall=now;
   if(this.clock&&this.audio.running)this.rawTime=Math.max(this.rawTime,this.audio.time);else this.rawTime=Math.min(this.end,this.rawTime+Math.min(.1,dt));
-  this.time=this.visualClock.advance(this.c06?c06SceneTime(this.rawTime):this.rawTime,dt);return this.time;
+  this.time=this.visualClock.advance(this.c06?c06SceneTime(this.rawTime):this.rawTime,dt,this.diagonal?BATTLE_GO+.075:undefined);return this.time;
  }
  render(t:number){
   this.game.dataset.sortiePhase=t<LIVE_REVEAL?'cinematic':'live-entry';
