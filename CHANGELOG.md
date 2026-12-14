@@ -1,3 +1,6 @@
+## v0.5.206 — Vanguard ground motion trial
+- Add optional M1 + M2 movement and live A/B controls at game-astra.html?airframe=07&motion=m12. Default motion, models, combat and navigation remain unchanged.
+
 ## v0.5.204 — Astra 07 paired-form Playground
 
 ## v0.5.205 — Vanguard Astra 07 production integration

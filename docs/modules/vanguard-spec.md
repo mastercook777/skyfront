@@ -92,3 +92,9 @@ Producer approves extraction of Codex b3d521c into `src/astra/flight-07.ts`, iso
 
 
 Production v0.5.205: producer accepts Astra 07 after full match; shared adapter for player battle/SIM, Hub static/diagnostic models, OP and Title. Original rival and isolated review options remain. The painted catapult retains source-registered nozzle centers and uses Astra amber-to-violet flame; OP thrust keeps existing timing. Build and 514 tests passed; Pages 49308527507 verified online v0.5.205. Browser and physical visual acceptance pending.
+
+## M1 + M2 · opt-in motion trial · 2026-12-14
+
+Open `game-astra.html?airframe=07&motion=m12` on the production Astra 07 rig. The trial starts on foot west of the bridge with targets cleared. LAB switches A (original) and B (M1 + M2) without resetting position or phase. It also offers a three-quarter camera, reset and loop, 0.35× playback and freeze. Directional input cancels the loop. The regular inspection angles and target controls still work.
+
+The movement layer runs before mount sync and the existing limb length adjustment. Preserve the distance clock, footfall phase, navigation, top speed and pilot heading. Full stride shortens support to 36.6% per foot with early heel fold, knee lead and toe roll. The brake keeps a lead foot and the outside leg braces during a turn. At wide aim angles the original stance blends back. Melee uses its existing pose. No thruster FX or new player actions. No trial callbacks in matches or the default Playground. Review starts, short taps, full-speed reversals, wall contact and stop on a physical phone. The support ankle tracks steady travel. Acute turns and stops can still drift because the trial has no world-space foot locks.

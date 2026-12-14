@@ -1,5 +1,8 @@
-# Current handoff — v0.5.205
+# Current handoff — v0.5.206
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## Vanguard movement review
+Opt-in game-astra.html?airframe=07&motion=m12 uses the promoted rig on a cleared range. LAB compares standard and trial movement. Build and 94 focused tests passed. See modules/vanguard-spec.md. Phone feel and producer acceptance pending. Preserve default movement until approval.
 
 ## Tactical AI 2.0
 Producer requests dynamic ground tasks, primary outpost priority and repair escort safety. Shared GroundCommand, committed cross-lane orders, explicit recovery drops and match export AI counters; no combat/economy changes. Added mirrored regressions. CI/online and physical match acceptance pending; existing CI and paused PR #32 unchanged.
