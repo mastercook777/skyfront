@@ -1,0 +1,1 @@
+Qwen3-TTS Apache-2.0. Original synthetic Skyfront voices. Audition and opt-in experiment only.

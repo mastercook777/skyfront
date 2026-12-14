@@ -1,0 +1,80 @@
+{
+  "revision": "P01-R7",
+  "status": "experimental battle voice pools; no default game integration",
+  "references": {
+    "operator": {
+      "path": "tools/voice-lab/references/r04/B-reference.wav",
+      "text": "Vanguard, you're cleared for launch. Good luck out there.",
+      "sha256": "093052b2297072b030724ad203a50b5cc34c8ab9ded4366a7ce17b397aaf7bb9"
+    },
+    "pilot": {
+      "path": "tools/voice-lab/references/r06/B-reference.wav",
+      "text": "Vanguard, launching. I'll take point.",
+      "sha256": "c4e99ad610d07600c7b15b92c0430a63391139bb7c21938b3a2580aab4d41f55"
+    }
+  },
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "model_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+  "sha256": {
+    "p01-r7/op.capture.alt-clean.mp3": "84242ba5a14ff4b63be581c81638720f7766626069756f29c3004a1a312ba99d",
+    "p01-r7/op.capture.alt-radio.mp3": "583d2fcbbb20972a93ac3ae62356e4e212681a2476e6e7d0eacf3c274a549736",
+    "p01-r7/op.post.lost.alt-clean.mp3": "e192e4677dc7e0f0323f429bd82c65f5865785682ec80fb9aa559055b7915890",
+    "p01-r7/op.post.lost.alt-radio.mp3": "759b52a6aae9b8a76f19ebde97bc0c838185ad9fe96eaa5d07e2a7904c4a3eb4",
+    "p01-r7/op.hq.attack.alt-clean.mp3": "8d9ec8571441d3043728bb6937ad8e2241274c4a457cbc697cb3bdf7e8000f13",
+    "p01-r7/op.hq.attack.alt-radio.mp3": "92faeea3134554fee631f81da6f2fef52c60e0709decce25553059f7708b4a13",
+    "p01-r7/op.hq.critical.alt-clean.mp3": "cb7afaf8d64b31200cfbb69ed995424c4e373dd13d7ce435d3af029ffe4b03cb",
+    "p01-r7/op.hq.critical.alt-radio.mp3": "94edeb0b1559eb89b645479c5ba16b5a42f44df2346eeff69f01230276537e76",
+    "p01-r7/op.hero.critical.alt-clean.mp3": "da2be132733dae71602c5e43d7dd1cb228de372fe2be73f7a107fe1a3e7232ef",
+    "p01-r7/op.hero.critical.alt-radio.mp3": "04e133e6ba6468511f4a74dff8d7f05027b0b828dbee1ff2991d23b87769f1a6",
+    "p01-r7/pilot.shotdown.alt-clean.mp3": "208c58af8f3fd2542c89c52dab6d1466286980b7cbbcedaaad1cd40828a2bf65",
+    "p01-r7/pilot.shotdown.alt-radio.mp3": "279a5c4f503daccac05bf93c6b64cae28683160d4b881ee9f74667e29161ca44",
+    "p01-r7/pilot.takedown.c-clean.mp3": "67215d8e97c3b41f83147b3c56503c13c3ffbd1dcc37875c80bdae145bfce0d1",
+    "p01-r7/pilot.takedown.c-radio.mp3": "969a46c6153e1612c04c0a331f0621d15b0fff60017820d13a8c60857a85fde6",
+    "p01-r4/op.capture-clean.mp3": "aa4866235735e89a6c36e228626c8fcdbbd26f1acd9e9831d14a1150b63ded7d",
+    "p01-r4/op.capture-radio.mp3": "84ecf2937eba3172ea0047286d2bb5546a5e9e45e5aa2a5ae5dea01fa9844a3a",
+    "p01-r4/op.post.lost-clean.mp3": "436c680f55a92c0181eda52b2cffe8146a9707fb38094c8658fdce47b16d5eec",
+    "p01-r4/op.post.lost-radio.mp3": "ce78178f61499978591ddca10dd1fb140ac111287e4fb432cd91b80561be0954",
+    "p01-r4/op.hq.attack-clean.mp3": "bec95dc996f8a913a332c0c34e947a8b18b0edc005231d0224aea73674e8997c",
+    "p01-r4/op.hq.attack-radio.mp3": "22523b624bc19f90680de5a84f7f8592648676167fe0c21d1f5d69f7784fd7fc",
+    "p01-r4/op.hq.critical-clean.mp3": "e94995cf2d559f1e5472f8d4bae0a41aa883c0c71e9f0d2366f820e6e0604f80",
+    "p01-r4/op.hq.critical-radio.mp3": "7c1f17c95457c8e751ed961e0707008beedc0a6cb73ecefaa4f13026b877407d",
+    "p01-r4/op.hero.critical-clean.mp3": "6e0f41e7cb0f4ef6ca2d9e49b8fba5c133f499f3bfa4b7cdf23ef0876310b462",
+    "p01-r4/op.hero.critical-radio.mp3": "72301580262c44eeb300ef5a14617d0b03f9a51e0cd435e32a203220dda49a04",
+    "p01-r4/op.launch-clean.mp3": "56185a1532179167326728909bd1634798e2be1007a914a9b6fce8332c1749d6",
+    "p01-r4/op.launch-radio.mp3": "aee92c1eefb0c2e6892625e71db9947ee9fdb34e036c4eb29d79480881db3d29",
+    "p01-r4/pilot.launch-clean.mp3": "fda66b4714880192517ebe42de44bb91ddb8f1c47f490da43c04d04c0a91e910",
+    "p01-r4/pilot.launch-radio.mp3": "bf7e2f8ed2faccb4427dbde5c01a9b9ff2d9e70e3eb03a622298ed52974ade93",
+    "p01-r4/op.arrival-clean.mp3": "97ff07c400fc809865ca68c23ef28cf07d296ff5c106ea3f6f8807a6a1431fd1",
+    "p01-r4/op.arrival-radio.mp3": "d1e73825de22c5f20c5ddce1dd04962dc3eff3f7294cc5a0f8fb495ece327b1d",
+    "p01-r4/op.victory-clean.mp3": "7edeb2fba60566562fa5108861ad76cbddc86a5340e6e39fc1b04dabe73c98ed",
+    "p01-r4/op.victory-radio.mp3": "201639e30357b16b12c30cb55c06cc36e264675a2ba50a399b13efef8dd45f8b",
+    "p01-r4/pilot.victory-clean.mp3": "6c2076182f21aaf8cb8333f22ff0dc02bc4a075b94e81aaa03a86a7607119db4",
+    "p01-r4/pilot.victory-radio.mp3": "3e539442f20fcff063544275def0591e40d5528c80b10217470155e80d4d5233",
+    "p01-r4/op.defeat-clean.mp3": "4e8ecde024cab8e07bb65683113653516597b8b7489525d917aac602aac24e90",
+    "p01-r4/op.defeat-radio.mp3": "1fb931f9f268796c27690901788fa6dab1320b93a9ac86533ae97f57f83b7f11",
+    "p01-r4/pilot.defeat-clean.mp3": "a0999b20cbbba6c65c5c3dd4eece6c7dd40d88f8d3c251a3f0af7cc7a4f803b3",
+    "p01-r4/pilot.defeat-radio.mp3": "97652ff664c66be03a023ec7fdc7eb8db7506c1a6d37ef90c98672c8324f08bc",
+    "p01-r4/op.draw-clean.mp3": "b7f998857d2e241f78a98b796521a91a2c061843e36df10af5e66d2ba0b319df",
+    "p01-r4/op.draw-radio.mp3": "9b946ebc8b25856e3a4a1aedafe27c466e26ebb874b21b048e9405c9c4355d83",
+    "p01-r6/pilot.how-that-a-clean.mp3": "0ef255a41769fe9376ff1b15511078acf0352a2dad0c36f9ffe4bbb5a7e8ea11",
+    "p01-r6/pilot.how-that-a-radio.mp3": "7111845a365f022ee7da8aa45ddd252ca63ed00e665c655a713a9eb9165b5697",
+    "p01-r6/pilot.not-this-time-b-clean.mp3": "100a068e9656b21c05afbfede0642623e5d088b085b095d3a6c3b1d2f526752d",
+    "p01-r6/pilot.not-this-time-b-radio.mp3": "016271682601e32901df97f35eaca7adf61f00ddc09f321c515c5e0b2c62715a",
+    "p01-r5/pilot.shotdown-b-clean.mp3": "216e4674e0c1796a644b8e6cdd062f491357b23195510f0fc28a6c99956fccc8",
+    "p01-r5/pilot.shotdown-b-radio.mp3": "198a6306c436a8aaf77f123016f020ca784faf95211ffdc7154e382231bc682c"
+  },
+  "counts": {
+    "op.capture": 2,
+    "op.post.lost": 2,
+    "op.hq.attack": 2,
+    "op.hq.critical": 2,
+    "op.hero.critical": 2,
+    "pilot.takedown": 3,
+    "pilot.shotdown": 2
+  },
+  "approved_reused": [
+    "pilot.takedown.a",
+    "pilot.takedown.b",
+    "pilot.shotdown.b"
+  ]
+}
