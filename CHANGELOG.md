@@ -1,3 +1,6 @@
+## v0.5.214 — A2 airframe panel-line review
+- Producer accepts A2 color direction. Replace random wing seam strokes with mirrored functional control-surface splits, closed service hatches and assembly breaks across nose, fuselage, shoulders, wing, engines, magazines and tail. Surface-projected paint-relative seams, two widths; no structural changes. A2 Lab close-up and old/refined toggle; production default unchanged pending art acceptance.
+
 ## v0.5.213 — Vanguard A2 edge-flow livery study
 - Wingman Lab A2 replaces disconnected red wing bars with a tapered inner red panel and continuous navy leading-edge recognition band, plus red on the existing shoulder strake facet. VF-25F reference informs the paint flow; original geometry, blue-white identity, wingtip lights, escorts and production default retained. A and other studies remain selectable.
 

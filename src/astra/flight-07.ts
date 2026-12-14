@@ -2,6 +2,7 @@ import * as T from 'three'
 import {createAircraft,type FlightRig} from '../vehicle'
 import {mainWingSections,aceWingMarkings,wingUV,aceEdgeFlow,wingDepthAt,type AceStripeLayout} from '../wing-markings'
 import {Skin,type Point,white,pearl,ink,navy,blue,red,gold,gunmetal,steel,ice} from './skin'
+import {applyFlightPanels} from './flight-panels'
 import type {TransformationRig} from '../transformation'
 import {strip,type Rig} from './armor'
 
@@ -171,7 +172,7 @@ function airfoil(g:Skin,rows:Span[],paint:Paint,tip:number){
  g.join(rings,paint,tip,pearl)
  return rings
 }
-function surfaces(r:FlightRig,i:number,s:number,near:boolean,stripes:AceStripeLayout){
+function surfaces(r:FlightRig,i:number,s:number,near:boolean,stripes:AceStripeLayout,panels:boolean){
  const wing=r.wings[i],tail=r.tailplanes[i],fin=r.fins[i].getObjectByName('vertical-stabilizer') as T.Group
  strip(wing);strip(tail);strip(fin)
  const g=new Skin(wing,s,near)
@@ -196,6 +197,7 @@ function surfaces(r:FlightRig,i:number,s:number,near:boolean,stripes:AceStripeLa
    (a>b?rings[i+1][j][d]:rings[i][k][d])*Math.abs(a-b)+(d===1?.006:0)) as Point
  }
  for(const mark of aceWingMarkings(stripes)){
+  if(panels&&mark.color===0x8c9aa4)continue;
   if(mark.width<.04&&!near)continue
   for(let seg=1;seg<mark.points.length;seg++){
    const [x,y]=mark.points[seg-1],[u,v]=mark.points[seg]
@@ -256,7 +258,7 @@ function surfaces(r:FlightRig,i:number,s:number,near:boolean,stripes:AceStripeLa
 
 // Only replace skins on an unshared, newly-created player rig. Keep all moving
 // assemblies, cargo space, named pivots and the common tail nozzles intact.
-export function flightStudy(near=true,stripes:AceStripeLayout='original'){
+export function flightStudy(near=true,stripes:AceStripeLayout='original',panels=false){
  const plane=createAircraft(),r=plane.userData.flightRig as FlightRig
  plane.userData.airframeStyle='astra-07'
  cockpit(r,near,stripes);spine(r,near,stripes)
@@ -265,7 +267,7 @@ export function flightStudy(near=true,stripes:AceStripeLayout='original'){
   r.missileRacks[i].add(grille())
   glowTrail(r.plumes[i],near)
   nacelle(r,i,s,near)
-  surfaces(r,i,s,near,stripes)
+  surfaces(r,i,s,near,stripes,panels)
   const arm=r.foldedArms[i]
   strip(arm,o=>o.geometry.type==='CylinderGeometry')
   const folded=new Skin(arm,s,near)
@@ -273,6 +275,7 @@ export function flightStudy(near=true,stripes:AceStripeLayout='original'){
   shell(folded,[[-1.141,.103,-.248,-.138],[-.967,.159,-.29,-.154],[-.488,.147,-.315,-.155],[-.294,.129,-.264,-.128]],(b,j)=>b===0?red:j===2||j===10?navy:white)
   folded.bake()
  }
+ if(panels)applyFlightPanels(r)
  const bounds=new T.Box3()
  plane.updateMatrixWorld(true)
  plane.traverse(o=>{

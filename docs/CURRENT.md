@@ -1,8 +1,8 @@
-# Current handoff — v0.5.213
+# Current handoff — v0.5.214
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## R7 wingman review
-Producer approves gray-white/navy/light-blue R7 production escort livery and three-ship preview. `wingman.html` compares Astra 07 with 02/03 in flight; orbit, solo inspection, plume toggle. Existing R7 geometry and previous Lab remain; no new combat unit or OP/Title change until visual acceptance. Producer accepts R7 appearance and requests Vanguard red-bar placement review. Producer finds previous parallel bars awkward; compare three new directions in Wingman Lab: A leading-edge paired bars, B one stripe + small tick, C clean wings with red nose facets and existing red tips. ORIGINAL and PREVIOUS preserved, same camera, solo/formation/top view. Producer prefers A and requests closer VF-25F reference. A2 EDGE FLOW defaults in Lab: adjacent red/navy wing bands and red strake facet; A and older candidates retained. Production defaults unchanged; visual acceptance and Pages check pending.
+Producer accepts R7 livery and Vanguard A2 edge-flow paint. Requests coherent close-up panel lines: functional control surfaces, access panels and equipment breaks, mirrored and surface-projected, paint-relative contrast. A2 Lab defaults refined, PANELS OLD/REFINED and CLOSE-UP; original A2 and other color candidates remain. Production OP/Title/battle defaults unchanged pending panel visual review. Build/Pages pending.
 
 ## Vanguard movement review
 Opt-in game-astra.html?airframe=07&motion=m12 uses the promoted rig on a cleared range. LAB compares standard and trial movement. Local build and 524 tests passed. Desktop freeze A/B and emulated touch verified. Producer authorized Pages publication of the parameterized Playground only. Default Playground and matches keep production motion. See modules/vanguard-spec.md. Phone feel and producer acceptance pending. Preserve default movement until approval.

@@ -158,3 +158,24 @@ it('A2 paints continuous adjacent inboard-red and outboard-navy bands on the win
  const snapshot=(p:T.Group)=>{const result:unknown[]=[];p.traverse(o=>{if(!(o instanceof T.Mesh))return;let n:T.Object3D|null=o;while(n){if(rig(p).wings.includes(n as T.Group))return;n=n.parent;}result.push(Array.from(o.geometry.attributes.position.array));});return result;};
  expect(snapshot(a)).toEqual(snapshot(b));
 });
+
+it('A2 refined panel layout is optional, batched, mirrored and leaves structural pivots untouched',()=>{
+ const a=flightStudy(true,'edge-flow'),b=flightStudy(true,'edge-flow',true),r=rig(b);
+ const seams=(o:T.Object3D)=>{const list:T.Mesh[]=[];o.traverse(n=>{if(n instanceof T.Mesh&&n.name.startsWith('panel-seams-'))list.push(n);});return list;};
+ expect(seams(a)).toHaveLength(0);
+ expect(seams(r.nose).length).toBe(3);expect(seams(r.fuselage).length).toBe(3);
+ for(const set of [r.wings,r.pods,r.tailplanes,r.fins,r.missileRacks]){
+  expect(seams(set[0]).length).toBeGreaterThan(0);expect(seams(set[0]).length).toBe(seams(set[1]).length);
+ }
+ let tris=0;
+ for(const m of seams(b)){
+  const p=m.geometry.attributes.position,c=m.geometry.attributes.color;
+  expect(p.count).toBeGreaterThan(0);expect(p.count).toBe(c.count);expect(Array.from(p.array).every(Number.isFinite)).toBe(true);
+  expect(m.userData.seamIds.length).toBeGreaterThan(0);expect(m.castShadow).toBe(false);tris+=p.count/3;
+ }
+ expect(tris).toBeLessThan(6500);expect(seams(b).length).toBeLessThan(24);
+ for(const key of ['wings','pods','fins','tailplanes','missileRacks','missileMounts'] as const)
+  expect(r[key].map(x=>x.position.toArray())).toEqual(rig(a)[key].map(x=>x.position.toArray()));
+ expect(r.inspectionRadius).toBeCloseTo(rig(a).inspectionRadius,1);
+ expect(r.missileRacks[0].getObjectByName('hatch-identification')!.visible).toBe(true);
+});
