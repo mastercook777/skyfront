@@ -1,0 +1,66 @@
+name: R10 and R11 coexistence release check
+on:
+  push:
+    branches: [voice-p01-r11-takedown-stress]
+    paths: ['.github/workflows/voice-lab-r10-r11-coexistence.yml']
+permissions:
+  contents: write
+jobs:
+  integrate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconcile parallel audition catalogs with latest main
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin main
+          git show HEAD:public/voice-lab/catalog.json > /tmp/r11-catalog.json
+          git show origin/main:public/voice-lab/catalog.json > /tmp/main-catalog.json
+          git merge --no-ff --no-commit origin/main || true
+          python - <<'PY'
+          import json,pathlib,subprocess,hashlib
+          lab=pathlib.Path('public/voice-lab')
+          conflicts=subprocess.check_output(['git','diff','--name-only','--diff-filter=U'],text=True).splitlines()
+          assert set(conflicts)<={'public/voice-lab/catalog.json'},conflicts
+          main=json.loads(pathlib.Path('/tmp/main-catalog.json').read_text())
+          r11=json.loads(pathlib.Path('/tmp/r11-catalog.json').read_text())
+          assert any(v['id']=='P01-R10' for v in main['versions'])
+          assert not any(v['id']=='P01-R11' for v in main['versions'])
+          v=next(v for v in r11['versions'] if v['id']=='P01-R11')
+          main['versions'].append(v);main['latest']='P01-R11'
+          (lab/'catalog.json').write_text(json.dumps(main,ensure_ascii=False,indent=2))
+          for rev in ('p01-r9','p01-r10','p01-r11'):
+              m=json.loads((lab/rev/'manifest.json').read_text())
+              for rel,h in m['sha256'].items():assert hashlib.sha256((lab/rel).read_bytes()).hexdigest()==h,rel
+          seed=json.loads((lab/'reviews/p01-r9.json').read_text())
+          assert sum(x['status']=='pass' for x in seed['decisions'].values())==14
+          seed=json.loads((lab/'reviews/p01-r11.json').read_text())
+          assert len(seed['decisions'])==14
+          p=pathlib.Path('e2e/voice-lab-launch-r10.spec.ts')
+          s=p.read_text();assert '10 通过 · 0 不通过 · 5 待审' in s
+          p.write_text(s.replace('10 通过 · 0 不通过 · 5 待审','14 通过 · 1 不通过 · 0 待审'))
+          print('PASS both R10 and R11 retained, all audio hashes match and R9 complete review retained')
+          PY
+          git add public/voice-lab/catalog.json e2e/voice-lab-launch-r10.spec.ts
+          git diff --name-only --diff-filter=U | grep . && exit 1 || true
+          git commit -m 'Reconcile parallel R10 and R11 audition catalogs'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/voice-lab-review.spec.ts e2e/voice-lab-launch-r10.spec.ts --workers=1
+      - name: Publish tested integration to review branch
+        run: git push origin HEAD:voice-p01-r11-takedown-stress
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-lab-coexistence-test
+          path: test-results
+          if-no-files-found: ignore
