@@ -1,5 +1,5 @@
 import {BattleReport,type Role} from './battle-report';
-import {GroundCommand,repairDirective,type GroundTask} from './ground-command';
+import {GroundCommand,type GroundTask} from './ground-command';
 import {repairSites as tacticalRepairSites} from './warfield-layout';
 import {cargoScale,unitSpacing} from './unit-scale';
 import {isAir,canTransport,canTarget,unitDamage} from './air';
@@ -34,7 +34,7 @@ export const combinedAirDeck:readonly Card[]=[deck[0],deck[1],helicopter,rocketI
 export const heavyDeck:readonly Card[]=[deck[0],heavyTank,helicopter,rocketInfantry,deck[4]];
 export const heavyMixedDeck:readonly Card[]=[deck[0],deck[1],heavyTank,deck[3],deck[4]];
 export const unitCatalog:readonly Card[]=[...deck,helicopter,rocketInfantry,heavyTank];
-export type Soldier={card:Card;root:T.Group;hp:number;cd:number;lane:number;goalX:number;goalZ:number;heading:number;bar:T.Mesh;fall:number;nav:Navigator;shield:number;shieldTime:number;carried?:boolean;assault?:boolean;repairDrop?:boolean;};
+export type Soldier={card:Card;root:T.Group;hp:number;cd:number;lane:number;goalX:number;goalZ:number;heading:number;bar:T.Mesh;fall:number;nav:Navigator;shield:number;shieldTime:number;carried?:boolean;assault?:boolean;repairDrop?:boolean;frontGuard?:boolean;};
 const team=new T.MeshStandardMaterial({color:0x409ec9,roughness:.72}),dark=new T.MeshStandardMaterial({color:0x293b45}),white=new T.MeshStandardMaterial({color:0xe5e5db}),green=new T.MeshStandardMaterial({color:0x70cda1});
 const orange=new T.MeshStandardMaterial({color:0xd77b45,roughness:.72});
 function box(g:T.Group,w:number,h:number,d:number,m:T.Material,x=0,y=0,z=0){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
@@ -56,7 +56,7 @@ export class Army {
   this.dispatchClock=Math.max(0,this.dispatchClock-dt);if(this.dispatchClock>0)return;
   const candidates=this.cards.filter(c=>this.auto.has(c.id)&&dispatchable(this.stock(c),this.reserve)).sort((a,b)=>this.fieldCount(a)/roleWeight(a.id)-this.fieldCount(b)/roleWeight(b.id));
   for(const c of candidates){
-   const choices=this.tactics.choices(territory.posts,this.autoDeployed,posts=>selectPost(posts,'blue',this.units,c,combat.enemies));
+   const choices=this.tactics.choices(territory.posts,this.autoDeployed,posts=>selectPost(posts,'blue',this.units,c,combat.enemies),this.groundCommand.counterLane);
    for(const post of choices){
     const pos=dispatchSpawn(c,'blue',territory,post.z,p=>openSpawn(p,[...this.units,...combat.enemies].filter(u=>isAir(u.card.id)===isAir(c.id)),walkable,c.id));if(!pos)continue;
     const root=model(c);root.position.set(pos.x,0,pos.z);this.ready.splice(this.ready.findIndex(r=>r.id===c.id),1);this.addUnit(c,root,post.z,POST_X-3.8,0,false);this.autoDeployed++;this.report.add('blue',c.id,'dispatch');if(this.tactics.plan?.reason==='airlift'&&this.tactics.plan.lane===post.z)this.report.add('blue',c.id,'support');this.tactics.dispatched(post.z);this.dispatchClock=this.dispatchInterval;combat.fx.pulse(root.position,0x7dcfef,2.5);this.message=c.name+' dispatched toward '+post.name;return;
@@ -64,9 +64,9 @@ export class Army {
   }
  }
  fieldCount(card:Card){return this.units.filter(u=>u.hp>0&&u.card.id===card.id).length;}
- private autoOrder(){
+ private autoOrder(counter=false){
   if(this.queue.length>=this.productionBays||this.total>=this.unitCap||this.ready.length+this.queue.length>=STOCK_LIMIT)return;
-  const c=balancedChoice(this.cards.filter(c=>this.auto.has(c.id)&&this.stock(c)+this.pending(c)<3),c=>this.fieldCount(c)+this.stock(c)+this.pending(c)+this.cargo.filter(q=>q.id===c.id).length);
+  const c=balancedChoice(this.cards.filter(c=>this.auto.has(c.id)&&this.stock(c)+this.pending(c)<3),c=>this.fieldCount(c)+this.stock(c)+this.pending(c)+this.cargo.filter(q=>q.id===c.id).length,counter);
   // Wait for the selected missing role rather than spending its budget on cheap infantry.
   if(c)this.order(c,true);
  }
@@ -107,7 +107,7 @@ export class Army {
  update(dt:number,x:number,z:number,flight:boolean,combat:Combat,territory:Territory,speed=0,input=0,aura=false,match?:Match){
   this.credits=Math.min(999,this.credits+this.income*dt);
   for(const card of tickProduction(this.queue,dt,this.productionBays)){this.ready.push(card);this.report.add('blue',card.id,'built');this.message=card.name+' ready in shared stock.';}
-  for(let i=0;i<this.productionBays;i++)this.autoOrder();
+  for(let i=0;i<this.productionBays;i++)this.autoOrder(!!match&&territory.orange>=2&&territory.blue<territory.orange);
   for(const u of this.carried.values()){u.cd=Math.max(0,u.cd-dt);u.shieldTime=Math.max(0,u.shieldTime-dt);if(!u.shieldTime)u.shield=0;}
   this.dispatch(dt,territory,combat);
   const groundHero=combat.rival&&combat.rival.hp>0&&combat.rival.ground?combat.rival.root.position:undefined;if(match)this.groundCommand.update(dt,this.units,combat.enemies,territory.posts,1,this.report.ai.blue,groundHero);
@@ -121,7 +121,7 @@ export class Army {
    if(u.hp<=0)continue;
    if(u.card.id==='heavyTank')combat.updateHeavyAA(u,combat.enemies,1,dt);
    const target=combat.nearest(p.x,p.z,u.card.range,canTarget(u.card.id,true),u.card.id);
-   const line=lines.find(f=>f.lane===laneFor(u.lane))!;const repairOrder=repairOrders?.get(u);const repair=match&&u.card.id==='repair'?repairDirective(u,this.units,combat.enemies,territory.posts,1,groundHero):undefined,relief=localHQRelief(u,hqRelief,-1)&&hqRelief,order=repair??(relief?{...relief,guard:true,assault:false}:repairOrder?{...repairOrder,guard:true,assault:false}:frontGoal(u,line,1));if(match){const task:GroundTask=repair?.task??(relief?'hq-defense':repairOrder?'repair-site':this.groundCommand.transferring(u)?'reinforce':order.guard?'guard':order.assault?'siege':line.owned?'advance':'capture');this.groundCommand.task(u,task,this.report.ai.blue,repair?.exposed);}u.assault=order.assault;let tx=order.x,tz=order.z;
+   const line=lines.find(f=>f.lane===laneFor(u.lane))!;const repairOrder=repairOrders?.get(u);const repair=match&&u.card.id==='repair'?this.groundCommand.repair(u,this.units,combat.enemies,territory.posts,1,groundHero):undefined,relief=localHQRelief(u,hqRelief,-1)&&hqRelief,rally=match&&!relief&&!repairOrder?this.groundCommand.counterOrder(u,1):undefined,order=repair??(relief?{...relief,guard:true,assault:false}:repairOrder?{...repairOrder,guard:true,assault:false}:rally??frontGoal(u,line,1));u.frontGuard=order.guard&&!repair&&!relief&&!repairOrder;if(match){const task:GroundTask=repair?.task??(relief?'hq-defense':repairOrder?'repair-site':rally?'rally':this.groundCommand.transferring(u)?'reinforce':order.guard?'guard':order.assault?'siege':line.owned?'advance':'capture');this.groundCommand.task(u,task,this.report.ai.blue,repair?.exposed);}u.assault=order.assault;let tx=order.x,tz=order.z;
    if(u.card.id==='repair'){
     const ally=this.units.filter(a=>a!==u&&a.hp>0&&a.fall===0&&!isAir(a.card.id)&&a.hp<a.card.hp&&Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<u.card.range).sort((a,b)=>a.hp/a.card.hp-b.hp/b.card.hp)[0];
     if(ally){const aim=ally.root.position.clone().add(new T.Vector3(0,1,0));aimUnit(u.root,aim);if(u.cd===0){const before=ally.hp;ally.hp=Math.min(ally.card.hp,ally.hp+8);this.report.add('blue',u.card.id,'healing',ally.hp-before);u.cd=u.card.interval;combat.fireArmyWeapon(u,aim,false);}if(!repair||repair.task!=='evade'&&Math.hypot(p.x-repair.x,p.z-repair.z)<2.5)continue;}

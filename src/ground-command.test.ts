@@ -26,5 +26,15 @@ describe('mirrored tactical ground command',()=>{
    expect(side*formationSlot('artillery',0,side,30*side,0,0,true).x).toBeCloseTo(24.5);
   });
  }
- it('records idle reasons and task changes',()=>{const c=new GroundCommand(),s=newAIStats(),a=unit('tank',-12,0);c.task(a,'capture',s);for(let i=0;i<6;i++)c.update(.5,[a],[],[{z:0,owner:'neutral'}],1,s);expect(s.idleCaptureSeconds).toBeGreaterThan(0);c.task(a,'advance',s);expect(s.taskChanges).toBe(1);});
+ it('records idle reasons and task changes',()=>{const c=new GroundCommand(),s=newAIStats(),a=unit('tank',-12,0);c.task(a,'capture',s);for(let i=0;i<6;i++)c.update(.5,[a],[],[{z:0,owner:'neutral'}],1,s);expect(s.idleCaptureSeconds).toBeGreaterThan(0);c.task(a,'advance',s);expect(s.taskChanges).toBe(0);c.update(.8,[a],[],[{z:0,owner:'neutral'}],1,s);c.task(a,'advance',s);expect(s.taskChanges).toBe(1);expect(s.rawTaskChanges).toBe(1);});
 });
+
+for(const side of [1,-1] as const){it('assembles losing side on a weak objective and launches after a bounded wait '+side,()=>{
+ const c=new GroundCommand(),s=newAIStats(),enemy=side===1?'orange' as const:'blue' as const;
+ const a=unit('infantry',-35*side,-28),b=unit('tank',-34*side,0),d=unit('rocket',-36*side,28);
+ const posts=[{z:-28,owner:enemy},{z:0,owner:enemy},{z:28,owner:enemy}];
+ const foes=[unit('heavyTank',0,-28),unit('heavyTank',0,28)];
+ c.update(.5,[a,b,d],foes,posts,side,s);expect(c.counterLane).toBe(0);expect(s.counterPlans).toBe(1);expect(a.lane).toBe(0);expect(c.counterOrder(a,side)).toBeDefined();
+ for(let i=0;i<24;i++)c.update(.5,[a,b,d],foes,posts,side,s);expect(s.rallyLaunches).toBe(1);expect(c.counterOrder(a,side)).toBeUndefined();expect(s.counterReassignments).toBeGreaterThan(0);
+});}
+it('keeps a valid escort despite a small positional change',()=>{const r=unit('repair',-16,0),a=unit('tank',-13,0),b=unit('tank',-12,0);const c=new GroundCommand();expect(c.repair(r,[r,a,b],[],[],1).escort).toBe(a);b.root.position.x=-15;expect(c.repair(r,[r,a,b],[],[],1).escort).toBe(a);a.hp=0;expect(c.repair(r,[r,a,b],[],[],1).escort).toBe(b);});

@@ -1,0 +1,3 @@
+import {it,expect} from 'vitest';
+import {chooseCounterObjective,type TacticalObjective} from './tactical-objectives';
+it('selects a weak objective on non-collinear geometry for either side',()=>{for(const side of ['blue','orange'] as const){const enemy=side==='blue'?'orange':'blue';const objectives:TacticalObjective[]=[{id:11,owner:enemy,position:{x:22,z:7},assembly:{x:18,z:10},radius:5,routeCost:12},{id:19,owner:enemy,position:{x:-4,z:19},assembly:{x:-8,z:14},radius:5,routeCost:8},{id:28,owner:'neutral',position:{x:3,z:-30},assembly:{x:0,z:-25},radius:5,routeCost:100}];expect(chooseCounterObjective(objectives,side,[],[{position:{x:22,z:7},strength:4}])?.id).toBe(19);}});

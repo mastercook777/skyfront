@@ -1,5 +1,5 @@
 import {BattleReport,type Role} from './battle-report';
-import {GroundCommand,repairDirective,type GroundTask} from './ground-command';
+import {GroundCommand,type GroundTask} from './ground-command';
 import {repairSites as tacticalRepairSites} from './warfield-layout';
 import {unitSpacing} from './unit-scale';
 import {AIR_GUN,HELICOPTER_ALTITUDE,HELICOPTER_SIEGE,helicopterGoal,helicopterSiegeDamage,helicopterTarget,helicopterStandoff,helicopterMaySiege,airGunMuzzles,isAir,canTransport,canTarget,unitDamage,targetRank,helicopterDamage,airGunTarget,airStep,isFrontArmor,HEAVY_AA} from './air';
@@ -21,7 +21,7 @@ import type {Soldier} from './army';
 import type {Territory} from './territory';
 import type {Match,HQDamageSource} from './match';
 import {POST_X,HQ_X,LANES,nearestLane,navigator,waypoint,routeStep,walkable,cityFlightHeight,type Navigator} from './map';
-export type Enemy={carried?:boolean;root:T.Group;hp:number;card:Card;fall:number;shield:number;shieldTime:number;homeX:number;homeZ:number;phase:number;cd:number;lane:number;assault:boolean;bar:T.Mesh;heading:number;nav:Navigator;repairDrop?:boolean};
+export type Enemy={carried?:boolean;root:T.Group;hp:number;card:Card;fall:number;shield:number;shieldTime:number;homeX:number;homeZ:number;phase:number;cd:number;lane:number;assault:boolean;bar:T.Mesh;heading:number;nav:Navigator;repairDrop?:boolean;frontGuard?:boolean};
 export class Combat {
  rival:Rival|null=null;enemies:Enemy[]=[];readonly fx:BattleFX;readonly melee=new Melee();readonly equipment=new Equipment();heroShots:{target:T.Vector3;weapon:WeaponId;secondary:boolean}[]=[];heroAim:T.Vector3|null=null;unitCap=36;hp=100;maxHp=100;kills=0;rivalKills=0;cd=0;hit=0;enemyCredits=80;reinforceClock=10;reinforcements=0;blueDefense=0;orangeDefense=0;
  private heavyAACooldowns=new WeakMap<Soldier|Enemy,number>();private playerAirPosition=new T.Vector3();private playerAirborne=false;
@@ -134,7 +134,7 @@ export class Combat {
    if(e.hp<=0||e.carried)continue;
    e.phase+=dt*.45;e.fall=Math.max(0,e.fall-dt*12);e.root.position.y=e.fall;e.shieldTime=Math.max(0,e.shieldTime-dt);if(!e.shieldTime)e.shield=0;if(e.fall>0)continue;const p=e.root.position,d=Math.hypot(x-p.x,z-p.z);const range=e.card.range;const canHitHero=canTarget(e.card.id,!ground);
    if(e.card.id==='heavyTank')this.updateHeavyAA(e,friends,-1,dt);
-   const line=lines.find(f=>f.lane===nearestLane(e.lane))!,repairOrder=repairOrders?.get(e),repair=match&&e.card.id==='repair'?repairDirective(e,this.enemies,friends,territory?.posts??[],-1,groundHero):undefined,relief=localHQRelief(e,hqRelief,1)&&hqRelief,order=repair??(relief?{...relief,guard:true,assault:false}:repairOrder?{...repairOrder,guard:true,assault:false}:frontGoal(e,line,-1));if(match){const task:GroundTask=repair?.task??(relief?'hq-defense':repairOrder?'repair-site':this.groundCommand.transferring(e)?'reinforce':order.guard?'guard':order.assault?'siege':line.owned?'advance':'capture');this.groundCommand.task(e,task,this.report.ai.orange,repair?.exposed);}e.homeX=order.x;e.homeZ=order.z;e.assault=order.assault;
+   const line=lines.find(f=>f.lane===nearestLane(e.lane))!,repairOrder=repairOrders?.get(e),repair=match&&e.card.id==='repair'?this.groundCommand.repair(e,this.enemies,friends,territory?.posts??[],-1,groundHero):undefined,relief=localHQRelief(e,hqRelief,1)&&hqRelief,rally=match&&!relief&&!repairOrder?this.groundCommand.counterOrder(e,-1):undefined,order=repair??(relief?{...relief,guard:true,assault:false}:repairOrder?{...repairOrder,guard:true,assault:false}:rally??frontGoal(e,line,-1));e.frontGuard=order.guard&&!repair&&!relief&&!repairOrder;if(match){const task:GroundTask=repair?.task??(relief?'hq-defense':repairOrder?'repair-site':rally?'rally':this.groundCommand.transferring(e)?'reinforce':order.guard?'guard':order.assault?'siege':line.owned?'advance':'capture');this.groundCommand.task(e,task,this.report.ai.orange,repair?.exposed);}e.homeX=order.x;e.homeZ=order.z;e.assault=order.assault;
    if(e.card.id==='repair'){e.cd=Math.max(0,e.cd-dt);const a=this.enemies.filter(a=>a!==e&&!isAir(a.card.id)&&a.hp<a.card.hp&&a.hp>0&&a.fall===0&&Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<range).sort((a,b)=>a.hp/a.card.hp-b.hp/b.card.hp)[0];if(a){const aim=a.root.position.clone().add(new T.Vector3(0,1,0));aimUnit(e.root,aim);if(!e.cd){const before=a.hp;a.hp=Math.min(a.card.hp,a.hp+8);this.report.add('orange',e.card.id,'healing',a.hp-before);e.cd=e.card.interval;this.fireArmyWeapon(e,aim,true);}if(!repair||repair.task!=='evade'&&Math.hypot(p.x-repair.x,p.z-repair.z)<2.5)continue;}}
    let victim:Soldier|undefined;let closest=canHitHero&&this.hp>0?d:Infinity;
    let rank=closest<range?targetRank(closest,range,e.card.id,!ground,'hero'):Infinity;

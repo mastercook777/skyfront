@@ -85,7 +85,7 @@ export class TacticalDispatch{
   if(best?.lane!==this.plan?.lane||best?.reason!==this.plan?.reason||this.clock>=this.holdUntil)this.holdUntil=this.clock+8;
   this.plan=best;
  }
- choices(posts:Post[],sequence:number,choose:(posts:Post[])=>Post){return dispatchPriority(posts,this.plan?.lane??null,sequence,choose);}
+ choices(posts:Post[],sequence:number,choose:(posts:Post[])=>Post,counterLane:number|null=null){const focus=counterLane!==null&&this.plan?.reason!=='airlift'?counterLane:this.plan?.lane??null;return dispatchPriority(posts,focus,sequence,choose);}
  dispatched(lane:number){if(this.plan?.reason==='airlift'&&this.plan.lane===lane)this.airliftDispatches++;}
 }
 export function dispatchPoints(card:Card,side:Side,territory:Territory,lane:number){

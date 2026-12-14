@@ -1,14 +1,15 @@
 import {HQ_X,nearestLane,walkable} from './map';
+import {chooseCounterObjective,type TacticalObjective} from './tactical-objectives';
 import type {Role} from './formation';
 type Point={x:number;z:number};
 type Side=1|-1;
 type Owner='blue'|'orange'|'neutral';
 type Unit={card:{id:Role;speed:number;range:number;hp:number};root:{position:Point};hp:number;fall:number;lane:number;carried?:boolean;assault?:boolean;repairDrop?:boolean};
 type Post={z:number;owner:Owner;threatened?:boolean;orangeThreatened?:boolean};
-export type GroundTask='capture'|'guard'|'advance'|'siege'|'reinforce'|'repair-site'|'hq-defense'|'escort'|'wait-escort'|'evade';
-export type AIStats={taskChanges:number;crossLaneOrders:number;crossLaneArrivals:number;repairExposureSeconds:number;idleGuardSeconds:number;idleCaptureSeconds:number;idleSupportSeconds:number;idleOtherSeconds:number};
-export const newAIStats=():AIStats=>({taskChanges:0,crossLaneOrders:0,crossLaneArrivals:0,repairExposureSeconds:0,idleGuardSeconds:0,idleCaptureSeconds:0,idleSupportSeconds:0,idleOtherSeconds:0});
-type State={x:number;z:number;task?:GroundTask;idle:number;lock:number;transfer?:number;lastLane:number;exposed?:boolean};
+export type GroundTask='capture'|'guard'|'advance'|'siege'|'reinforce'|'repair-site'|'hq-defense'|'escort'|'wait-escort'|'evade'|'rally';
+export type AIStats={taskChanges:number;rawTaskChanges:number;counterPlans:number;rallyLaunches:number;counterReassignments:number;counterRallySeconds:number;crossLaneOrders:number;crossLaneArrivals:number;repairExposureSeconds:number;idleGuardSeconds:number;idleCaptureSeconds:number;idleSupportSeconds:number;idleOtherSeconds:number};
+export const newAIStats=():AIStats=>({taskChanges:0,rawTaskChanges:0,counterPlans:0,rallyLaunches:0,counterReassignments:0,counterRallySeconds:0,crossLaneOrders:0,crossLaneArrivals:0,repairExposureSeconds:0,idleGuardSeconds:0,idleCaptureSeconds:0,idleSupportSeconds:0,idleOtherSeconds:0});
+type State={x:number;z:number;task?:GroundTask;rawTask?:GroundTask;pendingSince?:number;escort?:Unit;idle:number;lock:number;transfer?:number;lastLane:number;exposed?:boolean};
 const dist=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z);
 const live=(u:Unit)=>u.hp>0&&u.fall===0&&!u.carried&&u.card.id!=='helicopter';
 const armor=(u:Unit)=>u.card.id==='tank'||u.card.id==='heavyTank';
@@ -27,10 +28,14 @@ const legal=(p:Point,fallback:Point):Point=>{
 // decision, no interruption of local combat or recently airlifted squads.
 export class GroundCommand{
  private states=new WeakMap<Unit,State>();private clock=0;private think=0;private nextTransfer=0;
- reset(){this.states=new WeakMap();this.clock=this.think=this.nextTransfer=0;}
- drop(u:Unit){this.states.set(u,{...point(u),idle:0,lock:this.clock+10,lastLane:u.lane});}
+ private counter:{objective:TacticalObjective;since:number;launch:boolean;holdUntil:number}|undefined;private members=new Set<Unit>();private nextCounter=0;
+ get counterLane(){return this.counter?.objective.id??null;}
+ reset(){this.states=new WeakMap();this.clock=this.think=this.nextTransfer=this.nextCounter=0;this.counter=undefined;this.members.clear();}
+ drop(u:Unit){this.members.delete(u);this.states.set(u,{...point(u),idle:0,lock:this.clock+10,lastLane:u.lane});}
  private state(u:Unit){let s=this.states.get(u);if(!s){s={...point(u),idle:0,lock:0,lastLane:u.lane};this.states.set(u,s);}return s;}
- task(u:Unit,task:GroundTask,stats:AIStats,exposed=false){const s=this.state(u);if(s.task&&s.task!==task)stats.taskChanges++;s.task=task;s.exposed=exposed;}
+ task(u:Unit,task:GroundTask,stats:AIStats,exposed=false){const s=this.state(u);if(s.rawTask!==task){if(s.rawTask)stats.rawTaskChanges++;s.rawTask=task;s.pendingSince=this.clock;}if(!s.task)s.task=task;else if(s.task!==task&&(task==='evade'||task==='hq-defense'||task==='rally'||this.clock-(s.pendingSince??this.clock)>=.75)){stats.taskChanges++;s.task=task;}s.exposed=exposed;}
+ repair(u:Unit,own:readonly Unit[],enemy:readonly Unit[],posts:readonly Post[],side:Side,hero?:Point){const s=this.state(u);const result=repairDirective(u,own,enemy,posts,side,hero,s.escort);s.escort=result.escort;return result;}
+ counterOrder(u:Unit,side:Side){const c=this.counter;if(!c||c.launch||!this.members.has(u)||u.repairDrop||u.card.id==='repair'||u.lane!==c.objective.id)return undefined;const a=c.objective.assembly;return {x:a.x-side*(u.card.id==='infantry'?0:2),z:a.z,guard:false,assault:false};}
  update(dt:number,own:readonly Unit[],enemy:readonly Unit[],posts:readonly Post[],side:Side,stats:AIStats,hero?:Point){
   this.clock+=dt;this.think+=dt;if(this.think<.5)return;const elapsed=this.think;this.think=0;
   const allies=own.filter(live),foes=enemy.filter(fighting),team=owner(side);
@@ -49,6 +54,32 @@ export class GroundCommand{
    if(u.card.id==='repair'&&s.exposed)stats.repairExposureSeconds+=elapsed;
    s.x=p.x;s.z=p.z;
   }
+  // Strategic selection accepts objective metadata. This adapter still uses the river map.
+  const objectives:TacticalObjective[]=posts.map(p=>({id:p.z,owner:p.owner,position:{x:0,z:p.z},assembly:legal({x:-side*23,z:p.z},{x:-side*(HQ_X-15),z:0}),radius:18,routeCost:Math.abs(p.z)*.35+23}));
+  const force=(units:readonly Unit[])=>units.filter(fighting).map(u=>({position:point(u),strength:Math.max(.2,u.hp/u.card.hp)*(u.card.id==='heavyTank'?2.8:u.card.id==='tank'?2:1)}));
+  const selected=chooseCounterObjective(objectives,team,force(allies),force(foes));
+  for(const u of this.members)if(!allies.includes(u)||u.repairDrop||u.carried)this.members.delete(u);
+  const c=this.counter;
+  if(c&&(!selected||posts.find(p=>p.z===c.objective.id)?.owner===team||this.clock>=c.holdUntil||c.launch&&!this.members.size)){
+   this.counter=undefined;this.members.clear();this.nextCounter=this.clock+3;
+  }
+  if(!this.counter&&selected&&this.clock>=this.nextCounter){this.counter={objective:selected,since:this.clock,launch:false,holdUntil:this.clock+32};stats.counterPlans++;}
+  const counter=this.counter;
+  if(counter){
+   const target=counter.objective.id,assembly=counter.objective.assembly;
+   const available=allies.filter(u=>u.card.id!=='repair'&&!u.repairDrop&&!u.assault&&side*point(u).x< -15&&!contact(u)&&this.state(u).lock<=this.clock&&this.state(u).task!=='hq-defense'&&this.state(u).task!=='repair-site');
+   for(const u of available)if(u.lane===target)this.members.add(u);
+   if(this.clock>=this.nextTransfer){
+    const recruit=available.filter(u=>u.lane!==target&&!this.members.has(u)).sort((a,b)=>Number(b.card.id==='infantry')-Number(a.card.id==='infantry')||dist(point(a),assembly)-dist(point(b),assembly))[0];
+    if(recruit){const s=this.state(recruit);recruit.lane=target;recruit.assault=false;s.lastLane=target;s.lock=this.clock+12;s.transfer=target;this.members.add(recruit);stats.crossLaneOrders++;stats.counterReassignments++;this.nextTransfer=this.clock+2;}
+   }
+   if(!counter.launch){
+    const ready=[...this.members].filter(u=>dist(point(u),assembly)<8);
+    const infantry=ready.filter(u=>u.card.id==='infantry').length,combatants=ready.filter(fighting).length;
+    if(infantry>=1&&combatants>=3&&(ready.some(armor)||infantry>=2)||this.clock-counter.since>=11){counter.launch=true;stats.rallyLaunches++;}
+    else stats.counterRallySeconds+=elapsed;
+   }
+  }
   if(this.clock<this.nextTransfer)return;
   const local=(z:number)=>allies.filter(u=>nearestLane(u.lane)===z);
   const actual=(z:number)=>allies.filter(u=>nearLane(u,z)&&Math.abs(point(u).x)<31);
@@ -56,7 +87,7 @@ export class GroundCommand{
   const candidates:{u:Unit;lane:number;score:number}[]=[];
   for(const u of allies){
    const s=this.state(u),p=point(u),source=posts.find(v=>v.z===nearestLane(u.lane));
-   if(!source||!core(u)||u.repairDrop||u.assault||s.lock>this.clock||s.transfer!==undefined||side*p.x>12||contact(u)||!nearLane(u,source.z)||s.task==='repair-site'||s.task==='hq-defense')continue;
+   if(!source||this.members.has(u)||!core(u)||u.repairDrop||u.assault||s.lock>this.clock||s.transfer!==undefined||side*p.x>12||contact(u)||!nearLane(u,source.z)||s.task==='repair-site'||s.task==='hq-defense')continue;
    const from=local(source.z),inf=from.filter(v=>v.card.id==='infantry').length,cores=from.filter(core).length;
    const safe=source.owner===team&&!threatened(source,side)&&pressure(source.z)===0;
    const stranded=source.owner!==team&&inf===0&&armor(u)&&s.idle>=5&&pressure(source.z)===0;
@@ -79,10 +110,10 @@ export class GroundCommand{
  }
  transferring(u:Unit){return this.state(u).transfer!==undefined;}
 }
-export type RepairDirective={x:number;z:number;guard:true;assault:false;task:'escort'|'wait-escort'|'evade';speed:number;exposed:boolean};
-export function repairDirective(u:Unit,own:readonly Unit[],enemy:readonly Unit[],posts:readonly Post[],side:Side,hero?:Point):RepairDirective{
+export type RepairDirective={x:number;z:number;guard:true;assault:false;task:'escort'|'wait-escort'|'evade';speed:number;exposed:boolean;escort?:Unit};
+export function repairDirective(u:Unit,own:readonly Unit[],enemy:readonly Unit[],posts:readonly Post[],side:Side,hero?:Point,preferred?:Unit):RepairDirective{
  const p=point(u),friends=own.filter(v=>v!==u&&live(v)&&core(v));
- const escort=friends.map(v=>({v,score:dist(p,point(v))+(v.lane===u.lane?0:9)+(armor(v)?-3:0)})).sort((a,b)=>a.score-b.score)[0]?.v;
+ const score=(v:Unit)=>dist(p,point(v))+(v.lane===u.lane?0:9)+(armor(v)?-3:0);const best=friends.slice().sort((a,b)=>score(a)-score(b))[0];const escort=preferred&&friends.includes(preferred)&&dist(p,point(preferred))<26&&(!best||score(preferred)<=score(best)+5)?preferred:best;
  const hostiles=enemy.filter(fighting).map(v=>({p:point(v),range:v.card.range}));if(hero)hostiles.push({p:hero,range:10});
  const threat=hostiles.sort((a,b)=>dist(p,a.p)-dist(p,b.p))[0],danger=!!threat&&dist(p,threat.p)<Math.max(7,Math.min(12,threat.range+1));
  const ahead=!!escort&&side*(p.x-point(escort).x)>1;
@@ -97,5 +128,5 @@ export function repairDirective(u:Unit,own:readonly Unit[],enemy:readonly Unit[]
   const safe=posts.filter(v=>v.owner===owner(side)&&!threatened(v,side)).sort((a,b)=>Math.abs(p.z-a.z)-Math.abs(p.z-b.z))[0];
   goal=side*p.x<=-18?{x:p.x,z:p.z}:{x:-side*(safe?12:HQ_X-15),z:safe?.z??Math.max(-8,Math.min(8,p.z))};task='wait-escort';
  }
- return {...legal(goal,p),guard:true,assault:false,task,speed,exposed:danger&&(ahead||!escort||dist(p,threat!.p)<5)};
+ return {...legal(goal,p),guard:true,assault:false,task,speed,escort,exposed:danger&&(ahead||!escort||dist(p,threat!.p)<5)};
 }

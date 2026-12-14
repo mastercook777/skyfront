@@ -22,6 +22,7 @@ export function tickProduction<C>(queue:{card:C;remaining:number}[],dt:number,ba
 export const ROLE_WEIGHT={infantry:30,tank:30,artillery:15,aa:15,repair:10} as const;
 export type ArmyRole=keyof typeof ROLE_WEIGHT|'helicopter'|'rocket'|'heavyTank';
 export function roleWeight(role:ArmyRole){return role==='heavyTank'?20:role==='helicopter'||role==='rocket'?15:ROLE_WEIGHT[role];}
-export function balancedChoice<C extends {id:ArmyRole}>(candidates:readonly C[],count:(c:C)=>number):C|undefined{
+export function balancedChoice<C extends {id:ArmyRole}>(candidates:readonly C[],count:(c:C)=>number,counter=false):C|undefined{
+ const infantry=counter?candidates.find(c=>c.id==='infantry'&&count(c)<2):undefined;if(infantry)return infantry;
  return [...candidates].sort((a,b)=>count(a)/roleWeight(a.id)-count(b)/roleWeight(b.id)||(Number(a.id==='helicopter')-Number(b.id==='helicopter')))[0];
 }

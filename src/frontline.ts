@@ -2,7 +2,7 @@ import {LANES,HQ_X,nearestLane} from './map';
 import {unitSpacing} from './unit-scale';
 import type {Role} from './formation';
 type Point={x:number;z:number};
-type Unit={card:{id:Role;speed:number;range:number;hp:number};root:{position:Point};lane:number;hp:number;fall:number;assault?:boolean;carried?:boolean};
+type Unit={card:{id:Role;speed:number;range:number;hp:number};root:{position:Point};lane:number;hp:number;fall:number;assault?:boolean;carried?:boolean;frontGuard?:boolean};
 type Side=1|-1;
 type Post={z:number;owner:'blue'|'orange'|'neutral'};
 export type FrontMode='capture'|'hold'|'advance'|'siege';
@@ -23,7 +23,7 @@ export function fronts<T extends Unit>(own:readonly T[],opponents:readonly Unit[
   const owned=posts.find(p=>p.z===lane)?.owner===(side===1?'blue':'orange');
   // Keep at most one infantry close to a secured post, and only while
   // enough other frontline units remain to attack. Never recall a distant drop.
-  const guard=owned&&local.filter(core).length>=3?local.filter(u=>u.card.id==='infantry'&&Math.hypot(u.root.position.x,u.root.position.z-lane)<11).sort((a,b)=>Math.hypot(a.root.position.x,a.root.position.z-lane)-Math.hypot(b.root.position.x,b.root.position.z-lane))[0]:undefined;
+  const eligible=local.filter(u=>u.card.id==='infantry'&&Math.hypot(u.root.position.x,u.root.position.z-lane)<11);const guard=owned&&local.filter(core).length>=3?(eligible.find(u=>u.frontGuard)??eligible.sort((a,b)=>Math.hypot(a.root.position.x,a.root.position.z-lane)-Math.hypot(b.root.position.x,b.root.position.z-lane))[0]):undefined;
   const contact=hostile.length?hostile[0]:Infinity;
   const pressure=near.filter(u=>side*u.root.position.x<10).length;
   const line=clamp(contact-5,-23,24);
