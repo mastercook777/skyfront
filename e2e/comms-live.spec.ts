@@ -13,7 +13,7 @@ for(const revision of ['r4','r8','r12','production'] as const)test('single docum
  // Record the actual DOM state at cue changes, before the browser/test
  // driver can miss a short-lived frame. This is not a synthetic cue.
  await page.addInitScript(()=>{const probe:{start:number;end:number;text:string;faceHidden:boolean;phase:string|undefined}[]=[];(window as any).__arrivalProbe=probe;
-  new MutationObserver(()=>{const game=document.getElementById('game'),card=game?.querySelector<HTMLElement>('#live-sortie .lc-card');if(game?.dataset.commsCue!=='op.arrival'||!card||card.hidden||probe.length)return;probe.push({start:Number(game.dataset.commsCueStart),end:Number(game.dataset.commsCueEnd),text:card.querySelector('.lc-subtitle')?.textContent??'',faceHidden:!!card.querySelector<HTMLElement>('.lc-face')?.hidden,phase:game.dataset.sortiePhase});}).observe(document,{subtree:true,attributes:true,childList:true});
+  new MutationObserver(()=>{const game=document.getElementById('game'),card=game?.querySelector<HTMLElement>('#live-sortie .lc-card');if(game?.dataset.commsCue!=='op.arrival'||!card||card.hidden||probe.length)return;probe.push({start:Number(game.dataset.commsCueStart),end:Number(game.dataset.commsCueEnd),text:card.querySelector('.lc-subtitle')?.textContent??'',faceHidden:!!card.querySelector<HTMLElement>('.lc-face')?.hidden,phase:game.dataset.sortiePhase});}).observe(document,{subtree:true,attributes:true,attributeFilter:['data-comms-cue','hidden','data-sortie-phase']});
  });
  await page.goto(revision==='production'?'/?preview=title&commsReview=1':'/?preview=title&comms=1&commsReview=1'+(pool?'&voicePool='+revision:''));
  await expect(page.locator('#title-start')).toBeVisible({timeout:45000});await page.locator('#title-start').click();
