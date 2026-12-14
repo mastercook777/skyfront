@@ -1,0 +1,7 @@
+# R12 — edge-anchored sortie storyboard and prelit engines
+
+Producer approves the diagonal storyboard direction. Operator: upper-left single edge-anchored horizontal cut-in, 42% × 43%. Pilot: upper-left 32% × 39% portrait and lower-right 36% × 44% throttle insert with approximately parallel diagonal edges; both enter on Pilot's original 4.8s call. Throttle holds ready until the unchanged 5.45s action, then reaches full at the existing anchor. Keep the aircraft center open; pilot subtitle occupies lower-left; relocate the skip control to upper-right only in this rehearsal. Both inserts withdraw in the same 180ms visual-only exit at 6.528s catapult; the Pilot audio is not extended and neutral cel holds during exit. Red-to-green action confirmation preserved.
+
+Standby uses the exact existing twin engine jets, at .24 normalized thrust, with bounded 24fps updates in the existing draw loop and no additional RAF. At release start at .24 then increase smoothly to 1 with original acceleration progression. No changes to OP, normal entry, character assets, voice/master files, warning, music, plane trajectory, or approved impact/dust. R12 C08 only; `&cutin=legacy` restores original card geometry and standby engine intensity, `&impact=legacy` separately compares old impact.
+
+Automated checks cover edge registration, concurrent inserts, actual paired-action screenshot, thrust continuity, synchronized exit and the full mobile/desktop match flow. Producer visual review remains necessary.
