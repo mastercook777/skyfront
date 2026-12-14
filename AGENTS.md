@@ -11,6 +11,7 @@ Mobile-first action RTS: transforming hero + autonomous army, airlift and outpos
 - Authorized production changes: fresh `release/<task>` branch, bump version, non-draft owner PR to main with acceptance criteria. Draft/other branches are experiments. Direct main is emergency/bootstrap only.
 - CI selects minimum tests from changed files: L1 build/unit; L2 affected browser suites; L3 full. Use `release/l2-...` or `release/l3-...` to raise risk. Shared infrastructure or unknown paths force L3.
 - Automatic merge, Pages, CNB and online acceptance follow. Only COMPLETED means delivered; BLOCKED retains the PR/SHA/logs. No chat polling or claims of background repair. Check actual GitHub permissions before reporting a blocker.
+- CI review images are artifact files only; never emit Base64 image data. Inspect job metadata first; filter raw logs in the tool before returning bounded error excerpts to chat (max 8 KB per job). Never load unfiltered logs or inline image payloads into context.
 - Update only affected module and brief CURRENT. Archive history; do not append it to mandatory context. Physical device/visual acceptance is separate from automated checks.
 
 For details: [release](docs/modules/release-delivery.md), [product](docs/PROTOTYPE.md), [topic router](docs/INDEX.md). Art tasks also read the appropriate art contract from the router; accepted masters only, separate core/OP tracks.

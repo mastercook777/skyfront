@@ -106,7 +106,7 @@ try{
   // only to inspect its reserved rectangle, with no simulation changes.
   const skill=await page.evaluate(()=>{const n=document.querySelector('#skill');const old=n.hidden;n.hidden=false;const b=n.getBoundingClientRect();n.hidden=old;return {x:b.x,y:b.y,right:b.right,bottom:b.bottom,w:b.width,h:b.height};});
   assert(skill.w>=44&&skill.h>=44);for(const a of d.buttons.filter(a=>a.id!=='skill'))assert(separated(skill,a,7),'reserved skill overlap '+tag);
-  assert.deepEqual(errors,[]);const shot=await page.screenshot({path:'visual-review/hud-'+width+'x'+height+'.jpg',type:'jpeg',quality:78});if(width===844&&height===320)console.log('SKYFRONT_IMAGE_hud-045='+shot.toString('base64'));
+  assert.deepEqual(errors,[]);const shot=await page.screenshot({path:'visual-review/hud-'+width+'x'+height+'.jpg',type:'jpeg',quality:78});if(width===844&&height===320)console.log('SKYFRONT_IMAGE_hud-045='+shot.byteLength+' bytes (saved to artifact)');
   console.log('SKYFRONT_HUD_LAYOUT_PASSED '+tag+' army='+Math.round(d.army.h)+'px five icons='+d.cards.map(c=>Math.round(c.icon.rect.w)).join('/'));await page.close();
  }
 }finally{await browser?.close();server.kill();}

@@ -11,7 +11,7 @@ try{
  mkdirSync('warfield-review',{recursive:true});
  const page=await browser.newPage({viewport:{width:1000,height:500},deviceScaleFactor:1});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&/shader|WebGLProgram|VALIDATE_STATUS/i.test(m.text()))errors.push(m.text());});await page.goto('http://127.0.0.1:4173/game.html');await page.waitForFunction(()=>document.querySelector('#practiceFps')?.textContent!=='--');
- const capture=async name=>{const img=await page.screenshot({path:'warfield-review/'+name+'.jpg',type:'jpeg',quality:68});console.log('SKYFRONT_WARFIELD_'+name+'='+img.toString('base64'));};
+ const capture=async name=>{const img=await page.screenshot({path:'warfield-review/'+name+'.jpg',type:'jpeg',quality:68});console.log('SKYFRONT_WARFIELD_'+name+'='+img.byteLength+' bytes (saved to artifact)');};
  await capture('hq-normal');
  // Cosmetic trajectory preview runs the same weapon profile and muzzle event.
  await page.locator('#lab').click();await (await labControl(page,'#trajectoryKind')).selectOption('battleCannon');await (await labControl(page,'#trajectoryDemo')).click();await page.waitForFunction(()=>document.querySelector('#practiceNotice').textContent.includes('LAB trajectory · battleCannon'));await capture('cannon-fire');await page.locator('#reset').click();
