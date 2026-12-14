@@ -53,6 +53,9 @@ jobs:
               rm -rf "$snapshot/$dir"
               cp -a "dist/$dir" "$snapshot/$dir"
             done
+            # Only the released voice pack, never the audition archive.
+            rm -rf "$snapshot/voice-lab"
+            node scripts/copy-runtime-voices.mjs "$snapshot"
             cp dist/version.json "$snapshot/"
             printf '%s\n' "$GITHUB_SHA" > "$snapshot/source-commit.txt"
             git -C "$snapshot" add -A
@@ -64,7 +67,7 @@ jobs:
         run: |
           set -euo pipefail
           base="https://cnb.cool/heimdall-assistant/skyfront/-/git/raw/assets-$GITHUB_SHA"
-          for path in version.json op/sortie/fortress-bow.webp op/title/pilot-motion-p3.10.json op/audio/beyond-the-skyfront-take1.mp3 hub/audio/ready-room-take2.mp3; do
+          for path in version.json op/sortie/fortress-bow.webp op/title/pilot-motion-p3.10.json op/audio/beyond-the-skyfront-take1.mp3 hub/audio/ready-room-take2.mp3 voice-lab/rehearsal-r12/report.json voice-lab/rehearsal-r12/op.launch-b-radio.mp3; do
             curl -fsSL --retry 3 --retry-all-errors --max-time 30 -H 'Origin: https://mastercook777.github.io' -D /tmp/cnb-headers "$base/$path" -o /tmp/cnb-asset
             cmp "dist/$path" /tmp/cnb-asset
             echo "CNB byte verification: $path"
