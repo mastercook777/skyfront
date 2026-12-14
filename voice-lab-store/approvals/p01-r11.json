@@ -1,0 +1,327 @@
+{
+  "schema": "skyfront.voice-approval.v1",
+  "batch": "P01-R11",
+  "status": "approved_battle_pool",
+  "source": "Producer complete P01-R11 Voice Lab export, 2026-12-14",
+  "summary": {
+    "pass": 15,
+    "fail": 2,
+    "pending": 0
+  },
+  "counts": {
+    "op.capture": 2,
+    "op.post.lost": 2,
+    "op.hq.attack": 2,
+    "op.hq.critical": 2,
+    "op.hero.critical": 2,
+    "pilot.takedown": 3,
+    "pilot.shotdown": 2
+  },
+  "selected_final_c": "pilot.takedown.c1",
+  "approved": [
+    {
+      "id": "op.capture.original",
+      "eventId": "op.capture",
+      "text": "Outpost secured.",
+      "files": {
+        "clean": "p01-r4/op.capture-clean.mp3",
+        "radio": "p01-r4/op.capture-radio.mp3"
+      },
+      "sha256": {
+        "clean": "aa4866235735e89a6c36e228626c8fcdbbd26f1acd9e9831d14a1150b63ded7d",
+        "radio": "84ecf2937eba3172ea0047286d2bb5546a5e9e45e5aa2a5ae5dea01fa9844a3a"
+      }
+    },
+    {
+      "id": "op.post.lost.original",
+      "eventId": "op.post.lost",
+      "text": "We've lost an outpost.",
+      "files": {
+        "clean": "p01-r4/op.post.lost-clean.mp3",
+        "radio": "p01-r4/op.post.lost-radio.mp3"
+      },
+      "sha256": {
+        "clean": "436c680f55a92c0181eda52b2cffe8146a9707fb38094c8658fdce47b16d5eec",
+        "radio": "ce78178f61499978591ddca10dd1fb140ac111287e4fb432cd91b80561be0954"
+      }
+    },
+    {
+      "id": "op.hq.attack.original",
+      "eventId": "op.hq.attack",
+      "text": "Our HQ is under attack.",
+      "files": {
+        "clean": "p01-r9/op.hq.attack.original-clean.mp3",
+        "radio": "p01-r9/op.hq.attack.original-radio.mp3"
+      },
+      "sha256": {
+        "clean": "14dcf4575979294462635f207da43c86cf88d808222419320b4e49bb04229875",
+        "radio": "66f39378ed9f1558d006944622234f816d64ee3d62cfac3984cba55a52188b9a"
+      }
+    },
+    {
+      "id": "op.hq.critical.original",
+      "eventId": "op.hq.critical",
+      "text": "HQ critical. We need you back.",
+      "files": {
+        "clean": "p01-r4/op.hq.critical-clean.mp3",
+        "radio": "p01-r4/op.hq.critical-radio.mp3"
+      },
+      "sha256": {
+        "clean": "e94995cf2d559f1e5472f8d4bae0a41aa883c0c71e9f0d2366f820e6e0604f80",
+        "radio": "7c1f17c95457c8e751ed961e0707008beedc0a6cb73ecefaa4f13026b877407d"
+      }
+    },
+    {
+      "id": "op.hero.critical.original",
+      "eventId": "op.hero.critical",
+      "text": "Watch out! You're taking too much damage!",
+      "files": {
+        "clean": "p01-r4/op.hero.critical-clean.mp3",
+        "radio": "p01-r4/op.hero.critical-radio.mp3"
+      },
+      "sha256": {
+        "clean": "6e0f41e7cb0f4ef6ca2d9e49b8fba5c133f499f3bfa4b7cdf23ef0876310b462",
+        "radio": "72301580262c44eeb300ef5a14617d0b03f9a51e0cd435e32a203220dda49a04"
+      }
+    },
+    {
+      "id": "pilot.takedown.a",
+      "eventId": "pilot.takedown",
+      "text": "How's that?!",
+      "files": {
+        "clean": "p01-r6/pilot.how-that-a-clean.mp3",
+        "radio": "p01-r6/pilot.how-that-a-radio.mp3"
+      },
+      "sha256": {
+        "clean": "0ef255a41769fe9376ff1b15511078acf0352a2dad0c36f9ffe4bbb5a7e8ea11",
+        "radio": "7111845a365f022ee7da8aa45ddd252ca63ed00e665c655a713a9eb9165b5697"
+      }
+    },
+    {
+      "id": "pilot.takedown.b",
+      "eventId": "pilot.takedown",
+      "text": "Not this time!",
+      "files": {
+        "clean": "p01-r6/pilot.not-this-time-b-clean.mp3",
+        "radio": "p01-r6/pilot.not-this-time-b-radio.mp3"
+      },
+      "sha256": {
+        "clean": "100a068e9656b21c05afbfede0642623e5d088b085b095d3a6c3b1d2f526752d",
+        "radio": "016271682601e32901df97f35eaca7adf61f00ddc09f321c515c5e0b2c62715a"
+      }
+    },
+    {
+      "id": "pilot.shotdown.b",
+      "eventId": "pilot.shotdown",
+      "text": "Damn it! I'm going down!",
+      "files": {
+        "clean": "p01-r5/pilot.shotdown-b-clean.mp3",
+        "radio": "p01-r5/pilot.shotdown-b-radio.mp3"
+      },
+      "sha256": {
+        "clean": "216e4674e0c1796a644b8e6cdd062f491357b23195510f0fc28a6c99956fccc8",
+        "radio": "198a6306c436a8aaf77f123016f020ca784faf95211ffdc7154e382231bc682c"
+      }
+    },
+    {
+      "id": "op.capture.alt",
+      "eventId": "op.capture",
+      "text": "We've taken the outpost!",
+      "files": {
+        "clean": "p01-r8/op.capture.alt-clean.mp3",
+        "radio": "p01-r8/op.capture.alt-radio.mp3"
+      },
+      "sha256": {
+        "clean": "84242ba5a14ff4b63be581c81638720f7766626069756f29c3004a1a312ba99d",
+        "radio": "583d2fcbbb20972a93ac3ae62356e4e212681a2476e6e7d0eacf3c274a549736"
+      }
+    },
+    {
+      "id": "op.post.lost.alt",
+      "eventId": "op.post.lost",
+      "text": "The enemy has taken our outpost!",
+      "files": {
+        "clean": "p01-r9/op.post.lost.alt-clean.mp3",
+        "radio": "p01-r9/op.post.lost.alt-radio.mp3"
+      },
+      "sha256": {
+        "clean": "45472064f7c2253baa47d9e4fe48fa1419bb9272208c435b05c525908d2d8d2e",
+        "radio": "0377aaddd5cefcd1543f5998a0be278dbb31693bf5566cee4a30253242a04e91"
+      }
+    },
+    {
+      "id": "op.hq.attack.alt",
+      "eventId": "op.hq.attack",
+      "text": "Enemy forces are hitting our HQ!",
+      "files": {
+        "clean": "p01-r8/op.hq.attack.alt-clean.mp3",
+        "radio": "p01-r8/op.hq.attack.alt-radio.mp3"
+      },
+      "sha256": {
+        "clean": "8d9ec8571441d3043728bb6937ad8e2241274c4a457cbc697cb3bdf7e8000f13",
+        "radio": "92faeea3134554fee631f81da6f2fef52c60e0709decce25553059f7708b4a13"
+      }
+    },
+    {
+      "id": "op.hq.critical.alt",
+      "eventId": "op.hq.critical",
+      "text": "Our HQ won't hold much longer!",
+      "files": {
+        "clean": "p01-r9/op.hq.critical.alt-clean.mp3",
+        "radio": "p01-r9/op.hq.critical.alt-radio.mp3"
+      },
+      "sha256": {
+        "clean": "1aa134496501713bb9ebfa24c90272ef336a0616b2822374d026b2cd7c2b99b5",
+        "radio": "d3a03a7037ba65923606a2a62b339bff6d5d64efa090220955c6ba7f81550f53"
+      }
+    },
+    {
+      "id": "op.hero.critical.alt",
+      "eventId": "op.hero.critical",
+      "text": "Vanguard, you're in serious trouble!",
+      "files": {
+        "clean": "p01-r8/op.hero.critical.alt-clean.mp3",
+        "radio": "p01-r8/op.hero.critical.alt-radio.mp3"
+      },
+      "sha256": {
+        "clean": "da2be132733dae71602c5e43d7dd1cb228de372fe2be73f7a107fe1a3e7232ef",
+        "radio": "04e133e6ba6468511f4a74dff8d7f05027b0b828dbee1ff2991d23b87769f1a6"
+      }
+    },
+    {
+      "id": "pilot.shotdown.alt",
+      "eventId": "pilot.shotdown",
+      "text": "Damn! They got me!",
+      "files": {
+        "clean": "p01-r9/pilot.shotdown.alt-clean.mp3",
+        "radio": "p01-r9/pilot.shotdown.alt-radio.mp3"
+      },
+      "sha256": {
+        "clean": "e9c9494effcf614cb5fc013e8a27ae0022e45d1030635b38cf6ce643e558ff75",
+        "radio": "d4799aca560ddda0dbeb2908bf3df63ce3bce4c5856ff4e00a095be1264ca222"
+      }
+    },
+    {
+      "id": "pilot.takedown.c1",
+      "eventId": "pilot.takedown",
+      "text": "Now that's a fight!",
+      "files": {
+        "clean": "p01-r11/pilot.takedown.c1-clean.mp3",
+        "radio": "p01-r11/pilot.takedown.c1-radio.mp3"
+      },
+      "sha256": {
+        "clean": "d4c995969632f382d83387d83dea30afbd50217a4be75f95c5425e940570dda4",
+        "radio": "4b8841a1ff0471685c33f26945ee773eaebeecfcb3d3d1c71d339625db4bcdf4"
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "id": "pilot.takedown.c2",
+      "eventId": "pilot.takedown",
+      "text": "Now that's a fight!",
+      "files": {
+        "clean": "p01-r11/pilot.takedown.c2-clean.mp3",
+        "radio": "p01-r11/pilot.takedown.c2-radio.mp3"
+      },
+      "sha256": {
+        "clean": "a3ff4f3ba0c88d9e28d5581264f98eac04696200c3b767f1b1b47ab1f2e7909b",
+        "radio": "101760456c97cf8b63f1052c6dd94256e09d0c7351327e50f7b218db92c02dea"
+      },
+      "issues": [
+        "重音/节奏"
+      ]
+    },
+    {
+      "id": "pilot.takedown.c3",
+      "eventId": "pilot.takedown",
+      "text": "Now that's a fight!",
+      "files": {
+        "clean": "p01-r11/pilot.takedown.c3-clean.mp3",
+        "radio": "p01-r11/pilot.takedown.c3-radio.mp3"
+      },
+      "sha256": {
+        "clean": "2b872fbcd6949d7f3df28ea92936c4c790b1e174d9f99e2dcdf13d4a899b857d",
+        "radio": "ecfd009c051a32247698763c3b5cd7e4a59633cadd6375a2ab77e2fd8e8d9cf1"
+      },
+      "issues": [
+        "重音/节奏"
+      ]
+    }
+  ],
+  "decisions": {
+    "op.capture.original": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "op.post.lost.original": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "op.hq.attack.original": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "op.hq.critical.original": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "op.hero.critical.original": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "pilot.takedown.a": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "pilot.takedown.b": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "pilot.shotdown.b": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "op.capture.alt": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "op.post.lost.alt": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "op.hq.attack.alt": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "op.hq.critical.alt": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "op.hero.critical.alt": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "pilot.shotdown.alt": {
+      "status": "pass",
+      "note": "R9 已验收通过，音频原样复用。"
+    },
+    "pilot.takedown.c1": {
+      "status": "pass",
+      "note": "R11 C1 最终验收通过。"
+    },
+    "pilot.takedown.c2": {
+      "status": "fail",
+      "issues": [
+        "重音/节奏"
+      ]
+    },
+    "pilot.takedown.c3": {
+      "status": "fail",
+      "issues": [
+        "重音/节奏"
+      ]
+    }
+  },
+  "runtime": "Not promoted; approved battle audio only. R10 launch and other nonbattle cues are outside this approval."
+}
