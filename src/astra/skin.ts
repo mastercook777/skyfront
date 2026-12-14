@@ -92,7 +92,8 @@ export class Skin{
    Array.from({length:n},(_,i):Point=>[u,y+Math.cos(i*2*Math.PI/n)*r*k,z+Math.sin(i*2*Math.PI/n)*r*k]))
   this.join(rings,b=>[ink,steel,gunmetal,ink,steel][b],gunmetal,gunmetal)
  }
- bake(){
+ // The default is unchanged for humanoid armor; axial aircraft frames supply their local up.
+ bake(up:Point=[0,1,0]){
   for(const [material,{position,color}] of this.batches){
    const g=new T.BufferGeometry()
    g.setAttribute('position',new T.Float32BufferAttribute(position,3))
@@ -103,7 +104,7 @@ export class Skin{
    if(material!==sensor){
     const rgb=g.attributes.color
     for(let i=0;i<normals.count;i++){
-     const occlusion=1-.36*Math.max(0,-normals.getY(i))
+     const occlusion=1-.36*Math.max(0,-(normals.getX(i)*up[0]+normals.getY(i)*up[1]+normals.getZ(i)*up[2]))
      rgb.setXYZ(i,rgb.getX(i)*occlusion,rgb.getY(i)*occlusion,rgb.getZ(i)*occlusion)
     }
    }

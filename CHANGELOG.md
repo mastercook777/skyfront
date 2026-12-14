@@ -1,3 +1,6 @@
+## v0.5.198 — Vanguard flight R4 / Astra Skin study
+- Actual Astra Skin-based refit of the R1 flight scaffold, with layered axial hull, nose, calf nacelles, recessed magazines and mirrored shared-station wing armor. Vertex color batches and local-up shading; retained R1 fins, tailplanes, canopy and weapon/transform pivots. Isolated `game-astra.html?airframe=r4` or `&gray=1`; no promotion.
+
 ## v0.5.197 — Vanguard flight R3 structural study
 - New procedural airframe with raised faceted dorsal crown, continuous forebody, blended wing-root shoulders, recessed armored magazine faces and shaped calf nacelles. Restores blue/white structural color regions and restrained gold hardware accents. Opt-in `game-astra.html?airframe=r3` or `&gray=1`; R2/R1/legacy unchanged. Preserve equipment anchors and production default.
 

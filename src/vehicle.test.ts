@@ -1,6 +1,7 @@
 import {describe,it,expect} from 'vitest';
 import * as T from 'three';
 import {createAircraft,poseAircraft,aircraftInspectionHalf,aircraftMissileOffset,type FlightRig} from './vehicle';
+import {refitFlightR4} from './astra/flight';
 describe('Vanguard interceptor airframe',()=>{
  it('keeps bilateral functional pivots, two enclosed shoulder magazines and finite economical geometry',()=>{for(const enemy of [false,true]){const g=createAircraft(enemy),r=g.userData.flightRig as FlightRig;poseAircraft(g,0,0,0);expect(r.nose.children).toContain(r.canopy);for(const pair of [r.wings,r.pods,r.fins,r.foldedArms,r.tailplanes,r.missileRacks]){expect(pair).toHaveLength(2);expect(pair[0].position.x).toBeCloseTo(-pair[1].position.x);}expect(r.missileMounts).toHaveLength(2);for(const rack of r.missileRacks){expect(r.missileMounts.filter(m=>m.parent===rack)).toHaveLength(1);expect(rack.getObjectByName('armored-magazine-hatch')).toBeDefined();expect(rack.getObjectByName('missile-store-0')).toBeUndefined();}let meshes=0,triangles=0;g.traverse(o=>{if(o instanceof T.Mesh){meshes++;if(Array.isArray(o.material))expect(o.geometry.groups.length).toBeLessThanOrEqual(2);const p=o.geometry.attributes.position;expect(p.array.every((v:number)=>Number.isFinite(v))).toBe(true);triangles+=(o.geometry.index?.count??p.count)/3;}});expect(meshes).toBeLessThan(105);expect(triangles).toBeLessThan(8500);const hull=new T.Box3();g.updateMatrixWorld(true);g.traverse(o=>{if(o instanceof T.Mesh&&!r.plumes.includes(o)){o.geometry.computeBoundingBox();hull.union(o.geometry.boundingBox!.clone().applyMatrix4(o.matrixWorld));}});const size=hull.getSize(new T.Vector3());expect(size.z).toBeGreaterThan(size.x);expect(aircraftInspectionHalf(g,1)).toBeGreaterThan(Math.max(size.x,size.z)/2);expect(aircraftInspectionHalf(g,.6)).toBeGreaterThan(aircraftInspectionHalf(g,1));}});
  it('matches visual launch offset to the center magazine and rotates with heading',()=>{const g=createAircraft(),r=g.userData.flightRig as FlightRig;for(const side of [-1,1]){const mount=r.missileMounts[side===-1?0:1],o=aircraftMissileOffset(side,0);expect(o.distanceTo(mount.getWorldPosition(new T.Vector3()))).toBeLessThan(.001);expect(aircraftMissileOffset(side,Math.PI/2).distanceTo(o.clone().applyAxisAngle(new T.Vector3(0,1,0),Math.PI/2))).toBeLessThan(.001);}});
@@ -69,4 +70,17 @@ it('R3 has a raised structural crown, distinct calf shells and recessed magazine
  for(const form of [0,.15,.5,.9,1,0]){poseAircraft(a,form,16,100);poseAircraft(b,form,16,100);for(const key of ['wings','pods','fins','tailplanes','foldedArms','missileMounts','missileRacks'] as const)for(let i=0;i<2;i++){expect(ra[key][i].position.distanceTo(rb[key][i].position)).toBeLessThan(1e-8);expect(ra[key][i].quaternion.angleTo(rb[key][i].quaternion)).toBeLessThan(1e-7);}}
  let tris=0,meshes=0;b.traverse(o=>{if(o instanceof T.Mesh){meshes++;const pos=o.geometry.attributes.position;expect(pos.array.every(Number.isFinite)).toBe(true);tris+=(o.geometry.index?.count??pos.count)/3;}});
  expect(meshes).toBeLessThan(120);expect(tris).toBeLessThan(11500);
+});
+
+it('R4 actually reuses Astra vertex-color batches, preserves R1 anchors and economical geometry',()=>{
+ const a=createAircraft(false,'astra'),b=refitFlightR4(createAircraft(false,'astra')),ra=a.userData.flightRig as FlightRig,rb=b.userData.flightRig as FlightRig;
+ expect(b.userData.airframeStyle).toBe('astra-r4');
+ for(const n of ['r4-axial-airframe','r4-axial-forebody','r4-axial-calf','r4-axial-magazine'])expect(b.getObjectByName(n)).toBeDefined();
+ for(const group of [rb.fuselage,rb.nose,...rb.pods,...rb.wings,...rb.missileRacks]){let batches=0;group.traverse(o=>{if(o instanceof T.Mesh&&o.name.startsWith('astra-')){batches++;expect(o.geometry.attributes.color.count).toBe(o.geometry.attributes.position.count);expect(o.geometry.attributes.normal.array.every(Number.isFinite)).toBe(true);}});expect(batches).toBeGreaterThan(0);}
+ for(const form of [0,.15,.5,.9,1,0]){poseAircraft(a,form,12,100);poseAircraft(b,form,12,100);for(const key of ['wings','pods','fins','tailplanes','foldedArms','missileMounts','missileRacks'] as const)for(let i=0;i<2;i++){expect(ra[key][i].position.distanceTo(rb[key][i].position)).toBeLessThan(1e-8);expect(ra[key][i].quaternion.angleTo(rb[key][i].quaternion)).toBeLessThan(1e-7);}}
+ b.updateMatrixWorld(true);
+ for(let i=0;i<2;i++)expect(rb.missileMounts[i].getWorldPosition(new T.Vector3()).distanceTo(aircraftMissileOffset(i===0?-1:1,0))).toBeLessThan(.001);
+ let tris=0,meshes=0;b.traverse(o=>{if(o instanceof T.Mesh){meshes++;const pos=o.geometry.attributes.position;expect(pos.array.every(Number.isFinite)).toBe(true);tris+=(o.geometry.index?.count??pos.count)/3;}});
+ expect(meshes).toBeLessThan(100);expect(tris).toBeLessThan(15000);
+ expect(rb.inspectionRadius).toBeGreaterThan(3);expect(rb.inspectionRadius).toBeLessThan(ra.inspectionRadius*1.12);
 });
