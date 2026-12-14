@@ -1,4 +1,7 @@
 # Current handoff — v0.5.188
+
+## Branch review · Vanguard Astra 05 · 2026-12-14
+Isolated /vanguard.html on experiment/vanguard-astra, base 80c5867 (package 0.5.190). Existing production handoff below unchanged. See modules/vanguard-spec.md for offline build, five visual iterations, matched views and browser-only match substitution. Build, 458 existing tests and six experimental checks passed. Await art review and physical phone testing before any integration.
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## C08 — warning continuity and matching red lights (provisional)

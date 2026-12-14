@@ -1,3 +1,6 @@
+## Unreleased experiment — Vanguard Astra 05
+- Isolated A/B turntable, alternate planted stance, combat geometry and browser captures. Production model and release version unchanged.
+
 ## v0.5.188 — Simulator P4 / course objectives and visual hierarchy
 - ENTER SIM shares gold SORTIE skin; separate blue course configuration. Original tactical vector diagrams and local completion check marks for four optional programs. Ordered actual-action goals, gate and landing markers, load/drop/capture direction and feedback, no unlocks or forced exits. Free practice stays unscored.
 

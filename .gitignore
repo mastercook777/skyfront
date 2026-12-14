@@ -16,3 +16,8 @@ test-results/
 
 /public/op/audio/sortie-alert-a-bs05.wav
 /public/op/audio/sortie-alert-b-bs05.wav
+
+/output/playwright/
+/output/vanguard.html
+/output/review.html
+/output/*.log
