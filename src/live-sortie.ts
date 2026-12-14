@@ -39,6 +39,8 @@ export class LiveSortie{
  private standbyTick=-1;
  private throttleSeen=false;
  actualTime(t:number){return this.c06&&t>=0?c06ActualTime(t):t;}
+ // Read the current hardware position, even when a render frame took time.
+ voiceClock(){return this.active&&this.playing&&this.clock&&this.audio.running?this.audio.time:null;}
  private assets:ReturnType<LiveSortie['images']>|null=null;
  private animatic:SortieAnimatic|null=null;
  private preparePromise:Promise<boolean>|null=null;
