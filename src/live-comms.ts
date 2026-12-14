@@ -26,7 +26,7 @@ const loadImage=async(src:string)=>{const img=new Image();img.src=src;try{await 
 let preload:Promise<Assets>|null=null;
 async function frames(role:Role){
  const loaded=await Promise.allSettled([loadImage(base+(role==='operator'?'op/title/operator-p3.10-open.webp':'op/sortie/pilot-helmet.webp')),loadImage(role==='operator'?paintedOperatorUrl:pilotMouthUrl)]);
- const [artResult,atlasResult]=loaded;if(artResult.status==='rejected'||atlasResult.status==='rejected'){for(const result of loaded)if(result.status==='fulfilled')releaseAssetImage(result.value);throw Error(loaded.filter(result=>result.status==='rejected').map(result=>String(result.reason)).join('; '));}
+ const [artResult,atlasResult]=loaded;if(artResult.status==='rejected'||atlasResult.status==='rejected'){for(const result of loaded)if(result.status==='fulfilled')releaseAssetImage(result.value);throw Error(loaded.flatMap(result=>result.status==='rejected'?[String(result.reason)]:[]).join('; '));}
  const art=artResult.value,atlas=atlasResult.value;
  const canvas=document.createElement('canvas'),patch=document.createElement('canvas');canvas.width=art.naturalWidth;canvas.height=art.naturalHeight;
  try{
