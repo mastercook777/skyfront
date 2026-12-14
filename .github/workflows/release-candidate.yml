@@ -7,7 +7,7 @@ on:
     - cron: '0 19 * * *' # daily 03:00 Singapore time; audit only, never deploy
   push:
     branches: [ci/release-infrastructure]
-    paths: ['.github/workflows/release-candidate.yml']
+    # Every repair to the fixed bootstrap branch must trigger verification.
 permissions: {}
 concurrency:
   group: skyfront-candidate-${{ github.event.pull_request.number || github.ref }}
