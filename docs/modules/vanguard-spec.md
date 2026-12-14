@@ -77,3 +77,6 @@ R2 rejected: thin-looking hull, long gold lines, disconnected modules. Producer 
 
 ## Astra flight R4 — 2026-12-14
 R3 rejected in real battle view; R1 remains comparison baseline. Producer authorizes actual reuse of Codex Astra methods. `src/astra/flight.ts` uses Skin.loft/plate/join/tri/bake with rotated axial frames, layered calf/ridge/fairing geometry, clipped inset magazine fronts and mirrored wing stations with surface-sampled markings. Skin.bake supports optional local up; original default unchanged. Preserve R1 canopy, fins, tailplanes, nozzle and all hardpoints, timing and approved humanoid. Preview `game-astra.html?airframe=r4` and gray mode. Art/phone acceptance pending; no production promotion.
+
+## Astra flight R5 — 2026-12-14
+Producer considers R4 only equal to original: repeatedly sharpening the nose and changing primary proportions is rejected. Original production airframe is the silhouette master, not R1–R4. Preserve exact nose, canopy, main wings, fins and tail geometry; keep dorsal hull, equipment locations and major section envelopes. Use Astra Skin for shallow surface-following armor, chamfered calf/nacelle shells, nozzle detail and recessed magazine front, retaining original red lid and livery hierarchy. R5 and original gray comparison in Playground; no art promotion before phone review.

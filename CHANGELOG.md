@@ -1,3 +1,6 @@
+## v0.5.200 — R5 original-proportion quality pass
+- Retain exact production nose, canopy, wings, fins and primary hull proportions. Astra Skin armor panels on the original dorsal surface, chamfered nacelle shells, local calf armor, segmented nozzle returns and recessed magazine fronts; original red hatch retained. Isolated R5 and original gray comparison. Production defaults unchanged.
+
 ## v0.5.199 — R4 dorsal stripe winding
 - Correct mirrored wing recognition-mark normals and retain wingtip navigation lights. Add a two-sided dorsal ray test before review.
 
