@@ -29,7 +29,7 @@ for(const revision of ['r4','r8','r12'] as const)test('opt-in single document re
  expect(pilot).toBeGreaterThan(0);
  await expect(game).toHaveAttribute('data-sortie-throttle-seen','true',{timeout:5000});
  await expect(game).toHaveAttribute('data-sortie-green','true',{timeout:5000});
- await expect(game).toHaveAttribute('data-sortie-impact-seen','true');await expect(game).toHaveAttribute('data-sortie-throttle-green-seen','true');await expect(page.locator('.c06-throttle-cut')).toBeHidden();
+ await expect(game).toHaveAttribute('data-sortie-impact-seen','true');if(approved){await expect(game).toHaveAttribute('data-sortie-impact-mode','translation');await expect(game).toHaveAttribute('data-sortie-dust-seen','true',{timeout:5000});expect(await page.locator('.live-sortie-stage').evaluate(e=>e.style.transform)).toBe('');}await expect(game).toHaveAttribute('data-sortie-throttle-green-seen','true');await expect(page.locator('.c06-throttle-cut')).toBeHidden();
  await page.screenshot({path:'test-results/comms-c08-pilot-'+info.project.name+'.png'});
  await expect(game).toHaveAttribute('data-comms-cue','op.arrival',{timeout:15000});
  await expect(cut.locator('.lc-face')).toBeHidden();
