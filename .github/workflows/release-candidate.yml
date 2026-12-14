@@ -138,6 +138,8 @@ jobs:
             merged=$(jq -er .merge_commit_sha <<< "$pr")
           else
             test "$(jq -r .state <<< "$pr")" = open
+            active=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=main&per_page=20" --jq '.workflow_runs[] | select(.status != "completed") | .html_url')
+            if [ -n "$active" ]; then note "BLOCKED · another deployment owns main. Re-run the failed handoff after it finishes; no merge performed. $active"; exit 1; fi
             main=$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
             if [ "$main" != "$BASE_SHA" ]; then
               note "BLOCKED · main advanced after candidate testing. Tested base: $BASE_SHA; current main: $main. Rebase/merge current main into this branch, bump version if needed, and retest. Run: $run."
@@ -152,3 +154,13 @@ jobs:
           note "DEPLOYING · v$VERSION, merged $merged. Candidate checks passed: $run. Final result will be recorded by Build and deploy."
           # Token-originated pushes do not trigger ordinary push workflows.
           gh api -X POST "repos/$REPO/actions/workflows/ci.yml/dispatches" -f ref=main -f "inputs[expected_sha]=$merged" -f "inputs[release_pr]=$PR" -f "inputs[candidate_run]=$GITHUB_RUN_ID"
+          jq -n --arg status DEPLOYING --arg pr "$PR" --arg head "$HEAD_SHA" --arg sha "$merged" --arg version "$VERSION" --arg run "$run" '{status:$status,pr:$pr,head:$head,sha:$sha,version:$version,run:$run}' > candidate-status.json
+      - name: Preserve blocked checkpoint
+        if: failure()
+        run: jq -n --arg status BLOCKED --arg pr "$PR" --arg head "$HEAD_SHA" --arg version "$VERSION" --arg prepare "$PREPARE_RESULT" --arg tests "$TEST_RESULT" --arg run "$GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID" '{status:$status,pr:$pr,head:$head,version:$version,prepare:$prepare,tests:$tests,run:$run}' > candidate-status.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-status
+          path: candidate-status.json
+          if-no-files-found: ignore
