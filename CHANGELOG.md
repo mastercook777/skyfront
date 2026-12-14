@@ -1,3 +1,6 @@
+## v0.5.186 — Simulator P2 / VR initialization
+- Formal Simulator uses live battle follow-camera scale (25/18); classic lab and inspection remain unchanged. A 2.25s live construction scan draws the grid, raises boundary/obstacle outlines, fills modules, registers Vanguard and targets, then releases HUD/input. Reduced motion bypasses the sequence; Ready Room source continues unchanged.
+
 ## v0.5.185 — Simulator P1 / continuous Ready Room
 - Hub ENTER SIM opens cool matte VR grid arena with bounded walls, virtual collision proxies and range markings. Preserve practice controls, LAB and classic direct game.html. Same Ready Room source across persistent Hub/Simulator round trip; actual sortie retires it.
 

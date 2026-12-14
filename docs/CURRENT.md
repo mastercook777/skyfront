@@ -1,11 +1,14 @@
-# Current handoff — v0.5.185
+# Current handoff — v0.5.186
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## C08 — warning continuity and matching red lights (provisional)
 Producer accepts C07 launch impact; requests matching red lights and continuous warning cadence. Five identical .87s warning segments at .78/2/3.22/4.44/5.66s with 1.22s spacing; final tail meets unchanged 6.528s launch/music. Match standby warm-white core #fff0c6, lens #f54628 and red spill #fa2f16 to guide shot. Keep C07 choreography and dialogue clocks; preserve all subsequent Hub and opt-in R8 battle-pool changes. `?comms=1` C08; `&commsCut=c07` comparison. Original C08 build/mobile flow passed retry 49178941781; combined review pending. Physical acceptance pending.
 
+## Simulator P2 — combat camera and entry ritual
+Producer accepts P1 scene and requests same follow camera as battle plus VR construction. Formal SIM shares 25/18 flight/mech scale, FOV, pitch, clamping and follow logic; legacy lab and explicit inspection retain their scales. Live 2.25s grid scan, rising boundary/obstacle edges, solid fill, frame registration ring, targets, HUD handoff; sim clock/input frozen, reduced motion skips, background pauses. Existing low-level lock cues, no Ready Room restart. Build/deploy and visual review pending.
+
 ## Simulator P1 — producer-authorized VR training
-Producer accepts mouse parallax and requests a fighting-game-like VR simulator, extending Ready Room music from Hub. Official ENTER SIM uses game.html?sim=1; matte cool grid, scale ticks, virtual walls and existing collision footprints instead of natural landscape. Same gameplay, original unit materials and practice HUD; classic game.html remains development warfield. EXIT SIM returns to Simulator Hub; LAB can still start battle. Shared Ready Room source/loop/mute persists across runtime handoff; actual sortie retires it. Added geometry and full Hub→Sim→Hub source identity tests. Build, deploy and physical visual/audio acceptance pending.
+Producer accepts mouse parallax and requests a fighting-game-like VR simulator, extending Ready Room music from Hub. Official ENTER SIM uses game.html?sim=1; matte cool grid, scale ticks, virtual walls and existing collision footprints instead of natural landscape. Same gameplay, original unit materials and practice HUD; classic game.html remains development warfield. EXIT SIM returns to Simulator Hub; LAB can still start battle. Shared Ready Room source/loop/mute persists across runtime handoff; actual sortie retires it. Added geometry and full Hub→Sim→Hub source identity tests. v0.5.185 build/440 tests/Pages verified; producer accepts P1 visual direction.
 
 ## Desktop Command Hub mouse parallax
 Producer requests PC equivalent of the approved mobile gyro. Fine-pointer mouse automatically drives the existing P33 bounded pose, with central dead zone, eased recentering, fixed console/CTA/info and original mobile sensor permission. Shared scoped lifecycle and no new render loop. Added pointer mapping and desktop browser regressions; v0.5.183 build/438 tests/Pages verified, producer accepts visual result.

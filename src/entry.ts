@@ -103,7 +103,7 @@ async function navigate(route:URL){
   root.dataset.runtimeScene=scene;root.dataset.runtimeMount=String(++serial);delete root.dataset.sortieCommand;
   const owner=scope=new SceneScope(true);if(departure)owner.own(departure.remove);p.mount(owner,route);
   if(scene==='hub'){hubWatchdog(owner);if(new URL(location.href).searchParams.get('comms')==='1')void import('./live-comms').then(m=>m.prewarmComms()).catch(()=>{});}
-  else if(scene==='opening'||!route.searchParams.has('deploy'))revealScene();
+  else if(scene==='opening'||!route.searchParams.has('deploy')&&document.getElementById('game')?.dataset.simBuild!=='link')revealScene();
   owner.later(revealScene,18000);
  }catch(e){delete root.dataset.runtimeWaiting;departure?.remove();delete root.dataset.runtimeDeparture;if(nodes)for(const el of nodes)el.remove();if(swapped){scope?.dispose();scope=null;void import('./hub-music').then(m=>m.stopReadyRoom(false,.05)).catch(()=>{});}recover(route,e);}
  finally{busy=false;}

@@ -70,10 +70,20 @@ test('VR Simulator retains the exact Ready Room source through entry and exit',a
  const source=await hub.getAttribute('data-hub-music-source'),clock=await hub.getAttribute('data-hub-music-started-at');
  await page.locator('#training').click();await page.locator('#sortie').click();
  const game=page.locator('#game');await expect(game).toHaveAttribute('data-training','vr',{timeout:30000});await expect(game).toHaveAttribute('data-session','playground');await expect(game).toHaveAttribute('data-hub-music','playing');
+ await expect(game).toHaveAttribute('data-sim-build','ready',{timeout:15000});await expect(page.locator('#sim-build')).toBeHidden();
  await expect(game).toHaveAttribute('data-hub-music-source',source!);await expect(game).toHaveAttribute('data-hub-music-started-at',clock!);
  await expect(page.locator('#practiceTargets')).toBeVisible();await expect(page.locator('#practiceSalvo')).toBeVisible();await page.locator('#practiceTargets').click();await expect(page.locator('#practiceTargetCount')).not.toHaveText('0');
  await page.screenshot({path:'test-results/vr-simulator-'+info.project.name+'.png'});
  await page.locator('#startBattle').click();await expect(hub).toHaveAttribute('data-ready','true',{timeout:30000});await expect(hub).toHaveAttribute('data-view','simulator');await expect(hub).toHaveAttribute('data-hub-music','playing');
  await expect(hub).toHaveAttribute('data-hub-music-source',source!);await expect(hub).toHaveAttribute('data-hub-music-started-at',clock!);
  expect(await page.evaluate(()=> (window as any).__readyRoomProbe.readyRoomStarts)).toBe(1);expect(errors).toEqual([]);
+});
+
+test('VR entry renders its staged construction and honors reduced motion',async({page},info)=>{
+ await page.addInitScript(()=>{const phases:string[]=[];Object.defineProperty(window,'__simPhases',{value:phases});new MutationObserver(()=>{const v=document.getElementById('game')?.dataset.simBuild;if(v&&phases.at(-1)!==v)phases.push(v);}).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['data-sim-build']});});
+ await page.goto('/game.html?sim=1');const game=page.locator('#game');await expect(game).toHaveAttribute('data-sim-build','ready',{timeout:20000});
+ expect(await page.evaluate(()=>(window as any).__simPhases)).toEqual(expect.arrayContaining(['link','grid','structure','materialize','sync','ready']));
+ await expect(page.locator('#sim-build')).toBeHidden();expect(await page.locator('#practiceTargets').evaluate(e=>e.closest('[inert]')===null)).toBe(true);
+ await page.screenshot({path:'test-results/vr-combat-camera-'+info.project.name+'.png'});
+ await page.emulateMedia({reducedMotion:'reduce'});await page.reload();await expect(game).toHaveAttribute('data-sim-build','ready',{timeout:20000});expect(await page.evaluate(()=>(window as any).__simPhases)).toEqual(['ready']);
 });
