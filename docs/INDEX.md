@@ -1,5 +1,5 @@
 # Context router
-Read AGENTS.md + CURRENT.md + this index at session start. Open only the matching topic and relevant source. Source code is authoritative for current values; playtest notes are evidence, not guarantees.
+Optional lookup: read AGENTS.md + CURRENT.md at session start, then use this index only if needed to locate the affected module. Open only the matching topic and relevant source. Source code is authoritative for current values; playtest notes are evidence, not guarantees.
 
 | Topic | Read | Source |
 |---|---|---|
@@ -23,6 +23,6 @@ Read AGENTS.md + CURRENT.md + this index at session start. Open only the matchin
 
 ## End-of-session protocol
 1. Commit implementation, tests, version and concise changelog together. Update CURRENT with scope, actual checks, blockers and next task. Use the release PR and final delivery report; never claim deployment before online acceptance.
-2. Update the owning module in place; merge overlapping rules, remove superseded requirements. New module only for an independent topic with a clear owner; do not create a document for every idea/version. Keep module files roughly <=600 words and CURRENT <=500 words. Archive dated feedback separately; Git retains old text.
+2. Update the owning module in place; merge overlapping rules, remove superseded requirements. New module only for an independent topic with a clear owner; do not create a document for every idea/version. Keep modules roughly <=600 words; AGENTS <=3 KiB and CURRENT <=1.5 KiB (CI enforced). Archive dated feedback separately; Git retains old text.
 3. Do not copy full conversations or code. Keep public docs free of personal information. If docs disagree with code, fix the relevant doc and note discrepancy.
-4. New chat: repository URL + task. Read AGENTS/CURRENT/INDEX, inspect HEAD and Pages CI, then relevant module/source. No need to load the history.
+4. New chat: repository URL + task. Read AGENTS/CURRENT, inspect HEAD and task PR/status, then the relevant module/source via this router only as needed. No need to load the history.
