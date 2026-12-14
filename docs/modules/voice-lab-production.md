@@ -1,6 +1,6 @@
 # Voice Lab independent draft production
 
-The game continues to load its bundled runtime resources. Drafts are append-only records in the `voice-lab-assets` branch, registry `voice-lab-store/catalog.json`, with audio under `public/voice-lab/`. The existing Voice Lab page merges its bundled catalog with this registry, refreshing on open, foreground and every 45 seconds. Raw GitHub is authoritative, jsDelivr is a fallback; network failures leave historical batches usable. Both sources are public; do not publish confidential or licensed third-party reference recordings.
+The game continues to load its bundled runtime resources. Drafts are append-only records in the `voice-lab-assets` branch, registry `voice-lab-store/catalog.json`, with audio under `public/voice-lab/`. The existing Voice Lab page merges its bundled catalog with this registry, refreshing once on page open/reload or when the user selects Sync new batches; no polling or foreground-triggered requests. Raw GitHub is authoritative, jsDelivr is a fallback; network failures leave historical batches usable. Both sources are public; do not publish confidential or licensed third-party reference recordings.
 
 ## Produce a draft
 
