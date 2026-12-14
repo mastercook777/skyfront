@@ -105,7 +105,9 @@ async function navigate(route:URL){
   const owner=scope=new SceneScope(true);if(departure)owner.own(departure.remove);p.mount(owner,route);
   if(scene==='hub'){hubWatchdog(owner);if(productionCommsProfile().enabled)void import('./live-comms').then(m=>m.prewarmComms()).catch(()=>{});}
   else if(scene==='opening'||!route.searchParams.has('deploy')&&document.getElementById('game')?.dataset.simBuild!=='link')revealScene();
-  owner.later(revealScene,18000);
+  // Live sortie owns its bounded start/fallback; do not uncover a blank
+  // battlefield while its visual readiness barrier is still in progress.
+  owner.later(()=>{if(scene==='battle'&&document.getElementById('game')?.dataset.sortieActive==='true')return;revealScene();},18000);
  }catch(e){delete root.dataset.runtimeWaiting;departure?.remove();delete root.dataset.runtimeDeparture;if(nodes)for(const el of nodes)el.remove();if(swapped){scope?.dispose();scope=null;void import('./hub-music').then(m=>m.stopReadyRoom(false,.05)).catch(()=>{});}recover(route,e);}
  finally{busy=false;}
 }
