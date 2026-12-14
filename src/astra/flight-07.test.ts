@@ -6,7 +6,7 @@ import {TransformationRig} from '../transformation'
 import {poseStudy} from './balance'
 import {refine} from './refine'
 import {flightStudy,matchShoulders,packNose} from './flight-07'
-import {aceWingMarkings,wingUV,mainWingSections} from '../wing-markings'
+import {aceWingMarkings,wingUV,mainWingSections,aceEdgeFlow,wingDepthAt} from '../wing-markings'
 
 const rig=(p:T.Group)=>p.userData.flightRig as FlightRig
 const pivots=(r:FlightRig)=>[r.nose,r.canopy,r.fuselage,...r.wings,...r.pods,...r.foldedArms,...r.missileRacks,
@@ -140,4 +140,21 @@ it('preserves geometry of the nose and non-wing meshes for all three livery cand
   const candidate=flightStudy(true,layout);expect(data(candidate)).toEqual(data(original));expect(wingData(candidate)).not.toEqual(wingData(original));
   if(layout==='nose')expect(noseColors(candidate)).not.toEqual(noseColors(original));else expect(noseColors(candidate)).toEqual(noseColors(original));
  }
+});
+
+it('A2 paints continuous adjacent inboard-red and outboard-navy bands on the wing surface',()=>{
+ expect(aceWingMarkings('edge-flow').filter(m=>m.color===0xc9323d)).toHaveLength(0);
+ for(const [i,row] of aceEdgeFlow.entries()){
+  expect(row.span).toBeGreaterThan(0);expect(row.span).toBeLessThan(2.22);
+  if(i)expect(row.span).toBeGreaterThan(aceEdgeFlow[i-1].span);
+  expect(row.outer).toBeLessThanOrEqual(row.split);expect(row.split).toBeLessThanOrEqual(row.inner);
+  for(const v of [row.outer,row.split,row.inner])expect(wingUV(row.span,wingDepthAt(row.span,v))[1]).toBeCloseTo(v);
+ }
+ expect(aceEdgeFlow[0].inner-aceEdgeFlow[0].split).toBeGreaterThan(0);
+ expect(aceEdgeFlow[5].inner-aceEdgeFlow[5].split).toBe(0);
+ const a=flightStudy(true,'edge-pair'),b=flightStudy(true,'edge-flow');
+ const skin=(p:T.Group)=>rig(p).wings.map(w=>{const result:number[][]=[];w.traverse(o=>{if(o instanceof T.Mesh&&o.geometry.attributes.color)result.push(Array.from(o.geometry.attributes.color.array));});return result;});
+ expect(skin(a)).not.toEqual(skin(b));
+ const snapshot=(p:T.Group)=>{const result:unknown[]=[];p.traverse(o=>{if(!(o instanceof T.Mesh))return;let n:T.Object3D|null=o;while(n){if(rig(p).wings.includes(n as T.Group))return;n=n.parent;}result.push(Array.from(o.geometry.attributes.position.array));});return result;};
+ expect(snapshot(a)).toEqual(snapshot(b));
 });

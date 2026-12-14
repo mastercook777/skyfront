@@ -1,3 +1,6 @@
+## v0.5.213 — Vanguard A2 edge-flow livery study
+- Wingman Lab A2 replaces disconnected red wing bars with a tapered inner red panel and continuous navy leading-edge recognition band, plus red on the existing shoulder strake facet. VF-25F reference informs the paint flow; original geometry, blue-white identity, wingtip lights, escorts and production default retained. A and other studies remain selectable.
+
 ## v0.5.212 — Vanguard livery studies A/B/C
 - Wingman Lab: A follows the leading edge with staggered paired bars, B uses one dominant stripe and small outer recognition tick, C removes dorsal wing bars and moves red to the nose facets while keeping red tips. Original and previous comparison preserved; lazy-loaded candidate models and fixed camera on switch. No production change.
 

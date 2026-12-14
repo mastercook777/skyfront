@@ -21,7 +21,7 @@ export function wingUV(span:number,z:number):WingPoint{
  return [x/last[0],Math.max(0,Math.min(1,(front-z)/(front-rear)))];
 }
 
-export type AceStripeLayout='original'|'swept'|'edge-pair'|'single'|'nose';
+export type AceStripeLayout='original'|'swept'|'edge-pair'|'single'|'nose'|'edge-flow';
 // Lab-only candidate. Shared source coordinates keep both bars on the existing
 // wing surface; preserve signal hue, widths, and all non-signal markings.
 export function aceWingMarkings(layout:AceStripeLayout='original'):WingMark[]{
@@ -31,6 +31,24 @@ export function aceWingMarkings(layout:AceStripeLayout='original'):WingMark[]{
  // dominant stripe and one short recognition tick. C: clean wing, nose accents.
  if(layout==='edge-pair')return marks.map((mark,i)=>i===2?{...mark,width:.095,points:[[1.13,-.39],[1.38,-.58],[1.89,-.98]]}:i===3?{...mark,width:.075,points:[[1.48,-.85],[2.00,-1.26]]}:mark);
  if(layout==='single')return marks.map((mark,i)=>i===2?{...mark,width:.125,points:[[1.17,-.65],[1.43,-.85],[1.94,-1.25]]}:i===3?{...mark,width:.055,points:[[1.91,-1.02],[2.10,-1.17]]}:mark);
- if(layout==='nose')return marks.filter((_,i)=>i!==2&&i!==3);
+ if(layout==='nose'||layout==='edge-flow')return marks.filter((_,i)=>i!==2&&i!==3);
  return marks.map((mark,i)=>i===2?{...mark,points:[[1.39,-1.12],[1.83,-1.45]]}:i===3?{...mark,points:[[1.64,-.96],[2.08,-1.29]]}:mark);
+}
+
+// A2: continuous two-tone leading-edge recognition band. Fraction is measured
+// from the leading edge towards the trailing edge of the original wing chord.
+// The inner red panel tapers to zero; navy carries the line to the outer wing.
+export const aceEdgeFlow=[
+ {span:.28,outer:.105,split:.17,inner:.265},
+ {span:.54,outer:.105,split:.17,inner:.275},
+ {span:1.08,outer:.105,split:.18,inner:.29},
+ {span:1.38,outer:.105,split:.19,inner:.245},
+ {span:1.58,outer:.105,split:.19,inner:.19},
+ {span:2.02,outer:.105,split:.18,inner:.18},
+ {span:2.15,outer:.14,split:.14,inner:.14}
+] as const;
+export function wingDepthAt(span:number,chord:number):number{
+ const rows=mainWingSections;let i=0;while(i<rows.length-2&&span>rows[i+1][0])i++;
+ const [a,af,ar]=rows[i],[b,bf,br]=rows[i+1],t=(span-a)/(b-a),front=af+(bf-af)*t,rear=ar+(br-ar)*t;
+ return front+(rear-front)*chord;
 }

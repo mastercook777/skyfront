@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {createAircraft,type FlightRig} from '../vehicle'
-import {mainWingSections,aceWingMarkings,wingUV,type AceStripeLayout} from '../wing-markings'
+import {mainWingSections,aceWingMarkings,wingUV,aceEdgeFlow,wingDepthAt,type AceStripeLayout} from '../wing-markings'
 import {Skin,type Point,white,pearl,ink,navy,blue,red,gold,gunmetal,steel,ice} from './skin'
 import type {TransformationRig} from '../transformation'
 import {strip,type Rig} from './armor'
@@ -78,7 +78,7 @@ function cockpit(r:FlightRig,near:boolean,stripes:AceStripeLayout){
  frame.bake()
 }
 
-function spine(r:FlightRig,near:boolean){
+function spine(r:FlightRig,near:boolean,stripes:AceStripeLayout){
  const body=r.fuselage
  strip(body)
  const g=new Skin(body)
@@ -111,7 +111,7 @@ function spine(r:FlightRig,near:boolean){
   // The strake descends into the shoulder saddle at its broadest section.
   shell(root,[[-1.702,.244,.089,.336,.59],[-1.145,.521,.16,.492,.626],[-.502,.577,.031,.532,.66],
    [.194,.541,.122,.503,.653],[.624,.433,.107,.291,.623],[1.047,.164,.056,.168,.515]],
-   (i,j)=>j===4||j===8?pearl:j>=5&&j<=7?navy:white)
+   (i,j)=>stripes==='edge-flow'&&i>=1&&i<=4&&j===5?0xc9323d:j===4||j===8?pearl:j>=5&&j<=7?navy:white)
   // Unequal chines wrap the stock shoulder assembly, leaving the hatch exposed.
   shell(root,[[-1.48,.062,.186,.362,.414],[-.96,.091,.19,.464,.299],[-.472,.105,.28,.556,.249],
     [.25,.105,.246,.563,.268],[.754,.081,.19,.389,.312],[1.184,.038,.145,.199,.281]],
@@ -208,6 +208,27 @@ function surfaces(r:FlightRig,i:number,s:number,near:boolean,stripes:AceStripeLa
    }
   }
  }
+ // A2 uses adjacent surface-conforming paint bands, not two floating bars.
+ // Sample both sides along the existing wing triangles; the taper terminates
+ // before the tip and the original wingtip/navigation light remain unchanged.
+ if(stripes==='edge-flow'){
+  for(let i=1;i<aceEdgeFlow.length;i++){
+   const a=aceEdgeFlow[i-1],b=aceEdgeFlow[i],steps=near?12:6;
+   const p=(t:number,edge:'outer'|'split'|'inner')=>{
+    const x=T.MathUtils.lerp(a.span,b.span,t),v=T.MathUtils.lerp(a[edge],b[edge],t);
+    return point(x,wingDepthAt(x,v));
+   };
+   for(let j=0;j<steps;j++){
+    const t=j/steps,u=(j+1)/steps;
+    const paint=(outer:'outer'|'split',inner:'split'|'inner',color:number)=>{
+     if(a[outer]===a[inner]&&b[outer]===b[inner])return;
+     const l=p(t,outer),r=p(t,inner),m=p(u,outer),n=p(u,inner);
+     g.tri(l,m,r,color);g.tri(r,m,n,color);
+    };
+    paint('outer','split',navy);paint('split','inner',0xc9323d);
+   }
+  }
+ }
  // Navigation light on the red tip.
  const nav=(x:number,z:number):Point=>[x,.024-(x-2.526)*.1,z]
  const a=nav(2.526,-1.628),b=nav(2.68,-1.681),c=nav(2.68,-1.764),d=nav(2.526,-1.731)
@@ -238,7 +259,7 @@ function surfaces(r:FlightRig,i:number,s:number,near:boolean,stripes:AceStripeLa
 export function flightStudy(near=true,stripes:AceStripeLayout='original'){
  const plane=createAircraft(),r=plane.userData.flightRig as FlightRig
  plane.userData.airframeStyle='astra-07'
- cockpit(r,near,stripes);spine(r,near)
+ cockpit(r,near,stripes);spine(r,near,stripes)
  for(const i of [0,1]){
   const s=i?1:-1
   r.missileRacks[i].add(grille())

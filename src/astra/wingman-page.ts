@@ -19,9 +19,9 @@ const orbit=new OrbitControls(camera,renderer.domElement);
 orbit.enableDamping=true;orbit.enablePan=false;orbit.minDistance=6;orbit.maxDistance=52;
 const left=createR7Wingman('02'),right=createR7Wingman('03');
 scene.add(left,right);
-const labels:Record<AceStripeLayout,string>={original:'ORIGINAL',swept:'PREVIOUS', 'edge-pair':'A · EDGE PAIR',single:'B · SINGLE + TICK',nose:'C · CLEAN WING'};
+const labels:Record<AceStripeLayout,string>={original:'ORIGINAL',swept:'PREVIOUS', 'edge-pair':'A · EDGE PAIR',single:'B · SINGLE + TICK',nose:'C · CLEAN WING','edge-flow':'A2 · EDGE FLOW'};
 const requested=new URL(location.href).searchParams.get('stripes');
-let mode='formation',burn=true,stripes:AceStripeLayout=requested&&Object.prototype.hasOwnProperty.call(labels,requested)?requested as AceStripeLayout:'edge-pair';
+let mode='formation',burn=true,stripes:AceStripeLayout=requested&&Object.prototype.hasOwnProperty.call(labels,requested)?requested as AceStripeLayout:'edge-flow';
 const leads=new Map<AceStripeLayout,T.Group>();
 function getLead(){
  let lead=leads.get(stripes);
