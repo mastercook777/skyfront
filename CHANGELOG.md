@@ -1,3 +1,6 @@
+## Unreleased experiment — Vanguard Astra 07
+- Add the isolated flight comparison and offline build. Revised aircraft silhouette, curved canopy, swept wings, twin exhausts and shared amber shoulder grilles. Includes a transformation scrubber and part colors. No production bindings.
+
 ## Unreleased experiment — Vanguard Astra 06.1
 - Compare 05 and 06.1 in the isolated studio. Ka stance, flared calf armor, leg proportions, hands, flight pod, helmet and folded wings. Production and flight models unchanged.
 
