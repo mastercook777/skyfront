@@ -135,3 +135,36 @@
 #live-sortie .c06-throttle-cut{position:absolute;top:15%;right:0;width:36%;height:43%;object-fit:cover;pointer-events:none;z-index:3;clip-path:polygon(12% 0,100% 0,100% 100%,0 100%);animation:lc05-pilot-cut .15s ease-out both}
 #live-sortie .c06-throttle-cut[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){#live-sortie .lc-card:is([data-cut=c06],[data-cut=c07],[data-cut=c08]) .lc-face,#live-sortie .lc-card:is([data-cut=c06],[data-cut=c07],[data-cut=c08]) .lc-face canvas,#live-sortie .c06-throttle-cut{animation:none!important}}
+
+/* R12: screen-edge storyboard cuts, not floating HUD cards.
+   Matched diagonal slopes on the two action panels leave the aircraft center open. */
+#live-sortie[data-composition=diagonal] .lc-card[data-kind=sortie][data-cut=c08] .lc-face{
+ left:0;right:auto;top:0;bottom:auto;width:42%;height:43%;
+ clip-path:polygon(0 0,100% 0,79% 100%,0 100%);
+ border:0;box-shadow:none;animation:lc-r12-upper .18s cubic-bezier(.22,.9,.3,1) both;
+}
+#live-sortie[data-composition=diagonal] .lc-card[data-kind=sortie][data-cut=c08] .lc-face canvas{
+ object-position:55% 49%;animation:none;transform:none;
+}
+#live-sortie[data-composition=diagonal] .lc-card[data-kind=sortie][data-cut=c08][data-role=pilot] .lc-face{
+ left:0;right:auto;top:0;bottom:auto;width:32%;height:39%;
+ clip-path:polygon(0 0,100% 0,75% 100%,0 100%);
+ animation:lc-r12-upper-pilot .16s cubic-bezier(.22,.9,.3,1) both;
+}
+#live-sortie[data-composition=diagonal] .lc-card[data-kind=sortie][data-cut=c08][data-role=pilot] .lc-face canvas{object-position:50% 48%}
+#live-sortie[data-composition=diagonal] .c06-throttle-cut{
+ top:auto;right:0;bottom:0;left:auto;width:36%;height:44%;
+ clip-path:polygon(25% 0,100% 0,100% 100%,0 100%);
+ border:0;box-shadow:none;animation:lc-r12-lower .16s cubic-bezier(.22,.9,.3,1) both;
+}
+#live-sortie[data-composition=diagonal] .lc-card[data-kind=sortie][data-cut=c08][data-role=pilot] .lc-subtitle{
+ left:4%;right:40%;bottom:6%;text-align:center;
+}
+#live-sortie[data-composition=diagonal] .lc-subtitle[hidden]{display:none!important}
+#live-sortie[data-composition=diagonal] .live-sortie-skip{top:calc(var(--logical-t,0px) + 3%);bottom:auto}
+@keyframes lc-r12-upper{from{clip-path:polygon(0 0,0 0,0 100%,0 100%)}to{clip-path:polygon(0 0,100% 0,79% 100%,0 100%)}}
+@keyframes lc-r12-upper-pilot{from{clip-path:polygon(0 0,0 0,0 100%,0 100%)}to{clip-path:polygon(0 0,100% 0,75% 100%,0 100%)}}
+@keyframes lc-r12-lower{from{clip-path:polygon(100% 0,100% 0,100% 100%,100% 100%)}to{clip-path:polygon(25% 0,100% 0,100% 100%,0 100%)}}
+@media(prefers-reduced-motion:reduce){
+ #live-sortie[data-composition=diagonal] .lc-card .lc-face,#live-sortie[data-composition=diagonal] .c06-throttle-cut{animation:none!important}
+}

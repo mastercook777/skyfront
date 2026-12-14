@@ -142,3 +142,7 @@ export function catapultImpact(elapsed:number){
  return {x:k===0?0:-2.4*k*oscillation,y:k===0?0:1.5*k*oscillation,
   dust:ease(elapsed/.075)*(1-ease((elapsed-.13)/.39))};
 }
+
+// The rehearsal holds both engines visibly lit while the aircraft is restrained.
+// The exact same thrust value is used at the first launch frame; no ignition dip.
+export function prelitLaunchThrust(progress:number,standby:boolean){return standby?.24:.24+.76*ease((progress-.04)/.32);}

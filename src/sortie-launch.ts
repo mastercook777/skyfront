@@ -1,4 +1,4 @@
-import {layeredLaunchPose,ease,clamp,catapultImpact} from './sortie-timeline';
+import {layeredLaunchPose,ease,clamp,catapultImpact,prelitLaunchThrust} from './sortie-timeline';
 // All distances are in the original 640×360 shot coordinate system. The output
 // canvas may be higher resolution; the painted scene and effects stay registered.
 type Point=[number,number];
@@ -119,10 +119,10 @@ function nozzle(c:CanvasRenderingContext2D,nx:number,ny:number,rx:number,ry:numb
  c.strokeStyle=rgba(105,189,255,.48*thrust);c.lineWidth=.045;c.beginPath();c.ellipse(0,0,.88,.88,0,0,2*Math.PI);c.stroke();
  for(let j=0;j<8;j++){const q=j*Math.PI/4+elapsed*.25;c.strokeStyle=rgba(174,228,255,.28*thrust);c.beginPath();c.moveTo(Math.cos(q)*.84,Math.sin(q)*.84);c.lineTo(Math.cos(q)*.96,Math.sin(q)*.96);c.stroke();}c.restore();
 }
-export function renderLayeredLaunch(c:CanvasRenderingContext2D,plane:HTMLImageElement,sky:HTMLImageElement,tunnel:HTMLImageElement,p:number,elapsed:number,compact=false,standby=false,polish=false,unified=false,impact?:{elapsed:number;motion:boolean}){
+export function renderLayeredLaunch(c:CanvasRenderingContext2D,plane:HTMLImageElement,sky:HTMLImageElement,tunnel:HTMLImageElement,p:number,elapsed:number,compact=false,standby=false,polish=false,unified=false,impact?:{elapsed:number;motion:boolean},prelit=false){
  const a=layeredLaunchPose(p),cam=launchCamera(p),w=a.width,h=w*plane.naturalHeight/plane.naturalWidth,x=a.x-w/2,y=a.y-h/2;
  const anchor=(u:number,v:number):Point=>[x+w*u,y+h*v];
- const ns=[anchor(.252,.725),anchor(.459,.729)],r=w*.044,ry=h*.127,thrust=standby?.035:a.thrust,len=w*(.055+.49*thrust),inside=1-a.exit;
+ const ns=[anchor(.252,.725),anchor(.459,.729)],r=w*.044,ry=h*.127,thrust=prelit?prelitLaunchThrust(p,standby):standby?.035:a.thrust,len=w*(.055+.49*thrust),inside=1-a.exit;
  const rotatePoint=([px,py]:Point):Point=>{const dx=px-a.x,dy=py-a.y,co=Math.cos(a.attitude),si=Math.sin(a.attitude);return [a.x+dx*co-dy*si,a.y+dx*si+dy*co];};
  const bg=makePlate(sky,tunnel,p,compact,standby,polish,unified),profile=launchRenderProfile(compact),sx=c.canvas.width/W,sy=c.canvas.height/H;
  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,c.canvas.width,c.canvas.height);c.save();c.scale(sx,sy);

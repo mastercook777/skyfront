@@ -130,3 +130,10 @@ describe('P4.1 production opening skip',()=>{it('becomes available after three s
 
 import {catapultImpact} from './sortie-timeline';
 describe('R12 catapult impulse',()=>{it('oscillates within fixed overscan and settles without zoom',()=>{expect(catapultImpact(-.01)).toEqual({x:0,y:0,dust:0});expect(catapultImpact(0).x).toBeCloseTo(-2.4);expect(catapultImpact(.05).x).toBeGreaterThan(0);for(let i=0;i<=520;i++){const p=catapultImpact(i/1000);expect(Math.abs(p.x)).toBeLessThanOrEqual(2.4);expect(Math.abs(p.y)).toBeLessThanOrEqual(1.5);expect(p.dust).toBeGreaterThanOrEqual(0);expect(p.dust).toBeLessThanOrEqual(1);}expect(catapultImpact(.32).x).toBe(0);expect(catapultImpact(.32).y).toBe(0);expect(catapultImpact(.52)).toEqual({x:0,y:0,dust:0});});it('releases ground dust promptly and clears before the flight handoff',()=>{expect(catapultImpact(0).dust).toBe(0);expect(catapultImpact(.04).dust).toBeGreaterThan(.4);expect(catapultImpact(.075).dust).toBe(1);expect(catapultImpact(.35).dust).toBeLessThan(.5);expect(catapultImpact(.52).dust).toBe(0);});});
+
+import {prelitLaunchThrust} from './sortie-timeline';
+import {C06,C07_SETTLE,cutinExitOpacity} from './comms-sortie-timing';
+describe('R12 diagonal launch composition',()=>{
+ it('maintains visible standby thrust without a dip at release',()=>{expect(prelitLaunchThrust(0,true)).toBe(.24);expect(prelitLaunchThrust(0,false)).toBe(.24);let previous=.24;for(let i=0;i<=100;i++){const v=prelitLaunchThrust(i/100,false);expect(v).toBeGreaterThanOrEqual(previous-1e-8);previous=v;}expect(previous).toBe(1);});
+ it('uses the same bounded 180ms visual exit after the unchanged catapult cue',()=>{expect(cutinExitOpacity(C06.go-.1)).toBe(1);expect(cutinExitOpacity(C06.go)).toBe(1);expect(cutinExitOpacity(C06.go+C07_SETTLE/2)).toBeCloseTo(.75);expect(cutinExitOpacity(C06.go+C07_SETTLE+.0001)).toBe(0);});
+});

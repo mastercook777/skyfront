@@ -1,6 +1,6 @@
 import {audioContext} from './runtime-audio';
 import {LIVE_REVEAL} from './live-entry-pose';
-import {C06,C06_REVEAL,commsCut} from './comms-sortie-timing';
+import {C06,C06_REVEAL,commsCut,C07_SETTLE,r12CompositionEnabled,cutinExitOpacity} from './comms-sortie-timing';
 import {mouthDefaults,paintedSpeakingCel,type Role,type MouthCel} from './dialogue-motion';
 import {paintedOperatorUrl,drawPaintedOperator} from './dialogue-painted-cels';
 import {pilotMouthUrl,drawPaintedPilot} from './dialogue-pilot-cels';
@@ -52,6 +52,7 @@ const initial=():Snapshot=>({captures:0,losses:0,hq:800,hero:100,heroMax:100,riv
 type Playing={cue:Cue;start:number;end:number;kind:'sortie'|'battle'|'result'};
 export class LiveComms{
  private picker=new BattleVoicePicker();private assets:Assets|null=null;private current:Playing|null=null;private source:AudioBufferSourceNode|null=null;private gain:GainNode|null=null;private prior=initial();private lastOrdinary=-Infinity;private ordinaryCount=0;private lastHQ=-Infinity;private criticalHQ=false;private criticalHero=false;private resultStart=-1;private resultIds:string[]=[];private fired=new Set<string>();private enabled=true;private volume=.85;private lastFrame='';private closed=false;
+ private readonly diagonal=r12CompositionEnabled();
  private root=document.createElement('div');private image=document.createElement('canvas');private text=document.createElement('p');private face=document.createElement('div');
  constructor(private game:HTMLElement,private sortie:HTMLElement,private result:HTMLElement,private scope:SceneScope,private duck:(active:boolean)=>void){
   this.root.className='lc-card';const query=new URL(location.href).searchParams;this.root.dataset.cut=cutVersion();this.root.dataset.mirror=String(!dialogueClock()&&query.get('pilotMirror')!=='0');this.root.hidden=true;this.root.setAttribute('aria-hidden','true');this.face.className='lc-face';this.face.append(this.image);this.text.className='lc-subtitle';this.root.append(this.face,this.text);game.append(this.root);
@@ -60,7 +61,7 @@ export class LiveComms{
  }
  setMix(enabled:boolean,volume:number){this.enabled=enabled;this.volume=volume;if(this.gain){const ctx=audioContext();this.gain.gain.setTargetAtTime(enabled?volume:0,ctx.currentTime,.035);}if(!enabled)this.duck(false);}
  reset(){this.stop();this.prior=initial();this.lastOrdinary=this.lastHQ=-Infinity;this.ordinaryCount=0;this.criticalHQ=this.criticalHero=false;this.resultStart=-1;this.resultIds=[];this.fired.clear();this.picker.reset();}
- stop(){if(this.source){try{this.source.stop();}catch{}this.source.disconnect();this.source=null;}this.gain?.disconnect();this.gain=null;this.current=null;this.root.hidden=true;this.lastFrame='';delete this.game.dataset.commsCue;delete this.game.dataset.commsVariant;delete this.game.dataset.commsCueStart;delete this.game.dataset.commsCueEnd;this.duck(false);}
+ stop(){if(this.source){try{this.source.stop();}catch{}this.source.disconnect();this.source=null;}this.gain?.disconnect();this.gain=null;this.current=null;this.root.hidden=true;this.root.style.removeProperty('opacity');this.text.hidden=false;this.lastFrame='';delete this.game.dataset.commsCue;delete this.game.dataset.commsVariant;delete this.game.dataset.commsCueStart;delete this.game.dataset.commsCueEnd;this.duck(false);}
  private begin(id:string,kind:Playing['kind'],now:number,elapsed=0){
   const cue=this.assets?.cues.get(id),frames=cue&&this.assets?.portraits[cue.role];if(!cue||!frames||elapsed>=cue.encoded_seconds.radio)return false;
   this.stop();this.current={cue,kind,start:now-elapsed,end:now-elapsed+cue.encoded_seconds.radio};
@@ -91,7 +92,12 @@ export class LiveComms{
   this.root.style.setProperty('--lc-font',Math.max(10,Math.min(15,w*.097))+'px');
   return this.root.scrollHeight<=room+2;
  }
- sortieAt(t:number){if(t<0){this.stop();return;}if((cutVersion()==='c05'&&t>=LIVE_REVEAL)||(dialogueClock()&&t>=C06_REVEAL)){if(this.current?.kind==='sortie')this.stop();return;}const cue=Array.from(this.assets?.cues.values()??[]).find(c=>c.phase==='sortie'&&c.window&&t>=sortieStart(c)&&t<sortieStart(c)+c.encoded_seconds.radio);
+ sortieAt(t:number){if(t<0){this.stop();return;}
+  // Pilot audio ends exactly at go. Retain only a neutral visual frame during
+  // the shared 180ms action-panel exit; never extend/restart the spoken cue.
+  if(this.diagonal&&this.current?.kind==='sortie'&&this.current.cue.id==='pilot.launch'&&t>=C06.go&&t<C06.go+C07_SETTLE){
+   this.text.hidden=true;this.root.style.opacity=String(cutinExitOpacity(t));const f=this.assets?.portraits.pilot?.[0];if(f&&this.lastFrame!=='pilot:0'){this.lastFrame='pilot:0';this.image.width=f.width;this.image.height=f.height;this.image.getContext('2d')!.drawImage(f,0,0);}return;
+  }if((cutVersion()==='c05'&&t>=LIVE_REVEAL)||(dialogueClock()&&t>=C06_REVEAL)){if(this.current?.kind==='sortie')this.stop();return;}const cue=Array.from(this.assets?.cues.values()??[]).find(c=>c.phase==='sortie'&&c.window&&t>=sortieStart(c)&&t<sortieStart(c)+c.encoded_seconds.radio);
   if(!cue){if(this.current?.kind==='sortie')this.stop();return;}
   if(this.current?.cue.id!==cue.id&&!this.fired.has(cue.id)&&t-sortieStart(cue)<.6){if(this.begin(cue.id,'sortie',t,t-sortieStart(cue)))this.fired.add(cue.id);}this.paint(t);
  }
