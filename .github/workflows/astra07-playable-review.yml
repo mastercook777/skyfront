@@ -1,0 +1,24 @@
+name: Astra 07 paired-form playable review
+on:
+  push:
+    branches: ['review/astra07-playable']
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx vitest run src/astra src/transformation.test.ts src/vehicle.test.ts
+      - run: node scripts/astra07-playable-review.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: astra07-playable
+          path: astra07-playable
