@@ -5,17 +5,17 @@ test('ordinary entry never mounts experiment',async({page})=>{
  await expect(page.locator('.lc-card')).toHaveCount(0);
  expect(await page.locator('#game').getAttribute('data-comms-experiment')).toBeNull();
 });
-test('opt-in single document real sortie, comms, debrief and exit',async({page},info)=>{
+for(const pool of [false,true])test('opt-in single document real sortie, comms, debrief and exit '+(pool?'R7':'R4'),async({page},info)=>{
  test.setTimeout(180000);
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  let nav=0;page.on('framenavigated',f=>{if(f===page.mainFrame())nav++;});
- await page.goto('/?preview=title&comms=1&commsReview=1');
+ await page.goto('/?preview=title&comms=1&commsReview=1'+(pool?'&voicePool=r7':''));
  await expect(page.locator('#title-start')).toBeVisible({timeout:45000});await page.locator('#title-start').click();
  await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true',{timeout:35000});
  await page.locator('#mission').click();await page.locator('#sortie').click();
  const game=page.locator('#game');
  await expect(game).toHaveAttribute('data-comms-experiment','ready',{timeout:35000});
- await expect(game).toHaveAttribute('data-comms-voices','15',{timeout:15000});
+ await expect(game).toHaveAttribute('data-comms-voices',pool?'23':'15',{timeout:15000});
  await expect(game).toHaveAttribute('data-comms-portraits','2');
  await expect(game).toHaveAttribute('data-comms-cue','op.launch',{timeout:20000});
  const cut=page.locator('#live-sortie .lc-card');
@@ -46,10 +46,10 @@ test('opt-in single document real sortie, comms, debrief and exit',async({page},
  expect(geometry.left).toBe(geometry.heroLeft);expect(geometry.width).toBe(geometry.heroWidth);expect(geometry.top).toBeGreaterThan(geometry.heroBottom);expect(geometry.bottom).toBeLessThanOrEqual(geometry.lowerTop);
  await page.screenshot({path:'test-results/comms-battle-'+info.project.name+'.png'});
  await expect(game).not.toHaveAttribute('data-comms-cue','op.hq.attack',{timeout:10000});
- await fire('rival-shotdown');await expect(game).toHaveAttribute('data-comms-cue','pilot.takedown',{timeout:10000});await expect(box.locator('.lc-subtitle')).toHaveText('Got him!');
+ await fire('rival-shotdown');await expect(game).toHaveAttribute('data-comms-cue','pilot.takedown',{timeout:10000});if(pool)await expect(game).toHaveAttribute('data-comms-variant',/^pilot\.takedown\.[abc]$/);await expect(box.locator('.lc-subtitle')).toHaveText(pool?/^(How's that\?!|Not this time!|Now that's a fight!)$/: 'Got him!');
  await expect(game).not.toHaveAttribute('data-comms-cue','pilot.takedown',{timeout:10000});
- await fire('hero-critical');await expect(game).toHaveAttribute('data-comms-cue','op.hero.critical',{timeout:10000});await expect(box.locator('.lc-subtitle')).toHaveText("Watch out! You're taking too much damage!");
- await fire('hero-shotdown');await expect(game).toHaveAttribute('data-comms-cue','pilot.shotdown',{timeout:10000});await expect(box.locator('.lc-subtitle')).toHaveText("I'm hit! Going down!");
+ await fire('hero-critical');await expect(game).toHaveAttribute('data-comms-cue','op.hero.critical',{timeout:10000});await expect(box.locator('.lc-subtitle')).toHaveText(pool?/^(Watch out! You're taking too much damage!|Vanguard, you're in serious trouble!)$/:"Watch out! You're taking too much damage!");
+ await fire('hero-shotdown');await expect(game).toHaveAttribute('data-comms-cue','pilot.shotdown',{timeout:10000});await expect(box.locator('.lc-subtitle')).toHaveText(pool?/^(Damn it! I'm going down!|No! Not like this!)$/:"I'm hit! Going down!");
  await fire('victory');await expect(page.locator('#matchEnd')).toBeVisible({timeout:15000});await expect(page.locator('#matchResult')).toHaveText('VICTORY');await expect(game).toHaveAttribute('data-comms-cue','op.victory',{timeout:10000});
  await expect(page.locator('#matchEnd .lc-card')).toBeVisible();await expect(page.locator('#copyBattleReport')).toBeVisible();await expect(page.locator('#returnPractice')).toBeVisible();await page.screenshot({path:'test-results/comms-result-'+info.project.name+'.png'});
  await page.locator('#returnPractice').click();await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true',{timeout:35000});await expect(page.locator('.lc-card')).toHaveCount(0);

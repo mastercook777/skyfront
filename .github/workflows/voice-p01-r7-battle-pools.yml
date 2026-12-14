@@ -1,0 +1,68 @@
+name: P01-R7 isolated battle voice pools
+on:
+  push:
+    branches: [voice-p01-r7-battle-pools]
+    paths: ['.github/workflows/voice-p01-r7-battle-pools.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  produce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore exact generated R7 audio and catalog from successful production step
+        uses: actions/download-artifact@v4
+        with:
+          name: p01-r7-battle-pools
+          run-id: 49178176849
+          github-token: ${{ github.token }}
+          path: .
+      - name: Validate all event pools, hashes, unchanged sortie and result audio
+        run: |
+          python - <<'PY'
+          import json,pathlib,hashlib,collections
+          lab=pathlib.Path('public/voice-lab')
+          def read(rel):return json.loads((lab/rel).read_text())
+          m=read('p01-r7/manifest.json'); rows=read('p01-r7/report.json'); old=read('p01-r4/report.json')
+          c=read('catalog.json'); assert c['latest']=='P01-R7' and len(c['versions'][-1]['items'])==15
+          assert len(rows)==23 and len(m['sha256'])==46
+          for rel,h in m['sha256'].items():assert hashlib.sha256((lab/rel).read_bytes()).hexdigest()==h,rel
+          assert [r for r in rows if r['phase']!='battle']==[r for r in old if r['phase']!='battle']
+          pools=collections.defaultdict(list)
+          for r in rows:
+              if r['phase']=='battle':pools[r['eventId']].append(r)
+          assert set(pools)=={r['id'] for r in old if r['phase']=='battle'}
+          for event,rr in pools.items():
+              assert len(set(r['text'] for r in rr))==len(rr)>=2
+              o=next(r for r in old if r['id']==event)
+              assert all(r['priority']==o['priority'] and r['role']==o['role'] for r in rr)
+          assert {r['text'] for r in pools['pilot.takedown']}=={"How's that?!","Not this time!","Now that's a fight!"}
+          assert "Damn it! I'm going down!" in {r['text'] for r in pools['pilot.shotdown']}
+          print('PASS all 7 event pools, 46 assets, unchanged nonbattle cues, and prior approvals')
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/comms-live.spec.ts --project=mobile --workers=1
+      - name: Commit audio assets after regression
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/voice-lab/p01-r7 public/voice-lab/catalog.json
+          git commit -m 'P01-R7: validated opt-in battle dialogue pools'
+          git push origin HEAD:voice-p01-r7-battle-pools
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p01-r7-battle-pools
+          path: |
+            public/voice-lab/p01-r7
+            public/voice-lab/catalog.json
+            test-results
+          if-no-files-found: ignore

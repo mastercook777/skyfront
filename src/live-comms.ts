@@ -6,10 +6,12 @@ import {paintedOperatorUrl,drawPaintedOperator} from './dialogue-painted-cels';
 import {pilotMouthUrl,drawPaintedPilot} from './dialogue-pilot-cels';
 import type {SceneScope} from './scene-scope';
 import './live-comms.css';
-type Cue={id:string;role:Role;text:string;phase:'sortie'|'battle'|'result';window:{start:number;end:number}|null;priority:number;encoded_seconds:{radio:number};files:{radio:string}};
+import {battleVoicePool,BattleVoicePicker} from './battle-voice-pool';
+type Cue={id:string;eventId?:string;role:Role;text:string;phase:'sortie'|'battle'|'result';window:{start:number;end:number}|null;priority:number;encoded_seconds:{radio:number};files:{radio:string}};
 type Portraits=Record<Role,HTMLCanvasElement[]>;
 type Assets={cues:Map<string,Cue>;buffers:Map<string,AudioBuffer>;portraits:Partial<Portraits>};
 const base=import.meta.env.BASE_URL;
+const poolEnabled=()=>new URL(location.href).searchParams.get('voicePool')==='r7';
 const cutVersion=commsCut;
 const dialogueClock=()=>cutVersion()==='c06'||cutVersion()==='c07';
 // P01-R3 Pilot ends at 5.478s. Begin on the late catapult shot, not after the battlefield is visible.
@@ -36,7 +38,7 @@ export function prewarmComms(){
  preload=(async()=>{
   const a:Assets={cues:new Map(),buffers:new Map(),portraits:{}};
   const portraitJobs=(['operator','pilot'] as const).map(async role=>{try{a.portraits[role]=await frames(role);}catch(e){console.warn('Comms portrait',role,e);}});
-  try{const response=await fetch(base+'voice-lab/p01-r4/report.json');if(!response.ok)throw Error('voice catalog');const rows=await response.json() as Cue[];if(rows.length!==15)throw Error('voice count');for(const row of rows)a.cues.set(row.id,row);
+  try{const response=await fetch(base+'voice-lab/'+(poolEnabled()?'p01-r7':'p01-r4')+'/report.json');if(!response.ok)throw Error('voice catalog');const rows=await response.json() as Cue[];if(rows.length!==(poolEnabled()?23:15))throw Error('voice count');for(const row of rows)a.cues.set(row.id,row);
    const ctx=audioContext();
    await Promise.all(rows.map(async row=>{try{const r=await fetch(base+'voice-lab/'+row.files.radio);if(!r.ok)throw Error('voice fetch');const b=await ctx.decodeAudioData(await r.arrayBuffer());if(Math.abs(b.duration-row.encoded_seconds.radio)<.2)a.buffers.set(row.id,b);}catch(e){console.warn('Comms cue',row.id,e);}}));
   }catch(e){console.warn('Comms catalog',e);}
@@ -47,7 +49,7 @@ type Snapshot={captures:number;losses:number;hq:number;hero:number;heroMax:numbe
 const initial=():Snapshot=>({captures:0,losses:0,hq:800,hero:100,heroMax:100,rivalKills:0});
 type Playing={cue:Cue;start:number;end:number;kind:'sortie'|'battle'|'result'};
 export class LiveComms{
- private assets:Assets|null=null;private current:Playing|null=null;private source:AudioBufferSourceNode|null=null;private gain:GainNode|null=null;private prior=initial();private lastOrdinary=-Infinity;private ordinaryCount=0;private lastHQ=-Infinity;private criticalHQ=false;private criticalHero=false;private resultStart=-1;private resultIds:string[]=[];private fired=new Set<string>();private enabled=true;private volume=.85;private lastFrame='';private closed=false;
+ private picker=new BattleVoicePicker();private assets:Assets|null=null;private current:Playing|null=null;private source:AudioBufferSourceNode|null=null;private gain:GainNode|null=null;private prior=initial();private lastOrdinary=-Infinity;private ordinaryCount=0;private lastHQ=-Infinity;private criticalHQ=false;private criticalHero=false;private resultStart=-1;private resultIds:string[]=[];private fired=new Set<string>();private enabled=true;private volume=.85;private lastFrame='';private closed=false;
  private root=document.createElement('div');private image=document.createElement('canvas');private text=document.createElement('p');private face=document.createElement('div');
  constructor(private game:HTMLElement,private sortie:HTMLElement,private result:HTMLElement,private scope:SceneScope,private duck:(active:boolean)=>void){
   this.root.className='lc-card';const query=new URL(location.href).searchParams;this.root.dataset.cut=cutVersion();this.root.dataset.mirror=String(!dialogueClock()&&query.get('pilotMirror')!=='0');this.root.hidden=true;this.root.setAttribute('aria-hidden','true');this.face.className='lc-face';this.face.append(this.image);this.text.className='lc-subtitle';this.root.append(this.face,this.text);game.append(this.root);
@@ -55,16 +57,16 @@ export class LiveComms{
   scope.own(()=>this.dispose());scope.onDeparture(()=>this.stop());scope.events(document).addEventListener('visibilitychange',()=>{if(document.hidden)this.stop();});scope.events(window).addEventListener('pagehide',()=>this.stop());
  }
  setMix(enabled:boolean,volume:number){this.enabled=enabled;this.volume=volume;if(this.gain){const ctx=audioContext();this.gain.gain.setTargetAtTime(enabled?volume:0,ctx.currentTime,.035);}if(!enabled)this.duck(false);}
- reset(){this.stop();this.prior=initial();this.lastOrdinary=this.lastHQ=-Infinity;this.ordinaryCount=0;this.criticalHQ=this.criticalHero=false;this.resultStart=-1;this.resultIds=[];this.fired.clear();}
- stop(){if(this.source){try{this.source.stop();}catch{}this.source.disconnect();this.source=null;}this.gain?.disconnect();this.gain=null;this.current=null;this.root.hidden=true;this.lastFrame='';delete this.game.dataset.commsCue;delete this.game.dataset.commsCueStart;delete this.game.dataset.commsCueEnd;this.duck(false);}
+ reset(){this.stop();this.prior=initial();this.lastOrdinary=this.lastHQ=-Infinity;this.ordinaryCount=0;this.criticalHQ=this.criticalHero=false;this.resultStart=-1;this.resultIds=[];this.fired.clear();this.picker.reset();}
+ stop(){if(this.source){try{this.source.stop();}catch{}this.source.disconnect();this.source=null;}this.gain?.disconnect();this.gain=null;this.current=null;this.root.hidden=true;this.lastFrame='';delete this.game.dataset.commsCue;delete this.game.dataset.commsVariant;delete this.game.dataset.commsCueStart;delete this.game.dataset.commsCueEnd;this.duck(false);}
  private begin(id:string,kind:Playing['kind'],now:number,elapsed=0){
   const cue=this.assets?.cues.get(id),frames=cue&&this.assets?.portraits[cue.role];if(!cue||!frames||elapsed>=cue.encoded_seconds.radio)return false;
   this.stop();this.current={cue,kind,start:now-elapsed,end:now-elapsed+cue.encoded_seconds.radio};
   this.root.dataset.kind=kind;this.root.dataset.role=cue.role;this.root.dataset.brief=String(id==='op.arrival');this.face.hidden=kind==='sortie'&&id==='op.arrival'&&this.root.dataset.cut!=='c03';
-  this.face.style.setProperty('--lc-scene-plate','url("'+base+(cue.role==='operator'?'hub/bridge-foreground-p10.webp':'op/cockpit-frame.webp')+'")');this.root.style.removeProperty('left');this.root.style.removeProperty('top');this.root.style.removeProperty('width');this.root.style.removeProperty('max-height');this.root.dataset.urgent=String(kind==='battle'&&cue.priority>=3);this.text.textContent=cue.text;
+  this.face.style.setProperty('--lc-scene-plate','url("'+base+(cue.role==='operator'?'hub/bridge-foreground-p10.webp':'op/cockpit-frame.webp')+'")');this.root.style.removeProperty('left');this.root.style.removeProperty('top');this.root.style.removeProperty('width');this.root.style.removeProperty('max-height');this.root.dataset.urgent=String(kind==='battle'&&cue.priority>=3&&(!poolEnabled()||cue.eventId!=='pilot.takedown'));this.text.textContent=cue.text;
   const parent=kind==='sortie'?this.sortie:kind==='result'?this.result:this.game;
   if(this.root.parentElement!==parent){if(kind==='result')parent.querySelector('.resultHeader')!.after(this.root);else parent.append(this.root);}
-  this.root.hidden=false;this.game.dataset.commsCue=id;this.game.dataset.commsCueStart=this.current.start.toFixed(3);this.game.dataset.commsCueEnd=this.current.end.toFixed(3);
+  this.root.hidden=false;this.game.dataset.commsCue=cue.eventId??id;this.game.dataset.commsVariant=id;this.game.dataset.commsCueStart=this.current.start.toFixed(3);this.game.dataset.commsCueEnd=this.current.end.toFixed(3);
   const buffer=this.assets?.buffers.get(id);
   if(buffer&&this.enabled){try{const ctx=audioContext();if(ctx.state==='running'&&elapsed<buffer.duration){const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=this.volume;source.connect(gain);gain.connect(ctx.destination);source.start(0,elapsed);this.source=source;this.gain=gain;if(!(cutVersion()==='c07'&&kind==='sortie'&&id!=='op.arrival'))this.duck(true);}}catch{/* visual fallback */}}
   this.paint(now);return true;
@@ -98,7 +100,7 @@ export class LiveComms{
   const hqCritical=s.hq<=200&&s.hq>0,heroCritical=s.hero>0&&s.hero<=s.heroMax*.25;
   if(s.hq>260)this.criticalHQ=false;if(s.hero>s.heroMax*.4||s.hero<=0)this.criticalHero=false;
   const ids:string[]=[];if(before.hero>0&&s.hero<=0)ids.push('pilot.shotdown');else if(s.rivalKills>before.rivalKills&&s.hero>0)ids.push('pilot.takedown');if(hqCritical&&!this.criticalHQ){this.criticalHQ=true;ids.push('op.hq.critical');}if(heroCritical&&!this.criticalHero){this.criticalHero=true;ids.push('op.hero.critical');}if(s.hq<before.hq&&t-this.lastHQ>=20&&!hqCritical){this.lastHQ=t;ids.push('op.hq.attack');}if(s.losses>before.losses)ids.push('op.post.lost');if(s.captures>before.captures)ids.push('op.capture');
-  for(const id of ids){const cue=this.assets?.cues.get(id);if(!cue)continue;const urgent=cue.priority>=3;if(this.current&&(!urgent||this.current.cue.priority>=cue.priority))continue;if(!urgent&&(this.ordinaryCount>=5||t-this.lastOrdinary<15))continue;if(this.begin(id,'battle',t)){if(!urgent){this.ordinaryCount++;this.lastOrdinary=t;}break;}}
+  for(const id of ids){const pool=battleVoicePool(this.assets?.cues.values()??[],id);const available=pool.filter(row=>this.assets?.buffers.has(row.id));const cue=this.picker.pick(id,available.length?available:pool);if(!cue)continue;const urgent=cue.priority>=3;if(this.current&&(!urgent||this.current.cue.priority>=cue.priority))continue;if(!urgent&&(this.ordinaryCount>=5||t-this.lastOrdinary<15))continue;if(this.begin(cue.id,'battle',t)){this.picker.played(id,cue.id);if(!urgent){this.ordinaryCount++;this.lastOrdinary=t;}break;}}
  }
  resultAt(now:number,outcome:string,timeout:boolean){
   if(this.resultStart<0){this.stop();this.resultStart=now;this.resultIds=outcome==='draw'?(timeout?['op.draw']:[]):['op.'+outcome,'pilot.'+outcome];}
