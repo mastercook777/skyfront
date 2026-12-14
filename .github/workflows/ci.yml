@@ -24,6 +24,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.identity.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - name: Require exact main candidate
@@ -44,7 +46,11 @@ jobs:
           VITE_SKYFRONT_MIRROR_ENABLED: '1'
       - run: npm test
       - name: Write immutable release identity
-        run: jq -n --arg sha "$GITHUB_SHA" --arg version "$(jq -r .version package.json)" '{sha:$sha,version:$version}' > dist/release.json
+        id: identity
+        run: |
+          version=$(jq -er .version package.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          jq -n --arg sha "$GITHUB_SHA" --arg version "$version" '{sha:$sha,version:$version}' > dist/release.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -188,6 +194,7 @@ jobs:
       PR: ${{ inputs.release_pr }}
       CANDIDATE: ${{ inputs.candidate_run }}
       EXPECTED_SHA: ${{ inputs.expected_sha }}
+      VERSION: ${{ needs.build.outputs.version }}
       BUILD: ${{ needs.build.result }}
       DEPLOY: ${{ needs.deploy.result }}
       MIRROR: ${{ needs.mirror.result }}
@@ -199,8 +206,8 @@ jobs:
           status=BLOCKED
           if [ "$BUILD/$DEPLOY/$MIRROR/$ONLINE" = success/success/success/success ]; then status=COMPLETED; fi
           run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          jq -n --arg status "$status" --arg sha "$GITHUB_SHA" --arg expected "$EXPECTED_SHA" --arg pr "$PR" --arg candidate "$CANDIDATE" --arg run "$run" --arg build "$BUILD" --arg deploy "$DEPLOY" --arg mirror "$MIRROR" --arg online "$ONLINE" '{status:$status,sha:$sha,expected_sha:$expected,pr:$pr,candidate_run:$candidate,run:$run,stages:{build:$build,deploy:$deploy,mirror:$mirror,online:$online}}' > release-status.json
-          body=$(printf '### %s · Skyfront release\n\nSHA: `%s`\n\nBuild: %s · Pages: %s · CNB: %s · online browser: %s\n\n[Delivery run](%s) · [Game](https://mastercook777.github.io/skyfront/)\n\nCOMPLETED requires all four stages. BLOCKED may mean Pages is already live but mirror/online verification failed.' "$status" "$GITHUB_SHA" "$BUILD" "$DEPLOY" "$MIRROR" "$ONLINE" "$run")
+          jq -n --arg status "$status" --arg sha "$GITHUB_SHA" --arg expected "$EXPECTED_SHA" --arg version "$VERSION" --arg pr "$PR" --arg candidate "$CANDIDATE" --arg run "$run" --arg build "$BUILD" --arg deploy "$DEPLOY" --arg mirror "$MIRROR" --arg online "$ONLINE" '{status:$status,sha:$sha,expected_sha:$expected,version:$version,pr:$pr,candidate_run:$candidate,run:$run,stages:{build:$build,deploy:$deploy,mirror:$mirror,online:$online}}' > release-status.json
+          body=$(printf '### %s · Skyfront v%s\n\nSHA: `%s`\n\nBuild: %s · Pages: %s · CNB: %s · online browser: %s\n\n[Delivery run](%s) · [Game](https://mastercook777.github.io/skyfront/)\n\nCOMPLETED requires all four stages. BLOCKED may mean Pages is already live but mirror/online verification failed.' "$status" "$VERSION" "$GITHUB_SHA" "$BUILD" "$DEPLOY" "$MIRROR" "$ONLINE" "$run")
           printf '%s\n' "$body" >> "$GITHUB_STEP_SUMMARY"
           if [[ "$PR" =~ ^[0-9]+$ ]]; then gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" >/dev/null; fi
       - uses: actions/upload-artifact@v4
