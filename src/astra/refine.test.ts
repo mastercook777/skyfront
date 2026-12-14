@@ -96,3 +96,18 @@ it.each([true,false])('keeps bilateral gold chest louvers visible from an elevat
   expect(visible).toBeGreaterThanOrEqual(2);
  }
 });
+
+it.each([true,false])('keeps the candidate gun and forearm on the close firing line (near=%s)',near=>{
+ const m=refine(createMech(),near);
+ for(const yaw of [-.5,0,.5])for(const distance of [4.1,5.3]){
+  const target=new T.Vector3(Math.sin(yaw)*distance,1,Math.cos(yaw)*distance);
+  for(let i=0;i<24;i++)poseStudy(m,0,0,1,yaw,-1,8,0,false);
+  aimRifle(m,target);
+  const axis=new T.Vector3(0,-1,0).applyQuaternion(m.gun.getWorldQuaternion(new T.Quaternion()));
+  const forearm=new T.Vector3(0,-1,0).applyQuaternion(m.elbows[1].getWorldQuaternion(new T.Quaternion()));
+  const delta=target.clone().sub(rifleMuzzle(m));
+  expect(axis.dot(forearm)).toBeGreaterThan(.97);
+  expect(delta.dot(axis)).toBeGreaterThan(0);
+  expect(delta.clone().cross(axis).length()).toBeLessThan(.06);
+ }
+});

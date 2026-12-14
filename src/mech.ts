@@ -387,40 +387,44 @@ export function poseMech(m:ReturnType<typeof createMech>,phase:number,speed:numb
  }
  syncWeapons(m);updateBladeTrail(m,attack?melee:-1,dt);
 }
-// Target-aligned right wrist with a stable roll; no left-hand support IK.
-const wristPos=new T.Vector3(),forward=new T.Vector3(),closeHeading=new T.Vector3(),rootPos=new T.Vector3(),right=new T.Vector3(),localY=new T.Vector3(),localZ=new T.Vector3(),worldUp=new T.Vector3(0,1,0),basis=new T.Matrix4(),wristWorld=new T.Quaternion(),parentInverse=new T.Quaternion();
+// Solve the actual barrel axis, including its offset above the grip. At close
+// range also steer the forearm: wrist-only aim leaves a visibly broken wrist.
+const aimOrigin=new T.Vector3(),aimDelta=new T.Vector3(),forward=new T.Vector3(),rootPos=new T.Vector3(),right=new T.Vector3(),localY=new T.Vector3(),localZ=new T.Vector3(),worldUp=new T.Vector3(0,1,0),basis=new T.Matrix4(),aimWorld=new T.Quaternion(),parentInverse=new T.Quaternion();
+function barrelOrientation(m:ReturnType<typeof createMech>,origin:T.Vector3,target:T.Vector3,boreOffset:number){
+ aimDelta.copy(target).sub(origin);
+ const horizontal=Math.hypot(aimDelta.x,aimDelta.z),distance=aimDelta.length();
+ if(horizontal<.0001){m.root.getWorldDirection(forward);forward.y=0;forward.normalize();}
+ else forward.set(aimDelta.x/horizontal,0,aimDelta.z/horizontal);
+ // The target lies on the ray offset by BORE_Z along the weapon's local +Z.
+ const pitch=T.MathUtils.clamp(Math.atan2(aimDelta.y,horizontal)-Math.asin(T.MathUtils.clamp(boreOffset/Math.max(distance,.001),-.99,.99)),-Math.PI*.44,Math.PI*.44);
+ forward.multiplyScalar(Math.cos(pitch));forward.y=Math.sin(pitch);
+ right.crossVectors(worldUp,forward).normalize();localY.copy(forward).negate();localZ.crossVectors(right,localY).normalize();
+ return aimWorld.setFromRotationMatrix(basis.makeBasis(right,localY,localZ));
+}
 export function aimRifle(m:ReturnType<typeof createMech>,target:T.Vector3){
  if(!m.equipment.ready('rifle')||m.aimBlend<=.065)return;
  m.root.updateWorldMatrix(true,true);
- const wrist=m.hands[1],parent=wrist.parent!;
- // At close range the extended arm can put the wrist almost over the target,
- // forcing a near-vertical wrist-only aim. Lower and tuck the upper arm,
- // then use a bounded downward guard instead of folding the wrist back.
+ const wrist=m.hands[1],parent=wrist.parent!,arm=m.arms[1],elbow=m.elbows[1];
  m.root.getWorldPosition(rootPos);
- closeHeading.copy(target).sub(rootPos);closeHeading.y=0;
- const close=1-T.MathUtils.smoothstep(closeHeading.length(),2.7,6.0);
- if(close>0){
-  const w=close*m.aimBlend,arm=m.arms[1],elbow=m.elbows[1];
-  arm.rotation.x+=.34*w;arm.rotation.z+=.09*w;
-  elbow.rotation.x-=.10*w;
+ const close=1-T.MathUtils.smoothstep(Math.hypot(target.x-rootPos.x,target.z-rootPos.z),5.5,8.5);
+ const weight=close*m.aimBlend;
+ if(weight>0){
+  // Retract the upper arm rather than reaching past a nearby tank. The elbow
+  // then points the forearm down the firing line; the hand remains neutral.
+  arm.rotation.x=T.MathUtils.lerp(arm.rotation.x,-.30,weight);
+  arm.rotation.z=T.MathUtils.lerp(arm.rotation.z,.27,weight);
+  m.root.updateWorldMatrix(true,true);
+  elbow.getWorldPosition(aimOrigin);
+  const desired=barrelOrientation(m,aimOrigin,target,BORE_Z);
+  elbow.parent!.getWorldQuaternion(parentInverse).invert();
+  elbow.quaternion.slerp(parentInverse.multiply(desired),weight);
   m.root.updateWorldMatrix(true,true);
  }
- wrist.getWorldPosition(wristPos);forward.copy(target).sub(wristPos);
- if(forward.lengthSq()<.001)return;forward.normalize();
- if(close>0){
-  if(closeHeading.lengthSq()<.001){m.root.getWorldDirection(closeHeading);closeHeading.y=0;}
-  closeHeading.normalize();
-  // Blend toward the target's body-relative bearing if the wrist has passed it.
-  const horizontal=Math.hypot(forward.x,forward.z);
-  const pitch=Math.atan2(forward.y,horizontal);
-  const bounded=T.MathUtils.clamp(pitch,-Math.PI*.30,Math.PI*.30);
-  closeHeading.set(closeHeading.x*Math.cos(bounded),Math.sin(bounded),closeHeading.z*Math.cos(bounded));
-  forward.lerp(closeHeading,close).normalize();
- }
- right.crossVectors(worldUp,forward);if(right.lengthSq()<.001)right.set(1,0,0);else right.normalize();
- localY.copy(forward).negate();localZ.crossVectors(right,localY).normalize();
- basis.makeBasis(right,localY,localZ);wristWorld.setFromRotationMatrix(basis);
- parent.getWorldQuaternion(parentInverse).invert();wrist.quaternion.slerp(parentInverse.multiply(wristWorld),m.aimBlend>.75?1:m.aimBlend);
+ wrist.getWorldPosition(aimOrigin);
+ if(aimOrigin.distanceToSquared(target)<.001)return;
+ const desired=barrelOrientation(m,aimOrigin,target,BORE_Z*close);
+ parent.getWorldQuaternion(parentInverse).invert();
+ wrist.quaternion.slerp(parentInverse.multiply(desired),m.aimBlend>.75?1:m.aimBlend);
  syncWeapons(m);
 }
 export function rifleMuzzle(m:ReturnType<typeof createMech>,secondary=false){return (secondary?m.extraMuzzle:m.muzzle).getWorldPosition(new T.Vector3());}

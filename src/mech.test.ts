@@ -61,23 +61,26 @@ it('carries the approved flight wing colors and detail onto the rear of both fol
 
 it('shares the actual magazine and nozzle geometry between flight and humanoid forms',()=>{for(const enemy of [false,true]){const m=createMech(enemy),air=createAircraft(enemy),f=air.userData.flightRig as FlightRig;expect(m.missileRacks).toHaveLength(2);expect(m.mainEngines).toHaveLength(2);for(let i=0;i<2;i++){const rack=m.missileRacks[i],flight=f.missileRacks[i];expect(rack.parent).toBe(m.arms[i]);expect(m.missileMounts[i].parent).toBe(rack);for(const name of ['pack-mounting-saddle','armored-magazine-hatch','hatch-identification','pack-service-panels']){const a=rack.getObjectByName(name)!,b=flight.getObjectByName(name)!;expect(a).toBeDefined();expect(b).toBeDefined();expect(a.children.length).toBe(b.children.length);if(a instanceof T.Mesh&&b instanceof T.Mesh){expect(Array.from(a.geometry.attributes.position.array)).toEqual(Array.from(b.geometry.attributes.position.array));expect(Array.from(a.geometry.attributes.color.array)).toEqual(Array.from(b.geometry.attributes.color.array));}}const nozzle=m.mainEngines[i],flightNozzle=f.pods[i].getObjectByName('main-engine-nozzle')!;expect(nozzle.parent).toBe(m.legJets[i].parent);const rim=nozzle.getObjectByName('engine-metal-rim') as T.Mesh,flightRim=flightNozzle.getObjectByName('engine-metal-rim') as T.Mesh;expect(Array.from(rim.geometry.attributes.position.array)).toEqual(Array.from(flightRim.geometry.attributes.position.array));const core=nozzle.getObjectByName('engine-core') as T.Mesh;expect(core.material).toBeInstanceOf(T.MeshStandardMaterial);expect(m.knees[i].getObjectByName('nacelle-service-markings')).toBeDefined();}for(const [speed,form,aim,melee] of [[0,1,null,-1],[5,1,null,-1],[0,1,.3,.35],[0,.5,null,-1]] as [number,number,number|null,number][]){poseMech(m,1,speed,form,aim,melee);m.root.updateMatrixWorld(true);for(const node of [...m.missileRacks,...m.mainEngines])expect(node.matrixWorld.elements.every(Number.isFinite)).toBe(true);expect(m.legJets.every(j=>!j.visible)).toBe(true);}}});
 
-// Near guard belongs to shared legacy/Astra pose logic, not the replacement skin.
-it('tucks the firing arm and keeps a forward, nonvertical close-range rifle guard on both teams',()=>{
- for(const enemy of [false,true])for(const heading of [0,Math.PI/2,-Math.PI*.7]){
-  const m=createMech(enemy);m.root.rotation.y=heading;
-  const direction=new T.Vector3(Math.sin(heading),0,Math.cos(heading));
-  const target=direction.clone().multiplyScalar(2.8);target.y=1;
+// Actual near rifle range starts beyond the automatic melee radius (3.8).
+it('aligns barrel and forearm with a close ground target instead of rotating the wrist alone',()=>{
+ for(const enemy of [false,true])for(const heading of [0,Math.PI/2,-Math.PI*.7])for(const distance of [4.1,5.2]){
+  const m=createMech(enemy);m.root.rotation.y=heading;m.root.position.set(9,0,-3);
+  const target=m.root.position.clone().add(new T.Vector3(Math.sin(heading)*distance,1,Math.cos(heading)*distance));
   poseMech(m,0,0,1,0,-1,8,.24,false);
   const before=m.arms[1].rotation.x;
+  for(let i=0;i<20;i++)poseMech(m,0,0,1,0,-1,8,0,false);
   aimRifle(m,target);
-  expect(m.arms[1].rotation.x).toBeGreaterThan(before+.15);
+  expect(m.arms[1].rotation.x).toBeGreaterThan(before+.3);
   const axis=new T.Vector3(0,-1,0).applyQuaternion(m.gun.getWorldQuaternion(new T.Quaternion()));
-  expect(axis.dot(direction)).toBeGreaterThan(.30);
-  expect(axis.y).toBeGreaterThan(-.9);
-  expect(rifleMuzzle(m).y).toBeGreaterThan(0);
+  const forearm=new T.Vector3(0,-1,0).applyQuaternion(m.elbows[1].getWorldQuaternion(new T.Quaternion()));
+  expect(axis.dot(forearm)).toBeGreaterThan(.97);
+  const muzzle=rifleMuzzle(m),delta=target.clone().sub(muzzle);
+  expect(delta.dot(axis)).toBeGreaterThan(0);
+  expect(delta.clone().cross(axis).length()).toBeLessThan(.06);
+  expect(muzzle.y).toBeGreaterThan(0);
   expect(m.gun.getWorldPosition(new T.Vector3()).distanceTo(m.rifleHand.getWorldPosition(new T.Vector3()))).toBeLessThan(.25);
   poseMech(m,0,0,1,0,-1,8,.24,false);
-  const mid=m.arms[1].rotation.x,far=direction.clone().multiplyScalar(10);far.y=1;
+  const mid=m.arms[1].rotation.x,far=m.root.position.clone().add(new T.Vector3(Math.sin(heading)*10,1,Math.cos(heading)*10));
   aimRifle(m,far);expect(m.arms[1].rotation.x).toBeCloseTo(mid,8);
   poseMech(m,0,0,1,0,.3);const blade=m.hands[1].quaternion.clone();
   aimRifle(m,target);expect(m.hands[1].quaternion.angleTo(blade)).toBeLessThan(1e-6);

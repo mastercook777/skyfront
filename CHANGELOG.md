@@ -1,3 +1,6 @@
+## v0.5.193 — Close rifle forearm alignment
+- Producer accepts chest louvers; near firing still looked like a hanging gun. Replace wrist-only correction with a retracted upper arm and target-aligned forearm, solving the barrel offset from the grip. Preserve the far pose, weapon mounts, melee and gameplay. Astra remains in the separate review route.
+
 ## v0.5.192 — Vanguard chest louvers and close-range rifle guard
 - Restore three gold louvers per side at combat detail with a recessed intake throat. Shared close-range rifle stance tucks the upper arm and bounds downward aim, without changing damage, range or equipment timing. Astra stays opt-in in the separate Playground.
 
