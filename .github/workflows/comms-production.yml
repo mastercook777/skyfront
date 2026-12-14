@@ -1,4 +1,4 @@
-name: Production R12 release verification
+name: Production R12 release verification — protected catapult
 on:
   push:
     branches: [production-comms-r12]
