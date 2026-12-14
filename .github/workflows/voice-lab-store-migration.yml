@@ -1,0 +1,67 @@
+name: Voice Lab independent store migration and review checks
+on:
+  push:
+    branches: [voice-lab-independent-pipeline]
+    paths: ['.github/workflows/voice-lab-store-migration.yml']
+permissions:
+  contents: write
+jobs:
+  migrate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate historical assets and store bootstrap
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python tools/voice-lab/draft_store.py verify P01-R10
+          python tools/voice-lab/draft_store.py verify P01-R11
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/voice-lab-review.spec.ts e2e/voice-lab-launch-r10.spec.ts e2e/voice-lab-draft-store.spec.ts --workers=1
+      - name: Publish existing R10 and R11 independently without game deploy
+        run: |
+          python tools/voice-lab/draft_store.py publish P01-R10 &
+          a=$!
+          python tools/voice-lab/draft_store.py publish P01-R11 &
+          b=$!
+          wait "$a"
+          wait "$b"
+      - name: Check independent registry and exact audio online
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,time,urllib.request
+          root='https://raw.githubusercontent.com/mastercook777/skyfront/voice-lab-assets/'
+          def get(p):
+              for i in range(6):
+                  try:
+                      with urllib.request.urlopen(root+p+'?run='+os.environ['GITHUB_RUN_ID']+'&attempt='+str(i),timeout=15) as r:return r.read()
+                  except Exception as e:print(e);time.sleep(3)
+              raise RuntimeError(p)
+          for i in range(8):
+              c=json.loads(get('voice-lab-store/catalog.json'));found={e['version']['id']:e for e in c['versions']}
+              if {'P01-R10','P01-R11'}<=set(found):break
+              time.sleep(5)
+          else:raise RuntimeError('Registry has not propagated')
+          for batch in ('P01-R10','P01-R11'):
+              e=found[batch]
+              for item in e['version']['items']:
+                  for p in item['files'].values():
+                      if p.startswith(batch.lower()+'/'):
+                          assert hashlib.sha256(get('public/voice-lab/'+p)).hexdigest()==e['assets'][p],p
+          print('PUBLIC STORE VERIFIED: two parallel drafts, both catalog entries and all new audio bytes')
+          PY
+      - name: Refresh CDN registry
+        run: curl --max-time 15 -fsS 'https://purge.jsdelivr.net/gh/mastercook777/skyfront@voice-lab-assets/voice-lab-store/catalog.json' || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-lab-store-migration-tests
+          path: test-results
+          if-no-files-found: ignore
