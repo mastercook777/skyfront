@@ -1,0 +1,1365 @@
+[
+  {
+    "id": "op.launch",
+    "role": "operator",
+    "scene": "launch",
+    "label": "出击许可",
+    "text": "Vanguard, cleared for launch.",
+    "shortText": "Vanguard, cleared to launch.",
+    "maxSeconds": 2.5,
+    "phase": "sortie",
+    "window": {
+      "start": 1,
+      "end": 3.5
+    },
+    "priority": 1,
+    "cooldown": 0,
+    "maxPerMatch": 1,
+    "trigger": "normal sortie clock at 1.0; do not play on late load/skip",
+    "revisionReference": "preserve",
+    "performanceTarget": "Keep P01 exact assets; no feedback requiring revision.",
+    "voice": "B",
+    "voiceLabel": "B · Operator",
+    "sceneLabel": "出击许可",
+    "style": "default",
+    "identity": "Original selected B, context reference",
+    "direction": "Keep P01 exact assets; no feedback requiring revision. (reference and punctuation conditioning; no native instruct)",
+    "seconds": 2.08,
+    "wall": 0,
+    "encoded_seconds": {
+      "clean": 2.136,
+      "radio": 2.136
+    },
+    "method": "exact P01-R3 retained",
+    "attempts": 0,
+    "files": {
+      "clean": "p01-r4/op.launch-clean.mp3",
+      "radio": "p01-r4/op.launch-radio.mp3"
+    },
+    "previous_features": {
+      "median_f0": 381.49,
+      "tail_semitones": -11.6
+    },
+    "selected_features": {
+      "median_f0": 381.49,
+      "tail_semitones": -11.6
+    },
+    "candidates": [],
+    "source_revision": "p01-r3"
+  },
+  {
+    "id": "pilot.launch",
+    "role": "pilot",
+    "scene": "launch",
+    "label": "出击回应",
+    "text": "Roger. Launching!",
+    "shortText": "Launching!",
+    "maxSeconds": 1.8,
+    "phase": "sortie",
+    "window": {
+      "start": 3.75,
+      "end": 5.55
+    },
+    "priority": 1,
+    "cooldown": 0,
+    "maxPerMatch": 1,
+    "trigger": "normal sortie clock 3.75, after clearance; skip if expired",
+    "voice": "B",
+    "voiceLabel": "B · Pilot",
+    "sceneLabel": "出击回应",
+    "style": "default",
+    "identity": "Fixed original B reference master",
+    "direction": "Reference-conditioned Base ICL, not native instruct. normal sortie clock 3.75, after clearance; skip if expired",
+    "seconds": 1.68,
+    "wall": 0,
+    "inference_seconds": 10.83,
+    "encoded_seconds": {
+      "clean": 1.728,
+      "radio": 1.728
+    },
+    "method": "exact P01-R3 retained",
+    "attempts": 0,
+    "files": {
+      "clean": "p01-r4/pilot.launch-clean.mp3",
+      "radio": "p01-r4/pilot.launch-radio.mp3"
+    },
+    "source_revision": "p01-r3"
+  },
+  {
+    "id": "op.arrival",
+    "role": "operator",
+    "scene": "arrival",
+    "label": "任务简报",
+    "text": "Secure the outposts. Push toward enemy HQ.",
+    "shortText": "Secure the outposts. Target enemy HQ.",
+    "maxSeconds": 3.4,
+    "phase": "sortie",
+    "window": {
+      "start": 8.7,
+      "end": 12.1
+    },
+    "priority": 1,
+    "cooldown": 0,
+    "maxPerMatch": 1,
+    "trigger": "normal live entry clock 8.7; skip if expired",
+    "voice": "B",
+    "voiceLabel": "B · Operator",
+    "sceneLabel": "任务简报",
+    "style": "default",
+    "identity": "Fixed original B reference master",
+    "direction": "Reference-conditioned Base ICL, not native instruct. normal live entry clock 8.7; skip if expired",
+    "seconds": 2.96,
+    "wall": 0,
+    "inference_seconds": 18.88,
+    "encoded_seconds": {
+      "clean": 3.024,
+      "radio": 3.024
+    },
+    "method": "exact P01-R3 retained",
+    "attempts": 0,
+    "files": {
+      "clean": "p01-r4/op.arrival-clean.mp3",
+      "radio": "p01-r4/op.arrival-radio.mp3"
+    },
+    "source_revision": "p01-r3"
+  },
+  {
+    "id": "op.capture.original",
+    "role": "operator",
+    "scene": "capture",
+    "label": "占领据点",
+    "text": "Outpost secured.",
+    "shortText": "Outpost secured.",
+    "maxSeconds": 1.5,
+    "phase": "battle",
+    "window": null,
+    "priority": 1,
+    "cooldown": 25,
+    "maxPerMatch": 3,
+    "trigger": "real blue ownership transition",
+    "revisionReference": "briefing",
+    "performanceTarget": "Matter-of-fact report, no celebratory lift.",
+    "synthesisText": "Outpost secured.",
+    "synthesisShortText": "Outpost secured.",
+    "fallbackTexts": [
+      "Outpost secured.",
+      "Outpost secure."
+    ],
+    "voice": "B",
+    "voiceLabel": "B · Operator",
+    "sceneLabel": "占领据点",
+    "style": "retained",
+    "identity": "Original selected B, context reference",
+    "direction": "Matter-of-fact report, no celebratory lift. (reference and punctuation conditioning; no native instruct)",
+    "seconds": 1.44,
+    "wall": 0,
+    "encoded_seconds": {
+      "clean": 1.488,
+      "radio": 1.488
+    },
+    "method": "exact P01-R3 retained",
+    "attempts": 0,
+    "files": {
+      "clean": "p01-r4/op.capture-clean.mp3",
+      "radio": "p01-r4/op.capture-radio.mp3"
+    },
+    "previous_features": {
+      "median_f0": 339.68,
+      "tail_semitones": -7.78
+    },
+    "selected_features": {
+      "median_f0": 339.68,
+      "tail_semitones": -7.78
+    },
+    "candidates": [
+      {
+        "trial": 0,
+        "text": "Outpost secured.",
+        "seconds": 1.52,
+        "accepted_duration": false
+      },
+      {
+        "trial": 1,
+        "text": "Outpost secured.",
+        "seconds": 1.76,
+        "accepted_duration": false
+      },
+      {
+        "trial": 2,
+        "text": "Outpost secure.",
+        "seconds": 1.6,
+        "accepted_duration": false
+      },
+      {
+        "trial": 3,
+        "text": "Outpost secure.",
+        "seconds": 1.68,
+        "accepted_duration": false
+      }
+    ],
+    "source_revision": "p01-r4",
+    "eventId": "op.capture"
+  },
+  {
+    "id": "op.post.lost.original",
+    "role": "operator",
+    "scene": "post-lost",
+    "label": "丢失据点",
+    "text": "We've lost an outpost.",
+    "shortText": "We've lost an outpost.",
+    "maxSeconds": 2,
+    "phase": "battle",
+    "window": null,
+    "priority": 2,
+    "cooldown": 25,
+    "maxPerMatch": 2,
+    "trigger": "real blue ownership loss",
+    "revisionReference": "serious",
+    "performanceTarget": "Concerned, controlled, declarative falling ending.",
+    "synthesisText": "We've lost an outpost.",
+    "synthesisShortText": "Outpost lost.",
+    "fallbackTexts": [
+      "We've lost an outpost.",
+      "Outpost lost."
+    ],
+    "voice": "B",
+    "voiceLabel": "B · Operator",
+    "sceneLabel": "丢失据点",
+    "style": "retained",
+    "identity": "Original selected B, context reference",
+    "direction": "Concerned, controlled, declarative falling ending. (reference and punctuation conditioning; no native instruct)",
+    "seconds": 1.92,
+    "wall": 0,
+    "encoded_seconds": {
+      "clean": 1.968,
+      "radio": 1.968
+    },
+    "method": "exact P01-R3 retained",
+    "attempts": 0,
+    "files": {
+      "clean": "p01-r4/op.post.lost-clean.mp3",
+      "radio": "p01-r4/op.post.lost-radio.mp3"
+    },
+    "previous_features": {
+      "median_f0": 260.42,
+      "tail_semitones": -5.14
+    },
+    "selected_features": {
+      "median_f0": 317.4,
+      "tail_semitones": -4.97
+    },
+    "candidates": [
+      {
+        "trial": 0,
+        "text": "We've lost an outpost.",
+        "seconds": 1.6,
+        "features": {
+          "median_f0": 338.14,
+          "tail_semitones": -5.7
+        },
+        "score": 0.175,
+        "accepted_duration": true
+      },
+      {
+        "trial": 1,
+        "text": "We've lost an outpost.",
+        "seconds": 1.92,
+        "features": {
+          "median_f0": 317.4,
+          "tail_semitones": -4.97
+        },
+        "score": 0.045,
+        "accepted_duration": true
+      }
+    ],
+    "source_revision": "p01-r4",
+    "eventId": "op.post.lost"
+  },
+  {
+    "id": "op.hq.attack.original",
+    "role": "operator",
+    "scene": "hq-attack",
+    "label": "HQ受袭",
+    "text": "Our HQ is under attack.",
+    "shortText": "Our HQ is under attack.",
+    "maxSeconds": 2.8,
+    "phase": "battle",
+    "window": null,
+    "priority": 3,
+    "cooldown": 40,
+    "maxPerMatch": 2,
+    "trigger": "new HQ damage episode; only if threat remains current",
+    "revisionReference": "serious",
+    "performanceTarget": "Urgent, direct, emphasis on HQ, no cheerful upward finish.",
+    "synthesisText": "Our HQ is under attack.",
+    "synthesisShortText": "HQ under attack.",
+    "fallbackTexts": [
+      "Our HQ is under attack.",
+      "HQ under attack."
+    ],
+    "voice": "B",
+    "voiceLabel": "B · Operator",
+    "sceneLabel": "HQ受袭",
+    "style": "directed",
+    "identity": "Direct same-character reference clone; no pitch/time modification or rejected audio reuse; listening required",
+    "direction": "参考已通过的受袭演绎：成熟稳定、警觉而不尖锐。",
+    "seconds": 2.08,
+    "wall": 79.38,
+    "encoded_seconds": {
+      "clean": 2.136,
+      "radio": 2.136
+    },
+    "method": "exact P01-R3 retained",
+    "attempts": 0,
+    "files": {
+      "clean": "p01-r9/op.hq.attack.original-clean.mp3",
+      "radio": "p01-r9/op.hq.attack.original-radio.mp3"
+    },
+    "previous_features": {
+      "median_f0": 288.11,
+      "tail_semitones": -6.03
+    },
+    "selected_features": {
+      "median_f0": 362.96,
+      "tail_semitones": -3.18
+    },
+    "candidates": [
+      {
+        "trial": 0,
+        "text": "Our HQ is under attack.",
+        "seconds": 1.92,
+        "features": {
+          "median_f0": 362.96,
+          "tail_semitones": -3.18
+        },
+        "score": 0.42,
+        "accepted_duration": true
+      },
+      {
+        "trial": 1,
+        "text": "Our HQ is under attack.",
+        "seconds": 2.56,
+        "accepted_duration": false
+      },
+      {
+        "trial": 2,
+        "text": "HQ under attack.",
+        "seconds": 2.16,
+        "features": {
+          "median_f0": 334.48,
+          "tail_semitones": -4.7
+        },
+        "score": 0.787,
+        "accepted_duration": true
+      }
+    ],
+    "source_revision": "p01-r9",
+    "eventId": "op.hq.attack",
+    "speaker_similarity": 0.9779,
+    "pitch_median_hz": 358.6,
+    "pitch_p90_hz": 434.1,
+    "reference_kind": "approved-same-role",
+    "approved_anchor_id": "op.hq.attack.alt"
+  },
+  {
+    "id": "op.hq.critical.original",
+    "role": "operator",
+    "scene": "hq-critical",
+    "label": "HQ告急",
+    "text": "HQ critical. We need you back.",
+    "shortText": "HQ critical. We need you back.",
+    "maxSeconds": 3,
+    "phase": "battle",
+    "window": null,
+    "priority": 4,
+    "cooldown": 0,
+    "maxPerMatch": 1,
+    "trigger": "blue HQ crosses 25% HP",
+    "revisionReference": "serious",
+    "performanceTarget": "Firm, immediate and serious; no upbeat cadence.",
+    "synthesisText": "HQ critical. We need you back.",
+    "synthesisShortText": "HQ critical. Fall back.",
+    "fallbackTexts": [
+      "HQ critical. Fall back.",
+      "HQ critical. Return now."
+    ],
+    "voice": "B",
+    "voiceLabel": "B · Operator",
+    "sceneLabel": "HQ告急",
+    "style": "retained",
+    "identity": "Original selected B, context reference",
+    "direction": "Firm, immediate and serious; no upbeat cadence. (reference and punctuation conditioning; no native instruct)",
+    "seconds": 2.8,
+    "wall": 0,
+    "encoded_seconds": {
+      "clean": 2.856,
+      "radio": 2.856
+    },
+    "method": "exact P01-R3 retained",
+    "attempts": 0,
+    "files": {
+      "clean": "p01-r4/op.hq.critical-clean.mp3",
+      "radio": "p01-r4/op.hq.critical-radio.mp3"
+    },
+    "previous_features": {
+      "median_f0": 274.58,
+      "tail_semitones": -6.59
+    },
+    "selected_features": {
+      "median_f0": 334.92,
+      "tail_semitones": -4.83
+    },
+    "candidates": [
+      {
+        "trial": 0,
+        "text": "HQ critical. We need you back.",
+        "seconds": 2.96,
+        "accepted_duration": false
+      },
+      {
+        "trial": 1,
+        "text": "HQ critical. We need you back.",
+        "seconds": 2.8,
+        "features": {
+          "median_f0": 334.92,
+          "tail_semitones": -4.83
+        },
+        "score": 0.141,
+        "accepted_duration": true
+      }
+    ],
+    "source_revision": "p01-r4",
+    "eventId": "op.hq.critical"
+  },
+  {
+    "id": "op.hero.critical.original",
+    "phase": "battle",
+    "window": null,
+    "voice": "B",
+    "style": "retained",
+    "identity": "Fixed original role-specific B reference master",
+    "role": "operator",
+    "scene": "hero-critical",
+    "label": "主角机告急",
+    "text": "Watch out! You're taking too much damage!",
+    "maxSeconds": 3.6,
+    "priority": 3,
+    "trigger": "living player crosses 25% HP; rearm above 40%",
+    "cooldown": 0,
+    "maxPerMatch": 99,
+    "shortText": "Watch out! You're taking too much damage!",
+    "voiceLabel": "B · Operator",
+    "sceneLabel": "主角机告急",
+    "seconds": 2.48,
+    "attempts": 1,
+    "method": "new role-locked voice clone",
+    "source_revision": "p01-r4",
+    "direction": "Short urgent combat reaction, punctuation-conditioned original B voice",
+    "files": {
+      "clean": "p01-r4/op.hero.critical-clean.mp3",
+      "radio": "p01-r4/op.hero.critical-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 2.544,
+      "radio": 2.544
+    },
+    "eventId": "op.hero.critical",
+    "wall": 0
+  },
+  {
+    "id": "op.victory",
+    "role": "operator",
+    "scene": "victory",
+    "label": "胜利",
+    "text": "Mission complete. We did it!",
+    "shortText": "Mission complete. We did it!",
+    "maxSeconds": 3,
+    "phase": "result",
+    "window": {
+      "start": 0.5,
+      "end": 3.5
+    },
+    "priority": 3,
+    "cooldown": 0,
+    "maxPerMatch": 1,
+    "trigger": "victory result reveal",
+    "voice": "B",
+    "voiceLabel": "B · Operator",
+    "sceneLabel": "胜利",
+    "style": "default",
+    "identity": "Original selected B, context reference",
+    "direction": "Warm victory; original R04-B launch master, no trailing callsign. No native instruct.",
+    "seconds": 2.08,
+    "wall": 0,
+    "encoded_seconds": {
+      "clean": 2.136,
+      "radio": 2.136
+    },
+    "method": "exact P01-R3 retained",
+    "attempts": 0,
+    "files": {
+      "clean": "p01-r4/op.victory-clean.mp3",
+      "radio": "p01-r4/op.victory-radio.mp3"
+    },
+    "source_revision": "p01-r3"
+  },
+  {
+    "id": "pilot.victory",
+    "role": "pilot",
+    "scene": "victory",
+    "label": "胜利回应",
+    "text": "Nice work, everyone. Let's head home.",
+    "shortText": "Nice work. Let's head home.",
+    "maxSeconds": 3.2,
+    "phase": "result",
+    "window": {
+      "start": 3.8,
+      "end": 7
+    },
+    "priority": 2,
+    "cooldown": 0,
+    "maxPerMatch": 1,
+    "trigger": "after op.victory, while victory result remains mounted",
+    "voice": "B",
+    "voiceLabel": "B · Pilot",
+    "sceneLabel": "胜利回应",
+    "style": "default",
+    "identity": "Fixed original B reference master",
+    "direction": "Reference-conditioned Base ICL, not native instruct. after op.victory, while victory result remains mounted",
+    "seconds": 2.24,
+    "wall": 0,
+    "inference_seconds": 13.91,
+    "encoded_seconds": {
+      "clean": 2.304,
+      "radio": 2.304
+    },
+    "method": "exact P01-R3 retained",
+    "attempts": 0,
+    "files": {
+      "clean": "p01-r4/pilot.victory-clean.mp3",
+      "radio": "p01-r4/pilot.victory-radio.mp3"
+    },
+    "source_revision": "p01-r3"
+  },
+  {
+    "id": "op.defeat",
+    "role": "operator",
+    "scene": "defeat",
+    "label": "战败",
+    "text": "Mission lost. Fall back.",
+    "shortText": "Mission lost. Fall back, Vanguard.",
+    "maxSeconds": 3,
+    "phase": "result",
+    "window": {
+      "start": 0.5,
+      "end": 3.5
+    },
+    "priority": 3,
+    "cooldown": 0,
+    "maxPerMatch": 1,
+    "trigger": "defeat result reveal",
+    "revisionReference": "serious",
+    "performanceTarget": "Restrained disappointment, low-key finality.",
+    "synthesisText": "The mission is lost. Fall back, Vanguard.",
+    "synthesisShortText": "Mission lost. Fall back, Vanguard.",
+    "fallbackTexts": [
+      "Mission lost. Fall back, Vanguard.",
+      "Mission lost. Fall back."
+    ],
+    "voice": "B",
+    "voiceLabel": "B · Operator",
+    "sceneLabel": "战败",
+    "style": "default",
+    "identity": "Original selected B, context reference",
+    "direction": "Restrained disappointment, low-key finality. (reference and punctuation conditioning; no native instruct)",
+    "seconds": 2.56,
+    "wall": 0,
+    "encoded_seconds": {
+      "clean": 2.616,
+      "radio": 2.616
+    },
+    "method": "exact P01-R3 retained",
+    "attempts": 0,
+    "files": {
+      "clean": "p01-r4/op.defeat-clean.mp3",
+      "radio": "p01-r4/op.defeat-radio.mp3"
+    },
+    "previous_features": {
+      "median_f0": 339.09,
+      "tail_semitones": -4.93
+    },
+    "selected_features": {
+      "median_f0": 278.17,
+      "tail_semitones": -2.56
+    },
+    "candidates": [
+      {
+        "trial": 0,
+        "text": "The mission is lost. Fall back, Vanguard.",
+        "seconds": 3.68,
+        "accepted_duration": false
+      },
+      {
+        "trial": 1,
+        "text": "The mission is lost. Fall back, Vanguard.",
+        "seconds": 3.52,
+        "accepted_duration": false
+      },
+      {
+        "trial": 2,
+        "text": "Mission lost. Fall back, Vanguard.",
+        "seconds": 3.28,
+        "accepted_duration": false
+      },
+      {
+        "trial": 3,
+        "text": "Mission lost. Fall back.",
+        "seconds": 2.56,
+        "features": {
+          "median_f0": 278.17,
+          "tail_semitones": -2.56
+        },
+        "score": 1.151,
+        "accepted_duration": true
+      }
+    ],
+    "source_revision": "p01-r3"
+  },
+  {
+    "id": "pilot.defeat",
+    "role": "pilot",
+    "scene": "defeat",
+    "label": "战败回应",
+    "text": "Understood. We'll get them next time.",
+    "shortText": "We'll get them next time.",
+    "maxSeconds": 3.2,
+    "phase": "result",
+    "window": {
+      "start": 3.8,
+      "end": 7
+    },
+    "priority": 2,
+    "cooldown": 0,
+    "maxPerMatch": 1,
+    "trigger": "after op.defeat, while defeat result remains mounted",
+    "voice": "B",
+    "voiceLabel": "B · Pilot",
+    "sceneLabel": "战败回应",
+    "style": "default",
+    "identity": "Fixed original B reference master",
+    "direction": "Reference-conditioned Base ICL, not native instruct. after op.defeat, while defeat result remains mounted",
+    "seconds": 2.4,
+    "wall": 0,
+    "inference_seconds": 0.0,
+    "encoded_seconds": {
+      "clean": 2.448,
+      "radio": 2.448
+    },
+    "method": "exact P01-R3 retained",
+    "attempts": 0,
+    "files": {
+      "clean": "p01-r4/pilot.defeat-clean.mp3",
+      "radio": "p01-r4/pilot.defeat-radio.mp3"
+    },
+    "source_revision": "p01-r3"
+  },
+  {
+    "id": "op.draw",
+    "role": "operator",
+    "scene": "draw",
+    "label": "平局",
+    "text": "Time's up. Return to base.",
+    "shortText": "Return to base.",
+    "maxSeconds": 2.5,
+    "phase": "result",
+    "window": {
+      "start": 0.5,
+      "end": 3
+    },
+    "priority": 3,
+    "cooldown": 0,
+    "maxPerMatch": 1,
+    "trigger": "draw result reveal",
+    "revisionReference": "serious",
+    "performanceTarget": "Neutral finality, no celebratory intonation.",
+    "synthesisText": "Time's up. Return to base.",
+    "synthesisShortText": "Return to base.",
+    "fallbackTexts": [
+      "Time's up. Return to base.",
+      "Return to base."
+    ],
+    "voice": "B",
+    "voiceLabel": "B · Operator",
+    "sceneLabel": "平局",
+    "style": "default",
+    "identity": "Original selected B, context reference",
+    "direction": "Neutral finality, no celebratory intonation. (reference and punctuation conditioning; no native instruct)",
+    "seconds": 1.92,
+    "wall": 0,
+    "encoded_seconds": {
+      "clean": 1.968,
+      "radio": 1.968
+    },
+    "method": "exact P01-R3 retained",
+    "attempts": 0,
+    "files": {
+      "clean": "p01-r4/op.draw-clean.mp3",
+      "radio": "p01-r4/op.draw-radio.mp3"
+    },
+    "previous_features": {
+      "median_f0": 317.17,
+      "tail_semitones": -7.66
+    },
+    "selected_features": {
+      "median_f0": 344.56,
+      "tail_semitones": -5.46
+    },
+    "candidates": [
+      {
+        "trial": 0,
+        "text": "Time's up. Return to base.",
+        "seconds": 2.4,
+        "features": {
+          "median_f0": 272.72,
+          "tail_semitones": -1.7
+        },
+        "score": 0.57,
+        "accepted_duration": true
+      },
+      {
+        "trial": 1,
+        "text": "Time's up. Return to base.",
+        "seconds": 1.92,
+        "features": {
+          "median_f0": 344.56,
+          "tail_semitones": -5.46
+        },
+        "score": 0.24,
+        "accepted_duration": true
+      }
+    ],
+    "source_revision": "p01-r3"
+  },
+  {
+    "id": "pilot.takedown.a",
+    "phase": "battle",
+    "window": null,
+    "voice": "B",
+    "style": "retained",
+    "identity": "Fixed original role-specific B reference master",
+    "role": "pilot",
+    "scene": "hero-takedown",
+    "label": "击坠敌方主角机",
+    "text": "How's that?!",
+    "maxSeconds": 2.5,
+    "priority": 3,
+    "trigger": "authoritative rival takedown count increases while alive",
+    "cooldown": 0,
+    "maxPerMatch": 99,
+    "shortText": "How's that?!",
+    "voiceLabel": "B · Pilot",
+    "sceneLabel": "击坠敌方主角机",
+    "seconds": 1.68,
+    "attempts": 1,
+    "method": "new role-locked voice clone",
+    "source_revision": "p01-r6",
+    "direction": "Short urgent combat reaction, punctuation-conditioned original B voice",
+    "files": {
+      "clean": "p01-r6/pilot.how-that-a-clean.mp3",
+      "radio": "p01-r6/pilot.how-that-a-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 1.728,
+      "radio": 1.728
+    },
+    "eventId": "pilot.takedown",
+    "wall": 0
+  },
+  {
+    "id": "pilot.takedown.b",
+    "phase": "battle",
+    "window": null,
+    "voice": "B",
+    "style": "retained",
+    "identity": "Fixed original role-specific B reference master",
+    "role": "pilot",
+    "scene": "hero-takedown",
+    "label": "击坠敌方主角机",
+    "text": "Not this time!",
+    "maxSeconds": 2.5,
+    "priority": 3,
+    "trigger": "authoritative rival takedown count increases while alive",
+    "cooldown": 0,
+    "maxPerMatch": 99,
+    "shortText": "Not this time!",
+    "voiceLabel": "B · Pilot",
+    "sceneLabel": "击坠敌方主角机",
+    "seconds": 1.04,
+    "attempts": 1,
+    "method": "new role-locked voice clone",
+    "source_revision": "p01-r6",
+    "direction": "Short urgent combat reaction, punctuation-conditioned original B voice",
+    "files": {
+      "clean": "p01-r6/pilot.not-this-time-b-clean.mp3",
+      "radio": "p01-r6/pilot.not-this-time-b-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 1.104,
+      "radio": 1.104
+    },
+    "eventId": "pilot.takedown",
+    "wall": 0
+  },
+  {
+    "id": "pilot.shotdown.b",
+    "phase": "battle",
+    "window": null,
+    "voice": "B",
+    "style": "retained",
+    "identity": "Fixed original role-specific B reference master",
+    "role": "pilot",
+    "scene": "hero-shotdown",
+    "label": "自身被击坠",
+    "text": "Damn it! I'm going down!",
+    "maxSeconds": 3.2,
+    "priority": 5,
+    "trigger": "player health transitions from alive to zero; precedes other battle calls",
+    "cooldown": 0,
+    "maxPerMatch": 99,
+    "shortText": "Damn it! I'm going down!",
+    "voiceLabel": "B · Pilot",
+    "sceneLabel": "自身被击坠",
+    "seconds": 2.88,
+    "attempts": 1,
+    "method": "new role-locked voice clone",
+    "source_revision": "p01-r5",
+    "direction": "Short urgent combat reaction, punctuation-conditioned original B voice",
+    "files": {
+      "clean": "p01-r5/pilot.shotdown-b-clean.mp3",
+      "radio": "p01-r5/pilot.shotdown-b-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 2.928,
+      "radio": 2.928
+    },
+    "eventId": "pilot.shotdown",
+    "wall": 0
+  },
+  {
+    "id": "op.capture.alt",
+    "role": "operator",
+    "scene": "capture",
+    "label": "占领据点",
+    "text": "We've taken the outpost!",
+    "shortText": "We've taken the outpost!",
+    "maxSeconds": 2.0,
+    "phase": "battle",
+    "window": null,
+    "priority": 1,
+    "cooldown": 25,
+    "maxPerMatch": 3,
+    "trigger": "real blue ownership transition",
+    "revisionReference": "briefing",
+    "performanceTarget": "Matter-of-fact report, no celebratory lift.",
+    "synthesisText": "Outpost secured.",
+    "synthesisShortText": "Outpost secured.",
+    "fallbackTexts": [
+      "Outpost secured.",
+      "Outpost secure."
+    ],
+    "voice": "B",
+    "voiceLabel": "B · Operator",
+    "sceneLabel": "占领据点",
+    "style": "directed",
+    "identity": "Original role B embedding + directed prosody reference",
+    "direction": "Professional adult female operator, brief pleased confidence, clear mission confirmation, not an announcer.",
+    "seconds": 1.84,
+    "wall": 58.23,
+    "encoded_seconds": {
+      "clean": 1.896,
+      "radio": 1.896
+    },
+    "method": "exact P01-R3 retained",
+    "attempts": 0,
+    "files": {
+      "clean": "p01-r8/op.capture.alt-clean.mp3",
+      "radio": "p01-r8/op.capture.alt-radio.mp3"
+    },
+    "previous_features": {
+      "median_f0": 339.68,
+      "tail_semitones": -7.78
+    },
+    "selected_features": {
+      "median_f0": 339.68,
+      "tail_semitones": -7.78
+    },
+    "candidates": [
+      {
+        "trial": 0,
+        "text": "Outpost secured.",
+        "seconds": 1.52,
+        "accepted_duration": false
+      },
+      {
+        "trial": 1,
+        "text": "Outpost secured.",
+        "seconds": 1.76,
+        "accepted_duration": false
+      },
+      {
+        "trial": 2,
+        "text": "Outpost secure.",
+        "seconds": 1.6,
+        "accepted_duration": false
+      },
+      {
+        "trial": 3,
+        "text": "Outpost secure.",
+        "seconds": 1.68,
+        "accepted_duration": false
+      }
+    ],
+    "source_revision": "p01-r8",
+    "eventId": "op.capture",
+    "speaker_similarity": 0.9763,
+    "pitch_median_hz": 294.4,
+    "pitch_p90_hz": 473.0
+  },
+  {
+    "id": "op.post.lost.alt",
+    "role": "operator",
+    "scene": "post-lost",
+    "label": "丢失据点",
+    "text": "The enemy has taken our outpost!",
+    "shortText": "The enemy has taken our outpost!",
+    "maxSeconds": 2.9,
+    "phase": "battle",
+    "window": null,
+    "priority": 2,
+    "cooldown": 25,
+    "maxPerMatch": 2,
+    "trigger": "real blue ownership loss",
+    "revisionReference": "serious",
+    "performanceTarget": "Concerned, controlled, declarative falling ending.",
+    "synthesisText": "We've lost an outpost.",
+    "synthesisShortText": "Outpost lost.",
+    "fallbackTexts": [
+      "We've lost an outpost.",
+      "Outpost lost."
+    ],
+    "voice": "B",
+    "voiceLabel": "B · Operator",
+    "sceneLabel": "丢失据点",
+    "style": "directed",
+    "identity": "Direct same-character reference clone; no pitch/time modification or rejected audio reuse; listening required",
+    "direction": "成熟、凝重的失利通报；保持女主本音，不要庆祝式上扬。",
+    "seconds": 2.48,
+    "wall": 86.81,
+    "encoded_seconds": {
+      "clean": 2.544,
+      "radio": 2.544
+    },
+    "method": "exact P01-R3 retained",
+    "attempts": 0,
+    "files": {
+      "clean": "p01-r9/op.post.lost.alt-clean.mp3",
+      "radio": "p01-r9/op.post.lost.alt-radio.mp3"
+    },
+    "previous_features": {
+      "median_f0": 260.42,
+      "tail_semitones": -5.14
+    },
+    "selected_features": {
+      "median_f0": 317.4,
+      "tail_semitones": -4.97
+    },
+    "candidates": [
+      {
+        "trial": 0,
+        "text": "We've lost an outpost.",
+        "seconds": 1.6,
+        "features": {
+          "median_f0": 338.14,
+          "tail_semitones": -5.7
+        },
+        "score": 0.175,
+        "accepted_duration": true
+      },
+      {
+        "trial": 1,
+        "text": "We've lost an outpost.",
+        "seconds": 1.92,
+        "features": {
+          "median_f0": 317.4,
+          "tail_semitones": -4.97
+        },
+        "score": 0.045,
+        "accepted_duration": true
+      }
+    ],
+    "source_revision": "p01-r9",
+    "eventId": "op.post.lost",
+    "speaker_similarity": 0.9605,
+    "pitch_median_hz": 323.1,
+    "pitch_p90_hz": 395.6,
+    "reference_kind": "approved-same-role",
+    "approved_anchor_id": "op.post.lost.original"
+  },
+  {
+    "id": "op.hq.attack.alt",
+    "role": "operator",
+    "scene": "hq-attack",
+    "label": "HQ受袭",
+    "text": "Enemy forces are hitting our HQ!",
+    "shortText": "Enemy forces are hitting our HQ!",
+    "maxSeconds": 2.8,
+    "phase": "battle",
+    "window": null,
+    "priority": 3,
+    "cooldown": 40,
+    "maxPerMatch": 2,
+    "trigger": "new HQ damage episode; only if threat remains current",
+    "revisionReference": "serious",
+    "performanceTarget": "Urgent, direct, emphasis on HQ, no cheerful upward finish.",
+    "synthesisText": "Our HQ is under attack.",
+    "synthesisShortText": "HQ under attack.",
+    "fallbackTexts": [
+      "Our HQ is under attack.",
+      "HQ under attack."
+    ],
+    "voice": "B",
+    "voiceLabel": "B · Operator",
+    "sceneLabel": "HQ受袭",
+    "style": "directed",
+    "identity": "Original role B embedding + directed prosody reference",
+    "direction": "Urgent clear tactical warning, stronger stress on HQ, controlled tension.",
+    "seconds": 2.32,
+    "wall": 76.47,
+    "encoded_seconds": {
+      "clean": 2.376,
+      "radio": 2.376
+    },
+    "method": "exact P01-R3 retained",
+    "attempts": 0,
+    "files": {
+      "clean": "p01-r8/op.hq.attack.alt-clean.mp3",
+      "radio": "p01-r8/op.hq.attack.alt-radio.mp3"
+    },
+    "previous_features": {
+      "median_f0": 288.11,
+      "tail_semitones": -6.03
+    },
+    "selected_features": {
+      "median_f0": 362.96,
+      "tail_semitones": -3.18
+    },
+    "candidates": [
+      {
+        "trial": 0,
+        "text": "Our HQ is under attack.",
+        "seconds": 1.92,
+        "features": {
+          "median_f0": 362.96,
+          "tail_semitones": -3.18
+        },
+        "score": 0.42,
+        "accepted_duration": true
+      },
+      {
+        "trial": 1,
+        "text": "Our HQ is under attack.",
+        "seconds": 2.56,
+        "accepted_duration": false
+      },
+      {
+        "trial": 2,
+        "text": "HQ under attack.",
+        "seconds": 2.16,
+        "features": {
+          "median_f0": 334.48,
+          "tail_semitones": -4.7
+        },
+        "score": 0.787,
+        "accepted_duration": true
+      }
+    ],
+    "source_revision": "p01-r8",
+    "eventId": "op.hq.attack",
+    "speaker_similarity": 0.9774,
+    "pitch_median_hz": 389.8,
+    "pitch_p90_hz": 468.1
+  },
+  {
+    "id": "op.hq.critical.alt",
+    "role": "operator",
+    "scene": "hq-critical",
+    "label": "HQ告急",
+    "text": "Our HQ won't hold much longer!",
+    "shortText": "Our HQ won't hold much longer!",
+    "maxSeconds": 3.2,
+    "phase": "battle",
+    "window": null,
+    "priority": 4,
+    "cooldown": 0,
+    "maxPerMatch": 1,
+    "trigger": "blue HQ crosses 25% HP",
+    "revisionReference": "serious",
+    "performanceTarget": "Firm, immediate and serious; no upbeat cadence.",
+    "synthesisText": "HQ critical. We need you back.",
+    "synthesisShortText": "HQ critical. Fall back.",
+    "fallbackTexts": [
+      "HQ critical. Fall back.",
+      "HQ critical. Return now."
+    ],
+    "voice": "B",
+    "voiceLabel": "B · Operator",
+    "sceneLabel": "HQ告急",
+    "style": "directed",
+    "identity": "Direct same-character reference clone; no pitch/time modification or rejected audio reuse; listening required",
+    "direction": "迫在眉睫的基地危机，声音紧绷，落调而非高昂的正向情绪。",
+    "seconds": 2.24,
+    "wall": 85.93,
+    "encoded_seconds": {
+      "clean": 2.304,
+      "radio": 2.304
+    },
+    "method": "exact P01-R3 retained",
+    "attempts": 0,
+    "files": {
+      "clean": "p01-r9/op.hq.critical.alt-clean.mp3",
+      "radio": "p01-r9/op.hq.critical.alt-radio.mp3"
+    },
+    "previous_features": {
+      "median_f0": 274.58,
+      "tail_semitones": -6.59
+    },
+    "selected_features": {
+      "median_f0": 334.92,
+      "tail_semitones": -4.83
+    },
+    "candidates": [
+      {
+        "trial": 0,
+        "text": "HQ critical. We need you back.",
+        "seconds": 2.96,
+        "accepted_duration": false
+      },
+      {
+        "trial": 1,
+        "text": "HQ critical. We need you back.",
+        "seconds": 2.8,
+        "features": {
+          "median_f0": 334.92,
+          "tail_semitones": -4.83
+        },
+        "score": 0.141,
+        "accepted_duration": true
+      }
+    ],
+    "source_revision": "p01-r9",
+    "eventId": "op.hq.critical",
+    "speaker_similarity": 0.9625,
+    "pitch_median_hz": 347.7,
+    "pitch_p90_hz": 389.9,
+    "reference_kind": "approved-same-role",
+    "approved_anchor_id": "op.hq.critical.original"
+  },
+  {
+    "id": "op.hero.critical.alt",
+    "phase": "battle",
+    "window": null,
+    "voice": "B",
+    "style": "directed",
+    "identity": "Original role B embedding + directed prosody reference",
+    "role": "operator",
+    "scene": "hero-critical",
+    "label": "主角机告急",
+    "text": "Vanguard, you're in serious trouble!",
+    "maxSeconds": 3.3,
+    "priority": 3,
+    "trigger": "living player crosses 25% HP; rearm above 40%",
+    "cooldown": 0,
+    "maxPerMatch": 99,
+    "shortText": "Vanguard, you're in serious trouble!",
+    "voiceLabel": "B · Operator",
+    "sceneLabel": "主角机告急",
+    "seconds": 2.72,
+    "attempts": 1,
+    "method": "new role-locked voice clone",
+    "source_revision": "p01-r8",
+    "direction": "Genuine personal concern for the pilot, sharp warning with a human edge, no flat status delivery.",
+    "files": {
+      "clean": "p01-r8/op.hero.critical.alt-clean.mp3",
+      "radio": "p01-r8/op.hero.critical.alt-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 2.784,
+      "radio": 2.784
+    },
+    "eventId": "op.hero.critical",
+    "speaker_similarity": 0.9843,
+    "pitch_median_hz": 301.4,
+    "pitch_p90_hz": 386.5,
+    "wall": 90.06
+  },
+  {
+    "id": "pilot.shotdown.alt",
+    "phase": "battle",
+    "window": null,
+    "voice": "B",
+    "style": "directed",
+    "identity": "Direct same-character reference clone; no pitch/time modification or rejected audio reuse; listening required",
+    "role": "pilot",
+    "scene": "hero-shotdown",
+    "label": "自身被击坠",
+    "text": "Damn! They got me!",
+    "maxSeconds": 2.7,
+    "priority": 5,
+    "trigger": "player health transitions from alive to zero; precedes other battle calls",
+    "cooldown": 0,
+    "maxPerMatch": 99,
+    "shortText": "Damn! They got me!",
+    "voiceLabel": "B · Pilot",
+    "sceneLabel": "自身被击坠",
+    "seconds": 2.4,
+    "attempts": 1,
+    "method": "new role-locked voice clone",
+    "source_revision": "p01-r9",
+    "direction": "机体被击坠时的愤怒与不甘；可重新出击，不是临死遗言。",
+    "files": {
+      "clean": "p01-r9/pilot.shotdown.alt-clean.mp3",
+      "radio": "p01-r9/pilot.shotdown.alt-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 2.448,
+      "radio": 2.448
+    },
+    "eventId": "pilot.shotdown",
+    "speaker_similarity": 0.9793,
+    "pitch_median_hz": 247.5,
+    "pitch_p90_hz": 331.4,
+    "wall": 68.43,
+    "reference_kind": "approved-same-role",
+    "approved_anchor_id": "pilot.shotdown.b"
+  },
+  {
+    "id": "pilot.takedown.c1",
+    "phase": "battle",
+    "window": null,
+    "voice": "C1",
+    "style": "重音返工",
+    "identity": "Fresh direct same-character synthesis; no rejected audio, token grafting or pitch/time FX; stress and rhythm require listening",
+    "role": "pilot",
+    "scene": "hero-takedown",
+    "label": "击坠敌方主角机",
+    "text": "Now that's a fight!",
+    "maxSeconds": 3.0,
+    "priority": 3,
+    "trigger": "authoritative rival takedown count increases while alive",
+    "cooldown": 0,
+    "maxPerMatch": 99,
+    "shortText": "Now that's a fight!",
+    "voiceLabel": "C1 · 连贯自然",
+    "sceneLabel": "击坠敌方主角机",
+    "seconds": 1.52,
+    "attempts": 1,
+    "method": "new role-locked voice clone",
+    "source_revision": "p01-r11",
+    "direction": "不在 Now 与 that’s 之间停顿；一句话说完，重读 THAT’S，自然落在 fight。",
+    "files": {
+      "clean": "p01-r11/pilot.takedown.c1-clean.mp3",
+      "radio": "p01-r11/pilot.takedown.c1-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 1.584,
+      "radio": 1.584
+    },
+    "eventId": "pilot.takedown",
+    "speaker_similarity": 0.9826,
+    "pitch_median_hz": 224.2,
+    "pitch_p90_hz": 287.3,
+    "wall": 59.93,
+    "reference_kind": "master",
+    "approved_anchor_id": "pilot.takedown.a"
+  },
+  {
+    "id": "pilot.takedown.c2",
+    "phase": "battle",
+    "window": null,
+    "voice": "C2",
+    "style": "重音返工",
+    "identity": "Fresh direct same-character synthesis; no rejected audio, token grafting or pitch/time FX; stress and rhythm require listening",
+    "role": "pilot",
+    "scene": "hero-takedown",
+    "label": "击坠敌方主角机",
+    "text": "Now that's a fight!",
+    "maxSeconds": 3.0,
+    "priority": 3,
+    "trigger": "authoritative rival takedown count increases while alive",
+    "cooldown": 0,
+    "maxPerMatch": 99,
+    "shortText": "Now that's a fight!",
+    "voiceLabel": "C2 · 王牌式爆发",
+    "sceneLabel": "击坠敌方主角机",
+    "seconds": 1.28,
+    "attempts": 1,
+    "method": "new role-locked voice clone",
+    "source_revision": "p01-r11",
+    "direction": "以已通过的 Not this time! 为同角色表演参考；Now 轻快带出重读 THAT’S，有胜利后的痛快感。",
+    "files": {
+      "clean": "p01-r11/pilot.takedown.c2-clean.mp3",
+      "radio": "p01-r11/pilot.takedown.c2-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 1.344,
+      "radio": 1.344
+    },
+    "eventId": "pilot.takedown",
+    "speaker_similarity": 0.9725,
+    "pitch_median_hz": 245.7,
+    "pitch_p90_hz": 281.2,
+    "wall": 57.15,
+    "reference_kind": "pilot.takedown.b",
+    "approved_anchor_id": "pilot.takedown.a"
+  },
+  {
+    "id": "pilot.takedown.c3",
+    "phase": "battle",
+    "window": null,
+    "voice": "C3",
+    "style": "重音返工",
+    "identity": "Fresh direct same-character synthesis; no rejected audio, token grafting or pitch/time FX; stress and rhythm require listening",
+    "role": "pilot",
+    "scene": "hero-takedown",
+    "label": "击坠敌方主角机",
+    "text": "Now that's a fight!",
+    "maxSeconds": 3.0,
+    "priority": 3,
+    "trigger": "authoritative rival takedown count increases while alive",
+    "cooldown": 0,
+    "maxPerMatch": 99,
+    "shortText": "Now that's a fight!",
+    "voiceLabel": "C3 · 畅快感叹",
+    "sceneLabel": "击坠敌方主角机",
+    "seconds": 1.36,
+    "attempts": 1,
+    "method": "new role-locked voice clone",
+    "source_revision": "p01-r11",
+    "direction": "原始母带直接生成，普通大小写避免大写导致的断句；连贯、带笑意、自然重音，保留成人音色。",
+    "files": {
+      "clean": "p01-r11/pilot.takedown.c3-clean.mp3",
+      "radio": "p01-r11/pilot.takedown.c3-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 1.416,
+      "radio": 1.416
+    },
+    "eventId": "pilot.takedown",
+    "speaker_similarity": 0.9844,
+    "pitch_median_hz": 260.1,
+    "pitch_p90_hz": 295.6,
+    "wall": 61.47,
+    "reference_kind": "master",
+    "approved_anchor_id": "pilot.takedown.a"
+  }
+]
