@@ -1,0 +1,28 @@
+name: Production R12 release verification
+on:
+  push:
+    branches: [production-comms-r12]
+    paths: ['.github/workflows/comms-production.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm test
+      - run: node scripts/copy-runtime-voices.mjs /tmp/skyfront-release-voice-test
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/comms-live.spec.ts --grep 'PRODUCTION|ordinary entry|R12' --workers=2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-comms-review
+          path: test-results
+          if-no-files-found: ignore
