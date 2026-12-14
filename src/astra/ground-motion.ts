@@ -60,7 +60,10 @@ export class GroundMotion{
  private apply=(m:Rig,phase:number,speed:number,form:number,max:number,dt:number)=>{
   const s=strideRatio(speed,max),run=gaitProfile(s).run
   const moving=smooth(s,.015,.42),idle=1-moving
-  const weight=smooth(form,.91,1)
+  // Large tracking angles already have an authored hip turn. Hand it back
+  // gradually rather than twisting a planted leg against the torso.
+  const aimTurn=Math.abs(m.pelvis.rotation.y)*m.aimBlend
+  const weight=smooth(form,.91,1)*(1-smooth(aimTurn,.41,1.04))
   const {accel,turn}=m.motion
   const start=Math.max(0,accel)*moving
   this.time+=dt
@@ -72,9 +75,10 @@ export class GroundMotion{
   const stop=this.brake
   // A signed, damped bank settles independently of pilot yaw. Even a reversal
   // retains a short outside-foot brace as the input crosses through zero.
-  this.turnRate=mix(this.turnRate,turn,1-Math.exp(-23*dt))
-  this.turn=mix(this.turn,this.turnRate,1-Math.exp(-15*dt))
+  this.turnRate=mix(this.turnRate,turn,1-Math.exp(-36*dt))
+  this.turn=mix(this.turn,this.turnRate,1-Math.exp(-24*dt))
   const bank=this.turn*moving,corner=Math.abs(bank)
+  const pivot=Math.abs(this.turnRate)*moving
   const breath=Math.sin(this.time*1.91)*idle
   const u=phase/tau
   const sway=Math.sin(phase+.27)*moving,twist=Math.cos(phase+.15)*moving
@@ -83,7 +87,7 @@ export class GroundMotion{
   const pulse=Math.cos(2*phase+.75)
   const pelvis=m.pelvis
   const shift=(.079-.031*run)*sway+.124*bank-.06*this.lead*stop
-  const flex=.14*start+.235*stop+.112*corner
+  const flex=.14*start+.235*stop+.112*corner+.049*pivot
   const base=mix(3.117,3.04-.129*run,moving)+(.03+.075*run)*pulse*moving-flex
   // Root translation and heading remain owned by the simulation.
   const x=mix(pelvis.position.x,shift,weight)
@@ -94,8 +98,8 @@ export class GroundMotion{
   for(let i=0;i<2;i++){
    const side=i?1:-1,p=(u+i*.5)%1,f=stepArc(p,s),t=this.feet[i]
    const brace=-side*this.lead
-   const footX=side*(mix(.958,.545,moving)+.152*corner+.078*stop)
-   const footZ=f.z-side*.105*idle+brace*stop*.43
+   const footX=side*(mix(.958,.545,moving)+.18*corner+.078*stop)
+   const footZ=f.z-side*.105*idle+brace*stop*.43+side*bank*.23
    const toe=side*mix(.33,.055,moving)+.16*bank
    t.yaw=toe;t.pitch=f.pitch
    // Keep the requested ankle fixed as hip yaw and roll change.
@@ -113,7 +117,7 @@ export class GroundMotion{
   const w=weight*neutral
   const pitch=.16*run+.164*start-.124*stop+.034*corner+.031*moving*pulse-.016*breath
   m.body.rotation.x+=w*pitch
-  m.body.rotation.y+=w*(-.11*twist+.143*bank-.115*idle)
+  m.body.rotation.y+=w*(-.11*twist+.143*bank-.115*idle-.19*this.turnRate*moving)
   m.body.rotation.z-=weight*(.198*bank+.047*sway)*(.45+.55*free)
   m.head.rotation.x+=w*(-pitch*.76+.089*idle)
   m.head.rotation.y+=w*(.126*twist+.204*bank+.08*idle+.05*Math.sin(this.time*.85)*idle)

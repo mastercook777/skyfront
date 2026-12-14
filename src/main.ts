@@ -53,7 +53,7 @@ import {liveFront,updateLiveHQ,liveUnitCard,liveHero,liveEconomy,livePost,liveSt
 declare const __SKYFRONT_VERSION__:string;
 import {transitionTo} from './scene-transit';
 import {SceneScope} from './scene-scope';
-type GroundTrial={start:Vec;rate:number;reset():void;input(dt:number,manual:boolean,ground:boolean,ready:boolean):Vec|undefined};
+type GroundTrial={pose:typeof poseMech;start:Vec;rate:number;reset():void;input(dt:number,manual:boolean,ground:boolean,ready:boolean):Vec|undefined};
 export type BattleMechVisual={trial?:GroundTrial;create:typeof createMech;pose:typeof poseMech;aircraft?:()=>T.Group;matchForms?:(plane:T.Group,mech:ReturnType<typeof createMech>)=>void;packForm?:(bridge:TransformationRig)=>void};
 export function mountBattle(scope:SceneScope,route=new URL(location.href),mechVisual:BattleMechVisual=vanguardVisual){
 const simRequested=route.searchParams.get('sim')==='1';let simCourse=parseCourse(route.searchParams.get('course')),flightGate=0,courseGoals=new CourseObjectives(simCourse);
@@ -551,7 +551,7 @@ function frame(now:number){
  }
  const aimPoint=combat.heroAim??(target?target.root.position.clone().add(new T.Vector3(0,1,0)):null);
  const aim=combat.melee.active?combat.melee.angle-pilot.heading:aimPoint?Math.atan2(aimPoint.x-pilot.x,aimPoint.z-pilot.z)-pilot.heading:null;
- (mechVisual?.pose??poseMech)(mech,walk,groundVisualSpeed,eased,aim,combat.melee.progress,config.mechSpeed,combat.cd,hero.has('twin'),dt,combat.equipment,combat.heroShots[0]?.weapon??null);
+ (trial?.pose??mechVisual?.pose??poseMech)(mech,walk,groundVisualSpeed,eased,aim,combat.melee.progress,config.mechSpeed,combat.cd,hero.has('twin'),dt,combat.equipment,combat.heroShots[0]?.weapon??null);
  if(moving&&ground&&prevForm>.98&&form>.98){const stride=strideRatio(groundVisualSpeed,config.mechSpeed);for(const foot of footContacts(oldWalk,walk,moved,stride))combat.fx.footfall(mech.feet[foot].getWorldPosition(new T.Vector3()),pilot.heading,stride);}
  if(!simulator?.root.visible&&moving&&!ground&&form<.1&&altitude<5.8&&speed>3)vegetation.disturb(pilot.x-Math.sin(pilot.heading)*2,pilot.z-Math.cos(pilot.heading)*2,3.2,.23* Math.min(1,speed/12));
  if(!simulator?.root.visible)vegetation.update(dt);

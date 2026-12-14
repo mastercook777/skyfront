@@ -5,6 +5,7 @@ import {TransformationRig} from '../transformation'
 import {createMech} from '../mech'
 import {balance,poseStudy,idlePulse} from './balance'
 import {refine} from './refine'
+import {GroundMotion} from './ground-motion'
 
 // Test visible triangles in the original hierarchy before transformation blending.
 function faces(node:T.Object3D){
@@ -82,7 +83,7 @@ it.each([true,false])('keeps equipment and fists clear of thighs and knees in th
  expect(contacts).toEqual([])
 })
 
-import {GroundMotion} from './ground-motion'
+
 it('samples M1/M2 limb and folded wing clearance on the combat rig',()=>{
  const rig=refine(createMech(),false),motion=new GroundMotion()
  const hits:Record<string,number[]>={}

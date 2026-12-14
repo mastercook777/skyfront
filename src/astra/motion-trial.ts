@@ -1,12 +1,14 @@
 // Review controls belong only to game-astra.html?airframe=07&motion=m12.
 // Demo uses the normal input path, including acceleration, blockers and footfall FX.
-import type {GroundMotion} from './ground-motion'
+import {GroundMotion} from './ground-motion'
 
 const loop=[
  [1.2,0,.32],[.92,0,1],[.53,0,0],[.84,0,-1],
  [.64,-1,0],[.64,1,0],[.464,0,-1],[.85,0,0]
 ]
 export class MotionTrial{
+ readonly motion=new GroundMotion()
+ readonly pose=this.motion.pose
  readonly start={x:-21,z:0}
  rate=1
  playing=false
@@ -47,7 +49,8 @@ export class MotionTrial{
  }
 }
 
-export function installTrial(section:HTMLElement,game:HTMLElement,motion:GroundMotion,trial:MotionTrial){
+export function installTrial(section:HTMLElement,game:HTMLElement,trial:MotionTrial){
+ const {motion}=trial
  const controls=document.createElement('section')
  controls.className='labQuick'
  controls.dataset.labPlayground=''
