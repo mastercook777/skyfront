@@ -9,16 +9,27 @@ const loop=[
 export class MotionTrial{
  readonly motion=new GroundMotion()
  private sample?:Parameters<GroundMotion['pose']>
- private shown=true
+ private shown:string
+ constructor(readonly threeWay=false){
+  if(threeWay)this.motion.variant='m3'
+  this.shown=this.mode
+ }
+ get mode(){return this.motion.enabled?this.motion.variant:'original'}
+ cycle(){
+  if(!this.threeWay){this.motion.enabled=!this.motion.enabled;return}
+  if(this.mode==='original'){this.motion.enabled=true;this.motion.variant='m12'}
+  else if(this.mode==='m12'){this.motion.variant='m3'}
+  else this.motion.enabled=false
+ }
  readonly pose:GroundMotion['pose']=(...args)=>{
   this.sample=args
-  this.shown=this.motion.enabled
+  this.shown=this.mode
   this.motion.pose(...args)
  }
  // Only resample the pose. Do not step simulation, consume input or replay shot events.
  redraw(){
-  if(!this.sample||this.shown===this.motion.enabled)return false
-  this.shown=this.motion.enabled
+  if(!this.sample||this.shown===this.mode)return false
+  this.shown=this.mode
   const [m,phase,speed,form,aim,melee=-1,max,cd,twin,,equipment]=this.sample
   if(form!==1||melee>=0)return false
   this.motion.pose(m,phase,speed,form,aim,melee,max,cd,twin,0,equipment,null)
@@ -70,7 +81,7 @@ export function installTrial(section:HTMLElement,game:HTMLElement,trial:MotionTr
  const controls=document.createElement('section')
  controls.className='labQuick'
  controls.dataset.labPlayground=''
- controls.innerHTML='<h3>GROUND MOTION · M1 + M2</h3><div class="motionButtons"></div>'
+ controls.innerHTML='<h3>GROUND MOTION · '+(trial.threeWay?'A / B / C':'M1 + M2')+'</h3><div class="motionButtons"></div>'
  section.before(controls)
  const row=controls.querySelector<HTMLElement>('.motionButtons')!
  row.style.cssText='display:flex;gap:6px;flex-wrap:wrap'
@@ -83,7 +94,7 @@ export function installTrial(section:HTMLElement,game:HTMLElement,trial:MotionTr
   row.append(button)
   return button
  }
- const toggle=add('motionSwitch',()=>{motion.enabled=!motion.enabled})
+ const toggle=add('motionSwitch',()=>trial.cycle())
  const camera=add('motionCamera',()=>{
   const angle=el('inspectAngle') as HTMLSelectElement
   angle.value='three';angle.dispatchEvent(new Event('change'))
@@ -101,9 +112,9 @@ export function installTrial(section:HTMLElement,game:HTMLElement,trial:MotionTr
  const pause=add('motionPause',()=>{trial.rate=trial.rate===0?1:0})
  const kicker=document.querySelector<HTMLElement>('.practiceKicker')!
  trial.refresh=()=>{
-  game.dataset.motion=motion.enabled?'m12':'original'
-  kicker.textContent=(trial.playing?'DEMO':'VANGUARD')+' / '+(motion.enabled?'M1+2':'BASE')+(trial.rate===0?' Ⅱ':trial.rate<1?' ×.35':'')
-  toggle.textContent=motion.enabled?'B · M1 + M2 → A 原版':'A · 原版 → B 新版'
+  game.dataset.motion=trial.mode
+  kicker.textContent=(trial.playing?'DEMO':'VANGUARD')+' / '+(trial.mode==='m3'?'M3':motion.enabled?'M1+2':'BASE')+(trial.rate===0?' Ⅱ':trial.rate<1?' ×.35':'')
+  toggle.textContent=trial.threeWay?(trial.mode==='m3'?'C · M3 → A 原版':trial.mode==='m12'?'B · M1 + M2 → C M3':'A · 原版 → B M1 + M2'):motion.enabled?'B · M1 + M2 → A 原版':'A · 原版 → B 新版'
   toggle.setAttribute('aria-pressed',String(motion.enabled))
   demo.textContent=trial.playing?'停止演示':'复位并自动演示'
   slow.textContent=trial.rate===.35?'恢复原速':'慢放 ×0.35'

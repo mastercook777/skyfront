@@ -1,3 +1,6 @@
+## v0.5.216 — Vanguard M3 ground motion study
+- Opt-in Astra Playground C: authored swing key poses, composed upper body and raised combat carry, preserving M2 distance-driven support, inertial transitions and A/B comparison. Production motion and previous review route unchanged.
+
 ## v0.5.215 — A2 panel review follow-up
 - Preserve original gold magazine identifier when replacing its seam; add close-up A/B and top-view browser captures to existing runtime review.
 

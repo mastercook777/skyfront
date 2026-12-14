@@ -101,3 +101,48 @@ it('integrates one closed demonstration and yields instantly to the stick',()=>{
  expect(trial.input(.016,true,true,true)).toBeUndefined()
  expect(trial.playing).toBe(false)
 })
+
+it('M3 preserves support timing and distance, but authors a distinct swing',()=>{
+ for(let i=0;i<100;i++){
+  const t=i/100,a=stepArc(t,1),b=stepArc(t,1,'m3')
+  expect(a.contact).toBe(b.contact)
+  if(a.contact)expect(b).toEqual(a)
+ }
+ expect(stepArc(.57,1,'m3').z).not.toBe(stepArc(.57,1).z)
+})
+it.each([.28,.59,1])('M3 keeps soles clear and weapon seated at stride %s',s=>{
+ const m=make(),motion=new GroundMotion(),box=new T.Box3()
+ motion.variant='m3'
+ let airborne=0
+ for(let n=-45;n<64;n++){
+  const f=(n+64)%64/64
+  motion.pose(m,f*Math.PI*2,s*8,1,null)
+  if(n<0)continue
+  m.root.updateMatrixWorld(true)
+  let above=true
+  for(let i=0;i<2;i++){
+   const low=box.setFromObject(m.feet[i],true).min.y
+   expect(low).toBeGreaterThan(-.008)
+   if(stepArc((f+.5*i)%1,s,'m3').contact)expect(Math.abs(low)).toBeLessThan(.008)
+   if(low<.05)above=false
+  }
+  if(above)airborne++
+  expect(at(m.gun).distanceTo(at(m.rifleHand))).toBeLessThan(1e-5)
+ }
+ if(s===1)expect(airborne).toBeGreaterThan(6)
+ if(s<.4)expect(airborne).toBe(0)
+})
+it('M3 trial compares C/A/B/C without advancing the frozen simulation',()=>{
+ const trial=new MotionTrial(true),m=make()
+ for(let i=0;i<18;i++)trial.pose(m,i*.22,8,1,null)
+ const c=at(m.feet[0]),pose=m.body.rotation.x,state={...m.motion}
+ trial.rate=0
+ for(const mode of ['original','m12','m3']){
+  trial.cycle()
+  expect(trial.mode).toBe(mode)
+  expect(trial.redraw()).toBe(true)
+ }
+ expect(at(m.feet[0]).distanceTo(c)).toBeLessThan(1e-6)
+ expect(m.body.rotation.x).toBeCloseTo(pose,6)
+ expect(m.motion).toEqual(state)
+})

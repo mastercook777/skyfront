@@ -10,7 +10,26 @@ const acos=(x:number)=>Math.acos(clamp(x,-1,1))
 
 // The same distance clock as footContacts. Each half cycle begins at touchdown.
 // Change time in support, not the speed of the planted foot.
-export function stepArc(p:number,stride:number){
+export type MotionVariant='m12'|'m3'
+
+// M3: authored heel-fold, passing and reach poses. Normalized swing time,
+// fore/aft ankle reach, lift and foot pitch. Contact remains distance-driven.
+// Reference: producer's RX-78-2 side-view clips; original rig, not copied angles.
+const swingKeys=[
+ [0,-1,0,.36],
+ [.16,-1.08,.39,.63],
+ [.33,-.79,.77,.38],
+ [.53,-.12,.68,.02],
+ [.77,.70,.31,-.11],
+ [1,1,0,0]
+] as const
+function swingPose(t:number){
+ let i=1
+ while(i<swingKeys.length-1&&t>swingKeys[i][0])i++
+ const a=swingKeys[i-1],b=swingKeys[i],v=smooth(t,a[0],b[0])
+ return {z:mix(a[1],b[1],v),lift:mix(a[2],b[2],v),pitch:mix(a[3],b[3],v)}
+}
+export function stepArc(p:number,stride:number,variant:MotionVariant='m12'){
  const g=gaitProfile(stride),run=g.run
  const support=g.stance-.074*run
  const span=g.reach*support/g.stance
@@ -20,11 +39,17 @@ export function stepArc(p:number,stride:number){
  const drive=contact?1-2*t:2*a-1
  // Heel folds early behind the hip, then the knee leads through the passing pose.
  // Blend both ends into the ground tangent to avoid a skating foot before contact.
- const z=span*(drive-(contact?0:arc*(.36+.37*run)*Math.cos(Math.PI*t)))
+ let z=span*(drive-(contact?0:arc*(.36+.37*run)*Math.cos(Math.PI*t)))
  const toe=mix(.115,.36,run)*stride
- const pitch=contact?toe*smooth(t,.66,1):toe*(1-smooth(t,.26,.74))+
+ let pitch=contact?toe*smooth(t,.66,1):toe*(1-smooth(t,.26,.74))+
   run*(.485*arc*(1-smooth(t,.26,.68))-.17*Math.sin(Math.PI*smooth(t,.61,1)))
- const lift=contact?0:arc*(.135*stride+.605*run)*(1+.24*Math.cos(Math.PI*t))
+ let lift=contact?0:arc*(.135*stride+.605*run)*(1+.24*Math.cos(Math.PI*t))
+ if(variant==='m3'&&!contact){
+  const key=swingPose(t)
+  z=mix(z,key.z*span,run)
+  lift=mix(lift,key.lift,run)
+  pitch=mix(pitch,key.pitch,run)
+ }
  // Support under the forward tread or rear heel as it rolls. Keep the raised toe clear.
  const c=Math.cos(pitch),s=Math.sin(pitch)
  const y=Math.max(.22*c+.613*s,.177*c+.777*s,.22*c-.279*s,.188*c-.332*s)+lift
@@ -38,6 +63,7 @@ const target=():Target=>({x:0,y:0,z:0,yaw:0,pitch:0})
 // equipment clock. Solve before attachment matrices and the 06.1 length remap.
 export class GroundMotion{
  enabled=true
+ variant:MotionVariant='m12'
  private time=0
  private brake=0
  private lead=1
@@ -84,21 +110,25 @@ export class GroundMotion{
   const breath=Math.sin(this.time*1.91)*idle
   const u=phase/tau
   const sway=Math.sin(phase+.27)*moving,twist=Math.cos(phase+.15)*moving
+  const authored=this.variant==='m3'?run:0
   const free=1-m.aimBlend
   const neutral=m.equipment.ready('rifle')?free:0
   const pulse=Math.cos(2*phase+.75)
   const pelvis=m.pelvis
-  const shift=(.079-.031*run)*sway+.124*bank-.06*this.lead*stop
+  const shift=(.079-.031*run)*sway*(1-.60*authored)+.124*bank-.06*this.lead*stop
   const flex=.14*start+.235*stop+.112*corner+.049*pivot
-  const base=mix(3.117,3.04-.129*run,moving)+(.03+.075*run)*pulse*moving-flex
+  const base=mix(3.117,3.04-.129*run+.065*authored,moving)+(.03+.075*run-.035*authored)*pulse*moving-flex
   // Root translation and heading remain owned by the simulation.
   const x=mix(pelvis.position.x,shift,weight)
   const z=mix(pelvis.position.z,.046*idle+.093*start-.102*stop,weight)
   pelvis.rotation.y+=weight*free*(.03*idle+.06*twist+.088*bank+.09*this.lead*stop)
   pelvis.rotation.z+=weight*(.018*sway-.087*bank)
+  // Narrow the cyclic hip twist, but keep the directional bracing.
+  pelvis.rotation.y=mix(pelvis.rotation.y,weight*free*(.035*twist+.088*bank+.09*this.lead*stop),authored*weight*free)
+  pelvis.rotation.z=mix(pelvis.rotation.z,.018*sway-.087*bank,authored*weight)
   let h=base
   for(let i=0;i<2;i++){
-   const side=i?1:-1,p=(u+i*.5)%1,f=stepArc(p,s),t=this.feet[i]
+   const side=i?1:-1,p=(u+i*.5)%1,f=stepArc(p,s,this.variant),t=this.feet[i]
    const brace=-side*this.lead
    const footX=side*(mix(.958,.545,moving)+.18*corner+.078*stop)
    const footZ=f.z-side*.105*idle+brace*stop*.43+side*bank*.23
@@ -137,6 +167,32 @@ export class GroundMotion{
   m.arms[1].rotation.x+=w*(.205*idle-.109*pump-.041*run)
   m.arms[1].rotation.z+=w*(.051*idle+.159*run+.095*stop)
   m.elbows[1].rotation.x-=w*(.31*run-.06*idle+.012*breath)
+
+  // M3 upper body is a composed fighting pose, not extra sine waves layered
+  // on the original run. Blend by speed and free aim; real aim/recoil wins.
+  const hero=w*authored
+  const chest=m.body.rotation,head=m.head.rotation
+  chest.x=mix(chest.x,.13+.11*start-.10*stop+.025*corner+.012*pulse,hero)
+  chest.y=mix(chest.y,-.042*twist+.11*bank-.12*this.turnRate*moving,hero)
+  chest.z=mix(chest.z,-.025*sway-.17*bank,hero)
+  head.x=mix(head.x,-.105-.055*start+.06*stop,hero)
+  head.y=mix(head.y,.035*twist+.13*bank,hero)
+  head.z=mix(head.z,.12*bank,hero)
+  // Lead the weapon up to a mobile combat carry; the opposite arm balances
+  // with a bounded shoulder swing rather than an exaggerated elbow pump.
+  const off=m.arms[0].rotation,gun=m.arms[1].rotation
+  off.x=mix(off.x,.05+.28*pump-.09*stop,hero)
+  off.z=mix(off.z,-.20-.13*stop,hero)
+  m.elbows[0].rotation.x=mix(m.elbows[0].rotation.x,-.60-.13*Math.max(0,-pump),hero)
+  gun.x=mix(gun.x,-.72-.055*pump+.16*stop,hero)
+  gun.y=mix(gun.y,.06,hero)
+  gun.z=mix(gun.z,.18+.045*stop,hero)
+  m.elbows[1].rotation.x=mix(m.elbows[1].rotation.x,-.72+.10*stop,hero)
+  for(let i=0;i<2;i++){
+   const side=i?1:-1,wing=m.wings[i].rotation
+   wing.x=mix(wing.x,.20+.04*start-.055*stop,authored*weight)
+   wing.z=mix(wing.z,side*(.23+.10*stop)+.045*bank,authored*weight)
+  }
  }
  private solve(m:Rig,i:number,h:number,w:number){
   const t=this.feet[i],hip=m.legs[i],knee=m.knees[i],foot=m.feet[i]

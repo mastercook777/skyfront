@@ -23,7 +23,8 @@ const flightR5=!legacy&&route.searchParams.get('airframe')==='r5';
 const flightR6=!legacy&&route.searchParams.get('airframe')==='r6';
 const flightR7=!legacy&&route.searchParams.get('airframe')==='r7';
 const flight07=!legacy&&route.searchParams.get('airframe')==='07';
-const trial=flight07&&route.searchParams.get('motion')==='m12'?new MotionTrial():undefined;
+const motionMode=route.searchParams.get('motion');
+const trial=flight07&&(motionMode==='m12'||motionMode==='m3')?new MotionTrial(motionMode==='m3'):undefined;
 
 const studyParam=route.searchParams.get('study');const study:R6Study=studyParam==='hull'||studyParam==='engine'||studyParam==='magazine'?studyParam:'combined';
 const gray=!legacy&&route.searchParams.get('gray')==='1';
