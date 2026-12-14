@@ -1,0 +1,5 @@
+# R12 catapult impact polish
+
+Producer reports an apparent camera pullback as Pilot finishes Launching. R12 rehearsal only: replace C07/C08 animated stage magnification and separate throttle zoom with a 0.32s bounded decaying translational pulse inside existing fixed 1.015 renderer overscan. Same oscillation direction for throttle insert at go; no prelaunch throttle kick. Reduced motion disables added motion. Existing OP launch path, aircraft/portal travel, green lamps, music, dialogue and warning timing are unchanged.
+
+Reuse OP tire-vapour sprite at original launch wheel contacts for a floor-level pressure burst, rising within 75ms of catapult, fading by 0.52s; keep established ground steam, tyre puffs and portal haze. Deterministic draw-time exposure, no extra animation loop or asset. New effect defaults only for C08 + voicePool=r12. Add &impact=legacy to compare previous scale-based effect. Automated tests check finite impulse, smoke envelope, real R12 launch and ordinary entry; physical visual acceptance remains required.
