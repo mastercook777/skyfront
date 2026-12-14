@@ -25,7 +25,10 @@ def get_registry(ref='FETCH_HEAD'):
     assert c['schema']==SCHEMA and isinstance(c['versions'],list)
     ids=[x['version']['id'] for x in c['versions']];assert len(set(ids))==len(ids)
     return c
-def fetch():git('fetch','--no-tags','origin','refs/heads/'+BRANCH);return out('rev-parse','FETCH_HEAD').decode().strip()
+def fetch():
+    local='refs/voice-lab-fetch/'+str(os.getpid())
+    git('fetch','--no-tags','--no-write-fetch-head','origin','+refs/heads/'+BRANCH+':'+local)
+    return out('rev-parse',local).decode().strip()
 def verify(batch,lab=LAB,decode=True):
     assert ID.fullmatch(batch)
     c=read(lab/'catalog.json');matches=[v for v in c['versions'] if v['id']==batch];assert len(matches)==1,batch
