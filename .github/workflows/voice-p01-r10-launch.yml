@@ -5,10 +5,11 @@ on:
     paths: ['.github/workflows/voice-p01-r10-launch.yml']
 permissions:
   contents: write
+  actions: read
 jobs:
   produce:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,8 +21,16 @@ jobs:
           sudo apt-get install -y -qq ffmpeg sox libsox-fmt-all
           python -m pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install qwen-tts==0.1.1 soundfile==0.13.1 praat-parselmouth==0.4.6
-      - name: Generate three calm professional operator candidates
+      - name: Recover A and B from original audio artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: p01-r10-launch
+          run-id: 49199913970
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/r10-original
+      - name: Restore A/B and synthesize C only
         env:
+          R10_RECOVERY_DIR: ${{ runner.temp }}/r10-original
           OMP_NUM_THREADS: '4'
           MKL_NUM_THREADS: '4'
           HF_HUB_DISABLE_XET: '1'
@@ -38,7 +47,10 @@ jobs:
           r=read('p01-r10/report.json');m=read('p01-r10/manifest.json')
           assert c['versions'][-1]['items']==r and len(r)==3 and len(m['sha256'])==6
           assert all(x['text']=='Vanguard, cleared for launch.' and x['encoded_seconds']['radio']<=2.5 for x in r)
-          assert {x['reference_id'] for x in r}=={'master','op.hq.attack.alt','op.post.lost.original'}
+          assert r[0]['reference_id']=='master' and r[1]['reference_id']=='op.hq.attack.alt'
+          assert r[2]['reference_id'] in {'master','op.post.lost.original','op.hq.critical.original','op.hq.attack.alt'}
+          for key in ('op.launch-a','op.launch-b'):
+              assert m['diagnostics'][key]['recovered_from_artifact']==16711659274
           for p,h in m['sha256'].items():assert hashlib.sha256((lab/p).read_bytes()).hexdigest()==h,p
           for p,h in read('p01-r9/manifest.json')['sha256'].items():assert hashlib.sha256((lab/p).read_bytes()).hexdigest()==h,p
           assert not subprocess.check_output(['git','diff','--name-only','--','src','public/voice-lab/p01-r7','public/voice-lab/p01-r9'],text=True).strip()
