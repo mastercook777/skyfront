@@ -9,7 +9,7 @@ try{
  const executablePath=execSync('command -v google-chrome || command -v chromium || command -v chromium-browser').toString().trim();
  browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const page=await browser.newPage({viewport:{width:1120,height:640},deviceScaleFactor:1});
- await page.goto('http://127.0.0.1:4173/');
+ await page.goto('http://127.0.0.1:4173/game.html');
  await page.locator('#lab').click();await page.locator('#clear').click();await (await labControl(page,'#inspectAngle')).selectOption('front');await (await labControl(page,'#inspectMech')).check();
  await page.locator('#transform').evaluate(el=>el.click());await page.waitForFunction(()=>document.querySelector('#practiceMode')?.textContent==='MECH',{},{timeout:15000});await page.waitForTimeout(1200);
  mkdirSync('visual-review',{recursive:true});
