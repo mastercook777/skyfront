@@ -1,3 +1,6 @@
+## v0.5.257 — Workspace cast review shortcuts
+- Add independent new-cast OP/Title and battle sortie preview routes to the workspace, preserving default and archived versions.
+
 ## v0.5.256 — Static character review
 - Opt-in new pilot, helmet and Operator portraits at sortie.html?cast=new (and battle-sortie.html?cast=new); PNG masters, build-time alpha WebP, no legacy motion atlases on new Title. Production visuals, audio and timing unchanged. Producer review pending.
 
