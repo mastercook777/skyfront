@@ -215,3 +215,47 @@ it('D4 route cycles D4/A/B/C/D4 without stepping the frozen simulation',()=>{
  expect(m.body.rotation.x).toBeCloseTo(chest,6)
  expect(m.motion).toEqual(control)
 })
+
+it('D4 locks the supporting tread against actual render displacement without altering torso or swing orientation',()=>{
+ const m=make(),motion=new GroundMotion(),box=new T.Box3()
+ motion.variant='d4'
+ for(let i=0;i<90;i++)motion.pose(m,0,8,1,null)
+ const tread=new T.Vector3(0,-.22,.20),q=new T.Quaternion()
+ let anchor=new T.Vector3(),rawSlip=0,correctedSlip=0
+ for(let i=0;i<=20;i++){
+  const phase=i*.01,rad=phase*Math.PI*2
+  m.root.position.z=5.68*phase
+  motion.pose(m,rad,8,1,null)
+  const raw=m.feet[0].localToWorld(tread.clone())
+  const swing=m.feet[1].getWorldQuaternion(q).clone(),chest=m.body.quaternion.clone()
+  motion.plant(m,rad,1/60)
+  const planted=m.feet[0].localToWorld(tread.clone())
+  if(i===0)anchor.copy(planted)
+  rawSlip=Math.max(rawSlip,Math.hypot(raw.x-anchor.x,raw.z-anchor.z))
+  correctedSlip=Math.max(correctedSlip,Math.hypot(planted.x-anchor.x,planted.z-anchor.z))
+  expect(m.feet[1].getWorldQuaternion(q).angleTo(swing)).toBeLessThan(1e-5)
+  expect(m.body.quaternion.angleTo(chest)).toBeLessThan(1e-5)
+  expect(Math.min(...m.feet.map(f=>box.setFromObject(f,true).min.y))).toBeGreaterThan(-.008)
+  expect(m.root.position.z).toBe(5.68*phase)
+ }
+ expect(rawSlip).toBeGreaterThan(.3)
+ expect(correctedSlip).toBeLessThan(rawSlip*.35)
+})
+it('D4 contact layer releases in flight, resets after teleport and preserves the weapon mount',()=>{
+ const m=make(),motion=new GroundMotion(),box=new T.Box3()
+ motion.variant='d4'
+ for(let i=0;i<90;i++)motion.pose(m,0,8,1,null)
+ for(let i=0;i<100;i++){
+  const p=i*.01,phase=p*Math.PI*2
+  m.root.position.z=5.68*p
+  motion.pose(m,phase,8,1,null)
+  const foot=m.feet[0].quaternion.clone()
+  motion.plant(m,phase,1/60)
+  if(i===38)expect(m.feet[0].quaternion.angleTo(foot)).toBeLessThan(1e-5)
+  expect(Math.min(...m.feet.map(f=>box.setFromObject(f,true).min.y))).toBeGreaterThan(-.008)
+  expect(at(m.gun).distanceTo(at(m.rifleHand))).toBeLessThan(1e-5)
+ }
+ motion.resetContact();m.root.position.set(0,0,60);motion.pose(m,0,8,1,null)
+ const before=at(m.feet[0]);motion.plant(m,0,1/60)
+ expect(at(m.feet[0]).distanceTo(before)).toBeLessThan(.05)
+})

@@ -1,4 +1,4 @@
-# Current handoff — v0.5.225
+# Current handoff — v0.5.226
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## R7 wingman review
@@ -15,7 +15,7 @@ Producer prefers D1 to C but does not want to edit every pose. D2 agile forward 
 
 D4 natural armed run: producer authorizes candidate after Z reference review. Eight original whole-body poses, lowered relaxed rifle, trailing heel fold, moderate torso movement and fixed wing spread; same cadence as D1–D3. Default Motion Studio playback D4, all prior presets preserved. Build, Pages and visual acceptance pending; no gameplay integration.
 
-Producer accepts D4 Studio visual direction but rejects first playable IK reconstruction as visually different. `game-astra.html?airframe=07&motion=d4` uses exact shared whole-body Studio FK and original phase at steady full speed; same sole correction transferred to pelvis and weapons, not simulation root. Fade to M2 IK for slow movement, acceleration/braking/turns and combat. Full-pose parity regression at 64 phases passed in v0.5.224; low-speed tread penetration failed one test, fixed by zero-blend sole clamp in v0.5.225. Full-speed world-space plant lock deferred; review slip and transition quality before production promotion. Build/Pages pending.
+Producer accepts D4 Studio visual direction but rejects first playable IK reconstruction as visually different. `game-astra.html?airframe=07&motion=d4` uses exact shared whole-body Studio FK and original phase at steady full speed; same sole correction transferred to pelvis and weapons, not simulation root. Fade to M2 IK for slow movement, acceleration/braking/turns and combat. Full-pose parity regression at 64 phases passed in v0.5.224; low-speed tread penetration failed one test, fixed by zero-blend sole clamp in v0.5.225. Producer confirms remaining contact issue. Add presentation-only supporting-tread lock after interpolated visual root, using D4 contact windows and bounded two-bone correction, preserving swing/torso and phase; ease release during swing. D4 master and formal combat unchanged. Added displacement/clearance regression; phone visual review and deployment pending.
 
 ## Tactical AI 2.2
 Producer reports three full helicopters abandoned a 344 HP enemy HQ for distant support. Shared finishing estimator compares nearby force DPS, health, approach time, local AA and own HQ race; committed helicopter strikes ignore remote armor, can engage local AA or abandon losing races. Existing normal siege rules and stats unchanged; diagnostics added. Build/live and human match acceptance pending.

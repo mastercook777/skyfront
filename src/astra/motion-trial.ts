@@ -17,6 +17,7 @@ export class MotionTrial{
  }
  get mode(){return this.motion.enabled?this.motion.variant:'original'}
  cycle(){
+  this.motion.resetContact()
   if(!this.threeWay){this.motion.enabled=!this.motion.enabled;return}
   if(this.mode==='original'){this.motion.enabled=true;this.motion.variant='m12'}
   else if(this.mode==='m12'){this.motion.variant='m3'}
@@ -45,6 +46,7 @@ export class MotionTrial{
  private readonly stick={x:0,z:0}
  refresh=()=>{}
  reset(){
+  this.motion.resetContact()
   this.sample=undefined
   this.playing=false
   this.index=this.elapsed=0

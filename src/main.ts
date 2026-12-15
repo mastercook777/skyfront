@@ -571,6 +571,7 @@ function frame(now:number){
  tilt+=(T.MathUtils.clamp(-turn/Math.max(.008,dt)*.065,-.43,.43)-tilt)*(1-Math.exp(-7*dt));
  plane.position.set(visual.x,visualAltitude+Math.sin(now*.004)*.12*(1-eased),visual.z);plane.rotation.y=visual.heading;plane.rotation.z=tilt*(1-eased);
  mech.root.position.set(visual.x,visualAltitude,visual.z);mech.root.rotation.y=visual.heading;
+ trial?.motion.plant(mech,walk,dt);
  transformation.update(form,combat.hp>0);
  marker.visible=combat.hp>0&&(!practice||airliftPractice())&&pickupHeld&&!ground;marker.position.set(visual.x,.55,visual.z);tether.position.set(visual.x,.55,visual.z);tether.scale.y=Math.max(.01,(visualAltitude-.55)/5);tether.visible=!ground&&pickupHeld;marker.material.color.setHex(pickupHeld?0x9dffd1:0x9fe9ff);
  camX+=(visual.x+visual.vx*.20-camX)*(1-Math.exp(-4*dt));camZ+=(visual.z+visual.vz*.20-camZ)*(1-Math.exp(-4*dt));

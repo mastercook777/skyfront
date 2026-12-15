@@ -1,3 +1,6 @@
+## v0.5.226 — D4 support-foot contact correction
+- Preserve the approved D4 FK/phase and apply a separate world-space supporting-tread anchor to the interpolated visual rig; solve only the supporting leg, preserve ankle orientation and release correction into swing. Bound reach/correction, clamp sole penetration, clear on reset/variant change. No simulation speed or production motion changes. Add displacement-based slip and release regressions.
+
 ## v0.5.225 — D4 low-speed sole clamp
 - Correct small actual tread penetration at zero D4 blend without changing M2 joint geometry, full-speed Studio keys or combat layers. Full-pose parity passed in previous CI; rerun complete suite.
 

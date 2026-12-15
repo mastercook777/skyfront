@@ -3,6 +3,7 @@ import {gaitProfile, LEG_UPPER, LEG_LOWER, strideRatio} from '../gait'
 import type {Rig} from './armor'
 import {poseStudy} from './balance'
 import {defaultRunKeys,sampleRun,applyRunKey,runSoleOffset} from './run-keys'
+import {RunContact} from './run-contact'
 
 const {lerp:mix, smoothstep:smooth,clamp}=T.MathUtils
 const tau=2*Math.PI
@@ -66,6 +67,13 @@ const target=():Target=>({x:0,y:0,z:0,yaw:0,pitch:0})
 export class GroundMotion{
  enabled=true
  variant:MotionVariant='m12'
+ private readonly contact=new RunContact()
+ // Called only once after the interpolated render root has been installed.
+ plant(m:Rig,phase:number,dt:number){
+  if(!this.enabled||this.variant!=='d4'){this.contact.reset();return}
+  this.contact.apply(m,phase,this.d4Blend,dt)
+ }
+ resetContact(){this.contact.reset()}
  private d4Blend=0
  private d4Air=0
  private time=0
