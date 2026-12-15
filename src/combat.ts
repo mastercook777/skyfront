@@ -32,6 +32,7 @@ export class Combat {
  onTrainingHit:((kind:'rifle'|'saber'|'missile',air:boolean,killed:boolean)=>void)|null=null;
  private playerHit(target:Enemy|Rival,damage:number,kind:'rifle'|'saber'|'missile'){const before=target.hp,shield='card' in target?target.shield:0;this.damageEnemy(target,damage);if(this.onTrainingHit&&before>0&&'card' in target&&(target.hp<before||target.shield<shield))this.onTrainingHit(kind,isAir(target.card.id),target.hp<=0);}
  readonly groundCommand=new GroundCommand();
+ rangedOnly=false;heroAirMuzzles?:()=>T.Vector3[];
  constructor(private scene:T.Scene,readonly report=new BattleReport()){this.fx=new BattleFX(scene);}
  // Collect damage during both sides' decisions, then commit once per simulation step.
  beginExchange(){this.exchange=[];}
@@ -65,7 +66,7 @@ export class Combat {
   this.airCd=AIR_GUN.interval;this.airGunFiring=true;this.fireAirGun({x,z},altitude,heading,t.root.position.clone(),false);this.damageEnemy(t,AIR_GUN.damage);
  }
  fireAirGun(origin:{x:number;z:number},altitude:number,heading:number,target:T.Vector3,enemy:boolean){
-  const muzzles=airGunMuzzles(origin,altitude,heading);for(const [i,m] of muzzles.entries())this.fx.shot(new T.Vector3(m.x,m.y,m.z),target,enemy,'bullet','aa','aircraftCannon',false,i===0);
+  const muzzles=!enemy&&this.heroAirMuzzles?this.heroAirMuzzles():airGunMuzzles(origin,altitude,heading);for(const [i,m] of muzzles.entries())this.fx.shot(new T.Vector3(m.x,m.y,m.z),target,enemy,'bullet','aa','aircraftCannon',false,i===0);
  }
  // Shared helicopter combat. Ground obstacles never block flight; secure fronts unlock HQ assault.
  updateHelicopter(u:Soldier|Enemy,own:readonly (Soldier|Enemy)[],opponents:readonly (Soldier|Enemy)[],hero:{position:T.Vector3;hit:(d:number)=>void;alive:()=>boolean}|undefined,side:1|-1,dt:number,posts:readonly {z:number;owner:'blue'|'orange'|'neutral'}[],match?:Match){
@@ -125,10 +126,10 @@ export class Combat {
   this.heroShots=[];this.cd=Math.max(0,this.cd-dt);if(!ground||this.cd===0)this.heroAim=null;this.hit=Math.max(0,this.hit-dt);
   const target=ground&&this.hp>0?this.nearest(x,z,range):null;
   const hq=ground&&this.hp>0&&match&&hqFireFactor(Math.hypot(x-HQ_X,z),range)>0;
-  const close=target&&Math.hypot(target.root.position.x-x,target.root.position.z-z)<=this.melee.profile.range&&(!('hero' in target)||target.form>.95);
+  const close=!this.rangedOnly&&target&&Math.hypot(target.root.position.x-x,target.root.position.z-z)<=this.melee.profile.range&&(!('hero' in target)||target.form>.95);
   this.equipment.update(dt,ground&&this.hp>0,close?'saber':target||hq?'rifle':null,this.melee.active);
   const meleeTarget=(e:Enemy|Rival)=>({key:e,position:()=>e.root.position,alive:()=>e.hp>0&&('hero' in e?e===this.rival&&e.ground&&e.form>.95:this.enemies.includes(e)&&e.fall===0&&!isAir(e.card.id)),hit:(d:number)=>this.playerHit(e,d,'saber')});
-  const meleeBusy=this.melee.update(dt,ground&&this.hp>0,x,z,target?meleeTarget(target):null,this.cd===0&&this.equipment.ready('saber'),(angle,hit)=>this.fx.slash(x,z,angle,false,hit),()=>[...this.enemies,...(this.rival?[this.rival]:[])].map(meleeTarget),(point,secondary)=>this.fx.saberHit(point.x,point.z,false,secondary));
+  const meleeBusy=this.melee.update(dt,!this.rangedOnly&&ground&&this.hp>0,x,z,target?meleeTarget(target):null,this.cd===0&&this.equipment.ready('saber'),(angle,hit)=>this.fx.slash(x,z,angle,false,hit),()=>[...this.enemies,...(this.rival?[this.rival]:[])].map(meleeTarget),(point,secondary)=>this.fx.saberHit(point.x,point.z,false,secondary));
   if(target&&this.cd===0&&!meleeBusy&&this.equipment.ready('rifle')&&!close){this.cd=.24;const p=target.root.position.clone().add(new T.Vector3(0,1,0));const angle=Math.atan2(p.x-x,p.z-z),dx=Math.cos(angle)*.95,dz=-Math.sin(angle)*.95,penetrate=pierce&&'card' in target&&isFrontArmor(target.card.id),power=damage*(penetrate?1.3:1);this.heroAim=p;this.heroShots.push({target:p,weapon:selectWeapon(this.equipment.rangedWeapon,penetrate),secondary:false});this.playerHit(target,power,'rifle');if(twin){this.heroShots.push({target:p,weapon:selectWeapon(this.equipment.rangedWeapon,penetrate),secondary:true});this.playerHit(target,power*.6,'rifle');}}
   if(!meleeBusy&&!target&&hq&&match&&this.cd===0&&this.equipment.ready('rifle')){this.cd=.24;this.heroAim=new T.Vector3(HQ_X,2,0);this.heroShots.push({target:this.heroAim,weapon:this.equipment.rangedWeapon,secondary:false});match.damage('orange',damage*(twin?1.6:1)*.65,'hero');}
   if(training){for(const e of this.enemies){updateUnitVisual(e.root,dt,e.fall===0);}this.fx.update(dt);return target&&target.hp>0?target:null;}

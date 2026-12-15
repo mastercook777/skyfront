@@ -2,6 +2,7 @@ import * as T from 'three';
 import {mountBattle} from './main';
 import {SceneScope} from './scene-scope';
 import {createMech,poseMech} from './mech';
+import {createBastion} from './bastion/rig';
 import {createAircraft} from './vehicle';
 import {refine} from './astra/refine';
 import {MotionTrial,installTrial,runPaces,type RunPace} from './astra/motion-trial';
@@ -14,6 +15,7 @@ import {refitFlightR6,refitFlightR7,type R6Study} from './astra/flight-r6';
 
 // Dedicated development entry. Neither the production scene nor game.html imports this adapter.
 const route=new URL(location.href);
+const bastionMode=route.searchParams.get('model')==='bastion';
 const legacy=route.searchParams.get('model')==='legacy';
 const flightAstra=!legacy&&route.searchParams.get('airframe')==='astra';
 const flightR2=!legacy&&route.searchParams.get('airframe')==='r2';
@@ -32,7 +34,7 @@ const gray=!legacy&&route.searchParams.get('gray')==='1';
 function reviewAircraft(){const plane=flight07?createVanguardAircraft():createAircraft(false,flightR5||(!flightR2&&!flightR3&&!flightR4&&!flightAstra)?'legacy':flightR3?'astra-r3':flightR2?'astra-r2':'astra');if(flightR4)refitFlightR4(plane);if(flightR5)refitFlightR5(plane);if(flightR6)refitFlightR6(plane,study);if(flightR7)refitFlightR7(plane);if(gray){const material=new T.MeshStandardMaterial({color:0xb9c0c7,roughness:.72,metalness:.08});plane.traverse(o=>{if(o instanceof T.Mesh){if(o.material instanceof T.MeshBasicMaterial)return;if(/markings|panel-lines|panel-seams|insignia|identification|access-panels|service-panels/i.test(o.name)){o.visible=false;return;}o.material=material;}});}return plane;}
 // Prevent the review URL from becoming a Hub launch; a full test match can still be started in the Lab.
 for(const key of ['deploy','prepare','army','rival','sim','course'])route.searchParams.delete(key);
-mountBattle(new SceneScope(),route,trial?{...vanguardVisual,trial,aircraft:gray?reviewAircraft:vanguardVisual.aircraft}:flight07?{...vanguardVisual,backstepPreview:motionMode==='backstep',aircraft:reviewAircraft}:legacy?{create:createMech,pose:poseMech}:{create:()=>refine(createMech(),false),pose:poseStudy,aircraft:flightAstra||flightR2||flightR3||flightR4||flightR5||flightR6||flightR7||flight07||gray?reviewAircraft:undefined,matchForms:flight07?matchShoulders:undefined,packForm:flight07?packNose:undefined});
+mountBattle(new SceneScope(),route,bastionMode?{create:createMech,pose:poseMech,createPlayable:()=>createBastion(!matchMedia('(pointer:coarse)').matches)}:trial?{...vanguardVisual,trial,aircraft:gray?reviewAircraft:vanguardVisual.aircraft}:flight07?{...vanguardVisual,backstepPreview:motionMode==='backstep',aircraft:reviewAircraft}:legacy?{create:createMech,pose:poseMech}:{create:()=>refine(createMech(),false),pose:poseStudy,aircraft:flightAstra||flightR2||flightR3||flightR4||flightR5||flightR6||flightR7||flight07||gray?reviewAircraft:undefined,matchForms:flight07?matchShoulders:undefined,packForm:flight07?packNose:undefined});
 const game=document.querySelector<HTMLElement>('#game')!;
 game.dataset.vanguardModel=legacy?'legacy':flight07?'astra-07':'astra-06.1';
 game.dataset.airframe=flight07?'07':flightR7?'r7':flightR6?'r6':flightR5?'r5':flightR4?'r4':flightR3?'r3':flightR2?'r2':flightAstra?'astra':'legacy';
@@ -52,7 +54,8 @@ bastion.type='button';
 bastion.id='bastionLab';
 bastion.textContent='VF-02 BASTION · 独立变形预览 ↗';
 bastion.onclick=()=>location.assign('./bastion.html');
-section.append(h,bastion,switcher);
+const bastionPlayable=document.createElement('button');bastionPlayable.id='bastionPlayable';bastionPlayable.type='button';bastionPlayable.textContent='VF-02 BASTION · 驾驶体验 ↗';bastionPlayable.onclick=()=>location.assign('./game-astra.html?model=bastion');
+section.append(h,bastionPlayable,bastion,switcher);
 if(!legacy){const flight=document.createElement('button');flight.type='button';flight.id='airframeSwitch';flight.textContent=flightAstra?'Flight: ASTRA R1 · switch to legacy (reset)':'Flight: LEGACY · switch to ASTRA R1 (reset)';flight.onclick=()=>{const next=new URL(location.href);if(flightAstra)next.searchParams.delete('airframe');else next.searchParams.set('airframe','astra');location.assign(next.href);};section.append(flight);}
 if(!legacy){const r2=document.createElement('button');r2.type='button';r2.id='airframeR2Switch';r2.textContent=flightR2?'Flight: ASTRA R2 · switch to legacy (reset)':'Flight: switch to ASTRA R2 (reset)';r2.onclick=()=>{const next=new URL(location.href);next.searchParams.delete('gray');if(flightR2)next.searchParams.delete('airframe');else next.searchParams.set('airframe','r2');location.assign(next.href);};section.append(r2);if(flightR2){const g=document.createElement('button');g.type='button';g.textContent=gray?'R2: painted skin (reset)':'R2: gray model (reset)';g.onclick=()=>{const next=new URL(location.href);if(gray)next.searchParams.delete('gray');else next.searchParams.set('gray','1');location.assign(next.href);};section.append(g);}}
 if(!legacy){const b=document.createElement('button');b.type='button';b.id='airframeR3Switch';b.textContent=flightR3?'Flight: ASTRA R3 · switch to legacy (reset)':'Flight: switch to ASTRA R3 (reset)';b.onclick=()=>{const next=new URL(location.href);next.searchParams.delete('gray');if(flightR3)next.searchParams.delete('airframe');else next.searchParams.set('airframe','r3');location.assign(next.href);};section.append(b);if(flightR3){const g=document.createElement('button');g.type='button';g.textContent=gray?'R3: painted skin (reset)':'R3: gray model (reset)';g.onclick=()=>{const next=new URL(location.href);if(gray)next.searchParams.delete('gray');else next.searchParams.set('gray','1');location.assign(next.href);};section.append(g);}}
@@ -66,4 +69,14 @@ const motionStudio=document.createElement('button');motionStudio.type='button';m
 const naturalTrial=document.createElement('button');naturalTrial.type='button';naturalTrial.textContent='D4 · 自然跑步实战测试';naturalTrial.onclick=()=>location.assign('./game-astra.html?airframe=07&motion=d4');section.append(naturalTrial);
 const backstep=document.createElement('button');backstep.type='button';backstep.textContent=motionMode==='backstep'?'BACKSTEP · 返回普通训练':'BACKSTEP · 锁敌后撤专用训练';backstep.onclick=()=>location.assign('./game-astra.html?airframe=07'+(motionMode==='backstep'?'':'&motion=backstep'));section.append(backstep);
 panel.querySelector('.panelHead')?.insertAdjacentElement('afterend',section);
-if(trial)installTrial(section,game,trial);
+if(trial&&!bastionMode)installTrial(section,game,trial);
+if(bastionMode){
+ game.dataset.vanguardModel='bastion-r3';game.dataset.airframe='bastion';title.textContent='BASTION Lab · R3';h.textContent='VF-02 BASTION R3 / FREE TRAINING';
+ const back=document.createElement('button');back.type='button';back.textContent='VF-01 VANGUARD · 驾驶体验 ↗';back.onclick=()=>location.assign('./game-astra.html?airframe=07');
+ section.replaceChildren(h,back,bastion);
+ const start=document.querySelector<HTMLButtonElement>('#startBattle')!;start.textContent='VANGUARD LAB';start.setAttribute('aria-label','Return to Vanguard Lab');start.onclick=back.onclick;
+ const labStart=document.querySelector<HTMLButtonElement>('#labStart')!;labStart.textContent='Return to Vanguard Lab';
+ const formation=document.querySelector<HTMLButtonElement>('#formationDemo')!;formation.disabled=true;
+ const setup=document.querySelector<HTMLElement>('#lab-setup')!;setup.hidden=true;
+ document.querySelector('.practiceKicker')!.textContent='BASTION / TRAINING';
+}

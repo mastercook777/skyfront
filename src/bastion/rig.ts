@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {noseFold} from '../transform-timing'
-import {ANKLE_HEIGHT} from '../gait'
+import {ANKLE_HEIGHT,footTarget} from '../gait'
 import {shin,thigh} from '../astra/balance'
 import {pivot, type Point, Skin,hull,steel,gunmetal,ink} from './skin'
 import {torso,limb} from './armor'
@@ -21,6 +21,7 @@ export function createBastion(near=true){
  deck(deckGroup)
  torso(pelvis,body,head)
  const inverse=new T.Matrix4(),local=new T.Matrix4()
+ let gaitPhase=0,gaitStride=0
  const joints:Array<(f:number)=>void>=[]
  const tracks:Array<(f:number)=>void>=[]
  function shared(name:string,start:Point,target:T.Group,at:Point,angles:Point,size:Point,
@@ -41,7 +42,7 @@ export function createBastion(near=true){
  }
  const nose=shared('cockpit',[0,0,1.147],body,[0,1.076,-.729],[0,0,0],[.64,.65,.605],noseFold.start,noseFold.end,[0,.565,-.19])
  cockpit(nose,near)
- const legs:T.Group[]=[],knees:T.Group[]=[],feet:T.Group[]=[],arms:T.Group[]=[],elbows:T.Group[]=[],hands:T.Group[]=[]
+ const legs:T.Group[]=[],knees:T.Group[]=[],feet:T.Group[]=[],arms:T.Group[]=[],elbows:T.Group[]=[],hands:T.Group[]=[],muzzles:T.Group[]=[]
  for(const s of [-1,1]){
   const {hip,knee,foot,arm,elbow,hand}=limb(pelvis,body,s,near)
   legs.push(hip);knees.push(knee);feet.push(foot);arms.push(arm);elbows.push(elbow);hands.push(hand)
@@ -81,6 +82,7 @@ export function createBastion(near=true){
   arm.position.set(0,0,0)
   const gun=pivot(hand,'gatling'+s)
   const belt=gatling(gun,s,near)
+  muzzles.push(pivot(gun,'muzzle'+s,0,0,1.451))
   const cluster=pivot(outer,'rockets'+s,s*1.654,-.392,.166)
   rockets(cluster,s)
   const roll=.213,yaw=.231*s,dz=s===1?.04:.164
@@ -97,6 +99,15 @@ export function createBastion(near=true){
    foot.rotation.set(-.29,0,0)
    foot.scale.z=lerp(.673,1.083,t)
    foot.quaternion.slerp(footLock,t)
+   if(gaitStride>0){
+    const step=footTarget(gaitPhase,gaitStride,s),z=lerp(dz,step.z,smoothstep(gaitStride,0,.18))
+    const down=(pelvis.position.y-ANKLE_HEIGHT-step.lift)/Math.cos(roll)
+    const d=clamp(Math.hypot(down,z),.12,thigh+shin-.002)
+    const bend=Math.acos(clamp((d*d-thigh*thigh-shin*shin)/(2*thigh*shin),-1,1))
+    const swing=-Math.atan2(z,down)-Math.acos(clamp((thigh*thigh+d*d-shin*shin)/(2*thigh*d),-1,1))
+    hip.rotation.set(swing,yaw,s*roll,'YZX');knee.rotation.x=bend
+    foot.quaternion.copy(hip.quaternion).multiply(new T.Quaternion().setFromAxisAngle(v(1),bend)).invert().multiply(new T.Quaternion().setFromAxisAngle(v(0,1),yaw))
+   }
    arm.rotation.set(-.054*open,s*.035*open,s*lerp(half,.353,open))
    elbow.rotation.set(-.654*open,0,-s*.246*open)
    hand.rotation.set(.104*open,0,-s*lerp(half,.093,open))
@@ -110,12 +121,18 @@ export function createBastion(near=true){
    cluster.visible=f<.547
   })
  }
- function update(form:number){
+ function update(form:number,phase=0,stride=0,aim:number|null=null){
   const f=clamp(form,0,1),t=smoothstep(f,.08,.86)
+  gaitPhase=phase;gaitStride=f>=.985?clamp(stride,0,1)*smoothstep(f,.985,1):0
   pelvis.position.set(0,lerp(3.281,3.085,t)+.287*Math.sin(Math.PI*t),lerp(-.35,0,t))
+  if(gaitStride>0){
+   pelvis.position.y-=.25*gaitStride
+   for(const s of [-1,1]){const step=footTarget(gaitPhase,gaitStride,s),z=lerp(s===1?.04:.164,step.z,smoothstep(gaitStride,0,.18));pelvis.position.y=Math.min(pelvis.position.y,ANKLE_HEIGHT+step.lift+Math.cos(.213)*Math.sqrt(Math.max(.01,(thigh+shin-.003)**2-z*z)))}
+  }
   pelvis.rotation.x=half*(1-t)
   pelvis.scale.set(1,lerp(.838,1,t),lerp(.493,1,t))
-  body.rotation.x=-.057*t
+  body.rotation.x=-.057*t-.055*gaitStride
+  body.rotation.y=aim===null?0:clamp(Math.atan2(Math.sin(aim),Math.cos(aim)),-1.15,1.15)*smoothstep(f,.95,1)
   head.rotation.x=.103*t
   head.scale.setScalar(.01+1.065*smoothstep(f,.55,.878))
   head.visible=f>.55
@@ -132,5 +149,5 @@ export function createBastion(near=true){
   nose.rotation.set(-3*half*n,0,Math.PI*smoothstep(n,.32,1))
  }
  update(1)
- return {root,pelvis,body,head,legs,knees,feet,arms,elbows,hands,nose,update}
+ return {root,pelvis,body,head,legs,knees,feet,arms,elbows,hands,nose,muzzles,update}
 }
