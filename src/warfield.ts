@@ -34,7 +34,7 @@ export function defenseBarrierGeometry(walls:readonly Wall[]=defenseWalls){
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();g.computeBoundingSphere();return g;
 }
-export function dressWarfield(scene:T.Scene){
+export function dressWarfield(scene:T.Scene,battle=false){
  const wear:Stamp[]=[],markings:Stamp[]=[],asphalt:Stamp[]=[],concrete:Stamp[]=[],dark:Stamp[]=[],blue:Stamp[]=[],orange:Stamp[]=[],sand:Stamp[]=[],lights:Stamp[]=[];
  let seed=731;const rand=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};
  for(const z of LANES){
@@ -46,6 +46,19 @@ export function dressWarfield(scene:T.Scene){
  }
  for(const side of [-1,1]){
   const team=side<0?blue:orange;
+  if(battle){
+   // Paired taxi shoulders lead out of the dock. Reuse the existing
+   // instanced batches, with all painted details clear of the road plane.
+   for(const s of [-1,1]){
+    dark.push({x:side*(HQ_X-5.38),y:.102,z:s*2.41,w:2.89,h:.018,d:.42});
+    for(let i=0;i<6;i++)team.push({x:side*(HQ_X-4.23-i*.461),y:.124,z:s*2.41,w:.22,h:.019,d:.382,angle:s*side*.55});
+    markings.push({x:side*(HQ_X-5.47),y:.10,z:s*1.84,w:2.54,h:.017,d:.079});
+    for(const z of [-11,11]){
+     markings.push({x:side*(HQ_X-2),y:.078,z:z+s*1.71,w:7.42,h:.016,d:.082});
+     dark.push({x:side*(HQ_X-2),y:.076,z:z+s*1.96,w:7.42,h:.016,d:.134});
+    }
+   }
+  }
   for(const z of [-7,7])for(let i=0;i<5;i++){const x=side*(HQ_X-3+i*.8);dark.push({x,y:.39,z,w:.16,h:.07,d:1.5});}
   // Flush apron lane lines, numbered-looking bay dividers and maintenance seams.
   for(const z of [-7.9,-5.9,5.9,7.9]){markings.push({x:side*(HQ_X-3.5),y:.118,z,w:3.0,h:.014,d:.12});}

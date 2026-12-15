@@ -4,7 +4,7 @@ import {bridgeDeckGeometry} from './bridge-art';
 import {militaryMaterial,peripheralGeometry,peripheralHeight} from './render-style';
 import {HQ_ASSAULT_RADIUS} from './warfield-layout';
 import {dressWarfield} from './warfield';
-import {terrainTexture,environmentStamps,peripheralTexture,peripheralStamps} from './terrain-art';
+import {terrainTexture,terrainNoise,environmentStamps,peripheralTexture,peripheralStamps} from './terrain-art';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {inCity} from './city';
 import {createHQ,createOutpost,repairMark} from './facilities';
@@ -79,9 +79,9 @@ export function roadSurface(rects:Paving[],mats:T.Material[]){
 // Batch bridge geometry across all six crossings (one mesh per material).
 function staticBatch(scene:T.Scene,name:string,items:T.Mesh[]){const groups=new Map<T.Material,T.Mesh[]>();for(const o of items){const m=o.material as T.Material;const list=groups.get(m)??[];list.push(o);groups.set(m,list);}for(const [m,list] of groups){const geos=list.map(o=>{o.updateMatrix();const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrix);return g;});const g=mergeGeometries(geos,false);for(const v of geos)v.dispose();for(const o of list)o.geometry.dispose();if(!g)throw Error('Bridge geometry merge failed');const o=new T.Mesh(g,m);o.name=name;o.castShadow=list.some(v=>v.castShadow);o.receiveShadow=true;scene.add(o);}}
 // Separate broadleaf, conifer and scrub silhouettes, sharing five instanced draw batches.
-export function woodland(scene:T.Object3D,stamps=environmentStamps(),height:(x:number,z:number)=>number=()=>0,peripheral=false){
+export function woodland(scene:T.Object3D,stamps=environmentStamps(),height:(x:number,z:number)=>number=()=>0,peripheral=false,battle=false){
  const trees=stamps.filter(t=>t.kind==='broadleaf'||t.kind==='conifer'),broad=trees.filter(t=>t.kind==='broadleaf'),pine=trees.filter(t=>t.kind==='conifer'),scrub=stamps.filter(t=>t.kind==='scrub'),reeds=stamps.filter(t=>t.kind==='reed');
- const o=new T.Object3D(),leaf=new T.MeshStandardMaterial({color:0xffffff,roughness:1}),palette=[0x435c3d,0x536d43,0x627b4a,0x72864e,0x82935e];
+ const o=new T.Object3D(),leaf=new T.MeshStandardMaterial({color:0xffffff,roughness:1}),palette=battle?[0x365949,0x466745,0x536f49,0x68824e,0x7e9256]:[0x435c3d,0x536d43,0x627b4a,0x72864e,0x82935e];
  function make(name:string,geo:T.BufferGeometry,mat:T.Material,n:number,shadow:boolean){const m=new T.InstancedMesh(geo,mat,n);m.name=name;m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m;}
  function write(m:T.InstancedMesh,i:number,x:number,y:number,z:number,sx:number,sy:number,sz:number,yaw:number,color?:number){o.position.set(x,y+height(x,z),z);o.rotation.set(0,yaw,0);o.scale.set(sx,sy,sz);o.updateMatrix();m.setMatrixAt(i,o.matrix);if(color!==undefined)m.setColorAt(i,new T.Color(color));}
  const trunks=make('env-trunks',new T.CylinderGeometry(.075,.14,1,6),materials.trunk,trees.length,false);
@@ -90,27 +90,44 @@ export function woodland(scene:T.Object3D,stamps=environmentStamps(),height:(x:n
  const conifers=make('env-conifer',new T.CylinderGeometry(.13,1,1,7,1),leaf,pine.length*3,true);
  const reedsMesh=make('env-reeds',new T.ConeGeometry(1,1,4),leaf,reeds.length*3,false);
  trees.forEach((t,i)=>write(trunks,i,t.x,t.h*.34,t.z,t.h*.43,t.h*.68,t.h*.43,t.yaw));
- let i=0;for(const t of broad){const color=palette[Math.floor(t.shade*palette.length)];for(let j=0;j<3;j++){const a=t.yaw+j*Math.PI*2/3,r=j===0?0:t.h*.19;write(crowns,i++,t.x+Math.cos(a)*r,t.h*(j===0?.82:.67),t.z+Math.sin(a)*r,t.h*(j===0?.37:.31),t.h*(j===0?.39:.30),t.h*.33,a,color);}}
+ let i=0;for(const t of broad){const color=palette[Math.floor(t.shade*palette.length)];for(let j=0;j<3;j++){const a=t.yaw+j*Math.PI*2/3,r=j===0?0:t.h*.19;write(crowns,i++,t.x+Math.cos(a)*r,t.h*(j===0?.82:.67),t.z+Math.sin(a)*r,t.h*(j===0?.37:.31),t.h*(j===0?.39:.30),t.h*.33,a,battle&&j===0?palette[Math.min(4,Math.floor(t.shade*palette.length)+1)]:color);}}
  for(const t of scrub)for(let j=0;j<2;j++){const a=t.yaw+j*Math.PI;write(crowns,i++,t.x+Math.cos(a)*t.h*.34,t.h*.45,t.z+Math.sin(a)*t.h*.34,t.h*.72,t.h*.55,t.h*.63,a,palette[Math.floor(t.shade*palette.length)]);}
  i=0;for(const t of pine)for(let j=0;j<3;j++){const r=t.h*(.29-j*.055);write(conifers,i++,t.x,t.h*(.43+j*.22),t.z,r,t.h*.55,r,t.yaw+j*.4,[0x39583e,0x496843,0x60794b][j]);}
  i=0;for(const t of reeds)for(let j=0;j<3;j++){const a=t.yaw+j*2.1;write(reedsMesh,i++,t.x+Math.cos(a)*.11,t.h*.43,t.z+Math.sin(a)*.11,.055,t.h*(.72+j*.12),.055,a,0x9a9b60);}
  for(const m of [trunks,crowns,conifers,reedsMesh]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.computeBoundingSphere();}
 }
 // Relief outside the playable rectangle only: low rolling hills, no hidden gameplay obstacles.
-function peripheralRelief(scene:T.Scene){
- const g=peripheralGeometry(FIELD_X,FIELD_Z),ground=materials.grass.clone();ground.map=peripheralTexture();const m=new T.Mesh(g,ground);m.name='peripheral-relief';m.receiveShadow=true;scene.add(m);
+function peripheralRelief(scene:T.Scene,battle:boolean){
+ const g=peripheralGeometry(FIELD_X,FIELD_Z),ground=materials.grass.clone();ground.color.setHex(0xffffff);ground.map=peripheralTexture(768,650,battle);const m=new T.Mesh(g,ground);m.name='peripheral-relief';m.receiveShadow=true;scene.add(m);
  const rear=new T.Group();rear.name='peripheral-woodland';woodland(rear,peripheralStamps(),(x,z)=>peripheralHeight(x,z,FIELD_X,FIELD_Z),true);rear.traverse(o=>{if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(rear);
 }
-export function world(scene:T.Scene){
- materials.grass.color.setHex(0xffffff);materials.grass.map=terrainTexture();materials.road.map=groundTexture(true);materials.road.map.repeat.set(1,1);
- const flow=waterTexture(),foam=waterTexture(true),waterMat=mat(0x365f69,.57);waterMat.map=flow;
+// Stationary shallows stay attached to the bank as both wave maps move.
+function riverPlane(x:number,battle:boolean){
+ const g=new T.PlaneGeometry(5.50,FIELD_Z*2,battle?12:1,battle?56:1);
+ if(!battle)return g;
+ const p=g.attributes.position,colors:number[]=[];
+ const deep=new T.Color(0x285264),shoal=new T.Color(0x639187),tint=new T.Color();
+ for(let i=0;i<p.count;i++){
+  const u=p.getX(i),z=-p.getY(i),n=terrainNoise(x+u*.7,z*.42);
+  const bank=T.MathUtils.smoothstep(Math.abs(u)+.63*(n-.5),.72,2.65);
+  const shadow=Math.min(...LANES.map(l=>Math.abs(z-l)));
+  tint.copy(deep).lerp(shoal,bank).multiplyScalar((.86+.24*n)*(.62+.38*T.MathUtils.smoothstep(shadow,1.6,3.9)));
+  colors.push(tint.r,tint.g,tint.b);
+ }
+ g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ return g;
+}
+export function world(scene:T.Scene,battle=false){
+ const grass=materials.grass.clone();
+ grass.color.setHex(0xffffff);grass.map=terrainTexture(1024,704,battle);materials.road.map=groundTexture(true);materials.road.map.repeat.set(1,1);
+ const flow=waterTexture(),foam=waterTexture(true),waterMat=mat(battle?0xffffff:0x365f69,.57);waterMat.map=flow;waterMat.vertexColors=battle;
  const foamMat=new T.MeshBasicMaterial({map:foam,transparent:true,opacity:.48,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,color:0xbdd3cf});
- materials.grass.needsUpdate=materials.road.needsUpdate=true;
- peripheralRelief(scene);
- const shore=mat(0xffffff),roadEdge=mat(0x999180),bridgeDeck=mat(0x515e61),bridgeTrim=mat(0x8d9b98,.66),bridgePaint=mat(0xc4b99a),serviceRoad=mat(0x737b73);shore.map=materials.grass.map;roadEdge.map=serviceRoad.map=materials.road.map;
- scene.add(terrainRibbon(materials.grass,shore));
+ materials.road.needsUpdate=true;
+ peripheralRelief(scene,battle);
+ const shore=mat(0xffffff),roadEdge=mat(0x999180),bridgeDeck=mat(0x515e61),bridgeTrim=mat(0x8d9b98,.66),bridgePaint=mat(0xc4b99a),serviceRoad=mat(0x737b73);shore.map=grass.map;roadEdge.map=serviceRoad.map=materials.road.map;
+ scene.add(terrainRibbon(grass,shore));
  for(const x of CHANNELS){
-  const water=mesh(new T.PlaneGeometry(5.50,FIELD_Z*2),waterMat,x,-.24,0,false);water.rotation.x=-Math.PI/2;water.name='river-surface';scene.add(water);
+  const water=mesh(riverPlane(x,battle),waterMat,x,-.24,0,false);water.rotation.x=-Math.PI/2;water.name='river-surface';scene.add(water);
   const ripple=mesh(new T.PlaneGeometry(4.36,FIELD_Z*2),foamMat,x,-.20,0,false);ripple.rotation.x=-Math.PI/2;ripple.name='river-foam';ripple.receiveShadow=false;scene.add(ripple);
  }
  // Roads are baked into the terrain atlas. Only compact functional HQ service pads are meshes.
@@ -130,17 +147,21 @@ export function world(scene:T.Scene){
      bridgeParts.push(box(7.5,.13,.17,bridgeTrim,x,.91,z+s*2.20),box(7.5,.12,.17,materials.dark,x,.61,z+s*2.20));
      for(const dx of [-3,-1.5,0,1.5,3]){bridgeParts.push(box(.18,.54,.23,materials.metal,x+dx,.73,z+s*2.2),box(.26,.12,.28,bridgeTrim,x+dx,.99,z+s*2.2));}
      for(const dx of [-2.55,2.55])bridgeParts.push(box(.70,.52,.40,materials.metal,x+dx,-.06,z+s*1.8));
+     if(battle)for(const dx of [-3.46,3.46]){
+      bridgeParts.push(box(.46,.53,.32,materials.dark,x+dx,.756,z+s*2.19),
+       box(.42,.09,.31,bridgePaint,x+dx,1.064,z+s*2.19,false));
+     }
     }
    }
-   scene.add(createOutpost(index));
+   scene.add(createOutpost(index,battle));
  }
  staticBatch(scene,'bridge-assembly',bridgeParts);
- scene.add(createHQ(false),createHQ(true),repairMark(false),repairMark(true));
+ scene.add(createHQ(false,battle),createHQ(true,battle),repairMark(false),repairMark(true));
  // Single continuous HQ apron; former dispatch anchors remain traversable.
  for(const side of [-1,1]){
   const perimeterMat=new T.MeshBasicMaterial({color:side<0?0xa4d8e0:0xe0ba90,transparent:true,opacity:.66,depthWrite:false,side:T.DoubleSide});const arc=new T.Mesh(new T.RingGeometry(HQ_ASSAULT_RADIUS-.10,HQ_ASSAULT_RADIUS+.08,64),perimeterMat);arc.rotation.x=-Math.PI/2;arc.position.set(side*HQ_X,.132,0);arc.name='debug-range';arc.visible=false;scene.add(arc);}
- woodland(scene);
- dressWarfield(scene);
+ woodland(scene,environmentStamps(),undefined,false,battle);
+ dressWarfield(scene,battle);
  // Boundary markings.
  for(const s of [-1,1]){for(const edge of [slab(FIELD_X*2-1,.13,materials.white,0,s*(FIELD_Z-1),.06),slab(.13,FIELD_Z*2-2.2,materials.white,s*(FIELD_X-1),0,.06)]){edge.name='debug-range';edge.visible=false;scene.add(edge);}}
  return (dt:number)=>advanceRiverFlow(flow,foam,dt);

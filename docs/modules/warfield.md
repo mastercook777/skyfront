@@ -1,6 +1,9 @@
 # Warfield art / scale
 Goal: readable miniature sci-fi combined arms, original military infrastructure. Use procedural geometry, shared materials and instanced repeated dressing. Review normal game camera on phone, not only close-up. See art-direction.md. Map retains 120×78 playable area, A/B/C posts, two rivers and three bridges per river. Civilian building footprints are solid, destroyed rubble passable; collateral impacts can destroy buildings and immediately invalidate navigation paths. Aircraft clear roofs. No general projectile LOS/cover. Existing bounded dust, grass bending, smoke, scorch and vehicle wrecks remain presentation-only.
 
+## Field finish v0.5.277
+Battle mode bakes shoulder paint, worn tracks, wet banks and hardstands into the existing terrain atlas. Shallow water uses fixed vertex colors beneath animated ripples. Bridge caps, outpost fittings, repair bays and HQ markings retain the existing clearances. City roof fittings disappear with their intact shell. Ground and facilities follow [visual hierarchy principles](https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/). The opening retains the original palette. HQ service dashes now share a single transparent draw per side. One 1120×640 fixed inspection shot at B with eight units per side dropped from 573 to 305 color-pass calls. This does not establish device frame rate. Check busy crossings on hardware.
+
 ## Accepted baseline
 Vanguard and ordinary unit art are interim quality targets. v0.1.46 removed role platform models and per-pad labels; HQ and connected posts retain paid stock service and original internal dispatch anchors. Mobile HUD accepted for this spiral. Avoid unnecessary new visual clutter.
 

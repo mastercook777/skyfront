@@ -24,7 +24,7 @@ function windows(g:T.Group,s:Structure,facade:T.Material,floors:number,start=0){
   for(let j=0;j<Math.max(2,Math.floor(d/.98));j++){const n=Math.max(2,Math.floor(d/.98)),z=(j-(n-1)/2)*.98;box(g,facade,.055,.46,.49,sign*(w/2-.02),y,z);}
  }}
 }
-function build(s:Structure){
+function build(s:Structure,battle:boolean){
  const root=new T.Group();root.position.set(s.x,0,s.z);const style=cityStyle(s);root.name='civilian-'+style;
  const intact=new T.Group(),damage=new T.Group(),critical=new T.Group(),ruin=new T.Group();intact.name='intact';damage.name='damage';critical.name='critical';ruin.name='ruin';root.add(intact,damage,critical,ruin);
  const {w,d,floors}=s,h=floors*.99;
@@ -53,6 +53,36 @@ function build(s:Structure){
   else{windows(intact,s,blueGlass,floors);for(const sign of [-1,1])for(let j=0;j<4;j++)box(intact,light,.095,h*.92,.085,(j-1.5)*w*.23,.28+h*.47,sign*(d/2-.02));}
   box(intact,dark,.78,.88,.08,0,.67,d/2);box(intact,roof,w-.02,.18,d-.02,0,h+.35,0);
   box(intact,steel,w*.32,.43,d*.36,-w*.19,h+.64,-d*.16);
+ }
+ if(battle){
+  // Roof detail is part of the intact shell, so the entire installation
+  // goes away on collapse. Keep heights below the existing flight envelope.
+  if(style==='office'||style==='tower'||style==='market'){
+   const y=h+.47;
+   for(const sign of [-1,1]){
+    box(intact,dark,w-.10,.115,.095,0,y,sign*(d/2-.07));
+    box(intact,dark,.10,.115,d-.23,sign*(w/2-.074),y,0);
+   }
+   const count=style==='market'?4:2;
+   for(let i=0;i<count;i++){
+    const x=style==='market'?(i-1.5)*w*.207:w*.213;
+    const z=style==='market'?-.34:(i-.5)*1.15;
+    box(intact,dark,w*.168,.139,.92,x,y+.033,z);
+    for(let k=-1;k<=1;k++)box(intact,steel,w*.141,.055,.11,x,y+.11,z+k*.221);
+   }
+  }else if(style==='depot'){
+   for(const sign of [-1,1])for(const z of [-.231,.231]){
+    const skylight=box(intact,window,w*.247,.082,d*.243,sign*w*.269,h+.303,d*z);
+    skylight.rotation.z=-sign*Math.atan(1.1/w);
+   }
+  }else if(style==='terrace'){
+   for(const x of [-w/3,0,w/3])box(intact,cream,.20,.48,.26,x-.368,h+.432,-d*.288);
+  }else{
+   for(let i=-1;i<=1;i++){
+    const skylight=box(intact,blueGlass,w*.17,.066,d*.53,i*w/3,h+.344,-.15);
+    skylight.rotation.z=Math.atan(1.71/w);
+   }
+  }
  }
  // Damaged stage retains the roof/solid body, but breaks facade rhythms with
  // blackened openings and exposed masonry rather than a single huge scorch plate.
@@ -84,7 +114,7 @@ function build(s:Structure){
 export class CivilianDistrict{
  readonly buildings:ReturnType<typeof build>[];
  destroyed=0;
- constructor(scene:T.Scene,sites=citySites){this.buildings=sites.map(build);for(const b of this.buildings){scene.add(b.root);setCitySolid(b.s,true);}}
+ constructor(scene:T.Scene,sites=citySites,battle=false){this.buildings=sites.map(s=>build(s,battle));for(const b of this.buildings){scene.add(b.root);setCitySolid(b.s,true);}}
  private paint(b:ReturnType<typeof build>){const state=stateFor(b.hp,b.max);b.intact.visible=state==='intact'||state==='damaged';b.damage.visible=state==='damaged';b.critical.visible=state==='critical';b.ruin.visible=state==='destroyed';setCitySolid(b.s,state!=='destroyed');return state;}
  reset(){this.destroyed=0;for(const b of this.buildings){b.hp=b.max;this.paint(b);}}
  impact(x:number,z:number,damage:number,radius:number,fx?:(p:T.Vector3,large:boolean)=>void){

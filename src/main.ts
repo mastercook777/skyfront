@@ -92,7 +92,7 @@ renderer.setPixelRatio(battleRenderRatio(window.devicePixelRatio,matchMedia('(po
 el('viewport').appendChild(renderer.domElement);renderer.domElement.setAttribute('aria-label','3D battlefield');renderer.domElement.tabIndex=-1;
 function focusBattlefield(){if(el('game').dataset.layout==='desktop')renderer.domElement.focus({preventScroll:true});}
 const scene=new T.Scene();configureBattleLighting(scene);let entryScenery:T.Group|null=null;let entryWake:LiveEntryWake|null=null;let entryWarm=false;let entryQuality=false;let entryShadowAuto=true;let entryFrames:number[]=[];let entryCpu:number[]=[];let entryLast=0;let entryCalls:number[]=[];let entryTriangles:number[]=[];let entryHandoffSize='';
-const oldWorld=new Set(scene.children);const animateWorld=world(scene);const vegetation=new BattlefieldVegetation(scene);const city=new CivilianDistrict(scene);
+const oldWorld=new Set(scene.children);const animateWorld=world(scene,true);const vegetation=new BattlefieldVegetation(scene);const city=new CivilianDistrict(scene,undefined,true);
 const terrainArt=new T.Group();terrainArt.name='real-world-art';if(simRequested){terrainArt.add(...scene.children.filter(o=>!oldWorld.has(o)));scene.add(terrainArt);}
 const battleBoundary=new BattleBoundary(scene);configureSurfaceSampling(scene,renderer.capabilities.getMaxAnisotropy());
 const simulator=simRequested?new SimulatorArena(scene):null;if(simulator){renderer.localClippingEnabled=true;scope.own(()=>simulator.dispose());}

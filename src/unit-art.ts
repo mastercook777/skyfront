@@ -157,7 +157,7 @@ function repair(root:T.Group,team:T.Material){
  hull(w,.31,.32,.89,ivory,0,0,.36);tube(w,.08,.69,steel,.14,.12,.42);hull(w,.25,.24,.75,team,0,.08,.97);
  hull(w,.52,.32,.46,graphite,0,.08,1.42);for(const side of [-1,1]){box(w,.12,.13,.34,ivory,side*.19,.06,1.62);box(w,.075,.08,.12,lamp,side*.19,.06,1.80);}box(w,.28,.09,.07,green,0,.06,1.65);group(w,'muzzle0',0,.06,1.81);
 }
-function helicopter(root:T.Group,team:T.Material){
+function helicopter(root:T.Group,team:T.Material,field=false){
  // Narrow stepped tandem cockpit, shoulder nacelles, tapered boom and
  // under-wing missile rails; original airframe rather than a scaled old hull.
  loft(root,[[-1.75,.36,-.28,.30],[-1.03,.61,-.41,.58],[.08,.56,-.43,.46],[1.03,.40,-.34,.28],[1.76,.24,-.14,.03]],ivory);
@@ -172,10 +172,17 @@ function helicopter(root:T.Group,team:T.Material){
   const rack=group(wing,'rack',side*.26,-.20,0);box(rack,.37,.11,.85,graphite);
   for(const x of [-.11,.11]){tube(rack,.075,.85,ivory,x,-.09,.03);tube(rack,.077,.11,gold,x,-.09,.37);}
   group(rack,'muzzle'+(side===-1?0:1),0,-.09,.52);
-  const leg=group(root,'gear'+side,side*.41,-.30,.39);box(leg,.10,.40,.11,steel,0,-.14,0);const wheel=cyl(leg,.16,.11,rubber,0,-.32,0);wheel.rotation.z=Math.PI/2;
+  if(field){
+   const skid=group(root,'gear'+side,side*.45,-.31,0);
+   for(const z of [-.61,.64])box(skid,.076,.416,.10,steel,0,-.145,z).rotation.z=side*.28;
+   tube(skid,.065,1.916,graphite,side*.057,-.35,0);
+   const tip=tube(skid,.061,.315,graphite,side*.057,-.287,1.079);tip.rotation.x-=.44;
+  }else{
+   const leg=group(root,'gear'+side,side*.41,-.30,.39);box(leg,.10,.40,.11,steel,0,-.14,0);const wheel=cyl(leg,.16,.11,rubber,0,-.32,0);wheel.rotation.z=Math.PI/2;
+  }
   box(root,.14,.08,.44,team,side*.34,.02,1.05);box(root,.12,.07,.12,side===1?lamp:red,side*1.35,-.12,-.28);
  }
- const tailWheel=cyl(root,.12,.10,rubber,0,-.20,-2.66);tailWheel.rotation.z=Math.PI/2;
+ if(!field){const tailWheel=cyl(root,.12,.10,rubber,0,-.20,-2.66);tailWheel.rotation.z=Math.PI/2;}
  hull(root,.30,.24,.33,graphite,0,-.20,1.56);
  cyl(root,.13,.45,steel,0,.62,-.43);const rotor=group(root,'rotor',0,.92,-.43);cyl(rotor,.27,.13,graphite);
  for(let i=0;i<4;i++){const blade=group(rotor,'blade'+i);blade.rotation.y=i*Math.PI/2;
@@ -184,13 +191,178 @@ function helicopter(root:T.Group,team:T.Material){
  }
  const tail=group(root,'tailRotor',.13,.52,-3.34);tail.rotation.z=Math.PI/2;box(tail,.12,.04,1.21,graphite);box(tail,1.21,.04,.12,graphite);cyl(tail,.12,.11,steel);
 }
- // Merge rigid direct children by material. Dynamic pivots remain separate.
-function consolidate(g:T.Group){
- for(const c of [...g.children])if(c instanceof T.Group)consolidate(c);
+// The opening uses the original masters. Build field fittings once, in the
+// local frame of each moving part, before caching either side's template.
+const fieldBlue=mat(0x2265bf),fieldOrange=mat(0xd65b27),signalGold=mat(0xffdf88);
+const paint=mat(0xffffff);
+paint.vertexColors=true;
+function fieldFinish(root:T.Group,kind:UnitKind,enemy:boolean){
+ const color=enemy?fieldOrange:fieldBlue;
+ const accent=enemy?signalGold:ivory;
+ // Broad bands read from above. One solid tab vs two separated tabs carries
+ // the same distinction on both flanks, even with reduced color contrast.
+ function insignia(p:T.Group,x:number,y:number,z:number,width:number,depth:number){
+  const count=enemy?2:1;
+  for(let i=0;i<count;i++){
+   const tab=box(p,width,.022,depth*(enemy?.42:1),accent,x,y,z+(i-(count-1)/2)*depth*.79);
+   tab.rotation.y=-.18;
+  }
+ }
+ const part=(name:string)=>root.getObjectByName(name) as T.Group;
+ const top=part('aim0');
+ if(kind==='infantry'||kind==='rocket'){
+  for(let i=0;i<2;i++){
+   const body=part('aim'+i),head=body.getObjectByName('helmet') as T.Group;
+   hull(head,.431,.066,.415,ivory,0,.067,0,.866);
+   hull(head,.404,.091,.385,ivory,0,.14,-.012,.53);
+   hull(head,.362,.103,.128,graphite,0,-.012,.124,.97);
+   box(head,.238,.051,.03,lamp,0,-.005,.187);
+   hull(head,.204,.088,.119,armor,0,-.094,.115,.96);
+   for(const x of [-.053,.053])box(head,.024,.022,.094,slate,x,.179,-.04);
+   for(const s of [-1,1]){
+    cyl(head,.085,.064,slate,s*.157,0,-.015).rotation.z=Math.PI/2;
+    const arm=part('arm'+i+(s>0?1:0));
+    hull(arm,.29,.20,.37,color,0,.011,0,.81);
+    if(s<0||kind==='infantry'){
+     insignia(arm,0,.121,0,.17,.125);
+     box(arm,.022,.039,.204,accent,s*.126,.014,0);
+    }
+    hull(body,.125,.17,.12,armor,s*.14,-.003,.154);
+   }
+   if(kind==='rocket'){
+    hull(body,.45,.10,.30,color,0,.505,-.295);
+    for(const s of [-1,1])box(body,.097,.028,.19,gold,s*.098,.561,-.295);
+   }else{
+    hull(body,.39,.36,.225,color,0,.263,-.245);
+    box(body,.25,.085,.034,graphite,0,.292,-.35);
+   }
+  }
+  return;
+ }
+ if(kind==='helicopter'){
+  // Enclosed tail fan, stepped canopy spine and wing-tip recognition bars.
+  const ring=mesh(root,new T.TorusGeometry(.686,.071,6,24),ivory,.13,.52,-3.34);
+  ring.rotation.y=Math.PI/2;
+  hull(root,.31,.115,.39,color,0,.558,-1.01);
+  for(const side of [-1,1]){
+   const wing=part('wing'+side);
+   hull(wing,.51,.115,.79,color,side*.29,.068,-.083);
+   insignia(wing,side*.29,.136,-.10,.30,.225);
+   const frame=box(root,.048,.057,.88,panel,side*.145,.472,1.014);
+   frame.rotation.x=.49;
+   hull(root,.24,.12,.57,color,side*.352,.036,.86);
+  }
+  return;
+ }
+ if(kind==='tank'||kind==='heavyTank'||kind==='artillery'){
+  const heavy=kind==='heavyTank',art=kind==='artillery';
+  const x=heavy?1.15:art?.93:.89,length=heavy?3.85:art?3.70:3.25;
+  const nose=heavy?1.933:art?1.842:1.583,deck=heavy?.841:art?.764:.679;
+  hull(root,heavy?1.63:1.24,.216,.263,armor,0,deck-.059,nose-.065,.906);
+  box(root,heavy?1.18:.898,.113,.126,graphite,0,deck-.196,nose-.014);
+  for(const s of [-1,1]){
+   // Deep segmented skirts leave a contrasting lip and the bogies visible.
+   for(let i=0;i<(heavy?5:4);i++){
+    const z=(i/(heavy?4:3)-.5)*length*.72;
+    cyl(root,.131,.035,armor,s*(x+(heavy?.402:.322)),.31,z).rotation.z=Math.PI/2;
+    cyl(root,.063,.036,steel,s*(x+(heavy?.422:.342)),.31,z).rotation.z=Math.PI/2;
+   }
+   const lampX=s*(heavy?.66:.52);
+   box(root,.259,.144,.112,graphite,lampX,deck,nose+.04);
+   box(root,.176,.068,.033,lamp,lampX,deck,nose+.105);
+   for(let i=-1;i<=1;i++){
+    const z=i*length*.30;
+    hull(root,heavy?.54:.41,heavy?.42:.34,length*.272,color,s*(x+.123),heavy?.804:.764,z,.86);
+    box(root,.074,.061,.119,graphite,s*(x+(heavy?.374:.31)),.80,z-.24);
+   }
+   if(art){
+    box(root,.33,.40,.52,graphite,s*.52,1.085,-1.47);
+    for(const z of [-1.62,-1.34])box(root,.30,.06,.15,panel,s*.52,1.30,z);
+    insignia(top,s*.535,.852,-.15,.236,.284);
+   }else{
+    const h=heavy?.783:.621,offset=heavy?.679:.534;
+    hull(top,heavy?.57:.44,heavy?.43:.35,heavy?1.38:1.07,color,s*offset,h-(heavy?.215:.175),-.105,.77);
+    insignia(top,s*offset,h+.012,-.21,heavy?.29:.23,.315);
+   }
+  }
+  if(!art){
+   const y=heavy?.77:.604;
+   cyl(top,.246,.061,graphite,0,y,-.37);
+   cyl(top,.192,.053,panel,0,y+.042,-.37);
+   box(top,.193,.064,.048,lamp,heavy?-.52:-.40,heavy?.8:.627,heavy?.14:.228);
+  }else{
+   vents(root,0,1.028,-1.444,.55);
+   box(root,.057,.24,.085,ivory,0,1.212,1.53);
+  }
+  return;
+ }
+ const repairTruck=kind==='repair';
+ for(const s of [-1,1]){
+  const x=s*(repairTruck?.921:.831);
+  const n=repairTruck?4:3;
+  for(let i=0;i<n;i++){
+   const z=(i/(n-1)-.5)*(repairTruck?3.44:2.82)*.79;
+   hull(root,.46,.211,repairTruck?.886:1.05,color,x,.811,z,.81);
+   cyl(root,.122,.053,panel,s*(repairTruck?1.13:1.04),.37,z).rotation.z=Math.PI/2;
+  }
+  if(repairTruck){
+   hull(root,.287,.37,.982,color,s*.732,1.085,.735);
+   box(root,.074,.031,.32,ivory,s*.65,1.474,-.65);
+   box(root,.189,.097,.157,gold,s*.39,1.824,.968);
+  }
+ }
+ if(repairTruck){
+  // Knuckle and contrasting jaw guards travel with the service arm.
+  const arm=part('weapon0');
+  cyl(arm,.216,.413,graphite,0,.061,.724).rotation.z=Math.PI/2;
+  cyl(arm,.133,.436,gold,0,.061,.724).rotation.z=Math.PI/2;
+  box(arm,.37,.088,.21,gold,0,.255,1.44);
+  for(const s of [-1,1])box(arm,.108,.136,.227,green,s*.197,.171,1.679);
+  box(root,.065,.342,.092,ivory,0,1.424,1.547);
+  for(const s of [-1,1]){
+   const window=box(root,.086,.306,.59,glass,s*.672,1.398,.799);
+   window.rotation.z=s*.286;
+   box(root,.237,.087,.065,lamp,s*.508,.851,1.796);
+  }
+  box(root,.613,.174,.098,graphite,0,.872,1.756);
+  for(const y of [.831,.904])box(root,.558,.026,.039,slate,0,y,1.806);
+  insignia(root,0,1.797,.49,.62,.265);
+ }else{
+  const radar=part('radar');
+  // The mast meets the rotating base at the back of the chassis.
+  hull(top,.36,.28,.486,slate,0,.184,-.547,.7);
+  cyl(radar,.092,.532,steel,0,-.508,0);
+  cyl(radar,.142,.114,graphite,0,-.653,0);
+  hull(radar,1.02,.437,.236,graphite,0,.057,0,.956);
+  for(const s of [-1,1]){
+   box(radar,.809,.309,.036,armor,0,.057,s*.12);
+   box(radar,.11,.339,.247,color,s*.45,.057,0);
+  }
+  insignia(root,0,1.219,.787,.61,.237);
+ }
+}
+
+// Batch opaque painted surfaces by pivot using linear vertex color. Keep
+// distinct optical, metallic and unlit finishes, and all animation anchors.
+function consolidate(g:T.Group,field:boolean){
+ for(const c of [...g.children])if(c instanceof T.Group)consolidate(c,field);
  const batches=new Map<T.Material,T.Mesh[]>();
- for(const c of [...g.children])if(c instanceof T.Mesh&&!Array.isArray(c.material)){const a=batches.get(c.material)??[];a.push(c);batches.set(c.material,a);}
+ for(const c of g.children)if(c instanceof T.Mesh&&!Array.isArray(c.material)){
+  const m=field&&c.material instanceof T.MeshStandardMaterial&&c.material.roughness===paint.roughness&&c.material.metalness===paint.metalness?paint:c.material;
+  const a=batches.get(m)??[];a.push(c);batches.set(m,a);
+ }
  for(const [m,meshes] of batches){
-  const geos=meshes.map(o=>{o.updateMatrix();const src=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();src.applyMatrix4(o.matrix);src.deleteAttribute('uv');return src;});
+  const geos=meshes.map(o=>{
+   o.updateMatrix();const src=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();
+   src.applyMatrix4(o.matrix);src.deleteAttribute('uv');
+   if(m===paint){
+    const c=(o.material as T.MeshStandardMaterial).color;
+    const rgb=new Float32Array(src.attributes.position.count*3);
+    for(let i=0;i<rgb.length;i+=3)c.toArray(rgb,i);
+    src.setAttribute('color',new T.BufferAttribute(rgb,3));
+   }
+   return src;
+  });
   const merged=mergeGeometries(geos,false);for(const q of geos)q.dispose();
   if(!merged)throw Error('Unit mesh merge failed');
   merged.userData.sharedArmy=true;const o=mesh(g,merged,m);
@@ -200,9 +372,16 @@ function consolidate(g:T.Group){
 type Rig={kind:UnitKind;aim:T.Group[];weapon:T.Group[];weaponZ:number[];muzzle:T.Group[];elev:T.Group|null;tracks:T.Group[];legs:T.Group[];knees:T.Group[];arms:T.Group[];troopers:T.Group[];radar:T.Group|null;lastX:number;lastZ:number;phase:number;motion:number;shots:{age:number;fresh:boolean;profile:FireSignature}[];serial:number;initialized:boolean;aimed:boolean};
 const rotorBlurGeo=new T.RingGeometry(.35,2.62,40),rotorBlurMat=new T.MeshBasicMaterial({color:0x364852,transparent:true,opacity:.15,side:T.DoubleSide,depthWrite:false});rotorBlurGeo.userData.sharedArmy=true;
 const templates=new Map<string,T.Group>(),rigs=new WeakMap<T.Group,Rig>();
-export function createUnitModel(kind:UnitKind,enemy=false){
- const key=kind+String(enemy);let template=templates.get(key);
- if(!template){template=new T.Group();const team=enemy?orange:blue;({infantry,tank:tankRig,artillery,aa,repair,helicopter,rocket,heavyTank}[kind])(template,team);consolidate(template);templates.set(key,template);}
+export function createBattleUnitModel(kind:UnitKind,enemy=false){return createUnitModel(kind,enemy,true);}
+export function createUnitModel(kind:UnitKind,enemy=false,field=false){
+ const key=kind+String(enemy)+String(field);let template=templates.get(key);
+ if(!template){
+  template=new T.Group();const team=field?(enemy?fieldOrange:fieldBlue):(enemy?orange:blue);
+  if(kind==='helicopter')helicopter(template,team,field);
+  else ({infantry,tank:tankRig,artillery,aa,repair,rocket,heavyTank}[kind])(template,team);
+  if(field)fieldFinish(template,kind,enemy);
+  consolidate(template,field);templates.set(key,template);
+ }
  const root=template.clone(true);
  if(kind==='helicopter'){const rotor=root.getObjectByName('rotor')!;const disk=new T.Mesh(rotorBlurGeo,rotorBlurMat);disk.rotation.x=-Math.PI/2;disk.position.y=.018;disk.name='rotor-motion';disk.castShadow=false;disk.receiveShadow=false;rotor.add(disk);}
  const get=(n:string)=>root.getObjectByName(n) as T.Group|undefined;

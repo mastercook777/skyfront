@@ -3,6 +3,7 @@ import {FIELD_X,FIELD_Z,HQ_X,LANES,CHANNELS} from './map';
 import {woodlandGround,defenseBlocked,repairSites} from './warfield-layout';
 import {sampleRoad,roadDistance,type RoadSample} from './road-network';
 import {citySites,cityLots,inCityLot} from './city-layout';
+const laneOffset=(z:number)=>z-(z<LANES[0]/2?LANES[0]:z>LANES[2]/2?LANES[2]:LANES[1]);
 const clamp=(n:number)=>Math.max(0,Math.min(1,n));
 const smooth=(a:number,b:number,v:number)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t);};
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
@@ -21,13 +22,43 @@ const meadow:RGB=[126,140,103],dry:RGB=[153,145,112],green:RGB=[104,125,91],soil
 function blend(a:RGB,b:RGB,t:number):RGB{return [mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)];}
 // World-space palette, no repeating islands or separate raised ground decals.
 // Macro moisture, middle-scale broken soil, small grain, road shoulder and river bank are baked into one texture.
-export function terrainColor(x:number,z:number,layout?:{road:RoadSample|null;bank:number}):RGB{
+export function terrainColor(x:number,z:number,layout?:{road:RoadSample|null;bank:number},battle=false):RGB{
  const a=Math.abs(x),macro=terrainNoise(a*.065+7,z*.075-3),mid=terrainNoise(a*.23+16,z*.22+8),detail=terrainNoise(a*.83,z*.87),grain=hash(Math.floor(a*12),Math.floor(z*12))-.5;
  let c=blend(meadow,green,smooth(.30,.72,macro));c=blend(c,dry,smooth(.45,.80,1-macro)*.66);
  const bare=smooth(.53,.80,mid*.73+detail*.27)*(.48+.38*(1-macro));c=blend(c,soil,bare);
  const forest=forestWeight(x,z);c=blend(c,blend(wood,leafLitter,mid*.55),forest*.95);
  const r=layout?layout.road:sampleRoad(x,z),road=Math.max(0,r?.edge??Infinity);c=blend(c,gravel,(1-smooth(.05,1.25+mid*.7,road))*(.66+.16*detail));
  const bank=layout?layout.bank:bankDistance(x);c=blend(c,gravel,(1-smooth(3.05,5.2+mid*.6,bank))*.83);c=blend(c,wet,1-smooth(2.25,3.32,bank));
+ if(battle){
+  // Northern verge, open middle and cooler forest floor. Break up the
+  // straight waterline with shelves of wet stone and patches of rushes.
+  const mottling=terrainNoise(a*1.83+detail*1.4,z*1.7+mid);
+  const damp=mid*.53+detail*.29+mottling*.18;
+  c=blend(c,[79,105,87],.32*forest+.24*smooth(.39,.66,damp));
+  c=blend(c,[145,136,114],.24*smooth(11,24,-z));
+  if(bank<5.8){
+   const rim=bank+.64*(detail-.5)+.40*(mottling-.5);
+   c=blend(c,[91,111,79],smooth(3,3.73,rim)*(1-smooth(3.73,5.28,rim))*.68);
+   const shingle=blend([85,97,87],[148,144,119],smooth(.26,.74,mottling));
+   c=blend(c,shingle,(1-smooth(2.92,3.82,rim))*.88);
+   c=blend(c,[58,86,81],(1-smooth(2.55,2.96,rim))*.76);
+  }
+  // Worn hardstands follow the functional openings, without drawing a
+  // capture radius or changing the road mask used by movement.
+  if(a<6){
+   const dz=laneOffset(z),front=dz>0;
+   const pad=Math.max(a-3.2,Math.abs(dz)-(front?3.84:2.9),a+Math.abs(dz)-5.55);
+   const bay=Math.max(a-2.79,Math.abs(Math.abs(z)-14.73)-3.85,a+Math.abs(Math.abs(z)-14.73)-5.67);
+   const edge=Math.min(pad,bay)+(mottling-.5)*.44;
+   const joint=Math.min(Math.abs(a%1.54-.77),Math.abs((Math.abs(z)+.42)%1.82-.91));
+   const slab=blend([110,116,106],[150,145,125],damp);
+   c=blend(c,blend(slab,[78,86,80],.43*(1-smooth(.018,.095,joint))),1-smooth(-.23,.45,edge));
+  }
+  if(a>34&&a<40.5&&Math.abs(z)<12){
+   const dist=Math.min(Math.max(Math.abs(a-39)-.58,Math.abs(z)-2.3),Math.max(Math.abs(a-35)-.58,Math.abs(Math.abs(z)-7)-4));
+   c=blend(c,[89,89,78],.55*(1-smooth(.01,.69,dist)));
+  }
+ }
  // Urban lots are painted, not new obstacles. Asymmetric court, parking and loading layouts.
  if(z< -12||z>32)for(const p of cityLots){if(Math.abs(x-p.x)>p.w/2+.22||Math.abs(z-p.z)>p.d/2+.22)continue;const dx=x-p.x,dz=z-p.z,edge=Math.max(Math.abs(dx)-p.w/2,Math.abs(dz)-p.d/2);let lot:RGB=p.kind==='court'?[161,157,142]:p.kind==='parking'?[108,117,114]:[139,138,124];if(p.kind==='court'){if(Math.abs(dx%1.45)<.055||Math.abs(dz%.9)<.055)lot=blend(lot,[112,117,110],.50);}else if(p.kind==='parking'){if(Math.abs((dx+p.w/2)%1.25)<.08&&Math.abs(dz)<p.d*.43)lot=[204,201,177];}else if(Math.abs(dz)>p.d*.36&&Math.abs(dx)<p.w*.45){lot=blend(lot,Math.floor((dx+dz)*3)%2===0?[191,165,102]:[94,98,89],.65);}c=blend(c,lot,1-smooth(-.12,.20,edge));}
  // All roads are painted into the same continuous ground: smooth joins, no coplanar overlaps.
@@ -36,6 +67,30 @@ export function terrainColor(x:number,z:number,layout?:{road:RoadSample|null;ban
   let surface=blend(asphalt,gravel,(detail*.06+mid*.08));
   if(kind==='track'){const rut=1-smooth(.12,.28,Math.abs(r.center-r.road.width*.25));surface=blend(surface,[117,108,86],rut*.56);surface=blend(surface,soil,(mid-.5)*.28+.14);}
   if(kind==='arterial'||kind==='street'){const dash=(r.along%4.5)<1.8,mark=(1-smooth(.045,.14,r.center))*(dash?1:0);surface=blend(surface,[208,208,187],mark*(kind==='arterial'?.91:.70));}
+  if(battle&&alpha>0){
+   const wear=terrainNoise(a*2.7+mid,z*2.7+detail);
+   if(kind==='track'){
+    const rut=1-smooth(.09,.30,Math.abs(r.center-r.road.width*.25+(wear-.5)*.19));
+    surface=blend(surface,[90,79,64],rut*(.14+.30*wear));
+    surface=blend(surface,[94,109,73],(1-smooth(.03,.27,r.center))*mid*.56);
+    surface=blend(surface,c,smooth(-.52,.1,r.edge)*wear*.68);
+   }else{
+    const wheel=1-smooth(.07,.30,Math.abs(r.center-r.road.width*.275));
+    surface=blend(surface,[43,51,54],wheel*(.13+.17*mid));
+    // Interrupted edging gives way to junctions and bridge deck paint.
+    if(kind==='arterial'||kind==='street'){
+     const edge=1-smooth(.026,.124,Math.abs(r.edge+.22));
+     const junction=kind==='arterial'?a>43||a<7:!(z< -26&&a>17&&a<41)||Math.abs(a-21)<1.1||Math.abs(a-32)<1.25;
+     if(!junction)surface=blend(surface,[202,190,151],edge*(.42+.29*wear));
+     const cross=Math.abs(laneOffset(z));
+     if(bank>4.55&&bank<6.3&&Math.abs(cross-r.road.width*.36)<.175&&Math.abs(r.center-r.road.width*.36)<.175){
+      const hatch=(bank+cross*.54)*1.84;
+      if(hatch%1<.49)surface=blend(surface,[222,170,83],.86);
+     }
+    }
+   }
+   surface=blend(surface,gravel,wear*.095);
+  }
   c=blend(c,surface,alpha);
  }
  // Bake flat city pavement and contact shading into one depth surface.
@@ -45,9 +100,9 @@ export function terrainColor(x:number,z:number,layout?:{road:RoadSample|null;ban
  c=blend(c,pad,paving);c=blend(c,[77,82,71],(1-smooth(.03,.52,edge))*.34);}
  const variation=(detail-.5)*9+grain*4;return c.map(v=>Math.round(Math.max(0,Math.min(255,v+variation)))) as unknown as RGB;
 }
-export function terrainTexture(width=1024,height=704){
+export function terrainTexture(width=1024,height=704,battle=false){
  const bytes=new Uint8Array(width*height*4);
- for(let j=0;j<height;j++)for(let i=0;i<width;i++){const x=(i/(width-1)*2-1)*FIELD_X,z=(j/(height-1)*2-1)*FIELD_Z,c=terrainColor(x,z),k=(j*width+i)*4;bytes[k]=c[0];bytes[k+1]=c[1];bytes[k+2]=c[2];bytes[k+3]=255;}
+ for(let j=0;j<height;j++)for(let i=0;i<width;i++){const x=(i/(width-1)*2-1)*FIELD_X,z=(j/(height-1)*2-1)*FIELD_Z,c=terrainColor(x,z,undefined,battle),k=(j*width+i)*4;bytes[k]=c[0];bytes[k+1]=c[1];bytes[k+2]=c[2];bytes[k+3]=255;}
  const t=new T.DataTexture(bytes,width,height,T.RGBAFormat);t.colorSpace=T.SRGBColorSpace;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;
 }
 export type TreeStamp={x:number;z:number;h:number;yaw:number;kind:'broadleaf'|'conifer'|'scrub'|'reed';shade:number};
@@ -75,17 +130,17 @@ export function peripheralForest(x:number,z:number){
  const macro=terrainNoise(x*.055+21,z*.058-13),mid=terrainNoise(x*.14-4,z*.16+8);
  return smooth(1.2,9,d)*smooth(.40,.72,.68*macro+.32*mid)*(1-.8*(1-smooth(3.5,8,bankDistance(x))))*(1-.85*(1-smooth(4,12,Math.abs(z))));
 }
-export function peripheralColor(x:number,z:number):RGB{
- const d=Math.max(0,Math.abs(x)-FIELD_X,Math.abs(z)-FIELD_Z),base=terrainColor(x,z,{road:d<5?sampleRoad(x,z):null,bank:bankDistance(x)});
+export function peripheralColor(x:number,z:number,battle=false):RGB{
+ const d=Math.max(0,Math.abs(x)-FIELD_X,Math.abs(z)-FIELD_Z),base=terrainColor(x,z,{road:d<5?sampleRoad(x,z):null,bank:bankDistance(x)},battle);
  const m=terrainNoise(x*.08+8,z*.076-17),n=terrainNoise(x*.34,z*.31),w=peripheralForest(x,z);
  let c=blend(base,[91,111,78],w*.76);
  const trackZ=4+6*Math.sin((Math.abs(x)-FIELD_X)*.052),track=Math.abs(z-trackZ),alpha=smooth(1,6,Math.abs(x)-FIELD_X)*(1-smooth(.72,1.7,track))*(1-smooth(116,130,Math.abs(x)));
  c=blend(c,[136,127,101],alpha*(.73+.18*n));c=blend(c,[104,117,87],smooth(2,12,d)*smooth(.52,.87,m)*.26);
  return c.map(v=>Math.round(v)) as unknown as RGB;
 }
-export function peripheralTexture(width=768,height=650){
+export function peripheralTexture(width=768,height=650,battle=false){
  const bytes=new Uint8Array(width*height*4);
- for(let j=0;j<height;j++)for(let i=0;i<width;i++){const x=(i/(width-1)*2-1)*130,z=(j/(height-1)*2-1)*110,c=peripheralColor(x,z),k=(j*width+i)*4;bytes[k]=c[0];bytes[k+1]=c[1];bytes[k+2]=c[2];bytes[k+3]=255;}
+ for(let j=0;j<height;j++)for(let i=0;i<width;i++){const x=(i/(width-1)*2-1)*130,z=(j/(height-1)*2-1)*110,c=peripheralColor(x,z,battle),k=(j*width+i)*4;bytes[k]=c[0];bytes[k+1]=c[1];bytes[k+2]=c[2];bytes[k+3]=255;}
  const t=new T.DataTexture(bytes,width,height,T.RGBAFormat);t.colorSpace=T.SRGBColorSpace;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;
 }
 export function peripheralStamps(){

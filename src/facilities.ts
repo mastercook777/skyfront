@@ -58,7 +58,7 @@ function armorPanel(g:T.Group,p:Outline,y:number,h:number,m:T.Material){
  const o=new T.Mesh(geom,m);o.castShadow=o.receiveShadow=true;g.add(o);return o;
 }
 function beam(g:T.Group,a:T.Vector3,b:T.Vector3,r:number,m:T.Material){const v=b.clone().sub(a),o=cyl(g,r,r,v.length(),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());return o;}
-export function createHQ(enemy=false){
+export function createHQ(enemy=false,battle=false){
  const g=new T.Group(),team=enemy?orange:blue;g.name=enemy?'hq-orange':'hq-blue';g.position.set(enemy?HQ_X:-HQ_X,0,0);g.rotation.y=enemy?-Math.PI/2:Math.PI/2;
  // Multi-lobed command ship: no surrounding square slab, each lobe ends at the hull edge.
  footprint(g,HQ_HULL,.09,.34,dark);footprint(g,inset(HQ_HULL,.97),.43,.62,steel);armorPanel(g,HQ_HULL,1.05,1.15,team);
@@ -75,7 +75,11 @@ export function createHQ(enemy=false){
  for(const s of [-1,1]){
   const lobe:Outline=[[s*1.75,-1.48],[s*3.38,-1.35],[s*3.96,-.55],[s*3.96,1.05],[s*3.22,1.88],[s*1.75,1.58]];
   const ordered=s===1?lobe:[...lobe].reverse();footprint(g,ordered,1.62,.62,dark);armorPanel(g,ordered,2.24,.66,team);
-  for(const z of [-.63,.05,.73])box(g,.72,.13,.39,steel,s*2.89,2.91,z);
+  if(battle){
+   roofVent(g,s*2.89,2.94,.08,.89,1.64);
+   for(const x of [-.51,.51])box(g,.087,.08,1.64,white,s*2.89+x,2.94,.08);
+   for(const z of [-.4,.40])box(g,.134,.075,.48,signal,s*3.64,2.912,z);
+  }else for(const z of [-.63,.05,.73])box(g,.72,.13,.39,steel,s*2.89,2.91,z);
   const pipe=box(g,.40,.40,1.72,roof,s*1.72,2.42,-1.35);pipe.rotation.y=s*.16;
   box(g,.13,.23,.69,signal,s*3.78,1.59,.46);
   // Separate visible anchoring shoes follow the lobe, not a square plinth.
@@ -88,11 +92,23 @@ export function createHQ(enemy=false){
  for(const s of [-1,1]){box(g,.19,.37,.13,signal,s*1.00,1.28,4.38);stripe(g,s*.82,.113,5.15,.12,.87,gold);}
  cyl(g,.54,.69,.24,dark,0,2.72,2.06,8);tapered(g,1.22,1.34,.46,.8,team,0,3.04,2.06);
  const gun=cyl(g,.13,.18,1.32,steel,0,3.09,2.86,8);gun.rotation.x=Math.PI/2;
+ if(battle){
+  for(const s of [-1,1]){
+   box(g,.18,.08,1.42,white,s*.90,2.337,3.055);
+   for(let i=0;i<(enemy?2:1);i++)box(g,.52,.065,enemy?.145:.31,enemy?gold:white,s*.51,2.344,3.46+i*.32).rotation.y=s*.37;
+   box(g,.15,.22,.63,glass,s*1.32,4.25,-1.08);
+   box(g,.085,.091,.46,signal,s*1.419,4.25,-1.08);
+  }
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/4;
+   box(g,.27,.06,.125,white,Math.sin(a)*.905,5.107,-1.10+Math.cos(a)*.905).rotation.y=a;
+  }
+ }
  batch(g);return g;
 }
 export const OUTPOST_BEACON_Y=[2.58,3.49,3.79] as const;
 export const OUTPOST_BEACON_POS=[[0,-1.68],[0,-1.72],[0,-1.65]] as const;
-export function createOutpost(index:number){
+export function createOutpost(index:number,battle=false){
  const g=new T.Group();g.name='outpost-'+['A','B','C'][index];g.position.set(POST_X,0,LANES[index]);
  if(index===0){
   // Forked deployable barracks: two armored personnel pods around an open assembly notch.
@@ -104,6 +120,10 @@ export function createOutpost(index:number){
    box(g,.63,.68,.11,dark,s*1.45,.94,2.35);box(g,.55,.15,.12,signal,s*1.45,1.44,2.35);
    for(const z of [-.65,.20,.95]){const rib=box(g,.81,.085,.14,roof,s*1.56,1.87,z);rib.rotation.y=s*.13;}
    stripe(g,s*1.45,.111,3.0,.55,.65,white);
+   if(battle){
+    roofVent(g,s*1.55,1.89,1.29,.59,.66);
+    for(const z of [-.42,.25])box(g,.55,.055,.165,olive,s*1.55,1.879,z);
+   }
   }
   const spine:Outline=[[-.92,-2.55],[.92,-2.55],[1.15,-1.46],[.73,.70],[-.73,.70],[-1.15,-1.46]];
   footprint(g,spine,.62,.68,roof);armorPanel(g,spine,1.30,.58,olive);
@@ -119,6 +139,11 @@ export function createOutpost(index:number){
    box(g,.45,.37,3.03,gold,s*1.75,3.11,.14);
    box(g,.11,.56,1.20,dark,s*2.40,1.30,-.05);
    stripe(g,s*.85,.112,2.95,.12,1.28,gold);
+   if(battle){
+    roofVent(g,s*1.75,2.303,.18,.82,1.57);
+    for(const z of [-.21,.11,.43])box(g,.475,.058,.131,dark,s*1.75,3.312,z).rotation.y=s*.42;
+    box(g,.44,.1,.074,signal,s*1.73,1.48,2.316);
+   }
   }
   const back:Outline=[[-1.88,-2.53],[1.88,-2.53],[2.18,-1.89],[1.12,-.18],[-1.12,-.18],[-2.18,-1.89]];
   footprint(g,back,.75,1.42,roof);armorPanel(g,back,2.17,.62,steel);
@@ -138,6 +163,10 @@ export function createOutpost(index:number){
    cyl(g,s.r*.72,s.r*.72,.17,white,s.x,s.h-.36,s.z,12);
    cyl(g,s.r*.48,s.r*.70,.27,roof,s.x,s.h-.14,s.z,12);
    cyl(g,s.r*.34,s.r*.42,.10,dark,s.x,s.h+.05,s.z,12);
+   if(battle)for(let i=0;i<4;i++){
+    const a=i*Math.PI/2+Math.PI/4;
+    box(g,.24,.068,.129,gold,s.x+Math.sin(a)*s.r*.429,s.h+.028,s.z+Math.cos(a)*s.r*.429).rotation.y=a;
+   }
    for(let i=0;i<4;i++){const ang=i*Math.PI/2,o=box(g,.13,.85,.13,steel,s.x+Math.sin(ang)*s.r*.77,1.63,s.z+Math.cos(ang)*s.r*.77);o.rotation.y=ang;}
   }
   for(const s of [-1,1]){beam(g,new T.Vector3(0,.75,-.78),new T.Vector3(s*1.28,.75,.50),.16,steel);hazard(g,s*1.22,.114,2.18,3);}
@@ -162,7 +191,17 @@ export function repairMark(enemy=false){
  // Unobtrusive dashed boundary of the actual rectangular service area.
  for(const z of [-12,12])for(let i=-10;i<=10;i+=2){const mark=new T.Mesh(new T.PlaneGeometry(1.05,.12),m);mark.rotation.x=-Math.PI/2;mark.position.set(i,0,z);g.add(mark);}
  for(const a of [-11,11])for(let z=-10;z<=10;z+=2){const mark=new T.Mesh(new T.PlaneGeometry(.12,1.05),m);mark.rotation.x=-Math.PI/2;mark.position.set(a,0,z);g.add(mark);}
- for(const z of [-9.8,9.8]){const mark=new T.Mesh(new T.PlaneGeometry(1.4,.22),m);mark.rotation.x=-Math.PI/2;mark.position.set(side*7,0,z);const vert=mark.clone();vert.rotation.z=Math.PI/2;g.add(mark,vert);}return g;
+ for(const z of [-9.8,9.8]){const mark=new T.Mesh(new T.PlaneGeometry(1.4,.22),m);mark.rotation.x=-Math.PI/2;mark.position.set(side*7,0,z);const vert=mark.clone();vert.rotation.z=Math.PI/2;g.add(mark,vert);}
+ // The service perimeter has a single opacity and transform. Merge without
+ // the facility batcher's shadow flags or changing its physical rectangle.
+ const parts=(g.children as T.Mesh[]).map(mark=>{mark.updateMatrix();return mark.geometry.clone().applyMatrix4(mark.matrix);});
+ const geo=mergeGeometries(parts);
+ for(const part of parts)part.dispose();
+ if(geo){
+  for(const original of new Set((g.children as T.Mesh[]).map(o=>o.geometry)))original.dispose();
+  g.clear();g.add(new T.Mesh(geo,m));
+ }
+ return g;
 }
 
 // Low open maintenance apron and offset workshop. The workshop footprint is
@@ -184,5 +223,12 @@ export function createRepairStation(outward:1|-1){
  box(g,2.84,.36,.50,green,0,1.91,z);box(g,1.16,.22,.88,roof,0,2.15,z);
  box(g,.38,.42,.34,steel,0,1.58,z);box(g,.18,.50,.18,dark,0,1.15,z);
  stripe(g,0,2.275,z,.80,.20,white);stripe(g,0,2.29,z,.20,.80,white);
+ for(const s of [-1,1]){
+  for(const station of [-.83,.83]){
+   stripe(g,s*1.76,.175,station,.63,.12,green);
+   stripe(g,s*1.76,.175,station+.22,.63,.093,green);
+  }
+  box(g,.39,.085,.27,signal,s*.978,2.111,z);
+ }
  batch(g);return g;
 }

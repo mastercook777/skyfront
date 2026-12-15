@@ -11,7 +11,7 @@ import {groupGoal,groupSpeed,openingDelay} from './formation';
 import {defenseGoal,localHQRelief} from './tactical-airlift';
 import {hqFireFactor,terrainSpeed} from './warfield-layout';
 import {fronts,frontGoal,captureAdvance,openSpawn} from './frontline';
-import {createUnitModel,disposeUnit,unitMuzzle,updateUnitVisual,aimUnit} from './unit-art';
+import {createBattleUnitModel,disposeUnit,unitMuzzle,updateUnitVisual,aimUnit} from './unit-art';
 import {createUnitHealth} from './unit-health';
 import type {Combat} from './combat';
 import type {Territory} from './territory';
@@ -40,7 +40,7 @@ export type Soldier={card:Card;root:T.Group;hp:number;cd:number;lane:number;goal
 const team=new T.MeshStandardMaterial({color:0x409ec9,roughness:.72}),dark=new T.MeshStandardMaterial({color:0x293b45}),white=new T.MeshStandardMaterial({color:0xe5e5db}),green=new T.MeshStandardMaterial({color:0x70cda1});
 const orange=new T.MeshStandardMaterial({color:0xd77b45,roughness:.72});
 function box(g:T.Group,w:number,h:number,d:number,m:T.Material,x=0,y=0,z=0){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
-export function model(card:Card,enemy=false){return createUnitModel(card.id,enemy);}
+export function model(card:Card,enemy=false){return createBattleUnitModel(card.id,enemy);}
 function dispose(g:T.Group){disposeUnit(g);}
 const laneFor=(z:number)=>LANES.reduce((a,b)=>Math.abs(z-a)<=Math.abs(z-b)?a:b);
 export class Army {

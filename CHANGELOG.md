@@ -1,3 +1,7 @@
+## v0.5.277 — Battlefield and army readability
+- Bring both armies closer to the eight approved portraits with roof and shoulder markings, segmented armor, service equipment and helicopter skids. Batch paint by moving part.
+- Refine the three lane surfaces, river depth cues, bridge entrances, city roofs, outposts, headquarters and service bays. Keep gameplay, hero rigs and cinematic models unchanged.
+
 ## v0.5.276 — VF-02 BASTION field playtest
 - Open an isolated real-match entry with normal loadout, opposing AI, capture, airlift and results; keep formal Vanguard deployment intact.
 - Full Salvo uses a provisional 12s reload, compatible shared upgrades, battle HUD and touch aim; paired Gatlings attack HQ normally. Preserve v0.5.274 crater/skill visuals, report selected frame and salvo casts.

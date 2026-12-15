@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {createUnitModel,unitBarHeight,unitMuzzle,updateUnitVisual,type UnitKind} from './unit-art';
+import {createBattleUnitModel as createUnitModel,unitBarHeight,unitMuzzle,updateUnitVisual,type UnitKind} from './unit-art';
 const kinds:UnitKind[]=['infantry','rocket','tank','heavyTank','artillery','aa','repair','helicopter'];
 const scene=new T.Scene();scene.background=new T.Color(0x27353c);
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(1120,640);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.setClearColor(0x27353c);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;document.body.append(renderer.domElement);

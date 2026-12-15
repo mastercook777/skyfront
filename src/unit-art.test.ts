@@ -1,6 +1,31 @@
-import * as T from 'three';import {describe,it,expect} from 'vitest';import {createUnitModel,disposeUnit,unitMuzzle,unitBarHeight,updateUnitVisual,type UnitKind} from './unit-art';
+import * as T from 'three';import {describe,it,expect} from 'vitest';import {createBattleUnitModel as createUnitModel,createUnitModel as cinematicModel,disposeUnit,unitMuzzle,unitBarHeight,updateUnitVisual,type UnitKind} from './unit-art';
 const kinds:UnitKind[]=['infantry','tank','artillery','aa','repair','rocket','heavyTank','helicopter'];
 describe('procedural army',()=>{
+ it('keeps battle paint, pivot batches and shared geometry independent of the opening',()=>{
+  for(const k of kinds)for(const enemy of [false,true]){
+   const field=createUnitModel(k,enemy),clone=createUnitModel(k,enemy),film=cinematicModel(k,enemy);
+   const meshes=(g:T.Group)=>{const all:T.Mesh[]=[];g.traverse(o=>{if(o instanceof T.Mesh)all.push(o);});return all;};
+   const live=meshes(field),original=meshes(film);
+   expect(live.length).toBeLessThan(original.length);
+   expect(live.length).toBeLessThanOrEqual(30);
+   expect(original.some(m=>m.geometry.attributes.color)).toBe(false);
+   const rgb=new T.Color(enemy?0xd65b27:0x2265bf);
+   let painted=0;
+   for(const m of live){
+    const c=m.geometry.attributes.color;
+    if(!c)continue;
+    expect(c.count).toBe(m.geometry.attributes.position.count);
+    for(let i=0;i<c.count;i++)if(Math.abs(c.getX(i)-rgb.r)+Math.abs(c.getY(i)-rgb.g)+Math.abs(c.getZ(i)-rgb.b)<.001)painted++;
+   }
+   expect(painted).toBeGreaterThan(48);
+   expect(meshes(clone)[0].geometry).toBe(live[0].geometry);
+   for(const name of ['aim0','aim1','muzzle0','muzzle1','heavy-aa-muzzle','rotor','tailRotor']){
+    const anchor=film.getObjectByName(name);if(!anchor)continue;
+    expect(field.getObjectByName(name)!.getWorldPosition(new T.Vector3()).distanceTo(anchor.getWorldPosition(new T.Vector3()))).toBeLessThan(.0001);
+   }
+  }
+ });
+
  it('builds original roles with valid shared meshes and named muzzle mounts for both sides',()=>{for(const k of kinds)for(const enemy of [false,true]){const a=createUnitModel(k,enemy),b=createUnitModel(k,enemy);let n=0;a.traverse(o=>{if(o instanceof T.Mesh){n++;expect(o.geometry.attributes.position.count).toBeGreaterThan(0);expect(o.geometry.userData.sharedArmy).toBe(true);}});expect(n).toBeLessThan(100);expect(a.getObjectByName('muzzle0')).toBeDefined();const origin=unitMuzzle(a,new T.Vector3(5,2,7));expect(origin.length()).toBeGreaterThan(.6);expect(Number.isFinite(origin.x+origin.y+origin.z)).toBe(true);expect(unitBarHeight(k)).toBeGreaterThan(1);let disposed=false;b.traverse(o=>{if(o instanceof T.Mesh)o.geometry.addEventListener('dispose',()=>{disposed=true;});});disposeUnit(a);expect(disposed).toBe(false);}});
  it('animates locomotion only from actual displacement and keeps infantry planted when idle',()=>{const a=createUnitModel('infantry');updateUnitVisual(a,.1);const leg=a.getObjectByName('leg00')!;expect(leg.rotation.x).toBe(0);a.position.z+=.24;updateUnitVisual(a,.1);expect(Math.abs(leg.rotation.x)).toBeGreaterThan(.05);for(let i=0;i<30;i++)updateUnitVisual(a,.1);expect(Math.abs(leg.rotation.x)).toBeLessThan(.001);});
  it('aims and recoils a real cannon, alternates AA launch points, leaves damage rules outside the art layer',()=>{const tank=createUnitModel('tank');const target=new T.Vector3(8,1,0);unitMuzzle(tank,target);expect(tank.getObjectByName('aim0')!.rotation.y).toBeCloseTo(Math.atan2(8,.12));updateUnitVisual(tank,.025);const aa=createUnitModel('aa');const a=unitMuzzle(aa,new T.Vector3(0,5,9)),b=unitMuzzle(aa,new T.Vector3(0,5,9));expect(a.distanceTo(b)).toBeGreaterThan(.6);});

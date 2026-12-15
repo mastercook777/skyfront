@@ -1,5 +1,8 @@
-# Current handoff — v0.5.276
+# Current handoff — v0.5.277
 Updated 2026-12-15. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## Battlefield and army · playable review
+Both sides use the new eight-role battle finish. The opening keeps its original models. Terrain, facilities and city detail are visual only. Build and 637 tests passed locally. Chrome 844×390 simulated touch deployment, movement, combat and overview checked. Review identification and frame time in a dense physical phone match next. See [army](modules/army.md) and [warfield](modules/warfield.md).
 
 ## OP V2 S · review only
 Workspace → 演出与角色 → OP V2 S (/op-v2s.html, ?preview=title for idle). Retains R launch, approved cast positions, Take 1 and the 15 shot boundaries. New eye and ignition inserts, continuous 3D strike, OP valley, staged deployment, larger salvo panels and continuous portrait meshes. Producer acceptance and physical phone review pending. All previous entries retained.
