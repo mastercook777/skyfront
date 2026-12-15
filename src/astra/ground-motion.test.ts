@@ -7,7 +7,7 @@ import {refine} from './refine'
 import {GroundMotion,stepArc} from './ground-motion'
 import {MotionTrial,advanceRunPace,runPaces,type RunPace} from './motion-trial'
 import {defaultRunKeys,sampleRun,poseRunKey} from './run-keys'
-import {BACKSTEP_SPEED,BACKSTEP_SUPPORT,backstepAdvance,backstepCycle,backstepFoot,RetreatController} from './backstep'
+import {BACKSTEP_SPEED,STRAFE_SPEED,BACKSTEP_SUPPORT,backstepAdvance,backstepCycle,backstepFoot,RetreatController} from './backstep'
 import {defaults,step,type Pilot} from '../sim'
 
 const make=()=>refine(createMech(),false)
@@ -349,7 +349,9 @@ it.each(['e1','e2','e3'] as RunPace[])('D4 %s retains hinge and clearance under 
 it('retreat only engages for front targets and deliberate backward input; motion stays player controlled',()=>{
  const c=new RetreatController(),p:Pilot={x:0,z:0,vx:0,vz:0,heading:0}
  expect(c.select(p,{x:0,z:-1},{x:0,z:-7},true)).toBeUndefined()
- expect(c.select(p,{x:1,z:0},{x:0,z:7},true)).toBeUndefined()
+ expect(c.select(p,{x:1,z:0},{x:0,z:7},true)).toBeDefined()
+ expect(c.mode).toBe('STRAFE');expect(c.speed).toBe(STRAFE_SPEED)
+ c.reset()
  expect(c.select(p,{x:0,z:1},{x:0,z:7},true)).toBeUndefined()
  const face=c.select(p,{x:0,z:-1},{x:0,z:7},true)
  expect(face).toBeDefined()
@@ -389,4 +391,47 @@ it('reverse walking retains the rifle mount, single-axis knees and grounded alte
   if(i===60)last=at(m.feet[0]).z-m.root.position.z
  }
  expect(last-first).toBeGreaterThan(2)
+})
+
+it('tactical movement uses slower reverse cadence and stable target-relative side/rear sectors',()=>{
+ expect(BACKSTEP_SPEED).toBe(8)
+ expect(backstepCycle(1)/BACKSTEP_SPEED).toBeCloseTo(.70,8)
+ const c=new RetreatController(),p:Pilot={x:0,z:0,vx:0,vz:0,heading:0},target={x:0,z:7}
+ for(const angle of [90,105,125,150,180,210,235,255,270]){
+  const a=angle*Math.PI/180,input={x:Math.sin(a),z:Math.cos(a)}
+  const face=c.select(p,input,target,true)
+  expect(face).toBeCloseTo(0,8)
+  p.vx=input.x*c.speed;p.vz=input.z*c.speed
+  for(let j=0;j<60;j++)c.update(p,1/60)
+  expect(c.blend).toBeCloseTo(1,3)
+  expect(c.lateral).toBeCloseTo(input.x,5)
+  expect(c.forward).toBeCloseTo(input.z,5)
+ }
+ expect(c.select(p,{x:0,z:1},target,true)).toBeUndefined()
+ expect(c.select(p,{x:0,z:-1},{x:0,z:-7},true)).toBeUndefined()
+})
+it('side and diagonal support tracks match distance and keep distinct foot lanes',()=>{
+ for(const lateral of [-1,-.7,0,.7,1]){
+  const forward=-Math.sqrt(1-lateral*lateral),cycle=backstepCycle(1,lateral),u=.3
+  const a=backstepFoot(0,1,0,lateral,forward),b=backstepFoot(u*Math.PI*2,1,0,lateral,forward)
+  expect(b.x-a.x).toBeCloseTo(-lateral*cycle*u,8)
+  expect(b.z-a.z).toBeCloseTo(-forward*cycle*u,8)
+  for(let i=0;i<100;i++){
+   const phase=i/100*Math.PI*2
+   const l=backstepFoot(phase,1,0,lateral,forward),r=backstepFoot(phase,1,1,lateral,forward)
+   expect(r.x-l.x).toBeGreaterThan(.30)
+  }
+ }
+})
+it.each([-1,-.7,.7,1])('tactical step %s preserves actual sole clearance and positive hinge',lateral=>{
+ const m=make(),motion=new GroundMotion(),box=new T.Box3()
+ const forward=-Math.sqrt(1-lateral*lateral),speed=8-Math.abs(lateral)
+ motion.variant='d4';motion.setBackstep(1,lateral,forward)
+ for(let i=0;i<100;i++){
+  const phase=i/100*Math.PI*2
+  motion.pose(m,phase,speed,1,0,-1,12)
+  expect(Math.abs(Math.min(...m.feet.map(f=>box.setFromObject(f,true).min.y)))).toBeLessThan(.008)
+  expect(at(m.gun).distanceTo(at(m.rifleHand))).toBeLessThan(1e-5)
+  for(const k of m.knees){expect(k.rotation.x).toBeGreaterThanOrEqual(0);expect(Math.abs(k.rotation.y)+Math.abs(k.rotation.z)).toBeLessThan(1e-6)}
+ }
 })

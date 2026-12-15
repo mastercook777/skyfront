@@ -1,3 +1,6 @@
+## v0.5.232 — tactical backstep and strafe review
+- Producer requests less fragmented reverse steps and improved side/rear trigger. Opt-in backstep Lab now caps reverse at 8 with 5.6-unit/.70s cycle, side movement at 7 with shorter/wider step. Target-relative side/rear sector with hysteresis and continuous directional gait based on actual velocity; forward intent releases tracking. Preserve D4/E3, aim and formal combat. Add direction, cadence, foot lane and sole regressions.
+
 ## v0.5.231 — isolated rifle backstep preview
 - Opt-in Astra 07 `motion=backstep` Playground starts grounded with a front target. Deliberate reverse input against an existing frontal rifle target retains facing toward the opposite input direction (aim handles residual offset), max reverse speed 9.5. Separate distance-driven reverse walk with short lift and restrained pelvis, same aim/recoil/equipment/melee layers; preserve production E3 and other trials. No lateral strafe or production promotion. Add controller, reverse support and rig regressions.
 

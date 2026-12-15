@@ -14,7 +14,7 @@ import {BattlefieldVegetation} from './vegetation';
 import {poseAircraft,aircraftInspectionHalf,aircraftMissileOffset} from './vehicle';
 import {TransformationRig} from './transformation';
 import {vanguardVisual} from './vanguard-production';
-import {BACKSTEP_SPEED,RetreatController,backstepAdvance} from './astra/backstep';
+import {tacticalSpeed,RetreatController,backstepAdvance} from './astra/backstep';
 import {trainingPositions,type SessionMode} from './playground';
 import {createMech,poseMech,aimRifle,rifleMuzzle} from './mech';
 import {advanceGait,strideRatio,gaitProfile,footContacts} from './gait';
@@ -55,7 +55,7 @@ declare const __SKYFRONT_VERSION__:string;
 import {transitionTo} from './scene-transit';
 import {SceneScope} from './scene-scope';
 type GroundTrial={pose:typeof poseMech;groundSpeed?(base:number):number;advance?(phase:number,distance:number,stride:number):number;plant?(m:ReturnType<typeof createMech>,phase:number,dt:number):void;start:Vec;rate:number;reset():void;redraw():boolean;input(dt:number,manual:boolean,ground:boolean,ready:boolean):Vec|undefined};
-type BattleGroundMotion={pose:typeof poseMech;setBackstep?(weight:number):void;plant(m:ReturnType<typeof createMech>,phase:number,dt:number):void;advance(phase:number,distance:number,stride:number):number;resetContact():void};
+type BattleGroundMotion={pose:typeof poseMech;setBackstep?(weight:number,lateral?:number,forward?:number):void;plant(m:ReturnType<typeof createMech>,phase:number,dt:number):void;advance(phase:number,distance:number,stride:number):number;resetContact():void};
 export type BattleMechVisual={backstepPreview?:boolean;trial?:GroundTrial;createGroundMotion?:()=>BattleGroundMotion;create:typeof createMech;pose:typeof poseMech;aircraft?:()=>T.Group;matchForms?:(plane:T.Group,mech:ReturnType<typeof createMech>)=>void;packForm?:(bridge:TransformationRig)=>void};
 export function mountBattle(scope:SceneScope,route=new URL(location.href),mechVisual:BattleMechVisual=vanguardVisual){
 const simRequested=route.searchParams.get('sim')==='1';let simCourse=parseCourse(route.searchParams.get('course')),flightGate=0,courseGoals=new CourseObjectives(simCourse);
@@ -526,11 +526,11 @@ function frame(now:number){
  const retreatEligible=!!retreat&&session==='playground'&&moving&&ground&&form>.985&&!combat.melee.active&&combat.equipment.ready('rifle');
  const retreatTarget=retreatEligible?combat.nearest(pilot.x,pilot.z,config.range):null;
  const retreatFace=retreat?.select(pilot,moving?{x,z}:{x:0,z:0},retreatTarget?.root.position??null,retreatEligible&&!!retreatTarget&&Math.hypot(retreatTarget.root.position.x-pilot.x,retreatTarget.root.position.z-pilot.z)>combat.melee.profile.range);
- const activeSpeed=T.MathUtils.lerp(config.speed*(hero.has('engine')?1.2:1),retreatFace!==undefined?Math.min(mechSpeed,BACKSTEP_SPEED):mechSpeed,eased);
+ const activeSpeed=T.MathUtils.lerp(config.speed*(hero.has('engine')?1.2:1),retreatFace!==undefined&&retreat?Math.min(mechSpeed,retreat.speed):mechSpeed,eased);
  let moved=0,simTime=0;
  const stepConfig={...config,speed:activeSpeed};while(acc+1e-10>=PILOT_TICK){presentation.beforeStep(pilot);const ox=pilot.x,oz=pilot.z;step(pilot,moving?{x,z}:{x:0,z:0},stepConfig,PILOT_TICK,retreatFace);if(ground||form>.35){const next=safeStep(ox,oz,pilot.x-ox,pilot.z-oz);if(Math.abs(next.x-pilot.x)>.001)pilot.vx=0;if(Math.abs(next.z-pilot.z)>.001)pilot.vz=0;pilot.x=next.x;pilot.z=next.z;}moved+=Math.hypot(pilot.x-ox,pilot.z-oz);simTime+=PILOT_TICK;acc=Math.max(0,acc-PILOT_TICK);}
  const retreatBlend=retreat?.update(pilot,dt)??0;
- if(retreat)productionMotion?.setBackstep?.(retreatEligible?retreatBlend:0);
+ if(retreat)productionMotion?.setBackstep?.(retreatEligible?retreatBlend:0,retreat.lateral,retreat.forward);
  const speed=Math.hypot(pilot.vx,pilot.vz),input=Math.hypot(x,z);
   battleAudio.flight(speed,moving&&form<.95,1-form);
  if(combat.hp>0&&hqRepairZone(pilot.x,pilot.z)){combat.hp=Math.min(combat.maxHp,combat.hp+dt*18);}
@@ -542,14 +542,14 @@ function frame(now:number){
  mech.root.position.set(pilot.x,altitude,pilot.z);mech.root.rotation.y=pilot.heading;
  mech.root.scale.setScalar(1);
  const oldWalk=walk;
- if(ground&&form>.85){if(simTime>0)groundVisualSpeed+=(moved/simTime-groundVisualSpeed)*(1-Math.exp(-14*simTime));const stride=strideRatio(groundVisualSpeed,mechSpeed);if(retreatEligible&&retreatBlend>0){const forward=groundMotion?.advance?.(0,moved,stride)??advanceGait(0,moved,stride);const back=backstepAdvance(0,moved,strideRatio(groundVisualSpeed,BACKSTEP_SPEED));walk=(walk+T.MathUtils.lerp(forward,back,retreatBlend))%(Math.PI*2);}else walk=groundMotion?.advance?.(walk,moved,stride)??advanceGait(walk,moved,stride);}else{groundVisualSpeed=0;walk=0;}
+ if(ground&&form>.85){if(simTime>0)groundVisualSpeed+=(moved/simTime-groundVisualSpeed)*(1-Math.exp(-14*simTime));const stride=strideRatio(groundVisualSpeed,mechSpeed);if(retreatEligible&&retreatBlend>0){const forward=groundMotion?.advance?.(0,moved,stride)??advanceGait(0,moved,stride);const lateral=retreat?.lateral??0;const back=backstepAdvance(0,moved,strideRatio(groundVisualSpeed,tacticalSpeed(lateral)),lateral);walk=(walk+T.MathUtils.lerp(forward,back,retreatBlend))%(Math.PI*2);}else walk=groundMotion?.advance?.(walk,moved,stride)??advanceGait(walk,moved,stride);}else{groundVisualSpeed=0;walk=0;}
  let target:ReturnType<Combat['update']>=null;let warning=awareness.warning;
  if(practice){
   if(simRequested&&simCourse==='flight'){const gate=flightGates[flightGate];if(gate&&!ground&&form<.05&&near(pilot,gate,2.5)&&Math.abs(altitude-5)<2.5){flightGate++;courseEvent('gate');simulator?.setGate(flightGate);battleAudio.play('capture',pilot,.45);}if(flightGate===flightGates.length&&ground&&form>=.99&&inLandingZone(pilot))courseEvent('land');if(!ground&&form<.02&&prevForm>=.02)courseEvent('takeoff');simulator?.guideTo(pilot,courseGoals.complete?null:flightGates[flightGate]??(courseGoals.done[1]?null:flightLanding));}
   if(airliftPractice()){if(army.cargo.some(c=>c.id==='infantry')&&inDropZone(pilot)&&!ground&&form<.05)courseEvent('arrive');army.update(dt,pilot.x,pilot.z,!ground&&form<.05,combat,territory,speed,input);territory.update(dt,army.units,combat);const b=territory.posts.find(p=>p.name==='B')!;if(b.owner==='blue')courseEvent('capture');simulator?.setAirliftStage(courseGoals.next,b.progress);simulator?.guideTo(pilot,courseGoals.complete||courseGoals.next===3?null:army.cargo.length?airliftDrop:airliftPad);}
   combat.airCannon(dt,pilot.x,pilot.z,pilot.heading,altitude,!ground&&form<.05);
   target=combat.update(dt,pilot.x,pilot.z,ground&&form>.95,config.damage,config.range,[],false,undefined,undefined,false,true);
-  if(hudRefresh){const practicePortrait=el('practiceHud').querySelector<HTMLImageElement>('.practicePortrait img')!;const practiceArt=form>.5?'land':'flight';if(practicePortrait.dataset.form!==practiceArt){practicePortrait.dataset.form=practiceArt;practicePortrait.src=import.meta.env.BASE_URL+'ui/clite/'+practiceArt+'.webp';}el('practiceMode').textContent=form>.98&&retreatBlend>.5?'MECH · BACKSTEP':form>.98?(gaitProfile(strideRatio(groundVisualSpeed,mechSpeed)).run>.65?'MECH · RUN':'MECH'):form<.02?'FLIGHT':'TRANSFORMING';el('practiceWeapon').textContent=form>.95?combat.equipment.label:combat.airGunFiring?'AIR GUN · FIRING':form<.05?'AIR GUN · AUTO':'';el('practiceSpeed').textContent=speed.toFixed(0);el('practiceFps').textContent=el('fps').textContent;updateLiveMeter(el('practiceSpeedMeter').firstElementChild as HTMLElement,speed/Math.max(1,activeSpeed));el('practiceTargetCount').textContent=String(combat.enemies.length);if(simRequested&&simCourse!=='free')renderCourseHint();else if(!combat.enemies.length)el('practiceNotice').textContent='Range clear · reset targets';else if(combat.melee.active)el('practiceNotice').textContent='CLOSE COMBAT · AUTO BLADE';}
+  if(hudRefresh){const practicePortrait=el('practiceHud').querySelector<HTMLImageElement>('.practicePortrait img')!;const practiceArt=form>.5?'land':'flight';if(practicePortrait.dataset.form!==practiceArt){practicePortrait.dataset.form=practiceArt;practicePortrait.src=import.meta.env.BASE_URL+'ui/clite/'+practiceArt+'.webp';}el('practiceMode').textContent=form>.98&&retreatBlend>.5?'MECH · '+(retreat?.mode??'BACKSTEP'):form>.98?(gaitProfile(strideRatio(groundVisualSpeed,mechSpeed)).run>.65?'MECH · RUN':'MECH'):form<.02?'FLIGHT':'TRANSFORMING';el('practiceWeapon').textContent=form>.95?combat.equipment.label:combat.airGunFiring?'AIR GUN · FIRING':form<.05?'AIR GUN · AUTO':'';el('practiceSpeed').textContent=speed.toFixed(0);el('practiceFps').textContent=el('fps').textContent;updateLiveMeter(el('practiceSpeedMeter').firstElementChild as HTMLElement,speed/Math.max(1,activeSpeed));el('practiceTargetCount').textContent=String(combat.enemies.length);if(simRequested&&simCourse!=='free')renderCourseHint();else if(!combat.enemies.length)el('practiceNotice').textContent='Range clear · reset targets';else if(combat.melee.active)el('practiceNotice').textContent='CLOSE COMBAT · AUTO BLADE';}
  }else{
  const phase=warPhase(match.elapsed);army.unitCap=combat.unitCap=phase.cap;army.dispatchInterval=phase.dispatch;army.productionBays=phase.bays;if(phase.name!==phaseName){phaseName=phase.name;warTtl=3;el('warToast').textContent=phase.name+' · ARMY CAP '+phase.cap;}if(territory.blue>=2&&match.orange<400&&!assaultShown){assaultShown=true;warTtl=3;el('warToast').textContent='ENEMY HQ EXPOSED · PRESS THE ATTACK';}upgradeTtl=Math.max(0,upgradeTtl-dt);warTtl=Math.max(0,warTtl-dt);el('upgradeToast').hidden=upgradeTtl===0;el('warToast').hidden=warTtl===0;
  army.income=incomeFor(territory.blue);
