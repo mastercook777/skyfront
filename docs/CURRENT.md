@@ -1,6 +1,9 @@
-# Current handoff — v0.5.246
+# Current handoff — v0.5.247
 Updated 2026-12-15. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
+
+## VF-02 BASTION
+Open game-astra.html?airframe=07, then LAB and VF-02 BASTION, or use bastion.html directly. R3 is a model preview only. Keep Vanguard and battle bindings unchanged. Local build, 605 unit tests, LAB navigation, pause and two-way playback passed. Chrome touch emulation covered both orientations. See modules/art-direction.md. Physical phone performance and producer art review remain open.
 
 ## Controller V1
 Battle HUD: persistent DOM skill badges, selected army-card inner frame separate from on/off, inline X beside upgrade icon, five branch-colored build slots inside hero identity; remove redundant build button and large upgrade toast. Preserve actual upgrades, world FX, result build and input bindings. Physical visual review pending.

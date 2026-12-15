@@ -47,7 +47,12 @@ const switcher=document.createElement('button');
 switcher.type='button';switcher.id='vanguardModelSwitch';
 switcher.textContent=legacy?'Switch to Astra 06.1 (reset)':'Switch to legacy Vanguard (reset)';
 switcher.onclick=()=>{const next=new URL(location.href);if(legacy)next.searchParams.delete('model');else next.searchParams.set('model','legacy');location.assign(next.href);};
-section.append(h,switcher);
+const bastion=document.createElement('button');
+bastion.type='button';
+bastion.id='bastionLab';
+bastion.textContent='VF-02 BASTION · 独立变形预览 ↗';
+bastion.onclick=()=>location.assign('./bastion.html');
+section.append(h,bastion,switcher);
 if(!legacy){const flight=document.createElement('button');flight.type='button';flight.id='airframeSwitch';flight.textContent=flightAstra?'Flight: ASTRA R1 · switch to legacy (reset)':'Flight: LEGACY · switch to ASTRA R1 (reset)';flight.onclick=()=>{const next=new URL(location.href);if(flightAstra)next.searchParams.delete('airframe');else next.searchParams.set('airframe','astra');location.assign(next.href);};section.append(flight);}
 if(!legacy){const r2=document.createElement('button');r2.type='button';r2.id='airframeR2Switch';r2.textContent=flightR2?'Flight: ASTRA R2 · switch to legacy (reset)':'Flight: switch to ASTRA R2 (reset)';r2.onclick=()=>{const next=new URL(location.href);next.searchParams.delete('gray');if(flightR2)next.searchParams.delete('airframe');else next.searchParams.set('airframe','r2');location.assign(next.href);};section.append(r2);if(flightR2){const g=document.createElement('button');g.type='button';g.textContent=gray?'R2: painted skin (reset)':'R2: gray model (reset)';g.onclick=()=>{const next=new URL(location.href);if(gray)next.searchParams.delete('gray');else next.searchParams.set('gray','1');location.assign(next.href);};section.append(g);}}
 if(!legacy){const b=document.createElement('button');b.type='button';b.id='airframeR3Switch';b.textContent=flightR3?'Flight: ASTRA R3 · switch to legacy (reset)':'Flight: switch to ASTRA R3 (reset)';b.onclick=()=>{const next=new URL(location.href);next.searchParams.delete('gray');if(flightR3)next.searchParams.delete('airframe');else next.searchParams.set('airframe','r3');location.assign(next.href);};section.append(b);if(flightR3){const g=document.createElement('button');g.type='button';g.textContent=gray?'R3: painted skin (reset)':'R3: gray model (reset)';g.onclick=()=>{const next=new URL(location.href);if(gray)next.searchParams.delete('gray');else next.searchParams.set('gray','1');location.assign(next.href);};section.append(g);}}

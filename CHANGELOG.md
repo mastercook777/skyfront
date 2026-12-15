@@ -1,3 +1,6 @@
+## v0.5.247 — VF-02 BASTION in the mech lab
+- Open the independent R3 viewer from the Astra Playground LAB. Orbit and inspect both forms, scrub or play the transformation and compare silhouettes. No battle selection or balance changes.
+
 ## v0.5.241 — promote approved run/backstep movement
 
 ## v0.5.246
