@@ -1,14 +1,14 @@
 /* Controller is an input mode, not a new mobile layout. Keep touch fallback and safe areas. */
 #game[data-gamepad=true] #stick{display:none!important}
-#game[data-gamepad=true] .actions button[data-key]:not([data-key=""])::after{content:attr(data-key);position:absolute;inset:auto -2px -2px auto;display:grid;place-items:center;min-width:22px;height:17px;padding:0 3px;box-sizing:border-box;border:1px solid #b1c4d5;border-radius:4px;background:#344957;color:#f4f8fc;font:800 10px/1 system-ui,sans-serif;letter-spacing:0;text-shadow:none;box-shadow:0 1px 3px #000b;z-index:5;pointer-events:none}
-#game[data-gamepad=true] .actions button[data-key="A"]::after,#game[data-gamepad=true] .actions button[data-key="B"]::after{min-width:18px;width:18px;height:18px;padding:0;border-radius:50%;font-size:11px}
-#game[data-gamepad=true] .actions button[data-key="A"]::after{background:var(--pad-a);border-color:var(--pad-a-line);color:#fff}
-#game[data-gamepad=true] .actions button[data-key="B"]::after{background:var(--pad-b);border-color:var(--pad-b-line);color:#261d0b}
-#game[data-gamepad=true] .actions button[data-key="RT"]::after{background:#54422c;border-color:#cbb180;color:#fff1d0}
-#game[data-gamepad=true] .actions button[data-key=""]::after{content:none!important}
-#game[data-gamepad=true] .actions button:disabled::after{opacity:.62}
-#game[data-gamepad=true] #upgrade:not(:disabled){position:relative;padding-right:23px}
-#game[data-gamepad=true] #upgrade:not(:disabled)::after{content:'X';position:absolute;right:3px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:18px;height:18px;box-sizing:border-box;border:1px solid var(--pad-x-line);border-radius:50%;background:var(--pad-x);color:#fff;font:800 11px/1 system-ui,sans-serif;box-shadow:0 1px 3px #0009;pointer-events:none}
+
+
+
+
+
+
+
+
+
 #game[data-gamepad=true] #lab::after{content:'START';font:800 8px/1 system-ui,sans-serif;letter-spacing:0;border:1px solid #a7bac9;border-radius:3px;padding:2px 3px;background:#344957;color:#f4f8fc}
 /* Super Famicom / Nintendo face-button palette, restrained to input glyphs. */
 #game,#hangar{--pad-a:#c54b51;--pad-a-line:#f0a0a3;--pad-b:#e3ba52;--pad-b-line:#f9de98;--pad-x:#377dbb;--pad-x-line:#92c6ef;--pad-y:#388b65;--pad-y-line:#91d5af}
@@ -41,3 +41,27 @@
 #game[data-gamepad=true] #heroChoices #padChoiceHelp:not([hidden]){font-size:9px;letter-spacing:0;color:#d7e4eb;margin-left:auto;margin-right:6px;text-align:right}
 #hangar[data-gamepad=true] [data-pad-selected]{filter:brightness(1.24) drop-shadow(0 0 4px #b9e6ff80);color:#e9f7ff!important}
 #hangar[data-gamepad=true] [data-pad-selected]:not(.hangar-button):not(.sortie-button){box-shadow:inset 0 -2px 0 #edc98b!important}
+
+/* Real DOM glyphs above the existing ring and icon layers. */
+#game .actions button>.pad-action-key,#game #upgrade>.pad-upgrade-key{display:none!important}
+#game[data-gamepad=true] .actions button::after,#game[data-gamepad=true] #upgrade::after{content:none!important;display:none!important}
+#game[data-gamepad=true] .actions button>.pad-action-key{display:grid!important;position:absolute!important;inset:auto 2px 2px auto!important;z-index:8!important;transform:none!important;margin:0!important;opacity:1!important;pointer-events:none;min-width:18px;height:18px;font-size:11px}
+#game[data-gamepad=true] .actions button>.pad-action-key:is([data-pad-key=A],[data-pad-key=B]){width:18px}
+#game[data-gamepad=true] .actions button>.pad-action-key:is([data-pad-key=RT],[data-pad-key=LB]){min-width:23px;border-radius:4px}
+#game[data-gamepad=true] #upgrade:not(:disabled){position:relative;display:flex!important;align-items:center;justify-content:center;gap:5px}
+#game[data-gamepad=true] #upgrade:not(:disabled)>.pad-upgrade-key{display:inline-grid!important;position:static!important;inset:auto!important;transform:none!important;flex:0 0 18px;width:18px;height:18px;margin:0!important;z-index:3;pointer-events:none}
+#game[data-gamepad=true] #upgrade:not(:disabled)>.legacyLabel{white-space:nowrap;min-width:0}
+#game #heroHud .cl-build-row{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;font:700 8px/1.1 system-ui,sans-serif;color:#9eafbd;letter-spacing:.05em}
+#game #heroBuildTrack{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;flex:1;max-width:80px;min-width:0}
+#game #heroBuildTrack .build-pip{height:7px;min-width:0;border:1px solid #526170;background:#25313d;box-sizing:border-box;border-radius:1px}
+#game #heroBuildTrack .build-pip[data-branch=assault]{background:#f3b17b;border-color:#ffd5b3}
+#game #heroBuildTrack .build-pip[data-branch=logistics]{background:#8ce8bd;border-color:#c2f6dc}
+#game #heroBuildTrack .build-pip[data-branch=commander]{background:#9ccaff;border-color:#d1e6ff}
+#game #heroBuildTrack .build-pip[data-latest=true]{animation:build-pip-confirm .65s ease-out}
+@keyframes build-pip-confirm{from{filter:brightness(1.8);box-shadow:0 0 6px #f4f6ff}to{filter:none;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){#game #heroBuildTrack .build-pip{animation:none!important}}
+#game #armyHud #cards .unitCard>.pad-unit-frame{display:none!important}
+#game[data-gamepad=true].pad-army #armyHud #cards .unitCard[data-pad-selected]>.pad-unit-frame{display:block!important;position:absolute!important;inset:3px!important;z-index:9!important;border:2px solid #ffe2a0!important;box-shadow:inset 0 0 0 1px #172331,0 0 0 1px #172331!important;border-radius:2px;pointer-events:none;background:transparent!important}
+#game[data-gamepad=true].pad-army #armyHud #cards .unitCard[data-pad-selected]>.pad-unit-frame::after{content:'';position:absolute;top:0;right:0;width:8px;height:8px;background:#ffe2a0;clip-path:polygon(0 0,100% 0,100% 100%)}
+#game[data-gamepad=true].pad-army #armyHud #cards .unitCard[data-pad-selected]{background:#f4d28c!important}
+#game[data-gamepad=true] #cards .cl-key{display:none!important}

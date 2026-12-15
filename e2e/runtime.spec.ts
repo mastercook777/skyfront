@@ -27,12 +27,16 @@ test('Thor controller selects real upgrade cards and confirms with A',async({pag
  await expect(page.locator('#padChoiceHelp')).toBeVisible();
  await expect(page.locator('#padChoiceHelp [data-pad-key=A]')).toHaveCSS('background-color','rgb(197, 75, 81)');
  await expect(page.locator('#padChoiceHelp [data-pad-key=B]')).toHaveCSS('background-color','rgb(227, 186, 82)');
- await expect.poll(()=>page.locator('#practiceSalvo').evaluate(n=>getComputedStyle(n,'::after').content)).toBe('"RT"');
- await expect.poll(()=>page.locator('#transform').evaluate(n=>getComputedStyle(n,'::after').content)).toBe('"LB"');
+ await expect(page.locator('#practiceSalvo .pad-action-key')).toBeVisible();
+ await expect(page.locator('#practiceSalvo .pad-action-key')).toHaveText('RT');
+ await expect(page.locator('#transform .pad-action-key')).toBeVisible();
+ await expect(page.locator('#transform .pad-action-key')).toHaveText('LB');
  await expect(page.locator('#choiceCards [data-pad-selected]')).toHaveCSS('outline-style','none');
  await page.screenshot({path:test.info().outputPath('thor-pad-upgrades.png')});
  await press(0);
  await expect(page.locator('#heroChoices')).toBeHidden();
+ await expect(page.locator('#heroBuildTrack .build-pip:not([data-branch=empty])')).toHaveCount(1);
+ await expect(page.locator('#heroBuildTrack .build-pip')).toHaveCount(5);
  await press(9);
  await expect(page.locator('#panel')).toBeVisible();
  await expect(page.locator('#panel .pad-menu-help [data-pad-key=A]')).toBeVisible();

@@ -1,5 +1,8 @@
 ## v0.5.241 — promote approved run/backstep movement
 
+## v0.5.246
+- Battle HUD: persistent DOM skill badges, selected army-card inner frame separate from on/off, inline X beside upgrade icon, five branch-colored build slots inside hero identity; remove redundant build button and large upgrade toast. Preserve actual upgrades, world FX, result build and input bindings. Physical visual review pending.
+
 ## v0.5.245
 - Controller HUD: producer-approved Super Famicom palette A red/B yellow/X blue/Y green on compact face-button glyphs only; neutral LB/START and warm RT. Consistent upgrade, army, pause and Hub prompts, hidden outside controller mode. Existing input bindings, C-Lite artwork and combat unchanged. Thor visual acceptance pending.
 

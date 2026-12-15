@@ -36,7 +36,7 @@ export function liveUnitCard(u:UnitView,key:number){
 }
 export function liveHero(url:string){
  // The overhead world meter owns health; this card owns identity and progression.
- return `<div class="cl-hero cl-panel cl-live-hero"><div class="cl-hero-data"><div class="cl-hero-head"><div class="cl-portrait"><img src="${esc(url)}" alt="Vanguard mech"></div><b id="heroLevel" class="cl-lv">LV. 1</b></div><div class="cl-hero-row"><span>EXP</span><b id="heroXpText">0/25</b>${meter(0,'gold',10).replace('class="cl-meter gold"','id="heroXp" class="cl-meter gold" aria-label="Experience"')}</div></div>${slashes()}</div>`;
+ return `<div class="cl-hero cl-panel cl-live-hero"><div class="cl-hero-data"><div class="cl-hero-head"><div class="cl-portrait"><img src="${esc(url)}" alt="Vanguard mech"></div><b id="heroLevel" class="cl-lv">LV. 1</b></div><div class="cl-hero-row"><span>EXP</span><b id="heroXpText">0/25</b>${meter(0,'gold',10).replace('class="cl-meter gold"','id="heroXp" class="cl-meter gold" aria-label="Experience"')}</div><div class="cl-build-row"><span>BUILD</span><div id="heroBuildTrack" role="img" aria-label="Build: No upgrades yet"></div></div></div>${slashes()}</div>`;
 }
 export function liveEconomy(){
  return economy(280,15,0,3).replace('<b>280</b>','<b id="credits">280</b>').replace('<span>+15/s</span>','<span id="income">+15/s</span>').replace('<div class="cl-cargo">','<div class="cl-cargo" id="cargoCount">').replace('<b>0 / 3</b>','<b id="cargoValue">0 / 3</b>').replace('class="cl-pips"','id="liveCargoPips" class="cl-pips"');
