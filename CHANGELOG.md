@@ -1,4 +1,5 @@
 ## v0.5.277 — Battlefield and army readability
+- Compare both sides and the battlefield in [the online review](https://mastercook777.github.io/skyfront/battle-review.html) and launch a live match from the same page.
 - Bring both armies closer to the eight approved portraits with roof and shoulder markings, segmented armor, service equipment and helicopter skids. Batch paint by moving part.
 - Refine the three lane surfaces, river depth cues, bridge entrances, city roofs, outposts, headquarters and service bays. Keep gameplay, hero rigs and cinematic models unchanged.
 
