@@ -3,7 +3,7 @@
 A mobile-first action RTS prototype built with Three.js. Pilot a transforming aircraft/mech, transport ground forces, seize outposts and lead an army against an enemy base.
 
 ## Project status
-v0.5.8 — Independent HUD Assets
+[Play Skyfront](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Current handoff](docs/CURRENT.md)
 
 ## Design pillars
 - Be both a combat hero and a battlefield commander.

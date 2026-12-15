@@ -72,7 +72,11 @@ export class LiveComms{
   const cue=this.assets?.cues.get(id),frames=cue&&this.assets?.portraits[cue.role];if(!cue||!frames||elapsed>=cue.encoded_seconds.radio)return false;
   this.stop(kind==='sortie');this.current={cue,kind,start:now-elapsed,end:now-elapsed+cue.encoded_seconds.radio};
   this.root.dataset.kind=kind;this.root.dataset.role=cue.role;this.root.dataset.brief=String(id==='op.arrival');this.face.hidden=kind==='sortie'&&id==='op.arrival'&&this.root.dataset.cut!=='c03';
-  this.face.style.setProperty('--lc-scene-plate','url("'+base+(cue.role==='operator'?'hub/bridge-foreground-p10.webp':'op/cockpit-frame.webp')+'")');this.root.style.removeProperty('left');this.root.style.removeProperty('top');this.root.style.removeProperty('width');this.root.style.removeProperty('max-height');this.root.dataset.urgent=String(kind==='battle'&&cue.priority>=3&&(!poolEnabled()||cue.eventId!=='pilot.takedown'));this.text.textContent=cue.text;
+  // CSS consumes this variable from a bundled stylesheet under assets/.
+  // Resolve public art against the game document before passing it to CSS.
+  const plate=new URL(base+(cue.role==='operator'?'hub/bridge-foreground-p10.webp':'op/cockpit-frame.webp'),document.baseURI);
+  this.face.style.setProperty('--lc-scene-plate','url("'+plate.href+'")');
+  this.root.style.removeProperty('left');this.root.style.removeProperty('top');this.root.style.removeProperty('width');this.root.style.removeProperty('max-height');this.root.dataset.urgent=String(kind==='battle'&&cue.priority>=3&&(!poolEnabled()||cue.eventId!=='pilot.takedown'));this.text.textContent=cue.text;
   const parent=kind==='sortie'?this.sortie:kind==='result'?this.result:this.game;
   if(this.root.parentElement!==parent){if(kind==='result')parent.querySelector('.resultHeader')!.after(this.root);else parent.append(this.root);}
   this.root.hidden=false;this.game.dataset.commsCue=cue.eventId??id;this.game.dataset.commsVariant=id;this.game.dataset.commsCueStart=this.current.start.toFixed(3);this.game.dataset.commsCueEnd=this.current.end.toFixed(3);

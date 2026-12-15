@@ -1,3 +1,7 @@
+## v0.5.282 — Production battlefield
+- Promote the approved [battlefield](https://mastercook777.github.io/skyfront/river-review.html) and [both field armies](https://mastercook777.github.io/skyfront/battle-review.html#units) as the production baseline. [Play from the title](https://mastercook777.github.io/skyfront/) or [go straight to deployment](https://mastercook777.github.io/skyfront/game.html?prepare=1).
+- Resolve the two live comms backdrops against the game document so the production stylesheet loads the correct artwork. Preserve the formal opening, current loadout and gameplay rules.
+
 ## v0.5.280 — OP V2 T · experimental
 - Hold the painted Vanguard eye and sword hand together over the battlefield before contact. Keep the paired panels for the later salvo.
 - Render the Title cast from cleaned transparent PNGs. Animate seven painted locks and separate eyelids without deforming either portrait. Keep the formal opening, previous labs, placement and soundtrack unchanged.
