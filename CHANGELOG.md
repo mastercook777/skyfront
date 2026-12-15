@@ -1,3 +1,7 @@
+## v0.5.284 — BASTION field balance and touch visibility
+- [Full match playtest](https://mastercook777.github.io/skyfront/game-astra.html?model=bastion&battle=1&camera=battle): reduce Full Salvo ground and rocket damage, cap the hero burst and soften ordinary Gatling hero damage. Keep 12s reload and accepted firing presentation.
+- Hide central Full Salvo telemetry on touch layouts; retain range sector, button states and cooldown. Add damage and mobile visibility regressions.
+
 ## v0.5.283 — OP V2 U · Title hair review
 - [Watch the standalone Title](https://mastercook777.github.io/skyfront/op-v2u.html?preview=title) with moving bangs on both pilots, painted brow shadows and layered wind in the operator's long hair.
 - Keep T's staging and timing, earlier labs and the formal opening accessible.

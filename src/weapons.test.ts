@@ -6,7 +6,8 @@ import {Equipment} from './equipment';
 import {Combat} from './combat';
 import {Match,HQ_HP} from './match';
 import {HQ_X} from './map';
-import {GATLING_PAIR_DAMAGE_SCALE} from './bastion/gatling';
+import {GATLING_PAIR_DAMAGE_SCALE,GATLING_HERO_DAMAGE_SCALE} from './bastion/gatling';
+import {FULL_SALVO_MISSILE_DAMAGE} from './bastion/full-salvo';
 import * as T from 'three';
 describe('weapon-owned presentation',()=>{
  it('fires actual paired VF-02 rounds without inheriting Vanguard cooldown or multiplying DPS',()=>{
@@ -43,12 +44,12 @@ it('applies equal area damage independent of visual sweep; missiles share air an
  c.bastionAreaDamage(p,0,1,10);expect(a.hp).toBeCloseTo(b.hp);expect(a.hp).toBeLessThan(1000);expect(air.hp).toBe(1000);expect(outside.hp).toBe(1000);
  b.root.position.z=-10;c.bastionAreaDamage(p,0,1,10);expect(a.hp).toBeLessThan(b.hp);
  b.root.position.z=10;c.beginBastionSalvo();
- const shots:{target:Parameters<typeof c.fx.microSalvo>[4];air:boolean}[]=[];
- c.fx.microSalvo=(_o,_h,_s,_l,target,_d,airOnly=false)=>{shots.push({target,air:airOnly})};
+ const shots:{target:Parameters<typeof c.fx.microSalvo>[4];air:boolean;damage:number}[]=[];
+ c.fx.microSalvo=(_o,_h,_s,_l,target,damage,airOnly=false)=>{shots.push({target,air:airOnly,damage})};
  for(let i=0;i<12;i++)c.bastionWave(p,0,i,[new T.Vector3(),new T.Vector3()]);
- expect(shots).toHaveLength(24);expect(shots.filter(s=>s.air)).toHaveLength(8);
+ expect(shots).toHaveLength(24);expect(shots.filter(s=>s.air)).toHaveLength(8);expect(shots.every(s=>s.damage===3)).toBe(true);
  air.root.position.set(2,7,9);expect(shots.find(s=>s.air)!.target.position().y).toBeCloseTo(7.3);
- const hp=air.hp;shots.find(s=>s.air)!.target.hit(4);expect(air.hp).toBe(hp-4);
+ const hp=air.hp;shots.find(s=>s.air)!.target.hit(FULL_SALVO_MISSILE_DAMAGE);expect(air.hp).toBe(hp-FULL_SALVO_MISSILE_DAMAGE);
  expect(shots.filter(s=>!s.air&&s.target.position().x<0)).toHaveLength(8);
 });
 
@@ -65,4 +66,31 @@ it('VF-02 attacks the HQ with real dual Gatlings and never fires the Vanguard ri
  const before=m.orange;c.bastionOverride=true;
  for(let i=0;i<100;i++){c.update(.01,HQ_X-6,0,true,9,12,[],false,m,undefined,false,true);expect(c.heroShots).toHaveLength(0);}
  expect(m.orange).toBe(before);
+});
+
+it('VF-02 full cast suppresses armor but cannot one-shot an isolated full-health rival',()=>{
+ const c=new Combat(new T.Scene()),p={x:0,z:0};
+ const root=new T.Group();root.position.set(0,0,10);
+ const armor={root,hp:1000,shield:0,fall:0,card:deck[1]} as typeof c.enemies[number];
+ c.enemies=[armor];c.damageEnemy=(e,d)=>{e.hp-=d};
+ c.bastionAreaDamage(p,0,24,10);
+ expect(1000-armor.hp).toBeCloseTo(89.6); // A 100 HP tank can survive the area fire alone.
+ const rival={root:new T.Group(),hp:100,ground:true,form:1,hero:{}} as unknown as NonNullable<Combat['rival']>;
+ rival.root.position.set(0,0,10);c.enemies=[];c.rival=rival;c.beginBastionSalvo();
+ c.bastionAreaDamage(p,0,24,10);
+ c.fx.microSalvo=(_o,_h,_s,_l,target,damage)=>{expect(damage).toBe(3);if(target.alive())target.hit(damage)};
+ for(let i=0;i<12;i++)c.bastionWave(p,0,i,[new T.Vector3(),new T.Vector3()]);
+ expect(100-rival.hp).toBeCloseTo(64.64);
+ expect(rival.hp).toBeGreaterThan(30);
+});
+
+it('VF-02 ordinary paired fire is less lethal against rival heroes without changing army DPS',()=>{
+ const c=new Combat(new T.Scene());c.heroGatling=true;c.rangedOnly=true;
+ const target={root:new T.Group(),hp:1000,ground:true,form:1,hero:{}} as unknown as NonNullable<Combat['rival']>;
+ target.root.position.set(0,0,3);c.nearest=()=>target;c.damageEnemy=(e,d)=>{e.hp-=d};
+ let shots=0;
+ for(let i=0;i<100;i++){c.update(.01,0,0,true,10,14,[],false,undefined,undefined,false,true);shots+=c.heroShots.length;}
+ expect(shots).toBe(22);
+ expect(1000-target.hp).toBeCloseTo(shots/2*10*GATLING_PAIR_DAMAGE_SCALE*.75);
+ expect(GATLING_HERO_DAMAGE_SCALE).toBe(.75);
 });

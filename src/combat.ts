@@ -17,8 +17,8 @@ import {disposeUnit,unitMuzzle,updateUnitVisual,aimUnit,heavyAAMuzzle} from './u
 import {createUnitHealth} from './unit-health';
 import {Melee} from './melee';
 import {Equipment} from './equipment';
-import {GatlingCycle,GATLING_PAIR_DAMAGE_SCALE} from './bastion/gatling';
-import {FULL_SALVO_RANGE,FULL_SALVO_HALF_ANGLE,FULL_SALVO_MISSILE_DAMAGE,FULL_SALVO_DAMAGE_TICK,FULL_SALVO_PAIR_INTERVAL,SalvoAllocation,salvoPoint,inSalvoSector} from './bastion/full-salvo';
+import {GatlingCycle,GATLING_PAIR_DAMAGE_SCALE,GATLING_HERO_DAMAGE_SCALE} from './bastion/gatling';
+import {FULL_SALVO_RANGE,FULL_SALVO_HALF_ANGLE,FULL_SALVO_MISSILE_DAMAGE,FULL_SALVO_DAMAGE_TICK,FULL_SALVO_PAIR_INTERVAL,FULL_SALVO_GROUND_DAMAGE_SCALE,FULL_SALVO_HERO_DAMAGE_SCALE,SalvoAllocation,salvoPoint,inSalvoSector} from './bastion/full-salvo';
 import {deck,model,type Card} from './army';
 import type {Rival} from './rival';
 import type {Soldier} from './army';
@@ -132,10 +132,10 @@ export class Combat {
   return all.filter(e=>this.salvoAlive(e)&&(air||!this.salvoAir(e))&&inSalvoSector(p,heading,e.root.position));
  }
  bastionAreaDamage(p:{x:number;z:number},heading:number,ticks:number,damage:number){
-  // One full baseline DPS per eligible ground target, independent of tracer
-  // angles, visible projectile collisions or the number of other enemies.
-  const power=damage*GATLING_PAIR_DAMAGE_SCALE/FULL_SALVO_PAIR_INTERVAL*FULL_SALVO_DAMAGE_TICK;
-  for(let i=0;i<ticks;i++)for(const target of this.bastionSector(p,heading,false))this.playerHit(target,power,'rifle');
+  // Equal suppression per eligible ground target, independent of cosmetic
+  // tracer angles and target count, with a lower cap for opposing heroes.
+  const power=damage*GATLING_PAIR_DAMAGE_SCALE/FULL_SALVO_PAIR_INTERVAL*FULL_SALVO_DAMAGE_TICK*FULL_SALVO_GROUND_DAMAGE_SCALE;
+  for(let i=0;i<ticks;i++)for(const target of this.bastionSector(p,heading,false))this.playerHit(target,power*('hero' in target?FULL_SALVO_HERO_DAMAGE_SCALE:1),'rifle');
  }
  bastionSweep(p:{x:number;z:number},heading:number,angles:readonly number[]){
   for(const angle of angles){
@@ -158,7 +158,7 @@ export class Combat {
    this.fx.microSalvo(origin,heading,side,lane,{position:()=>{
     if(chosen&&this.salvoAlive(chosen)){last.copy(chosen.root.position);last.y+=this.salvoAir(chosen)?.3:1;}
     return last;
-   },alive:()=>!!chosen&&this.salvoAlive(chosen),hit:power=>{if(chosen&&this.salvoAlive(chosen))this.playerHit(chosen,power,'missile');}},FULL_SALVO_MISSILE_DAMAGE,!!chosen&&this.salvoAir(chosen));
+   },alive:()=>!!chosen&&this.salvoAlive(chosen),hit:power=>{if(chosen&&this.salvoAlive(chosen))this.playerHit(chosen,power*('hero' in chosen?FULL_SALVO_HERO_DAMAGE_SCALE:1),'missile');}},FULL_SALVO_MISSILE_DAMAGE,!!chosen&&this.salvoAir(chosen));
   }
  }
  update(dt:number,x:number,z:number,ground:boolean,damage:number,range:number,friends:Soldier[]=[],twin=false,match?:Match,territory?:Territory,pierce=false,training=false){
@@ -177,7 +177,7 @@ export class Combat {
     const p=target?target.root.position.clone().add(new T.Vector3(0,1,0)):new T.Vector3(HQ_X,2,0);this.heroAim=p;
     for(let i=0;i<pairs&&(target?target.hp>0:!!match&&match.orange>0);i++){
      this.heroShots.push({target:p,weapon:'bastionGatling',secondary:false},{target:p,weapon:'bastionGatling',secondary:true});
-     if(target)this.playerHit(target,damage*GATLING_PAIR_DAMAGE_SCALE,'rifle');else match?.damage('orange',damage*GATLING_PAIR_DAMAGE_SCALE*.65,'hero');
+     if(target)this.playerHit(target,damage*GATLING_PAIR_DAMAGE_SCALE*('hero' in target?GATLING_HERO_DAMAGE_SCALE:1),'rifle');else match?.damage('orange',damage*GATLING_PAIR_DAMAGE_SCALE*.65,'hero');
     }
    }else this.heroAim=null;
   }else if(target&&this.cd===0&&!meleeBusy&&this.equipment.ready('rifle')&&!close){this.cd=.24;const p=target.root.position.clone().add(new T.Vector3(0,1,0));const angle=Math.atan2(p.x-x,p.z-z),dx=Math.cos(angle)*.95,dz=-Math.sin(angle)*.95,penetrate=pierce&&'card' in target&&isFrontArmor(target.card.id),power=damage*(penetrate?1.3:1);this.heroAim=p;this.heroShots.push({target:p,weapon:selectWeapon(this.equipment.rangedWeapon,penetrate),secondary:false});this.playerHit(target,power,'rifle');if(twin){this.heroShots.push({target:p,weapon:selectWeapon(this.equipment.rangedWeapon,penetrate),secondary:true});this.playerHit(target,power*.6,'rifle');}}

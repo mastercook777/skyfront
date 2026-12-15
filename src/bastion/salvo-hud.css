@@ -23,3 +23,7 @@
 
 #game[data-session=match] #salvoTactical{top:max(14%,58px)}
 #heroHud .bastionIdentity{display:grid;place-content:center;background:#29352b;color:#f3ce75;font:800 11px/1 monospace;letter-spacing:.03em}
+
+/* The large telemetry panel is useful for desktop Lab review, not on narrow touch battlefields. */
+#game[data-layout=touch] #salvoTactical{display:none}
+@media(pointer:coarse){#game #salvoTactical{display:none}}

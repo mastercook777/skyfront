@@ -18,9 +18,10 @@ test('BASTION isolated field test starts a real match and fires Full Salvo from 
  await page.mouse.move(b!.x+b!.width/2,b!.y+b!.height/2);
  await page.mouse.down();
  await expect(page.locator('#salvoTactical')).toHaveAttribute('data-phase','aim',{timeout:10000});
- if(info.project.name==='mobile')await page.mouse.move(b!.x+b!.width/2-20,b!.y+b!.height/2-12);
+ if(info.project.name==='mobile'){await expect(page.locator('#salvoTactical')).toBeHidden();await expect(special).toHaveAttribute('data-state','active');await page.mouse.move(b!.x+b!.width/2-20,b!.y+b!.height/2-12);}else await expect(page.locator('#salvoTactical')).toBeVisible();
  await page.mouse.up();
  await expect(page.locator('#salvoTactical')).toHaveAttribute('data-phase','fire',{timeout:10000});
+ if(info.project.name==='mobile')await expect(page.locator('#salvoTactical')).toBeHidden();
  await expect(special).toHaveAttribute('data-state','cooling',{timeout:30000});
  await expect(page.locator('#missileBadge')).toContainText('s');
  await page.screenshot({path:'test-results/bastion-field-'+info.project.name+'.png'});

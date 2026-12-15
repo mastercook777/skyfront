@@ -1,4 +1,4 @@
-# Current handoff — v0.5.283
+# Current handoff — v0.5.284
 
 Updated 2026-12-15. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -7,6 +7,10 @@ Updated 2026-12-15. [Production](https://mastercook777.github.io/skyfront/) · [
 Producer approved the v0.5.279 battlefield with both v0.5.277 armies. Normal matches already use this art. Keep the two HQs, functional A/B/C exits, repair workshops, district roofs, asymmetric riverbanks and six fixed crossings. Retain the original simulation, dispatch rules and cinematic models. See [warfield](modules/warfield.md), [army](modules/army.md) and the [acceptance record](history/2026-12-15.md).
 
 v0.5.282 resolves the two live comms backgrounds against the document URL so bundled CSS loads the existing public artwork. Local production build and 646 tests passed. Chrome simulated touch at 844 × 390 reached a match and its overview from the production shell and the direct entry. Physical handset performance remains unmeasured.
+
+## VF-02 BASTION · field playtest balance
+
+Producer reports the v0.5.282 Full Salvo kills groups too quickly and Vanguard loses HP too rapidly; mobile fire-control panel obstructs sight. v0.5.284 reduces sector damage to 35% of prior, micro-rocket damage 4→3, Full Salvo hero damage multiplier 0.4 and ordinary Gatling versus hero multiplier 0.75. Keep 12s reload, paired fire versus army/HQ, 24 missiles, 2.4s duration and accepted visuals. Hide the large panel on touch/coarse-pointer layouts, retain action state and sector. Playtest pending. [Opt-in battle](https://mastercook777.github.io/skyfront/game-astra.html?model=bastion&battle=1&camera=battle).
 
 ## Independent checks and follow-up
 

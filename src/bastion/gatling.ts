@@ -1,7 +1,8 @@
 // VF-02 ground weapon only. Paired rounds, not a rifle's low-frequency hit.
-// Retain the old paired baseline DPS until the chassis balance pass.
+// Retain the paired baseline DPS versus field units and HQ; limit direct hero-duel burst.
 export const GATLING_INTERVAL=.08,GATLING_SPINUP=.16,GATLING_COAST=.24
 export const GATLING_PAIR_DAMAGE_SCALE=1.6*GATLING_INTERVAL/.24
+export const GATLING_HERO_DAMAGE_SCALE=.75
 export class GatlingCycle{
  raise=0;spin=0;recoil=0
  private clock=0

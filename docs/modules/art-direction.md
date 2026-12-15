@@ -71,3 +71,5 @@ VF-02 v0.5.270: separate small flattened Gatling impact gouges from larger softl
 VF-02 v0.5.274: deepen rocket-only crater pigment and core opacity for legibility at battle zoom, preserving terrain tints, broken rim, footprint, Gatling decals and gameplay. Test core contrast; producer visual acceptance pending.
 
 Producer accepts VF-02 Full Salvo and v0.5.274 crater visuals. v0.5.276 opens isolated full combat with normal army, AI and match systems. Preserve accepted gait, rig and effects. Temporary 12s specialist reload and shared compatible upgrades; track frame and cast counts. No formal Hub/sortie integration or final balance before field acceptance.
+
+VF-02 v0.5.284: producer reports excessive unit-clearing, hero burst and mobile FIRE CONTROL occlusion. Reduce area damage to 35%, rockets 4→3, Full Salvo hero multiplier .4, ordinary paired fire versus hero .75; preserve 12s reload, visual count, timing, sector, army/HQ ordinary gun damage and movement. Hide central telemetry on touch, keep button and sector. Playtest required.

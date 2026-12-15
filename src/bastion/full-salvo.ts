@@ -6,7 +6,10 @@ import type {Vec} from '../sim'
 export const BASTION_TEST_RELOAD=12
 export const FULL_SALVO_SECONDS=2.4,FULL_SALVO_RANGE=26,FULL_SALVO_HALF_ANGLE=Math.PI*50/180
 export const FULL_SALVO_PAIR_INTERVAL=.05,FULL_SALVO_WAVE_INTERVAL=.145,FULL_SALVO_WAVES=12
-export const FULL_SALVO_MISSILE_DAMAGE=4,FULL_SALVO_SPLASH=2.7,FULL_SALVO_DAMAGE_TICK=.1
+export const FULL_SALVO_MISSILE_DAMAGE=3,FULL_SALVO_SPLASH=2.7,FULL_SALVO_DAMAGE_TICK=.1
+// Large-area suppression must not multiply full single-target DPS over every unit.
+// Hero-only resistance keeps an isolated opposing frame from being deleted by 24 converging rockets.
+export const FULL_SALVO_GROUND_DAMAGE_SCALE=.35,FULL_SALVO_HERO_DAMAGE_SCALE=.4
 export function salvoPoint(p:Vec,heading:number,offset:number,range=FULL_SALVO_RANGE):Vec{
  return {x:p.x+Math.sin(heading+offset)*range,z:p.z+Math.cos(heading+offset)*range}
 }
