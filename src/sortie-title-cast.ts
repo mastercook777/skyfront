@@ -21,6 +21,7 @@ type Manifest={version:string;size:number;locks:Patch[];blink:Patch};
 export function validTitlePatch(p:Patch,frames:number){
  return [p.x,p.y,p.w,p.h,p.frames].every(Number.isInteger)&&p.x>=0&&p.y>=0&&p.w>0&&p.h>0&&p.x+p.w<=600&&p.y+p.h<=600&&p.frames===frames&&p.peak>=12&&/^[a-z0-9.-]+\.webp$/.test(p.file);
 }
+export function useStaticCast(params:URLSearchParams,mounted=false){return !mounted&&params.get('mode')!=='game'&&params.get('cast')==='new';}
 export class TitleCast{
  private readonly open=new Image();
  private layers:{meta:Patch;image:HTMLImageElement}[]=[];
@@ -28,11 +29,12 @@ export class TitleCast{
  private readonly ctx:CanvasRenderingContext2D;
  private previous='';private disposed=false;private pendingImages:HTMLImageElement[]=[];
  private readonly name:string;
- constructor(private readonly canvas:HTMLCanvasElement,private readonly index:number,private readonly base:string){
+ constructor(private readonly canvas:HTMLCanvasElement,private readonly index:number,private readonly base:string,private readonly staticReview=false){
   this.ctx=canvas.getContext('2d')!;this.name=index===0?'pilot':'operator';
-  this.open.src=base+'op/title/'+this.name+'-p3.10-open.webp';
+  this.open.src=base+(staticReview?'op/cast-v2/'+this.name+'.webp':'op/title/'+this.name+'-p3.10-open.webp');
  }
  async prepare(){
+  if(this.staticReview){await decodeAssetImage(this.open);if(!this.disposed){this.canvas.dataset.art='cast-v2-static';this.canvas.dataset.blink='open';}return;}
   const url=this.base+'op/title/',blob=await fetchAssetBlob(url+this.name+'-motion-p3.10.json');
   const m:Manifest=JSON.parse(await blob.text());
   if(m.version!=='p3.10'||m.size!==600||m.locks.length!==titleLockCounts[this.index]||!m.locks.every(p=>validTitlePatch(p,7))||(!validTitlePatch(m.blink,1)||m.blink.w>200||m.blink.h>100)||m.locks.some((a,i)=>m.locks.slice(0,i).some(b=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h)))throw Error('Invalid title motion manifest');
@@ -48,6 +50,7 @@ export class TitleCast{
   c.clearRect(x,y,pw,ph);c.drawImage(image,cel*m.w,0,m.w,m.h,x,y,pw,ph);
  }
  draw(t:number,reduced=false){
+  if(this.staticReview){if(this.previous==='static')return;this.previous='static';const c=this.ctx,w=this.canvas.width,h=this.canvas.height,z=Math.min(w/this.open.naturalWidth,h/this.open.naturalHeight),iw=this.open.naturalWidth*z,ih=this.open.naturalHeight*z;c.clearRect(0,0,w,h);c.drawImage(this.open,(w-iw)/2,h-ih,iw,ih);return;}
   const q=titleCastPose(t,this.index),blink=q.blink&&!reduced,poses=reduced?q.locks.map(()=>3):q.locks,key=poses.join(':')+':'+blink;
   if(key===this.previous)return;this.previous=key;
   const c=this.ctx,w=this.canvas.width,h=this.canvas.height;c.clearRect(0,0,w,h);c.drawImage(this.open,0,0,w,h);

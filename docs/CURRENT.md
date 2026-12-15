@@ -1,5 +1,8 @@
-# Current handoff — v0.5.255
+# Current handoff — v0.5.256
 Updated 2026-12-15. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## Static character review
+Producer requests OP lab first, no new portrait animation. Opt-in /sortie.html?cast=new and /battle-sortie.html?cast=new; production unchanged. New alpha masters in art/op/portraits, derived WebP in public/op/cast-v2; static aspect-preserving Title layers and new helmet/operator cut-in. Producer visual review pending.
 
 ## Developer workspace
 Producer requests one utility UI for all labs, without deleting saved content. New `workspace.html` groups 19 entry points, offers search/favorites/recent and opens independent tabs by default. Original URLs, experiment data, storage keys and production scenes retained. Prebuild route/syntax checks; online and producer visual acceptance pending.

@@ -1,3 +1,6 @@
+## v0.5.256 — Static character review
+- Opt-in new pilot, helmet and Operator portraits at sortie.html?cast=new (and battle-sortie.html?cast=new); PNG masters, build-time alpha WebP, no legacy motion atlases on new Title. Production visuals, audio and timing unchanged. Producer review pending.
+
 ## v0.5.255 — Developer workspace
 - Group 19 existing development/review entry points into a responsive searchable workspace with favorites and recent tools. Independent tabs by default; retain original URLs, assets, controls and storage keys. Prebuild route checks and online verification.
 

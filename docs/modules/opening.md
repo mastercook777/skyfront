@@ -1,6 +1,9 @@
 # Opening & Title — Sortie production brief
 Producer approved isolated formal OP/title on 2026-12-11. This does not pass the core combat gate. Producer accepted the opening and title on 2026-12-12 and authorized P4.1 main integration. Root is production launch, /sortie.html?mode=game is the clean player, /game.html is the existing playable battle entry, /sortie.html is formal review, /op.html legacy Lab.
 
+## New cast review (2026-12-15)
+Producer requests a static first pass in the OP lab. Use /sortie.html?cast=new (append &preview=title for direct Title) and /battle-sortie.html?cast=new for the Hub insert. Existing timing, soundtrack and launch/formation assets unchanged. New pilot, helmet and Operator PNG masters are normalized into alpha WebP at build; no legacy blink/hair patches applied. Production and mounted runtime retain the approved previous cast until acceptance. No mouth/eye animation.
+
 ## Director intent (approved)
 Sortie ritual → soft painted-to-live formation → hero breaks formation and dives alone → combined-arms battlefield → ground-form engagement → airborne reverse transformation and climb → all-out missile salvo → rapid forward surge → wingmen return → continuous dynamic title. Producer accepts P2.12 overall rhythm on 2026-12-11; action continuity revision approved, latter shots not art-locked. Player feels like pilot/commander, not spectator of a model reel. No new lore lock. Male pilot, female operator. Music first: establish arrangement sections, vocal phrases/rests, measured beats and emotional accents BEFORE assigning shots; listen to the actual cut, then refine timings. Do not equate structural boundaries, lyric alignment, downbeats and audible accents. Producer approval locks shots; runtime coverage does not.
 

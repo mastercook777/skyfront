@@ -140,3 +140,6 @@ describe('R12 diagonal launch composition',()=>{
 
 import {sortieVoiceSchedule} from './comms-sortie-timing';
 describe('hardware scheduled sortie dialogue',()=>{it('schedules the whole brief ahead of a delayed render at the approved clock time',()=>{expect(sortieVoiceSchedule(8.228,3.024,0,100)).toEqual({at:108.228,offset:0});expect(sortieVoiceSchedule(8.228,3.024,7,107)).toEqual({at:108.228,offset:0});});it('attaches late without restarting the line or carrying it past its window',()=>{const late=sortieVoiceSchedule(8.228,3.024,9,109)!;expect(late.at).toBe(109);expect(late.offset).toBeCloseTo(.772);expect(sortieVoiceSchedule(8.228,3.024,12,112)).toBeNull();});});
+
+import {useStaticCast} from './sortie-title-cast';
+describe('static cast review isolation',()=>{it('requires explicit lab opt-in and never overrides production or mounted runtime',()=>{expect(useStaticCast(new URLSearchParams('cast=new'))).toBe(true);expect(useStaticCast(new URLSearchParams('cast=new&mode=game'))).toBe(false);expect(useStaticCast(new URLSearchParams('cast=new'),true)).toBe(false);expect(useStaticCast(new URLSearchParams())).toBe(false);});});

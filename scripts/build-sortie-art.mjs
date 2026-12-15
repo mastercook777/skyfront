@@ -121,3 +121,11 @@ console.log('Sortie: generated isolated Title candidate assets');
  }
  await sharp(original.data,{raw:{width:ow,height:oh,channels:3}}).webp({lossless:true}).toFile(out+'/operator-rose-p3.4.webp');
  console.log('Sortie P3.10: complete local art, measured patch bounds, protected blink and full-frame audit; locked cut-in');
+
+// Isolated new cast review; preserve transparent master PNGs.
+const castV2Out='public/op/cast-v2';await mkdir(castV2Out,{recursive:true});
+for(const name of ['pilot','pilot-helmet','operator']){
+ const input='art/op/portraits/'+name+'-v2.png';
+ const meta=await sharp(input).metadata();if(!meta.hasAlpha)throw Error('Missing cast v2 alpha: '+name);
+ await sharp(input).trim({background:'#00000000',threshold:4}).resize({width:960,height:960,fit:'inside',withoutEnlargement:true}).webp({quality:93,alphaQuality:100}).toFile(castV2Out+'/'+name+'.webp');
+}

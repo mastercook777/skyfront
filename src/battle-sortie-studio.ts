@@ -15,9 +15,10 @@ const warningBuffers=new Map<WarningVariant,AudioBuffer>();let warningReady=fals
 const status=$('status'),audioState=$('audio-state'),clock=$('clock'),label=$('cue-label'),shotname=$('shotname');
 const compact=matchMedia('(pointer: coarse)').matches;
 const base=import.meta.env.BASE_URL;
+const staticCast=new URLSearchParams(location.search).get('cast')==='new';stage.dataset.castReview=staticCast?'new-static':'legacy';
 function image(path:string){const img=new Image();img.src=base+path;return img;}
 const guide=image('op/sortie/guide-painted.webp'),cockpit=image('op/cockpit-frame.webp'),grip=image('op/sortie/throttle-grip.webp'),consoleArt=image('op/sortie/throttle-console.webp'),plane=image('op/sortie/plane-layer.webp'),sky=image('op/sortie/sky-hd.webp'),tunnel=image('op/sortie/tunnel-painted.webp');
-const hubBay=image('hub/service-bay-p5.webp'),hubRoom=image('hub/bridge-foreground-p10.webp'),hubOperator=image('op/title/operator-p3.10-open.webp');
+const hubBay=image('hub/service-bay-p5.webp'),hubRoom=image('hub/bridge-foreground-p10.webp'),hubOperator=image(staticCast?'op/cast-v2/operator.webp':'op/title/operator-p3.10-open.webp');
 const blendCanvas=$<HTMLCanvasElement>('launch-veil'),blendCtx=blendCanvas.getContext('2d')!;
 const releaseReady=image('op/sortie/release-ready.webp'),releasePressed=image('op/sortie/release-pressed.webp');
 const AUDIO_KEY='battle-sortie-r2-take1',OFFICIAL_KEY='battle-sortie-official-5d2c337c268ff4d846d340e72d04025b0932c9fb',OFFICIAL_BYTES=4034603,OFFICIAL_URL=base+'op/audio/break-through-r2-take1.mp3',audio=new BattlePreviewAudio();

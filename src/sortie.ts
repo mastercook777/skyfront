@@ -1,7 +1,7 @@
 import {bounded,fetchOpeningAudio,decodeAssetImage,prewarmHub} from './asset-network';
 // Title CSS is embedded in the release HTML by Vite.
 import {landscapeSurface,logicalDelta} from './immersive';
-import {TitleCast} from './sortie-title-cast';
+import {TitleCast,useStaticCast} from './sortie-title-cast';
 import {SortieAnimatic} from './sortie-animatic';
 import {releasePaintPose} from './sortie-salvo-cutin';
 import {SORTIE_END,sortieShot,ease,clamp,lampLevel,sortieAudioOffset,launchProgressAt,VOCAL_ENTRY,isAnimaticShot,titleReveal,titleMenuOnsets,TITLE_MENU_CUES,LAUNCH_END,openingSkipTarget} from './sortie-timeline';
@@ -14,6 +14,7 @@ import {readTrack,writeTrack} from './op-local-audio';
 import {SceneScope} from './scene-scope';
 export function mountOpening(scope:SceneScope,route=new URL(location.href)){
 const openingRoot=document.getElementById('app')!;
+const staticCast=useStaticCast(route.searchParams,!!scope.runtime);
 const $=<E extends HTMLElement>(id:string)=>(id==='app'?openingRoot:openingRoot.querySelector('#'+id)) as E;
 const stage=$('stage'),scene=$('scene'),portrait=$('portrait'),flash=$('flash'),launch=$<HTMLCanvasElement>('launch'),pilot=$<HTMLImageElement>('pilot'),operator=$<HTMLImageElement>('operator');
 const play=$<HTMLButtonElement>('play'),replay=$<HTMLButtonElement>('replay'),seek=$<HTMLInputElement>('seek'),file=$<HTMLInputElement>('file'),clear=$<HTMLButtonElement>('clear'),defaultMusic=$<HTMLButtonElement>('default-music'),status=$('status');
@@ -31,11 +32,11 @@ const operatorPanel=document.createElement('div');operatorPanel.id='operator-pan
 const linkSignal=document.createElement('span');linkSignal.id='link-signal';linkSignal.innerHTML='<b></b><b></b><b></b><b></b><b></b>';portrait.querySelector('#comms')?.append(linkSignal);
 const guideArt=new Image(),pilotArt=new Image(),operatorArt=new Image(),gripArt=new Image(),consoleArt=new Image(),releaseReady=new Image(),releasePressed=new Image();
 guideArt.src=import.meta.env.BASE_URL+'op/sortie/guide-painted.webp';
-pilotArt.src=import.meta.env.BASE_URL+'op/sortie/pilot-helmet.webp';operatorArt.src=import.meta.env.BASE_URL+'op/sortie/operator-rose-p3.4.webp';
+pilotArt.src=import.meta.env.BASE_URL+(staticCast?'op/cast-v2/pilot-helmet.webp':'op/sortie/pilot-helmet.webp');operatorArt.src=import.meta.env.BASE_URL+(staticCast?'op/cast-v2/operator.webp':'op/sortie/operator-rose-p3.4.webp');
 gripArt.src=import.meta.env.BASE_URL+'op/sortie/throttle-grip.webp';consoleArt.src=import.meta.env.BASE_URL+'op/sortie/throttle-console.webp';
 releaseReady.src=import.meta.env.BASE_URL+'op/sortie/release-ready.webp';releasePressed.src=import.meta.env.BASE_URL+'op/sortie/release-pressed.webp';
 const titlePilot=$<HTMLCanvasElement>('title-pilot'),titleOperator=$<HTMLCanvasElement>('title-operator');
-const cast=[new TitleCast(titlePilot,0,import.meta.env.BASE_URL),new TitleCast(titleOperator,1,import.meta.env.BASE_URL)],reduceCast=matchMedia('(prefers-reduced-motion: reduce)');
+const cast=[new TitleCast(titlePilot,0,import.meta.env.BASE_URL,staticCast),new TitleCast(titleOperator,1,import.meta.env.BASE_URL,staticCast)],reduceCast=matchMedia('(prefers-reduced-motion: reduce)');
 const titleLogoArt=$<HTMLImageElement>('title-logo-art');
 const logoReviewButtons=[$<HTMLButtonElement>('logo-a'),$<HTMLButtonElement>('logo-c')],logoJump=$<HTMLButtonElement>('logo-jump');
 const logoReviewImages=['skyfront-logo-a-r6.svg','skyfront-logo-c-r2.svg'].map(file=>{const image=new Image();image.src=import.meta.env.BASE_URL+'op/title/'+file;return image;});
@@ -81,6 +82,7 @@ const OFFICIAL_BYTES=2437295;
 const BUNDLED_TAKE1=import.meta.env.BASE_URL+'op/audio/beyond-the-skyfront-take1.mp3';
 let titleCues=[...TITLE_MENU_CUES],titleIdleBase=SORTIE_END,titleIdle=0,last='',local=0,anchor=0,playing=false,starting=false,loaded=false,loading=false,ready=false,restoring=true,epoch=0,ticket=0;
 const setHidden=(el:HTMLElement,hidden:boolean)=>{if(el.hidden!==hidden)el.hidden=hidden;};
+stage.dataset.castReview=staticCast?'new-static':'legacy';
 const diag=stage.dataset,reviewPerf=logoReviewQuery.get('perf')==='1';
 let frames=0,launchTailDraws=0,launchTailCached=false,renderMs=0,raf=0;
 function metric(key:string,value:string){if(diag[key]!==value)diag[key]=value;}
@@ -94,7 +96,7 @@ function view(time:number,visualTime=time){const {shot,progress,elapsed}=sortieS
  if(id!=='launch')styleValue(flash,'opacity','0');
  if(id==='fortress'||id==='gate'){const bow=renderBow(ctx,fortressLayer,gateLayer,id,p,skyLayer);metric('bowQuality','painted');metric('airLayers',id==='fortress'?'3':'0');metric('airDrift',id==='fortress'?highAirMotion(p).nearX.toFixed(2):'0');metric('bowWidth',String(fortressLayer.naturalWidth));metric('gateOpen',bow.open.toFixed(3));metric('bowZoom',bow.zoom.toFixed(3));metric('bowPressure',bow.pressure.toFixed(3));metric('bowThrust',bow.thrust.toFixed(3));metric('cabinLight',bow.cabinLight.toFixed(3));metric('guideState','standby');}
  if(id==='tunnel'){const pose=renderGuide(ctx,guideArt,p);metric('guideState','red');metric('guideQuality','painted');metric('lamps',String(pose.levels.filter(x=>x>.8).length));metric('guideZoom',pose.zoom.toFixed(3));}
- if(id==='pilot'){const pose=renderPilot(ctx,pilotArt,operatorArt,p,elapsed);metric('guideState','red');metric('pilotLink',pose.link.toFixed(3));metric('pilotQuality','integrated');metric('pilotVisor','painted-clipped');metric('operatorCostume','rose-p3.4');}
+ if(id==='pilot'){const pose=renderPilot(ctx,pilotArt,operatorArt,p,elapsed,staticCast?cockpitLayer:undefined);metric('guideState','red');metric('pilotLink',pose.link.toFixed(3));metric('pilotQuality','integrated');metric('pilotVisor',staticCast?'static':'painted-clipped');metric('operatorCostume',staticCast?'cast-v2-static':'rose-p3.4');}
  if(id==='throttle'){const pose=renderThrottle(ctx,guideArt,cockpitLayer,consoleArt,gripArt,p);metric('throttle',pose.travel.toFixed(3));metric('clearance',pose.green?'green':'red');metric('guideState',pose.green?'green':'red');metric('throttleQuality','illustrated-layers');metric('consoleGrade','perspective-instrument');metric('throttleAngle',pose.angle.toFixed(5));}
  if(id==='launch'){metric('guideState','green');const pose=renderLayeredLaunch(ctx,planeLayer,skyLayer,tunnelLayer,p,elapsed,compactLaunch);metric('launchProgress',p.toFixed(5));metric('vocalEntry',String(VOCAL_ENTRY));metric('launchMode','layers');metric('launchProfile',compactLaunch?'compact':'full');metric('launchQuality','painted');metric('skyWidth',String(skyLayer.naturalWidth));metric('attitude',pose.attitude.toFixed(5));metric('contactSmoke',pose.contactSmoke.toFixed(3));metric('planeX',pose.x.toFixed(3));metric('planeWidth',pose.width.toFixed(3));metric('thrust',pose.thrust.toFixed(3));metric('exit',pose.exit.toFixed(3));flash.style.opacity=String(.13*Math.max(0,1-Math.abs(p-.81)/.045));}
  let painted=0;
