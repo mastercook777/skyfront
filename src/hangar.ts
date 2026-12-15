@@ -52,6 +52,7 @@ function show(next:HubMode){
 $('mission').onclick=()=>show('operation');$('unit').onclick=()=>show(route.searchParams.get('view')==='operation'?'operation':'hangar');if(route.searchParams.get('loadout')==='1')configuration.open();$('training').onclick=()=>show('simulator');
 show(route.searchParams.get('view')==='simulator'?'simulator':'hangar');
 installHubMusic(app,$('hub-music') as HTMLButtonElement,scope);
+const hubPadHelp=document.createElement('div');hubPadHelp.id='hubPadHelp';hubPadHelp.className='pad-help';hubPadHelp.setAttribute('aria-hidden','true');hubPadHelp.innerHTML='<span>◀ ▶ / LS</span><span class="pad-help-item"><span class="pad-key" data-pad-key="A">A</span><span>SELECT</span></span><span class="pad-help-item"><span class="pad-key" data-pad-key="B">B</span><span>BACK</span></span>';app.append(hubPadHelp);
 const hubPad=new PadInput();let hubPadFocused=true;
 scope.events(window).addEventListener('blur',()=>{hubPadFocused=false;hubPad.reset();});
 scope.events(window).addEventListener('focus',()=>{hubPadFocused=true;hubPad.reset();});
@@ -64,6 +65,7 @@ function hubPadFrame(){
  if(p.active){app.dataset.gamepad='true';const k=padKeys;
   const shown=(id:string)=>{const node=app.querySelector<HTMLElement>('#'+id);return node&&!node.hidden?node:null;};
   const target=shown('hub-deck-choices')??shown('hub-deck')??shown('hub-course')??app;
+  hubPadHelp.querySelector<HTMLElement>('.pad-help-item:last-child')!.style.display=target===app?'none':'';
   if(p.pressed(k.load)){const cancel=target.querySelector<HTMLElement>('[data-close-choices],#hub-deck-cancel,#hub-course-cancel');if(target!==app)cancel?.click();}
   else{
    if(p.pressed(k.up)||p.pressed(k.left)||p.navStep<0)padFocus(target,-1);

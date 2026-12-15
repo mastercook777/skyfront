@@ -1,5 +1,8 @@
 ## v0.5.241 — promote approved run/backstep movement
 
+## v0.5.245
+- Controller HUD: producer-approved Super Famicom palette A red/B yellow/X blue/Y green on compact face-button glyphs only; neutral LB/START and warm RT. Consistent upgrade, army, pause and Hub prompts, hidden outside controller mode. Existing input bindings, C-Lite artwork and combat unchanged. Thor visual acceptance pending.
+
 ## v0.5.244
 - Thor playtest: reverse face-button mapping (A=0 B=1 X=2 Y=3), add left-stick menu navigation, explicit upgrade A/B instructions and initial card focus, scope withdrawal confirmation, replace rectangular focus outline with HUD selection accents. Other controllers may require a configurable profile. Physical retest and visual acceptance pending.
 

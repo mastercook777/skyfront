@@ -77,3 +77,5 @@ Controller V1: Nintendo-position browser gamepad V1: analog move, RT hold/releas
 Controller compatibility: accept raw/empty Android mappings with provisional standard-position fallback, ignore unused buttons when rearming, use explicit focus/blur lifecycle, expose detection status in settings and standalone gamepad-test.html with raw button/axis and keyboard diagnostics. Thor physical layout remains unverified.
 
 Thor playtest: reverse face-button mapping (A=0 B=1 X=2 Y=3), add left-stick menu navigation, explicit upgrade A/B instructions and initial card focus, scope withdrawal confirmation, replace rectangular focus outline with HUD selection accents. Other controllers may require a configurable profile. Physical retest and visual acceptance pending.
+
+Controller HUD: producer-approved Super Famicom palette A red/B yellow/X blue/Y green on compact face-button glyphs only; neutral LB/START and warm RT. Consistent upgrade, army, pause and Hub prompts, hidden outside controller mode. Existing input bindings, C-Lite artwork and combat unchanged. Thor visual acceptance pending.

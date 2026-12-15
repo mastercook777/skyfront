@@ -1,9 +1,36 @@
 /* Controller is an input mode, not a new mobile layout. Keep touch fallback and safe areas. */
 #game[data-gamepad=true] #stick{display:none!important}
-#game[data-gamepad=true] .actions button[data-key]:not([data-key=""])::after{content:attr(data-key);position:absolute;top:auto;left:auto;right:3px;bottom:2px;color:#fff2bf;font-size:10px;font-weight:800;text-shadow:0 1px 3px #000;pointer-events:none}
-#game[data-gamepad=true] #upgrade::after{content:'X';color:#fff2bf;font-size:10px}
-#game[data-gamepad=true] #lab::after{content:'START';font-size:8px;color:#fff2bf}
-#game[data-gamepad=true]:not(.practice) #cards::before{content:'Y · ARMY';position:absolute;top:-13px;left:0;font-size:9px;color:#fff2bf}
+#game[data-gamepad=true] .actions button[data-key]:not([data-key=""])::after{content:attr(data-key);position:absolute;inset:auto -2px -2px auto;display:grid;place-items:center;min-width:22px;height:17px;padding:0 3px;box-sizing:border-box;border:1px solid #b1c4d5;border-radius:4px;background:#344957;color:#f4f8fc;font:800 10px/1 system-ui,sans-serif;letter-spacing:0;text-shadow:none;box-shadow:0 1px 3px #000b;z-index:5;pointer-events:none}
+#game[data-gamepad=true] .actions button[data-key="A"]::after,#game[data-gamepad=true] .actions button[data-key="B"]::after{min-width:18px;width:18px;height:18px;padding:0;border-radius:50%;font-size:11px}
+#game[data-gamepad=true] .actions button[data-key="A"]::after{background:var(--pad-a);border-color:var(--pad-a-line);color:#fff}
+#game[data-gamepad=true] .actions button[data-key="B"]::after{background:var(--pad-b);border-color:var(--pad-b-line);color:#261d0b}
+#game[data-gamepad=true] .actions button[data-key="RT"]::after{background:#54422c;border-color:#cbb180;color:#fff1d0}
+#game[data-gamepad=true] .actions button[data-key=""]::after{content:none!important}
+#game[data-gamepad=true] .actions button:disabled::after{opacity:.62}
+#game[data-gamepad=true] #upgrade:not(:disabled){position:relative;padding-right:23px}
+#game[data-gamepad=true] #upgrade:not(:disabled)::after{content:'X';position:absolute;right:3px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:18px;height:18px;box-sizing:border-box;border:1px solid var(--pad-x-line);border-radius:50%;background:var(--pad-x);color:#fff;font:800 11px/1 system-ui,sans-serif;box-shadow:0 1px 3px #0009;pointer-events:none}
+#game[data-gamepad=true] #lab::after{content:'START';font:800 8px/1 system-ui,sans-serif;letter-spacing:0;border:1px solid #a7bac9;border-radius:3px;padding:2px 3px;background:#344957;color:#f4f8fc}
+/* Super Famicom / Nintendo face-button palette, restrained to input glyphs. */
+#game,#hangar{--pad-a:#c54b51;--pad-a-line:#f0a0a3;--pad-b:#e3ba52;--pad-b-line:#f9de98;--pad-x:#377dbb;--pad-x-line:#92c6ef;--pad-y:#388b65;--pad-y-line:#91d5af}
+.pad-help{display:none}
+[data-gamepad=true] .pad-help:not([hidden]){display:flex;align-items:center;gap:6px;flex-wrap:wrap;font:700 9px/1.2 system-ui,sans-serif;color:#dce7ef;letter-spacing:.015em}
+.pad-help-item{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.pad-key{display:inline-grid;place-items:center;flex:0 0 auto;min-width:16px;height:16px;box-sizing:border-box;padding:0 3px;border:1px solid #a7bac9;border-radius:3px;background:#344957;color:#f4f8fc;font:800 10px/1 system-ui,sans-serif;letter-spacing:0;box-shadow:0 1px 2px #0009}
+.pad-key:is([data-pad-key=A],[data-pad-key=B],[data-pad-key=X],[data-pad-key=Y]){width:16px;padding:0;border-radius:50%}
+.pad-key[data-pad-key=A]{background:var(--pad-a);border-color:var(--pad-a-line);color:#fff}
+.pad-key[data-pad-key=B]{background:var(--pad-b);border-color:var(--pad-b-line);color:#261d0b}
+.pad-key[data-pad-key=X]{background:var(--pad-x);border-color:var(--pad-x-line);color:#fff}
+.pad-key[data-pad-key=Y]{background:var(--pad-y);border-color:var(--pad-y-line);color:#fff}
+.pad-key[data-pad-key=RT]{background:#54422c;border-color:#cbb180;color:#fff1d0}
+#game[data-gamepad=true]:not(.practice) #padArmyHelp{display:flex;justify-content:flex-start;min-height:16px;gap:5px;padding:0 2px}
+#game #padArmyHelp .pad-army-open{display:none}
+#game.pad-army #padArmyHelp .pad-army-open{display:inline-flex}
+#game[data-gamepad=true] #panel .pad-menu-help{margin:6px 0 9px}
+#game[data-gamepad=true] .desktop-layout .hint .pad-help{justify-content:center}
+#game[data-gamepad=true] #desktopHint .pad-help{justify-content:center}
+#game[data-gamepad=true] #heroChoices #padChoiceHelp{justify-content:flex-end;flex-wrap:nowrap;gap:5px}
+#hangar[data-gamepad=true] #hubPadHelp{position:absolute;bottom:1%;right:var(--edge);z-index:12;justify-content:flex-end;pointer-events:none;background:#101c28b3;padding:2px 5px;border-radius:3px}
+
 
 /* Controller selection is an in-world HUD accent rather than a browser box.
    Keep real focus for accessibility; keyboard/touch mode restores normal focus styles. */
