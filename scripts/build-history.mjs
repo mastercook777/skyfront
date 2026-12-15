@@ -76,7 +76,10 @@ for(const s of snapshots){
   rmSync(saved,{recursive:true,force:true});
   const temp=mkdtempSync(join(tmpdir(),'skyfront-history-')),checkout=join(temp,'checkout');
   try{
-   run('git',['fetch','--no-tags','--depth=1','origin',s.sha]);
+   // Full-history Pages checkout already contains these commits. A depth=1
+   // fetch would mark the complete repository shallow and truncate stats.
+   try{execFileSync('git',['cat-file','-e',s.sha+'^{commit}'],{cwd:root,stdio:'ignore'});}
+   catch{run('git',['fetch','--no-tags','--depth=1','origin',s.sha]);}
    run('git',['worktree','add','--detach',checkout,s.sha]);
    const old=JSON.parse(readFileSync(join(checkout,'package.json'),'utf8'));
    assert.equal(old.version,s.version);
