@@ -1,4 +1,36 @@
 import {test,expect} from '@playwright/test';
+
+test('Thor controller selects real upgrade cards and confirms with A',async({page})=>{
+ await page.addInitScript(()=>{
+  const buttons=Array.from({length:17},()=>({pressed:false,value:0,touched:false})),axes=[0,0,0,0];
+  Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[{id:'Thor test',index:0,mapping:'',connected:true,buttons,axes}]});
+  Object.assign(window,{__padButtons:buttons,__padAxes:axes});
+ });
+ await page.goto('/game.html');
+ await expect(page.locator('#game')).toHaveAttribute('data-session','playground');
+ const press=async(n:number)=>{await page.evaluate(i=>{const b=(window as any).__padButtons[i];b.pressed=true;b.value=1;},n);await page.waitForTimeout(180);await page.evaluate(i=>{const b=(window as any).__padButtons[i];b.pressed=false;b.value=0;},n);await page.waitForTimeout(180);};
+ await page.locator('#lab').click();
+ const debug=page.locator('#heroDebug');
+ await debug.evaluate(n=>(n as HTMLElement).click());
+ await expect(page.locator('#heroChoices')).toBeVisible();
+ await expect(page.locator('#choiceCards button.heroCard')).toHaveCount(3);
+ await press(15);
+ await expect(page.locator('#choiceCards [data-pad-selected]')).toHaveCount(1);
+ await page.evaluate(()=>{(window as any).__padAxes[0]=1;});
+ await page.waitForTimeout(180);
+ await page.evaluate(()=>{(window as any).__padAxes[0]=0;});
+ await page.waitForTimeout(180);
+ await expect(page.locator('#choiceCards [data-pad-selected]')).toHaveCount(1);
+ await expect(page.locator('#padChoiceHelp')).toBeVisible();
+ await expect(page.locator('#choiceCards [data-pad-selected]')).toHaveCSS('outline-style','none');
+ await press(0);
+ await expect(page.locator('#heroChoices')).toBeHidden();
+ await press(9);
+ await expect(page.locator('#panel')).toBeVisible();
+ await press(1);
+ await expect(page.locator('#panel')).toBeHidden();
+});
+
 test('Wingman Lab A2 panel review preserves camera and renders four seam versions',async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/wingman.html?stripes=edge-flow');
