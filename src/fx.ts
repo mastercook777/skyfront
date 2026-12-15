@@ -40,9 +40,9 @@ function impactTexture(rocket:boolean,road:boolean,variant:number){
   const broken=sat(.44+.32*Math.sin(angle*3+seed)+.26*Math.cos(angle*7-seed));
   const rim=rocket?gauss(r-.48,.13)*broken:gauss(r-.33,.11)*broken*.34;
   const light=sat(.5+.5*Math.cos(angle+.75)),edge=sat((1-r)*4.5);
-  const alpha=sat((core*(rocket?.76:.63)+dust*.14+rim*.34)*edge*grain);
+  const alpha=sat((core*(rocket?.98:.63)+dust*.14+rim*.34)*edge*grain);
   const shade=rocket?rim*(.45+light*.55):rim*.55;
-  const i=(y*n+x)*4,base=road?[43,44,42]:[57,49,35],highlight=road?[49,48,43]:[66,55,33];
+  const i=(y*n+x)*4,base=rocket?(road?[28,29,27]:[36,29,21]):(road?[43,44,42]:[57,49,35]),highlight=road?[49,48,43]:[66,55,33];
   for(let c=0;c<3;c++)rgba[i+c]=Math.round(base[c]+highlight[c]*shade);
   rgba[i+3]=Math.round(alpha*255);
  }

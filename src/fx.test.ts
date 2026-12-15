@@ -93,6 +93,13 @@ it('empty-area salvo leaves persistent ground craters even after the scorch pool
  expect(marks).toHaveLength(2);
  expect(marks[0].material.map).not.toBe(marks[1].material.map);
  expect(marks[0].scale.x).toBeGreaterThan(marks[1].scale.x*1.7);
+ // Rocket crater cores should stay visibly charred without darkening Gatling marks.
+ const rocketPixels=(marks[0].material.map as T.DataTexture).image.data;
+ const gatlingPixels=(marks[1].material.map as T.DataTexture).image.data;
+ const center=(32*64+32)*4;
+ expect(rocketPixels[center]).toBeLessThan(40);
+ expect(rocketPixels[center+3]).toBeGreaterThan(gatlingPixels[center+3]);
+ expect(gatlingPixels[center]).toBeGreaterThanOrEqual(43);
  fx.microSalvo(new T.Vector3(-20,5,0),0,1,1,{position:()=>new T.Vector3(-22,7,11),alive:()=>true,hit},4,true);
  for(let i=0;i<60;i++)fx.update(.016);
  expect(scene.children.filter(o=>o.name==='bastion-impact-crater')).toHaveLength(2);expect(hit).toHaveBeenCalledWith(4);expect(fx.counts.scars).toBeLessThanOrEqual(48);

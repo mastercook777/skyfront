@@ -1,4 +1,4 @@
-# Current handoff — v0.5.273
+# Current handoff — v0.5.274
 Updated 2026-12-15. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## OP V2 R · isolated director cut
@@ -19,6 +19,7 @@ Producer requests a retrospective for team sharing. `history.html` links twelve 
 Producer requests one utility UI for all labs, without deleting saved content. New `workspace.html` groups 24 entry points including both opt-in cast=new previews, offers search/favorites/recent and opens independent tabs by default. Original URLs, experiment data, storage keys and production scenes retained. Prebuild route/syntax checks; online and producer visual acceptance pending.
 
 ## VF-02 BASTION
+v0.5.274 deepens micro-rocket crater pigment and increases core opacity only; Gatling decals, crater silhouette, size, lifespan and gameplay unchanged. Producer visual review pending.
 v0.5.270 refines impact decals only: smaller flattened Gatling gouges, softer broken-rim rocket craters, grass/road pigment variants and coordinate-seeded shape/size variety. Persistent empty-sector marks and bounded pool retained; no weapon, camera or control changes. Actual visual review pending.
 v0.5.269 completes directional aim-walk beyond the v0.5.268 reverse fix: forward, reverse, lateral and diagonal travel uses aim-relative ankle displacement, widened lateral stance and flattened side-step toe roll; preserve the ordinary gait. Adds eight-direction ground-contact and displacement regression. Visual acceptance pending.
 Producer accepts area damage and firepower; v0.5.268 adds ground-only persistent shaded impact decals even for empty barrages and full scorch pool, two animated range scan arcs/pulsing reticle without changing the authoritative sector, independent captured right-thumb skill drag with logical orientation and deadzone, and aim-relative heavy reverse gait at half speed. Desktop mouse remains independent; controller fallback unchanged. No damage, missile or approved ordinary gait changes. Visual and physical phone review pending.
