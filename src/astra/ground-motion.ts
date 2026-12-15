@@ -87,7 +87,10 @@ export class GroundMotion{
   if(form<.91)this.clear()
   poseStudy(m,phase,speed,form,aim,melee,max,cd,twin,dt,equipment,fired,
    form>.91?this.apply:undefined)
-  if(this.d4Blend>0){
+  // Even when the D4 blend is zero, a low-speed M2 roll can place the
+  // actual refined tread slightly below its analytical sole. Clamp only
+  // that penetration; keep combat and all other variants unchanged.
+  if(this.d4Blend>0||(this.enabled&&this.variant==='d4'&&form>.91&&melee<0&&m.aimBlend<.05&&m.equipment.ready('rifle'))){
    const dy=runSoleOffset(m,this.d4Air,this.d4Blend)
    m.pelvis.position.y+=dy
    m.gun.position.y+=dy

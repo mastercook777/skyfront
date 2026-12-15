@@ -1,3 +1,6 @@
+## v0.5.225 — D4 low-speed sole clamp
+- Correct small actual tread penetration at zero D4 blend without changing M2 joint geometry, full-speed Studio keys or combat layers. Full-pose parity passed in previous CI; rerun complete suite.
+
 ## v0.5.224 — D4 Studio fidelity repair
 - Playable D4 now plays the exact shared Studio whole-body FK and original phase at steady full speed. Sole correction moves pelvis/equipment, not simulation root. Fade to M2 IK during low speed, acceleration, braking, turns and combat. Add 64-phase full-joint position/orientation parity test. Exact plant lock during full D4 remains deferred; review foot slip before promotion.
 

@@ -186,7 +186,9 @@ it('D4 uses the original slow movement and combat layers instead of forcing the 
  const m=make(),b=make(),motion=new GroundMotion(),base=new GroundMotion()
  motion.variant='d4'
  for(let i=0;i<90;i++){motion.pose(m,0,2,1,null);base.pose(b,0,2,1,null)}
- expect(at(m.feet[0]).distanceTo(at(b.feet[0]))).toBeLessThan(1e-6)
+ // The sole clamp may translate the whole pose vertically, but the
+ // low-speed joint geometry must remain that of M2.
+ expect(at(m.feet[0]).sub(at(m.pelvis)).distanceTo(at(b.feet[0]).sub(at(b.pelvis)))).toBeLessThan(1e-6)
  for(let i=0;i<90;i++){motion.pose(m,1,8,1,.4);base.pose(b,1,8,1,.4)}
  expect(at(m.rifleHand).distanceTo(at(b.rifleHand))).toBeLessThan(1e-6)
 })
