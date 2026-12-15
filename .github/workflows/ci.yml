@@ -23,6 +23,12 @@ jobs:
           VITE_SKYFRONT_MIRROR_ENABLED: '1'
       - run: npm test
         continue-on-error: true
+      - uses: actions/cache@v4
+        with:
+          path: .history-cache
+          key: skyfront-history-v1-${{ hashFiles('scripts/build-history.mjs', 'package.json') }}
+      - name: Build pinned development archives
+        run: node scripts/build-history.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -114,6 +120,17 @@ jobs:
                 workspace="$(curl -fsSL --max-time 12 "${base}workspace.html?_=$nonce" || true)"
                 if ! printf '%s' "$workspace" | grep -q 'data-id="voice"' || ! printf '%s' "$workspace" | grep -q 'data-id="bastion-drive"'; then sleep 3; continue; fi
                 for asset in workspace.css workspace.js; do curl -fsSL --max-time 12 "${base}$asset?_=$nonce" -o /dev/null; done
+                archive="$(curl -fsSL --max-time 12 "${base}history.html?_=$nonce" || true)"
+                if ! printf '%s' "$archive" | grep -q 'sortie-057/sortie.html'; then sleep 3; continue; fi
+                for entry in match-010:index.html opening-052:op.html sortie-057:sortie.html animatic-0524:sortie.html; do
+                  id="${entry%:*}"; route="${entry#*:}"; dir="${base}history/$id/"
+                  curl -fsSL --max-time 15 "${dir}archive.json" | jq -e --arg id "$id" '.id == $id'
+                  frame="$(curl -fsSL --max-time 15 "${dir}$route")"
+                  js="$(printf '%s' "$frame" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2)"
+                  curl -fsSL --max-time 15 "${dir}${js#./}" -o /dev/null
+                  curl -fsSL --max-time 15 "${dir}archive-storage.js" -o /dev/null
+                done
+                echo "SKYFRONT_HISTORY_ONLINE_VERIFIED"
                 echo "SKYFRONT_WORKSPACE_ONLINE_VERIFIED"
                 echo "SKYFRONT_HUD_STUDIO_ONLINE_VERIFIED"
                 echo "SKYFRONT_ONLINE_VERIFIED v$actual (game + opening + sortie + art + exact Take 1)"

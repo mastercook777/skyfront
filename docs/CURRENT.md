@@ -1,4 +1,4 @@
-# Current handoff — v0.5.264
+# Current handoff — v0.5.265
 Updated 2026-12-15. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Independent OP V2 lab
@@ -7,8 +7,11 @@ Workspace → 演出与角色 → OP V2 实验室, or /op-v2.html. Updated cast 
 ## Static character review
 Producer requests OP lab first, no new portrait animation. Opt-in /sortie.html?cast=new and /battle-sortie.html?cast=new; production unchanged. New alpha masters in art/op/portraits, derived WebP in public/op/cast-v2; static aspect-preserving Title layers and new helmet/operator cut-in. Producer visual review pending.
 
+## Development archive
+Producer requests a retrospective for team sharing. `history.html` links four immutable Git snapshots built under `history/` by Pages CI, plus current model, OP and tool comparisons. Archived storage namespaced, original scene/assets retained; old OPs retain original local audio import. Online/visual verification pending.
+
 ## Developer workspace
-Producer requests one utility UI for all labs, without deleting saved content. New `workspace.html` groups 22 entry points including both opt-in cast=new previews, offers search/favorites/recent and opens independent tabs by default. Original URLs, experiment data, storage keys and production scenes retained. Prebuild route/syntax checks; online and producer visual acceptance pending.
+Producer requests one utility UI for all labs, without deleting saved content. New `workspace.html` groups 23 entry points including both opt-in cast=new previews, offers search/favorites/recent and opens independent tabs by default. Original URLs, experiment data, storage keys and production scenes retained. Prebuild route/syntax checks; online and producer visual acceptance pending.
 
 ## VF-02 BASTION
 Producer accepts sweep rhythm and yellow rockets; requests decoupled damage, equal ground-area DPS and even automatic missile allocation including air. v0.5.264: 24 × 0.1s area ticks, baseline special single-target DPS per ground enemy, no visual projectile damage; 24 rockets distributed by minimum prior assignments among living ground/air targets, track actual height and last live position. No collateral missile unit splash; empty launches remain visual/ground impacts. Strengthened special-only muzzle, dust/sparks, heat collars and layered sustained rapid-fire mix. Visual and balance acceptance pending.
