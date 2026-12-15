@@ -16,7 +16,7 @@ import {installHubCourses} from './hangar-courses';
 import {hubBrief,type HubMode} from './hangar-modes';
 declare const __SKYFRONT_VERSION__:string;
 import {SceneScope} from './scene-scope';
-import {PadInput,connectedPad,padKeys,padFocus,padConfirm} from './gamepad';
+import {PadInput,connectedPad,padKeys,padFocus,padConfirm,padClearSelection} from './gamepad';
 import './gamepad.css';
 export function mountHub(scope:SceneScope,route=new URL(location.href)){
 const hubRoot=document.getElementById('hangar')!;
@@ -55,15 +55,22 @@ installHubMusic(app,$('hub-music') as HTMLButtonElement,scope);
 const hubPad=new PadInput();let hubPadFocused=true;
 scope.events(window).addEventListener('blur',()=>{hubPadFocused=false;hubPad.reset();});
 scope.events(window).addEventListener('focus',()=>{hubPadFocused=true;hubPad.reset();});
-scope.events(window).addEventListener('pointerdown',()=>{hubPadFocused=true;});
+scope.events(window).addEventListener('pointerdown',()=>{hubPadFocused=true;delete app.dataset.gamepad;padClearSelection(app);});
+scope.events(window).addEventListener('keydown',()=>{delete app.dataset.gamepad;padClearSelection(app);});
 scope.events(document).addEventListener('visibilitychange',()=>hubPad.reset());
 function hubPadFrame(){
  const p=hubPad.read(connectedPad(),!document.hidden&&hubPadFocused);
- if(!p.connected)delete app.dataset.gamepad;
+ if(!p.connected){delete app.dataset.gamepad;padClearSelection(app);}
  if(p.active){app.dataset.gamepad='true';const k=padKeys;
-  if(p.pressed(k.up)||p.pressed(k.left))padFocus(app,-1);
-  else if(p.pressed(k.down)||p.pressed(k.right))padFocus(app,1);
-  if(p.pressed(k.confirm)){if(!app.contains(document.activeElement))padFocus(app,1);else padConfirm(app);}
+  const shown=(id:string)=>{const node=app.querySelector<HTMLElement>('#'+id);return node&&!node.hidden?node:null;};
+  const target=shown('hub-deck-choices')??shown('hub-deck')??shown('hub-course-panel')??app;
+  if(p.pressed(k.load)){const cancel=target.querySelector<HTMLElement>('[data-close-choices],#hub-deck-cancel,#hub-course-cancel');if(target!==app)cancel?.click();}
+  else{
+   if(p.pressed(k.up)||p.pressed(k.left)||p.navStep<0)padFocus(target,-1);
+   else if(p.pressed(k.down)||p.pressed(k.right)||p.navStep>0)padFocus(target,1);
+   else if(!target.querySelector('[data-pad-selected]'))padFocus(target,0);
+   if(p.pressed(k.confirm))padConfirm(target);
+  }
  }
  scope.frame(hubPadFrame);
 }

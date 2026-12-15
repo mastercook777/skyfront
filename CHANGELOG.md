@@ -1,5 +1,8 @@
 ## v0.5.241 — promote approved run/backstep movement
 
+## v0.5.244
+- Thor playtest: reverse face-button mapping (A=0 B=1 X=2 Y=3), add left-stick menu navigation, explicit upgrade A/B instructions and initial card focus, scope withdrawal confirmation, replace rectangular focus outline with HUD selection accents. Other controllers may require a configurable profile. Physical retest and visual acceptance pending.
+
 ## v0.5.243
 - Controller compatibility: accept raw/empty Android mappings with provisional standard-position fallback, ignore unused buttons when rearming, use explicit focus/blur lifecycle, expose detection status in settings and standalone gamepad-test.html with raw button/axis and keyboard diagnostics. Thor physical layout remains unverified.
 

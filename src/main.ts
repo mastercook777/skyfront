@@ -1,4 +1,4 @@
-import {PadInput,connectedPad,padKeys,padLabels,padFocus,padConfirm,padStatus} from './gamepad';
+import {PadInput,connectedPad,padKeys,padLabels,padFocus,padConfirm,padStatus,padClearSelection} from './gamepad';
 import './gamepad.css';
 import {productionCommsProfile} from './comms-profile';
 import {BattleReport,reportMarkup} from './battle-report';
@@ -71,7 +71,7 @@ const app=document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML=`<main id="game"><div id="viewport"></div>
 <header class="top"><div class="brand"><span class="mark">S</span><div><strong>SKYFRONT</strong><small>FIELD PROTOTYPE / ${BUILD_ID}</small></div></div><div class="status"><span class="dot"></span> <span id="statusMode">PLAYGROUND</span> <span class="muted">•</span> <span id="version">v${CURRENT_VERSION}</span></div><div id="topTools"><button id="startBattle">START BATTLE <span>▶</span></button><button id="overview" aria-label="Toggle tactical map" aria-pressed="false"><span class="hudIcon icon-map" aria-hidden="true"></span><span class="legacyGlyph" aria-hidden="true">⌖</span> <small>MAP</small></button><button id="reset" aria-label="Reset match"><span class="hudIcon icon-reset" aria-hidden="true"></span><span class="legacyGlyph" aria-hidden="true">↻</span> <small>RESET</small></button><button id="lab" aria-label="Battle Lab" aria-expanded="false"><span class="hudIcon icon-lab" aria-hidden="true"></span><span class="legacyGlyph" aria-hidden="true">⚙</span> <span class="legacyLabel">LAB</span></button></div></header>
 <div id="practiceHud" class="cl-scope cl-panel"><div class="practicePortrait"><img src="${import.meta.env.BASE_URL}ui/clite/flight.webp" alt=""></div><div class="practiceData"><small class="practiceKicker">VANGUARD / TRAINING</small><strong id="practiceMode">FLIGHT</strong><small id="practiceWeapon">AIR GUN · AUTO</small></div><div class="practiceMetrics"><div class="practiceSpeedBlock"><span><b id="practiceSpeed">0</b> <small>M/S</small></span><div id="practiceSpeedMeter" aria-label="Speed relative to current maximum">${meter(0,'blue',8)}</div></div><div class="practiceMetric"><b id="practiceFps">--</b><small>FPS</small></div><div class="practiceMetric"><b id="practiceTargetCount">0</b><small>TGT</small></div></div><span id="practiceNotice" role="status">Free flight · land to fire</span></div><div class="objective"><small>TRAINING SECTOR 01</small><strong id="objectiveTitle">First contact</strong><span id="objectiveText">Fly east • Land near enemy patrols</span></div>
-<div id="frontline"><div id="matchHud" class="cl-scope cl-front">${liveFront(HQ_HP,Math.floor(MATCH_SECONDS/60)+':'+String(MATCH_SECONDS%60).padStart(2,'0'))}</div><span>FRONTLINE</span><div id="postHud" class="cl-scope cl-post-row"></div><small id="dispatchFocusLabel" hidden></small><small id="frontMessage"></small><small id="rivalStatus">RIVAL · LV 1</small></div><button id="minimap" aria-label="Toggle battlefield overview"><canvas id="radar" width="264" height="180"></canvas>${liveMapFrame()}<small>TACTICAL MAP</small></button><div id="battleAlert" role="status" hidden></div><div id="upgradeToast" hidden></div><div id="warToast" hidden></div><div id="worldLabels" aria-hidden="true"></div><div id="lockOverlay" aria-hidden="true"></div><section id="heroChoices" hidden><div class="choiceHead"><strong id="choiceTitle">CHOOSE AN UPGRADE</strong><button id="closeChoices">×</button></div><div id="choiceCards"></div></section>
+<div id="frontline"><div id="matchHud" class="cl-scope cl-front">${liveFront(HQ_HP,Math.floor(MATCH_SECONDS/60)+':'+String(MATCH_SECONDS%60).padStart(2,'0'))}</div><span>FRONTLINE</span><div id="postHud" class="cl-scope cl-post-row"></div><small id="dispatchFocusLabel" hidden></small><small id="frontMessage"></small><small id="rivalStatus">RIVAL · LV 1</small></div><button id="minimap" aria-label="Toggle battlefield overview"><canvas id="radar" width="264" height="180"></canvas>${liveMapFrame()}<small>TACTICAL MAP</small></button><div id="battleAlert" role="status" hidden></div><div id="upgradeToast" hidden></div><div id="warToast" hidden></div><div id="worldLabels" aria-hidden="true"></div><div id="lockOverlay" aria-hidden="true"></div><section id="heroChoices" hidden><div class="choiceHead"><strong id="choiceTitle">CHOOSE AN UPGRADE</strong><span id="padChoiceHelp" hidden>◀ ▶ / LS · SELECT &nbsp; A · CONFIRM &nbsp; B · BACK</span><button id="closeChoices">×</button></div><div id="choiceCards"></div></section>
 <div class="telemetry"><small id="mode">FLIGHT MODE</small><div><strong id="speed">0</strong><span> M/S</span></div><div class="meter"><i id="speedbar"></i></div><span>ALT <b id="alt">5.0</b> M · <b id="fps">--</b> FPS</span><div class="hp"><i id="hpbar"></i></div><span>HP <b id="hp">100</b> · KILLS <b id="kills">0</b></span></div>
 <div id="armyHud"><section id="heroHud" class="cl-scope" aria-label="Hero level and experience">${liveHero(import.meta.env.BASE_URL+'ui/clite/land.webp')}<button id="upgrade" aria-label="Choose upgrade" disabled><span class="hudIcon icon-level" aria-hidden="true"></span><span class="legacyLabel">UPGRADE · Q</span></button><button id="heroBuild" aria-label="View hero build" hidden><span class="hudIcon icon-hero" aria-hidden="true"></span><span class="legacyLabel">BUILD · 0</span><span class="mobileBadge">0</span></button></section><div class="armyHeader cl-scope"><button id="armyDetails" aria-expanded="false" aria-label="Toggle logistics details"><span class="hudIcon icon-cargo" aria-hidden="true"></span><span class="legacyLabel">DETAILS ▴</span></button>${liveEconomy()}<small id="forceCount">FIELD 0 / 36</small></div><div id="cards" class="cl-scope"></div><label id="reserveRow"><input type="checkbox" id="reserveStock"> Reserve stock for LOAD at HQ / linked outposts (slows dispatch)</label><div class="logistics"><div><small>01 · FACTORIES</small><div id="production"></div><div class="progress"><i id="buildProgress"></i></div></div><div><small>02 · SHARED STOCK</small><div id="readySlots"></div><div class="progress"><i id="loadProgress"></i></div></div><div><small>03 · ON BOARD</small><div id="cargoSlots"></div><div id="loadState"></div></div></div><div id="armyStatus"></div></div><div id="serviceFeedback" hidden></div>
 <div id="stick" aria-label="Movement joystick">${liveStickArt()}<div id="knob" class="cl-knob"></div></div>
@@ -336,7 +336,7 @@ function choose(id:UpgradeId){
  const c=hero.choose(id);if(!c)return;
  if(id==='armor'){const next=applyArmorUpgrade(combat.hp,combat.maxHp,match.respawn>0);combat.maxHp=next.maxHp;combat.hp=next.hp;}
  if(id==='cargo')army.capacity++;combat.fx.pulse(new T.Vector3(pilot.x,0,pilot.z),c.branch==='assault'?0xffbd72:c.branch==='logistics'?0x8ce8bd:0x9ccaff,5);el('upgradeToast').innerHTML=cardArt(c.id)+'<strong>LV '+hero.level+' · '+c.name+'</strong>';el('upgradeToast').dataset.branch=c.branch;el('upgradeToast').hidden=false;upgradeTtl=2.4;
- choiceMode='closed';choiceKey='';el('heroChoices').hidden=true;army.message='Hero upgrade: '+c.name;
+ choiceMode='closed';choiceKey='';el('heroChoices').hidden=true;padClearSelection(el('heroChoices'));focusBattlefield();army.message='Hero upgrade: '+c.name;
 }
 function toggleChoices(){if(session!=='match'||!hero.offers.length)return;choiceMode=choiceMode==='offers'?'closed':'offers';choiceKey='';renderHero();}
 function activate(){
@@ -503,7 +503,7 @@ function drawSimulatorBuild(now:number){
  const defaultHint=el('desktopHint').innerHTML;
  function padHud(active:boolean){
   if((game.dataset.gamepad==='true')===active)return;
-  game.dataset.gamepad=String(active);
+  game.dataset.gamepad=String(active);el('padChoiceHelp').hidden=!active;if(!active)padClearSelection(game);
   const labels:Record<string,string>={load:padLabels.load,drop:padLabels.drop,missile:padLabels.missile,practiceSalvo:padLabels.missile,transform:padLabels.transform};
   for(const [b,key] of keyboardHints)b.dataset.key=active?(labels[b.id]??''):key;
   el('desktopHint').innerHTML=active?'<span>LS MOVE · LB TRANSFORM · RT HOLD / RELEASE · B LOAD · A DROP · Y ARMY · X UPGRADE · START MENU</span>':defaultHint;
@@ -526,21 +526,25 @@ function drawSimulatorBuild(now:number){
   const panel=!el('panel').hidden?el('panel'):null;
   const choices=!el('heroChoices').hidden?el('heroChoices'):null;
   const dialog=!el('deckDialog').hidden?el('deckDialog'):!el('updateNotice').hidden?el('updateNotice'):!el('matchEnd').hidden?el('matchEnd'):null;
-  if(hit(k.pause)&&!dialog&&!choices){cancelPad();setPanel(!panel);return;}
+  if(hit(k.pause)&&!dialog&&!choices){cancelPad();padClearSelection(game);setPanel(!panel);if(!el('panel').hidden)padFocus(el('panel'),0);return;}
   if(panel||choices||dialog||padArmy){
    cancelSpecial('pad');stopPickup('pad');padMove.x=padMove.z=0;
-   const target=panel??choices??dialog??el('cards');
+   const target=choices??(panel&&!el('missionConfirm').hidden?el('missionConfirm'):panel)??dialog??el('cards');
    if(hit(k.load)||(padArmy&&hit(k.production))||(choices&&hit(k.upgrade))){
+    padClearSelection(game);
     if(panel){if(!el('missionConfirm').hidden)el('missionStay').click();else setPanel(false);}
     else if(choices)el('closeChoices').click();
     else if(dialog===el('deckDialog'))closeDeck();
     else if(padArmy){padArmy=false;game.classList.remove('pad-army');focusBattlefield();}
     return;
    }
-   const selector=padArmy&&!panel&&!choices&&!dialog?'.unitCard':undefined;
-   if(hit(k.left)||hit(k.up))padFocus(target,-1,selector);
-   else if(hit(k.right)||hit(k.down))padFocus(target,1,selector);
-   if(hit(k.confirm)){if(selector){const b=document.activeElement;if(b instanceof HTMLButtonElement&&target.contains(b))army.toggleAuto(activeDeck[cardButtons.indexOf(b)]);}else padConfirm(target);}
+   const armyMenu=padArmy&&!panel&&!choices&&!dialog;
+   const selector=armyMenu?'.unitCard':choices&&choiceMode==='offers'?'button.heroCard:not(:disabled)':undefined;
+   if(!target.contains(document.activeElement)||selector&&!(document.activeElement instanceof HTMLElement&&document.activeElement.matches(selector)))padFocus(target,0,selector);
+   if(hit(k.left)||hit(k.up)||p.navStep<0)padFocus(target,-1,selector);
+   else if(hit(k.right)||hit(k.down)||p.navStep>0)padFocus(target,1,selector);
+   else if(!target.querySelector('[data-pad-selected]'))padFocus(target,0,selector);
+   if(hit(k.confirm)){if(armyMenu){const b=document.activeElement,i=cardButtons.indexOf(b as HTMLButtonElement);if(i>=0)army.toggleAuto(activeDeck[i]);}else padConfirm(target,selector);}
    return;
   }
   if(match.outcome!=='playing'||combat.hp<=0){cancelPad();return;}
@@ -551,7 +555,7 @@ function drawSimulatorBuild(now:number){
   if(p.released(k.load))stopPickup('pad');
   if(hit(k.missile))beginSpecial('pad');
   if(p.released(k.missile))releaseSpecial('pad');
-  if(hit(k.upgrade)){toggleChoices();if(!el('heroChoices').hidden){cancelPad();padFocus(el('heroChoices'),1,'.heroCard');}}
+  if(hit(k.upgrade)){toggleChoices();if(!el('heroChoices').hidden){cancelPad();padClearSelection(game);padFocus(el('heroChoices'),0,'button.heroCard:not(:disabled)');}}
   if(hit(k.production)&&session==='match'){cancelSpecial('pad');stopPickup('pad');padArmy=true;game.classList.add('pad-army');padMove.x=padMove.z=0;padFocus(el('cards'),1,'.unitCard');}
  }
 

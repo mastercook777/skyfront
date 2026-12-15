@@ -40,4 +40,4 @@ export function padFocus(root:HTMLElement,delta:number,selector='button:not(:dis
  const next=nodes[index<0?(delta<0?nodes.length-1:0):(index+delta+nodes.length)%nodes.length];
  next?.focus({preventScroll:true});return next;
 }
-export function padConfirm(root:HTMLElement){const node=document.activeElement;if(node instanceof HTMLElement&&root.contains(node)&&!node.closest('[hidden],[inert]')&&!node.matches(':disabled')&&node.matches('button,a[href],summary'))node.click();}
+export function padConfirm(root:HTMLElement,selector='button:not(:disabled),a[href],summary'){const node=document.activeElement;if(node instanceof HTMLElement&&root.contains(node)&&!node.closest('[hidden],[inert]')&&!node.matches(':disabled')&&node.matches(selector)){node.click();return true;}padFocus(root,0,selector);return false;}

@@ -1,11 +1,13 @@
 import {describe,it,expect} from 'vitest';
-import {PadInput,padKeys,padStick} from './gamepad';
+import {PadInput,padKeys,padStick,stickNav} from './gamepad';
 const make=(pressed:number[]=[],axes=[0,0],index=0)=>({index,mapping:'standard' as const,connected:true,axes,buttons:Array.from({length:17},(_,i)=>({pressed:pressed.includes(i),value:pressed.includes(i)?1:0,touched:false}))});
 describe('Nintendo physical layout',()=>{
+ it('routes reported Thor face buttons to the intended labels',()=>{const p=new PadInput();p.read(make());expect(p.read(make([0])).pressed(padKeys.confirm)).toBe(true);p.read(make());expect(p.read(make([1])).pressed(padKeys.load)).toBe(true);p.read(make());expect(p.read(make([2])).pressed(padKeys.upgrade)).toBe(true);p.read(make());expect(p.read(make([3])).pressed(padKeys.production)).toBe(true);});
+ it('uses hysteresis and one directional edge per stick gesture',()=>{expect(stickNav(.7,0,0)).toBe(1);expect(stickNav(.4,0,1)).toBe(1);expect(stickNav(.1,0,1)).toBe(0);const p=new PadInput();p.read(make());expect(p.read(make([],[1,0])).navStep).toBe(1);expect(p.read(make([],[1,0])).navStep).toBe(0);p.read(make());expect(p.read(make([],[-1,0])).navStep).toBe(-1);});
  it('accepts an Android controller with an empty mapping',()=>{const p=new PadInput(),raw=()=>({...make(),mapping:'' as const});expect(p.read(raw()).connected).toBe(true);expect(p.read({...raw(),axes:[1,0]}).x).toBe(1);});
  it('does not block arming on unused raw buttons',()=>{const p=new PadInput();expect(p.read({...make([16]),mapping:'' as const}).ready).toBe(true);});
  it('keeps disconnect protection for raw controllers',()=>{const p=new PadInput();p.read({...make(),mapping:'' as const});expect(p.read({...make([7]),mapping:'' as const}).pressed(7)).toBe(true);expect(p.read(null).released(7)).toBe(false);});
- it('maps positions, right trigger and leaves RB unbound',()=>{expect(padKeys).toMatchObject({load:0,confirm:1,production:2,upgrade:3,transform:4,missile:7,pause:9});expect(Object.values(padKeys)).not.toContain(5);});
+ it('maps positions, right trigger and leaves RB unbound',()=>{expect(padKeys).toMatchObject({load:1,confirm:0,production:3,upgrade:2,transform:4,missile:7,pause:9});expect(Object.values(padKeys)).not.toContain(5);});
  it('uses radial deadzone and clamps diagonal magnitude',()=>{expect(padStick(.08,.09)).toEqual({x:0,z:0});expect(Math.hypot(...Object.values(padStick(1,1)))).toBeCloseTo(1);});
  it('emits hold and release once and never release on disconnect',()=>{const p=new PadInput();p.read(make());expect(p.read(make([7])).pressed(7)).toBe(true);expect(p.read(make([7])).pressed(7)).toBe(false);expect(p.read(make()).released(7)).toBe(true);p.read(make([7]));expect(p.read(null).released(7)).toBe(false);});
  it('requires neutral after reconnect or reset',()=>{const p=new PadInput();p.read(make());p.read(make([7]));p.reset();expect(p.read(make([7])).ready).toBe(false);expect(p.read(make()).released(7)).toBe(false);expect(p.read(make([7])).pressed(7)).toBe(true);expect(p.read(make([7],[1,0],1)).x).toBe(0);});

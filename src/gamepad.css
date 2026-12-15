@@ -4,5 +4,13 @@
 #game[data-gamepad=true] #upgrade::after{content:'X';color:#fff2bf;font-size:10px}
 #game[data-gamepad=true] #lab::after{content:'START';font-size:8px;color:#fff2bf}
 #game[data-gamepad=true]:not(.practice) #cards::before{content:'Y · ARMY';position:absolute;top:-13px;left:0;font-size:9px;color:#fff2bf}
-#game[data-gamepad=true] :focus-visible,#game.pad-army .unitCard:focus,#hangar[data-gamepad=true] :focus{outline:2px solid #ffe39a!important;outline-offset:2px}
-#game[data-gamepad=true] #heroChoices .heroCard:focus{outline:2px solid #ffe39a!important}
+
+/* Controller selection is an in-world HUD accent rather than a browser box.
+   Keep real focus for accessibility; keyboard/touch mode restores normal focus styles. */
+#game[data-gamepad=true] :focus,#hangar[data-gamepad=true] :focus{outline:none!important}
+#game[data-gamepad=true] [data-pad-selected]:not(canvas){box-shadow:inset 0 -3px 0 #efcb86,inset 0 0 16px #efcb8624!important;color:#fff4cf}
+#game[data-gamepad=true] #heroChoices button.heroCard[data-pad-selected]{border-color:#edc98b!important;background:linear-gradient(160deg,#314758,#142d3d)!important;box-shadow:inset 0 -3px 0 #efcb86,inset 0 0 18px #efcb8626!important}
+#game[data-gamepad=true] #heroChoices button.heroCard[data-pad-selected] strong{color:#fff2c8}
+#game[data-gamepad=true] #heroChoices #padChoiceHelp:not([hidden]){font-size:9px;letter-spacing:0;color:#d7e4eb;margin-left:auto;margin-right:6px;text-align:right}
+#hangar[data-gamepad=true] [data-pad-selected]{filter:brightness(1.24) drop-shadow(0 0 4px #b9e6ff80);color:#e9f7ff!important}
+#hangar[data-gamepad=true] [data-pad-selected]:not(.hangar-button):not(.sortie-button){box-shadow:inset 0 -2px 0 #edc98b!important}

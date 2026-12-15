@@ -1,8 +1,9 @@
-# Current handoff — v0.5.243
+# Current handoff — v0.5.244
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 
 ## Controller V1
+Thor playtest: reverse face-button mapping (A=0 B=1 X=2 Y=3), add left-stick menu navigation, explicit upgrade A/B instructions and initial card focus, scope withdrawal confirmation, replace rectangular focus outline with HUD selection accents. Other controllers may require a configurable profile. Physical retest and visual acceptance pending.
 Controller compatibility: accept raw/empty Android mappings with provisional standard-position fallback, ignore unused buttons when rearming, use explicit focus/blur lifecycle, expose detection status in settings and standalone gamepad-test.html with raw button/axis and keyboard diagnostics. Thor physical layout remains unverified.
 Nintendo-position browser gamepad V1: analog move, RT hold/release missile, LB transform, B hold load, A drop, Y production focus, X upgrade, Start menu; neutral rearm on blur/disconnect. Controller HUD hints and Hub focus navigation. No new gameplay rules. Physical Android mapping, full menu coverage and CI/Pages pending.
 
