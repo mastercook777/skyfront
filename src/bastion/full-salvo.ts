@@ -4,7 +4,7 @@ import type {Vec} from '../sim'
 // Lab tuning, intentionally independent of Vanguard's target lock and upgrades.
 export const FULL_SALVO_SECONDS=2.4,FULL_SALVO_RANGE=26,FULL_SALVO_HALF_ANGLE=Math.PI*50/180
 export const FULL_SALVO_PAIR_INTERVAL=.05,FULL_SALVO_WAVE_INTERVAL=.145,FULL_SALVO_WAVES=12
-export const FULL_SALVO_MISSILE_DAMAGE=4,FULL_SALVO_SPLASH=2.7
+export const FULL_SALVO_MISSILE_DAMAGE=4,FULL_SALVO_SPLASH=2.7,FULL_SALVO_DAMAGE_TICK=.1
 export function salvoPoint(p:Vec,heading:number,offset:number,range=FULL_SALVO_RANGE):Vec{
  return {x:p.x+Math.sin(heading+offset)*range,z:p.z+Math.cos(heading+offset)*range}
 }
@@ -30,25 +30,38 @@ export function salvoRecoil(t:number){
  const phase=((Math.max(0,t)%FULL_SALVO_PAIR_INTERVAL)/FULL_SALVO_PAIR_INTERVAL);
  return .42+.58*Math.exp(-phase*2.8)
 }
+// Stable round-robin among currently eligible targets, weighted by prior
+// allocation. New arrivals get a fair share; no shot is reserved for a dead unit.
+export class SalvoAllocation<T extends object>{
+ private counts=new Map<T,number>()
+ reset(){this.counts.clear()}
+ take(candidates:readonly T[]):T|undefined{
+  let best:T|undefined,count=Infinity
+  for(const candidate of candidates){const n=this.counts.get(candidate)??0;if(n<count){best=candidate;count=n}}
+  if(best)this.counts.set(best,count+1)
+  return best
+ }
+}
 export class FullSalvoWeapon implements SpecialWeapon{
  preparing=false;active=false;charge=0;elapsed=0;heading=0
  get launched(){return this.nextWave*2}
  aim(heading:number){if(this.preparing&&Number.isFinite(heading))this.heading=heading}
  speedScale(){return this.active?0:this.preparing?.5:1}
- private nextPair=0;private nextWave=0
+ private nextPair=0;private nextWave=0;private nextDamage=1
  constructor(private ready:()=>boolean,private cue:(kind:'prepare'|'release')=>void){}
  press(){if(this.active||!this.ready())return false;this.preparing=true;this.charge=0;this.cue('prepare');return true}
  hold(dt:number){if(!this.preparing)return;this.charge=Math.min(1,this.charge+Math.max(0,dt)/.28)}
- release(){if(!this.preparing)return;this.preparing=false;if(!this.ready()){this.cancel();return}this.active=true;this.elapsed=0;this.nextPair=0;this.nextWave=0;this.charge=1;this.cue('release')}
+ release(){if(!this.preparing)return;this.preparing=false;if(!this.ready()){this.cancel();return}this.active=true;this.elapsed=0;this.nextPair=0;this.nextWave=0;this.nextDamage=1;this.charge=1;this.cue('release')}
  cancel(){this.preparing=false;this.charge=0}
- reset(){this.cancel();this.active=false;this.elapsed=0;this.nextPair=0;this.nextWave=0}
+ reset(){this.cancel();this.active=false;this.elapsed=0;this.nextPair=0;this.nextWave=0;this.nextDamage=1}
  advance(dt:number){
-  const pairs:number[]=[],waves:number[]=[]
-  if(!this.active)return {pairs,waves}
+  const pairs:number[]=[],waves:number[]=[];let damageTicks=0
+  if(!this.active)return {pairs,waves,damageTicks}
   this.elapsed=Math.min(FULL_SALVO_SECONDS,this.elapsed+Math.max(0,dt))
   while(this.nextPair*FULL_SALVO_PAIR_INTERVAL<FULL_SALVO_SECONDS-1e-8&&this.nextPair*FULL_SALVO_PAIR_INTERVAL<=this.elapsed+1e-8)pairs.push(sweepAngle(this.nextPair++*FULL_SALVO_PAIR_INTERVAL))
   while(this.nextWave<FULL_SALVO_WAVES&&this.nextWave*FULL_SALVO_WAVE_INTERVAL<=this.elapsed+1e-8)waves.push(this.nextWave++)
+  while(this.nextDamage*FULL_SALVO_DAMAGE_TICK<=this.elapsed+1e-8){this.nextDamage++;damageTicks++}
   if(this.elapsed>=FULL_SALVO_SECONDS){this.active=false;this.charge=0}
-  return {pairs,waves}
+  return {pairs,waves,damageTicks}
  }
 }

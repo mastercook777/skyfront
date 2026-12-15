@@ -58,7 +58,7 @@ function soleHeight(pitch:number){
  const c=Math.cos(pitch),s=Math.sin(pitch)
  return Math.max(.22*c-.443*1.083*s,.22*c+.802*1.083*s,.217*c+.872*1.083*s)
 }
-export type BastionFrame={brace?:number;salvo?:number;backstep?:number;fire:number;spin:number;recoil:number;target?:T.Vector3|null;speed:number;now:number;engine?:boolean}
+export type BastionFrame={heat?:number;brace?:number;salvo?:number;backstep?:number;fire:number;spin:number;recoil:number;target?:T.Vector3|null;speed:number;now:number;engine?:boolean}
 // Like Vanguard's shared bridge tracks, each module has a flight socket and a
 // posed mech socket. One rendered assembly travels between them, in root space.
 export function createBastion(near=true){
@@ -70,7 +70,7 @@ export function createBastion(near=true){
  torso(pelvis,body,head)
  const inverse=new T.Matrix4(),local=new T.Matrix4()
  let gaitPhase=0,gaitStride=0,action:BastionFrame|undefined
- const plumes:T.Mesh[]=[],guns:T.Group[]=[],rotors:T.Group[]=[],salvoPods:T.Group[]=[],salvoPorts:T.Object3D[][]=[]
+ const plumes:T.Mesh[]=[],guns:T.Group[]=[],rotors:T.Group[]=[],salvoPods:T.Group[]=[],salvoPorts:T.Object3D[][]=[],hotBarrels:T.Mesh<T.CylinderGeometry,T.MeshBasicMaterial>[]=[]
  const walkTargets:Array<{x:number;y:number;z:number;yaw:number;pitch:number;idleX:number;idleZ:number;side:number}>=[]
  const joints:Array<(f:number)=>void>=[]
  const tracks:Array<(f:number)=>void>=[]
@@ -134,6 +134,7 @@ export function createBastion(near=true){
   arm.position.set(0,0,0)
   const gun=pivot(hand,'gatling'+s)
   const belt=gatling(gun,s,near);guns.push(gun);rotors.push(gun.getObjectByName('gatling-rotor') as T.Group)
+  const glow=new T.Mesh(new T.CylinderGeometry(.246,.246,.12,16,1,true),new T.MeshBasicMaterial({color:0xd94f24,transparent:true,opacity:0,depthWrite:false,toneMapped:false}));glow.rotation.x=Math.PI/2;glow.position.z=1.36;glow.visible=false;rotors[rotors.length-1].add(glow);hotBarrels.push(glow)
   muzzles.push(pivot(gun,'muzzle'+s,0,0,1.451))
   const cluster=pivot(outer,'rockets'+s,s*1.654,-.392,.166)
   rockets(cluster,s)
@@ -263,6 +264,7 @@ export function createBastion(near=true){
    }
   }
   for(const rotor of rotors)rotor.rotation.z=frame?.spin??0
+  for(const glow of hotBarrels){const heat=clamp(frame?.heat??0,0,1);glow.visible=f>.985&&heat>.01;glow.material.opacity=heat*.42}
   // Fine aim correction around the closed grip. Shoulder lift is the primary
   // attack motion; do not turn the whole upper arm into a wrist hinge.
   if(frame?.target&&frame.fire>.01&&f>.985){

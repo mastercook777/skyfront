@@ -1,7 +1,7 @@
 import {describe,it,expect} from 'vitest';
 import {weapons,selectWeapon,weaponPresentation,flightTime,pathLift} from './weapons';
 import {soundDesign} from './audio';
-import {deck} from './army';
+import {deck,helicopter} from './army';
 import {Equipment} from './equipment';
 import {Combat} from './combat';
 import {GATLING_PAIR_DAMAGE_SCALE} from './bastion/gatling';
@@ -30,3 +30,22 @@ describe('weapon-owned presentation',()=>{
 
 import {fireSignatures,recoilAmount} from './weapons';
 it('defines light, heavy and artillery firing signatures independently of damage and cadence',()=>{const r=fireSignatures.serviceRifle,c=fireSignatures.battleCannon,h=fireSignatures.howitzer;expect(h.kick).toBeGreaterThan(c.kick);expect(c.kick).toBeGreaterThan(r.kick);expect(h.flash).toBeGreaterThan(c.flash);expect(h.recover).toBeGreaterThan(c.recover);for(const p of Object.values(fireSignatures)){expect(recoilAmount(p,0)).toBe(p.kick);expect(recoilAmount(p,p.recover)).toBe(0);expect(recoilAmount(p,p.recover/2)).toBeCloseTo(p.kick/4);}expect(fireSignatures.repairEmitter.kick).toBe(0);});
+
+it('applies equal area damage independent of visual sweep; missiles share air and ground targets',()=>{
+ const c=new Combat(new T.Scene()),p={x:0,z:0};
+ const mk=(card:typeof deck[number],x:number,y:number,z:number)=>({root:new T.Group(),hp:1000,shield:0,fall:0,card} as typeof c.enemies[number]);
+ const a=mk(deck[0],0,0,10),b=mk(deck[1],0,0,10),air=mk(helicopter,0,5,10),outside=mk(deck[0],0,0,-10);
+ a.root.position.set(-5,0,10);b.root.position.set(5,0,10);air.root.position.set(0,5,10);outside.root.position.set(0,0,-10);
+ c.enemies=[a,b,air,outside];c.damageEnemy=(e,d)=>{e.hp-=d};
+ c.bastionSweep(p,0,[-.5,0,.5]);expect(a.hp).toBe(1000);expect(c.heroShots.length).toBe(6);
+ c.bastionAreaDamage(p,0,1,10);expect(a.hp).toBeCloseTo(b.hp);expect(a.hp).toBeLessThan(1000);expect(air.hp).toBe(1000);expect(outside.hp).toBe(1000);
+ b.root.position.z=-10;c.bastionAreaDamage(p,0,1,10);expect(a.hp).toBeLessThan(b.hp);
+ b.root.position.z=10;c.beginBastionSalvo();
+ const shots:{target:Parameters<typeof c.fx.microSalvo>[4];air:boolean}[]=[];
+ c.fx.microSalvo=(_o,_h,_s,_l,target,_d,airOnly=false)=>{shots.push({target,air:airOnly})};
+ for(let i=0;i<12;i++)c.bastionWave(p,0,i,[new T.Vector3(),new T.Vector3()]);
+ expect(shots).toHaveLength(24);expect(shots.filter(s=>s.air)).toHaveLength(8);
+ air.root.position.set(2,7,9);expect(shots.find(s=>s.air)!.target.position().y).toBeCloseTo(7.3);
+ const hp=air.hp;shots.find(s=>s.air)!.target.hit(4);expect(air.hp).toBe(hp-4);
+ expect(shots.filter(s=>!s.air&&s.target.position().x<0)).toHaveLength(8);
+});

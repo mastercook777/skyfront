@@ -8,7 +8,7 @@ import {weapons,legacyWeapon,flightTime,pathLift,guidedMissile,fireSignatures,ty
 export type {Weapon} from './weapons';
 export type LockTarget={position:()=>T.Vector3;alive:()=>boolean;hit:(damage:number)=>void};
 type Particle={mesh:T.Mesh;age:number;life:number;start:number;end:number;velocity:T.Vector3;fresh?:boolean;flashStretch?:number};
-type Projectile={mesh:T.Mesh;trace:T.Mesh;start:T.Vector3;end:T.Vector3;age:number;life:number;trajectory:Trajectory;distance:number;weapon:Weapon;enemy:boolean;cosmetic:boolean;halo?:T.Mesh};
+type Projectile={salvo?:boolean;mesh:T.Mesh;trace:T.Mesh;start:T.Vector3;end:T.Vector3;age:number;life:number;trajectory:Trajectory;distance:number;weapon:Weapon;enemy:boolean;cosmetic:boolean;halo?:T.Mesh};
 type Missile={body:T.Group;flame:T.Mesh;smokeCarry:number;trail?:MissileTrail;lane:number;age:number;delay:number;life:number;start:T.Vector3;heading:number;arc:number;target:LockTarget;damage:number;launched:boolean;last:T.Vector3;side:number;launchOrigin:()=>T.Vector3;initialOrigin:T.Vector3;cosmetic:boolean;airOnly?:boolean;micro?:boolean};
 const sparkGeo=new T.CapsuleGeometry(.055,.36,2,5);
 const ball=new T.IcosahedronGeometry(1,0),ring=new T.RingGeometry(.8,1,32),bullet=new T.CapsuleGeometry(.085,.68,2,5),slug=new T.CapsuleGeometry(.095,.30,3,6),shell=new T.CapsuleGeometry(.14,.48,2,6),rocket=new T.CapsuleGeometry(.15,.85,3,6),cone=new T.ConeGeometry(.18,.65,6),up=new T.Vector3(0,1,0);
@@ -131,7 +131,13 @@ export class BattleFX{
   const traceOnly=trajectory.body==='traceOnly';const trace=new T.Mesh(traceOnly?taperedTracerGeo:tracerGeo,new T.MeshBasicMaterial({color:c,transparent:true,opacity:traceOnly?.88:solid?.65:.87,depthWrite:false,toneMapped:solid,blending:trajectory.motion==='beam'?T.AdditiveBlending:T.NormalBlending}));trace.name='battle-tracer';trace.visible=false;this.scene.add(mesh,trace);
   const distance=a.distanceTo(b),life=flightTime(trajectory,distance);let halo:T.Mesh|undefined;
   if(trajectory.motion==='beam'){halo=new T.Mesh(tracerGeo,new T.MeshBasicMaterial({color:c,transparent:true,opacity:.34,depthWrite:false,blending:T.AdditiveBlending}));halo.name='battle-beam-halo';this.scene.add(halo);const delta=b.clone().sub(a);for(const m of [trace,halo]){m.position.copy(a).lerp(b,.5);m.quaternion.setFromUnitVectors(up,dir);m.scale.set(m===trace?.10:trajectory.trailWidth,delta.length(),m===trace?.10:trajectory.trailWidth);m.visible=true;}trace.name='battle-beam';(trace.material as T.MeshBasicMaterial).color.setHex(0xe9ffff);this.impact(b,weapon);}
-  this.projectiles.push({mesh,trace,start:a.clone(),end:b.clone(),age:0,life,trajectory,distance,weapon,enemy,cosmetic,halo});
+  this.projectiles.push({salvo:id==='bastionSalvo',mesh,trace,start:a.clone(),end:b.clone(),age:0,life,trajectory,distance,weapon,enemy,cosmetic,halo});
+ }
+ private salvoGroundImpact(end:T.Vector3,normal:T.Vector3){
+  const p=end.clone().setY(Math.max(.22,surfaceY(end.x,end.z)+.12));
+  if(this.particles.length<170){this.particle(p.clone().add(new T.Vector3(0,.16,0)),0xffefb7,.4,1.15,.10);this.particle(p,0xffac51,.42,1.45,.18);this.sparks(p,4,4.8,normal);}
+  if(this.clouds.length<60)this.cloud(p,0xb4a38b,.58,2.4,.65,new T.Vector3(normal.x*.8,.85,normal.z*.8),.78);
+  if(!isWater(p.x,p.z)){this.onGroundDisturbance?.(p.x,p.z,1.8,.48);if(this.scars.length<48)this.mark(p,1.55);}
  }
  private removeProjectile(p:Projectile){this.scene.remove(p.mesh,p.trace);(p.mesh.material as T.Material).dispose();(p.trace.material as T.Material).dispose();if(p.halo){this.scene.remove(p.halo);(p.halo.material as T.Material).dispose();}}
  salvo(origin:T.Vector3,heading:number,targets:LockTarget[],enemy=false,launchOrigin=()=>origin.clone(),cosmetic=false,profile?:SalvoProfile,launchOffset?:(side:number,heading:number)=>T.Vector3,airOnly=false){
@@ -147,14 +153,14 @@ export class BattleFX{
    this.missiles.push({body,flame,smokeCarry:0,lane,age:0,delay:spec.delay,life:.60+spec.arc*.045,start,heading,arc:spec.arc,target,damage:spec.damage,launched:false,last:start.clone(),side:spec.side,launchOrigin,initialOrigin:origin.clone(),cosmetic,airOnly});
   }
  }
- microSalvo(origin:T.Vector3,heading:number,side:number,lane:number,target:LockTarget,damage:number){
+ microSalvo(origin:T.Vector3,heading:number,side:number,lane:number,target:LockTarget,damage:number,airOnly=false){
   const body=new T.Group();body.name='bastion-micro-missile';body.scale.setScalar(.48);
   const hull=new T.Mesh(rocket,new T.MeshStandardMaterial({color:0xe3b32c,roughness:.68,metalness:.12})),nose=new T.Mesh(missileNose,new T.MeshStandardMaterial({color:0xffd34a,roughness:.60}));nose.position.y=.62;
   const collar=new T.Mesh(microCollarGeo,new T.MeshStandardMaterial({color:0x3b4140,roughness:.8}));collar.position.y=-.38;
   const flame=new T.Mesh(missileExhaust,new T.MeshBasicMaterial({color:0xffba52,toneMapped:false,transparent:true,depthWrite:false}));flame.name='missile-exhaust';flame.rotation.z=Math.PI;flame.position.y=-.88;
   body.add(hull,nose,collar,flame);body.visible=false;this.scene.add(body);
   const start=origin.clone();
-  this.missiles.push({body,flame,smokeCarry:0,lane,age:0,delay:.012+(lane%2)*.028,life:.66+(lane%3)*.035,start,heading,arc:0,target,damage,launched:false,last:start.clone(),side,launchOrigin:()=>origin.clone(),initialOrigin:origin.clone(),cosmetic:false,micro:true});
+  this.missiles.push({body,flame,smokeCarry:0,lane,age:0,delay:.012+(lane%2)*.028,life:.66+(lane%3)*.035,start,heading,arc:0,target,damage,launched:false,last:start.clone(),side,launchOrigin:()=>origin.clone(),initialOrigin:origin.clone(),cosmetic:false,micro:true,airOnly});
  }
  private removeMissile(m:Missile){m.trail?.finish();this.scene.remove(m.body);const materials=new Set<T.Material>();m.body.traverse(o=>{if(o instanceof T.Mesh)materials.add(o.material as T.Material);});for(const mat of materials)mat.dispose();}
  clear(){for(const w of this.wrecks)this.scene.remove(w.root);this.wrecks=[];for(const c of this.clouds)this.releaseCloud(c.sprite);this.clouds=[];for(const s of this.scars){this.scene.remove(s.mesh);this.scarPool.push(s.mesh);}this.scars=[];for(const p of this.particles)this.release(p.mesh);this.particles=[];for(const p of this.projectiles)this.removeProjectile(p);this.projectiles=[];for(const m of this.missiles)this.removeMissile(m);this.missiles=[];for(const t of this.trails){this.scene.remove(t.mesh);this.trailPool.push(t);}this.trails=[];this.trailTime=0;}
@@ -168,7 +174,7 @@ export class BattleFX{
    const next=sample(t),v=next.clone().sub(p.mesh.position);if(v.lengthSq()>.00001)p.mesh.quaternion.setFromUnitVectors(up,v.normalize());p.mesh.position.copy(next);
    if(profile.trail==='smoke'){if(Math.floor(p.age/.07)>Math.floor((p.age-dt)/.07))this.cloud(next,0x9b9b90,.32,.96,.76,new T.Vector3(.1,.28,0),.64);}else{const tail=sample(Math.max(0,t-profile.trailTime/p.life)),delta=next.clone().sub(tail),len=delta.length();if(len>.001){p.trace.visible=true;p.trace.position.copy(tail).lerp(next,.5);p.trace.quaternion.setFromUnitVectors(up,delta.divideScalar(len));const w=profile.trailWidth;p.trace.scale.set(w,len,w);}}
    if(t<1)return true;
-   this.removeProjectile(p);this.impact(p.end,p.weapon,p.start.clone().sub(p.end).normalize());if(!p.cosmetic&&(p.weapon==='shell'||p.weapon==='artillery'))this.onStructureImpact?.(p.end,p.weapon==='artillery'?76:38,p.weapon==='artillery'?5.5:3.2);return false;
+   this.removeProjectile(p);if(p.salvo)this.salvoGroundImpact(p.end,p.start.clone().sub(p.end).normalize());else this.impact(p.end,p.weapon,p.start.clone().sub(p.end).normalize());if(!p.cosmetic&&(p.weapon==='shell'||p.weapon==='artillery'))this.onStructureImpact?.(p.end,p.weapon==='artillery'?76:38,p.weapon==='artillery'?5.5:3.2);return false;
   });
   this.missiles=this.missiles.filter(m=>{m.age+=dt;if(m.age<m.delay)return true;if(!m.launched){m.launched=true;const offset=m.launchOrigin().sub(m.initialOrigin);m.start.add(offset);m.last.copy(m.start);m.smokeCarry=0;m.body.position.copy(m.start);m.body.visible=true;m.trail=this.acquireTrail(m.micro?.57:1);const launchDirection=(m.micro?microSalvoPosition(m.start,m.heading,m.target.position(),.001,m.side,m.lane):circusPosition(m.start,m.heading,m.target.position(),.001,m.side,m.lane,m.arc)).sub(m.start).normalize();m.body.quaternion.setFromUnitVectors(up,launchDirection);m.trail?.append(m.start.clone().addScaledVector(launchDirection,m.micro?-.56:-1.18),this.trailTime-Math.min(dt,m.age-m.delay));battleAudio.play(guidedMissile.sound,m.start);this.particle(m.start,color.hot,.3,.8,.16);}
    const t=Math.min(1,(m.age-m.delay)/m.life),end=m.target.position();
@@ -185,7 +191,7 @@ export class BattleFX{
     this.cloud(q,0xd0d1c5,.44,1.28,1.05,new T.Vector3(.07,.16,.025),.48,.94);
    }
    m.smokeCarry=(m.smokeCarry+distance)%step;m.last.copy(next);
-   if(t<1)return true;this.burst(end,!m.micro);if(m.micro&&this.particles.length<174){this.particle(end.clone().setY(.23),color.hot,.38,2.45,.23,new T.Vector3(),true);this.particle(end,color.fire,.35,1.25,.23);if(!isWater(end.x,end.z))this.onGroundDisturbance?.(end.x,end.z,2.7,.45);}if(!m.cosmetic){if(!m.airOnly)this.onStructureImpact?.(end,m.micro?21:65,m.micro?2.7:4.8);if(m.target.alive())m.target.hit(m.damage);}this.removeMissile(m);return false;});
+   if(t<1)return true;this.burst(end,!m.micro);if(m.micro&&!m.airOnly&&this.particles.length<174){this.particle(end.clone().setY(.23),color.hot,.38,2.45,.23,new T.Vector3(),true);this.particle(end,color.fire,.35,1.25,.23);if(!isWater(end.x,end.z))this.onGroundDisturbance?.(end.x,end.z,2.7,.45);}if(!m.cosmetic){if(!m.airOnly)this.onStructureImpact?.(end,m.micro?21:65,m.micro?2.7:4.8);if(m.target.alive())m.target.hit(m.damage);}this.removeMissile(m);return false;});
   this.trails=this.trails.filter(t=>{if(t.update(this.trailTime))return true;this.scene.remove(t.mesh);this.trailPool.push(t);return false;});
   this.clouds=this.clouds.filter(c=>{c.age+=dt;const t=c.age/c.life;if(t>=1){this.releaseCloud(c.sprite);return false;}c.sprite.position.addScaledVector(c.velocity,dt);const size=T.MathUtils.lerp(c.size,c.end,Math.sqrt(t));c.sprite.scale.set(size,size*c.flatten,1);c.sprite.material.opacity=c.opacity*Math.min(1,t*12)*(1-t);return true;});
   this.scars=this.scars.filter(s=>{s.age+=dt;if(s.age>=50){this.scene.remove(s.mesh);this.scarPool.push(s.mesh);return false;}(s.mesh.material as T.MeshBasicMaterial).opacity=.73*Math.min(1,(50-s.age)/10);return true;});

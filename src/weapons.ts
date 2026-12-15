@@ -7,7 +7,7 @@ export type Trajectory={motion:'direct'|'shallow'|'lob'|'beam'|'link';body:'trac
 type WeaponProfile={family:'ballistic'|'energy'|'utility';visual:Weapon;sound:Sound;label:string;trajectory:Trajectory;previewOnly?:boolean};
 export const weapons:Record<WeaponId,WeaponProfile>={
  serviceRifle:{family:'ballistic',visual:'bullet',sound:'bullet',label:'Service rifle',trajectory:{motion:'direct',body:'tracer',pace:90,minTime:.08,lift:0,maxLift:0,trail:'streak',trailTime:.044,trailWidth:.079,size:.68,glow:0xffe6a4}},
- bastionSalvo:{family:'ballistic',visual:'bullet',sound:'gatling',label:'VF-02 Full Salvo',trajectory:{motion:'direct',body:'traceOnly',pace:135,minTime:.055,lift:0,maxLift:0,trail:'streak',trailTime:.066,trailWidth:.18,size:1.15,glow:0xffc866}},
+ bastionSalvo:{family:'ballistic',visual:'bullet',sound:'salvoGatling',label:'VF-02 Full Salvo',trajectory:{motion:'direct',body:'traceOnly',pace:135,minTime:.055,lift:0,maxLift:0,trail:'streak',trailTime:.066,trailWidth:.18,size:1.15,glow:0xffc866}},
  bastionGatling:{family:'ballistic',visual:'bullet',sound:'gatling',label:'VF-02 Gatling',trajectory:{motion:'direct',body:'traceOnly',pace:112,minTime:.055,lift:0,maxLift:0,trail:'streak',trailTime:.035,trailWidth:.085,size:.85,glow:0xffd99b}},
  heavyAutocannon:{family:'ballistic',visual:'bullet',sound:'heavyAutocannon',label:'Heavy autocannon',trajectory:{motion:'direct',body:'traceOnly',pace:64,minTime:.15,lift:0,maxLift:0,trail:'short',trailTime:.038,trailWidth:.105,size:1.08,glow:0xffce82}},
  aircraftCannon:{family:'ballistic',visual:'bullet',sound:'aa',label:'Aircraft cannon',trajectory:{motion:'direct',body:'traceOnly',pace:65,minTime:.22,lift:0,maxLift:0,trail:'streak',trailTime:.10,trailWidth:.19,size:1,glow:0xffe1a0}},
@@ -34,7 +34,7 @@ export function pathLift(p:Trajectory,distance:number,t:number){const u=Math.max
 export type FireSignature={flash:number;length:number;life:number;smoke:number;kick:number;recover:number;pitch:number};
 export const fireSignatures:Record<WeaponId,FireSignature>={
  serviceRifle:{flash:.27,length:1.1,life:.065,smoke:0,kick:.045,recover:.115,pitch:.035},
- bastionSalvo:{flash:.65,length:1.85,life:.048,smoke:0,kick:.09,recover:.065,pitch:.035},
+ bastionSalvo:{flash:.88,length:2.1,life:.064,smoke:.20,kick:.09,recover:.065,pitch:.035},
  bastionGatling:{flash:.43,length:1.5,life:.042,smoke:0,kick:.06,recover:.065,pitch:.025},
  heavyAutocannon:{flash:.49,length:1.18,life:.065,smoke:.48,kick:.14,recover:.19,pitch:.08},
  aircraftCannon:{flash:.76,length:1.6,life:.115,smoke:.12,kick:.06,recover:.16,pitch:0},

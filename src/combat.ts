@@ -18,7 +18,7 @@ import {createUnitHealth} from './unit-health';
 import {Melee} from './melee';
 import {Equipment} from './equipment';
 import {GatlingCycle,GATLING_PAIR_DAMAGE_SCALE} from './bastion/gatling';
-import {FULL_SALVO_RANGE,FULL_SALVO_HALF_ANGLE,FULL_SALVO_MISSILE_DAMAGE,FULL_SALVO_SPLASH,salvoPoint,salvoAngle,inSalvoSector} from './bastion/full-salvo';
+import {FULL_SALVO_RANGE,FULL_SALVO_HALF_ANGLE,FULL_SALVO_MISSILE_DAMAGE,FULL_SALVO_DAMAGE_TICK,FULL_SALVO_PAIR_INTERVAL,SalvoAllocation,salvoPoint,inSalvoSector} from './bastion/full-salvo';
 import {deck,model,type Card} from './army';
 import type {Rival} from './rival';
 import type {Soldier} from './army';
@@ -52,7 +52,7 @@ export class Combat {
  extractForAirlift(e:Enemy){if(!canTransport(e.card.id)||e.hp<=0||e.fall!==0||e.carried||!this.enemies.includes(e))return false;this.enemies=this.enemies.filter(u=>u!==e);this.scene.remove(e.root);e.carried=true;e.bar.parent!.visible=false;return true;}
  restoreAirlift(e:Enemy,x:number,z:number,lane:number,fall:number){if(!canTransport(e.card.id)||!e.carried||e.hp<=0||!walkable(x,z)||this.enemies.length>=this.unitCap)return false;e.carried=false;e.root.position.set(x,fall,z);e.fall=fall;e.lane=lane;e.homeX=POST_X+3.8;e.homeZ=lane;e.assault=false;e.nav=navigator();e.repairDrop=tacticalRepairSites.some(s=>Math.hypot(s.x-x,s.z-z)<4.8);this.groundCommand.drop(e);this.enemies.push(e);this.scene.add(e.root);return true;}
  remove(e:Enemy){this.scene.remove(e.root);disposeUnit(e.root);}
- clear(){this.exchange=null;for(const e of this.enemies)this.remove(e);this.enemies=[];this.fx.clear();this.melee.reset();this.gatling.reset();this.bastionOverride=false;this.heroShots=[];this.heroAim=null;}
+ clear(){this.exchange=null;for(const e of this.enemies)this.remove(e);this.enemies=[];this.fx.clear();this.melee.reset();this.gatling.reset();this.salvoAllocation.reset();this.bastionOverride=false;this.heroShots=[];this.heroAim=null;}
  reset(){this.groundCommand.reset();this.heavyAACooldowns=new WeakMap();this.playerAirborne=false;this.helicopterTracks=new WeakMap();this.helicopterFinishing=new WeakSet();this.airCd=this.blueAirDefense=this.orangeAirDefense=0;this.airGunFiring=false;this.airTrack=undefined;this.clear();this.equipment.reset();this.unitCap=36;this.hp=100;this.maxHp=100;this.kills=0;this.rivalKills=0;this.cd=0;this.hit=0;this.blueDefense=this.orangeDefense=0;}
  nearest(x:number,z:number,range:number,air=false,attacker=air?'aa':'ground'):Enemy|Rival|null{
   let best:Enemy|Rival|null=null,score=Infinity;
@@ -117,42 +117,48 @@ export class Combat {
   const origin=heavyAAMuzzle(u.root),q=target.position(),heading=Math.atan2(q.x-origin.x,q.z-origin.z);this.heavyAACooldowns.set(u,HEAVY_AA.interval);
   this.fx.salvo(origin,heading,[target],side===-1,()=>origin.clone(),false,{targets:1,perTarget:1,damage:HEAVY_AA.damage},()=>new T.Vector3(),true);
  }
- fireWeapon(a:T.Vector3,b:T.Vector3,enemy:boolean,id:WeaponId,audible=true){const p=weaponPresentation(id);if(!p.previewOnly&&p.visual){if(id==='bastionGatling'||id==='bastionSalvo')this.fx.shot(a,b,enemy,p.visual,p.sound,id,false,audible);else this.fx.shot(a,b,enemy,p.visual,p.sound,id);}}
+ fireWeapon(a:T.Vector3,b:T.Vector3,enemy:boolean,id:WeaponId,audible=true){const p=weaponPresentation(id);if(!p.previewOnly&&p.visual){if(id==='bastionGatling'||id==='bastionSalvo')this.fx.shot(a,b,enemy,p.visual,p.sound,id,id==='bastionSalvo',audible);else this.fx.shot(a,b,enemy,p.visual,p.sound,id);}}
  blast(pos:T.Vector3,large=false){this.fx.burst(pos,large);}
  salvo(origin:T.Vector3,heading:number,targets:(Enemy|Rival)[],launchOrigin=()=>origin.clone(),profile?:import('./war').SalvoProfile,launchOffset?:(side:number,heading:number)=>T.Vector3){this.fx.salvo(origin,heading,targets.map(e=>({position:()=>e.root.position.clone().add(new T.Vector3(0,1,0)),alive:()=>e.hp>0&&('hero' in e?e===this.rival:this.enemies.includes(e)),hit:damage=>this.playerHit(e,damage,'missile')})),false,launchOrigin,false,profile,launchOffset);}
  damageHQ(match:Match,team:'blue'|'orange',damage:number,source:HQDamageSource,role:Role){const before=match[team];match.damage(team,damage,source);this.report.add(team==='blue'?'orange':'blue',role,'hq',before-match[team]);}
  damageEnemy(target:Enemy|Rival,damage:number,role?:Role){this.deal(()=>this.applyEnemyDamage(target,damage,role));}
  private applyEnemyDamage(target:Enemy|Rival,damage:number,role?:Role){if(target.hp<=0||'card' in target&&target.carried)return;if('hero' in target){const before=target.hp;target.hp=Math.max(0,target.hp-damage);this.report.hit('blue',role,before,target.hp,0,0,!target.ground,false);if(target.hp===0){this.kills++;this.rivalKills++;this.blast(target.root.position,true);}return;}const before=target.hp,shield=target.shield;const absorb=Math.min(target.shield,damage);target.shield-=absorb;target.hp-=damage-absorb;this.report.hit('blue',role,before,target.hp,shield,target.shield,isAir(target.card.id));if(target.hp<=0){this.report.add('orange',target.card.id,'lost');this.blast(target.root.position,true);this.fx.wreck(target.root.position,target.heading,target.card.id);this.remove(target);this.enemies=this.enemies.filter(e=>e!==target);this.kills++;}}
- private bastionSector(p:{x:number;z:number},heading:number){
-  return this.enemies.filter(e=>e.hp>0&&!e.carried&&!e.fall&&!isAir(e.card.id)&&inSalvoSector(p,heading,e.root.position));
+ private readonly salvoAllocation=new SalvoAllocation<Enemy|Rival>();
+ beginBastionSalvo(){this.salvoAllocation.reset();}
+ private salvoAlive(e:Enemy|Rival){return e.hp>0&&('card' in e?!e.carried&&!e.fall&&this.enemies.includes(e):this.rival===e);}
+ private salvoAir(e:Enemy|Rival){return 'card' in e?isAir(e.card.id):!e.ground;}
+ private bastionSector(p:{x:number;z:number},heading:number,air:boolean){
+  const all:(Enemy|Rival)[]=this.rival?[...this.enemies,this.rival]:this.enemies;
+  return all.filter(e=>this.salvoAlive(e)&&(air||!this.salvoAir(e))&&inSalvoSector(p,heading,e.root.position));
  }
- bastionSweep(p:{x:number;z:number},heading:number,angles:readonly number[],damage:number){
-  for(const a of angles){
-   const targets=this.bastionSector(p,heading).filter(e=>Math.abs(salvoAngle(p,heading,e.root.position)-a)<.19)
-    .sort((a,b)=>Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)-Math.hypot(b.root.position.x-p.x,b.root.position.z-p.z));
-   const t=targets[0],end=salvoPoint(p,heading,a);
-   // Keep the beam stream on the mechanical traverse rather than snapping
-   // both gun meshes toward successive individual targets.
-   const reach=t?Math.hypot(t.root.position.x-p.x,t.root.position.z-p.z):FULL_SALVO_RANGE;
-   const impact=salvoPoint(p,heading,a,reach);
-   const q=new T.Vector3(impact.x,t?.root.position.y!==undefined?t.root.position.y+1:.4,impact.z);
-   this.heroShots.push({target:q,weapon:'bastionSalvo',secondary:false},{target:q,weapon:'bastionSalvo',secondary:true});
-   if(t)this.playerHit(t,damage*GATLING_PAIR_DAMAGE_SCALE,'rifle');
-   this.heroAim=new T.Vector3(end.x,.7,end.z);
+ bastionAreaDamage(p:{x:number;z:number},heading:number,ticks:number,damage:number){
+  // One full baseline DPS per eligible ground target, independent of tracer
+  // angles, visible projectile collisions or the number of other enemies.
+  const power=damage*GATLING_PAIR_DAMAGE_SCALE/FULL_SALVO_PAIR_INTERVAL*FULL_SALVO_DAMAGE_TICK;
+  for(let i=0;i<ticks;i++)for(const target of this.bastionSector(p,heading,false))this.playerHit(target,power,'rifle');
+ }
+ bastionSweep(p:{x:number;z:number},heading:number,angles:readonly number[]){
+  for(const angle of angles){
+   // Ground-raking spectacle only: small deterministic spread and varying
+   // impact depth create a dense row of debris without steering at units.
+   const n=this.heroShots.length/2,range=FULL_SALVO_RANGE*(.51+.45*(.5+.5*Math.sin(angle*13+n*1.73)));
+   const left=salvoPoint(p,heading,angle-.025,range),right=salvoPoint(p,heading,angle+.025,Math.min(FULL_SALVO_RANGE,range+1.5));
+   this.heroShots.push({target:new T.Vector3(left.x,.32,left.z),weapon:'bastionSalvo',secondary:false},{target:new T.Vector3(right.x,.32,right.z),weapon:'bastionSalvo',secondary:true});
   }
  }
  bastionWave(p:{x:number;z:number},heading:number,wave:number,ports:readonly T.Vector3[]){
-  const candidates=this.bastionSector(p,heading);
+  const candidates=this.bastionSector(p,heading,true);
   for(const [i,origin] of ports.entries()){
    const side=i===0?-1:1,lane=wave*2+i,spread=.14+.84*((wave%6)/5);
-   const a=side*FULL_SALVO_HALF_ANGLE*spread;
-   const q=salvoPoint(p,heading,a,FULL_SALVO_RANGE*(.49+.46*((wave*5%12)/11)));
-   const chosen=candidates.filter(e=>side*salvoAngle(p,heading,e.root.position)>=-.12)
-    .sort((a,b)=>Math.hypot(a.root.position.x-q.x,a.root.position.z-q.z)-Math.hypot(b.root.position.x-q.x,b.root.position.z-q.z))[0];
-   const point=chosen?chosen.root.position.clone().setY(.4):new T.Vector3(q.x,.4,q.z);
-   this.fx.microSalvo(origin,heading,side,lane,{position:()=>point,alive:()=>true,hit:power=>{
-    for(const e of this.enemies)if(e.hp>0&&!e.carried&&!e.fall&&!isAir(e.card.id)&&inSalvoSector(p,heading,e.root.position)&&Math.hypot(e.root.position.x-point.x,e.root.position.z-point.z)<=FULL_SALVO_SPLASH)this.playerHit(e,power,'missile');
-   }},FULL_SALVO_MISSILE_DAMAGE);
+   const q=salvoPoint(p,heading,side*FULL_SALVO_HALF_ANGLE*spread,FULL_SALVO_RANGE*(.49+.46*((wave*5%12)/11)));
+   const chosen=this.salvoAllocation.take(candidates.filter(e=>this.salvoAlive(e)));
+   const last=chosen?chosen.root.position.clone().add(new T.Vector3(0,this.salvoAir(chosen)?.3:1,0)):new T.Vector3(q.x,.4,q.z);
+   // Follow a live target in 3D, including aircraft. If it dies, the
+   // already launched round finishes at its last known point, without damage.
+   this.fx.microSalvo(origin,heading,side,lane,{position:()=>{
+    if(chosen&&this.salvoAlive(chosen)){last.copy(chosen.root.position);last.y+=this.salvoAir(chosen)?.3:1;}
+    return last;
+   },alive:()=>!!chosen&&this.salvoAlive(chosen),hit:power=>{if(chosen&&this.salvoAlive(chosen))this.playerHit(chosen,power,'missile');}},FULL_SALVO_MISSILE_DAMAGE,!!chosen&&this.salvoAir(chosen));
   }
  }
  update(dt:number,x:number,z:number,ground:boolean,damage:number,range:number,friends:Soldier[]=[],twin=false,match?:Match,territory?:Territory,pierce=false,training=false){
