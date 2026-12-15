@@ -52,11 +52,13 @@ function show(next:HubMode){
 $('mission').onclick=()=>show('operation');$('unit').onclick=()=>show(route.searchParams.get('view')==='operation'?'operation':'hangar');if(route.searchParams.get('loadout')==='1')configuration.open();$('training').onclick=()=>show('simulator');
 show(route.searchParams.get('view')==='simulator'?'simulator':'hangar');
 installHubMusic(app,$('hub-music') as HTMLButtonElement,scope);
-const hubPad=new PadInput();
-scope.events(window).addEventListener('blur',()=>hubPad.reset());
+const hubPad=new PadInput();let hubPadFocused=true;
+scope.events(window).addEventListener('blur',()=>{hubPadFocused=false;hubPad.reset();});
+scope.events(window).addEventListener('focus',()=>{hubPadFocused=true;hubPad.reset();});
+scope.events(window).addEventListener('pointerdown',()=>{hubPadFocused=true;});
 scope.events(document).addEventListener('visibilitychange',()=>hubPad.reset());
 function hubPadFrame(){
- const p=hubPad.read(connectedPad(),!document.hidden&&document.hasFocus());
+ const p=hubPad.read(connectedPad(),!document.hidden&&hubPadFocused);
  if(!p.connected)delete app.dataset.gamepad;
  if(p.active){app.dataset.gamepad='true';const k=padKeys;
   if(p.pressed(k.up)||p.pressed(k.left))padFocus(app,-1);
