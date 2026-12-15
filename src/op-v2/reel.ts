@@ -8,6 +8,7 @@ import {plate} from './optics';
 import {TakeOneMedia} from './media';
 import {detail,salvo} from './flight';
 import {launch} from './catapult';
+import type {Studio} from './studio';
 import {LivingPortrait} from './portrait';
 
 type C=CanvasRenderingContext2D;
@@ -55,7 +56,8 @@ function instrument(c:C,q:number,green:boolean){
 export class Reel{
  mediaClock(){return typeof AudioContext==='undefined'?new TakeOneMedia():undefined}
  readonly detail=detail;
- readonly salvo=salvo;
+ readonly salvo:typeof salvo;
+ private signal?:HTMLImageElement;
  private rear=cel('astern');
  private rail=cel('rail');
  private low=cel('ready');
@@ -63,11 +65,16 @@ export class Reel{
  private radio=cel('radio');
  private hand=cel('arm');
  private console=cel('panel');
- private coil=cel('coil');
- private swing=cel('swing');
- readonly images=[this.rear,this.rail,this.low,this.up,this.radio,this.hand,this.console,this.coil,this.swing];
+ private coil?:HTMLImageElement;
+ private swing?:HTMLImageElement;
+ readonly images=[this.rear,this.rail,this.low,this.up,this.radio,this.hand,this.console];
+ constructor(readonly studio?:Studio){
+  this.salvo=studio?.volley??salvo;
+  if(studio)this.images.push(this.signal=cel('wingbeat'));
+  else this.images.push(this.coil=cel('coil'),this.swing=cel('swing'));
+ }
  launch(c:C,guide:HTMLImageElement,plane:HTMLImageElement,sky:HTMLImageElement,t:number){return launch(c,this.rear,guide,plane,sky,t)}
- cast(a:HTMLCanvasElement,b:HTMLCanvasElement){return [new LivingPortrait(a,false),new LivingPortrait(b,true)]}
+ cast(a:HTMLCanvasElement,b:HTMLCanvasElement){return this.studio?.cast(a,b)??[new LivingPortrait(a,false),new LivingPortrait(b,true)]}
  format(canvas:HTMLCanvasElement,id:string){
   const high=!matchMedia('(pointer:coarse)').matches&&['pilot','throttle','launch','formation'].includes(id);
   const w=high?1664:1280;
@@ -147,6 +154,7 @@ export class Reel{
   c.restore();return {...pose,travel:q,angle};
  }
  track(id:Parameters<typeof raidCamera>[0],p:number,t:number){
+  if(this.studio)return this.studio.track(id,p,t);
   const a=raidCamera(id,p),h=raidPose(id,p);
   const u=ease((t-20.4)/2.45)*(1-ease((t-RAID_ASCENT_START)/1.23));
   const turn=ease((t-22.78)/1.75),lift=ease((t-RAID_ASCENT_START)/.91);
@@ -159,6 +167,7 @@ export class Reel{
  swingTime(t:number,source:number){
   if(t<RAID_GROUND_START+.51||t>RAID_HIT+.49)return source;
   const age=t-RAID_HIT;
+  if(this.studio)return this.studio.action(age);
   return age<-.12?.16*ease((age+.76)/.64):age<.1?.16+.56*ease((age+.12)/.22):.72+.28*ease((age-.1)/.39);
  }
  body(r:Rig,t:number){
@@ -166,6 +175,7 @@ export class Reel{
   if(age<-.90||age>.61)return;
   const land=bump((age+.90)/.38),brace=ease((age+.75)/.44)*(1-ease((age+.14)/.17));
   const lunge=ease((age+.12)/.14)*(1-ease((age-.21)/.4));
+  const grip=this.studio?.wrist(r);
   const crouch=.4*land+.27*brace+.53*lunge;
   r.pelvis.position.y-=crouch;
   r.pelvis.position.z+=.38*lunge-.26*brace;
@@ -180,9 +190,13 @@ export class Reel{
    r.knees[i].rotation.x+=bend*1.94;
    r.feet[i].rotation.x-=stride+bend*.94;
   }
+  grip?.();
+  this.studio?.plant(r,t);
   syncWeapons(r);
  }
  strike(c:C,t:number){
+  if(this.signal)return this.studio!.signal(c,t,this.signal);
+  if(!this.coil||!this.swing)return;
   const a=t-RAID_HIT;
   if(a< -beat||a>.195)return;
   frame(c);

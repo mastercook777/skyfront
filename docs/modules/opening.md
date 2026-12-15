@@ -4,9 +4,17 @@ Producer approved isolated formal OP/title on 2026-12-11. This does not pass the
 ## New cast review (2026-12-15)
 Producer requests a static first pass in the OP lab. Use /sortie.html?cast=new (append &preview=title for direct Title) and /battle-sortie.html?cast=new for the Hub insert. Existing timing, soundtrack and launch/formation assets unchanged. New pilot, helmet and Operator PNG masters are normalized into alpha WebP at build; no legacy blink/hair patches applied. Production and mounted runtime retain the approved previous cast until acceptance. No mouth/eye animation.
 
+## OP V2 S · 2026-12-15
+
+/op-v2s.html adds Studio to R's Reel. The launch, music, shot boundaries, Title blocking and prior routes stay in place. No production promotion. Review with CHROME_CHANNEL=chrome REVISION=S FULL_TAKE=1 node scripts/review-op-v2.mjs after build.
+
+- Stage the three releases in separate lanes, inherit bay velocity and settle before dispatch. Render additional landscape and batched detail only on the OP stage.
+- wingbeat.webp is an experimental atlas based on the R illustrations, with back wings and unlit sockets. Animate the lens and hilt inside diagonal apertures before the strike. Preserve 24.56352 contact on the actual A2 rig. Sample the trail from the blade in world space. Reframe the existing two salvo cels.
+- Use one continuous shared-vertex surface per original cast-v2 portrait, with a separate lid texture. Protect the entire headset and boom from hair motion. No extra drawn strands. Keep the R portraits isolated for comparison.
+
 ## OP V2 R · 2026-12-15
 
-Only /op-v2r.html constructs Reel. Add ?preview=title for the silent idle view. The two new transport cues seek within the same Take 1 audio. Keep both this and /op-v2.html separate from formal until review.
+/op-v2r.html constructs Reel without Studio. Add ?preview=title for the silent idle view. The two new transport cues seek within the same Take 1 audio. Keep both this and /op-v2.html separate from formal until review.
 
 - Ten experimental WebPs in public/op/direction follow the new cast and A2 KEY references. Rear ignition and wheel projection use the guide painting's vanishing point. The 13.838 vocal changes viewpoint to the departing jet. Its terminal framing matches the old formation join. Do not reuse the three-quarter painting on the runway.
 - The 3D rig crouches, braces and follows through, with two illustrated close-ups straddling 24.56352. Retain 28.805 and all other raid and salvo cues. R7 escorts and original Title staging remain. Cast animation uses the confirmed cast-v2 portraits, independent masks, wind curves, eyes and breath. No external animation runtime.

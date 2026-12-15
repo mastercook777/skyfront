@@ -1,5 +1,5 @@
 // Run after npm run build. Set CHROME_CHANNEL=chrome for installed Chrome.
-// With a Pages base URL this also checks the published workspace and all three cuts.
+// With a Pages base URL this also checks the published workspace and prior cuts.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {preview} from 'vite';
@@ -7,7 +7,10 @@ import {mkdir} from 'node:fs/promises';
 
 const server=process.argv[2]?null:await preview({preview:{host:'127.0.0.1',port:5373}});
 const base=process.argv[2]||server.resolvedUrls.local[0];
+const studio=process.env.REVISION==='S';
 const revision=!!process.env.REVISION;
+const route=studio?'op-v2s.html':revision?'op-v2r.html':'op-v2.html';
+const castId=studio?'v2-stage':revision?'v2-director':'v2-motion';
 const out='output/playwright/';
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||undefined,args:['--enable-unsafe-swiftshader']});
@@ -17,7 +20,7 @@ async function run(mobile){
  const tag=mobile?'phone':'desktop';
  const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:900},isMobile:mobile,hasTouch:mobile});
  if(revision&&process.env.NATIVE_TAKE)await page.addInitScript(()=>{
-  if(location.pathname.endsWith('/op-v2r.html'))Object.defineProperty(window,'AudioContext',{value:undefined});
+  if(location.pathname.match(/op-v2[rs]\.html$/))Object.defineProperty(window,'AudioContext',{value:undefined});
  });
  page.on('pageerror',err=>errors.push(err.message));
  page.on('response',r=>{if(!r.ok()&&r.status()>=400)errors.push(r.url())});
@@ -26,7 +29,8 @@ async function run(mobile){
  await page.goto(base+'workspace.html');
  assert.equal(await page.locator('article[data-id="opening-v2"] .primary').getAttribute('href'),'./op-v2.html');
  if(revision)assert.equal(await page.locator('article[data-id="opening-v2r"] .primary').getAttribute('href'),'./op-v2r.html');
- await page.goto(base+(revision?'op-v2r.html':'op-v2.html'));
+ if(studio)assert.equal(await page.locator('article[data-id="opening-v2s"] .primary').getAttribute('href'),'./op-v2s.html');
+ await page.goto(base+route);
  const stage=page.locator('#stage');
  async function checkFrame(){
   const rect=await stage.boundingBox(),{width,height}=page.viewportSize();
@@ -38,11 +42,15 @@ async function run(mobile){
  await checkFrame();
  assert.equal(await stage.getAttribute('data-audio-source'),'bundled');
  if(revision&&process.env.NATIVE_TAKE)assert.equal(await stage.getAttribute('data-audio-clock'),'media');
- assert.equal(await stage.getAttribute('data-cast-review'),revision?'v2-director':'v2-motion');
+ assert.equal(await stage.getAttribute('data-cast-review'),castId);
  assert.equal(await page.locator('#airlift').getAttribute('data-vanguard-livery'),'a2-key');
  assert.equal(await page.locator('#airlift').getAttribute('data-escort-serials'),'02,03');
  assert.equal(new Set(art.filter(p=>p.includes('/cast-v2/'))).size,revision?2:3);
- assert.equal(new Set(art.filter(p=>p.includes('/direction/'))).size,revision?10:0);
+ assert.equal(new Set(art.filter(p=>p.includes('/direction/'))).size,studio?9:revision?10:0);
+ if(studio){
+  assert.ok(art.some(p=>p.endsWith('/direction/wingbeat.webp')));
+  assert.ok(!art.some(p=>/\/(coil|swing)\.webp$/.test(p)));
+ }
  assert.ok(!art.some(p=>!p.includes('/cast-v2/')&&!p.includes('/direction/')),art.join(' '));
  await page.evaluate(()=>{
   window.seen=[];
@@ -103,11 +111,16 @@ async function run(mobile){
   await page.goto(base+'op-v2.html');
   await page.waitForSelector('#watch:enabled',{timeout:50000});
   assert.equal(await stage.getAttribute('data-cast-review'),'v2-motion');
-  await page.goto(base+'op-v2r.html?preview=title');
+  if(studio){
+   await page.goto(base+'op-v2r.html');
+   await page.waitForSelector('#watch:enabled',{timeout:50000});
+   assert.equal(await stage.getAttribute('data-cast-review'),'v2-director');
+  }
+  await page.goto(base+route+'?preview=title');
   await page.locator('#title-start').waitFor({state:'visible',timeout:50000});
-  assert.equal(await stage.getAttribute('data-cast-review'),'v2-director');
+  assert.equal(await stage.getAttribute('data-cast-review'),castId);
   assert.ok(!await page.locator('#slate').isVisible());
-  console.log('Original V2 and standalone V2 R Title OK');
+  console.log('Original V2 and standalone Title OK');
  }
  await page.close();
 }

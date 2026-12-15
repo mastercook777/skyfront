@@ -60,13 +60,13 @@ export class CinematicCleave{
   for(let i=0;i<2;i++){const target=targets[i],source=target.getObjectByName('aim0');if(!source)continue;target.updateMatrixWorld(true);
    const node=source.clone(true),offset=target.worldToLocal(source.getWorldPosition(V())),rotation=source.quaternion.clone();this.root.add(node);this.wrecks.push({node,source,offset,rotation});}
  }
- update(t:number){
+ update(t:number,rigTrail=false){
   const q=cleaveEnvelope(t);this.root.visible=q.active;
   for(let i=0;i<this.wrecks.length;i++){const w=this.wrecks[i],h=raidImpact(t,i),age=Math.max(0,h.age),r=RAID_TARGETS[i];w.source.visible=!h.destroyed;w.node.visible=h.destroyed&&age<1.18;w.node.position.set(r.x+age*(3+i*2),Math.max(.4,w.offset.y+age*(5+i*2)-7*age*age),r.z+(i===0?-1:1)*age*4);w.node.rotation.set(age*3,-Math.PI/2+age*2.7,age*(i===0?-4:3));}
   if(!q.active)return {active:false,shards:0,sparks:0,flash:0};
   // A single fast swept crescent: narrow white cutting edge, cyan body,
   // broad tapered aura; travels from +Z to -Z in the authored saber direction.
-  this.arcs.forEach((m,k)=>{m.visible=q.slash>.002;m.material.uniforms.alpha.value=q.slash*[.55,.88,1][k];const pos=m.geometry.getAttribute('position') as T.BufferAttribute;
+  this.arcs.forEach((m,k)=>{m.visible=!rigTrail&&q.slash>.002;m.material.uniforms.alpha.value=q.slash*[.55,.88,1][k];const pos=m.geometry.getAttribute('position') as T.BufferAttribute;
    const end=-1.28+2.56*q.travel,start=Math.max(-1.28,end-1.85);
    for(let i=0;i<N;i++){const f=i/(N-1),a=start+(end-start)*f,tip=Math.pow(Math.sin(Math.PI*f),.62),r=4.15+.50*Math.sin(Math.PI*f),width=[1.38,.66,.19][k]*tip;
     for(let j=0;j<2;j++){const radius=r+(j===0?-width:width*.33);pos.setXYZ(i*2+j,CENTER.x+Math.cos(a)*radius,CENTER.y-.42*Math.sin(a)+.13*tip,CENTER.z-Math.sin(a)*radius);}}
@@ -80,7 +80,7 @@ export class CinematicCleave{
     d.updateMatrix();mesh.setMatrixAt(i,d.matrix);
    }mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
   }
-  this.glow.forEach((s,i)=>{const j=Math.floor(i/3),k=i%3,h=raidImpact(t,j),a=Math.max(0,h.age),r=RAID_TARGETS[j],life=[.11,.28,.46][k],fade=h.age>=0?1-ease(a/life):0;s.visible=fade>.002;s.position.set(r.x+.9*a,1.05+a*(2+k),r.z);s.scale.setScalar([3.8,5.4,4.7][k]+a*7);s.material.opacity=fade*[.95,.78,.48][k];});
+  this.glow.forEach((s,i)=>{const j=Math.floor(i/3),k=i%3,h=raidImpact(t,j),a=Math.max(0,h.age),r=RAID_TARGETS[j],life=[.11,.28,.46][k],fade=h.age>=0?1-ease(a/life):0;s.visible=fade>.002;s.position.set(r.x+.9*a,1.05+a*(2+k),r.z);s.scale.setScalar([3.8,5.4,4.7][k]+a*7);s.material.opacity=fade*(rigTrail?.65:1)*[.95,.78,.48][k];});
   this.smoke.forEach((s,i)=>{const j=Math.floor(i/5),k=i%5,h=raidImpact(t,j),a=Math.max(0,h.age-.045-k*.027),r=RAID_TARGETS[j],f=ease(a/.13)*(1-ease((a-.5)/.65));s.visible=h.age>.045+k*.027&&f>.002;s.position.set(r.x+a*(1.6+rand(i,2)*2),.8+a*(3.5+rand(i,3)*2),r.z+(rand(i,4)-.5)*(1.2+a*5));s.scale.set(1.7+a*5,1.4+a*4,1);s.material.opacity=f*.63;});
   this.dust.forEach((s,i)=>{const a=Math.max(0,q.age-i*.005),angle=-1.1+2.2*i/13,r=2.3+a*12;s.visible=q.age>i*.005&&a<.65;s.position.set(CENTER.x+Math.cos(angle)*r,.18+a*1.5,CENTER.z+Math.sin(angle)*r);s.scale.set(1.4+a*4.5,.6+a*2.4,1);s.material.opacity=.65*ease(a/.055)*(1-ease(a/.65));});
   this.light.position.set(40,2.8,13);this.light.intensity=q.flash*52+q.shock*13;

@@ -1,3 +1,6 @@
+## v0.5.275 — OP V2 S
+- Add an independent opening review with new winged Vanguard detail cels, a continuous melee shot, staged airlift, dedicated scenery, larger salvo inserts and a seam-free portrait rig. Keep R, V2 and the formal opening available.
+
 ## v0.5.273 — V2 R audio compatibility
 - Keep Take 1 in sync on browsers with MP3 playback but no Web Audio. Add native-clock coverage and count unique art paths across CDN retries.
 

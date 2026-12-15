@@ -1,5 +1,8 @@
-# Current handoff — v0.5.274
+# Current handoff — v0.5.275
 Updated 2026-12-15. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## OP V2 S · review only
+Workspace → 演出与角色 → OP V2 S (/op-v2s.html, ?preview=title for idle). Retains R launch, approved cast positions, Take 1 and the 15 shot boundaries. New eye and ignition inserts, continuous 3D strike, OP valley, staged deployment, larger salvo panels and continuous portrait meshes. Producer acceptance and physical phone review pending. All previous entries retained.
 
 ## OP V2 R · isolated director cut
 Workspace → 演出与角色 → OP V2 · 导演修订版, /op-v2r.html. Dedicated cockpit, catapult, attack and Title animation inside the same 15 shots. Preserve V2 cast blocking. /op-v2.html and all previous routes retained. Chrome desktop and emulated touch review, 629 unit tests. Added media clock for browsers without AudioContext after a Windows WebKit test. WebKit launch, pause, callback and replay verified locally. No physical phone or producer approval. Do not promote.
@@ -16,7 +19,7 @@ Archive header shows source-grounded development statistics regenerated for ever
 Producer requests a retrospective for team sharing. `history.html` links twelve immutable Git snapshots built under `history/` by Pages CI, including v0.1.6 (rejected squat silhouette), v0.1.7 correction and v0.1.99 pre-Astra Vanguard, plus current model, OP and tool comparisons. Archived storage namespaced, type-only legacy TS narrowing correction, original scene/assets retained; old OPs retain original local audio import. Online/visual verification pending.
 
 ## Developer workspace
-Producer requests one utility UI for all labs, without deleting saved content. New `workspace.html` groups 24 entry points including both opt-in cast=new previews, offers search/favorites/recent and opens independent tabs by default. Original URLs, experiment data, storage keys and production scenes retained. Prebuild route/syntax checks; online and producer visual acceptance pending.
+Producer requests one utility UI for all labs, without deleting saved content. New `workspace.html` groups 25 entry points including both opt-in cast=new previews, offers search/favorites/recent and opens independent tabs by default. Original URLs, experiment data, storage keys and production scenes retained. Prebuild route/syntax checks; online and producer visual acceptance pending.
 
 ## VF-02 BASTION
 v0.5.274 deepens micro-rocket crater pigment and increases core opacity only; Gatling decals, crater silhouette, size, lifespan and gameplay unchanged. Producer visual review pending.
