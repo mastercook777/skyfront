@@ -1,3 +1,7 @@
+## v0.5.285 — OP V2 U2 · Title idle
+- Restore the operator's original continuous rear hair. Keep moving bangs and the short temple lock. Add gentle breathing at different tempos, with a still reduced-motion pose.
+- Cache the pilot's four outside locks. [View the updated Title](https://mastercook777.github.io/skyfront/op-v2u.html?preview=title) or [compare the earlier wind pass](https://mastercook777.github.io/skyfront/op-v2u.html?preview=title&cut=u1).
+
 ## v0.5.284 — BASTION field balance and touch visibility
 - [Full match playtest](https://mastercook777.github.io/skyfront/game-astra.html?model=bastion&battle=1&camera=battle): reduce Full Salvo ground and rocket damage, cap the hero burst and soften ordinary Gatling hero damage. Keep 12s reload and accepted firing presentation.
 - Hide central Full Salvo telemetry on touch layouts; retain range sector, button states and cooldown. Add damage and mobile visibility regressions.

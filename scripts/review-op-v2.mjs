@@ -36,6 +36,8 @@ async function checkInk(page){
   // CPU and round half-transparent RGB differently after the first read.
   samples();samples();
   if(breeze){seek(38.6);samples();seek(38.37)}
+  const placement=()=>actors.map(a=>[a.style.translate,a.style.rotate,a.style.scale].join('|'));
+  const rest=placement();
   const before=samples(),changed=[0,0],outside=[0,0];
   const areas=[
    [[154,55,250,103],[133,103,222,145],[131,145,225,183],[435,116,504,165]],
@@ -44,7 +46,7 @@ async function checkInk(page){
   // U uses native plate coordinates. Keep the entire ear cup, mic, cheek
   // and shoulder panel outside every moving mask.
   if(breeze)areas[0].push([313,118,401,218]);
-  if(breeze)areas[1]=[[0,70,346,622],[346,75,395,152],[374,109,472,188],[700,140,790,322],[468,207,672,282],[526,146,653,207]];
+  if(breeze)areas[1]=[[374,109,472,188],[700,140,790,322],[468,207,672,282],[526,146,653,207]];
   for(const time of [38.7,38.94,39.17,39.31,39.81]){
    seek(time);
    samples().forEach((data,k)=>{
@@ -58,7 +60,8 @@ async function checkInk(page){
     }
    });
   }
-  seek(38.37);
+  const moved=placement();seek(38.37);
+  if(breeze&&(!moved.every((s,i)=>s!==rest[i])||!placement().every((s,i)=>s===rest[i])))throw Error('Idle pose failed');
   return {outside,changed,repeat:samples().every((a,i)=>a.every((v,j)=>v===before[i][j]))};
  },breeze);
  assert.deepEqual(result.outside,[0,0]);

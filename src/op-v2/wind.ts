@@ -40,6 +40,17 @@ export function bend(lock:Lock,age:number,still=false){
  return out;
 }
 
+// Breathing is independent of the wind and blink. A shallow quick intake
+// and longer release, with different timing on the two actors. The complete
+// cel moves as one registered object about a point below the collar.
+export function idle(age:number,rose:boolean){
+ const phase=age*tau/(rose?3.78:4.39)+(rose?1.6:.28);
+ const a=phase+.15*Math.sin(age*.86);
+ const breath=(Math.sin(a)+.15*Math.sin(2*a-.65))*.91;
+ const balance=.72*Math.sin(a-.58)+.28*Math.sin(age*.93+.78);
+ return {y:-.235*breath,zoom:1+.0028*breath,roll:(rose?-.145:.13)*balance};
+}
+
 export const back:Lock[]=[
  // Underside stays heavy while the two lighter folds lift above it.
  {name:'mantle',paint:'wine',delay:.19,travel:.96,edge:1,knots:[

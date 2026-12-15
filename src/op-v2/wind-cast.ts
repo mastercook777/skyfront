@@ -2,9 +2,10 @@ import {decodeAssetImage,releaseAssetImage} from '../asset-network';
 import {TITLE_ANCHOR} from '../sortie-timeline';
 import {bangs,brow} from './bangs';
 import {lids} from './lids';
-import {back,wind,cycle} from './wind';
+import {back,wind,cycle,idle} from './wind';
 import {silk} from './silk';
 import {band,fringe} from './fringe';
+import {book} from './ink-cast';
 import {layers} from './locks';
 
 type C=CanvasRenderingContext2D;
@@ -18,14 +19,15 @@ function cut(c:C,shape:string){
 }
 // The holdout is stationary. Its edge follows the inner hair mass, leaving
 // the full headset, mic, face, collar and shoulder above the rear drawings.
-function holdout(c:C){
- cut(c,'M72 138H331L337 155Q325 201 303 289Q296 326 278 374Q259 411 219 440L147 432Z');
+function holdout(c:C,firstTake:boolean){
+ if(firstTake)cut(c,'M72 138H331L337 155Q325 201 303 289Q296 326 278 374Q259 411 219 440L147 432Z');
  c.save();c.globalCompositeOperation='destination-out';
  const taper=c.createLinearGradient(0,158,0,196);
  taper.addColorStop(0,'#0000');taper.addColorStop(1,'#000');
  c.fillStyle=taper;
  c.fill(new Path2D('M716 151Q737 212 735 249Q734 268 729 285L799 293V151Z'));
  c.restore();
+ if(!firstTake)return;
  c.save();
  c.strokeStyle='#362030';c.lineWidth=1.3;
  c.stroke(new Path2D('M337 155Q325 201 303 289Q296 326 278 374'));
@@ -37,12 +39,13 @@ export class WindCast{
  private art=new Image();
  private plate!:HTMLCanvasElement;
  private ctx:C;
- private rear?:C;
+ private tips:ReturnType<typeof book>[]=[];
  private front=surface(134,150);
  private frame=-1;
  private blink=-1;
- constructor(canvas:HTMLCanvasElement,private rose:boolean){
+ constructor(canvas:HTMLCanvasElement,private rose:boolean,private firstTake=false){
   this.ctx=canvas.getContext('2d')!;
+  if(!firstTake)canvas.style.transformOrigin=rose?'62% 95%':'54% 96%';
   this.art.src=import.meta.env.BASE_URL+'op/cast-v2/'+(rose?'operator':'pilot')+'-ink.png';
  }
  async prepare(){
@@ -58,9 +61,11 @@ export class WindCast{
   feather.addColorStop(0,'#000');feather.addColorStop(1,'#0000');
   base.globalCompositeOperation='destination-in';base.fillStyle=feather;base.fillRect(0,0,w,h);
   base.globalCompositeOperation='source-over';
-  if(this.rose){holdout(base);band(base)}
+  if(this.rose){holdout(base,this.firstTake);band(base)}
   else{
-   this.rear=surface(w,258);
+   // Reuse the short rigidly registered tips. 31 exposures keep every strip
+   // below 4096 pixels and avoid rasterizing four sets of strokes per frame.
+   this.tips=layers(false).map(l=>book(base.canvas,l,scale,31,i=>(i-4)/20));
   }
   this.plate=base.canvas;
   this.ctx.drawImage(this.plate,0,top);
@@ -68,6 +73,13 @@ export class WindCast{
  }
  draw(time:number,reduced:boolean){
   const age=reduced?0:Math.max(0,time-TITLE_ANCHOR);
+  if(!this.firstTake){
+   const style=this.ctx.canvas.style;
+   const {y,zoom,roll}=idle(age,this.rose);
+   style.translate=reduced?'none':'0 '+y.toFixed(4)+'%';
+   style.rotate=reduced?'none':roll.toFixed(4)+'deg';
+   style.scale=reduced?'none':zoom.toFixed(6);
+  }
   const a=age%(this.rose?10.85:12.4);
   const lid=Math.max(...(this.rose?[2.8,7.24]:[4.45,9.63]).map(t=>a<t||a>=t+.154?0:a<t+.029||a>t+.115?1:2));
   const frame=reduced?-2:Math.floor(age*30)%(cycle*30);
@@ -76,20 +88,18 @@ export class WindCast{
   const c=this.ctx,w=c.canvas.width,h=this.rose?650:288,t=frame/30;
   c.save();c.translate(0,top);
   c.clearRect(0,0,w,h);
-  if(this.rose)for(const lock of back)silk(c,lock,t,reduced);
+  // U2 keeps the original, continuous fall leading into the shoulder.
+  // Only the short free temple lock passes behind the fixed head.
+  if(this.rose)for(const lock of back){
+   if(this.firstTake||lock.name==='temple')silk(c,lock,t,reduced);
+  }
   c.drawImage(this.plate,0,0,w,h,0,0,w,h);
-  if(!this.rose){
-   const r=this.rear!;r.clearRect(0,0,w,h);r.save();r.scale(scale,scale);
-   c.save();c.scale(scale,scale);
-   for(const [i,l] of layers(false).entries()){
-    const phase=t-[.13,.23,.32,.04][i];
-    const u=reduced?0:wind(phase)*1.22-.11;
-    const [x,y,width,height]=l.rect;
-    c.save();c.beginPath();c.rect(x,y,width,height);c.clip();
-    l.draw(c,r,u);c.restore();
-   }
-   c.restore();r.restore();
-   c.globalCompositeOperation='destination-over';c.drawImage(r.canvas,0,0);c.globalCompositeOperation='source-over';
+  for(const [i,b] of this.tips.entries()){
+   const phase=t-[.13,.23,.32,.04][i];
+   const u=reduced?0:wind(phase)*1.22-.11;
+   const k=Math.max(0,Math.min(30,Math.round(u*20)+4));
+   const {x,y,width:tw,height:th}=b;
+   c.clearRect(x,y,tw,th);c.drawImage(b.strip,k*tw,0,tw,th,x,y,tw,th);
   }
   if(this.rose)fringe(c,t,reduced);
   if(lid){c.save();c.scale(scale,scale);lids(c,this.rose,lid===2);c.restore()}
@@ -108,7 +118,7 @@ export class WindCast{
  dispose(){
   if(this.plate)this.plate.width=0;
   this.front.canvas.width=0;
-  if(this.rear)this.rear.canvas.width=0;
+  this.tips.length=0;
   releaseAssetImage(this.art);
  }
 }

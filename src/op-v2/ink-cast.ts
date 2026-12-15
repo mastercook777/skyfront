@@ -10,16 +10,16 @@ const surface=(w:number,h:number)=>{
  const a=document.createElement('canvas');a.width=w;a.height=h;
  return a.getContext('2d')!;
 };
-function book(base:HTMLCanvasElement,layer:Layer,scale:number){
+export function book(base:HTMLCanvasElement,layer:Layer,scale:number,frames=count,at=(i:number)=>(i-rest)/8){
  const [l,t,w,h]=layer.rect,px=(a:number)=>Math.round(a*scale);
  const x=px(l),y=px(t),width=px(l+w)-x,height=px(t+h)-y;
- const page=surface(width,height),cel=surface(width,height),strip=surface(width*count,height);
- for(let i=0;i<count;i++){
+ const page=surface(width,height),cel=surface(width,height),strip=surface(width*frames,height);
+ for(let i=0;i<frames;i++){
   page.clearRect(0,0,width,height);
   page.drawImage(base,-x,-y);
   page.save();page.setTransform(scale,0,0,scale,-x,-y);
   cel.clearRect(0,0,width,height);cel.save();cel.setTransform(scale,0,0,scale,-x,-y);
-  layer.draw(page,cel,(i-rest)/8);
+  layer.draw(page,cel,at(i));
   page.restore();cel.restore();
   cel.drawImage(page.canvas,0,0);
   strip.drawImage(cel.canvas,i*width,0);

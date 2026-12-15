@@ -1,5 +1,5 @@
 import {it,expect} from 'vitest';
-import {back,bend,cycle,wind} from './wind';
+import {back,bend,cycle,wind,idle} from './wind';
 
 it('keeps the hinge, arc length and width of every section over a whole loop',()=>{
  for(const lock of back){
@@ -39,4 +39,16 @@ it('keeps the temple close, gives the upper fold clearance and lifts the long ha
  expect(clearance).toBeGreaterThan(195);
  expect(tip('outer',0).y-tip('outer',2.8).y).toBeGreaterThan(90);
  expect(wind(2.16)).toBeGreaterThan(wind(3.1));
+});
+
+it('keeps breathing subtle, independent and stable with absolute time',()=>{
+ const all=[false,true].map(rose=>Array.from({length:900},(_,i)=>idle(i/60,rose)));
+ for(const poses of all){
+  const y=poses.map(p=>p.y);
+  expect(Math.max(...y)-Math.min(...y)).toBeGreaterThan(.35);
+  expect(poses.every(p=>Math.abs(p.y)<.26&&Math.abs(p.zoom-1)<.003&&Math.abs(p.roll)<.16)).toBe(true);
+  expect(poses.slice(1).every((p,i)=>Math.abs(p.y-poses[i].y)<.011)).toBe(true);
+ }
+ expect(all[0][0]).not.toEqual(all[1][0]);
+ expect(idle(3,true)).toEqual(all[1][180]);
 });
