@@ -1,3 +1,7 @@
+## v0.5.283 — OP V2 U · Title hair review
+- [Watch the standalone Title](https://mastercook777.github.io/skyfront/op-v2u.html?preview=title) with moving bangs on both pilots, painted brow shadows and layered wind in the operator's long hair.
+- Keep T's staging and timing, earlier labs and the formal opening accessible.
+
 ## v0.5.282 — Production battlefield
 - Promote the approved [battlefield](https://mastercook777.github.io/skyfront/river-review.html) and [both field armies](https://mastercook777.github.io/skyfront/battle-review.html#units) as the production baseline. [Play from the title](https://mastercook777.github.io/skyfront/) or [go straight to deployment](https://mastercook777.github.io/skyfront/game.html?prepare=1).
 - Resolve the two live comms backdrops against the game document so the production stylesheet loads the correct artwork. Preserve the formal opening, current loadout and gameplay rules.

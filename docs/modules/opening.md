@@ -4,6 +4,12 @@ Producer approved isolated formal OP/title on 2026-12-11. This does not pass the
 ## New cast review (2026-12-15)
 Producer requests a static first pass in the OP lab. Use /sortie.html?cast=new (append &preview=title for direct Title) and /battle-sortie.html?cast=new for the Hub insert. Existing timing, soundtrack and launch/formation assets unchanged. New pilot, helmet and Operator PNG masters are normalized into alpha WebP at build; no legacy blink/hair patches applied. Production and mounted runtime retain the approved previous cast until acceptance. No mouth/eye animation.
 
+## OP V2 U · 2026-12-15
+
+U inherits T's shot direction and changes only the Title hair. Review /op-v2u.html?preview=title for at least 12 seconds. Compare R for motion and T for the approved placement and edge treatment. Keep the clean ink PNGs stationary. WindCast draws the operator's six continuous rear and temple sections behind the plate. Rotate each segment from its parent at fixed length, with different arrival times. The right shoulder curl belongs to the fixed plate. The two locks above the headset overlap a painted headband. Both actors have separate front bangs with local skin, brow and shadow drawings above the blink layer. The pilot retains T's four short outer locks. No displacement of the original textures. No external animation runtime.
+
+At 30 exposures per second, each wind cycle lasts 360 frames. Drive from absolute visual time, with a static pose for reduced motion. Check roots and lengths in wind.test.ts. Run scripts/review-op-v2.mjs with REVISION=U after build to check allowed regions, reproducibility, 15 shot order, Title and earlier entries. Review the outline against dark and light as well as the normal sky. Verify the fringe over both eyes, the mic and the gap to the pilot's cheek in person on iOS before promotion.
+
 ## OP V2 T · 2026-12-15
 Review /op-v2t.html or /op-v2t.html?preview=title. Take 1, 15 boundaries and the strike at 24.564 s stay fixed. Between 23.290 and 24.461 s the illustrated eye and fist share one soft-edged foreground plane. The hand enters 212 ms later and both clear before contact. The live shot tracks right. Salvo keeps the paired panels.
 

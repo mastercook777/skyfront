@@ -7,19 +7,20 @@ import {mkdir} from 'node:fs/promises';
 
 const server=process.argv[2]?null:await preview({preview:{host:'127.0.0.1',port:5373}});
 const base=process.argv[2]||server.resolvedUrls.local[0];
-const take=process.env.REVISION==='T';
+const breeze=process.env.REVISION==='U';
+const take=breeze||process.env.REVISION==='T';
 const studio=take||process.env.REVISION==='S';
 const revision=!!process.env.REVISION;
-const route=take?'op-v2t.html':studio?'op-v2s.html':revision?'op-v2r.html':'op-v2.html';
-const castId=take?'v2-cels':studio?'v2-stage':revision?'v2-director':'v2-motion';
+const route=breeze?'op-v2u.html':take?'op-v2t.html':studio?'op-v2s.html':revision?'op-v2r.html':'op-v2.html';
+const castId=breeze?'v2-breeze':take?'v2-cels':studio?'v2-stage':revision?'v2-director':'v2-motion';
 const out='output/playwright/';
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||undefined,args:['--enable-unsafe-swiftshader']});
 const errors=[];
 const sequence='fortress gate tunnel pilot throttle launch formation descent approach airlift ground ascent missiles callback title'.split(' ');
 async function checkInk(page){
- // Sample decoded canvases in the actual T player, including a return seek.
- const result=await page.evaluate(()=>{
+ // Sample decoded canvases in the actual player, including a return seek.
+ const result=await page.evaluate(breeze=>{
   const slider=document.querySelector('#seek');
   function seek(t){slider.value=t;slider.dispatchEvent(new Event('input'))}
   const actors=['pilot','operator'].map(name=>document.querySelector('#title-'+name));
@@ -34,18 +35,24 @@ async function checkInk(page){
   // Warm repeated readback before comparing. Chrome can switch from GPU to
   // CPU and round half-transparent RGB differently after the first read.
   samples();samples();
+  if(breeze){seek(38.6);samples();seek(38.37)}
   const before=samples(),changed=[0,0],outside=[0,0];
   const areas=[
    [[154,55,250,103],[133,103,222,145],[131,145,225,183],[435,116,504,165]],
    [[546,99,645,249],[511,319,630,413],[125,175,275,356],[369,158,532,228]]
   ];
-  for(const time of [38.7,39.17,39.31,39.81]){
+  // U uses native plate coordinates. Keep the entire ear cup, mic, cheek
+  // and shoulder panel outside every moving mask.
+  if(breeze)areas[0].push([313,118,401,218]);
+  if(breeze)areas[1]=[[0,70,346,622],[346,75,395,152],[374,109,472,188],[700,140,790,322],[468,207,672,282],[526,146,653,207]];
+  for(const time of [38.7,38.94,39.17,39.31,39.81]){
    seek(time);
    samples().forEach((data,k)=>{
     const w=actors[k].width;
     for(let n=0;n<data.length;n++){
      if(data[n]===before[k][n])continue;
-     const x=n%w*760/960,y=(Math.floor(n/w)-10)*760/960;
+     const s=breeze&&k===1?1:760/960;
+     const x=n%w*s,y=(Math.floor(n/w)-10)*s;
      if(!areas[k].some(([l,t,r,b])=>x>=l-1&&y>=t-1&&x<=r+1&&y<=b+1))outside[k]++;
      changed[k]++;
     }
@@ -53,16 +60,16 @@ async function checkInk(page){
   }
   seek(38.37);
   return {outside,changed,repeat:samples().every((a,i)=>a.every((v,j)=>v===before[i][j]))};
- });
+ },breeze);
  assert.deepEqual(result.outside,[0,0]);
- assert.ok(result.repeat&&result.changed.every(n=>n>100));
+ assert.ok(result.repeat&&result.changed.every(n=>n>100),JSON.stringify(result));
  console.log('Registered portrait changes and identical return pose OK',result);
 }
 async function run(mobile){
  const tag=mobile?'phone':'desktop';
  const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:900},isMobile:mobile,hasTouch:mobile});
  if(revision&&process.env.NATIVE_TAKE)await page.addInitScript(()=>{
-  if(location.pathname.match(/op-v2[rst]\.html$/))Object.defineProperty(window,'AudioContext',{value:undefined});
+  if(location.pathname.match(/op-v2[rstu]\.html$/))Object.defineProperty(window,'AudioContext',{value:undefined});
  });
  page.on('pageerror',err=>errors.push(err.message));
  page.on('response',r=>{if(!r.ok()&&r.status()>=400)errors.push(r.url())});
@@ -71,6 +78,7 @@ async function run(mobile){
  await page.goto(base+'workspace.html');
  assert.equal(await page.locator('article[data-id="opening-v2"] .primary').getAttribute('href'),'./op-v2.html');
  if(revision)assert.equal(await page.locator('article[data-id="opening-v2r"] .primary').getAttribute('href'),'./op-v2r.html');
+ if(breeze)assert.equal(await page.locator('article[data-id="opening-v2u"] .primary').getAttribute('href'),'./op-v2u.html');
  if(take)assert.equal(await page.locator('article[data-id="opening-v2t"] .primary').getAttribute('href'),'./op-v2t.html');
  if(studio)assert.equal(await page.locator('article[data-id="opening-v2s"] .primary').getAttribute('href'),'./op-v2s.html');
  await page.goto(base+route);
@@ -167,6 +175,11 @@ async function run(mobile){
    await page.goto(base+'op-v2s.html');
    await page.waitForSelector('#watch:enabled',{timeout:50000});
    assert.equal(await stage.getAttribute('data-cast-review'),'v2-stage');
+  }
+  if(breeze){
+   await page.goto(base+'op-v2t.html');
+   await page.waitForSelector('#watch:enabled',{timeout:50000});
+   assert.equal(await stage.getAttribute('data-cast-review'),'v2-cels');
   }
   await page.goto(base+route+'?preview=title');
   await page.locator('#title-start').waitFor({state:'visible',timeout:50000});

@@ -1,0 +1,42 @@
+import {it,expect} from 'vitest';
+import {back,bend,cycle,wind} from './wind';
+
+it('keeps the hinge, arc length and width of every section over a whole loop',()=>{
+ for(const lock of back){
+  const rest=bend(lock,0,true);
+  expect(bend(lock,5,true)).toEqual(rest);
+  let worst=0,step=0;
+  let prev=bend(lock,0);
+  for(let frame=1;frame<=30*cycle;frame++){
+   const pose=bend(lock,frame/30);
+   const last=pose.length-1;
+   expect(pose[0]).toEqual(rest[0]);
+   for(let j=1;j<=last;j++){
+    const span=(p:typeof rest)=>Math.hypot(p[j].x-p[j-1].x,p[j].y-p[j-1].y);
+    worst=Math.max(worst,Math.abs(span(pose)-span(rest)),Math.abs(pose[j].w-rest[j].w));
+    step=Math.max(step,Math.hypot(pose[j].x-prev[j].x,pose[j].y-prev[j].y));
+   }
+   prev=pose;
+  }
+  expect(worst).toBeLessThan(1e-9);
+  expect(step).toBeLessThan(18);
+  const initial=bend(lock,0);
+  prev.forEach((p,i)=>{
+   expect(p.x).toBeCloseTo(initial[i].x,8);expect(p.y).toBeCloseTo(initial[i].y,8);
+  });
+ }
+});
+
+it('keeps the temple close, gives the upper fold clearance and lifts the long hair',()=>{
+ const tip=(name:string,t:number)=>bend(back.find(l=>l.name===name)!,t).at(-1)!;
+ let minX=Infinity,maxX=0,clearance=Infinity;
+ for(let j=0;j<cycle*30;j++){
+  const x=tip('temple',j/30).x;
+  minX=Math.min(x,minX);maxX=Math.max(x,maxX);
+  clearance=Math.min(clearance,tip('silk',j/30).x);
+ }
+ expect(maxX-minX).toBeLessThan(30);
+ expect(clearance).toBeGreaterThan(195);
+ expect(tip('outer',0).y-tip('outer',2.8).y).toBeGreaterThan(90);
+ expect(wind(2.16)).toBeGreaterThan(wind(3.1));
+});
