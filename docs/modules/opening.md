@@ -10,6 +10,7 @@ Only /op-v2r.html constructs Reel. Add ?preview=title for the silent idle view. 
 
 - Ten experimental WebPs in public/op/direction follow the new cast and A2 KEY references. Rear ignition and wheel projection use the guide painting's vanishing point. The 13.838 vocal changes viewpoint to the departing jet. Its terminal framing matches the old formation join. Do not reuse the three-quarter painting on the runway.
 - The 3D rig crouches, braces and follows through, with two illustrated close-ups straddling 24.56352. Retain 28.805 and all other raid and salvo cues. R7 escorts and original Title staging remain. Cast animation uses the confirmed cast-v2 portraits, independent masks, wind curves, eyes and breath. No external animation runtime.
+- Only V2 R falls back to the native media clock if AudioContext is absent. Read the existing bundled MP3 URL, validate 104.712 s and use the measured Take 1 menu cues. NATIVE_TAKE=1 with REVISION=1 exercises this path in Chrome.
 - npm test covers trajectory. After build set REVISION=1 for scripts/review-op-v2.mjs. Use FULL_TAKE=1 to exercise post-song idle, and optionally pass the deployed base URL. Physical phone assessment and art sign-off remain open.
 
 ## OP V2 Lab · 2026-12-15

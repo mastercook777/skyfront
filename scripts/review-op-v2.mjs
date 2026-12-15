@@ -16,10 +16,13 @@ const sequence='fortress gate tunnel pilot throttle launch formation descent app
 async function run(mobile){
  const tag=mobile?'phone':'desktop';
  const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:900},isMobile:mobile,hasTouch:mobile});
+ if(revision&&process.env.NATIVE_TAKE)await page.addInitScript(()=>{
+  if(location.pathname.endsWith('/op-v2r.html'))Object.defineProperty(window,'AudioContext',{value:undefined});
+ });
  page.on('pageerror',err=>errors.push(err.message));
  page.on('response',r=>{if(!r.ok()&&r.status()>=400)errors.push(r.url())});
  const art=[];
- page.on('request',r=>{if(/\/op\/.*(pilot|operator|direction\/).*webp/.test(r.url()))art.push(r.url())});
+ page.on('request',r=>{if(/\/op\/.*(pilot|operator|direction\/).*webp/.test(r.url()))art.push(new URL(r.url()).pathname.replace(/^.*\/op\//,'/op/'))});
  await page.goto(base+'workspace.html');
  assert.equal(await page.locator('article[data-id="opening-v2"] .primary').getAttribute('href'),'./op-v2.html');
  if(revision)assert.equal(await page.locator('article[data-id="opening-v2r"] .primary').getAttribute('href'),'./op-v2r.html');
@@ -34,6 +37,7 @@ async function run(mobile){
  await page.waitForSelector('#watch:enabled',{timeout:60000});
  await checkFrame();
  assert.equal(await stage.getAttribute('data-audio-source'),'bundled');
+ if(revision&&process.env.NATIVE_TAKE)assert.equal(await stage.getAttribute('data-audio-clock'),'media');
  assert.equal(await stage.getAttribute('data-cast-review'),revision?'v2-director':'v2-motion');
  assert.equal(await page.locator('#airlift').getAttribute('data-vanguard-livery'),'a2-key');
  assert.equal(await page.locator('#airlift').getAttribute('data-escort-serials'),'02,03');

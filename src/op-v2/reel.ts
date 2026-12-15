@@ -5,6 +5,7 @@ import {syncWeapons} from '../mech';
 import type {Rig} from '../astra/armor';
 import {glow} from './cast';
 import {plate} from './optics';
+import {TakeOneMedia} from './media';
 import {detail,salvo} from './flight';
 import {launch} from './catapult';
 import {LivingPortrait} from './portrait';
@@ -52,6 +53,7 @@ function instrument(c:C,q:number,green:boolean){
 }
 // All exposure decisions use song time. Cut-ins are drawn inside the parent shot.
 export class Reel{
+ mediaClock(){return typeof AudioContext==='undefined'?new TakeOneMedia():undefined}
  readonly detail=detail;
  readonly salvo=salvo;
  private rear=cel('astern');

@@ -1,3 +1,6 @@
+## v0.5.273 — V2 R audio compatibility
+- Keep Take 1 in sync on browsers with MP3 playback but no Web Audio. Add native-clock coverage and count unique art paths across CDN retries.
+
 ## v0.5.272 — OP V2 R director cut
 - Add an independent Workspace experiment with cockpit acting, articulated launch sequence, timed strike inserts, flight detail and layered Title animation. Preserve the 15-shot score, Title positions, production route, V2 and earlier reviews.
 - Add shot shortcuts and regression coverage for the launch, touch transport, replay and idle Title.

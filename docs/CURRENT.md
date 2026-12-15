@@ -1,8 +1,8 @@
-# Current handoff — v0.5.272
+# Current handoff — v0.5.273
 Updated 2026-12-15. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## OP V2 R · isolated director cut
-Workspace → 演出与角色 → OP V2 · 导演修订版, /op-v2r.html. Dedicated cockpit, catapult, attack and Title animation inside the same 15 shots. Preserve V2 cast blocking. /op-v2.html and all previous routes retained. Chrome desktop and emulated touch review, 629 unit tests. No physical phone or producer approval. Do not promote.
+Workspace → 演出与角色 → OP V2 · 导演修订版, /op-v2r.html. Dedicated cockpit, catapult, attack and Title animation inside the same 15 shots. Preserve V2 cast blocking. /op-v2.html and all previous routes retained. Chrome desktop and emulated touch review, 629 unit tests. Added media clock for browsers without AudioContext after a Windows WebKit test. WebKit launch, pause, callback and replay verified locally. No physical phone or producer approval. Do not promote.
 
 ## Independent OP V2 lab
 Workspace → 演出与角色 → OP V2 实验室, or /op-v2.html. Updated cast animation, cockpit and exterior lighting, A2 KEY / R7 flight, low tracking camera and dynamic Title. Take 1, cut timings and previous entries retained. Local Chrome covered all 15 shots, complete song to idle, replay, touch portrait/landscape, official and static reviews. No physical-phone or producer acceptance yet. Keep the formal opening. See modules/opening.md.

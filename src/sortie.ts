@@ -73,7 +73,9 @@ for(const panel of [titleDatabase,titleOptions]){for(const button of panel.query
 // Native modal top layer is separately rotated; map touch scrolling to logical Y.
 for(const panel of [titleDatabase,titleOptions]){const body=panel.querySelector<HTMLElement>('.title-panel-body')!;let lastX=0,lastY=0,active=false;body.addEventListener('touchstart',e=>{if(app.dataset.rotation!=='clockwise')return;active=true;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;},{passive:true});body.addEventListener('touchmove',e=>{if(!active||app.dataset.rotation!=='clockwise')return;const t=e.touches[0],d=logicalDelta(t.clientX-lastX,t.clientY-lastY,true);lastX=t.clientX;lastY=t.clientY;if(body.scrollHeight>body.clientHeight&&Math.abs(d.y)>1){if(e.cancelable)e.preventDefault();body.scrollTop-=d.y;}},{passive:false});for(const event of ['touchend','touchcancel'])body.addEventListener(event,()=>{active=false;});}
 function titlePart(el:HTMLElement,value:number){const str=String(value);if(el.style.getPropertyValue('--reveal')!==str){el.style.setProperty('--reveal',str);el.style.opacity=str;}setHidden(el,value<=.001);if(el instanceof HTMLAnchorElement||el instanceof HTMLButtonElement){const tab=value>.95?0:-1,pe=value>.95?'auto':'none';if(el.tabIndex!==tab)el.tabIndex=tab;if(el.style.pointerEvents!==pe)el.style.pointerEvents=pe;}}
-const audio=new PreviewAudio(SORTIE_END,sortieAudioOffset,true);
+const media=reel?.mediaClock();
+const decoded=new PreviewAudio(SORTIE_END,sortieAudioOffset,true);
+const audio=media??decoded;
 scope.onDeparture(()=>audio.depart());
 scope.own(()=>{epoch++;titleIdle=0;stop();audio.use(null);animatic?.dispose();animatic=null;});
 $('title-start').addEventListener('click',e=>{if(!production||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();transitionTo(($('title-start') as HTMLAnchorElement).href,()=>audio.fadeOut(.55));});
@@ -136,9 +138,9 @@ async function start(){
  if(local>=(loaded?audio.end:SORTIE_END)-.02)seekTo(0);
  const gen=++ticket;starting=true;syncEntry();
  if(loaded&&(!production||!muted)){
-  const unlocked=production?await tryAudioResume():await audio.resume().then(()=>true,()=>false);
+  const unlocked=production?await tryAudioResume():await (media?media.startAt(local):audio.resume()).then(()=>true,()=>false);
   if(gen!==ticket)return;
-  if(unlocked){try{audio.playAt(local);audioActive=true;}catch{audioActive=false;}}
+  if(unlocked){try{if(!media)audio.playAt(local);audioActive=true;}catch{audioActive=false;}}
   if(!audioActive&&!production){stop();status.textContent='Audio interrupted or blocked. Tap PLAY to retry.';return;}
  }
  if(gen!==ticket)return;starting=false;playing=true;anchor=performance.now()-local*1000;play.textContent='Ⅱ PAUSE';syncSound();syncEntry();schedule();
@@ -155,11 +157,24 @@ play.onclick=()=>{if(playing||starting)stop();else void start();};replay.onclick
 $('logo-fx-preview').onclick=()=>{if(reduceCast.matches){status.textContent='REDUCED MOTION · Logo glint disabled by system preference.';return;}if(stage.dataset.shot!=='title')seekTo(SORTIE_END);selectReviewLogo(0);for(const animation of document.querySelector('.title-logo-fx')!.getAnimations({subtree:true})){animation.currentTime=0;animation.play();}};
 $('full').onclick=()=>{if(document.fullscreenElement)void document.exitFullscreen();else if(typeof (production||cut?document.documentElement:stage).requestFullscreen==='function')void (production||cut?document.documentElement:stage).requestFullscreen().catch(()=>{status.textContent='Rotate to landscape for larger preview.';});else status.textContent='Rotate to landscape for larger preview.';};
 function resetAudio(){stop();loaded=false;loading=false;epoch++;audio.use(null);titleCues=[...TITLE_MENU_CUES];stage.dataset.audio='silent';delete stage.dataset.audioSource;clear.hidden=true;file.value='';controls();}
-async function load(blob:Blob,save:boolean,bundled=false):Promise<boolean>{
+async function load(blob:Blob|null,save:boolean,bundled=false):Promise<boolean>{
  if(!scope.active)return false;resetAudio();const gen=epoch;loading=true;clear.hidden=false;stage.dataset.audio='decoding';controls();status.textContent=bundled?'Decoding bundled Take 1…':'Decoding Take 1 locally…';
- try{const b=await bounded(audio.decode(blob,bundled?d=>Math.abs(d-104.712)<.3:undefined),20000);if(!scope.active||gen!==epoch)return false;audio.use(b);audio.setMuted(muted);titleCues=titleMenuOnsets(b.getChannelData(0),b.sampleRate);loaded=true;loading=false;stage.dataset.audio='loaded';stage.dataset.audioSource=bundled?'bundled':'local';controls();seekTo(0);status.textContent=bundled?'TAKE 1 READY · Official soundtrack. Tap PLAY.':save?'TAKE 1 READY · Saving on this device…':'TAKE 1 READY · Restored on this device. Tap PLAY.';
-  if(bundled&&blob.size===OFFICIAL_BYTES)void writeTrack(blob,OFFICIAL_CACHE_KEY).catch(()=>{});
-  if(save){try{await writeTrack(blob,AUDIO_KEY);if(gen===epoch)status.textContent='TAKE 1 READY · Saved on this device. Tap PLAY.';}catch{if(gen===epoch)status.textContent='TAKE 1 READY · Cache unavailable; select the file again next visit.';}}
+ try{
+  if(media){
+   await bounded(media.prepare(BUNDLED_TAKE1),20000);
+   if(!scope.active||gen!==epoch)return false;
+   // Same onset offsets measured on bundled Take 1 in the Web Audio path.
+   titleCues=TITLE_MENU_CUES.map((cue,i)=>cue-(i===1?0:.008));
+   stage.dataset.audioClock='media';
+  }else{
+   if(!blob)throw Error('Missing Take 1');
+   const b=await bounded(decoded.decode(blob,bundled?d=>Math.abs(d-104.712)<.3:undefined),20000);
+   if(!scope.active||gen!==epoch)return false;
+   decoded.use(b);titleCues=titleMenuOnsets(b.getChannelData(0),b.sampleRate);
+  }
+  audio.setMuted(muted);loaded=true;loading=false;stage.dataset.audio='loaded';stage.dataset.audioSource=bundled?'bundled':'local';controls();seekTo(0);status.textContent=bundled?'TAKE 1 READY · Official soundtrack. Tap PLAY.':save?'TAKE 1 READY · Saving on this device…':'TAKE 1 READY · Restored on this device. Tap PLAY.';
+  if(bundled&&blob&&blob.size===OFFICIAL_BYTES)void writeTrack(blob,OFFICIAL_CACHE_KEY).catch(()=>{});
+  if(save&&blob){try{await writeTrack(blob,AUDIO_KEY);if(gen===epoch)status.textContent='TAKE 1 READY · Saved on this device. Tap PLAY.';}catch{if(gen===epoch)status.textContent='TAKE 1 READY · Cache unavailable; select the file again next visit.';}}
   return gen===epoch;
  }catch{if(gen!==epoch)return false;resetAudio();status.textContent='Select the full 104.7s Take 1 (recommended) or the matching production cut. Silent preview available.';return false;}
 }
@@ -173,6 +188,7 @@ async function restoreAudio(){
  stage.dataset.audio='restoring';status.textContent='Preparing official Take 1…';controls();
  let saved:Blob|null=null;
  try{
+  if(media){stage.dataset.audioNetwork='media';await load(null,false,true);return;}
   try{if(!cut)saved=await bounded(readTrack(AUDIO_KEY),2000);}catch{/* storage may be unavailable */}
   if(!restoring)return;
   if(saved?.size===0){if(!production)return;if(!hasSoundPreference)setOpeningMuted(true);} // migrate legacy mute without discarding production soundtrack
