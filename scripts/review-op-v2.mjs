@@ -1,0 +1,93 @@
+// Run after npm run build. Set CHROME_CHANNEL=chrome for installed Chrome.
+// With a Pages base URL this also checks the published workspace and all three cuts.
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {preview} from 'vite';
+import {mkdir} from 'node:fs/promises';
+
+const server=process.argv[2]?null:await preview({preview:{host:'127.0.0.1',port:5373}});
+const base=process.argv[2]||server.resolvedUrls.local[0];
+const out='output/playwright/';
+await mkdir(out,{recursive:true});
+const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||undefined,args:['--enable-unsafe-swiftshader']});
+const errors=[];
+const sequence='fortress gate tunnel pilot throttle launch formation descent approach airlift ground ascent missiles callback title'.split(' ');
+async function run(mobile){
+ const tag=mobile?'phone':'desktop';
+ const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:900},isMobile:mobile,hasTouch:mobile});
+ page.on('pageerror',err=>errors.push(err.message));
+ page.on('response',r=>{if(!r.ok()&&r.status()>=400)errors.push(r.url())});
+ const art=[];
+ page.on('request',r=>{if(/\/op\/.*(pilot|operator).*webp/.test(r.url()))art.push(r.url())});
+ await page.goto(base+'workspace.html');
+ assert.equal(await page.locator('article[data-id="opening-v2"] .primary').getAttribute('href'),'./op-v2.html');
+ await page.goto(base+'op-v2.html');
+ const stage=page.locator('#stage');
+ async function checkFrame(){
+  const rect=await stage.boundingBox(),{width,height}=page.viewportSize();
+  const long=Math.max(width,height),short=Math.min(width,height);
+  assert.ok(Math.abs(Math.max(rect.width,rect.height)-Math.min(long,short*16/9))<2,JSON.stringify(rect));
+  assert.ok(Math.abs(rect.x*2+rect.width-width)<2&&Math.abs(rect.y*2+rect.height-height)<2,JSON.stringify(rect));
+ }
+ await page.waitForSelector('#watch:enabled',{timeout:60000});
+ await checkFrame();
+ assert.equal(await stage.getAttribute('data-audio-source'),'bundled');
+ assert.equal(await stage.getAttribute('data-cast-review'),'v2-motion');
+ assert.equal(await page.locator('#airlift').getAttribute('data-vanguard-livery'),'a2-key');
+ assert.equal(await page.locator('#airlift').getAttribute('data-escort-serials'),'02,03');
+ assert.equal(new Set(art.filter(p=>p.includes('/cast-v2/'))).size,3);
+ assert.ok(!art.some(p=>!p.includes('/cast-v2/')),art.join(' '));
+ await page.evaluate(()=>{
+  window.seen=[];
+  new MutationObserver(()=>window.seen.push(document.querySelector('#stage').dataset.shot))
+   .observe(document.querySelector('#stage'),{attributes:true,attributeFilter:['data-shot']});
+ });
+ await page.locator('#watch').click();
+ await page.waitForSelector('#stage[data-audio-playback="audible"]',{timeout:8000});
+ if(mobile){
+  await stage.tap();await page.locator('#play').tap();
+  await page.waitForSelector('#app[data-state="paused"]');
+  await page.screenshot({path:out+tag+'-pause.png'});
+  await page.locator('#seek').evaluate(s=>{s.value=10.01;s.dispatchEvent(new Event('input'))});
+  assert.equal(await stage.getAttribute('data-shot'),'pilot');
+  await page.locator('#finale').tap();
+ }else{
+  await page.waitForFunction(()=>+document.querySelector('#stage').dataset.time>39.80,null,{timeout:53000});
+  const seen=await page.evaluate(()=>['fortress',...window.seen]);
+  console.log('Observed playback',seen);
+  assert.deepEqual(seen,sequence);
+ }
+ await page.locator('#title-replay').waitFor({state:'visible',timeout:15000});
+ await page.waitForTimeout(650);
+ await page.screenshot({path:out+tag+'-title.png'});
+ if(mobile){
+  await page.setViewportSize({width:844,height:390});
+  await page.waitForTimeout(450);await checkFrame();
+  await page.screenshot({path:out+tag+'-wide.png'});
+ }else if(process.env.FULL_TAKE){
+  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Song complete'),null,{timeout:83000});
+  await page.locator('#app>footer').waitFor({state:'hidden',timeout:2000});
+  console.log('Take 1 ended, idle Title OK');
+ }
+ await page.locator('#title-options').click();
+ await page.locator('#title-music').click();
+ assert.equal(await page.locator('#title-music').getAttribute('aria-pressed'),'false');
+ await page.locator('#title-options-panel [data-close-title-panel]').first().click();
+ await page.locator('#title-replay').click();
+ await page.waitForSelector('#stage[data-shot="fortress"]');
+ console.log(tag,'Title, sound and replay OK');
+ if(!mobile)for(const [query,cast] of [['','legacy'],['?cast=new','new-static']]){
+  await page.goto(base+'sortie.html'+query);
+  await page.waitForSelector('#play:enabled',{state:'attached',timeout:50000});
+  assert.equal(await stage.getAttribute('data-cast-review'),cast);
+  await page.locator('#seek').evaluate(s=>{s.value=39.82;s.dispatchEvent(new Event('input'))});
+  assert.ok(await page.locator('#title-start').isVisible());
+  console.log(cast,'unchanged entry OK');
+ }
+ await page.close();
+}
+try{
+ await run(true);await run(false);assert.deepEqual(errors,[]);
+}finally{
+ await browser.close();if(server)server.httpServer.close();
+}

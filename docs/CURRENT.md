@@ -1,11 +1,14 @@
-# Current handoff — v0.5.258
+# Current handoff — v0.5.259
 Updated 2026-12-15. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+## Independent OP V2 lab
+Workspace → 演出与角色 → OP V2 实验室, or /op-v2.html. Updated cast animation, cockpit and exterior lighting, A2 KEY / R7 flight, low tracking camera and dynamic Title. Take 1, cut timings and previous entries retained. Local Chrome covered all 15 shots, complete song to idle, replay, touch portrait/landscape, official and static reviews. No physical-phone or producer acceptance yet. Keep the formal opening. See modules/opening.md.
 
 ## Static character review
 Producer requests OP lab first, no new portrait animation. Opt-in /sortie.html?cast=new and /battle-sortie.html?cast=new; production unchanged. New alpha masters in art/op/portraits, derived WebP in public/op/cast-v2; static aspect-preserving Title layers and new helmet/operator cut-in. Producer visual review pending.
 
 ## Developer workspace
-Producer requests one utility UI for all labs, without deleting saved content. New `workspace.html` groups 21 entry points including both opt-in cast=new previews, offers search/favorites/recent and opens independent tabs by default. Original URLs, experiment data, storage keys and production scenes retained. Prebuild route/syntax checks; online and producer visual acceptance pending.
+Producer requests one utility UI for all labs, without deleting saved content. New `workspace.html` groups 22 entry points including both opt-in cast=new previews, offers search/favorites/recent and opens independent tabs by default. Original URLs, experiment data, storage keys and production scenes retained. Prebuild route/syntax checks; online and producer visual acceptance pending.
 
 ## VF-02 BASTION
 Producer requests Full Salvo playable first pass. v0.5.258 isolated Lab: mech-only RT hold prepares 70°/18m sector and spools dual Gatlings; release without individual locks for 2.4s sweeping gunfire (40 rounds/s) and four paired shoulder missile waves (8 total, physical rack sockets). Missiles aim at ground areas and splash on impact; no Lab cooldown. Cancels on transform/reset/clear input. All tuning provisional; ordinary walk/retreat/gunfire and production Vanguard untouched. Visual and balance review pending.

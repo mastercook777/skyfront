@@ -14,9 +14,18 @@ for(const path of [voiceReport,...voiceRows.map(row=>'voice-lab/'+row.files.radi
 const versionManifest=JSON.stringify({version:pkg.version});
 export default defineConfig({
  base:'./',
- build:{rollupOptions:{input:{main:'index.html',game:'game.html',astraPlayground:'game-astra.html',bastion:'bastion.html',motion:'motion.html',wingman:'wingman.html',hangar:'hangar.html',opening:'op.html',sortie:'sortie.html',battleSortie:'battle-sortie.html',dialogue:'dialogue.html',comms:'comms.html',hud:'hud.html'}}},
+ build:{rollupOptions:{input:{main:'index.html',game:'game.html',astraPlayground:'game-astra.html',bastion:'bastion.html',motion:'motion.html',wingman:'wingman.html',hangar:'hangar.html',opening:'op.html',sortie:'sortie.html',opV2:'op-v2.html',battleSortie:'battle-sortie.html',dialogue:'dialogue.html',comms:'comms.html',hud:'hud.html'}}},
  define:{__SKYFRONT_VERSION__:JSON.stringify(pkg.version),__SKYFRONT_ASSET_HASHES__:JSON.stringify(assetHashes)},
  plugins:[{
+  name:'opening-lab-markup',
+  transformIndexHtml:{order:'pre',handler(html,ctx){
+   if(!ctx.path.endsWith('/op-v2.html'))return html;
+   // Reuse just the controls and stage. Never mount the production page script.
+   const stage=readFileSync('sortie.html','utf8').match(/<section id="stage"[\s\S]*?<\/footer>(?=<\/main>)/);
+   if(!stage)throw Error('Opening markup missing');
+   return html.replace('<!-- opening -->',stage[0]);
+  }}
+ },{
   name:'skyfront-version',
   transformIndexHtml:{order:'post',handler(html,ctx){
    const versioned=html.replaceAll('__SKYFRONT_BUILD_VERSION__',pkg.version);

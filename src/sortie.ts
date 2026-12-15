@@ -12,14 +12,15 @@ import {PreviewAudio} from './op-audio-clock';
 import {transitionTo,prefetchScene,revealScene} from './scene-transit';
 import {readTrack,writeTrack} from './op-local-audio';
 import {SceneScope} from './scene-scope';
-export function mountOpening(scope:SceneScope,route=new URL(location.href)){
+import type {OpeningV2} from './op-v2/direction';
+export function mountOpening(scope:SceneScope,route=new URL(location.href),cut?:OpeningV2){
 const openingRoot=document.getElementById('app')!;
-const staticCast=useStaticCast(route.searchParams,!!scope.runtime);
+const staticCast=!!cut||useStaticCast(route.searchParams,!!scope.runtime);
 const $=<E extends HTMLElement>(id:string)=>(id==='app'?openingRoot:openingRoot.querySelector('#'+id)) as E;
 const stage=$('stage'),scene=$('scene'),portrait=$('portrait'),flash=$('flash'),launch=$<HTMLCanvasElement>('launch'),pilot=$<HTMLImageElement>('pilot'),operator=$<HTMLImageElement>('operator');
 const play=$<HTMLButtonElement>('play'),replay=$<HTMLButtonElement>('replay'),seek=$<HTMLInputElement>('seek'),file=$<HTMLInputElement>('file'),clear=$<HTMLButtonElement>('clear'),defaultMusic=$<HTMLButtonElement>('default-music'),status=$('status');
 const fortressLayer=new Image(),gateLayer=new Image();fortressLayer.src=import.meta.env.BASE_URL+'op/sortie/fortress-bow.webp';gateLayer.src=import.meta.env.BASE_URL+'op/sortie/gate-bow.webp';
-const planeLayer=new Image(),skyLayer=new Image(),tunnelLayer=new Image();tunnelLayer.src=import.meta.env.BASE_URL+'op/sortie/tunnel-painted.webp';planeLayer.src=import.meta.env.BASE_URL+'op/sortie/plane-layer.webp';skyLayer.src=import.meta.env.BASE_URL+'op/sortie/sky-hd.webp';pilot.src=import.meta.env.BASE_URL+'op/pilot-overlay.webp';operator.src=import.meta.env.BASE_URL+'op/operator-overlay.webp';
+const planeLayer=new Image(),skyLayer=new Image(),tunnelLayer=new Image();tunnelLayer.src=import.meta.env.BASE_URL+'op/sortie/tunnel-painted.webp';planeLayer.src=import.meta.env.BASE_URL+'op/sortie/plane-layer.webp';skyLayer.src=import.meta.env.BASE_URL+'op/sortie/sky-hd.webp';if(!cut){pilot.src=import.meta.env.BASE_URL+'op/pilot-overlay.webp';operator.src=import.meta.env.BASE_URL+'op/operator-overlay.webp';}
 // Use one raster backing from the first frame, including readback in review tests.
 const airliftCanvas=$<HTMLCanvasElement>('airlift');
 const plate=$<HTMLImageElement>('animatic-plate'),veil=$<HTMLCanvasElement>('animatic-veil'),title=$('animatic-title');
@@ -36,7 +37,7 @@ pilotArt.src=import.meta.env.BASE_URL+(staticCast?'op/cast-v2/pilot-helmet.webp'
 gripArt.src=import.meta.env.BASE_URL+'op/sortie/throttle-grip.webp';consoleArt.src=import.meta.env.BASE_URL+'op/sortie/throttle-console.webp';
 releaseReady.src=import.meta.env.BASE_URL+'op/sortie/release-ready.webp';releasePressed.src=import.meta.env.BASE_URL+'op/sortie/release-pressed.webp';
 const titlePilot=$<HTMLCanvasElement>('title-pilot'),titleOperator=$<HTMLCanvasElement>('title-operator');
-const cast=[new TitleCast(titlePilot,0,import.meta.env.BASE_URL,staticCast),new TitleCast(titleOperator,1,import.meta.env.BASE_URL,staticCast)],reduceCast=matchMedia('(prefers-reduced-motion: reduce)');
+const cast=cut?.cast(titlePilot,titleOperator)??[new TitleCast(titlePilot,0,import.meta.env.BASE_URL,staticCast),new TitleCast(titleOperator,1,import.meta.env.BASE_URL,staticCast)],reduceCast=matchMedia('(prefers-reduced-motion: reduce)');
 const titleLogoArt=$<HTMLImageElement>('title-logo-art');
 const logoReviewButtons=[$<HTMLButtonElement>('logo-a'),$<HTMLButtonElement>('logo-c')],logoJump=$<HTMLButtonElement>('logo-jump');
 const logoReviewImages=['skyfront-logo-a-r6.svg','skyfront-logo-c-r2.svg'].map(file=>{const image=new Image();image.src=import.meta.env.BASE_URL+'op/title/'+file;return image;});
@@ -82,7 +83,7 @@ const OFFICIAL_BYTES=2437295;
 const BUNDLED_TAKE1=import.meta.env.BASE_URL+'op/audio/beyond-the-skyfront-take1.mp3';
 let titleCues=[...TITLE_MENU_CUES],titleIdleBase=SORTIE_END,titleIdle=0,last='',local=0,anchor=0,playing=false,starting=false,loaded=false,loading=false,ready=false,restoring=true,epoch=0,ticket=0;
 const setHidden=(el:HTMLElement,hidden:boolean)=>{if(el.hidden!==hidden)el.hidden=hidden;};
-stage.dataset.castReview=staticCast?'new-static':'legacy';
+stage.dataset.castReview=cut?'v2-motion':staticCast?'new-static':'legacy';
 const diag=stage.dataset,reviewPerf=logoReviewQuery.get('perf')==='1';
 let frames=0,launchTailDraws=0,launchTailCached=false,renderMs=0,raf=0;
 function metric(key:string,value:string){if(diag[key]!==value)diag[key]=value;}
@@ -96,7 +97,7 @@ function view(time:number,visualTime=time){const {shot,progress,elapsed}=sortieS
  if(id!=='launch')styleValue(flash,'opacity','0');
  if(id==='fortress'||id==='gate'){const bow=renderBow(ctx,fortressLayer,gateLayer,id,p,skyLayer);metric('bowQuality','painted');metric('airLayers',id==='fortress'?'3':'0');metric('airDrift',id==='fortress'?highAirMotion(p).nearX.toFixed(2):'0');metric('bowWidth',String(fortressLayer.naturalWidth));metric('gateOpen',bow.open.toFixed(3));metric('bowZoom',bow.zoom.toFixed(3));metric('bowPressure',bow.pressure.toFixed(3));metric('bowThrust',bow.thrust.toFixed(3));metric('cabinLight',bow.cabinLight.toFixed(3));metric('guideState','standby');}
  if(id==='tunnel'){const pose=renderGuide(ctx,guideArt,p);metric('guideState','red');metric('guideQuality','painted');metric('lamps',String(pose.levels.filter(x=>x>.8).length));metric('guideZoom',pose.zoom.toFixed(3));}
- if(id==='pilot'){const pose=renderPilot(ctx,pilotArt,operatorArt,p,elapsed,staticCast?cockpitLayer:undefined);metric('guideState','red');metric('pilotLink',pose.link.toFixed(3));metric('pilotQuality','integrated');metric('pilotVisor',staticCast?'static':'painted-clipped');metric('operatorCostume',staticCast?'cast-v2-static':'rose-p3.4');}
+ if(id==='pilot'){const pose=cut?cut.pilot(ctx,guideArt,cockpitLayer,pilotArt,operatorArt,p,elapsed):renderPilot(ctx,pilotArt,operatorArt,p,elapsed,staticCast?cockpitLayer:undefined);metric('guideState','red');metric('pilotLink',pose.link.toFixed(3));metric('pilotQuality','integrated');metric('pilotVisor',cut?'canopy-reflection':staticCast?'static':'painted-clipped');metric('operatorCostume',cut?'cast-v2':staticCast?'cast-v2-static':'rose-p3.4');}
  if(id==='throttle'){const pose=renderThrottle(ctx,guideArt,cockpitLayer,consoleArt,gripArt,p);metric('throttle',pose.travel.toFixed(3));metric('clearance',pose.green?'green':'red');metric('guideState',pose.green?'green':'red');metric('throttleQuality','illustrated-layers');metric('consoleGrade','perspective-instrument');metric('throttleAngle',pose.angle.toFixed(5));}
  if(id==='launch'){metric('guideState','green');const pose=renderLayeredLaunch(ctx,planeLayer,skyLayer,tunnelLayer,p,elapsed,compactLaunch);metric('launchProgress',p.toFixed(5));metric('vocalEntry',String(VOCAL_ENTRY));metric('launchMode','layers');metric('launchProfile',compactLaunch?'compact':'full');metric('launchQuality','painted');metric('skyWidth',String(skyLayer.naturalWidth));metric('attitude',pose.attitude.toFixed(5));metric('contactSmoke',pose.contactSmoke.toFixed(3));metric('planeX',pose.x.toFixed(3));metric('planeWidth',pose.width.toFixed(3));metric('thrust',pose.thrust.toFixed(3));metric('exit',pose.exit.toFixed(3));flash.style.opacity=String(.13*Math.max(0,1-Math.abs(p-.81)/.045));}
  let painted=0;
@@ -105,13 +106,14 @@ function view(time:number,visualTime=time){const {shot,progress,elapsed}=sortieS
   if(id==='formation'&&pose.painted>.001){painted=pose.painted;if(!launchTailCached){renderLayeredLaunch(ctx,planeLayer,skyLayer,tunnelLayer,1,LAUNCH_END-12.67612,compactLaunch);launchTailCached=true;launchTailDraws++;}}
   if(id==='title'){const r=titleReveal(time,titleCues);titlePart(titleLogo,r.logo);titlePart(titlePilot,r.pilot);titlePart(titleOperator,r.operator);if(r.pilot>.001)cast[0].draw(visualTime,reduceCast.matches);if(r.operator>.001)cast[1].draw(visualTime,reduceCast.matches);titleMenu.forEach((m,i)=>{const cue=Math.min(i,2);titlePart(m,r.menu[cue]);styleValue(m,'--beat-hit',String(r.menuHit[cue]));});metric('titleMenuCues',titleCues.map(c=>c.toFixed(3)).join(','));}
  }
- if(!later)launchTailCached=false;setHidden(launch,later&&painted<=.001);styleValue(launch,'z-index',painted>.001?'2':'');styleValue(launch,'opacity',painted>.001?String(painted):'1');
+ if(!later){cut?.plate(ctx,id,p,visualTime);launchTailCached=false;}setHidden(launch,later&&painted<=.001);styleValue(launch,'z-index',painted>.001?'2':'');styleValue(launch,'opacity',painted>.001?String(painted):'1');
  if(!production){const sv=String(time),ct=time.toFixed(2)+' / '+SORTIE_END.toFixed(2);if(seek.value!==sv)seek.value=sv;if(clockLabel.textContent!==ct)clockLabel.textContent=ct;}syncEntry(time);if(reviewPerf){renderMs+=performance.now()-began;metric('perfFrames',String(frames));metric('perfLaunchTailDraws',String(launchTailDraws));metric('perfRenderMs',renderMs.toFixed(2));}
 }
 function syncSound(){const state=!loaded?'unavailable':muted?'muted':audioActive?'on':'blocked';if(opSound.dataset.sound!==state){opSound.dataset.sound=state;opSound.setAttribute('aria-label',state==='on'?'Mute opening music':state==='unavailable'?'Opening music unavailable':'Enable opening music');opSound.setAttribute('aria-pressed',String(state==='on'));}opSound.disabled=!loaded;const on=loaded&&!muted;titleMusic.textContent=on?'ON':'OFF';titleMusic.setAttribute('aria-pressed',String(on));if(playing)stage.dataset.audioPlayback=muted?'muted':audioActive?'audible':'silent';}
 function setOpeningMuted(value:boolean){muted=value;audio.setMuted(value);if(production){hasSoundPreference=true;try{localStorage.setItem(SOUND_KEY,value?'1':'0');}catch{/* session only */}}syncSound();if(!value)void unlockCurrentAudio();}
 function syncEntry(time=local){
  const hideSkip=!playing||openingSkipTarget(time)===null;if(skipOP.hidden!==hideSkip)skipOP.hidden=hideSkip;const hideSound=!playing||stage.dataset.shot==='title';if(opSound.hidden!==hideSound)opSound.hidden=hideSound;
+ if(cut)cut.transport(playing||!!titleIdle,entryFailure,entryProgress);
  if(!production)return;
  const show=!!entryFailure||(!playing&&stage.dataset.shot!=='title'&&(!ready||loading||restoring||starting));if(entryGate.hidden===show)entryGate.hidden=!show;
  if(!show)return;
@@ -150,7 +152,7 @@ opSound.onclick=()=>{if(!loaded)return;if(!muted&&!audioActive&&production){void
 skipOP.onclick=()=>{if(!playing)return;const now=audioActive?audio.time:Math.max(0,(performance.now()-anchor)/1000),target=openingSkipTarget(now);if(target===null)return;stage.dataset.skipTarget=target.toFixed(3);seekTo(target,.07);void unlockCurrentAudio();};
 play.onclick=()=>{if(playing||starting)stop();else void start();};replay.onclick=()=>{stop();seekTo(0);void start();};$('title-replay').onclick=()=>{closeTitlePanels();replay.click();};$('title-full').onclick=()=>{closeTitlePanels();$('full').click();};for(const link of titleMenu)if(link instanceof HTMLAnchorElement)link.addEventListener('click',()=>{if(!scope.runtime)stop();});seek.oninput=()=>seekTo(Number(seek.value));logoJump.onclick=()=>seekTo(SORTIE_END);
 $('logo-fx-preview').onclick=()=>{if(reduceCast.matches){status.textContent='REDUCED MOTION · Logo glint disabled by system preference.';return;}if(stage.dataset.shot!=='title')seekTo(SORTIE_END);selectReviewLogo(0);for(const animation of document.querySelector('.title-logo-fx')!.getAnimations({subtree:true})){animation.currentTime=0;animation.play();}};
-$('full').onclick=()=>{if(document.fullscreenElement)void document.exitFullscreen();else if(typeof (production?document.documentElement:stage).requestFullscreen==='function')void (production?document.documentElement:stage).requestFullscreen().catch(()=>{status.textContent='Rotate to landscape for larger preview.';});else status.textContent='Rotate to landscape for larger preview.';};
+$('full').onclick=()=>{if(document.fullscreenElement)void document.exitFullscreen();else if(typeof (production||cut?document.documentElement:stage).requestFullscreen==='function')void (production||cut?document.documentElement:stage).requestFullscreen().catch(()=>{status.textContent='Rotate to landscape for larger preview.';});else status.textContent='Rotate to landscape for larger preview.';};
 function resetAudio(){stop();loaded=false;loading=false;epoch++;audio.use(null);titleCues=[...TITLE_MENU_CUES];stage.dataset.audio='silent';delete stage.dataset.audioSource;clear.hidden=true;file.value='';controls();}
 async function load(blob:Blob,save:boolean,bundled=false):Promise<boolean>{
  if(!scope.active)return false;resetAudio();const gen=epoch;loading=true;clear.hidden=false;stage.dataset.audio='decoding';controls();status.textContent=bundled?'Decoding bundled Take 1…':'Decoding Take 1 locally…';
@@ -170,7 +172,7 @@ async function restoreAudio(){
  stage.dataset.audio='restoring';status.textContent='Preparing official Take 1…';controls();
  let saved:Blob|null=null;
  try{
-  try{saved=await bounded(readTrack(AUDIO_KEY),2000);}catch{/* storage may be unavailable */}
+  try{if(!cut)saved=await bounded(readTrack(AUDIO_KEY),2000);}catch{/* storage may be unavailable */}
   if(!restoring)return;
   if(saved?.size===0){if(!production)return;if(!hasSoundPreference)setOpeningMuted(true);} // migrate legacy mute without discarding production soundtrack
   try{
@@ -190,6 +192,7 @@ async function restoreAudio(){
    stage.dataset.audioNetwork='decode-failed';
   }catch{stage.dataset.audioNetwork='download-failed';}
   if(!restoring)return;
+  if(cut)return;
   if(saved?.size&&await load(saved,false))return;
   if(!restoring)return;
   try{const legacy=await bounded(readTrack(),2000);if(restoring&&legacy?.size&&await load(legacy,false))return;}catch{/* storage may be unavailable */}
@@ -202,10 +205,10 @@ async function enableDefaultMusic(){
  if(restoring)await restoreAudio();
 }
 defaultMusic.onclick=()=>void enableDefaultMusic();
-titleMusic.onclick=async()=>{if(titleMusic.disabled)return;const info=$('title-option-status');if(production&&loaded){setOpeningMuted(!muted);info.textContent=muted?'Opening music muted.':'Opening music enabled.';return;}if(loaded){clear.click();if(production){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();}info.textContent='Opening music disabled.';return;}info.textContent='Preparing opening music…';if(production)void tryAudioResume(500);await enableDefaultMusic();if(stage.dataset.shot!=='title')seekTo(SORTIE_END);if(production){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();}if(!titleOptions.open)titleOptions.showModal();info.textContent=loaded?'Opening music enabled. Replay OP to listen.':'Opening music unavailable.';};
+titleMusic.onclick=async()=>{if(titleMusic.disabled)return;const info=$('title-option-status');if((cut||production)&&loaded){setOpeningMuted(!muted);info.textContent=muted?'Opening music muted.':'Opening music enabled.';return;}if(loaded){clear.click();if(production){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();}info.textContent='Opening music disabled.';return;}info.textContent='Preparing opening music…';if(production)void tryAudioResume(500);await enableDefaultMusic();if(stage.dataset.shot!=='title')seekTo(SORTIE_END);if(production){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();}if(!titleOptions.open)titleOptions.showModal();info.textContent=loaded?'Opening music enabled. Replay OP to listen.':'Opening music unavailable.';};
 async function init(){
  try{
-  const images=[fortressLayer,gateLayer,planeLayer,skyLayer,tunnelLayer,pilot,operator,cockpitLayer,guideArt,pilotArt,operatorArt,gripArt,consoleArt,releaseReady,releasePressed,...logoReviewImages];
+  const images=[fortressLayer,gateLayer,planeLayer,skyLayer,tunnelLayer,...(cut?[]:[pilot,operator]),cockpitLayer,guideArt,pilotArt,operatorArt,gripArt,consoleArt,releaseReady,releasePressed,...logoReviewImages];
   for(const image of images)scope.image(image);for(const c of cast)scope.own(()=>c.dispose());
   const jobs=[...images.map(image=>decodeAssetImage(image)),...cast.map(c=>c.prepare())];let done=0;
   await bounded(Promise.all(jobs.map(async job=>{await job;done++;entryProgress='VISUAL ASSETS '+done+'/'+jobs.length;syncEntry();})),22000);
@@ -213,12 +216,12 @@ async function init(){
  }
  catch{status.textContent='Opening art failed to load. Refresh and retry.';entryFailure='Opening could not load. You can skip opening and enter Command Hub.';syncEntry();return;}
  if(!scope.active)return;
- try{animatic=new SortieAnimatic(airliftCanvas,skyLayer,plate,veil,flightBack,consoleArt,releaseReady,releasePressed);}catch{status.textContent='WebGL unavailable for the animatic. Opening preview cannot initialize.';entryFailure='Opening requires WebGL. You can try entering Command Hub.';syncEntry();return;}
- prepareLaunch(compactLaunch);ready=true;entryProgress='OPENING AUDIO';controls();view(0);if(restoring)await restoreAudio();if(!scope.active)return;if(previewTitle&&!playing&&!starting){seekTo(SORTIE_END);if(production){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();}}else if(production)void start();syncEntry();
+ try{animatic=new SortieAnimatic(airliftCanvas,skyLayer,plate,veil,flightBack,consoleArt,releaseReady,releasePressed,false,false,cut);}catch{status.textContent='WebGL unavailable for the animatic. Opening preview cannot initialize.';entryFailure='Opening requires WebGL. You can try entering Command Hub.';syncEntry();return;}
+ prepareLaunch(compactLaunch);if(cut)await cut.warm(animatic);if(!scope.active)return;ready=true;entryProgress='OPENING AUDIO';controls();view(0);if(restoring)await restoreAudio();if(!scope.active)return;if(previewTitle&&!playing&&!starting){seekTo(SORTIE_END);if(production||cut){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();}}else if(production)void start();syncEntry();
  revealScene();
  if(production)scope.later(()=>{prefetchScene('./hangar.html');void prewarmHub((done,total)=>{stage.dataset.hubPrewarm=done+'/'+total;});},900);
 }
-function loop(){raf=0;if(document.hidden)return;if(!playing){if(titleIdle&&!document.hidden)view(SORTIE_END,titleIdleBase+(performance.now()-titleIdle)/1000);schedule();return;}if(audioActive&&!audio.running){if(!production){stop();status.textContent='Audio interrupted. Tap PLAY to resume.';return;}local=audio.time;audio.stop();audioActive=false;anchor=performance.now()-local*1000;syncSound();}const end=loaded?audio.end:SORTIE_END;local=Math.min(end,audioActive?audio.time:(performance.now()-anchor)/1000);view(Math.min(local,SORTIE_END),local);if(local>=end-.008){stop();local=end;titleIdleBase=end;view(SORTIE_END,end);titleIdle=performance.now();schedule();status.textContent=loaded?'TAKE 1 · Song complete. Tap REPLAY for music from zero.':'End of current sortie. Select Take 1 for music or tap REPLAY.';}schedule();}
+function loop(){raf=0;if(document.hidden)return;if(!playing){if(titleIdle&&!document.hidden)view(SORTIE_END,titleIdleBase+(performance.now()-titleIdle)/1000);schedule();return;}if(audioActive&&!audio.running){if(!production){stop();status.textContent='Audio interrupted. Tap PLAY to resume.';return;}local=audio.time;audio.stop();audioActive=false;anchor=performance.now()-local*1000;syncSound();}const end=loaded?audio.end:SORTIE_END;local=Math.min(end,audioActive?audio.time:(performance.now()-anchor)/1000);view(Math.min(local,SORTIE_END),local);if(local>=end-.008){stop();local=end;titleIdleBase=end;view(SORTIE_END,end);titleIdle=performance.now();if(cut)syncEntry();schedule();status.textContent=loaded?'TAKE 1 · Song complete. Tap REPLAY for music from zero.':'End of current sortie. Select Take 1 for music or tap REPLAY.';}schedule();}
 for(const btn of document.querySelectorAll<HTMLButtonElement>('[data-cue]'))btn.onclick=()=>seekTo(Number(btn.dataset.cue));
 syncEntry();document.documentElement.dataset.sortieInitialized='true';void init().catch(()=>{entryFailure='Opening initialization failed. You can skip opening and enter Command Hub.';syncEntry();});
 

@@ -1,3 +1,4 @@
+import type {OpeningV2} from './op-v2/direction';
 import * as T from 'three';
 import {poseAircraft,type FlightRig} from './vehicle';
 import type {TransformationRig} from './transformation';
@@ -33,7 +34,7 @@ export class SortieAnimatic{
  private readonly camera=new T.PerspectiveCamera(48,16/9,.1,240);
  private readonly air=new T.Scene();
  private readonly ground=new T.Scene();
- private readonly plane=createVanguardAircraft();
+ private readonly plane:ReturnType<typeof createVanguardAircraft>;
  private readonly wingmen:T.Group[];
  private readonly enemies:T.Group[];
  private readonly hero=new T.Group();
@@ -65,12 +66,13 @@ export class SortieAnimatic{
  private readonly wakes:FlightWake[]=[];
  private readonly flightSun=new T.DirectionalLight(0xffddb0,2.2);
  private readonly flightFill=new T.DirectionalLight(0xaccdff,1.05);
- constructor(canvas:HTMLCanvasElement,private readonly sky:HTMLImageElement,private readonly plate:HTMLImageElement,private readonly veil:HTMLCanvasElement,private readonly flightBack:HTMLCanvasElement,private readonly consoleArt:HTMLImageElement,private readonly releaseReady:HTMLImageElement,private readonly releasePressed:HTMLImageElement,private readonly battlePreview=false,private readonly skyOnly=false){
+ constructor(canvas:HTMLCanvasElement,private readonly sky:HTMLImageElement,private readonly plate:HTMLImageElement,private readonly veil:HTMLCanvasElement,private readonly flightBack:HTMLCanvasElement,private readonly consoleArt:HTMLImageElement,private readonly releaseReady:HTMLImageElement,private readonly releasePressed:HTMLImageElement,private readonly battlePreview=false,private readonly skyOnly=false,private readonly cut?:OpeningV2){
+  this.plane=createVanguardAircraft(false,!!cut);
   const lightSky=skyOnly&&matchMedia('(pointer:coarse)').matches;
   this.wingmen=skyOnly?[]:[...createVanguardEscorts()];this.enemies=skyOnly?[]:Array.from({length:4},()=>createVanguardAircraft(true));
   this.cargo=skyOnly?[]:cargoKinds.map(k=>createUnitModel(k));this.troops=skyOnly?[]:Array.from({length:12},(_,i)=>createUnitModel(lineKinds[i%6],i>=6));
   this.renderer=new T.WebGLRenderer({canvas,antialias:!lightSky,alpha:true,powerPreference:'high-performance'});
-  this.renderer.setSize(skyOnly&&matchMedia('(pointer:coarse)').matches?960:1280,skyOnly&&matchMedia('(pointer:coarse)').matches?540:720,false);this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.13;this.renderer.setClearColor(0,0);
+  if(cut)cut.resolution(this.renderer);else this.renderer.setSize(skyOnly&&matchMedia('(pointer:coarse)').matches?960:1280,skyOnly&&matchMedia('(pointer:coarse)').matches?540:720,false);this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.13;this.renderer.setClearColor(0,0);
   this.cloudTex.colorSpace=T.SRGBColorSpace;this.ctx=veil.getContext('2d')!;this.flight=new FlightAtmosphere(flightBack,veil,sky);
   illuminate(this.air);illuminate(this.ground);this.flightSun.position.set(35,27,34);this.flightFill.position.set(-20,4,-20);this.air.add(this.flightSun,this.flightFill);this.air.fog=new T.FogExp2(0xaabfd1,.005);this.ground.background=new T.Color(0x9ba6ad);this.ground.fog=new T.FogExp2(0x9ba6ad,.019);
   this.air.add(this.plane,...this.wingmen,...this.enemies);
@@ -79,7 +81,7 @@ export class SortieAnimatic{
   canvas.dataset.escortSerials=this.wingmen.map(o=>o.userData.escortSerial).join(',');
   const sprite=(s:T.Scene,color:number)=>{const o=new T.Sprite(new T.SpriteMaterial({map:this.cloudTex,color,transparent:true,depthWrite:false,opacity:.8}));s.add(o);return o;};
   if(!this.skyOnly){
-  this.groundPlane=createVanguardAircraft();this.raidPropulsion=new RaidPropulsion(this.groundPlane);this.entryWake=new RaidEntryWake(this.ground);this.mech=createVanguardMech();
+  this.groundPlane=createVanguardAircraft(false,!!cut);this.raidPropulsion=new RaidPropulsion(this.groundPlane);this.entryWake=new RaidEntryWake(this.ground);this.mech=createVanguardMech(!!cut);
   this.ground.add(this.hero,...this.cargo,...this.troops);
   const shade=document.createElement('canvas');shade.width=shade.height=64;const sh=shade.getContext('2d')!,grad=sh.createRadialGradient(32,32,3,32,32,31);grad.addColorStop(0,'rgba(22,27,23,.8)');grad.addColorStop(.5,'rgba(22,27,23,.48)');grad.addColorStop(1,'rgba(22,27,23,0)');sh.fillStyle=grad;sh.fillRect(0,0,64,64);
   const shadowTex=new T.CanvasTexture(shade);
@@ -98,6 +100,7 @@ export class SortieAnimatic{
   for(let i=0;i<(skyOnly?2:6);i++){const m=new T.Mesh(new T.CylinderGeometry(.015,.11,12,6),new T.MeshBasicMaterial({color:0xd9f2ff,transparent:true,opacity:.37,depthWrite:false}));m.rotation.x=Math.PI/2;this.air.add(m);this.contrails.push(m);}
   for(let i=0;i<(skyOnly?2:6);i++)this.wakes.push(new FlightWake(this.air));
   this.salvo=skyOnly?null:new SalvoFX(this.air,this.cloudTex);
+  cut?.light(this.air,this.ground,this.hero,this.plane,this.wingmen,this.cargo,this.troops);
  }
  dispose(){this.renderer.dispose();this.renderer.forceContextLoss();this.air.clear();this.ground.clear();}
  disposeSkyPreview(){if(this.skyOnly)this.dispose();}
@@ -153,6 +156,7 @@ export class SortieAnimatic{
   }
   if(climb){this.camera.fov=climb.fov;this.camera.position.set(climb.x+climb.side,climb.y+climb.height,climb.z+climb.back);this.camera.lookAt(climb.x+climb.lookX,climb.y+climb.lookY,climb.z+climb.lookZ);}
   if(attack){const c=salvoCamera(t);this.camera.fov=c.fov;this.camera.position.set(c.x,c.y,c.z);this.camera.lookAt(c.tx,c.ty,c.tz);}
+  this.cut?.airCamera(this.camera,id,p,t);
   this.camera.updateProjectionMatrix();
   // Post-callback: coordinated climbing right turn, then independent station keeping. Camera is set before applying the aircraft offsets.
   if(id==='title')for(const [i,o] of [this.plane,...this.wingmen].entries()){const m=titleFlightMotion(t,i);o.position.x+=m.x;o.position.y+=m.y;o.position.z+=m.z;o.rotation.x+=m.pitch;o.rotation.y+=m.yaw;o.rotation.z+=m.roll;}
@@ -161,7 +165,7 @@ export class SortieAnimatic{
  }
  private groundFrame(t:number,p:number,id:AnimaticShot){
   if(!isRaidShot(id))return {carried:0,grounded:0,form:0,kills:0,heroX:0,heroZ:0,engaged:0,cleaveShards:0,cleaveSparks:0,cleaveFlash:0,throttle:0,entryWake:false};
-  const drop=id==='airlift',ground=id==='ground',ascent=id==='ascent',pose=raidPose(id,p),cargo=raidCargo(id,p),shot=raidCamera(id,p),f=pose.form;
+  const drop=id==='airlift',ground=id==='ground',ascent=id==='ascent',pose=raidPose(id,p),cargo=raidCargo(id,p),shot=this.cut?.tracking(id,p,t)??raidCamera(id,p),f=pose.form;
   this.panorama.update(t,true);(this.ground.fog as T.FogExp2).density=shot.fog;
   this.hero.position.set(pose.x,pose.y,pose.z);this.hero.rotation.set(0,pose.yaw,0);
   this.groundPlane.rotation.set(pose.pitch,0,pose.bank);
@@ -207,7 +211,7 @@ export class SortieAnimatic{
   this.climbClouds.forEach((s,i)=>{s.visible=ascent&&p>.22;const f=ease((p-.22)/.22);s.position.set(pose.x+(i%3-1)*13+7,13+(i%4)*3.7,pose.z+(Math.floor(i/3)-1)*16);s.scale.set(24+i%3*8,8+i%4*2,1);s.material.opacity=f*(.39+.08*(i%3));});
   this.raidJet.position.set(pose.x,pose.y+.5,pose.z);this.raidJet.intensity=ascent?22*throttle*ease(p/.07):(!ground?3.5*throttle:0);
   const kick=hit.shock*.28;this.camera.fov=shot.fov-hit.flash*.75;this.camera.position.set(shot.x+kick*Math.sin(hit.age*74),shot.y+kick*.52*Math.cos(hit.age*93),shot.z);if(this.battlePreview&&id==='approach'){const w=ease((p-.35)/.65);this.camera.position.lerp(V(pose.x-26,pose.y+32,pose.z-24),w);this.camera.fov=shot.fov+(45-shot.fov)*w;this.camera.lookAt(shot.tx+(pose.x-shot.tx)*w,shot.ty+(pose.y-shot.ty)*w,shot.tz+(pose.z-shot.tz)*w);}else this.camera.lookAt(shot.tx,shot.ty,shot.tz);
-  this.camera.updateProjectionMatrix();this.entryWake.update(t,this.camera,(id==='descent'||id==='approach'||id==='airlift')&&t<RAID_DROP_START+.42);this.renderer.render(this.ground,this.camera);
+  this.cut?.bank(this.camera,t);this.camera.updateProjectionMatrix();this.entryWake.update(t,this.camera,(id==='descent'||id==='approach'||id==='airlift')&&t<RAID_DROP_START+.42);this.renderer.render(this.ground,this.camera);
   return {carried:cargo.filter(u=>u.phase==='carried').length,grounded:cargo.filter(u=>u.phase==='grounded').length,form:f,kills,heroX:pose.x,heroZ:pose.z,engaged:cargo.filter(u=>u.fire).length,cleaveShards:cleave.shards,cleaveSparks:cleave.sparks,cleaveFlash:cleave.flash,throttle,entryWake:id==='descent'||id==='approach'||id==='airlift'&&t<RAID_DROP_START+.42};
  }
  private cloudVeil(t:number,amount:number){
@@ -220,9 +224,9 @@ export class SortieAnimatic{
   const q=animaticPose(id,p),ground=id==='approach'||id==='airlift'||id==='ground'||(id==='descent'&&p>=.50)||(id==='ascent'&&p<ASCENT_HANDOFF),air=!ground;
   if(ground&&this.skyOnly)throw Error('Sky-only sortie cannot render staged battlefield');
   const polished=air&&polishedFlight(id),hidePlate=!air||polished;if(this.flightBack.hidden===polished)this.flightBack.hidden=!polished;if(this.plate.hidden!==hidePlate)this.plate.hidden=hidePlate;if(!hidePlate){if(this.plate.src!==this.sky.src)this.plate.src=this.sky.src;this.plate.style.transform='scale(1.08) translate('+(-1.8*Math.sin(t*.27))+'%, '+(id==='descent'?2*p:0)+'%)';}
-  if(polished)this.flight.background(t,id,p);
+  if(polished){if(this.cut)this.cut.sky(this.flightBack,t,id,p,()=>this.flight.background(t,id,p));else this.flight.background(t,id,p);}
   let salvo={missiles:0,trails:0,hits:0};let counts={carried:0,grounded:0,form:0,kills:0,heroX:0,heroZ:0,engaged:0,cleaveShards:0,cleaveSparks:0,cleaveFlash:0,throttle:0,entryWake:false};if(ground)counts=this.groundFrame(t,p,id);else salvo=this.airFrame(t,p,id);
-  if(this.skyOnly){this.ctx.clearRect(0,0,1280,720);}else if(id==='ascent'){this.ctx.clearRect(0,0,1280,720);if(q.veil>.001)this.flight.crossing(t,p,q.veil);}else this.cloudVeil(t,q.veil);if(polished)this.flight.foreground(t,id,p,this.skyOnly?1:1-ease(q.veil));if(ground)this.cleave.overlay(this.ctx,this.camera,t);if(id==='missiles')drawSalvoCutins(this.ctx,t,this.consoleArt,this.releaseReady,this.releasePressed);
+  if(this.skyOnly){this.ctx.clearRect(0,0,1280,720);}else if(id==='ascent'){this.ctx.clearRect(0,0,1280,720);if(q.veil>.001)this.flight.crossing(t,p,q.veil);}else this.cloudVeil(t,q.veil);if(polished)this.flight.foreground(t,id,p,this.skyOnly?1:1-ease(q.veil));this.cut?.optics(this.ctx,this.camera,ground,this.plane,t,id,p,q.veil);if(ground)this.cleave.overlay(this.ctx,this.camera,t);if(id==='missiles')drawSalvoCutins(this.ctx,t,this.consoleArt,this.releaseReady,this.releasePressed);
   return {...q,...counts,...salvo,enemyCount:!ground&&(id==='ascent'||id==='missiles')?this.enemies.filter(e=>e.visible).length:0,salvoCamera:id==='missiles'?salvoCamera(t).phase:'none',locked:id==='missiles'?salvoCue(t).locked:0,cutinLeft:id==='missiles'?salvoCue(t).left:0,cutinRight:id==='missiles'?salvoCue(t).right:0,form:ground?counts.form:q.form,polished,panorama:ground?panoramaRoles.length:0,layer:ground?'battlefield':'painted-sky'};
  }
 }

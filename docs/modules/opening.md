@@ -4,6 +4,14 @@ Producer approved isolated formal OP/title on 2026-12-11. This does not pass the
 ## New cast review (2026-12-15)
 Producer requests a static first pass in the OP lab. Use /sortie.html?cast=new (append &preview=title for direct Title) and /battle-sortie.html?cast=new for the Hub insert. Existing timing, soundtrack and launch/formation assets unchanged. New pilot, helmet and Operator PNG masters are normalized into alpha WebP at build; no legacy blink/hair patches applied. Production and mounted runtime retain the approved previous cast until acceptance. No mouth/eye animation.
 
+## OP V2 Lab · 2026-12-15
+
+Use /op-v2.html from Workspace → 演出与角色. Tap to reveal transport, Space to pause. The lab passes its own direction into the existing opening and 3D player. Only this page constructs it. Do not promote without producer acceptance. The separate static cast reviews remain static.
+
+- Use cast-v2 pilot-helmet for the launch link, pilot for Title and operator for both. Register cels in 760-high portrait coordinates. Mouth exposures follow the cut-in, with no new voice audio. Keep approved A2 KEY / R7 models and original layered launch art.
+- Share sortie-timeline, salvo and raid clocks, PCM-derived Title cues and the full official Take 1. Maintain callback at 33.468, wingmen at 34.745 and Title at 36.43721. New tracking rejoins the climb before the cloud handoff.
+- After build run node scripts/review-op-v2.mjs with Playwright Chromium. Optional CHROME_CHANNEL=chrome, FULL_TAKE=1 for song-end idle verification. Pass the Pages base URL including trailing slash to review online. Physical phone performance and visual sign-off require separate review.
+
 ## Director intent (approved)
 Sortie ritual → soft painted-to-live formation → hero breaks formation and dives alone → combined-arms battlefield → ground-form engagement → airborne reverse transformation and climb → all-out missile salvo → rapid forward surge → wingmen return → continuous dynamic title. Producer accepts P2.12 overall rhythm on 2026-12-11; action continuity revision approved, latter shots not art-locked. Player feels like pilot/commander, not spectator of a model reel. No new lore lock. Male pilot, female operator. Music first: establish arrangement sections, vocal phrases/rests, measured beats and emotional accents BEFORE assigning shots; listen to the actual cut, then refine timings. Do not equate structural boundaries, lyric alignment, downbeats and audible accents. Producer approval locks shots; runtime coverage does not.
 

@@ -1,3 +1,6 @@
+## v0.5.259 — OP V2 Lab
+- Add a separate opening and dynamic Title at op-v2.html and in the workspace. Animate the new cast, track Vanguard through the drop and cleave, and light the return flight. Keep Take 1, the shared cut sheet, production and previous reviews.
+
 ## v0.5.257 — Workspace cast review shortcuts
 - Add independent new-cast OP/Title and battle sortie preview routes to the workspace, preserving default and archived versions.
 

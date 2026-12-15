@@ -4,7 +4,7 @@ import {Script} from 'node:vm';
 const html=readFileSync('public/workspace.html','utf8');
 new Script(readFileSync('public/workspace.js','utf8'));
 const ids=[...html.matchAll(/data-id="([^"]+)"/g)].map(m=>m[1]);
-assert.equal(ids.length,21);assert.equal(new Set(ids).size,ids.length);
+assert.equal(ids.length,22);assert.equal(new Set(ids).size,ids.length);
 for(const match of html.matchAll(/href="\.\/([^"]*)"/g)){const path=match[1].split(/[?#]/)[0];if(!path)continue;assert.ok(existsSync(path)||existsSync('public/'+path),'Missing workspace destination: '+path);if(existsSync('public/'+path)&&statSync('public/'+path).isDirectory())assert.ok(existsSync('public/'+path+'/index.html'));}
-for(const route of ['./sortie.html?cast=new','./battle-sortie.html?cast=new'])assert.ok(html.includes('href="'+route+'"'),'Missing cast review '+route);
+for(const route of ['./op-v2.html','./sortie.html?cast=new','./battle-sortie.html?cast=new'])assert.ok(html.includes('href="'+route+'"'),'Missing cast review '+route);
 assert.ok(existsSync('public/workspace.css'));console.log('Workspace destinations and JS syntax verified');
