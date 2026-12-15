@@ -259,3 +259,31 @@ it('D4 contact layer releases in flight, resets after teleport and preserves the
  const before=at(m.feet[0]);motion.plant(m,0,1/60)
  expect(at(m.feet[0]).distanceTo(before)).toBeLessThan(.05)
 })
+
+it('D4 support correction keeps a mechanical hinge and continuous leg orientation through repeated contact cycles',()=>{
+ const m=make(),motion=new GroundMotion(),axis=new T.Vector3(1,0,0)
+ motion.variant='d4'
+ for(let i=0;i<90;i++)motion.pose(m,0,8,1,null)
+ const last:[T.Quaternion,T.Quaternion]=[new T.Quaternion(),new T.Quaternion()]
+ let largest=0
+ for(let i=0;i<=480;i++){
+  const p=i/240,phase=(p%1)*Math.PI*2
+  m.root.position.z=5.68*p
+  motion.pose(m,phase,8,1,null)
+  const authored=m.legs.map(l=>l.getWorldQuaternion(new T.Quaternion()))
+  motion.plant(m,phase,1/120)
+  for(let j=0;j<2;j++){
+   const hip=m.legs[j].getWorldQuaternion(new T.Quaternion())
+   const correction=hip.clone().multiply(authored[j].clone().invert())
+   // Test the correction itself, not the naturally fast authored swing.
+   if(i>0)largest=Math.max(largest,correction.angleTo(last[j]))
+   last[j].copy(correction)
+   expect(Math.abs(m.knees[j].rotation.y)).toBeLessThan(1e-7)
+   expect(Math.abs(m.knees[j].rotation.z)).toBeLessThan(1e-7)
+   expect(m.knees[j].rotation.x).toBeGreaterThanOrEqual(0)
+   // The corrected hinge stays on the same side as the authored hinge.
+   expect(axis.clone().applyQuaternion(hip).dot(axis.clone().applyQuaternion(authored[j]))).toBeGreaterThan(.75)
+  }
+ }
+ expect(largest).toBeLessThan(.60)
+})

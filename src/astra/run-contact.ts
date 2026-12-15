@@ -44,7 +44,7 @@ export class RunContact{
     f.release.copy(delta)
    }else{
     f.active=false
-    if(u<.36){delta.copy(f.release).multiplyScalar(1-smooth(u,.25,.36));delta.y=0}
+    if(u<.36){delta.copy(f.release).multiplyScalar(1-smooth(u,.25,.36))}
     else f.release.set(0,0,0)
    }
    delta.multiplyScalar(strength)
@@ -60,26 +60,26 @@ export class RunContact{
  private solve(m:Rig,i:number,delta:T.Vector3){
   const hip=m.legs[i],knee=m.knees[i],foot=m.feet[i]
   const h=hip.getWorldPosition(new T.Vector3()),k=knee.getWorldPosition(new T.Vector3()),f=foot.getWorldPosition(new T.Vector3())
-  const footQ=foot.getWorldQuaternion(new T.Quaternion())
+  const hipQ=hip.getWorldQuaternion(new T.Quaternion()),footQ=foot.getWorldQuaternion(new T.Quaternion())
   const l1=h.distanceTo(k),l2=k.distanceTo(f)
-  const d=f.clone().add(delta).sub(h),length=d.length()
-  if(length<1e-5)return
-  d.divideScalar(length)
+  const before=f.clone().sub(h),d=before.clone().add(delta),length=d.length()
+  if(length<1e-5||before.lengthSq()<1e-8)return
+  d.divideScalar(length);before.normalize()
+  // Transport the authored hinge plane with the shortest swing from the
+  // original hip-to-ankle direction to the corrected one. Never derive
+  // the knee pole by projecting the knee onto the NEW target direction:
+  // that projection changes sign as a nearly straight leg crosses it.
+  const oldFlex=clamp(knee.rotation.x,0,Math.PI-.01)
   const r=clamp(length,Math.abs(l1-l2)+.002,l1+l2-.002)
-  const pole=k.clone().sub(h);pole.addScaledVector(d,-pole.dot(d))
-  if(pole.lengthSq()<1e-8){pole.set(0,0,1).applyQuaternion(m.root.getWorldQuaternion(new T.Quaternion()));pole.addScaledVector(d,-pole.dot(d))}
-  if(pole.lengthSq()<1e-8)return
-  pole.normalize()
-  const along=(l1*l1+r*r-l2*l2)/(2*r)
-  const wantedK=h.clone().addScaledVector(d,along).addScaledVector(pole,Math.sqrt(Math.max(0,l1*l1-along*along)))
-  const wantedF=h.clone().addScaledVector(d,r)
-  const rotate=(o:T.Object3D,from:T.Vector3,to:T.Vector3)=>{
-   const q=new T.Quaternion().setFromUnitVectors(from.normalize(),to.normalize()).multiply(o.getWorldQuaternion(new T.Quaternion()))
-   o.quaternion.copy(o.parent!.getWorldQuaternion(new T.Quaternion()).invert().multiply(q));o.updateWorldMatrix(false,true)
-  }
-  rotate(hip,k.clone().sub(h),wantedK.clone().sub(h))
-  const nowK=knee.getWorldPosition(new T.Vector3())
-  rotate(knee,foot.getWorldPosition(new T.Vector3()).sub(nowK),wantedF.sub(nowK))
+  const flex=Math.acos(clamp((r*r-l1*l1-l2*l2)/(2*l1*l2),-1,1))
+  const bend=(a:number)=>Math.atan2(l2*Math.sin(a),l1+l2*Math.cos(a))
+  const swing=new T.Quaternion().setFromUnitVectors(before,d)
+  const hinge=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),bend(oldFlex)-bend(flex))
+  const wanted=swing.multiply(hipQ).multiply(hinge)
+  hip.quaternion.copy(hip.parent!.getWorldQuaternion(new T.Quaternion()).invert().multiply(wanted))
+  // A mechanical knee is a single-axis hinge, never a free ball joint.
+  knee.rotation.set(flex,0,0,'XYZ')
+  hip.updateWorldMatrix(false,true)
   foot.quaternion.copy(foot.parent!.getWorldQuaternion(new T.Quaternion()).invert().multiply(footQ))
   foot.updateWorldMatrix(false,true)
  }

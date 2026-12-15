@@ -1,3 +1,6 @@
+## v0.5.228 — D4 contact hinge continuity
+- Fix likely single-frame outward knee flip by transporting the authored hinge plane using shortest-arc hip-to-ankle swing and positive single-axis knee flexion rather than projecting the knee onto the corrected target. Smooth vertical release as well as horizontal. Add 480-frame continuity and hinge-axis regression; preserve D4 keys, support lock and formal combat.
+
 ## v0.5.227 — D4 contact trial interface fix
 - Expose an optional presentation-only plant hook on GroundTrial, delegate from MotionTrial, and use the typed hook in the battle renderer. Fix v0.5.226 TS2339 build failure; no change to D4 animation or contact algorithm.
 
