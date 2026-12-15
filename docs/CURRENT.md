@@ -1,4 +1,4 @@
-# Current handoff — v0.5.235
+# Current handoff — v0.5.236
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## A2 KEY / R7 production promotion

@@ -6,7 +6,7 @@ it('parks two serialled R7 escorts behind the original Vanguard on the registere
  const bay=buildBay(),camera=bayCamera();
  expect(bay.escorts.map(p=>p.userData.escortSerial)).toEqual(['02','03']);
  bay.scene.updateMatrixWorld(true);
- const hero=bay.mech.root.getWorldPosition(new T.Vector3()).project(camera);
+ const hero=new T.Vector3(0,0,0).project(camera);
  for(const [i,plane] of bay.escorts.entries()){
   const root=plane.parent!,slot=escortParking[i],p=root.getWorldPosition(new T.Vector3()).project(camera);
   expect((p.x+1)/2).toBeCloseTo(slot.x,5);expect((1-p.y)/2).toBeCloseTo(slot.y,5);

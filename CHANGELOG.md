@@ -1,3 +1,6 @@
+## v0.5.236 — Parked R7 regression coverage
+- Register the dedicated static escort placement/engine-off checks in the existing explicit fast test list.
+
 ## v0.5.235 — R7 fleet in the carrier hangar
 - Add static R7 02/03 behind the Vanguard in the existing painted-bay registration. Approved production livery, compact parking footprints, grounded supports and soft contact shadows; no engines, interaction, extra renderer/light or crew-route changes. Preserve all Hub UI and optical modes.
 
