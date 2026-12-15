@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Skyfront · 双河战场</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101e27;color:#edf2ef;font:15px/1.6 system-ui,'Microsoft YaHei',sans-serif}
+main{margin:auto;max-width:1350px;padding:clamp(12px,2.5vw,36px)}
+header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,footer{justify-content:space-between}
+b{font:700 13px monospace;letter-spacing:2px;color:#8bdbd5}
+h1{font-size:clamp(22px,3vw,36px);margin:0}
+button,a{font:inherit;color:#e7f1f1;padding:.42em .9em;border:1px solid #44616d;background:#203541;border-radius:6px;text-decoration:none;cursor:pointer}
+button:hover,a:hover{border-color:#9ce9e3}
+button:focus-visible,a:focus-visible,.scene:focus-within{outline:2px solid #fff}
+button[aria-pressed=true],header a{background:#a0e7df;color:#0b2631;font-weight:bold}
+nav{margin:15px 0}
+nav small{color:#92b8c6;letter-spacing:.12em;margin-right:.3em}
+.scene{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#23343b;--p:35%}
+.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#old{clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+#bar{position:absolute;top:0;bottom:0;left:var(--p);width:2px;background:#f7fffe;pointer-events:none}
+#bar::before{content:'↔';position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);background:#f7fffe;color:#15323c;font:bold 22px/40px system-ui;text-align:center;width:40px;border-radius:50%}
+input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+label{position:absolute;top:10px;left:10px;font:600 13px/2 system-ui;background:#122633e6;padding:0 .7em;border-radius:4px;pointer-events:none}
+label:last-child{left:auto;right:10px;color:#a6ece6}
+p{color:#bfced6;margin:10px 0}
+footer{padding-top:14px;border-top:1px solid #35505e;margin-top:16px}
+[hidden]{display:none!important}
+@media(max-width:740px),(max-height:500px){
+ main{padding:10px max(10px,env(safe-area-inset-right)) 10px max(10px,env(safe-area-inset-left))}
+ nav{gap:5px;margin:8px 0}body{font-size:13px}h1{font-size:20px}
+ button,a{padding:6px 10px}nav small{display:none}
+ label{top:5px;left:5px;font-size:11px}label:last-child{right:5px}
+}
+@media(orientation:landscape) and (max-height:510px){
+ header b{display:none}main{padding-block:4px}
+ nav{flex-wrap:nowrap;overflow-x:auto}
+ nav button{white-space:nowrap}
+ .scene{max-height:calc(100dvh - 103px);margin:auto}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div><b>SKYFRONT　/　0.5.279</b><h1>双河战场</h1></div><a href="./game.html?prepare=1&amp;review=0.5.279">进入对局 ↗</a></header>
+<nav id="maps" aria-label="战场对比"><small>战场</small></nav>
+<div class="scene">
+ <img id="fresh" alt="新版战场"><img id="old" alt="原版战场">
+ <div id="bar"></div><input id="split" type="range" aria-label="原版画面占比" min="0" max="100" value="35">
+ <label>原版 · 277</label><label>新版 · 279</label>
+</div>
+<p id="caption" aria-live="polite"></p>
+<nav id="buildings" aria-label="设施近景"><small>设施近景</small></nav>
+<footer><p>拖动分界线比较同机位画面。占领据点并连续安全接通 12 秒后，双方均可从对应据点派出已生产的库存。直升机只从 HQ 出发。</p><a href="./battle-review.html#units">查看双方兵种 →</a></footer>
+</main>
+<script>
+const maps=[
+ ['full','全图','三条进攻路线、六处过河点保持原位。两条河各有独立的弯道和石滩。'],
+ ['valley','河谷','西岸河湾和东岸急弯错开。浅滩仍属于禁行带，请从桥面过河。'],
+ ['north','北线','北线通往兵营。两座钢桁架桥采用不同的框架间距，靠近镜头一侧的护栏更低。'],
+ ['center','中线','中线重型桥采用低矮护板和醒目的桥头端柱。'],
+ ['south','南线','林区改用分节浮桥，左右浮筒数量不同，双轮道接入土路。'],
+ ['west','西岸','弯道内侧有成片的石滩和芦苇，水纹沿河道流动。'],
+ ['east','东岸','东河在南段先转向西，再从维修站外侧绕回桥口。']
+];
+const buildings=[
+ ['blue','蓝方 HQ','低展翼指挥台、横向长窗和两座后置通信塔。'],
+ ['orange','橙方 HQ','四根立柱围住八角指挥塔，侧面设有四台圆形风扇。两方 HQ 的占地和维修范围保持一致。'],
+ ['a','A 兵营','普通步兵和火箭步兵从这里出发。双拱营房面向南侧集合区。'],
+ ['b','B 车厂','坦克、重坦和维修车共用车厂。黄色龙门架跨过车库，双排履带标线向南延伸。'],
+ ['c','C 军械库','自行火炮和防空车共用军械库。左侧车库顶标出火炮，右侧标出防空车，出兵区在北侧。'],
+ ['rep','维修站','绿色双臂工位和十字标记用于辨认两处维修站。中间通道保持开放。']
+];
+const el=id=>document.getElementById(id);
+function move(){document.querySelector('.scene').style.setProperty('--p',el('split').value+'%')}
+el('split').oninput=move;
+function show(){
+ const id=location.hash.slice(1);
+ const [key,title,note]=[...maps,...buildings].find(item=>item[0]===id)||maps[0];
+ el('fresh').alt=title+' · 0.5.279';
+ el('fresh').src='./river-review/279/'+key+'.jpg';
+ el('old').src='./river-review/277/'+key+'.jpg';
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.dataset.key===key));
+ el('caption').textContent=note;
+}
+for(const [nav,items] of [['maps',maps],['buildings',buildings]])for(const [key,title] of items){
+ const button=document.createElement('button');button.textContent=title;button.dataset.key=key;
+ button.onclick=()=>{history.replaceState(null,'','#'+key);show();document.querySelector('.scene').scrollIntoView({block:'nearest'})};
+ el(nav).append(button);
+}
+window.addEventListener('hashchange',show);show();
+</script>
+</body></html>

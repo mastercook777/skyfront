@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {riverSection} from './river-art';
 import {FIELD_X,FIELD_Z,HQ_X,LANES,CHANNELS} from './map';
 import {woodlandGround,defenseBlocked,repairSites} from './warfield-layout';
 import {sampleRoad,roadDistance,type RoadSample} from './road-network';
@@ -36,19 +37,45 @@ export function terrainColor(x:number,z:number,layout?:{road:RoadSample|null;ban
   const damp=mid*.53+detail*.29+mottling*.18;
   c=blend(c,[79,105,87],.32*forest+.24*smooth(.39,.66,damp));
   c=blend(c,[145,136,114],.24*smooth(11,24,-z));
+  // Different histories on the two flood plains. These worn field edges
+  // taper out before asphalt and bridges, with no change to movement costs.
+  if(a>14&&a<46&&road>.3){
+   const u=x<0?a+.34*z:a-.58*z;
+   const v=x<0?z-.22*a:z+.33*a;
+   const patch=terrainNoise(u*.125,v*.072+8);
+   const broken=terrainNoise(x*.64+1,z*.56-4);
+   const envelope=smooth(14,19,a)*(1-smooth(36,46,a))*smooth(.3,2.1,road);
+   const cover=smooth(.25,.74,patch+broken*.21-.08)*envelope;
+   const edge=Math.sin(u*3.9+Math.cos(v*.23)+.35*broken);
+   const hay=blend([139,137,96],[176,154,107],.48+.21*edge);
+   const lowland=blend([63,98,73],[108,133,79],.32+.47*broken);
+   const warmth=x<0?smooth(-7,11,-z):smooth(-8,18,z);
+   c=blend(c,blend(lowland,hay,warmth),cover*.75);
+  }
   if(bank<5.8){
-   const rim=bank+.64*(detail-.5)+.40*(mottling-.5);
-   c=blend(c,[91,111,79],smooth(3,3.73,rim)*(1-smooth(3.73,5.28,rim))*.68);
-   const shingle=blend([85,97,87],[148,144,119],smooth(.26,.74,mottling));
-   c=blend(c,shingle,(1-smooth(2.92,3.82,rim))*.88);
-   c=blend(c,[58,86,81],(1-smooth(2.55,2.96,rim))*.76);
+   const center=x<0?CHANNELS[0]:CHANNELS[1],section=riverSection(center,z);
+   const margin=Math.max(x-center-section.right,section.left-x+center);
+   const rim=margin+.53*(detail-.5)+.32*(mottling-.5);
+   const fringe=terrainNoise(x*.34+4,z*.24+6);
+   c=blend(c,[95,117,74],(1-smooth(3.2,5.67,bank))*fringe*.63);
+   const gravelBar=blend([84,97,87],[167,154,120],smooth(.18,.77,mottling));
+   const rush=blend([69,99,69],[121,138,79],detail);
+   c=blend(c,rush,(1-smooth(1.25,3.06,rim))*(.58+.35*mid));
+   c=blend(c,gravelBar,1-smooth(.47,1.32,rim));
+   c=blend(c,[54,86,80],(1-smooth(.06,.46,rim))*.84);
+   // Keep the entire no-landing shelf visibly damp, including wide bends.
+   c=blend(c,[67,94,80],.33*(1-smooth(2.5,3.1,bank)));
+
   }
   // Worn hardstands follow the functional openings, without drawing a
   // capture radius or changing the road mask used by movement.
   if(a<6){
-   const dz=laneOffset(z),front=dz>0;
-   const pad=Math.max(a-3.2,Math.abs(dz)-(front?3.84:2.9),a+Math.abs(dz)-5.55);
-   const bay=Math.max(a-2.79,Math.abs(Math.abs(z)-14.73)-3.85,a+Math.abs(Math.abs(z)-14.73)-5.67);
+   const dz=laneOffset(z),south=z>LANES[2]/2;
+   // C dispatches toward the north. Its two bays fan out around the mast.
+   const forward=south?-dz:dz;
+   const pad=Math.max(a-3.23,forward-4.47,-forward-2.6,a+Math.abs(dz)-(south?7.12:6.04));
+   const apronZ=Math.abs(Math.abs(z)-14.73);
+   const bay=Math.max(a-4.53,apronZ-3.85,a+apronZ-5.67);
    const edge=Math.min(pad,bay)+(mottling-.5)*.44;
    const joint=Math.min(Math.abs(a%1.54-.77),Math.abs((Math.abs(z)+.42)%1.82-.91));
    const slab=blend([110,116,106],[150,145,125],damp);
@@ -88,6 +115,17 @@ export function terrainColor(x:number,z:number,layout?:{road:RoadSample|null;ban
       if(hatch%1<.49)surface=blend(surface,[222,170,83],.86);
      }
     }
+   }
+   // Soften the cut from the two southern spans into the existing trail.
+   // Only the raster changes. Retain the authored road radius and center.
+   if(r.road.id==='south-crossing'){
+    const rut=1-smooth(.09,.31,Math.abs(Math.abs(laneOffset(z))-.73));
+    surface=blend(surface,blend([148,132,98],[103,91,70],rut*.75),.82-.12*wear+.12*smooth(15.7,17,a));
+   }
+   if(kind==='arterial'&&a<9){
+    const seam=1-smooth(.025,.12,Math.abs((a+.4)%1.43-.715));
+    surface=blend(surface,[112,115,108],.44+.1*mid);
+    surface=blend(surface,[62,70,68],seam*.64);
    }
    surface=blend(surface,gravel,wear*.095);
   }

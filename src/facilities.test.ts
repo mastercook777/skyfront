@@ -11,7 +11,9 @@ describe('Warfield Art 2.0 geometry',()=>{
    expect(marks.children).toHaveLength(1);
    expect(size.x).toBeCloseTo(22.12,2);expect(size.z).toBeCloseTo(24.12,2);
    expect(marks.children[0].castShadow).toBe(false);
-   expect(createHQ(enemy,true).children.length).toBeLessThan(14);
+   const live=createHQ(enemy,true);
+   expect(live.children.length).toBeLessThan(14);
+   expect(new T.Box3().setFromObject(live).max.y).toBeLessThan(5.4);
   }
   for(let i=0;i<3;i++){
    const post=createOutpost(i,true);
@@ -29,7 +31,7 @@ describe('Warfield Art 2.0 geometry',()=>{
 describe('Reference-driven actual footprint',()=>{
  it('has concave command and factory shapes, split barracks front and clustered arsenal',()=>{expect(outlineContains(HQ_HULL,0,4)).toBe(true);expect(outlineContains(HQ_HULL,3,4)).toBe(false);expect(outlineContains(POST_HULLS[0][0],0,2.15)).toBe(false);expect(outlineContains(POST_HULLS[1][0],0,1.7)).toBe(false);expect(POST_HULLS[2]).toHaveLength(4);expect(POST_HULLS[2].some(p=>outlineContains(p,1.7,-1.75))).toBe(false);});
  it('blocks extended solids and leaves intentional recesses and dispatch anchors clear',()=>{expect(walkable(2.3,-28)).toBe(false);expect(walkable(2.3,0)).toBe(false);expect(walkable(0,1.9)).toBe(true);expect(walkable(0,-28+2.05)).toBe(true);expect(walkable(1.6,28+.72)).toBe(false);for(const side of [-1,1]){expect(walkable(side*HQ_X,4.1)).toBe(false);expect(walkable(side*(HQ_X-4.0),3.2)).toBe(true);}for(const p of [...homePads,...frontPads])expect(walkable(p.x,p.z)).toBe(true);});
- it('keeps all substantial model vertices inside the collision hull plus margin',()=>{for(const g of [createHQ(false),createHQ(true),...LANES.map((_,i)=>createOutpost(i))]){g.updateMatrixWorld(true);let outside=0;g.traverse(o=>{if(!(o instanceof T.Mesh))return;const p=o.geometry.getAttribute('position');const v=new T.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);if(v.y>.26&&!facilityBlocked(v.x,v.z,HQ_X,LANES,.33))outside++;}});expect(outside,g.name).toBe(0);}});
+ it('keeps all substantial model vertices inside the collision hull plus margin',()=>{for(const battle of [false,true])for(const g of [createHQ(false,battle),createHQ(true,battle),...LANES.map((_,i)=>createOutpost(i,battle))]){g.updateMatrixWorld(true);let outside=0;g.traverse(o=>{if(!(o instanceof T.Mesh))return;const p=o.geometry.getAttribute('position');const v=new T.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);if(v.y>.26&&!facilityBlocked(v.x,v.z,HQ_X,LANES,.33))outside++;}});expect(outside,g.name).toBe(0);}});
 });
 
 import {peripheralGeometry,configureBattleLighting,militaryMaterial} from './render-style';

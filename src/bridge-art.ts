@@ -4,7 +4,7 @@ import * as T from 'three';
 export const BRIDGE_WIDTH=7.5,BRIDGE_DEPTH=4.6,BRIDGE_TOP=.46;
 type P=readonly [number,number,number];
 type Mark={x0:number;x1:number;z0:number;z1:number;ink:number};
-export function bridgeDeckGeometry(colors:readonly T.Color[]){
+export function bridgeDeckGeometry(colors:readonly T.Color[],lane=1){
  const x0=-BRIDGE_WIDTH/2,x1=BRIDGE_WIDTH/2,z0=-BRIDGE_DEPTH/2,z1=BRIDGE_DEPTH/2,y0=.03,y1=BRIDGE_TOP;
  const marks:Mark[]=[
   {x0:-3.69,x1:3.69,z0:-1.94,z1:1.94,ink:1},
@@ -12,6 +12,18 @@ export function bridgeDeckGeometry(colors:readonly T.Color[]){
   ...[-1.77,1.77].map(z=>({x0:-3.7,x1:3.7,z0:z-.05,z1:z+.05,ink:3})),
   ...[-2,0,2].map(x=>({x0:x-.385,x1:x+.385,z0:-.045,z1:.045,ink:3}))
  ];
+ if(lane===0){
+  // Paired drains and a pale curb on the urban span.
+  for(const sign of [-1,1])for(const x of [-1.65,-.55,.55,1.65]){
+   const z=sign*1.5;
+   marks.push({x0:x-.27,x1:x+.27,z0:z-.085,z1:z+.085,ink:2});
+  }
+ }else if(lane===2){
+  // Interlocked landing panels and wheel runners, all on a single deck.
+  marks.splice(1);
+  for(let i=-5;i<=5;i++)marks.push({x0:i*.65-.032,x1:i*.65+.032,z0:-1.92,z1:1.92,ink:2});
+  for(const z of [-.84,.84])marks.push({x0:-3.68,x1:3.68,z0:z-.195,z1:z+.195,ink:3});
+ }
  const xs=[...new Set([x0,x1,...marks.flatMap(m=>[m.x0,m.x1])])].sort((a,b)=>a-b);
  const zs=[...new Set([z0,z1,...marks.flatMap(m=>[m.z0,m.z1])])].sort((a,b)=>a-b);
  const pos:number[]=[],rgb:number[]=[],uv:number[]=[];

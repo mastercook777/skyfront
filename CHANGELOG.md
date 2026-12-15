@@ -1,3 +1,8 @@
+## v0.5.279 — River bends and forward supply
+- [Compare 13 matched views](https://mastercook777.github.io/skyfront/river-review.html) or [launch a match](https://mastercook777.github.io/skyfront/game.html?prepare=1&review=0.5.279).
+- Give the two rivers independent bends, varied banks and three bridge styles. Keep all six crossings, routes and collision limits intact.
+- Rebuild both headquarters, the three forward dispatch facilities and the repair workshops. Differentiate the urban roofs and paint the correct northbound apron at C. Preserve dispatch rules and the opening models.
+
 ## v0.5.277 — Battlefield and army readability
 - Compare both sides and the battlefield in [the online review](https://mastercook777.github.io/skyfront/battle-review.html) and launch a live match from the same page.
 - Bring both armies closer to the eight approved portraits with roof and shoulder markings, segmented armor, service equipment and helicopter skids. Batch paint by moving part.

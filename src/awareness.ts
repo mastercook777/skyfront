@@ -1,3 +1,4 @@
+import {riverSection} from './river-art';
 import {defenseWalls} from './warfield-layout';
 import {roads} from './road-network';
 import {citySites,cityLots} from './city-layout';
@@ -27,12 +28,27 @@ export class Awareness{
  get warning(){return this.hqTtl>0?{text:'⚠ HQ UNDER ATTACK',kind:'danger',hq:true}:this.ttl>0?{text:this.alert,kind:this.kind,hq:false}:null;}
 }
 type MapData={repairs?:readonly {x:number;z:number;owner:Owner;contested:boolean;threatened:boolean;orangeThreatened:boolean}[];fronts?:{z:number;blue:number;orange:number;contact:number|null}[];posts:Post[];friends:Position[];enemies:Position[];friendlyAir?:Position[];enemyAir?:Position[];player:Position|null;rival:Position|null;center:Position;halfX:number;halfZ:number;hqAlert:boolean;heading:number};
+// Retain the entire no-crossing band under the visible current. Sample
+// the fixed course once, independent of the radar refresh and canvas size.
+const radarRivers=CHANNELS.map(x=>{
+ const left:Position[]=[],right:Position[]=[];
+ for(let z=-FIELD_Z;z<=FIELD_Z;z+=1.5){
+  const p=riverSection(x,z);
+  left.push({x:x+p.left,z});right.push({x:x+p.right,z});
+ }
+ return {x,banks:left.concat(right.reverse())};
+});
 export function drawMinimap(canvas:HTMLCanvasElement,data:MapData){
  const c=canvas.getContext('2d');if(!c)return;const w=canvas.width,h=canvas.height;
  const X=(x:number)=>(x/FIELD_X+1)*w/2,Z=(z:number)=>(z/FIELD_Z+1)*h/2;
  const rect=(x:number,z:number,dx:number,dz:number,fill:string)=>{c.fillStyle=fill;c.fillRect(X(x-dx/2),Z(z-dz/2),dx*w/(2*FIELD_X),dz*h/(2*FIELD_Z));};
  c.clearRect(0,0,w,h);c.fillStyle='#263c34';c.fillRect(0,0,w,h);
- for(const x of CHANNELS)rect(x,0,5.5,FIELD_Z*2,'#527e91');
+ for(const {x,banks} of radarRivers){
+  rect(x,0,6.3,FIELD_Z*2,'#38585c');
+  c.beginPath();c.moveTo(X(banks[0].x),Z(banks[0].z));
+  for(let i=1;i<banks.length;i++)c.lineTo(X(banks[i].x),Z(banks[i].z));
+  c.closePath();c.fillStyle='#53869a';c.fill();
+ }
  for(const x of [-31,31])rect(x,28,27,22,'#405c3d');
  // Same sampled paths as terrain. Round joins and widths distinguish the lanes.
  for(const p of cityLots)rect(p.x,p.z,p.w,p.d,p.kind==='court'?'#727b70':'#5d6b65');

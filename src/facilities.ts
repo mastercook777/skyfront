@@ -58,8 +58,187 @@ function armorPanel(g:T.Group,p:Outline,y:number,h:number,m:T.Material){
  const o=new T.Mesh(geom,m);o.castShadow=o.receiveShadow=true;g.add(o);return o;
 }
 function beam(g:T.Group,a:T.Vector3,b:T.Vector3,r:number,m:T.Material){const v=b.clone().sub(a),o=cyl(g,r,r,v.length(),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());return o;}
+// Live match buildings use the same foundation and anchor points as the opening.
+// Blue's long observation deck hangs over the shoulders. Orange steps inward
+// from four heavy buttresses to a recessed octagonal crown.
+function fieldHQ(g:T.Group,enemy:boolean,team:T.Material){
+ const V=T.Vector3;
+ footprint(g,HQ_HULL,.09,.42,dark);
+ footprint(g,inset(HQ_HULL,.975),.51,.57,steel);
+ armorPanel(g,HQ_HULL,1.08,.98,team);
+ const towerZ=-1.26;
+ if(enemy){
+  chamfer(g,4.23,1.25,4.52,roof,0,2.39,towerZ);
+  tapered(g,4.78,4.94,.96,.81,orange,0,3.26,towerZ);
+  tapered(g,3.87,4,.56,1,glass,0,3.95,towerZ);
+  tapered(g,4.20,4.34,.54,.81,orange,0,4.45,towerZ);
+  cyl(g,1.4,1.48,.18,dark,0,4.8,towerZ);
+  cyl(g,1.11,1.26,.23,steel,0,4.98,towerZ);
+  cyl(g,.83,.89,.09,gold,0,5.135,towerZ);
+  cyl(g,.58,.62,.10,white,0,5.19,towerZ);
+  for(let k=0;k<8;k++){
+   const a=k*Math.PI/4,x=Math.sin(a),z=Math.cos(a);
+   box(g,.92,.12,.09,gold,x*1.79,3.95,towerZ+z*1.85).rotation.y=a;
+   box(g,.36,.23,.19,white,x*1.39,4.82,towerZ+z*1.39).rotation.y=a;
+  }
+  for(const s of [-1,1])for(const z of [-2.79,.31]){
+   chamfer(g,.67,1.95,.91,dark,s*1.87,2.86,z);
+   chamfer(g,.72,1.41,.82,orange,s*1.95,3.13,z);
+   box(g,.45,.115,.58,white,s*1.96,3.89,z);
+  }
+ }else{
+  const wing:Outline=[[-3.56,-1.11],[-1.44,-2.06],[1.44,-2.06],[3.56,-1.11],[3.56,-.51],[1.25,.48],[-1.25,.48],[-3.56,-.51]];
+  chamfer(g,3.22,1.53,4.34,roof,0,2.65,-1.44);
+  footprint(g,inset(wing,.94,.93),3.19,.37,blue);
+  footprint(g,inset(wing,.95,.93),3.56,.62,glass);
+  footprint(g,wing,4.18,.19,white);
+  armorPanel(g,inset(wing,.96,.94),4.37,.27,blue);
+  for(const s of [-1,1]){
+   for(let j=0;j<3;j++){
+    const x=s*(1.42+.74*j),z=.35-j*.32;
+    box(g,.63,.105,.088,coreLight,x,3.97,z).rotation.y=s*.405;
+    box(g,.085,.62,.13,steel,x+s*.35,3.87,z-.15).rotation.y=s*.405;
+   }
+   box(g,.91,.12,.085,coreLight,s*.54,3.97,.458);
+   box(g,.22,.13,1.24,white,s*.45,4.65,-.59).rotation.y=-s*.61;
+   beam(g,new V(s*1.62,2.07,-.86),new V(s*2.85,3.29,-.80),.19,white);
+   chamfer(g,.57,1.69,1.21,blue,s*1.06,3.58,-2.90).rotation.x=-.26;
+   box(g,.26,.11,.56,signal,s*1.06,4.465,-2.94).rotation.x=-.26;
+  }
+  cyl(g,.58,.83,.39,steel,0,4.79,-1.34,10);
+  cyl(g,.42,.48,.17,coreLight,0,5.06,-1.34,10);
+ }
+ for(const s of [-1,1]){
+  const x=s*3.04;
+  chamfer(g,1.82,1.07,2.66,dark,x,1.99,.43);
+  chamfer(g,1.73,.38,2.57,team,x,2.64,.43);
+  if(enemy){
+   for(const z of [-.16,.98]){
+    cyl(g,.514,.554,.11,dark,x,2.87,z,12);
+    for(let k=0;k<3;k++)box(g,.86,.06,.126,steel,x,2.95,z).rotation.y=k*Math.PI/3;
+    cyl(g,.16,.18,.09,orange,x,3.01,z);
+   }
+  }else roofVent(g,x,2.88,.57,1.02,1.74);
+  for(const side of [-1,1])box(g,.135,.1,2.05,white,x+side*.68,2.84,.43);
+  box(g,.69,.19,.12,signal,x,2.23,1.77);
+  box(g,.31,.36,1.72,steel,s*1.62,2.22,1.61).rotation.y=-s*.17;
+  stripe(g,s*.93,.113,5.12,.12,.87,gold);
+ }
+ // Forward loading ramp and existing defense mount.
+ chamfer(g,2.63,1.82,2.49,roof,0,1.11,3.26);
+ chamfer(g,2.56,.41,2.65,team,0,2.14,3.10);
+ box(g,1.88,1.27,.12,dark,0,1.05,4.56);
+ for(let j=0;j<5;j++)box(g,1.69,.113,.08,steel,0,.58+j*.23,4.64);
+ for(const s of [-1,1]){
+  box(g,.135,.64,.12,signal,s*1.04,1.18,4.609);
+  box(g,.18,.085,1.35,white,s*.99,2.37,3.38);
+  for(let i=0;i<(enemy?2:1);i++)box(g,.54,.068,enemy?.15:.34,enemy?gold:white,s*.57,2.367,3.50+i*.37).rotation.y=s*.42;
+ }
+ cyl(g,.68,.85,.34,dark,0,2.38,2.06);
+ tapered(g,1.42,1.52,.55,.8,team,0,2.78,2.06);
+ cyl(g,.13,.18,1.32,steel,0,2.85,2.86).rotation.x=Math.PI/2;
+ batch(g);return g;
+}
+function fieldPost(g:T.Group,index:number){
+ const V=T.Vector3;
+ if(index===0){
+  // Two fabric-roofed personnel halls flank the muster court.
+  footprint(g,BARRACKS_HULL,.09,.31,dark);
+  footprint(g,inset(BARRACKS_HULL,.96),.4,.26,steel);
+  chamfer(g,1.95,1.01,2.84,olive,0,1.14,-1.12);
+  chamfer(g,1.83,.22,2.57,roof,0,1.75,-1.12);
+  cyl(g,.56,.79,.46,steel,0,2.04,-1.68);
+  cyl(g,.67,.58,.20,dark,0,2.36,-1.68);
+  roofVent(g,0,1.91,-.35,1.21,.69);
+  for(const s of [-1,1]){
+   const x=s*1.57;
+   chamfer(g,1.64,.69,3.34,roof,x,.99,.28);
+   hangar(g,1.71,3.36,.86,olive,x,1.28,.28);
+   for(const z of [-1.2,-.21,.78,1.76])hangar(g,1.78,.115,.92,white,x,1.26,z);
+   for(const z of [-.7,.29,1.28]){
+    box(g,.095,.3,.69,glass,s*2.39,1.14,z);
+    box(g,.085,.08,.56,signal,s*2.445,1.23,z);
+   }
+   chamfer(g,1.08,1.14,.57,olive,x,.98,2.05);
+   box(g,.79,.78,.12,dark,x,1.06,2.34);
+   box(g,.1,.74,.064,steel,x,1.06,2.425);
+   box(g,1.14,.15,.62,white,x,1.59,2.11);
+   box(g,.72,.10,.08,signal,x,1.46,2.359);
+   for(let j=0;j<3;j++)stripe(g,x,.122,2.69+j*.31,.77,.129,white);
+  }
+  for(const x of [-.44,0,.44])stripe(g,x,.115,2.98,.113,1.38,white);
+ }else if(index===1){
+  // Heavy vehicle service pit and an open-web overhead travelling crane.
+  footprint(g,FACTORY_HULL,.09,.34,dark);
+  footprint(g,inset(FACTORY_HULL,.96),.43,.24,steel);
+  chamfer(g,4.52,1.56,2.41,roof,0,1.41,-1.18);
+  chamfer(g,4.44,.28,2.31,steel,0,2.3,-1.18);
+  box(g,2.28,1.65,.16,dark,0,1.07,.108);
+  for(let j=0;j<5;j++)box(g,2.09,.12,.064,steel,0,.61+j*.25,.21);
+  box(g,1.87,.11,.089,signal,0,1.99,.15);
+  for(const s of [-1,1]){
+   const x=s*1.81;
+   chamfer(g,1.34,1.02,3.91,roof,x,1.16,.20);
+   chamfer(g,1.32,.26,3.80,brass,x,1.79,.22);
+   roofVent(g,x,1.98,.72,.87,1.41);
+   for(const z of [-1.61,1.77]){
+    chamfer(g,.62,1.25,.58,dark,x,2.45,z);
+    box(g,.36,1.14,.64,gold,x,2.48,z);
+   }
+   box(g,.34,.21,3.97,gold,x,3.07,.12);
+   box(g,.69,.16,.10,signal,x,1.37,2.17);
+   for(let j=0;j<3;j++)box(g,.13,.38,.07,brass,x+(j-1)*.25,.9,2.18);
+   for(let j=0;j<9;j++)stripe(g,s*.74,.125,.61+j*.395,.47,.25,steel);
+   stripe(g,s*1.13,.117,3.42,.095,1.68,gold);
+   chamfer(g,.58,.19,.71,steel,x,3.23,.18);
+  }
+  for(const y of [2.55,3.12])box(g,3.72,.16,.38,gold,0,y,.18);
+  for(let i=0;i<6;i++)beam(g,new V(-1.77+i*.59,i%2?3.12:2.55,.18),new V(-1.18+i*.59,i%2?2.55:3.12,.18),.076,brass);
+  chamfer(g,.79,.27,.52,dark,-.44,3.2,.18);
+  box(g,.46,.40,.28,steel,-.44,2.36,.28);
+  box(g,.80,.64,.82,dark,0,2.76,-1.72);
+  cyl(g,.64,.61,.29,roof,0,3.225,-1.72);
+  hazard(g,0,.126,4.18,8);
+ }else{
+  // Northern exits face the artillery and AA pads. Both short bays fit the
+  // existing round foundations, leaving the gaps on either side of the mast.
+  footprint(g,ARSENAL_HUB,.09,1.04,roof);
+  footprint(g,inset(ARSENAL_HUB,.94),1.13,.19,steel);
+  roofVent(g,0,1.36,.02,1.32,.75);
+  const mast=SILO_CELLS[0];
+  for(const s of SILO_CELLS)footprint(g,circleOutline(s.x,s.z,s.r),.09,.32,dark);
+  const z=mast.z;
+  cyl(g,.74,.99,.61,steel,0,.71,z);
+  cyl(g,.58,.76,1.53,arsenal,0,1.76,z);
+  for(const x of [-.56,.56])box(g,.19,1.27,.34,white,x*1.18,1.77,z);
+  cyl(g,1.01,.69,.29,dark,0,2.51,z,12);
+  cyl(g,1,.99,.15,gold,0,2.73,z,12);
+  cyl(g,.85,.92,.42,glass,0,2.99,z,12);
+  cyl(g,.62,1.01,.32,white,0,3.34,z,12);
+  cyl(g,.67,.56,.18,dark,0,3.58,z);
+  for(const {x,z} of SILO_CELLS.slice(1)){
+   const dir=Math.sign(x);
+   chamfer(g,1.51,1.19,1.51,arsenal,x,.97,z);
+   chamfer(g,1.58,.18,1.56,white,x,1.61,z);
+   for(const side of [-1,1]){
+    box(g,1.07,.89,.12,dark,x,.90,z+side*.766);
+    for(let j=0;j<3;j++)box(g,.89,.09,.075,steel,x,.68+.22*j,z+side*.842);
+    box(g,.91,.105,.084,signal,x,1.404,z+side*.79);
+   }
+   chamfer(g,1.41,.18,1.41,roof,x,1.78,z);
+   for(const side of [-1,1])box(g,.085,.66,.84,steel,x+side*.762,1.17,z);
+   // Repeat the supply-pad pictograms at roof scale.
+   for(const [dx,dz,w,d] of icons[x<0?'artillery':'aa'])stripe(g,x+dx,1.891,z+.16-dz,w,d,gold);
+   beam(g,new V(0,1.33,-.81),new V(x*.71,1.11,.36),.15,steel);
+   for(let j=0;j<5;j++)stripe(g,x+dir*j*.183,.12,-.51-j*.56,.78,.14,white);
+   hazard(g,dir*2.55,.125,-3.45,5);
+  }
+ }
+ batch(g);return g;
+}
 export function createHQ(enemy=false,battle=false){
  const g=new T.Group(),team=enemy?orange:blue;g.name=enemy?'hq-orange':'hq-blue';g.position.set(enemy?HQ_X:-HQ_X,0,0);g.rotation.y=enemy?-Math.PI/2:Math.PI/2;
+ if(battle)return fieldHQ(g,enemy,team);
  // Multi-lobed command ship: no surrounding square slab, each lobe ends at the hull edge.
  footprint(g,HQ_HULL,.09,.34,dark);footprint(g,inset(HQ_HULL,.97),.43,.62,steel);armorPanel(g,HQ_HULL,1.05,1.15,team);
  const spine:Outline=[[-1.54,-3.6],[1.54,-3.6],[2.10,-2.18],[1.88,.6],[1.28,2.38],[-1.28,2.38],[-1.88,.6],[-2.10,-2.18]];
@@ -75,11 +254,7 @@ export function createHQ(enemy=false,battle=false){
  for(const s of [-1,1]){
   const lobe:Outline=[[s*1.75,-1.48],[s*3.38,-1.35],[s*3.96,-.55],[s*3.96,1.05],[s*3.22,1.88],[s*1.75,1.58]];
   const ordered=s===1?lobe:[...lobe].reverse();footprint(g,ordered,1.62,.62,dark);armorPanel(g,ordered,2.24,.66,team);
-  if(battle){
-   roofVent(g,s*2.89,2.94,.08,.89,1.64);
-   for(const x of [-.51,.51])box(g,.087,.08,1.64,white,s*2.89+x,2.94,.08);
-   for(const z of [-.4,.40])box(g,.134,.075,.48,signal,s*3.64,2.912,z);
-  }else for(const z of [-.63,.05,.73])box(g,.72,.13,.39,steel,s*2.89,2.91,z);
+  for(const z of [-.63,.05,.73])box(g,.72,.13,.39,steel,s*2.89,2.91,z);
   const pipe=box(g,.40,.40,1.72,roof,s*1.72,2.42,-1.35);pipe.rotation.y=s*.16;
   box(g,.13,.23,.69,signal,s*3.78,1.59,.46);
   // Separate visible anchoring shoes follow the lobe, not a square plinth.
@@ -92,24 +267,13 @@ export function createHQ(enemy=false,battle=false){
  for(const s of [-1,1]){box(g,.19,.37,.13,signal,s*1.00,1.28,4.38);stripe(g,s*.82,.113,5.15,.12,.87,gold);}
  cyl(g,.54,.69,.24,dark,0,2.72,2.06,8);tapered(g,1.22,1.34,.46,.8,team,0,3.04,2.06);
  const gun=cyl(g,.13,.18,1.32,steel,0,3.09,2.86,8);gun.rotation.x=Math.PI/2;
- if(battle){
-  for(const s of [-1,1]){
-   box(g,.18,.08,1.42,white,s*.90,2.337,3.055);
-   for(let i=0;i<(enemy?2:1);i++)box(g,.52,.065,enemy?.145:.31,enemy?gold:white,s*.51,2.344,3.46+i*.32).rotation.y=s*.37;
-   box(g,.15,.22,.63,glass,s*1.32,4.25,-1.08);
-   box(g,.085,.091,.46,signal,s*1.419,4.25,-1.08);
-  }
-  for(let i=0;i<8;i++){
-   const a=i*Math.PI/4;
-   box(g,.27,.06,.125,white,Math.sin(a)*.905,5.107,-1.10+Math.cos(a)*.905).rotation.y=a;
-  }
- }
  batch(g);return g;
 }
 export const OUTPOST_BEACON_Y=[2.58,3.49,3.79] as const;
 export const OUTPOST_BEACON_POS=[[0,-1.68],[0,-1.72],[0,-1.65]] as const;
 export function createOutpost(index:number,battle=false){
  const g=new T.Group();g.name='outpost-'+['A','B','C'][index];g.position.set(POST_X,0,LANES[index]);
+ if(battle)return fieldPost(g,index);
  if(index===0){
   // Forked deployable barracks: two armored personnel pods around an open assembly notch.
   footprint(g,BARRACKS_HULL,.09,.27,dark);footprint(g,inset(BARRACKS_HULL,.97),.36,.27,steel);
@@ -120,10 +284,6 @@ export function createOutpost(index:number,battle=false){
    box(g,.63,.68,.11,dark,s*1.45,.94,2.35);box(g,.55,.15,.12,signal,s*1.45,1.44,2.35);
    for(const z of [-.65,.20,.95]){const rib=box(g,.81,.085,.14,roof,s*1.56,1.87,z);rib.rotation.y=s*.13;}
    stripe(g,s*1.45,.111,3.0,.55,.65,white);
-   if(battle){
-    roofVent(g,s*1.55,1.89,1.29,.59,.66);
-    for(const z of [-.42,.25])box(g,.55,.055,.165,olive,s*1.55,1.879,z);
-   }
   }
   const spine:Outline=[[-.92,-2.55],[.92,-2.55],[1.15,-1.46],[.73,.70],[-.73,.70],[-1.15,-1.46]];
   footprint(g,spine,.62,.68,roof);armorPanel(g,spine,1.30,.58,olive);
@@ -139,11 +299,6 @@ export function createOutpost(index:number,battle=false){
    box(g,.45,.37,3.03,gold,s*1.75,3.11,.14);
    box(g,.11,.56,1.20,dark,s*2.40,1.30,-.05);
    stripe(g,s*.85,.112,2.95,.12,1.28,gold);
-   if(battle){
-    roofVent(g,s*1.75,2.303,.18,.82,1.57);
-    for(const z of [-.21,.11,.43])box(g,.475,.058,.131,dark,s*1.75,3.312,z).rotation.y=s*.42;
-    box(g,.44,.1,.074,signal,s*1.73,1.48,2.316);
-   }
   }
   const back:Outline=[[-1.88,-2.53],[1.88,-2.53],[2.18,-1.89],[1.12,-.18],[-1.12,-.18],[-2.18,-1.89]];
   footprint(g,back,.75,1.42,roof);armorPanel(g,back,2.17,.62,steel);
@@ -163,10 +318,6 @@ export function createOutpost(index:number,battle=false){
    cyl(g,s.r*.72,s.r*.72,.17,white,s.x,s.h-.36,s.z,12);
    cyl(g,s.r*.48,s.r*.70,.27,roof,s.x,s.h-.14,s.z,12);
    cyl(g,s.r*.34,s.r*.42,.10,dark,s.x,s.h+.05,s.z,12);
-   if(battle)for(let i=0;i<4;i++){
-    const a=i*Math.PI/2+Math.PI/4;
-    box(g,.24,.068,.129,gold,s.x+Math.sin(a)*s.r*.429,s.h+.028,s.z+Math.cos(a)*s.r*.429).rotation.y=a;
-   }
    for(let i=0;i<4;i++){const ang=i*Math.PI/2,o=box(g,.13,.85,.13,steel,s.x+Math.sin(ang)*s.r*.77,1.63,s.z+Math.cos(ang)*s.r*.77);o.rotation.y=ang;}
   }
   for(const s of [-1,1]){beam(g,new T.Vector3(0,.75,-.78),new T.Vector3(s*1.28,.75,.50),.16,steel);hazard(g,s*1.22,.114,2.18,3);}
@@ -213,22 +364,25 @@ export function createRepairStation(outward:1|-1){
  stripe(g,0,.123,0,1.72,.47,white);stripe(g,0,.132,0,.47,1.72,white);
  const p:Outline=[[-1.58,-.98],[-.95,-1.08],[.95,-1.08],[1.58,-.98],[1.58,.76],[.90,1.08],[-.90,1.08],[-1.58,.76]].map(([x,d])=>[x,z+d] as const);
  footprint(g,p,.10,.62,dark);
- // Equipment side pods and elevated service beam. Old workshop collision bounds retained.
+ // Two cantilevered service arms over a recessed workbench.
+ footprint(g,inset(p,.96,.96,0,z),.72,.18,steel);
  for(const s of [-1,1]){
-  chamfer(g,.78,1.15,1.95,steel,s*1.12,1.07,z);
-  box(g,.47,.52,.40,green,s*1.10,1.83,z-outward*.50);
-  box(g,.16,.24,.61,signal,s*1.12,1.53,z-outward*.94);
+  const x=s*1.18;
+  chamfer(g,.72,.99,1.82,green,x,1.34,z);
+  chamfer(g,.73,.20,1.93,white,x,1.88,z);
+  box(g,.52,.16,1.37,dark,x,2.02,z);
+  for(let j=0;j<4;j++)box(g,.43,.08,.13,steel,x,2.13,z+(j-1.5)*.31);
+  box(g,.48,.47,.13,glass,x,1.38,z-outward*.89);
+  box(g,.37,.12,.12,signal,x,1.53,z-outward*.97);
+  beam(g,new T.Vector3(x,.98,z-outward*.57),new T.Vector3(s*.45,1.88,z-outward*.57),.095,gold);
   hazard(g,s*1.76,.173,-outward*1.75,3);
+  for(const d of [-1.18,-.83,.83,1.18])stripe(g,s*1.76,.18,d,.64,.15,green);
+  for(const d of [-1,1])stripe(g,s*1.11,.13,d*1.53,.63,.13,green);
  }
- box(g,2.84,.36,.50,green,0,1.91,z);box(g,1.16,.22,.88,roof,0,2.15,z);
- box(g,.38,.42,.34,steel,0,1.58,z);box(g,.18,.50,.18,dark,0,1.15,z);
- stripe(g,0,2.275,z,.80,.20,white);stripe(g,0,2.29,z,.20,.80,white);
- for(const s of [-1,1]){
-  for(const station of [-.83,.83]){
-   stripe(g,s*1.76,.175,station,.63,.12,green);
-   stripe(g,s*1.76,.175,station+.22,.63,.093,green);
-  }
-  box(g,.39,.085,.27,signal,s*.978,2.111,z);
- }
+ chamfer(g,2.01,.31,1.64,green,0,1.96,z);
+ chamfer(g,1.01,.15,.96,dark,0,2.18,z);
+ box(g,.46,.47,.54,steel,0,1.56,z);
+ box(g,.16,.45,.17,dark,0,1.12,z);
+ stripe(g,0,.148,0,1.36,.28,green);stripe(g,0,.154,0,.28,1.36,green);
  batch(g);return g;
 }

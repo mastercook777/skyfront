@@ -42,7 +42,10 @@ export function dressWarfield(scene:T.Scene,battle=false){
    for(const side of [-1,1]){concrete.push({x:x+s*4.3,y:.11,z:z+side*2.9,w:1.2,h:.15,d:.8});lights.push({x:x+s*3.8,y:.71,z:z+side*2.25,w:.22,h:.07,d:.27});}
    for(let i=0;i<2;i++)markings.push({x:x+s*(3.9+i*.42),y:.045,z,w:.12,h:.018,d:2.65,angle:.12});
   }}
-  for(const s of [-1,1])for(let i=0;i<5;i++){const x=s*(5.9+i*.65);sand.push({x,y:.13,z:z+s*3.6,w:.59,h:.22,d:.48,angle:s*.1});}
+  for(const s of [-1,1])for(let i=0;i<5;i++){
+   const x=s*(5.9+i*.65),row=battle?Math.sin(i*.63)*.69+(z<0?-.6:z>0?.52:0):0;
+   sand.push({x,y:.13,z:z+s*3.6+row,w:.59,h:.22,d:.48,angle:s*.1-(battle?s*.48*Math.cos(i*.63):0)});
+  }
  }
  for(const side of [-1,1]){
   const team=side<0?blue:orange;

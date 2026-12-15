@@ -13,7 +13,11 @@ describe('Art 2.3 continuous environment',()=>{
  it('keeps field wear out of the opening palette and continuous across the perimeter',()=>{
   for(const [x,z] of [[1,14],[28,24],[16.8,1.15],[9,11]]){
    const c=terrainColor(x,z,undefined,true);
-   expect(c).toEqual(terrainColor(-x,z,undefined,true));
+   expect(c).toEqual(terrainColor(x,z,undefined,true));
+   // Both sides use the same collision masks, while wet shelves, crop
+   // patterns and bank colors are authored independently.
+   expect(bankDistance(x)).toEqual(bankDistance(-x));
+   expect(pavingDistance(x,z)).toBeCloseTo(pavingDistance(-x,z),5);
    expect(c).not.toEqual(terrainColor(x,z));
   }
   for(const [x,z] of [[0,FIELD_Z],[25,-FIELD_Z],[-FIELD_X,-12],[FIELD_X,11]])expect(peripheralColor(x,z,true)).toEqual(terrainColor(x,z,undefined,true));

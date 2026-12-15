@@ -4,7 +4,8 @@ import {bridgeDeckGeometry} from './bridge-art';
 import {militaryMaterial,peripheralGeometry,peripheralHeight} from './render-style';
 import {HQ_ASSAULT_RADIUS} from './warfield-layout';
 import {dressWarfield} from './warfield';
-import {terrainTexture,terrainNoise,environmentStamps,peripheralTexture,peripheralStamps} from './terrain-art';
+import {floodplain,riverBanks,streamGeometry} from './river-art';
+import {terrainTexture,environmentStamps,peripheralTexture,peripheralStamps} from './terrain-art';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {inCity} from './city';
 import {createHQ,createOutpost,repairMark} from './facilities';
@@ -101,21 +102,57 @@ function peripheralRelief(scene:T.Scene,battle:boolean){
  const g=peripheralGeometry(FIELD_X,FIELD_Z),ground=materials.grass.clone();ground.color.setHex(0xffffff);ground.map=peripheralTexture(768,650,battle);const m=new T.Mesh(g,ground);m.name='peripheral-relief';m.receiveShadow=true;scene.add(m);
  const rear=new T.Group();rear.name='peripheral-woodland';woodland(rear,peripheralStamps(),(x,z)=>peripheralHeight(x,z,FIELD_X,FIELD_Z),true);rear.traverse(o=>{if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(rear);
 }
-// Stationary shallows stay attached to the bank as both wave maps move.
-function riverPlane(x:number,battle:boolean){
- const g=new T.PlaneGeometry(5.50,FIELD_Z*2,battle?12:1,battle?56:1);
- if(!battle)return g;
- const p=g.attributes.position,colors:number[]=[];
- const deep=new T.Color(0x285264),shoal=new T.Color(0x639187),tint=new T.Color();
- for(let i=0;i<p.count;i++){
-  const u=p.getX(i),z=-p.getY(i),n=terrainNoise(x+u*.7,z*.42);
-  const bank=T.MathUtils.smoothstep(Math.abs(u)+.63*(n-.5),.72,2.65);
-  const shadow=Math.min(...LANES.map(l=>Math.abs(z-l)));
-  tint.copy(deep).lerp(shoal,bank).multiplyScalar((.86+.24*n)*(.62+.38*T.MathUtils.smoothstep(shadow,1.6,3.9)));
-  colors.push(tint.r,tint.g,tint.b);
+// Lane-specific edge details stay outside the travel strip. The high
+// trusses are on the far edge, keeping moving units visible to the camera.
+function bridgeEdges(parts:T.Mesh[],surface:T.Material,x:number,z:number,lane:number){
+ const steel=0x3f5158,pale=0xb7b8a4,oxide=x<0?0x935739:0x67787d;
+ function panel(dx:number,y:number,dz:number,w:number,h:number,d:number,color:number,tilt=0){
+  const m=box(w,h,d,surface,x+dx,y,z+dz);
+  const ink=new T.Color(color),rgb:number[]=[];
+  for(let i=0;i<m.geometry.attributes.position.count;i++)rgb.push(ink.r,ink.g,ink.b);
+  m.geometry.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
+  m.rotation.z=tilt;parts.push(m);
  }
- g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
- return g;
+ for(const s of [-1,1]){
+  const edge=s*2.16;
+  if(lane===0){
+   // Riveted truss and low front parapet. Opposite spans have different
+   // pier spacing, with identical endpoint and clearance dimensions.
+   const bays=x<0?6:8,step=6.24/bays,height=s<0?1.12:.54;
+   panel(0,.57,edge,7.45,.21,.23,steel);
+   panel(0,.64+height,edge,6.39,.14,.26,oxide);
+   for(let i=0;i<bays;i++){
+    const angle=Math.atan2(height,step)*(i%2?1:-1);
+    panel((i+.5)*step-3.12,.64+height*.5,edge,Math.hypot(step,height),.124,.155,oxide,angle);
+   }
+   for(const dx of [-3.22,3.22]){
+    panel(dx,.61+height*.5,edge,.36,height+.28,.392,steel);
+    panel(dx,.807+height,edge,.389,.12,.42,pale);
+   }
+  }else if(lane===1){
+   // Armored causeway with recessed edge slots and transverse bumper ends.
+   panel(0,.57,edge,7.38,.22,.26,steel);
+   for(let i=-2;i<=2;i++){
+    panel(i*1.41,.755,edge,1.26,.305,.37,0x839091);
+    panel(i*1.41,.918,edge,.83,.055,.128,steel);
+   }
+   for(const dx of [-3.49,3.49])panel(dx,.807,edge,.43,.553,.45,0xd5ad62);
+  }else{
+   // Low floating sections and short mooring posts at the woodland ford.
+   const count=x<0?4:3;
+   panel(0,.562,edge,7.38,.173,.18,steel);
+   for(let i=0;i<count;i++){
+    const dx=(i-(count-1)*.5)*5.64/count;
+    panel(dx,.046,s*2.45,5.16/count,.647,.82,0x596856);
+    panel(dx,.388,s*2.62,4.78/count,.072,.43,0x929474);
+    for(const sign of [-1,1])panel(dx+sign*1.44/count,.437,s*2.62,.116,.07,.55,steel);
+   }
+   for(const dx of [-3.34,0,3.34]){
+    panel(dx,.66,edge,.203,.51,.23,steel);
+    panel(dx,.934,edge,.237,.09,.245,pale);
+   }
+  }
+ }
 }
 export function world(scene:T.Scene,battle=false){
  const grass=materials.grass.clone();
@@ -125,10 +162,11 @@ export function world(scene:T.Scene,battle=false){
  materials.road.needsUpdate=true;
  peripheralRelief(scene,battle);
  const shore=mat(0xffffff),roadEdge=mat(0x999180),bridgeDeck=mat(0x515e61),bridgeTrim=mat(0x8d9b98,.66),bridgePaint=mat(0xc4b99a),serviceRoad=mat(0x737b73);shore.map=grass.map;roadEdge.map=serviceRoad.map=materials.road.map;
- scene.add(terrainRibbon(grass,shore));
+ scene.add(battle?floodplain(grass):terrainRibbon(grass,shore));
+ if(battle)riverBanks(scene);
  for(const x of CHANNELS){
-  const water=mesh(riverPlane(x,battle),waterMat,x,-.24,0,false);water.rotation.x=-Math.PI/2;water.name='river-surface';scene.add(water);
-  const ripple=mesh(new T.PlaneGeometry(4.36,FIELD_Z*2),foamMat,x,-.20,0,false);ripple.rotation.x=-Math.PI/2;ripple.name='river-foam';ripple.receiveShadow=false;scene.add(ripple);
+  const water=mesh(battle?streamGeometry(x):new T.PlaneGeometry(5.5,FIELD_Z*2),waterMat,x,-.24,0,false);water.rotation.x=-Math.PI/2;water.name='river-surface';scene.add(water);
+  const ripple=mesh(battle?streamGeometry(x,true):new T.PlaneGeometry(4.36,FIELD_Z*2),foamMat,x,-.20,0,false);ripple.rotation.x=-Math.PI/2;ripple.name='river-foam';ripple.receiveShadow=false;scene.add(ripple);
  }
  // Roads are baked into the terrain atlas. Only compact functional HQ service pads are meshes.
  const paving:Paving[]=[];
@@ -142,15 +180,17 @@ export function world(scene:T.Scene,battle=false){
  const bridgeColors=[materials.metal.color,bridgeDeck.color,materials.dark.color,bridgePaint.color];
  for(const [index,z] of LANES.entries()){
    for(const x of CHANNELS){
-    bridgeParts.push(mesh(bridgeDeckGeometry(bridgeColors),bridgeSurface,x,0,z));
+    const colors=!battle||index===1?bridgeColors:(index===0?
+     [0x788382,0x636f71,0x3c4d54,0xc6c5b0]:[0x625f4a,0x93866c,0x504e42,0xbbaa85]).map(hex=>new T.Color(hex));
+    bridgeParts.push(mesh(bridgeDeckGeometry(colors,battle?index:1),bridgeSurface,x,0,z));
+    if(battle){
+     bridgeEdges(bridgeParts,bridgeSurface,x,z,index);
+     continue;
+    }
     for(const s of [-1,1]){
      bridgeParts.push(box(7.5,.13,.17,bridgeTrim,x,.91,z+s*2.20),box(7.5,.12,.17,materials.dark,x,.61,z+s*2.20));
      for(const dx of [-3,-1.5,0,1.5,3]){bridgeParts.push(box(.18,.54,.23,materials.metal,x+dx,.73,z+s*2.2),box(.26,.12,.28,bridgeTrim,x+dx,.99,z+s*2.2));}
      for(const dx of [-2.55,2.55])bridgeParts.push(box(.70,.52,.40,materials.metal,x+dx,-.06,z+s*1.8));
-     if(battle)for(const dx of [-3.46,3.46]){
-      bridgeParts.push(box(.46,.53,.32,materials.dark,x+dx,.756,z+s*2.19),
-       box(.42,.09,.31,bridgePaint,x+dx,1.064,z+s*2.19,false));
-     }
     }
    }
    scene.add(createOutpost(index,battle));

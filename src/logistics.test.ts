@@ -1,5 +1,17 @@
-import {describe,it,expect} from 'vitest';import {dispatchable,dispatchPoint,dispatchSpawn,counterattackPost,supplies,selectPost,stockServiceAt,stockServicePoints} from './logistics';import {Army,deck,heavyTank} from './army';import {Combat} from './combat';import {walkable} from './map';import {Territory,SUPPLY_LINK_SECONDS} from './territory';import * as T from 'three';
+import {describe,it,expect} from 'vitest';import {dispatchable,dispatchPoint,dispatchSpawn,counterattackPost,supplies,selectPost,stockServiceAt,stockServicePoints} from './logistics';import {Army,deck,heavyTank,unitCatalog} from './army';import {Combat} from './combat';import {walkable} from './map';import {Territory,SUPPLY_LINK_SECONDS} from './territory';import * as T from 'three';
 describe('shared supply dispatch',()=>{
+ it('routes all seven ground roles through the matching connected post on either side',()=>{
+  const t=new Territory(new T.Scene());
+  const roles=[['infantry','rocket'],['tank','heavyTank','repair'],['artillery','aa']];
+  for(const side of ['blue','orange'] as const)for(const [i,post] of t.posts.entries()){
+   t.reset();post.owner=side;post.supplyTime=SUPPLY_LINK_SECONDS;
+   for(const card of unitCatalog){
+    const p=dispatchPoint(card,side,t,post.z)!;
+    expect(Math.abs(p.x)<10,side+' '+post.name+' '+card.id).toBe(roles[i].includes(card.id));
+    if(Math.abs(p.x)<10)expect(walkable(p.x,p.z)).toBe(true);
+   }
+  }
+ });
  it('preserves one unit only if reserve is enabled',()=>{expect(dispatchable(1,true)).toBe(false);expect(dispatchable(2,true)).toBe(true);expect(dispatchable(1,false)).toBe(true);expect(dispatchable(0,false)).toBe(false);});
  it('uses owned connected specialized supply only, both teams',()=>{const t=new Territory(new T.Scene());const p=t.posts[1];p.owner='orange';p.supplyTime=SUPPLY_LINK_SECONDS;expect(supplies('orange',t).filter(q=>q.post==='B').map(q=>q.card)).toEqual(['tank','repair']);expect(supplies('blue',t).some(q=>q.post==='B')).toBe(false);p.orangeThreatened=true;expect(supplies('orange',t).some(q=>q.post==='B')).toBe(false);});
  it('dispatches to legal ground and prioritizes uncaptured lanes for infantry',()=>{const t=new Territory(new T.Scene());t.posts[0].owner='blue';const p=selectPost(t.posts,'blue',[],deck[0]);expect(p.owner).toBe('neutral');const q=dispatchPoint(deck[0],'blue',t,p.z)!;expect(walkable(q.x,q.z)).toBe(true);});

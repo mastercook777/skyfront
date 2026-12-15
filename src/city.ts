@@ -12,7 +12,7 @@ const wall=mat(0xb4baaf),light=mat(0xc8c9bd),dark=mat(0x4d5b5d),roof=mat(0x68797
 const cube=new T.BoxGeometry(1,1,1);
 const brick=mat(0x9e8970),sand=mat(0xc8ba9d),cream=mat(0xd8d0b9),blueGlass=mat(0x466976),rust=mat(0x8b5f4b),asphalt=mat(0x646c69),concrete=mat(0xa9ada4),amber=mat(0xbca16b);
 function box(g:T.Group,m:T.Material,w:number,h:number,d:number,x:number,y:number,z:number){const o=new T.Mesh(cube,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
-function batch(g:T.Group){const by=new Map<T.Material,T.Mesh[]>();for(const o of [...g.children])if(o instanceof T.Mesh&&!Array.isArray(o.material)){const a=by.get(o.material)??[];a.push(o);by.set(o.material,a);}for(const [m,os] of by){const gs=os.map(o=>{o.updateMatrix();const q=o.geometry.toNonIndexed();q.applyMatrix4(o.matrix);return q;});const geo=mergeGeometries(gs);gs.forEach(q=>q.dispose());if(!geo)continue;const mesh=new T.Mesh(geo,m);mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);os.forEach(o=>g.remove(o));}}
+function batch(g:T.Group){const by=new Map<T.Material,T.Mesh[]>();for(const o of [...g.children])if(o instanceof T.Mesh&&!Array.isArray(o.material)){const a=by.get(o.material)??[];a.push(o);by.set(o.material,a);}for(const [m,os] of by){const gs=os.map(o=>{o.updateMatrix();const q=o.geometry.index?o.geometry.toNonIndexed():o.geometry;q.applyMatrix4(o.matrix);return q;});const geo=mergeGeometries(gs);gs.forEach(q=>q.dispose());if(!geo)continue;const mesh=new T.Mesh(geo,m);mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);os.forEach(o=>g.remove(o));}}
 function gable(g:T.Group,m:T.Material,w:number,h:number,d:number,x:number,y:number,z:number,saw=false){
  const shape=new T.Shape();shape.moveTo(-w/2,0);shape.lineTo(w/2,0);shape.lineTo(saw?w/2:0,h);shape.closePath();
  const geo=new T.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false});geo.translate(0,0,-d/2);
@@ -63,10 +63,27 @@ function build(s:Structure,battle:boolean){
     box(intact,dark,w-.10,.115,.095,0,y,sign*(d/2-.07));
     box(intact,dark,.10,.115,d-.23,sign*(w/2-.074),y,0);
    }
+   // Projecting sunshades on the western flats, striped roof canopy
+   // on the market, and a clerestory over the eastern stairwell.
+   if(style==='tower'){
+    for(let i=1;i<floors;i++){
+     const x=w*(i%2?.17:-.17);
+     box(intact,roof,w*.58,.10,.38,x,i*.99+.13,d/2-.14);
+     box(intact,cream,w*.58,.17,.07,x,i*.99+.23,d/2+.015);
+    }
+    box(intact,roof,.405*w,.143,d*.31,-.195*w,h+.50,d*.239);
+    for(let j=0;j<4;j++)box(intact,cream,.16,.12,d*.34,(-.36+j*.11)*w,h+.617,d*.239);
+   }else if(style==='market'){
+    box(intact,brick,w*.78,.18,d*.22,0,h+.518,d*.265);
+    for(let i=-1;i<=1;i++)gable(intact,i===0?cream:rust,w*.254,.25,d*.21,i*w*.252,h+.602,d*.265);
+   }else{
+    box(intact,blueGlass,w*.455,.25,d*.24,-w*.136,h+.585,d*.235);
+    box(intact,light,w*.48,.10,d*.27,-w*.136,h+.752,d*.235);
+   }
    const count=style==='market'?4:2;
    for(let i=0;i<count;i++){
     const x=style==='market'?(i-1.5)*w*.207:w*.213;
-    const z=style==='market'?-.34:(i-.5)*1.15;
+    const z=style==='market'?-.34:style==='office'?-1.13+i*.99:(i-.5)*1.15;
     box(intact,dark,w*.168,.139,.92,x,y+.033,z);
     for(let k=-1;k<=1;k++)box(intact,steel,w*.141,.055,.11,x,y+.11,z+k*.221);
    }
