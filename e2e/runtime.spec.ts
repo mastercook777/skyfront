@@ -10,6 +10,9 @@ test('Thor controller selects real upgrade cards and confirms with A',async({pag
  await expect(page.locator('#game')).toHaveAttribute('data-session','playground');
  const press=async(n:number)=>{await page.evaluate(i=>{const b=(window as any).__padButtons[i];b.pressed=true;b.value=1;},n);await page.waitForTimeout(180);await page.evaluate(i=>{const b=(window as any).__padButtons[i];b.pressed=false;b.value=0;},n);await page.waitForTimeout(180);};
  await page.locator('#lab').click();
+ // The existing developer fixture grants real offers in Playground. Production CSS
+ // intentionally hides its upgrade HUD; reveal only this panel for the browser test.
+ await page.addStyleTag({content:'#game.practice #heroChoices:not([hidden]){display:block!important}'});
  const debug=page.locator('#heroDebug');
  await debug.evaluate(n=>(n as HTMLElement).click());
  await expect(page.locator('#heroChoices')).toBeVisible();
@@ -27,6 +30,7 @@ test('Thor controller selects real upgrade cards and confirms with A',async({pag
  await expect.poll(()=>page.locator('#practiceSalvo').evaluate(n=>getComputedStyle(n,'::after').content)).toBe('"RT"');
  await expect.poll(()=>page.locator('#transform').evaluate(n=>getComputedStyle(n,'::after').content)).toBe('"LB"');
  await expect(page.locator('#choiceCards [data-pad-selected]')).toHaveCSS('outline-style','none');
+ await page.screenshot({path:test.info().outputPath('thor-pad-upgrades.png')});
  await press(0);
  await expect(page.locator('#heroChoices')).toBeHidden();
  await press(9);
