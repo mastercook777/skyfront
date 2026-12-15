@@ -2,9 +2,9 @@ import type {SpecialWeapon} from '../special-weapon'
 import type {Vec} from '../sim'
 
 // Lab tuning, intentionally independent of Vanguard's target lock and upgrades.
-export const FULL_SALVO_SECONDS=2.4,FULL_SALVO_RANGE=18,FULL_SALVO_HALF_ANGLE=Math.PI*35/180
-export const FULL_SALVO_PAIR_INTERVAL=.05,FULL_SALVO_WAVE_INTERVAL=.6,FULL_SALVO_WAVES=4
-export const FULL_SALVO_MISSILE_DAMAGE=12,FULL_SALVO_SPLASH=2.7
+export const FULL_SALVO_SECONDS=2.4,FULL_SALVO_RANGE=26,FULL_SALVO_HALF_ANGLE=Math.PI*50/180
+export const FULL_SALVO_PAIR_INTERVAL=.05,FULL_SALVO_WAVE_INTERVAL=.145,FULL_SALVO_WAVES=12
+export const FULL_SALVO_MISSILE_DAMAGE=4,FULL_SALVO_SPLASH=2.7
 export function salvoPoint(p:Vec,heading:number,offset:number,range=FULL_SALVO_RANGE):Vec{
  return {x:p.x+Math.sin(heading+offset)*range,z:p.z+Math.cos(heading+offset)*range}
 }
@@ -15,10 +15,13 @@ export function inSalvoSector(p:Vec,heading:number,q:Vec){
  return Math.hypot(q.x-p.x,q.z-p.z)<=FULL_SALVO_RANGE&&Math.abs(salvoAngle(p,heading,q))<=FULL_SALVO_HALF_ANGLE+1e-9
 }
 export function sweepAngle(t:number){
- return FULL_SALVO_HALF_ANGLE*.91*Math.sin(t/FULL_SALVO_SECONDS*Math.PI*4)
+ return FULL_SALVO_HALF_ANGLE*.92*Math.sin(t/FULL_SALVO_SECONDS*Math.PI*4)
 }
 export class FullSalvoWeapon implements SpecialWeapon{
- preparing=false;active=false;charge=0;elapsed=0
+ preparing=false;active=false;charge=0;elapsed=0;heading=0
+ get launched(){return this.nextWave*2}
+ aim(heading:number){if(this.preparing&&Number.isFinite(heading))this.heading=heading}
+ speedScale(){return this.active?0:this.preparing?.5:1}
  private nextPair=0;private nextWave=0
  constructor(private ready:()=>boolean,private cue:(kind:'prepare'|'release')=>void){}
  press(){if(this.active||!this.ready())return false;this.preparing=true;this.charge=0;this.cue('prepare');return true}

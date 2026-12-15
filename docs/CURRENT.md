@@ -1,4 +1,4 @@
-# Current handoff — v0.5.259
+# Current handoff — v0.5.260
 Updated 2026-12-15. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Independent OP V2 lab
@@ -11,6 +11,7 @@ Producer requests OP lab first, no new portrait animation. Opt-in /sortie.html?c
 Producer requests one utility UI for all labs, without deleting saved content. New `workspace.html` groups 22 entry points including both opt-in cast=new previews, offers search/favorites/recent and opens independent tabs by default. Original URLs, experiment data, storage keys and production scenes retained. Prebuild route/syntax checks; online and producer visual acceptance pending.
 
 ## VF-02 BASTION
+Producer requests heavier Full Salvo V2: hold RMB for independent mouse aim/WASD half-speed movement (stick/keyboard direction fallback); release locks chassis and heading for 2.4s, braced stance. 100°/26m graduated sector and dedicated tactical HUD. 24 compact yellow rockets in 12 paired .145s waves, short divergent/fast-closing paths, 4 damage each, 2× tracer width. Normal attacks/gait and Vanguard unchanged. Visual and Thor review pending.
 Producer requests Full Salvo playable first pass. v0.5.258 isolated Lab: mech-only RT hold prepares 70°/18m sector and spools dual Gatlings; release without individual locks for 2.4s sweeping gunfire (40 rounds/s) and four paired shoulder missile waves (8 total, physical rack sockets). Missiles aim at ground areas and splash on impact; no Lab cooldown. Cancels on transform/reset/clear input. All tuning provisional; ordinary walk/retreat/gunfire and production Vanguard untouched. Visual and balance review pending.
 Producer accepts Gatling feel and requests retreat fire like Vanguard. v0.5.254 LAB shares RetreatController front-target/rear-input selection (no saber dead zone for ranged-only frame), preserves ground speed 8 and forward walk, adds reverse contact sequence with reduced swing clearance and restrained torso counter-motion. Sideways input remains forward walk. Ordinary dual fire and Full Salvo plan unchanged. Visual acceptance pending.
 Producer accepts v0.5.252 as first walking baseline and chooses Full Salvo (hold RT to prepare sector, release for sustained dual guns + shoulder missiles, no per-target lock). Do not alter accepted gait. v0.5.253 first polishes ordinary ground attack: paired .08 s Gatling rounds, .16 s spool-up, .24 s spin-down, dedicated fast tracer/flash and short audio; preserve old sustained paired DPS provisionally. Shoulder-led lift, wrist/grip aim, bounded recoil. Full Salvo design approved but not implemented in this pass; existing lab special remains until separate skill pass. Visual/physical acceptance pending.

@@ -36,7 +36,7 @@ export class MissileTrail{
  private points=new Float32Array(TRAIL_POINTS*3);
  private times=new Float32Array(TRAIL_POINTS);
  private n=0;private first=0;private lastTime=0;
- live=false;
+ live=false;private widthScale=1;
  constructor(){
   const g=new T.BufferGeometry();
   for(const [name,size] of [['position',3],['trailTangent',3],['edge',1],['radius',1],['alpha',1]] as const)g.setAttribute(name,new T.BufferAttribute(new Float32Array(TRAIL_POINTS*2*size),size).setUsage(T.DynamicDrawUsage));
@@ -44,7 +44,7 @@ export class MissileTrail{
   g.setIndex(index);g.setDrawRange(0,0);const edge=g.getAttribute('edge');for(let i=0;i<TRAIL_POINTS;i++){edge.setX(i*2,-1);edge.setX(i*2+1,1);}
   this.mesh=new T.Mesh(g,material);this.mesh.name='missile-smoke-ribbon';this.mesh.frustumCulled=false;this.mesh.visible=false;
  }
- reset(){this.first=this.n=0;this.lastTime=0;this.live=true;this.mesh.visible=false;this.mesh.geometry.setDrawRange(0,0);}
+ reset(width=1){this.widthScale=width;this.first=this.n=0;this.lastTime=0;this.live=true;this.mesh.visible=false;this.mesh.geometry.setDrawRange(0,0);}
  private put(x:number,y:number,z:number,now:number){
   if(this.n===TRAIL_POINTS){this.first=(this.first+1)%TRAIL_POINTS;this.n--;}
   const i=(this.first+this.n++)%TRAIL_POINTS;this.points[i*3]=x;this.points[i*3+1]=y;this.points[i*3+2]=z;this.times[i]=now;this.lastTime=now;
@@ -65,7 +65,7 @@ export class MissileTrail{
   for(let i=0;i<this.n;i++){
    const at=(this.first+i)%TRAIL_POINTS,prev=(this.first+Math.max(0,i-1))%TRAIL_POINTS,next=(this.first+Math.min(this.n-1,i+1))%TRAIL_POINTS;
    const age=Math.max(0,now-this.times[at]),u=Math.min(1,age/TRAIL_LIFE),dx=this.points[next*3]-this.points[prev*3],dy=this.points[next*3+1]-this.points[prev*3+1],dz=this.points[next*3+2]-this.points[prev*3+2];
-   const width=.20+.40*Math.sqrt(u),fade=(1-u*u)*(this.live?1:Math.min(1,(1-u)*3)),tail=Math.min(1,(i+1)/3);
+   const width=(.20+.40*Math.sqrt(u))*this.widthScale,fade=(1-u*u)*(this.live?1:Math.min(1,(1-u)*3)),tail=Math.min(1,(i+1)/3);
    for(let j=0;j<2;j++){const k=i*2+j;p.setXYZ(k,this.points[at*3],this.points[at*3+1]+age*.11,this.points[at*3+2]);t.setXYZ(k,dx,dy,dz);r.setX(k,width);a.setX(k,.87*fade*tail);}
   }
   p.needsUpdate=t.needsUpdate=r.needsUpdate=a.needsUpdate=true;
@@ -95,4 +95,21 @@ export function circusPosition(start:T.Vector3,heading:number,end:T.Vector3,t:nu
  const turn=apex.clone().addScaledVector(tangent,(1-phase)/(phase*.60));
  const finish=apex.clone().lerp(end,.77);finish.y+=.55+(sibling%3)*.22;
  return cubic(apex,turn,finish,end,p);
+}
+
+// Compact yellow VF-02 rockets: a quick divergent fan, then a much faster
+// closing arc. Continuous position/velocity at the turn; no Vanguard mesh changes.
+export function microSalvoPosition(start:T.Vector3,heading:number,end:T.Vector3,t:number,side:number,lane:number){
+ const phase=.31+(Math.floor(lane/2)%3)*.025;
+ const right=new T.Vector3(Math.cos(heading)*side,0,-Math.sin(heading)*side),forward=new T.Vector3(Math.sin(heading),0,Math.cos(heading));
+ const spread=3.8+(Math.floor(lane/2)%6)*.72,rise=1.6+(lane%5)*.37;
+ const apex=start.clone().addScaledVector(right,spread).addScaledVector(forward,2.2+(lane%3)*.65);apex.y+=rise;
+ const tangent=right.clone().multiplyScalar(.44).addScaledVector(forward,1.15);tangent.y=.14;
+ const first=start.clone().addScaledVector(right,spread*.42);first.y+=rise*.33;
+ const u=T.MathUtils.clamp(t,0,1);
+ if(u<=phase)return cubic(start,first,apex.clone().sub(tangent),apex,u/phase);
+ const q=(u-phase)/(1-phase),k=.55*q+.45*q*q;
+ const turn=apex.clone().addScaledVector(tangent,(1-phase)/(phase*.55));
+ const finish=apex.clone().lerp(end,.78);finish.y+=.55;
+ return cubic(apex,turn,finish,end,k);
 }

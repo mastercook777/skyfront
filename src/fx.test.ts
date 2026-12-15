@@ -65,3 +65,17 @@ it('fires a bounded, directional two-layer muzzle flash with the sound on the sa
 it('uses moving tapered amber tracers only for both autocannons, not a visible slug or full beam',()=>{for(const id of ['heavyAutocannon','armorPiercingAutocannon'] as const){const scene=new T.Scene(),fx=new BattleFX(scene);fx.shot(new T.Vector3(0,2,0),new T.Vector3(12,2,0),false,id==='heavyAutocannon'?'bullet':'pierce',id,id);const body=scene.getObjectByName('battle-projectile')!;expect(body.visible).toBe(false);fx.update(.06);const trace=scene.getObjectByName('battle-tracer') as T.Mesh<T.CylinderGeometry,T.MeshBasicMaterial>;expect(trace.visible).toBe(true);expect(trace.geometry.parameters.radiusBottom).toBeLessThan(trace.geometry.parameters.radiusTop);expect(trace.material.blending).toBe(T.NormalBlending);expect(trace.scale.y).toBeLessThan(3);const x=trace.position.x;fx.update(.025);expect(trace.position.x).toBeGreaterThan(x);expect(body.visible).toBe(false);expect(scene.getObjectByName('battle-beam')).toBeUndefined();fx.update(.5);expect(scene.getObjectByName('battle-tracer')).toBeUndefined();fx.clear();expect(scene.children.length).toBe(0);}});
 it('only creates localized energy contact effects on a hit, not a detached circular swing overlay',()=>{const scene=new T.Scene(),fx=new BattleFX(scene);fx.slash(0,0,0,false,false);expect(scene.children.length).toBe(0);fx.saberHit(3,0);expect(scene.getObjectByName('saber-contact')?.position.x).toBe(3);expect(scene.children.some(o=>o instanceof T.Mesh&&o.geometry instanceof T.RingGeometry)).toBe(false);fx.update(.5);fx.update(.5);fx.clear();expect(scene.children.length).toBe(0);});
 it('plays a spatial mech step at existing foot contacts even when dust is capped, but not in water',async()=>{const {battleAudio}=await import('./audio');const audio=vi.spyOn(battleAudio,'play').mockImplementation(()=>{});try{const fx=new BattleFX(new T.Scene());for(let i=0;i<80;i++)fx.burst(new T.Vector3(20,0,12),true);audio.mockClear();const pos=new T.Vector3(20,0,12);fx.footfall(pos,0,.8);expect(audio).toHaveBeenCalledTimes(1);expect(audio.mock.calls[0][0]).toMatch(/^mechStep/);expect(audio.mock.calls[0][1]).toBe(pos);fx.footfall(new T.Vector3(12,0,12),0,.8);expect(audio).toHaveBeenCalledTimes(1);fx.clear();}finally{audio.mockRestore();}});
+
+import {microSalvoPosition} from './missile-trail';
+it('fans compact VF-02 rockets away from both shoulders then closes on the ground aim point',()=>{
+ const start=new T.Vector3(0,5,0),end=new T.Vector3(0,.4,20);
+ for(const side of [-1,1])for(let lane=0;lane<24;lane++){
+  expect(microSalvoPosition(start,0,end,0,side,lane).distanceTo(start)).toBeLessThan(1e-8);
+  expect(side*microSalvoPosition(start,0,end,.32,side,lane).x).toBeGreaterThan(3);
+  expect(microSalvoPosition(start,0,end,1,side,lane).distanceTo(end)).toBeLessThan(1e-8);
+ }
+ const scene=new T.Scene(),fx=new BattleFX(scene);let damage=0;
+ fx.microSalvo(start,0,-1,0,{position:()=>end,alive:()=>true,hit:n=>damage+=n},4);
+ const rocket=scene.getObjectByName('bastion-micro-missile')!;expect(rocket.scale.x).toBeCloseTo(.48);
+ for(let i=0;i<80;i++)fx.update(.016);expect(damage).toBe(4);expect(scene.getObjectByName('bastion-micro-missile')).toBeUndefined();
+});

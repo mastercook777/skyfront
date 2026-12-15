@@ -1,0 +1,18 @@
+#salvoTactical{position:absolute;z-index:16;pointer-events:none;top:max(9%,24px);left:50%;transform:translateX(-50%);width:clamp(225px,32vw,345px);padding:9px 13px 8px;color:#ffe8b4;background:linear-gradient(110deg,#18221fee,#101916f0 72%,#43351be8);border:1px solid #bda064b0;border-top:2px solid #f1c768;clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,11px 100%,0 calc(100% - 11px));font:600 10px/1.2 system-ui,sans-serif;letter-spacing:.07em;box-shadow:0 4px 22px #0007}
+#salvoTactical[hidden]{display:none}
+#salvoTactical .salvoTop,#salvoTactical .salvoHeadline,#salvoTactical .salvoMeta{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#salvoTactical .salvoTop{font-size:9px;color:#b7bd9f}
+#salvoTactical .salvoTop b{color:#f8d17b}
+#salvoTactical .salvoHeadline{margin:5px 0;letter-spacing:.09em}
+#salvoTactical strong{font-size:17px;font-weight:850;color:#fff3ce}
+#salvoTactical .salvoHeadline span{font:700 17px/1 monospace;color:#ffdc8e}
+#salvoTactical .salvoTrack{height:4px;background:#4f503d;margin:3px 0 6px}
+#salvoTactical .salvoTrack i{display:block;width:calc(var(--salvo-progress,0)*100%);height:100%;background:#ffd56e;box-shadow:0 0 7px #ecb34a80}
+#salvoTactical .salvoMeta{font-size:9px;color:#d8d4b8}
+#salvoTactical .salvoRounds{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin-top:6px}
+#salvoTactical .salvoRounds i{height:6px;background:#d1b165;clip-path:polygon(20% 0,100% 0,80% 100%,0 100%)}
+#salvoTactical .salvoRounds i.spent{background:#444b40}
+#salvoTactical .salvoHint{text-align:center;color:#afbdac;font-size:9px;margin-top:5px}
+#salvoTactical[data-phase=fire]{border-color:#ef9b49;border-top-color:#ffe49a}
+#salvoTactical[data-phase=fire] .salvoTop b,#salvoTactical[data-phase=fire] [data-salvo-motion]{color:#ffbd6b}
+@media(max-height:450px){#salvoTactical{top:5%;padding:6px 10px;width:clamp(205px,30vw,300px)}#salvoTactical strong,#salvoTactical .salvoHeadline span{font-size:14px}#salvoTactical .salvoHeadline{margin:3px 0}}

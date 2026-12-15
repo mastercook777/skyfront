@@ -192,3 +192,11 @@ describe('VF-02 lab rig',()=>{
   }
  })
 })
+
+it('braces on planted soles for full salvo without changing approved idle pose',()=>{
+ const b=createBastion(false),frame={fire:1,spin:1,recoil:0,speed:0,now:1000};
+ b.update(1,0,0,0,frame);const height=b.pelvis.position.y;
+ b.update(1,0,0,0,{...frame,brace:1,salvo:1});expect(b.pelvis.position.y).toBeLessThan(height-.1);
+ for(const foot of b.feet)expect(Math.abs(new T.Box3().setFromObject(foot,true).min.y)).toBeLessThan(.012);
+ b.update(1,0,0,0,frame);expect(b.pelvis.position.y).toBeCloseTo(height);
+});

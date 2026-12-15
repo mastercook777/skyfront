@@ -117,7 +117,7 @@ export class Combat {
   const origin=heavyAAMuzzle(u.root),q=target.position(),heading=Math.atan2(q.x-origin.x,q.z-origin.z);this.heavyAACooldowns.set(u,HEAVY_AA.interval);
   this.fx.salvo(origin,heading,[target],side===-1,()=>origin.clone(),false,{targets:1,perTarget:1,damage:HEAVY_AA.damage},()=>new T.Vector3(),true);
  }
- fireWeapon(a:T.Vector3,b:T.Vector3,enemy:boolean,id:WeaponId,audible=true){const p=weaponPresentation(id);if(!p.previewOnly&&p.visual){if(id==='bastionGatling')this.fx.shot(a,b,enemy,p.visual,p.sound,id,false,audible);else this.fx.shot(a,b,enemy,p.visual,p.sound,id);}}
+ fireWeapon(a:T.Vector3,b:T.Vector3,enemy:boolean,id:WeaponId,audible=true){const p=weaponPresentation(id);if(!p.previewOnly&&p.visual){if(id==='bastionGatling'||id==='bastionSalvo')this.fx.shot(a,b,enemy,p.visual,p.sound,id,false,audible);else this.fx.shot(a,b,enemy,p.visual,p.sound,id);}}
  blast(pos:T.Vector3,large=false){this.fx.burst(pos,large);}
  salvo(origin:T.Vector3,heading:number,targets:(Enemy|Rival)[],launchOrigin=()=>origin.clone(),profile?:import('./war').SalvoProfile,launchOffset?:(side:number,heading:number)=>T.Vector3){this.fx.salvo(origin,heading,targets.map(e=>({position:()=>e.root.position.clone().add(new T.Vector3(0,1,0)),alive:()=>e.hp>0&&('hero' in e?e===this.rival:this.enemies.includes(e)),hit:damage=>this.playerHit(e,damage,'missile')})),false,launchOrigin,false,profile,launchOffset);}
  damageHQ(match:Match,team:'blue'|'orange',damage:number,source:HQDamageSource,role:Role){const before=match[team];match.damage(team,damage,source);this.report.add(team==='blue'?'orange':'blue',role,'hq',before-match[team]);}
@@ -132,24 +132,23 @@ export class Combat {
     .sort((a,b)=>Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)-Math.hypot(b.root.position.x-p.x,b.root.position.z-p.z));
    const t=targets[0],end=salvoPoint(p,heading,a);
    const q=t?t.root.position.clone().add(new T.Vector3(0,1,0)):new T.Vector3(end.x,.4,end.z);
-   this.heroShots.push({target:q,weapon:'bastionGatling',secondary:false},{target:q,weapon:'bastionGatling',secondary:true});
+   this.heroShots.push({target:q,weapon:'bastionSalvo',secondary:false},{target:q,weapon:'bastionSalvo',secondary:true});
    if(t)this.playerHit(t,damage*GATLING_PAIR_DAMAGE_SCALE,'rifle');
    this.heroAim=q;
   }
  }
  bastionWave(p:{x:number;z:number},heading:number,wave:number,ports:readonly T.Vector3[]){
-  // Aim at a ground area, not a homing unit. Empty sectors still receive
-  // visible rockets; nearby enemies at impact take the splash.
   const candidates=this.bastionSector(p,heading);
   for(const [i,origin] of ports.entries()){
-   const side=i===0?-1:1,a=side*FULL_SALVO_HALF_ANGLE*(.25+.19*wave);
-   const q=salvoPoint(p,heading,a,12+wave*1.4);
-   const chosen=candidates.filter(e=>side*salvoAngle(p,heading,e.root.position)>=-.04)
+   const side=i===0?-1:1,lane=wave*2+i,spread=.14+.84*((wave%6)/5);
+   const a=side*FULL_SALVO_HALF_ANGLE*spread;
+   const q=salvoPoint(p,heading,a,FULL_SALVO_RANGE*(.49+.46*((wave*5%12)/11)));
+   const chosen=candidates.filter(e=>side*salvoAngle(p,heading,e.root.position)>=-.12)
     .sort((a,b)=>Math.hypot(a.root.position.x-q.x,a.root.position.z-q.z)-Math.hypot(b.root.position.x-q.x,b.root.position.z-q.z))[0];
    const point=chosen?chosen.root.position.clone().setY(.4):new T.Vector3(q.x,.4,q.z);
-   this.fx.salvo(origin,heading,[{position:()=>point,alive:()=>true,hit:power=>{
-    for(const e of this.enemies)if(e.hp>0&&!e.carried&&!e.fall&&!isAir(e.card.id)&&Math.hypot(e.root.position.x-point.x,e.root.position.z-point.z)<=FULL_SALVO_SPLASH)this.playerHit(e,power,'missile');
-   }}],false,()=>origin.clone(),false,{targets:1,perTarget:1,damage:FULL_SALVO_MISSILE_DAMAGE},()=>new T.Vector3());
+   this.fx.microSalvo(origin,heading,side,lane,{position:()=>point,alive:()=>true,hit:power=>{
+    for(const e of this.enemies)if(e.hp>0&&!e.carried&&!e.fall&&!isAir(e.card.id)&&inSalvoSector(p,heading,e.root.position)&&Math.hypot(e.root.position.x-point.x,e.root.position.z-point.z)<=FULL_SALVO_SPLASH)this.playerHit(e,power,'missile');
+   }},FULL_SALVO_MISSILE_DAMAGE);
   }
  }
  update(dt:number,x:number,z:number,ground:boolean,damage:number,range:number,friends:Soldier[]=[],twin=false,match?:Match,territory?:Territory,pierce=false,training=false){

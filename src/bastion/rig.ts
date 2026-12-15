@@ -58,7 +58,7 @@ function soleHeight(pitch:number){
  const c=Math.cos(pitch),s=Math.sin(pitch)
  return Math.max(.22*c-.443*1.083*s,.22*c+.802*1.083*s,.217*c+.872*1.083*s)
 }
-export type BastionFrame={salvo?:number;backstep?:number;fire:number;spin:number;recoil:number;target?:T.Vector3|null;speed:number;now:number;engine?:boolean}
+export type BastionFrame={brace?:number;salvo?:number;backstep?:number;fire:number;spin:number;recoil:number;target?:T.Vector3|null;speed:number;now:number;engine?:boolean}
 // Like Vanguard's shared bridge tracks, each module has a flight socket and a
 // posed mech socket. One rendered assembly travels between them, in root space.
 export function createBastion(near=true){
@@ -155,7 +155,7 @@ export function createBastion(near=true){
    foot.rotation.set(-.29,0,0)
    foot.scale.z=lerp(.673,1.083,t)
    foot.quaternion.slerp(footLock,t)
-   if(gaitStride>0){
+   if(gaitStride>0||(action?.brace??0)>0&&f>.985){
     // Solve the knee in the plane defined by the ankle and the outward
     // foot heading. A pole projected perpendicular to the hip-to-ankle line
     // turns the knee without shifting the planted ankle.
@@ -207,13 +207,14 @@ export function createBastion(near=true){
   const f=clamp(form,0,1),t=smoothstep(f,.08,.86)
   gaitPhase=phase;gaitStride=f>=.985?clamp(stride,0,1)*smoothstep(f,.985,1):0
   pelvis.position.set(0,lerp(3.281,3.085,t)+.287*Math.sin(Math.PI*t),lerp(-.35,0,t))
-  if(gaitStride>0){
+  const brace=f>.985?clamp(frame?.brace??0,0,1):0
+  if(gaitStride>0||brace>0){
    const w=smoothstep(gaitStride,0,.28)
    pelvis.position.x=-.085*w*Math.sin(phase)
-   pelvis.position.y=lerp(3.085,2.94-.035*Math.cos(2*phase),w)
+   pelvis.position.y=lerp(3.085,2.94-.035*Math.cos(2*phase),w)-.16*brace
    for(const target of walkTargets){
     const step=bastionMotionFoot(phase,gaitStride,target.side,frame?.backstep??0)
-    target.x=lerp(target.idleX,target.side*.94,w)
+    target.x=lerp(target.idleX,target.side*.94,w)+target.side*.09*brace
     target.z=lerp(target.idleZ,step.z,w)
     target.pitch=step.pitch*w;target.yaw=target.side*lerp(.231,.209,w)
     target.y=soleHeight(target.pitch)+step.lift*w
@@ -231,7 +232,7 @@ export function createBastion(near=true){
   const free=lerp(1,.25,fire),twist=-.085*weight*Math.cos(phase-.12)*free*lerp(1,-.55,back)
   const roll=.052*weight*Math.sin(phase-.12)*lerp(1,.55,fire)
   const nod=.027*weight*Math.cos(2*phase-.30)*lerp(1,.40,fire)
-  body.rotation.x=-.057*t+lerp(-.045,.018,back)*weight+nod+.024*(frame?.recoil??0)*fire
+  body.rotation.x=-.057*t+lerp(-.045,.018,back)*weight+nod+.024*(frame?.recoil??0)*fire+.085*brace
   body.rotation.z=roll
   if(frame&&f>.985&&gaitStride<.025)body.rotation.x+=.008*Math.sin(frame.now*.0018)*(1-fire)
   const tracking=aim===null?0:Math.atan2(Math.sin(aim),Math.cos(aim))*smoothstep(f,.95,1)

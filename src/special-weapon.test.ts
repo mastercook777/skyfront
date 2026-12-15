@@ -18,9 +18,15 @@ it('Full Salvo uses the same input ownership, releases without locks and emits a
   input.release('RT');expect(w.active).toBe(true)
   let pairs:number[]=[],waves:number[]=[]
   for(let t=0;t<FULL_SALVO_SECONDS+.01;t+=dt){const e=w.advance(dt);pairs.push(...e.pairs);waves.push(...e.waves)}
-  expect(pairs).toHaveLength(48);expect(waves).toEqual([0,1,2,3]);expect(w.active).toBe(false)
+  expect(pairs).toHaveLength(48);expect(waves).toEqual(Array.from({length:12},(_,i)=>i));expect(w.active).toBe(false)
   expect(pairs.every(a=>Math.abs(a)<=FULL_SALVO_HALF_ANGLE)).toBe(true)
   input.press('RT');input.cancel();input.release('RT');expect(w.active).toBe(false)
  }
  const p={x:3,z:4};expect(inSalvoSector(p,.7,salvoPoint(p,.7,.4,15))).toBe(true);expect(inSalvoSector(p,.7,salvoPoint(p,.7,1,15))).toBe(false)
+});
+
+it('locks Full Salvo heading on release and exposes half speed / immobilized phases',()=>{
+ const w=new FullSalvoWeapon(()=>true,()=>{});expect(w.speedScale()).toBe(1);
+ w.press();w.aim(.7);expect(w.speedScale()).toBe(.5);w.release();w.aim(-1);expect(w.heading).toBe(.7);expect(w.speedScale()).toBe(0);
+ const event=w.advance(FULL_SALVO_SECONDS);expect(event.waves).toHaveLength(12);expect(w.launched).toBe(24);expect(w.speedScale()).toBe(1);
 });
