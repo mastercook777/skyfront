@@ -53,7 +53,7 @@ import {liveFront,updateLiveHQ,liveUnitCard,liveHero,liveEconomy,livePost,liveSt
 declare const __SKYFRONT_VERSION__:string;
 import {transitionTo} from './scene-transit';
 import {SceneScope} from './scene-scope';
-type GroundTrial={pose:typeof poseMech;plant?(m:ReturnType<typeof createMech>,phase:number,dt:number):void;start:Vec;rate:number;reset():void;redraw():boolean;input(dt:number,manual:boolean,ground:boolean,ready:boolean):Vec|undefined};
+type GroundTrial={pose:typeof poseMech;groundSpeed?(base:number):number;advance?(phase:number,distance:number,stride:number):number;plant?(m:ReturnType<typeof createMech>,phase:number,dt:number):void;start:Vec;rate:number;reset():void;redraw():boolean;input(dt:number,manual:boolean,ground:boolean,ready:boolean):Vec|undefined};
 export type BattleMechVisual={trial?:GroundTrial;create:typeof createMech;pose:typeof poseMech;aircraft?:()=>T.Group;matchForms?:(plane:T.Group,mech:ReturnType<typeof createMech>)=>void;packForm?:(bridge:TransformationRig)=>void};
 export function mountBattle(scope:SceneScope,route=new URL(location.href),mechVisual:BattleMechVisual=vanguardVisual){
 const simRequested=route.searchParams.get('sim')==='1';let simCourse=parseCourse(route.searchParams.get('course')),flightGate=0,courseGoals=new CourseObjectives(simCourse);
@@ -515,7 +515,8 @@ function frame(now:number){
  if(moving&&ground&&prevForm<1&&form===1){combat.fx.landingDust(pilot.x,pilot.z);battleAudio.play('land',pilot,.7);}
  if(moving&&ground&&prevForm<1&&form===1&&hero.has('shock')){combat.blast(new T.Vector3(pilot.x,0,pilot.z),true);for(const e of [...combat.enemies,...(rival.ground&&rival.hp>0?[rival]:[])])if(Math.hypot(e.root.position.x-pilot.x,e.root.position.z-pilot.z)<7)combat.damageEnemy(e,18);}
  const eased=form*form*(3-2*form);
- const activeSpeed=T.MathUtils.lerp(config.speed*(hero.has('engine')?1.2:1),config.mechSpeed,eased);
+ const mechSpeed=trial?.groundSpeed?.(config.mechSpeed)??config.mechSpeed;
+ const activeSpeed=T.MathUtils.lerp(config.speed*(hero.has('engine')?1.2:1),mechSpeed,eased);
  let moved=0,simTime=0;
  const stepConfig={...config,speed:activeSpeed};while(acc+1e-10>=PILOT_TICK){presentation.beforeStep(pilot);const ox=pilot.x,oz=pilot.z;step(pilot,moving?{x,z}:{x:0,z:0},stepConfig,PILOT_TICK);if(ground||form>.35){const next=safeStep(ox,oz,pilot.x-ox,pilot.z-oz);if(Math.abs(next.x-pilot.x)>.001)pilot.vx=0;if(Math.abs(next.z-pilot.z)>.001)pilot.vz=0;pilot.x=next.x;pilot.z=next.z;}moved+=Math.hypot(pilot.x-ox,pilot.z-oz);simTime+=PILOT_TICK;acc=Math.max(0,acc-PILOT_TICK);}
  const speed=Math.hypot(pilot.vx,pilot.vz),input=Math.hypot(x,z);
@@ -529,14 +530,14 @@ function frame(now:number){
  mech.root.position.set(pilot.x,altitude,pilot.z);mech.root.rotation.y=pilot.heading;
  mech.root.scale.setScalar(1);
  const oldWalk=walk;
- if(ground&&form>.85){if(simTime>0)groundVisualSpeed+=(moved/simTime-groundVisualSpeed)*(1-Math.exp(-14*simTime));walk=advanceGait(walk,moved,strideRatio(groundVisualSpeed,config.mechSpeed));}else{groundVisualSpeed=0;walk=0;}
+ if(ground&&form>.85){if(simTime>0)groundVisualSpeed+=(moved/simTime-groundVisualSpeed)*(1-Math.exp(-14*simTime));const stride=strideRatio(groundVisualSpeed,mechSpeed);walk=trial?.advance?.(walk,moved,stride)??advanceGait(walk,moved,stride);}else{groundVisualSpeed=0;walk=0;}
  let target:ReturnType<Combat['update']>=null;let warning=awareness.warning;
  if(practice){
   if(simRequested&&simCourse==='flight'){const gate=flightGates[flightGate];if(gate&&!ground&&form<.05&&near(pilot,gate,2.5)&&Math.abs(altitude-5)<2.5){flightGate++;courseEvent('gate');simulator?.setGate(flightGate);battleAudio.play('capture',pilot,.45);}if(flightGate===flightGates.length&&ground&&form>=.99&&inLandingZone(pilot))courseEvent('land');if(!ground&&form<.02&&prevForm>=.02)courseEvent('takeoff');simulator?.guideTo(pilot,courseGoals.complete?null:flightGates[flightGate]??(courseGoals.done[1]?null:flightLanding));}
   if(airliftPractice()){if(army.cargo.some(c=>c.id==='infantry')&&inDropZone(pilot)&&!ground&&form<.05)courseEvent('arrive');army.update(dt,pilot.x,pilot.z,!ground&&form<.05,combat,territory,speed,input);territory.update(dt,army.units,combat);const b=territory.posts.find(p=>p.name==='B')!;if(b.owner==='blue')courseEvent('capture');simulator?.setAirliftStage(courseGoals.next,b.progress);simulator?.guideTo(pilot,courseGoals.complete||courseGoals.next===3?null:army.cargo.length?airliftDrop:airliftPad);}
   combat.airCannon(dt,pilot.x,pilot.z,pilot.heading,altitude,!ground&&form<.05);
   target=combat.update(dt,pilot.x,pilot.z,ground&&form>.95,config.damage,config.range,[],false,undefined,undefined,false,true);
-  if(hudRefresh){const practicePortrait=el('practiceHud').querySelector<HTMLImageElement>('.practicePortrait img')!;const practiceArt=form>.5?'land':'flight';if(practicePortrait.dataset.form!==practiceArt){practicePortrait.dataset.form=practiceArt;practicePortrait.src=import.meta.env.BASE_URL+'ui/clite/'+practiceArt+'.webp';}el('practiceMode').textContent=form>.98?(gaitProfile(strideRatio(groundVisualSpeed,config.mechSpeed)).run>.65?'MECH · RUN':'MECH'):form<.02?'FLIGHT':'TRANSFORMING';el('practiceWeapon').textContent=form>.95?combat.equipment.label:combat.airGunFiring?'AIR GUN · FIRING':form<.05?'AIR GUN · AUTO':'';el('practiceSpeed').textContent=speed.toFixed(0);el('practiceFps').textContent=el('fps').textContent;updateLiveMeter(el('practiceSpeedMeter').firstElementChild as HTMLElement,speed/Math.max(1,activeSpeed));el('practiceTargetCount').textContent=String(combat.enemies.length);if(simRequested&&simCourse!=='free')renderCourseHint();else if(!combat.enemies.length)el('practiceNotice').textContent='Range clear · reset targets';else if(combat.melee.active)el('practiceNotice').textContent='CLOSE COMBAT · AUTO BLADE';}
+  if(hudRefresh){const practicePortrait=el('practiceHud').querySelector<HTMLImageElement>('.practicePortrait img')!;const practiceArt=form>.5?'land':'flight';if(practicePortrait.dataset.form!==practiceArt){practicePortrait.dataset.form=practiceArt;practicePortrait.src=import.meta.env.BASE_URL+'ui/clite/'+practiceArt+'.webp';}el('practiceMode').textContent=form>.98?(gaitProfile(strideRatio(groundVisualSpeed,mechSpeed)).run>.65?'MECH · RUN':'MECH'):form<.02?'FLIGHT':'TRANSFORMING';el('practiceWeapon').textContent=form>.95?combat.equipment.label:combat.airGunFiring?'AIR GUN · FIRING':form<.05?'AIR GUN · AUTO':'';el('practiceSpeed').textContent=speed.toFixed(0);el('practiceFps').textContent=el('fps').textContent;updateLiveMeter(el('practiceSpeedMeter').firstElementChild as HTMLElement,speed/Math.max(1,activeSpeed));el('practiceTargetCount').textContent=String(combat.enemies.length);if(simRequested&&simCourse!=='free')renderCourseHint();else if(!combat.enemies.length)el('practiceNotice').textContent='Range clear · reset targets';else if(combat.melee.active)el('practiceNotice').textContent='CLOSE COMBAT · AUTO BLADE';}
  }else{
  const phase=warPhase(match.elapsed);army.unitCap=combat.unitCap=phase.cap;army.dispatchInterval=phase.dispatch;army.productionBays=phase.bays;if(phase.name!==phaseName){phaseName=phase.name;warTtl=3;el('warToast').textContent=phase.name+' · ARMY CAP '+phase.cap;}if(territory.blue>=2&&match.orange<400&&!assaultShown){assaultShown=true;warTtl=3;el('warToast').textContent='ENEMY HQ EXPOSED · PRESS THE ATTACK';}upgradeTtl=Math.max(0,upgradeTtl-dt);warTtl=Math.max(0,warTtl-dt);el('upgradeToast').hidden=upgradeTtl===0;el('warToast').hidden=warTtl===0;
  army.income=incomeFor(territory.blue);
@@ -559,8 +560,8 @@ function frame(now:number){
  const aimPoint=combat.heroAim??(target?target.root.position.clone().add(new T.Vector3(0,1,0)):null);
  if(trial)reviewAim=aimPoint;
  const aim=combat.melee.active?combat.melee.angle-pilot.heading:aimPoint?Math.atan2(aimPoint.x-pilot.x,aimPoint.z-pilot.z)-pilot.heading:null;
- (trial?.pose??mechVisual?.pose??poseMech)(mech,walk,groundVisualSpeed,eased,aim,combat.melee.progress,config.mechSpeed,combat.cd,hero.has('twin'),dt,combat.equipment,combat.heroShots[0]?.weapon??null);
- if(moving&&ground&&prevForm>.98&&form>.98){const stride=strideRatio(groundVisualSpeed,config.mechSpeed);for(const foot of footContacts(oldWalk,walk,moved,stride))combat.fx.footfall(mech.feet[foot].getWorldPosition(new T.Vector3()),pilot.heading,stride);}
+ (trial?.pose??mechVisual?.pose??poseMech)(mech,walk,groundVisualSpeed,eased,aim,combat.melee.progress,mechSpeed,combat.cd,hero.has('twin'),dt,combat.equipment,combat.heroShots[0]?.weapon??null);
+ if(moving&&ground&&prevForm>.98&&form>.98){const stride=strideRatio(groundVisualSpeed,mechSpeed);for(const foot of footContacts(oldWalk,walk,moved,stride))combat.fx.footfall(mech.feet[foot].getWorldPosition(new T.Vector3()),pilot.heading,stride);}
  if(!simulator?.root.visible&&moving&&!ground&&form<.1&&altitude<5.8&&speed>3)vegetation.disturb(pilot.x-Math.sin(pilot.heading)*2,pilot.z-Math.cos(pilot.heading)*2,3.2,.23* Math.min(1,speed/12));
  if(!simulator?.root.visible)vegetation.update(dt);
  if(aimPoint&&mech.gun.visible)aimRifle(mech,aimPoint);

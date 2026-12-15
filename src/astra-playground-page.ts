@@ -4,7 +4,7 @@ import {SceneScope} from './scene-scope';
 import {createMech,poseMech} from './mech';
 import {createAircraft} from './vehicle';
 import {refine} from './astra/refine';
-import {MotionTrial,installTrial} from './astra/motion-trial';
+import {MotionTrial,installTrial,runPaces,type RunPace} from './astra/motion-trial';
 import {vanguardVisual} from './vanguard-production';
 import {poseStudy} from './astra/balance';
 import {refitFlightR4} from './astra/flight';
@@ -25,6 +25,7 @@ const flightR7=!legacy&&route.searchParams.get('airframe')==='r7';
 const flight07=!legacy&&route.searchParams.get('airframe')==='07';
 const motionMode=route.searchParams.get('motion');
 const trial=flight07&&(motionMode==='m12'||motionMode==='m3'||motionMode==='d4')?new MotionTrial(motionMode!=='m12',motionMode==='d4'):undefined;
+const pace=route.searchParams.get('pace');if(trial?.fourWay&&pace&&Object.hasOwn(runPaces,pace))trial.setPace(pace as RunPace);
 
 const studyParam=route.searchParams.get('study');const study:R6Study=studyParam==='hull'||studyParam==='engine'||studyParam==='magazine'?studyParam:'combined';
 const gray=!legacy&&route.searchParams.get('gray')==='1';

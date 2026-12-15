@@ -1,3 +1,6 @@
+## v0.5.229 — D4 speed and cadence experiment
+- Keep the D4 master and hinge-stable contact lock. Lab-only pace presets: base 8 / ~0.71s, E1 8 / 1.42s, E2 16 / 0.71s, E3 12 / 0.80s at default configuration. Adjust accepted-distance phase clock at running speeds and actual ground speed only while D4 trial selected. Direct buttons and URL pace parameter; A/B/C, saved settings and formal matches unchanged. Add raw support-slip, pace isolation and contact regressions.
+
 ## v0.5.228 — D4 contact hinge continuity
 - Fix likely single-frame outward knee flip by transporting the authored hinge plane using shortest-arc hip-to-ankle swing and positive single-axis knee flexion rather than projecting the knee onto the corrected target. Smooth vertical release as well as horizontal. Add 480-frame continuity and hinge-axis regression; preserve D4 keys, support lock and formal combat.
 

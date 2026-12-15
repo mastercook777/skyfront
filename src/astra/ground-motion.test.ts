@@ -5,7 +5,7 @@ import {advanceGait} from '../gait'
 import {poseStudy} from './balance'
 import {refine} from './refine'
 import {GroundMotion,stepArc} from './ground-motion'
-import {MotionTrial} from './motion-trial'
+import {MotionTrial,advanceRunPace,runPaces,type RunPace} from './motion-trial'
 import {defaultRunKeys,sampleRun,poseRunKey} from './run-keys'
 
 const make=()=>refine(createMech(),false)
@@ -286,4 +286,60 @@ it('D4 support correction keeps a mechanical hinge and continuous leg orientatio
   }
  }
  expect(largest).toBeLessThan(.60)
+})
+
+it('D4 pace comparison changes only full-run visual distance and opt-in Lab movement speed',()=>{
+ const trial=new MotionTrial(true,true)
+ const tau=Math.PI*2,base=8
+ for(const pace of Object.keys(runPaces) as RunPace[]){
+  trial.setPace(pace)
+  const cfg=runPaces[pace]
+  expect(trial.groundSpeed(base)).toBe(base*cfg.speed)
+  expect(trial.advance(0,cfg.distance*.25,1)).toBeCloseTo(tau*.25,7)
+  expect(trial.advance(.2,.2,.25)).toBeCloseTo(advanceGait(.2,.2,.25),9)
+ }
+ trial.cycle();expect(trial.mode).toBe('original')
+ expect(trial.groundSpeed(base)).toBe(base)
+ expect(trial.advance(0,1,1)).toBeCloseTo(advanceGait(0,1,1),9)
+ const legacy=new MotionTrial(true)
+ legacy.setPace('e2')
+ expect(legacy.groundSpeed(base)).toBe(base)
+})
+it('D4 longer cycle distances reduce raw planted-tread mismatch before IK',()=>{
+ const m=make(),keys=defaultRunKeys('d4'),tread=new T.Vector3(0,-.22,.20)
+ function slip(pace:RunPace){
+  let sum=0
+  for(let foot=0;foot<2;foot++){
+   const points:T.Vector3[]=[]
+   for(let i=0;i<=50;i++){
+    const u=i/200,phase=u+foot*.5
+    poseRunKey(m,sampleRun(keys,phase),phase)
+    m.root.position.z=runPaces[pace].distance*u
+    m.root.updateMatrixWorld(true)
+    points.push(m.feet[foot].localToWorld(tread.clone()))
+   }
+   for(const v of points)sum+=(v.x-points[0].x)**2+(v.z-points[0].z)**2
+  }
+  return Math.sqrt(sum/102)
+ }
+ const baseline=slip('base')
+ expect(slip('e1')).toBeLessThan(baseline*.85)
+ expect(slip('e2')).toBeCloseTo(slip('e1'),8)
+ expect(slip('e3')).toBeLessThan(baseline*.85)
+})
+it.each(['e1','e2','e3'] as RunPace[])('D4 %s retains hinge and clearance under matching speed and phase',pace=>{
+ const m=make(),motion=new GroundMotion(),box=new T.Box3(),max=8*runPaces[pace].speed
+ motion.variant='d4'
+ for(let i=0;i<90;i++)motion.pose(m,0,max,1,null,-1,max)
+ let phase=0
+ const d=max/120
+ for(let i=0;i<240;i++){
+  m.root.position.z=i*d
+  motion.pose(m,phase,max,1,null,-1,max)
+  motion.plant(m,phase,1/120)
+  for(const k of m.knees){expect(Math.abs(k.rotation.y)+Math.abs(k.rotation.z)).toBeLessThan(1e-6);expect(k.rotation.x).toBeGreaterThanOrEqual(0)}
+  expect(Math.min(...m.feet.map(f=>box.setFromObject(f,true).min.y))).toBeGreaterThan(-.008)
+  expect(at(m.gun).distanceTo(at(m.rifleHand))).toBeLessThan(1e-5)
+  phase=advanceRunPace(phase,d,1,pace)
+ }
 })

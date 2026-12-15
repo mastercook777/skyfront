@@ -1,6 +1,23 @@
 // Review controls belong only to explicit Astra 07 motion trial routes.
 // Demo uses the normal input path, including acceleration, blockers and footfall FX.
 import {GroundMotion} from './ground-motion'
+import {advanceGait,gaitProfile} from '../gait'
+
+// Isolated speed/cadence experiment. The D4 FK master is never edited.
+// Distances are per complete left-right cycle at full stride; speed ratios
+// apply only to the D4 Lab and leave the saved/production config untouched.
+const baseCycle=2*1.25/.44
+export const runPaces={
+ base:{label:'D4 基准',speed:1,distance:baseCycle},
+ e1:{label:'E1 慢步频',speed:1,distance:11.36},
+ e2:{label:'E2 高移速',speed:2,distance:11.36},
+ e3:{label:'E3 折中',speed:1.5,distance:9.6}
+} as const
+export type RunPace=keyof typeof runPaces
+export function advanceRunPace(phase:number,distance:number,stride:number,pace:RunPace){
+ const g=gaitProfile(stride),ratio=1+(baseCycle/runPaces[pace].distance-1)*g.run
+ return advanceGait(phase,distance*ratio,stride)
+}
 
 const loop=[
  [1.2,0,.32],[.92,0,1],[.53,0,0],[.84,0,-1],
@@ -8,6 +25,14 @@ const loop=[
 ]
 export class MotionTrial{
  readonly motion=new GroundMotion()
+ pace:RunPace='base'
+ setPace(pace:RunPace){
+  if(!this.fourWay||!Object.hasOwn(runPaces,pace))return
+  if(this.mode!=='d4'){this.motion.enabled=true;this.motion.variant='d4'}
+  this.pace=pace;this.motion.resetContact();this.refresh()
+ }
+ groundSpeed(base:number){return this.mode==='d4'?base*runPaces[this.pace].speed:base}
+ advance(phase:number,distance:number,stride:number){return this.mode==='d4'?advanceRunPace(phase,distance,stride,this.pace):advanceGait(phase,distance,stride)}
  private sample?:Parameters<GroundMotion['pose']>
  private shown:string
  constructor(readonly threeWay=false,readonly fourWay=false){
@@ -100,6 +125,16 @@ export function installTrial(section:HTMLElement,game:HTMLElement,trial:MotionTr
   return button
  }
  const toggle=add('motionSwitch',()=>trial.cycle())
+ const paceButtons:Partial<Record<RunPace,HTMLButtonElement>>={}
+ if(trial.fourWay){
+  const paceRow=document.createElement('div');paceRow.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:8px'
+  const heading=document.createElement('small');heading.textContent='D4 · 移速 / 步频对照（默认移速基准 8）';heading.style.display='block';heading.style.marginTop='10px';controls.append(heading,paceRow)
+  for(const pace of Object.keys(runPaces) as RunPace[]){
+   const b=document.createElement('button');b.type='button';b.id='motionPace-'+pace
+   const v=runPaces[pace];b.textContent=v.label+' · '+(8*v.speed).toFixed(0)+' / '+(v.distance/(8*v.speed)).toFixed(2)+'s'
+   b.onclick=()=>{trial.setPace(pace);el('close').click()};paceButtons[pace]=b;paceRow.append(b)
+  }
+ }
  const camera=add('motionCamera',()=>{
   const angle=el('inspectAngle') as HTMLSelectElement
   angle.value='three';angle.dispatchEvent(new Event('change'))
@@ -118,7 +153,9 @@ export function installTrial(section:HTMLElement,game:HTMLElement,trial:MotionTr
  const kicker=document.querySelector<HTMLElement>('.practiceKicker')!
  trial.refresh=()=>{
   game.dataset.motion=trial.mode
-  kicker.textContent=(trial.playing?'DEMO':'VANGUARD')+' / '+(trial.mode==='d4'?'D4':trial.mode==='m3'?'M3':motion.enabled?'M1+2':'BASE')+(trial.rate===0?' Ⅱ':trial.rate<1?' ×.35':'')
+  game.dataset.motionPace=trial.mode==='d4'?trial.pace:'base'
+  for(const [id,b] of Object.entries(paceButtons))b.setAttribute('aria-pressed',String(trial.mode==='d4'&&trial.pace===id))
+  kicker.textContent=(trial.playing?'DEMO':'VANGUARD')+' / '+(trial.mode==='d4'?(trial.pace==='base'?'D4':trial.pace.toUpperCase()):trial.mode==='m3'?'M3':motion.enabled?'M1+2':'BASE')+(trial.rate===0?' Ⅱ':trial.rate<1?' ×.35':'')
   toggle.textContent=trial.fourWay&&trial.mode==='d4'?'D4 · 自然 → A 原版':trial.fourWay&&trial.mode==='m3'?'C · M3 → D4 自然':trial.threeWay?(trial.mode==='m3'?'C · M3 → A 原版':trial.mode==='m12'?'B · M1 + M2 → C M3':'A · 原版 → B M1 + M2'):motion.enabled?'B · M1 + M2 → A 原版':'A · 原版 → B 新版'
   toggle.setAttribute('aria-pressed',String(motion.enabled))
   demo.textContent=trial.playing?'停止演示':'复位并自动演示'
