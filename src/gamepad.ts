@@ -28,7 +28,7 @@ export class PadInput{
    released:(n:number)=>ready&&!buttons[n]&&!!old[n]};
  }
 }
-export function connectedPad(){try{const pads=Array.from(navigator.getGamepads?.()??[]).filter(usablePad);return pads.find(p=>p.mapping==='standard')??pads[0];}catch{return undefined;}}
+export function connectedPad(){try{const pads=Array.from(navigator.getGamepads?.()??[]).filter((p):p is Gamepad=>usablePad(p));return pads.find(p=>p.mapping==='standard')??pads[0];}catch{return undefined;}}
 export function padStatus(pad:Pad|null|undefined,ready:boolean,enabled:boolean){
  if(!navigator.getGamepads)return 'Gamepad API unavailable · try Chrome in a normal browser tab';
  if(!pad)return 'No controller exposed · tap game, then press and release a controller button';
