@@ -1,0 +1,15 @@
+#r43-actions{display:none}
+#game.practice #r43-actions{
+ position:absolute;bottom:calc(var(--bottom,0px) + 39px);left:50%;transform:translateX(-50%);
+ z-index:8;display:flex;align-items:center;gap:2px;padding:3px;border:1px solid #80b7d459;
+ background:#081829e6;border-radius:6px;white-space:nowrap
+}
+#r43-actions button{
+ font:700 12px/1 system-ui,sans-serif;min-width:42px;min-height:34px;padding:0 10px;
+ background:#20364c;color:#e9f7ff;touch-action:manipulation;border:0;border-radius:3px
+}
+#r43-actions button:active,#r43-actions button[aria-pressed=true]{color:#06192d;background:#80edff}
+@container game-surface (max-height:500px) or (max-width:760px){
+ #game.practice #r43-actions{bottom:calc(var(--bottom,0px) + 6px)}
+ #r43-actions button{min-width:35px;min-height:30px;padding:0 6px;font-size:11px}
+}

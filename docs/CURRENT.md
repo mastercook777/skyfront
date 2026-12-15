@@ -1,10 +1,10 @@
-# Current handoff — v0.5.287
+# Current handoff — v0.5.288
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
-## VF-01 R4.3 · review only
+## VF-01 R4.3 · driving review
 
-[Model lab](https://mastercook777.github.io/skyfront/vanguard.html) · [Head](https://mastercook777.github.io/skyfront/vanguard.html?view=head) · [Isolated profile](https://mastercook777.github.io/skyfront/vanguard.html?view=profile). The producer liked the v0.5.286 improvement. Review the updated [lower legs](https://mastercook777.github.io/skyfront/vanguard.html?view=calf), waist, pilot insignia and [saber pose](https://mastercook777.github.io/skyfront/vanguard.html?view=kit&kit=saber) in v0.5.287. Keep Astra 07 in matches. See [Vanguard](modules/vanguard-spec.md).
+[Drive](https://mastercook777.github.io/skyfront/game-astra.html?model=r43) · [Shoot](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&action=fire&camera=close) · [Draw and slash](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&action=slash&camera=close&slow=1) · [Model](https://mastercook777.github.io/skyfront/vanguard.html). The producer requested field review of the v0.5.287 body with existing stance and running. Check the shoulder response, hand-off, blade arc and recovery while moving. Build, focused tests and Chrome simulated touch passed locally. Physical handset and producer review pending. Keep Astra 07 in production. See [Vanguard](modules/vanguard-spec.md).
 
 ## Battlefield and army · accepted for production
 

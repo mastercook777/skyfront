@@ -295,7 +295,7 @@ function moveMount(root:T.Group,obj:T.Group,stored:T.Group,held:T.Group,t:number
  stored.getWorldQuaternion(rotA);held.getWorldQuaternion(rotB);root.getWorldQuaternion(rootInv).invert();
  obj.position.copy(mountA.lerp(mountB,t));obj.quaternion.copy(rootInv.multiply(rotA.slerp(rotB,t)));
 }
-function updateBladeTrail(m:ReturnType<typeof createMech>,progress:number,dt:number){
+export function updateBladeTrail(m:ReturnType<typeof createMech>,progress:number,dt:number){
  const t=m.bladeTrail;
  if(!m.beam.visible){t.samples.length=0;t.ribbon.visible=false;return;}
  for(const s of t.samples)s.age+=dt;
@@ -306,8 +306,8 @@ function updateBladeTrail(m:ReturnType<typeof createMech>,progress:number,dt:num
  t.ribbon.geometry.setDrawRange(0,offset/3);t.ribbon.geometry.attributes.position.needsUpdate=true;t.ribbon.geometry.attributes.color.needsUpdate=true;t.ribbon.visible=offset>0;
  t.ribbon.material.opacity=.82;
 }
-export function syncWeapons(m:ReturnType<typeof createMech>){
- const w=weaponMountWeights(m.equipment);m.root.updateWorldMatrix(true,true);
+export function syncWeapons(m:ReturnType<typeof createMech>,w=weaponMountWeights(m.equipment)){
+ m.root.updateWorldMatrix(true,true);
  moveMount(m.root,m.gun,m.rifleRack,m.rifleHand,w.rifleHand);
  moveMount(m.root,m.blade,m.saberRack,m.saberHand,w.saberHand);
  m.gun.translateY(m.recoil*w.rifleHand);m.beam.visible=w.lit;

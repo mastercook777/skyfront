@@ -1,3 +1,6 @@
+## v0.5.288 — VF-01 R4.3 driving and combat lab
+- [Drive R4.3](https://mastercook777.github.io/skyfront/game-astra.html?model=r43) or review the [draw and sweep at 0.3×](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&action=slash&camera=close&slow=1). Tap 射击 or 拔刀横斩 to repeat with a fresh target. Retains the production movement, flight and combat clocks. Normal matches still use Astra 07.
+
 ## v0.5.287 — VF-01 R4.3 armor and studio poses
 - [Inspect the pilot insignia and waist](https://mastercook777.github.io/skyfront/vanguard.html?view=chest) and [swept calf and articulated ankle covers](https://mastercook777.github.io/skyfront/vanguard.html?view=calf). The independent lab now offers [rifle](https://mastercook777.github.io/skyfront/vanguard.html?view=kit&kit=rifle) and [saber](https://mastercook777.github.io/skyfront/vanguard.html?view=kit&kit=saber) poses alongside the empty-handed study.
 

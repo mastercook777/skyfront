@@ -10,16 +10,19 @@ import {arms,closedHand} from './arms'
 import {legs} from './legs'
 import {wing} from './wing'
 
+export function createR43(){
+ const mech=createVanguardMech(true)
+ helmet(mech);fuselage(mech);dressKit(mech)
+ for(const i of [0,1]){arms(mech,i);legs(mech,i);wing(mech,i)}
+ mech.root.userData.vanguardModel='vf01-r43'
+ return mech
+}
+
 // A fresh private instance, with the production aircraft, joint hierarchy,
 // pose solver, and transformation graph. Finish the shell before the bridge
 // snapshots its rigid pieces. No global geometry or material is mutated.
 export function createStudy(original=false){
- const root=new T.Group(), plane=createVanguardAircraft(false,true), mech=createVanguardMech(true)
- if(!original){
-  helmet(mech);fuselage(mech);dressKit(mech)
-  for(const i of [0,1]){arms(mech,i);legs(mech,i);wing(mech,i)}
-  mech.root.userData.vanguardModel='vf01-r43'
- }
+ const root=new T.Group(), plane=createVanguardAircraft(false,true), mech=original?createVanguardMech(true):createR43()
  const fists=original?[]:mech.hands.map((hand,i)=>closedHand(hand,i?1:-1))
  root.add(plane,mech.root)
  const bridge=createVanguardBridge(plane,mech,root)
