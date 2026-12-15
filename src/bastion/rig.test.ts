@@ -33,6 +33,19 @@ describe('VF-02 lab rig',()=>{
   const z=b.feet[0].getWorldPosition(new T.Vector3()).z
   expect(Math.abs(z-a.z)).toBeLessThan(.01)
  });
+ it('counter-swings the heavy upper body without disturbing the approved support or idle',()=>{
+  const b=createBastion(false),frame={fire:0,spin:0,recoil:0,speed:8,now:1000};
+  b.update(1,0,0,null,frame);const idle=b.body.rotation.toArray(),idleArms=b.arms.map(a=>a.rotation.x)
+  b.update(1,0,1,null,frame);const first=b.body.rotation.y,arms=b.arms.map(a=>a.rotation.x)
+  b.update(1,Math.PI,1,null,frame);
+  expect(Math.abs(b.body.rotation.y-first)).toBeGreaterThan(.14)
+  expect((b.arms[0].rotation.x-arms[0])*(b.arms[1].rotation.x-arms[1])).toBeLessThan(0)
+  b.update(1,Math.PI/2,1,null,frame);expect(Math.abs(b.body.rotation.z)).toBeGreaterThan(.04)
+  const feet=b.feet.map(f=>f.getWorldPosition(new T.Vector3()))
+  b.update(1,Math.PI/2,1,0,{...frame,fire:1});expect(Math.abs(b.body.rotation.z)).toBeGreaterThan(.02);expect(Math.abs(b.body.rotation.z)).toBeLessThan(.035)
+  b.feet.forEach((f,i)=>expect(f.getWorldPosition(new T.Vector3()).distanceTo(feet[i])).toBeLessThan(1e-6))
+  b.update(1,0,0,null,frame);expect(b.body.rotation.toArray()).toEqual(idle);expect(b.arms.map(a=>a.rotation.x)).toEqual(idleArms)
+ });
  it('moves alternating feet and preserves the approved stationary pose; both live muzzles follow the held guns',()=>{
   const b=createBastion(false);b.root.updateMatrixWorld(true);const initial=b.feet.map(x=>x.getWorldPosition(new T.Vector3()));
   b.update(1,0,1,.7);b.root.updateMatrixWorld(true);const first=b.feet.map(x=>x.getWorldPosition(new T.Vector3()));

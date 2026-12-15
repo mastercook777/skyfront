@@ -151,11 +151,16 @@ export function createBastion(near=true){
    }
    // Retain the original folded arm path, then settle into a low heavy-weapon carry.
    const pose=smoothstep(f,.78,1),fire=clamp(action?.fire??0,0,1)
-   const sway=.032*gaitStride*Math.cos(gaitPhase+(s<0?0:Math.PI))*(1-fire)
+   // Heavy carry: opposed shoulder swing, with the forearms lagging the
+   // torso by a small fraction of the step. Reduce, not freeze, on fire.
+   const walkWeight=smoothstep(gaitStride,0,.55)
+   const swing=-s*Math.cos(gaitPhase-.20)*walkWeight
+   const sway=.112*swing*lerp(1,.24,fire)
+   const elbowLag=-.045*swing*lerp(1,.22,fire)
    const recoil=(action?.recoil??0)*fire
    arm.rotation.set(lerp(-.054*open,lerp(-.075,-.69,fire)+sway+.025*recoil,pose),
     s*lerp(.035*open,.045,pose),s*lerp(lerp(half,.353,open),lerp(.29,.23,fire),pose))
-   elbow.rotation.set(lerp(-.654*open,lerp(-.28,-.34,fire),pose),0,-s*lerp(.246*open,.14,pose))
+   elbow.rotation.set(lerp(-.654*open,lerp(-.28,-.34,fire)+elbowLag,pose),0,-s*lerp(.246*open,.14,pose))
    hand.rotation.set(lerp(.104*open,.07,pose),0,-s*lerp(lerp(half,.093,open),.09,pose))
    belt.scale.y=lerp(.268,1,smoothstep(f,.232,.792))
    gun.rotation.set(lerp(1.221*open,lerp(.82,.96,fire),pose),s*lerp(.061*open,lerp(.13,.025,fire),pose),0)
@@ -188,11 +193,19 @@ export function createBastion(near=true){
   }
   pelvis.rotation.x=half*(1-t)
   pelvis.scale.set(1,lerp(.838,1,t),lerp(.493,1,t))
-  body.rotation.x=-.057*t-.015*gaitStride+.012*(frame?.recoil??0)*(frame?.fire??0)
-  body.rotation.z=.012*gaitStride*Math.sin(phase)
-  if(frame&&f>.985&&gaitStride<.025)body.rotation.x+=.008*Math.sin(frame.now*.0018)*(1-frame.fire)
-  body.rotation.y=aim===null?0:clamp(Math.atan2(Math.sin(aim),Math.cos(aim)),-1.15,1.15)*smoothstep(f,.95,1)
-  head.rotation.x=.103*t
+  // Let the heavy chest follow the stride, then counter-turn the head.
+  // Walk weight vanishes at rest and through conversion. Tracking remains
+  // primary while the two guns are raised; locomotion still reads.
+  const weight=smoothstep(gaitStride,0,.55),fire=clamp(frame?.fire??0,0,1)
+  const free=lerp(1,.25,fire),twist=-.085*weight*Math.cos(phase-.12)*free
+  const roll=.052*weight*Math.sin(phase-.12)*lerp(1,.55,fire)
+  const nod=.027*weight*Math.cos(2*phase-.30)*lerp(1,.40,fire)
+  body.rotation.x=-.057*t-.045*weight+nod+.012*(frame?.recoil??0)*fire
+  body.rotation.z=roll
+  if(frame&&f>.985&&gaitStride<.025)body.rotation.x+=.008*Math.sin(frame.now*.0018)*(1-fire)
+  const tracking=aim===null?0:Math.atan2(Math.sin(aim),Math.cos(aim))*smoothstep(f,.95,1)
+  body.rotation.y=clamp(tracking+twist,-1.15,1.15)
+  head.rotation.set(.103*t-nod*.75,-twist*.72,-roll*.65)
   head.scale.setScalar(.01+1.065*smoothstep(f,.55,.878))
   head.visible=f>.55
   deckGroup.scale.setScalar(1-.999*smoothstep(f,.231,.683))
