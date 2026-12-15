@@ -29,6 +29,24 @@ const snapshots=[
     "version": "0.5.24",
     "sha": "ed5d62ad0285df2521ed5e79a3ea28df865d8ebd",
     "entry": "sortie.html"
+  },
+  {
+    "id": "vanguard-016",
+    "version": "0.1.6",
+    "sha": "df0417e94655676f82d373b27a5faae0b9a00599",
+    "entry": "index.html"
+  },
+  {
+    "id": "vanguard-017",
+    "version": "0.1.7",
+    "sha": "a72a84bedf2f911158acc04ab2d8d8b2ec203c36",
+    "entry": "index.html"
+  },
+  {
+    "id": "vanguard-0199",
+    "version": "0.1.99",
+    "sha": "de02a9c6de1f4f887b1bb0ea8f7ea49c41b9909f",
+    "entry": "index.html"
   }
 ];
 const run=(cmd,args,cwd=root)=>execFileSync(cmd,args,{cwd,stdio:'inherit'});

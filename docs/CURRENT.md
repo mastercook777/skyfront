@@ -1,4 +1,4 @@
-# Current handoff — v0.5.265
+# Current handoff — v0.5.266
 Updated 2026-12-15. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Independent OP V2 lab
@@ -8,7 +8,7 @@ Workspace → 演出与角色 → OP V2 实验室, or /op-v2.html. Updated cast 
 Producer requests OP lab first, no new portrait animation. Opt-in /sortie.html?cast=new and /battle-sortie.html?cast=new; production unchanged. New alpha masters in art/op/portraits, derived WebP in public/op/cast-v2; static aspect-preserving Title layers and new helmet/operator cut-in. Producer visual review pending.
 
 ## Development archive
-Producer requests a retrospective for team sharing. `history.html` links four immutable Git snapshots built under `history/` by Pages CI, plus current model, OP and tool comparisons. Archived storage namespaced, type-only legacy TS narrowing correction, original scene/assets retained; old OPs retain original local audio import. Online/visual verification pending.
+Producer requests a retrospective for team sharing. `history.html` links seven immutable Git snapshots built under `history/` by Pages CI, including v0.1.6 (rejected squat silhouette), v0.1.7 correction and v0.1.99 pre-Astra Vanguard, plus current model, OP and tool comparisons. Archived storage namespaced, type-only legacy TS narrowing correction, original scene/assets retained; old OPs retain original local audio import. Online/visual verification pending.
 
 ## Developer workspace
 Producer requests one utility UI for all labs, without deleting saved content. New `workspace.html` groups 23 entry points including both opt-in cast=new previews, offers search/favorites/recent and opens independent tabs by default. Original URLs, experiment data, storage keys and production scenes retained. Prebuild route/syntax checks; online and producer visual acceptance pending.

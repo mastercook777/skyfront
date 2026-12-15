@@ -27,6 +27,8 @@ jobs:
         with:
           path: .history-cache
           key: skyfront-history-v1-${{ hashFiles('scripts/build-history.mjs') }}
+          restore-keys: |
+            skyfront-history-v1-
       - name: Build pinned development archives
         run: node scripts/build-history.mjs
       - uses: actions/upload-pages-artifact@v3
@@ -122,7 +124,7 @@ jobs:
                 for asset in workspace.css workspace.js; do curl -fsSL --max-time 12 "${base}$asset?_=$nonce" -o /dev/null; done
                 archive="$(curl -fsSL --max-time 12 "${base}history.html?_=$nonce" || true)"
                 if ! printf '%s' "$archive" | grep -q 'sortie-057/sortie.html'; then sleep 3; continue; fi
-                for entry in match-010:index.html opening-052:op.html sortie-057:sortie.html animatic-0524:sortie.html; do
+                for entry in match-010:index.html opening-052:op.html sortie-057:sortie.html animatic-0524:sortie.html vanguard-016:index.html vanguard-017:index.html vanguard-0199:index.html; do
                   id="${entry%:*}"; route="${entry#*:}"; dir="${base}history/$id/"
                   curl -fsSL --max-time 15 "${dir}archive.json" | jq -e --arg id "$id" '.id == $id'
                   frame="$(curl -fsSL --max-time 15 "${dir}$route")"

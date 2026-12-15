@@ -1,3 +1,6 @@
+## v0.5.266 — Pre-Astra Vanguard retrospective
+- Recover v0.1.6, v0.1.7 and v0.1.99 as playable frozen archives. Document the producer's rejected squat silhouette and successive revisions; preserve live comparisons and all previous archive entries.
+
 ## v0.5.265 — Development archive
 - Add history.html and a workspace entry for a guided development retrospective. Build four pinned historical snapshots (first complete match, Opening Lab 01, original SVG sortie, P2.12 animatic) alongside the current site; namespace archived browser storage; type-only compatibility correction in historical builds. Current model comparisons and labs are clearly marked live, not historical builds.
 
