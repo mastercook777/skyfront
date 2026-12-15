@@ -52,13 +52,21 @@ export function bastionMotionFoot(phase:number,stride:number,side:number,backste
  const b=bastionBackstepFoot(phase,stride,side),w=clamp(backstep,0,1)
  return {z:lerp(a.z,b.z,w),pitch:lerp(a.pitch,b.pitch,w),lift:lerp(a.lift,b.lift,w),contact:a.contact}
 }
+// Aim-walk: the body keeps facing the fire sector, but planted foot
+// displacement follows the actual travel vector in chassis coordinates.
+// Preserve the approved forward/reverse sequence and flatten pitch for strafing.
+export function bastionAimFoot(phase:number,stride:number,side:number,direction:{x:number;z:number}){
+ const mag=Math.hypot(direction.x,direction.z),x=mag>1e-6?direction.x/mag:0,z=mag>1e-6?direction.z/mag:1;
+ const forward=bastionWalkFoot(phase,stride,side),longitudinal=z<0?bastionBackstepFoot(phase,stride,side):forward;
+ return {x:forward.z*x,z:longitudinal.z*Math.abs(z),pitch:longitudinal.pitch*Math.abs(z),lift:lerp(forward.lift*.72,longitudinal.lift,Math.abs(z)),contact:forward.contact,lateral:Math.abs(x)}
+}
 // Actual VF-02 sole profile, including the extended toe (armor.ts).
 // Raise the ankle as the tread rolls so its lowest point stays on the plane.
 function soleHeight(pitch:number){
  const c=Math.cos(pitch),s=Math.sin(pitch)
  return Math.max(.22*c-.443*1.083*s,.22*c+.802*1.083*s,.217*c+.872*1.083*s)
 }
-export type BastionFrame={heat?:number;brace?:number;salvo?:number;backstep?:number;fire:number;spin:number;recoil:number;target?:T.Vector3|null;speed:number;now:number;engine?:boolean}
+export type BastionFrame={aimMove?:{x:number;z:number};heat?:number;brace?:number;salvo?:number;backstep?:number;fire:number;spin:number;recoil:number;target?:T.Vector3|null;speed:number;now:number;engine?:boolean}
 // Like Vanguard's shared bridge tracks, each module has a flight socket and a
 // posed mech socket. One rendered assembly travels between them, in root space.
 export function createBastion(near=true){
@@ -214,8 +222,9 @@ export function createBastion(near=true){
    pelvis.position.x=-.085*w*Math.sin(phase)
    pelvis.position.y=lerp(3.085,2.94-.035*Math.cos(2*phase),w)-.16*brace
    for(const target of walkTargets){
-    const step=bastionMotionFoot(phase,gaitStride,target.side,frame?.backstep??0)
-    target.x=lerp(target.idleX,target.side*.94,w)+target.side*.09*brace
+    const aimStep=frame?.aimMove?bastionAimFoot(phase,gaitStride,target.side,frame.aimMove):null
+    const step=aimStep??bastionMotionFoot(phase,gaitStride,target.side,frame?.backstep??0)
+    target.x=lerp(target.idleX,target.side*(.94+(aimStep?.lateral??0)*.26)+(aimStep?.x??0),w)+target.side*.09*brace
     target.z=lerp(target.idleZ,step.z,w)
     target.pitch=step.pitch*w;target.yaw=target.side*lerp(.231,.209,w)
     target.y=soleHeight(target.pitch)+step.lift*w

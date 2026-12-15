@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest'
 import * as T from 'three'
-import {createBastion,advanceBastionWalk,bastionWalkFoot,bastionBackstepFoot} from './rig'
+import {createBastion,advanceBastionWalk,bastionWalkFoot,bastionBackstepFoot,bastionAimFoot} from './rig'
 import {RetreatController} from '../astra/backstep'
 import {GatlingCycle,GATLING_INTERVAL,GATLING_PAIR_DAMAGE_SCALE} from './gatling'
 
@@ -199,4 +199,20 @@ it('braces on planted soles for full salvo without changing approved idle pose',
  b.update(1,0,0,0,{...frame,brace:1,salvo:1});expect(b.pelvis.position.y).toBeLessThan(height-.1);
  for(const foot of b.feet)expect(Math.abs(new T.Box3().setFromObject(foot,true).min.y)).toBeLessThan(.012);
  b.update(1,0,0,0,frame);expect(b.pelvis.position.y).toBeCloseTo(height);
+});
+
+it('keeps aim-walk support soles planted across eight travel directions at half speed',()=>{
+ const b=createBastion(false),stride=.5,phase=Math.PI*.35,dist=.08;
+ for(let d=0;d<8;d++){
+  const direction={x:Math.sin(d*Math.PI/4),z:Math.cos(d*Math.PI/4)},frame={aimMove:direction,fire:1,spin:1,recoil:0,speed:4,now:1000};
+  for(let k=0;k<32;k++){
+   const p=k*Math.PI/16;b.root.position.set(0,0,0);b.update(1,p,stride,0,frame);
+   const soles=b.feet.map(f=>new T.Box3().setFromObject(f,true).min.y);
+   expect(Math.min(...soles)).toBeGreaterThan(-.012);
+   for(let i=0;i<2;i++)if(bastionAimFoot(p,stride,i===0?-1:1,direction).contact)expect(Math.abs(soles[i])).toBeLessThan(.012);
+  }
+  b.root.position.set(0,0,0);b.update(1,phase,stride,0,frame);const start=b.feet[0].getWorldPosition(new T.Vector3());
+  b.root.position.set(direction.x*dist,0,direction.z*dist);b.update(1,advanceBastionWalk(phase,dist,stride),stride,0,frame);
+  const end=b.feet[0].getWorldPosition(new T.Vector3());expect(Math.hypot(start.x-end.x,start.z-end.z)).toBeLessThan(.012);
+ }
 });
