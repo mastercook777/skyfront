@@ -1,8 +1,9 @@
-# Current handoff — v0.5.251
+# Current handoff — v0.5.252
 Updated 2026-12-15. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 
 ## VF-02 BASTION
+Producer likes upper-body revision but reports inward-looking knees during walking. v0.5.252 aligns the knee bend plane to the outward toe heading (12° per side at full stride) using an ankle-preserving pole solve; blends to original idle hinge. Preserve approved pace, foot targets, upper body and attack. Visual acceptance pending.
 Producer accepts the feel of v0.5.250 steps but reports static upper body. v0.5.251 keeps the lower-body solver and pace intact; adds opposed chest/arm swing, shoulder roll, light forearm lag and head stabilization; attenuates motion during dual fire rather than freezing it. Visual review pending.
 Producer selects a heavy walk, not a run: original VF-02 ankle keys, continuous support and double-support transfer, long measured steps, planted heel/toe roll, restrained lateral pelvis transfer, stable dual-gun chest. Speed 8 unchanged; no ground thrust. v0.5.250 Lab gait revision; visual acceptance pending.
 Producer approves R3 silhouette and conversion. v0.5.249 LAB-only motion pass: pre-run Vanguard walking target adapted to fixed heavy walk, low outward dual carry, shoulder-led paired firing pose, rotating barrel clusters and shared Vanguard afterglow on actual nozzles. Speed and damage unchanged. Visual/physical producer review pending.

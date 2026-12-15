@@ -129,6 +129,8 @@ export function createBastion(near=true){
    .multiply(new T.Quaternion().setFromAxisAngle(v(0,1),yaw))
   const idleAnkle=v(0,-thigh,0).add(v(0,-shin,0).applyAxisAngle(v(1),flex)).applyQuaternion(standing)
   const target={x:0,y:0,z:0,yaw:0,pitch:0,idleX:hip.position.x+idleAnkle.x,idleZ:idleAnkle.z,side:s};walkTargets.push(target)
+  const direction=v(),pole=v(),idlePole=v(),upper=v(),axisX=v(),axisY=v(),axisZ=v(),basis=new T.Matrix4()
+  const idleHinge=v(1).applyQuaternion(standing)
   joints.push(f=>{
    const t=smoothstep(f,.094,.894),open=smoothstep(f,.216,.869)
    hip.quaternion.identity().slerp(standing,t)
@@ -137,15 +139,26 @@ export function createBastion(near=true){
    foot.scale.z=lerp(.673,1.083,t)
    foot.quaternion.slerp(footLock,t)
    if(gaitStride>0){
-    // Solve all three coordinates of the target in pelvis space. Do not
-    // rotate a sagittal solution afterwards (that moves the support foot).
-    const dx=target.x-pelvis.position.x-hip.position.x
-    const dy=pelvis.position.y-target.y,dz=target.z-pelvis.position.z
-    const down=Math.hypot(dx,dy)
-    const d=clamp(Math.hypot(down,dz),.12,thigh+shin-.002)
+    // Solve the knee in the plane defined by the ankle and the outward
+    // foot heading. A pole projected perpendicular to the hip-to-ankle line
+    // turns the knee without shifting the planted ankle.
+    direction.set(target.x-pelvis.position.x-hip.position.x,
+     target.y-pelvis.position.y,target.z-pelvis.position.z)
+    const d=clamp(direction.length(),.12,thigh+shin-.002)
+    direction.normalize()
+    pole.set(Math.sin(target.yaw),0,Math.cos(target.yaw))
+    pole.addScaledVector(direction,-pole.dot(direction)).normalize()
+    idlePole.crossVectors(direction,idleHinge).normalize()
+    pole.lerp(idlePole,1-smoothstep(gaitStride,0,.28)).normalize()
+    const along=(thigh*thigh+d*d-shin*shin)/(2*d)
+    const offset=Math.sqrt(Math.max(0,thigh*thigh-along*along))
+    upper.copy(direction).multiplyScalar(along).addScaledVector(pole,offset)
+    axisX.crossVectors(pole,direction).normalize()
+    axisY.copy(upper).normalize().negate()
+    axisZ.crossVectors(axisX,axisY).normalize()
+    hip.quaternion.setFromRotationMatrix(basis.makeBasis(axisX,axisY,axisZ))
     const bend=Math.acos(clamp((d*d-thigh*thigh-shin*shin)/(2*thigh*shin),-1,1))
-    const swing=-Math.atan2(dz,down)-Math.acos(clamp((thigh*thigh+d*d-shin*shin)/(2*thigh*d),-1,1))
-    hip.rotation.set(swing,0,Math.atan2(dx,dy),'YZX');knee.rotation.x=bend
+    knee.rotation.x=bend
     const planted=new T.Quaternion().setFromEuler(new T.Euler(target.pitch,target.yaw,0,'YXZ'))
     foot.quaternion.copy(hip.quaternion).multiply(new T.Quaternion().setFromAxisAngle(v(1),bend)).invert().multiply(planted)
    }
@@ -185,7 +198,7 @@ export function createBastion(near=true){
     const step=bastionWalkFoot(phase,gaitStride,target.side)
     target.x=lerp(target.idleX,target.side*.94,w)
     target.z=lerp(target.idleZ,step.z,w)
-    target.pitch=step.pitch*w;target.yaw=target.side*lerp(.231,.10,w)
+    target.pitch=step.pitch*w;target.yaw=target.side*lerp(.231,.209,w)
     target.y=soleHeight(target.pitch)+step.lift*w
     const dx=target.x-pelvis.position.x-target.side*.436,dz=target.z-pelvis.position.z
     pelvis.position.y=Math.min(pelvis.position.y,target.y+Math.sqrt(Math.max(.01,(thigh+shin-.004)**2-dx*dx-dz*dz)))

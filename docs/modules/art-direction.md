@@ -47,3 +47,5 @@ VF-02 motion pass (v0.5.249): preserve R3 geometry and shared conversion; fixed 
 VF-02 v0.5.250: producer chooses fast, heavy walking instead of the reference mech's jog. Dedicated ankle-space heel strike, flat support, toe-off and knee-led swing keys; solve actual VF-02 leg geometry against the sole and preserve continuous contact. Keep 8 m/s, dual carry/attack, flight FX and conversion unchanged. No propulsion during walking.
 
 VF-02 v0.5.251: retain accepted foot timing and IK; add walking-specific chest counter-yaw, shoulder roll, restrained pitch and alternating low gun-arm motion with forearm lag. Head counter-rotates; firing reduces but does not eliminate locomotion motion. No balance, silhouette or conversion changes.
+
+VF-02 v0.5.252: fix inward-looking walking knees by solving an outward foot-aligned knee pole in 3D without moving the ankle target. Full stride toe-out 12°, idle unchanged. Retain v0.5.250 foot trajectory and v0.5.251 chest/arm motion. Test projected knee alignment, sole contact and flat-support travel.

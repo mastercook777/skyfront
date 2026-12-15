@@ -33,6 +33,25 @@ describe('VF-02 lab rig',()=>{
   const z=b.feet[0].getWorldPosition(new T.Vector3()).z
   expect(Math.abs(z-a.z)).toBeLessThan(.01)
  });
+ it('aligns the walking knee plane with the outward toes while preserving foot contact',()=>{
+  const b=createBastion(false)
+  for(let k=0;k<64;k++){
+   b.update(1,k*Math.PI/32,1)
+   for(let i=0;i<2;i++){
+    const h=b.legs[i].getWorldPosition(new T.Vector3())
+    const a=b.feet[i].getWorldPosition(new T.Vector3())
+    const knee=b.knees[i].getWorldPosition(new T.Vector3())
+    const line=a.clone().sub(h).normalize()
+    const pole=knee.sub(h);pole.addScaledVector(line,-pole.dot(line)).normalize()
+    const side=i===0?-1:1
+    const desired=new T.Vector3(Math.sin(side*.209),0,Math.cos(.209))
+    desired.addScaledVector(line,-desired.dot(line)).normalize()
+    expect(pole.dot(desired)).toBeGreaterThan(.999)
+    const toe=b.feet[i].getWorldDirection(new T.Vector3())
+    expect(side*toe.x).toBeGreaterThan(.17)
+   }
+  }
+ });
  it('counter-swings the heavy upper body without disturbing the approved support or idle',()=>{
   const b=createBastion(false),frame={fire:0,spin:0,recoil:0,speed:8,now:1000};
   b.update(1,0,0,null,frame);const idle=b.body.rotation.toArray(),idleArms=b.arms.map(a=>a.rotation.x)
