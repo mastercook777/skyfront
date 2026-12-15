@@ -1,3 +1,6 @@
+## v0.5.224 — D4 Studio fidelity repair
+- Playable D4 now plays the exact shared Studio whole-body FK and original phase at steady full speed. Sole correction moves pelvis/equipment, not simulation root. Fade to M2 IK during low speed, acceleration, braking, turns and combat. Add 64-phase full-joint position/orientation parity test. Exact plant lock during full D4 remains deferred; review foot slip before promotion.
+
 ## v0.5.223 — D4 playable motion trial
 - Producer accepts D4 Studio direction. Opt-in Astra 07 Playground uses actual D4 torso, pelvis and rifle keys with phase-aligned swing targets, existing distance-driven support IK, braking and steering. A/B/C preserved, Studio links to D4. No production motion or gameplay changes.
 

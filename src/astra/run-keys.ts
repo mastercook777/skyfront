@@ -93,29 +93,45 @@ export function sampleRun(keys:RunKey[],phase:number):RunKey{
 }
 const rad=T.MathUtils.degToRad
 const box=new T.Box3()
-// Studio-only FK pose. Keep the accepted rig/equipment attachment path.
-// Root height is corrected against the actual sole geometry for inspection;
-// this is NOT a planted-foot solver or a gameplay motion implementation.
+const rootWorld=new T.Vector3()
+const {lerp:mix}=T.MathUtils
+// Shared FK authoring path. Both Studio and the playable trial use the same
+// rotation order and original full-body channels before the limb length remap.
+export function applyRunKey(rig:Rig,k:RunKey,w=1){
+ const rotate=(o:T.Object3D,x:number,y:number,z:number)=>{
+  if(w===1)o.rotation.set(x,y,z,'XYZ')
+  else{
+   o.rotation.reorder('XYZ')
+   o.rotation.set(mix(o.rotation.x,x,w),mix(o.rotation.y,y,w),mix(o.rotation.z,z,w))
+  }
+ }
+ rig.pelvis.position.set(mix(rig.pelvis.position.x,k.shift,w),mix(rig.pelvis.position.y,3,w),mix(rig.pelvis.position.z,k.advance,w))
+ rotate(rig.pelvis,rad(k.hipPitch),rad(k.hipYaw),rad(k.hipRoll))
+ rotate(rig.body,rad(k.chestPitch-k.hipPitch),rad(k.chestYaw),rad(k.chestRoll))
+ rotate(rig.head,rad(k.headPitch),rad(k.headYaw),rad(k.headRoll))
+ for(let i=0;i<2;i++){
+  const side=i?1:-1,hip=i?k.rHip:k.lHip,knee=i?k.rKnee:k.lKnee,foot=i?k.rFoot:k.lFoot
+  rotate(rig.legs[i],rad(hip),side*.025,side*.045)
+  rotate(rig.knees[i],rad(knee),0,0)
+  rotate(rig.feet[i],rad(foot-hip-knee-k.hipPitch),-side*.025,-side*.045-rad(k.hipRoll))
+  rotate(rig.arms[i],rad(i?k.rArm:k.lArm),i?.045:-.04,rad(i?k.rOut:k.lOut))
+  rotate(rig.elbows[i],rad(i?k.rElbow:k.lElbow),0,0)
+  rotate(rig.hands[i],i?-.075:.03,i?0:-.40,0)
+  rotate(rig.wings[i],.19,0,side*rad(k.wing))
+ }
+}
+// The exact Studio sole-height correction, measured after redistribution.
+// Playable rig keeps the simulation root fixed and shifts the pelvis plus
+// its root-level mounted weapon meshes instead.
+export function runSoleOffset(m:Rig,air:number,w=1){
+ m.root.updateMatrixWorld(true)
+ const floor=m.root.getWorldPosition(rootWorld).y
+ const low=Math.min(box.setFromObject(m.feet[0],true).min.y,box.setFromObject(m.feet[1],true).min.y)-floor
+ return mix(Math.max(0,low),air,w)-low
+}
 export function poseRunKey(m:Rig,k:RunKey,phase:number){
  m.root.position.y=0
- poseStudy(m,phase*Math.PI*2,8,1,null,-1,8,0,false,0,undefined,null,rig=>{
-  rig.pelvis.position.set(k.shift,3.0,k.advance)
-  rig.pelvis.rotation.set(rad(k.hipPitch),rad(k.hipYaw),rad(k.hipRoll))
-  rig.body.rotation.set(rad(k.chestPitch-k.hipPitch),rad(k.chestYaw),rad(k.chestRoll))
-  rig.head.rotation.set(rad(k.headPitch),rad(k.headYaw),rad(k.headRoll))
-  for(let i=0;i<2;i++){
-   const side=i?1:-1,hip=i?k.rHip:k.lHip,knee=i?k.rKnee:k.lKnee,foot=i?k.rFoot:k.lFoot
-   rig.legs[i].rotation.set(rad(hip),side*.025,side*.045)
-   rig.knees[i].rotation.set(rad(knee),0,0)
-   rig.feet[i].rotation.set(rad(foot-hip-knee-k.hipPitch),-side*.025,-side*.045-rad(k.hipRoll))
-   rig.arms[i].rotation.set(rad(i?k.rArm:k.lArm),i?.045:-.04,rad(i?k.rOut:k.lOut))
-   rig.elbows[i].rotation.set(rad(i?k.rElbow:k.lElbow),0,0)
-   rig.hands[i].rotation.set(i?-.075:.03,i?0:-.40,0)
-   rig.wings[i].rotation.set(.19,0,side*rad(k.wing))
-  }
- })
- m.root.updateMatrixWorld(true)
- const low=Math.min(...m.feet.map(f=>box.setFromObject(f,true).min.y))
- m.root.position.y=k.air-low
+ poseStudy(m,phase*Math.PI*2,8,1,null,-1,8,0,false,0,undefined,null,rig=>applyRunKey(rig,k))
+ m.root.position.y=runSoleOffset(m,k.air)
  m.root.updateMatrixWorld(true)
 }

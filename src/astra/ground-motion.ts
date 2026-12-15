@@ -2,7 +2,7 @@ import * as T from 'three'
 import {gaitProfile, LEG_UPPER, LEG_LOWER, strideRatio} from '../gait'
 import type {Rig} from './armor'
 import {poseStudy} from './balance'
-import {defaultRunKeys,sampleRun,type RunKey} from './run-keys'
+import {defaultRunKeys,sampleRun,applyRunKey,runSoleOffset} from './run-keys'
 
 const {lerp:mix, smoothstep:smooth,clamp}=T.MathUtils
 const tau=2*Math.PI
@@ -31,33 +31,6 @@ function swingPose(t:number){
  return {z:mix(a[1],b[1],v),lift:mix(a[2],b[2],v),pitch:mix(a[3],b[3],v)}
 }
 const d4Keys=defaultRunKeys('d4')
-const rad=T.MathUtils.degToRad
-// Each authored half-cycle is contact/compression/push/flight. Match the
-// Codex support boundary to the authored push key, not an arbitrary phase offset.
-export function d4Phase(p:number,support:number){
- const u=((p%1)+1)%1,half=u>=.5?.5:0,t=u-half
- const s=clamp(support,.01,.49)
- return half+(t<=s?.25*t/s:.25+.25*(t-s)/(.5-s))
-}
-const sole=(pitch:number)=>{
- const c=Math.cos(pitch),s=Math.sin(pitch)
- return Math.max(.22*c+.613*s,.177*c+.777*s,.22*c-.279*s,.188*c-.332*s)
-}
-// Sagittal FK of the accepted Studio keys, before the existing 06.1 link
-// remap (which preserves the ankle target). Support remains an IK constraint.
-function authoredAnkle(k:RunKey,right=false){
- const hip=rad((right?k.rHip:k.lHip)+k.hipPitch)
- const knee=rad(right?k.rKnee:k.lKnee)
- const pitch=rad(right?k.rFoot:k.lFoot)
- const z=-LEG_UPPER*Math.sin(hip)-LEG_LOWER*Math.sin(hip+knee)
- const y=-LEG_UPPER*Math.cos(hip)-LEG_LOWER*Math.cos(hip+knee)
- return {z,y,pitch,bottom:y-sole(pitch)}
-}
-function d4Body(p:number,support:number){
- const k=sampleRun(d4Keys,d4Phase(p,support))
- const a=authoredAnkle(k),b=authoredAnkle(k,true)
- return {k,height:k.air-Math.min(a.bottom,b.bottom)}
-}
 export function stepArc(p:number,stride:number,variant:MotionVariant='m12'){
  const g=gaitProfile(stride),run=g.run
  const support=g.stance-.074*run
@@ -79,16 +52,6 @@ export function stepArc(p:number,stride:number,variant:MotionVariant='m12'){
   lift=mix(lift,key.lift,run)
   pitch=mix(pitch,key.pitch,run)
  }
- if(variant==='d4'&&!contact&&run>0){
-  const k=sampleRun(d4Keys,d4Phase(p,support))
-  const a=authoredAnkle(k),b=authoredAnkle(k,true)
-  // Preserve exact takeoff/landing endpoints and the distance-driven
-  // contact slope. Inside the swing, recover the authored FK silhouette.
-  const w=run*smooth(t,0,.18)*(1-smooth(t,.80,1))
-  z=mix(z,clamp(a.z*.76,-span*1.24,span*1.24),w)
-  lift=mix(lift,clamp(a.bottom-Math.min(a.bottom,b.bottom)+k.air,0,1.0),w*.78)
-  pitch=mix(pitch,a.pitch,w)
- }
  // Support under the forward tread or rear heel as it rolls. Keep the raised toe clear.
  const c=Math.cos(pitch),s=Math.sin(pitch)
  const y=Math.max(.22*c+.613*s,.177*c+.777*s,.22*c-.279*s,.188*c-.332*s)+lift
@@ -103,6 +66,8 @@ const target=():Target=>({x:0,y:0,z:0,yaw:0,pitch:0})
 export class GroundMotion{
  enabled=true
  variant:MotionVariant='m12'
+ private d4Blend=0
+ private d4Air=0
  private time=0
  private brake=0
  private lead=1
@@ -118,9 +83,17 @@ export class GroundMotion{
   this.brake=this.turn=this.turnRate=this.time=0
  }
  pose:typeof poseStudy=(m,phase,speed,form,aim,melee=-1,max=8,cd,twin,dt=1/60,equipment,fired)=>{
+  this.d4Blend=0
   if(form<.91)this.clear()
   poseStudy(m,phase,speed,form,aim,melee,max,cd,twin,dt,equipment,fired,
    form>.91?this.apply:undefined)
+  if(this.d4Blend>0){
+   const dy=runSoleOffset(m,this.d4Air,this.d4Blend)
+   m.pelvis.position.y+=dy
+   m.gun.position.y+=dy
+   m.blade.position.y+=dy
+   m.root.updateMatrixWorld(true)
+  }
  }
  private apply=(m:Rig,phase:number,speed:number,form:number,max:number,dt:number)=>{
   const s=strideRatio(speed,max),run=gaitProfile(s).run
@@ -154,24 +127,17 @@ export class GroundMotion{
   const neutral=m.equipment.ready('rifle')?free:0
   const pulse=Math.cos(2*phase+.75)
   const pelvis=m.pelvis
-  const natural=this.variant==='d4'&&run>0?d4Body(u,gaitProfile(s).stance-.074*run):undefined
-  const n=natural?run:0,k=natural?.k
-  const shift=mix((.079-.031*run)*sway*(1-.60*authored),k?.shift??0,n)+.124*bank-.06*this.lead*stop
+  const shift=(.079-.031*run)*sway*(1-.60*authored)+.124*bank-.06*this.lead*stop
   const flex=.14*start+.235*stop+.112*corner+.049*pivot
-  const base=mix(mix(3.117,3.04-.129*run+.065*authored,moving)+(.03+.075*run-.035*authored)*pulse*moving,natural?.height??3,n)-flex
+  const base=mix(3.117,3.04-.129*run+.065*authored,moving)+(.03+.075*run-.035*authored)*pulse*moving-flex
   // Root translation and heading remain owned by the simulation.
   const x=mix(pelvis.position.x,shift,weight)
-  const z=mix(pelvis.position.z,mix(.046*idle,k?.advance??0,n)+.093*start-.102*stop,weight)
+  const z=mix(pelvis.position.z,.046*idle+.093*start-.102*stop,weight)
   pelvis.rotation.y+=weight*free*(.03*idle+.06*twist+.088*bank+.09*this.lead*stop)
   pelvis.rotation.z+=weight*(.018*sway-.087*bank)
   // Narrow the cyclic hip twist, but keep the directional bracing.
   pelvis.rotation.y=mix(pelvis.rotation.y,weight*free*(.035*twist+.088*bank+.09*this.lead*stop),authored*weight*free)
   pelvis.rotation.z=mix(pelvis.rotation.z,.018*sway-.087*bank,authored*weight)
-  if(k){
-   pelvis.rotation.x=mix(pelvis.rotation.x,rad(k.hipPitch),n*weight*free)
-   pelvis.rotation.y=mix(pelvis.rotation.y,rad(k.hipYaw)+.088*bank+.09*this.lead*stop,n*weight*free)
-   pelvis.rotation.z=mix(pelvis.rotation.z,rad(k.hipRoll)-.087*bank,n*weight)
-  }
   let h=base
   for(let i=0;i<2;i++){
    const side=i?1:-1,p=(u+i*.5)%1,f=stepArc(p,s,this.variant),t=this.feet[i]
@@ -239,28 +205,16 @@ export class GroundMotion{
    wing.x=mix(wing.x,.20+.04*start-.055*stop,authored*weight)
    wing.z=mix(wing.z,side*(.23+.10*stop)+.045*bank,authored*weight)
   }
-  if(k){
-   // Same whole-body keys as the approved Studio D4. Only the physical
-   // acceleration/turn accents are additive. Aim/recoil/equipment swaps
-   // remain authoritative through the existing rifle-ready/free blend.
-   const a=n*w
-   chest.x=mix(chest.x,rad(k.chestPitch-k.hipPitch)+.10*start-.09*stop+.025*corner,a)
-   chest.y=mix(chest.y,rad(k.chestYaw)+.11*bank-.12*this.turnRate*moving,a)
-   chest.z=mix(chest.z,rad(k.chestRoll)-.17*bank,a)
-   head.x=mix(head.x,rad(k.headPitch)-.055*start+.055*stop,a)
-   head.y=mix(head.y,rad(k.headYaw)+.13*bank,a)
-   head.z=mix(head.z,rad(k.headRoll)+.12*bank,a)
-   for(let i=0;i<2;i++){
-    const side=i?1:-1,arm=m.arms[i].rotation,elbow=m.elbows[i].rotation,hand=m.hands[i].rotation
-    arm.x=mix(arm.x,rad(i?k.rArm:k.lArm)+(i?.07:-.09)*stop,a)
-    arm.y=mix(arm.y,i?.045:-.04,a)
-    arm.z=mix(arm.z,rad(i?k.rOut:k.lOut),a)
-    elbow.x=mix(elbow.x,rad(i?k.rElbow:k.lElbow),a)
-    elbow.y=mix(elbow.y,0,a);elbow.z=mix(elbow.z,0,a)
-    hand.x=mix(hand.x,i?-.075:.03,a);hand.y=mix(hand.y,i?0:-.40,a);hand.z=mix(hand.z,0,a)
-    const wing=m.wings[i].rotation
-    wing.x=mix(wing.x,.19,n*weight)
-    wing.z=mix(wing.z,side*rad(k.wing),n*weight)
+  // D4 is the approved animation, not a suggestion to the IK solver.
+  // At steady running use its original phase and complete pose. Fade back
+  // into the M2 contact solver for acceleration, braking, turning and combat.
+  if(this.variant==='d4'&&m.equipment.ready('rifle')){
+   const blend=run*weight*(1-smooth(Math.max(start,stop),.12,.68))*(1-smooth(corner,.12,.68))*(1-smooth(m.aimBlend,.05,.70))
+   if(blend>0){
+    const k=sampleRun(d4Keys,u)
+    applyRunKey(m,k,blend)
+    this.d4Blend=blend
+    this.d4Air=k.air
    }
   }
  }
