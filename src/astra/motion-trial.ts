@@ -1,4 +1,4 @@
-// Review controls belong only to game-astra.html?airframe=07&motion=m12.
+// Review controls belong only to explicit Astra 07 motion trial routes.
 // Demo uses the normal input path, including acceleration, blockers and footfall FX.
 import {GroundMotion} from './ground-motion'
 
@@ -10,8 +10,9 @@ export class MotionTrial{
  readonly motion=new GroundMotion()
  private sample?:Parameters<GroundMotion['pose']>
  private shown:string
- constructor(readonly threeWay=false){
-  if(threeWay)this.motion.variant='m3'
+ constructor(readonly threeWay=false,readonly fourWay=false){
+  if(fourWay)this.motion.variant='d4'
+  else if(threeWay)this.motion.variant='m3'
   this.shown=this.mode
  }
  get mode(){return this.motion.enabled?this.motion.variant:'original'}
@@ -19,6 +20,7 @@ export class MotionTrial{
   if(!this.threeWay){this.motion.enabled=!this.motion.enabled;return}
   if(this.mode==='original'){this.motion.enabled=true;this.motion.variant='m12'}
   else if(this.mode==='m12'){this.motion.variant='m3'}
+  else if(this.mode==='m3'&&this.fourWay){this.motion.variant='d4'}
   else this.motion.enabled=false
  }
  readonly pose:GroundMotion['pose']=(...args)=>{
@@ -81,7 +83,7 @@ export function installTrial(section:HTMLElement,game:HTMLElement,trial:MotionTr
  const controls=document.createElement('section')
  controls.className='labQuick'
  controls.dataset.labPlayground=''
- controls.innerHTML='<h3>GROUND MOTION · '+(trial.threeWay?'A / B / C':'M1 + M2')+'</h3><div class="motionButtons"></div>'
+ controls.innerHTML='<h3>GROUND MOTION · '+(trial.fourWay?'A / B / C / D4':trial.threeWay?'A / B / C':'M1 + M2')+'</h3><div class="motionButtons"></div>'
  section.before(controls)
  const row=controls.querySelector<HTMLElement>('.motionButtons')!
  row.style.cssText='display:flex;gap:6px;flex-wrap:wrap'
@@ -113,8 +115,8 @@ export function installTrial(section:HTMLElement,game:HTMLElement,trial:MotionTr
  const kicker=document.querySelector<HTMLElement>('.practiceKicker')!
  trial.refresh=()=>{
   game.dataset.motion=trial.mode
-  kicker.textContent=(trial.playing?'DEMO':'VANGUARD')+' / '+(trial.mode==='m3'?'M3':motion.enabled?'M1+2':'BASE')+(trial.rate===0?' Ⅱ':trial.rate<1?' ×.35':'')
-  toggle.textContent=trial.threeWay?(trial.mode==='m3'?'C · M3 → A 原版':trial.mode==='m12'?'B · M1 + M2 → C M3':'A · 原版 → B M1 + M2'):motion.enabled?'B · M1 + M2 → A 原版':'A · 原版 → B 新版'
+  kicker.textContent=(trial.playing?'DEMO':'VANGUARD')+' / '+(trial.mode==='d4'?'D4':trial.mode==='m3'?'M3':motion.enabled?'M1+2':'BASE')+(trial.rate===0?' Ⅱ':trial.rate<1?' ×.35':'')
+  toggle.textContent=trial.fourWay&&trial.mode==='d4'?'D4 · 自然 → A 原版':trial.fourWay&&trial.mode==='m3'?'C · M3 → D4 自然':trial.threeWay?(trial.mode==='m3'?'C · M3 → A 原版':trial.mode==='m12'?'B · M1 + M2 → C M3':'A · 原版 → B M1 + M2'):motion.enabled?'B · M1 + M2 → A 原版':'A · 原版 → B 新版'
   toggle.setAttribute('aria-pressed',String(motion.enabled))
   demo.textContent=trial.playing?'停止演示':'复位并自动演示'
   slow.textContent=trial.rate===.35?'恢复原速':'慢放 ×0.35'

@@ -1,4 +1,4 @@
-# Current handoff — v0.5.222
+# Current handoff — v0.5.223
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## R7 wingman review
@@ -14,6 +14,8 @@ Producer rejects M3's rigid upright upper body as well as M2's excessive sway. `
 Producer prefers D1 to C but does not want to edit every pose. D2 agile forward drive and D3 heavier compression are separately authored at the same cadence, D1 unchanged. motion.html starts D2 playback; advanced editing optional, separate local drafts. Additional God/Ez8 and DAS-374 reference links identified; external raw frames unavailable, uploaded RX-78/Unicorn remains primary inspected footage. Visual/IK acceptance pending; build and Pages pending.
 
 D4 natural armed run: producer authorizes candidate after Z reference review. Eight original whole-body poses, lowered relaxed rifle, trailing heel fold, moderate torso movement and fixed wing spread; same cadence as D1–D3. Default Motion Studio playback D4, all prior presets preserved. Build, Pages and visual acceptance pending; no gameplay integration.
+
+Producer accepts D4 Studio visual direction and authorizes Playground trial. `game-astra.html?airframe=07&motion=d4` defaults D4, cycles D4/A/B/C. Shared authored keys supply whole-body pose and sagittal swing target, aligned to Codex support boundary; existing contact IK, distance clock, aim/melee/equipment precedence, braking and steering retained. No production promotion. Build/Pages and physical playtest pending.
 
 ## Tactical AI 2.2
 Producer reports three full helicopters abandoned a 344 HP enemy HQ for distant support. Shared finishing estimator compares nearby force DPS, health, approach time, local AA and own HQ race; committed helicopter strikes ignore remote armor, can engage local AA or abandon losing races. Existing normal siege rules and stats unchanged; diagnostics added. Build/live and human match acceptance pending.

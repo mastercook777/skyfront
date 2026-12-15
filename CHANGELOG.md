@@ -1,3 +1,6 @@
+## v0.5.223 — D4 playable motion trial
+- Producer accepts D4 Studio direction. Opt-in Astra 07 Playground uses actual D4 torso, pelvis and rifle keys with phase-aligned swing targets, existing distance-driven support IK, braking and steering. A/B/C preserved, Studio links to D4. No production motion or gameplay changes.
+
 ## v0.5.222 — A2 key panel lines
 - Producer rejects both dense and minimal panel layouts, requests only important VF-25-inspired game-scale lines. Add connected swept wing divisions, radome/longitudinal nose lines, simple engine and magazine divisions, tail hinges. Keep A2 color and geometry, no new micro-detail. KEY defaults in Wingman Lab; previous options retained; production unchanged.
 

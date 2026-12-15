@@ -24,7 +24,7 @@ const flightR6=!legacy&&route.searchParams.get('airframe')==='r6';
 const flightR7=!legacy&&route.searchParams.get('airframe')==='r7';
 const flight07=!legacy&&route.searchParams.get('airframe')==='07';
 const motionMode=route.searchParams.get('motion');
-const trial=flight07&&(motionMode==='m12'||motionMode==='m3')?new MotionTrial(motionMode==='m3'):undefined;
+const trial=flight07&&(motionMode==='m12'||motionMode==='m3'||motionMode==='d4')?new MotionTrial(motionMode!=='m12',motionMode==='d4'):undefined;
 
 const studyParam=route.searchParams.get('study');const study:R6Study=studyParam==='hull'||studyParam==='engine'||studyParam==='magazine'?studyParam:'combined';
 const gray=!legacy&&route.searchParams.get('gray')==='1';
@@ -57,5 +57,6 @@ if(!legacy){const b=document.createElement('button');b.type='button';b.id='airfr
 if(!legacy){const b=document.createElement('button');b.type='button';b.id='airframe07Switch';b.textContent=flight07?'Flight: ASTRA 07 · compare R7 (reset)':'Flight: switch to ASTRA 07 (reset)';b.onclick=()=>{const next=new URL(location.href);next.searchParams.delete('study');next.searchParams.set('airframe',flight07?'r7':'07');location.assign(next.href);};section.append(b);}
 const escort=document.createElement('button');escort.type='button';escort.id='r7WingmanReview';escort.textContent='R7 WINGMAN · formation review';escort.onclick=()=>location.assign('./wingman.html');section.append(escort);
 const motionStudio=document.createElement('button');motionStudio.type='button';motionStudio.textContent='MOTION STUDIO · 全身关键帧 D';motionStudio.onclick=()=>location.assign('./motion.html');section.append(motionStudio);
+const naturalTrial=document.createElement('button');naturalTrial.type='button';naturalTrial.textContent='D4 · 自然跑步实战测试';naturalTrial.onclick=()=>location.assign('./game-astra.html?airframe=07&motion=d4');section.append(naturalTrial);
 panel.querySelector('.panelHead')?.insertAdjacentElement('afterend',section);
 if(trial)installTrial(section,game,trial);

@@ -4,8 +4,9 @@ import {createMech} from '../mech'
 import {advanceGait} from '../gait'
 import {poseStudy} from './balance'
 import {refine} from './refine'
-import {GroundMotion,stepArc} from './ground-motion'
+import {GroundMotion,stepArc,d4Phase} from './ground-motion'
 import {MotionTrial} from './motion-trial'
+import {defaultRunKeys,sampleRun} from './run-keys'
 
 const make=()=>refine(createMech(),false)
 const at=(o:T.Object3D)=>o.getWorldPosition(new T.Vector3())
@@ -145,4 +146,75 @@ it('M3 trial compares C/A/B/C without advancing the frozen simulation',()=>{
  expect(at(m.feet[0]).distanceTo(c)).toBeLessThan(1e-6)
  expect(m.body.rotation.x).toBeCloseTo(pose,6)
  expect(m.motion).toEqual(state)
+})
+
+it('D4 aligns authored push and contact keys to the distance clock',()=>{
+ expect(d4Phase(0,.366)).toBe(0)
+ expect(d4Phase(.366,.366)).toBeCloseTo(.25,9)
+ expect(d4Phase(.5,.366)).toBeCloseTo(.5,9)
+ expect(d4Phase(.866,.366)).toBeCloseTo(.75,9)
+ for(let i=0;i<100;i++){
+  const p=i/100,a=stepArc(p,1),b=stepArc(p,1,'d4')
+  expect(a.contact).toBe(b.contact)
+  if(a.contact)expect(b).toEqual(a)
+ }
+ expect(stepArc(.65,1,'d4').z).not.toBe(stepArc(.65,1).z)
+})
+it.each([.28,.59,1])('D4 keeps contact, real flight and grip at stride %s',s=>{
+ const m=make(),motion=new GroundMotion(),box=new T.Box3()
+ motion.variant='d4'
+ let airborne=0
+ for(let n=-45;n<64;n++){
+  const f=(n+64)%64/64
+  motion.pose(m,f*Math.PI*2,s*8,1,null)
+  if(n<0)continue
+  m.root.updateMatrixWorld(true)
+  let above=true
+  for(let i=0;i<2;i++){
+   const low=box.setFromObject(m.feet[i],true).min.y
+   expect(low).toBeGreaterThan(-.008)
+   if(stepArc((f+.5*i)%1,s,'d4').contact)expect(Math.abs(low)).toBeLessThan(.008)
+   if(low<.05)above=false
+  }
+  if(above)airborne++
+  expect(at(m.gun).distanceTo(at(m.rifleHand))).toBeLessThan(1e-5)
+  expect([...m.runJets,...m.legJets].every(j=>!j.visible)).toBe(true)
+ }
+ if(s===1)expect(airborne).toBeGreaterThan(6)
+ if(s<.4)expect(airborne).toBe(0)
+})
+it('D4 steady running transfers the actual authored torso and low rifle pose',()=>{
+ const m=make(),motion=new GroundMotion(),keys=defaultRunKeys('d4')
+ motion.variant='d4'
+ for(let i=0;i<60;i++)motion.pose(m,0,8,1,null)
+ for(const p of [0,.125,.25,.366,.45,.5,.75,.866]){
+  motion.pose(m,p*Math.PI*2,8,1,null)
+  const k=sampleRun(keys,d4Phase(p,.366))
+  expect(m.body.rotation.x+m.pelvis.rotation.x).toBeCloseTo(T.MathUtils.degToRad(k.chestPitch),5)
+  expect(m.arms[1].rotation.x).toBeCloseTo(T.MathUtils.degToRad(k.rArm),5)
+  expect(m.elbows[1].rotation.x).toBeCloseTo(T.MathUtils.degToRad(k.rElbow),5)
+ }
+})
+it('D4 preserves planted ankle travel and does not displace the simulation root',()=>{
+ const m=make(),motion=new GroundMotion()
+ motion.variant='d4'
+ for(let i=0;i<60;i++)motion.pose(m,0,8,1,null)
+ const point=at(m.feet[0])
+ m.root.position.z=.87
+ motion.pose(m,advanceGait(0,.87,1),8,1,null)
+ expect(at(m.feet[0]).distanceTo(point)).toBeLessThan(.001)
+ expect(m.root.position.z).toBe(.87)
+ expect(m.root.position.y).toBe(0)
+})
+it('D4 route cycles D4/A/B/C/D4 without stepping the frozen simulation',()=>{
+ const trial=new MotionTrial(true,true),m=make()
+ for(let i=0;i<60;i++)trial.pose(m,0,8,1,null)
+ trial.rate=0
+ const d=at(m.feet[0]),chest=m.body.rotation.x,control={...m.motion}
+ for(const mode of ['original','m12','m3','d4']){
+  trial.cycle();expect(trial.mode).toBe(mode);expect(trial.redraw()).toBe(true)
+ }
+ expect(at(m.feet[0]).distanceTo(d)).toBeLessThan(1e-6)
+ expect(m.body.rotation.x).toBeCloseTo(chest,6)
+ expect(m.motion).toEqual(control)
 })
