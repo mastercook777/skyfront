@@ -79,3 +79,19 @@ it('fans compact VF-02 rockets away from both shoulders then closes on the groun
  const rocket=scene.getObjectByName('bastion-micro-missile')!;expect(rocket.scale.x).toBeCloseTo(.48);
  for(let i=0;i<80;i++)fx.update(.016);expect(damage).toBe(4);expect(scene.getObjectByName('bastion-micro-missile')).toBeUndefined();
 });
+
+it('empty-area salvo leaves persistent ground craters even after the scorch pool is full, never for airborne hits',()=>{
+ const scene=new T.Scene(),fx=new BattleFX(scene);
+ for(let i=0;i<50;i++)fx.burst(new T.Vector3(20+i*.1,0,12),true);
+ const hit=vi.fn(),end=new T.Vector3(-25,.4,10);
+ fx.microSalvo(new T.Vector3(-26,5,0),0,1,0,{position:()=>end,alive:()=>false,hit},4);
+ for(let i=0;i<60;i++)fx.update(.016);
+ const crater=scene.getObjectByName('bastion-impact-crater');expect(crater).toBeDefined();expect(crater!.position.x).toBeCloseTo(end.x);expect(hit).not.toHaveBeenCalled();
+ fx.shot(new T.Vector3(-20,4,0),new T.Vector3(-21,.3,11),false,'bullet','salvoGatling','bastionSalvo',true);
+ fx.update(.5);
+ expect(scene.children.filter(o=>o.name==='bastion-impact-crater')).toHaveLength(2);
+ fx.microSalvo(new T.Vector3(-20,5,0),0,1,1,{position:()=>new T.Vector3(-22,7,11),alive:()=>true,hit},4,true);
+ for(let i=0;i<60;i++)fx.update(.016);
+ expect(scene.children.filter(o=>o.name==='bastion-impact-crater')).toHaveLength(2);expect(hit).toHaveBeenCalledWith(4);expect(fx.counts.scars).toBeLessThanOrEqual(48);
+ fx.clear();expect(scene.getObjectByName('bastion-impact-crater')).toBeUndefined();
+});

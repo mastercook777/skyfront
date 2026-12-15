@@ -16,3 +16,7 @@
 #salvoTactical[data-phase=fire]{border-color:#ef9b49;border-top-color:#ffe49a}
 #salvoTactical[data-phase=fire] .salvoTop b,#salvoTactical[data-phase=fire] [data-salvo-motion]{color:#ffbd6b}
 @media(max-height:450px){#salvoTactical{top:5%;padding:6px 10px;width:clamp(205px,30vw,300px)}#salvoTactical strong,#salvoTactical .salvoHeadline span{font-size:14px}#salvoTactical .salvoHeadline{margin:3px 0}}
+
+#practiceSalvo .salvoAimGuide{position:absolute;inset:50% auto auto 50%;width:76px;height:76px;transform:translate(-50%,-50%);border:1px solid #ffda879c;border-radius:50%;background:#3e321b33;box-shadow:0 0 0 6px #f6c66c14;pointer-events:none;z-index:8}
+#practiceSalvo .salvoAimGuide[hidden]{display:none}
+#practiceSalvo .salvoAimGuide i{position:absolute;left:50%;top:50%;width:19px;height:19px;transform:translate(calc(-50% + var(--aim-x,0px)),calc(-50% + var(--aim-y,0px)));border:2px solid #ffde94;border-radius:50%;background:#b88a4070;box-shadow:0 0 8px #ffc96b88}

@@ -1,6 +1,6 @@
 import {describe,it,expect,vi} from 'vitest';
 import {LockOnWeapon,SpecialWeaponInput,LOCK_SECONDS} from './special-weapon';
-import {FullSalvoWeapon,inSalvoSector,salvoPoint,FULL_SALVO_SECONDS,FULL_SALVO_HALF_ANGLE,sweepAngle,salvoRecoil,SalvoAllocation} from './bastion/full-salvo';
+import {FullSalvoWeapon,inSalvoSector,salvoPoint,FULL_SALVO_SECONDS,FULL_SALVO_HALF_ANGLE,sweepAngle,salvoRecoil,salvoDragHeading,salvoBackstepBlend,SalvoAllocation} from './bastion/full-salvo';
 function setup(){let candidates=['a','b','c','d'],ready=true,capacity=3;const fire=vi.fn(),cue=vi.fn(),empty=vi.fn();const lock=new LockOnWeapon({ready:()=>ready,candidates:()=>candidates,capacity:()=>capacity,fire,cue,empty}),input=new SpecialWeaponInput(lock);return {lock,input,fire,cue,empty,set:(a:string[])=>candidates=a,ready:(v:boolean)=>ready=v,cap:(n:number)=>capacity=n};}
 describe('special weapon ownership and lock-on',()=>{
  it('acquires sequentially, releases only completed locks and never fires on press',()=>{const {input,lock,fire,cue}=setup();expect(input.press('key')).toBe(true);expect(fire).not.toHaveBeenCalled();input.hold(.19);expect(lock.state.locked).toEqual([]);input.hold(.11);expect(lock.state.locked).toEqual(['a']);expect(lock.state.acquiring).toBe('b');input.release('key');expect(fire).toHaveBeenCalledExactlyOnceWith(['a']);expect(cue.mock.calls).toEqual([['scan'],['lock']]);});
@@ -50,4 +50,13 @@ it('emits exactly 24 area damage ticks independent of frame rate and distributes
  const picks=Array.from({length:24},()=>alloc.take([a,b,c,d]));
  for(const target of [a,b,c,d])expect(picks.filter(p=>p===target)).toHaveLength(6)
  alloc.reset();expect(alloc.take([a,b])).toBe(a);expect(alloc.take([b,c])).toBe(b);expect(alloc.take([b,c])).toBe(c);
+});
+
+it('aim drag keeps direction in the deadzone and independently selects reverse movement relative to aim',()=>{
+ expect(salvoDragHeading(2,-1,.7)).toBe(.7);expect(salvoDragHeading(0,-30,0)).toBeCloseTo(Math.PI);expect(salvoDragHeading(30,0,0)).toBeCloseTo(Math.PI/2);
+ expect(salvoBackstepBlend(0,{x:0,z:-4},0,.5)).toBe(1);
+ expect(salvoBackstepBlend(0,{x:0,z:4},0,.5)).toBe(0);
+ expect(salvoBackstepBlend(0,{x:-4,z:0},0,.5)).toBe(0);
+ expect(salvoBackstepBlend(1,{x:0,z:4},0,.5)).toBe(0);
+ expect(salvoBackstepBlend(0,{x:-4,z:0},Math.PI/2,.5)).toBe(1);
 });

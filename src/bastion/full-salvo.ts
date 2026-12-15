@@ -11,6 +11,20 @@ export function salvoPoint(p:Vec,heading:number,offset:number,range=FULL_SALVO_R
 export function salvoAngle(p:Vec,heading:number,q:Vec){
  return Math.atan2(Math.sin(Math.atan2(q.x-p.x,q.z-p.z)-heading),Math.cos(Math.atan2(q.x-p.x,q.z-p.z)-heading))
 }
+// Independent right-thumb drag, expressed in logical screen axes. Returning
+// inside the deadzone retains the previous aim instead of snapping to movement.
+export function salvoDragHeading(dx:number,dy:number,previous:number,dead=9){
+ return Math.hypot(dx,dy)>=dead?Math.atan2(dx,dy):previous
+}
+export function salvoBackstepBlend(previous:number,velocity:Vec,heading:number,dt:number){
+ const speed=Math.hypot(velocity.x,velocity.z);
+ const rear=-(velocity.x*Math.sin(heading)+velocity.z*Math.cos(heading));
+ const u=Math.max(0,Math.min(1,(rear/Math.max(.001,speed)-.08)/.35));
+ const v=Math.max(0,Math.min(1,rear/.65));
+ const goal=speed>.12?u*u*(3-2*u)*v*v*(3-2*v):0;
+ const next=previous+(goal-previous)*(1-Math.exp(-Math.max(0,dt)*24));
+ return next<.005?0:next>.995?1:next
+}
 export function inSalvoSector(p:Vec,heading:number,q:Vec){
  return Math.hypot(q.x-p.x,q.z-p.z)<=FULL_SALVO_RANGE&&Math.abs(salvoAngle(p,heading,q))<=FULL_SALVO_HALF_ANGLE+1e-9
 }
