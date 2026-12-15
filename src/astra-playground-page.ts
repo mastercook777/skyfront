@@ -72,12 +72,12 @@ const backstep=document.createElement('button');backstep.type='button';backstep.
 panel.querySelector('.panelHead')?.insertAdjacentElement('afterend',section);
 if(trial&&!bastionMode)installTrial(section,game,trial);
 if(bastionMode){
- game.dataset.vanguardModel='bastion-r3';game.dataset.airframe='bastion';title.textContent='BASTION Lab · R3';h.textContent='VF-02 BASTION R3 / FREE TRAINING';
+ game.dataset.vanguardModel='bastion-r3';game.dataset.airframe='bastion';title.textContent='BASTION Lab · R3';h.textContent='VF-02 BASTION R3 / FIELD TEST';
  const back=document.createElement('button');back.type='button';back.textContent='VF-01 VANGUARD · 驾驶体验 ↗';back.onclick=()=>location.assign('./game-astra.html?airframe=07');
  section.replaceChildren(h,back,bastion);
- const start=document.querySelector<HTMLButtonElement>('#startBattle')!;start.textContent='VANGUARD LAB';start.setAttribute('aria-label','Return to Vanguard Lab');start.onclick=back.onclick;
- const labStart=document.querySelector<HTMLButtonElement>('#labStart')!;labStart.textContent='Return to Vanguard Lab';
+ const field=document.createElement('button');field.type='button';field.textContent='VF-02 BASTION · 实战测试 ↗';field.onclick=()=>location.assign('./game-astra.html?model=bastion&battle=1&camera=battle');section.insertBefore(field,back);
+ const portrait=document.querySelector<HTMLElement>('#heroHud .cl-portrait')!;portrait.replaceChildren(Object.assign(document.createElement('span'),{textContent:'VF-02'}));portrait.classList.add('bastionIdentity');portrait.setAttribute('aria-label','BASTION');
+ const desktopHint=document.querySelector<HTMLElement>('.battleKeys')!;desktopHint.innerHTML='<kbd>LMB / C</kbd> Load (hold) · <kbd>E</kbd> Drop · <kbd>RMB / F</kbd> Hold aim · release Full Salvo · <kbd>G</kbd> Skill · <kbd>Q</kbd> Upgrade · <kbd>1–5</kbd> Toggle units';
  const formation=document.querySelector<HTMLButtonElement>('#formationDemo')!;formation.disabled=true;
- const setup=document.querySelector<HTMLElement>('#lab-setup')!;setup.hidden=true;
- document.querySelector('.practiceKicker')!.textContent='BASTION / TRAINING';
+  document.querySelector('.practiceKicker')!.textContent='BASTION / TRAINING';
 }

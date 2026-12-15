@@ -69,3 +69,5 @@ VF-02 v0.5.269: project the aim-walk ankle trajectory into actual chassis-local 
 VF-02 v0.5.270: separate small flattened Gatling impact gouges from larger softly shaded micro-rocket craters, use terrain-aware pigments and three deterministic texture variants per surface/weapon, avoid solid dark rings. Existing pool, lifespan, ground-only rules, damage and accepted animation unchanged. Visual acceptance pending.
 
 VF-02 v0.5.274: deepen rocket-only crater pigment and core opacity for legibility at battle zoom, preserving terrain tints, broken rim, footprint, Gatling decals and gameplay. Test core contrast; producer visual acceptance pending.
+
+Producer accepts VF-02 Full Salvo and v0.5.274 crater visuals. v0.5.276 opens isolated full combat with normal army, AI and match systems. Preserve accepted gait, rig and effects. Temporary 12s specialist reload and shared compatible upgrades; track frame and cast counts. No formal Hub/sortie integration or final balance before field acceptance.

@@ -18,11 +18,14 @@ export const heroDeck=[
 ] as const;
 export type Upgrade=typeof heroDeck[number];
 export type UpgradeId=Upgrade['id'];
+// Isolated VF-02 playtest: exclude Vanguard-specific cards whose effects
+// have not been designed for Full Salvo or the fixed twin Gatlings.
+export const bastionTestDeck=heroDeck.filter(c=>!['twin','pierce','missiles','missileCycle'].includes(c.id));
 export const milestones=[25,85,160,250,340] as const;
 export class Hero{
  xp=0;chosen:Upgrade[]=[];offers:Upgrade[]=[];active:Upgrade|null=null;cooldown=0;missileCooldown=0;bonusBudget=10;
  private seenPosts=new Set<string>();private kills=0;private drops=0;
- constructor(private random:()=>number=Math.random){}
+ constructor(private random:()=>number=Math.random,private deck:readonly Upgrade[]=heroDeck){}
  get missileInterval(){return this.has('missileCycle')?4:6;}
  get missileProfile(){return {...VANGUARD_SALVO,targets:VANGUARD_SALVO.targets+(this.has('missiles')?1:0),perTarget:VANGUARD_SALVO.perTarget+(this.has('missiles')?1:0)};}
  get level(){return 1+this.chosen.length;}
@@ -32,7 +35,7 @@ export class Hero{
  reset(){this.xp=0;this.chosen=[];this.offers=[];this.active=null;this.cooldown=0;this.missileCooldown=0;this.bonusBudget=10;this.seenPosts.clear();this.kills=0;this.drops=0;}
  private draw(){
   if(this.offers.length||this.next===null||this.xp<this.next)return;
-  const pool=heroDeck.filter(c=>!this.has(c.id)&&(!this.active||c.kind!=='active'));
+  const pool=this.deck.filter(c=>!this.has(c.id)&&(!this.active||c.kind!=='active'));
   const picks:Upgrade[]=[];
   for(const branch of ['assault','logistics','commander'] as Branch[]){
    const candidates=pool.filter(c=>c.branch===branch);

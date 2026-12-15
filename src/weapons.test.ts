@@ -4,6 +4,8 @@ import {soundDesign} from './audio';
 import {deck,helicopter,type Card} from './army';
 import {Equipment} from './equipment';
 import {Combat} from './combat';
+import {Match,HQ_HP} from './match';
+import {HQ_X} from './map';
 import {GATLING_PAIR_DAMAGE_SCALE} from './bastion/gatling';
 import * as T from 'three';
 describe('weapon-owned presentation',()=>{
@@ -48,4 +50,19 @@ it('applies equal area damage independent of visual sweep; missiles share air an
  air.root.position.set(2,7,9);expect(shots.find(s=>s.air)!.target.position().y).toBeCloseTo(7.3);
  const hp=air.hp;shots.find(s=>s.air)!.target.hit(4);expect(air.hp).toBe(hp-4);
  expect(shots.filter(s=>!s.air&&s.target.position().x<0)).toHaveLength(8);
+});
+
+it('VF-02 attacks the HQ with real dual Gatlings and never fires the Vanguard rifle during Full Salvo',()=>{
+ const c=new Combat(new T.Scene()),m=new Match();c.heroGatling=true;c.rangedOnly=true;
+ let shots=0;
+ for(let i=0;i<100;i++){
+  c.update(.01,HQ_X-6,0,true,9,12,[],false,m,undefined,false,true);
+  expect(c.heroShots.every(s=>s.weapon==='bastionGatling')).toBe(true);
+  shots+=c.heroShots.length;
+ }
+ expect(shots).toBeGreaterThan(0);expect(m.orange).toBeCloseTo(HQ_HP-shots/2*9*GATLING_PAIR_DAMAGE_SCALE*.65);
+ expect(m.hqDamage.orange.hero).toBeCloseTo(HQ_HP-m.orange);
+ const before=m.orange;c.bastionOverride=true;
+ for(let i=0;i<100;i++){c.update(.01,HQ_X-6,0,true,9,12,[],false,m,undefined,false,true);expect(c.heroShots).toHaveLength(0);}
+ expect(m.orange).toBe(before);
 });

@@ -2,6 +2,8 @@ import type {SpecialWeapon} from '../special-weapon'
 import type {Vec} from '../sim'
 
 // Lab tuning, intentionally independent of Vanguard's target lock and upgrades.
+// Provisional live-match reload from release; free training remains unrestricted.
+export const BASTION_TEST_RELOAD=12
 export const FULL_SALVO_SECONDS=2.4,FULL_SALVO_RANGE=26,FULL_SALVO_HALF_ANGLE=Math.PI*50/180
 export const FULL_SALVO_PAIR_INTERVAL=.05,FULL_SALVO_WAVE_INTERVAL=.145,FULL_SALVO_WAVES=12
 export const FULL_SALVO_MISSILE_DAMAGE=4,FULL_SALVO_SPLASH=2.7,FULL_SALVO_DAMAGE_TICK=.1

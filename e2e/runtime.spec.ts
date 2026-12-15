@@ -1,5 +1,32 @@
 import {test,expect} from '@playwright/test';
 
+test('BASTION isolated field test starts a real match and fires Full Salvo from battle HUD',async({page},info)=>{
+ test.setTimeout(120000);
+ await page.goto('/game-astra.html?model=bastion&battle=1&camera=battle');
+ const game=page.locator('#game'),special=page.locator('#missile');
+ await expect(page.locator('#deckDialog')).toBeVisible({timeout:30000});
+ await page.locator('#deckLaunch').click();
+ await expect(game).toHaveAttribute('data-session','match',{timeout:20000});
+ await expect(game).toHaveAttribute('data-airframe','bastion');
+ await expect(game).toHaveAttribute('data-production-match','false');
+ await expect(page.locator('#matchTime')).not.toHaveText('7:00',{timeout:20000});
+ await expect(page.locator('#cards .unitCard')).toHaveCount(5);
+ await page.locator('#transform').click();
+ await expect(special).toHaveAttribute('data-state','ready',{timeout:20000});
+ await expect(page.locator('#missileLabel')).toHaveText('FULL SALVO');
+ const b=await special.boundingBox();expect(b).not.toBeNull();
+ await page.mouse.move(b!.x+b!.width/2,b!.y+b!.height/2);
+ await page.mouse.down();
+ await expect(page.locator('#salvoTactical')).toHaveAttribute('data-phase','aim',{timeout:10000});
+ if(info.project.name==='mobile')await page.mouse.move(b!.x+b!.width/2-20,b!.y+b!.height/2-12);
+ await page.mouse.up();
+ await expect(page.locator('#salvoTactical')).toHaveAttribute('data-phase','fire',{timeout:10000});
+ await expect(special).toHaveAttribute('data-state','cooling',{timeout:30000});
+ await expect(page.locator('#missileBadge')).toContainText('s');
+ await page.screenshot({path:'test-results/bastion-field-'+info.project.name+'.png'});
+});
+
+
 test('Thor controller selects real upgrade cards and confirms with A',async({page})=>{
  await page.addInitScript(()=>{
   const buttons=Array.from({length:17},()=>({pressed:false,value:0,touched:false})),axes=[0,0,0,0];

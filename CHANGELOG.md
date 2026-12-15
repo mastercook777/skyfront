@@ -1,3 +1,7 @@
+## v0.5.276 — VF-02 BASTION field playtest
+- Open an isolated real-match entry with normal loadout, opposing AI, capture, airlift and results; keep formal Vanguard deployment intact.
+- Full Salvo uses a provisional 12s reload, compatible shared upgrades, battle HUD and touch aim; paired Gatlings attack HQ normally. Preserve v0.5.274 crater/skill visuals, report selected frame and salvo casts.
+
 ## v0.5.275 — OP V2 S
 - Add an independent opening review with new winged Vanguard detail cels, a continuous melee shot, staged airlift, dedicated scenery, larger salvo inserts and a seam-free portrait rig. Keep R, V2 and the formal opening available.
 

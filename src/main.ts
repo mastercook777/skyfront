@@ -32,7 +32,7 @@ import {Army,deck,airDeck,rocketDeck,combinedAirDeck,heavyDeck,heavyMixedDeck,un
 import {updateUnitHealth} from './unit-health';
 import {CivilianDistrict} from './city';
 import {createHeroHealth} from './hero-health';
-import {Hero,milestones,type UpgradeId} from './hero';
+import {Hero,bastionTestDeck,milestones,type UpgradeId} from './hero';
 import {Awareness,drawMinimap,formatTime} from './awareness';
 import {frontStatus} from './frontline';
 import {cardArt} from './hero-icons';
@@ -40,7 +40,7 @@ import {HERO_REPAIR_RATE} from './repair-sites';
 import {SUPPLY_LINK_SECONDS,Territory,nearestLane} from './territory';
 import {bindBattleMouse} from './battle-mouse';
 import {LockOnWeapon,SpecialWeaponInput,LOCK_RANGE} from './special-weapon';
-import {FullSalvoWeapon,FULL_SALVO_RANGE,FULL_SALVO_HALF_ANGLE,FULL_SALVO_SECONDS,FULL_SALVO_WAVES,salvoPoint,sweepAngle,salvoRecoil,salvoDragHeading,salvoBackstepBlend} from './bastion/full-salvo';
+import {FullSalvoWeapon,BASTION_TEST_RELOAD,FULL_SALVO_RANGE,FULL_SALVO_HALF_ANGLE,FULL_SALVO_SECONDS,FULL_SALVO_WAVES,salvoPoint,sweepAngle,salvoRecoil,salvoDragHeading,salvoBackstepBlend} from './bastion/full-salvo';
 import {LockDisplay} from './lock-display';
 import {POST_X,HQ_X,FIELD_X,FIELD_Z,LIMIT_X,LIMIT_Z,walkable,safeStep,cityFlightHeight} from './map';
 import {applyArmorUpgrade,Match,HQ_HP,MATCH_SECONDS} from './match';
@@ -105,9 +105,10 @@ const transformation=new TransformationRig(plane,mech,scene);
 mechVisual?.packForm?.(transformation);
  // Optional independent LAB rig. Production retains the normal Vanguard path.
  const playable=mechVisual.createPlayable?.();if(playable)scene.add(playable.root);
+ const cargoMount=playable?new T.Group():plane;if(playable){cargoMount.name='bastion-cargo-mount';cargoMount.position.y=3.32;playable.root.add(cargoMount);}
  const showForm=(f:number,alive=true)=>{if(!playable){transformation.update(f,alive);return;}plane.visible=mech.root.visible=transformation.root.visible=false;playable.root.visible=alive;};
  let labFire=0,labSpin=0,labRotorSpeed=0,labAim=0;
- const syncPlayable=(f:number,phase:number,stride:number,aim:number|null,frame?:PlayableFrame)=>{if(!playable)return;const eased=f*f*(3-2*f);playable.root.position.set(plane.position.x,plane.position.y-3.32*(1-eased),plane.position.z);playable.root.rotation.set(plane.rotation.x,mech.root.rotation.y,plane.rotation.z,'YXZ');playable.update(f,phase,stride,aim,frame);};
+ const syncPlayable=(f:number,phase:number,stride:number,aim:number|null,frame?:PlayableFrame)=>{if(!playable)return;const eased=f*f*(3-2*f);cargoMount.position.y=3.32*(1-eased);cargoMount.visible=f<.05;playable.root.position.set(plane.position.x,plane.position.y-3.32*(1-eased),plane.position.z);playable.root.rotation.set(plane.rotation.x,mech.root.rotation.y,plane.rotation.z,'YXZ');playable.update(f,phase,stride,aim,frame);};
  const playableMuzzle=(secondary=false)=>playable?.muzzles[secondary?1:0].getWorldPosition(new T.Vector3())??rifleMuzzle(mech,secondary);
 // Touchstart/pointerdown alone do not reliably grant WebKit activation.
 const unlockSound=(event:Event)=>{if(event.isTrusted)void battleAudio.unlock();};
@@ -115,8 +116,8 @@ for(const event of ['touchend','pointerup','click','keydown'])scope.events(windo
 scope.events(window).addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')unlockSound(e);},{capture:true,passive:true});
  scope.events(document).addEventListener('visibilitychange',()=>{if(document.hidden)battleAudio.stopPreview();});
  const report=new BattleReport();const combat=new Combat(scene,report);if(playable){combat.rangedOnly=true;combat.heroGatling=true;combat.heroAirMuzzles=()=>playable.muzzles.map(o=>o.getWorldPosition(new T.Vector3()));}combat.reset();combat.fx.onGroundDisturbance=(x,z,r,f)=>{if(!simulator?.root.visible)vegetation.disturb(x,z,r,f);};combat.fx.onStructureImpact=(p,damage,radius)=>city.impact(p.x,p.z,damage,radius,(point,large)=>combat.fx.burst(point,large));
-const army=new Army(scene,plane,report);
-const hero=new Hero();const match=new Match();const awareness=new Awareness();let radarClock=0,warTtl=0,phaseName='OPENING',lastOrangeHp=HQ_HP,lastBlueHp=HQ_HP,assaultShown=false;const rival=new Rival(scene,report);combat.rival=rival;
+const army=new Army(scene,cargoMount,report);
+const hero=playable?new Hero(Math.random,bastionTestDeck):new Hero();const match=new Match();const awareness=new Awareness();let radarClock=0,warTtl=0,phaseName='OPENING',lastOrangeHp=HQ_HP,lastBlueHp=HQ_HP,assaultShown=false;const rival=new Rival(scene,report);combat.rival=rival;
 const oldTerritory=new Set(scene.children);const territory=new Territory(scene);const territoryArt=new T.Group();territoryArt.name='real-facility-art';if(simRequested){territoryArt.add(...scene.children.filter(o=>!oldTerritory.has(o)));scene.add(territoryArt);}
 const labels=[{id:'depotLabel',x:-HQ_X,y:5.3,z:0},...territory.posts.map(p=>({id:'postLabel'+p.name,x:POST_X,y:5.2,z:p.z})),...territory.repairs.sites.map(p=>({id:'repairLabel'+p.id,x:p.x,y:3.1,z:p.z+Math.sign(p.z)*3.1}))];
 el('worldLabels').innerHTML=labels.map(l=>'<div class="worldLabel" id="'+l.id+'"></div>').join('')+'<div id="playerHealth" hidden></div><div id="rivalHealth" hidden></div>';const playerHealth=createHeroHealth(el('playerHealth')),rivalHealth=createHeroHealth(el('rivalHealth'),true);
@@ -135,7 +136,7 @@ const productionMotion=mechVisual.createGroundMotion?.();
 const retreat=mechVisual.createRetreat?.();
 const battleDefaults:Config={...defaults,mechSpeed:productionMotion?defaults.mechSpeed:8};
 const labDefaults:Config={...battleDefaults,mechSpeed:mechVisual.trial?8:battleDefaults.mechSpeed};
-const config:Config={...labDefaults};let session:SessionMode='playground',pilot=start(),map=false,acc=0;let practiceSalvoCount=0,inspectMech=false;let bastionBattleView=!!playable&&route.searchParams.get('camera')==='battle';let inspectAngle='three',facilityView='';const facilityTargets:Record<string,Vec>={hq:{x:-HQ_X,z:0},enemy:{x:HQ_X,z:0},a:{x:0,z:-28},b:{x:0,z:0},c:{x:0,z:28},r:{x:0,z:14},forest:{x:-30,z:25},north:{x:-31,z:-23},eastcity:{x:31,z:-23},ruins:{x:-31,z:-23},river:{x:-12,z:12}};let camX=pilot.x,camZ=pilot.z;const presentation=new PilotPresentation(pilot);
+const config:Config={...labDefaults};let session:SessionMode='playground',pilot=start(),map=false,acc=0;let practiceSalvoCount=0,inspectMech=false;let bastionBattleView=!!playable&&(route.searchParams.get('camera')==='battle'||route.searchParams.get('battle')==='1');let inspectAngle='three',facilityView='';const facilityTargets:Record<string,Vec>={hq:{x:-HQ_X,z:0},enemy:{x:HQ_X,z:0},a:{x:0,z:-28},b:{x:0,z:0},c:{x:0,z:28},r:{x:0,z:14},forest:{x:-30,z:25},north:{x:-31,z:-23},eastcity:{x:31,z:-23},ruins:{x:-31,z:-23},river:{x:-12,z:12}};let camX=pilot.x,camZ=pilot.z;const presentation=new PilotPresentation(pilot);
 const padInput=new PadInput(),padMove:Vec={x:0,z:0};let padArmy=false;const keys=new Set<string>(),joystick:Vec={x:0,z:0};let ground=false,form=0,half=23,walk=0,groundVisualSpeed=0;
 function actionPadBadge(b:HTMLElement,key:string){let n=b.querySelector<HTMLElement>('.pad-action-key');if(!n){n=document.createElement('span');n.className='pad-key pad-action-key';n.setAttribute('aria-hidden','true');b.append(n);}n.dataset.padKey=key;n.textContent=key;}
 function renderTransformIcon(){const b=el('transform');b.innerHTML=ground?'<span class="hudIcon icon-flight" aria-hidden="true"></span><span class="legacyGlyph" aria-hidden="true">⇅</span><small>TAKE OFF</small><span class="actionState" id="action-transformState"></span>':'<span class="hudIcon icon-land" aria-hidden="true"></span><span class="legacyGlyph" aria-hidden="true">⇅</span><small>LAND</small><span class="actionState" id="action-transformState"></span>';b.setAttribute('aria-label',ground?'Take off and transform':'Land and transform');actionPadBadge(b,padLabels.transform);}
@@ -160,7 +161,7 @@ const lockWeapon=new LockOnWeapon<MissileTarget>({ready:specialReady,candidates:
  combat.salvo(origin(),pilot.heading,targets,origin,hero.missileProfile,form<.025?aircraftMissileOffset:undefined);
  if(session==='playground'){if(simRequested&&simCourse==='weapons'&&targets.length>=3)courseEvent('salvo3');practiceSalvoCount++;el('practiceNotice').textContent='MISSILE SALVO #'+practiceSalvoCount+' · '+targets.length+' LOCKS';}else{hero.missileCooldown=hero.missileInterval;}
 },cue:kind=>{battleAudio.play(kind==='scan'?'missileScan':kind==='full'?'missileFull':'missileLock',pilot);},empty:()=>{if(session==='playground')el('practiceNotice').textContent='No lock · hold SALVO near targets';else army.message='No missile lock · hold to acquire.';}});
-const fullSalvo=playable?new FullSalvoWeapon(specialReady,kind=>{battleAudio.play(kind==='prepare'?'missileScan':'missileFull',pilot);if(kind==='prepare'){fullSalvo!.aim(pilot.heading);salvoMouse=null;}if(kind==='release'){combat.beginBastionSalvo();pilot.vx=pilot.vz=0;pilot.heading=fullSalvo!.heading;presentation.reset(pilot);practiceSalvoCount++;el('practiceNotice').textContent='FULL SALVO #'+practiceSalvoCount+' · FIRE ALL';}}):null;
+const fullSalvo=playable?new FullSalvoWeapon(specialReady,kind=>{battleAudio.play(kind==='prepare'?'missileScan':'missileFull',pilot);if(kind==='prepare'){fullSalvo!.aim(pilot.heading);salvoMouse=null;}if(kind==='release'){combat.beginBastionSalvo();pilot.vx=pilot.vz=0;pilot.heading=fullSalvo!.heading;presentation.reset(pilot);practiceSalvoCount++;if(session==='match')hero.missileCooldown=BASTION_TEST_RELOAD;else el('practiceNotice').textContent='FULL SALVO #'+practiceSalvoCount+' · FIRE ALL';}}):null;
 let salvoMouse:{x:number;y:number}|null=null, salvoSource='',salvoDrag:{id:number;x:number;y:number}|null=null,salvoBackstep=0;
 let aimGuide:HTMLElement|null=null;
 function updateSalvoDrag(e:PointerEvent){
@@ -236,7 +237,7 @@ if(sector){
  };
  el('labStart').insertAdjacentElement('afterend',cameraSwitch);
  const skill=el('practiceSalvo');
- skill.setAttribute('aria-label','Hold and drag to aim Full Salvo; release to fire (mech only)');
+ for(const id of ['practiceSalvo','missile'])el(id).setAttribute('aria-label','Hold and drag to aim Full Salvo; release to fire (mech only)');
  aimGuide=document.createElement('span');aimGuide.className='salvoAimGuide';aimGuide.hidden=true;aimGuide.setAttribute('aria-hidden','true');aimGuide.innerHTML='<i></i>';skill.append(aimGuide);
  scope.events(window).addEventListener('mousemove',e=>{if(fullSalvo?.preparing&&salvoSource==='mouse'&&(e.buttons&2))salvoMouse={x:e.clientX,y:e.clientY};});
 }
@@ -250,11 +251,12 @@ function setActionState(id:string,state:ActionState,progress:number,message:stri
 }
 function renderSpecial(){
  if(fullSalvo){
-  const b=el('practiceSalvo'),busy=fullSalvo.preparing||fullSalvo.active,ready=ground&&form>.985&&combat.hp>0;
-  const progress=fullSalvo.active?1-fullSalvo.elapsed/FULL_SALVO_SECONDS:fullSalvo.preparing?fullSalvo.charge:0;
-  setActionState('practiceSalvo',!ready?'blocked':busy?'active':'ready',progress,!ready?'MECH ONLY':fullSalvo.active?'FIRING':fullSalvo.preparing?'ARMING':'READY');
+  const id=session==='playground'?'practiceSalvo':'missile',b=el<HTMLButtonElement>(id),busy=fullSalvo.preparing||fullSalvo.active,ready=ground&&form>.985&&combat.hp>0,cd=session==='match'?hero.missileCooldown:0;
+  const progress=fullSalvo.active?1-fullSalvo.elapsed/FULL_SALVO_SECONDS:fullSalvo.preparing?fullSalvo.charge:cd>0?cd/BASTION_TEST_RELOAD:0;
+  setActionState(id,!ready?'blocked':busy?'active':cd>0?'cooling':'ready',progress,!ready?'MECH ONLY':fullSalvo.active?'FIRING':fullSalvo.preparing?'ARMING':cd>0?'RELOADING':'READY');
   b.querySelector('small')!.textContent='FULL SALVO';b.setAttribute('aria-pressed',String(busy));b.dataset.lockState=busy?'full':'idle';b.dataset.lockCount='0';
-  el('practiceSalvoBadge').textContent=fullSalvo.active?(FULL_SALVO_SECONDS-fullSalvo.elapsed).toFixed(1)+'s':'';
+  b.disabled=!ready||(!busy&&cd>0);if(aimGuide&&aimGuide.parentElement!==b)b.append(aimGuide);
+  el(id==='missile'?'missileBadge':'practiceSalvoBadge').textContent=fullSalvo.active?(FULL_SALVO_SECONDS-fullSalvo.elapsed).toFixed(1)+'s':cd>0?cd.toFixed(1)+'s':'';
   if(salvoHud){
    salvoHud.hidden=!busy;salvoHud.dataset.phase=fullSalvo.active?'fire':'aim';salvoHud.style.setProperty('--salvo-progress',String(progress));
    salvoHud.querySelector('[data-salvo-status]')!.textContent=fullSalvo.active?'FIRE ALL':fullSalvo.charge>=1?'ARMED':'ARMING';
@@ -344,8 +346,8 @@ game.addEventListener('touchstart',e=>{
  if(!target||target.disabled||!target.closest('.actions,#topTools,#cards,#heroHud,#heroChoices,#armyDetails,#minimap'))return;
  if(target.id==='load'||target.id==='missile'||target.id==='practiceSalvo'||target.id==='reset'||target.id==='startBattle'||target.closest('#heroChoices'))return;e.preventDefault();target.click();
 },{passive:false});
-el('overview').onclick=toggleMap;el('minimap').onclick=toggleMap;el('reset').onclick=reset;el('replay').onclick=()=>{enterMode('match');beginLiveSortie(scope.runtime);};el('exportBattleReport').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(battleReportData(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='skyfront-'+CURRENT_VERSION+'-battle.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-function battleReportData(){return {version:CURRENT_VERSION,outcome:match.outcome,elapsed:match.elapsed,blueDeck:activeDeck.map(c=>c.id),orangeDeck:enemyDeck.map(c=>c.id),hqDamage:match.hqDamage,summary:{blueHQ:match.blue,orangeHQ:match.orange,bluePosts:territory.blue,orangePosts:territory.orange,bluePostSeconds:awareness.blueSeconds,orangePostSeconds:awareness.orangeSeconds,blueLevel:hero.level,orangeLevel:rival.hero.level,blueBuild:hero.chosen.map(c=>c.id),orangeBuild:rival.hero.chosen.map(c=>c.id),blueDeaths:match.deaths,orangeDeaths:combat.rivalKills,blueKills:combat.kills,orangeKills:rival.kills,blueFieldRepair:territory.repairs.healed.blue,orangeFieldRepair:territory.repairs.healed.orange},...report.snapshot()};}
+el('overview').onclick=toggleMap;el('minimap').onclick=toggleMap;el('reset').onclick=reset;el('replay').onclick=()=>{enterMode('match');if(!playable)beginLiveSortie(scope.runtime);};el('exportBattleReport').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(battleReportData(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='skyfront-'+CURRENT_VERSION+'-battle.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+function battleReportData(){return {version:CURRENT_VERSION,frame:playable?'bastion':'vanguard',...(playable?{fullSalvoCasts:practiceSalvoCount}:{}),outcome:match.outcome,elapsed:match.elapsed,blueDeck:activeDeck.map(c=>c.id),orangeDeck:enemyDeck.map(c=>c.id),hqDamage:match.hqDamage,summary:{blueHQ:match.blue,orangeHQ:match.orange,bluePosts:territory.blue,orangePosts:territory.orange,bluePostSeconds:awareness.blueSeconds,orangePostSeconds:awareness.orangeSeconds,blueLevel:hero.level,orangeLevel:rival.hero.level,blueBuild:hero.chosen.map(c=>c.id),orangeBuild:rival.hero.chosen.map(c=>c.id),blueDeaths:match.deaths,orangeDeaths:combat.rivalKills,blueKills:combat.kills,orangeKills:rival.kills,blueFieldRepair:territory.repairs.healed.blue,orangeFieldRepair:territory.repairs.healed.orange},...report.snapshot()};}
 let reportCopyEpoch=0;
 function resetReportCopy(){reportCopyEpoch++;el('copyReportLabel').textContent='COPY BATTLE REPORT';el('copyReportStatus').textContent='';el('copyReportFallback').hidden=true;el<HTMLTextAreaElement>('copyReportText').value='';el<HTMLButtonElement>('copyBattleReport').disabled=false;}
 function copyReportLegacy(text:string){const input=document.createElement('textarea');input.value=text;input.readOnly=true;input.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;font-size:16px;';document.body.append(input);try{input.focus({preventScroll:true});input.select();input.setSelectionRange(0,text.length);return typeof document.execCommand==='function'&&document.execCommand('copy');}catch{return false;}finally{input.remove();}}
@@ -370,7 +372,6 @@ function armyLineup(){
  el('practiceNotice').textContent='ARMY LINEUP · INF / TNK / ART / AA / REP / HEL / RKT / HTK';setPanel(false);
 }
 function enterMode(mode:SessionMode){
- if(playable&&mode==='match')return;
  if(simBuilding)finishSimulatorBuild();
  liveSortie.cancel();restoreEntryQuality();battleBoundary.update(0,0,false);if(entryScenery)entryScenery.visible=false;entryWake?.hide();perspectiveCamera.fov=22;perspectiveCamera.updateProjectionMatrix();
  el('deckDialog').hidden=true;
@@ -384,7 +385,7 @@ function enterMode(mode:SessionMode){
  el('statusMode')?.replaceChildren(vr?'SIMULATOR':practice?'PLAYGROUND':'BATTLE');
  if(vr){el('startBattle').innerHTML='<span class="modeLabel">EXIT SIM</span>';el('startBattle').setAttribute('aria-label','Exit simulator to Command Hub');el('startBattle').title='Exit simulator to Command Hub';el('returnTitle').setAttribute('href',simReturn(simCourse));el('returnTitle').textContent='RETURN TO COMMAND HUB ›';}else el('returnTitle').setAttribute('href','./hangar.html');
  if(simMusicButton)simMusicButton.hidden=!vr;
- if(mode==='match'){Object.assign(config,battleDefaults);renderSettings();}else if(mechVisual.trial){Object.assign(config,labDefaults);renderSettings();}
+ if(mode==='match'){Object.assign(config,battleDefaults);if(playable){bastionBattleView=true;weakPerspective=true;el<HTMLSelectElement>('cameraStyle').value='perspective';game.dataset.bastionCamera='battle';}renderSettings();}else if(mechVisual.trial){Object.assign(config,labDefaults);renderSettings();}
  setPanel(false);reset();refreshUpdateUI();
 }
 function drop(){const infantry=airliftPractice()&&army.cargo.some(c=>c.id==='infantry');if(!simBuilding&&(session==='match'||airliftPractice())&&match.outcome==='playing'&&combat.hp>0&&army.drop(pilot.x,pilot.z,!ground&&form<.05,config.altitude,hero.has('shield'))){battleAudio.play('deploy',pilot);if(infantry&&inDropZone(pilot)){courseEvent('arrive');courseEvent('drop');}}}
@@ -404,7 +405,7 @@ for(const id of ['missile','practiceSalvo']){
   if(e.button!==0)return;e.preventDefault();
   if(beginSpecial('pointer:'+e.pointerId)){
    button.setPointerCapture(e.pointerId);
-   if(fullSalvo&&id==='practiceSalvo'&&(e.pointerType==='touch'||e.pointerType==='pen'||game.dataset.layout==='touch')){
+   if(fullSalvo&&(e.pointerType==='touch'||e.pointerType==='pen'||game.dataset.layout==='touch')){
     salvoDrag={id:e.pointerId,x:e.clientX,y:e.clientY};if(aimGuide)aimGuide.hidden=false;renderSpecial();
    }
   }
@@ -445,7 +446,7 @@ el('deckSlots').onclick=e=>{const b=(e.target as Element).closest<HTMLButtonElem
 el('deckChoices').onclick=e=>{const b=(e.target as Element).closest<HTMLButtonElement>('[data-unit]');if(!b||b.disabled)return;const card=unitCatalog.find(c=>c.id===b.dataset.unit);if(!card)return;draft=draft.includes(card)?draft.filter(c=>c!==card):draft.length<5?[...draft,card]:draft;el<HTMLSelectElement>('deckQuick').value='';drawDeck();};
 el<HTMLSelectElement>('deckQuick').onchange=e=>{const key=(e.target as HTMLSelectElement).value;if(Object.prototype.hasOwnProperty.call(PRESETS,key)){draft=[...PRESETS[key as Preset]];drawDeck();}};
 el<HTMLSelectElement>('opponentDeck').onchange=e=>{draftOpponent=(e.target as HTMLSelectElement).value;};
-function deployDeck(cards:readonly Card[],opponent:string,direct=false){if(playable)return;const selected=parseDeck(ids(cards));if(!selected||!isOpponentMode(opponent))return;applyDeck(selected);opponentMode=opponent;saveBattleSetup({cards:activeDeck,opponent:opponentMode});enemyDeck=rivalDeck(activeDeck,opponentMode);enterMode('match');beginLiveSortie(direct);}
+function deployDeck(cards:readonly Card[],opponent:string,direct=false){const selected=parseDeck(ids(cards));if(!selected||!isOpponentMode(opponent))return;applyDeck(selected);opponentMode=opponent;if(!playable)saveBattleSetup({cards:activeDeck,opponent:opponentMode});enemyDeck=rivalDeck(activeDeck,opponentMode);enterMode('match');if(!playable)beginLiveSortie(direct);}
 el('deckLaunch').onclick=()=>deployDeck(draft,draftOpponent);
 el<HTMLSelectElement>('deckPreset').onchange=e=>{if(session!=='playground')return;const key=(e.target as HTMLSelectElement).value;if(!Object.prototype.hasOwnProperty.call(PRESETS,key)){openDeck();return;}applyDeck(PRESETS[key as Preset]);reset();el('notice').textContent='Next battle: '+activeDeck.map(c=>c.icon).join(' / ');};
 applyDeck(activeDeck);
@@ -481,7 +482,7 @@ function renderHero(){
  renderBuildTrack();
  el('heroLevel').textContent='LV. '+hero.level;el('heroLevel').dataset.level=String(hero.level);updateLiveMeter(el('heroXp'),hero.progress);el('heroXpText').textContent=hero.next===null?'MAX':Math.min(Math.floor(hero.xp),hero.next)+'/'+hero.next;
  const upgrade=el<HTMLButtonElement>('upgrade');upgrade.disabled=!hero.offers.length;upgrade.querySelector('.legacyLabel')!.textContent=hero.offers.length?'▲ UPGRADE READY':hero.next===null?'MAX LEVEL':game.dataset.gamepad==='true'?'UPGRADE · X':'UPGRADE · Q';el('heroHud').classList.toggle('upgradeReady',!!hero.offers.length);
- const skill=el<HTMLButtonElement>('skill');skill.hidden=!hero.active;skill.disabled=hero.cooldown>0||combat.hp<=0;el('skillLabel').textContent=hero.active?(hero.active.id==='repair'?'REPAIR':'SQUAD'):'SKILL';const skillHUD=cooldownHUD(hero.cooldown,hero.active?.id==='repair'?20:24,combat.hp<=0);setActionState('skill',skillHUD.state,skillHUD.progress,skillHUD.text);skill.title=hero.active?.name??'Active skill';skill.setAttribute('aria-label',skill.title);el('skillIcon').querySelector('.hudIcon')!.className='hudIcon icon-'+(hero.active?.id==='repair'?'health':'skill');el('skillBadge').textContent=hero.cooldown>0?Math.ceil(hero.cooldown)+'s':'';const missile=el<HTMLButtonElement>('missile');missile.disabled=hero.missileCooldown>0||combat.hp<=0;el('missileLabel').textContent='MISSILE';
+ const skill=el<HTMLButtonElement>('skill');skill.hidden=!hero.active;skill.disabled=hero.cooldown>0||combat.hp<=0;el('skillLabel').textContent=hero.active?(hero.active.id==='repair'?'REPAIR':'SQUAD'):'SKILL';const skillHUD=cooldownHUD(hero.cooldown,hero.active?.id==='repair'?20:24,combat.hp<=0);setActionState('skill',skillHUD.state,skillHUD.progress,skillHUD.text);skill.title=hero.active?.name??'Active skill';skill.setAttribute('aria-label',skill.title);el('skillIcon').querySelector('.hudIcon')!.className='hudIcon icon-'+(hero.active?.id==='repair'?'health':'skill');el('skillBadge').textContent=hero.cooldown>0?Math.ceil(hero.cooldown)+'s':'';const missile=el<HTMLButtonElement>('missile');if(!playable){missile.disabled=hero.missileCooldown>0||combat.hp<=0;el('missileLabel').textContent='MISSILE';}else renderSpecial();
  const panel=el('heroChoices');panel.hidden=choiceMode==='closed';if(panel.hidden)return;cancelSpecial();
  const cards=choiceMode==='offers'?hero.offers:hero.chosen;
  el('choiceTitle').textContent=choiceMode==='offers'?'LEVEL UP · CHOOSE ONE':'YOUR BUILD';
@@ -947,7 +948,7 @@ enterMode('playground');
 // before entering either playable scene; never perform warmup on lock input.
 lockDisplay.prewarm(renderer);
 if(hubRequested){for(const key of ['deploy','army','rival'])entryUrl.searchParams.delete(key);try{if(!scope.runtime)history.replaceState(history.state,'',entryUrl);}catch{}if(hubSetup)deployDeck(hubSetup.cards,hubSetup.opponent,true);else openDeck();}
-else if(entryUrl.searchParams.get('prepare')==='1')openDeck();
+else if(entryUrl.searchParams.get('prepare')==='1'||playable&&entryUrl.searchParams.get('battle')==='1')openDeck();
 else if(simRequested)beginSimulatorBuild();
 scope.frame(frame);void checkUpdates(false,true);
 

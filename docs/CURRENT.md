@@ -1,4 +1,4 @@
-# Current handoff — v0.5.275
+# Current handoff — v0.5.276
 Updated 2026-12-15. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## OP V2 S · review only
@@ -22,6 +22,7 @@ Producer requests a retrospective for team sharing. `history.html` links twelve 
 Producer requests one utility UI for all labs, without deleting saved content. New `workspace.html` groups 25 entry points including both opt-in cast=new previews, offers search/favorites/recent and opens independent tabs by default. Original URLs, experiment data, storage keys and production scenes retained. Prebuild route/syntax checks; online and producer visual acceptance pending.
 
 ## VF-02 BASTION
+Producer accepts the Full Salvo visuals and v0.5.274 crater baseline. v0.5.276 opens an opt-in real match via /game-astra.html?model=bastion&battle=1&camera=battle (normal deck, AI, territory, economy, transport, upgrades and results). No production frame selection or sortie promotion; direct field entry. Provisional 12s reload from release, no Vanguard-only weapon cards, paired Gatlings vs HQ, unit-only Full Salvo and report frame/cast count. Live balance and producer playtest pending.
 v0.5.274 deepens micro-rocket crater pigment and increases core opacity only; Gatling decals, crater silhouette, size, lifespan and gameplay unchanged. Producer visual review pending.
 v0.5.270 refines impact decals only: smaller flattened Gatling gouges, softer broken-rim rocket craters, grass/road pigment variants and coordinate-seeded shape/size variety. Persistent empty-sector marks and bounded pool retained; no weapon, camera or control changes. Actual visual review pending.
 v0.5.269 completes directional aim-walk beyond the v0.5.268 reverse fix: forward, reverse, lateral and diagonal travel uses aim-relative ankle displacement, widened lateral stance and flattened side-step toe roll; preserve the ordinary gait. Adds eight-direction ground-contact and displacement regression. Visual acceptance pending.
