@@ -12,18 +12,35 @@ const {smoothstep,lerp,clamp}=T.MathUtils
 const half=Math.PI/2
 const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 
-// Walk-only adaptation of the original Vanguard stance/swing foot target.
-// Keep support travel tied to accepted pilot displacement; never blend into a run.
-const tau=Math.PI*2, support=.62
-const walkCycle=(stride:number)=>4.8*Math.max(.20,clamp(stride,0,1))
+// VF-02 only: a heavy, continuous walk. At 8 m/s one full left/right
+// cycle takes .70s. Both feet share the ground during weight transfer.
+const tau=Math.PI*2, support=.56
+export const walkCycle=(stride:number)=>5.6*Math.max(.20,clamp(stride,0,1))
 export function advanceBastionWalk(phase:number,distance:number,stride:number){
  return stride<.025||distance<=0?phase:(phase+tau*distance/walkCycle(stride))%tau
 }
+// Key poses are expressed in ankle space, not borrowed joint angles.
+// A small heel strike, flat load-bearing middle, toe-off, knee-led swing
+// and forward extension. Positive pitch rolls the toe down.
+const swingKeys=[
+ [0,-1,0,.20],[.18,-.91,.18,.34],[.40,-.48,.39,.24],
+ [.62,.18,.40,.015],[.83,.78,.19,-.12],[1,1,0,-.10]
+] as const
 export function bastionWalkFoot(phase:number,stride:number,side:number){
  const u=((phase/tau+(side<0?0:.5))%1+1)%1
  const contact=u<support,t=contact?u/support:(u-support)/(1-support)
- const ease=t*t*(3-2*t),span=walkCycle(stride)*support*.5
- return {z:span*(contact?1-2*t:2*ease-1),lift:contact?0:.23*stride*Math.sin(Math.PI*t)**2}
+ const span=walkCycle(stride)*support*.5,weight=smoothstep(stride,0,.25)
+ if(contact)return {z:span*(1-2*t),lift:0,pitch:weight*(-.10*(1-smoothstep(t,0,.18))+.20*smoothstep(t,.76,1)),contact}
+ let k=1
+ while(k<swingKeys.length-1&&t>swingKeys[k][0])k++
+ const a=swingKeys[k-1],b=swingKeys[k],ease=smoothstep(t,a[0],b[0])
+ return {z:span*lerp(a[1],b[1],ease),lift:weight*lerp(a[2],b[2],ease),pitch:weight*lerp(a[3],b[3],ease),contact}
+}
+// Actual VF-02 sole profile, including the extended toe (armor.ts).
+// Raise the ankle as the tread rolls so its lowest point stays on the plane.
+function soleHeight(pitch:number){
+ const c=Math.cos(pitch),s=Math.sin(pitch)
+ return Math.max(.22*c-.443*1.083*s,.22*c+.802*1.083*s,.217*c+.872*1.083*s)
 }
 export type BastionFrame={fire:number;spin:number;recoil:number;target?:T.Vector3|null;speed:number;now:number;engine?:boolean}
 // Like Vanguard's shared bridge tracks, each module has a flight socket and a
@@ -38,6 +55,7 @@ export function createBastion(near=true){
  const inverse=new T.Matrix4(),local=new T.Matrix4()
  let gaitPhase=0,gaitStride=0,action:BastionFrame|undefined
  const plumes:T.Mesh[]=[],guns:T.Group[]=[],rotors:T.Group[]=[]
+ const walkTargets:Array<{x:number;y:number;z:number;yaw:number;pitch:number;idleX:number;idleZ:number;side:number}>=[]
  const joints:Array<(f:number)=>void>=[]
  const tracks:Array<(f:number)=>void>=[]
  function shared(name:string,start:Point,target:T.Group,at:Point,angles:Point,size:Point,
@@ -109,6 +127,8 @@ export function createBastion(near=true){
   const standing=new T.Quaternion().setFromEuler(new T.Euler(pitch,yaw,s*roll,'YZX'))
   const footLock=standing.clone().multiply(new T.Quaternion().setFromAxisAngle(v(1),flex)).invert()
    .multiply(new T.Quaternion().setFromAxisAngle(v(0,1),yaw))
+  const idleAnkle=v(0,-thigh,0).add(v(0,-shin,0).applyAxisAngle(v(1),flex)).applyQuaternion(standing)
+  const target={x:0,y:0,z:0,yaw:0,pitch:0,idleX:hip.position.x+idleAnkle.x,idleZ:idleAnkle.z,side:s};walkTargets.push(target)
   joints.push(f=>{
    const t=smoothstep(f,.094,.894),open=smoothstep(f,.216,.869)
    hip.quaternion.identity().slerp(standing,t)
@@ -117,17 +137,21 @@ export function createBastion(near=true){
    foot.scale.z=lerp(.673,1.083,t)
    foot.quaternion.slerp(footLock,t)
    if(gaitStride>0){
-    const step=bastionWalkFoot(gaitPhase,gaitStride,s),z=lerp(dz,step.z,smoothstep(gaitStride,0,.18))
-    const down=(pelvis.position.y-ANKLE_HEIGHT-step.lift)/Math.cos(roll)
-    const d=clamp(Math.hypot(down,z),.12,thigh+shin-.002)
+    // Solve all three coordinates of the target in pelvis space. Do not
+    // rotate a sagittal solution afterwards (that moves the support foot).
+    const dx=target.x-pelvis.position.x-hip.position.x
+    const dy=pelvis.position.y-target.y,dz=target.z-pelvis.position.z
+    const down=Math.hypot(dx,dy)
+    const d=clamp(Math.hypot(down,dz),.12,thigh+shin-.002)
     const bend=Math.acos(clamp((d*d-thigh*thigh-shin*shin)/(2*thigh*shin),-1,1))
-    const swing=-Math.atan2(z,down)-Math.acos(clamp((thigh*thigh+d*d-shin*shin)/(2*thigh*d),-1,1))
-    hip.rotation.set(swing,yaw,s*roll,'YZX');knee.rotation.x=bend
-    foot.quaternion.copy(hip.quaternion).multiply(new T.Quaternion().setFromAxisAngle(v(1),bend)).invert().multiply(new T.Quaternion().setFromAxisAngle(v(0,1),yaw))
+    const swing=-Math.atan2(dz,down)-Math.acos(clamp((thigh*thigh+d*d-shin*shin)/(2*thigh*d),-1,1))
+    hip.rotation.set(swing,0,Math.atan2(dx,dy),'YZX');knee.rotation.x=bend
+    const planted=new T.Quaternion().setFromEuler(new T.Euler(target.pitch,target.yaw,0,'YXZ'))
+    foot.quaternion.copy(hip.quaternion).multiply(new T.Quaternion().setFromAxisAngle(v(1),bend)).invert().multiply(planted)
    }
    // Retain the original folded arm path, then settle into a low heavy-weapon carry.
    const pose=smoothstep(f,.78,1),fire=clamp(action?.fire??0,0,1)
-   const sway=.055*gaitStride*Math.cos(gaitPhase+(s<0?0:Math.PI))*(1-fire)
+   const sway=.032*gaitStride*Math.cos(gaitPhase+(s<0?0:Math.PI))*(1-fire)
    const recoil=(action?.recoil??0)*fire
    arm.rotation.set(lerp(-.054*open,lerp(-.075,-.69,fire)+sway+.025*recoil,pose),
     s*lerp(.035*open,.045,pose),s*lerp(lerp(half,.353,open),lerp(.29,.23,fire),pose))
@@ -149,13 +173,23 @@ export function createBastion(near=true){
   gaitPhase=phase;gaitStride=f>=.985?clamp(stride,0,1)*smoothstep(f,.985,1):0
   pelvis.position.set(0,lerp(3.281,3.085,t)+.287*Math.sin(Math.PI*t),lerp(-.35,0,t))
   if(gaitStride>0){
-   pelvis.position.y-=.12*gaitStride+.025*gaitStride*(1-Math.cos(phase*2))
-   for(const s of [-1,1]){const step=bastionWalkFoot(gaitPhase,gaitStride,s),z=lerp(s===1?.04:.164,step.z,smoothstep(gaitStride,0,.18));pelvis.position.y=Math.min(pelvis.position.y,ANKLE_HEIGHT+step.lift+Math.cos(.213)*Math.sqrt(Math.max(.01,(thigh+shin-.003)**2-z*z)))}
+   const w=smoothstep(gaitStride,0,.28)
+   pelvis.position.x=-.085*w*Math.sin(phase)
+   pelvis.position.y=lerp(3.085,2.94-.035*Math.cos(2*phase),w)
+   for(const target of walkTargets){
+    const step=bastionWalkFoot(phase,gaitStride,target.side)
+    target.x=lerp(target.idleX,target.side*.94,w)
+    target.z=lerp(target.idleZ,step.z,w)
+    target.pitch=step.pitch*w;target.yaw=target.side*lerp(.231,.10,w)
+    target.y=soleHeight(target.pitch)+step.lift*w
+    const dx=target.x-pelvis.position.x-target.side*.436,dz=target.z-pelvis.position.z
+    pelvis.position.y=Math.min(pelvis.position.y,target.y+Math.sqrt(Math.max(.01,(thigh+shin-.004)**2-dx*dx-dz*dz)))
+   }
   }
   pelvis.rotation.x=half*(1-t)
   pelvis.scale.set(1,lerp(.838,1,t),lerp(.493,1,t))
-  body.rotation.x=-.057*t-.022*gaitStride+.012*(frame?.recoil??0)*(frame?.fire??0)
-  body.rotation.z=.014*gaitStride*Math.sin(phase)
+  body.rotation.x=-.057*t-.015*gaitStride+.012*(frame?.recoil??0)*(frame?.fire??0)
+  body.rotation.z=.012*gaitStride*Math.sin(phase)
   if(frame&&f>.985&&gaitStride<.025)body.rotation.x+=.008*Math.sin(frame.now*.0018)*(1-frame.fire)
   body.rotation.y=aim===null?0:clamp(Math.atan2(Math.sin(aim),Math.cos(aim)),-1.15,1.15)*smoothstep(f,.95,1)
   head.rotation.x=.103*t

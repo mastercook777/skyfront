@@ -10,10 +10,28 @@ describe('VF-02 lab rig',()=>{
   const idle=[dir(0),dir(1)],arms=b.arms.map(a=>a.rotation.x);
   b.update(1,0,0,0,{...frame,fire:1,spin:1.2});b.root.updateMatrixWorld(true);
   for(let i=0;i<2;i++){expect(b.arms[i].rotation.x).toBeLessThan(arms[i]-.4);expect(dir(i).y).toBeGreaterThan(idle[i].y+.15);expect(b.rotors[i].rotation.z).toBeCloseTo(1.2)}
-  expect(advanceBastionWalk(0,4.8,1)).toBeCloseTo(0);
+  expect(advanceBastionWalk(0,5.6,1)).toBeCloseTo(0);
   expect(bastionWalkFoot(Math.PI,1,-1).lift).toBe(0);
   b.update(0,0,0,null,frame);expect(b.plumes.every(p=>p.visible&&p.parent?.name.startsWith('nacelle'))).toBe(true);
   b.update(1,0,0,null,frame);expect(b.plumes.every(p=>!p.visible)).toBe(true);
+ });
+ it('keeps a supporting sole planted throughout the heavy gait, including toe roll and heel strike',()=>{
+  const b=createBastion(false)
+  for(const stride of [.05,.2,.5,1])for(let k=0;k<64;k++){
+   const phase=k*Math.PI/32
+   b.update(1,phase,stride);b.root.updateMatrixWorld(true)
+   const soles=b.feet.map(f=>new T.Box3().setFromObject(f,true).min.y)
+   const contacts=[-1,1].map(side=>bastionWalkFoot(phase,stride,side).contact)
+   expect(contacts.some(Boolean)).toBe(true)
+   expect(Math.min(...soles)).toBeGreaterThan(-.012)
+   for(let i=0;i<2;i++)if(contacts[i])expect(Math.abs(soles[i])).toBeLessThan(.012)
+  }
+  // During a flat supporting stride, root travel and local ankle travel cancel.
+  const phase=Math.PI*.35,dist=.2
+  b.update(1,phase,1);const a=b.feet[0].getWorldPosition(new T.Vector3())
+  b.root.position.z=dist;b.update(1,advanceBastionWalk(phase,dist,1),1)
+  const z=b.feet[0].getWorldPosition(new T.Vector3()).z
+  expect(Math.abs(z-a.z)).toBeLessThan(.01)
  });
  it('moves alternating feet and preserves the approved stationary pose; both live muzzles follow the held guns',()=>{
   const b=createBastion(false);b.root.updateMatrixWorld(true);const initial=b.feet.map(x=>x.getWorldPosition(new T.Vector3()));

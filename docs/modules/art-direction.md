@@ -43,3 +43,5 @@ VF-02 R3 retains the R2 helmet, recessed ducts and standing proportions. Counter
 VF-02 playable training: `game-astra.html?model=bastion` uses the same R3 shared rig, distance-driven ground foot targets and paired gun muzzle sockets. Restrict to free Playground (not production battles); retain the inspection page. Ground speed 8 is provisional, weapon behavior is a lab-only baseline without a saber. Do not promote the unreviewed locomotion or combat balance into production.
 
 VF-02 motion pass (v0.5.249): preserve R3 geometry and shared conversion; fixed distance-driven walk with stable chest, low outward carry and shoulder-led dual firing, rotating barrel clusters, actual nozzle-mounted Vanguard afterglow (flight only). No change to combat tuning or production Vanguard. Review in driving LAB.
+
+VF-02 v0.5.250: producer chooses fast, heavy walking instead of the reference mech's jog. Dedicated ankle-space heel strike, flat support, toe-off and knee-led swing keys; solve actual VF-02 leg geometry against the sole and preserve continuous contact. Keep 8 m/s, dual carry/attack, flight FX and conversion unchanged. No propulsion during walking.
