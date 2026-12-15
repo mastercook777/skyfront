@@ -306,7 +306,7 @@ function updateBladeTrail(m:ReturnType<typeof createMech>,progress:number,dt:num
  t.ribbon.geometry.setDrawRange(0,offset/3);t.ribbon.geometry.attributes.position.needsUpdate=true;t.ribbon.geometry.attributes.color.needsUpdate=true;t.ribbon.visible=offset>0;
  t.ribbon.material.opacity=.82;
 }
-function syncWeapons(m:ReturnType<typeof createMech>){
+export function syncWeapons(m:ReturnType<typeof createMech>){
  const w=weaponMountWeights(m.equipment);m.root.updateWorldMatrix(true,true);
  moveMount(m.root,m.gun,m.rifleRack,m.rifleHand,w.rifleHand);
  moveMount(m.root,m.blade,m.saberRack,m.saberHand,w.saberHand);

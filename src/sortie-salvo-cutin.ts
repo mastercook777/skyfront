@@ -69,7 +69,7 @@ function projectGlass(c:CanvasRenderingContext2D,src:HTMLCanvasElement){
   c.drawImage(src,0,y,340,2,0,0,340,2.12);c.restore();
  }
 }
-function fireControl(c:CanvasRenderingContext2D,t:number,consoleArt:HTMLImageElement){
+export function fireControl(c:CanvasRenderingContext2D,t:number,consoleArt:HTMLImageElement){
  const q=salvoCue(t),hot=q.locked===4,color=hot?'255,170,84':'103,231,180';
  const shake=Math.sin(t*31)*.45;
  c.save();c.translate(-5+shake,-78);c.scale(.85,.85);c.transform(1,-.095,0,1,0,0);
@@ -93,7 +93,7 @@ export function releasePaintPose(t:number){
  const q=salvoCue(t),fire=t>=SALVO_FIRE,age=t-SALVO_FIRE;
  return {frame:fire?'pressed':'ready',visible:q.right>.001,flash:fire?1-ease(age/.19):0} as const;
 }
-function releaseControl(c:CanvasRenderingContext2D,t:number,ready:HTMLImageElement,pressed:HTMLImageElement){
+export function releaseControl(c:CanvasRenderingContext2D,t:number,ready:HTMLImageElement,pressed:HTMLImageElement){
  const m=releasePaintPose(t),art=m.frame==='pressed'?pressed:ready;
  // Same 3:2 camera framing on both full cels. Tiny vertical crop only;
  // the drawing never changes aspect or deforms. Hold the pressed cel

@@ -13,7 +13,7 @@ export function glow(c:C,x:number,y:number,rx:number,ry:number,color:string,alph
 function fill(c:C,d:string,color:string){c.fillStyle=color;c.fill(new Path2D(d))}
 // Registration is in 760-high unpadded master space. Separate lash, lid and mouth
 // drawings let the face hold its volume through the short exposures.
-function blink(c:C,operator:boolean,phase:number){
+export function blink(c:C,operator:boolean,phase:number){
  if(phase<0||phase>.15)return;
  const shut=phase>.028&&phase<.102;
  c.save();c.globalAlpha=shut?1:.58;
@@ -34,7 +34,7 @@ function voice(c:C,t:number){
  if(mark>1)fill(c,'M438 269 Q449 267 464 271 L461 273 Q449 270 441 272Z','#fff1e4');
  if(mark===3)fill(c,'M444 277 Q451 274 459 278 Q452 284 444 277','#de7e84');
 }
-function catchlight(c:C,x:number,y:number,intensity:number){
+export function catchlight(c:C,x:number,y:number,intensity:number){
  glow(c,x,y,6,5,'#a3e4ff',intensity);
  c.fillStyle='#fffaff';c.beginPath();c.arc(x,y,1.55,0,Math.PI*2);c.fill();
 }

@@ -94,8 +94,8 @@ function heat(c:CanvasRenderingContext2D,bg:HTMLCanvasElement,x:number,y:number,
  if(right>left&&bottom>top){const scale=bg.width/W;for(let yy=top;yy<bottom;yy+=step){const hh=Math.min(step,bottom-yy);const shift=Math.sin(yy*.24+elapsed*42)*2.6*strength+Math.sin(yy*.11-elapsed*31)*1.1*strength;c.drawImage(bg,left*scale,yy*scale,(right-left)*scale,hh*scale,left+shift,yy,right-left,hh+.15);}}
  c.restore();
 }
-function jet(c:CanvasRenderingContext2D,nx:number,ny:number,r:number,length:number,thrust:number,elapsed:number,index:number){
- c.save();c.translate(nx,ny);c.rotate(-.235); // local jet runs along -X
+export function jet(c:CanvasRenderingContext2D,nx:number,ny:number,r:number,length:number,thrust:number,elapsed:number,index:number,angle=-.235){
+ c.save();c.translate(nx,ny);c.rotate(angle); // local jet runs along -X
  const flicker=.95+.035*Math.sin(elapsed*43+index*2.4)+.015*Math.sin(elapsed*71+index),len=length*flicker;
  c.globalCompositeOperation='screen';
  // Two independently moving shear boundaries; tapered core and feathered plume.

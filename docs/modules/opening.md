@@ -4,9 +4,17 @@ Producer approved isolated formal OP/title on 2026-12-11. This does not pass the
 ## New cast review (2026-12-15)
 Producer requests a static first pass in the OP lab. Use /sortie.html?cast=new (append &preview=title for direct Title) and /battle-sortie.html?cast=new for the Hub insert. Existing timing, soundtrack and launch/formation assets unchanged. New pilot, helmet and Operator PNG masters are normalized into alpha WebP at build; no legacy blink/hair patches applied. Production and mounted runtime retain the approved previous cast until acceptance. No mouth/eye animation.
 
+## OP V2 R · 2026-12-15
+
+Only /op-v2r.html constructs Reel. Add ?preview=title for the silent idle view. The two new transport cues seek within the same Take 1 audio. Keep both this and /op-v2.html separate from formal until review.
+
+- Ten experimental WebPs in public/op/direction follow the new cast and A2 KEY references. Rear ignition and wheel projection use the guide painting's vanishing point. The 13.838 vocal changes viewpoint to the departing jet. Its terminal framing matches the old formation join. Do not reuse the three-quarter painting on the runway.
+- The 3D rig crouches, braces and follows through, with two illustrated close-ups straddling 24.56352. Retain 28.805 and all other raid and salvo cues. R7 escorts and original Title staging remain. Cast animation uses the confirmed cast-v2 portraits, independent masks, wind curves, eyes and breath. No external animation runtime.
+- npm test covers trajectory. After build set REVISION=1 for scripts/review-op-v2.mjs. Use FULL_TAKE=1 to exercise post-song idle, and optionally pass the deployed base URL. Physical phone assessment and art sign-off remain open.
+
 ## OP V2 Lab · 2026-12-15
 
-Use /op-v2.html from Workspace → 演出与角色. Tap to reveal transport, Space to pause. The lab passes its own direction into the existing opening and 3D player. Only this page constructs it. Do not promote without producer acceptance. The separate static cast reviews remain static.
+Use /op-v2.html from Workspace → 演出与角色. Tap to reveal transport, Space to pause. The lab passes its own direction into the existing opening and 3D player. V2 R shares the player with separate direction. Do not promote without producer acceptance. The separate static cast reviews remain static.
 
 - Use cast-v2 pilot-helmet for the launch link, pilot for Title and operator for both. Register cels in 760-high portrait coordinates. Mouth exposures follow the cut-in, with no new voice audio. Keep approved A2 KEY / R7 models and original layered launch art.
 - Share sortie-timeline, salvo and raid clocks, PCM-derived Title cues and the full official Take 1. Maintain callback at 33.468, wingmen at 34.745 and Title at 36.43721. New tracking rejoins the climb before the cloud handoff.

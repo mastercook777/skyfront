@@ -1,3 +1,4 @@
+import type {Reel} from './reel';
 import * as T from 'three';
 import type {SortieAnimatic} from '../sortie-animatic';
 import {ease,clamp,sortieShot,isAnimaticShot,type AnimaticShot,RAID_ASCENT_START,RAID_GROUND_START,RAID_DROP_START,RAID_CLOUD_ACCENT,TITLE_ANCHOR,LAUNCH_END} from '../sortie-timeline';
@@ -31,15 +32,15 @@ export function tracking(id:Raid,p:number,t:number){
 }
 
 export class OpeningV2{
- constructor(readonly transport:(playing:boolean,error:string,progress:string)=>void){}
- readonly pilot=pilot;
+ constructor(readonly transport:(playing:boolean,error:string,progress:string)=>void,readonly reel?:Reel){}
+ readonly pilot:typeof pilot=(...args)=>this.reel?this.reel.link(args[0],args[5],args[6]):pilot(...args);
  readonly plate=plate;
- readonly tracking=tracking;
+ readonly tracking:typeof tracking=(id,p,t)=>this.reel?.track(id,p,t)??tracking(id,p,t);
  readonly optics=optics;
  readonly sky=sky;
- cast(a:HTMLCanvasElement,b:HTMLCanvasElement){return [new Portrait(a,false),new Portrait(b,true)]}
+ cast(a:HTMLCanvasElement,b:HTMLCanvasElement){return this.reel?.cast(a,b)??[new Portrait(a,false),new Portrait(b,true)]}
  resolution(renderer:T.WebGLRenderer){
-  const w=compact?960:Math.max(screen.width,screen.height)>1500?1600:1280;
+  const w=this.reel?(compact?1024:Math.max(innerWidth,innerHeight)>1650?1920:1600):compact?960:Math.max(screen.width,screen.height)>1500?1600:1280;
   renderer.setSize(w,w*9/16,false);
   renderer.toneMappingExposure=1.05;
   renderer.shadowMap.enabled=!compact;
@@ -61,6 +62,12 @@ export class OpeningV2{
      if(o instanceof T.Mesh&&!o.material.transparent){o.castShadow=true;o.receiveShadow=true}
     });
    }
+  }
+  if(this.reel){
+   this.reel.detail(plane);
+   // Preserve the dark blue panels in the high key sky and separate the hull from the clouds.
+   for(const light of air.children)if(light instanceof T.DirectionalLight)light.intensity*=.64;
+   (air.fog as T.FogExp2).density=.003;
   }
   // Only shade materials owned by this lab. Edge response follows surface normals
   // so the key light travels across the wing folds and armour during conversion.

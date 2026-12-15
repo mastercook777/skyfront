@@ -1,3 +1,7 @@
+## v0.5.272 — OP V2 R director cut
+- Add an independent Workspace experiment with cockpit acting, articulated launch sequence, timed strike inserts, flight detail and layered Title animation. Preserve the 15-shot score, Title positions, production route, V2 and earlier reviews.
+- Add shot shortcuts and regression coverage for the launch, touch transport, replay and idle Title.
+
 ## v0.5.271 — Main menu retrospective
 - Add five frozen Title/Command Hub builds to the development archive: first dynamic Title, original 3D hangar, P10 painted-room trial (and its vector fallback), three-mode Hub and accepted P33. Preserve current menu and prior archives; statistics count all built snapshots.
 

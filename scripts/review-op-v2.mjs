@@ -7,6 +7,7 @@ import {mkdir} from 'node:fs/promises';
 
 const server=process.argv[2]?null:await preview({preview:{host:'127.0.0.1',port:5373}});
 const base=process.argv[2]||server.resolvedUrls.local[0];
+const revision=!!process.env.REVISION;
 const out='output/playwright/';
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||undefined,args:['--enable-unsafe-swiftshader']});
@@ -18,10 +19,11 @@ async function run(mobile){
  page.on('pageerror',err=>errors.push(err.message));
  page.on('response',r=>{if(!r.ok()&&r.status()>=400)errors.push(r.url())});
  const art=[];
- page.on('request',r=>{if(/\/op\/.*(pilot|operator).*webp/.test(r.url()))art.push(r.url())});
+ page.on('request',r=>{if(/\/op\/.*(pilot|operator|direction\/).*webp/.test(r.url()))art.push(r.url())});
  await page.goto(base+'workspace.html');
  assert.equal(await page.locator('article[data-id="opening-v2"] .primary').getAttribute('href'),'./op-v2.html');
- await page.goto(base+'op-v2.html');
+ if(revision)assert.equal(await page.locator('article[data-id="opening-v2r"] .primary').getAttribute('href'),'./op-v2r.html');
+ await page.goto(base+(revision?'op-v2r.html':'op-v2.html'));
  const stage=page.locator('#stage');
  async function checkFrame(){
   const rect=await stage.boundingBox(),{width,height}=page.viewportSize();
@@ -32,11 +34,12 @@ async function run(mobile){
  await page.waitForSelector('#watch:enabled',{timeout:60000});
  await checkFrame();
  assert.equal(await stage.getAttribute('data-audio-source'),'bundled');
- assert.equal(await stage.getAttribute('data-cast-review'),'v2-motion');
+ assert.equal(await stage.getAttribute('data-cast-review'),revision?'v2-director':'v2-motion');
  assert.equal(await page.locator('#airlift').getAttribute('data-vanguard-livery'),'a2-key');
  assert.equal(await page.locator('#airlift').getAttribute('data-escort-serials'),'02,03');
- assert.equal(new Set(art.filter(p=>p.includes('/cast-v2/'))).size,3);
- assert.ok(!art.some(p=>!p.includes('/cast-v2/')),art.join(' '));
+ assert.equal(new Set(art.filter(p=>p.includes('/cast-v2/'))).size,revision?2:3);
+ assert.equal(new Set(art.filter(p=>p.includes('/direction/'))).size,revision?10:0);
+ assert.ok(!art.some(p=>!p.includes('/cast-v2/')&&!p.includes('/direction/')),art.join(' '));
  await page.evaluate(()=>{
   window.seen=[];
   new MutationObserver(()=>window.seen.push(document.querySelector('#stage').dataset.shot))
@@ -50,6 +53,14 @@ async function run(mobile){
   await page.screenshot({path:out+tag+'-pause.png'});
   await page.locator('#seek').evaluate(s=>{s.value=10.01;s.dispatchEvent(new Event('input'))});
   assert.equal(await stage.getAttribute('data-shot'),'pilot');
+  if(revision){
+   for(const [button,shot] of [['#strike-cue','airlift'],['#sortie-cue','tunnel']]){
+    await page.locator(button).tap();
+    await page.waitForSelector('#stage[data-shot="'+shot+'"]');
+    await stage.tap();await page.locator('#play').tap();
+    await page.waitForSelector('#app[data-state="paused"]');
+   }
+  }
   await page.locator('#finale').tap();
  }else{
   await page.waitForFunction(()=>+document.querySelector('#stage').dataset.time>39.80,null,{timeout:53000});
@@ -83,6 +94,16 @@ async function run(mobile){
   await page.locator('#seek').evaluate(s=>{s.value=39.82;s.dispatchEvent(new Event('input'))});
   assert.ok(await page.locator('#title-start').isVisible());
   console.log(cast,'unchanged entry OK');
+ }
+ if(revision&&!mobile){
+  await page.goto(base+'op-v2.html');
+  await page.waitForSelector('#watch:enabled',{timeout:50000});
+  assert.equal(await stage.getAttribute('data-cast-review'),'v2-motion');
+  await page.goto(base+'op-v2r.html?preview=title');
+  await page.locator('#title-start').waitFor({state:'visible',timeout:50000});
+  assert.equal(await stage.getAttribute('data-cast-review'),'v2-director');
+  assert.ok(!await page.locator('#slate').isVisible());
+  console.log('Original V2 and standalone V2 R Title OK');
  }
  await page.close();
 }
