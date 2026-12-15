@@ -27,7 +27,7 @@ function inset(c:C,right:boolean,u:number,w:number,h:number,paint:()=>void){
  c.lineJoin='bevel';c.lineWidth=8;c.strokeStyle='#050e1a';c.stroke(edge);
  c.strokeStyle='#d7f3ff';c.lineWidth=2;c.stroke(edge);c.restore();
 }
-function head(c:C,cel:HTMLImageElement,t:number){
+export function head(c:C,cel:HTMLImageElement,t:number){
  const pulse=flash((t-.086)/.185),power=ease((t-.069)/.091);
  const scale=.602+.19*ease(t/.525);
  c.translate(195+37*ease(t/.52),145-10*ease(t/.49));
@@ -46,13 +46,16 @@ function head(c:C,cel:HTMLImageElement,t:number){
  glow(c,64,0,376,5,'#87faff',.95*pulse);
  glow(c,-8,0,58,17,'#aaffff',.38*power+.6*pulse);
 }
-function hand(c:C,cel:HTMLImageElement,t:number){
+export function hand(c:C,cel:HTMLImageElement,t:number,outline?:Path2D){
  const p=clamp((t-ignition+.13)/.415),lit=ignite(t);
  const surge=flash((t-ignition)/.166);
  // The socket is at (709,769) on the lower half of the 1774-wide atlas.
  c.translate(252+70*ease(p)+11*surge,203-12*ease(p));
  c.rotate(.032-.046*ease(p));c.scale(.771-.04*p,.771-.04*p);
- c.translate(-709,-769);c.drawImage(cel,0,0);
+ c.translate(-709,-769);
+ if(outline){c.save();c.clip(outline)}
+ c.drawImage(cel,0,0);
+ if(outline)c.restore();
  const energy=ease((t-ignition+.081)/.094);
  glow(c,709,769,84,173,'#00cfff',energy);
  glow(c,709,769,25,82,'#ffffff',energy);

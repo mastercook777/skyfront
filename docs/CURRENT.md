@@ -1,8 +1,11 @@
-# Current handoff — v0.5.279
+# Current handoff — v0.5.280
 Updated 2026-12-15. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## Battlefield and army · playable review
 [Compare the rivers and buildings](https://mastercook777.github.io/skyfront/river-review.html) or [start a match](https://mastercook777.github.io/skyfront/game.html?prepare=1&review=0.5.279). Both HQs, A/B/C, repair stations, city roofs, riverbanks and bridges have new match art. Eight-role army finish retained. Navigation, dispatch and opening models unchanged. Local build and all 643 tests passed. Chrome simulated touch checked 26 images, deployment, movement and overview. Next check busy crossings and building recognition on a physical phone. See [army](modules/army.md) and [warfield](modules/warfield.md).
+
+## OP V2 T · review only
+Workspace → 演出与角色 → OP V2 T (/op-v2t.html, ?preview=title for idle). Sustained foreground close-up before the 3D hit. New lossless cast mattes with registered local cel animation. Check hair, headset and shoulders on physical iOS. Formal OP and prior labs retained. Producer review pending.
 
 ## OP V2 S · review only
 Workspace → 演出与角色 → OP V2 S (/op-v2s.html, ?preview=title for idle). Retains R launch, approved cast positions, Take 1 and the 15 shot boundaries. New eye and ignition inserts, continuous 3D strike, OP valley, staged deployment, larger salvo panels and continuous portrait meshes. Producer acceptance and physical phone review pending. All previous entries retained.
@@ -22,7 +25,7 @@ Archive header shows source-grounded development statistics regenerated for ever
 Producer requests a retrospective for team sharing. `history.html` links twelve immutable Git snapshots built under `history/` by Pages CI, including v0.1.6 (rejected squat silhouette), v0.1.7 correction and v0.1.99 pre-Astra Vanguard, plus current model, OP and tool comparisons. Archived storage namespaced, type-only legacy TS narrowing correction, original scene/assets retained; old OPs retain original local audio import. Online/visual verification pending.
 
 ## Developer workspace
-Producer requests one utility UI for all labs, without deleting saved content. New `workspace.html` groups 25 entry points including both opt-in cast=new previews, offers search/favorites/recent and opens independent tabs by default. Original URLs, experiment data, storage keys and production scenes retained. Prebuild route/syntax checks; online and producer visual acceptance pending.
+Producer requests one utility UI for all labs, without deleting saved content. New `workspace.html` groups 26 entry points including both opt-in cast=new previews, offers search/favorites/recent and opens independent tabs by default. Original URLs, experiment data, storage keys and production scenes retained. Prebuild route/syntax checks; online and producer visual acceptance pending.
 
 ## VF-02 BASTION
 Producer accepts the Full Salvo visuals and v0.5.274 crater baseline. v0.5.276 opens an opt-in real match via /game-astra.html?model=bastion&battle=1&camera=battle (normal deck, AI, territory, economy, transport, upgrades and results). No production frame selection or sortie promotion; direct field entry. Provisional 12s reload from release, no Vanguard-only weapon cards, paired Gatlings vs HQ, unit-only Full Salvo and report frame/cast count. Live balance and producer playtest pending.

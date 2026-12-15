@@ -4,6 +4,13 @@ Producer approved isolated formal OP/title on 2026-12-11. This does not pass the
 ## New cast review (2026-12-15)
 Producer requests a static first pass in the OP lab. Use /sortie.html?cast=new (append &preview=title for direct Title) and /battle-sortie.html?cast=new for the Hub insert. Existing timing, soundtrack and launch/formation assets unchanged. New pilot, helmet and Operator PNG masters are normalized into alpha WebP at build; no legacy blink/hair patches applied. Production and mounted runtime retain the approved previous cast until acceptance. No mouth/eye animation.
 
+## OP V2 T · 2026-12-15
+Review /op-v2t.html or /op-v2t.html?preview=title. Take 1, 15 boundaries and the strike at 24.564 s stay fixed. Between 23.290 and 24.461 s the illustrated eye and fist share one soft-edged foreground plane. The hand enters 212 ms later and both clear before contact. The live shot tracks right. Salvo keeps the paired panels.
+
+The producer saw bright blocks on both silhouettes in a rotated phone browser. Generate T-only lossless mattes directly from the approved V2 masters. Check the connected alpha region and decoded RGBA. Use a single 2D canvas per actor without CSS drop shadows or masks. Follow P3.10 registration with complete cached local redraws. Four pilot and three operator locks each use 13 ink and shade poses interpolated from authored contours. Keep headset, crown, costume and face plate fixed. Blink cels are independent. Avoid portrait texture displacement and separate flyaway strokes.
+
+After build, set REVISION=T and run node scripts/review-op-v2.mjs. Check the mobile return seek, changed pixels inside the allowed regions, actual compositor settings and 15-shot playback. Recheck the silhouette on physical iOS before acceptance.
+
 ## OP V2 S · 2026-12-15
 
 /op-v2s.html adds Studio to R's Reel. The launch, music, shot boundaries, Title blocking and prior routes stay in place. No production promotion. Review with CHROME_CHANNEL=chrome REVISION=S FULL_TAKE=1 node scripts/review-op-v2.mjs after build.

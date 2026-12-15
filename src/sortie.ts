@@ -86,7 +86,7 @@ const OFFICIAL_BYTES=2437295;
 const BUNDLED_TAKE1=import.meta.env.BASE_URL+'op/audio/beyond-the-skyfront-take1.mp3';
 let titleCues=[...TITLE_MENU_CUES],titleIdleBase=SORTIE_END,titleIdle=0,last='',local=0,anchor=0,playing=false,starting=false,loaded=false,loading=false,ready=false,restoring=true,epoch=0,ticket=0;
 const setHidden=(el:HTMLElement,hidden:boolean)=>{if(el.hidden!==hidden)el.hidden=hidden;};
-stage.dataset.castReview=reel?.studio?'v2-stage':reel?'v2-director':cut?'v2-motion':staticCast?'new-static':'legacy';
+stage.dataset.castReview=reel?.studio?reel.studio.castId:reel?'v2-director':cut?'v2-motion':staticCast?'new-static':'legacy';
 const diag=stage.dataset,reviewPerf=logoReviewQuery.get('perf')==='1';
 let frames=0,launchTailDraws=0,launchTailCached=false,renderMs=0,raf=0;
 function metric(key:string,value:string){if(diag[key]!==value)diag[key]=value;}

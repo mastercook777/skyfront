@@ -1,5 +1,6 @@
 import sharp from 'sharp';
 import {mkdir,copyFile,readFile,writeFile} from 'node:fs/promises';
+import {inkMatte} from './ink-matte.mjs';
 import {buildHairLayers} from './sortie-cast-motion.mjs';
 // Original candidate sheet retained in art/op; the two runtime images are
 // exact half-frame crops, uniformly resized and encoded without stretching.
@@ -125,6 +126,7 @@ console.log('Sortie: generated isolated Title candidate assets');
 // Isolated new cast review; preserve transparent master PNGs.
 const castV2Out='public/op/cast-v2';await mkdir(castV2Out,{recursive:true});
 for(const name of ['pilot','pilot-helmet','operator']){
+ if(name!=='pilot-helmet')await inkMatte(name);
  const input='art/op/portraits/'+name+'-v2.png';
  const meta=await sharp(input).metadata();if(!meta.hasAlpha)throw Error('Missing cast v2 alpha: '+name);
  await sharp(input).trim({background:'#00000000',threshold:4}).resize({width:960,height:960,fit:'inside',withoutEnlargement:true}).webp({quality:93,alphaQuality:100}).toFile(castV2Out+'/'+name+'.webp');

@@ -1,3 +1,7 @@
+## v0.5.280 — OP V2 T · experimental
+- Hold the painted Vanguard eye and sword hand together over the battlefield before contact. Keep the paired panels for the later salvo.
+- Render the Title cast from cleaned transparent PNGs. Animate seven painted locks and separate eyelids without deforming either portrait. Keep the formal opening, previous labs, placement and soundtrack unchanged.
+
 ## v0.5.279 — River bends and forward supply
 - [Compare 13 matched views](https://mastercook777.github.io/skyfront/river-review.html) or [launch a match](https://mastercook777.github.io/skyfront/game.html?prepare=1&review=0.5.279).
 - Give the two rivers independent bends, varied banks and three bridge styles. Keep all six crossings, routes and collision limits intact.
