@@ -1,7 +1,7 @@
 import {describe,it,expect} from 'vitest';
 import {weapons,selectWeapon,weaponPresentation,flightTime,pathLift} from './weapons';
 import {soundDesign} from './audio';
-import {deck,helicopter} from './army';
+import {deck,helicopter,type Card} from './army';
 import {Equipment} from './equipment';
 import {Combat} from './combat';
 import {GATLING_PAIR_DAMAGE_SCALE} from './bastion/gatling';
@@ -33,8 +33,8 @@ it('defines light, heavy and artillery firing signatures independently of damage
 
 it('applies equal area damage independent of visual sweep; missiles share air and ground targets',()=>{
  const c=new Combat(new T.Scene()),p={x:0,z:0};
- const mk=(card:typeof deck[number],x:number,y:number,z:number)=>({root:new T.Group(),hp:1000,shield:0,fall:0,card} as typeof c.enemies[number]);
- const a=mk(deck[0],0,0,10),b=mk(deck[1],0,0,10),air=mk(helicopter,0,5,10),outside=mk(deck[0],0,0,-10);
+ const mk=(card:Card)=>({root:new T.Group(),hp:1000,shield:0,fall:0,card} as typeof c.enemies[number]);
+ const a=mk(deck[0]),b=mk(deck[1]),air=mk(helicopter),outside=mk(deck[0]);
  a.root.position.set(-5,0,10);b.root.position.set(5,0,10);air.root.position.set(0,5,10);outside.root.position.set(0,0,-10);
  c.enemies=[a,b,air,outside];c.damageEnemy=(e,d)=>{e.hp-=d};
  c.bastionSweep(p,0,[-.5,0,.5]);expect(a.hp).toBe(1000);expect(c.heroShots.length).toBe(6);
