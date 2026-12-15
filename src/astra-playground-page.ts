@@ -59,6 +59,6 @@ if(!legacy){const b=document.createElement('button');b.type='button';b.id='airfr
 const escort=document.createElement('button');escort.type='button';escort.id='r7WingmanReview';escort.textContent='R7 WINGMAN · formation review';escort.onclick=()=>location.assign('./wingman.html');section.append(escort);
 const motionStudio=document.createElement('button');motionStudio.type='button';motionStudio.textContent='MOTION STUDIO · 全身关键帧 D';motionStudio.onclick=()=>location.assign('./motion.html');section.append(motionStudio);
 const naturalTrial=document.createElement('button');naturalTrial.type='button';naturalTrial.textContent='D4 · 自然跑步实战测试';naturalTrial.onclick=()=>location.assign('./game-astra.html?airframe=07&motion=d4');section.append(naturalTrial);
-const backstep=document.createElement('button');backstep.type='button';backstep.textContent=motionMode==='backstep'?'BACKSTEP · 返回普通 E3':'BACKSTEP · 锁敌后撤试验';backstep.onclick=()=>location.assign('./game-astra.html?airframe=07'+(motionMode==='backstep'?'':'&motion=backstep'));section.append(backstep);
+const backstep=document.createElement('button');backstep.type='button';backstep.textContent=motionMode==='backstep'?'BACKSTEP · 返回普通训练':'BACKSTEP · 锁敌后撤专用训练';backstep.onclick=()=>location.assign('./game-astra.html?airframe=07'+(motionMode==='backstep'?'':'&motion=backstep'));section.append(backstep);
 panel.querySelector('.panelHead')?.insertAdjacentElement('afterend',section);
 if(trial)installTrial(section,game,trial);

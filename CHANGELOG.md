@@ -1,3 +1,6 @@
+## v0.5.241 — promote approved run/backstep movement
+- Producer accepts the simplified two-state movement and closes animation iteration. Enable the existing retreat controller for Vanguard in formal combat, SIM and normal Playground; keep the dedicated backstep training scenario exclusive to its preview URL, and preserve A/B/C/D4 comparison isolation. Forward/side 12, reverse 8, flight 18. No animation, thresholds, weapons, AI or spawn changes to formal gameplay. Add production retreat/rig regression.
+
 ## v0.5.240 — Tactical AI 2.3 capture intelligence
 - Capture-capable squads use reachable in-ring anchors, retry stalled paths, stop inside the ring and exploit safe nearby objectives without waiting for escorts/rally. Rocket infantry captures at half ordinary infantry speed on production and repair objectives. Capture ability shared by dispatch, transfer, guard, recovery and deck checks. Main and repair capture counts attributed by dominant capture power at completion; active capture dwell separate from idle. No weapon, price or economy changes.
 

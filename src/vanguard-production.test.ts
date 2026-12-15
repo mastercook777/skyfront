@@ -4,7 +4,8 @@ import {createVanguardAircraft,createVanguardDisplayMech,createVanguardMech,crea
 import {flightStudy} from './astra/flight-07';
 import {refine} from './astra/refine';
 import {createMech} from './mech';
-import {defaults} from './sim';
+import {defaults,step,type Pilot} from './sim';
+import {BACKSTEP_SPEED,backstepAdvance} from './astra/backstep';
 import {MotionTrial} from './astra/motion-trial';
 import {poseAircraft,type FlightRig} from './vehicle';
 import {RaidPropulsion} from './sortie-entry-fx';
@@ -94,3 +95,33 @@ it('uses serial 02 and 03 R7 escorts rather than duplicate heroes in cinematic f
   expect(r.plumes.every(p=>p.visible&&p.position.z< -2.15)).toBe(true);
  }
 });
+
+it('production Vanguard provides the approved independent two-state retreat controller and matching gait',()=>{
+ const controller=vanguardVisual.createRetreat(),other=vanguardVisual.createRetreat()
+ const motion=vanguardVisual.createGroundMotion(),rig=vanguardVisual.create(),box=new T.Box3()
+ const pilot:Pilot={x:0,z:0,vx:0,vz:0,heading:0}
+ const target={x:0,z:7}
+ expect(controller.select(pilot,{x:1,z:0},target,true)).toBeUndefined()
+ expect(controller.select(pilot,{x:0,z:1},target,true)).toBeUndefined()
+ const facing=controller.select(pilot,{x:0,z:-1},target,true)
+ expect(facing).toBeDefined()
+ expect(other.active).toBe(false)
+ expect(controller.speed).toBe(8)
+ for(let i=0;i<60;i++)step(pilot,{x:0,z:-1},{...defaults,speed:controller.speed},1/60,facing)
+ expect(pilot.vz).toBeCloseTo(-8,2)
+ expect(Math.cos(pilot.heading)).toBeGreaterThan(.999)
+ motion.setBackstep(controller.update(pilot,.5))
+ let phase=0
+ for(let i=0;i<60;i++){
+  rig.root.position.z=-i*BACKSTEP_SPEED/60
+  motion.pose(rig,phase,BACKSTEP_SPEED,1,0,-1,defaults.mechSpeed)
+  motion.plant(rig,phase,1/60)
+  expect(Math.abs(Math.min(...rig.feet.map(f=>box.setFromObject(f,true).min.y)))).toBeLessThan(.008)
+  expect(Math.abs(rig.pelvis.rotation.y)).toBeLessThan(.001)
+  phase=backstepAdvance(phase,BACKSTEP_SPEED/60,1)
+ }
+ controller.reset();motion.resetContact()
+ expect(controller.blend).toBe(0)
+ expect(controller.select(pilot,{x:0,z:-1},null,true)).toBeUndefined()
+ expect(other.active).toBe(false)
+})
