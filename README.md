@@ -18,6 +18,8 @@ Opening experiment: [Opening Lab](https://mastercook777.github.io/skyfront/op.ht
 On iPhone, Safari → Page Menu → Hide Toolbar (if available) is recommended for maximum play area. Add to Home Screen → Open as Web App remains optional; iOS may reserve additional system space in installed mode. Virtual landscape rotates the game automatically when the system remains in portrait, so Portrait Orientation Lock can stay on. Supported browsers request fullscreen and landscape on the first Start Battle gesture; disable Auto fullscreen in LAB if desired. Online connection required; no offline service worker. The Home Screen icon stays valid across releases. The game checks the deployed version on launch and foreground return; a cold launch can retry the newest shell once, while live matches are never interrupted. Use LAB → Check for updates or the post-match update action to restart. Local preferences are not cleared.
 
 ## Development
+[Developer workspace — all labs and studios](https://mastercook777.github.io/skyfront/workspace.html). Original lab URLs and saved content remain independent.
+
 Stack: Three.js, TypeScript, Vite, HTML/CSS, Vitest and Playwright. Target desktop and landscape touch browsers first.
 
 New development sessions: read [AGENTS.md](AGENTS.md), [CURRENT.md](docs/CURRENT.md), and relevant topic from [INDEX.md](docs/INDEX.md); do not load all history. See [prototype brief](docs/PROTOTYPE.md) for stable design.

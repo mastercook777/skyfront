@@ -6,7 +6,7 @@ import {channels,defaultRunKeys,keyNames,poseRunKey,sampleRun,runPresets,type Ru
 import './run-studio.css'
 
 const app=document.querySelector<HTMLElement>('#motionStudio')!
-app.innerHTML=`<header><div><small>SKYFRONT / VANGUARD 07</small><h1>Motion Studio <span></span></h1></div><a href="./game-astra.html?airframe=07&motion=d4">进入 D4 实战实验室 ↗</a></header>
+app.innerHTML=`<header><div><small>SKYFRONT / VANGUARD 07</small><h1>Motion Studio <span></span></h1></div><div><a href="./workspace.html">← 工作台</a> · <a href="./game-astra.html?airframe=07&motion=d4">进入 D4 实战实验室 ↗</a></div></header>
 <main><section class="viewport"><div id="stage"></div><div class="viewTools"><div id="modes"><button data-mode="a">A 原版</button><button data-mode="b">B M2</button><button data-mode="c">C M3</button><button data-mode="d1">D1 原版</button><button data-mode="d2">D2 敏捷</button><button data-mode="d3">D3 力量</button><button data-mode="d4">D4 自然</button></div><div id="views"><button data-view="side">侧面</button><button data-view="three">斜前</button><button data-view="front">正面</button><button data-view="game">战斗视角</button></div></div><div id="poseStatus" class="poseStatus"></div></section>
 <section class="tools"><div class="transport"><button id="play">播放</button><button id="prev">‹ 前一帧</button><button id="next">后一帧 ›</button><label>速度 <select id="rate"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select></label></div>
 <p id="presetNote" class="presetNote"></p><div id="frames" class="frames"></div><input id="phase" type="range" min="0" max="0.999" step="0.001" value="0" aria-label="动作相位">

@@ -111,6 +111,10 @@ jobs:
                 dialogueasset="$(printf '%s' "$dialogue" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
                 if [ -z "$dialogueasset" ] || ! curl -fsSL --max-time 15 "${base}${dialogueasset#./}" -o /dev/null || ! printf '%s' "$dialogue" | grep -q 'id="round-pose"'; then sleep 3; continue; fi
                 echo "SKYFRONT_DIALOGUE_D02_ONLINE_VERIFIED"
+                workspace="$(curl -fsSL --max-time 12 "${base}workspace.html?_=$nonce" || true)"
+                if ! printf '%s' "$workspace" | grep -q 'data-id="voice"' || ! printf '%s' "$workspace" | grep -q 'data-id="bastion-drive"'; then sleep 3; continue; fi
+                for asset in workspace.css workspace.js; do curl -fsSL --max-time 12 "${base}$asset?_=$nonce" -o /dev/null; done
+                echo "SKYFRONT_WORKSPACE_ONLINE_VERIFIED"
                 echo "SKYFRONT_HUD_STUDIO_ONLINE_VERIFIED"
                 echo "SKYFRONT_ONLINE_VERIFIED v$actual (game + opening + sortie + art + exact Take 1)"
                 exit 0

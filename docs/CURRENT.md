@@ -1,6 +1,8 @@
-# Current handoff — v0.5.254
+# Current handoff — v0.5.255
 Updated 2026-12-15. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
+## Developer workspace
+Producer requests one utility UI for all labs, without deleting saved content. New `workspace.html` groups 19 entry points, offers search/favorites/recent and opens independent tabs by default. Original URLs, experiment data, storage keys and production scenes retained. Prebuild route/syntax checks; online and producer visual acceptance pending.
 
 ## VF-02 BASTION
 Producer accepts Gatling feel and requests retreat fire like Vanguard. v0.5.254 LAB shares RetreatController front-target/rear-input selection (no saber dead zone for ranged-only frame), preserves ground speed 8 and forward walk, adds reverse contact sequence with reduced swing clearance and restrained torso counter-motion. Sideways input remains forward walk. Ordinary dual fire and Full Salvo plan unchanged. Visual acceptance pending.

@@ -1,3 +1,6 @@
+## v0.5.255 — Developer workspace
+- Group 19 existing development/review entry points into a responsive searchable workspace with favorites and recent tools. Independent tabs by default; retain original URLs, assets, controls and storage keys. Prebuild route checks and online verification.
+
 ## v0.5.248 — VF-02 playable training
 - Add isolated BASTION R3 free training in Astra Playground: movement, reversible transformation and paired automatic gun muzzle effects. Preserve the model viewer and normal Vanguard battles. Prototype locomotion and combat tuning are not approved production balance.
 
