@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {poseAircraft} from './vehicle';
-import {createVanguardAircraft,createVanguardMech,createVanguardDisplayMech,poseVanguardMech,createVanguardBridge} from './vanguard-production';
+import {createVanguardAircraft,createVanguardMech,createVanguardDisplayMech,poseVanguardMech,createVanguardBridge,createVanguardEscorts} from './vanguard-production';
 import {createUnitModel} from './unit-art';
 import {world} from './world';
 import {OP_START,OP_DURATION,shotAt,shiftForm,wipePhase} from './op-timeline';
@@ -21,7 +21,7 @@ illuminate(air,0x83a3c4);illuminate(ground,0x8899a9);
 // Air uses the 2D distant backdrop and depth-sorted procedural clouds.
 air.background=null;
 const plane=createVanguardAircraft(),mech=createVanguardMech(),hero=new T.Group();air.add(hero);hero.add(plane,mech.root);const bridge=createVanguardBridge(plane,mech,hero);
-const escorts=[createVanguardAircraft(),createVanguardAircraft()];escorts.forEach(o=>air.add(o));
+const escorts=createVanguardEscorts();escorts.forEach(o=>air.add(o));
 const groundPlane=createVanguardAircraft(),groundMech=createVanguardDisplayMech();ground.add(groundPlane,groundMech.root);world(ground);
 const units=[createUnitModel('heavyTank'),createUnitModel('tank'),createUnitModel('rocket'),createUnitModel('infantry'),createUnitModel('tank',true),createUnitModel('heavyTank',true)];
 units.forEach(o=>ground.add(o));
@@ -82,7 +82,7 @@ function view(t:number){const {shot,elapsed,progress:p}=shotAt(OP_START+t);const
   hero.position.set(0,isHangar?.18:shift?4-1.6*form:heroShot?2.4:4,0);hero.rotation.set(0,isHangar?.65:formation?.12+.12*ap:wing?.25:shift?.35+.22*e:heroShot?.50:.15,formation?-.14-.13*Math.sin(ap*Math.PI):wing?-.26:shift?-.24*(1-form):0);
   hangarShadow.visible=isHangar;hangarShadow.rotation.z=-hero.rotation.y;
   poseAircraft(plane,form,isHangar?0:formation||wing?28:20,t*1000,!isHangar);poseVanguardMech(mech,elapsed*5,0,form,heroShot?.18:null);bridge.update(form);
-  escorts.forEach((o,i)=>{o.visible=!isHangar&&(formation||final);o.position.set((i===0?-1:1)*(6.3+(formation?ap:e)*1.4),2.9+i*.8,-6-i*1.8);o.rotation.copy(hero.rotation);poseAircraft(o,0,24,t*1000);});
+  escorts.forEach((o,i)=>{o.visible=!isHangar&&(formation||final);o.position.set((i===0?-1:1)*(6.3+(formation?ap:e)*1.4),2.9+i*.8,-6-i*1.8);o.rotation.copy(hero.rotation);poseAircraft(o,0,24,t*1000,true);});
   clouds.forEach((c,i)=>{const x=(i*29%117)-58,z=((i*43-t*28)%160+160)%160-80;c.position.set(x,-4.7+(i%5)*.68,z);c.visible=!isHangar;});
   trails.forEach((m,i)=>{m.visible=!isHangar&&(formation||final);m.position.set(i===0?-1.1:1.1,3.9,-10.1);});
   if(isHangar){camera.fov=41;camera.filmOffset=2.3;camera.position.set(-13+1.8*e,3.8-.4*e,-15+1.4*e);camera.lookAt(0,.05,.5);}

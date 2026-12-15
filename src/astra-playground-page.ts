@@ -5,10 +5,10 @@ import {createMech,poseMech} from './mech';
 import {createAircraft} from './vehicle';
 import {refine} from './astra/refine';
 import {MotionTrial,installTrial,runPaces,type RunPace} from './astra/motion-trial';
-import {vanguardVisual} from './vanguard-production';
+import {vanguardVisual,createVanguardAircraft} from './vanguard-production';
 import {poseStudy} from './astra/balance';
 import {refitFlightR4} from './astra/flight';
-import {flightStudy,matchShoulders,packNose} from './astra/flight-07';
+import {matchShoulders,packNose} from './astra/flight-07';
 import {refitFlightR5} from './astra/flight-r5';
 import {refitFlightR6,refitFlightR7,type R6Study} from './astra/flight-r6';
 
@@ -29,7 +29,7 @@ const pace=route.searchParams.get('pace');if(trial?.fourWay&&pace&&Object.hasOwn
 
 const studyParam=route.searchParams.get('study');const study:R6Study=studyParam==='hull'||studyParam==='engine'||studyParam==='magazine'?studyParam:'combined';
 const gray=!legacy&&route.searchParams.get('gray')==='1';
-function reviewAircraft(){const plane=flight07?flightStudy(false):createAircraft(false,flightR5||(!flightR2&&!flightR3&&!flightR4&&!flightAstra)?'legacy':flightR3?'astra-r3':flightR2?'astra-r2':'astra');if(flightR4)refitFlightR4(plane);if(flightR5)refitFlightR5(plane);if(flightR6)refitFlightR6(plane,study);if(flightR7)refitFlightR7(plane);if(gray){const material=new T.MeshStandardMaterial({color:0xb9c0c7,roughness:.72,metalness:.08});plane.traverse(o=>{if(o instanceof T.Mesh){if(o.material instanceof T.MeshBasicMaterial)return;if(/markings|panel-lines|insignia|identification|access-panels|service-panels/i.test(o.name)){o.visible=false;return;}o.material=material;}});}return plane;}
+function reviewAircraft(){const plane=flight07?createVanguardAircraft():createAircraft(false,flightR5||(!flightR2&&!flightR3&&!flightR4&&!flightAstra)?'legacy':flightR3?'astra-r3':flightR2?'astra-r2':'astra');if(flightR4)refitFlightR4(plane);if(flightR5)refitFlightR5(plane);if(flightR6)refitFlightR6(plane,study);if(flightR7)refitFlightR7(plane);if(gray){const material=new T.MeshStandardMaterial({color:0xb9c0c7,roughness:.72,metalness:.08});plane.traverse(o=>{if(o instanceof T.Mesh){if(o.material instanceof T.MeshBasicMaterial)return;if(/markings|panel-lines|panel-seams|insignia|identification|access-panels|service-panels/i.test(o.name)){o.visible=false;return;}o.material=material;}});}return plane;}
 // Prevent the review URL from becoming a Hub launch; a full test match can still be started in the Lab.
 for(const key of ['deploy','prepare','army','rival','sim','course'])route.searchParams.delete(key);
 mountBattle(new SceneScope(),route,trial?{...vanguardVisual,trial,aircraft:gray?reviewAircraft:vanguardVisual.aircraft}:flight07?{...vanguardVisual,backstepPreview:motionMode==='backstep',aircraft:reviewAircraft}:legacy?{create:createMech,pose:poseMech}:{create:()=>refine(createMech(),false),pose:poseStudy,aircraft:flightAstra||flightR2||flightR3||flightR4||flightR5||flightR6||flightR7||flight07||gray?reviewAircraft:undefined,matchForms:flight07?matchShoulders:undefined,packForm:flight07?packNose:undefined});

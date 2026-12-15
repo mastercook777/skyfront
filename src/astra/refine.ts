@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {type Rig,strip,trunk,arm} from './armor'
 import {Skin,type Point,ink,gunmetal,steel,white,pearl,blue,navy,azure,gold,red,ice} from './skin'
-import {mainWingSections,wingUV,wingMarkings} from '../wing-markings'
+import {mainWingSections,wingUV,wingMarkings,aceEdgeFlow,wingDepthAt} from '../wing-markings'
 import {thigh,shin} from './balance'
 import {fitHands,fitPod} from './hands'
 
@@ -61,7 +61,7 @@ function landingGear(m:Rig,i:number,s:number,near:boolean){
 
 // Blade-like wing section. The chord contracts towards the red terminal and
 // its centre runs aft in Z, leaving the shoulder and arm swing in front.
-function sweptWing(m:Rig,i:number,s:number,near:boolean){
+function sweptWing(m:Rig,i:number,s:number,near:boolean,a2=false){
  const pivot=m.wings[i]
  // Move the folding joint behind the pack lip, away from the shoulder arc.
  pivot.position.z=-.978
@@ -79,7 +79,7 @@ function sweptWing(m:Rig,i:number,s:number,near:boolean){
  const profile=[[-1,0],[-.56,.85],[.54,1],[.86,.47],[1,0],[.86,-.47],[.54,-1],[-.56,-.85]]
  const loops=stations.map(([y,x,c,z,d])=>profile.map(([u,v]):Point=>[x+u*c,y,z+v*d-u*c*T.MathUtils.smoothstep(-y,.24,.78)*.52]))
  g.join(loops,(b,j)=>b===0?red:j===3||j===4?navy:j===2||j===5?blue:j===7?pearl:white,blue,red)
- if(near){
+ if(near||a2){
   // Map the same recognition stripes to the dorsal face. Interpolate over
   // the actual diagonal used by Skin.join so paint follows the twist.
   function sample(span:number,z:number):Point{
@@ -94,6 +94,7 @@ function sweptWing(m:Rig,i:number,s:number,near:boolean){
     (a>b?loops[i+1][j][d]:loops[i][k][d])*Math.abs(a-b)-(d===2?.004:0)) as Point
   }
   for(const {points,width,color} of wingMarkings()){
+   if(a2&&color===0xc9323d)continue;
    if(width<.04)continue
    const [[x,y],[u,v]]=points
    const scale=width*.5/Math.hypot(u-x,v-y),dx=(y-v)*scale,dy=(u-x)*scale
@@ -101,6 +102,22 @@ function sweptWing(m:Rig,i:number,s:number,near:boolean){
    for(let i=0;i<5;i++){
     const a=point(i,1),b=point(i,-1),c=point(i+1,-1),d=point(i+1,1)
     g.tri(a,b,c,color);g.tri(a,c,d,color)
+   }
+  }
+  if(a2)for(let i=1;i<aceEdgeFlow.length;i++){
+   const a=aceEdgeFlow[i-1],b=aceEdgeFlow[i],steps=near?10:5
+   const p=(t:number,edge:'outer'|'split'|'inner')=>{
+    const x=T.MathUtils.lerp(a.span,b.span,t),v=T.MathUtils.lerp(a[edge],b[edge],t)
+    return sample(x,wingDepthAt(x,v))
+   }
+   for(let j=0;j<steps;j++){
+    const t=j/steps,u=(j+1)/steps
+    const band=(outer:'outer'|'split',inner:'split'|'inner',color:number)=>{
+     if(a[outer]===a[inner]&&b[outer]===b[inner])return
+     const l=p(t,outer),r=p(t,inner),m=p(u,outer),n=p(u,inner)
+     g.tri(l,r,m,color);g.tri(r,n,m,color)
+    }
+    band('outer','split',navy);band('split','inner',0xc9323d)
    }
   }
  }
@@ -145,14 +162,14 @@ function flightHelmet(m:Rig,near:boolean){
  }
 }
 
-export function refine(m:Rig,near=true){
+export function refine(m:Rig,near=true,a2=false){
  trunk(m,near)
  flightHelmet(m,near)
  for(const i of [0,1]){
   const s=i?1:-1
   arm(m,i,s,near)
   landingGear(m,i,s,near)
-  sweptWing(m,i,s,near)
+  sweptWing(m,i,s,near,a2)
   fitHands(m.hands[i],s,near)
  }
  fitPod(m.gun,near)

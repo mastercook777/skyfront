@@ -1,6 +1,5 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {createVanguardAircraft} from '../vanguard-production';
 import {flightStudy} from './flight-07';
 import type {AceStripeLayout} from '../wing-markings';
 import {poseAircraft} from '../vehicle';
@@ -29,7 +28,7 @@ const leads=new Map<string,T.Group>();
 function getLead(){
  const key=stripes+(stripes==='edge-flow'?':'+panelMode:'');
  let lead=leads.get(key);
- if(!lead){lead=stripes==='original'?createVanguardAircraft(false,true):flightStudy(true,stripes,stripes==='edge-flow'?(panelMode==='key'?'key':panelMode==='minimal'?'minimal':panelMode==='refined'):false);leads.set(key,lead);scene.add(lead);}
+ if(!lead){lead=flightStudy(true,stripes,stripes==='edge-flow'?(panelMode==='key'?'key':panelMode==='minimal'?'minimal':panelMode==='refined'):false);leads.set(key,lead);scene.add(lead);}
  return lead;
 }
 const status=document.querySelector<HTMLElement>('#status')!;

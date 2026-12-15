@@ -1,3 +1,6 @@
+## v0.5.234 — A2 KEY and R7 escorts production promotion
+- Producer accepts A2 edge-flow paint and KEY seams. Shared production Astra 07 uses the accepted flight model at both detail levels in battle/SIM, Hub, sortie, OP/Title and normal 07 Lab. Folded wing dorsal markings follow the A2 bands. Formal and legacy OP/Title formations use R7 02/03 escorts and shared exhaust; preserve timing, enemy art, 2D launch art/nozzle registration, motion and balance. Original livery and panel studies remain in Wingman Lab.
+
 ## v0.5.233 — equal tactical movement speed
 - Producer accepts the general tactical movement feel and requests lateral speed 8, equal to reverse. Opt-in Lab side and diagonal caps now 8. Side cycle 3.6 units (.45s) rather than 3.2 at speed 7 (.46s), preserving nearly the same cadence. Keep rear cycle, directional trigger, foot lanes and production E3 unchanged. Update speed/cadence and actual-rig regressions.
 

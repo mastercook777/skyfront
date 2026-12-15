@@ -8,9 +8,13 @@ import {poseStudy} from './astra/balance';
 import {GroundMotion} from './astra/ground-motion';
 import {advanceRunPace} from './astra/run-pace';
 import {flightStudy,matchShoulders,packNose} from './astra/flight-07';
+import {createR7Wingman} from './astra/wingman';
 
-export function createVanguardAircraft(enemy=false,near=false){return enemy?createAircraft(true):flightStudy(near);}
-export function createVanguardMech(near=false){const mech=refine(createMech(),near);mech.root.userData.vanguardModel='astra-07';return mech;}
+export const vanguardLivery='a2-key';
+export function createVanguardEscorts(near=false){return [createR7Wingman('02',near),createR7Wingman('03',near)] as const;}
+
+export function createVanguardAircraft(enemy=false,near=false){if(enemy)return createAircraft(true);const plane=flightStudy(near,'edge-flow','key');plane.userData.vanguardLivery=vanguardLivery;return plane;}
+export function createVanguardMech(near=false){const mech=refine(createMech(),near,true);mech.root.userData.vanguardModel='astra-07';mech.root.userData.vanguardLivery=vanguardLivery;return mech;}
 export const poseVanguardMech=poseStudy;
 // Per-battle controller: never share contact anchors or inertia between rigs/scenes.
 export function createVanguardGroundMotion(){

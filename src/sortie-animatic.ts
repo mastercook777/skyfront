@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {poseAircraft,type FlightRig} from './vehicle';
 import type {TransformationRig} from './transformation';
-import {createVanguardAircraft,createVanguardMech,poseVanguardMech,createVanguardBridge} from './vanguard-production';
+import {createVanguardAircraft,createVanguardMech,poseVanguardMech,createVanguardBridge,createVanguardEscorts} from './vanguard-production';
 import {createUnitModel,aimUnit,type UnitKind} from './unit-art';
 import {cargoScale} from './unit-scale';
 import {createSortieLandscape} from './sortie-landscape';
@@ -67,7 +67,7 @@ export class SortieAnimatic{
  private readonly flightFill=new T.DirectionalLight(0xaccdff,1.05);
  constructor(canvas:HTMLCanvasElement,private readonly sky:HTMLImageElement,private readonly plate:HTMLImageElement,private readonly veil:HTMLCanvasElement,private readonly flightBack:HTMLCanvasElement,private readonly consoleArt:HTMLImageElement,private readonly releaseReady:HTMLImageElement,private readonly releasePressed:HTMLImageElement,private readonly battlePreview=false,private readonly skyOnly=false){
   const lightSky=skyOnly&&matchMedia('(pointer:coarse)').matches;
-  this.wingmen=skyOnly?[]:[createVanguardAircraft(),createVanguardAircraft()];this.enemies=skyOnly?[]:Array.from({length:4},()=>createVanguardAircraft(true));
+  this.wingmen=skyOnly?[]:[...createVanguardEscorts()];this.enemies=skyOnly?[]:Array.from({length:4},()=>createVanguardAircraft(true));
   this.cargo=skyOnly?[]:cargoKinds.map(k=>createUnitModel(k));this.troops=skyOnly?[]:Array.from({length:12},(_,i)=>createUnitModel(lineKinds[i%6],i>=6));
   this.renderer=new T.WebGLRenderer({canvas,antialias:!lightSky,alpha:true,powerPreference:'high-performance'});
   this.renderer.setSize(skyOnly&&matchMedia('(pointer:coarse)').matches?960:1280,skyOnly&&matchMedia('(pointer:coarse)').matches?540:720,false);this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.13;this.renderer.setClearColor(0,0);
@@ -75,6 +75,8 @@ export class SortieAnimatic{
   illuminate(this.air);illuminate(this.ground);this.flightSun.position.set(35,27,34);this.flightFill.position.set(-20,4,-20);this.air.add(this.flightSun,this.flightFill);this.air.fog=new T.FogExp2(0xaabfd1,.005);this.ground.background=new T.Color(0x9ba6ad);this.ground.fog=new T.FogExp2(0x9ba6ad,.019);
   this.air.add(this.plane,...this.wingmen,...this.enemies);
   canvas.dataset.vanguardModel=String(this.plane.userData.airframeStyle);
+  canvas.dataset.vanguardLivery=String(this.plane.userData.vanguardLivery);
+  canvas.dataset.escortSerials=this.wingmen.map(o=>o.userData.escortSerial).join(',');
   const sprite=(s:T.Scene,color:number)=>{const o=new T.Sprite(new T.SpriteMaterial({map:this.cloudTex,color,transparent:true,depthWrite:false,opacity:.8}));s.add(o);return o;};
   if(!this.skyOnly){
   this.groundPlane=createVanguardAircraft();this.raidPropulsion=new RaidPropulsion(this.groundPlane);this.entryWake=new RaidEntryWake(this.ground);this.mech=createVanguardMech();
