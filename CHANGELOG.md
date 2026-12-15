@@ -1,5 +1,5 @@
 ## v0.5.265 — Development archive
-- Add history.html and a workspace entry for a guided development retrospective. Build four pinned historical snapshots (first complete match, Opening Lab 01, original SVG sortie, P2.12 animatic) alongside the current site; namespace archived browser storage. Current model comparisons and labs are clearly marked live, not historical builds.
+- Add history.html and a workspace entry for a guided development retrospective. Build four pinned historical snapshots (first complete match, Opening Lab 01, original SVG sortie, P2.12 animatic) alongside the current site; namespace archived browser storage; type-only compatibility correction in historical builds. Current model comparisons and labs are clearly marked live, not historical builds.
 
 ## v0.5.259 — OP V2 Lab
 - Add a separate opening and dynamic Title at op-v2.html and in the workspace. Animate the new cast, track Vanguard through the drop and cleave, and light the return flight. Keep Take 1, the shared cut sheet, production and previous reviews.

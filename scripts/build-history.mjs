@@ -64,6 +64,11 @@ for(const s of snapshots){
    assert.equal(old.version,s.version);
    for(const [name,version] of Object.entries({...old.dependencies,...old.devDependencies}))assert.equal(pkg.dependencies?.[name]??pkg.devDependencies?.[name],version,'Dependency mismatch '+name);
    symlinkSync(join(root,'node_modules'),join(checkout,'node_modules'),'dir');
+   // Old control-flow narrowing treats match.outcome as never after update().
+   // A type-only assertion emits identical JavaScript; keep original gameplay.
+   const mainPath=join(checkout,'src/main.ts'),main=readFileSync(mainPath,'utf8');
+   const typed=main.replaceAll('match.outcome.toUpperCase()','(match.outcome as string).toUpperCase()');
+   if(typed!==main)writeFileSync(mainPath,typed);
    run('npm',['run','build'],checkout);
    const dist=join(checkout,'dist');
    writeFileSync(join(dist,'archive-storage.js'),scope(s.id));

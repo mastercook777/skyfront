@@ -26,7 +26,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: .history-cache
-          key: skyfront-history-v1-${{ hashFiles('scripts/build-history.mjs', 'package.json') }}
+          key: skyfront-history-v1-${{ hashFiles('scripts/build-history.mjs') }}
       - name: Build pinned development archives
         run: node scripts/build-history.mjs
       - uses: actions/upload-pages-artifact@v3
