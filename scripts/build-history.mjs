@@ -47,6 +47,36 @@ const snapshots=[
     "version": "0.1.99",
     "sha": "de02a9c6de1f4f887b1bb0ea8f7ea49c41b9909f",
     "entry": "index.html"
+  },
+  {
+    "id": "title-0561",
+    "version": "0.5.61",
+    "sha": "b0b5f562ed09ca45c818f3d33c079c205e5f5ea6",
+    "entry": "sortie.html"
+  },
+  {
+    "id": "hub-0588",
+    "version": "0.5.88",
+    "sha": "cdb2bdf2184ae31f5ddec3221beff005acab070b",
+    "entry": "hangar.html"
+  },
+  {
+    "id": "hub-05101",
+    "version": "0.5.101",
+    "sha": "f42aff30da7a7303686de396293ee661c7f08ec3",
+    "entry": "hangar.html"
+  },
+  {
+    "id": "hub-05107",
+    "version": "0.5.107",
+    "sha": "4581e20c2b8fdfac1aa59d4f6297225b5867240b",
+    "entry": "hangar.html"
+  },
+  {
+    "id": "hub-05143",
+    "version": "0.5.143",
+    "sha": "6486877daa0fc876212a138c27663795ba4cb7f8",
+    "entry": "hangar.html"
   }
 ];
 const run=(cmd,args,cwd=root)=>execFileSync(cmd,args,{cwd,stdio:'inherit'});

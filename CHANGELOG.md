@@ -1,3 +1,6 @@
+## v0.5.271 — Main menu retrospective
+- Add five frozen Title/Command Hub builds to the development archive: first dynamic Title, original 3D hangar, P10 painted-room trial (and its vector fallback), three-mode Hub and accepted P33. Preserve current menu and prior archives; statistics count all built snapshots.
+
 ## v0.5.267 — Archive development statistics
 - Show elapsed calendar days (UTC+8, inclusive), distinct historical package versions, reachable Git commits, workspace entries, frozen snapshots and current release. Compute from Git ancestry and built output in Pages CI and verify published values.
 

@@ -128,7 +128,7 @@ jobs:
                 for asset in workspace.css workspace.js; do curl -fsSL --max-time 12 "${base}$asset?_=$nonce" -o /dev/null; done
                 archive="$(curl -fsSL --max-time 12 "${base}history.html?_=$nonce" || true)"
                 if ! printf '%s' "$archive" | grep -q 'sortie-057/sortie.html'; then sleep 3; continue; fi
-                for entry in match-010:index.html opening-052:op.html sortie-057:sortie.html animatic-0524:sortie.html vanguard-016:index.html vanguard-017:index.html vanguard-0199:index.html; do
+                for entry in match-010:index.html opening-052:op.html sortie-057:sortie.html animatic-0524:sortie.html vanguard-016:index.html vanguard-017:index.html vanguard-0199:index.html title-0561:sortie.html hub-0588:hangar.html hub-05101:hangar.html hub-05107:hangar.html hub-05143:hangar.html; do
                   id="${entry%:*}"; route="${entry#*:}"; dir="${base}history/$id/"
                   curl -fsSL --max-time 15 "${dir}archive.json" | jq -e --arg id "$id" '.id == $id'
                   frame="$(curl -fsSL --max-time 15 "${dir}$route")"
