@@ -1,6 +1,10 @@
-# Current handoff — v0.5.285
+# Current handoff — v0.5.286
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## VF-01 R4.3 · review only
+
+[Model lab](https://mastercook777.github.io/skyfront/vanguard.html) · [Head](https://mastercook777.github.io/skyfront/vanguard.html?view=head) · [Isolated profile](https://mastercook777.github.io/skyfront/vanguard.html?view=profile). Await producer review of the helmet, side volume and proportions. Keep Astra 07 in matches. See [Vanguard](modules/vanguard-spec.md).
 
 ## Battlefield and army · accepted for production
 

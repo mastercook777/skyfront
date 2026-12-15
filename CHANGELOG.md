@@ -1,3 +1,6 @@
+## v0.5.286 — VF-01 Vanguard R4.3 model lab
+- [Review the new humanoid](https://mastercook777.github.io/skyfront/vanguard.html), [inspect the helmet](https://mastercook777.github.io/skyfront/vanguard.html?view=profile) or compare against Astra 07. Reuses the current aircraft and conversion rig. The match model stays unchanged.
+
 ## v0.5.285 — OP V2 U2 · Title idle
 - Restore the operator's original continuous rear hair. Keep moving bangs and the short temple lock. Add gentle breathing at different tempos, with a still reduced-motion pose.
 - Cache the pilot's four outside locks. [View the updated Title](https://mastercook777.github.io/skyfront/op-v2u.html?preview=title) or [compare the earlier wind pass](https://mastercook777.github.io/skyfront/op-v2u.html?preview=title&cut=u1).
