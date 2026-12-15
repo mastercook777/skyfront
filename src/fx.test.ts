@@ -94,8 +94,8 @@ it('empty-area salvo leaves persistent ground craters even after the scorch pool
  expect(marks[0].material.map).not.toBe(marks[1].material.map);
  expect(marks[0].scale.x).toBeGreaterThan(marks[1].scale.x*1.7);
  // Rocket crater cores should stay visibly charred without darkening Gatling marks.
- const rocketPixels=(marks[0].material.map as T.DataTexture).image.data;
- const gatlingPixels=(marks[1].material.map as T.DataTexture).image.data;
+ const rocketPixels=(marks[0].material.map as T.DataTexture).image.data as Uint8Array;
+ const gatlingPixels=(marks[1].material.map as T.DataTexture).image.data as Uint8Array;
  const center=(32*64+32)*4;
  expect(rocketPixels[center]).toBeLessThan(40);
  expect(rocketPixels[center+3]).toBeGreaterThan(gatlingPixels[center+3]);
