@@ -19,6 +19,7 @@ export function inSalvoSector(p:Vec,heading:number,q:Vec){
 export function sweepAngle(t:number){
  const edge=FULL_SALVO_HALF_ANGLE*.86,u=Math.max(0,Math.min(1,t/FULL_SALVO_SECONDS));
  const ease=(v:number)=>{const q=Math.max(0,Math.min(1,v));return q*q*(3-2*q)};
+ if(u===0)return 0;
  if(u<.23)return -edge*ease(u/.23);
  if(u<.91)return edge*(2*ease((u-.23)/.68)-1);
  return edge

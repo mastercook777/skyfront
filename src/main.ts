@@ -193,7 +193,7 @@ if(sector){
  salvoHud.innerHTML='<div class="salvoTop"><span>VF-02 / FIRE CONTROL</span><b data-salvo-status>ARMING</b></div><div class="salvoHeadline"><strong>FULL SALVO</strong><span data-salvo-timer>2.4s</span></div><div class="salvoTrack"><i></i></div><div class="salvoMeta"><span data-salvo-motion>MOVE · 50%</span><span>100° / 26m</span><span data-salvo-ammo>24 / 24</span></div><div class="salvoRounds">'+Array.from({length:24},()=>'<i></i>').join('')+'</div><div class="salvoHint">AIM · RELEASE TO FIRE</div>';
  el('game').append(salvoHud);
  const cameraSwitch=document.createElement('button');cameraSwitch.id='bastionBattleCamera';cameraSwitch.type='button';
- const updateCameraSwitch=()=>{cameraSwitch.textContent=bastionBattleView?'CAMERA · BATTLE / 实战':'CAMERA · LAB / 近景';cameraSwitch.setAttribute('aria-pressed',String(bastionBattleView));game.dataset.bastionCamera=bastionBattleView?'battle':'lab';};
+ const updateCameraSwitch=()=>{cameraSwitch.textContent=bastionBattleView?'CAMERA · BATTLE / 实战':'CAMERA · LAB / 近景';cameraSwitch.setAttribute('aria-pressed',String(bastionBattleView));el('game').dataset.bastionCamera=bastionBattleView?'battle':'lab';};
  updateCameraSwitch();cameraSwitch.onclick=()=>{
   bastionBattleView=!bastionBattleView;inspectMech=false;facilityView='';map=false;
   el<HTMLInputElement>('inspectMech').checked=false;el<HTMLSelectElement>('facilityView').value='';el('overview').setAttribute('aria-pressed','false');
