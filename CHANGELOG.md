@@ -1,3 +1,6 @@
+## v0.5.231 — isolated rifle backstep preview
+- Opt-in Astra 07 `motion=backstep` Playground starts grounded with a front target. Deliberate reverse input against an existing frontal rifle target retains facing toward the opposite input direction (aim handles residual offset), max reverse speed 9.5. Separate distance-driven reverse walk with short lift and restrained pelvis, same aim/recoil/equipment/melee layers; preserve production E3 and other trials. No lateral strafe or production promotion. Add controller, reverse support and rig regressions.
+
 ## v0.5.230 — Vanguard E3 production movement
 - Promote producer-approved D4/E3 to default Vanguard combat, SIM and ordinary Playground: ground speed 12, 9.6 units per full-speed cycle (0.80s), shared authored pose and hinge-stable contact. Per-battle controller with reset; legacy comparison Lab retains base 8 and all pace variants. Orange legacy opponent receives the same generalist ground speed with its existing rig/gait; flight speed unchanged. Future heavy 8 and melee 14–16.5 provisional, not implemented. Add production/E3 parity test.
 

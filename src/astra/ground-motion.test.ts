@@ -7,6 +7,8 @@ import {refine} from './refine'
 import {GroundMotion,stepArc} from './ground-motion'
 import {MotionTrial,advanceRunPace,runPaces,type RunPace} from './motion-trial'
 import {defaultRunKeys,sampleRun,poseRunKey} from './run-keys'
+import {BACKSTEP_SPEED,BACKSTEP_SUPPORT,backstepAdvance,backstepCycle,backstepFoot,RetreatController} from './backstep'
+import {defaults,step,type Pilot} from '../sim'
 
 const make=()=>refine(createMech(),false)
 const at=(o:T.Object3D)=>o.getWorldPosition(new T.Vector3())
@@ -342,4 +344,49 @@ it.each(['e1','e2','e3'] as RunPace[])('D4 %s retains hinge and clearance under 
   expect(at(m.gun).distanceTo(at(m.rifleHand))).toBeLessThan(1e-5)
   phase=advanceRunPace(phase,d,1,pace)
  }
+})
+
+it('retreat only engages for front targets and deliberate backward input; motion stays player controlled',()=>{
+ const c=new RetreatController(),p:Pilot={x:0,z:0,vx:0,vz:0,heading:0}
+ expect(c.select(p,{x:0,z:-1},{x:0,z:-7},true)).toBeUndefined()
+ expect(c.select(p,{x:1,z:0},{x:0,z:7},true)).toBeUndefined()
+ expect(c.select(p,{x:0,z:1},{x:0,z:7},true)).toBeUndefined()
+ const face=c.select(p,{x:0,z:-1},{x:0,z:7},true)
+ expect(face).toBeDefined()
+ for(let i=0;i<30;i++)step(p,{x:0,z:-1},{...defaults,speed:BACKSTEP_SPEED},1/60,face)
+ expect(p.z).toBeLessThan(-2)
+ expect(Math.cos(p.heading)).toBeGreaterThan(.999)
+ expect(c.update(p,.5)).toBe(1)
+ expect(c.select(p,{x:0,z:0},{x:0,z:7},true)).toBeDefined()
+ expect(c.select(p,{x:0,z:-1},null,true)).toBeUndefined()
+ expect(c.update(p,.5)).toBe(0)
+ expect(c.select(p,{x:0,z:-1},{x:0,z:7},false)).toBeUndefined()
+})
+it('backstep support travels forward in local space by exactly the reverse root distance',()=>{
+ const tau=2*Math.PI
+ for(const s of [.3,.6,1]){
+  const a=backstepFoot(0,s,0),p=BACKSTEP_SUPPORT*.8
+  const b=backstepFoot(p*tau,s,0)
+  expect(b.z-a.z).toBeCloseTo(backstepCycle(s)*p,8)
+  expect(a.contact&&b.contact).toBe(true)
+  expect(backstepAdvance(0,backstepCycle(s)*p,s)).toBeCloseTo(p*tau,8)
+ }
+})
+it('reverse walking retains the rifle mount, single-axis knees and grounded alternating steps',()=>{
+ const m=make(),motion=new GroundMotion(),box=new T.Box3()
+ motion.variant='d4';motion.setBackstep(1)
+ let first=0,last=0
+ for(let i=0;i<120;i++){
+  const p=i/120,phase=p*Math.PI*2
+  m.root.position.z=-backstepCycle(1)*p
+  motion.pose(m,phase,BACKSTEP_SPEED,1,0,-1,12)
+  const low=Math.min(...m.feet.map(f=>box.setFromObject(f,true).min.y))
+  expect(Math.abs(low)).toBeLessThan(.008)
+  expect(at(m.gun).distanceTo(at(m.rifleHand))).toBeLessThan(1e-5)
+  for(const k of m.knees){expect(Math.abs(k.rotation.y)+Math.abs(k.rotation.z)).toBeLessThan(1e-7);expect(k.rotation.x).toBeGreaterThanOrEqual(0)}
+  expect(Math.abs(m.pelvis.rotation.y)).toBeLessThan(.001)
+  if(i===0)first=at(m.feet[0]).z-m.root.position.z
+  if(i===60)last=at(m.feet[0]).z-m.root.position.z
+ }
+ expect(last-first).toBeGreaterThan(2)
 })

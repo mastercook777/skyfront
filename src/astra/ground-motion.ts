@@ -4,6 +4,7 @@ import type {Rig} from './armor'
 import {poseStudy} from './balance'
 import {defaultRunKeys,sampleRun,applyRunKey,runSoleOffset} from './run-keys'
 import {RunContact} from './run-contact'
+import {BACKSTEP_SPEED,backstepFoot} from './backstep'
 
 const {lerp:mix, smoothstep:smooth,clamp}=T.MathUtils
 const tau=2*Math.PI
@@ -74,6 +75,9 @@ export class GroundMotion{
   this.contact.apply(m,phase,this.d4Blend,dt)
  }
  resetContact(){this.contact.reset()}
+ private retreatWeight=0
+ private retreatApplied=0
+ setBackstep(weight:number){this.retreatWeight=clamp(weight,0,1);if(weight>.01)this.contact.reset()}
  private d4Blend=0
  private d4Air=0
  private time=0
@@ -91,15 +95,15 @@ export class GroundMotion{
   this.brake=this.turn=this.turnRate=this.time=0
  }
  pose:typeof poseStudy=(m,phase,speed,form,aim,melee=-1,max=8,cd,twin,dt=1/60,equipment,fired)=>{
-  this.d4Blend=0
+  this.d4Blend=0;this.retreatApplied=0
   if(form<.91)this.clear()
   poseStudy(m,phase,speed,form,aim,melee,max,cd,twin,dt,equipment,fired,
    form>.91?this.apply:undefined)
   // Even when the D4 blend is zero, a low-speed M2 roll can place the
   // actual refined tread slightly below its analytical sole. Clamp only
   // that penetration; keep combat and all other variants unchanged.
-  if(this.d4Blend>0||(this.enabled&&this.variant==='d4'&&form>.91&&melee<0&&m.aimBlend<.05&&m.equipment.ready('rifle'))){
-   const dy=runSoleOffset(m,this.d4Air,this.d4Blend)
+  if(this.retreatApplied>0||this.d4Blend>0||(this.enabled&&this.variant==='d4'&&form>.91&&melee<0&&m.aimBlend<.05&&m.equipment.ready('rifle'))){
+   const dy=runSoleOffset(m,this.d4Air*(1-this.retreatApplied),Math.max(this.retreatApplied,this.d4Blend))
    m.pelvis.position.y+=dy
    m.gun.position.y+=dy
    m.blade.position.y+=dy
@@ -227,6 +231,34 @@ export class GroundMotion{
     this.d4Blend=blend
     this.d4Air=k.air
    }
+  }
+  if(this.variant==='d4'&&this.retreatWeight>0&&m.equipment.ready('rifle')){
+   // Dedicated reverse walk. Keep the rifle arms/recoil/head from poseMech;
+   // remove hip tracking twist and transfer it to the chest instead.
+   const w=smooth(form,.95,1)*this.retreatWeight
+   const bs=clamp(speed/BACKSTEP_SPEED,0,1)
+   const oldYaw=pelvis.rotation.y
+   pelvis.rotation.y=mix(oldYaw,0,w)
+   m.body.rotation.y+=oldYaw-pelvis.rotation.y
+   pelvis.rotation.x=mix(pelvis.rotation.x,-.025,w)
+   pelvis.rotation.z=mix(pelvis.rotation.z,.022*Math.sin(phase),w)
+   const px=.044*Math.sin(phase),pz=-.045
+   let h=2.85+.025*Math.cos(phase*2)
+   for(let i=0;i<2;i++){
+    const side=i?1:-1,f=backstepFoot(phase,bs,i),t=this.feet[i]
+    const toe=side*.055
+    this.v.copy(m.legs[i].position).applyQuaternion(pelvis.quaternion)
+    const dx=side*.63-this.v.x-px,dz=f.z-this.v.z-pz
+    t.x=dx*Math.cos(toe)-dz*Math.sin(toe)
+    t.z=dz*Math.cos(toe)+dx*Math.sin(toe)
+    t.y=.22+f.lift-this.v.y;t.yaw=toe;t.pitch=0
+    h=Math.min(h,t.y+Math.sqrt(Math.max(.01,reach*reach-dx*dx-dz*dz)))
+   }
+   pelvis.position.set(mix(pelvis.position.x,px,w),mix(pelvis.position.y,h,w),mix(pelvis.position.z,pz,w))
+   for(let i=0;i<2;i++)this.solve(m,i,h,w)
+   // The dedicated distance-driven support path replaces D4's forward lock.
+   this.d4Blend*=1-w
+   this.retreatApplied=w
   }
  }
  private solve(m:Rig,i:number,h:number,w:number){
