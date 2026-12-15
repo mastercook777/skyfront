@@ -24,7 +24,9 @@ const ref=bayCamera(),ray=new T.Raycaster(),ground=new T.Plane(new T.Vector3(0,1
 function floorPoint(x:number,y:number){ray.setFromCamera(new T.Vector2(x*2-1,1-y*2),ref);const p=new T.Vector3();if(!ray.ray.intersectPlane(ground,p))throw Error('Invalid painted floor registration');return p;}
 const cloth=(color:number)=>new T.MeshStandardMaterial({color,roughness:.92,metalness:0});
 const overalls=cloth(0x394d5f),vest=cloth(0xd6a64b),helmet=cloth(0xe2d7a9),boots=cloth(0x26303a),skin=cloth(0xc3a184),steel=cloth(0x617783);
-export const escortParking=[{serial:'02',x:.244,y:.430,yaw:-.48},{serial:'03',x:.455,y:.386,yaw:-.48}] as const;
+// Follow the shallow diagonal of the painted rear service lane, not the observation camera.
+export const escortParking=[{serial:'02',x:.250,y:.427,yaw:1.24},{serial:'03',x:.370,y:.358,yaw:1.24}] as const;
+export const parkedEscortScale=.66;
 const wheelGeo=new T.CylinderGeometry(.15,.15,.10,10),boxGeo=new T.BoxGeometry(1,1,1);
 function part(parent:T.Object3D,w:number,h:number,d:number,m:T.Material,x=0,y=0,z=0){const o=new T.Mesh(boxGeo,m);o.scale.set(w,h,d);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
 function group(parent:T.Object3D,x=0,y=0,z=0){const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g;}
@@ -60,16 +62,9 @@ function trolley(scene:T.Scene){
 }
 // Static flight-form escorts use the exact approved production paint.
 // Register them on the existing painted floor, behind the hero and staff lanes.
-// A small dark landing support is visible beneath each fuselage, not a turntable.
+// Keep the existing small supports; align the airframes and their real shadows to the plate.
 export function buildParkedEscorts(scene:T.Scene){
  const escorts=createVanguardEscorts(false);
- const pixels=new Uint8Array(32*32*4);
- for(let y=0;y<32;y++)for(let x=0;x<32;x++){
-  const k=(y*32+x)*4,r=Math.hypot((x-15.5)/15.5,(y-15.5)/15.5);
-  pixels[k]=25;pixels[k+1]=30;pixels[k+2]=39;pixels[k+3]=Math.round(90*Math.max(0,1-r)**1.7);
- }
- const texture=new T.DataTexture(pixels,32,32);texture.needsUpdate=true;texture.magFilter=T.LinearFilter;
- const contactMaterial=new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false});
  for(const [i,plane] of escorts.entries()){
   const slot=escortParking[i],rig=plane.userData.flightRig as FlightRig;
   poseAircraft(plane,0,0,0,false);
@@ -77,9 +72,8 @@ export function buildParkedEscorts(scene:T.Scene){
   // Grounded stance, no animated thrust or new shadow-map passes.
   const bay=group(scene);bay.name='parked-r7-'+slot.serial;bay.position.copy(floorPoint(slot.x,slot.y));bay.rotation.y=slot.yaw;
   bay.add(plane);
-  // Keep full fleet proportions; the original bay is a compact observation
-  // diorama. A common .72 display scale fits the two rear parking slots.
-  plane.scale.setScalar(.72);
+  // Common physical proportions; perspective supplies the depth difference.
+  plane.scale.setScalar(parkedEscortScale);
   const hull=new T.Box3();
   plane.updateMatrixWorld(true);
   plane.traverseVisible(o=>{if(o instanceof T.Mesh)hull.union(new T.Box3().setFromObject(o));});
@@ -90,11 +84,19 @@ export function buildParkedEscorts(scene:T.Scene){
    const wheel=new T.Mesh(wheelGeo,rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.15,z);wheel.castShadow=true;bay.add(wheel);
   }
   bay.userData.serial=slot.serial;
-  // Static extra aircraft receive existing bay lighting. Only the hero and
-  // crew keep dynamic shadow casting; use a soft ground-contact footprint.
+  // Use the same directional shadow map and painted-floor receiver as Vanguard.
+  // Only substantial opaque hull surfaces cast; tiny panel markings and FX do not.
   plane.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=false;});
-  const contact=new T.Mesh(new T.PlaneGeometry(4.7,5.2),contactMaterial);
-  contact.rotation.x=-Math.PI/2;contact.position.y=.006;bay.add(contact);
+  const size=new T.Vector3(),scale=new T.Vector3();
+  plane.traverseVisible(o=>{
+   if(!(o instanceof T.Mesh))return;
+   const materials=Array.isArray(o.material)?o.material:[o.material];
+   if(!materials.some(m=>m instanceof T.MeshStandardMaterial&&!m.transparent))return;
+   o.geometry.computeBoundingBox();
+   if(!o.geometry.boundingBox)return;
+   o.geometry.boundingBox.getSize(size).multiply(o.getWorldScale(scale));
+   o.castShadow=Math.max(size.x,size.y,size.z)>.28;
+  });
  }
  return escorts;
 }

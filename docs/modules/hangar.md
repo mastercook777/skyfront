@@ -40,3 +40,5 @@ P4: original consistent tactical SVG course diagrams, local completed check mark
 
 
 P34 (2026-12-15): producer explicitly approves adding R7 02/03 aircraft in the existing bay, behind the Vanguard. Use approved production escort factory, static grounded parking with compact display footprints, no plumes, new lights, render loops or interactions. Keep P33 camera, painted plate, UI, optical modes, crew routes and hero ID unchanged. Review actual desktop/mobile window composition before further polish.
+
+P35 (2026-12-15): producer rejects P34 spatial integration, not landing-gear detail. Match painted floor lane direction, stagger both R7 rear positions away from Vanguard, retain existing supports and common scale, use the existing directional shadow receiver for substantial hull geometry (no new pass or lights). No new props or model redesign. Screenshot acceptance pending.

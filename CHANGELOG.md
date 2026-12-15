@@ -1,3 +1,6 @@
+## v0.5.237 — R7 hangar spatial registration
+- Reorient parked 02/03 along the painted rear service lane, stagger the slots away from Vanguard, reduce display scale slightly and use shared directional hull shadows instead of detached oval contact blobs. Keep existing supports, camera, scene art, crew, UI and flight models.
+
 ## v0.5.236 — Parked R7 regression coverage
 - Register the dedicated static escort placement/engine-off checks in the existing explicit fast test list.
 
