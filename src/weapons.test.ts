@@ -4,8 +4,23 @@ import {soundDesign} from './audio';
 import {deck} from './army';
 import {Equipment} from './equipment';
 import {Combat} from './combat';
+import {GATLING_PAIR_DAMAGE_SCALE} from './bastion/gatling';
 import * as T from 'three';
 describe('weapon-owned presentation',()=>{
+ it('fires actual paired VF-02 rounds without inheriting Vanguard cooldown or multiplying DPS',()=>{
+  const c=new Combat(new T.Scene());c.heroGatling=true;c.rangedOnly=true
+  const root=new T.Group();root.position.set(0,0,3);
+  // Nearest and hit are isolated from the terrain/spawn path here.
+  const target={root,hp:1000,shield:0,card:deck[0]} as ReturnType<Combat['nearest']> & {hp:number};
+  c.nearest=()=>target;c.damageEnemy=(e,d)=>{e.hp-=d};
+  let shots=0
+  for(let i=0;i<100;i++){
+   c.update(.01,0,0,true,9,12,[],true,undefined,undefined,false,true);
+   expect(c.heroShots.length%2).toBe(0);expect(c.heroShots.every(s=>s.weapon==='bastionGatling')).toBe(true);shots+=c.heroShots.length
+  }
+  expect(shots).toBe(22);expect(1000-target.hp).toBeCloseTo(shots/2*9*GATLING_PAIR_DAMAGE_SCALE)
+  expect(weapons.bastionGatling.sound).toBe('gatling');expect(soundDesign.gatling[0].duration).toBeLessThan(.15)
+ });
  it('all equipment and army loadouts resolve real weapon profiles',()=>{for(const c of deck){const p=weaponPresentation(c.weapon);expect(p.previewOnly).toBeUndefined();expect(p.visual).toBeTruthy();expect(soundDesign[p.sound].length).toBeGreaterThan(0);}expect(new Equipment().rangedWeapon).toBe('heavyAutocannon');});
  it('re-equipping the same weapon resolves the same sound independent of platform',()=>{const e=new Equipment('battleCannon');expect(weaponPresentation(e.rangedWeapon)).toBe(weaponPresentation(deck[1].weapon));e.rangedWeapon='serviceRifle';expect(weaponPresentation(e.rangedWeapon).sound).toBe('bullet');});
  it('AP is a specific ballistic variant, never coerces an energy profile into a gun',()=>{expect(selectWeapon('heavyAutocannon',true)).toBe('armorPiercingAutocannon');expect(selectWeapon('pulseLaser',true)).toBe('pulseLaser');expect(weapons.pulseLaser.family).toBe('energy');expect(weapons.pulseLaser.visual).toBe('laser');expect(weapons.pulseLaser.previewOnly).toBe(true);expect(soundDesign[weapons.pulseLaser.sound].every(l=>l.id==='pulse')).toBe(true);});

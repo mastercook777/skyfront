@@ -1,8 +1,27 @@
 import {describe,it,expect} from 'vitest'
 import * as T from 'three'
 import {createBastion,advanceBastionWalk,bastionWalkFoot} from './rig'
+import {GatlingCycle,GATLING_INTERVAL,GATLING_PAIR_DAMAGE_SCALE} from './gatling'
 
 describe('VF-02 lab rig',()=>{
+ it('spools before firing, sustains a paired high-rate cadence across frame rates and coasts down',()=>{
+  for(const dt of [.01,.016,.04,.08]){
+   const c=new GatlingCycle();let count=0
+   for(let t=0;t<.12-1e-9;t+=.01)expect(c.update(.01,true)).toBe(0)
+   expect(c.raise).toBeGreaterThan(.7);expect(c.spin).toBeLessThan(1)
+   for(let t=0;t<1.28-1e-9;t+=dt)count+=c.update(Math.min(dt,1.28-t),true)
+   expect(count).toBe(16);expect(c.spin).toBe(1)
+   expect(c.update(.04,false)).toBe(0);expect(c.spin).toBeGreaterThan(0)
+   c.update(.30,false);expect(c.spin).toBe(0);expect(c.raise).toBe(0)
+  }
+  expect(GATLING_PAIR_DAMAGE_SCALE/GATLING_INTERVAL).toBeCloseTo(1.6/.24)
+ });
+ it('aims with the closed hand without moving the weapon relative to the grip',()=>{
+  const b=createBastion(false),frame={fire:1,spin:1,recoil:0,speed:0,now:1000}
+  b.update(1,0,0,0,frame);const before=b.muzzles.map(m=>m.parent!.quaternion.clone())
+  b.update(1,0,0,0,{...frame,target:new T.Vector3(0,1,10)})
+  for(let i=0;i<2;i++)expect(b.muzzles[i].parent!.quaternion.angleTo(before[i])).toBeLessThan(1e-6)
+ });
  it('uses a walk-only distance clock and lifts both shoulders for paired fire',()=>{
   const b=createBastion(false),frame={fire:0,spin:0,recoil:0,speed:8,now:1000};
   const dir=(i:number)=>b.muzzles[i].getWorldDirection(new T.Vector3());

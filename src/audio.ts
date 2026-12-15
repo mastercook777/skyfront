@@ -7,7 +7,7 @@ import {mechanicalKinds,synthTransform,type MechanicalKind,resonantTransformKind
 export type {TransformSlot} from './transform-sfx';
 import {transformStages,reverseTransformStages} from './transform-timing';
 export {transformStages} from './transform-timing';
-export type Sound='bullet'|'pierce'|'shell'|'artillery'|'aa'|'repair'|'impact'|'explosion'|'slash'|'saber'|'missile'|'transform'|'deploy'|'capture'|'land'|'heavyAutocannon'|'armorPiercingAutocannon'|'transformRelease'|'transformDrive'|'transformShift'|'transformLock'|'pulseLaser'|'missileScan'|'missileLock'|'missileFull'|'mechStep'|'mechStepHard'|'transformOriginal'|'transformOriginalRelease'|'transformOriginalDrive'|'transformOriginalShift'|'transformOriginalLock'|'transformEnhanced'|'transformEnhancedRelease'|'transformEnhancedDrive'|'transformEnhancedShift'|'transformEnhancedLock'|ResonantTransformKind;
+export type Sound='gatling'|'bullet'|'pierce'|'shell'|'artillery'|'aa'|'repair'|'impact'|'explosion'|'slash'|'saber'|'missile'|'transform'|'deploy'|'capture'|'land'|'heavyAutocannon'|'armorPiercingAutocannon'|'transformRelease'|'transformDrive'|'transformShift'|'transformLock'|'pulseLaser'|'missileScan'|'missileLock'|'missileFull'|'mechStep'|'mechStepHard'|'transformOriginal'|'transformOriginalRelease'|'transformOriginalDrive'|'transformOriginalShift'|'transformOriginalLock'|'transformEnhanced'|'transformEnhancedRelease'|'transformEnhancedDrive'|'transformEnhancedShift'|'transformEnhancedLock'|ResonantTransformKind;
 type Point={x:number;z:number};
 export type BladeSlot='A'|'B'|'C';
 export type BladeEvent='slash'|'saber';
@@ -39,6 +39,7 @@ type LayerEQ={type:'lowshelf'|'peaking'|'highshelf';hz:number;db:number;q?:numbe
 type Layer={id:Sample;gain:number;rate:number;delay?:number;duration?:number;fade?:number;cutoff?:number;eq?:readonly LayerEQ[]};
 export const soundDesign:Record<Sound,readonly Layer[]>={
  // GunShotGverb is a complete recorded report, with body and natural reflection.
+ gatling:[{id:'heavy',gain:.19,rate:1.22,duration:.105,fade:.035},{id:'rifle',gain:.065,rate:1.12,duration:.085,fade:.025}],
  bullet:[{id:'heavy',gain:0.2,rate:1.19,duration:.74,fade:.16},{id:'rifle',gain:0.055,rate:1.04,duration:.14}],
  heavyAutocannon:[{id:'heavy',gain:0.34,rate:.94,duration:1.12,fade:.20},{id:'tank',gain:0.075,rate:1.16,duration:.22,fade:.06},{id:'clank',gain:0.035,rate:1.38,delay:.075,duration:.10,fade:.04}],
  armorPiercingAutocannon:[{id:'heavy',gain:0.36,rate:.86,duration:1.24,fade:.22},{id:'tank',gain:0.095,rate:1.05,duration:.30,fade:.08},{id:'clank',gain:0.04,rate:1.28,delay:.085,duration:.12,fade:.04}],
@@ -162,7 +163,7 @@ export function footstepCue(surface:string,stride:number){
  return {kind:surface==='road'?'mechStepHard' as const:'mechStep' as const,strength:.55+.45*Math.max(0,Math.min(1,stride))};
 }
 export const isCockpitCue=(kind:Sound)=>kind==='missileScan'||kind==='missileLock'||kind==='missileFull';
-const gunSounds=new Set<Sound>(['bullet','pierce','heavyAutocannon','armorPiercingAutocannon','shell','artillery','aa','impact']);
+const gunSounds=new Set<Sound>(['gatling','bullet','pierce','heavyAutocannon','armorPiercingAutocannon','shell','artillery','aa','impact']);
 export function gunMix(kind:Sound,voices:number){return gunSounds.has(kind)?1/(1+Math.max(0,voices-5)*.065):1;}
 export class BattleAudio {
  private ctx:AudioContext|null=null;private master:GainNode|null=null;private engineGain:GainNode|null=null;private engineCore:GainNode|null=null;private engineFilter:BiquadFilterNode|null=null;private engineSource:AudioBufferSourceNode|null=null;
@@ -283,7 +284,7 @@ export class BattleAudio {
  play(kind:Sound,p:Point,strength=1,playback=1){
   if(!this.running||!this.ctx)return;const dx=p.x-this.x,d=Math.hypot(dx,p.z-this.z);if(d>100)return;
   if(isCockpitCue(kind)){this.emit(kind,0,0,strength);return;}
-  const now=this.ctx.currentTime,key=kind+':'+Math.round(p.x/5)+':'+Math.round(p.z/5),gap=kind==='bullet'?.065:kind.startsWith('mechStep')?.12:kind==='impact'?.14:kind==='explosion'?.16:.08;
+  const now=this.ctx.currentTime,key=kind+':'+Math.round(p.x/5)+':'+Math.round(p.z/5),gap=kind==='gatling'?.045:kind==='bullet'?.065:kind.startsWith('mechStep')?.12:kind==='impact'?.14:kind==='explosion'?.16:.08;
   if(now-(this.last.get(key)??-10)<gap)return;
   if(this.last.size>256)for(const [k,t] of this.last)if(now-t>2)this.last.delete(k);
   if(this.last.size>512)this.last.clear();this.last.set(key,now);this.emit(kind,d,dx,strength,false,playback);

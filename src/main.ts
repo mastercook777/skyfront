@@ -104,7 +104,7 @@ mechVisual?.packForm?.(transformation);
  // Optional independent LAB rig. Production retains the normal Vanguard path.
  const playable=mechVisual.createPlayable?.();if(playable)scene.add(playable.root);
  const showForm=(f:number,alive=true)=>{if(!playable){transformation.update(f,alive);return;}plane.visible=mech.root.visible=transformation.root.visible=false;playable.root.visible=alive;};
- let labFire=0,labSpin=0;
+ let labFire=0,labSpin=0,labRotorSpeed=0,labAim=0;
  const syncPlayable=(f:number,phase:number,stride:number,aim:number|null,frame?:PlayableFrame)=>{if(!playable)return;const eased=f*f*(3-2*f);playable.root.position.set(plane.position.x,plane.position.y-3.32*(1-eased),plane.position.z);playable.root.rotation.set(plane.rotation.x,mech.root.rotation.y,plane.rotation.z,'YXZ');playable.update(f,phase,stride,aim,frame);};
  const playableMuzzle=(secondary=false)=>playable?.muzzles[secondary?1:0].getWorldPosition(new T.Vector3())??rifleMuzzle(mech,secondary);
 // Touchstart/pointerdown alone do not reliably grant WebKit activation.
@@ -112,7 +112,7 @@ const unlockSound=(event:Event)=>{if(event.isTrusted)void battleAudio.unlock();}
 for(const event of ['touchend','pointerup','click','keydown'])scope.events(window).addEventListener(event,unlockSound,{capture:true,passive:true});
 scope.events(window).addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')unlockSound(e);},{capture:true,passive:true});
  scope.events(document).addEventListener('visibilitychange',()=>{if(document.hidden)battleAudio.stopPreview();});
- const report=new BattleReport();const combat=new Combat(scene,report);if(playable){combat.rangedOnly=true;combat.heroAirMuzzles=()=>playable.muzzles.map(o=>o.getWorldPosition(new T.Vector3()));}combat.reset();combat.fx.onGroundDisturbance=(x,z,r,f)=>{if(!simulator?.root.visible)vegetation.disturb(x,z,r,f);};combat.fx.onStructureImpact=(p,damage,radius)=>city.impact(p.x,p.z,damage,radius,(point,large)=>combat.fx.burst(point,large));
+ const report=new BattleReport();const combat=new Combat(scene,report);if(playable){combat.rangedOnly=true;combat.heroGatling=true;combat.heroAirMuzzles=()=>playable.muzzles.map(o=>o.getWorldPosition(new T.Vector3()));}combat.reset();combat.fx.onGroundDisturbance=(x,z,r,f)=>{if(!simulator?.root.visible)vegetation.disturb(x,z,r,f);};combat.fx.onStructureImpact=(p,damage,radius)=>city.impact(p.x,p.z,damage,radius,(point,large)=>combat.fx.burst(point,large));
 const army=new Army(scene,plane,report);
 const hero=new Hero();const match=new Match();const awareness=new Awareness();let radarClock=0,warTtl=0,phaseName='OPENING',lastOrangeHp=HQ_HP,lastBlueHp=HQ_HP,assaultShown=false;const rival=new Rival(scene,report);combat.rival=rival;
 const oldTerritory=new Set(scene.children);const territory=new Territory(scene);const territoryArt=new T.Group();territoryArt.name='real-facility-art';if(simRequested){territoryArt.add(...scene.children.filter(o=>!oldTerritory.has(o)));scene.add(territoryArt);}
@@ -180,7 +180,7 @@ function beginSpecial(source:string){if(!specialReady())return false;void battle
 function releaseSpecial(source:string){specialInput.release(source);if(!specialInput.held)lockDisplay.clear();renderSpecial();}
 function cancelSpecial(source?:string){specialInput.cancel(source);if(!specialInput.held)lockDisplay.clear();renderSpecial();}
 const clearInput=()=>{padInput.reset();padMove.x=padMove.z=0;padArmy=false;game?.classList.remove('pad-army');specialInput.cancel();lockDisplay.clear();renderSpecial();stopPickup();keys.clear();joystick.x=joystick.z=0;pointer=null;touchId=null;el('knob').style.transform='translate(0px,0px)';};
-function reset(){retreat?.reset();productionMotion?.resetContact();comms?.reset();map=false;el('overview').setAttribute('aria-pressed','false');match.reset();awareness.reset();radarClock=0;warTtl=0;phaseName='OPENING';lastOrangeHp=lastBlueHp=HQ_HP;assaultShown=false;el('warToast').hidden=true;el('battleAlert').hidden=true;el('matchEnd').hidden=true;resetReportCopy();el('respawnHud').hidden=true;pilot=start();const trial=session==='playground'?mechVisual?.trial:undefined;if(trial){trial.reset();Object.assign(pilot,trial.start);}else if(mechVisual.backstepPreview&&session==='playground'){pilot.x=-21;pilot.z=0;}presentation.reset(pilot);previousVisualHeading=pilot.heading;tilt=0;acc=0;camX=pilot.x;camZ=pilot.z;clearInput();acc=0;ground=false;form=0;walk=0;groundVisualSpeed=0;combat.reset();showForm(0,true);vegetation.reset();city.reset();army.cards=activeDeck;rival.cards=enemyDeck;army.reset();territory.reset();renderDispatchFocus();hero.reset();rival.reset();report.reset();report.sample(0,match.blue,match.orange,territory.posts.map(p=>p.owner));combat.rival=session==='match'?rival:null;rival.root.visible=session==='match';practiceSalvoCount=0;half=frustumTarget();el<HTMLInputElement>('reserveStock').checked=army.reserve;choiceMode='closed';el('heroChoices').hidden=true;choiceKey='';firstOfferShown=false;renderHero();el('transform').setAttribute('aria-pressed','false');renderTransformIcon();el('notice').textContent='Battle reset.';if(trial){transform();el('notice').textContent='Motion trial · range clear';}else if(mechVisual.backstepPreview&&session==='playground'){transform();spawn(7);el('notice').textContent='BACKSTEP · retreat from the front target';}else if(session==='playground')placeTargets();focusBattlefield();}
+function reset(){retreat?.reset();productionMotion?.resetContact();comms?.reset();map=false;el('overview').setAttribute('aria-pressed','false');match.reset();awareness.reset();radarClock=0;warTtl=0;phaseName='OPENING';lastOrangeHp=lastBlueHp=HQ_HP;assaultShown=false;el('warToast').hidden=true;el('battleAlert').hidden=true;el('matchEnd').hidden=true;resetReportCopy();el('respawnHud').hidden=true;pilot=start();const trial=session==='playground'?mechVisual?.trial:undefined;if(trial){trial.reset();Object.assign(pilot,trial.start);}else if(mechVisual.backstepPreview&&session==='playground'){pilot.x=-21;pilot.z=0;}presentation.reset(pilot);previousVisualHeading=pilot.heading;tilt=0;acc=0;camX=pilot.x;camZ=pilot.z;clearInput();acc=0;ground=false;form=0;walk=0;groundVisualSpeed=0;labFire=labSpin=labRotorSpeed=labAim=0;combat.reset();showForm(0,true);vegetation.reset();city.reset();army.cards=activeDeck;rival.cards=enemyDeck;army.reset();territory.reset();renderDispatchFocus();hero.reset();rival.reset();report.reset();report.sample(0,match.blue,match.orange,territory.posts.map(p=>p.owner));combat.rival=session==='match'?rival:null;rival.root.visible=session==='match';practiceSalvoCount=0;half=frustumTarget();el<HTMLInputElement>('reserveStock').checked=army.reserve;choiceMode='closed';el('heroChoices').hidden=true;choiceKey='';firstOfferShown=false;renderHero();el('transform').setAttribute('aria-pressed','false');renderTransformIcon();el('notice').textContent='Battle reset.';if(trial){transform();el('notice').textContent='Motion trial · range clear';}else if(mechVisual.backstepPreview&&session==='playground'){transform();spawn(7);el('notice').textContent='BACKSTEP · retreat from the front target';}else if(session==='playground')placeTargets();focusBattlefield();}
 function toggleMap(){map=!map;el('overview').setAttribute('aria-pressed',String(map));updateCameraFrustum();}
 scope.events(window).addEventListener('keydown',e=>{if(simBuilding||liveSortie.active||!el('deckDialog').hidden||!el('panel').hidden||!el('updateNotice').hidden||e.defaultPrevented||e.target instanceof Element&&e.target.closest('input,select,textarea,[contenteditable],a[href],#panel,#heroChoices,#matchEnd'))return;
  // In active desktop gameplay Space belongs to transformation, not a focused HUD button.
@@ -657,15 +657,22 @@ function frame(now:number){
  const aimPoint=combat.heroAim??(target?target.root.position.clone().add(new T.Vector3(0,1,0)):null);
  if(trial)reviewAim=aimPoint;
  const aim=combat.melee.active?combat.melee.angle-pilot.heading:aimPoint?Math.atan2(aimPoint.x-pilot.x,aimPoint.z-pilot.z)-pilot.heading:null;
- const labFiring=!!playable&&ground&&form>.985&&moving&&!!aimPoint;
- if(playable){labFire=labFiring?(combat.heroShots.length?1:labFire+(1-labFire)*(1-Math.exp(-18*dt))):labFire*Math.exp(-10*dt);labSpin=(labSpin+dt*34*(labFire+(combat.airGunFiring?1:0)))%(Math.PI*2);}
- const labFrame:PlayableFrame={fire:labFire,spin:labSpin,recoil:labFiring?Math.max(0,(combat.cd-.16)/.08):0,target:aimPoint,speed,now,engine:hero.has('engine')};
- if(playable){if(form>.95)syncPlayable(form,walk,strideRatio(groundVisualSpeed,mechSpeed),aim,labFrame);}else (groundMotion?.pose??mechVisual?.pose??poseMech)(mech,walk,groundVisualSpeed,eased,aim,combat.melee.progress,mechSpeed,combat.cd,hero.has('twin'),dt,combat.equipment,combat.heroShots[0]?.weapon??null);
+ const labFiring=!!playable&&ground&&form>.95&&moving&&!!aimPoint;
+ if(playable){
+  labFire=form>.95?combat.gatling.raise:0;
+  const rotorTarget=form>.95?combat.gatling.spin:combat.airGunFiring?1:0;
+  labRotorSpeed+=(rotorTarget-labRotorSpeed)*(1-Math.exp(-18*dt));
+  labSpin=(labSpin+dt*42*labRotorSpeed)%(Math.PI*2);
+  const goal=labFiring&&aim!==null?T.MathUtils.clamp(Math.atan2(Math.sin(aim),Math.cos(aim)),-1.15,1.15):0;
+  labAim=labFire>.01?T.MathUtils.lerp(labAim,goal,1-Math.exp(-20*dt)):0;
+ }
+ const labFrame:PlayableFrame={fire:labFire,spin:labSpin,recoil:labFiring?combat.gatling.recoil:0,target:aimPoint,speed,now,engine:hero.has('engine')};
+ if(playable){if(form>.95)syncPlayable(form,walk,strideRatio(groundVisualSpeed,mechSpeed),labAim,labFrame);}else (groundMotion?.pose??mechVisual?.pose??poseMech)(mech,walk,groundVisualSpeed,eased,aim,combat.melee.progress,mechSpeed,combat.cd,hero.has('twin'),dt,combat.equipment,combat.heroShots[0]?.weapon??null);
  if(moving&&ground&&prevForm>.98&&form>.98){const stride=strideRatio(groundVisualSpeed,mechSpeed);for(const foot of footContacts(oldWalk,walk,moved,stride))combat.fx.footfall((playable?.feet??mech.feet)[foot].getWorldPosition(new T.Vector3()),pilot.heading,stride);}
  if(!simulator?.root.visible&&moving&&!ground&&form<.1&&altitude<5.8&&speed>3)vegetation.disturb(pilot.x-Math.sin(pilot.heading)*2,pilot.z-Math.cos(pilot.heading)*2,3.2,.23* Math.min(1,speed/12));
  if(!simulator?.root.visible)vegetation.update(dt);
  if(!playable&&aimPoint&&mech.gun.visible)aimRifle(mech,aimPoint);
- for(const shot of combat.heroShots)combat.fireWeapon(playableMuzzle(shot.secondary),shot.target,false,shot.weapon);
+ for(const shot of combat.heroShots)combat.fireWeapon(playableMuzzle(shot.secondary),shot.target,false,shot.weapon,!playable||!shot.secondary);
  // Authoritative simulation and muzzle events above finish before visual sampling.
  const visual=presentation.sample(pilot,acc),visualAltitude=T.MathUtils.lerp(cityFlightHeight(visual.x,visual.z,config.altitude),0,eased);
  const turn=Math.atan2(Math.sin(visual.heading-previousVisualHeading),Math.cos(visual.heading-previousVisualHeading));previousVisualHeading=visual.heading;
@@ -673,7 +680,7 @@ function frame(now:number){
  plane.position.set(visual.x,visualAltitude+Math.sin(now*.004)*.12*(1-eased),visual.z);plane.rotation.y=visual.heading;plane.rotation.z=tilt*(1-eased);
  mech.root.position.set(visual.x,visualAltitude,visual.z);mech.root.rotation.y=visual.heading;
  groundMotion?.plant?.(mech,walk,dt);
- if(playable)syncPlayable(form,walk,strideRatio(groundVisualSpeed,mechSpeed),aim,labFrame);
+ if(playable)syncPlayable(form,walk,strideRatio(groundVisualSpeed,mechSpeed),labAim,labFrame);
  showForm(form,combat.hp>0);
  marker.visible=combat.hp>0&&(!practice||airliftPractice())&&pickupHeld&&!ground;marker.position.set(visual.x,.55,visual.z);tether.position.set(visual.x,.55,visual.z);tether.scale.y=Math.max(.01,(visualAltitude-.55)/5);tether.visible=!ground&&pickupHeld;marker.material.color.setHex(pickupHeld?0x9dffd1:0x9fe9ff);
  camX+=(visual.x+visual.vx*.20-camX)*(1-Math.exp(-4*dt));camZ+=(visual.z+visual.vz*.20-camZ)*(1-Math.exp(-4*dt));

@@ -171,12 +171,12 @@ export function createBastion(near=true){
    const sway=.112*swing*lerp(1,.24,fire)
    const elbowLag=-.045*swing*lerp(1,.22,fire)
    const recoil=(action?.recoil??0)*fire
-   arm.rotation.set(lerp(-.054*open,lerp(-.075,-.69,fire)+sway+.025*recoil,pose),
-    s*lerp(.035*open,.045,pose),s*lerp(lerp(half,.353,open),lerp(.29,.23,fire),pose))
-   elbow.rotation.set(lerp(-.654*open,lerp(-.28,-.34,fire)+elbowLag,pose),0,-s*lerp(.246*open,.14,pose))
+   arm.rotation.set(lerp(-.054*open,lerp(-.075,-.81,fire)+sway+.045*recoil,pose),
+    s*lerp(.035*open,.045,pose),s*lerp(lerp(half,.353,open),lerp(.29,.26,fire),pose))
+   elbow.rotation.set(lerp(-.654*open,lerp(-.28,-.36,fire)+elbowLag-.024*recoil,pose),0,-s*lerp(.246*open,.14,pose))
    hand.rotation.set(lerp(.104*open,.07,pose),0,-s*lerp(lerp(half,.093,open),.09,pose))
    belt.scale.y=lerp(.268,1,smoothstep(f,.232,.792))
-   gun.rotation.set(lerp(1.221*open,lerp(.82,.96,fire),pose),s*lerp(.061*open,lerp(.13,.025,fire),pose),0)
+   gun.rotation.set(lerp(1.221*open,lerp(.82,1.10,fire),pose),s*lerp(.061*open,lerp(.13,.025,fire),pose),0)
    gun.scale.setScalar(lerp(1.03,1.26,open))
    gun.position.set(0,-.423*gun.scale.y,0).applyQuaternion(gun.quaternion)
    gun.position.y-=.142
@@ -213,7 +213,7 @@ export function createBastion(near=true){
   const free=lerp(1,.25,fire),twist=-.085*weight*Math.cos(phase-.12)*free
   const roll=.052*weight*Math.sin(phase-.12)*lerp(1,.55,fire)
   const nod=.027*weight*Math.cos(2*phase-.30)*lerp(1,.40,fire)
-  body.rotation.x=-.057*t-.045*weight+nod+.012*(frame?.recoil??0)*fire
+  body.rotation.x=-.057*t-.045*weight+nod+.024*(frame?.recoil??0)*fire
   body.rotation.z=roll
   if(frame&&f>.985&&gaitStride<.025)body.rotation.x+=.008*Math.sin(frame.now*.0018)*(1-fire)
   const tracking=aim===null?0:Math.atan2(Math.sin(aim),Math.cos(aim))*smoothstep(f,.95,1)
@@ -247,14 +247,15 @@ export function createBastion(near=true){
   // attack motion; do not turn the whole upper arm into a wrist hinge.
   if(frame?.target&&frame.fire>.01&&f>.985){
    root.updateWorldMatrix(true,true)
-   for(const gun of guns){
-    const parent=gun.parent!,basis=parent.getWorldQuaternion(new T.Quaternion()).invert()
-    const desired=frame.target.clone().sub(gun.getWorldPosition(v())).normalize().applyQuaternion(basis)
-    const forward=v(0,0,1).applyQuaternion(gun.quaternion)
+   for(const [i,gun] of guns.entries()){
+    // Rotate the closed grip with its weapon, instead of pivoting the gun
+    // independently through the palm. Shoulder remains the primary lift.
+    const hand=hands[i],parent=hand.parent!,basis=parent.getWorldQuaternion(new T.Quaternion()).invert()
+    const desired=frame.target.clone().sub(muzzles[i].getWorldPosition(v())).normalize().applyQuaternion(basis)
+    const forward=gun.getWorldDirection(v()).applyQuaternion(basis)
     const q=new T.Quaternion().setFromUnitVectors(forward,desired)
     const angle=2*Math.acos(clamp(Math.abs(q.w),0,1))
-    gun.quaternion.premultiply(new T.Quaternion().slerp(q,frame.fire*Math.min(1,.65/Math.max(.001,angle))))
-    gun.position.set(0,-.423*gun.scale.y,0).applyQuaternion(gun.quaternion);gun.position.y-=.142
+    hand.quaternion.premultiply(new T.Quaternion().slerp(q,frame.fire*Math.min(1,.65/Math.max(.001,angle))))
    }
   }
  }
