@@ -65,7 +65,9 @@ const target=():Target=>({x:0,y:0,z:0,yaw:0,pitch:0})
 
 // One controller per opt-in lab. The standard pose supplies combat layers and the
 // equipment clock. Solve before attachment matrices and the 06.1 length remap.
+export type PelvisOffset={x:number,z:number,drop:number,yaw:number,roll:number}
 export class GroundMotion{
+ constructor(private readonly offset?:PelvisOffset){}
  enabled=true
  variant:MotionVariant='m12'
  private readonly contact=new RunContact()
@@ -146,14 +148,21 @@ export class GroundMotion{
   const flex=.14*start+.235*stop+.112*corner+.049*pivot
   const base=mix(3.117,3.04-.129*run+.065*authored,moving)+(.03+.075*run-.035*authored)*pulse*moving-flex
   // Root translation and heading remain owned by the simulation.
-  const x=mix(pelvis.position.x,shift,weight)
-  const z=mix(pelvis.position.z,.046*idle+.093*start-.102*stop,weight)
+  let x=mix(pelvis.position.x,shift,weight)
+  let z=mix(pelvis.position.z,.046*idle+.093*start-.102*stop,weight)
   pelvis.rotation.y+=weight*free*(.03*idle+.06*twist+.088*bank+.09*this.lead*stop)
   pelvis.rotation.z+=weight*(.018*sway-.087*bank)
   // Narrow the cyclic hip twist, but keep the directional bracing.
   pelvis.rotation.y=mix(pelvis.rotation.y,weight*free*(.035*twist+.088*bank+.09*this.lead*stop),authored*weight*free)
   pelvis.rotation.z=mix(pelvis.rotation.z,.018*sway-.087*bank,authored*weight)
   let h=base
+  // An optional action can shift the hip sockets before the existing
+  // reach limit and leg solve. Its hands never drive the ankle targets.
+  if(this.offset){
+   x+=this.offset.x;z+=this.offset.z;h-=this.offset.drop
+   pelvis.rotation.y+=this.offset.yaw
+   pelvis.rotation.z+=this.offset.roll
+  }
   for(let i=0;i<2;i++){
    const side=i?1:-1,p=(u+i*.5)%1,f=stepArc(p,s,this.variant),t=this.feet[i]
    const brace=-side*this.lead

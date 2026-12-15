@@ -1,13 +1,30 @@
 import {T,type Rig} from './surface'
 import {syncWeapons,updateBladeTrail} from '../mech'
 import {createVanguardGroundMotion} from '../vanguard-production'
+import {strideRatio} from '../gait'
+import type {PelvisOffset} from '../astra/ground-motion'
 import {vanguardMelee} from '../melee'
 
 const {lerp,smoothstep:ease}=T.MathUtils
 const contact=vanguardMelee.windup/vanguardMelee.duration
 
-// Pose only the upper rig. Keep the gait solver's current support and the
-// combat clock even when the pilot changes direction midway through a cut.
+// Load the outer leg, roll the hips just ahead of the chest, then let
+// the other knee take the weight. Leave the moving stride room to flex.
+function brace(hip:PelvisOffset,t:number,aim:number,stride:number){
+ const drive=ease(t,contact-.217,contact+.053)
+ const load=ease(t,0,.138)*(1-ease(t,.44,.96))
+ const w=load*lerp(1,.16,ease(stride,.015,.78))
+ const lateral=lerp(.165,-.21,drive)
+ const advance=lerp(-.063,.148,drive)
+ const c=Math.cos(aim),s=Math.sin(aim)
+ hip.x=w*(lateral*c+advance*s)
+ hip.z=w*(advance*c-lateral*s)
+ hip.drop=w*(.132+.079*ease(t,.125,.31)-.087*ease(t,.35,.56))
+ hip.yaw=w*(lerp(.19,-.235,drive)+.36*s)
+ hip.roll=-.39*hip.x
+}
+
+// Layer the upper rig over the same gait and combat clocks.
 function saber(m:Rig,t:number,aim:number){
  const turn=Math.atan2(Math.sin(aim),Math.cos(aim))
  const load=ease(t,0,.176),release=ease(t,.47,1)
@@ -53,9 +70,11 @@ function transfer(m:Rig,p:number){
 }
 
 export function createActionMotion(){
- const base=createVanguardGroundMotion()
+ const hip={x:0,z:0,drop:0,yaw:0,roll:0}
+ const base=createVanguardGroundMotion(hip)
  const pose:typeof base.pose=(m,phase,speed,form,aim,melee=-1,max,cd,twin,dt,equipment,fired)=>{
   const active=form>.95&&melee>=0
+  brace(hip,active?melee:0,aim??0,strideRatio(speed,max))
   // Sample the moving guard under the action. This also ages previous
   // ribbon samples once. Append the final wrist position only after posing.
   base.pose(m,phase,speed,form,active?null:aim,-1,max,cd,twin,dt,equipment,fired)

@@ -77,3 +77,54 @@ it('settles the shoulder after a shot and keeps the moving prop mounted',()=>{
  }
  expect(angles[3]-angles[13]).toBeGreaterThan(.08)
 })
+
+it('shifts support between flexed knees without drifting either boot',()=>{
+ const m=createR43(),lab=createActionMotion()
+ m.equipment.held='saber'
+ const sample=(t:number)=>{
+  lab.pose(m,0,0,1,0,t,12,0,false,dt,m.equipment,null)
+  m.root.updateMatrixWorld(true)
+  return {hip:m.pelvis.position.clone(),yaw:m.pelvis.rotation.y,knees:m.knees.map(k=>k.rotation.x),
+   soles:m.feet.flatMap(f=>[-.48,.85].map(z=>f.localToWorld(new T.Vector3(0,-.22,z))))}
+ }
+ const rest=sample(-1)
+ for(let i=0;i<=48;i++){
+  const a=sample(i/48)
+  a.soles.forEach((v,j)=>expect(v.distanceTo(rest.soles[j])).toBeLessThan(1e-5))
+  for(const angle of a.knees){
+   expect(angle).toBeGreaterThan(.1)
+   expect(angle).toBeLessThan(1.15)
+  }
+ }
+ const load=sample(.13),hit=sample(vanguardMelee.windup/vanguardMelee.duration),follow=sample(.42)
+ expect(load.hip.x).toBeGreaterThan(.12)
+ expect(follow.hip.x).toBeLessThan(-.15)
+ expect(load.yaw-follow.yaw).toBeGreaterThan(.32)
+ expect(hit.hip.y).toBeLessThan(rest.hip.y-.16)
+ expect(load.knees[1]).toBeGreaterThan(load.knees[0])
+ expect(follow.knees[0]).toBeGreaterThan(follow.knees[1])
+ expect(sample(1).hip.distanceTo(rest.hip)).toBeLessThan(1e-5)
+})
+
+it('retains the same feet through moving cuts and releases the offset on interruption',()=>{
+ const a=createR43(),b=createR43(),guard=createVanguardGroundMotion(),lab=createActionMotion()
+ a.equipment.held=b.equipment.held='saber'
+ for(const speed of [0,2.4,6,12]){
+  for(let i=0;i<=24;i++){
+   const phase=i*.25,aim=Math.sin(phase)*1.3
+   guard.pose(a,phase,speed,1,null,-1,12,0,false,dt,a.equipment,null)
+   lab.pose(b,phase,speed,1,aim,i/24,12,0,false,dt,b.equipment,null)
+   for(const j of [0,1]){
+    expect(position(a.feet[j]).distanceTo(position(b.feet[j]))).toBeLessThan(1e-5)
+    expect(a.feet[j].getWorldQuaternion(new T.Quaternion()).angleTo(b.feet[j].getWorldQuaternion(new T.Quaternion()))).toBeLessThan(1e-5)
+   }
+   if(speed===12)expect(b.pelvis.position.distanceTo(a.pelvis.position)).toBeLessThan(.07)
+  }
+ }
+ for(const [driver,rig] of [[guard,a],[lab,b]] as const){
+  driver.pose(rig,0,0,1,0,driver===guard?-1:.31,12,0,false,dt,rig.equipment,null)
+  rig.equipment.reset()
+  driver.pose(rig,0,0,.6,null,-1,12,0,false,dt,rig.equipment,null)
+ }
+ expect(b.pelvis.position.distanceTo(a.pelvis.position)).toBeLessThan(1e-5)
+})

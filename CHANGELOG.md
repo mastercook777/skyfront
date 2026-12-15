@@ -1,3 +1,6 @@
+## v0.5.289 — VF-01 R4.3 lower-body action
+- [Review at 0.3×](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&action=slash&camera=close&slow=1). The supporting knee flexes as the hips turn across the cut. The weight shift fades with running speed. Retains the previous boot targets, airframe and combat timing.
+
 ## v0.5.288 — VF-01 R4.3 driving and combat lab
 - [Drive R4.3](https://mastercook777.github.io/skyfront/game-astra.html?model=r43) or review the [draw and sweep at 0.3×](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&action=slash&camera=close&slow=1). Tap 射击 or 拔刀横斩 to repeat with a fresh target. Retains the production movement, flight and combat clocks. Normal matches still use Astra 07.
 
