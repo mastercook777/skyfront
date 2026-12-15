@@ -1,3 +1,6 @@
+## v0.5.238 — Vanguard optical ID to starboard of screen
+- Anchor to the viewer-right antenna, mirror the short leader and reveal copy toward the right. Keep acquisition timing and shared bay parallax; no R7 labels or other composition changes.
+
 ## v0.5.237 — R7 hangar spatial registration
 - Reorient parked 02/03 along the painted rear service lane, stagger the slots away from Vanguard, reduce display scale slightly and use shared directional hull shadows instead of detached oval contact blobs. Keep existing supports, camera, scene art, crew, UI and flight models.
 

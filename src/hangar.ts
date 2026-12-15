@@ -95,17 +95,17 @@ async function build(){
  scope.onSnapshot(()=>{if(active&&!document.hidden)draw();});
  function resize(){const s=layout();refreshFrames();if(s.width<1||s.height<1)return;camera=bayCamera(s.width/s.height);
   // Actual antenna loft tip, not a screen offset from the face. Pick the
-  // viewer-left antenna after camera projection so portrait/cover keep it left.
+  // viewer-right antenna after camera projection so portrait/cover keep it right.
   bay.mech.root.updateMatrixWorld(true);
   const a=bay.mech.head.getObjectByName('astra-antenna-tip--1')!,b=bay.mech.head.getObjectByName('astra-antenna-tip-1')!;
   a.getWorldPosition(samplePoint).project(camera);
   b.getWorldPosition(otherTip).project(camera);
-  if(otherTip.x<samplePoint.x){const swap=samplePoint.clone();samplePoint.copy(otherTip);otherTip.copy(swap);}
+  if(otherTip.x>samplePoint.x){const swap=samplePoint.clone();samplePoint.copy(otherTip);otherTip.copy(swap);}
   chestPoint.set(0,2.65,0).project(camera);
   // Exactly the same screen-space transform is applied to the painted bay and live canvas.
   const style=getComputedStyle(app),scale=Number(style.getPropertyValue('--bay-scale')),shiftX=parseFloat(style.getPropertyValue('--bay-shift-x'))/100,shiftY=parseFloat(style.getPropertyValue('--bay-shift-y'))/100;
   const fx=.5+samplePoint.x*.5*scale+shiftX,fy=.5-samplePoint.y*.5*scale+shiftY;
-  app.dataset.frameX=fx.toFixed(3);app.dataset.frameY=fy.toFixed(3);app.dataset.frameAnchor='left-antenna';app.dataset.otherAntennaX=(.5+otherTip.x*.5*scale+shiftX).toFixed(3);app.dataset.chestY=(.5-chestPoint.y*.5*scale+shiftY).toFixed(3);
+  app.dataset.frameX=fx.toFixed(3);app.dataset.frameY=fy.toFixed(3);app.dataset.frameAnchor='right-antenna';app.dataset.otherAntennaX=(.5+otherTip.x*.5*scale+shiftX).toFixed(3);app.dataset.chestY=(.5-chestPoint.y*.5*scale+shiftY).toFixed(3);
   app.style.setProperty('--frame-x',(fx*100)+'%');app.style.setProperty('--frame-y',(fy*100)+'%');
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25,1440/s.width,810/s.height));renderer.setSize(s.width,s.height);
   if(active&&!document.hidden){drawOptics(performance.now());draw();}}
