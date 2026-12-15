@@ -1,4 +1,7 @@
 ## v0.5.241 — promote approved run/backstep movement
+
+## v0.5.242
+- Nintendo-position browser gamepad V1: analog move, RT hold/release missile, LB transform, B hold load, A drop, Y production focus, X upgrade, Start menu; neutral rearm on blur/disconnect. Controller HUD hints and Hub focus navigation. No new gameplay rules. Physical Android mapping, full menu coverage and CI/Pages pending.
 - Producer accepts the simplified two-state movement and closes animation iteration. Enable the existing retreat controller for Vanguard in formal combat, SIM and normal Playground; keep the dedicated backstep training scenario exclusive to its preview URL, and preserve A/B/C/D4 comparison isolation. Forward/side 12, reverse 8, flight 18. No animation, thresholds, weapons, AI or spawn changes to formal gameplay. Add production retreat/rig regression.
 
 ## v0.5.240 — Tactical AI 2.3 capture intelligence

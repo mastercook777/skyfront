@@ -1,3 +1,5 @@
+import {PadInput,connectedPad,padKeys,padLabels,padFocus,padConfirm} from './gamepad';
+import './gamepad.css';
 import {productionCommsProfile} from './comms-profile';
 import {BattleReport,reportMarkup} from './battle-report';
 import {enterImmersive,immersiveMessage,landscapeSurface,logicalDelta,stickVector,type ImmersiveHost} from './immersive';
@@ -124,7 +126,7 @@ const retreat=mechVisual.createRetreat?.();
 const battleDefaults:Config={...defaults,mechSpeed:productionMotion?defaults.mechSpeed:8};
 const labDefaults:Config={...battleDefaults,mechSpeed:mechVisual.trial?8:battleDefaults.mechSpeed};
 const config:Config={...labDefaults};let session:SessionMode='playground',pilot=start(),map=false,acc=0;let practiceSalvoCount=0,inspectMech=false;let inspectAngle='three',facilityView='';const facilityTargets:Record<string,Vec>={hq:{x:-HQ_X,z:0},enemy:{x:HQ_X,z:0},a:{x:0,z:-28},b:{x:0,z:0},c:{x:0,z:28},r:{x:0,z:14},forest:{x:-30,z:25},north:{x:-31,z:-23},eastcity:{x:31,z:-23},ruins:{x:-31,z:-23},river:{x:-12,z:12}};let camX=pilot.x,camZ=pilot.z;const presentation=new PilotPresentation(pilot);
-const keys=new Set<string>(),joystick:Vec={x:0,z:0};let ground=false,form=0,half=23,walk=0,groundVisualSpeed=0;
+const padInput=new PadInput(),padMove:Vec={x:0,z:0};let padArmy=false;const keys=new Set<string>(),joystick:Vec={x:0,z:0};let ground=false,form=0,half=23,walk=0,groundVisualSpeed=0;
 function renderTransformIcon(){const b=el('transform');b.innerHTML=ground?'<span class="hudIcon icon-flight" aria-hidden="true"></span><span class="legacyGlyph" aria-hidden="true">⇅</span><small>TAKE OFF</small><span class="actionState" id="action-transformState"></span>':'<span class="hudIcon icon-land" aria-hidden="true"></span><span class="legacyGlyph" aria-hidden="true">⇅</span><small>LAND</small><span class="actionState" id="action-transformState"></span>';b.setAttribute('aria-label',ground?'Take off and transform':'Land and transform');}
 function transform(){if(simBuilding||!el('deckDialog').hidden||match.outcome!=='playing'||combat.hp<=0||form>.025&&form<.975)return;if(!ground&&!walkable(pilot.x,pilot.z)){army.message='Cannot land here · move to open ground.';return;}ground=!ground;el('transform').setAttribute('aria-pressed',String(ground));renderTransformIcon();}
 function frustumTarget(){if(session==='playground'&&facilityView&&!map)return 12;if(session==='playground'&&inspectMech&&!map)return !ground?aircraftInspectionHalf(plane,el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight)):inspectAngle==='head'?1.15:inspectAngle==='three'?5.2:3.45;const aspect=el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight);return map?Math.max(FIELD_Z*.81+5,(FIELD_X+3)/Math.max(.5,aspect)):Math.min(trainingCameraHalf(form,session==='playground'&&!simRequested)/config.zoom,(FIELD_X-2)/Math.max(.5,aspect));}
@@ -134,7 +136,7 @@ function resize(){const w=el('viewport').clientWidth,h=el('viewport').clientHeig
 function updateCameraFrustum(aspect=el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight)){orthoCamera.left=-half*aspect;orthoCamera.right=half*aspect;orthoCamera.top=half;orthoCamera.bottom=-half;orthoCamera.updateProjectionMatrix();perspectiveCamera.aspect=aspect;perspectiveCamera.updateProjectionMatrix();}
 let virtualLandscape=false;
 
-type PickupSource='key'|'button'|'mouse';
+type PickupSource='key'|'button'|'mouse'|'pad';
 let pickupHeld=false,pickupDelay=0,pickupPointer:number|null=null,pickupSource:PickupSource|null=null;
 const stopPickup=(source?:PickupSource)=>{if(source&&source!==pickupSource)return;pickupHeld=false;pickupDelay=0;pickupPointer=null;pickupSource=null;};
 function pickupOne(){if(simBuilding||session!=='match'&&!airliftPractice()||match.outcome!=='playing'||combat.hp<=0)return false;const loaded=army.pickup(pilot.x,pilot.z,!ground&&form<.05,territory);if(loaded){battleAudio.play('deploy',pilot,.45);if(airliftPractice()&&army.cargo.some(c=>c.id==='infantry')&&inLoadZone(pilot))courseEvent('load');}return loaded;}
@@ -168,7 +170,7 @@ function renderSpecial(){
 function beginSpecial(source:string){if(!specialReady())return false;void battleAudio.unlock();const ok=specialInput.press(source);renderSpecial();return ok;}
 function releaseSpecial(source:string){specialInput.release(source);if(!specialInput.held)lockDisplay.clear();renderSpecial();}
 function cancelSpecial(source?:string){specialInput.cancel(source);if(!specialInput.held)lockDisplay.clear();renderSpecial();}
-const clearInput=()=>{specialInput.cancel();lockDisplay.clear();renderSpecial();stopPickup();keys.clear();joystick.x=joystick.z=0;pointer=null;touchId=null;el('knob').style.transform='translate(0px,0px)';};
+const clearInput=()=>{padInput.reset();padMove.x=padMove.z=0;padArmy=false;game?.classList.remove('pad-army');specialInput.cancel();lockDisplay.clear();renderSpecial();stopPickup();keys.clear();joystick.x=joystick.z=0;pointer=null;touchId=null;el('knob').style.transform='translate(0px,0px)';};
 function reset(){retreat?.reset();productionMotion?.resetContact();comms?.reset();map=false;el('overview').setAttribute('aria-pressed','false');match.reset();awareness.reset();radarClock=0;upgradeTtl=warTtl=0;phaseName='OPENING';lastOrangeHp=lastBlueHp=HQ_HP;assaultShown=false;el('upgradeToast').hidden=true;el('warToast').hidden=true;el('battleAlert').hidden=true;el('matchEnd').hidden=true;resetReportCopy();el('respawnHud').hidden=true;pilot=start();const trial=session==='playground'?mechVisual?.trial:undefined;if(trial){trial.reset();Object.assign(pilot,trial.start);}else if(mechVisual.backstepPreview&&session==='playground'){pilot.x=-21;pilot.z=0;}presentation.reset(pilot);previousVisualHeading=pilot.heading;tilt=0;acc=0;camX=pilot.x;camZ=pilot.z;clearInput();acc=0;ground=false;form=0;walk=0;groundVisualSpeed=0;combat.reset();transformation.update(0,true);vegetation.reset();city.reset();army.cards=activeDeck;rival.cards=enemyDeck;army.reset();territory.reset();renderDispatchFocus();hero.reset();rival.reset();report.reset();report.sample(0,match.blue,match.orange,territory.posts.map(p=>p.owner));combat.rival=session==='match'?rival:null;rival.root.visible=session==='match';practiceSalvoCount=0;half=frustumTarget();el<HTMLInputElement>('reserveStock').checked=army.reserve;choiceMode='closed';el('heroChoices').hidden=true;choiceKey='';firstOfferShown=false;renderHero();el('transform').setAttribute('aria-pressed','false');renderTransformIcon();el('notice').textContent='Battle reset.';if(trial){transform();el('notice').textContent='Motion trial · range clear';}else if(mechVisual.backstepPreview&&session==='playground'){transform();spawn(7);el('notice').textContent='BACKSTEP · retreat from the front target';}else if(session==='playground')placeTargets();focusBattlefield();}
 function toggleMap(){map=!map;el('overview').setAttribute('aria-pressed',String(map));updateCameraFrustum();}
 scope.events(window).addEventListener('keydown',e=>{if(simBuilding||liveSortie.active||!el('deckDialog').hidden||!el('panel').hidden||!el('updateNotice').hidden||e.defaultPrevented||e.target instanceof Element&&e.target.closest('input,select,textarea,[contenteditable],a[href],#panel,#heroChoices,#matchEnd'))return;
@@ -351,7 +353,7 @@ function activate(){
 }
 function renderHero(){
  el('heroLevel').textContent='LV. '+hero.level;el('heroLevel').dataset.level=String(hero.level);updateLiveMeter(el('heroXp'),hero.progress);el('heroXpText').textContent=hero.next===null?'MAX':Math.min(Math.floor(hero.xp),hero.next)+'/'+hero.next;
- const upgrade=el<HTMLButtonElement>('upgrade');upgrade.disabled=!hero.offers.length;upgrade.querySelector('.legacyLabel')!.textContent=hero.offers.length?'▲ UPGRADE READY':hero.next===null?'MAX LEVEL':'UPGRADE · Q';el('heroHud').classList.toggle('upgradeReady',!!hero.offers.length);el('heroBuild').hidden=!hero.chosen.length;el('heroBuild').querySelector('.legacyLabel')!.textContent='BUILD · '+hero.chosen.length;el('heroBuild').querySelector('.mobileBadge')!.textContent=String(hero.chosen.length);
+ const upgrade=el<HTMLButtonElement>('upgrade');upgrade.disabled=!hero.offers.length;upgrade.querySelector('.legacyLabel')!.textContent=hero.offers.length?'▲ UPGRADE READY':hero.next===null?'MAX LEVEL':game.dataset.gamepad==='true'?'UPGRADE · X':'UPGRADE · Q';el('heroHud').classList.toggle('upgradeReady',!!hero.offers.length);el('heroBuild').hidden=!hero.chosen.length;el('heroBuild').querySelector('.legacyLabel')!.textContent='BUILD · '+hero.chosen.length;el('heroBuild').querySelector('.mobileBadge')!.textContent=String(hero.chosen.length);
  const skill=el<HTMLButtonElement>('skill');skill.hidden=!hero.active;skill.disabled=hero.cooldown>0||combat.hp<=0;el('skillLabel').textContent=hero.active?(hero.active.id==='repair'?'REPAIR':'SQUAD'):'SKILL';const skillHUD=cooldownHUD(hero.cooldown,hero.active?.id==='repair'?20:24,combat.hp<=0);setActionState('skill',skillHUD.state,skillHUD.progress,skillHUD.text);skill.title=hero.active?.name??'Active skill';skill.setAttribute('aria-label',skill.title);el('skillIcon').querySelector('.hudIcon')!.className='hudIcon icon-'+(hero.active?.id==='repair'?'health':'skill');el('skillBadge').textContent=hero.cooldown>0?Math.ceil(hero.cooldown)+'s':'';const missile=el<HTMLButtonElement>('missile');missile.disabled=hero.missileCooldown>0||combat.hp<=0;el('missileLabel').textContent='MISSILE';
  const panel=el('heroChoices');panel.hidden=choiceMode==='closed';if(panel.hidden)return;cancelSpecial();
  const cards=choiceMode==='offers'?hero.offers:hero.chosen;
@@ -496,9 +498,62 @@ function drawSimulatorBuild(now:number){
  if(!simBuildStarted){simBuildStarted=true;revealScene();}
  if(simBuildTime>=SIM_BUILD_SECONDS)finishSimulatorBuild();
 }
+
+ const keyboardHints=new Map(Array.from(game.querySelectorAll<HTMLElement>('.actions [data-key]'),b=>[b,b.dataset.key??'']));
+ const defaultHint=el('desktopHint').innerHTML;
+ function padHud(active:boolean){
+  if((game.dataset.gamepad==='true')===active)return;
+  game.dataset.gamepad=String(active);
+  const labels:Record<string,string>={load:padLabels.load,drop:padLabels.drop,missile:padLabels.missile,practiceSalvo:padLabels.missile,transform:padLabels.transform};
+  for(const [b,key] of keyboardHints)b.dataset.key=active?(labels[b.id]??''):key;
+  el('desktopHint').innerHTML=active?'<span>LS MOVE · LB TRANSFORM · RT HOLD / RELEASE · B LOAD · A DROP · Y ARMY · X UPGRADE · START MENU</span>':defaultHint;
+ }
+ function cancelPad(){cancelSpecial('pad');stopPickup('pad');padMove.x=padMove.z=0;padArmy=false;game.classList.remove('pad-army');}
+ scope.events(window).addEventListener('pointerdown',()=>{if(game.dataset.gamepad==='true'){padInput.reset();cancelPad();padHud(false);}});
+ scope.events(window).addEventListener('keydown',()=>{if(game.dataset.gamepad==='true'){padInput.reset();cancelPad();padHud(false);}});
+ function pollPad(){
+  const enabled=!document.hidden&&document.hasFocus()&&!simBuilding&&!liveSortie.active;
+  const p=padInput.read(connectedPad(),enabled);
+  if(p.changed||!p.ready){cancelPad();if(!p.connected)padHud(false);return;}
+  if(p.active)padHud(true);
+  if(game.dataset.gamepad!=='true')return;
+  const k=padKeys,hit=p.pressed;
+  const panel=!el('panel').hidden?el('panel'):null;
+  const choices=!el('heroChoices').hidden?el('heroChoices'):null;
+  const dialog=!el('deckDialog').hidden?el('deckDialog'):!el('updateNotice').hidden?el('updateNotice'):!el('matchEnd').hidden?el('matchEnd'):null;
+  if(hit(k.pause)&&!dialog&&!choices){cancelPad();setPanel(!panel);return;}
+  if(panel||choices||dialog||padArmy){
+   cancelSpecial('pad');stopPickup('pad');padMove.x=padMove.z=0;
+   const target=panel??choices??dialog??el('cards');
+   if(hit(k.load)||(padArmy&&hit(k.production))||(choices&&hit(k.upgrade))){
+    if(panel){if(!el('missionConfirm').hidden)el('missionStay').click();else setPanel(false);}
+    else if(choices)el('closeChoices').click();
+    else if(dialog===el('deckDialog'))closeDeck();
+    else if(padArmy){padArmy=false;game.classList.remove('pad-army');focusBattlefield();}
+    return;
+   }
+   const selector=padArmy&&!panel&&!choices&&!dialog?'.unitCard':undefined;
+   if(hit(k.left)||hit(k.up))padFocus(target,-1,selector);
+   else if(hit(k.right)||hit(k.down))padFocus(target,1,selector);
+   if(hit(k.confirm)){if(selector){const b=document.activeElement;if(b instanceof HTMLButtonElement&&target.contains(b))army.toggleAuto(activeDeck[cardButtons.indexOf(b)]);}else padConfirm(target);}
+   return;
+  }
+  if(match.outcome!=='playing'||combat.hp<=0){cancelPad();return;}
+  padMove.x=p.x;padMove.z=p.z;
+  if(hit(k.transform))transform();
+  if(hit(k.confirm))drop();
+  if(hit(k.load))beginPickup('pad');
+  if(p.released(k.load))stopPickup('pad');
+  if(hit(k.missile))beginSpecial('pad');
+  if(p.released(k.missile))releaseSpecial('pad');
+  if(hit(k.upgrade)){toggleChoices();if(!el('heroChoices').hidden){cancelPad();padFocus(el('heroChoices'),1,'.heroCard');}}
+  if(hit(k.production)&&session==='match'){cancelSpecial('pad');stopPickup('pad');padArmy=true;game.classList.add('pad-army');padMove.x=padMove.z=0;padFocus(el('cards'),1,'.unitCard');}
+ }
+
 let reviewAim:T.Vector3|null=null;
 function frame(now:number){
  if(!scope.active)return;
+ pollPad();
  const trial=session==='playground'?mechVisual?.trial:undefined;
  if(trial?.rate===0){
   if(trial.redraw()){
@@ -510,8 +565,8 @@ function frame(now:number){
  const wallDt=Math.max(0,(now-last)/1000),dt=Math.min(.08,wallDt)*(trial?.rate??1);last=now;if(simBuilding){acc=0;drawSimulatorBuild(now);scope.frame(frame);return;}if(liveSortie.active){acc=0;if(document.hidden){scope.frame(frame);return;}const t=liveSortie.advance(now);if(t>=LIVE_END){finishLiveSortie(now);scope.frame(frame);return;}if(!entryWarm){drawLiveEntry(LIVE_REVEAL,now);entryWarm=true;}else if(t>=LIVE_REVEAL)drawLiveEntry(t,now);if(t>=0){comms?.sortieAt(liveSortie.actualTime(t),liveSortie.voiceClock());liveSortie.render(t);}scope.frame(frame);return;}if(session==='match'&&match.outcome!=='playing'){liveSortie.stopMusic();if(!document.hidden&&el('deckDialog').hidden&&el('panel').hidden&&!el('matchEnd').hidden)comms?.resultAt(now,match.outcome,match.elapsed>=MATCH_SECONDS);else comms?.stop();}soundClock+=dt;if(soundClock>.5){soundClock=0;const status=el('soundStatus');if(!battleAudio.running||!status.textContent?.startsWith('Audio running · two-tone'))status.textContent=battleAudio.status;}if(!el('deckDialog').hidden||game.dataset.missionPaused==='true'||match.outcome!=='playing'||document.hidden){battleAudio.stopPreview();acc=0;presentation.reset(pilot);scope.frame(frame);return;}acc+=dt;
  const view=el('viewport'),vw=view.clientWidth,vh=view.clientHeight,aspect=vw/Math.max(1,vh);
  telemetryClock-=dt;const hudRefresh=telemetryClock<=0;if(hudRefresh)telemetryClock=.05;
- let x=joystick.x+Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
- let z=joystick.z+Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
+ let x=padMove.x+joystick.x+Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
+ let z=padMove.z+joystick.z+Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
  const demo=trial?.input(dt,!!(x||z),ground,form===1);if(demo){x=demo.x;z=demo.z;}
  battleAudio.listener(pilot.x,pilot.z);if(match.respawn>0)combat.hp=0;let moving=combat.hp>0;const practice=session==='playground';
  if(!moving&&match.respawn===0){army.loseCargo();clearInput();ground=false;form=0;}

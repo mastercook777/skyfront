@@ -16,6 +16,8 @@ import {installHubCourses} from './hangar-courses';
 import {hubBrief,type HubMode} from './hangar-modes';
 declare const __SKYFRONT_VERSION__:string;
 import {SceneScope} from './scene-scope';
+import {PadInput,connectedPad,padKeys,padFocus,padConfirm} from './gamepad';
+import './gamepad.css';
 export function mountHub(scope:SceneScope,route=new URL(location.href)){
 const hubRoot=document.getElementById('hangar')!;
 const $=(id:string)=>(id==='hangar'?hubRoot:hubRoot.querySelector('#'+id)) as HTMLElement;
@@ -50,6 +52,20 @@ function show(next:HubMode){
 $('mission').onclick=()=>show('operation');$('unit').onclick=()=>show(route.searchParams.get('view')==='operation'?'operation':'hangar');if(route.searchParams.get('loadout')==='1')configuration.open();$('training').onclick=()=>show('simulator');
 show(route.searchParams.get('view')==='simulator'?'simulator':'hangar');
 installHubMusic(app,$('hub-music') as HTMLButtonElement,scope);
+const hubPad=new PadInput();
+scope.events(window).addEventListener('blur',()=>hubPad.reset());
+scope.events(document).addEventListener('visibilitychange',()=>hubPad.reset());
+function hubPadFrame(){
+ const p=hubPad.read(connectedPad(),!document.hidden&&document.hasFocus());
+ if(!p.connected)delete app.dataset.gamepad;
+ if(p.active){app.dataset.gamepad='true';const k=padKeys;
+  if(p.pressed(k.up)||p.pressed(k.left))padFocus(app,-1);
+  else if(p.pressed(k.down)||p.pressed(k.right))padFocus(app,1);
+  if(p.pressed(k.confirm)){if(!app.contains(document.activeElement))padFocus(app,1);else padConfirm(app);}
+ }
+ scope.frame(hubPadFrame);
+}
+scope.frame(hubPadFrame);
 const displayCanvas=$('hub-displays') as HTMLCanvasElement,displays=new HubDisplays(displayCanvas,$('hub-glass') as HTMLCanvasElement);
 const operatorCanvas=$('operator-live') as HTMLCanvasElement;
 const operatorArt=scope.image($('operator-art') as HTMLImageElement);

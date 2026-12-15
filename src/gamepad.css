@@ -1,0 +1,8 @@
+/* Controller is an input mode, not a new mobile layout. Keep touch fallback and safe areas. */
+#game[data-gamepad=true] #stick{display:none!important}
+#game[data-gamepad=true] .actions button[data-key]:not([data-key=""])::after{content:attr(data-key);position:absolute;top:auto;left:auto;right:3px;bottom:2px;color:#fff2bf;font-size:10px;font-weight:800;text-shadow:0 1px 3px #000;pointer-events:none}
+#game[data-gamepad=true] #upgrade::after{content:'X';color:#fff2bf;font-size:10px}
+#game[data-gamepad=true] #lab::after{content:'START';font-size:8px;color:#fff2bf}
+#game[data-gamepad=true]:not(.practice) #cards::before{content:'Y · ARMY';position:absolute;top:-13px;left:0;font-size:9px;color:#fff2bf}
+#game[data-gamepad=true] :focus-visible,#game.pad-army .unitCard:focus,#hangar[data-gamepad=true] :focus{outline:2px solid #ffe39a!important;outline-offset:2px}
+#game[data-gamepad=true] #heroChoices .heroCard:focus{outline:2px solid #ffe39a!important}

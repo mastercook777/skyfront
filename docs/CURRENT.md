@@ -1,5 +1,9 @@
-# Current handoff — v0.5.241
+# Current handoff — v0.5.242
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
+
+
+## Controller V1
+Nintendo-position browser gamepad V1: analog move, RT hold/release missile, LB transform, B hold load, A drop, Y production focus, X upgrade, Start menu; neutral rearm on blur/disconnect. Controller HUD hints and Hub focus navigation. No new gameplay rules. Physical Android mapping, full menu coverage and CI/Pages pending.
 
 ## A2 KEY / R7 production promotion
 Producer accepts A2 paint and KEY game-scale seams and authorizes formal promotion. Shared Astra 07 production flight model uses A2 KEY at both detail levels; folded wing bands match A2. Battle/SIM, Hub, normal 07 Lab, live sortie and OP/Title share the adapter. Formal/legacy OP formation uses R7 02/03 escorts, no new gameplay unit. 2D registered launch art/FX and shot timing preserved; original livery studies remain. v0.5.234 build, 585 tests and online entry verified; producer accepts visual result. Producer requests two background R7s in Hangar: static 02/03 rear parking on original registered floor, no engine/interaction, existing hero, staff and UI unchanged. Producer reviews v0.5.235: escorts look suspended because the painted bay and 3D placement disagree; do not add landing-gear detail. v0.5.237 aligns both to the rear diagonal lane, staggers toward the left, uses shared physical floor shadows and slightly smaller display scale. v0.5.237 build/Pages and CNB succeeded; producer accepts parking composition on phone. Hub review cancelled and runtime review failed (not certified). Producer requests optical ID right of Vanguard; v0.5.238 selects viewer-right antenna, mirrors leader and reveals copy to the right, keeps timing and parallax. R7 labels deferred. Build and visual review pending.
