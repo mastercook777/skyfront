@@ -1,3 +1,6 @@
+## v0.5.267 — Archive development statistics
+- Show elapsed calendar days (UTC+8, inclusive), distinct historical package versions, reachable Git commits, workspace entries, frozen snapshots and current release. Compute from Git ancestry and built output in Pages CI and verify published values.
+
 ## v0.5.266 — Pre-Astra Vanguard retrospective
 - Recover v0.1.6, v0.1.7 and v0.1.99 as playable frozen archives. Document the producer's rejected squat silhouette and successive revisions; preserve live comparisons and all previous archive entries.
 
