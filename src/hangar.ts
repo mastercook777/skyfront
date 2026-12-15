@@ -88,7 +88,7 @@ async function build(){
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});scope.own(()=>{renderer.dispose();renderer.forceContextLoss();});
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
- const bay=buildBay();app.dataset.vanguardModel=String(bay.mech.root.userData.vanguardModel);displays.setModels(bay.mech.root);projection.setModels(displays.diagnosticModels);let camera=bayCamera(),raf=0,last=0,nextFrame=0,elapsed=0,frame=0,active=true;
+ const bay=buildBay();app.dataset.vanguardModel=String(bay.mech.root.userData.vanguardModel);app.dataset.escortSerials=bay.escorts.map(o=>o.userData.escortSerial).join(',');displays.setModels(bay.mech.root);projection.setModels(displays.diagnosticModels);let camera=bayCamera(),raf=0,last=0,nextFrame=0,elapsed=0,frame=0,active=true;
  const samplePoint=new T.Vector3(),chestPoint=new T.Vector3(),otherTip=new T.Vector3();
  app.dataset.pitch=String(BAY_PITCH);
  function draw(){drawInterface(elapsed);if(app.dataset.glass!=='dark')renderer.render(bay.scene,camera);app.dataset.frameCount=String(++frame);}

@@ -37,3 +37,6 @@ Simulator P1: producer accepts v0.5.183 pointer motion and requests VR training 
 Simulator P3: separate COURSES entry in same rail and optical configuration frame as Army Loadout; only in Simulator. Confirm/cancel draft, default free for fresh Hub, route-selected course survives return. ENTER SIM remains direct, no mandatory course selection. Preserve P33 glass and room.
 
 P4: original consistent tactical SVG course diagrams, local completed check marks and count, free course unscored. No score, unlock gate or account. Gold primary CTA, cool-blue COURSES entry, active selection blue, muted-green completion.
+
+
+P34 (2026-12-15): producer explicitly approves adding R7 02/03 aircraft in the existing bay, behind the Vanguard. Use approved production escort factory, static grounded parking with compact display footprints, no plumes, new lights, render loops or interactions. Keep P33 camera, painted plate, UI, optical modes, crew routes and hero ID unchanged. Review actual desktop/mobile window composition before further polish.

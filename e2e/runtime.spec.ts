@@ -44,9 +44,10 @@ test('single document keeps one audio context through title, Hub, sortie, and re
  const token=await page.evaluate(()=> (window as any).__runtimeProbe.token);
  await page.locator('#title-start').click();
  await expect(html).toHaveAttribute('data-runtime-scene','hub',{timeout:30000});
- await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true',{timeout:30000});await expect(page.locator('#hangar')).toHaveAttribute('data-vanguard-model','astra-07');await assertMatte();
+ await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true',{timeout:30000});await expect(page.locator('#hangar')).toHaveAttribute('data-vanguard-model','astra-07');await expect(page.locator('#hangar')).toHaveAttribute('data-escort-serials','02,03');await assertMatte();
  await expect(page.locator('#hangar')).toHaveAttribute('data-hub-music','playing',{timeout:30000});
  await expect(page.locator('#stage')).toHaveCount(0);
+ await page.screenshot({path:info.outputPath('hub-parked-r7.png')});
  await page.locator('#mission').click();await page.locator('#hub-deck-edit').click();
  await page.locator('#hub-deck-preset').click();await page.locator('[data-choice="heavy"]').click();
  await page.locator('#hub-deck [data-slot="1"]').click();await page.locator('#hub-deck [data-reserve="tank"]').click();

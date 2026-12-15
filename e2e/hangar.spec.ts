@@ -36,6 +36,7 @@ async function expectBriefFits(page:Page){
 }
 test('Command Hub composition, character and playable routes',async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/hangar.html');const hub=page.locator('#hangar');await expect(hub).toHaveAttribute('data-ready','true');await expect.poll(()=>page.locator('#operator-art').evaluate((e:HTMLImageElement)=>e.complete&&e.naturalWidth>0)).toBe(true);
+ await expect(hub).toHaveAttribute('data-escort-serials','02,03');await page.screenshot({path:info.outputPath('hangar-r7-formation.png')});
  await expect(hub).toHaveAttribute('data-plate','painted-p5');await expect(hub).toHaveAttribute('data-pitch','45');await expect.poll(()=>page.locator('#hangar-plate').evaluate((e:HTMLImageElement)=>e.complete&&e.naturalWidth===1672)).toBe(true);
  const firstPose=await hub.getAttribute('data-crew-pose');await expect.poll(()=>hub.getAttribute('data-crew-pose'),{timeout:8000}).not.toBe(firstPose);
  const x=Number(await hub.getAttribute('data-frame-x')),y=Number(await hub.getAttribute('data-frame-y'));expect(x).toBeGreaterThan(.15);expect(x).toBeLessThan(.70);expect(y).toBeGreaterThan(.17);expect(y).toBeLessThan(.63);

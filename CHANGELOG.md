@@ -1,3 +1,6 @@
+## v0.5.235 — R7 fleet in the carrier hangar
+- Add static R7 02/03 behind the Vanguard in the existing painted-bay registration. Approved production livery, compact parking footprints, grounded supports and soft contact shadows; no engines, interaction, extra renderer/light or crew-route changes. Preserve all Hub UI and optical modes.
+
 ## v0.5.234 — A2 KEY and R7 escorts production promotion
 - Producer accepts A2 edge-flow paint and KEY seams. Shared production Astra 07 uses the accepted flight model at both detail levels in battle/SIM, Hub, sortie, OP/Title and normal 07 Lab. Folded wing dorsal markings follow the A2 bands. Formal and legacy OP/Title formations use R7 02/03 escorts and shared exhaust; preserve timing, enemy art, 2D launch art/nozzle registration, motion and balance. Original livery and panel studies remain in Wingman Lab.
 
