@@ -1,8 +1,20 @@
 import {describe,it,expect} from 'vitest'
 import * as T from 'three'
-import {createBastion} from './rig'
+import {createBastion,advanceBastionWalk,bastionWalkFoot} from './rig'
 
 describe('VF-02 lab rig',()=>{
+ it('uses a walk-only distance clock and lifts both shoulders for paired fire',()=>{
+  const b=createBastion(false),frame={fire:0,spin:0,recoil:0,speed:8,now:1000};
+  const dir=(i:number)=>b.muzzles[i].getWorldDirection(new T.Vector3());
+  b.update(1,0,0,null,frame);b.root.updateMatrixWorld(true);
+  const idle=[dir(0),dir(1)],arms=b.arms.map(a=>a.rotation.x);
+  b.update(1,0,0,0,{...frame,fire:1,spin:1.2});b.root.updateMatrixWorld(true);
+  for(let i=0;i<2;i++){expect(b.arms[i].rotation.x).toBeLessThan(arms[i]-.4);expect(dir(i).y).toBeGreaterThan(idle[i].y+.15);expect(b.rotors[i].rotation.z).toBeCloseTo(1.2)}
+  expect(advanceBastionWalk(0,4.8,1)).toBeCloseTo(0);
+  expect(bastionWalkFoot(Math.PI,1,-1).lift).toBe(0);
+  b.update(0,0,0,null,frame);expect(b.plumes.every(p=>p.visible&&p.parent?.name.startsWith('nacelle'))).toBe(true);
+  b.update(1,0,0,null,frame);expect(b.plumes.every(p=>!p.visible)).toBe(true);
+ });
  it('moves alternating feet and preserves the approved stationary pose; both live muzzles follow the held guns',()=>{
   const b=createBastion(false);b.root.updateMatrixWorld(true);const initial=b.feet.map(x=>x.getWorldPosition(new T.Vector3()));
   b.update(1,0,1,.7);b.root.updateMatrixWorld(true);const first=b.feet.map(x=>x.getWorldPosition(new T.Vector3()));

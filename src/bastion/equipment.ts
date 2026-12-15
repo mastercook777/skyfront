@@ -2,9 +2,10 @@ import * as T from 'three'
 import {Skin, type Point, olive, shadow, graphite, black, ivory, steel, gunmetal, ink,
  yellow, amber, red, block, hull, turn, circle} from './skin'
 
-// Static display meshes. Keep the entire belt and barrel cluster in the same batches as the casing.
+// The casing and feed stay rigid; only the six-barrel rotor and its collars spin.
 export function gatling(parent:T.Group,s:number,near:boolean){
- const g=new Skin(parent,s,near)
+ const casing=new Skin(parent,s,near)
+ let g=casing
  hull(g,[[-.665,.163,-.178,.173],[-.532,.245,-.252,.234],[.117,.264,-.246,.241],[.351,.214,-.219,.184]],
   (b,j)=>j===3||j===5?gunmetal:b===0?ink:graphite,gunmetal)
  block(g,0,.244,.112,.181,.041,.253,gunmetal)
@@ -17,6 +18,8 @@ export function gatling(parent:T.Group,s:number,near:boolean){
  block(g,0,.422,.231,.053,.045,.487,graphite)
  block(g,0,.418,.294,.091,.062,.087,steel)
  turn(g,0,0,[[.255,.269],[.342,.293],[.422,.283],[.453,.24]],b=>[graphite,gunmetal,steel][b],black,16)
+ const rotor=new T.Group();rotor.name='gatling-rotor';parent.add(rotor)
+ g=new Skin(rotor,s,near)
  turn(g,0,0,[[.425,.065],[1.409,.062]],graphite,ink,8)
  for(let i=0;i<6;i++){
   const x=.151*Math.sin(i*Math.PI/3),y=.151*Math.cos(i*Math.PI/3)
@@ -26,6 +29,7 @@ export function gatling(parent:T.Group,s:number,near:boolean){
   g.join([[z,.239],[z+.017,.25],[z+.118,.249],[z+.137,.237],[z+.137,.219],[z,.219],[z,.239]]
    .map(([d,r])=>circle(0,0,d,r,16)),b=>[steel,c,steel,gunmetal,ink,gunmetal][b],ink)
  }
+ g.bake();g=casing
  hull(g,[[-.58,.132,-.293,.063,.387],[-.48,.16,-.323,.118,.397],[-.083,.164,-.323,.118,.397],[.012,.128,-.284,.045,.397]],
   (b,j)=>b===1&&j===2?gunmetal:graphite,steel)
  block(g,.414,.054,-.259,.179,.034,.102,steel)

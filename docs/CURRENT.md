@@ -1,8 +1,9 @@
-# Current handoff — v0.5.248
+# Current handoff — v0.5.249
 Updated 2026-12-15. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 
 ## VF-02 BASTION
+Producer approves R3 silhouette and conversion. v0.5.249 LAB-only motion pass: pre-run Vanguard walking target adapted to fixed heavy walk, low outward dual carry, shoulder-led paired firing pose, rotating barrel clusters and shared Vanguard afterglow on actual nozzles. Speed and damage unchanged. Visual/physical producer review pending.
 Open game-astra.html?airframe=07, then LAB and VF-02 BASTION, or use bastion.html directly. R3 now has independent model inspection and isolated free driving training via game-astra.html?model=bastion. Training uses 8 m/s ground speed and provisional dual ranged fire without saber; no formal battle selection, airlift or balance promotion. Keep Vanguard and battle bindings unchanged. Local build, 605 unit tests, LAB navigation, pause and two-way playback passed. Chrome touch emulation covered both orientations. See modules/art-direction.md. Physical phone performance and producer art review remain open.
 
 ## Controller V1
