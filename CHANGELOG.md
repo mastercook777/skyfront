@@ -1,3 +1,6 @@
+## v0.5.248 — VF-02 playable training
+- Add isolated BASTION R3 free training in Astra Playground: movement, reversible transformation and paired automatic gun muzzle effects. Preserve the model viewer and normal Vanguard battles. Prototype locomotion and combat tuning are not approved production balance.
+
 ## v0.5.247 — VF-02 BASTION in the mech lab
 - Open the independent R3 viewer from the Astra Playground LAB. Orbit and inspect both forms, scrub or play the transformation and compare silhouettes. No battle selection or balance changes.
 
