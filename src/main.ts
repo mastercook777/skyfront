@@ -559,7 +559,7 @@ function frame(now:number){
  target=combat.update(dt,pilot.x,pilot.z,ground&&form>.95,config.damage,config.range,army.units,hero.has('twin'),match,territory,hero.has('pierce'));
  combat.airCannon(dt,pilot.x,pilot.z,pilot.heading,altitude,!ground&&form<.05);
  combat.resolveExchange();army.pruneLosses(combat);
- const beforeCaptures=territory.captures+territory.repairs.captures.blue,blueBefore=territory.captures,orangeBefore=territory.enemyCaptures;territory.update(dt,army.units,combat);report.add('blue','infantry','captures',territory.captures-blueBefore);report.add('orange','infantry','captures',territory.enemyCaptures-orangeBefore);
+ const beforeCaptures=territory.captures+territory.repairs.captures.blue;territory.update(dt,army.units,combat);
  const blueRepairHero={x:pilot.x,z:pilot.z,hp:combat.hp,maxHp:combat.maxHp,ground:ground&&form>.95},orangeRepairHero={x:rival.root.position.x,z:rival.root.position.z,hp:rival.hp,maxHp:rival.maxHp,ground:rival.ground&&rival.form>.95};territory.repairs.update(dt,army.units,combat.enemies,blueRepairHero,orangeRepairHero);combat.hp=blueRepairHero.hp;rival.hp=orangeRepairHero.hp;
  if(territory.captures+territory.repairs.captures.blue>beforeCaptures)battleAudio.play('capture',pilot,.8);
  if(Math.floor(lastOrangeHp/80)>Math.floor(match.orange/80))combat.fx.burst(new T.Vector3(HQ_X,3,0),true);if(Math.floor(lastBlueHp/80)>Math.floor(match.blue/80))combat.fx.burst(new T.Vector3(-HQ_X,3,0),true);lastOrangeHp=match.orange;lastBlueHp=match.blue;

@@ -1,8 +1,9 @@
 import {isAir} from './air';
+import {canCapture,capturePower,captureRole} from './capture';
 import * as T from 'three';
 import {repairSites,repairStructures} from './warfield-layout';
 import {createRepairStation} from './facilities';
-import {HQ_X,walkable,type Point} from './map';
+import {HQ_X,type Point} from './map';
 import type {Owner} from './territory';
 
 export const REPAIR_RADIUS=7,CAPTURE_RADIUS=4.8,HERO_REPAIR_RATE=6,ARMOR_REPAIR_RATE=.03;
@@ -20,6 +21,7 @@ export class RepairNetwork{
  readonly sites:RepairSite[]=[];
  readonly healed:Record<Side,number>={blue:0,orange:0};
  readonly captures:Record<Side,number>={blue:0,orange:0};
+ readonly captureRoles={blue:{infantry:0,rocket:0},orange:{infantry:0,rocket:0}};
  private assigned:Record<Side,Map<string,RepairUnit>>={blue:new Map(),orange:new Map()};
  constructor(scene:T.Scene){
   for(const [i,p] of repairSites.entries()){
@@ -32,14 +34,13 @@ export class RepairNetwork{
    this.sites.push({...p,id:'R'+(i+1),owner:'neutral',progress:0,contested:false,threatened:false,orangeThreatened:false,root,ring,captureRing,beacon,meter});
   }
  }
- reset(){this.healed.blue=this.healed.orange=this.captures.blue=this.captures.orange=0;this.assigned.blue.clear();this.assigned.orange.clear();for(const s of this.sites){s.owner='neutral';s.progress=0;s.contested=s.threatened=s.orangeThreatened=false;this.paint(s);}}
+ reset(){for(const side of ['blue','orange'] as const){this.captureRoles[side].infantry=0;this.captureRoles[side].rocket=0;}this.healed.blue=this.healed.orange=this.captures.blue=this.captures.orange=0;this.assigned.blue.clear();this.assigned.orange.clear();for(const s of this.sites){s.owner='neutral';s.progress=0;s.contested=s.threatened=s.orangeThreatened=false;this.paint(s);}}
  private paint(s:RepairSite){const c=colors[s.owner],active=s.owner!=='neutral'&&repairActive(s,s.owner);s.ring.material.color.setHex(s.contested?0xffffff:c);s.ring.material.opacity=active?.80:.30;s.captureRing.material.color.setHex(c);s.beacon.material.color.setHex(c);s.beacon.material.emissive.setHex(active?0x93e5b0:c);s.beacon.material.emissiveIntensity=active?.85:.2;s.meter.material.color.setHex(s.progress>0?colors.blue:s.progress<0?colors.orange:colors.neutral);s.meter.scale.x=Math.max(.02,Math.abs(s.progress)*3.5);}
  serviceAt(p:Point,side:Side){return this.sites.find(s=>repairActive(s,side)&&dist(s,p)<REPAIR_RADIUS);}
  // One committed infantry per site. An airlifted squad already in the zone
  // takes precedence; otherwise do not strip the only infantry from an unsecured lane.
  orders(own:readonly RepairUnit[],side:Side,posts:readonly ProductionPost[]):Map<RepairUnit,Point>{
-  const result=new Map<RepairUnit,Point>(),used=new Set<RepairUnit>(),assign=this.assigned[side],inf=own.filter(u=>live(u)&&u.card.id==='infantry');
-  const dir=side==='blue'?1:-1;
+  const result=new Map<RepairUnit,Point>(),used=new Set<RepairUnit>(),assign=this.assigned[side],inf=own.filter(u=>live(u)&&canCapture(u.card.id));
   for(const u of inf)if(u.repairDrop&&!this.sites.some(s=>s.owner!==side&&dist(u.root.position,s)<CAPTURE_RADIUS))u.repairDrop=false;
   for(const s of this.sites){
    if(s.owner===side){const previous=assign.get(s.id);if(previous)previous.repairDrop=false;assign.delete(s.id);continue;}
@@ -49,7 +50,7 @@ export class RepairNetwork{
     u=inf.filter(allowed).sort((a,b)=>Number(!!b.repairDrop)-Number(!!a.repairDrop)||dist(a.root.position,s)-dist(b.root.position,s))[0];
    }
    if(!u){assign.delete(s.id);continue;}assign.set(s.id,u);used.add(u);
-   const goal={x:s.x-dir*2.4,z:s.z};if(walkable(goal.x,goal.z))result.set(u,goal);
+   result.set(u,{x:s.x,z:s.z});
   }
   return result;
  }
@@ -66,13 +67,13 @@ export class RepairNetwork{
    const bHere=bz.length>0||hostileGround(blueHero,s,CAPTURE_RADIUS),oHere=oz.length>0||hostileGround(orangeHero,s,CAPTURE_RADIUS);
    s.contested=bHere&&oHere;s.threatened=o.some(u=>dist(u.root.position,s)<REPAIR_RADIUS)||hostileGround(orangeHero,s,REPAIR_RADIUS);s.orangeThreatened=b.some(u=>dist(u.root.position,s)<REPAIR_RADIUS)||hostileGround(blueHero,s,REPAIR_RADIUS);
    if(!s.contested){
-    const bi=bz.filter(u=>u.card.id==='infantry').length,oi=oz.filter(u=>u.card.id==='infantry').length;
+    const bi=capturePower(bz),oi=capturePower(oz);
     if(bi&&!oHere)s.progress=Math.min(1,s.progress+dt*Math.min(2,bi)/5);
     else if(oi&&!bHere)s.progress=Math.max(-1,s.progress-dt*Math.min(2,oi)/5);
     else if(!bHere&&!oHere){const goal=s.owner==='blue'?1:s.owner==='orange'?-1:0;s.progress+=(goal-s.progress)*Math.min(1,dt*.4);}
     if(s.owner==='orange'&&s.progress>=0||s.owner==='blue'&&s.progress<=0)s.owner='neutral';
-    if(s.progress>=1&&s.owner!=='blue'){s.owner='blue';this.captures.blue++;}
-    if(s.progress<=-1&&s.owner!=='orange'){s.owner='orange';this.captures.orange++;}
+    if(s.progress>=1&&s.owner!=='blue'){s.owner='blue';this.captures.blue++;this.captureRoles.blue[captureRole(bz)]++;}
+    if(s.progress<=-1&&s.owner!=='orange'){s.owner='orange';this.captures.orange++;this.captureRoles.orange[captureRole(oz)]++;}
    }
    if(s.owner!=='neutral'&&repairActive(s,s.owner)){
     const side=s.owner,hero=side==='blue'?blueHero:orangeHero,army=side==='blue'?b:o;

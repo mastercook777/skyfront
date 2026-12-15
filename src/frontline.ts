@@ -1,4 +1,5 @@
 import {LANES,HQ_X,nearestLane} from './map';
+import {canCapture} from './capture';
 import {unitSpacing} from './unit-scale';
 import type {Role} from './formation';
 type Point={x:number;z:number};
@@ -9,7 +10,7 @@ export type FrontMode='capture'|'hold'|'advance'|'siege';
 export type Front<T extends Unit=Unit>={lane:number;owned:boolean;guard:T|undefined;line:number;pressure:number;friendly:number;enemy:number;mode:FrontMode;lead:Point|undefined};
 const live=(u:Unit)=>u.hp>0&&u.fall===0&&!u.carried&&u.card.id!=='helicopter';
 const supportDepth:Record<Role,number>={infantry:0,tank:0,aa:2.3,repair:3.8,artillery:5.5,helicopter:0,rocket:2.0,heavyTank:0};
-const core=(u:Unit)=>u.card.id==='infantry'||u.card.id==='tank'||u.card.id==='heavyTank';
+const core=(u:Unit)=>canCapture(u.card.id)||u.card.id==='tank'||u.card.id==='heavyTank';
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
 // Snapshot per side per update. Real enemy positions, not assigned enemy lanes,
 // define contact. Each side uses the same rules in signed coordinates.
@@ -23,7 +24,7 @@ export function fronts<T extends Unit>(own:readonly T[],opponents:readonly Unit[
   const owned=posts.find(p=>p.z===lane)?.owner===(side===1?'blue':'orange');
   // Keep at most one infantry close to a secured post, and only while
   // enough other frontline units remain to attack. Never recall a distant drop.
-  const eligible=local.filter(u=>u.card.id==='infantry'&&Math.hypot(u.root.position.x,u.root.position.z-lane)<11);const guard=owned&&local.filter(core).length>=3?(eligible.find(u=>u.frontGuard)??eligible.sort((a,b)=>Math.hypot(a.root.position.x,a.root.position.z-lane)-Math.hypot(b.root.position.x,b.root.position.z-lane))[0]):undefined;
+  const eligible=local.filter(u=>canCapture(u.card.id)&&Math.hypot(u.root.position.x,u.root.position.z-lane)<11);const guard=owned&&local.filter(core).length>=3?(eligible.find(u=>u.frontGuard)??eligible.sort((a,b)=>Math.hypot(a.root.position.x,a.root.position.z-lane)-Math.hypot(b.root.position.x,b.root.position.z-lane))[0]):undefined;
   const contact=hostile.length?hostile[0]:Infinity;
   const pressure=near.filter(u=>side*u.root.position.x<10).length;
   const line=clamp(contact-5,-23,24);
@@ -42,8 +43,8 @@ export function frontGoal<T extends Unit>(unit:T,front:Front<T>,side:Side):{x:nu
   if(front.pressure&&signed<19){x=clamp(front.line+4,-6,16);}
   else if(signed<21-supportDepth[role]){x=24;}
   else{x=HQ_X-6;z=lane/7;assault=true;}
- }else if(role!=='infantry'&&signed>21){x=HQ_X-6;z=lane/7;assault=true;}else if(role==='tank'||role==='heavyTank'){x=Math.min(-3.8,Math.max(-16,front.line+3));}
- if(role==='aa'||role==='repair'||role==='artillery'||role==='rocket'){
+ }else if(!canCapture(role)&&signed>21){x=HQ_X-6;z=lane/7;assault=true;}else if(role==='tank'||role==='heavyTank'){x=Math.min(-3.8,Math.max(-16,front.line+3));}
+ if(role==='aa'||role==='repair'||role==='artillery'||role==='rocket'&&front.owned){
   const lead=front.lead;
   if(lead&&Math.abs(lead.z-lane)<10&&Math.abs(lead.x-p.x)<24&&!assault){
    // groupGoal adds actual role depth. Keep the support anchor moving with
@@ -57,7 +58,7 @@ export function frontGoal<T extends Unit>(unit:T,front:Front<T>,side:Side):{x:nu
 // Close threats or arrival inside the capture circle retain stationary combat.
 export function captureAdvance(unit:Unit,front:Front,enemyDistance:number){
  const p=unit.root.position,d=Math.hypot(p.x,p.z-front.lane);
- return unit.card.id==='infantry'&&!front.owned&&d>5.1&&d<12&&enemyDistance>3.8;
+ return canCapture(unit.card.id)&&!front.owned&&d>5.1&&d<12&&enemyDistance>3.8;
 }
 // Choose a nearby legal offset for reinforcement so repeated dispatch from
 // the same pad doesn't spawn identical overlapping roots.

@@ -1,4 +1,5 @@
 import {HQ_X,nearestLane,walkable} from './map';
+import {canCapture,captureWeight,CaptureNavigator,OUTPOST_CAPTURE_RADIUS} from './capture';
 import {chooseCounterObjective,type TacticalObjective} from './tactical-objectives';
 import type {Role} from './formation';
 type Point={x:number;z:number};
@@ -7,13 +8,13 @@ type Owner='blue'|'orange'|'neutral';
 type Unit={card:{id:Role;speed:number;range:number;hp:number};root:{position:Point};hp:number;fall:number;lane:number;carried?:boolean;assault?:boolean;repairDrop?:boolean};
 type Post={z:number;owner:Owner;threatened?:boolean;orangeThreatened?:boolean};
 export type GroundTask='capture'|'guard'|'advance'|'siege'|'reinforce'|'repair-site'|'hq-defense'|'escort'|'wait-escort'|'evade'|'rally';
-export type AIStats={taskChanges:number;rawTaskChanges:number;finishingStarts:number;finishingSeconds:number;finishingAborts:number;finishingHQDamage:number;counterPlans:number;rallyLaunches:number;counterReassignments:number;counterRallySeconds:number;crossLaneOrders:number;crossLaneArrivals:number;repairExposureSeconds:number;idleGuardSeconds:number;idleCaptureSeconds:number;idleSupportSeconds:number;idleOtherSeconds:number};
-export const newAIStats=():AIStats=>({taskChanges:0,rawTaskChanges:0,finishingStarts:0,finishingSeconds:0,finishingAborts:0,finishingHQDamage:0,counterPlans:0,rallyLaunches:0,counterReassignments:0,counterRallySeconds:0,crossLaneOrders:0,crossLaneArrivals:0,repairExposureSeconds:0,idleGuardSeconds:0,idleCaptureSeconds:0,idleSupportSeconds:0,idleOtherSeconds:0});
+export type AIStats={taskChanges:number;rawTaskChanges:number;finishingStarts:number;finishingSeconds:number;finishingAborts:number;finishingHQDamage:number;counterPlans:number;rallyLaunches:number;counterReassignments:number;counterRallySeconds:number;crossLaneOrders:number;crossLaneArrivals:number;repairExposureSeconds:number;captureWorkingSeconds:number;idleGuardSeconds:number;idleCaptureSeconds:number;idleSupportSeconds:number;idleOtherSeconds:number};
+export const newAIStats=():AIStats=>({taskChanges:0,rawTaskChanges:0,finishingStarts:0,finishingSeconds:0,finishingAborts:0,finishingHQDamage:0,counterPlans:0,rallyLaunches:0,counterReassignments:0,counterRallySeconds:0,crossLaneOrders:0,crossLaneArrivals:0,repairExposureSeconds:0,captureWorkingSeconds:0,idleGuardSeconds:0,idleCaptureSeconds:0,idleSupportSeconds:0,idleOtherSeconds:0});
 type State={x:number;z:number;task?:GroundTask;rawTask?:GroundTask;pendingSince?:number;escort?:Unit;idle:number;lock:number;transfer?:number;lastLane:number;exposed?:boolean};
 const dist=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z);
 const live=(u:Unit)=>u.hp>0&&u.fall===0&&!u.carried&&u.card.id!=='helicopter';
 const armor=(u:Unit)=>u.card.id==='tank'||u.card.id==='heavyTank';
-const core=(u:Unit)=>armor(u)||u.card.id==='infantry';
+const core=(u:Unit)=>armor(u)||canCapture(u.card.id);
 const fighting=(u:Unit)=>live(u)&&u.card.id!=='repair';
 const owner=(side:Side):Exclude<Owner,'neutral'>=>side===1?'blue':'orange';
 const threatened=(p:Post,side:Side)=>side===1?p.threatened:p.orangeThreatened;
@@ -27,15 +28,15 @@ const legal=(p:Point,fallback:Point):Point=>{
 // Shared planner: bounded cadence, actual arrival, one reassignment per
 // decision, no interruption of local combat or recently airlifted squads.
 export class GroundCommand{
- private states=new WeakMap<Unit,State>();private clock=0;private think=0;private nextTransfer=0;
+ readonly captureNav=new CaptureNavigator();private states=new WeakMap<Unit,State>();private clock=0;private think=0;private nextTransfer=0;
  private counter:{objective:TacticalObjective;since:number;launch:boolean;holdUntil:number}|undefined;private members=new Set<Unit>();private nextCounter=0;
  get counterLane(){return this.counter?.objective.id??null;}
- reset(){this.states=new WeakMap();this.clock=this.think=this.nextTransfer=this.nextCounter=0;this.counter=undefined;this.members.clear();}
- drop(u:Unit){this.members.delete(u);this.states.set(u,{...point(u),idle:0,lock:this.clock+10,lastLane:u.lane});}
+ reset(){this.captureNav.reset();this.states=new WeakMap();this.clock=this.think=this.nextTransfer=this.nextCounter=0;this.counter=undefined;this.members.clear();}
+ drop(u:Unit){this.captureNav.drop(u);this.members.delete(u);this.states.set(u,{...point(u),idle:0,lock:this.clock+10,lastLane:u.lane});}
  private state(u:Unit){let s=this.states.get(u);if(!s){s={...point(u),idle:0,lock:0,lastLane:u.lane};this.states.set(u,s);}return s;}
  task(u:Unit,task:GroundTask,stats:AIStats,exposed=false){const s=this.state(u);if(s.rawTask!==task){if(s.rawTask)stats.rawTaskChanges++;s.rawTask=task;s.pendingSince=this.clock;}if(!s.task)s.task=task;else if(s.task!==task&&(task==='evade'||task==='hq-defense'||task==='rally'||this.clock-(s.pendingSince??this.clock)>=.75)){stats.taskChanges++;s.task=task;}s.exposed=exposed;}
  repair(u:Unit,own:readonly Unit[],enemy:readonly Unit[],posts:readonly Post[],side:Side,hero?:Point){const s=this.state(u);const result=repairDirective(u,own,enemy,posts,side,hero,s.escort);s.escort=result.escort;return result;}
- counterOrder(u:Unit,side:Side){const c=this.counter;if(!c||c.launch||!this.members.has(u)||u.repairDrop||u.card.id==='repair'||u.lane!==c.objective.id)return undefined;const a=c.objective.assembly;return {x:a.x-side*(u.card.id==='infantry'?0:2),z:a.z,guard:false,assault:false};}
+ counterOrder(u:Unit,side:Side){const c=this.counter;if(!c||c.launch||!this.members.has(u)||u.repairDrop||u.card.id==='repair'||u.lane!==c.objective.id)return undefined;const a=c.objective.assembly;return {x:a.x-side*(canCapture(u.card.id)?0:2),z:a.z,guard:false,assault:false};}
  update(dt:number,own:readonly Unit[],enemy:readonly Unit[],posts:readonly Post[],side:Side,stats:AIStats,hero?:Point){
   this.clock+=dt;this.think+=dt;if(this.think<.5)return;const elapsed=this.think;this.think=0;
   const allies=own.filter(live),foes=enemy.filter(fighting),team=owner(side);
@@ -47,7 +48,7 @@ export class GroundCommand{
    s.idle=still&&!engaged?s.idle+elapsed:0;
    if(still&&!engaged&&s.idle>=2){
     if(s.task==='guard')stats.idleGuardSeconds+=elapsed;
-    else if(s.task==='capture'||s.task==='repair-site')stats.idleCaptureSeconds+=elapsed;
+    else if(s.task==='capture'||s.task==='repair-site'){if(s.task==='capture'&&canCapture(u.card.id)&&posts.some(q=>q.owner!==team&&dist(p,{x:0,z:q.z})<OUTPOST_CAPTURE_RADIUS))stats.captureWorkingSeconds+=elapsed;else stats.idleCaptureSeconds+=elapsed;}
     else if(s.task==='escort'||s.task==='wait-escort'||s.task==='evade')stats.idleSupportSeconds+=elapsed;
     else stats.idleOtherSeconds+=elapsed;
    }
@@ -70,12 +71,12 @@ export class GroundCommand{
    const available=allies.filter(u=>u.card.id!=='repair'&&!u.repairDrop&&!u.assault&&side*point(u).x< -15&&!contact(u)&&this.state(u).lock<=this.clock&&this.state(u).task!=='hq-defense'&&this.state(u).task!=='repair-site');
    for(const u of available)if(u.lane===target)this.members.add(u);
    if(this.clock>=this.nextTransfer){
-    const recruit=available.filter(u=>u.lane!==target&&!this.members.has(u)).sort((a,b)=>Number(b.card.id==='infantry')-Number(a.card.id==='infantry')||dist(point(a),assembly)-dist(point(b),assembly))[0];
+    const recruit=available.filter(u=>u.lane!==target&&!this.members.has(u)).sort((a,b)=>captureWeight(b.card.id)-captureWeight(a.card.id)||dist(point(a),assembly)-dist(point(b),assembly))[0];
     if(recruit){const s=this.state(recruit);recruit.lane=target;recruit.assault=false;s.lastLane=target;s.lock=this.clock+12;s.transfer=target;this.members.add(recruit);stats.crossLaneOrders++;stats.counterReassignments++;this.nextTransfer=this.clock+2;}
    }
    if(!counter.launch){
     const ready=[...this.members].filter(u=>dist(point(u),assembly)<8);
-    const infantry=ready.filter(u=>u.card.id==='infantry').length,combatants=ready.filter(fighting).length;
+    const infantry=ready.filter(u=>canCapture(u.card.id)).length,combatants=ready.filter(fighting).length;
     if(infantry>=1&&combatants>=3&&(ready.some(armor)||infantry>=2)||this.clock-counter.since>=11){counter.launch=true;stats.rallyLaunches++;}
     else stats.counterRallySeconds+=elapsed;
    }
@@ -88,16 +89,16 @@ export class GroundCommand{
   for(const u of allies){
    const s=this.state(u),p=point(u),source=posts.find(v=>v.z===nearestLane(u.lane));
    if(!source||this.members.has(u)||!core(u)||u.repairDrop||u.assault||s.lock>this.clock||s.transfer!==undefined||side*p.x>12||contact(u)||!nearLane(u,source.z)||s.task==='repair-site'||s.task==='hq-defense')continue;
-   const from=local(source.z),inf=from.filter(v=>v.card.id==='infantry').length,cores=from.filter(core).length;
+   const from=local(source.z),inf=from.filter(v=>canCapture(v.card.id)).length,cores=from.filter(core).length;
    const safe=source.owner===team&&!threatened(source,side)&&pressure(source.z)===0;
    const stranded=source.owner!==team&&inf===0&&armor(u)&&s.idle>=5&&pressure(source.z)===0;
    if(!safe&&!stranded)continue;
-   if(safe&&(cores<2||u.card.id==='infantry'&&inf<2))continue;
+   if(safe&&(cores<2||canCapture(u.card.id)&&inf<2))continue;
    for(const dest of posts){
     if(dest.z===source.z)continue;
     const assigned=local(dest.z),present=actual(dest.z),hostile=pressure(dest.z),held=dest.owner===team;
-    const hasInf=assigned.some(v=>v.card.id==='infantry'),power=present.filter(core).length;
-    const needsInf=!held&&!hasInf&&u.card.id==='infantry';
+    const hasInf=assigned.some(v=>canCapture(v.card.id)),power=present.filter(core).length;
+    const needsInf=!held&&!hasInf&&canCapture(u.card.id);
     const relief=held&&(threatened(dest,side)||hostile>0)&&power<hostile+1;
     const assist=!held&&hasInf&&armor(u)&&assigned.filter(armor).length<2&&hostile<=power+3;
     if(!needsInf&&!relief&&!assist||hostile>power+4)continue;
