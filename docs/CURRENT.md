@@ -1,4 +1,4 @@
-# Current handoff — v0.5.239
+# Current handoff — v0.5.240
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## A2 KEY / R7 production promotion
@@ -6,6 +6,9 @@ Producer accepts A2 paint and KEY game-scale seams and authorizes formal promoti
 
 ## Vanguard movement
 Production E3: ground speed 12, D4 FK + hinge support, 9.6-unit/.80s cycle; flight 18. Legacy rival ground speed 12, old art/gait. Heavy 8 and melee 14–16.5 provisional. Producer accepts E3 battle feel; isolated `game-astra.html?airframe=07&motion=backstep` adds retreat. Prior side gait rejected as unnatural. v0.5.239 simplifies to normal E3 forward/side run at 12 and reverse at 8 (.70s); rear entry ~105°, exit ~95° relative to target, only front target and rifle eligible. Facing opposite reverse input, ordinary aim handles target offset; no independent side gait. Formal combat unchanged until preview review; tests and Pages pending.
+
+## Tactical AI 2.3
+Producer reports lone infantry waiting outside empty posts and approves rocket capture. Shared capture power (INF 1, RKT .5), independent reachable capture anchors with stall retry, safe local opportunity priority over rally, shared main/repair capture and dispatch/airlift eligibility. Report separates dominant finishing capture role, repair captures and working dwell. Build/live and physical playtest pending.
 
 ## Tactical AI 2.2
 Producer reports three full helicopters abandoned a 344 HP enemy HQ for distant support. Shared finishing estimator compares nearby force DPS, health, approach time, local AA and own HQ race; committed helicopter strikes ignore remote armor, can engage local AA or abandon losing races. Existing normal siege rules and stats unchanged; diagnostics added. Build/live and human match acceptance pending.

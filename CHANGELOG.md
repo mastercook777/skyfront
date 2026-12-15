@@ -1,3 +1,6 @@
+## v0.5.240 — Tactical AI 2.3 capture intelligence
+- Capture-capable squads use reachable in-ring anchors, retry stalled paths, stop inside the ring and exploit safe nearby objectives without waiting for escorts/rally. Rocket infantry captures at half ordinary infantry speed on production and repair objectives. Capture ability shared by dispatch, transfer, guard, recovery and deck checks. Main and repair capture counts attributed by dominant capture power at completion; active capture dwell separate from idle. No weapon, price or economy changes.
+
 ## v0.5.239 — simplify lock-on movement to run/backstep
 - Producer rejects crab-like strafe and requests only normal running plus reverse walking. Backstep Lab now routes lateral and forward inputs to normal E3 movement (12), retains reverse 8 / .70s with rear-angle hysteresis and chassis facing opposite travel. Remove directional side gait and speed interpolation. No production motion changes; test side/forward/rear sectors, hysteresis and normal-run pose parity.
 
