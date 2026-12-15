@@ -1,8 +1,9 @@
-# Current handoff — v0.5.253
+# Current handoff — v0.5.254
 Updated 2026-12-15. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 
 ## VF-02 BASTION
+Producer accepts Gatling feel and requests retreat fire like Vanguard. v0.5.254 LAB shares RetreatController front-target/rear-input selection (no saber dead zone for ranged-only frame), preserves ground speed 8 and forward walk, adds reverse contact sequence with reduced swing clearance and restrained torso counter-motion. Sideways input remains forward walk. Ordinary dual fire and Full Salvo plan unchanged. Visual acceptance pending.
 Producer accepts v0.5.252 as first walking baseline and chooses Full Salvo (hold RT to prepare sector, release for sustained dual guns + shoulder missiles, no per-target lock). Do not alter accepted gait. v0.5.253 first polishes ordinary ground attack: paired .08 s Gatling rounds, .16 s spool-up, .24 s spin-down, dedicated fast tracer/flash and short audio; preserve old sustained paired DPS provisionally. Shoulder-led lift, wrist/grip aim, bounded recoil. Full Salvo design approved but not implemented in this pass; existing lab special remains until separate skill pass. Visual/physical acceptance pending.
 Producer likes upper-body revision but reports inward-looking knees during walking. v0.5.252 aligns the knee bend plane to the outward toe heading (12° per side at full stride) using an ankle-preserving pole solve; blends to original idle hinge. Preserve approved pace, foot targets, upper body and attack. Visual acceptance pending.
 Producer accepts the feel of v0.5.250 steps but reports static upper body. v0.5.251 keeps the lower-body solver and pace intact; adds opposed chest/arm swing, shoulder roll, light forearm lag and head stabilization; attenuates motion during dual fire rather than freezing it. Visual review pending.

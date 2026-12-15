@@ -1,9 +1,32 @@
 import {describe,it,expect} from 'vitest'
 import * as T from 'three'
-import {createBastion,advanceBastionWalk,bastionWalkFoot} from './rig'
+import {createBastion,advanceBastionWalk,bastionWalkFoot,bastionBackstepFoot} from './rig'
+import {RetreatController} from '../astra/backstep'
 import {GatlingCycle,GATLING_INTERVAL,GATLING_PAIR_DAMAGE_SCALE} from './gatling'
 
 describe('VF-02 lab rig',()=>{
+ it('shares Vanguard retreat selection but keeps the heavy reverse walk planted',()=>{
+  const retreat=new RetreatController(),pilot={x:0,z:0,vx:0,vz:-8,heading:0},target={x:0,z:8}
+  expect(retreat.select(pilot,{x:0,z:-1},target,true)).toBeCloseTo(0)
+  expect(retreat.speed).toBe(8);expect(retreat.update(pilot,1)).toBe(1)
+  const b=createBastion(false),frame={backstep:1,fire:1,spin:2,recoil:0,speed:8,now:1000}
+  for(let k=0;k<64;k++){
+   const phase=k*Math.PI/32
+   b.update(1,phase,1,0,frame)
+   const soles=b.feet.map(f=>new T.Box3().setFromObject(f,true).min.y)
+   const contacts=[-1,1].map(s=>bastionBackstepFoot(phase,1,s).contact)
+   expect(contacts.some(Boolean)).toBe(true)
+   expect(Math.min(...soles)).toBeGreaterThan(-.012)
+   for(let i=0;i<2;i++)if(contacts[i])expect(Math.abs(soles[i])).toBeLessThan(.012)
+  }
+  const phase=Math.PI*.35,dist=.2
+  b.update(1,phase,1,0,frame);const a=b.feet[0].getWorldPosition(new T.Vector3())
+  b.root.position.z=-dist;b.update(1,advanceBastionWalk(phase,dist,1),1,0,frame)
+  expect(Math.abs(b.feet[0].getWorldPosition(new T.Vector3()).z-a.z)).toBeLessThan(.01)
+  expect(retreat.select(pilot,{x:1,z:0},target,true)).toBeUndefined()
+  expect(retreat.select(pilot,{x:0,z:1},target,true)).toBeUndefined()
+  expect(retreat.select(pilot,{x:0,z:1},{x:0,z:-8},true)).toBeUndefined()
+ });
  it('spools before firing, sustains a paired high-rate cadence across frame rates and coasts down',()=>{
   for(const dt of [.01,.016,.04,.08]){
    const c=new GatlingCycle();let count=0

@@ -58,7 +58,7 @@ import {transitionTo} from './scene-transit';
 import {SceneScope} from './scene-scope';
 type GroundTrial={pose:typeof poseMech;groundSpeed?(base:number):number;advance?(phase:number,distance:number,stride:number):number;plant?(m:ReturnType<typeof createMech>,phase:number,dt:number):void;start:Vec;rate:number;reset():void;redraw():boolean;input(dt:number,manual:boolean,ground:boolean,ready:boolean):Vec|undefined};
 type BattleGroundMotion={pose:typeof poseMech;setBackstep?(weight:number):void;plant(m:ReturnType<typeof createMech>,phase:number,dt:number):void;advance(phase:number,distance:number,stride:number):number;resetContact():void};
-type PlayableFrame={fire:number;spin:number;recoil:number;target?:T.Vector3|null;speed:number;now:number;engine?:boolean};
+type PlayableFrame={backstep?:number;fire:number;spin:number;recoil:number;target?:T.Vector3|null;speed:number;now:number;engine?:boolean};
 type PlayableLabRig={root:T.Group;feet:T.Group[];muzzles:T.Object3D[];advance?(phase:number,distance:number,stride:number):number;update(form:number,phase?:number,stride?:number,aim?:number|null,frame?:PlayableFrame):void};
 export type BattleMechVisual={createPlayable?:()=>PlayableLabRig;backstepPreview?:boolean;createRetreat?:()=>RetreatController;trial?:GroundTrial;createGroundMotion?:()=>BattleGroundMotion;create:typeof createMech;pose:typeof poseMech;aircraft?:()=>T.Group;matchForms?:(plane:T.Group,mech:ReturnType<typeof createMech>)=>void;packForm?:(bridge:TransformationRig)=>void};
 export function mountBattle(scope:SceneScope,route=new URL(location.href),mechVisual:BattleMechVisual=vanguardVisual){
@@ -609,7 +609,7 @@ function frame(now:number){
  const mechSpeed=trial?.groundSpeed?.(config.mechSpeed)??config.mechSpeed;
  const retreatEligible=!!retreat&&!trial&&moving&&ground&&form>.985&&!combat.melee.active&&combat.equipment.ready('rifle');
  const retreatTarget=retreatEligible?combat.nearest(pilot.x,pilot.z,config.range):null;
- const retreatFace=retreat?.select(pilot,moving?{x,z}:{x:0,z:0},retreatTarget?.root.position??null,retreatEligible&&!!retreatTarget&&Math.hypot(retreatTarget.root.position.x-pilot.x,retreatTarget.root.position.z-pilot.z)>combat.melee.profile.range);
+ const retreatFace=retreat?.select(pilot,moving?{x,z}:{x:0,z:0},retreatTarget?.root.position??null,retreatEligible&&!!retreatTarget&&(!!playable||Math.hypot(retreatTarget.root.position.x-pilot.x,retreatTarget.root.position.z-pilot.z)>combat.melee.profile.range));
  const activeSpeed=T.MathUtils.lerp(config.speed*(hero.has('engine')?1.2:1),retreatFace!==undefined&&retreat?Math.min(mechSpeed,retreat.speed):mechSpeed,eased);
  let moved=0,simTime=0;
  const stepConfig={...config,speed:activeSpeed};while(acc+1e-10>=PILOT_TICK){presentation.beforeStep(pilot);const ox=pilot.x,oz=pilot.z;step(pilot,moving?{x,z}:{x:0,z:0},stepConfig,PILOT_TICK,retreatFace);if(ground||form>.35){const next=safeStep(ox,oz,pilot.x-ox,pilot.z-oz);if(Math.abs(next.x-pilot.x)>.001)pilot.vx=0;if(Math.abs(next.z-pilot.z)>.001)pilot.vz=0;pilot.x=next.x;pilot.z=next.z;}moved+=Math.hypot(pilot.x-ox,pilot.z-oz);simTime+=PILOT_TICK;acc=Math.max(0,acc-PILOT_TICK);}
@@ -626,7 +626,7 @@ function frame(now:number){
  mech.root.position.set(pilot.x,altitude,pilot.z);mech.root.rotation.y=pilot.heading;
  mech.root.scale.setScalar(1);
  const oldWalk=walk;
- if(ground&&form>.85){if(simTime>0)groundVisualSpeed+=(moved/simTime-groundVisualSpeed)*(1-Math.exp(-14*simTime));const stride=strideRatio(groundVisualSpeed,mechSpeed);if(retreatEligible&&retreatBlend>0){const forward=groundMotion?.advance?.(0,moved,stride)??advanceGait(0,moved,stride);const back=backstepAdvance(0,moved,strideRatio(groundVisualSpeed,BACKSTEP_SPEED));walk=(walk+T.MathUtils.lerp(forward,back,retreatBlend))%(Math.PI*2);}else walk=playable?.advance?.(walk,moved,stride)??groundMotion?.advance?.(walk,moved,stride)??advanceGait(walk,moved,stride);}else{groundVisualSpeed=0;walk=0;}
+ if(ground&&form>.85){if(simTime>0)groundVisualSpeed+=(moved/simTime-groundVisualSpeed)*(1-Math.exp(-14*simTime));const stride=strideRatio(groundVisualSpeed,mechSpeed);if(!playable&&retreatEligible&&retreatBlend>0){const forward=groundMotion?.advance?.(0,moved,stride)??advanceGait(0,moved,stride);const back=backstepAdvance(0,moved,strideRatio(groundVisualSpeed,BACKSTEP_SPEED));walk=(walk+T.MathUtils.lerp(forward,back,retreatBlend))%(Math.PI*2);}else walk=playable?.advance?.(walk,moved,stride)??groundMotion?.advance?.(walk,moved,stride)??advanceGait(walk,moved,stride);}else{groundVisualSpeed=0;walk=0;}
  if(playable&&form<.05)syncPlayable(form,walk,0,null,{fire:0,spin:labSpin,recoil:0,speed,now,engine:hero.has('engine')});
  let target:ReturnType<Combat['update']>=null;let warning=awareness.warning;
  if(practice){
@@ -666,7 +666,7 @@ function frame(now:number){
   const goal=labFiring&&aim!==null?T.MathUtils.clamp(Math.atan2(Math.sin(aim),Math.cos(aim)),-1.15,1.15):0;
   labAim=labFire>.01?T.MathUtils.lerp(labAim,goal,1-Math.exp(-20*dt)):0;
  }
- const labFrame:PlayableFrame={fire:labFire,spin:labSpin,recoil:labFiring?combat.gatling.recoil:0,target:aimPoint,speed,now,engine:hero.has('engine')};
+ const labFrame:PlayableFrame={backstep:retreatEligible?retreatBlend:0,fire:labFire,spin:labSpin,recoil:labFiring?combat.gatling.recoil:0,target:aimPoint,speed,now,engine:hero.has('engine')};
  if(playable){if(form>.95)syncPlayable(form,walk,strideRatio(groundVisualSpeed,mechSpeed),labAim,labFrame);}else (groundMotion?.pose??mechVisual?.pose??poseMech)(mech,walk,groundVisualSpeed,eased,aim,combat.melee.progress,mechSpeed,combat.cd,hero.has('twin'),dt,combat.equipment,combat.heroShots[0]?.weapon??null);
  if(moving&&ground&&prevForm>.98&&form>.98){const stride=strideRatio(groundVisualSpeed,mechSpeed);for(const foot of footContacts(oldWalk,walk,moved,stride))combat.fx.footfall((playable?.feet??mech.feet)[foot].getWorldPosition(new T.Vector3()),pilot.heading,stride);}
  if(!simulator?.root.visible&&moving&&!ground&&form<.1&&altitude<5.8&&speed>3)vegetation.disturb(pilot.x-Math.sin(pilot.heading)*2,pilot.z-Math.cos(pilot.heading)*2,3.2,.23* Math.min(1,speed/12));

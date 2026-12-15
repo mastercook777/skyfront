@@ -36,13 +36,29 @@ export function bastionWalkFoot(phase:number,stride:number,side:number){
  const a=swingKeys[k-1],b=swingKeys[k],ease=smoothstep(t,a[0],b[0])
  return {z:span*lerp(a[1],b[1],ease),lift:weight*lerp(a[2],b[2],ease),pitch:weight*lerp(a[3],b[3],ease),contact}
 }
+// The same ankle-space clock, played through the opposite contact sequence.
+// Toe-first contact and heel release retain a planted support in reverse.
+// Reduce swing clearance slightly for a controlled heavy retreat, rather
+// than reversing the whole character or applying Vanguard's run skeleton.
+export function bastionBackstepFoot(phase:number,stride:number,side:number){
+ const u=((phase/tau+(side<0?0:.5))%1+1)%1
+ const reversed=(support-u+1)%1
+ const sample=bastionWalkFoot((reversed-(side<0?0:.5))*tau,stride,side)
+ return {...sample,lift:sample.lift*.76,contact:u<support}
+}
+export function bastionMotionFoot(phase:number,stride:number,side:number,backstep=0){
+ const a=bastionWalkFoot(phase,stride,side)
+ if(backstep<=0)return a
+ const b=bastionBackstepFoot(phase,stride,side),w=clamp(backstep,0,1)
+ return {z:lerp(a.z,b.z,w),pitch:lerp(a.pitch,b.pitch,w),lift:lerp(a.lift,b.lift,w),contact:a.contact}
+}
 // Actual VF-02 sole profile, including the extended toe (armor.ts).
 // Raise the ankle as the tread rolls so its lowest point stays on the plane.
 function soleHeight(pitch:number){
  const c=Math.cos(pitch),s=Math.sin(pitch)
  return Math.max(.22*c-.443*1.083*s,.22*c+.802*1.083*s,.217*c+.872*1.083*s)
 }
-export type BastionFrame={fire:number;spin:number;recoil:number;target?:T.Vector3|null;speed:number;now:number;engine?:boolean}
+export type BastionFrame={backstep?:number;fire:number;spin:number;recoil:number;target?:T.Vector3|null;speed:number;now:number;engine?:boolean}
 // Like Vanguard's shared bridge tracks, each module has a flight socket and a
 // posed mech socket. One rendered assembly travels between them, in root space.
 export function createBastion(near=true){
@@ -167,7 +183,7 @@ export function createBastion(near=true){
    // Heavy carry: opposed shoulder swing, with the forearms lagging the
    // torso by a small fraction of the step. Reduce, not freeze, on fire.
    const walkWeight=smoothstep(gaitStride,0,.55)
-   const swing=-s*Math.cos(gaitPhase-.20)*walkWeight
+   const swing=-s*Math.cos(gaitPhase-.20)*walkWeight*lerp(1,-.55,clamp(action?.backstep??0,0,1))
    const sway=.112*swing*lerp(1,.24,fire)
    const elbowLag=-.045*swing*lerp(1,.22,fire)
    const recoil=(action?.recoil??0)*fire
@@ -195,7 +211,7 @@ export function createBastion(near=true){
    pelvis.position.x=-.085*w*Math.sin(phase)
    pelvis.position.y=lerp(3.085,2.94-.035*Math.cos(2*phase),w)
    for(const target of walkTargets){
-    const step=bastionWalkFoot(phase,gaitStride,target.side)
+    const step=bastionMotionFoot(phase,gaitStride,target.side,frame?.backstep??0)
     target.x=lerp(target.idleX,target.side*.94,w)
     target.z=lerp(target.idleZ,step.z,w)
     target.pitch=step.pitch*w;target.yaw=target.side*lerp(.231,.209,w)
@@ -210,10 +226,11 @@ export function createBastion(near=true){
   // Walk weight vanishes at rest and through conversion. Tracking remains
   // primary while the two guns are raised; locomotion still reads.
   const weight=smoothstep(gaitStride,0,.55),fire=clamp(frame?.fire??0,0,1)
-  const free=lerp(1,.25,fire),twist=-.085*weight*Math.cos(phase-.12)*free
+  const back=clamp(frame?.backstep??0,0,1)
+  const free=lerp(1,.25,fire),twist=-.085*weight*Math.cos(phase-.12)*free*lerp(1,-.55,back)
   const roll=.052*weight*Math.sin(phase-.12)*lerp(1,.55,fire)
   const nod=.027*weight*Math.cos(2*phase-.30)*lerp(1,.40,fire)
-  body.rotation.x=-.057*t-.045*weight+nod+.024*(frame?.recoil??0)*fire
+  body.rotation.x=-.057*t+lerp(-.045,.018,back)*weight+nod+.024*(frame?.recoil??0)*fire
   body.rotation.z=roll
   if(frame&&f>.985&&gaitStride<.025)body.rotation.x+=.008*Math.sin(frame.now*.0018)*(1-fire)
   const tracking=aim===null?0:Math.atan2(Math.sin(aim),Math.cos(aim))*smoothstep(f,.95,1)
