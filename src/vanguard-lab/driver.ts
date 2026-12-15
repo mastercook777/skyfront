@@ -22,9 +22,10 @@ export function installReview(game:HTMLElement,review:PracticeReview,params:URLS
   controls.append(b)
   return b
  }
- const run=(action:string|null)=>review.run?.(action==='slash'?3.35:action==='fire'?9:0)
+ const run=(action:string|null)=>review.run?.(action==='slash'?3.35:action==='fire'?9:0,action==='saber')
  button('射击',()=>run('fire'))
  button('拔刀横斩',()=>run('slash'))
+ button('持剑',()=>run('saber'))
  button('清场',()=>run(null))
  const inspect=game.querySelector<HTMLInputElement>('#inspectMech')!
  const cam=button('近景',()=>inspect.click())

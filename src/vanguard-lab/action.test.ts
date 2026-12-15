@@ -107,7 +107,7 @@ it('shifts support between flexed knees without drifting either boot',()=>{
 })
 
 it('retains the same feet through moving cuts and releases the offset on interruption',()=>{
- const a=createR43(),b=createR43(),guard=createVanguardGroundMotion(),lab=createActionMotion()
+ const a=createR43(),b=createR43(),guard=createVanguardGroundMotion(undefined,true),lab=createActionMotion()
  a.equipment.held=b.equipment.held='saber'
  for(const speed of [0,2.4,6,12]){
   for(let i=0;i<=24;i++){
@@ -127,4 +127,51 @@ it('retains the same feet through moving cuts and releases the offset on interru
   driver.pose(rig,0,0,.6,null,-1,12,0,false,dt,rig.equipment,null)
  }
  expect(b.pelvis.position.distanceTo(a.pelvis.position)).toBeLessThan(1e-5)
+})
+
+it('uses the same planted D4 run with either prop and trails the light outside the right boot',()=>{
+ const rifle=createR43(),blade=createR43(),a=createActionMotion(),b=createActionMotion()
+ blade.equipment.held='saber'
+ let phase=0
+ for(let i=0;i<104;i++){
+  phase=a.advance(phase,12*dt,1)
+  for(const [rig,driver] of [[rifle,a],[blade,b]] as const){
+   rig.root.position.z+=12*dt
+   driver.pose(rig,phase,12,1,null,-1,12,0,false,dt,rig.equipment,null)
+   driver.plant(rig,phase,dt)
+  }
+  if(i<48)continue
+  for(const j of [0,1]){
+   expect(position(blade.feet[j]).distanceTo(position(rifle.feet[j]))).toBeLessThan(1e-5)
+   expect(position(blade.knees[j]).distanceTo(position(rifle.knees[j]))).toBeLessThan(1e-5)
+  }
+  expect(blade.body.quaternion.angleTo(rifle.body.quaternion)).toBeLessThan(1e-5)
+  const tip=blade.root.worldToLocal(blade.blade.localToWorld(new T.Vector3(0,-2.68,0)))
+  expect(tip.x).toBeGreaterThan(2)
+  expect(tip.z).toBeLessThan(-1)
+  expect(tip.y).toBeGreaterThan(.5)
+  expect(position(blade.saberHand).distanceTo(position(blade.blade))).toBeLessThan(1e-5)
+ }
+})
+
+it('rests the light forward and out, then recovers clear of the floor and bent knee at speed',()=>{
+ const m=createR43(),lab=createActionMotion()
+ m.equipment.held='saber'
+ const tip=()=>m.blade.localToWorld(new T.Vector3(0,-2.68,0))
+ lab.pose(m,0,0,1,null,-1,12,0,false,dt,m.equipment,null)
+ expect(tip().x).toBeGreaterThan(3)
+ expect(tip().z).toBeGreaterThan(.5)
+ expect(tip().y).toBeGreaterThan(.7)
+ for(const start of [0,Math.PI]){
+  for(let i=-25;i<=86;i++){
+   lab.pose(m,start+i*.072,12,1,0,i/86,12,0,false,1/120,m.equipment,null)
+   if(i<51)continue
+   const edge=new T.Line3(m.blade.localToWorld(new T.Vector3(0,-.33,0)),tip())
+   expect(edge.end.y).toBeGreaterThan(.25)
+   for(const joint of [...m.knees,...m.feet]){
+    const point=position(joint)
+    expect(edge.closestPointToPoint(point,true,new T.Vector3()).distanceTo(point)).toBeGreaterThan(.55)
+   }
+  }
+ }
 })

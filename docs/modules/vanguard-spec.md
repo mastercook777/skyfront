@@ -11,9 +11,11 @@ v0.5.287 keeps the R4.3 helmet, thighs and wings. Match the pilot-helmet-v2 fore
 
 The kit view supports ?view=kit&kit=rifle or ?view=kit&kit=saber. The raised saber and light profile belong only to the lab. The comparison retains the Astra stance. Checks cover sampled forward/reverse aircraft transforms, conversion timing, planted feet, prop placement, calf geometry and browser inspection in portrait and landscape.
 
-### Driving and action review · v0.5.290
+### Driving and action review · v0.5.291
 
-[Training](https://mastercook777.github.io/skyfront/game-astra.html?model=r43) reuses the same R4.3 body and the production Astra aircraft, conversion, E3 run, retreat and foot contact. In this opt-in route, 射击 and 拔刀横斩 reset the range with one automatic target. 清场 returns to free driving. 近景 uses the current LAB inspection angle and 1× toggles 0.3× simulation speed. Direct options include action=fire or slash, camera=close and slow=1. The review controls only operate in Playground.
+[Training](https://mastercook777.github.io/skyfront/game-astra.html?model=r43) reuses the same R4.3 body and the production Astra aircraft, conversion, E3 run, retreat and foot contact. In this opt-in route, 射击 and 拔刀横斩 reset the range with one automatic target. 持剑 clears the range and draws the saber without an attack. 清场 returns to free driving with the rifle. 近景 uses the current LAB inspection angle and 1× toggles 0.3× simulation speed. Direct options include action=fire, slash or saber, camera=close and slow=1. The review controls only operate in Playground.
+
+The independent R4.3 driver opts into D4 foot contact, torso and free-arm motion during saber running. At rest the chest opens and the point clears the forward leg. At speed the right arm trails with a delayed wrist. The return arc passes in front of the knee before trailing again. The stationary weight shift fades before D4 blending starts.
 
 The action layer in src/vanguard-lab/action.ts staggers the firing shoulder and recovery. Both arms meet for the hand-off before the light grows from the emitter. Chest, arm and wrist sweep in sequence over the moving guard. The R4.3 layer offsets the hip sockets before the common leg solve, keeping the underlying foot poses. Load one knee with a high blade, accelerate across the stance, then hold low briefly before recovering. The sampled ribbon uses a cyan gradient and white edge. Attenuate the offset at speed. The standard weapon clocks, damage, hit events, range and player control remain authoritative. Check the first draw and repeated cuts at phone scale. The production shell and ordinary Astra Lab retain the former actions.
 

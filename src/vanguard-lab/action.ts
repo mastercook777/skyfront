@@ -13,7 +13,9 @@ const contact=vanguardMelee.windup/vanguardMelee.duration
 function brace(hip:PelvisOffset,t:number,aim:number,stride:number){
  const drive=ease(t,contact-.163,contact+.023)
  const load=ease(t,0,.147)*(1-ease(t,.565,.985))
- const w=load*lerp(1,.115,ease(stride,.015,.78))
+ // Finish the independent hip shift before the D4 keys begin blending
+ // at 40% stride. Mixing two displaced skeletons moves the planted foot.
+ const w=load*(1-ease(stride,.015,.4))
  const lateral=lerp(.205,-.275,drive)
  const advance=lerp(-.105,.225,drive)
  const c=Math.cos(aim),s=Math.sin(aim)
@@ -24,8 +26,40 @@ function brace(hip:PelvisOffset,t:number,aim:number,stride:number){
  hip.roll=-.315*hip.x
 }
 
+// The right shoulder gradually trails the stride. Aim the light in root
+// space to keep it clear of the swinging boot, even on the passing pose.
+function carry(m:Rig,phase:number,stride:number,breath:number,blend=1){
+ const moving=ease(stride,.02,.44),run=ease(stride,.25,.92)
+ const swing=Math.cos(phase+.39)*moving,lag=Math.cos(phase-.22)*moving
+ const idle=1-moving
+ const turn=(o:T.Group,x:number,y:number,z:number,w=blend)=>{
+  o.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(x,y,z)),w)
+ }
+ // Let the D4 chest, gaze and free-arm counter-swing come through at speed.
+ turn(m.body,-.06-.014*breath,.194,-.034,blend*idle)
+ turn(m.head,.15+.011*breath,-.214,.026,blend*idle)
+ turn(m.arms[0],-.215-.018*breath,-.115,-.374,blend*idle)
+ turn(m.elbows[0],-.59-.026*breath,.04,.266,blend*idle)
+ turn(m.hands[0],.06,-.46,.085,blend*idle)
+ turn(m.arms[1],lerp(-.095,.235,run)-.156*swing+.012*idle*breath,
+  lerp(.115,-.085,run),.324+.047*run-.022*lag)
+ turn(m.elbows[1],-.461+.121*run-.075*lag,.076,-.105+.07*run)
+ const yaw=lerp(1.218,2.61,run)-.084*lag
+ const dip=lerp(.692,.345,run)+.022*idle*breath+.065*lag
+ aimLight(m,yaw,dip,blend)
+ return {yaw,dip}
+}
+
+function aimLight(m:Rig,yaw:number,dip:number,blend:number){
+ const axis=new T.Vector3(Math.sin(yaw)*Math.cos(dip),-Math.sin(dip),Math.cos(yaw)*Math.cos(dip))
+ const wrist=m.hands[1]
+ axis.applyQuaternion(m.root.getWorldQuaternion(new T.Quaternion()))
+ axis.applyQuaternion(wrist.parent!.getWorldQuaternion(new T.Quaternion()).invert())
+ wrist.quaternion.slerp(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,-1,0),axis),blend)
+}
+
 // Layer the upper rig over the same gait and combat clocks.
-function saber(m:Rig,t:number,aim:number){
+function saber(m:Rig,t:number,aim:number,guard:ReturnType<typeof carry>){
  const turn=Math.atan2(Math.sin(aim),Math.cos(aim))
  const load=ease(t,0,.163),release=ease(t,.59,1)
  const weight=load-release
@@ -46,25 +80,29 @@ function saber(m:Rig,t:number,aim:number){
  set(m.arms[1],lerp(-.72,-.49,arm)-.2*reach,lerp(.42,-.88,arm),.32-.21*reach)
  set(m.elbows[1],-1.07+.76*reach+.23*arm,0,0)
  const yaw=turn+lerp(1.59,-1.68,edge)+.092*settle
- const axis=new T.Vector3(Math.sin(yaw),lerp(.235,-.64,edge)-.431*Math.sin(edge*Math.PI)+.072*ease(t,.39,.495),Math.cos(yaw)).normalize()
- const wrist=m.hands[1]
- axis.applyQuaternion(m.root.getWorldQuaternion(new T.Quaternion()))
- axis.applyQuaternion(wrist.parent!.getWorldQuaternion(new T.Quaternion()).invert())
- wrist.quaternion.slerp(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,-1,0),axis),weight)
+ const dip=Math.atan(lerp(-.235,.64,edge)+.431*Math.sin(edge*Math.PI)-.072*ease(t,.39,.495))
+ // Recover in front of the knee before trailing behind. A wrist-local
+ // shortcut between these poses sends the tip through the running boot.
+ if(release>0)aimLight(m,lerp(yaw,guard.yaw,release),lerp(dip,guard.dip,release)+.36*Math.sin(Math.PI*release),1)
+ else aimLight(m,yaw,dip,weight)
 }
 
 // Both directions use the same hand-off. Bring the forearms together before
 // opening out into the guard. The light grows from its emitter, never the palm.
-function transfer(m:Rig,p:number){
+function transfer(m:Rig,p:number,stride:number){
  const back=ease(p,0,.31)-ease(p,.31,.61)
  const clasp=ease(p,.26,.62)-ease(p,.68,1)
  const guard=ease(p,.67,1)
- m.body.rotation.y=-.16-.21*back+.38*clasp+.06*guard
- m.body.rotation.x=.076*clasp
- m.head.rotation.y=-m.body.rotation.y*.8
- m.head.rotation.x=.08+.17*clasp
- m.arms[0].rotation.set(-.11-.67*clasp,.05,-.29+.73*clasp)
- m.elbows[0].rotation.set(-.38-.2*clasp,.35*clasp,.2+1.06*clasp)
+ // Release the free arm and torso back to the current running frame.
+ const strideWeight=ease(stride,.02,.44)*ease(p,.7,1)
+ const yaw=-.16-.21*back+.38*clasp+.06*guard
+ const blend=(o:T.Group,x:number,y:number,z:number)=>{
+  o.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(x,y,z)),1-strideWeight)
+ }
+ blend(m.body,.076*clasp,yaw,m.body.rotation.z)
+ blend(m.head,.08+.17*clasp,-yaw*.8,m.head.rotation.z)
+ blend(m.arms[0],-.11-.67*clasp,.05,-.29+.73*clasp)
+ blend(m.elbows[0],-.38-.2*clasp,.35*clasp,.2+1.06*clasp)
  m.arms[1].rotation.set(-.19+.86*back-.69*clasp+.04*guard,-.42*clasp,.32+.19*back-.46*clasp-.1*guard)
  m.elbows[1].rotation.set(-.48-.35*back-.26*clasp+.18*guard,0,-1.18*clasp)
  m.hands[1].rotation.set(-.08-.13*guard,.31*guard,.23*clasp+.16*guard)
@@ -72,10 +110,14 @@ function transfer(m:Rig,p:number){
 
 export function createActionMotion(){
  const hip={x:0,z:0,drop:0,yaw:0,roll:0}
- const base=createVanguardGroundMotion(hip)
+ const base=createVanguardGroundMotion(hip,true)
+ let time=0
  const pose:typeof base.pose=(m,phase,speed,form,aim,melee=-1,max,cd,twin,dt,equipment,fired)=>{
   const active=form>.95&&melee>=0
-  brace(hip,active?melee:0,aim??0,strideRatio(speed,max))
+  const stride=strideRatio(speed,max)
+  time=form>.91?time+(dt??1/60):0
+  const breath=Math.sin(time*1.91)
+  brace(hip,active?melee:0,aim??0,stride)
   // Sample the moving guard under the action. This also ages previous
   // ribbon samples once. Append the final wrist position only after posing.
   base.pose(m,phase,speed,form,active?null:aim,-1,max,cd,twin,dt,equipment,fired)
@@ -84,7 +126,8 @@ export function createActionMotion(){
   if(form<.9)return
   if(eq.next){
    const p=eq.next==='saber'?eq.progress:1-eq.progress
-   transfer(m,p)
+   transfer(m,p,stride)
+   if(p>.7)carry(m,phase,stride,breath,ease(p,.7,1))
    // Keep the prop in the palm until the elbow has swung back. Bind
    // the second grip during the clasp, before the forearms separate.
    const stow=ease(p,.25,.44),light=ease(p,.79,.99)
@@ -93,10 +136,11 @@ export function createActionMotion(){
    m.gun.position.x+=.42*around
    m.gun.position.z-=.54*around
    m.beam.scale.y=light;m.beam.position.y=-.33*(1-light)
-  }else if(eq.ready('saber')&&active){
-   saber(m,melee,aim??0)
+  }else if(eq.ready('saber')){
+   const guard=carry(m,phase,stride,breath)
+   if(active)saber(m,melee,aim??0,guard)
    syncWeapons(m)
-   updateBladeTrail(m,melee,0)
+   if(active)updateBladeTrail(m,melee,0)
   }else if(eq.ready('rifle')&&m.aimBlend>.065){
    // Delayed shoulder compression and a smaller settling beat. Leave the
    // final wrist orientation to the game's existing target solver.

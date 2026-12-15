@@ -1,3 +1,6 @@
+## v0.5.291 — VF-01 R4.3 saber idle and run
+- [Start with a clear range and drawn saber](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&action=saber&camera=close) or tap 持剑. The lowered guard opens outside the knee and trails behind at speed. Both equipment states now use the D4 running stride. The sweep retains its timing.
+
 ## v0.5.290 — VF-01 R4.3 sweep timing
 - [View the cut at full speed](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&action=slash&camera=close). The pilot draws the blade higher, transfers weight through a faster sweep and settles low before rising. The ribbon now has a thin bright edge. Input and hit timing stay unchanged.
 

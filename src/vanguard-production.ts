@@ -18,8 +18,8 @@ export function createVanguardAircraft(enemy=false,near=false){if(enemy)return c
 export function createVanguardMech(near=false){const mech=refine(createMech(),near,true);mech.root.userData.vanguardModel='astra-07';mech.root.userData.vanguardLivery=vanguardLivery;return mech;}
 export const poseVanguardMech=poseStudy;
 // Per-battle controller: never share contact anchors or inertia between rigs/scenes.
-export function createVanguardGroundMotion(offset?:PelvisOffset){
- const motion=new GroundMotion(offset);motion.variant='d4';
+export function createVanguardGroundMotion(offset?:PelvisOffset,saberRun=false){
+ const motion=new GroundMotion(offset,saberRun);motion.variant='d4';
  return {pose:motion.pose,plant:motion.plant.bind(motion),advance:(phase:number,distance:number,stride:number)=>advanceRunPace(phase,distance,stride,'e3'),resetContact:()=>{motion.setBackstep(0);motion.resetContact()},setBackstep:(weight:number)=>motion.setBackstep(weight)};
 }
 export const vanguardVisual={create:()=>createVanguardMech(),pose:poseVanguardMech,createGroundMotion:createVanguardGroundMotion,createRetreat:()=>new RetreatController(),aircraft:()=>createVanguardAircraft(),matchForms:matchShoulders,packForm:packNose};

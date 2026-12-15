@@ -67,7 +67,7 @@ const target=():Target=>({x:0,y:0,z:0,yaw:0,pitch:0})
 // equipment clock. Solve before attachment matrices and the 06.1 length remap.
 export type PelvisOffset={x:number,z:number,drop:number,yaw:number,roll:number}
 export class GroundMotion{
- constructor(private readonly offset?:PelvisOffset){}
+ constructor(private readonly offset?:PelvisOffset,private readonly saberRun=false){}
  enabled=true
  variant:MotionVariant='m12'
  private readonly contact=new RunContact()
@@ -141,7 +141,7 @@ export class GroundMotion{
   const sway=Math.sin(phase+.27)*moving,twist=Math.cos(phase+.15)*moving
   const authored=this.variant==='m3'?run:0
   const free=1-m.aimBlend
-  const neutral=m.equipment.ready('rifle')?free:0
+  const neutral=(m.equipment.ready('rifle')||(this.saberRun&&m.equipment.ready('saber')))?free:0
   const pulse=Math.cos(2*phase+.75)
   const pelvis=m.pelvis
   const shift=(.079-.031*run)*sway*(1-.60*authored)+.124*bank-.06*this.lead*stop
@@ -232,7 +232,9 @@ export class GroundMotion{
   // D4 is the approved animation, not a suggestion to the IK solver.
   // At steady running use its original phase and complete pose. Fade back
   // into the M2 contact solver for acceleration, braking, turning and combat.
-  if(this.variant==='d4'&&m.equipment.ready('rifle')){
+  // R4.3 keeps the same run and foot locks through a draw and a cut.
+  // Its action layer supplies the hand pose after the full-body keys.
+  if(this.variant==='d4'&&(m.equipment.ready('rifle')||this.saberRun)){
    const blend=run*weight*(1-smooth(Math.max(start,stop),.12,.68))*(1-smooth(corner,.12,.68))*(1-smooth(m.aimBlend,.05,.70))
    if(blend>0){
     const k=sampleRun(d4Keys,u)
