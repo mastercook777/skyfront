@@ -58,7 +58,7 @@ function soleHeight(pitch:number){
  const c=Math.cos(pitch),s=Math.sin(pitch)
  return Math.max(.22*c-.443*1.083*s,.22*c+.802*1.083*s,.217*c+.872*1.083*s)
 }
-export type BastionFrame={backstep?:number;fire:number;spin:number;recoil:number;target?:T.Vector3|null;speed:number;now:number;engine?:boolean}
+export type BastionFrame={salvo?:number;backstep?:number;fire:number;spin:number;recoil:number;target?:T.Vector3|null;speed:number;now:number;engine?:boolean}
 // Like Vanguard's shared bridge tracks, each module has a flight socket and a
 // posed mech socket. One rendered assembly travels between them, in root space.
 export function createBastion(near=true){
@@ -70,7 +70,7 @@ export function createBastion(near=true){
  torso(pelvis,body,head)
  const inverse=new T.Matrix4(),local=new T.Matrix4()
  let gaitPhase=0,gaitStride=0,action:BastionFrame|undefined
- const plumes:T.Mesh[]=[],guns:T.Group[]=[],rotors:T.Group[]=[]
+ const plumes:T.Mesh[]=[],guns:T.Group[]=[],rotors:T.Group[]=[],salvoPods:T.Group[]=[],salvoPorts:T.Object3D[][]=[]
  const walkTargets:Array<{x:number;y:number;z:number;yaw:number;pitch:number;idleX:number;idleZ:number;side:number}>=[]
  const joints:Array<(f:number)=>void>=[]
  const tracks:Array<(f:number)=>void>=[]
@@ -112,7 +112,8 @@ export function createBastion(near=true){
   const plume=new T.Mesh();glowTrail(plume,near);plume.rotation.x=-half;plume.castShadow=false;plume.receiveShadow=false;plume.visible=false;engine.add(plume);plumes.push(plume)
   const pod=shared('quad'+s,[s*1.742,-.211,.296],body,[s*.827,1.946,-.023],[-.03,0,0],
    [.94,.98,.909],.244,.921,[s*.146,.792,-.443])
-  rack(pod,s)
+  rack(pod,s);salvoPods.push(pod)
+  const ports:T.Object3D[]=[];for(const y of [-.094,.094])for(const x of [-.098,.098])ports.push(pivot(pod,'salvo-port',x,y,.191));salvoPorts.push(ports)
   // The folded arm is the underwing support. Keep the handle seated in
   // the palm, even when reversing the conversion between key poses.
   const carriage=shared('trunnion'+s,[s*1.439,-.173,.419],body,[s*1.197,1.25,.023],
@@ -247,6 +248,7 @@ export function createBastion(near=true){
   flight.updateMatrixWorld(true)
   pelvis.updateMatrixWorld(true)
   for(const track of tracks)track(f)
+  for(const pod of salvoPods)pod.rotateX(-.24*clamp(frame?.salvo??0,0,1)*smoothstep(f,.985,1))
   const n=smoothstep(f,noseFold.start,noseFold.end)
   nose.rotation.set(-3*half*n,0,Math.PI*smoothstep(n,.32,1))
   // Same geometry, palette and speed-driven pulse as Vanguard. Anchor the
@@ -277,5 +279,5 @@ export function createBastion(near=true){
   }
  }
  update(1)
- return {root,pelvis,body,head,legs,knees,feet,arms,elbows,hands,nose,muzzles,plumes,rotors,advance:advanceBastionWalk,update}
+ return {root,pelvis,body,head,legs,knees,feet,arms,elbows,hands,nose,muzzles,plumes,rotors,salvoPorts,advance:advanceBastionWalk,update}
 }

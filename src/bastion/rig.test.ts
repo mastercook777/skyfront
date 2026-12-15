@@ -5,6 +5,14 @@ import {RetreatController} from '../astra/backstep'
 import {GatlingCycle,GATLING_INTERVAL,GATLING_PAIR_DAMAGE_SCALE} from './gatling'
 
 describe('VF-02 lab rig',()=>{
+ it('exposes four physical launch ports per shoulder and raises the pods only in mech salvo',()=>{
+  const b=createBastion(false),frame={fire:1,spin:1,recoil:0,speed:0,now:1000}
+  b.update(1,0,0,0,frame);const before=b.salvoPorts.map(p=>p[0].getWorldDirection(new T.Vector3()).y)
+  b.update(1,0,0,0,{...frame,salvo:1})
+  expect(b.salvoPorts.map(p=>p.length)).toEqual([4,4])
+  for(let i=0;i<2;i++){expect(b.salvoPorts[i][0].getWorldDirection(new T.Vector3()).y).toBeGreaterThan(before[i]+.15);expect(b.salvoPorts[i][0].getWorldPosition(new T.Vector3()).distanceTo(b.salvoPorts[i][3].getWorldPosition(new T.Vector3()))).toBeGreaterThan(.1)}
+  b.update(0);const a=b.salvoPorts[0][0].getWorldPosition(new T.Vector3());b.update(0,0,0,0,{...frame,salvo:1});expect(a.distanceTo(b.salvoPorts[0][0].getWorldPosition(new T.Vector3()))).toBeLessThan(1e-6)
+ });
  it('shares Vanguard retreat selection but keeps the heavy reverse walk planted',()=>{
   const retreat=new RetreatController(),pilot={x:0,z:0,vx:0,vz:-8,heading:0},target={x:0,z:8}
   expect(retreat.select(pilot,{x:0,z:-1},target,true)).toBeCloseTo(0)

@@ -1,0 +1,38 @@
+import type {SpecialWeapon} from '../special-weapon'
+import type {Vec} from '../sim'
+
+// Lab tuning, intentionally independent of Vanguard's target lock and upgrades.
+export const FULL_SALVO_SECONDS=2.4,FULL_SALVO_RANGE=18,FULL_SALVO_HALF_ANGLE=Math.PI*35/180
+export const FULL_SALVO_PAIR_INTERVAL=.05,FULL_SALVO_WAVE_INTERVAL=.6,FULL_SALVO_WAVES=4
+export const FULL_SALVO_MISSILE_DAMAGE=12,FULL_SALVO_SPLASH=2.7
+export function salvoPoint(p:Vec,heading:number,offset:number,range=FULL_SALVO_RANGE):Vec{
+ return {x:p.x+Math.sin(heading+offset)*range,z:p.z+Math.cos(heading+offset)*range}
+}
+export function salvoAngle(p:Vec,heading:number,q:Vec){
+ return Math.atan2(Math.sin(Math.atan2(q.x-p.x,q.z-p.z)-heading),Math.cos(Math.atan2(q.x-p.x,q.z-p.z)-heading))
+}
+export function inSalvoSector(p:Vec,heading:number,q:Vec){
+ return Math.hypot(q.x-p.x,q.z-p.z)<=FULL_SALVO_RANGE&&Math.abs(salvoAngle(p,heading,q))<=FULL_SALVO_HALF_ANGLE+1e-9
+}
+export function sweepAngle(t:number){
+ return FULL_SALVO_HALF_ANGLE*.91*Math.sin(t/FULL_SALVO_SECONDS*Math.PI*4)
+}
+export class FullSalvoWeapon implements SpecialWeapon{
+ preparing=false;active=false;charge=0;elapsed=0
+ private nextPair=0;private nextWave=0
+ constructor(private ready:()=>boolean,private cue:(kind:'prepare'|'release')=>void){}
+ press(){if(this.active||!this.ready())return false;this.preparing=true;this.charge=0;this.cue('prepare');return true}
+ hold(dt:number){if(!this.preparing)return;this.charge=Math.min(1,this.charge+Math.max(0,dt)/.28)}
+ release(){if(!this.preparing)return;this.preparing=false;if(!this.ready()){this.cancel();return}this.active=true;this.elapsed=0;this.nextPair=0;this.nextWave=0;this.charge=1;this.cue('release')}
+ cancel(){this.preparing=false;this.charge=0}
+ reset(){this.cancel();this.active=false;this.elapsed=0;this.nextPair=0;this.nextWave=0}
+ advance(dt:number){
+  const pairs:number[]=[],waves:number[]=[]
+  if(!this.active)return {pairs,waves}
+  this.elapsed=Math.min(FULL_SALVO_SECONDS,this.elapsed+Math.max(0,dt))
+  while(this.nextPair*FULL_SALVO_PAIR_INTERVAL<FULL_SALVO_SECONDS-1e-8&&this.nextPair*FULL_SALVO_PAIR_INTERVAL<=this.elapsed+1e-8)pairs.push(sweepAngle(this.nextPair++*FULL_SALVO_PAIR_INTERVAL))
+  while(this.nextWave<FULL_SALVO_WAVES&&this.nextWave*FULL_SALVO_WAVE_INTERVAL<=this.elapsed+1e-8)waves.push(this.nextWave++)
+  if(this.elapsed>=FULL_SALVO_SECONDS){this.active=false;this.charge=0}
+  return {pairs,waves}
+ }
+}
