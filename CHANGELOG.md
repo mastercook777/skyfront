@@ -1,3 +1,6 @@
+## v0.5.292 — OP V2 U3
+- [Watch the new opening](https://mastercook777.github.io/skyfront/op-v2u.html) or [jump to Title](https://mastercook777.github.io/skyfront/op-v2u.html?preview=title). The pilot and operator now share a 12-second wind loop with independent movement, highlights and blinks. Previous cuts remain available.
+
 ## v0.5.291 — VF-01 R4.3 saber idle and run
 - [Start with a clear range and drawn saber](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&action=saber&camera=close) or tap 持剑. The lowered guard opens outside the knee and trails behind at speed. Both equipment states now use the D4 running stride. The sweep retains its timing.
 

@@ -12,7 +12,7 @@ const take=breeze||process.env.REVISION==='T';
 const studio=take||process.env.REVISION==='S';
 const revision=!!process.env.REVISION;
 const route=breeze?'op-v2u.html':take?'op-v2t.html':studio?'op-v2s.html':revision?'op-v2r.html':'op-v2.html';
-const castId=breeze?'v2-breeze':take?'v2-cels':studio?'v2-stage':revision?'v2-director':'v2-motion';
+const castId=breeze?'v2-breeze-u3':take?'v2-cels':studio?'v2-stage':revision?'v2-director':'v2-motion';
 const out='output/playwright/';
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||undefined,args:['--enable-unsafe-swiftshader']});
@@ -20,9 +20,18 @@ const errors=[];
 const sequence='fortress gate tunnel pilot throttle launch formation descent approach airlift ground ascent missiles callback title'.split(' ');
 async function checkInk(page){
  // Sample decoded canvases in the actual player, including a return seek.
- const result=await page.evaluate(breeze=>{
+ const result=await page.evaluate(async breeze=>{
   const slider=document.querySelector('#seek');
-  function seek(t){slider.value=t;slider.dispatchEvent(new Event('input'))}
+  async function seek(t){
+   slider.value=t;slider.dispatchEvent(new Event('input'));
+   if(!breeze)return;
+   const expected=String(Math.floor((Number(slider.value)-36.43721)*30+1e-7)%360);
+   const until=performance.now()+4000;
+   while(actors.some(a=>a.dataset.hairCel!==expected)){
+    if(performance.now()>until)throw Error('Missing exposure '+expected+' / '+actors.map(a=>a.dataset.hairCel));
+    await new Promise(resolve=>requestAnimationFrame(resolve))
+   }
+  }
   const actors=['pilot','operator'].map(name=>document.querySelector('#title-'+name));
   function samples(){
    return actors.map(a=>{
@@ -31,11 +40,11 @@ async function checkInk(page){
     return new Uint32Array(c.getImageData(0,0,a.width,a.height).data.buffer);
    });
   }
-  seek(38.37);
+  await seek(38.37);
   // Warm repeated readback before comparing. Chrome can switch from GPU to
   // CPU and round half-transparent RGB differently after the first read.
   samples();samples();
-  if(breeze){seek(38.6);samples();seek(38.37)}
+  if(breeze){await seek(38.6);samples();await seek(38.37)}
   const placement=()=>actors.map(a=>[a.style.translate,a.style.rotate,a.style.scale].join('|'));
   const rest=placement();
   const before=samples(),changed=[0,0],outside=[0,0];
@@ -43,24 +52,31 @@ async function checkInk(page){
    [[154,55,250,103],[133,103,222,145],[131,145,225,183],[435,116,504,165]],
    [[546,99,645,249],[511,319,630,413],[125,175,275,356],[369,158,532,228]]
   ];
-  // U uses native plate coordinates. Keep the entire ear cup, mic, cheek
-  // and shoulder panel outside every moving mask.
-  if(breeze)areas[0].push([313,118,401,218]);
-  if(breeze)areas[1]=[[374,109,472,188],[700,140,790,322],[468,207,672,282],[526,146,653,207]];
+  if(breeze){
+   if(actors[0].dataset.rig!=='ash-2'||actors[1].dataset.rig!=='rose-4')throw Error('Old portrait rig');
+   // Registered coordinates, excluding the pilot's added headroom. Only
+   // allow the animated locks, blink, eye shadows and shoulder sweep.
+   areas[0]=[[145,-50,660,198],[145,195,338,334],[501,195,642,330],[366,193,527,276]];
+   areas[1]=[[0,68,353,960],[350,70,389,200],[350,300,432,472],[595,340,660,441],[371,32,653,210],[433,199,671,284],[437,280,526,330],[630,81,819,447]];
+  }
   for(const time of [38.7,38.94,39.17,39.31,39.81]){
-   seek(time);
+   await seek(time);
    samples().forEach((data,k)=>{
     const w=actors[k].width;
     for(let n=0;n<data.length;n++){
      if(data[n]===before[k][n])continue;
-     const s=breeze&&k===1?1:760/960;
-     const x=n%w*s,y=(Math.floor(n/w)-10)*s;
-     if(!areas[k].some(([l,t,r,b])=>x>=l-1&&y>=t-1&&x<=r+1&&y<=b+1))outside[k]++;
+     const s=breeze?1:760/960;
+     const x=n%w*s,y=(Math.floor(n/w)-(breeze&&k===0?55:10))*s;
+     if(breeze){
+      const protectedAreas=k===0?[[345,403,233,118],[376,298,23,17],[488,290,14,15]]:[[359,212,58,61],[467,338,62,28],[453,430,62,39],[505,285,74,42]];
+      if(protectedAreas.some(([l,t,w,h])=>x>=l&&x<l+w&&y>=t&&y<t+h))throw Error('Protected ink changed '+[k,x,y])
+     }
+     if(!areas[k].some(([l,t,r,b])=>x>=l-1&&y>=t-1&&x<=r+1&&y<=b+1)){outside[k]++}
      changed[k]++;
     }
    });
   }
-  const moved=placement();seek(38.37);
+  const moved=placement();await seek(38.37);
   if(breeze&&(!moved.every((s,i)=>s!==rest[i])||!placement().every((s,i)=>s===rest[i])))throw Error('Idle pose failed');
   return {outside,changed,repeat:samples().every((a,i)=>a.every((v,j)=>v===before[i][j]))};
  },breeze);

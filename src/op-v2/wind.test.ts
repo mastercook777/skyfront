@@ -1,3 +1,6 @@
+import {TITLE_ANCHOR} from '../sortie-timeline';
+import {exposure} from './portrait-cast';
+
 import {it,expect} from 'vitest';
 import {back,bend,cycle,wind,idle} from './wind';
 
@@ -51,4 +54,14 @@ it('keeps breathing subtle, independent and stable with absolute time',()=>{
  }
  expect(all[0][0]).not.toEqual(all[1][0]);
  expect(idle(3,true)).toEqual(all[1][180]);
+});
+
+it('selects the same frame across loops, backward seeks and reduced motion',()=>{
+ const start=TITLE_ANCHOR;
+ expect(exposure(start-1,false)).toBe(0);
+ for(let i=359;i>=0;i--){
+  expect(exposure(start+i/30,false)).toBe(i);
+  expect(exposure(start+12+i/30,false)).toBe(i);
+  expect(exposure(start+i/30,true)).toBe(0);
+ }
 });
