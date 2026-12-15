@@ -26,22 +26,31 @@ const missileFin=new T.BoxGeometry(.035,.27,.26),missileNose=new T.ConeGeometry(
 // Procedural soft alpha textures, no external artwork or DOM required.
 function softTexture(scorch=false){const n=64,rgba=new Uint8Array(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const dx=(x+.5-n/2)/(n/2),dy=(y+.5-n/2)/(n/2),r=Math.hypot(dx,dy),noise=.83+.12*Math.sin(x*.53+y*.71)+.05*Math.cos(x*1.33-y*.49);const a=Math.max(0,1-r);const i=(y*n+x)*4;rgba[i]=rgba[i+1]=rgba[i+2]=255;rgba[i+3]=Math.round(255*Math.min(1,(scorch?Math.pow(a,.85):Math.pow(a,1.8))*noise));}const t=new T.DataTexture(rgba,n,n,T.RGBAFormat);t.needsUpdate=true;t.magFilter=T.LinearFilter;t.minFilter=T.LinearFilter;return t;}
 const smokeTexture=softTexture(),scorchTexture=softTexture(true);
-// Baked, irregular shaded crater decal, not a collision/terrain deformation.
-function craterTexture(){
- const n=64,rgba=new Uint8Array(n*n*4);
+// Small gouges for the Gatlings; broken, softly blended shallow craters
+// for micro-rockets. Match terrain pigment rather than stamping a solid ring.
+function impactTexture(rocket:boolean,road:boolean,variant:number){
+ const n=64,rgba=new Uint8Array(n*n*4),seed=variant*2.39996;
+ const sat=(x:number)=>Math.max(0,Math.min(1,x)),gauss=(x:number,w:number)=>Math.exp(-((x/w)**2));
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-  const dx=(x+.5-n/2)/(n/2),dy=(y+.5-n/2)/(n/2),a=Math.atan2(dy,dx);
-  const r=Math.hypot(dx,dy)/(1+.075*Math.sin(a*7)+.045*Math.cos(a*11));
-  const noise=.92+.08*Math.sin(x*.81+y*1.3),rim=Math.exp(-Math.pow((r-.62)/.105,2));
-  const shade=Math.max(0,(.8-.22*dy)*rim),core=Math.max(0,1-r/.65);
-  const i=(y*n+x)*4,opacity=Math.max(0,Math.min(1,(1-r)*3.4))*noise;
-  rgba[i]=Math.round(42+shade*95-core*18);rgba[i+1]=Math.round(38+shade*75-core*16);rgba[i+2]=Math.round(30+shade*49-core*12);rgba[i+3]=Math.round(opacity*255);
+  const dx=(x+.5-n/2)/(n/2),dy=(y+.5-n/2)/(n/2),angle=Math.atan2(dy,dx);
+  const warp=1+.13*Math.sin(angle*3+seed)+.09*Math.cos(angle*5-seed)+.055*Math.sin(angle*9+seed);
+  const r=Math.hypot(dx*(rocket?1:1.18),dy*(rocket?1:.84))/warp;
+  const grain=.82+.10*Math.sin(x*1.13+y*1.71+seed)+.08*Math.cos(x*2.11-y*.93);
+  const core=gauss(r,rocket?.38:.30),dust=gauss(r,rocket?.72:.65);
+  const broken=sat(.44+.32*Math.sin(angle*3+seed)+.26*Math.cos(angle*7-seed));
+  const rim=rocket?gauss(r-.48,.13)*broken:gauss(r-.33,.11)*broken*.34;
+  const light=sat(.5+.5*Math.cos(angle+.75)),edge=sat((1-r)*4.5);
+  const alpha=sat((core*(rocket?.76:.63)+dust*.14+rim*.34)*edge*grain);
+  const shade=rocket?rim*(.45+light*.55):rim*.55;
+  const i=(y*n+x)*4,base=road?[43,44,42]:[57,49,35],highlight=road?[49,48,43]:[66,55,33];
+  for(let c=0;c<3;c++)rgba[i+c]=Math.round(base[c]+highlight[c]*shade);
+  rgba[i+3]=Math.round(alpha*255);
  }
  const t=new T.DataTexture(rgba,n,n,T.RGBAFormat);t.needsUpdate=true;t.magFilter=T.LinearFilter;t.minFilter=T.LinearFilter;return t;
 }
-const craterDecal=craterTexture();
+const impactDecals=Array.from({length:12},(_,i)=>impactTexture(i>=6,i%6>=3,i%3));
 type Cloud={sprite:T.Sprite;age:number;life:number;size:number;end:number;velocity:T.Vector3;opacity:number;flatten:number};
-type Scar={mesh:T.Mesh;age:number;crater?:boolean};
+type Scar={mesh:T.Mesh;age:number;crater?:boolean;rocket?:boolean};
 const wreckHull=new T.BoxGeometry(1.5,.49,2.1),wreckTrack=new T.BoxGeometry(.34,.48,2.28),wreckTurret=new T.BoxGeometry(.83,.37,.91),wreckGun=new T.BoxGeometry(.18,.17,1.16),wreckMat=new T.MeshStandardMaterial({color:0x514e47,roughness:1}),wreckDark=new T.MeshStandardMaterial({color:0x393b36,roughness:1});
 const color={blue:0x9eefff,orange:0xffa858,hot:0xffe3a0,fire:0xff963e,smoke:0x65777b,dust:0xb6b9a1,green:0x8decc3,white:0xffffff,red:0xff795b};
 export class BattleFX{
@@ -55,10 +64,10 @@ export class BattleFX{
  get counts(){return {particles:this.particles.length,projectiles:this.projectiles.length,clouds:this.clouds.length,scars:this.scars.length};}
  private cloud(pos:T.Vector3,c:number,size:number,end:number,life:number,velocity:T.Vector3,opacity=.8,flatten=.87){if(this.clouds.length>=72)return;const sprite=this.cloudPool.pop()??new T.Sprite(new T.SpriteMaterial({map:smokeTexture,transparent:true,depthWrite:false}));sprite.name='battle-cloud';sprite.material.color.setHex(c);sprite.material.opacity=0;sprite.material.rotation=Math.random()*Math.PI*2;sprite.position.copy(pos);sprite.scale.set(size,size,1);this.scene.add(sprite);this.clouds.push({sprite,age:0,life,size,end,velocity,opacity,flatten});}
  private releaseCloud(s:T.Sprite){this.scene.remove(s);this.cloudPool.push(s);}
- private mark(pos:T.Vector3,size:number,crater=false){
+ private mark(pos:T.Vector3,size:number,crater=false,rocket=false){
   if(pos.y>3.4||isWater(pos.x,pos.z))return;
   // Repeated nearby hits refresh a decal rather than stacking or flickering.
-  const near=crater?this.scars.find(s=>s.crater===crater&&Math.hypot(s.mesh.position.x-pos.x,s.mesh.position.z-pos.z)<.8):undefined;
+  const near=crater?this.scars.find(s=>s.crater===crater&&!!s.rocket===rocket&&Math.hypot(s.mesh.position.x-pos.x,s.mesh.position.z-pos.z)<(rocket?.85:.46)):undefined;
   if(near){near.age=0;return;}
   if(this.scars.length>=48){
    let index=this.scars.findIndex(s=>!s.crater);
@@ -66,8 +75,8 @@ export class BattleFX{
    const first=this.scars.splice(index,1)[0];this.scene.remove(first.mesh);this.scarPool.push(first.mesh);
   }
   const m=this.scarPool.pop()??new T.Mesh(scarGeo,new T.MeshBasicMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
-  const mat=m.material as T.MeshBasicMaterial;mat.map=crater?craterDecal:scorchTexture;mat.color.setHex(crater?0xffffff:0x33312d);mat.needsUpdate=true;
-  m.name=crater?'bastion-impact-crater':'battle-scorch';m.position.set(pos.x,Math.max(.115,surfaceY(pos.x,pos.z)+.016)+(crater?.013:0),pos.z);m.rotation.set(-Math.PI/2,0,Math.random()*Math.PI*2);m.scale.set(size,size*.82,1);mat.opacity=crater?.91:.73;this.scene.add(m);this.scars.push({mesh:m,age:0,crater});
+  const mat=m.material as T.MeshBasicMaterial;const hash=Math.abs(Math.sin(pos.x*12.9898+pos.z*78.233)*43758.5453)%1,variant=Math.floor(hash*3);mat.map=crater?impactDecals[(rocket?6:0)+(groundSurface(pos.x,pos.z)==='road'?3:0)+variant]:scorchTexture;mat.color.setHex(crater?0xffffff:0x33312d);mat.needsUpdate=true;
+  m.name=crater?'bastion-impact-crater':'battle-scorch';m.position.set(pos.x,Math.max(.115,surfaceY(pos.x,pos.z)+.016)+(crater?.013:0),pos.z);m.rotation.set(-Math.PI/2,0,Math.random()*Math.PI*2);const scale=crater?size*(.86+.28*hash):size;m.scale.set(scale,scale*(crater?rocket?.86:.65:.82),1);mat.opacity=crater?.91:.73;this.scene.add(m);this.scars.push({mesh:m,age:0,crater,rocket});
  }
  private sparks(pos:T.Vector3,count:number,force:number,normal?:T.Vector3){for(let i=0;i<count&&this.particles.length<180;i++){const a=i*2.39996+Math.random()*.35,v=new T.Vector3(Math.sin(a)*force*(.55+Math.random()*.45),1+Math.random()*force*.8,Math.cos(a)*force*(.55+Math.random()*.45));if(normal)v.addScaledVector(normal,force*.64);this.particle(pos,i%3?color.hot:color.fire,.7,.14,.17+Math.random()*.3,v);const p=this.particles[this.particles.length-1];p.mesh.geometry=sparkGeo;p.mesh.quaternion.setFromUnitVectors(up,v.clone().normalize());}}
  onStructureImpact?: (point:T.Vector3,damage:number,radius:number)=>void;
@@ -164,7 +173,7 @@ export class BattleFX{
   const p=end.clone().setY(Math.max(.22,surfaceY(end.x,end.z)+.12));
   if(this.particles.length<170){this.particle(p.clone().add(new T.Vector3(0,.16,0)),0xffefb7,.4,1.15,.10);this.particle(p,0xffac51,.42,1.45,.18);this.sparks(p,4,4.8,normal);}
   if(this.clouds.length<60)this.cloud(p,0xb4a38b,.58,2.4,.65,new T.Vector3(normal.x*.8,.85,normal.z*.8),.78);
-  if(!isWater(p.x,p.z)){this.onGroundDisturbance?.(p.x,p.z,1.8,.48);this.mark(p,1.55,true);}
+  if(!isWater(p.x,p.z)){this.onGroundDisturbance?.(p.x,p.z,1.8,.48);this.mark(p,1.03,true);}
  }
  private removeProjectile(p:Projectile){this.scene.remove(p.mesh,p.trace);(p.mesh.material as T.Material).dispose();(p.trace.material as T.Material).dispose();if(p.halo){this.scene.remove(p.halo);(p.halo.material as T.Material).dispose();}}
  salvo(origin:T.Vector3,heading:number,targets:LockTarget[],enemy=false,launchOrigin=()=>origin.clone(),cosmetic=false,profile?:SalvoProfile,launchOffset?:(side:number,heading:number)=>T.Vector3,airOnly=false){
@@ -218,7 +227,7 @@ export class BattleFX{
     this.cloud(q,0xd0d1c5,.44,1.28,1.05,new T.Vector3(.07,.16,.025),.48,.94);
    }
    m.smokeCarry=(m.smokeCarry+distance)%step;m.last.copy(next);
-   if(t<1)return true;this.burst(end,!m.micro);if(m.micro&&!m.airOnly&&!isWater(end.x,end.z))this.mark(end.clone().setY(Math.max(.15,surfaceY(end.x,end.z)+.05)),2.65,true);if(m.micro&&!m.airOnly&&this.particles.length<174){this.particle(end.clone().setY(.23),color.hot,.38,2.45,.23,new T.Vector3(),true);this.particle(end,color.fire,.35,1.25,.23);if(!isWater(end.x,end.z))this.onGroundDisturbance?.(end.x,end.z,2.7,.45);}if(!m.cosmetic){if(!m.airOnly)this.onStructureImpact?.(end,m.micro?21:65,m.micro?2.7:4.8);if(m.target.alive())m.target.hit(m.damage);}this.removeMissile(m);return false;});
+   if(t<1)return true;this.burst(end,!m.micro);if(m.micro&&!m.airOnly&&!isWater(end.x,end.z))this.mark(end.clone().setY(Math.max(.15,surfaceY(end.x,end.z)+.05)),2.45,true,true);if(m.micro&&!m.airOnly&&this.particles.length<174){this.particle(end.clone().setY(.23),color.hot,.38,2.45,.23,new T.Vector3(),true);this.particle(end,color.fire,.35,1.25,.23);if(!isWater(end.x,end.z))this.onGroundDisturbance?.(end.x,end.z,2.7,.45);}if(!m.cosmetic){if(!m.airOnly)this.onStructureImpact?.(end,m.micro?21:65,m.micro?2.7:4.8);if(m.target.alive())m.target.hit(m.damage);}this.removeMissile(m);return false;});
   this.trails=this.trails.filter(t=>{if(t.update(this.trailTime))return true;this.scene.remove(t.mesh);this.trailPool.push(t);return false;});
   this.clouds=this.clouds.filter(c=>{c.age+=dt;const t=c.age/c.life;if(t>=1){this.releaseCloud(c.sprite);return false;}c.sprite.position.addScaledVector(c.velocity,dt);const size=T.MathUtils.lerp(c.size,c.end,Math.sqrt(t));c.sprite.scale.set(size,size*c.flatten,1);c.sprite.material.opacity=c.opacity*Math.min(1,t*12)*(1-t);return true;});
   this.scars=this.scars.filter(s=>{s.age+=dt;if(s.age>=50){this.scene.remove(s.mesh);this.scarPool.push(s.mesh);return false;}(s.mesh.material as T.MeshBasicMaterial).opacity=(s.crater?.91:.73)*Math.min(1,(50-s.age)/10);return true;});

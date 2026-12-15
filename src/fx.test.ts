@@ -89,7 +89,10 @@ it('empty-area salvo leaves persistent ground craters even after the scorch pool
  const crater=scene.getObjectByName('bastion-impact-crater');expect(crater).toBeDefined();expect(crater!.position.x).toBeCloseTo(end.x);expect(hit).not.toHaveBeenCalled();
  fx.shot(new T.Vector3(-20,4,0),new T.Vector3(-21,.3,11),false,'bullet','salvoGatling','bastionSalvo',true);
  fx.update(.5);
- expect(scene.children.filter(o=>o.name==='bastion-impact-crater')).toHaveLength(2);
+ const marks=scene.children.filter(o=>o.name==='bastion-impact-crater') as T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>[];
+ expect(marks).toHaveLength(2);
+ expect(marks[0].material.map).not.toBe(marks[1].material.map);
+ expect(marks[0].scale.x).toBeGreaterThan(marks[1].scale.x*1.7);
  fx.microSalvo(new T.Vector3(-20,5,0),0,1,1,{position:()=>new T.Vector3(-22,7,11),alive:()=>true,hit},4,true);
  for(let i=0;i<60;i++)fx.update(.016);
  expect(scene.children.filter(o=>o.name==='bastion-impact-crater')).toHaveLength(2);expect(hit).toHaveBeenCalledWith(4);expect(fx.counts.scars).toBeLessThanOrEqual(48);
