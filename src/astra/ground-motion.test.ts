@@ -7,7 +7,7 @@ import {refine} from './refine'
 import {GroundMotion,stepArc} from './ground-motion'
 import {MotionTrial,advanceRunPace,runPaces,type RunPace} from './motion-trial'
 import {defaultRunKeys,sampleRun,poseRunKey} from './run-keys'
-import {BACKSTEP_SPEED,STRAFE_SPEED,BACKSTEP_SUPPORT,backstepAdvance,backstepCycle,backstepFoot,RetreatController} from './backstep'
+import {BACKSTEP_SPEED,STRAFE_SPEED,BACKSTEP_SUPPORT,tacticalSpeed,backstepAdvance,backstepCycle,backstepFoot,RetreatController} from './backstep'
 import {defaults,step,type Pilot} from '../sim'
 
 const make=()=>refine(createMech(),false)
@@ -395,7 +395,10 @@ it('reverse walking retains the rifle mount, single-axis knees and grounded alte
 
 it('tactical movement uses slower reverse cadence and stable target-relative side/rear sectors',()=>{
  expect(BACKSTEP_SPEED).toBe(8)
+ expect(STRAFE_SPEED).toBe(8)
  expect(backstepCycle(1)/BACKSTEP_SPEED).toBeCloseTo(.70,8)
+ expect(backstepCycle(1,1)/STRAFE_SPEED).toBeCloseTo(.45,8)
+ for(const lateral of [-1,-.7,0,.7,1])expect(tacticalSpeed(lateral)).toBe(8)
  const c=new RetreatController(),p:Pilot={x:0,z:0,vx:0,vz:0,heading:0},target={x:0,z:7}
  for(const angle of [90,105,125,150,180,210,235,255,270]){
   const a=angle*Math.PI/180,input={x:Math.sin(a),z:Math.cos(a)}
@@ -425,7 +428,7 @@ it('side and diagonal support tracks match distance and keep distinct foot lanes
 })
 it.each([-1,-.7,.7,1])('tactical step %s preserves actual sole clearance and positive hinge',lateral=>{
  const m=make(),motion=new GroundMotion(),box=new T.Box3()
- const forward=-Math.sqrt(1-lateral*lateral),speed=8-Math.abs(lateral)
+ const forward=-Math.sqrt(1-lateral*lateral),speed=tacticalSpeed(lateral)
  motion.variant='d4';motion.setBackstep(1,lateral,forward)
  for(let i=0;i<100;i++){
   const phase=i/100*Math.PI*2

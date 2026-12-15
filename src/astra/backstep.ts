@@ -5,10 +5,11 @@ const tau=Math.PI*2
 const clamp=(v:number,a=0,b=1)=>Math.max(a,Math.min(b,v))
 const smooth=(v:number)=>{const t=clamp(v);return t*t*(3-2*t)}
 export const BACKSTEP_SPEED=8
-export const STRAFE_SPEED=7
+export const STRAFE_SPEED=8
 export const BACKSTEP_SUPPORT=.60
 export function backstepCycle(stride:number,lateral=0){
- return (5.6-2.4*clamp(Math.abs(lateral)))*Math.max(.18,clamp(stride))
+ // 3.6 units at speed 8 keeps almost the same lateral cadence as 3.2 at 7.
+ return (5.6-2.0*clamp(Math.abs(lateral)))*Math.max(.18,clamp(stride))
 }
 export function tacticalSpeed(lateral:number){return BACKSTEP_SPEED-(BACKSTEP_SPEED-STRAFE_SPEED)*clamp(Math.abs(lateral))}
 export function backstepAdvance(phase:number,distance:number,stride:number,lateral=0){

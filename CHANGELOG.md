@@ -1,3 +1,6 @@
+## v0.5.233 — equal tactical movement speed
+- Producer accepts the general tactical movement feel and requests lateral speed 8, equal to reverse. Opt-in Lab side and diagonal caps now 8. Side cycle 3.6 units (.45s) rather than 3.2 at speed 7 (.46s), preserving nearly the same cadence. Keep rear cycle, directional trigger, foot lanes and production E3 unchanged. Update speed/cadence and actual-rig regressions.
+
 ## v0.5.232 — tactical backstep and strafe review
 - Producer requests less fragmented reverse steps and improved side/rear trigger. Opt-in backstep Lab now caps reverse at 8 with 5.6-unit/.70s cycle, side movement at 7 with shorter/wider step. Target-relative side/rear sector with hysteresis and continuous directional gait based on actual velocity; forward intent releases tracking. Preserve D4/E3, aim and formal combat. Add direction, cadence, foot lane and sole regressions.
 
