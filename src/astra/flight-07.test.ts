@@ -194,3 +194,18 @@ it('minimal panel study uses fewer lower-density seams, preserves the A2 color g
  const skin=(o:T.Object3D)=>{const out:unknown[]=[];o.traverse(n=>{if(n instanceof T.Mesh&&!n.name.startsWith('panel-seams-'))out.push([n.name,Array.from(n.geometry.attributes.position.array),n.geometry.attributes.color?Array.from(n.geometry.attributes.color.array):null]);});return out;};
  expect(skin(model)).toEqual(skin(old));
 });
+
+it('key panel study keeps the approved A2 skin, with connected main wing divisions and no miniature detail',()=>{
+ const a=flightStudy(true,'edge-flow','minimal'),b=flightStudy(true,'edge-flow','key'),r=rig(b);
+ const skin=(o:T.Object3D)=>{const out:unknown[]=[];o.traverse(n=>{if(n instanceof T.Mesh&&!n.name.startsWith('panel-seams-'))out.push([n.name,Array.from(n.geometry.attributes.position.array),n.geometry.attributes.color?Array.from(n.geometry.attributes.color.array):null]);});return out;};
+ expect(skin(b)).toEqual(skin(a));
+ for(const w of r.wings){
+  const m=w.getObjectByName('panel-seams-key-wing') as T.Mesh;
+  expect(m.userData.seamIds).toContain('flaperon-hinge');
+  expect(m.userData.seamIds).toContain('main-panel');
+  expect(m.userData.seamIds).toContain('panel-to-flaperon');
+ }
+ expect(r.nose.getObjectByName('panel-seams-key-radome')).toBeDefined();
+ let triangles=0;b.traverse(n=>{if(n instanceof T.Mesh&&n.name.startsWith('panel-seams-')){expect(n.name.startsWith('panel-seams-key-')).toBe(true);expect(n.castShadow).toBe(false);triangles+=n.geometry.attributes.position.count/3;}});
+ expect(triangles).toBeGreaterThan(0);expect(triangles).toBeLessThan(4500);
+});

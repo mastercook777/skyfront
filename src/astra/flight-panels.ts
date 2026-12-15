@@ -29,7 +29,7 @@ function facesOf(group:T.Group):Face[]{
  }
  return faces;
 }
-function project(group:T.Group,seams:Seam[],name:string,axis:Axis='top',side=1,minimal=false){
+function project(group:T.Group,seams:Seam[],name:string,axis:Axis='top',side=1,minimal=false,key=false){
  const faces=facesOf(group),ray=new T.Ray(),out=new T.Vector3(),positions:number[]=[],colors:number[]=[],ids:string[]=[];
  const sample=([u,z]:P):Hit|undefined=>{
   if(axis==='top'){ray.origin.set(u,5*side,z);ray.direction.set(0,-side,0);}
@@ -48,7 +48,7 @@ function project(group:T.Group,seams:Seam[],name:string,axis:Axis='top',side=1,m
   positions.push(p.x,p.y,p.z);
   // Darker version of the actual underlying paint. No black line over blue,
   // white line over red, or fixed-color stripe masquerading as a panel seam.
-  const color=h.color.clone().multiplyScalar(minimal?.73:.48).lerp(new T.Color(0x35465a),minimal?.06:.14);
+  const color=h.color.clone().multiplyScalar(key?.57:minimal?.73:.48).lerp(new T.Color(0x35465a),key?.08:minimal?.06:.14);
   colors.push(color.r,color.g,color.b);
  };
  for(const seam of seams){
@@ -70,7 +70,7 @@ function project(group:T.Group,seams:Seam[],name:string,axis:Axis='top',side=1,m
     if(all.some(x=>!x)){complete=false;continue;}
     const hit=all as Hit[],height=hit.map(x=>coord(x.p));
     // Never bridge a step, hole, intake or separate armor plate.
-    if(Math.max(...height)-Math.min(...height)>(minimal?.032:.065)){complete=false;continue;}
+    if(Math.max(...height)-Math.min(...height)>(minimal&&!key?.032:.065)){complete=false;continue;}
     for(const k of [0,2,1,1,2,3])add(hit[k]);
    }
   }
@@ -170,7 +170,7 @@ export function minimalFoilJoint(group:T.Group,rows:readonly FoilRow[],side:numb
 }
 // True circumferential radome boundary: interpolate directly along the
 // existing loft rings on both sides of a manufactured nose station.
-export function minimalRadomeJoint(group:T.Group,rings:readonly (readonly [number,number,number][])[],station:number){
+export function minimalRadomeJoint(group:T.Group,rings:readonly (readonly [number,number,number][])[],station:number,key=false){
  const mid=rings[station],before=rings[station-1],after=rings[station+1];
  const p=(k:number,other:readonly (readonly [number,number,number])[])=>{
   const a=new T.Vector3(...mid[k]),b=new T.Vector3(...other[k]);
@@ -183,11 +183,11 @@ export function minimalRadomeJoint(group:T.Group,rings:readonly (readonly [numbe
  for(let k=0;k<mid.length;k++){
   const j=(k+1)%mid.length;
   const a=p(k,before),b=p(j,before),c=p(j,after),d=p(k,after);
-  const tint=new T.Color(k===0?0xa4b6c5:0xe1e9ee).multiplyScalar(.73);
+  const tint=new T.Color(k===0?0xa4b6c5:0xe1e9ee).multiplyScalar(key?.57:.73);
   for(const v of [a,b,c,a,c,d]){position.push(v.x,v.y,v.z);color.push(tint.r,tint.g,tint.b);}
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(position,3));g.setAttribute('color',new T.Float32BufferAttribute(color,3));g.computeVertexNormals();
- const mesh=new T.Mesh(g,material);mesh.name='panel-seams-minimal-radome';mesh.userData.seamIds=['radome-joint'];mesh.castShadow=false;mesh.receiveShadow=true;group.add(mesh);
+ const mesh=new T.Mesh(g,material);mesh.name=key?'panel-seams-key-radome':'panel-seams-minimal-radome';mesh.userData.seamIds=['radome-joint'];mesh.castShadow=false;mesh.receiveShadow=true;group.add(mesh);
 }
 export function applyMinimalFlightPanels(r:FlightRig){
  // Service covers remain on one uninterrupted armor surface. A failed
@@ -202,5 +202,43 @@ export function applyMinimalFlightPanels(r:FlightRig){
   // Existing intake lip, nozzle collar, wing pivots and magazine hatch are
   // genuine part boundaries: no extra drawn lines across them.
   retainMagazineIdentifier(r.missileRacks[i]);
+ }
+}
+
+// VF-25-inspired game-scale graphic layout. Long connected seams define
+// broad white panels; no miniature hatches, rivets or new hull geometry.
+export function keyFoilJoints(group:T.Group,rows:readonly FoilRow[],side:number,name:'wing'|'tailplane'|'rudder'){
+ const at=(x:number,v:number):P=>{
+  let j=0;while(j<rows.length-2&&x>rows[j+1][0])j++;
+  const [a,af,ar]=rows[j],[b,bf,br]=rows[j+1],t=(x-a)/(b-a);
+  return [x,T.MathUtils.lerp(T.MathUtils.lerp(af,bf,t),T.MathUtils.lerp(ar,br,t),v)];
+ };
+ const major=(id:string,path:readonly P[]):Seam=>({id,path,width:.019});
+ const [first,last]=name==='wing'?[.76,2.39]:name==='tailplane'?[.24,1.19]:[.19,1.06];
+ const h=hinge(rows,name==='wing'?'flaperon-hinge':name==='tailplane'?'elevator-hinge':'rudder-hinge',first,last);
+ const seams:Seam[]=[{...h,width:.016}];
+ if(name==='wing'){
+  // A swept central panel break and two junctions. Join at actual shared
+  // coordinates; the longitudinal division terminates at the colored tip.
+  seams.push(
+   major('main-panel',[at(.76,.48),at(1.5318,.48),at(1.90,.53),at(2.39,.53)]),
+   major('panel-to-flaperon',[at(1.5318,.48),at(1.5318,.795)]),
+   {id:'forward-panel',path:[at(1.90,.31),at(1.90,.53)],width:.014}
+  );
+ }
+ if(name==='rudder')for(const face of [-1,1])project(group,seams,'key-rudder-'+face,'top',face,true,true);
+ else project(group,seams.map(x=>mirror(x,side)),'key-'+name,'top',1,true,true);
+}
+export function applyKeyFlightPanels(r:FlightRig){
+ const line=(id:string,path:readonly P[],width=.016):Seam=>({id,path,width});
+ // Nose lines run from the canopy into the existing radome joint.
+ project(r.nose,[-1,1].map(s=>mirror(line('nose-longitudinal',[[.155,1.78],[.14,1.98],[.105,2.14]]),s)),'key-nose','top',1,true,true);
+ // Keep the blue central spine clean; its existing white bars remain.
+ for(let i=0;i<2;i++){
+  const s=i===0?-1:1;
+  project(r.pods[i],[mirror(line('nacelle-panel',[[.25,.67],[.32,.48],[.32,.02],[.25,-.24],[.16,-.24]]),s)],'key-nacelle','top',1,true,true);
+  const rack=r.missileRacks[i];retainMagazineIdentifier(rack);
+  // A single long armor division on either side of the real red lid.
+  project(rack,[-1,1].map(k=>mirror(line('magazine-panel',[[.23,-.62],[.28,-.42],[.28,.39],[.20,.66]],.014),k)),'key-magazine','top',1,true,true);
  }
 }

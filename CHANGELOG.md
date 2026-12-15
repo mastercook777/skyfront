@@ -1,3 +1,6 @@
+## v0.5.222 — A2 key panel lines
+- Producer rejects both dense and minimal panel layouts, requests only important VF-25-inspired game-scale lines. Add connected swept wing divisions, radome/longitudinal nose lines, simple engine and magazine divisions, tail hinges. Keep A2 color and geometry, no new micro-detail. KEY defaults in Wingman Lab; previous options retained; production unchanged.
+
 ## v0.5.221 — Motion Studio D4 natural armed run
 - New independent eight-pose candidate: relaxed low rifle carry, natural forward lean, distinct trailing heel recovery and stable wing spread. Default preview D4; preserve D1–D3 and historical A/B/C, local per-preset drafts and export. Studio only, no gameplay motion changes.
 

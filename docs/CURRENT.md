@@ -1,8 +1,8 @@
-# Current handoff — v0.5.221
+# Current handoff — v0.5.222
 Updated 2026-12-14. Online https://mastercook777.github.io/skyfront/ ; formal OP https://mastercook777.github.io/skyfront/sortie.html .
 
 ## R7 wingman review
-Producer accepts R7 and A2 paint, rejects refined panel layout at both distances. A2-P1 MINIMAL uses loft-derived radome joint, actual chord-station control surface boundaries, sparse service covers and existing assembly edges. Far-distance fine detail hidden; preserve A2 paint and geometry. PANELS cycles MINIMAL / OLD / REFINED; CLOSE-UP and formation review. Production unchanged. Build/Pages and visual acceptance pending.
+Producer accepts R7 and A2 paint; rejects both dense and minimal seams, requests key VF-25-inspired lines only, no high-detail model. KEY uses connected large wing divisions and hinge lines, longitudinal nose/radome lines, sparse engine and magazine divisions; A2 geometry/paint unchanged. PANELS cycles KEY/OLD/REFINED/MINIMAL. Production unchanged; build and visual acceptance pending.
 
 ## Vanguard movement review
 Opt-in game-astra.html?airframe=07&motion=m12 uses the promoted rig on a cleared range. LAB compares standard and trial movement. Local build and 524 tests passed. Desktop freeze A/B and emulated touch verified. Producer authorized Pages publication of the parameterized Playground only. Default Playground and matches keep production motion. See modules/vanguard-spec.md. Phone feel and producer acceptance pending. Preserve default movement until approval.

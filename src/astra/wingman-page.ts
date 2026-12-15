@@ -22,14 +22,14 @@ scene.add(left,right);
 const labels:Record<AceStripeLayout,string>={original:'ORIGINAL',swept:'PREVIOUS', 'edge-pair':'A · EDGE PAIR',single:'B · SINGLE + TICK',nose:'C · CLEAN WING','edge-flow':'A2 · EDGE FLOW'};
 const requested=new URL(location.href).searchParams.get('stripes');
 let mode='formation',burn=true,stripes:AceStripeLayout=requested&&Object.prototype.hasOwnProperty.call(labels,requested)?requested as AceStripeLayout:'edge-flow';
-type PanelMode='old'|'refined'|'minimal';
+type PanelMode='old'|'refined'|'minimal'|'key';
 const requestedPanels=new URL(location.href).searchParams.get('panels');
-let panelMode:PanelMode=requestedPanels==='old'||requestedPanels==='refined'?requestedPanels:'minimal';
+let panelMode:PanelMode=requestedPanels==='old'||requestedPanels==='refined'||requestedPanels==='minimal'?requestedPanels:'key';
 const leads=new Map<string,T.Group>();
 function getLead(){
  const key=stripes+(stripes==='edge-flow'?':'+panelMode:'');
  let lead=leads.get(key);
- if(!lead){lead=stripes==='original'?createVanguardAircraft(false,true):flightStudy(true,stripes,stripes==='edge-flow'?(panelMode==='minimal'?'minimal':panelMode==='refined'):false);leads.set(key,lead);scene.add(lead);}
+ if(!lead){lead=stripes==='original'?createVanguardAircraft(false,true):flightStudy(true,stripes,stripes==='edge-flow'?(panelMode==='key'?'key':panelMode==='minimal'?'minimal':panelMode==='refined'):false);leads.set(key,lead);scene.add(lead);}
  return lead;
 }
 const status=document.querySelector<HTMLElement>('#status')!;
@@ -59,7 +59,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b=>b.onclick
 document.querySelector<HTMLButtonElement>('#burn')!.onclick=e=>{burn=!burn;(e.currentTarget as HTMLButtonElement).setAttribute('aria-pressed',String(burn));};
 document.querySelector<HTMLButtonElement>('#reset')!.onclick=()=>view(mode);
 document.querySelectorAll<HTMLButtonElement>('[data-stripes]').forEach(b=>b.onclick=()=>{stripes=b.dataset.stripes as AceStripeLayout;refreshStripes();});
-document.querySelector<HTMLButtonElement>('#panels')!.onclick=()=>{panelMode=panelMode==='minimal'?'old':panelMode==='old'?'refined':'minimal';refreshStripes();};
+document.querySelector<HTMLButtonElement>('#panels')!.onclick=()=>{panelMode=panelMode==='key'?'old':panelMode==='old'?'refined':panelMode==='refined'?'minimal':'key';refreshStripes();};
 document.querySelector<HTMLButtonElement>('#close')!.onclick=()=>{view('lead');const d=Math.max(7.8,6/camera.aspect);camera.position.copy(orbit.target).add(new T.Vector3(d*.42,d*.72,d*.58));orbit.update();};
 document.querySelector<HTMLButtonElement>('#top')!.onclick=()=>{const d=mode==='formation'?Math.max(26,25/camera.aspect):13;camera.position.copy(orbit.target).add(new T.Vector3(0,d,.001));orbit.update();};
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);view(mode);});
