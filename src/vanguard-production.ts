@@ -19,7 +19,7 @@ export const poseVanguardMech=poseStudy;
 // Per-battle controller: never share contact anchors or inertia between rigs/scenes.
 export function createVanguardGroundMotion(){
  const motion=new GroundMotion();motion.variant='d4';
- return {pose:motion.pose,plant:motion.plant.bind(motion),advance:(phase:number,distance:number,stride:number)=>advanceRunPace(phase,distance,stride,'e3'),resetContact:()=>{motion.setBackstep(0);motion.resetContact()},setBackstep:(weight:number,lateral=0,forward=-1)=>motion.setBackstep(weight,lateral,forward)};
+ return {pose:motion.pose,plant:motion.plant.bind(motion),advance:(phase:number,distance:number,stride:number)=>advanceRunPace(phase,distance,stride,'e3'),resetContact:()=>{motion.setBackstep(0);motion.resetContact()},setBackstep:(weight:number)=>motion.setBackstep(weight)};
 }
 export const vanguardVisual={create:()=>createVanguardMech(),pose:poseVanguardMech,createGroundMotion:createVanguardGroundMotion,aircraft:()=>createVanguardAircraft(),matchForms:matchShoulders,packForm:packNose};
 export function createVanguardBridge(plane:T.Group,mech:ReturnType<typeof createMech>,parent:T.Object3D){

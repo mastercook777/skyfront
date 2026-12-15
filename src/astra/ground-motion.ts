@@ -4,7 +4,7 @@ import type {Rig} from './armor'
 import {poseStudy} from './balance'
 import {defaultRunKeys,sampleRun,applyRunKey,runSoleOffset} from './run-keys'
 import {RunContact} from './run-contact'
-import {tacticalSpeed,backstepFoot} from './backstep'
+import {BACKSTEP_SPEED,backstepFoot} from './backstep'
 
 const {lerp:mix, smoothstep:smooth,clamp}=T.MathUtils
 const tau=2*Math.PI
@@ -77,9 +77,7 @@ export class GroundMotion{
  resetContact(){this.contact.reset()}
  private retreatWeight=0
  private retreatApplied=0
- private retreatLateral=0
- private retreatForward=-1
- setBackstep(weight:number,lateral=0,forward=-1){this.retreatWeight=clamp(weight,0,1);this.retreatLateral=lateral;this.retreatForward=forward;if(weight>.01)this.contact.reset()}
+ setBackstep(weight:number){this.retreatWeight=clamp(weight,0,1);if(weight>.01)this.contact.reset()}
  private d4Blend=0
  private d4Air=0
  private time=0
@@ -238,7 +236,7 @@ export class GroundMotion{
    // Dedicated reverse walk. Keep the rifle arms/recoil/head from poseMech;
    // remove hip tracking twist and transfer it to the chest instead.
    const w=smooth(form,.95,1)*this.retreatWeight
-   const bs=clamp(speed/tacticalSpeed(this.retreatLateral),0,1)
+   const bs=clamp(speed/BACKSTEP_SPEED,0,1)
    const oldYaw=pelvis.rotation.y
    pelvis.rotation.y=mix(oldYaw,0,w)
    m.body.rotation.y+=oldYaw-pelvis.rotation.y
@@ -247,7 +245,7 @@ export class GroundMotion{
    const px=.055*Math.sin(phase),pz=-.04
    let h=2.85+.025*Math.cos(phase*2)
    for(let i=0;i<2;i++){
-    const side=i?1:-1,f=backstepFoot(phase,bs,i,this.retreatLateral,this.retreatForward),t=this.feet[i]
+    const side=i?1:-1,f=backstepFoot(phase,bs,i),t=this.feet[i]
     const toe=side*.055
     this.v.copy(m.legs[i].position).applyQuaternion(pelvis.quaternion)
     const dx=f.x-this.v.x-px,dz=f.z-this.v.z-pz

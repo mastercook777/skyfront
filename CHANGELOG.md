@@ -1,3 +1,6 @@
+## v0.5.239 — simplify lock-on movement to run/backstep
+- Producer rejects crab-like strafe and requests only normal running plus reverse walking. Backstep Lab now routes lateral and forward inputs to normal E3 movement (12), retains reverse 8 / .70s with rear-angle hysteresis and chassis facing opposite travel. Remove directional side gait and speed interpolation. No production motion changes; test side/forward/rear sectors, hysteresis and normal-run pose parity.
+
 ## v0.5.238 — Vanguard optical ID to starboard of screen
 - Anchor to the viewer-right antenna, mirror the short leader and reveal copy toward the right. Keep acquisition timing and shared bay parallax; no R7 labels or other composition changes.
 
