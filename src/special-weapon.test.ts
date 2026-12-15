@@ -1,6 +1,6 @@
 import {describe,it,expect,vi} from 'vitest';
 import {LockOnWeapon,SpecialWeaponInput,LOCK_SECONDS} from './special-weapon';
-import {FullSalvoWeapon,inSalvoSector,salvoPoint,FULL_SALVO_SECONDS,FULL_SALVO_HALF_ANGLE} from './bastion/full-salvo';
+import {FullSalvoWeapon,inSalvoSector,salvoPoint,FULL_SALVO_SECONDS,FULL_SALVO_HALF_ANGLE,sweepAngle,salvoRecoil} from './bastion/full-salvo';
 function setup(){let candidates=['a','b','c','d'],ready=true,capacity=3;const fire=vi.fn(),cue=vi.fn(),empty=vi.fn();const lock=new LockOnWeapon({ready:()=>ready,candidates:()=>candidates,capacity:()=>capacity,fire,cue,empty}),input=new SpecialWeaponInput(lock);return {lock,input,fire,cue,empty,set:(a:string[])=>candidates=a,ready:(v:boolean)=>ready=v,cap:(n:number)=>capacity=n};}
 describe('special weapon ownership and lock-on',()=>{
  it('acquires sequentially, releases only completed locks and never fires on press',()=>{const {input,lock,fire,cue}=setup();expect(input.press('key')).toBe(true);expect(fire).not.toHaveBeenCalled();input.hold(.19);expect(lock.state.locked).toEqual([]);input.hold(.11);expect(lock.state.locked).toEqual(['a']);expect(lock.state.acquiring).toBe('b');input.release('key');expect(fire).toHaveBeenCalledExactlyOnceWith(['a']);expect(cue.mock.calls).toEqual([['scan'],['lock']]);});
@@ -29,4 +29,13 @@ it('locks Full Salvo heading on release and exposes half speed / immobilized pha
  const w=new FullSalvoWeapon(()=>true,()=>{});expect(w.speedScale()).toBe(1);
  w.press();w.aim(.7);expect(w.speedScale()).toBe(.5);w.release();w.aim(-1);expect(w.heading).toBe(.7);expect(w.speedScale()).toBe(0);
  const event=w.advance(FULL_SALVO_SECONDS);expect(event.waves).toHaveLength(12);expect(w.launched).toBe(24);expect(w.speedScale()).toBe(1);
+});
+
+it('traverses once across a wide arc without repeated left-right oscillation',()=>{
+ const samples=Array.from({length:241},(_,i)=>sweepAngle(i/100));
+ expect(samples[0]).toBe(0);
+ let previous=0,reversals=0;
+ for(let i=1;i<samples.length;i++){const d=samples[i]-samples[i-1];if(Math.abs(d)<1e-9)continue;const sign=Math.sign(d);if(previous&&previous!==sign)reversals++;previous=sign}
+ expect(reversals).toBe(1);expect(Math.min(...samples)).toBeLessThan(-FULL_SALVO_HALF_ANGLE*.8);expect(samples.at(-1)).toBeGreaterThan(FULL_SALVO_HALF_ANGLE*.8);
+ expect(salvoRecoil(0)).toBeCloseTo(1);expect(salvoRecoil(.025)).toBeLessThan(.7);expect(salvoRecoil(.05)).toBeCloseTo(1);
 });

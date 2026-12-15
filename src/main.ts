@@ -40,7 +40,7 @@ import {HERO_REPAIR_RATE} from './repair-sites';
 import {SUPPLY_LINK_SECONDS,Territory,nearestLane} from './territory';
 import {bindBattleMouse} from './battle-mouse';
 import {LockOnWeapon,SpecialWeaponInput,LOCK_RANGE} from './special-weapon';
-import {FullSalvoWeapon,FULL_SALVO_RANGE,FULL_SALVO_HALF_ANGLE,FULL_SALVO_SECONDS,FULL_SALVO_WAVES,salvoPoint,sweepAngle} from './bastion/full-salvo';
+import {FullSalvoWeapon,FULL_SALVO_RANGE,FULL_SALVO_HALF_ANGLE,FULL_SALVO_SECONDS,FULL_SALVO_WAVES,salvoPoint,sweepAngle,salvoRecoil} from './bastion/full-salvo';
 import {LockDisplay} from './lock-display';
 import {POST_X,HQ_X,FIELD_X,FIELD_Z,LIMIT_X,LIMIT_Z,walkable,safeStep,cityFlightHeight} from './map';
 import {applyArmorUpgrade,Match,HQ_HP,MATCH_SECONDS} from './match';
@@ -135,12 +135,12 @@ const productionMotion=mechVisual.createGroundMotion?.();
 const retreat=mechVisual.createRetreat?.();
 const battleDefaults:Config={...defaults,mechSpeed:productionMotion?defaults.mechSpeed:8};
 const labDefaults:Config={...battleDefaults,mechSpeed:mechVisual.trial?8:battleDefaults.mechSpeed};
-const config:Config={...labDefaults};let session:SessionMode='playground',pilot=start(),map=false,acc=0;let practiceSalvoCount=0,inspectMech=false;let inspectAngle='three',facilityView='';const facilityTargets:Record<string,Vec>={hq:{x:-HQ_X,z:0},enemy:{x:HQ_X,z:0},a:{x:0,z:-28},b:{x:0,z:0},c:{x:0,z:28},r:{x:0,z:14},forest:{x:-30,z:25},north:{x:-31,z:-23},eastcity:{x:31,z:-23},ruins:{x:-31,z:-23},river:{x:-12,z:12}};let camX=pilot.x,camZ=pilot.z;const presentation=new PilotPresentation(pilot);
+const config:Config={...labDefaults};let session:SessionMode='playground',pilot=start(),map=false,acc=0;let practiceSalvoCount=0,inspectMech=false;let bastionBattleView=!!playable&&route.searchParams.get('camera')==='battle';let inspectAngle='three',facilityView='';const facilityTargets:Record<string,Vec>={hq:{x:-HQ_X,z:0},enemy:{x:HQ_X,z:0},a:{x:0,z:-28},b:{x:0,z:0},c:{x:0,z:28},r:{x:0,z:14},forest:{x:-30,z:25},north:{x:-31,z:-23},eastcity:{x:31,z:-23},ruins:{x:-31,z:-23},river:{x:-12,z:12}};let camX=pilot.x,camZ=pilot.z;const presentation=new PilotPresentation(pilot);
 const padInput=new PadInput(),padMove:Vec={x:0,z:0};let padArmy=false;const keys=new Set<string>(),joystick:Vec={x:0,z:0};let ground=false,form=0,half=23,walk=0,groundVisualSpeed=0;
 function actionPadBadge(b:HTMLElement,key:string){let n=b.querySelector<HTMLElement>('.pad-action-key');if(!n){n=document.createElement('span');n.className='pad-key pad-action-key';n.setAttribute('aria-hidden','true');b.append(n);}n.dataset.padKey=key;n.textContent=key;}
 function renderTransformIcon(){const b=el('transform');b.innerHTML=ground?'<span class="hudIcon icon-flight" aria-hidden="true"></span><span class="legacyGlyph" aria-hidden="true">⇅</span><small>TAKE OFF</small><span class="actionState" id="action-transformState"></span>':'<span class="hudIcon icon-land" aria-hidden="true"></span><span class="legacyGlyph" aria-hidden="true">⇅</span><small>LAND</small><span class="actionState" id="action-transformState"></span>';b.setAttribute('aria-label',ground?'Take off and transform':'Land and transform');actionPadBadge(b,padLabels.transform);}
 function transform(){if(fullSalvo?.active)return;if(simBuilding||!el('deckDialog').hidden||match.outcome!=='playing'||combat.hp<=0||form>.025&&form<.975)return;if(!ground&&!walkable(pilot.x,pilot.z)){army.message='Cannot land here · move to open ground.';return;}if(fullSalvo){cancelSpecial();fullSalvo.reset();if(sector)sector.visible=false;}ground=!ground;el('transform').setAttribute('aria-pressed',String(ground));renderTransformIcon();}
-function frustumTarget(){if(session==='playground'&&facilityView&&!map)return 12;if(session==='playground'&&inspectMech&&!map)return !ground?aircraftInspectionHalf(plane,el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight)):inspectAngle==='head'?1.15:inspectAngle==='three'?5.2:3.45;const aspect=el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight);return map?Math.max(FIELD_Z*.81+5,(FIELD_X+3)/Math.max(.5,aspect)):Math.min(trainingCameraHalf(form,session==='playground'&&!simRequested)/config.zoom,(FIELD_X-2)/Math.max(.5,aspect));}
+function frustumTarget(){if(session==='playground'&&facilityView&&!map)return 12;if(session==='playground'&&inspectMech&&!map)return !ground?aircraftInspectionHalf(plane,el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight)):inspectAngle==='head'?1.15:inspectAngle==='three'?5.2:3.45;const aspect=el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight);return map?Math.max(FIELD_Z*.81+5,(FIELD_X+3)/Math.max(.5,aspect)):Math.min(trainingCameraHalf(form,session==='playground'&&!simRequested&&!bastionBattleView)/config.zoom,(FIELD_X-2)/Math.max(.5,aspect));}
 const viewportSize=new T.Vector2();
 let entryResizePending=false,entryResizeCount=0;
 function resize(){const w=el('viewport').clientWidth,h=el('viewport').clientHeight;if(!w||!h)return;renderer.getSize(viewportSize);if(viewportSize.x!==w||viewportSize.y!==h){if(entryQuality){entryResizePending=true;entryResizeCount++;game.dataset.sortieResizeDeferred=String(entryResizeCount);return;}renderer.setSize(w,h,false);}updateCameraFrustum(w/h);}
@@ -192,6 +192,15 @@ if(sector){
  salvoHud=document.createElement('section');salvoHud.id='salvoTactical';salvoHud.hidden=true;
  salvoHud.innerHTML='<div class="salvoTop"><span>VF-02 / FIRE CONTROL</span><b data-salvo-status>ARMING</b></div><div class="salvoHeadline"><strong>FULL SALVO</strong><span data-salvo-timer>2.4s</span></div><div class="salvoTrack"><i></i></div><div class="salvoMeta"><span data-salvo-motion>MOVE · 50%</span><span>100° / 26m</span><span data-salvo-ammo>24 / 24</span></div><div class="salvoRounds">'+Array.from({length:24},()=>'<i></i>').join('')+'</div><div class="salvoHint">AIM · RELEASE TO FIRE</div>';
  el('game').append(salvoHud);
+ const cameraSwitch=document.createElement('button');cameraSwitch.id='bastionBattleCamera';cameraSwitch.type='button';
+ const updateCameraSwitch=()=>{cameraSwitch.textContent=bastionBattleView?'CAMERA · BATTLE / 实战':'CAMERA · LAB / 近景';cameraSwitch.setAttribute('aria-pressed',String(bastionBattleView));game.dataset.bastionCamera=bastionBattleView?'battle':'lab';};
+ updateCameraSwitch();cameraSwitch.onclick=()=>{
+  bastionBattleView=!bastionBattleView;inspectMech=false;facilityView='';map=false;
+  el<HTMLInputElement>('inspectMech').checked=false;el<HTMLSelectElement>('facilityView').value='';el('overview').setAttribute('aria-pressed','false');
+  if(bastionBattleView){weakPerspective=true;el<HTMLSelectElement>('cameraStyle').value='perspective';config.zoom=1;renderSettings();}
+  updateCameraSwitch();setPanel(false);
+ };
+ el('labStart').insertAdjacentElement('afterend',cameraSwitch);
  el('practiceSalvo').setAttribute('aria-label','Hold to aim Full Salvo; release to fire (mech only)');
  scope.events(window).addEventListener('mousemove',e=>{if(fullSalvo?.preparing&&salvoSource==='mouse'&&(e.buttons&2))salvoMouse={x:e.clientX,y:e.clientY};});
 }
@@ -725,7 +734,7 @@ function frame(now:number){
  }
  if(salvoFiring&&salvoEvents)combat.bastionSweep(pilot,salvoHeading,salvoEvents.pairs,config.damage);
  const salvoEnd=salvoPoint(pilot,salvoHeading,salvoFiring?sweepAngle(fullSalvo!.elapsed):0);
- const aimPoint=salvoFiring||salvoPreparing?combat.heroAim??new T.Vector3(salvoEnd.x,.7,salvoEnd.z):combat.heroAim??(target?target.root.position.clone().add(new T.Vector3(0,1,0)):null);
+ const aimPoint=salvoFiring||salvoPreparing?new T.Vector3(salvoEnd.x,.7,salvoEnd.z):combat.heroAim??(target?target.root.position.clone().add(new T.Vector3(0,1,0)):null);
  if(trial)reviewAim=aimPoint;
  const aim=combat.melee.active?combat.melee.angle-pilot.heading:aimPoint?Math.atan2(aimPoint.x-pilot.x,aimPoint.z-pilot.z)-pilot.heading:null;
  const labFiring=!!playable&&ground&&form>.95&&moving&&!!aimPoint;
@@ -735,9 +744,9 @@ function frame(now:number){
   labRotorSpeed+=(rotorTarget-labRotorSpeed)*(1-Math.exp(-18*dt));
   labSpin=(labSpin+dt*(salvoFiring?68:42)*labRotorSpeed)%(Math.PI*2);
   const goal=labFiring&&aim!==null?T.MathUtils.clamp(Math.atan2(Math.sin(aim),Math.cos(aim)),-1.15,1.15):0;
-  labAim=labFire>.01?T.MathUtils.lerp(labAim,goal,1-Math.exp(-(salvoFiring?36:20)*dt)):0;
+  labAim=labFire>.01?T.MathUtils.lerp(labAim,goal,1-Math.exp(-(salvoFiring?18:20)*dt)):0;
  }
- const labFrame:PlayableFrame={brace:salvoFiring?1:0,salvo:salvoFiring?1:salvoPreparing?fullSalvo!.charge:0,backstep:retreatEligible?retreatBlend:0,fire:labFire,spin:labSpin,recoil:salvoFiring?(salvoEvents?.pairs.length?1:.35):labFiring?combat.gatling.recoil:0,target:aimPoint,speed,now,engine:hero.has('engine')};
+ const labFrame:PlayableFrame={brace:salvoFiring?1:0,salvo:salvoFiring?1:salvoPreparing?fullSalvo!.charge:0,backstep:retreatEligible?retreatBlend:0,fire:labFire,spin:labSpin,recoil:salvoFiring?salvoRecoil(fullSalvo!.elapsed):labFiring?combat.gatling.recoil:0,target:aimPoint,speed,now,engine:hero.has('engine')};
  if(playable){if(form>.95)syncPlayable(form,walk,strideRatio(groundVisualSpeed,mechSpeed),labAim,labFrame);}else (groundMotion?.pose??mechVisual?.pose??poseMech)(mech,walk,groundVisualSpeed,eased,aim,combat.melee.progress,mechSpeed,combat.cd,hero.has('twin'),dt,combat.equipment,combat.heroShots[0]?.weapon??null);
  if(moving&&ground&&prevForm>.98&&form>.98){const stride=strideRatio(groundVisualSpeed,mechSpeed);for(const foot of footContacts(oldWalk,walk,moved,stride))combat.fx.footfall((playable?.feet??mech.feet)[foot].getWorldPosition(new T.Vector3()),pilot.heading,stride);}
  if(!simulator?.root.visible&&moving&&!ground&&form<.1&&altitude<5.8&&speed>3)vegetation.disturb(pilot.x-Math.sin(pilot.heading)*2,pilot.z-Math.cos(pilot.heading)*2,3.2,.23* Math.min(1,speed/12));
@@ -756,7 +765,7 @@ function frame(now:number){
  showForm(form,combat.hp>0);
  marker.visible=combat.hp>0&&(!practice||airliftPractice())&&pickupHeld&&!ground;marker.position.set(visual.x,.55,visual.z);tether.position.set(visual.x,.55,visual.z);tether.scale.y=Math.max(.01,(visualAltitude-.55)/5);tether.visible=!ground&&pickupHeld;marker.material.color.setHex(pickupHeld?0x9dffd1:0x9fe9ff);
  camX+=(visual.x+visual.vx*.20-camX)*(1-Math.exp(-4*dt));camZ+=(visual.z+visual.vz*.20-camZ)*(1-Math.exp(-4*dt));
- half+=(frustumTarget()*(salvoFiring||salvoPreparing?1.16:1)-half)*(1-Math.exp(-5*dt));updateCameraFrustum(aspect);
+ half+=(frustumTarget()*(!bastionBattleView&&(salvoFiring||salvoPreparing)?1.16:1)-half)*(1-Math.exp(-5*dt));updateCameraFrustum(aspect);
  camera=weakPerspective&&!map&&!(practice&&inspectMech)?perspectiveCamera:orthoCamera;const boundX=Math.max(0,FIELD_X-half*aspect*.78),boundZ=Math.max(0,FIELD_Z-half*1.12);const inspection=practice&&!map?facilityTargets[facilityView]:undefined;const cx=map?0:inspection?inspection.x:T.MathUtils.clamp(camX,-boundX,boundX),cz=map?0:inspection?inspection.z:T.MathUtils.clamp(camZ,-boundZ,boundZ);if(practice&&inspectMech&&!map){const headView=inspectAngle==='head'&&ground,centerY=visualAltitude+(ground?(headView?5.02:2.67):0),a=visual.heading+(inspectAngle==='side'?Math.PI/2:inspectAngle==='rear'?Math.PI:inspectAngle==='three'||inspectAngle==='belly'?.72:0);const top=!ground&&inspectAngle==='top',belly=!ground&&inspectAngle==='belly',distance=top?.05:belly?10:16;camera.position.set(visual.x+Math.sin(a)*distance,top?visualAltitude+16:belly?Math.max(.35,visualAltitude-3.8):inspectAngle==='three'?visualAltitude+9:centerY+.20,visual.z+Math.cos(a)*distance);camera.lookAt(visual.x,centerY,visual.z);}else positionFollowCamera(cx,cz);
  if(sector){sector.visible=!!fullSalvo?.preparing||salvoFiring;sector.children[0].visible=!salvoFiring;sector.position.set(visual.x,.16,visual.z);sector.rotation.y=salvoHeading;}
  if(specialInput.held&&!specialReady())cancelSpecial();specialInput.hold(dt);renderSpecial();lockDisplay.range(lockWeapon.state.active,visual.x,visual.z,dt,lockWeapon.state.locked.length>=lockWeapon.state.capacity);

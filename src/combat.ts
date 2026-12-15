@@ -131,10 +131,14 @@ export class Combat {
    const targets=this.bastionSector(p,heading).filter(e=>Math.abs(salvoAngle(p,heading,e.root.position)-a)<.19)
     .sort((a,b)=>Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)-Math.hypot(b.root.position.x-p.x,b.root.position.z-p.z));
    const t=targets[0],end=salvoPoint(p,heading,a);
-   const q=t?t.root.position.clone().add(new T.Vector3(0,1,0)):new T.Vector3(end.x,.4,end.z);
+   // Keep the beam stream on the mechanical traverse rather than snapping
+   // both gun meshes toward successive individual targets.
+   const reach=t?Math.hypot(t.root.position.x-p.x,t.root.position.z-p.z):FULL_SALVO_RANGE;
+   const impact=salvoPoint(p,heading,a,reach);
+   const q=new T.Vector3(impact.x,t?.root.position.y!==undefined?t.root.position.y+1:.4,impact.z);
    this.heroShots.push({target:q,weapon:'bastionSalvo',secondary:false},{target:q,weapon:'bastionSalvo',secondary:true});
    if(t)this.playerHit(t,damage*GATLING_PAIR_DAMAGE_SCALE,'rifle');
-   this.heroAim=q;
+   this.heroAim=new T.Vector3(end.x,.7,end.z);
   }
  }
  bastionWave(p:{x:number;z:number},heading:number,wave:number,ports:readonly T.Vector3[]){

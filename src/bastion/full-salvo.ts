@@ -14,8 +14,20 @@ export function salvoAngle(p:Vec,heading:number,q:Vec){
 export function inSalvoSector(p:Vec,heading:number,q:Vec){
  return Math.hypot(q.x-p.x,q.z-p.z)<=FULL_SALVO_RANGE&&Math.abs(salvoAngle(p,heading,q))<=FULL_SALVO_HALF_ANGLE+1e-9
 }
+// Heavy traverse: center opening, ease to one edge, then one sustained
+// broad pass and hold. No repeated sinusoidal oscillation.
 export function sweepAngle(t:number){
- return FULL_SALVO_HALF_ANGLE*.92*Math.sin(t/FULL_SALVO_SECONDS*Math.PI*4)
+ const edge=FULL_SALVO_HALF_ANGLE*.86,u=Math.max(0,Math.min(1,t/FULL_SALVO_SECONDS));
+ const ease=(v:number)=>{const q=Math.max(0,Math.min(1,v));return q*q*(3-2*q)};
+ if(u<.23)return -edge*ease(u/.23);
+ if(u<.91)return edge*(2*ease((u-.23)/.68)-1);
+ return edge
+}
+// Continuous mechanical kick envelope, sampled by time rather than by
+// whether a rendered frame happened to contain a firing event.
+export function salvoRecoil(t:number){
+ const phase=((Math.max(0,t)%FULL_SALVO_PAIR_INTERVAL)/FULL_SALVO_PAIR_INTERVAL);
+ return .42+.58*Math.exp(-phase*2.8)
 }
 export class FullSalvoWeapon implements SpecialWeapon{
  preparing=false;active=false;charge=0;elapsed=0;heading=0
