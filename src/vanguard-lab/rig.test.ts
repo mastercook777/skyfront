@@ -35,10 +35,49 @@ it('plants the inspection pose, retains helmet depth and restores both grips',()
  expect(size.y).toBeGreaterThan(.87)
  for(const foot of m.feet)expect(new T.Box3().setFromObject(foot,true).min.y).toBeCloseTo(0,3)
  for(const equipped of [true,false,true]){
-  rig.update(1,equipped)
+  rig.update(1,equipped?'rifle':'empty')
   expect(m.hands[1].getObjectByName('pod-hand')!.visible).toBe(equipped)
   expect(m.gun.visible).toBe(equipped)
   expect(m.blade.visible).toBe(equipped)
   for(const mnt of m.missileRacks)expect(mnt.getObjectByName('astra-shoulder-grille')).toBeDefined()
+ }
+})
+
+it('restores both props and the correct hand after scrubbing or switching kits',()=>{
+ const {update,mech:m,plane}=createStudy()
+ const originalAirframe=createStudy(true)
+ const hand=m.hands[1]
+ const position=(obj:T.Object3D)=>obj.getWorldPosition(new T.Vector3())
+ for(const kit of ['saber','rifle','empty','saber'] as const){
+  for(const f of [1,.94,.79,0,.51,.97,1]){
+   update(f,kit)
+   originalAirframe.update(f)
+   expect(poseOf(plane)).toEqual(poseOf(originalAirframe.plane))
+   expect(m.beam.visible).toBe(kit==='saber'&&f===1)
+   if(f!==1)continue
+   expect(hand.getObjectByName('blade-hand')!.visible).toBe(kit==='saber')
+   expect(hand.getObjectByName('pod-hand')!.visible).toBe(kit==='rifle')
+   if(kit==='empty')continue
+   expect(position(m.blade).distanceTo(position(kit==='saber'?m.saberHand:m.saberRack))).toBeLessThan(1e-5)
+   expect(position(m.gun).distanceTo(position(kit==='rifle'?m.rifleHand:m.rifleRack))).toBeLessThan(1e-5)
+   if(kit==='saber'){
+    const beam=new T.Box3().setFromObject(m.beam,true)
+    expect(beam.min.x).toBeGreaterThan(position(m.head).x+.45)
+    expect(beam.max.y-position(m.blade).y).toBeGreaterThan(1.9)
+   }
+  }
+ }
+})
+
+it('keeps both calf shells finite and leaves room for the ankle above the foot',()=>{
+ const {mech:m}=createStudy()
+ for(const knee of m.knees){
+  const shell=knee.getObjectByName('r43-calf-shell') as T.Mesh
+  const {normal}=shell.geometry.attributes
+  expect(normal.array.every(Number.isFinite)).toBe(true)
+  shell.geometry.computeBoundingBox()
+  const rim=shell.geometry.boundingBox!
+  expect(rim.min.y).toBeGreaterThan(-1.65)
+  expect(rim.max.y).toBeCloseTo(-.29)
  }
 })

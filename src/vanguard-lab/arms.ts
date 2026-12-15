@@ -1,11 +1,19 @@
-import {T,outboard,Skin,type Rig,strip,ink,gunmetal,steel,white,pearl,navy,red,snow,cobalt,shadow,scarlet,stroke,fastener,rear} from './surface'
+import type {DisplayKit} from './kit'
+import {T,outboard,Skin,type Rig,strip,ink,gunmetal,steel,white,pearl,navy,red,snow,cobalt,shadow,scarlet,paint,stroke,fastener,rear} from './surface'
 
 // The panels are mirrored, the 072 stencil is readable from both directions.
 function markings(g:Skin,left:boolean,z:number,dx:number,dy:number,back:boolean){
  if(left){
-  for(const y of [.04,-.067]){
-   stroke(g,[-.147,y+.094],[.054,y+.002],.046,z,snow,dx,dy)
-   stroke(g,[.052,y+.002],[.247,y+.094],.046,z,snow,dx,dy)
+  // Pilot V2 insignia. White on cobalt, with the same tapered spine,
+  // three separated flight feathers and negative space as the helmet.
+  const fill=(points:number[][])=>paint(g,points.map(([x,y])=>
+   [.038+x+.18*y,.074+y-.18*x]),z,snow,dx,dy)
+  fill([[0,.091],[.021,.059],[.015,-.082],[0,-.127],[-.015,-.082],[-.021,.059]])
+  for(const side of [-1,1]){
+   const feather=(path:number[][])=>fill(path.map(([x,y])=>[x*side,y]))
+   feather([[.027,.077],[.19,.155],[.152,.097],[.029,.042]])
+   feather([[.029,.028],[.14,.078],[.112,.035],[.028,-.007]])
+   feather([[.027,-.02],[.087,.009],[.026,-.074]])
   }
  }else{
   const bars=[[0,1,1,1],[1,1,1,.5],[1,.5,1,0],[0,0,1,0],[0,0,0,.5],[0,.5,0,1],[0,.5,1,.5]]
@@ -21,11 +29,11 @@ function markings(g:Skin,left:boolean,z:number,dx:number,dy:number,back:boolean)
 }
 function cover(g:Skin,s:number,back=false){
  const c=s===-1?cobalt:snow,dx=-.145,dy=-.055
- g.plate([[-.317,.215],[-.211,.31],[.176,.344],[.408,.209],[.345,-.082],[-.225,-.225]],.419,.256,c,dx,dy,false,s===-1?navy:pearl)
- g.plate([[-.24,-.157],[.387,-.033],[.396,-.108],[-.199,-.233]],.43,.124,scarlet,dx,dy,false,red)
- markings(g,s===-1,.424,dx,dy,back)
- fastener(g,-.208,.21,.425-.208*dx+.21*dy)
- fastener(g,.296,-.011,.425+.296*dx)
+ g.plate([[-.317,.215],[-.211,.31],[.176,.344],[.408,.209],[.345,-.082],[-.225,-.225]],.431,.264,c,dx,dy,false,s===-1?navy:pearl)
+ g.plate([[-.24,-.157],[.387,-.033],[.396,-.108],[-.199,-.233]],.443,.131,scarlet,dx,dy,false,red)
+ markings(g,s===-1,.436,dx,dy,back)
+ fastener(g,-.208,.21,.437-.208*dx+.21*dy)
+ fastener(g,.296,-.011,.437+.296*dx)
 }
 export function arms(m:Rig,i:number){
  const s=i?1:-1,a=m.arms[i],e=m.elbows[i]
@@ -40,7 +48,7 @@ export function arms(m:Rig,i:number){
  // A swept outer edge with a dark stepped opening. The tunnel faces
  // diagonally outboard, rather than a decal painted on the shoulder.
  const side=outboard(a,s)
- const intake=[[-.392,-.002],[-.263,.235],[.188,.213],[.296,-.034],[.171,-.181],[-.269,-.184]]
+ const intake=[[-.352,-.002],[-.263,.235],[.188,.213],[.296,-.034],[.171,-.181],[-.269,-.184]]
  side.plate(intake,.50,.265,s===-1?cobalt:white,.362,-.205,false,navy)
  side.plate(intake,.628,.17,scarlet,.362,-.205,true,red,.074)
  side.bake()
@@ -84,8 +92,8 @@ export function closedHand(hand:T.Group,s:number){
  g.loft([[-.238,.042,.068,.096,-.119],[-.187,.058,.086,.126,-.115],[-.111,.069,.063,.154,-.075],[-.056,.059,.043,.131,-.034]],(b,j)=>b===0?knuckle:j===6?shadow:slate,knuckle)
  g.bake()
  fist.scale.setScalar(1.17)
- return (equipped:boolean)=>{
-  for(const o of original)o.visible=equipped
-  fist.visible=!equipped
+ return (kit:DisplayKit)=>{
+  for(const o of original)o.visible=kit==='rifle'&&s===1
+  fist.visible=s===-1||kit==='empty'
  }
 }

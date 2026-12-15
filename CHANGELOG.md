@@ -1,3 +1,6 @@
+## v0.5.287 — VF-01 R4.3 armor and studio poses
+- [Inspect the pilot insignia and waist](https://mastercook777.github.io/skyfront/vanguard.html?view=chest) and [swept calf and articulated ankle covers](https://mastercook777.github.io/skyfront/vanguard.html?view=calf). The independent lab now offers [rifle](https://mastercook777.github.io/skyfront/vanguard.html?view=kit&kit=rifle) and [saber](https://mastercook777.github.io/skyfront/vanguard.html?view=kit&kit=saber) poses alongside the empty-handed study.
+
 ## v0.5.286 — VF-01 Vanguard R4.3 model lab
 - [Review the new humanoid](https://mastercook777.github.io/skyfront/vanguard.html), [inspect the helmet](https://mastercook777.github.io/skyfront/vanguard.html?view=profile) or compare against Astra 07. Reuses the current aircraft and conversion rig. The match model stays unchanged.
 

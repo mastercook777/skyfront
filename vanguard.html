@@ -38,6 +38,9 @@ header{flex-wrap:wrap}nav{order:3;width:100%}nav button{flex:1;padding:6px 3px}f
 footer{justify-content:center}.track{order:-1;flex:0 0 100%}footer section{flex:1}footer section button{flex:1}input{width:48vw}h1{font-size:16px}nav button{font-size:11px}header section button,header section a{padding:6px}}
 @media(max-height:510px) and (min-width:620px){
 header{flex-wrap:nowrap}nav{order:0;width:auto;max-width:48%}header small{display:none}h1{font-size:14px}button,a,nav button{padding:5px;font-size:11px}input{width:20vw}}
+#parts{position:absolute;right:2.6vw;top:12px;z-index:1}
+#parts button{font-size:12px;padding:5px 10px}
+@media(max-width:610px){#parts{top:6px}#parts button{font-size:11px;padding:4px 8px}}
 #details{position:absolute;right:2.6vw;bottom:12px;z-index:1}
 .paper #meter,.paper .tag{color:#3b526b}
 @media(max-width:610px){footer section:first-child{flex:2}footer section button{padding:7px 4px}#play{min-width:4em}}
@@ -51,9 +54,9 @@ header{flex-wrap:nowrap}nav{order:0;width:auto;max-width:48%}header small{displa
 </nav>
 <section><button id="compare" aria-pressed="false">现役对照</button><a href="./game-astra.html?airframe=07">返回 LAB</a></section>
 </header>
-<main><span class="tag" id="label"></span><small id="meter"></small><div id="details" hidden><button id="isolate">单看头部</button> <button data-view="face">正脸</button> <button data-view="profile">侧脸</button></div></main>
+<main><span class="tag" id="label"></span><small id="meter"></small><div id="parts"><button data-view="chest">肩腹</button> <button data-view="calf">小腿</button> <button data-view="kit">装备</button></div><div id="details" hidden><button id="isolate">单看头部</button> <button data-view="face">正脸</button> <button data-view="profile">侧脸</button></div></main>
 <footer>
-<section><button id="paper">稿纸</button><button id="spin">旋转</button><button id="gray">灰模</button><button id="gear">装备</button></section>
+<section><button id="paper">稿纸</button><button id="spin">旋转</button><button id="gray">灰模</button><button id="rifle">持枪</button><button id="saber">光剑</button></section>
 <div class="track"><button id="jet">战机</button><input type="range" id="form" min="0" max="1000" value="1000" aria-label="变形进度"><button id="mech">人形</button><output for="form"></output></div>
 <section><button id="slow">慢放</button><button id="play">变形</button></section>
 </footer>

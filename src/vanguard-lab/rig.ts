@@ -3,6 +3,7 @@ import {ANKLE_HEIGHT} from '../gait'
 import {thigh,shin} from '../astra/balance'
 import {poseAircraft} from '../vehicle'
 import {createVanguardAircraft,createVanguardMech,createVanguardBridge,poseVanguardMech} from '../vanguard-production'
+import {dressKit,poseSaber,type DisplayKit} from './kit'
 import {helmet} from './helmet'
 import {fuselage} from './torso'
 import {arms,closedHand} from './arms'
@@ -15,7 +16,7 @@ import {wing} from './wing'
 export function createStudy(original=false){
  const root=new T.Group(), plane=createVanguardAircraft(false,true), mech=createVanguardMech(true)
  if(!original){
-  helmet(mech);fuselage(mech)
+  helmet(mech);fuselage(mech);dressKit(mech)
   for(const i of [0,1]){arms(mech,i);legs(mech,i);wing(mech,i)}
   mech.root.userData.vanguardModel='vf01-r43'
  }
@@ -26,10 +27,16 @@ export function createStudy(original=false){
  // conversion. Hide the optional equipment in both the source and its copy.
  const accessories=[mech.gun,mech.blade,...bridge.parts.filter(p=>p.name==='rifle'||p.name==='saber').map(p=>p.right!.root)]
  const rest=new T.Quaternion()
- function update(form:number,equipped=false){
+ function update(form:number,kit:DisplayKit='empty'){
+  const equipped=kit!=='empty'
+  // Each frame is seekable in either direction. Use the existing studio
+  // mounts and the equipped guard pose, without triggering any action.
+  mech.equipment.held=kit==='saber'?'saber':'rifle'
   plane.position.y=mech.root.position.y=3.32*(1-T.MathUtils.smoothstep(form,0,1))
   poseAircraft(plane,form,18,0)
-  poseVanguardMech(mech,0,0,form,null)
+  poseVanguardMech(mech,0,0,form,null,-1,8,0,false,1/60,mech.equipment)
+  if(!original&&kit==='saber')poseSaber(mech,form)
+  if(form<.985)mech.beam.visible=false
   if(!equipped){
    const f=T.MathUtils.smoothstep(form,.64,.98)
    function relax(g:T.Object3D,x:number,y:number,z:number){
@@ -49,7 +56,7 @@ export function createStudy(original=false){
     relax(mech.hands[i],.051,s*.51,-.213*s)
    }
   }
-  for(const setGrip of fists)setGrip(equipped)
+  for(const setGrip of fists)setGrip(kit)
   bridge.update(form)
   if(!equipped)for(const part of accessories)part.visible=false
   else {mech.gun.visible=mech.blade.visible=true}

@@ -1,4 +1,4 @@
-import {outboard,paint,Skin,type Point,type Rig,strip,ink,gunmetal,steel,white,pearl,navy,gold,snow,cobalt,shadow,scarlet,stroke,fastener,rear} from './surface'
+import {T,outboard,Skin,type Point,type Rig,strip,ink,gunmetal,steel,white,pearl,navy,gold,snow,cobalt,shadow,scarlet,stroke,fastener,rear} from './surface'
 
 function boot(m:Rig,i:number,s:number){
  const foot=m.feet[i]
@@ -12,18 +12,92 @@ function boot(m:Rig,i:number,s:number){
  }
  shoe([[-.388,.229,-.213,.195],[-.28,.294,-.22,.251],[-.073,.29,-.22,.228],[.12,.22,-.18,.165]],cobalt,navy)
  shoe([[-.28,.23,-.17,.206],[.09,.251,-.136,.25],[.42,.24,-.173,.158]],gunmetal,shadow)
- shoe([[.076,.208,-.179,.124],[.244,.312,-.22,.122],[.642,.315,-.22,.111],[.82,.254,-.192,.083]],gunmetal,ink)
- shoe([[.028,.219,-.093,.209],[.286,.317,-.159,.29],[.604,.302,-.151,.249],[.799,.273,-.137,.178],[.843,.218,-.106,.111]],cobalt,0x204ba0)
- shoe([[-.132,.181,.035,.212],[.056,.262,.016,.278],[.373,.217,.057,.149],[.559,.149,.079,.04]],snow,white)
- g.hub(.224,.096,-.068,.147)
- const ankle=outboard(foot,s)
- ankle.plate([[-.246,.131],[-.083,.281],[.18,.259],[.277,.133],[.106,.113],[.009,.028],[-.124,.035]],.264,.135,white,0,0,false,pearl)
- ankle.bake()
- g.loft([[-.082,.188,.127,-.193],[.119,.221,.183,-.156],[.245,.179,.168,-.072]],white,steel)
+ shoe([[.076,.208,-.179,.124],[.244,.312,-.22,.122],[.642,.323,-.22,.141],[.82,.255,-.203,.134]],gunmetal,ink)
+ shoe([[.028,.219,-.093,.209],[.286,.317,-.159,.29],[.604,.302,-.151,.249],[.799,.273,-.148,.189],[.833,.218,-.131,.136]],cobalt,0x204ba0)
+ // Keep a dark instep visible beneath the moving white ankle guard.
+ shoe([[-.132,.177,.015,.177],[.075,.217,.009,.21],[.36,.212,.026,.162],[.592,.172,.039,.092],[.727,.129,.021,.067]],shadow,navy)
+ g.loft([[-.037,.175,.154,-.028],[.109,.2,.186,-.049],[.337,.181,.154,-.014],[.405,.151,.119,.003]],shadow,gunmetal)
+ g.hub(.209,.16,-.045,.132,16)
+ g.loft([[-.042,.177,.111,-.21],[.059,.206,.125,-.218],[.158,.174,.078,-.193]],white,pearl)
+ // Swept, hollow-ended gaiter. Sections run forward and down, ending in
+ // an open arch over the shoe. The cuff follows the foot, not the shin.
+ const cuff:Point[][]=[
+  [-.025,.171,.286,.214],[.075,.21,.342,.154],[.212,.219,.35,.107],
+  [.382,.196,.286,.088],[.523,.168,.205,.083],[.565,.153,.177,.093]
+ ].map(([z,w,h,y]):Point[]=>[
+  [-w*.78,y,z],[w*.78,y,z],[w,y+.027,z],[w*.93,h*.56+y*.44,z+.014],
+  [w*.72,h-.027,z+.02],[w*.39,h-.006,z+.023],[0,h,z+.024],
+  [-w*.39,h-.006,z+.023],[-w*.72,h-.027,z+.02],[-w*.93,h*.56+y*.44,z+.014],[-w,y+.027,z]])
+ g.join(cuff,(b,j)=>j===0?shadow:j===1||j===9?pearl:j===4||j===5||j===6||j===7?snow:white,navy,ink)
  g.bake()
  for(const o of foot.children){
   o.scale.set(1.24,1.29,1.16)
   o.position.y+=.22*.29
+ }
+}
+
+// One wrapped shell from the knee to the ankle. Author the profile in
+// horizontal sections, then sample it along swept paint boundaries so
+// the recognition bands do not float over the bevels or break at a seam.
+function calf(k:T.Group,s:number){
+ const g=new Skin(k,s)
+ // height, outer breadth, inner breadth, forward edge, aft edge
+ const profile=[
+  [-1.784,.194,.184,.178,-.2],[-1.629,.301,.25,.232,-.385],
+  [-1.479,.349,.281,.27,-.506],[-1.331,.433,.328,.298,-.642],
+  [-1.155,.47,.344,.316,-.68],[-.986,.464,.342,.329,-.67],
+  [-.82,.444,.337,.34,-.636],[-.648,.392,.301,.33,-.54],
+  [-.488,.35,.278,.312,-.433],[-.366,.288,.24,.252,-.341],
+  [-.29,.222,.203,.179,-.249]]
+ // A flat front ridge, convex outboard skin and a narrowed inner ankle.
+ const path=[[0,0],[.44,.015],[.57,.049],[.83,.155],[.955,.314],[1,.511],[.966,.728],[.826,.908],[.588,.99],[.27,1],[-.55,.96],[-.87,.814],[-1,.53],[-.916,.282],[-.69,.109],[-.53,.042]]
+ function section(y:number,j:number):Point{
+  const [u,v]=path[j]
+  const n=profile.findIndex(row=>row[0]>=y)
+  const upper=n<0?profile.length-1:Math.max(1,n)
+  const a=profile[upper-1],b=profile[upper]
+  const mix=(i:number)=>a[i]+(b[i]-a[i])*(y-a[0])/(b[0]-a[0])
+  // Lift the leading rim above the ankle, keep the aft nozzle fairing.
+  const lift=Math.max(0,(-y-1.26)/.524)*(.408-.238*v)
+  return [u*mix(u>0?1:2),y+lift,mix(3)*(1-v)+mix(4)*v]
+ }
+ const rings=Array.from({length:13},(_,i)=>path.map(([,v],j)=>{
+  const redTop=-.564-.578*v
+  const y=[-1.784,-1.697,-1.596,-1.528+.135*(1-v),-1.48+.335*(1-v),redTop-.29,
+   redTop-.207,redTop-.124,redTop,redTop*.73-.084,redTop*.46-.146,-.355,-.29][i]
+  return section(y,j)
+ }))
+ g.join(rings,(band,j)=>{
+  if(j===0||j===15)return snow
+  if(j===1||j===14)return white
+  if(j<=8){
+   if(band===7)return scarlet
+   if(band<6&&band>1)return band===2?navy:cobalt
+  }
+  if(j>=9&&j<=13&&band>1&&band<5)return j===9?navy:cobalt
+  return j===9||band<2?pearl:white
+ },pearl,navy)
+ // Blend the vertex normals across paint boundaries. Preserve the
+ // planes on either side of the shin and the two flat end caps.
+ const start=k.children.length
+ g.bake()
+ const mesh=k.children[start] as T.Mesh
+ mesh.name='r43-calf-shell'
+ const {position,normal}=mesh.geometry.attributes
+ const averages=new Map<string,T.Vector3>()
+ const key=(i:number)=>[position.getX(i),position.getY(i),position.getZ(i)].join(',')
+ const count=(rings.length-1)*path.length*6
+ for(let i=0;i<count;i++){
+  const id=key(i)
+  const n=averages.get(id)??new T.Vector3()
+  averages.set(id,n.add(new T.Vector3().fromBufferAttribute(normal,i)))
+ }
+ for(let i=0;i<count;i++){
+  const j=Math.floor(i/6)%path.length
+  if(j<2||j>13)continue
+  const normalAtVertex=new T.Vector3().fromBufferAttribute(normal,i)
+  const n=normalAtVertex.lerp(averages.get(key(i))!.normalize(),.86).normalize()
+  normal.setXYZ(i,n.x,n.y,n.z)
  }
 }
 
@@ -53,24 +127,14 @@ export function legs(m:Rig,i:number){
  g.loft([[-1.936,.176,.156,.009],[-1.436,.201,.207,-.062],[-.223,.215,.197,-.039],[.024,.164,.164,0]],gunmetal,ink)
  g.hub(.248,.005,-.014,.192,16)
  g.loft([[-.21,.161,.13,-.13],[-.087,.191,.159,-.139],[.104,.183,.143,-.112]],pearl,gunmetal)
- g.loft([[-.46,.155,.152,.204],[-.212,.266,.217,.123],[.042,.258,.223,.102],[.135,.173,.166,.064]],(b,j)=>j===2||j===6?cobalt:navy)
+ g.loft([[-.494,.155,.152,.211],[-.212,.266,.217,.123],[.042,.258,.223,.102],[.135,.173,.166,.064]],(b,j)=>j===2||j===6||b===0?cobalt:navy)
  g.loft([[-.353,.113,.086,.376],[-.119,.197,.156,.343],[.061,.187,.128,.242],[.206,.13,.076,.183]],(b,j)=>j===0||j===8?snow:j===2||j===6?steel:white,snow)
- g.loft([[-1.774,.188,.204,0],[-1.557,.286,.343,-.065,.022],[-1.129,.375,.401,-.082,.04],[-.733,.342,.374,-.047,.034],[-.404,.291,.337,-.017,.01],[-.229,.22,.242,-.029]],(b,j)=>(j===2||j===3||j===6)&&b<2?cobalt:j===4?navy:b===0?pearl:white)
- // R4 engine volume is carried aft. Preserve the existing shared exhaust.
- g.loft([[-1.634,.19,.158,-.311],[-1.361,.311,.292,-.361,.024],[-.932,.326,.287,-.33,.035],[-.582,.25,.24,-.229],[-.421,.16,.165,-.117]],(b,j)=>b===0?navy:j===2&&b<2?cobalt:white)
- // The stripe runs down and aft across the same tapered shell.
- const outer=outboard(k,s)
- const fairing=[[-.24,-.65],[-.05,-.426],[.265,-.47],[.455,-.69],[.55,-1.18],[.478,-1.344],[.247,-1.55],[.015,-1.59],[-.198,-1.378]]
- outer.plate(fairing,.374,.24,white,0,-.09,false,white)
- paint(outer,[[-.238,-.671],[.531,-1.08],[.55,-1.176],[.543,-1.193],[-.231,-.781]],.377,scarlet,0,-.09)
- paint(outer,[[-.226,-.864],[.523,-1.267],[.471,-1.347],[.237,-1.541],[.02,-1.589],[-.19,-1.371]],.378,cobalt,0,-.09)
- outer.plate([[.263,-1.366],[.307,-1.254],[.452,-1.265],[.503,-1.343],[.452,-1.544],[.318,-1.581],[.236,-1.487]],.533,.186,shadow,0,0,false,navy)
- outer.bake()
- g.hub(.53,-1.423,-.381,.133,16)
- g.loft([[-1.678,.119,.079,.202],[-1.507,.188,.125,.195],[-.926,.218,.132,.247],[-.625,.206,.121,.25],[-.387,.158,.088,.221]],(_,j)=>j===2||j===6?pearl:snow)
- g.plate([[-.052,-1.221],[.052,-1.221],[.048,-1.485],[-.049,-1.485]],.526,.07,navy,0,.125,true,steel,.028)
- stroke(g,[0,-1.439],[0,-1.268],.041,.512,gold,0,.125)
- g.loft([[-1.871,.201,.174,.019],[-1.777,.278,.244,.046],[-1.609,.234,.174,-.009]],(b,j)=>b===0?navy:j===2?pearl:white,pearl)
+ calf(k,s)
+ g.hub(.316,-1.388,-.36,.119,16)
+ g.loft([[-1.366,.134,.085,.217],[-1.296,.176,.123,.212],[-.926,.214,.135,.245],[-.625,.206,.121,.25],[-.387,.158,.088,.221]],(_,j)=>j===2||j===6?pearl:snow)
+ g.plate([[-.05,-1.014],[.05,-1.014],[.045,-1.236],[-.046,-1.236]],.53,.073,navy,0,.116,true,steel,.029)
+ stroke(g,[0,-1.202],[0,-1.063],.042,.517,gold,0,.116)
+ g.loft([[-1.641,.162,.147,.005],[-1.519,.202,.177,.066],[-1.41,.207,.21,.056],[-1.324,.194,.216,.045]],(b,j)=>b===0?shadow:j===2?ink:navy,shadow)
  g.bake()
  boot(m,i,s)
 }
