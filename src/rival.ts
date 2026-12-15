@@ -14,6 +14,7 @@ import {poseAircraft,aircraftMissileOffset} from './vehicle';
 import {TransformationRig} from './transformation';
 import {createMech,poseMech,aimRifle,rifleMuzzle} from './mech';
 import {advanceGait,strideRatio,footContacts} from './gait';
+import {defaults} from './sim';
 import {deck,model,type Card,type Soldier} from './army';
 import {Hero} from './hero';
 import {Melee} from './melee';
@@ -62,7 +63,7 @@ export class Rival{
  private move(dt:number,tx:number,tz:number){
   if(this.ground?this.form<1:this.form>0)return;
   const p=this.root.position;let target={x:tx,z:tz};if(this.ground){const wp=waypoint(this.nav,p.x,p.z,tx,tz,dt);if(!wp)return;target=wp;}
-  const dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz);if(d<.06)return;const speed=this.ground?8:18*(this.hero.has('engine')?1.2:1),v=Math.min(d,speed*dt);
+  const dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz);if(d<.06)return;const speed=this.ground?defaults.mechSpeed:18*(this.hero.has('engine')?1.2:1),v=Math.min(d,speed*dt);
   const next=this.ground?safeStep(p.x,p.z,dx/d*v,dz/d*v):{x:p.x+dx/d*v,z:p.z+dz/d*v};p.x=next.x;p.z=next.z;
   const angle=Math.atan2(dx,dz);this.heading+=Math.atan2(Math.sin(angle-this.heading),Math.cos(angle-this.heading))*(1-Math.exp(-10*dt));
  }
@@ -201,6 +202,6 @@ export class Rival{
    if(id==='repair'&&this.hp<this.maxHp-25){this.hp=Math.min(this.maxHp,this.hp+30);for(const a of combat.enemies)if(Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<12)a.hp=Math.min(a.card.hp,a.hp+25);this.hero.cooldown=20;}
    if(id==='reinforce'&&distance<18&&this.total(combat)<combat.unitCap&&walkable(p.x,p.z)&&combat.spawnUnit(deck[0],p.x,p.z,this.lane)){this.hero.cooldown=24;}
   }
-  const oldWalk=this.walk,distanceMoved=Math.hypot(p.x-beforeMoveX,p.z-beforeMoveZ),actualSpeed=distanceMoved/Math.max(dt,.001);if(this.ground&&this.form>.85)this.walk=advanceGait(this.walk,distanceMoved,strideRatio(actualSpeed));else this.walk=0;poseAircraft(this.plane,this.form,this.ground?0:actualSpeed,performance.now(),this.hero.has('engine'));p.y=cityFlightHeight(p.x,p.z,5)*(1-this.form);this.root.rotation.y=this.heading;this.plane.scale.setScalar(1);this.mech.root.scale.setScalar(1);const aimPoint=shotPoint??(target&&distance<14?new T.Vector3(target.x,1.5,target.z):null);poseMech(this.mech,this.walk,this.ground?actualSpeed:0,this.form,this.melee.active?this.melee.angle-this.heading:aimPoint?Math.atan2(aimPoint.x-p.x,aimPoint.z-p.z)-this.heading:null,this.melee.progress,8,this.cd,this.hero.has('twin'),dt,this.mech.equipment,shotPoint?selectWeapon(this.mech.equipment.rangedWeapon,this.hero.has('pierce')):null);if(this.ground&&prev>.98&&this.form>.98){const stride=strideRatio(actualSpeed);for(const foot of footContacts(oldWalk,this.walk,distanceMoved,stride))combat.fx.footfall(this.mech.feet[foot].getWorldPosition(new T.Vector3()),this.heading,stride);}if(aimPoint&&this.mech.gun.visible)aimRifle(this.mech,aimPoint);this.transformation.update(this.form,this.hp>0);if(shotPoint){const weapon=selectWeapon(this.mech.equipment.rangedWeapon,this.hero.has('pierce'));combat.fireWeapon(rifleMuzzle(this.mech),shotPoint,true,weapon);if(this.hero.has('twin'))combat.fireWeapon(rifleMuzzle(this.mech,true),shotPoint,true,weapon);}
+  const oldWalk=this.walk,distanceMoved=Math.hypot(p.x-beforeMoveX,p.z-beforeMoveZ),actualSpeed=distanceMoved/Math.max(dt,.001);if(this.ground&&this.form>.85)this.walk=advanceGait(this.walk,distanceMoved,strideRatio(actualSpeed,defaults.mechSpeed));else this.walk=0;poseAircraft(this.plane,this.form,this.ground?0:actualSpeed,performance.now(),this.hero.has('engine'));p.y=cityFlightHeight(p.x,p.z,5)*(1-this.form);this.root.rotation.y=this.heading;this.plane.scale.setScalar(1);this.mech.root.scale.setScalar(1);const aimPoint=shotPoint??(target&&distance<14?new T.Vector3(target.x,1.5,target.z):null);poseMech(this.mech,this.walk,this.ground?actualSpeed:0,this.form,this.melee.active?this.melee.angle-this.heading:aimPoint?Math.atan2(aimPoint.x-p.x,aimPoint.z-p.z)-this.heading:null,this.melee.progress,defaults.mechSpeed,this.cd,this.hero.has('twin'),dt,this.mech.equipment,shotPoint?selectWeapon(this.mech.equipment.rangedWeapon,this.hero.has('pierce')):null);if(this.ground&&prev>.98&&this.form>.98){const stride=strideRatio(actualSpeed,defaults.mechSpeed);for(const foot of footContacts(oldWalk,this.walk,distanceMoved,stride))combat.fx.footfall(this.mech.feet[foot].getWorldPosition(new T.Vector3()),this.heading,stride);}if(aimPoint&&this.mech.gun.visible)aimRifle(this.mech,aimPoint);this.transformation.update(this.form,this.hp>0);if(shotPoint){const weapon=selectWeapon(this.mech.equipment.rangedWeapon,this.hero.has('pierce'));combat.fireWeapon(rifleMuzzle(this.mech),shotPoint,true,weapon);if(this.hero.has('twin'))combat.fireWeapon(rifleMuzzle(this.mech,true),shotPoint,true,weapon);}
  }
 }

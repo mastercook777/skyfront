@@ -5,12 +5,19 @@ import {createMech} from './mech';
 import {TransformationRig} from './transformation';
 import {refine} from './astra/refine';
 import {poseStudy} from './astra/balance';
+import {GroundMotion} from './astra/ground-motion';
+import {advanceRunPace} from './astra/run-pace';
 import {flightStudy,matchShoulders,packNose} from './astra/flight-07';
 
 export function createVanguardAircraft(enemy=false,near=false){return enemy?createAircraft(true):flightStudy(near);}
 export function createVanguardMech(near=false){const mech=refine(createMech(),near);mech.root.userData.vanguardModel='astra-07';return mech;}
 export const poseVanguardMech=poseStudy;
-export const vanguardVisual={create:()=>createVanguardMech(),pose:poseVanguardMech,aircraft:()=>createVanguardAircraft(),matchForms:matchShoulders,packForm:packNose};
+// Per-battle controller: never share contact anchors or inertia between rigs/scenes.
+export function createVanguardGroundMotion(){
+ const motion=new GroundMotion();motion.variant='d4';
+ return {pose:motion.pose,plant:motion.plant.bind(motion),advance:(phase:number,distance:number,stride:number)=>advanceRunPace(phase,distance,stride,'e3'),resetContact:()=>motion.resetContact()};
+}
+export const vanguardVisual={create:()=>createVanguardMech(),pose:poseVanguardMech,createGroundMotion:createVanguardGroundMotion,aircraft:()=>createVanguardAircraft(),matchForms:matchShoulders,packForm:packNose};
 export function createVanguardBridge(plane:T.Group,mech:ReturnType<typeof createMech>,parent:T.Object3D){
  matchShoulders(plane,mech);
  const bridge=new TransformationRig(plane,mech,parent);

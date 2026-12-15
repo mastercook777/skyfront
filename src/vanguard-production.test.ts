@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {describe,it,expect} from 'vitest';
-import {createVanguardAircraft,createVanguardDisplayMech,createVanguardMech,createVanguardBridge,poseVanguardMech,vanguardVisual} from './vanguard-production';
+import {createVanguardAircraft,createVanguardDisplayMech,createVanguardMech,createVanguardBridge,poseVanguardMech,vanguardVisual,createVanguardGroundMotion} from './vanguard-production';
+import {defaults} from './sim';
+import {MotionTrial} from './astra/motion-trial';
 import {poseAircraft,type FlightRig} from './vehicle';
 import {RaidPropulsion} from './sortie-entry-fx';
 describe('production Vanguard 07',()=>{
@@ -30,4 +32,29 @@ describe('production Vanguard 07',()=>{
   for(const p of r.plumes){expect(p.name).toBe('astra-afterglow');expect(p.visible).toBe(true);expect(p.position.z+.725*p.scale.y).toBeCloseTo(-2.15);expect(p.material).not.toBe(o.plumes[0].material);}
   fx.update(1,2,1);expect(r.plumes.every(p=>!p.visible)).toBe(true);
  });
+});
+
+it('production ground motion uses the accepted E3 clock and pose/contact implementation',()=>{
+ expect(defaults.mechSpeed).toBe(12);
+ expect(defaults.speed).toBe(18);
+ const live=vanguardVisual.createGroundMotion(),lab=new MotionTrial(true,true),m=vanguardVisual.create(),n=vanguardVisual.create();
+ lab.setPace('e3');
+ expect(lab.groundSpeed(8)).toBe(defaults.mechSpeed);
+ expect(live.advance(0,2.4,1)).toBeCloseTo(Math.PI/2,9);
+ let phase=0;
+ for(let i=0;i<150;i++){
+  m.root.position.z=n.root.position.z=i*.2;
+  live.pose(m,phase,12,1,null,-1,12);
+  lab.pose(n,phase,12,1,null,-1,12);
+  live.plant(m,phase,1/60);lab.plant(n,phase,1/60);
+  for(let j=0;j<2;j++){
+   expect(m.feet[j].getWorldPosition(new T.Vector3()).distanceTo(n.feet[j].getWorldPosition(new T.Vector3()))).toBeLessThan(1e-6);
+   expect(m.knees[j].quaternion.angleTo(n.knees[j].quaternion)).toBeLessThan(1e-6);
+  }
+  expect(live.advance(phase,.2,1)).toBeCloseTo(lab.advance(phase,.2,1),9);
+  phase=live.advance(phase,.2,1);
+ }
+ live.resetContact();
+ const separate=createVanguardGroundMotion();
+ expect(separate).not.toBe(live);
 });

@@ -1,3 +1,6 @@
+## v0.5.230 — Vanguard E3 production movement
+- Promote producer-approved D4/E3 to default Vanguard combat, SIM and ordinary Playground: ground speed 12, 9.6 units per full-speed cycle (0.80s), shared authored pose and hinge-stable contact. Per-battle controller with reset; legacy comparison Lab retains base 8 and all pace variants. Orange legacy opponent receives the same generalist ground speed with its existing rig/gait; flight speed unchanged. Future heavy 8 and melee 14–16.5 provisional, not implemented. Add production/E3 parity test.
+
 ## v0.5.229 — D4 speed and cadence experiment
 - Keep the D4 master and hinge-stable contact lock. Lab-only pace presets: base 8 / ~0.71s, E1 8 / 1.42s, E2 16 / 0.71s, E3 12 / 0.80s at default configuration. Adjust accepted-distance phase clock at running speeds and actual ground speed only while D4 trial selected. Direct buttons and URL pace parameter; A/B/C, saved settings and formal matches unchanged. Add raw support-slip, pace isolation and contact regressions.
 
