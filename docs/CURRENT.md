@@ -1,10 +1,10 @@
-# Current handoff — v0.5.289
+# Current handoff — v0.5.290
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
 ## VF-01 R4.3 · driving review
 
-[Drive](https://mastercook777.github.io/skyfront/game-astra.html?model=r43) · [Shoot](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&action=fire&camera=close) · [Draw and slash](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&action=slash&camera=close&slow=1) · [Model](https://mastercook777.github.io/skyfront/vanguard.html). The producer requested field review of the v0.5.287 body with existing stance and running. The v0.5.289 follow-up shifts the pelvis over the support leg. Check the hand-off, knee flex, blade arc and recovery while moving. Build, focused tests and Chrome simulated touch passed locally. Physical handset and producer review pending. Keep Astra 07 in production. See [Vanguard](modules/vanguard-spec.md).
+[Drive](https://mastercook777.github.io/skyfront/game-astra.html?model=r43) · [Shoot](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&action=fire&camera=close) · [Draw and slash](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&action=slash&camera=close&slow=1) · [Model](https://mastercook777.github.io/skyfront/vanguard.html). The producer requested field review of the v0.5.287 body with existing stance and running. v0.5.290 sharpens the sweep and delays recovery over the new planted weight shift. Check the hand-off, knee flex, blade arc and recovery while moving. Build, focused tests and Chrome simulated touch passed locally. Physical handset and producer review pending. The separate mobile HUD review reported the same army height as before this lab change (99.8 vs 76 at 844 × 390). Keep Astra 07 in production. See [Vanguard](modules/vanguard-spec.md).
 
 ## Battlefield and army · accepted for production
 

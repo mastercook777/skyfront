@@ -11,41 +11,42 @@ const contact=vanguardMelee.windup/vanguardMelee.duration
 // Load the outer leg, roll the hips just ahead of the chest, then let
 // the other knee take the weight. Leave the moving stride room to flex.
 function brace(hip:PelvisOffset,t:number,aim:number,stride:number){
- const drive=ease(t,contact-.217,contact+.053)
- const load=ease(t,0,.138)*(1-ease(t,.44,.96))
- const w=load*lerp(1,.16,ease(stride,.015,.78))
- const lateral=lerp(.165,-.21,drive)
- const advance=lerp(-.063,.148,drive)
+ const drive=ease(t,contact-.163,contact+.023)
+ const load=ease(t,0,.147)*(1-ease(t,.565,.985))
+ const w=load*lerp(1,.115,ease(stride,.015,.78))
+ const lateral=lerp(.205,-.275,drive)
+ const advance=lerp(-.105,.225,drive)
  const c=Math.cos(aim),s=Math.sin(aim)
  hip.x=w*(lateral*c+advance*s)
  hip.z=w*(advance*c-lateral*s)
- hip.drop=w*(.132+.079*ease(t,.125,.31)-.087*ease(t,.35,.56))
- hip.yaw=w*(lerp(.19,-.235,drive)+.36*s)
- hip.roll=-.39*hip.x
+ hip.drop=w*(.147+.145*ease(t,.19,.342)-.081*ease(t,.38,.52))
+ hip.yaw=w*(lerp(.225,-.285,drive)+.36*s)
+ hip.roll=-.315*hip.x
 }
 
 // Layer the upper rig over the same gait and combat clocks.
 function saber(m:Rig,t:number,aim:number){
  const turn=Math.atan2(Math.sin(aim),Math.cos(aim))
- const load=ease(t,0,.176),release=ease(t,.47,1)
+ const load=ease(t,0,.163),release=ease(t,.59,1)
  const weight=load-release
  // One uninterrupted arc. The chest leads, then the arm, then the light.
  // The hand crosses the target line at the live impact, without pausing.
- const sweep=(offset:number)=>ease(t,contact-.144+offset,contact+.144+offset)
- const chest=sweep(-.05),arm=sweep(-.024),edge=sweep(-.002)
+ const sweep=(offset:number)=>ease(t,contact-.098+offset,contact+.098+offset)
+ const chest=sweep(-.035),arm=sweep(-.014),edge=sweep(.002)
+ const settle=ease(t,.478,.62)
  const set=(o:T.Group,x:number,y:number,z:number)=>{
   o.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(x,y,z,'YXZ')),weight)
  }
- const lean=lerp(.01,.21,chest)-.12*ease(t,.39,.63)
- set(m.body,lean,turn-m.pelvis.rotation.y+lerp(.53,-.56,chest),lerp(-.102,.09,chest))
- set(m.head,.095-lean*.72,lerp(-.43,.48,chest),lerp(.065,-.07,chest))
- set(m.arms[0],lerp(-.32,.16,chest),-.16,lerp(-.43,-.56,chest))
- set(m.elbows[0],lerp(-.96,-.56,chest),0,.28)
+ const lean=lerp(-.065,.295,chest)-.094*settle
+ set(m.body,lean,turn-m.pelvis.rotation.y+lerp(.715,-.755,chest)+.105*settle,lerp(-.145,.142,chest))
+ set(m.head,.136-lean*.73,lerp(-.6,.655,chest)-.075*settle,lerp(.109,-.106,chest))
+ set(m.arms[0],lerp(-.48,.34,chest),-.16,lerp(-.46,-.68,chest))
+ set(m.elbows[0],lerp(-1.12,-.48,chest),0,.28)
  const reach=Math.sin(Math.PI*arm)
- set(m.arms[1],-.48-.28*reach,lerp(.53,-1.02,arm),.24-.14*reach)
- set(m.elbows[1],-.89+.55*reach,0,0)
- const yaw=turn+lerp(1.50,-1.51,edge)
- const axis=new T.Vector3(Math.sin(yaw),lerp(-.18,-.71,edge)-.23*Math.sin(edge*Math.PI),Math.cos(yaw)).normalize()
+ set(m.arms[1],lerp(-.72,-.49,arm)-.2*reach,lerp(.42,-.88,arm),.32-.21*reach)
+ set(m.elbows[1],-1.07+.76*reach+.23*arm,0,0)
+ const yaw=turn+lerp(1.59,-1.68,edge)+.092*settle
+ const axis=new T.Vector3(Math.sin(yaw),lerp(.235,-.64,edge)-.431*Math.sin(edge*Math.PI)+.072*ease(t,.39,.495),Math.cos(yaw)).normalize()
  const wrist=m.hands[1]
  axis.applyQuaternion(m.root.getWorldQuaternion(new T.Quaternion()))
  axis.applyQuaternion(wrist.parent!.getWorldQuaternion(new T.Quaternion()).invert())

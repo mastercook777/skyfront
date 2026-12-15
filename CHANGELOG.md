@@ -1,3 +1,6 @@
+## v0.5.290 — VF-01 R4.3 sweep timing
+- [View the cut at full speed](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&action=slash&camera=close). The pilot draws the blade higher, transfers weight through a faster sweep and settles low before rising. The ribbon now has a thin bright edge. Input and hit timing stay unchanged.
+
 ## v0.5.289 — VF-01 R4.3 lower-body action
 - [Review at 0.3×](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&action=slash&camera=close&slow=1). The supporting knee flexes as the hips turn across the cut. The weight shift fades with running speed. Retains the previous boot targets, airframe and combat timing.
 

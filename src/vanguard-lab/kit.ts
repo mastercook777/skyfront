@@ -20,6 +20,22 @@ export function dressKit(m:Rig){
  // The light has a long, almost parallel core with a rounded taper.
  // All layers live under the existing light node and turn with the prop.
  m.beam.clear()
+ // Fade inward from a thin white-hot edge on the actual sampled sweep.
+ // Use a single lookup on the existing strip, with no extra draw calls.
+ const {ribbon,tint}=m.bladeTrail
+ const along=new Float32Array(ribbon.geometry.attributes.position.count*2)
+ for(let i=0;i<along.length/2;i++)along[2*i]=[0,1,1,0,1,0][i%6]
+ ribbon.geometry.setAttribute('uv',new T.BufferAttribute(along,2))
+ const pixels=new Uint8Array(64*4)
+ for(let i=0;i<64;i++){
+  const u=i/63,hot=T.MathUtils.smoothstep(u,.885,.986)
+  pixels.set([22+233*hot,175+80*hot,255,255*T.MathUtils.smoothstep(u,.06,.92)],4*i)
+ }
+ const gradient=new T.DataTexture(pixels,64,1)
+ gradient.magFilter=gradient.minFilter=T.LinearFilter
+ gradient.needsUpdate=true
+ ribbon.material.map=gradient
+ tint.setHex(0xdefaff)
  for(const [radius,color,opacity] of [[.052,0xeaffff,1],[.079,0x00baff,.91],[.105,0x14eeff,.43],[.151,0x27eaff,.126]]){
   const path=[[-2.68,0],[-2.652,.37],[-2.58,.64],[-2.3,.79],[-.57,1],[-.37,1.12],[-.33,.82],[-.326,0]]
   const geo=new T.LatheGeometry(path.map(([y,r])=>new T.Vector2(radius*r,y)),16)
