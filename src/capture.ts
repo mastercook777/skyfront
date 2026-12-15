@@ -13,7 +13,7 @@ export class CaptureNavigator{
  private states=new WeakMap<Capturer,Anchor>();
  reset(){this.states=new WeakMap();}
  drop(u:Capturer){this.states.delete(u);}
- goal(u:Capturer,center:Point,radius:number,dt:number,side:1|-1):Point|null{
+ goal(u:Capturer,center:Point,radius:number,dt:number,side:1|-1,allies:readonly Capturer[]=[]):Point|null{
   const p=u.root.position;
   if(d(p,center)<radius-.25&&walkable(p.x,p.z)){this.states.delete(u);return {x:p.x,z:p.z};}
   let s=this.states.get(u);
@@ -31,7 +31,7 @@ export class CaptureNavigator{
   for(let x=Math.ceil(center.x-radius);x<=center.x+radius;x++)for(let z=Math.ceil(center.z-radius);z<=center.z+radius;z++){
    const q={x,z};if(d(q,center)<radius-.65&&walkable(x,z))candidates.push(q);
   }
-  candidates.sort((a,b)=>d(p,a)-d(p,b)+.08*side*(a.x-b.x));
+  const score=(q:Point)=>d(p,q)+.08*side*q.x+allies.reduce((n,v)=>{if(v===u)return n;const target=this.states.get(v)?.goal??v.root.position;return n+Math.max(0,1.6-d(target,q))*2;},0);candidates.sort((a,b)=>score(a)-score(b));
   if(!candidates.length)return null;
   const fresh=candidates.filter(q=>!s!.rejected.some(r=>d(r,q)<.4));
   if(!fresh.length)s.rejected=[];

@@ -1,3 +1,4 @@
+import {canCapture} from './capture';
 import {isAir} from './air';
 import {HQ_X,nearestLane,walkable,type Point} from './map';
 import type {Enemy} from './combat';
@@ -27,13 +28,13 @@ export function airliftGoals(t:Territory,own:readonly Enemy[],friends:readonly S
  if(hq)goals.push({goal:hq,value:11});
  for(const p of t.posts){
   const at={x:4.3,z:p.z},enemy=strength(friends,at,12),ally=strength(own,at,12);
-  const inf=own.some(u=>live(u)&&u.card.id==='infantry'&&d(u.root.position,at)<8);
+  const inf=own.some(u=>live(u)&&canCapture(u.card.id)&&d(u.root.position,at)<8);
   if(p.owner!=='orange'&&enemy<=2.8&&!inf)goals.push({goal:{...at,lane:p.z,kind:'capture',id:p.name},value:8+(p.owner==='blue'?1:0)-enemy*1.4});
   else if(enemy>ally+.5&&enemy<ally+5)goals.push({goal:{x:7,z:p.z,lane:p.z,kind:'reinforce',id:p.name},value:5.5+Math.min(3,enemy-ally)});
  }
  for(const s of t.repairs.sites){
   const at={x:2.4,z:s.z},enemy=strength(friends,at,9);
-  if(s.owner!=='orange'&&enemy<1.8&&!own.some(u=>live(u)&&u.card.id==='infantry'&&d(u.root.position,at)<5))
+  if(s.owner!=='orange'&&enemy<1.8&&!own.some(u=>live(u)&&canCapture(u.card.id)&&d(u.root.position,at)<5))
    goals.push({goal:{...at,lane:nearestLane(s.z),kind:'repair',id:s.id},value:7.5-enemy*2});
  }
  return goals;
@@ -47,12 +48,12 @@ export function planAirlift(p:Point,t:Territory,own:readonly Enemy[],friends:rea
   // Do not remove a unit currently securing a production or repair objective.
   if(t.posts.some(s=>d(q,{x:0,z:s.z})<6)||t.repairs.sites.some(s=>d(q,s)<6))continue;
   for(const {goal,value} of goals){
-   if((goal.kind==='capture'||goal.kind==='repair')&&u.card.id!=='infantry')continue;
+   if((goal.kind==='capture'||goal.kind==='repair')&&!canCapture(u.card.id))continue;
    if(goal.kind==='defend'&&d(q,goal)<10)continue;
    const travel=d(q,goal);
    if(travel<12)continue;
    // Cross-lane transfers should not strip a lone infantry from an unsecured lane.
-   if(u.card.id==='infantry'&&goal.lane!==u.lane&&t.owner(u.lane)!=='orange'&&!own.some(v=>v!==u&&live(v)&&v.card.id==='infantry'&&v.lane===u.lane)&&goal.kind!=='defend')continue;
+   if(canCapture(u.card.id)&&goal.lane!==u.lane&&t.owner(u.lane)!=='orange'&&!own.some(v=>v!==u&&live(v)&&canCapture(v.card.id)&&v.lane===u.lane)&&goal.kind!=='defend')continue;
    const walking=travel/u.card.speed,flight=(pickup+travel)/18+1.2;
    if(walking-flight<1.5&&goal.kind!=='defend')continue;
    const score=value+Math.min(7,(walking-flight)*.45)-pickup*.12+((u.card.id==='tank'||u.card.id==='heavyTank')&&goal.kind==='defend'?2:0);

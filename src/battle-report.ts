@@ -2,9 +2,9 @@ import type {Card} from './army';
 import {newAIStats} from './ground-command';
 export type Side='blue'|'orange';
 export type Role=Card['id'];
-export type RoleStats={built:number;dispatch:number;freshDrop:number;transfer:number;loaded:number;lost:number;cargoLost:number;support:number;damage:number;airDamage:number;hq:number;kills:number;healing:number;captures:number};
+export type RoleStats={built:number;dispatch:number;freshDrop:number;transfer:number;loaded:number;lost:number;cargoLost:number;support:number;damage:number;airDamage:number;hq:number;kills:number;healing:number;captures:number;repairCaptures:number};
 const roles:Role[]=['infantry','tank','artillery','aa','repair','helicopter','rocket','heavyTank'];
-const empty=():RoleStats=>({built:0,dispatch:0,freshDrop:0,transfer:0,loaded:0,lost:0,cargoLost:0,support:0,damage:0,airDamage:0,hq:0,kills:0,healing:0,captures:0});
+const empty=():RoleStats=>({built:0,dispatch:0,freshDrop:0,transfer:0,loaded:0,lost:0,cargoLost:0,support:0,damage:0,airDamage:0,hq:0,kills:0,healing:0,captures:0,repairCaptures:0});
 const ledger=()=>Object.fromEntries(roles.map(r=>[r,empty()])) as Record<Role,RoleStats>;
 type Sample={t:number;blue:number;orange:number;posts:('blue'|'orange'|'neutral')[]};
 export class BattleReport{

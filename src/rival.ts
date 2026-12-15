@@ -1,3 +1,4 @@
+import {canCapture} from './capture';
 import {applyArmorUpgrade} from './match';
 import {BattleReport,type Role} from './battle-report';
 import {cargoScale} from './unit-scale';
@@ -96,7 +97,7 @@ export class Rival{
    // Load nearby surplus units without waiting for a full cargo hold. Protect
    // infantry assignments: capture missions carry infantry, other roles stay put
    // unless this is a threatened-HQ relief mission.
-   if(plan.goal.kind==='defend')for(const a of [...combat.enemies])if(this.cargo.length<this.capacity&&a.card.id!=='infantry'&&a.hp/a.card.hp>=.45&&this.eligibleLift(a)&&Math.hypot(a.root.position.x-plan.goal.x,a.root.position.z-plan.goal.z)>10)this.pickupField(combat,a);
+   if(plan.goal.kind==='defend')for(const a of [...combat.enemies])if(this.cargo.length<this.capacity&&!canCapture(a.card.id)&&a.hp/a.card.hp>=.45&&this.eligibleLift(a)&&Math.hypot(a.root.position.x-plan.goal.x,a.root.position.z-plan.goal.z)>10)this.pickupField(combat,a);
   }
   return true;
  }
@@ -150,7 +151,7 @@ export class Rival{
    else if(this.escortLane===null||this.escortTime===0){
     const ranked=territory.posts.map(post=>{
      const allies=combat.enemies.filter(u=>u.hp>0&&u.fall===0&&u.lane===post.z);
-     const core=allies.filter(u=>u.card.id==='infantry'||isFrontArmor(u.card.id));
+     const core=allies.filter(u=>canCapture(u.card.id)||isFrontArmor(u.card.id));
      const forward=core.filter(u=>Math.abs(u.root.position.z-post.z)<12&&u.root.position.x<30);
      const hostile=friends.filter(u=>u.hp>0&&u.fall===0&&Math.abs(u.root.position.z-post.z)<10&&Math.abs(u.root.position.x)<23);
      return {post,score:forward.length*3+core.length+Math.min(3,hostile.length)*.65+(post.owner==='orange'?0:2)-Math.abs(p.z-post.z)*.035};
@@ -158,7 +159,7 @@ export class Rival{
     this.escortLane=ranked[0].post.z;this.escortTime=8;
    }
    const lane=hq?hq.lane:this.escortLane??0;this.lane=lane;
-   const local=combat.enemies.filter(u=>u.hp>0&&u.fall===0&&u.lane===lane&&Math.abs(u.root.position.z-lane)<12&&(u.card.id==='infantry'||isFrontArmor(u.card.id))).sort((a,b)=>a.root.position.x-b.root.position.x);
+   const local=combat.enemies.filter(u=>u.hp>0&&u.fall===0&&u.lane===lane&&Math.abs(u.root.position.z-lane)<12&&(canCapture(u.card.id)||isFrontArmor(u.card.id))).sort((a,b)=>a.root.position.x-b.root.position.x);
    const lead=local[0]?.root.position;
    const nearby=targets.find(t=>Math.abs(t.z-lane)<10&&Math.hypot(t.x-p.x,t.z-p.z)<14);
    const pads=stockServicePoints('orange',territory).filter(s=>this.ready.some(c=>canTransport(c.id)&&c.id===s.card));

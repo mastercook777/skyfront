@@ -1,3 +1,4 @@
+import {canCapture} from './capture';
 import {isAir,canTransport,isFrontArmor} from './air';
 import {homePads,frontPads,HQ_X,nearestLane,walkable} from './map';
 import {hqRepairZone} from './operations';
@@ -10,7 +11,7 @@ export function supplies(side:Side,territory:Territory):Supply[]{
  return [...pads,...pads.filter(p=>p.card==='infantry').map(p=>({...p,card:'rocket' as const}))];
 }
 export function selectPost(posts:Post[],side:Side,forces:{lane:number;card?:Card;hp?:number}[],card:Card,opponents:readonly {hp:number;fall:number;card?:Card;root:{position:{x:number;z:number}}}[]=[]){
- const score=(p:Post)=>{const local=forces.filter(u=>nearestLane(u.lane)===p.z&&(u.hp??1)>0);const same=local.filter(u=>u.card?.id===card.id).length;const front=local.filter(u=>u.card?.id==='infantry'||isFrontArmor(u.card?.id??'')).length;const support=card.id==='artillery'||card.id==='aa'||card.id==='repair'||card.id==='rocket';const complement=isFrontArmor(card.id)?local.some(u=>u.card?.id==='infantry'):card.id==='infantry'?local.some(u=>isFrontArmor(u.card?.id??'')):front>0;const pressure=opponents.filter(u=>u.hp>0&&u.fall===0&&!isAir(u.card?.id??'')&&Math.abs(u.root.position.z-p.z)<10&&Math.abs(u.root.position.x)<20).length;const threatened=p.owner===side&&(side==='blue'?p.threatened:p.orangeThreatened);const relief=(threatened||pressure>0)&&local.length<pressure+2?Math.min(3.8,pressure*.7+(threatened?1.8:0)):0;return (p.owner===side?(card.id==='infantry'?7:2):p.owner==='neutral'?0:1)+local.length*(support?.6:1.1)+same*1.35-(complement?(support?3.4:2.3):0)-relief;};
+ const score=(p:Post)=>{const local=forces.filter(u=>nearestLane(u.lane)===p.z&&(u.hp??1)>0);const same=local.filter(u=>u.card?.id===card.id).length;const front=local.filter(u=>canCapture(u.card?.id??'')||isFrontArmor(u.card?.id??'')).length;const support=card.id==='artillery'||card.id==='aa'||card.id==='repair'||card.id==='rocket';const complement=isFrontArmor(card.id)?local.some(u=>canCapture(u.card?.id??'')):canCapture(card.id)?local.some(u=>isFrontArmor(u.card?.id??'')):front>0;const pressure=opponents.filter(u=>u.hp>0&&u.fall===0&&!isAir(u.card?.id??'')&&Math.abs(u.root.position.z-p.z)<10&&Math.abs(u.root.position.x)<20).length;const threatened=p.owner===side&&(side==='blue'?p.threatened:p.orangeThreatened);const relief=(threatened||pressure>0)&&local.length<pressure+2?Math.min(3.8,pressure*.7+(threatened?1.8:0)):0;return (p.owner===side?(canCapture(card.id)?7:2):p.owner==='neutral'?0:1)+local.length*(support?.6:1.1)+same*1.35-(complement?(support?3.4:2.3):0)-relief;};
  return [...posts].sort((a,b)=>score(a)-score(b))[0];
 }
 // An autonomous focus is a priority, not a new source of troops. Reserve every third
@@ -27,7 +28,7 @@ export function dispatchPriority(posts:Post[],focus:number|null,sequence:number,
 type TacticalUnit={card:Card;hp:number;fall:number;lane:number;carried?:boolean;root:{position:{x:number;z:number}}};
 export type TacticalReason='airlift'|'breakthrough'|'relief'|'counterattack';
 type Plan={lane:number;reason:TacticalReason;score:number};
-const core=(u:TacticalUnit)=>u.card.id==='infantry'||isFrontArmor(u.card.id);
+const core=(u:TacticalUnit)=>canCapture(u.card.id)||isFrontArmor(u.card.id);
 const weight=(u:TacticalUnit)=>Math.max(0,Math.min(1,u.hp/u.card.hp))*(u.card.id==='heavyTank'?2.8:u.card.id==='tank'?2:u.card.id==='artillery'?1.5:u.card.id==='repair'?.5:1);
 const active=(u:TacticalUnit)=>u.hp>0&&!u.carried&&u.fall===0&&!isAir(u.card.id);
 const direction=(side:Side)=>side==='blue'?1:-1;

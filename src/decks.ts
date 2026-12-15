@@ -1,3 +1,4 @@
+import {canCapture} from './capture';
 import {deck,airDeck,rocketDeck,combinedAirDeck,heavyDeck,heavyMixedDeck,unitCatalog,type Card} from './army';
 export const PRESETS={classic:deck,air:airDeck,rocket:rocketDeck,combined:combinedAirDeck,heavy:heavyDeck,heavyMixed:heavyMixedDeck} as const;
 export const deckNames={classic:'Classic artillery',air:'Air support',rocket:'Mobile support',combined:'Air defense',heavy:'Heavy support',heavyMixed:'Armor column'} as const;
@@ -8,7 +9,7 @@ export function parseDeck(value:unknown):Card[]|null{
 }
 export const ids=(cards:readonly Card[])=>cards.map(c=>c.id);
 export function deckWarnings(cards:readonly Card[]){
- const w:string[]=[];if(!cards.some(c=>c.id==='infantry'))w.push('No infantry: cannot capture outposts with regular troops.');
+ const w:string[]=[];if(!cards.some(c=>canCapture(c.id)))w.push('No capture infantry: regular troops cannot capture outposts.');
  if(!cards.some(c=>['aa','rocket','heavyTank'].includes(c.id)))w.push('No ground anti-air: rely on your hero.');
  return w;
 }
