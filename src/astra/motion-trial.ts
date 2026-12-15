@@ -24,6 +24,7 @@ export class MotionTrial{
   else if(this.mode==='m3'&&this.fourWay){this.motion.variant='d4'}
   else this.motion.enabled=false
  }
+ readonly plant:GroundMotion['plant']=(...args)=>this.motion.plant(...args)
  readonly pose:GroundMotion['pose']=(...args)=>{
   this.sample=args
   this.shown=this.mode

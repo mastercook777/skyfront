@@ -1,3 +1,6 @@
+## v0.5.227 — D4 contact trial interface fix
+- Expose an optional presentation-only plant hook on GroundTrial, delegate from MotionTrial, and use the typed hook in the battle renderer. Fix v0.5.226 TS2339 build failure; no change to D4 animation or contact algorithm.
+
 ## v0.5.226 — D4 support-foot contact correction
 - Preserve the approved D4 FK/phase and apply a separate world-space supporting-tread anchor to the interpolated visual rig; solve only the supporting leg, preserve ankle orientation and release correction into swing. Bound reach/correction, clamp sole penetration, clear on reset/variant change. No simulation speed or production motion changes. Add displacement-based slip and release regressions.
 
