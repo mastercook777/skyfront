@@ -1,0 +1,10 @@
+{
+  "batch": "P02-R7",
+  "decisions": {
+    "op.launch.c2": {
+      "status": "pass",
+      "issues": [],
+      "note": "01 已通过，原文件对照。"
+    }
+  }
+}

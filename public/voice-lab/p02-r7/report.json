@@ -1,0 +1,169 @@
+[
+  {
+    "id": "op.launch.r7a",
+    "runtimeId": "op.launch",
+    "role": "operator",
+    "voice": "A",
+    "voiceLabel": "A",
+    "scene": "launch",
+    "sceneLabel": "出击许可",
+    "style": "沉着放行",
+    "identity": "P02-R2/op.hq.critical.original.b3",
+    "direction": "The flight deck is ready. Speak directly to one pilot, a calm, firm go-ahead. A clean projected callsign, a small beat, then a decisive emphasis on CLEAR and a compact downward landing. An experienced young teammate, focused and unsmiling. No breathy glamour.",
+    "text": "Vanguard, you're cleared for launch.",
+    "synthesisText": "Vanguard, you're cleared for launch.",
+    "seconds": 2.137,
+    "files": {
+      "clean": "p02-r7/op.launch.r7a-clean.mp3",
+      "radio": "p02-r7/op.launch.r7a-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 2.208,
+      "radio": 2.208
+    },
+    "maxSeconds": 2.5,
+    "runtimeLimit": 2.5,
+    "fitsRuntime": true,
+    "source_revision": "p02-r7",
+    "reference_id": "P02-R2/op.hq.critical.original.b3",
+    "above_360_fraction": 0.0,
+    "guide": "clearance",
+    "guide_seed": 26129610,
+    "seed": 26129650,
+    "wav_sha256": "53a913946673f0a1c4d843a38b8dc4e6369cba3d5c04829126a2dc740e586348",
+    "speaker_similarity": 0.9829,
+    "pitch_median_hz": 275.8,
+    "trials": [
+      {
+        "seed": 26129650,
+        "seconds": 2.137,
+        "pitch": 275.8,
+        "similarity": 0.9829
+      }
+    ],
+    "wall": 14.57
+  },
+  {
+    "id": "op.launch.r7b",
+    "runtimeId": "op.launch",
+    "role": "operator",
+    "voice": "B",
+    "voiceLabel": "B",
+    "scene": "launch",
+    "sceneLabel": "出击许可",
+    "style": "临战呼叫",
+    "identity": "P02-R2/op.hq.critical.original.b3",
+    "direction": "Raise your voice just enough to cut through a loud flight deck. Call the name with bright focused energy. Brief pause for contact, a quick pickup into a firm authorization. Project without fear or strain. This is a controlled launch, not an emergency.",
+    "text": "Vanguard, you're cleared for launch.",
+    "synthesisText": "Vanguard! You're cleared for launch!",
+    "seconds": 2.149,
+    "files": {
+      "clean": "p02-r7/op.launch.r7b-clean.mp3",
+      "radio": "p02-r7/op.launch.r7b-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 2.208,
+      "radio": 2.208
+    },
+    "maxSeconds": 2.5,
+    "runtimeLimit": 2.5,
+    "fitsRuntime": true,
+    "source_revision": "p02-r7",
+    "reference_id": "P02-R2/op.hq.critical.original.b3",
+    "above_360_fraction": 0.056,
+    "guide": "call",
+    "guide_seed": 26129611,
+    "seed": 26129660,
+    "wav_sha256": "5d1b193a61c747088de9c6002f70e7b53b26997ea40d6a7457674c780d53bc5e",
+    "speaker_similarity": 0.9822,
+    "pitch_median_hz": 278.9,
+    "trials": [
+      {
+        "seed": 26129660,
+        "seconds": 2.149,
+        "pitch": 278.9,
+        "similarity": 0.9822
+      }
+    ],
+    "wall": 14.69
+  },
+  {
+    "id": "op.launch.r7c",
+    "runtimeId": "op.launch",
+    "role": "operator",
+    "voice": "C",
+    "voiceLabel": "C",
+    "scene": "launch",
+    "sceneLabel": "出击许可",
+    "style": "弹射节拍",
+    "identity": "P02-R2/op.hq.critical.original.b3",
+    "direction": "A pilot is waiting for the signal. Athletic, confident, alert. Say the callsign crisply, a quick natural pickup into a strongly stressed CLEARED, and hit the final word like a starting cue. Conversational middle register, one breath, no drawn-out vowels or upward squeal.",
+    "text": "Vanguard, you're cleared for launch.",
+    "synthesisText": "Vanguard, you're cleared for launch!",
+    "seconds": 2.031,
+    "files": {
+      "clean": "p02-r7/op.launch.r7c-clean.mp3",
+      "radio": "p02-r7/op.launch.r7c-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 2.088,
+      "radio": 2.088
+    },
+    "maxSeconds": 2.5,
+    "runtimeLimit": 2.5,
+    "fitsRuntime": true,
+    "source_revision": "p02-r7",
+    "reference_id": "P02-R2/op.hq.critical.original.b3",
+    "above_360_fraction": 0.268,
+    "guide": "release",
+    "guide_seed": 26129612,
+    "seed": 26129670,
+    "wav_sha256": "f070f1cef71e1a61ebc76aa030b569b0250f1e8a54e58b604669bfb6a6dbefef",
+    "speaker_similarity": 0.9837,
+    "pitch_median_hz": 308.5,
+    "trials": [
+      {
+        "seed": 26129670,
+        "seconds": 2.031,
+        "pitch": 308.5,
+        "similarity": 0.9837
+      }
+    ],
+    "wall": 13.51
+  },
+  {
+    "id": "op.launch.c2",
+    "role": "operator",
+    "voice": "C2",
+    "voiceLabel": "C2 · 03 分场表演",
+    "scene": "launch",
+    "sceneLabel": "出击许可",
+    "style": "03 分场表演",
+    "identity": "Selected 03 speaker embedding with new original scene-specific performances",
+    "direction": "The last indicator turned green. A crisp, relaxed go-ahead with a flicker of a smile. Say it to a friend in one breath, a tiny lift on the name, land on the clearance.",
+    "text": "Vanguard, you're cleared for launch.",
+    "synthesisText": "Vanguard, you're cleared for launch.",
+    "seconds": 2.081,
+    "encoded_seconds": {
+      "clean": 2.136,
+      "radio": 2.136
+    },
+    "files": {
+      "clean": "p02-r3/op.launch.c2-clean.mp3",
+      "radio": "p02-r3/op.launch.c2-radio.mp3"
+    },
+    "seed": 26124600,
+    "wall": 14.13,
+    "maxSeconds": 8,
+    "runtimeLimit": 2.5,
+    "fitsRuntime": true,
+    "runtimeId": "op.launch",
+    "source_revision": "p02-r3",
+    "method": "03 embedding + performance guide",
+    "reference_id": "P02-R2/op.hq.critical.original.b3",
+    "wav_sha256": "0a975705689aebe6cf55cce810da8b1d736dcdddc6af478b7bbdd3bb3e10d47b",
+    "speaker_similarity": 0.9846,
+    "guide": "All clear, you're good to go!",
+    "guide_seed": 26123001
+  }
+]

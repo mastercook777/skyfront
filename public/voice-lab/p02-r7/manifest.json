@@ -1,0 +1,43 @@
+{
+  "revision": "P02-R7",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3"
+  },
+  "filters": {
+    "clean": "highpass=f=70,loudnorm=I=-18:TP=-2:LRA=7",
+    "radio": "highpass=f=300,lowpass=f=3400,acompressor=threshold=0.12:ratio=3,loudnorm=I=-18:TP=-2:LRA=7"
+  },
+  "notes": {
+    "clearance": [
+      "Falcon, you're clear to go.",
+      "The flight deck is ready. Speak directly to one pilot, a calm, firm go-ahead. A clean projected callsign, a small beat, then a decisive emphasis on CLEAR and a compact downward landing. An experienced young teammate, focused and unsmiling. No breathy glamour."
+    ],
+    "call": [
+      "Raven! You're clear for takeoff!",
+      "Raise your voice just enough to cut through a loud flight deck. Call the name with bright focused energy. Brief pause for contact, a quick pickup into a firm authorization. Project without fear or strain. This is a controlled launch, not an emergency."
+    ],
+    "release": [
+      "Vector, you're cleared to go!",
+      "A pilot is waiting for the signal. Athletic, confident, alert. Say the callsign crisply, a quick natural pickup into a strongly stressed CLEARED, and hit the final word like a starting cue. Conversational middle register, one breath, no drawn-out vowels or upward squeal."
+    ]
+  },
+  "status": "audition only",
+  "script_sha256": "730d133822b9464afa442c497b8852ba6f7a25ae8ef0898ff2cf77fd258b0a18",
+  "sha256": {
+    "p02-r3/op.launch.c2-clean.mp3": "605bc3147918ae13365652f64d3c23759e7482bcfb56f46c5fd6427050ece199",
+    "p02-r3/op.launch.c2-radio.mp3": "efa10fe940ed89151ad6b32c08205efcb986862de830326546aa41e715a37832",
+    "p02-r7/op.launch.r7a-clean.mp3": "d78c6444ce236c1b962b07c67c64f1962940aebb46df0d2193f6f92858ce1fd1",
+    "p02-r7/op.launch.r7a-radio.mp3": "20c656d7341cb6f523ac129f6310bb45596fcc4ae5d7ed5de377cb1533410bec",
+    "p02-r7/op.launch.r7b-clean.mp3": "248e8891d587a3766fb7fcbbbfafb1ff86bf36573b59808f1e7bc29b7705462a",
+    "p02-r7/op.launch.r7b-radio.mp3": "406b57656d8ef0717bec590447c1bddb3321fc48a6a2bc816977383a473cf925",
+    "p02-r7/op.launch.r7c-clean.mp3": "96a60a3dbf13e2f516da6410307ee74c40130cff9bd2a4f2d91ef4248b207686",
+    "p02-r7/op.launch.r7c-radio.mp3": "0eb981c988ec5b10d46ebc349a875d4930416badb120aed0e57f02c9e587163b"
+  },
+  "guide_identity": "Young adult American woman, early twenties, natural light middle register. You are Rose on a live headset, speaking directly to a pilot you know well. Spontaneous conversational American English. Lively, clear, connected vowels, easy changes of pitch, audible human breath. Your confidence comes from quick thinking, not a low voice. No dramatic announcer projection.",
+  "reference_sha256": "c93d69a8a90c66462c323026cdac6154d69f6837ad52dca25995be228f479202",
+  "comparison": "op.launch.c2",
+  "start": 1.25,
+  "standby": 3.92,
+  "pilot": 4.8
+}
