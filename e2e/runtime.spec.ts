@@ -1,5 +1,19 @@
 import {test,expect} from '@playwright/test';
 
+test('opt-in Vanguard vs Bastion uses a distinct live rival and unchanged player HP',async({page})=>{
+ test.setTimeout(90000);
+ await page.goto('/game.html?prepare=1&rival=bastion');
+ const game=page.locator('#game');
+ await expect(page.locator('#deckDialog')).toBeVisible({timeout:30000});
+ await expect(page.locator('#deckDialog .deckHead small')).toContainText('VS BASTION');
+ await expect(game).toHaveAttribute('data-rival-frame','bastion');
+ await expect(game).toHaveAttribute('data-rival-base-hp','175');
+ await page.locator('#deckLaunch').click();
+ await expect(game).toHaveAttribute('data-session','match',{timeout:30000});
+ await expect(page.locator('#hp')).toHaveText('150/150');
+ await expect(page.locator('#rivalStatus')).toContainText('BASTION');
+});
+
 test('BASTION isolated field test starts a real match and fires Full Salvo from battle HUD',async({page},info)=>{
  test.setTimeout(120000);
  await page.goto('/game-astra.html?model=bastion&battle=1&camera=battle');
@@ -8,6 +22,7 @@ test('BASTION isolated field test starts a real match and fires Full Salvo from 
  await page.locator('#deckLaunch').click();
  await expect(game).toHaveAttribute('data-session','match',{timeout:20000});
  await expect(game).toHaveAttribute('data-airframe','bastion');
+ await expect(game).toHaveAttribute('data-rival-frame','vanguard');
  await expect(page.locator('#hp')).toHaveText('175/175');
  await expect(game).toHaveAttribute('data-production-match','false');
  await expect(page.locator('#matchTime')).not.toHaveText('7:00',{timeout:20000});

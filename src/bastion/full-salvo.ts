@@ -1,5 +1,6 @@
 import type {SpecialWeapon} from '../special-weapon'
 import type {Vec} from '../sim'
+import {GATLING_PAIR_DAMAGE_SCALE} from './gatling'
 
 // Lab tuning, intentionally independent of Vanguard's target lock and upgrades.
 // Provisional live-match reload from release; free training remains unrestricted.
@@ -10,6 +11,8 @@ export const FULL_SALVO_MISSILE_DAMAGE=3,FULL_SALVO_SPLASH=2.7,FULL_SALVO_DAMAGE
 // Large-area suppression must not multiply full single-target DPS over every unit.
 // Hero-only resistance keeps an isolated opposing frame from being deleted by 24 converging rockets.
 export const FULL_SALVO_GROUND_DAMAGE_SCALE=.35,FULL_SALVO_HERO_DAMAGE_SCALE=.4
+export const fullSalvoGroundDamage=(damage:number,hero:boolean)=>damage*GATLING_PAIR_DAMAGE_SCALE/FULL_SALVO_PAIR_INTERVAL*FULL_SALVO_DAMAGE_TICK*FULL_SALVO_GROUND_DAMAGE_SCALE*(hero?FULL_SALVO_HERO_DAMAGE_SCALE:1)
+export const fullSalvoMissileDamage=(hero:boolean,base=FULL_SALVO_MISSILE_DAMAGE)=>base*(hero?FULL_SALVO_HERO_DAMAGE_SCALE:1)
 export function salvoPoint(p:Vec,heading:number,offset:number,range=FULL_SALVO_RANGE):Vec{
  return {x:p.x+Math.sin(heading+offset)*range,z:p.z+Math.cos(heading+offset)*range}
 }

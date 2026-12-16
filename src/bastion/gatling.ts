@@ -3,6 +3,7 @@
 export const GATLING_INTERVAL=.08,GATLING_SPINUP=.16,GATLING_COAST=.24
 export const GATLING_PAIR_DAMAGE_SCALE=1.6*GATLING_INTERVAL/.24
 export const GATLING_HERO_DAMAGE_SCALE=.75
+export const gatlingPairDamage=(damage:number,hero:boolean)=>damage*GATLING_PAIR_DAMAGE_SCALE*(hero?GATLING_HERO_DAMAGE_SCALE:1);
 export class GatlingCycle{
  raise=0;spin=0;recoil=0
  private clock=0

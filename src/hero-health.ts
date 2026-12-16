@@ -10,8 +10,8 @@ export function heroHealthPosition(camera:T.Camera,position:{x:number;y:number;z
  const x=(center.x*.5+.5)*w,y=(1-Math.max(center.y,top.y))*.5*h-5;
  return {x,y,visible:center.z>=-1&&center.z<=1&&x>=36&&x<=w-36&&y>=18&&y<=h-4};
 }
-export function createHeroHealth(node:HTMLElement,enemy=false,playerName='Vanguard'){
- const name=enemy?'Rival':playerName;
+export function createHeroHealth(node:HTMLElement,enemy=false,playerName?:string){
+ const name=playerName??(enemy?'Rival':'Vanguard');
  node.className='heroWorldHealth';node.dataset.team=enemy?'enemy':'player';node.hidden=true;
  node.innerHTML='<span class="heroHealthLevel"></span><span class="heroHealthTrack"><b class="heroHealthDamage"></b><i></i></span>';
  const badge=node.querySelector<HTMLElement>('.heroHealthLevel')!,track=node.querySelector<HTMLElement>('.heroHealthTrack')!,fill=track.querySelector<HTMLElement>('i')!;

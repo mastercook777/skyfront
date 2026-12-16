@@ -1,3 +1,6 @@
+## v0.5.303 — BASTION opponent field test
+- [Fight BASTION as Vanguard](https://mastercook777.github.io/skyfront/game.html?prepare=1&rival=bastion). Actual VF-02 rig and fair weapon stats; heavy range control, telegraphed Full Salvo, paid army tactics and recovery. Default rival unchanged. Battle report includes enemy frame and Full Salvo cast count.
+
 ## v0.5.302 — Vanguard R4.3 in production
 - [Launch a match](https://mastercook777.github.io/skyfront/game.html?prepare=1) with the new VF-01 body, running and firing animations, hip-height carry, draw, slash and return. The light uses the 125% visual length. Attack range, timing, damage, aircraft and transformation are unchanged.
 - The Command Hub, its diagnostic displays and the Simulator use R4.3. The former Astra 07 body remains available for comparisons. Action review controls stay in the lab.

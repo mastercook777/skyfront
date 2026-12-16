@@ -61,6 +61,7 @@ bastion.type='button';
 bastion.id='bastionLab';
 bastion.textContent='VF-02 BASTION · 独立变形预览 ↗';
 bastion.onclick=()=>location.assign('./bastion.html');
+const bastionDuel=document.createElement('button');bastionDuel.type='button';bastionDuel.textContent='VANGUARD vs BASTION · 实战 ↗';bastionDuel.onclick=()=>location.assign('./game.html?prepare=1&rival=bastion');
 const bastionPlayable=document.createElement('button');bastionPlayable.id='bastionPlayable';bastionPlayable.type='button';bastionPlayable.textContent='VF-02 BASTION · 驾驶体验 ↗';bastionPlayable.onclick=()=>location.assign('./game-astra.html?model=bastion');
 const vanguard=document.createElement('button');
 vanguard.id='vanguardLab';vanguard.type='button';
@@ -70,7 +71,7 @@ const driver=document.createElement('button');
 driver.id='vanguardPlayable';driver.type='button';
 driver.textContent='VF-01 VANGUARD · R4.3 驾驶训练 ↗';
 driver.onclick=()=>location.assign('./game-astra.html?model=r43');
-section.append(h,driver,vanguard,bastionPlayable,bastion,switcher);
+section.append(h,driver,vanguard,bastionPlayable,bastionDuel,bastion,switcher);
 if(!legacy){const flight=document.createElement('button');flight.type='button';flight.id='airframeSwitch';flight.textContent=flightAstra?'Flight: ASTRA R1 · switch to legacy (reset)':'Flight: LEGACY · switch to ASTRA R1 (reset)';flight.onclick=()=>{const next=new URL(location.href);if(flightAstra)next.searchParams.delete('airframe');else next.searchParams.set('airframe','astra');location.assign(next.href);};section.append(flight);}
 if(!legacy){const r2=document.createElement('button');r2.type='button';r2.id='airframeR2Switch';r2.textContent=flightR2?'Flight: ASTRA R2 · switch to legacy (reset)':'Flight: switch to ASTRA R2 (reset)';r2.onclick=()=>{const next=new URL(location.href);next.searchParams.delete('gray');if(flightR2)next.searchParams.delete('airframe');else next.searchParams.set('airframe','r2');location.assign(next.href);};section.append(r2);if(flightR2){const g=document.createElement('button');g.type='button';g.textContent=gray?'R2: painted skin (reset)':'R2: gray model (reset)';g.onclick=()=>{const next=new URL(location.href);if(gray)next.searchParams.delete('gray');else next.searchParams.set('gray','1');location.assign(next.href);};section.append(g);}}
 if(!legacy){const b=document.createElement('button');b.type='button';b.id='airframeR3Switch';b.textContent=flightR3?'Flight: ASTRA R3 · switch to legacy (reset)':'Flight: switch to ASTRA R3 (reset)';b.onclick=()=>{const next=new URL(location.href);next.searchParams.delete('gray');if(flightR3)next.searchParams.delete('airframe');else next.searchParams.set('airframe','r3');location.assign(next.href);};section.append(b);if(flightR3){const g=document.createElement('button');g.type='button';g.textContent=gray?'R3: painted skin (reset)':'R3: gray model (reset)';g.onclick=()=>{const next=new URL(location.href);if(gray)next.searchParams.delete('gray');else next.searchParams.set('gray','1');location.assign(next.href);};section.append(g);}}
@@ -88,7 +89,7 @@ if(r43){
  game.dataset.vanguardModel='vf01-r43';game.dataset.airframe='07';title.textContent='Vanguard Lab · R4.3';
  h.textContent='VF-01 VANGUARD R4.3';
  switcher.textContent='旧版 Astra 07 · 驾驶对照 ↗';switcher.onclick=()=>location.assign('./game-astra.html?airframe=07');
- section.replaceChildren(h,vanguard,switcher,bastionPlayable);
+ section.replaceChildren(h,vanguard,switcher,bastionPlayable,bastionDuel);
  installReview(game,review,route.searchParams);
 }
 if(trial&&!bastionMode&&!r43)installTrial(section,game,trial);
@@ -100,7 +101,7 @@ if(bastionMode){
  game.dataset.vanguardModel='bastion-r3';game.dataset.airframe='bastion';title.textContent='BASTION Lab · R3';h.textContent='VF-02 BASTION R3 / FIELD TEST';
  const back=document.createElement('button');back.type='button';back.textContent='VF-01 VANGUARD · 驾驶体验 ↗';back.onclick=()=>location.assign('./game-astra.html?airframe=07');
  section.replaceChildren(h,back,bastion);
- const field=document.createElement('button');field.type='button';field.textContent='VF-02 BASTION · 实战测试 ↗';field.onclick=()=>location.assign('./game-astra.html?model=bastion&battle=1&camera=battle');section.insertBefore(field,back);
+ const field=document.createElement('button');field.type='button';field.textContent='VF-02 BASTION · 实战测试 ↗';field.onclick=()=>location.assign('./game-astra.html?model=bastion&battle=1&camera=battle');section.insertBefore(field,back);section.insertBefore(bastionDuel,back);
  const portrait=document.querySelector<HTMLElement>('#heroHud .cl-portrait')!;portrait.replaceChildren(Object.assign(document.createElement('span'),{textContent:'VF-02'}));portrait.classList.add('bastionIdentity');portrait.setAttribute('aria-label','BASTION');
  const desktopHint=document.querySelector<HTMLElement>('.battleKeys')!;desktopHint.innerHTML='<kbd>LMB / C</kbd> Load (hold) · <kbd>E</kbd> Drop · <kbd>RMB / F</kbd> Hold aim · release Full Salvo · <kbd>G</kbd> Skill · <kbd>Q</kbd> Upgrade · <kbd>1–5</kbd> Toggle units';
  const formation=document.querySelector<HTMLButtonElement>('#formationDemo')!;formation.disabled=true;
