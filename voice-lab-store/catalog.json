@@ -1608,6 +1608,206 @@
         "p02-r1/report.json": "bbdfee3aa1ab54cda88c513ad8ac4de69450da77ab2a62954f040b0696dbdff5"
       },
       "publishedAt": "2026-12-16T08:57:33.543722+00:00"
+    },
+    {
+      "version": {
+        "id": "P02-R2",
+        "label": "Rose V4 · B1 情绪复试",
+        "run": 49758915932,
+        "report": "p02-r2/report.json",
+        "items": [
+          {
+            "id": "op.hq.critical.original.b3",
+            "role": "operator",
+            "voice": "B3",
+            "voiceLabel": "B3 · 沉静 · 情绪试演 3",
+            "scene": "hq-critical",
+            "sceneLabel": "总部危急",
+            "style": "沉静 · 情绪试演 3",
+            "identity": "Native General American English woman of about thirty. An intelligent, composed flight controller on a carrier bridge speaking to one pilot over a headset. Natural American vowels, clear consonants. Restrained, intimate screen acting. Cool, focused mezzo voice with a firm lower middle register and clean, smooth resonance. Say the callsign, a short beat, then give clearance with quiet authority. Stress cleared. Brisk falling finish.",
+            "direction": "Sound the alarm with real urgency. Tight breath, sharp attack and a direct plea to the pilot. No screaming.",
+            "text": "HQ critical. We need you back.",
+            "synthesisText": "HQ critical! We need you back.",
+            "seconds": 2.519,
+            "encoded_seconds": {
+              "clean": 2.568,
+              "radio": 2.568
+            },
+            "files": {
+              "clean": "p02-r2/op.hq.critical.original.b3-clean.mp3",
+              "radio": "p02-r2/op.hq.critical.original.b3-radio.mp3"
+            },
+            "seed": 26122320,
+            "wall": 18.13,
+            "maxSeconds": 8,
+            "runtimeLimit": 3,
+            "fitsRuntime": true,
+            "runtimeId": "op.hq.critical.original",
+            "source_revision": "p02-r2",
+            "method": "B1 embedding + performance guide",
+            "reference_id": "P02-R1/op.launch.b1",
+            "wav_sha256": "c93d69a8a90c66462c323026cdac6154d69f6837ad52dca25995be228f479202",
+            "speaker_similarity": 0.9607,
+            "guide": "Vanguard! We are taking fire! Get back here!",
+            "guide_seed": 26121701
+          },
+          {
+            "id": "op.hq.critical.original.b4",
+            "role": "operator",
+            "voice": "B4",
+            "voiceLabel": "B4 · 沉静 · 情绪试演 4",
+            "scene": "hq-critical",
+            "sceneLabel": "总部危急",
+            "style": "沉静 · 情绪试演 4",
+            "identity": "Native General American English woman of about thirty. An intelligent, composed flight controller on a carrier bridge speaking to one pilot over a headset. Natural American vowels, clear consonants. Restrained, intimate screen acting. Cool, focused mezzo voice with a firm lower middle register and clean, smooth resonance. Say the callsign, a short beat, then give clearance with quiet authority. Stress cleared. Brisk falling finish.",
+            "direction": "In a quick, tense voice give a clipped warning, then urgently ask a trusted pilot for help. Stay composed.",
+            "text": "HQ critical. We need you back.",
+            "synthesisText": "HQ critical! We need you back.",
+            "seconds": 2.876,
+            "encoded_seconds": {
+              "clean": 2.928,
+              "radio": 2.928
+            },
+            "files": {
+              "clean": "p02-r2/op.hq.critical.original.b4-clean.mp3",
+              "radio": "p02-r2/op.hq.critical.original.b4-radio.mp3"
+            },
+            "seed": 26122420,
+            "wall": 21.22,
+            "maxSeconds": 8,
+            "runtimeLimit": 3,
+            "fitsRuntime": true,
+            "runtimeId": "op.hq.critical.original",
+            "source_revision": "p02-r2",
+            "method": "B1 embedding + performance guide",
+            "reference_id": "P02-R1/op.launch.b1",
+            "wav_sha256": "134b3d8a0112914675166ae7b8dcef5c91f98edc53c8c6866913ff8ec87c92bb",
+            "speaker_similarity": 0.9834,
+            "guide": "They broke through! We need you here, now!",
+            "guide_seed": 26121702
+          },
+          {
+            "id": "op.victory.b3",
+            "role": "operator",
+            "voice": "B3",
+            "voiceLabel": "B3 · 沉静 · 情绪试演 3",
+            "scene": "victory",
+            "sceneLabel": "胜利",
+            "style": "沉静 · 情绪试演 3",
+            "identity": "Native General American English woman of about thirty. An intelligent, composed flight controller on a carrier bridge speaking to one pilot over a headset. Natural American vowels, clear consonants. Restrained, intimate screen acting. Cool, focused mezzo voice with a firm lower middle register and clean, smooth resonance. Say the callsign, a short beat, then give clearance with quiet authority. Stress cleared. Brisk falling finish.",
+            "direction": "The pilot survived. A sudden rush of joyful relief, with a short exhale and a genuine smile.",
+            "text": "Mission complete. We did it!",
+            "synthesisText": "Mission complete. We did it!",
+            "seconds": 2.4,
+            "encoded_seconds": {
+              "clean": 2.448,
+              "radio": 2.448
+            },
+            "files": {
+              "clean": "p02-r2/op.victory.b3-clean.mp3",
+              "radio": "p02-r2/op.victory.b3-radio.mp3"
+            },
+            "seed": 26122330,
+            "wall": 15.12,
+            "maxSeconds": 8,
+            "runtimeLimit": 3,
+            "fitsRuntime": true,
+            "runtimeId": "op.victory",
+            "source_revision": "p02-r2",
+            "method": "B1 embedding + performance guide",
+            "reference_id": "P02-R1/op.launch.b1",
+            "wav_sha256": "ce6440bc5ac285a4d3cd53263aa33f74fb1f9dfc7cede491f8e34be4e079ddb4",
+            "speaker_similarity": 0.9792,
+            "guide": "You did it! We made it home!",
+            "guide_seed": 26121703
+          },
+          {
+            "id": "op.victory.b4",
+            "role": "operator",
+            "voice": "B4",
+            "voiceLabel": "B4 · 沉静 · 情绪试演 4",
+            "scene": "victory",
+            "sceneLabel": "胜利",
+            "style": "沉静 · 情绪试演 4",
+            "identity": "Native General American English woman of about thirty. An intelligent, composed flight controller on a carrier bridge speaking to one pilot over a headset. Natural American vowels, clear consonants. Restrained, intimate screen acting. Cool, focused mezzo voice with a firm lower middle register and clean, smooth resonance. Say the callsign, a short beat, then give clearance with quiet authority. Stress cleared. Brisk falling finish.",
+            "direction": "Tension finally releases. A smile breaks through on the second sentence. Soft, intimate, adult and sincere.",
+            "text": "Mission complete. We did it!",
+            "synthesisText": "Mission complete. We did it!",
+            "seconds": 2.537,
+            "encoded_seconds": {
+              "clean": 2.592,
+              "radio": 2.592
+            },
+            "files": {
+              "clean": "p02-r2/op.victory.b4-clean.mp3",
+              "radio": "p02-r2/op.victory.b4-radio.mp3"
+            },
+            "seed": 26122430,
+            "wall": 19.12,
+            "maxSeconds": 8,
+            "runtimeLimit": 3,
+            "fitsRuntime": true,
+            "runtimeId": "op.victory",
+            "source_revision": "p02-r2",
+            "method": "B1 embedding + performance guide",
+            "reference_id": "P02-R1/op.launch.b1",
+            "wav_sha256": "76cb3307476cbb208fd203e117f4ebc7403f5e9abc72cd57cd22c71b01e12f45",
+            "speaker_similarity": 0.9807,
+            "guide": "We made it. You really did it!",
+            "guide_seed": 26121704
+          },
+          {
+            "id": "op.defeat.b3",
+            "role": "operator",
+            "voice": "B3",
+            "voiceLabel": "B3 · 沉静 · 情绪试演 3",
+            "scene": "defeat",
+            "sceneLabel": "败北",
+            "style": "沉静 · 情绪试演 3",
+            "identity": "Native General American English woman of about thirty. An intelligent, composed flight controller on a carrier bridge speaking to one pilot over a headset. Natural American vowels, clear consonants. Restrained, intimate screen acting. Cool, focused mezzo voice with a firm lower middle register and clean, smooth resonance. Say the callsign, a short beat, then give clearance with quiet authority. Stress cleared. Brisk falling finish.",
+            "direction": "Disappointment weighs on the first sentence. Recover instantly and give a firm, clipped order to retreat.",
+            "text": "Mission lost. Fall back.",
+            "synthesisText": "Mission lost. Fall back.",
+            "seconds": 2.082,
+            "encoded_seconds": {
+              "clean": 2.136,
+              "radio": 2.136
+            },
+            "files": {
+              "clean": "p02-r2/op.defeat.b3-clean.mp3",
+              "radio": "p02-r2/op.defeat.b3-radio.mp3"
+            },
+            "seed": 26122340,
+            "wall": 16.11,
+            "maxSeconds": 8,
+            "runtimeLimit": 3,
+            "fitsRuntime": true,
+            "runtimeId": "op.defeat",
+            "source_revision": "p02-r2",
+            "method": "B1 embedding + performance guide",
+            "reference_id": "P02-R1/op.launch.b1",
+            "wav_sha256": "57b1c10f7c08f5d660b55744d59d5d1fe644dc57bfb687b7862d040d13ef2b51",
+            "speaker_similarity": 0.9805,
+            "guide": "We lost them. All units, pull back!",
+            "guide_seed": 26121705
+          }
+        ]
+      },
+      "assets": {
+        "p02-r2/manifest.json": "b46f82dd284650e818632720e3cb9574b94505026a834346e7c1fc4a9fd5d66f",
+        "p02-r2/op.defeat.b3-clean.mp3": "4a612a8ba2d448bfb1f93a727f4c25e1ac4c62c3092658e01c6cff60bd63eab6",
+        "p02-r2/op.defeat.b3-radio.mp3": "7b2670e7c17fb37fb7b3c442325bd21a661b8152b4b099d640fe6e891aa6081b",
+        "p02-r2/op.hq.critical.original.b3-clean.mp3": "fa1fcda359e0aef07b261f29599aab308118df10b126fca45a7cd323e6eec81c",
+        "p02-r2/op.hq.critical.original.b3-radio.mp3": "a192ef81153e3106f793dc4a87a672f14f3ccb2e919a5469c3b8529fb3b32019",
+        "p02-r2/op.hq.critical.original.b4-clean.mp3": "2ea230f0470bd8642d650498aaeaf6af9036969ecdc2e0b4a07bb42cf75acb1e",
+        "p02-r2/op.hq.critical.original.b4-radio.mp3": "e90cea928755561ff05d912d39fb3f5c4324dee5b2027dfd2668e7e92c65e06e",
+        "p02-r2/op.victory.b3-clean.mp3": "a4c42d510f7a125a212d31241f0e79a0585774aa2665db02a8f2722729bc21df",
+        "p02-r2/op.victory.b3-radio.mp3": "3e93768f85778431f6154addc633f672f821106b6999e0c9385ac96eb41822b4",
+        "p02-r2/op.victory.b4-clean.mp3": "9af4823a1965e5c7ba055ba1e57a11a100cba00b416b3a15bb437765facf0a12",
+        "p02-r2/op.victory.b4-radio.mp3": "5b1d45d9a2da153bfa51025eef10b7f39984fbbe9c90a43b4284e7c69515e875",
+        "p02-r2/report.json": "1ed5b1e8326e63341bdfbda1eca21dbead40dc7721bb0c60f147a1ef8d9b2fb4"
+      },
+      "publishedAt": "2026-12-16T09:04:51.880611+00:00"
     }
   ]
 }

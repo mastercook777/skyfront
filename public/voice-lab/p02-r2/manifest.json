@@ -1,0 +1,29 @@
+{
+  "revision": "P02-R2",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3"
+  },
+  "anchors": {
+    "B3": "P02-R1/op.launch.b1",
+    "B4": "P02-R1/op.launch.b1"
+  },
+  "filters": {
+    "clean": "highpass=f=70,loudnorm=I=-18:TP=-2:LRA=7",
+    "radio": "highpass=f=300,lowpass=f=3400,acompressor=threshold=0.12:ratio=3,loudnorm=I=-18:TP=-2:LRA=7"
+  },
+  "status": "audition only",
+  "script_sha256": "730d133822b9464afa442c497b8852ba6f7a25ae8ef0898ff2cf77fd258b0a18",
+  "sha256": {
+    "p02-r2/op.hq.critical.original.b3-clean.mp3": "fa1fcda359e0aef07b261f29599aab308118df10b126fca45a7cd323e6eec81c",
+    "p02-r2/op.hq.critical.original.b3-radio.mp3": "a192ef81153e3106f793dc4a87a672f14f3ccb2e919a5469c3b8529fb3b32019",
+    "p02-r2/op.hq.critical.original.b4-clean.mp3": "2ea230f0470bd8642d650498aaeaf6af9036969ecdc2e0b4a07bb42cf75acb1e",
+    "p02-r2/op.hq.critical.original.b4-radio.mp3": "e90cea928755561ff05d912d39fb3f5c4324dee5b2027dfd2668e7e92c65e06e",
+    "p02-r2/op.victory.b3-clean.mp3": "a4c42d510f7a125a212d31241f0e79a0585774aa2665db02a8f2722729bc21df",
+    "p02-r2/op.victory.b3-radio.mp3": "3e93768f85778431f6154addc633f672f821106b6999e0c9385ac96eb41822b4",
+    "p02-r2/op.victory.b4-clean.mp3": "9af4823a1965e5c7ba055ba1e57a11a100cba00b416b3a15bb437765facf0a12",
+    "p02-r2/op.victory.b4-radio.mp3": "5b1d45d9a2da153bfa51025eef10b7f39984fbbe9c90a43b4284e7c69515e875",
+    "p02-r2/op.defeat.b3-clean.mp3": "4a612a8ba2d448bfb1f93a727f4c25e1ac4c62c3092658e01c6cff60bd63eab6",
+    "p02-r2/op.defeat.b3-radio.mp3": "7b2670e7c17fb37fb7b3c442325bd21a661b8152b4b099d640fe6e891aa6081b"
+  }
+}
