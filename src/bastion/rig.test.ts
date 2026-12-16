@@ -54,19 +54,31 @@ describe('VF-02 lab rig',()=>{
   b.update(1,0,0,0,{...frame,target:new T.Vector3(0,1,10)})
   for(let i=0;i<2;i++)expect(b.muzzles[i].parent!.quaternion.angleTo(before[i])).toBeLessThan(1e-6)
  });
- it('shifts the weight from a cocked windup into a planted full-body gun ram, preserving both grips',()=>{
+ it('crosses both guns in staggered depth then sweeps them apart on the original melee hit clock',()=>{
   const b=createBastion(false),frame={fire:0,spin:0,recoil:0,speed:0,now:1000};
   const sample=(bash?:number)=>{b.update(1,0,0,null,{...frame,bash});b.root.updateMatrixWorld(true);};
   sample();
   const hands=b.hands.map(h=>h.getWorldPosition(new T.Vector3())),feet=b.feet.map(f=>f.getWorldPosition(new T.Vector3())),grips=b.muzzles.map(m=>m.parent!.matrix.clone());
   const idlePelvis=b.pelvis.position.clone();
-  sample(.22);const wind=b.hands[1].getWorldPosition(new T.Vector3()),windYaw=b.body.rotation.y;
-  expect(b.pelvis.position.z).toBeLessThan(idlePelvis.z-.18);
-  sample(BASTION_BASH_HIT);const hit=b.hands[1].getWorldPosition(new T.Vector3());
-  expect(hit.z-wind.z).toBeGreaterThan(1.5);
-  expect(b.body.rotation.y-windYaw).toBeLessThan(-.75);
-  expect(b.pelvis.position.y).toBeLessThan(idlePelvis.y-.22);
-  expect(b.feet[1].getWorldPosition(new T.Vector3()).z-feet[1].z).toBeGreaterThan(.6);
+  const muzzle=(i:number)=>b.muzzles[i].getWorldPosition(new T.Vector3());
+  sample(.21);
+  expect(muzzle(0).x).toBeGreaterThan(.5);
+  expect(muzzle(1).x).toBeLessThan(-.5);
+  expect(muzzle(0).z-muzzle(1).z).toBeGreaterThan(1);
+  expect(Math.min(muzzle(0).z,muzzle(1).z)).toBeGreaterThan(.75);
+  expect(b.pelvis.position.z).toBeLessThan(idlePelvis.z-.15);
+  expect(b.pelvis.position.y).toBeLessThan(idlePelvis.y-.25);
+  sample(BASTION_BASH_HIT);
+  expect(muzzle(0).x).toBeLessThan(-3);
+  expect(muzzle(1).x).toBeGreaterThan(3);
+  expect(b.pelvis.position.z).toBeGreaterThan(idlePelvis.z+.15);
+  expect(b.feet[1].getWorldPosition(new T.Vector3()).x-feet[1].x).toBeGreaterThan(.3);
+  sample(.40);
+  expect(muzzle(0).x).toBeLessThan(-4);
+  expect(muzzle(1).x).toBeGreaterThan(4);
+  // The thick gun envelopes must not pass through each other throughout the sweep.
+  const point=(i:number,z:number)=>b.muzzles[i].parent!.localToWorld(new T.Vector3(0,0,z));
+  const line=new T.Line3(),projected=new T.Vector3(),probe=new T.Vector3();
   for(let i=0;i<=108;i++){
    const p=i/108;sample(p);
    expect(new T.Box3().setFromObject(b.feet[0],true).min.y).toBeGreaterThan(-.012);
@@ -75,6 +87,12 @@ describe('VF-02 lab rig',()=>{
    if(bastionBashFoot(p,1).contact)expect(Math.abs(new T.Box3().setFromObject(b.feet[1],true).min.y)).toBeLessThan(.012);
    else expect(new T.Box3().setFromObject(b.feet[1],true).min.y).toBeGreaterThan(-.012);
    b.muzzles.forEach((m,j)=>expect(m.parent!.matrix.elements).toEqual(grips[j].elements));
+   const a=point(0,-.66),end=point(0,1.45);
+   line.set(point(1,-.66),point(1,1.45));
+   for(let j=0;j<=40;j++){
+    probe.lerpVectors(a,end,j/40);line.closestPointToPoint(probe,true,projected);
+    expect(probe.distanceTo(projected)).toBeGreaterThan(.70);
+   }
   }
   for(const stride of [.2,.45,1])for(let i=0;i<24;i++){
    const p=i/24;

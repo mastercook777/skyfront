@@ -1,3 +1,6 @@
+## v0.5.330 — Bastion dual-Gatling cross sweep
+- Replace the single-gun ram with a two-handed cross-and-sweep: chest-level crossed guns in staggered depth, shoulder-driven outward strike, planted weight transfer and controlled recovery. Preserve the 0.34s hit / 1.08s cycle, single-target damage, grips, gait and shared player/rival AI. Add pose and gun clearance regression coverage.
+
 ## v0.5.329 — Cleared for departure
 - Put the protagonists' faction insignia over the flight deck. Switch tunnel lights and glow to green on clearance, then follow one shallow climbing turn. Refine Vanguard's lower legs for the departure close-up.
 

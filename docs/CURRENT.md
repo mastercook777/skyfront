@@ -1,6 +1,10 @@
-# Current handoff — v0.5.329
+# Current handoff — v0.5.330
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Bastion melee animation V3 · v0.5.330
+
+Producer requests a chest-level double-Gatling X with an explosive outward sweep. Both guns remain held in their original grips, pass at staggered depth and sweep simultaneously toward the sides at the shared melee impact; the torso crouches then opens with a planted step and controlled recovery. The same 22 single-target damage, 5m / 5.1m ranges, 0.34s impact, 1.08s cycle, AI and Full Salvo remain unchanged. [Loop/scrub animation](https://mastercook777.github.io/skyfront/bastion.html?action=bash&rev=330). 56 focused tests passed; physical producer review pending.
 
 ## Flight Deck 01 · v0.5.329
 

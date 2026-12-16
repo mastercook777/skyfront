@@ -90,33 +90,72 @@ function glowTexture(){
  tex.magFilter=tex.minFilter=T.LinearFilter;tex.needsUpdate=true
  return tex
 }
-// The strike key uses the actual combat hit clock. Lower-body weight transfer
-// and asymmetric upper-body keys are authored in chassis space, not extra root motion.
+// The cross-and-sweep uses the original automatic melee clock. Wrist targets
+// are in shoulder-socket space: x is outward, y is relative height, z is forward.
+// Gun axes are signed in the same space. Stagger the two forward depths before
+// the X closes: both grips stay seated and the weapons pass on separate planes.
 export const BASTION_BASH_HIT=bastionMelee.windup/bastionMelee.duration
-const bashKeys=[
- // time, pelvis xyz, chest pitch/yaw/roll, right arm pitch/yaw/roll, elbow, wrist, left arm/elbow
- [0,                0,0,0,       0,0,0,        -.075,.045,.29,-.28,.07,       -.075,-.28],
- [.13,            -.10,-.18,-.16, -.10,.30,-.08, .25,.12,.43,-.95,.15,        -.07,-.52],
- [.22,            -.15,-.25,-.24, -.15,.43,-.10, .37,.14,.45,-1.10,.19,       -.07,-.58],
- [BASTION_BASH_HIT, .15,-.32,.38,   .24,-.48,.08, -1.02,-.14,.17,-.14,.34,     -.14,-.45],
- [.39,             .18,-.35,.44,   .29,-.55,.11, -1.12,-.13,.15,-.16,.35,     -.10,-.42],
- [.52,             .09,-.25,.21,   .13,-.26,.04, -.66,-.04,.26,-.56,.25,      -.25,-.50],
- [.68,            -.04,-.13,.04,   -.02,.09,-.04,-.24,.06,.32,-.62,.13,       -.22,-.40],
- [.86,              0,-.07,0,     0,.045,0,    -.09,.045,.29,-.36,.08,       -.10,-.30],
- [1,                0,0,0,       0,0,0,        -.075,.045,.29,-.28,.07,       -.075,-.28],
-] as const
+type SweepLimb=readonly [number,number,number,number,number,number]
+type SweepKey={t:number;body:readonly [number,number,number,number,number,number];left:SweepLimb;right:SweepLimb}
+const low:SweepLimb=[.38,-1.24,.32,.13,-.46,.87]
+const crossKeys:readonly SweepKey[]=[
+ {t:0,body:[0,0,0,0,0,0],left:low,right:low},
+ {t:.10,body:[0,-.14,-.09,.07,0,0],left:[-.14,-.72,1.18,-.66,.59,.46],right:[-.16,-.55,.96,-.70,.65,-.04]},
+ {t:.21,body:[0,-.30,-.18,.14,0,.015],left:[-.35,-.46,1.46,-.70,.51,.50],right:[-.38,-.39,1.05,-.78,.61,-.04]},
+ {t:.245,body:[0,-.31,-.16,.15,0,.01],left:[-.35,-.46,1.46,-.70,.51,.50],right:[-.38,-.39,1.05,-.78,.61,-.04]},
+ {t:BASTION_BASH_HIT,body:[0,-.19,.20,.045,0,-.015],left:[.51,-.36,1.10,.76,.04,.65],right:[.58,-.36,.93,.78,.02,.63]},
+ {t:.40,body:[0,-.10,.25,-.10,0,0],left:[1.00,-.32,.65,.97,.08,.23],right:[1.03,-.30,.62,.98,.08,.18]},
+ {t:.52,body:[0,-.15,.10,-.05,0,.01],left:[.87,-.58,.70,.95,-.14,.28],right:[.91,-.57,.65,.96,-.12,.24]},
+ {t:.72,body:[0,-.09,.02,.02,0,0],left:[.53,-.96,.66,.62,-.32,.71],right:[.55,-.97,.63,.61,-.33,.72]},
+ {t:.88,body:[0,-.02,0,0,0,0],left:low,right:low},
+ {t:1,body:[0,0,0,0,0,0],left:low,right:low},
+]
 function bashAt(progress:number){
  const p=clamp(progress,0,1);let i=1
- while(i<bashKeys.length-1&&p>bashKeys[i][0])i++
- const a=bashKeys[i-1],b=bashKeys[i],u=smoothstep(p,a[0],b[0])
- return a.map((x,k)=>lerp(x,b[k],u))
+ while(i<crossKeys.length-1&&p>crossKeys[i].t)i++
+ const a=crossKeys[i-1],b=crossKeys[i],u=smoothstep(p,a.t,b.t)
+ const mix=(x:readonly number[],y:readonly number[])=>x.map((v,k)=>lerp(v,y[k],u))
+ return {body:mix(a.body,b.body),left:mix(a.left,b.left),right:mix(a.right,b.right)}
 }
 export function bastionBashFoot(p:number,side:number){
  if(side<0)return {z:0,x:0,lift:0,contact:true}
  const advance=smoothstep(p,.055,BASTION_BASH_HIT)*(1-smoothstep(p,.61,.94))
- const step=(Math.sin(Math.PI*clamp((p-.055)/(BASTION_BASH_HIT-.055),0,1))*.25+
-  Math.sin(Math.PI*clamp((p-.61)/.33,0,1))*.17)
- return {z:.68*advance,x:.11*advance,lift:step,contact:step<1e-6}
+ const step=(Math.sin(Math.PI*clamp((p-.055)/(BASTION_BASH_HIT-.055),0,1))*.21+
+  Math.sin(Math.PI*clamp((p-.61)/.33,0,1))*.16)
+ return {z:.31*advance,x:.37*advance,lift:step,contact:step<1e-6}
+}
+// Solve the two rigid arm links, keeping the elbow down/out and placing the
+// whole closed wrist (and therefore its original attached gun) on the key.
+function sweepArm(side:number){
+ const target=v(),dir=v(),pole=v(),upper=v(),lower=v(),axisX=v(),axisY=v(),axisZ=v()
+ const gunAxis=v(),gunUp=v(),gunRight=v(),m=new T.Matrix4()
+ const qArm=new T.Quaternion(),qFore=new T.Quaternion(),qElbow=new T.Quaternion(),qHand=new T.Quaternion(),qInv=new T.Quaternion()
+ const restFix=new T.Quaternion().setFromUnitVectors(v(side*.05,-.789,0).normalize(),v(0,-1,0))
+ const upperLen=Math.hypot(.05,.789),lowerLen=.7
+ return (key:number[],arm:T.Group,elbow:T.Group,hand:T.Group,gun:T.Group,weight:number)=>{
+  target.set(side*key[0],key[1],key[2]).sub(arm.position)
+  const d=clamp(target.length(),.15,upperLen+lowerLen-.012)
+  dir.copy(target).normalize()
+  pole.set(side*.8,-1,.02);pole.addScaledVector(dir,-pole.dot(dir)).normalize()
+  const along=(upperLen*upperLen+d*d-lowerLen*lowerLen)/(2*d)
+  upper.copy(dir).multiplyScalar(along).addScaledVector(pole,Math.sqrt(Math.max(0,upperLen*upperLen-along*along)))
+  lower.copy(dir).multiplyScalar(d).sub(upper)
+  axisX.crossVectors(pole,dir).normalize()
+  // Choose a stable outward elbow plane (same sign for both limbs).
+  if(axisX.x<0)axisX.negate()
+  axisY.copy(upper).normalize().negate();axisZ.crossVectors(axisX,axisY).normalize()
+  qArm.setFromRotationMatrix(m.makeBasis(axisX,axisY,axisZ)).multiply(restFix)
+  axisY.copy(lower).normalize().negate();axisZ.crossVectors(axisX,axisY).normalize()
+  qFore.setFromRotationMatrix(m.makeBasis(axisX,axisY,axisZ))
+  qElbow.copy(qArm).invert().multiply(qFore)
+  gunAxis.set(side*key[3],key[4],key[5]).normalize()
+  gunUp.set(0,1,0).addScaledVector(gunAxis,-gunAxis.y).normalize()
+  gunRight.crossVectors(gunUp,gunAxis).normalize()
+  gunUp.crossVectors(gunAxis,gunRight).normalize()
+  qHand.setFromRotationMatrix(m.makeBasis(gunRight,gunUp,gunAxis)).multiply(qInv.copy(gun.quaternion).invert())
+  qHand.premultiply(qInv.copy(qFore).invert())
+  arm.quaternion.slerp(qArm,weight);elbow.quaternion.slerp(qElbow,weight);hand.quaternion.slerp(qHand,weight)
+ }
 }
 export type BastionFrame={bash?:number;wave?:number;punch?:number;aimMove?:{x:number;z:number};heat?:number;brace?:number;salvo?:number;backstep?:number;fire:number;spin:number;recoil:number;target?:T.Vector3|null;speed:number;now:number;engine?:boolean}
 // Like Vanguard's shared bridge tracks, each module has a flight socket and a
@@ -132,7 +171,7 @@ export function createBastion(near=true){
  const basisInv=new T.Quaternion(),correction=new T.Quaternion(),blend=new T.Quaternion()
  const inverse=new T.Matrix4(),local=new T.Matrix4()
  let gaitPhase=0,gaitStride=0,idle=0,breath=0,load=0,kick=0,grounded=false,action:BastionFrame|undefined
- let bash:number[]|null=null,bashBlend=0,bashLegs=0
+ let bash:ReturnType<typeof bashAt>|null=null,bashBlend=0,bashLegs=0
  const plumes:T.Mesh[]=[],guns:T.Group[]=[],rotors:T.Group[]=[],salvoPods:T.Group[]=[],salvoPorts:T.Object3D[][]=[],hotBarrels:T.Mesh<T.CylinderGeometry,T.MeshBasicMaterial>[]=[]
  const halos:T.Sprite[]=[],light=new T.SpriteMaterial({map:glowTexture(),color:0xff9b35,
   blending:T.AdditiveBlending,depthWrite:false,toneMapped:false})
@@ -197,6 +236,7 @@ export function createBastion(near=true){
   })
   carriage.add(arm)
   arm.position.set(0,0,0)
+  const articulateSweep=sweepArm(s)
   const gun=pivot(hand,'gatling'+s)
   const belt=gatling(gun,s,near);guns.push(gun);rotors.push(gun.getObjectByName('gatling-rotor') as T.Group)
   const glow=new T.Mesh(new T.CylinderGeometry(.254,.254,.098,16,1,true),new T.MeshBasicMaterial({color:0xd94f24,transparent:true,opacity:0,depthWrite:false,toneMapped:false}));glow.rotation.x=Math.PI/2;glow.position.z=1.36;glow.visible=false;rotors[rotors.length-1].add(glow);hotBarrels.push(glow)
@@ -266,21 +306,12 @@ export function createBastion(near=true){
     s*lerp(.035*open,.045,pose),s*lerp(lerp(half,.353,open),lerp(.29,.26,fire),pose))
    elbow.rotation.set(lerp(-.654*open,lerp(-.28,-.36,fire)+elbowLag-.042*recoil,pose),0,-s*lerp(.246*open,.14,pose))
    hand.rotation.set(lerp(.104*open,.07,pose),0,-s*lerp(lerp(half,.093,open),.09,pose))
-   // A compact wind-up opens into one shoulder-led strike; the opposite
-   // gun stays in a low defensive guard. Blend only the limb pose, not the grip.
-   if(bash){
-    const right=s>0
-    arm.rotation.x=lerp(arm.rotation.x,right?bash[7]:bash[12],bashBlend)
-    arm.rotation.y=lerp(arm.rotation.y,right?bash[8]:-.045,bashBlend)
-    arm.rotation.z=lerp(arm.rotation.z,right?bash[9]:-.31,bashBlend)
-    elbow.rotation.x=lerp(elbow.rotation.x,right?bash[10]:bash[13],bashBlend)
-    hand.rotation.x=lerp(hand.rotation.x,right?bash[11]:.10,bashBlend)
-   }
    belt.scale.y=lerp(.268,1,smoothstep(f,.232,.792))
    gun.rotation.set(lerp(1.221*open,lerp(.82,1.10,fire),pose),s*lerp(.061*open,lerp(.13,.025,fire),pose),0)
    gun.scale.setScalar(lerp(1.03,1.26,open))
    gun.position.set(0,-.423*gun.scale.y,0).applyQuaternion(gun.quaternion)
    gun.position.y-=.142
+   if(bash)articulateSweep(s<0?bash.left:bash.right,arm,elbow,hand,gun,bashBlend)
    cluster.scale.setScalar(1-.998*smoothstep(f,.167,.547))
    cluster.position.y=cluster.scale.y*-.392
    cluster.visible=f<.547
@@ -313,9 +344,9 @@ export function createBastion(near=true){
     -.19*brace-.054*kick+idle*.023*Math.sin(breath)
    pelvis.position.z+=.086*brace-.047*kick
    if(bash){
-    pelvis.position.x+=bash[1]*bashLegs
-    pelvis.position.y+=bash[2]*bashLegs
-    pelvis.position.z+=bash[3]*bashLegs
+    pelvis.position.x+=bash.body[0]*bashLegs
+    pelvis.position.y+=bash.body[1]*bashLegs
+    pelvis.position.z+=bash.body[2]*bashLegs
    }
    for(const target of walkTargets){
     const aimStep=frame?.aimMove?bastionAimFoot(phase,gaitStride,target.side,frame.aimMove):null
@@ -359,13 +390,13 @@ export function createBastion(near=true){
   const tracking=aim===null?0:Math.atan2(Math.sin(aim),Math.cos(aim))*smoothstep(f,.95,1)
   body.rotation.y=clamp(tracking+twist,-1.15,1.15)
   if(bash){
-   body.rotation.x+=bash[4]*bashBlend
-   body.rotation.y=clamp(body.rotation.y+bash[5]*bashBlend,-1.45,1.45)
-   body.rotation.z+=bash[6]*bashBlend
+   body.rotation.x+=bash.body[3]*bashBlend
+   body.rotation.y=clamp(body.rotation.y+bash.body[4]*bashBlend,-1.45,1.45)
+   body.rotation.z+=bash.body[5]*bashBlend
   }
   const scan=.113*idle*Math.tanh(2.3*Math.sin(.57*breath))
   head.rotation.set(.103*t-nod*.75-settle*.72-.077*brace+.024*kick,
-   scan-twist*.72-(bash?bash[5]*bashBlend*.85:0),-roll*.72-(bash?bash[6]*bashBlend*.65:0))
+   scan-twist*.72-(bash?bash.body[4]*bashBlend*.85:0),-roll*.72-(bash?bash.body[5]*bashBlend*.65:0))
   head.scale.setScalar(.01+1.065*smoothstep(f,.55,.878))
   head.visible=f>.55
   deckGroup.scale.setScalar(1-.999*smoothstep(f,.231,.683))
