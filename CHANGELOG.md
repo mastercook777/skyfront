@@ -1,3 +1,6 @@
+## v0.5.295 — OP V2 U4.1
+- [Watch the visor close-up](https://mastercook777.github.io/skyfront/op-v2u.html?cue=salvo&rev=295) or [compare U4](https://mastercook777.github.io/skyfront/op-v2u.html?cut=u4&cue=salvo&rev=295). The pilot glances across the visor as four brighter reflections turn from diamonds into squares.
+
 ## v0.5.294 — VF-02 BASTION heavy motion
 - [Watch the driving sequence](https://mastercook777.github.io/skyfront/game-astra.html?model=bastion&action=demo&camera=close) or [try battle scale](https://mastercook777.github.io/skyfront/game-astra.html?model=bastion&action=demo&camera=battle). The frame shifts its weight, settles into each step and braces under successive missile waves. Dual fire gets a short hot core, directional hit sparks and lingering barrel heat. Press R to replay. Combat tuning stays at v0.5.284.
 

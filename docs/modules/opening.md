@@ -4,9 +4,9 @@ Producer approved isolated formal OP/title on 2026-12-11. This does not pass the
 ## New cast review (2026-12-15)
 Producer requests a static first pass in the OP lab. Use /sortie.html?cast=new (append &preview=title for direct Title) and /battle-sortie.html?cast=new for the Hub insert. Existing timing, soundtrack and launch/formation assets unchanged. New pilot, helmet and Operator PNG masters are normalized into alpha WebP at build; no legacy blink/hair patches applied. Production and mounted runtime retain the approved previous cast until acceptance. No mouth/eye animation.
 
-## OP V2 U4 · 2026-12-16
+## OP V2 U4.1 · 2026-12-16
 
-The newer /op-v2u.html defaults to U4. Tap to show 入场 and 齐射 shortcuts. Use ?cut=u3 for the previous cut. Preserve Take 1 and all 15 boundaries. The production root and battle rules stay unchanged.
+The newer /op-v2u.html defaults to U4.1. Use ?cue=salvo to start at 26.84 s and append &cut=u4 to compare with the previous visor. Both irises shift once under fixed lids. The four reflections turn from diamonds to squares for 150 ms each, with a brief amber glint. Keep their original staggered placement. Tap to show 入场 and 齐射 shortcuts. Use ?cut=u3 for the earlier valley. Preserve Take 1 and all 15 boundaries. The production root and battle rules stay unchanged.
 
 Keep mountain skirts outside the cinematic corridor. Use battle variants for the six crossings, bases, districts, repair sites and both armies. Preserve the long river paths and raid staging. The R4.3 body uses D4 and a seekable action sample at the original 24.56352 s hit. Astra 07 retains A2 KEY paint with a higher orbit and satin finish. The helmet insert uses the existing pilot painting, staggered visor reflections and the original hand drawings at 28.805 s. Keep the eyes readable and clear both insets before the wide shot.
 

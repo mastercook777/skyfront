@@ -1,4 +1,4 @@
-# Current handoff — v0.5.294
+# Current handoff — v0.5.295
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -20,9 +20,9 @@ v0.5.282 resolves the two live comms backgrounds against the document URL so bun
 
 The earlier compact HUD height check, runtime controller/audio/Simulator checks and opening cache test remain separate issues. See the [evidence and run links](history/2026-12-15.md). Investigate them separately from battlefield art. Retain the approved P33 Hub, Astra 07 A2 KEY, R7 escorts and formal opening. VF-02 BASTION remains an opt-in match in the [model lab](modules/vanguard-spec.md). Keep PR #32 paused.
 
-## OP V2 U4 · review
+## OP V2 U4.1 · review
 
-[Full OP](https://mastercook777.github.io/skyfront/op-v2u.html?rev=293) · [Title](https://mastercook777.github.io/skyfront/op-v2u.html?preview=title&rev=293). Review terrain at 20.32s, R4.3 at 24.56s, wing markings and visor at 28.64s, then three strong gusts per 12s. Use ?cut=u3 for comparison. Build, 162 focused tests, Chrome playback, simulated touch and seek checks passed locally. Review on physical iOS pending. Root and play retain their own models. See [opening](modules/opening.md).
+[Visor](https://mastercook777.github.io/skyfront/op-v2u.html?cue=salvo&rev=295) · [Earlier cut](https://mastercook777.github.io/skyfront/op-v2u.html?cut=u4&cue=salvo&rev=295) · [Full OP](https://mastercook777.github.io/skyfront/op-v2u.html?rev=295). Check one small glance and four staggered diamond-to-square reflections at phone scale. Build and 93 focused tests passed. Physical iOS and producer review pending. The production opening remains unchanged. See [opening](modules/opening.md).
 
 ## OP V2 T · review only
 Workspace → 演出与角色 → OP V2 T (/op-v2t.html, ?preview=title for idle). Sustained foreground close-up before the 3D hit. New lossless cast mattes with registered local cel animation. Check hair, headset and shoulders on physical iOS. Formal OP and prior labs retained. Producer review pending.

@@ -15,8 +15,9 @@ export function salvoTarget(i:number,t:number){
  const u=clamp((t-hit)/.25),drift=clamp((Math.min(t,hit)-RAID_CLOUD_ACCENT)/(SALVO_END-RAID_CLOUD_ACCENT)),evade=ease((Math.min(t,hit)-29.45)/1.9),side=i%2?1:-1;
  return {x:x+side*(drift*2+evade*5)+Math.sin(drift*4+i)*1.4,y:y+Math.sin(drift*3+i)*1.4+(i===0||i===3?-1:1)*evade*3,z:z+drift*7,hit,visible:t<hit+.19,roll:side*(.12+.63*evade)+u*side*1.9};
 }
+export const salvoLockEnd=(i:number)=>27.53+.055+i*.16+.30;
 export function salvoCue(t:number){
- const active=t>=start&&t<SALVO_END,lock=Array.from({length:4},(_,i)=>ease((t-27.53-.055-i*.16)/.30));
+ const active=t>=start&&t<SALVO_END,lock=Array.from({length:4},(_,i)=>ease(1+(t-salvoLockEnd(i))/.30));
  const left=active?ease((t-27.53)/.19)*(1-ease((t-28.92)/.28)):0,right=active?ease((t-28.05)/.18)*(1-ease((t-29.26)/.25)):0;
  return {active,lock,left,right,press:ease((t-28.61)/.195)*(1-ease((t-29.10)/.23)),fire:t>=SALVO_FIRE,locked:lock.filter(v=>v>=.999).length};
 }

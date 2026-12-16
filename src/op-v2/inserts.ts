@@ -1,6 +1,7 @@
 import {clamp,ease} from '../sortie-timeline';
 import {RAID_HIT} from '../sortie-raid';
-import {salvoCue,SALVO_FIRE} from '../sortie-salvo';
+import {glance,gaze,reflection} from './visor';
+import {salvoCue,SALVO_FIRE,salvoLockEnd} from '../sortie-salvo';
 import {fireControl,releaseControl} from '../sortie-salvo-cutin';
 import {glow} from './cast';
 
@@ -97,7 +98,7 @@ export function volley(c:C,t:number,consoleArt:HTMLImageElement,ready:HTMLImageE
 
 // A reflected read on the existing helmet painting. Keep the eyes clear
 // and the aircraft visible while the original two hand drawings change.
-export function visorVolley(c:C,t:number,pilot:HTMLImageElement,ready:HTMLImageElement,pressed:HTMLImageElement){
+export function visorVolley(c:C,t:number,pilot:HTMLImageElement,ready:HTMLImageElement,pressed:HTMLImageElement,focus=false){
  const q=salvoCue(t);
  if(!q.active)return;
  const age=t-SALVO_FIRE;
@@ -108,6 +109,8 @@ export function visorVolley(c:C,t:number,pilot:HTMLImageElement,ready:HTMLImageE
   c.translate(279+24*settle,132-10*settle+4*pulse);
   c.scale(zoom,zoom);c.translate(-945,-404);
   c.drawImage(pilot,0,0,1672,941);
+  const shift=focus?gaze(t):0;
+  glance(c,pilot,shift);
   c.save();
   c.clip(new Path2D('M687 355L722 309Q1090 455 1237 209Q1229 412 1113 589L968 625L713 451Z'));
   c.globalCompositeOperation='screen';
@@ -122,6 +125,9 @@ export function visorVolley(c:C,t:number,pilot:HTMLImageElement,ready:HTMLImageE
    const [x,y,s,angle]=reflections[i],r=13-w*4;
    c.save();
    c.translate(x+drift*s,y+drift*angle+2.5*Math.sin(3*t+i*1.6));
+   if(focus){
+    c.scale(s,s);reflection(c,t-salvoLockEnd(i));c.restore();continue;
+   }
    c.rotate(angle);c.scale(s*(1-Math.abs(angle)*.5),s);
    c.strokeStyle=w>.92?'#ffd38e':'#69ddffad';c.lineWidth=2.4;
    c.beginPath();c.moveTo(-r,0);c.lineTo(0,-r);c.lineTo(r,0);c.lineTo(0,r);c.closePath();c.stroke();
@@ -134,8 +140,8 @@ export function visorVolley(c:C,t:number,pilot:HTMLImageElement,ready:HTMLImageE
    c.restore();
   }
   const glint=flash((t-28.31)/.27);
-  glow(c,874,420,98,6,'#83e8ff',.82*glint);
-  glow(c,874,420,19,18,'#e8ffff',glint);
+  glow(c,874+7.4*shift,420-1.15*shift,98,6,'#83e8ff',.82*glint);
+  glow(c,874+7.4*shift,420-1.15*shift,19,18,'#e8ffff',glint);
   glow(c,995,474,362,128,'#ffad55',.41*pulse);
   c.restore();
  });

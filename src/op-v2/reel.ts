@@ -70,7 +70,7 @@ export class Reel{
  private swing?:HTMLImageElement;
  readonly images=[this.rear,this.rail,this.low,this.up,this.radio,this.hand,this.console];
  constructor(readonly studio?:Studio){
-  this.salvo=studio?.field?(c,t,_console,ready,pressed)=>visorVolley(c,t,this.up,ready,pressed):studio?.volley??salvo;
+  this.salvo=studio?.field?(c,t,_console,ready,pressed)=>visorVolley(c,t,this.up,ready,pressed,studio.visorFocus):studio?.volley??salvo;
   if(studio)this.images.push(this.signal=cel('wingbeat'));
   else this.images.push(this.coil=cel('coil'),this.swing=cel('swing'));
  }

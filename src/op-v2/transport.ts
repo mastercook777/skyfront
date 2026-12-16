@@ -30,7 +30,9 @@ function dismiss(){
 }
 app.addEventListener('pointermove',dismiss);
 app.addEventListener('click',dismiss);
-watch.onclick=()=>{app.classList.remove('inspect');play.click()};
+const salvoStart=!!reel?.studio?.field&&new URLSearchParams(location.search).get('cue')==='salvo';
+const salvoTime=26.84;
+watch.onclick=()=>{if(salvoStart&&!play.disabled){jump(salvoTime);return}app.classList.remove('inspect');play.click()};
 function jump(seconds:number){
  const seek=get('seek') as HTMLInputElement;
  seek.value=String(seconds);seek.dispatchEvent(new Event('input'));
@@ -46,7 +48,7 @@ if(reel){
   get('strike-cue').insertAdjacentHTML('beforebegin','<button id="valley-cue">入场</button>');
   get('strike-cue').insertAdjacentHTML('afterend','<button id="salvo-cue">齐射</button>');
   get('valley-cue').onclick=()=>jump(18.36);
-  get('salvo-cue').onclick=()=>jump(26.84);
+  get('salvo-cue').onclick=()=>jump(salvoTime);
  }
 }
 document.addEventListener('keydown',event=>{
@@ -61,7 +63,7 @@ function transport(playing:boolean,failure:string,progress:string){
  }else if(app.dataset.state==='running')app.dataset.state='paused';
  if(app.dataset.state!=='loading')return;
  watch.disabled=!ready;
- watch.textContent=failure?'重新加载':ready?'▶　播放完整演出':'准备演出中…';
+ watch.textContent=failure?'重新加载':ready?(salvoStart?'▶　从齐射开始':'▶　播放完整演出'):'准备演出中…';
  get('progress').textContent=failure||(ready?(stage.dataset.audio==='loaded'?'轻触画面显示控制栏　 /　空格暂停':'音乐加载失败 · 点击重试'):progress);
  if(failure||ready&&stage.dataset.audio!=='loaded'){
   watch.disabled=false;watch.onclick=()=>location.reload();
