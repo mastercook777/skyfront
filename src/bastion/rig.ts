@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {noseFold} from '../transform-timing'
 import {ANKLE_HEIGHT} from '../gait'
+import {bastionMelee} from '../melee'
 import {glowTrail} from '../astra/flight-07'
 import {shin,thigh} from '../astra/balance'
 import {pivot, type Point, Skin,hull,steel,gunmetal,ink} from './skin'
@@ -89,6 +90,34 @@ function glowTexture(){
  tex.magFilter=tex.minFilter=T.LinearFilter;tex.needsUpdate=true
  return tex
 }
+// The strike key uses the actual combat hit clock. Lower-body weight transfer
+// and asymmetric upper-body keys are authored in chassis space, not extra root motion.
+export const BASTION_BASH_HIT=bastionMelee.windup/bastionMelee.duration
+const bashKeys=[
+ // time, pelvis xyz, chest pitch/yaw/roll, right arm pitch/yaw/roll, elbow, wrist, left arm/elbow
+ [0,                0,0,0,       0,0,0,        -.075,.045,.29,-.28,.07,       -.075,-.28],
+ [.13,            -.10,-.18,-.16, -.10,.30,-.08, .25,.12,.43,-.95,.15,        -.07,-.52],
+ [.22,            -.15,-.25,-.24, -.15,.43,-.10, .37,.14,.45,-1.10,.19,       -.07,-.58],
+ [BASTION_BASH_HIT, .15,-.32,.38,   .24,-.48,.08, -1.02,-.14,.17,-.14,.34,     -.14,-.45],
+ [.39,             .18,-.35,.44,   .29,-.55,.11, -1.12,-.13,.15,-.16,.35,     -.10,-.42],
+ [.52,             .09,-.25,.21,   .13,-.26,.04, -.66,-.04,.26,-.56,.25,      -.25,-.50],
+ [.68,            -.04,-.13,.04,   -.02,.09,-.04,-.24,.06,.32,-.62,.13,       -.22,-.40],
+ [.86,              0,-.07,0,     0,.045,0,    -.09,.045,.29,-.36,.08,       -.10,-.30],
+ [1,                0,0,0,       0,0,0,        -.075,.045,.29,-.28,.07,       -.075,-.28],
+] as const
+function bashAt(progress:number){
+ const p=clamp(progress,0,1);let i=1
+ while(i<bashKeys.length-1&&p>bashKeys[i][0])i++
+ const a=bashKeys[i-1],b=bashKeys[i],u=smoothstep(p,a[0],b[0])
+ return a.map((x,k)=>lerp(x,b[k],u))
+}
+export function bastionBashFoot(p:number,side:number){
+ if(side<0)return {z:0,x:0,lift:0,contact:true}
+ const advance=smoothstep(p,.055,BASTION_BASH_HIT)*(1-smoothstep(p,.61,.94))
+ const step=(Math.sin(Math.PI*clamp((p-.055)/(BASTION_BASH_HIT-.055),0,1))*.25+
+  Math.sin(Math.PI*clamp((p-.61)/.33,0,1))*.17)
+ return {z:.68*advance,x:.11*advance,lift:step,contact:step<1e-6}
+}
 export type BastionFrame={bash?:number;wave?:number;punch?:number;aimMove?:{x:number;z:number};heat?:number;brace?:number;salvo?:number;backstep?:number;fire:number;spin:number;recoil:number;target?:T.Vector3|null;speed:number;now:number;engine?:boolean}
 // Like Vanguard's shared bridge tracks, each module has a flight socket and a
 // posed mech socket. One rendered assembly travels between them, in root space.
@@ -103,6 +132,7 @@ export function createBastion(near=true){
  const basisInv=new T.Quaternion(),correction=new T.Quaternion(),blend=new T.Quaternion()
  const inverse=new T.Matrix4(),local=new T.Matrix4()
  let gaitPhase=0,gaitStride=0,idle=0,breath=0,load=0,kick=0,grounded=false,action:BastionFrame|undefined
+ let bash:number[]|null=null,bashBlend=0,bashLegs=0
  const plumes:T.Mesh[]=[],guns:T.Group[]=[],rotors:T.Group[]=[],salvoPods:T.Group[]=[],salvoPorts:T.Object3D[][]=[],hotBarrels:T.Mesh<T.CylinderGeometry,T.MeshBasicMaterial>[]=[]
  const halos:T.Sprite[]=[],light=new T.SpriteMaterial({map:glowTexture(),color:0xff9b35,
   blending:T.AdditiveBlending,depthWrite:false,toneMapped:false})
@@ -236,17 +266,15 @@ export function createBastion(near=true){
     s*lerp(.035*open,.045,pose),s*lerp(lerp(half,.353,open),lerp(.29,.26,fire),pose))
    elbow.rotation.set(lerp(-.654*open,lerp(-.28,-.36,fire)+elbowLag-.042*recoil,pose),0,-s*lerp(.246*open,.14,pose))
    hand.rotation.set(lerp(.104*open,.07,pose),0,-s*lerp(lerp(half,.093,open),.09,pose))
-   // Both grips remain seated. The right gun body drives forward, the left
-   // arm braces; wind-up, strike and return are tied to the shared hit clock.
-   const bash=action?.bash??-1
-   if(bash>=0&&grounded){
-    const wind=smoothstep(bash,0,.18)*(1-smoothstep(bash,.18,.315))
-    const thrust=smoothstep(bash,.18,.315)*(1-smoothstep(bash,.34,.83))
-    const strike=s>0?1:.38
-    arm.position.z+=strike*(.26*thrust-.14*wind)
-    arm.rotation.x+=strike*(-.92*thrust+.23*wind)
-    arm.rotation.z-=s*.11*thrust
-    elbow.rotation.x+=strike*(-.44*wind+.14*thrust)
+   // A compact wind-up opens into one shoulder-led strike; the opposite
+   // gun stays in a low defensive guard. Blend only the limb pose, not the grip.
+   if(bash){
+    const right=s>0
+    arm.rotation.x=lerp(arm.rotation.x,right?bash[7]:bash[12],bashBlend)
+    arm.rotation.y=lerp(arm.rotation.y,right?bash[8]:-.045,bashBlend)
+    arm.rotation.z=lerp(arm.rotation.z,right?bash[9]:-.31,bashBlend)
+    elbow.rotation.x=lerp(elbow.rotation.x,right?bash[10]:bash[13],bashBlend)
+    hand.rotation.x=lerp(hand.rotation.x,right?bash[11]:.10,bashBlend)
    }
    belt.scale.y=lerp(.268,1,smoothstep(f,.232,.792))
    gun.rotation.set(lerp(1.221*open,lerp(.82,1.10,fire),pose),s*lerp(.061*open,lerp(.13,.025,fire),pose),0)
@@ -266,25 +294,50 @@ export function createBastion(near=true){
   const planted=smoothstep(f,.985,1),fire=clamp(frame?.fire??0,0,1)
   const brace=planted*clamp(frame?.brace??0,0,1)
   const w=smoothstep(gaitStride,0,.28)
-  idle=frame?planted*(1-w)*(1-fire)*(1-brace):0
+  const attack=frame?.bash??-1
+  bash=f>.985&&attack>=0&&attack<=1?bashAt(attack):null
+  bashBlend=bash?smoothstep(attack,0,.075)*(1-smoothstep(attack,.88,1)):0
+  // Do not lock the player's feet during locomotion. The authored step and
+  // planted stance dominate when stationary, the gait dominates at full speed.
+  bashLegs=bashBlend*(1-smoothstep(gaitStride,.12,.64))
+  idle=frame?planted*(1-w)*(1-fire)*(1-brace)*(1-bashBlend):0
   breath=(frame?.now??0)*.00166
   // The pelvis yields just after contact, then pushes back up over the support leg.
   const step=((phase/Math.PI)%1+1)%1
   load=w*smoothstep(step,0,.16)*(1-smoothstep(step,.16,.61))
   kick=planted*((frame?.punch??0)+.27*(frame?.wave??0))
-  grounded=gaitStride>0||brace>0||idle>0||kick>0
+  grounded=gaitStride>0||brace>0||idle>0||kick>0||bashBlend>0
   if(grounded){
    pelvis.position.x=-.127*w*Math.sin(phase-.09)+idle*.030*Math.sin(breath*.5)
    pelvis.position.y=lerp(3.085,2.955-.027*Math.cos(2*phase),w)-.058*load
     -.19*brace-.054*kick+idle*.023*Math.sin(breath)
    pelvis.position.z+=.086*brace-.047*kick
+   if(bash){
+    pelvis.position.x+=bash[1]*bashLegs
+    pelvis.position.y+=bash[2]*bashLegs
+    pelvis.position.z+=bash[3]*bashLegs
+   }
    for(const target of walkTargets){
     const aimStep=frame?.aimMove?bastionAimFoot(phase,gaitStride,target.side,frame.aimMove):null
     const step=aimStep??bastionMotionFoot(phase,gaitStride,target.side,frame?.backstep??0)
     target.x=lerp(target.idleX,target.side*(.94+(aimStep?.lateral??0)*.26)+(aimStep?.x??0),w)
     target.z=lerp(target.idleZ,step.z,w)
     target.pitch=step.pitch*w;target.yaw=target.side*lerp(.231,.209,w)
-    target.y=soleHeight(target.pitch)+step.lift*w
+    let lift=step.lift*w
+    if(bash){
+     const foot=bastionBashFoot(attack,target.side)
+     target.x=lerp(target.x,target.idleX+foot.x,bashLegs)
+     target.z=lerp(target.z,target.idleZ+foot.z,bashLegs)
+     target.pitch=lerp(target.pitch,0,bashLegs)
+     target.yaw=lerp(target.yaw,target.side*.231,bashLegs)
+     lift=lerp(lift,foot.lift,bashLegs)
+    }
+    target.y=soleHeight(target.pitch)+lift
+   }
+   // Preserve a support sole while entering/exiting the bash step from a walk.
+   const unsupported=bashLegs>0?Math.min(...walkTargets.map(target=>target.y-soleHeight(target.pitch))):0
+   for(const target of walkTargets){
+    target.y-=Math.max(0,unsupported)
     const dx=target.x-pelvis.position.x-target.side*.436,dz=target.z-pelvis.position.z
     pelvis.position.y=Math.min(pelvis.position.y,target.y+Math.sqrt(Math.max(.01,(thigh+shin-.004)**2-dx*dx-dz*dz)))
    }
@@ -305,15 +358,14 @@ export function createBastion(near=true){
   body.rotation.z=roll-.009*idle*Math.sin(breath*.5)
   const tracking=aim===null?0:Math.atan2(Math.sin(aim),Math.cos(aim))*smoothstep(f,.95,1)
   body.rotation.y=clamp(tracking+twist,-1.15,1.15)
-  if(frame?.bash!==undefined&&frame.bash>=0&&f>.985){
-   const wind=smoothstep(frame.bash,0,.18)*(1-smoothstep(frame.bash,.18,.315))
-   const thrust=smoothstep(frame.bash,.18,.315)*(1-smoothstep(frame.bash,.34,.83))
-   body.rotation.x+=.09*wind-.16*thrust
-   body.rotation.y+=.14*wind-.12*thrust
+  if(bash){
+   body.rotation.x+=bash[4]*bashBlend
+   body.rotation.y=clamp(body.rotation.y+bash[5]*bashBlend,-1.45,1.45)
+   body.rotation.z+=bash[6]*bashBlend
   }
   const scan=.113*idle*Math.tanh(2.3*Math.sin(.57*breath))
   head.rotation.set(.103*t-nod*.75-settle*.72-.077*brace+.024*kick,
-   scan-twist*.72,-roll*.72)
+   scan-twist*.72-(bash?bash[5]*bashBlend*.85:0),-roll*.72-(bash?bash[6]*bashBlend*.65:0))
   head.scale.setScalar(.01+1.065*smoothstep(f,.55,.878))
   head.visible=f>.55
   deckGroup.scale.setScalar(1-.999*smoothstep(f,.231,.683))
@@ -342,7 +394,7 @@ export function createBastion(near=true){
     p.scale.set(.92,length,.92);p.position.set(0,0,-1.474-.725*length)
    }
   }
-  light.opacity=planted*fire*(frame?.recoil??0)*.86
+  light.opacity=planted*fire*(frame?.recoil??0)*.86*(1-bashBlend)
   for(const halo of halos){
    halo.visible=light.opacity>.02
    halo.scale.setScalar(halo.visible?1.44+.64*brace:0)

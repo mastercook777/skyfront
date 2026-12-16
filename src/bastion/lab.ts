@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {createBastion} from './rig'
+import {bastionMelee} from '../melee'
 
 const stage=document.querySelector('main')!
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
@@ -52,6 +53,8 @@ const buttons=[...document.querySelectorAll<HTMLButtonElement>('[data-view]')]
 const pressed=(e:HTMLElement,yes:boolean)=>e.setAttribute('aria-pressed',String(yes))
 let form=T.MathUtils.clamp(Number(params.get('form')??1)||0,0,1)
 let resume=0
+let bashPreview=params.get('action')==='bash',bashPlaying=bashPreview,bashTime=0,slow=params.get('slow')==='1'
+if(bashPreview)form=1
 let view=params.get('view')||'three',direction=0,dirty=true,manual=false
 function frame(){
  const t=T.MathUtils.smoothstep(form,.29,.91)
@@ -71,23 +74,30 @@ function frame(){
  dirty=true
 }
 function pose(){
- rig.update(form)
- slider.value=String(Math.round(form*1000))
- percent.textContent=Math.round(form*100)+'%'
+ const progress=Math.min(1,bashTime/bastionMelee.duration)
+ rig.update(form,0,0,null,bashPreview?{bash:progress,fire:0,spin:0,recoil:0,speed:0,now:0}:undefined)
+ slider.value=String(Math.round((bashPreview?progress:form)*1000))
+ slider.setAttribute('aria-label',bashPreview?'近战进度':'变形进度')
+ percent.textContent=Math.round((bashPreview?progress:form)*100)+'%'
+ pressed(el('bash'),bashPreview)
+ el('bash').textContent=bashPreview?(bashPlaying?'暂停近战':'播放近战'):'近战'
+ el('slow').hidden=!bashPreview
+ pressed(el('slow'),slow)
  pressed(el('jet'),form===0)
  pressed(el('mech'),form===1)
  el('play').textContent=direction?'暂停':'变形'
  pad.visible=form>.79
  pad.scale.setScalar(T.MathUtils.smoothstep(form,.79,1))
- if(!manual)frame()
+ if(!manual&&!bashPreview)frame()
  dirty=true
 }
 function seek(f:number){
- direction=resume=0;form=f;manual=false;pose()
+ direction=resume=0;bashPreview=bashPlaying=false;form=f;manual=false;pose()
 }
 el('jet').onclick=()=>seek(0)
 el('mech').onclick=()=>seek(1)
 el('play').onclick=()=>{
+ if(bashPreview){bashPreview=bashPlaying=false;form=1}
  if(direction){resume=direction;direction=0}
  else{
   direction=resume||(form>=.5?-1:1);resume=0
@@ -96,7 +106,13 @@ el('play').onclick=()=>{
  }
  pose()
 }
-slider.oninput=()=>{direction=resume=0;form=+slider.value/1000;pose()}
+el('bash').onclick=()=>{
+ if(bashPreview){bashPlaying=!bashPlaying;if(bashPlaying&&bashTime>=bastionMelee.duration)bashTime=0}
+ else{direction=resume=0;form=1;bashPreview=bashPlaying=true;bashTime=0;if(!manual)frame()}
+ pose()
+}
+el('slow').onclick=()=>{slow=!slow;pose()}
+slider.oninput=()=>{direction=resume=0;if(bashPreview){bashPlaying=false;bashTime=+slider.value/1000*bastionMelee.duration}else form=+slider.value/1000;pose()}
 for(const b of buttons)b.onclick=()=>{view=b.dataset.view!;frame()}
 orbit.addEventListener('change',()=>{dirty=true})
 orbit.addEventListener('start',()=>{manual=true;buttons.forEach(b=>pressed(b,false))})
@@ -119,6 +135,10 @@ function render(now:number){
  if(direction){
   form=T.MathUtils.clamp(form+direction*dt/2.65,0,1)
   if(form===0||form===1)direction=0
+  pose()
+ }
+ if(bashPreview&&bashPlaying){
+  bashTime=(bashTime+dt*(slow?.3:1))%(bastionMelee.duration+.65)
   pose()
  }
  if(orbit.autoRotate)orbit.update(dt)

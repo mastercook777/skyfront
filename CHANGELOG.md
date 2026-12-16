@@ -1,3 +1,6 @@
+## v0.5.325 — Bastion gun ram motion V2
+- Re-author the bash with a crouched asymmetric wind-up, right-foot plant at impact, weight transfer, torso-driven ram, overshoot and controlled recovery. Maintain the shared combat hit clock, both grips and gait support. Add loop, scrub and slow review in the existing Bastion Lab. No combat balance or AI changes.
+
 ## v0.5.324 — Rose V4 style and perspective study
 - Compare new three-quarter mouth drawings with D10 during uninterrupted P02 speech. Index the existing public tracks and add a mobile listening room with both signals for all 23 cues. Production stays on R12.
 

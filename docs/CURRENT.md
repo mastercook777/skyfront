@@ -1,6 +1,10 @@
-# Current handoff — v0.5.324
+# Current handoff — v0.5.325
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Bastion melee animation V2 · v0.5.325
+
+Producer confirms Vanguard's close-range advantage in v0.5.324 but rejects the shallow bash motion. Re-author the existing 1.08s gun ram: cock the strike arm and transfer weight back, advance the right foot and drive the hips/chest/arm through the 0.34s impact, hold the follow-through then recover. Stationary support remains planted, walking blends into the move; grips stay attached, no root displacement or new gameplay effects. All damage, ranges, timing, AI and Full Salvo remain unchanged. [Loop/scrub animation](https://mastercook777.github.io/skyfront/bastion.html?action=bash&rev=325). 56 focused tests and desktop/mobile-size local rendering checks passed; producer physical device review pending.
 
 ## Rose V4 mouth review · v0.5.324
 

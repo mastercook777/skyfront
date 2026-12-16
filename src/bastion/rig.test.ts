@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest'
 import * as T from 'three'
-import {createBastion,advanceBastionWalk,bastionWalkFoot,bastionBackstepFoot,bastionAimFoot} from './rig'
+import {createBastion,advanceBastionWalk,bastionWalkFoot,bastionBackstepFoot,bastionAimFoot,bastionBashFoot,BASTION_BASH_HIT} from './rig'
 import {BastionMotion} from './motion'
 import {RetreatController} from '../astra/backstep'
 import {GatlingCycle,GATLING_INTERVAL,GATLING_PAIR_DAMAGE_SCALE} from './gatling'
@@ -54,16 +54,41 @@ describe('VF-02 lab rig',()=>{
   b.update(1,0,0,0,{...frame,target:new T.Vector3(0,1,10)})
   for(let i=0;i<2;i++)expect(b.muzzles[i].parent!.quaternion.angleTo(before[i])).toBeLessThan(1e-6)
  });
- it('animates a planted gun-body bash without separating either grip or leaving a residual pose',()=>{
+ it('shifts the weight from a cocked windup into a planted full-body gun ram, preserving both grips',()=>{
   const b=createBastion(false),frame={fire:0,spin:0,recoil:0,speed:0,now:1000};
-  b.update(1,0,0,null,frame);
+  const sample=(bash?:number)=>{b.update(1,0,0,null,{...frame,bash});b.root.updateMatrixWorld(true);};
+  sample();
   const hands=b.hands.map(h=>h.getWorldPosition(new T.Vector3())),feet=b.feet.map(f=>f.getWorldPosition(new T.Vector3())),grips=b.muzzles.map(m=>m.parent!.matrix.clone());
-  b.update(1,0,0,null,{...frame,bash:.315});
-  expect(b.hands[1].getWorldPosition(new T.Vector3()).distanceTo(hands[1])).toBeGreaterThan(.15);
-  b.feet.forEach((f,i)=>expect(f.getWorldPosition(new T.Vector3()).distanceTo(feet[i])).toBeLessThan(1e-6));
-  b.muzzles.forEach((m,i)=>expect(m.parent!.matrix.elements).toEqual(grips[i].elements));
-  b.update(1,0,0,null,frame);
-  b.hands.forEach((h,i)=>expect(h.getWorldPosition(new T.Vector3()).distanceTo(hands[i])).toBeLessThan(1e-6));
+  const idlePelvis=b.pelvis.position.clone();
+  sample(.22);const wind=b.hands[1].getWorldPosition(new T.Vector3()),windYaw=b.body.rotation.y;
+  expect(b.pelvis.position.z).toBeLessThan(idlePelvis.z-.18);
+  sample(BASTION_BASH_HIT);const hit=b.hands[1].getWorldPosition(new T.Vector3());
+  expect(hit.z-wind.z).toBeGreaterThan(1.5);
+  expect(b.body.rotation.y-windYaw).toBeLessThan(-.75);
+  expect(b.pelvis.position.y).toBeLessThan(idlePelvis.y-.22);
+  expect(b.feet[1].getWorldPosition(new T.Vector3()).z-feet[1].z).toBeGreaterThan(.6);
+  for(let i=0;i<=108;i++){
+   const p=i/108;sample(p);
+   expect(new T.Box3().setFromObject(b.feet[0],true).min.y).toBeGreaterThan(-.012);
+   expect(b.feet[0].getWorldPosition(new T.Vector3()).distanceTo(feet[0])).toBeLessThan(.01);
+   expect(Math.abs(new T.Box3().setFromObject(b.feet[0],true).min.y)).toBeLessThan(.012);
+   if(bastionBashFoot(p,1).contact)expect(Math.abs(new T.Box3().setFromObject(b.feet[1],true).min.y)).toBeLessThan(.012);
+   else expect(new T.Box3().setFromObject(b.feet[1],true).min.y).toBeGreaterThan(-.012);
+   b.muzzles.forEach((m,j)=>expect(m.parent!.matrix.elements).toEqual(grips[j].elements));
+  }
+  for(const stride of [.2,.45,1])for(let i=0;i<24;i++){
+   const p=i/24;
+   b.update(1,i*Math.PI/12,stride,0,{...frame,bash:p});
+   const soles=b.feet.map(f=>new T.Box3().setFromObject(f,true).min.y);
+   expect(Math.min(...soles)).toBeGreaterThan(-.012);
+   expect(Math.min(...soles)).toBeLessThan(.012);
+  }
+  sample();b.hands.forEach((h,i)=>expect(h.getWorldPosition(new T.Vector3()).distanceTo(hands[i])).toBeLessThan(1e-6));
+  for(const form of [0,.5,.95]){
+    b.update(form,0,0,null,frame);const before=b.hands.map(h=>h.getWorldPosition(new T.Vector3()));
+    b.update(form,0,0,null,{...frame,bash:BASTION_BASH_HIT});
+    b.hands.forEach((h,i)=>expect(h.getWorldPosition(new T.Vector3()).distanceTo(before[i])).toBeLessThan(1e-6));
+  }
  });
  it('uses a walk-only distance clock and lifts both shoulders for paired fire',()=>{
   const b=createBastion(false),frame={fire:0,spin:0,recoil:0,speed:8,now:1000};

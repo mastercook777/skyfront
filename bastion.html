@@ -45,9 +45,9 @@ output{min-width:4ch;color:var(--gold)}
 </header>
 <main><small id="meter"></small></main>
 <footer>
-<section><button id="jet">战机</button><button id="play">变形</button><button id="mech">人形</button></section>
+<section><button id="jet">战机</button><button id="play">变形</button><button id="mech">人形</button><button id="bash" aria-pressed="false">近战</button></section>
 <input id="form" aria-label="变形进度" type="range" min="0" max="1000" value="1000">
-<output></output><button id="spin" aria-pressed="false">旋转</button><button id="gray" aria-pressed="false">灰模</button>
+<output></output><button id="slow" aria-pressed="false" hidden>慢放</button><button id="spin" aria-pressed="false">旋转</button><button id="gray" aria-pressed="false">灰模</button>
 </footer>
 <script type="module" src="/src/bastion/lab.ts"></script>
 </body></html>
