@@ -26,6 +26,19 @@ const swingKeys=[
  [0,-1,0,.20],[.18,-.91,.18,.34],[.40,-.48,.39,.24],
  [.62,.18,.40,.015],[.83,.78,.19,-.12],[1,1,0,-.10]
 ] as const
+// Monotone cubic tangents carry velocity across swing keys. Zero the slope
+// only at the ends of a swing or a genuine change of direction.
+function swingSlope(k:number,axis:1|2|3){
+ if(!k||k===swingKeys.length-1)return 0
+ const a=swingKeys[k-1],b=swingKeys[k],c=swingKeys[k+1]
+ const left=(b[axis]-a[axis])/(b[0]-a[0]),right=(c[axis]-b[axis])/(c[0]-b[0])
+ return left*right<=0?0:2*left*right/(left+right)
+}
+function swingAt(k:number,t:number,axis:1|2|3){
+ const a=swingKeys[k-1],b=swingKeys[k],span=b[0]-a[0],u=(t-a[0])/span
+ return lerp(a[axis],b[axis],u*u*(3-2*u))+
+  span*u*(1-u)*((1-u)*swingSlope(k-1,axis)-u*swingSlope(k,axis))
+}
 export function bastionWalkFoot(phase:number,stride:number,side:number){
  const u=((phase/tau+(side<0?0:.5))%1+1)%1
  const contact=u<support,t=contact?u/support:(u-support)/(1-support)
@@ -33,8 +46,7 @@ export function bastionWalkFoot(phase:number,stride:number,side:number){
  if(contact)return {z:span*(1-2*t),lift:0,pitch:weight*(-.10*(1-smoothstep(t,0,.18))+.20*smoothstep(t,.76,1)),contact}
  let k=1
  while(k<swingKeys.length-1&&t>swingKeys[k][0])k++
- const a=swingKeys[k-1],b=swingKeys[k],ease=smoothstep(t,a[0],b[0])
- return {z:span*lerp(a[1],b[1],ease),lift:weight*lerp(a[2],b[2],ease),pitch:weight*lerp(a[3],b[3],ease),contact}
+ return {z:span*swingAt(k,t,1),lift:weight*swingAt(k,t,2),pitch:weight*swingAt(k,t,3),contact}
 }
 // The same ankle-space clock, played through the opposite contact sequence.
 // Toe-first contact and heel release retain a planted support in reverse.
@@ -66,7 +78,18 @@ function soleHeight(pitch:number){
  const c=Math.cos(pitch),s=Math.sin(pitch)
  return Math.max(.22*c-.443*1.083*s,.22*c+.802*1.083*s,.217*c+.872*1.083*s)
 }
-export type BastionFrame={aimMove?:{x:number;z:number};heat?:number;brace?:number;salvo?:number;backstep?:number;fire:number;spin:number;recoil:number;target?:T.Vector3|null;speed:number;now:number;engine?:boolean}
+// Reuse one soft radial falloff across both muzzle sockets. No light or bloom pass.
+function glowTexture(){
+ const n=48,rgba=new Uint8Array(n*n*4)
+ for(let i=0;i<n*n;i++){
+  const r=Math.hypot(i%n+.5-n/2,Math.floor(i/n)+.5-n/2)/(n/2)
+  rgba.set([255,255,255,Math.round(255*Math.max(0,1-r)**2.4)],i*4)
+ }
+ const tex=new T.DataTexture(rgba,n,n)
+ tex.magFilter=tex.minFilter=T.LinearFilter;tex.needsUpdate=true
+ return tex
+}
+export type BastionFrame={wave?:number;punch?:number;aimMove?:{x:number;z:number};heat?:number;brace?:number;salvo?:number;backstep?:number;fire:number;spin:number;recoil:number;target?:T.Vector3|null;speed:number;now:number;engine?:boolean}
 // Like Vanguard's shared bridge tracks, each module has a flight socket and a
 // posed mech socket. One rendered assembly travels between them, in root space.
 export function createBastion(near=true){
@@ -76,9 +99,13 @@ export function createBastion(near=true){
  const pelvis=pivot(root,'pelvis'),body=pivot(pelvis,'body'),head=pivot(body,'head',0,1.688,.107)
  deck(deckGroup)
  torso(pelvis,body,head)
+ const grip=v(),offset=v(),desired=v(),forward=v()
+ const basisInv=new T.Quaternion(),correction=new T.Quaternion(),blend=new T.Quaternion()
  const inverse=new T.Matrix4(),local=new T.Matrix4()
- let gaitPhase=0,gaitStride=0,action:BastionFrame|undefined
+ let gaitPhase=0,gaitStride=0,idle=0,breath=0,load=0,kick=0,grounded=false,action:BastionFrame|undefined
  const plumes:T.Mesh[]=[],guns:T.Group[]=[],rotors:T.Group[]=[],salvoPods:T.Group[]=[],salvoPorts:T.Object3D[][]=[],hotBarrels:T.Mesh<T.CylinderGeometry,T.MeshBasicMaterial>[]=[]
+ const halos:T.Sprite[]=[],light=new T.SpriteMaterial({map:glowTexture(),color:0xff9b35,
+  blending:T.AdditiveBlending,depthWrite:false,toneMapped:false})
  const walkTargets:Array<{x:number;y:number;z:number;yaw:number;pitch:number;idleX:number;idleZ:number;side:number}>=[]
  const joints:Array<(f:number)=>void>=[]
  const tracks:Array<(f:number)=>void>=[]
@@ -142,8 +169,12 @@ export function createBastion(near=true){
   arm.position.set(0,0,0)
   const gun=pivot(hand,'gatling'+s)
   const belt=gatling(gun,s,near);guns.push(gun);rotors.push(gun.getObjectByName('gatling-rotor') as T.Group)
-  const glow=new T.Mesh(new T.CylinderGeometry(.246,.246,.12,16,1,true),new T.MeshBasicMaterial({color:0xd94f24,transparent:true,opacity:0,depthWrite:false,toneMapped:false}));glow.rotation.x=Math.PI/2;glow.position.z=1.36;glow.visible=false;rotors[rotors.length-1].add(glow);hotBarrels.push(glow)
-  muzzles.push(pivot(gun,'muzzle'+s,0,0,1.451))
+  const glow=new T.Mesh(new T.CylinderGeometry(.254,.254,.098,16,1,true),new T.MeshBasicMaterial({color:0xd94f24,transparent:true,opacity:0,depthWrite:false,toneMapped:false}));glow.rotation.x=Math.PI/2;glow.position.z=1.36;glow.visible=false;rotors[rotors.length-1].add(glow);hotBarrels.push(glow)
+  const muzzle=pivot(gun,'muzzle'+s,0,0,1.451)
+  muzzles.push(muzzle)
+  const halo=new T.Sprite(light)
+  halo.position.z=.16;halo.name='bastion-muzzle-light';halo.renderOrder=1
+  muzzle.add(halo);halos.push(halo)
   const cluster=pivot(outer,'rockets'+s,s*1.654,-.392,.166)
   rockets(cluster,s)
   const roll=.213,yaw=.231*s,dz=s===1?.04:.164
@@ -156,7 +187,7 @@ export function createBastion(near=true){
   const idleAnkle=v(0,-thigh,0).add(v(0,-shin,0).applyAxisAngle(v(1),flex)).applyQuaternion(standing)
   const target={x:0,y:0,z:0,yaw:0,pitch:0,idleX:hip.position.x+idleAnkle.x,idleZ:idleAnkle.z,side:s};walkTargets.push(target)
   const direction=v(),pole=v(),idlePole=v(),upper=v(),axisX=v(),axisY=v(),axisZ=v(),basis=new T.Matrix4()
-  const idleHinge=v(1).applyQuaternion(standing)
+  const idleHinge=v(1).applyQuaternion(standing),planted=new T.Quaternion(),angles=new T.Euler()
   joints.push(f=>{
    const t=smoothstep(f,.094,.894),open=smoothstep(f,.216,.869)
    hip.quaternion.identity().slerp(standing,t)
@@ -164,7 +195,7 @@ export function createBastion(near=true){
    foot.rotation.set(-.29,0,0)
    foot.scale.z=lerp(.673,1.083,t)
    foot.quaternion.slerp(footLock,t)
-   if(gaitStride>0||(action?.brace??0)>0&&f>.985){
+   if(grounded){
     // Solve the knee in the plane defined by the ankle and the outward
     // foot heading. A pole projected perpendicular to the hip-to-ankle line
     // turns the knee without shifting the planted ankle.
@@ -185,8 +216,8 @@ export function createBastion(near=true){
     hip.quaternion.setFromRotationMatrix(basis.makeBasis(axisX,axisY,axisZ))
     const bend=Math.acos(clamp((d*d-thigh*thigh-shin*shin)/(2*thigh*shin),-1,1))
     knee.rotation.x=bend
-    const planted=new T.Quaternion().setFromEuler(new T.Euler(target.pitch,target.yaw,0,'YXZ'))
-    foot.quaternion.copy(hip.quaternion).multiply(new T.Quaternion().setFromAxisAngle(v(1),bend)).invert().multiply(planted)
+    planted.setFromEuler(angles.set(target.pitch,target.yaw,0,'YXZ'))
+    foot.quaternion.copy(hip.quaternion).multiply(knee.quaternion).invert().multiply(planted)
    }
    // Retain the original folded arm path, then settle into a low heavy-weapon carry.
    const pose=smoothstep(f,.78,1),fire=clamp(action?.fire??0,0,1)
@@ -194,12 +225,16 @@ export function createBastion(near=true){
    // torso by a small fraction of the step. Reduce, not freeze, on fire.
    const walkWeight=smoothstep(gaitStride,0,.55)
    const swing=-s*Math.cos(gaitPhase-.20)*walkWeight*lerp(1,-.55,clamp(action?.backstep??0,0,1))
-   const sway=.112*swing*lerp(1,.24,fire)
-   const elbowLag=-.045*swing*lerp(1,.22,fire)
+   const sway=.141*swing*lerp(1,.19,fire)+.022*idle*Math.sin(breath-.58+s*.2)
+   const lag=s*Math.cos(gaitPhase-.67)*walkWeight*lerp(1,-.55,clamp(action?.backstep??0,0,1))
+   const elbowLag=.068*lag*lerp(1,.18,fire)+.022*load-.018*idle*Math.sin(breath-1)
    const recoil=(action?.recoil??0)*fire
-   arm.rotation.set(lerp(-.054*open,lerp(-.075,-.81,fire)+sway+.045*recoil,pose),
+   // Both hands travel with the trunnions. Leave the grip and rotor axis rigid.
+   arm.position.z=pose*(-.088*recoil-.096*kick-.029*load)
+   arm.position.y=pose*(-.038*load+.023*idle*Math.sin(breath-.46)-.03*kick)
+   arm.rotation.set(lerp(-.054*open,lerp(-.075,-.81,fire)+sway+.074*recoil-.035*kick,pose),
     s*lerp(.035*open,.045,pose),s*lerp(lerp(half,.353,open),lerp(.29,.26,fire),pose))
-   elbow.rotation.set(lerp(-.654*open,lerp(-.28,-.36,fire)+elbowLag-.024*recoil,pose),0,-s*lerp(.246*open,.14,pose))
+   elbow.rotation.set(lerp(-.654*open,lerp(-.28,-.36,fire)+elbowLag-.042*recoil,pose),0,-s*lerp(.246*open,.14,pose))
    hand.rotation.set(lerp(.104*open,.07,pose),0,-s*lerp(lerp(half,.093,open),.09,pose))
    belt.scale.y=lerp(.268,1,smoothstep(f,.232,.792))
    gun.rotation.set(lerp(1.221*open,lerp(.82,1.10,fire),pose),s*lerp(.061*open,lerp(.13,.025,fire),pose),0)
@@ -216,15 +251,25 @@ export function createBastion(near=true){
   const f=clamp(form,0,1),t=smoothstep(f,.08,.86)
   gaitPhase=phase;gaitStride=f>=.985?clamp(stride,0,1)*smoothstep(f,.985,1):0
   pelvis.position.set(0,lerp(3.281,3.085,t)+.287*Math.sin(Math.PI*t),lerp(-.35,0,t))
-  const brace=f>.985?clamp(frame?.brace??0,0,1):0
-  if(gaitStride>0||brace>0){
-   const w=smoothstep(gaitStride,0,.28)
-   pelvis.position.x=-.085*w*Math.sin(phase)
-   pelvis.position.y=lerp(3.085,2.94-.035*Math.cos(2*phase),w)-.16*brace
+  const planted=smoothstep(f,.985,1),fire=clamp(frame?.fire??0,0,1)
+  const brace=planted*clamp(frame?.brace??0,0,1)
+  const w=smoothstep(gaitStride,0,.28)
+  idle=frame?planted*(1-w)*(1-fire)*(1-brace):0
+  breath=(frame?.now??0)*.00166
+  // The pelvis yields just after contact, then pushes back up over the support leg.
+  const step=((phase/Math.PI)%1+1)%1
+  load=w*smoothstep(step,0,.16)*(1-smoothstep(step,.16,.61))
+  kick=planted*((frame?.punch??0)+.27*(frame?.wave??0))
+  grounded=gaitStride>0||brace>0||idle>0||kick>0
+  if(grounded){
+   pelvis.position.x=-.127*w*Math.sin(phase-.09)+idle*.030*Math.sin(breath*.5)
+   pelvis.position.y=lerp(3.085,2.955-.027*Math.cos(2*phase),w)-.058*load
+    -.19*brace-.054*kick+idle*.023*Math.sin(breath)
+   pelvis.position.z+=.086*brace-.047*kick
    for(const target of walkTargets){
     const aimStep=frame?.aimMove?bastionAimFoot(phase,gaitStride,target.side,frame.aimMove):null
     const step=aimStep??bastionMotionFoot(phase,gaitStride,target.side,frame?.backstep??0)
-    target.x=lerp(target.idleX,target.side*(.94+(aimStep?.lateral??0)*.26)+(aimStep?.x??0),w)+target.side*.09*brace
+    target.x=lerp(target.idleX,target.side*(.94+(aimStep?.lateral??0)*.26)+(aimStep?.x??0),w)
     target.z=lerp(target.idleZ,step.z,w)
     target.pitch=step.pitch*w;target.yaw=target.side*lerp(.231,.209,w)
     target.y=soleHeight(target.pitch)+step.lift*w
@@ -237,17 +282,20 @@ export function createBastion(near=true){
   // Let the heavy chest follow the stride, then counter-turn the head.
   // Walk weight vanishes at rest and through conversion. Tracking remains
   // primary while the two guns are raised; locomotion still reads.
-  const weight=smoothstep(gaitStride,0,.55),fire=clamp(frame?.fire??0,0,1)
+  const weight=smoothstep(gaitStride,0,.55)
   const back=clamp(frame?.backstep??0,0,1)
-  const free=lerp(1,.25,fire),twist=-.085*weight*Math.cos(phase-.12)*free*lerp(1,-.55,back)
+  const free=lerp(1,.25,fire),twist=-.097*weight*Math.cos(phase-.26)*free*lerp(1,-.55,back)
   const roll=.052*weight*Math.sin(phase-.12)*lerp(1,.55,fire)
-  const nod=.027*weight*Math.cos(2*phase-.30)*lerp(1,.40,fire)
-  body.rotation.x=-.057*t+lerp(-.045,.018,back)*weight+nod+.024*(frame?.recoil??0)*fire+.085*brace
-  body.rotation.z=roll
-  if(frame&&f>.985&&gaitStride<.025)body.rotation.x+=.008*Math.sin(frame.now*.0018)*(1-fire)
+  const nod=(.019*weight*Math.cos(2*phase-.60)+.026*load)*lerp(1,.38,fire)
+  const settle=.014*idle*Math.sin(breath-.32)
+  body.rotation.x=-.057*t+lerp(.043,-.021,back)*weight+nod+settle
+   -.014*(frame?.recoil??0)*fire+.115*brace-.047*kick
+  body.rotation.z=roll-.009*idle*Math.sin(breath*.5)
   const tracking=aim===null?0:Math.atan2(Math.sin(aim),Math.cos(aim))*smoothstep(f,.95,1)
   body.rotation.y=clamp(tracking+twist,-1.15,1.15)
-  head.rotation.set(.103*t-nod*.75,-twist*.72,-roll*.65)
+  const scan=.113*idle*Math.tanh(2.3*Math.sin(.57*breath))
+  head.rotation.set(.103*t-nod*.75-settle*.72-.077*brace+.024*kick,
+   scan-twist*.72,-roll*.72)
   head.scale.setScalar(.01+1.065*smoothstep(f,.55,.878))
   head.visible=f>.55
   deckGroup.scale.setScalar(1-.999*smoothstep(f,.231,.683))
@@ -259,7 +307,11 @@ export function createBastion(near=true){
   flight.updateMatrixWorld(true)
   pelvis.updateMatrixWorld(true)
   for(const track of tracks)track(f)
-  for(const pod of salvoPods)pod.rotateX(-.24*clamp(frame?.salvo??0,0,1)*smoothstep(f,.985,1))
+  for(const pod of salvoPods){
+   const recoil=(frame?.wave??0)*planted
+   pod.rotateX(-.28*clamp(frame?.salvo??0,0,1)*planted-.041*recoil)
+   pod.translateZ(-.068*recoil)
+  }
   const n=smoothstep(f,noseFold.start,noseFold.end)
   nose.rotation.set(-3*half*n,0,Math.PI*smoothstep(n,.32,1))
   // Same geometry, palette and speed-driven pulse as Vanguard. Anchor the
@@ -272,8 +324,13 @@ export function createBastion(near=true){
     p.scale.set(.92,length,.92);p.position.set(0,0,-1.474-.725*length)
    }
   }
+  light.opacity=planted*fire*(frame?.recoil??0)*.86
+  for(const halo of halos){
+   halo.visible=light.opacity>.02
+   halo.scale.setScalar(halo.visible?1.44+.64*brace:0)
+  }
   for(const rotor of rotors)rotor.rotation.z=frame?.spin??0
-  for(const glow of hotBarrels){const heat=clamp(frame?.heat??0,0,1);glow.visible=f>.985&&heat>.01;glow.material.opacity=heat*.42}
+  for(const glow of hotBarrels){const heat=clamp(frame?.heat??0,0,1);glow.visible=f>.985&&heat>.01;glow.material.opacity=heat*.74}
   // Fine aim correction around the closed grip. Shoulder lift is the primary
   // attack motion; do not turn the whole upper arm into a wrist hinge.
   if(frame?.target&&frame.fire>.01&&f>.985){
@@ -281,12 +338,22 @@ export function createBastion(near=true){
    for(const [i,gun] of guns.entries()){
     // Rotate the closed grip with its weapon, instead of pivoting the gun
     // independently through the palm. Shoulder remains the primary lift.
-    const hand=hands[i],parent=hand.parent!,basis=parent.getWorldQuaternion(new T.Quaternion()).invert()
-    const desired=frame.target.clone().sub(muzzles[i].getWorldPosition(v())).normalize().applyQuaternion(basis)
-    const forward=gun.getWorldDirection(v()).applyQuaternion(basis)
-    const q=new T.Quaternion().setFromUnitVectors(forward,desired)
-    const angle=2*Math.acos(clamp(Math.abs(q.w),0,1))
-    hand.quaternion.premultiply(new T.Quaternion().slerp(q,frame.fire*Math.min(1,.65/Math.max(.001,angle))))
+    const hand=hands[i]
+    hand.parent!.getWorldQuaternion(basisInv).invert()
+    hand.getWorldPosition(grip)
+    desired.subVectors(frame.target,grip)
+    muzzles[i].getWorldPosition(offset).sub(grip)
+    gun.getWorldDirection(forward)
+    // Rotating the wrist also moves the muzzle. Intersect the current
+    // barrel line with the sphere about the grip through the target.
+    const along=offset.dot(forward)
+    const travel=Math.sqrt(Math.max(0,desired.lengthSq()-offset.lengthSq()+along*along))-along
+    if(travel<0)continue
+    offset.addScaledVector(forward,travel).normalize().applyQuaternion(basisInv)
+    desired.normalize().applyQuaternion(basisInv)
+    correction.setFromUnitVectors(offset,desired)
+    const angle=2*Math.acos(clamp(Math.abs(correction.w),0,1))
+    hand.quaternion.premultiply(blend.identity().slerp(correction,frame.fire*Math.min(1,.65/Math.max(.001,angle))))
    }
   }
  }

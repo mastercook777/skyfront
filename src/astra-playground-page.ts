@@ -20,6 +20,9 @@ const route=new URL(location.href);
 const r43=route.searchParams.get('model')==='r43';
 const review:PracticeReview={rate:route.searchParams.get('slow')==='1'?.3:1};
 const bastionMode=route.searchParams.get('model')==='bastion';
+const action=route.searchParams.get('action');
+const bastionReview=bastionMode&&(action==='idle'||action==='fire'||action==='demo')&&route.searchParams.get('battle')!=='1';
+review.bastionDemo=bastionReview&&action==='demo';
 const legacy=route.searchParams.get('model')==='legacy';
 const flightAstra=!legacy&&route.searchParams.get('airframe')==='astra';
 const flightR2=!legacy&&route.searchParams.get('airframe')==='r2';
@@ -38,7 +41,7 @@ const gray=!legacy&&route.searchParams.get('gray')==='1';
 function reviewAircraft(){const plane=flight07?createVanguardAircraft():createAircraft(false,flightR5||(!flightR2&&!flightR3&&!flightR4&&!flightAstra)?'legacy':flightR3?'astra-r3':flightR2?'astra-r2':'astra');if(flightR4)refitFlightR4(plane);if(flightR5)refitFlightR5(plane);if(flightR6)refitFlightR6(plane,study);if(flightR7)refitFlightR7(plane);if(gray){const material=new T.MeshStandardMaterial({color:0xb9c0c7,roughness:.72,metalness:.08});plane.traverse(o=>{if(o instanceof T.Mesh){if(o.material instanceof T.MeshBasicMaterial)return;if(/markings|panel-lines|panel-seams|insignia|identification|access-panels|service-panels/i.test(o.name)){o.visible=false;return;}o.material=material;}});}return plane;}
 // Prevent the review URL from becoming a Hub launch; a full test match can still be started in the Lab.
 for(const key of ['deploy','prepare','army','rival','sim','course'])route.searchParams.delete(key);
-mountBattle(new SceneScope(),route,r43?r43Visual(review):bastionMode?{create:createMech,pose:poseMech,createRetreat:()=>new RetreatController(),createPlayable:()=>createBastion(!matchMedia('(pointer:coarse)').matches)}:trial?{...vanguardVisual,trial,aircraft:gray?reviewAircraft:vanguardVisual.aircraft}:flight07?{...vanguardVisual,backstepPreview:motionMode==='backstep',aircraft:reviewAircraft}:legacy?{create:createMech,pose:poseMech}:{create:()=>refine(createMech(),false),pose:poseStudy,aircraft:flightAstra||flightR2||flightR3||flightR4||flightR5||flightR6||flightR7||flight07||gray?reviewAircraft:undefined,matchForms:flight07?matchShoulders:undefined,packForm:flight07?packNose:undefined});
+mountBattle(new SceneScope(),route,r43?r43Visual(review):bastionMode?{review:bastionReview?review:undefined,create:createMech,pose:poseMech,createRetreat:()=>new RetreatController(),createPlayable:()=>createBastion(!matchMedia('(pointer:coarse)').matches)}:trial?{...vanguardVisual,trial,aircraft:gray?reviewAircraft:vanguardVisual.aircraft}:flight07?{...vanguardVisual,backstepPreview:motionMode==='backstep',aircraft:reviewAircraft}:legacy?{create:createMech,pose:poseMech}:{create:()=>refine(createMech(),false),pose:poseStudy,aircraft:flightAstra||flightR2||flightR3||flightR4||flightR5||flightR6||flightR7||flight07||gray?reviewAircraft:undefined,matchForms:flight07?matchShoulders:undefined,packForm:flight07?packNose:undefined});
 const game=document.querySelector<HTMLElement>('#game')!;
 game.dataset.vanguardModel=legacy?'legacy':flight07?'astra-07':'astra-06.1';
 game.dataset.airframe=flight07?'07':flightR7?'r7':flightR6?'r6':flightR5?'r5':flightR4?'r4':flightR3?'r3':flightR2?'r2':flightAstra?'astra':'legacy';
@@ -90,6 +93,10 @@ if(r43){
 }
 if(trial&&!bastionMode&&!r43)installTrial(section,game,trial);
 if(bastionMode){
+ if(bastionReview){
+  review.run?.(action==='fire'?10:0);
+  if(route.searchParams.get('camera')==='close')game.querySelector<HTMLInputElement>('#inspectMech')!.click();
+ }
  game.dataset.vanguardModel='bastion-r3';game.dataset.airframe='bastion';title.textContent='BASTION Lab · R3';h.textContent='VF-02 BASTION R3 / FIELD TEST';
  const back=document.createElement('button');back.type='button';back.textContent='VF-01 VANGUARD · 驾驶体验 ↗';back.onclick=()=>location.assign('./game-astra.html?airframe=07');
  section.replaceChildren(h,back,bastion);

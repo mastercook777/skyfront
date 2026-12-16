@@ -1,4 +1,4 @@
-# Current handoff — v0.5.293
+# Current handoff — v0.5.294
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -12,9 +12,9 @@ Producer approved the v0.5.279 battlefield with both v0.5.277 armies. Normal mat
 
 v0.5.282 resolves the two live comms backgrounds against the document URL so bundled CSS loads the existing public artwork. Local production build and 646 tests passed. Chrome simulated touch at 844 × 390 reached a match and its overview from the production shell and the direct entry. Physical handset performance remains unmeasured.
 
-## VF-02 BASTION · field playtest balance
+## VF-02 BASTION · motion review
 
-Producer reports the v0.5.282 Full Salvo kills groups too quickly and Vanguard loses HP too rapidly; mobile fire-control panel obstructs sight. v0.5.284 reduces sector damage to 35% of prior, micro-rocket damage 4→3, Full Salvo hero damage multiplier 0.4 and ordinary Gatling versus hero multiplier 0.75. Keep 12s reload, paired fire versus army/HQ, 24 missiles, 2.4s duration and accepted visuals. Hide the large panel on touch/coarse-pointer layouts, retain action state and sector. Playtest pending. [Opt-in battle](https://mastercook777.github.io/skyfront/game-astra.html?model=bastion&battle=1&camera=battle).
+[Close demo](https://mastercook777.github.io/skyfront/game-astra.html?model=bastion&action=demo&camera=close) · [Opt-in battle](https://mastercook777.github.io/skyfront/game-astra.html?model=bastion&battle=1&camera=battle). Check the planted idle, loaded stride, paired fire, 12 shoulder waves and recovery at phone scale. R replays the demo. The v0.5.284 damage, reload and movement values remain in effect. Local Chrome reviewed from multiple angles and at simulated 844 × 390 touch size. Physical phone, producer motion and balance review pending.
 
 ## Independent checks and follow-up
 

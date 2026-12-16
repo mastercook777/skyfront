@@ -8,7 +8,7 @@ import {weapons,legacyWeapon,flightTime,pathLift,guidedMissile,fireSignatures,ty
 export type {Weapon} from './weapons';
 export type LockTarget={position:()=>T.Vector3;alive:()=>boolean;hit:(damage:number)=>void};
 type Particle={mesh:T.Mesh;age:number;life:number;start:number;end:number;velocity:T.Vector3;fresh?:boolean;flashStretch?:number};
-type Projectile={salvo?:boolean;mesh:T.Mesh;trace:T.Mesh;start:T.Vector3;end:T.Vector3;age:number;life:number;trajectory:Trajectory;distance:number;weapon:Weapon;enemy:boolean;cosmetic:boolean;halo?:T.Mesh};
+type Projectile={gatling?:boolean;salvo?:boolean;mesh:T.Mesh;trace:T.Mesh;start:T.Vector3;end:T.Vector3;age:number;life:number;trajectory:Trajectory;distance:number;weapon:Weapon;enemy:boolean;cosmetic:boolean;halo?:T.Mesh};
 type Missile={body:T.Group;flame:T.Mesh;smokeCarry:number;trail?:MissileTrail;lane:number;age:number;delay:number;life:number;start:T.Vector3;heading:number;arc:number;target:LockTarget;damage:number;launched:boolean;last:T.Vector3;side:number;launchOrigin:()=>T.Vector3;initialOrigin:T.Vector3;cosmetic:boolean;airOnly?:boolean;micro?:boolean};
 const sparkGeo=new T.CapsuleGeometry(.055,.36,2,5);
 const ball=new T.IcosahedronGeometry(1,0),ring=new T.RingGeometry(.8,1,32),bullet=new T.CapsuleGeometry(.085,.68,2,5),slug=new T.CapsuleGeometry(.095,.30,3,6),shell=new T.CapsuleGeometry(.14,.48,2,6),rocket=new T.CapsuleGeometry(.15,.85,3,6),cone=new T.ConeGeometry(.18,.65,6),up=new T.Vector3(0,1,0);
@@ -21,6 +21,32 @@ function flashGeometry(core:boolean){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(idx);g.computeVertexNormals();return g;
 }
 const flashEnvelope=flashGeometry(false),flashCore=flashGeometry(true);
+// Six tapered side jets in the same draw as the axial flash. The white
+// core remains separate so that it dies away before the amber silhouette.
+function bastionFlash(){
+ const vertices=Array.from(flashEnvelope.getAttribute('position').array)
+ const indices=Array.from(flashEnvelope.index!.array)
+ for(let i=0;i<6;i++){
+  const a=i*Math.PI/3,x=Math.sin(a),z=Math.cos(a),k=vertices.length/3
+  const r=i%2?.52:.68
+  vertices.push(.12*x,.03,.12*z,.24*x+.08*z,.21,.24*z-.08*x,
+   r*x,.38,r*z,.24*x-.08*z,.21,.24*z+.08*x,.18*x,.43,.18*z)
+  indices.push(k,k+1,k+2,k,k+2,k+3,k+1,k+4,k+2,k+2,k+4,k+3)
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+ g.setIndex(indices)
+ const colors=[]
+ for(let i=0;i<vertices.length;i+=3){
+  const y=vertices[i+1],r=Math.hypot(vertices[i],vertices[i+2])
+  // Feather the tips, keep a hotter throat and break up the outer contour.
+  const fade=Math.max(0,1-Math.max(y,r*1.36))
+  colors.push(1,.13+.61*fade,.022+.18*fade*fade,fade*.84)
+ }
+ g.setAttribute('color',new T.Float32BufferAttribute(colors,4))
+ return g
+}
+const bastionJet=bastionFlash()
 const microCollarGeo=new T.CylinderGeometry(.155,.155,.18,8);
 const missileFin=new T.BoxGeometry(.035,.27,.26),missileNose=new T.ConeGeometry(.15,.34,8),missileExhaust=new T.ConeGeometry(.15,.88,8);
 // Procedural soft alpha textures, no external artwork or DOM required.
@@ -62,7 +88,7 @@ export class BattleFX{
  private particles:Particle[]=[];private projectiles:Projectile[]=[];private missiles:Missile[]=[];private pool:T.Mesh[]=[];private clouds:Cloud[]=[];private cloudPool:T.Sprite[]=[];private scars:Scar[]=[];private scarPool:T.Mesh[]=[];
  constructor(private scene:T.Scene){}
  get counts(){return {particles:this.particles.length,projectiles:this.projectiles.length,clouds:this.clouds.length,scars:this.scars.length};}
- private cloud(pos:T.Vector3,c:number,size:number,end:number,life:number,velocity:T.Vector3,opacity=.8,flatten=.87){if(this.clouds.length>=72)return;const sprite=this.cloudPool.pop()??new T.Sprite(new T.SpriteMaterial({map:smokeTexture,transparent:true,depthWrite:false}));sprite.name='battle-cloud';sprite.material.color.setHex(c);sprite.material.opacity=0;sprite.material.rotation=Math.random()*Math.PI*2;sprite.position.copy(pos);sprite.scale.set(size,size,1);this.scene.add(sprite);this.clouds.push({sprite,age:0,life,size,end,velocity,opacity,flatten});}
+ private cloud(pos:T.Vector3,c:number,size:number,end:number,life:number,velocity:T.Vector3,opacity=.8,flatten=.87,angle?:number){if(this.clouds.length>=72)return;const sprite=this.cloudPool.pop()??new T.Sprite(new T.SpriteMaterial({map:smokeTexture,transparent:true,depthWrite:false}));sprite.name='battle-cloud';sprite.material.color.setHex(c);sprite.material.opacity=0;sprite.material.rotation=angle??Math.random()*Math.PI*2;sprite.position.copy(pos);sprite.scale.set(size,size,1);this.scene.add(sprite);this.clouds.push({sprite,age:0,life,size,end,velocity,opacity,flatten});}
  private releaseCloud(s:T.Sprite){this.scene.remove(s);this.cloudPool.push(s);}
  private mark(pos:T.Vector3,size:number,crater=false,rocket=false){
   if(pos.y>3.4||isWater(pos.x,pos.z))return;
@@ -83,7 +109,8 @@ export class BattleFX{
  private particle(pos:T.Vector3,c:number,start:number,end:number,life:number,velocity=new T.Vector3(),isRing=false){
   if(this.particles.length>=180)return;
   const mesh=this.pool.pop()??new T.Mesh(ball,new T.MeshBasicMaterial({transparent:true,depthWrite:false,side:T.DoubleSide}));
-  mesh.geometry=isRing?ring:ball;mesh.name='battle-particle';const mat=mesh.material as T.MeshBasicMaterial;mat.toneMapped=true;mat.color.setHex(c);mat.opacity=.9;mesh.position.copy(pos);mesh.rotation.set(isRing?-Math.PI/2:0,0,0);mesh.scale.setScalar(start);this.scene.add(mesh);this.particles.push({mesh,age:0,life,start,end,velocity});
+  mesh.renderOrder=0;mesh.geometry=isRing?ring:ball;mesh.name='battle-particle';const mat=mesh.material as T.MeshBasicMaterial;if(mat.vertexColors){mat.vertexColors=false;mat.blending=T.NormalBlending;mat.needsUpdate=true;}
+  mat.toneMapped=true;mat.color.setHex(c);mat.opacity=.9;mesh.position.copy(pos);mesh.rotation.set(isRing?-Math.PI/2:0,0,0);mesh.scale.setScalar(start);this.scene.add(mesh);this.particles.push({mesh,age:0,life,start,end,velocity});
  }
  private release(mesh:T.Mesh){this.scene.remove(mesh);if(this.pool.length<180)this.pool.push(mesh);else (mesh.material as T.Material).dispose();}
  burst(pos:T.Vector3,large=false,c=color.fire){
@@ -117,11 +144,34 @@ export class BattleFX{
   for(let i=0;i<(secondary?4:10)&&this.particles.length<180;i++){const angle=i*2.39996,v=new T.Vector3(Math.sin(angle)*(3.8+i*.2),1.2+i*.31,Math.cos(angle)*(3.8+i*.2));this.particle(p,i%3===0?color.hot:c,.8,.09,.12+i*.012,v);const q=this.particles[this.particles.length-1];q.mesh.geometry=sparkGeo;q.mesh.quaternion.setFromUnitVectors(up,v.clone().normalize());(q.mesh.material as T.MeshBasicMaterial).toneMapped=false;}
   this.cloud(p,0x8a9d9e,secondary?.28:.43,secondary?.8:1.25,.40,new T.Vector3(.12,.78,.08),.42);
  }
- footfall(pos:T.Vector3,heading:number,stride:number){
+ // Low, lateral fans keep the knees and sector visible. The brace has
+ // no step sound and is emitted once per release, never on a held preview.
+ bastionBrace(pos:T.Vector3,heading:number){
+  if(isWater(pos.x,pos.z))return;
+  this.onGroundDisturbance?.(pos.x,pos.z,2.7,1.18);
+  this.treadDust(pos,heading,1.25);
+ }
+ private treadDust(pos:T.Vector3,heading:number,stride:number){
+  const road=groundSurface(pos.x,pos.z)==='road';
+  const y=surfaceY(pos.x,pos.z)+.16;
+  for(const side of [-1,1]){
+   const a=heading+side*1.84,x=Math.sin(a),z=Math.cos(a);
+   const q=new T.Vector3(pos.x+x*.39,y,pos.z+z*.39);
+   this.cloud(q,road?0xc5c1b6:0xcba679,.48,1.3+stride,.28+.19*stride,
+    new T.Vector3(x*(1+stride*2),.27,z*(1+stride*2)),road?.46:.67,.31,side*.11);
+  }
+ }
+ footfall(pos:T.Vector3,heading:number,stride:number,bastion=false){
   const surface=groundSurface(pos.x,pos.z);if(surface==='water')return;
-  const cue=footstepCue(surface,stride);if(cue)battleAudio.play(cue.kind,pos,cue.strength);
+  const cue=footstepCue(surface,stride);if(cue)battleAudio.play(cue.kind,pos,cue.strength*(bastion?1.16:1));
   this.onGroundDisturbance?.(pos.x,pos.z,2.4,.75+stride*.45);
   if(this.clouds.length>58)return;
+  if(bastion){
+   this.treadDust(pos,heading,stride);
+   this.cloud(pos,surface==='road'?0x948f81:0x997d59,.38,1.22+stride,.52,
+    new T.Vector3(-Math.sin(heading)*.7,.42,-Math.cos(heading)*.7),.47,.52);
+   return;
+  }
   const road=surface==='road',c=road?0xb6b3a6:0xc1b08a;
   for(let i=0;i<3;i++){const a=heading+Math.PI+(i-1)*1.25;const p=new T.Vector3(pos.x+Math.sin(a)*.27,surfaceY(pos.x,pos.z)+.22,pos.z+Math.cos(a)*.27);this.cloud(p,c,.48+stride*.22,1.55+stride*1.05,.46+stride*.13,new T.Vector3(Math.sin(a)*(1.25+stride),.12,Math.cos(a)*(1.25+stride)),road?.48:.67,.40);}
  }
@@ -149,6 +199,7 @@ export class BattleFX{
   if(audible)battleAudio.play(sound??weapons[id].sound,a);
   const c=trajectory.glow,heavy=weapon==='shell'||weapon==='artillery',dir=b.clone().sub(a).normalize();
   const signature=fireSignatures[id];
+  const gatling=id==='bastionGatling',bastion=gatling||id==='bastionSalvo';
   if(signature.flash>0){
    // Follow the initial visual path (including the lobbed artillery departure).
    const launch=b.clone().sub(a);launch.y+=4*Math.min(trajectory.maxLift,a.distanceTo(b)*trajectory.lift);if(launch.lengthSq()>1e-8)launch.normalize();else launch.set(0,0,1);
@@ -157,8 +208,16 @@ export class BattleFX{
     const size=signature.flash*(core?.72:1);
     this.particle(a,core?0xfff5c9:c,size,size*.18,signature.life*(core?.72:1));
     const p=this.particles[this.particles.length-1],m=p.mesh.material as T.MeshBasicMaterial;
-    p.mesh.name=core?'muzzle-hot-core':'muzzle-flash';p.mesh.geometry=core?flashCore:flashEnvelope;p.mesh.quaternion.setFromUnitVectors(up,launch);
-    p.fresh=true;p.flashStretch=signature.length;p.mesh.scale.set(size,size*signature.length,size);m.toneMapped=false;
+    p.mesh.name=core?'muzzle-hot-core':'muzzle-flash';p.mesh.geometry=core?flashCore:bastion?bastionJet:flashEnvelope;p.mesh.quaternion.setFromUnitVectors(up,launch);
+    if(bastion){
+     p.mesh.rotateY(a.x*1.3+a.z*2.7+b.x);
+     p.mesh.renderOrder=core?3:2;
+     if(!core){
+      m.color.setHex(0xffffff);m.vertexColors=true;m.blending=T.AdditiveBlending;m.needsUpdate=true;
+     }
+    }
+    p.fresh=!bastion;p.flashStretch=signature.length*(bastion&&core?1.48:1);
+    p.mesh.scale.set(size,size*p.flashStretch,size);m.toneMapped=false;
    }
    if(signature.smoke>0&&this.clouds.length<60){const q=a.clone().addScaledVector(launch,.25);this.cloud(q,0x99958a,signature.smoke*.7,signature.smoke*2.4,.32+signature.smoke*.48,new T.Vector3(launch.x*.7,.55+signature.smoke*.35,launch.z*.7),.42+signature.smoke*.18);}
   }else this.particle(a,c,.17,.50,.11);
@@ -167,7 +226,15 @@ export class BattleFX{
   const traceOnly=trajectory.body==='traceOnly';const trace=new T.Mesh(traceOnly?taperedTracerGeo:tracerGeo,new T.MeshBasicMaterial({color:c,transparent:true,opacity:traceOnly?.88:solid?.65:.87,depthWrite:false,toneMapped:solid,blending:trajectory.motion==='beam'?T.AdditiveBlending:T.NormalBlending}));trace.name='battle-tracer';trace.visible=false;this.scene.add(mesh,trace);
   const distance=a.distanceTo(b),life=flightTime(trajectory,distance);let halo:T.Mesh|undefined;
   if(trajectory.motion==='beam'){halo=new T.Mesh(tracerGeo,new T.MeshBasicMaterial({color:c,transparent:true,opacity:.34,depthWrite:false,blending:T.AdditiveBlending}));halo.name='battle-beam-halo';this.scene.add(halo);const delta=b.clone().sub(a);for(const m of [trace,halo]){m.position.copy(a).lerp(b,.5);m.quaternion.setFromUnitVectors(up,dir);m.scale.set(m===trace?.10:trajectory.trailWidth,delta.length(),m===trace?.10:trajectory.trailWidth);m.visible=true;}trace.name='battle-beam';(trace.material as T.MeshBasicMaterial).color.setHex(0xe9ffff);this.impact(b,weapon);}
-  this.projectiles.push({salvo:id==='bastionSalvo',mesh,trace,start:a.clone(),end:b.clone(),age:0,life,trajectory,distance,weapon,enemy,cosmetic,halo});
+  this.projectiles.push({gatling,salvo:id==='bastionSalvo',mesh,trace,start:a.clone(),end:b.clone(),age:0,life,trajectory,distance,weapon,enemy,cosmetic,halo});
+ }
+ private gatlingImpact(end:T.Vector3,normal:T.Vector3){
+  // Small directional chips read as repeated hits, leaving explosions for kills.
+  battleAudio.play('impact',end,.46);
+  this.particle(end,0xffefb9,.38,.12,.094);
+  this.sparks(end,3,4.15,normal);
+  if(this.clouds.length<50)this.cloud(end,0x998c79,.29,1.05,.27,
+   new T.Vector3(normal.x,.78,normal.z),.38);
  }
  private salvoGroundImpact(end:T.Vector3,normal:T.Vector3){
   const p=end.clone().setY(Math.max(.22,surfaceY(end.x,end.z)+.12));
@@ -210,9 +277,17 @@ export class BattleFX{
    const next=sample(t),v=next.clone().sub(p.mesh.position);if(v.lengthSq()>.00001)p.mesh.quaternion.setFromUnitVectors(up,v.normalize());p.mesh.position.copy(next);
    if(profile.trail==='smoke'){if(Math.floor(p.age/.07)>Math.floor((p.age-dt)/.07))this.cloud(next,0x9b9b90,.32,.96,.76,new T.Vector3(.1,.28,0),.64);}else{const tail=sample(Math.max(0,t-profile.trailTime/p.life)),delta=next.clone().sub(tail),len=delta.length();if(len>.001){p.trace.visible=true;p.trace.position.copy(tail).lerp(next,.5);p.trace.quaternion.setFromUnitVectors(up,delta.divideScalar(len));const w=profile.trailWidth;p.trace.scale.set(w,len,w);}}
    if(t<1)return true;
-   this.removeProjectile(p);if(p.salvo)this.salvoGroundImpact(p.end,p.start.clone().sub(p.end).normalize());else this.impact(p.end,p.weapon,p.start.clone().sub(p.end).normalize());if(!p.cosmetic&&(p.weapon==='shell'||p.weapon==='artillery'))this.onStructureImpact?.(p.end,p.weapon==='artillery'?76:38,p.weapon==='artillery'?5.5:3.2);return false;
+   this.removeProjectile(p);if(p.gatling)this.gatlingImpact(p.end,p.start.clone().sub(p.end).normalize());else if(p.salvo)this.salvoGroundImpact(p.end,p.start.clone().sub(p.end).normalize());else this.impact(p.end,p.weapon,p.start.clone().sub(p.end).normalize());if(!p.cosmetic&&(p.weapon==='shell'||p.weapon==='artillery'))this.onStructureImpact?.(p.end,p.weapon==='artillery'?76:38,p.weapon==='artillery'?5.5:3.2);return false;
   });
-  this.missiles=this.missiles.filter(m=>{m.age+=dt;if(m.age<m.delay)return true;if(!m.launched){m.launched=true;const offset=m.launchOrigin().sub(m.initialOrigin);m.start.add(offset);m.last.copy(m.start);m.smokeCarry=0;m.body.position.copy(m.start);m.body.visible=true;m.trail=this.acquireTrail(m.micro?.57:1);const launchDirection=(m.micro?microSalvoPosition(m.start,m.heading,m.target.position(),.001,m.side,m.lane):circusPosition(m.start,m.heading,m.target.position(),.001,m.side,m.lane,m.arc)).sub(m.start).normalize();m.body.quaternion.setFromUnitVectors(up,launchDirection);m.trail?.append(m.start.clone().addScaledVector(launchDirection,m.micro?-.56:-1.18),this.trailTime-Math.min(dt,m.age-m.delay));battleAudio.play(guidedMissile.sound,m.start);this.particle(m.start,color.hot,.3,.8,.16);}
+  this.missiles=this.missiles.filter(m=>{m.age+=dt;if(m.age<m.delay)return true;if(!m.launched){m.launched=true;const offset=m.launchOrigin().sub(m.initialOrigin);m.start.add(offset);m.last.copy(m.start);m.smokeCarry=0;m.body.position.copy(m.start);m.body.visible=true;m.trail=this.acquireTrail(m.micro?.57:1);const launchDirection=(m.micro?microSalvoPosition(m.start,m.heading,m.target.position(),.001,m.side,m.lane):circusPosition(m.start,m.heading,m.target.position(),.001,m.side,m.lane,m.arc)).sub(m.start).normalize();m.body.quaternion.setFromUnitVectors(up,launchDirection);m.trail?.append(m.start.clone().addScaledVector(launchDirection,m.micro?-.56:-1.18),this.trailTime-Math.min(dt,m.age-m.delay));battleAudio.play(guidedMissile.sound,m.start);if(m.micro&&this.particles.length<180){
+    this.particle(m.start,0xffda84,.47,.07,.115);
+    const jet=this.particles[this.particles.length-1];
+    jet.mesh.geometry=flashCore;jet.mesh.name='bastion-port-flare';
+    jet.mesh.quaternion.setFromUnitVectors(up,launchDirection);jet.flashStretch=2.2;
+    jet.mesh.scale.set(.47,.47*jet.flashStretch,.47);jet.fresh=true;
+    (jet.mesh.material as T.MeshBasicMaterial).toneMapped=false;
+    this.cloud(m.start,0xd8c6ad,.29,1.16,.31,new T.Vector3(launchDirection.x*.77,.82,launchDirection.z*.77),.45);
+   }else this.particle(m.start,color.hot,.3,.8,.16);}
    const t=Math.min(1,(m.age-m.delay)/m.life),end=m.target.position();
    const next=m.micro?microSalvoPosition(m.start,m.heading,end,t,m.side,m.lane):circusPosition(m.start,m.heading,end,t,m.side,m.lane,m.arc);
    const v=next.clone().sub(m.last),distance=v.length();if(distance>.00001)m.body.quaternion.setFromUnitVectors(up,v.clone().divideScalar(distance));m.body.position.copy(next);

@@ -105,3 +105,23 @@ it('empty-area salvo leaves persistent ground craters even after the scorch pool
  expect(scene.children.filter(o=>o.name==='bastion-impact-crater')).toHaveLength(2);expect(hit).toHaveBeenCalledWith(4);expect(fx.counts.scars).toBeLessThanOrEqual(48);
  fx.clear();expect(scene.getObjectByName('bastion-impact-crater')).toBeUndefined();
 });
+
+it('separates VF-02 muzzle light from pooled ordinary fire and clears the brace and port effects',()=>{
+ const scene=new T.Scene(),fx=new BattleFX(scene)
+ const a=new T.Vector3(-21,3,0),b=new T.Vector3(-21,1,10)
+ fx.shot(a,b,false,'bullet','gatling','bastionGatling')
+ const flash=scene.getObjectByName('muzzle-flash') as T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>
+ expect(flash.material.vertexColors).toBe(true)
+ expect(flash.geometry.getAttribute('color').itemSize).toBe(4)
+ fx.bastionBrace(a,0);expect(fx.counts.clouds).toBe(2)
+ fx.microSalvo(a,0,1,0,{position:()=>b,alive:()=>false,hit:()=>{}},3)
+ fx.update(.016);expect(scene.getObjectByName('bastion-port-flare')).toBeDefined()
+ fx.clear();expect(scene.children).toHaveLength(0)
+ for(let i=0;i<6;i++)fx.shot(a,b,false,'bullet','bullet','serviceRifle')
+ for(const obj of scene.children)if(obj instanceof T.Mesh&&obj.name.startsWith('muzzle-')){
+  expect(obj.material.vertexColors).toBe(false)
+  expect(obj.material.blending).toBe(T.NormalBlending)
+  expect(obj.renderOrder).toBe(0)
+ }
+ fx.clear()
+})

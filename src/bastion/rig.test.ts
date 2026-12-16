@@ -1,6 +1,7 @@
 import {describe,it,expect} from 'vitest'
 import * as T from 'three'
 import {createBastion,advanceBastionWalk,bastionWalkFoot,bastionBackstepFoot,bastionAimFoot} from './rig'
+import {BastionMotion} from './motion'
 import {RetreatController} from '../astra/backstep'
 import {GatlingCycle,GATLING_INTERVAL,GATLING_PAIR_DAMAGE_SCALE} from './gatling'
 
@@ -216,3 +217,58 @@ it('keeps aim-walk support soles planted across eight travel directions at half 
   const end=b.feet[0].getWorldPosition(new T.Vector3());expect(Math.hypot(start.x-end.x,start.z-end.z)).toBeLessThan(.012);
  }
 });
+
+describe('BASTION ground presentation',()=>{
+ const frame={spin:0,speed:0,recoil:0,fire:0,now:0}
+ it('settles through the hips and scans at idle while both ankles stay fixed',()=>{
+  const b=createBastion(false)
+  const ankles=b.feet.map(f=>f.getWorldPosition(new T.Vector3()))
+  const heights:number[]=[],yaw:number[]=[]
+  for(let now=0;now<=7000;now+=100){
+   b.update(1,0,0,null,{...frame,now})
+   heights.push(b.pelvis.position.y);yaw.push(b.head.rotation.y)
+   b.feet.forEach((f,i)=>expect(f.getWorldPosition(new T.Vector3()).distanceTo(ankles[i])).toBeLessThan(.001))
+  }
+  expect(Math.max(...heights)-Math.min(...heights)).toBeGreaterThan(.04)
+  expect(Math.max(...yaw)-Math.min(...yaw)).toBeGreaterThan(.18)
+ })
+ it('does not stop the swing at intermediate ankle keys',()=>{
+  for(const t of [.18,.40,.62,.83]){
+   const sample=(u:number)=>bastionWalkFoot(2*Math.PI*(.56+.44*u),1,-1).z
+   const a=sample(t)-sample(t-.001),b=sample(t+.001)-sample(t)
+   expect(a).toBeGreaterThan(.0004)
+   expect(a/b).toBeCloseTo(1,1)
+  }
+ })
+ it('keeps both barrels on the mark through shoulder recoil and chest twist',()=>{
+  const b=createBastion(false)
+  b.root.position.set(2,0,-7);b.root.rotation.y=.5
+  const target=new T.Vector3(2+Math.sin(.8)*11,1,-7+Math.cos(.8)*11)
+  let base=0
+  for(const recoil of [0,1,.35]){
+   b.update(1,.2,1,.3,{...frame,fire:1,target,recoil})
+   for(const muzzle of b.muzzles){
+    const dir=target.clone().sub(muzzle.getWorldPosition(new T.Vector3())).normalize()
+    expect(muzzle.getWorldDirection(new T.Vector3()).dot(dir)).toBeGreaterThan(.99999)
+   }
+   if(!recoil)base=b.arms[0].position.z
+   expect(b.arms[0].position.z).toBeCloseTo(base-.088*recoil,4)
+  }
+ })
+ it('loads before launch, kicks on actual waves and returns in stages without residual flight heat',()=>{
+  const m=new BastionMotion()
+  const ready=m.advance(.35,0,0,1,null)
+  expect(ready.brace).toBeGreaterThan(.38);expect(ready.heat).toBe(0)
+  const first=m.advance(.016,0,0,0,.016)
+  expect(first.punch).toBeGreaterThan(.95);expect(first.wave).toBeGreaterThan(.95)
+  expect(m.advance(.12,0,0,0,.136).wave).toBe(0)
+  expect(m.advance(.015,0,0,0,.151).wave).toBeGreaterThan(.95)
+  const last=m.advance(2.249,0,0,0,2.4)
+  expect(last.wave).toBe(0);expect(last.heat).toBeGreaterThan(.95)
+  const coast=m.advance(.15,0,0,0,null)
+  expect(coast.fire).toBeGreaterThan(0);expect(coast.salvo).toBeGreaterThan(coast.fire)
+  expect(coast.brace).toBeLessThan(.3);expect(coast.heat).toBeGreaterThan(.7)
+  m.reset()
+  expect(m.advance(0,0,0,0,null)).toMatchObject({fire:0,brace:0,wave:0,heat:0,salvo:0})
+ })
+})
