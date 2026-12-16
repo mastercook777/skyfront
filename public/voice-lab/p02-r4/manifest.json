@@ -1,0 +1,42 @@
+{
+  "revision": "P02-R4",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3"
+  },
+  "anchors": {
+    "D3": "P02-R2/op.hq.critical.original.b3"
+  },
+  "filters": {
+    "clean": "highpass=f=70,loudnorm=I=-18:TP=-2:LRA=7",
+    "radio": "highpass=f=300,lowpass=f=3400,acompressor=threshold=0.12:ratio=3,loudnorm=I=-18:TP=-2:LRA=7"
+  },
+  "status": "audition only",
+  "script_sha256": "730d133822b9464afa442c497b8852ba6f7a25ae8ef0898ff2cf77fd258b0a18",
+  "sha256": {
+    "p02-r3/op.launch.c2-clean.mp3": "605bc3147918ae13365652f64d3c23759e7482bcfb56f46c5fd6427050ece199",
+    "p02-r3/op.launch.c2-radio.mp3": "efa10fe940ed89151ad6b32c08205efcb986862de830326546aa41e715a37832",
+    "p02-r3/op.arrival.c2-clean.mp3": "f79f4d0dd07b7486e1d7c31c0db8d31cbce7fe9e26c18075dfb276b519abcb8f",
+    "p02-r3/op.arrival.c2-radio.mp3": "923a084839694a2c26b90a9a1675677f3853018085ff2ac6c11342dbdfddc342",
+    "p02-r2/op.hq.critical.original.b3-clean.mp3": "fa1fcda359e0aef07b261f29599aab308118df10b126fca45a7cd323e6eec81c",
+    "p02-r2/op.hq.critical.original.b3-radio.mp3": "a192ef81153e3106f793dc4a87a672f14f3ccb2e919a5469c3b8529fb3b32019",
+    "p02-r4/op.victory.d3-clean.mp3": "f7056ce12db435768efedfb1b30d49b95aba695fdf9e33b90eb7d2cd0f504ac6",
+    "p02-r4/op.victory.d3-radio.mp3": "95832f61cf322894a2ef0ecdd14ca8d4086ba291c43987799099eeb1c31d3f64",
+    "p02-r4/op.defeat.d3-clean.mp3": "875357c7dcd573c24816e122d54f2ef8d77bc6fe5847e7e7a6e24c4014860f02",
+    "p02-r4/op.defeat.d3-radio.mp3": "a96af6fa9b2ef25827c04dc858d1d56676f127d41d476b98f59c7a99b7cbb7ef"
+  },
+  "reference_sha256": "c93d69a8a90c66462c323026cdac6154d69f6837ad52dca25995be228f479202",
+  "guide_identity": "Young adult American woman, early twenties, natural light middle register. You are Rose on a live headset, speaking directly to a pilot you know well. Spontaneous conversational American English. Lively, clear, connected vowels, easy changes of pitch, audible human breath. Your confidence comes from quick thinking, not a low voice. No dramatic announcer projection.",
+  "prior_selection": {
+    "pass": [
+      "op.hq.critical.original.b3"
+    ],
+    "fail": [
+      "op.launch.b1",
+      "op.arrival.b1",
+      "op.victory.b4",
+      "op.defeat.b3"
+    ]
+  },
+  "notes": "Voice identity only from 03. Each performance uses its own emotional reference. Avoid synthetic, overly mature or flat delivery. Mouth animation is excluded from approval."
+}

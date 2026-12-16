@@ -2146,6 +2146,208 @@
         "p02-r3/review.json": "82134bee1fee2dba1ddde6d566fec77cd66653f81d5ccb9928b0b31986ea7a77"
       },
       "publishedAt": "2026-12-16T09:22:59.721995+00:00"
+    },
+    {
+      "version": {
+        "id": "P02-R4",
+        "label": "Rose · 分场表演",
+        "run": 49763464505,
+        "report": "p02-r4/report.json",
+        "review": "p02-r4/review.json",
+        "items": [
+          {
+            "id": "op.launch.c2",
+            "role": "operator",
+            "voice": "C2",
+            "voiceLabel": "C2 · 03 分场表演",
+            "scene": "launch",
+            "sceneLabel": "出击许可",
+            "style": "03 分场表演",
+            "identity": "Selected 03 speaker embedding with new original scene-specific performances",
+            "direction": "The last indicator turned green. A crisp, relaxed go-ahead with a flicker of a smile. Say it to a friend in one breath, a tiny lift on the name, land on the clearance.",
+            "text": "Vanguard, you're cleared for launch.",
+            "synthesisText": "Vanguard, you're cleared for launch.",
+            "seconds": 2.081,
+            "encoded_seconds": {
+              "clean": 2.136,
+              "radio": 2.136
+            },
+            "files": {
+              "clean": "p02-r3/op.launch.c2-clean.mp3",
+              "radio": "p02-r3/op.launch.c2-radio.mp3"
+            },
+            "seed": 26124600,
+            "wall": 14.13,
+            "maxSeconds": 8,
+            "runtimeLimit": 2.5,
+            "fitsRuntime": true,
+            "runtimeId": "op.launch",
+            "source_revision": "p02-r3",
+            "method": "03 embedding + performance guide",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "wav_sha256": "0a975705689aebe6cf55cce810da8b1d736dcdddc6af478b7bbdd3bb3e10d47b",
+            "speaker_similarity": 0.9846,
+            "guide": "All clear, you're good to go!",
+            "guide_seed": 26123001
+          },
+          {
+            "id": "op.arrival.c2",
+            "role": "operator",
+            "voice": "C2",
+            "voiceLabel": "C2 · 03 分场表演",
+            "scene": "arrival",
+            "sceneLabel": "战术简报",
+            "style": "03 分场表演",
+            "identity": "Selected 03 speaker embedding with new original scene-specific performances",
+            "direction": "You have three seconds to get your teammate moving. Quick, bright, clear, tightly linked words. A shift of emphasis between the two actions, confident and calm.",
+            "text": "Secure the outposts. Push toward enemy HQ.",
+            "synthesisText": "Secure the outposts. Push toward enemy HQ.",
+            "seconds": 3.016,
+            "encoded_seconds": {
+              "clean": 3.072,
+              "radio": 3.072
+            },
+            "files": {
+              "clean": "p02-r3/op.arrival.c2-clean.mp3",
+              "radio": "p02-r3/op.arrival.c2-radio.mp3"
+            },
+            "seed": 26124610,
+            "wall": 18.29,
+            "maxSeconds": 8,
+            "runtimeLimit": 3.4,
+            "fitsRuntime": true,
+            "runtimeId": "op.arrival",
+            "source_revision": "p02-r3",
+            "method": "03 embedding + performance guide",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "wav_sha256": "bbe52296436f2391871f95335cc4c529e0384ddac229d4385a5c86a9c39de81a",
+            "speaker_similarity": 0.9824,
+            "guide": "Get those gates open. Head straight to the tower!",
+            "guide_seed": 26123002
+          },
+          {
+            "id": "op.hq.critical.original.b3",
+            "role": "operator",
+            "voice": "B3",
+            "voiceLabel": "精选 03 · 已通过",
+            "scene": "hq-critical",
+            "sceneLabel": "总部危急",
+            "style": "原文件 · 已通过",
+            "identity": "Native General American English woman of about thirty. An intelligent, composed flight controller on a carrier bridge speaking to one pilot over a headset. Natural American vowels, clear consonants. Restrained, intimate screen acting. Cool, focused mezzo voice with a firm lower middle register and clean, smooth resonance. Say the callsign, a short beat, then give clearance with quiet authority. Stress cleared. Brisk falling finish.",
+            "direction": "保留原始录音，供每次比较。",
+            "text": "HQ critical. We need you back.",
+            "synthesisText": "HQ critical! We need you back.",
+            "seconds": 2.519,
+            "encoded_seconds": {
+              "clean": 2.568,
+              "radio": 2.568
+            },
+            "files": {
+              "clean": "p02-r2/op.hq.critical.original.b3-clean.mp3",
+              "radio": "p02-r2/op.hq.critical.original.b3-radio.mp3"
+            },
+            "seed": 26122320,
+            "wall": 18.13,
+            "maxSeconds": 8,
+            "runtimeLimit": 3,
+            "fitsRuntime": true,
+            "runtimeId": "op.hq.critical.original",
+            "source_revision": "p02-r2",
+            "method": "B1 embedding + performance guide",
+            "reference_id": "P02-R1/op.launch.b1",
+            "wav_sha256": "c93d69a8a90c66462c323026cdac6154d69f6837ad52dca25995be228f479202",
+            "speaker_similarity": 0.9607,
+            "guide": "Vanguard! We are taking fire! Get back here!",
+            "guide_seed": 26121701
+          },
+          {
+            "id": "op.victory.d3",
+            "role": "operator",
+            "voice": "D3",
+            "voiceLabel": "D3 · 分场表演",
+            "scene": "victory",
+            "sceneLabel": "胜利",
+            "style": "分场表演",
+            "identity": "Selected 03 speaker embedding only. Separate synthetic performance for each scene.",
+            "direction": "You hear your friend is safe. Let a warm smile spread through your voice with a tiny laugh of relief on the last words. Light unguarded joy, the tension is gone. Relaxed, close, personal, no orders or urgency.",
+            "text": "Mission complete. We did it!",
+            "synthesisText": "Mission complete... We did it!",
+            "seconds": 2.1,
+            "encoded_seconds": {
+              "clean": 2.16,
+              "radio": 2.16
+            },
+            "files": {
+              "clean": "p02-r4/op.victory.d3-clean.mp3",
+              "radio": "p02-r4/op.victory.d3-radio.mp3"
+            },
+            "seed": 26124730,
+            "wall": 23.85,
+            "maxSeconds": 8,
+            "runtimeLimit": 3,
+            "fitsRuntime": true,
+            "runtimeId": "op.victory",
+            "source_revision": "p02-r4",
+            "method": "03 embedding + performance guide",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "wav_sha256": "b63ed922ae0b40c06d9df6b9a53e4fb9d9ca2378d3156def0fa31e1a9b04f576",
+            "speaker_similarity": 0.9747,
+            "guide": "Oh, thank goodness... You made it!",
+            "guide_seed": 26125204
+          },
+          {
+            "id": "op.defeat.d3",
+            "role": "operator",
+            "voice": "D3",
+            "voiceLabel": "D3 · 分场表演",
+            "scene": "defeat",
+            "sceneLabel": "败北",
+            "style": "分场表演",
+            "identity": "Selected 03 speaker embedding only. Separate synthetic performance for each scene.",
+            "direction": "A quiet shock, a small catch in the breath as you take the loss. Then speak clearly and firmly to bring everyone home. Disappointed but caring, low volume, no panic or shouting. Give the final order with a decisive falling cadence.",
+            "text": "Mission lost. Fall back.",
+            "synthesisText": "Mission lost. Fall back.",
+            "seconds": 1.971,
+            "encoded_seconds": {
+              "clean": 2.04,
+              "radio": 2.04
+            },
+            "files": {
+              "clean": "p02-r4/op.defeat.d3-clean.mp3",
+              "radio": "p02-r4/op.defeat.d3-radio.mp3"
+            },
+            "seed": 26124740,
+            "wall": 21.08,
+            "maxSeconds": 8,
+            "runtimeLimit": 3,
+            "fitsRuntime": true,
+            "runtimeId": "op.defeat",
+            "source_revision": "p02-r4",
+            "method": "03 embedding + performance guide",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "wav_sha256": "c8062b8a2df4ad042f99c7db57b07dc42ddbfce395dafadd49367935379c567c",
+            "speaker_similarity": 0.9794,
+            "guide": "We lost it. Bring them home.",
+            "guide_seed": 26125205
+          }
+        ]
+      },
+      "assets": {
+        "p02-r2/op.hq.critical.original.b3-clean.mp3": "fa1fcda359e0aef07b261f29599aab308118df10b126fca45a7cd323e6eec81c",
+        "p02-r2/op.hq.critical.original.b3-radio.mp3": "a192ef81153e3106f793dc4a87a672f14f3ccb2e919a5469c3b8529fb3b32019",
+        "p02-r3/op.arrival.c2-clean.mp3": "f79f4d0dd07b7486e1d7c31c0db8d31cbce7fe9e26c18075dfb276b519abcb8f",
+        "p02-r3/op.arrival.c2-radio.mp3": "923a084839694a2c26b90a9a1675677f3853018085ff2ac6c11342dbdfddc342",
+        "p02-r3/op.launch.c2-clean.mp3": "605bc3147918ae13365652f64d3c23759e7482bcfb56f46c5fd6427050ece199",
+        "p02-r3/op.launch.c2-radio.mp3": "efa10fe940ed89151ad6b32c08205efcb986862de830326546aa41e715a37832",
+        "p02-r4/manifest.json": "a27fe60d8c4cedf99426dbeeb3ad6e0746b664285f3a5fed40095985de03acd4",
+        "p02-r4/op.defeat.d3-clean.mp3": "875357c7dcd573c24816e122d54f2ef8d77bc6fe5847e7e7a6e24c4014860f02",
+        "p02-r4/op.defeat.d3-radio.mp3": "a96af6fa9b2ef25827c04dc858d1d56676f127d41d476b98f59c7a99b7cbb7ef",
+        "p02-r4/op.victory.d3-clean.mp3": "f7056ce12db435768efedfb1b30d49b95aba695fdf9e33b90eb7d2cd0f504ac6",
+        "p02-r4/op.victory.d3-radio.mp3": "95832f61cf322894a2ef0ecdd14ca8d4086ba291c43987799099eeb1c31d3f64",
+        "p02-r4/report.json": "a53d0169d200e60f5ea8f5a364bc13a2ef866687c0f95cf79a4d46764563a6ed",
+        "p02-r4/review.json": "24a38ee8b3f0931581ea92ae1ae85bb10ff1650aaccb1e67d241a6bfd052326e"
+      },
+      "publishedAt": "2026-12-16T09:28:23.542515+00:00"
     }
   ]
 }
