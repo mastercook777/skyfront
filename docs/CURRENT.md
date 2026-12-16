@@ -1,6 +1,10 @@
-# Current handoff — v0.5.299
+# Current handoff — v0.5.300
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Command Hub · new Operator v0.5.300
+
+Producer approves formal integration of the U4.1 Live cast, starting with the [Command Hub](https://mastercook777.github.io/skyfront/hangar.html?rev=300). Reuse Rose V4 worker/inline animation and updated gray/pink static fallback, inward framing, scanline and existing pause/reduced-motion behavior. No P33 layout or gameplay changes. All 678 local unit tests passed; browser and Pages verification follow the release. Next: dedicated pilot/operator sortie compositions, then battle communications.
 
 ## Hero durability · v0.5.298
 

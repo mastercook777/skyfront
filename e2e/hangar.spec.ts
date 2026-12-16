@@ -82,16 +82,20 @@ test('P11 living displays, operator and vector comparison',async({page})=>{
  await expect(displays).toBeVisible();const tick=await displays.getAttribute('data-display-tick');
  await expect.poll(()=>displays.getAttribute('data-display-tick')).not.toBe(tick);
  await expect(hub).toHaveAttribute('data-operator-live','ready',{timeout:25000});
- await expect(operator).toHaveAttribute('data-hair-locks','5');
- const pose=await operator.getAttribute('data-hair');await expect.poll(()=>operator.getAttribute('data-hair'),{timeout:6500}).not.toBe(pose);
+ await expect(operator).toHaveAttribute('data-rig','rose-4');
+ await expect(page.locator('#operator-art')).toHaveAttribute('src',/operator\.webp|^blob:/);
+ expect(await operator.evaluate((c:HTMLCanvasElement)=>c.width===820&&c.height===960&&c.getContext('2d')!.getImageData(540,360,1,1).data[3]>200)).toBe(true);
+ await expect(operator).toHaveAttribute('data-renderer',/^(worker|inline)$/);
+ const pose=await operator.getAttribute('data-hair-cel');await expect.poll(()=>operator.getAttribute('data-hair-cel'),{timeout:6500}).not.toBe(pose);
  await page.emulateMedia({reducedMotion:'reduce'});await expect(displays).toHaveAttribute('data-display-tick','0');
- await page.waitForTimeout(350);await expect(displays).toHaveAttribute('data-display-tick','0');
+ await expect(operator).toHaveAttribute('data-hair-cel','0');
+ await page.waitForTimeout(350);await expect(displays).toHaveAttribute('data-display-tick','0');await expect(operator).toHaveAttribute('data-hair-cel','0');
  await page.goto('/hangar.html?room=p9');await expect(hub).toHaveAttribute('data-ready','true');await expect(hub).toHaveAttribute('data-room','vector');await expect(displays).not.toBeVisible();
 });
-test('P11 missing motion atlas retains static Operator and usable hub',async({page})=>{
- await page.route('**/operator-motion-p3.10.json',route=>route.abort());
+test('U4.1 missing ink plate retains static Operator and usable hub',async({page})=>{
+ await page.route('**/op/cast-v2/operator-ink.png',route=>route.abort());
  await page.goto('/hangar.html');const hub=page.locator('#hangar');await expect(hub).toHaveAttribute('data-ready','true');
- await expect(hub).toHaveAttribute('data-operator-live','static',{timeout:30000});await expect(page.locator('#operator-art')).toBeVisible();await expect(page.locator('#sortie')).toBeVisible();
+ await expect(hub).toHaveAttribute('data-operator-live','static',{timeout:30000});await expect(hub).toHaveAttribute('data-operator-still','ready');await expect(page.locator('#operator-art')).toBeVisible();await expect(page.locator('#sortie')).toBeVisible();
 });
 
 test('P12 overhead diagnostics use bounded real models and visibly animate',async({page},info)=>{
@@ -122,7 +126,7 @@ test('P13 calibrated monitor alpha stays inside all five glass interiors; Operat
  });
  expect(pixels.inside.every(a=>a>245)).toBe(true);expect(pixels.outside).toEqual(Array(9).fill(0));
  await expect(hub).toHaveAttribute('data-operator-live','ready',{timeout:25000});
- for(const id of ['#operator-art','#operator-live'])expect(await page.locator(id).evaluate(e=>getComputedStyle(e).scale)).toBe('-1 1');
+ expect(await page.locator('.op-portrait').evaluate(e=>getComputedStyle(e).transform)).toBe('matrix(-1, 0, 0, 1, 0, 0)');
  expect(await page.locator('.op-label').evaluate(e=>getComputedStyle(e).scale)).toBe('none');
  await page.screenshot({path:'test-results/hub-p13-'+info.project.name+'.png'});
  await page.setViewportSize({width:640,height:390});await expectBriefFits(page);
@@ -367,7 +371,8 @@ test('Hub recovers from stalled cosmetic assets without blocking deployment',asy
  test.setTimeout(60000);
  await page.route('**/hub/bridge-foreground-p10.webp',()=>{});
  await page.route('**/hub/service-bay-p5.webp',()=>{});
- await page.route('**/op/title/operator-p3.10-open.webp',()=>{});
+ await page.route('**/op/cast-v2/operator.webp',()=>{});
+ await page.route('**/op/cast-v2/operator-ink.png',()=>{});
  await page.goto('/hangar.html',{waitUntil:'domcontentloaded'});
  const hub=page.locator('#hangar');await expect(hub).toHaveAttribute('data-ready','true',{timeout:23000});
  await expect(page.locator('#scene-status')).toBeHidden();await expect(page.locator('#sortie')).toBeVisible();

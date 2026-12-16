@@ -127,6 +127,8 @@ test('single document keeps one audio context through title, Hub, sortie, and re
  await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true',{timeout:30000});await expect(page.locator('#hangar')).toHaveAttribute('data-vanguard-model','astra-07');await expect(page.locator('#hangar')).toHaveAttribute('data-escort-serials','02,03');await assertMatte();
  await expect(page.locator('#hangar')).toHaveAttribute('data-hub-music','playing',{timeout:30000});
  await expect(page.locator('#stage')).toHaveCount(0);
+ await expect(page.locator('#hangar')).toHaveAttribute('data-operator-live','ready',{timeout:25000});
+ await expect(page.locator('#operator-live')).toHaveAttribute('data-rig','rose-4');
  await page.screenshot({path:info.outputPath('hub-parked-r7.png')});
  await page.locator('#mission').click();await page.locator('#hub-deck-edit').click();
  await page.locator('#hub-deck-preset').click();await page.locator('[data-choice="heavy"]').click();

@@ -203,15 +203,11 @@
 /* P12: reflections occupy the observation glass, behind the actual painted cabin alpha. */
 #hub-glass{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
 #hangar[data-room=painted-p10] #hub-glass{display:block}
-#hangar .op-art img,#operator-live{transform-origin:50% 76%;}
-#hangar[data-operator-live=ready] #operator-live{animation:hub-operator-idle 5.8s ease-in-out infinite}
-@keyframes hub-operator-idle{0%,100%{transform:scale(1)}50%{transform:scale(1.008) translateY(.25%)}}
-#hangar[data-suspended=true] #operator-live{animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){#hangar[data-operator-live=ready] #operator-live{animation:none}}
-
-/* P13: mirror only the character, not the comms frame or text. Separate scale
-   composes with the existing breathing transform and works for static fallback. */
-#hangar .op-art #operator-art,#hangar .op-art #operator-live{scale:-1 1;height:115%;object-fit:contain;object-position:center top;filter:brightness(.99) saturate(.94)}
+/* U4.1: mirror the whole portrait plane, not the independently animated
+   canvas or the comms chrome. The shared rig owns breathing and hair;
+   the static fallback uses the same framing. */
+#hangar .op-portrait{position:absolute;inset:0;transform:scaleX(-1);pointer-events:none}
+#hangar .op-art #operator-art,#hangar .op-art #operator-live{width:112%;height:auto;left:-6%;top:0;object-fit:contain;object-position:center top;filter:brightness(.99) saturate(.94)}
 #hangar[data-room=painted-p10] .frame-marker:not([aria-pressed=true]){background:linear-gradient(90deg,#162d3de8,#20394ac9);border-color:#9ab8c27a;border-left-color:#b2ced8}
 #hangar .hangar-button:focus-visible,#hangar .sortie-button:focus-visible{outline:none;filter:drop-shadow(0 0 4px #d0f1ff);color:#fff}
 

@@ -1,3 +1,6 @@
+## v0.5.300 — New Operator in Command Hub
+- Reuse the approved OP U4.1 Rose rig and gray/pink portrait in the mounted and standalone Hub, with mirrored inward framing, static fallback and reduced-motion support. Preserve P33 room, optics and controls; sortie and battle communications remain unchanged.
+
 ## v0.5.299 — Vanguard R4.3 raised guard
 - [Try the single-saber stance](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&camera=close&action=saber). Align the fist with the forearm, carry the light forward through the D4 run and lift back into the guard after the sweep. Production and opening poses stay unchanged.
 

@@ -4,7 +4,7 @@ import {revealScene,prefetchScene} from './scene-transit';
 import {installHubMusic} from './hub-music';
 import {bayCamera,buildBay,BAY_PITCH} from './hangar-stage';
 import {landscapeSurface} from './immersive';
-import {TitleCast} from './sortie-title-cast';
+import {PortraitCast} from './op-v2/portrait-cast';
 import {TITLE_ANCHOR} from './sortie-timeline';
 import {HubDisplays} from './hangar-displays';
 import {HubProjection} from './hangar-projection';
@@ -81,9 +81,10 @@ const displayCanvas=$('hub-displays') as HTMLCanvasElement,displays=new HubDispl
 const operatorCanvas=$('operator-live') as HTMLCanvasElement;
 const operatorArt=scope.image($('operator-art') as HTMLImageElement);
 void decodeAssetImage(operatorArt).then(()=>{app.dataset.operatorStill='ready';}).catch(()=>{app.dataset.operatorStill='unavailable';});
-const operatorCast=new TitleCast(operatorCanvas,1,import.meta.env.BASE_URL);scope.own(()=>operatorCast.dispose());
+// Reuse the approved production U4.1 Rose rig, including its worker and inline fallback.
+const operatorCast=new PortraitCast(operatorCanvas,true,true);scope.own(()=>operatorCast.dispose());
 let operatorReady=false,uiTime=0;
-void operatorCast.prepare().then(()=>{if(!scope.active)return;operatorReady=true;operatorCast.draw(TITLE_ANCHOR+uiTime,reduce.matches);app.dataset.operatorLive='ready';}).catch(()=>{app.dataset.operatorLive='static';});
+void operatorCast.prepare().then(()=>{if(!scope.active)return;operatorReady=true;operatorCast.draw(TITLE_ANCHOR+uiTime,reduce.matches);app.dataset.operatorLive='ready';}).catch(()=>{if(scope.active)app.dataset.operatorLive='static';});
 function drawOptics(now:number){const pose=tilt.draw(now);projection.setTilt(pose.x,pose.y);projection.draw(now,reduce.matches);syncOpticalID();}
 function drawInterface(t:number){uiTime=t;if(app.dataset.room==='painted-p10')displays.draw(t,reduce.matches,app.dataset.view as HubMode,projection.drill);if(operatorReady)operatorCast.draw(TITLE_ANCHOR+t,reduce.matches);}
 async function loadPaintedRoom(){
