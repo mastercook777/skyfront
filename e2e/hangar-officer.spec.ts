@@ -7,6 +7,9 @@ test('C2 uses one live cast and yields to both Hub terminals',async({page})=>{
  await expect(root).toHaveAttribute('data-ready','true',{timeout:15000});
  await expect(root).toHaveAttribute('data-bay-detail','dock');
  await expect(root.locator('.hangar-nav .mr-lens')).toHaveCount(3);
+ const scene=root.locator('.location #hub-system');
+ await expect(scene).toHaveText('OBSERVATION DECK');
+ await expect(root.locator('#info-copy span')).toHaveText('MECH');
  const strip=root.locator('.mr-strip');
  const launchKey=strip.locator('#sortie');
  const sweep=()=>launchKey.evaluate(el=>getComputedStyle(el,'::after').animationName);
@@ -34,6 +37,7 @@ test('C2 uses one live cast and yields to both Hub terminals',async({page})=>{
   ['training','hub-course-edit','Cancel course selection']
  ]){
   await page.locator('#'+tab).click();
+  await expect(scene).toHaveText(tab==='mission'?'TACTICAL PROJECTION':'VR PROJECTION');
   await expect(station).toBeVisible();
   await expect(station.locator('.op-portrait')).not.toHaveCSS('filter',/drop-shadow/);
   await strip.locator('#'+button).click();
@@ -82,7 +86,7 @@ test('C2 preview exchanges frames without changing sortie or terminal choices',a
  const root=page.locator('#hangar'),control=page.locator('.dock-preview:not(.dock-form)');
  await expect(control).toBeVisible({timeout:20000});
  await expect(control).toHaveAccessibleName('PREVIEW BASTION');
- await expect(page.locator('.dock-form')).toHaveAccessibleName('FORM FIGHTER');
+ await expect(page.locator('.dock-form')).toHaveAccessibleName('SWITCH TO FIGHTER');
  const original=await page.locator('#sortie').getAttribute('href');
  await control.click();
  await expect(control).toBeDisabled({timeout:10000});
@@ -91,6 +95,7 @@ test('C2 preview exchanges frames without changing sortie or terminal choices',a
  await expect(root.locator('.frame-marker strong')).toHaveText('BASTION');
  await expect(root.locator('#info-title')).toHaveText('BASTION');
  await expect(root.locator('#hub-action-sub')).toHaveText('DEPLOY VANGUARD');
+ await expect(root.locator('#info-copy')).toContainText('Preview only');
  await page.locator('#mission').click();
  await expect(control).toHaveCount(0);
  await page.locator('#unit').click();
@@ -103,7 +108,8 @@ test('C2 preview exchanges frames without changing sortie or terminal choices',a
  await expect(root).toHaveAttribute('data-lift','flight');
  await expect(control).toBeHidden();
  await expect(form.locator('span')).toHaveText('MECH');
- await expect(form).toHaveAccessibleName('FORM MECH');
+ await expect(form).toHaveAccessibleName('SWITCH TO MECH');
+ await expect(root.locator('#info-copy span')).toHaveText('FIGHTER');
  await expect(root.locator('.mr-form-hint')).toBeVisible();
  expect((await form.boundingBox())!.x).toBeCloseTo(originalX,0);
  await form.click();

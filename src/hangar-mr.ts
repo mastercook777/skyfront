@@ -23,6 +23,12 @@ export function installMrMenu(root:HTMLElement,scope:SceneScope){
   const marker=document.createComment('Hub control');el.before(marker);
   parent.append(el);restore.push(()=>marker.replaceWith(el));
  }
+ // Keep the live scene name with the title. The music and tilt controls
+ // stay in their original parent so their input and focus order survive.
+ const location=find('.location'),back=find('.back'),title=back.textContent;
+ move(find('#hub-system'),location);
+ back.textContent='TITLE';
+ restore.push(()=>{back.textContent=title;});
  brief.before(strip);move(brief,strip);move(foot,strip);
  entries.forEach(el=>move(el,brief));
  const arrow=foot.querySelector('.sortie-icon')!,originalArrow=arrow.innerHTML;

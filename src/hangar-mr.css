@@ -1,3 +1,72 @@
+/* Preserve the central window and separate location from system controls. */
+#hangar[data-ui=mr] .hangar-head{
+ inset:1.4cqh 2.2cqw auto;display:flex;align-items:stretch;
+ height:clamp(44px,9.7cqh,76px);gap:0;padding:0;
+}
+#hangar[data-ui=mr] .hangar-head :is(.back,.location,.system){
+ position:relative;display:flex;align-items:center;justify-content:center;
+ border:0;height:100%;width:auto;min-width:0;margin:0;box-shadow:none;padding:0;
+ background:linear-gradient(110deg,#0c1c2cde,#142c3cbb);
+ border-top:1px solid #c0e9ff80;border-bottom:1px solid #9be8ff55;
+}
+#hangar[data-ui=mr] .hangar-head .back{
+ font:700 clamp(9px,1.13cqw,17px) Arial;gap:.8cqw;padding:0 1.25cqw;
+ color:#d6f6ff;border-left:2px solid #9ddfee;
+}
+#hangar[data-ui=mr] .hangar-head .back:before{
+ content:"";width:.85cqw;height:.85cqw;border:solid currentColor;
+ border-width:0 0 2px 2px;transform:rotate(45deg);
+}
+#hangar[data-ui=mr] .hangar-head .location{
+ align-items:flex-start;flex-direction:column;min-width:max(19.55cqw,142px);
+ padding:0 3.15cqw 0 1.35cqw;gap:.55cqh;
+ background:linear-gradient(115deg,#0c1e30eb,#0f2538a8);
+}
+#hangar[data-ui=mr] .location:after{
+ content:"";position:absolute;inset:20% auto 20% 0;width:1px;background:#b0ecff55;
+}
+#hangar[data-ui=mr] .location>span:first-child,#hangar[data-ui=mr] .system>i{display:none}
+#hangar[data-ui=mr] .location #hub-system{
+ order:-1;display:flex;align-items:center;gap:.6cqw;white-space:nowrap;
+ font:700 clamp(8px,1.02cqw,16px)/1.1 Arial;letter-spacing:.105em;color:#c3e5f6;
+}
+#hangar[data-ui=mr] .location #hub-system:before{
+ content:"";width:max(4px,.57cqw);aspect-ratio:1;background:#82f1da;box-shadow:0 0 6px #50f3dcaa;
+}
+#hangar[data-ui=mr] .location strong{font:italic 900 clamp(14px,1.91cqw,32px)/1 Arial;letter-spacing:-.025em}
+#hangar[data-ui=mr] .hangar-head .system{
+ margin-left:auto;gap:0;padding:0 .45cqw 0 2.55cqw;
+ clip-path:polygon(9% 0,100% 0,100% 100%,0 100%);
+ background:linear-gradient(105deg,#0c213290,#0c2032ed 61%);
+}
+#hangar[data-ui=mr] .system #version{
+ font:600 clamp(8px,1.03cqw,16px) Arial;color:#acc2d2;letter-spacing:.03em;margin-right:.92cqw;
+}
+#hangar[data-ui=mr] .system :is(#hub-music,#hub-tilt){
+ position:relative;height:100%;width:clamp(44px,5.3cqw,74px);
+ background:none;border:0;padding:0;outline-offset:-3px;color:#c5deec;
+}
+#hangar[data-ui=mr] .system button:before{
+ content:"";position:absolute;inset:23% auto 23% 0;background:#b1def941;width:1px;
+}
+#hangar[data-ui=mr] .system button[aria-pressed=true]{color:#dcffff}
+#hangar[data-ui=mr] .system button[aria-pressed=true]:after{
+ content:"";position:absolute;inset:auto 28% 0;height:2px;background:#81edff;box-shadow:0 0 7px #5aeaff;
+}
+#hangar[data-ui=mr] .system button svg{width:clamp(19px,2.65cqw,38px);height:auto}
+#hangar[data-ui=mr] .hangar-head :is(button,.back):active{background:#275d70}
+
+/* The short-screen editors extend to 11.5% from the top. Keep the
+   larger system targets whenever the editor is closed. */
+@container(max-height:405px){
+ #hangar[data-ui=mr]:is([data-deck=open],[data-course-panel=open]) .hangar-head{
+  height:min(44px,10cqh);top:.75cqh;
+ }
+ #hangar[data-ui=mr]:is([data-deck=open],[data-course-panel=open]) .location strong{
+  font-size:min(5.1cqh,1.91cqw);
+ }
+}
+
 /* The original three touch areas still use the P33 tilt, lens perspective
    and damping. Only the optical layers inside each touch area separate. */
 #hangar[data-ui=mr] .hangar-nav{
@@ -145,8 +214,8 @@
 }
 #hangar[data-ui=mr] .mr-strip .hangar-info{
  position:relative;inset:auto;width:auto;height:100%;min-height:0;
- display:grid;grid-template-columns:45% minmax(0,1fr);grid-template-rows:auto auto auto;
- padding:0 2.9cqw 0 2.1cqw;gap:.45cqh 1.1cqw;align-content:center;
+ display:grid;grid-template-columns:36% minmax(0,1fr);grid-template-rows:auto auto auto;
+ padding:0 2.5cqw 0 2.1cqw;gap:.45cqh 1.1cqw;align-content:center;
  border:none;background:none;clip-path:none;text-shadow:0 1px 4px #051422;
 }
 #hangar[data-ui=mr] .mr-strip .hangar-info:after{
@@ -164,7 +233,13 @@
  font:italic 900 min(3.55cqh,1.79cqw)/1.04 Arial,sans-serif;
  letter-spacing:-.029em;
 }
-#hangar[data-ui=mr][data-view=hangar] .mr-strip #info-title{font-size:min(4.42cqh,2.63cqw)}
+#hangar[data-ui=mr][data-view=hangar] .mr-strip #info-title{font-size:min(4.8cqh,2.22cqw);letter-spacing:-.035em}
+#hangar[data-ui=mr][data-view=hangar] .mr-strip #info-copy{
+ font-size:clamp(9px,min(2.65cqh,1.23cqw),18px);color:#d2e4ee;white-space:pre-wrap;
+}
+#hangar[data-ui=mr] .mr-strip #info-copy span{
+ font:700 clamp(8px,min(2.42cqh,1.15cqw),17px)/1 Arial;letter-spacing:.055em;color:#8ee6f6;
+}
 #hangar[data-ui=mr] .mr-strip #info-copy{
  grid-area:3/1;margin:0;white-space:normal;letter-spacing:.003em;
  color:#bfd2df;font:500 clamp(9px,min(1.76cqh,1.1cqw),17px)/1.17 Arial,sans-serif;
@@ -184,44 +259,68 @@
 #hangar[data-ui=mr] .mr-strip #info-detail strong{
  font-size:clamp(9px,2.05cqh,1.32cqw);color:#ddf6ff;font-style:italic;letter-spacing:.01em;
 }
+/* A fixed hit surface with a small tilt-driven reflection inside the glass. */
 #hangar[data-ui=mr] .mr-strip :is(.dock-preview,#hub-deck-edit,#hub-course-edit){
- --key-cut:polygon(0 18%,7% 0,100% 0,100% 82%,93% 100%,0 100%);
+ --key-cut:polygon(0 17%,6% 0,100% 0,100% 83%,94% 100%,0 100%);
+ --shine:calc(var(--hub-tilt-x,0px) * 5);
  position:relative;inset:auto;grid-area:1/3/4/4;display:grid;grid-template-columns:auto auto;
- grid-template-rows:auto auto;gap:.25cqh .65cqw;align-content:center;align-self:center;
- justify-content:center;align-items:center;min-height:42px;min-width:0;height:8.3cqh;
- width:100%;padding:0 .55cqw;text-align:left;filter:none;isolation:isolate;
- font:italic 800 clamp(9px,2.64cqh,1.34cqw)/1 Arial,sans-serif;
+ grid-template-rows:auto auto;gap:.55cqh .58cqw;align-content:center;align-self:center;
+ justify-content:center;align-items:center;min-height:42px;min-width:0;height:8.6cqh;
+ width:100%;padding:0 .4cqw;text-align:left;filter:none;isolation:isolate;
+ font:italic 800 clamp(8px,min(2.78cqh,1.29cqw),21px)/1 Arial,sans-serif;
  letter-spacing:-.015em;color:#f3fcff;text-shadow:0 1px 3px #082334;
- background:linear-gradient(113deg,#b5efff,#649eb885 19%,#69bad341 64%,#b4edffab);
- clip-path:var(--key-cut);
+ background:
+  radial-gradient(ellipse 24% 22% at calc(24% + var(--shine)) 0,#fff,#a4efffac 36%,transparent),
+  linear-gradient(115deg,#adeafa,#629bb93d 32%,#6d9fb33d 65%,#bdefffcd);
+ clip-path:var(--key-cut);touch-action:manipulation;-webkit-tap-highlight-color:transparent;
 }
-#hangar[data-ui=mr] .mr-strip #info-detail .dock-preview{width:calc(50% - .31cqw)}
+#hangar[data-ui=mr] .mr-strip #info-detail .dock-preview{
+ width:calc(50% - .31cqw);font-size:clamp(9px,min(3.15cqh,1.43cqw),23px);column-gap:.84cqw;
+}
 #hangar[data-ui=mr] .mr-strip :is(.dock-preview,#hub-deck-edit,#hub-course-edit):before{
  content:"";position:absolute;inset:1px;z-index:-1;clip-path:var(--key-cut);
- background:linear-gradient(110deg,#1d4258,#112a3e 53%,#183a4e);
- box-shadow:inset 0 1px #dbffff29;
+ background:
+  radial-gradient(ellipse 40% 105% at 20% 55%,#4fb4cf38,transparent),
+  linear-gradient(114deg,transparent 14%,#c6faff14 38%,transparent 38.6% 78%,#dbfeff0d 79%),
+  linear-gradient(110deg,#215369,#102c42 52%,#1e4256);
+ background-position:0 0,var(--shine) 0,0 0;background-repeat:no-repeat;
+ box-shadow:inset 0 1px #d2faff44,inset 0 -2px #06182880;
 }
 #hangar[data-ui=mr] .mr-strip :is(.dock-preview,#hub-deck-edit,#hub-course-edit) svg:first-child{
- display:block;width:min(2.4cqw,4.35cqh);height:auto;color:#aff1ff;grid-area:1/1/3/2;
+ display:block;width:min(2.38cqw,5.1cqh);height:auto;color:#bdf4ff;grid-area:1/1/3/2;
 }
+#hangar[data-ui=mr] .mr-strip #info-detail .dock-preview svg{width:min(2.78cqw,6.1cqh)}
 #hangar[data-ui=mr] .mr-strip :is(#hub-deck-edit,#hub-course-edit)>span{display:contents}
 #hangar[data-ui=mr] .mr-strip :is(#hub-deck-edit,#hub-course-edit) b{grid-area:2/2;font:inherit}
 #hangar[data-ui=mr] .mr-strip :is(#hub-deck-edit,#hub-course-edit) .cl-slashes{display:none}
 #hangar[data-ui=mr] .mr-strip :is(.dock-preview,#hub-deck-edit,#hub-course-edit) small{
  display:block;grid-area:1/2;color:#a1d9ed;text-transform:uppercase;
- font:700 clamp(7px,1.85cqh,.86cqw)/1.12 Arial,sans-serif;letter-spacing:.09em;
+ font:700 clamp(7px,min(2.23cqh,1.02cqw),15px)/1.12 Arial,sans-serif;letter-spacing:.065em;
 }
 #hangar[data-ui=mr] .mr-strip :is(#hub-deck-edit,#hub-course-edit) small{font-size:0}
 #hangar[data-ui=mr] .mr-strip :is(#hub-deck-edit,#hub-course-edit) small:before{
- content:"CHANGE";font-size:clamp(7px,1.85cqh,.86cqw);letter-spacing:.1em;
+ content:"CHANGE";font-size:clamp(7px,min(2.23cqh,1.02cqw),15px);letter-spacing:.1em;
 }
 #hangar[data-ui=mr] .mr-strip #info-detail .dock-preview[hidden]{display:none}
 #hangar[data-ui=mr] .mr-strip .mr-form-hint{
  width:calc(50% - .31cqw);text-align:center;white-space:normal;text-wrap:balance;
  color:#b7cfdf;font:500 clamp(9px,1.86cqh,1.09cqw)/1.25 Arial,sans-serif;
 }
-#hangar[data-ui=mr] .mr-strip :is(.dock-preview,#hub-deck-edit,#hub-course-edit):is(:hover,[aria-expanded=true]){
+#hangar[data-ui=mr] .mr-strip :is(.dock-preview,#hub-deck-edit,#hub-course-edit)[aria-expanded=true]{
  filter:brightness(1.24);
+}
+@media(hover:hover){
+ #hangar[data-ui=mr] .mr-strip :is(.dock-preview,#hub-deck-edit,#hub-course-edit):enabled:hover{filter:brightness(1.2)}
+ #hangar[data-ui=mr] .hangar-head :is(button,.back):hover{background:#284c61}
+}
+#hangar[data-ui=mr] .mr-strip :is(.dock-preview,#hub-deck-edit,#hub-course-edit):enabled:active:before{
+ box-shadow:inset 0 0 0 1px #b9faff,inset 0 0 2cqh #4fddff75;
+}
+@media(prefers-reduced-motion:no-preference){
+ #hangar[data-ui=mr] .mr-strip :is(.dock-preview,#hub-deck-edit,#hub-course-edit)>*{transition:translate .13s}
+ #hangar[data-ui=mr] .mr-strip :is(.dock-preview,#hub-deck-edit,#hub-course-edit):enabled:active>*{
+  translate:0 1px;transition-duration:.05s;
+ }
 }
 #hangar[data-ui=mr] .mr-strip :is(button,#sortie):is(:focus-visible,[data-pad-selected]){
  outline:2px solid #e3fbff;outline-offset:-3px;filter:brightness(1.26);
@@ -338,5 +437,4 @@
 }
 @media(pointer:coarse){
  #hangar[data-ui=mr] .mr-strip :is(.dock-preview,#hub-deck-edit,#hub-course-edit){min-height:44px}
- #hangar[data-ui=mr] :is(#hub-music,#hub-tilt){width:36px;height:36px;padding:6px}
 }

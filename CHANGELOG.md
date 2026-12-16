@@ -1,3 +1,6 @@
+## v0.5.319 — C2 Command Hub
+- Group the scene name with Command Hub and show active system controls. Separate the current form from the target and give setup keys glass reflections and press feedback.
+
 ## v0.5.318 — First combat balance baseline
 - Producer approves 15% lower ordinary Bastion dual Gatling damage (player and rival, units/heroes/HQ), preserving Full Salvo, hero HP, army, and upgrades. Fixed duel and army-target regressions; first dedicated frame card pools are the next design pass.
 

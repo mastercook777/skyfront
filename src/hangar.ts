@@ -56,6 +56,12 @@ let fallbackRAF=0;
  }
 let refreshDock=()=>{};
 function show(next:HubMode){
+ if(mr&&app.dataset.view!==next&&!reduce.matches){
+  for(const id of ['hub-system','info-title','info-copy']){
+   $(id).animate([{opacity:.36,transform:'translateY(3px)'},{opacity:1,transform:'none'}],
+    {duration:190,easing:'ease-out'});
+  }
+ }
  app.dataset.view=next;const light=roomLighting[next];app.style.setProperty('--room-brightness',String(light.brightness));app.style.setProperty('--room-saturation',String(light.saturation));
  for(const [id,value] of [['mission','operation'],['unit','hangar'],['training','simulator']] as const){const el=$(id);el.classList.toggle('active',next===value);el.setAttribute('aria-pressed',String(next===value));}
  const b=hubBrief[next];$('info-kicker').textContent=b.kicker;$('info-title').textContent=b.title;$('info-copy').textContent=b.copy;
@@ -216,13 +222,17 @@ async function build(){
    if(mr)$('hub-action-sub').textContent=second?'DEPLOY VANGUARD':brief.sub;
    $('info-kicker').textContent=second?'FRAME PREVIEW / 02':brief.kicker;
    $('info-title').textContent=second?'BASTION':brief.title;
-   $('info-copy').textContent=second?'Preview only. Sortie uses Vanguard.':brief.copy;
    const busy=lift.busy||loading||transfer.active;
-   if(transfer.flight){
-    $('info-kicker').textContent='FLIGHT FORM / '+(second?'02':'01');
-    $('info-copy').textContent=second?'Preview only. Sortie uses Vanguard.':'Flight configuration preview.';
+   if(transfer.flight)$('info-kicker').textContent='FLIGHT FORM / '+(second?'02':'01');
+   if(mr){
+    const state=document.createElement('span');
+    state.textContent=transfer.active?'TRANSFORMING':transfer.flight?'FIGHTER':'MECH';
+    const detail=second?'Preview only':transfer.flight?'Flight preview':'Assault frame';
+    $('info-copy').replaceChildren(state,transfer.active?'':'  /  '+detail);
+   }else{
+    $('info-copy').textContent=second?'Preview only. Sortie uses Vanguard.':transfer.flight?'Flight configuration preview.':brief.copy;
    }
-   formKey.set(transfer.active?'IN TRANSIT':'FORM',transfer.flight?'MECH':'FIGHTER',transfer.flight?'mech':'fighter');
+   formKey.set(transfer.active?'IN TRANSIT':mr?'SWITCH TO':'FORM',transfer.flight?'MECH':'FIGHTER',transfer.flight?'mech':'fighter');
    form.disabled=busy;
    preview.hidden=transfer.flight||transfer.active;
    preview.disabled=busy;
