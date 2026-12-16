@@ -9,9 +9,11 @@ test('opt-in Vanguard vs Bastion uses a distinct live rival and unchanged player
  await expect(game).toHaveAttribute('data-rival-frame','bastion');
  await expect(game).toHaveAttribute('data-rival-base-hp','175');
  await page.locator('#deckLaunch').click();
+ await expect(page.locator('.live-sortie-skip')).toBeVisible({timeout:30000});
+ await page.locator('.live-sortie-skip').click();
  await expect(game).toHaveAttribute('data-session','match',{timeout:30000});
  await expect(page.locator('#hp')).toHaveText('150/150');
- await expect(page.locator('#rivalStatus')).toContainText('BASTION');
+ await expect(page.locator('#rivalStatus')).toContainText('BASTION',{timeout:15000});
 });
 
 test('BASTION isolated field test starts a real match and fires Full Salvo from battle HUD',async({page},info)=>{
