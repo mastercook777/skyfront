@@ -6,6 +6,9 @@ test('C2 uses one live cast and yields to both Hub terminals',async({page})=>{
  const root=page.locator('#hangar'),station=root.locator('.bridge-officer');
  await expect(root).toHaveAttribute('data-ready','true',{timeout:15000});
  await expect(root).toHaveAttribute('data-bay-detail','dock');
+ await expect(root.locator('.hangar-nav .mr-lens')).toHaveCount(3);
+ const strip=root.locator('.mr-strip');
+ await expect(strip.locator('#sortie')).toBeVisible();
  await expect(root).toHaveAttribute('data-pitch','23');
  await expect(root).toHaveAttribute('data-escort-serials','02,03');
  await expect(root).toHaveAttribute('data-frame-anchor','right-antenna');
@@ -30,7 +33,8 @@ test('C2 uses one live cast and yields to both Hub terminals',async({page})=>{
   await page.locator('#'+tab).click();
   await expect(station).toBeVisible();
   await expect(station.locator('.op-portrait')).not.toHaveCSS('filter',/drop-shadow/);
-  await page.locator('#'+button).click();
+  await strip.locator('#'+button).click();
+  await expect(strip.locator('#sortie')).toHaveAttribute('aria-disabled','true');
   await expect(station).toBeHidden();
   await page.getByRole('button',{name:cancel}).click();
   await expect(station).toBeVisible();
@@ -38,6 +42,7 @@ test('C2 uses one live cast and yields to both Hub terminals',async({page})=>{
  await page.locator('#unit').click();
  await expect(page.locator('#sortie')).toHaveAttribute('href',launch!);
  await page.emulateMedia({reducedMotion:'reduce'});
+ await expect(root).toHaveAttribute('data-tilt','off');
  await expect(cast).toHaveAttribute('data-hair-cel','0');
  await expect(cast).toHaveCSS('scale','none');
  await expect(station.locator('.op-portrait')).toHaveCSS('transition-duration','0s');
@@ -79,6 +84,7 @@ test('C2 preview exchanges frames without changing sortie or terminal choices',a
  await expect(root).toHaveAttribute('data-lift','ready');
  await expect(root.locator('.frame-marker strong')).toHaveText('BASTION');
  await expect(root.locator('#info-title')).toHaveText('BASTION');
+ await expect(root.locator('#hub-action-sub')).toHaveText('DEPLOY VANGUARD');
  await page.locator('#mission').click();
  await expect(control).toHaveCount(0);
  await page.locator('#unit').click();
@@ -86,13 +92,17 @@ test('C2 preview exchanges frames without changing sortie or terminal choices',a
  await expect(root.locator('#info-title')).toHaveText('BASTION');
  await page.emulateMedia({reducedMotion:'reduce'});
  const form=page.locator('.dock-form');
+ const originalX=(await form.boundingBox())!.x;
  await form.click();
  await expect(root).toHaveAttribute('data-lift','flight');
  await expect(control).toBeHidden();
  await expect(form.locator('span')).toHaveText('MECH');
  await expect(form).toHaveAccessibleName('FORM MECH');
+ await expect(root.locator('.mr-form-hint')).toBeVisible();
+ expect((await form.boundingBox())!.x).toBeCloseTo(originalX,0);
  await form.click();
  await expect(form.locator('span')).toHaveText('FIGHTER');
+ await expect(root.locator('.mr-form-hint')).toHaveCount(0);
  await control.click();
  await expect(root).toHaveAttribute('data-lift','ready');
  await expect(root).toHaveAttribute('data-dock-frame','vanguard');

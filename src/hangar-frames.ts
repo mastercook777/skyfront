@@ -24,7 +24,7 @@ export function installHubFrames(root:HTMLElement,scope=new SceneScope()){
  let raf=0;const cache=new Map<HTMLElement,string>();
  function update(){raf=0;const {cut,rim}=frameMetrics(root.clientHeight);root.style.setProperty('--hub-footer-height',items[4].el.offsetHeight+'px');
   for(const {el,role} of items){const w=el.clientWidth,h=el.clientHeight;if(w<20||h<20)continue;const key=[w,h,cut,rim,role].join(':');if(cache.get(el)===key)continue;cache.set(el,key);
-   if(role==='action')continue;el.style.setProperty('--hub-skin',hubFrame(role,w,h,cut,rim));if(role==='nav')el.style.setProperty('--hub-skin-active',hubFrame(role,w,h,cut,rim,true));
+   if(role==='action'||(root.dataset.ui==='mr'&&role!=='comms'))continue;el.style.setProperty('--hub-skin',hubFrame(role,w,h,cut,rim));if(role==='nav')el.style.setProperty('--hub-skin-active',hubFrame(role,w,h,cut,rim,true));
   }root.dataset.frameSystem='p27-pixel-bevel';
  }
  const schedule=()=>{if(!raf)raf=scope.frame(update);};if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(schedule);observer.observe(root);for(const {el} of items)observer.observe(el);scope.own(()=>observer.disconnect());}else scope.events(window).addEventListener('resize',schedule);update();return schedule;

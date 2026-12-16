@@ -40,7 +40,13 @@ export function installHubTilt(root:HTMLElement,button:HTMLButtonElement,reduce:
  });
  if(typeof reduce.addEventListener==='function')scope.events(reduce).addEventListener('change',sync);else{reduce.addListener(sync);scope.own(()=>reduce.removeListener(sync));}scope.own(off);scope.events(document).addEventListener('visibilitychange',()=>{reset();if(enabled)root.dataset.tilt='waiting';});scope.events(window).addEventListener('pagehide',off);sync();
  return {reset,draw(now=performance.now()){
-  if((!enabled&&!mouseEligible())||document.hidden||reduce.matches)return {x:0,y:0};
+  // A motion preference change can reach the last draw before the media
+  // query event. Clear the painted offsets before the Hub pauses its loop.
+  if(reduce.matches){
+   if(enabled||current.x||current.y||root.dataset.tilt==='mouse')sync();
+   return {x:0,y:0};
+  }
+  if((!enabled&&!mouseEligible())||document.hidden)return {x:0,y:0};
   // Same time constant as .16 at 24 Hz, independent of display cadence.
   const dt=lastDraw?Math.max(0,Math.min(80,now-lastDraw)):1000/24;lastDraw=now;
   const a=1-Math.pow(.84,dt/(1000/24));

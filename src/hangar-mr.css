@@ -1,0 +1,224 @@
+/* The original three touch areas still use the P33 tilt, lens perspective
+   and damping. Only the optical layers inside each touch area separate. */
+#hangar[data-ui=mr] .hangar-nav{
+ --glint:calc(var(--hub-tilt-x,0px) * 10);
+ --lift:calc(var(--hub-tilt-y,0px) * 4);
+}
+#hangar[data-ui=mr] .hangar-nav .hangar-button{
+ --edge-light:#cce5ec;
+ --glass-left:rgba(26,52,70,.76);
+ --glass-right:rgba(13,32,49,.52);
+ --prism:polygon(0 17%,5% 0,100% 0,100% 81%,94% 100%,0 100%);
+ overflow:visible;background:none;filter:none;
+ font:italic 800 clamp(12px,min(3.55cqh,1.9cqw),30px)/1.08 Arial,sans-serif;
+ letter-spacing:-.025em;color:#eff8ff;
+ grid-template-columns:18% minmax(0,1fr);
+ padding:0 4% 0 8%;column-gap:5%;
+ text-shadow:0 1px 4px #061321;
+}
+#hangar[data-ui=mr] .hangar-nav .hangar-button:before,
+#hangar[data-ui=mr] .hangar-nav .hangar-button:after{content:none}
+#hangar[data-ui=mr] .hangar-button .mr-lens{
+ position:absolute;inset:2% 1% 2% 0;pointer-events:none;
+ clip-path:var(--prism);z-index:-1;
+}
+#hangar[data-ui=mr] .mr-lens:before,#hangar[data-ui=mr] .mr-lens:after{
+ content:"";position:absolute;inset:0;
+}
+#hangar[data-ui=mr] .mr-lens:before{
+ background:
+  radial-gradient(ellipse 28% 16% at calc(20% + var(--glint)) 0,#ffefc784,transparent),
+  linear-gradient(119deg,transparent 20%,#cdf4ff12 43%,transparent 43.6%,transparent 61%,#d5feff0e 62%,transparent 82%),
+  linear-gradient(180deg,#deefff1c,transparent 16%,transparent 83%,#bcdfff10),
+  linear-gradient(106deg,var(--glass-left) 4%,#0b2035ef 38%,var(--glass-right));
+ background-position:0 0,var(--glint) var(--lift),0 0,0 0;
+ background-repeat:no-repeat;
+}
+#hangar[data-ui=mr] .mr-lens:after{
+ /* Keep the optical edge hollow so the view through the pane stays clear. */
+ clip-path:polygon(evenodd,0 17%,5% 0,100% 0,100% 81%,94% 100%,0 100%,0 17%,
+  1.4px calc(17% + .4px),calc(5% + .4px) 1.4px,calc(100% - 1.4px) 1.4px,
+  calc(100% - 1.4px) calc(81% - .4px),calc(94% - .4px) calc(100% - 1.4px),
+  1.4px calc(100% - 1.4px),1.4px calc(17% + .4px));
+ background:
+  radial-gradient(ellipse 28% 38% at calc(17% + var(--glint)) 0,#fff,#ffdaaa9c 16%,transparent 78%),
+  radial-gradient(ellipse 33% 40% at calc(86% - var(--glint)) 100%,var(--edge-light),transparent 94%),
+  linear-gradient(125deg,var(--edge-light),#6da5c33d 26%,#bbdfff21 58%,#f6fcff80 94%);
+}
+#hangar[data-ui=mr] .hangar-nav .hangar-button svg{
+ width:100%;height:auto;overflow:visible;stroke:currentColor;stroke-width:1.55;color:#c0e0ed;
+ translate:calc(var(--hub-tilt-x,0px) * .5) calc(var(--hub-tilt-y,0px) * .6);
+}
+#hangar[data-ui=mr] .hangar-nav .hangar-button>span{
+ position:relative;display:grid;gap:.52cqh;transform-origin:left center;transform:scaleX(.94);
+}
+#hangar[data-ui=mr] .hangar-nav .hangar-button small{
+ font:500 clamp(9px,min(1.92cqh,1.19cqw),17px)/1.12 Arial,sans-serif;
+ letter-spacing:.018em;color:#bfd4e4;margin:0;
+}
+#hangar[data-ui=mr] .hangar-nav .hangar-button.active{
+ color:white;
+}
+#hangar[data-ui=mr] .hangar-nav .active .mr-lens{
+ transform:translateX(1.4%) scale(1.055,1.028);
+}
+#hangar[data-ui=mr] .hangar-nav .active .mr-lens:before{
+ background:
+  radial-gradient(ellipse 38% 12% at calc(26% + var(--glint)) 0,#fff,#87fcff55 45%,transparent),
+  linear-gradient(119deg,transparent 28%,#9ff9ff1c 48%,transparent 48.4%,transparent 70%,#d4fdff21 95%),
+  linear-gradient(180deg,#c8fdff24,transparent 18%,transparent 88%,#82ecff26),
+  linear-gradient(110deg,#0c6c87eb,#0b354cf7 43%,#155577db 78%,#1c739584);
+ background-position:0 0,var(--glint) var(--lift),0 0,0 0;
+ box-shadow:inset 5px 0 #7efaff,inset 9px 0 19px #49e3ff47;
+}
+#hangar[data-ui=mr] .hangar-nav .active .mr-lens:after{
+ background:
+  radial-gradient(ellipse 37% 22% at calc(25% + var(--glint)) 0,white,#96fbff 30%,transparent 100%),
+  linear-gradient(110deg,#b4ffff 5%,#46efff 16%,#87d7f97a 40%,#bcefff99 65%,#e3fefd 88%,#91a9ff);
+}
+#hangar[data-ui=mr] .hangar-nav .active svg{
+ color:#eaffff;filter:none;
+ translate:calc(var(--hub-tilt-x,0px) * .85) calc(var(--hub-tilt-y,0px) * .9);
+}
+#hangar[data-ui=mr] .hangar-nav .active>span{transform:scaleX(1);color:white}
+#hangar[data-ui=mr] .hangar-nav .active small{color:#cef7ff}
+@media(hover:hover){
+ #hangar[data-ui=mr] .hangar-nav .hangar-button:not(.active):hover .mr-lens{filter:brightness(1.25);transform:translateX(1.8%)}
+}
+@media(prefers-reduced-motion:no-preference){
+ #hangar[data-ui=mr] .hangar-button :is(.mr-lens,span){transition:filter .18s,transform .24s cubic-bezier(.2,.8,.3,1)}
+}
+
+/* Read the selection, adjust it, then launch. The whole strip is stable
+   under head motion, including when a setup panel opens above it. */
+#hangar[data-ui=mr] .mr-strip{
+ --gold:#ffcf7b;
+ --cut: min(1.3cqw,2.4cqh);
+ position:absolute;z-index:3;bottom:4.25%;left:2.65%;width:80.5%;height:max(56px,13.15%);
+ display:grid;grid-template-columns:minmax(0,1fr) 26%;isolation:isolate;
+}
+#hangar[data-ui=mr] .mr-strip:before{
+ content:"";position:absolute;inset:0 3% 0 -1%;pointer-events:none;z-index:-1;
+ background:
+  linear-gradient(90deg,#8cd4e100 0,#bfe6f4b0 7%,#84cbeb52 43%,#84cbeb1a 80%) top/100% 1px no-repeat,
+  linear-gradient(90deg,transparent,#5fbce970 13%,#608cab4f 48%,transparent) bottom/100% 1px no-repeat,
+  linear-gradient(113deg,transparent 31%,#aae8ff0a 40%,transparent 40.2%),
+  linear-gradient(100deg,#081a2a44,#0a1c2ee6 6%,#0d2234de 34%,#0b1a29ce 66%,#112231ab),
+  linear-gradient(180deg,#8cd9ff3b,transparent);
+ clip-path:polygon(0 var(--cut),var(--cut) 0,100% 0,100% 100%,0 100%);
+ backdrop-filter:blur(4px);
+}
+#hangar[data-ui=mr] .mr-strip .hangar-info{
+ position:relative;inset:auto;width:auto;height:100%;min-height:0;
+ display:grid;grid-template-columns:45% minmax(0,1fr);grid-template-rows:auto auto auto;
+ padding:0 1.6cqw 0 2.1cqw;gap:.45cqh 1.1cqw;align-content:center;
+ border:none;background:none;clip-path:none;text-shadow:0 1px 4px #051422;
+}
+#hangar[data-ui=mr] .mr-strip .hangar-info:after{
+ content:"";position:absolute;inset:18% auto 18% .5cqw;width:3px;pointer-events:none;
+ background:linear-gradient(#dbffff,#8deafe 24%,#6cbad680 24%,#5490b93b);
+ box-shadow:0 0 9px #7adaff66;transform:skewX(-8deg);
+}
+#hangar[data-ui=mr] .mr-strip #info-kicker{
+ display:flex;grid-area:1/1;gap:.6cqw;align-items:center;
+ font:700 clamp(8px,min(1.45cqh,1cqw),15px)/1.1 Arial,sans-serif;
+ letter-spacing:.15em;color:#99cee2;white-space:nowrap;
+}
+#hangar[data-ui=mr] .mr-strip #info-title{
+ grid-area:2/1;margin:0;white-space:nowrap;color:#f4faff;
+ font:italic 900 min(3.65cqh,1.91cqw)/1.04 Arial,sans-serif;
+ letter-spacing:-.029em;
+}
+#hangar[data-ui=mr][data-view=hangar] .mr-strip #info-title{font-size:min(4.42cqh,2.63cqw)}
+#hangar[data-ui=mr] .mr-strip #info-copy{
+ grid-area:3/1;margin:0;white-space:normal;letter-spacing:.003em;
+ color:#bfd2df;font:500 clamp(9px,min(1.76cqh,1.1cqw),17px)/1.17 Arial,sans-serif;
+}
+#hangar[data-ui=mr] .mr-strip #info-detail{
+ grid-area:1/2/4/3;min-width:0;padding:0;border:0;align-self:stretch;
+ display:flex;align-items:center;justify-content:flex-start;gap:.62cqw;
+}
+#hangar[data-ui=mr]:is([data-view=operation],[data-view=simulator]) .mr-strip .hangar-info{
+ grid-template-columns:44% minmax(0,1fr) 22%;
+}
+#hangar[data-ui=mr]:is([data-view=operation],[data-view=simulator]) .mr-strip #info-detail{
+ align-self:center;flex-direction:column;gap:.5cqh;align-items:start;
+ font:700 clamp(8px,1.5cqh,1.1cqw)/1.2 Arial,sans-serif;letter-spacing:.08em;color:#9fc7dc;
+}
+#hangar[data-ui=mr] .mr-strip .lineup-strip .hub-deck-art{width:min(2.76cqw,5.2cqh)}
+#hangar[data-ui=mr] .mr-strip #info-detail strong{
+ font-size:clamp(9px,2.05cqh,1.32cqw);color:#ddf6ff;font-style:italic;letter-spacing:.01em;
+}
+#hangar[data-ui=mr] .mr-strip :is(.dock-preview,#hub-deck-edit,#hub-course-edit){
+ --key-cut:polygon(0 18%,7% 0,100% 0,100% 82%,93% 100%,0 100%);
+ position:relative;inset:auto;grid-area:1/3/4/4;display:grid;grid-template-columns:auto auto;
+ grid-template-rows:auto auto;gap:.25cqh .65cqw;align-content:center;align-self:center;
+ justify-content:center;align-items:center;min-height:42px;min-width:0;height:8.3cqh;
+ width:100%;padding:0 .55cqw;text-align:left;filter:none;isolation:isolate;
+ font:italic 800 clamp(9px,2.64cqh,1.34cqw)/1 Arial,sans-serif;
+ letter-spacing:-.015em;color:#f3fcff;text-shadow:0 1px 3px #082334;
+ background:linear-gradient(113deg,#b5efff,#649eb885 19%,#69bad341 64%,#b4edffab);
+ clip-path:var(--key-cut);
+}
+#hangar[data-ui=mr] .mr-strip #info-detail .dock-preview{width:calc(50% - .31cqw)}
+#hangar[data-ui=mr] .mr-strip :is(.dock-preview,#hub-deck-edit,#hub-course-edit):before{
+ content:"";position:absolute;inset:1px;z-index:-1;clip-path:var(--key-cut);
+ background:linear-gradient(115deg,#22506a 0,#153448 35%,#0d283c 75%,#1b4054 75.4%,#17374a);
+ box-shadow:inset 0 2px #ccffff13,inset 0 -2px #6cdfff30;
+}
+#hangar[data-ui=mr] .mr-strip :is(.dock-preview,#hub-deck-edit,#hub-course-edit) svg:first-child{
+ display:block;width:min(2.4cqw,4.35cqh);height:auto;color:#aff1ff;grid-area:1/1/3/2;
+}
+#hangar[data-ui=mr] .mr-strip :is(#hub-deck-edit,#hub-course-edit)>span{display:contents}
+#hangar[data-ui=mr] .mr-strip :is(#hub-deck-edit,#hub-course-edit) b{grid-area:2/2;font:inherit}
+#hangar[data-ui=mr] .mr-strip :is(#hub-deck-edit,#hub-course-edit) .cl-slashes{display:none}
+#hangar[data-ui=mr] .mr-strip :is(.dock-preview,#hub-deck-edit,#hub-course-edit) small{
+ display:block;grid-area:1/2;color:#a1d9ed;text-transform:uppercase;
+ font:700 clamp(7px,1.85cqh,.86cqw)/1.12 Arial,sans-serif;letter-spacing:.09em;
+}
+#hangar[data-ui=mr] .mr-strip :is(#hub-deck-edit,#hub-course-edit) small{font-size:0}
+#hangar[data-ui=mr] .mr-strip :is(#hub-deck-edit,#hub-course-edit) small:before{
+ content:"CHANGE";font-size:clamp(7px,1.85cqh,.86cqw);letter-spacing:.1em;
+}
+#hangar[data-ui=mr] .mr-strip #info-detail .dock-preview[hidden]{display:none}
+#hangar[data-ui=mr] .mr-strip .mr-form-hint{
+ width:calc(50% - .31cqw);text-align:center;white-space:normal;text-wrap:balance;
+ color:#b7cfdf;font:500 clamp(9px,1.86cqh,1.09cqw)/1.25 Arial,sans-serif;
+}
+#hangar[data-ui=mr] .mr-strip :is(.dock-preview,#hub-deck-edit,#hub-course-edit):is(:hover,[aria-expanded=true]){
+ filter:brightness(1.24);
+}
+#hangar[data-ui=mr] .mr-strip :is(button,#sortie):is(:focus-visible,[data-pad-selected]){
+ outline:2px solid #e3fbff;outline-offset:-3px;filter:brightness(1.26);
+}
+#hangar[data-ui=mr] .mr-strip .hangar-foot{position:relative;inset:auto;width:auto;height:100%;filter:none}
+#hangar[data-ui=mr] .mr-strip #sortie{
+ --shape:polygon(10% 0,94% 0,100% 17%,100% 69%,88% 100%,0 100%,0 84%);
+ display:flex;align-items:center;justify-content:center;gap:.8cqw;
+ position:relative;isolation:isolate;inset:auto;padding:0 0 0 1.1cqw;
+ color:#ffefce;clip-path:var(--shape);
+ background:linear-gradient(125deg,#f6a44a 2%,#fff9d6 16%,#fbbe61 36%,#a0714599 62%,#ffda79);
+ font:italic 900 min(4.94cqh,2.7cqw)/1.02 Arial,sans-serif;
+ letter-spacing:.005em;text-shadow:0 1px 6px #311805;
+}
+#hangar[data-ui=mr] .mr-strip #sortie:before{
+ inset:1.6px;background:
+  linear-gradient(118deg,#ffb44033 20%,transparent 20.5%,transparent 76%,#ffcd7e12 76.3%),
+  linear-gradient(166deg,#cc8532 0%,#6b421f 29%,#352b22 60%,#4a311c 80%,#b66b20);
+ box-shadow:inset 0 2px #ffde9e45,inset 0 -3px #febe604a;clip-path:var(--shape);filter:none;
+}
+#hangar[data-ui=mr] .mr-strip #sortie>div{gap:.65cqh;text-align:left}
+#hangar[data-ui=mr] .mr-strip #sortie small{
+ padding:0;margin:0;font:700 clamp(7px,2.10cqh,.94cqw)/1.1 Arial,sans-serif;letter-spacing:.055em;color:#ffd18b;
+}
+#hangar[data-ui=mr] .mr-strip #sortie svg{order:2;display:block;fill:currentColor;color:var(--gold);flex:0 0 2.8cqw;width:2.8cqw;height:auto}
+#hangar[data-ui=mr] .mr-strip #sortie:hover{filter:brightness(1.13)}
+#hangar[data-ui=mr] .mr-strip :is(button,#sortie):active{filter:brightness(.85)}
+#hangar[data-ui=mr][data-view=simulator] .mr-strip #sortie{font-size:min(4.54cqh,2.25cqw)}
+@container(max-height:460px){
+ #hangar[data-ui=mr] .mr-strip{bottom:2.8%;height:max(54px,14.5%)}
+ #hangar[data-ui=mr] .mr-strip #info-kicker{display:none}
+ #hangar[data-ui=mr] .mr-strip .hangar-info{grid-template-rows:0 1fr 1fr;row-gap:0}
+ #hangar[data-ui=mr] .mr-strip #info-copy{align-self:start;margin-top:3px;line-height:1.13}
+ #hangar[data-ui=mr] .mr-strip #info-title{align-self:end;font-size:min(3.86cqh,1.91cqw)}
+}

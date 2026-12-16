@@ -1,4 +1,5 @@
 import './hangar-briefing.css';
+import {installMrMenu} from './hangar-mr';
 import * as T from 'three';
 import {bounded,decodeAssetImage,prewarmBattle} from './asset-network';
 import {revealScene,prefetchScene} from './scene-transit';
@@ -35,13 +36,16 @@ function layout(){const s=landscapeSurface(window.innerWidth,window.innerHeight,
 layout();
 const plate=scope.image($('hangar-plate') as HTMLImageElement);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const refreshFrames=installHubFrames(app,scope);
 const seated=route.searchParams.get('operator')==='c2'&&route.searchParams.get('room')!=='p9';
+const mr=seated&&route.searchParams.get('ui')!=='p313'&&!route.searchParams.has('bay');
+if(mr)app.dataset.ui='mr';
+const refreshFrames=installHubFrames(app,scope);
 if(seated)app.dataset.briefing='c2';else delete app.dataset.briefing;
 const tilt=installHubTilt(app,$('hub-tilt') as HTMLButtonElement,reduce,touch,scope);
 const projection=new HubProjection($('hub-projection') as HTMLCanvasElement,$('hub-window-tint'),app,scope);
 const configuration=installHubConfig(app,scope);
 const courseConfig=installHubCourses(app,route,id=>projection.setCourse(id,performance.now(),reduce.matches));
+if(mr)installMrMenu(app,scope);
 let fallbackRAF=0;
  // Start identification only after a live bay frame and clear glass; leaving
  // Hangar cancels the CSS sequence. Repeated selection/resize cannot replay it.
@@ -199,6 +203,9 @@ async function build(){
   const alternate=['OPTICAL ID / 02','BASTION','HEAVY ASSAULT FRAME','HANGAR PREVIEW'];
   const swapKey=dockKey(false),formKey=dockKey(true);
   const preview=swapKey.button,form=formKey.button;
+  const formHint=document.createElement('span');
+  formHint.className='mr-form-hint';
+  formHint.textContent='Return to mech form to preview another frame.';
   app.dataset.lift='ready';
   refreshDock=()=>{
    const second=lift.frame==='bastion';
@@ -206,6 +213,7 @@ async function build(){
    fields.forEach((field,i)=>field.textContent=(second?alternate:original)[i]);
    if(app.dataset.view!=='hangar')return;
    const brief=hubBrief.hangar;
+   if(mr)$('hub-action-sub').textContent=second?'DEPLOY VANGUARD':brief.sub;
    $('info-kicker').textContent=second?'FRAME PREVIEW / 02':brief.kicker;
    $('info-title').textContent=second?'BASTION':brief.title;
    $('info-copy').textContent=second?'Preview only. Sortie uses Vanguard.':brief.copy;
@@ -220,6 +228,10 @@ async function build(){
    preview.disabled=busy;
    swapKey.set(busy?(loading?'LOADING':'LIFT ACTIVE'):'PREVIEW',second?'VANGUARD':'BASTION','lift');
    if(!preview.isConnected)$('info-detail').replaceChildren(form,preview);
+   if(mr){
+    if(preview.hidden&&!formHint.isConnected)preview.after(formHint);
+    else if(!preview.hidden)formHint.remove();
+   }
   };
   const carriage=transfer;
   function advanceLift(){

@@ -18,7 +18,7 @@ export function installHubConfig(root:HTMLElement,scope=new SceneScope()){
  root.append(entry,panel);
  const el=(id:string)=>panel.querySelector<HTMLElement>('#'+id)!;
  const preset=el('hub-deck-preset'),rival=el('hub-deck-rival'),choices=el('hub-deck-choices');
- const syncRail=()=>{const H=root.clientHeight,top=foot.offsetTop,space=top-(nav.offsetTop+nav.offsetHeight);
+ const syncRail=()=>{const H=root.clientHeight,top=(foot.closest<HTMLElement>('.mr-strip')??foot).offsetTop,space=top-(nav.offsetTop+nav.offsetHeight);
   root.style.setProperty('--loadout-rail-top',H-top+'px');
   root.style.setProperty('--loadout-action-height',Math.max(27,Math.min(H*.098,62,space-H*.025))+'px');
  };

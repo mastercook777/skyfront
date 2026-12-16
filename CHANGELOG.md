@@ -1,3 +1,6 @@
+## v0.5.314 — C2 menu preview
+- Refine the three tilt-aware tabs and rebuild the bottom controls around the current selection, setup and launch. Keep form switching in place and identify the actual sortie frame during Bastion preview.
+
 ## v0.5.313 — C2 mission and training previews
 - Show the applied lineup and stronger objective markers in Operation. Preview all four training programs with full Vanguard silhouettes. Fix direct Operation entry and return to Hangar.
 
