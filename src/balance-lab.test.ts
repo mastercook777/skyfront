@@ -3,9 +3,15 @@ import {baseScenario,runBalance,normalizeScenario,baselineMatrix} from './balanc
 describe('Balance Lab shares production combat',()=>{
  it('reproduces deterministic baseline duel, no side ordering bias for identical frames',()=>{
   const s=baseScenario(),r=runBalance(s);
-  expect(r.winner).toBe('left');expect(r.leftStart).toBe(175);expect(r.rightStart).toBe(150);expect(r.seconds).toBeCloseTo(3.1333);expect(r.leftHP).toBe(45);expect(r.rightHP).toBe(0);
+  expect(r.winner).toBe('left');expect(r.leftStart).toBe(175);expect(r.rightStart).toBe(150);expect(r.seconds).toBeCloseTo(3.6833);expect(r.leftHP).toBe(25);expect(r.rightHP).toBe(0);
   expect(runBalance(s)).toEqual(r);
   const same=runBalance({...s,left:{...s.right}});expect(same.winner).toBe('draw');
+ });
+ it('preserves Vanguard close-range advantage and the V1 ordinary tank TTK',()=>{
+  const s=baseScenario(),close=runBalance({...s,distance:3});
+  expect(close.winner).toBe('right');expect(close.rightHP).toBeCloseTo(34.4);
+  expect(runBalance({...s,target:'tank',seconds:12}).seconds).toBeCloseTo(1.9333);
+  expect(runBalance({...s,target:'heavyTank',seconds:12}).seconds).toBeCloseTo(3.1333);
  });
  it('measures actual Full Salvo flight and impact; a stationary hero survives',()=>{
   const s=baseScenario(),r=runBalance({...s,seconds:4,left:{...s.left,mode:'special'},right:{...s.right,mode:'idle'}});

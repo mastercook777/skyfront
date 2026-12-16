@@ -1,6 +1,10 @@
-# Current handoff — v0.5.317
+# Current handoff — v0.5.318
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Approved first combat baseline · v0.5.318
+
+Vanguard 150 HP, Bastion 175 HP; ordinary paired Gatling damage ×0.85 against units, heroes and HQ, shared by player and rival. Full Salvo damage, spread, reload (12s), speed, army and existing upgrades unchanged. Fixed 10m duel: Bastion wins in 3.68s with 25 HP; 3m: Vanguard wins with 34.4 HP. One Full Salvo leaves stationary Vanguard at 85.36 HP. 32 mirrored AI experiment matches suggested no reliable win-rate improvement; selected 15% for feel and territory contention, not final PvP balance. Counter pilot was experiment-only. TypeScript and 64 focused tests passed locally. Human review next; design distinct frame upgrade pools before implementing cards.
 
 ## Rose B audition · v0.5.317
 
@@ -16,7 +20,7 @@ Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [
 
 ## Hero durability · v0.5.298
 
-Producer approves Vanguard 150 HP / Bastion 175 HP (enemy Vanguard 150). Both forms, fresh matches, reset and Balance Lab share the same base table; respawn restores upgraded max HP, with armor still +25. Stationary 10m normal duel now ends in 3.13s with Bastion at 45 HP; one Full Salvo leaves Vanguard at 85.36 HP. Weapon damage, cooldowns, area multiplier, repairs, HQ and army stats are unchanged. 47 focused tests and TypeScript check passed locally; release and physical match review pending.
+Producer approves Vanguard 150 HP / Bastion 175 HP (enemy Vanguard 150). Both forms, fresh matches, reset and Balance Lab share the same base table; respawn restores upgraded max HP, with armor still +25. Historical pre-v0.5.318 stationary 10m normal duel ended in 3.13s with Bastion at 45 HP; one Full Salvo leaves Vanguard at 85.36 HP. Weapon damage, cooldowns, area multiplier, repairs, HQ and army stats are unchanged. 47 focused tests and TypeScript check passed locally; release and physical match review pending.
 
 ## Combat balance · historical benchmark V1 (v0.5.296)
 

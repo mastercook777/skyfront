@@ -1,9 +1,11 @@
 // VF-02 ground weapon only. Paired rounds, not a rifle's low-frequency hit.
-// Retain the paired baseline DPS versus field units and HQ; limit direct hero-duel burst.
+// Keep the original pair scale for Full Salvo. The approved V1 reduction applies
+// only to ordinary fire (units, heroes and HQ), not to the separate salvo math.
 export const GATLING_INTERVAL=.08,GATLING_SPINUP=.16,GATLING_COAST=.24
 export const GATLING_PAIR_DAMAGE_SCALE=1.6*GATLING_INTERVAL/.24
+export const GATLING_NORMAL_DAMAGE_SCALE=.85
 export const GATLING_HERO_DAMAGE_SCALE=.75
-export const gatlingPairDamage=(damage:number,hero:boolean)=>damage*GATLING_PAIR_DAMAGE_SCALE*(hero?GATLING_HERO_DAMAGE_SCALE:1);
+export const gatlingPairDamage=(damage:number,hero:boolean)=>damage*GATLING_PAIR_DAMAGE_SCALE*GATLING_NORMAL_DAMAGE_SCALE*(hero?GATLING_HERO_DAMAGE_SCALE:1);
 export class GatlingCycle{
  raise=0;spin=0;recoil=0
  private clock=0

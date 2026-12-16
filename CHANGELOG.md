@@ -1,3 +1,6 @@
+## v0.5.318 — First combat balance baseline
+- Producer approves 15% lower ordinary Bastion dual Gatling damage (player and rival, units/heroes/HQ), preserving Full Salvo, hero HP, army, and upgrades. Fixed duel and army-target regressions; first dedicated frame card pools are the next design pass.
+
 ## v0.5.317 — Rose B audition
 - Compare five R12 lines with two new Rose readings and the selected takes at [Voice Lab](voice-rose.html). Preview only, with audio-driven mouth animation. The game keeps R12.
 

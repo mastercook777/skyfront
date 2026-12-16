@@ -71,15 +71,16 @@ describe('BASTION opponent combat AI',()=>{
   c.rival=r;r.credits=0;r.dispatchClock=1000;r.hero.missileCooldown=12;r.root.position.set(20,0,0);r.ground=true;r.form=1;r.formHold=10;
   for(let i=0;i<60;i++){r.update(PILOT_TICK,t,c,m,[],10,0,true,false,0);c.fx.update(PILOT_TICK);}
   expect(r.bastion!.casts).toBe(0);expect(r.melee.active).toBe(false);
-  expect(c.hp).toBeCloseTo(106,3);expect(r.hero.missileCooldown).toBeCloseTo(11);
+  expect(c.hp).toBeCloseTo(112.6,3);expect(r.hero.missileCooldown).toBeCloseTo(11);
  });
  it('takes the immediate grounded kill instead of flying away at critical health',()=>{
   const scene=new T.Scene(),r=new Rival(scene,undefined,'bastion'),c=new Combat(scene),t=new Territory(scene),m=new Match();
   c.rival=r;r.credits=0;r.dispatchClock=1000;r.hero.missileCooldown=12;r.root.position.set(20,0,0);r.ground=true;r.form=1;r.hp=22;c.hp=8;
   r.bastion!.gatling.update(.16,true);
-  let ticks=0;while(c.hp>0&&ticks<13){r.update(PILOT_TICK,t,c,m,[],10,0,true,false,0);ticks++;}
+  let ticks=0;while(c.hp>0&&ticks<20){r.update(PILOT_TICK,t,c,m,[],10,0,true,false,0);ticks++;}
   expect(c.hp).toBe(0);expect(r.ground).toBe(true);expect(r.bastionAI.takeoffs).toBe(0);
-  expect(ticks*PILOT_TICK).toBeLessThanOrEqual(.2);expect(r.bastionAI.finishStarts).toBe(1);
+  // 8 HP now needs three reduced-damage pairs rather than two.
+  expect(ticks*PILOT_TICK).toBeLessThanOrEqual(.32);expect(r.bastionAI.finishStarts).toBe(1);
   r.update(PILOT_TICK,t,c,m,[],10,0,true,false,0);expect(r.bastionAI.finishKills).toBe(1);
  });
  it('retreats on the ground under a tank and AA push, but uses flight for safe critical recovery',()=>{

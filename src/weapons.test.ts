@@ -6,7 +6,7 @@ import {Equipment} from './equipment';
 import {Combat} from './combat';
 import {Match,HQ_HP} from './match';
 import {HQ_X} from './map';
-import {GATLING_PAIR_DAMAGE_SCALE,GATLING_HERO_DAMAGE_SCALE} from './bastion/gatling';
+import {GATLING_PAIR_DAMAGE_SCALE,GATLING_HERO_DAMAGE_SCALE,GATLING_NORMAL_DAMAGE_SCALE} from './bastion/gatling';
 import {FULL_SALVO_MISSILE_DAMAGE} from './bastion/full-salvo';
 import * as T from 'three';
 describe('weapon-owned presentation',()=>{
@@ -21,7 +21,7 @@ describe('weapon-owned presentation',()=>{
    c.update(.01,0,0,true,9,12,[],true,undefined,undefined,false,true);
    expect(c.heroShots.length%2).toBe(0);expect(c.heroShots.every(s=>s.weapon==='bastionGatling')).toBe(true);shots+=c.heroShots.length
   }
-  expect(shots).toBe(22);expect(1000-target.hp).toBeCloseTo(shots/2*9*GATLING_PAIR_DAMAGE_SCALE)
+  expect(shots).toBe(22);expect(1000-target.hp).toBeCloseTo(shots/2*9*GATLING_PAIR_DAMAGE_SCALE*.85)
   expect(weapons.bastionGatling.sound).toBe('gatling');expect(soundDesign.gatling[0].duration).toBeLessThan(.15)
  });
  it('all equipment and army loadouts resolve real weapon profiles',()=>{for(const c of deck){const p=weaponPresentation(c.weapon);expect(p.previewOnly).toBeUndefined();expect(p.visual).toBeTruthy();expect(soundDesign[p.sound].length).toBeGreaterThan(0);}expect(new Equipment().rangedWeapon).toBe('heavyAutocannon');});
@@ -61,7 +61,7 @@ it('VF-02 attacks the HQ with real dual Gatlings and never fires the Vanguard ri
   expect(c.heroShots.every(s=>s.weapon==='bastionGatling')).toBe(true);
   shots+=c.heroShots.length;
  }
- expect(shots).toBeGreaterThan(0);expect(m.orange).toBeCloseTo(HQ_HP-shots/2*9*GATLING_PAIR_DAMAGE_SCALE*.65);
+ expect(shots).toBeGreaterThan(0);expect(m.orange).toBeCloseTo(HQ_HP-shots/2*9*GATLING_PAIR_DAMAGE_SCALE*.85*.65);
  expect(m.hqDamage.orange.hero).toBeCloseTo(HQ_HP-m.orange);
  const before=m.orange;c.bastionOverride=true;
  for(let i=0;i<100;i++){c.update(.01,HQ_X-6,0,true,9,12,[],false,m,undefined,false,true);expect(c.heroShots).toHaveLength(0);}
@@ -84,13 +84,13 @@ it('VF-02 full cast suppresses armor but cannot one-shot an isolated full-health
  expect(rival.hp).toBeGreaterThan(30);
 });
 
-it('VF-02 ordinary paired fire is less lethal against rival heroes without changing army DPS',()=>{
+it('VF-02 ordinary paired fire is less lethal against rival heroes with the same V1 normal-fire reduction as army DPS',()=>{
  const c=new Combat(new T.Scene());c.heroGatling=true;c.rangedOnly=true;
  const target={root:new T.Group(),hp:1000,ground:true,form:1,hero:{}} as unknown as NonNullable<Combat['rival']>;
  target.root.position.set(0,0,3);c.nearest=()=>target;c.damageEnemy=(e,d)=>{e.hp-=d};
  let shots=0;
  for(let i=0;i<100;i++){c.update(.01,0,0,true,10,14,[],false,undefined,undefined,false,true);shots+=c.heroShots.length;}
  expect(shots).toBe(22);
- expect(1000-target.hp).toBeCloseTo(shots/2*10*GATLING_PAIR_DAMAGE_SCALE*.75);
- expect(GATLING_HERO_DAMAGE_SCALE).toBe(.75);
+ expect(1000-target.hp).toBeCloseTo(shots/2*10*GATLING_PAIR_DAMAGE_SCALE*.85*.75);
+ expect(GATLING_HERO_DAMAGE_SCALE).toBe(.75);expect(GATLING_NORMAL_DAMAGE_SCALE).toBe(.85);
 });
