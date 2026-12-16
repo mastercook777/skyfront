@@ -1,13 +1,45 @@
 import {launchDeck,trackStart} from './departure-deck';
 import {describe,expect,it,vi} from 'vitest';
 import {passageAt} from './departure-passage';
-import {attackOffset,departureCues,warnings} from './departure-sound';
+import {scheduleScore,foldPath,foldTakes,attackOffset,departureCues,warnings} from './departure-sound';
 import {Color,Euler,InstancedMesh,Mesh,Box3,PerspectiveCamera,Scene,TextureLoader,Texture,Vector3} from 'three';
 import {bayCamera} from './hangar-stage';
 import {createVanguardMech} from './vanguard-production';
 import {apronZ,conversionPose,formDuration} from './hangar-transfer';
 import {departureAt,flyout,rise} from './departure-time';
 import {frameDeparture} from './departure-camera';
+
+it('keeps fold previews opt-in and limited to the published reference',()=>{
+ expect(foldTakes).toEqual(['M1']);
+ expect(foldPath('M1')).toBe('sfx-lab/reference/M1.wav');
+ expect(foldPath('A1')).toBe('');
+ expect(foldPath('1')).toBe('op/audio/fold-study-332.wav');
+ for(const id of [null,'','0','a1','A4','D3/../file','https://example.org/'])expect(foldPath(id)).toBe('');
+});
+
+it('starts a candidate on the fold and skips it for an already airborne frame',async()=>{
+ const start=vi.fn(),stop=vi.fn(),disconnect=vi.fn();
+ const ctx={
+  currentTime:20,createBufferSource:()=>({connect:vi.fn(),start,stop,disconnect}),
+  createGain:()=>({connect:vi.fn(),disconnect:vi.fn(),gain:{setValueAtTime:vi.fn(),linearRampToValueAtTime:vi.fn()}})
+ } as unknown as BaseAudioContext;
+ const clip=Promise.resolve({duration:1.6} as AudioBuffer);
+ const score=()=>new Map([['fold' as const,clip]]);
+ const play=scheduleScore(ctx,score(),5.3,departureAt(5.3,false));
+ await play.scheduled;
+ expect(start).toHaveBeenCalledWith(20.45,0);
+ play.stop();
+ const flight=scheduleScore(ctx,score(),0,departureAt(0,true));
+ await flight.scheduled;
+ expect(start).toHaveBeenCalledTimes(1);
+ const paused=scheduleScore(ctx,score(),0,departureAt(0,false));
+ paused.stop();await paused.scheduled;
+ expect(start).toHaveBeenCalledTimes(1);
+ const late=scheduleScore(ctx,score(),6,departureAt(6,false));
+ await late.scheduled;
+ expect(start).toHaveBeenLastCalledWith(20,.25);
+ late.stop();
+});
 
 describe.each([false,true])('departure from flight=%s',flight=>{
  const {lock,release,finish}=departureAt(0,flight);

@@ -1,0 +1,141 @@
+const $ = s => document.querySelector(s);
+const groups = [['A','重型机械','齿轮 · 落锁'],['B','液压机械','泄压 · 回收'],['C','复古科幻','电机 · 棘轮'],['D','真实航空','收放 · 闭合']];
+const key = 'skyfront.sfx.r1';
+const buttons = new Map(), buffers = new Map();
+const valid = id => id === 'M1' || /^[A-D][1-3]$/.test(id);
+let selected = location.hash.slice(1), ctx, current, serial = 0, raf, timer, busy = false;
+groups.length=0;
+selected = 'M1';
+let stars = new Set();
+try { stars = new Set(JSON.parse(localStorage.getItem(key) || '[]')); } catch {}
+function show(id) {
+  selected = id;
+  history.replaceState(null, '', '#' + id);
+  $('#take').textContent = id;
+  $('#sequence').disabled = id === 'M1';
+  $('#scene').href = '../hangar.html?departure=1&fold=' + id;
+  for (const [name, button] of buttons) button.setAttribute('aria-pressed', name === id);
+  $('#time').textContent = '';
+  $('svg').replaceChildren();
+  $('#needle').style.left = '0';
+}
+function draw(buffer) {
+  const samples = buffer.getChannelData(0);
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  let d = '';
+  for (let i=0; i<125; i++) {
+    let peak = 0;
+    for (let j=Math.floor(i*samples.length/125); j<Math.floor((i+1)*samples.length/125); j++)
+      peak = Math.max(peak, Math.abs(samples[j]));
+    const h = Math.max(.6, Math.sqrt(peak)*41);
+    d += 'M'+(i*4+2)+' '+(42-h)+'v'+(h*2);
+  }
+  path.setAttribute('d',d);
+  $('svg').replaceChildren(path);
+  $('#time').textContent = buffer.duration.toFixed(2)+' s';
+}
+function stop() {
+  busy = false;
+  serial++;
+  clearTimeout(timer);
+  cancelAnimationFrame(raf);
+  if(current){current.onended = null; current.stop(); current.disconnect(); current = null;}
+  $('#play').textContent = '▶ 单听';
+  $('#state').textContent = '点编号试听';
+  $('#needle').style.left = '0';
+}
+async function listen(id, queue = []) {
+  stop();
+  show(id);
+  busy = true;
+  const token = serial;
+  $('#play').textContent = '■ 停止';
+  $('#state').textContent = '加载中…';
+  try {
+    ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+    await ctx.resume();
+    if(!buffers.has(id)){
+      const res = await fetch((id === 'M1'?'./reference/':'./r1/')+id+'.wav');
+      if(!res.ok)throw Error(res.status);
+      buffers.set(id,await ctx.decodeAudioData(await res.arrayBuffer()));
+    }
+    if(token !== serial)return;
+    const buffer = buffers.get(id);
+    draw(buffer);
+    const node = current = ctx.createBufferSource();
+    node.buffer = buffer;
+    node.connect(ctx.destination);
+    node.onended = () => {
+      if(token !== serial)return;
+      node.disconnect();
+      current = null;
+      cancelAnimationFrame(raf);
+      if(queue.length)timer = setTimeout(()=>listen(queue[0],queue.slice(1)),350);
+      else stop();
+    };
+    $('#state').textContent = id+'　正在播放';
+    const at = ctx.currentTime;
+    node.start(at);
+    function animate(){
+      $('#needle').style.left = Math.min(100,(ctx.currentTime-at)*100/buffer.duration)+'%';
+      raf = requestAnimationFrame(animate);
+    }
+    animate();
+  } catch {
+    if(token !== serial)return;
+    stop();
+    $('#state').textContent = '加载失败，点编号重试';
+  }
+}
+groups.push(['M','素材对照','CC0 · 剪辑混音']);
+for(const [group,name,note] of groups){
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML = '<div class="label"><b>'+name+'</b><small>'+note+'</small></div>';
+  if(group==='M'){
+    const credits=document.createElement('a');
+    credits.href='./reference/credits.json';
+    credits.textContent='Mekaal × BMacZero ↗';
+    row.append(credits);
+  }
+  for(const n of group==='M'?[1]:[1,2,3]){
+    const id = group+n, cell = document.createElement('div');
+    cell.className = 'cell';
+    const play = document.createElement('button'), star = document.createElement('button');
+    play.textContent = id;
+    play.onclick = () => listen(id);
+    buttons.set(id,play);
+    star.className = 'fav';
+    star.setAttribute('aria-label','收藏 '+id);
+    function mark(){
+      star.textContent = stars.has(id)?'★':'☆';
+      star.setAttribute('aria-pressed',stars.has(id));
+    }
+    star.onclick = () => {
+      if(stars.has(id)) stars.delete(id); else stars.add(id);
+      mark();
+      try{localStorage.setItem(key,JSON.stringify([...stars]));}catch{$('#state').textContent='收藏仅本次有效';}
+    };
+    mark();
+    cell.append(play,star);
+    row.append(cell);
+  }
+  $('#list').append(row);
+}
+$('#play').onclick = () => busy ? stop() : listen(selected);
+$('#sequence').onclick = () => listen(selected[0]+'1',[selected[0]+'2',selected[0]+'3']);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+window.addEventListener('pagehide',stop);
+show(selected);
+const first = selected;
+fetch(first==='M1'?'./reference/credits.json':'./r1/manifest.json').then(r=>r.json()).then(m=>{
+  if(serial || selected !== first)return;
+  const item = first==='M1'?m:m.items.find(x=>x.id===first);
+  const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d', item.peaks.map((p,i)=>{
+    const h = Math.max(.6, Math.sqrt(p/255)*41);
+    return 'M'+(i*4+2)+' '+(42-h)+'v'+(h*2);
+  }).join(''));
+  $('svg').append(path);
+  $('#time').textContent = item.duration.toFixed(2)+' s';
+}).catch(()=>{});

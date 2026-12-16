@@ -8,14 +8,14 @@ import {conversionPose,formDuration,type createTransfer} from './hangar-transfer
 import {departureAt,ease} from './departure-time';
 import {launchDeck} from './departure-deck';
 import {frameDeparture} from './departure-camera';
-import {departureSound} from './departure-sound';
+import {departureSound,foldTakes} from './departure-sound';
 import './hangar-departure.css';
 
 type Setup={
  scope:SceneScope;app:HTMLElement;renderer:T.WebGLRenderer;camera:T.PerspectiveCamera;
  bay:ReturnType<typeof buildBay>;lift:ReturnType<typeof createLift>;
  transfer:ReturnType<typeof createTransfer>;parked:ReturnType<typeof batchParkedRig>;
- cutIn:boolean;study:boolean;grip:boolean;duck:(active:boolean)=>void;busy:()=>boolean;pause:()=>void;resume:()=>void;interfaceAt:(t:number)=>void;
+ cutIn:boolean;study:string|null;grip:boolean;duck:(active:boolean)=>void;busy:()=>boolean;pause:()=>void;resume:()=>void;interfaceAt:(t:number)=>void;
 };
 export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,parked,cutIn,study,grip,duck,busy,pause,resume,interfaceAt}:Setup){
  const deck=launchDeck(bay.scene),sound=departureSound(study);
@@ -56,6 +56,43 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
   toggle.textContent=enabled&&!flight?(grip?'2D + PUSH':'2D'):grip?'PUSH':'3D';
  }
  let active=false,flight=false,playing=false,t=0,epoch=0,raf=0,finish=0;
+ let until=Infinity,request=0;
+ let take=study?foldTakes.indexOf(study):-1;
+ const lab=document.createElement('div');
+ if(take>=0){
+  lab.className='dep-lab';
+  lab.innerHTML='<button aria-label="上一条">‹</button><button></button><button aria-label="下一条">›</button><button>完整出击</button><a>试听页</a>';
+  const [prev,replay,next,full]=lab.querySelectorAll('button');
+  function updateTake(){
+   replay.textContent='▶ '+foldTakes[take];
+   lab.querySelector('a')!.href=import.meta.env.BASE_URL+'sfx-lab/index.html#'+foldTakes[take];
+  }
+  async function audition(step:number,whole=false){
+   if(!active||flight)return;
+   freeze();
+   const ticket=request;
+   if(app.dataset.hubMusic!=='muted'){
+    take=(take+step+foldTakes.length)%foldTakes.length;
+    const link=new URL(location.href);
+    link.searchParams.set('fold',foldTakes[take]);
+    history.replaceState(history.state,'',link);
+   }
+   updateTake();
+   if(app.dataset.hubMusic==='muted'){replay.textContent='请先在 HUB 开声音';return;}
+   replay.textContent=foldTakes[take]+' …';
+   const ready=await sound.switchFold(foldTakes[take]);
+   if(!scope.active||!active||ticket!==request||document.hidden)return;
+   if(!ready){replay.textContent='重试 '+foldTakes[take];return;}
+   updateTake();
+   t=whole?0:departureAt(0,false).lock-.45;
+   until=whole?Infinity:t+2.45;
+   run();
+  }
+  for(const [button,step] of [[prev,-1],[replay,0],[next,1],[full,0]] as const)
+   scope.events(button).addEventListener('click',()=>void audition(step,button===full));
+  updateTake();
+  reel.append(lab);
+ }
  selectCut(cutIn);
  const styles=['ui','seat','room','zoom','x','y','red','flash'];
  function redraw(){
@@ -96,17 +133,17 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
   range.value=String(t);
  }
  function freeze(){
-  scope.cancelFrame(raf);playing=false;sound.stop();
+  request++;until=Infinity;scope.cancelFrame(raf);playing=false;sound.stop();
   controls.hidden=false;play.textContent=t>=finish?'REPLAY':'PLAY';
  }
  function tick(now:number){
   if(!active||!playing)return;
-  t=Math.max(0,Math.min(finish,(now-epoch)/1000));
+  t=Math.max(0,Math.min(until,finish,(now-epoch)/1000));
   redraw();
-  if(t>=finish)freeze();else raf=scope.frame(tick);
+  if(t>=Math.min(until,finish))freeze();else raf=scope.frame(tick);
  }
  function run(){
-  if(t>=finish)t=0;
+  request++;if(t>=finish)t=0;
   controls.hidden=true;playing=true;
   epoch=performance.now()-t*1000;
   if(app.dataset.hubMusic!=='muted')sound.play(t,departureAt(t,flight));
@@ -128,7 +165,7 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
   e.preventDefault();e.stopImmediatePropagation();
   if(busy()||lift.busy||transfer.active||app.dataset.ready!=='true')return;
   pause();active=true;flight=transfer.flight;t=0;
-  duck(true);selectCut(cutIn);
+  lab.hidden=flight;duck(true);selectCut(cutIn);
   finish=departureAt(0,flight).finish;range.max=String(finish);
   app.dataset.departure=flight?'fighter':'mech';reel.hidden=false;
   back.focus({preventScroll:true});run();

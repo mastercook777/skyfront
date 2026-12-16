@@ -1,3 +1,6 @@
+## v0.5.333 — Vanguard SFX Lab
+- Open the mobile lab with a CC0 reference mix. Mark favorites locally and replay the fold inside the existing 3D departure. Keep the game mix unchanged.
+
 ## v0.5.332 — Continuous launch pass
 - Remove the release lens jump and track continuously past the wing into the chase. Add short damped camera shake. Withdraw the four rejected preview effects and isolate a new fold sound in fold=1.
 

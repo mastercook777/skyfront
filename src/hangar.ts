@@ -325,7 +325,7 @@ async function build(){
  if(rehearse&&deck&&transfer&&parked){
   const {installDeparture}=await import('./hangar-departure');
   if(!scope.active)return;
-  departure=installDeparture({scope,app,renderer,bay,camera,lift:deck.lift,transfer,parked,duck:duckHubMusic,study:route.searchParams.get('fold')==='1',grip:route.searchParams.get('grip')==='1',cutIn:route.searchParams.get('cut')==='1',busy:()=>loading,pause,
+  departure=installDeparture({scope,app,renderer,bay,camera,lift:deck.lift,transfer,parked,duck:duckHubMusic,study:route.searchParams.get('fold'),grip:route.searchParams.get('grip')==='1',cutIn:route.searchParams.get('cut')==='1',busy:()=>loading,pause,
    resume(){resize();start();},interfaceAt(t){drawOptics(performance.now());drawInterface(elapsed+t);}});
  }
  app.dataset.crewPose=bay.update(0);resize();app.dataset.ready='true';app.dataset.boot='ready';status.hidden=true;syncOpticalID();revealScene();

@@ -27,20 +27,26 @@ type Clock=ReturnType<typeof departureAt>;
 type Sound='fold'|'alarm'|'operator'|'pilot'|'music';
 type Cue={at:number;duration:number;level:number;offset?:number;fade?:number};
 
-export function loadScore(ctx:BaseAudioContext,study=false){
+export const foldTakes = ['M1'];
+export function foldPath(id:string|null){
+ if(id==='M1')return 'sfx-lab/reference/M1.wav';
+ if(id==='1')return 'op/audio/fold-study-332.wav';
+ return id&&foldTakes.includes(id)?'sfx-lab/r1/'+id+'.wav':'';
+}
+function scoreURL(path:string){return new URL(import.meta.env.BASE_URL+path,location.href).href;}
+export function loadScore(ctx:BaseAudioContext,study:string|null=null){
  const clips=new Map<Sound,Promise<AudioBuffer|null>>();
  const decode=async(bytes:Promise<ArrayBuffer>)=>{
   try{return await ctx.decodeAudioData(await bytes);}catch{return null;}
  };
  const sources={
-  fold:'op/audio/fold-study-332.wav',
+  fold:foldPath(study),
   alarm:'op/audio/sortie-alert-b-bs05.wav',operator:'voice-review/p02-r7/radio/01-op.launch.mp3',
   pilot:'voice-review/p02-r7/radio/02-pilot.launch.mp3',music:'op/audio/break-through-r2-take1.mp3'
  };
- const url=(path:string)=>new URL(import.meta.env.BASE_URL+path,location.href).href;
  for(const id of Object.keys(sources) as (keyof typeof sources)[]){
-  if(id==='fold'&&!study)continue;
-  const path=url(sources[id]);
+  if(id==='fold'&&!sources.fold)continue;
+  const path=scoreURL(sources[id]);
   clips.set(id,decode((id==='music'?fetchOpeningAudio(path):fetch(path)).then(r=>r.arrayBuffer())));
  }
  return clips;
@@ -87,7 +93,7 @@ export function scheduleScore(ctx:BaseAudioContext,clips:ReturnType<typeof loadS
  }};
 }
 
-export function departureSound(study=false){
+export function departureSound(study:string|null=null){
  let score:ReturnType<typeof loadScore>|undefined,session:ReturnType<typeof scheduleScore>|undefined;
  try{score=loadScore(audioContext(),study);}catch{/* Allow a later trusted gesture. */}
  function stop(){session?.stop();session=undefined;}
@@ -98,5 +104,17 @@ export function departureSound(study=false){
    session=scheduleScore(ctx,score??=loadScore(ctx,study),t,clock);
   }catch{/* A silent preview remains usable. */}
  }
- return {play,stop};
+ async function switchFold(id:string){
+  if(!foldTakes.includes(id))return false;
+  activateAudio();
+  try{
+   const ctx=audioContext();
+   score??=loadScore(ctx,null);
+   const clip=fetch(scoreURL(foldPath(id))).then(res=>res.arrayBuffer())
+    .then(bytes=>ctx.decodeAudioData(bytes)).catch(()=>null);
+   score.set('fold',clip);
+   return !!(await clip);
+  }catch{return false;}
+ }
+ return {play,stop,switchFold};
 }

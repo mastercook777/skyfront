@@ -1,10 +1,10 @@
-# Current handoff — v0.5.332
+# Current handoff — v0.5.333
 
-Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
-## Flight Deck 01 · v0.5.332
+## Vanguard SFX Lab · v0.5.333
 
-[Camera review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=332) · [Fold study in context](https://mastercook777.github.io/skyfront/hangar.html?departure=1&fold=1&rev=332) · [Sound alone](https://mastercook777.github.io/skyfront/op/audio/fold-study-332.wav). Tap SORTIE. The producer accepted the previous lighting and timing, rejected all four 331 Foley cues and reported a jump on release. Keep the new study outside the default mix until listening approval. Check the continuous pass and decaying shake on a phone. OP and match routes unchanged.
+[Phone audition](https://mastercook777.github.io/skyfront/sfx-lab/index.html) · [3D review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&fold=M1). Launch camera and shake accepted. Audition M1 (CC0 mix) dry or tap SORTIE and use the arrows for 2.45 s replays with radio and alarms. 32 focused checks passed. Model candidates pending. Keep production unchanged and preserve fold=1 as a reference.
 
 ## Bastion melee animation V3 · v0.5.330
 
