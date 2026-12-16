@@ -1,6 +1,10 @@
-# Current handoff — v0.5.322
+# Current handoff — v0.5.323
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Rose V4 mouth review · v0.5.323
+
+[Review D10](https://mastercook777.github.io/skyfront/rose-mouth.html). Five poses, detail, comms crop, loop and three hand-timed R12 lines. Local build, nine focused tests and Chrome viewport checks at 1280×720, 390×844 and 844×390 passed. Awaiting visual and physical phone review before Ash. Production portraits remain unchanged.
 
 ## Bastion close defense · v0.5.322
 

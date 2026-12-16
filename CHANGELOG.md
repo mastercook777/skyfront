@@ -1,3 +1,6 @@
+## v0.5.323 — Rose V4 dialogue study
+- Add an isolated five-pose review with paired lip shadows, full portrait, detail, radio crop, slow playback and three timed R12 lines.
+
 ## v0.5.322 — Bastion close combat
 - Add an automatic, single-target gun-body bash to player and rival Bastion (5m entry, 5.1m hit, 22 damage, 0.34s windup, 1.08s cycle). Suppress ordinary Gatling fire while in melee and stop the healthy rival's close-range backpedaling. Keep critical recovery, committed Full Salvo, and the 10m V1 benchmark. Add planted bash motion, physical impact FX and regression coverage.
 

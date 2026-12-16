@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Rose · 口型研究室 | Skyfront</title>
+<link rel="stylesheet" href="./src/rose-mouth.css">
+</head>
+<body>
+<main>
+  <header><b><i></i> SKYFRONT</b><span>角色动画研究室</span><small id="build"></small></header>
+  <div class="layout">
+    <section class="portrait">
+      <canvas id="face" width="1000" height="1150" aria-label="Rose 头肩预览"></canvas>
+      <div class="slate"><small>OPERATOR　/　V4</small><h1>ROSE</h1></div>
+      <div class="scope"><small>COMMS</small><canvas width="290" height="200" id="radio" aria-label="通讯头像尺寸预览"></canvas></div>
+    </section>
+    <section class="panel">
+      <div class="row"><h2>口型对照</h2><span id="status" role="status">正在准备原画…</span></div>
+      <div class="detail"><canvas id="detail" width="1512" height="320" aria-label="下唇与阴影放大"></canvas><small id="mark"></small></div>
+      <div id="strip" aria-label="选择口型"></div>
+      <div class="controls">
+        <button id="loop" disabled>循环演示</button>
+        <button id="slow" aria-pressed="false">慢放 ×0.5</button>
+        <button id="stop" disabled>停止</button>
+      </div>
+      <div class="row"><h2>无线电试听</h2><small>R12</small></div>
+      <div id="lines" aria-label="选择语音"></div>
+      <div class="playback"><button id="play" disabled>播放语音</button><p id="subtitle" lang="en"></p></div>
+      <progress value="0" max="1" aria-label="语音进度"></progress>
+    </section>
+  </div>
+</main>
+<script type="module" src="./src/rose-mouth.ts"></script>
+</body>
+</html>
