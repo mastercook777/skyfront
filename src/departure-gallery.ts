@@ -1,6 +1,7 @@
+import {stampInsignia} from './faction-insignia';
 import * as T from 'three';
 import {apronZ} from './hangar-transfer';
-import {rise} from './departure-time';
+import {cleared,rise} from './departure-time';
 import {paint as p,flightPaint,baySign,type Yard} from './departure-yard';
 
 export const trackStart=apronZ+5.8;
@@ -139,10 +140,17 @@ export function gallery(yard:Yard,lane:T.Group,port:T.Group,ceiling:T.Group){
   for(let j=0;j<5;j++)b.box(s*5.94,11.38+j*.19,-4.66,1.73,.102,.1,p.edge);
  }
  b.armour(0,11.84,-4.92,5.8,1.82,1.18,p.iron);
- for(const s of [-1,1])for(let i=0;i<3;i++){
-  const w=1.72-.36*i;
-  b.light(s*(w*.5+.032),12.23-.29*i,-4.29,w,.119,.09,i===0?p.ivory:p.gold,s*.27);
- }
+ const bridgeMark=yard.skin(768,224,c=>{
+  const g=c.createLinearGradient(0,0,0,224);
+  g.addColorStop(0,'#162c57');g.addColorStop(.47,'#284998');g.addColorStop(1,'#101f40');
+  c.fillStyle=g;c.fillRect(0,0,768,224);
+  for(const s of [-1,1]){
+   c.fillStyle='#a5bbd6';c.fillRect(384+s*171,100,s*200,4);
+   c.fillStyle='#ffbd58';c.fillRect(384+s*157,117,s*214,9);
+  }
+  stampInsignia(c,384,112,245,'#f0f6ff');
+ },true);
+ bridgeMark(ceiling,0,11.84,-4.313,5.51,1.59);
  // Five pairs of inset clearance lamps on the bridge fascia.
  const signals=new T.Group();ceiling.add(signals);
  const signal=yard.batch(signals);
@@ -197,7 +205,7 @@ export function gallery(yard:Yard,lane:T.Group,port:T.Group,ceiling:T.Group){
  const amber=new T.Color(p.amber),green=new T.Color(0x7affbf),idle=new T.Color(0x582922);
  let state=-1;
  return (run:number)=>{
-  const n=run>=-.12?6:Math.max(0,Math.min(5,Math.floor((run+1.5)/.245)));
+  const n=cleared(run)?6:Math.max(0,Math.min(5,Math.floor((run+1.5)/.245)));
   if(state===n)return;state=n;
   for(let i=0;i<5;i++)lamps.setColorAt(i,n===6?green:i<n?amber:idle);
   lamps.instanceColor!.needsUpdate=true;

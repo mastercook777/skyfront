@@ -133,7 +133,7 @@ export function buildParkedEscorts(scene:T.Scene,service=false){
  }
  return escorts;
 }
-export function buildBay(service=false){
+export function buildBay(service=false,closeup=false){
  const scene=new T.Scene();scene.add(new T.HemisphereLight(0xd8e0ed,0x6b606d,service ? .62 : 1.21));
  const key=new T.DirectionalLight(service?0xb4d9ff:0xffdfbe,service?2.81:2.23);key.position.set(-11,17,-8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.023;key.shadow.bias=-.00025;key.shadow.radius=2;scene.add(key,key.target);
  const bounce=new T.DirectionalLight(service?0xffd3a8:0xa4cfe3,service ? .62:.68);bounce.position.set(7,7,10);scene.add(bounce);
@@ -148,7 +148,7 @@ export function buildBay(service=false){
  }
  // Invisible receiving plane leaves the real painted floor visible; all moving subjects share its depth.
  const shadow=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:service ? .47 : .32,color:service?0x0b1022:0x000000}));shadow.name='bay-receiver';shadow.rotation.x=-Math.PI/2;shadow.receiveShadow=true;scene.add(shadow);
- const conversion=service?dockVanguard(scene):undefined;
+ const conversion=service?dockVanguard(scene,closeup):undefined;
  const mech=conversion?.mech??createVanguardDisplayMech();scene.add(mech.root);poseVanguardMech(mech,0,0,1,null);mech.root.rotation.y=service ? .05:-.10;
  if(service)mech.root.scale.multiplyScalar(1.04);
  mech.root.updateMatrixWorld(true);

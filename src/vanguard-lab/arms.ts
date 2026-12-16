@@ -1,3 +1,4 @@
+import {flightInsignia} from '../faction-insignia'
 import type {DisplayKit} from './kit'
 import {T,outboard,Skin,type Rig,strip,ink,gunmetal,steel,white,pearl,navy,red,snow,cobalt,shadow,scarlet,paint,stroke,fastener,rear} from './surface'
 
@@ -8,13 +9,7 @@ function markings(g:Skin,left:boolean,z:number,dx:number,dy:number,back:boolean)
   // three separated flight feathers and negative space as the helmet.
   const fill=(points:number[][])=>paint(g,points.map(([x,y])=>
    [.038+x+.18*y,.074+y-.18*x]),z,snow,dx,dy)
-  fill([[0,.091],[.021,.059],[.015,-.082],[0,-.127],[-.015,-.082],[-.021,.059]])
-  for(const side of [-1,1]){
-   const feather=(path:number[][])=>fill(path.map(([x,y])=>[x*side,y]))
-   feather([[.027,.077],[.19,.155],[.152,.097],[.029,.042]])
-   feather([[.029,.028],[.14,.078],[.112,.035],[.028,-.007]])
-   feather([[.027,-.02],[.087,.009],[.026,-.074]])
-  }
+  for(const path of flightInsignia)fill(path)
  }else{
   const bars=[[0,1,1,1],[1,1,1,.5],[1,.5,1,0],[0,0,1,0],[0,0,0,.5],[0,.5,0,1],[0,.5,1,.5]]
   ;[[0,1,2,3,4,5],[0,1,2],[0,1,6,4,3]].forEach((digit,i)=>{

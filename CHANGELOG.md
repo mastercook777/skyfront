@@ -1,3 +1,6 @@
+## v0.5.329 — Cleared for departure
+- Put the protagonists' faction insignia over the flight deck. Switch tunnel lights and glow to green on clearance, then follow one shallow climbing turn. Refine Vanguard's lower legs for the departure close-up.
+
 ## v0.5.328 — Flight Deck 01
 - Detail the lift and control gallery, animate the clearance lights and sliding exit, and build a ribbed launch tunnel with illuminated deck markings. Default the independent SORTIE preview to the continuous 3D camera. Keep the 2D insert optional.
 

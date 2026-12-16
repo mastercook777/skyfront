@@ -10,10 +10,10 @@ import {arms,closedHand} from './arms'
 import {legs} from './legs'
 import {wing} from './wing'
 
-export function createR43(){
+export function createR43(closeup=false){
  const mech=createVanguardMech(true)
  helmet(mech);fuselage(mech);dressKit(mech)
- for(const i of [0,1]){arms(mech,i);legs(mech,i);wing(mech,i)}
+ for(const i of [0,1]){arms(mech,i);legs(mech,i,closeup);wing(mech,i)}
  mech.root.userData.vanguardModel='vf01-r43'
  return mech
 }

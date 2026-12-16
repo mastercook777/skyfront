@@ -8,8 +8,8 @@ import {createActionMotion} from './vanguard-lab/action';
 
 export {createVanguardAircraft,createVanguardBridge,createVanguardEscorts,poseVanguardMech,vanguardLivery} from './vanguard-astra';
 
-export function createVanguardMech(){
- const mech=createR43();
+export function createVanguardMech(closeup=false){
+ const mech=createR43(closeup);
  closedHand(mech.hands[0],-1)('empty');
  return mech;
 }

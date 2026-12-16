@@ -4,7 +4,7 @@ import {apronZ,conversionPose,formDuration} from './hangar-transfer';
 import {departureAt,ease} from './departure-time';
 
 export function frameDeparture(cam:T.PerspectiveCamera,flight:boolean,t:number){
- const {lock,release,form,height,distance,climb:sky,bank}=departureAt(t,flight);
+ const {lock,release,form,height,distance,altitude,lateral}=departureAt(t,flight);
  const {z,deploy}=conversionPose(form);
  // Start with the live off-axis registration and ease to a centred lens as the sill passes.
  const origin=conversionPose(flight?formDuration:0);
@@ -29,9 +29,13 @@ export function frameDeparture(cam:T.PerspectiveCamera,flight:boolean,t:number){
  if(run>.36){
   // Pick up behind the aircraft once its nose crosses the track camera.
   const follow=ease(run,.36,1.42);
-  p.set(-2.9+2.8*follow+15*bank,height+3.13+follow*1.28+sky*4,apronZ+distance-9-6*follow-19*sky-37*bank);
-  cam.lookAt(0,height+1.54+sky*9+bank*9,apronZ+distance+1.1);
-  cam.fov=49+14*follow-22*sky;
+  // Let the ship pull away along a single climbing arc. Keep the horizon
+  // level and leave a little space ahead of the bank towards screen left.
+  const clearSky=ease(run,1.49,2.81),drift=ease(run,1.98,4.28);
+  const trail=9+6*follow+15*clearSky+34*drift;
+  p.set(-2.9+2.8*follow+lateral*.64,height+3.13+follow*1.28+altitude*.85,apronZ+distance-trail);
+  cam.lookAt(lateral*.7,height+1.54+altitude-trail*(.065*clearSky+.092*drift),apronZ+distance+1.1);
+  cam.fov=49+14*follow-22*clearSky;
  }
  const shock=Math.max(0,Math.sin((t-lock)*45)*Math.exp(-Math.abs(t-lock)*9))*.012;
  cam.rotateZ(-.045*approach*(1-climb)+shock);

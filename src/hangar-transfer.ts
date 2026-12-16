@@ -12,8 +12,8 @@ export function conversionPose(t:number){
  const slide=T.MathUtils.smootherstep(t,.52,2.48);
  return {lift,slide,deploy:T.MathUtils.smootherstep(t,2.48,formDuration),z:slide*apronZ};
 }
-export function dockVanguard(scene:T.Scene){
- const mech=createVanguardMech(),plane=createVanguardAircraft(false,true);
+export function dockVanguard(scene:T.Scene,closeup=false){
+ const mech=createVanguardMech(closeup),plane=createVanguardAircraft(false,true);
  const bridge=createVanguardBridge(plane,mech,scene);
  scene.add(plane);
  poseAircraft(plane,0,0,0,false);

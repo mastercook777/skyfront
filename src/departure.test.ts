@@ -2,10 +2,11 @@ import {launchDeck,trackStart} from './departure-deck';
 import {describe,expect,it,vi} from 'vitest';
 import {passageAt} from './departure-passage';
 import {attackOffset,departureCues} from './departure-sound';
-import {PerspectiveCamera,Scene,TextureLoader,Texture,Vector3} from 'three';
+import {Color,Euler,InstancedMesh,Mesh,Box3,PerspectiveCamera,Scene,TextureLoader,Texture,Vector3} from 'three';
 import {bayCamera} from './hangar-stage';
-import {conversionPose,formDuration} from './hangar-transfer';
-import {departureAt,rise} from './departure-time';
+import {createVanguardMech} from './vanguard-production';
+import {apronZ,conversionPose,formDuration} from './hangar-transfer';
+import {departureAt,flyout,rise} from './departure-time';
 import {frameDeparture} from './departure-camera';
 
 describe.each([false,true])('departure from flight=%s',flight=>{
@@ -45,6 +46,29 @@ describe.each([false,true])('departure from flight=%s',flight=>{
   expect(departureAt(lock+.66,flight).cut).toBe(!flight);
   expect(departureAt(release,flight).cut).toBe(false);
  });
+ it('switches the whole bore on clearance and restores red on seek and reset',()=>{
+  const loader=vi.spyOn(TextureLoader.prototype,'load').mockReturnValue(new Texture());
+  const scene=new Scene(),deck=launchDeck(scene);
+  try{
+   const lamps=scene.getObjectByName('bore-clearance')!.children[0] as InstancedMesh;
+   const glow=scene.getObjectByName('bore-reflections') as InstancedMesh;
+   expect(lamps.count).toBe(24);
+   const color=new Color();
+   function checkLights(go:boolean){
+    for(let i=0;i<lamps.count;i++){
+     lamps.getColorAt(i,color);
+     expect(color.g>color.r).toBe(go);
+     glow.getColorAt(5*i+3,color);
+     expect(color.g>color.r).toBe(go);
+    }
+   }
+   for(const run of [-.13,-.11,.5,-.4,0]){
+    deck.update(release+run,rise,0,0,1,new Vector3(0,7,18),run,release+run-lock);
+    checkLights(run>=-.12);
+   }
+   deck.reset();checkLights(false);
+  }finally{deck.dispose();loader.mockRestore();}
+ });
  it('keeps a compact pad present before release and the runway at flight level',()=>{
   const loader=vi.spyOn(TextureLoader.prototype,'load').mockReturnValue(new Texture());
   const scene=new Scene(),deck=launchDeck(scene);
@@ -76,6 +100,29 @@ describe.each([false,true])('departure from flight=%s',flight=>{
    expect(pad.position.y).toBe(0);
   }finally{deck.dispose();loader.mockRestore();}
  });
+ it('climbs in the direction of travel with a single bank and level horizon',()=>{
+  const cam=new PerspectiveCamera(35,844/390,.1,100);
+  let y=-1;
+  const at=(t:number)=>{
+   const f=flyout(t);
+   return new Vector3(f.lateral,rise+1.54+f.altitude,apronZ+f.distance);
+  };
+  for(let t=1.5;t<=4.17;t+=.02){
+   const {pitch,yaw,roll}=flyout(t);
+   const forward=new Vector3(0,0,1).applyEuler(new Euler(-pitch,yaw,roll,'YXZ'));
+   const tangent=at(t+.001).sub(at(t-.001)).normalize();
+   expect(forward.angleTo(tangent)).toBeLessThan(.00001);
+   expect(roll).toBeGreaterThan(-.18);
+   expect(roll).toBeLessThanOrEqual(0);
+   frameDeparture(cam,flight,t+release);
+   const screen=at(t).project(cam);
+   expect(screen.y).toBeGreaterThanOrEqual(y-.0001);
+   expect(Math.abs(screen.x)).toBeLessThan(.6);
+   y=screen.y;
+  }
+  expect(y).toBeGreaterThan(.3);
+  expect(flyout(4.17).roll).toBeCloseTo(0);
+ });
  it('keeps the camera inside the gantry during the orbit',()=>{
   const cam=new PerspectiveCamera(35,16/9);
   for(let t=lock-2.3;t<release;t+=.01){
@@ -84,4 +131,17 @@ describe.each([false,true])('departure from flight=%s',flight=>{
    if(cam.position.z>trackStart-.1)expect(cam.position.y).toBeGreaterThan(rise);
   }
  });
+});
+
+it('refines both close-up legs without changing ground contact or mesh counts',()=>{
+ const base=createVanguardMech(),preview=createVanguardMech(true);
+ for(const i of [0,1]){
+  const vertices=(k:Mesh)=>k.geometry.attributes.position.count;
+  const shell=(leg:typeof base)=>vertices(leg.knees[i].getObjectByName('r43-calf-shell') as Mesh);
+  expect(shell(preview)).toBeGreaterThan(shell(base));
+  const foot=preview.feet[i],original=base.feet[i];
+  expect(foot.children.length).toBe(original.children.length);
+  const floor=(part:typeof foot)=>new Box3().setFromObject(part,true).min.y;
+  expect(floor(foot)).toBeCloseTo(floor(original),5);
+ }
 });

@@ -1,12 +1,12 @@
 # Carrier Command Hub
 
-## Flight Deck 01 · 0.5.328 · 2026-12-16
+## Flight Deck 01 · 0.5.329 · 2026-12-16
 
-[Hangar preview](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=328). B is the direction baseline. Keep the shot, live dock rigs, continuous transformation and sound cues from 0.5.327. The optional [2D insert](https://mastercook777.github.io/skyfront/hangar.html?departure=1&cut=1&rev=328) remains available from the pause controls or cut=1. Hangar and Operation rehearse SORTIE. Simulator and normal battle routes are unchanged.
+[Hangar preview](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=329). Tap SORTIE in Hangar or Operation. Keep the continuous B move through the glass, rise, transformation and sound cues. Pause to scrub or toggle the optional [2D insert](https://mastercook777.github.io/skyfront/hangar.html?departure=1&cut=1&rev=329). HUB restores the menu. Simulator and ordinary battle routes retain their existing behavior.
 
-The rising pad carries four sliding catches. The service trench, control gallery and 12 portal frames remain fixed. The bridge signals count up to green, the exit panels part during the chase, and the opening reveals the existing sky texture. All movement is sampled from the shot clock, including reverse seeking. The 3D set uses instanced procedural parts, canvas-painted plate materials and local light quads. No new external assets. Hardware performance and producer acceptance are separate from browser checks.
+The compact lift carries the four sliding catches. The gallery, trench and 12 portal frames stay fixed. Reuse the shoulder insignia above the gallery windows. Only the preview requests the finer Vanguard boot, ankle, shin and knee geometry. Keep the same rig, paint boundaries, sole height and material batches.
 
-Checked the moving and stationary geometry, repeated seeks, gate clearance, selected mobile-size Vanguard MECH and FIGHTER views and the heavier Bastion silhouette. In the headless software WebGL capture the selected Vanguard frames took roughly 100–460 draws including shadow passes, with the upper end during conversion. These are frame samples, not device frame-rate measurements. Prioritize the lift lock, visible conversion and exit exposure on the producer phone.
+The final green bridge cue 0.12 s before release controls all 24 bore lamps and their glow, including reverse seeks and reset. Match rail velocity into open air. Sample a single climbing arc from travel distance, align the nose to the tangent, bank gently once and settle wings level. The lens follows part of the climb and holds the horizon. Check both starting forms and Bastion on the producer phone.
 
 Fade Ready Room to zero in 1.12 s without restarting its loop. The BS05 alarm has its own lead-in. Measure the first audible attack of the unmodified Break Through R2 master and align it with the start of acceleration at 9.10 s or 6.70 s. The preview includes the opening 4.17 s of combat music and ends in the sky. Production handoff and portraits remain separate.
 

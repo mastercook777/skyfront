@@ -1,10 +1,10 @@
-# Current handoff — v0.5.328
+# Current handoff — v0.5.329
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
-## Flight Deck 01 · v0.5.328
+## Flight Deck 01 · v0.5.329
 
-[Mobile departure review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=328) · Tap SORTIE. Continuous 3D (B) is the default. The approved glass move, transformation, character and music timings are retained. New work is confined to the opt-in set, with a detailed lift, overhead gallery, light sequence, segmented bore and sliding exit. Pause for scrubbing or optional 2D comparison. HUB restores the menu. Full game entry and production models remain unchanged. Physical phone review pending.
+[Mobile departure review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=329) · Tap SORTIE. Check the insignia over the bridge, lower-leg close-up, green bore on release and steady climb into the sky. The producer confirmed the shoulder, uniform and helmet insignia identifies the protagonists' faction. See [art direction](modules/art-direction.md). Retain continuous B, optional 2D and the current score. Preview only. Physical phone review pending.
 
 ## Bastion melee animation V2 · v0.5.325
 

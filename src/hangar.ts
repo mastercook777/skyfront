@@ -152,7 +152,8 @@ async function build(){
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:service?'high-performance':'low-power'});scope.own(()=>{renderer.dispose();renderer.forceContextLoss();});
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
- const bay=buildBay(service);
+ const rehearse=mr&&route.searchParams.get('departure')==='1';
+ const bay=buildBay(service,rehearse);
  const refreshShadows=dockShadowClock();
  if(mobileDock){
   scope.own(instanceServiceParts(bay.scene,bay.serviceActors,bay.boxGeo));
@@ -321,7 +322,7 @@ async function build(){
   }
   raf=scope.frame(loop);}
  function start(){if(!departure?.active&&active&&!document.hidden&&!reduce.matches&&!raf)raf=scope.frame(loop);}
- if(mr&&deck&&transfer&&parked&&route.searchParams.get('departure')==='1'){
+ if(rehearse&&deck&&transfer&&parked){
   const {installDeparture}=await import('./hangar-departure');
   if(!scope.active)return;
   departure=installDeparture({scope,app,renderer,bay,camera,lift:deck.lift,transfer,parked,duck:duckHubMusic,cutIn:route.searchParams.get('cut')==='1',busy:()=>loading,pause,

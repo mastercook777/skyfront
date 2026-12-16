@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {ease,rise} from './departure-time';
+import {cleared,ease,rise} from './departure-time';
 import {trackStart} from './departure-gallery';
 import {apronZ} from './hangar-transfer';
 
@@ -47,6 +47,10 @@ export function deckLight(stage:T.Group,ceiling:T.Group,runway:T.Group){
   house.set(k++,s*2.91,13.01,5.25,4.2,3.6,0x5389a5,0,half);
  }
  const lines=glow(runway,12*2*5);
+ const hold=new T.Color(0xe8311d),go=new T.Color(0x20df76);
+ const beacons:number[]=[];
+ let green=false;
+ lines.mesh.name='bore-reflections';
  k=0;
  for(let i=0;i<12;i++){
   const z=trackStart+(i+.5)*(77.7-trackStart)/12;
@@ -54,7 +58,8 @@ export function deckLight(stage:T.Group,ceiling:T.Group,runway:T.Group){
    lines.set(k++,s*5.67,.123,z-1.6,2.34,11,0x248067,0,-half);
    lines.set(k++,s*5.67,.13,z,1.48,3.5,0x43b789,0,-half);
    lines.set(k++,s*2.25,.041,z-1.9,1.25,10,0x295878,0,-half);
-   lines.set(k++,s*6.43,3.25,z,3.3,3.64,0xcf551c,-s*half);
+   beacons.push(k);
+   lines.set(k++,s*6.43,3.25,z,3.3,3.64,0xe8311d,-s*half);
    lines.set(k++,s*5.42,5.55,z-.65,4.43,3.5,0x4c9685,Math.PI);
   }
  }
@@ -66,7 +71,14 @@ export function deckLight(stage:T.Group,ceiling:T.Group,runway:T.Group){
  steam.mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
  for(let i=0;i<18;i++)steam.set(i,0,0,0,0,0,0xabbfc8);
  const phase=new T.Vector3();
+ function signal(on:boolean){
+  if(green===on)return;
+  green=on;
+  for(const i of beacons)lines.mesh.setColorAt(i,green?go:hold);
+  lines.mesh.instanceColor!.needsUpdate=true;
+ }
  function update(eye:T.Vector3,sinceLock:number,run:number,glare:number,open:number){
+  signal(cleared(run));
   sky.power.value=open*(.25+glare*.44);
   sky.mesh.visible=open>.001;lines.mesh.visible=run>.32&&run<1.65;
   // Two short curls spill outboard from the catches on seating and release.
@@ -86,7 +98,7 @@ export function deckLight(stage:T.Group,ceiling:T.Group,runway:T.Group){
    steam.mesh.instanceMatrix.needsUpdate=true;
   }
  }
- function reset(){sky.mesh.visible=steam.mesh.visible=lines.mesh.visible=false;}
+ function reset(){signal(false);sky.mesh.visible=steam.mesh.visible=lines.mesh.visible=false;}
  reset();
  return {update,reset,dispose(){quad.dispose();for(const mat of materials)mat.dispose();}};
 }

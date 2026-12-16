@@ -42,7 +42,7 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
  let active=false,flight=false,playing=false,t=0,epoch=0,raf=0,finish=0;
  const styles=['ui','seat','room','zoom','x','y','red','flash'];
  function redraw(){
-  const {form,height,distance,red,ignition,lock,release,flash,climb,bank,cut,pressed}=departureAt(t,flight);
+  const {form,height,distance,red,ignition,lock,release,flash,lateral,altitude,pitch,yaw,roll,cut,pressed}=departureAt(t,flight);
   for(const [i,image] of art.entries())image.hidden=!cutIn||!cut||i!==Number(pressed);
   const pass=ease(t,.29,1.62);
   const css=[1-ease(t,0,.32),125*ease(t,.18,1.02)+'%',1-ease(t,1.02,1.52),
@@ -55,8 +55,8 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
   const aircraft=transfer.sample(lift.frame,form,height,distance);
   if(aircraft){
    const {root,plumes}=aircraft;
-   root.position.y+=climb*12+bank*16;
-   root.rotation.set(-.18*climb,.05*(1-ignition),-.57*climb+.74*bank);
+   root.position.x=lateral;root.position.y+=altitude;
+   root.rotation.set(-pitch,.05*(1-ignition)+yaw,roll,'YXZ');
    for(const [i,jet] of plumes.entries()){
     if(ignition<=0)continue;
     const length=ignition*(3.12+.19*Math.sin(37*t+i));
@@ -96,7 +96,7 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
   styles.forEach(k=>app.style.removeProperty('--dep-'+k));
   duck(false);deck.reset();
   const aircraft=transfer.sample(lift.frame,flight?formDuration:0);
-  aircraft?.root.rotation.set(0,.05,0);parked.enable(!flight);
+  aircraft?.root.rotation.set(0,.05,0,'XYZ');parked.enable(!flight);
   resume();
  }
  scope.events(app).addEventListener('click',e=>{
