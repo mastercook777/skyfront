@@ -19,7 +19,7 @@ export function fieldBeat(t:number){
 }
 
 export function createField(){
- const motion=createActionMotion();
+ const motion=createActionMotion('opening');
  return {
   create(){
    const rig=createR43();

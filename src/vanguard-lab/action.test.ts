@@ -129,7 +129,7 @@ it('retains the same feet through moving cuts and releases the offset on interru
  expect(b.pelvis.position.distanceTo(a.pelvis.position)).toBeLessThan(1e-5)
 })
 
-it('uses the same planted D4 run with either prop and trails the light outside the right boot',()=>{
+it('keeps the planted D4 run and carries the light above and ahead of the right fist',()=>{
  const rifle=createR43(),blade=createR43(),a=createActionMotion(),b=createActionMotion()
  blade.equipment.held='saber'
  let phase=0
@@ -148,20 +148,39 @@ it('uses the same planted D4 run with either prop and trails the light outside t
   expect(blade.body.quaternion.angleTo(rifle.body.quaternion)).toBeLessThan(1e-5)
   const tip=blade.root.worldToLocal(blade.blade.localToWorld(new T.Vector3(0,-2.68,0)))
   expect(tip.x).toBeGreaterThan(2)
-  expect(tip.z).toBeLessThan(-1)
-  expect(tip.y).toBeGreaterThan(.5)
+  expect(tip.z).toBeGreaterThan(2)
+  expect(tip.y).toBeGreaterThan(4.6)
   expect(position(blade.saberHand).distanceTo(position(blade.blade))).toBeLessThan(1e-5)
  }
 })
 
-it('rests the light forward and out, then recovers clear of the floor and bent knee at speed',()=>{
+it('keeps the knuckles in line with the cuff from idle through the full stride',()=>{
+ const m=createR43(),lab=createActionMotion()
+ m.equipment.held='saber'
+ m.root.rotation.y=1.3
+ const down=new T.Vector3(0,-1,0)
+ for(const speed of [0,3,6,9,12,9,6,3,0]){
+  for(let i=0;i<36;i++){
+   lab.pose(m,i*Math.PI/18,speed,1,null,-1,12,0,false,dt,m.equipment,null)
+   const knuckles=new T.Vector3(0,0,1).applyQuaternion(m.hands[1].quaternion)
+   expect(knuckles.dot(down)).toBeGreaterThan(.9)
+   const edge=m.blade.localToWorld(new T.Vector3(0,-2.68,0)).sub(position(m.saberHand))
+   edge.applyQuaternion(m.root.quaternion.clone().invert())
+   expect(edge.x).toBeGreaterThan(1)
+   expect(edge.y).toBeGreaterThan(1.8)
+   expect(edge.z).toBeGreaterThan(0)
+  }
+ }
+})
+
+it('opens the chest at rest and recovers clear of the floor and bent knee at speed',()=>{
  const m=createR43(),lab=createActionMotion()
  m.equipment.held='saber'
  const tip=()=>m.blade.localToWorld(new T.Vector3(0,-2.68,0))
  lab.pose(m,0,0,1,null,-1,12,0,false,dt,m.equipment,null)
  expect(tip().x).toBeGreaterThan(3)
  expect(tip().z).toBeGreaterThan(.5)
- expect(tip().y).toBeGreaterThan(.7)
+ expect(tip().y).toBeGreaterThan(5)
  for(const start of [0,Math.PI]){
   for(let i=-25;i<=86;i++){
    lab.pose(m,start+i*.072,12,1,0,i/86,12,0,false,1/120,m.equipment,null)

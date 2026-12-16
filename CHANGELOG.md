@@ -1,3 +1,6 @@
+## v0.5.299 — Vanguard R4.3 raised guard
+- [Try the single-saber stance](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&camera=close&action=saber). Align the fist with the forearm, carry the light forward through the D4 run and lift back into the guard after the sweep. Production and opening poses stay unchanged.
+
 ## v0.5.298 — Hero base durability
 - Vanguard 150 HP, Bastion 175 HP, enemy Vanguard 150 HP. Shared per-frame base HP across runtime, reset and Balance Lab; respawn retains armor upgrades. Correct Bastion battle health label and add durability regression tests. No damage, cooldown, repair or army stat changes.
 

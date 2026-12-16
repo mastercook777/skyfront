@@ -1,4 +1,4 @@
-# Current handoff — v0.5.298
+# Current handoff — v0.5.299
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -12,7 +12,7 @@ Producer approves a dedicated [Balance Lab](https://mastercook777.github.io/skyf
 
 ## VF-01 R4.3 · driving review
 
-[Drive](https://mastercook777.github.io/skyfront/game-astra.html?model=r43) · [Shoot](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&action=fire&camera=close) · [Draw and slash](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&action=slash&camera=close&slow=1) · [Model](https://mastercook777.github.io/skyfront/vanguard.html). [Start with a saber](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&action=saber&camera=close). The producer spotted the older saber gait in v0.5.290. v0.5.291 enables D4 for both props in R4.3. Check the resting silhouette, trailing light at speed and recovery during forward motion. Build, focused tests and Chrome simulated touch passed locally. Physical handset and producer review pending. The separate mobile HUD review reported the same army height as before this lab change (99.8 vs 76 at 844 × 390). Keep Astra 07 in production. See [Vanguard](modules/vanguard-spec.md).
+[Drive](https://mastercook777.github.io/skyfront/game-astra.html?model=r43) · [Shoot](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&action=fire&camera=close) · [Draw and slash](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&action=slash&camera=close&slow=1) · [Model](https://mastercook777.github.io/skyfront/vanguard.html). [Start with a saber](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&action=saber&camera=close). v0.5.299 gives the R4.3 lab a raised single-saber guard. Check the wrist at rest, the forward carry through both D4 strides and the return after a slash. The opening retains its original pose. Build, focused tests and Chrome simulated touch passed locally. Physical handset and producer review pending. The separate mobile HUD review reported the same army height as before this lab change (99.8 vs 76 at 844 × 390). Keep Astra 07 in production. See [Vanguard](modules/vanguard-spec.md).
 
 ## Battlefield and army · accepted for production
 
