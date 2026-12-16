@@ -1,3 +1,6 @@
+## v0.5.321 — Command Hub release
+- Make the accepted C2 menu, seated Operator and 3D hangar the default from Title, direct entry and mission returns. Prewarm the seat and uniform. Bastion remains a display preview.
+
 ## v0.5.320 — C2 mobile review
 - Keep the slimmer header steady in Loadout and Courses. Batch ground crew and shuttle parts, reuse parked shadows and slow the covered projection while editing.
 

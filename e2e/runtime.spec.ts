@@ -127,7 +127,7 @@ test('single document keeps one audio context through title, Hub, sortie, and re
   window.AudioContext=new Proxy(C,{construct(target,args){probe.contexts++;return Reflect.construct(target,args);}});
   document.addEventListener('pointerup',()=>{probe.gesture=true;},{capture:true});
   document.addEventListener('click',()=>{probe.gesture=true;},{capture:true});
-  new MutationObserver(()=>{if(document.documentElement.dataset.sortieCommand==='confirmed')probe.confirmed=true;}).observe(document.documentElement,{attributes:true,attributeFilter:['data-sortie-command']});
+  new MutationObserver(()=>{if(document.documentElement.dataset.sortieCommand==='confirmed')probe.confirmed=true;}).observe(document,{subtree:true,attributes:true,attributeFilter:['data-sortie-command']});
  });
  await page.goto('/?preview=title');
  const html=page.locator('html');
@@ -146,6 +146,7 @@ test('single document keeps one audio context through title, Hub, sortie, and re
  await expect(page.locator('#stage')).toHaveCount(0);
  await expect(page.locator('#hangar')).toHaveAttribute('data-operator-live','ready',{timeout:25000});
  await expect(page.locator('#operator-live')).toHaveAttribute('data-rig','rose-4');
+ await expect(page.locator('#hangar[data-ui=mr][data-bay-detail=dock] .bridge-officer')).toBeVisible();
  await page.screenshot({path:info.outputPath('hub-parked-r7.png')});
  await page.locator('#mission').click();await page.locator('#hub-deck-edit').click();
  await page.locator('#hub-deck-preset').click();await page.locator('[data-choice="heavy"]').click();
@@ -178,6 +179,7 @@ test('single document keeps one audio context through title, Hub, sortie, and re
  await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true',{timeout:30000});await assertMatte();
  await expect(page.locator('#hangar')).toHaveAttribute('data-hub-music','playing',{timeout:30000});
  await expect(page.locator('#game')).toHaveCount(0);
+ await expect(page.locator('#hangar[data-ui=mr][data-bay-detail=dock] .bridge-officer')).toBeVisible();
  expect(await page.evaluate(()=> (window as any).__runtimeProbe.token)).toBe(token);
  expect(await page.evaluate(()=> (window as any).__runtimeProbe.contexts)).toBe(1);
  expect(navigations).toBe(1);expect(errors).toEqual([]);

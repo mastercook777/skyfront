@@ -68,7 +68,7 @@ function imageReady(image:HTMLImageElement):Promise<void>{
  });
 }
 // Optional same-origin content-addressed cache for the next scene.
-export const HUB_WARM_PATHS=['hub/bridge-foreground-p10.webp','hub/service-bay-p5.webp','hub/projector-p19.webp','op/cast-v2/operator.webp','op/cast-v2/operator-ink.png'] as const;
+export const HUB_WARM_PATHS=['hub/bridge-foreground-p10.webp','hub/service-bay-p5.webp','hub/projector-p19.webp','op/cast-v2/operator.webp','op/cast-v2/operator-ink.png','hub/seat-c2.webp','hub/operator-duty-c2.webp'] as const;
 export const BATTLE_WARM_PATHS=['op/sortie/guide-painted.webp','op/audio/sortie-alert-b-bs05.wav','op/cockpit-frame.webp','op/sortie/throttle-grip.webp','op/sortie/throttle-console.webp','op/sortie/plane-layer.webp','op/sortie/sky-hd.webp','op/sortie/tunnel-painted.webp','op/sortie/release-ready.webp','op/sortie/release-pressed.webp','hub/service-bay-p5.webp','hub/bridge-foreground-p10.webp','op/title/operator-p3.10-open.webp','op/audio/break-through-r2-take1.mp3'] as const;
 const HUB_CACHE='skyfront-hub-art-v1';
 const warmMemory=new Map<string,Blob>();let warmBytes=0;const WARM_LIMIT=24*1024*1024;

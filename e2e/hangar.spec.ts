@@ -1,7 +1,7 @@
 import {test,expect,type Page} from '@playwright/test';
-test('Desktop mouse parallax shares P33 optics and keeps physical controls fixed',async({page},info)=>{
+test('P33 comparison - Desktop mouse parallax shares P33 optics and keeps physical controls fixed',async({page},info)=>{
  test.skip(info.project.name!=='desktop','desktop mouse only');
- await page.goto('/hangar.html');const hub=page.locator('#hangar'),stage=page.locator('#hub-projection');
+ await page.goto('/hangar.html?operator=p33');const hub=page.locator('#hangar'),stage=page.locator('#hub-projection');
  await expect(hub).toHaveAttribute('data-ready','true');await expect(hub).toHaveAttribute('data-tilt','mouse');
  await expect(page.locator('#hub-tilt')).toBeHidden();
  const size=page.viewportSize()!;
@@ -34,8 +34,8 @@ async function expectBriefFits(page:Page){
   });
  });expect(fits).toBe(true);
 }
-test('Command Hub composition, character and playable routes',async({page},info)=>{
- const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/hangar.html');const hub=page.locator('#hangar');await expect(hub).toHaveAttribute('data-ready','true');await expect.poll(()=>page.locator('#operator-art').evaluate((e:HTMLImageElement)=>e.complete&&e.naturalWidth>0)).toBe(true);
+test('P33 comparison - Command Hub composition, character and playable routes',async({page},info)=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/hangar.html?operator=p33');const hub=page.locator('#hangar');await expect(hub).toHaveAttribute('data-ready','true');await expect.poll(()=>page.locator('#operator-art').evaluate((e:HTMLImageElement)=>e.complete&&e.naturalWidth>0)).toBe(true);
  await expect(hub).toHaveAttribute('data-escort-serials','02,03');await page.screenshot({path:info.outputPath('hangar-r7-formation.png')});
  await expect(hub).toHaveAttribute('data-plate','painted-p5');await expect(hub).toHaveAttribute('data-pitch','45');await expect.poll(()=>page.locator('#hangar-plate').evaluate((e:HTMLImageElement)=>e.complete&&e.naturalWidth===1672)).toBe(true);
  const firstPose=await hub.getAttribute('data-crew-pose');await expect.poll(()=>hub.getAttribute('data-crew-pose'),{timeout:8000}).not.toBe(firstPose);
@@ -115,8 +115,8 @@ test('P12 overhead diagnostics use bounded real models and visibly animate',asyn
  await page.locator('#unit').click();await expect(page.locator('#info-title')).toHaveText('VANGUARD');await expectBriefFits(page);
 });
 
-test('P13 calibrated monitor alpha stays inside all five glass interiors; Operator faces inward',async({page},info)=>{
- await page.goto('/hangar.html');const hub=page.locator('#hangar'),canvas=page.locator('#hub-displays');
+test('P33 comparison - P13 calibrated monitor alpha stays inside all five glass interiors; Operator faces inward',async({page},info)=>{
+ await page.goto('/hangar.html?operator=p33');const hub=page.locator('#hangar'),canvas=page.locator('#hub-displays');
  await expect(hub).toHaveAttribute('data-ready','true');await expect(canvas).toHaveAttribute('data-screen-fit','quad-p13');
  const pixels=await canvas.evaluate((c:HTMLCanvasElement)=>{
   const ctx=c.getContext('2d')!;
@@ -145,14 +145,14 @@ test('P15 three in-place modes, glass transition, projected pixels and training 
  await expect(page.locator('#info-title')).toHaveText('FRONTLINE SKIRMISH');await expectBriefFits(page);await page.screenshot({path:'test-results/hub-operation-'+info.project.name+'.png'});
  await page.locator('#training').click();await expect(hub).toHaveAttribute('data-view','simulator');await expect(hub).toHaveAttribute('data-glass','dark');await expect(projection).toHaveAttribute('data-mix','0.000,1.000');expect(await pixels()).toBeGreaterThan(3000);
  await expect(page.locator('#sortie')).toHaveAttribute('href','./game.html?sim=1');await expect(page.locator('#hub-action')).toHaveText('ENTER SIM');await expectBriefFits(page);await page.screenshot({path:'test-results/hub-simulator-'+info.project.name+'.png'});
- await page.locator('#mission').click();await page.locator('#unit').click();await expect(hub).toHaveAttribute('data-glass','clear');await expect(projection).toHaveAttribute('data-mix','0.000,0.000');await expect.poll(pixels).toBe(0);await expect(marker).toBeVisible();await expect(page.locator('#sortie')).toHaveAttribute('href','./game.html?prepare=1');
+ await page.locator('#mission').click();await page.locator('#unit').click();await expect(hub).toHaveAttribute('data-glass','clear');await expect(projection).toHaveAttribute('data-mix','0.000,0.000');await expect.poll(pixels).toBe(0);await expect(marker).toBeVisible();await expect(page.locator('#sortie')).toHaveAttribute('href',/deploy=hub/);
  await page.emulateMedia({reducedMotion:'reduce'});await page.locator('#training').click();await expect(hub).toHaveAttribute('data-glass','dark');await expect(projection).toHaveAttribute('data-mix','0.000,1.000');
  await page.locator('#sortie').click();await expect(page.locator('#game')).toHaveAttribute('data-session','playground',{timeout:25000});
 });
 
 
-test('P16 optical field stays clear of menus and console; modes use distinct detail and drill animation',async({page},info)=>{
- await page.goto('/hangar.html');const hub=page.locator('#hangar'),projection=page.locator('#hub-projection'),screens=page.locator('#hub-displays');
+test('P33 comparison - P16 optical field stays clear of menus and console; modes use distinct detail and drill animation',async({page},info)=>{
+ await page.goto('/hangar.html?operator=p33');const hub=page.locator('#hangar'),projection=page.locator('#hub-projection'),screens=page.locator('#hub-displays');
  await expect(hub).toHaveAttribute('data-ready','true');
  const faces=(await screens.getAttribute('data-projection-faces'))!.split(',').map(Number);for(const n of faces){expect(n).toBeGreaterThan(1800);expect(n).toBeLessThanOrEqual(6500);}
  await page.locator('#mission').click();await expect(projection).toHaveAttribute('data-mix','1.000,0.000');await expect(screens).toHaveAttribute('data-mode','operation');
@@ -166,8 +166,8 @@ test('P16 optical field stays clear of menus and console; modes use distinct det
 });
 
 
-test('P18 antenna optical ID and mode-specific source-mask practical lights',async({page},info)=>{
- await page.goto('/hangar.html');const hub=page.locator('#hangar'),room=page.locator('#painted-room');
+test('P33 comparison - P18 antenna optical ID and mode-specific source-mask practical lights',async({page},info)=>{
+ await page.goto('/hangar.html?operator=p33');const hub=page.locator('#hangar'),room=page.locator('#painted-room');
  await expect(hub).toHaveAttribute('data-ready','true');await expect(hub).toHaveAttribute('data-frame-anchor','right-antenna');await expect(hub).toHaveAttribute('data-lamp-fit','source-mask');
  expect(Number(await hub.getAttribute('data-frame-y'))).toBeLessThan(Number(await hub.getAttribute('data-chest-y'))-.04);expect(Number(await hub.getAttribute('data-frame-x'))).toBeGreaterThan(Number(await hub.getAttribute('data-other-antenna-x')));
  const clearance=await hub.evaluate(e=>{const m=e.querySelector('#frame-marker') as HTMLElement,op=e.querySelector('.operator') as HTMLElement;return {labelRight:m.offsetLeft+m.offsetWidth,operatorLeft:op.offsetLeft,hubWidth:(e as HTMLElement).clientWidth};});expect(clearance.labelRight).toBeLessThan(clearance.operatorLeft);expect(clearance.labelRight).toBeLessThan(clearance.hubWidth);
@@ -228,8 +228,8 @@ test('P24 glass coating is aperture-bound, clear at center, cached and follows e
 });
 
 
-test('P25 live UI content fits the actual inner bevels in all modes and compact layouts',async({page},info)=>{
- await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/hangar.html');const hub=page.locator('#hangar');
+test('P33 comparison - P25 live UI content fits the actual inner bevels in all modes and compact layouts',async({page},info)=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/hangar.html?operator=p33');const hub=page.locator('#hangar');
  await expect(hub).toHaveAttribute('data-ready','true');await expect(hub).toHaveAttribute('data-room','painted-p10');
  const sizes=info.project.name==='mobile'?[[844,390],[640,390]]:[[1280,720],[1024,576]];
  for(const [width,height] of sizes){
@@ -271,8 +271,8 @@ test('P25 live UI content fits the actual inner bevels in all modes and compact 
 });
 
 
-test('P26 navigation uses matching crisp skins and the player-facing brief is symmetric',async({page},info)=>{
- await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/hangar.html');const hub=page.locator('#hangar');
+test('P33 comparison - P26 navigation uses matching crisp skins and the player-facing brief is symmetric',async({page},info)=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/hangar.html?operator=p33');const hub=page.locator('#hangar');
  await expect(hub).toHaveAttribute('data-room','painted-p10');
  await expect(page.locator('.hangar-nav')).toHaveCSS('filter','none');
  const skins=await page.evaluate(async()=>{
@@ -290,10 +290,10 @@ test('P26 navigation uses matching crisp skins and the player-facing brief is sy
  }
 });
 
-test('P29 independent optical pose, fixed console and bounded bay observation',async({page},info)=>{
+test('P33 comparison - P29 independent optical pose, fixed console and bounded bay observation',async({page},info)=>{
  test.skip(info.project.name!=='mobile','touch only');
  await page.addInitScript(()=>{Object.defineProperty(DeviceOrientationEvent,'requestPermission',{configurable:true,value:async()=> 'granted'});});
- await page.goto('/hangar.html');const hub=page.locator('#hangar'),toggle=page.locator('#hub-tilt'),stage=page.locator('#hub-projection');
+ await page.goto('/hangar.html?operator=p33');const hub=page.locator('#hangar'),toggle=page.locator('#hub-tilt'),stage=page.locator('#hub-projection');
  await expect(hub).toHaveAttribute('data-ready','true');await expect(hub).toHaveAttribute('data-room','painted-p10');await expect(toggle).toBeVisible();
  const fixed=()=>hub.evaluate(e=>['#painted-room','#hub-glass','#hub-projector','#hub-projection','.hangar-foot','.hangar-info','.system'].map(s=>{const b=e.querySelector(s)!.getBoundingClientRect();return [b.x,b.y,b.width,b.height];}));
  const dynamic=()=>hub.evaluate(e=>['.hangar-nav','.operator','#hangar-plate','#hangar-scene','.frame-marker'].map(s=>{const c=getComputedStyle(e.querySelector(s)!);return [c.transform,c.translate];}));
@@ -346,7 +346,7 @@ test('B2 context action, draft confirmation, cancel and actual ordered sortie',a
  await page.setViewportSize({width:info.project.name==='mobile'?640:1280,height:info.project.name==='mobile'?390:720});
  await page.goto('/hangar.html');const hub=page.locator('#hangar'),entry=page.locator('#hub-deck-edit'),panel=page.locator('#hub-deck');await expect(hub).toHaveAttribute('data-ready','true');
  await expect(entry).toBeHidden();await page.locator('#training').click();await expect(entry).toBeHidden();await page.locator('#mission').click();await expect(entry).toBeVisible();
- const gap=await hub.evaluate(e=>{const a=e.querySelector('#hub-deck-edit')!.getBoundingClientRect(),b=e.querySelector('.hangar-foot')!.getBoundingClientRect(),n=e.querySelector('.hangar-nav')!.getBoundingClientRect();return {footer:b.top-a.bottom,nav:a.top-n.bottom};});expect(gap.footer).toBeGreaterThan(0);expect(gap.nav).toBeGreaterThanOrEqual(-2);
+ const gap=await hub.evaluate(e=>{const a=e.querySelector('#hub-deck-edit')!.getBoundingClientRect(),b=e.querySelector('.hangar-foot')!.getBoundingClientRect(),n=e.querySelector('.hangar-nav')!.getBoundingClientRect();return {footer:b.left-a.right,nav:a.top-n.bottom};});expect(gap.footer).toBeGreaterThan(0);expect(gap.nav).toBeGreaterThanOrEqual(-2);
  await expectBriefFits(page);await page.screenshot({path:'test-results/hub-b2-operation-'+info.project.name+'.png'});
  await entry.click();await expect(panel).toBeVisible();await expect(panel.locator('[data-slot]')).toHaveCount(5);await expect(panel.locator('[data-reserve]')).toHaveCount(3);
  await page.locator('#hub-deck-preset').click();await panel.locator('[data-choice="heavy"]').click();

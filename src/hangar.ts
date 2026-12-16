@@ -36,7 +36,10 @@ function layout(){const s=landscapeSurface(window.innerWidth,window.innerHeight,
 layout();
 const plate=scope.image($('hangar-plate') as HTMLImageElement);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const seated=route.searchParams.get('operator')==='c2'&&route.searchParams.get('room')!=='p9';
+// Standalone and mounted arrivals share a default, including returns from battle.
+const operator=route.searchParams.get('operator');
+const seated=route.searchParams.get('room')!=='p9'&&
+ (operator==='c2'||(operator===null&&!route.searchParams.has('bay')));
 const mr=seated&&route.searchParams.get('ui')!=='p313'&&!route.searchParams.has('bay');
 const mobileDock=mr&&touch;
 if(mr)app.dataset.ui='mr';

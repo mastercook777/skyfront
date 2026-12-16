@@ -1,8 +1,8 @@
 import {test,expect} from '@playwright/test';
 
-test('C2 uses one live cast and yields to both Hub terminals',async({page})=>{
+test('Default Hub uses one live C2 cast and yields to both Hub terminals',async({page})=>{
  test.slow(); // Four terminal transitions on software WebGL.
- await page.goto('/hangar.html?operator=c2');
+ await page.goto('/hangar.html');
  const root=page.locator('#hangar'),station=root.locator('.bridge-officer');
  await expect(root).toHaveAttribute('data-ready','true',{timeout:15000});
  await expect(root).toHaveAttribute('data-bay-detail','dock');
@@ -67,10 +67,10 @@ test('C2 uses one live cast and yields to both Hub terminals',async({page})=>{
  await expect(cast).toHaveCSS('scale','none');
  await expect(station.locator('.op-portrait')).toHaveCSS('transition-duration','0s');
 });
-test('Standard Hub keeps the comms window without fetching the swivel seat',async({page})=>{
+test('P33 comparison keeps the comms window without fetching the swivel seat',async({page})=>{
  const requests:string[]=[];
  page.on('request',req=>requests.push(req.url()));
- await page.goto('/hangar.html');
+ await page.goto('/hangar.html?operator=p33');
  await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true',{timeout:15000});
  await expect(page.locator('#hangar')).toHaveAttribute('data-bay-detail','standard');
  await expect(page.locator('#hangar')).toHaveAttribute('data-pitch','45');
@@ -142,7 +142,7 @@ test.describe('C2 touch input',()=>{
  test('preview while sliding, commit once on release and cancel outside',async({page,browserName,isMobile})=>{
   test.skip(browserName!=='chromium','Touch drag uses the Chrome DevTools protocol.');
   if(isMobile)await page.setViewportSize({width:390,height:844});
-  await page.goto('/hangar.html?operator=c2');
+  await page.goto('/hangar.html');
   const hub=page.locator('#hangar');
   await expect(hub).toHaveAttribute('data-ready','true',{timeout:20000});
   const client=await page.context().newCDPSession(page);

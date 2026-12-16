@@ -157,12 +157,14 @@ test('Title lock production layout and release label in logical landscape and ro
 test('N6 opening prewarms verified Hub art and next page reuses it',async({page})=>{
  test.setTimeout(90000);
  await page.goto('/sortie.html?mode=game&preview=title');
- await expect(page.locator('#stage')).toHaveAttribute('data-hub-prewarm','5/5',{timeout:55000});
+ await expect(page.locator('#stage')).toHaveAttribute('data-hub-prewarm','7/7',{timeout:55000});
  const keys=await page.evaluate(async()=> (await (await caches.open('skyfront-hub-art-v1')).keys()).map(r=>r.url));
- expect(keys.filter(k=>/\/((bridge-foreground-p10|service-bay-p5|projector-p19|operator)\.webp|operator-ink\.png)\?/.test(k))).toHaveLength(5);expect(keys.every(k=>/[?&]skyfront-sha256=[a-f0-9]{64}$/.test(k))).toBe(true);
+ expect(keys.filter(k=>/\/((bridge-foreground-p10|service-bay-p5|projector-p19|operator|seat-c2|operator-duty-c2)\.webp|operator-ink\.png)\?/.test(k))).toHaveLength(7);expect(keys.every(k=>/[?&]skyfront-sha256=[a-f0-9]{64}$/.test(k))).toBe(true);
  await page.route('**/hub/bridge-foreground-p10.webp',r=>r.abort());
  await page.route('**/hub/service-bay-p5.webp',r=>r.abort());
+ await page.route('**/hub/*-c2.webp',r=>r.abort());
  await page.goto('/hangar.html');
+ await expect(page.locator('.bridge-officer .duty-uniform')).toHaveAttribute('data-asset-source','warm-cache',{timeout:20000});
  await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true',{timeout:20000});
  await expect(page.locator('#painted-room')).toHaveAttribute('data-asset-source','warm-cache');
  await expect(page.locator('#hangar-plate')).toHaveAttribute('data-asset-source','warm-cache');

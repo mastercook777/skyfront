@@ -3,7 +3,7 @@ import type {SceneScope} from './scene-scope';
 import stationArt from './hangar-station.svg?raw';
 import './hangar-officer.css';
 
-// C2 review only. Reparent the existing mirrored cast including its still.
+// Reparent the existing mirrored cast including its still.
 // No duplicate renderer, second portrait download or independent clock.
 export async function installBridgeOfficer(root:HTMLElement,scope:SceneScope,portraitReady:Promise<void>){
  const seat=scope.image(new Image());
