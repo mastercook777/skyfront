@@ -3,6 +3,7 @@ import {bounded,decodeAssetImage,prewarmBattle} from './asset-network';
 import {revealScene,prefetchScene} from './scene-transit';
 import {installHubMusic} from './hub-music';
 import {bayCamera,buildBay,BAY_PITCH} from './hangar-stage';
+import {batchParkedRig,glassScissor,nextBayFrame} from './hangar-performance';
 import {dockKey} from './hangar-dock-key';
 import {createTransfer} from './hangar-transfer';
 import {antennaTips} from './hangar-lift';
@@ -123,10 +124,10 @@ async function build(){
  await bounded(art,12000).catch(()=>{app.dataset.artBudget='expired';});
  if(!scope.active)return;app.dataset.boot='renderer';
 
- const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});scope.own(()=>{renderer.dispose();renderer.forceContextLoss();});
+ const service=seated&&!route.searchParams.has('bay');
+ const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:service?'high-performance':'low-power'});scope.own(()=>{renderer.dispose();renderer.forceContextLoss();});
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
- const service=seated&&!route.searchParams.has('bay');
  const bay=buildBay(service);
  app.dataset.bayDetail='standard';
  bay.scene.updateMatrixWorld(true);
@@ -135,15 +136,38 @@ async function build(){
  if(transfer)scope.own(transfer.dispose);
  if(deck){scope.own(deck.dispose);app.dataset.bayDetail='dock';}
  app.dataset.vanguardModel=String(bay.mech.root.userData.vanguardModel);app.dataset.escortSerials=bay.escorts.map(o=>o.userData.escortSerial).join(',');displays.setModels(bay.mech.root);projection.setModels(displays.diagnosticModels);let camera=bayCamera(undefined,service),raf=0,last=0,nextFrame=0,elapsed=0,frame=0,active=true;
+ // Bake only after the diagnostic cameras have captured the original rig.
+ if(deck)for(const escort of bay.escorts)scope.own(batchParkedRig(escort).dispose);
+ const parked=deck?batchParkedRig(bay.mech.root):undefined;
+ if(parked)scope.own(parked.dispose);
+ // Queue material programs together. Poll only while mounted so leaving the
+ // Hub during a cold start never touches an already disposed WebGL context.
+ if(deck){
+  const gl=renderer.getContext(),parallel=gl.getExtension('KHR_parallel_shader_compile');
+  if(parallel){
+   const deadline=performance.now()+3500;
+   renderer.compile(bay.scene,camera);
+   const pending=renderer.info.programs?.slice()??[];
+   while(pending.length&&performance.now()<deadline&&!gl.isContextLost()){
+    if(gl.getProgramParameter(pending[pending.length-1].program,parallel.COMPLETION_STATUS_KHR))pending.pop();
+    else await new Promise<void>(resolve=>scope.later(resolve,16));
+    if(!scope.active)return;
+   }
+  }
+ }
  let tickLift=()=>{};
  const samplePoint=new T.Vector3(),chestPoint=new T.Vector3(),otherTip=new T.Vector3();
  app.dataset.pitch=String(service?dryDock.pitch:BAY_PITCH);
  function draw(){drawInterface(elapsed);if(app.dataset.glass!=='dark')renderer.render(bay.scene,camera);app.dataset.frameCount=String(++frame);}
  scope.onSnapshot(()=>{if(active&&!document.hidden)draw();});
- function resize(){const s=layout();refreshFrames();if(s.width<1||s.height<1)return;camera=bayCamera(s.width/s.height,service,transfer?.pose);
+ function resize(){const s=layout();refreshFrames();if(s.width<1||s.height<1)return;bayCamera(s.width/s.height,service,transfer?.pose,camera);
   placeMarker();
   const fullHD=service&&!touch;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25,(fullHD?1920:1440)/s.width,(fullHD?1080:810)/s.height));renderer.setSize(s.width,s.height);
+  if(deck&&app.dataset.room==='painted-p10'){
+   const clip=glassScissor(s.width,s.height);
+   renderer.setScissor(clip.x,clip.y,clip.width,clip.height);renderer.setScissorTest(true);
+  }
   if(active&&!document.hidden){drawOptics(performance.now());draw();}}
  function placeMarker(){
   const alternate=deck?.lift.frame==='bastion'?deck.lift.bastion:undefined;
@@ -197,7 +221,8 @@ async function build(){
    if(carriage.active){
     carriage.update(lift.frame,elapsed,reduce.matches);
     app.dataset.lift=carriage.active?'transfer':carriage.flight?'flight':'ready';
-    camera=bayCamera(camera.aspect,true,carriage.pose);
+    parked?.enable(carriage.pose.deploy===0);
+    bayCamera(camera.aspect,true,carriage.pose,camera);
     if(!carriage.active){refreshDock();placeMarker();}
     return;
    }
@@ -233,8 +258,16 @@ async function build(){
  function loop(now:number){raf=0;if(!active||document.hidden)return;
   if(reduce.matches){drawOptics(now);drawInterface(0);return;}
   drawOptics(now);
-  const interval=1000/(touch?24:30);
-  if(!nextFrame||now>=nextFrame-1){elapsed+=last?Math.min(.16,(now-last)/1000):0;last=now;nextFrame=nextFrame?Math.max(nextFrame+interval,now+1):now+interval;const pose=bay.update(elapsed);tickLift();if(frame%5===0){app.dataset.crewPose=pose;app.dataset.crewDuty=bay.scene.userData.crewDuty;}draw();}
+  // Pointer capabilities should not slow down the dock on touch-capable PCs.
+  const hz=deck&&app.dataset.glass!=='dark'?60:(touch?24:30);
+  if(!nextFrame||now>=nextFrame-1){
+   elapsed+=last?Math.min(.16,(now-last)/1000):0;last=now;
+   nextFrame=nextBayFrame(now,nextFrame,hz);
+   const report=frame%(hz===60?10:5)===0;
+   const pose=bay.update(elapsed,report);tickLift();
+   if(report){app.dataset.crewPose=pose;app.dataset.crewDuty=bay.scene.userData.crewDuty;}
+   draw();
+  }
   raf=scope.frame(loop);}
  function start(){if(active&&!document.hidden&&!reduce.matches&&!raf)raf=scope.frame(loop);}
  app.dataset.crewPose=bay.update(0);resize();app.dataset.ready='true';app.dataset.boot='ready';status.hidden=true;syncOpticalID();revealScene();

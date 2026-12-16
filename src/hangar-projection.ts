@@ -289,7 +289,7 @@ class Relief{
 export class HubProjection{
  private readonly c:CanvasRenderingContext2D;private readonly art:Relief;
  private mode:HubMode='hangar';private from:ProjectionMix=targetMix('hangar');private since=0;
- private lastTick=-Infinity;private lastMix='';private tilt=NEUTRAL_TILT;private drawnTilt=NEUTRAL_TILT;
+ private clear=false;private lastTick=-Infinity;private lastMix='';private tilt=NEUTRAL_TILT;private drawnTilt=NEUTRAL_TILT;
  setTilt(x:number,y:number){this.tilt=opticalTilt(x,y);}private models:HubTurntables|null=null;
  constructor(private canvas:HTMLCanvasElement,private shade:HTMLElement,private root:HTMLElement,scope?:SceneScope){
   canvas.width=1254;canvas.height=706;this.c=canvas.getContext('2d')!;this.art=new Relief(this.c);
@@ -326,7 +326,14 @@ export class HubProjection{
  get drill(){return this.canvas.dataset.drill??'none';}
  sample(now:number,reduced:boolean){return blendProjection(this.from,this.mode,now-this.since,reduced);}
  draw(now:number,reduced:boolean){
+  // With the projector fully retracted the glass stays clear. Avoid setting
+  // inherited CSS variables on the entire bridge on every display tick.
+  if(this.mode==='hangar'&&this.lastMix==='0.000,0.000'&&this.clear&&now-this.since>=640){
+   this.drawnTilt=reduced?NEUTRAL_TILT:this.tilt;
+   return;
+  }
   const m=this.sample(now,reduced),c=this.c,t=reduced?2.8:Math.max(0,(now-this.since)/1000);
+  this.clear=m.glass===0;
   const glass=glassAppearance(m.glass);
   this.shade.style.opacity=String(glass.shade);
   this.root.style.setProperty('--glass-reflection-opacity',String(glass.reflection));

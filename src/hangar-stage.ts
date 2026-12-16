@@ -9,13 +9,13 @@ export const PLATE_ASPECT=1672/941;
 export const BAY_PITCH=45;
 const REF_FOV=35,AZIMUTH=-32*Math.PI/180,RANGE=21.2;
 const ANCHOR_X=.426,ANCHOR_Y=.473;
-export function bayCamera(aspect=PLATE_ASPECT,service=false,travel={slide:0,deploy:0,z:0}){
+export function bayCamera(aspect=PLATE_ASPECT,service=false,travel={slide:0,deploy:0,z:0},camera=new T.PerspectiveCamera(REF_FOV,aspect,.1,100)){
  const {slide,deploy,z}=travel;
  const angle=service?(-16-15*slide)*Math.PI/180:AZIMUTH;
  const range=service?24.45+.8*slide:RANGE;
  const pitch=service?dryDock.pitch+10*slide:BAY_PITCH;
  const targetY=2.65+.38*slide-1.52*deploy;
- const camera=new T.PerspectiveCamera(REF_FOV,aspect,.1,100);
+ camera.aspect=aspect;
  camera.position.set(Math.sin(angle)*range,targetY+Math.tan(pitch*Math.PI/180)*range,z+Math.cos(angle)*range);
  camera.lookAt(0,targetY,z);
  // Cover-crop is equivalent to scaling the reference projection by max(width ratio,height ratio).
@@ -172,7 +172,7 @@ export function buildBay(service=false){
  // A service shuttle reverses along its lane instead of rotating 180 degrees at a stop.
  cart.root.rotation.y=trolleyYaw(cartRoute.b.x-cartRoute.a.x,cartRoute.b.z-cartRoute.a.z);
  let previousTime=-1;
- function update(time:number){
+ function update(time:number,report=true){
   const dt=previousTime<0||time<previousTime?0:Math.min(.2,time-previousTime);previousTime=time;
   const cartSample=sample(cartRoute,time);
   cart.root.position.lerpVectors(cartSample.a,cartSample.b,cartSample.progress);
@@ -201,6 +201,7 @@ export function buildBay(service=false){
   }
   scene.userData.crewDuty=duty;
   const beaconOn=time%1.4<.4;cart.beaconMat.color.setHex(beaconOn?0xffdf91:0xa46b29);cart.beaconLight.intensity=beaconOn?1.1:.12;
+  if(!report)return '';
   return staff.map(s=>s.model.root.position.x.toFixed(3)+','+s.model.root.position.z.toFixed(3)).join(';');
  }
  update(0);return {scene,mech,escorts,update,conversion};

@@ -1,3 +1,6 @@
+## v0.5.311 — Smoother C2 hangar
+- Target 60 fps in the visible 3D dock. Batch parked geometry and clip behind the painted bridge while preserving lighting, resolution and animated transformations.
+
 ## v0.5.310 — C2 hangar lighting and equipment
 - Add local armour reflections, brushed deck lighting, reinforced gantries and stair landings. Park aviation service equipment beyond the flight envelope. Separate the form and preview keys with destination icons.
 
