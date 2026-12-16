@@ -89,7 +89,7 @@ scope.events(document).addEventListener('visibilitychange',()=>hubPad.reset());
 function hubPadFrame(){
  const p=hubPad.read(connectedPad(),!document.hidden&&hubPadFocused);
  if(!p.connected){delete app.dataset.gamepad;padClearSelection(app);}
- if(p.active){app.dataset.gamepad='true';const k=padKeys;
+ if(p.active&&!app.dataset.departure){app.dataset.gamepad='true';const k=padKeys;
   const shown=(id:string)=>{const node=app.querySelector<HTMLElement>('#'+id);return node&&!node.hidden?node:null;};
   const target=shown('hub-deck-choices')??shown('hub-deck')??shown('hub-course')??app;
   hubPadHelp.querySelector<HTMLElement>('.pad-help-item:last-child')!.style.display=target===app?'none':'';
@@ -184,6 +184,7 @@ async function build(){
    }
   }
  }
+ let departure:ReturnType<typeof import("./hangar-departure").installDeparture>|undefined;
  let tickLift=()=>{};
  const samplePoint=new T.Vector3(),chestPoint=new T.Vector3(),otherTip=new T.Vector3();
  app.dataset.pitch=String(service?dryDock.pitch:BAY_PITCH);
@@ -192,6 +193,7 @@ async function build(){
   renderer.render(bay.scene,camera);
  }
  function draw(force=true){
+  if(departure?.active)return;
   drawInterface(elapsed);
   if(app.dataset.glass!=='dark')renderBay(force);
   app.dataset.frameCount=String(++frame);
@@ -205,7 +207,7 @@ async function build(){
    const clip=glassScissor(s.width,s.height);
    renderer.setScissor(clip.x,clip.y,clip.width,clip.height);renderer.setScissorTest(true);
   }
-  if(active&&!document.hidden){drawOptics(performance.now());draw();}}
+  if(departure?.active)departure.redraw();else if(active&&!document.hidden){drawOptics(performance.now());draw();}}
  function placeMarker(){
   const alternate=deck?.lift.frame==='bastion'?deck.lift.bastion:undefined;
   const head=alternate?.getObjectByName('head')??bay.mech.head;
@@ -318,7 +320,13 @@ async function build(){
    draw(false);
   }
   raf=scope.frame(loop);}
- function start(){if(active&&!document.hidden&&!reduce.matches&&!raf)raf=scope.frame(loop);}
+ function start(){if(!departure?.active&&active&&!document.hidden&&!reduce.matches&&!raf)raf=scope.frame(loop);}
+ if(mr&&deck&&transfer&&parked&&route.searchParams.get('departure')==='1'){
+  const {installDeparture}=await import('./hangar-departure');
+  if(!scope.active)return;
+  departure=installDeparture({scope,app,renderer,bay,camera,lift:deck.lift,transfer,parked,busy:()=>loading,pause,
+   resume(){resize();start();},interfaceAt(t){drawOptics(performance.now());drawInterface(elapsed+t);}});
+ }
  app.dataset.crewPose=bay.update(0);resize();app.dataset.ready='true';app.dataset.boot='ready';status.hidden=true;syncOpticalID();revealScene();
  scope.later(()=>{prefetchScene('./game.html');void prewarmBattle((done,total)=>{if(scope.active)app.dataset.battlePrewarm=done+'/'+total;});},350);
  scope.events(window).addEventListener('resize',resize);scope.events(window).addEventListener('pagehide',pause);scope.events(window).addEventListener('pageshow',()=>{resize();start();});

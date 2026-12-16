@@ -1,5 +1,11 @@
 # Carrier Command Hub
 
+## C2 departure shot · 0.5.326 · 2026-12-16
+
+Use [the opt-in Hangar](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=326). SORTIE in Hangar or Operation enters a local review loop. Simulator keeps its training route. Tap to pause, scrub, play or replay. HUB or Escape restores the dock, including the initial form. No automatic battle handoff.
+
+The camera starts with bayCamera's asymmetric projection on the existing WebGL surface. The sill clears as the lens centres. The sled rolls onto a separate rising deck, then the rail shot hands off to a rear chase and daylight bank. MECH takes 11.67 s. FIGHTER starts on the apron and skips conversion (9.27 s). The dock selection is a visual preview only. Normal deployment still uses Vanguard. Shared BS05 and P02 R7 radio assets play over the scene. No new face, voice or battle bindings. Check the window handoff, low angle, lock timing and exit on a phone before deciding on character close-ups.
+
 The producer approved promotion of v0.5.320 on 2026-12-16. From v0.5.321 the title, direct Hub and mission returns share the C2 default. The original P33 baseline (v0.5.143, implementation b083359) remains available at /hangar.html?operator=p33.
 
 v0.5.302 updates the parked VF-01 and its diagnostic mesh to the production R4.3 body. Project the actual R4.3 antenna tips for Optical ID. Preserve the two R7 escorts, bay registration, framing and crew.

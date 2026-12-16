@@ -1,3 +1,6 @@
+## v0.5.326 — C2 departure camera study
+- Add an opt-in Hangar SORTIE rehearsal with a continuous observation-deck move, lift, conversion and rail launch. Include touch replay, timeline seeking and the published P02 clearance and response. Keep normal battle entry intact.
+
 ## v0.5.325 — Bastion gun ram motion V2
 - Re-author the bash with a crouched asymmetric wind-up, right-foot plant at impact, weight transfer, torso-driven ram, overshoot and controlled recovery. Maintain the shared combat hit clock, both grips and gait support. Add loop, scrub and slow review in the existing Bastion Lab. No combat balance or AI changes.
 

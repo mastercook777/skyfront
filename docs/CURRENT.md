@@ -1,6 +1,10 @@
-# Current handoff — v0.5.325
+# Current handoff — v0.5.326
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## C2 departure study · v0.5.326
+
+[Mobile review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=326) · Tap SORTIE from Hangar or Operation. Tap the picture to pause, scrub or replay. HUB restores the starting form. This isolated shot follows the current dock through the glass, raises the carriage, converts only from MECH and follows the launch to open sky. P02 radio voices are off screen. Character inserts and the battle handoff remain open for direction review. Ordinary Hub, Simulator and live C08 bindings are unchanged.
 
 ## Bastion melee animation V2 · v0.5.325
 

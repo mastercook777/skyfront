@@ -1,0 +1,28 @@
+#hangar[data-departure] > :is(.hangar-head,.hangar-nav,.mr-strip,.frame-marker,.pad-help,.operator){
+ opacity:var(--dep-ui)!important;pointer-events:none!important;transition:none!important
+}
+#hangar[data-departure] .bridge-officer{translate:var(--dep-seat) 0;transition:none}
+#hangar[data-departure] .window-structure{
+ transform-origin:49% 43%;scale:var(--dep-zoom);opacity:var(--dep-room)!important
+}
+#hangar[data-departure] :is(.hangar-grade,#hangar-plate){opacity:var(--dep-room)!important}
+#hangar[data-departure] #hangar-scene{
+ transform:translate(var(--dep-x),var(--dep-y))!important;transition:none!important;opacity:1!important
+}
+#hangar .departure-reel{
+ position:absolute;inset:0;z-index:32;touch-action:none;
+ background:linear-gradient(110deg,rgba(255,49,12,var(--dep-red)),transparent 38%,transparent 66%,rgba(248,32,8,var(--dep-red))),
+ radial-gradient(ellipse at center,transparent 54%,rgba(3,10,25,.36));
+}
+.departure-reel::after{content:'';position:absolute;inset:0;background:#eefaff;opacity:var(--dep-flash);pointer-events:none}
+#hangar .departure-reel[hidden],#hangar .departure-reel [hidden]{display:none!important}
+.departure-reel button{
+ position:relative;z-index:1;border:1px solid #93c3dc8a;background:#0b1c30c7;color:#e6faff;
+ font:italic 800 clamp(11px,2.6cqh,18px) system-ui;letter-spacing:.07em;padding:1.6cqh 3cqh;cursor:pointer
+}
+.departure-reel .dep-back{position:absolute;right:3cqh;top:3cqh;opacity:.73}
+.departure-reel .dep-controls{position:absolute;display:flex;align-items:center;gap:3cqh;bottom:5%;left:10%;width:80%;z-index:1;background:#0c1e30db;padding:1.5cqh}
+.dep-controls input{flex:1;min-width:0;accent-color:#ffb443}
+#hangar[data-departure][data-view=operation] :is(#hub-window-tint,#hub-projection){
+ opacity:var(--dep-glass)!important
+}

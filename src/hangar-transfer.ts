@@ -34,29 +34,31 @@ export function createTransfer(v:ReturnType<typeof dockVanguard>,liftBed:{sled:T
  const base=v.mech.root.position.y;
  let start:number|null=null,flight=false;
  let current=conversionPose(0);
- const pose=(frame:DockFrame,t:number)=>{
+ const pose=(frame:DockFrame,t:number,height=0,distance=0)=>{
   current=conversionPose(t);
   const {z,deploy,lift}=current;
-  sled.position.set(0,pocket.stroke*lift,z);
-  follower.position.y=sled.position.y-pocket.stroke;
+  sled.position.set(0,pocket.stroke*lift+height,z);
+  follower.position.y=pocket.stroke*(lift-1);
   if(contact)contact.material.opacity=1-T.MathUtils.smoothstep(deploy,0,.24);
   cradle.update(frame,deploy);
   const clearance=.52*Math.sin(deploy*Math.PI)**2;
   const y=sled.position.y+clearance;
   if(frame==='vanguard'){
    v.mech.root.position.set(0,base+y,z);
-   v.plane.position.set(0,1.45+clearance,z);v.plane.rotation.y=.05;
+   v.plane.position.set(0,1.45+height+clearance,z+distance);v.plane.rotation.y=.05;
    v.pose(1-deploy);
   }else if(b){
-   b.root.position.set(0,.015+y-1.84*deploy**3,z);
+   b.root.position.set(0,.015+y-1.84*deploy**3,z+distance);
    b.update(1-deploy);
    for(const plume of b.plumes)plume.visible=false;
   }
+  return frame==='vanguard'?{root:v.plane,plumes:(v.plane.userData.flightRig as FlightRig).plumes}:b;
  };
  return {
   get pose(){return current;},
   get active(){return start!==null;},
   get flight(){return flight;},
+  sample:pose,
   register(rig:ReturnType<typeof createBastion>){b=rig;},
   begin(time:number){if(start===null)start=time;},
   update(frame:DockFrame,time:number,immediate:boolean){
