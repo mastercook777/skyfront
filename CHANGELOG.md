@@ -1,3 +1,7 @@
+## v0.5.296 — Balance Lab V1
+- Add isolated workspace benchmark for stationary hero duels and passive army targets, existing builds, 60Hz HP traces, presets, all eight unit baselines and JSON results. Use actual combat and missile impacts; no live tuning changes.
+- Baseline 10m: BASTION normal wins with 10 HP at 2.08s. One Full Salvo clears six full-health ordinary tanks in its equal-radius fan. Review hero TTK and area scaling before frame-specific upgrades.
+
 ## v0.5.295 — OP V2 U4.1
 - [Watch the visor close-up](https://mastercook777.github.io/skyfront/op-v2u.html?cue=salvo&rev=295) or [compare U4](https://mastercook777.github.io/skyfront/op-v2u.html?cut=u4&cue=salvo&rev=295). The pilot glances across the visor as four brighter reflections turn from diamonds into squares.
 

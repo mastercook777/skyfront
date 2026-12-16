@@ -1,6 +1,10 @@
-# Current handoff — v0.5.295
+# Current handoff — v0.5.296
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Combat balance · benchmark V1
+
+Producer approves a dedicated [Balance Lab](https://mastercook777.github.io/skyfront/balance.html) before frame-specific upgrades. Fixed-step stationary hero duels and passive single/group army targets use actual Combat, hero upgrades and missile impacts; preset, build, distance, HP trace, target HP, baseline matrix and JSON export. Baseline 10m: BASTION normal wins at 2.08s with 10 HP; one cast leaves a stationary 100-HP rival at 35.36 HP. A full salvo kills six 100-HP tanks at equal 10m within the sector; six heavy tanks retain 410.4/1020 HP. Focused tests and isolated build passed; full release/physical review pending. No production balance changes; next review hero-to-hero TTK and Full Salvo area scaling, then frame-specific builds.
 
 ## VF-01 R4.3 · driving review
 
