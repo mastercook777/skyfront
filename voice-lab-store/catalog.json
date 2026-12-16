@@ -2348,6 +2348,756 @@
         "p02-r4/review.json": "24a38ee8b3f0931581ea92ae1ae85bb10ff1650aaccb1e67d241a6bfd052326e"
       },
       "publishedAt": "2026-12-16T09:28:23.542515+00:00"
+    },
+    {
+      "version": {
+        "id": "P02-R5",
+        "label": "Rose · 胜利复试与全套通讯",
+        "run": 49765900286,
+        "report": "p02-r5/report.json",
+        "review": "p02-r5/review.json",
+        "items": [
+          {
+            "id": "op.victory.r5a",
+            "runtimeId": "op.victory",
+            "role": "operator",
+            "voice": "A",
+            "voiceLabel": "A · 默契",
+            "scene": "victory",
+            "sceneLabel": "胜利",
+            "style": "默契",
+            "identity": "03 speaker embedding only",
+            "direction": "Rhythm reference: op.launch.c2",
+            "text": "Mission complete. We did it!",
+            "synthesisText": "Mission complete. We did it.",
+            "seconds": 1.739,
+            "files": {
+              "clean": "p02-r5/op.victory.r5a-clean.mp3",
+              "radio": "p02-r5/op.victory.r5a-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 1.8,
+              "radio": 1.8
+            },
+            "maxSeconds": 3,
+            "runtimeLimit": 3,
+            "fitsRuntime": true,
+            "source_revision": "p02-r5",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "guide": "op.launch",
+            "guide_seed": null,
+            "seed": 26127100,
+            "wav_sha256": "e00f910edeb2fee66dfeb2a95957b6a91d51b3db4b99b09545ea795040a9ac2c",
+            "speaker_similarity": 0.9812,
+            "pitch_median_hz": 271.1,
+            "trials": [
+              {
+                "seed": 26127100,
+                "seconds": 1.739,
+                "pitch": 271.1,
+                "similarity": 0.9812
+              }
+            ],
+            "wall": 12.05
+          },
+          {
+            "id": "op.victory.r5b",
+            "runtimeId": "op.victory",
+            "role": "operator",
+            "voice": "B",
+            "voiceLabel": "B · 释然",
+            "scene": "victory",
+            "sceneLabel": "胜利",
+            "style": "释然",
+            "identity": "03 speaker embedding only",
+            "direction": "You have just seen the last teammate get home. Breathe out, speak softly but clearly in your ordinary register, then a quiet smile. Let both phrases settle gently.",
+            "text": "Mission complete. We did it!",
+            "synthesisText": "Mission complete... We did it.",
+            "seconds": 1.683,
+            "files": {
+              "clean": "p02-r5/op.victory.r5b-clean.mp3",
+              "radio": "p02-r5/op.victory.r5b-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 1.752,
+              "radio": 1.752
+            },
+            "maxSeconds": 3,
+            "runtimeLimit": 3,
+            "fitsRuntime": true,
+            "source_revision": "p02-r5",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "guide": "relief",
+            "guide_seed": 26126121,
+            "seed": 26127110,
+            "wav_sha256": "ff973b35452209b2b297e06e797bba19e9e75d406327f94649c8109661f2d79e",
+            "speaker_similarity": 0.9803,
+            "pitch_median_hz": 278.4,
+            "trials": [
+              {
+                "seed": 26127110,
+                "seconds": 1.683,
+                "pitch": 278.4,
+                "similarity": 0.9803
+              }
+            ],
+            "wall": 15.25
+          },
+          {
+            "id": "op.victory.r5c",
+            "runtimeId": "op.victory",
+            "role": "operator",
+            "voice": "C",
+            "voiceLabel": "C · 喜悦",
+            "scene": "victory",
+            "sceneLabel": "胜利",
+            "style": "喜悦",
+            "identity": "03 speaker embedding only",
+            "direction": "Share a moment of happy surprise with someone close to you. Speak the first phrase with certainty and the second with a warm, audible grin. Keep a natural speaking pitch, no cheering.",
+            "text": "Mission complete. We did it!",
+            "synthesisText": "Mission complete. We did it!",
+            "seconds": 2.428,
+            "files": {
+              "clean": "p02-r5/op.victory.r5c-clean.mp3",
+              "radio": "p02-r5/op.victory.r5c-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 2.496,
+              "radio": 2.496
+            },
+            "maxSeconds": 3,
+            "runtimeLimit": 3,
+            "fitsRuntime": true,
+            "source_revision": "p02-r5",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "guide": "joy",
+            "guide_seed": 26126122,
+            "seed": 26127120,
+            "wav_sha256": "df404278f967147edf5ab87efb06a71b6307befd029170eca0d131f99221b95d",
+            "speaker_similarity": 0.9831,
+            "pitch_median_hz": 275.8,
+            "trials": [
+              {
+                "seed": 26127120,
+                "seconds": 2.428,
+                "pitch": 275.8,
+                "similarity": 0.9831
+              }
+            ],
+            "wall": 17.01
+          },
+          {
+            "id": "op.draw.r5d",
+            "runtimeId": "op.draw",
+            "role": "operator",
+            "voice": "D",
+            "voiceLabel": "D · 收队",
+            "scene": "draw",
+            "sceneLabel": "平局",
+            "style": "收队",
+            "identity": "03 speaker embedding only",
+            "direction": "The clock expires. Calm, a touch rueful, then a practical direction to your team. Natural, short and personal.",
+            "text": "Time's up. Return to base.",
+            "synthesisText": "Time's up. Return to base.",
+            "seconds": 1.831,
+            "files": {
+              "clean": "p02-r5/op.draw.r5d-clean.mp3",
+              "radio": "p02-r5/op.draw.r5d-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 1.896,
+              "radio": 1.896
+            },
+            "maxSeconds": 2.5,
+            "runtimeLimit": 2.5,
+            "fitsRuntime": true,
+            "source_revision": "p02-r5",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "guide": "return",
+            "guide_seed": 26126123,
+            "seed": 26127130,
+            "wav_sha256": "18b7ceedac47c86278de1d179aed91efa386f78dbc9d4f599e9dd47386988d3b",
+            "speaker_similarity": 0.9779,
+            "pitch_median_hz": 273.0,
+            "trials": [
+              {
+                "seed": 26127130,
+                "seconds": 1.831,
+                "pitch": 273.0,
+                "similarity": 0.9779
+              }
+            ],
+            "wall": 13.06
+          },
+          {
+            "id": "op.capture.original.r5e",
+            "runtimeId": "op.capture.original",
+            "role": "operator",
+            "voice": "E",
+            "voiceLabel": "E · 简短确认",
+            "scene": "capture",
+            "sceneLabel": "占领据点",
+            "style": "简短确认",
+            "identity": "03 speaker embedding only",
+            "direction": "Rhythm reference: op.arrival.c2",
+            "text": "Outpost secured.",
+            "synthesisText": "Outpost secured.",
+            "seconds": 1.162,
+            "files": {
+              "clean": "p02-r5/op.capture.original.r5e-clean.mp3",
+              "radio": "p02-r5/op.capture.original.r5e-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 1.224,
+              "radio": 1.224
+            },
+            "maxSeconds": 1.5,
+            "runtimeLimit": 1.5,
+            "fitsRuntime": true,
+            "source_revision": "p02-r5",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "guide": "op.arrival",
+            "guide_seed": null,
+            "seed": 26127140,
+            "wav_sha256": "e062801fd4f8929c9f51e11663a6c36fd8a88572656757b78ac6210c3d65c02c",
+            "speaker_similarity": 0.9793,
+            "pitch_median_hz": 278.0,
+            "trials": [
+              {
+                "seed": 26127140,
+                "seconds": 1.162,
+                "pitch": 278.0,
+                "similarity": 0.9793
+              }
+            ],
+            "wall": 11.48
+          },
+          {
+            "id": "op.capture.alt.r5f",
+            "runtimeId": "op.capture.alt",
+            "role": "operator",
+            "voice": "F",
+            "voiceLabel": "F · 得手",
+            "scene": "capture",
+            "sceneLabel": "占领据点",
+            "style": "得手",
+            "identity": "03 speaker embedding only",
+            "direction": "A pleased, quick update to the team. Small smile, fresh energy, no big celebration.",
+            "text": "We've taken the outpost!",
+            "synthesisText": "We've taken the outpost!",
+            "seconds": 1.316,
+            "files": {
+              "clean": "p02-r5/op.capture.alt.r5f-clean.mp3",
+              "radio": "p02-r5/op.capture.alt.r5f-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 1.368,
+              "radio": 1.368
+            },
+            "maxSeconds": 2.0,
+            "runtimeLimit": 2.0,
+            "fitsRuntime": true,
+            "source_revision": "p02-r5",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "guide": "gain",
+            "guide_seed": 26126124,
+            "seed": 26127150,
+            "wav_sha256": "4fc8ce2c625c3eeb931cbc6537fbb4ded3631f89d5f86a8750b3f8510f74e23a",
+            "speaker_similarity": 0.9791,
+            "pitch_median_hz": 395.7,
+            "trials": [
+              {
+                "seed": 26127150,
+                "seconds": 1.316,
+                "pitch": 395.7,
+                "similarity": 0.9791
+              }
+            ],
+            "wall": 10.71
+          },
+          {
+            "id": "op.post.lost.original.r5g",
+            "runtimeId": "op.post.lost.original",
+            "role": "operator",
+            "voice": "G",
+            "voiceLabel": "G · 遗憾",
+            "scene": "post-lost",
+            "sceneLabel": "丢失据点",
+            "style": "遗憾",
+            "identity": "03 speaker embedding only",
+            "direction": "Rhythm reference: op.defeat.d3",
+            "text": "We've lost an outpost.",
+            "synthesisText": "We've lost an outpost.",
+            "seconds": 1.2,
+            "files": {
+              "clean": "p02-r5/op.post.lost.original.r5g-clean.mp3",
+              "radio": "p02-r5/op.post.lost.original.r5g-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 1.248,
+              "radio": 1.248
+            },
+            "maxSeconds": 2,
+            "runtimeLimit": 2,
+            "fitsRuntime": true,
+            "source_revision": "p02-r5",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "guide": "op.defeat",
+            "guide_seed": null,
+            "seed": 26127160,
+            "wav_sha256": "c67a35488d5d17b95085dba73bd29fb35203ec2ab9d30a979241c10710c6af76",
+            "speaker_similarity": 0.9766,
+            "pitch_median_hz": 303.2,
+            "trials": [
+              {
+                "seed": 26127160,
+                "seconds": 1.2,
+                "pitch": 303.2,
+                "similarity": 0.9766
+              }
+            ],
+            "wall": 8.35
+          },
+          {
+            "id": "op.post.lost.alt.r5h",
+            "runtimeId": "op.post.lost.alt",
+            "role": "operator",
+            "voice": "H",
+            "voiceLabel": "H · 局势变化",
+            "scene": "post-lost",
+            "sceneLabel": "丢失据点",
+            "style": "局势变化",
+            "identity": "03 speaker embedding only",
+            "direction": "A sudden but manageable threat. Firm quick report with a clipped downward finish. Clear stressed key word and a strong pulse of concern.",
+            "text": "The enemy has taken our outpost!",
+            "synthesisText": "The enemy has taken our outpost!",
+            "seconds": 1.914,
+            "files": {
+              "clean": "p02-r5/op.post.lost.alt.r5h-clean.mp3",
+              "radio": "p02-r5/op.post.lost.alt.r5h-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 1.968,
+              "radio": 1.968
+            },
+            "maxSeconds": 2.9,
+            "runtimeLimit": 2.9,
+            "fitsRuntime": true,
+            "source_revision": "p02-r5",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "guide": "breach",
+            "guide_seed": 26126125,
+            "seed": 26127170,
+            "wav_sha256": "a08dc80ac38eab1ac373aa5beb1e0ee92ab67fa13843aec28a16f1e8bdaf5abe",
+            "speaker_similarity": 0.9816,
+            "pitch_median_hz": 280.8,
+            "trials": [
+              {
+                "seed": 26127170,
+                "seconds": 1.914,
+                "pitch": 280.8,
+                "similarity": 0.9816
+              }
+            ],
+            "wall": 13.24
+          },
+          {
+            "id": "op.hq.attack.original.r5i",
+            "runtimeId": "op.hq.attack.original",
+            "role": "operator",
+            "voice": "I",
+            "voiceLabel": "I · 第一声警报",
+            "scene": "hq-attack",
+            "sceneLabel": "HQ受袭",
+            "style": "第一声警报",
+            "identity": "03 speaker embedding only",
+            "direction": "A sudden but manageable threat. Firm quick report with a clipped downward finish. Clear stressed key word and a strong pulse of concern.",
+            "text": "Our HQ is under attack.",
+            "synthesisText": "Our HQ is under attack.",
+            "seconds": 1.803,
+            "files": {
+              "clean": "p02-r5/op.hq.attack.original.r5i-clean.mp3",
+              "radio": "p02-r5/op.hq.attack.original.r5i-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 1.872,
+              "radio": 1.872
+            },
+            "maxSeconds": 2.8,
+            "runtimeLimit": 2.8,
+            "fitsRuntime": true,
+            "source_revision": "p02-r5",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "guide": "breach",
+            "guide_seed": 26126125,
+            "seed": 26127180,
+            "wav_sha256": "3f619255d8e5585cf46ccc22c1dd5f642f6c4cd5c2d8646d1475e8d90aa8e33f",
+            "speaker_similarity": 0.9821,
+            "pitch_median_hz": 296.4,
+            "trials": [
+              {
+                "seed": 26127180,
+                "seconds": 1.803,
+                "pitch": 296.4,
+                "similarity": 0.9821
+              }
+            ],
+            "wall": 12.21
+          },
+          {
+            "id": "op.hq.attack.alt.r5j",
+            "runtimeId": "op.hq.attack.alt",
+            "role": "operator",
+            "voice": "J",
+            "voiceLabel": "J · 持续受袭",
+            "scene": "hq-attack",
+            "sceneLabel": "HQ受袭",
+            "style": "持续受袭",
+            "identity": "03 speaker embedding only",
+            "direction": "Rhythm reference: op.arrival.c2",
+            "text": "Enemy forces are hitting our HQ!",
+            "synthesisText": "Enemy forces are hitting our HQ!",
+            "seconds": 1.926,
+            "files": {
+              "clean": "p02-r5/op.hq.attack.alt.r5j-clean.mp3",
+              "radio": "p02-r5/op.hq.attack.alt.r5j-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 1.992,
+              "radio": 1.992
+            },
+            "maxSeconds": 2.8,
+            "runtimeLimit": 2.8,
+            "fitsRuntime": true,
+            "source_revision": "p02-r5",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "guide": "op.arrival",
+            "guide_seed": null,
+            "seed": 26127190,
+            "wav_sha256": "6bfa4a823eb4f70cdd6459886f15e7aeb9a8d9cb843db5fa3b261f31a09347e4",
+            "speaker_similarity": 0.9776,
+            "pitch_median_hz": 294.5,
+            "trials": [
+              {
+                "seed": 26127190,
+                "seconds": 1.926,
+                "pitch": 294.5,
+                "similarity": 0.9776
+              }
+            ],
+            "wall": 14.05
+          },
+          {
+            "id": "op.hq.critical.alt.r5k",
+            "runtimeId": "op.hq.critical.alt",
+            "role": "operator",
+            "voice": "K",
+            "voiceLabel": "K · 防线告急",
+            "scene": "hq-critical",
+            "sceneLabel": "HQ告急",
+            "style": "防线告急",
+            "identity": "03 speaker embedding only",
+            "direction": "The last defense is giving way. Breath tight with real urgency. Project and accelerate, but keep the words clear.",
+            "text": "Our HQ won't hold much longer!",
+            "synthesisText": "Our HQ won't hold much longer!",
+            "seconds": 2.025,
+            "files": {
+              "clean": "p02-r5/op.hq.critical.alt.r5k-clean.mp3",
+              "radio": "p02-r5/op.hq.critical.alt.r5k-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 2.088,
+              "radio": 2.088
+            },
+            "maxSeconds": 3.2,
+            "runtimeLimit": 3.2,
+            "fitsRuntime": true,
+            "source_revision": "p02-r5",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "guide": "last",
+            "guide_seed": 26126126,
+            "seed": 26127200,
+            "wav_sha256": "18e92c0dc560ee2b447de09e30dc6b4962eb1bbab1b9fffa92a5800e1714a64d",
+            "speaker_similarity": 0.9815,
+            "pitch_median_hz": 232.0,
+            "trials": [
+              {
+                "seed": 26127200,
+                "seconds": 2.025,
+                "pitch": 232.0,
+                "similarity": 0.9815
+              }
+            ],
+            "wall": 15.62
+          },
+          {
+            "id": "op.hero.critical.original.r5l",
+            "runtimeId": "op.hero.critical.original",
+            "role": "operator",
+            "voice": "L",
+            "voiceLabel": "L · 紧急提醒",
+            "scene": "hero-critical",
+            "sceneLabel": "主角机告急",
+            "style": "紧急提醒",
+            "identity": "03 speaker embedding only",
+            "direction": "A sudden close call for your teammate. Spontaneous sharp warning, then a worried but focused explanation in one quick breath.",
+            "text": "Watch out! You're taking too much damage!",
+            "synthesisText": "Watch out! You're taking too much damage!",
+            "seconds": 2.355,
+            "files": {
+              "clean": "p02-r5/op.hero.critical.original.r5l-clean.mp3",
+              "radio": "p02-r5/op.hero.critical.original.r5l-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 2.424,
+              "radio": 2.424
+            },
+            "maxSeconds": 3.6,
+            "runtimeLimit": 3.6,
+            "fitsRuntime": true,
+            "source_revision": "p02-r5",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "guide": "danger",
+            "guide_seed": 26126127,
+            "seed": 26127210,
+            "wav_sha256": "272c4b542a9c536a2aca596edf373c03ee6e74b1d90439277a903eeada46499a",
+            "speaker_similarity": 0.983,
+            "pitch_median_hz": 351.9,
+            "trials": [
+              {
+                "seed": 26127210,
+                "seconds": 2.355,
+                "pitch": 351.9,
+                "similarity": 0.983
+              }
+            ],
+            "wall": 15.91
+          },
+          {
+            "id": "op.hero.critical.alt.r5m",
+            "runtimeId": "op.hero.critical.alt",
+            "role": "operator",
+            "voice": "M",
+            "voiceLabel": "M · 担心队友",
+            "scene": "hero-critical",
+            "sceneLabel": "主角机告急",
+            "style": "担心队友",
+            "identity": "03 speaker embedding only",
+            "direction": "Personal and protective. Call the pilot by name, then a quick worried update in your natural speaking register. Stay focused.",
+            "text": "Vanguard, you're in serious trouble!",
+            "synthesisText": "Vanguard, you're in serious trouble!",
+            "seconds": 2.41,
+            "files": {
+              "clean": "p02-r5/op.hero.critical.alt.r5m-clean.mp3",
+              "radio": "p02-r5/op.hero.critical.alt.r5m-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 2.472,
+              "radio": 2.472
+            },
+            "maxSeconds": 3.3,
+            "runtimeLimit": 3.3,
+            "fitsRuntime": true,
+            "source_revision": "p02-r5",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "guide": "concern",
+            "guide_seed": 26126128,
+            "seed": 26127220,
+            "wav_sha256": "1ca04c400e501ad5fa7d2c9e2f56a417f32c1d0c6afc197c4955fdeb625c0c57",
+            "speaker_similarity": 0.9802,
+            "pitch_median_hz": 270.0,
+            "trials": [
+              {
+                "seed": 26127220,
+                "seconds": 2.41,
+                "pitch": 270.0,
+                "similarity": 0.9802
+              }
+            ],
+            "wall": 16.4
+          },
+          {
+            "id": "op.launch.c2",
+            "role": "operator",
+            "voice": "C2",
+            "voiceLabel": "C2 · 03 分场表演",
+            "scene": "launch",
+            "sceneLabel": "出击许可",
+            "style": "03 分场表演",
+            "identity": "Selected 03 speaker embedding with new original scene-specific performances",
+            "direction": "The last indicator turned green. A crisp, relaxed go-ahead with a flicker of a smile. Say it to a friend in one breath, a tiny lift on the name, land on the clearance.",
+            "text": "Vanguard, you're cleared for launch.",
+            "synthesisText": "Vanguard, you're cleared for launch.",
+            "seconds": 2.081,
+            "encoded_seconds": {
+              "clean": 2.136,
+              "radio": 2.136
+            },
+            "files": {
+              "clean": "p02-r3/op.launch.c2-clean.mp3",
+              "radio": "p02-r3/op.launch.c2-radio.mp3"
+            },
+            "seed": 26124600,
+            "wall": 14.13,
+            "maxSeconds": 8,
+            "runtimeLimit": 2.5,
+            "fitsRuntime": true,
+            "runtimeId": "op.launch",
+            "source_revision": "p02-r3",
+            "method": "03 embedding + performance guide",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "wav_sha256": "0a975705689aebe6cf55cce810da8b1d736dcdddc6af478b7bbdd3bb3e10d47b",
+            "speaker_similarity": 0.9846,
+            "guide": "All clear, you're good to go!",
+            "guide_seed": 26123001
+          },
+          {
+            "id": "op.arrival.c2",
+            "role": "operator",
+            "voice": "C2",
+            "voiceLabel": "C2 · 03 分场表演",
+            "scene": "arrival",
+            "sceneLabel": "战术简报",
+            "style": "03 分场表演",
+            "identity": "Selected 03 speaker embedding with new original scene-specific performances",
+            "direction": "You have three seconds to get your teammate moving. Quick, bright, clear, tightly linked words. A shift of emphasis between the two actions, confident and calm.",
+            "text": "Secure the outposts. Push toward enemy HQ.",
+            "synthesisText": "Secure the outposts. Push toward enemy HQ.",
+            "seconds": 3.016,
+            "encoded_seconds": {
+              "clean": 3.072,
+              "radio": 3.072
+            },
+            "files": {
+              "clean": "p02-r3/op.arrival.c2-clean.mp3",
+              "radio": "p02-r3/op.arrival.c2-radio.mp3"
+            },
+            "seed": 26124610,
+            "wall": 18.29,
+            "maxSeconds": 8,
+            "runtimeLimit": 3.4,
+            "fitsRuntime": true,
+            "runtimeId": "op.arrival",
+            "source_revision": "p02-r3",
+            "method": "03 embedding + performance guide",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "wav_sha256": "bbe52296436f2391871f95335cc4c529e0384ddac229d4385a5c86a9c39de81a",
+            "speaker_similarity": 0.9824,
+            "guide": "Get those gates open. Head straight to the tower!",
+            "guide_seed": 26123002
+          },
+          {
+            "id": "op.hq.critical.original.b3",
+            "role": "operator",
+            "voice": "B3",
+            "voiceLabel": "精选 03 · 已通过",
+            "scene": "hq-critical",
+            "sceneLabel": "总部危急",
+            "style": "原文件 · 已通过",
+            "identity": "Native General American English woman of about thirty. An intelligent, composed flight controller on a carrier bridge speaking to one pilot over a headset. Natural American vowels, clear consonants. Restrained, intimate screen acting. Cool, focused mezzo voice with a firm lower middle register and clean, smooth resonance. Say the callsign, a short beat, then give clearance with quiet authority. Stress cleared. Brisk falling finish.",
+            "direction": "保留原始录音，供每次比较。",
+            "text": "HQ critical. We need you back.",
+            "synthesisText": "HQ critical! We need you back.",
+            "seconds": 2.519,
+            "encoded_seconds": {
+              "clean": 2.568,
+              "radio": 2.568
+            },
+            "files": {
+              "clean": "p02-r2/op.hq.critical.original.b3-clean.mp3",
+              "radio": "p02-r2/op.hq.critical.original.b3-radio.mp3"
+            },
+            "seed": 26122320,
+            "wall": 18.13,
+            "maxSeconds": 8,
+            "runtimeLimit": 3,
+            "fitsRuntime": true,
+            "runtimeId": "op.hq.critical.original",
+            "source_revision": "p02-r2",
+            "method": "B1 embedding + performance guide",
+            "reference_id": "P02-R1/op.launch.b1",
+            "wav_sha256": "c93d69a8a90c66462c323026cdac6154d69f6837ad52dca25995be228f479202",
+            "speaker_similarity": 0.9607,
+            "guide": "Vanguard! We are taking fire! Get back here!",
+            "guide_seed": 26121701
+          },
+          {
+            "id": "op.defeat.d3",
+            "role": "operator",
+            "voice": "D3",
+            "voiceLabel": "D3 · 分场表演",
+            "scene": "defeat",
+            "sceneLabel": "败北",
+            "style": "分场表演",
+            "identity": "Selected 03 speaker embedding only. Separate synthetic performance for each scene.",
+            "direction": "A quiet shock, a small catch in the breath as you take the loss. Then speak clearly and firmly to bring everyone home. Disappointed but caring, low volume, no panic or shouting. Give the final order with a decisive falling cadence.",
+            "text": "Mission lost. Fall back.",
+            "synthesisText": "Mission lost. Fall back.",
+            "seconds": 1.971,
+            "encoded_seconds": {
+              "clean": 2.04,
+              "radio": 2.04
+            },
+            "files": {
+              "clean": "p02-r4/op.defeat.d3-clean.mp3",
+              "radio": "p02-r4/op.defeat.d3-radio.mp3"
+            },
+            "seed": 26124740,
+            "wall": 21.08,
+            "maxSeconds": 8,
+            "runtimeLimit": 3,
+            "fitsRuntime": true,
+            "runtimeId": "op.defeat",
+            "source_revision": "p02-r4",
+            "method": "03 embedding + performance guide",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "wav_sha256": "c8062b8a2df4ad042f99c7db57b07dc42ddbfce395dafadd49367935379c567c",
+            "speaker_similarity": 0.9794,
+            "guide": "We lost it. Bring them home.",
+            "guide_seed": 26125205
+          }
+        ]
+      },
+      "assets": {
+        "p02-r2/op.hq.critical.original.b3-clean.mp3": "fa1fcda359e0aef07b261f29599aab308118df10b126fca45a7cd323e6eec81c",
+        "p02-r2/op.hq.critical.original.b3-radio.mp3": "a192ef81153e3106f793dc4a87a672f14f3ccb2e919a5469c3b8529fb3b32019",
+        "p02-r3/op.arrival.c2-clean.mp3": "f79f4d0dd07b7486e1d7c31c0db8d31cbce7fe9e26c18075dfb276b519abcb8f",
+        "p02-r3/op.arrival.c2-radio.mp3": "923a084839694a2c26b90a9a1675677f3853018085ff2ac6c11342dbdfddc342",
+        "p02-r3/op.launch.c2-clean.mp3": "605bc3147918ae13365652f64d3c23759e7482bcfb56f46c5fd6427050ece199",
+        "p02-r3/op.launch.c2-radio.mp3": "efa10fe940ed89151ad6b32c08205efcb986862de830326546aa41e715a37832",
+        "p02-r4/op.defeat.d3-clean.mp3": "875357c7dcd573c24816e122d54f2ef8d77bc6fe5847e7e7a6e24c4014860f02",
+        "p02-r4/op.defeat.d3-radio.mp3": "a96af6fa9b2ef25827c04dc858d1d56676f127d41d476b98f59c7a99b7cbb7ef",
+        "p02-r5/manifest.json": "0b66c9552dcd7eada53b0855cfdf0696edf59aed85bb4a159d13f4f0a31d002c",
+        "p02-r5/op.capture.alt.r5f-clean.mp3": "5ca310f1a28e83ebfa801a1ca5d7c8b10a4c90ca01e3173f3a055c2a3b55d8c8",
+        "p02-r5/op.capture.alt.r5f-radio.mp3": "f21402fc4331336da176524bc45149379aa0b057900a2f6b9718ade407ffa0a1",
+        "p02-r5/op.capture.original.r5e-clean.mp3": "2d162f195aa542f9cb7dc5f1d38bb0e937b8f05c5a18e75ce18443c47d2821c5",
+        "p02-r5/op.capture.original.r5e-radio.mp3": "76747349f805b52a534f7ea3896de051c89476091d705b86feadc36c80893d10",
+        "p02-r5/op.draw.r5d-clean.mp3": "23708df0a55150892ec1f2bc798891a2eafc0e9d24bc797782cd7b54640eb63c",
+        "p02-r5/op.draw.r5d-radio.mp3": "111c3645d791d00c44cb709b25b06d7fb9985064999a8d85855078eb507d999e",
+        "p02-r5/op.hero.critical.alt.r5m-clean.mp3": "8381d4ebc72fc9f19174a4e77d23be96c0b3617a4a87c6b5c27ac1f53beaac03",
+        "p02-r5/op.hero.critical.alt.r5m-radio.mp3": "c9f1dff2fe9315e3f655c9b4646b58639a8a458fca8c36bd2e8d763ccdea0206",
+        "p02-r5/op.hero.critical.original.r5l-clean.mp3": "5f6ac0e39471fb824e531f3e5f52a0e934c18b5b5c4fc1db0b6c380c4127d47b",
+        "p02-r5/op.hero.critical.original.r5l-radio.mp3": "f0a81f70a988d35e394a20695d0ae34bd73e1f9b5ab0c1f76f36b62aaf7a0994",
+        "p02-r5/op.hq.attack.alt.r5j-clean.mp3": "4aa0a29c452b41a4887e018f9ea608df138b36a3ff9332106876115b1153a341",
+        "p02-r5/op.hq.attack.alt.r5j-radio.mp3": "de9474f96ac2956ccee735c5fea483900e8c766efe331af097b36a2a30e00dc6",
+        "p02-r5/op.hq.attack.original.r5i-clean.mp3": "710ebe5d2b4a7d2820100564c71217cbfede120f6e0df3f9fdd8f7e3572e0040",
+        "p02-r5/op.hq.attack.original.r5i-radio.mp3": "b00e50aa57b2b481fd5e353bb937ffd9249d7fd36f8e544a338e5cee69934ca6",
+        "p02-r5/op.hq.critical.alt.r5k-clean.mp3": "93065a04e51372c200f36430c4d47a3b88ac6b8a690292ae56d8a60ace276bfa",
+        "p02-r5/op.hq.critical.alt.r5k-radio.mp3": "37f215c63e2021bcb9f6a0e6bfb55d57a91254172c0d8cdc24da05d3fb76df3d",
+        "p02-r5/op.post.lost.alt.r5h-clean.mp3": "4d6574771e2236fac347f2c3ce5a7af0c692e536733ac8db0c5f8f6435455558",
+        "p02-r5/op.post.lost.alt.r5h-radio.mp3": "cdcda4ac7878cf75eeaa18d61f033197fb47160702d35ffe6467047579e0f492",
+        "p02-r5/op.post.lost.original.r5g-clean.mp3": "1a11c219d70bb4f825cc21382660a28dd261cab55d52f4a78efcefddbbeae9bf",
+        "p02-r5/op.post.lost.original.r5g-radio.mp3": "595d9fb5fd1afb8dfba5e1330c03c31f1282715c0401a37e91c6e3f39569d089",
+        "p02-r5/op.victory.r5a-clean.mp3": "480440a321d502bd13b94e20bc2872b39a4f4d8c32e9b5f2097c8ea72b5809c4",
+        "p02-r5/op.victory.r5a-radio.mp3": "679d691bdde94c66254c047c9e93ccb9768caf0c994bfc95d502dc597310a1bc",
+        "p02-r5/op.victory.r5b-clean.mp3": "770f5545bad4e606b2b031bafc012574730aa20e4f4e86a1c793cd06b82323cd",
+        "p02-r5/op.victory.r5b-radio.mp3": "585cdce8882aeb4fd9d7ed1a1babf3fa671062a909c4ba09240fa016f0926ded",
+        "p02-r5/op.victory.r5c-clean.mp3": "c3161033d1c689c6bcf4c61a762cb82f37d0579865d3cd11319922130674edc3",
+        "p02-r5/op.victory.r5c-radio.mp3": "42a09a5556f0cdd111846201acb772f8d9af0f06be9c52e67fd12cf9e0602621",
+        "p02-r5/report.json": "91d70111c22b9d27bd9795e56dba7bcda8f1581b1d33eebd124d5d767c91793b",
+        "p02-r5/review.json": "f61b0f30a43c6b424483cfed0c4d8db161ecacae03a08ad0f8b977f945b627e8"
+      },
+      "publishedAt": "2026-12-16T09:44:30.393694+00:00"
     }
   ]
 }

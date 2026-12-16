@@ -1,0 +1,25 @@
+{
+  "batch": "P02-R5",
+  "decisions": {
+    "op.launch.c2": {
+      "status": "pass",
+      "issues": [],
+      "note": "P02-R4 已通过，原文件沿用。"
+    },
+    "op.arrival.c2": {
+      "status": "pass",
+      "issues": [],
+      "note": "P02-R4 已通过，原文件沿用。"
+    },
+    "op.hq.critical.original.b3": {
+      "status": "pass",
+      "issues": [],
+      "note": "P02-R4 已通过，原文件沿用。"
+    },
+    "op.defeat.d3": {
+      "status": "pass",
+      "issues": [],
+      "note": "P02-R4 已通过，原文件沿用。"
+    }
+  }
+}
