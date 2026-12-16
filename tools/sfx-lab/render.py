@@ -1,4 +1,5 @@
 """Generate four synchronized Foley families in three batches on a CPU."""
+import sys
 import json
 import os
 from pathlib import Path
@@ -22,10 +23,11 @@ PROMPTS = {
 TAIL = ' Close dry isolated sound effect in a quiet studio.'
 SEEDS = (8713, 6151, 2947)
 SECONDS = 1.7
-STEPS = 60
+STEPS = 44
 
 @torch.inference_mode()
 def main():
+    only = int(sys.argv[1]) if len(sys.argv)>1 else None
     out = Path('sfx-renders')
     out.mkdir(exist_ok=True)
     print('Download', MODEL, REVISION, flush=True)
@@ -36,27 +38,38 @@ def main():
     engine.torch_dtype = torch.float32
     engine.dit.float().eval()
     engine.vae.float().eval()
+    # Qwen uses a causal mask. Skip padded positions during text encoding
+    # and restore the exact zero tail expected by the diffusion model.
+    tokenizer = engine.prompter.tokenizer
+    text_len = tokenizer.seq_len
+    tokenizer.seq_len = 80
     encode = engine.prompter.encode_prompt
     cache = {}
     def encode_float(prompt, positive, device):
         key = (str(prompt), positive)
         if key not in cache:
-            cache[key] = encode(prompt, positive=positive, device=device).float()
+            encoded = encode(prompt, positive=positive, device=device).float()
+            cache[key] = torch.nn.functional.pad(encoded,(0,0,0,text_len-encoded.size(1)))
         return cache[key]
     engine.prompter.encode_prompt = encode_float
     prompts = [p + TAIL + f' duration: {SECONDS:.1f}s' for p in PROMPTS.values()]
+    for prompt in prompts:
+        assert len(tokenizer.tokenizer.encode(prompt)) <= tokenizer.seq_len
     rate = pipe.sample_rate
     manifest = dict(model=MODEL, revision=REVISION, seconds=SECONDS, steps=STEPS,
-                    rate=rate, cfg=4, shift=5, items=[])
+                    rate=rate, contextSeconds=pipe.max_inference_seconds, cfg=4, shift=5, items=[])
     for batch, seed in enumerate(SEEDS, 1):
+        if only and batch != only:
+            continue
         start = monotonic()
         def progress(steps):
             for i, step in enumerate(steps):
                 if i % 10 == 0:
                     print('Batch', batch, 'step', i, 'elapsed', round(monotonic()-start, 1))
                 yield step
+        # Use the full training context. Cropping the latent itself produces noise.
         audio = engine(prompt=prompts, negative_prompt='', seed=seed, cfg_scale=4.,
-                       sigma_shift=5., num_inference_steps=STEPS, num_samples=rate*2,
+                       sigma_shift=5., num_inference_steps=STEPS, num_samples=rate*pipe.max_inference_seconds,
                        num_channels=1, progress_bar_cmd=progress)
         assert len(audio) == len(prompts)
         for index, group in enumerate(PROMPTS):
@@ -68,7 +81,7 @@ def main():
                 raise ValueError(f'Invalid waveform for {take}')
             sf.write(out / f'{take}.wav', samples, rate, subtype='FLOAT')
             manifest['items'].append(dict(id=take, prompt=prompts[index], seed=seed, index=index))
-        (out / 'render.json').write_text(json.dumps(manifest, indent=2))
+        (out / (f'render-{only}.json' if only else 'render.json')).write_text(json.dumps(manifest, indent=2))
         print('Finished batch', batch, round(monotonic()-start, 1))
 
 if __name__ == '__main__':
