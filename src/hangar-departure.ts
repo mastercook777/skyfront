@@ -14,21 +14,36 @@ type Setup={
  scope:SceneScope;app:HTMLElement;renderer:T.WebGLRenderer;camera:T.PerspectiveCamera;
  bay:ReturnType<typeof buildBay>;lift:ReturnType<typeof createLift>;
  transfer:ReturnType<typeof createTransfer>;parked:ReturnType<typeof batchParkedRig>;
- busy:()=>boolean;pause:()=>void;resume:()=>void;interfaceAt:(t:number)=>void;
+ cutIn:boolean;duck:(active:boolean)=>void;busy:()=>boolean;pause:()=>void;resume:()=>void;interfaceAt:(t:number)=>void;
 };
-export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,parked,busy,pause,resume,interfaceAt}:Setup){
+export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,parked,cutIn,duck,busy,pause,resume,interfaceAt}:Setup){
  const deck=launchDeck(bay.scene),sound=departureSound();
  const reel=document.createElement('div');
  reel.className='departure-reel';reel.hidden=true;
- reel.innerHTML='<button class="dep-back">‹ HUB</button><div class="dep-controls" hidden><button>PLAY</button><input type="range" min="0" step=".01" aria-label="Preview time"></div>';
+ reel.innerHTML='<button class="dep-back">‹ HUB</button><div class="dep-controls" hidden><button>PLAY</button><input type="range" min="0" step=".01" aria-label="Preview time"><button class="dep-cut">2D</button></div>';
  app.append(reel);
  const controls=reel.querySelector<HTMLElement>('.dep-controls')!;
  const range=controls.querySelector('input')!,play=controls.querySelector('button')!;
  const back=reel.querySelector('button')!;
+ const toggle=controls.querySelector<HTMLButtonElement>('.dep-cut')!;
+ const inserts=['ready','pressed'].map(frame=>{
+  const image=scope.image(new Image());
+  image.src=import.meta.env.BASE_URL+'op/sortie/release-'+frame+'.webp';
+  image.alt='';image.className='dep-insert';image.hidden=true;reel.append(image);
+  return image.decode().then(()=>image);
+ });
+ let art:HTMLImageElement[]=[];
+ void Promise.all(inserts).then(images=>{art=images;}).catch(()=>{toggle.disabled=true;});
+ function selectCut(enabled:boolean){
+  cutIn=enabled;toggle.setAttribute('aria-pressed',String(enabled));
+  toggle.textContent=enabled?'2D ON':'2D OFF';
+ }
+ selectCut(cutIn);
  let active=false,flight=false,playing=false,t=0,epoch=0,raf=0,finish=0;
  const styles=['ui','seat','room','zoom','x','y','red','flash'];
  function redraw(){
-  const {form,height,distance,red,ignition,flash,climb}=departureAt(t,flight);
+  const {form,height,distance,red,ignition,flash,climb,bank,cut,pressed}=departureAt(t,flight);
+  for(const [i,image] of art.entries())image.hidden=!cutIn||!cut||i!==Number(pressed);
   const pass=ease(t,.29,1.62);
   const css=[1-ease(t,0,.32),125*ease(t,.18,1.02)+'%',1-ease(t,1.02,1.52),
    1+2.72*pass,7*(1-pass)+'%',-(1-pass)+'%',.31*red,flash];
@@ -40,8 +55,8 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
   const aircraft=transfer.sample(lift.frame,form,height,distance);
   if(aircraft){
    const {root,plumes}=aircraft;
-   root.position.y+=climb*12;
-   root.rotation.set(-.18*climb,.05*(1-ignition),-.57*climb);
+   root.position.y+=climb*12+bank*16;
+   root.rotation.set(-.18*climb,.05*(1-ignition),-.57*climb+.74*bank);
    for(const [i,jet] of plumes.entries()){
     if(ignition<=0)continue;
     const length=ignition*(3.12+.19*Math.sin(37*t+i));
@@ -49,8 +64,8 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
     jet.position.z=(lift.frame==='vanguard'?-2.15:-1.474)-.725*length;
    }
   }
-  deck.update(t,height,distance,red,ignition);
   frameDeparture(camera,flight,t);
+  deck.update(t,height,distance,red,ignition,camera.position);
   renderer.setScissorTest(false);
   renderer.shadowMap.needsUpdate=true;
   renderer.render(bay.scene,camera);
@@ -78,7 +93,7 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
   freeze();active=false;reel.hidden=true;delete app.dataset.departure;
   app.style.removeProperty('--dep-glass');
   styles.forEach(k=>app.style.removeProperty('--dep-'+k));
-  deck.reset();
+  duck(false);deck.reset();
   const aircraft=transfer.sample(lift.frame,flight?formDuration:0);
   aircraft?.root.rotation.set(0,.05,0);parked.enable(!flight);
   resume();
@@ -89,6 +104,7 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
   e.preventDefault();e.stopImmediatePropagation();
   if(busy()||lift.busy||transfer.active||app.dataset.ready!=='true')return;
   pause();active=true;flight=transfer.flight;t=0;
+  duck(true);toggle.hidden=flight;
   finish=departureAt(0,flight).finish;range.max=String(finish);
   app.dataset.departure=flight?'fighter':'mech';reel.hidden=false;
   back.focus({preventScroll:true});run();
@@ -100,11 +116,12 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
  });
  scope.events(reel).addEventListener('click',e=>{
   if(e.target===back)exit();
+  else if(e.target===toggle){selectCut(!cutIn);redraw();}
   else if(e.target===play||e.target===reel)playing?freeze():run();
  });
  scope.events(range).addEventListener('input',()=>{t=+range.value;freeze();redraw();});
  scope.events(document).addEventListener('visibilitychange',()=>{if(document.hidden&&active)freeze();});
  scope.events(renderer.domElement).addEventListener('webglcontextlost',exit);
- scope.own(()=>{sound.stop();deck.dispose();reel.remove();});
+ scope.own(()=>{if(active)duck(false);sound.stop();deck.dispose();reel.remove();});
  return {get active(){return active;},redraw};
 }

@@ -3,10 +3,13 @@ import {apronZ} from './hangar-transfer';
 import {rise} from './departure-time';
 
 // One batched structure per moving part. All dimensions are in service deck metres.
-export const trackStart=apronZ+10;
+export const trackStart=apronZ+5.8;
 export function launchDeck(scene:T.Scene){
  const stage=new T.Group(),bed=new T.Group(),lane=new T.Group();
- stage.add(bed,lane);stage.visible=false;scene.add(stage);
+ const runway=new T.Group(),ceiling=new T.Group(),port=new T.Group();
+ // The launch well has a permanent flush lift. Only the little pad moves.
+ bed.name='departure-pad';runway.name='fixed-runway';
+ lane.add(runway,port);stage.add(bed,lane,ceiling);scene.add(stage);
  const steel=new T.MeshStandardMaterial({metalness:.38,roughness:.54});
  const light=new T.MeshBasicMaterial({toneMapped:false});
  const box=new T.BoxGeometry(),part=new T.Object3D();
@@ -26,28 +29,47 @@ export function launchDeck(scene:T.Scene){
  }
  bed.position.z=apronZ;
  batch(bed,cube=>{
-  cube(0,-.41,2.5,11.4,.78,15,dark);
-  for(let j=-2;j<=4;j++)cube(0,-.06,2*j,11.3,.12,1.97,blue);
-  cube(0,-.06,9.5,11.3,.12,.97,blue);
+  cube(0,-.32,.22,8.54,.57,7.54,dark);
+  for(let j=-2;j<=2;j++){
+   cube(0,-.033,.22+j*1.5,8.36,.1,1.478,j%2?0x4d6076:0x485970);
+   for(const s of [-1,1]){
+    cube(s*4.22,-.3,.22+j*1.5,.19,.48,1.41,trim);
+    cube(s*3.77,.026,.22+j*1.5,.38,.016,1.42,dark);
+    cube(s*3.77,.037,.22+j*1.5,.23,.016,.56,warm,true);
+    cube(s*3.41,.024,.22+j*1.5,.052,.012,1.48,0xffc24d);
+    cube(s*2.26,.024,.22+j*1.5,.31,.014,.12,trim);
+   }
+  }
+  // Short nose block up to the fixed rail joint.
+  cube(0,-.32,4.89,8.54,.57,1.8,dark);
+  cube(0,-.033,4.89,8.36,.1,1.76,blue);
   for(const s of [-1,1]){
-   cube(s*4,-3.5,2.5,.8,5.8,11,trim);
-   cube(s*4.88,.008,2.5,.15,.018,14.96,0xffb637);
-   cube(s*5.5,-.39,2.5,.46,.38,15,trim);
-   cube(s*1.65,.04,2.5,.28,.08,15,dark);
-   cube(s*1.65,.085,2.5,.08,.016,15,ice,true);
-   for(let j=-4;j<=9;j++){
-    cube(s*5.33,.01,j,.39,.024,.44,warm,true);
-    cube(s*2.05,.01,j,.25,.02,.065,0xe4ebf3);
+   cube(s*3.78,.026,4.89,.38,.016,1.58,dark);
+   cube(s*3.78,.037,4.89,.23,.016,.56,warm,true);
+   cube(s*2.97,-3.4,.22,.65,5.7,4.7,trim);
+   cube(s*3.3,-3.4,.22,.13,5.7,4.32,dark);
+   cube(s*1.65,.027,.22,.24,.016,7.45,blue);
+   for(const z of [-3.22,3.66]){
+    cube(s*2.54,.026,z,1.73,.016,.13,0xffc24d);
+    cube(s*3.08,.034,z,1.02,.018,.06,warm,true);
    }
   }
  });
  lane.position.y=rise;
- batch(lane,cube=>{
-  cube(0,-.3,trackStart+29.5,17,.6,59,blue);
+ // The nose of the fixed deck projects back to the pad. Leave the service
+ // camera a cutaway only while looking in from outside the upper gallery.
+ batch(runway,cube=>{
+  const joint=trackStart,length=77.7-joint,centre=joint+length/2;
+  cube(0,-.3,centre,17,.6,length,blue);
+  cube(0,-.32,joint+.05,16,.46,.1,dark);
   for(const s of [-1,1]){
-   cube(s*1.65,.04,trackStart+29.5,.28,.08,59,dark);
-   cube(s*1.65,.085,trackStart+29.5,.08,.016,59,ice,true);
-   cube(s*4.88,.008,trackStart+29.5,.15,.018,59,0xffb637);
+   cube(s*1.65,.04,centre,.28,.08,length,dark);
+   cube(s*1.65,.085,centre,.08,.016,length,ice,true);
+   cube(s*4.88,.008,centre,.15,.018,length,0xffb637);
+   cube(s*5.32,.01,15.3,.43,.02,2.84,ice,true);
+  }
+ });
+ for(const s of [-1,1])batch(s<0?port:lane,cube=>{
    cube(s*8.8,4,35,.55,10,86,dark);
    for(let j=0;j<16;j++){
     const z=j*4.5+2;
@@ -64,10 +86,9 @@ export function launchDeck(scene:T.Scene){
      cube(s*3.5,.01,z,2.25,.02,.08,trim);
     }
    }
-  }
  });
  // Receding canopy with a light well above the elevator.
- batch(stage,cube=>{
+ batch(ceiling,cube=>{
   cube(0,14.4,29,20,.55,92,dark);
   cube(0,9,-9,36,11,.4,blue);
   for(let j=-3;j<=15;j++){
@@ -90,17 +111,26 @@ export function launchDeck(scene:T.Scene){
  outside.colorSpace=T.SRGBColorSpace;
  const blueLight=new T.Color(0x69d9ff);
  // Guide lights race ahead of the launch. Keep each pair in one instanced draw.
- const runners=new T.Group();lane.add(runners);
+ const runners=new T.Group();runway.add(runners);
  batch(runners,cube=>{
   for(const s of [-1,1])for(let j=0;j<10;j++)cube(s*4.43,.03,trackStart+j*6,.24,.04,1.44,0x82eaff,true);
  });
  const haze=new T.Fog(0xd4eeff,23,62);
  const hot=new T.Color(0xff280e);
+ // Observation camera looks through a section of the carrier. Restore only
+ // the pieces behind the lens as it enters the well. The pad, far wall and
+ // starboard gallery stay in shot throughout, including before SORTIE.
+ function cutaway(eye?:T.Vector3,inside=false){
+  ceiling.visible=!!eye&&(inside||eye.y<12);
+  port.visible=!!eye&&(inside||eye.x>-7);
+  runway.visible=!!eye&&(inside||eye.z<trackStart);
+ }
+ cutaway();
  return {
-  update(t:number,height:number,distance:number,red:number,ignition:number){
-   stage.visible=t>.02;lane.visible=height>.01;
-   bed.visible=height>0;bed.position.y=height;
-   scene.fog=distance>0?haze:fog;
+  update(t:number,height:number,distance:number,red:number,ignition:number,eye:T.Vector3){
+   cutaway(eye,t>=3.2);
+   bed.position.y=height;
+   scene.fog=distance>86?null:distance>0?haze:fog;
    scene.background=distance>0&&outside.image?outside:sky;
    runners.visible=ignition>0;
    runners.position.z=(t*31)%6;
@@ -115,7 +145,7 @@ export function launchDeck(scene:T.Scene){
    });
   },
   reset(){
-   stage.visible=false;scene.background=sky;scene.fog=fog;
+   bed.position.y=0;cutaway();scene.background=sky;scene.fog=fog;
    lamps.forEach((o,i)=>{const a=saved[i];o.intensity=a.power;o.color.copy(a.color);o.position.copy(a.p);});
   },
   dispose(){

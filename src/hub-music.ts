@@ -14,10 +14,15 @@ class ReadyRoom {
  listeners=new Set<()=>void>();
  get state():State{return this.muted?'muted':this.failed?'unavailable':document.hidden||this.closed?'paused':this.source&&this.ctx?.state==='running'?'playing':this.buffer?'blocked':'loading';}
  sync=()=>{for(const fn of this.listeners)fn();};
+ private ducked=false;
+ duck(active:boolean){
+  this.ducked=active;
+  this.setGain(this.muted?0:HUB_MUSIC_GAIN,active?1.12:.48);
+ }
  setGain(value:number,seconds=.1){
   if(!this.ctx||!this.gain)return;const p=this.gain.gain,now=this.ctx.currentTime;
   if(typeof p.cancelAndHoldAtTime==='function')p.cancelAndHoldAtTime(now);else{const held=p.value;p.cancelScheduledValues(now);p.setValueAtTime(held,now);}
-  p.linearRampToValueAtTime(value,now+seconds);
+  p.linearRampToValueAtTime(this.ducked?0:value,now+seconds);
  }
  start(){
   if(this.closed||document.hidden||this.muted||this.source||!this.ctx||this.ctx.state!=='running'||!this.buffer||!this.loop)return;
@@ -102,4 +107,5 @@ export function installHubMusic(root:HTMLElement,button:HTMLButtonElement,scope=
   }
   transitionTo(a.href,()=>binding.depart());
  });
+ return (active:boolean)=>binding.room?.duck(active);
 }

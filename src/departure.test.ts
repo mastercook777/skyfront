@@ -1,6 +1,7 @@
-import {trackStart} from './departure-deck';
-import {describe,expect,it} from 'vitest';
-import {PerspectiveCamera} from 'three';
+import {launchDeck,trackStart} from './departure-deck';
+import {describe,expect,it,vi} from 'vitest';
+import {attackOffset,departureCues} from './departure-sound';
+import {PerspectiveCamera,Scene,TextureLoader,Texture,Vector3} from 'three';
 import {bayCamera} from './hangar-stage';
 import {conversionPose,formDuration} from './hangar-transfer';
 import {departureAt,rise} from './departure-time';
@@ -29,6 +30,37 @@ describe.each([false,true])('departure from flight=%s',flight=>{
   }
   expect(departureAt(lock,flight).height).toBeCloseTo(rise);
   expect(departureAt(finish,flight).distance).toBeGreaterThan(78);
+ });
+ it('lines up the alarm, voice clearance and first audible beat',()=>{
+  const samples=new Float32Array(1000);samples[307]=.08;
+  const lead=attackOffset(samples,1000);
+  const [alarm,rose,pilot,music]=departureCues(release,finish,lead);
+  expect(lead).toBe(.307);
+  expect(alarm.at+alarm.duration).toBeLessThan(rose.at);
+  expect(rose.at+rose.duration).toBeLessThan(pilot.at);
+  expect(pilot.at+pilot.duration).toBeLessThan(release);
+  expect(music.at+lead).toBeCloseTo(release);
+  expect(music.at+music.duration).toBeCloseTo(finish);
+  expect(departureAt(lock+.66,flight).cut).toBe(!flight);
+  expect(departureAt(release,flight).cut).toBe(false);
+ });
+ it('keeps a compact pad present before release and the runway at flight level',()=>{
+  const loader=vi.spyOn(TextureLoader.prototype,'load').mockReturnValue(new Texture());
+  const scene=new Scene(),deck=launchDeck(scene);
+  try{
+   const pad=scene.getObjectByName('departure-pad')!,rail=scene.getObjectByName('fixed-runway')!;
+   expect(pad.visible).toBe(true);
+   for(const t of [lock-2.4,lock-1.9,lock-1,lock,release,lock-2.4]){
+    const {height}=departureAt(t,flight);
+    deck.update(t,height,0,0,0,new Vector3(0,2,12));
+    expect(pad.visible&&pad.parent?.visible).toBe(true);
+    expect(rail.visible&&rail.parent?.visible).toBe(true);
+    expect(pad.getWorldPosition(new Vector3()).y).toBeCloseTo(height);
+    expect(rail.getWorldPosition(new Vector3()).y).toBeCloseTo(rise);
+   }
+   deck.reset();
+   expect(pad.position.y).toBe(0);
+  }finally{deck.dispose();loader.mockRestore();}
  });
  it('keeps the camera inside the gantry during the orbit',()=>{
   const cam=new PerspectiveCamera(35,16/9);

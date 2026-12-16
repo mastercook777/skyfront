@@ -1,3 +1,6 @@
+## v0.5.327 — Departure staging and score
+- Widen the trolley pass, keep the runway fixed, and compare a one-second cockpit insert with full 3D conversion. Fade the Hub loop into the alarm and hit the first battle downbeat on release. Limited to departure=1.
+
 ## v0.5.326 — C2 departure camera study
 - Add an opt-in Hangar SORTIE rehearsal with a continuous observation-deck move, lift, conversion and rail launch. Include touch replay, timeline seeking and the published P02 clearance and response. Keep normal battle entry intact.
 

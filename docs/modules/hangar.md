@@ -1,10 +1,12 @@
 # Carrier Command Hub
 
-## C2 departure shot · 0.5.326 · 2026-12-16
+## C2 departure shot · 0.5.327 · 2026-12-16
 
-Use [the opt-in Hangar](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=326). SORTIE in Hangar or Operation enters a local review loop. Simulator keeps its training route. Tap to pause, scrub, play or replay. HUB or Escape restores the dock, including the initial form. No automatic battle handoff.
+Use the [opt-in Hangar](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=327) or [continuous conversion comparison](https://mastercook777.github.io/skyfront/hangar.html?departure=1&cut=0&rev=327). SORTIE in Hangar or Operation enters the rehearsal. Simulator keeps its training route. Tap the picture to pause, scrub, toggle the insert or replay. HUB or Escape restores the dock, initial form and music gain. Live battles still deploy Vanguard.
 
-The camera starts with bayCamera's asymmetric projection on the existing WebGL surface. The sill clears as the lens centres. The sled rolls onto a separate rising deck, then the rail shot hands off to a rear chase and daylight bank. MECH takes 11.67 s. FIGHTER starts on the apron and skips conversion (9.27 s). The dock selection is a visual preview only. Normal deployment still uses Vanguard. Shared BS05 and P02 R7 radio assets play over the scene. No new face, voice or battle bindings. Check the window handoff, low angle, lock timing and exit on a phone before deciding on character close-ups.
+Keep the observation-window move approved on 0.5.326. The trolley passes a wider lens before a low-angle reveal. The pad is visible at rest and moves vertically. The runway stays at flight level. The outside observation camera sees through a cutaway of the near gallery. MECH (13.27 s) can cut to the existing glove and switch cels for 0.99 s during conversion. FIGHTER (10.87 s) skips conversion and the insert. P02 radio voices stay off screen.
+
+Fade Ready Room to zero in 1.12 s without restarting its loop. The BS05 alarm has its own lead-in. Measure the first audible attack of the unmodified Break Through R2 master and align it with the start of acceleration at 9.10 s or 6.70 s. The preview includes the opening 4.17 s of combat music and ends in the sky. Production handoff and portraits remain separate.
 
 The producer approved promotion of v0.5.320 on 2026-12-16. From v0.5.321 the title, direct Hub and mission returns share the C2 default. The original P33 baseline (v0.5.143, implementation b083359) remains available at /hangar.html?operator=p33.
 

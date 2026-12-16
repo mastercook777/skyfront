@@ -78,7 +78,7 @@ $('mission').onclick=()=>show('operation');$('unit').onclick=()=>show('hangar');
 const initial=route.searchParams.get('view');
 show(initial==='simulator'||initial==='operation'?initial:'hangar');
 if(route.searchParams.get('loadout')==='1')configuration.open();
-installHubMusic(app,$('hub-music') as HTMLButtonElement,scope);
+const duckHubMusic=installHubMusic(app,$('hub-music') as HTMLButtonElement,scope);
 const hubPadHelp=document.createElement('div');hubPadHelp.id='hubPadHelp';hubPadHelp.className='pad-help';hubPadHelp.setAttribute('aria-hidden','true');hubPadHelp.innerHTML='<span>◀ ▶ / LS</span><span class="pad-help-item"><span class="pad-key" data-pad-key="A">A</span><span>SELECT</span></span><span class="pad-help-item"><span class="pad-key" data-pad-key="B">B</span><span>BACK</span></span>';app.append(hubPadHelp);
 const hubPad=new PadInput();let hubPadFocused=true;
 scope.events(window).addEventListener('blur',()=>{hubPadFocused=false;hubPad.reset();});
@@ -324,7 +324,7 @@ async function build(){
  if(mr&&deck&&transfer&&parked&&route.searchParams.get('departure')==='1'){
   const {installDeparture}=await import('./hangar-departure');
   if(!scope.active)return;
-  departure=installDeparture({scope,app,renderer,bay,camera,lift:deck.lift,transfer,parked,busy:()=>loading,pause,
+  departure=installDeparture({scope,app,renderer,bay,camera,lift:deck.lift,transfer,parked,duck:duckHubMusic,cutIn:route.searchParams.get('cut')!=='0',busy:()=>loading,pause,
    resume(){resize();start();},interfaceAt(t){drawOptics(performance.now());drawInterface(elapsed+t);}});
  }
  app.dataset.crewPose=bay.update(0);resize();app.dataset.ready='true';app.dataset.boot='ready';status.hidden=true;syncOpticalID();revealScene();

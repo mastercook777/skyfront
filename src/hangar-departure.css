@@ -26,3 +26,5 @@
 #hangar[data-departure][data-view=operation] :is(#hub-window-tint,#hub-projection){
  opacity:var(--dep-glass)!important
 }
+.departure-reel .dep-insert{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.dep-controls .dep-cut[aria-pressed=true]{color:#ffcc7c;border-color:#ffb443}
