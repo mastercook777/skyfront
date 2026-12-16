@@ -1,0 +1,39 @@
+{
+  "revision": "P02-R1",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3"
+  },
+  "anchors": {
+    "B1": "op.launch.b1",
+    "B2": "op.launch.b2"
+  },
+  "filters": {
+    "clean": "highpass=f=70,loudnorm=I=-18:TP=-2:LRA=7",
+    "radio": "highpass=f=300,lowpass=f=3400,acompressor=threshold=0.12:ratio=3,loudnorm=I=-18:TP=-2:LRA=7"
+  },
+  "status": "audition only",
+  "script_sha256": "730d133822b9464afa442c497b8852ba6f7a25ae8ef0898ff2cf77fd258b0a18",
+  "sha256": {
+    "p02-r1/op.launch.b1-clean.mp3": "f4f5d4414cba73e12c5a61247aeee2c7c5915ce43d3ddd9c32dbc736328705db",
+    "p02-r1/op.launch.b1-radio.mp3": "84b66790e6f711092aeb7485145da3d6e658867ce3b73925e7814a3fb1a3666e",
+    "p02-r1/op.launch.b2-clean.mp3": "b3b51588e2227d0d0d8e4a1a0537622359431ce0b55a33d1fc476e7342636e91",
+    "p02-r1/op.launch.b2-radio.mp3": "8fe5c9d5f91105f22d6f605b687ce6f80e63a5953d31481229030d3a13a7e1ce",
+    "p02-r1/op.arrival.b1-clean.mp3": "58dc13288408d906f616662a1e49a7a72c3127992c8875fd2dc156a39280e730",
+    "p02-r1/op.arrival.b1-radio.mp3": "3bfb40098a8156ba2216e1a4e291427bef4aca4fc15b39c52d81d989b06dd7c2",
+    "p02-r1/op.hq.critical.original.b1-clean.mp3": "2267c016e92d1cb1a262a750b3b98a6cb61f5b039ea54b52ab56a9a9305a0796",
+    "p02-r1/op.hq.critical.original.b1-radio.mp3": "2b5892778c1590e34d32bb838f44cf2871f1fd3701bf7573fb44544e3fe19c05",
+    "p02-r1/op.victory.b1-clean.mp3": "6b738dcb5e690d17eafb15227a11bb4c9f22322835bdede37224ee8a0f80e8a6",
+    "p02-r1/op.victory.b1-radio.mp3": "0889a9b4f10b8fffb004808f761ed6094696e48ab60d9441ed681e1a41d32883",
+    "p02-r1/op.defeat.b1-clean.mp3": "fd2901227197dfc0109faa9aa90cd49541dc75bb6e8314f7d76a3b02112827ff",
+    "p02-r1/op.defeat.b1-radio.mp3": "51b5125fe226411e5c93f47616375e425d0006956c869ae45c6d40ce43603a27",
+    "p02-r1/op.arrival.b2-clean.mp3": "d6a6259d430bd02504786dbccb0ee234cdf39b8686d7a873880a01920c2d7729",
+    "p02-r1/op.arrival.b2-radio.mp3": "e6ef0b07bea4064cc80e5564bd2cdd3766aeb8b55c5b8ffcb43e3fe6e3e967b7",
+    "p02-r1/op.hq.critical.original.b2-clean.mp3": "248ac7ea961a368c577731d03ef3e7110795affdbce13f1cb3767bb4c1a3e0cd",
+    "p02-r1/op.hq.critical.original.b2-radio.mp3": "2a3d6b027358b72ab7924c059101599a05822238c19db843bf960bbadb5ddca1",
+    "p02-r1/op.victory.b2-clean.mp3": "c501f5a4e55219011c4b48bb9dcf3995d7261f9b331912da8b9d9ed5eded5f48",
+    "p02-r1/op.victory.b2-radio.mp3": "5dfe73237e13541eb00eed5236f59907547c519cfdb5257c6cf650843430e0ca",
+    "p02-r1/op.defeat.b2-clean.mp3": "4000bf4f0b16f876543ce4882007695a4860512cbde7bd967349e9308f28d4a2",
+    "p02-r1/op.defeat.b2-radio.mp3": "fa7fe1f8896b7fa5d02f4329932d5b1a5847b8b22e6dabecd2ca6ca93ab68a91"
+  }
+}

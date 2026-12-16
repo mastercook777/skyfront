@@ -1253,6 +1253,361 @@
         "p01-r12/report.json": "cf9a4267869d1c8a54df61bcef9fa1402f012805710d9189dc2f53109062f4ff"
       },
       "publishedAt": "2026-12-14T04:15:59.004324+00:00"
+    },
+    {
+      "version": {
+        "id": "P02-R1",
+        "label": "Rose V4 · B 声线试镜",
+        "run": 49757531748,
+        "report": "p02-r1/report.json",
+        "items": [
+          {
+            "id": "op.launch.b1",
+            "role": "operator",
+            "voice": "B1",
+            "voiceLabel": "B1 · 沉静",
+            "scene": "launch",
+            "sceneLabel": "出击许可",
+            "style": "沉静",
+            "identity": "Native General American English woman of about thirty. An intelligent, composed flight controller on a carrier bridge speaking to one pilot over a headset. Natural American vowels, clear consonants. Restrained, intimate screen acting. Cool, focused mezzo voice with a firm lower middle register and clean, smooth resonance. Say the callsign, a short beat, then give clearance with quiet authority. Stress cleared. Brisk falling finish.",
+            "direction": "呼号后短停。给出明确许可，尾音收稳。",
+            "text": "Vanguard, you're cleared for launch.",
+            "synthesisText": "Vanguard, you're cleared for launch.",
+            "seconds": 2.4,
+            "encoded_seconds": {
+              "clean": 2.448,
+              "radio": 2.448
+            },
+            "files": {
+              "clean": "p02-r1/op.launch.b1-clean.mp3",
+              "radio": "p02-r1/op.launch.b1-radio.mp3"
+            },
+            "seed": 26121701,
+            "wall": 32.19,
+            "maxSeconds": 8,
+            "runtimeLimit": 2.5,
+            "fitsRuntime": true,
+            "runtimeId": "op.launch",
+            "source_revision": "p02-r1",
+            "method": "VoiceDesign",
+            "reference_id": "op.launch.b1",
+            "wav_sha256": "4633d470f4423f3688f2f9865865c291fd0a94584d26e6f42ee8b952d8f3fb33"
+          },
+          {
+            "id": "op.launch.b2",
+            "role": "operator",
+            "voice": "B2",
+            "voiceLabel": "B2 · 温润",
+            "scene": "launch",
+            "sceneLabel": "出击许可",
+            "style": "温润",
+            "identity": "Native General American English woman of about thirty. An intelligent, composed flight controller on a carrier bridge speaking to one pilot over a headset. Natural American vowels, clear consonants. Restrained, intimate screen acting. An elegant mid-register speaking voice, warm, clear and gently textured with a cool, steady core. Quick, precise clearance. One small pause after Vanguard. Understated affection for the pilot behind the professionalism. Firm downward ending.",
+            "direction": "呼号后短停。给出明确许可，尾音收稳。",
+            "text": "Vanguard, you're cleared for launch.",
+            "synthesisText": "Vanguard, you're cleared for launch.",
+            "seconds": 2.32,
+            "encoded_seconds": {
+              "clean": 2.376,
+              "radio": 2.376
+            },
+            "files": {
+              "clean": "p02-r1/op.launch.b2-clean.mp3",
+              "radio": "p02-r1/op.launch.b2-radio.mp3"
+            },
+            "seed": 26121800,
+            "wall": 15.44,
+            "maxSeconds": 8,
+            "runtimeLimit": 2.5,
+            "fitsRuntime": true,
+            "runtimeId": "op.launch",
+            "source_revision": "p02-r1",
+            "method": "VoiceDesign",
+            "reference_id": "op.launch.b2",
+            "wav_sha256": "0df5852eb57c48d8ef2fa25ebeeb2b1ef1ed4b30d36815f1e1a54501b15058e4"
+          },
+          {
+            "id": "op.arrival.b1",
+            "role": "operator",
+            "voice": "B1",
+            "voiceLabel": "B1 · 沉静",
+            "scene": "arrival",
+            "sceneLabel": "战术简报",
+            "style": "沉静",
+            "identity": "Native General American English woman of about thirty. An intelligent, composed flight controller on a carrier bridge speaking to one pilot over a headset. Natural American vowels, clear consonants. Restrained, intimate screen acting. Cool, focused mezzo voice with a firm lower middle register and clean, smooth resonance. Say the callsign, a short beat, then give clearance with quiet authority. Stress cleared. Brisk falling finish.",
+            "direction": "两道命令紧密衔接，明确目标。",
+            "text": "Secure the outposts. Push toward enemy HQ.",
+            "synthesisText": "Secure the outposts. Push toward enemy HQ.",
+            "seconds": 3.243,
+            "encoded_seconds": {
+              "clean": 3.312,
+              "radio": 3.312
+            },
+            "files": {
+              "clean": "p02-r1/op.arrival.b1-clean.mp3",
+              "radio": "p02-r1/op.arrival.b1-radio.mp3"
+            },
+            "seed": 26121710,
+            "wall": 22.13,
+            "maxSeconds": 8,
+            "runtimeLimit": 3.4,
+            "fitsRuntime": true,
+            "runtimeId": "op.arrival",
+            "source_revision": "p02-r1",
+            "method": "Base ICL",
+            "reference_id": "op.launch.b1",
+            "wav_sha256": "54a3fc404fbb4a0eedfe8a9b195d97bca00e7ebe9d5b4dad3a6b7504f360ea1b"
+          },
+          {
+            "id": "op.hq.critical.original.b1",
+            "role": "operator",
+            "voice": "B1",
+            "voiceLabel": "B1 · 沉静",
+            "scene": "hq-critical",
+            "sceneLabel": "总部危急",
+            "style": "沉静",
+            "identity": "Native General American English woman of about thirty. An intelligent, composed flight controller on a carrier bridge speaking to one pilot over a headset. Natural American vowels, clear consonants. Restrained, intimate screen acting. Cool, focused mezzo voice with a firm lower middle register and clean, smooth resonance. Say the callsign, a short beat, then give clearance with quiet authority. Stress cleared. Brisk falling finish.",
+            "direction": "第一句报险，第二句对驾驶员说，紧迫中带关心。",
+            "text": "HQ critical. We need you back.",
+            "synthesisText": "HQ critical! We need you back.",
+            "seconds": 2.591,
+            "encoded_seconds": {
+              "clean": 2.64,
+              "radio": 2.64
+            },
+            "files": {
+              "clean": "p02-r1/op.hq.critical.original.b1-clean.mp3",
+              "radio": "p02-r1/op.hq.critical.original.b1-radio.mp3"
+            },
+            "seed": 26121720,
+            "wall": 19.66,
+            "maxSeconds": 8,
+            "runtimeLimit": 3,
+            "fitsRuntime": true,
+            "runtimeId": "op.hq.critical.original",
+            "source_revision": "p02-r1",
+            "method": "Base ICL",
+            "reference_id": "op.launch.b1",
+            "wav_sha256": "9f0a0a05fa28923fe95c2e8ff060cabf9803303f51a2bebb749f4f806034f548"
+          },
+          {
+            "id": "op.victory.b1",
+            "role": "operator",
+            "voice": "B1",
+            "voiceLabel": "B1 · 沉静",
+            "scene": "victory",
+            "sceneLabel": "胜利",
+            "style": "沉静",
+            "identity": "Native General American English woman of about thirty. An intelligent, composed flight controller on a carrier bridge speaking to one pilot over a headset. Natural American vowels, clear consonants. Restrained, intimate screen acting. Cool, focused mezzo voice with a firm lower middle register and clean, smooth resonance. Say the callsign, a short beat, then give clearance with quiet authority. Stress cleared. Brisk falling finish.",
+            "direction": "先向全队确认，再带一点释然。",
+            "text": "Mission complete. We did it!",
+            "synthesisText": "Mission complete. We did it!",
+            "seconds": 1.573,
+            "encoded_seconds": {
+              "clean": 1.632,
+              "radio": 1.632
+            },
+            "files": {
+              "clean": "p02-r1/op.victory.b1-clean.mp3",
+              "radio": "p02-r1/op.victory.b1-radio.mp3"
+            },
+            "seed": 26121730,
+            "wall": 11.66,
+            "maxSeconds": 8,
+            "runtimeLimit": 3,
+            "fitsRuntime": true,
+            "runtimeId": "op.victory",
+            "source_revision": "p02-r1",
+            "method": "Base ICL",
+            "reference_id": "op.launch.b1",
+            "wav_sha256": "ef3d5dc03286c95419dfdf7534caabbfb678c0aaca5254c27d5c0a931372062f"
+          },
+          {
+            "id": "op.defeat.b1",
+            "role": "operator",
+            "voice": "B1",
+            "voiceLabel": "B1 · 沉静",
+            "scene": "defeat",
+            "sceneLabel": "败北",
+            "style": "沉静",
+            "identity": "Native General American English woman of about thirty. An intelligent, composed flight controller on a carrier bridge speaking to one pilot over a headset. Natural American vowels, clear consonants. Restrained, intimate screen acting. Cool, focused mezzo voice with a firm lower middle register and clean, smooth resonance. Say the callsign, a short beat, then give clearance with quiet authority. Stress cleared. Brisk falling finish.",
+            "direction": "接受损失，克制地指挥撤退。",
+            "text": "Mission lost. Fall back.",
+            "synthesisText": "Mission lost. Fall back.",
+            "seconds": 1.849,
+            "encoded_seconds": {
+              "clean": 1.92,
+              "radio": 1.92
+            },
+            "files": {
+              "clean": "p02-r1/op.defeat.b1-clean.mp3",
+              "radio": "p02-r1/op.defeat.b1-radio.mp3"
+            },
+            "seed": 26121740,
+            "wall": 13.91,
+            "maxSeconds": 8,
+            "runtimeLimit": 3,
+            "fitsRuntime": true,
+            "runtimeId": "op.defeat",
+            "source_revision": "p02-r1",
+            "method": "Base ICL",
+            "reference_id": "op.launch.b1",
+            "wav_sha256": "16b935f748504b1e75dae32737b98be7bbaa5c01d407b4a890620fac0c53107c"
+          },
+          {
+            "id": "op.arrival.b2",
+            "role": "operator",
+            "voice": "B2",
+            "voiceLabel": "B2 · 温润",
+            "scene": "arrival",
+            "sceneLabel": "战术简报",
+            "style": "温润",
+            "identity": "Native General American English woman of about thirty. An intelligent, composed flight controller on a carrier bridge speaking to one pilot over a headset. Natural American vowels, clear consonants. Restrained, intimate screen acting. An elegant mid-register speaking voice, warm, clear and gently textured with a cool, steady core. Quick, precise clearance. One small pause after Vanguard. Understated affection for the pilot behind the professionalism. Firm downward ending.",
+            "direction": "两道命令紧密衔接，明确目标。",
+            "text": "Secure the outposts. Push toward enemy HQ.",
+            "synthesisText": "Secure the outposts. Push toward enemy HQ.",
+            "seconds": 3.688,
+            "encoded_seconds": {
+              "clean": 3.744,
+              "radio": 3.744
+            },
+            "files": {
+              "clean": "p02-r1/op.arrival.b2-clean.mp3",
+              "radio": "p02-r1/op.arrival.b2-radio.mp3"
+            },
+            "seed": 26121810,
+            "wall": 52.03,
+            "maxSeconds": 8,
+            "runtimeLimit": 3.4,
+            "fitsRuntime": false,
+            "runtimeId": "op.arrival",
+            "source_revision": "p02-r1",
+            "method": "Base ICL",
+            "reference_id": "op.launch.b2",
+            "wav_sha256": "b557644105af5a52629976747630d394cc365f45d04a3b8ee54b5fdc572aa94d"
+          },
+          {
+            "id": "op.hq.critical.original.b2",
+            "role": "operator",
+            "voice": "B2",
+            "voiceLabel": "B2 · 温润",
+            "scene": "hq-critical",
+            "sceneLabel": "总部危急",
+            "style": "温润",
+            "identity": "Native General American English woman of about thirty. An intelligent, composed flight controller on a carrier bridge speaking to one pilot over a headset. Natural American vowels, clear consonants. Restrained, intimate screen acting. An elegant mid-register speaking voice, warm, clear and gently textured with a cool, steady core. Quick, precise clearance. One small pause after Vanguard. Understated affection for the pilot behind the professionalism. Firm downward ending.",
+            "direction": "第一句报险，第二句对驾驶员说，紧迫中带关心。",
+            "text": "HQ critical. We need you back.",
+            "synthesisText": "HQ critical! We need you back.",
+            "seconds": 2.305,
+            "encoded_seconds": {
+              "clean": 2.376,
+              "radio": 2.376
+            },
+            "files": {
+              "clean": "p02-r1/op.hq.critical.original.b2-clean.mp3",
+              "radio": "p02-r1/op.hq.critical.original.b2-radio.mp3"
+            },
+            "seed": 26121820,
+            "wall": 15.1,
+            "maxSeconds": 8,
+            "runtimeLimit": 3,
+            "fitsRuntime": true,
+            "runtimeId": "op.hq.critical.original",
+            "source_revision": "p02-r1",
+            "method": "Base ICL",
+            "reference_id": "op.launch.b2",
+            "wav_sha256": "0de146b593b86bbda7cc2ba1d482c5583fd6e7d02d82c0509c3f34e0a27739c1"
+          },
+          {
+            "id": "op.victory.b2",
+            "role": "operator",
+            "voice": "B2",
+            "voiceLabel": "B2 · 温润",
+            "scene": "victory",
+            "sceneLabel": "胜利",
+            "style": "温润",
+            "identity": "Native General American English woman of about thirty. An intelligent, composed flight controller on a carrier bridge speaking to one pilot over a headset. Natural American vowels, clear consonants. Restrained, intimate screen acting. An elegant mid-register speaking voice, warm, clear and gently textured with a cool, steady core. Quick, precise clearance. One small pause after Vanguard. Understated affection for the pilot behind the professionalism. Firm downward ending.",
+            "direction": "先向全队确认，再带一点释然。",
+            "text": "Mission complete. We did it!",
+            "synthesisText": "Mission complete. We did it!",
+            "seconds": 1.949,
+            "encoded_seconds": {
+              "clean": 2.016,
+              "radio": 2.016
+            },
+            "files": {
+              "clean": "p02-r1/op.victory.b2-clean.mp3",
+              "radio": "p02-r1/op.victory.b2-radio.mp3"
+            },
+            "seed": 26121830,
+            "wall": 14.21,
+            "maxSeconds": 8,
+            "runtimeLimit": 3,
+            "fitsRuntime": true,
+            "runtimeId": "op.victory",
+            "source_revision": "p02-r1",
+            "method": "Base ICL",
+            "reference_id": "op.launch.b2",
+            "wav_sha256": "124acffe1ff6bd55a486e464f030d18df9185a3d2febcfc55741808ce5502bd4"
+          },
+          {
+            "id": "op.defeat.b2",
+            "role": "operator",
+            "voice": "B2",
+            "voiceLabel": "B2 · 温润",
+            "scene": "defeat",
+            "sceneLabel": "败北",
+            "style": "温润",
+            "identity": "Native General American English woman of about thirty. An intelligent, composed flight controller on a carrier bridge speaking to one pilot over a headset. Natural American vowels, clear consonants. Restrained, intimate screen acting. An elegant mid-register speaking voice, warm, clear and gently textured with a cool, steady core. Quick, precise clearance. One small pause after Vanguard. Understated affection for the pilot behind the professionalism. Firm downward ending.",
+            "direction": "接受损失，克制地指挥撤退。",
+            "text": "Mission lost. Fall back.",
+            "synthesisText": "Mission lost. Fall back.",
+            "seconds": 2.025,
+            "encoded_seconds": {
+              "clean": 2.088,
+              "radio": 2.088
+            },
+            "files": {
+              "clean": "p02-r1/op.defeat.b2-clean.mp3",
+              "radio": "p02-r1/op.defeat.b2-radio.mp3"
+            },
+            "seed": 26121840,
+            "wall": 14.65,
+            "maxSeconds": 8,
+            "runtimeLimit": 3,
+            "fitsRuntime": true,
+            "runtimeId": "op.defeat",
+            "source_revision": "p02-r1",
+            "method": "Base ICL",
+            "reference_id": "op.launch.b2",
+            "wav_sha256": "280a15c6b9afbe006f290c8157a30fe5c2086ac5f5ab4ad8dd478e03b40fdccf"
+          }
+        ]
+      },
+      "assets": {
+        "p02-r1/manifest.json": "7a021e953762a124d867be9bfb8790e1b638a39a82eba110efb949b3ea1828b9",
+        "p02-r1/op.arrival.b1-clean.mp3": "58dc13288408d906f616662a1e49a7a72c3127992c8875fd2dc156a39280e730",
+        "p02-r1/op.arrival.b1-radio.mp3": "3bfb40098a8156ba2216e1a4e291427bef4aca4fc15b39c52d81d989b06dd7c2",
+        "p02-r1/op.arrival.b2-clean.mp3": "d6a6259d430bd02504786dbccb0ee234cdf39b8686d7a873880a01920c2d7729",
+        "p02-r1/op.arrival.b2-radio.mp3": "e6ef0b07bea4064cc80e5564bd2cdd3766aeb8b55c5b8ffcb43e3fe6e3e967b7",
+        "p02-r1/op.defeat.b1-clean.mp3": "fd2901227197dfc0109faa9aa90cd49541dc75bb6e8314f7d76a3b02112827ff",
+        "p02-r1/op.defeat.b1-radio.mp3": "51b5125fe226411e5c93f47616375e425d0006956c869ae45c6d40ce43603a27",
+        "p02-r1/op.defeat.b2-clean.mp3": "4000bf4f0b16f876543ce4882007695a4860512cbde7bd967349e9308f28d4a2",
+        "p02-r1/op.defeat.b2-radio.mp3": "fa7fe1f8896b7fa5d02f4329932d5b1a5847b8b22e6dabecd2ca6ca93ab68a91",
+        "p02-r1/op.hq.critical.original.b1-clean.mp3": "2267c016e92d1cb1a262a750b3b98a6cb61f5b039ea54b52ab56a9a9305a0796",
+        "p02-r1/op.hq.critical.original.b1-radio.mp3": "2b5892778c1590e34d32bb838f44cf2871f1fd3701bf7573fb44544e3fe19c05",
+        "p02-r1/op.hq.critical.original.b2-clean.mp3": "248ac7ea961a368c577731d03ef3e7110795affdbce13f1cb3767bb4c1a3e0cd",
+        "p02-r1/op.hq.critical.original.b2-radio.mp3": "2a3d6b027358b72ab7924c059101599a05822238c19db843bf960bbadb5ddca1",
+        "p02-r1/op.launch.b1-clean.mp3": "f4f5d4414cba73e12c5a61247aeee2c7c5915ce43d3ddd9c32dbc736328705db",
+        "p02-r1/op.launch.b1-radio.mp3": "84b66790e6f711092aeb7485145da3d6e658867ce3b73925e7814a3fb1a3666e",
+        "p02-r1/op.launch.b2-clean.mp3": "b3b51588e2227d0d0d8e4a1a0537622359431ce0b55a33d1fc476e7342636e91",
+        "p02-r1/op.launch.b2-radio.mp3": "8fe5c9d5f91105f22d6f605b687ce6f80e63a5953d31481229030d3a13a7e1ce",
+        "p02-r1/op.victory.b1-clean.mp3": "6b738dcb5e690d17eafb15227a11bb4c9f22322835bdede37224ee8a0f80e8a6",
+        "p02-r1/op.victory.b1-radio.mp3": "0889a9b4f10b8fffb004808f761ed6094696e48ab60d9441ed681e1a41d32883",
+        "p02-r1/op.victory.b2-clean.mp3": "c501f5a4e55219011c4b48bb9dcf3995d7261f9b331912da8b9d9ed5eded5f48",
+        "p02-r1/op.victory.b2-radio.mp3": "5dfe73237e13541eb00eed5236f59907547c519cfdb5257c6cf650843430e0ca",
+        "p02-r1/report.json": "bbdfee3aa1ab54cda88c513ad8ac4de69450da77ab2a62954f040b0696dbdff5"
+      },
+      "publishedAt": "2026-12-16T08:57:33.543722+00:00"
     }
   ]
 }
