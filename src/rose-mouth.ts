@@ -1,4 +1,4 @@
-import {clips} from './voice-rose-data';
+import {roseInk} from './rose-mouth-d11';
 import {tracks,voiceCel} from './rose-mouth-track';
 
 declare const __SKYFRONT_VERSION__:string;
@@ -11,7 +11,8 @@ const poses:HTMLButtonElement[]=[],lines:HTMLButtonElement[]=[];
 const loop=button('loop'),slow=button('slow'),stop=button('stop'),play=button('play');
 const pressed=(b:HTMLButtonElement,on:boolean)=>b.setAttribute('aria-pressed',String(on));
 const status=(s:string)=>el('status').textContent=s;
-el('build').textContent='D10 / '+__SKYFRONT_VERSION__;
+let classic=new URLSearchParams(location.search).get('version')==='d10';
+el('build').textContent='v'+__SKYFRONT_VERSION__;
 
 async function image(url:string){
   const art=new Image();
@@ -81,6 +82,17 @@ function compose(base:HTMLImageElement,sheet:HTMLImageElement,cel:number){
 
 let base:HTMLImageElement;
 let patches:HTMLCanvasElement[]=[];
+let legacy:HTMLCanvasElement[]=[],revised:HTMLCanvasElement[]=[];
+function compare(old:boolean){
+  classic=old;
+  patches=old?legacy:revised;
+  pressed(button('old'),old);
+  pressed(button('new'),!old);
+  poses.forEach((b,i)=>render(b.querySelector('canvas')!,i,534,326,72,44));
+  const shown=Math.max(0,current);
+  current=-1;
+  display(shown);
+}
 function render(dst:HTMLCanvasElement,id:number,x:number,y:number,w:number,h:number){
   const c=dst.getContext('2d')!;
   c.clearRect(0,0,dst.width,dst.height);
@@ -120,7 +132,7 @@ function choose(i:number){
   reset();
   selected=i;
   lines.forEach((b,j)=>pressed(b,j===i));
-  el('subtitle').textContent=clips[tracks[i].clip].text;
+  el('subtitle').textContent=tracks[i].text;
 }
 function speak(){
   reset();
@@ -128,7 +140,7 @@ function speak(){
   stop.disabled=false;
   pressed(play,true);
   status('载入中…');
-  audio.src='./voice-lab/'+clips[tracks[selected].clip].R12.radio;
+  audio.src='./voice-review/p02-r7/radio/'+tracks[selected].file;
   audio.playbackRate=rate;
   const fail=()=>{
     if(generation!==token)return;
@@ -185,23 +197,30 @@ async function init(){
   ]);
   if(art.naturalWidth!==820||art.naturalHeight!==960||sheet.naturalWidth!==1254||sheet.naturalHeight!==1254)throw Error('D10 art registration');
   base=art;
-  patches=labels.map((_,id)=>compose(art,sheet,id));
+  legacy=labels.map((_,id)=>compose(art,sheet,id));
+  revised=labels.map((_,id)=>roseInk(art,id,area));
   labels.forEach((label,i)=>{
     const b=document.createElement('button'),preview=document.createElement('canvas');
     preview.width=216;preview.height=132;
-    render(preview,i,534,326,72,44);
+
     b.append(preview,label);
     b.onclick=()=>{reset();display(i)};
     el('strip').append(b);
     poses.push(b);
   });
-  tracks.forEach(({clip},i)=>{
+  tracks.forEach(({label},i)=>{
     const b=document.createElement('button');
-    b.textContent=clips[clip].label;
+    b.textContent=label;
     b.onclick=()=>choose(i);
     el('lines').append(b);
     lines.push(b);
   });
+  compare(classic);
+  for(const old of [true,false]){
+    const b=button(old?'old':'new');
+    b.disabled=false;
+    b.onclick=()=>compare(old);
+  }
   choose(0);
   play.disabled=loop.disabled=false;
 }

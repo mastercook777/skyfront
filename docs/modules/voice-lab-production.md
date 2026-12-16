@@ -18,7 +18,11 @@ Review in Voice Lab and copy the whole batch feedback. Approval records are dist
 
 Browser discovery depends on raw GitHub or CDN reachability and propagation; cached registry entries can lag, especially on CDN fallback. The refresh control does not deploy or modify anything. Actions is still subject to runner quotas, and the branch is public. Historic local assets remain intact. Do not edit prior draft data in place.
 
-## Rose B casting · 2026-12-16
+## P02-R7 selection · 2026-12-16
+
+[Phone listening room](https://mastercook777.github.io/skyfront/voice-review/p02-r7/) · [D11 comparison](https://mastercook777.github.io/skyfront/rose-mouth.html?rev=324). The [playlist](../../public/voice-review/p02-r7/playlist.json) maps 23 runtime IDs to exact clean and radio MP3s with SHA-256. All 15 Rose lines changed. Use R7 B for launch, F3 for the second capture and C for victory. Ash retains six R12 clips and uses P2/P4 for shootdowns. The MP3s match existing Git objects under public/voice-lab in main at 44763fb and [voice-lab-assets at a1a05a2](https://github.com/mastercook777/skyfront/tree/a1a05a2300b80868af5b3f681487323a1e4e8142/public/voice-lab). Lossless masters and review records remain local. Keep the game on its current R12 pack until the scene integration is reviewed. No audition source, model reference or private feedback export is needed at runtime.
+
+## Rose B casting · 2026-12-16 (historical)
 
 [Portrait review](https://mastercook777.github.io/skyfront/voice-rose.html) compares five unchanged R12 scripts using the approved Rose V4 rig. The small mouth overlay follows a short RMS window, without phoneme detection. Reduced motion holds the portrait. This entry does not change the game catalog.
 

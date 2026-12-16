@@ -1,10 +1,10 @@
-# Current handoff — v0.5.323
+# Current handoff — v0.5.324
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
-## Rose V4 mouth review · v0.5.323
+## Rose V4 mouth review · v0.5.324
 
-[Review D10](https://mastercook777.github.io/skyfront/rose-mouth.html). Five poses, detail, comms crop, loop and three hand-timed R12 lines. Local build, nine focused tests and Chrome viewport checks at 1280×720, 390×844 and 844×390 passed. Awaiting visual and physical phone review before Ash. Production portraits remain unchanged.
+[Review D11](https://mastercook777.github.io/skyfront/rose-mouth.html?rev=324). Switch D11/D10 during playback. Review the full face at normal speed first. The three lines now use P02 including the approved R7 B launch. [Listen to all 23 selections](https://mastercook777.github.io/skyfront/voice-review/p02-r7/). Preview only. Local build and 11 focused tests passed. Verified both signals against 46 published Git blobs. Production audio remains R12. Physical phone and producer review pending. Production portraits unchanged.
 
 ## Bastion close defense · v0.5.322
 

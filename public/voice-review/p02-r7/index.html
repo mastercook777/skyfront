@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1827">
+<link rel="icon" href="data:,">
+<title>Rose 与 Ash · 配音主选 | Skyfront</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ice:#8de5ee;--edge:#34465c;background:#0b1320;color:#eef4fc;font:15px/1.45 system-ui,sans-serif}
+body{max-width:740px;margin:auto;padding:0 max(14px,env(safe-area-inset-left)) 40px max(14px,env(safe-area-inset-right))}
+nav,header,form,.take{display:flex;align-items:center;gap:10px}
+nav{justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--edge)}
+b{font:italic bold 18px Arial;letter-spacing:2px}
+a,small{color:var(--ice)}
+a{font-size:14px;text-underline-offset:3px}
+header{justify-content:space-between;margin:16px 0}
+h1{font-size:20px;margin:0}
+small,.role,em{font:600 12px/1.45 Consolas,monospace;letter-spacing:.04em}
+section{background:#0f1c2e;padding:12px;border:1px solid var(--edge)}
+#current{display:block;color:var(--ice);font-size:14px}
+p{font-size:17px;min-height:2.8em;margin:6px 0}
+audio{width:100%;display:block;height:41px}
+button{color:inherit;font:inherit;border:1px solid var(--edge);background:#172539;padding:9px 12px;cursor:pointer;touch-action:manipulation}
+button[aria-pressed=true]{background:#203c50;border-color:var(--ice);color:var(--ice)}
+form{gap:6px;margin-bottom:12px}
+form button{min-height:42px;flex:1;padding:6px 4px}
+label{font-size:14px;display:flex;align-items:center;padding:8px}
+input{accent-color:var(--ice);width:17px;height:17px}
+.filters{position:sticky;top:0;background:#0b1320;padding:12px 0;margin:0;z-index:1}
+.take{width:100%;text-align:left;min-height:63px;padding:9px;border:0;border-bottom:1px solid var(--edge);background:#111d2d}
+.take[aria-current=true]{background:#1c3548;box-shadow:inset 3px 0 var(--ice)}
+.take span{flex:1;font-size:14px}
+.take strong{display:block;font-size:13px;color:#b3c5d8;font-weight:500}
+.take em{color:#ffcf83;font-size:11px}
+.role{width:53px;color:var(--ice);text-align:center}
+.ash{color:#ffcf83}
+#notice{color:#ffcf83}
+@media(min-width:600px){.take span{font-size:16px}.take{padding:12px}}
+</style>
+</head>
+<body>
+<nav><b>SKYFRONT</b><a href="../../rose-mouth.html?rev=324">Rose 口型对照 ↗</a></nav>
+<header><h1>角色配音主选</h1><small>P02-R7　/　23 句</small></header>
+<section>
+<form id="signal"><button type="button" value="radio" aria-pressed="true">无线电</button><button type="button" value="clean" aria-pressed="false">干声</button><label><input type="checkbox" id="auto"> 连播</label></form>
+<strong id="current">载入中…</strong>
+<p id="words" lang="en"></p>
+<audio controls preload="none"></audio>
+<div id="notice" role="status"></div>
+</section>
+<form class="filters"><button type="button" value="all" aria-pressed="true">全部 23</button><button type="button" value="op" aria-pressed="false">Rose 15</button><button type="button" value="pilot" aria-pressed="false">Ash 8</button></form>
+<div id="list"></div>
+<script type="module">
+const el=id=>document.getElementById(id);
+const audio=document.querySelector('audio');
+const roles={op:'Rose',pilot:'Ash'};
+const scenes=['出击许可 · B','出击回应','战术简报','占领据点','丢失据点','总部受袭','总部危急','机体危急','胜利 · C','胜利','败北','败北','平局','击落敌机 1','击落敌机 2','被击落 · P2','占领据点 · F3','丢失据点 2','总部受袭 2','总部危急 2','机体危急 2','被击落 · P4','击落敌机 3'];
+let selected=0,signal='radio',filter='all',tracks=[];
+const rows=[];
+function show(i,play){
+  selected=i;
+  const t=tracks[i];
+  el('notice').textContent='';
+  el('current').textContent=roles[t.runtimeId.split('.')[0]]+'　/　'+scenes[i];
+  el('words').textContent=t.text;
+  rows.forEach((b,j)=>b.setAttribute('aria-current',String(j===i)));
+  audio.src=t.files[signal].path;
+  if(play)audio.play().catch(e=>{if(e.name!=='AbortError')el('notice').textContent='请点播放器重试'});
+}
+function option(group,choose){
+  const buttons=document.querySelectorAll(group+' button');
+  buttons.forEach(b=>b.onclick=()=>{
+    if(!tracks.length)return;
+    buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    choose(b.value);
+  });
+}
+option('#signal',s=>{signal=s;show(selected,true)});
+option('.filters',role=>{
+  filter=role;
+  rows.forEach(row=>{row.style.display=filter==='all'||row.dataset.role===filter?'':'none'});
+  if(rows[selected].style.display==='none')show(rows.findIndex(b=>!b.style.display),false);
+});
+audio.onended=()=>{
+  if(!el('auto').checked)return;
+  const next=rows.findIndex((b,i)=>i>selected&&!b.style.display);
+  if(next>=0)show(next,true);
+};
+window.addEventListener('pagehide',()=>audio.pause());
+try{
+  const response=await fetch('playlist.json');
+  if(!response.ok)throw Error();
+  tracks=(await response.json()).tracks;
+  tracks.forEach((t,i)=>{
+    const b=document.createElement('button'),role=t.runtimeId.split('.')[0];
+    b.type='button';b.className='take';b.dataset.role=role;
+    b.innerHTML='<div class="role"></div><span><strong></strong></span><em></em>';
+    b.firstChild.textContent=roles[role];
+    if(role==='pilot')b.firstChild.classList.add('ash');
+    b.querySelector('strong').textContent=String(i+1).padStart(2,'0')+'　'+scenes[i];
+    b.querySelector('span').append(t.text);
+    b.lastChild.textContent=t.take===t.runtimeId?'沿用':'▶';
+    b.onclick=()=>show(i,true);
+    rows.push(b);el('list').append(b);
+  });
+  show(0,false);
+}catch{el('current').textContent='清单加载失败，请刷新重试'}
+</script>
+</body>
+</html>

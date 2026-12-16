@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 :root{color-scheme:dark;--ice:#8de5ee;--line:#36455b;--gold:#ffd58b;font:15px/1.45 system-ui,"Microsoft YaHei",sans-serif;color:#eff4fa;background:#090f19}
 body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 18% 42%,#22344c,transparent 75%)}
-main{width:min(1130px,100%);padding:12px max(18px,env(safe-area-inset-right)) 14px max(18px,env(safe-area-inset-left))}
+main{width:min(1130px,100%);padding:12px max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left))}
 header,.row,.controls,.playback,#lines{display:flex;align-items:center;gap:10px}
 header{height:48px;border-bottom:1px solid #60758b;margin-bottom:16px;gap:16px}
 b{font:bold italic 20px Arial;letter-spacing:2px}
@@ -59,3 +59,17 @@ progress::-webkit-progress-value{background:var(--ice)}
  .controls,.playback,#lines{gap:4px}.controls{padding-bottom:5px;margin-bottom:5px}
  button,#lines button{padding:5px 0;font-size:12px}.playback{margin:5px 0}p{font-size:12px}
 }
+
+.version{display:flex;gap:4px}
+.version button{padding:6px 14px;white-space:nowrap;font-size:14px}
+@media(max-height:610px) and (orientation:landscape){
+ .version button{padding:4px 12px;font-size:12px}
+ .panel>.row:first-child{margin-top:0}
+}
+@media(max-width:410px){
+ .version button{padding:5px 9px;font-size:13px}
+ .row{gap:5px}
+ #status{font-size:11px;letter-spacing:0}
+}
+
+.row a{font-size:13px;color:var(--ice);text-underline-offset:3px;padding:8px 0;margin:-8px 0}

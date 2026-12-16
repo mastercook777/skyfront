@@ -1,3 +1,6 @@
+## v0.5.324 — Rose V4 style and perspective study
+- Compare new three-quarter mouth drawings with D10 during uninterrupted P02 speech. Index the existing public tracks and add a mobile listening room with both signals for all 23 cues. Production stays on R12.
+
 ## v0.5.323 — Rose V4 dialogue study
 - Add an isolated five-pose review with paired lip shadows, full portrait, detail, radio crop, slow playback and three timed R12 lines.
 

@@ -245,6 +245,10 @@ R1: formal root mounts the same approved Opening/Title in a persistent document;
 
 D01: producer authorizes isolated Dialogue Animation tab in Cinematic Studio, /dialogue.html. Use approved OP helmet pilot and exact Hub P3.10 Operator. Closed pose is original; local feathered mouth patch, three approximate states and adjustable registration/cadence. Manual/loop and P01/local audio preview, independent local presets and JSON. No phoneme sync, production binding or locked asset modification. Producer must approve actual appearance before reuse.
 
+## D11 Rose V4 style and perspective review
+
+Default at /rose-mouth.html. Switch between D11 and the D10 reference without restarting the voice or changing the selected pose. D11 uses individual Canvas drawings aligned to the original 820 × 960 plate, with asymmetric corners, muted teeth, softened ink and the original lower-lip shadow placed per exposure. Judge the normal-size face during speech first. Both modes use the same P02 timing and neutral plate. R7 B launch, B3 HQ and R5 C victory are hand-timed to the selected radio clips. The original D10 timing below is historical. No production binding.
+
 ## D10 Rose V4 isolated dialogue study
 
 Use /rose-mouth.html. Closed uses the exact unpadded operator ink plate. The candidate atlas art/op/candidates/rose-v4-mouth-d10.png was generated with that plate as the image reference. Each exposure carries its own lip, glint and sublabial shadow. Register the skin gap once and cover both old corners and the old shadow before playback. Check the lower edge and gap across all poses, at radio size and in motion. Launch, critical HQ and victory use R12 with manually timed cues, including silent holds. Head and jaw stay still for inspection. Keep the approved production D06/D09, C2 and opening untouched until review.
