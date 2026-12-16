@@ -8,7 +8,10 @@ test('C2 uses one live cast and yields to both Hub terminals',async({page})=>{
  await expect(root).toHaveAttribute('data-bay-detail','dock');
  await expect(root.locator('.hangar-nav .mr-lens')).toHaveCount(3);
  const strip=root.locator('.mr-strip');
- await expect(strip.locator('#sortie')).toBeVisible();
+ const launchKey=strip.locator('#sortie');
+ const sweep=()=>launchKey.evaluate(el=>getComputedStyle(el,'::after').animationName);
+ await expect(launchKey).toBeVisible();
+ await expect.poll(sweep).toBe('mr-sweep');
  await expect(root).toHaveAttribute('data-pitch','23');
  await expect(root).toHaveAttribute('data-escort-serials','02,03');
  await expect(root).toHaveAttribute('data-frame-anchor','right-antenna');
@@ -34,15 +37,18 @@ test('C2 uses one live cast and yields to both Hub terminals',async({page})=>{
   await expect(station).toBeVisible();
   await expect(station.locator('.op-portrait')).not.toHaveCSS('filter',/drop-shadow/);
   await strip.locator('#'+button).click();
-  await expect(strip.locator('#sortie')).toHaveAttribute('aria-disabled','true');
+  await expect(launchKey).toHaveAttribute('aria-disabled','true');
+  await expect.poll(sweep).toBe('none');
   await expect(station).toBeHidden();
   await page.getByRole('button',{name:cancel}).click();
+  await expect.poll(sweep).toBe('mr-sweep');
   await expect(station).toBeVisible();
  }
  await page.locator('#unit').click();
  await expect(page.locator('#sortie')).toHaveAttribute('href',launch!);
  await page.emulateMedia({reducedMotion:'reduce'});
  await expect(root).toHaveAttribute('data-tilt','off');
+ await expect.poll(sweep).toBe('none');
  await expect(cast).toHaveAttribute('data-hair-cel','0');
  await expect(cast).toHaveCSS('scale','none');
  await expect(station.locator('.op-portrait')).toHaveCSS('transition-duration','0s');

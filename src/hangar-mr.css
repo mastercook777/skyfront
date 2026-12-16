@@ -59,23 +59,42 @@
 #hangar[data-ui=mr] .hangar-nav .hangar-button.active{
  color:white;
 }
+/* A second, offset rim shows the thickness of the selected pane. */
+#hangar[data-ui=mr] .hangar-nav .hangar-button.active:after{
+ all:unset;content:"";pointer-events:none;position:absolute;z-index:-2;
+ inset:7% -3.2% -2% 2.5%;clip-path:var(--prism);
+ background:linear-gradient(116deg,#95eafa80,#67daff13 23%,transparent 54%,#b5efff53);
+ box-shadow:inset 0 -1px #92edff7d,inset -1px 0 #beffffb8;
+}
+#hangar[data-ui=mr] .hangar-nav .hangar-button>*{pointer-events:none}
 #hangar[data-ui=mr] .hangar-nav .active .mr-lens{
- transform:translateX(1.4%) scale(1.055,1.028);
+ transform:translateX(1.8%) scale(1.066,1.035);
 }
 #hangar[data-ui=mr] .hangar-nav .active .mr-lens:before{
  background:
-  radial-gradient(ellipse 38% 12% at calc(26% + var(--glint)) 0,#fff,#87fcff55 45%,transparent),
-  linear-gradient(119deg,transparent 28%,#9ff9ff1c 48%,transparent 48.4%,transparent 70%,#d4fdff21 95%),
-  linear-gradient(180deg,#c8fdff24,transparent 18%,transparent 88%,#82ecff26),
-  linear-gradient(110deg,#0c6c87eb,#0b354cf7 43%,#155577db 78%,#1c739584);
- background-position:0 0,var(--glint) var(--lift),0 0,0 0;
- box-shadow:inset 5px 0 #7efaff,inset 9px 0 19px #49e3ff47;
+  radial-gradient(ellipse 37% 13% at calc(26% + var(--glint)) 0,#fff,#87fcff55 45%,transparent),
+  radial-gradient(ellipse 36% 80% at 18% 49%,#21c8f14a,transparent),
+  linear-gradient(116deg,#d6ffff16 0 45%,transparent 45.4% 77%,#acf2ff19 77.4%),
+  linear-gradient(110deg,#075e77f0,#07344aea 45%,#154563c7 76%,#0c658574);
+ background-position:0 0,0 0,var(--glint) var(--lift),0 0;
+ box-shadow:inset 4px 0 #a9faff,inset 0 0 11px #5bd5ee59;
 }
 #hangar[data-ui=mr] .hangar-nav .active .mr-lens:after{
  background:
   radial-gradient(ellipse 37% 22% at calc(25% + var(--glint)) 0,white,#96fbff 30%,transparent 100%),
-  linear-gradient(110deg,#b4ffff 5%,#46efff 16%,#87d7f97a 40%,#bcefff99 65%,#e3fefd 88%,#91a9ff);
+  linear-gradient(110deg,#b4ffff 5%,#46efff 16%,#87d7f97a 45%,#bcefff99 65%,#e3fefd 88%,#91a9ff);
 }
+#hangar[data-ui=mr] .mr-spot{
+ position:absolute;inset:0;opacity:0;z-index:1;
+ background:radial-gradient(ellipse 42% 93% at var(--spot,20% 50%),#9eeeff4a,transparent);
+}
+@media(hover:hover){
+ #hangar[data-ui=mr] .hangar-nav .hangar-button:hover .mr-spot{opacity:1}
+}
+#hangar[data-ui=mr] .hangar-nav .hangar-button:is(:focus-visible,[data-pad-selected]) .mr-lens{
+ box-shadow:inset 0 0 0 3px #ccfaff;
+}
+#hangar[data-ui=mr] .hangar-nav .hangar-button:active .mr-lens{filter:brightness(1.28)}
 #hangar[data-ui=mr] .hangar-nav .active svg{
  color:#eaffff;filter:none;
  translate:calc(var(--hub-tilt-x,0px) * .85) calc(var(--hub-tilt-y,0px) * .9);
@@ -87,31 +106,47 @@
 }
 @media(prefers-reduced-motion:no-preference){
  #hangar[data-ui=mr] .hangar-button :is(.mr-lens,span){transition:filter .18s,transform .24s cubic-bezier(.2,.8,.3,1)}
+ #hangar[data-ui=mr] .mr-spot{transition:opacity .15s}
+ #hangar[data-ui=mr] .hangar-nav .hangar-button:active .mr-lens{transform:scale(.99);transition-duration:.07s}
+ #hangar[data-ui=mr] .hangar-nav .active svg>*{transform-box:fill-box;transform-origin:center}
+ #hangar[data-ui=mr] #mission.active svg circle{animation:mr-acquire .42s ease-out}
+ #hangar[data-ui=mr] #unit.active .mr-door{animation:mr-open .37s ease-out}
+ #hangar[data-ui=mr] #unit.active .mr-plane{animation:mr-arrive .46s ease-out}
+ #hangar[data-ui=mr] #training.active .mr-project{animation:mr-project .45s ease-out}
 }
+@keyframes mr-acquire{
+ from{transform:scale(1.35) rotate(-35deg);opacity:.2}
+ 62%{transform:scale(.89) rotate(5deg)}
+}
+@keyframes mr-open{from{transform:translateX(var(--door-x));opacity:.4}}
+@keyframes mr-arrive{
+ 0%,18%{transform:translateY(4px) scale(.75);opacity:.42}
+ 74%{transform:translateY(-1px)}
+}
+@keyframes mr-project{from{transform:translateY(6px) scaleY(.25);opacity:.12}}
 
 /* Read the selection, adjust it, then launch. The whole strip is stable
    under head motion, including when a setup panel opens above it. */
 #hangar[data-ui=mr] .mr-strip{
- --gold:#ffcf7b;
  --cut: min(1.3cqw,2.4cqh);
  position:absolute;z-index:3;bottom:4.25%;left:2.65%;width:80.5%;height:max(56px,13.15%);
- display:grid;grid-template-columns:minmax(0,1fr) 26%;isolation:isolate;
+ display:grid;grid-template-columns:minmax(0,1fr) 28.5%;isolation:isolate;
 }
 #hangar[data-ui=mr] .mr-strip:before{
- content:"";position:absolute;inset:0 3% 0 -1%;pointer-events:none;z-index:-1;
+ content:"";position:absolute;inset:5% 27.8% 5% -1%;pointer-events:none;z-index:-1;
  background:
   linear-gradient(90deg,#8cd4e100 0,#bfe6f4b0 7%,#84cbeb52 43%,#84cbeb1a 80%) top/100% 1px no-repeat,
   linear-gradient(90deg,transparent,#5fbce970 13%,#608cab4f 48%,transparent) bottom/100% 1px no-repeat,
   linear-gradient(113deg,transparent 31%,#aae8ff0a 40%,transparent 40.2%),
   linear-gradient(100deg,#081a2a44,#0a1c2ee6 6%,#0d2234de 34%,#0b1a29ce 66%,#112231ab),
   linear-gradient(180deg,#8cd9ff3b,transparent);
- clip-path:polygon(0 var(--cut),var(--cut) 0,100% 0,100% 100%,0 100%);
+ clip-path:polygon(0 var(--cut),var(--cut) 0,100% 0,calc(100% - 2.2cqw) 100%,0 100%);
  backdrop-filter:blur(4px);
 }
 #hangar[data-ui=mr] .mr-strip .hangar-info{
  position:relative;inset:auto;width:auto;height:100%;min-height:0;
  display:grid;grid-template-columns:45% minmax(0,1fr);grid-template-rows:auto auto auto;
- padding:0 1.6cqw 0 2.1cqw;gap:.45cqh 1.1cqw;align-content:center;
+ padding:0 2.9cqw 0 2.1cqw;gap:.45cqh 1.1cqw;align-content:center;
  border:none;background:none;clip-path:none;text-shadow:0 1px 4px #051422;
 }
 #hangar[data-ui=mr] .mr-strip .hangar-info:after{
@@ -126,7 +161,7 @@
 }
 #hangar[data-ui=mr] .mr-strip #info-title{
  grid-area:2/1;margin:0;white-space:nowrap;color:#f4faff;
- font:italic 900 min(3.65cqh,1.91cqw)/1.04 Arial,sans-serif;
+ font:italic 900 min(3.55cqh,1.79cqw)/1.04 Arial,sans-serif;
  letter-spacing:-.029em;
 }
 #hangar[data-ui=mr][data-view=hangar] .mr-strip #info-title{font-size:min(4.42cqh,2.63cqw)}
@@ -163,8 +198,8 @@
 #hangar[data-ui=mr] .mr-strip #info-detail .dock-preview{width:calc(50% - .31cqw)}
 #hangar[data-ui=mr] .mr-strip :is(.dock-preview,#hub-deck-edit,#hub-course-edit):before{
  content:"";position:absolute;inset:1px;z-index:-1;clip-path:var(--key-cut);
- background:linear-gradient(115deg,#22506a 0,#153448 35%,#0d283c 75%,#1b4054 75.4%,#17374a);
- box-shadow:inset 0 2px #ccffff13,inset 0 -2px #6cdfff30;
+ background:linear-gradient(110deg,#1d4258,#112a3e 53%,#183a4e);
+ box-shadow:inset 0 1px #dbffff29;
 }
 #hangar[data-ui=mr] .mr-strip :is(.dock-preview,#hub-deck-edit,#hub-course-edit) svg:first-child{
  display:block;width:min(2.4cqw,4.35cqh);height:auto;color:#aff1ff;grid-area:1/1/3/2;
@@ -191,34 +226,79 @@
 #hangar[data-ui=mr] .mr-strip :is(button,#sortie):is(:focus-visible,[data-pad-selected]){
  outline:2px solid #e3fbff;outline-offset:-3px;filter:brightness(1.26);
 }
-#hangar[data-ui=mr] .mr-strip .hangar-foot{position:relative;inset:auto;width:auto;height:100%;filter:none}
+/* Keep the control itself fixed during parallax. Only the light and arrows move. */
+#hangar[data-ui=mr] .mr-strip .hangar-foot{
+ position:relative;inset:-3% auto auto;width:auto;height:106%;
+ filter:drop-shadow(0 3px 5px #140a02a6) drop-shadow(0 0 .55cqh #ffab366e);
+}
 #hangar[data-ui=mr] .mr-strip #sortie{
- --shape:polygon(10% 0,94% 0,100% 17%,100% 69%,88% 100%,0 100%,0 84%);
- display:flex;align-items:center;justify-content:center;gap:.8cqw;
- position:relative;isolation:isolate;inset:auto;padding:0 0 0 1.1cqw;
- color:#ffefce;clip-path:var(--shape);
- background:linear-gradient(125deg,#f6a44a 2%,#fff9d6 16%,#fbbe61 36%,#a0714599 62%,#ffda79);
- font:italic 900 min(4.94cqh,2.7cqw)/1.02 Arial,sans-serif;
- letter-spacing:.005em;text-shadow:0 1px 6px #311805;
+ --shape:polygon(10% 0,100% 0,100% 74%,91% 100%,0 100%,0 87%);
+ display:grid;grid-template-columns:76% 24%;align-items:center;justify-items:center;
+ position:relative;isolation:isolate;inset:auto;padding:0;gap:0;
+ color:#fff6da;text-shadow:0 1px 3px #120c03,0 0 10px #ffbb4936;
+ clip-path:var(--shape);
+ background:linear-gradient(112deg,#ffac2e,#fffddd 18%,#ffa82c 35%,#ffdc79 74%,#fff8b4 88%,#ffaa29);
+ font:italic 900 min(5.35cqh,2.95cqw)/1.02 Arial,sans-serif;
+ letter-spacing:-.015em;
 }
 #hangar[data-ui=mr] .mr-strip #sortie:before{
- inset:1.6px;background:
-  linear-gradient(118deg,#ffb44033 20%,transparent 20.5%,transparent 76%,#ffcd7e12 76.3%),
-  linear-gradient(166deg,#cc8532 0%,#6b421f 29%,#352b22 60%,#4a311c 80%,#b66b20);
- box-shadow:inset 0 2px #ffde9e45,inset 0 -3px #febe604a;clip-path:var(--shape);filter:none;
+ inset:clamp(1.5px,.28cqh,3px);
+ background:
+  linear-gradient(109deg,transparent 74.7%,#fff7c9 75%,#ffdc8b 75.7%,#ffb237 89%,#ff861e),
+  radial-gradient(ellipse 50% 16% at 28% 0,#ffe8aaac,transparent),
+  linear-gradient(109deg,#ffcd6e77 13%,#ffe39018 13.35%,transparent 26%,transparent 69%,#ffa02333 69.5%),
+  linear-gradient(163deg,#bf6816 0%,#54321e 20%,#211e23 48%,#27212a 68%,#985317 91%);
+ box-shadow:inset 0 2px #fff3c33b,inset 0 -3px #ffab3a99;
+ clip-path:var(--shape);filter:none;
 }
-#hangar[data-ui=mr] .mr-strip #sortie>div{gap:.65cqh;text-align:left}
+#hangar[data-ui=mr] .mr-strip #sortie:after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:linear-gradient(113deg,transparent 37%,#ffeaab36 49%,transparent 57%);
+ transform:translateX(-90%);
+}
+#hangar[data-ui=mr] .mr-strip #sortie>div{
+ grid-area:1/1;justify-self:start;padding-left:15.5%;gap:.52cqh;text-align:left;
+}
 #hangar[data-ui=mr] .mr-strip #sortie small{
- padding:0;margin:0;font:700 clamp(7px,2.10cqh,.94cqw)/1.1 Arial,sans-serif;letter-spacing:.055em;color:#ffd18b;
+ padding:0;margin:0;font:700 min(2.1cqh,.98cqw)/1.1 Arial,sans-serif;
+ letter-spacing:.037em;color:#ffce84;
 }
-#hangar[data-ui=mr] .mr-strip #sortie svg{order:2;display:block;fill:currentColor;color:var(--gold);flex:0 0 2.8cqw;width:2.8cqw;height:auto}
-#hangar[data-ui=mr] .mr-strip #sortie:hover{filter:brightness(1.13)}
+#hangar[data-ui=mr] .mr-strip #sortie svg{
+ grid-area:1/2;display:block;fill:currentColor;color:#492606;
+ width:2.95cqw;height:auto;overflow:visible;
+}
+#hangar[data-ui=mr] .mr-strip #sortie svg path{transform-box:fill-box}
+#hangar[data-ui=mr][data-view=simulator] .mr-strip #sortie{font-size:min(4.54cqh,2.15cqw)}
+#hangar[data-ui=mr] .mr-strip #sortie[inert]{filter:saturate(.12) brightness(.78)}
+@media(hover:hover){
+ #hangar[data-ui=mr] .mr-strip #sortie:not([aria-disabled=true]):hover{filter:brightness(1.15)}
+}
 #hangar[data-ui=mr] .mr-strip :is(button,#sortie):active{filter:brightness(.85)}
-#hangar[data-ui=mr][data-view=simulator] .mr-strip #sortie{font-size:min(4.54cqh,2.25cqw)}
+@media(prefers-reduced-motion:reduce){
+ #hangar[data-ui=mr] .mr-strip #sortie:active{scale:1}
+}
+@media(prefers-reduced-motion:no-preference){
+ #hangar[data-ui=mr] .mr-strip #sortie{transition:filter .15s,scale .09s}
+ #hangar[data-ui=mr] .mr-strip #sortie svg{transition:translate .18s}
+ #hangar[data-ui=mr] .mr-strip #sortie:is(:focus-visible,[data-pad-selected]) svg{translate:.2cqw}
+ @media(hover:hover){
+  #hangar[data-ui=mr] .mr-strip #sortie:hover svg{translate:.2cqw}
+ }
+ #hangar[data-ui=mr] #sortie:not([aria-disabled=true]) svg path:first-child{animation:mr-lead 5s ease-in-out infinite}
+ #hangar[data-ui=mr] #sortie:not([aria-disabled=true]) svg path:last-child{animation:mr-follow 5s ease-in-out infinite}
+ #hangar[data-ui=mr] #sortie:not([aria-disabled=true]):after{animation:mr-sweep 5s ease-in-out infinite}
+ #hangar[data-ui=mr][data-sortie-command=confirmed] .mr-strip #sortie:after{clip-path:none;animation:mr-release .29s ease-out}
+ #hangar[data-ui=mr][data-sortie-command=confirmed] .mr-strip #sortie svg{translate:.48cqw}
+}
+@keyframes mr-sweep{0%,78%{transform:translateX(-90%)}97%,100%{transform:translateX(95%)}}
+@keyframes mr-lead{0%,83%,98%,100%{opacity:.5;transform:none}89%{opacity:1;transform:translateX(20%)}}
+@keyframes mr-follow{0%,86%,100%{transform:none}92%{transform:translateX(30%)}}
+@keyframes mr-release{from{transform:translateX(-60%)}to{transform:translateX(80%)}}
 @container(max-height:460px){
+ #hangar[data-ui=mr] .mr-strip #sortie small{font-size:min(1.04cqw,2.2cqh);letter-spacing:.02em}
  #hangar[data-ui=mr] .mr-strip{bottom:2.8%;height:max(54px,14.5%)}
  #hangar[data-ui=mr] .mr-strip #info-kicker{display:none}
  #hangar[data-ui=mr] .mr-strip .hangar-info{grid-template-rows:0 1fr 1fr;row-gap:0}
  #hangar[data-ui=mr] .mr-strip #info-copy{align-self:start;margin-top:3px;line-height:1.13}
- #hangar[data-ui=mr] .mr-strip #info-title{align-self:end;font-size:min(3.86cqh,1.91cqw)}
+ #hangar[data-ui=mr] .mr-strip #info-title{align-self:end;font-size:min(3.86cqh,1.79cqw)}
 }

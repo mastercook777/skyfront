@@ -1,3 +1,6 @@
+## v0.5.315 — C2 spatial menu polish
+- Separate the amber launch key from the setup controls. Add a second glass edge, pointer light and short selection animations to the three tabs. Suppress idle cues in setup and reduced motion.
+
 ## v0.5.314 — C2 menu preview
 - Refine the three tilt-aware tabs and rebuild the bottom controls around the current selection, setup and launch. Keep form switching in place and identify the actual sortie frame during Bastion preview.
 

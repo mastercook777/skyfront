@@ -5,11 +5,12 @@ import './hangar-mr.css';
 // keyboard/pad traversal in the same order as the controls on the new strip.
 const symbols:Record<string,string>={
  mission:`<path d="M16 3v7m0 12v7M3 16h7m12 0h7"/>
- <circle cx="16" cy="16" r="10"/><path fill="currentColor" stroke="none" d="m16 11 4 5-4 5-4-5Z"/>`,
- unit:`<path d="M3 26V12L16 5l13 7v14M6 12l10-5 10 5"/>
- <path stroke="none" fill="currentColor" d="m16 11 1.6 2.8.7 4.2 8.4 3.8v1.6L18 22l-.7 3.1 2.6 1.7v1L16 27l-4 .8v-1l2.7-1.7L14 22l-8.7 1.4v-1.6l8.4-3.8.7-4.2Z"/>`,
+ <circle cx="16" cy="16" r="10" stroke-dasharray="12.7 3" stroke-dashoffset="-1.5"/><path fill="currentColor" stroke="none" d="m16 11 4 5-4 5-4-5Z"/>`,
+ unit:`<path class="mr-door" style="--door-x:4px" d="M3 26V12L16 5M6 13l10-5"/>
+ <path class="mr-door" style="--door-x:-4px" d="M29 26V12L16 5M26 13 16 8"/>
+ <path class="mr-plane" stroke="none" fill="currentColor" d="m16 11 1.6 2.8.7 4.2 8.4 3.8v1.6L18 22l-.7 3.1 2.6 1.7v1L16 27l-4 .8v-1l2.7-1.7L14 22l-8.7 1.4v-1.6l8.4-3.8.7-4.2Z"/>`,
  training:`<path d="M3 8l2-2h24v16l-2 2H3ZM16 24v4m-6 0h12"/>
- <path d="m8 18 8-8 8 8m-12 1 4-4 4 4"/>`
+ <path class="mr-project" d="m8 18 8-8 8 8m-12 1 4-4 4 4"/>`
 };
 export function installMrMenu(root:HTMLElement,scope:SceneScope){
  const find=(selector:string)=>root.querySelector<HTMLElement>(selector)!;
@@ -30,6 +31,11 @@ export function installMrMenu(root:HTMLElement,scope:SceneScope){
   const icon=key.querySelector('svg')!,original=icon.innerHTML;
   icon.innerHTML=symbols[key.id];
   const lens=document.createElement('i');lens.className='mr-lens';lens.setAttribute('aria-hidden','true');
+  const spot=document.createElement('i');spot.className='mr-spot';lens.append(spot);
+  // Children ignore pointer events, so offsets stay in the local tilted plane.
+  scope.events(key).addEventListener('pointermove',e=>{
+   if(e.pointerType==='mouse')spot.style.setProperty('--spot',e.offsetX+'px '+e.offsetY+'px');
+  },{passive:true});
   key.prepend(lens);
   restore.push(()=>{icon.innerHTML=original;lens.remove();});
  }
