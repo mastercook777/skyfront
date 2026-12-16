@@ -8,7 +8,7 @@ from qwen_tts import Qwen3TTSModel
 
 import dataclasses
 BATCH = json.loads(pathlib.Path('tools/voice-lab/draft-request.json').read_text())['batch']
-assert BATCH == 'P02-R3'
+assert BATCH == 'P02-R4'
 LAB = pathlib.Path('public/voice-lab')
 ROOT = LAB / BATCH.lower()
 ROOT.mkdir(exist_ok=False)
@@ -28,8 +28,7 @@ identity = ("Young adult American woman, early twenties, natural light middle re
             "You are Rose on a live headset, speaking directly to a pilot you know well. "
             "Spontaneous conversational American English. Lively, clear, connected vowels, easy changes of pitch, audible human breath. "
             "Your confidence comes from quick thinking, not a low voice. No dramatic announcer projection.")
-takes = {'C1':('03 原声参考', 'Direct ICL from the selected 03 WAV'),
-         'C2':('03 分场表演', 'Selected 03 speaker embedding with new original scene-specific performances')}
+takes = {'D3':('分场表演','Selected 03 speaker embedding only. Separate synthetic performance for each scene.')}
 filters = {'clean':'highpass=f=70,loudnorm=I=-18:TP=-2:LRA=7',
            'radio':'highpass=f=300,lowpass=f=3400,acompressor=threshold=0.12:ratio=3,loudnorm=I=-18:TP=-2:LRA=7'}
 torch.set_num_threads(4)
@@ -59,10 +58,8 @@ def render(voice, idx, prompt=None, coach=None):
         seed = 26124000 + int(voice[-1])*100 + (400 if coach else 0) + idx*10 + trial
         torch.manual_seed(seed)
         line = cue['text']
-        if idx == 4:
-            line = 'Mission lost. Fall back!'
-        if idx == 3:
-            line = 'Mission complete! We did it!'
+        if idx==3:
+            line='Mission complete... We did it!'
         with torch.inference_mode():
             wavs, sr = model.generate_voice_clone(text=line,language='English',voice_clone_prompt=prompt,max_new_tokens=128)
         x = np.asarray(wavs[0],dtype=np.float32).reshape(-1)
@@ -108,15 +105,13 @@ path = pathlib.Path('tools/voice-lab/references/p02/op.hq.critical.original.b3.w
 assert digest(path) == anchor['wav_sha256'] == 'c93d69a8a90c66462c323026cdac6154d69f6837ad52dca25995be228f479202'
 anchors = {v:'P02-R2/'+anchor['id'] for v in takes}
 scenes = [
-    (0,"All clear, you're good to go!","The last indicator turned green. A crisp, relaxed go-ahead with a flicker of a smile. Say it to a friend in one breath, a tiny lift on the name, land on the clearance."),
-    (1,"Get those gates open. Head straight to the tower!","You have three seconds to get your teammate moving. Quick, bright, clear, tightly linked words. A shift of emphasis between the two actions, confident and calm."),
-    (3,"Oh, you made it! We actually did it!","Your friend just made it out alive. Catch your breath, break into a relieved, delighted half-laugh as the news sinks in. Smile on the second thought."),
-    (4,"We lost the bridge. Get out of there!","The news hits you hard for just a moment. Then you urgently pull your friend out of danger, a quick breath and a sharp, protective order.")
+    (3,"Oh, thank goodness... You made it!", "You hear your friend is safe. Let a warm smile spread through your voice with a tiny laugh of relief on the last words. Light unguarded joy, the tension is gone. Relaxed, close, personal, no orders or urgency."),
+    (4,"We lost it. Bring them home.", "A quiet shock, a small catch in the breath as you take the loss. Then speak clearly and firmly to bring everyone home. Disappointed but caring, low volume, no panic or shouting. Give the final order with a decisive falling cadence.")
 ]
 model=load(design)
 guides={}
 for idx,line,note in scenes:
-    seed=26123001+idx
+    seed=26125201+idx
     torch.manual_seed(seed)
     with torch.inference_mode():
         sounds,sr=model.generate_voice_design(text=line,language='English',instruct=identity+' '+note,max_new_tokens=128)
@@ -127,27 +122,30 @@ for idx,line,note in scenes:
 del model
 gc.collect()
 model=load(base)
-master=model.create_voice_clone_prompt(ref_audio=str(path),ref_text=anchor['synthesisText'],x_vector_only_mode=False)[0]
-prior=json.loads((LAB/'p02-r2/manifest.json').read_text())
-for file in anchor['files'].values():
-    assert digest(LAB/file)==prior['sha256'][file]
-    hashes[file]=prior['sha256'][file]
-rows.append(dict(anchor,voiceLabel='精选 03 · 已通过',sceneLabel='总部危急',style='原文件 · 已通过',direction='保留原始录音，供每次比较。'))
+master=model.create_voice_clone_prompt(ref_audio=str(path),ref_text=anchor['synthesisText'],x_vector_only_mode=True)[0]
+prior=json.loads((LAB/'p02-r3/manifest.json').read_text())
+previous=json.loads((LAB/'p02-r3/report.json').read_text())
+for uid in ['op.launch.c2','op.arrival.c2',anchor['id']]:
+    row=next(r for r in previous if r['id']==uid)
+    assert row['fitsRuntime']
+    for file in row['files'].values():
+        assert digest(LAB/file)==prior['sha256'][file]
+        hashes[file]=prior['sha256'][file]
+    rows.append(row)
 for idx,line,note in scenes:
-    render('C1',idx,[master])
     guide,seed=guides[idx]
     expressive=model.create_voice_clone_prompt(ref_audio=str(guide),ref_text=line,x_vector_only_mode=False)[0]
     directed=dataclasses.replace(expressive,ref_spk_embedding=master.ref_spk_embedding)
-    render('C2',idx,[directed],(line,note,seed))
-assert len(rows)==9 and len(hashes)==18
+    render('D3',idx,[directed],(line,note,seed))
+assert len(rows)==5 and len(hashes)==10
 save(ROOT/'manifest.json',dict(revision=BATCH,models=revisions,anchors=anchors,filters=filters,
     status='audition only',script_sha256=digest(SOURCE),sha256=hashes,reference_sha256=digest(path),guide_identity=identity,
     prior_selection={'pass':[anchor['id']], 'fail':['op.launch.b1','op.arrival.b1','op.victory.b4','op.defeat.b3']},
-    notes='Preserve the young, natural quality of the single selected read. Avoid synthetic, overly mature or flat delivery. Mouth animation is excluded from approval.'))
+    notes='Voice identity only from 03. Each performance uses its own emotional reference. Avoid synthetic, overly mature or flat delivery. Mouth animation is excluded from approval.'))
 save(ROOT/'report.json',rows)
 save(ROOT/'review.json',dict(batch=BATCH,decisions={anchor['id']:dict(status='pass',issues=[],note='精选 03 原文件。仅此条通过。')}))
 catalog=json.loads((LAB/'catalog.json').read_text())
-catalog['versions'].append(dict(id=BATCH,label='Rose · 以精选 03 为参考',run=int(os.environ['GITHUB_RUN_ID']),
+catalog['versions'].append(dict(id=BATCH,label='Rose · 分场表演',run=int(os.environ['GITHUB_RUN_ID']),
     report=BATCH.lower()+'/report.json',review=BATCH.lower()+'/review.json',items=rows))
 catalog['latest']=BATCH
 save(LAB/'catalog.json',catalog)
