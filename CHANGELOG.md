@@ -1,3 +1,6 @@
+## v0.5.313 — C2 mission and training previews
+- Show the applied lineup and stronger objective markers in Operation. Preview all four training programs with full Vanguard silhouettes. Fix direct Operation entry and return to Hangar.
+
 ## v0.5.312 — C2 rail cradle
 - Seat the transfer carriage flush inside the lift. Raise the tread and track infill together, roll onto the apron, then extend three telescopic supports under the flight form.
 

@@ -1,3 +1,4 @@
+import {lineupSummary} from './hangar-briefing';
 import {SceneScope} from './scene-scope';
 import {unitCatalog,type Card} from './army';
 import {PRESETS,deckNames,readBattleSetup,saveBattleSetup,replaceDeckSlot,hubLaunchHref,isOpponentMode,deckWarnings,ids,type Preset} from './decks';
@@ -22,7 +23,13 @@ export function installHubConfig(root:HTMLElement,scope=new SceneScope()){
   root.style.setProperty('--loadout-action-height',Math.max(27,Math.min(H*.098,62,space-H*.025))+'px');
  };
  if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(syncRail);observer.observe(root);observer.observe(foot);observer.observe(nav);scope.own(()=>observer.disconnect());}else scope.events(window).addEventListener('resize',syncRail);syncRail();
- const updateHref=()=>{if(mode!=='simulator')launch.setAttribute('href',hubLaunchHref(committed));};
+ const updateHref=()=>{
+  if(mode!=='simulator')launch.setAttribute('href',hubLaunchHref(committed));
+  if(mode==='operation'&&root.dataset.briefing==='c2'){
+   const key=namedPresets.find(([id])=>ids(PRESETS[id as Preset]).join(',')===ids(committed.cards).join(','));
+   lineupSummary(root,committed.cards,key?.[1]??'Custom deck');
+  }
+ };
  const card=(c:Card,index:number|null)=>{
   const active=index!==null,selected=active?slot===index:inspect.id===c.id;
   return '<button type="button" class="cl-card hub-deck-card '+(active?'deployed':'reserve-unit')+'" '+(active?'data-slot="'+index+'"':'data-reserve="'+c.id+'"')+' data-unit="'+c.id+'" aria-pressed="'+selected+'" aria-label="'+(active?'Select slot '+(index+1)+': ':'Reserve: ')+c.name+', '+c.cost+' credits"><span class="cl-card-inner"></span><span class="cl-card-title">'+c.icon+'</span><span class="hub-card-cost">'+c.cost+'<small> CR</small></span><span class="hub-deck-art icon-'+c.id+'"></span><span class="hub-card-name">'+c.name+'</span><span class="hub-card-marker">'+(active?'0'+(index+1):'＋')+'</span><span class="cl-card-mark">'+slashes()+'</span></button>';

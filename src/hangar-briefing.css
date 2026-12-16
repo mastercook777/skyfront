@@ -1,0 +1,29 @@
+#hangar[data-briefing=c2][data-view=operation] #info-kicker{grid-column:1}
+/* The approved C2 footer frame stays fixed as the committed selection changes. */
+#hangar[data-briefing=c2][data-view=operation] #info-detail{
+ grid-row:1/4;gap:.2cqh;align-self:center;letter-spacing:.045em;
+}
+#hangar[data-briefing=c2] .lineup-strip{display:flex;gap:.22cqw}
+#hangar[data-briefing=c2] .lineup-strip .hub-deck-art{
+ position:relative;inset:auto;transform:none;width:min(3.32cqw,6cqh);height:auto;aspect-ratio:1;
+ background-color:#091b29a6;border-bottom:2px solid #6ab2d6;
+ clip-path:polygon(15% 0,100% 0,100% 85%,85% 100%,0 100%,0 15%);
+}
+@container(max-height:460px) {
+ #hangar[data-briefing=c2][data-view=simulator] #info-detail{grid-row:1/4}
+ #hangar[data-briefing=c2]:is([data-view=operation],[data-view=simulator]) #info-kicker{display:none}
+ #hangar[data-briefing=c2]:is([data-view=operation],[data-view=simulator]) .hangar-info{column-gap:.5cqw}
+ #hangar[data-briefing=c2]:is([data-view=operation],[data-view=simulator]) #info-title{font-size:min(2.12cqw,4cqh)}
+ #hangar[data-briefing=c2]:is([data-view=operation],[data-view=simulator]) #info-copy{font-size:min(1.39cqw,2.7cqh)}
+}
+
+/* Both columns fit without displacing the action rail on short or 4:3 screens. */
+#hangar[data-briefing=c2][data-view=operation] #info-title{font-size:min(1.72cqw,3.15cqh)}
+#hangar[data-briefing=c2][data-view=operation] #info-copy{font-size:min(1.29cqw,2.05cqh,16px)}
+@container(max-height:460px){
+ #hangar[data-briefing=c2][data-view=operation] #info-copy{font-size:min(1.32cqw,2.7cqh)}
+}
+@container(max-width:740px){
+ #hangar[data-briefing=c2] .lineup-strip .hub-deck-art{width:3.06cqw}
+ #hangar[data-briefing=c2][data-view=operation] #info-copy{font-size:1.33cqw}
+}

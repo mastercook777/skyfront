@@ -1,3 +1,4 @@
+import {HullScan,scanHull} from './hangar-scan';
 import * as T from 'three';
 import {poseAircraft,type FlightRig} from './vehicle';
 import {createVanguardAircraft} from './vanguard-production';
@@ -42,18 +43,29 @@ export class HubTurntables{
  private readonly mech:Face[];
  private readonly largeFighter:Face[];
  private readonly largeMech:Face[];
- constructor(root:T.Object3D){
+ private readonly scans?:ReturnType<typeof scanHull>[];
+ private scanner?:HullScan;
+ constructor(root:T.Object3D,briefing=false){
   const aircraft=createVanguardAircraft();poseAircraft(aircraft,0,0,0);
   const rig=aircraft.userData.flightRig as FlightRig;rig.plumes.forEach(p=>p.visible=false);
   this.fighter=capture(aircraft);this.mech=capture(root);
-  this.largeFighter=capture(aircraft,6500);this.largeMech=capture(root,6500);
+  if(briefing){
+   this.scans=[scanHull(aircraft),scanHull(root)];
+   this.largeFighter=this.fighter;this.largeMech=this.mech;
+  }else{
+   this.largeFighter=capture(aircraft,6500);this.largeMech=capture(root,6500);
+  }
  }
  get counts(){return [this.fighter.length,this.mech.length];}
- get projectionCounts(){return [this.largeFighter.length,this.largeMech.length];}
+ get projectionCounts(){return this.scans?.map(h=>h.data.length/10)??[this.largeFighter.length,this.largeMech.length];}
  draw(ctx:CanvasRenderingContext2D,index:number,angle:number,cx:number,cy:number,r:number,large=false,pitchOffset=0){
   const faces=large?(index===0?this.largeFighter:this.largeMech):(index===0?this.fighter:this.mech);
   const yaw=angle+(index===0?.55:-.60),co=Math.cos(yaw),si=Math.sin(yaw);
   const pitch=(index===0?.62:large?.36:.20)+pitchOffset,cp=Math.cos(pitch),sp=Math.sin(pitch);
+  if(large&&this.scans){
+   (this.scanner??=new HullScan()).draw(ctx,this.scans[index],yaw,pitch);
+   return;
+  }
   const project=(p:V):V=>{const x=p[0]*co+p[2]*si,z=-p[0]*si+p[2]*co;return [x,p[1]*cp-z*sp,p[1]*sp+z*cp];};
   const visible:{a:V;b:V;c:V;depth:number;shade:number}[]=[];
   for(const f of faces){

@@ -26,8 +26,8 @@ export class HubDisplays{
   this.drawGlassFallback();
  }
  get diagnosticModels(){return this.models;}
- setModels(root:Object3D){
-  try{this.models=new HubTurntables(root);this.canvas.dataset.turntableFaces=this.models.counts.join(',');this.canvas.dataset.projectionFaces=this.models.projectionCounts.join(',');}
+ setModels(root:Object3D,briefing=false){
+  try{this.models=new HubTurntables(root,briefing);this.canvas.dataset.turntableFaces=this.models.counts.join(',');this.canvas.dataset.projectionFaces=this.models.projectionCounts.join(',');}
   catch(e){console.warn('Hub diagnostic models unavailable',e);this.canvas.dataset.turntableFaces='fallback';}
  }
  setGlassSource(img:HTMLImageElement){
@@ -87,7 +87,7 @@ export class HubDisplays{
    if(mode!=='hangar'){
     c.fillStyle='#91d3e5';c.font='6px monospace';c.fillText(mode==='operation'?(index?'OBJECTIVE / ORDER':'SECTOR / FRONTLINE'):(index?'SYSTEMS / PRACTICE':'VR / EXERCISE'),7,10);
     if(mode==='operation'&&!index){const mx=(x:number)=>90+x*1.12,mz=(z:number)=>43+z*.67;c.strokeStyle='#508a9c';c.strokeRect(19,18,142,51);for(const x of CHANNELS){c.fillStyle='#245b80';c.fillRect(mx(x)-3,18,6,51);}for(const z of LANES){c.strokeStyle='#6aa5b5';c.beginPath();c.moveTo(25,mz(z));c.lineTo(155,mz(z));c.stroke();c.fillStyle='#b9e5ef';c.fillRect(87,mz(z)-2,6,4);}c.fillStyle='#68cfff';c.fillRect(mx(-HQ_X)-3,39,7,8);c.fillStyle='#ffad71';c.fillRect(mx(HQ_X)-3,39,7,8);c.strokeStyle='#9cdeea';c.strokeRect(24+(time*12)%125,18,2,51);}
-    else{const labels=mode==='operation'?['CAPTURE OUTPOSTS','BREAK ENEMY HQ','5 UNIT SLOTS']:index?['FLIGHT / TRANSFORM','MISSILE / AIRLIFT','FREE PRACTICE']:['FLIGHT PATH','TARGET LOCK','CARGO RELEASE'];labels.forEach((label,i)=>{const y=26+i*17,hot=mode==='simulator'&&!index?i===['flight','lock','airlift'].indexOf(drill):false;c.fillStyle=hot?'#b0eaf1':'#6999ac';c.fillRect(8,y-5,4,4);c.font='7px monospace';c.fillText(label,18,y);c.strokeStyle='rgba(101,177,201,.3)';c.beginPath();c.moveTo(8,y+5);c.lineTo(171,y+5);c.stroke();});}
+    else{const labels=mode==='operation'?['CAPTURE OUTPOSTS','BREAK ENEMY HQ','5 UNIT SLOTS']:index?['FLIGHT / TRANSFORM','MISSILE / AIRLIFT','FREE PRACTICE']:drill==='ground'?['GROUND COMBAT','FRAME / MECH','TRAINING']:['FLIGHT PATH','TARGET LOCK','CARGO RELEASE'];labels.forEach((label,i)=>{const y=26+i*17,hot=mode==='simulator'&&!index?i===(drill==='ground'?0:['flight','lock','airlift'].indexOf(drill)):false;c.fillStyle=hot?'#b0eaf1':'#6999ac';c.fillRect(8,y-5,4,4);c.font='7px monospace';c.fillText(label,18,y);c.strokeStyle='rgba(101,177,201,.3)';c.beginPath();c.moveTo(8,y+5);c.lineTo(171,y+5);c.stroke();});}
     paintScreen(target,this.texture,p);return;
    }
    c.fillStyle='#91d3e5';c.font='5px monospace';c.fillText(index?'FRAME / DIAGNOSTIC BUS':'BAY / SURVEILLANCE',7,9);

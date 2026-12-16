@@ -1,3 +1,5 @@
+import {lessonSample} from './hangar-briefing';
+import type {CourseId} from './simulator-courses';
 import type {SceneScope} from './scene-scope';
 import {decodeAssetImage} from './asset-network';
 import {CHANNELS,LANES,HQ_X,sectors,FIELD_X,FIELD_Z} from './map';
@@ -14,6 +16,7 @@ const clamp=(v:number)=>Math.max(0,Math.min(1,v));
 const smooth=(v:number)=>{v=clamp(v);return v*v*(3-2*v);};
 const rgba=(color:string,a:number)=>color.startsWith('#')&&color.length===7?color+Math.round(clamp(a)*255).toString(16).padStart(2,'0'):color;
 class Relief{
+ briefing=false;
  private terrain:HTMLCanvasElement|null=null;
  private terrainKey='';private terrainArt:Relief|null=null;
  private readonly lightFans=new Map<OpticalMode,{canvas:HTMLCanvasElement;key:string}>();
@@ -33,8 +36,8 @@ class Relief{
   const toWorld=([a,b]:readonly[number,number],y:number):P=>side?this.project(x-side*b,z+side*a,y):this.project(x+a,z+b,y);
   const bottom=outline.map(p=>toWorld(p,base)),top=outline.map(p=>toWorld(p,h+base));
   const faces=outline.map((_,i)=>{const j=(i+1)%outline.length;return {i,j,depth:(bottom[i][1]+bottom[j][1])*.5};}).sort((a,b)=>a.depth-b.depth);
-  for(const {i,j} of faces){const shade=bottom[j][0]>bottom[i][0]?.31:.15;this.path([bottom[i],bottom[j],top[j],top[i]],rgba(color,.43),rgba(color,shade),1.1,true);}
-  this.path(top,rgba(color,.83),rgba(color,.35),1.45,true);
+  for(const {i,j} of faces){const shade=bottom[j][0]>bottom[i][0]?.31:.15;this.path([bottom[i],bottom[j],top[j],top[i]],rgba(color,this.briefing ? .32 : .43),rgba(color,this.briefing?shade*1.74:shade),1.1,true);}
+  this.path(top,rgba(color,.83),rgba(color,this.briefing ? .64 : .35),1.45,true);
  }
  box(x:number,z:number,w:number,d:number,h:number,color:string,base=0){this.prism([[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]],x,z,h,color,base);}
  ring(x:number,z:number,r:number,h:number,color:string,width=1.5,start=0,end=Math.PI*2){
@@ -182,7 +185,7 @@ class Relief{
   if(!this.terrain){this.terrain=document.createElement('canvas');this.terrain.width=1254;this.terrain.height=706;}
   if(this.terrainKey!==this.poseKey){const a=this.terrain,ctx=a.getContext('2d')!;ctx.setTransform(a.width/W,0,0,a.height/H,0,0);ctx.clearRect(0,0,W,H);
    // Reproject actual buildings/terrain at the same pose as animated units.
-   const relief=this.terrainArt??(this.terrainArt=new Relief(ctx));relief.tilt=this.tilt;relief.terrainLayer();this.terrainKey=this.poseKey;}
+   const relief=this.terrainArt??(this.terrainArt=new Relief(ctx));relief.briefing=this.briefing;relief.tilt=this.tilt;relief.terrainLayer();this.terrainKey=this.poseKey;}
   this.c.drawImage(this.terrain,0,0,W,H);
  }
  labelAt(s:string,p:P,col:string,sub?:string,dx=0,dy=-16){
@@ -193,14 +196,46 @@ class Relief{
  }
  formation(x:number,z:number,side:number,col:string){
   const p=this.project(x,z,1.4),q=this.project(x+side*2.1,z,1.4),b=this.project(x,z,0);
+  if(this.briefing){
+   const [x,y]=p,tip=x-side*6;
+   this.path([[tip,y],[x,y-5],[q[0],q[1]-5],[q[0],q[1]+5],[x,y+5]],col,rgba(col,.83),1.2,true);
+   this.path([[x-side*2,y-3],[tip,y],[x-side*2,y+3]],WHITE,undefined,1.2);
+   return;
+  }
   this.path([[p[0],p[1]-3.4],[q[0],q[1]-3.4],[q[0],q[1]+3.4],[p[0],p[1]+3.4]],col,rgba(col,.65),1.15,true);
   this.path([[p[0],p[1]+4],[b[0],b[1]]],rgba(col,.32),undefined,.8);
+ }
+ // Keep type on the image plane while the anchor follows the relief.
+ objective(x:number,z:number,code:string,title:string,col:string,side=0){
+  const [px,py]=this.project(x,z,side?7:3.6);
+  const y=py-(side?29:19),cx=px+(side?0:36),w=side?35:18;
+  this.path([[px,py+3],[cx,y+10]],rgba(col,.85),undefined,1.8);
+  if(!side){
+   const width=title==='MOTOR POOL'?153:134;
+   this.path([[cx,y-14],[cx+width,y-14],[cx+width-8,y+14],[cx,y+14]],'', 'rgba(5,26,40,.88)',1,true);
+   this.text(title,cx+23,y+6,17,WHITE);
+  }
+  const h=side?16:19;
+  const outline:P[]=side?[[cx-w+9,y-h],[cx+w-9,y-h],[cx+w,y],[cx+w-9,y+h],[cx-w+9,y+h],[cx-w,y]]
+   :[[cx,y-h],[cx+w,y],[cx,y+h],[cx-w,y]];
+  this.path(outline,col,'#092738',2,true);
+  this.text(code,cx,y+7,side?21:22,col,'center',800);
+ }
+ forceKey(side:number,col:string){
+  const x=side<0?514:1178,y=251;
+  this.text(side<0?'BLUE FORCE':'RIVAL FORCE',x-side*24,y,21,col,side<0?'left':'right',800);
+  for(let i=0;i<3;i++){
+   const u=x-side*6*i;
+   this.path([[u,y-14],[u-5,y]],col,undefined,3.3);
+  }
+  this.path([[x,y+9],[x-side*147,y+9],[x-side*167,y+4]],rgba(col,.64),undefined,1.5);
  }
  operation(t:number){
   this.mode='operation';const c=this.c;this.emitter(t);c.save();this.fieldClip();
   this.bloom(846,399,440,200,'#3ab8db',.13);
   // The existing bottom mission brief owns the title. Keep only local force identification.
-  this.text('BLUE FORCE',FORCE_LABELS.blueX,FORCE_LABELS.y,FORCE_LABELS.size,BLUE);this.text('RIVAL FORCE',FORCE_LABELS.rivalX,FORCE_LABELS.y,FORCE_LABELS.size,ORANGE,'right');
+  if(this.briefing){this.forceKey(-1,BLUE);this.forceKey(1,ORANGE);}
+  else{this.text('BLUE FORCE',FORCE_LABELS.blueX,FORCE_LABELS.y,FORCE_LABELS.size,BLUE);this.text('RIVAL FORCE',FORCE_LABELS.rivalX,FORCE_LABELS.y,FORCE_LABELS.size,ORANGE,'right');}
   this.cachedTerrain();
   const scan=-60+120*((t*.12)%1);
   this.path(this.rect(scan,0,1.6,78,.22),'rgba(133,236,248,.44)','rgba(120,223,238,.13)',1,true);
@@ -217,6 +252,18 @@ class Relief{
   const air=(t*.17)%1,trail:P[]=[];
   for(let i=0;i<=22;i++){const u=Math.max(0,air-i*.018);trail.push(this.project(-45+90*u,-10+17*u,4+Math.sin(u*Math.PI)*15));}
   this.path(trail,'rgba(149,234,255,.58)',undefined,1.8);this.point(-45+90*air,-10+17*air,4+Math.sin(air*Math.PI)*15,WHITE,3);
+  if(this.briefing){
+   for(const side of [-1,1]){
+    const col=side<0?BLUE:ORANGE;
+    this.ring(side*HQ_X,0,7.5,.5,col,3);
+    this.objective(side*HQ_X,0,'HQ','',col,side);
+   }
+   for(const s of sectors){
+    this.ring(0,s.z,5.7,.35,WHITE,2);
+    this.objective(0,s.z,s.name,s.title,WHITE);
+   }
+   c.restore();return;
+  }
   for(const side of [-1,1])this.labelAt(side<0?'HQ':'HQ',this.project(side*HQ_X,0,8),side<0?BLUE:ORANGE,side<0?'FRIENDLY':'RIVAL',side*4,-18);
   for(let i=0;i<sectors.length;i++){const s=sectors[i],p=this.project(0,s.z,4);this.labelAt(s.name,p,WHITE,s.title,i===1?24:19,-12);this.ring(0,s.z,5.2+(t*.9%1)*1.8,.4,'rgba(146,232,237,.38)',1);}
   // No redundant captions on the physical sill. The bottom brief is always readable.
@@ -244,6 +291,99 @@ class Relief{
   this.ring(x,z,3.8,0,'rgba(137,218,234,.57)',1.3);this.path([b,p],rgba(col,.48),undefined,1.2);
   this.path([[p[0],p[1]-r],[p[0]+r,p[1]],[p[0],p[1]+r],[p[0]-r,p[1]]],col,rgba(col,.11),1.8,true);
   if(lock>.75){for(const a of [-1,1])for(const b of [-1,1])this.path([[p[0]+a*20,p[1]+b*12],[p[0]+a*20,p[1]+b*20],[p[0]+a*12,p[1]+b*20]],col,undefined,1.8);}
+ }
+ // A program keeps its own demonstration after confirmation. Free training
+ // cycles through all four on the same optical clock, including ground mode.
+ lesson(t:number,models:HubTurntables|null,sample:ReturnType<typeof lessonSample>){
+  const {course,kind,u,cycling,fade}=sample;
+  this.mode='simulator';const c=this.c;
+  this.emitter(t,true);c.save();this.fieldClip();
+  const cx=846,ice='#91def3',mint='#84f0d1',gold='#ffbd77';
+  this.bloom(cx,450,350,194,'#379fdc',.21);
+  this.text((cycling?'SYSTEMS DEMO':'COURSE PREVIEW')+'   /   '+course.number,cx,226,16,ice,'center',700);
+  this.text(course.title,cx,260,31,WHITE,'center',800);
+  // The circular platform shares the optical footprint of the physical lens.
+  this.pod(0,0,39,t*.64);
+  for(let i=-4;i<=4;i++){
+   const d=i*8,len=Math.sqrt(36*36-d*d);
+   this.line([d,-len,0],[d,len,0],'rgba(112,215,255,.16)',1);
+   this.line([-len,d,0],[len,d,0],'rgba(112,215,255,.16)',1);
+  }
+  this.ring(0,0,30,0,'rgba(133,225,248,.42)',1.6);
+  for(const phase of [0,Math.PI]){
+   const a=phase+t*.28;
+   this.ring(0,0,34,.2,'#adf1ff',3,a,a+1.06);
+   this.ring(0,0,39,1.4,'rgba(85,197,247,.5)',2,a+.2,a+1.28);
+  }
+  for(const side of [-1,1]){
+   const x=cx+side*335;
+   this.path([[x-side*36,315],[x,315],[x,344]],ice,undefined,2);
+   this.path([[x-side*36,510],[x,510],[x,481]],ice,undefined,2);
+   for(let i=-5;i<=5;i++)this.path([[x,413+10*i],[x-side*(i%5?7:17),413+10*i]],rgba(ice,.56),undefined,1.5);
+  }
+  c.save();c.globalAlpha*=.4+.6*fade;
+  if(kind==='flight'){
+   const q=.09+.82*smooth(u),at=(v:number)=>this.project(-44+88*v,6-16*Math.sin(v*Math.PI),12+3*Math.sin(v*Math.PI));
+   const path=Array.from({length:49},(_,i)=>at(i/48));
+   c.setLineDash([7,7]);this.path(path,rgba(ice,.64),undefined,1.8);c.setLineDash([]);
+   for(const v of [.13,.5,.87]){
+    const p=at(v),col=q>v?mint:ice;
+    c.beginPath();c.ellipse(...p,21,54,-.21,0,Math.PI*2);
+    c.strokeStyle=rgba(col,.7);c.lineWidth=2.4;c.stroke();
+    this.path([[p[0],p[1]+59],[p[0],p[1]+75]],rgba(col,.7),undefined,2);
+   }
+   const p=at(q);
+   this.path(path.slice(0,Math.floor(q*48)+1),mint,undefined,2.8);
+   this.modelAt(models,0,.22+.17*Math.sin(u*Math.PI),...p,157,t);
+  }else if(kind==='ground'){
+   const p=this.project(-10,6);
+   this.ring(-10,6,13,.3,ice,2);
+   this.modelAt(models,1,.85+.44*Math.sin(u*Math.PI),p[0],p[1]-108,133,t);
+   for(const [x,z] of [[23,-16],[32,8]]){
+    this.box(x,z,7,8,4,'#ecab75');this.box(x,z,4,5,2,'#ffcd92',4);
+    this.target(x,z,11,smooth(u*2));
+   }
+  }else if(kind==='lock'){
+   const p=this.project(-20,3,15);
+   this.modelAt(models,0,.47,p[0],p[1],147,t);
+   const targets=[[23,-20,12],[39,0,16],[25,19,8]];
+   targets.forEach(([x,z,h],i)=>{
+    const lock=smooth((u-.08-i*.09)*4),b=this.project(x,z,h);
+    this.target(x,z,h,lock);
+    if(lock>0){
+     c.setLineDash([5,6]);this.path([[p[0]+93,p[1]+28],b],rgba(lock>.75?gold:ice,lock*.66),undefined,1.6);c.setLineDash([]);
+     this.bloom(...b,24,24,gold,lock*.28);
+     const progress=clamp((u-.53-i*.065)*4);
+     if(progress>0){
+      const arc:P[]=[];
+      for(let j=0;j<=12;j++){
+       const f=Math.max(0,progress-j*.033);
+       arc.push([p[0]+(b[0]-p[0])*f,p[1]+(b[1]-p[1])*f-32*Math.sin(Math.PI*f)]);
+      }
+      this.path(arc,rgba(WHITE,progress<1 ? .84 : 0),undefined,2.1);
+      this.bloom(...arc[0],11,11,WHITE,.62);
+     }
+    }
+   });
+  }else{
+   const q=smooth((u-.08)*1.7),drop=smooth((u-.48)*3.6);
+   const p=this.project(-32+43*q,-4,17),b=this.project(11,7);
+   this.ring(11,7,13,.4,drop>.9?mint:gold,2.5);
+   this.text('B',b[0]+88,b[1]+5,24,drop>.9?mint:gold,'center',800);
+   this.modelAt(models,0,.44,p[0],p[1],129,t);
+   for(let i=-1;i<2;i++){
+    const x=-32+43*q+i*6,z=7+i*2,h=(1-drop)*8;
+    this.box(x,z,4.2,5,2.7,mint,h);
+    if(drop<1)this.line([x,z,h+3],[x,z,12],rgba(mint,.66),1.6);
+   }
+  }
+  c.restore();
+  // Four indexed optical segments indicate the preview, never course completion.
+  if(cycling)for(let i=0;i<4;i++){
+   const x=cx-80+i*42,on=i+1===Number(course.number);
+   this.path([[x,277],[x+34,277]],on?WHITE:rgba(ice,.32),undefined,on?3:1.5);
+  }
+  c.restore();
  }
  simulator(t:number,models:HubTurntables|null){
   this.mode='simulator';const c=this.c;this.emitter(t,true);c.save();this.fieldClip();
@@ -289,10 +429,19 @@ class Relief{
 export class HubProjection{
  private readonly c:CanvasRenderingContext2D;private readonly art:Relief;
  private mode:HubMode='hangar';private from:ProjectionMix=targetMix('hangar');private since=0;
+ private course:CourseId='free';
+ setCourse(id:CourseId,now:number,reduced:boolean){
+  if(this.course===id)return;
+  this.course=id;
+  if(this.mode==='simulator'){
+   this.from=this.sample(now,reduced);this.since=now;this.lastTick=-Infinity;
+   this.draw(now,reduced);
+  }
+ }
  private clear=false;private lastTick=-Infinity;private lastMix='';private tilt=NEUTRAL_TILT;private drawnTilt=NEUTRAL_TILT;
  setTilt(x:number,y:number){this.tilt=opticalTilt(x,y);}private models:HubTurntables|null=null;
  constructor(private canvas:HTMLCanvasElement,private shade:HTMLElement,private root:HTMLElement,scope?:SceneScope){
-  canvas.width=1254;canvas.height=706;this.c=canvas.getContext('2d')!;this.art=new Relief(this.c);
+  canvas.width=1254;canvas.height=706;this.c=canvas.getContext('2d')!;this.art=new Relief(this.c);this.art.briefing=root.dataset.briefing==='c2';
   const hardware=document.getElementById('hub-projector') as HTMLCanvasElement;hardware.width=1254;hardware.height=706;const hc=hardware.getContext('2d',{willReadFrequently:true})!;hc.setTransform(hardware.width/W,0,0,hardware.height/H,0,0);new Relief(hc).housing();hardware.dataset.registration='console-p22-fallback';
   const device=new Image();scope?.image(device);const paintDevice=()=>{if(scope&&!scope.active)return;hc.clearRect(0,0,W,H);const {x,y,lensY}=EMITTER;
    // Soft ambient occlusion and a tight contact shadow seat the housing
@@ -344,21 +493,22 @@ export class HubProjection{
   const nextTilt=reduced?NEUTRAL_TILT:this.tilt,transition=now-this.since<640&&!reduced;
   const mixKey=this.canvas.dataset.mix!,poseChanged=nextTilt.yaw!==this.drawnTilt.yaw||nextTilt.pitch!==this.drawnTilt.pitch;
   const empty=mixKey==='0.000,0.000'&&this.lastMix===mixKey;
-  // Skip invisible optics; 30 Hz when moving, 15 Hz when settled.
+  // Animated C2 previews stay at 30 Hz. Legacy optics idle at 15 Hz.
   if(empty){this.drawnTilt=nextTilt;return;}
   if(reduced&&mixKey===this.lastMix&&!poseChanged&&Number.isFinite(this.lastTick))return;
-  if(!reduced&&now-this.lastTick+1.5<(transition?1000/30:opticalInterval(nextTilt,this.drawnTilt)))return;
+  if(!reduced&&now-this.lastTick+1.5<(transition||this.art.briefing?1000/30:opticalInterval(nextTilt,this.drawnTilt)))return;
   this.lastTick=now;this.lastMix=mixKey;this.drawnTilt=nextTilt;
   this.art.tilt=nextTilt;
   this.canvas.dataset.opticalFrames=String(Number(this.canvas.dataset.opticalFrames??0)+1);
   this.canvas.dataset.opticalTilt=this.art.tilt.yaw.toFixed(4)+','+this.art.tilt.pitch.toFixed(4);
-  this.canvas.dataset.drill=this.mode==='simulator'?drillSample(t).kind:'none';
+  const lesson=this.art.briefing&&m.simulator>0?lessonSample(this.course,t):null;
+  this.canvas.dataset.drill=this.mode==='simulator'?(lesson?.kind??drillSample(t).kind):'none';
   c.setTransform(this.canvas.width/W,0,0,this.canvas.height/H,0,0);c.clearRect(0,0,W,H);
   // A central volumetric drawing, no opaque screen surface. UI planes remain above it.
   for(const mode of ['operation','simulator'] as const){
    const a=clamp(m[mode]);if(a<.002)continue;
    c.save();c.globalAlpha=a;
-   if(mode==='operation')this.art.operation(t);else this.art.simulator(t,this.models);
+   if(mode==='operation')this.art.operation(t);else if(lesson)this.art.lesson(t,this.models,lesson);else this.art.simulator(t,this.models);
    c.restore();
   }
  }

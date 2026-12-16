@@ -1,3 +1,4 @@
+import './hangar-briefing.css';
 import * as T from 'three';
 import {bounded,decodeAssetImage,prewarmBattle} from './asset-network';
 import {revealScene,prefetchScene} from './scene-transit';
@@ -35,9 +36,12 @@ layout();
 const plate=scope.image($('hangar-plate') as HTMLImageElement);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const refreshFrames=installHubFrames(app,scope);
-const configuration=installHubConfig(app,scope),courseConfig=installHubCourses(app,route);
+const seated=route.searchParams.get('operator')==='c2'&&route.searchParams.get('room')!=='p9';
+if(seated)app.dataset.briefing='c2';else delete app.dataset.briefing;
 const tilt=installHubTilt(app,$('hub-tilt') as HTMLButtonElement,reduce,touch,scope);
 const projection=new HubProjection($('hub-projection') as HTMLCanvasElement,$('hub-window-tint'),app,scope);
+const configuration=installHubConfig(app,scope);
+const courseConfig=installHubCourses(app,route,id=>projection.setCourse(id,performance.now(),reduce.matches));
 let fallbackRAF=0;
  // Start identification only after a live bay frame and clear glass; leaving
  // Hangar cancels the CSS sequence. Repeated selection/resize cannot replay it.
@@ -56,8 +60,10 @@ function show(next:HubMode){
  configuration.mode(next);courseConfig.mode(next);projection.select(next,performance.now(),reduce.matches);syncOpticalID();refreshFrames();refreshDock();
  if(app.dataset.ready!=='true'&&!reduce.matches){scope.cancelFrame(fallbackRAF);const end=performance.now()+650;const step=(t:number)=>{projection.draw(t,false);if(t<end&&app.dataset.ready!=='true'&&!document.hidden)fallbackRAF=scope.frame(step);};fallbackRAF=scope.frame(step);}
 }
-$('mission').onclick=()=>show('operation');$('unit').onclick=()=>show(route.searchParams.get('view')==='operation'?'operation':'hangar');if(route.searchParams.get('loadout')==='1')configuration.open();$('training').onclick=()=>show('simulator');
-show(route.searchParams.get('view')==='simulator'?'simulator':'hangar');
+$('mission').onclick=()=>show('operation');$('unit').onclick=()=>show('hangar');$('training').onclick=()=>show('simulator');
+const initial=route.searchParams.get('view');
+show(initial==='simulator'||initial==='operation'?initial:'hangar');
+if(route.searchParams.get('loadout')==='1')configuration.open();
 installHubMusic(app,$('hub-music') as HTMLButtonElement,scope);
 const hubPadHelp=document.createElement('div');hubPadHelp.id='hubPadHelp';hubPadHelp.className='pad-help';hubPadHelp.setAttribute('aria-hidden','true');hubPadHelp.innerHTML='<span>◀ ▶ / LS</span><span class="pad-help-item"><span class="pad-key" data-pad-key="A">A</span><span>SELECT</span></span><span class="pad-help-item"><span class="pad-key" data-pad-key="B">B</span><span>BACK</span></span>';app.append(hubPadHelp);
 const hubPad=new PadInput();let hubPadFocused=true;
@@ -87,7 +93,6 @@ scope.frame(hubPadFrame);
 const displayCanvas=$('hub-displays') as HTMLCanvasElement,displays=new HubDisplays(displayCanvas,$('hub-glass') as HTMLCanvasElement);
 const operatorCanvas=$('operator-live') as HTMLCanvasElement;
 const operatorArt=scope.image($('operator-art') as HTMLImageElement);
-const seated=route.searchParams.get('operator')==='c2'&&route.searchParams.get('room')!=='p9';
 const still=decodeAssetImage(operatorArt).then(()=>{app.dataset.operatorStill='ready';});
 void still.catch(()=>{app.dataset.operatorStill='unavailable';});
 // Reuse the approved production U4.1 Rose rig, including its worker and inline fallback.
@@ -135,7 +140,7 @@ async function build(){
  const transfer=deck&&bay.conversion?createTransfer(bay.conversion,deck.lift):undefined;
  if(transfer)scope.own(transfer.dispose);
  if(deck){scope.own(deck.dispose);app.dataset.bayDetail='dock';}
- app.dataset.vanguardModel=String(bay.mech.root.userData.vanguardModel);app.dataset.escortSerials=bay.escorts.map(o=>o.userData.escortSerial).join(',');displays.setModels(bay.mech.root);projection.setModels(displays.diagnosticModels);let camera=bayCamera(undefined,service),raf=0,last=0,nextFrame=0,elapsed=0,frame=0,active=true;
+ app.dataset.vanguardModel=String(bay.mech.root.userData.vanguardModel);app.dataset.escortSerials=bay.escorts.map(o=>o.userData.escortSerial).join(',');displays.setModels(bay.mech.root,seated);projection.setModels(displays.diagnosticModels);let camera=bayCamera(undefined,service),raf=0,last=0,nextFrame=0,elapsed=0,frame=0,active=true;
  // Bake only after the diagnostic cameras have captured the original rig.
  if(deck)for(const escort of bay.escorts)scope.own(batchParkedRig(escort).dispose);
  const parked=deck?batchParkedRig(bay.mech.root):undefined;

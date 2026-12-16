@@ -1,4 +1,4 @@
-# Current handoff — v0.5.312
+# Current handoff — v0.5.313
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -6,9 +6,9 @@ Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [Play Vanguard vs Bastion](https://mastercook777.github.io/skyfront/game.html?prepare=1&rival=bastion&rev=304). Opt-in full match, normal rival remains Vanguard. Producer reports excessive flight, missed close kill opportunities and transforming under massed ground pressure. Bastion AI V2: ground-first assault and escort, bounded .32s immediate Gatling finishing window if the nearest grounded hero is killable (only while viable; no extra damage), walk through short contact gaps, take off only for clear long transit or safe recovery, land promptly near pressure/AA, use ground recovery and viable defensive Full Salvo under massed attack. Discretionary airlift only while safely airborne. Same 175 HP, 8m/s, weapons, upgrade pool and resources as v0.5.303. Report adds rivalBastionAI form seconds, takeoffs/landings, finishing starts/kills, ground recovery seconds and defensive salvos. Fixed-step field simulation and combat regressions; physical player review pending.
 
-## Command Hub · C2 local preview v0.5.312
+## Command Hub · C2 local preview v0.5.313
 
-Open /hangar.html?operator=c2 for the 3D dock. Producer accepted the seated Operator and confirmed smoother playback in v0.5.311. Preserve the officer. The new flush rail cradle rides the frame lift, raises the tread and track infill in sync, then travels forward before deploying the flight supports. Check FIGHTER and MECH on both frames. PREVIEW still exchanges frames on the lift. Sortie remains Vanguard. Append &bay=p5 for the painted floor. Typecheck, Vite build, 51 focused unit tests and 8 desktop/emulated-touch browser checks passed. Local preview only. Producer review of the cradle and physical device performance pending.
+Producer accepted the seated Operator, dock and rail cradle through v0.5.312. Keep them intact. Review /hangar.html?operator=c2&view=operation for the tactical relief and confirmed five-unit roster. Use /hangar.html?operator=c2&view=simulator for four rotating previews, or append &course=ground to focus on the mech. Only Confirm applies changes. Standalone C2 review only. Typecheck, Vite build, 65 focused unit checks, eight desktop/emulated-touch browser checks and local navigation, selection and layout probes passed. Preview motion, physical device performance and producer review remain separate from deployment.
 
 ## Hero durability · v0.5.298
 
