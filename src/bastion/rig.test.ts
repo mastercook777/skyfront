@@ -54,6 +54,17 @@ describe('VF-02 lab rig',()=>{
   b.update(1,0,0,0,{...frame,target:new T.Vector3(0,1,10)})
   for(let i=0;i<2;i++)expect(b.muzzles[i].parent!.quaternion.angleTo(before[i])).toBeLessThan(1e-6)
  });
+ it('animates a planted gun-body bash without separating either grip or leaving a residual pose',()=>{
+  const b=createBastion(false),frame={fire:0,spin:0,recoil:0,speed:0,now:1000};
+  b.update(1,0,0,null,frame);
+  const hands=b.hands.map(h=>h.getWorldPosition(new T.Vector3())),feet=b.feet.map(f=>f.getWorldPosition(new T.Vector3())),grips=b.muzzles.map(m=>m.parent!.matrix.clone());
+  b.update(1,0,0,null,{...frame,bash:.315});
+  expect(b.hands[1].getWorldPosition(new T.Vector3()).distanceTo(hands[1])).toBeGreaterThan(.15);
+  b.feet.forEach((f,i)=>expect(f.getWorldPosition(new T.Vector3()).distanceTo(feet[i])).toBeLessThan(1e-6));
+  b.muzzles.forEach((m,i)=>expect(m.parent!.matrix.elements).toEqual(grips[i].elements));
+  b.update(1,0,0,null,frame);
+  b.hands.forEach((h,i)=>expect(h.getWorldPosition(new T.Vector3()).distanceTo(hands[i])).toBeLessThan(1e-6));
+ });
  it('uses a walk-only distance clock and lifts both shoulders for paired fire',()=>{
   const b=createBastion(false),frame={fire:0,spin:0,recoil:0,speed:8,now:1000};
   const dir=(i:number)=>b.muzzles[i].getWorldDirection(new T.Vector3());

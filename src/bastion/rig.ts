@@ -89,7 +89,7 @@ function glowTexture(){
  tex.magFilter=tex.minFilter=T.LinearFilter;tex.needsUpdate=true
  return tex
 }
-export type BastionFrame={wave?:number;punch?:number;aimMove?:{x:number;z:number};heat?:number;brace?:number;salvo?:number;backstep?:number;fire:number;spin:number;recoil:number;target?:T.Vector3|null;speed:number;now:number;engine?:boolean}
+export type BastionFrame={bash?:number;wave?:number;punch?:number;aimMove?:{x:number;z:number};heat?:number;brace?:number;salvo?:number;backstep?:number;fire:number;spin:number;recoil:number;target?:T.Vector3|null;speed:number;now:number;engine?:boolean}
 // Like Vanguard's shared bridge tracks, each module has a flight socket and a
 // posed mech socket. One rendered assembly travels between them, in root space.
 export function createBastion(near=true){
@@ -236,6 +236,18 @@ export function createBastion(near=true){
     s*lerp(.035*open,.045,pose),s*lerp(lerp(half,.353,open),lerp(.29,.26,fire),pose))
    elbow.rotation.set(lerp(-.654*open,lerp(-.28,-.36,fire)+elbowLag-.042*recoil,pose),0,-s*lerp(.246*open,.14,pose))
    hand.rotation.set(lerp(.104*open,.07,pose),0,-s*lerp(lerp(half,.093,open),.09,pose))
+   // Both grips remain seated. The right gun body drives forward, the left
+   // arm braces; wind-up, strike and return are tied to the shared hit clock.
+   const bash=action?.bash??-1
+   if(bash>=0&&grounded){
+    const wind=smoothstep(bash,0,.18)*(1-smoothstep(bash,.18,.315))
+    const thrust=smoothstep(bash,.18,.315)*(1-smoothstep(bash,.34,.83))
+    const strike=s>0?1:.38
+    arm.position.z+=strike*(.26*thrust-.14*wind)
+    arm.rotation.x+=strike*(-.92*thrust+.23*wind)
+    arm.rotation.z-=s*.11*thrust
+    elbow.rotation.x+=strike*(-.44*wind+.14*thrust)
+   }
    belt.scale.y=lerp(.268,1,smoothstep(f,.232,.792))
    gun.rotation.set(lerp(1.221*open,lerp(.82,1.10,fire),pose),s*lerp(.061*open,lerp(.13,.025,fire),pose),0)
    gun.scale.setScalar(lerp(1.03,1.26,open))
@@ -293,6 +305,12 @@ export function createBastion(near=true){
   body.rotation.z=roll-.009*idle*Math.sin(breath*.5)
   const tracking=aim===null?0:Math.atan2(Math.sin(aim),Math.cos(aim))*smoothstep(f,.95,1)
   body.rotation.y=clamp(tracking+twist,-1.15,1.15)
+  if(frame?.bash!==undefined&&frame.bash>=0&&f>.985){
+   const wind=smoothstep(frame.bash,0,.18)*(1-smoothstep(frame.bash,.18,.315))
+   const thrust=smoothstep(frame.bash,.18,.315)*(1-smoothstep(frame.bash,.34,.83))
+   body.rotation.x+=.09*wind-.16*thrust
+   body.rotation.y+=.14*wind-.12*thrust
+  }
   const scan=.113*idle*Math.tanh(2.3*Math.sin(.57*breath))
   head.rotation.set(.103*t-nod*.75-settle*.72-.077*brace+.024*kick,
    scan-twist*.72,-roll*.72)

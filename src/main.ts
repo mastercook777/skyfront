@@ -759,7 +759,7 @@ function frame(now:number){
  const mechSpeed=trial?.groundSpeed?.(config.mechSpeed)??config.mechSpeed;
  const retreatEligible=!!retreat&&!trial&&!salvoFiring&&!salvoPreparing&&moving&&ground&&form>.985&&!combat.melee.active&&combat.equipment.ready('rifle');
  const retreatTarget=retreatEligible?combat.nearest(pilot.x,pilot.z,config.range):null;
- const retreatFace=retreat?.select(pilot,moving?{x,z}:{x:0,z:0},retreatTarget?.root.position??null,retreatEligible&&!!retreatTarget&&(!!playable||Math.hypot(retreatTarget.root.position.x-pilot.x,retreatTarget.root.position.z-pilot.z)>combat.melee.profile.range));
+ const retreatFace=retreat?.select(pilot,moving?{x,z}:{x:0,z:0},retreatTarget?.root.position??null,retreatEligible&&!!retreatTarget&&Math.hypot(retreatTarget.root.position.x-pilot.x,retreatTarget.root.position.z-pilot.z)>combat.melee.profile.range);
  const activeSpeed=(salvoFiring?0:salvoPreparing?.5:1)*T.MathUtils.lerp(config.speed*(hero.has('engine')?1.2:1),retreatFace!==undefined&&retreat?Math.min(mechSpeed,retreat.speed):mechSpeed,eased);
  let moved=0,simTime=0;
  if(salvoFiring){pilot.vx=pilot.vz=0;pilot.heading=salvoHeading;}else if(salvoPreparing){const v=Math.hypot(pilot.vx,pilot.vz);if(v>activeSpeed&&v>0){pilot.vx*=activeSpeed/v;pilot.vz*=activeSpeed/v;}}
@@ -795,9 +795,9 @@ function frame(now:number){
    }
   }
   target=combat.update(dt,pilot.x,pilot.z,ground&&form>.95,config.damage,config.range,[],!!playable,undefined,undefined,false,true);
-  if(hudRefresh){const practicePortrait=el('practiceHud').querySelector<HTMLImageElement>('.practicePortrait img')!;const practiceArt=form>.5?'land':'flight';if(practicePortrait.dataset.form!==practiceArt){practicePortrait.dataset.form=practiceArt;practicePortrait.src=import.meta.env.BASE_URL+'ui/clite/'+practiceArt+'.webp';}el('practiceMode').textContent=form>.98&&(retreatBlend>.5||salvoBackstep>.5)?'MECH · BACKSTEP':form>.98?(!playable&&gaitProfile(strideRatio(groundVisualSpeed,mechSpeed)).run>.65?'MECH · RUN':'MECH'):form<.02?'FLIGHT':'TRANSFORMING';el('practiceWeapon').textContent=form>.95?(playable?'DUAL GATLING · AUTO':combat.equipment.label):combat.airGunFiring?'AIR GUN · FIRING':form<.05?'AIR GUN · AUTO':'';el('practiceSpeed').textContent=speed.toFixed(0);el('practiceFps').textContent=el('fps').textContent;updateLiveMeter(el('practiceSpeedMeter').firstElementChild as HTMLElement,speed/Math.max(1,activeSpeed));el('practiceTargetCount').textContent=String(combat.enemies.length);if(simRequested&&simCourse!=='free')renderCourseHint();else if(mechVisual.review?.bastionDemo&&Number.isFinite(demoTime)){
+  if(hudRefresh){const practicePortrait=el('practiceHud').querySelector<HTMLImageElement>('.practicePortrait img')!;const practiceArt=form>.5?'land':'flight';if(practicePortrait.dataset.form!==practiceArt){practicePortrait.dataset.form=practiceArt;practicePortrait.src=import.meta.env.BASE_URL+'ui/clite/'+practiceArt+'.webp';}el('practiceMode').textContent=form>.98&&(retreatBlend>.5||salvoBackstep>.5)?'MECH · BACKSTEP':form>.98?(!playable&&gaitProfile(strideRatio(groundVisualSpeed,mechSpeed)).run>.65?'MECH · RUN':'MECH'):form<.02?'FLIGHT':'TRANSFORMING';el('practiceWeapon').textContent=form>.95?(playable?(combat.melee.active?'GUN BASH · AUTO':'DUAL GATLING · AUTO'):combat.equipment.label):combat.airGunFiring?'AIR GUN · FIRING':form<.05?'AIR GUN · AUTO':'';el('practiceSpeed').textContent=speed.toFixed(0);el('practiceFps').textContent=el('fps').textContent;updateLiveMeter(el('practiceSpeedMeter').firstElementChild as HTMLElement,speed/Math.max(1,activeSpeed));el('practiceTargetCount').textContent=String(combat.enemies.length);if(simRequested&&simCourse!=='free')renderCourseHint();else if(mechVisual.review?.bastionDemo&&Number.isFinite(demoTime)){
     el('practiceNotice').textContent=salvoFiring?'全弹发射':salvoPreparing?'压低重心 · 预备':combat.enemies.length?'双枪射击':demoTime<1.45?'待机':demoTime<3.05?'重装行进':demoTime<5.3?'收枪':'自由驾驶 · R 重播';
-   }else if(!combat.enemies.length)el('practiceNotice').textContent='Range clear · reset targets';else if(combat.melee.active)el('practiceNotice').textContent='CLOSE COMBAT · AUTO BLADE';}
+   }else if(!combat.enemies.length)el('practiceNotice').textContent='Range clear · reset targets';else if(combat.melee.active)el('practiceNotice').textContent=playable?'CLOSE COMBAT · GUN BASH':'CLOSE COMBAT · AUTO BLADE';}
  }else{
  const phase=warPhase(match.elapsed);army.unitCap=combat.unitCap=phase.cap;army.dispatchInterval=phase.dispatch;army.productionBays=phase.bays;if(phase.name!==phaseName){phaseName=phase.name;warTtl=3;el('warToast').textContent=phase.name+' · ARMY CAP '+phase.cap;}if(territory.blue>=2&&match.orange<400&&!assaultShown){assaultShown=true;warTtl=3;el('warToast').textContent='ENEMY HQ EXPOSED · PRESS THE ATTACK';}warTtl=Math.max(0,warTtl-dt);el('warToast').hidden=warTtl===0;
  army.income=incomeFor(territory.blue);
@@ -836,7 +836,7 @@ function frame(now:number){
   // Keep the last sight line as the wrists unwind after a kill or the final sweep.
   if(!ready||!motion.fire)hasMark=false;
   else if(aimPoint){lastMark.copy(aimPoint);hasMark=true;}
-  const tracking=ready&&aim!==null&&motion.fire>0;
+  const tracking=ready&&aim!==null&&(motion.fire>0||combat.melee.active);
   const goal=tracking?T.MathUtils.clamp(Math.atan2(Math.sin(aim),Math.cos(aim)),-1.15,1.15):0;
   labAim=T.MathUtils.lerp(labAim,goal,1-Math.exp(-(tracking?20:10)*dt));
   // Carry the last travel direction through the short settling step on release.
@@ -844,9 +844,9 @@ function frame(now:number){
    lastAimMove=salvoPreparing&&speed>.08?{x:(pilot.vx*Math.cos(pilot.heading)-pilot.vz*Math.sin(pilot.heading))/speed,z:(pilot.vx*Math.sin(pilot.heading)+pilot.vz*Math.cos(pilot.heading))/speed}:undefined;
    lastBackstep=salvoPreparing?salvoBackstep:retreatEligible?retreatBlend:0;
   }
-  labFrame={...motion,aimMove:lastAimMove,backstep:lastBackstep,spin:labSpin,
+  labFrame={...motion,bash:combat.melee.progress,aimMove:lastAimMove,backstep:lastBackstep,spin:labSpin,
    recoil:salvoFiring?salvoRecoil(fullSalvo!.elapsed):ready?combat.gatling.recoil:0,
-   target:hasMark?lastMark:null,speed,now:ready?motion.now:now,engine:hero.has('engine')};
+   target:hasMark&&!combat.melee.active?lastMark:null,speed,now:ready?motion.now:now,engine:hero.has('engine')};
  }
  if(playable){if(form>.95)syncPlayable(form,walk,strideRatio(groundVisualSpeed,mechSpeed),labAim,labFrame);}else (groundMotion?.pose??mechVisual?.pose??poseMech)(mech,walk,groundVisualSpeed,eased,aim,combat.melee.progress,mechSpeed,combat.cd,hero.has('twin'),dt,combat.equipment,combat.heroShots[0]?.weapon??null);
  if(moving&&ground&&prevForm>.98&&form>.98){const stride=strideRatio(groundVisualSpeed,mechSpeed);for(const foot of footContacts(oldWalk,walk,moved,stride))combat.fx.footfall((playable?.feet??mech.feet)[foot].getWorldPosition(new T.Vector3()),pilot.heading,stride,!!playable);}

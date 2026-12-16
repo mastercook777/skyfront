@@ -20,7 +20,7 @@ import {deck,model,type Card,type Soldier} from './army';
 import {Hero,baseHeroHP,bastionTestDeck,type HeroFrame} from './hero';
 import {BASTION_GROUND_SPEED,BastionRivalCombat,type BastionTarget} from './bastion/ai';
 import {GATLING_INTERVAL,GATLING_SPINUP,gatlingPairDamage} from './bastion/gatling';
-import {Melee} from './melee';
+import {Melee,bastionMelee} from './melee';
 import {warPhase} from './war';
 import {HQ_X,POST_X,walkable,safeStep,navigator,waypoint,cityFlightHeight,landingPoint,canLand,nearestLane,LIMIT_X,LIMIT_Z} from './map';
 import {stockServicePoints,selectPost,counterattackPost,dispatchSpawn,dispatchable,TacticalDispatch,type Supply} from './logistics';
@@ -153,6 +153,8 @@ export class Rival{
    Math.hypot(u.root.position.x-p.x,u.root.position.z-p.z)<Math.max(15,u.card.range+4));
   const contested=groundPressure||airDanger;
   const canLift=!this.bastion||!this.ground&&!contested;
+  const closeBash=!!this.bastion&&this.ground&&this.form>.95&&distance<=bastionMelee.range;
+  const closeHero=!!this.bastion&&this.ground&&this.form>.95&&playerGround&&combat.hp>0&&Math.hypot(px-p.x,pz-p.z)<=bastionMelee.range;
   let finishing=false;
   if(this.bastion){
    const ai=this.bastion;
@@ -160,7 +162,7 @@ export class Rival{
    // or ignore intervening troops. A bounded window prevents endless pursuit.
    if(this.finishAwaitKill&&combat.hp<=0){this.bastionAI.finishKills++;this.finishAwaitKill=false;}
    this.finishTime=Math.max(0,this.finishTime-dt);this.finishCooldown=Math.max(0,this.finishCooldown-dt);
-   const duel=this.ground&&this.form>.985&&!ai.weapon.active&&target?.unit===null&&distance<defaults.range&&combat.hp>0;
+   const duel=this.ground&&this.form>.985&&!ai.weapon.active&&!closeBash&&!ai.melee.active&&target?.unit===null&&distance<defaults.range&&combat.hp>0;
    const window=.32;
    const spinup=(1-ai.gatling.spin)*GATLING_SPINUP;
    const pairs=Math.floor(Math.max(0,window-spinup)/GATLING_INTERVAL+1e-8);
@@ -174,7 +176,7 @@ export class Rival{
    // ground recovery, provided we aren't at the point of immediate collapse.
    const nearbyGround=targets.filter(a=>Math.hypot(a.x-p.x,a.z-p.z)<20).length;
    const defensive=wantsRecovery&&nearbyGround>=3&&this.hp>=this.maxHp*.24;
-   const allowed=this.ground&&this.form>.985&&(!wantsRecovery||defensive)&&!finishing&&!this.cargo.length;
+   const allowed=this.ground&&this.form>.985&&(!wantsRecovery||defensive)&&!finishing&&!this.cargo.length&&!closeHero&&!ai.melee.active;
    const contacts=allowed&&this.hero.missileCooldown===0&&!ai.weapon.active?bastionTargets.map(t=>{const pos=t.position();return {x:pos.x,z:pos.z,hero:t.hero,air:t.air()};}):[];
    const casts=ai.casts;ai.plan(dt,p,this.heading,contacts,allowed);
    if(ai.phase==='aim')this.defensiveSalvo=defensive;
@@ -190,6 +192,9 @@ export class Rival{
   }else if(finishing){
    this.state='FINISH';this.liftPlan=null;this.dock=null;this.load=0;
    // Keep the firing solution instead of beginning a transformation or backstep.
+  }else if(this.bastion&&this.ground&&this.form>.95&&!wantsRecovery&&(closeBash||this.bastion.melee.active)){
+   // Stand and use the weak physical attack instead of kiting a closing blade.
+   this.state='CLOSE COMBAT';this.liftPlan=null;this.dock=null;this.load=0;this.lostContact=0;
   }else if(this.bastion&&!this.ground&&contested&&this.form===0){
    this.liftPlan=null;this.dock=null;this.load=0;this.state='LAND TO FIGHT';
    if(canLand(p.x,p.z)){
@@ -265,8 +270,7 @@ export class Rival{
      }else if(hq&&!nearAnchor)this.requestForm(false,true);else if(this.lostContact>=2)this.requestForm(false);
      if(this.ground){
       const d=contact?Math.hypot(contact.x-p.x,contact.z-p.z):Infinity;
-      if(this.bastion&&contact&&d<5&&!inSiege)this.bastionBackstep(dt,contact.x,contact.z);
-      else if(contact&&d>(this.bastion?11:10))this.move(dt,contact.x,contact.z);else if(!keep)this.move(dt,anchorX,anchorZ);
+      if(contact&&d>(this.bastion?11:10))this.move(dt,contact.x,contact.z);else if(!keep)this.move(dt,anchorX,anchorZ);
      }
     }else{
      const clear=canLand(p.x,p.z);

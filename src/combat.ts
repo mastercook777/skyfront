@@ -15,7 +15,7 @@ import type {Sound} from './audio';
 import {selectWeapon,weaponPresentation,type WeaponId} from './weapons';
 import {disposeUnit,unitMuzzle,updateUnitVisual,aimUnit,heavyAAMuzzle} from './unit-art';
 import {createUnitHealth} from './unit-health';
-import {Melee} from './melee';
+import {Melee,bastionMelee,vanguardMelee} from './melee';
 import {baseHeroHP,type HeroFrame} from './hero';
 import {Equipment} from './equipment';
 import {GatlingCycle,gatlingPairDamage} from './bastion/gatling';
@@ -28,7 +28,7 @@ import {HQ_HP,type Match,type HQDamageSource} from './match';
 import {POST_X,HQ_X,LANES,nearestLane,navigator,waypoint,routeStep,walkable,cityFlightHeight,type Navigator} from './map';
 export type Enemy={carried?:boolean;root:T.Group;hp:number;card:Card;fall:number;shield:number;shieldTime:number;homeX:number;homeZ:number;phase:number;cd:number;lane:number;assault:boolean;bar:T.Mesh;heading:number;nav:Navigator;repairDrop?:boolean;frontGuard?:boolean};
 export class Combat {
- rival:Rival|null=null;enemies:Enemy[]=[];readonly fx:BattleFX;readonly melee=new Melee();readonly equipment=new Equipment();heroShots:{target:T.Vector3;weapon:WeaponId;secondary:boolean}[]=[];heroAim:T.Vector3|null=null;unitCap=36;hp:number;maxHp:number;kills=0;rivalKills=0;cd=0;hit=0;enemyCredits=80;reinforceClock=10;reinforcements=0;blueDefense=0;orangeDefense=0;
+ rival:Rival|null=null;enemies:Enemy[]=[];readonly fx:BattleFX;readonly melee:Melee;readonly equipment=new Equipment();heroShots:{target:T.Vector3;weapon:WeaponId;secondary:boolean}[]=[];heroAim:T.Vector3|null=null;unitCap=36;hp:number;maxHp:number;kills=0;rivalKills=0;cd=0;hit=0;enemyCredits=80;reinforceClock=10;reinforcements=0;blueDefense=0;orangeDefense=0;
  private heavyAACooldowns=new WeakMap<Soldier|Enemy,number>();private playerAirPosition=new T.Vector3();private playerAirborne=false;
  private helicopterTracks=new WeakMap<Soldier|Enemy,Soldier|Enemy>();private helicopterFinishing=new WeakSet<Soldier|Enemy>();private airCd=0;private airTrack:Enemy|Rival|undefined;private blueAirDefense=0;private orangeAirDefense=0;airGunFiring=false;
  private exchange:(()=>void)[]|null=null;
@@ -36,7 +36,7 @@ export class Combat {
  private playerHit(target:Enemy|Rival,damage:number,kind:'rifle'|'saber'|'missile'){const before=target.hp,shield='card' in target?target.shield:0;this.damageEnemy(target,damage);if(this.onTrainingHit&&before>0&&'card' in target&&(target.hp<before||target.shield<shield))this.onTrainingHit(kind,isAir(target.card.id),target.hp<=0);}
  readonly groundCommand=new GroundCommand();
  rangedOnly=false;heroGatling=false;bastionOverride=false;readonly gatling=new GatlingCycle();heroAirMuzzles?:()=>T.Vector3[];
- constructor(private scene:T.Scene,readonly report=new BattleReport(),readonly frame:HeroFrame='vanguard'){this.fx=new BattleFX(scene);this.hp=this.maxHp=baseHeroHP(frame);}
+ constructor(private scene:T.Scene,readonly report=new BattleReport(),readonly frame:HeroFrame='vanguard'){this.fx=new BattleFX(scene);this.melee=new Melee(frame==='bastion'?bastionMelee:vanguardMelee);this.hp=this.maxHp=baseHeroHP(frame);}
  restoreFullHealth(){this.hp=this.maxHp;}
  // Collect damage during both sides' decisions, then commit once per simulation step.
  beginExchange(){this.exchange=[];}
@@ -167,12 +167,22 @@ export class Combat {
   this.heroShots=[];this.cd=Math.max(0,this.cd-dt);if(!ground||this.cd===0)this.heroAim=null;this.hit=Math.max(0,this.hit-dt);
   const target=ground&&this.hp>0?this.nearest(x,z,range):null;
   const hq=ground&&this.hp>0&&match&&hqFireFactor(Math.hypot(x-HQ_X,z),range)>0;
+  const heavyBash=this.frame==='bastion'&&this.heroGatling;
+  const meleeTarget=(e:Enemy|Rival)=>({key:e,position:()=>e.root.position,alive:()=>e.hp>0&&('hero' in e?e===this.rival&&e.ground&&e.form>.95:this.enemies.includes(e)&&!e.carried&&e.fall===0&&!isAir(e.card.id)),hit:(d:number)=>this.playerHit(e,d,'saber')});
+  // A nearby grounded body forces the heavy chassis into close defense, even
+  // if its weighted ranged target would otherwise be farther away.
+  let bashTarget:Enemy|Rival|null=null;
+  if(heavyBash&&ground&&this.hp>0&&!this.bastionOverride){
+   let nearest=bastionMelee.range+1e-8;
+   for(const e of [...this.enemies,...(this.rival?[this.rival]:[])]){const d=Math.hypot(e.root.position.x-x,e.root.position.z-z);if(d<=nearest&&meleeTarget(e).alive()){nearest=d;bashTarget=e;}}
+  }
   const close=!this.rangedOnly&&target&&Math.hypot(target.root.position.x-x,target.root.position.z-z)<=this.melee.profile.range&&(!('hero' in target)||target.form>.95);
-  this.equipment.update(dt,ground&&this.hp>0,close?'saber':target||hq?'rifle':null,this.melee.active);
-  const meleeTarget=(e:Enemy|Rival)=>({key:e,position:()=>e.root.position,alive:()=>e.hp>0&&('hero' in e?e===this.rival&&e.ground&&e.form>.95:this.enemies.includes(e)&&e.fall===0&&!isAir(e.card.id)),hit:(d:number)=>this.playerHit(e,d,'saber')});
-  const meleeBusy=this.melee.update(dt,!this.rangedOnly&&ground&&this.hp>0,x,z,target?meleeTarget(target):null,this.cd===0&&this.equipment.ready('saber'),(angle,hit)=>this.fx.slash(x,z,angle,false,hit),()=>[...this.enemies,...(this.rival?[this.rival]:[])].map(meleeTarget),(point,secondary)=>this.fx.saberHit(point.x,point.z,false,secondary));
+  this.equipment.update(dt,ground&&this.hp>0,heavyBash?'rifle':close?'saber':target||hq?'rifle':null,this.melee.active);
+  const meleeBusy=heavyBash?
+   this.melee.update(dt,ground&&this.hp>0&&!this.bastionOverride,x,z,bashTarget?meleeTarget(bashTarget):null,true,()=>{},undefined,point=>this.fx.bastionMeleeHit(point.x,point.z)):
+   this.melee.update(dt,!this.rangedOnly&&ground&&this.hp>0,x,z,target?meleeTarget(target):null,this.cd===0&&this.equipment.ready('saber'),(angle,hit)=>this.fx.slash(x,z,angle,false,hit),()=>[...this.enemies,...(this.rival?[this.rival]:[])].map(meleeTarget),(point,secondary)=>this.fx.saberHit(point.x,point.z,false,secondary));
   if(this.heroGatling){
-   const active=!this.bastionOverride&&!!(target||hq)&&ground&&this.hp>0&&!meleeBusy&&this.equipment.ready('rifle');
+   const active=!this.bastionOverride&&!!(target||hq)&&ground&&this.hp>0&&!meleeBusy&&!bashTarget&&this.equipment.ready('rifle');
    const pairs=this.gatling.update(dt,active);
    if(active){
     const p=target?target.root.position.clone().add(new T.Vector3(0,1,0)):new T.Vector3(HQ_X,2,0);this.heroAim=p;

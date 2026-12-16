@@ -1,10 +1,14 @@
-# Current handoff — v0.5.321
+# Current handoff — v0.5.322
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
+## Bastion close defense · v0.5.322
+
+Producer reports difficulty reaching Bastion with Vanguard's blade because the rival backpedals while firing. Both player and rival Bastion now switch to a weak automatic gun-body bash within 5m of an eligible grounded target (22 damage, 0.34s windup, 1.08s cycle, 5.1m hit check; no cleave, stun or forced movement). Ordinary Gatling pauses through the swing; healthy rival holds close contact instead of backpedaling, critical recovery and already committed Full Salvo remain. Motion and physical impact FX use the existing two-gun rig. Fixed 3m duel now leaves Vanguard at 84 HP; 10m normal duel and Full Salvo unchanged. Dynamic approach, cancellation/miss, weapon exclusivity and motion regressions pass (68 focused tests, TypeScript). [Vanguard vs Bastion](https://mastercook777.github.io/skyfront/game.html?prepare=1&rival=bastion&rev=322); producer phone playtest pending.
+
 ## Approved first combat baseline · v0.5.318
 
-Vanguard 150 HP, Bastion 175 HP; ordinary paired Gatling damage ×0.85 against units, heroes and HQ, shared by player and rival. Full Salvo damage, spread, reload (12s), speed, army and existing upgrades unchanged. Fixed 10m duel: Bastion wins in 3.68s with 25 HP; 3m: Vanguard wins with 34.4 HP. One Full Salvo leaves stationary Vanguard at 85.36 HP. 32 mirrored AI experiment matches suggested no reliable win-rate improvement; selected 15% for feel and territory contention, not final PvP balance. Counter pilot was experiment-only. TypeScript and 64 focused tests passed locally. Human review next; design distinct frame upgrade pools before implementing cards.
+Vanguard 150 HP, Bastion 175 HP; ordinary paired Gatling damage ×0.85 against units, heroes and HQ, shared by player and rival. Full Salvo damage, spread, reload (12s), speed, army and existing upgrades unchanged. Fixed 10m duel: Bastion wins in 3.68s with 25 HP; 3m pre-bash: Vanguard wins with 34.4 HP (superseded by 0.5.322's 84 HP). One Full Salvo leaves stationary Vanguard at 85.36 HP. 32 mirrored AI experiment matches suggested no reliable win-rate improvement; selected 15% for feel and territory contention, not final PvP balance. Counter pilot was experiment-only. TypeScript and 64 focused tests passed locally. Human review next; design distinct frame upgrade pools before implementing cards.
 
 ## Rose B audition · v0.5.317
 

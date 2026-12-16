@@ -144,6 +144,13 @@ export class BattleFX{
   for(let i=0;i<(secondary?4:10)&&this.particles.length<180;i++){const angle=i*2.39996,v=new T.Vector3(Math.sin(angle)*(3.8+i*.2),1.2+i*.31,Math.cos(angle)*(3.8+i*.2));this.particle(p,i%3===0?color.hot:c,.8,.09,.12+i*.012,v);const q=this.particles[this.particles.length-1];q.mesh.geometry=sparkGeo;q.mesh.quaternion.setFromUnitVectors(up,v.clone().normalize());(q.mesh.material as T.MeshBasicMaterial).toneMapped=false;}
   this.cloud(p,0x8a9d9e,secondary?.28:.43,secondary?.8:1.25,.40,new T.Vector3(.12,.78,.08),.42);
  }
+ // Heavy contact uses metal impact, not a beam blade or ground explosion.
+ bastionMeleeHit(x:number,z:number){
+  const p=new T.Vector3(x,1.12,z);battleAudio.play('impact',p,.8);
+  this.particle(p,0xffdc9d,.32,.92,.10);
+  this.sparks(p,6,4.5);
+  this.cloud(p,0x99918a,.27,.88,.28,new T.Vector3(0,.5,0),.35);
+ }
  // Low, lateral fans keep the knees and sector visible. The brace has
  // no step sound and is emitted once per release, never on a held preview.
  bastionBrace(pos:T.Vector3,heading:number){

@@ -10,6 +10,7 @@ import {strideRatio} from '../gait';
 import {createBastion} from './rig';
 import {BastionMotion} from './motion';
 import {GatlingCycle,gatlingPairDamage} from './gatling';
+import {Melee,bastionMelee} from '../melee';
 import {BASTION_TEST_RELOAD,FULL_SALVO_HALF_ANGLE,FULL_SALVO_RANGE,FullSalvoWeapon,
  SalvoAllocation,fullSalvoGroundDamage,fullSalvoMissileDamage,inSalvoSector,salvoPoint,salvoRecoil} from './full-salvo';
 
@@ -84,6 +85,7 @@ export class BastionRivalCombat extends BastionAttackAI {
  readonly cargo=new T.Group();
  readonly warning=new T.Group();
  readonly gatling=new GatlingCycle();
+ readonly melee=new Melee(bastionMelee);
  private motion=new BastionMotion();
  private allocation=new SalvoAllocation<object>();
  private walk=0;private spin=0;private rotor=0;
@@ -106,7 +108,7 @@ export class BastionRivalCombat extends BastionAttackAI {
   this.warning.visible=false;
  }
  override reset(resetCasts=true){
-  super.reset(resetCasts);this.gatling.reset();this.motion.reset();this.allocation.reset();this.walk=this.spin=this.rotor=0;this.targetMark=null;this.warning.visible=false;
+  super.reset(resetCasts);this.gatling.reset();this.melee.reset();this.motion.reset();this.allocation.reset();this.walk=this.spin=this.rotor=0;this.targetMark=null;this.warning.visible=false;
  }
  pose(form:number){
   const eased=form*form*(3-2*form);
@@ -123,7 +125,11 @@ export class BastionRivalCombat extends BastionAttackAI {
   }
   const hq=ground&&hqFireFactor(Math.hypot(p.x+HQ_X,p.z),defaults.range)>0&&match.blue>0;
   if(!target&&hq)mark=new T.Vector3(-HQ_X,2,0);
-  const pairs=this.gatling.update(dt,ground&&!held&&!!mark);
+  const nearBash=target&&Math.hypot(mark!.x-p.x,mark!.z-p.z)<=bastionMelee.range?target:null;
+  const meleeBusy=this.melee.update(dt,ground&&!held,p.x,p.z,nearBash?{
+   key:nearBash.key,position:()=>nearBash.position(),alive:()=>nearBash.alive()&&!nearBash.air(),hit:d=>nearBash.hit(d)
+  }:null,true,()=>{},undefined,point=>combat.fx.bastionMeleeHit(point.x,point.z));
+  const pairs=this.gatling.update(dt,ground&&!held&&!!mark&&!nearBash&&!meleeBusy);
   const events=this.weapon.advance(dt);
   if(events.waves[0]===0)this.allocation.reset();
   const speed=Math.hypot(dx,dz)/Math.max(.001,dt);
@@ -132,13 +138,13 @@ export class BastionRivalCombat extends BastionAttackAI {
   const motion=this.motion.advance(dt,ground?this.gatling.raise:0,pairs,aiming?this.weapon.charge:0,firing?this.weapon.elapsed:null);
   const rotor=ground?(firing?1:aiming?this.weapon.charge:this.gatling.spin):airFiring?1:0;
   this.rotor+=(rotor-this.rotor)*(1-Math.exp(-18*dt));this.spin=(this.spin+dt*(firing?68:42)*this.rotor)%(Math.PI*2);
-  const facing=held?this.weapon.heading:mark?Math.atan2(mark.x-p.x,mark.z-p.z):heading;
-  const aim=held?0:mark?T.MathUtils.clamp(angleDelta(facing,heading),-1.15,1.15):null;
+  const facing=held?this.weapon.heading:this.melee.active?this.melee.angle:mark?Math.atan2(mark.x-p.x,mark.z-p.z):heading;
+  const aim=held?0:this.melee.active?T.MathUtils.clamp(angleDelta(this.melee.angle,heading),-1.15,1.15):mark?T.MathUtils.clamp(angleDelta(facing,heading),-1.15,1.15):null;
   const eased=form*form*(3-2*form);
   this.rig.root.position.y=-3.32*(1-eased);this.cargo.position.y=3.32*(1-eased);this.cargo.visible=form<.05;
-  if(!ground||!motion.fire)this.targetMark=null;else if(mark&&!held)this.targetMark=mark;
+  if(!ground||!motion.fire||meleeBusy)this.targetMark=null;else if(mark&&!held)this.targetMark=mark;
   const aimMove=speed>.08?{x:(dx*Math.cos(heading)-dz*Math.sin(heading))/Math.max(.001,Math.hypot(dx,dz)),z:(dx*Math.sin(heading)+dz*Math.cos(heading))/Math.max(.001,Math.hypot(dx,dz))}:undefined;
-  this.rig.update(form,this.walk,stride,aim,{...motion,aimMove,backstep:aimMove&&aimMove.z<-.1?1:0,
+  this.rig.update(form,this.walk,stride,aim,{...motion,bash:this.melee.progress,aimMove,backstep:aimMove&&aimMove.z<-.1?1:0,
    spin:this.spin,recoil:firing?salvoRecoil(this.weapon.elapsed):this.gatling.recoil,
    target:held?null:this.targetMark,speed,now:motion.now,engine:this.hero.has('engine')});
   this.warning.visible=held;this.warning.position.y=.12-p.y;this.warning.rotation.y=angleDelta(this.weapon.heading,heading);

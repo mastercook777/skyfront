@@ -1,3 +1,6 @@
+## v0.5.322 — Bastion close combat
+- Add an automatic, single-target gun-body bash to player and rival Bastion (5m entry, 5.1m hit, 22 damage, 0.34s windup, 1.08s cycle). Suppress ordinary Gatling fire while in melee and stop the healthy rival's close-range backpedaling. Keep critical recovery, committed Full Salvo, and the 10m V1 benchmark. Add planted bash motion, physical impact FX and regression coverage.
+
 ## v0.5.321 — Command Hub release
 - Make the accepted C2 menu, seated Operator and 3D hangar the default from Title, direct entry and mission returns. Prewarm the seat and uniform. Bastion remains a display preview.
 

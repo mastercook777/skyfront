@@ -73,6 +73,35 @@ describe('BASTION opponent combat AI',()=>{
   expect(r.bastion!.casts).toBe(0);expect(r.melee.active).toBe(false);
   expect(c.hp).toBeCloseTo(112.6,3);expect(r.hero.missileCooldown).toBeCloseTo(11);
  });
+ it('stops backing away and uses a weak single-target bash when Vanguard closes in',()=>{
+  const scene=new T.Scene(),r=new Rival(scene,undefined,'bastion'),c=new Combat(scene),t=new Territory(scene),m=new Match();
+  c.rival=r;r.credits=0;r.dispatchClock=1000;r.hero.missileCooldown=12;r.root.position.set(20,0,0);r.ground=true;r.form=1;r.formHold=10;
+  r.bastion!.gatling.update(.16,true);
+  let px=10;
+  for(let i=0;i<90&&px<r.root.position.x-3.4;i++){
+   px+=12*PILOT_TICK;
+   r.update(PILOT_TICK,t,c,m,[],px,0,true,false,0);
+  }
+  expect(r.root.position.x-px).toBeLessThanOrEqual(3.8);
+  expect(r.state).toBe('CLOSE COMBAT');expect(r.bastion!.melee.active).toBe(true);
+  const anchor=r.root.position.clone(),hp=c.hp;
+  for(let i=0;i<35;i++)r.update(PILOT_TICK,t,c,m,[],px,0,true,false,0);
+  expect(r.root.position.distanceTo(anchor)).toBeLessThan(1e-6);
+  expect(c.hp).toBe(hp-22);expect(r.bastion!.casts).toBe(0);
+ });
+ it('player Bastion uses the same bash, never fires both weapons, and can miss or cancel',()=>{
+  const setup=()=>{
+   const scene=new T.Scene(),c=new Combat(scene,undefined,'bastion'),r=new Rival(scene);
+   c.rival=r;c.rangedOnly=true;c.heroGatling=true;r.root.position.set(0,0,4);r.ground=true;r.form=1;
+   const step=(n:number)=>{for(let i=0;i<n;i++)c.update(.01,0,0,true,10,14,[],false,undefined,undefined,false,true);};
+   return {c,r,step};
+  };
+  const {c,r,step}=setup();step(42);expect(r.hp).toBe(128);expect(c.melee.active).toBe(true);expect(c.heroShots).toHaveLength(0);
+  r.root.position.z=6;step(120);expect(c.melee.active).toBe(false);expect(r.hp).toBeLessThan(128);
+  const miss=setup();miss.step(12);miss.r.root.position.z=5.5;miss.step(30);expect(miss.r.hp).toBe(150);
+  const air=setup();air.step(12);air.r.ground=false;air.r.form=0;air.step(40);expect(air.r.hp).toBe(150);
+  const cancel=setup();cancel.step(12);cancel.c.bastionOverride=true;cancel.step(40);expect(cancel.c.melee.active).toBe(false);expect(cancel.r.hp).toBe(150);
+ });
  it('takes the immediate grounded kill instead of flying away at critical health',()=>{
   const scene=new T.Scene(),r=new Rival(scene,undefined,'bastion'),c=new Combat(scene),t=new Territory(scene),m=new Match();
   c.rival=r;r.credits=0;r.dispatchClock=1000;r.hero.missileCooldown=12;r.root.position.set(20,0,0);r.ground=true;r.form=1;r.hp=22;c.hp=8;

@@ -1,4 +1,6 @@
 export const vanguardMelee={range:3.8,hitRange:4.25,windup:.23,duration:.72,damage:56,cleaveDamage:24,cleaveMax:2,cleaveHalfAngle:Math.PI*65/180} as const;
+// Heavy gun-body bash: weak, single target; enter the old 5m retreat zone.
+export const bastionMelee={range:5,hitRange:5.1,windup:.34,duration:1.08,damage:22} as const;
 export type MeleeProfile={range:number;hitRange:number;windup:number;duration:number;damage:number;cleaveDamage?:number;cleaveMax?:number;cleaveHalfAngle?:number};
 export type MeleeTarget={key?:object;position:()=>{x:number;z:number};alive:()=>boolean;hit:(damage:number)=>void};
 export class Melee{

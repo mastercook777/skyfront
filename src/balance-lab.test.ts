@@ -9,7 +9,7 @@ describe('Balance Lab shares production combat',()=>{
  });
  it('preserves Vanguard close-range advantage and the V1 ordinary tank TTK',()=>{
   const s=baseScenario(),close=runBalance({...s,distance:3});
-  expect(close.winner).toBe('right');expect(close.rightHP).toBeCloseTo(34.4);
+  expect(close.winner).toBe('right');expect(close.rightHP).toBeCloseTo(84);
   expect(runBalance({...s,target:'tank',seconds:12}).seconds).toBeCloseTo(1.9333);
   expect(runBalance({...s,target:'heavyTank',seconds:12}).seconds).toBeCloseTo(3.1333);
  });
