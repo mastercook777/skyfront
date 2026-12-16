@@ -5,8 +5,14 @@ import {closedHand} from './arms'
 import {createActionMotion} from './action'
 import './driver.css'
 
-export function r43Visual(review:PracticeReview):BattleMechVisual{
- return {...vanguardVisual,review,createGroundMotion:createActionMotion,create:()=>{
+function bladeLength(params:URLSearchParams){
+ const value=params.get('blade')
+ return value==='125'?1.25:value==='115'?1.15:1
+}
+
+export function r43Visual(review:PracticeReview,params:URLSearchParams):BattleMechVisual{
+ const length=bladeLength(params)
+ return {...vanguardVisual,review,createGroundMotion:()=>createActionMotion('forward',length),create:()=>{
   const m=createR43()
   closedHand(m.hands[0],-1)('empty')
   return m
@@ -38,7 +44,8 @@ export function installReview(game:HTMLElement,review:PracticeReview,params:URLS
  slow.title='切换常速与慢放'
  inspect.addEventListener('change',status)
  game.append(controls)
- game.querySelector('.practiceKicker')!.textContent='VF-01 R4.3 / LAB'
+ const length=bladeLength(params)
+ game.querySelector('.practiceKicker')!.textContent=length===1?'VF-01 R4.3 / LAB':`R4.3 / ${Math.round(length*100)}%`
  if(params.get('camera')==='close')inspect.click()
  status()
  run(params.get('action'))

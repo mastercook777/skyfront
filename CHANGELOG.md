@@ -1,3 +1,6 @@
+## v0.5.301 — Vanguard R4.3 forward carry
+- [Drive the R4.3 lab](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&camera=close&action=saber). Lower the hand to hip height and keep the light forward through the run. Smooth the wrist turn on draw and return. Preview 115% or 125% light length using blade=115 or blade=125. Retain D4 footwork, slash timing and the opening pose.
+
 ## v0.5.300 — New Operator in Command Hub
 - Reuse the approved OP U4.1 Rose rig and gray/pink portrait in the mounted and standalone Hub, with mirrored inward framing, static fallback and reduced-motion support. Preserve P33 room, optics and controls; sortie and battle communications remain unchanged.
 

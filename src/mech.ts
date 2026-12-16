@@ -300,7 +300,7 @@ export function updateBladeTrail(m:ReturnType<typeof createMech>,progress:number
  if(!m.beam.visible){t.samples.length=0;t.ribbon.visible=false;return;}
  for(const s of t.samples)s.age+=dt;
  while(t.samples.length&&t.samples[0].age>.16)t.samples.shift();
- if(progress>=.205&&progress<=.48){const base=m.blade.localToWorld(new T.Vector3(0,SABER_BASE,0)),tip=m.blade.localToWorld(new T.Vector3(0,SABER_TIP,0));if(!t.samples.length||tip.distanceTo(t.samples[t.samples.length-1].tip)>.08){t.samples.push({base,tip,age:0});if(t.samples.length>10)t.samples.shift();}}
+ if(progress>=.205&&progress<=.48){const base=m.blade.localToWorld(new T.Vector3(0,SABER_BASE,0)),tip=m.beam.localToWorld(new T.Vector3(0,SABER_TIP,0));if(!t.samples.length||tip.distanceTo(t.samples[t.samples.length-1].tip)>.08){t.samples.push({base,tip,age:0});if(t.samples.length>10)t.samples.shift();}}
  let offset=0,co=0;const write=(s:BladeSample,tip:boolean)=>{const v=tip?s.tip:s.base,p=m.root.worldToLocal(v.clone());t.positions[offset++]=p.x;t.positions[offset++]=p.y;t.positions[offset++]=p.z;const fade=Math.max(0,1-s.age/.16);t.colors[co++]=tip?Math.min(1,t.tint.r+.30):t.tint.r;t.colors[co++]=tip?Math.min(1,t.tint.g+.18):t.tint.g;t.colors[co++]=tip?Math.min(1,t.tint.b+.18):t.tint.b;t.colors[co++]=fade*fade*(tip?.86:.18);};
  for(let i=1;i<t.samples.length;i++){const a=t.samples[i-1],b=t.samples[i];write(a,false);write(a,true);write(b,true);write(a,false);write(b,true);write(b,false);}
  t.ribbon.geometry.setDrawRange(0,offset/3);t.ribbon.geometry.attributes.position.needsUpdate=true;t.ribbon.geometry.attributes.color.needsUpdate=true;t.ribbon.visible=offset>0;

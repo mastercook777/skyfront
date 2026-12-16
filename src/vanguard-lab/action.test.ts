@@ -67,6 +67,25 @@ it('passes the actual tip across the target at contact, keeping the grip and tra
  }
 })
 
+it('keeps preview lengths anchored to the emitter and tracks the visible tip',()=>{
+ for(const length of [1.15,1.25] as const){
+  const m=createR43(),lab=createActionMotion('forward',length)
+  m.equipment.held='saber'
+  for(let i=0;i<=48;i++){
+   const t=i/48
+   lab.pose(m,0,0,1,0,t,12,0,false,dt,m.equipment,null)
+   const tip=m.beam.localToWorld(new T.Vector3(0,-2.68,0))
+   const base=m.blade.localToWorld(new T.Vector3(0,-.33,0))
+   expect(tip.distanceTo(base)).toBeCloseTo(2.35*length)
+   expect(tip.y).toBeGreaterThan(.5)
+   if(t>.24&&t<.42){
+    const samples=m.bladeTrail.samples
+    expect(samples[samples.length-1].tip.distanceTo(tip)).toBeLessThan(.081)
+   }
+  }
+ }
+})
+
 it('settles the shoulder after a shot and keeps the moving prop mounted',()=>{
  const m=createR43(),lab=createActionMotion(),angles:number[]=[]
  for(let i=0;i<=13;i++){
@@ -129,7 +148,7 @@ it('retains the same feet through moving cuts and releases the offset on interru
  expect(b.pelvis.position.distanceTo(a.pelvis.position)).toBeLessThan(1e-5)
 })
 
-it('keeps the planted D4 run and carries the light above and ahead of the right fist',()=>{
+it('keeps the planted D4 run with the light forward outside the right thigh',()=>{
  const rifle=createR43(),blade=createR43(),a=createActionMotion(),b=createActionMotion()
  blade.equipment.held='saber'
  let phase=0
@@ -149,7 +168,8 @@ it('keeps the planted D4 run and carries the light above and ahead of the right 
   const tip=blade.root.worldToLocal(blade.blade.localToWorld(new T.Vector3(0,-2.68,0)))
   expect(tip.x).toBeGreaterThan(2)
   expect(tip.z).toBeGreaterThan(2)
-  expect(tip.y).toBeGreaterThan(4.6)
+  expect(tip.y).toBeGreaterThan(1.4)
+  expect(tip.y).toBeLessThan(2.4)
   expect(position(blade.saberHand).distanceTo(position(blade.blade))).toBeLessThan(1e-5)
  }
 })
@@ -166,9 +186,31 @@ it('keeps the knuckles in line with the cuff from idle through the full stride',
    expect(knuckles.dot(down)).toBeGreaterThan(.9)
    const edge=m.blade.localToWorld(new T.Vector3(0,-2.68,0)).sub(position(m.saberHand))
    edge.applyQuaternion(m.root.quaternion.clone().invert())
-   expect(edge.x).toBeGreaterThan(1)
-   expect(edge.y).toBeGreaterThan(1.8)
-   expect(edge.z).toBeGreaterThan(0)
+   expect(edge.x).toBeGreaterThan(.7)
+   expect(edge.y).toBeLessThan(-.5)
+   expect(edge.y).toBeGreaterThan(-1.05)
+   expect(edge.z).toBeGreaterThan(1.9)
+   const hand=m.root.worldToLocal(position(m.saberHand))
+   expect(hand.x).toBeGreaterThan(1.3)
+   expect(hand.y).toBeLessThan(3)
+  }
+ }
+})
+
+it('turns the wrist continuously through the running hand-off and windup',()=>{
+ const m=createR43(),lab=createActionMotion(),eq=m.equipment
+ for(const speed of [0,12]){
+  for(const start of [0,Math.PI,1.5*Math.PI]){
+   eq.reset()
+   eq.update(0,true,'saber')
+   const prev=new T.Quaternion()
+   for(let i=0;i<=102;i++){
+    if(i<=86)eq.age=i/86*SWAP_SECONDS
+    else if(i===87)eq.update(dt,true,'saber')
+    lab.pose(m,start+i*.098,speed,1,0,i<=86?-1:(i-86)/86,12,0,false,1/120,eq,null)
+    if(i>60)expect(prev.angleTo(m.hands[1].quaternion)).toBeLessThan(.45)
+    prev.copy(m.hands[1].quaternion)
+   }
   }
  }
 })
@@ -180,7 +222,8 @@ it('opens the chest at rest and recovers clear of the floor and bent knee at spe
  lab.pose(m,0,0,1,null,-1,12,0,false,dt,m.equipment,null)
  expect(tip().x).toBeGreaterThan(3)
  expect(tip().z).toBeGreaterThan(.5)
- expect(tip().y).toBeGreaterThan(5)
+ expect(tip().y).toBeGreaterThan(1.5)
+ expect(tip().y).toBeLessThan(2.1)
  for(const start of [0,Math.PI]){
   for(let i=-25;i<=86;i++){
    lab.pose(m,start+i*.072,12,1,0,i/86,12,0,false,1/120,m.equipment,null)
