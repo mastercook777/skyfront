@@ -1,5 +1,6 @@
 import {launchDeck,trackStart} from './departure-deck';
 import {describe,expect,it,vi} from 'vitest';
+import {passageAt} from './departure-passage';
 import {attackOffset,departureCues} from './departure-sound';
 import {PerspectiveCamera,Scene,TextureLoader,Texture,Vector3} from 'three';
 import {bayCamera} from './hangar-stage';
@@ -58,6 +59,19 @@ describe.each([false,true])('departure from flight=%s',flight=>{
     expect(pad.getWorldPosition(new Vector3()).y).toBeCloseTo(height);
     expect(rail.getWorldPosition(new Vector3()).y).toBeCloseTo(rise);
    }
+   const leaves=scene.getObjectsByProperty('name','exit-leaf');
+   const shoes=scene.getObjectsByProperty('name','elevator-shoe');
+   expect(leaves).toHaveLength(2);expect(shoes).toHaveLength(2);
+   const bounds=shoes.map(o=>Math.abs(o.position.x));
+   deck.update(lock,rise,0,0,0,new Vector3(0,6,12),lock-release,0);
+   shoes.forEach((o,i)=>expect(Math.abs(o.position.x)).toBeLessThan(bounds[i]));
+   for(const run of [0,.45,1.2,.66,0]){
+    deck.update(release+run,rise,33*run*run,0,1,new Vector3(0,7,18),run,release+run-lock);
+    expect(leaves[0].position.x).toBeCloseTo(-passageAt(run).split);
+    expect(leaves[1].position.x).toBeCloseTo(passageAt(run).split);
+   }
+   expect(passageAt(0).open).toBe(0);
+   expect(passageAt(1.2).split).toBeGreaterThan(8.5);
    deck.reset();
    expect(pad.position.y).toBe(0);
   }finally{deck.dispose();loader.mockRestore();}

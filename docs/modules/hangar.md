@@ -1,10 +1,12 @@
 # Carrier Command Hub
 
-## C2 departure shot · 0.5.327 · 2026-12-16
+## Flight Deck 01 · 0.5.328 · 2026-12-16
 
-Use the [opt-in Hangar](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=327) or [continuous conversion comparison](https://mastercook777.github.io/skyfront/hangar.html?departure=1&cut=0&rev=327). SORTIE in Hangar or Operation enters the rehearsal. Simulator keeps its training route. Tap the picture to pause, scrub, toggle the insert or replay. HUB or Escape restores the dock, initial form and music gain. Live battles still deploy Vanguard.
+[Hangar preview](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=328). B is the direction baseline. Keep the shot, live dock rigs, continuous transformation and sound cues from 0.5.327. The optional [2D insert](https://mastercook777.github.io/skyfront/hangar.html?departure=1&cut=1&rev=328) remains available from the pause controls or cut=1. Hangar and Operation rehearse SORTIE. Simulator and normal battle routes are unchanged.
 
-Keep the observation-window move approved on 0.5.326. The trolley passes a wider lens before a low-angle reveal. The pad is visible at rest and moves vertically. The runway stays at flight level. The outside observation camera sees through a cutaway of the near gallery. MECH (13.27 s) can cut to the existing glove and switch cels for 0.99 s during conversion. FIGHTER (10.87 s) skips conversion and the insert. P02 radio voices stay off screen.
+The rising pad carries four sliding catches. The service trench, control gallery and 12 portal frames remain fixed. The bridge signals count up to green, the exit panels part during the chase, and the opening reveals the existing sky texture. All movement is sampled from the shot clock, including reverse seeking. The 3D set uses instanced procedural parts, canvas-painted plate materials and local light quads. No new external assets. Hardware performance and producer acceptance are separate from browser checks.
+
+Checked the moving and stationary geometry, repeated seeks, gate clearance, selected mobile-size Vanguard MECH and FIGHTER views and the heavier Bastion silhouette. In the headless software WebGL capture the selected Vanguard frames took roughly 100–460 draws including shadow passes, with the upper end during conversion. These are frame samples, not device frame-rate measurements. Prioritize the lift lock, visible conversion and exit exposure on the producer phone.
 
 Fade Ready Room to zero in 1.12 s without restarting its loop. The BS05 alarm has its own lead-in. Measure the first audible attack of the unmodified Break Through R2 master and align it with the start of acceleration at 9.10 s or 6.70 s. The preview includes the opening 4.17 s of combat music and ends in the sky. Production handoff and portraits remain separate.
 

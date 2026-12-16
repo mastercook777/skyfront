@@ -1,10 +1,10 @@
-# Current handoff — v0.5.327
+# Current handoff — v0.5.328
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
-## C2 lift and sound review · v0.5.327
+## Flight Deck 01 · v0.5.328
 
-[With the cockpit insert](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=327) · [Continuous 3D conversion](https://mastercook777.github.io/skyfront/hangar.html?departure=1&cut=0&rev=327). Tap SORTIE in Hangar. Pause the shot to toggle 2D or scrub, then return with HUB. The camera keeps the glass move and widens on the sled. A short lift rises to a stationary track. Ready Room fades under BS05 and the first audible attack of Break Through lands on release. Voice and battle entry bindings in normal play are unchanged. Physical phone review pending.
+[Mobile departure review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=328) · Tap SORTIE. Continuous 3D (B) is the default. The approved glass move, transformation, character and music timings are retained. New work is confined to the opt-in set, with a detailed lift, overhead gallery, light sequence, segmented bore and sliding exit. Pause for scrubbing or optional 2D comparison. HUB restores the menu. Full game entry and production models remain unchanged. Physical phone review pending.
 
 ## Bastion melee animation V2 · v0.5.325
 

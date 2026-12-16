@@ -42,7 +42,7 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
  let active=false,flight=false,playing=false,t=0,epoch=0,raf=0,finish=0;
  const styles=['ui','seat','room','zoom','x','y','red','flash'];
  function redraw(){
-  const {form,height,distance,red,ignition,flash,climb,bank,cut,pressed}=departureAt(t,flight);
+  const {form,height,distance,red,ignition,lock,release,flash,climb,bank,cut,pressed}=departureAt(t,flight);
   for(const [i,image] of art.entries())image.hidden=!cutIn||!cut||i!==Number(pressed);
   const pass=ease(t,.29,1.62);
   const css=[1-ease(t,0,.32),125*ease(t,.18,1.02)+'%',1-ease(t,1.02,1.52),
@@ -65,9 +65,10 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
    }
   }
   frameDeparture(camera,flight,t);
-  deck.update(t,height,distance,red,ignition,camera.position);
+  deck.update(t,height,distance,red,ignition,camera.position,t-release,t-lock);
   renderer.setScissorTest(false);
-  renderer.shadowMap.needsUpdate=true;
+  // Past the bore the original dock light cannot reach the aircraft.
+  renderer.shadowMap.needsUpdate=distance<86;
   renderer.render(bay.scene,camera);
   range.value=String(t);
  }

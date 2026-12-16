@@ -1,3 +1,6 @@
+## v0.5.328 — Flight Deck 01
+- Detail the lift and control gallery, animate the clearance lights and sliding exit, and build a ribbed launch tunnel with illuminated deck markings. Default the independent SORTIE preview to the continuous 3D camera. Keep the 2D insert optional.
+
 ## v0.5.327 — Departure staging and score
 - Widen the trolley pass, keep the runway fixed, and compare a one-second cockpit insert with full 3D conversion. Fade the Hub loop into the alarm and hit the first battle downbeat on release. Limited to departure=1.
 
