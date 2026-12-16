@@ -2,7 +2,7 @@ import * as T from 'three';
 import {expect,it} from 'vitest';
 import {bayCamera,buildBay,escortParking,parkedEscortScale} from './hangar-stage';
 import type {FlightRig} from './vehicle';
-it('parks two serialled R7 escorts behind the original Vanguard on the registered floor',()=>{
+it('parks two serialled R7 escorts behind the production R4.3 on the registered floor',()=>{
  const bay=buildBay(),camera=bayCamera();
  expect(bay.escorts.map(p=>p.userData.escortSerial)).toEqual(['02','03']);
  bay.scene.updateMatrixWorld(true);
@@ -26,5 +26,6 @@ it('parks two serialled R7 escorts behind the original Vanguard on the registere
  }
  expect(escortParking[1].x-escortParking[0].x).toBeGreaterThan(.10);
  expect(escortParking[1].y).toBeLessThan(escortParking[0].y);
+ expect(bay.mech.root.userData.vanguardModel).toBe('vf01-r43');
  expect(bay.mech.root.userData.vanguardLivery).toBe('a2-key');
 });

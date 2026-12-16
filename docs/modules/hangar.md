@@ -2,6 +2,8 @@
 
 Producer final approval: 2026-12-13. Canonical playable visual baseline: v0.5.143 (P33 implementation commit `b083359c7253920d2a1e11375a4b96f9561b4169`, deployed descendant `6486877daa0fc876212a138c27663795ba4cb7f8`). Formal entry: https://mastercook777.github.io/skyfront/hangar.html . Preserve this baseline in later builds; do not revert unrelated parallel work.
 
+v0.5.302 updates the parked VF-01 and its diagnostic mesh to the production R4.3 body. Project the actual R4.3 antenna tips for Optical ID. Preserve the two R7 escorts, bay registration, framing and crew.
+
 ## Locked composition and material
 - Persistent P10 C cabin/P5 painted bay, 1672×941 registration, inward floating navigation and Operator, calibrated animated displays, lighting, crew/cart, 45° Vanguard and viewer-right-antenna Optical ID (P36). Preserve ?room=p9 and ?bay=p3 fallbacks. ID waits for live frame and clear glass, acquires at 320ms, leader at 560ms, text from 820ms; reduced motion reveals immediately.
 - Three coherent modes: Operation dark teal with horizontal tactical relief; Hangar warm/clear window and live bay, no projected pixels; Simulator ice-blue with circular footprint, flight/lock/airlift sequence and ENTER SIM. Preserve glass aperture coating, transitions, model/terrain content and readable labels.

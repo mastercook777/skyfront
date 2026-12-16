@@ -8,7 +8,7 @@ import {RetreatController} from './astra/backstep';
 import {createAircraft} from './vehicle';
 import {refine} from './astra/refine';
 import {MotionTrial,installTrial,runPaces,type RunPace} from './astra/motion-trial';
-import {vanguardVisual,createVanguardAircraft} from './vanguard-production';
+import {vanguardVisual,createVanguardAircraft} from './vanguard-astra';
 import {poseStudy} from './astra/balance';
 import {refitFlightR4} from './astra/flight';
 import {matchShoulders,packNose} from './astra/flight-07';
@@ -87,7 +87,7 @@ panel.querySelector('.panelHead')?.insertAdjacentElement('afterend',section);
 if(r43){
  game.dataset.vanguardModel='vf01-r43';game.dataset.airframe='07';title.textContent='Vanguard Lab · R4.3';
  h.textContent='VF-01 VANGUARD R4.3';
- switcher.textContent='现役 Astra 07 · 驾驶对照 ↗';switcher.onclick=()=>location.assign('./game-astra.html?airframe=07');
+ switcher.textContent='旧版 Astra 07 · 驾驶对照 ↗';switcher.onclick=()=>location.assign('./game-astra.html?airframe=07');
  section.replaceChildren(h,vanguard,switcher,bastionPlayable);
  installReview(game,review,route.searchParams);
 }

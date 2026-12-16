@@ -10,7 +10,7 @@ try{
  browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const page=await browser.newPage({viewport:{width:1120,height:640},deviceScaleFactor:1});page.on('pageerror',e=>console.error(e.message));
  await page.goto('http://127.0.0.1:4173/game.html');
- await page.locator('#game[data-vanguard-model="astra-07"]').waitFor({timeout:20000});
+ await page.locator('#game[data-vanguard-model="vf01-r43"][data-airframe="astra-07"]').waitFor({timeout:20000});
  // Capture the new flight form before the longer mech regression suite.
  mkdirSync('visual-review',{recursive:true});await page.locator('#lab').click();await page.locator('#clear').click();await (await labControl(page,'#inspectAngle')).selectOption('top');await (await labControl(page,'#inspectMech')).check();
  for(const angle of ['top','three','side','belly','rear']){if(angle!=='top'){await page.locator('#lab').click();await (await labControl(page,'#inspectAngle')).selectOption(angle);if(await page.locator('#close').isVisible())await page.locator('#close').click();}await page.waitForTimeout(1500);const shot=await page.screenshot({path:'visual-review/airframe-'+angle+'.jpg',type:'jpeg',quality:76,clip:{x:280,y:45,width:560,height:550}});console.log('SKYFRONT_IMAGE_airframe-'+angle+' captured');}

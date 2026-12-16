@@ -103,7 +103,7 @@ function pose(){
  selected.update(form,gear)
  slider.value=String(Math.round(form*1000))
  document.querySelector('output')!.textContent=Math.round(form*100)+'%'
- el('label').textContent=compare?'ASTRA 07  /  现役':'R4.3  /  造型研究'
+ el('label').textContent=compare?'ASTRA 07  /  旧版':'R4.3  /  现役'
  for(const [key,state] of Object.entries({jet:form===0,mech:form===1,compare,rifle:gear==='rifle',saber:gear==='saber',gray,slow,spin:orbit.autoRotate}))pressed(el(key),state)
  el('play').textContent=direction?'暂停':resume?'继续':'变形'
  pad.visible=form>.83;pad.scale.setScalar(T.MathUtils.smoothstep(form,.83,1))

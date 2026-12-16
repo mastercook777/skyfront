@@ -2,7 +2,7 @@ import type {OpeningV2} from './op-v2/direction';
 import * as T from 'three';
 import {poseAircraft,type FlightRig} from './vehicle';
 import type {TransformationRig} from './transformation';
-import {createVanguardAircraft,createVanguardMech,poseVanguardMech,createVanguardBridge,createVanguardEscorts} from './vanguard-production';
+import {createVanguardAircraft,createVanguardMech,poseVanguardMech,createVanguardBridge,createVanguardEscorts} from './vanguard-astra';
 import {createUnitModel,aimUnit,type UnitKind} from './unit-art';
 import {cargoScale} from './unit-scale';
 import {createSortieLandscape} from './sortie-landscape';

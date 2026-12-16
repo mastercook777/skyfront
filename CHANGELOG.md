@@ -1,3 +1,7 @@
+## v0.5.302 — Vanguard R4.3 in production
+- [Launch a match](https://mastercook777.github.io/skyfront/game.html?prepare=1) with the new VF-01 body, running and firing animations, hip-height carry, draw, slash and return. The light uses the 125% visual length. Attack range, timing, damage, aircraft and transformation are unchanged.
+- The Command Hub, its diagnostic displays and the Simulator use R4.3. The former Astra 07 body remains available for comparisons. Action review controls stay in the lab.
+
 ## v0.5.301 — Vanguard R4.3 forward carry
 - [Drive the R4.3 lab](https://mastercook777.github.io/skyfront/game-astra.html?model=r43&camera=close&action=saber). Lower the hand to hip height and keep the light forward through the run. Smooth the wrist turn on draw and return. Preview 115% or 125% light length using blade=115 or blade=125. Retain D4 footwork, slash timing and the opening pose.
 

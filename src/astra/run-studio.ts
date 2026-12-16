@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {createVanguardDisplayMech} from '../vanguard-production'
+import {createVanguardDisplayMech} from '../vanguard-astra'
 import {poseStudy} from './balance'
 import {GroundMotion} from './ground-motion'
 import {channels,defaultRunKeys,keyNames,poseRunKey,sampleRun,runPresets,type RunKey,type RunPreset} from './run-keys'

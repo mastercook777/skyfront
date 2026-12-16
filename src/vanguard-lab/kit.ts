@@ -4,7 +4,7 @@ import {T,Skin,cobalt,gold,shadow,outboard,type Rig,navy,white,scarlet,ice,snow,
 
 export type DisplayKit=HeldWeapon|'empty'
 
-// Lab-only livery for the two existing Astra props. The flight mesh and
+// R4.3 livery for the two existing Astra props. The flight mesh and
 // its materials are shared elsewhere, so leave those resources untouched.
 export function dressKit(m:Rig){
  for(const s of sides){

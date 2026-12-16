@@ -1,6 +1,6 @@
 import {T,type Rig} from './surface'
 import {syncWeapons,updateBladeTrail} from '../mech'
-import {createVanguardGroundMotion} from '../vanguard-production'
+import {createVanguardGroundMotion} from '../vanguard-astra'
 import {strideRatio} from '../gait'
 import type {PelvisOffset} from '../astra/ground-motion'
 import {vanguardMelee} from '../melee'

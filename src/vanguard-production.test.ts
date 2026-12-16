@@ -8,11 +8,15 @@ import {defaults,step,type Pilot} from './sim';
 import {BACKSTEP_SPEED,backstepAdvance} from './astra/backstep';
 import {MotionTrial} from './astra/motion-trial';
 import {poseAircraft,type FlightRig} from './vehicle';
+import {Equipment} from './equipment';
+import {createActionMotion} from './vanguard-lab/action';
 import {RaidPropulsion} from './sortie-entry-fx';
-describe('production Vanguard 07',()=>{
+describe('production Vanguard R4.3',()=>{
  it('shares approved flight, paired mech and packed nose in the default adapter',()=>{
   const plane=vanguardVisual.aircraft(),mech=vanguardVisual.create(),scene=new T.Group();
   scene.add(plane,mech.root);const bridge=createVanguardBridge(plane,mech,scene);
+  expect(mech.root.userData.vanguardModel).toBe('vf01-r43');
+  expect(mech.knees.every(k=>!!k.getObjectByName('r43-calf-shell'))).toBe(true);
   expect(plane.userData.airframeStyle).toBe('astra-07');
   expect(bridge.stowedNose.scale.z).toBeCloseTo(.46*2.46/3.04);
   for(const form of [0,.25,.5,.75,1,.5,0]){
@@ -22,12 +26,12 @@ describe('production Vanguard 07',()=>{
   expect(mech.missileRacks.every(r=>!!r.getObjectByName('astra-amber-vanes'))).toBe(true);
  });
  it('uses paired display geometry without replacing orange opponents',()=>{
-  const m=createVanguardDisplayMech(true);
+  const m=createVanguardDisplayMech();
   expect(m.root.getObjectByName('stowed-nose-cockpit')).toBeDefined();
-  for(const s of [-1,1]){const tip=m.head.getObjectByName('astra-antenna-tip-'+s)!;expect(tip.position.toArray()).toEqual([s*.651,.997,-.553]);}
+  for(const s of [-1,1]){const tip=m.head.getObjectByName('astra-antenna-tip-'+s)!;expect(tip.position.toArray()).toEqual([s*.422,.864,-.289]);}
   expect(m.missileRacks.every(r=>!!r.getObjectByName('astra-amber-vanes'))).toBe(true);
   expect(createVanguardAircraft(true).userData.airframeStyle).toBe('legacy');
-  expect(createVanguardMech().missileRacks.every(r=>!r.getObjectByName('astra-amber-vanes'))).toBe(true);
+  expect(createMech(true).root.userData.vanguardModel).not.toBe('vf01-r43');
  });
  it('keeps cinematic plume materials isolated and anchored through throttle and landing',()=>{
   const plane=createVanguardAircraft(),r=plane.userData.flightRig as FlightRig,other=createVanguardAircraft(),o=other.userData.flightRig as FlightRig;
@@ -36,6 +40,36 @@ describe('production Vanguard 07',()=>{
   for(const p of r.plumes){expect(p.name).toBe('astra-afterglow');expect(p.visible).toBe(true);expect(p.position.z+.725*p.scale.y).toBeCloseTo(-2.15);expect(p.material).not.toBe(o.plumes[0].material);}
   fx.update(1,2,1);expect(r.plumes.every(p=>!p.visible)).toBe(true);
  });
+});
+
+it('uses the reviewed R4.3 action poses and full length light with live equipment',()=>{
+ const live=vanguardVisual.createGroundMotion(),reference=createActionMotion('forward',1.25);
+ const mech=vanguardVisual.create(),lab=vanguardVisual.create();
+ expect('review' in vanguardVisual).toBe(false);
+ const equipment=new Equipment(),other=new Equipment();
+ for(let i=0;i<125;i++){
+  const speed=i<30||i>103?0:12,cut=i>=55&&i<=95?(i-55)/40:-1;
+  const weapon=i<14||i>96?'rifle':'saber';
+  for(const [rig,motion,eq] of [[mech,live,equipment],[lab,reference,other]] as const){
+   eq.update(1/60,true,weapon);
+   motion.pose(rig,i*.19,speed,1,weapon==='rifle'?.4:0,cut,12,0,false,1/60,eq,i===5?'heavyAutocannon':null);
+   rig.root.updateMatrixWorld(true);
+  }
+  expect(mech.equipment).toBe(equipment);
+  for(const key of ['head','body','pelvis','gun','blade','beam'] as const){
+   expect(mech[key].matrixWorld.equals(lab[key].matrixWorld)).toBe(true);
+  }
+  for(const hand of [0,1])expect(mech.hands[hand].matrixWorld.equals(lab.hands[hand].matrixWorld)).toBe(true);
+  if(i===52){
+   expect(mech.beam.visible).toBe(true);
+   expect(mech.beam.scale.y).toBe(1.25);
+   const tip=mech.beam.localToWorld(new T.Vector3(0,-2.68,0));
+   expect(tip.z).toBeGreaterThan(2);
+  }
+  if(i===68)expect(mech.bladeTrail.ribbon.visible).toBe(true);
+ }
+ expect(mech.beam.visible).toBe(false);
+ expect(mech.bladeTrail.ribbon.visible).toBe(false);
 });
 
 it('production ground motion uses the accepted E3 clock and pose/contact implementation',()=>{
@@ -72,11 +106,11 @@ it('promotes the accepted A2 KEY wingman-lab model to both production detail lev
   for(const w of r.wings)expect(w.getObjectByName('panel-seams-key-wing')?.userData.seamIds).toContain('main-panel');
   let calls=0,tris=0;p.traverseVisible(o=>{if(o instanceof T.Mesh){calls+=Array.isArray(o.material)?o.geometry.groups.length:1;tris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
   expect(calls).toBeLessThan(120);expect(tris).toBeLessThan(near?16000:12500);
-  const m=createVanguardMech(near),old=refine(createMech(),near);
+  const m=createVanguardMech(),old=refine(createMech(),near);
   expect(m.root.userData.vanguardLivery).toBe(vanguardLivery);
   expect(data(m.body)).not.toEqual(data(old.body));
   for(const [i,wing] of m.wings.entries())expect(data(wing)).not.toEqual(data(old.wings[i]));
-  expect(data(m.head)).toEqual(data(old.head));expect(data(m.gun)).toEqual(data(old.gun));
+  expect(data(m.head)).not.toEqual(data(old.head));expect(data(m.gun)).not.toEqual(data(old.gun));
   const scene=new T.Group();scene.add(p,m.root);const bridge=createVanguardBridge(p,m,scene);
   expect(bridge.stowedNose.getObjectByName('panel-seams-key-radome')).toBeDefined();
   expect(bridge.root.getObjectByName('wing-0-flight')?.getObjectByName('panel-seams-key-wing')).toBeDefined();

@@ -1,7 +1,7 @@
 import {it,expect} from 'vitest'
 import * as T from 'three'
 import {SWAP_SECONDS} from '../equipment'
-import {createVanguardGroundMotion,createVanguardMech} from '../vanguard-production'
+import {createVanguardGroundMotion,createVanguardMech} from '../vanguard-astra'
 import {createActionMotion} from './action'
 import {createR43} from './rig'
 import {vanguardMelee} from '../melee'

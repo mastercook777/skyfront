@@ -1,7 +1,5 @@
 import type {PracticeReview,BattleMechVisual} from '../main'
 import {vanguardVisual} from '../vanguard-production'
-import {createR43} from './rig'
-import {closedHand} from './arms'
 import {createActionMotion} from './action'
 import './driver.css'
 
@@ -12,11 +10,7 @@ function bladeLength(params:URLSearchParams){
 
 export function r43Visual(review:PracticeReview,params:URLSearchParams):BattleMechVisual{
  const length=bladeLength(params)
- return {...vanguardVisual,review,createGroundMotion:()=>createActionMotion('forward',length),create:()=>{
-  const m=createR43()
-  closedHand(m.hands[0],-1)('empty')
-  return m
- }}
+ return {...vanguardVisual,review,createGroundMotion:()=>createActionMotion('forward',length)}
 }
 
 export function installReview(game:HTMLElement,review:PracticeReview,params:URLSearchParams){

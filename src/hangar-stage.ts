@@ -111,7 +111,7 @@ export function buildBay(){
  }
  // Invisible receiving plane leaves the real painted floor visible; all moving subjects share its depth.
  const shadow=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:.32}));shadow.rotation.x=-Math.PI/2;shadow.receiveShadow=true;scene.add(shadow);
- const mech=createVanguardDisplayMech(true);scene.add(mech.root);poseVanguardMech(mech,0,0,1,null);mech.root.rotation.y=-.10;mech.root.updateMatrixWorld(true);
+ const mech=createVanguardDisplayMech();scene.add(mech.root);poseVanguardMech(mech,0,0,1,null);mech.root.rotation.y=-.10;mech.root.updateMatrixWorld(true);
  const bounds=new T.Box3();for(const foot of mech.feet)bounds.union(new T.Box3().setFromObject(foot));
  if(Number.isFinite(bounds.min.y))mech.root.position.y=.015-bounds.min.y;
  const escorts=buildParkedEscorts(scene);

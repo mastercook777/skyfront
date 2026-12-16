@@ -99,6 +99,9 @@ export function helmet({head}:Rig){
   side.plate([[-.278,.135],[-.217,.252],[-.04,.277],[-.083,.135]],.26,.063,navy,0,0,false,shadow)
   side.plate([[-.119,.072],[-.066,.278],[.132,.244],[.075,.091],[-.062,.018]],.335,.11,scarlet,-.37,0,true,0xb7233b,.041)
   side.bake()
+  // The hub projects the inherited antenna anchors into its inspection frame.
+  const tip=head.getObjectByName('astra-antenna-tip-'+s)!
+  tip.position.set(s*.422,.864,-.289)
   const blade:Point[][]=[[.228,.283,.055,.043],[.268,.291,.044,.047],[.552,.349,-.117,.03],[.864,.422,-.289,.003]].map(([y,x,z,w])=>
    [[x,y,z+w*1.39],[x+.74*w,y,z-.12*w],[x,y,z-1.46*w],[x-.74*w,y,z]] as Point[])
   p.join(blade,(b,j)=>b===0?scarlet:j===0?snow:j===1?steel:j===2?pearl:white,snow,navy)

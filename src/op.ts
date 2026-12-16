@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {poseAircraft} from './vehicle';
-import {createVanguardAircraft,createVanguardMech,createVanguardDisplayMech,poseVanguardMech,createVanguardBridge,createVanguardEscorts} from './vanguard-production';
+import {createVanguardAircraft,createVanguardMech,createVanguardDisplayMech,poseVanguardMech,createVanguardBridge,createVanguardEscorts} from './vanguard-astra';
 import {createUnitModel} from './unit-art';
 import {world} from './world';
 import {OP_START,OP_DURATION,shotAt,shiftForm,wipePhase} from './op-timeline';
