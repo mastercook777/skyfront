@@ -132,7 +132,7 @@ async function build(){
  app.dataset.bayDetail='standard';
  bay.scene.updateMatrixWorld(true);
  const deck=service?installServiceDeck(bay.scene,bay.mech.root,bay.mech.feet,bay.escorts):undefined;
- const transfer=deck&&bay.conversion?createTransfer(bay.scene,bay.conversion):undefined;
+ const transfer=deck&&bay.conversion?createTransfer(bay.conversion,deck.lift):undefined;
  if(transfer)scope.own(transfer.dispose);
  if(deck){scope.own(deck.dispose);app.dataset.bayDetail='dock';}
  app.dataset.vanguardModel=String(bay.mech.root.userData.vanguardModel);app.dataset.escortSerials=bay.escorts.map(o=>o.userData.escortSerial).join(',');displays.setModels(bay.mech.root);projection.setModels(displays.diagnosticModels);let camera=bayCamera(undefined,service),raf=0,last=0,nextFrame=0,elapsed=0,frame=0,active=true;

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {pocket} from './hangar-cradle';
 import {deckMaterial} from './hangar-finish';
 
 export const shaft={halfWidth:2.94,back:-1.61,front:2.32,travel:9};
@@ -60,7 +61,17 @@ export function createLift(scene:T.Scene,root:T.Group,map:T.Texture,vanguard:T.G
   parent.add(deck,shadow);
  }
  surface(root,panels([[-16,-24,16,back],[-16,front,16,16],[-16,back,-w,front],[w,back,16,front]]));
- surface(carriage,panels([[-w+.022,back+.022,w-.022,front-.022]]));
+ // Cut a real pocket through the elevator skin. The flush follower underneath
+ // carries the same track UVs and rises with the trucks before they roll away.
+ const {halfWidth:r,back:a,front:b}=pocket;
+ surface(carriage,panels([[-w+.022,back+.022,w-.022,a],[-w+.022,b,w-.022,front-.022],
+  [-w+.022,a,-r,b],[r,a,w-.022,b]]));
+ const sled=new T.Group(),follower=new T.Group();
+ sled.name='rail-cradle';follower.name='track-infill';
+ carriage.add(sled,follower);
+ follower.position.y=-pocket.stroke;
+ surface(follower,panels([[-r,a,r,b]]));
+ surface(sled,panels([[-1.457,-1.37,-.274,1.63],[.274,-1.37,1.457,1.63]]));
  const centre=(back+front)/2,depth=front-back;
  const steel=new T.MeshBasicMaterial({color:0x111a29}),guide=new T.MeshBasicMaterial({color:0x485566});
  const signals=new T.MeshBasicMaterial({color:0xb7d4da,toneMapped:false});
@@ -68,7 +79,7 @@ export function createLift(scene:T.Scene,root:T.Group,map:T.Texture,vanguard:T.G
  function part(parent:T.Group,x:number,y:number,z:number,width:number,height:number,length:number,mat:T.Material){
   const piece=new T.Mesh(cube,mat);piece.scale.set(width,height,length);piece.position.set(x,y,z);parent.add(piece);
  }
- part(carriage,0,-.24,centre,2*w-.046,.45,depth-.046,steel);
+ part(carriage,0,-.451,centre,2*w-.046,.116,depth-.046,steel);
  part(root,0,-travel-.4,centre,w*2,.3,depth,steel);
  for(const side of [-1,1]){
   part(root,side*(w+.08),-travel/2,centre,.16,travel,depth,steel);
@@ -93,7 +104,7 @@ export function createLift(scene:T.Scene,root:T.Group,map:T.Texture,vanguard:T.G
   if(bastion){bastion.position.y=.015+y;bastion.visible=selected==='bastion';}
  }
  return {
-  carriage,
+  carriage,sled,follower,
   get frame(){return selected;},
   get busy(){return start!==null;},
   get bastion(){return bastion;},

@@ -1,3 +1,6 @@
+## v0.5.312 — C2 rail cradle
+- Seat the transfer carriage flush inside the lift. Raise the tread and track infill together, roll onto the apron, then extend three telescopic supports under the flight form.
+
 ## v0.5.311 — Smoother C2 hangar
 - Target 60 fps in the visible 3D dock. Batch parked geometry and clip behind the painted bridge while preserving lighting, resolution and animated transformations.
 

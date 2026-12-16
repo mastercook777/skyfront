@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {installProbe,structureMaterial} from './hangar-finish';
+import {railX} from './hangar-cradle';
 import {createLift,shaft} from './hangar-lift';
 
 // All positions are metres in the same deck frame. The main gallery ends at
@@ -14,7 +15,7 @@ export const dryDock={
  shuttle:[4.36,3.65,4.36,-2.55,.9,3.6,1.9]
 } as const;
 
-// Contact follows the lift bed, then fades as the rail shuttle raises the feet.
+// Contact follows the tread until the feet fold into flight form.
 function addContact(parent:T.Group,feet:readonly T.Object3D[]){
  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=192;
  const ctx=canvas.getContext('2d');if(!ctx)return;
@@ -76,7 +77,7 @@ function floorTexture(escorts:readonly T.Object3D[]){
  }
  for(const s of [-1,1]){
   // Twin tracks disappear below the rear service door and run out past the window.
-  const x=s*1.77;
+  const x=s*railX;
   rect(x-.21,-4.6,.42,21,dark);rect(x-.15,-4.6,.3,21,'#738294');
   rect(x-.092,-4.6,.184,21,'#1b2434');rect(x-.05,-4.6,.1,21,'#424b5f');
   for(let i=-11;i<40;i++){
@@ -562,7 +563,7 @@ export function installServiceDeck(scene:T.Scene,vanguard:T.Group,feet:readonly 
  const disposeProbe=installProbe(scene);
  const root=new T.Group();root.name='carrier-maintenance';scene.add(root);
  const lift=createLift(scene,root,map,vanguard);
- addContact(lift.carriage,feet);
+ addContact(lift.sled,feet);
  scene.background=new T.Color(0x95c5df);scene.fog=new T.Fog(0x6385ad,30.4,61);
  structures(root);bulkhead(root);
  return {lift,dispose(){
