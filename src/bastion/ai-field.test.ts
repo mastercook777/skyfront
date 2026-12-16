@@ -30,7 +30,7 @@ it('Bastion integrates with paid dispatch, capture, transformation and fighting 
   if(r.hp>0){grounded||=r.ground&&r.form>.95;flight||=!r.ground&&r.form<.05;}
   maxCasts=Math.max(maxCasts,r.bastion!.casts);hadContact||=c.hp<c.maxHp||r.hp<r.maxHp;
  }
- console.log('BASTION_FIELD',JSON.stringify({seconds:m.elapsed,blueDispatch:a.autoDeployed,orangeDispatch:r.autoDeployed,casts:maxCasts,grounded,flight,contact:hadContact,bluePosts:t.blue,orangePosts:t.orange,blueHP:m.blue,orangeHP:m.orange}));
- expect(a.autoDeployed).toBeGreaterThan(0);expect(r.autoDeployed).toBeGreaterThan(0);expect(grounded).toBe(true);expect(flight).toBe(true);expect(maxCasts).toBeGreaterThan(0);expect(hadContact).toBe(true);
+ console.log('BASTION_FIELD',JSON.stringify({seconds:m.elapsed,blueDispatch:a.autoDeployed,orangeDispatch:r.autoDeployed,casts:maxCasts,grounded,flight,contact:hadContact,bluePosts:t.blue,orangePosts:t.orange,blueHP:m.blue,orangeHP:m.orange,bastionAI:r.bastionAI}));
+ expect(a.autoDeployed).toBeGreaterThan(0);expect(r.autoDeployed).toBeGreaterThan(0);expect(grounded).toBe(true);expect(flight).toBe(true);expect(maxCasts).toBeGreaterThan(0);expect(hadContact).toBe(true);expect(r.bastionAI.groundSeconds).toBeGreaterThan(r.bastionAI.flightSeconds);
  }finally{rng.mockRestore();}
 },30000);

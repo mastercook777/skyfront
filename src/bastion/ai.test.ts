@@ -8,6 +8,8 @@ import {Rival} from '../rival';
 import {Territory} from '../territory';
 import {Match} from '../match';
 import {PILOT_TICK} from '../sim';
+import {Army,deck,heavyTank} from '../army';
+import {landingPoint} from '../map';
 
 const contact=(x:number,z:number,hero=false,air=false)=>({x,z,hero,air});
 const origin={x:0,z:0};
@@ -71,4 +73,47 @@ describe('BASTION opponent combat AI',()=>{
   expect(r.bastion!.casts).toBe(0);expect(r.melee.active).toBe(false);
   expect(c.hp).toBeCloseTo(106,3);expect(r.hero.missileCooldown).toBeCloseTo(11);
  });
+ it('takes the immediate grounded kill instead of flying away at critical health',()=>{
+  const scene=new T.Scene(),r=new Rival(scene,undefined,'bastion'),c=new Combat(scene),t=new Territory(scene),m=new Match();
+  c.rival=r;r.credits=0;r.dispatchClock=1000;r.hero.missileCooldown=12;r.root.position.set(20,0,0);r.ground=true;r.form=1;r.hp=22;c.hp=8;
+  r.bastion!.gatling.update(.16,true);
+  let ticks=0;while(c.hp>0&&ticks<13){r.update(PILOT_TICK,t,c,m,[],10,0,true,false,0);ticks++;}
+  expect(c.hp).toBe(0);expect(r.ground).toBe(true);expect(r.bastionAI.takeoffs).toBe(0);
+  expect(ticks*PILOT_TICK).toBeLessThanOrEqual(.2);expect(r.bastionAI.finishStarts).toBe(1);
+  r.update(PILOT_TICK,t,c,m,[],10,0,true,false,0);expect(r.bastionAI.finishKills).toBe(1);
+ });
+ it('retreats on the ground under a tank and AA push, but uses flight for safe critical recovery',()=>{
+  const scene=new T.Scene(),r=new Rival(scene,undefined,'bastion'),c=new Combat(scene),t=new Territory(scene),m=new Match(),a=new Army(scene,new T.Group());
+  c.rival=r;r.credits=0;r.dispatchClock=1000;r.hero.missileCooldown=12;r.root.position.set(20,0,0);r.ground=true;r.form=1;r.hp=35;
+  for(const [card,x,z] of [[deck[1],14,0],[deck[3],17,3],[heavyTank,14,-3]] as const){
+   const q=landingPoint(x,z)!;expect(a.spawnFormationUnit(card,q.x,q.z,0)).toBe(true);
+  }
+  for(let i=0;i<60;i++)r.update(PILOT_TICK,t,c,m,a.units,-30,0,true,false,0);
+  expect(r.ground).toBe(true);expect(r.bastionAI.takeoffs).toBe(0);expect(r.bastionAI.groundRecoverySeconds).toBeGreaterThan(.8);
+  r.update(PILOT_TICK,t,c,m,[],-30,0,true,false,0);
+  expect(r.ground).toBe(false);expect(r.bastionAI.takeoffs).toBe(1);
+ });
+ it('answers a massed ground attack with full salvo before retreating where viable',()=>{
+  const scene=new T.Scene(),r=new Rival(scene,undefined,'bastion'),c=new Combat(scene),t=new Territory(scene),m=new Match(),a=new Army(scene,new T.Group());
+  c.rival=r;r.credits=0;r.dispatchClock=1000;r.root.position.set(20,0,0);r.ground=true;r.form=1;r.hp=48;
+  for(const z of [-2,0,2]){const q=landingPoint(10,z)!;expect(a.spawnFormationUnit(deck[1],q.x,q.z,0)).toBe(true);}
+  for(let i=0;i<60;i++)r.update(PILOT_TICK,t,c,m,a.units,-30,0,true,false,0);
+  expect(r.bastion!.casts).toBe(1);expect(r.bastionAI.defensiveSalvos).toBe(1);expect(r.ground).toBe(true);expect(r.bastionAI.takeoffs).toBe(0);
+ });
+ it('lands immediately on legal ground when facing local AA; Vanguard retains its existing escape behavior',()=>{
+  const scene=new T.Scene(),r=new Rival(scene,undefined,'bastion'),v=new Rival(scene,undefined,'vanguard'),c=new Combat(scene),t=new Territory(scene),m=new Match(),a=new Army(scene,new T.Group());
+  const q=landingPoint(20,0)!;r.root.position.set(q.x,5,q.z);r.form=0;r.ground=false;r.hp=30;r.credits=0;
+  const aa=landingPoint(17,3)!;expect(a.spawnFormationUnit(deck[3],aa.x,aa.z,0)).toBe(true);
+  r.update(PILOT_TICK,t,c,m,a.units,-30,0,true,false,0);
+  expect(r.ground).toBe(true);expect(r.bastionAI.landings).toBe(1);
+  v.root.position.set(q.x,0,q.z);v.ground=true;v.form=1;v.hp=30;v.credits=0;
+  v.update(PILOT_TICK,t,c,m,a.units,-30,0,true,false,0);expect(v.ground).toBe(false);
+ });
+ it('walks through short contact loss instead of repeatedly transforming',()=>{
+  const scene=new T.Scene(),r=new Rival(scene,undefined,'bastion'),c=new Combat(scene),t=new Territory(scene),m=new Match();
+  r.root.position.set(20,0,0);r.ground=true;r.form=1;r.credits=0;r.escortLane=0;r.escortTime=20;r.hero.missileCooldown=12;
+  for(let i=0;i<240;i++)r.update(PILOT_TICK,t,c,m,[],-40,0,true,false,0);
+  expect(r.ground).toBe(true);expect(r.bastionAI.takeoffs).toBe(0);
+ });
+
 });

@@ -1,10 +1,10 @@
-# Current handoff — v0.5.303
+# Current handoff — v0.5.304
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
-## VF-02 BASTION opponent · v0.5.303
+## VF-02 BASTION opponent · v0.5.304
 
-[Play Vanguard vs Bastion](https://mastercook777.github.io/skyfront/game.html?prepare=1&rival=bastion). Opt-in full match, normal enemy selection remains Vanguard. Enemy uses the actual low-detail VF-02 rig, 175 HP, 8m/s ground speed, paired Gatlings and Full Salvo (no saber or Vanguard missiles), 0.7s telegraph/last 0.25s locked aim, 2.4s planted fire and 12s reload. Same damage, impacts, HQ/army/economy rules; existing compatible upgrade pool only. Battle report includes rival frame and enemy cast count. Fixed-step duel verifies 64.64 Full Salvo damage to stationary Vanguard; 60s field test observed 3 casts, 17/18 paid dispatches and both forms. Physical player review pending.
+[Play Vanguard vs Bastion](https://mastercook777.github.io/skyfront/game.html?prepare=1&rival=bastion&rev=304). Opt-in full match, normal rival remains Vanguard. Producer reports excessive flight, missed close kill opportunities and transforming under massed ground pressure. Bastion AI V2: ground-first assault and escort, bounded .32s immediate Gatling finishing window if the nearest grounded hero is killable (only while viable; no extra damage), walk through short contact gaps, take off only for clear long transit or safe recovery, land promptly near pressure/AA, use ground recovery and viable defensive Full Salvo under massed attack. Discretionary airlift only while safely airborne. Same 175 HP, 8m/s, weapons, upgrade pool and resources as v0.5.303. Report adds rivalBastionAI form seconds, takeoffs/landings, finishing starts/kills, ground recovery seconds and defensive salvos. Fixed-step field simulation and combat regressions; physical player review pending.
 
 ## Command Hub · new Operator v0.5.300
 

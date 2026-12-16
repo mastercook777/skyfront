@@ -1,3 +1,7 @@
+## v0.5.304 — BASTION opponent AI V2
+
+Ground-first combat decisions, short bounded Gatling finishing commitment, pressure-aware landing and recovery, defensive Full Salvo, safe transit/airlift and new opponent AI telemetry. No weapon, durability or economy changes. Opt-in rival only.
+
 ## v0.5.303 — BASTION opponent field test
 - [Fight BASTION as Vanguard](https://mastercook777.github.io/skyfront/game.html?prepare=1&rival=bastion). Actual VF-02 rig and fair weapon stats; heavy range control, telegraphed Full Salvo, paid army tactics and recovery. Default rival unchanged. Battle report includes enemy frame and Full Salvo cast count.
 
