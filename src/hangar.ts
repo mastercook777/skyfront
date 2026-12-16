@@ -3,7 +3,8 @@ import {bounded,decodeAssetImage,prewarmBattle} from './asset-network';
 import {revealScene,prefetchScene} from './scene-transit';
 import {installHubMusic} from './hub-music';
 import {bayCamera,buildBay,BAY_PITCH} from './hangar-stage';
-import {installServiceDeck} from './hangar-service';
+import {antennaTips} from './hangar-lift';
+import {dryDock,installServiceDeck} from './hangar-service';
 import {landscapeSurface} from './immersive';
 import {PortraitCast} from './op-v2/portrait-cast';
 import {installBridgeOfficer} from './hangar-officer';
@@ -42,13 +43,14 @@ let fallbackRAF=0;
   const next=visible?(reduce.matches?'steady':'scan'):'waiting';
   if(app.dataset.opticalId!==next)app.dataset.opticalId=next;
  }
+let refreshDock=()=>{};
 function show(next:HubMode){
  app.dataset.view=next;const light=roomLighting[next];app.style.setProperty('--room-brightness',String(light.brightness));app.style.setProperty('--room-saturation',String(light.saturation));
  for(const [id,value] of [['mission','operation'],['unit','hangar'],['training','simulator']] as const){const el=$(id);el.classList.toggle('active',next===value);el.setAttribute('aria-pressed',String(next===value));}
  const b=hubBrief[next];$('info-kicker').textContent=b.kicker;$('info-title').textContent=b.title;$('info-copy').textContent=b.copy;
  $('info-detail').innerHTML='<span>'+b.detail+'</span><strong>'+b.value+'</strong>';$('hub-system').textContent=b.system;
  $('hub-action').textContent=b.action;$('hub-action-sub').textContent=b.sub;($('sortie') as HTMLAnchorElement).setAttribute('href',b.href);
- configuration.mode(next);courseConfig.mode(next);projection.select(next,performance.now(),reduce.matches);syncOpticalID();refreshFrames();
+ configuration.mode(next);courseConfig.mode(next);projection.select(next,performance.now(),reduce.matches);syncOpticalID();refreshFrames();refreshDock();
  if(app.dataset.ready!=='true'&&!reduce.matches){scope.cancelFrame(fallbackRAF);const end=performance.now()+650;const step=(t:number)=>{projection.draw(t,false);if(t<end&&app.dataset.ready!=='true'&&!document.hidden)fallbackRAF=scope.frame(step);};fallbackRAF=scope.frame(step);}
 }
 $('mission').onclick=()=>show('operation');$('unit').onclick=()=>show(route.searchParams.get('view')==='operation'?'operation':'hangar');if(route.searchParams.get('loadout')==='1')configuration.open();$('training').onclick=()=>show('simulator');
@@ -122,24 +124,29 @@ async function build(){
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});scope.own(()=>{renderer.dispose();renderer.forceContextLoss();});
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
- const service=seated&&!route.searchParams.has('bay')&&app.dataset.plate==='painted-p5';
+ const service=seated&&!route.searchParams.has('bay');
  const bay=buildBay(service);
  app.dataset.bayDetail='standard';
- if(service){
-  bay.scene.updateMatrixWorld(true);
-  const dispose=installServiceDeck(bay.scene,bay.mech.feet,bay.escorts);
-  if(dispose){scope.own(dispose);app.dataset.bayDetail='service';}
- }
- app.dataset.vanguardModel=String(bay.mech.root.userData.vanguardModel);app.dataset.escortSerials=bay.escorts.map(o=>o.userData.escortSerial).join(',');displays.setModels(bay.mech.root);projection.setModels(displays.diagnosticModels);let camera=bayCamera(),raf=0,last=0,nextFrame=0,elapsed=0,frame=0,active=true;
+ bay.scene.updateMatrixWorld(true);
+ const deck=service?installServiceDeck(bay.scene,bay.mech.root,bay.mech.feet,bay.escorts):undefined;
+ if(deck){scope.own(deck.dispose);app.dataset.bayDetail='dock';}
+ app.dataset.vanguardModel=String(bay.mech.root.userData.vanguardModel);app.dataset.escortSerials=bay.escorts.map(o=>o.userData.escortSerial).join(',');displays.setModels(bay.mech.root);projection.setModels(displays.diagnosticModels);let camera=bayCamera(undefined,service),raf=0,last=0,nextFrame=0,elapsed=0,frame=0,active=true;
+ let tickLift=()=>{};
  const samplePoint=new T.Vector3(),chestPoint=new T.Vector3(),otherTip=new T.Vector3();
- app.dataset.pitch=String(BAY_PITCH);
+ app.dataset.pitch=String(service?dryDock.pitch:BAY_PITCH);
  function draw(){drawInterface(elapsed);if(app.dataset.glass!=='dark')renderer.render(bay.scene,camera);app.dataset.frameCount=String(++frame);}
  scope.onSnapshot(()=>{if(active&&!document.hidden)draw();});
- function resize(){const s=layout();refreshFrames();if(s.width<1||s.height<1)return;camera=bayCamera(s.width/s.height);
+ function resize(){const s=layout();refreshFrames();if(s.width<1||s.height<1)return;camera=bayCamera(s.width/s.height,service);
+  placeMarker();
+  const fullHD=service&&!touch;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25,(fullHD?1920:1440)/s.width,(fullHD?1080:810)/s.height));renderer.setSize(s.width,s.height);
+  if(active&&!document.hidden){drawOptics(performance.now());draw();}}
+ function placeMarker(){
+  const alternate=deck?.lift.frame==='bastion'?deck.lift.bastion:undefined;
+  const head=alternate?.getObjectByName('head')??bay.mech.head;
   // Actual antenna loft tip, not a screen offset from the face. Pick the
   // viewer-right antenna after camera projection so portrait/cover keep it right.
-  bay.mech.root.updateMatrixWorld(true);
-  const a=bay.mech.head.getObjectByName('astra-antenna-tip--1')!,b=bay.mech.head.getObjectByName('astra-antenna-tip-1')!;
+  const a=head.getObjectByName('astra-antenna-tip--1')!,b=head.getObjectByName('astra-antenna-tip-1')!;
   a.getWorldPosition(samplePoint).project(camera);
   b.getWorldPosition(otherTip).project(camera);
   if(otherTip.x>samplePoint.x){const swap=samplePoint.clone();samplePoint.copy(otherTip);otherTip.copy(swap);}
@@ -149,22 +156,69 @@ async function build(){
   const fx=.5+samplePoint.x*.5*scale+shiftX,fy=.5-samplePoint.y*.5*scale+shiftY;
   app.dataset.frameX=fx.toFixed(3);app.dataset.frameY=fy.toFixed(3);app.dataset.frameAnchor='right-antenna';app.dataset.otherAntennaX=(.5+otherTip.x*.5*scale+shiftX).toFixed(3);app.dataset.chestY=(.5-chestPoint.y*.5*scale+shiftY).toFixed(3);
   app.style.setProperty('--frame-x',(fx*100)+'%');app.style.setProperty('--frame-y',(fy*100)+'%');
-  const fullHD=service&&!touch;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25,(fullHD?1920:1440)/s.width,(fullHD?1080:810)/s.height));renderer.setSize(s.width,s.height);
-  if(active&&!document.hidden){drawOptics(performance.now());draw();}}
+ }
+ let loading=false;
+ if(deck){
+  const {lift}=deck;
+  const marker=app.querySelector<HTMLElement>('.frame-marker')!;
+  const fields=['.marker-id','strong','.marker-class','.marker-loadout'].map(s=>marker.querySelector<HTMLElement>(s)!);
+  const original=fields.map(e=>e.textContent!);
+  const alternate=['OPTICAL ID / 02','BASTION','HEAVY ASSAULT FRAME','HANGAR PREVIEW'];
+  const preview=document.createElement('button');
+  preview.type='button';preview.className='dock-preview';
+  app.dataset.lift='ready';
+  refreshDock=()=>{
+   const second=lift.frame==='bastion';
+   app.dataset.dockFrame=lift.frame;
+   fields.forEach((field,i)=>field.textContent=(second?alternate:original)[i]);
+   if(app.dataset.view!=='hangar')return;
+   const brief=hubBrief.hangar;
+   $('info-kicker').textContent=second?'FRAME PREVIEW / 02':brief.kicker;
+   $('info-title').textContent=second?'BASTION':brief.title;
+   $('info-copy').textContent=second?'Preview only. Sortie uses Vanguard.':brief.copy;
+   const busy=lift.busy||loading;
+   preview.disabled=busy;
+   preview.textContent=busy?(loading?'PREPARING':'LIFT IN TRANSIT'):second?'RETURN  /  VANGUARD':'PREVIEW  /  BASTION';
+   if(!preview.isConnected)$('info-detail').replaceChildren(preview);
+  };
+  function advanceLift(){
+   if(!lift.busy)return;
+   app.dataset.lift=lift.update(elapsed,reduce.matches);
+   if(!lift.busy){refreshDock();placeMarker();}
+  }
+  tickLift=advanceLift;
+  scope.events(preview).addEventListener('click',async()=>{
+   if(loading||lift.busy||app.dataset.view!=='hangar')return;
+   loading=true;refreshDock();
+   try{
+    let other=lift.bastion;
+    if(!other){
+     const {createBastion}=await import('./bastion/rig');
+     if(!scope.active)return;
+     const rig=createBastion(true);
+     rig.root.rotation.y=.05;rig.update(1);antennaTips(rig.head);other=rig.root;
+     other.updateMatrixWorld(true);
+    }
+    lift.begin(lift.frame==='vanguard'?'bastion':'vanguard',elapsed,other);
+    advanceLift();draw();
+   }catch(e){console.warn('Dock preview unavailable',e);}
+   finally{loading=false;if(scope.active)refreshDock();}
+  });
+  refreshDock();
+ }
  function pause(){if(raf)scope.cancelFrame(raf);raf=0;last=0;nextFrame=0;}
  function loop(now:number){raf=0;if(!active||document.hidden)return;
   if(reduce.matches){drawOptics(now);drawInterface(0);return;}
   drawOptics(now);
   const interval=1000/(touch?24:30);
-  if(!nextFrame||now>=nextFrame-1){elapsed+=last?Math.min(.16,(now-last)/1000):0;last=now;nextFrame=nextFrame?Math.max(nextFrame+interval,now+1):now+interval;const pose=bay.update(elapsed);if(frame%5===0){app.dataset.crewPose=pose;app.dataset.crewDuty=bay.scene.userData.crewDuty;}draw();}
+  if(!nextFrame||now>=nextFrame-1){elapsed+=last?Math.min(.16,(now-last)/1000):0;last=now;nextFrame=nextFrame?Math.max(nextFrame+interval,now+1):now+interval;const pose=bay.update(elapsed);tickLift();if(frame%5===0){app.dataset.crewPose=pose;app.dataset.crewDuty=bay.scene.userData.crewDuty;}draw();}
   raf=scope.frame(loop);}
  function start(){if(active&&!document.hidden&&!reduce.matches&&!raf)raf=scope.frame(loop);}
  app.dataset.crewPose=bay.update(0);resize();app.dataset.ready='true';app.dataset.boot='ready';status.hidden=true;syncOpticalID();revealScene();
  scope.later(()=>{prefetchScene('./game.html');void prewarmBattle((done,total)=>{if(scope.active)app.dataset.battlePrewarm=done+'/'+total;});},350);
  scope.events(window).addEventListener('resize',resize);scope.events(window).addEventListener('pagehide',pause);scope.events(window).addEventListener('pageshow',()=>{resize();start();});
  scope.events(document).addEventListener('visibilitychange',()=>{app.dataset.suspended=String(document.hidden);if(document.hidden)pause();else{resize();start();}});
- const motionChanged=()=>{if(reduce.matches){pause();drawOptics(performance.now());drawInterface(0);}else{syncOpticalID();start();}};if(typeof reduce.addEventListener==='function')scope.events(reduce).addEventListener('change',motionChanged);else{reduce.addListener(motionChanged);scope.own(()=>reduce.removeListener(motionChanged));}
+ const motionChanged=()=>{if(reduce.matches){pause();tickLift();drawOptics(performance.now());drawInterface(0);if(deck&&active&&!document.hidden)renderer.render(bay.scene,camera);}else{syncOpticalID();start();}};if(typeof reduce.addEventListener==='function')scope.events(reduce).addEventListener('change',motionChanged);else{reduce.addListener(motionChanged);scope.own(()=>reduce.removeListener(motionChanged));}
  scope.events(renderer.domElement).addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;pause();app.dataset.ready='fallback';syncOpticalID();status.hidden=false;status.textContent='DISPLAY PAUSED · SORTIE AVAILABLE';});
  scope.events(renderer.domElement).addEventListener('webglcontextrestored',()=>{active=true;resize();app.dataset.ready='true';status.hidden=true;syncOpticalID();start();});start();
 }

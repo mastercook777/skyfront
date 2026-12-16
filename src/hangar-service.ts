@@ -1,88 +1,345 @@
 import * as T from 'three';
+import {createLift,shaft} from './hangar-lift';
 
-// One floor decal in bay coordinates. The painted service lane recedes towards
-// screen right. Keep the shadows in each object's own frame within the decal.
-function paintLift(ctx:CanvasRenderingContext2D){
- ctx.save();
- ctx.rotate(.33);
- const line=(points:number[][],width:number,color:string)=>{
-  ctx.beginPath();
-  for(const [x,z] of points)ctx.lineTo(x,z);
-  ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
+// All positions are metres in the same deck frame. The main gallery ends at
+// z=-4.6, the flight lane runs through it, and x=0 is the centre of the cradle.
+export const dryDock={
+ pitch:23,
+ lane:-6.35,
+ towers:[-2.95,2.95],
+ parking:[{x:-6.35,z:-.89,yaw:.41},{x:-6.35,z:-10.45,yaw:.27}],
+ crew:[[-3.45,2.34,-3.45,-.22,.67,2,1.7],[3.2,.2,3.2,2.85,.51,2.2,2.1],[-2.95,-2.45,-2.95,-2.14,.18,5.1,2.5]],
+ shuttle:[4.36,3.65,4.36,-2.55,.9,3.6,1.9]
+} as const;
+
+function floorTexture(feet:readonly T.Object3D[],escorts:readonly T.Object3D[]){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=1536;
+ const g=canvas.getContext('2d');if(!g)return;
+ // Project the entire continuous flight deck, including the sunlit approach.
+ g.setTransform(48,0,0,48,16*48,24*48);
+ const rect=(x:number,z:number,w:number,d:number,color:string)=>{g.fillStyle=color;g.fillRect(x,z,w,d)};
+ const glint=(x:number,z:number,w:number,d:number,color:string,angle=0)=>{
+  g.save();g.translate(x,z);g.rotate(angle);g.scale(w,d);
+  const grad=g.createRadialGradient(0,0,0,0,0,1);grad.addColorStop(0,color);grad.addColorStop(1,'transparent');
+  g.fillStyle=grad;g.fillRect(-1,-1,2,2);g.restore();
  };
- const steel='#1c2233',edge='#93939e',paint='#d0c9b8',ochre='#d49548';
- const lift=new Path2D();
- for(const [x,z] of [[-2.9,-1.56],[-2.32,-2.14],[2.32,-2.14],[2.9,-1.56],[2.9,1.56],[2.32,2.14],[-2.32,2.14],[-2.9,1.56]])lift.lineTo(x,z);
- lift.closePath();
- ctx.strokeStyle=edge;ctx.lineWidth=.105;ctx.stroke(lift);
- ctx.strokeStyle=steel;ctx.lineWidth=.073;ctx.stroke(lift);
- ctx.clip(lift);
- const deck=ctx.createLinearGradient(-2,-2,1.5,2);
- deck.addColorStop(0,'rgba(43,50,69,.56)');deck.addColorStop(.53,'rgba(96,107,126,.74)');deck.addColorStop(1,'rgba(48,58,77,.68)');
- ctx.fillStyle=deck;ctx.fill(lift);
- for(const s of [-1,1]){
-  ctx.save();ctx.scale(s,1);
-  for(const x of [.02,1.8,2.57]){
-   line([[x,-2.15],[x,2.15]],.026,'#292e43');
-   line([[x+.026,-2.15],[x+.026,2.15]],.016,'#9e9dab');
-  }
-  // Recessed side rails, tie-downs and paired inset work lights.
-  ctx.fillStyle=steel;ctx.fillRect(2.62,-1.27,.18,2.54);
-  for(let i=-9;i<=9;i++){
-   ctx.fillStyle='#53586a';ctx.fillRect(2.64,i*.13-.031,.14,.062);
-  }
-  for(const end of [-1,1]){
-   ctx.save();ctx.scale(1,end);
-   line([[1.54,1.95],[2.22,1.95],[2.71,1.46]],.086,ochre);
-   line([[.34,1.89],[1.23,1.89]],.04,paint);
-   line([[2.02,.88],[2.02,1.32],[1.63,1.32]],.061,paint);
-   line([[1.42,1.79],[1.42,2.14]],.028,steel);
-   ctx.fillStyle=steel;ctx.fillRect(2.28,.33,.2,.72);
-   ctx.fillStyle='#c5e2ea';ctx.fillRect(2.335,.4,.09,.57);
-   for(const x of [.21,1.62,2.37]){
-    ctx.fillStyle=steel;ctx.beginPath();ctx.arc(x,1.56,.067,0,2*Math.PI);ctx.fill();
-    ctx.fillStyle=edge;ctx.fillRect(x-.042,1.55,.084,.022);
-   }
-   ctx.restore();
-  }
-  ctx.restore();
+ const paint='#dbaf64',dark='#202838',chalk='#c7c6b8';
+ let seed=417;const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ for(let i=-8;i<8;i++)for(let j=-12;j<4;j++){
+  const x=i*2,z=j*2;
+  rect(x,z,2,2,['#515e72','#586579','#555f72','#576478'][Math.floor(random()*4)]);
+  rect(x,z,2,.024,dark);rect(x,z,.024,2,dark);
+  rect(x+.025,z+.025,1.95,.018,'#8995a4');rect(x+.025,z,.014,2,'#78849c');
+  for(const a of [.11,1.89])for(const b of [.11,1.89])rect(x+a,z+b,.04,.04,'#364153');
+  rect(x+.87,z-.08,.26,.16,'#414c5d');rect(x+.92,z-.043,.16,.086,'#222c38');
+  rect(x+.95,z-.016,.1,.032,'#697685');
  }
- ctx.fillStyle=paint;ctx.save();ctx.scale(1/64,1/64);
- ctx.font='900 36px Arial';ctx.textAlign='center';ctx.fillText('01',0,111);
- ctx.restore();
- ctx.restore();
-}
-function pool(ctx:CanvasRenderingContext2D,x:number,z:number,rx:number,rz:number,yaw:number,opacity:number){
- ctx.save();ctx.translate(x,z);ctx.rotate(-yaw);ctx.scale(rx,rz);
- const g=ctx.createRadialGradient(0,0,0,0,0,1);
- g.addColorStop(0,'#0e1224');g.addColorStop(.43,'rgba(14,18,36,.69)');g.addColorStop(1,'rgba(14,18,36,0)');
- ctx.globalAlpha=opacity;ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
-}
-export function installServiceDeck(scene:T.Scene,feet:readonly T.Object3D[],escorts:readonly T.Object3D[]){
- const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;
- const ctx=canvas.getContext('2d');if(!ctx)return;
- ctx.setTransform(64,0,0,64,9*64,11*64);
- paintLift(ctx);
- pool(ctx,0,0,3,2.1,-.33,.34);
+ for(const x of [-9.12,-3.81,3.78,5.02]){
+  rect(x,-24,.08,32,paint);
+  for(let z=-23;z<8;z+=1.25)rect(x+.14,z,.042,.6,chalk);
+ }
+ // A taxi centreline and two transverse stop lines continue into the open door.
+ const lane=dryDock.lane;
+ rect(lane-.045,-24,.09,32,paint);
+ for(const z of [-9,-2.6,4.4]){
+  rect(lane-2.3,z,4.6,.075,chalk);
+  for(let i=0;i<14;i++)rect(lane-2.2+i*.32,z-.28,.16,.19,paint);
+ }
+ for(const s of [-1,1]){
+  // Twin tracks disappear below the rear service door and run out past the window.
+  const x=s*1.77;
+  rect(x-.21,-4.6,.42,13,dark);rect(x-.15,-4.6,.3,13,'#738294');
+  rect(x-.092,-4.6,.184,13,'#1b2434');rect(x-.05,-4.6,.1,13,'#424b5f');
+  for(let i=-11;i<20;i++){
+   rect(x-.08,i*.4,.16,.045,dark);rect(x-.16,i*.4,.32,.02,'#b8b8ac');
+  }
+  rect(s*2.63,-4.6,.064,13,'#dcad5a');
+  for(let j=-8;j<16;j++){
+   rect(s*2.41,j*.5,.08,.26,paint);
+   rect(s*2.98,j*.5,.18,.032,'#384356');
+  }
+  for(const z of [-1.25,1.45]){
+   rect(s*1.03-.38,z,.76,.09,chalk);rect(s*1.41,z,.09,z>0?-.32:.32,chalk);
+  }
+  glint(2.9*s,-1.84,1.55,3.25,'#0b0f1ce6');
+  glint(2.9*s,-.65,.42,2.55,'#fd9c4355');
+ }
+ // Flush expansion joint and short safety stripes at the opening in the running deck.
+ for(const side of [-1,1]){
+  const edge=side*shaft.halfWidth;
+  rect(edge-.028,shaft.back,.056,shaft.front-shaft.back,dark);
+  rect(edge+side*.12,shaft.back,.033,shaft.front-shaft.back,paint);
+ }
+ for(const z of [shaft.back,shaft.front]){
+  rect(-shaft.halfWidth,z-.026,2*shaft.halfWidth,.052,dark);
+  for(const side of [-1,1]){
+   g.save();g.translate(side*2.32,z===shaft.front?z+.08:z-.21);g.transform(1,0,-.48,1,0,0);
+   rect(-.54,0,1.08,.14,dark);
+   for(let j=0;j<5;j++)rect(-.54+j*.216,0,.11,.14,paint);
+   g.restore();
+  }
+ }
+ // Break up the specular streaks and painted markings at grazing angles.
+ for(let i=0;i<6800;i++){
+  const x=random()*24-12,z=random()*21-14;
+  rect(x,z,random()*.04,random()*.52,random()<.5?'#d6ebff13':'#0e1c2a1b');
+ }
+ glint(0,-4,8,4,'#121729ef');glint(0,.92,3.3,3.84,'#b2c3de52');
+ glint(lane,-16,6,17,'#a7e6ffda');glint(-7,-13,2.15,16,'#e0f7ffae',-.15);
+ for(const z of [-10,-5,0]){
+  glint(-4.08,z,.86,1.12,'#101b32b5');
+  glint(-4.14,z+.6,.87,.19,'#ffb77275');
+ }
+ glint(-3.1,.64,.47,2.78,'#ffb36b67');glint(3.15,.62,.36,2.91,'#f291426e');
+ glint(6.4,0,2.1,8,'#101429f0');
+ glint(6.25,-.96,1.23,2.5,'#090c15f5');
+ glint(6.25,-.22,1.1,.74,'#030a12c4');
+ for(const x of dryDock.towers){
+  glint(x,-3.13,.94,1.3,'#060911');glint(x,-2.75,.58,1.62,'#ffb75680');
+ }
+ for(const z of [-4.1,.53,3.04])glint(6.92,z,1.68,.46,'#ffa45777');
  for(const foot of feet){
   const p=new T.Box3().setFromObject(foot).getCenter(new T.Vector3());
-  const yaw=new T.Euler().setFromQuaternion(foot.getWorldQuaternion(new T.Quaternion()),'YXZ').y;
-  pool(ctx,p.x,p.z,.91,1.27,yaw,.53);
-  pool(ctx,p.x,p.z,.61,.94,yaw,.97);
+  glint(p.x,p.z,1.28,1.77,'#060b1bec');glint(p.x,p.z,.67,.98,'#090d18');
  }
  for(const plane of escorts){
-  const slot=plane.parent!;
-  pool(ctx,slot.position.x,slot.position.z,2.16,2.75,slot.rotation.y,.45);
-  for(const wheel of slot.children){
+  const {position:p,rotation:r}=plane.parent!;
+  glint(p.x,p.z,2.33,3.4,'#081225dc',-r.y);
+  for(const wheel of plane.parent!.children){
    if(wheel.name!=='parking-wheel')continue;
-   const p=wheel.getWorldPosition(new T.Vector3());
-   pool(ctx,p.x,p.z,.23,.31,slot.rotation.y,.88);
+   const v=wheel.getWorldPosition(new T.Vector3());glint(v.x,v.z,.28,.38,'#11182b');
   }
  }
- const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=2;
- const surface=new T.Mesh(new T.PlaneGeometry(16,16),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false}));
- surface.name='service-lift-01';surface.rotation.x=-Math.PI/2;surface.position.set(-1,.002,-3);
- // Draw below the existing transparent directional-shadow receiver.
- surface.renderOrder=-2;scene.add(surface);
- return ()=>{surface.removeFromParent();surface.geometry.dispose();surface.material.dispose();map.dispose();};
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;return map;
+}
+
+type XYZ=[number,number,number];
+type Piece={matrix:T.Matrix4,color:number};
+
+// Painted maintenance district number and inspection hatches on the starboard bulkhead.
+function bulkhead(root:T.Group){
+ const canvas=document.createElement('canvas');canvas.width=768;canvas.height=768;
+ const g=canvas.getContext('2d');if(!g)return;
+ const fill=(x:number,y:number,w:number,h:number,c:string)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+ const base=g.createLinearGradient(0,0,0,768);
+ base.addColorStop(0,'#111824');base.addColorStop(.49,'#485466');base.addColorStop(.82,'#353d51');base.addColorStop(1,'#121829');
+ g.fillStyle=base;g.fillRect(0,0,768,768);
+ fill(0,292,768,178,'#813c2c');fill(0,474,768,9,'#d98e49');
+ for(let i=0;i<768;i+=192){
+  fill(i,0,4,768,'#202631');fill(i+4,0,2,768,'#9a938667');
+  for(let j=12;j<768;j+=96)for(const dx of [12,181])fill(i+dx,j,4,5,'#1f2838');
+  fill(i+17,558,162,124,'#202839');fill(i+22,562,153,114,'#465268');
+  for(let j=0;j<7;j++)fill(i+48,578+j*11,100,7,'#192339');
+ }
+ g.fillStyle='#eee4cd';g.textAlign='center';g.font='900 190px Arial';g.fillText('01',238,451);
+ g.font='bold 27px Arial';g.fillText('H A N G A R',238,274);
+ for(let i=0;i<4;i++)fill(520+i*28,320,11,55,'#dfac65');
+ const shadow=g.createLinearGradient(0,0,768,0);shadow.addColorStop(0,'#11162ae8');shadow.addColorStop(.4,'#110a1400');shadow.addColorStop(.93,'#151d2c99');
+ g.fillStyle=shadow;g.fillRect(0,0,768,768);
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+ const panel=new T.Mesh(new T.PlaneGeometry(8,8),new T.MeshBasicMaterial({map,toneMapped:false}));
+ panel.position.set(7.83,4,-.46);panel.rotation.y=-Math.PI/2;root.add(panel);
+}
+function structures(root:T.Group){
+ const steel=0x455268,light=0x78869a,black=0x111b2c,navy=0x273349,brass=0xd79038,ivory=0xe2ded0;
+ const heat=0xffbc69,ice=0xb1e5ff;
+ const solid:Piece[]=[],lit:Piece[]=[],dummy=new T.Object3D(),up=new T.Vector3(0,1,0);
+ function box(x:number,y:number,z:number,w:number,h:number,d:number,color:number,glow=false){
+  dummy.position.set(x,y,z);dummy.quaternion.identity();dummy.scale.set(w,h,d);dummy.updateMatrix();
+  (glow?lit:solid).push({matrix:dummy.matrix.clone(),color});
+ }
+ function bar(a:XYZ,b:XYZ,r:number,c:number){
+  const v=new T.Vector3(...a),end=new T.Vector3(...b);
+  dummy.position.lerpVectors(v,end,.5);dummy.scale.set(r,v.distanceTo(end),r);
+  dummy.quaternion.setFromUnitVectors(up,end.sub(v).normalize());dummy.updateMatrix();
+  solid.push({matrix:dummy.matrix.clone(),color:c});
+ }
+ function rail(x:number,y:number,z:number,dx:number,dz:number){
+  const n=Math.ceil(Math.hypot(dx,dz)/.75);
+  for(let i=0;i<=n;i++)box(x+dx*i/n,y+.34,z+dz*i/n,.04,.68,.04,brass);
+  for(const h of [.33,.68])bar([x,y+h,z],[x+dx,y+h,z+dz],.042,brass);
+  bar([x,y+.075,z],[x+dx,y+.075,z+dz],.12,navy);
+ }
+ function hazard(x:number,y:number,z:number,width:number){
+  box(x,y,z,width,.34,.06,black);
+  for(let t=-width/2+.1;t<width/2-.1;t+=.29)bar([x+t-.085,y-.128,z+.04],[x+t+.085,y+.128,z+.04],.109,brass);
+ }
+ function lamp(x:number,y:number,z:number,w:number,c=heat){
+  box(x,y,z,w+.12,.21,.145,black);box(x,y,z+.084,w,.092,.035,c,true);
+ }
+ // Port side. A continuous, sunlit flight line runs through two ribbed bulkheads.
+ box(-11,4,-8,1,8,25,navy);
+ for(const z of [-15,-10,-5,0]){
+  for(const x of [-10.4,-3.37]){
+   if(x>-4&&z>-5)continue;
+   box(x,3.6,z,.55,7.2,.88,navy);box(x,3.3,z+.47,.36,6.6,.08,steel);
+   box(x,.62,z+.5,.66,1.24,.22,light);hazard(x,.37,z+.65,.68);
+   lamp(x,1.02,z+.65,.37);
+   const dx=x<-5?1:-1;
+   bar([x,3.7,z],[x+dx*1.8,5.54,z],.46,steel);
+  }
+  if(z<0){
+   box(-6.92,5.88,z,7.4,.72,.76,steel);
+   box(-6.92,5.49,z,7.4,.1,.88,black);
+   lamp(-6.92,5.5,z+.43,2.9,ice);
+  }
+ }
+ for(let z=-19;z<6;z+=1.35){
+  box(-10.39,1.37,z,.22,2.7,1.31,steel);
+  box(-10.1,.6,z,.13,.08,.8,ice,true);
+ }
+ box(-6.95,4,-23,11,9,.3,0xcbefff,true);
+ for(let i=0;i<8;i++)box(-6.8,.16+i*.16,-22.7,10,.16,.05,0x849fb6+i*0x060602,true);
+ // Recessed lift door and jambs behind the frame. Both work decks tie into this wall.
+ box(3.8,4,-5.25,14.25,8,.8,black);
+ for(let i=0;i<14;i++)box(-2.47+i*.38,3.12,-4.78,.36,6.24,.11,0x29374f);
+ for(const s of [-1,1]){
+  box(s*2.62,3.5,-4.57,.32,7,.56,steel);
+  box(s*2.31,3.5,-4.5,.048,7,.16,light);
+  for(const y of [.42,1.94,3.46,4.98])box(s*2.62,y,-4.25,.055,.85,.12,ice,true);
+  box(s*1.3,1.52,-4.64,2.5,.14,.18,black);
+  box(s*1.3,4.15,-4.64,2.5,.14,.18,black);
+ }
+ box(0,3.1,-4.67,.105,6.2,.14,black);
+ const towerStart=solid.length,fixtureStart=lit.length;
+ // Paired structural towers with guideways, cable runs and cantilever work platforms.
+ for(const x of dryDock.towers){
+  const s=Math.sign(x);
+  box(x,3.65,-2.42,.78,7.3,1.06,navy);box(x,3.6,-1.84,.68,7.2,.17,steel);
+  box(x,3.35,-1.72,.44,6.7,.08,black);
+  for(const d of [-.22,.22])box(x+d,3.5,-1.66,.055,7,.1,light);
+  for(let j=0;j<7;j++){
+   box(x,1.05+.84*j,-1.675,.32,.77,.08,navy);
+   box(x,1.05+.84*j,-1.62,.062,.48,.05,steel);
+  }
+  box(x,.5,-2.01,1.07,1,1.14,steel);
+  box(x,.13,-2,1.24,.26,1.32,black);
+  hazard(x,.42,-1.41,1.05);lamp(x,.84,-1.39,.57);
+  for(const y of [2.08,4.86]){
+   const front=y<3?-.58:-1.16;
+   box(x,y,-2.72,1.3,.19,2*(2.72+front),steel);
+   box(x,y-.1,front,1.35,.24,.14,navy);
+   box(x,y+.045,front,1.36,.05,.16,light);
+   bar([x, y-1.02,-1.91],[x,y-.15,front-.12],.19,navy);
+   for(const side of [-1,1])rail(x+side*.63,y+.1,front,0,-3.88-front);
+   rail(x-.63,y+.1,front,1.26,0);
+   lamp(x,y-.09,front+.09,.72,y<3?heat:ice);
+  }
+  // External flexible cable bundle hangs under its own weight.
+  for(let i=0;i<3;i++){
+   const points=new T.CatmullRomCurve3([new T.Vector3(x+s*(.18+i*.06),4.7,-1.54),new T.Vector3(x+s*(.54+i*.1),3.2,-1.39),new T.Vector3(x+s*(.37+i*.1),2.42,-1.7)]);
+   const pts=points.getPoints(9);
+   for(let j=1;j<pts.length;j++)bar(pts[j-1].toArray(),pts[j].toArray(),.052,black);
+  }
+  box(x,5.87,-.74,1.1,.77,.46,brass);
+  box(x,6.11,-.49,.87,.14,.05,navy);
+  box(x,5.96,-.48,.28,.07,.07,ivory);
+  for(const offset of [-.46,.46])box(x+offset,5.99,-.47,.075,.35,.07,steel);
+  hazard(x,5.65,-.48,1.11);
+ }
+ // Both gantries sit behind the full lift envelope, including the upper hoist.
+ const recess=(pieces:Piece[],from:number)=>{
+  for(let i=from;i<pieces.length;i++)pieces[i].matrix.elements[14]-=1.28;
+ };
+ recess(solid,towerStart);recess(lit,fixtureStart);
+ // Starboard machine shop. A raised passage connects the stair to the frame.
+ box(8.35,3.6,-.45,1,7.2,10,navy);
+ for(let i=0;i<5;i++){
+  const x=3.9+i*.93;
+  box(x,3.23,-4.56,.89,6.45,.43,i===2?navy:steel);
+  box(x,3.47,-4.25,.82,1.19,.27,black);
+  for(let j=0;j<8;j++)box(x,3.04+.125*j,-4.095,.74,.044,.12,navy);
+  lamp(x,1.67,-4.21,.64);
+ }
+ box(5.65,2.08,-3.72,4.25,.2,1.48,steel);
+ rail(3.56,2.18,-2.98,2.11,0);
+ for(let i=0;i<13;i++){
+  box(6.24,2.09-i*.162,-2.83+.245*i,1.1,.12,.25,light);
+  box(6.24,2.15-i*.162,-2.72+.245*i,1.1,.026,.04,brass);
+ }
+ for(const x of [5.72,6.76]){
+  bar([x,2,-2.98],[x,-.05,.07],.16,navy);
+  bar([x,2.85,-2.98],[x,.76,.07],.055,brass);
+  for(let i=0;i<=4;i++)box(x,2.43-.51*i,-2.97+.76*i,.047,.77,.047,brass);
+ }
+
+ // Wall ribs, distribution pipes and industrial footlights on the service side.
+ for(const z of [-4.1,.53,3.04]){
+  box(7.62,3.5,z,.43,7,.39,black);
+  box(7.36,3.14,z,.19,6.28,.28,steel);
+  box(7.28,.69,z,.55,1.38,.67,steel);
+  box(6.96,.67,z,.11,.25,.46,black);
+  box(6.89,.68,z,.042,.1,.33,heat,true);
+  bar([7.2,1.24,z],[7.44,1.89,z],.25,light);
+ }
+ for(let y=1.64;y<2.2;y+=.17){
+  box(7.62,y,-.24,.12,.11,7.56,y<1.8?brass:navy);
+  for(const z of [-2.4,-.65,1.35,2.55])box(7.6,y,z,.19,.16,.092,steel);
+ }
+ box(7.59,5.42,-1.73,.31,.17,3.75,black);
+ box(7.38,5.4,-1.73,.12,.087,2.5,heat,true);
+ for(const x of [5.76,6.71]){
+  box(x,.98,-2.94,.13,1.96,.14,black);
+  bar([x,.15,-2.96],[x,1.34,-1.92],.11,navy);
+ }
+ // Lockers below the access platform and high-visibility stair nosings.
+ for(const x of [3.95,4.67,5.39]){
+  box(x,.58,-3.28,.69,1.16,.59,navy);
+  box(x,.61,-2.96,.6,.98,.12,steel);
+  box(x,.81,-2.88,.23,.09,.035,black);
+  box(x,.3,-2.88,.35,.035,.05,brass);
+ }
+ for(let i=0;i<13;i++)box(6.24,2.01-i*.162,-2.72+.245*i,1.08,.09,.04,navy);
+ // Panel seams in the rolling door and its outboard guide rails.
+ for(const s of [-1,1]){
+  for(let i=0;i<12;i++){
+   box(s*1.24,.37+i*.465,-4.69,2.32,.027,.04,black);
+   box(s*1.24,.396+i*.465,-4.685,2.32,.023,.033,steel);
+  }
+  for(const x of [1.93,2.12]){
+   box(x*s,3.3,-4.54,.085,6.6,.18,navy);
+   for(const y of [.8,2.38,4.95])box(x*s,y,-4.48,.116,.15,.12,light);
+  }
+  const x=s*2.95,trimStart=solid.length;
+  // Cross members, latching plates, conduits and the upper hoist motor.
+  box(x,6.48,-.87,.74,.37,.31,navy);
+  for(let i=0;i<2;i++){
+   const px=x+(i ? .38 : -.38);
+   box(px,.77,-1.424,.11,.38,.05,navy);
+   box(px,.8,-1.385,.058,.1,.05,light);
+   box(px,4.13,-1.78,.12,1.12,.3,steel);
+  }
+  for(const y of [1.14,3.12,4.28]){
+   box(x,y,-1.59,.6,.075,.1,steel);
+   box(x,y+.054,-1.51,.39,.036,.085,brass);
+  }
+  recess(solid,trimStart);
+ }
+ // Low ducts and socket panels frame the approach to the forward hangar.
+ for(const z of [-14,-9,-4]){
+  for(const side of [-1,1]){
+   const x=dryDock.lane+side*2.76;
+   box(x,.024,z,.11,.048,4.2,steel);
+   for(let j=-1;j<2;j++)box(x,.053,z+j*1.4,.078,.03,.52,ice,true);
+  }
+ }
+ const cube=new T.BoxGeometry();
+ for(const pieces of [solid,lit]){
+  const material=pieces===solid?new T.MeshStandardMaterial({roughness:.77}):new T.MeshBasicMaterial({toneMapped:false});
+  const mesh=new T.InstancedMesh(cube,material,pieces.length);
+  pieces.forEach(({matrix,color},i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,new T.Color(color));});
+  mesh.receiveShadow=pieces===solid;
+  mesh.name=pieces===solid?'bay-structure':'bay-fixtures';root.add(mesh);
+ }
+}
+export function installServiceDeck(scene:T.Scene,vanguard:T.Group,feet:readonly T.Object3D[],escorts:readonly T.Object3D[]){
+ const map=floorTexture(feet,escorts);if(!map)return;
+ const root=new T.Group();root.name='carrier-maintenance';scene.add(root);
+ const lift=createLift(scene,root,map,vanguard);
+ scene.background=new T.Color(0x95c5df);scene.fog=new T.Fog(0x81aed1,29.5,56);
+ structures(root);bulkhead(root);
+ return {lift,dispose(){
+  lift.dispose();root.removeFromParent();scene.fog=null;scene.background=null;
+  root.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose();if(o instanceof T.InstancedMesh)o.dispose();}});
+ }};
 }

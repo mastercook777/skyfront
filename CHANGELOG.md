@@ -1,3 +1,6 @@
+## v0.5.308 — C2 maintenance hangar and frame lift
+- Rebuild the window view as a 3D hangar with a through lane, access galleries and a flush lift. Preview Bastion and return to Vanguard in the Hangar. Sortie still uses Vanguard.
+
 ## v0.5.307 — C2 service bay preview
 - Reframe the parked escorts behind Vanguard. Add a marked lift, local work lights, contact shadows and a detailed inspection shuttle. Compare the prior bay with `?operator=c2&bay=p5`.
 

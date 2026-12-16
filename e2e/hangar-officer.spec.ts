@@ -5,7 +5,8 @@ test('C2 uses one live cast and yields to both Hub terminals',async({page})=>{
  await page.goto('/hangar.html?operator=c2');
  const root=page.locator('#hangar'),station=root.locator('.bridge-officer');
  await expect(root).toHaveAttribute('data-ready','true',{timeout:15000});
- await expect(root).toHaveAttribute('data-bay-detail','service');
+ await expect(root).toHaveAttribute('data-bay-detail','dock');
+ await expect(root).toHaveAttribute('data-pitch','23');
  await expect(root).toHaveAttribute('data-escort-serials','02,03');
  await expect(root).toHaveAttribute('data-frame-anchor','right-antenna');
  await expect(station).toBeVisible();
@@ -47,12 +48,13 @@ test('Standard Hub keeps the comms window without fetching the swivel seat',asyn
  await page.goto('/hangar.html');
  await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true',{timeout:15000});
  await expect(page.locator('#hangar')).toHaveAttribute('data-bay-detail','standard');
+ await expect(page.locator('#hangar')).toHaveAttribute('data-pitch','45');
  await expect(page.locator('.operator #operator-live')).toBeVisible({timeout:15000});
  await expect(page.locator('.bridge-officer')).toHaveCount(0);
  expect(requests.some(url=>url.endsWith('-c2.webp'))).toBe(false);
 });
 
-test('C2 can be reviewed on the original bay without the service lift',async({page})=>{
+test('C2 can be reviewed on the original bay without the 3D dock',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('/hangar.html?operator=c2&bay=p5');
  const root=page.locator('#hangar');
@@ -60,4 +62,27 @@ test('C2 can be reviewed on the original bay without the service lift',async({pa
  await expect(root).toHaveAttribute('data-station','c2',{timeout:15000});
  await expect(root).toHaveAttribute('data-bay-detail','standard');
  await expect(root).toHaveAttribute('data-plate','painted-p5');
+});
+
+test('C2 preview exchanges frames without changing sortie or terminal choices',async({page})=>{
+ await page.goto('/hangar.html?operator=c2');
+ const root=page.locator('#hangar'),control=page.locator('.dock-preview');
+ await expect(control).toBeVisible({timeout:20000});
+ const original=await page.locator('#sortie').getAttribute('href');
+ await control.click();
+ await expect(control).toBeDisabled({timeout:10000});
+ await expect(root).toHaveAttribute('data-dock-frame','bastion',{timeout:40000});
+ await expect(root).toHaveAttribute('data-lift','ready');
+ await expect(root.locator('.frame-marker strong')).toHaveText('BASTION');
+ await expect(root.locator('#info-title')).toHaveText('BASTION');
+ await page.locator('#mission').click();
+ await expect(control).toHaveCount(0);
+ await page.locator('#unit').click();
+ await expect(page.locator('#sortie')).toHaveAttribute('href',original!);
+ await expect(root.locator('#info-title')).toHaveText('BASTION');
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await control.click();
+ await expect(root).toHaveAttribute('data-lift','ready');
+ await expect(root).toHaveAttribute('data-dock-frame','vanguard');
+ await expect(root.locator('.frame-marker strong')).toHaveText('VANGUARD');
 });

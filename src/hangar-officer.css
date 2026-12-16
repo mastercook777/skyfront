@@ -49,3 +49,20 @@
  #hangar .bridge-officer>*,
  #hangar .bridge-officer .op-portrait{transition:none}
 }
+
+/* Keep the optical leader on the true tip with the shallower dock camera. */
+#hangar[data-bay-detail=dock] .frame-marker{
+ top:calc(var(--frame-y) - .65cqh);
+ text-shadow:0 1px 3px #03111d,0 0 4px #03111d;
+}
+#hangar[data-bay-detail=dock] .marker-lead{height:.65cqh}
+#hangar[data-bay-detail=dock] .marker-target{top:calc(50% + .65cqh)}
+
+#hangar[data-bay-detail=dock]:not([data-lift=ready]) .frame-marker{visibility:hidden}
+#hangar .dock-preview{
+ pointer-events:auto;cursor:pointer;color:#d4edf5;background:#233e50;border:1px solid #7c9fae;
+ font:italic 800 clamp(8px,1.54cqh,14px) Arial,sans-serif;letter-spacing:.035em;
+ padding:.85cqh .84cqw;min-height:clamp(28px,5cqh,46px);
+}
+#hangar .dock-preview:is(:hover,:focus-visible){background:#375769;border-color:#d2edf7}
+#hangar .dock-preview:disabled{cursor:wait;color:#f8ca84;border-color:#c89250}

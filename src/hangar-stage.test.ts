@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {expect,it} from 'vitest';
 import {bayCamera,buildBay,escortParking,parkedEscortScale} from './hangar-stage';
+import {dryDock} from './hangar-service';
 import type {FlightRig} from './vehicle';
 it('parks two serialled R7 escorts behind the production R4.3 on the registered floor',()=>{
  const bay=buildBay(),camera=bayCamera();
@@ -30,10 +31,16 @@ it('parks two serialled R7 escorts behind the production R4.3 on the registered 
  expect(bay.mech.root.userData.vanguardLivery).toBe('a2-key');
 });
 
-it('grounds the C2 service frame, clears the antenna and keeps one shadow pass',()=>{
- const bay=buildBay(true),camera=bayCamera();
+it('separates the flight line, service walk and shuttle with a grounded frame and one shadow pass',()=>{
+ const bay=buildBay(true),camera=bayCamera(undefined,true);
  bay.scene.updateMatrixWorld(true);
- expect(bay.mech.root.scale.x).toBeCloseTo(1.08);
+ expect(bay.mech.root.scale.x).toBeCloseTo(1.04);
+ expect(camera.rotation.x).toBeLessThan(0);
+ for(const [i,plane] of bay.escorts.entries()){
+  expect(plane.parent!.position.x).toBeCloseTo(dryDock.lane);
+  expect(plane.parent!.position.z).toBeCloseTo(dryDock.parking[i].z);
+ }
+ expect(bay.escorts[0].parent!.position.z-bay.escorts[1].parent!.position.z).toBeGreaterThan(6);
  const soles=bay.mech.feet.map(foot=>new T.Box3().setFromObject(foot).min.y);
  expect(Math.min(...soles)).toBeCloseTo(.015);
  expect(bay.scene.children.filter(c=>c instanceof T.Light&&c.castShadow)).toHaveLength(1);
@@ -47,17 +54,20 @@ it('grounds the C2 service frame, clears the antenna and keeps one shadow pass',
   });
   return right;
  });
- expect(rightEdges[0]).toBeLessThan(rightEdges[1]);
- expect(rightEdges[1]).toBeLessThan(Math.min(...tips));
+ expect(Math.max(...rightEdges)).toBeLessThan(Math.min(...tips));
  const frame=bay.mech.root.matrixWorld.clone();
- const worker=bay.scene.getObjectByName('ground-crew-2')!,cart=bay.scene.getObjectByName('inspection-shuttle')!;
- for(let t=0;t<20;t+=.25){
+ const [port,starboard,inspector,cart]=['ground-crew-0','ground-crew-1','ground-crew-2','inspection-shuttle'].map(name=>bay.scene.getObjectByName(name)!);
+ for(let t=0;t<32;t+=.25){
   bay.update(t);
-  // Keep both travel lanes outside the painted lift's side rails.
-  for(const o of [worker,cart]){
-   const lateral=o.position.x*Math.cos(.33)+o.position.z*Math.sin(.33);
-   expect(Math.abs(lateral)).toBeGreaterThan(2.9);
-  }
+  expect(port.position.x).toBeLessThan(-3);
+  expect(port.position.x).toBeGreaterThan(-3.8);
+  expect(inspector.position.y).toBeCloseTo(2.18);
+  expect(inspector.position.x).toBeCloseTo(dryDock.towers[0]);
+  expect(inspector.position.z).toBeLessThan(-.7);
+  expect(starboard.position.x).toBeGreaterThan(2.63);
+  expect(cart.position.x).toBeGreaterThan(3.78);
+  expect(cart.position.x).toBeLessThan(5.02);
+  expect(cart.position.distanceTo(starboard.position)).toBeGreaterThan(1);
  }
  bay.scene.updateMatrixWorld(true);
  expect(bay.mech.root.matrixWorld.elements).toEqual(frame.elements);

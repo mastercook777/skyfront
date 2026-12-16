@@ -1,22 +1,26 @@
 import * as T from 'three';
 import {createVanguardDisplayMech,poseVanguardMech,createVanguardEscorts} from './vanguard-production';
 import {poseAircraft,type FlightRig} from './vehicle';
+import {dryDock} from './hangar-service';
 import {transitSample,trolleyYaw} from './hangar-motion';
 // Reference plate and camera share one registration. Never stretch the painting to fit a phone.
 export const PLATE_ASPECT=1672/941;
 export const BAY_PITCH=45;
 const REF_FOV=35,AZIMUTH=-32*Math.PI/180,RANGE=21.2;
 const ANCHOR_X=.426,ANCHOR_Y=.473;
-export function bayCamera(aspect=PLATE_ASPECT){
+export function bayCamera(aspect=PLATE_ASPECT,service=false){
+ const angle=service?-16*Math.PI/180:AZIMUTH;
+ const range=service?26.5:RANGE;
+ const pitch=service?dryDock.pitch:BAY_PITCH;
  const camera=new T.PerspectiveCamera(REF_FOV,aspect,.1,100);
- camera.position.set(Math.sin(AZIMUTH)*RANGE,2.65+RANGE,Math.cos(AZIMUTH)*RANGE);
+ camera.position.set(Math.sin(angle)*range,2.65+Math.tan(pitch*Math.PI/180)*range,Math.cos(angle)*range);
  camera.lookAt(0,2.65,0);
  // Cover-crop is equivalent to scaling the reference projection by max(width ratio,height ratio).
  const sx=Math.max(1,PLATE_ASPECT/aspect),sy=Math.max(1,aspect/PLATE_ASPECT);
  camera.fov=T.MathUtils.radToDeg(2*Math.atan(Math.tan(T.MathUtils.degToRad(REF_FOV/2))/sy));
  camera.updateProjectionMatrix();
  const m=camera.projectionMatrix.elements;
- m[8]=(1-2*ANCHOR_X)*sx;m[9]=(2*ANCHOR_Y-1)*sy;
+ m[8]=(1-2*(service ? .45:ANCHOR_X))*sx;m[9]=(2*(service ? .468:ANCHOR_Y)-1)*sy;
  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
  camera.updateMatrixWorld(true);return camera;
 }
@@ -26,8 +30,6 @@ const cloth=(color:number)=>new T.MeshStandardMaterial({color,roughness:.92,meta
 const overalls=cloth(0x394d5f),vest=cloth(0xd6a64b),helmet=cloth(0xe2d7a9),boots=cloth(0x26303a),skin=cloth(0xc3a184),steel=cloth(0x617783);
 // Follow the shallow diagonal of the painted rear service lane, not the observation camera.
 export const escortParking=[{serial:'02',x:.250,y:.427,yaw:1.24},{serial:'03',x:.370,y:.358,yaw:1.24}] as const;
-// Pull 03 clear of the larger frame's left antenna and keep 02 off the striped aisle.
-const serviceParking=[{...escortParking[0],x:.241,y:.411},{...escortParking[1],x:.35,y:.344}];
 export const parkedEscortScale=.66;
 const wheelGeo=new T.CylinderGeometry(.15,.15,.10,10),boxGeo=new T.BoxGeometry(1,1,1);
 function part(parent:T.Object3D,w:number,h:number,d:number,m:T.Material,x=0,y=0,z=0){const o=new T.Mesh(boxGeo,m);o.scale.set(w,h,d);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
@@ -83,14 +85,16 @@ function trolley(scene:T.Scene,service:boolean){
 export function buildParkedEscorts(scene:T.Scene,service=false){
  const escorts=createVanguardEscorts(false);
  for(const [i,plane] of escorts.entries()){
-  const slot=(service?serviceParking:escortParking)[i],rig=plane.userData.flightRig as FlightRig;
+  const slot=escortParking[i],rig=plane.userData.flightRig as FlightRig;
   poseAircraft(plane,0,0,0,false);
   for(const plume of rig.plumes)plume.visible=false;
   // Grounded stance, no animated thrust or new shadow-map passes.
-  const bay=group(scene);bay.name='parked-r7-'+slot.serial;bay.position.copy(floorPoint(slot.x,slot.y));bay.rotation.y=slot.yaw;
+  const bay=group(scene);bay.name='parked-r7-'+slot.serial;if(service){
+   const {x,z,yaw}=dryDock.parking[i];bay.position.set(x,0,z);bay.rotation.y=yaw;
+  }else{bay.position.copy(floorPoint(slot.x,slot.y));bay.rotation.y=slot.yaw;}
   bay.add(plane);
   // Common physical proportions; perspective supplies the depth difference.
-  plane.scale.setScalar(service ? .61 : parkedEscortScale);
+  plane.scale.setScalar(service ? .66 : parkedEscortScale);
   const hull=new T.Box3();
   plane.updateMatrixWorld(true);
   plane.traverseVisible(o=>{if(o instanceof T.Mesh)hull.union(new T.Box3().setFromObject(o));});
@@ -118,30 +122,36 @@ export function buildParkedEscorts(scene:T.Scene,service=false){
  return escorts;
 }
 export function buildBay(service=false){
- const scene=new T.Scene();scene.add(new T.HemisphereLight(0xd8e0ed,0x6b606d,service?1.06:1.21));
- const key=new T.DirectionalLight(0xffdfbe,service?1.78:2.23);key.position.set(-11,17,-8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.023;key.shadow.bias=-.00025;key.shadow.radius=2;scene.add(key,key.target);
- const bounce=new T.DirectionalLight(0xa4cfe3,.68);bounce.position.set(7,7,10);scene.add(bounce);
+ const scene=new T.Scene();scene.add(new T.HemisphereLight(0xd8e0ed,0x6b606d,service?1.04:1.21));
+ const key=new T.DirectionalLight(service?0xc9e6ff:0xffdfbe,service?2.35:2.23);key.position.set(-11,17,-8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.023;key.shadow.bias=-.00025;key.shadow.radius=2;scene.add(key,key.target);
+ const bounce=new T.DirectionalLight(service?0xffd3a8:0xa4cfe3,service ? .83:.68);bounce.position.set(7,7,10);scene.add(bounce);
  // Local work lights lift the front armour while leaving the rear parking lane in shade.
  // No extra shadow maps: the established directional shadow remains authoritative.
- const lamps=service?[[.394,.653,7.5,32,0xc7e6ff],[.522,.555,5.8,17,0xffbb82]]:[[.40,.48,3.7,13,0xffba78],[.65,.49,3.3,15,0xffba78]];
- for(const [x,y,height,power,color] of lamps){
-  const lamp=new T.PointLight(color,power,10,2);lamp.position.copy(floorPoint(x,y));lamp.position.y=height;scene.add(lamp);
+ const lamps=service?[[-2.6,2.8,7.1,41,0xd9ecff],[2.54,-.41,3.63,10,0xffac62]]:[[.40,.48,3.7,13,0xffba78],[.65,.49,3.3,15,0xffba78]];
+ for(const [x,z,height,power,color] of lamps){
+  const lamp=new T.PointLight(color,power,10,2);
+  if(service)lamp.position.set(x,height,z);
+  else{lamp.position.copy(floorPoint(x,z));lamp.position.y=height;}
+  scene.add(lamp);
  }
  // Invisible receiving plane leaves the real painted floor visible; all moving subjects share its depth.
- const shadow=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:.32}));shadow.rotation.x=-Math.PI/2;shadow.receiveShadow=true;scene.add(shadow);
- const mech=createVanguardDisplayMech();scene.add(mech.root);poseVanguardMech(mech,0,0,1,null);mech.root.rotation.y=-.10;
- if(service)mech.root.scale.multiplyScalar(1.08);
+ const shadow=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:.32}));shadow.name='bay-receiver';shadow.rotation.x=-Math.PI/2;shadow.receiveShadow=true;scene.add(shadow);
+ const mech=createVanguardDisplayMech();scene.add(mech.root);poseVanguardMech(mech,0,0,1,null);mech.root.rotation.y=service ? .05:-.10;
+ if(service)mech.root.scale.multiplyScalar(1.04);
  mech.root.updateMatrixWorld(true);
  const bounds=new T.Box3();for(const foot of mech.feet)bounds.union(new T.Box3().setFromObject(foot));
  if(Number.isFinite(bounds.min.y))mech.root.position.y=.015-bounds.min.y;
  const escorts=buildParkedEscorts(scene,service);
+ const track=([ax,az,bx,bz,speed,hold,phase]:readonly number[],height=0):Route=>({
+  a:new T.Vector3(ax,height,az),b:new T.Vector3(bx,height,bz),speed,hold,phase
+ });
  // Register paths to clear painted floor lanes, not arbitrary world coordinates. Distinct duties, phases and speeds.
  const staff=[
-  {model:worker(scene,vest),route:route(.267,.540,.318,.591,.68,1.8,1.2)},
-  {model:worker(scene,overalls),route:route(.556,.511,.608,.548,.55,2.6,4.2)},
-  {model:worker(scene,vest),route:service?route(.313,.605,.335,.645,.48,3.2,2.7):route(.326,.607,.359,.631,.48,3.2,2.7)}
+  {model:worker(scene,vest),route:service?track(dryDock.crew[0]):route(.267,.540,.318,.591,.68,1.8,1.2)},
+  {model:worker(scene,overalls),route:service?track(dryDock.crew[1]):route(.556,.511,.608,.548,.55,2.6,4.2)},
+  {model:worker(scene,vest),route:service?track(dryDock.crew[2],2.18):route(.326,.607,.359,.631,.48,3.2,2.7)}
  ];
- const cart=trolley(scene,service),cartRoute=route(.544,.603,.631,.567,.82,3.6,0);
+ const cart=trolley(scene,service),cartRoute=service?track(dryDock.shuttle):route(.544,.603,.631,.567,.82,3.6,0);
  if(service){
   cart.root.name='inspection-shuttle';
   staff.forEach(({model},i)=>{model.root.name='ground-crew-'+i;});
