@@ -3,6 +3,7 @@ import {bounded,decodeAssetImage,prewarmBattle} from './asset-network';
 import {revealScene,prefetchScene} from './scene-transit';
 import {installHubMusic} from './hub-music';
 import {bayCamera,buildBay,BAY_PITCH} from './hangar-stage';
+import {createTransfer} from './hangar-transfer';
 import {antennaTips} from './hangar-lift';
 import {dryDock,installServiceDeck} from './hangar-service';
 import {landscapeSurface} from './immersive';
@@ -129,6 +130,8 @@ async function build(){
  app.dataset.bayDetail='standard';
  bay.scene.updateMatrixWorld(true);
  const deck=service?installServiceDeck(bay.scene,bay.mech.root,bay.mech.feet,bay.escorts):undefined;
+ const transfer=deck&&bay.conversion?createTransfer(bay.scene,bay.conversion):undefined;
+ if(transfer)scope.own(transfer.dispose);
  if(deck){scope.own(deck.dispose);app.dataset.bayDetail='dock';}
  app.dataset.vanguardModel=String(bay.mech.root.userData.vanguardModel);app.dataset.escortSerials=bay.escorts.map(o=>o.userData.escortSerial).join(',');displays.setModels(bay.mech.root);projection.setModels(displays.diagnosticModels);let camera=bayCamera(undefined,service),raf=0,last=0,nextFrame=0,elapsed=0,frame=0,active=true;
  let tickLift=()=>{};
@@ -136,7 +139,7 @@ async function build(){
  app.dataset.pitch=String(service?dryDock.pitch:BAY_PITCH);
  function draw(){drawInterface(elapsed);if(app.dataset.glass!=='dark')renderer.render(bay.scene,camera);app.dataset.frameCount=String(++frame);}
  scope.onSnapshot(()=>{if(active&&!document.hidden)draw();});
- function resize(){const s=layout();refreshFrames();if(s.width<1||s.height<1)return;camera=bayCamera(s.width/s.height,service);
+ function resize(){const s=layout();refreshFrames();if(s.width<1||s.height<1)return;camera=bayCamera(s.width/s.height,service,transfer?.pose);
   placeMarker();
   const fullHD=service&&!touch;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25,(fullHD?1920:1440)/s.width,(fullHD?1080:810)/s.height));renderer.setSize(s.width,s.height);
@@ -158,13 +161,15 @@ async function build(){
   app.style.setProperty('--frame-x',(fx*100)+'%');app.style.setProperty('--frame-y',(fy*100)+'%');
  }
  let loading=false;
- if(deck){
+ if(deck&&transfer){
   const {lift}=deck;
   const marker=app.querySelector<HTMLElement>('.frame-marker')!;
   const fields=['.marker-id','strong','.marker-class','.marker-loadout'].map(s=>marker.querySelector<HTMLElement>(s)!);
   const original=fields.map(e=>e.textContent!);
   const alternate=['OPTICAL ID / 02','BASTION','HEAVY ASSAULT FRAME','HANGAR PREVIEW'];
   const preview=document.createElement('button');
+  const form=document.createElement('button');
+  form.type='button';form.className='dock-preview dock-form';
   preview.type='button';preview.className='dock-preview';
   app.dataset.lift='ready';
   refreshDock=()=>{
@@ -176,19 +181,38 @@ async function build(){
    $('info-kicker').textContent=second?'FRAME PREVIEW / 02':brief.kicker;
    $('info-title').textContent=second?'BASTION':brief.title;
    $('info-copy').textContent=second?'Preview only. Sortie uses Vanguard.':brief.copy;
-   const busy=lift.busy||loading;
+   const busy=lift.busy||loading||transfer.active;
+   if(transfer.flight){
+    $('info-kicker').textContent='FLIGHT FORM / '+(second?'02':'01');
+    $('info-copy').textContent=second?'Preview only. Sortie uses Vanguard.':'Flight configuration preview.';
+   }
+   form.textContent=transfer.active?'TRANSFORMING':transfer.flight?'MECH':'FIGHTER';
+   form.disabled=busy;
+   preview.hidden=transfer.flight||transfer.active;
    preview.disabled=busy;
-   preview.textContent=busy?(loading?'PREPARING':'LIFT IN TRANSIT'):second?'RETURN  /  VANGUARD':'PREVIEW  /  BASTION';
-   if(!preview.isConnected)$('info-detail').replaceChildren(preview);
+   preview.textContent=busy?(loading?'PREPARING':'LIFT IN TRANSIT'):second?'VANGUARD':'BASTION';
+   if(!preview.isConnected)$('info-detail').replaceChildren(form,preview);
   };
+  const carriage=transfer;
   function advanceLift(){
+   if(carriage.active){
+    carriage.update(lift.frame,elapsed,reduce.matches);
+    app.dataset.lift=carriage.active?'transfer':carriage.flight?'flight':'ready';
+    camera=bayCamera(camera.aspect,true,carriage.pose);
+    if(!carriage.active){refreshDock();placeMarker();}
+    return;
+   }
    if(!lift.busy)return;
    app.dataset.lift=lift.update(elapsed,reduce.matches);
    if(!lift.busy){refreshDock();placeMarker();}
   }
   tickLift=advanceLift;
+  scope.events(form).addEventListener('click',()=>{
+   if(loading||lift.busy||transfer.active||app.dataset.view!=='hangar')return;
+   transfer.begin(elapsed);advanceLift();refreshDock();draw();
+  });
   scope.events(preview).addEventListener('click',async()=>{
-   if(loading||lift.busy||app.dataset.view!=='hangar')return;
+   if(loading||lift.busy||transfer.active||transfer.flight||app.dataset.view!=='hangar')return;
    loading=true;refreshDock();
    try{
     let other=lift.bastion;
@@ -196,7 +220,7 @@ async function build(){
      const {createBastion}=await import('./bastion/rig');
      if(!scope.active)return;
      const rig=createBastion(true);
-     rig.root.rotation.y=.05;rig.update(1);antennaTips(rig.head);other=rig.root;
+     rig.root.rotation.y=.05;rig.update(1);antennaTips(rig.head);transfer.register(rig);other=rig.root;
      other.updateMatrixWorld(true);
     }
     lift.begin(lift.frame==='vanguard'?'bastion':'vanguard',elapsed,other);

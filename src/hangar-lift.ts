@@ -38,7 +38,7 @@ function panels(rectangles:number[][]){
  const positions:number[]=[],uv:number[]=[];
  for(const [left,back,right,front] of rectangles){
   for(const [x,z] of [[left,back],[left,front],[right,back],[right,back],[left,front],[right,front]]){
-   positions.push(x,-.012,z);uv.push((x+16)/32,(8-z)/32);
+   positions.push(x,-.012,z);uv.push((x+16)/32,(16-z)/40);
   }
  }
  const geometry=new T.BufferGeometry();
@@ -57,7 +57,7 @@ export function createLift(scene:T.Scene,root:T.Group,map:T.Texture,vanguard:T.G
   shadow.position.y=.012;shadow.receiveShadow=true;
   parent.add(deck,shadow);
  }
- surface(root,panels([[-16,-24,16,back],[-16,front,16,8],[-16,back,-w,front],[w,back,16,front]]));
+ surface(root,panels([[-16,-24,16,back],[-16,front,16,16],[-16,back,-w,front],[w,back,16,front]]));
  surface(carriage,panels([[-w+.022,back+.022,w-.022,front-.022]]));
  const centre=(back+front)/2,depth=front-back;
  const steel=new T.MeshBasicMaterial({color:0x111a29}),guide=new T.MeshBasicMaterial({color:0x485566});
@@ -91,6 +91,7 @@ export function createLift(scene:T.Scene,root:T.Group,map:T.Texture,vanguard:T.G
   if(bastion){bastion.position.y=.015+y;bastion.visible=selected==='bastion';}
  }
  return {
+  carriage,
   get frame(){return selected;},
   get busy(){return start!==null;},
   get bastion(){return bastion;},

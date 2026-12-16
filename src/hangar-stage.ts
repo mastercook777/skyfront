@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {createVanguardDisplayMech,poseVanguardMech,createVanguardEscorts} from './vanguard-production';
 import {poseAircraft,type FlightRig} from './vehicle';
+import {dockVanguard} from './hangar-transfer';
 import {dryDock} from './hangar-service';
 import {transitSample,trolleyYaw} from './hangar-motion';
 // Reference plate and camera share one registration. Never stretch the painting to fit a phone.
@@ -8,19 +9,21 @@ export const PLATE_ASPECT=1672/941;
 export const BAY_PITCH=45;
 const REF_FOV=35,AZIMUTH=-32*Math.PI/180,RANGE=21.2;
 const ANCHOR_X=.426,ANCHOR_Y=.473;
-export function bayCamera(aspect=PLATE_ASPECT,service=false){
- const angle=service?-16*Math.PI/180:AZIMUTH;
- const range=service?26.5:RANGE;
- const pitch=service?dryDock.pitch:BAY_PITCH;
+export function bayCamera(aspect=PLATE_ASPECT,service=false,travel={slide:0,deploy:0,z:0}){
+ const {slide,deploy,z}=travel;
+ const angle=service?(-16-15*slide)*Math.PI/180:AZIMUTH;
+ const range=service?24.45+.8*slide:RANGE;
+ const pitch=service?dryDock.pitch+10*slide:BAY_PITCH;
+ const targetY=2.65+.38*slide-1.52*deploy;
  const camera=new T.PerspectiveCamera(REF_FOV,aspect,.1,100);
- camera.position.set(Math.sin(angle)*range,2.65+Math.tan(pitch*Math.PI/180)*range,Math.cos(angle)*range);
- camera.lookAt(0,2.65,0);
+ camera.position.set(Math.sin(angle)*range,targetY+Math.tan(pitch*Math.PI/180)*range,z+Math.cos(angle)*range);
+ camera.lookAt(0,targetY,z);
  // Cover-crop is equivalent to scaling the reference projection by max(width ratio,height ratio).
  const sx=Math.max(1,PLATE_ASPECT/aspect),sy=Math.max(1,aspect/PLATE_ASPECT);
  camera.fov=T.MathUtils.radToDeg(2*Math.atan(Math.tan(T.MathUtils.degToRad(REF_FOV/2))/sy));
  camera.updateProjectionMatrix();
  const m=camera.projectionMatrix.elements;
- m[8]=(1-2*(service ? .45:ANCHOR_X))*sx;m[9]=(2*(service ? .468:ANCHOR_Y)-1)*sy;
+ m[8]=(1-2*(service ? .428:ANCHOR_X))*sx;m[9]=(2*(service ? .468:ANCHOR_Y)-1)*sy;
  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
  camera.updateMatrixWorld(true);return camera;
 }
@@ -136,7 +139,8 @@ export function buildBay(service=false){
  }
  // Invisible receiving plane leaves the real painted floor visible; all moving subjects share its depth.
  const shadow=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:.32}));shadow.name='bay-receiver';shadow.rotation.x=-Math.PI/2;shadow.receiveShadow=true;scene.add(shadow);
- const mech=createVanguardDisplayMech();scene.add(mech.root);poseVanguardMech(mech,0,0,1,null);mech.root.rotation.y=service ? .05:-.10;
+ const conversion=service?dockVanguard(scene):undefined;
+ const mech=conversion?.mech??createVanguardDisplayMech();scene.add(mech.root);poseVanguardMech(mech,0,0,1,null);mech.root.rotation.y=service ? .05:-.10;
  if(service)mech.root.scale.multiplyScalar(1.04);
  mech.root.updateMatrixWorld(true);
  const bounds=new T.Box3();for(const foot of mech.feet)bounds.union(new T.Box3().setFromObject(foot));
@@ -190,5 +194,5 @@ export function buildBay(service=false){
   const beaconOn=time%1.4<.4;cart.beaconMat.color.setHex(beaconOn?0xffdf91:0xa46b29);cart.beaconLight.intensity=beaconOn?1.1:.12;
   return staff.map(s=>s.model.root.position.x.toFixed(3)+','+s.model.root.position.z.toFixed(3)).join(';');
  }
- update(0);return {scene,mech,escorts,update};
+ update(0);return {scene,mech,escorts,update,conversion};
 }

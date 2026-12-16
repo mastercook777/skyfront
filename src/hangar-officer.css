@@ -66,3 +66,7 @@
 }
 #hangar .dock-preview:is(:hover,:focus-visible){background:#375769;border-color:#d2edf7}
 #hangar .dock-preview:disabled{cursor:wait;color:#f8ca84;border-color:#c89250}
+
+#hangar[data-bay-detail=dock][data-view=hangar] .info-detail{display:flex;align-items:center;gap:.4cqw}
+#hangar .dock-form{color:#ffdc9d;border-color:#bb914f;background:#3a3735}
+#hangar .dock-preview[hidden]{display:none}

@@ -5,15 +5,32 @@ import {createLift,shaft} from './hangar-lift';
 // z=-4.6, the flight lane runs through it, and x=0 is the centre of the cradle.
 export const dryDock={
  pitch:23,
- lane:-6.35,
+ lane:-6.92,
  towers:[-2.95,2.95],
- parking:[{x:-6.35,z:-.89,yaw:.41},{x:-6.35,z:-10.45,yaw:.27}],
+ parking:[{x:-6.92,z:-.89,yaw:.41},{x:-6.92,z:-10.45,yaw:.27}],
  crew:[[-3.45,2.34,-3.45,-.22,.67,2,1.7],[3.2,.2,3.2,2.85,.51,2.2,2.1],[-2.95,-2.45,-2.95,-2.14,.18,5.1,2.5]],
  shuttle:[4.36,3.65,4.36,-2.55,.9,3.6,1.9]
 } as const;
 
-function floorTexture(feet:readonly T.Object3D[],escorts:readonly T.Object3D[]){
- const canvas=document.createElement('canvas');canvas.width=canvas.height=1536;
+// Contact follows the lift bed, then fades as the rail shuttle raises the feet.
+function addContact(parent:T.Group,feet:readonly T.Object3D[]){
+ const canvas=document.createElement('canvas');canvas.width=256;canvas.height=192;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ ctx.setTransform(48,0,0,48,128,82);
+ for(const foot of feet){
+  const p=new T.Box3().setFromObject(foot).getCenter(new T.Vector3());
+  ctx.save();ctx.translate(p.x,p.z);ctx.scale(.92,1.43);
+  const g=ctx.createRadialGradient(0,0,0,0,0,1);
+  g.addColorStop(0,'#050917');g.addColorStop(.45,'#0b101cb0');g.addColorStop(1,'transparent');
+  ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+ }
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
+ const contact=new T.Mesh(new T.PlaneGeometry(256/48,4),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false}));
+ contact.name='contact';contact.position.set(0,.003,14/48);contact.rotation.x=-Math.PI/2;
+ contact.renderOrder=1;parent.add(contact);
+}
+function floorTexture(escorts:readonly T.Object3D[]){
+ const canvas=document.createElement('canvas');canvas.width=1536;canvas.height=1920;
  const g=canvas.getContext('2d');if(!g)return;
  // Project the entire continuous flight deck, including the sunlit approach.
  g.setTransform(48,0,0,48,16*48,24*48);
@@ -25,7 +42,7 @@ function floorTexture(feet:readonly T.Object3D[],escorts:readonly T.Object3D[]){
  };
  const paint='#dbaf64',dark='#202838',chalk='#c7c6b8';
  let seed=417;const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- for(let i=-8;i<8;i++)for(let j=-12;j<4;j++){
+ for(let i=-8;i<8;i++)for(let j=-12;j<8;j++){
   const x=i*2,z=j*2;
   rect(x,z,2,2,['#515e72','#586579','#555f72','#576478'][Math.floor(random()*4)]);
   rect(x,z,2,.024,dark);rect(x,z,.024,2,dark);
@@ -34,13 +51,23 @@ function floorTexture(feet:readonly T.Object3D[],escorts:readonly T.Object3D[]){
   rect(x+.87,z-.08,.26,.16,'#414c5d');rect(x+.92,z-.043,.16,.086,'#222c38');
   rect(x+.95,z-.016,.1,.032,'#697685');
  }
- for(const x of [-9.12,-3.81,3.78,5.02]){
-  rect(x,-24,.08,32,paint);
-  for(let z=-23;z<8;z+=1.25)rect(x+.14,z,.042,.6,chalk);
+ for(const x of [-9.48,-3.81,3.78,5.02]){
+  rect(x,-24,.08,29,paint);
+  for(let z=-23;z<5;z+=1.25)rect(x+.14,z,.042,.6,chalk);
  }
  // A taxi centreline and two transverse stop lines continue into the open door.
+ // Wide forward hardstand beyond the crew routes.
+ for(const side of [-1,1]){
+  rect(5.94*side,4.7,.09,10,paint);
+  for(const z of [5.2,12.6]){
+   rect(5.94*side,z,-1.34*side,.09,chalk);
+   for(let j=0;j<7;j++)rect((3.47+j*.14)*side,z,.086,.17,paint);
+  }
+  glint(side*4,9,1.7,4,'#171b3255');
+ }
+ glint(0,8.7,4.5,4.4,'#0d172aaa');
  const lane=dryDock.lane;
- rect(lane-.045,-24,.09,32,paint);
+ rect(lane-.045,-24,.09,40,paint);
  for(const z of [-9,-2.6,4.4]){
   rect(lane-2.3,z,4.6,.075,chalk);
   for(let i=0;i<14;i++)rect(lane-2.2+i*.32,z-.28,.16,.19,paint);
@@ -48,13 +75,13 @@ function floorTexture(feet:readonly T.Object3D[],escorts:readonly T.Object3D[]){
  for(const s of [-1,1]){
   // Twin tracks disappear below the rear service door and run out past the window.
   const x=s*1.77;
-  rect(x-.21,-4.6,.42,13,dark);rect(x-.15,-4.6,.3,13,'#738294');
-  rect(x-.092,-4.6,.184,13,'#1b2434');rect(x-.05,-4.6,.1,13,'#424b5f');
-  for(let i=-11;i<20;i++){
+  rect(x-.21,-4.6,.42,21,dark);rect(x-.15,-4.6,.3,21,'#738294');
+  rect(x-.092,-4.6,.184,21,'#1b2434');rect(x-.05,-4.6,.1,21,'#424b5f');
+  for(let i=-11;i<40;i++){
    rect(x-.08,i*.4,.16,.045,dark);rect(x-.16,i*.4,.32,.02,'#b8b8ac');
   }
-  rect(s*2.63,-4.6,.064,13,'#dcad5a');
-  for(let j=-8;j<16;j++){
+  rect(s*2.63,-4.6,.064,21,'#dcad5a');
+  for(let j=-8;j<32;j++){
    rect(s*2.41,j*.5,.08,.26,paint);
    rect(s*2.98,j*.5,.18,.032,'#384356');
   }
@@ -98,10 +125,6 @@ function floorTexture(feet:readonly T.Object3D[],escorts:readonly T.Object3D[]){
   glint(x,-3.13,.94,1.3,'#060911');glint(x,-2.75,.58,1.62,'#ffb75680');
  }
  for(const z of [-4.1,.53,3.04])glint(6.92,z,1.68,.46,'#ffa45777');
- for(const foot of feet){
-  const p=new T.Box3().setFromObject(foot).getCenter(new T.Vector3());
-  glint(p.x,p.z,1.28,1.77,'#060b1bec');glint(p.x,p.z,.67,.98,'#090d18');
- }
  for(const plane of escorts){
   const {position:p,rotation:r}=plane.parent!;
   glint(p.x,p.z,2.33,3.4,'#081225dc',-r.y);
@@ -323,6 +346,21 @@ function structures(root:T.Group){
    for(let j=-1;j<2;j++)box(x,.053,z+j*1.4,.078,.03,.52,ice,true);
   }
  }
+ // Outer edge of the forward hardstand, visible as the carriage leaves the bay.
+ for(let j=0;j<6;j++){
+  const z=5.04+j*1.13;
+  box(8.35,2.8,z,1,5.6,1.11,j%2?steel:navy);
+  box(7.81,.6,z,.27,1.2,1.1,black);
+  box(7.64,.72,z,.09,.09,.68,heat,true);
+  box(7.72,1.3,z,.16,.08,1.12,brass);
+  box(7.75,2.94,z,.21,3.15,.09,black);
+ }
+ for(const side of [-1,1]){
+  for(const z of [5.1,7.5,9.9,12.3]){
+   box(side*5.72,.013,z,.21,.052,.96,navy);
+   box(side*5.72,.047,z,.11,.026,.71,ice,true);
+  }
+ }
  const cube=new T.BoxGeometry();
  for(const pieces of [solid,lit]){
   const material=pieces===solid?new T.MeshStandardMaterial({roughness:.77}):new T.MeshBasicMaterial({toneMapped:false});
@@ -333,9 +371,10 @@ function structures(root:T.Group){
  }
 }
 export function installServiceDeck(scene:T.Scene,vanguard:T.Group,feet:readonly T.Object3D[],escorts:readonly T.Object3D[]){
- const map=floorTexture(feet,escorts);if(!map)return;
+ const map=floorTexture(escorts);if(!map)return;
  const root=new T.Group();root.name='carrier-maintenance';scene.add(root);
  const lift=createLift(scene,root,map,vanguard);
+ addContact(lift.carriage,feet);
  scene.background=new T.Color(0x95c5df);scene.fog=new T.Fog(0x81aed1,29.5,56);
  structures(root);bulkhead(root);
  return {lift,dispose(){

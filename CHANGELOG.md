@@ -1,3 +1,6 @@
+## v0.5.309 — Forward flight deck
+- Bring the primary frame forward in the observation window. Use FIGHTER and MECH to take Vanguard or Bastion along the deck rails and inspect both full-size flight forms. Preview only.
+
 ## v0.5.308 — C2 maintenance hangar and frame lift
 - Rebuild the window view as a 3D hangar with a through lane, access galleries and a flush lift. Preview Bastion and return to Vanguard in the Hangar. Sortie still uses Vanguard.
 
