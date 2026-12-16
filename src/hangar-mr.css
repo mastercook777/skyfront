@@ -94,7 +94,7 @@
 #hangar[data-ui=mr] .hangar-nav .hangar-button:is(:focus-visible,[data-pad-selected]) .mr-lens{
  box-shadow:inset 0 0 0 3px #ccfaff;
 }
-#hangar[data-ui=mr] .hangar-nav .hangar-button:active .mr-lens{filter:brightness(1.28)}
+#hangar[data-ui=mr] .hangar-nav:not([data-tracking]) .hangar-button:active .mr-lens{filter:brightness(1.28)}
 #hangar[data-ui=mr] .hangar-nav .active svg{
  color:#eaffff;filter:none;
  translate:calc(var(--hub-tilt-x,0px) * .85) calc(var(--hub-tilt-y,0px) * .9);
@@ -107,7 +107,7 @@
 @media(prefers-reduced-motion:no-preference){
  #hangar[data-ui=mr] .hangar-button :is(.mr-lens,span){transition:filter .18s,transform .24s cubic-bezier(.2,.8,.3,1)}
  #hangar[data-ui=mr] .mr-spot{transition:opacity .15s}
- #hangar[data-ui=mr] .hangar-nav .hangar-button:active .mr-lens{transform:scale(.99);transition-duration:.07s}
+ #hangar[data-ui=mr] .hangar-nav:not([data-tracking]) .hangar-button:active .mr-lens{transform:scale(.99);transition-duration:.07s}
  #hangar[data-ui=mr] .hangar-nav .active svg>*{transform-box:fill-box;transform-origin:center}
  #hangar[data-ui=mr] #mission.active svg circle{animation:mr-acquire .42s ease-out}
  #hangar[data-ui=mr] #unit.active .mr-door{animation:mr-open .37s ease-out}
@@ -301,4 +301,42 @@
  #hangar[data-ui=mr] .mr-strip .hangar-info{grid-template-rows:0 1fr 1fr;row-gap:0}
  #hangar[data-ui=mr] .mr-strip #info-copy{align-self:start;margin-top:3px;line-height:1.13}
  #hangar[data-ui=mr] .mr-strip #info-title{align-self:end;font-size:min(3.86cqh,1.79cqw)}
+}
+
+/* Limit gesture capture to the three tabs and launch key. Keep the setup
+   panels' native scrolling and other buttons' activation unchanged. */
+#hangar[data-ui=mr] :is(.hangar-nav,.hangar-foot){
+ touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+#hangar[data-ui=mr] .hangar-nav .hangar-button[data-contact] .mr-lens{
+ filter:brightness(1.22);
+ box-shadow:inset 0 0 0 1.6px #c5faff;
+}
+#hangar[data-ui=mr] .hangar-nav [data-contact] .mr-lens:after{
+ background:linear-gradient(120deg,#f0ffff,#80f1ff 31%,#6ad5fd80 65%,#d8ffff);
+}
+#hangar[data-ui=mr] .hangar-nav [data-contact] .mr-lens:before{
+ box-shadow:inset 3px 0 #98ffff,inset 0 0 1.9cqh #54e3ff55;
+}
+#hangar[data-ui=mr] .hangar-nav .hangar-button[data-contact] .mr-spot{
+ opacity:1;
+ background:radial-gradient(ellipse 38% 94% at var(--spot),#d4ffff91,#65edff40 45%,transparent);
+}
+#hangar[data-ui=mr] .mr-strip #sortie[data-contact]{
+ filter:brightness(1.22);
+}
+@media(prefers-reduced-motion:no-preference){
+ #hangar[data-ui=mr] .hangar-nav .hangar-button[data-contact] .mr-lens{
+  transform:translateX(1%) scale(.99);transition-duration:.075s;
+ }
+ #hangar[data-ui=mr] .hangar-nav .active[data-contact] .mr-lens{
+  transform:translateX(1.8%) scale(1.035,1.008);
+ }
+ #hangar[data-ui=mr] .hangar-nav [data-contact] .mr-spot{transition-duration:.04s}
+ #hangar[data-ui=mr] .mr-strip #sortie[data-contact]{scale:.975}
+ #hangar[data-ui=mr] .mr-strip #sortie[data-contact] svg{translate:.23cqw}
+}
+@media(pointer:coarse){
+ #hangar[data-ui=mr] .mr-strip :is(.dock-preview,#hub-deck-edit,#hub-course-edit){min-height:44px}
+ #hangar[data-ui=mr] :is(#hub-music,#hub-tilt){width:36px;height:36px;padding:6px}
 }

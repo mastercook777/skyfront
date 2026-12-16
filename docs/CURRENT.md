@@ -1,4 +1,4 @@
-# Current handoff — v0.5.315
+# Current handoff — v0.5.316
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -6,9 +6,9 @@ Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [Play Vanguard vs Bastion](https://mastercook777.github.io/skyfront/game.html?prepare=1&rival=bastion&rev=304). Opt-in full match, normal rival remains Vanguard. Producer reports excessive flight, missed close kill opportunities and transforming under massed ground pressure. Bastion AI V2: ground-first assault and escort, bounded .32s immediate Gatling finishing window if the nearest grounded hero is killable (only while viable; no extra damage), walk through short contact gaps, take off only for clear long transit or safe recovery, land promptly near pressure/AA, use ground recovery and viable defensive Full Salvo under massed attack. Discretionary airlift only while safely airborne. Same 175 HP, 8m/s, weapons, upgrade pool and resources as v0.5.303. Report adds rivalBastionAI form seconds, takeoffs/landings, finishing starts/kills, ground recovery seconds and defensive salvos. Fixed-step field simulation and combat regressions; physical player review pending.
 
-## Command Hub · C2 local preview v0.5.315
+## Command Hub · C2 touch review v0.5.316
 
-Producer accepted the seated Operator, dock and rail cradle through v0.5.312. The C2 review route /hangar.html?operator=c2 now has a separate gold-edged launch key and short navigation feedback. Use &view=operation or &view=simulator to review the corresponding command. Append &ui=p313 for the layout before the strip. Typecheck, Vite build, 65 focused unit checks and eight desktop and emulated touch browser checks passed locally. Physical gyro, producer acceptance and deployment remain pending.
+[Open the existing C2 menu](https://mastercook777.github.io/skyfront/hangar.html?operator=c2&rev=316). Standard Hub stays unchanged. The seated Operator, dock and rail cradle are accepted. Review the three tabs by tap or slide, cancel by releasing outside and try the separate launch key. Local production build, 65 focused tests, ten browser checks, emulated touch in both orientations and launch routing passed. Physical gyro, vibration and player feedback remain pending.
 
 ## Hero durability · v0.5.298
 

@@ -1,3 +1,4 @@
+import {installHubTouch} from './hangar-touch';
 import type {SceneScope} from './scene-scope';
 import './hangar-mr.css';
 
@@ -39,5 +40,6 @@ export function installMrMenu(root:HTMLElement,scope:SceneScope){
   key.prepend(lens);
   restore.push(()=>{icon.innerHTML=original;lens.remove();});
  }
+ installHubTouch(root,nav,foot,scope);
  scope.own(()=>{restore.reverse().forEach(fn=>fn());strip.remove();delete root.dataset.ui;});
 }

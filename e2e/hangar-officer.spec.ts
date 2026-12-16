@@ -120,3 +120,48 @@ test('C2 preview exchanges frames without changing sortie or terminal choices',a
  await expect(root).toHaveAttribute('data-lift','ready');
  expect(shaderErrors).toEqual([]);
 });
+
+test.describe('C2 touch input',()=>{
+ test.use({hasTouch:true});
+ test('preview while sliding, commit once on release and cancel outside',async({page,browserName,isMobile})=>{
+  test.skip(browserName!=='chromium','Touch drag uses the Chrome DevTools protocol.');
+  if(isMobile)await page.setViewportSize({width:390,height:844});
+  await page.goto('/hangar.html?operator=c2');
+  const hub=page.locator('#hangar');
+  await expect(hub).toHaveAttribute('data-ready','true',{timeout:20000});
+  const client=await page.context().newCDPSession(page);
+  async function touch(type:'touchStart'|'touchMove'|'touchEnd'|'touchCancel',key?:string){
+   const r=key?await page.locator('#'+key).boundingBox():null;
+   if(key)expect(r).toBeTruthy();
+   await client.send('Input.dispatchTouchEvent',{type,touchPoints:r?[{x:r.x+r.width*.5,y:r.y+r.height*.5,id:1}]:[]});
+  }
+  const nav=page.locator('.hangar-nav');
+  await nav.evaluate(el=>el.addEventListener('click',e=>{
+   if(e.target instanceof Element&&e.target.closest('button'))el.dataset.activations=String(Number(el.dataset.activations||0)+1);
+  }));
+  await touch('touchStart','unit');
+  await touch('touchMove','mission');
+  await expect(page.locator('#mission')).toHaveAttribute('data-contact','true');
+  await expect(hub).toHaveAttribute('data-view','hangar');
+  await touch('touchMove','training');
+  await touch('touchEnd');
+  await expect(hub).toHaveAttribute('data-view','simulator');
+  await touch('touchStart','mission');
+  await touch('touchCancel');
+  await touch('touchStart','unit');
+  await touch('touchMove','sortie');
+  await touch('touchEnd');
+  await touch('touchStart','sortie');
+  await touch('touchMove','unit');
+  await touch('touchEnd');
+  await expect(hub.locator('[data-contact]')).toHaveCount(0);
+  await expect(hub).toHaveAttribute('data-view','simulator');
+  await expect(nav).toHaveAttribute('data-activations','1');
+  await page.locator('#mission').tap();
+  await page.locator('#hub-deck-edit').tap();
+  await page.locator('#hub-deck-cancel').tap();
+  await page.locator('#unit').tap();
+  await expect(hub).toHaveAttribute('data-view','hangar');
+  await expect(nav).toHaveAttribute('data-activations','3');
+ });
+});
