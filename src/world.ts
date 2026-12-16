@@ -154,27 +154,9 @@ function bridgeEdges(parts:T.Mesh[],surface:T.Material,x:number,z:number,lane:nu
   }
  }
 }
-export function world(scene:T.Scene,battle=false){
- const grass=materials.grass.clone();
- grass.color.setHex(0xffffff);grass.map=terrainTexture(1024,704,battle);materials.road.map=groundTexture(true);materials.road.map.repeat.set(1,1);
- const flow=waterTexture(),foam=waterTexture(true),waterMat=mat(battle?0xffffff:0x365f69,.57);waterMat.map=flow;waterMat.vertexColors=battle;
- const foamMat=new T.MeshBasicMaterial({map:foam,transparent:true,opacity:.48,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,color:0xbdd3cf});
- materials.road.needsUpdate=true;
- peripheralRelief(scene,battle);
- const shore=mat(0xffffff),roadEdge=mat(0x999180),bridgeDeck=mat(0x515e61),bridgeTrim=mat(0x8d9b98,.66),bridgePaint=mat(0xc4b99a),serviceRoad=mat(0x737b73);shore.map=grass.map;roadEdge.map=serviceRoad.map=materials.road.map;
- scene.add(battle?floodplain(grass):terrainRibbon(grass,shore));
- if(battle)riverBanks(scene);
- for(const x of CHANNELS){
-  const water=mesh(battle?streamGeometry(x):new T.PlaneGeometry(5.5,FIELD_Z*2),waterMat,x,-.24,0,false);water.rotation.x=-Math.PI/2;water.name='river-surface';scene.add(water);
-  const ripple=mesh(battle?streamGeometry(x,true):new T.PlaneGeometry(4.36,FIELD_Z*2),foamMat,x,-.20,0,false);ripple.rotation.x=-Math.PI/2;ripple.name='river-foam';ripple.receiveShadow=false;scene.add(ripple);
- }
- // Roads are baked into the terrain atlas. Only compact functional HQ service pads are meshes.
- const paving:Paving[]=[];
- for(const side of [-1,1]){
-  paving.push({x:side*(HQ_X-2.2),z:0,w:9.8,d:5.9,material:0});
-  for(const z of [-6.9,6.9])paving.push({x:side*(HQ_X-2.5),z,w:7.2,d:3.1,material:0});
- }
- scene.add(roadSurface(paving,[materials.metal]));
+// The opening has its own river course, with the same six crossing anchors.
+export function crossingsAndBases(scene:T.Scene,battle:boolean){
+ const bridgeDeck=mat(0x515e61),bridgeTrim=mat(0x8d9b98,.66),bridgePaint=mat(0xc4b99a);
  const bridgeParts:T.Mesh[]=[];
  const bridgeSurface=mat(0xffffff);bridgeSurface.vertexColors=true;
  const bridgeColors=[materials.metal.color,bridgeDeck.color,materials.dark.color,bridgePaint.color];
@@ -197,6 +179,30 @@ export function world(scene:T.Scene,battle=false){
  }
  staticBatch(scene,'bridge-assembly',bridgeParts);
  scene.add(createHQ(false,battle),createHQ(true,battle),repairMark(false),repairMark(true));
+}
+
+export function world(scene:T.Scene,battle=false){
+ const grass=materials.grass.clone();
+ grass.color.setHex(0xffffff);grass.map=terrainTexture(1024,704,battle);materials.road.map=groundTexture(true);materials.road.map.repeat.set(1,1);
+ const flow=waterTexture(),foam=waterTexture(true),waterMat=mat(battle?0xffffff:0x365f69,.57);waterMat.map=flow;waterMat.vertexColors=battle;
+ const foamMat=new T.MeshBasicMaterial({map:foam,transparent:true,opacity:.48,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,color:0xbdd3cf});
+ materials.road.needsUpdate=true;
+ peripheralRelief(scene,battle);
+ const shore=mat(0xffffff),roadEdge=mat(0x999180),serviceRoad=mat(0x737b73);shore.map=grass.map;roadEdge.map=serviceRoad.map=materials.road.map;
+ scene.add(battle?floodplain(grass):terrainRibbon(grass,shore));
+ if(battle)riverBanks(scene);
+ for(const x of CHANNELS){
+  const water=mesh(battle?streamGeometry(x):new T.PlaneGeometry(5.5,FIELD_Z*2),waterMat,x,-.24,0,false);water.rotation.x=-Math.PI/2;water.name='river-surface';scene.add(water);
+  const ripple=mesh(battle?streamGeometry(x,true):new T.PlaneGeometry(4.36,FIELD_Z*2),foamMat,x,-.20,0,false);ripple.rotation.x=-Math.PI/2;ripple.name='river-foam';ripple.receiveShadow=false;scene.add(ripple);
+ }
+ // Roads are baked into the terrain atlas. Only compact functional HQ service pads are meshes.
+ const paving:Paving[]=[];
+ for(const side of [-1,1]){
+  paving.push({x:side*(HQ_X-2.2),z:0,w:9.8,d:5.9,material:0});
+  for(const z of [-6.9,6.9])paving.push({x:side*(HQ_X-2.5),z,w:7.2,d:3.1,material:0});
+ }
+ scene.add(roadSurface(paving,[materials.metal]));
+ crossingsAndBases(scene,battle);
  // Single continuous HQ apron; former dispatch anchors remain traversable.
  for(const side of [-1,1]){
   const perimeterMat=new T.MeshBasicMaterial({color:side<0?0xa4d8e0:0xe0ba90,transparent:true,opacity:.66,depthWrite:false,side:T.DoubleSide});const arc=new T.Mesh(new T.RingGeometry(HQ_ASSAULT_RADIUS-.10,HQ_ASSAULT_RADIUS+.08,64),perimeterMat);arc.rotation.x=-Math.PI/2;arc.position.set(side*HQ_X,.132,0);arc.name='debug-range';arc.visible=false;scene.add(arc);}

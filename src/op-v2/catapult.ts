@@ -19,7 +19,7 @@ export function roll(t:number){
  return {travel,zoom,width:766*depth,floor:Y+154*depth,lift:lift*13,
   thrust:.12+.88*ease(t/.256),contactSmoke:peak((t-.144)/.52)};
 }
-function deck(c:C,guide:HTMLImageElement,t:number,rear:HTMLImageElement){
+function deck(c:C,guide:HTMLImageElement,t:number,rear:HTMLImageElement,satin:boolean){
  const {travel,zoom,width,floor,lift,thrust,contactSmoke}=roll(t);
  const s=width/1672,kick=peak((t-.135)/.29);
  c.save();
@@ -68,10 +68,10 @@ function deck(c:C,guide:HTMLImageElement,t:number,rear:HTMLImageElement){
  }
  for(const x of [624,1048]){
   const core=thrust*(.96+.04*Math.sin(t*59+x));
-  glow(c,x,552,360,365,'#ff451c',.91*core);
+  glow(c,x,552,satin?254:360,satin?258:365,'#ff451c',(satin?.57:.91)*core);
   glow(c,x,552,158,158,'#ffb03e',1.3*core);
   glow(c,x,552,109,109,'#fff9d6',1.1*core);
-  glow(c,x,552,517,16,'#ffd697',core*core);
+  glow(c,x,552,satin?378:517,16,'#ffd697',core*core*(satin?.67:1));
   const plume=c.createRadialGradient(x,552,2,x,552,101);
   plume.addColorStop(0,'#fff');plume.addColorStop(.42,'#fff9e9');
   plume.addColorStop(.77,'#ffb851ac');plume.addColorStop(1,'#fea12400');
@@ -118,10 +118,10 @@ function skyPass(c:C,sky:HTMLImageElement,plane:HTMLImageElement,t:number){
  c.restore();
  return a;
 }
-export function launch(c:C,rear:HTMLImageElement,guide:HTMLImageElement,plane:HTMLImageElement,sky:HTMLImageElement,t:number){
+export function launch(c:C,rear:HTMLImageElement,guide:HTMLImageElement,plane:HTMLImageElement,sky:HTMLImageElement,t:number,satin=false){
  c.save();c.setTransform(c.canvas.width/960,0,0,c.canvas.height/540,0,0);
  const age=t-RUN;
- const a=age<0?deck(c,guide,t,rear):skyPass(c,sky,plane,age);
+ const a=age<0?deck(c,guide,t,rear,satin):skyPass(c,sky,plane,age);
  const iris=age<0?ease((age+.083)/.083):1-ease(age/.173);
  if(iris>0){
   glow(c,480,336,1020,776,'#e8fbff',iris);

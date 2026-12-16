@@ -6,10 +6,10 @@ let paint:Cel;
 let operator=false;
 let canvas:OffscreenCanvas;
 // No independent animation clock. Return one cropped exposure per request.
-self.onmessage=({data:{ink,rose,frame}}:MessageEvent<Request>)=>{
+self.onmessage=({data:{ink,rose,frame,strong}}:MessageEvent<Request>)=>{
  if(ink){
   operator=!!rose;
-  paint=operator?operatorCels(ink):pilotCels(ink);
+  paint=operator?operatorCels(ink,strong):pilotCels(ink,strong);
   ink.close();
   canvas=new OffscreenCanvas(operator?820:540,operator?950:410);
  }

@@ -21,7 +21,7 @@ export class PortraitCast {
  private ready?:()=>void;
  private tone!:CanvasGradient;
  private fade!:CanvasGradient;
- constructor(canvas:HTMLCanvasElement,private rose:boolean){
+ constructor(canvas:HTMLCanvasElement,private rose:boolean,private strong=false){
   this.ctx=canvas.getContext('2d',{willReadFrequently:true})!;
   canvas.style.transformOrigin=rose?'62% 95%':'54% 96%';
   this.art.src=import.meta.env.BASE_URL+'op/cast-v2/'+(rose?'operator':'pilot')+'-ink.png';
@@ -58,7 +58,7 @@ export class PortraitCast {
      }
      bitmap.close()
     };
-    w.postMessage({rose:this.rose,ink,frame:0},[ink]);
+    w.postMessage({rose:this.rose,strong:this.strong,ink,frame:0},[ink]);
    })
   }catch(error){if(this.local)throw error;await this.fallback()}
  }
@@ -66,7 +66,7 @@ export class PortraitCast {
   this.worker?.terminate();this.worker=undefined;this.busy=false;
   const factory=this.rose?(await import('./cels/operator.js')).operatorCels:(await import('./cels/pilot.js')).pilotCels;
   if(this.disposed)return;
-  this.local=factory(this.art);
+  this.local=factory(this.art,this.strong);
   this.show(this.local(this.requested/fps),this.requested,false);
   this.ready?.();this.ready=undefined;
  }

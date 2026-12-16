@@ -36,7 +36,7 @@ export class OpeningV2{
  readonly pilot:typeof pilot=(...args)=>this.reel?this.reel.link(args[0],args[5],args[6]):pilot(...args);
  readonly plate=plate;
  readonly tracking:typeof tracking=(id,p,t)=>this.reel?.track(id,p,t)??tracking(id,p,t);
- readonly optics=optics;
+ readonly optics=(c:CanvasRenderingContext2D,camera:T.PerspectiveCamera,ground:boolean,plane:T.Group,t:number,id:AnimaticShot,p:number,veil:number)=>optics(c,camera,ground,plane,t,id,p,veil,!!this.reel?.studio?.field);
  readonly sky=sky;
  cast(a:HTMLCanvasElement,b:HTMLCanvasElement){return this.reel?.cast(a,b)??[new Portrait(a,false),new Portrait(b,true)]}
  resolution(renderer:T.WebGLRenderer){
@@ -64,10 +64,31 @@ export class OpeningV2{
    }
   }
   if(this.reel){
-   this.reel.detail(plane);
+   if(!this.reel.studio?.field)this.reel.detail(plane);
    // Preserve the dark blue panels in the high key sky and separate the hull from the clouds.
    for(const light of air.children)if(light instanceof T.DirectionalLight)light.intensity*=.64;
    (air.fog as T.FogExp2).density=.003;
+  }
+  if(this.reel?.studio?.field){
+   const keys=air.children.filter(o=>o instanceof T.DirectionalLight);
+   keys.forEach((key,i)=>{key.intensity=[1.95,.54,.81,.26][i]??key.intensity});
+   keys[0].color.setHex(0xfff3e3);
+   const fill=air.children.find(o=>o instanceof T.HemisphereLight) as T.HemisphereLight;
+   fill.intensity=1.12;
+   const enamel=new Map<T.MeshStandardMaterial,T.MeshStandardMaterial>();
+   for(const craft of [plane,...escorts])craft.traverse(o=>{
+    if(!(o instanceof T.Mesh)||!(o.material instanceof T.MeshStandardMaterial)||o.material.transparent||o.material.metalness>.35)return;
+    const paint=o.material;
+    if(!enamel.has(paint)){
+     const satin=paint.clone();
+     satin.roughness=Math.max(.54,paint.roughness);
+     enamel.set(paint,satin);
+    }
+    o.material=enamel.get(paint);
+   });
+   // Keep the authored A2 panel lines and material response, especially on
+   // the navy upper surfaces viewed at grazing angles.
+   return;
   }
   // Only shade materials owned by this lab. Edge response follows surface normals
   // so the key light travels across the wing folds and armour during conversion.
@@ -102,6 +123,17 @@ export class OpeningV2{
   let roll=.072*establish-.08*regroup;
   if(id==='descent')roll-=.22*ease(p/.48);
   if(id==='missiles'){
+   if(this.reel?.studio?.field){
+    // Rise around the lead, keeping its screen anchor under the cut-ins.
+    const lift=ease((t-27.47)/.95)*(1-ease((t-28.83)/1.17));
+    const orbit=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),-.16*lift);
+    orbit.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(.58,0,-.815),.195*lift));
+    camera.fov+=4.3*lift;
+    camera.position.y-=5;
+    camera.position.applyQuaternion(orbit);
+    camera.position.y+=5;
+    camera.quaternion.premultiply(orbit);
+   }
    const chase=ease((t-SALVO_WIDE)/1.5)*(1-ease((t-SALVO_CHASE)/1.12));
    roll+=-.1*lock+.12*Math.sin(3*p)*ease((t-27.8)/1.2)-chase*.21;
    const recoil=ease((t-SALVO_FIRE+.04)/.08)*(1-ease((t-SALVO_FIRE)/.33));

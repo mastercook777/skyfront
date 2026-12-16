@@ -3,14 +3,18 @@ import {Reel} from './reel';
 import {Take} from './take-base';
 import {WindCast} from './wind-cast';
 import {PortraitCast} from './portrait-cast';
-
+import {createField} from './field';
 const cut=new URLSearchParams(location.search).get('cut');
 const legacy=cut==='u1'||cut==='u2';
+const latest=!legacy&&cut!=='u3';
+const badge=document.querySelector('#slate small');
+if(badge&&!latest)badge.textContent=badge.textContent!.replace('U4',cut!.toUpperCase());
 class Breeze extends Take{
- override readonly castId=legacy?'v2-breeze':'v2-breeze-u3';
+ override readonly field=latest?createField():undefined;
+ override readonly castId=legacy?'v2-breeze':latest?'v2-breeze-u4':'v2-breeze-u3';
  override cast(a:HTMLCanvasElement,b:HTMLCanvasElement){
   if(legacy)return [new WindCast(a,false,cut==='u1'),new WindCast(b,true,cut==='u1')];
-  return [new PortraitCast(a,false),new PortraitCast(b,true)]
+  return [new PortraitCast(a,false,latest),new PortraitCast(b,true,latest)]
  }
 }
 startLab(new Reel(new Breeze()));

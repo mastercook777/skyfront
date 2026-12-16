@@ -94,3 +94,60 @@ export function volley(c:C,t:number,consoleArt:HTMLImageElement,ready:HTMLImageE
   releaseControl(c,t,ready,pressed);
  });
 }
+
+// A reflected read on the existing helmet painting. Keep the eyes clear
+// and the aircraft visible while the original two hand drawings change.
+export function visorVolley(c:C,t:number,pilot:HTMLImageElement,ready:HTMLImageElement,pressed:HTMLImageElement){
+ const q=salvoCue(t);
+ if(!q.active)return;
+ const age=t-SALVO_FIRE;
+ const settle=ease((t-27.53)/.96),pulse=flash(age/.15);
+ const left=q.left*(1-ease((age+.03)/.19)),right=q.right*(1-ease((age-.125)/.21));
+ inset(c,false,left,610,257,()=>{
+  const zoom=.91+.18*settle+.04*q.press;
+  c.translate(279+24*settle,132-10*settle+4*pulse);
+  c.scale(zoom,zoom);c.translate(-945,-404);
+  c.drawImage(pilot,0,0,1672,941);
+  c.save();
+  c.clip(new Path2D('M687 355L722 309Q1090 455 1237 209Q1229 412 1113 589L968 625L713 451Z'));
+  c.globalCompositeOperation='screen';
+  const sweep=1260-665*ease((t-27.54)/.82);
+  c.save();c.translate(sweep,0);c.transform(1,0,-.36,1,145,0);
+  c.fillStyle='#a8e7ff3b';c.fillRect(0,110,41,570);c.fillRect(51,110,5,570);
+  c.restore();
+  // Independent reflections on the curved visor, clear of both eyes.
+  const reflections=[[765,386,.81,.21],[855,488,1.06,.04],[972,435,.96,-.13],[1117,450,.78,-.29]];
+  const drift=(t-28.28)*14;
+  for(const [i,w] of q.lock.entries()){
+   const [x,y,s,angle]=reflections[i],r=13-w*4;
+   c.save();
+   c.translate(x+drift*s,y+drift*angle+2.5*Math.sin(3*t+i*1.6));
+   c.rotate(angle);c.scale(s*(1-Math.abs(angle)*.5),s);
+   c.strokeStyle=w>.92?'#ffd38e':'#69ddffad';c.lineWidth=2.4;
+   c.beginPath();c.moveTo(-r,0);c.lineTo(0,-r);c.lineTo(r,0);c.lineTo(0,r);c.closePath();c.stroke();
+   c.strokeStyle='#8deaff8c';c.lineWidth=1.4;
+   c.beginPath();c.arc(0,0,r+6,1.85+angle,3.9+angle);c.stroke();
+   if(w>.01){
+    c.fillStyle='#ffc880';c.globalAlpha=w;c.fillRect(-2.7,-2.7,5.4,5.4);c.globalAlpha=1;
+    glow(c,0,0,29,21,'#ff7724',.5*w);
+   }
+   c.restore();
+  }
+  const glint=flash((t-28.31)/.27);
+  glow(c,874,420,98,6,'#83e8ff',.82*glint);
+  glow(c,874,420,19,18,'#e8ffff',glint);
+  glow(c,995,474,362,128,'#ffad55',.41*pulse);
+  c.restore();
+ });
+ inset(c,true,right,536,301,()=>{
+  // Keep both hand cels rigid. The framing tightens before the hard cut
+  // and settles back after it, in sync with the light on the visor.
+  const push=ease((t-28.11)/.68),kick=age<0?0:Math.sin(age*49)*Math.exp(-age*17);
+  c.translate(259-12*push+3*kick,103+6*push+7*kick);
+  const scale=1.62+.15*push;
+  c.scale(scale,scale);c.translate(-170,-72);
+  releaseControl(c,t,ready,pressed);
+  glow(c,275,33,165,114,'#82d6ff',.17*(1-push));
+  glow(c,176,72,162,100,'#ff9c47',.38*pulse);
+ });
+}

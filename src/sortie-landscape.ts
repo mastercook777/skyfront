@@ -5,7 +5,8 @@ import {bridgeDeckGeometry} from './bridge-art';
 import {dressWarfield} from './warfield';
 import {ease,clamp} from './sortie-timeline';
 import {terrainColor,terrainNoise,environmentStamps,type TreeStamp} from './terrain-art';
-import {woodland} from './world';
+import {riverSection} from './river-art';
+import {crossingsAndBases,woodland} from './world';
 import {sampleRoad,type RoadSample} from './road-network';
 import {citySites,cityLots} from './city-layout';
 import {defenseWalls,repairStructures} from './warfield-layout';
@@ -50,7 +51,7 @@ function clearScenery(x:number,z:number,margin:number,actorClear:(x:number,z:num
  ![...citySites,...cityLots,...defenseWalls,...repairStructures].some(r=>Math.abs(x-r.x)<r.w/2+margin&&Math.abs(z-r.z)<r.d/2+margin)&&
  !(Math.abs(x)>HQ_X-9&&Math.abs(z)<12+margin)&&!LANES.some(l=>Math.hypot(x,z-l)<4+margin);
 }
-function groundTexture(stamps:readonly TreeStamp[]){
+function groundTexture(stamps:readonly TreeStamp[],battle:boolean){
  const n=1152,c=document.createElement('canvas');c.width=c.height=n;const ctx=c.getContext('2d')!;
  const px=(x:number)=>(x+X)*n/(2*X),py=(z:number)=>(Z-z)*n/(2*Z);
  ctx.fillStyle='#78836a';ctx.fillRect(0,0,n,n);
@@ -90,7 +91,7 @@ function groundTexture(stamps:readonly TreeStamp[]){
  for(let j=0;j<784;j++)for(let i=0;i<1120;i++){
   const x=(i/1119*2-1)*70,z=(1-j/783*2)*49,k=(j*1120+i)*4;
   const a=(1-ease((Math.abs(x)-60)/10))*(1-ease((Math.abs(z)-39)/10));
-  const color=terrainColor(x,z,{road:sortieRoadSample(x,z),bank:sortieBankDistance(x,z)});
+  const color=terrainColor(x,z,{road:sortieRoadSample(x,z),bank:sortieBankDistance(x,z)},battle);
   const road=sortieRoadSample(x,z),bank=sortieBankDistance(x,z);
   // Additional fine soil contrast in the valley only, preserve asphalt and water.
   const coarse=terrainNoise(x*.48+73,z*.51-19),fine=terrainNoise(x*2.8-31,z*2.65+11);
@@ -139,17 +140,24 @@ export function sortieVegetation(actorClear:(x:number,z:number,r:number)=>boolea
  for(let i=0;i<650;i++){const x=(rand(i,91)-.5)*126,z=(rand(i,92)-.5)*86;if(terrainNoise(x*.16,z*.18)>.46)add(x,z,.22+rand(i,93)*.54,'scrub',i+7000);}
  return local;
 }
-export function createSortieLandscape(scene:T.Scene,actorClear:(x:number,z:number,r:number)=>boolean=()=>true){
+export function createSortieLandscape(scene:T.Scene,actorClear:(x:number,z:number,r:number)=>boolean=()=>true,battle=false){
  const root=new T.Group();root.name='op-cinematic-landscape';scene.add(root);
  const mat=(color:number)=>new T.MeshStandardMaterial({color,roughness:.91});
  const local=sortieVegetation(actorClear);
- const ground=mat(0xffffff);ground.map=groundTexture(local);
+ const ground=mat(0xffffff);ground.map=groundTexture(local,battle);
  const detailBytes=new Uint8Array(128*128*4);for(let j=0;j<128;j++)for(let i=0;i<128;i++){const q=128+36*Math.sin(i/128*Math.PI*12+Math.sin(j/128*Math.PI*6))*Math.cos(j/128*Math.PI*8)+24*(rand(i+j*128,55)-.5),k=(i+j*128)*4;detailBytes[k]=detailBytes[k+1]=detailBytes[k+2]=q;detailBytes[k+3]=255;}
  const bump=new T.DataTexture(detailBytes,128,128,T.RGBAFormat);bump.wrapS=bump.wrapT=T.RepeatWrapping;bump.repeat.set(80,68);bump.magFilter=T.LinearFilter;bump.minFilter=T.LinearMipmapLinearFilter;bump.generateMipmaps=true;bump.needsUpdate=true;ground.bumpMap=bump;ground.bumpScale=.055;
  const rows:number[][][]=[],waterRows=[[] as number[][][],[] as number[][][]];
  // Each river's bank, bed and surface share exact coordinates for every row.
- for(let z=-Z;z<=Z;z+=1.5){
-  const a=sortieRiver(CHANNELS[0],z),b=sortieRiver(CHANNELS[1],z);
+ // Retain the long curved valley but sample the live banks inside it.
+ function bank(channel:number,z:number){
+  const q=sortieRiver(channel,z);
+  if(!battle)return q;
+  const {left,right}=riverSection(channel,z),w=1-ease((Math.abs(z)-33)/8);
+  return {x:q.x+w*(left+right)*.5,half:mix(q.half,(right-left)*.5,w)};
+ }
+ for(let z=-Z;z<=Z;z+=battle?.75:1.5){
+  const a=bank(CHANNELS[0],z),b=bank(CHANNELS[1],z);
   const row:number[][]=[];
   const dry=(l:number,r:number,n:number,skip=false)=>{for(let i=skip?1:0;i<=n;i++){const x=mix(l,r,i/n);row.push([x,sortieGroundHeight(x,z),z]);}};
   const cut=(q:{x:number;half:number},i:number)=>{
@@ -164,19 +172,22 @@ export function createSortieLandscape(scene:T.Scene,actorClear:(x:number,z:numbe
  const wave=new Uint8Array(128*128*4);for(let j=0;j<128;j++)for(let i=0;i<128;i++){const a=i/128*Math.PI*2,b=j/128*Math.PI*2,w=Math.sin(a*5+b*2+Math.sin(b*3)*.8)*.48+Math.cos(a*11-b*4)*.22+Math.sin(b*7+a*3)*.18,k=(i+j*128)*4;wave[k]=204+w*24;wave[k+1]=224+w*25;wave[k+2]=235+w*20;wave[k+3]=255;}
  const flow=new T.DataTexture(wave,128,128,T.RGBAFormat);flow.colorSpace=T.SRGBColorSpace;flow.wrapS=flow.wrapT=T.RepeatWrapping;flow.magFilter=T.LinearFilter;flow.minFilter=T.LinearMipmapLinearFilter;flow.generateMipmaps=true;flow.needsUpdate=true;water.map=flow;water.bumpMap=flow;water.bumpScale=.09;
  for(const r of waterRows)root.add(surface(r,water,false));
- const bridgeMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.83}),rail=mat(0x7b8884);
- const colors=[0x888e84,0x59615e,0x394541,0xb9b193].map(c=>new T.Color(c));
- const deck=bridgeDeckGeometry(colors);
- for(const z of LANES)for(const x of CHANNELS){
-  const m=new T.Mesh(deck,bridgeMat);m.position.set(x,0,z);root.add(m);
-  for(const s of [-1,1]){const r=new T.Mesh(new T.BoxGeometry(7.5,.16,.18),rail);r.position.set(x,.87,z+s*2.2);root.add(r);
-   for(const dx of [-3,0,3]){const post=new T.Mesh(new T.BoxGeometry(.19,.52,.22),rail);post.position.set(x+dx,.7,z+s*2.2);root.add(post);}
+ if(battle)crossingsAndBases(scene,true);
+ else{
+  const bridgeMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.83}),rail=mat(0x7b8884);
+  const colors=[0x888e84,0x59615e,0x394541,0xb9b193].map(c=>new T.Color(c));
+  const deck=bridgeDeckGeometry(colors);
+  for(const z of LANES)for(const x of CHANNELS){
+   const m=new T.Mesh(deck,bridgeMat);m.position.set(x,0,z);root.add(m);
+   for(const s of [-1,1]){const r=new T.Mesh(new T.BoxGeometry(7.5,.16,.18),rail);r.position.set(x,.87,z+s*2.2);root.add(r);
+    for(const dx of [-3,0,3]){const post=new T.Mesh(new T.BoxGeometry(.19,.52,.22),rail);post.position.set(x+dx,.7,z+s*2.2);root.add(post);}
+   }
   }
+  root.add(createHQ(false),createHQ(true),repairMark(false),repairMark(true));for(let i=0;i<3;i++)root.add(createOutpost(i));
  }
- root.add(createHQ(false),createHQ(true),repairMark(false),repairMark(true));for(let i=0;i<3;i++)root.add(createOutpost(i));
  // Keep established military props (including the raid area), but do not
  // instantiate the gameplay terrain atlas, rectangular relief or vegetation.
- dressWarfield(scene);
+ dressWarfield(scene,battle);
  // Keep distant grove distribution and height from the accepted landscape,
  // but use the exact live game's multi-lobed crowns, conifers and trunks.
  const distant:TreeStamp[]=[];
@@ -188,7 +199,7 @@ export function createSortieLandscape(scene:T.Scene,actorClear:(x:number,z:numbe
   if(Math.abs(Math.abs(x)-(39+5*Math.sin(z*.065+Math.sign(x))+2*Math.cos(z*.11)))<3.4)continue;
   distant.push({x,z,h:1.6+rand(i,25)*2.5,kind:i%5===0?'conifer':'broadleaf',yaw:rand(i,26)*6.28,shade:rand(i,27)});
  }
- woodland(root,[...distant,...local],sortieGroundHeight);
+ woodland(root,[...distant,...local],sortieGroundHeight,false,battle);
  // Small stone clusters and dry soil flecks in the valley, no large new obstacles.
  const rocks:{x:number;z:number;h:number}[]=[];
  for(let i=0;i<360;i++){const x=(rand(i,81)-.5)*126,z=(rand(i,82)-.5)*86;if(clearScenery(x,z,.28,actorClear)&&terrainNoise(x*.37,z*.37)>.55)rocks.push({x,z,h:.08+rand(i,84)*.23});}

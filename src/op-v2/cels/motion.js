@@ -36,6 +36,28 @@ const poses=[
 ];
 function gust(t,k=1){return curve(poses,((t%12)+12)%12,k)}
 const tau=Math.PI*2;
+// Three distinct fronts and one shorter catch. The first front reaches
+// the actors under the title reveal. Ghost keys keep the join C1 continuous.
+const fronts=[
+ [-.52,.16,.22,-.13],[0,.32,.19,.06],[.52,.96,.62,.47],
+ [.81,.88,.99,.79],[1.1,.61,.83,.91],[1.39,.37,.5,.26],
+ [1.72,.57,.4,-.56],[2.12,.42,.57,-.18],[2.61,.18,.27,.15],
+ [3.03,.26,.18,-.08],[3.51,.72,.41,.34],[3.89,.85,.78,.74],
+ [4.24,.53,.84,.54],[4.57,.33,.56,-.33],[5.04,.46,.3,-.54],
+ [5.46,.24,.38,.07],[5.97,.15,.16,.12],[6.39,.37,.22,.21],
+ [6.83,.69,.56,.46],[7.18,.47,.66,.11],[7.52,.58,.4,-.36],
+ [7.91,.98,.73,.52],[8.28,.9,.98,.87],[8.72,.61,.8,.53],
+ [9.12,.35,.53,-.49],[9.56,.21,.34,-.24],[9.93,.31,.23,.19],
+ [10.28,.59,.37,.28],[10.65,.36,.54,.12],[11.02,.21,.34,-.36],
+ [11.48,.16,.22,-.13],[12,.32,.19,.06],[12.52,.96,.62,.47]
+];
+export function windFor(strong,rose){
+ if(!strong)return gust;
+ // Logo leads the cast by two beats. Peak as Rose becomes fully visible.
+ const lag=1.48+(rose?.105:0);
+ return (t,k=1)=>curve(fronts,(((t-lag)%12)+12)%12,k);
+}
+
 function afterSwing(l,u,ts,wind,dv){
  if(!l.loose)return 0;
  const phase=l.phase, swing=Math.sin(tau*ts*18/12+phase-2.5*u)+.32*Math.sin(tau*ts*29/12+phase*2-4*u);
@@ -43,7 +65,7 @@ function afterSwing(l,u,ts,wind,dv){
 }
 
 const hz=120,frames=12*hz;
-function bake(l){
+function bake(l,gust){
  const {knots,phase,delay,travel,eddy}=l;
  l.angles=knots.map((p,i)=>{
   if(!i)return null;
@@ -84,7 +106,7 @@ function bend(l,t){
  }
  return out;
 }
-function pilotPose(l,t){
+function pilotPose(l,t,gust){
  const f=t*hz,k=Math.floor(f)%frames,next=(k+1)%frames;
  const at=a=>a[k]+(a[next]-a[k])*(f-Math.floor(f));
  let [x,y]=l.knots[0],z=0;

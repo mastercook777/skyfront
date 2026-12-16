@@ -10,6 +10,7 @@ import {ease,clamp,RAID_ASCENT_START} from '../sortie-timeline';
 import {RAID_HIT,raidPose,raidCamera} from '../sortie-raid';
 const mix=T.MathUtils.lerp;
 export class Studio{
+ readonly field?:{create:()=>Rig;pose:(rig:Rig,t:number,form:number)=>void};
  readonly castId:string='v2-stage';
  cast(a:HTMLCanvasElement,b:HTMLCanvasElement):Pick<MeshCast,'prepare'|'draw'|'dispose'>[]{return [new MeshCast(a,false),new MeshCast(b,true)]}
  action(age:number){return swing(RAID_HIT+age)}
@@ -57,7 +58,7 @@ export class Studio{
  }
  private sweep?:Sweep;
  dress(ground:T.Scene,sky:HTMLImageElement,pose:(t:number)=>T.Object3D){
-  valley(ground,sky);
+  valley(ground,sky,!!this.field);
   this.sweep=new Sweep(ground);this.sweep.bake(pose);
  }
  readonly signal=signal;

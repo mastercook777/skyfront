@@ -1,6 +1,7 @@
-import {W,PW,band,brow,bend,curve,triangle,make,lids,clamp,ease,tau,gust,bake,pilotPose,plane,nativeTexture,mapLayer} from './motion.js';
+import {W,PW,band,brow,bend,curve,triangle,make,lids,clamp,ease,tau,windFor,bake,pilotPose,plane,nativeTexture,mapLayer} from './motion.js';
 
-export function operatorCels(art){
+export function operatorCels(art,strong=false){
+const gust=windFor(strong,true);
 const L=[
  // y   outer  inner   mass   shade   lock   lift   open    fold
  [70,  370,385,397,410,420,   0,0,0],
@@ -233,7 +234,7 @@ function dress(){
  temple.knots[2]=[721,161,13,0];temple.knots[4]=[751,241,8,4];
  wisp.knots[2]=[337,168,9,7];wisp.knots[4]=[298,231,4,24];
  side.knots[4]=[714,316,9,12];
- hair3.forEach(bake);
+ hair3.forEach(l=>bake(l,gust));
 }
 const dyes={
  sweep:['#3b2232','#644354','#916578','#b78193','#ecafbb','#ffe5da'],
@@ -450,7 +451,7 @@ const roseRig=[
 ].map(([id,delay,travel,hz,damp,phase,eddy,knots])=>({id,delay,travel,hz,damp,phase,eddy,knots,edge:1,loose:id==='upper'||id==='far'}));
 let crown4,under4,fly4;
 function dressRose(){
- roseRig.forEach(bake);
+ roseRig.forEach(l=>bake(l,gust));
  const raw=make(W,960);
  raw.drawImage(art,0,0);band(raw);
  const layer=make(W,960),shape=new Path2D('M460 120C481 137 505 143 548 120L588 91L589 102C553 131 515 181 460 120Z');
@@ -495,7 +496,7 @@ function dressRose(){
  }
  fly4=make(504,308);
 }
-function pose4(t){return Object.fromEntries(roseRig.map(l=>[l.id,pilotPose(l,t)]))}
+function pose4(t){return Object.fromEntries(roseRig.map(l=>[l.id,pilotPose(l,t,gust)]))}
 function roseVolume(data,t){
  const p=pose4(t),{source:s,cells}=under4,cap=p.arc[3],fine=p.bang[4],near=p.near[4],end=p.nearLow[4],far=p.far[4];
  const turn=cap.turn,roll=p.upper[3].turn;

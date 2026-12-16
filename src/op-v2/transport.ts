@@ -42,6 +42,12 @@ if(reel){
  get('finale').insertAdjacentHTML('beforebegin','<button id="sortie-cue">出击</button><button id="strike-cue">斩击</button>');
  get('sortie-cue').onclick=()=>jump(7.92);
  get('strike-cue').onclick=()=>jump(22.88);
+ if(reel.studio?.field){
+  get('strike-cue').insertAdjacentHTML('beforebegin','<button id="valley-cue">入场</button>');
+  get('strike-cue').insertAdjacentHTML('afterend','<button id="salvo-cue">齐射</button>');
+  get('valley-cue').onclick=()=>jump(18.36);
+  get('salvo-cue').onclick=()=>jump(26.84);
+ }
 }
 document.addEventListener('keydown',event=>{
  if((event.target as Element)?.closest('input,dialog,button,a'))return;

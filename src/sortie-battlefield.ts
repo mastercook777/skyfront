@@ -72,13 +72,13 @@ export class BattlePanorama{
  private readonly poses=new Map<Role,ReturnType<typeof panoramaUnit>>();
  private previousTravel=-1;
  private readonly sites=Array.from({length:21},(_,i)=>({x:(i%7-3)*12+(random(i,4)-.5)*7,z:(Math.floor(i/7)-1)*28+(random(i,9)-.5)*9}));
- constructor(scene:T.Scene,cloud:T.Texture){
+ constructor(scene:T.Scene,cloud:T.Texture,battle=false){
   scene.add(this.root);this.root.name='sortie-battle-panorama';
-  this.city=new CivilianDistrict(scene);
+  this.city=new CivilianDistrict(scene,citySites,battle);
   // Keep a handful of already damaged structures in the establishing shot.
   this.city.impact(-31,-36,240,2.0);this.city.impact(36,-22,150,2.0);
   for(const enemy of [false,true])for(const kind of new Set(kinds)){
-   const roles=panoramaRoles.filter(r=>r.kind===kind&&r.enemy===enemy),model=createUnitModel(kind,enemy);
+   const roles=panoramaRoles.filter(r=>r.kind===kind&&r.enemy===enemy),model=createUnitModel(kind,enemy,battle);
    model.updateMatrixWorld(true);model.traverse(o=>{
     if(!(o instanceof T.Mesh)||!o.visible)return;
     const mesh=new T.InstancedMesh(o.geometry,o.material,roles.length);mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.frustumCulled=false;this.root.add(mesh);this.batches.push({mesh,local:o.matrixWorld.clone(),roles});

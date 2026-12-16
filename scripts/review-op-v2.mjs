@@ -12,7 +12,7 @@ const take=breeze||process.env.REVISION==='T';
 const studio=take||process.env.REVISION==='S';
 const revision=!!process.env.REVISION;
 const route=breeze?'op-v2u.html':take?'op-v2t.html':studio?'op-v2s.html':revision?'op-v2r.html':'op-v2.html';
-const castId=breeze?'v2-breeze-u3':take?'v2-cels':studio?'v2-stage':revision?'v2-director':'v2-motion';
+const castId=breeze?'v2-breeze-u4':take?'v2-cels':studio?'v2-stage':revision?'v2-director':'v2-motion';
 const out='output/playwright/';
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||undefined,args:['--enable-unsafe-swiftshader']});
@@ -113,6 +113,7 @@ async function run(mobile){
  assert.equal(await stage.getAttribute('data-audio-source'),'bundled');
  if(revision&&process.env.NATIVE_TAKE)assert.equal(await stage.getAttribute('data-audio-clock'),'media');
  assert.equal(await stage.getAttribute('data-cast-review'),castId);
+ if(breeze)assert.equal(await page.locator('#airlift').getAttribute('data-ground-model'),'vf01-r43');
  assert.equal(await page.locator('#airlift').getAttribute('data-vanguard-livery'),'a2-key');
  assert.equal(await page.locator('#airlift').getAttribute('data-escort-serials'),'02,03');
  assert.equal(new Set(art.filter(p=>p.includes('/cast-v2/'))).size,revision?2:3);
@@ -196,6 +197,10 @@ async function run(mobile){
    assert.equal(await stage.getAttribute('data-cast-review'),'v2-stage');
   }
   if(breeze){
+   await page.goto(base+route+'?cut=u3');
+   await page.waitForSelector('#watch:enabled',{timeout:50000});
+   assert.equal(await stage.getAttribute('data-cast-review'),'v2-breeze-u3');
+   assert.equal(await page.locator('#airlift').getAttribute('data-ground-model'),'astra-07');
    await page.goto(base+'op-v2t.html');
    await page.waitForSelector('#watch:enabled',{timeout:50000});
    assert.equal(await stage.getAttribute('data-cast-review'),'v2-cels');

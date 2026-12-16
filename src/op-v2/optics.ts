@@ -128,14 +128,14 @@ function sparks(c:C,x:number,y:number,age:number,radius:number){
  }
  c.globalAlpha=1;
 }
-export function optics(c:C,camera:PerspectiveCamera,ground:boolean,plane:Group,t:number,id:AnimaticShot,p:number,veil:number){
+export function optics(c:C,camera:PerspectiveCamera,ground:boolean,plane:Group,t:number,id:AnimaticShot,p:number,veil:number,field=false){
  c.save();
  const project=(v:Vector3)=>{
   v.project(camera);
   return v.z<1&&v.z>0&&Math.abs(v.x)<1.5&&Math.abs(v.y)<1.5;
  };
  if(ground){
-  grade(c,'#adcde54b','#07193261');
+  grade(c,field?'#adcde523':'#adcde54b','#07193261');
   const moment=t-RAID_HIT;
   if(moment>-.03&&moment<.49){
    if(project(projected.set(41,1.65,13))){
@@ -148,7 +148,7 @@ export function optics(c:C,camera:PerspectiveCamera,ground:boolean,plane:Group,t
  }else{
   const flare=id==='missiles'?bell((t-SALVO_FIRE+.04)/.72):0;
   const chase=bell((t-SALVO_CHASE)/(SALVO_IMPACT-SALVO_CHASE));
-  const jet=.31+.09*Math.cos(31*t)+.37*flare;
+  const jet=(field?.155:.31)+(field?.045:.09)*Math.cos(31*t)+.37*flare;
   const rig=plane.userData.flightRig as FlightRig;
   if((!chase&&t<SALVO_IMPACT)||t>=SALVO_RETURN){
    for(const plume of rig.plumes.slice(0,2)){

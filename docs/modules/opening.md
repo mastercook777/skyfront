@@ -4,9 +4,17 @@ Producer approved isolated formal OP/title on 2026-12-11. This does not pass the
 ## New cast review (2026-12-15)
 Producer requests a static first pass in the OP lab. Use /sortie.html?cast=new (append &preview=title for direct Title) and /battle-sortie.html?cast=new for the Hub insert. Existing timing, soundtrack and launch/formation assets unchanged. New pilot, helmet and Operator PNG masters are normalized into alpha WebP at build; no legacy blink/hair patches applied. Production and mounted runtime retain the approved previous cast until acceptance. No mouth/eye animation.
 
+## OP V2 U4 · 2026-12-16
+
+The newer /op-v2u.html defaults to U4. Tap to show 入场 and 齐射 shortcuts. Use ?cut=u3 for the previous cut. Preserve Take 1 and all 15 boundaries. The production root and battle rules stay unchanged.
+
+Keep mountain skirts outside the cinematic corridor. Use battle variants for the six crossings, bases, districts, repair sites and both armies. Preserve the long river paths and raid staging. The R4.3 body uses D4 and a seekable action sample at the original 24.56352 s hit. Astra 07 retains A2 KEY paint with a higher orbit and satin finish. The helmet insert uses the existing pilot painting, staggered visor reflections and the original hand drawings at 28.805 s. Keep the eyes readable and clear both insets before the wide shot.
+
+U4 times three strong gusts to the 12 s portrait cycle. The first crests during the reveal, with the operator 105 ms behind. Reduced motion still holds frame zero.
+
 ## OP V2 U3 · 2026-12-16
 
-Use /op-v2u.html for the full newer cut, or ?preview=title for the idle loop. Add &cut=u2 for the previous restrained animation or &cut=u1 for the original wind comparison. Preserve T's 15 shots, soundtrack, title placement and U2 breathing. This integration belongs to the new OP, with production root and Sortie unchanged.
+Use /op-v2u.html?cut=u3 for this cut, or &preview=title for its idle loop. Add &cut=u2 for the previous restrained animation or &cut=u1 for the original wind comparison. Preserve T's 15 shots, soundtrack, title placement and U2 breathing. This integration belongs to the new OP, with production root and Sortie unchanged.
 
 The two approved ink plates drive Ash V2 and Rose V4 in src/op-v2/cels/. Both use the same absolute visual clock, 360 exposures at 30 Hz and precomputed angular responses. Each portrait worker draws on demand. While busy it skips intermediate requests and converges on the latest seek target. Inline rendering uses the same rig if workers or offscreen canvases are unavailable. Reduced motion holds frame zero with no breathing. The pilot has extra headroom for the lifted crest. Protect the operator's narrow hairline splice, headset and cheek registration.
 

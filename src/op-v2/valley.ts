@@ -12,7 +12,7 @@ function canvas(w:number,h:number){
 function texture(c:CanvasRenderingContext2D){
  const map=new T.CanvasTexture(c.canvas);map.colorSpace=T.SRGBColorSpace;return map;
 }
-function skyDome(scene:T.Scene,sky:HTMLImageElement){
+function skyDome(scene:T.Scene,sky:HTMLImageElement,wide:boolean){
  const c=canvas(1536,768);
  c.drawImage(sky,0,0,1536,768);
  const g=c.createLinearGradient(0,70,0,630);
@@ -27,17 +27,20 @@ function skyDome(scene:T.Scene,sky:HTMLImageElement){
  firs.count=0;
  for(let band=0;band<3;band++){
   const vertices:number[]=[],colors:number[]=[],idx:number[]=[];
-  const radius=138-band*28;
+  const radius=wide?154-band*17:138-band*28;
   const rings=9,segments=480;
   for(let j=0;j<=segments;j++){
    const n=j%segments,a=n*Math.PI*2/segments;
    const height=(16-band*4.15)*(1+.29*Math.sin(8*a+band*13)+.19*Math.sin(19*a)+.14*hash(n+band*33));
    for(let k=0;k<rings;k++){
     const u=k/(rings-1),v=hash(7*n+71*k);
-    const r=radius-(1-u)*34+3*Math.cos(a*10)+v*3;
-    const x=18+r*Math.sin(a),z=r*Math.cos(a),y=height*(.15*u+.85*u*u)+1.25*v-1.45;
+    // The old inner skirt started only 48 units from (18,0). Keep
+    // its entire footprint beyond the industrial lots and approach.
+    const r=radius-(1-u)*(wide?21:34)+3*Math.cos(a*10)+v*3;
+    const x=(wide?0:18)+r*Math.sin(a),z=r*Math.cos(a);
+    const y=height*(.15*u+.85*u*u)+1.25*v-1.45+(wide?4*u:0);
     vertices.push(x,y,z);
-    const light=.29+.24*u+.16*v+.095*Math.cos(3*u+87*a);
+    const light=wide?.26+.37*u+.09*v+.07*Math.cos(3*u+11*a):.29+.24*u+.16*v+.095*Math.cos(3*u+87*a);
     const tint=new T.Color(0x365769).lerp(new T.Color(0xd5dee6),light);
     tint.lerp(new T.Color(0xffe5ca),(.54-.23*band)*u*u);
     colors.push(...tint.toArray());
@@ -139,7 +142,7 @@ function industrial(scene:T.Scene){
  }
  for(const m of [blocks,drums]){m.computeBoundingSphere();m.receiveShadow=true;scene.add(m)}
 }
-export function valley(ground:T.Scene,sky:HTMLImageElement){
+export function valley(ground:T.Scene,sky:HTMLImageElement,wide=false){
  // Leave room for the touchdown and keep the near barrier below the tracking shot.
  const wall=ground.getObjectByName('defense-barriers') as T.Mesh|undefined;
  if(wall){
@@ -153,7 +156,7 @@ export function valley(ground:T.Scene,sky:HTMLImageElement){
    o.geometry=o.geometry.clone().scale(1.31,1.45,1);
   }
  });
- skyDome(ground,sky);paving(ground);industrial(ground);
+ skyDome(ground,sky,wide);paving(ground);industrial(ground);
  const sun=ground.children.find(o=>o instanceof T.DirectionalLight) as T.DirectionalLight;
  const hemi=ground.children.find(o=>o instanceof T.HemisphereLight) as T.HemisphereLight;
  sun.color.setHex(0xffdfa6);sun.intensity=3.8;sun.position.set(56,32,45);

@@ -1,3 +1,6 @@
+## v0.5.293 — OP V2 U4
+- [Watch U4](https://mastercook777.github.io/skyfront/op-v2u.html?rev=293) or [compare U3](https://mastercook777.github.io/skyfront/op-v2u.html?cut=u3). Clear the valley reveal, bring in the battle models and VF-01 R4.3 action, show the wing paint from above and light the pilot visor. The Title has a more frequent wind cycle.
+
 ## v0.5.292 — OP V2 U3
 - [Watch the new opening](https://mastercook777.github.io/skyfront/op-v2u.html) or [jump to Title](https://mastercook777.github.io/skyfront/op-v2u.html?preview=title). The pilot and operator now share a 12-second wind loop with independent movement, highlights and blinks. Previous cuts remain available.
 

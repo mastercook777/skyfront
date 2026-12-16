@@ -1,6 +1,7 @@
-import {W,PW,pad,make,lids,clamp,ease,tau,gust,bake,pilotPose,plane,nativeTexture,mapLayer} from './motion.js';
+import {W,PW,pad,make,lids,clamp,ease,tau,windFor,bake,pilotPose,plane,nativeTexture,mapLayer} from './motion.js';
 
-export function pilotCels(pilot){
+export function pilotCels(pilot,strong=false){
+const gust=windFor(strong,false);
 // Outer locks are cut directly from the pilot ink. The skyline is the
 // original alpha; only the short inside edges need their ink continued.
 const airCuts=[
@@ -70,7 +71,7 @@ function tune(l){
  if(response[l.id])[l.delay,l.travel,l.hz,l.damp,l.eddy]=response[l.id];
  l.loose=['low','crest','ear','temple','curl','split','back'].includes(l.id);
  l.free=airCuts.some(q=>q[0]===l.id);
- bake(l);
+ bake(l,gust);
 }
 
 const ashRig=[
@@ -267,7 +268,7 @@ function tipPoint(p,pose){
  return [x+deltaX,y+pad+deltaY,x,y+pad,light]
 }
 function pilotFrame(t){
- const poses=ashRig.map(l=>pilotPose(l,t));
+ const poses=ashRig.map(l=>pilotPose(l,t,gust));
  const data=ashImage.data;
  // Only the live scalp is cleared. Retain the area that never moves.
  data.set(ashRest);

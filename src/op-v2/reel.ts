@@ -7,6 +7,7 @@ import {glow} from './cast';
 import {plate} from './optics';
 import {TakeOneMedia} from './media';
 import {detail,salvo} from './flight';
+import {visorVolley} from './inserts';
 import {launch} from './catapult';
 import type {Studio} from './studio';
 import {LivingPortrait} from './portrait';
@@ -69,11 +70,11 @@ export class Reel{
  private swing?:HTMLImageElement;
  readonly images=[this.rear,this.rail,this.low,this.up,this.radio,this.hand,this.console];
  constructor(readonly studio?:Studio){
-  this.salvo=studio?.volley??salvo;
+  this.salvo=studio?.field?(c,t,_console,ready,pressed)=>visorVolley(c,t,this.up,ready,pressed):studio?.volley??salvo;
   if(studio)this.images.push(this.signal=cel('wingbeat'));
   else this.images.push(this.coil=cel('coil'),this.swing=cel('swing'));
  }
- launch(c:C,guide:HTMLImageElement,plane:HTMLImageElement,sky:HTMLImageElement,t:number){return launch(c,this.rear,guide,plane,sky,t)}
+ launch(c:C,guide:HTMLImageElement,plane:HTMLImageElement,sky:HTMLImageElement,t:number){return launch(c,this.rear,guide,plane,sky,t,!!this.studio?.field)}
  cast(a:HTMLCanvasElement,b:HTMLCanvasElement){return this.studio?.cast(a,b)??[new LivingPortrait(a,false),new LivingPortrait(b,true)]}
  format(canvas:HTMLCanvasElement,id:string){
   const high=!matchMedia('(pointer:coarse)').matches&&['pilot','throttle','launch','formation'].includes(id);
