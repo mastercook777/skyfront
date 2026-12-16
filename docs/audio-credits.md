@@ -79,3 +79,14 @@ BS07: producer approves B Factory Warning Buzzer as the battle sortie default; A
 ## Flight Deck 01 · v0.5.331
 
 Carriage, lift, fold and release are original Skyfront stereo renders from scripts/build-departure-foley.mjs. The offline generator takes no audio inputs. It excites damped steel and chassis modes with seeded contacts, moving friction and filtered air, then adds asymmetric early reflections. The output is 32 kHz, 16-bit stereo PCM. Run npm run dev or npm run build to generate the four clips. Only the existing credited BS05-B warning, current radio performances and existing music masters are reused in the preview. No change to in-match audio.
+
+## Flight Deck 01 · v0.5.332 · listening study
+
+The producer rejected all four 331 effects. They are excluded from playback. The default preview keeps the chosen BS05-B alarm, current dialogue and music. scripts/build-fold-study.mjs produces an original, optional fold=1 test from a single irregular train of contacts driving different resonances. No audio inputs, samples, copied waveforms or external sound assets.
+
+### Review method
+
+- [Two public game references](https://www.lfhacks.com/game/starcraft-terran-tank/) were played in a separate browser for coarse timing and spectral comparison. No audio retained. Both last about a second and a half. A sustained low register dominates the later movement. The rejected fold hangs in the low midrange before a late impact. Compare the change in emphasis, without matching pitches or timing to a reference.
+- [Blizzard on StarCraft audio](https://news.blizzard.com/en-us/article/20722027/the-sounds-of-koprulu) describes preserving auditory identity and putting mechanical motion behind dialogue. [Erik Aadahl on editing](https://designingsound.org/2010/03/04/erik-aadahl-special-exclusive-interview/) discusses the loss of clarity from too many simultaneous layers.
+- Test one motion at a time. Audition the dry sound first, then the animation in mono at phone volume, then with dialogue and score at the same level. Listen for release, continuous travel under load and a distinct stop. Reject a result that reads as a beep, hiss or isolated knock. Check the tail against the following voice.
+- If the texture still sounds artificial, change the source. Record fresh close, dry passes of an ordinary sliding drawer or folding stand at different speeds and pressures, retain the best uninterrupted gesture, and edit the timings before adding room reflections. Keep provenance and approval separate. No field recordings are included here. See [Aadahl on original recordings](https://designingsound.org/2010/03/12/erik-aadahl-special-sound-recording-and-design/).

@@ -114,7 +114,8 @@ export function deckLight(stage:T.Group,ceiling:T.Group,runway:T.Group){
   wash.mesh.position.z=apronZ+distance-4.34;
   wash.power.value=(.42+.17*Math.sin(run*42)**2+.39*Math.exp(-run*10))*(1-ease(distance,53,72));
   sky.power.value=open*(.15+glare*.48);
-  sky.mesh.visible=open>.001;lines.mesh.visible=run>.32&&run<1.65;
+  sky.mesh.visible=open>.001;lines.power.value=ease(run,.07,.3)*(1-ease(run,1.53,1.76));
+  lines.mesh.visible=lines.power.value>0;
   // Two short curls spill outboard from the catches on seating and release.
   const dt=cleared(run)?run:sinceLock;
   steam.mesh.visible=dt>0&&dt<.87;

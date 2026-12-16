@@ -2,7 +2,6 @@ import {activateAudio,audioContext} from './runtime-audio';
 import {fetchOpeningAudio} from './asset-network';
 import type {departureAt} from './departure-time';
 
-
 export function attackOffset(samples:Float32Array,rate:number){
  for(let i=0;i<Math.min(samples.length,rate*.6);i++)if(Math.abs(samples[i])>.02)return i/rate;
  return 0;
@@ -25,22 +24,22 @@ export function warnings(release:number){
 }
 
 type Clock=ReturnType<typeof departureAt>;
-type Sound='carriage'|'lift'|'fold'|'release'|'alarm'|'operator'|'pilot'|'music';
+type Sound='fold'|'alarm'|'operator'|'pilot'|'music';
 type Cue={at:number;duration:number;level:number;offset?:number;fade?:number};
 
-export function loadScore(ctx:BaseAudioContext){
+export function loadScore(ctx:BaseAudioContext,study=false){
  const clips=new Map<Sound,Promise<AudioBuffer|null>>();
  const decode=async(bytes:Promise<ArrayBuffer>)=>{
   try{return await ctx.decodeAudioData(await bytes);}catch{return null;}
  };
  const sources={
-  carriage:'op/audio/deck-carriage-331.wav',lift:'op/audio/deck-lift-331.wav',
-  fold:'op/audio/deck-fold-331.wav',release:'op/audio/deck-release-331.wav',
+  fold:'op/audio/fold-study-332.wav',
   alarm:'op/audio/sortie-alert-b-bs05.wav',operator:'voice-review/p02-r7/radio/01-op.launch.mp3',
   pilot:'voice-review/p02-r7/radio/02-pilot.launch.mp3',music:'op/audio/break-through-r2-take1.mp3'
  };
  const url=(path:string)=>new URL(import.meta.env.BASE_URL+path,location.href).href;
  for(const id of Object.keys(sources) as (keyof typeof sources)[]){
+  if(id==='fold'&&!study)continue;
   const path=url(sources[id]);
   clips.set(id,decode((id==='music'?fetchOpeningAudio(path):fetch(path)).then(r=>r.arrayBuffer())));
  }
@@ -69,7 +68,6 @@ export function scheduleScore(ctx:BaseAudioContext,clips:ReturnType<typeof loadS
   src.onended=()=>{nodes.delete(src);src.disconnect();gain.disconnect();};
   nodes.add(src);src.start(when,offset+skip);src.stop(when+left);
  }
- const starts={carriage:0,lift:lock-2.38,fold:lock,release:release-1.42};
  const scheduled=Promise.all([...clips].map(async([id,pending])=>{
   const clip=await pending;
   if(!clip||stopped)return;
@@ -78,8 +76,8 @@ export function scheduleScore(ctx:BaseAudioContext,clips:ReturnType<typeof loadS
    const lead=id==='music'?attackOffset(clip.getChannelData(0),clip.sampleRate):0;
    const cue=departureCues(release,finish,lead)[id==='music'?2:id==='operator'?0:1];
    play(clip,{...cue,fade:id==='music'?.5:.055});
-  }else if(id!=='fold'||release-lock>3){
-   play(clip,{at:starts[id],duration:clip.duration,level:1});
+  }else if(release-lock>3){
+   play(clip,{at:lock,duration:clip.duration,level:.51});
   }
  }));
  return {scheduled,stop(){
@@ -89,15 +87,15 @@ export function scheduleScore(ctx:BaseAudioContext,clips:ReturnType<typeof loadS
  }};
 }
 
-export function departureSound(){
+export function departureSound(study=false){
  let score:ReturnType<typeof loadScore>|undefined,session:ReturnType<typeof scheduleScore>|undefined;
- try{score=loadScore(audioContext());}catch{/* Allow a later trusted gesture. */}
+ try{score=loadScore(audioContext(),study);}catch{/* Allow a later trusted gesture. */}
  function stop(){session?.stop();session=undefined;}
  function play(t:number,clock:Clock){
   stop();activateAudio();
   try{
    const ctx=audioContext();
-   session=scheduleScore(ctx,score??=loadScore(ctx),t,clock);
+   session=scheduleScore(ctx,score??=loadScore(ctx,study),t,clock);
   }catch{/* A silent preview remains usable. */}
  }
  return {play,stop};

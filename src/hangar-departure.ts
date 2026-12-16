@@ -15,10 +15,10 @@ type Setup={
  scope:SceneScope;app:HTMLElement;renderer:T.WebGLRenderer;camera:T.PerspectiveCamera;
  bay:ReturnType<typeof buildBay>;lift:ReturnType<typeof createLift>;
  transfer:ReturnType<typeof createTransfer>;parked:ReturnType<typeof batchParkedRig>;
- cutIn:boolean;grip:boolean;duck:(active:boolean)=>void;busy:()=>boolean;pause:()=>void;resume:()=>void;interfaceAt:(t:number)=>void;
+ cutIn:boolean;study:boolean;grip:boolean;duck:(active:boolean)=>void;busy:()=>boolean;pause:()=>void;resume:()=>void;interfaceAt:(t:number)=>void;
 };
-export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,parked,cutIn,grip,duck,busy,pause,resume,interfaceAt}:Setup){
- const deck=launchDeck(bay.scene),sound=departureSound();
+export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,parked,cutIn,study,grip,duck,busy,pause,resume,interfaceAt}:Setup){
+ const deck=launchDeck(bay.scene),sound=departureSound(study);
  const reel=document.createElement('div');
  reel.className='departure-reel';reel.hidden=true;
  reel.innerHTML='<button class="dep-back">‹ HUB</button><div class="dep-controls" hidden><button>PLAY</button><input type="range" min="0" step=".01" aria-label="Preview time"><button class="dep-cut">2D</button></div>';

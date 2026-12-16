@@ -71,6 +71,38 @@ describe.each([false,true])('departure from flight=%s',flight=>{
   expect(flyout(1.5).distance).toBeCloseTo(74.25);
   expect((flyout(1.501).distance-flyout(1.499).distance)/.002).toBeCloseTo(99,1);
  });
+ it('crosses release and the former 320ms edit without a cut or lens step',()=>{
+  for(const aspect of [844/390,4/3]){
+   const cam=new PerspectiveCamera(35,aspect,.1,100);
+   frameDeparture(cam,flight,release-.001);
+   const resting=cam.clone();
+   frameDeparture(cam,flight,release);
+   expect(cam.position.distanceTo(resting.position)).toBeLessThan(.0001);
+   expect(cam.fov).toBeCloseTo(resting.fov,5);
+   const previous=cam.clone();
+   for(let i=1;i<=240;i++){
+    const t=i/240;
+    frameDeparture(cam,flight,release+t);
+    expect(cam.position.distanceTo(previous.position)).toBeLessThan(.49);
+    expect(cam.quaternion.angleTo(previous.quaternion)).toBeLessThan(.04);
+    expect(Math.abs(cam.fov-previous.fov)).toBeLessThan(.65);
+    expect(Math.abs(cam.position.x)).toBeLessThan(6.38);
+    const center=new Vector3(0,rise+1.45,apronZ+flyout(t).distance).project(cam);
+    expect(Math.max(Math.abs(center.x),Math.abs(center.y))).toBeLessThan(.3);
+    previous.copy(cam);
+   }
+   frameDeparture(cam,flight,release+.026);
+   expect(Math.abs(cam.position.y-resting.position.y)).toBeGreaterThan(.1);
+   frameDeparture(cam,flight,release+.085);
+   expect(cam.position.y).toBeLessThan(resting.position.y);
+   const replay=cam.clone();
+   frameDeparture(cam,flight,release+.83);
+   expect(cam.position.z).toBeLessThan(apronZ+flyout(.83).distance);
+   frameDeparture(cam,flight,release+.085);
+   expect(cam.position.equals(replay.position)).toBe(true);
+   expect(cam.quaternion.equals(replay.quaternion)).toBe(true);
+  }
+ });
  it('switches the whole bore on clearance and restores red on seek and reset',()=>{
   const loader=vi.spyOn(TextureLoader.prototype,'load').mockReturnValue(new Texture());
   const scene=new Scene(),deck=launchDeck(scene);

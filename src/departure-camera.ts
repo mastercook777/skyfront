@@ -4,7 +4,7 @@ import {apronZ,conversionPose,formDuration} from './hangar-transfer';
 import {departureAt,ease} from './departure-time';
 
 export function frameDeparture(cam:T.PerspectiveCamera,flight:boolean,t:number){
- const {lock,release,form,height,distance,altitude,lateral,hit}=departureAt(t,flight);
+ const {lock,release,form,height,distance,altitude,lateral}=departureAt(t,flight);
  const {z,deploy}=conversionPose(form);
  // Start with the live off-axis registration and ease to a centred lens as the sill passes.
  const origin=conversionPose(flight?formDuration:0);
@@ -26,26 +26,33 @@ export function frameDeparture(cam:T.PerspectiveCamera,flight:boolean,t:number){
  cam.lookAt(0,y,z);
  cam.fov=T.MathUtils.lerp(cam.fov,41+6*ease(t,1.98,3.25)-5*clear+5*orbit,approach);
  const run=t-release;
- // Come to rest before the grip moves. A short recoil opens the lens
- // on the release frame, then dies out before the track camera takes over.
- const preload=ease(run,-1.1,-.37);
- cam.fov-=3*preload;
- if(hit){
-  const kick=hit*Math.sin(run*51);
-  cam.translateY(-.086*kick);
-  cam.translateZ(.19*hit);
-  cam.fov+=5.3*hit;
- }
- if(run>.32){
-  // Pick up behind the aircraft once its nose crosses the track camera.
+ // The lens settles before clearance. Stay on the same side of the
+ // aircraft throughout the pass, inside the tunnel even at broadside.
+ cam.fov-=3*ease(run,-1.1,-.37);
+ if(run>0){
   const follow=ease(run,.32,1.42);
-  // Let the ship pull away along a single climbing arc. Keep the horizon
-  // level and leave a little space ahead of the bank towards screen left.
+  const pass=T.MathUtils.smoothstep(run,.065,.83);
+  const flank=Math.sin(Math.PI*pass)**2;
   const clearSky=ease(run,1.49,2.81),drift=ease(run,1.98,4.28);
   const trail=9+6*follow+15*clearSky+34*drift;
-  p.set(-2.9+2.8*follow+lateral*.64,height+3.13+follow*1.28+altitude*.85,apronZ+distance-trail);
-  cam.lookAt(lateral*.7,height+1.54+altitude-trail*(.065*clearSky+.092*drift),apronZ+distance+1.1);
-  cam.fov=49+14*follow-22*clearSky;
+  const side=2.9-2.8*follow;
+  const angle=T.MathUtils.lerp(azimuth,Math.atan2(side,-trail),pass);
+  const radius=T.MathUtils.lerp(range,Math.hypot(side,trail),pass)-3.56*flank;
+  const forward=apronZ+distance;
+  p.set(Math.sin(angle)*radius+lateral*.64,
+   T.MathUtils.lerp(h,height+3.13+follow*1.28+altitude*.85,pass)+.75*flank,
+   forward+Math.cos(angle)*radius);
+  cam.lookAt(lateral*.7,T.MathUtils.lerp(y,height+1.54,pass)-.39*flank+altitude-trail*(.065*clearSky+.092*drift),
+   forward+1.1*pass*pass);
+  cam.fov=T.MathUtils.lerp(cam.fov,49+14*follow-22*clearSky,pass)+13*flank;
+
+  // Spring response starts at zero displacement. The second, smaller
+  // bounce follows the first kick. All axes settle before the fly-by.
+  const pulse=Math.exp(-run*8.8)*(1-ease(run,.28,.49));
+  cam.translateY(pulse*(.176*Math.sin(run*53)+.043*Math.sin(run*107)));
+  cam.translateX(-.052*pulse*Math.sin(run*71));
+  cam.translateZ(.13*pulse*Math.sin(run*26));
+  cam.rotateZ(.012*pulse*Math.sin(run*45));
  }
  const shock=Math.max(0,Math.sin((t-lock)*45)*Math.exp(-Math.abs(t-lock)*9))*.012;
  cam.rotateZ(-.045*approach*(1-climb)+shock);

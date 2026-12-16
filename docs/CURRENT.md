@@ -1,10 +1,10 @@
-# Current handoff — v0.5.331
+# Current handoff — v0.5.332
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
-## Flight Deck 01 · v0.5.331
+## Flight Deck 01 · v0.5.332
 
-[Continuous departure](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=331) · [Optional throttle](https://mastercook777.github.io/skyfront/hangar.html?departure=1&grip=1&rev=331) · [Isolated conversion](https://mastercook777.github.io/skyfront/op/audio/deck-fold-331.wav). Tap SORTIE. Hear the new mechanical Foley and watch the final hold, clearance and first beat. Stage three lighting is included. Keep character staging for stage four. Physical listening and motion review pending. Ordinary match and OP unchanged.
+[Camera review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=332) · [Fold study in context](https://mastercook777.github.io/skyfront/hangar.html?departure=1&fold=1&rev=332) · [Sound alone](https://mastercook777.github.io/skyfront/op/audio/fold-study-332.wav). Tap SORTIE. The producer accepted the previous lighting and timing, rejected all four 331 Foley cues and reported a jump on release. Keep the new study outside the default mix until listening approval. Check the continuous pass and decaying shake on a phone. OP and match routes unchanged.
 
 ## Bastion melee animation V3 · v0.5.330
 

@@ -1,3 +1,6 @@
+## v0.5.332 — Continuous launch pass
+- Remove the release lens jump and track continuously past the wing into the chase. Add short damped camera shake. Withdraw the four rejected preview effects and isolate a new fold sound in fold=1.
+
 ## v0.5.331 — Flight Deck 01 release beat
 - Score the independent departure with original stereo machinery, a voice-aware BS05-B warning sequence, a short hold and a unified clearance, ignition and music cue. Add moving spill light, steam and exhaust reflections. Keep the throttle comparison optional.
 
