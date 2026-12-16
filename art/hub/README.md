@@ -13,3 +13,5 @@ P21: same P19 runtime image, no new art. Seat it on a recessed procedural consol
 P22: producer rejected raised saddle placement. Same runtime artwork, 146×71; remove saddle, lens (846,682), physical contact y738 on painted tabletop, retain tight contact shadow.
 
 P23: P22 height-only placement rejected as rear-high/tilted. Preserve the 176×86 source and immutable mirror bytes. Runtime remaps structural depth bands to 146×40 low-profile fixture with lens (846,711), footprint back y728 and front y742. Shadow confined to painted tabletop y726–750. No new candidate art or source replacement.
+
+C2 P1 review, 2026-12-16. Separate transparent image-generation candidates based on the approved composition and the existing Operator. Only runtime WebP derivatives are tracked. Seat (720×765, quality 92) source SHA-256 80d8b58f17ed8fbf138587b2204de466f464c50b9e6f8736dc5dfe25176363fe. Seated uniform (1024×1536, quality 95) source SHA-256 a355dae6cb6114b3279f571d1be6b17c7e4a12e598dae89b68fabdd660037f98. The lower portion of the latter supplies both illustrated sleeves and belt. Only the console lip is vector. No master or default-route promotion.

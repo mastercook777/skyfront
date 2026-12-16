@@ -1,0 +1,51 @@
+/* Seat-local coordinates: 520 by 720. Keep its aspect independent of the
+   window crop, and beneath the original brief and both configuration panels. */
+#hangar[data-station=c2] .operator{display:none}
+#hangar .bridge-officer{
+ position:absolute;right:-.65cqh;bottom:0;pointer-events:none;isolation:isolate;
+ width:min(34cqw,55.26cqh);aspect-ratio:520/720;
+ --cast-light:brightness(.88) saturate(.84);
+ --equipment-light:brightness(1);
+}
+#hangar[data-view=operation] .bridge-officer{
+ --cast-light:brightness(.83) saturate(.81);
+ --equipment-light:brightness(.88) saturate(.84);
+}
+#hangar[data-view=simulator] .bridge-officer{
+ --cast-light:brightness(.86) saturate(.82);
+ --equipment-light:brightness(.94) saturate(.9);
+}
+.bridge-officer>img,.bridge-officer>svg{
+ position:absolute;display:block;filter:var(--equipment-light);transition:filter .46s ease;
+}
+.bridge-officer>img{width:106.73%;left:0;top:23.47%}
+/* Seated extension is registered in the original 820x960 mirror space.
+   Match the sleeve below the chevron, above the belt. Leave the hair free. */
+.bridge-officer .duty-uniform{
+ position:absolute;left:-.85%;top:1.04%;width:105.4%;height:auto;
+ clip-path:polygon(34% 55%,100% 55%,100% 100%,0 100%,0 76%,31.8% 73%,34% 66%);
+ -webkit-mask-image:linear-gradient(transparent 60%,#000 68%);
+ mask-image:linear-gradient(transparent 60%,#000 68%);
+}
+.bridge-officer>.near-armrest{
+ clip-path:polygon(51% 89%,51% 77%,54% 73.5%,84% 65.8%,89% 64.8%,95% 67%,95% 81%,86% 99%,52% 99%);
+}
+.bridge-officer>svg{inset:0;width:100%;height:100%}
+#hangar .bridge-officer .op-portrait{
+ inset:3.05% auto auto 26.92%;width:88.85%;aspect-ratio:820/960;
+ /* Only grade painted pixels. Keep the transparent silhouette clean. */
+ filter:var(--cast-light);
+ transition:filter .46s ease;
+}
+#hangar .bridge-officer :is(#operator-art,#operator-live){
+ position:absolute;left:0;top:0;width:100%;height:100%;
+ -webkit-mask-image:linear-gradient(#000 94%,transparent 99%);
+ mask-image:linear-gradient(#000 94%,transparent 99%);
+}
+/* Keep the still's crown registered to the ink's 10px headroom. */
+#hangar .bridge-officer #operator-art{top:1.04%;height:98.96%}
+#hangar:is([data-deck=open],[data-course-panel=open]) .bridge-officer{visibility:hidden}
+@media(prefers-reduced-motion:reduce){
+ #hangar .bridge-officer>*,
+ #hangar .bridge-officer .op-portrait{transition:none}
+}

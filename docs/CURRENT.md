@@ -1,4 +1,4 @@
-# Current handoff — v0.5.304
+# Current handoff — v0.5.307
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -6,9 +6,9 @@ Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [Play Vanguard vs Bastion](https://mastercook777.github.io/skyfront/game.html?prepare=1&rival=bastion&rev=304). Opt-in full match, normal rival remains Vanguard. Producer reports excessive flight, missed close kill opportunities and transforming under massed ground pressure. Bastion AI V2: ground-first assault and escort, bounded .32s immediate Gatling finishing window if the nearest grounded hero is killable (only while viable; no extra damage), walk through short contact gaps, take off only for clear long transit or safe recovery, land promptly near pressure/AA, use ground recovery and viable defensive Full Salvo under massed attack. Discretionary airlift only while safely airborne. Same 175 HP, 8m/s, weapons, upgrade pool and resources as v0.5.303. Report adds rivalBastionAI form seconds, takeoffs/landings, finishing starts/kills, ground recovery seconds and defensive salvos. Fixed-step field simulation and combat regressions; physical player review pending.
 
-## Command Hub · new Operator v0.5.300
+## Command Hub · C2 P2 local preview v0.5.307
 
-Producer approves formal integration of the U4.1 Live cast, starting with the [Command Hub](https://mastercook777.github.io/skyfront/hangar.html?rev=300). Reuse Rose V4 worker/inline animation and updated gray/pink static fallback, inward framing, scanline and existing pause/reduced-motion behavior. No P33 layout or gameplay changes. All 678 local unit tests passed; browser and Pages verification follow the release. Next: dedicated pilot/operator sortie compositions, then battle communications.
+Review the seated officer and 01 service bay together at /hangar.html?operator=c2. Add &bay=p5 for P1.1. Keep the standard Hub, OP and combat unchanged. The new bay separates the two escorts from the grounded frame, with a marked lift and revised crew route. Typecheck, Vite build, 43 focused unit tests and 6 desktop/emulated-touch browser checks passed. Captured all three views at 1280×720 and 844×390. Local only. Deployment and producer desktop review pending.
 
 ## Hero durability · v0.5.298
 

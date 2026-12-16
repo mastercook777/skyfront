@@ -1,3 +1,12 @@
+## v0.5.307 — C2 service bay preview
+- Reframe the parked escorts behind Vanguard. Add a marked lift, local work lights, contact shadows and a detailed inspection shuttle. Compare the prior bay with `?operator=c2&bay=p5`.
+
+## v0.5.306 — C2 lighting and idle
+- Remove the rim and cheek glow. Anchor the seated Operator at the belt and limit breathing to a subtle vertical change.
+
+## v0.5.305 — Bridge officer preview
+- Review `hangar.html?operator=c2` with a seated Operator, illustrated uniform, Rose V4 idle and lighting tied to the three Hub modes. The standard Hub keeps its communications panel.
+
 ## v0.5.304 — BASTION opponent AI V2
 
 Ground-first combat decisions, short bounded Gatling finishing commitment, pressure-aware landing and recovery, defensive Full Salvo, safe transit/airlift and new opponent AI telemetry. No weapon, durability or economy changes. Opt-in rival only.

@@ -65,3 +65,12 @@ it('selects the same frame across loops, backward seeks and reduced motion',()=>
   expect(exposure(start+i/30,true)).toBe(0);
  }
 });
+
+it('holds the seated belt still and keeps breathing below one pixel at 720p',()=>{
+ const samples=Array.from({length:900},(_,i)=>idle(i/60,true,true));
+ expect(samples.every(p=>p.y===0&&p.roll===0)).toBe(true);
+ const offsets=samples.map(p=>(p.zoom-1)*414*.95);
+ const travel=Math.max(...offsets)-Math.min(...offsets);
+ expect(travel).toBeGreaterThan(.65);
+ expect(travel).toBeLessThan(1);
+});

@@ -4,6 +4,12 @@ Producer final approval: 2026-12-13. Canonical playable visual baseline: v0.5.14
 
 v0.5.302 updates the parked VF-01 and its diagnostic mesh to the production R4.3 body. Project the actual R4.3 antenna tips for Optical ID. Preserve the two R7 escorts, bay registration, framing and crew.
 
+## C2 · isolated review (2026-12-16)
+
+The standard Hub retains P37. Use /hangar.html?operator=c2 for P2, add &bay=p5 for the same seated officer on the prior floor. Keep one mirrored Rose V4 cast, illustrated cuffs and belt, foreground console, gentle hair, subtle vertical breath from the belt, no rim or cheek glow. Both setup panels hide the seat. Missing seat art retains the communications panel.
+
+P2 applies only on the default P5 plate in C2. The grounded R4.3 is 8% larger with the ID still registered to the actual antenna. Park 02/03 behind the stripe at common scale .61. The 01 deck and contact shadows are one static world-space decal below the existing shadow receiver. Keep the inspection shuttle and crew outside the side rails. Two work lights, one directional shadow and the existing animation clock. Desktop render cap 1920×1080, touch cap unchanged. Await producer desktop review before promotion.
+
 ## Locked composition and material
 - Persistent P10 C cabin/P5 painted bay, 1672×941 registration, inward floating navigation and Operator, calibrated animated displays, lighting, crew/cart, 45° Vanguard and viewer-right-antenna Optical ID (P36). Preserve ?room=p9 and ?bay=p3 fallbacks. ID waits for live frame and clear glass, acquires at 320ms, leader at 560ms, text from 820ms; reduced motion reveals immediately.
 - Three coherent modes: Operation dark teal with horizontal tactical relief; Hangar warm/clear window and live bay, no projected pixels; Simulator ice-blue with circular footprint, flight/lock/airlift sequence and ENTER SIM. Preserve glass aperture coating, transitions, model/terrain content and readable labels.

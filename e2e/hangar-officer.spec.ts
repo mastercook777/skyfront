@@ -1,0 +1,63 @@
+import {test,expect} from '@playwright/test';
+
+test('C2 uses one live cast and yields to both Hub terminals',async({page})=>{
+ test.slow(); // Four terminal transitions on software WebGL.
+ await page.goto('/hangar.html?operator=c2');
+ const root=page.locator('#hangar'),station=root.locator('.bridge-officer');
+ await expect(root).toHaveAttribute('data-ready','true',{timeout:15000});
+ await expect(root).toHaveAttribute('data-bay-detail','service');
+ await expect(root).toHaveAttribute('data-escort-serials','02,03');
+ await expect(root).toHaveAttribute('data-frame-anchor','right-antenna');
+ await expect(station).toBeVisible();
+ await expect(root.locator('.operator')).toBeHidden();
+ await expect(root.locator('#operator-live')).toHaveCount(1);
+ const cast=station.locator('#operator-live');
+ await expect(cast).toHaveAttribute('data-rig','rose-4',{timeout:15000});
+ const pose=await cast.getAttribute('data-hair-cel');
+ await expect.poll(()=>cast.getAttribute('data-hair-cel')).not.toBe(pose);
+ await expect(cast).toHaveCSS('translate','none');
+ await expect(cast).toHaveCSS('rotate','none');
+ await expect(station.locator('.op-portrait')).not.toHaveCSS('filter',/drop-shadow/);
+ const uniform=station.locator('.duty-uniform');
+ await expect(uniform).toBeVisible();
+ await expect(uniform).toHaveJSProperty('naturalWidth',1024);
+ const launch=await page.locator('#sortie').getAttribute('href');
+ for(const [tab,button,cancel] of [
+  ['mission','hub-deck-edit','Cancel configuration'],
+  ['training','hub-course-edit','Cancel course selection']
+ ]){
+  await page.locator('#'+tab).click();
+  await expect(station).toBeVisible();
+  await expect(station.locator('.op-portrait')).not.toHaveCSS('filter',/drop-shadow/);
+  await page.locator('#'+button).click();
+  await expect(station).toBeHidden();
+  await page.getByRole('button',{name:cancel}).click();
+  await expect(station).toBeVisible();
+ }
+ await page.locator('#unit').click();
+ await expect(page.locator('#sortie')).toHaveAttribute('href',launch!);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await expect(cast).toHaveAttribute('data-hair-cel','0');
+ await expect(cast).toHaveCSS('scale','none');
+ await expect(station.locator('.op-portrait')).toHaveCSS('transition-duration','0s');
+});
+test('Standard Hub keeps the comms window without fetching the swivel seat',async({page})=>{
+ const requests:string[]=[];
+ page.on('request',req=>requests.push(req.url()));
+ await page.goto('/hangar.html');
+ await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true',{timeout:15000});
+ await expect(page.locator('#hangar')).toHaveAttribute('data-bay-detail','standard');
+ await expect(page.locator('.operator #operator-live')).toBeVisible({timeout:15000});
+ await expect(page.locator('.bridge-officer')).toHaveCount(0);
+ expect(requests.some(url=>url.endsWith('-c2.webp'))).toBe(false);
+});
+
+test('C2 can be reviewed on the original bay without the service lift',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('/hangar.html?operator=c2&bay=p5');
+ const root=page.locator('#hangar');
+ await expect(root).toHaveAttribute('data-ready','true',{timeout:15000});
+ await expect(root).toHaveAttribute('data-station','c2',{timeout:15000});
+ await expect(root).toHaveAttribute('data-bay-detail','standard');
+ await expect(root).toHaveAttribute('data-plate','painted-p5');
+});

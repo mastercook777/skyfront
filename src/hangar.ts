@@ -3,8 +3,10 @@ import {bounded,decodeAssetImage,prewarmBattle} from './asset-network';
 import {revealScene,prefetchScene} from './scene-transit';
 import {installHubMusic} from './hub-music';
 import {bayCamera,buildBay,BAY_PITCH} from './hangar-stage';
+import {installServiceDeck} from './hangar-service';
 import {landscapeSurface} from './immersive';
 import {PortraitCast} from './op-v2/portrait-cast';
+import {installBridgeOfficer} from './hangar-officer';
 import {TITLE_ANCHOR} from './sortie-timeline';
 import {HubDisplays} from './hangar-displays';
 import {HubProjection} from './hangar-projection';
@@ -80,11 +82,15 @@ scope.frame(hubPadFrame);
 const displayCanvas=$('hub-displays') as HTMLCanvasElement,displays=new HubDisplays(displayCanvas,$('hub-glass') as HTMLCanvasElement);
 const operatorCanvas=$('operator-live') as HTMLCanvasElement;
 const operatorArt=scope.image($('operator-art') as HTMLImageElement);
-void decodeAssetImage(operatorArt).then(()=>{app.dataset.operatorStill='ready';}).catch(()=>{app.dataset.operatorStill='unavailable';});
+const seated=route.searchParams.get('operator')==='c2'&&route.searchParams.get('room')!=='p9';
+const still=decodeAssetImage(operatorArt).then(()=>{app.dataset.operatorStill='ready';});
+void still.catch(()=>{app.dataset.operatorStill='unavailable';});
 // Reuse the approved production U4.1 Rose rig, including its worker and inline fallback.
-const operatorCast=new PortraitCast(operatorCanvas,true,true);scope.own(()=>operatorCast.dispose());
+const operatorCast=new PortraitCast(operatorCanvas,true,!seated,seated);scope.own(()=>operatorCast.dispose());
 let operatorReady=false,uiTime=0;
-void operatorCast.prepare().then(()=>{if(!scope.active)return;operatorReady=true;operatorCast.draw(TITLE_ANCHOR+uiTime,reduce.matches);app.dataset.operatorLive='ready';}).catch(()=>{if(scope.active)app.dataset.operatorLive='static';});
+const live=operatorCast.prepare().then(()=>{if(!scope.active)return;operatorReady=true;operatorCast.draw(TITLE_ANCHOR+uiTime,reduce.matches);app.dataset.operatorLive='ready';});
+void live.catch(()=>{if(scope.active)app.dataset.operatorLive='static';});
+if(seated)void installBridgeOfficer(app,scope,Promise.any([still,live]));
 function drawOptics(now:number){const pose=tilt.draw(now);projection.setTilt(pose.x,pose.y);projection.draw(now,reduce.matches);syncOpticalID();}
 function drawInterface(t:number){uiTime=t;if(app.dataset.room==='painted-p10')displays.draw(t,reduce.matches,app.dataset.view as HubMode,projection.drill);if(operatorReady)operatorCast.draw(TITLE_ANCHOR+t,reduce.matches);}
 async function loadPaintedRoom(){
@@ -116,7 +122,15 @@ async function build(){
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});scope.own(()=>{renderer.dispose();renderer.forceContextLoss();});
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
- const bay=buildBay();app.dataset.vanguardModel=String(bay.mech.root.userData.vanguardModel);app.dataset.escortSerials=bay.escorts.map(o=>o.userData.escortSerial).join(',');displays.setModels(bay.mech.root);projection.setModels(displays.diagnosticModels);let camera=bayCamera(),raf=0,last=0,nextFrame=0,elapsed=0,frame=0,active=true;
+ const service=seated&&!route.searchParams.has('bay')&&app.dataset.plate==='painted-p5';
+ const bay=buildBay(service);
+ app.dataset.bayDetail='standard';
+ if(service){
+  bay.scene.updateMatrixWorld(true);
+  const dispose=installServiceDeck(bay.scene,bay.mech.feet,bay.escorts);
+  if(dispose){scope.own(dispose);app.dataset.bayDetail='service';}
+ }
+ app.dataset.vanguardModel=String(bay.mech.root.userData.vanguardModel);app.dataset.escortSerials=bay.escorts.map(o=>o.userData.escortSerial).join(',');displays.setModels(bay.mech.root);projection.setModels(displays.diagnosticModels);let camera=bayCamera(),raf=0,last=0,nextFrame=0,elapsed=0,frame=0,active=true;
  const samplePoint=new T.Vector3(),chestPoint=new T.Vector3(),otherTip=new T.Vector3();
  app.dataset.pitch=String(BAY_PITCH);
  function draw(){drawInterface(elapsed);if(app.dataset.glass!=='dark')renderer.render(bay.scene,camera);app.dataset.frameCount=String(++frame);}
@@ -135,7 +149,8 @@ async function build(){
   const fx=.5+samplePoint.x*.5*scale+shiftX,fy=.5-samplePoint.y*.5*scale+shiftY;
   app.dataset.frameX=fx.toFixed(3);app.dataset.frameY=fy.toFixed(3);app.dataset.frameAnchor='right-antenna';app.dataset.otherAntennaX=(.5+otherTip.x*.5*scale+shiftX).toFixed(3);app.dataset.chestY=(.5-chestPoint.y*.5*scale+shiftY).toFixed(3);
   app.style.setProperty('--frame-x',(fx*100)+'%');app.style.setProperty('--frame-y',(fy*100)+'%');
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25,1440/s.width,810/s.height));renderer.setSize(s.width,s.height);
+  const fullHD=service&&!touch;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25,(fullHD?1920:1440)/s.width,(fullHD?1080:810)/s.height));renderer.setSize(s.width,s.height);
   if(active&&!document.hidden){drawOptics(performance.now());draw();}}
  function pause(){if(raf)scope.cancelFrame(raf);raf=0;last=0;nextFrame=0;}
  function loop(now:number){raf=0;if(!active||document.hidden)return;

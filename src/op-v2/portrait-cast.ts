@@ -21,7 +21,7 @@ export class PortraitCast {
  private ready?:()=>void;
  private tone!:CanvasGradient;
  private fade!:CanvasGradient;
- constructor(canvas:HTMLCanvasElement,private rose:boolean,private strong=false){
+ constructor(canvas:HTMLCanvasElement,private rose:boolean,private strong=false,private seated=false){
   this.ctx=canvas.getContext('2d',{willReadFrequently:true})!;
   canvas.style.transformOrigin=rose?'62% 95%':'54% 96%';
   this.art.src=import.meta.env.BASE_URL+'op/cast-v2/'+(rose?'operator':'pilot')+'-ink.png';
@@ -71,6 +71,8 @@ export class PortraitCast {
   this.ready?.();this.ready=undefined;
  }
  private grade(){
+  // The seated uniform meets a physical belt. Never feather it into the chair.
+  if(this.seated)return;
   const c=this.ctx;
   c.globalCompositeOperation='source-atop';c.fillStyle=this.tone;c.fillRect(0,0,c.canvas.width,c.canvas.height);
   c.globalCompositeOperation='destination-in';c.fillStyle=this.fade;c.fillRect(0,0,c.canvas.width,c.canvas.height);
@@ -91,10 +93,10 @@ export class PortraitCast {
   else if(this.local)this.show(this.local(this.requested/fps),this.requested,false);
  }
  draw(time:number,reduced:boolean){
-  const {y,zoom,roll}=idle(Math.max(0,time-TITLE_ANCHOR),this.rose),style=this.ctx.canvas.style;
-  style.translate=reduced?'none':'0 '+y.toFixed(4)+'%';
-  style.rotate=reduced?'none':roll.toFixed(4)+'deg';
-  style.scale=reduced?'none':zoom.toFixed(6);
+  const {y,zoom,roll}=idle(Math.max(0,time-TITLE_ANCHOR),this.rose,this.seated),style=this.ctx.canvas.style;
+  style.translate=reduced||this.seated?'none':'0 '+y.toFixed(4)+'%';
+  style.rotate=reduced||this.seated?'none':roll.toFixed(4)+'deg';
+  style.scale=reduced?'none':(this.seated?'1 ':'')+zoom.toFixed(6);
   this.requested=exposure(time,reduced);
   this.schedule()
  }

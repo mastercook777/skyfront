@@ -26,6 +26,8 @@ const cloth=(color:number)=>new T.MeshStandardMaterial({color,roughness:.92,meta
 const overalls=cloth(0x394d5f),vest=cloth(0xd6a64b),helmet=cloth(0xe2d7a9),boots=cloth(0x26303a),skin=cloth(0xc3a184),steel=cloth(0x617783);
 // Follow the shallow diagonal of the painted rear service lane, not the observation camera.
 export const escortParking=[{serial:'02',x:.250,y:.427,yaw:1.24},{serial:'03',x:.370,y:.358,yaw:1.24}] as const;
+// Pull 03 clear of the larger frame's left antenna and keep 02 off the striped aisle.
+const serviceParking=[{...escortParking[0],x:.241,y:.411},{...escortParking[1],x:.35,y:.344}];
 export const parkedEscortScale=.66;
 const wheelGeo=new T.CylinderGeometry(.15,.15,.10,10),boxGeo=new T.BoxGeometry(1,1,1);
 function part(parent:T.Object3D,w:number,h:number,d:number,m:T.Material,x=0,y=0,z=0){const o=new T.Mesh(boxGeo,m);o.scale.set(w,h,d);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
@@ -48,11 +50,26 @@ function sample(r:Route,t:number){
  const a=s.reverse?r.b:r.a,b=s.reverse?r.a:r.b;
  return {...s,a,b,heading:Math.atan2(b.x-a.x,b.z-a.z)};
 }
-function trolley(scene:T.Scene){
+function trolley(scene:T.Scene,service:boolean){
  const root=group(scene),amber=cloth(0xb89650),dark=cloth(0x28323c);
  part(root,1.05,.22,.66,dark,0,.23,0);part(root,.72,.43,.60,steel,0,.48,-.03);part(root,.78,.07,.65,amber,0,.73,-.03);
  part(root,.76,.045,.04,amber,0,.31,.35);part(root,.76,.045,.04,amber,0,.31,-.35);part(root,.055,.37,.05,dark,.36,.68,-.26);
  const beaconMat=new T.MeshBasicMaterial({color:0xffbc5e});part(root,.12,.12,.12,beaconMat,.36,.90,-.26);
+ if(service){
+  // A recessed battery pack, wheel guards and an inspection terminal on the shuttle.
+  const enamel=cloth(0xdb9b3e),screen=new T.MeshBasicMaterial({color:0x98dae3});
+  part(root,.58,.045,.52,dark,-.05,.78,-.03);
+  for(const x of [-.21,-.05,.11])part(root,.11,.05,.43,steel,x,.82,-.03);
+  for(const side of [-1,1]){
+   part(root,.96,.075,.11,enamel,0,.33,side*.35);
+   part(root,.68,.20,.05,dark,0,.51,side*.30);
+   part(root,.42,.115,.05,steel,-.08,.51,side*.33);
+   part(root,.075,.115,.05,helmet,.23,.51,side*.33);
+  }
+  part(root,.08,.4,.11,steel,-.39,.79,.04);
+  part(root,.13,.23,.38,dark,-.39,1,.04);
+  part(root,.02,.14,.28,screen,-.46,1,.04);
+ }
  // The chassis runs along local X; axles run along Z, with rolling pivots.
  const wheels:T.Group[]=[];for(const x of [-.36,.36])for(const z of [-.34,.34]){const pivot=group(root,x,.15,z),w=new T.Mesh(wheelGeo,dark);w.rotation.x=Math.PI/2;w.castShadow=true;pivot.add(w);wheels.push(pivot);}
  const front=new T.MeshBasicMaterial({color:0xffe3ac}),rear=new T.MeshBasicMaterial({color:0xa94d35});
@@ -63,17 +80,17 @@ function trolley(scene:T.Scene){
 // Static flight-form escorts use the exact approved production paint.
 // Register them on the existing painted floor, behind the hero and staff lanes.
 // Keep the existing small supports; align the airframes and their real shadows to the plate.
-export function buildParkedEscorts(scene:T.Scene){
+export function buildParkedEscorts(scene:T.Scene,service=false){
  const escorts=createVanguardEscorts(false);
  for(const [i,plane] of escorts.entries()){
-  const slot=escortParking[i],rig=plane.userData.flightRig as FlightRig;
+  const slot=(service?serviceParking:escortParking)[i],rig=plane.userData.flightRig as FlightRig;
   poseAircraft(plane,0,0,0,false);
   for(const plume of rig.plumes)plume.visible=false;
   // Grounded stance, no animated thrust or new shadow-map passes.
   const bay=group(scene);bay.name='parked-r7-'+slot.serial;bay.position.copy(floorPoint(slot.x,slot.y));bay.rotation.y=slot.yaw;
   bay.add(plane);
   // Common physical proportions; perspective supplies the depth difference.
-  plane.scale.setScalar(parkedEscortScale);
+  plane.scale.setScalar(service ? .61 : parkedEscortScale);
   const hull=new T.Box3();
   plane.updateMatrixWorld(true);
   plane.traverseVisible(o=>{if(o instanceof T.Mesh)hull.union(new T.Box3().setFromObject(o));});
@@ -81,7 +98,7 @@ export function buildParkedEscorts(scene:T.Scene){
   const strut=cloth(0x53606a),rubber=cloth(0x26303a);
   for(const [x,z] of [[-.86,-.65],[.86,-.65],[0,1.24]]){
    part(bay,.12,.35,.12,strut,x,.22,z);
-   const wheel=new T.Mesh(wheelGeo,rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.15,z);wheel.castShadow=true;bay.add(wheel);
+   const wheel=new T.Mesh(wheelGeo,rubber);wheel.name='parking-wheel';wheel.rotation.z=Math.PI/2;wheel.position.set(x,.15,z);wheel.castShadow=true;bay.add(wheel);
   }
   bay.userData.serial=slot.serial;
   // Use the same directional shadow map and painted-floor receiver as Vanguard.
@@ -100,28 +117,35 @@ export function buildParkedEscorts(scene:T.Scene){
  }
  return escorts;
 }
-export function buildBay(){
- const scene=new T.Scene();scene.add(new T.HemisphereLight(0xd8e0ed,0x6b606d,1.21));
- const key=new T.DirectionalLight(0xffdfbe,2.23);key.position.set(-11,17,-8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.023;key.shadow.bias=-.00025;key.shadow.radius=2;scene.add(key,key.target);
+export function buildBay(service=false){
+ const scene=new T.Scene();scene.add(new T.HemisphereLight(0xd8e0ed,0x6b606d,service?1.06:1.21));
+ const key=new T.DirectionalLight(0xffdfbe,service?1.78:2.23);key.position.set(-11,17,-8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.023;key.shadow.bias=-.00025;key.shadow.radius=2;scene.add(key,key.target);
  const bounce=new T.DirectionalLight(0xa4cfe3,.68);bounce.position.set(7,7,10);scene.add(bounce);
- // Actual local warm service lamps affect the live StandardMaterial models, not baked stickers.
+ // Local work lights lift the front armour while leaving the rear parking lane in shade.
  // No extra shadow maps: the established directional shadow remains authoritative.
- for(const [x,y,height,power] of [[.40,.48,3.7,13],[.65,.49,3.3,15]]){
-  const lamp=new T.PointLight(0xffba78,power,10,2);lamp.position.copy(floorPoint(x,y));lamp.position.y=height;scene.add(lamp);
+ const lamps=service?[[.394,.653,7.5,32,0xc7e6ff],[.522,.555,5.8,17,0xffbb82]]:[[.40,.48,3.7,13,0xffba78],[.65,.49,3.3,15,0xffba78]];
+ for(const [x,y,height,power,color] of lamps){
+  const lamp=new T.PointLight(color,power,10,2);lamp.position.copy(floorPoint(x,y));lamp.position.y=height;scene.add(lamp);
  }
  // Invisible receiving plane leaves the real painted floor visible; all moving subjects share its depth.
  const shadow=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:.32}));shadow.rotation.x=-Math.PI/2;shadow.receiveShadow=true;scene.add(shadow);
- const mech=createVanguardDisplayMech();scene.add(mech.root);poseVanguardMech(mech,0,0,1,null);mech.root.rotation.y=-.10;mech.root.updateMatrixWorld(true);
+ const mech=createVanguardDisplayMech();scene.add(mech.root);poseVanguardMech(mech,0,0,1,null);mech.root.rotation.y=-.10;
+ if(service)mech.root.scale.multiplyScalar(1.08);
+ mech.root.updateMatrixWorld(true);
  const bounds=new T.Box3();for(const foot of mech.feet)bounds.union(new T.Box3().setFromObject(foot));
  if(Number.isFinite(bounds.min.y))mech.root.position.y=.015-bounds.min.y;
- const escorts=buildParkedEscorts(scene);
+ const escorts=buildParkedEscorts(scene,service);
  // Register paths to clear painted floor lanes, not arbitrary world coordinates. Distinct duties, phases and speeds.
  const staff=[
   {model:worker(scene,vest),route:route(.267,.540,.318,.591,.68,1.8,1.2)},
   {model:worker(scene,overalls),route:route(.556,.511,.608,.548,.55,2.6,4.2)},
-  {model:worker(scene,vest),route:route(.326,.607,.359,.631,.48,3.2,2.7)}
+  {model:worker(scene,vest),route:service?route(.313,.605,.335,.645,.48,3.2,2.7):route(.326,.607,.359,.631,.48,3.2,2.7)}
  ];
- const cart=trolley(scene),cartRoute=route(.544,.603,.631,.567,.82,3.6,0);
+ const cart=trolley(scene,service),cartRoute=route(.544,.603,.631,.567,.82,3.6,0);
+ if(service){
+  cart.root.name='inspection-shuttle';
+  staff.forEach(({model},i)=>{model.root.name='ground-crew-'+i;});
+ }
  // A service shuttle reverses along its lane instead of rotating 180 degrees at a stop.
  cart.root.rotation.y=trolleyYaw(cartRoute.b.x-cartRoute.a.x,cartRoute.b.z-cartRoute.a.z);
  let previousTime=-1;

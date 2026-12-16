@@ -43,10 +43,12 @@ export function bend(lock:Lock,age:number,still=false){
 // Breathing is independent of the wind and blink. A shallow quick intake
 // and longer release, with different timing on the two actors. The complete
 // cel moves as one registered object about a point below the collar.
-export function idle(age:number,rose:boolean){
+export function idle(age:number,rose:boolean,seated=false){
  const phase=age*tau/(rose?3.78:4.39)+(rose?1.6:.28);
  const a=phase+.15*Math.sin(age*.86);
  const breath=(Math.sin(a)+.15*Math.sin(2*a-.65))*.91;
+ // Seated C2: the belt stays fixed while the upper body breathes.
+ if(seated)return {y:0,zoom:1+.00125*breath,roll:0};
  const balance=.72*Math.sin(a-.58)+.28*Math.sin(age*.93+.78);
  return {y:-.235*breath,zoom:1+.0028*breath,roll:(rose?-.145:.13)*balance};
 }

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 720" aria-hidden="true">
+ <defs>
+  <linearGradient id="c2-rail" x1="0" y1=".4" x2=".9" y2="1">
+   <stop stop-color="#151929"/><stop offset=".45" stop-color="#343951"/><stop offset="1" stop-color="#10172a"/>
+  </linearGradient>
+  <linearGradient id="c2-lip">
+   <stop stop-color="#282c46"/><stop offset=".3" stop-color="#777792"/><stop offset=".5" stop-color="#423849"/><stop offset="1" stop-color="#37405c"/>
+  </linearGradient>
+ </defs>
+ <!-- The angled station rim covers the lap, behind the game's brief. -->
+ <path fill="#131c30" stroke="#0c1023" stroke-width="4" d="M0 600L93 575 520 652V720H24Z"/>
+ <path fill="url(#c2-lip)" d="M0 599L93 574 520 650V680L85 592 0 617Z"/>
+ <path fill="url(#c2-rail)" d="M0 620L82 590 520 675V720H24Z"/>
+ <path stroke="#ffc6a3" stroke-opacity=".6" stroke-width="2" d="M93 575L520 651"/>
+ <path fill="#0c1223" d="M211 629L318 650 310 681 204 660Z"/>
+ <path fill="#995733" d="M225 638L264 646 260 660 222 652Z"/>
+ <path fill="#ffcc8b" d="M228 641L261 648 259 656 226 650Z"/>
+</svg>

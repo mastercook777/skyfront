@@ -29,3 +29,36 @@ it('parks two serialled R7 escorts behind the production R4.3 on the registered 
  expect(bay.mech.root.userData.vanguardModel).toBe('vf01-r43');
  expect(bay.mech.root.userData.vanguardLivery).toBe('a2-key');
 });
+
+it('grounds the C2 service frame, clears the antenna and keeps one shadow pass',()=>{
+ const bay=buildBay(true),camera=bayCamera();
+ bay.scene.updateMatrixWorld(true);
+ expect(bay.mech.root.scale.x).toBeCloseTo(1.08);
+ const soles=bay.mech.feet.map(foot=>new T.Box3().setFromObject(foot).min.y);
+ expect(Math.min(...soles)).toBeCloseTo(.015);
+ expect(bay.scene.children.filter(c=>c instanceof T.Light&&c.castShadow)).toHaveLength(1);
+ const tips=[-1,1].map(i=>bay.mech.head.getObjectByName('astra-antenna-tip-'+i)!.getWorldPosition(new T.Vector3()).project(camera).x);
+ const rightEdges=bay.escorts.map(plane=>{
+  let right=-Infinity;
+  plane.traverseVisible(o=>{
+   if(!(o instanceof T.Mesh))return;
+   const pts=o.geometry.getAttribute('position'),v=new T.Vector3();
+   for(let i=0;i<pts.count;i++)right=Math.max(right,v.fromBufferAttribute(pts,i).applyMatrix4(o.matrixWorld).project(camera).x);
+  });
+  return right;
+ });
+ expect(rightEdges[0]).toBeLessThan(rightEdges[1]);
+ expect(rightEdges[1]).toBeLessThan(Math.min(...tips));
+ const frame=bay.mech.root.matrixWorld.clone();
+ const worker=bay.scene.getObjectByName('ground-crew-2')!,cart=bay.scene.getObjectByName('inspection-shuttle')!;
+ for(let t=0;t<20;t+=.25){
+  bay.update(t);
+  // Keep both travel lanes outside the painted lift's side rails.
+  for(const o of [worker,cart]){
+   const lateral=o.position.x*Math.cos(.33)+o.position.z*Math.sin(.33);
+   expect(Math.abs(lateral)).toBeGreaterThan(2.9);
+  }
+ }
+ bay.scene.updateMatrixWorld(true);
+ expect(bay.mech.root.matrixWorld.elements).toEqual(frame.elements);
+});
