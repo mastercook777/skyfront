@@ -1,0 +1,44 @@
+name: Vanguard SFX Lab
+on:
+  push:
+    branches: [sfx-lab-vanguard-r1]
+    paths: ['.github/workflows/sfx-lab.yml', 'tools/sfx-lab/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    env:
+      TORCHDYNAMO_DISABLE: '1'
+      OMP_NUM_THREADS: '4'
+      HF_HUB_DISABLE_XET: '1'
+      HF_HUB_DOWNLOAD_TIMEOUT: '90'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/sfx-lab
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU inference stack
+        run: |
+          df -h .
+          python -m pip install -q torch==2.9.0 torchaudio==2.9.0 torchvision==0.24.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -q -r tools/sfx-lab/requirements.txt
+          git clone --filter=blob:none --no-checkout https://github.com/OpenMOSS/MOSS-TTS.git "$RUNNER_TEMP/moss"
+          git -C "$RUNNER_TEMP/moss" sparse-checkout set moss_soundeffect_v2
+          git -C "$RUNNER_TEMP/moss" checkout 6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0
+          echo "PYTHONPATH=$RUNNER_TEMP/moss" >> "$GITHUB_ENV"
+      - name: Render isolated fold takes
+        run: python -u tools/sfx-lab/render.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vanguard-sfx-r1
+          path: sfx-renders/
+          retention-days: 3
+          if-no-files-found: warn
