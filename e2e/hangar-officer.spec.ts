@@ -7,6 +7,13 @@ test('C2 uses one live cast and yields to both Hub terminals',async({page})=>{
  await expect(root).toHaveAttribute('data-ready','true',{timeout:15000});
  await expect(root).toHaveAttribute('data-bay-detail','dock');
  await expect(root.locator('.hangar-nav .mr-lens')).toHaveCount(3);
+ if(await page.evaluate(()=>matchMedia('(pointer:coarse)').matches)){
+  const music=root.locator('#hub-music');
+  expect(await music.evaluate(key=>{
+   const box=key.getBoundingClientRect();
+   return [1,43].every(y=>key.contains(document.elementFromPoint(box.x+box.width/2,y)));
+  })).toBe(true);
+ }
  const scene=root.locator('.location #hub-system');
  await expect(scene).toHaveText('OBSERVATION DECK');
  await expect(root.locator('#info-copy span')).toHaveText('MECH');
@@ -40,7 +47,10 @@ test('C2 uses one live cast and yields to both Hub terminals',async({page})=>{
   await expect(scene).toHaveText(tab==='mission'?'TACTICAL PROJECTION':'VR PROJECTION');
   await expect(station).toBeVisible();
   await expect(station.locator('.op-portrait')).not.toHaveCSS('filter',/drop-shadow/);
+  const head=root.locator('.hangar-head'),before=await head.boundingBox();
   await strip.locator('#'+button).click();
+  await expect(head).toBeVisible();
+  expect(await head.boundingBox()).toEqual(before);
   await expect(launchKey).toHaveAttribute('aria-disabled','true');
   await expect.poll(sweep).toBe('none');
   await expect(station).toBeHidden();

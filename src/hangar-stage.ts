@@ -204,5 +204,5 @@ export function buildBay(service=false){
   if(!report)return '';
   return staff.map(s=>s.model.root.position.x.toFixed(3)+','+s.model.root.position.z.toFixed(3)).join(';');
  }
- update(0);return {scene,mech,escorts,update,conversion};
+ update(0);return {scene,mech,escorts,update,conversion,boxGeo,serviceActors:[...staff.map(s=>s.model.root),cart.root]};
 }

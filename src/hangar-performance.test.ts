@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {expect,it} from 'vitest';
-import {batchParkedRig,glassScissor,nextBayFrame} from './hangar-performance';
-import {bayCamera} from './hangar-stage';
+import {batchParkedRig,dockShadowClock,instanceServiceParts,glassScissor,nextBayFrame} from './hangar-performance';
+import {bayCamera,buildBay} from './hangar-stage';
 
 it('keeps a steady dock cadence across display rates and resets after a stall',()=>{
  for(const rate of [60,90,120,144]){
@@ -56,4 +56,45 @@ it('reuses the camera through transfer, resize and return without accumulating o
   expect(camera.projectionMatrix.elements).toEqual(fresh.projectionMatrix.elements);
   expect(camera.matrixWorld.elements).toEqual(fresh.matrixWorld.elements);
  }
+});
+
+it('reuses shadows only between parked draws and forces both endpoints',()=>{
+ const refresh=dockShadowClock();
+ expect([0,1,2,3,4,5].map(i=>refresh(i/60,false))).toEqual([true,false,true,false,true,false]);
+ expect(refresh(.1,true)).toBe(true);
+ expect(refresh(.11,true)).toBe(true);
+ expect(refresh(.12,false)).toBe(true);
+ expect(refresh(.13,false)).toBe(false);
+ expect(refresh(.13,false,true)).toBe(true);
+ expect(refresh(.23,false)).toBe(true);
+});
+
+it('keeps service actors articulated and restores original pieces on disposal',()=>{
+ const {scene,serviceActors,boxGeo,update}=buildBay(true);
+ const parts:T.Mesh[]=[];
+ for(const actor of serviceActors)actor.traverseVisible(o=>{
+  if(o instanceof T.Mesh&&o.geometry===boxGeo)parts.push(o);
+ });
+ const original=scene.onBeforeRender,count=scene.children.length;
+ const dispose=instanceServiceParts(scene,serviceActors,boxGeo);
+ const meshes=scene.children.slice(count) as T.InstancedMesh[];
+ expect(meshes.length).toBeGreaterThan(0);
+ expect(parts.filter(p=>!p.visible).length).toBeGreaterThan(75);
+ for(const t of [0,1.7,3.5]){
+  update(t);scene.updateMatrixWorld(true);
+  scene.onBeforeRender(...([] as unknown as Parameters<typeof scene.onBeforeRender>));
+  for(const mesh of meshes){
+   const same=parts.filter(p=>p.material===mesh.material);
+   expect(mesh.count).toBe(same.length);
+   expect(mesh.castShadow&&mesh.receiveShadow).toBe(true);
+   same.forEach((part,i)=>{
+    const matrix=new T.Matrix4();mesh.getMatrixAt(i,matrix);
+    expect(matrix.elements).toEqual(part.matrixWorld.elements.map(Math.fround));
+   });
+  }
+ }
+ dispose();
+ expect(scene.onBeforeRender).toBe(original);
+ expect(scene.children).toHaveLength(count);
+ expect(parts.every(p=>p.visible)).toBe(true);
 });

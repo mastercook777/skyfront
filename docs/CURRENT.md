@@ -1,4 +1,4 @@
-# Current handoff — v0.5.319
+# Current handoff — v0.5.320
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -14,9 +14,9 @@ Vanguard 150 HP, Bastion 175 HP; ordinary paired Gatling damage ×0.85 against u
 
 [Play Vanguard vs Bastion](https://mastercook777.github.io/skyfront/game.html?prepare=1&rival=bastion&rev=304). Opt-in full match, normal rival remains Vanguard. Producer reports excessive flight, missed close kill opportunities and transforming under massed ground pressure. Bastion AI V2: ground-first assault and escort, bounded .32s immediate Gatling finishing window if the nearest grounded hero is killable (only while viable; no extra damage), walk through short contact gaps, take off only for clear long transit or safe recovery, land promptly near pressure/AA, use ground recovery and viable defensive Full Salvo under massed attack. Discretionary airlift only while safely airborne. Same 175 HP, 8m/s, weapons, upgrade pool and resources as v0.5.303. Report adds rivalBastionAI form seconds, takeoffs/landings, finishing starts/kills, ground recovery seconds and defensive salvos. Fixed-step field simulation and combat regressions; physical player review pending.
 
-## Command Hub · C2 header and actions v0.5.319
+## Command Hub · C2 mobile review v0.5.320
 
-[Open C2](https://mastercook777.github.io/skyfront/hangar.html?operator=c2&rev=319). Producer approved the mobile tabs, tilt and launch key in v0.5.316. Review the grouped header, form labels and glass setup keys on iPhone. Standard Hub unchanged. Haptics deferred. Build, 35 focused tests and 10 desktop and mobile Chrome checks passed locally. Physical review pending.
+[Open C2](https://mastercook777.github.io/skyfront/hangar.html?operator=c2&rev=320). Production promotion paused. Check the fixed header in Loadout and Courses and dock smoothness on iPhone. Local build, 46 focused tests, 10 browser checks. Chrome touch simulation at 844x390 measured ~222 vs 434 WebGL draws per idle frame. Device FPS pending. Haptics deferred.
 
 ## Hero durability · v0.5.298
 

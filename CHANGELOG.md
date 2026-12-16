@@ -1,3 +1,6 @@
+## v0.5.320 — C2 mobile review
+- Keep the slimmer header steady in Loadout and Courses. Batch ground crew and shuttle parts, reuse parked shadows and slow the covered projection while editing.
+
 ## v0.5.319 — C2 Command Hub
 - Group the scene name with Command Hub and show active system controls. Separate the current form from the target and give setup keys glass reflections and press feedback.
 

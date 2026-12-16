@@ -483,20 +483,29 @@ export class HubProjection{
   }
   const m=this.sample(now,reduced),c=this.c,t=reduced?2.8:Math.max(0,(now-this.since)/1000);
   this.clear=m.glass===0;
-  const glass=glassAppearance(m.glass);
-  this.shade.style.opacity=String(glass.shade);
-  this.root.style.setProperty('--glass-reflection-opacity',String(glass.reflection));
-  this.root.style.setProperty('--projection-light',String(Math.max(m.operation,m.simulator)));
-  this.root.dataset.glass=m.glass>.995?'dark':m.glass<.005?'clear':'transition';
-  this.canvas.dataset.projection=this.mode;this.canvas.dataset.opticalStage='console-p19';
-  this.canvas.dataset.mix=m.operation.toFixed(3)+','+m.simulator.toFixed(3);
-  const nextTilt=reduced?NEUTRAL_TILT:this.tilt,transition=now-this.since<640&&!reduced;
+  // A settled projection still animates. Its glass and inherited light
+  // values are constant, so avoid touching the whole HUD on each frame.
+  const transition=now-this.since<640&&!reduced;
+  const mix=m.operation.toFixed(3)+','+m.simulator.toFixed(3);
+  if(!this.art.briefing||this.canvas.dataset.projection!==this.mode||this.canvas.dataset.mix!==mix||transition){
+   const glass=glassAppearance(m.glass);
+   this.shade.style.opacity=String(glass.shade);
+   this.root.style.setProperty('--glass-reflection-opacity',String(glass.reflection));
+   this.root.style.setProperty('--projection-light',String(Math.max(m.operation,m.simulator)));
+   this.root.dataset.glass=m.glass>.995?'dark':m.glass<.005?'clear':'transition';
+   this.canvas.dataset.projection=this.mode;this.canvas.dataset.opticalStage='console-p19';
+   this.canvas.dataset.mix=mix;
+  }
+  const nextTilt=reduced?NEUTRAL_TILT:this.tilt;
   const mixKey=this.canvas.dataset.mix!,poseChanged=nextTilt.yaw!==this.drawnTilt.yaw||nextTilt.pitch!==this.drawnTilt.pitch;
   const empty=mixKey==='0.000,0.000'&&this.lastMix===mixKey;
   // Animated C2 previews stay at 30 Hz. Legacy optics idle at 15 Hz.
   if(empty){this.drawnTilt=nextTilt;return;}
   if(reduced&&mixKey===this.lastMix&&!poseChanged&&Number.isFinite(this.lastTick))return;
-  if(!reduced&&now-this.lastTick+1.5<(transition||this.art.briefing?1000/30:opticalInterval(nextTilt,this.drawnTilt)))return;
+  // The editor dims and covers the moving preview. Restore full rate on close.
+  const covered=this.root.dataset.deck==='open'||this.root.dataset.coursePanel==='open';
+  const interval=transition?1000/30:this.art.briefing?1000/(covered?12:30):opticalInterval(nextTilt,this.drawnTilt);
+  if(!reduced&&now-this.lastTick+1.5<interval)return;
   this.lastTick=now;this.lastMix=mixKey;this.drawnTilt=nextTilt;
   this.art.tilt=nextTilt;
   this.canvas.dataset.opticalFrames=String(Number(this.canvas.dataset.opticalFrames??0)+1);

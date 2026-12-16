@@ -60,3 +60,52 @@ export function nextBayFrame(now:number,deadline:number,hz:number){
  const interval=1000/hz;
  return deadline&&now-deadline<interval?deadline+interval:now+interval;
 }
+
+// All crew and shuttle box parts share geometry. Keep the joint hierarchy
+// animated and copy the final world transforms once, before both passes.
+// The bay scene is the world origin and the actors have no hidden parts.
+export function instanceServiceParts(scene:T.Scene,actors:T.Group[],box:T.BufferGeometry){
+ const groups=new Map<T.Material,T.Mesh[]>();
+ for(const actor of actors)actor.traverseVisible(part=>{
+  if(!(part instanceof T.Mesh)||part.geometry!==box||!part.castShadow||!part.receiveShadow)return;
+  const list=groups.get(part.material)??[];
+  list.push(part);groups.set(part.material,list);
+ });
+ const batches:Array<{mesh:T.InstancedMesh,parts:T.Mesh[]}>=[];
+ for(const [material,parts] of groups){
+  if(parts.length<2)continue;
+  const mesh=new T.InstancedMesh(box,material,parts.length);
+  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  mesh.castShadow=mesh.receiveShadow=true;
+  mesh.frustumCulled=false; // Moving workers can leave the bounds of their initial poses.
+  for(const part of parts)part.visible=false;
+  scene.add(mesh);batches.push({mesh,parts});
+ }
+ const before=scene.onBeforeRender;
+ scene.onBeforeRender=function(...args){
+  before.apply(this,args);
+  for(const {mesh,parts} of batches){
+   for(let i=0;i<parts.length;i++)mesh.setMatrixAt(i,parts[i].matrixWorld);
+   mesh.instanceMatrix.needsUpdate=true;
+  }
+ };
+ return ()=>{
+  scene.onBeforeRender=before;
+  for(const {mesh,parts} of batches){
+   for(const part of parts)part.visible=true;
+   mesh.removeFromParent();mesh.dispose();
+  }
+ };
+}
+
+// The deck light is fixed. Refresh small moving crew shadows at 30 Hz
+// while parked, and every rendered frame throughout lift or form travel.
+export function dockShadowClock(){
+ let last=-Infinity,wasMoving=false;
+ return (seconds:number,moving:boolean,force=false)=>{
+  const refresh=force||moving||wasMoving||seconds-last>=1/30-.001;
+  if(refresh)last=seconds;
+  wasMoving=moving;
+  return refresh;
+ };
+}
