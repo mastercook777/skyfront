@@ -1,4 +1,4 @@
-# Current handoff — v0.5.309
+# Current handoff — v0.5.310
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -6,9 +6,9 @@ Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [Play Vanguard vs Bastion](https://mastercook777.github.io/skyfront/game.html?prepare=1&rival=bastion&rev=304). Opt-in full match, normal rival remains Vanguard. Producer reports excessive flight, missed close kill opportunities and transforming under massed ground pressure. Bastion AI V2: ground-first assault and escort, bounded .32s immediate Gatling finishing window if the nearest grounded hero is killable (only while viable; no extra damage), walk through short contact gaps, take off only for clear long transit or safe recovery, land promptly near pressure/AA, use ground recovery and viable defensive Full Salvo under massed attack. Discretionary airlift only while safely airborne. Same 175 HP, 8m/s, weapons, upgrade pool and resources as v0.5.303. Report adds rivalBastionAI form seconds, takeoffs/landings, finishing starts/kills, ground recovery seconds and defensive salvos. Fixed-step field simulation and combat regressions; physical player review pending.
 
-## Command Hub · C2 local preview v0.5.309
+## Command Hub · C2 local preview v0.5.310
 
-Use /hangar.html?operator=c2 for the tighter 3D dock. BASTION or VANGUARD runs the lift. FIGHTER moves the frame forward to transform. MECH brings it back. Sortie still uses Vanguard. Append &bay=p5 for the earlier painted bay. Typecheck, Vite build, 45 focused unit tests and 8 desktop/emulated-touch browser checks passed. Pending producer review on desktop. This preview is local and has not been deployed.
+Open /hangar.html?operator=c2 for the 3D dock and seated officer. Check the revised gantries, deck lighting and raised service equipment. FORM converts on the forward deck. PREVIEW exchanges frames via the lift. Sortie remains Vanguard. Append &bay=p5 for the original painted floor. Typecheck, Vite build, 46 focused unit tests and 8 desktop/emulated-touch browser checks passed. Reviewed at 1280×720, 844×390 and 640×360. Local only. Producer desktop review and physical device performance checks pending.
 
 ## Hero durability · v0.5.298
 

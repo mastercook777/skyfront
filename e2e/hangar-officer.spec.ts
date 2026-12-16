@@ -65,9 +65,13 @@ test('C2 can be reviewed on the original bay without the 3D dock',async({page})=
 });
 
 test('C2 preview exchanges frames without changing sortie or terminal choices',async({page})=>{
+ const shaderErrors:string[]=[];
+ page.on('console',m=>{if(m.type()==='error'&&/shader|WebGLProgram/i.test(m.text()))shaderErrors.push(m.text());});
  await page.goto('/hangar.html?operator=c2');
  const root=page.locator('#hangar'),control=page.locator('.dock-preview:not(.dock-form)');
  await expect(control).toBeVisible({timeout:20000});
+ await expect(control).toHaveAccessibleName('PREVIEW BASTION');
+ await expect(page.locator('.dock-form')).toHaveAccessibleName('FORM FIGHTER');
  const original=await page.locator('#sortie').getAttribute('href');
  await control.click();
  await expect(control).toBeDisabled({timeout:10000});
@@ -85,9 +89,10 @@ test('C2 preview exchanges frames without changing sortie or terminal choices',a
  await form.click();
  await expect(root).toHaveAttribute('data-lift','flight');
  await expect(control).toBeHidden();
- await expect(form).toHaveText('MECH');
+ await expect(form.locator('span')).toHaveText('MECH');
+ await expect(form).toHaveAccessibleName('FORM MECH');
  await form.click();
- await expect(form).toHaveText('FIGHTER');
+ await expect(form.locator('span')).toHaveText('FIGHTER');
  await control.click();
  await expect(root).toHaveAttribute('data-lift','ready');
  await expect(root).toHaveAttribute('data-dock-frame','vanguard');
@@ -97,4 +102,5 @@ test('C2 preview exchanges frames without changing sortie or terminal choices',a
  await expect(page.locator('#sortie')).toHaveAttribute('href',original!);
  await form.click();
  await expect(root).toHaveAttribute('data-lift','ready');
+ expect(shaderErrors).toEqual([]);
 });

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {deckMaterial} from './hangar-finish';
 
 export const shaft={halfWidth:2.94,back:-1.61,front:2.32,travel:9};
 export type DockFrame='vanguard'|'bastion';
@@ -51,8 +52,9 @@ export function createLift(scene:T.Scene,root:T.Group,map:T.Texture,vanguard:T.G
  const carriage=new T.Group();carriage.name='frame-carriage';root.add(carriage);
  const receiver=scene.getObjectByName('bay-receiver') as T.Mesh<T.PlaneGeometry,T.ShadowMaterial>;
  receiver.visible=false;
+ const finish=deckMaterial(map);
  function surface(parent:T.Group,geometry:T.BufferGeometry){
-  const deck=new T.Mesh(geometry,new T.MeshBasicMaterial({map,toneMapped:false}));
+  const deck=new T.Mesh(geometry,finish);
   const shadow=new T.Mesh(geometry,receiver.material);
   shadow.position.y=.012;shadow.receiveShadow=true;
   parent.add(deck,shadow);

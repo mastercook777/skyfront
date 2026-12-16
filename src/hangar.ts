@@ -3,6 +3,7 @@ import {bounded,decodeAssetImage,prewarmBattle} from './asset-network';
 import {revealScene,prefetchScene} from './scene-transit';
 import {installHubMusic} from './hub-music';
 import {bayCamera,buildBay,BAY_PITCH} from './hangar-stage';
+import {dockKey} from './hangar-dock-key';
 import {createTransfer} from './hangar-transfer';
 import {antennaTips} from './hangar-lift';
 import {dryDock,installServiceDeck} from './hangar-service';
@@ -167,10 +168,8 @@ async function build(){
   const fields=['.marker-id','strong','.marker-class','.marker-loadout'].map(s=>marker.querySelector<HTMLElement>(s)!);
   const original=fields.map(e=>e.textContent!);
   const alternate=['OPTICAL ID / 02','BASTION','HEAVY ASSAULT FRAME','HANGAR PREVIEW'];
-  const preview=document.createElement('button');
-  const form=document.createElement('button');
-  form.type='button';form.className='dock-preview dock-form';
-  preview.type='button';preview.className='dock-preview';
+  const swapKey=dockKey(false),formKey=dockKey(true);
+  const preview=swapKey.button,form=formKey.button;
   app.dataset.lift='ready';
   refreshDock=()=>{
    const second=lift.frame==='bastion';
@@ -186,11 +185,11 @@ async function build(){
     $('info-kicker').textContent='FLIGHT FORM / '+(second?'02':'01');
     $('info-copy').textContent=second?'Preview only. Sortie uses Vanguard.':'Flight configuration preview.';
    }
-   form.textContent=transfer.active?'TRANSFORMING':transfer.flight?'MECH':'FIGHTER';
+   formKey.set(transfer.active?'IN TRANSIT':'FORM',transfer.flight?'MECH':'FIGHTER',transfer.flight?'mech':'fighter');
    form.disabled=busy;
    preview.hidden=transfer.flight||transfer.active;
    preview.disabled=busy;
-   preview.textContent=busy?(loading?'PREPARING':'LIFT IN TRANSIT'):second?'VANGUARD':'BASTION';
+   swapKey.set(busy?(loading?'LOADING':'LIFT ACTIVE'):'PREVIEW',second?'VANGUARD':'BASTION','lift');
    if(!preview.isConnected)$('info-detail').replaceChildren(form,preview);
   };
   const carriage=transfer;

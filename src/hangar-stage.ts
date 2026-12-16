@@ -37,12 +37,21 @@ export const parkedEscortScale=.66;
 const wheelGeo=new T.CylinderGeometry(.15,.15,.10,10),boxGeo=new T.BoxGeometry(1,1,1);
 function part(parent:T.Object3D,w:number,h:number,d:number,m:T.Material,x=0,y=0,z=0){const o=new T.Mesh(boxGeo,m);o.scale.set(w,h,d);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
 function group(parent:T.Object3D,x=0,y=0,z=0){const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g;}
-function worker(scene:T.Scene,color:T.Material){
+function worker(scene:T.Scene,color:T.Material,service:boolean){
  const root=group(scene),body=group(root,0,.54,0),legs:T.Group[]=[],knees:T.Group[]=[],arms:T.Group[]=[],elbows:T.Group[]=[];
  part(body,.30,.32,.19,color,0,.21,0);part(body,.30,.055,.20,vest,0,.13,.006);part(body,.23,.10,.16,overalls,0,.03,0);
  const head=new T.Mesh(new T.SphereGeometry(.116,10,7),skin);head.position.set(0,.48,0);body.add(head);head.castShadow=true;
  const cap=new T.Mesh(new T.SphereGeometry(.132,10,7,0,Math.PI*2,0,Math.PI*.58),helmet);cap.position.set(0,.50,0);body.add(cap);cap.castShadow=true;part(body,.25,.035,.28,helmet,0,.50,.035);
+ if(service){
+  part(body,.18,.065,.045,boots,0,.503,.105);
+  part(body,.31,.034,.215,helmet,0,.122,0);
+ }
  for(const s of [-1,1]){
+  if(service){
+   // Ear defenders and reflective shoulder tape follow the torso during inspections.
+   part(body,.053,.119,.105,boots,s*.122,.483,0);
+   part(body,.04,.25,.209,helmet,s*.092,.234,0);
+  }
   const hip=group(root,s*.085,.53,0),knee=group(hip,0,-.25,0);part(hip,.115,.24,.12,overalls,0,-.12,0);part(knee,.10,.23,.10,overalls,0,-.115,0);part(knee,.12,.075,.20,boots,0,-.245,.04);legs.push(hip);knees.push(knee);
   const arm=group(body,s*.19,.33,0),elbow=group(arm,0,-.16,0);part(arm,.09,.16,.105,color,0,-.08,0);part(elbow,.085,.15,.09,overalls,0,-.075,0);part(elbow,.09,.07,.095,skin,0,-.17,0);arms.push(arm);elbows.push(elbow);
  }
@@ -125,12 +134,12 @@ export function buildParkedEscorts(scene:T.Scene,service=false){
  return escorts;
 }
 export function buildBay(service=false){
- const scene=new T.Scene();scene.add(new T.HemisphereLight(0xd8e0ed,0x6b606d,service?1.04:1.21));
- const key=new T.DirectionalLight(service?0xc9e6ff:0xffdfbe,service?2.35:2.23);key.position.set(-11,17,-8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.023;key.shadow.bias=-.00025;key.shadow.radius=2;scene.add(key,key.target);
- const bounce=new T.DirectionalLight(service?0xffd3a8:0xa4cfe3,service ? .83:.68);bounce.position.set(7,7,10);scene.add(bounce);
+ const scene=new T.Scene();scene.add(new T.HemisphereLight(0xd8e0ed,0x6b606d,service ? .62 : 1.21));
+ const key=new T.DirectionalLight(service?0xb4d9ff:0xffdfbe,service?2.81:2.23);key.position.set(-11,17,-8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.023;key.shadow.bias=-.00025;key.shadow.radius=2;scene.add(key,key.target);
+ const bounce=new T.DirectionalLight(service?0xffd3a8:0xa4cfe3,service ? .62:.68);bounce.position.set(7,7,10);scene.add(bounce);
  // Local work lights lift the front armour while leaving the rear parking lane in shade.
  // No extra shadow maps: the established directional shadow remains authoritative.
- const lamps=service?[[-2.6,2.8,7.1,41,0xd9ecff],[2.54,-.41,3.63,10,0xffac62]]:[[.40,.48,3.7,13,0xffba78],[.65,.49,3.3,15,0xffba78]];
+ const lamps=service?[[-2.6,2.8,7.1,36,0xe0f2ff],[3.47,.32,3.25,13,0xffa259]]:[[.40,.48,3.7,13,0xffba78],[.65,.49,3.3,15,0xffba78]];
  for(const [x,z,height,power,color] of lamps){
   const lamp=new T.PointLight(color,power,10,2);
   if(service)lamp.position.set(x,height,z);
@@ -138,7 +147,7 @@ export function buildBay(service=false){
   scene.add(lamp);
  }
  // Invisible receiving plane leaves the real painted floor visible; all moving subjects share its depth.
- const shadow=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:.32}));shadow.name='bay-receiver';shadow.rotation.x=-Math.PI/2;shadow.receiveShadow=true;scene.add(shadow);
+ const shadow=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:service ? .47 : .32,color:service?0x0b1022:0x000000}));shadow.name='bay-receiver';shadow.rotation.x=-Math.PI/2;shadow.receiveShadow=true;scene.add(shadow);
  const conversion=service?dockVanguard(scene):undefined;
  const mech=conversion?.mech??createVanguardDisplayMech();scene.add(mech.root);poseVanguardMech(mech,0,0,1,null);mech.root.rotation.y=service ? .05:-.10;
  if(service)mech.root.scale.multiplyScalar(1.04);
@@ -151,9 +160,9 @@ export function buildBay(service=false){
  });
  // Register paths to clear painted floor lanes, not arbitrary world coordinates. Distinct duties, phases and speeds.
  const staff=[
-  {model:worker(scene,vest),route:service?track(dryDock.crew[0]):route(.267,.540,.318,.591,.68,1.8,1.2)},
-  {model:worker(scene,overalls),route:service?track(dryDock.crew[1]):route(.556,.511,.608,.548,.55,2.6,4.2)},
-  {model:worker(scene,vest),route:service?track(dryDock.crew[2],2.18):route(.326,.607,.359,.631,.48,3.2,2.7)}
+  {model:worker(scene,vest,service),route:service?track(dryDock.crew[0]):route(.267,.540,.318,.591,.68,1.8,1.2)},
+  {model:worker(scene,overalls,service),route:service?track(dryDock.crew[1]):route(.556,.511,.608,.548,.55,2.6,4.2)},
+  {model:worker(scene,vest,service),route:service?track(dryDock.crew[2],2.18):route(.326,.607,.359,.631,.48,3.2,2.7)}
  ];
  const cart=trolley(scene,service),cartRoute=service?track(dryDock.shuttle):route(.544,.603,.631,.567,.82,3.6,0);
  if(service){

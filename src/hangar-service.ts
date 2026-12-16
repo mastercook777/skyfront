@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import {installProbe,structureMaterial} from './hangar-finish';
 import {createLift,shaft} from './hangar-lift';
 
 // All positions are metres in the same deck frame. The main gallery ends at
@@ -106,9 +108,43 @@ function floorTexture(escorts:readonly T.Object3D[]){
    g.restore();
   }
  }
+ // Service trenches beside the lift, recessed drains along the hardstand.
+ for(const side of [-1,1]){
+  const x=side*3.64;
+  rect(x-.08,-4.3,.16,8.86,'#1a2130');
+  rect(x-.111,-4.3,.023,8.86,'#a2a7ab');
+  for(let j=0;j<60;j++)rect(x-.068,-4.3+.148*j,.136,.056,'#566276');
+  for(const z of [5.12,7.51,9.9,12.31]){
+   const px=side*5.72;
+   rect(px-.21,z-.61,.42,1.22,'#111d2d');
+   rect(px-.179,z-.56,.358,1.12,'#8a9293');
+   rect(px-.151,z-.53,.302,1.06,'#142132');
+   for(const k of [-1,1]){
+    rect(px+k*.28-.019,z-.45,.038,.9,paint);
+    rect(px-.16,z+k*.699,.32,.06,chalk);
+   }
+  }
+  for(const z of [-2,0,2,6,8,10,12]){
+   const px=side*2.28;
+   rect(px-.114,z-.14,.228,.28,dark);
+   rect(px-.075,z-.07,.15,.14,'#969799');rect(px-.044,z-.055,.088,.11,dark);
+  }
+  // A pair of alignment chevrons running along each rail.
+  for(const z of [3.12,3.58,5.31,11.94,12.36]){
+   g.beginPath();g.moveTo(side*1.39,z);g.lineTo(side*1.08,z+.22);g.lineTo(side*.77,z);
+   g.strokeStyle='#bfbdaf';g.lineWidth=.065;g.stroke();
+  }
+ }
+ for(let i=0;i<6;i++)glint(6.8,7.8+i,.89,1.48,'#080e1de1');
+ for(const z of [8.58,11.68])glint(-6.66,z,.94,1.55,'#060b15e3');
+ for(const z of [9.2,12.37])glint(6.39,z,.81,1.5,'#f591497d');
+ // Stencil follows the forward bay rather than the moving aircraft.
+ g.save();g.translate(-4.75,7.66);g.rotate(-Math.PI/2);g.scale(1/48,1/48);
+ g.font='900 41px Arial';g.fillStyle='#d1cbb785';g.fillText('F-01',0,0);
+ g.fillRect(0,8,86,3);g.restore();
  // Break up the specular streaks and painted markings at grazing angles.
- for(let i=0;i<6800;i++){
-  const x=random()*24-12,z=random()*21-14;
+ for(let i=0;i<9200;i++){
+  const x=random()*24-12,z=random()*30-14;
   rect(x,z,random()*.04,random()*.52,random()<.5?'#d6ebff13':'#0e1c2a1b');
  }
  glint(0,-4,8,4,'#121729ef');glint(0,.92,3.3,3.84,'#b2c3de52');
@@ -224,6 +260,15 @@ function structures(root:T.Group){
   box(s*1.3,4.15,-4.64,2.5,.14,.18,black);
  }
  box(0,3.1,-4.67,.105,6.2,.14,black);
+ for(const side of [-1,1]){
+  for(const y of [.68,2.92,5.54]){
+   box(side*1.08,y,-4.59,1.78,.08,.11,navy);
+   box(side*.25,y,-4.51,.32,.24,.1,steel);
+   box(side*.26,y,-4.448,.18,.116,.035,black);
+  }
+  box(side*1.16,.19,-4.56,1.96,.33,.14,black);
+  box(side*1.16,.35,-4.47,1.96,.036,.042,light);
+ }
  const towerStart=solid.length,fixtureStart=lit.length;
  // Paired structural towers with guideways, cable runs and cantilever work platforms.
  for(const x of dryDock.towers){
@@ -361,24 +406,167 @@ function structures(root:T.Group){
    box(side*5.72,.047,z,.11,.026,.71,ice,true);
   }
  }
- const cube=new T.BoxGeometry();
- for(const pieces of [solid,lit]){
-  const material=pieces===solid?new T.MeshStandardMaterial({roughness:.77}):new T.MeshBasicMaterial({toneMapped:false});
-  const mesh=new T.InstancedMesh(cube,material,pieces.length);
+ // Tower guide shoes, split crossheads, recessed status slots and conduit brackets.
+ for(const x of dryDock.towers){
+  const side=Math.sign(x);
+  for(const dx of [-.31,.31]){
+   box(x+dx,3.51,-2.956,.085,1.97,.15,light);
+   box(x+dx,3.45,-2.858,.042,1.54,.067,navy);
+   for(const y of [2.84,4.22])box(x+dx,y,-2.819,.117,.21,.116,steel);
+  }
+  box(x,3.63,-2.814,.35,.98,.12,navy);
+  box(x,3.63,-2.74,.245,.82,.052,black);
+  for(const h of [3.42,3.66,3.9])box(x,h,-2.70,.146,.034,.023,ice,true);
+  for(const y of [2.08,4.86]){
+   const z=y<3?-1.86:-2.44;
+   for(const dx of [-.55,.55]){
+    box(x+dx,y-.18,z+.078,.21,.33,.19,steel);
+    box(x+dx,y-.18,z+.18,.138,.178,.022,black);
+    box(x+dx,y-.15,z+.2,.075,.058,.021,light);
+   }
+   box(x,y-.31,z+.061,.91,.065,.19,black);
+   box(x,y-.33,z+.163,.61,.026,.035,light);
+  }
+  box(x,5.82,-1.68,.69,.21,.058,navy);
+  box(x,5.83,-1.637,.47,.039,.038,heat,true);
+  bar([x+side*.6,1.2,-3.7],[x+side*.6,1.94,-2.12],.105,light);
+  for(const y of [.16,1.02])box(x,y,-2.61,1.14,.09,.13,navy);
+  // Reinforced rolling door perimeter and long recessed locking rails.
+  box(x*.73,3.15,-4.38,.145,6.25,.18,light);
+  for(const y of [.68,2.92,5.54]){
+   box(x*.73,y,-4.23,.34,.57,.23,steel);
+   box(x*.73,y,-4.1,.22,.27,.059,black);
+   box(x*.73,y,-4.067,.14,.062,.02,heat,true);
+  }
+ }
+ // Starboard access stair. Mount treads on box stringers with tread ends
+ // capped below the handrail, and light only the landing and two nosings.
+ for(const x of [5.68,6.80]){
+  bar([x,2.08,-3.04],[x,.085,.24],.19,steel);
+  bar([x,2.02,-2.98],[x,.055,.24],.074,light);
+  box(x,.22,.13,.23,.44,.34,navy);
+  box(x,.33,.314,.131,.096,.026,heat,true);
+  for(let j=0;j<4;j++){
+   box(x,2.14-j*.514,-2.98+j*.768,.132,.25,.18,navy);
+   box(x,2.25-j*.514,-2.98+j*.768,.14,.047,.18,brass);
+  }
+ }
+ for(let j=0;j<13;j++){
+  box(6.24,2.155-j*.162,-2.836+j*.245,.85,.022,.1,steel);
+  if(j===3||j===9)lamp(6.24,1.97-j*.162,-2.78+j*.245,.47);
+ }
+ box(4.65,1.94,-2.95,2.03,.19,.18,navy);
+ lamp(4.59,1.88,-2.84,1.28);
+ for(const x of [3.95,4.67,5.39]){
+  box(x,1.22,-3.28,.68,.09,.69,black);
+  box(x,.6,-2.892,.33,.18,.04,light);
+  for(let j=0;j<3;j++)box(x,.55+j*.055,-2.86,.27,.023,.035,navy);
+ }
+ // The right wall continues past the canopy. A folded service boom sits
+ // above the power lockers. Its elbow and hose stay outboard of the wing.
+ for(let j=6;j<12;j++){
+  const z=5.04+j*1.13;
+  box(8.35,2.8,z,1,5.6,1.12,navy);
+  box(7.81,.6,z,.27,1.2,1.1,black);
+  box(7.72,1.3,z,.16,.08,1.12,brass);
+ }
+ for(const z of [5.85,9.21,12.58]){
+  box(7.49,3.15,z,.63,6.3,.5,navy);
+  box(7.16,3.25,z,.12,5.29,.28,steel);
+  box(7.12,.71,z,.63,1.42,.82,steel);
+  box(6.76,.7,z,.09,.76,.55,navy);
+  box(6.70,.78,z,.06,.065,.42,heat,true);
+  bar([6.93,1.1,z],[7.34,2.25,z],.27,steel);
+ }
+ for(const z of [7.86,8.70,10.12,10.99,11.86,12.73]){
+  box(7.19,.73,z,.92,1.46,.814,steel);
+  box(6.69,.76,z,.12,1.2,.687,navy);
+  box(6.612,.91,z,.04,.74,.565,light);
+  for(let i=0;i<5;i++)box(6.58,.69+i*.098,z,.03,.062,.431,black);
+  box(6.59,.43,z,.047,.051,.33,heat,true);
+  box(7.1,1.5,z,1.18,.123,.848,black);
+ }
+ for(let j=0;j<2;j++){
+  const z=8.12+j*3.17;
+  box(7.24,2.64,z,.78,.86,.98,navy);
+  box(6.84,2.6,z,.19,.65,.65,light);
+  box(6.55,2.46,z+1.06,.48,.41,2.63,brass);
+  box(6.29,2.46,z+1.08,.06,.215,2.19,steel);
+  box(6.2,2.46,z+2.36,.46,.55,.54,navy);
+  box(5.96,2.46,z+2.36,.07,.31,.31,brass);
+  box(6.5,2.16,z+1.1,.24,.057,1.52,heat,true);
+  box(6.54,2.68,z+.98,.24,.064,1.82,navy);
+  box(6.195,2.48,z+2.64,.32,.31,.045,steel);
+  box(6.225,2.52,z+2.678,.19,.057,.026,heat,true);
+  for(const offset of [.07,.33,1.9]){
+   box(6.53,2.47,z+offset,.565,.47,.082,navy);
+   box(6.23,2.49,z+offset,.04,.18,.041,ivory);
+  }
+  box(6.095,2.12,z+2.38,.22,.17,.22,steel);
+  bar([6.08,2.11,z+2.38],[6.08,1.71,z+2.38],.044,black);
+  box(6.08,1.68,z+2.38,.14,.17,.17,brass);
+  for(let i=0;i<2;i++){
+   const x=6.44+i*.09;
+   const cable=new T.CatmullRomCurve3([new T.Vector3(x,2.42,z+.11),new T.Vector3(x,1.58+i*.09,z+1.24),new T.Vector3(x,2.4,z+2.29)]);
+   const pts=cable.getPoints(11);
+   for(let k=1;k<pts.length;k++)bar(pts[k-1].toArray(),pts[k].toArray(),.049,black);
+  }
+ }
+ // Port-side rolling access steps, parked outside the clearance line.
+ {
+  const z=8.58;
+  box(-6.66,.17,z,.97,.23,1.88,navy);
+  for(let j=0;j<5;j++){
+   box(-6.66,.31+j*.157,z+.66-j*.29,.93,.097,.286,steel);
+   box(-6.66,.368+j*.157,z+.78-j*.29,.94,.03,.064,brass);
+  }
+  for(const x of [-7.08,-6.24]){
+   for(const end of [-.68,.68]){
+    box(x,.117,z+end,.17,.234,.254,black);
+    box(x,1-end*.53,z+end,.04,.81,.04,brass);
+   }
+   bar([x,1.79,z-.68],[x,1.045,z+.68],.051,brass);
+   bar([x,.992,z-.68],[x,.246,z+.68],.088,navy);
+  }
+  box(-6.66,.94,z-.708,.95,.097,.55,light);
+  rail(-7.09,.99,z-.848,.86,0);
+ }
+ // Wheeled ground-power pack on the port service line.
+ box(-6.88,.15,11.68,1.14,.22,1.88,black);
+ box(-6.88,.56,11.68,1.04,.68,1.72,steel);
+ box(-6.88,.924,11.68,1.12,.124,1.84,0xc8cbcb);
+ for(const side of [-1,1]){
+  for(const end of [-1,1])box(-6.88+side*.53,.21,11.68+end*.66,.18,.42,.38,navy);
+  box(-6.88+side*.37,1.02,11.68,.093,.054,1.44,brass);
+ }
+ for(let j=0;j<9;j++)box(-6.88,.38+j*.055,12.56,.71,.02,.045,black);
+ // Chamfer cast housings and structural sections. Leave guardrails, grilles
+ // and the small fixtures straight, with no extra triangles on those pieces.
+ const plates:Piece[]=[],sections:Piece[]=[];
+ const size=new T.Vector3();
+ for(const p of solid){
+  size.setFromMatrixScale(p.matrix);
+  (Math.min(size.x,size.y,size.z)>.115?sections:plates).push(p);
+ }
+ const material=structureMaterial();
+ for(const pieces of [plates,sections,lit]){
+  const geo=pieces===sections?new RoundedBoxGeometry(1,1,1,1,.075):new T.BoxGeometry();
+  const mesh=new T.InstancedMesh(geo,pieces===lit?new T.MeshBasicMaterial({toneMapped:false}):material,pieces.length);
   pieces.forEach(({matrix,color},i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,new T.Color(color));});
-  mesh.receiveShadow=pieces===solid;
-  mesh.name=pieces===solid?'bay-structure':'bay-fixtures';root.add(mesh);
+  mesh.receiveShadow=pieces!==lit;
+  mesh.name=pieces===lit?'bay-fixtures':pieces===plates?'bay-trim':'bay-structure';root.add(mesh);
  }
 }
 export function installServiceDeck(scene:T.Scene,vanguard:T.Group,feet:readonly T.Object3D[],escorts:readonly T.Object3D[]){
  const map=floorTexture(escorts);if(!map)return;
+ const disposeProbe=installProbe(scene);
  const root=new T.Group();root.name='carrier-maintenance';scene.add(root);
  const lift=createLift(scene,root,map,vanguard);
  addContact(lift.carriage,feet);
- scene.background=new T.Color(0x95c5df);scene.fog=new T.Fog(0x81aed1,29.5,56);
+ scene.background=new T.Color(0x95c5df);scene.fog=new T.Fog(0x6385ad,30.4,61);
  structures(root);bulkhead(root);
  return {lift,dispose(){
-  lift.dispose();root.removeFromParent();scene.fog=null;scene.background=null;
+  lift.dispose();disposeProbe();root.removeFromParent();scene.fog=null;scene.background=null;
   root.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose();if(o instanceof T.InstancedMesh)o.dispose();}});
  }};
 }

@@ -1,3 +1,6 @@
+## v0.5.310 — C2 hangar lighting and equipment
+- Add local armour reflections, brushed deck lighting, reinforced gantries and stair landings. Park aviation service equipment beyond the flight envelope. Separate the form and preview keys with destination icons.
+
 ## v0.5.309 — Forward flight deck
 - Bring the primary frame forward in the observation window. Use FIGHTER and MECH to take Vanguard or Bastion along the deck rails and inspect both full-size flight forms. Preview only.
 
