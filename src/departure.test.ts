@@ -1,7 +1,7 @@
 import {launchDeck,trackStart} from './departure-deck';
 import {describe,expect,it,vi} from 'vitest';
 import {passageAt} from './departure-passage';
-import {attackOffset,departureCues} from './departure-sound';
+import {attackOffset,departureCues,warnings} from './departure-sound';
 import {Color,Euler,InstancedMesh,Mesh,Box3,PerspectiveCamera,Scene,TextureLoader,Texture,Vector3} from 'three';
 import {bayCamera} from './hangar-stage';
 import {createVanguardMech} from './vanguard-production';
@@ -36,15 +36,40 @@ describe.each([false,true])('departure from flight=%s',flight=>{
  it('lines up the alarm, voice clearance and first audible beat',()=>{
   const samples=new Float32Array(1000);samples[307]=.08;
   const lead=attackOffset(samples,1000);
-  const [alarm,rose,pilot,music]=departureCues(release,finish,lead);
+  const [rose,pilot,music]=departureCues(release,finish,lead);
   expect(lead).toBe(.307);
-  expect(alarm.at+alarm.duration).toBeLessThan(rose.at);
+  const calls=warnings(release);
+  expect(calls).toHaveLength(flight?5:7);
+  const last=calls[calls.length-1];
+  expect(last.at+last.duration).toBeCloseTo(release-.12);
+  expect(last.level).toBeLessThan(calls[0].level);
+  for(const [i,call] of calls.entries()){
+   if(i)expect(call.at-calls[i-1].at).toBeGreaterThan(call.duration);
+   if(call.at+call.duration>=rose.at)expect(call.level).toBeLessThan(.2);
+  }
   expect(rose.at+rose.duration).toBeLessThan(pilot.at);
   expect(pilot.at+pilot.duration).toBeLessThan(release);
   expect(music.at+lead).toBeCloseTo(release);
   expect(music.at+music.duration).toBeCloseTo(finish);
   expect(departureAt(lock+.66,flight).cut).toBe(!flight);
   expect(departureAt(release,flight).cut).toBe(false);
+ });
+ it('holds the shot then ties grip, signal, thrust and recoil to release',()=>{
+  const before=departureAt(release-.32,flight);
+  expect(before.ignition).toBe(0);
+  expect(before.distance).toBe(0);
+  expect(before.throttle).toBe(0);
+  const cam=new PerspectiveCamera(35,844/390),end=cam.clone();
+  frameDeparture(cam,flight,release-.32);frameDeparture(end,flight,release-.001);
+  expect(cam.position.distanceTo(end.position)).toBeLessThan(.0001);
+  expect(cam.fov).toBeCloseTo(end.fov);
+  const fired=departureAt(release,flight);
+  expect(fired.ignition).toBe(1);
+  expect(fired.hit).toBe(1);
+  expect(fired.throttle).toBeGreaterThan(.72);
+  expect(flyout(.15).distance).toBeGreaterThan(1.33);
+  expect(flyout(1.5).distance).toBeCloseTo(74.25);
+  expect((flyout(1.501).distance-flyout(1.499).distance)/.002).toBeCloseTo(99,1);
  });
  it('switches the whole bore on clearance and restores red on seek and reset',()=>{
   const loader=vi.spyOn(TextureLoader.prototype,'load').mockReturnValue(new Texture());
@@ -62,9 +87,9 @@ describe.each([false,true])('departure from flight=%s',flight=>{
      expect(color.g>color.r).toBe(go);
     }
    }
-   for(const run of [-.13,-.11,.5,-.4,0]){
+   for(const run of [-.13,-.001,0,.5,-.4,0]){
     deck.update(release+run,rise,0,0,1,new Vector3(0,7,18),run,release+run-lock);
-    checkLights(run>=-.12);
+    checkLights(run>=0);
    }
    deck.reset();checkLights(false);
   }finally{deck.dispose();loader.mockRestore();}

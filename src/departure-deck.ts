@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {apronZ} from './hangar-transfer';
-import {rise} from './departure-time';
+import {ease,rise} from './departure-time';
 
 import {deckLight} from './departure-light';
 import {launchPassage} from './departure-passage';
@@ -24,7 +24,8 @@ export function launchDeck(scene:T.Scene){
  const sky=scene.background,fog=scene.fog;
  const outside=new T.TextureLoader().load(import.meta.env.BASE_URL+'op/sortie/sky-hd.webp');
  outside.colorSpace=T.SRGBColorSpace;
- const blueLight=new T.Color(0x69d9ff);
+ const blueLight=new T.Color(0x78ceff),sun=new T.Color(0xfff5db);
+ const spill=new T.Color(0x58ffae),flame=new T.Color(0xff9841);
  const haze=new T.Fog(0xd4eeff,30,108);
  const hot=new T.Color(0xff280e);
  // Observation camera looks through a section of the carrier. Restore only
@@ -41,7 +42,7 @@ export function launchDeck(scene:T.Scene){
    cutaway(eye,t>=3.2);
    signal(run);
    const door=passage(run,t,ignition>0);
-   glow.update(eye,sinceLock,run,door.glare,door.open);
+   glow.update(eye,sinceLock,run,door.glare,door.open,distance);
    bed.position.y=height;
    haze.far=119-door.open*40;
    scene.fog=distance>86?null:distance>0?haze:fog;
@@ -53,8 +54,20 @@ export function launchDeck(scene:T.Scene){
     o.intensity=a.power+red*89+ignition*55+door.glare*52;
     const u=T.MathUtils.smootherstep(t,.3,3.4);
     o.position.copy(a.p);o.position.y+=height;o.position.z+=u*(apronZ+2-a.p.z)+distance;
-    if(i===0)o.position.x-=red*1.3;
-    if(ignition>0)o.color.lerp(blueLight,ignition);
+    // Sweep the alert over the shell and let the clearance lights take
+    // over from opposite sides, reusing the bay's two unshadowed lamps.
+    if(red>0){
+     o.position.z+=red*3.1*Math.sin(t*4.15+i*Math.PI);
+     o.position.x-=red*(i?-1:1)*1.3;
+    }
+    if(ignition>0){
+     const daylight=ease(distance,56,94);
+     const launch=1-ease(distance,1,12);
+     const ribs=Math.sin((apronZ+distance-trackStart)*Math.PI/(77.7-trackStart)*12)**4;
+     o.color.copy(blueLight).lerp(i?flame:spill,launch).lerp(sun,daylight);
+     o.position.set(i?1.3:-3.4,height+(i?1.9:4.3),apronZ+distance+(i?-3.4:1));
+     o.intensity=(1-daylight)*(i?20+53*launch:37+38*ribs+25*door.glare);
+    }
    });
   },
   reset(){

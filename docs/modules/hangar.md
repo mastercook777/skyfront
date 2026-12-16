@@ -1,14 +1,14 @@
 # Carrier Command Hub
 
-## Flight Deck 01 · 0.5.329 · 2026-12-16
+## Flight Deck 01 · 0.5.331 · 2026-12-16
 
-[Hangar preview](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=329). Tap SORTIE in Hangar or Operation. Keep the continuous B move through the glass, rise, transformation and sound cues. Pause to scrub or toggle the optional [2D insert](https://mastercook777.github.io/skyfront/hangar.html?departure=1&cut=1&rev=329). HUB restores the menu. Simulator and ordinary battle routes retain their existing behavior.
+[Mobile preview](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=331) · [Throttle comparison](https://mastercook777.github.io/skyfront/hangar.html?departure=1&grip=1&rev=331). SORTIE in Hangar or Operation rehearses the sequence. 3D keeps the continuous B camera. Pause to seek or cycle the corner throttle and the earlier full-frame insert. The original cut=1 URL still selects the button insert. HUB restores the menu. Regular matches and Simulator are unchanged.
 
-The compact lift carries the four sliding catches. The gallery, trench and 12 portal frames stay fixed. Reuse the shoulder insignia above the gallery windows. Only the preview requests the finer Vanguard boot, ankle, shin and knee geometry. Keep the same rig, paint boundaries, sole height and material batches.
+Keep the movement through the glass, small rising pad, fixed gallery and 12 portals. The bridge carries the protagonists' shoulder insignia. Only departure requests the detailed Vanguard lower legs. The exit follows one rising arc with the nose on its tangent and wings settling level.
 
-The final green bridge cue 0.12 s before release controls all 24 bore lamps and their glow, including reverse seeks and reset. Match rail velocity into open air. Sample a single climbing arc from travel distance, align the nose to the tangent, bank gently once and settle wings level. The lens follows part of the climb and holds the horizon. Check both starting forms and Bastion on the producer phone.
+Fade Ready Room in 1.12 s without restarting its loop. Repeat the first unpitched BS05-B pulse at approximately the C08 cadence. Reduce it under dialogue and leave 120 ms before release. Time the lift landing and conversion catches to voice gaps. No conversion Foley for an already transformed aircraft. The camera settles 370 ms before release. At 9.10 s (FIGHTER 6.70 s), switch the gallery, bore and glows together, start the accelerated launch, and align grip detent with the measured first audible attack of the original Break Through R2. Preserve 4.17 s of music and the original exit velocity.
 
-Fade Ready Room to zero in 1.12 s without restarting its loop. The BS05 alarm has its own lead-in. Measure the first audible attack of the unmodified Break Through R2 master and align it with the start of acceleration at 9.10 s or 6.70 s. The preview includes the opening 4.17 s of combat music and ends in the sky. Production handoff and portraits remain separate.
+Stage three uses the existing bay lamps for moving red spill, cool clearance and warm ignition. Instanced reflections follow the exhaust over the deck. Textured steam, brief recoil and exit adaptation follow the shot clock. Keep the optional hand motion separate from the upcoming character pass. Check audio balance and frame pacing on hardware.
 
 The producer approved promotion of v0.5.320 on 2026-12-16. From v0.5.321 the title, direct Hub and mission returns share the C2 default. The original P33 baseline (v0.5.143, implementation b083359) remains available at /hangar.html?operator=p33.
 

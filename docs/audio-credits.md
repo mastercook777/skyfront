@@ -75,3 +75,7 @@ Exact producer-provided masters preserved under art/audio/sortie. Runtime first-
 BS05: compact warning edit uses the same CC0 masters, native sample rate, A sustain edit/crossfade and B shortened tail; no new source or pitch changes.
 
 BS07: producer approves B Factory Warning Buzzer as the battle sortie default; A remains a Studio-only review candidate. No changes to audio bytes or source license.
+
+## Flight Deck 01 · v0.5.331
+
+Carriage, lift, fold and release are original Skyfront stereo renders from scripts/build-departure-foley.mjs. The offline generator takes no audio inputs. It excites damped steel and chassis modes with seeded contacts, moving friction and filtered air, then adds asymmetric early reflections. The output is 32 kHz, 16-bit stereo PCM. Run npm run dev or npm run build to generate the four clips. Only the existing credited BS05-B warning, current radio performances and existing music masters are reused in the preview. No change to in-match audio.

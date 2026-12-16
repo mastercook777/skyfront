@@ -28,3 +28,14 @@
 }
 .departure-reel .dep-insert{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .dep-controls .dep-cut[aria-pressed=true]{color:#ffcc7c;border-color:#ffb443}
+
+/* Leave the launch path and bridge visible throughout the grip stroke. */
+.departure-reel .dep-throttle{
+ position:absolute;right:0;bottom:0;width:36%;aspect-ratio:1.7;overflow:hidden;
+ clip-path:polygon(20% 0,100% 0,100% 100%,0 100%);
+ background:linear-gradient(100deg,#ecf7ff,#6cadd9)
+}
+.departure-reel .dep-throttle canvas{
+ position:absolute;inset:2px 0 0 2px;width:100%;height:100%;object-fit:cover;
+ clip-path:polygon(20% 0,100% 0,100% 100%,0 100%)
+}

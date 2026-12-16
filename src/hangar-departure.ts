@@ -1,3 +1,4 @@
+import {renderThrottle} from './sortie-clearance';
 import type * as T from 'three';
 import type {SceneScope} from './scene-scope';
 import type {buildBay} from './hangar-stage';
@@ -14,9 +15,9 @@ type Setup={
  scope:SceneScope;app:HTMLElement;renderer:T.WebGLRenderer;camera:T.PerspectiveCamera;
  bay:ReturnType<typeof buildBay>;lift:ReturnType<typeof createLift>;
  transfer:ReturnType<typeof createTransfer>;parked:ReturnType<typeof batchParkedRig>;
- cutIn:boolean;duck:(active:boolean)=>void;busy:()=>boolean;pause:()=>void;resume:()=>void;interfaceAt:(t:number)=>void;
+ cutIn:boolean;grip:boolean;duck:(active:boolean)=>void;busy:()=>boolean;pause:()=>void;resume:()=>void;interfaceAt:(t:number)=>void;
 };
-export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,parked,cutIn,duck,busy,pause,resume,interfaceAt}:Setup){
+export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,parked,cutIn,grip,duck,busy,pause,resume,interfaceAt}:Setup){
  const deck=launchDeck(bay.scene),sound=departureSound();
  const reel=document.createElement('div');
  reel.className='departure-reel';reel.hidden=true;
@@ -33,20 +34,42 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
   return image.decode().then(()=>image);
  });
  let art:HTMLImageElement[]=[];
- void Promise.all(inserts).then(images=>{art=images;}).catch(()=>{toggle.disabled=true;});
- function selectCut(enabled:boolean){
-  cutIn=enabled;toggle.setAttribute('aria-pressed',String(enabled));
-  toggle.textContent=enabled?'2D ON':'2D OFF';
+ void Promise.all(inserts).then(images=>{art=images;}).catch(()=>{cutIn=false;});
+ const panel=document.createElement('div'),lever=document.createElement('canvas');
+ panel.className='dep-throttle';panel.hidden=true;
+ lever.width=1280;lever.height=720;panel.append(lever);reel.prepend(panel);
+ const ctx=lever.getContext('2d');
+ let throttle:HTMLImageElement[]=[];
+ let requested=false;
+ function loadThrottle(){
+  if(requested)return;
+  requested=true;
+  void Promise.all(['sortie/guide-painted','cockpit-frame','sortie/throttle-console','sortie/throttle-grip'].map(async name=>{
+   const img=scope.image(new Image());
+   img.src=import.meta.env.BASE_URL+'op/'+name+'.webp';
+   await img.decode();return img;
+  })).then(images=>{throttle=images;if(active&&!playing)redraw();}).catch(()=>{grip=false;requested=false;selectCut(cutIn);});
  }
- selectCut(cutIn);
+ function selectCut(enabled:boolean){
+  if(grip)loadThrottle();
+  cutIn=enabled;toggle.setAttribute('aria-label','Cycle cockpit inserts');
+  toggle.textContent=enabled&&!flight?(grip?'2D + PUSH':'2D'):grip?'PUSH':'3D';
+ }
  let active=false,flight=false,playing=false,t=0,epoch=0,raf=0,finish=0;
+ selectCut(cutIn);
  const styles=['ui','seat','room','zoom','x','y','red','flash'];
  function redraw(){
-  const {form,height,distance,red,ignition,lock,release,flash,lateral,altitude,pitch,yaw,roll,cut,pressed}=departureAt(t,flight);
+  const {form,height,distance,red,ignition,lock,release,flash,hit,inset,throttle:travel,lateral,altitude,pitch,yaw,roll,cut,pressed}=departureAt(t,flight);
   for(const [i,image] of art.entries())image.hidden=!cutIn||!cut||i!==Number(pressed);
+  panel.hidden=!(grip&&inset>0&&throttle.length&&ctx);
+  if(!panel.hidden&&ctx){
+   renderThrottle(ctx,throttle[0],throttle[1],throttle[2],throttle[3],travel,ignition>0);
+   panel.style.transform='translateX('+((1-inset)*105)+'%)';
+   panel.style.opacity=String(Math.min(1,inset*2));
+  }
   const pass=ease(t,.29,1.62);
   const css=[1-ease(t,0,.32),125*ease(t,.18,1.02)+'%',1-ease(t,1.02,1.52),
-   1+2.72*pass,7*(1-pass)+'%',-(1-pass)+'%',.31*red,flash];
+   1+2.72*pass,7*(1-pass)+'%',-(1-pass)+'%',.31*red,flash+.105*hit];
   styles.forEach((k,i)=>app.style.setProperty('--dep-'+k,String(css[i])));
   if(t<1.6)interfaceAt(t);
   app.style.setProperty('--dep-glass',String(1-ease(t,.04,.51)));
@@ -56,10 +79,10 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
   if(aircraft){
    const {root,plumes}=aircraft;
    root.position.x=lateral;root.position.y+=altitude;
-   root.rotation.set(-pitch,.05*(1-ignition)+yaw,roll,'YXZ');
+   root.rotation.set(-pitch,.05*(1-ease(t,release-1.12,release-.37))+yaw,roll,'YXZ');
    for(const [i,jet] of plumes.entries()){
     if(ignition<=0)continue;
-    const length=ignition*(3.12+.19*Math.sin(37*t+i));
+    const length=ignition*(3.12+1.6*hit+.19*Math.sin(37*t+i));
     jet.visible=true;jet.scale.set(1,length,1);
     jet.position.z=(lift.frame==='vanguard'?-2.15:-1.474)-.725*length;
    }
@@ -105,7 +128,7 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
   e.preventDefault();e.stopImmediatePropagation();
   if(busy()||lift.busy||transfer.active||app.dataset.ready!=='true')return;
   pause();active=true;flight=transfer.flight;t=0;
-  duck(true);toggle.hidden=flight;
+  duck(true);selectCut(cutIn);
   finish=departureAt(0,flight).finish;range.max=String(finish);
   app.dataset.departure=flight?'fighter':'mech';reel.hidden=false;
   back.focus({preventScroll:true});run();
@@ -117,7 +140,10 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
  });
  scope.events(reel).addEventListener('click',e=>{
   if(e.target===back)exit();
-  else if(e.target===toggle){selectCut(!cutIn);redraw();}
+  else if(e.target===toggle){
+   const full=grip&&!flight&&!cutIn&&art.length>0;
+   grip=full||(!grip&&!cutIn);selectCut(full);redraw();
+  }
   else if(e.target===play||e.target===reel)playing?freeze():run();
  });
  scope.events(range).addEventListener('input',()=>{t=+range.value;freeze();redraw();});

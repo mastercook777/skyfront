@@ -1,14 +1,14 @@
-# Current handoff — v0.5.330
+# Current handoff — v0.5.331
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Flight Deck 01 · v0.5.331
+
+[Continuous departure](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=331) · [Optional throttle](https://mastercook777.github.io/skyfront/hangar.html?departure=1&grip=1&rev=331) · [Isolated conversion](https://mastercook777.github.io/skyfront/op/audio/deck-fold-331.wav). Tap SORTIE. Hear the new mechanical Foley and watch the final hold, clearance and first beat. Stage three lighting is included. Keep character staging for stage four. Physical listening and motion review pending. Ordinary match and OP unchanged.
 
 ## Bastion melee animation V3 · v0.5.330
 
 Producer requests a chest-level double-Gatling X with an explosive outward sweep. Both guns remain held in their original grips, pass at staggered depth and sweep simultaneously toward the sides at the shared melee impact; the torso crouches then opens with a planted step and controlled recovery. The same 22 single-target damage, 5m / 5.1m ranges, 0.34s impact, 1.08s cycle, AI and Full Salvo remain unchanged. [Loop/scrub animation](https://mastercook777.github.io/skyfront/bastion.html?action=bash&rev=330). 56 focused tests passed; physical producer review pending.
-
-## Flight Deck 01 · v0.5.329
-
-[Mobile departure review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=329) · Tap SORTIE. Check the insignia over the bridge, lower-leg close-up, green bore on release and steady climb into the sky. The producer confirmed the shoulder, uniform and helmet insignia identifies the protagonists' faction. See [art direction](modules/art-direction.md). Retain continuous B, optional 2D and the current score. Preview only. Physical phone review pending.
 
 ## Bastion melee animation V2 · v0.5.325
 

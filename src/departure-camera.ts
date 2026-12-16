@@ -4,7 +4,7 @@ import {apronZ,conversionPose,formDuration} from './hangar-transfer';
 import {departureAt,ease} from './departure-time';
 
 export function frameDeparture(cam:T.PerspectiveCamera,flight:boolean,t:number){
- const {lock,release,form,height,distance,altitude,lateral}=departureAt(t,flight);
+ const {lock,release,form,height,distance,altitude,lateral,hit}=departureAt(t,flight);
  const {z,deploy}=conversionPose(form);
  // Start with the live off-axis registration and ease to a centred lens as the sill passes.
  const origin=conversionPose(flight?formDuration:0);
@@ -12,7 +12,7 @@ export function frameDeparture(cam:T.PerspectiveCamera,flight:boolean,t:number){
  const m=cam.projectionMatrix.elements,ox=m[8],oy=m[9];
  const approach=ease(t,.31,flight?2.25:2.83);
  const climb=ease(t,lock-2.85,lock+.17);
- const orbit=ease(t,lock-.46,release+.32);
+ const orbit=ease(t,lock-.46,release-.37);
  // Let the trolley pass the lens. Move over the fixed deck only after reaching its level.
  const turn=ease(t,1.37,flight?2.28:3.29);
  const clear=ease(t,lock-.82,lock+.36);
@@ -26,9 +26,19 @@ export function frameDeparture(cam:T.PerspectiveCamera,flight:boolean,t:number){
  cam.lookAt(0,y,z);
  cam.fov=T.MathUtils.lerp(cam.fov,41+6*ease(t,1.98,3.25)-5*clear+5*orbit,approach);
  const run=t-release;
- if(run>.36){
+ // Come to rest before the grip moves. A short recoil opens the lens
+ // on the release frame, then dies out before the track camera takes over.
+ const preload=ease(run,-1.1,-.37);
+ cam.fov-=3*preload;
+ if(hit){
+  const kick=hit*Math.sin(run*51);
+  cam.translateY(-.086*kick);
+  cam.translateZ(.19*hit);
+  cam.fov+=5.3*hit;
+ }
+ if(run>.32){
   // Pick up behind the aircraft once its nose crosses the track camera.
-  const follow=ease(run,.36,1.42);
+  const follow=ease(run,.32,1.42);
   // Let the ship pull away along a single climbing arc. Keep the horizon
   // level and leave a little space ahead of the bank towards screen left.
   const clearSky=ease(run,1.49,2.81),drift=ease(run,1.98,4.28);

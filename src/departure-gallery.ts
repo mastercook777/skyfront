@@ -151,13 +151,18 @@ export function gallery(yard:Yard,lane:T.Group,port:T.Group,ceiling:T.Group){
   stampInsignia(c,384,112,245,'#f0f6ff');
  },true);
  bridgeMark(ceiling,0,11.84,-4.313,5.51,1.59);
- // Five pairs of inset clearance lamps on the bridge fascia.
+ // Five inset clearance lamps on the bridge fascia.
  const signals=new T.Group();ceiling.add(signals);
  const signal=yard.batch(signals);
  for(let i=0;i<5;i++){
   const x=(i-2)*.87;
   b.armour(x,10.91,-4.37,.82,.31,.27,p.void);
-  signal.light(x,10.91,-4.21,.64,.145,.082,p.amber);
+  signal.light(x,10.91,-4.21,.68,.165,.082,p.amber);
+ }
+ // Repeat clearance at deck level so it reads alongside the aircraft.
+ for(const s of [-1,1]){
+  b.armour(s*3.58,7.49,-4.38,.35,2.45,.28,p.void);
+  signal.light(s*3.58,7.49,-4.21,.17,2.15,.082,0xff3625);
  }
  signal.finish();
  b.finish();
@@ -202,12 +207,12 @@ export function gallery(yard:Yard,lane:T.Group,port:T.Group,ceiling:T.Group){
   a.finish();
  }
  const lamps=signals.children[0] as T.InstancedMesh;
- const amber=new T.Color(p.amber),green=new T.Color(0x7affbf),idle=new T.Color(0x582922);
+ const amber=new T.Color(p.amber),green=new T.Color(0x7affbf),red=new T.Color(0xff3625),idle=new T.Color(0x582922);
  let state=-1;
  return (run:number)=>{
   const n=cleared(run)?6:Math.max(0,Math.min(5,Math.floor((run+1.5)/.245)));
   if(state===n)return;state=n;
-  for(let i=0;i<5;i++)lamps.setColorAt(i,n===6?green:i<n?amber:idle);
+  for(let i=0;i<lamps.count;i++)lamps.setColorAt(i,n===6?green:i>=5?red:i<n?amber:idle);
   lamps.instanceColor!.needsUpdate=true;
  };
 }

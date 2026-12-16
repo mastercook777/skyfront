@@ -1,3 +1,6 @@
+## v0.5.331 — Flight Deck 01 release beat
+- Score the independent departure with original stereo machinery, a voice-aware BS05-B warning sequence, a short hold and a unified clearance, ignition and music cue. Add moving spill light, steam and exhaust reflections. Keep the throttle comparison optional.
+
 ## v0.5.330 — Bastion dual-Gatling cross sweep
 - Replace the single-gun ram with a two-handed cross-and-sweep: chest-level crossed guns in staggered depth, shoulder-driven outward strike, planted weight transfer and controlled recovery. Preserve the 0.34s hit / 1.08s cycle, single-target damage, grips, gait and shared player/rival AI. Add pose and gun clearance regression coverage.
 
