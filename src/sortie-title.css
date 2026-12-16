@@ -123,3 +123,10 @@ html[data-sortie-rotation="clockwise"] .title-panel-body{touch-action:none}
 /* R10 — keep the outer matte the same throughout bootstrap/Loading/OP/Title.
    Only background color changes; the authored frame and all art stay intact. */
 html[data-sortie-mode="game"] #app{background:#07101b}
+/* U portraits include their own edge treatment and headroom for moving hair. */
+#stage[data-cast-review^="v2-breeze"] #animatic-title :is(#title-pilot,#title-operator){filter:none;-webkit-mask-image:none;mask-image:none}
+#stage[data-cast-review^="v2-breeze"] #animatic-title #title-pilot{left:-8%;height:98%;width:46%}
+#stage[data-cast-review^="v2-breeze"] #animatic-title #title-operator{left:14.7%;height:86%;width:37%}
+#stage[data-cast-review^="v2-breeze"] #animatic-title #title-pilot[data-crest]{height:95.265625%}
+@container(max-width:600px){#stage[data-cast-review^="v2-breeze"] #animatic-title #title-pilot[data-crest]{height:93.171875%}}
+#stage[data-cast-review^="v2-breeze"] #animatic-title .title-shade{background:linear-gradient(0deg,#081624e0,transparent 47%),linear-gradient(100deg,#09234890,transparent 62%)}

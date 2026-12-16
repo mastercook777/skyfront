@@ -1,4 +1,4 @@
-# Current handoff — v0.5.296
+# Current handoff — v0.5.297
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -24,9 +24,9 @@ v0.5.282 resolves the two live comms backgrounds against the document URL so bun
 
 The earlier compact HUD height check, runtime controller/audio/Simulator checks and opening cache test remain separate issues. See the [evidence and run links](history/2026-12-15.md). Investigate them separately from battlefield art. Retain the approved P33 Hub, Astra 07 A2 KEY, R7 escorts and formal opening. VF-02 BASTION remains an opt-in match in the [model lab](modules/vanguard-spec.md). Keep PR #32 paused.
 
-## OP V2 U4.1 · review
+## OP V2 U4.1 · production
 
-[Visor](https://mastercook777.github.io/skyfront/op-v2u.html?cue=salvo&rev=295) · [Earlier cut](https://mastercook777.github.io/skyfront/op-v2u.html?cut=u4&cue=salvo&rev=295) · [Full OP](https://mastercook777.github.io/skyfront/op-v2u.html?rev=295). Check one small glance and four staggered diamond-to-square reflections at phone scale. Build and 93 focused tests passed. Physical iOS and producer review pending. The production opening remains unchanged. See [opening](modules/opening.md).
+[Play from the opening](https://mastercook777.github.io/skyfront/?rev=297) · [Review timeline](https://mastercook777.github.io/skyfront/op-v2u.html?rev=297) · [Previous opening](https://mastercook777.github.io/skyfront/sortie.html?mode=game&rev=297). Producer approved U4.1 for the mounted opening and title. The Hub and playable battle retain their existing presentation. Build and 115 focused tests passed. Physical iOS check pending. See [opening](modules/opening.md).
 
 ## OP V2 T · review only
 Workspace → 演出与角色 → OP V2 T (/op-v2t.html, ?preview=title for idle). Sustained foreground close-up before the 3D hit. New lossless cast mattes with registered local cel animation. Check hair, headset and shoulders on physical iOS. Formal OP and prior labs retained. Producer review pending.

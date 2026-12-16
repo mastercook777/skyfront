@@ -14,3 +14,4 @@
 
 /* OP-only grade, applied to the 3D ground plate rather than accepted sky/painted footage. */
 #stage[data-animatic-layer="battlefield"]:is([data-shot="descent"],[data-shot="approach"],[data-shot="airlift"],[data-shot="ground"],[data-shot="ascent"]) #airlift{filter:contrast(1.19) saturate(1.27) brightness(.97)}
+#app #stage[data-cast-review="v2-breeze-u4"][data-animatic-layer="battlefield"] #airlift{filter:contrast(1.08) saturate(1.14)}

@@ -10,7 +10,7 @@ type Presentation={body:string;styles:{href?:string;text?:string;media:string;id
 const root=document.documentElement;
 const base=new URL(import.meta.env.BASE_URL,location.href);
 const paths:Record<Scene,string>={opening:'sortie.html',hub:'hangar.html',battle:'game.html'};
-const modules:Record<Scene,()=>Promise<Mount>>={opening:()=>import('./sortie').then(m=>m.mountOpening),hub:()=>import('./hangar').then(m=>m.mountHub),battle:()=>import('./main').then(m=>m.mountBattle)};
+const modules:Record<Scene,()=>Promise<Mount>>={opening:()=>import('./op-v2/production').then(m=>m.mountProductionOpening),hub:()=>import('./hangar').then(m=>m.mountHub),battle:()=>import('./main').then(m=>m.mountBattle)};
 const cache=new Map<Scene,Promise<Presentation>>();
 // Warm inactive battle styles while the player is still in the Hub.
 const warmedStyles=new Map<Scene,Promise<HTMLElement[]>>();

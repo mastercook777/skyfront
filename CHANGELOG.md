@@ -1,3 +1,6 @@
+## v0.5.297 — U4.1 becomes the opening and title
+- [Play Skyfront](https://mastercook777.github.io/skyfront/?rev=297) with the approved cut, updated battlefield, flight colors and animated portraits. [Watch the previous opening](https://mastercook777.github.io/skyfront/sortie.html?mode=game&rev=297) from the developer workspace.
+
 ## v0.5.296 — Balance Lab V1
 - Add isolated workspace benchmark for stationary hero duels and passive army targets, existing builds, 60Hz HP traces, presets, all eight unit baselines and JSON results. Use actual combat and missile impacts; no live tuning changes.
 - Baseline 10m: BASTION normal wins with 10 HP at 2.08s. One Full Salvo clears six full-health ordinary tanks in its equal-radius fan. Review hero TTK and area scaling before frame-specific upgrades.

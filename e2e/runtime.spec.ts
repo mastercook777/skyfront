@@ -115,6 +115,10 @@ test('single document keeps one audio context through title, Hub, sortie, and re
  const assertMatte=async()=>{const q=await page.evaluate(()=>[getComputedStyle(document.documentElement).backgroundColor,getComputedStyle(document.body).backgroundColor,getComputedStyle(document.documentElement,'::after').backgroundColor,document.querySelector('meta[name="theme-color"]')?.getAttribute('content')]);expect(q).toEqual(['rgb(7, 16, 27)','rgb(7, 16, 27)','rgb(7, 16, 27)','#07101b']);};
  await expect(html).toHaveAttribute('data-runtime-scene','opening',{timeout:30000});
  await expect(page.locator('#title-start')).toBeVisible({timeout:45000});await expect(page.locator('#airlift')).toHaveAttribute('data-vanguard-model','astra-07');await expect(page.locator('#airlift')).toHaveAttribute('data-vanguard-livery','a2-key');await expect(page.locator('#airlift')).toHaveAttribute('data-escort-serials','02,03');await assertMatte();await expect(page.locator('#lettertop,#letterbottom')).toHaveCount(0);
+ await expect(page.locator('#stage')).toHaveAttribute('data-cast-review','v2-breeze-u4');
+ await expect(page.locator('#title-pilot')).toHaveAttribute('data-rig','ash-2');
+ await expect(page.locator('#title-operator')).toHaveAttribute('data-rig','rose-4');
+ await expect(page.locator('#slate')).toHaveCount(0);
  const token=await page.evaluate(()=> (window as any).__runtimeProbe.token);
  await page.locator('#title-start').click();
  await expect(html).toHaveAttribute('data-runtime-scene','hub',{timeout:30000});
