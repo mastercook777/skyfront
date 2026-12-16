@@ -1,0 +1,10 @@
+{
+  "batch": "P02-R3",
+  "decisions": {
+    "op.hq.critical.original.b3": {
+      "status": "pass",
+      "issues": [],
+      "note": "精选 03 原文件。仅此条通过。"
+    }
+  }
+}
