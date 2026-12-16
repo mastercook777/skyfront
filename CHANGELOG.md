@@ -1,3 +1,6 @@
+## v0.5.298 — Hero base durability
+- Vanguard 150 HP, Bastion 175 HP, enemy Vanguard 150 HP. Shared per-frame base HP across runtime, reset and Balance Lab; respawn retains armor upgrades. Correct Bastion battle health label and add durability regression tests. No damage, cooldown, repair or army stat changes.
+
 ## v0.5.297 — U4.1 becomes the opening and title
 - [Play Skyfront](https://mastercook777.github.io/skyfront/?rev=297) with the approved cut, updated battlefield, flight colors and animated portraits. [Watch the previous opening](https://mastercook777.github.io/skyfront/sortie.html?mode=game&rev=297) from the developer workspace.
 

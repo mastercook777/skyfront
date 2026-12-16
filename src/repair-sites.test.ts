@@ -54,7 +54,7 @@ describe('independent tactical repair sites',()=>{
   }
  });
  it('rival chooses a useful safe station and falls back to HQ when it becomes threatened',()=>{
-  const scene=new T.Scene(),t=new Territory(scene),c=new Combat(scene),r=new Rival(scene),m=new Match(),s=t.repairs.sites[0];s.owner='orange';s.progress=-1;r.root.position.set(0,5,s.z);r.hp=60;r.credits=0;r.dispatchClock=100;
+  const scene=new T.Scene(),t=new Territory(scene),c=new Combat(scene),r=new Rival(scene),m=new Match(),s=t.repairs.sites[0];s.owner='orange';s.progress=-1;r.root.position.set(0,5,s.z);r.hp=r.maxHp*.63;r.credits=0;r.dispatchClock=100;
   r.update(.05,t,c,m,[],-41,20,false);expect(r.state).toBe('RECOVER');expect(r.recoverySite).toBe(s.id);expect(r.root.position.x).toBe(0);
   s.orangeThreatened=true;r.update(.05,t,c,m,[],-41,20,false);expect(r.recoverySite).toBeNull();expect(r.root.position.x).toBeGreaterThan(0);
  });

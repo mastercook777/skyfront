@@ -4,7 +4,7 @@
 import * as T from 'three';
 import {Combat,type Enemy} from './combat';
 import {unitCatalog,type Card} from './army';
-import {Hero,heroDeck,bastionTestDeck,type UpgradeId} from './hero';
+import {Hero,heroDeck,bastionTestDeck,type UpgradeId,type HeroFrame} from './hero';
 import {applyArmorUpgrade} from './match';
 import {defaults,PILOT_TICK} from './sim';
 import {navigator} from './map';
@@ -12,7 +12,7 @@ import {isAir} from './air';
 import {FullSalvoWeapon,BASTION_TEST_RELOAD} from './bastion/full-salvo';
 import {LOCK_RANGE} from './special-weapon';
 
-export type Frame='vanguard'|'bastion';
+export type Frame=HeroFrame;
 export type FireMode='normal'|'special'|'combined'|'idle';
 export type CombatBuild={frame:Frame;upgrades:UpgradeId[];mode:FireMode};
 export type BalanceScenario={left:CombatBuild;right:CombatBuild;target:'hero'|Card['id'];count:number;distance:number;seconds:number};
@@ -47,7 +47,7 @@ function dummy(card:Card,x:number,z:number):Enemy{
 }
 type Side={c:Combat;hero:Hero;build:CombatBuild;pos:number;heading:number;full:FullSalvoWeapon;casts:number;shots:number;lastCast:number;start:number};
 function side(build:CombatBuild,pos:number,heading:number):Side{
- const c=new Combat(new T.Scene()),hero=new Hero(()=>0,buildDeck(build.frame));
+ const c=new Combat(new T.Scene(),undefined,build.frame),hero=new Hero(()=>0,buildDeck(build.frame));
  hero.chosen=heroDeck.filter(u=>build.upgrades.includes(u.id));hero.active=hero.chosen.find(u=>u.kind==='active')??null;
  c.heroGatling=c.rangedOnly=build.frame==='bastion';
  if(hero.has('armor')){const h=applyArmorUpgrade(c.hp,c.maxHp);c.hp=h.hp;c.maxHp=h.maxHp}

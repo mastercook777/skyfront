@@ -16,6 +16,7 @@ import {selectWeapon,weaponPresentation,type WeaponId} from './weapons';
 import {disposeUnit,unitMuzzle,updateUnitVisual,aimUnit,heavyAAMuzzle} from './unit-art';
 import {createUnitHealth} from './unit-health';
 import {Melee} from './melee';
+import {baseHeroHP,type HeroFrame} from './hero';
 import {Equipment} from './equipment';
 import {GatlingCycle,GATLING_PAIR_DAMAGE_SCALE,GATLING_HERO_DAMAGE_SCALE} from './bastion/gatling';
 import {FULL_SALVO_RANGE,FULL_SALVO_HALF_ANGLE,FULL_SALVO_MISSILE_DAMAGE,FULL_SALVO_DAMAGE_TICK,FULL_SALVO_PAIR_INTERVAL,FULL_SALVO_GROUND_DAMAGE_SCALE,FULL_SALVO_HERO_DAMAGE_SCALE,SalvoAllocation,salvoPoint,inSalvoSector} from './bastion/full-salvo';
@@ -27,7 +28,7 @@ import {HQ_HP,type Match,type HQDamageSource} from './match';
 import {POST_X,HQ_X,LANES,nearestLane,navigator,waypoint,routeStep,walkable,cityFlightHeight,type Navigator} from './map';
 export type Enemy={carried?:boolean;root:T.Group;hp:number;card:Card;fall:number;shield:number;shieldTime:number;homeX:number;homeZ:number;phase:number;cd:number;lane:number;assault:boolean;bar:T.Mesh;heading:number;nav:Navigator;repairDrop?:boolean;frontGuard?:boolean};
 export class Combat {
- rival:Rival|null=null;enemies:Enemy[]=[];readonly fx:BattleFX;readonly melee=new Melee();readonly equipment=new Equipment();heroShots:{target:T.Vector3;weapon:WeaponId;secondary:boolean}[]=[];heroAim:T.Vector3|null=null;unitCap=36;hp=100;maxHp=100;kills=0;rivalKills=0;cd=0;hit=0;enemyCredits=80;reinforceClock=10;reinforcements=0;blueDefense=0;orangeDefense=0;
+ rival:Rival|null=null;enemies:Enemy[]=[];readonly fx:BattleFX;readonly melee=new Melee();readonly equipment=new Equipment();heroShots:{target:T.Vector3;weapon:WeaponId;secondary:boolean}[]=[];heroAim:T.Vector3|null=null;unitCap=36;hp:number;maxHp:number;kills=0;rivalKills=0;cd=0;hit=0;enemyCredits=80;reinforceClock=10;reinforcements=0;blueDefense=0;orangeDefense=0;
  private heavyAACooldowns=new WeakMap<Soldier|Enemy,number>();private playerAirPosition=new T.Vector3();private playerAirborne=false;
  private helicopterTracks=new WeakMap<Soldier|Enemy,Soldier|Enemy>();private helicopterFinishing=new WeakSet<Soldier|Enemy>();private airCd=0;private airTrack:Enemy|Rival|undefined;private blueAirDefense=0;private orangeAirDefense=0;airGunFiring=false;
  private exchange:(()=>void)[]|null=null;
@@ -35,7 +36,8 @@ export class Combat {
  private playerHit(target:Enemy|Rival,damage:number,kind:'rifle'|'saber'|'missile'){const before=target.hp,shield='card' in target?target.shield:0;this.damageEnemy(target,damage);if(this.onTrainingHit&&before>0&&'card' in target&&(target.hp<before||target.shield<shield))this.onTrainingHit(kind,isAir(target.card.id),target.hp<=0);}
  readonly groundCommand=new GroundCommand();
  rangedOnly=false;heroGatling=false;bastionOverride=false;readonly gatling=new GatlingCycle();heroAirMuzzles?:()=>T.Vector3[];
- constructor(private scene:T.Scene,readonly report=new BattleReport()){this.fx=new BattleFX(scene);}
+ constructor(private scene:T.Scene,readonly report=new BattleReport(),readonly frame:HeroFrame='vanguard'){this.fx=new BattleFX(scene);this.hp=this.maxHp=baseHeroHP(frame);}
+ restoreFullHealth(){this.hp=this.maxHp;}
  // Collect damage during both sides' decisions, then commit once per simulation step.
  beginExchange(){this.exchange=[];}
  resolveExchange(){const pending=this.exchange;this.exchange=null;for(const apply of pending??[])apply();}
@@ -53,7 +55,7 @@ export class Combat {
  restoreAirlift(e:Enemy,x:number,z:number,lane:number,fall:number){if(!canTransport(e.card.id)||!e.carried||e.hp<=0||!walkable(x,z)||this.enemies.length>=this.unitCap)return false;e.carried=false;e.root.position.set(x,fall,z);e.fall=fall;e.lane=lane;e.homeX=POST_X+3.8;e.homeZ=lane;e.assault=false;e.nav=navigator();e.repairDrop=tacticalRepairSites.some(s=>Math.hypot(s.x-x,s.z-z)<4.8);this.groundCommand.drop(e);this.enemies.push(e);this.scene.add(e.root);return true;}
  remove(e:Enemy){this.scene.remove(e.root);disposeUnit(e.root);}
  clear(){this.exchange=null;for(const e of this.enemies)this.remove(e);this.enemies=[];this.fx.clear();this.melee.reset();this.gatling.reset();this.salvoAllocation.reset();this.bastionOverride=false;this.heroShots=[];this.heroAim=null;}
- reset(){this.groundCommand.reset();this.heavyAACooldowns=new WeakMap();this.playerAirborne=false;this.helicopterTracks=new WeakMap();this.helicopterFinishing=new WeakSet();this.airCd=this.blueAirDefense=this.orangeAirDefense=0;this.airGunFiring=false;this.airTrack=undefined;this.clear();this.equipment.reset();this.unitCap=36;this.hp=100;this.maxHp=100;this.kills=0;this.rivalKills=0;this.cd=0;this.hit=0;this.blueDefense=this.orangeDefense=0;}
+ reset(){this.groundCommand.reset();this.heavyAACooldowns=new WeakMap();this.playerAirborne=false;this.helicopterTracks=new WeakMap();this.helicopterFinishing=new WeakSet();this.airCd=this.blueAirDefense=this.orangeAirDefense=0;this.airGunFiring=false;this.airTrack=undefined;this.clear();this.equipment.reset();this.unitCap=36;this.hp=this.maxHp=baseHeroHP(this.frame);this.kills=0;this.rivalKills=0;this.cd=0;this.hit=0;this.blueDefense=this.orangeDefense=0;}
  nearest(x:number,z:number,range:number,air=false,attacker=air?'aa':'ground'):Enemy|Rival|null{
   let best:Enemy|Rival|null=null,score=Infinity;
   const consider=(t:Enemy|Rival,airborne:boolean)=>{if(t.hp<=0||airborne&&!air)return;const d=Math.hypot(t.root.position.x-x,t.root.position.z-z);if(d>=range)return;const s=targetRank(d,range,attacker,airborne,'card' in t?t.card.id:'hero');if(s<score){best=t;score=s;}};

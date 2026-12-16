@@ -1,4 +1,9 @@
 import {VANGUARD_SALVO} from './war';
+// Chassis durability is shared by live combat, AI, training and Balance Lab.
+// HP is independent of transform state; armor is still a separate +25 upgrade.
+export const HERO_BASE_HP={vanguard:150,bastion:175} as const;
+export type HeroFrame=keyof typeof HERO_BASE_HP;
+export function baseHeroHP(frame:HeroFrame='vanguard'):number{return HERO_BASE_HP[frame];}
 export type Branch='assault'|'logistics'|'commander';
 export type Kind='active'|'passive'|'stat';
 export const heroDeck=[

@@ -8,6 +8,7 @@ test('BASTION isolated field test starts a real match and fires Full Salvo from 
  await page.locator('#deckLaunch').click();
  await expect(game).toHaveAttribute('data-session','match',{timeout:20000});
  await expect(game).toHaveAttribute('data-airframe','bastion');
+ await expect(page.locator('#hp')).toHaveText('175/175');
  await expect(game).toHaveAttribute('data-production-match','false');
  await expect(page.locator('#matchTime')).not.toHaveText('7:00',{timeout:20000});
  await expect(page.locator('#cards .unitCard')).toHaveCount(5);
@@ -36,6 +37,7 @@ test('Thor controller selects real upgrade cards and confirms with A',async({pag
  });
  await page.goto('/game.html');
  await expect(page.locator('#game')).toHaveAttribute('data-session','playground');
+ await expect(page.locator('#hp')).toHaveText('150/150');
  const press=async(n:number)=>{await page.evaluate(i=>{const b=(window as any).__padButtons[i];b.pressed=true;b.value=1;},n);await page.waitForTimeout(180);await page.evaluate(i=>{const b=(window as any).__padButtons[i];b.pressed=false;b.value=0;},n);await page.waitForTimeout(180);};
  await page.locator('#lab').click();
  // The existing developer fixture grants real offers in Playground. Production CSS

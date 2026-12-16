@@ -1,8 +1,12 @@
-# Current handoff — v0.5.297
+# Current handoff — v0.5.298
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
-## Combat balance · benchmark V1
+## Hero durability · v0.5.298
+
+Producer approves Vanguard 150 HP / Bastion 175 HP (enemy Vanguard 150). Both forms, fresh matches, reset and Balance Lab share the same base table; respawn restores upgraded max HP, with armor still +25. Stationary 10m normal duel now ends in 3.13s with Bastion at 45 HP; one Full Salvo leaves Vanguard at 85.36 HP. Weapon damage, cooldowns, area multiplier, repairs, HQ and army stats are unchanged. 47 focused tests and TypeScript check passed locally; release and physical match review pending.
+
+## Combat balance · historical benchmark V1 (v0.5.296)
 
 Producer approves a dedicated [Balance Lab](https://mastercook777.github.io/skyfront/balance.html) before frame-specific upgrades. Fixed-step stationary hero duels and passive single/group army targets use actual Combat, hero upgrades and missile impacts; preset, build, distance, HP trace, target HP, baseline matrix and JSON export. Baseline 10m: BASTION normal wins at 2.08s with 10 HP; one cast leaves a stationary 100-HP rival at 35.36 HP. A full salvo kills six 100-HP tanks at equal 10m within the sector; six heavy tanks retain 410.4/1020 HP. Focused tests and isolated build passed; full release/physical review pending. No production balance changes; next review hero-to-hero TTK and Full Salvo area scaling, then frame-specific builds.
 

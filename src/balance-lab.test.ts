@@ -3,13 +3,13 @@ import {baseScenario,runBalance,normalizeScenario,baselineMatrix} from './balanc
 describe('Balance Lab shares production combat',()=>{
  it('reproduces deterministic baseline duel, no side ordering bias for identical frames',()=>{
   const s=baseScenario(),r=runBalance(s);
-  expect(r.winner).toBe('left');expect(r.seconds).toBeCloseTo(2.0833);expect(r.leftHP).toBe(10);expect(r.rightHP).toBe(0);
+  expect(r.winner).toBe('left');expect(r.leftStart).toBe(175);expect(r.rightStart).toBe(150);expect(r.seconds).toBeCloseTo(3.1333);expect(r.leftHP).toBe(45);expect(r.rightHP).toBe(0);
   expect(runBalance(s)).toEqual(r);
   const same=runBalance({...s,left:{...s.right}});expect(same.winner).toBe('draw');
  });
  it('measures actual Full Salvo flight and impact; a stationary hero survives',()=>{
   const s=baseScenario(),r=runBalance({...s,seconds:4,left:{...s.left,mode:'special'},right:{...s.right,mode:'idle'}});
-  expect(r.leftCasts).toBe(1);expect(r.rightHP).toBeCloseTo(35.36);expect(r.leftHP).toBe(100);
+  expect(r.leftCasts).toBe(1);expect(r.rightHP).toBeCloseTo(85.36);expect(r.leftHP).toBe(175);
  });
  it('ordinary ground fire cannot hit helicopter, missile skill can; stationary armor and infantry use actual cards',()=>{
   const s=baseScenario(),air=runBalance({...s,target:'helicopter',seconds:4});expect(air.rightHP).toBe(65);
@@ -20,7 +20,7 @@ describe('Balance Lab shares production combat',()=>{
  });
  it('uses armor, twin and missile upgrades, rejects invalid Bastion upgrades and caps the build',()=>{
   const s=baseScenario(),r=runBalance({...s,right:{...s.right,upgrades:['armor','twin']}});
-  expect(r.rightStart).toBe(125);expect(r.winner).toBe('right');
+  expect(r.rightStart).toBe(175);expect(r.winner).toBe('right');
   expect(normalizeScenario({...s,left:{...s.left,upgrades:['twin','armor','missiles']}}).left.upgrades).toEqual(['armor']);
   const missile=(upgrades:typeof s.right.upgrades)=>runBalance({...s,left:{...s.right,mode:'special',upgrades},right:{...s.left,mode:'idle'},seconds:4});
   expect(missile(['missiles']).rightHP).toBeLessThan(missile([]).rightHP);
