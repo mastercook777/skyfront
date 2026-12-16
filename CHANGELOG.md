@@ -1,3 +1,6 @@
+## v0.5.317 — Rose B audition
+- Compare five R12 lines with two new Rose readings and the selected takes at [Voice Lab](voice-rose.html). Preview only, with audio-driven mouth animation. The game keeps R12.
+
 ## v0.5.316 — Touch controls in the existing C2 Hub
 - Tap or slide across the three tabs and release to switch. Releasing outside cancels. Add contact lighting, larger touch targets and a short optional pulse on confirmed sortie.
 

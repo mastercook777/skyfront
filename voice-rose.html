@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101726">
+<link rel="icon" href="data:,">
+<title>Rose · B 声线试镜 | Skyfront</title>
+<link rel="stylesheet" href="./src/voice-rose.css">
+</head>
+<body>
+<header>
+  <strong>SKYFRONT</strong><span>VOICE LAB</span>
+  <a href="./voice-lab/?version=P02-R1">全部试音 ↗</a>
+</header>
+<main>
+  <section class="stage" aria-label="Rose V4 动态立绘">
+    <div class="art"><canvas id="rose"></canvas><canvas id="lip" width="820" height="960"></canvas></div>
+    <div class="stamp">OPERATOR &nbsp; / &nbsp; 01</div>
+    <div class="caption">
+      <div class="channel"><i></i><span id="status" role="status">待机</span></div>
+      <p id="subtitle"></p>
+      <div class="track"><div id="progress"></div></div>
+    </div>
+  </section>
+  <section class="desk" aria-label="配音试听">
+    <div class="heading"><h1>ROSE</h1><span>B 声线试镜</span><small>P02-R2</small></div>
+    <div class="options" id="voices" role="group" aria-label="声线">
+      <button data-voice="R12">原版</button>
+      <button data-voice="Mix">B1 精选</button>
+      <button data-voice="B1">B1 初试</button>
+      <button data-voice="B2">B2 初试</button>
+    </div>
+    <div class="modes"><span>选择台词试听</span>
+      <div id="modes" role="group" aria-label="信号">
+        <button data-mode="radio" aria-pressed="true">无线电</button>
+        <button data-mode="clean" aria-pressed="false">干声</button>
+      </div>
+    </div>
+    <div id="cues"></div>
+    <div class="actions">
+      <button id="compare">原版 → 精选</button>
+      <button id="all">连播五句</button>
+      <button id="stop" disabled>停止</button>
+    </div>
+    <span id="error" role="alert"></span>
+  </section>
+</main>
+<footer>SKYFRONT &nbsp; / &nbsp; __SKYFRONT_BUILD_VERSION__<span>独立试音 · 不改变游戏配音</span></footer>
+<script type="module" src="./src/voice-rose.ts"></script>
+</body></html>

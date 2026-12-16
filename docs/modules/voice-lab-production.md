@@ -17,3 +17,11 @@ Review in Voice Lab and copy the whole batch feedback. Approval records are dist
 ## Limits
 
 Browser discovery depends on raw GitHub or CDN reachability and propagation; cached registry entries can lag, especially on CDN fallback. The refresh control does not deploy or modify anything. Actions is still subject to runner quotas, and the branch is public. Historic local assets remain intact. Do not edit prior draft data in place.
+
+## Rose B casting · 2026-12-16
+
+[Portrait review](https://mastercook777.github.io/skyfront/voice-rose.html) compares five unchanged R12 scripts using the approved Rose V4 rig. The small mouth overlay follows a short RMS window, without phoneme detection. Reduced motion holds the portrait. This entry does not change the game catalog.
+
+[First read](https://github.com/mastercook777/skyfront/actions/runs/49757531748) uses two original VoiceDesign clearance anchors and Base ICL. [Pickups](https://github.com/mastercook777/skyfront/actions/runs/49758915932) reuse the B1 speaker embedding with independent synthetic performance references. [Generator and settings](https://github.com/mastercook777/skyfront/blob/c49b99fb2ad655fcd052bd4231804aa2217f5a53/tools/voice-lab/generate-rose-b.py). WAVs in Actions artifacts are temporary. Keep approved source audio before expiry.
+
+The recommended B1 set retains the first clearance and briefing, then uses R2 B3 for the HQ distress call, B4 for the quiet victory and B3 for withdrawal. B3 and B4 are performance variants of the same reference. B2 briefing exceeds its 3.4 s budget. No speed or pitch changes. The audition page checks pinned MP3 digests, tries raw GitHub then jsDelivr and keeps R12 references local. Approval remains pending.

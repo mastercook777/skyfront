@@ -1,6 +1,10 @@
-# Current handoff — v0.5.316
+# Current handoff — v0.5.317
 
 Updated 2026-12-16. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Rose B audition · v0.5.317
+
+[Listen with Rose V4](https://mastercook777.github.io/skyfront/voice-rose.html). Isolated, awaiting producer selection. R12 stays live. [Draft process and takes](modules/voice-lab-production.md). Two draft jobs, local build and 12 focused tests passed.
 
 ## VF-02 BASTION opponent · v0.5.304
 
