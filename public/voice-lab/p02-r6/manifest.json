@@ -1,0 +1,122 @@
+{
+  "revision": "P02-R6",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3"
+  },
+  "filters": {
+    "clean": "highpass=f=70,loudnorm=I=-18:TP=-2:LRA=7",
+    "radio": "highpass=f=300,lowpass=f=3400,acompressor=threshold=0.12:ratio=3,loudnorm=I=-18:TP=-2:LRA=7"
+  },
+  "notes": {
+    "smile": [
+      "We've got the point.",
+      "A small mid-match success. Share it with a teammate you know well. Quick, connected, a hint of a grin, stay in your normal speaking range and settle gently on the final word. Too early to celebrate."
+    ],
+    "jolt": [
+      "Whoa! I'm losing it!",
+      "A jolt catches you off guard. A startled exhale on the first word and a sharp, urgent warning to your team. One quick breath."
+    ],
+    "report": [
+      "I'm hit. Losing altitude!",
+      "Frustration escapes, then recover into a fast, focused status report. Under pressure, clear consonants, no shouting."
+    ],
+    "frustrated": [
+      "Ah! They caught me!",
+      "Stung by a rival's move. A brief burst of anger then a tight, frustrated admission in one breath. Stress the verb."
+    ],
+    "caught": [
+      "What? He got through!",
+      "You didn't expect that move. Authentic momentary surprise, with a quick exhale and a rueful falling finish."
+    ]
+  },
+  "status": "audition only",
+  "script_sha256": "730d133822b9464afa442c497b8852ba6f7a25ae8ef0898ff2cf77fd258b0a18",
+  "sha256": {
+    "p02-r5/op.victory.r5b-clean.mp3": "770f5545bad4e606b2b031bafc012574730aa20e4f4e86a1c793cd06b82323cd",
+    "p02-r5/op.victory.r5b-radio.mp3": "585cdce8882aeb4fd9d7ed1a1babf3fa671062a909c4ba09240fa016f0926ded",
+    "p02-r5/op.victory.r5c-clean.mp3": "c3161033d1c689c6bcf4c61a762cb82f37d0579865d3cd11319922130674edc3",
+    "p02-r5/op.victory.r5c-radio.mp3": "42a09a5556f0cdd111846201acb772f8d9af0f06be9c52e67fd12cf9e0602621",
+    "p02-r5/op.draw.r5d-clean.mp3": "23708df0a55150892ec1f2bc798891a2eafc0e9d24bc797782cd7b54640eb63c",
+    "p02-r5/op.draw.r5d-radio.mp3": "111c3645d791d00c44cb709b25b06d7fb9985064999a8d85855078eb507d999e",
+    "p02-r5/op.capture.original.r5e-clean.mp3": "2d162f195aa542f9cb7dc5f1d38bb0e937b8f05c5a18e75ce18443c47d2821c5",
+    "p02-r5/op.capture.original.r5e-radio.mp3": "76747349f805b52a534f7ea3896de051c89476091d705b86feadc36c80893d10",
+    "p02-r5/op.capture.alt.r5f-clean.mp3": "5ca310f1a28e83ebfa801a1ca5d7c8b10a4c90ca01e3173f3a055c2a3b55d8c8",
+    "p02-r5/op.capture.alt.r5f-radio.mp3": "f21402fc4331336da176524bc45149379aa0b057900a2f6b9718ade407ffa0a1",
+    "p02-r5/op.post.lost.original.r5g-clean.mp3": "1a11c219d70bb4f825cc21382660a28dd261cab55d52f4a78efcefddbbeae9bf",
+    "p02-r5/op.post.lost.original.r5g-radio.mp3": "595d9fb5fd1afb8dfba5e1330c03c31f1282715c0401a37e91c6e3f39569d089",
+    "p02-r5/op.post.lost.alt.r5h-clean.mp3": "4d6574771e2236fac347f2c3ce5a7af0c692e536733ac8db0c5f8f6435455558",
+    "p02-r5/op.post.lost.alt.r5h-radio.mp3": "cdcda4ac7878cf75eeaa18d61f033197fb47160702d35ffe6467047579e0f492",
+    "p02-r5/op.hq.attack.original.r5i-clean.mp3": "710ebe5d2b4a7d2820100564c71217cbfede120f6e0df3f9fdd8f7e3572e0040",
+    "p02-r5/op.hq.attack.original.r5i-radio.mp3": "b00e50aa57b2b481fd5e353bb937ffd9249d7fd36f8e544a338e5cee69934ca6",
+    "p02-r5/op.hq.attack.alt.r5j-clean.mp3": "4aa0a29c452b41a4887e018f9ea608df138b36a3ff9332106876115b1153a341",
+    "p02-r5/op.hq.attack.alt.r5j-radio.mp3": "de9474f96ac2956ccee735c5fea483900e8c766efe331af097b36a2a30e00dc6",
+    "p02-r5/op.hq.critical.alt.r5k-clean.mp3": "93065a04e51372c200f36430c4d47a3b88ac6b8a690292ae56d8a60ace276bfa",
+    "p02-r5/op.hq.critical.alt.r5k-radio.mp3": "37f215c63e2021bcb9f6a0e6bfb55d57a91254172c0d8cdc24da05d3fb76df3d",
+    "p02-r5/op.hero.critical.original.r5l-clean.mp3": "5f6ac0e39471fb824e531f3e5f52a0e934c18b5b5c4fc1db0b6c380c4127d47b",
+    "p02-r5/op.hero.critical.original.r5l-radio.mp3": "f0a81f70a988d35e394a20695d0ae34bd73e1f9b5ab0c1f76f36b62aaf7a0994",
+    "p02-r5/op.hero.critical.alt.r5m-clean.mp3": "8381d4ebc72fc9f19174a4e77d23be96c0b3617a4a87c6b5c27ac1f53beaac03",
+    "p02-r5/op.hero.critical.alt.r5m-radio.mp3": "c9f1dff2fe9315e3f655c9b4646b58639a8a458fca8c36bd2e8d763ccdea0206",
+    "p02-r3/op.launch.c2-clean.mp3": "605bc3147918ae13365652f64d3c23759e7482bcfb56f46c5fd6427050ece199",
+    "p02-r3/op.launch.c2-radio.mp3": "efa10fe940ed89151ad6b32c08205efcb986862de830326546aa41e715a37832",
+    "p02-r3/op.arrival.c2-clean.mp3": "f79f4d0dd07b7486e1d7c31c0db8d31cbce7fe9e26c18075dfb276b519abcb8f",
+    "p02-r3/op.arrival.c2-radio.mp3": "923a084839694a2c26b90a9a1675677f3853018085ff2ac6c11342dbdfddc342",
+    "p02-r2/op.hq.critical.original.b3-clean.mp3": "fa1fcda359e0aef07b261f29599aab308118df10b126fca45a7cd323e6eec81c",
+    "p02-r2/op.hq.critical.original.b3-radio.mp3": "a192ef81153e3106f793dc4a87a672f14f3ccb2e919a5469c3b8529fb3b32019",
+    "p02-r4/op.defeat.d3-clean.mp3": "875357c7dcd573c24816e122d54f2ef8d77bc6fe5847e7e7a6e24c4014860f02",
+    "p02-r4/op.defeat.d3-radio.mp3": "a96af6fa9b2ef25827c04dc858d1d56676f127d41d476b98f59c7a99b7cbb7ef",
+    "p01-r5/pilot.shotdown-b-clean.mp3": "216e4674e0c1796a644b8e6cdd062f491357b23195510f0fc28a6c99956fccc8",
+    "p01-r5/pilot.shotdown-b-radio.mp3": "198a6306c436a8aaf77f123016f020ca784faf95211ffdc7154e382231bc682c",
+    "p01-r9/pilot.shotdown.alt-clean.mp3": "e9c9494effcf614cb5fc013e8a27ae0022e45d1030635b38cf6ce643e558ff75",
+    "p01-r9/pilot.shotdown.alt-radio.mp3": "d4799aca560ddda0dbeb2908bf3df63ce3bce4c5856ff4e00a095be1264ca222",
+    "p02-r6/op.capture.alt.r6f1-clean.mp3": "8f537237d4baf6464c3b10348a921fe19c361d5b0198884b5fd16c324b0e1d40",
+    "p02-r6/op.capture.alt.r6f1-radio.mp3": "a793e24ee6c29d0f3d4edb7245a98a9a1b7a5882097fac285acdbbbce0e9aabf",
+    "p02-r6/op.capture.alt.r6f2-clean.mp3": "5b41832498c6cfab4199318595c5a7b31088666faf611eb09215de7703e3bbcd",
+    "p02-r6/op.capture.alt.r6f2-radio.mp3": "dbb26d8fd27fe05e399c7153812fda7c9f24850d14d0d8b396af1484c3be2663",
+    "p02-r6/op.capture.alt.r6f3-clean.mp3": "e8dc704c69e1aee8f1d42f3a45d6e778fca94c5e9704c5db95fb583148c2f7fb",
+    "p02-r6/op.capture.alt.r6f3-radio.mp3": "de98908388c1173e18e5a3a126d7647041e0e8045dff3076f11b379665a8a51c",
+    "p02-r6/pilot.shotdown.b.r6p1-clean.mp3": "6d0b92a2dbc3518cb545f71ca4c06cecb91cd1a60452056d2f897539a78b3b06",
+    "p02-r6/pilot.shotdown.b.r6p1-radio.mp3": "969b7074cbc5515f5d7f002f2f424a0f7337404ff907d6f05e016e204478f26e",
+    "p02-r6/pilot.shotdown.b.r6p2-clean.mp3": "3ffe5383ca01ab7534ef41b417831bd2ea9faacd1dc5b7cbc438b124aae3c51d",
+    "p02-r6/pilot.shotdown.b.r6p2-radio.mp3": "fffed0b091b323fe8df1b12e51c745f6afe8bf01f54c9c14d57d9fecfb9b0061",
+    "p02-r6/pilot.shotdown.alt.r6p3-clean.mp3": "6d4f140cb69e579f5e19558c71fe5b7f631127488abdc060a22f4103520638ab",
+    "p02-r6/pilot.shotdown.alt.r6p3-radio.mp3": "929ce28ac9db7efa7e370b756c19bba0344e20d6918438a1f32cf02b3837edee",
+    "p02-r6/pilot.shotdown.alt.r6p4-clean.mp3": "2224ce88c6f53faee779b4ac979583d1e7ea0c08e26833d98ff26a5e22cbe134",
+    "p02-r6/pilot.shotdown.alt.r6p4-radio.mp3": "965c6dc303b1802a0c12fe112e84e53ee89b5cf2ae36e0d17e9efbbda2e0023c"
+  },
+  "guide_identity": {
+    "operator": "Young adult American woman, early twenties, natural light middle register. You are Rose on a live headset, speaking directly to a pilot you know well. Spontaneous conversational American English. Lively, clear, connected vowels, easy changes of pitch, audible human breath. Your confidence comes from quick thinking, not a low voice. No dramatic announcer projection.",
+    "pilot": "Young adult male American pilot in his twenties. Natural General American, energetic mid-register, a confident ace talking directly to a teammate on his headset. Spontaneous, quick, grounded acting. He will be back in the fight. No theatrical death cry or deep announcer bass."
+  },
+  "reference_sha256": {
+    "operator": "c93d69a8a90c66462c323026cdac6154d69f6837ad52dca25995be228f479202",
+    "pilot": "c4e99ad610d07600c7b15b92c0430a63391139bb7c21938b3a2580aab4d41f55"
+  },
+  "prior_selection": {
+    "pass": [
+      "op.victory.r5b",
+      "op.victory.r5c",
+      "op.draw.r5d",
+      "op.capture.original.r5e",
+      "op.capture.alt.r5f",
+      "op.post.lost.original.r5g",
+      "op.post.lost.alt.r5h",
+      "op.hq.attack.original.r5i",
+      "op.hq.attack.alt.r5j",
+      "op.hq.critical.alt.r5k",
+      "op.hero.critical.original.r5l",
+      "op.hero.critical.alt.r5m",
+      "op.launch.c2",
+      "op.arrival.c2",
+      "op.hq.critical.original.b3",
+      "op.defeat.d3"
+    ],
+    "fail": {
+      "op.victory.r5a": "重音/节奏"
+    }
+  },
+  "formal_comparisons": [
+    "pilot.shotdown.b",
+    "pilot.shotdown.alt"
+  ]
+}

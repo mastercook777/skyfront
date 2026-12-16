@@ -1,0 +1,95 @@
+{
+  "batch": "P02-R6",
+  "decisions": {
+    "op.victory.r5b": {
+      "status": "pass",
+      "issues": [],
+      "note": "P02-R5 已通过，原文件沿用。"
+    },
+    "op.victory.r5c": {
+      "status": "pass",
+      "issues": [],
+      "note": "P02-R5 已通过，原文件沿用。"
+    },
+    "op.draw.r5d": {
+      "status": "pass",
+      "issues": [],
+      "note": "P02-R5 已通过，原文件沿用。"
+    },
+    "op.capture.original.r5e": {
+      "status": "pass",
+      "issues": [],
+      "note": "P02-R5 已通过，原文件沿用。"
+    },
+    "op.capture.alt.r5f": {
+      "status": "pass",
+      "issues": [],
+      "note": "P02-R5 已通过，原文件沿用。"
+    },
+    "op.post.lost.original.r5g": {
+      "status": "pass",
+      "issues": [],
+      "note": "P02-R5 已通过，原文件沿用。"
+    },
+    "op.post.lost.alt.r5h": {
+      "status": "pass",
+      "issues": [],
+      "note": "P02-R5 已通过，原文件沿用。"
+    },
+    "op.hq.attack.original.r5i": {
+      "status": "pass",
+      "issues": [],
+      "note": "P02-R5 已通过，原文件沿用。"
+    },
+    "op.hq.attack.alt.r5j": {
+      "status": "pass",
+      "issues": [],
+      "note": "P02-R5 已通过，原文件沿用。"
+    },
+    "op.hq.critical.alt.r5k": {
+      "status": "pass",
+      "issues": [],
+      "note": "P02-R5 已通过，原文件沿用。"
+    },
+    "op.hero.critical.original.r5l": {
+      "status": "pass",
+      "issues": [],
+      "note": "P02-R5 已通过，原文件沿用。"
+    },
+    "op.hero.critical.alt.r5m": {
+      "status": "pass",
+      "issues": [],
+      "note": "P02-R5 已通过，原文件沿用。"
+    },
+    "op.launch.c2": {
+      "status": "pass",
+      "issues": [],
+      "note": "P02-R5 已通过，原文件沿用。"
+    },
+    "op.arrival.c2": {
+      "status": "pass",
+      "issues": [],
+      "note": "P02-R5 已通过，原文件沿用。"
+    },
+    "op.hq.critical.original.b3": {
+      "status": "pass",
+      "issues": [],
+      "note": "P02-R5 已通过，原文件沿用。"
+    },
+    "op.defeat.d3": {
+      "status": "pass",
+      "issues": [],
+      "note": "P02-R5 已通过，原文件沿用。"
+    },
+    "pilot.shotdown.b": {
+      "status": "pass",
+      "issues": [],
+      "note": "R12 正式版原音对照，沿用 P01-R11 已通过记录。"
+    },
+    "pilot.shotdown.alt": {
+      "status": "pass",
+      "issues": [],
+      "note": "R12 正式版原音对照，沿用 P01-R11 已通过记录。"
+    }
+  }
+}
