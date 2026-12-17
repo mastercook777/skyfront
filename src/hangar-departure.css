@@ -49,3 +49,13 @@
 .departure-reel .dep-kicks button{min-width:65px}
 .departure-reel .dep-chapters button[aria-pressed=true]{background:#ffbd76;color:#081b2c}
 #hangar[data-departure=fighter] .dep-chapters button:nth-child(4){display:none}
+
+.departure-reel .dep-board{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.dep-story .dep-back{top:auto;bottom:3cqh;right:2cqh;opacity:.68;padding:1.3cqh 1.8cqh}
+.dep-story .dep-controls,.dep-story .dep-chapters{left:4%;width:80%;max-width:80%;gap:1cqh;box-sizing:border-box;justify-content:center}
+.dep-story .dep-controls{bottom:2cqh;padding:.8cqh 1.2cqh;height:clamp(40px,10cqh,56px)}
+.dep-story .dep-chapters{top:auto;bottom:calc(3cqh + clamp(40px,10cqh,56px));flex-wrap:nowrap}
+.dep-story .dep-chapters button,.dep-story .dep-controls button{min-height:34px;padding:1cqh 1.8cqh;font:600 clamp(11px,2.8cqh,16px) system-ui;white-space:nowrap;letter-spacing:0}
+.dep-story .dep-controls output{font:600 clamp(11px,2.6cqh,16px) monospace;color:#eaf6ff;width:7ch;white-space:nowrap}
+.dep-story .dep-controls .dep-cut,.dep-story .dep-chapters button:first-child{color:#ffca83;border-color:#f4b560}
+.dep-story:has(.dep-controls[hidden]) .dep-back{opacity:.42}

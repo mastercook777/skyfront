@@ -1,6 +1,18 @@
 # Carrier Command Hub
 
-## Flight Deck 01 · 0.5.346 · 2026-12-17
+## Flight Deck 01 · 0.5.350 · 2026-12-17
+
+[Board 01](https://mastercook777.github.io/skyfront/hangar.html?departure=1&board=1&rev=350). SORTIE plays the whole rehearsal. Tap the image or wait for completion, then scrub and switch cut-ins off at the same timecode. The lower row offers montage, individual shots and full replay. Existing op/direction radio, ready, pilot, panel and arm plates are placeholders. The mirrored Rose panel faces inward. Eye band and grip share a diagonal. Keep the main fold and launch pass unobstructed. No final art, lip or timing approval yet.
+
+| Shot | Mech | Fighter |
+|---|---|---|
+| Rose on comms | 5.03–6.22 | 2.63–3.82 |
+| Ash looks up | 7.25–8.50 | 4.85–6.10 |
+| Grip and green cue | 8.50–9.16 | 6.10–6.76 |
+
+K2 approved as default for departure rehearsals. The original kick and K1 remain in the separate comparison. No change to the standard Hub, OP, live match or flight path.
+
+### R05 launch studies
 
 [Launch A/B](https://mastercook777.github.io/skyfront/hangar.html?departure=1&kick=K1&rev=346). Add kick=R4, K1 or K2 to the full departure rehearsal. Tap a take while paused to replay −1.90 s through +2.16 s around release. The choice carries through chapter, full and FIGHTER replays. Explicit fold studies stay independent. Only the first second of kick varies. Other R04 departure sounds accepted by producer. See [mix notes](../audio-credits.md#flight-deck-r05).
 

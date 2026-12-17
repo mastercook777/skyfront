@@ -1,3 +1,6 @@
+## v0.5.350 — Departure storyboard
+- Review Rose clearance, Ash's eyes and the throttle throw over the live deck in both form previews. Scrub and compare against the unobstructed camera. Set the approved K2 hit as the full rehearsal default.
+
 ## v0.5.349 — Battle loss presentation
 - Ship the approved 348 airborne crash, grounded knee lock, breakup and hero-card redeployment in normal matches. Keep training, damage, ordinary impacts and the seven-second respawn clock unchanged. The instant replay controls remain opt-in.
 

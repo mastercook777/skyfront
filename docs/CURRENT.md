@@ -1,4 +1,4 @@
-# Current handoff — v0.5.349
+# Current handoff — v0.5.350
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -10,9 +10,9 @@ Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [Play Bastion vs Vanguard](https://mastercook777.github.io/skyfront/game-astra.html?model=bastion&battle=1&camera=battle&rev=344) · [Play Vanguard vs Bastion](https://mastercook777.github.io/skyfront/game.html?prepare=1&rival=bastion&rev=344) · [Balance Lab](https://mastercook777.github.io/skyfront/balance.html?rev=344). Bastion has four initial exclusive passives plus nine shared cards; no baseline weapon changes. Vanguard commits to a legal near-target air landing or running blade approach; normal swap/windup and melee damage remain intact. Report includes rivalVanguardAI rush, landing and strike data. TypeScript and 50 focused tests passed; phone playtest pending.
 
-## Departure audio · v0.5.346
+## Departure storyboard · v0.5.350
 
-[Launch test](https://mastercook777.github.io/skyfront/hangar.html?departure=1&kick=K1&rev=346). Producer accepted the R04 departure sounds except the first second of launch, which felt like escaping air. Keep those layers fixed. Compare the original, K1 and K2 on pause or after SORTIE. Both candidates await review. No gameplay or default mix changes.
+[Phone review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&board=1&rev=350). K2 accepted and default in full rehearsals. Board 01 uses existing OP art to block Rose, eyes and throttle. Pause to compare with pure 3D or replay. Both forms follow the same release-relative marks. Awaiting timing and composition review before dedicated art or animation refinement. No production battle handoff.
 
 ## Hero loss · production v0.5.349
 

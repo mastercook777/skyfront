@@ -72,7 +72,7 @@ export function loadScore(ctx:BaseAudioContext,study:string|null=null){
  }
  if(study===null){
   for(const id of Object.keys(deckScore) as DeckSound[]){
-   const url=scoreURL('sfx-lab/r4/'+id+'.wav');
+   const url=scoreURL(id==='kick'?'sfx-lab/r5/K2.wav':'sfx-lab/r4/'+id+'.wav');
    clips.set(id,decode(fetch(url).then(r=>r.arrayBuffer())));
   }
  }
@@ -134,11 +134,11 @@ export function departureSound(study:string|null=null,review:KickTake|null=null)
  function init(ctx:AudioContext){
   const clips=loadScore(ctx,study);
   if(review&&!study){
-   const original=clips.get('kick')!;
-   kicks.set('R4',original);
+   kicks.set('K2',clips.get('kick')!);
    for(const id of kickTakes){
-    if(id==='R4')continue;
-    const buffer=fetch(scoreURL('sfx-lab/r5/'+id+'.wav')).then(r=>r.arrayBuffer())
+    if(id==='K2')continue;
+    const path=id==='R4'?'sfx-lab/r4/kick.wav':'sfx-lab/r5/K1.wav';
+    const buffer=fetch(scoreURL(path)).then(r=>r.arrayBuffer())
      .then(bytes=>ctx.decodeAudioData(bytes)).catch(()=>null);
     kicks.set(id,buffer);
    }

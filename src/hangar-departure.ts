@@ -1,3 +1,4 @@
+import {departureBoard} from './departure-board';
 import {renderThrottle} from './sortie-clearance';
 import type * as T from 'three';
 import type {SceneScope} from './scene-scope';
@@ -18,7 +19,10 @@ type Setup={
  cutIn:boolean;study:string|null;grip:boolean;duck:(active:boolean)=>void;busy:()=>boolean;pause:()=>void;resume:()=>void;interfaceAt:(t:number)=>void;
 };
 export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,parked,cutIn,study,grip,duck,busy,pause,resume,interfaceAt}:Setup){
- let kick=study===null?kickReview(new URL(location.href).searchParams.get('kick')):null;
+ const storyboard=study===null&&new URL(location.href).searchParams.get('board')==='1';
+ let boardOn=storyboard;
+ if(storyboard){cutIn=false;grip=false;}
+ let kick=!storyboard&&study===null?kickReview(new URL(location.href).searchParams.get('kick')):null;
  const deck=launchDeck(bay.scene),sound=departureSound(study,kick);
  const reel=document.createElement('div');
  reel.className='departure-reel';reel.hidden=true;
@@ -28,7 +32,7 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
  const range=controls.querySelector('input')!,play=controls.querySelector('button')!;
  const back=reel.querySelector('button')!;
  const toggle=controls.querySelector<HTMLButtonElement>('.dep-cut')!;
- const inserts=['ready','pressed'].map(frame=>{
+ const inserts=(storyboard?[]:['ready','pressed']).map(frame=>{
   const image=scope.image(new Image());
   image.src=import.meta.env.BASE_URL+'op/sortie/release-'+frame+'.webp';
   image.alt='';image.className='dep-insert';image.hidden=true;reel.append(image);
@@ -52,6 +56,11 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
   })).then(images=>{throttle=images;if(active&&!playing)redraw();}).catch(()=>{grip=false;requested=false;selectCut(cutIn);});
  }
  function selectCut(enabled:boolean){
+  if(storyboard){
+   toggle.textContent=boardOn?'看纯 3D':'看分镜';
+   toggle.setAttribute('aria-label',toggle.textContent);
+   toggle.setAttribute('aria-pressed',String(boardOn));return;
+  }
   if(grip)loadThrottle();
   cutIn=enabled;toggle.setAttribute('aria-label','Cycle cockpit inserts');
   toggle.textContent=enabled&&!flight?(grip?'2D + PUSH':'2D'):grip?'PUSH':'3D';
@@ -100,7 +109,24 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
  // Keep the cinematic clean. Pause or finish to inspect the cue groups.
  let effectsOnly=false;
  const chapters=document.createElement('div');
- if(study===null){
+ const stamp=document.createElement('output');
+ const board=storyboard?departureBoard(scope,reel,()=>{if(active&&!playing)redraw();}):null;
+ if(board){
+  reel.classList.add('dep-story');
+  controls.insertBefore(stamp,toggle);
+  chapters.className='dep-chapters';chapters.hidden=true;
+  const spans=[[-4.46,.80],[-4.36,-2.64],[-2.04,-.61],[-.92,.66]];
+  ['三镜连播','01  Rose','02  Ash','03  推杆','全片'].forEach((label,i)=>{
+   const button=document.createElement('button');
+   button.textContent=label;chapters.append(button);
+   scope.events(button).addEventListener('click',()=>{
+    const {release}=departureAt(0,flight);
+    t=i===4?0:release+spans[i][0];until=i===4?Infinity:release+spans[i][1];
+    run();
+   });
+  });
+  reel.append(chapters);
+ }else if(study===null){
   chapters.className='dep-chapters';
   chapters.hidden=true;
   chapters.innerHTML='<button aria-pressed="false">仅音效</button><button>进场</button><button>升台</button><button>变形</button><button>弹射</button><button>全片</button>';
@@ -142,6 +168,10 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
  const styles=['ui','seat','room','zoom','x','y','red','flash'];
  function redraw(){
   const {form,height,distance,red,ignition,lock,release,flash,hit,inset,throttle:travel,lateral,altitude,pitch,yaw,roll,cut,pressed}=departureAt(t,flight);
+  if(board){
+   board.draw(t,release,boardOn);
+   if(!playing)stamp.textContent=t.toFixed(2)+' s';
+  }
   for(const [i,image] of art.entries())image.hidden=!cutIn||!cut||i!==Number(pressed);
   panel.hidden=!(grip&&inset>0&&throttle.length&&ctx);
   if(!panel.hidden&&ctx){
@@ -179,6 +209,7 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
  }
  function freeze(){
   request++;until=Infinity;scope.cancelFrame(raf);playing=false;sound.stop();
+  if(board)stamp.textContent=t.toFixed(2)+' s';
   chapters.hidden=false;controls.hidden=false;play.textContent=t>=finish?'REPLAY':'PLAY';
  }
  function tick(now:number){
@@ -197,7 +228,7 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
  function exit(){
   if(!active)return;
   effectsOnly=false;
-  chapters.querySelector('button')?.setAttribute('aria-pressed','false');
+  if(!board)chapters.querySelector('button')?.setAttribute('aria-pressed','false');
   freeze();active=false;reel.hidden=true;delete app.dataset.departure;
   app.style.removeProperty('--dep-glass');
   styles.forEach(k=>app.style.removeProperty('--dep-'+k));
@@ -224,6 +255,7 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
  });
  scope.events(reel).addEventListener('click',e=>{
   if(e.target===back)exit();
+  else if(board&&e.target===toggle){boardOn=!boardOn;selectCut(false);redraw();}
   else if(e.target===toggle){
    const full=grip&&!flight&&!cutIn&&art.length>0;
    grip=full||(!grip&&!cutIn);selectCut(full);redraw();
