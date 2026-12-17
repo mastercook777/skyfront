@@ -28,15 +28,15 @@ describe('Hub battle preparation',()=>{
 });
 
 import {productionBattleFrame,releasedBattleFrames} from './frame-release';
-it('locks the implemented Bastion out of the normal Hub and direct launch contract',()=>{
+it('ships Bastion through Hub and direct launch without changing default or training',()=>{
  const setup={cards:PRESETS.heavyMixed,opponent:'mirror' as const};
  const requested=hubLaunchHref(setup,'bastion');
- expect(requested).toBe(hubLaunchHref(setup));
+ expect(requested).not.toBe(hubLaunchHref(setup));
  const q=new URL(requested,'https://example.test/').searchParams;
- expect(q.has('frame')).toBe(false);
+ expect(q.get('frame')).toBe('bastion');
  expect(parseHubLaunch(q)).toEqual(setup);
- expect(releasedBattleFrames.bastion).toBe(false);
- for(const input of ['','frame=bastion','frame=BASTION','model=bastion','frame=bastion&sim=1','frame=bastion&deploy=hub','frame=bastion&prepare=1','frame=unknown']){
+ expect(releasedBattleFrames.bastion).toBe(true);
+ for(const input of ['','frame=BASTION','model=bastion','frame=bastion&sim=1','frame=unknown']){
   expect(productionBattleFrame(new URLSearchParams(input))).toBe('vanguard');
  }
 });
@@ -44,7 +44,8 @@ it('locks the implemented Bastion out of the normal Hub and direct launch contra
 import {productionBattleVisual} from './battle-frames';
 it('only accepts a VF-02 deck handoff for a real non-simulator Hub launch',()=>{
  const q=new URLSearchParams('deploy=hub&preview=bastion&frame=bastion');
- expect(productionBattleVisual(q).frame).toBe('vanguard');
+ expect(productionBattleVisual(q).frame).toBe('bastion');
+ expect(productionBattleVisual(new URLSearchParams('prepare=1&frame=bastion')).frame).toBe('bastion');
  expect(productionBattleVisual(q,'vanguard').frame).toBe('vanguard');
  expect(productionBattleVisual(q,'bastion').frame).toBe('bastion');
  expect(productionBattleVisual(new URLSearchParams('prepare=1'),'bastion').frame).toBe('vanguard');

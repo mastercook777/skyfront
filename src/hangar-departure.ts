@@ -127,6 +127,10 @@ export function installDeparture({scope,linked,veteran,app,renderer,camera,bay,l
  const chapters=document.createElement('div');
  const stamp=document.createElement('output');
  const board=storyboard?departureBoard(scope,reel,()=>{if(active&&!playing)redraw();},veteran):null;
+ function selectPilot(next:boolean){
+  if(!linked||active||next===veteran)return;
+  veteran=next;board?.selectPilot(next);sound.selectPilot(next);
+ }
  if(board&&!linked){
   reel.classList.add('dep-story');
   if(veteran)reel.classList.add('dep-bastion');
@@ -305,12 +309,11 @@ export function installDeparture({scope,linked,veteran,app,renderer,camera,bay,l
  scope.events(app).addEventListener('click',e=>{
   if(active&&!reel.contains(e.target as Node)){e.preventDefault();e.stopImmediatePropagation();return;}
   if(!(e.target instanceof Element&&e.target.closest('#sortie'))||app.dataset.view==='simulator'||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-  // A normal Hub inspection never selects the VF-02 for combat.
-  if(linked&&lift.frame!==(veteran?'bastion':'vanguard'))return;
   if(linked&&app.dataset.ready!=='true')return;
   e.preventDefault();e.stopImmediatePropagation();
   settleArrival();
   if(busy()||lift.busy||transfer.active||app.dataset.ready!=='true')return;
+  selectPilot(lift.frame==='bastion');
   pause();active=true;flight=transfer.flight;t=0;
   lab.hidden=flight;duck(true);selectCut(cutIn);
   finish=departureAt(0,flight).finish;range.max=String(finish);
@@ -354,5 +357,5 @@ export function installDeparture({scope,linked,veteran,app,renderer,camera,bay,l
  });
  scope.events(renderer.domElement).addEventListener('webglcontextlost',()=>linked?commit(true):exit());
  scope.own(()=>{if(active&&!committed)duck(false);sound.stop();exhaust?.dispose();deck.dispose();reel.remove();});
- return {get active(){return active;},redraw};
+ return {get active(){return active;},redraw,selectPilot};
 }

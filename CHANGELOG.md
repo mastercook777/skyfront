@@ -1,3 +1,6 @@
+## v0.5.371 — BASTION joins the flight deck
+- Select VF-02 in the Hangar and keep the selected frame through loadout, launch, cloud flight, battle, rematch and return to Hub. Add the accepted pilot to battle radio, HUD and after-action reports with P03 recordings and timed mouth animation. Vanguard remains the default and training frame.
+
 ## v0.5.370 — Pre-Astra full-game archive
 - Pin v0.5.190 (the direct parent of the first Astra 06.1 review) as a complete isolated game build. Expose full opening, Title and direct match in the workspace and development history; verify all historical scene entry assets and the frozen version manifest.
 

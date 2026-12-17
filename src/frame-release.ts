@@ -1,11 +1,10 @@
 import type {HeroFrame} from './hero';
 
 // Product availability is separate from the set of implemented combat frames.
-// Bastion's battle implementation is ready; pilot, comms and departure assets
-// are not released yet. Never infer availability from a Hangar preview or Lab.
+// Keep historical models and simulator lessons independent of the roster.
 export const releasedBattleFrames:Readonly<Record<HeroFrame,boolean>>=Object.freeze({
  vanguard:true,
- bastion:false,
+ bastion:true,
 });
 
 export function releasedBattleFrame(requested:unknown):HeroFrame{

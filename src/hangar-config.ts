@@ -24,7 +24,7 @@ export function installHubConfig(root:HTMLElement,scope=new SceneScope()){
  };
  if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(syncRail);observer.observe(root);observer.observe(foot);observer.observe(nav);scope.own(()=>observer.disconnect());}else scope.events(window).addEventListener('resize',syncRail);syncRail();
  const updateHref=()=>{
-  if(mode!=='simulator')launch.setAttribute('href',hubLaunchHref(committed));
+  if(mode!=='simulator')launch.setAttribute('href',hubLaunchHref(committed,root.dataset.dockFrame==='bastion'?'bastion':'vanguard'));
   if(mode==='operation'&&root.dataset.briefing==='c2'){
    const key=namedPresets.find(([id])=>ids(PRESETS[id as Preset]).join(',')===ids(committed.cards).join(','));
    lineupSummary(root,committed.cards,key?.[1]??'Custom deck');
@@ -75,5 +75,5 @@ export function installHubConfig(root:HTMLElement,scope=new SceneScope()){
  });
  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();if(chooser){const control=chooser==='preset'?preset:rival;dismissChoices();control.focus({preventScroll:true});}else close(true);}});
  scope.events(window).addEventListener('pageshow',e=>{if(e.persisted){committed=readBattleSetup();close();updateHref();}});
- return {open:show,mode(next:HubMode){mode=next;close();entry.hidden=mode!=='operation';syncRail();updateHref();}};
+ return {open:show,updateHref,mode(next:HubMode){mode=next;close();entry.hidden=mode!=='operation';syncRail();updateHref();}};
 }

@@ -1,3 +1,5 @@
+import {bastionRadio,bastionResults} from './bastion-radio';
+import {bastionFaces} from './bastion-face';
 import {resultBuffer,resultVoices} from './result-voice';
 import {productionCommsProfile,useBattleRadio,useDebrief} from './comms-profile';
 import {fetchAssetBlob,decodeAssetImage,releaseAssetImage} from './asset-network';
@@ -14,7 +16,7 @@ import {arrivalCall,calls,radioCel,type Call} from './battle-radio';
 import {radioFrames,type RadioFrames} from './radio-face';
 type Cue={id:string;eventId?:string;role:Role;text:string;phase:'sortie'|'battle'|'result';window:{start:number;end:number}|null;priority:number;encoded_seconds:{radio:number};files:{radio:string}};
 type Portraits=Record<Role,HTMLCanvasElement[]>;
-type Assets={cues:Map<string,Cue>;buffers:Map<string,AudioBuffer>;portraits:Partial<Portraits>;radio?:RadioFrames;calls:Map<string,Call>};
+type Assets={cues:Map<string,Cue>;buffers:Map<string,AudioBuffer>;portraits:Partial<Portraits>;radio?:RadioFrames;veteran?:RadioFrames['pilot'];calls:Map<string,Call>};
 const base=import.meta.env.BASE_URL;
 const poolVersion=()=>productionCommsProfile().pool;
 const poolEnabled=()=>poolVersion()==='r8'||poolVersion()==='r12';
@@ -40,7 +42,36 @@ async function frames(role:Role){
  }
  canvas.width=canvas.height=patch.width=patch.height=1;releaseAssetImage(art);releaseAssetImage(atlas);return results;
 }
-export function prewarmComms(scope:SceneScope){
+// Never mutate the cached Vanguard roster: the player can return to the Hub
+// and swap pilots repeatedly within one document. The carrier owns launch.
+let heavy:Promise<Assets>|undefined;
+async function heavyComms(scope:SceneScope):Promise<Assets>{
+ const pilot=[...bastionRadio,...bastionResults];
+ const [common,faces,buffers]=await Promise.all([
+  prewarmComms(scope),bastionFaces().catch(()=>undefined),
+  Promise.all(pilot.map(line=>resultBuffer(line).catch(()=>undefined)))
+ ]);
+ const a:Assets={...common,veteran:faces,cues:new Map(),calls:new Map(),buffers:new Map()};
+ for(const [id,cue] of common.cues){
+  if(cue.role!=='operator'||id==='op.launch')continue;
+  a.cues.set(id,cue);
+  const call=common.calls.get(id),buffer=common.buffers.get(id);
+  if(call)a.calls.set(id,call);
+  if(buffer)a.buffers.set(id,buffer);
+ }
+ pilot.forEach((line,i)=>{
+  const buffer=buffers[i];if(!buffer)return;
+  const result=bastionResults.includes(line),down=line.id.startsWith('pilot.shotdown');
+  a.buffers.set(line.id,buffer);a.calls.set(line.id,line);
+  a.cues.set(line.id,{id:line.id,role:'pilot',text:line.text,phase:result?'result':'battle',
+   eventId:result?line.id:down?'pilot.shotdown':'pilot.takedown',priority:result?2:down?5:3,
+   window:result?{start:3.8,end:7}:null,encoded_seconds:{radio:buffer.duration},files:{radio:line.path}});
+ });
+ if(!faces||buffers.some(b=>!b))heavy=undefined;
+ return a;
+}
+export function prewarmComms(scope:SceneScope,bastion=false):Promise<Assets>{
+ if(bastion)return heavy??=heavyComms(scope);
  if(preload)return preload;
  preload=(async()=>{
   const a:Assets={cues:new Map(),buffers:new Map(),portraits:{},calls:new Map()};
@@ -86,20 +117,20 @@ export class LiveComms{
  private root=document.createElement('div');private image=document.createElement('canvas');private text=document.createElement('p');private face=document.createElement('div');
  constructor(private game:HTMLElement,private sortie:HTMLElement,private result:HTMLElement,private scope:SceneScope,private duck:(active:boolean)=>void){
   this.root.className='lc-card';const query=new URL(location.href).searchParams;this.root.dataset.cut=cutVersion();this.root.dataset.mirror=String(!dialogueClock()&&query.get('pilotMirror')!=='0');this.root.hidden=true;this.root.setAttribute('aria-hidden','true');this.face.className='lc-face';this.face.append(this.image);this.text.className='lc-subtitle';this.root.append(this.face,this.text);game.append(this.root);
-  game.dataset.commsExperiment='loading';void prewarmComms(scope).then(a=>{if(this.closed)return;this.assets=a;game.dataset.commsExperiment='ready';game.dataset.commsVoices=String(a.buffers.size);game.dataset.commsPortraits=String(Object.keys(a.portraits).length);});
+  game.dataset.commsExperiment='loading';void prewarmComms(scope,game.dataset.playerFrame==='bastion').then(a=>{if(this.closed)return;this.assets=a;game.dataset.commsExperiment='ready';game.dataset.commsVoices=String(a.buffers.size);game.dataset.commsPortraits=String(Object.keys(a.portraits).length);});
   scope.own(()=>this.dispose());scope.onDeparture(()=>this.stop());scope.events(document).addEventListener('visibilitychange',()=>{if(document.hidden)this.stop();});scope.events(window).addEventListener('pagehide',()=>this.stop());
  }
  setMix(enabled:boolean,volume:number){this.enabled=enabled;this.volume=volume;if(this.gain){const ctx=audioContext();this.gain.gain.setTargetAtTime(enabled?volume:0,ctx.currentTime,.035);}if(this.sortieGain){const ctx=audioContext();this.sortieGain.gain.setTargetAtTime(enabled?volume:0,ctx.currentTime,.035);}if(!enabled)this.duck(false);}
  reset(){this.stop();delete this.game.dataset.sortieVoiceScheduled;this.prior=initial();this.lastOrdinary=this.lastHQ=-Infinity;this.ordinaryCount=0;this.criticalHQ=this.criticalHero=false;this.resultStart=-1;this.resultIds=[];this.fired.clear();this.picker.reset();}
  stop(keepSortieAudio=false){if(!keepSortieAudio)this.stopSortieAudio();if(this.source){try{this.source.stop();}catch{}this.source.disconnect();this.source=null;}this.gain?.disconnect();this.gain=null;this.current=null;this.root.hidden=true;this.root.style.removeProperty('opacity');this.text.hidden=false;this.lastFrame='';delete this.game.dataset.commsCue;delete this.game.dataset.commsVariant;delete this.game.dataset.commsCueStart;delete this.game.dataset.commsCueEnd;this.duck(false);}
  private begin(id:string,kind:Playing['kind'],now:number,elapsed=0){
-  // The VF-02 arrival keeps Rose and the objective. Ash is not its pilot.
-  if(this.game.dataset.playerFrame==='bastion'&&id.startsWith('pilot.'))return false;
   const cue=this.assets?.cues.get(id),call=this.assets?.calls.get(id);
+  const heavy=cue?.role==='pilot'&&this.game.dataset.playerFrame==='bastion';
   const frames=call?this.assets?.radio:cue&&this.assets?.portraits[cue.role];
-  if(!cue||!frames||elapsed>=cue.encoded_seconds.radio)return false;
+  if(!cue||(!frames&&!heavy)||elapsed>=cue.encoded_seconds.radio)return false;
   this.stop(kind==='sortie');this.current={cue,kind,start:now-elapsed,end:now-elapsed+cue.encoded_seconds.radio};
-  this.root.dataset.kind=kind;this.root.dataset.role=cue.role;this.root.dataset.brief=String(id==='op.arrival');this.face.hidden=kind==='sortie'&&id==='op.arrival'&&this.root.dataset.cut!=='c03';
+  this.root.dataset.kind=kind;this.root.dataset.role=cue.role;this.root.dataset.brief=String(id==='op.arrival');this.face.hidden=heavy?!this.assets?.veteran:kind==='sortie'&&id==='op.arrival'&&this.root.dataset.cut!=='c03';
+  this.root.dataset.take=call?.take??id;
   // CSS consumes this variable from a bundled stylesheet under assets/.
   // Resolve public art against the game document before passing it to CSS.
   const plate=new URL(base+(cue.role==='operator'?'hub/bridge-foreground-p10.webp':'op/cockpit-frame.webp'),document.baseURI);
@@ -122,7 +153,7 @@ export class LiveComms{
   if(elapsed>=p.end-p.start){this.stop(p.kind==='sortie');return;}
   if(p.kind==='battle'){
    const fits=this.rail();
-   if(!fits&&p.cue.id!=='op.arrival'){this.stop();return;}
+   if(!fits&&p.cue.id!=='op.arrival'&&!(p.cue.role==='pilot'&&this.game.dataset.playerFrame==='bastion')){this.stop();return;}
    // Very short landscapes have no safe portrait rail. Keep the brief
    // audible without covering movement controls or restarting the source.
    this.root.style.visibility=fits?'':'hidden';
@@ -132,7 +163,8 @@ export class LiveComms{
   const role=p.cue.role,call=this.assets?.calls.get(p.cue.id);
   const cel=call?radioCel(call,elapsed):paintedSpeakingCel(elapsed,mouthDefaults[role].tempo);
   const key=role+':'+cel;
-  const f=call?this.assets?.radio?.[role][call.mood][cel]:this.assets?.portraits[role]?.[cel];
+  const frames=role==='pilot'&&this.game.dataset.playerFrame==='bastion'?this.assets?.veteran:this.assets?.radio?.[role];
+  const f=call?frames?.[call.mood][cel]:this.assets?.portraits[role]?.[cel];
   if(!f||key===this.lastFrame)return;
   this.face.dataset.mood=call?.mood??'';
   this.face.dataset.cel=String(cel);
@@ -151,7 +183,11 @@ export class LiveComms{
   this.root.style.setProperty('--lc-font',font+'px');
   if(this.root.dataset.brief==='true'&&this.text.scrollHeight+24>room)
    this.root.style.setProperty('--lc-font','10px');
-  const textHeight=this.text.scrollHeight;this.root.style.setProperty('--lc-face-height',Math.max(18,Math.min(w*.65,room*.48,room-textHeight-4))+'px');
+  // Leave space for the VF-02 chin guard when the spoken line wraps.
+  const pilot=this.root.dataset.role==='pilot'&&this.game.dataset.playerFrame==='bastion';
+  const height=Math.max(18,Math.min(w*.65,room*(pilot?.68:.48),room-this.text.scrollHeight-4));
+  this.root.style.setProperty('--lc-face-height',height+'px');
+  this.image.style.objectFit=pilot&&height<w*.42?'contain':'';
   return this.root.scrollHeight<=room+2;
  }
  sortieAt(t:number,clock:number|null=null){if(t<0){this.stop();return;}if(this.diagonal&&clock!==null)this.scheduleSortie(clock);

@@ -1,3 +1,4 @@
+import {bastionResults} from './bastion-radio';
 import {audioContext} from './runtime-audio';
 import {fetchAssetBlob} from './asset-network';
 import {selected,type RadioLine} from './battle-radio';
@@ -29,10 +30,11 @@ export const resultVoices=tracks.map(track=>{
  const role=row.runtimeId.startsWith('pilot.')?'pilot' as const:'operator' as const;
  return {...track,role,id:row.runtimeId,text:row.text,path:'voice-review/p02-r7/'+row.files.radio.path};
 });
-export function resultLines(result:Result,timed:boolean){
+export function resultLines(result:Result,timed:boolean,bastion=false){
  // "Time's up" would be incorrect on simultaneous HQ loss.
  if(result==='draw'&&!timed)return [];
- return resultVoices.filter(line=>line.id.endsWith('.'+result));
+ const rows=resultVoices.filter(line=>line.id.endsWith('.'+result));
+ return bastion?[...rows.filter(line=>line.role==='operator'),...bastionResults.filter(line=>line.id==='pilot.'+result)]:rows;
 }
 
 // The Hub prewarm and the report share decoded masters, including in-flight requests.

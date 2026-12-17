@@ -1,6 +1,7 @@
 import {activateAudio,audioContext} from './runtime-audio';
 import {decodeAssetImage,releaseAssetImage} from './asset-network';
 import {radioCel} from './battle-radio';
+import {bastionPortrait,drawBastionFace} from './bastion-face';
 import {speak} from './radio-face';
 import {resultBuffer,resultLines,type Result} from './result-voice';
 import {HQ_HP} from './match';
@@ -22,6 +23,7 @@ export class Debrief{
  private card:HTMLElement;
  private lines:Line[]=[];
  private art?:HTMLImageElement;
+ private pilot?:HTMLImageElement;
  private mood:'win'|'danger'|'focus'='focus';
  private cues:{line:Line;node:AudioBufferSourceNode;at:number;end:number}[]=[];
  private bus?:GainNode;
@@ -29,7 +31,7 @@ export class Debrief{
  private last='';
  private playing=false;
  private current?:Line;
- constructor(private root:HTMLElement,private volume:()=>number,preview?:(r:Result)=>void){
+ constructor(private root:HTMLElement,private volume:()=>number,preview?:(r:Result)=>void,private bastion=false){
   root.dataset.debrief='1';
   this.card=root.querySelector('.resultCard')!;
   this.card.insertAdjacentHTML('afterbegin',panel);
@@ -68,13 +70,16 @@ export class Debrief{
    row.querySelector('small')!.textContent=i?'RIVAL HQ':'YOUR HQ';
    row.insertAdjacentHTML('beforeend','<strong>'+hp+'</strong><span class="integrity"><i style="width:'+hp/HQ_HP*100+'%"></i></span>');
   });
-  this.lines=resultLines(result,timed);
+  this.lines=resultLines(result,timed,this.bastion);
   this.mood=result==='victory'?'win':result==='defeat'?'danger':'focus';
   const art=this.art=new Image();
   art.src=base+'comms/'+(this.mood==='focus'?'front-c01':this.mood+'-c02')+'.webp';
   void decodeAssetImage(art).then(()=>{
-   if(this.art===art){this.last='';this.tick();this.view.dataset.ready='1';}
+   if(this.art===art){this.last='';this.tick();}
   }).catch(()=>{if(this.art===art)this.view.dataset.ready='0';});
+  if(this.bastion&&result!=='draw')void bastionPortrait().then(img=>{
+   if(this.art===art){this.pilot=img;this.last='';this.tick();}
+  }).catch(()=>{});
   this.button.hidden=!this.lines.length||!this.volume();
   this.button.textContent='▶ PLAY';
   this.button.setAttribute('aria-label','Play result voices');
@@ -88,15 +93,20 @@ export class Debrief{
   this.view.dataset.cel=String(cel);
   if(this.view.dataset.role!==role){
    this.view.dataset.role=role;
-   this.view.querySelector('strong')!.textContent=role==='pilot'?'ASH':'ROSE';
+   this.view.querySelector('strong')!.textContent=role==='pilot'?(this.bastion?'BASTION':'ASH'):'ROSE';
    this.view.querySelector('small')!.textContent=role==='pilot'?'PILOT':'OPERATOR';
    this.view.querySelector('p')!.textContent=line?.text??'Both headquarters destroyed.';
   }
-  if(!this.art?.naturalWidth)return;
+  this.view.dataset.take=line?.take??'';
   const c=this.view.querySelector('canvas')!.getContext('2d')!;
+  const pilot=this.bastion&&role==='pilot';
+  const art=pilot?this.pilot:this.art;
+  this.view.dataset.ready=art?.naturalWidth?'1':'0';
+  if(!art?.naturalWidth)return;
+  if(pilot){drawBastionFace(c,art,cel,this.mood,true);return;}
   c.setTransform(1,0,0,1,role==='pilot'?-887:0,0);
-  c.drawImage(this.art,0,0);
-  if(cel)speak(c,this.art,role,cel,this.mood);
+  c.drawImage(art,0,0);
+  if(cel)speak(c,art,role,cel,this.mood);
  }
  private async play(){
   if(!this.lines.length||!this.volume()||document.hidden)return;
@@ -143,7 +153,7 @@ export class Debrief{
  reset(){
   this.stop();
   if(this.art)releaseAssetImage(this.art);
-  this.art=undefined;this.current=undefined;this.last='';
+  this.art=this.pilot=undefined;this.current=undefined;this.last='';
   delete this.view.dataset.ready;delete this.view.dataset.role;
  }
 }

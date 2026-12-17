@@ -56,6 +56,9 @@ export function foldPath(id:string|null){
  return id&&foldTakes.includes(id)?'sfx-lab/r1/'+id+'.wav':'';
 }
 function scoreURL(path:string){return new URL(import.meta.env.BASE_URL+path,location.href).href;}
+const voices=(veteran:boolean)=>veteran?
+ {operator:'bastion-departure/rose.bastion.launch.r7-radio.mp3',pilot:'bastion-departure/bastion.ready.r5-radio.mp3'}:
+ {operator:'voice-review/p02-r7/radio/01-op.launch.mp3',pilot:'voice-review/p02-r7/radio/02-pilot.launch.mp3'};
 export function loadScore(ctx:BaseAudioContext,study:string|null=null,veteran=false){
  const clips=new Map<Sound,Promise<AudioBuffer|null>>();
  const decode=async(bytes:Promise<ArrayBuffer>)=>{
@@ -63,8 +66,7 @@ export function loadScore(ctx:BaseAudioContext,study:string|null=null,veteran=fa
  };
  const sources={
   fold:foldPath(study??'W2'),
-  alarm:'op/audio/sortie-alert-b-bs05.wav',operator:veteran?'bastion-departure/rose.bastion.launch.r7-radio.mp3':'voice-review/p02-r7/radio/01-op.launch.mp3',
-  pilot:veteran?'bastion-departure/bastion.ready.r5-radio.mp3':'voice-review/p02-r7/radio/02-pilot.launch.mp3',music:'op/audio/break-through-r2-take1.mp3'
+  alarm:'op/audio/sortie-alert-b-bs05.wav',...voices(veteran),music:'op/audio/break-through-r2-take1.mp3'
  };
  for(const id of Object.keys(sources) as (keyof typeof sources)[]){
   if(id==='fold'&&!sources.fold)continue;
@@ -172,5 +174,13 @@ export function departureSound(study:string|null=null,review:KickTake|null=null,
    return !!(await clip);
   }catch{return false;}
  }
- return {play,stop,switchFold,get track(){return track;}};
+ function selectPilot(next:boolean){
+  veteran=next;
+  if(!score)return;
+  const files=voices(next);
+  for(const id of ['operator','pilot'] as const){
+   score.set(id,fetch(scoreURL(files[id])).then(r=>r.arrayBuffer()).then(bytes=>audioContext().decodeAudioData(bytes)).catch(()=>null));
+  }
+ }
+ return {play,stop,switchFold,selectPilot,get track(){return track;}};
 }

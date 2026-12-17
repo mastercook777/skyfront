@@ -1,6 +1,10 @@
 # Voice Lab — isolated audition and casting
 
-## Live results · v0.5.355
+## BASTION · production radio · v0.5.371
+
+The P03-R9 approved set supplies Rose launch R7, ready R5, takedowns A R9 / B R8 / C1 R7, down R5a and victory / defeat R7. The first pair belongs to the flight deck. The remaining six MP3s live under public/comms/vf02 with the unmodified approved 05 helmet portrait (SHA-256 3be324abe7c41757e9ff5b7ff4fd23454cf3207c0659d8e6f8d89fc6725f8062). The two off-duty samples stay in the audition archive. The live cue bank reuses Rose only, keeps pilot playback isolated across switches and uses 40 ms exposures for the five mouth poses. Reports follow the same Rose-first timing and draw rules as VF-01. No voice generation or lab replacement.
+
+## Vanguard results · v0.5.355
 
 `game.html?resultReview=1` opens marked sample data with manual playback. The Hub and direct matches now use this report with automatic playback. The old match preview link also works. Victory and defeat schedule Rose then Ash with a 180 ms gap measured from the decoded clip end. Only timed draws play Rose’s timeout line. The five tracks in `src/result-voice.ts` use P02-R7 radio takes and 40 ms exposures on the shared audio clock. Hub and direct radio preloading share decoded result buffers. Historical voice comparison routes retain their own cues.
 

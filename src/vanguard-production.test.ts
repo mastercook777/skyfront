@@ -164,14 +164,15 @@ import {battleVisualForFrame,productionBattleVisual} from './battle-frames';
 import {Hero,baseHeroHP,heroDeck,heroDeckForFrame,bastionHeroDeck} from './hero';
 import {Combat} from './combat';
 import {Rival} from './rival';
-it('registers both real battle frames without exposing Bastion in the production mount',()=>{
- const normal=productionBattleVisual(new URLSearchParams('deploy=hub&frame=bastion'));
+it('mounts the selected Bastion and retains the standard Vanguard rig by default',()=>{
+ const normal=productionBattleVisual(new URLSearchParams('deploy=hub'));
  expect(normal.frame).toBe('vanguard');
  expect(normal.create).toBe(vanguardVisual.create);
  expect(normal.createPlayable).toBeUndefined();
- const hidden=battleVisualForFrame('bastion');
- expect(hidden.frame).toBe('bastion');
- const rig=hidden.createPlayable!();
+ const selected=productionBattleVisual(new URLSearchParams('deploy=hub&frame=bastion'));
+ expect(selected).toBe(battleVisualForFrame('bastion'));
+ expect(selected.frame).toBe('bastion');
+ const rig=selected.createPlayable!();
  expect(rig.muzzles).toHaveLength(2);
  expect(rig.salvoPorts).toHaveLength(2);
  expect(rig.salvoPorts!.every(ports=>ports.length===4)).toBe(true);

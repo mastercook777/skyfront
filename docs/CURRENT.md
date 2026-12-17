@@ -1,13 +1,14 @@
-# Current handoff — v0.5.370
+# Current handoff — v0.5.371
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## BASTION released · v0.5.371
+
+[Play](https://mastercook777.github.io/skyfront/) → Hangar → Select Bastion → Sortie. The accepted cut-in, cloud flight and battlefield handoff are live. P03-R9 radio and the 05 helmet portrait now cover combat and results. Retain Vanguard on fresh entry and in lessons. See [runtime](modules/runtime.md) and [voice](modules/voice-lab.md).
 
 ## Historical complete game · v0.5.370
 
 [Pre-Astra v0.5.190](https://mastercook777.github.io/skyfront/history/pre-astra-05190/index.html) pins the last full game commit directly before the first Astra 06.1 experiment. Full OP, Hub, Simulator, departure and battle use the historical code/assets and isolated storage; production is unchanged. Archive build and deployment checks cover all scene entries.
-
-## VF-02 live arrival review · v0.5.369
-[Launch BASTION](https://mastercook777.github.io/skyfront/?preview=bastion&rev=369) with SORTIE. Cut-in 01 accepted. Cloud crossing and live handoff await review. The regular roster and simulator remain unchanged. See [runtime](modules/runtime.md).
 
 ## Tactical AI 2.4 · v0.5.367
 

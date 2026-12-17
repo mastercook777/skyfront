@@ -27,6 +27,8 @@ declare const __SKYFRONT_VERSION__:string;
 import {SceneScope} from './scene-scope';
 import {PadInput,connectedPad,padKeys,padFocus,padConfirm,padClearSelection} from './gamepad';
 import './gamepad.css';
+// Session only: returning to edit the army must not change the active pilot.
+let assignedBastion=false;
 export function mountHub(scope:SceneScope,route=new URL(location.href)){
 const hubRoot=document.getElementById('hangar')!;
 const $=(id:string)=>(id==='hangar'?hubRoot:hubRoot.querySelector('#'+id)) as HTMLElement;
@@ -159,7 +161,7 @@ async function build(){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
  const linked=mr&&scope.runtime;
  const rehearse=linked||mr&&route.searchParams.get('departure')==='1';
- const veteran=linked?route.searchParams.get('preview')==='bastion':
+ const veteran=linked?assignedBastion||route.searchParams.get('preview')==='bastion':
   rehearse&&route.searchParams.get('pilot')==='bastion'&&(await import('./bastion-departure')).bastionReview(route,linked);
  if(!scope.active)return;
  const bay=buildBay(service,rehearse);
@@ -241,12 +243,12 @@ async function build(){
   const marker=app.querySelector<HTMLElement>('.frame-marker')!;
   const fields=['.marker-id','strong','.marker-class','.marker-loadout'].map(s=>marker.querySelector<HTMLElement>(s)!);
   const original=fields.map(e=>e.textContent!);
-  const alternate=['OPTICAL ID / 02','BASTION','HEAVY ASSAULT FRAME','HANGAR PREVIEW'];
+  const alternate=['OPTICAL ID / 02','BASTION','HEAVY ASSAULT FRAME','DUAL GATLING / FULL SALVO'];
   const swapKey=dockKey(false),formKey=dockKey(true);
   const preview=swapKey.button,form=formKey.button;
   const formHint=document.createElement('span');
   formHint.className='mr-form-hint';
-  formHint.textContent='Return to mech form to preview another frame.';
+  formHint.textContent='Return to mech form to switch frames.';
   app.dataset.lift='ready';
   settleArrival=()=>{
    if(app.dataset.hubArrival!=='rising')return;
@@ -257,31 +259,36 @@ async function build(){
   };
   refreshDock=()=>{
    const second=lift.frame==='bastion';
-   app.dataset.dockFrame=lift.frame;
+   if(app.dataset.dockFrame!==lift.frame){
+    app.dataset.dockFrame=lift.frame;
+    if(linked)assignedBastion=second;
+    configuration.updateHref();
+   }
+   if(app.dataset.view==='operation')$('hub-action-sub').textContent=second?'DEPLOY BASTION':hubBrief.operation.sub;
    fields.forEach((field,i)=>field.textContent=(second?alternate:original)[i]);
    if(app.dataset.view!=='hangar')return;
    const brief=hubBrief.hangar;
-   if(mr)$('hub-action-sub').textContent=veteran?(linked?'BASTION / LIVE ENTRY':'BASTION / CUT-IN 01'):second?'DEPLOY VANGUARD':brief.sub;
-   $('info-kicker').textContent=second?'FRAME PREVIEW / 02':brief.kicker;
+   if(mr)$('hub-action-sub').textContent=veteran&&!linked?'BASTION / CUT-IN 01':second?'DEPLOY BASTION':brief.sub;
+   $('info-kicker').textContent=second?'ASSIGNED FRAME / 02':brief.kicker;
    $('info-title').textContent=second?'BASTION':brief.title;
    const busy=lift.busy||loading||transfer.active;
    if(transfer.flight)$('info-kicker').textContent='FLIGHT FORM / '+(second?'02':'01');
    if(mr){
     const state=document.createElement('span');
     state.textContent=transfer.active?'TRANSFORMING':transfer.flight?'FIGHTER':'MECH';
-    const detail=veteran&&linked?'Flight deck / Battle':second?'Preview only':transfer.flight?'Flight preview':'Assault frame';
+    const detail=second?'Heavy assault':transfer.flight?'Air superiority':'Assault frame';
     $('info-copy').replaceChildren(state,transfer.active?'':'  /  '+detail);
    }else{
-    $('info-copy').textContent=second?'Preview only. Sortie uses Vanguard.':transfer.flight?'Flight configuration preview.':brief.copy;
+    $('info-copy').textContent=second?'Heavy assault. Dual Gatlings. Full Salvo.':transfer.flight?'Flight configuration preview.':brief.copy;
    }
    formKey.set(transfer.active?'IN TRANSIT':mr?'SWITCH TO':'FORM',transfer.flight?'MECH':'FIGHTER',transfer.flight?'mech':'fighter');
    form.disabled=busy;
-   preview.hidden=veteran||transfer.flight||transfer.active;
+   preview.hidden=veteran&&!linked||transfer.flight||transfer.active;
    preview.disabled=busy;
-   swapKey.set(busy?(loading?'LOADING':'LIFT ACTIVE'):'PREVIEW',second?'VANGUARD':'BASTION','lift');
+   swapKey.set(busy?(loading?'LOADING':'LIFT ACTIVE'):'SELECT',second?'VANGUARD':'BASTION','lift');
    if(!preview.isConnected)$('info-detail').replaceChildren(form,preview);
    if(mr){
-    if(!veteran&&preview.hidden&&!formHint.isConnected)preview.after(formHint);
+    if((linked||!veteran)&&preview.hidden&&!formHint.isConnected)preview.after(formHint);
     else if(!preview.hidden)formHint.remove();
    }
   };
@@ -309,8 +316,8 @@ async function build(){
    if(loading||lift.busy||transfer.active||app.dataset.view!=='hangar')return;
    transfer.begin(elapsed);advanceLift();refreshDock();draw();
   });
-  const swapFrame=async()=>{
-   if(loading||lift.busy||transfer.active||transfer.flight||(!veteran&&app.dataset.view!=='hangar'))return;
+  const swapFrame=async(initial=false)=>{
+   if(loading||lift.busy||transfer.active||transfer.flight||(!initial&&app.dataset.view!=='hangar'))return;
    loading=true;refreshDock();
    try{
     let other=lift.bastion;
@@ -321,16 +328,20 @@ async function build(){
      rig.root.rotation.y=.05;rig.update(1);antennaTips(rig.head);transfer.register(rig);other=rig.root;
      other.updateMatrixWorld(true);
     }
-    lift.begin(lift.frame==='vanguard'?'bastion':'vanguard',elapsed,other);
-    if(veteran)lift.update(elapsed,true);
+    const next=lift.frame==='vanguard'?'bastion':'vanguard';
+    departure?.selectPilot(next==='bastion');
+    if(next==='bastion'&&linked&&new URL(location.href).searchParams.get('comms')!=='0')void import('./live-comms').then(m=>m.prewarmComms(scope,true)).catch(()=>{});
+    lift.begin(next,elapsed,other);
+    if(initial)lift.update(elapsed,true);
     advanceLift();draw();
-   }catch(e){if(veteran)throw e;console.warn('Dock preview unavailable',e);}
+   }catch(e){if(initial)throw e;console.warn('Dock switch unavailable',e);}
    finally{loading=false;if(scope.active)refreshDock();}
   }
   if(veteran){
-   await swapFrame();
+   await swapFrame(true);
    if(!scope.active)return;
-  }else scope.events(preview).addEventListener('click',swapFrame);
+  }
+  if(linked||!veteran)scope.events(preview).addEventListener('click',()=>void swapFrame());
   refreshDock();
  }
  function pause(){if(raf)scope.cancelFrame(raf);raf=0;last=0;nextFrame=0;}

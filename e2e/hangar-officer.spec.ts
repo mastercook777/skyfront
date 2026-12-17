@@ -89,13 +89,13 @@ test('C2 can be reviewed on the original bay without the 3D dock',async({page})=
  await expect(root).toHaveAttribute('data-plate','painted-p5');
 });
 
-test('C2 preview exchanges frames without changing sortie or terminal choices',async({page})=>{
+test('C2 assigns the selected frame across Hangar, Operation and form switches',async({page})=>{
  const shaderErrors:string[]=[];
  page.on('console',m=>{if(m.type()==='error'&&/shader|WebGLProgram/i.test(m.text()))shaderErrors.push(m.text());});
  await page.goto('/hangar.html?operator=c2');
  const root=page.locator('#hangar'),control=page.locator('.dock-preview:not(.dock-form)');
  await expect(control).toBeVisible({timeout:20000});
- await expect(control).toHaveAccessibleName('PREVIEW BASTION');
+ await expect(control).toHaveAccessibleName('SELECT BASTION');
  await expect(page.locator('.dock-form')).toHaveAccessibleName('SWITCH TO FIGHTER');
  const original=await page.locator('#sortie').getAttribute('href');
  await control.click();
@@ -104,12 +104,15 @@ test('C2 preview exchanges frames without changing sortie or terminal choices',a
  await expect(root).toHaveAttribute('data-lift','ready');
  await expect(root.locator('.frame-marker strong')).toHaveText('BASTION');
  await expect(root.locator('#info-title')).toHaveText('BASTION');
- await expect(root.locator('#hub-action-sub')).toHaveText('DEPLOY VANGUARD');
- await expect(root.locator('#info-copy')).toContainText('Preview only');
+ const selected=original+'&frame=bastion';
+ await expect(control).toHaveAccessibleName('SELECT VANGUARD');
+ await expect(root.locator('#hub-action-sub')).toHaveText('DEPLOY BASTION');
+ await expect(root.locator('#info-copy')).toContainText('Heavy assault');
  await page.locator('#mission').click();
  await expect(control).toHaveCount(0);
+ await expect(page.locator('#sortie')).toHaveAttribute('href',selected);
  await page.locator('#unit').click();
- await expect(page.locator('#sortie')).toHaveAttribute('href',original!);
+ await expect(page.locator('#sortie')).toHaveAttribute('href',selected);
  await expect(root.locator('#info-title')).toHaveText('BASTION');
  await page.emulateMedia({reducedMotion:'reduce'});
  const form=page.locator('.dock-form');

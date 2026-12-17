@@ -7,7 +7,7 @@ import {vanguardVisual} from './vanguard-production';
 import {productionBattleFrame} from './frame-release';
 
 // The shipped battle mount and the comparison Lab use the same adapters.
-// Construction remains lazy: an unreleased frame does not create a second rig.
+// Construction remains lazy: an unselected frame does not create a second rig.
 const bastionVisual:BattleMechVisual={
  frame:'bastion',
  create:createMech,
@@ -22,7 +22,7 @@ export function battleVisualForFrame(frame:HeroFrame):BattleMechVisual{
 }
 
 export function productionBattleVisual(query:URLSearchParams,departure?:HeroFrame):BattleMechVisual{
- // Only an actual in-memory deck handoff may opt into the unreleased adapter.
- if(departure==='bastion'&&query.get('deploy')==='hub'&&query.get('sim')!=='1')return bastionVisual;
+ // The actual carrier lift takes precedence over a stale launch URL.
+ if(departure&&query.get('deploy')==='hub'&&query.get('sim')!=='1')return battleVisualForFrame(departure);
  return battleVisualForFrame(productionBattleFrame(query));
 }

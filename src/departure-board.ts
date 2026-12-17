@@ -163,16 +163,26 @@ export function departureBoard(scope:SceneScope,reel:HTMLElement,refresh:()=>voi
  const canvas=document.createElement('canvas');
  canvas.className='dep-board';canvas.hidden=true;reel.prepend(canvas);
  const ctx=canvas.getContext('2d');
- const art:Partial<Images>={};
- void Promise.all(plates.map(async id=>{
-  if(veteran&&id==='ready')return;
-  const img=scope.image(new Image());
-  const dir=veteran&&(id==='pilot'||id==='arm')?'bastion-departure/':'op/direction/';
-  img.src=import.meta.env.BASE_URL+dir+id+'.webp';
-  await img.decode();
-  art[id]=img;
- })).then(()=>{if(scope.active){canvas.dataset.ready='true';refresh();}})
- .catch(()=>{canvas.dataset.ready='failed';});
+ // The lift can change while decoding. Publish only a complete set for its current pilot.
+ const cache=new Map<string,Promise<HTMLImageElement>>();
+ let art:Partial<Images>={},generation=0;
+ function selectPilot(next:boolean){
+  const run=++generation,images:Partial<Images>={};
+  veteran=next;canvas.dataset.ready='loading';canvas.hidden=true;
+  void Promise.all(plates.map(async id=>{
+   if(next&&id==='ready')return;
+   const dir=next&&(id==='pilot'||id==='arm')?'bastion-departure/':'op/direction/';
+   const url=import.meta.env.BASE_URL+dir+id+'.webp';
+   if(!cache.has(url)){
+    const img=scope.image(new Image());img.src=url;
+    cache.set(url,img.decode().then(()=>img));
+   }
+   images[id]=await cache.get(url)!;
+  })).then(()=>{
+   if(scope.active&&run===generation){art=images;canvas.dataset.ready='true';refresh();}
+  }).catch(()=>{if(run===generation)canvas.dataset.ready='failed';});
+ }
+ selectPilot(veteran);
  let width=0;
  function draw(t:number,release:number,on:boolean){
   const beat=boardAt(t,release);
@@ -187,5 +197,5 @@ export function departureBoard(scope:SceneScope,reel:HTMLElement,refresh:()=>voi
   if(beat.shot==='rose')drawRose(ctx,w,art as Images,beat,veteran);
   else drawBand(ctx,w,art as Images,beat,veteran);
  }
- return {draw};
+ return {draw,selectPilot};
 }
