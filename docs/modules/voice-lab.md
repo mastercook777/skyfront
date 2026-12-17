@@ -1,5 +1,9 @@
 # Voice Lab — isolated audition and casting
 
+## Result review · v0.5.353
+
+`game.html?resultReview=1` opens marked sample data with manual playback. `game.html?prepare=1&resultReview=match` uses the same report after a real match, with automatic playback. Victory and defeat schedule Rose then Ash with a 180 ms gap measured from the decoded clip end. Only timed draws play Rose’s timeout line. The five tracks in `src/result-voice.ts` use P02-R7 radio takes and 40 ms exposures on the shared audio clock. Ordinary matches retain their existing result cues.
+
 R01 (2026-12-13): producer authorizes mobile browser audition instead of ZIP extraction. URL: https://mastercook777.github.io/skyfront/voice-lab/ . Independent lab version R01; no production radio, audio context, gameplay, or menu bindings. Candidates are not approved assets.
 
 - Kokoro-82M (Apache-2.0 model and library), CPU runner; original EN scripts; fixed voices af_sarah, af_heart, af_bella. Source workflow run 49086650732, artifact 16664921638, archive SHA-256 e0127504cc32e07f15c289e3e487d1729adb657df9a5a40541f59ee8062beb09. Six unique utterances, 12 clean/radio MP3s, 548124 bytes; generation + processing ~12s after model initialization.

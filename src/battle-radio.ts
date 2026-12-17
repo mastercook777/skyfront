@@ -48,7 +48,7 @@ export function radioCel(line:RadioLine,seconds:number){
 }
 
 type Selection={runtimeId:string;take:string;text:string;files:{radio:{path:string}}};
-const selected:Selection[]=JSON.parse(playlist).tracks;
+export const selected:Selection[]=JSON.parse(playlist).tracks;
 export const calls=lines.map(line=>{
   const row=selected.find(t=>t.take===line.take);
   if(!row)throw Error('Missing P02 take: '+line.take);

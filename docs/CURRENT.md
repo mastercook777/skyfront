@@ -1,6 +1,10 @@
-# Current handoff — v0.5.352
+# Current handoff — v0.5.353
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## After-action report review · v0.5.353
+
+[Sample outcomes](https://mastercook777.github.io/skyfront/game.html?resultReview=1) · [Play a match](https://mastercook777.github.io/skyfront/game.html?prepare=1&resultReview=match). Tap PLAY or an outcome for P02-R7 audio. The sample switcher and sample data are absent from real matches. Default settlement is unchanged pending visual and voice review.
 
 ## Departure storyboard · v0.5.352
 

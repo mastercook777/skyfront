@@ -40,7 +40,7 @@ const strain=[
   'M-54 7 Q-20 -4 0 0 Q28 -3 53 7 C36 12 33 32 0 32 Q-28 32 -54 7Z',
   'M-29 5 Q-12 -1 0 0 Q14 -1 28 5 Q22 25 0 24 Q-19 25 -29 5Z'
 ];
-function speak(c:CanvasRenderingContext2D,art:HTMLImageElement,role:Role,id:number,mood:Mood){
+export function speak(c:CanvasRenderingContext2D,art:HTMLImageElement,role:Role,id:number,mood:Mood){
   const ash=role==='pilot',win=mood==='win',hurt=mood==='danger';
   const ace=ash&&win,alert=!ash&&hurt;
   const x=ash?(ace?1337:1336):(win||alert?484:482);

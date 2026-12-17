@@ -1,3 +1,6 @@
+## v0.5.353 — After-action report review
+- Preview the end-of-match report with frontal Rose and Ash, five P02-R7 radio takes, audio-clock lip sync, HQ comparison and replay. Preserve detailed statistics, export, copy and rematch. Only the explicit review routes load this interface.
+
 ## v0.5.352 — Rose clearance in the departure storyboard
 - Keep Rose visible until the end of R7B in both forms and the solo replay. Time the OP portrait's mouth and lower lip shadow to her recording. Narrow the inset during the pause so the center stays clear. Keep Ash, throttle, K2 and the production flow unchanged.
 
