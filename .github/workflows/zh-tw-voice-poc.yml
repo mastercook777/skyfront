@@ -1,8 +1,5 @@
 name: Taiwan Mandarin Voice POC
 on:
-  push:
-    branches: [zh-tw-voice-poc-01]
-    paths: ['tools/voice-lab/zh-tw-poc/**', '.github/workflows/zh-tw-voice-poc.yml']
   workflow_dispatch:
 permissions:
   contents: read
