@@ -8,7 +8,7 @@ import {conversionPose,formDuration,type createTransfer} from './hangar-transfer
 import {departureAt,ease} from './departure-time';
 import {launchDeck} from './departure-deck';
 import {frameDeparture} from './departure-camera';
-import {departureSound,foldTakes} from './departure-sound';
+import {departureSound,foldTakes,layeredFolds} from './departure-sound';
 import './hangar-departure.css';
 
 type Setup={
@@ -57,32 +57,33 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
  }
  let active=false,flight=false,playing=false,t=0,epoch=0,raf=0,finish=0;
  let until=Infinity,request=0;
- let take=study?foldTakes.indexOf(study):-1;
+ const takes=study&&(layeredFolds.includes(study)||study==='M1')?[...layeredFolds,'M1']:foldTakes;
+ let take=study?takes.indexOf(study):-1;
  const lab=document.createElement('div');
  if(take>=0){
   lab.className='dep-lab';
   lab.innerHTML='<button aria-label="上一条">‹</button><button></button><button aria-label="下一条">›</button><button>完整出击</button><a>试听页</a>';
   const [prev,replay,next,full]=lab.querySelectorAll('button');
   function updateTake(){
-   replay.textContent='▶ '+foldTakes[take];
-   lab.querySelector('a')!.href=import.meta.env.BASE_URL+'sfx-lab/index.html#'+foldTakes[take];
+   replay.textContent='▶ '+takes[take];
+   lab.querySelector('a')!.href=import.meta.env.BASE_URL+'sfx-lab/index.html?rev=338#'+takes[take];
   }
   async function audition(step:number,whole=false){
    if(!active||flight)return;
    freeze();
    const ticket=request;
    if(app.dataset.hubMusic!=='muted'){
-    take=(take+step+foldTakes.length)%foldTakes.length;
+    take=(take+step+takes.length)%takes.length;
     const link=new URL(location.href);
-    link.searchParams.set('fold',foldTakes[take]);
+    link.searchParams.set('fold',takes[take]);
     history.replaceState(history.state,'',link);
    }
    updateTake();
    if(app.dataset.hubMusic==='muted'){replay.textContent='请先在 HUB 开声音';return;}
-   replay.textContent=foldTakes[take]+' …';
-   const ready=await sound.switchFold(foldTakes[take]);
+   replay.textContent=takes[take]+' …';
+   const ready=await sound.switchFold(takes[take]);
    if(!scope.active||!active||ticket!==request||document.hidden)return;
-   if(!ready){replay.textContent='重试 '+foldTakes[take];return;}
+   if(!ready){replay.textContent='重试 '+takes[take];return;}
    updateTake();
    t=whole?0:departureAt(0,false).lock-.45;
    until=whole?Infinity:t+2.45;

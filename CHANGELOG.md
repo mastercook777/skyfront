@@ -1,3 +1,6 @@
+## v0.5.338 — Vanguard fold studies
+- Audition three timed mixes with separate drive, joint and locking stems. Keep M1 for comparison and retain the original takes under the archive. No production audio changes.
+
 ## v0.5.337 — Battle comms
 - Promote C02 frontal radio portraits and 15 timed P02 match calls to production and direct matches. Keep sortie, results and the quiet Playground intact.
 

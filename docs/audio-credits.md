@@ -91,6 +91,12 @@ The producer rejected all four 331 effects. They are excluded from playback. The
 - Test one motion at a time. Audition the dry sound first, then the animation in mono at phone volume, then with dialogue and score at the same level. Listen for release, continuous travel under load and a distinct stop. Reject a result that reads as a beep, hiss or isolated knock. Check the tail against the following voice.
 - If the texture still sounds artificial, change the source. Record fresh close, dry passes of an ordinary sliding drawer or folding stand at different speeds and pressures, retain the best uninterrupted gesture, and edit the timings before adding room reflections. Keep provenance and approval separate. No field recordings are included here. See [Aadahl on original recordings](https://designingsound.org/2010/03/12/erik-aadahl-special-sound-recording-and-design/).
 
+## Vanguard SFX Lab R02
+
+[Phone lab](https://mastercook777.github.io/skyfront/sfx-lab/index.html?rev=338#F1) · [Edit decisions and hashes](https://mastercook777.github.io/skyfront/sfx-lab/r2/manifest.json). All F takes use original text-to-audio outputs of the same MOSS model and local runtime as R01. No reference soundtrack is sampled. Generate parts-r02.json with generate.py in session parts02. Run fold-r02.py OUTPUT with NumPy, SciPy, SoundFile and FFmpeg available. The mixer uses the sibling master.py. Start times are milliseconds from the 5.75 s cue. Offsets refer to the source files. Stems use the same gain envelope so they sum to the mix within PCM rounding.
+
+The commissioning critique rejected A1–D3 and M1. M1 lands near 6.91 s but thins during the main rotation at 6.44 s. R02 marks initial release separately, concentrates the moving mass around 6.3–6.6 s, lets movement subside, and catches the final seating just before 7 s. The tail leaves room for the pilot at 7.31 s.
+
 ## Vanguard SFX Lab R01
 
 [Dry auditions](https://mastercook777.github.io/skyfront/sfx-lab/index.html) · [Generation records](https://mastercook777.github.io/skyfront/sfx-lab/r1/manifest.json). A1–D3 are review-only sounds rendered from original text with [MOSS-SoundEffect v2.0](https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0/tree/517659da401f2702565ddafda9379efc7ccfc6ab) and [OpenMOSS inference code](https://github.com/OpenMOSS/MOSS-TTS/tree/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2), both marked Apache-2.0. No reference audio, previous Foley, game samples or music were supplied to the model. Model weights stay outside Pages.

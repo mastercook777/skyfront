@@ -1,14 +1,14 @@
-# Current handoff — v0.5.337
+# Current handoff — v0.5.338
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Vanguard SFX Lab · v0.5.338
+
+[Phone audition](https://mastercook777.github.io/skyfront/sfx-lab/index.html?rev=338#F1) · [3D](https://mastercook777.github.io/skyfront/hangar.html?departure=1&fold=F1&rev=338). The producer rejected A1–D3 and M1. F1–F3 are layered edits of locally generated parts. Compare in the full radio mix. No approval yet. Preserve default sound, camera and release timing. 32 focused checks passed.
 
 ## Battle comms · v0.5.337
 
 C02 approved for normal battles and direct match. [Listen](https://mastercook777.github.io/skyfront/radio.html) to all 15 P02 lines. Ash retains the current five battle takes pending any individual pickup decisions. R12 still supplies sortie, results and event metadata. Local build, 35 tests and the 27-file mirror package passed. Phone performance remains unmeasured.
-
-## Vanguard SFX Lab · v0.5.335
-
-[Phone audition](https://mastercook777.github.io/skyfront/sfx-lab/index.html) · [3D review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&fold=A1). Launch camera and shake accepted. Compare A1–D3 with M1 (CC0 mix) dry or tap SORTIE and use the arrows for 2.45 s replays with radio and alarms. 32 focused checks passed. Pending listening approval. Keep production unchanged and preserve fold=1 as a reference.
 
 ## Bastion melee animation V3 · v0.5.330
 

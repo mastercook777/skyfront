@@ -1,0 +1,74 @@
+[
+  {
+    "id": "L1",
+    "prompt": "A spring loaded steel latch releasing with a sharp double mechanical click. Close dry recording.",
+    "seconds": 1,
+    "seed": 73100
+  },
+  {
+    "id": "S1",
+    "prompt": "A high torque electric servo motor rapidly winding up in pitch and suddenly braking. Clean close up sound.",
+    "seconds": 1.6,
+    "seed": 73153
+  },
+  {
+    "id": "T1",
+    "prompt": "A heavy steel sliding door rolling rapidly along its metal track. Close textured mechanical movement.",
+    "seconds": 1.6,
+    "seed": 73206
+  },
+  {
+    "id": "K1",
+    "prompt": "One heavy bank vault bolt sliding into its socket with a solid deep metallic clunk. Dry close perspective.",
+    "seconds": 1.3,
+    "seed": 73259
+  },
+  {
+    "id": "R1",
+    "prompt": "A ratchet wrench rapidly clicking through three distinct metal teeth, dry studio recording.",
+    "seconds": 1,
+    "seed": 73312
+  },
+  {
+    "id": "E1",
+    "prompt": "A science fiction robot arm spinning into position with a short rising then falling electronic motor whine.",
+    "seconds": 1.4,
+    "seed": 73365
+  },
+  {
+    "id": "L2",
+    "prompt": "An air brake valve makes one very short pressurized chuff followed by a crisp metal click.",
+    "seconds": 1,
+    "seed": 73418
+  },
+  {
+    "id": "K2",
+    "prompt": "A single deep heavy resonant clang as a thick steel plate lands on a steel frame. Short metallic ring.",
+    "seconds": 1.4,
+    "seed": 73471
+  },
+  {
+    "id": "T2",
+    "prompt": "A large industrial gearbox shifting gears under load with a short crunchy metallic sliding rumble.",
+    "seconds": 1.5,
+    "seed": 73524
+  },
+  {
+    "id": "S2",
+    "prompt": "A smooth mechanical whir of an electric car window rolling up quickly, varying pitch and slowing to a stop.",
+    "seconds": 1.4,
+    "seed": 73577
+  },
+  {
+    "id": "R2",
+    "prompt": "A precision mechanical assembly snaps into place in two rapid successive metallic clacks. Close microphone.",
+    "seconds": 1,
+    "seed": 73630
+  },
+  {
+    "id": "K3",
+    "prompt": "The solid low thunk of a heavy car door slamming shut, recorded up close in a quiet garage.",
+    "seconds": 1.1,
+    "seed": 73683
+  }
+]

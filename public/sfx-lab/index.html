@@ -6,22 +6,30 @@
 <meta name="theme-color" content="#0c1a26">
 <link rel="icon" href="../ui/app-192.png">
 <title>Vanguard 变形试听 · Skyfront</title>
-<link rel="stylesheet" href="./lab.css">
+<link rel="stylesheet" href="./lab.css?v=338">
 </head>
 <body>
 <main>
-<header><strong><i></i> SKYFRONT</strong><span>SFX LAB　/　R01 · 335</span></header>
+<header><strong><i></i> SKYFRONT</strong><span>SFX LAB　/　R02 · 338</span></header>
 <section class="deck">
  <div class="top"><span>VF–01　/　VANGUARD</span><span>48 kHz　 MONO</span></div>
  <h1>机甲变形 <em id="take"></em></h1>
  <div id="scope"><svg viewBox="0 0 500 84" preserveAspectRatio="none" aria-label="当前音效波形"></svg><div id="needle"></div></div>
  <div class="top"><span id="state" role="status">点编号试听</span><span id="time"></span></div>
+ <div id="layers" aria-label="单独试听声部" hidden>
+   <button data-part="">完整</button><button data-part="drive">传动</button>
+   <button data-part="joint">关节</button><button data-part="lock">落锁</button>
+ </div>
  <div class="actions"><button id="play">▶ 单听</button><button id="sequence">连听本组</button><a id="scene">带入出击 ↗</a></div>
 </section>
-<section id="list" aria-label="候选音效"></section>
+<section id="list" aria-label="候选音效">
+ <div id="round"></div>
+ <div id="compare"></div>
+ <details><summary>上一轮 · 12 条单次生成</summary><div id="archive"></div></details>
+ </section>
 <footer><div>点编号直接播放。点「带入出击」后横屏，按 <b>SORTIE</b> 看完整动画。</div>
-<div>A–D 由模型生成，M1 是免费素材混音。星标仅保存在本机。候选音效不影响正式游戏。</div>
-<a href="https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0">MOSS-SoundEffect v2.0</a>　·　<a href="./r1/manifest.json">生成记录</a></footer>
+<div>F 组由独立生成的声音分层剪辑。连听和出击始终播放完整混音。星标仅保存在本机。</div>
+<a href="https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0">MOSS-SoundEffect v2.0</a>　·　<a href="./r2/manifest.json">分层记录</a> · <a href="./r1/manifest.json">上轮记录</a></footer>
 </main>
-<script src="./lab.js?v=335" type="module"></script>
+<script src="./lab.js?v=338" type="module"></script>
 </body></html>

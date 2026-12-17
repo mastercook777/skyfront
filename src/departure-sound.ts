@@ -27,8 +27,10 @@ type Clock=ReturnType<typeof departureAt>;
 type Sound='fold'|'alarm'|'operator'|'pilot'|'music';
 type Cue={at:number;duration:number;level:number;offset?:number;fade?:number};
 
-export const foldTakes = [...'ABCD'].flatMap(group=>[1,2,3].map(n=>group+n)).concat('M1');
+export const layeredFolds = ['F1','F2','F3'];
+export const foldTakes = [...'ABCD'].flatMap(group=>[1,2,3].map(n=>group+n)).concat('M1',layeredFolds);
 export function foldPath(id:string|null){
+ if(id&&layeredFolds.includes(id))return 'sfx-lab/r2/'+id+'.wav';
  if(id==='M1')return 'sfx-lab/reference/M1.wav';
  if(id==='1')return 'op/audio/fold-study-332.wav';
  return id&&foldTakes.includes(id)?'sfx-lab/r1/'+id+'.wav':'';
