@@ -1,3 +1,6 @@
+## v0.5.363 — Vanguard departure release
+- Launch the flight deck, cloud dive and battle radio by default from the production Hub. Keep SKIP on the departure only. The map approach no longer mounts a second button.
+
 ## v0.5.362 — Vanguard cloud dive
 - Switch from the launch tunnel to a high three-quarter view over the clouds in the linked preview. Roll into a single-aircraft dive, leave the wakes above the entry and follow through into the live approach. Keep launch and radio timing. Remove the outer touch focus rectangle around SKIP.
 

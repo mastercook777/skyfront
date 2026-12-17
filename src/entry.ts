@@ -117,7 +117,7 @@ async function navigate(route:URL){
   for(const el of styles)(el as HTMLStyleElement|HTMLLinkElement).media=el.dataset.runtimeMedia??'all';
   root.dataset.runtimeScene=scene;root.dataset.runtimeMount=String(++serial);delete root.dataset.sortieCommand;
   const owner=scope=new SceneScope(true);owner.departureLink=link;if(departure)owner.own(departure.remove);p.mount(owner,route);
-  if(scene==='hub'){hubWatchdog(owner);if(productionCommsProfile().enabled)void import('./live-comms').then(m=>m.prewarmComms()).catch(()=>{});}
+  if(scene==='hub'){hubWatchdog(owner);if(productionCommsProfile().enabled)void import('./live-comms').then(m=>m.prewarmComms(owner)).catch(()=>{});}
   else if(scene==='opening'||!route.searchParams.has('deploy')&&document.getElementById('game')?.dataset.simBuild!=='link')revealScene();
   owner.later(revealScene,18000);
  }catch(e){if(!scope)link?.dispose();delete root.dataset.runtimeWaiting;departure?.remove();delete root.dataset.runtimeDeparture;if(nodes)for(const el of nodes)el.remove();if(swapped){scope?.dispose();scope=null;void import('./hub-music').then(m=>m.stopReadyRoom(false,.05)).catch(()=>{});}recover(route,e);}

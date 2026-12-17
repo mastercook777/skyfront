@@ -152,7 +152,7 @@ async function build(){
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:service?'high-performance':'low-power'});scope.own(()=>{renderer.dispose();renderer.forceContextLoss();});
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
- const linked=mr&&scope.runtime&&new URL(location.href).searchParams.get('departure')==='1';
+ const linked=mr&&scope.runtime;
  const rehearse=linked||mr&&route.searchParams.get('departure')==='1';
  const bay=buildBay(service,rehearse);
  const refreshShadows=dockShadowClock();
