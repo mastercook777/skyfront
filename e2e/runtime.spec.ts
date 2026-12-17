@@ -1,5 +1,57 @@
 import {test,expect} from '@playwright/test';
 
+for(const frame of ['vanguard','bastion'] as const)test('production '+frame+' rematch uses the flight deck and exact match setup',async({page})=>{
+ test.setTimeout(210000);
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ let navigations=0;page.on('framenavigated',f=>{if(f===page.mainFrame())navigations++;});
+ await page.addInitScript(()=>{
+  const C=window.AudioContext;let contexts=0;
+  window.AudioContext=class extends C{constructor(...args:ConstructorParameters<typeof C>){super(...args);contexts++;}};
+  Object.defineProperty(window,'__rematchAudioContexts',{get:()=>contexts});
+ });
+ await page.goto('/?preview='+(frame==='bastion'?'bastion':'title')+'&commsReview=1');
+ if(frame==='vanguard')await page.locator('#title-start').click({timeout:45000});
+ const hub=page.locator('#hangar'),game=page.locator('#game'),result=page.locator('#matchEnd');
+ const skip=page.getByRole('button',{name:'Skip sortie to battle'});
+ await expect(hub).toHaveAttribute('data-ready','true',{timeout:35000});
+ await expect(hub).toHaveAttribute('data-dock-frame',frame);
+ await page.locator('#sortie').click();
+ await expect(hub).toHaveAttribute('data-departure','mech');
+ await skip.click();
+ await expect(game).toHaveAttribute('data-sortie-phase','playing',{timeout:35000});
+ await expect(game).toHaveAttribute('data-sortie-source','flight-deck');
+ await expect(game).toHaveAttribute('data-player-frame',frame);
+ const win=async()=>{await page.evaluate(()=>window.dispatchEvent(new CustomEvent('skyfront-comms-review',{detail:'victory'})));await expect(result).toBeVisible({timeout:15000});};
+ await win();
+ const lineups=await page.locator('#matchDecks .resultUnit').evaluateAll(es=>es.map(e=>e.getAttribute('title')));
+ expect(lineups).toHaveLength(10);
+ // Storage may have changed in another tab; preserve the actual match, not it.
+ await page.evaluate(()=>{localStorage.setItem('skyfront.armyDeck',JSON.stringify(['infantry','tank','artillery','aa','repair']));localStorage.setItem('skyfront.opponentMode','mirror');});
+ await page.locator('#replay').click();
+ // No additional Hub input: the same flight deck starts automatically.
+ await expect(hub).toHaveAttribute('data-departure','mech',{timeout:35000});
+ await expect(hub).toHaveAttribute('data-dock-frame',frame);
+ await expect(game).toHaveCount(0);
+ await expect(skip).toBeVisible();
+ // Real storyboard canvas on the carrier (not a legacy battle overlay).
+ await expect(hub.locator('canvas.dep-board[data-ready]')).toHaveCount(1);
+ if(frame==='bastion')await skip.click();
+ await expect(game).toHaveAttribute('data-sortie-phase','playing',{timeout:35000});
+ await expect(game).toHaveAttribute('data-sortie-source','flight-deck');
+ await expect(game).toHaveAttribute('data-player-frame',frame);
+ await expect(game).toHaveAttribute('data-sortie-audio','carried');
+ await expect(game).not.toHaveAttribute('data-sortie-shot',/.+/);
+ await expect(skip).toHaveCount(0);
+ await expect(result).toBeHidden();
+ await expect(page.locator('#matchTime')).toHaveText(/^6:5[5-9]$|^7:00$/);
+ await expect(page.locator('#hp')).toHaveText(frame==='bastion'?'175/175':'150/150');
+ await win();
+ expect(await page.locator('#matchDecks .resultUnit').evaluateAll(es=>es.map(e=>e.getAttribute('title')))).toEqual(lineups);
+ expect(await page.evaluate(()=> (window as any).__rematchAudioContexts)).toBe(1);
+ expect(navigations).toBe(1);expect(errors).toEqual([]);
+});
+
+
 test('opt-in Vanguard vs Bastion uses a distinct live rival and unchanged player HP',async({page})=>{
  test.setTimeout(90000);
  await page.goto('/game.html?prepare=1&rival=bastion');

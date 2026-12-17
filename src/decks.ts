@@ -56,3 +56,18 @@ export function parseHubLaunch(query:URLSearchParams):BattleSetup|null{
  const cards=parseDeck(query.get('army')?.split(',')),opponent=query.get('rival');
  return cards&&isOpponentMode(opponent)?{cards,opponent}:null;
 }
+
+// A rematch retains both actual ordered lineups, including the roll made by
+// Varied AI. Keep the opponent preference for later, ordinary sorties.
+export type RematchSetup={setup:BattleSetup;frame:HeroFrame;enemy:readonly Card[];rivalFrame:HeroFrame};
+export function rematchHref({setup,frame,enemy,rivalFrame}:RematchSetup,destination:'hub'|'battle'='hub'){
+ const query=new URLSearchParams(hubLaunchHref(setup,frame).split('?')[1]);
+ query.set('rematch','1');query.set('enemyArmy',ids(enemy).join(','));query.set('rivalFrame',rivalFrame);
+ return (destination==='hub'?'./hangar.html?':'./game.html?')+query.toString();
+}
+export function parseRematchLaunch(query:URLSearchParams):RematchSetup|null{
+ if(query.get('rematch')!=='1')return null;
+ const setup=parseHubLaunch(query),enemy=parseDeck(query.get('enemyArmy')?.split(','));
+ const rivalFrame=query.get('rivalFrame');
+ return setup&&enemy&&(rivalFrame==='vanguard'||rivalFrame==='bastion')?{setup,frame:releasedBattleFrame(query.get('frame')),enemy,rivalFrame}:null;
+}

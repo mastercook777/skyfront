@@ -1,3 +1,6 @@
+## v0.5.375 — Production rematch
+- Route Rematch through the current flight deck automatically, with the selected pilot, both exact lineups and a fresh battle clock. Keep Skip, linked music and the independent legacy review routes.
+
 ## v0.5.374 — Level-based redeployment
 - Both pilots redeploy after 7 seconds at level 1. Each upgrade adds 2 seconds, up to 17 seconds at level 6. The timer uses the level at defeat.
 

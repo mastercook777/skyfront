@@ -306,11 +306,8 @@ export function installDeparture({scope,linked,veteran,app,renderer,camera,bay,l
   aircraft?.root.rotation.set(0,.05,0,'XYZ');parked.enable(!flight);
   resume();
  }
- scope.events(app).addEventListener('click',e=>{
-  if(active&&!reel.contains(e.target as Node)){e.preventDefault();e.stopImmediatePropagation();return;}
-  if(!(e.target instanceof Element&&e.target.closest('#sortie'))||app.dataset.view==='simulator'||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-  if(linked&&app.dataset.ready!=='true')return;
-  e.preventDefault();e.stopImmediatePropagation();
+ function start(href?:string,pointer=false){
+  if(active||app.dataset.view==='simulator')return;
   settleArrival();
   if(busy()||lift.busy||transfer.active||app.dataset.ready!=='true')return;
   selectPilot(lift.frame==='bastion');
@@ -319,13 +316,20 @@ export function installDeparture({scope,linked,veteran,app,renderer,camera,bay,l
   finish=departureAt(0,flight).finish;range.max=String(finish);
   app.dataset.departure=flight?'fighter':'mech';reel.hidden=false;
   if(linked){
-   target=app.querySelector<HTMLAnchorElement>('#sortie')!.href;
+   target=href??app.querySelector<HTMLAnchorElement>('#sortie')!.href;
    activateAudio();
    scope.departureLink=new DepartureLink(departureAt(0,flight).release,sound.track,app.dataset.hubMusic==='muted',lift.frame);
   }
-  if(skip&&e.detail>0)(document.activeElement as HTMLElement|null)?.blur();
+  if(skip&&pointer)(document.activeElement as HTMLElement|null)?.blur();
   else (skip??back).focus({preventScroll:true});
   run();
+ }
+ scope.events(app).addEventListener('click',e=>{
+  if(active&&!reel.contains(e.target as Node)){e.preventDefault();e.stopImmediatePropagation();return;}
+  if(!(e.target instanceof Element&&e.target.closest('#sortie'))||app.dataset.view==='simulator'||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  if(linked&&app.dataset.ready!=='true')return;
+  e.preventDefault();e.stopImmediatePropagation();
+  start(undefined,e.detail>0);
  },true);
  scope.events(window).addEventListener('keydown',e=>{
   if(!active)return;
@@ -357,5 +361,5 @@ export function installDeparture({scope,linked,veteran,app,renderer,camera,bay,l
  });
  scope.events(renderer.domElement).addEventListener('webglcontextlost',()=>linked?commit(true):exit());
  scope.own(()=>{if(active&&!committed)duck(false);sound.stop();exhaust?.dispose();deck.dispose();reel.remove();});
- return {get active(){return active;},redraw,selectPilot};
+ return {get active(){return active;},redraw,selectPilot,start};
 }

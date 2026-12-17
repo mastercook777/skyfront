@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {PRESETS,parseDeck,ids,deckWarnings,rivalDeck,readBattleSetup,saveBattleSetup,replaceDeckSlot,hubLaunchHref,parseHubLaunch} from './decks';
+import {PRESETS,parseDeck,ids,deckWarnings,rivalDeck,readBattleSetup,saveBattleSetup,replaceDeckSlot,hubLaunchHref,parseHubLaunch,rematchHref,parseRematchLaunch} from './decks';
 import {unitCatalog} from './army';
 describe('free army decks',()=>{
  it('accepts all 56 unique five-card combinations including no infantry or armor',()=>{let count=0;for(let mask=0;mask<256;mask++){const cards=unitCatalog.filter((_,i)=>mask&(1<<i));if(cards.length!==5)continue;expect(parseDeck(ids(cards))).toEqual(cards);count++;}expect(count).toBe(56);});
@@ -51,4 +51,18 @@ it('only accepts a VF-02 deck handoff for a real non-simulator Hub launch',()=>{
  expect(productionBattleVisual(new URLSearchParams('prepare=1'),'bastion').frame).toBe('vanguard');
  q.set('sim','1');
  expect(productionBattleVisual(q,'bastion').frame).toBe('vanguard');
+});
+
+
+it('rematches both committed lineups, frames and opponent preference without re-rolling varied AI',()=>{
+ const snapshot={setup:{cards:PRESETS.heavyMixed,opponent:'varied' as const},frame:'bastion' as const,enemy:PRESETS.rocket,rivalFrame:'vanguard' as const};
+ for(const destination of ['hub','battle'] as const){
+  const url=new URL(rematchHref(snapshot,destination),'https://example.test/');
+  expect(url.pathname).toBe(destination==='hub'?'/hangar.html':'/game.html');
+  expect(parseRematchLaunch(url.searchParams)).toEqual(snapshot);
+  expect(parseHubLaunch(url.searchParams)).toEqual(snapshot.setup);
+  url.searchParams.set('enemyArmy','infantry,tank,tank,aa,repair');
+  expect(parseRematchLaunch(url.searchParams)).toBeNull();
+ }
+ expect(parseRematchLaunch(new URL(hubLaunchHref(snapshot.setup),'https://example.test/').searchParams)).toBeNull();
 });

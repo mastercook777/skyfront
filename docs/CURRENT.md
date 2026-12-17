@@ -1,6 +1,10 @@
-# Current handoff — v0.5.374
+# Current handoff — v0.5.375
 
 Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Production rematch · v0.5.375
+
+[Play](https://mastercook777.github.io/skyfront/). REMATCH now automatically starts the current flight-deck departure with the same pilot and both actual army lineups. The opponent preference, linked music, SKIP and fresh-clock handoff are preserved. Direct legacy review routes are unchanged. Build and all 777 unit tests pass on the integrated main baseline. Browser regression covers the new flight-deck handoff and exact setups; physical device review pending.
 
 ## Level-based redeployment · v0.5.374
 

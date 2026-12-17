@@ -32,7 +32,7 @@ import {incomeFor,hqRepairZone} from './operations';
 import {Rival} from './rival';
 import {isAir} from './air';
 import {cooldownHUD,shiftHUD,cargoHUD,type ActionState} from './hud-state';
-import {PRESETS,deckNames,parseDeck,ids,deckWarnings,rivalDeck,parseHubLaunch,readBattleSetup,saveBattleSetup,isOpponentMode,type Preset} from './decks';
+import {PRESETS,deckNames,parseDeck,ids,deckWarnings,rivalDeck,parseHubLaunch,parseRematchLaunch,rematchHref,readBattleSetup,saveBattleSetup,isOpponentMode,type Preset} from './decks';
 import {Army,deck,airDeck,rocketDeck,combinedAirDeck,heavyDeck,heavyMixedDeck,unitCatalog,helicopter,type Card} from './army';
 import {updateUnitHealth} from './unit-health';
 import {CivilianDistrict} from './city';
@@ -73,7 +73,8 @@ export type PracticeReview={rate:number;bastionDemo?:boolean;run?:(distance:numb
 export type BattleMechVisual={frame?:HeroFrame;review?:PracticeReview;createPlayable?:()=>PlayableLabRig;backstepPreview?:boolean;createRetreat?:()=>RetreatController;trial?:GroundTrial;createGroundMotion?:()=>BattleGroundMotion;create:typeof createMech;pose:typeof poseMech;aircraft?:()=>T.Group;matchForms?:(plane:T.Group,mech:ReturnType<typeof createMech>)=>void;packForm?:(bridge:TransformationRig)=>void};
 export async function mountBattle(scope:SceneScope,route=new URL(location.href),mechVisual:BattleMechVisual=productionBattleVisual(route.searchParams,scope.departureLink?.frame)){
 const battleFrame=mechVisual.frame??'vanguard',initialHeroHP=baseHeroHP(battleFrame);
-const rivalFrame:HeroFrame=route.searchParams.get('rival')==='bastion'?'bastion':'vanguard';
+const rematch=scope.runtime?parseRematchLaunch(route.searchParams):null;
+const rivalFrame:HeroFrame=rematch?.rivalFrame??(route.searchParams.get('rival')==='bastion'?'bastion':'vanguard');
 const simRequested=route.searchParams.get('sim')==='1';let simCourse=parseCourse(route.searchParams.get('course')),flightGate=0,courseGoals=new CourseObjectives(simCourse);
 const airliftPractice=()=>simRequested&&session==='playground'&&simCourse==='airlift';
 const resultSample=!scope.runtime&&!simRequested&&route.searchParams.get('resultReview')==='1';
@@ -403,7 +404,7 @@ game.addEventListener('touchstart',e=>{
  if(!target||target.disabled||!target.closest('.actions,#topTools,#cards,#heroHud,#heroChoices,#armyDetails,#minimap'))return;
  if(target.id==='load'||target.id==='missile'||target.id==='practiceSalvo'||target.id==='reset'||target.id==='startBattle'||target.closest('#heroChoices'))return;e.preventDefault();target.click();
 },{passive:false});
-el('overview').onclick=toggleMap;el('minimap').onclick=toggleMap;el('reset').onclick=reset;el('replay').onclick=()=>{enterMode('match');if(!playable)beginLiveSortie(scope.runtime);};el('exportBattleReport').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(battleReportData(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='skyfront-'+CURRENT_VERSION+'-battle.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+el('overview').onclick=toggleMap;el('minimap').onclick=toggleMap;el('reset').onclick=reset;el('replay').onclick=()=>{if(scope.runtime){transitionTo(rematchHref({setup:{cards:activeDeck,opponent:opponentMode},frame:battleFrame,enemy:enemyDeck,rivalFrame}));return;}enterMode('match');if(!playable)beginLiveSortie();};el('exportBattleReport').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(battleReportData(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='skyfront-'+CURRENT_VERSION+'-battle.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 function showResult(sample=false,play=true){
  const outcome=match.outcome;
  if(outcome==='playing')return;
@@ -561,7 +562,7 @@ el('deckSlots').onclick=e=>{const b=(e.target as Element).closest<HTMLButtonElem
 el('deckChoices').onclick=e=>{const b=(e.target as Element).closest<HTMLButtonElement>('[data-unit]');if(!b||b.disabled)return;const card=unitCatalog.find(c=>c.id===b.dataset.unit);if(!card)return;draft=draft.includes(card)?draft.filter(c=>c!==card):draft.length<5?[...draft,card]:draft;el<HTMLSelectElement>('deckQuick').value='';drawDeck();};
 el<HTMLSelectElement>('deckQuick').onchange=e=>{const key=(e.target as HTMLSelectElement).value;if(Object.prototype.hasOwnProperty.call(PRESETS,key)){draft=[...PRESETS[key as Preset]];drawDeck();}};
 el<HTMLSelectElement>('opponentDeck').onchange=e=>{draftOpponent=(e.target as HTMLSelectElement).value;};
-function deployDeck(cards:readonly Card[],opponent:string,direct=false){const selected=parseDeck(ids(cards));if(!selected||!isOpponentMode(opponent))return;applyDeck(selected);opponentMode=opponent;if(!playable||scope.runtime||route.pathname.endsWith('/game.html'))saveBattleSetup({cards:activeDeck,opponent:opponentMode});enemyDeck=rivalDeck(activeDeck,opponentMode);enterMode('match');if(!playable||direct&&scope.departureLink)beginLiveSortie(direct);}
+function deployDeck(cards:readonly Card[],opponent:string,direct=false,replayEnemy?:readonly Card[]){const selected=parseDeck(ids(cards));if(!selected||!isOpponentMode(opponent))return;applyDeck(selected);opponentMode=opponent;if(!playable||scope.runtime||route.pathname.endsWith('/game.html'))saveBattleSetup({cards:activeDeck,opponent:opponentMode});enemyDeck=replayEnemy??rivalDeck(activeDeck,opponentMode);enterMode('match');if(!playable||direct&&scope.departureLink)beginLiveSortie(direct);}
 el('deckLaunch').onclick=()=>deployDeck(draft,draftOpponent);
 el<HTMLSelectElement>('deckPreset').onchange=e=>{if(session!=='playground')return;const key=(e.target as HTMLSelectElement).value;if(!Object.prototype.hasOwnProperty.call(PRESETS,key)){openDeck();return;}applyDeck(PRESETS[key as Preset]);reset();el('notice').textContent='Next battle: '+activeDeck.map(c=>c.icon).join(' / ');};
 applyDeck(activeDeck);
@@ -1169,7 +1170,7 @@ if(mechVisual.review){
 // before entering either playable scene; never perform warmup on lock input.
 lockDisplay.prewarm(renderer);
 if(resultSample)sampleReport('victory',false);
-else if(hubRequested){for(const key of ['deploy','army','rival'])entryUrl.searchParams.delete(key);try{if(!scope.runtime)history.replaceState(history.state,'',entryUrl);}catch{}if(hubSetup)deployDeck(hubSetup.cards,hubSetup.opponent,true);else openDeck();}
+else if(hubRequested){for(const key of ['deploy','army','rival'])entryUrl.searchParams.delete(key);try{if(!scope.runtime)history.replaceState(history.state,'',entryUrl);}catch{}if(hubSetup)deployDeck(hubSetup.cards,hubSetup.opponent,true,rematch?.enemy);else openDeck();}
 else if(entryUrl.searchParams.get('prepare')==='1'||playable&&entryUrl.searchParams.get('battle')==='1')openDeck();
 else if(simRequested)beginSimulatorBuild();
 scope.frame(frame);void checkUpdates(false,true);

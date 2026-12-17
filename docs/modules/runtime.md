@@ -1,5 +1,9 @@
 # R1 — persistent production runtime
 
+## Production rematch · 0.5.375
+
+The result’s Rematch routes through the same current flight-deck mount and starts the departure once ready, without a second confirmation or dock-arrival delay. Carry the previous frame, exact ordered player and rival decks, plus opponent preference in the validated internal route; do not reroll Varied AI or depend on browser storage. The normal linked cinematic and SKIP both hand off to a fresh match; direct legacy studios remain independent.
+
 ## Scene graphics recovery · 0.5.373
 
 Opening, Hub and battle acquire WebGL 2 on the destination canvas before Three r174 initializes. A normal start keeps the existing settings. On refusal, wait 200 ms, retry, then wait 600 ms and allow the browser to choose the GPU with antialiasing off. Never remount the scene, replay audio or discard the departure link during these attempts. Give up to the existing scene fallback if all three requests fail. A closed scope cannot retry. Verify the context attributes again on Three upgrades.

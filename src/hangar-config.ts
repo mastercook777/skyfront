@@ -1,15 +1,15 @@
 import {lineupSummary} from './hangar-briefing';
 import {SceneScope} from './scene-scope';
 import {unitCatalog,type Card} from './army';
-import {PRESETS,deckNames,readBattleSetup,saveBattleSetup,replaceDeckSlot,hubLaunchHref,isOpponentMode,deckWarnings,ids,type Preset} from './decks';
+import {PRESETS,deckNames,readBattleSetup,saveBattleSetup,replaceDeckSlot,hubLaunchHref,isOpponentMode,deckWarnings,ids,type Preset,type BattleSetup} from './decks';
 import type {HubMode} from './hangar-modes';
 import {slashes} from './hud-clite';
 
 const roles:Record<Card['id'],string>={infantry:'CAPTURE / LIGHT SQUAD',tank:'FRONTLINE / ARMOR',artillery:'FIRE SUPPORT / RANGE',aa:'AIR DEFENSE',repair:'FIELD SUPPORT / REPAIR',helicopter:'AIRBORNE / ANTI-ARMOR',rocket:'ANTI-ARMOR / AUX AA',heavyTank:'HEAVY ARMOR / AUX AA'};
 const namedPresets=Object.entries(deckNames);
 const rivalNames=[['varied','Varied AI'],['mirror','Mirror my deck'],...namedPresets];
-export function installHubConfig(root:HTMLElement,scope=new SceneScope()){
- let committed=readBattleSetup(),draft=committed,mode:HubMode='hangar',slot=-1,inspect:Card=committed.cards[0],open=false,stored=true,chooser:'preset'|'rival'|null=null;
+export function installHubConfig(root:HTMLElement,scope=new SceneScope(),initial?:BattleSetup){
+ let committed=initial??readBattleSetup(),draft=committed,mode:HubMode='hangar',slot=-1,inspect:Card=committed.cards[0],open=false,stored=true,chooser:'preset'|'rival'|null=null;
  const launch=root.querySelector<HTMLAnchorElement>('#sortie')!,foot=root.querySelector<HTMLElement>('.hangar-foot')!,nav=root.querySelector<HTMLElement>('.hangar-nav')!,operator=root.querySelector<HTMLElement>('.operator')!;
  const entry=document.createElement('button');entry.id='hub-deck-edit';entry.type='button';entry.hidden=true;entry.setAttribute('aria-expanded','false');entry.setAttribute('aria-controls','hub-deck');
  entry.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 7H23V25H7ZM11 3H27V21M11 12H19M11 16H19M11 20H16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span><b>LOADOUT</b><small>ARMY DECK / 5 OF 5</small></span>'+slashes();
