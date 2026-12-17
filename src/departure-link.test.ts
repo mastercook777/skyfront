@@ -41,3 +41,13 @@ describe.each([6.7,9.1])('flight-deck music, release %s',release=>{
   link.skip();link.dispose();await Promise.resolve();expect(state.starts).toHaveLength(0);
  });
 });
+
+it('carries the actual VF-02 selection through normal and skipped departures',()=>{
+ const link=new DepartureLink(9.1,undefined,false,'bastion');
+ expect(link.frame).toBe('bastion');
+ link.skip();
+ expect(link.frame).toBe('bastion');
+ expect(link.skipped).toBe(true);
+ link.dispose();
+ expect(new DepartureLink(6.7,undefined,false).frame).toBe('vanguard');
+});

@@ -70,7 +70,7 @@ type BattleGroundMotion={pose:typeof poseMech;setBackstep?(weight:number):void;p
 type PlayableLabRig=LossRig&{muzzles:T.Object3D[];salvoPorts?:T.Object3D[][];advance?(phase:number,distance:number,stride:number):number;update(form:number,phase?:number,stride?:number,aim?:number|null,frame?:PlayableFrame):void};
 export type PracticeReview={rate:number;bastionDemo?:boolean;run?:(distance:number,drawSaber?:boolean)=>void};
 export type BattleMechVisual={frame?:HeroFrame;review?:PracticeReview;createPlayable?:()=>PlayableLabRig;backstepPreview?:boolean;createRetreat?:()=>RetreatController;trial?:GroundTrial;createGroundMotion?:()=>BattleGroundMotion;create:typeof createMech;pose:typeof poseMech;aircraft?:()=>T.Group;matchForms?:(plane:T.Group,mech:ReturnType<typeof createMech>)=>void;packForm?:(bridge:TransformationRig)=>void};
-export function mountBattle(scope:SceneScope,route=new URL(location.href),mechVisual:BattleMechVisual=productionBattleVisual(route.searchParams)){
+export function mountBattle(scope:SceneScope,route=new URL(location.href),mechVisual:BattleMechVisual=productionBattleVisual(route.searchParams,scope.departureLink?.frame)){
 const battleFrame=mechVisual.frame??'vanguard',initialHeroHP=baseHeroHP(battleFrame);
 const rivalFrame:HeroFrame=route.searchParams.get('rival')==='bastion'?'bastion':'vanguard';
 const simRequested=route.searchParams.get('sim')==='1';let simCourse=parseCourse(route.searchParams.get('course')),flightGate=0,courseGoals=new CourseObjectives(simCourse);
@@ -544,7 +544,7 @@ el('deckSlots').onclick=e=>{const b=(e.target as Element).closest<HTMLButtonElem
 el('deckChoices').onclick=e=>{const b=(e.target as Element).closest<HTMLButtonElement>('[data-unit]');if(!b||b.disabled)return;const card=unitCatalog.find(c=>c.id===b.dataset.unit);if(!card)return;draft=draft.includes(card)?draft.filter(c=>c!==card):draft.length<5?[...draft,card]:draft;el<HTMLSelectElement>('deckQuick').value='';drawDeck();};
 el<HTMLSelectElement>('deckQuick').onchange=e=>{const key=(e.target as HTMLSelectElement).value;if(Object.prototype.hasOwnProperty.call(PRESETS,key)){draft=[...PRESETS[key as Preset]];drawDeck();}};
 el<HTMLSelectElement>('opponentDeck').onchange=e=>{draftOpponent=(e.target as HTMLSelectElement).value;};
-function deployDeck(cards:readonly Card[],opponent:string,direct=false){const selected=parseDeck(ids(cards));if(!selected||!isOpponentMode(opponent))return;applyDeck(selected);opponentMode=opponent;if(!playable)saveBattleSetup({cards:activeDeck,opponent:opponentMode});enemyDeck=rivalDeck(activeDeck,opponentMode);enterMode('match');if(!playable)beginLiveSortie(direct);}
+function deployDeck(cards:readonly Card[],opponent:string,direct=false){const selected=parseDeck(ids(cards));if(!selected||!isOpponentMode(opponent))return;applyDeck(selected);opponentMode=opponent;if(!playable)saveBattleSetup({cards:activeDeck,opponent:opponentMode});enemyDeck=rivalDeck(activeDeck,opponentMode);enterMode('match');if(!playable||direct&&scope.departureLink)beginLiveSortie(direct);}
 el('deckLaunch').onclick=()=>deployDeck(draft,draftOpponent);
 el<HTMLSelectElement>('deckPreset').onchange=e=>{if(session!=='playground')return;const key=(e.target as HTMLSelectElement).value;if(!Object.prototype.hasOwnProperty.call(PRESETS,key)){openDeck();return;}applyDeck(PRESETS[key as Preset]);reset();el('notice').textContent='Next battle: '+activeDeck.map(c=>c.icon).join(' / ');};
 applyDeck(activeDeck);
@@ -670,8 +670,17 @@ function beginLiveSortie(direct=false){clearInput();battleAudio.stopPreview();ba
 function drawLiveEntry(t:number,now:number){
  renderer.getSize(viewportSize);const aspect=viewportSize.x/Math.max(1,viewportSize.y),targetHalf=frustumTarget(),altitude=cityFlightHeight(pilot.x,pilot.z,config.altitude),p=liveEntryPose(t,pilot,altitude,targetHalf,aspect,weakPerspective);
  half=p.half;perspectiveCamera.fov=p.fov;updateCameraFrustum(aspect);camera=weakPerspective?perspectiveCamera:orthoCamera;camera.position.set(p.camera.x,p.camera.y,p.camera.z);camera.lookAt(p.camera.cx,p.camera.ty,p.camera.cz);
- plane.position.set(p.x,p.y+Math.sin(now*.004)*.12*p.p*(1-p.p),p.z);plane.rotation.set(p.pitch,p.heading,p.bank,t>=LIVE_END?'XYZ':'YXZ');poseAircraft(plane,0,p.speed,now,false);plane.scale.setScalar(1);showForm(0,true);marker.visible=tether.visible=false;
- if(entryScenery)entryScenery.visible=t<LIVE_END;entryWake?.update(t,camera,at=>entryFlightPose(at,pilot,altitude),LIVE_REVEAL,LIVE_END);battleBoundary.update(pilot.x,pilot.z,t>=LIVE_END);const renderStart=performance.now();renderer.render(scene,camera);if(entryQuality){renderer.shadowMap.autoUpdate=false;if(entryWarm&&t>LIVE_REVEAL&&t<LIVE_END){entryCpu.push(performance.now()-renderStart);entryCalls.push(renderer.info.render.calls);entryTriangles.push(renderer.info.render.triangles);entryHandoffSize=renderer.domElement.width+'x'+renderer.domElement.height;if(entryLast>0)entryFrames.push(now-entryLast);entryLast=now;}}
+ plane.position.set(p.x,p.y+Math.sin(now*.004)*.12*p.p*(1-p.p),p.z);plane.rotation.set(p.pitch,p.heading,p.bank,t>=LIVE_END?'XYZ':'YXZ');poseAircraft(plane,0,p.speed,now,false);plane.scale.setScalar(1);
+ if(playable){
+  mech.root.rotation.y=p.heading;
+  syncPlayable(0,0,0,null,{fire:0,spin:0,recoil:0,speed:p.speed,now,engine:false});
+  // Keep the centre of the folded aircraft on the sampled curve while
+  // pitching and banking. At level flight this equals the gameplay pose.
+  playable.root.position.copy(plane.position);
+  playable.root.translateY(-3.32);
+ }
+ showForm(0,true);marker.visible=tether.visible=false;
+ if(entryScenery)entryScenery.visible=t<LIVE_END;entryWake?.update(t,camera,at=>entryFlightPose(at,pilot,altitude),LIVE_REVEAL,LIVE_END,!!playable);battleBoundary.update(pilot.x,pilot.z,t>=LIVE_END);const renderStart=performance.now();renderer.render(scene,camera);if(entryQuality){renderer.shadowMap.autoUpdate=false;if(entryWarm&&t>LIVE_REVEAL&&t<LIVE_END){entryCpu.push(performance.now()-renderStart);entryCalls.push(renderer.info.render.calls);entryTriangles.push(renderer.info.render.triangles);entryHandoffSize=renderer.domElement.width+'x'+renderer.domElement.height;if(entryLast>0)entryFrames.push(now-entryLast);entryLast=now;}}
  game.style.setProperty('--sortie-hud',String(p.hud));game.dataset.sortieElapsed=match.elapsed.toFixed(3);game.dataset.sortieCamera=p.p.toFixed(4);game.dataset.sortieAltitude=p.y.toFixed(2);game.dataset.sortieFov=p.fov.toFixed(2);game.dataset.sortiePitch=p.pitch.toFixed(3);game.dataset.sortieBank=p.bank.toFixed(3);
 }
 function finishLiveSortie(now:number){
@@ -1065,7 +1074,7 @@ el('updateLater').onclick=()=>{dismissedVersion=pendingVersion;refreshUpdateUI()
 scope.events(document).addEventListener('visibilitychange',()=>{if(!document.hidden){refreshUpdateUI();void checkUpdates();}});
 scope.events(window).addEventListener('pageshow',event=>{if(event.persisted){refreshUpdateUI();void checkUpdates();}});
 const liveSortie=new LiveSortie(game,commsEnabled);
-const debrief=!simRequested&&useDebrief(resultUrl)?new Debrief(el('matchEnd'),
+const debrief=!simRequested&&!(scope.runtime&&battleFrame==='bastion')&&useDebrief(resultUrl)?new Debrief(el('matchEnd'),
  ()=>resultUrl.searchParams.get('comms')!=='0'&&el<HTMLInputElement>('soundEnabled').checked?Number(el<HTMLInputElement>('soundVolume').value)/100:0,
  resultSample?sampleReport:undefined):null;
 if(debrief){

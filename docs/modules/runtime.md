@@ -1,5 +1,9 @@
 # R1 — persistent production runtime
 
+## VF-02 cloud crossing and battle arrival · 0.5.369
+
+[Review](https://mastercook777.github.io/skyfront/?preview=bastion&rev=369) enters the Hub with VF-02 selected. Launch in either form. The in-memory DepartureLink carries the actual departing frame, sky cover, terrain and music across the scene swap. The wide chase camera follows the folded airframe about its flight pivot. Its landing trail samples the two nacelle exits. SKIP carries the same frame to the final gameplay pose. Both paths start a fresh match clock. Rose briefs the objective after control. The preview omits Ash pilot calls and his debrief until dedicated VF-02 presentation is integrated. Regular frame availability, direct launches and simulator stay unchanged.
+
 ## Production flight deck · 0.5.363
 
 [Play](https://mastercook777.github.io/skyfront/). Vanguard uses the flight deck by default in the production Hub. The standalone hangar still requires departure=1 for rehearsal. Save the committed deck URL at SORTIE and keep standard scene preparation and recovery. Bake the two deterministic battle textures on a Hub worker. Consume transferred pixels if ready, otherwise use the original local generators. The worker stops when complete or on scope disposal.

@@ -159,7 +159,8 @@ async function build(){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
  const linked=mr&&scope.runtime;
  const rehearse=linked||mr&&route.searchParams.get('departure')==='1';
- const veteran=rehearse&&!linked&&route.searchParams.get('pilot')==='bastion'&&(await import('./bastion-departure')).bastionReview(route,linked);
+ const veteran=linked?route.searchParams.get('preview')==='bastion':
+  rehearse&&route.searchParams.get('pilot')==='bastion'&&(await import('./bastion-departure')).bastionReview(route,linked);
  if(!scope.active)return;
  const bay=buildBay(service,rehearse);
  const refreshShadows=dockShadowClock();
@@ -260,7 +261,7 @@ async function build(){
    fields.forEach((field,i)=>field.textContent=(second?alternate:original)[i]);
    if(app.dataset.view!=='hangar')return;
    const brief=hubBrief.hangar;
-   if(mr)$('hub-action-sub').textContent=veteran?'BASTION / CUT-IN 01':second?'DEPLOY VANGUARD':brief.sub;
+   if(mr)$('hub-action-sub').textContent=veteran?(linked?'BASTION / LIVE ENTRY':'BASTION / CUT-IN 01'):second?'DEPLOY VANGUARD':brief.sub;
    $('info-kicker').textContent=second?'FRAME PREVIEW / 02':brief.kicker;
    $('info-title').textContent=second?'BASTION':brief.title;
    const busy=lift.busy||loading||transfer.active;
@@ -268,7 +269,7 @@ async function build(){
    if(mr){
     const state=document.createElement('span');
     state.textContent=transfer.active?'TRANSFORMING':transfer.flight?'FIGHTER':'MECH';
-    const detail=second?'Preview only':transfer.flight?'Flight preview':'Assault frame';
+    const detail=veteran&&linked?'Flight deck / Battle':second?'Preview only':transfer.flight?'Flight preview':'Assault frame';
     $('info-copy').replaceChildren(state,transfer.active?'':'  /  '+detail);
    }else{
     $('info-copy').textContent=second?'Preview only. Sortie uses Vanguard.':transfer.flight?'Flight configuration preview.':brief.copy;
@@ -309,7 +310,7 @@ async function build(){
    transfer.begin(elapsed);advanceLift();refreshDock();draw();
   });
   const swapFrame=async()=>{
-   if(loading||lift.busy||transfer.active||transfer.flight||app.dataset.view!=='hangar')return;
+   if(loading||lift.busy||transfer.active||transfer.flight||(!veteran&&app.dataset.view!=='hangar'))return;
    loading=true;refreshDock();
    try{
     let other=lift.bastion;

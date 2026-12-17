@@ -81,8 +81,14 @@ function departureCover(owner:SceneScope){
  observer.observe(root,{attributes:true,attributeFilter:['data-scene-transit']});
  return {cover,remove};
 }
+// Direct review mounts the real Hub, then uses its existing single-document handoff.
+const reviewDeparture=new URL(location.href).searchParams.get('preview')==='bastion';
 async function navigate(route:URL){
  const scene=destination(route);if(!scene||busy)return;
+ if(reviewDeparture&&scene==='hub'){
+  route.searchParams.set('preview','bastion');
+  route.searchParams.set('departure','1');
+ }
  busy=true;delete root.dataset.runtimeError;
  let nodes:HTMLElement[]|null=null,swapped=false;
  let link:SceneScope['departureLink'];
@@ -138,4 +144,4 @@ document.addEventListener('click',event=>{
 window.addEventListener('pagehide',e=>{if(!e.persisted){scope?.dispose();scope=null;}});
 const opening=new URL(paths.opening,base);opening.searchParams.set('mode','game');
 if(new URL(location.href).searchParams.get('preview')==='title')opening.searchParams.set('preview','title');
-void navigate(opening);
+void navigate(reviewDeparture?new URL(paths.hub,base):opening);

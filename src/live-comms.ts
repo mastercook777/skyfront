@@ -93,6 +93,8 @@ export class LiveComms{
  reset(){this.stop();delete this.game.dataset.sortieVoiceScheduled;this.prior=initial();this.lastOrdinary=this.lastHQ=-Infinity;this.ordinaryCount=0;this.criticalHQ=this.criticalHero=false;this.resultStart=-1;this.resultIds=[];this.fired.clear();this.picker.reset();}
  stop(keepSortieAudio=false){if(!keepSortieAudio)this.stopSortieAudio();if(this.source){try{this.source.stop();}catch{}this.source.disconnect();this.source=null;}this.gain?.disconnect();this.gain=null;this.current=null;this.root.hidden=true;this.root.style.removeProperty('opacity');this.text.hidden=false;this.lastFrame='';delete this.game.dataset.commsCue;delete this.game.dataset.commsVariant;delete this.game.dataset.commsCueStart;delete this.game.dataset.commsCueEnd;this.duck(false);}
  private begin(id:string,kind:Playing['kind'],now:number,elapsed=0){
+  // The VF-02 arrival keeps Rose and the objective. Ash is not its pilot.
+  if(this.game.dataset.playerFrame==='bastion'&&id.startsWith('pilot.'))return false;
   const cue=this.assets?.cues.get(id),call=this.assets?.calls.get(id);
   const frames=call?this.assets?.radio:cue&&this.assets?.portraits[cue.role];
   if(!cue||!frames||elapsed>=cue.encoded_seconds.radio)return false;
@@ -105,7 +107,7 @@ export class LiveComms{
   this.root.style.removeProperty('left');this.root.style.removeProperty('top');this.root.style.removeProperty('width');this.root.style.removeProperty('max-height');this.root.dataset.urgent=String(kind==='battle'&&cue.priority>=3&&(!poolEnabled()||cue.eventId!=='pilot.takedown'));this.text.textContent=cue.text;
   const parent=kind==='sortie'?this.sortie:kind==='result'?this.result:this.game;
   if(this.root.parentElement!==parent){if(kind==='result')parent.querySelector('.resultHeader')!.after(this.root);else parent.append(this.root);}
-  this.root.hidden=false;this.game.dataset.commsCue=cue.eventId??id;this.game.dataset.commsVariant=id;this.game.dataset.commsCueStart=this.current.start.toFixed(3);this.game.dataset.commsCueEnd=this.current.end.toFixed(3);
+  this.root.style.visibility='';this.root.hidden=false;this.game.dataset.commsCue=cue.eventId??id;this.game.dataset.commsVariant=id;this.game.dataset.commsCueStart=this.current.start.toFixed(3);this.game.dataset.commsCueEnd=this.current.end.toFixed(3);
   const buffer=this.assets?.buffers.get(id);
   if(kind==='sortie'&&this.scheduledSortie.has(id)){if(this.enabled&&id==='op.arrival')this.duck(true);}
   else if(buffer&&this.enabled){try{const ctx=audioContext();if(ctx.state==='running'&&elapsed<buffer.duration){const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=this.volume;source.connect(gain);gain.connect(ctx.destination);
@@ -118,7 +120,14 @@ export class LiveComms{
   const p=this.current;if(!p)return;
   const elapsed=p.audioStart===undefined?now-p.start:audioContext().currentTime-p.audioStart;
   if(elapsed>=p.end-p.start){this.stop(p.kind==='sortie');return;}
-  if(p.kind==='battle'&&!this.rail()){this.stop();return;}
+  if(p.kind==='battle'){
+   const fits=this.rail();
+   if(!fits&&p.cue.id!=='op.arrival'){this.stop();return;}
+   // Very short landscapes have no safe portrait rail. Keep the brief
+   // audible without covering movement controls or restarting the source.
+   this.root.style.visibility=fits?'':'hidden';
+   if(!fits)return;
+  }
   if(this.face.hidden)return;
   const role=p.cue.role,call=this.assets?.calls.get(p.cue.id);
   const cel=call?radioCel(call,elapsed):paintedSpeakingCel(elapsed,mouthDefaults[role].tempo);
@@ -136,8 +145,13 @@ export class LiveComms{
   const bottom=lower&&lower.offsetHeight>0?lower.offsetTop-6:h*.68;
   const room=bottom-y;if(room<38||w<60)return false;
   this.root.style.left=x+'px';this.root.style.top=y+'px';this.root.style.width=w+'px';this.root.style.maxHeight=room+'px';
+  // Measure the actual wrapped subtitle at its final font size. A taller
+  // first layout used to discard the arrival call, including its audio.
+  const font=Math.max(10,Math.min(this.root.dataset.brief==='true'&&room<110?11.5:15,w*.097));
+  this.root.style.setProperty('--lc-font',font+'px');
+  if(this.root.dataset.brief==='true'&&this.text.scrollHeight+24>room)
+   this.root.style.setProperty('--lc-font','10px');
   const textHeight=this.text.scrollHeight;this.root.style.setProperty('--lc-face-height',Math.max(18,Math.min(w*.65,room*.48,room-textHeight-4))+'px');
-  this.root.style.setProperty('--lc-font',Math.max(10,Math.min(15,w*.097))+'px');
   return this.root.scrollHeight<=room+2;
  }
  sortieAt(t:number,clock:number|null=null){if(t<0){this.stop();return;}if(this.diagonal&&clock!==null)this.scheduleSortie(clock);

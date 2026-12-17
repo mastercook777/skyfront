@@ -64,6 +64,7 @@ export function launchExhaust(scene:T.Scene,linked=false){
   group.add(jet,wake);
   return {side,jet,wake,points:Array.from({length:steps+1},()=>new T.Vector3())};
  });
+ const nowPivot=new T.Vector3(),axis=new T.Vector3();
  const local=new T.Matrix4(),rot=new T.Euler(),offset=new T.Vector3(),along=new T.Vector3(),normal=new T.Vector3();
  function reset(){group.visible=false;}
  return {
@@ -91,12 +92,16 @@ export function launchExhaust(scene:T.Scene,linked=false){
     // Trailing edge at the outer navigation lamp of each deployed wing.
     if(vanguard)offset.set(side*3.30,-.046,-2.10);
     else offset.set(side*5.256,-.034,-.815);
+    // The VF-02 root lies 3.32 m below its local flight frame. Recover
+    // the world-space pivot once, including the pitch and bank of this sample.
     offset.multiply(root.scale);
+    const pivot=nowPivot.copy(root.position);
+    if(!vanguard&&linked)pivot.add(axis.set(0,3.32,0).applyQuaternion(root.quaternion));
     for(let k=0;k<=steps;k++){
      const u=k/steps,age=drift+u*span;
      const f=path(run-age),p=points[k];
      rot.set(-f.pitch,f.yaw,f.roll,'YXZ');
-     p.copy(offset).applyEuler(rot).add(root.position);
+     p.copy(offset).applyEuler(rot).add(pivot);
      const phase=f.distance*1.06+side*1.7;
      p.x+=f.lateral-now.lateral+side*age*(.50+.23*Math.sin(phase*.38));
      p.y+=f.altitude-now.altitude+age*(.28*Math.cos(phase*.37)-1.66*age);

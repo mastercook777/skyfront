@@ -1,3 +1,6 @@
+## v0.5.369 — VF-02 cloud passage and battle arrival
+- Carry the accepted BASTION departure into the cloud dive, live flight and first playable frame on the isolated review route. Align the folded aircraft and twin wakes with the flight path. Keep the radio objective audible on short screens.
+
 ## v0.5.368 — VF-02 flight deck review
 - Add an opt-in BASTION rehearsal with matched radio clearance, pilot gaze and throttle inserts for both starting forms. Preserve the production Vanguard route and frame availability.
 

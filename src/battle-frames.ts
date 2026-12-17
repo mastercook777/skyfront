@@ -21,6 +21,8 @@ export function battleVisualForFrame(frame:HeroFrame):BattleMechVisual{
  return frame==='bastion'?bastionVisual:approvedVanguard;
 }
 
-export function productionBattleVisual(query:URLSearchParams):BattleMechVisual{
+export function productionBattleVisual(query:URLSearchParams,departure?:HeroFrame):BattleMechVisual{
+ // Only an actual in-memory deck handoff may opt into the unreleased adapter.
+ if(departure==='bastion'&&query.get('deploy')==='hub'&&query.get('sim')!=='1')return bastionVisual;
  return battleVisualForFrame(productionBattleFrame(query));
 }

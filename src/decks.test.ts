@@ -40,3 +40,14 @@ it('locks the implemented Bastion out of the normal Hub and direct launch contra
   expect(productionBattleFrame(new URLSearchParams(input))).toBe('vanguard');
  }
 });
+
+import {productionBattleVisual} from './battle-frames';
+it('only accepts a VF-02 deck handoff for a real non-simulator Hub launch',()=>{
+ const q=new URLSearchParams('deploy=hub&preview=bastion&frame=bastion');
+ expect(productionBattleVisual(q).frame).toBe('vanguard');
+ expect(productionBattleVisual(q,'vanguard').frame).toBe('vanguard');
+ expect(productionBattleVisual(q,'bastion').frame).toBe('bastion');
+ expect(productionBattleVisual(new URLSearchParams('prepare=1'),'bastion').frame).toBe('vanguard');
+ q.set('sim','1');
+ expect(productionBattleVisual(q,'bastion').frame).toBe('vanguard');
+});

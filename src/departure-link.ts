@@ -63,7 +63,7 @@ export class DepartureLink{
  private closed=false;
  ground?:import('./departure-ground').GroundPixels;
  skipped=false;
- constructor(private release:number,track:Promise<AudioBuffer|null>|undefined,muted:boolean){
+ constructor(private release:number,track:Promise<AudioBuffer|null>|undefined,muted:boolean,readonly frame:'vanguard'|'bastion'='vanguard'){
   this.audio=new BattlePreviewAudio(release+180,release);
   this.audio.setMix(0,muted?0:.64);
   try{this.zero=audioContext().currentTime;}catch{return;}

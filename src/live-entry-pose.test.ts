@@ -30,3 +30,22 @@ describe('R12 catapult frame protection',()=>{
  it('keeps one real green confirmation/impact frame even when raw audio jumps over the 180ms window',()=>{const c=new EntryFrameClock(),anchor=BATTLE_GO+.075;expect(c.advance(BATTLE_GO-.1,.016,anchor)).toBe(BATTLE_GO-.1);expect(c.advance(BATTLE_GO+.5,.6,anchor)).toBe(anchor);expect(c.advance(BATTLE_GO+.6,.1,anchor)).toBe(BATTLE_GO+.6);});
  it('does not replay the anchor after catchup, protects even a jump to reveal, and resets on rematch',()=>{const c=new EntryFrameClock(),anchor=BATTLE_GO+.075;expect(c.advance(LIVE_REVEAL+.2,.8,anchor)).toBe(anchor);expect(c.advance(LIVE_REVEAL+.3,.1,anchor)).toBeLessThan(LIVE_REVEAL);expect(c.advance(LIVE_REVEAL+.4,.1,anchor)).toBe(LIVE_REVEAL);c.reset();expect(c.advance(anchor+.2,.2,anchor)).toBe(anchor);});
 });
+
+import {LiveEntryWake} from './entry-scenery';
+it('registers both VF-02 wakes with the pitched nacelles and retires them at control',()=>{
+ const scene=new T.Scene(),wake=new LiveEntryWake(scene),camera=new T.PerspectiveCamera();
+ camera.position.set(30,40,-10);
+ const sample=(t:number)=>entryFlightPose(t,start(),5),time=LIVE_REVEAL+.9;
+ wake.update(time,camera,sample,LIVE_REVEAL,LIVE_END,true);
+ const pose=sample(time);
+ expect(scene.children).toHaveLength(2);
+ scene.children.forEach((strip,i)=>{
+  const attr=(strip as T.Mesh).geometry.getAttribute('position');
+  const mid=new T.Vector3().fromBufferAttribute(attr,0).lerp(new T.Vector3().fromBufferAttribute(attr,1),.5);
+  const offset=new T.Vector3(i===0?-1.103:1.103,.742,-3.044);
+  offset.applyEuler(new T.Euler(pose.pitch,pose.heading,pose.bank,'YXZ')).add(new T.Vector3(pose.x,pose.y,pose.z));
+  expect(mid.distanceTo(offset)).toBeLessThan(.0001);
+ });
+ wake.update(LIVE_END,camera,sample,LIVE_REVEAL,LIVE_END,true);
+ expect(scene.children.every(m=>!m.visible)).toBe(true);
+});

@@ -1,9 +1,9 @@
-# Current handoff — v0.5.368
+# Current handoff — v0.5.369
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
-## VF-02 cut-in review · v0.5.368
-[Rehearse](https://mastercook777.github.io/skyfront/hangar.html?departure=1&board=1&pilot=bastion&rev=368) with SORTIE. New art and motion await review. No production pilot change or frame unlock. See [Hangar](modules/hangar.md).
+## VF-02 live arrival review · v0.5.369
+[Launch BASTION](https://mastercook777.github.io/skyfront/?preview=bastion&rev=369) with SORTIE. Cut-in 01 accepted. Cloud crossing and live handoff await review. The regular roster and simulator remain unchanged. See [runtime](modules/runtime.md).
 
 ## Tactical AI 2.4 · v0.5.367
 

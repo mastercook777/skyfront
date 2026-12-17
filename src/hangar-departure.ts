@@ -216,6 +216,11 @@ export function installDeparture({scope,linked,veteran,app,renderer,camera,bay,l
    if(linked&&run>cloudEntry+.18)root.visible=false;
    root.position.x=lateral;root.position.y+=altitude;
    root.rotation.set(-pitch,.05*(1-ease(t,release-1.12,release-.37))+yaw,roll,'YXZ');
+   if(veteran&&linked&&run>=skyCut){
+    // Rotate the folded fuselage about its flight pivot, not the mech feet.
+    root.position.y+=3.32;
+    root.translateY(-3.32);
+   }
    for(const [i,jet] of plumes.entries()){
     if(ignition<=0)continue;
     const length=ignition*(3.12+1.6*hit+.19*Math.sin(37*t+i));
@@ -224,6 +229,12 @@ export function installDeparture({scope,linked,veteran,app,renderer,camera,bay,l
    }
   }
   frameDeparture(camera,flight,t,linked);
+  if(veteran&&linked&&run>=skyCut){
+   // Give both outboard racks clearance during the bank, then follow the
+   // leading cloud sheet into the same handoff frame as the shared camera.
+   camera.translateZ(3.2*(1-ease(run,2.91,3.87)));
+   camera.updateMatrixWorld(true);
+  }
   if(veteran&&run> -2.35&&run<1.18){
    // Keep the wide wing fences inside frame before the camera turns broadside.
    const clearance=ease(run,-2.35,-1.05)*(1-ease(run,.34,1.18));
@@ -294,8 +305,9 @@ export function installDeparture({scope,linked,veteran,app,renderer,camera,bay,l
  scope.events(app).addEventListener('click',e=>{
   if(active&&!reel.contains(e.target as Node)){e.preventDefault();e.stopImmediatePropagation();return;}
   if(!(e.target instanceof Element&&e.target.closest('#sortie'))||app.dataset.view==='simulator'||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-  // Bastion is still an inspection model. Keep its original Vanguard route.
-  if(linked&&(lift.frame!=='vanguard'||app.dataset.ready!=='true'))return;
+  // A normal Hub inspection never selects the VF-02 for combat.
+  if(linked&&lift.frame!==(veteran?'bastion':'vanguard'))return;
+  if(linked&&app.dataset.ready!=='true')return;
   e.preventDefault();e.stopImmediatePropagation();
   settleArrival();
   if(busy()||lift.busy||transfer.active||app.dataset.ready!=='true')return;
@@ -306,7 +318,7 @@ export function installDeparture({scope,linked,veteran,app,renderer,camera,bay,l
   if(linked){
    target=app.querySelector<HTMLAnchorElement>('#sortie')!.href;
    activateAudio();
-   scope.departureLink=new DepartureLink(departureAt(0,flight).release,sound.track,app.dataset.hubMusic==='muted');
+   scope.departureLink=new DepartureLink(departureAt(0,flight).release,sound.track,app.dataset.hubMusic==='muted',lift.frame);
   }
   if(skip&&e.detail>0)(document.activeElement as HTMLElement|null)?.blur();
   else (skip??back).focus({preventScroll:true});
