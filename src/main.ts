@@ -34,7 +34,7 @@ import {Army,deck,airDeck,rocketDeck,combinedAirDeck,heavyDeck,heavyMixedDeck,un
 import {updateUnitHealth} from './unit-health';
 import {CivilianDistrict} from './city';
 import {createHeroHealth} from './hero-health';
-import {Hero,baseHeroHP,type HeroFrame,bastionTestDeck,milestones,type UpgradeId} from './hero';
+import {Hero,baseHeroHP,type HeroFrame,bastionHeroDeck,milestones,type UpgradeId} from './hero';
 import {Awareness,drawMinimap,formatTime} from './awareness';
 import {frontStatus} from './frontline';
 import {cardArt} from './hero-icons';
@@ -42,7 +42,7 @@ import {HERO_REPAIR_RATE} from './repair-sites';
 import {SUPPLY_LINK_SECONDS,Territory,nearestLane} from './territory';
 import {bindBattleMouse} from './battle-mouse';
 import {LockOnWeapon,SpecialWeaponInput,LOCK_RANGE} from './special-weapon';
-import {FullSalvoWeapon,BASTION_TEST_RELOAD,FULL_SALVO_RANGE,FULL_SALVO_HALF_ANGLE,FULL_SALVO_SECONDS,FULL_SALVO_WAVES,salvoPoint,sweepAngle,salvoRecoil,salvoDragHeading,salvoBackstepBlend} from './bastion/full-salvo';
+import {FullSalvoWeapon,FULL_SALVO_RANGE,FULL_SALVO_HALF_ANGLE,FULL_SALVO_SECONDS,FULL_SALVO_WAVES,salvoPoint,sweepAngle,salvoRecoil,salvoDragHeading,salvoBackstepBlend} from './bastion/full-salvo';
 import {LockDisplay} from './lock-display';
 import {POST_X,HQ_X,FIELD_X,FIELD_Z,LIMIT_X,LIMIT_Z,walkable,safeStep,cityFlightHeight} from './map';
 import type {LossRig} from './hero-disable';
@@ -129,7 +129,7 @@ scope.events(window).addEventListener('pointerdown',e=>{if(e.pointerType==='mous
  scope.events(document).addEventListener('visibilitychange',()=>{if(document.hidden)battleAudio.stopPreview();});
  const report=new BattleReport();const combat=new Combat(scene,report,battleFrame);if(playable){combat.rangedOnly=true;combat.heroGatling=true;combat.heroAirMuzzles=()=>playable.muzzles.map(o=>o.getWorldPosition(new T.Vector3()));}combat.reset();combat.fx.onGroundDisturbance=(x,z,r,f)=>{if(!simulator?.root.visible)vegetation.disturb(x,z,r,f);};combat.fx.onStructureImpact=(p,damage,radius)=>city.impact(p.x,p.z,damage,radius,(point,large)=>combat.fx.burst(point,large));
 const army=new Army(scene,cargoMount,report);
-const hero=playable?new Hero(Math.random,bastionTestDeck):new Hero();const match=new Match();const awareness=new Awareness();let radarClock=0,warTtl=0,phaseName='OPENING',lastOrangeHp=HQ_HP,lastBlueHp=HQ_HP,assaultShown=false;const rival=new Rival(scene,report,rivalFrame);combat.rival=rival;el('game').dataset.rivalFrame=rivalFrame;el('game').dataset.rivalBaseHp=String(rival.maxHp);
+const hero=playable?new Hero(Math.random,bastionHeroDeck):new Hero();const match=new Match();const awareness=new Awareness();let radarClock=0,warTtl=0,phaseName='OPENING',lastOrangeHp=HQ_HP,lastBlueHp=HQ_HP,assaultShown=false;const rival=new Rival(scene,report,rivalFrame);combat.rival=rival;el('game').dataset.rivalFrame=rivalFrame;el('game').dataset.rivalBaseHp=String(rival.maxHp);
 const oldTerritory=new Set(scene.children);const territory=new Territory(scene);const territoryArt=new T.Group();territoryArt.name='real-facility-art';if(simRequested){territoryArt.add(...scene.children.filter(o=>!oldTerritory.has(o)));scene.add(territoryArt);}
 const labels=[{id:'depotLabel',x:-HQ_X,y:5.3,z:0},...territory.posts.map(p=>({id:'postLabel'+p.name,x:POST_X,y:5.2,z:p.z})),...territory.repairs.sites.map(p=>({id:'repairLabel'+p.id,x:p.x,y:3.1,z:p.z+Math.sign(p.z)*3.1}))];
 el('worldLabels').innerHTML=labels.map(l=>'<div class="worldLabel" id="'+l.id+'"></div>').join('')+'<div id="playerHealth" hidden></div><div id="rivalHealth" hidden></div>';const playerHealth=createHeroHealth(el('playerHealth'),false,battleFrame==='bastion'?'Bastion':'Vanguard'),rivalHealth=createHeroHealth(el('rivalHealth'),true,rivalFrame==='bastion'?'Bastion':'Rival');
@@ -196,7 +196,7 @@ const lockWeapon=new LockOnWeapon<MissileTarget>({ready:specialReady,candidates:
  combat.salvo(origin(),pilot.heading,targets,origin,hero.missileProfile,form<.025?aircraftMissileOffset:undefined);
  if(session==='playground'){if(simRequested&&simCourse==='weapons'&&targets.length>=3)courseEvent('salvo3');practiceSalvoCount++;el('practiceNotice').textContent='MISSILE SALVO #'+practiceSalvoCount+' · '+targets.length+' LOCKS';}else{hero.missileCooldown=hero.missileInterval;}
 },cue:kind=>{battleAudio.play(kind==='scan'?'missileScan':kind==='full'?'missileFull':'missileLock',pilot);},empty:()=>{if(session==='playground')el('practiceNotice').textContent='No lock · hold SALVO near targets';else army.message='No missile lock · hold to acquire.';}});
-const fullSalvo=playable?new FullSalvoWeapon(specialReady,kind=>{battleAudio.play(kind==='prepare'?'missileScan':'missileFull',pilot);if(kind==='prepare'){fullSalvo!.aim(pilot.heading);salvoMouse=null;}if(kind==='release'){combat.beginBastionSalvo();pilot.vx=pilot.vz=0;pilot.heading=fullSalvo!.heading;presentation.reset(pilot);practiceSalvoCount++;if(session==='match')hero.missileCooldown=BASTION_TEST_RELOAD;else el('practiceNotice').textContent='FULL SALVO #'+practiceSalvoCount+' · FIRE ALL';}}):null;
+const fullSalvo=playable?new FullSalvoWeapon(specialReady,kind=>{battleAudio.play(kind==='prepare'?'missileScan':'missileFull',pilot);if(kind==='prepare'){fullSalvo!.aim(pilot.heading);salvoMouse=null;}if(kind==='release'){combat.beginBastionSalvo();pilot.vx=pilot.vz=0;pilot.heading=fullSalvo!.heading;presentation.reset(pilot);practiceSalvoCount++;if(session==='match')hero.missileCooldown=hero.bastionSalvoInterval;else el('practiceNotice').textContent='FULL SALVO #'+practiceSalvoCount+' · FIRE ALL';}},()=>hero.bastionAimScale):null;
 let salvoMouse:{x:number;y:number}|null=null, salvoSource='',salvoDrag:{id:number;x:number;y:number}|null=null,salvoBackstep=0;
 let aimGuide:HTMLElement|null=null;
 function updateSalvoDrag(e:PointerEvent){
@@ -287,7 +287,7 @@ function setActionState(id:string,state:ActionState,progress:number,message:stri
 function renderSpecial(){
  if(fullSalvo){
   const id=session==='playground'?'practiceSalvo':'missile',b=el<HTMLButtonElement>(id),busy=fullSalvo.preparing||fullSalvo.active,ready=ground&&form>.985&&combat.hp>0,cd=session==='match'?hero.missileCooldown:0;
-  const progress=fullSalvo.active?1-fullSalvo.elapsed/FULL_SALVO_SECONDS:fullSalvo.preparing?fullSalvo.charge:cd>0?cd/BASTION_TEST_RELOAD:0;
+  const progress=fullSalvo.active?1-fullSalvo.elapsed/FULL_SALVO_SECONDS:fullSalvo.preparing?fullSalvo.charge:cd>0?Math.min(1,cd/hero.bastionSalvoInterval):0;
   setActionState(id,!ready?'blocked':busy?'active':cd>0?'cooling':'ready',progress,!ready?'MECH ONLY':fullSalvo.active?'FIRING':fullSalvo.preparing?'ARMING':cd>0?'RELOADING':'READY');
   b.querySelector('small')!.textContent='FULL SALVO';b.setAttribute('aria-pressed',String(busy));b.dataset.lockState=busy?'full':'idle';b.dataset.lockCount='0';
   b.disabled=!ready||(!busy&&cd>0);if(aimGuide&&aimGuide.parentElement!==b)b.append(aimGuide);
@@ -383,7 +383,7 @@ game.addEventListener('touchstart',e=>{
  if(target.id==='load'||target.id==='missile'||target.id==='practiceSalvo'||target.id==='reset'||target.id==='startBattle'||target.closest('#heroChoices'))return;e.preventDefault();target.click();
 },{passive:false});
 el('overview').onclick=toggleMap;el('minimap').onclick=toggleMap;el('reset').onclick=reset;el('replay').onclick=()=>{enterMode('match');if(!playable)beginLiveSortie(scope.runtime);};el('exportBattleReport').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(battleReportData(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='skyfront-'+CURRENT_VERSION+'-battle.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-function battleReportData(){return {version:CURRENT_VERSION,frame:battleFrame,rivalFrame,...(rival.bastion?{rivalFullSalvoCasts:rival.bastion.casts,rivalBastionAI:{...rival.bastionAI}}:{}),...(playable?{fullSalvoCasts:practiceSalvoCount}:{}),outcome:match.outcome,elapsed:match.elapsed,blueDeck:activeDeck.map(c=>c.id),orangeDeck:enemyDeck.map(c=>c.id),hqDamage:match.hqDamage,summary:{blueHQ:match.blue,orangeHQ:match.orange,bluePosts:territory.blue,orangePosts:territory.orange,bluePostSeconds:awareness.blueSeconds,orangePostSeconds:awareness.orangeSeconds,blueLevel:hero.level,orangeLevel:rival.hero.level,blueBuild:hero.chosen.map(c=>c.id),orangeBuild:rival.hero.chosen.map(c=>c.id),blueDeaths:match.deaths,orangeDeaths:combat.rivalKills,blueKills:combat.kills,orangeKills:rival.kills,blueFieldRepair:territory.repairs.healed.blue,orangeFieldRepair:territory.repairs.healed.orange},...report.snapshot()};}
+function battleReportData(){return {version:CURRENT_VERSION,frame:battleFrame,rivalFrame,...(rival.bastion?{rivalFullSalvoCasts:rival.bastion.casts,rivalBastionAI:{...rival.bastionAI}}:{rivalVanguardAI:{...rival.vanguardAI}}),...(playable?{fullSalvoCasts:practiceSalvoCount}:{}),outcome:match.outcome,elapsed:match.elapsed,blueDeck:activeDeck.map(c=>c.id),orangeDeck:enemyDeck.map(c=>c.id),hqDamage:match.hqDamage,summary:{blueHQ:match.blue,orangeHQ:match.orange,bluePosts:territory.blue,orangePosts:territory.orange,bluePostSeconds:awareness.blueSeconds,orangePostSeconds:awareness.orangeSeconds,blueLevel:hero.level,orangeLevel:rival.hero.level,blueBuild:hero.chosen.map(c=>c.id),orangeBuild:rival.hero.chosen.map(c=>c.id),blueDeaths:match.deaths,orangeDeaths:combat.rivalKills,blueKills:combat.kills,orangeKills:rival.kills,blueFieldRepair:territory.repairs.healed.blue,orangeFieldRepair:territory.repairs.healed.orange},...report.snapshot()};}
 let reportCopyEpoch=0;
 function resetReportCopy(){reportCopyEpoch++;el('copyReportLabel').textContent='COPY BATTLE REPORT';el('copyReportStatus').textContent='';el('copyReportFallback').hidden=true;el<HTMLTextAreaElement>('copyReportText').value='';el<HTMLButtonElement>('copyBattleReport').disabled=false;}
 function copyReportLegacy(text:string){const input=document.createElement('textarea');input.value=text;input.readOnly=true;input.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;font-size:16px;';document.body.append(input);try{input.focus({preventScroll:true});input.select();input.setSelectionRange(0,text.length);return typeof document.execCommand==='function'&&document.execCommand('copy');}catch{return false;}finally{input.remove();}}
@@ -792,7 +792,7 @@ function frame(now:number){
  const retreatEligible=!!retreat&&!trial&&!salvoFiring&&!salvoPreparing&&moving&&ground&&form>.985&&!combat.melee.active&&combat.equipment.ready('rifle');
  const retreatTarget=retreatEligible?combat.nearest(pilot.x,pilot.z,config.range):null;
  const retreatFace=retreat?.select(pilot,moving?{x,z}:{x:0,z:0},retreatTarget?.root.position??null,retreatEligible&&!!retreatTarget&&Math.hypot(retreatTarget.root.position.x-pilot.x,retreatTarget.root.position.z-pilot.z)>combat.melee.profile.range);
- const activeSpeed=(salvoFiring?0:salvoPreparing?.5:1)*T.MathUtils.lerp(config.speed*(hero.has('engine')?1.2:1),retreatFace!==undefined&&retreat?Math.min(mechSpeed,retreat.speed):mechSpeed,eased);
+ const activeSpeed=(fullSalvo?.speedScale()??1)*T.MathUtils.lerp(config.speed*(hero.has('engine')?1.2:1),retreatFace!==undefined&&retreat?Math.min(mechSpeed,retreat.speed):mechSpeed,eased);
  let moved=0,simTime=0;
  if(salvoFiring){pilot.vx=pilot.vz=0;pilot.heading=salvoHeading;}else if(salvoPreparing){const v=Math.hypot(pilot.vx,pilot.vz);if(v>activeSpeed&&v>0){pilot.vx*=activeSpeed/v;pilot.vz*=activeSpeed/v;}}
  const stepConfig={...config,speed:activeSpeed};while(acc+1e-10>=PILOT_TICK){presentation.beforeStep(pilot);const ox=pilot.x,oz=pilot.z;if(!salvoFiring){step(pilot,moving?{x,z}:{x:0,z:0},stepConfig,PILOT_TICK,salvoPreparing?salvoHeading:retreatFace);if(salvoPreparing&&Math.hypot(pilot.vx,pilot.vz)<=.12)pilot.heading+=Math.atan2(Math.sin(salvoHeading-pilot.heading),Math.cos(salvoHeading-pilot.heading))*(1-Math.exp(-12*PILOT_TICK));}if(ground||form>.35){const next=safeStep(ox,oz,pilot.x-ox,pilot.z-oz);if(Math.abs(next.x-pilot.x)>.001)pilot.vx=0;if(Math.abs(next.z-pilot.z)>.001)pilot.vz=0;pilot.x=next.x;pilot.z=next.z;}moved+=Math.hypot(pilot.x-ox,pilot.z-oz);simTime+=PILOT_TICK;acc=Math.max(0,acc-PILOT_TICK);}
@@ -826,7 +826,7 @@ function frame(now:number){
     pendingDraw=false;
    }
   }
-  target=combat.update(dt,pilot.x,pilot.z,ground&&form>.95,config.damage,config.range,[],!!playable,undefined,undefined,false,true);
+  target=combat.update(dt,pilot.x,pilot.z,ground&&form>.95,config.damage,config.range,[],!!playable,undefined,undefined,false,true,hero);
   if(hudRefresh){const practicePortrait=el('practiceHud').querySelector<HTMLImageElement>('.practicePortrait img')!;const practiceArt=form>.5?'land':'flight';if(practicePortrait.dataset.form!==practiceArt){practicePortrait.dataset.form=practiceArt;practicePortrait.src=import.meta.env.BASE_URL+'ui/clite/'+practiceArt+'.webp';}el('practiceMode').textContent=form>.98&&(retreatBlend>.5||salvoBackstep>.5)?'MECH · BACKSTEP':form>.98?(!playable&&gaitProfile(strideRatio(groundVisualSpeed,mechSpeed)).run>.65?'MECH · RUN':'MECH'):form<.02?'FLIGHT':'TRANSFORMING';el('practiceWeapon').textContent=form>.95?(playable?(combat.melee.active?'GUN BASH · AUTO':'DUAL GATLING · AUTO'):combat.equipment.label):combat.airGunFiring?'AIR GUN · FIRING':form<.05?'AIR GUN · AUTO':'';el('practiceSpeed').textContent=speed.toFixed(0);el('practiceFps').textContent=el('fps').textContent;updateLiveMeter(el('practiceSpeedMeter').firstElementChild as HTMLElement,speed/Math.max(1,activeSpeed));el('practiceTargetCount').textContent=String(combat.enemies.length);if(simRequested&&simCourse!=='free')renderCourseHint();else if(mechVisual.review?.bastionDemo&&Number.isFinite(demoTime)){
     el('practiceNotice').textContent=salvoFiring?'全弹发射':salvoPreparing?'压低重心 · 预备':combat.enemies.length?'双枪射击':demoTime<1.45?'待机':demoTime<3.05?'重装行进':demoTime<5.3?'收枪':'自由驾驶 · R 重播';
    }else if(!combat.enemies.length)el('practiceNotice').textContent='Range clear · reset targets';else if(combat.melee.active)el('practiceNotice').textContent=playable?'CLOSE COMBAT · GUN BASH':'CLOSE COMBAT · AUTO BLADE';}
@@ -836,7 +836,7 @@ function frame(now:number){
  combat.beginExchange();
  army.update(dt,pilot.x,pilot.z,!ground&&form<.05&&combat.hp>0,combat,territory,speed,input,hero.has('aura'),match);
  rival.update(dt,territory,combat,match,army.units,pilot.x,pilot.z,ground&&form>.95,!ground&&form<.05,altitude);
- target=combat.update(dt,pilot.x,pilot.z,ground&&form>.95,config.damage,config.range,army.units,hero.has('twin'),match,territory,hero.has('pierce'));
+ target=combat.update(dt,pilot.x,pilot.z,ground&&form>.95,config.damage,config.range,army.units,hero.has('twin'),match,territory,hero.has('pierce'),false,hero);
  combat.airCannon(dt,pilot.x,pilot.z,pilot.heading,altitude,!ground&&form<.05);
  combat.resolveExchange();army.pruneLosses(combat);
  const beforeCaptures=territory.captures+territory.repairs.captures.blue;territory.update(dt,army.units,combat);

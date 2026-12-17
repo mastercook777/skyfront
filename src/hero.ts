@@ -1,4 +1,6 @@
 import {VANGUARD_SALVO} from './war';
+import {GATLING_SPINUP} from './bastion/gatling';
+import {BASTION_TEST_RELOAD} from './bastion/full-salvo';
 // Chassis durability is shared by live combat, AI, training and Balance Lab.
 // HP is independent of transform state; armor is still a separate +25 upgrade.
 export const HERO_BASE_HP={vanguard:150,bastion:175} as const;
@@ -21,16 +23,25 @@ export const heroDeck=[
  {id:'repair',name:'Nano Repair',branch:'commander',kind:'active',desc:'Heal self 30 HP and nearby allies 25 HP. 20s cooldown.'},
  {id:'reinforce',name:'Emergency Squad',branch:'commander',kind:'active',desc:'Deploy one free infantry squad on open ground. 24s cooldown.'}
 ] as const;
-export type Upgrade=typeof heroDeck[number];
+export const bastionExclusiveDeck=[
+ {id:'gatlingBoost',name:'High-Output Gatlings',branch:'assault',kind:'passive',desc:'+10% standard Gatling damage. Full Salvo unchanged.'},
+ {id:'gatlingSpinup',name:'Quick Spool',branch:'assault',kind:'passive',desc:'Gatling spin-up 0.16s → 0.08s.'},
+ {id:'salvoReload',name:'Rapid Resupply',branch:'assault',kind:'passive',desc:'Full Salvo reload 12s → 10s.'},
+ {id:'salvoMobility',name:'Stabilized Traverse',branch:'logistics',kind:'passive',desc:'Move at 70% instead of 50% speed while aiming. Firing stays stationary.'}
+] as const;
+export type Upgrade=typeof heroDeck[number]|typeof bastionExclusiveDeck[number];
 export type UpgradeId=Upgrade['id'];
-// Isolated VF-02 playtest: exclude Vanguard-specific cards whose effects
-// have not been designed for Full Salvo or the fixed twin Gatlings.
-export const bastionTestDeck=heroDeck.filter(c=>!['twin','pierce','missiles','missileCycle'].includes(c.id));
+// Shared equipment plus four chassis-specific effects; Vanguard keeps its original pool.
+export const bastionHeroDeck:readonly Upgrade[]=[...heroDeck.filter(c=>!['twin','pierce','missiles','missileCycle'].includes(c.id)),...bastionExclusiveDeck];
 export const milestones=[25,85,160,250,340] as const;
 export class Hero{
  xp=0;chosen:Upgrade[]=[];offers:Upgrade[]=[];active:Upgrade|null=null;cooldown=0;missileCooldown=0;bonusBudget=10;
  private seenPosts=new Set<string>();private kills=0;private drops=0;
  constructor(private random:()=>number=Math.random,private deck:readonly Upgrade[]=heroDeck){}
+ get bastionGatlingScale(){return this.has('gatlingBoost')?1.1:1;}
+ get bastionSpinup(){return GATLING_SPINUP*(this.has('gatlingSpinup')?.5:1);}
+ get bastionSalvoInterval(){return this.has('salvoReload')?10:BASTION_TEST_RELOAD;}
+ get bastionAimScale(){return this.has('salvoMobility')?.7:.5;}
  get missileInterval(){return this.has('missileCycle')?4:6;}
  get missileProfile(){return {...VANGUARD_SALVO,targets:VANGUARD_SALVO.targets+(this.has('missiles')?1:0),perTarget:VANGUARD_SALVO.perTarget+(this.has('missiles')?1:0)};}
  get level(){return 1+this.chosen.length;}

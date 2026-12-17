@@ -4,7 +4,7 @@ import {unitCatalog} from './army';
 import type {UpgradeId} from './hero';
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const select=(id:string)=>el<HTMLSelectElement>(id);
-const zh:Record<string,string>={infantry:'步兵',tank:'坦克',artillery:'火炮',aa:'防空车',repair:'维修 / 纳米维修',helicopter:'直升机',rocket:'火箭兵',heavyTank:'重坦',twin:'双重射击',armor:'重装甲',pierce:'穿甲弹',missiles:'扩展导弹舱',missileCycle:'快速装填',engine:'引擎强化',cargo:'扩展货舱',takeoff:'快速起飞',shield:'空投护盾',aura:'指挥光环',shock:'震荡着陆',reinforce:'紧急增援'};
+const zh:Record<string,string>={infantry:'步兵',tank:'坦克',artillery:'火炮',aa:'防空车',repair:'维修 / 纳米维修',helicopter:'直升机',rocket:'火箭兵',heavyTank:'重坦',twin:'双重射击',armor:'重装甲',pierce:'穿甲弹',missiles:'扩展导弹舱',missileCycle:'快速装填',gatlingBoost:'高输出加特林',gatlingSpinup:'快速预转',salvoReload:'全弹快速补给',salvoMobility:'稳定行进',engine:'引擎强化',cargo:'扩展货舱',takeoff:'快速起飞',shield:'空投护盾',aura:'指挥光环',shock:'震荡着陆',reinforce:'紧急增援'};
 const unitLabel=(id:string)=>id==='repair'?'维修车':zh[id]??id;
 const modes:Record<FireMode,string>={normal:'仅普通攻击',special:'一次技能（无普攻）',combined:'普攻 + 技能循环',idle:'不攻击（测试承伤）'};
 let scenario=baseScenario(),result:BalanceResult|undefined,matrix:ReturnType<typeof baselineMatrix>=[],busy=false;

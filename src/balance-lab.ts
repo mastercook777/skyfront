@@ -4,12 +4,12 @@
 import * as T from 'three';
 import {Combat,type Enemy} from './combat';
 import {unitCatalog,type Card} from './army';
-import {Hero,heroDeck,bastionTestDeck,type UpgradeId,type HeroFrame} from './hero';
+import {Hero,heroDeck,bastionHeroDeck,type UpgradeId,type HeroFrame} from './hero';
 import {applyArmorUpgrade} from './match';
 import {defaults,PILOT_TICK} from './sim';
 import {navigator} from './map';
 import {isAir} from './air';
-import {FullSalvoWeapon,BASTION_TEST_RELOAD} from './bastion/full-salvo';
+import {FullSalvoWeapon} from './bastion/full-salvo';
 import {LOCK_RANGE} from './special-weapon';
 
 export type Frame=HeroFrame;
@@ -19,8 +19,8 @@ export type BalanceScenario={left:CombatBuild;right:CombatBuild;target:'hero'|Ca
 export type BalancePoint={t:number;left:number;right:number};
 export type BalanceResult={scenario:BalanceScenario;seconds:number;winner:'left'|'right'|'draw'|'timeout';leftStart:number;rightStart:number;leftHP:number;rightHP:number;leftCasts:number;rightCasts:number;leftShots:number;rightShots:number;points:BalancePoint[];targets:{start:number;hp:number;fallen:number|null}[]};
 export const frameName=(f:Frame)=>f==='bastion'?'Bastion':'Vanguard';
-export const directUpgrades=new Set<UpgradeId>(['armor','twin','pierce','missiles','missileCycle','repair']);
-export const buildDeck=(f:Frame)=>f==='bastion'?bastionTestDeck:heroDeck;
+export const directUpgrades=new Set<UpgradeId>(['armor','twin','pierce','missiles','missileCycle','repair','gatlingBoost','gatlingSpinup','salvoReload']);
+export const buildDeck=(f:Frame)=>f==='bastion'?bastionHeroDeck:heroDeck;
 const fresh=(frame:Frame,mode:FireMode='normal',upgrades:UpgradeId[]=[]):CombatBuild=>({frame,mode,upgrades});
 export function baseScenario():BalanceScenario{return {left:fresh('bastion'),right:fresh('vanguard'),target:'hero',count:1,distance:10,seconds:12};}
 export function normalizeScenario(input:BalanceScenario):BalanceScenario{
@@ -28,7 +28,7 @@ export function normalizeScenario(input:BalanceScenario):BalanceScenario{
   const frame=b.frame==='bastion'?'bastion':'vanguard';
   const allowed=buildDeck(frame).map(c=>c.id);
   // Only one active card may be in a production build.
-  let active=false;const upgrades=[...new Set(b.upgrades)].filter(id=>{if(!allowed.includes(id))return false;const card=heroDeck.find(c=>c.id===id)!;if(card.kind==='active'){if(active)return false;active=true}return true}).slice(0,5);
+  let active=false;const upgrades=[...new Set(b.upgrades)].filter(id=>{if(!allowed.includes(id))return false;const card=buildDeck(frame).find(c=>c.id===id)!;if(card.kind==='active'){if(active)return false;active=true}return true}).slice(0,5);
   return {frame,mode:(['normal','special','combined','idle'] as const).includes(b.mode)?b.mode:'normal',upgrades};
  };
  const bound=(x:number,lo:number,hi:number,fallback:number)=>Number.isFinite(x)?Math.max(lo,Math.min(hi,x)):fallback;
@@ -48,10 +48,10 @@ function dummy(card:Card,x:number,z:number):Enemy{
 type Side={c:Combat;hero:Hero;build:CombatBuild;pos:number;heading:number;full:FullSalvoWeapon;casts:number;shots:number;lastCast:number;start:number};
 function side(build:CombatBuild,pos:number,heading:number):Side{
  const c=new Combat(new T.Scene(),undefined,build.frame),hero=new Hero(()=>0,buildDeck(build.frame));
- hero.chosen=heroDeck.filter(u=>build.upgrades.includes(u.id));hero.active=hero.chosen.find(u=>u.kind==='active')??null;
+ hero.chosen=buildDeck(build.frame).filter(u=>build.upgrades.includes(u.id));hero.active=hero.chosen.find(u=>u.kind==='active')??null;
  c.heroGatling=c.rangedOnly=build.frame==='bastion';
  if(hero.has('armor')){const h=applyArmorUpgrade(c.hp,c.maxHp);c.hp=h.hp;c.maxHp=h.maxHp}
- const full=new FullSalvoWeapon(()=>c.hp>0,()=>{});
+ const full=new FullSalvoWeapon(()=>c.hp>0,()=>{},()=>hero.bastionAimScale);
  return {c,hero,build,pos,heading,full,casts:0,shots:0,lastCast:-Infinity,start:c.hp};
 }
 function candidates(s:Side){
@@ -61,7 +61,7 @@ function candidates(s:Side){
 }
 function startCast(s:Side,t:number){
  if(s.c.hp<=0||s.build.mode==='normal'||s.build.mode==='idle'||s.build.mode==='special'&&s.casts>0)return;
- const bastion=s.build.frame==='bastion',cd=bastion?BASTION_TEST_RELOAD:s.hero.missileInterval;
+ const bastion=s.build.frame==='bastion',cd=bastion?s.hero.bastionSalvoInterval:s.hero.missileInterval;
  if(t-s.lastCast+1e-8<cd)return;
  if(bastion){
   if(!s.full.press())return;s.full.aim(s.heading);s.full.release();s.c.beginBastionSalvo();
@@ -76,7 +76,7 @@ function attack(s:Side){
  const {c,hero,build,pos,full}=s,firing=full.active,evt=full.advance(PILOT_TICK);
  const regular=build.mode==='normal'||build.mode==='combined';
  c.bastionOverride=firing;
- if(regular)c.update(PILOT_TICK,0,pos,true,defaults.damage,defaults.range,[],hero.has('twin'),undefined,undefined,hero.has('pierce'),true);
+ if(regular)c.update(PILOT_TICK,0,pos,true,defaults.damage,defaults.range,[],hero.has('twin'),undefined,undefined,hero.has('pierce'),true,hero);
  else {c.heroShots=[];c.fx.update(PILOT_TICK)}
  s.shots+=c.heroShots.length;
  return (aliveAtSector:boolean)=>{
@@ -134,7 +134,7 @@ export const presets=[
  {label:'全弹 vs 满血 Vanguard',scenario:()=>({...baseScenario(),seconds:4,left:fresh('bastion','special'),right:fresh('vanguard','idle')})},
  {label:'全弹 vs 6 队步兵',scenario:()=>({...baseScenario(),target:'infantry' as const,count:6,seconds:4,left:fresh('bastion','special')})},
  {label:'全弹 vs 6 辆坦克',scenario:()=>({...baseScenario(),target:'tank' as const,count:6,seconds:4,left:fresh('bastion','special')})},
- {label:'双炮 + 扩展导弹构筑',scenario:()=>({...baseScenario(),left:fresh('bastion','combined',['armor','repair']),right:fresh('vanguard','combined',['armor','twin','missiles','missileCycle','repair'])})}
+ {label:'双炮 + 扩展导弹构筑',scenario:()=>({...baseScenario(),left:fresh('bastion','combined',['armor','repair']),right:fresh('vanguard','combined',['armor','twin','missiles','missileCycle','repair','gatlingBoost','gatlingSpinup','salvoReload'])})}
 ];
 export function baselineMatrix(){
  return unitCatalog.map(card=>{

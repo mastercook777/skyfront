@@ -33,3 +33,11 @@ describe('Balance Lab shares production combat',()=>{
  });
  it('produces all eight unit baselines',()=>{const m=baselineMatrix();expect(m.length).toBe(8);expect(m.every(row=>row.baSkill.points.length>1)).toBe(true);console.log('BALANCE_MATRIX',JSON.stringify(m.map(x=>({id:x.card.id,hp:x.card.hp,vgTTK:x.vg.winner==='left'?x.vg.seconds:null,baTTK:x.ba.winner==='left'?x.ba.seconds:null,vgKills:x.vgSkill.targets.filter(t=>t.hp===0).length,baKills:x.baSkill.targets.filter(t=>t.hp===0).length,baHP:x.baSkill.rightHP}))));});
 });
+
+it('Bastion upgrades affect real common combat but not a single Full Salvo damage event',()=>{
+ const s=baseScenario(),test=(upgrades:typeof s.left.upgrades,mode:typeof s.left.mode,seconds:number)=>runBalance({...s,left:{...s.left,upgrades,mode},right:{...s.right,mode:'idle'},seconds});
+ expect(test(['gatlingBoost'],'normal',3).rightHP).toBeLessThan(test([],'normal',3).rightHP);
+ expect(test(['gatlingSpinup'],'normal',3).rightHP).toBeLessThan(test([],'normal',3).rightHP);
+ expect(test(['gatlingBoost','gatlingSpinup'],'special',4).rightHP).toBeCloseTo(test([],'special',4).rightHP);
+ expect(normalizeScenario({...s,right:{...s.right,upgrades:['salvoReload','gatlingBoost','armor']}}).right.upgrades).toEqual(['armor']);
+});

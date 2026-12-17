@@ -68,9 +68,9 @@ export class FullSalvoWeapon implements SpecialWeapon{
  preparing=false;active=false;charge=0;elapsed=0;heading=0
  get launched(){return this.nextWave*2}
  aim(heading:number){if(this.preparing&&Number.isFinite(heading))this.heading=heading}
- speedScale(){return this.active?0:this.preparing?.5:1}
+ speedScale(){return this.active?0:this.preparing?this.aimScale():1}
  private nextPair=0;private nextWave=0;private nextDamage=1
- constructor(private ready:()=>boolean,private cue:(kind:'prepare'|'release')=>void){}
+ constructor(private ready:()=>boolean,private cue:(kind:'prepare'|'release')=>void,private aimScale:()=>number=()=>.5){}
  press(){if(this.active||!this.ready())return false;this.preparing=true;this.charge=0;this.cue('prepare');return true}
  hold(dt:number){if(!this.preparing)return;this.charge=Math.min(1,this.charge+Math.max(0,dt)/.28)}
  release(){if(!this.preparing)return;this.preparing=false;if(!this.ready()){this.cancel();return}this.active=true;this.elapsed=0;this.nextPair=0;this.nextWave=0;this.nextDamage=1;this.charge=1;this.cue('release')}

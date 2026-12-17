@@ -11,7 +11,7 @@ import {createBastion} from './rig';
 import {BastionMotion} from './motion';
 import {GatlingCycle,gatlingPairDamage} from './gatling';
 import {Melee,bastionMelee} from '../melee';
-import {BASTION_TEST_RELOAD,FULL_SALVO_HALF_ANGLE,FULL_SALVO_RANGE,FullSalvoWeapon,
+import {FULL_SALVO_HALF_ANGLE,FULL_SALVO_RANGE,FullSalvoWeapon,
  SalvoAllocation,fullSalvoGroundDamage,fullSalvoMissileDamage,inSalvoSector,salvoPoint,salvoRecoil} from './full-salvo';
 
 export const BASTION_GROUND_SPEED=8;
@@ -51,8 +51,8 @@ export class BastionAttackAI {
  private reconsider=0;
  constructor(readonly hero:Hero){
   this.weapon=new FullSalvoWeapon(()=>this.canCast&&hero.missileCooldown===0,kind=>{
-   if(kind==='release'){hero.missileCooldown=BASTION_TEST_RELOAD;this.casts++;}
-  });
+   if(kind==='release'){hero.missileCooldown=hero.bastionSalvoInterval;this.casts++;}
+  },()=>hero.bastionAimScale);
  }
  get phase(){return this.weapon.active?'fire':this.weapon.preparing?'aim':'idle';}
  reset(resetCasts=true){this.weapon.reset();this.canCast=false;this.aimAge=this.reconsider=0;if(resetCasts)this.casts=0;}
@@ -129,7 +129,7 @@ export class BastionRivalCombat extends BastionAttackAI {
   const meleeBusy=this.melee.update(dt,ground&&!held,p.x,p.z,nearBash?{
    key:nearBash.key,position:()=>nearBash.position(),alive:()=>nearBash.alive()&&!nearBash.air(),hit:d=>nearBash.hit(d)
   }:null,true,()=>{},undefined,point=>combat.fx.bastionMeleeHit(point.x,point.z));
-  const pairs=this.gatling.update(dt,ground&&!held&&!!mark&&!nearBash&&!meleeBusy);
+  const pairs=this.gatling.update(dt,ground&&!held&&!!mark&&!nearBash&&!meleeBusy,this.hero.bastionSpinup);
   const events=this.weapon.advance(dt);
   if(events.waves[0]===0)this.allocation.reset();
   const speed=Math.hypot(dx,dz)/Math.max(.001,dt);
@@ -151,8 +151,8 @@ export class BastionRivalCombat extends BastionAttackAI {
   for(let i=0;i<pairs;i++){
    if(!mark||target&&!exists(target)||!target&&match.blue<=0)break;
    for(const [j,m] of this.rig.muzzles.entries())combat.fireWeapon(m.getWorldPosition(new T.Vector3()),mark,true,'bastionGatling',j===0);
-   if(target)target.hit(gatlingPairDamage(defaults.damage,target.hero));
-   else match.damage('blue',gatlingPairDamage(defaults.damage,false)*.65,'hero');
+   if(target)target.hit(gatlingPairDamage(defaults.damage,target.hero,this.hero.bastionGatlingScale));
+   else match.damage('blue',gatlingPairDamage(defaults.damage,false,this.hero.bastionGatlingScale)*.65,'hero');
   }
   // Exact live-player suppression formula and real, evenly allocated missile
   // impacts. No extra splash damage, free HQ damage or Vanguard lock salvo.

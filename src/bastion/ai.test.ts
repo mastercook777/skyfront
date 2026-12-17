@@ -2,7 +2,7 @@ import {describe,it,expect} from 'vitest';
 import * as T from 'three';
 import {BastionAttackAI,BASTION_AI_AIM_SECONDS,chooseBastionSector} from './ai';
 import {BASTION_TEST_RELOAD,FULL_SALVO_SECONDS,FULL_SALVO_WAVES,inSalvoSector} from './full-salvo';
-import {Hero,bastionTestDeck} from '../hero';
+import {Hero,bastionHeroDeck} from '../hero';
 import {Combat} from '../combat';
 import {Rival} from '../rival';
 import {Territory} from '../territory';
@@ -26,7 +26,7 @@ describe('BASTION opponent combat AI',()=>{
   expect(chooseBastionSector(origin,0,[contact(0,27,true)])).toBeNull();
  });
  it('telegraphs, locks its heading before firing, uses player reload, and launches exactly 24 missiles',()=>{
-  const hero=new Hero(()=>0,bastionTestDeck),ai=new BastionAttackAI(hero);
+  const hero=new Hero(()=>0,bastionHeroDeck),ai=new BastionAttackAI(hero);
   ai.plan(.01,origin,0,[contact(0,10,true)],false);expect(ai.phase).toBe('idle');
   ai.plan(.01,origin,0,[contact(0,10,true)],true);expect(ai.phase).toBe('aim');expect(ai.weapon.speedScale()).toBe(.5);
   ai.plan(BASTION_AI_AIM_SECONDS-.3,origin,0,[contact(0,10,true)],true);
@@ -146,4 +146,12 @@ describe('BASTION opponent combat AI',()=>{
   expect(r.ground).toBe(true);expect(r.bastionAI.takeoffs).toBe(0);
  });
 
+});
+
+it('Bastion special AI honors upgraded reload and aim mobility without moving during release',()=>{
+ const h=new Hero(()=>0,bastionHeroDeck);h.chosen=bastionHeroDeck.filter(c=>c.id==='salvoReload'||c.id==='salvoMobility');
+ const ai=new BastionAttackAI(h);ai.plan(.01,origin,0,[contact(0,10,true)],true);
+ expect(ai.phase).toBe('aim');expect(ai.weapon.speedScale()).toBe(.7);
+ for(let i=0;i<120&&ai.phase==='aim';i++)ai.plan(1/60,origin,0,[contact(0,10,true)],true);
+ expect(ai.phase).toBe('fire');expect(ai.weapon.speedScale()).toBe(0);expect(h.missileCooldown).toBe(10);
 });

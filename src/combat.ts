@@ -16,7 +16,7 @@ import {selectWeapon,weaponPresentation,type WeaponId} from './weapons';
 import {disposeUnit,unitMuzzle,updateUnitVisual,aimUnit,heavyAAMuzzle} from './unit-art';
 import {createUnitHealth} from './unit-health';
 import {Melee,bastionMelee,vanguardMelee} from './melee';
-import {baseHeroHP,type HeroFrame} from './hero';
+import {baseHeroHP,type Hero,type HeroFrame} from './hero';
 import {Equipment} from './equipment';
 import {GatlingCycle,gatlingPairDamage} from './bastion/gatling';
 import {FULL_SALVO_RANGE,FULL_SALVO_HALF_ANGLE,FULL_SALVO_MISSILE_DAMAGE,fullSalvoGroundDamage,fullSalvoMissileDamage,SalvoAllocation,salvoPoint,inSalvoSector} from './bastion/full-salvo';
@@ -163,7 +163,7 @@ export class Combat {
    },alive:()=>!!chosen&&this.salvoAlive(chosen),hit:power=>{if(chosen&&this.salvoAlive(chosen))this.playerHit(chosen,fullSalvoMissileDamage('hero' in chosen,power),'missile');}},FULL_SALVO_MISSILE_DAMAGE,!!chosen&&this.salvoAir(chosen));
   }
  }
- update(dt:number,x:number,z:number,ground:boolean,damage:number,range:number,friends:Soldier[]=[],twin=false,match?:Match,territory?:Territory,pierce=false,training=false){
+ update(dt:number,x:number,z:number,ground:boolean,damage:number,range:number,friends:Soldier[]=[],twin=false,match?:Match,territory?:Territory,pierce=false,training=false,bastionTuning?:Pick<Hero,'bastionGatlingScale'|'bastionSpinup'>){
   this.playerAirPosition.set(x,cityFlightHeight(x,z,5),z);this.playerAirborne=!ground&&this.hp>0;
   this.heroShots=[];this.cd=Math.max(0,this.cd-dt);if(!ground||this.cd===0)this.heroAim=null;this.hit=Math.max(0,this.hit-dt);
   const target=ground&&this.hp>0?this.nearest(x,z,range):null;
@@ -184,12 +184,12 @@ export class Combat {
    this.melee.update(dt,!this.rangedOnly&&ground&&this.hp>0,x,z,target?meleeTarget(target):null,this.cd===0&&this.equipment.ready('saber'),(angle,hit)=>this.fx.slash(x,z,angle,false,hit),()=>[...this.enemies,...(this.rival?[this.rival]:[])].map(meleeTarget),(point,secondary)=>this.fx.saberHit(point.x,point.z,false,secondary));
   if(this.heroGatling){
    const active=!this.bastionOverride&&!!(target||hq)&&ground&&this.hp>0&&!meleeBusy&&!bashTarget&&this.equipment.ready('rifle');
-   const pairs=this.gatling.update(dt,active);
+   const pairs=this.gatling.update(dt,active,bastionTuning?.bastionSpinup);
    if(active){
     const p=target?target.root.position.clone().add(new T.Vector3(0,1,0)):new T.Vector3(HQ_X,2,0);this.heroAim=p;
     for(let i=0;i<pairs&&(target?target.hp>0:!!match&&match.orange>0);i++){
      this.heroShots.push({target:p,weapon:'bastionGatling',secondary:false},{target:p,weapon:'bastionGatling',secondary:true});
-     if(target)this.playerHit(target,gatlingPairDamage(damage,'hero' in target),'rifle');else match?.damage('orange',gatlingPairDamage(damage,false)*.65,'hero');
+     if(target)this.playerHit(target,gatlingPairDamage(damage,'hero' in target,bastionTuning?.bastionGatlingScale),'rifle');else match?.damage('orange',gatlingPairDamage(damage,false,bastionTuning?.bastionGatlingScale)*.65,'hero');
     }
    }else this.heroAim=null;
   }else if(target&&this.cd===0&&!meleeBusy&&this.equipment.ready('rifle')&&!close){this.cd=.24;const p=target.root.position.clone().add(new T.Vector3(0,1,0));const angle=Math.atan2(p.x-x,p.z-z),dx=Math.cos(angle)*.95,dz=-Math.sin(angle)*.95,penetrate=pierce&&'card' in target&&isFrontArmor(target.card.id),power=damage*(penetrate?1.3:1);this.heroAim=p;this.heroShots.push({target:p,weapon:selectWeapon(this.equipment.rangedWeapon,penetrate),secondary:false});this.playerHit(target,power,'rifle');if(twin){this.heroShots.push({target:p,weapon:selectWeapon(this.equipment.rangedWeapon,penetrate),secondary:true});this.playerHit(target,power*.6,'rifle');}}

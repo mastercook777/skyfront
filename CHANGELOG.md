@@ -1,3 +1,6 @@
+## v0.5.344 — Bastion upgrade deck and Vanguard melee AI
+- Add four chassis passives (ordinary Gatling output +10%, spin-up .08s, Full Salvo reload 10s, aiming movement 70%). Preserve baseline combat and one active slot. Vanguard uses legal air-to-ground melee entries and committed ground pursuit; match report includes rush and melee telemetry. Player-approved V4 bash animation unchanged.
+
 ## v0.5.343 — Flight Deck 01 sound
 - Rehearse the full departure with W2, transfer, lift, engine, launch and flyout sounds. Pause to replay sections or isolate effects. Retain original fold studies and production audio.
 
