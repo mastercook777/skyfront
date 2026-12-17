@@ -4414,6 +4414,165 @@
         "p02-r7/review.json": "d695f30118002e6f1a85ce42f29207d71dfcef7ddbaf28b02abff638ae3cbda6"
       },
       "publishedAt": "2026-12-16T10:58:28.454710+00:00"
+    },
+    {
+      "version": {
+        "id": "P03-R1-BASTION",
+        "label": "VF-02 BASTION 驾驶员 · 三句 A/B 试音",
+        "run": 50000533890,
+        "report": "p03-r1-bastion/report.json",
+        "items": [
+          {
+            "id": "bastion.shotdown.a",
+            "role": "pilot",
+            "voice": "A",
+            "voiceLabel": "A · 温暖老队友",
+            "scene": "shotdown",
+            "sceneLabel": "击坠",
+            "style": "BASTION",
+            "text": "I’m going down. Keep moving.",
+            "maxSeconds": 4.4,
+            "seconds": 3.6,
+            "encoded_seconds": {
+              "clean": 3.648,
+              "radio": 3.648
+            },
+            "direction": "After a sudden jolt, take one brief involuntary breath. Report “I’m going down” immediately with genuine strain. Put the urgency on “keep moving” as a clear, protective instruction to one teammate. No sustained yelling or death groan.",
+            "files": {
+              "clean": "p03-r1-bastion/bastion.shotdown.a-clean.mp3",
+              "radio": "p03-r1-bastion/bastion.shotdown.a-radio.mp3"
+            },
+            "seed": 23207
+          },
+          {
+            "id": "bastion.shotdown.b",
+            "role": "pilot",
+            "voice": "B",
+            "voiceLabel": "B · 干练运输老手",
+            "scene": "shotdown",
+            "sceneLabel": "击坠",
+            "style": "BASTION",
+            "text": "I’m going down. Keep moving.",
+            "maxSeconds": 4.4,
+            "seconds": 2.24,
+            "encoded_seconds": {
+              "clean": 2.304,
+              "radio": 2.304
+            },
+            "direction": "After a sudden jolt, take one brief involuntary breath. Report “I’m going down” immediately with genuine strain. Put the urgency on “keep moving” as a clear, protective instruction to one teammate. No sustained yelling or death groan.",
+            "files": {
+              "clean": "p03-r1-bastion/bastion.shotdown.b-clean.mp3",
+              "radio": "p03-r1-bastion/bastion.shotdown.b-radio.mp3"
+            },
+            "seed": 50713
+          },
+          {
+            "id": "bastion.ready.a",
+            "role": "pilot",
+            "voice": "A",
+            "voiceLabel": "A · 温暖老队友",
+            "scene": "ready",
+            "sceneLabel": "出击就绪",
+            "style": "BASTION",
+            "text": "Bastion ready.",
+            "maxSeconds": 2.8,
+            "seconds": 1.12,
+            "encoded_seconds": {
+              "clean": 1.176,
+              "radio": 1.176
+            },
+            "direction": "Give a routine cockpit readiness report, assured and matter-of-fact. Say the callsign clearly, then let “ready” land with calm finality. No ceremonial projection.",
+            "files": {
+              "clean": "p03-r1-bastion/bastion.ready.a-clean.mp3",
+              "radio": "p03-r1-bastion/bastion.ready.a-radio.mp3"
+            },
+            "seed": 23207
+          },
+          {
+            "id": "bastion.ready.b",
+            "role": "pilot",
+            "voice": "B",
+            "voiceLabel": "B · 干练运输老手",
+            "scene": "ready",
+            "sceneLabel": "出击就绪",
+            "style": "BASTION",
+            "text": "Bastion ready.",
+            "maxSeconds": 2.8,
+            "seconds": 1.2,
+            "encoded_seconds": {
+              "clean": 1.248,
+              "radio": 1.248
+            },
+            "direction": "Give a routine cockpit readiness report, assured and matter-of-fact. Say the callsign clearly, then let “ready” land with calm finality. No ceremonial projection.",
+            "files": {
+              "clean": "p03-r1-bastion/bastion.ready.b-clean.mp3",
+              "radio": "p03-r1-bastion/bastion.ready.b-radio.mp3"
+            },
+            "seed": 50713
+          },
+          {
+            "id": "bastion.laugh.a",
+            "role": "pilot",
+            "voice": "A",
+            "voiceLabel": "A · 温暖老队友",
+            "scene": "laugh",
+            "sceneLabel": "摘盔闲聊",
+            "style": "BASTION",
+            "text": "[laughs] All right, you win.",
+            "maxSeconds": 5.4,
+            "seconds": 2.16,
+            "encoded_seconds": {
+              "clean": 2.208,
+              "radio": 2.208
+            },
+            "direction": "Begin with one real, audible, warm chuckle in two quick breath pulses. The opening ha sounds are that single unguarded chuckle. Speak the words naturally as the chuckle fades, with a little smile left in your voice. Talking casually to a familiar teammate.",
+            "files": {
+              "clean": "p03-r1-bastion/bastion.laugh.a-clean.mp3",
+              "radio": "p03-r1-bastion/bastion.laugh.a-radio.mp3"
+            },
+            "seed": 23207
+          },
+          {
+            "id": "bastion.laugh.b",
+            "role": "pilot",
+            "voice": "B",
+            "voiceLabel": "B · 干练运输老手",
+            "scene": "laugh",
+            "sceneLabel": "摘盔闲聊",
+            "style": "BASTION",
+            "text": "[laughs] All right, you win.",
+            "maxSeconds": 5.4,
+            "seconds": 3.84,
+            "encoded_seconds": {
+              "clean": 3.888,
+              "radio": 3.888
+            },
+            "direction": "Begin with one real, audible, warm chuckle in two quick breath pulses. The opening ha sounds are that single unguarded chuckle. Speak the words naturally as the chuckle fades, with a little smile left in your voice. Talking casually to a familiar teammate.",
+            "files": {
+              "clean": "p03-r1-bastion/bastion.laugh.b-clean.mp3",
+              "radio": "p03-r1-bastion/bastion.laugh.b-radio.mp3"
+            },
+            "seed": 50713
+          }
+        ]
+      },
+      "assets": {
+        "p03-r1-bastion/bastion.laugh.a-clean.mp3": "a4163609ad5dc738c161c831cc4e1870d77dadc50cc83da48d92c769ffb51cfc",
+        "p03-r1-bastion/bastion.laugh.a-radio.mp3": "f5c5b8cf1e8ef08d029243421080f5c9aa2479999210cdbc0170939c0854e7a1",
+        "p03-r1-bastion/bastion.laugh.b-clean.mp3": "e4bc33ddbbf4e65586b3c10e0f470e474ccf8c454f918f51fe161aa7b58ac94b",
+        "p03-r1-bastion/bastion.laugh.b-radio.mp3": "c784d59155376ffd4bb62349c13d38590f1bcd6f0c37786a4f81a9a3dffa75ed",
+        "p03-r1-bastion/bastion.ready.a-clean.mp3": "cd96bd45944e5cf6c25dffb3b85ad168deff8a9397af172609281458aa19f0bb",
+        "p03-r1-bastion/bastion.ready.a-radio.mp3": "bf8284ba9c5bf1fceb86aa440a6e68602414adea6b8898bc4d75eebf7b490e8a",
+        "p03-r1-bastion/bastion.ready.b-clean.mp3": "70742f6a00d3b5d434eb702d91a3974fe1f66969f3c56eb2a407b1b03772b952",
+        "p03-r1-bastion/bastion.ready.b-radio.mp3": "372a2bd086bd73b5fe181b7247870889674f5742c09f4dc271b3388ebb978ec7",
+        "p03-r1-bastion/bastion.shotdown.a-clean.mp3": "6e1b18830386b53f37f04101f158034f4252c7c98cb117fda3ec12a9c64bde52",
+        "p03-r1-bastion/bastion.shotdown.a-radio.mp3": "451c3561d99c8989fa46963b86a529f56ec92455f905bdec43efb7c0f3e5e15e",
+        "p03-r1-bastion/bastion.shotdown.b-clean.mp3": "0092132106e5a86bc44d680a488d05912b3d2990620167e0b504b3639ffa4c56",
+        "p03-r1-bastion/bastion.shotdown.b-radio.mp3": "7731eaadd0a15f7632134cff40bfe50ba0b02c0545fc8faeb7e257d023ed58fd",
+        "p03-r1-bastion/manifest.json": "05c8f0e3c18a1e86558932fbece183585a0aaa02750ea67bbc69fd946d07e025",
+        "p03-r1-bastion/report.json": "e1acfb222ae4e97f896ba970d6dffde9cfc152287d39bdce7203ac062fbbfd4b"
+      },
+      "publishedAt": "2026-12-17T07:28:21.304530+00:00"
     }
   ]
 }

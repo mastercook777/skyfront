@@ -1,0 +1,134 @@
+[
+  {
+    "id": "bastion.shotdown.a",
+    "role": "pilot",
+    "voice": "A",
+    "voiceLabel": "A · 温暖老队友",
+    "scene": "shotdown",
+    "sceneLabel": "击坠",
+    "style": "BASTION",
+    "text": "I’m going down. Keep moving.",
+    "maxSeconds": 4.4,
+    "seconds": 3.6,
+    "encoded_seconds": {
+      "clean": 3.648,
+      "radio": 3.648
+    },
+    "direction": "After a sudden jolt, take one brief involuntary breath. Report “I’m going down” immediately with genuine strain. Put the urgency on “keep moving” as a clear, protective instruction to one teammate. No sustained yelling or death groan.",
+    "files": {
+      "clean": "p03-r1-bastion/bastion.shotdown.a-clean.mp3",
+      "radio": "p03-r1-bastion/bastion.shotdown.a-radio.mp3"
+    },
+    "seed": 23207
+  },
+  {
+    "id": "bastion.shotdown.b",
+    "role": "pilot",
+    "voice": "B",
+    "voiceLabel": "B · 干练运输老手",
+    "scene": "shotdown",
+    "sceneLabel": "击坠",
+    "style": "BASTION",
+    "text": "I’m going down. Keep moving.",
+    "maxSeconds": 4.4,
+    "seconds": 2.24,
+    "encoded_seconds": {
+      "clean": 2.304,
+      "radio": 2.304
+    },
+    "direction": "After a sudden jolt, take one brief involuntary breath. Report “I’m going down” immediately with genuine strain. Put the urgency on “keep moving” as a clear, protective instruction to one teammate. No sustained yelling or death groan.",
+    "files": {
+      "clean": "p03-r1-bastion/bastion.shotdown.b-clean.mp3",
+      "radio": "p03-r1-bastion/bastion.shotdown.b-radio.mp3"
+    },
+    "seed": 50713
+  },
+  {
+    "id": "bastion.ready.a",
+    "role": "pilot",
+    "voice": "A",
+    "voiceLabel": "A · 温暖老队友",
+    "scene": "ready",
+    "sceneLabel": "出击就绪",
+    "style": "BASTION",
+    "text": "Bastion ready.",
+    "maxSeconds": 2.8,
+    "seconds": 1.12,
+    "encoded_seconds": {
+      "clean": 1.176,
+      "radio": 1.176
+    },
+    "direction": "Give a routine cockpit readiness report, assured and matter-of-fact. Say the callsign clearly, then let “ready” land with calm finality. No ceremonial projection.",
+    "files": {
+      "clean": "p03-r1-bastion/bastion.ready.a-clean.mp3",
+      "radio": "p03-r1-bastion/bastion.ready.a-radio.mp3"
+    },
+    "seed": 23207
+  },
+  {
+    "id": "bastion.ready.b",
+    "role": "pilot",
+    "voice": "B",
+    "voiceLabel": "B · 干练运输老手",
+    "scene": "ready",
+    "sceneLabel": "出击就绪",
+    "style": "BASTION",
+    "text": "Bastion ready.",
+    "maxSeconds": 2.8,
+    "seconds": 1.2,
+    "encoded_seconds": {
+      "clean": 1.248,
+      "radio": 1.248
+    },
+    "direction": "Give a routine cockpit readiness report, assured and matter-of-fact. Say the callsign clearly, then let “ready” land with calm finality. No ceremonial projection.",
+    "files": {
+      "clean": "p03-r1-bastion/bastion.ready.b-clean.mp3",
+      "radio": "p03-r1-bastion/bastion.ready.b-radio.mp3"
+    },
+    "seed": 50713
+  },
+  {
+    "id": "bastion.laugh.a",
+    "role": "pilot",
+    "voice": "A",
+    "voiceLabel": "A · 温暖老队友",
+    "scene": "laugh",
+    "sceneLabel": "摘盔闲聊",
+    "style": "BASTION",
+    "text": "[laughs] All right, you win.",
+    "maxSeconds": 5.4,
+    "seconds": 2.16,
+    "encoded_seconds": {
+      "clean": 2.208,
+      "radio": 2.208
+    },
+    "direction": "Begin with one real, audible, warm chuckle in two quick breath pulses. The opening ha sounds are that single unguarded chuckle. Speak the words naturally as the chuckle fades, with a little smile left in your voice. Talking casually to a familiar teammate.",
+    "files": {
+      "clean": "p03-r1-bastion/bastion.laugh.a-clean.mp3",
+      "radio": "p03-r1-bastion/bastion.laugh.a-radio.mp3"
+    },
+    "seed": 23207
+  },
+  {
+    "id": "bastion.laugh.b",
+    "role": "pilot",
+    "voice": "B",
+    "voiceLabel": "B · 干练运输老手",
+    "scene": "laugh",
+    "sceneLabel": "摘盔闲聊",
+    "style": "BASTION",
+    "text": "[laughs] All right, you win.",
+    "maxSeconds": 5.4,
+    "seconds": 3.84,
+    "encoded_seconds": {
+      "clean": 3.888,
+      "radio": 3.888
+    },
+    "direction": "Begin with one real, audible, warm chuckle in two quick breath pulses. The opening ha sounds are that single unguarded chuckle. Speak the words naturally as the chuckle fades, with a little smile left in your voice. Talking casually to a familiar teammate.",
+    "files": {
+      "clean": "p03-r1-bastion/bastion.laugh.b-clean.mp3",
+      "radio": "p03-r1-bastion/bastion.laugh.b-radio.mp3"
+    },
+    "seed": 50713
+  }
+]
