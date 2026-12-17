@@ -1,3 +1,6 @@
+## v0.5.337 — Battle comms
+- Promote C02 frontal radio portraits and 15 timed P02 match calls to production and direct matches. Keep sortie, results and the quiet Playground intact.
+
 ## v0.5.336 — Battle radio C02
 - Give Rose a steady, furrowed expression during critical calls. Keep Ash’s takedown vowels centered and let his eyes carry the confidence. Preserve the P02 takes and timings.
 

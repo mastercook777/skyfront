@@ -1,8 +1,16 @@
 import {describe,it,expect} from 'vitest';
+import {useBattleRadio} from './comms-profile';
 import {calls,radioCel} from './battle-radio';
 import {readFileSync} from 'node:fs';
 
 describe('battle radio C02',()=>{
+  it('ships C02 on formal entry and direct match, preserving opt-out and comparison labs',()=>{
+    const active=route=>useBattleRadio(new URL(route,'https://example.org/skyfront/'));
+    for(const route of ['./','index.html','game.html?prepare=1','game.html?prepare=1&comms=1&voicePool=r12&battleRadio=c02'])
+      expect(active(route)).toBe(true);
+    for(const route of ['game.html','game.html?prepare=1&comms=0','?comms=0','?comms=1','?voicePool=r4','?voicePool=r8','?voicePool=r12'])
+      expect(active(route)).toBe(false);
+  });
   it('maps only the 15 match calls to approved takes, with no event or role changes',()=>{
     const pool=JSON.parse(readFileSync('public/voice-lab/rehearsal-r12/report.json','utf8')).filter(t=>t.phase==='battle');
     expect(calls.map(c=>c.id).sort()).toEqual(pool.map(c=>c.id).sort());

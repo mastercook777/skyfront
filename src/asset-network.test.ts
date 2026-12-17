@@ -9,3 +9,10 @@ describe('immutable public CDN route',()=>{
 it('accepts the first successful source without Promise.any',async()=>{await expect(firstAsset([Promise.reject(Error('primary')),Promise.resolve('mirror')])).resolves.toBe('mirror');await expect(firstAsset([Promise.reject(Error('primary')),Promise.reject(Error('mirror'))])).rejects.toThrow();});
 
 it('allows only runtime voice report and radio files, never clean or review assets',()=>{expect(jsdMirrorCandidates('voice-lab/rehearsal-r12/report.json',ref)).toHaveLength(2);expect(jsdMirrorCandidates('voice-lab/p01-r11/pilot.takedown.c1-radio.mp3',ref)).toHaveLength(2);for(const path of ['voice-lab/catalog.json','voice-lab/p01-r11/report.json','voice-lab/p01-r11/a-clean.mp3','voice-lab/p01-r11/../x-radio.mp3'])expect(jsdMirrorCandidates(path,ref)).toEqual([]);});
+
+it('limits C02 mirror candidates to radio takes and production portraits',()=>{
+ for(const path of ['comms/front-c01.webp','comms/win-c02.webp','comms/danger-c02.webp','voice-review/p02-r7/radio/14-pilot.takedown.a.mp3'])
+  expect(jsdMirrorCandidates(path,ref)).toHaveLength(2);
+ for(const path of ['comms/win-c01.webp','voice-review/p02-r7/playlist.json','voice-review/p02-r7/clean/14-pilot.takedown.a.mp3'])
+  expect(jsdMirrorCandidates(path,ref)).toEqual([]);
+});

@@ -13,7 +13,7 @@ describe('Rose B listening room',()=>{
       expect(c.Mix.radio).not.toMatch(/\.b2-/);
     }
   });
-  it('pins draft audio and keeps formal comms on R12',()=>{
+  it('pins draft audio and retains the R12 event catalog',()=>{
     expect(draftCommit).toMatch(/^[\da-f]{40}$/);
     for(const clip of clips){
       for(const voice of ['Mix','B1','B2','R12'] as const){

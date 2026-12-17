@@ -3,7 +3,9 @@ Producer approved isolated formal OP/title on 2026-12-11. This does not pass the
 
 ## Battle radio C02 · 2026-12-17
 
-Producer chose frontal comms and confirmed the voices. Review the 15 P02 R7 match clips on radio.html. Tapping a line plays it. Use the link for the real battle with battleRadio=c02 (c01 links also resolve to C02) and the R12 event catalog, preserving existing priorities, sortie, results and the default root. src/battle-radio.ts binds exact take IDs and 40 ms exposures to radio playback time. src/radio-face.ts renders five cels for each expression. Use front-c01 for focus and the win-c02 and danger-c02 pairs for the other expressions. Keep Rose composed with knitted brows during critical calls. Ash’s takedown A/C confidence comes from the eyes and restrained closed mouth. Keep both corners level during speech. Takedown B remains focused. Check pauses and interruption at normal speed on a handset before promotion.
+C02 approved for production from v0.5.337. Root, index.html and game.html?prepare=1 use the same 15 P02 radio calls as radio.html. R12 supplies the event catalog, sortie and results. Explicit voicePool comparisons retain their original behavior and previous C01/C02 review links select C02. Plain Playground remains quiet.
+
+src/battle-radio.ts binds exact takes to 40 ms exposures. src/radio-face.ts renders five cels per expression. Keep Rose composed on critical calls and Ash's speech centered on takedown A/C. Preserve the current five Ash battle recordings until specific replacements are approved. Re-time only changed takes and recheck the matching radio hashes in scripts/runtime-comms.mjs.
 
 ## New cast review (2026-12-15)
 Producer requests a static first pass in the OP lab. Use /sortie.html?cast=new (append &preview=title for direct Title) and /battle-sortie.html?cast=new for the Hub insert. Existing timing, soundtrack and launch/formation assets unchanged. New pilot, helmet and Operator PNG masters are normalized into alpha WebP at build; no legacy blink/hair patches applied. This historical comparison uses static portraits.

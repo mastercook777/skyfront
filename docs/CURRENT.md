@@ -1,10 +1,10 @@
-# Current handoff — v0.5.336
+# Current handoff — v0.5.337
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
-## Battle radio C02 · v0.5.336
+## Battle comms · v0.5.337
 
-[Listen](https://mastercook777.github.io/skyfront/radio.html?rev=336) · [Match](https://mastercook777.github.io/skyfront/game.html?prepare=1&comms=1&voicePool=r12&battleRadio=c02). Review Rose’s focused brow on critical calls and Ash’s centered delivery on takedown A/C. Same P02 takes, timing and event rules. Local build and 20 focused tests passed. Physical phone and expression acceptance pending. Default root unchanged.
+C02 approved for normal battles and direct match. [Listen](https://mastercook777.github.io/skyfront/radio.html) to all 15 P02 lines. Ash retains the current five battle takes pending any individual pickup decisions. R12 still supplies sortie, results and event metadata. Local build, 35 tests and the 27-file mirror package passed. Phone performance remains unmeasured.
 
 ## Vanguard SFX Lab · v0.5.335
 

@@ -48,6 +48,10 @@ for(const revision of ['r4','r8','r12','production'] as const)test('single docum
  const fire=async(detail:string)=>page.evaluate(detail=>window.dispatchEvent(new CustomEvent('skyfront-comms-review',{detail})),detail);
  await fire('hq-attack');await expect(game).toHaveAttribute('data-comms-cue','op.hq.attack',{timeout:15000});
  const box=page.locator('#game>.lc-card');await expect(box).toBeVisible();
+ if(revision==='production'){
+  await expect(box.locator('.lc-face')).toHaveAttribute('data-mood','focus');
+  await expect(box.locator('canvas')).toHaveAttribute('width','480');
+ }
  const geometry=await page.evaluate(()=>{const r=document.querySelector<HTMLElement>('.lc-card')!,h=document.querySelector<HTMLElement>('#heroHud')!,g=document.querySelector<HTMLElement>('#game')!,lower=document.querySelector<HTMLElement>(g.classList.contains('touch-layout')?'#stick':'.telemetry')!;return {left:r.offsetLeft,heroLeft:h.offsetLeft,width:r.offsetWidth,heroWidth:h.offsetWidth,top:r.offsetTop,heroBottom:h.offsetTop+h.offsetHeight,bottom:r.offsetTop+r.offsetHeight,lowerTop:lower.offsetTop};});
  expect(geometry.left).toBe(geometry.heroLeft);expect(geometry.width).toBe(geometry.heroWidth);expect(geometry.top).toBeGreaterThan(geometry.heroBottom);expect(geometry.bottom).toBeLessThanOrEqual(geometry.lowerTop);
  await page.screenshot({path:'test-results/comms-battle-'+info.project.name+'.png'});
