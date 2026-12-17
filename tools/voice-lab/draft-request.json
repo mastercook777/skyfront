@@ -1,0 +1,4 @@
+{
+  "batch": "P03-R3-BASTION",
+  "generator": "tools/voice-lab/generate-bastion-p03-r3.py"
+}
