@@ -1,0 +1,103 @@
+[
+  {
+    "id": "bastion.voice.r4a1",
+    "role": "pilot",
+    "voice": "A",
+    "voiceLabel": "A1 · 沉着从容",
+    "style": "VoiceDesign",
+    "scene": "casting",
+    "sceneLabel": "出击回报与日常对话 · 连续试音",
+    "text": "Bastion ready. Take your time, Rose. I'm not going anywhere.",
+    "seconds": 4.24,
+    "encoded_seconds": {
+      "clean": 4.296,
+      "radio": 4.296
+    },
+    "files": {
+      "clean": "p03-r4-bastion/bastion.voice.r4a1-clean.mp3",
+      "radio": "p03-r4-bastion/bastion.voice.r4a1-radio.mp3"
+    },
+    "maxSeconds": 8,
+    "seed": 23207,
+    "direction": "You are checking in with Rose, a teammate you have flown with for years. Bastion ready is one quiet, confident thought. Let ready come to rest. After a short beat, reassure her in your ordinary speaking voice. Keep your breathing easy and let the last few words trail down gently.",
+    "transcript": "Bastion ready. Take your time, Rose. I'm not going anywhere.",
+    "wav_sha256": "bf489826eceda864855a130dd810d897a3576297815e53a786e71e4e378ab7e8"
+  },
+  {
+    "id": "bastion.voice.r4a2",
+    "role": "pilot",
+    "voice": "A",
+    "voiceLabel": "A2 · 熟人间的笑意",
+    "style": "VoiceDesign",
+    "scene": "casting",
+    "sceneLabel": "出击回报与日常对话 · 连续试音",
+    "text": "Bastion ready. Take your time, Rose. I'm not going anywhere.",
+    "seconds": 4.8,
+    "encoded_seconds": {
+      "clean": 4.848,
+      "radio": 4.848
+    },
+    "files": {
+      "clean": "p03-r4-bastion/bastion.voice.r4a2-clean.mp3",
+      "radio": "p03-r4-bastion/bastion.voice.r4a2-radio.mp3"
+    },
+    "maxSeconds": 8,
+    "seed": 23207,
+    "direction": "You are strapped in, relaxed and absolutely sure of yourself. Deliver Bastion ready with calm finality, then pause briefly. You know Rose very well. Let a small affectionate smile appear as you say her name. Your last line is a dry, understated joke shared just between you two, in the same easy register.",
+    "transcript": "Bastion ready. Take your time, Rose. I'm not going anywhere.",
+    "wav_sha256": "f1f6ef630150adb58f5cedd22343f865208800cf8bc9fbebb4b3bd8257c63f99"
+  },
+  {
+    "id": "bastion.laugh.a",
+    "role": "pilot",
+    "voice": "A",
+    "voiceLabel": "A · 温暖老队友",
+    "scene": "laugh",
+    "sceneLabel": "摘盔闲聊",
+    "style": "BASTION",
+    "text": "[laughs] All right, you win.",
+    "maxSeconds": 5.4,
+    "seconds": 2.16,
+    "encoded_seconds": {
+      "clean": 2.208,
+      "radio": 2.208
+    },
+    "direction": "Begin with one real, audible, warm chuckle in two quick breath pulses. The opening ha sounds are that single unguarded chuckle. Speak the words naturally as the chuckle fades, with a little smile left in your voice. Talking casually to a familiar teammate.",
+    "files": {
+      "clean": "p03-r1-bastion/bastion.laugh.a-clean.mp3",
+      "radio": "p03-r1-bastion/bastion.laugh.a-radio.mp3"
+    },
+    "seed": 23207,
+    "source_revision": "P03-R1-BASTION"
+  },
+  {
+    "id": "bastion.ready.r2b",
+    "role": "pilot",
+    "voice": "A",
+    "voiceLabel": "A · 简短呼号停顿",
+    "scene": "ready",
+    "sceneLabel": "出击就绪",
+    "style": "BASTION",
+    "text": "Bastion ready.",
+    "spoken_text": "Bastion. Ready.",
+    "maxSeconds": 1.8,
+    "seconds": 1.44,
+    "encoded_seconds": {
+      "clean": 1.488,
+      "radio": 1.488
+    },
+    "files": {
+      "clean": "p03-r2-bastion/bastion.ready.r2b-clean.mp3",
+      "radio": "p03-r2-bastion/bastion.ready.r2b-radio.mp3"
+    },
+    "diagnostics": {
+      "seed": 48712,
+      "pitch_median_hz": 110.5,
+      "pitch_change_hz": 4.1,
+      "similarity": 0.965,
+      "seconds": 1.44,
+      "score": 0.956
+    },
+    "source_revision": "P03-R2-BASTION"
+  }
+]

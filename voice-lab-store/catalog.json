@@ -5447,6 +5447,132 @@
         "tw-poc02/report.json": "a9d6cc031c02073429539f0d54f00884e4a450b94b8242b53fe81e90d122e081"
       },
       "publishedAt": "2026-12-17T08:21:18.227914+00:00"
+    },
+    {
+      "version": {
+        "id": "P03-R4-BASTION",
+        "label": "VF-02 BASTION · A 版日常声线",
+        "run": 50013000770,
+        "report": "p03-r4-bastion/report.json",
+        "review": "reviews/p03-r4-bastion.json",
+        "items": [
+          {
+            "id": "bastion.voice.r4a1",
+            "role": "pilot",
+            "voice": "A",
+            "voiceLabel": "A1 · 沉着从容",
+            "style": "VoiceDesign",
+            "scene": "casting",
+            "sceneLabel": "出击回报与日常对话 · 连续试音",
+            "text": "Bastion ready. Take your time, Rose. I'm not going anywhere.",
+            "seconds": 4.24,
+            "encoded_seconds": {
+              "clean": 4.296,
+              "radio": 4.296
+            },
+            "files": {
+              "clean": "p03-r4-bastion/bastion.voice.r4a1-clean.mp3",
+              "radio": "p03-r4-bastion/bastion.voice.r4a1-radio.mp3"
+            },
+            "maxSeconds": 8,
+            "seed": 23207,
+            "direction": "You are checking in with Rose, a teammate you have flown with for years. Bastion ready is one quiet, confident thought. Let ready come to rest. After a short beat, reassure her in your ordinary speaking voice. Keep your breathing easy and let the last few words trail down gently.",
+            "transcript": "Bastion ready. Take your time, Rose. I'm not going anywhere.",
+            "wav_sha256": "bf489826eceda864855a130dd810d897a3576297815e53a786e71e4e378ab7e8"
+          },
+          {
+            "id": "bastion.voice.r4a2",
+            "role": "pilot",
+            "voice": "A",
+            "voiceLabel": "A2 · 熟人间的笑意",
+            "style": "VoiceDesign",
+            "scene": "casting",
+            "sceneLabel": "出击回报与日常对话 · 连续试音",
+            "text": "Bastion ready. Take your time, Rose. I'm not going anywhere.",
+            "seconds": 4.8,
+            "encoded_seconds": {
+              "clean": 4.848,
+              "radio": 4.848
+            },
+            "files": {
+              "clean": "p03-r4-bastion/bastion.voice.r4a2-clean.mp3",
+              "radio": "p03-r4-bastion/bastion.voice.r4a2-radio.mp3"
+            },
+            "maxSeconds": 8,
+            "seed": 23207,
+            "direction": "You are strapped in, relaxed and absolutely sure of yourself. Deliver Bastion ready with calm finality, then pause briefly. You know Rose very well. Let a small affectionate smile appear as you say her name. Your last line is a dry, understated joke shared just between you two, in the same easy register.",
+            "transcript": "Bastion ready. Take your time, Rose. I'm not going anywhere.",
+            "wav_sha256": "f1f6ef630150adb58f5cedd22343f865208800cf8bc9fbebb4b3bd8257c63f99"
+          },
+          {
+            "id": "bastion.laugh.a",
+            "role": "pilot",
+            "voice": "A",
+            "voiceLabel": "A · 温暖老队友",
+            "scene": "laugh",
+            "sceneLabel": "摘盔闲聊",
+            "style": "BASTION",
+            "text": "[laughs] All right, you win.",
+            "maxSeconds": 5.4,
+            "seconds": 2.16,
+            "encoded_seconds": {
+              "clean": 2.208,
+              "radio": 2.208
+            },
+            "direction": "Begin with one real, audible, warm chuckle in two quick breath pulses. The opening ha sounds are that single unguarded chuckle. Speak the words naturally as the chuckle fades, with a little smile left in your voice. Talking casually to a familiar teammate.",
+            "files": {
+              "clean": "p03-r1-bastion/bastion.laugh.a-clean.mp3",
+              "radio": "p03-r1-bastion/bastion.laugh.a-radio.mp3"
+            },
+            "seed": 23207,
+            "source_revision": "P03-R1-BASTION"
+          },
+          {
+            "id": "bastion.ready.r2b",
+            "role": "pilot",
+            "voice": "A",
+            "voiceLabel": "A · 简短呼号停顿",
+            "scene": "ready",
+            "sceneLabel": "出击就绪",
+            "style": "BASTION",
+            "text": "Bastion ready.",
+            "spoken_text": "Bastion. Ready.",
+            "maxSeconds": 1.8,
+            "seconds": 1.44,
+            "encoded_seconds": {
+              "clean": 1.488,
+              "radio": 1.488
+            },
+            "files": {
+              "clean": "p03-r2-bastion/bastion.ready.r2b-clean.mp3",
+              "radio": "p03-r2-bastion/bastion.ready.r2b-radio.mp3"
+            },
+            "diagnostics": {
+              "seed": 48712,
+              "pitch_median_hz": 110.5,
+              "pitch_change_hz": 4.1,
+              "similarity": 0.965,
+              "seconds": 1.44,
+              "score": 0.956
+            },
+            "source_revision": "P03-R2-BASTION"
+          }
+        ]
+      },
+      "assets": {
+        "p03-r1-bastion/bastion.laugh.a-clean.mp3": "a4163609ad5dc738c161c831cc4e1870d77dadc50cc83da48d92c769ffb51cfc",
+        "p03-r1-bastion/bastion.laugh.a-radio.mp3": "f5c5b8cf1e8ef08d029243421080f5c9aa2479999210cdbc0170939c0854e7a1",
+        "p03-r2-bastion/bastion.ready.r2b-clean.mp3": "e16417d1137719acc72912a8e3560e0363a63a80d8f9b764481340a9066a145e",
+        "p03-r2-bastion/bastion.ready.r2b-radio.mp3": "92aa6b49895fc2d1c6df359199eecc2b2203f5df840c01c42625ce67f0caf3f5",
+        "p03-r4-bastion/bastion.voice.r4a1-clean.mp3": "958e8c34f1ce670b5e3511661f8362cb6dd7ce0c1e31e408dd701f8aa2e87b89",
+        "p03-r4-bastion/bastion.voice.r4a1-radio.mp3": "43abf69e063ef14b6672b4f69167a24e6db6eeb106d9dfbf529c74dd9ab1b1e3",
+        "p03-r4-bastion/bastion.voice.r4a2-clean.mp3": "2d30cd07ae2d635fc2dc9e5b55f30d5dbbab2f89ab09fa21d09b6baca6b8a444",
+        "p03-r4-bastion/bastion.voice.r4a2-radio.mp3": "41ac275ecbcc3d9a5cdf445efe9b16fb99b9e850c3bae357a3aa314e2706f7f7",
+        "p03-r4-bastion/manifest.json": "d7d100ab28fb4e25f585ac92a4c5337c77d5dac3c174c781c927054357b800ab",
+        "p03-r4-bastion/report.json": "e2f6f946d22d6c2582a1af39a29fcd7b79ac374a3c6f14847b2fc8bb51603784",
+        "reviews/p03-r4-bastion.json": "56dd83369020b6e7c8c1ffb5363e9b671d5e8b0199f3036ef10a701e8058b18c"
+      },
+      "publishedAt": "2026-12-17T08:47:08.461890+00:00"
     }
   ]
 }
