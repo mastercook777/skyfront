@@ -17,7 +17,7 @@ import {createMech,poseMech,aimRifle,rifleMuzzle} from './mech';
 import {advanceGait,strideRatio,footContacts} from './gait';
 import {defaults} from './sim';
 import {deck,model,type Card,type Soldier} from './army';
-import {Hero,baseHeroHP,bastionHeroDeck,type HeroFrame} from './hero';
+import {Hero,baseHeroHP,heroDeckForFrame,type HeroFrame} from './hero';
 import {chooseVanguardUpgrade} from './vanguard-upgrades';
 import {BASTION_GROUND_SPEED,BASTION_ESCAPE_COOLDOWN,BASTION_ESCAPE_RANGE,BASTION_ESCAPE_REACTION,chooseBastionEscape,BastionRivalCombat,type BastionTarget} from './bastion/ai';
 import {GATLING_INTERVAL,gatlingPairDamage} from './bastion/gatling';
@@ -41,7 +41,7 @@ export class Rival{
  cards:readonly Card[]=deck;private airCd=0;private airTrack:Soldier|null|undefined; hp=baseHeroHP();maxHp=baseHeroHP();ground=false;form=0;credits=START_CREDITS;capacity=3;queue:{card:Card;remaining:number}[]=[];ready:Card[]=[];cargo:Card[]=[];
  state='SUPPLY';lane=0;heading=-Math.PI/2;respawn=0;cd=0;dispatchClock=1.5;cursor=0;autoDeployed=0;readonly tactics=new TacticalDispatch();counterLane:number|null=null;counterTime=0;escortLane:number|null=null;escortTime=0;deployed=0;kills=0;decision=0;load=0;dock:Supply|null=null;nav=navigator();walk=0;formHold=0;lostContact=0;recoverySite:string|null=null;freshDeployed=0;fieldDeployed=0;fieldLoaded=0;private carried=new Map<number,Enemy>();private liftPlan:LiftPlan|null=null;private liftGoal:LiftGoal|null=null;private liftWait=0;private liftDeadline=0;private liftClock=0;private recentLift=new WeakMap<Enemy,number>();private playerX=0;private playerY=1.5;private playerZ=0;private cargoModels:T.Group[]=[];
  constructor(scene:T.Scene,readonly report=new BattleReport(),readonly frame:HeroFrame='vanguard'){
-  this.hero=frame==='bastion'?new Hero(Math.random,bastionHeroDeck):new Hero();
+  this.hero=new Hero(Math.random,heroDeckForFrame(frame));
   this.bastion=frame==='bastion'?new BastionRivalCombat(this.hero,this.root):null;
   this.plane=this.bastion?null:aircraft(true);this.mech=this.bastion?null:createMech(true);
   if(this.plane&&this.mech){this.root.add(this.plane,this.mech.root);this.transformation=new TransformationRig(this.plane,this.mech,this.root);}else this.transformation=null;

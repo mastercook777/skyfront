@@ -1,3 +1,5 @@
+import {releasedBattleFrame} from './frame-release';
+import type {HeroFrame} from './hero';
 import {canCapture} from './capture';
 import {deck,airDeck,rocketDeck,combinedAirDeck,heavyDeck,heavyMixedDeck,unitCatalog,type Card} from './army';
 export const PRESETS={classic:deck,air:airDeck,rocket:rocketDeck,combined:combinedAirDeck,heavy:heavyDeck,heavyMixed:heavyMixedDeck} as const;
@@ -44,8 +46,9 @@ export function replaceDeckSlot(cards:readonly Card[],slot:number,id:string):Car
  const card=unitCatalog.find(c=>c.id===id);if(!card||cards.some(c=>c.id===id))return null;
  const next=[...cards];next[slot]=card;return next;
 }
-export function hubLaunchHref(setup:BattleSetup){
+export function hubLaunchHref(setup:BattleSetup,requestedFrame:HeroFrame='vanguard'){
  const query=new URLSearchParams({deploy:'hub',army:ids(setup.cards).join(','),rival:setup.opponent});
+ const frame=releasedBattleFrame(requestedFrame);if(frame!=='vanguard')query.set('frame',frame);
  return './game.html?'+query.toString();
 }
 export function parseHubLaunch(query:URLSearchParams):BattleSetup|null{

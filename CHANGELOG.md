@@ -1,3 +1,6 @@
+## v0.5.361 — Stage Bastion in the production battle runtime
+- Register both approved combat adapters and share the chassis-specific upgrade deck across live player, rival and Balance Lab. Keep Bastion unavailable in the normal Hub, direct and Simulator routes; preserve the existing opt-in Lab. No balance, AI, art, Comms or departure changes. TypeScript and 803 tests passed.
+
 ## v0.5.360 — Fly into the cloud bank
 - In the linked Vanguard preview the chase camera falls behind. The jet disappears into the painted sky, leaving two drifting wingtip trails before the camera enters cloud. Fade the flyaway sound under the battle track without extending the shot.
 

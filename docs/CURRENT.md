@@ -1,6 +1,10 @@
-# Current handoff — v0.5.360
+# Current handoff — v0.5.361
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Staged Bastion battle integration · v0.5.361
+
+The producer freezes both chassis' first combat baseline and AI. The formal battle mount now resolves a shared frame adapter and the same per-frame hero deck used by rival AI and Balance Lab. Vanguard remains the only released player frame; Hub launch and direct game routes validate frame availability, including manually supplied frame parameters. Bastion is present in the production code but cannot be selected in normal matches or Simulator. The existing opt-in model Lab still uses its real battle adapter and original data. No changes to durability, weapons, card effects, AI, economy, Hub preview, Comms, OP or in-progress departure. Unlock only after the producer accepts the remaining Bastion pilot, presentation and departure integration.
 
 ## Vanguard contextual AI upgrades · v0.5.356
 

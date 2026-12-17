@@ -33,6 +33,7 @@ export type Upgrade=typeof heroDeck[number]|typeof bastionExclusiveDeck[number];
 export type UpgradeId=Upgrade['id'];
 // Shared equipment plus four chassis-specific effects; Vanguard keeps its original pool.
 export const bastionHeroDeck:readonly Upgrade[]=[...heroDeck.filter(c=>!['twin','pierce','missiles','missileCycle'].includes(c.id)),...bastionExclusiveDeck];
+export const heroDeckForFrame=(frame:HeroFrame):readonly Upgrade[]=>frame==='bastion'?bastionHeroDeck:heroDeck;
 export const milestones=[25,85,160,250,340] as const;
 export class Hero{
  xp=0;chosen:Upgrade[]=[];offers:Upgrade[]=[];active:Upgrade|null=null;cooldown=0;missileCooldown=0;bonusBudget=10;

@@ -4,7 +4,7 @@
 import * as T from 'three';
 import {Combat,type Enemy} from './combat';
 import {unitCatalog,type Card} from './army';
-import {Hero,heroDeck,bastionHeroDeck,type UpgradeId,type HeroFrame} from './hero';
+import {Hero,heroDeckForFrame,type UpgradeId,type HeroFrame} from './hero';
 import {applyArmorUpgrade} from './match';
 import {defaults,PILOT_TICK} from './sim';
 import {navigator} from './map';
@@ -20,7 +20,7 @@ export type BalancePoint={t:number;left:number;right:number};
 export type BalanceResult={scenario:BalanceScenario;seconds:number;winner:'left'|'right'|'draw'|'timeout';leftStart:number;rightStart:number;leftHP:number;rightHP:number;leftCasts:number;rightCasts:number;leftShots:number;rightShots:number;points:BalancePoint[];targets:{start:number;hp:number;fallen:number|null}[]};
 export const frameName=(f:Frame)=>f==='bastion'?'Bastion':'Vanguard';
 export const directUpgrades=new Set<UpgradeId>(['armor','twin','pierce','missiles','missileCycle','repair','gatlingBoost','gatlingSpinup','salvoReload']);
-export const buildDeck=(f:Frame)=>f==='bastion'?bastionHeroDeck:heroDeck;
+export const buildDeck=heroDeckForFrame;
 const fresh=(frame:Frame,mode:FireMode='normal',upgrades:UpgradeId[]=[]):CombatBuild=>({frame,mode,upgrades});
 export function baseScenario():BalanceScenario{return {left:fresh('bastion'),right:fresh('vanguard'),target:'hero',count:1,distance:10,seconds:12};}
 export function normalizeScenario(input:BalanceScenario):BalanceScenario{

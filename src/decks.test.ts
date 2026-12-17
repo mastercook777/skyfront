@@ -26,3 +26,17 @@ describe('Hub battle preparation',()=>{
   expect(readBattleSetup({getItem(){throw Error('blocked');}}).cards).toEqual(PRESETS.heavy);
  });
 });
+
+import {productionBattleFrame,releasedBattleFrames} from './frame-release';
+it('locks the implemented Bastion out of the normal Hub and direct launch contract',()=>{
+ const setup={cards:PRESETS.heavyMixed,opponent:'mirror' as const};
+ const requested=hubLaunchHref(setup,'bastion');
+ expect(requested).toBe(hubLaunchHref(setup));
+ const q=new URL(requested,'https://example.test/').searchParams;
+ expect(q.has('frame')).toBe(false);
+ expect(parseHubLaunch(q)).toEqual(setup);
+ expect(releasedBattleFrames.bastion).toBe(false);
+ for(const input of ['','frame=bastion','frame=BASTION','model=bastion','frame=bastion&sim=1','frame=bastion&deploy=hub','frame=bastion&prepare=1','frame=unknown']){
+  expect(productionBattleFrame(new URLSearchParams(input))).toBe('vanguard');
+ }
+});

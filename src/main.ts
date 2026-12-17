@@ -20,7 +20,7 @@ import {bindReadyRoom} from './hub-music';
 import {BattlefieldVegetation} from './vegetation';
 import {poseAircraft,aircraftInspectionHalf,aircraftMissileOffset} from './vehicle';
 import {TransformationRig} from './transformation';
-import {vanguardVisual} from './vanguard-production';
+import {productionBattleVisual} from './battle-frames';
 import {BACKSTEP_SPEED,type RetreatController,backstepAdvance} from './astra/backstep';
 import {trainingPositions,type SessionMode} from './playground';
 import {createMech,poseMech,aimRifle,rifleMuzzle} from './mech';
@@ -36,7 +36,7 @@ import {Army,deck,airDeck,rocketDeck,combinedAirDeck,heavyDeck,heavyMixedDeck,un
 import {updateUnitHealth} from './unit-health';
 import {CivilianDistrict} from './city';
 import {createHeroHealth} from './hero-health';
-import {Hero,baseHeroHP,type HeroFrame,bastionHeroDeck,milestones,type UpgradeId} from './hero';
+import {Hero,baseHeroHP,type HeroFrame,heroDeckForFrame,milestones,type UpgradeId} from './hero';
 import {Awareness,drawMinimap,formatTime} from './awareness';
 import {frontStatus} from './frontline';
 import {cardArt} from './hero-icons';
@@ -70,7 +70,7 @@ type BattleGroundMotion={pose:typeof poseMech;setBackstep?(weight:number):void;p
 type PlayableLabRig=LossRig&{muzzles:T.Object3D[];salvoPorts?:T.Object3D[][];advance?(phase:number,distance:number,stride:number):number;update(form:number,phase?:number,stride?:number,aim?:number|null,frame?:PlayableFrame):void};
 export type PracticeReview={rate:number;bastionDemo?:boolean;run?:(distance:number,drawSaber?:boolean)=>void};
 export type BattleMechVisual={frame?:HeroFrame;review?:PracticeReview;createPlayable?:()=>PlayableLabRig;backstepPreview?:boolean;createRetreat?:()=>RetreatController;trial?:GroundTrial;createGroundMotion?:()=>BattleGroundMotion;create:typeof createMech;pose:typeof poseMech;aircraft?:()=>T.Group;matchForms?:(plane:T.Group,mech:ReturnType<typeof createMech>)=>void;packForm?:(bridge:TransformationRig)=>void};
-export function mountBattle(scope:SceneScope,route=new URL(location.href),mechVisual:BattleMechVisual=vanguardVisual){
+export function mountBattle(scope:SceneScope,route=new URL(location.href),mechVisual:BattleMechVisual=productionBattleVisual(route.searchParams)){
 const battleFrame=mechVisual.frame??'vanguard',initialHeroHP=baseHeroHP(battleFrame);
 const rivalFrame:HeroFrame=route.searchParams.get('rival')==='bastion'?'bastion':'vanguard';
 const simRequested=route.searchParams.get('sim')==='1';let simCourse=parseCourse(route.searchParams.get('course')),flightGate=0,courseGoals=new CourseObjectives(simCourse);
@@ -117,8 +117,10 @@ el('game').dataset.vanguardModel=String(mech.root.userData.vanguardModel??plane.
 el('game').dataset.airframe=String(plane.userData.airframeStyle??'legacy');
 const transformation=new TransformationRig(plane,mech,scene);
 mechVisual?.packForm?.(transformation);
- // Optional independent LAB rig. Production retains the normal Vanguard path.
+ // Chassis binding shared by formal matches and the opt-in model Lab.
  const playable=mechVisual.createPlayable?.();if(playable)scene.add(playable.root);
+ el('game').dataset.playerFrame=battleFrame;el('game').dataset.playerBaseHp=String(initialHeroHP);
+ if(battleFrame==='bastion'){const portrait=el('heroHud').querySelector<HTMLElement>('.cl-portrait')!;portrait.replaceChildren(Object.assign(document.createElement('span'),{textContent:'VF-02'}));portrait.classList.add('bastionIdentity');portrait.setAttribute('aria-label','BASTION');const keys=el('desktopHint').querySelector<HTMLElement>('.battleKeys')!;keys.innerHTML='<kbd>LMB / C</kbd> Load (hold) · <kbd>E</kbd> Drop · <kbd>RMB / F</kbd> Hold aim · release Full Salvo · <kbd>G</kbd> Skill · <kbd>Q</kbd> Upgrade · <kbd>1–5</kbd> Toggle units';}
  const cargoMount=playable?new T.Group():plane;if(playable){cargoMount.name='bastion-cargo-mount';cargoMount.position.y=3.32;playable.root.add(cargoMount);}
  const showForm=(f:number,alive=true)=>{if(!playable){transformation.update(f,alive);return;}plane.visible=mech.root.visible=transformation.root.visible=false;playable.root.visible=alive;};
  const bastionMotion=playable?new BastionMotion():null;
@@ -135,7 +137,7 @@ scope.events(window).addEventListener('pointerdown',e=>{if(e.pointerType==='mous
  scope.events(document).addEventListener('visibilitychange',()=>{if(document.hidden)battleAudio.stopPreview();});
  const report=new BattleReport();const combat=new Combat(scene,report,battleFrame);if(playable){combat.rangedOnly=true;combat.heroGatling=true;combat.heroAirMuzzles=()=>playable.muzzles.map(o=>o.getWorldPosition(new T.Vector3()));}combat.reset();combat.fx.onGroundDisturbance=(x,z,r,f)=>{if(!simulator?.root.visible)vegetation.disturb(x,z,r,f);};combat.fx.onStructureImpact=(p,damage,radius)=>city.impact(p.x,p.z,damage,radius,(point,large)=>combat.fx.burst(point,large));
 const army=new Army(scene,cargoMount,report);
-const hero=playable?new Hero(Math.random,bastionHeroDeck):new Hero();const match=new Match();const awareness=new Awareness();let radarClock=0,warTtl=0,phaseName='OPENING',lastOrangeHp=HQ_HP,lastBlueHp=HQ_HP,assaultShown=false;const rival=new Rival(scene,report,rivalFrame);combat.rival=rival;el('game').dataset.rivalFrame=rivalFrame;el('game').dataset.rivalBaseHp=String(rival.maxHp);
+const hero=new Hero(Math.random,heroDeckForFrame(battleFrame));const match=new Match();const awareness=new Awareness();let radarClock=0,warTtl=0,phaseName='OPENING',lastOrangeHp=HQ_HP,lastBlueHp=HQ_HP,assaultShown=false;const rival=new Rival(scene,report,rivalFrame);combat.rival=rival;el('game').dataset.rivalFrame=rivalFrame;el('game').dataset.rivalBaseHp=String(rival.maxHp);
 const oldTerritory=new Set(scene.children);const territory=new Territory(scene);const territoryArt=new T.Group();territoryArt.name='real-facility-art';if(simRequested){territoryArt.add(...scene.children.filter(o=>!oldTerritory.has(o)));scene.add(territoryArt);}
 const labels=[{id:'depotLabel',x:-HQ_X,y:5.3,z:0},...territory.posts.map(p=>({id:'postLabel'+p.name,x:POST_X,y:5.2,z:p.z})),...territory.repairs.sites.map(p=>({id:'repairLabel'+p.id,x:p.x,y:3.1,z:p.z+Math.sign(p.z)*3.1}))];
 el('worldLabels').innerHTML=labels.map(l=>'<div class="worldLabel" id="'+l.id+'"></div>').join('')+'<div id="playerHealth" hidden></div><div id="rivalHealth" hidden></div>';const playerHealth=createHeroHealth(el('playerHealth'),false,battleFrame==='bastion'?'Bastion':'Vanguard'),rivalHealth=createHeroHealth(el('rivalHealth'),true,rivalFrame==='bastion'?'Bastion':'Rival');

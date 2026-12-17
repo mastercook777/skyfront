@@ -159,3 +159,35 @@ it('production Vanguard provides the approved independent two-state retreat cont
  expect(controller.select(pilot,{x:0,z:-1},null,true)).toBeUndefined()
  expect(other.active).toBe(false)
 })
+
+import {battleVisualForFrame,productionBattleVisual} from './battle-frames';
+import {Hero,baseHeroHP,heroDeck,heroDeckForFrame,bastionHeroDeck} from './hero';
+import {Combat} from './combat';
+import {Rival} from './rival';
+it('registers both real battle frames without exposing Bastion in the production mount',()=>{
+ const normal=productionBattleVisual(new URLSearchParams('deploy=hub&frame=bastion'));
+ expect(normal.frame).toBe('vanguard');
+ expect(normal.create).toBe(vanguardVisual.create);
+ expect(normal.createPlayable).toBeUndefined();
+ const hidden=battleVisualForFrame('bastion');
+ expect(hidden.frame).toBe('bastion');
+ const rig=hidden.createPlayable!();
+ expect(rig.muzzles).toHaveLength(2);
+ expect(rig.salvoPorts).toHaveLength(2);
+ expect(rig.salvoPorts!.every(ports=>ports.length===4)).toBe(true);
+ rig.update(0);rig.update(1);
+ expect(heroDeckForFrame('vanguard')).toBe(heroDeck);
+ expect(heroDeckForFrame('bastion')).toBe(bastionHeroDeck);
+ const scene=new T.Scene();
+ for(const frame of ['vanguard','bastion'] as const){
+  const combat=new Combat(scene,undefined,frame),rival=new Rival(scene,undefined,frame);
+  expect(combat.maxHp).toBe(baseHeroHP(frame));
+  expect(rival.maxHp).toBe(combat.maxHp);
+  const h=new Hero(()=>0,heroDeckForFrame(frame));
+  h.grantDebug();
+  expect(h.offers.every(c=>heroDeckForFrame(frame).includes(c))).toBe(true);
+  expect(h.offers).toHaveLength(3);
+ }
+ expect(baseHeroHP('vanguard')).toBe(150);
+ expect(baseHeroHP('bastion')).toBe(175);
+});
