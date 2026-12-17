@@ -35,7 +35,7 @@ export function disabledPose(r:LossRig,root:T.Group){
  };
  return {
   // Sparks originate on the visible joints, following the detached pose.
-  shoulder:legs[1].arm,knee:legs[0].knee,
+  shoulders:legs.map(leg=>leg.arm),knee:legs[0].knee,
   mount(src:T.Object3D,mesh:T.Mesh){
    let group=body;
    for(let n:T.Object3D|null=src;n&&n!==r.root;n=n.parent){
@@ -54,7 +54,7 @@ export function disabledPose(r:LossRig,root:T.Group){
    const h=legs[0].upper+.39;
    pelvis.position.set(T.MathUtils.lerp(base.x,-.11,drop),T.MathUtils.lerp(base.y,h,drop)-contact*.065,T.MathUtils.lerp(base.z,-.19,drop));
    turn(pelvis,0,0,0,brace);
-   turn(body,.11*drop+.24*settle-.15*jolt+.065*contact,-.08*drop,.09*drop+twitch,smooth(t,0,.11));
+   turn(body,.11*drop+.24*settle-.235*jolt+.065*contact,-.08*drop-.093*jolt,.09*drop+twitch+.086*jolt,smooth(t,0,.065));
    turn(head,.39,-.16,.08,smooth(t,.31,.71));
    legs.forEach(({hip,knee,foot,upper:a,lower:b,arm,elbow},i)=>{
     const side=i?1:-1;

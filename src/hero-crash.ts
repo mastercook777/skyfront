@@ -4,7 +4,7 @@ import {surfaceY} from './vegetation';
 import {isWater} from './map';
 import {disabledPose,type LossRig} from './hero-disable';
 
-type Effects=Pick<BattleFX,'heroSmoke'|'jointSparks'|'burst'>;
+type Effects=Pick<BattleFX,'heroSmoke'|'jointSparks'|'lossPulse'|'burst'>;
 type Panel={mesh:T.Mesh;box:T.Box3;weight:number};
 type Section={group:T.Group;offset:T.Vector3;axis:T.Vector3;half:T.Vector3;speed:number;lift:number;spin:number};
 const up=new T.Vector3(0,1,0);
@@ -94,7 +94,14 @@ export class HeroCrash{
    for(const p of parts){p.mesh.matrix.premultiply(offset);assembly.add(p.mesh);}
   }
   this.root.position.copy(this.origin);this.scene.add(this.root);
-  this.fx.burst(this.pose?.shoulder.getWorldPosition(this.point)??this.origin,false);
+  // Seat the hit on the outer shoulder or upper wing, clear of the hull.
+  const side=Math.sin(heading)>=0?-1:1;
+  const outward=v(side,0,.36).applyQuaternion(this.yaw).normalize();
+  const hit=this.pose?this.pose.shoulders[side<0?0:1].getWorldPosition(v()).addScaledVector(outward,.29):
+   this.origin.clone().addScaledVector(outward,1.13);
+  hit.y+=this.airborne?.68:.29;
+  this.fx.burst(hit,false);
+  this.fx.lossPulse(hit,false,outward);
  }
 
  // Rebase each panel at the instant of separation, keeping the paint, trim
@@ -173,7 +180,7 @@ export class HeroCrash{
     const floor=surfaceY(this.root.position.x,this.root.position.z);
     this.root.position.y=T.MathUtils.lerp(this.origin.y,floor+.72,t*t);
     if(this.age>=this.nextSmoke){
-     this.point.set(1.04*this.roll,.64,-1.65).applyQuaternion(this.root.quaternion).add(this.root.position);
+     this.point.set(-1.04*this.roll,.64,-1.65).applyQuaternion(this.root.quaternion).add(this.root.position);
      this.fx.heroSmoke(this.point,t);this.nextSmoke=this.age+.09;
     }
     this.impact.copy(this.root.position);
@@ -187,7 +194,10 @@ export class HeroCrash{
     if(this.pose)this.impact.y+=(4.08-1.63*smooth(t,.08,.51))*this.root.children[0].scale.y;
    }
    if(t>=1){
-    this.broken=true;this.fx.burst(this.impact,true);this.separate();
+    this.broken=true;
+    this.fx.burst(this.impact,true);
+    this.fx.lossPulse(this.impact,true,v(0,0,1).applyQuaternion(this.yaw));
+    this.separate();
    }
   }
   const age=this.age-this.duration;

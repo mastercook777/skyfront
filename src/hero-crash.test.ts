@@ -1,3 +1,4 @@
+import {BattleFX} from './fx';
 import {createBastion} from './bastion/rig';
 import {createVanguardDisplayMech} from './vanguard-production';
 import * as T from 'three';
@@ -8,7 +9,7 @@ import {Match,RESPAWN_SECONDS} from './match';
 import {Rival} from './rival';
 
 function rig(){
- const scene=new T.Scene(),model=new T.Group(),fx={burst:vi.fn(),jointSparks:vi.fn(),heroSmoke:vi.fn()};
+ const scene=new T.Scene(),model=new T.Group(),fx={burst:vi.fn(),lossPulse:vi.fn(),jointSparks:vi.fn(),heroSmoke:vi.fn()};
  const m=new T.MeshStandardMaterial(),geo=new T.BoxGeometry(.7,1,.6);
  for(const x of [-1,0,1]){
   const mesh=new T.Mesh(geo,m);mesh.position.set(x,x+1,0);model.add(mesh);
@@ -41,6 +42,7 @@ describe('hero loss presentation',()=>{
   if(!y)expect(crash.phase).toBe('disable');
   for(let i=0;i<75;i++)crash.update(.05);
   expect(fx.burst.mock.calls.map(call=>call[1])).toEqual([false,true]);
+  expect(fx.lossPulse.mock.calls.map(call=>call[1])).toEqual([false,true]);
   expect(fx.jointSparks).not.toHaveBeenCalled();
   if(y)expect(fx.heroSmoke).toHaveBeenCalled();else expect(fx.heroSmoke).not.toHaveBeenCalled();
   expect(crash.active).toBe(false);expect(scene.children).toEqual([model]);
@@ -78,9 +80,28 @@ describe('hero loss presentation',()=>{
   crash.update(.9);crash.update(.68);
   expect(fx.jointSparks).toHaveBeenCalledOnce();
   expect(fx.burst.mock.calls.map(call=>call[1])).toEqual([false,true]);
+  expect(fx.lossPulse.mock.calls.map(call=>call[1])).toEqual([false,true]);
   expect(fx.heroSmoke).not.toHaveBeenCalled();
   for(const [mat,color] of paint)expect((mat as T.MeshStandardMaterial).color.getHexString()).toBe(color);
   crash.dispose();
+ });
+ it('separates the two brief accents without additional terrain or damage events',()=>{
+  const scene=new T.Scene(),fx=new BattleFX(scene);
+  const impact=vi.fn(),ground=vi.fn();
+  fx.onStructureImpact=impact;fx.onGroundDisturbance=ground;
+  const p=new T.Vector3(0,2,0),direction=new T.Vector3(1,0,0);
+  const advance=(frames:number)=>{for(let i=0;i<frames;i++)fx.update(1/60);};
+  fx.lossPulse(p,false,direction);
+  const first=fx.counts.particles;expect(first).toBeGreaterThan(3);
+  advance(25);expect(fx.counts.particles).toBe(0);
+  advance(20);expect(fx.counts.clouds).toBe(0);
+  fx.lossPulse(p,true,direction);expect(fx.counts.particles).toBeGreaterThan(first);
+  advance(80);expect(scene.children).toHaveLength(0);
+  expect(impact).not.toHaveBeenCalled();expect(ground).not.toHaveBeenCalled();
+  for(let i=0;i<30;i++)fx.lossPulse(p,true,direction);
+  expect(fx.counts.clouds).toBeLessThanOrEqual(72);
+  expect(fx.counts.particles).toBeLessThanOrEqual(180);
+  fx.clear();expect(scene.children).toHaveLength(0);
  });
  it('cancels an unfinished crash on reset',()=>{
   const {crash,scene,model,fx}=rig();crash.start([model],model.position,0,1,false,0);

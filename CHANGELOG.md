@@ -1,3 +1,6 @@
+## v0.5.348 — Hero loss impact timing review
+- Give the lethal hit a short directional flash and stronger recoil. A larger burst follows the quiet kneeling hold or airborne fall. Keep the fragments unlit and standard hit feedback unchanged.
+
 ## v0.5.347 — Bastion blade escape
 - React to dangerous Vanguard melee with a normal takeoff, short terrain/AA-aware relocation, and ranged landing. Retain committed Full Salvo, outer-range bash, lethal finishing opportunities and ground-first army tactics. Add bounded escape/re-entry and report diagnostics. No weapon, HP, animation or card tuning.
 

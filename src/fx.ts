@@ -52,6 +52,25 @@ const missileFin=new T.BoxGeometry(.035,.27,.26),missileNose=new T.ConeGeometry(
 // Procedural soft alpha textures, no external artwork or DOM required.
 function softTexture(scorch=false){const n=64,rgba=new Uint8Array(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const dx=(x+.5-n/2)/(n/2),dy=(y+.5-n/2)/(n/2),r=Math.hypot(dx,dy),noise=.83+.12*Math.sin(x*.53+y*.71)+.05*Math.cos(x*1.33-y*.49);const a=Math.max(0,1-r);const i=(y*n+x)*4;rgba[i]=rgba[i+1]=rgba[i+2]=255;rgba[i+3]=Math.round(255*Math.min(1,(scorch?Math.pow(a,.85):Math.pow(a,1.8))*noise));}const t=new T.DataTexture(rgba,n,n,T.RGBAFormat);t.needsUpdate=true;t.magFilter=T.LinearFilter;t.minFilter=T.LinearFilter;return t;}
 const smokeTexture=softTexture(),scorchTexture=softTexture(true);
+// A soft, hot center for the brief contact frame. The outer edge breaks
+// up before the sparks finish travelling. No looping flame animation.
+let contactMap:T.DataTexture|undefined;
+function contactTexture(){
+ if(contactMap)return contactMap;
+ const n=64,data=new Uint8Array(n*n*4);
+ for(let i=0;i<n*n;i++){
+  const x=(i%n+.5)/n*2-1,y=(Math.floor(i/n)+.5)/n*2-1;
+  const a=Math.atan2(y,x),r=Math.hypot(x,y)*(1+.078*Math.sin(a*5)+.103*Math.cos(a*7+.3)+.05*Math.sin(a*13));
+  const core=1-T.MathUtils.smoothstep(r,.04,.43);
+  data[i*4]=255;
+  data[i*4+1]=Math.round(31+core*220);
+  data[i*4+2]=Math.round(2+core*169);
+  data[i*4+3]=Math.round(255*(1-T.MathUtils.smoothstep(r,.13,.75))**1.5);
+ }
+ contactMap=new T.DataTexture(data,n,n);
+ contactMap.magFilter=contactMap.minFilter=T.LinearFilter;contactMap.needsUpdate=true;
+ return contactMap;
+}
 // Small gouges for the Gatlings; broken, softly blended shallow craters
 // for micro-rockets. Match terrain pigment rather than stamping a solid ring.
 function impactTexture(rocket:boolean,road:boolean,variant:number){
@@ -88,7 +107,7 @@ export class BattleFX{
  private particles:Particle[]=[];private projectiles:Projectile[]=[];private missiles:Missile[]=[];private pool:T.Mesh[]=[];private clouds:Cloud[]=[];private cloudPool:T.Sprite[]=[];private scars:Scar[]=[];private scarPool:T.Mesh[]=[];
  constructor(private scene:T.Scene){}
  get counts(){return {particles:this.particles.length,projectiles:this.projectiles.length,clouds:this.clouds.length,scars:this.scars.length};}
- private cloud(pos:T.Vector3,c:number,size:number,end:number,life:number,velocity:T.Vector3,opacity=.8,flatten=.87,angle?:number){if(this.clouds.length>=72)return;const sprite=this.cloudPool.pop()??new T.Sprite(new T.SpriteMaterial({map:smokeTexture,transparent:true,depthWrite:false}));sprite.name='battle-cloud';sprite.material.color.setHex(c);sprite.material.opacity=0;sprite.material.rotation=angle??Math.random()*Math.PI*2;sprite.position.copy(pos);sprite.scale.set(size,size,1);this.scene.add(sprite);this.clouds.push({sprite,age:0,life,size,end,velocity,opacity,flatten});}
+ private cloud(pos:T.Vector3,c:number,size:number,end:number,life:number,velocity:T.Vector3,opacity=.8,flatten=.87,angle?:number){if(this.clouds.length>=72)return;const sprite=this.cloudPool.pop()??new T.Sprite(new T.SpriteMaterial({map:smokeTexture,transparent:true,depthWrite:false}));sprite.name='battle-cloud';sprite.material.map=smokeTexture;sprite.renderOrder=0;sprite.material.toneMapped=true;sprite.material.color.setHex(c);sprite.material.opacity=0;sprite.material.rotation=angle??Math.random()*Math.PI*2;sprite.position.copy(pos);sprite.scale.set(size,size,1);this.scene.add(sprite);this.clouds.push({sprite,age:0,life,size,end,velocity,opacity,flatten});return sprite;}
  private releaseCloud(s:T.Sprite){this.scene.remove(s);this.cloudPool.push(s);}
  private mark(pos:T.Vector3,size:number,crater=false,rocket=false){
   if(pos.y>3.4||isWater(pos.x,pos.z))return;
@@ -183,9 +202,56 @@ export class BattleFX{
   for(let i=0;i<3;i++){const a=heading+Math.PI+(i-1)*1.25;const p=new T.Vector3(pos.x+Math.sin(a)*.27,surfaceY(pos.x,pos.z)+.22,pos.z+Math.cos(a)*.27);this.cloud(p,c,.48+stride*.22,1.55+stride*1.05,.46+stride*.13,new T.Vector3(Math.sin(a)*(1.25+stride),.12,Math.cos(a)*(1.25+stride)),road?.48:.67,.40);}
  }
  // Loss cues share the ordinary hit palette, particle pool and lifetime limits.
+ // Only the two loss beats get this accent. Use ordinary pooled meshes,
+ // smoke and hit colors. One sound and one terrain mark come from burst().
+ lossPulse(point:T.Vector3,breakup:boolean,outward:T.Vector3){
+  const center=point.clone().addScaledVector(up,breakup?.51:.19);
+  const scale=breakup?1.46:1;
+  const yaw=Math.atan2(outward.x,outward.z);
+  const count=breakup?12:8;
+  for(let i=0;i<count&&this.particles.length<180;i++){
+   const angle=yaw+(breakup?i*2.4:(i%2?-1:1)*(.24+i*.235));
+   const dir=new T.Vector3(Math.sin(angle),.15+(i*7%5)*.31,Math.cos(angle)).normalize();
+   const origin=center.clone().addScaledVector(dir,scale*(.17+.075*(i%4)));
+   const streak=i%3!==0;
+   const width=(streak?.20:.42)*scale;
+   const length=scale*(.94+.31*(i%4));
+   const velocity=dir.clone().multiplyScalar(scale*(streak?7.4:3.15));
+   this.particle(origin,streak?color.hot:color.fire,width,width*.065,(streak?.25:.17)+.035*(i%4),velocity);
+   const pulse=this.particles[this.particles.length-1],mesh=pulse.mesh;
+   mesh.name=breakup?'loss-split':'loss-hit';
+   mesh.geometry=streak?flashCore:flashEnvelope;
+   mesh.quaternion.setFromUnitVectors(up,dir);
+   pulse.flashStretch=length/width;
+   mesh.scale.set(width,length,width);
+   (mesh.material as T.MeshBasicMaterial).toneMapped=false;
+  }
+  // The brief warm center gives way to grey drifting smoke. Nothing tracks a fragment.
+  const lobes=breakup?5:3;
+  for(let i=0;i<lobes;i++){
+   const angle=yaw+2.4*i;
+   const d=new T.Vector3(Math.sin(angle),.33+.17*(i%3),Math.cos(angle));
+   const p=center.clone().addScaledVector(d,.31*scale);
+   this.cloud(p,i%2?0xffb94c:0xfc7524,2.5*scale,3.7*scale,(breakup?.43:.25)+.024*i,d.clone().multiplyScalar(2.8),.95);
+   this.cloud(p,0x494846,1.28,scale*3.33,breakup?1.28:.68,d.multiplyScalar(1.65),.59);
+  }
+  const size=breakup?5.9:3.18;
+  const flash=this.cloud(center,color.white,size,size*1.46,breakup?.39:.27,new T.Vector3(0,.72,0),1,.92);
+  if(flash){
+   flash.material.map=contactTexture();flash.material.opacity=1;
+   flash.renderOrder=2;
+  }
+  if(breakup&&!isWater(point.x,point.z)){
+   const y=surfaceY(point.x,point.z)+.27;
+   for(let i=0;i<6;i++){
+    const x=Math.cos(i*Math.PI/3),z=Math.sin(i*Math.PI/3);
+    this.cloud(new T.Vector3(point.x+x,y,point.z+z),0xbba88e,1.25,3.76,.68,new T.Vector3(x*4.4,.26,z*4.4),.63,.48,0);
+   }
+  }
+ }
  jointSparks(p:T.Vector3){this.sparks(p,3,2.8);}
  heroSmoke(p:T.Vector3,t:number){
-  this.cloud(p,t<.4?0x525556:0x3b4142,.78,2.58+t,1.05,new T.Vector3(.34,1.25,.08),.76);
+  this.cloud(p,t<.4?0x525556:0x3b4142,1.13,3.32+t,1.12,new T.Vector3(.34,1.25,.08),.76);
  }
  landingDust(x:number,z:number){
   if(isWater(x,z))return;this.onGroundDisturbance?.(x,z,6.2,1.8);
