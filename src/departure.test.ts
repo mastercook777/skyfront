@@ -9,10 +9,10 @@ import {apronZ,conversionPose,formDuration} from './hangar-transfer';
 import {departureAt,flyout,rise} from './departure-time';
 import {frameDeparture} from './departure-camera';
 
-it('keeps fold previews opt-in and limited to the published reference',()=>{
- expect(foldTakes).toEqual(['M1']);
+it('keeps fold previews opt-in and limited to the twelve generated takes and one reference',()=>{
+ expect(new Set(foldTakes).size).toBe(13);
  expect(foldPath('M1')).toBe('sfx-lab/reference/M1.wav');
- expect(foldPath('A1')).toBe('');
+ for(const id of foldTakes.slice(0,12))expect(foldPath(id)).toBe('sfx-lab/r1/'+id+'.wav');
  expect(foldPath('1')).toBe('op/audio/fold-study-332.wav');
  for(const id of [null,'','0','a1','A4','D3/../file','https://example.org/'])expect(foldPath(id)).toBe('');
 });

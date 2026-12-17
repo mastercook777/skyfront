@@ -1,4 +1,4 @@
-# Current handoff — v0.5.334
+# Current handoff — v0.5.335
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -6,9 +6,9 @@ Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [Listen](https://mastercook777.github.io/skyfront/radio.html) · [Match](https://mastercook777.github.io/skyfront/game.html?prepare=1&comms=1&voicePool=r12&battleRadio=c01). Front-facing Ash and Rose with selected P02 R7 combat takes. Local build and 19 focused tests passed. Chrome played all 15 clips and triggered HQ critical and player loss at 844 × 390. Phone and performance approval pending. Root unchanged.
 
-## Vanguard SFX Lab · v0.5.333
+## Vanguard SFX Lab · v0.5.335
 
-[Phone audition](https://mastercook777.github.io/skyfront/sfx-lab/index.html) · [3D review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&fold=M1). Launch camera and shake accepted. Audition M1 (CC0 mix) dry or tap SORTIE and use the arrows for 2.45 s replays with radio and alarms. 32 focused checks passed. Model candidates pending. Keep production unchanged and preserve fold=1 as a reference.
+[Phone audition](https://mastercook777.github.io/skyfront/sfx-lab/index.html) · [3D review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&fold=A1). Launch camera and shake accepted. Compare A1–D3 with M1 (CC0 mix) dry or tap SORTIE and use the arrows for 2.45 s replays with radio and alarms. 32 focused checks passed. Pending listening approval. Keep production unchanged and preserve fold=1 as a reference.
 
 ## Bastion melee animation V3 · v0.5.330
 

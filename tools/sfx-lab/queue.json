@@ -1,0 +1,74 @@
+[
+  {
+    "id": "A1",
+    "prompt": "A massive steel mechanism shifting into gear. A sharp latch clicks, heavy geared plates rapidly slide and slam into place with a deep solid metal clunk. Close dry isolated sound effect in a quiet studio.",
+    "seconds": 1.7,
+    "seed": 8713
+  },
+  {
+    "id": "A2",
+    "prompt": "A massive steel mechanism shifting into gear. A sharp latch clicks, heavy geared plates rapidly slide and slam into place with a deep solid metal clunk. Close dry isolated sound effect in a quiet studio.",
+    "seconds": 1.7,
+    "seed": 6151
+  },
+  {
+    "id": "A3",
+    "prompt": "A massive steel mechanism shifting into gear. A sharp latch clicks, heavy geared plates rapidly slide and slam into place with a deep solid metal clunk. Close dry isolated sound effect in a quiet studio.",
+    "seconds": 1.7,
+    "seed": 2947
+  },
+  {
+    "id": "B1",
+    "prompt": "A powerful hydraulic ram retracts quickly with a short pressurized air hiss, a low straining mechanical slide, then one hard steel locking thunk. Close dry isolated sound effect in a quiet studio.",
+    "seconds": 1.7,
+    "seed": 8750
+  },
+  {
+    "id": "B2",
+    "prompt": "A powerful hydraulic ram retracts quickly with a short pressurized air hiss, a low straining mechanical slide, then one hard steel locking thunk. Close dry isolated sound effect in a quiet studio.",
+    "seconds": 1.7,
+    "seed": 6188
+  },
+  {
+    "id": "B3",
+    "prompt": "A powerful hydraulic ram retracts quickly with a short pressurized air hiss, a low straining mechanical slide, then one hard steel locking thunk. Close dry isolated sound effect in a quiet studio.",
+    "seconds": 1.7,
+    "seed": 2984
+  },
+  {
+    "id": "C1",
+    "prompt": "A vintage science fiction robot transforming in a single fast movement. Stepped rising electric servo whirr, interlocking mechanical ratchets, a punchy metallic snap at the end. Close dry isolated sound effect in a quiet studio.",
+    "seconds": 1.7,
+    "seed": 8787
+  },
+  {
+    "id": "C2",
+    "prompt": "A vintage science fiction robot transforming in a single fast movement. Stepped rising electric servo whirr, interlocking mechanical ratchets, a punchy metallic snap at the end. Close dry isolated sound effect in a quiet studio.",
+    "seconds": 1.7,
+    "seed": 6225
+  },
+  {
+    "id": "C3",
+    "prompt": "A vintage science fiction robot transforming in a single fast movement. Stepped rising electric servo whirr, interlocking mechanical ratchets, a punchy metallic snap at the end. Close dry isolated sound effect in a quiet studio.",
+    "seconds": 1.7,
+    "seed": 3021
+  },
+  {
+    "id": "D1",
+    "prompt": "Aircraft landing gear folding up. A short motorized whine under load, large aluminum bay doors shut together with a tight double clack. Close dry isolated sound effect in a quiet studio.",
+    "seconds": 1.7,
+    "seed": 8824
+  },
+  {
+    "id": "D2",
+    "prompt": "Aircraft landing gear folding up. A short motorized whine under load, large aluminum bay doors shut together with a tight double clack. Close dry isolated sound effect in a quiet studio.",
+    "seconds": 1.7,
+    "seed": 6262
+  },
+  {
+    "id": "D3",
+    "prompt": "Aircraft landing gear folding up. A short motorized whine under load, large aluminum bay doors shut together with a tight double clack. Close dry isolated sound effect in a quiet studio.",
+    "seconds": 1.7,
+    "seed": 3058
+  }
+]

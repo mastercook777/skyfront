@@ -4,8 +4,7 @@ const key = 'skyfront.sfx.r1';
 const buttons = new Map(), buffers = new Map();
 const valid = id => id === 'M1' || /^[A-D][1-3]$/.test(id);
 let selected = location.hash.slice(1), ctx, current, serial = 0, raf, timer, busy = false;
-groups.length=0;
-selected = 'M1';
+if (!valid(selected)) selected = 'A1';
 let stars = new Set();
 try { stars = new Set(JSON.parse(localStorage.getItem(key) || '[]')); } catch {}
 function show(id) {
@@ -13,7 +12,7 @@ function show(id) {
   history.replaceState(null, '', '#' + id);
   $('#take').textContent = id;
   $('#sequence').disabled = id === 'M1';
-  $('#scene').href = '../hangar.html?departure=1&fold=' + id;
+  $('#scene').href = '../hangar.html?departure=1&fold=' + id + '&rev=335';
   for (const [name, button] of buttons) button.setAttribute('aria-pressed', name === id);
   $('#time').textContent = '';
   $('svg').replaceChildren();

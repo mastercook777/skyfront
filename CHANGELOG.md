@@ -1,3 +1,6 @@
+## v0.5.335 — Vanguard SFX Lab candidates
+- Compare four families of model-generated fold sounds and a CC0 reference mix on mobile. Audition individual takes, play a group, mark favorites locally and switch sounds inside the existing 3D departure. Keep the game mix unchanged.
+
 ## v0.5.334 — Battle radio C01
 - Review 15 P02 radio performances with front-facing Ash and Rose, three expressions each and hand-timed mouth animation. Use radio.html for playback or enter the opt-in match.
 
