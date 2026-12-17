@@ -1,6 +1,6 @@
 /* Replace the identity card in place, keeping the comms rail and controls anchored. */
-#heroHud .cl-live-hero:has(#respawnHud){position:relative}
-#app #heroHud #respawnHud:not([hidden]){
+#heroHud .cl-live-hero{position:relative}
+#heroHud #respawnHud:not([hidden]){
  container-type:size;position:absolute;inset:0;transform:none;border:0;border-radius:0;clip-path:none;display:grid;grid-template-rows:minmax(0,1fr) auto 6px;
  align-items:center;justify-items:center;gap:3px;padding:5px 7px;
  pointer-events:none;z-index:2;background:linear-gradient(108deg,#1d2d40,#101924);

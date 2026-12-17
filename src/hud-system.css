@@ -85,10 +85,10 @@
 #app #panel .labGroupBody{background:#17212b}
 #app #panel button:not(#labStart):not(#close){background:linear-gradient(135deg,#304150,#1c2934);border:1px solid #8495a4;border-radius:0;color:#e8eff5}
 #app #panel input[type=checkbox],#app #panel input[type=range]{accent-color:#69bde9}
-#app :is(#battleAlert,#warToast,#upgradeToast,#respawnHud,#serviceFeedback){border-radius:0;clip-path:var(--cl-chamfer);background:#192630ee;border:1px solid #aab8c3;box-shadow:inset 0 2px #b6c4d34a;color:#ecf2f7}
+#app :is(#battleAlert,#warToast,#upgradeToast,#serviceFeedback){border-radius:0;clip-path:var(--cl-chamfer);background:#192630ee;border:1px solid #aab8c3;box-shadow:inset 0 2px #b6c4d34a;color:#ecf2f7}
 #app #battleAlert{border-left:3px solid #f3a04b;color:#ffe2bf}
 #app #battleAlert[data-kind=good],#app #serviceFeedback{border-left:3px solid #83cfb1;color:#c8f0dd}
-#app #upgradeToast,#app #warToast,#app #respawnHud{border-left:3px solid #ffbb63;color:#ffe2b9}
+#app #upgradeToast,#app #warToast{border-left:3px solid #ffbb63;color:#ffe2b9}
 #app #practiceHud,#app .telemetry,#app .objective,#app .hint{background:#17232dde;border-color:#92a2b0;color:#eef3f7}
 #app .top{border-color:#7c8d9a}
 #app .practice .actions button{background:#1b2b38!important;border-color:#9baab7!important}

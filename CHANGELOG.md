@@ -1,3 +1,6 @@
+## v0.5.349 — Battle loss presentation
+- Ship the approved 348 airborne crash, grounded knee lock, breakup and hero-card redeployment in normal matches. Keep training, damage, ordinary impacts and the seven-second respawn clock unchanged. The instant replay controls remain opt-in.
+
 ## v0.5.348 — Hero loss impact timing review
 - Give the lethal hit a short directional flash and stronger recoil. A larger burst follows the quiet kneeling hold or airborne fall. Keep the fragments unlit and standard hit feedback unchanged.
 

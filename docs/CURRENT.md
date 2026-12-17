@@ -1,4 +1,4 @@
-# Current handoff — v0.5.348
+# Current handoff — v0.5.349
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -14,9 +14,9 @@ Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [Launch test](https://mastercook777.github.io/skyfront/hangar.html?departure=1&kick=K1&rev=346). Producer accepted the R04 departure sounds except the first second of launch, which felt like escaping air. Keep those layers fixed. Compare the original, K1 and K2 on pause or after SORTIE. Both candidates await review. No gameplay or default mix changes.
 
-## Hero loss · v0.5.348 · review only
+## Hero loss · production v0.5.349
 
-[Vanguard](https://mastercook777.github.io/skyfront/game.html?downReview=1&comms=1&voicePool=r12&battleRadio=c02) · [Bastion](https://mastercook777.github.io/skyfront/game-astra.html?model=bastion&downReview=1&comms=1&voicePool=r12&battleRadio=c02). Each button starts a fresh match. Inspect the initial armor flash and recoil at match scale, then the larger breakup after a quiet interval. Toggle 近看 for close inspection. Keep fragments unlit. Future impact upgrades should cover the battlefield together. REDEPLOY still runs for seven seconds. No production promotion. See [combat](modules/combat.md).
+The producer approved the 348 loss sequence. Player and rival use it in matches, including the Hub route. The hero card counts down seven seconds. [Vanguard replay](https://mastercook777.github.io/skyfront/game.html?downReview=1) · [Bastion replay](https://mastercook777.github.io/skyfront/game-astra.html?model=bastion&downReview=1). Keep replay controls isolated. Revisit ordinary impacts together across the battlefield later.
 
 ## Battle comms · v0.5.337
 
