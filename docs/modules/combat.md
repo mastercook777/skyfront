@@ -6,6 +6,10 @@ Balance Lab V1 (v0.5.296): workspace → balance.html. Use shared Combat/FullSal
 
 Playground uses the same combat FX and ground auto-fire with stationary nonattacking targets; no XP/capture/economy. Test salvo uses built-in baseline profile/reload.
 
+## Hero loss review · v0.5.339
+
+Standalone matches with downReview=1 only. Each button resets a match and applies lethal damage after takeoff or landing. Combat.onHeroDown snapshots the visible pose of either hero before the form resets. hero-crash.ts excludes carried units and preserves shared geometry and materials. Flight banks and falls. Ground legs buckle and the torso tips into the impact over 0.91 s (Bastion 1.16 s). Terrain contact launches cosmetic debris, cleared after 2.65 s or on reset. No delayed damage or change to Match.tickRespawn. respawn.css places REDEPLOY in the hero card above comms. Pending producer review. Keep the normal HUD and production effects until approved.
+
 ## Automatic melee (v0.1.5)
 Shared Melee class (melee.ts), independent per hero; provisional Vanguard profile range 3.8m/hit 4.25m, 0.23s windup/0.72s cycle, 56 primary damage (v0.1.19, previously 34). On valid primary hit, up to two additional live grounded enemies within hit range and ±65° of strike take 24 each, closest first; no splash on miss, no stun or forced movement. Provisional balance. Only fully grounded and valid grounded target. Blocks ranged fire throughout swing, rechecks reach and life at strike, cancels on takeoff/death; no forced pursuit/teleport, no extra buttons. Same system for orange hero; no melee HQ attack. Mech deploys a hand-held energy blade, swing pose, arc/sparks. Playground targets support testing. Future profiles for melee-focused heroes can tune range, damage, timing and behavior; no new cards or dedicated hero implemented yet.
 

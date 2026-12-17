@@ -73,7 +73,7 @@ export class Army {
   if(c)this.order(c,true);
  }
  loseCargo(){for(const c of this.cargo)this.report.add('blue',c.id,'cargoLost');for(const u of this.carried.values())dispose(u.root);this.carried.clear();this.cargo=[];this.syncCargo();}
- private syncCargo(){for(const m of this.cargoModels){this.plane.remove(m);dispose(m);}this.cargoModels=this.cargo.map((card,i)=>{const m=model(card);m.scale.setScalar(cargoScale(card.id));m.position.set((i-(this.cargo.length-1)/2)*1.1,-1.05,-.55);this.plane.add(m);return m;});}
+ private syncCargo(){for(const m of this.cargoModels){this.plane.remove(m);dispose(m);}this.cargoModels=this.cargo.map((card,i)=>{const m=model(card);m.userData.carriedUnit=true;m.scale.setScalar(cargoScale(card.id));m.position.set((i-(this.cargo.length-1)/2)*1.1,-1.05,-.55);this.plane.add(m);return m;});}
  reset(){this.groundCommand.reset();for(const u of this.units){this.scene.remove(u.root);dispose(u.root);}this.units=[];this.queue=[];this.ready=[];this.loseCargo();this.freshDeployed=0;this.fieldDeployed=0;this.groundLosses=0;this.auto=new Set<Card['id']>(this.cards.map(c=>c.id));this.reserve=DEFAULT_AIRLIFT_RESERVE;this.dispatchClock=1.5;this.autoDeployed=0;this.tactics.reset();this.unitCap=36;this.dispatchInterval=1.5;this.productionBays=2;this.capacity=3;this.income=incomeFor(0);this.credits=START_CREDITS;this.loaded=0;this.deployed=0;this.message='Automatic production and dispatch enabled.';}
  pickup(x:number,z:number,flight:boolean,territory?:Territory){
   if(!flight||this.cargo.length>=this.capacity)return false;

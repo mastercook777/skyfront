@@ -182,6 +182,24 @@ export class BattleFX{
   const road=surface==='road',c=road?0xb6b3a6:0xc1b08a;
   for(let i=0;i<3;i++){const a=heading+Math.PI+(i-1)*1.25;const p=new T.Vector3(pos.x+Math.sin(a)*.27,surfaceY(pos.x,pos.z)+.22,pos.z+Math.cos(a)*.27);this.cloud(p,c,.48+stride*.22,1.55+stride*1.05,.46+stride*.13,new T.Vector3(Math.sin(a)*(1.25+stride),.12,Math.cos(a)*(1.25+stride)),road?.48:.67,.40);}
  }
+ // Cosmetic only: the existing damage exchange has already resolved.
+ heroSmoke(p:T.Vector3,t:number){
+  this.cloud(p,t<.4?0x413f40:0x282930,.54,1.65+t,.84,new T.Vector3(.34,1.42,.08),.84);
+  this.cloud(p,0xff742b,.39,1.48,.28,new T.Vector3(0,.88,0),.92);
+  this.particle(p,0xffcc65,.46,.09,.14,new T.Vector3(0,1.45,0));
+ }
+ heroImpact(p:T.Vector3){
+  const wet=isWater(p.x,p.z),ground=new T.Vector3(p.x,surfaceY(p.x,p.z)+.2,p.z);
+  this.burst(p,true);
+  this.particle(ground,wet?0xc1efff:0xffc875,1.7,8.4,.47,new T.Vector3(),true);
+  this.particle(p,0xffca5d,1.3,3.6,.26);
+  this.sparks(p,12,10);
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI*.25,x=Math.cos(a),z=Math.sin(a);
+   this.cloud(ground,wet?0xa6dced:0xbfa988,.6,3.9,.93,new T.Vector3(4.4*x,wet?2.2:.35,4.4*z),.74,wet?1.6:.38);
+   if(i%2===0)this.cloud(p,0xff6e22,.83,3.1,.52,new T.Vector3(2*x,1.8,2*z),.9);
+  }
+ }
  landingDust(x:number,z:number){
   if(isWater(x,z))return;this.onGroundDisturbance?.(x,z,6.2,1.8);
   const c=groundSurface(x,z)==='road'?0xb6b3a6:0xc1b08a;

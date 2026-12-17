@@ -1,3 +1,6 @@
+## v0.5.339 — Hero loss review
+- Preview an airborne crash or a grounded collapse in the match renderer for Vanguard and Bastion. Review the seven-second redeployment indicator on the hero card alongside the existing comms. Production stays unchanged.
+
 ## v0.5.338 — Vanguard fold studies
 - Audition three timed mixes with separate drive, joint and locking stems. Keep M1 for comparison and retain the original takes under the archive. No production audio changes.
 
