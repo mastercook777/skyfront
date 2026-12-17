@@ -1,0 +1,22 @@
+{
+  "revision": "P03-R5-BASTION",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "model_revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+  "identity": "Native General American English-speaking man, 42 years old. Naturally low-mid baritone, gently seasoned with age, grounded resonance and clear consonants. Original English-language science-fiction animation character, a former transport pilot. Speak close to a clean microphone, with no equipment noises or radio filter. Warm easy conversational tone with a light natural grain, unhurried and personable. His pitch lands naturally, and he stays easy to understand under pressure.",
+  "sha256": {
+    "p03-r4-bastion/bastion.voice.r4a1-clean.mp3": "958e8c34f1ce670b5e3511661f8362cb6dd7ce0c1e31e408dd701f8aa2e87b89",
+    "p03-r4-bastion/bastion.voice.r4a1-radio.mp3": "43abf69e063ef14b6672b4f69167a24e6db6eeb106d9dfbf529c74dd9ab1b1e3",
+    "p03-r1-bastion/bastion.laugh.a-clean.mp3": "a4163609ad5dc738c161c831cc4e1870d77dadc50cc83da48d92c769ffb51cfc",
+    "p03-r1-bastion/bastion.laugh.a-radio.mp3": "f5c5b8cf1e8ef08d029243421080f5c9aa2479999210cdbc0170939c0854e7a1",
+    "p03-r5-bastion/bastion.ready.r5-clean.mp3": "6a326befe63be7aa75280149cb44e7ac27e66f50e531e0a87a2a2d8ee410de78",
+    "p03-r5-bastion/bastion.ready.r5-radio.mp3": "0c9775e9f9a29ef86c59300728e7d8a5297017c5fa7177c2def908771d6917e6",
+    "p03-r5-bastion/bastion.shotdown.r5a-clean.mp3": "07a6342c91bdee9167af84ef77170f67eb196a958b26ffcf37bfe3fdceb1d7e3",
+    "p03-r5-bastion/bastion.shotdown.r5a-radio.mp3": "4a31d8f212631a05bef86e94c847b8f3b93680eed708d8c414c43046a81e7a0e",
+    "p03-r5-bastion/bastion.shotdown.r5b-clean.mp3": "0af4511c2f34b3e5783f211b56e91bc9e335b56ea2ce9fccb082b6ec0fb5dcec",
+    "p03-r5-bastion/bastion.shotdown.r5b-radio.mp3": "ba6627479d7623fa9214958d85a6fff0b5f7cba13ce0a2caa1e72ee7b4dba843"
+  },
+  "retained": [
+    "bastion.voice.r4a1",
+    "bastion.laugh.a"
+  ]
+}

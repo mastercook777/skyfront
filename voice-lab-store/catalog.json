@@ -5573,6 +5573,156 @@
         "reviews/p03-r4-bastion.json": "56dd83369020b6e7c8c1ffb5363e9b671d5e8b0199f3036ef10a701e8058b18c"
       },
       "publishedAt": "2026-12-17T08:47:08.461890+00:00"
+    },
+    {
+      "version": {
+        "id": "P03-R5-BASTION",
+        "label": "VF-02 BASTION · A1 出击与击坠",
+        "run": 50014662829,
+        "report": "p03-r5-bastion/report.json",
+        "review": "reviews/p03-r5-bastion.json",
+        "items": [
+          {
+            "id": "bastion.ready.r5",
+            "role": "pilot",
+            "voice": "A",
+            "voiceLabel": "A1 · 原音截取",
+            "style": "出击短句",
+            "scene": "ready",
+            "sceneLabel": "出击就绪",
+            "text": "Bastion ready.",
+            "seconds": 1.12,
+            "maxSeconds": 1.8,
+            "encoded_seconds": {
+              "clean": 1.176,
+              "radio": 1.176
+            },
+            "files": {
+              "clean": "p03-r5-bastion/bastion.ready.r5-clean.mp3",
+              "radio": "p03-r5-bastion/bastion.ready.r5-radio.mp3"
+            },
+            "wav_sha256": "d25d7a0002e658a9f02cacb318b40f8482bdb5249b63c39986f5a38a8a3001f2",
+            "excerpt_of": "bastion.voice.r4a1",
+            "source_frames": [
+              0,
+              26880
+            ],
+            "transcript": "Bastion ready."
+          },
+          {
+            "id": "bastion.shotdown.r5a",
+            "role": "pilot",
+            "voice": "A",
+            "voiceLabel": "A · 克制回报",
+            "style": "VoiceDesign",
+            "scene": "shotdown",
+            "sceneLabel": "击坠",
+            "text": "Bastion down.",
+            "seconds": 1.28,
+            "encoded_seconds": {
+              "clean": 1.344,
+              "radio": 1.344
+            },
+            "files": {
+              "clean": "p03-r5-bastion/bastion.shotdown.r5a-clean.mp3",
+              "radio": "p03-r5-bastion/bastion.shotdown.r5a-radio.mp3"
+            },
+            "maxSeconds": 1.65,
+            "seed": 23207,
+            "direction": "You are checking in with Rose, a teammate you have flown with for years. Your aircraft has just been hit. You have a moment to tell her you are going down. Hold your nerve. Say the callsign clearly and let down fall with quiet finality. One compact, close, matter-of-fact report in your ordinary speaking voice.",
+            "transcript": "Bastion Down.",
+            "wav_sha256": "2335b0d5e75d5fc5671dd0487546f089f80c21c858dc616165fc814b0182969d"
+          },
+          {
+            "id": "bastion.shotdown.r5b",
+            "role": "pilot",
+            "voice": "A",
+            "voiceLabel": "B · 受击急报",
+            "style": "VoiceDesign",
+            "scene": "shotdown",
+            "sceneLabel": "击坠",
+            "text": "Bastion down!",
+            "seconds": 1.28,
+            "encoded_seconds": {
+              "clean": 1.344,
+              "radio": 1.344
+            },
+            "files": {
+              "clean": "p03-r5-bastion/bastion.shotdown.r5b-clean.mp3",
+              "radio": "p03-r5-bastion/bastion.shotdown.r5b-radio.mp3"
+            },
+            "maxSeconds": 1.65,
+            "seed": 23207,
+            "direction": "You are checking in with Rose, a teammate you have flown with for years. A sudden hit just knocked the breath out of you. Report it in one urgent burst. Keep your veteran baritone grounded, with a little physical effort on down. Stay in control and finish the word clearly.",
+            "transcript": "Bastion down!",
+            "wav_sha256": "e8c430ac90226ea11f1a94bb204dec5fb962f3bf13fa557bb1338ffea0b5c736"
+          },
+          {
+            "id": "bastion.voice.r4a1",
+            "role": "pilot",
+            "voice": "A",
+            "voiceLabel": "A1 · 沉着从容",
+            "style": "VoiceDesign",
+            "scene": "casting",
+            "sceneLabel": "出击回报与日常对话 · 连续试音",
+            "text": "Bastion ready. Take your time, Rose. I'm not going anywhere.",
+            "seconds": 4.24,
+            "encoded_seconds": {
+              "clean": 4.296,
+              "radio": 4.296
+            },
+            "files": {
+              "clean": "p03-r4-bastion/bastion.voice.r4a1-clean.mp3",
+              "radio": "p03-r4-bastion/bastion.voice.r4a1-radio.mp3"
+            },
+            "maxSeconds": 8,
+            "seed": 23207,
+            "direction": "You are checking in with Rose, a teammate you have flown with for years. Bastion ready is one quiet, confident thought. Let ready come to rest. After a short beat, reassure her in your ordinary speaking voice. Keep your breathing easy and let the last few words trail down gently.",
+            "transcript": "Bastion ready. Take your time, Rose. I'm not going anywhere.",
+            "wav_sha256": "bf489826eceda864855a130dd810d897a3576297815e53a786e71e4e378ab7e8",
+            "source_revision": "P03-R4-BASTION"
+          },
+          {
+            "id": "bastion.laugh.a",
+            "role": "pilot",
+            "voice": "A",
+            "voiceLabel": "A · 温暖老队友",
+            "scene": "laugh",
+            "sceneLabel": "摘盔闲聊",
+            "style": "BASTION",
+            "text": "[laughs] All right, you win.",
+            "maxSeconds": 5.4,
+            "seconds": 2.16,
+            "encoded_seconds": {
+              "clean": 2.208,
+              "radio": 2.208
+            },
+            "direction": "Begin with one real, audible, warm chuckle in two quick breath pulses. The opening ha sounds are that single unguarded chuckle. Speak the words naturally as the chuckle fades, with a little smile left in your voice. Talking casually to a familiar teammate.",
+            "files": {
+              "clean": "p03-r1-bastion/bastion.laugh.a-clean.mp3",
+              "radio": "p03-r1-bastion/bastion.laugh.a-radio.mp3"
+            },
+            "seed": 23207,
+            "source_revision": "P03-R1-BASTION"
+          }
+        ]
+      },
+      "assets": {
+        "p03-r1-bastion/bastion.laugh.a-clean.mp3": "a4163609ad5dc738c161c831cc4e1870d77dadc50cc83da48d92c769ffb51cfc",
+        "p03-r1-bastion/bastion.laugh.a-radio.mp3": "f5c5b8cf1e8ef08d029243421080f5c9aa2479999210cdbc0170939c0854e7a1",
+        "p03-r4-bastion/bastion.voice.r4a1-clean.mp3": "958e8c34f1ce670b5e3511661f8362cb6dd7ce0c1e31e408dd701f8aa2e87b89",
+        "p03-r4-bastion/bastion.voice.r4a1-radio.mp3": "43abf69e063ef14b6672b4f69167a24e6db6eeb106d9dfbf529c74dd9ab1b1e3",
+        "p03-r5-bastion/bastion.ready.r5-clean.mp3": "6a326befe63be7aa75280149cb44e7ac27e66f50e531e0a87a2a2d8ee410de78",
+        "p03-r5-bastion/bastion.ready.r5-radio.mp3": "0c9775e9f9a29ef86c59300728e7d8a5297017c5fa7177c2def908771d6917e6",
+        "p03-r5-bastion/bastion.shotdown.r5a-clean.mp3": "07a6342c91bdee9167af84ef77170f67eb196a958b26ffcf37bfe3fdceb1d7e3",
+        "p03-r5-bastion/bastion.shotdown.r5a-radio.mp3": "4a31d8f212631a05bef86e94c847b8f3b93680eed708d8c414c43046a81e7a0e",
+        "p03-r5-bastion/bastion.shotdown.r5b-clean.mp3": "0af4511c2f34b3e5783f211b56e91bc9e335b56ea2ce9fccb082b6ec0fb5dcec",
+        "p03-r5-bastion/bastion.shotdown.r5b-radio.mp3": "ba6627479d7623fa9214958d85a6fff0b5f7cba13ce0a2caa1e72ee7b4dba843",
+        "p03-r5-bastion/manifest.json": "cc1aec2de55fa2f18f10a03e638135475f74ca6297a4ca6d88212938d1855280",
+        "p03-r5-bastion/report.json": "0c23cc4cd10271260ddc254e28b11a613b6d507884ff88842228e5898c63f090",
+        "reviews/p03-r5-bastion.json": "0e84f4a936ffed2ff6a31033c7a086e1e84d03f8ec4b40c7b2d722a1394dd901"
+      },
+      "publishedAt": "2026-12-17T08:55:55.724455+00:00"
     }
   ]
 }
