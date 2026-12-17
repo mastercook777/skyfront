@@ -23,9 +23,9 @@ type Setup={
  scope:SceneScope;linked:boolean;app:HTMLElement;renderer:T.WebGLRenderer;camera:T.PerspectiveCamera;
  bay:ReturnType<typeof buildBay>;lift:ReturnType<typeof createLift>;
  transfer:ReturnType<typeof createTransfer>;parked:ReturnType<typeof batchParkedRig>;
- cutIn:boolean;study:string|null;grip:boolean;duck:(active:boolean)=>void;busy:()=>boolean;pause:()=>void;resume:()=>void;interfaceAt:(t:number)=>void;
+ cutIn:boolean;study:string|null;grip:boolean;duck:(active:boolean)=>void;busy:()=>boolean;settleArrival:()=>void;pause:()=>void;resume:()=>void;interfaceAt:(t:number)=>void;
 };
-export function installDeparture({scope,linked,app,renderer,camera,bay,lift,transfer,parked,cutIn,study,grip,duck,busy,pause,resume,interfaceAt}:Setup){
+export function installDeparture({scope,linked,app,renderer,camera,bay,lift,transfer,parked,cutIn,study,grip,duck,busy,settleArrival,pause,resume,interfaceAt}:Setup){
  const takeGround=linked?prepareGround(scope):null;
  const storyboard=linked||study===null&&new URL(location.href).searchParams.get('board')==='1';
  let boardOn=storyboard;
@@ -283,6 +283,7 @@ export function installDeparture({scope,linked,app,renderer,camera,bay,lift,tran
   // Bastion is still an inspection model. Keep its original Vanguard route.
   if(linked&&(lift.frame!=='vanguard'||app.dataset.ready!=='true'))return;
   e.preventDefault();e.stopImmediatePropagation();
+  settleArrival();
   if(busy()||lift.busy||transfer.active||app.dataset.ready!=='true')return;
   pause();active=true;flight=transfer.flight;t=0;
   lab.hidden=flight;duck(true);selectCut(cutIn);

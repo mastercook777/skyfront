@@ -1,6 +1,10 @@
-# Current handoff — v0.5.364
+# Current handoff — v0.5.365
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Vanguard hangar arrival · v0.5.365
+
+[Play](https://mastercook777.github.io/skyfront/?preview=title&rev=365). Enter the C2 Hangar from the title or return from battle to raise Vanguard on the existing lift. The lower-volume departure lift cue locks with the deck and follows Hub mute. Reduced motion parks Vanguard immediately. SORTIE stays available during the rise. Build, 755 unit tests and the desktop and touch-emulated title-to-battle return flows passed. Physical phone review is pending.
 
 ## Workspace review · v0.5.364
 

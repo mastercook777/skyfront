@@ -1,3 +1,6 @@
+## v0.5.365 — Vanguard hangar arrival
+- Raise Vanguard through the C2 dock on entry and after battle. Reuse the departure platform sound quietly under Ready Room music and settle immediately for reduced motion or early navigation.
+
 ## v0.5.364 — Developer workspace review
 - Organize 40 review entries, add a demonstration shortlist and expose current departure, dual-frame battle, result/loss, radio, voice, SFX and art review routes. Move older OP experiments to the archive without changing addresses, saved favorites or production gameplay. Validate navigation counts and destinations.
 

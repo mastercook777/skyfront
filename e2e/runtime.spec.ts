@@ -185,6 +185,43 @@ test('single document keeps one audio context through title, Hub, sortie, and re
  expect(navigations).toBe(1);expect(errors).toEqual([]);
 });
 
+test('Vanguard rises on title entry and returns to the dock after battle',async({page})=>{
+ test.setTimeout(120000);
+ await page.addInitScript(()=>{
+  const entries=new Map<Element,number>();
+  const sounds=new Set<Element>();
+  Object.defineProperty(window,'__arrivalEntries',{value:{entries,sounds}});
+  const start=AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start=function(when,offset,duration){
+   const hub=document.querySelector('#hangar[data-hub-arrival=rising]');
+   if(hub&&Math.abs((this.buffer?.duration??0)-2.76)<.001&&(offset??0)>=.49)sounds.add(hub);
+   return Reflect.apply(start,this,arguments);
+  };
+  new MutationObserver(()=>{
+   const hub=document.querySelector<HTMLElement>('#hangar[data-ready=true][data-hub-arrival=rising]');
+   if(hub&&!entries.has(hub))entries.set(hub,Number(hub.dataset.frameY));
+  }).observe(document,{subtree:true,attributes:true,attributeFilter:['data-ready','data-hub-arrival']});
+ });
+ await page.goto('/?preview=title');
+ await expect(page.locator('#title-start')).toBeVisible({timeout:45000});
+ await page.locator('#title-start').click();
+ const hub=page.locator('#hangar');
+ await expect(hub).toHaveAttribute('data-hub-arrival','settled',{timeout:30000});
+ const {lowered,parked}=await hub.evaluate(el=>({lowered:(window as any).__arrivalEntries.entries.get(el),parked:Number((el as HTMLElement).dataset.frameY)}));
+ expect(lowered).toBeGreaterThan(parked+.2);
+ expect(await hub.evaluate(el=>(window as any).__arrivalEntries.sounds.has(el))).toBe(true);
+ await expect(hub).toHaveAttribute('data-optical-id','scan');
+ await page.locator('#sortie').click();
+ await page.getByRole('button',{name:'Skip sortie to battle'}).click();
+ await expect(page.locator('#game')).toHaveAttribute('data-sortie-phase','playing',{timeout:35000});
+ await page.locator('#lab').click();
+ await page.locator('#returnTitle').click();
+ await page.locator('#missionLeave').click();
+ await expect(hub).toHaveAttribute('data-hub-arrival','settled',{timeout:30000});
+ expect(await hub.evaluate(el=>(window as any).__arrivalEntries.entries.has(el))).toBe(true);
+ await expect(hub).toHaveAttribute('data-lift','ready');
+});
+
 test('VR Simulator retains the exact Ready Room source through entry and exit',async({page},info)=>{
  test.setTimeout(120000);
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));

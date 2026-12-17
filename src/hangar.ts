@@ -9,6 +9,7 @@ import {batchParkedRig,instanceServiceParts,dockShadowClock,glassScissor,nextBay
 import {dockKey} from './hangar-dock-key';
 import {createTransfer} from './hangar-transfer';
 import {antennaTips} from './hangar-lift';
+import {prepareArrivalSound} from './hangar-arrival-sound';
 import {dryDock,installServiceDeck} from './hangar-service';
 import {landscapeSurface} from './immersive';
 import {PortraitCast} from './op-v2/portrait-cast';
@@ -54,12 +55,14 @@ let fallbackRAF=0;
  // Start identification only after a live bay frame and clear glass; leaving
  // Hangar cancels the CSS sequence. Repeated selection/resize cannot replay it.
  function syncOpticalID(){
-  const visible=app.dataset.ready==='true'&&app.dataset.view==='hangar'&&app.dataset.glass==='clear';
+  const visible=app.dataset.ready==='true'&&app.dataset.view==='hangar'&&app.dataset.glass==='clear'&&app.dataset.hubArrival!=='rising';
   const next=visible?(reduce.matches?'steady':'scan'):'waiting';
   if(app.dataset.opticalId!==next)app.dataset.opticalId=next;
  }
 let refreshDock=()=>{};
+let settleArrival=()=>{};
 function show(next:HubMode){
+ if(next!=='hangar')settleArrival();
  if(mr&&app.dataset.view!==next&&!reduce.matches){
   for(const id of ['hub-system','info-title','info-copy']){
    $(id).animate([{opacity:.36,transform:'translateY(3px)'},{opacity:1,transform:'none'}],
@@ -79,6 +82,8 @@ const initial=route.searchParams.get('view');
 show(initial==='simulator'||initial==='operation'?initial:'hangar');
 if(route.searchParams.get('loadout')==='1')configuration.open();
 const duckHubMusic=installHubMusic(app,$('hub-music') as HTMLButtonElement,scope);
+const hasArrival=mr&&initial!=='operation'&&initial!=='simulator'&&route.searchParams.get('departure')!=='1';
+const arrivalSound=hasArrival&&!reduce.matches?prepareArrivalSound(scope,app):null;
 const hubPadHelp=document.createElement('div');hubPadHelp.id='hubPadHelp';hubPadHelp.className='pad-help';hubPadHelp.setAttribute('aria-hidden','true');hubPadHelp.innerHTML='<span>◀ ▶ / LS</span><span class="pad-help-item"><span class="pad-key" data-pad-key="A">A</span><span>SELECT</span></span><span class="pad-help-item"><span class="pad-key" data-pad-key="B">B</span><span>BACK</span></span>';app.append(hubPadHelp);
 const hubPad=new PadInput();let hubPadFocused=true;
 scope.events(window).addEventListener('blur',()=>{hubPadFocused=false;hubPad.reset();});
@@ -188,6 +193,7 @@ async function build(){
  }
  let departure:ReturnType<typeof import("./hangar-departure").installDeparture>|undefined;
  let tickLift=()=>{};
+ let arrivalStartedAt=0;
  const samplePoint=new T.Vector3(),chestPoint=new T.Vector3(),otherTip=new T.Vector3();
  app.dataset.pitch=String(service?dryDock.pitch:BAY_PITCH);
  function renderBay(force:boolean){
@@ -239,6 +245,13 @@ async function build(){
   formHint.className='mr-form-hint';
   formHint.textContent='Return to mech form to preview another frame.';
   app.dataset.lift='ready';
+  settleArrival=()=>{
+   if(app.dataset.hubArrival!=='rising')return;
+   arrivalSound?.stop();
+   app.dataset.lift=lift.update(0,true);
+   app.dataset.hubArrival='settled';
+   refreshDock();placeMarker();syncOpticalID();
+  };
   refreshDock=()=>{
    const second=lift.frame==='bastion';
    app.dataset.dockFrame=lift.frame;
@@ -271,6 +284,11 @@ async function build(){
   };
   const carriage=transfer;
   function advanceLift(){
+   if(app.dataset.hubArrival==='rising'){
+    app.dataset.lift=lift.update((performance.now()-arrivalStartedAt)/1000);
+    if(!lift.busy){app.dataset.hubArrival='settled';refreshDock();placeMarker();syncOpticalID();}
+    return;
+   }
    if(carriage.active){
     carriage.update(lift.frame,elapsed,reduce.matches);
     app.dataset.lift=carriage.active?'transfer':carriage.flight?'flight':'ready';
@@ -326,15 +344,21 @@ async function build(){
  if(rehearse&&deck&&transfer&&parked){
   const {installDeparture}=await import('./hangar-departure');
   if(!scope.active)return;
-  departure=installDeparture({scope,linked,app,renderer,bay,camera,lift:deck.lift,transfer,parked,duck:duckHubMusic,study:route.searchParams.get('fold'),grip:route.searchParams.get('grip')==='1',cutIn:route.searchParams.get('cut')==='1',busy:()=>loading,pause,
+  departure=installDeparture({scope,linked,app,renderer,bay,camera,lift:deck.lift,transfer,parked,duck:duckHubMusic,study:route.searchParams.get('fold'),grip:route.searchParams.get('grip')==='1',cutIn:route.searchParams.get('cut')==='1',busy:()=>loading,settleArrival,pause,
    resume(){resize();start();},interfaceAt(t){drawOptics(performance.now());drawInterface(elapsed+t);}});
  }
+ const arrival=hasArrival&&app.dataset.view==='hangar'&&!!deck&&!!transfer;
+ if(arrival){
+  app.dataset.hubArrival=reduce.matches||document.hidden?'settled':'rising';
+  if(app.dataset.hubArrival==='rising'){deck.lift.beginArrival();app.dataset.lift='up';refreshDock();}
+ }
  app.dataset.crewPose=bay.update(0);resize();app.dataset.ready='true';app.dataset.boot='ready';status.hidden=true;syncOpticalID();revealScene();
+ if(app.dataset.hubArrival==='rising'){arrivalStartedAt=performance.now();arrivalSound?.play(arrivalStartedAt);}
  scope.later(()=>{prefetchScene('./game.html');void prewarmBattle((done,total)=>{if(scope.active)app.dataset.battlePrewarm=done+'/'+total;});},350);
  scope.events(window).addEventListener('resize',resize);scope.events(window).addEventListener('pagehide',pause);scope.events(window).addEventListener('pageshow',()=>{resize();start();});
- scope.events(document).addEventListener('visibilitychange',()=>{app.dataset.suspended=String(document.hidden);if(document.hidden)pause();else{resize();start();}});
- const motionChanged=()=>{if(reduce.matches){pause();tickLift();drawOptics(performance.now());drawInterface(0);if(deck&&active&&!document.hidden)renderBay(true);}else{syncOpticalID();start();}};if(typeof reduce.addEventListener==='function')scope.events(reduce).addEventListener('change',motionChanged);else{reduce.addListener(motionChanged);scope.own(()=>reduce.removeListener(motionChanged));}
- scope.events(renderer.domElement).addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;pause();app.dataset.ready='fallback';syncOpticalID();status.hidden=false;status.textContent='DISPLAY PAUSED · SORTIE AVAILABLE';});
+ scope.events(document).addEventListener('visibilitychange',()=>{app.dataset.suspended=String(document.hidden);if(document.hidden){settleArrival();pause();}else{resize();start();}});
+ const motionChanged=()=>{if(reduce.matches){pause();settleArrival();tickLift();drawOptics(performance.now());drawInterface(0);if(deck&&active&&!document.hidden)renderBay(true);}else{syncOpticalID();start();}};if(typeof reduce.addEventListener==='function')scope.events(reduce).addEventListener('change',motionChanged);else{reduce.addListener(motionChanged);scope.own(()=>reduce.removeListener(motionChanged));}
+ scope.events(renderer.domElement).addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;pause();settleArrival();app.dataset.ready='fallback';syncOpticalID();status.hidden=false;status.textContent='DISPLAY PAUSED · SORTIE AVAILABLE';});
  scope.events(renderer.domElement).addEventListener('webglcontextrestored',()=>{active=true;resize();app.dataset.ready='true';status.hidden=true;syncOpticalID();start();});start();
 }
 void build().catch(e=>{console.error('Hangar display',e);app.dataset.ready='fallback';app.dataset.boot='renderer-failed';status.hidden=false;status.textContent='3D DISPLAY UNAVAILABLE · SORTIE AVAILABLE';revealScene();});

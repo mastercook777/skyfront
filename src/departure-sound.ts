@@ -36,6 +36,7 @@ export const deckScore = {
  sky:{anchor:'release',ms:1350,length:2820,gain:0.45},
 } as const;
 type DeckSound=keyof typeof deckScore;
+export const deckLiftSound='sfx-lab/r4/lift.wav';
 type Sound=DeckSound|'fold'|'alarm'|'operator'|'pilot'|'music';
 type Cue={at:number;duration:number;level:number;offset?:number;fade?:number};
 
@@ -72,7 +73,7 @@ export function loadScore(ctx:BaseAudioContext,study:string|null=null){
  }
  if(study===null){
   for(const id of Object.keys(deckScore) as DeckSound[]){
-   const url=scoreURL(id==='kick'?'sfx-lab/r5/K2.wav':'sfx-lab/r4/'+id+'.wav');
+   const url=scoreURL(id==='kick'?'sfx-lab/r5/K2.wav':id==='lift'?deckLiftSound:'sfx-lab/r4/'+id+'.wav');
    clips.set(id,decode(fetch(url).then(r=>r.arrayBuffer())));
   }
  }

@@ -26,12 +26,15 @@ export function antennaTips(head:T.Group){
 }
 
 export const cycleDuration=4.6;
+const riseStart=2.46;
+export const liftRiseDuration=1.85;
+const lockStart=riseStart+liftRiseDuration;
 export function sampleLift(seconds:number){
  // Release, descend, exchange below the sight line, rise and latch.
  const ease=(t:number)=>{const x=T.MathUtils.clamp(t,0,1);return x*x*x*(10+x*(-15+6*x));};
- const down=ease((seconds-.29)/1.85),up=ease((seconds-2.46)/1.85);
+ const down=ease((seconds-.29)/1.85),up=ease((seconds-riseStart)/liftRiseDuration);
  return {y:-shaft.travel*(down-up),exchange:seconds>=2.3,
-  phase:seconds<.29?'unlock':seconds<2.14?'down':seconds<2.46?'exchange':seconds<4.31?'up':seconds<cycleDuration?'lock':'ready'};
+  phase:seconds<.29?'unlock':seconds<2.14?'down':seconds<riseStart?'exchange':seconds<lockStart?'up':seconds<cycleDuration?'lock':'ready'};
 }
 
 // The fixed deck and lift sample a single material at the same world coordinates.
@@ -108,6 +111,11 @@ export function createLift(scene:T.Scene,root:T.Group,map:T.Texture,vanguard:T.G
   get frame(){return selected;},
   get busy(){return start!==null;},
   get bastion(){return bastion;},
+  beginArrival(){
+   start=-riseStart;
+   position(-travel);
+   signals.color.setHex(0xffb740);
+  },
   begin(destination:DockFrame,time:number,alternate:T.Group){
    if(start!==null||selected===destination)return;
    if(!bastion){bastion=alternate;bastion.visible=false;scene.add(bastion);}

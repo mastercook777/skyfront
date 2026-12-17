@@ -45,7 +45,7 @@ test('P33 comparison - Command Hub composition, character and playable routes',a
  await expect(page.locator('#training')).toHaveAttribute('aria-pressed','false');await page.locator('#sortie').click();await expect(page.locator('#game')).toHaveAttribute('data-session','match',{timeout:25000});await expect(page.locator('#deckDialog')).toBeHidden();expect(errors).toEqual([]);
 });
 
-test('Reduced motion holds the painted bay and live frame still',async({page})=>{await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/hangar.html');const hub=page.locator('#hangar');await expect(hub).toHaveAttribute('data-ready','true');const a=await hub.getAttribute('data-crew-pose');await page.waitForTimeout(350);expect(await hub.getAttribute('data-crew-pose')).toBe(a);await expect(hub).toHaveAttribute('data-plate','painted-p5');});
+test('Reduced motion holds the painted bay and live frame still',async({page})=>{await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/hangar.html');const hub=page.locator('#hangar');await expect(hub).toHaveAttribute('data-ready','true',{timeout:25000});await expect(hub).toHaveAttribute('data-hub-arrival','settled');await expect(hub).toHaveAttribute('data-lift','ready');const a=await hub.getAttribute('data-crew-pose');await page.waitForTimeout(350);expect(await hub.getAttribute('data-crew-pose')).toBe(a);await expect(hub).toHaveAttribute('data-plate','painted-p5');});
 
 
 test('Previous bay remains available for visual comparison',async({page})=>{await page.goto('/hangar.html?bay=p3');await expect(page.locator('#hangar')).toHaveAttribute('data-ready','true');await expect(page.locator('#hangar')).toHaveAttribute('data-plate','painted-p3');await expect(page.locator('#sortie')).toBeVisible();});
