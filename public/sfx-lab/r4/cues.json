@@ -1,0 +1,985 @@
+{
+  "rate": 48000,
+  "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+  "units": "ms",
+  "stems": [
+    {
+      "id": "bay",
+      "anchor": "start",
+      "ms": 0,
+      "length": 3250,
+      "gain": 0.39,
+      "sha256": "109d4b9f573b5518b4711a3732e234e55cbbf856aea29694741bb7f6b4062acc",
+      "edits": [
+        {
+          "source": "B1",
+          "sha256": "faa7d6c8095977256190e7a9c54600de675f808cf5e5cbc5c40b84286e150503",
+          "start": 0,
+          "offset": 42,
+          "length": 3200,
+          "rate": [
+            0.46,
+            0.81
+          ],
+          "db": -22,
+          "band": [
+            68,
+            1490
+          ],
+          "fade": [
+            720,
+            1500
+          ]
+        },
+        {
+          "source": "A1",
+          "sha256": "9fd46353435ec81693b4f5146732ca40e161720b998f3568df444d6e81615921",
+          "start": 216,
+          "offset": 72,
+          "length": 1270,
+          "rate": [
+            0.54,
+            0.93
+          ],
+          "db": -21,
+          "band": [
+            138,
+            1850
+          ],
+          "fade": [
+            622,
+            503
+          ]
+        },
+        {
+          "source": "V1",
+          "sha256": "40de41b80525e57cdce021da4001247c66b1fe1a722223eb779a04e2de10210a",
+          "start": 265,
+          "offset": 92,
+          "length": 561,
+          "rate": 0.69,
+          "db": -31,
+          "band": [
+            430,
+            4700
+          ],
+          "fade": [
+            151,
+            233
+          ]
+        },
+        {
+          "source": "H4",
+          "sha256": "6f08dd24e7e1936c05ac52c00e784127025420356d37eb7e321167f6b3ddd7e5",
+          "start": 546,
+          "offset": 82,
+          "length": 1530,
+          "rate": [
+            0.74,
+            1.18
+          ],
+          "db": -23,
+          "band": [
+            59,
+            790
+          ],
+          "fade": [
+            315,
+            762
+          ]
+        }
+      ],
+      "lufs": -26.77,
+      "truePeak": -10.91
+    },
+    {
+      "id": "trolley",
+      "anchor": "start",
+      "ms": 620,
+      "length": 2820,
+      "gain": 0.56,
+      "sha256": "b6433aed2675865b142ce82a17525c35afe8feed06c46b309ac9cd611fbd3d96",
+      "edits": [
+        {
+          "source": "K1",
+          "sha256": "8b3616eaa8c431c17e1173b5339cba2a8ab51bfa6b2a362de910669592040bd6",
+          "start": 0,
+          "offset": 181,
+          "length": 348,
+          "rate": 0.76,
+          "db": -17,
+          "band": [
+            200,
+            5600
+          ],
+          "fade": [
+            13,
+            107
+          ]
+        },
+        {
+          "source": "H1",
+          "sha256": "043a5855cf500785ef30bc60790dcf7f25b63e35194ef9519fc88143e4455f03",
+          "start": 0,
+          "offset": 130,
+          "length": 453,
+          "rate": 0.85,
+          "db": -16,
+          "band": [
+            63,
+            1430
+          ],
+          "fade": [
+            18,
+            220
+          ]
+        },
+        {
+          "source": "V1",
+          "sha256": "40de41b80525e57cdce021da4001247c66b1fe1a722223eb779a04e2de10210a",
+          "start": 39,
+          "offset": 86,
+          "length": 554,
+          "rate": 0.69,
+          "db": -25,
+          "band": [
+            195,
+            5500
+          ],
+          "fade": [
+            21,
+            282
+          ]
+        },
+        {
+          "source": "H2",
+          "sha256": "3776bf62563a830ca0ab0031c705ec4d36b517b3b5fdc4ebfa278f72c32c6728",
+          "start": 54,
+          "offset": 460,
+          "length": 530,
+          "rate": [
+            0.45,
+            1
+          ],
+          "db": -18,
+          "band": [
+            83,
+            1140
+          ],
+          "fade": [
+            98,
+            140
+          ]
+        },
+        {
+          "source": "L1",
+          "sha256": "cb32f92635dfd5ab04872a503352d3cb9d3e7e07789da006e020f9c248b49ea4",
+          "start": 373,
+          "offset": 412,
+          "length": 371,
+          "rate": 0.83,
+          "db": -19,
+          "band": [
+            163,
+            6900
+          ],
+          "fade": [
+            6,
+            111
+          ]
+        },
+        {
+          "source": "T1",
+          "sha256": "c92a719e66a7eb4934f3116daf96e703c66d3362fe18a6da1dd0a52468561ce3",
+          "start": 443,
+          "offset": 68,
+          "length": 722,
+          "rate": [
+            0.53,
+            1.35
+          ],
+          "db": -16,
+          "band": [
+            89,
+            3600
+          ],
+          "fade": [
+            89,
+            195
+          ]
+        },
+        {
+          "source": "H2",
+          "sha256": "3776bf62563a830ca0ab0031c705ec4d36b517b3b5fdc4ebfa278f72c32c6728",
+          "start": 590,
+          "offset": 41,
+          "length": 1688,
+          "rate": [
+            0.62,
+            1.12
+          ],
+          "db": -17,
+          "band": [
+            88,
+            2170
+          ],
+          "fade": [
+            316,
+            401
+          ]
+        },
+        {
+          "source": "T2",
+          "sha256": "e3bf751abd6c845f91c0820f977efe2898acebf4e90486b925ff45b3c2802057",
+          "start": 799,
+          "offset": 52,
+          "length": 1548,
+          "rate": [
+            0.93,
+            0.58
+          ],
+          "db": -19,
+          "band": [
+            83,
+            1520
+          ],
+          "fade": [
+            371,
+            443
+          ]
+        },
+        {
+          "source": "R1",
+          "sha256": "4e5dc4f06b216f4721fa1aa4192bbcdfffc2ac5aa9bdda621de4f999ee28a88c",
+          "start": 1295,
+          "offset": 49,
+          "length": 690,
+          "rate": [
+            0.81,
+            0.58
+          ],
+          "db": -31,
+          "band": [
+            270,
+            3800
+          ],
+          "fade": [
+            118,
+            190
+          ]
+        },
+        {
+          "source": "H5",
+          "sha256": "47dc7b07c061a369e52da0bfb70a32754275869d842316f690770a9ebe03477d",
+          "start": 1700,
+          "offset": 119,
+          "length": 1001,
+          "rate": [
+            1.09,
+            0.88
+          ],
+          "db": -18,
+          "band": [
+            71,
+            2030
+          ],
+          "fade": [
+            178,
+            284
+          ]
+        },
+        {
+          "source": "H1",
+          "sha256": "043a5855cf500785ef30bc60790dcf7f25b63e35194ef9519fc88143e4455f03",
+          "start": 2359,
+          "offset": 104,
+          "length": 461,
+          "rate": 0.78,
+          "db": -12,
+          "band": [
+            51,
+            1830
+          ],
+          "fade": [
+            21,
+            251
+          ]
+        },
+        {
+          "source": "R2",
+          "sha256": "0e23a37c24928c062bd327345cebcba8035f62b17e30618f9fb18f6bf3a29f63",
+          "start": 2356,
+          "offset": 645,
+          "length": 288,
+          "rate": 0.72,
+          "db": -15,
+          "band": [
+            100,
+            5250
+          ],
+          "fade": [
+            8,
+            101
+          ]
+        },
+        {
+          "source": "V1",
+          "sha256": "40de41b80525e57cdce021da4001247c66b1fe1a722223eb779a04e2de10210a",
+          "start": 2375,
+          "offset": 56,
+          "length": 441,
+          "rate": 0.79,
+          "db": -25,
+          "band": [
+            277,
+            6800
+          ],
+          "fade": [
+            46,
+            191
+          ]
+        }
+      ],
+      "lufs": -18.28,
+      "truePeak": -3.76
+    },
+    {
+      "id": "lift",
+      "anchor": "lock",
+      "ms": -2350,
+      "length": 2760,
+      "gain": 0.45,
+      "sha256": "928fa0c3565ffd23a63403b9179b6d0cbdcfe5491981272bfaafc7d983cc74bb",
+      "edits": [
+        {
+          "source": "R2",
+          "sha256": "0e23a37c24928c062bd327345cebcba8035f62b17e30618f9fb18f6bf3a29f63",
+          "start": 0,
+          "offset": 0,
+          "length": 268,
+          "rate": 0.57,
+          "db": -16,
+          "band": [
+            133,
+            5750
+          ],
+          "fade": [
+            6,
+            89
+          ]
+        },
+        {
+          "source": "H4",
+          "sha256": "6f08dd24e7e1936c05ac52c00e784127025420356d37eb7e321167f6b3ddd7e5",
+          "start": 16,
+          "offset": 131,
+          "length": 2226,
+          "rate": [
+            0.53,
+            0.81
+          ],
+          "db": -15,
+          "band": [
+            51,
+            804
+          ],
+          "fade": [
+            175,
+            454
+          ]
+        },
+        {
+          "source": "G1",
+          "sha256": "c96fe3a40bf5638c40d13535642fc0bd6687e01d7300e783ced1ddd1eecd2c11",
+          "start": 34,
+          "offset": 27,
+          "length": 2301,
+          "rate": [
+            0.68,
+            1.31
+          ],
+          "db": -14,
+          "band": [
+            77,
+            2700
+          ],
+          "fade": [
+            164,
+            384
+          ]
+        },
+        {
+          "source": "H2",
+          "sha256": "3776bf62563a830ca0ab0031c705ec4d36b517b3b5fdc4ebfa278f72c32c6728",
+          "start": 355,
+          "offset": 74,
+          "length": 1750,
+          "rate": [
+            0.73,
+            0.91
+          ],
+          "db": -18,
+          "band": [
+            100,
+            1013
+          ],
+          "fade": [
+            430,
+            470
+          ]
+        },
+        {
+          "source": "V1",
+          "sha256": "40de41b80525e57cdce021da4001247c66b1fe1a722223eb779a04e2de10210a",
+          "start": 0,
+          "offset": 80,
+          "length": 653,
+          "rate": 0.64,
+          "db": -24,
+          "band": [
+            200,
+            4900
+          ],
+          "fade": [
+            39,
+            411
+          ]
+        },
+        {
+          "source": "T1",
+          "sha256": "c92a719e66a7eb4934f3116daf96e703c66d3362fe18a6da1dd0a52468561ce3",
+          "start": 1420,
+          "offset": 112,
+          "length": 741,
+          "rate": [
+            1.21,
+            0.52
+          ],
+          "db": -20,
+          "band": [
+            131,
+            1830
+          ],
+          "fade": [
+            208,
+            227
+          ]
+        },
+        {
+          "source": "S2",
+          "sha256": "034ce76fefc9b04b48b97dcac62940b2fa720c4df9ad5416958f677747930b57",
+          "start": 1484,
+          "offset": 41,
+          "length": 835,
+          "rate": [
+            1.27,
+            0.51
+          ],
+          "db": -21,
+          "band": [
+            118,
+            2650
+          ],
+          "fade": [
+            216,
+            126
+          ]
+        },
+        {
+          "source": "H5",
+          "sha256": "47dc7b07c061a369e52da0bfb70a32754275869d842316f690770a9ebe03477d",
+          "start": 2234,
+          "offset": 631,
+          "length": 526,
+          "rate": 0.77,
+          "db": -17,
+          "band": [
+            53,
+            1100
+          ],
+          "fade": [
+            16,
+            321
+          ]
+        },
+        {
+          "source": "K3",
+          "sha256": "42dd4c238a03cf8c42d4d038a1b67ae5eb1f34124b4fe9053cbe9132338d0ee0",
+          "start": 2256,
+          "offset": 302,
+          "length": 458,
+          "rate": 0.79,
+          "db": -16,
+          "band": [
+            51,
+            1600
+          ],
+          "fade": [
+            10,
+            260
+          ]
+        },
+        {
+          "source": "L1",
+          "sha256": "cb32f92635dfd5ab04872a503352d3cb9d3e7e07789da006e020f9c248b49ea4",
+          "start": 2239,
+          "offset": 505,
+          "length": 319,
+          "rate": 0.61,
+          "db": -19,
+          "band": [
+            187,
+            4650
+          ],
+          "fade": [
+            7,
+            90
+          ]
+        },
+        {
+          "source": "V1",
+          "sha256": "40de41b80525e57cdce021da4001247c66b1fe1a722223eb779a04e2de10210a",
+          "start": 2321,
+          "offset": 118,
+          "length": 439,
+          "rate": 0.67,
+          "db": -31,
+          "band": [
+            233,
+            4100
+          ],
+          "fade": [
+            26,
+            249
+          ]
+        }
+      ],
+      "lufs": -17.69,
+      "truePeak": -3.49
+    },
+    {
+      "id": "spin",
+      "anchor": "release",
+      "ms": -1930,
+      "length": 1810,
+      "gain": 0.39,
+      "sha256": "8b8d7adf3cb6239f300e3fe5e198a62c73f22c5d300193abee8455dc27a09514",
+      "edits": [
+        {
+          "source": "J1",
+          "sha256": "17a06ffd220ce1fec2a26740d25c23eacd1e9d1fc40ddfd9ec80fcb351853ff4",
+          "start": 0,
+          "offset": 74,
+          "length": 1810,
+          "rate": [
+            0.76,
+            1.44
+          ],
+          "db": -17,
+          "band": [
+            112,
+            3500
+          ],
+          "fade": [
+            629,
+            125
+          ]
+        },
+        {
+          "source": "J2",
+          "sha256": "0b20bc286ad20751a9d10e19443df49ba5fb94797840356eb16d4fe84f17706a",
+          "start": 322,
+          "offset": 75,
+          "length": 1488,
+          "rate": [
+            0.48,
+            0.8
+          ],
+          "db": -23,
+          "band": [
+            65,
+            870
+          ],
+          "fade": [
+            1018,
+            146
+          ]
+        },
+        {
+          "source": "S2",
+          "sha256": "034ce76fefc9b04b48b97dcac62940b2fa720c4df9ad5416958f677747930b57",
+          "start": 1269,
+          "offset": 49,
+          "length": 532,
+          "rate": [
+            0.86,
+            1.35
+          ],
+          "db": -22,
+          "band": [
+            360,
+            3300
+          ],
+          "fade": [
+            289,
+            109
+          ]
+        },
+        {
+          "source": "L1",
+          "sha256": "cb32f92635dfd5ab04872a503352d3cb9d3e7e07789da006e020f9c248b49ea4",
+          "start": 1517,
+          "offset": 385,
+          "length": 292,
+          "rate": 0.84,
+          "db": -22,
+          "band": [
+            280,
+            6900
+          ],
+          "fade": [
+            13,
+            84
+          ]
+        }
+      ],
+      "lufs": -21.27,
+      "truePeak": -7.99
+    },
+    {
+      "id": "kick",
+      "anchor": "release",
+      "ms": 0,
+      "length": 1430,
+      "gain": 0.69,
+      "sha256": "37a419aa943ae6a61349eb5300fb1549c67d1edd6b30d6e6c5eb1aded45cdb85",
+      "edits": [
+        {
+          "source": "C1",
+          "sha256": "c2967520ae9632c63fca1745ee279dee45b86a95e7580c5fa3ec118e7eda073b",
+          "start": 0,
+          "offset": 491,
+          "length": 230,
+          "rate": 0.78,
+          "db": -12,
+          "band": [
+            160,
+            8200
+          ],
+          "fade": [
+            3,
+            123
+          ]
+        },
+        {
+          "source": "R2",
+          "sha256": "0e23a37c24928c062bd327345cebcba8035f62b17e30618f9fb18f6bf3a29f63",
+          "start": 0,
+          "offset": 689,
+          "length": 237,
+          "rate": 0.61,
+          "db": -11,
+          "band": [
+            145,
+            5900
+          ],
+          "fade": [
+            3,
+            84
+          ]
+        },
+        {
+          "source": "H1",
+          "sha256": "043a5855cf500785ef30bc60790dcf7f25b63e35194ef9519fc88143e4455f03",
+          "start": 0,
+          "offset": 113,
+          "length": 574,
+          "rate": [
+            1.05,
+            0.69
+          ],
+          "db": -11,
+          "band": [
+            58,
+            2470
+          ],
+          "fade": [
+            4,
+            456
+          ]
+        },
+        {
+          "source": "K3",
+          "sha256": "42dd4c238a03cf8c42d4d038a1b67ae5eb1f34124b4fe9053cbe9132338d0ee0",
+          "start": 0,
+          "offset": 362,
+          "length": 345,
+          "rate": 0.71,
+          "db": -11,
+          "band": [
+            43,
+            1300
+          ],
+          "fade": [
+            4,
+            144
+          ]
+        },
+        {
+          "source": "V1",
+          "sha256": "40de41b80525e57cdce021da4001247c66b1fe1a722223eb779a04e2de10210a",
+          "start": 0,
+          "offset": 98,
+          "length": 472,
+          "rate": 1.1,
+          "db": -20,
+          "band": [
+            280,
+            8300
+          ],
+          "fade": [
+            12,
+            227
+          ]
+        },
+        {
+          "source": "J2",
+          "sha256": "0b20bc286ad20751a9d10e19443df49ba5fb94797840356eb16d4fe84f17706a",
+          "start": 11,
+          "offset": 0,
+          "length": 1134,
+          "rate": [
+            0.9,
+            1.16
+          ],
+          "db": -17,
+          "band": [
+            88,
+            3650
+          ],
+          "fade": [
+            53,
+            940
+          ]
+        },
+        {
+          "source": "J1",
+          "sha256": "17a06ffd220ce1fec2a26740d25c23eacd1e9d1fc40ddfd9ec80fcb351853ff4",
+          "start": 124,
+          "offset": 1210,
+          "length": 1012,
+          "rate": [
+            1.28,
+            0.71
+          ],
+          "db": -21,
+          "band": [
+            197,
+            3420
+          ],
+          "fade": [
+            139,
+            456
+          ]
+        },
+        {
+          "source": "T1",
+          "sha256": "c92a719e66a7eb4934f3116daf96e703c66d3362fe18a6da1dd0a52468561ce3",
+          "start": 15,
+          "offset": 131,
+          "length": 471,
+          "rate": [
+            1.1,
+            1.67
+          ],
+          "db": -17,
+          "band": [
+            141,
+            4600
+          ],
+          "fade": [
+            41,
+            219
+          ]
+        }
+      ],
+      "lufs": -16.43,
+      "truePeak": -1.74
+    },
+    {
+      "id": "tunnel",
+      "anchor": "release",
+      "ms": 285,
+      "length": 1435,
+      "gain": 0.5,
+      "sha256": "da76a85c5f44769bd676b3425400aaefdab28d26a8e6a738b023d1579de0a73a",
+      "edits": [
+        {
+          "source": "A1",
+          "sha256": "9fd46353435ec81693b4f5146732ca40e161720b998f3568df444d6e81615921",
+          "start": 0,
+          "offset": 123,
+          "length": 1435,
+          "rate": [
+            1.06,
+            1.68
+          ],
+          "db": -19,
+          "band": [
+            124,
+            3920
+          ],
+          "fade": [
+            197,
+            411
+          ]
+        },
+        {
+          "source": "H5",
+          "sha256": "47dc7b07c061a369e52da0bfb70a32754275869d842316f690770a9ebe03477d",
+          "start": 36,
+          "offset": 76,
+          "length": 1012,
+          "rate": 1.12,
+          "db": -20,
+          "band": [
+            85,
+            1210
+          ],
+          "fade": [
+            125,
+            289
+          ]
+        },
+        {
+          "source": "J2",
+          "sha256": "0b20bc286ad20751a9d10e19443df49ba5fb94797840356eb16d4fe84f17706a",
+          "start": 201,
+          "offset": 296,
+          "length": 1217,
+          "rate": [
+            0.69,
+            1.13
+          ],
+          "db": -22,
+          "band": [
+            96,
+            2000
+          ],
+          "fade": [
+            228,
+            375
+          ]
+        },
+        {
+          "source": "V1",
+          "sha256": "40de41b80525e57cdce021da4001247c66b1fe1a722223eb779a04e2de10210a",
+          "start": 1002,
+          "offset": 118,
+          "length": 433,
+          "rate": 1.12,
+          "db": -29,
+          "band": [
+            332,
+            6500
+          ],
+          "fade": [
+            174,
+            200
+          ]
+        }
+      ],
+      "lufs": -19.87,
+      "truePeak": -7.77
+    },
+    {
+      "id": "sky",
+      "anchor": "release",
+      "ms": 1350,
+      "length": 2820,
+      "gain": 0.45,
+      "sha256": "7be2395e1a80867d50fd369f50b6712dca6736c2cfc58b55edc5cbe832e954f6",
+      "edits": [
+        {
+          "source": "J3",
+          "sha256": "0e535416f58b5a4b06e22d84105968a0d338c64c79a6e4e711dc20b91ed8a8cf",
+          "start": 0,
+          "offset": 810,
+          "length": 2413,
+          "rate": [
+            1.03,
+            0.58
+          ],
+          "db": -15,
+          "band": [
+            94,
+            5200
+          ],
+          "fade": [
+            229,
+            1041
+          ]
+        },
+        {
+          "source": "J2",
+          "sha256": "0b20bc286ad20751a9d10e19443df49ba5fb94797840356eb16d4fe84f17706a",
+          "start": 0,
+          "offset": 287,
+          "length": 2578,
+          "rate": [
+            0.88,
+            0.51
+          ],
+          "db": -19,
+          "band": [
+            57,
+            1830
+          ],
+          "fade": [
+            256,
+            1929
+          ]
+        },
+        {
+          "source": "A1",
+          "sha256": "9fd46353435ec81693b4f5146732ca40e161720b998f3568df444d6e81615921",
+          "start": 0,
+          "offset": 376,
+          "length": 868,
+          "rate": [
+            1.79,
+            0.68
+          ],
+          "db": -21,
+          "band": [
+            430,
+            5700
+          ],
+          "fade": [
+            153,
+            577
+          ]
+        },
+        {
+          "source": "B1",
+          "sha256": "faa7d6c8095977256190e7a9c54600de675f808cf5e5cbc5c40b84286e150503",
+          "start": 402,
+          "offset": 84,
+          "length": 2418,
+          "rate": 0.76,
+          "db": -26,
+          "band": [
+            70,
+            1750
+          ],
+          "fade": [
+            535,
+            1158
+          ]
+        }
+      ],
+      "lufs": -18.57,
+      "truePeak": -4.04
+    }
+  ]
+}

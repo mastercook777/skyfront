@@ -12,15 +12,15 @@ from master import measure
 RATE=48000
 N=RATE*157//100
 tracks=('drive','joint','lock')
-def read(part):
-    file=Path('renders/parts03' if part.startswith('H') else 'renders/parts02')/(part+'.wav')
+def read(part, folder=None):
+    file=Path(folder or ('renders/parts03' if part.startswith('H') else 'renders/parts02'))/(part+'.wav')
     x,s=sf.read(file)
     assert s==RATE and x.ndim==1
     return x,hashlib.sha256(file.read_bytes()).hexdigest()
 
-def edit(part, start, cut, length, speed, level, hp, lp, attack, release, size=N):
+def edit(part, start, cut, length, speed, level, hp, lp, attack, release, size=N, folder=None):
     # Anchor the beginning of a selected excerpt, then ride its speed.
-    x,sha=read(part)
+    x,sha=read(part,folder)
     n=round(length*48)
     a,b=(speed,speed) if isinstance(speed,(float,int)) else speed
     positions=cut*48+np.cumsum(np.linspace(a,b,n))-a

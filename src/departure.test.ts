@@ -1,13 +1,44 @@
 import {launchDeck,trackStart} from './departure-deck';
 import {describe,expect,it,vi} from 'vitest';
 import {passageAt} from './departure-passage';
-import {scheduleScore,foldPath,foldTakes,attackOffset,departureCues,warnings} from './departure-sound';
+import {deckCue,scheduleScore,foldPath,foldTakes,attackOffset,departureCues,warnings} from './departure-sound';
 import {Color,Euler,InstancedMesh,Mesh,Box3,PerspectiveCamera,Scene,TextureLoader,Texture,Vector3} from 'three';
 import {bayCamera} from './hangar-stage';
 import {createVanguardMech} from './vanguard-production';
 import {apronZ,conversionPose,formDuration} from './hangar-transfer';
 import {departureAt,flyout,rise} from './departure-time';
 import {frameDeparture} from './departure-camera';
+
+it('keeps each machine on its action clock in both departure paths',()=>{
+ for(const flight of [false,true]){
+  const at=departureAt(0,flight);
+  expect(deckCue('trolley',at)?.at).toBe(flight?undefined:.62);
+  expect(deckCue('lift',at)!.at).toBeCloseTo(at.lock-2.35);
+  const spin=deckCue('spin',at)!;
+  expect(spin.at+spin.duration).toBeCloseTo(at.release-.12);
+  expect(deckCue('kick',at)!.at).toBe(at.release);
+  expect(deckCue('tunnel',at)!.at).toBeCloseTo(at.release+.285);
+  const tail=deckCue('sky',at)!;
+  expect(tail.at+tail.duration).toBeCloseTo(at.finish);
+ }
+});
+it('seeks inside the launch without firing old transients or playing radio in solo',async()=>{
+ const start=vi.fn(),stop=vi.fn(),disconnect=vi.fn();
+ const releaseGain=vi.fn();
+ const ctx={currentTime:7,createBufferSource:()=>({connect:vi.fn(),start,stop,disconnect}),
+  createGain:()=>({connect:vi.fn(),disconnect:releaseGain,gain:{setValueAtTime:vi.fn(),linearRampToValueAtTime:vi.fn()}})
+ } as unknown as BaseAudioContext;
+ const clip=Promise.resolve({duration:4} as AudioBuffer);
+ const clock=departureAt(0,false);
+ const play=scheduleScore(ctx,new Map([['kick',clip],['operator',clip],['alarm',clip],['sky',clip],
+  ['tunnel',clip],['pilot',clip],['music',clip]] as const),clock.release+1.5,clock,true);
+ await play.scheduled;
+ expect(start).toHaveBeenCalledTimes(2);
+ expect(start.mock.calls.map(c=>+c[1].toFixed(3)).sort()).toEqual([.15,1.215]);
+ play.stop();
+ expect(disconnect).toHaveBeenCalledTimes(2);
+ expect(releaseGain).toHaveBeenCalledTimes(2);
+});
 
 it('keeps fold previews opt-in and limited to published takes and the reference',()=>{
  expect(new Set(foldTakes).size).toBe(18);

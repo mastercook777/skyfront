@@ -91,6 +91,20 @@ The producer rejected all four 331 effects. They are excluded from playback. The
 - Test one motion at a time. Audition the dry sound first, then the animation in mono at phone volume, then with dialogue and score at the same level. Listen for release, continuous travel under load and a distinct stop. Reject a result that reads as a beep, hiss or isolated knock. Check the tail against the following voice.
 - If the texture still sounds artificial, change the source. Record fresh close, dry passes of an ordinary sliding drawer or folding stand at different speeds and pressures, retain the best uninterrupted gesture, and edit the timings before adding room reflections. Keep provenance and approval separate. No field recordings are included here. See [Aadahl on original recordings](https://designingsound.org/2010/03/12/erik-aadahl-special-sound-recording-and-design/).
 
+## Flight Deck R04
+
+[Rehearsal](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=343) · [Edit and level manifest](https://mastercook777.github.io/skyfront/sfx-lab/r4/cues.json). Seven new mono 48 kHz stems mix the original local MOSS performances from parts02, parts03 and parts04. Generate parts-r04.json with generate.py in session parts04 then run sortie-r04.py OUTPUT inside the lab with those three render directories and FFmpeg. The audio editor reuses the R02 filters and envelopes. The clips preserve their relative dynamics. Cue times, length and source offsets in the manifest are milliseconds. Gain is linear. W2, radio, alarm and score retain their existing files and credits.
+
+| Cue | Anchor | Sound |
+|---|---|---|
+| bay | Start | Ventilation behind the glass, air rushing into the bay |
+| trolley | 0.62 s, mech only | Pneumatic release, sled travel and docking at 3.10 s |
+| lift | Platform lock − 2.35 s | Loaded motor, brake and lock |
+| spin | Release − 1.93 s | Turbine rise under the response, ending 120 ms early |
+| kick | Release | Lever detent, rail shock and first exhaust blast |
+| tunnel | Release + 285 ms | Compressed air, sliding doors and reflections |
+| sky | Release + 1.35 s | Pitch fall through daylight and engine receding under music |
+
 ## Vanguard SFX Lab R03
 
 [Weight review](https://mastercook777.github.io/skyfront/sfx-lab/index.html?rev=341#W2) · [Edit lists and checksums](https://mastercook777.github.io/skyfront/sfx-lab/r3/manifest.json). F2 established the joint rhythm but lacked mass. W1 adds a loaded drive and a short stop. W2 carries more hull resonance into the tail. Auditions use original MOSS parts only. Use the R02 environment and raw parts plus parts-r03.json in session parts03. Run weight-r03.py OUTPUT alongside fold-r02.py and master.py. The default R02 script still renders F1–F3.

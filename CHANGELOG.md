@@ -1,3 +1,6 @@
+## v0.5.343 — Flight Deck 01 sound
+- Rehearse the full departure with W2, transfer, lift, engine, launch and flyout sounds. Pause to replay sections or isolate effects. Retain original fold studies and production audio.
+
 ## v0.5.342 — Hero loss review 2
 - Kneel in place with electrical arcing before the chassis breaks up. Preserve flight motion, replace the faceted smoke with layered fire and dust, and scatter heat-darkened pieces of the original shells. Toggle the closer camera on either review page.
 

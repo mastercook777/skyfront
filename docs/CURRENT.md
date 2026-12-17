@@ -1,10 +1,10 @@
-# Current handoff — v0.5.342
+# Current handoff — v0.5.343
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
-## Vanguard SFX Lab · v0.5.341
+## Departure audio · v0.5.343
 
-[Phone](https://mastercook777.github.io/skyfront/sfx-lab/index.html?rev=341#W2) · [3D](https://mastercook777.github.io/skyfront/hangar.html?departure=1&fold=W2&rev=341). Producer likes F2 articulation but hears a toy. Preserve the timing reference. Compare W1 and W2 by ear against F2. Battle timing buttons use the same source parts for separate direction and Quick Launch edits. Audio-only battle previews. No production promotion. 36 focused tests passed.
+[Full preview](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=343) · [W comparison](https://mastercook777.github.io/skyfront/sfx-lab/index.html?rev=341#W2). Producer provisionally accepted W1 and W2. W2 now accompanies seven new cue groups in the departure rehearsal. Pause or finish to review sections and solo the effects. FIGHTER omits transfer and folding. Full mix awaits listening review. Gameplay audio and standard Hub unaffected.
 
 ## Hero loss · v0.5.342 · review only
 

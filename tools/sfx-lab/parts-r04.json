@@ -1,0 +1,50 @@
+[
+  {
+    "id": "V1",
+    "prompt": "A high pressure pneumatic piston releasing, a brief sharp valve tick then a strong airy psssh that dies away quickly. Single clean isolated sound.",
+    "seconds": 1.7,
+    "seed": 95230
+  },
+  {
+    "id": "J1",
+    "prompt": "A large turbine spooling up gradually from a low rumble to a powerful smooth rising pitched whine. Steady accelerating rotation, recorded close, clean isolated sound.",
+    "seconds": 2.6,
+    "seed": 95231
+  },
+  {
+    "id": "J2",
+    "prompt": "Extremely powerful jet engine abruptly surges into full thrust. Dense deep roaring air blast with a ripping crackle, sustained exhaust pressure.",
+    "seconds": 2.3,
+    "seed": 95232
+  },
+  {
+    "id": "A1",
+    "prompt": "An express train rushing past inside a long enclosed concrete tunnel at high speed. Intense air displacement, rapid flutter past supports and the sound recedes.",
+    "seconds": 2.4,
+    "seed": 95233
+  },
+  {
+    "id": "G1",
+    "prompt": "A massive industrial freight elevator's geared motor, low steady growl of interlocking gears as it steadily lifts a heavy load, finally winds down. Close microphone.",
+    "seconds": 2.6,
+    "seed": 95234
+  },
+  {
+    "id": "C1",
+    "prompt": "A gloved hand throws a stiff metal lever forward along a short rail, ending with a solid mechanical clack. Very close detailed studio foley.",
+    "seconds": 1.2,
+    "seed": 95235
+  },
+  {
+    "id": "J3",
+    "prompt": "Very fast supersonic jet aircraft flies past overhead and away in the open sky, powerful smooth pitch drop and distant fading engine roar. Clean isolated flyby.",
+    "seconds": 2.8,
+    "seed": 95236
+  },
+  {
+    "id": "B1",
+    "prompt": "Interior ambience of an immense industrial hangar, deep soft ventilation fans with low distant machinery humming and airy wind. Smooth constant texture.",
+    "seconds": 2.2,
+    "seed": 95237
+  }
+]

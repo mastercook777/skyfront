@@ -42,3 +42,8 @@
 .departure-reel .dep-lab{position:absolute;left:3cqh;top:3cqh;display:flex;gap:4px;align-items:stretch;z-index:2}
 .departure-reel .dep-lab :is(button,a){display:grid;place-items:center;min-width:38px;min-height:38px;padding:1.3cqh 2cqh;font:600 clamp(12px,2.6cqh,17px) system-ui;color:#d8f8ff;text-decoration:none;background:#0b1c30d9;border:1px solid #93c3dc8a}
 .departure-reel .dep-lab button:nth-child(2){color:#ffca83}
+
+.departure-reel .dep-chapters{position:absolute;display:flex;align-items:stretch;gap:4px;left:3cqh;top:3cqh;max-width:78%;flex-wrap:wrap;z-index:2}
+.departure-reel .dep-chapters button{font:600 clamp(11px,2.7cqh,16px) system-ui;padding:1.35cqh 1.9cqh;min-height:36px;letter-spacing:0}
+.departure-reel .dep-chapters button[aria-pressed=true]{background:#ffbd76;color:#081b2c}
+#hangar[data-departure=fighter] .dep-chapters button:nth-child(4){display:none}

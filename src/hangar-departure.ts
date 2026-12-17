@@ -96,6 +96,26 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
   updateTake();
   reel.append(lab);
  }
+ // Keep the cinematic clean. Pause or finish to inspect the cue groups.
+ let effectsOnly=false;
+ const chapters=document.createElement('div');
+ if(study===null){
+  chapters.className='dep-chapters';
+  chapters.hidden=true;
+  chapters.innerHTML='<button aria-pressed="false">仅音效</button><button>进场</button><button>升台</button><button>变形</button><button>弹射</button><button>全片</button>';
+  const [solo,...parts]=chapters.querySelectorAll('button');
+  scope.events(solo).addEventListener('click',()=>{
+   effectsOnly=!effectsOnly;
+   solo.setAttribute('aria-pressed',String(effectsOnly));
+  });
+  parts.forEach((button,i)=>scope.events(button).addEventListener('click',()=>{
+   const {lock,release}=departureAt(0,flight);
+   const [from,to]=[[0,lock-2.25],[lock-2.48,lock+.38],[lock-.45,lock+2],
+    [release-1.99,finish],[0,finish]][i];
+   t=from;until=to;run();
+  }));
+  reel.append(chapters);
+ }
  selectCut(cutIn);
  const styles=['ui','seat','room','zoom','x','y','red','flash'];
  function redraw(){
@@ -137,7 +157,7 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
  }
  function freeze(){
   request++;until=Infinity;scope.cancelFrame(raf);playing=false;sound.stop();
-  controls.hidden=false;play.textContent=t>=finish?'REPLAY':'PLAY';
+  chapters.hidden=false;controls.hidden=false;play.textContent=t>=finish?'REPLAY':'PLAY';
  }
  function tick(now:number){
   if(!active||!playing)return;
@@ -147,13 +167,15 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
  }
  function run(){
   request++;if(t>=finish)t=0;
-  controls.hidden=true;playing=true;
+  chapters.hidden=true;controls.hidden=true;playing=true;
   epoch=performance.now()-t*1000;
-  if(app.dataset.hubMusic!=='muted')sound.play(t,departureAt(t,flight));
+  if(app.dataset.hubMusic!=='muted')sound.play(t,departureAt(t,flight),effectsOnly);
   tick(epoch+t*1000);
  }
  function exit(){
   if(!active)return;
+  effectsOnly=false;
+  chapters.querySelector('button')?.setAttribute('aria-pressed','false');
   freeze();active=false;reel.hidden=true;delete app.dataset.departure;
   app.style.removeProperty('--dep-glass');
   styles.forEach(k=>app.style.removeProperty('--dep-'+k));

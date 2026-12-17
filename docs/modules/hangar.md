@@ -1,6 +1,10 @@
 # Carrier Command Hub
 
-## Flight Deck 01 · 0.5.341 · 2026-12-17
+## Flight Deck 01 · 0.5.343 · 2026-12-17
+
+[Full sound review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=343). Use SORTIE. Tap the shot to pause. Chapter buttons and 仅音效 are available on pause and after playback. The sound switch takes effect on the next play and resets on return to Hub. No fold query selects the complete mix. Explicit fold studies retain their original comparison bed. W1 and W2 provisionally passed. W2 is the current rehearsal choice. See [recording sources and cue map](../audio-credits.md#flight-deck-r04). Flight starts on the pad, skips the carriage and transformation and launches at 6.70 s. The normal Hub and battle slots are unchanged.
+
+### R03 weight studies
 
 [Weight review](https://mastercook777.github.io/skyfront/sfx-lab/index.html?rev=341#W2). F2, W1 and W2 form the comparison group for continuous listening and departure arrows. W takes include three independent combat timing buttons, described in [audio credits](../audio-credits.md#vanguard-sfx-lab-r03). They preview sound only. SORTIE still uses the full 1.57 s edit. Retain R02 favorites and direct links.
 

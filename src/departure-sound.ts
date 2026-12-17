@@ -24,9 +24,26 @@ export function warnings(release:number){
 }
 
 type Clock=ReturnType<typeof departureAt>;
-type Sound='fold'|'alarm'|'operator'|'pilot'|'music';
+// Only the full departure rehearsal loads the deck stems. Named fold
+// studies keep the same radio and alarm bed as their original listening test.
+export const deckScore = {
+ bay:{anchor:'start',ms:0,length:3250,gain:0.39},
+ trolley:{anchor:'start',ms:620,length:2820,gain:0.56},
+ lift:{anchor:'lock',ms:-2350,length:2760,gain:0.45},
+ spin:{anchor:'release',ms:-1930,length:1810,gain:0.39},
+ kick:{anchor:'release',ms:0,length:1430,gain:0.69},
+ tunnel:{anchor:'release',ms:285,length:1435,gain:0.5},
+ sky:{anchor:'release',ms:1350,length:2820,gain:0.45},
+} as const;
+type DeckSound=keyof typeof deckScore;
+type Sound=DeckSound|'fold'|'alarm'|'operator'|'pilot'|'music';
 type Cue={at:number;duration:number;level:number;offset?:number;fade?:number};
 
+export function deckCue(id:DeckSound,{lock,release}:Pick<Clock,'lock'|'release'>):Cue|null{
+ if(id==='trolley'&&release-lock<3)return null;
+ const {anchor,ms,length,gain}=deckScore[id];
+ return {at:{start:0,lock,release}[anchor]+ms/1000,duration:length/1000,level:gain};
+}
 export const layeredFolds = ['F1','F2','F3'];
 export const heavyFolds = ['W1','W2'];
 export const foldTakes = [...'ABCD'].flatMap(group=>[1,2,3].map(n=>group+n)).concat('M1',layeredFolds,heavyFolds);
@@ -44,7 +61,7 @@ export function loadScore(ctx:BaseAudioContext,study:string|null=null){
   try{return await ctx.decodeAudioData(await bytes);}catch{return null;}
  };
  const sources={
-  fold:foldPath(study),
+  fold:foldPath(study??'W2'),
   alarm:'op/audio/sortie-alert-b-bs05.wav',operator:'voice-review/p02-r7/radio/01-op.launch.mp3',
   pilot:'voice-review/p02-r7/radio/02-pilot.launch.mp3',music:'op/audio/break-through-r2-take1.mp3'
  };
@@ -53,12 +70,18 @@ export function loadScore(ctx:BaseAudioContext,study:string|null=null){
   const path=scoreURL(sources[id]);
   clips.set(id,decode((id==='music'?fetchOpeningAudio(path):fetch(path)).then(r=>r.arrayBuffer())));
  }
+ if(study===null){
+  for(const id of Object.keys(deckScore) as DeckSound[]){
+   const url=scoreURL('sfx-lab/r4/'+id+'.wav');
+   clips.set(id,decode(fetch(url).then(r=>r.arrayBuffer())));
+  }
+ }
  return clips;
 }
 
-export function scheduleScore(ctx:BaseAudioContext,clips:ReturnType<typeof loadScore>,t:number,{lock,release,finish}:Clock){
+export function scheduleScore(ctx:BaseAudioContext,clips:ReturnType<typeof loadScore>,t:number,{lock,release,finish}:Clock,effectsOnly=false){
  const start=ctx.currentTime-t;
- const nodes=new Set<AudioBufferSourceNode>();
+ const nodes=new Map<AudioBufferSourceNode,GainNode>();
  let stopped=false;
  // Each layer uses the same clock, including late decodes and resume
  // midway through a stem. Skip elapsed transients.
@@ -76,23 +99,27 @@ export function scheduleScore(ctx:BaseAudioContext,clips:ReturnType<typeof loadS
   gain.gain.setValueAtTime(peak,when+Math.max(up,left-fade));
   gain.gain.linearRampToValueAtTime(0,when+left);
   src.onended=()=>{nodes.delete(src);src.disconnect();gain.disconnect();};
-  nodes.add(src);src.start(when,offset+skip);src.stop(when+left);
+  nodes.set(src,gain);src.start(when,offset+skip);src.stop(when+left);
  }
  const scheduled=Promise.all([...clips].map(async([id,pending])=>{
   const clip=await pending;
   if(!clip||stopped)return;
+  if(effectsOnly&&(id==='alarm'||id==='operator'||id==='pilot'||id==='music'))return;
   if(id==='alarm'){for(const cue of warnings(release))play(clip,cue);}
   else if(id==='music'||id==='operator'||id==='pilot'){
    const lead=id==='music'?attackOffset(clip.getChannelData(0),clip.sampleRate):0;
    const cue=departureCues(release,finish,lead)[id==='music'?2:id==='operator'?0:1];
    play(clip,{...cue,fade:id==='music'?.5:.055});
-  }else if(release-lock>3){
-   play(clip,{at:lock,duration:clip.duration,level:.51});
+  }else if(id==='fold'){
+   if(release-lock>3)play(clip,{at:lock,duration:clip.duration,level:.51});
+  }else{
+   const cue=deckCue(id,{lock,release});
+   if(cue)play(clip,cue);
   }
  }));
  return {scheduled,stop(){
   stopped=true;
-  for(const node of nodes){node.stop();node.disconnect();}
+  for(const [node,gain] of nodes){node.onended=null;node.stop();node.disconnect();gain.disconnect();}
   nodes.clear();
  }};
 }
@@ -101,11 +128,11 @@ export function departureSound(study:string|null=null){
  let score:ReturnType<typeof loadScore>|undefined,session:ReturnType<typeof scheduleScore>|undefined;
  try{score=loadScore(audioContext(),study);}catch{/* Allow a later trusted gesture. */}
  function stop(){session?.stop();session=undefined;}
- function play(t:number,clock:Clock){
+ function play(t:number,clock:Clock,effectsOnly=false){
   stop();activateAudio();
   try{
    const ctx=audioContext();
-   session=scheduleScore(ctx,score??=loadScore(ctx,study),t,clock);
+   session=scheduleScore(ctx,score??=loadScore(ctx,study),t,clock,effectsOnly);
   }catch{/* A silent preview remains usable. */}
  }
  async function switchFold(id:string){
