@@ -1,3 +1,7 @@
+## v0.5.367 — Tactical AI 2.4: mixed counteroffensive
+- Both paid production planners reserve credits for missing firepower and remember recent paid orders, limiting repeated cheap capturer purchases during counteroffensives. Preserve enabled decks, normal composition, unit costs and income.
+- Assemble mixed squads, prioritize available cover, screen capturers behind actual ground support on guarded objectives, and keep a bounded 18s fallback. Report mixed rally launches and extra cover wait.
+
 ## v0.5.366 — Frontline recovery
 - Double both captured repair sites' hero healing from 6 to 12 HP/s; retain HQ at 18 HP/s and ground vehicle repair at 3% max HP/s.
 - Both rival frames consider a safe, faster field stop below 70% HP (within 30m), commit to 85% and fall back to HQ if service is lost. Bastion can continue a safe recovery flight past ground contact while retaining AA and emergency escape priorities. Preserve form inside service and avoid discretionary recovery during cargo delivery or urgent HQ relief.

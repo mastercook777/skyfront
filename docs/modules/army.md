@@ -17,6 +17,8 @@ Each side chooses five of eight roles. Use `army.ts` for the catalog, `logistics
 
 HQ also serves ground units. Both teams need 12 secure seconds to link a post. Enemy presence resets the timer. Infantry capture at full rate, rocket infantry at half rate, capped at two infantry equivalents. Other ground units contest. Helicopters cannot capture, contest, use ground repairs or be carried.
 
+During losing-side counteroffensives shared auto-production remembers recent paid orders and reserves credits for missing enabled armor or other firepower rather than repeatedly replacing fallen infantry. Normal production, capacity and user toggles are unchanged.
+
 ## Movement and dispatch
 
 - At 0/75/150 seconds the combined cap is 36/42/48 and dispatch cadence 1.5/1.25/1 seconds. Two production bays become three at 75 seconds. Shared queue and stock cap 14, per-role cap four.

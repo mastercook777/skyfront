@@ -38,3 +38,28 @@ for(const side of [1,-1] as const){it('assembles losing side on a weak objective
  for(let i=0;i<24;i++)c.update(.5,[a,b,d],foes,posts,side,s);expect(s.rallyLaunches).toBe(1);expect(c.counterOrder(a,side)).toBeUndefined();expect(s.counterReassignments).toBeGreaterThan(0);
 });}
 it('keeps a valid escort despite a small positional change',()=>{const r=unit('repair',-16,0),a=unit('tank',-13,0),b=unit('tank',-12,0);const c=new GroundCommand();expect(c.repair(r,[r,a,b],[],[],1).escort).toBe(a);b.root.position.x=-15;expect(c.repair(r,[r,a,b],[],[],1).escort).toBe(a);a.hp=0;expect(c.repair(r,[r,a,b],[],[],1).escort).toBe(b);});
+
+for(const side of [1,-1] as const){
+ it('holds unsupported capturers at a guarded objective, then screens them behind paid armor '+side,()=>{
+  const c=new GroundCommand(),s=newAIStats(),enemy=side===1?'orange' as const:'blue' as const;
+  const a=unit('infantry',-24*side,0),b=unit('infantry',-25*side,0),d=unit('rocket',-26*side,0);
+  const posts=[{z:-28,owner:enemy},{z:0,owner:enemy},{z:28,owner:enemy}];
+  const defender=unit('tank',0,0),foes=[unit('heavyTank',0,-28),defender,unit('heavyTank',0,28)];
+  for(let i=0;i<27;i++)c.update(.5,[a,b,d],foes,posts,side,s,undefined,['infantry','rocket','tank']);
+  expect(c.counterLane).toBe(0);expect(s.rallyLaunches).toBe(0);expect(s.counterCoverWaitSeconds).toBeGreaterThan(0);expect(c.counterOrder(a,side)).toBeDefined();
+  const t=unit('tank',-23*side,0);
+  c.update(.5,[a,b,d,t],foes,posts,side,s,undefined,['infantry','rocket','tank']);
+  expect(s.rallyLaunches).toBe(1);expect(s.counterMixedLaunches).toBe(1);expect(c.counterOrder(t,side)).toBeUndefined();
+  const order=c.counterOrder(a,side)!;expect(order).toBeDefined();expect(side*(order.x-t.root.position.x)).toBeLessThan(0);
+  defender.hp=0;c.update(.5,[a,b,d,t],foes,posts,side,s,undefined,['infantry','rocket','tank']);
+  expect(c.counterOrder(a,side)).toBeUndefined();
+ });
+ it('uses a bounded fallback even if promised armor never arrives '+side,()=>{
+  const c=new GroundCommand(),s=newAIStats(),enemy=side===1?'orange' as const:'blue' as const;
+  const a=unit('infantry',-24*side,0),b=unit('infantry',-25*side,0),d=unit('rocket',-26*side,0);
+  const posts=[{z:-28,owner:enemy},{z:0,owner:enemy},{z:28,owner:enemy}];
+  const foes=[unit('heavyTank',0,-28),unit('tank',0,0),unit('heavyTank',0,28)];
+  for(let i=0;i<39;i++)c.update(.5,[a,b,d],foes,posts,side,s,undefined,['infantry','rocket','tank']);
+  expect(s.rallyLaunches).toBe(1);expect(s.counterMixedLaunches).toBe(0);expect(c.counterOrder(a,side)).toBeUndefined();
+ });
+}

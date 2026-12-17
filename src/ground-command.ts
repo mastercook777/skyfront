@@ -2,14 +2,15 @@ import {HQ_X,nearestLane,walkable} from './map';
 import {canCapture,captureWeight,CaptureNavigator,OUTPOST_CAPTURE_RADIUS} from './capture';
 import {chooseCounterObjective,type TacticalObjective} from './tactical-objectives';
 import type {Role} from './formation';
+import {counterGroundCover} from './operations';
 type Point={x:number;z:number};
 type Side=1|-1;
 type Owner='blue'|'orange'|'neutral';
 type Unit={card:{id:Role;speed:number;range:number;hp:number};root:{position:Point};hp:number;fall:number;lane:number;carried?:boolean;assault?:boolean;repairDrop?:boolean};
 type Post={z:number;owner:Owner;threatened?:boolean;orangeThreatened?:boolean};
 export type GroundTask='capture'|'guard'|'advance'|'siege'|'reinforce'|'repair-site'|'hq-defense'|'escort'|'wait-escort'|'evade'|'rally';
-export type AIStats={taskChanges:number;rawTaskChanges:number;finishingStarts:number;finishingSeconds:number;finishingAborts:number;finishingHQDamage:number;counterPlans:number;rallyLaunches:number;counterReassignments:number;counterRallySeconds:number;crossLaneOrders:number;crossLaneArrivals:number;repairExposureSeconds:number;captureWorkingSeconds:number;idleGuardSeconds:number;idleCaptureSeconds:number;idleSupportSeconds:number;idleOtherSeconds:number};
-export const newAIStats=():AIStats=>({taskChanges:0,rawTaskChanges:0,finishingStarts:0,finishingSeconds:0,finishingAborts:0,finishingHQDamage:0,counterPlans:0,rallyLaunches:0,counterReassignments:0,counterRallySeconds:0,crossLaneOrders:0,crossLaneArrivals:0,repairExposureSeconds:0,captureWorkingSeconds:0,idleGuardSeconds:0,idleCaptureSeconds:0,idleSupportSeconds:0,idleOtherSeconds:0});
+export type AIStats={taskChanges:number;rawTaskChanges:number;finishingStarts:number;finishingSeconds:number;finishingAborts:number;finishingHQDamage:number;counterPlans:number;rallyLaunches:number;counterMixedLaunches:number;counterCoverWaitSeconds:number;counterReassignments:number;counterRallySeconds:number;crossLaneOrders:number;crossLaneArrivals:number;repairExposureSeconds:number;captureWorkingSeconds:number;idleGuardSeconds:number;idleCaptureSeconds:number;idleSupportSeconds:number;idleOtherSeconds:number};
+export const newAIStats=():AIStats=>({taskChanges:0,rawTaskChanges:0,finishingStarts:0,finishingSeconds:0,finishingAborts:0,finishingHQDamage:0,counterPlans:0,rallyLaunches:0,counterMixedLaunches:0,counterCoverWaitSeconds:0,counterReassignments:0,counterRallySeconds:0,crossLaneOrders:0,crossLaneArrivals:0,repairExposureSeconds:0,captureWorkingSeconds:0,idleGuardSeconds:0,idleCaptureSeconds:0,idleSupportSeconds:0,idleOtherSeconds:0});
 type State={x:number;z:number;task?:GroundTask;rawTask?:GroundTask;pendingSince?:number;escort?:Unit;idle:number;lock:number;transfer?:number;lastLane:number;exposed?:boolean};
 const dist=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z);
 const live=(u:Unit)=>u.hp>0&&u.fall===0&&!u.carried&&u.card.id!=='helicopter';
@@ -29,15 +30,28 @@ const legal=(p:Point,fallback:Point):Point=>{
 // decision, no interruption of local combat or recently airlifted squads.
 export class GroundCommand{
  readonly captureNav=new CaptureNavigator();private states=new WeakMap<Unit,State>();private clock=0;private think=0;private nextTransfer=0;
- private counter:{objective:TacticalObjective;since:number;launch:boolean;holdUntil:number}|undefined;private members=new Set<Unit>();private nextCounter=0;
+ private counter:{objective:TacticalObjective;since:number;launch:boolean;holdUntil:number;guarded:boolean;cover?:Unit}|undefined;private members=new Set<Unit>();private nextCounter=0;
  get counterLane(){return this.counter?.objective.id??null;}
  reset(){this.captureNav.reset();this.states=new WeakMap();this.clock=this.think=this.nextTransfer=this.nextCounter=0;this.counter=undefined;this.members.clear();}
  drop(u:Unit){this.captureNav.drop(u);this.members.delete(u);this.states.set(u,{...point(u),idle:0,lock:this.clock+10,lastLane:u.lane});}
  private state(u:Unit){let s=this.states.get(u);if(!s){s={...point(u),idle:0,lock:0,lastLane:u.lane};this.states.set(u,s);}return s;}
  task(u:Unit,task:GroundTask,stats:AIStats,exposed=false){const s=this.state(u);if(s.rawTask!==task){if(s.rawTask)stats.rawTaskChanges++;s.rawTask=task;s.pendingSince=this.clock;}if(!s.task)s.task=task;else if(s.task!==task&&(task==='evade'||task==='hq-defense'||task==='rally'||this.clock-(s.pendingSince??this.clock)>=.75)){stats.taskChanges++;s.task=task;}s.exposed=exposed;}
  repair(u:Unit,own:readonly Unit[],enemy:readonly Unit[],posts:readonly Post[],side:Side,hero?:Point){const s=this.state(u);const result=repairDirective(u,own,enemy,posts,side,hero,s.escort);s.escort=result.escort;return result;}
- counterOrder(u:Unit,side:Side){const c=this.counter;if(!c||c.launch||!this.members.has(u)||u.repairDrop||u.card.id==='repair'||u.lane!==c.objective.id)return undefined;const a=c.objective.assembly;return {x:a.x-side*(canCapture(u.card.id)?0:2),z:a.z,guard:false,assault:false};}
- update(dt:number,own:readonly Unit[],enemy:readonly Unit[],posts:readonly Post[],side:Side,stats:AIStats,hero?:Point){
+ counterOrder(u:Unit,side:Side){
+  const c=this.counter;if(!c||!this.members.has(u)||u.repairDrop||u.card.id==='repair'||u.lane!==c.objective.id)return undefined;
+  const a=c.objective.assembly;
+  if(!c.launch)return {x:a.x-side*(canCapture(u.card.id)?3:0),z:a.z,guard:false,assault:false};
+  // Against actual defenders, let the assembled firepower take the front
+  // while capturers follow at safe depth. Clear/open posts are not delayed.
+  const v=c.cover;
+  if(c.guarded&&canCapture(u.card.id)&&v&&live(v)&&v.lane===u.lane){
+   const q=point(v),p=point(u),depth=armor(v)?4:2;
+   const goal=legal({x:q.x-side*depth,z:a.z},p);
+   return {...goal,guard:false,assault:false};
+  }
+  return undefined;
+ }
+ update(dt:number,own:readonly Unit[],enemy:readonly Unit[],posts:readonly Post[],side:Side,stats:AIStats,hero?:Point,enabledRoles?:readonly Role[]){
   this.clock+=dt;this.think+=dt;if(this.think<.5)return;const elapsed=this.think;this.think=0;
   const allies=own.filter(live),foes=enemy.filter(fighting),team=owner(side);
   const contact=(u:Unit)=>foes.some(v=>dist(point(u),point(v))<Math.max(9,u.card.range,v.card.range))||!!hero&&dist(point(u),hero)<12;
@@ -64,21 +78,32 @@ export class GroundCommand{
   if(c&&(!selected||posts.find(p=>p.z===c.objective.id)?.owner===team||this.clock>=c.holdUntil||c.launch&&!this.members.size)){
    this.counter=undefined;this.members.clear();this.nextCounter=this.clock+3;
   }
-  if(!this.counter&&selected&&this.clock>=this.nextCounter){this.counter={objective:selected,since:this.clock,launch:false,holdUntil:this.clock+32};stats.counterPlans++;}
+  if(!this.counter&&selected&&this.clock>=this.nextCounter){this.counter={objective:selected,since:this.clock,launch:false,holdUntil:this.clock+38,guarded:false};stats.counterPlans++;}
   const counter=this.counter;
   if(counter){
    const target=counter.objective.id,assembly=counter.objective.assembly;
    const available=allies.filter(u=>u.card.id!=='repair'&&!u.repairDrop&&!u.assault&&side*point(u).x< -15&&!contact(u)&&this.state(u).lock<=this.clock&&this.state(u).task!=='hq-defense'&&this.state(u).task!=='repair-site');
    for(const u of available)if(u.lane===target)this.members.add(u);
+   counter.guarded=foes.some(v=>dist(point(v),counter.objective.position)<14)||!!hero&&dist(hero,counter.objective.position)<14;
+   const forwardCover=allies.filter(u=>counterGroundCover(u.card.id)&&u.lane===target&&nearLane(u,target)&&this.state(u).task!=='hq-defense');
+   counter.cover=forwardCover.sort((a,b)=>Number(armor(b))-Number(armor(a))||side*(point(b).x-point(a).x))[0];
    if(this.clock>=this.nextTransfer){
-    const recruit=available.filter(u=>u.lane!==target&&!this.members.has(u)).sort((a,b)=>captureWeight(b.card.id)-captureWeight(a.card.id)||dist(point(a),assembly)-dist(point(b),assembly))[0];
+    const needCover=!forwardCover.length,needCapture=![...this.members].some(u=>canCapture(u.card.id));
+    const priority=(u:Unit)=>(needCover&&counterGroundCover(u.card.id)?(armor(u)?6:5):0)+(needCapture&&canCapture(u.card.id)?4+captureWeight(u.card.id):0);
+    const recruit=available.filter(u=>u.lane!==target&&!this.members.has(u)).sort((a,b)=>priority(b)-priority(a)||dist(point(a),assembly)-dist(point(b),assembly))[0];
     if(recruit){const s=this.state(recruit);recruit.lane=target;recruit.assault=false;s.lastLane=target;s.lock=this.clock+12;s.transfer=target;this.members.add(recruit);stats.crossLaneOrders++;stats.counterReassignments++;this.nextTransfer=this.clock+2;}
    }
    if(!counter.launch){
     const ready=[...this.members].filter(u=>dist(point(u),assembly)<8);
     const infantry=ready.filter(u=>canCapture(u.card.id)).length,combatants=ready.filter(fighting).length;
-    if(infantry>=1&&combatants>=3&&(ready.some(armor)||infantry>=2)||this.clock-counter.since>=11){counter.launch=true;stats.rallyLaunches++;}
-    else stats.counterRallySeconds+=elapsed;
+    const coverAvailable=(enabledRoles??allies.map(u=>u.card.id)).some(counterGroundCover);
+    const readyCover=ready.some(u=>counterGroundCover(u.card.id));
+    // Give paid heavy roles time to arrive. An unguarded objective, a deck
+    // without ground cover, or the bounded timeout still permits a capture.
+    const wait=counter.guarded&&coverAvailable&&!readyCover?18:11;
+    const assembled=infantry>=1&&combatants>=3&&(readyCover||infantry>=2&&(!counter.guarded||!coverAvailable));
+    if(assembled||this.clock-counter.since>=wait){counter.launch=true;stats.rallyLaunches++;if(infantry&&readyCover)stats.counterMixedLaunches++;}
+    else{stats.counterRallySeconds+=elapsed;if(wait>11&&this.clock-counter.since>=11)stats.counterCoverWaitSeconds+=elapsed;}
    }
   }
   if(this.clock<this.nextTransfer)return;

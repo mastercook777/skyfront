@@ -195,7 +195,7 @@ export class Combat {
   }else if(target&&this.cd===0&&!meleeBusy&&this.equipment.ready('rifle')&&!close){this.cd=.24;const p=target.root.position.clone().add(new T.Vector3(0,1,0));const angle=Math.atan2(p.x-x,p.z-z),dx=Math.cos(angle)*.95,dz=-Math.sin(angle)*.95,penetrate=pierce&&'card' in target&&isFrontArmor(target.card.id),power=damage*(penetrate?1.3:1);this.heroAim=p;this.heroShots.push({target:p,weapon:selectWeapon(this.equipment.rangedWeapon,penetrate),secondary:false});this.playerHit(target,power,'rifle');if(twin){this.heroShots.push({target:p,weapon:selectWeapon(this.equipment.rangedWeapon,penetrate),secondary:true});this.playerHit(target,power*.6,'rifle');}}
   if(!this.heroGatling&&!meleeBusy&&!target&&hq&&match&&this.cd===0&&this.equipment.ready('rifle')){this.cd=.24;this.heroAim=new T.Vector3(HQ_X,2,0);this.heroShots.push({target:this.heroAim,weapon:this.equipment.rangedWeapon,secondary:false});match.damage('orange',damage*(twin?1.6:1)*.65,'hero');}
   if(training){for(const e of this.enemies){updateUnitVisual(e.root,dt,e.fall===0);}this.fx.update(dt);return target&&target.hp>0?target:null;}
-  const groundHero=ground&&this.hp>0?{x,z}:undefined;if(match)this.groundCommand.update(dt,this.enemies,friends,territory?.posts??[],-1,this.report.ai.orange,groundHero);
+  const groundHero=ground&&this.hp>0?{x,z}:undefined;if(match)this.groundCommand.update(dt,this.enemies,friends,territory?.posts??[],-1,this.report.ai.orange,groundHero,this.rival?.cards.map(c=>c.id));
    const lines=fronts(this.enemies,friends,territory?.posts??[],-1);
   const hqRelief=match?defenseGoal(friends,ground&&this.hp>0?{x,z}:null):null;
   const repairOrders=match&&territory?territory.repairs.orders(this.enemies,'orange',territory.posts):undefined;

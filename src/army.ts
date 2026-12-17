@@ -6,7 +6,7 @@ import {repairSites as tacticalRepairSites} from './warfield-layout';
 import {cargoScale,unitSpacing} from './unit-scale';
 import {isAir,canTransport,canTarget,unitDamage} from './air';
 import * as T from 'three';
-import {DEFAULT_AIRLIFT_RESERVE,START_CREDITS,STOCK_LIMIT,ROLE_STOCK_LIMIT,incomeFor,tickProduction,balancedChoice,roleWeight} from './operations';
+import {DEFAULT_AIRLIFT_RESERVE,START_CREDITS,STOCK_LIMIT,ROLE_STOCK_LIMIT,incomeFor,tickProduction,AutoComposition,roleWeight} from './operations';
 import {groupGoal,groupSpeed,openingDelay} from './formation';
 import {defenseGoal,localHQRelief} from './tactical-airlift';
 import {hqFireFactor,terrainSpeed} from './warfield-layout';
@@ -45,7 +45,7 @@ function dispose(g:T.Group){disposeUnit(g);}
 const laneFor=(z:number)=>LANES.reduce((a,b)=>Math.abs(z-a)<=Math.abs(z-b)?a:b);
 export class Army {
  cards:readonly Card[]=deck; credits=START_CREDITS;income=incomeFor(0);capacity=3;queue:{card:Card;remaining:number}[]=[];ready:Card[]=[];cargo:Card[]=[];private carried=new Map<number,Soldier>();freshDeployed=0;fieldDeployed=0;groundLosses=0;units:Soldier[]=[];private cargoModels:T.Group[]=[];auto=new Set<Card['id']>(['infantry','tank','artillery','aa','repair']);reserve:boolean=DEFAULT_AIRLIFT_RESERVE;dispatchClock=1.5;autoDeployed=0;readonly tactics=new TacticalDispatch();unitCap=36;dispatchInterval=1.5;productionBays=2;message='Automatic production and dispatch enabled.';loaded=0;deployed=0;
- readonly groundCommand=new GroundCommand();
+ readonly groundCommand=new GroundCommand();private composition=new AutoComposition();
  constructor(private scene:T.Scene,private plane:T.Group,readonly report=new BattleReport()){}
  get total(){return this.units.length+this.cargo.length+this.ready.length+this.queue.length;}
  stock(card:Card){return this.ready.filter(c=>c.id===card.id).length;}
@@ -68,13 +68,13 @@ export class Army {
  fieldCount(card:Card){return this.units.filter(u=>u.hp>0&&u.card.id===card.id).length;}
  private autoOrder(counter=false){
   if(this.queue.length>=this.productionBays||this.total>=this.unitCap||this.ready.length+this.queue.length>=STOCK_LIMIT)return;
-  const c=balancedChoice(this.cards.filter(c=>this.auto.has(c.id)&&this.stock(c)+this.pending(c)<3),c=>this.fieldCount(c)+this.stock(c)+this.pending(c)+this.cargo.filter(q=>q.id===c.id).length,counter);
+  const c=this.composition.choose(this.cards.filter(c=>this.auto.has(c.id)&&this.stock(c)+this.pending(c)<3),c=>this.fieldCount(c)+this.stock(c)+this.pending(c)+this.cargo.filter(q=>q.id===c.id).length,counter);
   // Wait for the selected missing role rather than spending its budget on cheap infantry.
-  if(c)this.order(c,true);
+  if(c&&this.order(c,true))this.composition.paid(c.id);
  }
  loseCargo(){for(const c of this.cargo)this.report.add('blue',c.id,'cargoLost');for(const u of this.carried.values())dispose(u.root);this.carried.clear();this.cargo=[];this.syncCargo();}
  private syncCargo(){for(const m of this.cargoModels){this.plane.remove(m);dispose(m);}this.cargoModels=this.cargo.map((card,i)=>{const m=model(card);m.userData.carriedUnit=true;m.scale.setScalar(cargoScale(card.id));m.position.set((i-(this.cargo.length-1)/2)*1.1,-1.05,-.55);this.plane.add(m);return m;});}
- reset(){this.groundCommand.reset();for(const u of this.units){this.scene.remove(u.root);dispose(u.root);}this.units=[];this.queue=[];this.ready=[];this.loseCargo();this.freshDeployed=0;this.fieldDeployed=0;this.groundLosses=0;this.auto=new Set<Card['id']>(this.cards.map(c=>c.id));this.reserve=DEFAULT_AIRLIFT_RESERVE;this.dispatchClock=1.5;this.autoDeployed=0;this.tactics.reset();this.unitCap=36;this.dispatchInterval=1.5;this.productionBays=2;this.capacity=3;this.income=incomeFor(0);this.credits=START_CREDITS;this.loaded=0;this.deployed=0;this.message='Automatic production and dispatch enabled.';}
+ reset(){this.composition.reset();this.groundCommand.reset();for(const u of this.units){this.scene.remove(u.root);dispose(u.root);}this.units=[];this.queue=[];this.ready=[];this.loseCargo();this.freshDeployed=0;this.fieldDeployed=0;this.groundLosses=0;this.auto=new Set<Card['id']>(this.cards.map(c=>c.id));this.reserve=DEFAULT_AIRLIFT_RESERVE;this.dispatchClock=1.5;this.autoDeployed=0;this.tactics.reset();this.unitCap=36;this.dispatchInterval=1.5;this.productionBays=2;this.capacity=3;this.income=incomeFor(0);this.credits=START_CREDITS;this.loaded=0;this.deployed=0;this.message='Automatic production and dispatch enabled.';}
  pickup(x:number,z:number,flight:boolean,territory?:Territory){
   if(!flight||this.cargo.length>=this.capacity)return false;
   const u=this.units.filter(u=>u.hp>0&&u.fall===0&&canTransport(u.card.id)&&Math.hypot(u.root.position.x-x,u.root.position.z-z)<=3.1).sort((a,b)=>Math.hypot(a.root.position.x-x,a.root.position.z-z)-Math.hypot(b.root.position.x-x,b.root.position.z-z))[0];
@@ -112,7 +112,7 @@ export class Army {
   for(let i=0;i<this.productionBays;i++)this.autoOrder(!!match&&territory.orange>=2&&territory.blue<territory.orange);
   for(const u of this.carried.values()){u.cd=Math.max(0,u.cd-dt);u.shieldTime=Math.max(0,u.shieldTime-dt);if(!u.shieldTime)u.shield=0;}
   this.dispatch(dt,territory,combat);
-  const groundHero=combat.rival&&combat.rival.hp>0&&combat.rival.ground?combat.rival.root.position:undefined;if(match)this.groundCommand.update(dt,this.units,combat.enemies,territory.posts,1,this.report.ai.blue,groundHero);
+  const groundHero=combat.rival&&combat.rival.hp>0&&combat.rival.ground?combat.rival.root.position:undefined;if(match)this.groundCommand.update(dt,this.units,combat.enemies,territory.posts,1,this.report.ai.blue,groundHero,this.cards.filter(c=>this.auto.has(c.id)).map(c=>c.id));
    const lines=fronts(this.units,combat.enemies,territory.posts,1);
   const hqRelief=match?defenseGoal(combat.enemies,combat.rival&&combat.rival.hp>0&&combat.rival.ground?combat.rival.root.position:null,-1):null;
   const repairOrders=match?territory.repairs.orders(this.units,'blue',territory.posts):undefined;

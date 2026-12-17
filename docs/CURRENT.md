@@ -1,10 +1,14 @@
-# Current handoff — v0.5.366
+# Current handoff — v0.5.367
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
+## Tactical AI 2.4 · v0.5.367
+
+Shared losing-side production remembers six recent paid orders, reserves credit for missing firepower, limits capturers to two per four orders when firepower candidates exist, and recruits mixed counterattack squads. Guarded objectives use actual ground support and a bounded 18s rally fallback; normal opening, prices, income, chassis and capture rules stay unchanged. Adds counterMixedLaunches and counterCoverWaitSeconds. Severe attrition regression: blue 28/30 infantry → 5/17, orange 27/30 infantry → 5/17 (same income; immediate loss fixture). Local TypeScript/build and 769 tests across 88 suites passed. Four paired fixed-step runs start with all three posts blue and an idle grounded player (two seeds per rival frame; 120s limit): orange wins 2/4 → 3/4, Vanguard HQ damage 51/0 → 238/800; Bastion wins in 116/103s → 95/91s. Capturer counts fall, but this fixture does not establish a capture-rate or human difficulty improvement. Human competitive validation pending.
+
 ## Frontline recovery · v0.5.366
 
-Both captured repair sites heal heroes at 12 HP/s. Vanguard and Bastion rival AI seek a safe faster field stop below 70% HP, within 30m, and return to combat at 85%; loss of service sends them to HQ. Capture rules, ground vehicle repair and HQ service stay unchanged. Bastion retains AA and melee-escape priorities. Local production build and all 762 tests across 88 suites passed. Human match tuning pending.
+Both captured repair sites heal heroes at 12 HP/s. Vanguard and Bastion rival AI seek a safe faster field stop below 70% HP, within 30m, and return to combat at 85%; loss of service sends them to HQ. Capture rules, ground vehicle repair and HQ service stay unchanged. Bastion retains AA and melee-escape priorities. Local production build and all 762 tests across 88 suites passed. Producer accepted the recovery improvement after testing; the opposing army did not use it in those three matches.
 
 ## Vanguard hangar arrival · v0.5.365
 

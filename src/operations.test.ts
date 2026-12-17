@@ -1,10 +1,11 @@
 import {describe,it,expect} from 'vitest';
-import {advanceDock,inDock,stableDock,hqRepairZone,incomeFor,tickProduction,LOAD_SECONDS,balancedChoice,ROLE_WEIGHT} from './operations';
-import {Army,deck} from './army';
+import {advanceDock,inDock,stableDock,hqRepairZone,incomeFor,tickProduction,LOAD_SECONDS,balancedChoice,AutoComposition,ROLE_WEIGHT} from './operations';
+import {Army,deck,combinedAirDeck,airDeck,unitCatalog} from './army';
 import {Rival} from './rival';
 import {Combat} from './combat';
 import {Territory} from './territory';
 import {Match} from './match';
+import {BattleReport} from './battle-report';
 import * as T from 'three';
 describe('warfront operations',()=>{
  it('retains partial loading during short movement, resumes and completes',()=>{let s=advanceDock({progress:0,pause:0},LOAD_SECONDS/2,true,true);expect(s.progress).toBeCloseTo(.5);s=advanceDock(s,.4,true,false);expect(s.progress).toBeCloseTo(.5);s=advanceDock(s,LOAD_SECONDS/2,true,true);expect(s.progress).toBe(1);expect(s.pause).toBe(0);});
@@ -40,5 +41,40 @@ it('picks up paid stock from the whole friendly service area and prioritizes act
 
 it('a successful frontline airlift guides paid reinforcements without a manual order or extra stock',()=>{const scene=new T.Scene(),a=new Army(scene,new T.Group()),c=new Combat(scene),t=new Territory(scene);a.credits=0;a.auto=new Set(['infantry']);a.cargo.push(deck[0]);expect(a.drop(-4,28,true,5)).toBe(true);const u=a.units[0];u.fall=0;a.ready.push(deck[0],deck[0],deck[0]);for(let i=0;i<3;i++){a.dispatchClock=0;a['dispatch'](.5,t,c);}expect(a.tactics.plan?.reason).toBe('airlift');expect(a.autoDeployed).toBe(3);expect(a.ready).toHaveLength(0);expect(a.credits).toBe(0);expect(a.units.slice(1,3).map(v=>v.lane)).toEqual([28,28]);expect(a.units[3].lane).not.toBe(28);expect(a.tactics.airliftDispatches).toBe(2);expect(a.units[0]).toBe(u);a.reset();expect(a.tactics.plan).toBeNull();expect(a.tactics.airliftDispatches).toBe(0);});
 
-import {balancedChoice as tacticalChoice} from './operations';
-it('prioritizes eligible capture infantry in a counteroffensive without overriding disabled roles',()=>{const i={id:'infantry' as const},r={id:'rocket' as const};expect(tacticalChoice([i,r],c=>c.id==='infantry'?1:0,true)).toBe(i);expect(tacticalChoice([r],()=>0,true)).toBe(r);expect(tacticalChoice([i,r],c=>c.id==='infantry'?2:0,true)).toBe(r);});
+
+describe('counteroffensive paid composition',()=>{
+ it('reserves credits for missing paid armor instead of immediately replacing cheap casualties',()=>{
+  const scene=new T.Scene(),r=new Rival(scene),c=new Combat(scene),t=new Territory(scene);t.posts.forEach(p=>p.owner='blue');r.cards=combinedAirDeck;r.credits=40;
+  r['produce'](.1,t,c,0,[]);expect(r.queue).toHaveLength(0);expect(r.credits).toBeCloseTo(41.5);
+  for(let i=0;i<29;i++)r['produce'](.1,t,c,(i+1)*.1,[]);
+  expect(r.queue[0]?.card.id).toBe('tank');expect(r.credits).toBeCloseTo(5);
+ });
+ it('only selects enabled roles, retains capturers where available, and resets its recent orders',()=>{
+  const policy=new AutoComposition(),single=deck.filter(c=>c.id==='infantry');
+  for(let i=0;i<8;i++){expect(policy.choose(single,()=>0,true)?.id).toBe('infantry');policy.paid('infantry');}
+  policy.reset();expect(policy.choose(combinedAirDeck,()=>0,true)?.id).toBe('tank');
+  for(let i=0;i<8;i++)for(let j=i+1;j<8;j++)for(let k=j+1;k<8;k++){
+   const cards=unitCatalog.filter((_,n)=>n!==i&&n!==j&&n!==k),p=new AutoComposition(),paid:string[]=[];
+   for(let n=0;n<30;n++){const c=p.choose(cards,()=>0,true)!;expect(cards).toContain(c);p.paid(c.id);paid.push(c.id);}
+   if(cards.some(c=>c.id==='infantry'||c.id==='rocket'))expect(paid.some(id=>id==='infantry'||id==='rocket')).toBe(true);
+   expect(new Set(paid).size).toBeGreaterThanOrEqual(3);
+   for(let n=3;n<paid.length;n++)expect(paid.slice(n-3,n+1).filter(id=>id==='infantry'||id==='rocket').length).toBeLessThanOrEqual(2);
+  }
+ });
+ it.each(['blue','orange'] as const)('pays for a mixed force during 72 seconds of severe immediate field attrition (%s)',side=>{
+  const scene=new T.Scene(),a=new Army(scene,new T.Group()),c=new Combat(scene),report=new BattleReport(),r=new Rival(scene,report),t=new Territory(scene),m=new Match();
+  t.posts.forEach(p=>p.owner=side==='orange'?'blue':'orange');
+  r.cards=combinedAirDeck;a.cards=airDeck;a.auto=new Set(a.cards.map(v=>v.id));a.income=15;
+  // This purposely removes every dispatched unit to reproduce the observed
+  // inventory feedback loop. It is a production stress test, not a match result.
+  for(let i=0;i<720;i++){
+   if(side==='orange'){r['produce'](.1,t,c,i*.1,[]);for(const u of c.enemies)scene.remove(u.root);c.enemies.splice(0);}
+   else{a.update(.1,-41,20,true,c,t,0,0,false,m);for(const u of a.units)scene.remove(u.root);a.units.splice(0);}
+  }
+  const stats=side==='blue'?a.report.sides.blue:report.sides.orange,counts=Object.fromEntries(Object.entries(stats).map(([k,v])=>[k,v.built]));
+  const total=Object.values(counts).reduce((n,v)=>n+v,0),capture=stats.infantry.built+stats.rocket.built;
+  console.log('COUNTER_ATTRITION',side,JSON.stringify(counts));
+  expect(total).toBeGreaterThan(10);expect(stats.tank.built).toBeGreaterThanOrEqual(5);expect(stats.aa.built).toBeGreaterThan(0);expect(stats.helicopter.built).toBeGreaterThan(0);expect(capture/total).toBeLessThan(.5);expect(side==='blue'?a.credits:r.credits).toBeGreaterThanOrEqual(0);
+  if(side==='blue')expect(stats.repair.built).toBeGreaterThan(0);
+ });
+});
