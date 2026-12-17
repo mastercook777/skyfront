@@ -8,7 +8,7 @@ import {Match,RESPAWN_SECONDS} from './match';
 import {Rival} from './rival';
 
 function rig(){
- const scene=new T.Scene(),model=new T.Group(),fx={burst:vi.fn(),heroImpact:vi.fn(),heroSmoke:vi.fn()};
+ const scene=new T.Scene(),model=new T.Group(),fx={burst:vi.fn(),jointSparks:vi.fn(),heroSmoke:vi.fn()};
  const m=new T.MeshStandardMaterial(),geo=new T.BoxGeometry(.7,1,.6);
  for(const x of [-1,0,1]){
   const mesh=new T.Mesh(geo,m);mesh.position.set(x,x+1,0);model.add(mesh);
@@ -40,7 +40,9 @@ describe('hero loss presentation',()=>{
   for(let i=0;i<19;i++)crash.update(.05);
   if(!y)expect(crash.phase).toBe('disable');
   for(let i=0;i<75;i++)crash.update(.05);
-  expect(fx.heroImpact).toHaveBeenCalledOnce();if(y)expect(fx.heroSmoke).toHaveBeenCalled();else expect(fx.heroSmoke).not.toHaveBeenCalled();
+  expect(fx.burst.mock.calls.map(call=>call[1])).toEqual([false,true]);
+  expect(fx.jointSparks).not.toHaveBeenCalled();
+  if(y)expect(fx.heroSmoke).toHaveBeenCalled();else expect(fx.heroSmoke).not.toHaveBeenCalled();
   expect(crash.active).toBe(false);expect(scene.children).toEqual([model]);
   crash.dispose();expect(disposed).not.toHaveBeenCalled();
  });
@@ -51,10 +53,17 @@ describe('hero loss presentation',()=>{
   const before=model.pelvis.position.clone(),materials=new Set(),paint=new Map<T.Material,string>();
   model.root.traverse(o=>{if(o instanceof T.Mesh){materials.add(o.material);if(o.material.color)paint.set(o.material,o.material.color.getHexString());}});
   crash.start([model.root],model.root.position,0,1,heavy,0,model);
-  crash.update(1.08);
+  crash.update(.38);
+  expect(fx.jointSparks).not.toHaveBeenCalled();
+  const contact=heavy?1.53*.51:1.28*.51;
+  crash.update(contact-.38+.005);
+  expect(fx.jointSparks).toHaveBeenCalledOnce();
+  const knee=crash.root.getObjectByName('loss-knee-0')!.getWorldPosition(new T.Vector3());
+  expect(fx.jointSparks.mock.calls[0][0].distanceTo(knee)).toBeLessThan(.001);
+  crash.update(1.08-contact-.005);
   const point=(name:string)=>crash.root.getObjectByName(name)!.getWorldPosition(new T.Vector3());
   const left=point('loss-knee-0'),right=point('loss-knee-1'),foot=point('loss-foot-1');
-  expect(crash.phase).toBe('disable');expect(fx.heroImpact).not.toHaveBeenCalled();
+  expect(crash.phase).toBe('disable');expect(fx.burst).toHaveBeenCalledTimes(1);
   expect(left.y).toBeGreaterThan(.1);expect(left.y).toBeLessThan(.62);
   expect(right.y-left.y).toBeGreaterThan(.89);expect(foot.y).toBeLessThan(.42);
   expect(crash.root.position.distanceTo(model.root.position)).toBeLessThan(.001);
@@ -65,13 +74,18 @@ describe('hero loss presentation',()=>{
   crash.root.traverse(o=>{if(o instanceof T.Mesh)survivors.add(o.material);});
   expect(survivors.size).toBeGreaterThan(3);
   expect([...survivors].some(m=>materials.has(m))).toBe(true);
+  // There is no second detonation or attached flame after the panels settle.
+  crash.update(.9);crash.update(.68);
+  expect(fx.jointSparks).toHaveBeenCalledOnce();
+  expect(fx.burst.mock.calls.map(call=>call[1])).toEqual([false,true]);
+  expect(fx.heroSmoke).not.toHaveBeenCalled();
   for(const [mat,color] of paint)expect((mat as T.MeshStandardMaterial).color.getHexString()).toBe(color);
   crash.dispose();
  });
  it('cancels an unfinished crash on reset',()=>{
   const {crash,scene,model,fx}=rig();crash.start([model],model.position,0,1,false,0);
   crash.update(.1);crash.clear();crash.update(2);
-  expect(scene.children).toEqual([model]);expect(fx.heroImpact).not.toHaveBeenCalled();
+  expect(scene.children).toEqual([model]);expect(fx.burst).toHaveBeenCalledTimes(1);
  });
  it('issues one event per lethal hit in an exchange and keeps the seven second respawn',()=>{
   const scene=new T.Scene(),combat=new Combat(scene),rival=new Rival(scene),match=new Match();

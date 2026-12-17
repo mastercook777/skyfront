@@ -3,9 +3,8 @@ import type {BattleFX} from './fx';
 import {surfaceY} from './vegetation';
 import {isWater} from './map';
 import {disabledPose,type LossRig} from './hero-disable';
-import {LossVfx} from './hero-loss-vfx';
 
-type Effects=Pick<BattleFX,'heroSmoke'|'heroImpact'|'burst'>;
+type Effects=Pick<BattleFX,'heroSmoke'|'jointSparks'|'burst'>;
 type Panel={mesh:T.Mesh;box:T.Box3;weight:number};
 type Section={group:T.Group;offset:T.Vector3;axis:T.Vector3;half:T.Vector3;speed:number;lift:number;spin:number};
 const up=new T.Vector3(0,1,0);
@@ -36,7 +35,6 @@ function snapshot(roots:T.Object3D[],origin:T.Vector3,heading:number){
 }
 
 export class HeroCrash{
- private light?:LossVfx;
  readonly root=new T.Group();
  private sections:Section[]=[];
  private pose?:ReturnType<typeof disabledPose>;
@@ -47,7 +45,6 @@ export class HeroCrash{
  private yaw=new T.Quaternion();
  private roll=1;
  private airborne=false;
- private heavy=false;
  private broken=false;
  private duration=0;
  private point=v();
@@ -69,15 +66,14 @@ export class HeroCrash{
  get active(){return this.root.parent!==null;}
  get phase(){return !this.active?'clear':this.broken?'debris':this.airborne?'fall':'disable';}
  constructor(private scene:T.Scene,private fx:Effects){this.root.name='hero-crash';}
- clear(){this.light?.clear();this.root.removeFromParent();this.root.clear();this.sections=[];this.pose=undefined;for(const mat of this.burnt.values())mat.dispose();this.burnt.clear();}
- dispose(){this.clear();this.light?.dispose();this.light=undefined;}
+ clear(){this.root.removeFromParent();this.root.clear();this.sections=[];this.pose=undefined;for(const mat of this.burnt.values())mat.dispose();this.burnt.clear();}
+ dispose(){this.clear();}
 
  start(roots:T.Object3D[],position:T.Vector3,heading:number,form:number,heavy:boolean,speed:number,rig?:LossRig){
   this.clear();
   const {parts,bounds}=snapshot(roots,position,heading);
   if(!parts.length){this.fx.burst(position,true);return;}
-  this.light??=new LossVfx();
-  this.age=this.nextSmoke=0;this.broken=false;this.heavy=heavy;
+  this.age=this.nextSmoke=0;this.broken=false;
   this.yaw.setFromAxisAngle(up,heading);
   this.airborne=form<.75&&position.y>1;
   const center=bounds.getCenter(v());
@@ -98,7 +94,7 @@ export class HeroCrash{
    for(const p of parts){p.mesh.matrix.premultiply(offset);assembly.add(p.mesh);}
   }
   this.root.position.copy(this.origin);this.scene.add(this.root);
-  this.fx.burst(this.origin,false);
+  this.fx.burst(this.pose?.shoulder.getWorldPosition(this.point)??this.origin,false);
  }
 
  // Rebase each panel at the instant of separation, keeping the paint, trim
@@ -178,21 +174,24 @@ export class HeroCrash{
     this.root.position.y=T.MathUtils.lerp(this.origin.y,floor+.72,t*t);
     if(this.age>=this.nextSmoke){
      this.point.set(1.04*this.roll,.64,-1.65).applyQuaternion(this.root.quaternion).add(this.root.position);
-     this.light!.sample(this.point,this.age);this.fx.heroSmoke(this.point,t);this.nextSmoke=this.age+.051;
+     this.fx.heroSmoke(this.point,t);this.nextSmoke=this.age+.09;
     }
     this.impact.copy(this.root.position);
    }else{
     this.pose?.pose(t);
+    // A single contact cue when the knee locks. Hold still until separation.
+    if(this.pose&&t>=.51&&this.age-dt<this.duration*.51){
+     this.fx.jointSparks(this.pose.knee.getWorldPosition(this.point));
+    }
     this.impact.copy(this.origin);
     if(this.pose)this.impact.y+=(4.08-1.63*smooth(t,.08,.51))*this.root.children[0].scale.y;
    }
    if(t>=1){
-    this.broken=true;this.fx.heroImpact(this.impact);this.separate();
+    this.broken=true;this.fx.burst(this.impact,true);this.separate();
    }
   }
   const age=this.age-this.duration;
   if(age>=2.9){this.clear();return;}
   if(this.broken)this.debris(age);
-  this.light!.draw(this.scene,this.impact,this.age,this.duration,air,this.yaw,this.heavy,this.root.children);
  }
 }

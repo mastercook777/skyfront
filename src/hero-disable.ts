@@ -34,6 +34,8 @@ export function disabledPose(r:LossRig,root:T.Group){
   o.quaternion.copy(bind.get(o)!).slerp(new T.Quaternion().setFromEuler(new T.Euler(x,y,z)),k);
  };
  return {
+  // Sparks originate on the visible joints, following the detached pose.
+  shoulder:legs[1].arm,knee:legs[0].knee,
   mount(src:T.Object3D,mesh:T.Mesh){
    let group=body;
    for(let n:T.Object3D|null=src;n&&n!==r.root;n=n.parent){

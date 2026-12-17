@@ -182,18 +182,10 @@ export class BattleFX{
   const road=surface==='road',c=road?0xb6b3a6:0xc1b08a;
   for(let i=0;i<3;i++){const a=heading+Math.PI+(i-1)*1.25;const p=new T.Vector3(pos.x+Math.sin(a)*.27,surfaceY(pos.x,pos.z)+.22,pos.z+Math.cos(a)*.27);this.cloud(p,c,.48+stride*.22,1.55+stride*1.05,.46+stride*.13,new T.Vector3(Math.sin(a)*(1.25+stride),.12,Math.cos(a)*(1.25+stride)),road?.48:.67,.40);}
  }
- // Cosmetic only: the existing damage exchange has already resolved.
+ // Loss cues share the ordinary hit palette, particle pool and lifetime limits.
+ jointSparks(p:T.Vector3){this.sparks(p,3,2.8);}
  heroSmoke(p:T.Vector3,t:number){
-  this.cloud(p,t<.4?0x413f40:0x282930,.54,1.65+t,.84,new T.Vector3(.34,1.42,.08),.84);
-  this.cloud(p,0xff742b,.39,1.48,.28,new T.Vector3(0,.88,0),.92);
-  this.particle(p,0xffcc65,.46,.09,.14,new T.Vector3(0,1.45,0));
- }
- heroImpact(p:T.Vector3){
-  battleAudio.play('explosion',p,1);
-  if(!isWater(p.x,p.z)){
-   this.onGroundDisturbance?.(p.x,p.z,5.2,1.6);
-   this.mark(p,5.7,true,true);
-  }
+  this.cloud(p,t<.4?0x525556:0x3b4142,.78,2.58+t,1.05,new T.Vector3(.34,1.25,.08),.76);
  }
  landingDust(x:number,z:number){
   if(isWater(x,z))return;this.onGroundDisturbance?.(x,z,6.2,1.8);

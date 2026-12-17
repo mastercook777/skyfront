@@ -1,4 +1,4 @@
-# Current handoff — v0.5.344
+# Current handoff — v0.5.345
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -10,9 +10,9 @@ Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [Full preview](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=343) · [W comparison](https://mastercook777.github.io/skyfront/sfx-lab/index.html?rev=341#W2). Producer provisionally accepted W1 and W2. W2 now accompanies seven new cue groups in the departure rehearsal. Pause or finish to review sections and solo the effects. FIGHTER omits transfer and folding. Full mix awaits listening review. Gameplay audio and standard Hub unaffected.
 
-## Hero loss · v0.5.342 · review only
+## Hero loss · v0.5.345 · review only
 
-[Vanguard](https://mastercook777.github.io/skyfront/game.html?downReview=1&comms=1&voicePool=r12&battleRadio=c02) · [Bastion](https://mastercook777.github.io/skyfront/game-astra.html?model=bastion&downReview=1&comms=1&voicePool=r12&battleRadio=c02). Each button starts a fresh match. Ground loss now kneels in place with arcing before separation. Flight retains its path. Check the heat-darkened panels and embers at match scale or toggle 近看 for a closer look. REDEPLOY still runs for seven seconds. No production promotion. See [combat](modules/combat.md).
+[Vanguard](https://mastercook777.github.io/skyfront/game.html?downReview=1&comms=1&voicePool=r12&battleRadio=c02) · [Bastion](https://mastercook777.github.io/skyfront/game-astra.html?model=bastion&downReview=1&comms=1&voicePool=r12&battleRadio=c02). Each button starts a fresh match. Use the shared battlefield hit effects. A small shoulder hit, brief knee sparks and one standard burst replace the special arc and fire treatment. Check the fall and clean debris at match scale or toggle 近看. Future impact upgrades should cover the battlefield together. REDEPLOY still runs for seven seconds. No production promotion. See [combat](modules/combat.md).
 
 ## Battle comms · v0.5.337
 
