@@ -25,7 +25,7 @@ import {Melee,bastionMelee,vanguardMelee} from './melee';
 import {warPhase} from './war';
 import {HQ_X,POST_X,walkable,safeStep,navigator,waypoint,cityFlightHeight,landingPoint,canLand,nearestLane,LIMIT_X,LIMIT_Z,type Point} from './map';
 import {stockServicePoints,selectPost,counterattackPost,dispatchSpawn,dispatchable,TacticalDispatch,type Supply} from './logistics';
-import {repairActive} from './repair-sites';
+import {repairActive,REPAIR_HOLD_RADIUS,RECOVERY_TARGET_RATIO} from './repair-sites';
 import type {Territory} from './territory';
 import type {Combat,Enemy} from './combat';
 import {airliftLanding,defenseGoal,planAirlift,FIELD_PICKUP_RADIUS,type LiftGoal,type LiftPlan} from './tactical-airlift';
@@ -198,9 +198,12 @@ export class Rival{
   this.liftClock+=dt;this.liftWait=Math.max(0,this.liftWait-dt);for(const u of this.carried.values()){u.cd=Math.max(0,u.cd-dt);u.shieldTime=Math.max(0,u.shieldTime-dt);if(!u.shieldTime)u.shield=0;}
   const hq=defenseGoal(friends,playerGround&&combat.hp>0?{x:px,z:pz}:null);
   this.decision-=dt;this.formHold=Math.max(0,this.formHold-dt);
-  const recovering=this.state==='RECOVER'&&this.hp<this.maxHp*.85;
-  const localRepair=!recovering&&this.hp<this.maxHp*.65?territory.repairs.recoverySite(p,this.hp,this.maxHp,'orange'):undefined;
-  const wantsRecovery=this.hp<this.maxHp*.32||recovering||!!localRepair&&distance>9;
+  const recovering=this.state==='RECOVER'&&this.hp<this.maxHp*RECOVERY_TARGET_RATIO;
+  // Both frames may take a short, safe field-repair break before critical HP.
+  // Do not interrupt cargo delivery or urgent HQ relief for a discretionary stop.
+  const localRepair=!recovering&&this.hp<this.maxHp*.70?territory.repairs.recoverySite(p,this.hp,this.maxHp,'orange'):undefined;
+  const fieldDestination=recovering?territory.repairs.sites.find(s=>s.id===this.recoverySite&&repairActive(s,'orange')):localRepair;
+  const wantsRecovery=this.hp<this.maxHp*.32||recovering||!!localRepair&&distance>9&&!this.cargo.length&&!hq;
   // VF-01 exploits its mobility to land directly inside blade range instead
   // of trading rifle damage at the old 10m standoff. Keep a bounded commitment:
   // cargo delivery, distant HQ emergencies and genuine recovery outrank a duel.
@@ -318,7 +321,7 @@ export class Rival{
   }else if(this.bastion&&this.ground&&this.form>.95&&!wantsRecovery&&(closeBash||this.bastion.melee.active)){
    // Stand and use the weak physical attack instead of kiting a closing blade.
    this.state='CLOSE COMBAT';this.liftPlan=null;this.dock=null;this.load=0;this.lostContact=0;
-  }else if(this.bastion&&!this.ground&&contested&&this.form===0){
+  }else if(this.bastion&&!this.ground&&contested&&this.form===0&&!(wantsRecovery&&fieldDestination&&!airDanger)){
    this.liftPlan=null;this.dock=null;this.load=0;this.state='LAND TO FIGHT';
    if(canLand(p.x,p.z)){
     if(this.cargo.length)this.drop(combat,friends);
@@ -327,12 +330,15 @@ export class Rival{
    if(!this.ground){const approach=landingPoint(this.cargo.length&&canLand(p.x,p.z)?HQ_X-10:p.x,this.cargo.length&&canLand(p.x,p.z)?0:p.z)??landingPoint(HQ_X-10,0);if(approach)this.move(dt,approach.x,approach.z);}
   }else if(wantsRecovery){
    if(!recovering)this.recoverySite=localRepair?.id??null;
-   const site=territory.repairs.sites.find(s=>s.id===this.recoverySite&&repairActive(s,'orange'));
+   const site=fieldDestination;
    if(!site)this.recoverySite=null;
    this.liftPlan=null;this.state='RECOVER';this.dock=null;this.load=0;
-   if(!this.bastion||!contested)this.requestForm(false,true);
-   else if(this.ground)this.bastionAI.groundRecoverySeconds+=dt;
-   if(site){if(Math.hypot(p.x-site.x,p.z-site.z)>5.8)this.move(dt,site.x,site.z);}
+   const inService=!!site&&Math.hypot(p.x-site.x,p.z-site.z)<=REPAIR_HOLD_RADIUS;
+   // Keep the current form while safely receiving service. Bastion still
+   // avoids voluntary takeoff under ground/AA pressure while making its retreat.
+   if(!inService&&(!this.bastion||!contested))this.requestForm(false,true);
+   else if(this.bastion&&this.ground)this.bastionAI.groundRecoverySeconds+=dt;
+   if(site){if(!inService)this.move(dt,site.x,site.z);}
    else this.move(dt,HQ_X-10,0);
   }
   else if(rushing){

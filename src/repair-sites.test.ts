@@ -16,7 +16,7 @@ describe('independent tactical repair sites',()=>{
    const step=(dt:number,units:RepairUnit[])=>n.update(dt,side==='blue'?units:[],side==='orange'?units:[],side==='blue'?h:undefined,side==='orange'?h:undefined);
    step(5,[tank]);expect(s.owner).toBe('neutral');expect(h.hp).toBe(30);expect(tank.hp).toBe(50);
    for(let i=0;i<4;i++)step(1,[inf,tank]);expect(s.owner).toBe('neutral');step(1,[inf,tank]);expect(s.owner).toBe(side);
-   const before=h.hp,armor=tank.hp;step(1,[inf,tank]);expect(h.hp-before).toBeCloseTo(6);expect(tank.hp-armor).toBeCloseTo(3);expect(inf.hp).toBe(50);
+   const before=h.hp,armor=tank.hp;step(1,[inf,tank]);expect(h.hp-before).toBeCloseTo(12);expect(tank.hp-armor).toBeCloseTo(3);expect(inf.hp).toBe(50);
    expect(t.blue+t.orange).toBe(0);expect(t.posts.length).toBe(3);expect(t.supplyReady('A',side)).toBe(false);expect(n.captures[side]).toBe(1);
   }
  });
@@ -24,9 +24,9 @@ describe('independent tactical repair sites',()=>{
   const n=new RepairNetwork(new T.Scene()),s=n.sites[0];s.owner='blue';s.progress=1;
   const tank=unit('tank',0,s.z),dead=unit('tank',0,s.z,-28,0),fall=unit('tank',0,s.z,-28,20,2),hero={x:0,z:s.z,hp:50,maxHp:100,ground:false},enemy={x:0,z:s.z,hp:100,maxHp:100,ground:true};
   n.update(1,[tank,dead,fall],[],hero,enemy);expect(repairActive(s,'blue')).toBe(false);expect(hero.hp).toBe(50);expect(tank.hp).toBe(50);
-  enemy.ground=false;n.update(1,[tank,dead,fall],[],hero,enemy);expect(hero.hp).toBe(56);expect(tank.hp).toBe(53);expect(dead.hp).toBe(0);expect(fall.hp).toBe(20);
-  const raider=unit('tank',6,s.z);n.update(1,[tank],[raider],hero);expect(hero.hp).toBe(56);expect(s.owner).toBe('blue');
-  hero.hp=99;tank.hp=99;n.update(1,[tank],[],hero);expect(hero.hp).toBe(100);expect(tank.hp).toBe(100);expect(n.healed.blue).toBeCloseTo(11);
+  enemy.ground=false;n.update(1,[tank,dead,fall],[],hero,enemy);expect(hero.hp).toBe(62);expect(tank.hp).toBe(53);expect(dead.hp).toBe(0);expect(fall.hp).toBe(20);
+  const raider=unit('tank',6,s.z);n.update(1,[tank],[raider],hero);expect(hero.hp).toBe(62);expect(s.owner).toBe('blue');
+  hero.hp=99;tank.hp=99;n.update(1,[tank],[],hero);expect(hero.hp).toBe(100);expect(tank.hp).toBe(100);expect(n.healed.blue).toBeCloseTo(17);
   n.reset();expect(s.owner).toBe('neutral');expect(n.healed.blue).toBe(0);
  });
  it('does not progress capture against a defender and allows neutralization and recapture',()=>{
@@ -53,8 +53,40 @@ describe('independent tactical repair sites',()=>{
    expect(s.owner).toBe(side);
   }
  });
- it('rival chooses a useful safe station and falls back to HQ when it becomes threatened',()=>{
-  const scene=new T.Scene(),t=new Territory(scene),c=new Combat(scene),r=new Rival(scene),m=new Match(),s=t.repairs.sites[0];s.owner='orange';s.progress=-1;r.root.position.set(0,5,s.z);r.hp=r.maxHp*.63;r.credits=0;r.dispatchClock=100;
+ it('prefers the faster friendly station over HQ and ignores neutral or threatened sites',()=>{
+  const n=new RepairNetwork(new T.Scene()),[a,b]=n.sites;a.owner='orange';a.progress=-1;b.owner='orange';b.progress=-1;
+  const p={x:0,z:2};expect(n.recoverySite(p,90,175,'orange')).toBe(b);
+  b.orangeThreatened=true;expect(n.recoverySite(p,90,175,'orange')).toBe(a);
+  a.owner='neutral';expect(n.recoverySite(p,90,175,'orange')).toBeUndefined();
+  expect(n.recoverySite({x:44,z:0},90,175,'orange')).toBeUndefined();
+ });
+ it.each(['vanguard','bastion'] as const)('%s flies to a safe field site, heals to 85%%, and resumes its normal orders',frame=>{
+  const scene=new T.Scene(),t=new Territory(scene),c=new Combat(scene),r=new Rival(scene,undefined,frame),m=new Match(),s=t.repairs.sites[1];
+  s.owner='orange';s.progress=-1;r.root.position.set(17,5,s.z);r.hp=r.maxHp*.68;r.cards=[];r.credits=0;r.dispatchClock=1000;
+  const before=r.hp,step=()=>{
+   r.update(.05,t,c,m,[],-41,-20,false);
+   const h={x:r.root.position.x,z:r.root.position.z,hp:r.hp,maxHp:r.maxHp,ground:r.ground&&r.form>.95};
+   t.repairs.update(.05,[],[],undefined,h);r.hp=h.hp;
+  };
+  step();expect(r.state).toBe('RECOVER');expect(r.recoverySite).toBe(s.id);
+  for(let i=0;i<160&&r.hp<r.maxHp*.85;i++)step();
+  expect(r.hp).toBeGreaterThanOrEqual(r.maxHp*.85);expect(t.repairs.healed.orange).toBeCloseTo(r.hp-before);
+  expect(Math.hypot(r.root.position.x-s.x,r.root.position.z-s.z)).toBeLessThan(7);
+  step();expect(r.state).not.toBe('RECOVER');expect(r.recoverySite).toBeNull();
+ });
+ it('Bastion takes the safe field-repair route rather than aborting flight for nearby ground-only contact',()=>{
+  const scene=new T.Scene(),t=new Territory(scene),c=new Combat(scene),r=new Rival(scene,undefined,'bastion'),m=new Match(),s=t.repairs.sites[1];
+  s.owner='orange';s.progress=-1;r.root.position.set(17,5,s.z);r.hp=r.maxHp*.68;r.cards=[];
+  r.update(.05,t,c,m,[],29,s.z,true);
+  expect(r.state).toBe('RECOVER');expect(r.recoverySite).toBe(s.id);expect(r.ground).toBe(false);expect(r.root.position.x).toBeLessThan(17);
+ });
+ it.each(['vanguard','bastion'] as const)('%s keeps ground form while recovering inside the safe service zone',frame=>{
+  const scene=new T.Scene(),t=new Territory(scene),c=new Combat(scene),r=new Rival(scene,undefined,frame),m=new Match(),s=t.repairs.sites[0];
+  s.owner='orange';s.progress=-1;r.root.position.set(0,0,s.z);r.ground=true;r.form=1;r.hp=r.maxHp*.6;r.cards=[];
+  r.update(.05,t,c,m,[],-41,20,false);expect(r.state).toBe('RECOVER');expect(r.recoverySite).toBe(s.id);expect(r.ground).toBe(true);
+ });
+ it.each(['vanguard','bastion'] as const)('%s chooses a useful safe station and falls back to HQ when it becomes threatened',frame=>{
+  const scene=new T.Scene(),t=new Territory(scene),c=new Combat(scene),r=new Rival(scene,undefined,frame),m=new Match(),s=t.repairs.sites[0];s.owner='orange';s.progress=-1;r.root.position.set(0,5,s.z);r.hp=r.maxHp*.63;r.credits=0;r.dispatchClock=100;
   r.update(.05,t,c,m,[],-41,20,false);expect(r.state).toBe('RECOVER');expect(r.recoverySite).toBe(s.id);expect(r.root.position.x).toBe(0);
   s.orangeThreatened=true;r.update(.05,t,c,m,[],-41,20,false);expect(r.recoverySite).toBeNull();expect(r.root.position.x).toBeGreaterThan(0);
  });

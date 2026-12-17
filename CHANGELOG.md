@@ -1,3 +1,7 @@
+## v0.5.366 — Frontline recovery
+- Double both captured repair sites' hero healing from 6 to 12 HP/s; retain HQ at 18 HP/s and ground vehicle repair at 3% max HP/s.
+- Both rival frames consider a safe, faster field stop below 70% HP (within 30m), commit to 85% and fall back to HQ if service is lost. Bastion can continue a safe recovery flight past ground contact while retaining AA and emergency escape priorities. Preserve form inside service and avoid discretionary recovery during cargo delivery or urgent HQ relief.
+
 ## v0.5.365 — Vanguard hangar arrival
 - Raise Vanguard through the C2 dock on entry and after battle. Reuse the departure platform sound quietly under Ready Room music and settle immediately for reduced motion or early navigation.
 

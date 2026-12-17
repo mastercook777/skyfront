@@ -6,7 +6,8 @@ import {createRepairStation} from './facilities';
 import {HQ_X,type Point} from './map';
 import type {Owner} from './territory';
 
-export const REPAIR_RADIUS=7,CAPTURE_RADIUS=4.8,HERO_REPAIR_RATE=6,ARMOR_REPAIR_RATE=.03;
+export const REPAIR_RADIUS=7,CAPTURE_RADIUS=4.8,HERO_REPAIR_RATE=12,ARMOR_REPAIR_RATE=.03;
+export const REPAIR_HOLD_RADIUS=REPAIR_RADIUS-1.2,RECOVERY_TARGET_RATIO=.85;
 type Side='blue'|'orange';
 export type RepairUnit={hp:number;fall:number;lane:number;card:{id:string;hp:number};repairDrop?:boolean;carried?:boolean;root:{position:Point}};
 export type RepairHero=Point&{hp:number;maxHp:number;ground:boolean};
@@ -56,9 +57,9 @@ export class RepairNetwork{
  }
  // Compare recovery-and-return time including round-trip flight distance and the different heal rates.
  recoverySite(p:Point,hp:number,maxHp:number,side:Side){
-  const dir=side==='blue'?1:-1,missing=Math.max(0,maxHp*.85-hp),home={x:-dir*(HQ_X-16),z:Math.max(-12,Math.min(12,p.z))};
+  const dir=side==='blue'?1:-1,missing=Math.max(0,maxHp*RECOVERY_TARGET_RATIO-hp),home={x:-dir*(HQ_X-16),z:Math.max(-12,Math.min(12,p.z))};
   const homeTime=2*dist(p,home)/18+missing/18;
-  return this.sites.filter(s=>repairActive(s,side)&&dist(p,s)<24).map(s=>({s,time:2*Math.max(0,dist(p,s)-REPAIR_RADIUS+1)/18+missing/HERO_REPAIR_RATE})).sort((a,b)=>a.time-b.time).find(a=>a.time<homeTime)?.s;
+  return this.sites.filter(s=>repairActive(s,side)&&dist(p,s)<30).map(s=>({s,time:2*Math.max(0,dist(p,s)-REPAIR_HOLD_RADIUS)/18+missing/HERO_REPAIR_RATE})).sort((a,b)=>a.time-b.time).find(a=>a.time<homeTime)?.s;
  }
  update(dt:number,blue:readonly RepairUnit[],orange:readonly RepairUnit[],blueHero?:RepairHero,orangeHero?:RepairHero){
   const b=blue.filter(live),o=orange.filter(live);

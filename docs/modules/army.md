@@ -22,6 +22,6 @@ HQ also serves ground units. Both teams need 12 secure seconds to link a post. E
 - At 0/75/150 seconds the combined cap is 36/42/48 and dispatch cadence 1.5/1.25/1 seconds. Two production bays become three at 75 seconds. Shared queue and stock cap 14, per-role cap four.
 - Blocked dispatch tries alternate legal exits, retaining stock on failure. Shared tactical plans prioritize two dispatches in three, leaving one for other lanes. Meaningful landed transfers of at least 10 m can trigger 16 seconds of support. No manual lane orders.
 - LOAD/C prioritizes existing troops within 3.1 m, then compatible paid stock inside HQ service or a linked post's 5.7 m radius. Tap once or hold 0.24 seconds then repeat every 0.12 seconds. Start with three cargo slots. Blocked drops retain cargo. Preserve transferred unit identity, HP and shield decay without repeated XP.
-- Repair sites use 4.8 m capture and 7 m service. Hostile ground presence cuts service. Heroes recover 6 HP/s and landed vehicles 3% max HP/s. These sites grant no income, dispatch or victory points.
+- Repair sites use 4.8 m capture and 7 m service. Hostile ground presence cuts service. Heroes recover 12 HP/s and landed vehicles 3% max HP/s. These sites grant no income, dispatch or victory points.
 
 See [warfield](warfield.md) for geometry and [earlier tuning and visual references](https://github.com/mastercook777/skyfront/blob/d0204b08b0cdf9ccb94bfecd888a95e4ae3bb3e3/docs/modules/army.md) for historical values. Source and regression tests govern current gameplay.

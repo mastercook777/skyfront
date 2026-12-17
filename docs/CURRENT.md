@@ -1,6 +1,10 @@
-# Current handoff — v0.5.365
+# Current handoff — v0.5.366
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Frontline recovery · v0.5.366
+
+Both captured repair sites heal heroes at 12 HP/s. Vanguard and Bastion rival AI seek a safe faster field stop below 70% HP, within 30m, and return to combat at 85%; loss of service sends them to HQ. Capture rules, ground vehicle repair and HQ service stay unchanged. Bastion retains AA and melee-escape priorities. Local production build and all 762 tests across 88 suites passed. Human match tuning pending.
 
 ## Vanguard hangar arrival · v0.5.365
 
