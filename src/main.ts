@@ -1,3 +1,4 @@
+import {sceneCanvas} from './scene-webgl';
 import type {Result} from './result-voice';
 import {PadInput,connectedPad,padKeys,padLabels,padFocus,padConfirm,padStatus,padClearSelection} from './gamepad';
 import './gamepad.css';
@@ -70,7 +71,7 @@ type BattleGroundMotion={pose:typeof poseMech;setBackstep?(weight:number):void;p
 type PlayableLabRig=LossRig&{muzzles:T.Object3D[];salvoPorts?:T.Object3D[][];advance?(phase:number,distance:number,stride:number):number;update(form:number,phase?:number,stride?:number,aim?:number|null,frame?:PlayableFrame):void};
 export type PracticeReview={rate:number;bastionDemo?:boolean;run?:(distance:number,drawSaber?:boolean)=>void};
 export type BattleMechVisual={frame?:HeroFrame;review?:PracticeReview;createPlayable?:()=>PlayableLabRig;backstepPreview?:boolean;createRetreat?:()=>RetreatController;trial?:GroundTrial;createGroundMotion?:()=>BattleGroundMotion;create:typeof createMech;pose:typeof poseMech;aircraft?:()=>T.Group;matchForms?:(plane:T.Group,mech:ReturnType<typeof createMech>)=>void;packForm?:(bridge:TransformationRig)=>void};
-export function mountBattle(scope:SceneScope,route=new URL(location.href),mechVisual:BattleMechVisual=productionBattleVisual(route.searchParams,scope.departureLink?.frame)){
+export async function mountBattle(scope:SceneScope,route=new URL(location.href),mechVisual:BattleMechVisual=productionBattleVisual(route.searchParams,scope.departureLink?.frame)){
 const battleFrame=mechVisual.frame??'vanguard',initialHeroHP=baseHeroHP(battleFrame);
 const rivalFrame:HeroFrame=route.searchParams.get('rival')==='bastion'?'bastion':'vanguard';
 const simRequested=route.searchParams.get('sim')==='1';let simCourse=parseCourse(route.searchParams.get('course')),flightGate=0,courseGoals=new CourseObjectives(simCourse);
@@ -96,7 +97,11 @@ app.innerHTML=`<main id="game"><div id="viewport"></div>
 <section id="deckDialog" role="dialog" aria-modal="true" aria-labelledby="deckTitle" hidden><div class="deckShell"><header class="deckHead"><div><small>SKYFRONT / ${battleFrame==='bastion'?'BASTION':rivalFrame==='bastion'?'VS BASTION':'MISSION CONFIG'}</small><h2 id="deckTitle">Army Deck <span id="deckCount">5 / 5</span></h2></div><button id="deckCancel" aria-label="Close army deck">×</button></header><div class="deckSelection"><div class="deckSelectionHead"><strong>YOUR LINEUP</strong><small>Tap a slot to remove</small></div><div id="deckSlots"></div></div><div id="deckBody" tabindex="0"><div class="deckCatalogHead"><strong>AVAILABLE UNITS</strong><small>Choose 5 · automatic production</small></div><div id="deckChoices"></div><div class="deckOptions"><label>Quick preset <select id="deckQuick"><option value="">Choose preset</option></select></label><label>Rival army <select id="opponentDeck"><option value="varied">Varied AI</option><option value="mirror">Mirror my deck</option></select></label></div><p id="deckWarning" role="status"></p></div><footer class="deckFoot"><span id="deckCost"></span><button id="deckLaunch">DEPLOY · START BATTLE</button></footer></div></section><div id="respawnHud" hidden></div><section id="matchEnd" role="dialog" aria-modal="true" aria-labelledby="matchResult" hidden><div class="resultCard"><div class="resultHeader"><small>MATCH COMPLETE · v${CURRENT_VERSION}</small><h2 id="matchResult"></h2><p id="matchSummary"></p><button id="resultUpdate" hidden>Update &amp; restart</button></div><div class="resultBody" tabindex="0" aria-label="Match statistics and builds"><div id="matchOverview"></div><div id="matchDecks"></div><details id="resultDetails"><summary>Detailed tactical report</summary><div id="matchStats"></div><div id="matchBuild"></div><div id="battleReport"></div><button id="exportBattleReport" type="button">EXPORT REPORT · JSON</button></details></div><div class="resultShare"><button id="copyBattleReport" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="13" rx="1"/><path d="M16 8V3H4V16H8"/></svg><span id="copyReportLabel">COPY BATTLE REPORT</span></button><span id="copyReportStatus" role="status" aria-live="polite"></span></div><div id="copyReportFallback" hidden><label for="copyReportText">Select all and copy the report</label><textarea id="copyReportText" readonly rows="3" spellcheck="false"></textarea><button id="closeReportFallback" type="button">CLOSE</button></div><div class="resultActions"><button id="replay">REMATCH</button><button id="changeDeck">CHANGE DECK</button><button id="returnPractice">PLAYGROUND</button></div></div></section><div id="error" hidden role="alert"></div></main><div id="updateNotice" hidden role="dialog" aria-modal="true" aria-labelledby="updateHeading"><section class="updateCard"><small>SKYFRONT · SOFTWARE UPDATE</small><h2 id="updateHeading">New update available</h2><p id="updateMessage"></p><div class="updateActions"><button id="updateLater">Later</button><button id="updateNow">Update &amp; restart</button></div></section></div>`;
 const el=<E extends HTMLElement=HTMLElement>(id:string)=>(id==='app'?app:app.querySelector('#'+id))! as E;
 let renderer:T.WebGLRenderer;
-try{renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}
+try{
+ const canvas=await sceneCanvas(scope,'battle','high-performance');
+ if(!canvas||!scope.active)return;
+ renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+}
 catch(e){el('error').hidden=false;el('error').textContent='WebGL could not start. Try another browser or enable hardware acceleration.';throw e;}
 scope.own(()=>{renderer.dispose();renderer.forceContextLoss();});
 renderer.setPixelRatio(battleRenderRatio(window.devicePixelRatio,matchMedia('(pointer:coarse)').matches));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.13;
@@ -284,7 +289,16 @@ if(sector){
  scope.events(window).addEventListener('mousemove',e=>{if(fullSalvo?.preparing&&salvoSource==='mouse'&&(e.buttons&2))salvoMouse={x:e.clientX,y:e.clientY};});
 }
 const specialInput=new SpecialWeaponInput(fullSalvo??lockWeapon),lockDisplay=new LockDisplay<MissileTarget>(el('lockOverlay'),scene,LOCK_RANGE,hero.missileProfile.targets+1);
-scope.own(()=>lockDisplay.dispose());scope.events(renderer.domElement).addEventListener('webglcontextrestored',()=>lockDisplay.prewarm(renderer));
+scope.own(()=>lockDisplay.dispose());
+let displayLost=false;
+scope.events(renderer.domElement).addEventListener('webglcontextlost',event=>{
+ event.preventDefault();displayLost=true;clearInput();
+ el('error').textContent='Restoring 3D display…';el('error').hidden=false;
+});
+scope.events(renderer.domElement).addEventListener('webglcontextrestored',()=>{
+ displayLost=false;last=performance.now();el('error').hidden=true;clearInput();
+ renderer.shadowMap.needsUpdate=true;lockDisplay.prewarm(renderer);
+});
 function setActionState(id:string,state:ActionState,progress:number,message:string){
  const b=el(id),v=String(Math.round(Math.max(0,Math.min(1,progress))*100))+'%';
  if(b.dataset.state!==state)b.dataset.state=state;
@@ -802,6 +816,7 @@ function drawSimulatorBuild(now:number){
 let reviewAim:T.Vector3|null=null;
 function frame(now:number){
  if(!scope.active)return;
+ if(displayLost){last=now;scope.frame(frame);return;}
  pollPad();
  const trial=session==='playground'?mechVisual?.trial:undefined;
  if(trial?.rate===0){

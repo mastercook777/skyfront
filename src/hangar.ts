@@ -1,3 +1,4 @@
+import {sceneCanvas} from './scene-webgl';
 import './hangar-briefing.css';
 import {installMrMenu} from './hangar-mr';
 import * as T from 'three';
@@ -156,7 +157,10 @@ async function build(){
  if(!scope.active)return;app.dataset.boot='renderer';
 
  const service=seated&&!route.searchParams.has('bay');
- const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:service?'high-performance':'low-power'});scope.own(()=>{renderer.dispose();renderer.forceContextLoss();});
+ const powerPreference=service?'high-performance':'low-power';
+ const canvas=await sceneCanvas(scope,'hub',powerPreference);
+ if(!canvas||!scope.active)return;
+ const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference});scope.own(()=>{renderer.dispose();renderer.forceContextLoss();});
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
  const linked=mr&&scope.runtime;

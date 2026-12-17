@@ -1,6 +1,10 @@
-# Current handoff — v0.5.372
+# Current handoff — v0.5.373
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Scene graphics recovery · v0.5.373
+
+[Title to Hub](https://mastercook777.github.io/skyfront/?preview=title&rev=373). Keep normal rendering settings on first success. Recover a refused context on the same canvas and suspend combat on display loss. See [runtime](modules/runtime.md). Build, 774 unit tests and desktop Chrome startup denial, retry and forced loss/restore checks passed. Normal desktop and emulated touch title, Hub, sortie and return preserved normal settings and a single audio context. The older five-second departure marker check also fails on v0.5.372. Physical GPU reproduction remains pending.
 
 ## BASTION released · v0.5.371
 

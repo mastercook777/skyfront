@@ -5,7 +5,7 @@ import {activateAudio,suspendAudio} from './runtime-audio';
 import {setRuntimeNavigation,transitionTo,revealScene,setRuntimePrefetch} from './scene-transit';
 declare const __SKYFRONT_VERSION__:string;
 type Scene='opening'|'hub'|'battle';
-type Mount=(scope:SceneScope,route:URL)=>void;
+type Mount=(scope:SceneScope,route:URL)=>void|Promise<void>;
 type Presentation={body:string;styles:{href?:string;text?:string;media:string;id:string;release:string|null}[];mount:Mount};
 const root=document.documentElement;
 const base=new URL(import.meta.env.BASE_URL,location.href);
@@ -122,7 +122,9 @@ async function navigate(route:URL){
   document.body.removeAttribute('style');document.body.innerHTML=p.body;if(departure&&!departure.cover.isConnected)document.body.append(departure.cover);
   for(const el of styles)(el as HTMLStyleElement|HTMLLinkElement).media=el.dataset.runtimeMedia??'all';
   root.dataset.runtimeScene=scene;root.dataset.runtimeMount=String(++serial);delete root.dataset.sortieCommand;
-  const owner=scope=new SceneScope(true);owner.departureLink=link;if(departure)owner.own(departure.remove);p.mount(owner,route);
+  const owner=scope=new SceneScope(true);owner.departureLink=link;if(departure)owner.own(departure.remove);
+  await p.mount(owner,route);
+  if(!owner.active)return;
   if(scene==='hub'){hubWatchdog(owner);if(productionCommsProfile().enabled)void import('./live-comms').then(m=>m.prewarmComms(owner)).catch(()=>{});}
   else if(scene==='opening'||!route.searchParams.has('deploy')&&document.getElementById('game')?.dataset.simBuild!=='link')revealScene();
   owner.later(revealScene,18000);

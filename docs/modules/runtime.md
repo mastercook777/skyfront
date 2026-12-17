@@ -1,5 +1,11 @@
 # R1 — persistent production runtime
 
+## Scene graphics recovery · 0.5.373
+
+Opening, Hub and battle acquire WebGL 2 on the destination canvas before Three r174 initializes. A normal start keeps the existing settings. On refusal, wait 200 ms, retry, then wait 600 ms and allow the browser to choose the GPU with antialiasing off. Never remount the scene, replay audio or discard the departure link during these attempts. Give up to the existing scene fallback if all three requests fail. A closed scope cannot retry. Verify the context attributes again on Three upgrades.
+
+A lost battlefield pauses simulation until browser restoration. This does not force a driver reset or reload the page. Inspect document.documentElement.dataset.webglHistory for the last twelve local events. Planned disposal is excluded. Run e2e/webgl-recovery.spec.ts for fault injection.
+
 ## VF-02 production sortie · 0.5.371
 
 [Review](https://mastercook777.github.io/skyfront/?preview=bastion&rev=369) enters the Hub with VF-02 selected. Launch in either form. The in-memory DepartureLink carries the actual departing frame, sky cover, terrain and music across the scene swap. The wide chase camera follows the folded airframe about its flight pivot. Its landing trail samples the two nacelle exits. SKIP carries the same frame to the final gameplay pose. Both paths start a fresh match clock. Rose briefs the objective after control. Both pilots are playable from the ordinary Hangar. The carrier selection overrides stale URL metadata. Direct match preparation also accepts frame=bastion. Simulator lessons always use Vanguard. Returning from an active match or its report keeps the assigned frame in memory.

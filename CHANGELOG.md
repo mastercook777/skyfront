@@ -1,3 +1,6 @@
+## v0.5.373 — WebGL scene recovery
+- Retry a refused 3D display request during scene changes. Use lighter settings only on the last attempt. Freeze combat during display loss and continue the same match when the browser restores it.
+
 ## v0.5.372 — VF-02 damage warning
 - Keep Rose’s neutral critical-health warning on VF-02. Reserve the alternate recording that explicitly names Vanguard for VF-01.
 

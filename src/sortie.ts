@@ -2,6 +2,7 @@ import {bounded,fetchOpeningAudio,decodeAssetImage,prewarmHub} from './asset-net
 // Title CSS is embedded in the release HTML by Vite.
 import {landscapeSurface,logicalDelta} from './immersive';
 import {TitleCast,useStaticCast} from './sortie-title-cast';
+import {sceneCanvas} from './scene-webgl';
 import {SortieAnimatic} from './sortie-animatic';
 import {releasePaintPose} from './sortie-salvo-cutin';
 import {SORTIE_END,sortieShot,ease,clamp,lampLevel,sortieAudioOffset,launchProgressAt,VOCAL_ENTRY,isAnimaticShot,titleReveal,titleMenuOnsets,TITLE_MENU_CUES,LAUNCH_END,openingSkipTarget} from './sortie-timeline';
@@ -233,7 +234,10 @@ async function init(){
  }
  catch{status.textContent='Opening art failed to load. Refresh and retry.';entryFailure='Opening could not load. You can skip opening and enter Command Hub.';syncEntry();return;}
  if(!scope.active)return;
- try{animatic=new SortieAnimatic(airliftCanvas,skyLayer,plate,veil,flightBack,consoleArt,releaseReady,releasePressed,false,false,cut);}catch{status.textContent='WebGL unavailable for the animatic. Opening preview cannot initialize.';entryFailure='Opening requires WebGL. You can try entering Command Hub.';syncEntry();return;}
+ try{
+  if(!await sceneCanvas(scope,'opening','high-performance',airliftCanvas)||!scope.active)return;
+  animatic=new SortieAnimatic(airliftCanvas,skyLayer,plate,veil,flightBack,consoleArt,releaseReady,releasePressed,false,false,cut);
+ }catch{status.textContent='WebGL unavailable for the animatic. Opening preview cannot initialize.';entryFailure='Opening requires WebGL. You can try entering Command Hub.';syncEntry();return;}
  prepareLaunch(compactLaunch);if(cut)await cut.warm(animatic);if(!scope.active)return;ready=true;entryProgress='OPENING AUDIO';controls();view(0);if(restoring)await restoreAudio();if(!scope.active)return;if(previewTitle&&!playing&&!starting){seekTo(SORTIE_END);if(production||cut){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();}}else if(production)void start();syncEntry();
  revealScene();
  if(production)scope.later(()=>{prefetchScene('./hangar.html');void prewarmHub((done,total)=>{stage.dataset.hubPrewarm=done+'/'+total;});},900);
