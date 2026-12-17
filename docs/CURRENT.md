@@ -1,6 +1,10 @@
-# Current handoff — v0.5.346
+# Current handoff — v0.5.347
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Bastion melee disengagement · v0.5.347
+
+[Play Vanguard vs Bastion](https://mastercook777.github.io/skyfront/game.html?prepare=1&rival=bastion&rev=347). Producer confirms eight blade kills in v0.5.346 and orders emergency takeoff instead of fatal backpedaling. Bastion reacts to committed blade impact/sustained close pressure (immediate at critical HP), lands at legal ranged distance, avoids AA when possible, and commits to the firing stance during Full Salvo. Normal bash, damage, transformation time and all upgrades unchanged. Fixed-step genuine saber hit leaves 119 HP; one escape and legal landing at 12.9m in 2.10s from contact. Moving-target replan, cooldown, close-range finish, and bounded landing tested. 55 focused tests and TypeScript passed. Physical playtest pending.
 
 ## Bastion upgrade pool and Vanguard blade AI · v0.5.344
 

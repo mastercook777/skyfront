@@ -1,3 +1,6 @@
+## v0.5.347 — Bastion blade escape
+- React to dangerous Vanguard melee with a normal takeoff, short terrain/AA-aware relocation, and ranged landing. Retain committed Full Salvo, outer-range bash, lethal finishing opportunities and ground-first army tactics. Add bounded escape/re-entry and report diagnostics. No weapon, HP, animation or card tuning.
+
 ## v0.5.346 — Launch comparison
 - Compare two new launch transients with the original at the same musical cue. Keep the approved departure layers and the normal rehearsal intact.
 

@@ -18,22 +18,23 @@ import {advanceGait,strideRatio,footContacts} from './gait';
 import {defaults} from './sim';
 import {deck,model,type Card,type Soldier} from './army';
 import {Hero,baseHeroHP,bastionHeroDeck,type HeroFrame} from './hero';
-import {BASTION_GROUND_SPEED,BastionRivalCombat,type BastionTarget} from './bastion/ai';
+import {BASTION_GROUND_SPEED,BASTION_ESCAPE_COOLDOWN,BASTION_ESCAPE_RANGE,BASTION_ESCAPE_REACTION,chooseBastionEscape,BastionRivalCombat,type BastionTarget} from './bastion/ai';
 import {GATLING_INTERVAL,gatlingPairDamage} from './bastion/gatling';
-import {Melee,bastionMelee} from './melee';
+import {Melee,bastionMelee,vanguardMelee} from './melee';
 import {warPhase} from './war';
-import {HQ_X,POST_X,walkable,safeStep,navigator,waypoint,cityFlightHeight,landingPoint,canLand,nearestLane,LIMIT_X,LIMIT_Z} from './map';
+import {HQ_X,POST_X,walkable,safeStep,navigator,waypoint,cityFlightHeight,landingPoint,canLand,nearestLane,LIMIT_X,LIMIT_Z,type Point} from './map';
 import {stockServicePoints,selectPost,counterattackPost,dispatchSpawn,dispatchable,TacticalDispatch,type Supply} from './logistics';
 import {repairActive} from './repair-sites';
 import type {Territory} from './territory';
 import type {Combat,Enemy} from './combat';
 import {airliftLanding,defenseGoal,planAirlift,FIELD_PICKUP_RADIUS,type LiftGoal,type LiftPlan} from './tactical-airlift';
 import type {Match} from './match';
-const bastionStats=()=>({groundSeconds:0,flightSeconds:0,takeoffs:0,landings:0,finishStarts:0,finishKills:0,groundRecoverySeconds:0,defensiveSalvos:0});
+const bastionStats=()=>({groundSeconds:0,flightSeconds:0,takeoffs:0,landings:0,finishStarts:0,finishKills:0,groundRecoverySeconds:0,defensiveSalvos:0,meleeEscapeStarts:0,meleeEscapeLandings:0,meleeEscapeSafeLandings:0,meleeEscapeSeconds:0,meleeEscapeReplans:0});
 const vanguardStats=()=>({rushStarts:0,airApproaches:0,diveLandings:0,rushSeconds:0,meleeStarts:0,meleeHits:0,heroMeleeHits:0});
 export class Rival{
  readonly vanguardAI=vanguardStats();private rushTime=0;private rushCooldown=0;
  readonly bastionAI=bastionStats();private finishTime=0;private finishCooldown=0;private finishAwaitKill=false;private defensiveSalvo=false;
+ private escapeGoal:Point|null=null;private escapeAge=0;private escapeCooldown=0;private escapeReplan=0;private closeThreatAge=0;
  readonly hero:Hero;readonly melee=new Melee();readonly root=new T.Group();readonly plane:T.Group|null;readonly mech:ReturnType<typeof createMech>|null;readonly transformation:TransformationRig|null;readonly bastion:BastionRivalCombat|null;private readonly cargoMount:T.Group;private playerOnGround=false;
  cards:readonly Card[]=deck;private airCd=0;private airTrack:Soldier|null|undefined; hp=baseHeroHP();maxHp=baseHeroHP();ground=false;form=0;credits=START_CREDITS;capacity=3;queue:{card:Card;remaining:number}[]=[];ready:Card[]=[];cargo:Card[]=[];
  state='SUPPLY';lane=0;heading=-Math.PI/2;respawn=0;cd=0;dispatchClock=1.5;cursor=0;autoDeployed=0;readonly tactics=new TacticalDispatch();counterLane:number|null=null;counterTime=0;escortLane:number|null=null;escortTime=0;deployed=0;kills=0;decision=0;load=0;dock:Supply|null=null;nav=navigator();walk=0;formHold=0;lostContact=0;recoverySite:string|null=null;freshDeployed=0;fieldDeployed=0;fieldLoaded=0;private carried=new Map<number,Enemy>();private liftPlan:LiftPlan|null=null;private liftGoal:LiftGoal|null=null;private liftWait=0;private liftDeadline=0;private liftClock=0;private recentLift=new WeakMap<Enemy,number>();private playerX=0;private playerY=1.5;private playerZ=0;private cargoModels:T.Group[]=[];
@@ -46,7 +47,7 @@ export class Rival{
  }
  private sync(){for(const m of this.cargoModels){this.cargoMount.remove(m);disposeUnit(m);}this.cargoModels=this.cargo.map((c,i)=>{const m=model(c,true);m.userData.carriedUnit=true;m.scale.setScalar(cargoScale(c.id));m.position.set((i-(this.cargo.length-1)/2)*1.1,-1,-.55);this.cargoMount.add(m);return m;});}
  private loseCargo(){for(const c of this.cargo)this.report.add('orange',c.id,'cargoLost');for(const u of this.carried.values())disposeUnit(u.root);this.carried.clear();this.cargo=[];this.sync();this.liftPlan=null;this.liftGoal=null;this.liftWait=0;this.liftDeadline=0;}
- reset(){Object.assign(this.vanguardAI,vanguardStats());this.rushTime=this.rushCooldown=0;Object.assign(this.bastionAI,bastionStats());this.finishTime=this.finishCooldown=0;this.finishAwaitKill=this.defensiveSalvo=false;this.airCd=0;this.airTrack=undefined;this.loseCargo();this.freshDeployed=this.fieldDeployed=this.fieldLoaded=this.liftClock=0;this.recentLift=new WeakMap();this.hero.reset();this.melee.reset();this.mech?.equipment.reset();this.bastion?.reset();this.hp=this.maxHp=baseHeroHP(this.frame);this.ground=false;this.form=0;this.credits=START_CREDITS;this.capacity=3;this.queue=[];this.ready=[];this.cargo=[];this.sync();this.state='SUPPLY';this.lane=0;this.heading=-Math.PI/2;this.respawn=this.cd=this.cursor=this.deployed=this.kills=this.decision=this.load=this.walk=0;this.dispatchClock=1.5;this.autoDeployed=0;this.tactics.reset();this.counterLane=null;this.counterTime=0;this.escortLane=null;this.escortTime=0;this.dock=null;this.nav=navigator();this.formHold=this.lostContact=0;this.recoverySite=null;this.root.position.set(HQ_X-13,5,0);this.root.visible=true;this.transformation?.update(0,true);if(this.bastion){this.root.rotation.y=this.heading;this.bastion.pose(0);}}
+ reset(){this.resetMeleeEscape();Object.assign(this.vanguardAI,vanguardStats());this.rushTime=this.rushCooldown=0;Object.assign(this.bastionAI,bastionStats());this.finishTime=this.finishCooldown=0;this.finishAwaitKill=this.defensiveSalvo=false;this.airCd=0;this.airTrack=undefined;this.loseCargo();this.freshDeployed=this.fieldDeployed=this.fieldLoaded=this.liftClock=0;this.recentLift=new WeakMap();this.hero.reset();this.melee.reset();this.mech?.equipment.reset();this.bastion?.reset();this.hp=this.maxHp=baseHeroHP(this.frame);this.ground=false;this.form=0;this.credits=START_CREDITS;this.capacity=3;this.queue=[];this.ready=[];this.cargo=[];this.sync();this.state='SUPPLY';this.lane=0;this.heading=-Math.PI/2;this.respawn=this.cd=this.cursor=this.deployed=this.kills=this.decision=this.load=this.walk=0;this.dispatchClock=1.5;this.autoDeployed=0;this.tactics.reset();this.counterLane=null;this.counterTime=0;this.escortLane=null;this.escortTime=0;this.dock=null;this.nav=navigator();this.formHold=this.lostContact=0;this.recoverySite=null;this.root.position.set(HQ_X-13,5,0);this.root.visible=true;this.transformation?.update(0,true);if(this.bastion){this.root.rotation.y=this.heading;this.bastion.pose(0);}}
  stock(c:Card){return this.ready.filter(q=>q.id===c.id).length;}
  private total(combat:Combat){return combat.enemies.length+this.cargo.length+this.ready.length+this.queue.length;}
  private produce(dt:number,territory:Territory,combat:Combat,elapsed:number,friends:Soldier[]){
@@ -80,6 +81,46 @@ export class Rival{
   const dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz);if(d<.06)return;const speed=this.ground?(this.bastion?BASTION_GROUND_SPEED:defaults.mechSpeed):18*(this.hero.has('engine')?1.2:1),v=Math.min(d,speed*dt*(this.bastion?.weapon.speedScale()??1));
   const next=this.ground?safeStep(p.x,p.z,dx/d*v,dz/d*v):{x:p.x+dx/d*v,z:p.z+dz/d*v};p.x=next.x;p.z=next.z;
   const angle=Math.atan2(dx,dz);this.heading+=Math.atan2(Math.sin(angle-this.heading),Math.cos(angle-this.heading))*(1-Math.exp(-10*dt));
+ }
+ private resetMeleeEscape(){this.escapeGoal=null;this.escapeAge=this.escapeCooldown=this.escapeReplan=this.closeThreatAge=0;}
+ private meleeEscapePoint(px:number,pz:number,friends:readonly Soldier[]){
+  const hazards=friends.filter(u=>u.hp>0&&!u.carried&&u.fall===0&&['aa','heavyTank','rocket'].includes(u.card.id))
+   .map(u=>({x:u.root.position.x,z:u.root.position.z,range:u.card.range}));
+  return chooseBastionEscape(this.root.position,{x:px,z:pz},hazards);
+ }
+ private runMeleeEscape(dt:number,combat:Combat,px:number,pz:number,friends:readonly Soldier[]){
+  const p=this.root.position;
+  if(!this.escapeGoal)return;
+  this.escapeAge+=dt;this.escapeReplan=Math.max(0,this.escapeReplan-dt);
+  this.bastionAI.meleeEscapeSeconds+=dt;
+  this.liftPlan=null;this.dock=null;this.load=0;this.lostContact=0;
+  this.state=this.ground?'EVADE LAND':'MELEE EVADE';
+  if(this.ground){
+   if(this.form===1){
+    this.bastionAI.meleeEscapeLandings++;
+    if(combat.hp<=0||Math.hypot(px-p.x,pz-p.z)>=BASTION_ESCAPE_RANGE)this.bastionAI.meleeEscapeSafeLandings++;
+    this.escapeGoal=null;this.escapeCooldown=BASTION_ESCAPE_COOLDOWN;this.closeThreatAge=0;
+   }
+   return;
+  }
+  if(this.form!==0)return; // finish the standard takeoff animation
+  const alive=combat.hp>0;
+  // A moving enemy can invalidate the original landing. Replan a few times,
+  // not indefinitely; after three seconds return to legal terrain.
+  if(alive&&this.escapeAge<3&&this.escapeReplan===0&&Math.hypot(this.escapeGoal.x-px,this.escapeGoal.z-pz)<BASTION_ESCAPE_RANGE){
+   this.escapeReplan=.35;
+   const next=this.meleeEscapePoint(px,pz,friends);
+   if(next){this.escapeGoal=next;this.bastionAI.meleeEscapeReplans++;}
+  }
+  const separated=!alive||Math.hypot(px-p.x,pz-p.z)>=BASTION_ESCAPE_RANGE;
+  if(canLand(p.x,p.z)&&(this.escapeAge>=3.5||separated&&Math.hypot(p.x-this.escapeGoal.x,p.z-this.escapeGoal.z)<.4)){
+   this.requestForm(true,true);return;
+  }
+  if(!canLand(this.escapeGoal.x,this.escapeGoal.z)){
+   const next=landingPoint(this.escapeGoal.x,this.escapeGoal.z)??landingPoint(p.x,p.z);
+   if(next)this.escapeGoal=next;
+  }
+  this.move(dt,this.escapeGoal.x,this.escapeGoal.z);
  }
  private bastionBackstep(dt:number,tx:number,tz:number){
   const p=this.root.position,dx=p.x-tx,dz=p.z-tz,d=Math.hypot(dx,dz);
@@ -123,7 +164,7 @@ export class Rival{
  update(dt:number,territory:Territory,combat:Combat,match:Match,friends:Soldier[],px:number,pz:number,playerGround:boolean,playerAirborne=!playerGround,playerAltitude=5){
   this.playerX=px;this.playerZ=pz;this.playerOnGround=playerGround;this.playerY=playerGround?1.5:this.bastion?playerAltitude:5;this.produce(dt,territory,combat,match.elapsed,friends);
   const p=this.root.position;
-  if(this.hp<=0||this.respawn>0){this.rushTime=this.rushCooldown=0;this.finishTime=this.finishCooldown=0;this.finishAwaitKill=this.defensiveSalvo=false;this.hp=0;this.melee.reset();this.mech?.equipment.reset();this.bastion?.reset(false);if(!this.respawn){this.respawn=7;this.loseCargo();this.dock=null;this.load=0;}this.respawn=Math.max(0,this.respawn-dt);this.root.visible=false;this.state='RESPAWN';if(!this.respawn){this.hp=this.maxHp;p.set(HQ_X-13,5,0);this.ground=false;this.form=0;this.formHold=this.lostContact=0;this.recoverySite=null;this.nav=navigator();this.state='SUPPLY';}return;}
+  if(this.hp<=0||this.respawn>0){this.resetMeleeEscape();this.rushTime=this.rushCooldown=0;this.finishTime=this.finishCooldown=0;this.finishAwaitKill=this.defensiveSalvo=false;this.hp=0;this.melee.reset();this.mech?.equipment.reset();this.bastion?.reset(false);if(!this.respawn){this.respawn=7;this.loseCargo();this.dock=null;this.load=0;}this.respawn=Math.max(0,this.respawn-dt);this.root.visible=false;this.state='RESPAWN';if(!this.respawn){this.hp=this.maxHp;p.set(HQ_X-13,5,0);this.ground=false;this.form=0;this.formHold=this.lostContact=0;this.recoverySite=null;this.nav=navigator();this.state='SUPPLY';}return;}
   this.root.visible=true;if(this.bastion){if(this.ground&&this.form>.985)this.bastionAI.groundSeconds+=dt;else if(!this.ground&&this.form<.05)this.bastionAI.flightSeconds+=dt;}if(hqRepairZone(p.x,p.z,-1))this.hp=Math.min(this.maxHp,this.hp+dt*18);this.cd=Math.max(0,this.cd-dt);
   this.hero.update(dt,this.kills,this.freshDeployed,territory.posts.filter(q=>q.owner==='orange').map(q=>q.name));
   if(this.hero.offers.length){const priorities=['armor','repair','salvoReload','gatlingBoost','aura','salvoMobility','gatlingSpinup','takeoff','engine','shield','reinforce','shock','cargo'];
@@ -178,6 +219,23 @@ export class Rival{
   let finishing=false;
   if(this.bastion){
    const ai=this.bastion;
+   // A local saber duel is the exception to the ground-first policy.
+   // Do not preempt every landing: let a committed swing resolve or wait
+   // for sustained close contact; critical HP reacts sooner.
+   if(!this.escapeGoal)this.escapeCooldown=Math.max(0,this.escapeCooldown-dt);
+   const bladeThreat=this.ground&&this.form>.95&&combat.frame==='vanguard'&&playerGround&&combat.hp>0&&
+    (heroDistance<=vanguardMelee.range||combat.melee.active&&heroDistance<=vanguardMelee.hitRange);
+   this.closeThreatAge=bladeThreat?this.closeThreatAge+dt:0;
+   const swingCommitted=combat.melee.active&&combat.melee.progress>=vanguardMelee.windup/vanguardMelee.duration;
+   const viableBashFinish=target?.unit===null&&combat.hp<=bastionMelee.damage&&this.hp>vanguardMelee.damage;
+   const react=this.hp<=vanguardMelee.damage||this.closeThreatAge>=BASTION_ESCAPE_REACTION||swingCommitted;
+   if(bladeThreat&&react&&!viableBashFinish&&!this.escapeGoal&&!this.escapeCooldown&&!ai.weapon.active&&!this.cargo.length&&this.form===1){
+    const goal=this.meleeEscapePoint(px,pz,friends);
+    if(goal){
+     this.escapeGoal=goal;this.escapeAge=0;this.escapeReplan=.35;this.bastionAI.meleeEscapeStarts++;
+     this.requestForm(false,true); // normal animation, no instant teleport or speed boost
+    }
+   }
    // Finish with the actual nearest Gatling target, never assume a future hit
    // or ignore intervening troops. A bounded window prevents endless pursuit.
    if(this.finishAwaitKill&&combat.hp<=0){this.bastionAI.finishKills++;this.finishAwaitKill=false;}
@@ -196,7 +254,7 @@ export class Rival{
    // ground recovery, provided we aren't at the point of immediate collapse.
    const nearbyGround=targets.filter(a=>Math.hypot(a.x-p.x,a.z-p.z)<20).length;
    const defensive=wantsRecovery&&nearbyGround>=3&&this.hp>=this.maxHp*.24;
-   const allowed=this.ground&&this.form>.985&&(!wantsRecovery||defensive)&&!finishing&&!this.cargo.length&&!closeHero&&!ai.melee.active;
+   const allowed=this.ground&&this.form>.985&&(!wantsRecovery||defensive)&&!finishing&&!this.cargo.length&&!closeHero&&!ai.melee.active&&!this.escapeGoal;
    const contacts=allowed&&this.hero.missileCooldown===0&&!ai.weapon.active?bastionTargets.map(t=>{const pos=t.position();return {x:pos.x,z:pos.z,hero:t.hero,air:t.air()};}):[];
    const casts=ai.casts;ai.plan(dt,p,this.heading,contacts,allowed);
    if(ai.phase==='aim')this.defensiveSalvo=defensive;
@@ -212,6 +270,8 @@ export class Rival{
   }else if(finishing){
    this.state='FINISH';this.liftPlan=null;this.dock=null;this.load=0;
    // Keep the firing solution instead of beginning a transformation or backstep.
+  }else if(this.bastion&&this.escapeGoal){
+   this.runMeleeEscape(dt,combat,px,pz,friends);
   }else if(this.bastion&&this.ground&&this.form>.95&&!wantsRecovery&&(closeBash||this.bastion.melee.active)){
    // Stand and use the weak physical attack instead of kiting a closing blade.
    this.state='CLOSE COMBAT';this.liftPlan=null;this.dock=null;this.load=0;this.lostContact=0;

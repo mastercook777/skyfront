@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import * as T from 'three';
-import {BastionAttackAI,BASTION_AI_AIM_SECONDS,chooseBastionSector} from './ai';
+import {BastionAttackAI,BASTION_AI_AIM_SECONDS,chooseBastionSector,chooseBastionEscape,BASTION_ESCAPE_RANGE} from './ai';
 import {BASTION_TEST_RELOAD,FULL_SALVO_SECONDS,FULL_SALVO_WAVES,inSalvoSector} from './full-salvo';
 import {Hero,bastionHeroDeck} from '../hero';
 import {Combat} from '../combat';
@@ -9,7 +9,7 @@ import {Territory} from '../territory';
 import {Match} from '../match';
 import {PILOT_TICK} from '../sim';
 import {Army,deck,heavyTank} from '../army';
-import {landingPoint} from '../map';
+import {landingPoint,canLand} from '../map';
 
 const contact=(x:number,z:number,hero=false,air=false)=>({x,z,hero,air});
 const origin={x:0,z:0};
@@ -62,7 +62,7 @@ describe('BASTION opponent combat AI',()=>{
   c.fx.update(.8);expect(c.hp).toBeCloseTo(85.36,2);
   expect(r.hero.missileCooldown).toBeGreaterThan(9);
   expect(m.blue).toBe(800);expect(c.enemies).toHaveLength(0);
-  r.hero.grantDebug();step();expect(r.hero.has('armor')).toBe(true);expect(r.maxHp).toBe(200);
+  r.hero.grantDebug();r.hero.offers=[bastionHeroDeck.find(c=>c.id==='armor')!];step();expect(r.hero.has('armor')).toBe(true);expect(r.maxHp).toBe(200);
   r.hp=0;r.respawn=.01;step();expect(r.hp).toBe(200);expect(r.bastion!.casts).toBe(1);expect(r.bastion!.phase).toBe('idle');expect(r.ground).toBe(false);
   r.reset();expect(r.hp).toBe(175);expect(r.bastion!.casts).toBe(0);
  });
@@ -73,16 +73,16 @@ describe('BASTION opponent combat AI',()=>{
   expect(r.bastion!.casts).toBe(0);expect(r.melee.active).toBe(false);
   expect(c.hp).toBeCloseTo(112.6,3);expect(r.hero.missileCooldown).toBeCloseTo(11);
  });
- it('stops backing away and uses a weak single-target bash when Vanguard closes in',()=>{
+ it('still uses its weak single-target bash just outside Vanguard blade reach',()=>{
   const scene=new T.Scene(),r=new Rival(scene,undefined,'bastion'),c=new Combat(scene),t=new Territory(scene),m=new Match();
   c.rival=r;r.credits=0;r.dispatchClock=1000;r.hero.missileCooldown=12;r.root.position.set(20,0,0);r.ground=true;r.form=1;r.formHold=10;
   r.bastion!.gatling.update(.16,true);
   let px=10;
-  for(let i=0;i<90&&px<r.root.position.x-3.4;i++){
+  for(let i=0;i<90&&px<r.root.position.x-4.8;i++){
    px+=12*PILOT_TICK;
    r.update(PILOT_TICK,t,c,m,[],px,0,true,false,0);
   }
-  expect(r.root.position.x-px).toBeLessThanOrEqual(3.8);
+  expect(r.root.position.x-px).toBeLessThanOrEqual(5);expect(r.root.position.x-px).toBeGreaterThan(4.25);
   expect(r.state).toBe('CLOSE COMBAT');expect(r.bastion!.melee.active).toBe(true);
   const anchor=r.root.position.clone(),hp=c.hp;
   for(let i=0;i<35;i++)r.update(PILOT_TICK,t,c,m,[],px,0,true,false,0);
@@ -154,4 +154,96 @@ it('Bastion special AI honors upgraded reload and aim mobility without moving du
  expect(ai.phase).toBe('aim');expect(ai.weapon.speedScale()).toBe(.7);
  for(let i=0;i<120&&ai.phase==='aim';i++)ai.plan(1/60,origin,0,[contact(0,10,true)],true);
  expect(ai.phase).toBe('fire');expect(ai.weapon.speedScale()).toBe(0);expect(h.missileCooldown).toBe(10);
+});
+
+describe('Bastion emergency blade disengagement',()=>{
+ function fixture(){
+  const scene=new T.Scene(),r=new Rival(scene,undefined,'bastion'),c=new Combat(scene),t=new Territory(scene),m=new Match();
+  c.rival=r;r.cards=[];r.dispatchClock=1000;r.hero.missileCooldown=12;
+  const p=landingPoint(20,0)!;r.root.position.set(p.x,0,p.z);r.ground=true;r.form=1;r.formHold=10;
+  const step=(x:number,z:number,attack=false,ground=true)=>{
+   r.update(PILOT_TICK,t,c,m,[],x,z,ground,!ground,ground?0:5);
+   if(attack)c.update(PILOT_TICK,x,z,ground,10,14,[],false,undefined,undefined,false,true);
+   else c.fx.update(PILOT_TICK);
+  };
+  return {r,c,p,step};
+ }
+ it('survives a real saber hit, takes off with the normal animation, and lands at ranged distance despite contact',()=>{
+  const {r,c,p,step}=fixture(),px=p.x-3.3,pz=p.z;
+  c.equipment.held='saber';
+  let tick=0;
+  for(;tick<90&&!r.bastionAI.meleeEscapeStarts;tick++)step(px,pz,true);
+  expect(r.bastionAI.meleeEscapeStarts).toBe(1);
+  expect(r.bastionAI.takeoffs).toBe(1);
+  expect(r.hp).toBe(119); // 175 minus a real 56-point slash, no immunity
+  expect(r.ground).toBe(false);expect(r.form).toBeGreaterThan(.9);
+  expect(r.root.position.x).toBeCloseTo(p.x);
+  c.melee.reset();
+  let landingDistance=0;
+  for(;tick<300&&!r.bastionAI.meleeEscapeLandings;tick++){
+   step(px,pz);
+   if(r.ground&&r.form<1){
+    landingDistance=Math.hypot(r.root.position.x-px,r.root.position.z-pz);
+    expect(canLand(r.root.position.x,r.root.position.z)).toBe(true);
+   }
+  }
+  console.log('BASTION_MELEE_ESCAPE',JSON.stringify({seconds:tick*PILOT_TICK,landingDistance,hp:r.hp,...r.bastionAI}));
+  expect(r.ground).toBe(true);expect(r.form).toBe(1);
+  expect(r.bastionAI.meleeEscapeLandings).toBe(1);expect(r.bastionAI.meleeEscapeSafeLandings).toBe(1);
+  expect(landingDistance).toBeGreaterThanOrEqual(BASTION_ESCAPE_RANGE);
+  expect(landingDistance).toBeLessThanOrEqual(16);expect(r.bastionAI.meleeEscapeSeconds).toBeLessThan(3.5);
+  const q=r.root.position.clone();
+  for(let i=0;i<90;i++)step(q.x-3,q.z);
+  // Do not bounce between forms as soon as a pursuer catches the landing.
+  expect(r.bastionAI.takeoffs).toBe(1);expect(r.ground).toBe(true);
+ });
+ it('reacts to imminent melee at critical HP without treating nearby airborne heroes as blade threats',()=>{
+  const {r,c,p,step}=fixture();r.hp=35;
+  for(let i=0;i<60;i++)step(p.x-3,p.z,false,false);
+  expect(r.bastionAI.meleeEscapeStarts).toBe(0);
+  // Restore controlled ground position: ordinary recovery may have started.
+  r.root.position.set(p.x,0,p.z);r.ground=true;r.form=1;r.hp=35;
+  for(let i=0;i<20&&!r.bastionAI.meleeEscapeStarts;i++)step(p.x-3,p.z);
+  expect(r.bastionAI.meleeEscapeStarts).toBe(1);expect(r.ground).toBe(false);
+  r.hp=0;step(p.x-3,p.z);expect(r.state).toBe('RESPAWN');
+  r.reset();expect(r.bastionAI.meleeEscapeStarts).toBe(0);
+ });
+ it('keeps committed full salvo planted, then escapes a persistent close blade',()=>{
+  const {r,c,p,step}=fixture();r.hero.missileCooldown=0;
+  for(let i=0;i<100&&!r.bastion!.weapon.active;i++)step(p.x-10,p.z);
+  expect(r.bastion!.weapon.active).toBe(true);
+  const anchor=r.root.position.clone();
+  for(let i=0;i<45;i++)step(p.x-3.3,p.z);
+  expect(r.bastion!.weapon.active).toBe(true);
+  expect(r.bastionAI.meleeEscapeStarts).toBe(0);expect(r.root.position.distanceTo(anchor)).toBeLessThan(1e-6);
+  for(let i=0;i<180&&!r.bastionAI.meleeEscapeStarts;i++)step(p.x-3.3,p.z);
+  expect(c.hp).toBeGreaterThan(22);expect(r.bastionAI.meleeEscapeStarts).toBe(1);
+ });
+ it('replans if a fast pursuing opponent threatens its destination, but completes a bounded landing',()=>{
+  const {r,p,step}=fixture();let px=p.x-3.3,pz=p.z;
+  for(let i=0;i<80&&!r.bastionAI.meleeEscapeStarts;i++)step(px,pz);
+  expect(r.bastionAI.meleeEscapeStarts).toBe(1);
+  const planned=chooseBastionEscape(p,{x:px,z:pz},[])!;
+  // The opponent moves toward the original landing site in flight. It may
+  // catch the reposition, but the AI cannot remain airborne indefinitely.
+  for(let i=0;i<300&&!r.bastionAI.meleeEscapeLandings;i++){
+   const dx=planned.x-px,dz=planned.z-pz,d=Math.hypot(dx,dz);
+   if(d>.01){const speed=Math.min(d,18*PILOT_TICK);px+=dx/d*speed;pz+=dz/d*speed;}
+   step(px,pz,false,false);
+  }
+  expect(r.bastionAI.meleeEscapeReplans).toBeGreaterThan(0);
+  expect(r.bastionAI.meleeEscapeLandings).toBe(1);expect(r.bastionAI.meleeEscapeSeconds).toBeLessThan(4.3);
+  expect(canLand(r.root.position.x,r.root.position.z)).toBe(true);
+ });
+ it('chooses a legal flank at terrain boundaries, and avoids an AA-covered exit when alternatives exist',()=>{
+  const p=landingPoint(56,30)!,enemy={x:p.x-3,z:p.z};
+  const q=chooseBastionEscape(p,enemy,[])!;
+  expect(q).not.toBeNull();expect(canLand(q.x,q.z)).toBe(true);
+  expect(Math.hypot(q.x-enemy.x,q.z-enemy.z)).toBeGreaterThanOrEqual(BASTION_ESCAPE_RANGE);
+  const origin=landingPoint(20,0)!,op={x:origin.x-3,z:origin.z};
+  const unopposed=chooseBastionEscape(origin,op,[])!;
+  const threatened=chooseBastionEscape(origin,op,[{...unopposed,range:12}])!;
+  expect(canLand(threatened.x,threatened.z)).toBe(true);
+  expect(Math.hypot(threatened.x-unopposed.x,threatened.z-unopposed.z)).toBeGreaterThan(5);
+ });
 });

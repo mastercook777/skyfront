@@ -5,7 +5,7 @@ import type {Hero} from '../hero';
 import type {Combat} from '../combat';
 import type {Match} from '../match';
 import {hqFireFactor} from '../warfield-layout';
-import {HQ_X} from '../map';
+import {HQ_X,LIMIT_X,LIMIT_Z,landingPoint,canLand,type Point} from '../map';
 import {strideRatio} from '../gait';
 import {createBastion} from './rig';
 import {BastionMotion} from './motion';
@@ -17,6 +17,30 @@ import {FULL_SALVO_HALF_ANGLE,FULL_SALVO_RANGE,FullSalvoWeapon,
 export const BASTION_GROUND_SPEED=8;
 export const BASTION_AI_AIM_SECONDS=.70;
 export const BASTION_AI_LOCK_SECONDS=.25;
+export const BASTION_ESCAPE_RANGE=9, BASTION_ESCAPE_REACTION=.68, BASTION_ESCAPE_COOLDOWN=4.5;
+export type EscapeThreat=Point&{range:number};
+// A short relocation, not prolonged aerial kiting. Favor real landing cells
+// near normal Gatling range, away from the blade and local anti-air fire.
+// Search only at commitment/replan, never every frame.
+export function chooseBastionEscape(p:Point,enemy:Point,threats:readonly EscapeThreat[]):Point|null{
+ const away=Math.hypot(p.x-enemy.x,p.z-enemy.z)>.01?Math.atan2(p.x-enemy.x,p.z-enemy.z):Math.PI/2;
+ let best:Point|null=null,score=-Infinity;
+ for(const radius of [10,13,16])for(const offset of [0,Math.PI/4,-Math.PI/4,Math.PI/2,-Math.PI/2,3*Math.PI/4,-3*Math.PI/4,Math.PI]){
+  const q=landingPoint(T.MathUtils.clamp(p.x+Math.sin(away+offset)*radius,-LIMIT_X+2,LIMIT_X-2),T.MathUtils.clamp(p.z+Math.cos(away+offset)*radius,-LIMIT_Z+2,LIMIT_Z-2));
+  if(!q||!canLand(q.x,q.z))continue;
+  const separation=Math.hypot(q.x-enemy.x,q.z-enemy.z),dx=q.x-p.x,dz=q.z-p.z,travel=Math.hypot(dx,dz);
+  if(separation<BASTION_ESCAPE_RANGE||travel<4||travel>22)continue;
+  let risk=0;
+  for(const t of threats){
+   const u=T.MathUtils.clamp(((t.x-p.x)*dx+(t.z-p.z)*dz)/(travel*travel),0,1);
+   const route=Math.hypot(p.x+dx*u-t.x,p.z+dz*u-t.z),end=Math.hypot(q.x-t.x,q.z-t.z);
+   risk+=Math.max(0,t.range+2-route)*.32+Math.max(0,t.range+3-end)*.65;
+  }
+  const value=-Math.abs(separation-13)*.7-travel*.13+(q.x-p.x)*.045-risk;
+  if(value>score){best=q;score=value;}
+ }
+ return best;
+}
 const angleDelta=(a:number,b:number)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 export type SalvoContact=Vec&{hero:boolean;air:boolean};
 export type BastionTarget={key:object;hero:boolean;position:()=>T.Vector3;alive:()=>boolean;air:()=>boolean;hit:(damage:number)=>void};
