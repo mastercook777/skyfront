@@ -1,0 +1,20 @@
+{
+  "revision": "P03-R3-BASTION",
+  "model": "ResembleAI/chatterbox",
+  "model_revision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+  "package": "chatterbox-tts==0.1.6",
+  "sha256": {
+    "p03-r2-bastion/bastion.ready.r2b-clean.mp3": "e16417d1137719acc72912a8e3560e0363a63a80d8f9b764481340a9066a145e",
+    "p03-r2-bastion/bastion.ready.r2b-radio.mp3": "92aa6b49895fc2d1c6df359199eecc2b2203f5df840c01c42625ce67f0caf3f5",
+    "p03-r1-bastion/bastion.laugh.a-clean.mp3": "a4163609ad5dc738c161c831cc4e1870d77dadc50cc83da48d92c769ffb51cfc",
+    "p03-r1-bastion/bastion.laugh.a-radio.mp3": "f5c5b8cf1e8ef08d029243421080f5c9aa2479999210cdbc0170939c0854e7a1",
+    "p03-r3-bastion/bastion.shotdown.r3-clean.mp3": "6a2b0c1d7d4965d775be0c3511b20c5d9c87545f22d6d43157697b6da5fea03a",
+    "p03-r3-bastion/bastion.shotdown.r3-radio.mp3": "f34e6738c77f7affc7ee8677a6463609d5e0374d56c5e7a7c020ce02cee95f95",
+    "p03-r3-bastion/bastion.ready.r3-clean.mp3": "c58f48ab67dfcd37de0c7556ede829fe7e237763e33bd45dbd749567ff33e88a",
+    "p03-r3-bastion/bastion.ready.r3-radio.mp3": "bb7fdb8d979ea549eddaee5fb7588f337bc8fe681414e3343a0271909961b458"
+  },
+  "kept": [
+    "bastion.ready.r2b",
+    "bastion.laugh.a"
+  ]
+}

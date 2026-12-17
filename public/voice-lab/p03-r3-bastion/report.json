@@ -1,0 +1,101 @@
+[
+  {
+    "id": "bastion.shotdown.r3",
+    "role": "pilot",
+    "voice": "A",
+    "voiceLabel": "A · 新合成试听",
+    "style": "BASTION",
+    "scene": "shotdown",
+    "sceneLabel": "击坠",
+    "text": "Bastion down.",
+    "maxSeconds": 1.65,
+    "seconds": 1.52,
+    "encoded_seconds": {
+      "clean": 1.584,
+      "radio": 1.584
+    },
+    "files": {
+      "clean": "p03-r3-bastion/bastion.shotdown.r3-clean.mp3",
+      "radio": "p03-r3-bastion/bastion.shotdown.r3-radio.mp3"
+    },
+    "selected_seed": 72411,
+    "recognized": "Bastion down.",
+    "speaker_similarity": 0.7946
+  },
+  {
+    "id": "bastion.ready.r3",
+    "role": "pilot",
+    "voice": "A",
+    "voiceLabel": "A · 新合成试听",
+    "style": "BASTION",
+    "scene": "ready",
+    "sceneLabel": "出击就绪",
+    "text": "Bastion ready.",
+    "maxSeconds": 1.85,
+    "seconds": 1.36,
+    "encoded_seconds": {
+      "clean": 1.416,
+      "radio": 1.416
+    },
+    "files": {
+      "clean": "p03-r3-bastion/bastion.ready.r3-clean.mp3",
+      "radio": "p03-r3-bastion/bastion.ready.r3-radio.mp3"
+    },
+    "selected_seed": 72512,
+    "recognized": "Bastion ready.",
+    "speaker_similarity": 0.7906
+  },
+  {
+    "id": "bastion.ready.r2b",
+    "role": "pilot",
+    "voice": "A",
+    "voiceLabel": "A · 简短呼号停顿",
+    "scene": "ready",
+    "sceneLabel": "出击就绪",
+    "style": "BASTION",
+    "text": "Bastion ready.",
+    "spoken_text": "Bastion. Ready.",
+    "maxSeconds": 1.8,
+    "seconds": 1.44,
+    "encoded_seconds": {
+      "clean": 1.488,
+      "radio": 1.488
+    },
+    "files": {
+      "clean": "p03-r2-bastion/bastion.ready.r2b-clean.mp3",
+      "radio": "p03-r2-bastion/bastion.ready.r2b-radio.mp3"
+    },
+    "diagnostics": {
+      "seed": 48712,
+      "pitch_median_hz": 110.5,
+      "pitch_change_hz": 4.1,
+      "similarity": 0.965,
+      "seconds": 1.44,
+      "score": 0.956
+    },
+    "source_revision": "P03-R2-BASTION"
+  },
+  {
+    "id": "bastion.laugh.a",
+    "role": "pilot",
+    "voice": "A",
+    "voiceLabel": "A · 温暖老队友",
+    "scene": "laugh",
+    "sceneLabel": "摘盔闲聊",
+    "style": "BASTION",
+    "text": "[laughs] All right, you win.",
+    "maxSeconds": 5.4,
+    "seconds": 2.16,
+    "encoded_seconds": {
+      "clean": 2.208,
+      "radio": 2.208
+    },
+    "direction": "Begin with one real, audible, warm chuckle in two quick breath pulses. The opening ha sounds are that single unguarded chuckle. Speak the words naturally as the chuckle fades, with a little smile left in your voice. Talking casually to a familiar teammate.",
+    "files": {
+      "clean": "p03-r1-bastion/bastion.laugh.a-clean.mp3",
+      "radio": "p03-r1-bastion/bastion.laugh.a-radio.mp3"
+    },
+    "seed": 23207,
+    "source_revision": "P03-R1-BASTION"
+  }
+]

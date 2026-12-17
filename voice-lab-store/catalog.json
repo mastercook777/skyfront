@@ -4708,6 +4708,130 @@
         "reviews/p03-r2-bastion.json": "9b8cefcfc94f261565d9ec83d8efbeacfc03cfeccdceb1d8a04491797b596ac8"
       },
       "publishedAt": "2026-12-17T07:43:45.304686+00:00"
+    },
+    {
+      "version": {
+        "id": "P03-R3-BASTION",
+        "label": "VF-02 BASTION · 新合成对照",
+        "run": 50004838544,
+        "report": "p03-r3-bastion/report.json",
+        "review": "reviews/p03-r3-bastion.json",
+        "items": [
+          {
+            "id": "bastion.shotdown.r3",
+            "role": "pilot",
+            "voice": "A",
+            "voiceLabel": "A · 新合成试听",
+            "style": "BASTION",
+            "scene": "shotdown",
+            "sceneLabel": "击坠",
+            "text": "Bastion down.",
+            "maxSeconds": 1.65,
+            "seconds": 1.52,
+            "encoded_seconds": {
+              "clean": 1.584,
+              "radio": 1.584
+            },
+            "files": {
+              "clean": "p03-r3-bastion/bastion.shotdown.r3-clean.mp3",
+              "radio": "p03-r3-bastion/bastion.shotdown.r3-radio.mp3"
+            },
+            "selected_seed": 72411,
+            "recognized": "Bastion down.",
+            "speaker_similarity": 0.7946
+          },
+          {
+            "id": "bastion.ready.r3",
+            "role": "pilot",
+            "voice": "A",
+            "voiceLabel": "A · 新合成试听",
+            "style": "BASTION",
+            "scene": "ready",
+            "sceneLabel": "出击就绪",
+            "text": "Bastion ready.",
+            "maxSeconds": 1.85,
+            "seconds": 1.36,
+            "encoded_seconds": {
+              "clean": 1.416,
+              "radio": 1.416
+            },
+            "files": {
+              "clean": "p03-r3-bastion/bastion.ready.r3-clean.mp3",
+              "radio": "p03-r3-bastion/bastion.ready.r3-radio.mp3"
+            },
+            "selected_seed": 72512,
+            "recognized": "Bastion ready.",
+            "speaker_similarity": 0.7906
+          },
+          {
+            "id": "bastion.ready.r2b",
+            "role": "pilot",
+            "voice": "A",
+            "voiceLabel": "A · 简短呼号停顿",
+            "scene": "ready",
+            "sceneLabel": "出击就绪",
+            "style": "BASTION",
+            "text": "Bastion ready.",
+            "spoken_text": "Bastion. Ready.",
+            "maxSeconds": 1.8,
+            "seconds": 1.44,
+            "encoded_seconds": {
+              "clean": 1.488,
+              "radio": 1.488
+            },
+            "files": {
+              "clean": "p03-r2-bastion/bastion.ready.r2b-clean.mp3",
+              "radio": "p03-r2-bastion/bastion.ready.r2b-radio.mp3"
+            },
+            "diagnostics": {
+              "seed": 48712,
+              "pitch_median_hz": 110.5,
+              "pitch_change_hz": 4.1,
+              "similarity": 0.965,
+              "seconds": 1.44,
+              "score": 0.956
+            },
+            "source_revision": "P03-R2-BASTION"
+          },
+          {
+            "id": "bastion.laugh.a",
+            "role": "pilot",
+            "voice": "A",
+            "voiceLabel": "A · 温暖老队友",
+            "scene": "laugh",
+            "sceneLabel": "摘盔闲聊",
+            "style": "BASTION",
+            "text": "[laughs] All right, you win.",
+            "maxSeconds": 5.4,
+            "seconds": 2.16,
+            "encoded_seconds": {
+              "clean": 2.208,
+              "radio": 2.208
+            },
+            "direction": "Begin with one real, audible, warm chuckle in two quick breath pulses. The opening ha sounds are that single unguarded chuckle. Speak the words naturally as the chuckle fades, with a little smile left in your voice. Talking casually to a familiar teammate.",
+            "files": {
+              "clean": "p03-r1-bastion/bastion.laugh.a-clean.mp3",
+              "radio": "p03-r1-bastion/bastion.laugh.a-radio.mp3"
+            },
+            "seed": 23207,
+            "source_revision": "P03-R1-BASTION"
+          }
+        ]
+      },
+      "assets": {
+        "p03-r1-bastion/bastion.laugh.a-clean.mp3": "a4163609ad5dc738c161c831cc4e1870d77dadc50cc83da48d92c769ffb51cfc",
+        "p03-r1-bastion/bastion.laugh.a-radio.mp3": "f5c5b8cf1e8ef08d029243421080f5c9aa2479999210cdbc0170939c0854e7a1",
+        "p03-r2-bastion/bastion.ready.r2b-clean.mp3": "e16417d1137719acc72912a8e3560e0363a63a80d8f9b764481340a9066a145e",
+        "p03-r2-bastion/bastion.ready.r2b-radio.mp3": "92aa6b49895fc2d1c6df359199eecc2b2203f5df840c01c42625ce67f0caf3f5",
+        "p03-r3-bastion/bastion.ready.r3-clean.mp3": "c58f48ab67dfcd37de0c7556ede829fe7e237763e33bd45dbd749567ff33e88a",
+        "p03-r3-bastion/bastion.ready.r3-radio.mp3": "bb7fdb8d979ea549eddaee5fb7588f337bc8fe681414e3343a0271909961b458",
+        "p03-r3-bastion/bastion.shotdown.r3-clean.mp3": "6a2b0c1d7d4965d775be0c3511b20c5d9c87545f22d6d43157697b6da5fea03a",
+        "p03-r3-bastion/bastion.shotdown.r3-radio.mp3": "f34e6738c77f7affc7ee8677a6463609d5e0374d56c5e7a7c020ce02cee95f95",
+        "p03-r3-bastion/manifest.json": "fb32ec26a46bf3045e180a7f080eecab5847809908c309b7270a413165f99043",
+        "p03-r3-bastion/report.json": "5d6ed7356c209354b1fe4c3e33ec78dffcb46fbbf6b05c40f03ad88b92502121",
+        "reviews/p03-r3-bastion.json": "b1c3be06c30e6ac3ff3d959063ca93c56d36687b60aab30071359b3bc46bafbd"
+      },
+      "publishedAt": "2026-12-17T07:58:16.547551+00:00"
     }
   ]
 }
