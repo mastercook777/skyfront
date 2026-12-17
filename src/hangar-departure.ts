@@ -30,8 +30,8 @@ export function installDeparture({scope,linked,app,renderer,camera,bay,lift,tran
  let boardOn=storyboard;
  if(storyboard){cutIn=false;grip=false;}
  let kick=!storyboard&&study===null?kickReview(new URL(location.href).searchParams.get('kick')):null;
- const exhaust=storyboard?launchExhaust(bay.scene):null;
- const deck=launchDeck(bay.scene),sound=departureSound(study,kick,linked);
+ const exhaust=storyboard?launchExhaust(bay.scene,linked):null;
+ const deck=launchDeck(bay.scene,linked?camera:undefined),sound=departureSound(study,kick,linked);
  const reel=document.createElement('div');
  reel.className='departure-reel';reel.hidden=true;
  reel.innerHTML='<button class="dep-back">‹ HUB</button><div class="dep-controls" hidden><button>PLAY</button><input type="range" min="0" step=".01" aria-label="Preview time"><button class="dep-cut">2D</button></div>';
@@ -214,7 +214,7 @@ export function installDeparture({scope,linked,app,renderer,camera,bay,lift,tran
     jet.position.z=(lift.frame==='vanguard'?-2.15:-1.474)-.725*length;
    }
   }
-  frameDeparture(camera,flight,t);
+  frameDeparture(camera,flight,t,linked);
   if(aircraft)exhaust?.update(t-release,aircraft.root,aircraft.plumes,lift.frame==='vanguard',camera.position);
   else exhaust?.reset();
   deck.update(t,height,distance,red,ignition,camera.position,t-release,t-lock);

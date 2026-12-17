@@ -1,8 +1,10 @@
 # R1 — persistent production runtime
 
-## Flight deck review · 0.5.359
+## Flight deck review · 0.5.360
 
-[Start at title](https://mastercook777.github.io/skyfront/?preview=title&departure=1&rev=359). Only the opt-in live Vanguard path uses the V4 cameras. Save the committed deck URL at SORTIE and keep standard scene preparation and recovery. Bake the two deterministic battle textures on a Hub worker. Consume transferred pixels if ready, otherwise use the original local generators. The worker stops when complete or on scope disposal.
+[Start at title](https://mastercook777.github.io/skyfront/?preview=title&departure=1&rev=360). Only the opt-in live Vanguard path uses the V4 cameras. Save the committed deck URL at SORTIE and keep standard scene preparation and recovery. Bake the two deterministic battle textures on a Hub worker. Consume transferred pixels if ready, otherwise use the original local generators. The worker stops when complete or on scope disposal.
+
+At 3.50 s after release the linked jet crosses a set of depth slices using the same moving sky texture as the background. Sample the remaining wingtip wakes up to that crossing. Hold focus at the cloud while the lens advances. The sky stem recedes under the music. Keep the 4.17 s finish and the original launch cue.
 
 Attach the final sky frame and feathered cloud layers above the body before scene disposal. Let the browser commit the animations before synchronous work. First map render triggers the dissolve. Keep the live approach length and respect reduced motion. Transfer music before disposal. Early SKIP cancels the deck cues and starts the battle song. After ignition keep that source playing. Either skip converges at LIVE_END without replaying the approach.
 

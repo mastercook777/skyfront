@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {cloudCrossing} from './departure-cloud';
 import {apronZ} from './hangar-transfer';
 import {ease,rise} from './departure-time';
 
@@ -7,7 +8,8 @@ import {launchPassage} from './departure-passage';
 import {shipyard} from './departure-yard';
 import {installElevator,gallery,trackStart} from './departure-gallery';
 export {trackStart};
-export function launchDeck(scene:T.Scene){
+export function launchDeck(scene:T.Scene,chase?:T.PerspectiveCamera){
+ const clouds=chase?cloudCrossing(scene):null;
  const stage=new T.Group(),bed=new T.Group(),lane=new T.Group();
  const runway=new T.Group(),ceiling=new T.Group(),port=new T.Group();
  // The launch well has a permanent flush lift. Only the little pad moves.
@@ -39,13 +41,17 @@ export function launchDeck(scene:T.Scene){
  cutaway();
  return {
   update(t:number,height:number,distance:number,red:number,ignition:number,eye:T.Vector3,run=-1,sinceLock=-1){
+   if(chase)clouds?.update(run,outside,chase);
    cutaway(eye,t>=3.2);
    signal(run);
    const door=passage(run,t,ignition>0);
    glow.update(eye,sinceLock,run,door.glare,door.open,distance);
    bed.position.y=height;
-   haze.far=119-door.open*40;
-   scene.fog=distance>86?null:distance>0?haze:fog;
+   // Keep the tunnel material programs hot when clearing the opening.
+   // Push the fog beyond the far plane instead of relinking in mid-flight.
+   const clear=chase?110*ease(distance,78,94):0;
+   haze.near=30+clear;haze.far=119-door.open*40+clear;
+   scene.fog=distance>86&&!chase?null:distance>0?haze:fog;
    scene.background=distance>0&&outside.image?outside:sky;
    lockPad(T.MathUtils.smootherstep(height,rise-.06,rise));
    lamps.forEach((o,i)=>{
@@ -75,7 +81,7 @@ export function launchDeck(scene:T.Scene){
    lamps.forEach((o,i)=>{const a=saved[i];o.intensity=a.power;o.color.copy(a.color);o.position.copy(a.p);});
   },
   dispose(){
-   glow.dispose();yard.dispose();outside.dispose();
+   clouds?.dispose();glow.dispose();yard.dispose();outside.dispose();
   }
  };
 }

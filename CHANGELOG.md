@@ -1,3 +1,6 @@
+## v0.5.360 — Fly into the cloud bank
+- In the linked Vanguard preview the chase camera falls behind. The jet disappears into the painted sky, leaving two drifting wingtip trails before the camera enters cloud. Fade the flyaway sound under the battle track without extending the shot.
+
 ## v0.5.359 — Through the clouds and onto the radio
 - In the V4 flight deck preview, prepare terrain during departure and keep the cloud crossing moving until the first rendered battlefield frame. Preserve the approach length, battle track and skip destination.
 - Rose gives the objective over battle comms after control returns, including after a skip. Live reports can interrupt the brief.

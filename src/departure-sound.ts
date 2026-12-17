@@ -79,7 +79,7 @@ export function loadScore(ctx:BaseAudioContext,study:string|null=null){
  return clips;
 }
 
-export function scheduleScore(ctx:BaseAudioContext,clips:ReturnType<typeof loadScore>,t:number,{lock,release,finish}:Clock,effectsOnly=false){
+export function scheduleScore(ctx:BaseAudioContext,clips:ReturnType<typeof loadScore>,t:number,{lock,release,finish}:Clock,effectsOnly=false,linked=false){
  const start=ctx.currentTime-t;
  const nodes=new Map<AudioBufferSourceNode,GainNode>();
  let stopped=false;
@@ -114,7 +114,7 @@ export function scheduleScore(ctx:BaseAudioContext,clips:ReturnType<typeof loadS
    if(release-lock>3)play(clip,{at:lock,duration:clip.duration,level:.51});
   }else{
    const cue=deckCue(id,{lock,release});
-   if(cue)play(clip,cue);
+   if(cue)play(clip,linked&&id==='sky'?{...cue,fade:1.47}:cue);
   }
  }));
  return {scheduled,stop(){
@@ -156,7 +156,7 @@ export function departureSound(study:string|null=null,review:KickTake|null=null,
    const ctx=audioContext();
    score??=init(ctx);
    if(kick&&kicks.has(kick))score.set('kick',kicks.get(kick)!);
-   session=scheduleScore(ctx,score,t,clock,effectsOnly);
+   session=scheduleScore(ctx,score,t,clock,effectsOnly,linked);
   }catch{/* A silent preview remains usable. */}
  }
  async function switchFold(id:string){

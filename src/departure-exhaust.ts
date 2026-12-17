@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {ease,flyout} from './departure-time';
+import {cloudEntry,ease,flyout} from './departure-time';
 
 // A short incandescent core inside the existing translucent engine plume.
 // The axial profile is in nozzle coordinates, independent of the chase camera.
@@ -49,7 +49,7 @@ function ribbon(){
  g.setAttribute('position',pos);g.setAttribute('color',rgba);g.setIndex(ids);
  return g;
 }
-export function launchExhaust(scene:T.Scene){
+export function launchExhaust(scene:T.Scene,linked=false){
  const group=new T.Group();
  group.name='departure-exhaust';group.visible=false;scene.add(group);
  const mat=new T.MeshBasicMaterial({blending:T.AdditiveBlending,transparent:true,vertexColors:true,
@@ -59,7 +59,7 @@ export function launchExhaust(scene:T.Scene){
  const engines=[-1,1].map(side=>{
   const jet=new T.Mesh(core,mat),wake=new T.Mesh(ribbon(),vapor);
   jet.matrixAutoUpdate=false;jet.renderOrder=7;
-  wake.frustumCulled=false;wake.renderOrder=6;
+  wake.frustumCulled=false;wake.renderOrder=linked?15:6;
   group.add(jet,wake);
   return {side,jet,wake,points:Array.from({length:steps+1},()=>new T.Vector3())};
  });
@@ -70,9 +70,13 @@ export function launchExhaust(scene:T.Scene){
   update(run:number,root:T.Group,plumes:T.Mesh[],vanguard:boolean,eye:T.Vector3){
    group.visible=run>=0;
    if(!group.visible)return;
-   const span=wakeSpan(run),now=flyout(run);
+   // Sample only the visible part of the flight path. Once the jet
+   // enters cloud the leading ends stay behind, spreading in its wake.
+   const open=linked?ease(run,2.34,3.56):0;
+   const drift=linked?Math.max(0,run-cloudEntry):0;
+   const span=wakeSpan(run)+.49*open-drift,now=flyout(run);
    mat.opacity=.36+.14*ease(run,1.42,1.82);
-   vapor.opacity=ease(run,1.56,1.76)*(.72-.37*ease(run,2.6,4.17));
+   vapor.opacity=ease(run,1.56,1.76)*(.72-.37*ease(run,2.6,4.17)+.35*open)*(1-.56*ease(drift,.12,.76));
    for(const [i,{side,jet,wake,points}] of engines.entries()){
     const pod=plumes[i].parent!;
     pod.updateWorldMatrix(true,false);
@@ -87,7 +91,7 @@ export function launchExhaust(scene:T.Scene){
     else offset.set(side*5.256,-.034,-.815);
     offset.multiply(root.scale);
     for(let k=0;k<=steps;k++){
-     const u=k/steps,age=u*span;
+     const u=k/steps,age=drift+u*span;
      const f=flyout(run-age),p=points[k];
      rot.set(-f.pitch,f.yaw,f.roll,'YXZ');
      p.copy(offset).applyEuler(rot).add(root.position);
@@ -101,8 +105,8 @@ export function launchExhaust(scene:T.Scene){
      const u=k/steps,p=points[k];
      along.subVectors(points[Math.min(k+1,steps)],points[Math.max(k-1,0)]);
      normal.subVectors(eye,p).cross(along).normalize();
-     const width=(.103+.47*u)*(.95+.13*Math.sin(.83*p.z+side));
-     const opacity=(1-ease(u,.07,1))*(.91-.52*u)*(.87+.13*Math.sin(p.z*.44+side));
+     const width=(.103+.47*u+open*(.075+.39*drift))*(.95+.13*Math.sin(.83*p.z+side));
+     const opacity=(1-.72*open*(1-ease(u,0,.13)))*(1-ease(u,.07+.23*open,1))*(.91-.52*u)*(.87+.13*Math.sin(p.z*.44+side));
      for(let j=0;j<5;j++){
       const d=j-2,r=width*d*(Math.abs(d)===1?.34:.5);
       position.setXYZ(k*5+j,p.x+normal.x*r,p.y+normal.y*r,p.z+normal.z*r);
