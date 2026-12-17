@@ -1,5 +1,5 @@
 import {canCapture} from './capture';
-import {applyArmorUpgrade} from './match';
+import {applyArmorUpgrade,countDownRespawn,respawnSeconds} from './match';
 import {BattleReport,type Role} from './battle-report';
 import {cargoScale} from './unit-scale';
 import {AIR_GUN,isAir,canTransport,airGunTarget,isFrontArmor} from './air';
@@ -166,7 +166,10 @@ export class Rival{
  update(dt:number,territory:Territory,combat:Combat,match:Match,friends:Soldier[],px:number,pz:number,playerGround:boolean,playerAirborne=!playerGround,playerAltitude=5){
   this.playerX=px;this.playerZ=pz;this.playerOnGround=playerGround;this.playerY=playerGround?1.5:this.bastion?playerAltitude:5;this.produce(dt,territory,combat,match.elapsed,friends);
   const p=this.root.position;
-  if(this.hp<=0||this.respawn>0){this.resetMeleeEscape();this.rushTime=this.rushCooldown=this.pressTime=0;this.pressLane=0;this.finishTime=this.finishCooldown=0;this.finishAwaitKill=this.defensiveSalvo=false;this.hp=0;this.melee.reset();this.mech?.equipment.reset();this.bastion?.reset(false);if(!this.respawn){this.respawn=7;this.loseCargo();this.dock=null;this.load=0;}this.respawn=Math.max(0,this.respawn-dt);this.root.visible=false;this.state='RESPAWN';if(!this.respawn){this.hp=this.maxHp;p.set(HQ_X-13,5,0);this.ground=false;this.form=0;this.formHold=this.lostContact=0;this.recoverySite=null;this.nav=navigator();this.state='SUPPLY';}return;}
+  if(this.hp<=0||this.respawn>0){this.resetMeleeEscape();this.rushTime=this.rushCooldown=this.pressTime=0;this.pressLane=0;this.finishTime=this.finishCooldown=0;this.finishAwaitKill=this.defensiveSalvo=false;this.hp=0;this.melee.reset();this.mech?.equipment.reset();this.bastion?.reset(false);
+   if(!this.respawn){this.respawn=respawnSeconds(this.hero.level);this.loseCargo();this.dock=null;this.load=0;}
+   else this.respawn=countDownRespawn(this.respawn,dt);
+   this.root.visible=false;this.state='RESPAWN';if(!this.respawn){this.hp=this.maxHp;p.set(HQ_X-13,5,0);this.ground=false;this.form=0;this.formHold=this.lostContact=0;this.recoverySite=null;this.nav=navigator();this.state='SUPPLY';}return;}
   this.root.visible=true;const formStats=this.bastion?this.bastionAI:this.vanguardAI;if(this.ground&&this.form>.985)formStats.groundSeconds+=dt;else if(!this.ground&&this.form<.05)formStats.flightSeconds+=dt;if(hqRepairZone(p.x,p.z,-1))this.hp=Math.min(this.maxHp,this.hp+dt*18);this.cd=Math.max(0,this.cd-dt);
   this.hero.update(dt,this.kills,this.freshDeployed,territory.posts.filter(q=>q.owner==='orange').map(q=>q.name));
   if(this.hero.offers.length){const priorities=['armor','repair','salvoReload','gatlingBoost','aura','salvoMobility','gatlingSpinup','takeoff','engine','shield','reinforce','shock','cargo'];

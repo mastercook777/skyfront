@@ -1,6 +1,10 @@
-# Current handoff — v0.5.373
+# Current handoff — v0.5.374
 
-Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Level-based redeployment · v0.5.374
+
+[Play](https://mastercook777.github.io/skyfront/game.html?prepare=1&rev=374). Both pilots wait 7 seconds at level 1 and 2 seconds more per chosen upgrade. At level 6 the delay is 17 seconds. The HUD tracks the duration set on defeat. No changes to repair, HQ guns, production or AI decisions. Local build and all 776 tests across 88 suites passed. Check whether troops survive a return for repairs and whether late-game waits feel too long in human play.
 
 ## Scene graphics recovery · v0.5.373
 

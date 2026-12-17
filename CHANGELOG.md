@@ -1,3 +1,6 @@
+## v0.5.374 — Level-based redeployment
+- Both pilots redeploy after 7 seconds at level 1. Each upgrade adds 2 seconds, up to 17 seconds at level 6. The timer uses the level at defeat.
+
 ## v0.5.373 — WebGL scene recovery
 - Retry a refused 3D display request during scene changes. Use lighter settings only on the last attempt. Freeze combat during display loss and continue the same match when the browser restores it.
 

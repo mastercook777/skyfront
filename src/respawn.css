@@ -12,7 +12,7 @@
 #respawnHud strong:before{content:"";align-self:center;flex:1;min-width:0;height:1.36em;background:var(--frame-icon) center/contain no-repeat;filter:grayscale(.85);opacity:.8;margin-right:3px}
 #respawnHud[data-frame=bastion] strong:before{content:"VF-02";background:none;filter:none;font:900 italic clamp(9px,11cqw,14px)/1.4 Arial,sans-serif;letter-spacing:-.045em;color:#c1ced7;white-space:nowrap}
 #respawnHud small{font-size:.56em;margin-left:2px;color:#ffca7f}
-#respawnHud i{height:100%;width:100%;background:#445361;transform:skew(-14deg);mask:repeating-linear-gradient(90deg,#000 0 calc(100% / 7 - 2px),transparent 0 calc(100% / 7))}
+#respawnHud i{height:100%;width:100%;background:#445361;transform:skew(-14deg);mask:repeating-linear-gradient(90deg,#000 0 calc(100% / var(--duration,7) - 2px),transparent 0 calc(100% / var(--duration,7)))}
 #respawnHud i:after{content:'';display:block;height:100%;background:#ffbc5b;transform:scaleX(var(--ready,0));transform-origin:left}
 #down-review{position:absolute;bottom:29%;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:32;pointer-events:auto}
 #down-review button{min-height:34px;padding:6px 12px;font-size:13px;font-weight:bold;white-space:nowrap;background:#142534ed;color:white;border:1px solid #95bad5;border-radius:3px}

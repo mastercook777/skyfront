@@ -51,7 +51,7 @@ import {POST_X,HQ_X,FIELD_X,FIELD_Z,LIMIT_X,LIMIT_Z,walkable,safeStep,cityFlight
 import type {LossRig} from './hero-disable';
 import {HeroCrash} from './hero-crash';
 import './respawn.css';
-import {applyArmorUpgrade,Match,HQ_HP,MATCH_SECONDS,RESPAWN_SECONDS} from './match';
+import {applyArmorUpgrade,Match,HQ_HP,MATCH_SECONDS} from './match';
 import {defaults,start,step,PILOT_TICK,PilotPresentation,type Config,type Vec} from './sim';
 import {LiveSortie} from './live-sortie';
 import {liveEntryPose,LIVE_REVEAL,LIVE_END,entryFlightPose} from './live-entry-pose';
@@ -849,12 +849,13 @@ function frame(now:number){
  const demo=trial?.input(dt,!!(x||z),ground,form===1);if(demo){x=demo.x;z=demo.z;}
  battleAudio.listener(pilot.x,pilot.z);if(match.respawn>0)combat.hp=0;let moving=combat.hp>0;const practice=session==='playground';
  if(!moving&&match.respawn===0){army.loseCargo();clearInput();ground=false;form=0;}
- if(match.tickRespawn(dt,moving)){retreat?.reset();productionMotion?.resetContact();pilot=start();presentation.reset(pilot);previousVisualHeading=pilot.heading;tilt=0;acc=0;camX=pilot.x;camZ=pilot.z;combat.restoreFullHealth();moving=true;combat.cd=0;ground=false;form=0;walk=0;groundVisualSpeed=0;el('transform').setAttribute('aria-pressed','false');renderTransformIcon();}
+ if(match.tickRespawn(dt,moving,practice?1:hero.level)){retreat?.reset();productionMotion?.resetContact();pilot=start();presentation.reset(pilot);previousVisualHeading=pilot.heading;tilt=0;acc=0;camX=pilot.x;camZ=pilot.z;combat.restoreFullHealth();moving=true;combat.cd=0;ground=false;form=0;walk=0;groundVisualSpeed=0;el('transform').setAttribute('aria-pressed','false');renderTransformIcon();}
  respawn.hidden=combat.hp>0;
  if(!respawn.hidden){
   const remaining=(Math.ceil(match.respawn*10)/10).toFixed(1);
   if(seconds.textContent!==remaining)seconds.textContent=remaining;
-  respawn.style.setProperty('--ready',String(1-match.respawn/RESPAWN_SECONDS));
+  respawn.style.setProperty('--duration',String(match.respawnDuration));
+  respawn.style.setProperty('--ready',String(1-match.respawn/match.respawnDuration));
  }
  const prevForm=form;form=T.MathUtils.clamp(form+(ground?1:-1)*dt/(ground||!hero.has('takeoff')?.65:.4),0,1);if(moving)battleAudio.playTransformation(prevForm,form,pilot,.9,!ground&&hero.has('takeoff')?.65/.4:1,1);
  if(moving&&ground&&prevForm<1&&form===1){combat.fx.landingDust(pilot.x,pilot.z);battleAudio.play('land',pilot,.7);}

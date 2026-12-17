@@ -4,7 +4,7 @@ import {Combat,type Enemy} from './combat';
 import {Rival} from './rival';
 import {Territory} from './territory';
 import {Match,applyArmorUpgrade,RESPAWN_SECONDS} from './match';
-import {baseHeroHP,HERO_BASE_HP,type HeroFrame} from './hero';
+import {baseHeroHP,HERO_BASE_HP,heroDeckForFrame,type HeroFrame} from './hero';
 import {heavyTank,deck,type Card} from './army';
 import {navigator,nearestLane} from './map';
 import {PILOT_TICK} from './sim';
@@ -36,6 +36,31 @@ describe('chassis base durability and recovery',()=>{
   r.update(.05,territory,c,match,[],-41,20,false);
   expect([r.hp,r.maxHp]).toEqual([175,175]);
   r.reset();expect([r.hp,r.maxHp]).toEqual([150,150]);
+ });
+ it.each(['vanguard','bastion'] as const)('uses the same latched level timer for both teams on %s',frame=>{
+  const scene=new T.Scene(),r=new Rival(scene,undefined,frame),c=new Combat(scene),t=new Territory(scene),m=new Match();
+  r.cards=[];
+  for(const [index,seconds] of [7,9,11,13,15,17].entries()){
+   r.hero.chosen=heroDeckForFrame(frame).slice(0,index);
+   r.hp=0;
+   const tick=()=>r.update(PILOT_TICK,t,c,m,[],-41,20,false);
+   tick();
+   expect(m.tickRespawn(PILOT_TICK,false,index+1)).toBe(false);
+   expect([m.respawnDuration,m.respawn,r.respawn]).toEqual([seconds,seconds,seconds]);
+   // Changing level during a countdown must not change this deployment.
+   r.hero.chosen=[];
+   for(let i=1;i<seconds*60;i++){tick();m.tickRespawn(PILOT_TICK,false,1);}
+   expect(r.hp).toBe(0);
+   expect(r.respawn).toBeCloseTo(PILOT_TICK);
+   expect(m.respawn).toBeCloseTo(PILOT_TICK);
+   expect(m.respawnDuration).toBe(seconds);
+   tick();
+   expect(m.tickRespawn(PILOT_TICK,false,1)).toBe(true);
+   expect(r.hp).toBe(r.maxHp);
+  }
+  expect(m.deaths).toBe(6);
+  m.tickRespawn(PILOT_TICK,false,6);m.reset();
+  expect([m.respawn,m.respawnDuration,m.deaths]).toEqual([0,7,0]);
  });
  it('ordinary army focus fire uses the raised chassis HP, without decreasing unit damage',()=>{
   function timeToDefeat(frame:HeroFrame,card:Card){
