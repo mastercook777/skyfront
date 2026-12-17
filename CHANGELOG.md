@@ -1,3 +1,6 @@
+## v0.5.364 — Developer workspace review
+- Organize 40 review entries, add a demonstration shortlist and expose current departure, dual-frame battle, result/loss, radio, voice, SFX and art review routes. Move older OP experiments to the archive without changing addresses, saved favorites or production gameplay. Validate navigation counts and destinations.
+
 ## v0.5.363 — Vanguard departure release
 - Launch the flight deck, cloud dive and battle radio by default from the production Hub. Keep SKIP on the departure only. The map approach no longer mounts a second button.
 

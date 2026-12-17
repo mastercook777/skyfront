@@ -1,6 +1,10 @@
-# Current handoff — v0.5.363
+# Current handoff — v0.5.364
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Workspace review · v0.5.364
+
+[Workspace](https://mastercook777.github.io/skyfront/workspace.html) organizes 40 entries, including a project demonstration shortlist, the approved departure, dual-frame isolated matches, result and loss replay, radio, mouth study, voice and SFX, and battlefield art comparisons. Earlier OP versions and historical tools remain available; card IDs and local favorites/recent storage are unchanged. Workspace route/count/syntax checks passed; no gameplay or release availability changes.
 
 ## Vanguard departure · v0.5.363
 
