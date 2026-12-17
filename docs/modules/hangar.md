@@ -1,5 +1,9 @@
 # Carrier Command Hub
 
+## VF-02 BASTION · Flight Deck cut-in 01 · 2026-12-17
+
+[Review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&board=1&pilot=bastion&rev=368). Select SORTIE to run the full rehearsal. Tap to pause, seek or replay the three shots. Switch to fighter before starting for the short deck entry. This standalone review loads the existing VF-02 rig, two new candidate plates under public/bastion-departure and the approved P03 Rose R7 and pilot R5 radio files. Rose uses fresh mouth marks. At release minus 1.79 s the veteran answers, lifting his eyes before his head. At minus 0.60 s the glove takes up the lever. The camera gives the wider wing fences extra room. The panel, alarm, deck and launch beats remain shared. Only the audio is approved. No combat unlock, OP replacement or live departure changes.
+
 ## Flight Deck 01 · 0.5.357 · 2026-12-17
 
 [Board 04](https://mastercook777.github.io/skyfront/hangar.html?departure=1&board=1&rev=357). SORTIE plays the whole rehearsal. Tap the image or wait for completion, then scrub and switch cut-ins off at the same timecode. The lower row offers montage, individual shots and full replay. Retain the OP ready, pilot, panel and arm plates for the current framing. The radio plate uses new mouth poses registered to its own perspective, including the moving lower lip shadow. Only the R7B phoneme timing comes from D11. The mirrored Rose panel faces inward. Eye band and grip share a diagonal. Keep the main fold and launch pass unobstructed. No final art, lip or timing approval yet.

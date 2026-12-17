@@ -1,3 +1,6 @@
+## v0.5.368 — VF-02 flight deck review
+- Add an opt-in BASTION rehearsal with matched radio clearance, pilot gaze and throttle inserts for both starting forms. Preserve the production Vanguard route and frame availability.
+
 ## v0.5.367 — Tactical AI 2.4: mixed counteroffensive
 - Both paid production planners reserve credits for missing firepower and remember recent paid orders, limiting repeated cheap capturer purchases during counteroffensives. Preserve enabled decks, normal composition, unit costs and income.
 - Assemble mixed squads, prioritize available cover, screen capturers behind actual ground support on guarded objectives, and keep a bounded 18s fallback. Report mixed rally launches and extra cover wait.

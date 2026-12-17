@@ -1,3 +1,4 @@
+import {bastionCall,drawVeteran,veteranBeat} from './bastion-departure';
 import {radioAct,radioExpression} from './departure-radio';
 import type {SceneScope} from './scene-scope';
 import {ease} from './departure-time';
@@ -69,9 +70,10 @@ function radioMouth(c:Pen,key:number){
  }
  c.fillStyle='#ffd6c9';c.fill(new Path2D(shine));
 }
-function drawRose(c:Pen,w:number,a:Images,b:Beat){
+function drawRose(c:Pen,w:number,a:Images,b:Beat,veteran:boolean){
  const {age,cel,scale:frame,lift}=b.clearance!;
- const {dip,focus,follow,lid,zoom}=radioAct(age);
+ const expressionTime=veteran?age*1.16:age;
+ const {dip,focus,follow,lid,zoom}=radioAct(expressionTime);
  const p=new Path2D();
  p.moveTo(.618*w,-8);p.lineTo(.743*w,525);p.lineTo(w+8,446);p.lineTo(w+8,-8);
  c.save();c.translate(w*(1-frame)+w*.395*(1-b.reveal),-lift);c.scale(frame,frame);
@@ -84,8 +86,8 @@ function drawRose(c:Pen,w:number,a:Images,b:Beat){
  c.rotate(-Math.atan(.085*w/525)-.044*dip+.029*focus);
  c.scale(-s,s);c.translate(-711,-518);
  c.drawImage(a.radio,0,0,1086,1448);
- radioExpression(c,age,lid);
- radioMouth(c,cel);
+ radioExpression(c,expressionTime,lid);
+ radioMouth(c,veteran?bastionCall(age):cel);
  // Reflection on the receiver answers the spoken call, then the deck
  // warning fades into cool console light on the second phrase.
  const receiverPulse=ease(age,1.54,1.76)*(1-ease(age,1.79,2.17));
@@ -118,8 +120,9 @@ function drawEyes(c:Pen,w:number,a:Images,b:Beat){
  c.restore();
 }
 
-function drawGrip(c:Pen,w:number,a:Images,b:Beat){
- const q=b.thrust,takeup=ease(b.d,-.57,-.42);
+function drawGrip(c:Pen,w:number,a:Images,b:Beat,veteran:boolean){
+ const hand=veteran?veteranBeat(b.d):null;
+ const q=hand?.throw??b.thrust,takeup=hand?.load??ease(b.d,-.57,-.42);
  const s=w/1580;
  c.save();c.translate(w*.5,113);c.scale(s,s);c.translate(-836,-446);
  c.drawImage(a.panel,0,0,1672,941);
@@ -133,19 +136,22 @@ function drawGrip(c:Pen,w:number,a:Images,b:Beat){
  }
  c.restore();
  // Pivot below the crop. The foreground wrist and grip stay registered through the stroke.
- const angle=.22+.045*takeup-.52*q;
+ const angle=veteran ? .20+.080*takeup-.57*q : .22+.045*takeup-.52*q;
  c.save();c.translate(1040-95*q,886-50*q);c.rotate(angle);
  c.scale(.94,.94);c.translate(-399,-842);c.drawImage(a.arm,0,0,1774,887);c.restore();
  radiance(c,601,486,552,b.green?'#34ffada6':'#ff452735');
  c.restore();
 }
 
-function drawBand(c:Pen,w:number,a:Images,b:Beat){
+function drawBand(c:Pen,w:number,a:Images,b:Beat,veteran:boolean){
  const p=new Path2D();
  p.moveTo(-8,264);p.lineTo(w+8,175);p.lineTo(w+8,-8);p.lineTo(-8,-8);
  c.save();c.translate(0,-301*(1-b.reveal));
  c.save();c.clip(p);
- if(b.shot==='ash')drawEyes(c,w,a,b);else drawGrip(c,w,a,b);
+ if(b.shot==='ash'){
+  if(veteran)drawVeteran(c,w,a.pilot,b.d);
+  else drawEyes(c,w,a,b);
+ }else drawGrip(c,w,a,b,veteran);
  c.restore();
  // Extinguish the rim at release so the last sliver of the sliding
  // matte cannot leave a bright streak across the ceiling.
@@ -153,14 +159,16 @@ function drawBand(c:Pen,w:number,a:Images,b:Beat){
  c.restore();
 }
 
-export function departureBoard(scope:SceneScope,reel:HTMLElement,refresh:()=>void){
+export function departureBoard(scope:SceneScope,reel:HTMLElement,refresh:()=>void,veteran=false){
  const canvas=document.createElement('canvas');
  canvas.className='dep-board';canvas.hidden=true;reel.prepend(canvas);
  const ctx=canvas.getContext('2d');
  const art:Partial<Images>={};
  void Promise.all(plates.map(async id=>{
+  if(veteran&&id==='ready')return;
   const img=scope.image(new Image());
-  img.src=import.meta.env.BASE_URL+'op/direction/'+id+'.webp';
+  const dir=veteran&&(id==='pilot'||id==='arm')?'bastion-departure/':'op/direction/';
+  img.src=import.meta.env.BASE_URL+dir+id+'.webp';
   await img.decode();
   art[id]=img;
  })).then(()=>{if(scope.active){canvas.dataset.ready='true';refresh();}})
@@ -168,7 +176,7 @@ export function departureBoard(scope:SceneScope,reel:HTMLElement,refresh:()=>voi
  let width=0;
  function draw(t:number,release:number,on:boolean){
   const beat=boardAt(t,release);
-  canvas.dataset.shot=on?beat.shot:'clear';
+  canvas.dataset.shot=on?(veteran&&beat.shot==='ash'?'bastion':beat.shot):'clear';
   canvas.hidden=!on||beat.shot==='clear'||canvas.dataset.ready!=='true'||!ctx;
   if(canvas.hidden||!ctx)return;
   const w=Math.round(720*reel.clientWidth/Math.max(reel.clientHeight,1));
@@ -176,8 +184,8 @@ export function departureBoard(scope:SceneScope,reel:HTMLElement,refresh:()=>voi
    width=w;canvas.width=w;canvas.height=720;
   }
   ctx.clearRect(0,0,w,720);
-  if(beat.shot==='rose')drawRose(ctx,w,art as Images,beat);
-  else drawBand(ctx,w,art as Images,beat);
+  if(beat.shot==='rose')drawRose(ctx,w,art as Images,beat,veteran);
+  else drawBand(ctx,w,art as Images,beat,veteran);
  }
  return {draw};
 }

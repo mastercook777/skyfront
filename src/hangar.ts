@@ -159,6 +159,8 @@ async function build(){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
  const linked=mr&&scope.runtime;
  const rehearse=linked||mr&&route.searchParams.get('departure')==='1';
+ const veteran=rehearse&&!linked&&route.searchParams.get('pilot')==='bastion'&&(await import('./bastion-departure')).bastionReview(route,linked);
+ if(!scope.active)return;
  const bay=buildBay(service,rehearse);
  const refreshShadows=dockShadowClock();
  if(mobileDock){
@@ -258,7 +260,7 @@ async function build(){
    fields.forEach((field,i)=>field.textContent=(second?alternate:original)[i]);
    if(app.dataset.view!=='hangar')return;
    const brief=hubBrief.hangar;
-   if(mr)$('hub-action-sub').textContent=second?'DEPLOY VANGUARD':brief.sub;
+   if(mr)$('hub-action-sub').textContent=veteran?'BASTION / CUT-IN 01':second?'DEPLOY VANGUARD':brief.sub;
    $('info-kicker').textContent=second?'FRAME PREVIEW / 02':brief.kicker;
    $('info-title').textContent=second?'BASTION':brief.title;
    const busy=lift.busy||loading||transfer.active;
@@ -273,12 +275,12 @@ async function build(){
    }
    formKey.set(transfer.active?'IN TRANSIT':mr?'SWITCH TO':'FORM',transfer.flight?'MECH':'FIGHTER',transfer.flight?'mech':'fighter');
    form.disabled=busy;
-   preview.hidden=transfer.flight||transfer.active;
+   preview.hidden=veteran||transfer.flight||transfer.active;
    preview.disabled=busy;
    swapKey.set(busy?(loading?'LOADING':'LIFT ACTIVE'):'PREVIEW',second?'VANGUARD':'BASTION','lift');
    if(!preview.isConnected)$('info-detail').replaceChildren(form,preview);
    if(mr){
-    if(preview.hidden&&!formHint.isConnected)preview.after(formHint);
+    if(!veteran&&preview.hidden&&!formHint.isConnected)preview.after(formHint);
     else if(!preview.hidden)formHint.remove();
    }
   };
@@ -306,7 +308,7 @@ async function build(){
    if(loading||lift.busy||transfer.active||app.dataset.view!=='hangar')return;
    transfer.begin(elapsed);advanceLift();refreshDock();draw();
   });
-  scope.events(preview).addEventListener('click',async()=>{
+  const swapFrame=async()=>{
    if(loading||lift.busy||transfer.active||transfer.flight||app.dataset.view!=='hangar')return;
    loading=true;refreshDock();
    try{
@@ -319,10 +321,15 @@ async function build(){
      other.updateMatrixWorld(true);
     }
     lift.begin(lift.frame==='vanguard'?'bastion':'vanguard',elapsed,other);
+    if(veteran)lift.update(elapsed,true);
     advanceLift();draw();
-   }catch(e){console.warn('Dock preview unavailable',e);}
+   }catch(e){if(veteran)throw e;console.warn('Dock preview unavailable',e);}
    finally{loading=false;if(scope.active)refreshDock();}
-  });
+  }
+  if(veteran){
+   await swapFrame();
+   if(!scope.active)return;
+  }else scope.events(preview).addEventListener('click',swapFrame);
   refreshDock();
  }
  function pause(){if(raf)scope.cancelFrame(raf);raf=0;last=0;nextFrame=0;}
@@ -344,7 +351,7 @@ async function build(){
  if(rehearse&&deck&&transfer&&parked){
   const {installDeparture}=await import('./hangar-departure');
   if(!scope.active)return;
-  departure=installDeparture({scope,linked,app,renderer,bay,camera,lift:deck.lift,transfer,parked,duck:duckHubMusic,study:route.searchParams.get('fold'),grip:route.searchParams.get('grip')==='1',cutIn:route.searchParams.get('cut')==='1',busy:()=>loading,settleArrival,pause,
+  departure=installDeparture({scope,linked,veteran,app,renderer,bay,camera,lift:deck.lift,transfer,parked,duck:duckHubMusic,study:route.searchParams.get('fold'),grip:route.searchParams.get('grip')==='1',cutIn:route.searchParams.get('cut')==='1',busy:()=>loading,settleArrival,pause,
    resume(){resize();start();},interfaceAt(t){drawOptics(performance.now());drawInterface(elapsed+t);}});
  }
  const arrival=hasArrival&&app.dataset.view==='hangar'&&!!deck&&!!transfer;

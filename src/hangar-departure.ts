@@ -20,19 +20,19 @@ import {departureSound,kickTakes,kickReview,foldTakes,layeredFolds,heavyFolds} f
 import './hangar-departure.css';
 
 type Setup={
- scope:SceneScope;linked:boolean;app:HTMLElement;renderer:T.WebGLRenderer;camera:T.PerspectiveCamera;
+ scope:SceneScope;linked:boolean;veteran:boolean;app:HTMLElement;renderer:T.WebGLRenderer;camera:T.PerspectiveCamera;
  bay:ReturnType<typeof buildBay>;lift:ReturnType<typeof createLift>;
  transfer:ReturnType<typeof createTransfer>;parked:ReturnType<typeof batchParkedRig>;
  cutIn:boolean;study:string|null;grip:boolean;duck:(active:boolean)=>void;busy:()=>boolean;settleArrival:()=>void;pause:()=>void;resume:()=>void;interfaceAt:(t:number)=>void;
 };
-export function installDeparture({scope,linked,app,renderer,camera,bay,lift,transfer,parked,cutIn,study,grip,duck,busy,settleArrival,pause,resume,interfaceAt}:Setup){
+export function installDeparture({scope,linked,veteran,app,renderer,camera,bay,lift,transfer,parked,cutIn,study,grip,duck,busy,settleArrival,pause,resume,interfaceAt}:Setup){
  const takeGround=linked?prepareGround(scope):null;
  const storyboard=linked||study===null&&new URL(location.href).searchParams.get('board')==='1';
  let boardOn=storyboard;
  if(storyboard){cutIn=false;grip=false;}
  let kick=!storyboard&&study===null?kickReview(new URL(location.href).searchParams.get('kick')):null;
  const exhaust=storyboard?launchExhaust(bay.scene,linked):null;
- const deck=launchDeck(bay.scene,linked?camera:undefined),sound=departureSound(study,kick,linked);
+ const deck=launchDeck(bay.scene,linked?camera:undefined),sound=departureSound(study,kick,linked,veteran);
  const reel=document.createElement('div');
  reel.className='departure-reel';reel.hidden=true;
  reel.innerHTML='<button class="dep-back">‹ HUB</button><div class="dep-controls" hidden><button>PLAY</button><input type="range" min="0" step=".01" aria-label="Preview time"><button class="dep-cut">2D</button></div>';
@@ -126,13 +126,14 @@ export function installDeparture({scope,linked,app,renderer,camera,bay,lift,tran
  let effectsOnly=false;
  const chapters=document.createElement('div');
  const stamp=document.createElement('output');
- const board=storyboard?departureBoard(scope,reel,()=>{if(active&&!playing)redraw();}):null;
+ const board=storyboard?departureBoard(scope,reel,()=>{if(active&&!playing)redraw();},veteran):null;
  if(board&&!linked){
   reel.classList.add('dep-story');
+  if(veteran)reel.classList.add('dep-bastion');
   controls.insertBefore(stamp,toggle);
   chapters.className='dep-chapters';chapters.hidden=true;
   const spans=[[-4.46,.80],[-4.36,roseReviewEnd],[-2.04,-.61],[-.92,.66]];
-  ['三镜连播','01  Rose','02  Ash','03  推杆','全片'].forEach((label,i)=>{
+  ['三镜连播','01  Rose',veteran?'02  Bastion':'02  Ash','03  推杆','全片'].forEach((label,i)=>{
    const button=document.createElement('button');
    button.textContent=label;chapters.append(button);
    scope.events(button).addEventListener('click',()=>{
@@ -223,6 +224,19 @@ export function installDeparture({scope,linked,app,renderer,camera,bay,lift,tran
    }
   }
   frameDeparture(camera,flight,t,linked);
+  if(veteran&&run> -2.35&&run<1.18){
+   // Keep the wide wing fences inside frame before the camera turns broadside.
+   const clearance=ease(run,-2.35,-1.05)*(1-ease(run,.34,1.18));
+   camera.translateZ(.85*clearance);
+   camera.updateMatrixWorld(true);
+  }
+  if(veteran&&run>0&&run<.66){
+   // Camera lags the deck loading, then recovers before the fly-by.
+   const weight=Math.sin(Math.PI*run/.66)**2;
+   camera.translateZ(.30*weight);
+   camera.translateY(-.115*weight);
+   camera.updateMatrixWorld(true);
+  }
   if(aircraft)exhaust?.update(t-release,aircraft.root,aircraft.plumes,lift.frame==='vanguard',camera.position);
   else exhaust?.reset();
   deck.update(t,height,distance,red,ignition,camera.position,t-release,t-lock);

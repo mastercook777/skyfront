@@ -56,15 +56,15 @@ export function foldPath(id:string|null){
  return id&&foldTakes.includes(id)?'sfx-lab/r1/'+id+'.wav':'';
 }
 function scoreURL(path:string){return new URL(import.meta.env.BASE_URL+path,location.href).href;}
-export function loadScore(ctx:BaseAudioContext,study:string|null=null){
+export function loadScore(ctx:BaseAudioContext,study:string|null=null,veteran=false){
  const clips=new Map<Sound,Promise<AudioBuffer|null>>();
  const decode=async(bytes:Promise<ArrayBuffer>)=>{
   try{return await ctx.decodeAudioData(await bytes);}catch{return null;}
  };
  const sources={
   fold:foldPath(study??'W2'),
-  alarm:'op/audio/sortie-alert-b-bs05.wav',operator:'voice-review/p02-r7/radio/01-op.launch.mp3',
-  pilot:'voice-review/p02-r7/radio/02-pilot.launch.mp3',music:'op/audio/break-through-r2-take1.mp3'
+  alarm:'op/audio/sortie-alert-b-bs05.wav',operator:veteran?'bastion-departure/rose.bastion.launch.r7-radio.mp3':'voice-review/p02-r7/radio/01-op.launch.mp3',
+  pilot:veteran?'bastion-departure/bastion.ready.r5-radio.mp3':'voice-review/p02-r7/radio/02-pilot.launch.mp3',music:'op/audio/break-through-r2-take1.mp3'
  };
  for(const id of Object.keys(sources) as (keyof typeof sources)[]){
   if(id==='fold'&&!sources.fold)continue;
@@ -130,11 +130,11 @@ export type KickTake=typeof kickTakes[number];
 export function kickReview(id:string|null):KickTake|null{
  return kickTakes.find(t=>t===id)??null;
 }
-export function departureSound(study:string|null=null,review:KickTake|null=null,linked=false){
+export function departureSound(study:string|null=null,review:KickTake|null=null,linked=false,veteran=false){
  let track:Promise<AudioBuffer|null>|undefined;
  const kicks=new Map<KickTake,Promise<AudioBuffer|null>>();
  function init(ctx:AudioContext){
-  const clips=loadScore(ctx,study);
+  const clips=loadScore(ctx,study,veteran);
   if(linked){track=clips.get('music');clips.delete('music');}
   if(review&&!study){
    kicks.set('K2',clips.get('kick')!);

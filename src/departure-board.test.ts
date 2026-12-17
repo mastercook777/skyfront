@@ -1,3 +1,4 @@
+import {bastionReview,bastionCall,veteranBeat} from './bastion-departure';
 import {describe,it,expect} from 'vitest';
 import {boardAt,roseReviewEnd} from './departure-board';
 import {radioAct} from './departure-radio';
@@ -71,5 +72,29 @@ describe.each([false,true])('Rose clearance flight=%s',flight=>{
   }
   expect(frame(1.77).clearance!.cel).toBe(3);
   expect(frame(2.12).clearance!.cel).toBe(0);
+ });
+});
+
+describe('VF-02 departure review',()=>{
+ it('selects VF-02 only on the standalone three-shot board',()=>{
+  const url=new URL('https://test/hangar.html?departure=1&board=1&pilot=bastion');
+  expect(bastionReview(url,false)).toBe(true);
+  expect(bastionReview(url,true)).toBe(false);
+  for(const key of ['departure','board','pilot']){
+   const copy=new URL(url);copy.searchParams.delete(key);
+   expect(bastionReview(copy,false)).toBe(false);
+  }
+  url.searchParams.set('fold','W2');
+  expect(bastionReview(url,false)).toBe(false);
+ });
+ it('rests on the actual call sign pause and after the last syllable',()=>{
+  expect([-.1,.13,.60,.76,.85,1.49,1.85,2.13].map(bastionCall)).toEqual([0,3,0,0,4,3,0,0]);
+ });
+ it('raises the gaze before the head, then preloads and throws at launch',()=>{
+  expect(veteranBeat(-1.6).sight).toBe(0);
+  expect(veteranBeat(-1.27).sight).toBeGreaterThan(veteranBeat(-1.27).chin);
+  expect(veteranBeat(-.88)).toMatchObject({sight:1,chin:1,load:0});
+  expect(veteranBeat(-.35)).toMatchObject({load:1,throw:0});
+  expect(veteranBeat(0).throw).toBe(1);
  });
 });
