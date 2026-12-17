@@ -71,7 +71,7 @@ function hubWatchdog(owner:SceneScope){
 // only once the moving sortie has produced its first real frame.
 function departureCover(owner:SceneScope){
  const cover=captureHub(owner,styles);if(!cover)return null;
- document.body.append(cover);root.dataset.runtimeDepartureSource='hub-frame';
+ document.body.append(cover);root.dataset.runtimeDepartureSource=cover.dataset.source??'hub-frame';
  let closed=false,timer=0;
  const remove=()=>{if(closed)return;closed=true;clearTimeout(timer);observer.disconnect();cover.remove();delete root.dataset.runtimeDeparture;};
  const observer=new MutationObserver(()=>{if(root.dataset.sceneTransit==='revealed'&&!closed){cover.dataset.state='revealed';if(!timer)timer=window.setTimeout(remove,820);}});
@@ -82,6 +82,7 @@ async function navigate(route:URL){
  const scene=destination(route);if(!scene||busy)return;
  busy=true;delete root.dataset.runtimeError;
  let nodes:HTMLElement[]|null=null,swapped=false;
+ let link:SceneScope['departureLink'];
  // Cold opening already has a matching Loading screen. Do not introduce a
  // differently colored scene cover during the synchronous bootstrap swap.
  const coldOpening=!scope&&scene==='opening'&&!!document.getElementById('entry-redirect');
@@ -96,17 +97,19 @@ async function navigate(route:URL){
   if(scope&&!departure){delete root.dataset.runtimeDeparture;scope.fadeDeparture();await new Promise<void>(resolve=>window.setTimeout(resolve,600));}
   root.dataset.sceneTransit=coldOpening?'revealed':'covered';swapped=true;
   if(departure)scope?.fadeDeparture(true);
+  link=hubDeparture?scope?.departureLink:undefined;
+  if(link&&scope)scope.departureLink=undefined;
   scope?.dispose();scope=null;
   for(const el of styles)el.remove();styles=nodes;nodes=null;
   for(const attr of Array.from(root.attributes))if(attr.name.startsWith('data-sortie-')||attr.name==='style')root.removeAttribute(attr.name);
   document.body.removeAttribute('style');document.body.innerHTML=p.body;if(departure)document.body.append(departure.cover);
   for(const el of styles)(el as HTMLStyleElement|HTMLLinkElement).media=el.dataset.runtimeMedia??'all';
   root.dataset.runtimeScene=scene;root.dataset.runtimeMount=String(++serial);delete root.dataset.sortieCommand;
-  const owner=scope=new SceneScope(true);if(departure)owner.own(departure.remove);p.mount(owner,route);
+  const owner=scope=new SceneScope(true);owner.departureLink=link;if(departure)owner.own(departure.remove);p.mount(owner,route);
   if(scene==='hub'){hubWatchdog(owner);if(productionCommsProfile().enabled)void import('./live-comms').then(m=>m.prewarmComms()).catch(()=>{});}
   else if(scene==='opening'||!route.searchParams.has('deploy')&&document.getElementById('game')?.dataset.simBuild!=='link')revealScene();
   owner.later(revealScene,18000);
- }catch(e){delete root.dataset.runtimeWaiting;departure?.remove();delete root.dataset.runtimeDeparture;if(nodes)for(const el of nodes)el.remove();if(swapped){scope?.dispose();scope=null;void import('./hub-music').then(m=>m.stopReadyRoom(false,.05)).catch(()=>{});}recover(route,e);}
+ }catch(e){if(!scope)link?.dispose();delete root.dataset.runtimeWaiting;departure?.remove();delete root.dataset.runtimeDeparture;if(nodes)for(const el of nodes)el.remove();if(swapped){scope?.dispose();scope=null;void import('./hub-music').then(m=>m.stopReadyRoom(false,.05)).catch(()=>{});}recover(route,e);}
  finally{busy=false;}
 }
 setRuntimeNavigation(url=>void navigate(url));

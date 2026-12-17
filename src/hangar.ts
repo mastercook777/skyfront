@@ -152,7 +152,8 @@ async function build(){
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:service?'high-performance':'low-power'});scope.own(()=>{renderer.dispose();renderer.forceContextLoss();});
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
- const rehearse=mr&&route.searchParams.get('departure')==='1';
+ const linked=mr&&scope.runtime&&new URL(location.href).searchParams.get('departure')==='1';
+ const rehearse=linked||mr&&route.searchParams.get('departure')==='1';
  const bay=buildBay(service,rehearse);
  const refreshShadows=dockShadowClock();
  if(mobileDock){
@@ -199,7 +200,7 @@ async function build(){
   if(app.dataset.glass!=='dark')renderBay(force);
   app.dataset.frameCount=String(++frame);
  }
- scope.onSnapshot(()=>{if(active&&!document.hidden)draw();});
+ scope.onSnapshot(()=>{if(active&&!document.hidden){if(departure?.active)departure.redraw();else draw();}});
  function resize(){const s=layout();refreshFrames();if(s.width<1||s.height<1)return;bayCamera(s.width/s.height,service,transfer?.pose,camera);
   placeMarker();
   const fullHD=service&&!touch;
@@ -325,7 +326,7 @@ async function build(){
  if(rehearse&&deck&&transfer&&parked){
   const {installDeparture}=await import('./hangar-departure');
   if(!scope.active)return;
-  departure=installDeparture({scope,app,renderer,bay,camera,lift:deck.lift,transfer,parked,duck:duckHubMusic,study:route.searchParams.get('fold'),grip:route.searchParams.get('grip')==='1',cutIn:route.searchParams.get('cut')==='1',busy:()=>loading,pause,
+  departure=installDeparture({scope,linked,app,renderer,bay,camera,lift:deck.lift,transfer,parked,duck:duckHubMusic,study:route.searchParams.get('fold'),grip:route.searchParams.get('grip')==='1',cutIn:route.searchParams.get('cut')==='1',busy:()=>loading,pause,
    resume(){resize();start();},interfaceAt(t){drawOptics(performance.now());drawInterface(elapsed+t);}});
  }
  app.dataset.crewPose=bay.update(0);resize();app.dataset.ready='true';app.dataset.boot='ready';status.hidden=true;syncOpticalID();revealScene();

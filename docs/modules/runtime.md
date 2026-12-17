@@ -1,4 +1,11 @@
 # R1 — persistent production runtime
+
+## Flight deck review · 0.5.358
+
+[Start at title](https://mastercook777.github.io/skyfront/?preview=title&departure=1&rev=358). The persistent document checks departure=1 when mounting a normal Hub. Only the live Vanguard path uses the V4 cameras. Simulator and inspection-only Bastion retain the original routes. Save the committed deck URL at SORTIE and keep the standard scene preparation and recovery. A rendered sky snapshot spans disposal and the first submitted map frame. Continue the moving cloud sheet across the cut. No extra flight renderer.
+
+Transfer the music owner before Hub disposal. V4 owns the launch dialogue. Live entry starts at LIVE_REVEAL and gives op.arrival its own window 0.48 s into the descent. Simulation, input and HUD handoff still use finishLiveSortie. Early SKIP cancels the deck cues and starts the battle song. After ignition keep that source playing. Either skip converges at LIVE_END without replaying the approach. Do not enable by default before review.
+
 Producer authorizes single-document architecture 2026-12-13 after T1 cross-page fades and N7 prewarm still expose independent document/audio activation. Root launches one persistent document; opening/title → Hub → sortie/battle or simulator → Hub / Operation Loadout. Same release, same hardware AudioContext, no iframe or new document during normal flow. Legacy sortie.html, hangar.html, game.html, OP/HUD/Battle Sortie studios and Playground remain independent dev/direct escape entries.
 
 As of v0.5.297 the opening loader uses op-v2/production.ts for each mounted visit, including returns to Title. It supplies a fresh U4.1 reel to the shared player. The runtime still reads the release-matched stage and styles from sortie.html. Its standalone script remains the previous cut for comparison. Review transport and cut selection are confined to op-v2u.html.

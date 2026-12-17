@@ -1,3 +1,6 @@
+## v0.5.358 — Flight deck to live battle review
+- Opt into a continuous departure from the Hub through V4, cloud crossing and the existing playable approach. Carry the launch music into battle and play only the arrival order during descent. Skip goes to the regular HUD and spawn view. Default route and studios unchanged.
+
 ## v0.5.357 — Departure clearance hold
 - Keep Rose steady after she looks up. Drop the second push, tilt and rebound on “launch” in the independent storyboard. Preserve the existing voice, mouth timing and cut to Ash.
 

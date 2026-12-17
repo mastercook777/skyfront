@@ -1,3 +1,7 @@
+import {DepartureLink} from './departure-link';
+import {sortieSkip} from './sortie-skip';
+import {transitionTo} from './scene-transit';
+import {activateAudio} from './runtime-audio';
 import {departureBoard,roseReviewEnd} from './departure-board';
 import {renderThrottle} from './sortie-clearance';
 import type * as T from 'three';
@@ -14,18 +18,18 @@ import {departureSound,kickTakes,kickReview,foldTakes,layeredFolds,heavyFolds} f
 import './hangar-departure.css';
 
 type Setup={
- scope:SceneScope;app:HTMLElement;renderer:T.WebGLRenderer;camera:T.PerspectiveCamera;
+ scope:SceneScope;linked:boolean;app:HTMLElement;renderer:T.WebGLRenderer;camera:T.PerspectiveCamera;
  bay:ReturnType<typeof buildBay>;lift:ReturnType<typeof createLift>;
  transfer:ReturnType<typeof createTransfer>;parked:ReturnType<typeof batchParkedRig>;
  cutIn:boolean;study:string|null;grip:boolean;duck:(active:boolean)=>void;busy:()=>boolean;pause:()=>void;resume:()=>void;interfaceAt:(t:number)=>void;
 };
-export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,parked,cutIn,study,grip,duck,busy,pause,resume,interfaceAt}:Setup){
- const storyboard=study===null&&new URL(location.href).searchParams.get('board')==='1';
+export function installDeparture({scope,linked,app,renderer,camera,bay,lift,transfer,parked,cutIn,study,grip,duck,busy,pause,resume,interfaceAt}:Setup){
+ const storyboard=linked||study===null&&new URL(location.href).searchParams.get('board')==='1';
  let boardOn=storyboard;
  if(storyboard){cutIn=false;grip=false;}
  let kick=!storyboard&&study===null?kickReview(new URL(location.href).searchParams.get('kick')):null;
  const exhaust=storyboard?launchExhaust(bay.scene):null;
- const deck=launchDeck(bay.scene),sound=departureSound(study,kick);
+ const deck=launchDeck(bay.scene),sound=departureSound(study,kick,linked);
  const reel=document.createElement('div');
  reel.className='departure-reel';reel.hidden=true;
  reel.innerHTML='<button class="dep-back">‹ HUB</button><div class="dep-controls" hidden><button>PLAY</button><input type="range" min="0" step=".01" aria-label="Preview time"><button class="dep-cut">2D</button></div>';
@@ -33,6 +37,13 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
  const controls=reel.querySelector<HTMLElement>('.dep-controls')!;
  const range=controls.querySelector('input')!,play=controls.querySelector('button')!;
  const back=reel.querySelector('button')!;
+ const skip=linked?sortieSkip():null;
+ let target='',committed=false,suspendedAt=0;
+ const cloud=linked?document.createElement('canvas'):null;
+ if(skip&&cloud){
+  cloud.className='dep-board';cloud.width=1280;cloud.height=720;cloud.hidden=true;
+  back.hidden=true;reel.append(cloud,skip);
+ }
  const toggle=controls.querySelector<HTMLButtonElement>('.dep-cut')!;
  const inserts=(storyboard?[]:['ready','pressed']).map(frame=>{
   const image=scope.image(new Image());
@@ -113,7 +124,7 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
  const chapters=document.createElement('div');
  const stamp=document.createElement('output');
  const board=storyboard?departureBoard(scope,reel,()=>{if(active&&!playing)redraw();}):null;
- if(board){
+ if(board&&!linked){
   reel.classList.add('dep-story');
   controls.insertBefore(stamp,toggle);
   chapters.className='dep-chapters';chapters.hidden=true;
@@ -128,7 +139,7 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
    });
   });
   reel.append(chapters);
- }else if(study===null){
+ }else if(!linked&&study===null){
   chapters.className='dep-chapters';
   chapters.hidden=true;
   chapters.innerHTML='<button aria-pressed="false">仅音效</button><button>进场</button><button>升台</button><button>变形</button><button>弹射</button><button>全片</button>';
@@ -209,6 +220,7 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
   // Past the bore the original dock light cannot reach the aircraft.
   renderer.shadowMap.needsUpdate=distance<86;
   renderer.render(bay.scene,camera);
+  if(cloud)scope.departureLink?.drawCloud(cloud,t-finish);
   range.value=String(t);
  }
  function freeze(){
@@ -216,10 +228,23 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
   if(board)stamp.textContent=t.toFixed(2)+' s';
   chapters.hidden=false;controls.hidden=false;play.textContent=t>=finish?'REPLAY':'PLAY';
  }
+ function commit(skipped:boolean){
+  if(!active||committed||!target)return;
+  committed=true;playing=false;scope.cancelFrame(raf);
+  if(skip)skip.hidden=true;
+  if(skipped)scope.departureLink?.skip();
+  else scope.departureLink?.cue();
+  sound.stop();
+  transitionTo(target);
+ }
  function tick(now:number){
   if(!active||!playing)return;
   t=Math.max(0,Math.min(until,finish,(now-epoch)/1000));
   redraw();
+  if(linked){
+   scope.departureLink?.cue();
+   if(t>=finish){commit(false);return;}
+  }
   if(t>=Math.min(until,finish))freeze();else raf=scope.frame(tick);
  }
  function run(){
@@ -244,20 +269,32 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
  scope.events(app).addEventListener('click',e=>{
   if(active&&!reel.contains(e.target as Node)){e.preventDefault();e.stopImmediatePropagation();return;}
   if(!(e.target instanceof Element&&e.target.closest('#sortie'))||app.dataset.view==='simulator'||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  // Bastion is still an inspection model. Keep its original Vanguard route.
+  if(linked&&(lift.frame!=='vanguard'||app.dataset.ready!=='true'))return;
   e.preventDefault();e.stopImmediatePropagation();
   if(busy()||lift.busy||transfer.active||app.dataset.ready!=='true')return;
   pause();active=true;flight=transfer.flight;t=0;
   lab.hidden=flight;duck(true);selectCut(cutIn);
   finish=departureAt(0,flight).finish;range.max=String(finish);
   app.dataset.departure=flight?'fighter':'mech';reel.hidden=false;
-  back.focus({preventScroll:true});run();
+  if(linked){
+   target=app.querySelector<HTMLAnchorElement>('#sortie')!.href;
+   activateAudio();
+   scope.departureLink=new DepartureLink(departureAt(0,flight).release,sound.track,app.dataset.hubMusic==='muted');
+  }
+  (skip??back).focus({preventScroll:true});run();
  },true);
  scope.events(window).addEventListener('keydown',e=>{
   if(!active)return;
+  if(linked){
+   if(e.key==='Escape'||e.code==='Space'){e.preventDefault();if(!e.repeat)commit(true);}
+   return;
+  }
   if(e.key==='Escape'){e.preventDefault();exit();}
   if(e.code==='Space'){e.preventDefault();if(!e.repeat)playing?freeze():run();}
  });
  scope.events(reel).addEventListener('click',e=>{
+  if(skip){if(e.target instanceof Node&&skip.contains(e.target))commit(true);return;}
   if(e.target===back)exit();
   else if(board&&e.target===toggle){boardOn=!boardOn;selectCut(false);redraw();}
   else if(e.target===toggle){
@@ -267,8 +304,15 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
   else if(e.target===play||e.target===reel)playing?freeze():run();
  });
  scope.events(range).addEventListener('input',()=>{t=+range.value;freeze();redraw();});
- scope.events(document).addEventListener('visibilitychange',()=>{if(document.hidden&&active)freeze();});
- scope.events(renderer.domElement).addEventListener('webglcontextlost',exit);
- scope.own(()=>{if(active)duck(false);sound.stop();exhaust?.dispose();deck.dispose();reel.remove();});
+ scope.events(document).addEventListener('visibilitychange',()=>{
+  if(!active||committed)return;
+  if(!linked){if(document.hidden)freeze();return;}
+  if(document.hidden){suspendedAt=performance.now();scope.cancelFrame(raf);}
+  else if(suspendedAt){
+   activateAudio();epoch+=performance.now()-suspendedAt;suspendedAt=0;raf=scope.frame(tick);
+  }
+ });
+ scope.events(renderer.domElement).addEventListener('webglcontextlost',()=>linked?commit(true):exit());
+ scope.own(()=>{if(active&&!committed)duck(false);sound.stop();exhaust?.dispose();deck.dispose();reel.remove();});
  return {get active(){return active;},redraw};
 }

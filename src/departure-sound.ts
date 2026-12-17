@@ -129,10 +129,12 @@ export type KickTake=typeof kickTakes[number];
 export function kickReview(id:string|null):KickTake|null{
  return kickTakes.find(t=>t===id)??null;
 }
-export function departureSound(study:string|null=null,review:KickTake|null=null){
+export function departureSound(study:string|null=null,review:KickTake|null=null,linked=false){
+ let track:Promise<AudioBuffer|null>|undefined;
  const kicks=new Map<KickTake,Promise<AudioBuffer|null>>();
  function init(ctx:AudioContext){
   const clips=loadScore(ctx,study);
+  if(linked){track=clips.get('music');clips.delete('music');}
   if(review&&!study){
    kicks.set('K2',clips.get('kick')!);
    for(const id of kickTakes){
@@ -169,5 +171,5 @@ export function departureSound(study:string|null=null,review:KickTake|null=null)
    return !!(await clip);
   }catch{return false;}
  }
- return {play,stop,switchFold};
+ return {play,stop,switchFold,get track(){return track;}};
 }

@@ -17,7 +17,7 @@ function noise(x:number,y:number,seed:number){const a=Math.floor(x),b=Math.floor
 function fbm(x:number,y:number,seed:number){return .52*noise(x,y,seed)+.25*noise(x*2.04,y*2.04,seed+1)+.15*noise(x*4.11,y*4.11,seed+2)+.08*noise(x*8.2,y*8.2,seed+3);}
 // Independent, cached painted-density sheets: asymmetric lobes, multi-scale
 // edges, warm illuminated upper rim and cool self-shadow, no circular stamps.
-function sheet(seed:number,w=768,h=256){
+export function flightCloudSheet(seed:number,w=768,h=256){
  const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d')!,d=ctx.createImageData(w,h);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
   const u=x/w,v=y/h,warp=fbm(u*5.2,v*3.1,seed+19),n=fbm(u*8.8+warp*1.6,v*4.9+warp,seed);
@@ -53,9 +53,9 @@ export function titleFlightMotion(t:number,index:number){
   roll:(.25-index*.026)*turn+a*(.115*s(.47)+.035*s(.93,1.2))};
 }
 export class FlightAtmosphere{
- private readonly far=sheet(19);
- private readonly middle=sheet(83);
- private readonly near=sheet(137);
+ private readonly far=flightCloudSheet(19);
+ private readonly middle=flightCloudSheet(83);
+ private readonly near=flightCloudSheet(137);
  private readonly ctx:CanvasRenderingContext2D;
  private readonly front:CanvasRenderingContext2D;
  private readonly skyGrade:CanvasGradient;

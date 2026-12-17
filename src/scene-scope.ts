@@ -1,9 +1,12 @@
+import type {DepartureLink} from './departure-link';
 import {releaseAssetImage} from './asset-network';
 // Scene-owned events, render loops, timers and resources. Standalone labs
 // use the same mount contract; the persistent runtime disposes on exit.
 export class SceneScope{
  // Set only on committed navigation between the Hub and VR practice.
  keepReadyRoom=false;
+ departureLink?:DepartureLink;
+
  private closed=false;
  private cleanups:(()=>void)[]=[];
  private departure:((defer:boolean)=>void)[]=[];
@@ -36,6 +39,7 @@ export class SceneScope{
  image<T extends HTMLImageElement>(image:T):T{this.own(()=>releaseAssetImage(image));return image;}
  dispose(){
   if(this.closed)return;this.closed=true;
+  this.departureLink?.dispose();this.departureLink=undefined;
   for(const id of this.frames)cancelAnimationFrame(id);this.frames.clear();
   for(const id of this.timers)clearTimeout(id);this.timers.clear();
   for(const fn of this.cleanups.reverse()){try{fn();}catch(e){console.warn('Scene cleanup',e);}}this.cleanups=[];

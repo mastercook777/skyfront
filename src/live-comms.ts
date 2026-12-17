@@ -138,6 +138,14 @@ export class LiveComms{
   this.root.style.setProperty('--lc-font',Math.max(10,Math.min(15,w*.097))+'px');
   return this.root.scrollHeight<=room+2;
  }
+ // The deck has already cleared the pilot. Only the objective belongs
+ // over the actual battlefield. Leave room for the full 3.024 s line.
+ arrivalAt(t:number){
+  const id='op.arrival';
+  if(t<.48)return;
+  if(this.current?.cue.id===id){this.paint(t);return;}
+  if(!this.fired.has(id)&&t<.82&&this.begin(id,'sortie',t))this.fired.add(id);
+ }
  sortieAt(t:number,clock:number|null=null){if(t<0){this.stop();return;}if(this.diagonal&&clock!==null)this.scheduleSortie(clock);
   // Pilot audio ends exactly at go. Retain only a neutral visual frame during
   // the shared 180ms action-panel exit; never extend/restart the spoken cue.

@@ -4,6 +4,24 @@ import type {SceneScope} from './scene-scope';
 export function captureHub(owner:SceneScope,styles:HTMLElement[]){
  const source=document.getElementById('hangar');if(!source)return null;
  owner.refreshSnapshot();
+ if(owner.departureLink){
+  // Copy only the last submitted deck frame and any visible cut-in.
+  // No cloned menus, review controls or concurrent WebGL renderer.
+  const frame=source.querySelector<HTMLCanvasElement>('#hangar-scene canvas');
+  const layers=source.querySelectorAll<HTMLCanvasElement>('.dep-board:not([hidden])');
+  if(frame?.width){
+   const cover=document.createElement('div'),still=document.createElement('canvas');
+   cover.id='runtime-departure';cover.dataset.source=owner.departureLink.skipped?'skip':'sky';
+   cover.setAttribute('aria-hidden','true');
+   still.width=frame.width;still.height=frame.height;
+   const pen=still.getContext('2d');
+   if(pen){
+    pen.drawImage(frame,0,0);
+    for(const layer of layers)pen.drawImage(layer,0,0,still.width,still.height);
+    cover.append(still);return cover;
+   }
+  }
+ }
  const cover=document.createElement('div');cover.id='runtime-departure';cover.dataset.source='hub-frame';cover.setAttribute('aria-hidden','true');
  const shadow=cover.attachShadow({mode:'closed'}),sheet=document.createElement('style');
  sheet.textContent=styles.map(node=>{
