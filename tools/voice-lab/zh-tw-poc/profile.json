@@ -1,0 +1,12 @@
+{
+  "role": "operator",
+  "locale": "zh-TW",
+  "language": "Chinese",
+  "identity": "二十五歲左右的成年女性。母語是臺灣華語（臺灣國語，不是臺語、不是粵語）；在臺灣長大，語音與韻律自然，不刻意模仿或誇張口音。日式科幻機甲遊戲的專業女通訊官配音演員；中音域清亮有力，沉著可靠、俐落而有情緒，不像主播、客服或甜美營業腔。保持成熟、自然的角色演繹，不額外添加字詞。",
+  "reference": "../references/r04/B-reference.wav",
+  "reference_text": "Vanguard, you're cleared for launch. Good luck out there.",
+  "reference_sha256": "093052b2297072b030724ad203a50b5cc34c8ab9ded4366a7ce17b397aaf7bb9",
+  "reference_source": "https://github.com/mastercook777/skyfront/blob/main/tools/voice-lab/references/r04/B-reference.wav",
+  "reference_type": "Skyfront original synthetic Operator B, approved English master reference (3.52 sec). No third-party human voice.",
+  "cast_text": "這裡是作戰指揮中心。各部隊請確認通訊狀態，準備執行下一階段任務。"
+}
