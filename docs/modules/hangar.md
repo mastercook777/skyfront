@@ -1,10 +1,14 @@
 # Carrier Command Hub
 
-## Flight Deck 01 · 0.5.338 · 2026-12-17
+## Flight Deck 01 · 0.5.341 · 2026-12-17
 
-SFX Lab R02 leads with F1–F3. Switching from one of these or M1 cycles the three mixes and the M1 reference. Solo buttons play the same 1.57 s timeline with one stem at its mix gain. Group playback and the 3D preview always use full mixes.
+[Weight review](https://mastercook777.github.io/skyfront/sfx-lab/index.html?rev=341#W2). F2, W1 and W2 form the comparison group for continuous listening and departure arrows. W takes include three independent combat timing buttons, described in [audio credits](../audio-credits.md#vanguard-sfx-lab-r03). They preview sound only. SORTIE still uses the full 1.57 s edit. Retain R02 favorites and direct links.
 
-[Mobile SFX Lab](https://mastercook777.github.io/skyfront/sfx-lab/index.html) plays three new layered mixes, twelve archived Vanguard fold candidates and a CC0 reference mix (M1). A–D cover geared mechanisms, hydraulics, retro servos and aviation. Stars stay on the device. The departure preview accepts fold=A1 through D3, fold=F1 through F3 and fold=M1. SORTIE runs the full score. Arrow buttons switch clips and replay 5.30–7.75 s, with the fold at 5.75 s. Return via the lab link to keep the current selection. No fold in FIGHTER mode. See [generation and credits](../audio-credits.md#vanguard-sfx-lab-r02).
+### R02 archive
+
+R02 includes F1–F3. Starting with F1, F3 or M1 cycles the three mixes and the M1 reference. Solo buttons play the same 1.57 s timeline with one stem at its mix gain. Group playback and the 3D preview always use full mixes.
+
+[Mobile SFX Lab](https://mastercook777.github.io/skyfront/sfx-lab/index.html) includes the three R02 layered mixes, twelve archived Vanguard fold candidates and a CC0 reference mix (M1). A–D cover geared mechanisms, hydraulics, retro servos and aviation. Stars stay on the device. The departure preview accepts fold=A1 through D3, fold=F1 through F3 and fold=M1. SORTIE runs the full score. Arrow buttons switch clips and replay 5.30–7.75 s, with the fold at 5.75 s. Return via the lab link to keep the current selection. No fold in FIGHTER mode. See [generation and credits](../audio-credits.md#vanguard-sfx-lab-r02).
 
 [Mobile preview](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=332) · [Throttle comparison](https://mastercook777.github.io/skyfront/hangar.html?departure=1&grip=1&rev=332). SORTIE in Hangar or Operation rehearses the sequence. 3D keeps the continuous B camera. Pause to seek or cycle the corner throttle and the earlier full-frame insert. The original cut=1 URL still selects the button insert. HUB restores the menu. Regular matches and Simulator are unchanged.
 
