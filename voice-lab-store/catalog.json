@@ -4832,6 +4832,621 @@
         "reviews/p03-r3-bastion.json": "b1c3be06c30e6ac3ff3d959063ca93c56d36687b60aab30071359b3bc46bafbd"
       },
       "publishedAt": "2026-12-17T07:58:16.547551+00:00"
+    },
+    {
+      "version": {
+        "id": "TW-POC02",
+        "label": "台湾华语 · 蓝鹊 A/B/C 原生定装 + Qwen 失败对照",
+        "run": 50008794940,
+        "report": "tw-poc02/report.json",
+        "review": "reviews/tw-poc02.json",
+        "items": [
+          {
+            "id": "bluemagpie-v2.a.cast",
+            "role": "operator",
+            "voice": "A",
+            "voiceLabel": "BlueMagpie V2 · A",
+            "scene": "cast",
+            "sceneLabel": "角色定装 · 同一参考文本",
+            "style": "原生声线 A",
+            "text": "這裡是作戰指揮中心。各部隊請確認通訊狀態，準備執行下一階段任務。",
+            "direction": "說話者聲音：成年女性，中音域，音色清亮紮實，咬字清楚，語速適中。說話方式：專業軍用無線電通訊員，短促果斷，不拖尾音。情緒：沉著、自信。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 8.66,
+            "encoded_seconds": {
+              "clean": 8.748,
+              "radio": 8.748
+            },
+            "maxSeconds": 8.78,
+            "targetMaxSeconds": null,
+            "timingPass": null,
+            "files": {
+              "clean": "tw-poc02/bluemagpie-v2.a.cast-clean.mp3",
+              "radio": "tw-poc02/bluemagpie-v2.a.cast-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "bluemagpie-v2.b.cast",
+            "role": "operator",
+            "voice": "B",
+            "voiceLabel": "BlueMagpie V2 · B",
+            "scene": "cast",
+            "sceneLabel": "角色定装 · 同一参考文本",
+            "style": "原生声线 B",
+            "text": "這裡是作戰指揮中心。各部隊請確認通訊狀態，準備執行下一階段任務。",
+            "direction": "說話者聲音：成年女性，中低音域，音色成熟有力量，聲音集中且明亮。說話方式：科幻動畫中的資深作戰通訊官，語調堅定，節奏俐落。情緒：緊張中保持冷靜。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 8.64,
+            "encoded_seconds": {
+              "clean": 8.712,
+              "radio": 8.712
+            },
+            "maxSeconds": 8.75,
+            "targetMaxSeconds": null,
+            "timingPass": null,
+            "files": {
+              "clean": "tw-poc02/bluemagpie-v2.b.cast-clean.mp3",
+              "radio": "tw-poc02/bluemagpie-v2.b.cast-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "bluemagpie-v2.c.cast",
+            "role": "operator",
+            "voice": "C",
+            "voiceLabel": "BlueMagpie V2 · C",
+            "scene": "cast",
+            "sceneLabel": "角色定装 · 同一参考文本",
+            "style": "原生声线 C",
+            "text": "這裡是作戰指揮中心。各部隊請確認通訊狀態，準備執行下一階段任務。",
+            "direction": "說話者聲音：年輕成年女性，中高音域，音色清晰有活力，不尖細。說話方式：熱血機甲動畫的專業通訊員，語調自然有起伏，結尾果斷。情緒：可靠、有感染力。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 7.42,
+            "encoded_seconds": {
+              "clean": 7.524,
+              "radio": 7.524
+            },
+            "maxSeconds": 7.56,
+            "targetMaxSeconds": null,
+            "timingPass": null,
+            "files": {
+              "clean": "tw-poc02/bluemagpie-v2.c.cast-clean.mp3",
+              "radio": "tw-poc02/bluemagpie-v2.c.cast-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "qwen3-tts.qwen.cast",
+            "role": "operator",
+            "voice": "Qwen",
+            "voiceLabel": "Qwen3-TTS · Qwen",
+            "scene": "cast",
+            "sceneLabel": "角色定装 · 同一参考文本",
+            "style": "POC-01 · 口音不通过",
+            "text": "這裡是作戰指揮中心。各部隊請確認通訊狀態，準備執行下一階段任務。",
+            "direction": "Qwen 定装参考；仅作失败对照",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 7.44,
+            "encoded_seconds": {
+              "clean": 7.488,
+              "radio": 7.488
+            },
+            "maxSeconds": 7.52,
+            "targetMaxSeconds": null,
+            "timingPass": null,
+            "files": {
+              "clean": "tw-poc02/qwen3-tts.qwen.cast-clean.mp3",
+              "radio": "tw-poc02/qwen3-tts.qwen.cast-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "bluemagpie-v2.a.diagnostic",
+            "role": "operator",
+            "voice": "A",
+            "voiceLabel": "BlueMagpie V2 · A",
+            "scene": "diagnostic",
+            "sceneLabel": "台湾华语读音诊断",
+            "style": "原生声线 A",
+            "text": "機庫裡的垃圾已經清掉了，通訊品質正常。",
+            "direction": "說話者聲音：成年女性，中音域，音色清亮紮實，咬字清楚，語速適中。說話方式：專業軍用無線電通訊員，短促果斷，不拖尾音。情緒：沉著、自信。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 4.86,
+            "encoded_seconds": {
+              "clean": 4.932,
+              "radio": 4.932
+            },
+            "maxSeconds": 4.97,
+            "targetMaxSeconds": null,
+            "timingPass": null,
+            "files": {
+              "clean": "tw-poc02/bluemagpie-v2.a.diagnostic-clean.mp3",
+              "radio": "tw-poc02/bluemagpie-v2.a.diagnostic-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "bluemagpie-v2.b.diagnostic",
+            "role": "operator",
+            "voice": "B",
+            "voiceLabel": "BlueMagpie V2 · B",
+            "scene": "diagnostic",
+            "sceneLabel": "台湾华语读音诊断",
+            "style": "原生声线 B",
+            "text": "機庫裡的垃圾已經清掉了，通訊品質正常。",
+            "direction": "說話者聲音：成年女性，中低音域，音色成熟有力量，聲音集中且明亮。說話方式：科幻動畫中的資深作戰通訊官，語調堅定，節奏俐落。情緒：緊張中保持冷靜。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 4.86,
+            "encoded_seconds": {
+              "clean": 4.932,
+              "radio": 4.932
+            },
+            "maxSeconds": 4.97,
+            "targetMaxSeconds": null,
+            "timingPass": null,
+            "files": {
+              "clean": "tw-poc02/bluemagpie-v2.b.diagnostic-clean.mp3",
+              "radio": "tw-poc02/bluemagpie-v2.b.diagnostic-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "bluemagpie-v2.c.diagnostic",
+            "role": "operator",
+            "voice": "C",
+            "voiceLabel": "BlueMagpie V2 · C",
+            "scene": "diagnostic",
+            "sceneLabel": "台湾华语读音诊断",
+            "style": "原生声线 C",
+            "text": "機庫裡的垃圾已經清掉了，通訊品質正常。",
+            "direction": "說話者聲音：年輕成年女性，中高音域，音色清晰有活力，不尖細。說話方式：熱血機甲動畫的專業通訊員，語調自然有起伏，結尾果斷。情緒：可靠、有感染力。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 4.16,
+            "encoded_seconds": {
+              "clean": 4.248,
+              "radio": 4.248
+            },
+            "maxSeconds": 4.28,
+            "targetMaxSeconds": null,
+            "timingPass": null,
+            "files": {
+              "clean": "tw-poc02/bluemagpie-v2.c.diagnostic-clean.mp3",
+              "radio": "tw-poc02/bluemagpie-v2.c.diagnostic-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "bluemagpie-v2.a.launch",
+            "role": "operator",
+            "voice": "A",
+            "voiceLabel": "BlueMagpie V2 · A",
+            "scene": "launch",
+            "sceneLabel": "出击许可",
+            "style": "原生声线 A",
+            "text": "先鋒，已獲准出擊！",
+            "direction": "說話者聲音：成年女性，中音域，音色清亮紮實，咬字清楚，語速適中。說話方式：專業軍用無線電通訊員，短促果斷，不拖尾音。情緒：沉著、自信。 說話方式：堅定、果斷、專業，有出擊儀式感；結尾有力量但不尖叫。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 2.86,
+            "encoded_seconds": {
+              "clean": 2.952,
+              "radio": 2.952
+            },
+            "maxSeconds": 2.99,
+            "targetMaxSeconds": 3.0,
+            "timingPass": true,
+            "files": {
+              "clean": "tw-poc02/bluemagpie-v2.a.launch-clean.mp3",
+              "radio": "tw-poc02/bluemagpie-v2.a.launch-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "bluemagpie-v2.b.launch",
+            "role": "operator",
+            "voice": "B",
+            "voiceLabel": "BlueMagpie V2 · B",
+            "scene": "launch",
+            "sceneLabel": "出击许可",
+            "style": "原生声线 B",
+            "text": "先鋒，已獲准出擊！",
+            "direction": "說話者聲音：成年女性，中低音域，音色成熟有力量，聲音集中且明亮。說話方式：科幻動畫中的資深作戰通訊官，語調堅定，節奏俐落。情緒：緊張中保持冷靜。 說話方式：堅定、果斷、專業，有出擊儀式感；結尾有力量但不尖叫。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 2.86,
+            "encoded_seconds": {
+              "clean": 2.952,
+              "radio": 2.952
+            },
+            "maxSeconds": 2.99,
+            "targetMaxSeconds": 3.0,
+            "timingPass": true,
+            "files": {
+              "clean": "tw-poc02/bluemagpie-v2.b.launch-clean.mp3",
+              "radio": "tw-poc02/bluemagpie-v2.b.launch-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "bluemagpie-v2.c.launch",
+            "role": "operator",
+            "voice": "C",
+            "voiceLabel": "BlueMagpie V2 · C",
+            "scene": "launch",
+            "sceneLabel": "出击许可",
+            "style": "原生声线 C",
+            "text": "先鋒，已獲准出擊！",
+            "direction": "說話者聲音：年輕成年女性，中高音域，音色清晰有活力，不尖細。說話方式：熱血機甲動畫的專業通訊員，語調自然有起伏，結尾果斷。情緒：可靠、有感染力。 說話方式：堅定、果斷、專業，有出擊儀式感；結尾有力量但不尖叫。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 2.36,
+            "encoded_seconds": {
+              "clean": 2.448,
+              "radio": 2.448
+            },
+            "maxSeconds": 2.48,
+            "targetMaxSeconds": 3.0,
+            "timingPass": true,
+            "files": {
+              "clean": "tw-poc02/bluemagpie-v2.c.launch-clean.mp3",
+              "radio": "tw-poc02/bluemagpie-v2.c.launch-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "qwen3-tts.qwen.launch",
+            "role": "operator",
+            "voice": "Qwen",
+            "voiceLabel": "Qwen3-TTS · Qwen",
+            "scene": "launch",
+            "sceneLabel": "出击许可",
+            "style": "POC-01 · 口音不通过",
+            "text": "先鋒，已獲准出擊！",
+            "direction": "堅定、果斷、專業，有出擊儀式感；結尾有力量但不尖叫。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 20.4,
+            "encoded_seconds": {
+              "clean": 20.448,
+              "radio": 20.448
+            },
+            "maxSeconds": 20.48,
+            "targetMaxSeconds": 3.0,
+            "timingPass": false,
+            "files": {
+              "clean": "tw-poc02/qwen3-tts.qwen.launch-clean.mp3",
+              "radio": "tw-poc02/qwen3-tts.qwen.launch-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "bluemagpie-v2.a.secured",
+            "role": "operator",
+            "voice": "A",
+            "voiceLabel": "BlueMagpie V2 · A",
+            "scene": "secured",
+            "sceneLabel": "据点占领",
+            "style": "原生声线 A",
+            "text": "據點已成功佔領。",
+            "direction": "說話者聲音：成年女性，中音域，音色清亮紮實，咬字清楚，語速適中。說話方式：專業軍用無線電通訊員，短促果斷，不拖尾音。情緒：沉著、自信。 說話方式：冷靜簡潔，有任務確認感，不像機械式播報或客服。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 2.2,
+            "encoded_seconds": {
+              "clean": 2.304,
+              "radio": 2.304
+            },
+            "maxSeconds": 2.34,
+            "targetMaxSeconds": 2.8,
+            "timingPass": true,
+            "files": {
+              "clean": "tw-poc02/bluemagpie-v2.a.secured-clean.mp3",
+              "radio": "tw-poc02/bluemagpie-v2.a.secured-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "bluemagpie-v2.b.secured",
+            "role": "operator",
+            "voice": "B",
+            "voiceLabel": "BlueMagpie V2 · B",
+            "scene": "secured",
+            "sceneLabel": "据点占领",
+            "style": "原生声线 B",
+            "text": "據點已成功佔領。",
+            "direction": "說話者聲音：成年女性，中低音域，音色成熟有力量，聲音集中且明亮。說話方式：科幻動畫中的資深作戰通訊官，語調堅定，節奏俐落。情緒：緊張中保持冷靜。 說話方式：冷靜簡潔，有任務確認感，不像機械式播報或客服。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 2.38,
+            "encoded_seconds": {
+              "clean": 2.484,
+              "radio": 2.484
+            },
+            "maxSeconds": 2.52,
+            "targetMaxSeconds": 2.8,
+            "timingPass": true,
+            "files": {
+              "clean": "tw-poc02/bluemagpie-v2.b.secured-clean.mp3",
+              "radio": "tw-poc02/bluemagpie-v2.b.secured-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "bluemagpie-v2.c.secured",
+            "role": "operator",
+            "voice": "C",
+            "voiceLabel": "BlueMagpie V2 · C",
+            "scene": "secured",
+            "sceneLabel": "据点占领",
+            "style": "原生声线 C",
+            "text": "據點已成功佔領。",
+            "direction": "說話者聲音：年輕成年女性，中高音域，音色清晰有活力，不尖細。說話方式：熱血機甲動畫的專業通訊員，語調自然有起伏，結尾果斷。情緒：可靠、有感染力。 說話方式：冷靜簡潔，有任務確認感，不像機械式播報或客服。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 2.12,
+            "encoded_seconds": {
+              "clean": 2.196,
+              "radio": 2.196
+            },
+            "maxSeconds": 2.23,
+            "targetMaxSeconds": 2.8,
+            "timingPass": true,
+            "files": {
+              "clean": "tw-poc02/bluemagpie-v2.c.secured-clean.mp3",
+              "radio": "tw-poc02/bluemagpie-v2.c.secured-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "qwen3-tts.qwen.secured",
+            "role": "operator",
+            "voice": "Qwen",
+            "voiceLabel": "Qwen3-TTS · Qwen",
+            "scene": "secured",
+            "sceneLabel": "据点占领",
+            "style": "POC-01 · 口音不通过",
+            "text": "據點已成功佔領。",
+            "direction": "冷靜簡潔，有任務確認感，不像機械式播報或客服。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 2.0,
+            "encoded_seconds": {
+              "clean": 2.064,
+              "radio": 2.064
+            },
+            "maxSeconds": 2.1,
+            "targetMaxSeconds": 2.8,
+            "timingPass": true,
+            "files": {
+              "clean": "tw-poc02/qwen3-tts.qwen.secured-clean.mp3",
+              "radio": "tw-poc02/qwen3-tts.qwen.secured-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "bluemagpie-v2.a.hq-critical",
+            "role": "operator",
+            "voice": "A",
+            "voiceLabel": "BlueMagpie V2 · A",
+            "scene": "hq-critical",
+            "sceneLabel": "基地危机",
+            "style": "原生声线 A",
+            "text": "我方基地快撐不住了！請立刻返回！",
+            "direction": "說話者聲音：成年女性，中音域，音色清亮紮實，咬字清楚，語速適中。說話方式：專業軍用無線電通訊員，短促果斷，不拖尾音。情緒：沉著、自信。 說話方式：危機升高，緊迫、略加快語速，重音落在立即返回；有控制力，不拉高音到尖叫。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 3.66,
+            "encoded_seconds": {
+              "clean": 3.744,
+              "radio": 3.744
+            },
+            "maxSeconds": 3.78,
+            "targetMaxSeconds": 4.5,
+            "timingPass": true,
+            "files": {
+              "clean": "tw-poc02/bluemagpie-v2.a.hq-critical-clean.mp3",
+              "radio": "tw-poc02/bluemagpie-v2.a.hq-critical-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "bluemagpie-v2.b.hq-critical",
+            "role": "operator",
+            "voice": "B",
+            "voiceLabel": "BlueMagpie V2 · B",
+            "scene": "hq-critical",
+            "sceneLabel": "基地危机",
+            "style": "原生声线 B",
+            "text": "我方基地快撐不住了！請立刻返回！",
+            "direction": "說話者聲音：成年女性，中低音域，音色成熟有力量，聲音集中且明亮。說話方式：科幻動畫中的資深作戰通訊官，語調堅定，節奏俐落。情緒：緊張中保持冷靜。 說話方式：危機升高，緊迫、略加快語速，重音落在立即返回；有控制力，不拉高音到尖叫。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 3.94,
+            "encoded_seconds": {
+              "clean": 4.032,
+              "radio": 4.032
+            },
+            "maxSeconds": 4.07,
+            "targetMaxSeconds": 4.5,
+            "timingPass": true,
+            "files": {
+              "clean": "tw-poc02/bluemagpie-v2.b.hq-critical-clean.mp3",
+              "radio": "tw-poc02/bluemagpie-v2.b.hq-critical-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "bluemagpie-v2.c.hq-critical",
+            "role": "operator",
+            "voice": "C",
+            "voiceLabel": "BlueMagpie V2 · C",
+            "scene": "hq-critical",
+            "sceneLabel": "基地危机",
+            "style": "原生声线 C",
+            "text": "我方基地快撐不住了！請立刻返回！",
+            "direction": "說話者聲音：年輕成年女性，中高音域，音色清晰有活力，不尖細。說話方式：熱血機甲動畫的專業通訊員，語調自然有起伏，結尾果斷。情緒：可靠、有感染力。 說話方式：危機升高，緊迫、略加快語速，重音落在立即返回；有控制力，不拉高音到尖叫。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 3.36,
+            "encoded_seconds": {
+              "clean": 3.456,
+              "radio": 3.456
+            },
+            "maxSeconds": 3.49,
+            "targetMaxSeconds": 4.5,
+            "timingPass": true,
+            "files": {
+              "clean": "tw-poc02/bluemagpie-v2.c.hq-critical-clean.mp3",
+              "radio": "tw-poc02/bluemagpie-v2.c.hq-critical-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "qwen3-tts.qwen.hq-critical",
+            "role": "operator",
+            "voice": "Qwen",
+            "voiceLabel": "Qwen3-TTS · Qwen",
+            "scene": "hq-critical",
+            "sceneLabel": "基地危机",
+            "style": "POC-01 · 口音不通过",
+            "text": "我方基地快撐不住了！請立刻返回！",
+            "direction": "危機升高，緊迫、略加快語速，重音落在立即返回；有控制力，不拉高音到尖叫。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 3.52,
+            "encoded_seconds": {
+              "clean": 3.576,
+              "radio": 3.576
+            },
+            "maxSeconds": 3.61,
+            "targetMaxSeconds": 4.5,
+            "timingPass": true,
+            "files": {
+              "clean": "tw-poc02/qwen3-tts.qwen.hq-critical-clean.mp3",
+              "radio": "tw-poc02/qwen3-tts.qwen.hq-critical-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "bluemagpie-v2.a.damage",
+            "role": "operator",
+            "voice": "A",
+            "voiceLabel": "BlueMagpie V2 · A",
+            "scene": "damage",
+            "sceneLabel": "机体受损",
+            "style": "原生声线 A",
+            "text": "小心！你的機體受損太嚴重了！",
+            "direction": "說話者聲音：成年女性，中音域，音色清亮紮實，咬字清楚，語速適中。說話方式：專業軍用無線電通訊員，短促果斷，不拖尾音。情緒：沉著、自信。 說話方式：真切擔憂，開頭短促警告，後半清楚有力，保持成熟通訊官的專業度。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 3.44,
+            "encoded_seconds": {
+              "clean": 3.528,
+              "radio": 3.528
+            },
+            "maxSeconds": 3.56,
+            "targetMaxSeconds": 4.0,
+            "timingPass": true,
+            "files": {
+              "clean": "tw-poc02/bluemagpie-v2.a.damage-clean.mp3",
+              "radio": "tw-poc02/bluemagpie-v2.a.damage-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "bluemagpie-v2.b.damage",
+            "role": "operator",
+            "voice": "B",
+            "voiceLabel": "BlueMagpie V2 · B",
+            "scene": "damage",
+            "sceneLabel": "机体受损",
+            "style": "原生声线 B",
+            "text": "小心！你的機體受損太嚴重了！",
+            "direction": "說話者聲音：成年女性，中低音域，音色成熟有力量，聲音集中且明亮。說話方式：科幻動畫中的資深作戰通訊官，語調堅定，節奏俐落。情緒：緊張中保持冷靜。 說話方式：真切擔憂，開頭短促警告，後半清楚有力，保持成熟通訊官的專業度。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 3.5,
+            "encoded_seconds": {
+              "clean": 3.6,
+              "radio": 3.6
+            },
+            "maxSeconds": 3.63,
+            "targetMaxSeconds": 4.0,
+            "timingPass": true,
+            "files": {
+              "clean": "tw-poc02/bluemagpie-v2.b.damage-clean.mp3",
+              "radio": "tw-poc02/bluemagpie-v2.b.damage-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "bluemagpie-v2.c.damage",
+            "role": "operator",
+            "voice": "C",
+            "voiceLabel": "BlueMagpie V2 · C",
+            "scene": "damage",
+            "sceneLabel": "机体受损",
+            "style": "原生声线 C",
+            "text": "小心！你的機體受損太嚴重了！",
+            "direction": "說話者聲音：年輕成年女性，中高音域，音色清晰有活力，不尖細。說話方式：熱血機甲動畫的專業通訊員，語調自然有起伏，結尾果斷。情緒：可靠、有感染力。 說話方式：真切擔憂，開頭短促警告，後半清楚有力，保持成熟通訊官的專業度。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 2.94,
+            "encoded_seconds": {
+              "clean": 3.024,
+              "radio": 3.024
+            },
+            "maxSeconds": 3.06,
+            "targetMaxSeconds": 4.0,
+            "timingPass": true,
+            "files": {
+              "clean": "tw-poc02/bluemagpie-v2.c.damage-clean.mp3",
+              "radio": "tw-poc02/bluemagpie-v2.c.damage-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          },
+          {
+            "id": "qwen3-tts.qwen.damage",
+            "role": "operator",
+            "voice": "Qwen",
+            "voiceLabel": "Qwen3-TTS · Qwen",
+            "scene": "damage",
+            "sceneLabel": "机体受损",
+            "style": "POC-01 · 口音不通过",
+            "text": "小心！你的機體受損太嚴重了！",
+            "direction": "真切擔憂，開頭短促警告，後半清楚有力，保持成熟通訊官的專業度。",
+            "identity": "AI 合成候选；仅试听，非正式游戏资产。",
+            "seconds": 3.2,
+            "encoded_seconds": {
+              "clean": 3.264,
+              "radio": 3.264
+            },
+            "maxSeconds": 3.3,
+            "targetMaxSeconds": 4.0,
+            "timingPass": true,
+            "files": {
+              "clean": "tw-poc02/qwen3-tts.qwen.damage-clean.mp3",
+              "radio": "tw-poc02/qwen3-tts.qwen.damage-clean.mp3"
+            },
+            "source_revision": "TW-POC02"
+          }
+        ]
+      },
+      "assets": {
+        "reviews/tw-poc02.json": "b58add111671aa90ea6286f95a6823459c826325d10836091193ac376dcc02d1",
+        "tw-poc02/bluemagpie-v2.a.cast-clean.mp3": "fc69fd0b3af621cb3750e33c5806d5653e321a734c90ce646402d6206c4f07d6",
+        "tw-poc02/bluemagpie-v2.a.damage-clean.mp3": "d4614e2c04633f24c38166c99c9251ef762937d00d1cf0d91eb85dc004ab68ed",
+        "tw-poc02/bluemagpie-v2.a.diagnostic-clean.mp3": "fda7fb88c39360ba47db7128ea23a0061b78964f43e62bb3a10d8aedb32af305",
+        "tw-poc02/bluemagpie-v2.a.hq-critical-clean.mp3": "c3a5087fcf2e172fe23933339d0916ff2c22f9240370f151cf97e94458f4f6cb",
+        "tw-poc02/bluemagpie-v2.a.launch-clean.mp3": "a1f0b330483611dedb379e8e25f07214eed5ce8fed77830ff70360a43519fb80",
+        "tw-poc02/bluemagpie-v2.a.secured-clean.mp3": "784b143a7a7ed163384c571df135ebf49e1b457bcd78f6f3e222f9cb38c3e116",
+        "tw-poc02/bluemagpie-v2.b.cast-clean.mp3": "1577b605ca5f3d83fdd0fdce983b8660ed382e04b5d05e8fd0a28b90a4c85f98",
+        "tw-poc02/bluemagpie-v2.b.damage-clean.mp3": "3736c3a58ac841cda089b519cee95f6531503a894f3ed8df6aefa5c35e978feb",
+        "tw-poc02/bluemagpie-v2.b.diagnostic-clean.mp3": "f280cb4a82112e6b01d87ca363106dd62ebb9c80d74799c99ae82466233bba12",
+        "tw-poc02/bluemagpie-v2.b.hq-critical-clean.mp3": "02867df3e3412277e6fc8f7a94d7f9c75dff4a1c7ea1a79bf150941a35a689eb",
+        "tw-poc02/bluemagpie-v2.b.launch-clean.mp3": "03a98b04be1ac631fb32a79aa635ae306975b7a6eb21d5a2e2fa58fd080c2785",
+        "tw-poc02/bluemagpie-v2.b.secured-clean.mp3": "bd1920f2ae54e897869ab0fd7bf360619f09f48962e7b7b8a513eba7bcca1f2f",
+        "tw-poc02/bluemagpie-v2.c.cast-clean.mp3": "de4440c282d70415cd40d9c362296ef21ca8747b6fb424a4d90baac531dc7b78",
+        "tw-poc02/bluemagpie-v2.c.damage-clean.mp3": "146c3e235be7c49f3babd68d27a49ed69048600590f826d6842ae88f71d658aa",
+        "tw-poc02/bluemagpie-v2.c.diagnostic-clean.mp3": "a90fef4305e65c7e65dbce27783b9285b9bdc2bed513503c4610386bf2871b08",
+        "tw-poc02/bluemagpie-v2.c.hq-critical-clean.mp3": "a27ac171d6f2fed9764acf999b1a098ea513afd1f7a06c26cc8e93ed84cade97",
+        "tw-poc02/bluemagpie-v2.c.launch-clean.mp3": "40e6e3638faec6e13552e43481e91732fcb99288df1ba9d7e4b1308e8c5f4064",
+        "tw-poc02/bluemagpie-v2.c.secured-clean.mp3": "5259c79d64741489cc1167984c5f64f654c2e9cd45d0187a1b7e2442ab02dba8",
+        "tw-poc02/manifest.json": "7f5c23ad0f0bc24ef4f0e2664c4983535f4685680d4e678bffb4806f446ad004",
+        "tw-poc02/qwen3-tts.qwen.cast-clean.mp3": "3175bbae6c2167596821a6faf9bc721f1e6bcd5356aa3b065a887e2a82af1e08",
+        "tw-poc02/qwen3-tts.qwen.damage-clean.mp3": "63ee6a91878b613a305bc118f28401ec85287ff705b6b5353a6a41eaf87bb6f0",
+        "tw-poc02/qwen3-tts.qwen.hq-critical-clean.mp3": "b9e109afa8f158cd1a156b16f0d22c525a855e6fffb3ab064d67353f9dda20ee",
+        "tw-poc02/qwen3-tts.qwen.launch-clean.mp3": "424ce1f2b6f4f2a3c4f774b8e39c6b31a829228f5a8560ead80953aa6625aef1",
+        "tw-poc02/qwen3-tts.qwen.secured-clean.mp3": "49652ebe4d27a11abce159ae5d8f501cea4367fd2cfe2de9a4aa7d450334f74e",
+        "tw-poc02/report.json": "a9d6cc031c02073429539f0d54f00884e4a450b94b8242b53fe81e90d122e081"
+      },
+      "publishedAt": "2026-12-17T08:21:18.227914+00:00"
     }
   ]
 }

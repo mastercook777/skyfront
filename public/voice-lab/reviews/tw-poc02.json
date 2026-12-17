@@ -1,0 +1,42 @@
+{
+  "schema": "skyfront.voice-review.v2",
+  "batch": "TW-POC02",
+  "source": "POC-01 producer rejection; POC-02 new candidates pending",
+  "decisions": {
+    "qwen3-tts.qwen.cast": {
+      "status": "fail",
+      "issues": [
+        "发音不符"
+      ],
+      "note": "制作人反馈：该批出现粤语和普通话，不符合台湾华语。保留为失败对照，未逐条区分具体口音。"
+    },
+    "qwen3-tts.qwen.launch": {
+      "status": "fail",
+      "issues": [
+        "发音不符"
+      ],
+      "note": "制作人反馈：该批出现粤语和普通话，不符合台湾华语。保留为失败对照，未逐条区分具体口音。"
+    },
+    "qwen3-tts.qwen.secured": {
+      "status": "fail",
+      "issues": [
+        "发音不符"
+      ],
+      "note": "制作人反馈：该批出现粤语和普通话，不符合台湾华语。保留为失败对照，未逐条区分具体口音。"
+    },
+    "qwen3-tts.qwen.hq-critical": {
+      "status": "fail",
+      "issues": [
+        "发音不符"
+      ],
+      "note": "制作人反馈：该批出现粤语和普通话，不符合台湾华语。保留为失败对照，未逐条区分具体口音。"
+    },
+    "qwen3-tts.qwen.damage": {
+      "status": "fail",
+      "issues": [
+        "发音不符"
+      ],
+      "note": "制作人反馈：该批出现粤语和普通话，不符合台湾华语。保留为失败对照，未逐条区分具体口音。"
+    }
+  }
+}

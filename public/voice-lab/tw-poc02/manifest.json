@@ -1,0 +1,646 @@
+{
+  "revision": "TW-POC02",
+  "sha256": {
+    "tw-poc02/bluemagpie-v2.a.cast-clean.mp3": "fc69fd0b3af621cb3750e33c5806d5653e321a734c90ce646402d6206c4f07d6",
+    "tw-poc02/bluemagpie-v2.b.cast-clean.mp3": "1577b605ca5f3d83fdd0fdce983b8660ed382e04b5d05e8fd0a28b90a4c85f98",
+    "tw-poc02/bluemagpie-v2.c.cast-clean.mp3": "de4440c282d70415cd40d9c362296ef21ca8747b6fb424a4d90baac531dc7b78",
+    "tw-poc02/qwen3-tts.qwen.cast-clean.mp3": "3175bbae6c2167596821a6faf9bc721f1e6bcd5356aa3b065a887e2a82af1e08",
+    "tw-poc02/bluemagpie-v2.a.diagnostic-clean.mp3": "fda7fb88c39360ba47db7128ea23a0061b78964f43e62bb3a10d8aedb32af305",
+    "tw-poc02/bluemagpie-v2.b.diagnostic-clean.mp3": "f280cb4a82112e6b01d87ca363106dd62ebb9c80d74799c99ae82466233bba12",
+    "tw-poc02/bluemagpie-v2.c.diagnostic-clean.mp3": "a90fef4305e65c7e65dbce27783b9285b9bdc2bed513503c4610386bf2871b08",
+    "tw-poc02/bluemagpie-v2.a.launch-clean.mp3": "a1f0b330483611dedb379e8e25f07214eed5ce8fed77830ff70360a43519fb80",
+    "tw-poc02/bluemagpie-v2.b.launch-clean.mp3": "03a98b04be1ac631fb32a79aa635ae306975b7a6eb21d5a2e2fa58fd080c2785",
+    "tw-poc02/bluemagpie-v2.c.launch-clean.mp3": "40e6e3638faec6e13552e43481e91732fcb99288df1ba9d7e4b1308e8c5f4064",
+    "tw-poc02/qwen3-tts.qwen.launch-clean.mp3": "424ce1f2b6f4f2a3c4f774b8e39c6b31a829228f5a8560ead80953aa6625aef1",
+    "tw-poc02/bluemagpie-v2.a.secured-clean.mp3": "784b143a7a7ed163384c571df135ebf49e1b457bcd78f6f3e222f9cb38c3e116",
+    "tw-poc02/bluemagpie-v2.b.secured-clean.mp3": "bd1920f2ae54e897869ab0fd7bf360619f09f48962e7b7b8a513eba7bcca1f2f",
+    "tw-poc02/bluemagpie-v2.c.secured-clean.mp3": "5259c79d64741489cc1167984c5f64f654c2e9cd45d0187a1b7e2442ab02dba8",
+    "tw-poc02/qwen3-tts.qwen.secured-clean.mp3": "49652ebe4d27a11abce159ae5d8f501cea4367fd2cfe2de9a4aa7d450334f74e",
+    "tw-poc02/bluemagpie-v2.a.hq-critical-clean.mp3": "c3a5087fcf2e172fe23933339d0916ff2c22f9240370f151cf97e94458f4f6cb",
+    "tw-poc02/bluemagpie-v2.b.hq-critical-clean.mp3": "02867df3e3412277e6fc8f7a94d7f9c75dff4a1c7ea1a79bf150941a35a689eb",
+    "tw-poc02/bluemagpie-v2.c.hq-critical-clean.mp3": "a27ac171d6f2fed9764acf999b1a098ea513afd1f7a06c26cc8e93ed84cade97",
+    "tw-poc02/qwen3-tts.qwen.hq-critical-clean.mp3": "b9e109afa8f158cd1a156b16f0d22c525a855e6fffb3ab064d67353f9dda20ee",
+    "tw-poc02/bluemagpie-v2.a.damage-clean.mp3": "d4614e2c04633f24c38166c99c9251ef762937d00d1cf0d91eb85dc004ab68ed",
+    "tw-poc02/bluemagpie-v2.b.damage-clean.mp3": "3736c3a58ac841cda089b519cee95f6531503a894f3ed8df6aefa5c35e978feb",
+    "tw-poc02/bluemagpie-v2.c.damage-clean.mp3": "146c3e235be7c49f3babd68d27a49ed69048600590f826d6842ae88f71d658aa",
+    "tw-poc02/qwen3-tts.qwen.damage-clean.mp3": "63ee6a91878b613a305bc118f28401ec85287ff705b6b5353a6a41eaf87bb6f0"
+  },
+  "provenance": [
+    {
+      "id": "bluemagpie-v2.a.cast",
+      "engine": "BlueMagpie V2",
+      "source_wav_sha256": "b6fbca5c7c4939b6d4e21fcd2b072812b3472bb6fc0e2927b8dbcb66e978a806",
+      "source_wav": "A/cast.wav",
+      "artifact_metadata": {
+        "candidate": "A",
+        "id": "cast",
+        "text": "這裡是作戰指揮中心。各部隊請確認通訊狀態，準備執行下一階段任務。",
+        "synthesis_text": "這裡是作戰指揮中心。各部隊請確認通訊狀態，準備執行下一階段任務。",
+        "description": "說話者聲音：成年女性，中音域，音色清亮紮實，咬字清楚，語速適中。說話方式：專業軍用無線電通訊員，短促果斷，不拖尾音。情緒：沉著、自信。",
+        "seed": 1217,
+        "rate": 1.0,
+        "seconds": 8.66,
+        "sha256": "b6fbca5c7c4939b6d4e21fcd2b072812b3472bb6fc0e2927b8dbcb66e978a806",
+        "file": "A/cast.wav",
+        "voice_source": "anchor",
+        "watermark": {
+          "note": "AI-generated speech"
+        },
+        "elapsed_seconds": 82.54,
+        "status": "candidate; native speaker review required"
+      },
+      "encoded_sha256": "fc69fd0b3af621cb3750e33c5806d5653e321a734c90ce646402d6206c4f07d6",
+      "source_run": 50007004276
+    },
+    {
+      "id": "bluemagpie-v2.b.cast",
+      "engine": "BlueMagpie V2",
+      "source_wav_sha256": "e30d05d9d5f379863810161319b431228be8db27ac3c9d0e23d2de84170048d5",
+      "source_wav": "B/cast.wav",
+      "artifact_metadata": {
+        "candidate": "B",
+        "id": "cast",
+        "text": "這裡是作戰指揮中心。各部隊請確認通訊狀態，準備執行下一階段任務。",
+        "synthesis_text": "這裡是作戰指揮中心。各部隊請確認通訊狀態，準備執行下一階段任務。",
+        "description": "說話者聲音：成年女性，中低音域，音色成熟有力量，聲音集中且明亮。說話方式：科幻動畫中的資深作戰通訊官，語調堅定，節奏俐落。情緒：緊張中保持冷靜。",
+        "seed": 2267,
+        "rate": 1.0,
+        "seconds": 8.64,
+        "sha256": "e30d05d9d5f379863810161319b431228be8db27ac3c9d0e23d2de84170048d5",
+        "file": "B/cast.wav",
+        "voice_source": "anchor",
+        "watermark": {
+          "note": "AI-generated speech"
+        },
+        "elapsed_seconds": 74.73,
+        "status": "candidate; native speaker review required"
+      },
+      "encoded_sha256": "1577b605ca5f3d83fdd0fdce983b8660ed382e04b5d05e8fd0a28b90a4c85f98",
+      "source_run": 50007004276
+    },
+    {
+      "id": "bluemagpie-v2.c.cast",
+      "engine": "BlueMagpie V2",
+      "source_wav_sha256": "70d9f8dc28fb46d94a14aa8bcb99bc32036f73ffdf489c5efb5cd47d21e42dcb",
+      "source_wav": "C/cast.wav",
+      "artifact_metadata": {
+        "candidate": "C",
+        "id": "cast",
+        "text": "這裡是作戰指揮中心。各部隊請確認通訊狀態，準備執行下一階段任務。",
+        "synthesis_text": "這裡是作戰指揮中心。各部隊請確認通訊狀態，準備執行下一階段任務。",
+        "description": "說話者聲音：年輕成年女性，中高音域，音色清晰有活力，不尖細。說話方式：熱血機甲動畫的專業通訊員，語調自然有起伏，結尾果斷。情緒：可靠、有感染力。",
+        "seed": 3389,
+        "rate": 1.0,
+        "seconds": 7.42,
+        "sha256": "70d9f8dc28fb46d94a14aa8bcb99bc32036f73ffdf489c5efb5cd47d21e42dcb",
+        "file": "C/cast.wav",
+        "voice_source": "anchor",
+        "watermark": {
+          "note": "AI-generated speech"
+        },
+        "elapsed_seconds": 69.43,
+        "status": "candidate; native speaker review required"
+      },
+      "encoded_sha256": "de4440c282d70415cd40d9c362296ef21ca8747b6fb424a4d90baac531dc7b78",
+      "source_run": 50007004276
+    },
+    {
+      "id": "qwen3-tts.qwen.cast",
+      "engine": "Qwen3-TTS",
+      "source_wav_sha256": "0a140a83a20e9e5eb5cb1ebe5e7bd561390092edf34b368427276d0e125ff4b4",
+      "source_wav": "casting/master.wav",
+      "artifact_metadata": {
+        "text": "這裡是作戰指揮中心。各部隊請確認通訊狀態，準備執行下一階段任務。",
+        "sha256": "0a140a83a20e9e5eb5cb1ebe5e7bd561390092edf34b368427276d0e125ff4b4",
+        "seconds": 7.44,
+        "model": "Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+        "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+        "status": "candidate; accent requires native-speaker QA",
+        "file": "casting/master.wav",
+        "direction": "Qwen 定装参考；仅作失败对照"
+      },
+      "encoded_sha256": "3175bbae6c2167596821a6faf9bc721f1e6bcd5356aa3b065a887e2a82af1e08",
+      "source_run": 50003879295
+    },
+    {
+      "id": "bluemagpie-v2.a.diagnostic",
+      "engine": "BlueMagpie V2",
+      "source_wav_sha256": "2642028c052871238cedaa0748d8fb14f8685df6e3f611cdd9253fef500d05f7",
+      "source_wav": "A/diagnostic.wav",
+      "artifact_metadata": {
+        "candidate": "A",
+        "id": "diagnostic",
+        "text": "機庫裡的垃圾已經清掉了，通訊品質正常。",
+        "synthesis_text": "機庫裡的垃圾已經清掉了，通訊品質正常。",
+        "description": "說話者聲音：成年女性，中音域，音色清亮紮實，咬字清楚，語速適中。說話方式：專業軍用無線電通訊員，短促果斷，不拖尾音。情緒：沉著、自信。",
+        "seed": 1218,
+        "rate": 1.0,
+        "seconds": 4.86,
+        "sha256": "2642028c052871238cedaa0748d8fb14f8685df6e3f611cdd9253fef500d05f7",
+        "file": "A/diagnostic.wav",
+        "voice_source": "saved",
+        "watermark": {
+          "note": "AI-generated speech"
+        },
+        "elapsed_seconds": 29.8,
+        "status": "candidate; native speaker review required"
+      },
+      "encoded_sha256": "fda7fb88c39360ba47db7128ea23a0061b78964f43e62bb3a10d8aedb32af305",
+      "source_run": 50007004276
+    },
+    {
+      "id": "bluemagpie-v2.b.diagnostic",
+      "engine": "BlueMagpie V2",
+      "source_wav_sha256": "9a61e6691d390eabdcc4be2adba7fafebd54f0e345246d83a7048775d7d856df",
+      "source_wav": "B/diagnostic.wav",
+      "artifact_metadata": {
+        "candidate": "B",
+        "id": "diagnostic",
+        "text": "機庫裡的垃圾已經清掉了，通訊品質正常。",
+        "synthesis_text": "機庫裡的垃圾已經清掉了，通訊品質正常。",
+        "description": "說話者聲音：成年女性，中低音域，音色成熟有力量，聲音集中且明亮。說話方式：科幻動畫中的資深作戰通訊官，語調堅定，節奏俐落。情緒：緊張中保持冷靜。",
+        "seed": 2268,
+        "rate": 1.0,
+        "seconds": 4.86,
+        "sha256": "9a61e6691d390eabdcc4be2adba7fafebd54f0e345246d83a7048775d7d856df",
+        "file": "B/diagnostic.wav",
+        "voice_source": "saved",
+        "watermark": {
+          "note": "AI-generated speech"
+        },
+        "elapsed_seconds": 29.17,
+        "status": "candidate; native speaker review required"
+      },
+      "encoded_sha256": "f280cb4a82112e6b01d87ca363106dd62ebb9c80d74799c99ae82466233bba12",
+      "source_run": 50007004276
+    },
+    {
+      "id": "bluemagpie-v2.c.diagnostic",
+      "engine": "BlueMagpie V2",
+      "source_wav_sha256": "b5f74e1b21d9f23d0a480bb4d2939c5a0ceba486eb4dc9c640be7943bc660d3e",
+      "source_wav": "C/diagnostic.wav",
+      "artifact_metadata": {
+        "candidate": "C",
+        "id": "diagnostic",
+        "text": "機庫裡的垃圾已經清掉了，通訊品質正常。",
+        "synthesis_text": "機庫裡的垃圾已經清掉了，通訊品質正常。",
+        "description": "說話者聲音：年輕成年女性，中高音域，音色清晰有活力，不尖細。說話方式：熱血機甲動畫的專業通訊員，語調自然有起伏，結尾果斷。情緒：可靠、有感染力。",
+        "seed": 3390,
+        "rate": 1.0,
+        "seconds": 4.16,
+        "sha256": "b5f74e1b21d9f23d0a480bb4d2939c5a0ceba486eb4dc9c640be7943bc660d3e",
+        "file": "C/diagnostic.wav",
+        "voice_source": "saved",
+        "watermark": {
+          "note": "AI-generated speech"
+        },
+        "elapsed_seconds": 27.27,
+        "status": "candidate; native speaker review required"
+      },
+      "encoded_sha256": "a90fef4305e65c7e65dbce27783b9285b9bdc2bed513503c4610386bf2871b08",
+      "source_run": 50007004276
+    },
+    {
+      "id": "bluemagpie-v2.a.launch",
+      "engine": "BlueMagpie V2",
+      "source_wav_sha256": "ae9dfb784b188a0d6383a3ddd6eca70f663039bf81971936b74aafa0cb087090",
+      "source_wav": "A/launch.wav",
+      "artifact_metadata": {
+        "candidate": "A",
+        "id": "launch",
+        "text": "先鋒，已獲准出擊！",
+        "synthesis_text": "先鋒，已獲准[出擊]{重}！",
+        "description": "說話者聲音：成年女性，中音域，音色清亮紮實，咬字清楚，語速適中。說話方式：專業軍用無線電通訊員，短促果斷，不拖尾音。情緒：沉著、自信。 說話方式：堅定、果斷、專業，有出擊儀式感；結尾有力量但不尖叫。",
+        "seed": 1237,
+        "rate": 1.0,
+        "seconds": 2.86,
+        "sha256": "ae9dfb784b188a0d6383a3ddd6eca70f663039bf81971936b74aafa0cb087090",
+        "file": "A/launch.wav",
+        "voice_source": "saved",
+        "watermark": {
+          "note": "AI-generated speech"
+        },
+        "elapsed_seconds": 26.94,
+        "status": "candidate; native speaker review required"
+      },
+      "encoded_sha256": "a1f0b330483611dedb379e8e25f07214eed5ce8fed77830ff70360a43519fb80",
+      "source_run": 50007004276
+    },
+    {
+      "id": "bluemagpie-v2.b.launch",
+      "engine": "BlueMagpie V2",
+      "source_wav_sha256": "3d3244822b1d8967f4027809337e2e9fd5fb0cff631a858f917932f0ed09708d",
+      "source_wav": "B/launch.wav",
+      "artifact_metadata": {
+        "candidate": "B",
+        "id": "launch",
+        "text": "先鋒，已獲准出擊！",
+        "synthesis_text": "先鋒，已獲准[出擊]{重}！",
+        "description": "說話者聲音：成年女性，中低音域，音色成熟有力量，聲音集中且明亮。說話方式：科幻動畫中的資深作戰通訊官，語調堅定，節奏俐落。情緒：緊張中保持冷靜。 說話方式：堅定、果斷、專業，有出擊儀式感；結尾有力量但不尖叫。",
+        "seed": 2287,
+        "rate": 1.0,
+        "seconds": 2.86,
+        "sha256": "3d3244822b1d8967f4027809337e2e9fd5fb0cff631a858f917932f0ed09708d",
+        "file": "B/launch.wav",
+        "voice_source": "saved",
+        "watermark": {
+          "note": "AI-generated speech"
+        },
+        "elapsed_seconds": 25.91,
+        "status": "candidate; native speaker review required"
+      },
+      "encoded_sha256": "03a98b04be1ac631fb32a79aa635ae306975b7a6eb21d5a2e2fa58fd080c2785",
+      "source_run": 50007004276
+    },
+    {
+      "id": "bluemagpie-v2.c.launch",
+      "engine": "BlueMagpie V2",
+      "source_wav_sha256": "9c46aa908d6f0c02c8f081c941f1738488d774724a075925bac4108a1c981202",
+      "source_wav": "C/launch.wav",
+      "artifact_metadata": {
+        "candidate": "C",
+        "id": "launch",
+        "text": "先鋒，已獲准出擊！",
+        "synthesis_text": "先鋒，已獲准[出擊]{重}！",
+        "description": "說話者聲音：年輕成年女性，中高音域，音色清晰有活力，不尖細。說話方式：熱血機甲動畫的專業通訊員，語調自然有起伏，結尾果斷。情緒：可靠、有感染力。 說話方式：堅定、果斷、專業，有出擊儀式感；結尾有力量但不尖叫。",
+        "seed": 3409,
+        "rate": 1.0,
+        "seconds": 2.36,
+        "sha256": "9c46aa908d6f0c02c8f081c941f1738488d774724a075925bac4108a1c981202",
+        "file": "C/launch.wav",
+        "voice_source": "saved",
+        "watermark": {
+          "note": "AI-generated speech"
+        },
+        "elapsed_seconds": 24.27,
+        "status": "candidate; native speaker review required"
+      },
+      "encoded_sha256": "40e6e3638faec6e13552e43481e91732fcb99288df1ba9d7e4b1308e8c5f4064",
+      "source_run": 50007004276
+    },
+    {
+      "id": "qwen3-tts.qwen.launch",
+      "engine": "Qwen3-TTS",
+      "source_wav_sha256": "5dbd366d97e26a0d272fc5d5104ebd869eec382dd184ebf36fb21f247f4b82ef",
+      "source_wav": "qwen/launch-take01.wav",
+      "artifact_metadata": {
+        "engine": "qwen",
+        "engine_label": "Qwen3-TTS · VoiceDesign prosody + Base master",
+        "role": "operator",
+        "locale": "zh-TW",
+        "id": "launch",
+        "text": "先鋒，已獲准出擊！",
+        "direction": "堅定、果斷、專業，有出擊儀式感；結尾有力量但不尖叫。",
+        "take": 1,
+        "seconds": 20.4,
+        "sample_rate": 24000,
+        "max_seconds": 3.0,
+        "valid_audio": true,
+        "duration_pass": false,
+        "file": "qwen/launch-take01.wav",
+        "sha256": "5dbd366d97e26a0d272fc5d5104ebd869eec382dd184ebf36fb21f247f4b82ef",
+        "reference_sha256": "0a140a83a20e9e5eb5cb1ebe5e7bd561390092edf34b368427276d0e125ff4b4",
+        "elapsed_seconds": 216.15,
+        "status": "GENERATED · human QA pending",
+        "seed": 1218,
+        "prosody_reference_sha256": "5e8031d2ab776b0af626a6671643090894d6877f5fbd1a0ee2f2cfbfdf1e553c",
+        "base_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+        "design_revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3"
+      },
+      "encoded_sha256": "424ce1f2b6f4f2a3c4f774b8e39c6b31a829228f5a8560ead80953aa6625aef1",
+      "source_run": 50003879295
+    },
+    {
+      "id": "bluemagpie-v2.a.secured",
+      "engine": "BlueMagpie V2",
+      "source_wav_sha256": "b19c5a3ad3c41b2d15ba23de9557390bbce911ea0dd58ceb57e037120c6daf01",
+      "source_wav": "A/secured.wav",
+      "artifact_metadata": {
+        "candidate": "A",
+        "id": "secured",
+        "text": "據點已成功佔領。",
+        "synthesis_text": "據點已成功佔領。",
+        "description": "說話者聲音：成年女性，中音域，音色清亮紮實，咬字清楚，語速適中。說話方式：專業軍用無線電通訊員，短促果斷，不拖尾音。情緒：沉著、自信。 說話方式：冷靜簡潔，有任務確認感，不像機械式播報或客服。",
+        "seed": 1238,
+        "rate": 1.0,
+        "seconds": 2.2,
+        "sha256": "b19c5a3ad3c41b2d15ba23de9557390bbce911ea0dd58ceb57e037120c6daf01",
+        "file": "A/secured.wav",
+        "voice_source": "saved",
+        "watermark": {
+          "note": "AI-generated speech"
+        },
+        "elapsed_seconds": 24.05,
+        "status": "candidate; native speaker review required"
+      },
+      "encoded_sha256": "784b143a7a7ed163384c571df135ebf49e1b457bcd78f6f3e222f9cb38c3e116",
+      "source_run": 50007004276
+    },
+    {
+      "id": "bluemagpie-v2.b.secured",
+      "engine": "BlueMagpie V2",
+      "source_wav_sha256": "1a4354cb33f3c1363e6f2ffa489554b24a9e80f582ba24390a9c209fa1af702e",
+      "source_wav": "B/secured.wav",
+      "artifact_metadata": {
+        "candidate": "B",
+        "id": "secured",
+        "text": "據點已成功佔領。",
+        "synthesis_text": "據點已成功佔領。",
+        "description": "說話者聲音：成年女性，中低音域，音色成熟有力量，聲音集中且明亮。說話方式：科幻動畫中的資深作戰通訊官，語調堅定，節奏俐落。情緒：緊張中保持冷靜。 說話方式：冷靜簡潔，有任務確認感，不像機械式播報或客服。",
+        "seed": 2288,
+        "rate": 1.0,
+        "seconds": 2.38,
+        "sha256": "1a4354cb33f3c1363e6f2ffa489554b24a9e80f582ba24390a9c209fa1af702e",
+        "file": "B/secured.wav",
+        "voice_source": "saved",
+        "watermark": {
+          "note": "AI-generated speech"
+        },
+        "elapsed_seconds": 23.8,
+        "status": "candidate; native speaker review required"
+      },
+      "encoded_sha256": "bd1920f2ae54e897869ab0fd7bf360619f09f48962e7b7b8a513eba7bcca1f2f",
+      "source_run": 50007004276
+    },
+    {
+      "id": "bluemagpie-v2.c.secured",
+      "engine": "BlueMagpie V2",
+      "source_wav_sha256": "b3f800cef2a6eac206d6673af9e107f8968ecad70b42ca36ae91615c36ff1ea5",
+      "source_wav": "C/secured.wav",
+      "artifact_metadata": {
+        "candidate": "C",
+        "id": "secured",
+        "text": "據點已成功佔領。",
+        "synthesis_text": "據點已成功佔領。",
+        "description": "說話者聲音：年輕成年女性，中高音域，音色清晰有活力，不尖細。說話方式：熱血機甲動畫的專業通訊員，語調自然有起伏，結尾果斷。情緒：可靠、有感染力。 說話方式：冷靜簡潔，有任務確認感，不像機械式播報或客服。",
+        "seed": 3410,
+        "rate": 1.0,
+        "seconds": 2.12,
+        "sha256": "b3f800cef2a6eac206d6673af9e107f8968ecad70b42ca36ae91615c36ff1ea5",
+        "file": "C/secured.wav",
+        "voice_source": "saved",
+        "watermark": {
+          "note": "AI-generated speech"
+        },
+        "elapsed_seconds": 23.17,
+        "status": "candidate; native speaker review required"
+      },
+      "encoded_sha256": "5259c79d64741489cc1167984c5f64f654c2e9cd45d0187a1b7e2442ab02dba8",
+      "source_run": 50007004276
+    },
+    {
+      "id": "qwen3-tts.qwen.secured",
+      "engine": "Qwen3-TTS",
+      "source_wav_sha256": "060bf76e908161cff3c3555227b59e9cf94e5209232e19c6abbf78179e809a13",
+      "source_wav": "qwen/secured-take01.wav",
+      "artifact_metadata": {
+        "engine": "qwen",
+        "engine_label": "Qwen3-TTS · VoiceDesign prosody + Base master",
+        "role": "operator",
+        "locale": "zh-TW",
+        "id": "secured",
+        "text": "據點已成功佔領。",
+        "direction": "冷靜簡潔，有任務確認感，不像機械式播報或客服。",
+        "take": 1,
+        "seconds": 2.0,
+        "sample_rate": 24000,
+        "max_seconds": 2.8,
+        "valid_audio": true,
+        "duration_pass": true,
+        "file": "qwen/secured-take01.wav",
+        "sha256": "060bf76e908161cff3c3555227b59e9cf94e5209232e19c6abbf78179e809a13",
+        "reference_sha256": "0a140a83a20e9e5eb5cb1ebe5e7bd561390092edf34b368427276d0e125ff4b4",
+        "elapsed_seconds": 25.73,
+        "status": "GENERATED · human QA pending",
+        "seed": 2218,
+        "prosody_reference_sha256": "5a5874e3ea22c168c983a69ca6f3dfef7fd07871220d682e158ec5079129cb55",
+        "base_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+        "design_revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3"
+      },
+      "encoded_sha256": "49652ebe4d27a11abce159ae5d8f501cea4367fd2cfe2de9a4aa7d450334f74e",
+      "source_run": 50003879295
+    },
+    {
+      "id": "bluemagpie-v2.a.hq-critical",
+      "engine": "BlueMagpie V2",
+      "source_wav_sha256": "112d9f9c46f66f0b16bef8a0343b8a183ef9eacad7d4ec867a9e112e696189af",
+      "source_wav": "A/hq-critical.wav",
+      "artifact_metadata": {
+        "candidate": "A",
+        "id": "hq-critical",
+        "text": "我方基地快撐不住了！請立刻返回！",
+        "synthesis_text": "我方基地快撐不住了！請[立刻]{重}返回！",
+        "description": "說話者聲音：成年女性，中音域，音色清亮紮實，咬字清楚，語速適中。說話方式：專業軍用無線電通訊員，短促果斷，不拖尾音。情緒：沉著、自信。 說話方式：危機升高，緊迫、略加快語速，重音落在立即返回；有控制力，不拉高音到尖叫。",
+        "seed": 1239,
+        "rate": 1.1,
+        "seconds": 3.66,
+        "sha256": "112d9f9c46f66f0b16bef8a0343b8a183ef9eacad7d4ec867a9e112e696189af",
+        "file": "A/hq-critical.wav",
+        "voice_source": "saved",
+        "watermark": {
+          "note": "AI-generated speech"
+        },
+        "elapsed_seconds": 32.46,
+        "status": "candidate; native speaker review required"
+      },
+      "encoded_sha256": "c3a5087fcf2e172fe23933339d0916ff2c22f9240370f151cf97e94458f4f6cb",
+      "source_run": 50007004276
+    },
+    {
+      "id": "bluemagpie-v2.b.hq-critical",
+      "engine": "BlueMagpie V2",
+      "source_wav_sha256": "db9d9330d2f02df0e6bc1eb4b546b549557ec4027269dd380116539f6501190a",
+      "source_wav": "B/hq-critical.wav",
+      "artifact_metadata": {
+        "candidate": "B",
+        "id": "hq-critical",
+        "text": "我方基地快撐不住了！請立刻返回！",
+        "synthesis_text": "我方基地快撐不住了！請[立刻]{重}返回！",
+        "description": "說話者聲音：成年女性，中低音域，音色成熟有力量，聲音集中且明亮。說話方式：科幻動畫中的資深作戰通訊官，語調堅定，節奏俐落。情緒：緊張中保持冷靜。 說話方式：危機升高，緊迫、略加快語速，重音落在立即返回；有控制力，不拉高音到尖叫。",
+        "seed": 2289,
+        "rate": 1.1,
+        "seconds": 3.94,
+        "sha256": "db9d9330d2f02df0e6bc1eb4b546b549557ec4027269dd380116539f6501190a",
+        "file": "B/hq-critical.wav",
+        "voice_source": "saved",
+        "watermark": {
+          "note": "AI-generated speech"
+        },
+        "elapsed_seconds": 32.01,
+        "status": "candidate; native speaker review required"
+      },
+      "encoded_sha256": "02867df3e3412277e6fc8f7a94d7f9c75dff4a1c7ea1a79bf150941a35a689eb",
+      "source_run": 50007004276
+    },
+    {
+      "id": "bluemagpie-v2.c.hq-critical",
+      "engine": "BlueMagpie V2",
+      "source_wav_sha256": "a2b709e818c93052f3d959dd3c4671eae72835e7b304f790e055800d3e5ce954",
+      "source_wav": "C/hq-critical.wav",
+      "artifact_metadata": {
+        "candidate": "C",
+        "id": "hq-critical",
+        "text": "我方基地快撐不住了！請立刻返回！",
+        "synthesis_text": "我方基地快撐不住了！請[立刻]{重}返回！",
+        "description": "說話者聲音：年輕成年女性，中高音域，音色清晰有活力，不尖細。說話方式：熱血機甲動畫的專業通訊員，語調自然有起伏，結尾果斷。情緒：可靠、有感染力。 說話方式：危機升高，緊迫、略加快語速，重音落在立即返回；有控制力，不拉高音到尖叫。",
+        "seed": 3411,
+        "rate": 1.1,
+        "seconds": 3.36,
+        "sha256": "a2b709e818c93052f3d959dd3c4671eae72835e7b304f790e055800d3e5ce954",
+        "file": "C/hq-critical.wav",
+        "voice_source": "saved",
+        "watermark": {
+          "note": "AI-generated speech"
+        },
+        "elapsed_seconds": 30.6,
+        "status": "candidate; native speaker review required"
+      },
+      "encoded_sha256": "a27ac171d6f2fed9764acf999b1a098ea513afd1f7a06c26cc8e93ed84cade97",
+      "source_run": 50007004276
+    },
+    {
+      "id": "qwen3-tts.qwen.hq-critical",
+      "engine": "Qwen3-TTS",
+      "source_wav_sha256": "679c1f185a8b5e1ead169948ba4d337e6690c46160f1e17bdfd2a362135b695c",
+      "source_wav": "qwen/hq-critical-take01.wav",
+      "artifact_metadata": {
+        "engine": "qwen",
+        "engine_label": "Qwen3-TTS · VoiceDesign prosody + Base master",
+        "role": "operator",
+        "locale": "zh-TW",
+        "id": "hq-critical",
+        "text": "我方基地快撐不住了！請立刻返回！",
+        "direction": "危機升高，緊迫、略加快語速，重音落在立即返回；有控制力，不拉高音到尖叫。",
+        "take": 1,
+        "seconds": 3.52,
+        "sample_rate": 24000,
+        "max_seconds": 4.5,
+        "valid_audio": true,
+        "duration_pass": true,
+        "file": "qwen/hq-critical-take01.wav",
+        "sha256": "679c1f185a8b5e1ead169948ba4d337e6690c46160f1e17bdfd2a362135b695c",
+        "reference_sha256": "0a140a83a20e9e5eb5cb1ebe5e7bd561390092edf34b368427276d0e125ff4b4",
+        "elapsed_seconds": 40.09,
+        "status": "GENERATED · human QA pending",
+        "seed": 3218,
+        "prosody_reference_sha256": "b4a011ec8856022d4b39bf4c89838e2887196a963a3c20d99a34ba4840d6d688",
+        "base_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+        "design_revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3"
+      },
+      "encoded_sha256": "b9e109afa8f158cd1a156b16f0d22c525a855e6fffb3ab064d67353f9dda20ee",
+      "source_run": 50003879295
+    },
+    {
+      "id": "bluemagpie-v2.a.damage",
+      "engine": "BlueMagpie V2",
+      "source_wav_sha256": "8f6b4340363cfecfde220b7ab0cfb3fc0ebb4b5856ef7b3c7e547b85fadcceac",
+      "source_wav": "A/damage.wav",
+      "artifact_metadata": {
+        "candidate": "A",
+        "id": "damage",
+        "text": "小心！你的機體受損太嚴重了！",
+        "synthesis_text": "[小心]{重}！你的機體受損太嚴重了！",
+        "description": "說話者聲音：成年女性，中音域，音色清亮紮實，咬字清楚，語速適中。說話方式：專業軍用無線電通訊員，短促果斷，不拖尾音。情緒：沉著、自信。 說話方式：真切擔憂，開頭短促警告，後半清楚有力，保持成熟通訊官的專業度。",
+        "seed": 1240,
+        "rate": 1.1,
+        "seconds": 3.44,
+        "sha256": "8f6b4340363cfecfde220b7ab0cfb3fc0ebb4b5856ef7b3c7e547b85fadcceac",
+        "file": "A/damage.wav",
+        "voice_source": "saved",
+        "watermark": {
+          "note": "AI-generated speech"
+        },
+        "elapsed_seconds": 29.53,
+        "status": "candidate; native speaker review required"
+      },
+      "encoded_sha256": "d4614e2c04633f24c38166c99c9251ef762937d00d1cf0d91eb85dc004ab68ed",
+      "source_run": 50007004276
+    },
+    {
+      "id": "bluemagpie-v2.b.damage",
+      "engine": "BlueMagpie V2",
+      "source_wav_sha256": "31ab6ac4b5facbb4c73c90f88f52a00ce700afb348132ba729c2fb6d700c96b5",
+      "source_wav": "B/damage.wav",
+      "artifact_metadata": {
+        "candidate": "B",
+        "id": "damage",
+        "text": "小心！你的機體受損太嚴重了！",
+        "synthesis_text": "[小心]{重}！你的機體受損太嚴重了！",
+        "description": "說話者聲音：成年女性，中低音域，音色成熟有力量，聲音集中且明亮。說話方式：科幻動畫中的資深作戰通訊官，語調堅定，節奏俐落。情緒：緊張中保持冷靜。 說話方式：真切擔憂，開頭短促警告，後半清楚有力，保持成熟通訊官的專業度。",
+        "seed": 2290,
+        "rate": 1.1,
+        "seconds": 3.5,
+        "sha256": "31ab6ac4b5facbb4c73c90f88f52a00ce700afb348132ba729c2fb6d700c96b5",
+        "file": "B/damage.wav",
+        "voice_source": "saved",
+        "watermark": {
+          "note": "AI-generated speech"
+        },
+        "elapsed_seconds": 29.18,
+        "status": "candidate; native speaker review required"
+      },
+      "encoded_sha256": "3736c3a58ac841cda089b519cee95f6531503a894f3ed8df6aefa5c35e978feb",
+      "source_run": 50007004276
+    },
+    {
+      "id": "bluemagpie-v2.c.damage",
+      "engine": "BlueMagpie V2",
+      "source_wav_sha256": "0cd7728b7b6bf3ce542a275b14b0c200f8156aed6370e945831ced239689a416",
+      "source_wav": "C/damage.wav",
+      "artifact_metadata": {
+        "candidate": "C",
+        "id": "damage",
+        "text": "小心！你的機體受損太嚴重了！",
+        "synthesis_text": "[小心]{重}！你的機體受損太嚴重了！",
+        "description": "說話者聲音：年輕成年女性，中高音域，音色清晰有活力，不尖細。說話方式：熱血機甲動畫的專業通訊員，語調自然有起伏，結尾果斷。情緒：可靠、有感染力。 說話方式：真切擔憂，開頭短促警告，後半清楚有力，保持成熟通訊官的專業度。",
+        "seed": 3412,
+        "rate": 1.1,
+        "seconds": 2.94,
+        "sha256": "0cd7728b7b6bf3ce542a275b14b0c200f8156aed6370e945831ced239689a416",
+        "file": "C/damage.wav",
+        "voice_source": "saved",
+        "watermark": {
+          "note": "AI-generated speech"
+        },
+        "elapsed_seconds": 26.99,
+        "status": "candidate; native speaker review required"
+      },
+      "encoded_sha256": "146c3e235be7c49f3babd68d27a49ed69048600590f826d6842ae88f71d658aa",
+      "source_run": 50007004276
+    },
+    {
+      "id": "qwen3-tts.qwen.damage",
+      "engine": "Qwen3-TTS",
+      "source_wav_sha256": "76e49e99a7a362e1c25019ab1c543641b906ddabf21d55e39d6c59d8170d0ac7",
+      "source_wav": "qwen/damage-take01.wav",
+      "artifact_metadata": {
+        "engine": "qwen",
+        "engine_label": "Qwen3-TTS · VoiceDesign prosody + Base master",
+        "role": "operator",
+        "locale": "zh-TW",
+        "id": "damage",
+        "text": "小心！你的機體受損太嚴重了！",
+        "direction": "真切擔憂，開頭短促警告，後半清楚有力，保持成熟通訊官的專業度。",
+        "take": 1,
+        "seconds": 3.2,
+        "sample_rate": 24000,
+        "max_seconds": 4.0,
+        "valid_audio": true,
+        "duration_pass": true,
+        "file": "qwen/damage-take01.wav",
+        "sha256": "76e49e99a7a362e1c25019ab1c543641b906ddabf21d55e39d6c59d8170d0ac7",
+        "reference_sha256": "0a140a83a20e9e5eb5cb1ebe5e7bd561390092edf34b368427276d0e125ff4b4",
+        "elapsed_seconds": 37.09,
+        "status": "GENERATED · human QA pending",
+        "seed": 4218,
+        "prosody_reference_sha256": "d4fadeb1a91e4a5b80c81081756012040b24caf6444fe7ab1c832ab1cf0bb151",
+        "base_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+        "design_revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3"
+      },
+      "encoded_sha256": "63ee6a91878b613a305bc118f28401ec85287ff705b6b5353a6a41eaf87bb6f0",
+      "source_run": 50003879295
+    }
+  ],
+  "skipped": [],
+  "policy": "AI synthetic; clean MP3 both modes; no pitch, timing, or radio modification; source WAV and BlueMagpie watermark retained in source artifact."
+}
