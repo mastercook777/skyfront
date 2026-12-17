@@ -1,0 +1,89 @@
+name: Taiwan Mandarin POC-02 - native casting
+on:
+  push:
+    branches: [zh-tw-voice-poc-01]
+    paths: ['.github/workflows/zh-tw-native-cast.yml']
+permissions:
+  contents: read
+env:
+  OMP_NUM_THREADS: '4'
+  MKL_NUM_THREADS: '4'
+  HF_HUB_DISABLE_XET: '1'
+  PYTHONUNBUFFERED: '1'
+  PYTHONUTF8: '1'
+  CUDA_VISIBLE_DEVICES: ''
+jobs:
+  blue-native:
+    name: BlueMagpie V2 - native Taiwan Mandarin A B C casting
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install release-tested CPU PyTorch and watermark dependencies
+        run: |
+          mkdir -p results
+          git clone https://github.com/OpenFormosa/BlueMagpie-TTS-v2.git "$RUNNER_TEMP/blue"
+          git -C "$RUNNER_TEMP/blue" checkout f94ee950f6a747a1cc8903024998fef3d7348f48
+          python -m pip install torch==2.11.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r "$RUNNER_TEMP/blue/requirements.txt"
+          python -c "import torch; assert hasattr(torch.jit, 'script'); import audioseal"
+      - name: Download authorized model bundle
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          cd "$RUNNER_TEMP/blue"
+          python scripts/download_assets.py
+      - name: Native casting with stable speaker vectors and performance direction
+        run: |
+          set -o pipefail
+          python tools/voice-lab/zh-tw-poc/native_cast.py --repo "$RUNNER_TEMP/blue" --out results 2>&1 | tee results/native-cast.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tw-poc02-native-blue-casting
+          path: results/
+          retention-days: 14
+          if-no-files-found: warn
+  breezy:
+    name: BreezyVoice - native BlueMagpie A source smoke test
+    needs: blue-native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: actions/download-artifact@v4
+        with:
+          name: tw-poc02-native-blue-casting
+          path: cast
+      - name: Install CPU runtime and fix legacy Whisper build
+        run: |
+          mkdir -p results
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg sox libsox-fmt-all
+          git clone --recursive https://github.com/mtkresearch/BreezyVoice.git "$RUNNER_TEMP/breezy"
+          git -C "$RUNNER_TEMP/breezy" checkout d592c9d3e8927a0f53f68616387060dcd32a05ea
+          git -C "$RUNNER_TEMP/breezy" submodule update --init --recursive
+          cd "$RUNNER_TEMP/breezy"
+          python -m pip install torch==2.3.1 torchaudio==2.3.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'setuptools==70.3.0' wheel 'numpy<2'
+          python -m pip install --no-build-isolation openai-whisper==20231117
+          sed -E '/^--extra-index-url|^deepspeed|^onnxruntime-gpu|^torch==|^torchaudio==|^https:|^openai-whisper/d' requirements.txt > requirements-cpu.txt
+          python -m pip install 'numpy<2' 'setuptools<81' onnxruntime==1.16.0 -r requirements-cpu.txt
+      - name: Generate same four game lines from provisional native master A
+        run: |
+          set -o pipefail
+          REF_TEXT="$(python -c 'import json;print(json.load(open("cast/A/cast.json"))["text"])')"
+          python tools/voice-lab/zh-tw-poc/poc.py --engine breezy --device cpu --takes 1 --repo "$RUNNER_TEMP/breezy" --reference cast/A/cast.wav --reference-text "$REF_TEXT" --breezy-model MediaTek-Research/BreezyVoice --out results 2>&1 | tee results/breezy.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tw-poc02-breezy-auditions
+          path: results/
+          retention-days: 14
+          if-no-files-found: warn
