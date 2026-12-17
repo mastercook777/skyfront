@@ -1,8 +1,8 @@
 # Carrier Command Hub
 
-## Flight Deck 01 · 0.5.352 · 2026-12-17
+## Flight Deck 01 · 0.5.354 · 2026-12-17
 
-[Board 02](https://mastercook777.github.io/skyfront/hangar.html?departure=1&board=1&rev=352). SORTIE plays the whole rehearsal. Tap the image or wait for completion, then scrub and switch cut-ins off at the same timecode. The lower row offers montage, individual shots and full replay. Retain the OP ready, pilot, panel and arm plates for the current framing. The radio plate uses new mouth poses registered to its own perspective, including the moving lower lip shadow. Only the R7B phoneme timing comes from D11. The mirrored Rose panel faces inward. Eye band and grip share a diagonal. Keep the main fold and launch pass unobstructed. No final art, lip or timing approval yet.
+[Board 03](https://mastercook777.github.io/skyfront/hangar.html?departure=1&board=1&rev=354). SORTIE plays the whole rehearsal. Tap the image or wait for completion, then scrub and switch cut-ins off at the same timecode. The lower row offers montage, individual shots and full replay. Retain the OP ready, pilot, panel and arm plates for the current framing. The radio plate uses new mouth poses registered to its own perspective, including the moving lower lip shadow. Only the R7B phoneme timing comes from D11. The mirrored Rose panel faces inward. Eye band and grip share a diagonal. Keep the main fold and launch pass unobstructed. No final art, lip or timing approval yet.
 
 | Shot | Mech | Fighter |
 |---|---|---|
@@ -10,7 +10,9 @@
 | Ash looks up | 7.25–8.50 | 4.85–6.10 |
 | Grip and green cue | 8.50–9.16 | 6.10–6.76 |
 
-R7B runs 5.03–7.18 in mech and 2.63–4.78 in fighter. Settle the inset during the pause after Vanguard. Keep the frame until the radio tail ends, then slide out before Ash. Solo replay includes the complete line. If more expression is needed, test a small gaze change from listening to authorizing on the same face before considering a new drawing.
+R7B runs 5.03–7.18 in mech and 2.63–4.78 in fighter. Keep the inset fixed during speech. The eyes close in the pause after Vanguard, then reopen ahead of the push toward the face. Keep the frame until the radio tail ends, then slide out before Ash. Solo replay includes the complete line. The upper grip rim switches off at ignition before the band slides away.
+
+Only board=1 adds the engine cores and open-air condensation. The 3D-only toggle hides the 2D cuts but retains those effects. Rebuild the wingtip paths from the previous 0.47 s of flight so seeking and replay need no history. Stop drawing on exit. Production aircraft and OP remain unchanged.
 
 K2 approved as default for departure rehearsals. The original kick and K1 remain in the separate comparison. No change to the standard Hub, OP, live match or flight path.
 

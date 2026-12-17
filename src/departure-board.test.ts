@@ -1,5 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {boardAt,roseReviewEnd} from './departure-board';
+import {radioAct} from './departure-radio';
 import {departureCues} from './departure-sound';
 import {departureAt} from './departure-time';
 
@@ -42,10 +43,24 @@ describe.each([false,true])('Rose clearance flight=%s',flight=>{
   expect(frame(.85).clearance?.cel).toBe(0);
   expect(frame(.18).clearance?.cel).toBe(3);
  });
- it('settles outside the central fold before the second phrase',()=>{
+ it('fixes the matte outside the central fold throughout the line',()=>{
   const scale=frame(1.0).clearance!.scale;
   expect(scale).toBeLessThanOrEqual(.78);
   expect(1-scale*(1-.618)).toBeGreaterThan(.70);
-  expect(frame(1.93).clearance!.scale).toBeCloseTo(scale);
+  for(let i=0;i<call.duration;i+=1/60)expect(frame(i).clearance!.scale).toBe(scale);
+ });
+ it('closes the lids only between phrases and opens before the push in',()=>{
+  const pose=(t:number)=>radioAct(frame(t).clearance!.age);
+  for(let t=0;t<call.duration;t+=1/120){
+   if(pose(t).lid)expect(frame(t).clearance!.cel).toBe(0);
+  }
+  expect(pose(.96).lid).toBe(0);
+  expect(pose(.96).focus).toBeLessThan(.5);
+  expect(pose(.75).lid).toBe(2);
+  expect(pose(.68).lid).toBe(1);
+  expect(pose(.82).lid).toBe(1);
+  expect(pose(.56).lid).toBe(0);
+  expect(pose(1.35).focus).toBe(1);
+  expect(pose(1.77).accent).toBe(1);
  });
 });

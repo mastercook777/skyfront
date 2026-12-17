@@ -1,3 +1,4 @@
+import {radioAct,radioExpression} from './departure-radio';
 import type {SceneScope} from './scene-scope';
 import {ease} from './departure-time';
 import {tracks,voiceCel} from './rose-mouth-track';
@@ -13,9 +14,7 @@ const clearanceTrack=tracks.findIndex(t=>t.take==='op.launch.r7b');
 export const roseReviewEnd=-1.85;
 export function clearanceAt(d:number,flight:boolean){
  const age=Math.round((d+4.07)*100000)/100000;
- // Use the pause after the call sign to return space to the folding airframe.
- const settle=ease(age,.60,.98);
- return {age,cel:voiceCel(clearanceTrack,age),scale:flight?.74-.045*settle:1-.22*settle,
+ return {age,cel:voiceCel(clearanceTrack,age),scale:flight?.70:.78,
   lift:flight?60:0};
 }
 
@@ -72,19 +71,26 @@ function radioMouth(c:Pen,key:number){
 }
 function drawRose(c:Pen,w:number,a:Images,b:Beat){
  const {age,cel,scale:frame,lift}=b.clearance!;
- const progress=ease(age,0,1.92);
+ const {dip,focus,accent,follow,lid}=radioAct(age);
  const p=new Path2D();
  p.moveTo(.618*w,-8);p.lineTo(.743*w,525);p.lineTo(w+8,446);p.lineTo(w+8,-8);
  c.save();c.translate(w*(1-frame)+w*.395*(1-b.reveal),-lift);c.scale(frame,frame);
  c.save();c.clip(p);
- const scale=Math.max(w*.428,495)/1086*(1+.065*progress);
- // Reverse screen direction for the answering shot. The headset and face share one transform.
- // On the fighter, trim the bottom of the inset above the wing without cropping her eyes.
- c.translate(.652*w,Math.min(234,scale*486)-8*progress+lift/frame);
- c.rotate(-Math.atan(.085*w/525));
- c.scale(-scale,scale);c.translate(-1086,-520);
- c.drawImage(a.radio,0,0,1086,1448);radioMouth(c,cel);
- radiance(c,396,518,135,'#5ff8ff42');radiance(c,580,68,540,'#ff292826');
+ // Pin the window to the deck, framing on the near eye. Carry the
+ // camera past the entrance, then push in on the clearance, inside the matte.
+ const s=Math.max(w*.487,514)/1086*(1+.038*ease(age,-.1,.65)+.078*focus+.032*accent);
+ c.fillStyle='#131425';c.fill(p);
+ c.translate(w*(.819+.019*follow-.009*focus-.003*accent+lift*.00032),177+lift/frame-lift*.16+23*dip-13*focus+7*accent-12*follow);
+ c.rotate(-Math.atan(.085*w/525)-.044*dip+.029*focus-.021*accent);
+ c.scale(-s,s);c.translate(-711,-518);
+ c.drawImage(a.radio,0,0,1086,1448);
+ radioExpression(c,age,lid);
+ radioMouth(c,cel);
+ // Reflection on the receiver answers the spoken call, then the deck
+ // warning fades into cool console light on the second phrase.
+ radiance(c,468,550,153,'rgba(82,244,255,'+(.17+.39*ease(age,-.03,.12)*(1-ease(age,.21,.64))+.21*accent)+')');
+ radiance(c,428,106,597,'rgba(255,48,39,'+(.08+.28*(1-focus)*(1-.72*follow))+')');
+ radiance(c,1020,848-465*focus,415,'rgba(42,212,255,'+(.07+.19*focus)+')');
  c.restore();edge(c,p,'#d4f6ff');c.restore();
 }
 
@@ -139,7 +145,11 @@ function drawBand(c:Pen,w:number,a:Images,b:Beat){
  c.save();c.translate(0,-301*(1-b.reveal));
  c.save();c.clip(p);
  if(b.shot==='ash')drawEyes(c,w,a,b);else drawGrip(c,w,a,b);
- c.restore();edge(c,p,b.green?'#71ffbd':'#dcf6ff');c.restore();
+ c.restore();
+ // Extinguish the rim at release so the last sliver of the sliding
+ // matte cannot leave a bright streak across the ceiling.
+ if(!b.green)edge(c,p,'#dcf6ff');
+ c.restore();
 }
 
 export function departureBoard(scope:SceneScope,reel:HTMLElement,refresh:()=>void){

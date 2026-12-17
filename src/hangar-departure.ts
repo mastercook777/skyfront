@@ -7,6 +7,7 @@ import type {createLift} from './hangar-lift';
 import type {batchParkedRig} from './hangar-performance';
 import {conversionPose,formDuration,type createTransfer} from './hangar-transfer';
 import {departureAt,ease} from './departure-time';
+import {launchExhaust} from './departure-exhaust';
 import {launchDeck} from './departure-deck';
 import {frameDeparture} from './departure-camera';
 import {departureSound,kickTakes,kickReview,foldTakes,layeredFolds,heavyFolds} from './departure-sound';
@@ -23,6 +24,7 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
  let boardOn=storyboard;
  if(storyboard){cutIn=false;grip=false;}
  let kick=!storyboard&&study===null?kickReview(new URL(location.href).searchParams.get('kick')):null;
+ const exhaust=storyboard?launchExhaust(bay.scene):null;
  const deck=launchDeck(bay.scene),sound=departureSound(study,kick);
  const reel=document.createElement('div');
  reel.className='departure-reel';reel.hidden=true;
@@ -200,6 +202,8 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
    }
   }
   frameDeparture(camera,flight,t);
+  if(aircraft)exhaust?.update(t-release,aircraft.root,aircraft.plumes,lift.frame==='vanguard',camera.position);
+  else exhaust?.reset();
   deck.update(t,height,distance,red,ignition,camera.position,t-release,t-lock);
   renderer.setScissorTest(false);
   // Past the bore the original dock light cannot reach the aircraft.
@@ -232,7 +236,7 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
   freeze();active=false;reel.hidden=true;delete app.dataset.departure;
   app.style.removeProperty('--dep-glass');
   styles.forEach(k=>app.style.removeProperty('--dep-'+k));
-  duck(false);deck.reset();
+  duck(false);exhaust?.reset();deck.reset();
   const aircraft=transfer.sample(lift.frame,flight?formDuration:0);
   aircraft?.root.rotation.set(0,.05,0,'XYZ');parked.enable(!flight);
   resume();
@@ -265,6 +269,6 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
  scope.events(range).addEventListener('input',()=>{t=+range.value;freeze();redraw();});
  scope.events(document).addEventListener('visibilitychange',()=>{if(document.hidden&&active)freeze();});
  scope.events(renderer.domElement).addEventListener('webglcontextlost',exit);
- scope.own(()=>{if(active)duck(false);sound.stop();deck.dispose();reel.remove();});
+ scope.own(()=>{if(active)duck(false);sound.stop();exhaust?.dispose();deck.dispose();reel.remove();});
  return {get active(){return active;},redraw};
 }

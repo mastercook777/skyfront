@@ -1,14 +1,14 @@
-# Current handoff — v0.5.353
+# Current handoff — v0.5.354
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Departure storyboard · v0.5.354
+
+[Phone review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&board=1&rev=354). SORTIE plays the full departure. Pause for 01 Rose or replay the montage. Watch Rose close her eyes during the radio pause inside a fixed frame, the grip rim clear at launch, and the jet cores and wingtip wakes after launch. Existing timing, K2, OP assets and production path preserved. Awaiting producer review.
 
 ## After-action report review · v0.5.353
 
 [Sample outcomes](https://mastercook777.github.io/skyfront/game.html?resultReview=1) · [Play a match](https://mastercook777.github.io/skyfront/game.html?prepare=1&resultReview=match). Tap PLAY or an outcome for P02-R7 audio. The sample switcher and sample data are absent from real matches. Default settlement is unchanged pending visual and voice review.
-
-## Departure storyboard · v0.5.352
-
-[Phone review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&board=1&rev=352). Tap SORTIE and pause for 01 Rose or replay the three cuts. Rose stays through the complete R7B clearance and gives the folding rig room during the pause. Retain the OP art for eyes and grip. K2 remains the default. Review the performance before commissioning additional cels. No production handoff.
 
 ## Vanguard frontline conversion · v0.5.351
 

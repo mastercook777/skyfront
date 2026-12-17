@@ -1,3 +1,6 @@
+## v0.5.354 — Departure storyboard performance and flight pass
+- Lock the radio frame, animate Rose's pause and clearance, and remove the throttle rim at ignition. Add a pulsing exhaust core and short wingtip wakes to the independent rehearsal. Keep OP, match, sound and camera timing intact.
+
 ## v0.5.353 — After-action report review
 - Preview the end-of-match report with frontal Rose and Ash, five P02-R7 radio takes, audio-clock lip sync, HQ comparison and replay. Preserve detailed statistics, export, copy and rematch. Only the explicit review routes load this interface.
 
