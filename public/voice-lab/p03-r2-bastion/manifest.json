@@ -1,0 +1,19 @@
+{
+  "revision": "P03-R2-BASTION",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "model_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+  "sha256": {
+    "p03-r1-bastion/bastion.laugh.a-clean.mp3": "a4163609ad5dc738c161c831cc4e1870d77dadc50cc83da48d92c769ffb51cfc",
+    "p03-r1-bastion/bastion.laugh.a-radio.mp3": "f5c5b8cf1e8ef08d029243421080f5c9aa2479999210cdbc0170939c0854e7a1",
+    "p03-r2-bastion/bastion.shotdown.r2-clean.mp3": "dbe2a665a41e9a414590cedc500d1227d0032320b116e0db2bb9e4d9f38d27fd",
+    "p03-r2-bastion/bastion.shotdown.r2-radio.mp3": "ed97534d8ff337cc3690ddda98e7f673ea5e3ffe38edb8e0e9fcb3b6602255d7",
+    "p03-r2-bastion/bastion.ready.r2a-clean.mp3": "782c543020b08f6ed6fd298daa93d8d0c42810c1d2ad972e680753433e40c211",
+    "p03-r2-bastion/bastion.ready.r2a-radio.mp3": "bb3b56712ad4a83ff6b4499868e1e99205358b5a2edaaa326630cc01507719aa",
+    "p03-r2-bastion/bastion.ready.r2b-clean.mp3": "e16417d1137719acc72912a8e3560e0363a63a80d8f9b764481340a9066a145e",
+    "p03-r2-bastion/bastion.ready.r2b-radio.mp3": "92aa6b49895fc2d1c6df359199eecc2b2203f5df840c01c42625ce67f0caf3f5"
+  },
+  "approved_reused": [
+    "bastion.laugh.a"
+  ],
+  "identity_source": "p03-r1-bastion/bastion.laugh.a-clean.mp3"
+}

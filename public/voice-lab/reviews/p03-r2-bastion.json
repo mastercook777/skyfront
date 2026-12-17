@@ -1,0 +1,12 @@
+{
+  "schema": "skyfront.voice-review.v2",
+  "batch": "P03-R2-BASTION",
+  "source": "P03-R1-BASTION",
+  "decisions": {
+    "bastion.laugh.a": {
+      "status": "pass",
+      "issues": [],
+      "note": "R1 已通过，原音保留。"
+    }
+  }
+}
