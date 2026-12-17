@@ -124,11 +124,11 @@ jobs:
                 if [ -z "$dialogueasset" ] || ! curl -fsSL --max-time 15 "${base}${dialogueasset#./}" -o /dev/null || ! printf '%s' "$dialogue" | grep -q 'id="round-pose"'; then sleep 3; continue; fi
                 echo "SKYFRONT_DIALOGUE_D02_ONLINE_VERIFIED"
                 workspace="$(curl -fsSL --max-time 12 "${base}workspace.html?_=$nonce" || true)"
-                if ! printf '%s' "$workspace" | grep -q 'data-id="voice"' || ! printf '%s' "$workspace" | grep -q 'data-id="bastion-drive"'; then sleep 3; continue; fi
+                if ! printf '%s' "$workspace" | grep -q 'data-id="voice"' || ! printf '%s' "$workspace" | grep -q 'data-id="bastion-drive"' || ! printf '%s' "$workspace" | grep -q 'data-id="pre-astra"'; then sleep 3; continue; fi
                 for asset in workspace.css workspace.js; do curl -fsSL --max-time 12 "${base}$asset?_=$nonce" -o /dev/null; done
                 archive="$(curl -fsSL --max-time 12 "${base}history.html?_=$nonce" || true)"
                 if ! printf '%s' "$archive" | grep -q 'sortie-057/sortie.html'; then sleep 3; continue; fi
-                for entry in match-010:index.html opening-052:op.html sortie-057:sortie.html animatic-0524:sortie.html vanguard-016:index.html vanguard-017:index.html vanguard-0199:index.html title-0561:sortie.html hub-0588:hangar.html hub-05101:hangar.html hub-05107:hangar.html hub-05143:hangar.html; do
+                for entry in match-010:index.html opening-052:op.html sortie-057:sortie.html animatic-0524:sortie.html vanguard-016:index.html vanguard-017:index.html vanguard-0199:index.html title-0561:sortie.html hub-0588:hangar.html hub-05101:hangar.html hub-05107:hangar.html hub-05143:hangar.html pre-astra-05190:index.html pre-astra-05190:sortie.html pre-astra-05190:hangar.html pre-astra-05190:game.html pre-astra-05190:battle-sortie.html; do
                   id="${entry%:*}"; route="${entry#*:}"; dir="${base}history/$id/"
                   curl -fsSL --max-time 15 "${dir}archive.json" | jq -e --arg id "$id" '.id == $id'
                   frame="$(curl -fsSL --max-time 15 "${dir}$route")"
@@ -136,6 +136,8 @@ jobs:
                   curl -fsSL --max-time 15 "${dir}${js#./}" -o /dev/null
                   curl -fsSL --max-time 15 "${dir}archive-storage.js" -o /dev/null
                 done
+                curl -fsSL --max-time 15 "${base}history/pre-astra-05190/archive.json" | jq -e --arg sha "80c5867d21727f022588fd0c7946ecde240eef5a" '.sha == $sha and .version == "0.5.190"'
+                curl -fsSL --max-time 15 "${base}history/pre-astra-05190/version.json" | jq -e '.version == "0.5.190"'
                 for key in days versions commits workspaces snapshots; do
                   printf '%s' "$archive" | grep -Eq "data-stat=\"$key\">[0-9,]+</strong>"
                 done

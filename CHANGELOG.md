@@ -1,3 +1,6 @@
+## v0.5.370 — Pre-Astra full-game archive
+- Pin v0.5.190 (the direct parent of the first Astra 06.1 review) as a complete isolated game build. Expose full opening, Title and direct match in the workspace and development history; verify all historical scene entry assets and the frozen version manifest.
+
 ## v0.5.369 — VF-02 cloud passage and battle arrival
 - Carry the accepted BASTION departure into the cloud dive, live flight and first playable frame on the isolated review route. Align the folded aircraft and twin wakes with the flight path. Keep the radio objective audible on short screens.
 

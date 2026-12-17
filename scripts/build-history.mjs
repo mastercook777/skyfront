@@ -77,6 +77,18 @@ const snapshots=[
     "version": "0.5.143",
     "sha": "6486877daa0fc876212a138c27663795ba4cb7f8",
     "entry": "hangar.html"
+  },
+  {
+    "id": "pre-astra-05190",
+    "version": "0.5.190",
+    "sha": "80c5867d21727f022588fd0c7946ecde240eef5a",
+    "entry": "index.html",
+    "routes": [
+      "sortie.html",
+      "hangar.html",
+      "game.html",
+      "battle-sortie.html"
+    ]
   }
 ];
 const run=(cmd,args,cwd=root)=>execFileSync(cmd,args,{cwd,stdio:'inherit'});
@@ -89,11 +101,14 @@ if(typeof IDBFactory!=='undefined'){const p=IDBFactory.prototype,o=p.open,d=p.de
 function verify(dir,s){
  const meta=JSON.parse(readFileSync(join(dir,'archive.json'),'utf8'));
  assert.equal(meta.sha,s.sha);assert.equal(meta.version,s.version);
- const html=readFileSync(join(dir,s.entry),'utf8');
- assert.ok(html.includes('./archive-storage.js'));
- const assets=[...html.matchAll(/src="\.\/assets\/([^"]+\.js)"/g)];
- assert.ok(assets.length,'Missing built entry script '+s.id);
- for(const [,asset] of assets)assert.ok(existsSync(join(dir,'assets',asset)),'Missing built script '+asset);
+ for(const entry of [s.entry,...(s.routes??[])]){
+  const html=readFileSync(join(dir,entry),'utf8');
+  assert.ok(html.includes('./archive-storage.js'),'Missing isolated storage '+entry);
+  const assets=[...html.matchAll(/src="\.\/assets\/([^"]+\.js)"/g)];
+  assert.ok(assets.length,'Missing built entry script '+s.id+'/'+entry);
+  for(const [,asset] of assets)assert.ok(existsSync(join(dir,'assets',asset)),'Missing built script '+asset);
+ }
+ if(s.routes)assert.equal(JSON.parse(readFileSync(join(dir,'version.json'),'utf8')).version,s.version,'Frozen version manifest');
 }
 mkdirSync(cache,{recursive:true});mkdirSync(out,{recursive:true});
 const history=readFileSync('public/history.html','utf8');
