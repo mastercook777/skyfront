@@ -1,4 +1,4 @@
-# Current handoff — v0.5.356
+# Current handoff — v0.5.357
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -6,9 +6,9 @@ Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [Play Bastion vs Vanguard](https://mastercook777.github.io/skyfront/game-astra.html?model=bastion&battle=1&camera=battle&rev=356). Only Vanguard rival upgrade selection changes: evaluate legal offers against current health, visible armor and ground units, allied support, territory, dive landings and actual airlift activity; discourage redundant logistics while preserving useful mobility. No stats, card pool, XP/offering rules, Bastion AI or escape changes. 18 paired headless matches vs v0.5.351 (same combat as v0.5.355): wins 7→8, enemy HQ damage 65.3→132.0, own HQ 527.5→495.8, controlled post share 47.8%→46.6%, Vanguard deaths 10→6; armor-only matchup remains 0/6. Type check and 784 tests across 98 suites passed (result-voice fixture restored separately). Human review pending.
 
-## Departure storyboard · v0.5.354
+## Departure storyboard · v0.5.357
 
-[Phone review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&board=1&rev=354). SORTIE plays the full departure. Pause for 01 Rose or replay the montage. Watch Rose close her eyes during the radio pause inside a fixed frame, the grip rim clear at launch, and the jet cores and wingtip wakes after launch. Existing timing, K2, OP assets and production path preserved. Awaiting producer review.
+[Phone review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&board=1&rev=357). SORTIE plays the full departure. Pause for 01 Rose or replay the montage. After the blink and one push, Rose holds her gaze through the last word. The receiver light and mouth still follow the voice. Grip rim, jet cores and wingtip wakes are unchanged. Existing timing, K2, OP assets and production path preserved. Awaiting producer review.
 
 ## Live after-action report · v0.5.355
 

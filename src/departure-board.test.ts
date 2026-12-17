@@ -61,6 +61,15 @@ describe.each([false,true])('Rose clearance flight=%s',flight=>{
   expect(pose(.82).lid).toBe(1);
   expect(pose(.56).lid).toBe(0);
   expect(pose(1.35).focus).toBe(1);
-  expect(pose(1.77).accent).toBe(1);
+});
+ it('holds the framing through launch while the mouth finishes the line',()=>{
+  const settled=radioAct(1.23);
+  for(let tick=123;tick<=215;tick++){
+   const portrait=frame(tick/100);
+   expect(portrait.reveal).toBe(1);
+   expect(radioAct(portrait.clearance!.age)).toEqual(settled);
+  }
+  expect(frame(1.77).clearance!.cel).toBe(3);
+  expect(frame(2.12).clearance!.cel).toBe(0);
  });
 });

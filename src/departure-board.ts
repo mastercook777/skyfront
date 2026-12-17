@@ -71,24 +71,25 @@ function radioMouth(c:Pen,key:number){
 }
 function drawRose(c:Pen,w:number,a:Images,b:Beat){
  const {age,cel,scale:frame,lift}=b.clearance!;
- const {dip,focus,accent,follow,lid}=radioAct(age);
+ const {dip,focus,follow,lid,zoom}=radioAct(age);
  const p=new Path2D();
  p.moveTo(.618*w,-8);p.lineTo(.743*w,525);p.lineTo(w+8,446);p.lineTo(w+8,-8);
  c.save();c.translate(w*(1-frame)+w*.395*(1-b.reveal),-lift);c.scale(frame,frame);
  c.save();c.clip(p);
  // Pin the window to the deck, framing on the near eye. Carry the
  // camera past the entrance, then push in on the clearance, inside the matte.
- const s=Math.max(w*.487,514)/1086*(1+.038*ease(age,-.1,.65)+.078*focus+.032*accent);
+ const s=Math.max(w*.487,514)/1086*zoom;
  c.fillStyle='#131425';c.fill(p);
- c.translate(w*(.819+.019*follow-.009*focus-.003*accent+lift*.00032),177+lift/frame-lift*.16+23*dip-13*focus+7*accent-12*follow);
- c.rotate(-Math.atan(.085*w/525)-.044*dip+.029*focus-.021*accent);
+ c.translate(w*(.819+.019*follow-.009*focus+lift*.00032),177+lift/frame-lift*.16+23*dip-13*focus-12*follow);
+ c.rotate(-Math.atan(.085*w/525)-.044*dip+.029*focus);
  c.scale(-s,s);c.translate(-711,-518);
  c.drawImage(a.radio,0,0,1086,1448);
  radioExpression(c,age,lid);
  radioMouth(c,cel);
  // Reflection on the receiver answers the spoken call, then the deck
  // warning fades into cool console light on the second phrase.
- radiance(c,468,550,153,'rgba(82,244,255,'+(.17+.39*ease(age,-.03,.12)*(1-ease(age,.21,.64))+.21*accent)+')');
+ const receiverPulse=ease(age,1.54,1.76)*(1-ease(age,1.79,2.17));
+ radiance(c,468,550,153,'rgba(82,244,255,'+(.17+.39*ease(age,-.03,.12)*(1-ease(age,.21,.64))+.21*receiverPulse)+')');
  radiance(c,428,106,597,'rgba(255,48,39,'+(.08+.28*(1-focus)*(1-.72*follow))+')');
  radiance(c,1020,848-465*focus,415,'rgba(42,212,255,'+(.07+.19*focus)+')');
  c.restore();edge(c,p,'#d4f6ff');c.restore();

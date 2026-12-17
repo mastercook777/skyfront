@@ -1,3 +1,6 @@
+## v0.5.357 — Departure clearance hold
+- Keep Rose steady after she looks up. Drop the second push, tilt and rebound on “launch” in the independent storyboard. Preserve the existing voice, mouth timing and cut to Ash.
+
 ## v0.5.356 — Contextual Vanguard AI upgrades
 - Choose from legal upgrade offers based on health, opposing units, supported pushes, dive approaches and actual logistics use instead of randomly choosing. No balance, card effects, player upgrade rules or Bastion behavior changed. 18 paired AI matches and regression tests.
 

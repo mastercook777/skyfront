@@ -6,9 +6,11 @@ export function radioAct(age:number){
  const lid=age<.665||age>=.845?0:age<.704||age>=.790?1:2;
  const dip=ease(age,.46,.757)*(1-ease(age,.77,1.06));
  const focus=ease(age,.785,1.23);
- const accent=ease(age,1.54,1.76)*(1-ease(age,1.79,2.17));
  const follow=1-ease(age,-.09,.35);
- return {lid,dip,focus,accent,follow};
+ // Hold the framing once her eyes are up. The last word only
+ // changes the mouth drawing and the receiver light.
+ const zoom=1+.038*ease(age,-.1,.65)+.078*focus;
+ return {lid,dip,focus,follow,zoom};
 }
 
 type Pen=CanvasRenderingContext2D;
