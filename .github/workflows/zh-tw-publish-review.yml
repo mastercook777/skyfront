@@ -1,0 +1,121 @@
+name: Taiwan Mandarin - publish exact auditions to Voice Lab
+on:
+  push:
+    branches: [zh-tw-voice-poc-01]
+    paths: ['.github/workflows/zh-tw-publish-review.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  blue-review:
+    name: Publish BlueMagpie A B C and rejected Qwen baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for source artifact (no model rerun)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for t in $(seq 1 120); do
+            COUNT="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/50007004276/artifacts" --jq '[.artifacts[]|select(.name=="tw-poc02-native-blue-casting" and .expired==false)]|length')"
+            if [ "$COUNT" -gt 0 ]; then echo 'BlueMagpie artifact ready'; exit 0; fi
+            STATUS="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/50007004276" --jq .status)"
+            if [ "$STATUS" = completed ]; then echo 'Source completed without audio artifact'; exit 1; fi
+            sleep 15
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: tw-qwen-casting-and-auditions
+          path: input/qwen
+          github-token: ${{ github.token }}
+          run-id: 50003879295
+      - uses: actions/download-artifact@v4
+        with:
+          name: tw-poc02-native-blue-casting
+          path: input/blue
+          github-token: ${{ github.token }}
+          run-id: 50007004276
+      - name: Import and verify audio
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python tools/voice-lab/import-tw-poc.py --batch TW-POC02 --qwen input/qwen --blue input/blue
+          python tools/voice-lab/draft_store.py publish TW-POC02
+      - name: Verify registry and refresh CDN
+        run: |
+          curl --max-time 15 -fsS 'https://purge.jsdelivr.net/gh/mastercook777/skyfront@voice-lab-assets/voice-lab-store/catalog.json' || true
+          python - <<'PY'
+          import urllib.request,json,os,time
+          url='https://raw.githubusercontent.com/mastercook777/skyfront/voice-lab-assets/voice-lab-store/catalog.json'
+          for i in range(8):
+              try:
+                  with urllib.request.urlopen(url+'?run='+os.environ['GITHUB_RUN_ID']+'&i='+str(i),timeout=15) as f:c=json.load(f)
+                  v=next((x for x in c['versions'] if x['version']['id']=='TW-POC02'),None)
+                  if v:
+                      print('Published',v['version']['id'],len(v['version']['items']),'items');break
+              except Exception as e:print(e)
+              time.sleep(5)
+          else:raise RuntimeError('Public registry not yet visible')
+          PY
+  full-review:
+    name: Add BreezyVoice once valid audio is available
+    needs: blue-review
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for optional BreezyVoice artifact
+        id: breezy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for t in $(seq 1 160); do
+            COUNT="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/50007004276/artifacts" --jq '[.artifacts[]|select(.name=="tw-poc02-breezy-auditions" and .expired==false)]|length')"
+            if [ "$COUNT" -gt 0 ]; then echo 'ready=true' >> "$GITHUB_OUTPUT"; exit 0; fi
+            STATUS="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/50007004276" --jq .status)"
+            if [ "$STATUS" = completed ]; then echo 'ready=false' >> "$GITHUB_OUTPUT";exit 0;fi
+            sleep 15
+          done
+          echo 'ready=false' >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: steps.breezy.outputs.ready == 'true'
+        with:
+          name: tw-poc02-breezy-auditions
+          path: input/breezy
+          github-token: ${{ github.token }}
+          run-id: 50007004276
+      - name: Check for actual valid audio
+        id: valid
+        if: steps.breezy.outputs.ready == 'true'
+        run: |
+          python - <<'PY'
+          import os,json,pathlib
+          p=pathlib.Path('input/breezy/breezy-report.json')
+          ok=p.exists() and any(r.get('valid_audio') for r in json.loads(p.read_text()))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('ok='+str(bool(ok)).lower()+'\n')
+          print('Valid BreezyVoice audition:',bool(ok))
+          PY
+      - uses: actions/download-artifact@v4
+        if: steps.valid.outputs.ok == 'true'
+        with:
+          name: tw-qwen-casting-and-auditions
+          path: input/qwen
+          github-token: ${{ github.token }}
+          run-id: 50003879295
+      - uses: actions/download-artifact@v4
+        if: steps.valid.outputs.ok == 'true'
+        with:
+          name: tw-poc02-native-blue-casting
+          path: input/blue
+          github-token: ${{ github.token }}
+          run-id: 50007004276
+      - name: Publish full model comparison as a separate immutable batch
+        if: steps.valid.outputs.ok == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python tools/voice-lab/import-tw-poc.py --batch TW-POC02-FULL --qwen input/qwen --blue input/blue --breezy input/breezy
+          python tools/voice-lab/draft_store.py publish TW-POC02-FULL
+          curl --max-time 15 -fsS 'https://purge.jsdelivr.net/gh/mastercook777/skyfront@voice-lab-assets/voice-lab-store/catalog.json' || true
