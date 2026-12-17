@@ -9,9 +9,11 @@ import {pilotMouthUrl,drawPaintedPilot} from './dialogue-pilot-cels';
 import type {SceneScope} from './scene-scope';
 import './live-comms.css';
 import {battleVoicePool,BattleVoicePicker} from './battle-voice-pool';
+import {calls,radioCel,type Call} from './battle-radio';
+import {radioFrames,type RadioFrames} from './radio-face';
 type Cue={id:string;eventId?:string;role:Role;text:string;phase:'sortie'|'battle'|'result';window:{start:number;end:number}|null;priority:number;encoded_seconds:{radio:number};files:{radio:string}};
 type Portraits=Record<Role,HTMLCanvasElement[]>;
-type Assets={cues:Map<string,Cue>;buffers:Map<string,AudioBuffer>;portraits:Partial<Portraits>};
+type Assets={cues:Map<string,Cue>;buffers:Map<string,AudioBuffer>;portraits:Partial<Portraits>;radio?:RadioFrames;calls:Map<string,Call>};
 const base=import.meta.env.BASE_URL;
 const poolVersion=()=>productionCommsProfile().pool;
 const poolEnabled=()=>poolVersion()==='r8'||poolVersion()==='r12';
@@ -40,18 +42,32 @@ async function frames(role:Role){
 export function prewarmComms(){
  if(preload)return preload;
  preload=(async()=>{
-  const a:Assets={cues:new Map(),buffers:new Map(),portraits:{}};
+  const a:Assets={cues:new Map(),buffers:new Map(),portraits:{},calls:new Map()};
+  const front=poolVersion()==='r12'&&new URL(location.href).searchParams.get('battleRadio')==='c01';
   const portraitJobs=(['operator','pilot'] as const).map(async role=>{try{a.portraits[role]=await frames(role);}catch(e){console.warn('Comms portrait',role,e);}});
   try{const response=await fetchAssetBlob(base+'voice-lab/'+voiceCatalog()+'/report.json');const rows=JSON.parse(await response.text()) as Cue[];if(rows.length!==(poolEnabled()?23:15))throw Error('voice count');for(const row of rows)a.cues.set(row.id,row);
    const ctx=audioContext();
-   await Promise.all(rows.map(async row=>{try{const r=await fetchAssetBlob(base+'voice-lab/'+row.files.radio);const b=await ctx.decodeAudioData(await r.arrayBuffer());if(Math.abs(b.duration-row.encoded_seconds.radio)<.2)a.buffers.set(row.id,b);}catch(e){console.warn('Comms cue',row.id,e);}}));
+   if(front)portraitJobs.push(radioFrames().then(f=>{a.radio=f;}).catch(e=>console.warn('Radio art',e)));
+   await Promise.all(rows.map(async row=>{
+    try{
+     const call=front&&row.phase==='battle'?calls.find(c=>c.id===row.id):undefined;
+     const r=await fetchAssetBlob(base+(call?.url??'voice-lab/'+row.files.radio));
+     const b=await ctx.decodeAudioData(await r.arrayBuffer());
+     if(call){
+      a.calls.set(row.id,call);
+      a.cues.set(row.id,{...row,text:call.text,encoded_seconds:{radio:b.duration}});
+     }
+     if(call||Math.abs(b.duration-row.encoded_seconds.radio)<.2)a.buffers.set(row.id,b);
+    }catch(e){console.warn('Comms cue',row.id,e);}
+   }));
+   if(front)for(const row of rows)if(row.phase==='battle'&&!a.calls.has(row.id))a.cues.delete(row.id);
   }catch(e){console.warn('Comms catalog',e);}
   await Promise.all(portraitJobs);return a;
  })();return preload;
 }
 type Snapshot={captures:number;losses:number;hq:number;hero:number;heroMax:number;rivalKills:number};
 const initial=():Snapshot=>({captures:0,losses:0,hq:800,hero:100,heroMax:100,rivalKills:0});
-type Playing={cue:Cue;start:number;end:number;kind:'sortie'|'battle'|'result'};
+type Playing={cue:Cue;start:number;end:number;kind:'sortie'|'battle'|'result';audioStart?:number};
 export class LiveComms{
  private picker=new BattleVoicePicker();private assets:Assets|null=null;private current:Playing|null=null;private source:AudioBufferSourceNode|null=null;private gain:GainNode|null=null;private prior=initial();private lastOrdinary=-Infinity;private ordinaryCount=0;private lastHQ=-Infinity;private criticalHQ=false;private criticalHero=false;private resultStart=-1;private resultIds:string[]=[];private fired=new Set<string>();private enabled=true;private volume=.85;private lastFrame='';private closed=false;
  private readonly diagonal=r12CompositionEnabled();
@@ -69,7 +85,9 @@ export class LiveComms{
  reset(){this.stop();delete this.game.dataset.sortieVoiceScheduled;this.prior=initial();this.lastOrdinary=this.lastHQ=-Infinity;this.ordinaryCount=0;this.criticalHQ=this.criticalHero=false;this.resultStart=-1;this.resultIds=[];this.fired.clear();this.picker.reset();}
  stop(keepSortieAudio=false){if(!keepSortieAudio)this.stopSortieAudio();if(this.source){try{this.source.stop();}catch{}this.source.disconnect();this.source=null;}this.gain?.disconnect();this.gain=null;this.current=null;this.root.hidden=true;this.root.style.removeProperty('opacity');this.text.hidden=false;this.lastFrame='';delete this.game.dataset.commsCue;delete this.game.dataset.commsVariant;delete this.game.dataset.commsCueStart;delete this.game.dataset.commsCueEnd;this.duck(false);}
  private begin(id:string,kind:Playing['kind'],now:number,elapsed=0){
-  const cue=this.assets?.cues.get(id),frames=cue&&this.assets?.portraits[cue.role];if(!cue||!frames||elapsed>=cue.encoded_seconds.radio)return false;
+  const cue=this.assets?.cues.get(id),call=this.assets?.calls.get(id);
+  const frames=call?this.assets?.radio:cue&&this.assets?.portraits[cue.role];
+  if(!cue||!frames||elapsed>=cue.encoded_seconds.radio)return false;
   this.stop(kind==='sortie');this.current={cue,kind,start:now-elapsed,end:now-elapsed+cue.encoded_seconds.radio};
   this.root.dataset.kind=kind;this.root.dataset.role=cue.role;this.root.dataset.brief=String(id==='op.arrival');this.face.hidden=kind==='sortie'&&id==='op.arrival'&&this.root.dataset.cut!=='c03';
   // CSS consumes this variable from a bundled stylesheet under assets/.
@@ -82,14 +100,25 @@ export class LiveComms{
   this.root.hidden=false;this.game.dataset.commsCue=cue.eventId??id;this.game.dataset.commsVariant=id;this.game.dataset.commsCueStart=this.current.start.toFixed(3);this.game.dataset.commsCueEnd=this.current.end.toFixed(3);
   const buffer=this.assets?.buffers.get(id);
   if(kind==='sortie'&&this.scheduledSortie.has(id)){if(this.enabled&&id==='op.arrival')this.duck(true);}
-  else if(buffer&&this.enabled){try{const ctx=audioContext();if(ctx.state==='running'&&elapsed<buffer.duration){const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=this.volume;source.connect(gain);gain.connect(ctx.destination);source.start(0,elapsed);this.source=source;this.gain=gain;if(!((cutVersion()==='c07'||cutVersion()==='c08')&&kind==='sortie'&&id!=='op.arrival'))this.duck(true);}}catch{/* visual fallback */}}
+  else if(buffer&&this.enabled){try{const ctx=audioContext();if(ctx.state==='running'&&elapsed<buffer.duration){const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=this.volume;source.connect(gain);gain.connect(ctx.destination);
+   const at=ctx.currentTime;source.start(at,elapsed);
+   if(call)this.current.audioStart=at-elapsed;
+   this.source=source;this.gain=gain;if(!((cutVersion()==='c07'||cutVersion()==='c08')&&kind==='sortie'&&id!=='op.arrival'))this.duck(true);}}catch{/* visual fallback */}}
   this.paint(now);return true;
  }
  private paint(now:number){
-  const p=this.current;if(!p)return;if(now>=p.end){this.stop(p.kind==='sortie');return;}
+  const p=this.current;if(!p)return;
+  const elapsed=p.audioStart===undefined?now-p.start:audioContext().currentTime-p.audioStart;
+  if(elapsed>=p.end-p.start){this.stop(p.kind==='sortie');return;}
   if(p.kind==='battle'&&!this.rail()){this.stop();return;}
   if(this.face.hidden)return;
-  const role=p.cue.role,cel=paintedSpeakingCel(now-p.start,mouthDefaults[role].tempo),key=role+':'+cel;const f=this.assets?.portraits[role]?.[cel];if(!f||key===this.lastFrame)return;
+  const role=p.cue.role,call=this.assets?.calls.get(p.cue.id);
+  const cel=call?radioCel(call,elapsed):paintedSpeakingCel(elapsed,mouthDefaults[role].tempo);
+  const key=role+':'+cel;
+  const f=call?this.assets?.radio?.[role][call.mood][cel]:this.assets?.portraits[role]?.[cel];
+  if(!f||key===this.lastFrame)return;
+  this.face.dataset.mood=call?.mood??'';
+  this.face.dataset.cel=String(cel);
   this.lastFrame=key;this.image.width=f.width;this.image.height=f.height;this.image.getContext('2d')!.drawImage(f,0,0);
  }
  private rail(){

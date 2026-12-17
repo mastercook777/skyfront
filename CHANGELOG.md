@@ -1,3 +1,6 @@
+## v0.5.334 — Battle radio C01
+- Review 15 P02 radio performances with front-facing Ash and Rose, three expressions each and hand-timed mouth animation. Use radio.html for playback or enter the opt-in match.
+
 ## v0.5.333 — Vanguard SFX Lab
 - Open the mobile lab with a CC0 reference mix. Mark favorites locally and replay the fold inside the existing 3D departure. Keep the game mix unchanged.
 
