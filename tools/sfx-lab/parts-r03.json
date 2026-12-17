@@ -1,0 +1,32 @@
+[
+  {
+    "id": "H1",
+    "prompt": "Two loaded freight train cars coupling with one thunderous metallic KA-CHUNK. Deep booming impact followed by a short cascade of rattles along the steel undercarriage.",
+    "seconds": 1.6,
+    "seed": 84103
+  },
+  {
+    "id": "H2",
+    "prompt": "A massive industrial hydraulic press moving under heavy load. Low strained motor growl rises in pitch with a gritty grinding steel sliding sound, then brakes to a stop.",
+    "seconds": 1.8,
+    "seed": 84104
+  },
+  {
+    "id": "H3",
+    "prompt": "A single massive drop forge hammer strikes a thick steel billet. Powerful low punch, dense hollow metallic body resonance decays inside a large factory.",
+    "seconds": 1.6,
+    "seed": 84105
+  },
+  {
+    "id": "H4",
+    "prompt": "Interior recording inside a ship hull. A very large steel structure creaks and groans under stress with a deep metallic grinding vibration.",
+    "seconds": 1.8,
+    "seed": 84106
+  },
+  {
+    "id": "H5",
+    "prompt": "An enormous mechanical steel blast door sliding shut with a solid double thud and a short pneumatic pressure release in an aircraft hangar.",
+    "seconds": 1.5,
+    "seed": 84107
+  }
+]

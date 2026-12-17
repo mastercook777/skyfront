@@ -28,8 +28,10 @@ type Sound='fold'|'alarm'|'operator'|'pilot'|'music';
 type Cue={at:number;duration:number;level:number;offset?:number;fade?:number};
 
 export const layeredFolds = ['F1','F2','F3'];
-export const foldTakes = [...'ABCD'].flatMap(group=>[1,2,3].map(n=>group+n)).concat('M1',layeredFolds);
+export const heavyFolds = ['W1','W2'];
+export const foldTakes = [...'ABCD'].flatMap(group=>[1,2,3].map(n=>group+n)).concat('M1',layeredFolds,heavyFolds);
 export function foldPath(id:string|null){
+ if(id&&heavyFolds.includes(id))return 'sfx-lab/r3/'+id+'.wav';
  if(id&&layeredFolds.includes(id))return 'sfx-lab/r2/'+id+'.wav';
  if(id==='M1')return 'sfx-lab/reference/M1.wav';
  if(id==='1')return 'op/audio/fold-study-332.wav';

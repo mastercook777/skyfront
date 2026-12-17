@@ -10,7 +10,9 @@ import {departureAt,flyout,rise} from './departure-time';
 import {frameDeparture} from './departure-camera';
 
 it('keeps fold previews opt-in and limited to published takes and the reference',()=>{
- expect(new Set(foldTakes).size).toBe(16);
+ expect(new Set(foldTakes).size).toBe(18);
+ for(const id of ['W1','W2'])expect(foldPath(id)).toBe('sfx-lab/r3/'+id+'.wav');
+ expect(foldPath('W3')).toBe('');
  for(const id of ['F1','F2','F3'])expect(foldPath(id)).toBe('sfx-lab/r2/'+id+'.wav');
  expect(foldPath('F1-gear')).toBe('');
  expect(foldPath('F4')).toBe('');

@@ -13,12 +13,12 @@ RATE=48000
 N=RATE*157//100
 tracks=('drive','joint','lock')
 def read(part):
-    file=Path('renders/parts02')/(part+'.wav')
+    file=Path('renders/parts03' if part.startswith('H') else 'renders/parts02')/(part+'.wav')
     x,s=sf.read(file)
     assert s==RATE and x.ndim==1
     return x,hashlib.sha256(file.read_bytes()).hexdigest()
 
-def edit(part, start, cut, length, speed, level, hp, lp, attack, release):
+def edit(part, start, cut, length, speed, level, hp, lp, attack, release, size=N):
     # Anchor the beginning of a selected excerpt, then ride its speed.
     x,sha=read(part)
     n=round(length*48)
@@ -34,17 +34,17 @@ def edit(part, start, cut, length, speed, level, hp, lp, attack, release):
     ref=np.sqrt(np.max(signal.fftconvolve(y*y,np.ones(1200)/1200,mode='same')))
     if ref<.0001:raise ValueError(part)
     y*=10**(level/20)/ref
-    clip=np.zeros(N)
+    clip=np.zeros(size)
     i=round(start*48)
-    assert i+len(y)<=N,(part,start,length)
+    assert i+len(y)<=size,(part,start,length)
     clip[i:i+len(y)]=y
     return clip,dict(source=part,sha256=sha,start=start,offset=cut,length=length,rate=speed,db=level,band=[hp,lp],fade=[attack,release])
 
-def assemble(layers,code,out,preview):
-    stems={name:np.zeros(N) for name in tracks}
+def assemble(layers,code,out,preview,size=N,solo=True):
+    stems={name:np.zeros(size) for name in tracks}
     edits=[]
     for group,*params in layers:
-        y,info=edit(*params)
+        y,info=edit(*params,size=size)
         stems[group]+=y
         edits.append(dict(group=group,**info))
     mix=sum(stems.values())
@@ -62,7 +62,7 @@ def assemble(layers,code,out,preview):
         tmp.unlink()
     scale=10**(gain/20)
     records={}
-    for group,x in [('',mix),*stems.items()]:
+    for group,x in [('',mix)]+(list(stems.items()) if solo else []):
         filename=code+('-'+group if group else '')+'.wav'
         y=x*scale
         assert np.max(abs(y))<1 and np.max(abs(y))>.01
@@ -75,7 +75,7 @@ def assemble(layers,code,out,preview):
     lufs,tp=measure(out/(code+'.wav'))
     assert -19.5<lufs<-17.8 and tp<-1.4
     print(code,lufs,tp)
-    return dict(id=code,duration=N/RATE,lufs=lufs,truePeak=tp,peaks=peaks,sha256=records[code+'.wav'],files=records,edits=edits)
+    return dict(id=code,duration=size/RATE,lufs=lufs,truePeak=tp,peaks=peaks,sha256=records[code+'.wav'],files=records,edits=edits)
 
 def main():
     parser=argparse.ArgumentParser()

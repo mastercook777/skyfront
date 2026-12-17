@@ -1,10 +1,10 @@
-# Current handoff — v0.5.340
+# Current handoff — v0.5.341
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
-## Vanguard SFX Lab · v0.5.338
+## Vanguard SFX Lab · v0.5.341
 
-[Phone audition](https://mastercook777.github.io/skyfront/sfx-lab/index.html?rev=338#F1) · [3D](https://mastercook777.github.io/skyfront/hangar.html?departure=1&fold=F1&rev=338). The producer rejected A1–D3 and M1. F1–F3 are layered edits of locally generated parts. Compare in the full radio mix. No approval yet. Preserve default sound, camera and release timing. 32 focused checks passed.
+[Phone](https://mastercook777.github.io/skyfront/sfx-lab/index.html?rev=341#W2) · [3D](https://mastercook777.github.io/skyfront/hangar.html?departure=1&fold=W2&rev=341). Producer likes F2 articulation but hears a toy. Preserve the timing reference. Compare W1 and W2 by ear against F2. Battle timing buttons use the same source parts for separate direction and Quick Launch edits. Audio-only battle previews. No production promotion. 36 focused tests passed.
 
 ## Hero loss · v0.5.339 · review only
 

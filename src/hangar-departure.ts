@@ -8,7 +8,7 @@ import {conversionPose,formDuration,type createTransfer} from './hangar-transfer
 import {departureAt,ease} from './departure-time';
 import {launchDeck} from './departure-deck';
 import {frameDeparture} from './departure-camera';
-import {departureSound,foldTakes,layeredFolds} from './departure-sound';
+import {departureSound,foldTakes,layeredFolds,heavyFolds} from './departure-sound';
 import './hangar-departure.css';
 
 type Setup={
@@ -57,7 +57,9 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
  }
  let active=false,flight=false,playing=false,t=0,epoch=0,raf=0,finish=0;
  let until=Infinity,request=0;
- const takes=study&&(layeredFolds.includes(study)||study==='M1')?[...layeredFolds,'M1']:foldTakes;
+ const weightReview=['F2',...heavyFolds];
+ const takes=study&&weightReview.includes(study)?weightReview:
+  study&&(layeredFolds.includes(study)||study==='M1')?[...layeredFolds,'M1']:foldTakes;
  let take=study?takes.indexOf(study):-1;
  const lab=document.createElement('div');
  if(take>=0){
@@ -66,7 +68,7 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
   const [prev,replay,next,full]=lab.querySelectorAll('button');
   function updateTake(){
    replay.textContent='▶ '+takes[take];
-   lab.querySelector('a')!.href=import.meta.env.BASE_URL+'sfx-lab/index.html?rev=338#'+takes[take];
+   lab.querySelector('a')!.href=import.meta.env.BASE_URL+'sfx-lab/index.html?rev=341#'+takes[take];
   }
   async function audition(step:number,whole=false){
    if(!active||flight)return;

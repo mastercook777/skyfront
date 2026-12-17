@@ -34,8 +34,10 @@ footer{color:#9ab1be;font-size:12px;line-height:1.9;padding:14px 0}footer a{disp
 @media(min-width:740px) and (orientation:landscape){main{width:min(100%,1060px);display:grid;grid-template-columns:1fr 1fr;gap:0 22px}header{grid-column:span 2}#list{grid-column:2;grid-row:2/4}.deck{align-self:start;margin:0}.row{padding:6px 0}svg{height:96px}}
 
 #layers:not([hidden]){display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}
-#layers button{font-size:13px;min-height:39px;color:#b5d4df;background:#102635;border-color:#395362}
-#layers button[aria-pressed=true]{color:#9cebff;background:#214858;border-color:#6cc3d5}
+#combat{margin-top:12px;color:#a5bac7;font-size:12px}
+#combat>div{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:5px}
+#combat button,#layers button{font-size:13px;min-height:39px;color:#b5d4df;background:#102635;border-color:#395362}
+#combat button[aria-pressed=true],#layers button[aria-pressed=true]{color:#9cebff;background:#214858;border-color:#6cc3d5}
 #round .cell small{text-align:center;font:12px/2 system-ui;color:#b8d3e0;letter-spacing:0}
 #round .cell button:first-of-type{font:700 18px ui-monospace,monospace}
 #compare .row{padding-block:6px}

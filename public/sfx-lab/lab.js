@@ -1,24 +1,27 @@
 const $ = s => document.querySelector(s);
-const groups = [['F','分层试听','VANGUARD'],['A','重型机械','齿轮 · 落锁'],['B','液压机械','泄压 · 回收'],['C','复古科幻','电机 · 棘轮'],['D','真实航空','收放 · 闭合']];
+const groups = [['W','重量对照','VANGUARD'],['F','分层初版','R02'],['A','重型机械','齿轮 · 落锁'],['B','液压机械','泄压 · 回收'],['C','复古科幻','电机 · 棘轮'],['D','真实航空','收放 · 闭合']];
 const key = 'skyfront.sfx.r1';
 const buttons = new Map(), buffers = new Map();
-const valid = id => id === 'M1' || /^[A-DF][1-3]$/.test(id);
-const variants = {F1:'连贯翻转',F2:'分段咬合',F3:'电子伺服'};
-const folder = id => id==='M1'?'./reference/':variants[id]?'./r2/':'./r1/';
+const weightReview = ['F2','W1','W2'];
+const valid = id => weightReview.includes(id) || id === 'M1' || /^[A-DF][1-3]$/.test(id);
+const modes = {open:'战斗 · 展开',fold:'战斗 · 收拢',quick:'战斗 · 快速起飞',drive:'传动',joint:'关节',lock:'落锁'};
+const variants = {F1:'连贯翻转',F2:'原版咬合',W1:'重载传动',W2:'机身共振',F3:'电子伺服'};
+const folder = id => id==='M1'?'./reference/':id.startsWith('W')?'./r3/':variants[id]?'./r2/':'./r1/';
 let selected = location.hash.slice(1), selectedPart = '', ctx, current, serial = 0, raf, timer, busy = false;
-if (!valid(selected)) selected = 'F1';
+if (!valid(selected)) selected = 'W1';
 let stars = new Set();
 try { stars = new Set(JSON.parse(localStorage.getItem(key) || '[]')); } catch {}
 function show(id, part='') {
+  $('#combat').hidden = !id.startsWith('W');
   $('#layers').hidden = !variants[id];
   for (const b of document.querySelectorAll('[data-part]')) b.setAttribute('aria-pressed', b.dataset.part === part);
-  if (/^[A-D]/.test(id)) $('details').open = true;
+  if (!weightReview.includes(id) && id!=='M1') $('details').open = true;
   selected = id;
   selectedPart = part;
   history.replaceState(null, '', '#' + id);
   $('#take').textContent = id;
   $('#sequence').disabled = id === 'M1';
-  $('#scene').href = '../hangar.html?departure=1&fold=' + id + '&rev=338';
+  $('#scene').href = '../hangar.html?departure=1&fold=' + id + '&rev=341';
   for (const [name, button] of buttons) button.setAttribute('aria-pressed', name === id);
   $('#time').textContent = '';
   $('svg').replaceChildren();
@@ -46,7 +49,7 @@ function stop() {
   cancelAnimationFrame(raf);
   if(current){current.onended = null; current.stop(); current.disconnect(); current = null;}
   $('#play').textContent = '▶ 单听';
-  $('#state').textContent = variants[selected] || '点编号试听';
+  $('#state').textContent = modes[selectedPart] || variants[selected] || '点编号试听';
   $('#needle').style.left = '0';
 }
 async function listen(id, queue = [], part='') {
@@ -79,7 +82,7 @@ async function listen(id, queue = [], part='') {
       if(queue.length)timer = setTimeout(()=>listen(queue[0],queue.slice(1)),350);
       else stop();
     };
-    $('#state').textContent = (variants[id]||id)+'　正在播放';
+    $('#state').textContent = (modes[part]||variants[id]||id)+'　正在播放';
     const at = ctx.currentTime;
     node.start(at);
     function animate(){
@@ -104,8 +107,9 @@ for(const [group,name,note] of groups){
     credits.textContent='Mekaal × BMacZero ↗';
     row.append(credits);
   }
-  for(const n of group==='M'?[1]:[1,2,3]){
-    const id = group+n, cell = document.createElement('div');
+  const ids=group==='W'?weightReview:group==='F'?['F1','F3']:group==='M'?['M1']:[1,2,3].map(n=>group+n);
+  for(const id of ids){
+    const cell = document.createElement('div');
     cell.className = 'cell';
     const play = document.createElement('button'), star = document.createElement('button');
     play.textContent = id;
@@ -131,10 +135,13 @@ for(const [group,name,note] of groups){
     cell.append(play,star);
     row.append(cell);
   }
-  $(group==='F'?'#round':group==='M'?'#compare':'#archive').append(row);
+  $(group==='W'?'#round':group==='M'?'#compare':'#archive').append(row);
 }
 $('#play').onclick = () => busy ? stop() : listen(selected, [], selectedPart);
-$('#sequence').onclick = () => listen(selected[0]+'1',[selected[0]+'2',selected[0]+'3']);
+$('#sequence').onclick = () => {
+  const [first,...rest]=weightReview.includes(selected)?weightReview:[1,2,3].map(n=>selected[0]+n);
+  listen(first,rest);
+};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 window.addEventListener('pagehide',stop);
 for (const b of document.querySelectorAll('[data-part]')){

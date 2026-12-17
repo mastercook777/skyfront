@@ -1,3 +1,6 @@
+## v0.5.341 — Vanguard transformation sound
+- Compare F2 with two heavier mixes. Audition separate opening, folding and Quick Launch edits in the sound lab. Keep production audio unchanged.
+
 ## v0.5.340 — Bastion descending cross sweep
 - Preserve the crossed-Gatling windup, then sweep diagonally outward and down at the existing impact clock. Lean and settle through the hips, brake the weapons low and recover under control. Keep the planted step, original grips and all combat values unchanged.
 
