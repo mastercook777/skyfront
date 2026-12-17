@@ -1,0 +1,70 @@
+name: Taiwan Mandarin POC - BlueMagpie authorized retry
+on:
+  push:
+    branches: [zh-tw-voice-poc-01]
+    paths: ['.github/workflows/zh-tw-blue-retry.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  OMP_NUM_THREADS: '4'
+  MKL_NUM_THREADS: '4'
+  HF_HUB_DISABLE_XET: '1'
+  PYTHONUNBUFFERED: '1'
+  CUDA_VISIBLE_DEVICES: ''
+jobs:
+  blue:
+    name: BlueMagpie V2 - check gated weight access and clone
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check HF gated access credential
+        id: access
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          mkdir -p results
+          if [ -z "$HF_TOKEN" ]; then
+            echo 'No HF_TOKEN repository secret. BlueMagpie V2 gated weights require access acknowledgement and an authorized read token.' | tee results/blue-access.txt
+            exit 1
+          else
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v4
+        if: steps.access.outputs.ready == 'true'
+        with:
+          name: tw-qwen-casting-and-auditions
+          path: cast
+          github-token: ${{ github.token }}
+          run-id: 50003879295
+      - name: Install BlueMagpie V2 CPU runtime
+        if: steps.access.outputs.ready == 'true'
+        run: |
+          git clone https://github.com/OpenFormosa/BlueMagpie-TTS-v2.git "$RUNNER_TEMP/blue"
+          git -C "$RUNNER_TEMP/blue" checkout f94ee950f6a747a1cc8903024998fef3d7348f48
+          python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r "$RUNNER_TEMP/blue/requirements.txt"
+      - name: Download authorized weights
+        if: steps.access.outputs.ready == 'true'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          cd "$RUNNER_TEMP/blue"
+          python scripts/download_assets.py
+      - name: Generate identical lines
+        if: steps.access.outputs.ready == 'true'
+        run: |
+          set -o pipefail
+          REF_TEXT="$(python -c 'import json;print(json.load(open("cast/casting/master.json"))["text"])')"
+          python tools/voice-lab/zh-tw-poc/poc.py --engine blue --device cpu --takes 1 --repo "$RUNNER_TEMP/blue" --reference cast/casting/master.wav --reference-text "$REF_TEXT" --out results 2>&1 | tee results/blue.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tw-blue-v2-authorized-auditions
+          path: results/
+          if-no-files-found: warn
+          retention-days: 14
