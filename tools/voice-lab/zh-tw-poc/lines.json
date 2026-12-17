@@ -1,0 +1,6 @@
+[
+  {"id":"launch","text":"先鋒，已獲准出擊！","reference_text":"各系統準備完畢，現在允許你出擊。","direction":"堅定、果斷、專業，有出擊儀式感；結尾有力量但不尖叫。","max_seconds":3.0},
+  {"id":"secured","text":"據點已成功佔領。","reference_text":"目標區域已確認安全，繼續執行任務。","direction":"冷靜簡潔，有任務確認感，不像機械式播報或客服。","max_seconds":2.8},
+  {"id":"hq-critical","text":"我方基地快撐不住了！請立刻返回！","reference_text":"防線即將被突破，所有人立刻回防！","direction":"危機升高，緊迫、略加快語速，重音落在立即返回；有控制力，不拉高音到尖叫。","max_seconds":4.5},
+  {"id":"damage","text":"小心！你的機體受損太嚴重了！","reference_text":"注意，你的機體狀況正在惡化！","direction":"真切擔憂，開頭短促警告，後半清楚有力，保持成熟通訊官的專業度。","max_seconds":4.0}
+]
