@@ -1,8 +1,17 @@
+import {useDebrief} from './comms-profile';
 import {describe,it,expect} from 'vitest';
 import {radioCel} from './battle-radio';
 import {resultLines} from './result-voice';
 
 describe('P02 result dialogue',()=>{
+ it('ships the approved report on live entries while keeping auditions isolated',()=>{
+  const live=(path:string)=>useDebrief(new URL(path,'https://example.org/skyfront/'));
+  for(const path of ['./','index.html','?comms=0','game.html?prepare=1','game.html?prepare=1&comms=0',
+   'game.html?deploy=hub','game-astra.html?model=bastion&battle=1','game.html?resultReview=1','game.html?resultReview=match'])
+   expect(live(path),path).toBe(true);
+  for(const path of ['game.html','game.html?sim=1&resultReview=1','?voicePool=r12','?comms=1','game.html?prepare=1&battleRadio=c01'])
+   expect(live(path),path).toBe(false);
+ });
  it('uses the approved order and never announces a timeout on simultaneous destruction',()=>{
   expect(resultLines('victory',false).map(l=>l.take)).toEqual(['op.victory.r5c','pilot.victory']);
   expect(resultLines('defeat',true).map(l=>l.take)).toEqual(['op.defeat.d3','pilot.defeat']);

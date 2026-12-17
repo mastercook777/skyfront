@@ -1,4 +1,4 @@
-/* Full portrait result review. Size against the game's logical landscape, including rotation. */
+/* Full portrait match report. Size against the game's logical landscape, including rotation. */
 #app #matchEnd[data-debrief]{
  --accent:#73ddff; --glow:33,163,239;
  background:radial-gradient(ellipse at center,#142837a6,#060d17f2);

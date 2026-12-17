@@ -1,3 +1,6 @@
+## v0.5.355 — Live after-action report
+- Ship the approved Rose and Ash result screen in Hub and direct battles. Share five P02-R7 result takes with the radio preloader, stop voices on exit and retain the isolated outcome samples.
+
 ## v0.5.354 — Departure storyboard performance and flight pass
 - Lock the radio frame, animate Rose's pause and clearance, and remove the throttle rim at ignition. Add a pulsing exhaust core and short wingtip wakes to the independent rehearsal. Keep OP, match, sound and camera timing intact.
 

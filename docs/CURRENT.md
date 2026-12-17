@@ -1,4 +1,4 @@
-# Current handoff — v0.5.354
+# Current handoff — v0.5.355
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -6,9 +6,9 @@ Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [Phone review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&board=1&rev=354). SORTIE plays the full departure. Pause for 01 Rose or replay the montage. Watch Rose close her eyes during the radio pause inside a fixed frame, the grip rim clear at launch, and the jet cores and wingtip wakes after launch. Existing timing, K2, OP assets and production path preserved. Awaiting producer review.
 
-## After-action report review · v0.5.353
+## Live after-action report · v0.5.355
 
-[Sample outcomes](https://mastercook777.github.io/skyfront/game.html?resultReview=1) · [Play a match](https://mastercook777.github.io/skyfront/game.html?prepare=1&resultReview=match). Tap PLAY or an outcome for P02-R7 audio. The sample switcher and sample data are absent from real matches. Default settlement is unchanged pending visual and voice review.
+The approved frontal Rose and Ash report now follows Hub and direct battles. Shared P02-R7 playback respects mute, replay, and scene exit. [Sample outcomes](https://mastercook777.github.io/skyfront/game.html?resultReview=1) remain isolated from live statistics.
 
 ## Vanguard frontline conversion · v0.5.351
 

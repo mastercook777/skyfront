@@ -1,3 +1,5 @@
+import {audioContext} from './runtime-audio';
+import {fetchAssetBlob} from './asset-network';
 import {selected,type RadioLine} from './battle-radio';
 import type {Outcome} from './match';
 
@@ -21,7 +23,7 @@ const tracks:RadioLine[]=[
   [0,0],[2,3],[5,2],[7,1],[9,0],[10,2],[13,1],[15,0],
   [23,1],[25,2],[27,4],[30,1],[32,4],[34,0],[35,2],[38,1],[41,0]]}
 ];
-const voices=tracks.map(track=>{
+export const resultVoices=tracks.map(track=>{
  const row=selected.find(t=>t.take===track.take);
  if(!row)throw Error('Missing result take '+track.take);
  const role=row.runtimeId.startsWith('pilot.')?'pilot' as const:'operator' as const;
@@ -30,5 +32,17 @@ const voices=tracks.map(track=>{
 export function resultLines(result:Result,timed:boolean){
  // "Time's up" would be incorrect on simultaneous HQ loss.
  if(result==='draw'&&!timed)return [];
- return voices.filter(line=>line.id.endsWith('.'+result));
+ return resultVoices.filter(line=>line.id.endsWith('.'+result));
+}
+
+// The Hub prewarm and the report share decoded masters, including in-flight requests.
+const buffers=new Map<string,Promise<AudioBuffer>>();
+export function resultBuffer(line:typeof resultVoices[number]){
+ const cached=buffers.get(line.take);
+ if(cached)return cached;
+ const job=fetchAssetBlob(import.meta.env.BASE_URL+line.path)
+  .then(blob=>blob.arrayBuffer()).then(bytes=>audioContext().decodeAudioData(bytes));
+ buffers.set(line.take,job);
+ job.catch(()=>buffers.delete(line.take));
+ return job;
 }

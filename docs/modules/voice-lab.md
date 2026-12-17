@@ -1,8 +1,8 @@
 # Voice Lab — isolated audition and casting
 
-## Result review · v0.5.353
+## Live results · v0.5.355
 
-`game.html?resultReview=1` opens marked sample data with manual playback. `game.html?prepare=1&resultReview=match` uses the same report after a real match, with automatic playback. Victory and defeat schedule Rose then Ash with a 180 ms gap measured from the decoded clip end. Only timed draws play Rose’s timeout line. The five tracks in `src/result-voice.ts` use P02-R7 radio takes and 40 ms exposures on the shared audio clock. Ordinary matches retain their existing result cues.
+`game.html?resultReview=1` opens marked sample data with manual playback. The Hub and direct matches now use this report with automatic playback. The old match preview link also works. Victory and defeat schedule Rose then Ash with a 180 ms gap measured from the decoded clip end. Only timed draws play Rose’s timeout line. The five tracks in `src/result-voice.ts` use P02-R7 radio takes and 40 ms exposures on the shared audio clock. Hub and direct radio preloading share decoded result buffers. Historical voice comparison routes retain their own cues.
 
 R01 (2026-12-13): producer authorizes mobile browser audition instead of ZIP extraction. URL: https://mastercook777.github.io/skyfront/voice-lab/ . Independent lab version R01; no production radio, audio context, gameplay, or menu bindings. Candidates are not approved assets.
 

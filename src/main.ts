@@ -4,7 +4,8 @@ import './gamepad.css';
 import './bastion/salvo-hud.css';
 import {BastionMotion} from './bastion/motion';
 import type {BastionFrame as PlayableFrame} from './bastion/rig';
-import {productionCommsProfile} from './comms-profile';
+import {Debrief} from './debrief';
+import {productionCommsProfile,useDebrief} from './comms-profile';
 import {BattleReport,reportMarkup} from './battle-report';
 import {enterImmersive,immersiveMessage,landscapeSurface,logicalDelta,stickVector,type ImmersiveHost} from './immersive';
 import * as T from 'three';
@@ -69,12 +70,13 @@ type BattleGroundMotion={pose:typeof poseMech;setBackstep?(weight:number):void;p
 type PlayableLabRig=LossRig&{muzzles:T.Object3D[];salvoPorts?:T.Object3D[][];advance?(phase:number,distance:number,stride:number):number;update(form:number,phase?:number,stride?:number,aim?:number|null,frame?:PlayableFrame):void};
 export type PracticeReview={rate:number;bastionDemo?:boolean;run?:(distance:number,drawSaber?:boolean)=>void};
 export type BattleMechVisual={frame?:HeroFrame;review?:PracticeReview;createPlayable?:()=>PlayableLabRig;backstepPreview?:boolean;createRetreat?:()=>RetreatController;trial?:GroundTrial;createGroundMotion?:()=>BattleGroundMotion;create:typeof createMech;pose:typeof poseMech;aircraft?:()=>T.Group;matchForms?:(plane:T.Group,mech:ReturnType<typeof createMech>)=>void;packForm?:(bridge:TransformationRig)=>void};
-export function mountBattle(scope:SceneScope,route=new URL(location.href),mechVisual:BattleMechVisual=vanguardVisual,review?:typeof import('./debrief')){
+export function mountBattle(scope:SceneScope,route=new URL(location.href),mechVisual:BattleMechVisual=vanguardVisual){
 const battleFrame=mechVisual.frame??'vanguard',initialHeroHP=baseHeroHP(battleFrame);
 const rivalFrame:HeroFrame=route.searchParams.get('rival')==='bastion'?'bastion':'vanguard';
 const simRequested=route.searchParams.get('sim')==='1';let simCourse=parseCourse(route.searchParams.get('course')),flightGate=0,courseGoals=new CourseObjectives(simCourse);
 const airliftPractice=()=>simRequested&&session==='playground'&&simCourse==='airlift';
-const resultMode=review&&!scope.runtime&&!simRequested?route.searchParams.get('resultReview'):null;
+const resultSample=!scope.runtime&&!simRequested&&route.searchParams.get('resultReview')==='1';
+const resultUrl=scope.runtime?new URL(location.href):route;
 const commsEnabled=!simRequested&&(productionCommsProfile().enabled||route.searchParams.get('comms')==='1'&&new URL(location.href).searchParams.get('comms')!=='0');
 let comms:import('./live-comms').LiveComms|null=null,commsDucking=false;
 
@@ -1059,10 +1061,11 @@ el('updateLater').onclick=()=>{dismissedVersion=pendingVersion;refreshUpdateUI()
 scope.events(document).addEventListener('visibilitychange',()=>{if(!document.hidden){refreshUpdateUI();void checkUpdates();}});
 scope.events(window).addEventListener('pageshow',event=>{if(event.persisted){refreshUpdateUI();void checkUpdates();}});
 const liveSortie=new LiveSortie(game,commsEnabled);
-const debrief=review&&(resultMode==='1'||resultMode==='match')?new review.Debrief(el('matchEnd'),
- ()=>route.searchParams.get('comms')!=='0'&&el<HTMLInputElement>('soundEnabled').checked?Number(el<HTMLInputElement>('soundVolume').value)/100:0,
- resultMode==='1'?sampleReport:undefined):null;
+const debrief=!simRequested&&useDebrief(resultUrl)?new Debrief(el('matchEnd'),
+ ()=>resultUrl.searchParams.get('comms')!=='0'&&el<HTMLInputElement>('soundEnabled').checked?Number(el<HTMLInputElement>('soundVolume').value)/100:0,
+ resultSample?sampleReport:undefined):null;
 if(debrief){
+ scope.onDeparture(()=>debrief.stop());
  scope.own(()=>debrief.reset());
  scope.events(window).addEventListener('pagehide',()=>debrief.stop());
  scope.events(document).addEventListener('visibilitychange',()=>{if(document.hidden)debrief.stop();});
@@ -1133,7 +1136,7 @@ if(mechVisual.review){
 // Both actual battle and VR use the same renderer and lock HUD. Prepare once
 // before entering either playable scene; never perform warmup on lock input.
 lockDisplay.prewarm(renderer);
-if(resultMode==='1')sampleReport('victory',false);
+if(resultSample)sampleReport('victory',false);
 else if(hubRequested){for(const key of ['deploy','army','rival'])entryUrl.searchParams.delete(key);try{if(!scope.runtime)history.replaceState(history.state,'',entryUrl);}catch{}if(hubSetup)deployDeck(hubSetup.cards,hubSetup.opponent,true);else openDeck();}
 else if(entryUrl.searchParams.get('prepare')==='1'||playable&&entryUrl.searchParams.get('battle')==='1')openDeck();
 else if(simRequested)beginSimulatorBuild();

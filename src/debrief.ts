@@ -1,8 +1,8 @@
 import {activateAudio,audioContext} from './runtime-audio';
-import {decodeAssetImage,releaseAssetImage,fetchAssetBlob} from './asset-network';
+import {decodeAssetImage,releaseAssetImage} from './asset-network';
 import {radioCel} from './battle-radio';
 import {speak} from './radio-face';
-import {resultLines,type Result} from './result-voice';
+import {resultBuffer,resultLines,type Result} from './result-voice';
 import {HQ_HP} from './match';
 import './debrief.css';
 
@@ -23,7 +23,6 @@ export class Debrief{
  private lines:Line[]=[];
  private art?:HTMLImageElement;
  private mood:'win'|'danger'|'focus'='focus';
- private buffers=new Map<string,Promise<AudioBuffer>>();
  private cues:{line:Line;node:AudioBufferSourceNode;at:number;end:number}[]=[];
  private bus?:GainNode;
  private epoch=0;
@@ -99,15 +98,6 @@ export class Debrief{
   c.drawImage(this.art,0,0);
   if(cel)speak(c,this.art,role,cel,this.mood);
  }
- private buffer(line:Line){
-  let job=this.buffers.get(line.take);
-  if(!job){
-   job=fetchAssetBlob(base+line.path).then(b=>b.arrayBuffer()).then(b=>audioContext().decodeAudioData(b));
-   this.buffers.set(line.take,job);
-   job.catch(()=>this.buffers.delete(line.take));
-  }
-  return job;
- }
  private async play(){
   if(!this.lines.length||!this.volume()||document.hidden)return;
   const epoch=++this.epoch;
@@ -116,7 +106,7 @@ export class Debrief{
   this.paint(this.lines[0],0);
   try{
    const ctx=audioContext();
-   const buffers=await Promise.all(this.lines.map(line=>this.buffer(line)));
+   const buffers=await Promise.all(this.lines.map(resultBuffer));
    if(epoch!==this.epoch)return;
    if(ctx.state!=='running'||document.hidden){this.stop();return;}
    const bus=this.bus=ctx.createGain();

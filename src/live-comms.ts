@@ -1,4 +1,5 @@
-import {productionCommsProfile,useBattleRadio} from './comms-profile';
+import {resultBuffer,resultVoices} from './result-voice';
+import {productionCommsProfile,useBattleRadio,useDebrief} from './comms-profile';
 import {fetchAssetBlob,decodeAssetImage,releaseAssetImage} from './asset-network';
 import {audioContext} from './runtime-audio';
 import {LIVE_REVEAL} from './live-entry-pose';
@@ -43,13 +44,18 @@ export function prewarmComms(){
  if(preload)return preload;
  preload=(async()=>{
   const a:Assets={cues:new Map(),buffers:new Map(),portraits:{},calls:new Map()};
-  const front=useBattleRadio();
+  const front=useBattleRadio(),debrief=useDebrief(new URL(location.href));
   const portraitJobs=(['operator','pilot'] as const).map(async role=>{try{a.portraits[role]=await frames(role);}catch(e){console.warn('Comms portrait',role,e);}});
   try{const response=await fetchAssetBlob(base+'voice-lab/'+voiceCatalog()+'/report.json');const rows=JSON.parse(await response.text()) as Cue[];if(rows.length!==(poolEnabled()?23:15))throw Error('voice count');for(const row of rows)a.cues.set(row.id,row);
    const ctx=audioContext();
    if(front)portraitJobs.push(radioFrames().then(f=>{a.radio=f;}).catch(e=>console.warn('Radio art',e)));
    await Promise.all(rows.map(async row=>{
     try{
+     if(debrief&&row.phase==='result'){
+      const line=resultVoices.find(l=>l.id===row.id);
+      if(line)a.buffers.set(row.id,await resultBuffer(line));
+      return;
+     }
      const call=front&&row.phase==='battle'?calls.find(c=>c.id===row.id):undefined;
      const r=await fetchAssetBlob(base+(call?.url??'voice-lab/'+row.files.radio));
      const b=await ctx.decodeAudioData(await r.arrayBuffer());
