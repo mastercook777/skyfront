@@ -1,0 +1,51 @@
+{
+  "schema": "skyfront.voice-review.v2",
+  "batch": "P03-R9-BASTION",
+  "decisions": {
+    "bastion.takedown.b.r8": {
+      "status": "pass",
+      "issues": [],
+      "note": "已通过，沿用原音。"
+    },
+    "bastion.takedown.c1.r7": {
+      "status": "pass",
+      "issues": [],
+      "note": "已通过，沿用原音。"
+    },
+    "bastion.victory.r7": {
+      "status": "pass",
+      "issues": [],
+      "note": "已通过，沿用原音。"
+    },
+    "bastion.defeat.r7": {
+      "status": "pass",
+      "issues": [],
+      "note": "已通过，沿用原音。"
+    },
+    "bastion.voice.r4a1": {
+      "status": "pass",
+      "issues": [],
+      "note": "已通过，沿用原音。"
+    },
+    "bastion.ready.r5": {
+      "status": "pass",
+      "issues": [],
+      "note": "已通过，沿用原音。"
+    },
+    "bastion.shotdown.r5a": {
+      "status": "pass",
+      "issues": [],
+      "note": "已通过，沿用原音。"
+    },
+    "bastion.laugh.a": {
+      "status": "pass",
+      "issues": [],
+      "note": "已通过，沿用原音。"
+    },
+    "rose.bastion.launch.r7": {
+      "status": "pass",
+      "issues": [],
+      "note": "已通过，沿用原音。"
+    }
+  }
+}
