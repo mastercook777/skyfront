@@ -1,0 +1,277 @@
+[
+  {
+    "id": "bastion.takedown.a.r8",
+    "runtimeId": "pilot.takedown.a",
+    "role": "pilot",
+    "scene": "hero-takedown",
+    "sceneLabel": "击落敌机",
+    "voice": "A",
+    "voiceLabel": "BASTION",
+    "style": "从容得手",
+    "text": "That'll do.",
+    "seconds": 1.37,
+    "encoded_seconds": {
+      "clean": 1.44,
+      "radio": 1.44
+    },
+    "files": {
+      "clean": "p03-r8-bastion/bastion.takedown.a.r8-clean.mp3",
+      "radio": "p03-r8-bastion/bastion.takedown.a.r8-radio.mp3"
+    },
+    "maxSeconds": 2.5,
+    "seed": 23207,
+    "direction": "You are talking to the crew you have flown with for years. Let a little tension go as you thank them. A small pause, then relax into a warm low ending on home. Let the short first remark settle before you thank the crew.",
+    "transcript": "That'll do.",
+    "method": "VoiceDesign direct, first sentence",
+    "wav_sha256": "07ce89da34c76350ea1bc9cf88df56a1b709f8726a5e959cd13d8093487948ef",
+    "source_text": "That'll do. Good work, everyone. Let's head home.",
+    "source_frames": [
+      0,
+      32880
+    ],
+    "source_wav_sha256": "764dd5cd6cb79a954bc43cb68234a09ab2b78e07fb4275cdb22d88948ed01420",
+    "source_revision": "P03-R8-BASTION"
+  },
+  {
+    "id": "bastion.takedown.b.r8",
+    "runtimeId": "pilot.takedown.b",
+    "role": "pilot",
+    "scene": "hero-takedown",
+    "sceneLabel": "击落敌机",
+    "voice": "A",
+    "voiceLabel": "BASTION",
+    "style": "老兵的调侃",
+    "text": "Should've stayed back.",
+    "seconds": 1.37,
+    "encoded_seconds": {
+      "clean": 1.44,
+      "radio": 1.44
+    },
+    "files": {
+      "clean": "p03-r8-bastion/bastion.takedown.b.r8-clean.mp3",
+      "radio": "p03-r8-bastion/bastion.takedown.b.r8-radio.mp3"
+    },
+    "maxSeconds": 2.5,
+    "seed": 23207,
+    "direction": "You are talking to the crew you have flown with for years. Let a little tension go as you thank them. A small pause, then relax into a warm low ending on home. Let the short first remark settle before you thank the crew.",
+    "transcript": "Should have stayed back.",
+    "method": "VoiceDesign direct, first sentence",
+    "wav_sha256": "35f1e9a1f7e2e6faf81ac1680ed17edef02c5e3103712a21cb76653536bd12f3",
+    "source_text": "Should've stayed back. Good work, everyone. Let's head home.",
+    "source_frames": [
+      0,
+      32880
+    ],
+    "source_wav_sha256": "f3b500cee2eff73a10db4743630abfea19211237c6ccc6c678514f13b717ed58",
+    "source_revision": "P03-R8-BASTION"
+  },
+  {
+    "id": "bastion.takedown.c1.r7",
+    "runtimeId": "pilot.takedown.c1",
+    "role": "pilot",
+    "scene": "hero-takedown",
+    "sceneLabel": "击落敌机",
+    "voice": "A",
+    "voiceLabel": "BASTION",
+    "style": "得意一笑",
+    "text": "Ha! Still got it.",
+    "seconds": 2.047,
+    "encoded_seconds": {
+      "clean": 2.112,
+      "radio": 2.112
+    },
+    "files": {
+      "clean": "p03-r7-bastion/bastion.takedown.c1.r7-clean.mp3",
+      "radio": "p03-r7-bastion/bastion.takedown.c1.r7-radio.mp3"
+    },
+    "maxSeconds": 3.0,
+    "seed": 23207,
+    "direction": "The shot was a tricky one. Give one short spontaneous chuckle of genuine delight on Ha. The words tumble out warmly in your usual mature register, smiling at yourself.",
+    "transcript": "Still got it.",
+    "method": "VoiceDesign direct",
+    "wav_sha256": "9ea61264b062028998af1dab25b92d10a89358349067877b0e861616c08746ac"
+  },
+  {
+    "id": "bastion.victory.r7",
+    "runtimeId": "pilot.victory",
+    "role": "pilot",
+    "scene": "victory",
+    "sceneLabel": "胜利",
+    "voice": "A",
+    "voiceLabel": "BASTION",
+    "style": "带大家回家",
+    "text": "Good work, everyone. Let's head home.",
+    "seconds": 2.309,
+    "encoded_seconds": {
+      "clean": 2.376,
+      "radio": 2.376
+    },
+    "files": {
+      "clean": "p03-r7-bastion/bastion.victory.r7-clean.mp3",
+      "radio": "p03-r7-bastion/bastion.victory.r7-radio.mp3"
+    },
+    "maxSeconds": 3.2,
+    "seed": 23207,
+    "direction": "You are talking to the crew you have flown with for years. Let a little tension go as you thank them. A small pause, then relax into a warm low ending on home.",
+    "transcript": "Good work, everyone. Let's head home.",
+    "method": "VoiceDesign direct",
+    "wav_sha256": "7bf967670e1702de402f6c9a9e6340efd9f80c143ac8ada2e95aeeabd521940b"
+  },
+  {
+    "id": "bastion.defeat.r7",
+    "runtimeId": "pilot.defeat",
+    "role": "pilot",
+    "scene": "defeat",
+    "sceneLabel": "战败",
+    "voice": "A",
+    "voiceLabel": "BASTION",
+    "style": "承担责任",
+    "text": "That's on me. Let's regroup.",
+    "seconds": 2.073,
+    "encoded_seconds": {
+      "clean": 2.136,
+      "radio": 2.136
+    },
+    "files": {
+      "clean": "p03-r7-bastion/bastion.defeat.r7-clean.mp3",
+      "radio": "p03-r7-bastion/bastion.defeat.r7-radio.mp3"
+    },
+    "maxSeconds": 3.2,
+    "seed": 23207,
+    "direction": "Your call cost the team the battle. Accept responsibility quietly and plainly. Let me come to rest. After a short beat your voice steadies as you rally your crew.",
+    "transcript": "That's on me. Let's regroup.",
+    "method": "VoiceDesign direct",
+    "wav_sha256": "4ec4aa8322b8bd7c04f60ad72b596558df5a4e83afaf4ffc9f5ae984c6f46de5"
+  },
+  {
+    "id": "bastion.voice.r4a1",
+    "role": "pilot",
+    "voice": "A",
+    "voiceLabel": "A1 · 沉着从容",
+    "style": "VoiceDesign",
+    "scene": "casting",
+    "sceneLabel": "出击回报与日常对话 · 连续试音",
+    "text": "Bastion ready. Take your time, Rose. I'm not going anywhere.",
+    "seconds": 4.24,
+    "encoded_seconds": {
+      "clean": 4.296,
+      "radio": 4.296
+    },
+    "files": {
+      "clean": "p03-r4-bastion/bastion.voice.r4a1-clean.mp3",
+      "radio": "p03-r4-bastion/bastion.voice.r4a1-radio.mp3"
+    },
+    "maxSeconds": 8,
+    "seed": 23207,
+    "direction": "You are checking in with Rose, a teammate you have flown with for years. Bastion ready is one quiet, confident thought. Let ready come to rest. After a short beat, reassure her in your ordinary speaking voice. Keep your breathing easy and let the last few words trail down gently.",
+    "transcript": "Bastion ready. Take your time, Rose. I'm not going anywhere.",
+    "wav_sha256": "bf489826eceda864855a130dd810d897a3576297815e53a786e71e4e378ab7e8",
+    "source_revision": "P03-R4-BASTION"
+  },
+  {
+    "id": "bastion.ready.r5",
+    "role": "pilot",
+    "voice": "A",
+    "voiceLabel": "A1 · 原音截取",
+    "style": "出击短句",
+    "scene": "ready",
+    "sceneLabel": "出击就绪",
+    "text": "Bastion ready.",
+    "seconds": 1.12,
+    "maxSeconds": 1.8,
+    "encoded_seconds": {
+      "clean": 1.176,
+      "radio": 1.176
+    },
+    "files": {
+      "clean": "p03-r5-bastion/bastion.ready.r5-clean.mp3",
+      "radio": "p03-r5-bastion/bastion.ready.r5-radio.mp3"
+    },
+    "wav_sha256": "d25d7a0002e658a9f02cacb318b40f8482bdb5249b63c39986f5a38a8a3001f2",
+    "excerpt_of": "bastion.voice.r4a1",
+    "source_frames": [
+      0,
+      26880
+    ],
+    "transcript": "Bastion ready.",
+    "source_revision": "P03-R5-BASTION"
+  },
+  {
+    "id": "bastion.shotdown.r5a",
+    "role": "pilot",
+    "voice": "A",
+    "voiceLabel": "A · 克制回报",
+    "style": "VoiceDesign",
+    "scene": "shotdown",
+    "sceneLabel": "击坠",
+    "text": "Bastion down.",
+    "seconds": 1.28,
+    "encoded_seconds": {
+      "clean": 1.344,
+      "radio": 1.344
+    },
+    "files": {
+      "clean": "p03-r5-bastion/bastion.shotdown.r5a-clean.mp3",
+      "radio": "p03-r5-bastion/bastion.shotdown.r5a-radio.mp3"
+    },
+    "maxSeconds": 1.65,
+    "seed": 23207,
+    "direction": "You are checking in with Rose, a teammate you have flown with for years. Your aircraft has just been hit. You have a moment to tell her you are going down. Hold your nerve. Say the callsign clearly and let down fall with quiet finality. One compact, close, matter-of-fact report in your ordinary speaking voice.",
+    "transcript": "Bastion Down.",
+    "wav_sha256": "2335b0d5e75d5fc5671dd0487546f089f80c21c858dc616165fc814b0182969d",
+    "source_revision": "P03-R5-BASTION"
+  },
+  {
+    "id": "bastion.laugh.a",
+    "role": "pilot",
+    "voice": "A",
+    "voiceLabel": "A · 温暖老队友",
+    "scene": "laugh",
+    "sceneLabel": "摘盔闲聊",
+    "style": "BASTION",
+    "text": "[laughs] All right, you win.",
+    "maxSeconds": 5.4,
+    "seconds": 2.16,
+    "encoded_seconds": {
+      "clean": 2.208,
+      "radio": 2.208
+    },
+    "direction": "Begin with one real, audible, warm chuckle in two quick breath pulses. The opening ha sounds are that single unguarded chuckle. Speak the words naturally as the chuckle fades, with a little smile left in your voice. Talking casually to a familiar teammate.",
+    "files": {
+      "clean": "p03-r1-bastion/bastion.laugh.a-clean.mp3",
+      "radio": "p03-r1-bastion/bastion.laugh.a-radio.mp3"
+    },
+    "seed": 23207,
+    "source_revision": "P03-R1-BASTION"
+  },
+  {
+    "id": "rose.bastion.launch.r7",
+    "runtimeId": "op.launch",
+    "role": "operator",
+    "scene": "launch",
+    "sceneLabel": "出击许可",
+    "voice": "B",
+    "voiceLabel": "Rose",
+    "style": "临战呼叫",
+    "text": "Bastion, you're cleared for launch.",
+    "seconds": 1.914,
+    "encoded_seconds": {
+      "clean": 1.968,
+      "radio": 1.968
+    },
+    "files": {
+      "clean": "p03-r7-bastion/rose.bastion.launch.r7-clean.mp3",
+      "radio": "p03-r7-bastion/rose.bastion.launch.r7-radio.mp3"
+    },
+    "maxSeconds": 2.5,
+    "seed": 26129660,
+    "direction": "Raise your voice just enough to cut through a loud flight deck. Call the name with bright focused energy. Brief pause for contact, a quick pickup into a firm authorization. Project without fear or strain. This is a controlled launch, not an emergency.",
+    "transcript": "Bastion, you're cleared for launch.",
+    "method": "Rose R7 B speaker and call guide",
+    "wav_sha256": "8044214a31fd92560277f83d6b6e6bab9b145ff8e67b2ab75f0dfe57eef1e546",
+    "reference_id": "P02-R2/op.hq.critical.original.b3",
+    "guide_seed": 26129611,
+    "guide_sha256": "2d72964ecdfc37febec0c20fe8f0c5630ed632452484b75fe2619e46ebb88fbd",
+    "synthesisText": "Bastion! You're cleared for launch!"
+  }
+]
