@@ -1,13 +1,18 @@
 import {launchDeck,trackStart} from './departure-deck';
 import {describe,expect,it,vi} from 'vitest';
 import {passageAt} from './departure-passage';
-import {deckCue,scheduleScore,foldPath,foldTakes,attackOffset,departureCues,warnings} from './departure-sound';
+import {kickReview,deckCue,scheduleScore,foldPath,foldTakes,attackOffset,departureCues,warnings} from './departure-sound';
 import {Color,Euler,InstancedMesh,Mesh,Box3,PerspectiveCamera,Scene,TextureLoader,Texture,Vector3} from 'three';
 import {bayCamera} from './hangar-stage';
 import {createVanguardMech} from './vanguard-production';
 import {apronZ,conversionPose,formDuration} from './hangar-transfer';
 import {departureAt,flyout,rise} from './departure-time';
 import {frameDeparture} from './departure-camera';
+
+it('limits launch comparisons to the two edits and the previous mix',()=>{
+ for(const name of ['R4','K1','K2'])expect(kickReview(name)).toBe(name);
+ for(const name of [null,'','K3','K1/../K2','k1','W2'])expect(kickReview(name)).toBeNull();
+});
 
 it('keeps each machine on its action clock in both departure paths',()=>{
  for(const flight of [false,true]){

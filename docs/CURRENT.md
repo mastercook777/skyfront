@@ -1,4 +1,4 @@
-# Current handoff — v0.5.345
+# Current handoff — v0.5.346
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -6,9 +6,9 @@ Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [Play Bastion vs Vanguard](https://mastercook777.github.io/skyfront/game-astra.html?model=bastion&battle=1&camera=battle&rev=344) · [Play Vanguard vs Bastion](https://mastercook777.github.io/skyfront/game.html?prepare=1&rival=bastion&rev=344) · [Balance Lab](https://mastercook777.github.io/skyfront/balance.html?rev=344). Bastion has four initial exclusive passives plus nine shared cards; no baseline weapon changes. Vanguard commits to a legal near-target air landing or running blade approach; normal swap/windup and melee damage remain intact. Report includes rivalVanguardAI rush, landing and strike data. TypeScript and 50 focused tests passed; phone playtest pending.
 
-## Departure audio · v0.5.343
+## Departure audio · v0.5.346
 
-[Full preview](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=343) · [W comparison](https://mastercook777.github.io/skyfront/sfx-lab/index.html?rev=341#W2). Producer provisionally accepted W1 and W2. W2 now accompanies seven new cue groups in the departure rehearsal. Pause or finish to review sections and solo the effects. FIGHTER omits transfer and folding. Full mix awaits listening review. Gameplay audio and standard Hub unaffected.
+[Launch test](https://mastercook777.github.io/skyfront/hangar.html?departure=1&kick=K1&rev=346). Producer accepted the R04 departure sounds except the first second of launch, which felt like escaping air. Keep those layers fixed. Compare the original, K1 and K2 on pause or after SORTIE. Both candidates await review. No gameplay or default mix changes.
 
 ## Hero loss · v0.5.345 · review only
 

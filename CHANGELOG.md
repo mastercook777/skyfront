@@ -1,3 +1,6 @@
+## v0.5.346 — Launch comparison
+- Compare two new launch transients with the original at the same musical cue. Keep the approved departure layers and the normal rehearsal intact.
+
 ## v0.5.345 — Light battlefield loss review
 - Reuse standard impact and destruction effects. Keep the grounded knee lock, airborne fall and painted debris. Remove the electrical aura, separate plume renderer and sustained fires on fragments.
 

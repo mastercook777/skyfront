@@ -1,0 +1,26 @@
+[
+  {
+    "id": "P1",
+    "seconds": 1.5,
+    "prompt": "An extremely powerful single impact of a gigantic industrial stamping press punching thick steel, a sharp metallic crack, a massive chest thumping low thunk, chassis shakes briefly. Dry close recording.",
+    "seed": 105040
+  },
+  {
+    "id": "P2",
+    "seconds": 1.6,
+    "prompt": "The deep tight twang as a huge tensioned steel cable snaps taut with tremendous force. Metallic THWANG plunges in pitch and the heavy bridge deck shudders. A single short event.",
+    "seed": 105041
+  },
+  {
+    "id": "P3",
+    "seconds": 1.7,
+    "prompt": "A heavy electric roller coaster launch motor engages with a sudden solid clunk then accelerates extremely rapidly, a gritty rising pitched electric growl racing up the rails. Close up recording.",
+    "seed": 105042
+  },
+  {
+    "id": "P4",
+    "seconds": 1.5,
+    "prompt": "A colossal pile driver slams down once with an extremely short punchy bass impact followed by a deep rattling metallic rumble. Large construction machinery close up.",
+    "seed": 105043
+  }
+]

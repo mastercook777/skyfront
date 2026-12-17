@@ -91,6 +91,17 @@ The producer rejected all four 331 effects. They are excluded from playback. The
 - Test one motion at a time. Audition the dry sound first, then the animation in mono at phone volume, then with dialogue and score at the same level. Listen for release, continuous travel under load and a distinct stop. Reject a result that reads as a beep, hiss or isolated knock. Check the tail against the following voice.
 - If the texture still sounds artificial, change the source. Record fresh close, dry passes of an ordinary sliding drawer or folding stand at different speeds and pressures, retain the best uninterrupted gesture, and edit the timings before adding room reflections. Keep provenance and approval separate. No field recordings are included here. See [Aadahl on original recordings](https://designingsound.org/2010/03/12/erik-aadahl-special-sound-recording-and-design/).
 
+## Flight Deck R05
+
+[Launch edits](https://mastercook777.github.io/skyfront/sfx-lab/r5/cues.json). K1 emphasizes a heavy strike with chassis vibration. K2 has an accelerating drive under the hit. Isolated MOSS performances from parts02 through parts05 and the original R04 kick tail only. No reference samples. The producer approved all R04 sounds except the first second at release.
+
+### Making a revision
+
+1. Freeze the accepted stems, voice, action clock and music. Solo the rejected layer before generating anything. In this case the valve hiss and descending motor masked a useful mechanical transient.
+2. Request short isolated physical actions with separate seeds. For this edit use generate.py with parts-r05.json and --session parts05 in the existing local environment. Retain raw performances outside the repo. Reject takes by ear before cutting.
+3. Place the initial contact, structural response and travel on distinct attacks. Check the exposed layer in mono, then under dialogue and music. Use release-r05.py REFERENCE OUTPUT with the R04 kick.wav as REFERENCE. Output is mono PCM at 48 kHz. Check the printed true peaks and loudness against the reference.
+4. Compare with the same gain, shot, warning pause and music entry. R05 blends back over 920–1000 ms. The renderer asserts identical PCM from 1000 ms to the end. Keep new takes review-only until the producer chooses one.
+
 ## Flight Deck R04
 
 [Rehearsal](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=343) · [Edit and level manifest](https://mastercook777.github.io/skyfront/sfx-lab/r4/cues.json). Seven new mono 48 kHz stems mix the original local MOSS performances from parts02, parts03 and parts04. Generate parts-r04.json with generate.py in session parts04 then run sortie-r04.py OUTPUT inside the lab with those three render directories and FFmpeg. The audio editor reuses the R02 filters and envelopes. The clips preserve their relative dynamics. Cue times, length and source offsets in the manifest are milliseconds. Gain is linear. W2, radio, alarm and score retain their existing files and credits.

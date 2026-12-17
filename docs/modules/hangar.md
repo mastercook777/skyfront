@@ -1,6 +1,10 @@
 # Carrier Command Hub
 
-## Flight Deck 01 · 0.5.343 · 2026-12-17
+## Flight Deck 01 · 0.5.346 · 2026-12-17
+
+[Launch A/B](https://mastercook777.github.io/skyfront/hangar.html?departure=1&kick=K1&rev=346). Add kick=R4, K1 or K2 to the full departure rehearsal. Tap a take while paused to replay −1.90 s through +2.16 s around release. The choice carries through chapter, full and FIGHTER replays. Explicit fold studies stay independent. Only the first second of kick varies. Other R04 departure sounds accepted by producer. See [mix notes](../audio-credits.md#flight-deck-r05).
+
+### R04 full mix
 
 [Full sound review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&rev=343). Use SORTIE. Tap the shot to pause. Chapter buttons and 仅音效 are available on pause and after playback. The sound switch takes effect on the next play and resets on return to Hub. No fold query selects the complete mix. Explicit fold studies retain their original comparison bed. W1 and W2 provisionally passed. W2 is the current rehearsal choice. See [recording sources and cue map](../audio-credits.md#flight-deck-r04). Flight starts on the pad, skips the carriage and transformation and launches at 6.70 s. The normal Hub and battle slots are unchanged.
 

@@ -1,0 +1,362 @@
+{
+  "rate": 48000,
+  "units": "ms",
+  "length": 1430,
+  "reference": "37a419aa943ae6a61349eb5300fb1549c67d1edd6b30d6e6c5eb1aded45cdb85",
+  "items": [
+    {
+      "id": "K1",
+      "drive": 0.810631600057108,
+      "lufs": -16.42,
+      "truePeak": -2.62,
+      "edits": [
+        {
+          "source": "C1",
+          "sha256": "c2967520ae9632c63fca1745ee279dee45b86a95e7580c5fa3ec118e7eda073b",
+          "start": 0,
+          "offset": 491,
+          "length": 230,
+          "rate": 0.78,
+          "db": -12,
+          "band": [
+            160,
+            8200
+          ],
+          "fade": [
+            3,
+            123
+          ]
+        },
+        {
+          "source": "R2",
+          "sha256": "0e23a37c24928c062bd327345cebcba8035f62b17e30618f9fb18f6bf3a29f63",
+          "start": 0,
+          "offset": 689,
+          "length": 237,
+          "rate": 0.61,
+          "db": -11,
+          "band": [
+            145,
+            5900
+          ],
+          "fade": [
+            3,
+            84
+          ]
+        },
+        {
+          "source": "P1",
+          "sha256": "a5f3c24bd267e942c5058c51d5b2594800cdc253fd321c0b792628183d91c0ef",
+          "start": 0,
+          "offset": 0,
+          "length": 812,
+          "rate": 0.91,
+          "db": -9,
+          "band": [
+            49,
+            4400
+          ],
+          "fade": [
+            4,
+            348
+          ]
+        },
+        {
+          "source": "H1",
+          "sha256": "043a5855cf500785ef30bc60790dcf7f25b63e35194ef9519fc88143e4455f03",
+          "start": 18,
+          "offset": 108,
+          "length": 581,
+          "rate": [
+            1.22,
+            0.71
+          ],
+          "db": -12,
+          "band": [
+            83,
+            2750
+          ],
+          "fade": [
+            4,
+            327
+          ]
+        },
+        {
+          "source": "T1",
+          "sha256": "c92a719e66a7eb4934f3116daf96e703c66d3362fe18a6da1dd0a52468561ce3",
+          "start": 35,
+          "offset": 67,
+          "length": 538,
+          "rate": [
+            0.66,
+            1.86
+          ],
+          "db": -17,
+          "band": [
+            140,
+            3600
+          ],
+          "fade": [
+            41,
+            149
+          ]
+        },
+        {
+          "source": "H2",
+          "sha256": "3776bf62563a830ca0ab0031c705ec4d36b517b3b5fdc4ebfa278f72c32c6728",
+          "start": 88,
+          "offset": 171,
+          "length": 708,
+          "rate": [
+            0.53,
+            1.54
+          ],
+          "db": -16,
+          "band": [
+            115,
+            1890
+          ],
+          "fade": [
+            51,
+            252
+          ]
+        },
+        {
+          "source": "J1",
+          "sha256": "17a06ffd220ce1fec2a26740d25c23eacd1e9d1fc40ddfd9ec80fcb351853ff4",
+          "start": 99,
+          "offset": 1054,
+          "length": 894,
+          "rate": [
+            0.69,
+            1.62
+          ],
+          "db": -20,
+          "band": [
+            165,
+            2700
+          ],
+          "fade": [
+            131,
+            367
+          ]
+        },
+        {
+          "source": "J2",
+          "sha256": "0b20bc286ad20751a9d10e19443df49ba5fb94797840356eb16d4fe84f17706a",
+          "start": 75,
+          "offset": 275,
+          "length": 925,
+          "rate": [
+            0.55,
+            1.22
+          ],
+          "db": -21,
+          "band": [
+            62,
+            1220
+          ],
+          "fade": [
+            40,
+            448
+          ]
+        }
+      ],
+      "sha256": "6a31dc034f3b64937258626b3197c46abf402ed54bdccecf960c483c1a80dc03"
+    },
+    {
+      "id": "K2",
+      "drive": 0.7565254271152423,
+      "lufs": -16.4,
+      "truePeak": -3.07,
+      "edits": [
+        {
+          "source": "C1",
+          "sha256": "c2967520ae9632c63fca1745ee279dee45b86a95e7580c5fa3ec118e7eda073b",
+          "start": 0,
+          "offset": 491,
+          "length": 230,
+          "rate": 0.78,
+          "db": -12,
+          "band": [
+            160,
+            8200
+          ],
+          "fade": [
+            3,
+            123
+          ]
+        },
+        {
+          "source": "R2",
+          "sha256": "0e23a37c24928c062bd327345cebcba8035f62b17e30618f9fb18f6bf3a29f63",
+          "start": 0,
+          "offset": 689,
+          "length": 237,
+          "rate": 0.61,
+          "db": -11,
+          "band": [
+            145,
+            5900
+          ],
+          "fade": [
+            3,
+            84
+          ]
+        },
+        {
+          "source": "P4",
+          "sha256": "f707533e871f15a695f3e73a5befdbfef19f6bc05d32f86ea805cee3922af366",
+          "start": 0,
+          "offset": 411,
+          "length": 808,
+          "rate": 1.08,
+          "db": -9,
+          "band": [
+            60,
+            3100
+          ],
+          "fade": [
+            5,
+            398
+          ]
+        },
+        {
+          "source": "P1",
+          "sha256": "a5f3c24bd267e942c5058c51d5b2594800cdc253fd321c0b792628183d91c0ef",
+          "start": 0,
+          "offset": 0,
+          "length": 477,
+          "rate": 1.18,
+          "db": -12,
+          "band": [
+            100,
+            5100
+          ],
+          "fade": [
+            4,
+            260
+          ]
+        },
+        {
+          "source": "P3",
+          "sha256": "cab7b501c9d052962b3e9fcbf757bbf22d8bc65f1f13a2158ff76768053beea0",
+          "start": 22,
+          "offset": 117,
+          "length": 725,
+          "rate": [
+            0.46,
+            1.39
+          ],
+          "db": -17,
+          "band": [
+            108,
+            1170
+          ],
+          "fade": [
+            103,
+            341
+          ]
+        },
+        {
+          "source": "T1",
+          "sha256": "c92a719e66a7eb4934f3116daf96e703c66d3362fe18a6da1dd0a52468561ce3",
+          "start": 48,
+          "offset": 114,
+          "length": 466,
+          "rate": [
+            0.79,
+            1.78
+          ],
+          "db": -16,
+          "band": [
+            138,
+            3400
+          ],
+          "fade": [
+            47,
+            138
+          ]
+        },
+        {
+          "source": "H1",
+          "sha256": "043a5855cf500785ef30bc60790dcf7f25b63e35194ef9519fc88143e4455f03",
+          "start": 57,
+          "offset": 510,
+          "length": 463,
+          "rate": 0.87,
+          "db": -15,
+          "band": [
+            97,
+            1410
+          ],
+          "fade": [
+            29,
+            221
+          ]
+        },
+        {
+          "source": "J2",
+          "sha256": "0b20bc286ad20751a9d10e19443df49ba5fb94797840356eb16d4fe84f17706a",
+          "start": 64,
+          "offset": 101,
+          "length": 930,
+          "rate": [
+            0.56,
+            1.37
+          ],
+          "db": -20,
+          "band": [
+            92,
+            1690
+          ],
+          "fade": [
+            97,
+            445
+          ]
+        },
+        {
+          "source": "J1",
+          "sha256": "17a06ffd220ce1fec2a26740d25c23eacd1e9d1fc40ddfd9ec80fcb351853ff4",
+          "start": 74,
+          "offset": 453,
+          "length": 909,
+          "rate": [
+            0.64,
+            1.44
+          ],
+          "db": -16,
+          "band": [
+            138,
+            3390
+          ],
+          "fade": [
+            105,
+            399
+          ]
+        },
+        {
+          "source": "T2",
+          "sha256": "e3bf751abd6c845f91c0820f977efe2898acebf4e90486b925ff45b3c2802057",
+          "start": 65,
+          "offset": 185,
+          "length": 618,
+          "rate": [
+            0.75,
+            1.56
+          ],
+          "db": -16,
+          "band": [
+            78,
+            2150
+          ],
+          "fade": [
+            117,
+            244
+          ]
+        }
+      ],
+      "sha256": "106753794604eb468c223c517660055a8545f467eac4de5444665037a1c12d82"
+    }
+  ]
+}

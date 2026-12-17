@@ -8,7 +8,7 @@ import {conversionPose,formDuration,type createTransfer} from './hangar-transfer
 import {departureAt,ease} from './departure-time';
 import {launchDeck} from './departure-deck';
 import {frameDeparture} from './departure-camera';
-import {departureSound,foldTakes,layeredFolds,heavyFolds} from './departure-sound';
+import {departureSound,kickTakes,kickReview,foldTakes,layeredFolds,heavyFolds} from './departure-sound';
 import './hangar-departure.css';
 
 type Setup={
@@ -18,7 +18,8 @@ type Setup={
  cutIn:boolean;study:string|null;grip:boolean;duck:(active:boolean)=>void;busy:()=>boolean;pause:()=>void;resume:()=>void;interfaceAt:(t:number)=>void;
 };
 export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,parked,cutIn,study,grip,duck,busy,pause,resume,interfaceAt}:Setup){
- const deck=launchDeck(bay.scene),sound=departureSound(study);
+ let kick=study===null?kickReview(new URL(location.href).searchParams.get('kick')):null;
+ const deck=launchDeck(bay.scene),sound=departureSound(study,kick);
  const reel=document.createElement('div');
  reel.className='departure-reel';reel.hidden=true;
  reel.innerHTML='<button class="dep-back">‹ HUB</button><div class="dep-controls" hidden><button>PLAY</button><input type="range" min="0" step=".01" aria-label="Preview time"><button class="dep-cut">2D</button></div>';
@@ -114,6 +115,27 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
     [release-1.99,finish],[0,finish]][i];
    t=from;until=to;run();
   }));
+  if(kick){
+   const row=document.createElement('div');
+   row.className='dep-kicks';
+   const labels={R4:'原版',K1:'K1 重击',K2:'K2 加速'};
+   for(const id of kickTakes){
+    const button=document.createElement('button');
+    button.textContent=labels[id];
+    button.setAttribute('aria-pressed',String(id===kick));
+    scope.events(button).addEventListener('click',()=>{
+     kick=id;
+     const url=new URL(location.href);
+     url.searchParams.set('kick',id);
+     history.replaceState(history.state,'',url);
+     for(const b of row.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===button));
+     const {release}=departureAt(0,flight);
+     t=release-1.9;until=release+2.16;run();
+    });
+    row.append(button);
+   }
+   chapters.append(row);
+  }
   reel.append(chapters);
  }
  selectCut(cutIn);
@@ -169,7 +191,7 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
   request++;if(t>=finish)t=0;
   chapters.hidden=true;controls.hidden=true;playing=true;
   epoch=performance.now()-t*1000;
-  if(app.dataset.hubMusic!=='muted')sound.play(t,departureAt(t,flight),effectsOnly);
+  if(app.dataset.hubMusic!=='muted')sound.play(t,departureAt(t,flight),effectsOnly,kick);
   tick(epoch+t*1000);
  }
  function exit(){

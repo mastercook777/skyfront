@@ -124,15 +124,37 @@ export function scheduleScore(ctx:BaseAudioContext,clips:ReturnType<typeof loadS
  }};
 }
 
-export function departureSound(study:string|null=null){
+export const kickTakes=['R4','K1','K2'] as const;
+export type KickTake=typeof kickTakes[number];
+export function kickReview(id:string|null):KickTake|null{
+ return kickTakes.find(t=>t===id)??null;
+}
+export function departureSound(study:string|null=null,review:KickTake|null=null){
+ const kicks=new Map<KickTake,Promise<AudioBuffer|null>>();
+ function init(ctx:AudioContext){
+  const clips=loadScore(ctx,study);
+  if(review&&!study){
+   const original=clips.get('kick')!;
+   kicks.set('R4',original);
+   for(const id of kickTakes){
+    if(id==='R4')continue;
+    const buffer=fetch(scoreURL('sfx-lab/r5/'+id+'.wav')).then(r=>r.arrayBuffer())
+     .then(bytes=>ctx.decodeAudioData(bytes)).catch(()=>null);
+    kicks.set(id,buffer);
+   }
+  }
+  return clips;
+ }
  let score:ReturnType<typeof loadScore>|undefined,session:ReturnType<typeof scheduleScore>|undefined;
- try{score=loadScore(audioContext(),study);}catch{/* Allow a later trusted gesture. */}
+ try{score=init(audioContext());}catch{/* Allow a later trusted gesture. */}
  function stop(){session?.stop();session=undefined;}
- function play(t:number,clock:Clock,effectsOnly=false){
+ function play(t:number,clock:Clock,effectsOnly=false,kick:KickTake|null=review){
   stop();activateAudio();
   try{
    const ctx=audioContext();
-   session=scheduleScore(ctx,score??=loadScore(ctx,study),t,clock,effectsOnly);
+   score??=init(ctx);
+   if(kick&&kicks.has(kick))score.set('kick',kicks.get(kick)!);
+   session=scheduleScore(ctx,score,t,clock,effectsOnly);
   }catch{/* A silent preview remains usable. */}
  }
  async function switchFold(id:string){

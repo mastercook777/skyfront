@@ -45,5 +45,7 @@
 
 .departure-reel .dep-chapters{position:absolute;display:flex;align-items:stretch;gap:4px;left:3cqh;top:3cqh;max-width:78%;flex-wrap:wrap;z-index:2}
 .departure-reel .dep-chapters button{font:600 clamp(11px,2.7cqh,16px) system-ui;padding:1.35cqh 1.9cqh;min-height:36px;letter-spacing:0}
+.departure-reel .dep-kicks{display:flex;flex-basis:100%;gap:4px}
+.departure-reel .dep-kicks button{min-width:65px}
 .departure-reel .dep-chapters button[aria-pressed=true]{background:#ffbd76;color:#081b2c}
 #hangar[data-departure=fighter] .dep-chapters button:nth-child(4){display:none}
