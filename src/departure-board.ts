@@ -1,20 +1,33 @@
 import type {SceneScope} from './scene-scope';
 import {ease} from './departure-time';
+import {tracks,voiceCel} from './rose-mouth-track';
 
 const plates=['radio','ready','pilot','arm','panel'] as const;
 type Plate=typeof plates[number];
 type Images=Record<Plate,HTMLImageElement>;
 type Pen=CanvasRenderingContext2D;
 
+// P02 R7B is the same recording used in Rose D11. Reuse its phoneme
+// marks only. This portrait has a different camera and native registration.
+const clearanceTrack=tracks.findIndex(t=>t.take==='op.launch.r7b');
+export const roseReviewEnd=-1.85;
+export function clearanceAt(d:number,flight:boolean){
+ const age=Math.round((d+4.07)*100000)/100000;
+ // Use the pause after the call sign to return space to the folding airframe.
+ const settle=ease(age,.60,.98);
+ return {age,cel:voiceCel(clearanceTrack,age),scale:flight?.74-.045*settle:1-.22*settle,
+  lift:flight?60:0};
+}
+
 // Cue everything from launch so a fighter already on its pad gets the same dialogue.
 export function boardAt(t:number,release:number){
  const run=t-release;
  // Snap only floating point noise at the edit boundaries.
  const d=Math.round(run*100000)/100000;
- const rose=d>=-4.07&&d< -2.88, ash=d>=-1.85&&d<-.60, grip=d>=-.60&&d<.06;
- const reveal=rose?ease(d,-4.07,-3.92)*(1-ease(d,-3.02,-2.88)):
+ const rose=d>=-4.18&&d<roseReviewEnd, ash=d>=-1.85&&d<-.60, grip=d>=-.60&&d<.06;
+ const reveal=rose?ease(d,-4.18,-4.03)*(1-ease(d,-1.92,roseReviewEnd)):
   ease(d,-1.85,-1.69)*(1-ease(d,.01,.06));
- return {shot:rose?'rose':ash?'ash':grip?'grip':'clear',reveal,d,
+ return {clearance:rose?clearanceAt(d,release<8):null,shot:rose?'rose':ash?'ash':grip?'grip':'clear',reveal,d,
   lifted:d>=-1.38,thrust:ease(d,-.21,0),green:d>=0} as const;
 }
 type Beat=ReturnType<typeof boardAt>;
@@ -28,32 +41,49 @@ function radiance(c:Pen,x:number,y:number,r:number,color:string){
  g.addColorStop(0,color);g.addColorStop(1,'transparent');
  c.save();c.globalCompositeOperation='screen';c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.restore();
 }
-// The native radio plate supplies the open exposure. The other keys replace
-// the whole lower-lip shadow as well as the gap, in the same plate coordinates.
-function radioMouth(c:Pen,age:number){
- const key=[0,0,1,2,2,1,1,0,1,2,2,1,1,0,0,0,0,0,0,0,0,0,0,1,2,2,1,0,1][Math.floor(age*24)]??0;
- if(key===2)return;
+// Native 1086 × 1448 radio cel. Keep the original wide vowel, including
+// its ink and lip shadow. The remaining poses follow the same rising lip line.
+const mouthKeys=[
+ ['M743 740Q777 725 796 726Q812 722 838 717Q824 724 802 729Q776 731 748 743Z',
+  'M771 761Q789 753 805 754Q802 761 791 766Z','M783 736L805 732Q798 737 783 736'],
+ ['M743 740Q778 724 797 723Q818 719 837 717Q817 741 776 742Z',
+  'M771 769Q789 760 807 761Q804 768 793 775Z','M783 747L809 741Q800 748 783 747'],
+ ['M743 740Q775 721 798 720Q824 718 839 715Q819 760 743 740Z',
+  'M772 777Q791 768 809 769Q805 779 793 785Z','M778 752L810 748Q801 755 778 752'],
+ null,
+ ['M762 738Q788 718 826 719Q824 750 795 750Q774 747 762 738Z',
+  'M777 780Q793 773 808 773Q805 783 795 789Z','M786 755L806 752Q798 758 786 755']
+];
+function radioMouth(c:Pen,key:number){
+ const pose=mouthKeys[key];if(!pose)return;
  const skin=c.createLinearGradient(749,730,838,733);
  skin.addColorStop(0,'#d6a19c');skin.addColorStop(.8,'#d49591');skin.addColorStop(1,'#d9aba0');
- c.fillStyle=skin;c.fill(new Path2D('M738 738 Q779 700 847 709 L816 766 L792 798 L768 786 L764 771Z'));
- c.fillStyle='#723e4d';c.fill(new Path2D(key?'M774 772Q791 765 809 765L794 782Z':'M775 760Q789 754 805 755L793 768Z'));
- c.fillStyle='#492136';
- c.fill(new Path2D(key?'M743 740Q788 718 837 716Q802 751 743 740':'M742 740Q785 723 837 718Q795 727 749 744Z'));
- if(key){c.fillStyle='#e4d6de';c.fill(new Path2D('M757 735Q797 722 826 720Q803 732 757 735'));}
- c.fillStyle='#ffd6c9';c.fill(new Path2D(key?'M785 747L816 741Q801 750 785 747':'M783 736L809 731Q799 738 783 736'));
+ c.fillStyle=skin;c.fill(new Path2D('M737 737 Q779 700 846 709 L815 765 L809 787 L791 796 L768 787 L763 765Z'));
+ const [gap,shadow,shine]=pose;
+ c.fillStyle='#783f50';c.fill(new Path2D(shadow));
+ c.fillStyle='#492136';c.fill(new Path2D(gap));
+ if(key===1||key===2){
+  c.fillStyle='#e4d6de';c.fill(new Path2D(key===1?'M761 735Q798 723 827 720Q801 729 761 735':'M757 735Q793 719 830 719Q813 732 757 735'));
+ }
+ if(key===2||key===4){
+  c.fillStyle='#ad5a6d';c.fill(new Path2D(key===2?'M761 740Q780 737 811 740Q786 747 761 740':'M777 743Q790 739 809 743Q795 751 777 743'));
+ }
+ c.fillStyle='#ffd6c9';c.fill(new Path2D(shine));
 }
 function drawRose(c:Pen,w:number,a:Images,b:Beat){
- const age=b.d+4.07,progress=ease(age,0,1.19);
+ const {age,cel,scale:frame,lift}=b.clearance!;
+ const progress=ease(age,0,1.92);
  const p=new Path2D();
  p.moveTo(.618*w,-8);p.lineTo(.743*w,525);p.lineTo(w+8,446);p.lineTo(w+8,-8);
- c.save();c.translate(w*.395*(1-b.reveal),0);
+ c.save();c.translate(w*(1-frame)+w*.395*(1-b.reveal),-lift);c.scale(frame,frame);
  c.save();c.clip(p);
  const scale=Math.max(w*.428,495)/1086*(1+.065*progress);
  // Reverse screen direction for the answering shot. The headset and face share one transform.
- c.translate(.652*w,Math.min(234,scale*486)-8*progress);
+ // On the fighter, trim the bottom of the inset above the wing without cropping her eyes.
+ c.translate(.652*w,Math.min(234,scale*486)-8*progress+lift/frame);
  c.rotate(-Math.atan(.085*w/525));
  c.scale(-scale,scale);c.translate(-1086,-520);
- c.drawImage(a.radio,0,0,1086,1448);radioMouth(c,age);
+ c.drawImage(a.radio,0,0,1086,1448);radioMouth(c,cel);
  radiance(c,396,518,135,'#5ff8ff42');radiance(c,580,68,540,'#ff292826');
  c.restore();edge(c,p,'#d4f6ff');c.restore();
 }

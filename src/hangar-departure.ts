@@ -1,4 +1,4 @@
-import {departureBoard} from './departure-board';
+import {departureBoard,roseReviewEnd} from './departure-board';
 import {renderThrottle} from './sortie-clearance';
 import type * as T from 'three';
 import type {SceneScope} from './scene-scope';
@@ -115,7 +115,7 @@ export function installDeparture({scope,app,renderer,camera,bay,lift,transfer,pa
   reel.classList.add('dep-story');
   controls.insertBefore(stamp,toggle);
   chapters.className='dep-chapters';chapters.hidden=true;
-  const spans=[[-4.46,.80],[-4.36,-2.64],[-2.04,-.61],[-.92,.66]];
+  const spans=[[-4.46,.80],[-4.36,roseReviewEnd],[-2.04,-.61],[-.92,.66]];
   ['三镜连播','01  Rose','02  Ash','03  推杆','全片'].forEach((label,i)=>{
    const button=document.createElement('button');
    button.textContent=label;chapters.append(button);

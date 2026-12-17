@@ -1,5 +1,6 @@
 import {describe,it,expect} from 'vitest';
-import {boardAt} from './departure-board';
+import {boardAt,roseReviewEnd} from './departure-board';
+import {departureCues} from './departure-sound';
 import {departureAt} from './departure-time';
 
 describe.each([false,true])('cut-in board flight=%s',flight=>{
@@ -7,9 +8,9 @@ describe.each([false,true])('cut-in board flight=%s',flight=>{
  const at=(delta:number)=>boardAt(release+delta,release);
  it('finds every cut from the audio clock even when seeking backward',()=>{
   expect(at(-.6).shot).toBe('grip');
-  expect(at(-4.071).shot).toBe('clear');
+  expect(at(-4.181).shot).toBe('clear');
   expect(at(-4.07).shot).toBe('rose');
-  expect(at(-2.88).shot).toBe('clear');
+  expect(at(-2.88).shot).toBe('rose');
   expect(at(-1.85).shot).toBe('ash');
   expect(at(-1.6).lifted).toBe(false);
   expect(at(-1.37).lifted).toBe(true);
@@ -23,6 +24,28 @@ describe.each([false,true])('cut-in board flight=%s',flight=>{
   expect(at(.4).shot).toBe('clear');
  });
 });
-it('leaves the complete mid-fold silhouette uncovered',()=>{
- for(let t=6.22;t<7.25;t+=1/120)expect(boardAt(t,9.1).shot).toBe('clear');
+describe.each([false,true])('Rose clearance flight=%s',flight=>{
+ const {release,finish}=departureAt(0,flight);
+ const [call]=departureCues(release,finish,0);
+ const frame=(age:number)=>boardAt(call.at+age,release);
+ it('stays visible through the radio tail, including the solo replay',()=>{
+  for(let i=0;i<call.duration;i+=1/120)expect(frame(i).shot).toBe('rose');
+  expect(frame(call.duration).reveal).toBe(1);
+  expect(release+roseReviewEnd).toBeGreaterThan(call.at+call.duration);
+  expect(frame(2.22).shot).toBe('ash');
+ });
+ it('keeps the call sign pause, second phrase and closed finish on seek',()=>{
+  expect(frame(2.10).clearance?.cel).toBe(0);
+  expect(frame(1.76).clearance?.cel).toBe(3);
+  expect(frame(1.61).clearance?.cel).toBe(4);
+  expect(frame(1.33).clearance?.cel).toBe(2);
+  expect(frame(.85).clearance?.cel).toBe(0);
+  expect(frame(.18).clearance?.cel).toBe(3);
+ });
+ it('settles outside the central fold before the second phrase',()=>{
+  const scale=frame(1.0).clearance!.scale;
+  expect(scale).toBeLessThanOrEqual(.78);
+  expect(1-scale*(1-.618)).toBeGreaterThan(.70);
+  expect(frame(1.93).clearance!.scale).toBeCloseTo(scale);
+ });
 });

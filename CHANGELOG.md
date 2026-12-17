@@ -1,3 +1,6 @@
+## v0.5.352 — Rose clearance in the departure storyboard
+- Keep Rose visible until the end of R7B in both forms and the solo replay. Time the OP portrait's mouth and lower lip shadow to her recording. Narrow the inset during the pause so the center stays clear. Keep Ash, throttle, K2 and the production flow unchanged.
+
 ## v0.5.351 — Vanguard frontline conversion
 - Convert a nearby blade disengagement into a five-second local press when paid friendly ground troops can exploit it; clear actual objective defenders with legal landings and normal attacks. Preserve urgent missions, existing logistics and all stats/cards. Add field and objective diagnostics, focused regression and paired AI comparison.
 

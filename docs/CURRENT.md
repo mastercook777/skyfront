@@ -1,6 +1,10 @@
-# Current handoff — v0.5.351
+# Current handoff — v0.5.352
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Departure storyboard · v0.5.352
+
+[Phone review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&board=1&rev=352). Tap SORTIE and pause for 01 Rose or replay the three cuts. Rose stays through the complete R7B clearance and gives the folding rig room during the pause. Retain the OP art for eyes and grip. K2 remains the default. Review the performance before commissioning additional cels. No production handoff.
 
 ## Vanguard frontline conversion · v0.5.351
 
@@ -13,10 +17,6 @@ Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [
 ## Bastion upgrade pool and Vanguard blade AI · v0.5.344
 
 [Play Bastion vs Vanguard](https://mastercook777.github.io/skyfront/game-astra.html?model=bastion&battle=1&camera=battle&rev=344) · [Play Vanguard vs Bastion](https://mastercook777.github.io/skyfront/game.html?prepare=1&rival=bastion&rev=344) · [Balance Lab](https://mastercook777.github.io/skyfront/balance.html?rev=344). Bastion has four initial exclusive passives plus nine shared cards; no baseline weapon changes. Vanguard commits to a legal near-target air landing or running blade approach; normal swap/windup and melee damage remain intact. Report includes rivalVanguardAI rush, landing and strike data. TypeScript and 50 focused tests passed; phone playtest pending.
-
-## Departure storyboard · v0.5.350
-
-[Phone review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&board=1&rev=350). K2 accepted and default in full rehearsals. Board 01 uses existing OP art to block Rose, eyes and throttle. Pause to compare with pure 3D or replay. Both forms follow the same release-relative marks. Awaiting timing and composition review before dedicated art or animation refinement. No production battle handoff.
 
 ## Hero loss · production v0.5.349
 
