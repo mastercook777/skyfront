@@ -18,6 +18,7 @@ import {advanceGait,strideRatio,footContacts} from './gait';
 import {defaults} from './sim';
 import {deck,model,type Card,type Soldier} from './army';
 import {Hero,baseHeroHP,bastionHeroDeck,type HeroFrame} from './hero';
+import {chooseVanguardUpgrade} from './vanguard-upgrades';
 import {BASTION_GROUND_SPEED,BASTION_ESCAPE_COOLDOWN,BASTION_ESCAPE_RANGE,BASTION_ESCAPE_REACTION,chooseBastionEscape,BastionRivalCombat,type BastionTarget} from './bastion/ai';
 import {GATLING_INTERVAL,gatlingPairDamage} from './bastion/gatling';
 import {Melee,bastionMelee,vanguardMelee} from './melee';
@@ -169,7 +170,18 @@ export class Rival{
   this.root.visible=true;const formStats=this.bastion?this.bastionAI:this.vanguardAI;if(this.ground&&this.form>.985)formStats.groundSeconds+=dt;else if(!this.ground&&this.form<.05)formStats.flightSeconds+=dt;if(hqRepairZone(p.x,p.z,-1))this.hp=Math.min(this.maxHp,this.hp+dt*18);this.cd=Math.max(0,this.cd-dt);
   this.hero.update(dt,this.kills,this.freshDeployed,territory.posts.filter(q=>q.owner==='orange').map(q=>q.name));
   if(this.hero.offers.length){const priorities=['armor','repair','salvoReload','gatlingBoost','aura','salvoMobility','gatlingSpinup','takeoff','engine','shield','reinforce','shock','cargo'];
-   const choice=this.bastion?[...this.hero.offers].sort((a,b)=>priorities.indexOf(a.id)-priorities.indexOf(b.id))[0]:this.hero.offers[Math.floor(Math.random()*this.hero.offers.length)];
+   const choice=this.bastion?[...this.hero.offers].sort((a,b)=>priorities.indexOf(a.id)-priorities.indexOf(b.id))[0]:chooseVanguardUpgrade(this.hero.offers,this.hero.chosen,(()=>{
+    const enemies=friends.filter(u=>u.hp>0&&!u.carried&&u.fall===0);
+    const allies=combat.enemies.filter(u=>u.hp>0&&!u.carried&&u.fall===0);
+    const nearby=allies.filter(u=>Math.hypot(u.root.position.x-p.x,u.root.position.z-p.z)<=12);
+    const stats=this.vanguardAI;
+    return {opponent:combat.frame,health:this.hp/this.maxHp,enemyArmor:enemies.filter(u=>isFrontArmor(u.card.id)).length,
+     enemyGround:enemies.filter(u=>!isAir(u.card.id)).length,nearbyAllies:nearby.length,
+     damagedAllies:nearby.filter(u=>u.card.hp-u.hp>=15).length,alliedCapturers:allies.filter(u=>canCapture(u.card.id)).length,
+     friendlyPosts:territory.orange,enemyPosts:territory.blue,diveLandings:stats.diveLandings,
+     flightShare:stats.flightSeconds/Math.max(1,stats.flightSeconds+stats.groundSeconds),
+     freshDrops:this.freshDeployed,fieldTransfers:this.fieldDeployed,cargoFull:this.cargo.length>=this.capacity,stockWaiting:this.ready.length>0};
+   })())!;
    const c=this.hero.choose(choice.id);if(c?.id==='armor'){const next=applyArmorUpgrade(this.hp,this.maxHp,this.respawn>0);this.maxHp=next.maxHp;this.hp=next.hp;}if(c?.id==='cargo')this.capacity++;if(c)combat.fx.pulse(p,0xffae72,4.5);}
   const targets:{x:number;z:number;unit:Soldier|null}[]=friends.filter(a=>a.hp>0&&a.fall===0&&!isAir(a.card.id)&&(!this.bastion||!a.carried)).map(a=>({x:a.root.position.x,z:a.root.position.z,unit:a}));if(playerGround&&combat.hp>0)targets.push({x:px,z:pz,unit:null});
   targets.sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z));

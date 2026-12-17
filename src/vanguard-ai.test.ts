@@ -80,3 +80,31 @@ describe('Vanguard objective pressure after a successful disengagement',()=>{
   expect(r.ground).toBe(true);
  });
 });
+
+import {heroDeck,type UpgradeId} from './hero';
+import {chooseVanguardUpgrade,type VanguardUpgradeContext} from './vanguard-upgrades';
+const cards=(...ids:UpgradeId[])=>ids.map(id=>heroDeck.find(c=>c.id===id)!);
+const upgradeContext:VanguardUpgradeContext={opponent:'bastion',health:1,enemyArmor:0,enemyGround:0,nearbyAllies:0,damagedAllies:0,alliedCapturers:3,friendlyPosts:1,enemyPosts:1,diveLandings:0,flightShare:.5,freshDrops:0,fieldTransfers:0,cargoFull:false,stockWaiting:false};
+describe('Vanguard contextual upgrade selection',()=>{
+ const pick=(offers:UpgradeId[],chosen:UpgradeId[]=[],context:Partial<VanguardUpgradeContext>={})=>chooseVanguardUpgrade(cards(...offers),cards(...chosen),{...upgradeContext,...context})?.id;
+ it('prioritizes armor over idle transport while under fire',()=>expect(pick(['armor','cargo','aura'],[],{health:.45})).toBe('armor'));
+ it('uses repair for attrition and aura for a supported push',()=>{
+  expect(pick(['pierce','engine','repair'],[],{health:.5,damagedAllies:3})).toBe('repair');
+  expect(pick(['pierce','engine','aura'],[],{nearbyAllies:4})).toBe('aura');
+ });
+ it('recognizes armored opponents and missile synergy',()=>{
+  expect(pick(['pierce','shield','shock'],[],{enemyArmor:4})).toBe('pierce');
+  expect(pick(['missileCycle','takeoff','reinforce'],['missiles'])).toBe('missileCycle');
+ });
+ it('keeps logistics useful for real transport but discourages repeat logistics without demand',()=>{
+  expect(pick(['pierce','cargo','shock'],[],{cargoFull:true,stockWaiting:true,fieldTransfers:5})).toBe('cargo');
+  expect(pick(['twin','takeoff','shock'],['cargo','engine'],{diveLandings:3})).toBe('twin');
+ });
+ it('selects only an offered card and applies the original armor effect in live Rival',()=>{
+  const {r,step}=fixture();r.hp=75;
+  r.hero.offers=cards('armor','cargo','aura');step();
+  expect(r.hero.chosen.map(c=>c.id)).toEqual(['armor']);
+  expect(r.maxHp).toBe(175);expect(r.hp).toBe(100);expect(r.capacity).toBe(3);
+  expect(chooseVanguardUpgrade([],[],upgradeContext)).toBeUndefined();
+ });
+});

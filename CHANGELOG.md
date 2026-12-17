@@ -1,3 +1,6 @@
+## v0.5.356 — Contextual Vanguard AI upgrades
+- Choose from legal upgrade offers based on health, opposing units, supported pushes, dive approaches and actual logistics use instead of randomly choosing. No balance, card effects, player upgrade rules or Bastion behavior changed. 18 paired AI matches and regression tests.
+
 ## v0.5.355 — Live after-action report
 - Ship the approved Rose and Ash result screen in Hub and direct battles. Share five P02-R7 result takes with the radio preloader, stop voices on exit and retain the isolated outcome samples.
 
