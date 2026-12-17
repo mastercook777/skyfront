@@ -1,3 +1,5 @@
+import {createBastion} from './bastion/rig';
+import {createVanguardDisplayMech} from './vanguard-production';
 import * as T from 'three';
 import {describe,it,expect,vi} from 'vitest';
 import {HeroCrash} from './hero-crash';
@@ -32,15 +34,39 @@ describe('hero loss presentation',()=>{
   const {scene,model,fx,crash,geo,m}=rig();model.position.y=y;
   const disposed=vi.fn();geo.addEventListener('dispose',disposed);m.addEventListener('dispose',disposed);
   crash.start([model],model.position,.8,y?0:1,heavy,12);
-  expect(crash.phase).toBe(y?'fall':'collapse');
+  expect(crash.phase).toBe(y?'fall':'disable');
   const start=crash.root.position.clone();
   crash.update(0);expect(crash.root.position.equals(start)).toBe(true);
   for(let i=0;i<19;i++)crash.update(.05);
-  if(!y)expect(crash.phase).toBe(heavy?'collapse':'debris');
+  if(!y)expect(crash.phase).toBe('disable');
   for(let i=0;i<75;i++)crash.update(.05);
-  expect(fx.heroImpact).toHaveBeenCalledOnce();expect(fx.heroSmoke).toHaveBeenCalled();
+  expect(fx.heroImpact).toHaveBeenCalledOnce();if(y)expect(fx.heroSmoke).toHaveBeenCalled();else expect(fx.heroSmoke).not.toHaveBeenCalled();
   expect(crash.active).toBe(false);expect(scene.children).toEqual([model]);
   crash.dispose();expect(disposed).not.toHaveBeenCalled();
+ });
+ it.each([false,true])('keeps a knee grounded and preserves original panels, heavy=%s',heavy=>{
+  const {scene,crash,fx}=rig(),model=heavy?createBastion(false):createVanguardDisplayMech();
+  if('update' in model)model.update(1);
+  scene.add(model.root);model.root.visible=true;model.root.position.set(5,0,2);
+  const before=model.pelvis.position.clone(),materials=new Set(),paint=new Map<T.Material,string>();
+  model.root.traverse(o=>{if(o instanceof T.Mesh){materials.add(o.material);if(o.material.color)paint.set(o.material,o.material.color.getHexString());}});
+  crash.start([model.root],model.root.position,0,1,heavy,0,model);
+  crash.update(1.08);
+  const point=(name:string)=>crash.root.getObjectByName(name)!.getWorldPosition(new T.Vector3());
+  const left=point('loss-knee-0'),right=point('loss-knee-1'),foot=point('loss-foot-1');
+  expect(crash.phase).toBe('disable');expect(fx.heroImpact).not.toHaveBeenCalled();
+  expect(left.y).toBeGreaterThan(.1);expect(left.y).toBeLessThan(.62);
+  expect(right.y-left.y).toBeGreaterThan(.89);expect(foot.y).toBeLessThan(.42);
+  expect(crash.root.position.distanceTo(model.root.position)).toBeLessThan(.001);
+  expect(model.pelvis.position.equals(before)).toBe(true);
+  crash.update(.55);expect(crash.phase).toBe('debris');
+  expect(crash.root.children.length).toBeGreaterThan(4);
+  const survivors=new Set();
+  crash.root.traverse(o=>{if(o instanceof T.Mesh)survivors.add(o.material);});
+  expect(survivors.size).toBeGreaterThan(3);
+  expect([...survivors].some(m=>materials.has(m))).toBe(true);
+  for(const [mat,color] of paint)expect((mat as T.MeshStandardMaterial).color.getHexString()).toBe(color);
+  crash.dispose();
  });
  it('cancels an unfinished crash on reset',()=>{
   const {crash,scene,model,fx}=rig();crash.start([model],model.position,0,1,false,0);

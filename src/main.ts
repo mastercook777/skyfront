@@ -45,6 +45,7 @@ import {LockOnWeapon,SpecialWeaponInput,LOCK_RANGE} from './special-weapon';
 import {FullSalvoWeapon,BASTION_TEST_RELOAD,FULL_SALVO_RANGE,FULL_SALVO_HALF_ANGLE,FULL_SALVO_SECONDS,FULL_SALVO_WAVES,salvoPoint,sweepAngle,salvoRecoil,salvoDragHeading,salvoBackstepBlend} from './bastion/full-salvo';
 import {LockDisplay} from './lock-display';
 import {POST_X,HQ_X,FIELD_X,FIELD_Z,LIMIT_X,LIMIT_Z,walkable,safeStep,cityFlightHeight} from './map';
+import type {LossRig} from './hero-disable';
 import {HeroCrash} from './hero-crash';
 import './respawn.css';
 import {applyArmorUpgrade,Match,HQ_HP,MATCH_SECONDS,RESPAWN_SECONDS} from './match';
@@ -64,7 +65,7 @@ import {transitionTo} from './scene-transit';
 import {SceneScope} from './scene-scope';
 type GroundTrial={pose:typeof poseMech;groundSpeed?(base:number):number;advance?(phase:number,distance:number,stride:number):number;plant?(m:ReturnType<typeof createMech>,phase:number,dt:number):void;start:Vec;rate:number;reset():void;redraw():boolean;input(dt:number,manual:boolean,ground:boolean,ready:boolean):Vec|undefined};
 type BattleGroundMotion={pose:typeof poseMech;setBackstep?(weight:number):void;plant(m:ReturnType<typeof createMech>,phase:number,dt:number):void;advance(phase:number,distance:number,stride:number):number;resetContact():void};
-type PlayableLabRig={root:T.Group;feet:T.Group[];muzzles:T.Object3D[];salvoPorts?:T.Object3D[][];advance?(phase:number,distance:number,stride:number):number;update(form:number,phase?:number,stride?:number,aim?:number|null,frame?:PlayableFrame):void};
+type PlayableLabRig=LossRig&{muzzles:T.Object3D[];salvoPorts?:T.Object3D[][];advance?(phase:number,distance:number,stride:number):number;update(form:number,phase?:number,stride?:number,aim?:number|null,frame?:PlayableFrame):void};
 export type PracticeReview={rate:number;bastionDemo?:boolean;run?:(distance:number,drawSaber?:boolean)=>void};
 export type BattleMechVisual={frame?:HeroFrame;review?:PracticeReview;createPlayable?:()=>PlayableLabRig;backstepPreview?:boolean;createRetreat?:()=>RetreatController;trial?:GroundTrial;createGroundMotion?:()=>BattleGroundMotion;create:typeof createMech;pose:typeof poseMech;aircraft?:()=>T.Group;matchForms?:(plane:T.Group,mech:ReturnType<typeof createMech>)=>void;packForm?:(bridge:TransformationRig)=>void};
 export function mountBattle(scope:SceneScope,route=new URL(location.href),mechVisual:BattleMechVisual=vanguardVisual){
@@ -155,11 +156,11 @@ if(playerCrash&&rivalCrash){
  scope.own(()=>{playerCrash.dispose();rivalCrash.dispose();});
  combat.onHeroDown=side=>{
   if(side==='rival'){
-   rivalCrash.start([rival.root],rival.root.position,rival.heading,rival.form,rivalFrame==='bastion',0);
+   rivalCrash.start([rival.root],rival.root.position,rival.heading,rival.form,rivalFrame==='bastion',0,rival.bastion?.rig??rival.mech??undefined);
    rival.root.visible=false;
   }else{
    const roots=playable?[playable.root]:[plane,mech.root,transformation.root];
-   playerCrash.start(roots,plane.position,pilot.heading,form,battleFrame==='bastion',Math.hypot(pilot.vx,pilot.vz));
+   playerCrash.start(roots,plane.position,pilot.heading,form,battleFrame==='bastion',Math.hypot(pilot.vx,pilot.vz),playable??mech);
   }
  };
 }
@@ -171,11 +172,11 @@ if(downReview){
  el('heroHud').querySelector('.cl-live-hero')!.append(respawn);
 }
 const seconds=respawn.querySelector('b');
-let reviewDelay=0;
+let reviewDelay=0,reviewClose=false;
 function actionPadBadge(b:HTMLElement,key:string){let n=b.querySelector<HTMLElement>('.pad-action-key');if(!n){n=document.createElement('span');n.className='pad-key pad-action-key';n.setAttribute('aria-hidden','true');b.append(n);}n.dataset.padKey=key;n.textContent=key;}
 function renderTransformIcon(){const b=el('transform');b.innerHTML=ground?'<span class="hudIcon icon-flight" aria-hidden="true"></span><span class="legacyGlyph" aria-hidden="true">⇅</span><small>TAKE OFF</small><span class="actionState" id="action-transformState"></span>':'<span class="hudIcon icon-land" aria-hidden="true"></span><span class="legacyGlyph" aria-hidden="true">⇅</span><small>LAND</small><span class="actionState" id="action-transformState"></span>';b.setAttribute('aria-label',ground?'Take off and transform':'Land and transform');actionPadBadge(b,padLabels.transform);}
 function transform(){if(fullSalvo?.active)return;if(simBuilding||!el('deckDialog').hidden||match.outcome!=='playing'||combat.hp<=0||form>.025&&form<.975)return;if(!ground&&!walkable(pilot.x,pilot.z)){army.message='Cannot land here · move to open ground.';return;}if(fullSalvo){cancelSpecial();fullSalvo.reset();if(sector)sector.visible=false;}ground=!ground;el('transform').setAttribute('aria-pressed',String(ground));renderTransformIcon();}
-function frustumTarget(){if(session==='playground'&&facilityView&&!map)return 12;if(session==='playground'&&inspectMech&&!map)return !ground?aircraftInspectionHalf(plane,el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight)):inspectAngle==='head'?1.15:inspectAngle==='three'?5.2:3.45;const aspect=el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight);return map?Math.max(FIELD_Z*.81+5,(FIELD_X+3)/Math.max(.5,aspect)):Math.min(trainingCameraHalf(form,session==='playground'&&!simRequested&&!bastionBattleView)/config.zoom,(FIELD_X-2)/Math.max(.5,aspect));}
+function frustumTarget(){if(downReview&&reviewClose&&!map)return 10.3;if(session==='playground'&&facilityView&&!map)return 12;if(session==='playground'&&inspectMech&&!map)return !ground?aircraftInspectionHalf(plane,el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight)):inspectAngle==='head'?1.15:inspectAngle==='three'?5.2:3.45;const aspect=el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight);return map?Math.max(FIELD_Z*.81+5,(FIELD_X+3)/Math.max(.5,aspect)):Math.min(trainingCameraHalf(form,session==='playground'&&!simRequested&&!bastionBattleView)/config.zoom,(FIELD_X-2)/Math.max(.5,aspect));}
 const viewportSize=new T.Vector2();
 let entryResizePending=false,entryResizeCount=0;
 function resize(){const w=el('viewport').clientWidth,h=el('viewport').clientHeight;if(!w||!h)return;renderer.getSize(viewportSize);if(viewportSize.x!==w||viewportSize.y!==h){if(entryQuality){entryResizePending=true;entryResizeCount++;game.dataset.sortieResizeDeferred=String(entryResizeCount);return;}renderer.setSize(w,h,false);}updateCameraFrustum(w/h);}
@@ -1045,6 +1046,9 @@ if(downReview){
   };
   bar.append(button);
  }
+ const close=document.createElement('button');close.textContent='近看';
+ close.onclick=()=>{reviewClose=!reviewClose;close.textContent=reviewClose?'全景':'近看';};
+ bar.append(close);
  game.append(bar);scope.own(()=>bar.remove());
 }
 if(mechVisual.review){

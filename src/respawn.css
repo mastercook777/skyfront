@@ -16,3 +16,6 @@
 #respawnHud i:after{content:'';display:block;height:100%;background:#ffbc5b;transform:scaleX(var(--ready,0));transform-origin:left}
 #down-review{position:absolute;bottom:29%;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:32;pointer-events:auto}
 #down-review button{min-height:34px;padding:6px 12px;font-size:13px;font-weight:bold;white-space:nowrap;background:#142534ed;color:white;border:1px solid #95bad5;border-radius:3px}
+
+/* Leave the central impact and the lower debris fan clear. */
+@media (orientation:landscape){#down-review{left:max(20%,126px);bottom:50%;transform:translateY(50%);flex-direction:column;gap:4px}#down-review button{padding:5px 9px;min-height:31px}}

@@ -2,18 +2,20 @@ import * as T from 'three';
 import type {BattleFX} from './fx';
 import {surfaceY} from './vegetation';
 import {isWater} from './map';
+import {disabledPose,type LossRig} from './hero-disable';
+import {LossVfx} from './hero-loss-vfx';
 
 type Effects=Pick<BattleFX,'heroSmoke'|'heroImpact'|'burst'>;
-type Section={root:T.Group;bounds:T.Box3;offset:T.Vector3;radius:number};
+type Panel={mesh:T.Mesh;box:T.Box3;weight:number};
+type Section={group:T.Group;offset:T.Vector3;axis:T.Vector3;half:T.Vector3;speed:number;lift:number;spin:number};
 const up=new T.Vector3(0,1,0);
 const smooth=(t:number,a:number,b:number)=>T.MathUtils.smoothstep(t,a,b);
+const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 
-// Freeze the visible assembly in its heading frame. The pose may be halfway
-// between flight and ground. Only the matrices belong to this effect.
 function snapshot(roots:T.Object3D[],origin:T.Vector3,heading:number){
  const local=new T.Matrix4().makeRotationY(-heading);
  local.multiply(new T.Matrix4().makeTranslation(-origin.x,-origin.y,-origin.z));
- const bounds=new T.Box3(),parts:{mesh:T.Mesh;box:T.Box3}[]=[];
+ const bounds=new T.Box3(),parts:{mesh:T.Mesh;box:T.Box3;source:T.Mesh}[]=[];
  for(const source of roots){
   source.updateWorldMatrix(true,true);
   source.traverseVisible(node=>{
@@ -22,189 +24,175 @@ function snapshot(roots:T.Object3D[],origin:T.Vector3,heading:number){
    if(!Array.isArray(mat)&&(!mat.visible||mat.transparent&&!mat.depthWrite))return;
    const geo=node.geometry;
    if(!geo.boundingBox)geo.computeBoundingBox();
-
    for(let o:T.Object3D|null=node;o&&o!==source;o=o.parent)if(o.userData.carriedUnit)return;
    const mesh=new T.Mesh(geo,mat);
    mesh.matrixAutoUpdate=false;mesh.matrix.multiplyMatrices(local,node.matrixWorld);
    const box=geo.boundingBox.clone().applyMatrix4(mesh.matrix);
    if(box.isEmpty())return;
-   mesh.userData.extent=box.getSize(new T.Vector3()).lengthSq();
-   parts.push({mesh,box});bounds.union(box);
+   parts.push({mesh,box,source:node});bounds.union(box);
   });
  }
  return {parts,bounds};
 }
 
-// Transient faceted fire and smoke, one instanced draw per downed hero.
-// Each puff retains its world position while the airframe moves away.
-class Plume{
- private geo=new T.IcosahedronGeometry(1,1);
- private mat=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
- private mesh=new T.InstancedMesh(this.geo,this.mat,32);
- private pose=new T.Object3D();
- private color=new T.Color();
- private trail:T.Vector3[]=[];
- constructor(){
-  const p=this.geo.getAttribute('position'),rgb=[];
-  for(let i=0;i<p.count;i++){
-   const k=.73+.23*p.getY(i)+.08*Math.sin(Math.floor(i/3)*2.4);
-   rgb.push(k,k,k);
-  }
-  this.geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
-  this.mesh.name='hero-crash-plume';this.mesh.frustumCulled=false;this.mesh.count=0;
- }
- sample(point:T.Vector3){this.trail.unshift(point.clone());if(this.trail.length>9)this.trail.pop();}
- draw(scene:T.Scene,impact:T.Vector3,age:number){
-  const mesh=this.mesh;mesh.count=0;
-  const puff=(p:T.Vector3,x:number,y:number,z:number,r:number,h:number,c:number)=>{
-   if(r<=.01)return;
-   const o=this.pose;
-   o.position.set(p.x+x,p.y+y,p.z+z);o.scale.set(r,h,r*.88);o.rotation.y=mesh.count*2.4;o.updateMatrix();
-   mesh.setMatrixAt(mesh.count,o.matrix);mesh.setColorAt(mesh.count++,this.color.setHex(c));
-  };
-  this.trail.forEach((p,i)=>{
-   const t=i*.078+Math.max(0,age),r=(.36+.57*t)*(1-smooth(t,.38,.95));
-   puff(p,.45*t,.24+1.9*t,.2*Math.sin(i*3),r,r*1.2,t<.09?0xffd05b:t<.18?0xff661d:t<.43?0x433e42:0x66605c);
-  });
-  if(age>=0){
-   const wet=isWater(impact.x,impact.z),fade=1-smooth(age,.39,1.53);
-   for(let i=0;i<7;i++){
-    const a=i*2.4,d=.3+Math.min(1,age*2)*(1.35+i%3*.37);
-    const x=Math.sin(a)*d,z=Math.cos(a)*d,delay=.04*(i%3);
-    const u=Math.max(0,age-delay),r=(.32+.86*smooth(u,0,.25))*(1-smooth(u,.38,1.26+i%3*.17));
-    puff(impact,x+.7*u,.6+u*(1.25+i%3*.69),z,r,r*1.2,wet?0xaacddc:u<.16?0xff9324:u<.33?0xca5623:u<.68?0x40393c:0x625e5d);
-    const flame=(.8+i%3*.23)*(1-smooth(u,.12,.6));
-    puff(impact,x*.62,.6+u*1.4,z*.62,flame,flame*(1.3+i%2*.65),u<.18?0xffee99:0xff7515);
-   }
-   puff(impact,.45*age,1.2+age*2.1,0,1.35*fade,1.7*fade,age<.21?0xfff3ae:age<.45?0xff8626:0x3c383b);
-  }
-  if(!mesh.parent)scene.add(mesh);
-  mesh.visible=mesh.count>0;mesh.instanceMatrix.needsUpdate=true;
-  if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
- }
- clear(){this.mesh.removeFromParent();this.trail=[];}
- dispose(){this.clear();this.mesh.dispose();this.mat.dispose();this.geo.dispose();}
-}
-
 export class HeroCrash{
- private plume=new Plume();
+ private light?:LossVfx;
  readonly root=new T.Group();
  private sections:Section[]=[];
+ private pose?:ReturnType<typeof disabledPose>;
  private age=0;
  private nextSmoke=0;
- private origin=new T.Vector3();
- private drift=new T.Vector3();
+ private origin=v();
+ private drift=v();
  private yaw=new T.Quaternion();
- private halfHeight=0;
  private roll=1;
  private airborne=false;
+ private heavy=false;
  private broken=false;
  private duration=0;
- private point=new T.Vector3();
- private scorch=new T.MeshStandardMaterial({color:0x393947,roughness:.95});
+ private point=v();
+ private impact=v();
+ private burnt=new Map<T.Material,T.Material>();
+ private chip(m:T.Material){
+  if(!('color' in m)||!(m.color instanceof T.Color))return m;
+  let worn=this.burnt.get(m);
+  if(!worn){
+   worn=m.clone();
+   const paint=worn as T.MeshStandardMaterial;
+   paint.color.multiplyScalar(.47).lerp(new T.Color(0x463738),.17);
+   paint.emissive?.multiplyScalar(.09);
+   this.burnt.set(m,worn);
+  }
+  return worn;
+ }
+ private matrix=new T.Matrix4();
  get active(){return this.root.parent!==null;}
- get phase(){return !this.active?'clear':this.broken?'debris':this.airborne?'fall':'collapse';}
+ get phase(){return !this.active?'clear':this.broken?'debris':this.airborne?'fall':'disable';}
  constructor(private scene:T.Scene,private fx:Effects){this.root.name='hero-crash';}
- clear(){this.plume.clear();this.root.removeFromParent();this.root.clear();this.sections=[];}
- dispose(){this.clear();this.plume.dispose();this.scorch.dispose();}
+ clear(){this.light?.clear();this.root.removeFromParent();this.root.clear();this.sections=[];this.pose=undefined;for(const mat of this.burnt.values())mat.dispose();this.burnt.clear();}
+ dispose(){this.clear();this.light?.dispose();this.light=undefined;}
 
- start(roots:T.Object3D[],position:T.Vector3,heading:number,form:number,heavy:boolean,speed:number){
+ start(roots:T.Object3D[],position:T.Vector3,heading:number,form:number,heavy:boolean,speed:number,rig?:LossRig){
   this.clear();
   const {parts,bounds}=snapshot(roots,position,heading);
   if(!parts.length){this.fx.burst(position,true);return;}
-  this.age=this.nextSmoke=0;this.broken=false;
-  const center=bounds.getCenter(new T.Vector3()),size=bounds.getSize(new T.Vector3());
+  this.light??=new LossVfx();
+  this.age=this.nextSmoke=0;this.broken=false;this.heavy=heavy;
   this.yaw.setFromAxisAngle(up,heading);
-  this.origin.copy(center).applyQuaternion(this.yaw).add(position);
-  this.halfHeight=size.y*.5;
   this.airborne=form<.75&&position.y>1;
-  this.duration=this.airborne?T.MathUtils.clamp(Math.sqrt(this.origin.y/6),.7,1.35):heavy?1.16:.91;
+  const center=bounds.getCenter(v());
+  this.origin.copy(center).applyQuaternion(this.yaw).add(position);
+  this.duration=this.airborne?T.MathUtils.clamp(Math.sqrt(this.origin.y/6),.7,1.35):heavy?1.53:1.28;
   this.roll=Math.sin(heading)>=0?1:-1;
-  this.drift.set(-this.roll*(this.airborne?1.15:.45),0,this.airborne?Math.min(8,3.6+speed*.25):this.halfHeight*.84).applyQuaternion(this.yaw);
-  const groups=new Map<number,Section>();
-  for(const {mesh,box} of parts){
-   const p=box.getCenter(new T.Vector3()).sub(center);
-   const side=Math.abs(p.x)<size.x*.14?1:p.x<0?0:2;
-   const band=this.airborne?p.z/size.z:p.y/size.y;
-   const key=side+(band<-.16?0:band>.16?6:3);
-   let section=groups.get(key);
-   if(!section){
-    section={root:new T.Group(),bounds:new T.Box3(),offset:new T.Vector3(),radius:0};
-    groups.set(key,section);this.sections.push(section);this.root.add(section.root);
-   }
-   section.bounds.union(box);section.root.add(mesh);
+  this.drift.set(-this.roll*1.15,0,Math.min(8,3.6+speed*.25)).applyQuaternion(this.yaw);
+  const assembly=new T.Group();this.root.add(assembly);
+  this.root.quaternion.copy(this.yaw);
+  if(!this.airborne&&rig?.root.visible&&rig.legs.length===2){
+   rig.root.getWorldPosition(this.origin);rig.root.getWorldQuaternion(this.yaw);
+   this.root.quaternion.copy(this.yaw);rig.root.getWorldScale(assembly.scale);
+   this.pose=disabledPose(rig,assembly);
+   for(const p of parts)this.pose.mount(p.source,p.mesh);
+  }else{
+   // Retain the visible conversion pose when the mech is still stowed.
+   const offset=new T.Matrix4().makeTranslation(-center.x,-center.y,-center.z);
+   for(const p of parts){p.mesh.matrix.premultiply(offset);assembly.add(p.mesh);}
   }
-  for(const s of this.sections){
-   const pivot=s.bounds.getCenter(new T.Vector3());
-   s.root.position.copy(pivot).sub(center);s.offset.copy(s.root.position);
-   for(const child of s.root.children)child.matrix.premultiply(new T.Matrix4().makeTranslation(-pivot.x,-pivot.y,-pivot.z));
-   s.radius=Math.min(.65,s.bounds.getSize(new T.Vector3()).length()*.14);
-  }
-  this.root.position.copy(this.origin);this.root.quaternion.copy(this.yaw);
-  this.scene.add(this.root);
+  this.root.position.copy(this.origin);this.scene.add(this.root);
   this.fx.burst(this.origin,false);
  }
 
+ // Rebase each panel at the instant of separation, keeping the paint, trim
+ // and mechanical relief on the largest assemblies. Never modify the rig.
+ private separate(){
+  this.root.updateWorldMatrix(true,true);
+  const buckets=new Map<number,Panel[]>();
+  const inv=this.yaw.clone().invert();
+  this.root.traverse(o=>{
+   if(!(o instanceof T.Mesh))return;
+   o.matrix.copy(o.matrixWorld);
+   const box=o.geometry.boundingBox.clone().applyMatrix4(o.matrix) as T.Box3;
+   const p=box.getCenter(v()).sub(this.impact).applyQuaternion(inv);
+   const size=box.getSize(v());
+   const side=Math.abs(p.x)<.51?0:Math.sign(p.x)*(Math.abs(p.x)>1.58?2:1);
+   const band=this.airborne?p.z:p.y;
+   const k=side+(band<-.83?-10:band>.85?10:0);
+   const panels=buckets.get(k)??[];
+   panels.push({mesh:o,box,weight:size.x*size.y+size.z*(size.x+size.y)});
+   buckets.set(k,panels);
+  });
+  this.pose=undefined;this.root.clear();this.root.quaternion.identity();this.root.position.copy(this.impact);
+  let i=0;
+  for(const panels of buckets.values()){
+   const group=new T.Group(),box=new T.Box3();
+   const kept=panels.sort((a,b)=>b.weight-a.weight).slice(0,10);
+   for(const p of kept)box.union(p.box);
+   const center=box.getCenter(v()),half=box.getSize(v()).multiplyScalar(.5);
+   const local=new T.Matrix4().makeTranslation(-center.x,-center.y,-center.z);
+   for(const [index,p] of kept.entries()){
+    // Keep the smaller edge trims intact against heat-darkened shell panels.
+    const m=p.mesh.material;
+    if(index<4)p.mesh.material=Array.isArray(m)?m.map(x=>this.chip(x)):this.chip(m);
+    p.mesh.matrix.premultiply(local);p.mesh.castShadow=true;p.mesh.receiveShadow=true;
+    group.add(p.mesh);
+   }
+   const offset=center.sub(this.impact),bulk=Math.min(1,half.length()*.56);
+   const axis=v(Math.cos(i*2.4),.33*Math.sin(i*5),Math.sin(i*2.4)).normalize();
+   const speed=(9.4-5.4*bulk)*(.79+.12*(i%4));
+   this.sections.push({group,offset,axis,half,speed,lift:3.3+(i*7%5)*.91,spin:(i%2?-1:1)*(10-6*bulk)});
+   group.position.copy(offset);this.root.add(group);i++;
+  }
+ }
+
+ private debris(age:number){
+  this.sections.forEach(({group,offset,axis,half,speed,lift,spin},i)=>{
+   const a=Math.atan2(offset.x,offset.z)+.41*Math.sin(i*11);
+   const travel=speed*(1-Math.exp(-2.3*age))*.72;
+   const p=group.position.copy(offset);
+   p.x+=Math.sin(a)*travel;p.z+=Math.cos(a)*travel;
+   const x=this.impact.x+p.x,z=this.impact.z+p.z;
+   const floor=surfaceY(x,z)-this.impact.y;
+   const hit=(lift+Math.sqrt(lift*lift+40*Math.max(0,offset.y-floor-half.y)))/20;
+   const bounce=Math.max(0,age-hit);
+   group.quaternion.setFromAxisAngle(axis,spin*(Math.min(age,hit)+.105*(1-Math.exp(-6*bounce))));
+   // Project the rotating bounds on the ground normal for a soft landing.
+   const e=this.matrix.makeRotationFromQuaternion(group.quaternion).elements;
+   const support=.64*(Math.abs(e[1])*half.x+Math.abs(e[5])*half.y+Math.abs(e[9])*half.z);
+   const wet=isWater(x,z),sink=smooth(age,wet?.6:1.96+i%4*.07,wet?1.32:2.89);
+   const ballistic=offset.y+lift*age-10*age*age;
+   const rebound=wet?0:Math.max(0,2.55*bounce-10*bounce*bounce);
+   p.y=Math.max(floor+support+rebound,ballistic)-sink*(support+.57);
+   group.scale.setScalar(1-smooth(sink,.44,1));
+  });
+ }
  update(dt:number){
   if(!this.active||dt<=0)return;
   this.age+=dt;
   const t=Math.min(1,this.age/this.duration),air=this.airborne;
   if(!this.broken){
-   const kick=Math.sin(Math.PI*Math.min(1,t/.35));
-   const pitch=air?.58*t*t-.12*kick:1.41*t*t-.20*kick;
-   const bank=this.roll*(air?2.42*t*t+.32*t:.46*t*t+.09*kick);
-   this.root.quaternion.copy(this.yaw).multiply(new T.Quaternion().setFromEuler(new T.Euler(pitch,0,bank,'YXZ')));
-   this.root.position.copy(this.origin).addScaledVector(this.drift,air?t*(1.25-.25*t):t*t);
-   const floor=surfaceY(this.root.position.x,this.root.position.z);
-   this.root.position.y=air?T.MathUtils.lerp(this.origin.y,floor+.72,t*t):
-    Math.max(floor+.58,this.origin.y-this.halfHeight*(1-Math.cos(pitch))-.26*smooth(t,.28,.58));
-   // Knees give way first. The shoulders lag the torso before the impact.
-   if(!air)for(const s of this.sections){
-    const leg=s.offset.y<-.24*this.halfHeight;
-    s.root.rotation.x=leg?-.68*smooth(t,.18,.64):-.19*Math.sin(Math.PI*t);
-    if(leg)s.root.position.y=s.offset.y+.28*smooth(t,.18,.64);
+   if(air){
+    const kick=Math.sin(Math.PI*Math.min(1,t/.35));
+    const pitch=.58*t*t-.12*kick,bank=this.roll*(2.42*t*t+.32*t);
+    this.root.quaternion.copy(this.yaw).multiply(new T.Quaternion().setFromEuler(new T.Euler(pitch,0,bank,'YXZ')));
+    this.root.position.copy(this.origin).addScaledVector(this.drift,t*(1.25-.25*t));
+    const floor=surfaceY(this.root.position.x,this.root.position.z);
+    this.root.position.y=T.MathUtils.lerp(this.origin.y,floor+.72,t*t);
+    if(this.age>=this.nextSmoke){
+     this.point.set(1.04*this.roll,.64,-1.65).applyQuaternion(this.root.quaternion).add(this.root.position);
+     this.light!.sample(this.point,this.age);this.fx.heroSmoke(this.point,t);this.nextSmoke=this.age+.051;
+    }
+    this.impact.copy(this.root.position);
+   }else{
+    this.pose?.pose(t);
+    this.impact.copy(this.origin);
+    if(this.pose)this.impact.y+=(4.08-1.63*smooth(t,.08,.51))*this.root.children[0].scale.y;
    }
-   if(this.age>=this.nextSmoke){
-    this.point.set(1.04*this.roll,air?.64:.94,air?-1.65:.48).applyQuaternion(this.root.quaternion).add(this.root.position);
-    this.plume.sample(this.point);this.fx.heroSmoke(this.point,t);this.nextSmoke=this.age+.075;
+   if(t>=1){
+    this.broken=true;this.fx.heroImpact(this.impact);this.separate();
    }
-   if(t<1){this.plume.draw(this.scene,this.root.position,-1);return;}
-   this.broken=true;
-   this.fx.heroImpact(this.root.position);
-   // Rebase the separated panels in world axes for ballistic motion.
-   for(const s of this.sections){
-    s.offset.copy(s.root.position).applyQuaternion(this.root.quaternion);
-    s.root.quaternion.premultiply(this.root.quaternion);
-   }
-   this.root.quaternion.identity();
   }
   const age=this.age-this.duration;
-  if(age>=2.65){this.clear();return;}
-  this.plume.draw(this.scene,this.root.position,age);
-  this.sections.forEach((s,i)=>{
-   const a=Math.atan2(s.offset.x,s.offset.z)+.25*Math.sin(i*11);
-   const speed=2.4+(i*7%5)*.92,vy=3.4+i%4;
-   const p=s.root.position;
-   p.copy(s.offset);
-   const travel=speed*Math.min(.95,age)*(.98-.34*Math.min(.95,age));
-   p.x+=Math.sin(a)*travel;p.z+=Math.cos(a)*travel;
-   const x=this.root.position.x+p.x,z=this.root.position.z+p.z;
-   const base=surfaceY(x,z)+s.radius-this.root.position.y;
-   const hit=(vy+Math.sqrt(vy*vy+36*Math.max(0,s.offset.y-base)))/18;
-   const bounce=Math.max(0,age-hit);
-   p.y=age<hit?Math.max(base,p.y+vy*age-9*age*age):base+Math.max(0,2.1*bounce-9*bounce*bounce);
-   if(age<hit+.16){s.root.rotateX(dt*(2.5+i%3));s.root.rotateZ(dt*(i%2?4:-4));}
-   if(age>=.24&&s.root.children.length>0){
-    // Retain only the larger chunks once the flash clears.
-    const debris=s.root.children as T.Mesh[];
-    if(debris[0].material!==this.scorch){
-     debris.sort((a,b)=>b.userData.extent-a.userData.extent);
-     for(const mesh of debris.slice(3))s.root.remove(mesh);
-     for(const mesh of s.root.children as T.Mesh[])mesh.material=this.scorch;
-    }
-   }
-   const wet=isWater(x,z),sink=smooth(age,wet?.45:1.85,wet?1.1:2.65);
-   p.y-=sink*(s.radius+1);s.root.scale.setScalar(1-sink);
-  });
+  if(age>=2.9){this.clear();return;}
+  if(this.broken)this.debris(age);
+  this.light!.draw(this.scene,this.impact,this.age,this.duration,air,this.yaw,this.heavy,this.root.children);
  }
 }

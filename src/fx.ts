@@ -189,15 +189,10 @@ export class BattleFX{
   this.particle(p,0xffcc65,.46,.09,.14,new T.Vector3(0,1.45,0));
  }
  heroImpact(p:T.Vector3){
-  const wet=isWater(p.x,p.z),ground=new T.Vector3(p.x,surfaceY(p.x,p.z)+.2,p.z);
-  this.burst(p,true);
-  this.particle(ground,wet?0xc1efff:0xffc875,1.7,8.4,.47,new T.Vector3(),true);
-  this.particle(p,0xffca5d,1.3,3.6,.26);
-  this.sparks(p,12,10);
-  for(let i=0;i<8;i++){
-   const a=i*Math.PI*.25,x=Math.cos(a),z=Math.sin(a);
-   this.cloud(ground,wet?0xa6dced:0xbfa988,.6,3.9,.93,new T.Vector3(4.4*x,wet?2.2:.35,4.4*z),.74,wet?1.6:.38);
-   if(i%2===0)this.cloud(p,0xff6e22,.83,3.1,.52,new T.Vector3(2*x,1.8,2*z),.9);
+  battleAudio.play('explosion',p,1);
+  if(!isWater(p.x,p.z)){
+   this.onGroundDisturbance?.(p.x,p.z,5.2,1.6);
+   this.mark(p,5.7,true,true);
   }
  }
  landingDust(x:number,z:number){

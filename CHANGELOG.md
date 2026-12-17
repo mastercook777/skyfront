@@ -1,3 +1,6 @@
+## v0.5.342 — Hero loss review 2
+- Kneel in place with electrical arcing before the chassis breaks up. Preserve flight motion, replace the faceted smoke with layered fire and dust, and scatter heat-darkened pieces of the original shells. Toggle the closer camera on either review page.
+
 ## v0.5.341 — Vanguard transformation sound
 - Compare F2 with two heavier mixes. Audition separate opening, folding and Quick Launch edits in the sound lab. Keep production audio unchanged.
 
