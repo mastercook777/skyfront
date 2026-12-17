@@ -31,12 +31,37 @@ export class DepartureLink{
   }
   c.restore();
  }
+ // Seed three depths from the same bank as the last real flight frame.
+ // Only transform and opacity animate while the scene thread is busy.
+ passage(still:HTMLCanvasElement){
+  const stage=document.createElement('div');
+  stage.className='sky-passage';stage.append(still);
+  const bank=this.bank??=flightCloudSheet(83,384,128);
+  for(let i=0;i<3;i++){
+   const layer=document.createElement('canvas');layer.width=896;layer.height=448;
+   const c=layer.getContext('2d');if(!c)continue;
+   if(i%2)c.setTransform(-1,0,0,1,896,0);
+   c.drawImage(bank,-270+i*64,-116+i*33,1330,676);
+   c.globalAlpha=.76;c.drawImage(bank,72-i*110,-40,1250,539);
+   // The moving banks enter from below. Feather the cropped edges
+   // before transfer so the compositor only needs transforms and opacity.
+   c.resetTransform();c.globalAlpha=1;c.globalCompositeOperation='destination-in';
+   for(const g of [c.createLinearGradient(0,0,0,448),c.createLinearGradient(0,0,896,0)]){
+    g.addColorStop(0,'transparent');g.addColorStop(.14,'black');
+    g.addColorStop(.86,'black');g.addColorStop(1,'transparent');
+    c.fillStyle=g;c.fillRect(0,0,896,448);
+   }
+   stage.append(layer);
+  }
+  return stage;
+ }
  visibility(visible:boolean){void this.audio.visibility(visible);}
  private buffer:AudioBuffer|null=null;
  private zero=0;
  private lead=0;
  private armed=false;
  private closed=false;
+ ground?:import('./departure-ground').GroundPixels;
  skipped=false;
  constructor(private release:number,track:Promise<AudioBuffer|null>|undefined,muted:boolean){
   this.audio=new BattlePreviewAudio(release+180,release);

@@ -138,9 +138,13 @@ export function terrainColor(x:number,z:number,layout?:{road:RoadSample|null;ban
  c=blend(c,pad,paving);c=blend(c,[77,82,71],(1-smooth(.03,.52,edge))*.34);}
  const variation=(detail-.5)*9+grain*4;return c.map(v=>Math.round(Math.max(0,Math.min(255,v+variation)))) as unknown as RGB;
 }
-export function terrainTexture(width=1024,height=704,battle=false){
+export function bakeField(width:number,height:number,battle:boolean){
  const bytes=new Uint8Array(width*height*4);
  for(let j=0;j<height;j++)for(let i=0;i<width;i++){const x=(i/(width-1)*2-1)*FIELD_X,z=(j/(height-1)*2-1)*FIELD_Z,c=terrainColor(x,z,undefined,battle),k=(j*width+i)*4;bytes[k]=c[0];bytes[k+1]=c[1];bytes[k+2]=c[2];bytes[k+3]=255;}
+ return bytes;
+}
+export function terrainTexture(width=1024,height=704,battle=false,pixels?:Uint8Array){
+ const bytes=pixels??bakeField(width,height,battle);
  const t=new T.DataTexture(bytes,width,height,T.RGBAFormat);t.colorSpace=T.SRGBColorSpace;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;
 }
 export type TreeStamp={x:number;z:number;h:number;yaw:number;kind:'broadleaf'|'conifer'|'scrub'|'reed';shade:number};
@@ -176,9 +180,13 @@ export function peripheralColor(x:number,z:number,battle=false):RGB{
  c=blend(c,[136,127,101],alpha*(.73+.18*n));c=blend(c,[104,117,87],smooth(2,12,d)*smooth(.52,.87,m)*.26);
  return c.map(v=>Math.round(v)) as unknown as RGB;
 }
-export function peripheralTexture(width=768,height=650,battle=false){
+export function bakeHorizon(width:number,height:number,battle:boolean){
  const bytes=new Uint8Array(width*height*4);
  for(let j=0;j<height;j++)for(let i=0;i<width;i++){const x=(i/(width-1)*2-1)*130,z=(j/(height-1)*2-1)*110,c=peripheralColor(x,z,battle),k=(j*width+i)*4;bytes[k]=c[0];bytes[k+1]=c[1];bytes[k+2]=c[2];bytes[k+3]=255;}
+ return bytes;
+}
+export function peripheralTexture(width=768,height=650,battle=false,pixels?:Uint8Array){
+ const bytes=pixels??bakeHorizon(width,height,battle);
  const t=new T.DataTexture(bytes,width,height,T.RGBAFormat);t.colorSpace=T.SRGBColorSpace;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;
 }
 export function peripheralStamps(){

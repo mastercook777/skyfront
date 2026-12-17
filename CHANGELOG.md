@@ -1,3 +1,7 @@
+## v0.5.359 — Through the clouds and onto the radio
+- In the V4 flight deck preview, prepare terrain during departure and keep the cloud crossing moving until the first rendered battlefield frame. Preserve the approach length, battle track and skip destination.
+- Rose gives the objective over battle comms after control returns, including after a skip. Live reports can interrupt the brief.
+
 ## v0.5.358 — Flight deck to live battle review
 - Opt into a continuous departure from the Hub through V4, cloud crossing and the existing playable approach. Carry the launch music into battle and play only the arrival order during descent. Skip goes to the regular HUD and spawn view. Default route and studios unchanged.
 

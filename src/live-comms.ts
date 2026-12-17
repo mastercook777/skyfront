@@ -10,7 +10,7 @@ import {pilotMouthUrl,drawPaintedPilot} from './dialogue-pilot-cels';
 import type {SceneScope} from './scene-scope';
 import './live-comms.css';
 import {battleVoicePool,BattleVoicePicker} from './battle-voice-pool';
-import {calls,radioCel,type Call} from './battle-radio';
+import {arrivalCall,calls,radioCel,type Call} from './battle-radio';
 import {radioFrames,type RadioFrames} from './radio-face';
 type Cue={id:string;eventId?:string;role:Role;text:string;phase:'sortie'|'battle'|'result';window:{start:number;end:number}|null;priority:number;encoded_seconds:{radio:number};files:{radio:string}};
 type Portraits=Record<Role,HTMLCanvasElement[]>;
@@ -45,6 +45,7 @@ export function prewarmComms(){
  preload=(async()=>{
   const a:Assets={cues:new Map(),buffers:new Map(),portraits:{},calls:new Map()};
   const front=useBattleRadio(),debrief=useDebrief(new URL(location.href));
+  const deckBrief=front&&new URL(location.href).searchParams.get('departure')==='1';
   const portraitJobs=(['operator','pilot'] as const).map(async role=>{try{a.portraits[role]=await frames(role);}catch(e){console.warn('Comms portrait',role,e);}});
   try{const response=await fetchAssetBlob(base+'voice-lab/'+voiceCatalog()+'/report.json');const rows=JSON.parse(await response.text()) as Cue[];if(rows.length!==(poolEnabled()?23:15))throw Error('voice count');for(const row of rows)a.cues.set(row.id,row);
    const ctx=audioContext();
@@ -56,7 +57,8 @@ export function prewarmComms(){
       if(line)a.buffers.set(row.id,await resultBuffer(line));
       return;
      }
-     const call=front&&row.phase==='battle'?calls.find(c=>c.id===row.id):undefined;
+     const call=deckBrief&&row.id==='op.arrival'?arrivalCall:
+      front&&row.phase==='battle'?calls.find(c=>c.id===row.id):undefined;
      const r=await fetchAssetBlob(base+(call?.url??'voice-lab/'+row.files.radio));
      const b=await ctx.decodeAudioData(await r.arrayBuffer());
      if(call){
@@ -138,14 +140,6 @@ export class LiveComms{
   this.root.style.setProperty('--lc-font',Math.max(10,Math.min(15,w*.097))+'px');
   return this.root.scrollHeight<=room+2;
  }
- // The deck has already cleared the pilot. Only the objective belongs
- // over the actual battlefield. Leave room for the full 3.024 s line.
- arrivalAt(t:number){
-  const id='op.arrival';
-  if(t<.48)return;
-  if(this.current?.cue.id===id){this.paint(t);return;}
-  if(!this.fired.has(id)&&t<.82&&this.begin(id,'sortie',t))this.fired.add(id);
- }
  sortieAt(t:number,clock:number|null=null){if(t<0){this.stop();return;}if(this.diagonal&&clock!==null)this.scheduleSortie(clock);
   // Pilot audio ends exactly at go. Retain only a neutral visual frame during
   // the shared 180ms action-panel exit; never extend/restart the spoken cue.
@@ -155,14 +149,20 @@ export class LiveComms{
   if(!cue){if(this.current?.kind==='sortie')this.stop(true);return;}
   if(this.current?.cue.id!==cue.id&&!this.fired.has(cue.id)){if(this.begin(cue.id,'sortie',t,t-sortieStart(cue)))this.fired.add(cue.id);}this.paint(t);
  }
- battleAt(t:number,s:Snapshot,blocked:boolean){
+ battleAt(t:number,s:Snapshot,blocked:boolean,fromDeck=false){
   const before=this.prior;this.prior=s;
   if(blocked){if(this.current?.kind==='battle')this.stop();return;}
   this.paint(t);
   const hqCritical=s.hq<=200&&s.hq>0,heroCritical=s.hero>0&&s.hero<=s.heroMax*.25;
   if(s.hq>260)this.criticalHQ=false;if(s.hero>s.heroMax*.4||s.hero<=0)this.criticalHero=false;
   const ids:string[]=[];if(before.hero>0&&s.hero<=0)ids.push('pilot.shotdown');else if(s.rivalKills>before.rivalKills&&s.hero>0)ids.push('pilot.takedown');if(hqCritical&&!this.criticalHQ){this.criticalHQ=true;ids.push('op.hq.critical');}if(heroCritical&&!this.criticalHero){this.criticalHero=true;ids.push('op.hero.critical');}if(s.hq<before.hq&&t-this.lastHQ>=20&&!hqCritical){this.lastHQ=t;ids.push('op.hq.attack');}if(s.losses>before.losses)ids.push('op.post.lost');if(s.captures>before.captures)ids.push('op.capture');
-  for(const id of ids){const pool=battleVoicePool(this.assets?.cues.values()??[],id);const available=pool.filter(row=>this.assets?.buffers.has(row.id));const cue=this.picker.pick(id,available.length?available:pool);if(!cue)continue;const urgent=cue.priority>=3;if(this.current&&(!urgent||this.current.cue.priority>=cue.priority))continue;if(!urgent&&(this.ordinaryCount>=5||t-this.lastOrdinary<15))continue;if(this.begin(cue.id,'battle',t)){this.picker.played(id,cue.id);if(!urgent){this.ordinaryCount++;this.lastOrdinary=t;}break;}}
+  // The objective is optional. A live report takes precedence, including
+  // on its very first frame. Never replay a cut-off or superseded brief.
+  if(fromDeck&&ids.length)this.fired.add('op.arrival');
+  for(const id of ids){const pool=battleVoicePool(this.assets?.cues.values()??[],id);const available=pool.filter(row=>this.assets?.buffers.has(row.id));const cue=this.picker.pick(id,available.length?available:pool);if(!cue)continue;const urgent=cue.priority>=3;if(this.current&&this.current.cue.id!=='op.arrival'&&(!urgent||this.current.cue.priority>=cue.priority))continue;if(!urgent&&(this.ordinaryCount>=5||t-this.lastOrdinary<15))continue;if(this.begin(cue.id,'battle',t)){this.picker.played(id,cue.id);if(!urgent){this.ordinaryCount++;this.lastOrdinary=t;}break;}}
+  if(fromDeck&&!this.current&&t>=.8&&t<3&&!this.fired.has('op.arrival')&&this.begin('op.arrival','battle',t)){
+   this.fired.add('op.arrival');
+  }
  }
  resultAt(now:number,outcome:string,timeout:boolean){
   if(this.resultStart<0){this.stop();this.resultStart=now;this.resultIds=outcome==='draw'?(timeout?['op.draw']:[]):['op.'+outcome,'pilot.'+outcome];}

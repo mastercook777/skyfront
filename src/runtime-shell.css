@@ -11,15 +11,45 @@ html[data-runtime-waiting]::after{opacity:0!important;pointer-events:auto!import
 #runtime-departure[data-state=revealed]{opacity:0;pointer-events:none;transition:opacity .75s cubic-bezier(.35,.05,.25,1)}
 @media(prefers-reduced-motion:reduce){#runtime-departure[data-state=revealed]{transition:opacity .15s linear}}
 
-/* The outgoing sky rolls up out of view as the ground appears below it.
-   On skip, show the normal playable camera immediately at first paint. */
-#runtime-departure:is([data-source=sky],[data-source=skip]) canvas{display:block;width:100%;height:100%}
+/* Keep each bank on its own compositor layer. Its transform continues
+   during map assembly and the first WebGL program links. */
+#runtime-departure[data-source=skip] canvas,
+#runtime-departure .sky-passage{display:block;width:100%;height:100%;overflow:hidden}
 #runtime-departure[data-source=skip][data-state=revealed]{transition:none}
-#runtime-departure[data-source=sky][data-state=revealed]{transition:opacity .55s ease-in}
-@media(prefers-reduced-motion:no-preference){
- #runtime-departure[data-source=sky][data-state=revealed] canvas{animation:deck-sky-exit .56s ease-in both}
- @keyframes deck-sky-exit{to{transform:scale(1.13) translateY(-5%);filter:blur(4px)}}
+#runtime-departure[data-source=sky][data-state=revealed]{transition:opacity .48s ease-out}
+.sky-passage{position:absolute;inset:0;background:linear-gradient(157deg,#3e76bc,#99bfe2 48%,#d8e5ef 90%)}
+.sky-passage canvas{position:absolute;display:block;inset:0;width:100%;height:100%;will-change:transform,opacity}
+.sky-passage canvas:first-child{animation:deck-climb 1.12s cubic-bezier(.42,0,.8,1) both}
+.sky-passage canvas:nth-child(2){animation:deck-high 4.8s ease-out both}
+.sky-passage canvas:nth-child(3){animation:deck-middle 3.65s ease-out both}
+.sky-passage canvas:nth-child(4){animation:deck-near 2.35s ease-in-out infinite}
+@keyframes deck-climb{
+ 0%{transform:translate3d(0,0,0) scale(1);opacity:1}
+ 52%{opacity:.86}
+ to{transform:translate3d(2%,-30%,0) scale(1.64);opacity:0}
+}
+@keyframes deck-high{
+ from{transform:translate3d(-8%,45%,0) scale(1.2);opacity:0}
+ 20%{opacity:.91}
+ to{transform:translate3d(18%,-40%,0) scale(1.74);opacity:.78}
+}
+@keyframes deck-middle{
+ from{transform:translate3d(8%,63%,0) scale(1.24);opacity:.2}
+ 28%{opacity:1}
+ to{transform:translate3d(-21%,-46%,0) scale(2.4);opacity:.64}
+}
+@keyframes deck-near{
+ from{transform:translate3d(-12%,70%,0) scale(1);opacity:0}
+ 33%{opacity:.85}
+ 63%{opacity:.58}
+ to{transform:translate3d(20%,-69%,0) scale(2.3);opacity:0}
 }
 @media(orientation:portrait){
- #runtime-departure:is([data-source=sky],[data-source=skip]) canvas{width:100dvh;height:100dvw;transform-origin:top left;rotate:90deg;position:absolute;left:100%}
+ #runtime-departure[data-source=skip] canvas,
+ #runtime-departure .sky-passage{width:100dvh;height:100dvw;transform-origin:top left;rotate:90deg;position:absolute;left:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ .sky-passage canvas{animation:none!important}
+ .sky-passage canvas:not(:first-child){display:none}
+ #runtime-departure[data-source=sky][data-state=revealed]{transition-duration:.15s}
 }

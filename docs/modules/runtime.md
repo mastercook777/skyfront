@@ -1,10 +1,12 @@
 # R1 — persistent production runtime
 
-## Flight deck review · 0.5.358
+## Flight deck review · 0.5.359
 
-[Start at title](https://mastercook777.github.io/skyfront/?preview=title&departure=1&rev=358). The persistent document checks departure=1 when mounting a normal Hub. Only the live Vanguard path uses the V4 cameras. Simulator and inspection-only Bastion retain the original routes. Save the committed deck URL at SORTIE and keep the standard scene preparation and recovery. A rendered sky snapshot spans disposal and the first submitted map frame. Continue the moving cloud sheet across the cut. No extra flight renderer.
+[Start at title](https://mastercook777.github.io/skyfront/?preview=title&departure=1&rev=359). Only the opt-in live Vanguard path uses the V4 cameras. Save the committed deck URL at SORTIE and keep standard scene preparation and recovery. Bake the two deterministic battle textures on a Hub worker. Consume transferred pixels if ready, otherwise use the original local generators. The worker stops when complete or on scope disposal.
 
-Transfer the music owner before Hub disposal. V4 owns the launch dialogue. Live entry starts at LIVE_REVEAL and gives op.arrival its own window 0.48 s into the descent. Simulation, input and HUD handoff still use finishLiveSortie. Early SKIP cancels the deck cues and starts the battle song. After ignition keep that source playing. Either skip converges at LIVE_END without replaying the approach. Do not enable by default before review.
+Attach the final sky frame and feathered cloud layers above the body before scene disposal. Let the browser commit the animations before synchronous work. First map render triggers the dissolve. Keep the live approach length and respect reduced motion. Transfer music before disposal. Early SKIP cancels the deck cues and starts the battle song. After ignition keep that source playing. Either skip converges at LIVE_END without replaying the approach.
+
+V4 owns launch dialogue. Suppress sortie comms in the descent. After finishLiveSortie, allow the P02-R7 objective once at 0.8–3 s of unblocked battle time, including after skip. Live events supersede it. It does not consume a normal report slot. Keep opt-in until producer review.
 
 Producer authorizes single-document architecture 2026-12-13 after T1 cross-page fades and N7 prewarm still expose independent document/audio activation. Root launches one persistent document; opening/title → Hub → sortie/battle or simulator → Hub / Operation Loadout. Same release, same hardware AudioContext, no iframe or new document during normal flow. Legacy sortie.html, hangar.html, game.html, OP/HUD/Battle Sortie studios and Playground remain independent dev/direct escape entries.
 

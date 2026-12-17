@@ -18,7 +18,7 @@ export function captureHub(owner:SceneScope,styles:HTMLElement[]){
    if(pen){
     pen.drawImage(frame,0,0);
     for(const layer of layers)pen.drawImage(layer,0,0,still.width,still.height);
-    cover.append(still);return cover;
+    cover.append(owner.departureLink.skipped?still:owner.departureLink.passage(still));return cover;
    }
   }
  }

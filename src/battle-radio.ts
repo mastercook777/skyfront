@@ -49,7 +49,7 @@ export function radioCel(line:RadioLine,seconds:number){
 
 type Selection={runtimeId:string;take:string;text:string;files:{radio:{path:string}}};
 export const selected:Selection[]=JSON.parse(playlist).tracks;
-export const calls=lines.map(line=>{
+function resolveCall(line:RadioLine){
   const row=selected.find(t=>t.take===line.take);
   if(!row)throw Error('Missing P02 take: '+line.take);
   const id=row.runtimeId;
@@ -57,5 +57,13 @@ export const calls=lines.map(line=>{
   const mood=id.startsWith('op.capture.')||id==='pilot.takedown.a'||id==='pilot.takedown.c1'?'win':
     id.includes('.critical.')||id.startsWith('pilot.shotdown.')?'danger':'focus';
   return {...line,id,role,mood,text:row.text,url:'voice-review/p02-r7/'+row.files.radio.path} as const;
-});
+}
+export const calls=lines.map(resolveCall);
 export type Call=typeof calls[number];
+// P02-R7 arrival, 40 ms ticks. Close on the consonants and between
+// “outposts” and “push”. Reuse the focus portrait and shaded mouth cels.
+export const arrivalCall=resolveCall({take:'op.arrival.c2',label:'任务简报',
+ keys:[[0,0],[2,1],[5,2],[7,1],[8,4],[11,2],[12,1],[15,3],[18,2],[20,0],
+  [22,4],[25,2],[26,1],[31,0],[39,1],[40,4],[43,1],[46,4],[49,2],
+  [51,1],[52,2],[54,1],[55,0],[56,1],[58,2],[60,1],[61,3],[63,1],[67,0],
+  [68,1],[69,4],[72,1],[74,0]]});

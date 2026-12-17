@@ -71,7 +71,10 @@ function hubWatchdog(owner:SceneScope){
 // only once the moving sortie has produced its first real frame.
 function departureCover(owner:SceneScope){
  const cover=captureHub(owner,styles);if(!cover)return null;
- document.body.append(cover);root.dataset.runtimeDepartureSource=cover.dataset.source??'hub-frame';
+ // Keep the sky attached across the body replacement. Detaching even
+ // for a moment would restart its compositor timeline at mount.
+ if(cover.dataset.source==='sky')root.append(cover);else document.body.append(cover);
+ root.dataset.runtimeDepartureSource=cover.dataset.source??'hub-frame';
  let closed=false,timer=0;
  const remove=()=>{if(closed)return;closed=true;clearTimeout(timer);observer.disconnect();cover.remove();delete root.dataset.runtimeDeparture;};
  const observer=new MutationObserver(()=>{if(root.dataset.sceneTransit==='revealed'&&!closed){cover.dataset.state='revealed';if(!timer)timer=window.setTimeout(remove,820);}});
@@ -89,9 +92,17 @@ async function navigate(route:URL){
  const hubDeparture=root.dataset.runtimeDeparture==='waiting'&&scene==='battle';
  let departure:ReturnType<typeof departureCover>=null;
  try{
+  if(scope?.departureLink&&!scope.departureLink.skipped&&hubDeparture){
+   departure=departureCover(scope);
+   // Submit the layers before any synchronous work, including scene disposal.
+   if(departure)await new Promise<void>(resolve=>{
+    const timer=window.setTimeout(resolve,125);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{clearTimeout(timer);resolve();}));
+   });
+  }
   const p=await prepare(scene);
   const warm=warmedStyles.get(scene);if(warm){try{nodes=await warm;}catch{nodes=await loadStyles(p);}warmedStyles.delete(scene);}else nodes=await loadStyles(p);
-  if(scope&&hubDeparture){departure=departureCover(scope);if(departure)root.dataset.runtimeDeparture='cover';}
+  if(scope&&hubDeparture){departure??=departureCover(scope);if(departure)root.dataset.runtimeDeparture='cover';}
   delete root.dataset.runtimeWaiting;
   if(scope)scope.keepReadyRoom=(root.dataset.runtimeScene==='hub'&&scene==='battle'&&route.searchParams.get('sim')==='1')||(root.dataset.runtimeScene==='battle'&&document.getElementById('game')?.dataset.training==='vr'&&scene==='hub');
   if(scope&&!departure){delete root.dataset.runtimeDeparture;scope.fadeDeparture();await new Promise<void>(resolve=>window.setTimeout(resolve,600));}
@@ -102,7 +113,7 @@ async function navigate(route:URL){
   scope?.dispose();scope=null;
   for(const el of styles)el.remove();styles=nodes;nodes=null;
   for(const attr of Array.from(root.attributes))if(attr.name.startsWith('data-sortie-')||attr.name==='style')root.removeAttribute(attr.name);
-  document.body.removeAttribute('style');document.body.innerHTML=p.body;if(departure)document.body.append(departure.cover);
+  document.body.removeAttribute('style');document.body.innerHTML=p.body;if(departure&&!departure.cover.isConnected)document.body.append(departure.cover);
   for(const el of styles)(el as HTMLStyleElement|HTMLLinkElement).media=el.dataset.runtimeMedia??'all';
   root.dataset.runtimeScene=scene;root.dataset.runtimeMount=String(++serial);delete root.dataset.sortieCommand;
   const owner=scope=new SceneScope(true);owner.departureLink=link;if(departure)owner.own(departure.remove);p.mount(owner,route);

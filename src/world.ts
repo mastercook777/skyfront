@@ -98,8 +98,8 @@ export function woodland(scene:T.Object3D,stamps=environmentStamps(),height:(x:n
  for(const m of [trunks,crowns,conifers,reedsMesh]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.computeBoundingSphere();}
 }
 // Relief outside the playable rectangle only: low rolling hills, no hidden gameplay obstacles.
-function peripheralRelief(scene:T.Scene,battle:boolean){
- const g=peripheralGeometry(FIELD_X,FIELD_Z),ground=materials.grass.clone();ground.color.setHex(0xffffff);ground.map=peripheralTexture(768,650,battle);const m=new T.Mesh(g,ground);m.name='peripheral-relief';m.receiveShadow=true;scene.add(m);
+function peripheralRelief(scene:T.Scene,battle:boolean,pixels?:Uint8Array){
+ const g=peripheralGeometry(FIELD_X,FIELD_Z),ground=materials.grass.clone();ground.color.setHex(0xffffff);ground.map=peripheralTexture(768,650,battle,pixels);const m=new T.Mesh(g,ground);m.name='peripheral-relief';m.receiveShadow=true;scene.add(m);
  const rear=new T.Group();rear.name='peripheral-woodland';woodland(rear,peripheralStamps(),(x,z)=>peripheralHeight(x,z,FIELD_X,FIELD_Z),true);rear.traverse(o=>{if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(rear);
 }
 // Lane-specific edge details stay outside the travel strip. The high
@@ -181,13 +181,13 @@ export function crossingsAndBases(scene:T.Scene,battle:boolean){
  scene.add(createHQ(false,battle),createHQ(true,battle),repairMark(false),repairMark(true));
 }
 
-export function world(scene:T.Scene,battle=false){
+export function world(scene:T.Scene,battle=false,pixels?:import('./departure-ground').GroundPixels){
  const grass=materials.grass.clone();
- grass.color.setHex(0xffffff);grass.map=terrainTexture(1024,704,battle);materials.road.map=groundTexture(true);materials.road.map.repeat.set(1,1);
+ grass.color.setHex(0xffffff);grass.map=terrainTexture(1024,704,battle,pixels?.field);materials.road.map=groundTexture(true);materials.road.map.repeat.set(1,1);
  const flow=waterTexture(),foam=waterTexture(true),waterMat=mat(battle?0xffffff:0x365f69,.57);waterMat.map=flow;waterMat.vertexColors=battle;
  const foamMat=new T.MeshBasicMaterial({map:foam,transparent:true,opacity:.48,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,color:0xbdd3cf});
  materials.road.needsUpdate=true;
- peripheralRelief(scene,battle);
+ peripheralRelief(scene,battle,pixels?.horizon);
  const shore=mat(0xffffff),roadEdge=mat(0x999180),serviceRoad=mat(0x737b73);shore.map=grass.map;roadEdge.map=serviceRoad.map=materials.road.map;
  scene.add(battle?floodplain(grass):terrainRibbon(grass,shore));
  if(battle)riverBanks(scene);

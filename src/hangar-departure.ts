@@ -1,3 +1,4 @@
+import {prepareGround} from './departure-ground';
 import {DepartureLink} from './departure-link';
 import {sortieSkip} from './sortie-skip';
 import {transitionTo} from './scene-transit';
@@ -24,6 +25,7 @@ type Setup={
  cutIn:boolean;study:string|null;grip:boolean;duck:(active:boolean)=>void;busy:()=>boolean;pause:()=>void;resume:()=>void;interfaceAt:(t:number)=>void;
 };
 export function installDeparture({scope,linked,app,renderer,camera,bay,lift,transfer,parked,cutIn,study,grip,duck,busy,pause,resume,interfaceAt}:Setup){
+ const takeGround=linked?prepareGround(scope):null;
  const storyboard=linked||study===null&&new URL(location.href).searchParams.get('board')==='1';
  let boardOn=storyboard;
  if(storyboard){cutIn=false;grip=false;}
@@ -234,6 +236,7 @@ export function installDeparture({scope,linked,app,renderer,camera,bay,lift,tran
   if(skip)skip.hidden=true;
   if(skipped)scope.departureLink?.skip();
   else scope.departureLink?.cue();
+  if(scope.departureLink)scope.departureLink.ground=takeGround?.();
   sound.stop();
   transitionTo(target);
  }
