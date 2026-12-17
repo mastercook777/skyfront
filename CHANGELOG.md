@@ -1,3 +1,6 @@
+## v0.5.351 — Vanguard frontline conversion
+- Convert a nearby blade disengagement into a five-second local press when paid friendly ground troops can exploit it; clear actual objective defenders with legal landings and normal attacks. Preserve urgent missions, existing logistics and all stats/cards. Add field and objective diagnostics, focused regression and paired AI comparison.
+
 ## v0.5.350 — Departure storyboard
 - Review Rose clearance, Ash's eyes and the throttle throw over the live deck in both form previews. Scrub and compare against the unobstructed camera. Set the approved K2 hit as the full rehearsal default.
 

@@ -6,6 +6,7 @@ import {Territory} from './territory';
 import {Match} from './match';
 import {landingPoint,canLand} from './map';
 import {PILOT_TICK} from './sim';
+import {Army,deck} from './army';
 
 function fixture(ground=false){
  const scene=new T.Scene(),c=new Combat(scene,undefined,'bastion'),r=new Rival(scene),t=new Territory(scene),m=new Match();
@@ -45,5 +46,37 @@ describe('Vanguard committed blade approach',()=>{
   expect(r.vanguardAI.rushStarts).toBe(0);
   r.hp=20;for(let i=0;i<30;i++)step();
   expect(r.vanguardAI.rushStarts).toBe(0);expect(r.state).toBe('RECOVER');
+ });
+});
+
+describe('Vanguard objective pressure after a successful disengagement',()=>{
+ it('holds a short ground commitment after Bastion takes off, then allows critical recovery',()=>{
+  const {c,r,target,step}=fixture();
+  const ally=landingPoint(8,0)!;expect(c.spawnUnit(deck[0],ally.x,ally.z,0)).toBe(true);
+  for(let i=0;i<240&&!r.vanguardAI.heroMeleeHits;i++)step();
+  expect(r.vanguardAI.heroMeleeHits).toBeGreaterThan(0);
+  for(let i=0;i<240;i++)step(target.x-12,target.z,false);
+  expect(r.vanguardAI.pressStarts).toBe(1);
+  expect(r.vanguardAI.pressSeconds).toBeGreaterThan(3.5);
+  expect(r.ground).toBe(true);
+  r.hp=20;step(target.x-12,target.z,false);
+  expect(r.state).toBe('RECOVER');
+ });
+ it('uses real saber damage to clear a vulnerable objective defender while a paid friendly squad approaches',()=>{
+  const scene=new T.Scene(),c=new Combat(scene,undefined,'bastion'),r=new Rival(scene),t=new Territory(scene),m=new Match();
+  c.rival=r;r.cards=[];r.credits=0;r.dispatchClock=1000;r.hero.missileCooldown=60;c.hp=175;
+  const p=landingPoint(10,0)!,ally=landingPoint(4,0)!,enemy=landingPoint(2,0)!;
+  r.root.position.set(p.x,0,p.z);r.ground=true;r.form=1;
+  expect(c.spawnUnit(deck[0],ally.x,ally.z,0)).toBe(true);
+  const a=new Army(scene,new T.Group());
+  expect(a.spawnFormationUnit(deck[0],enemy.x,enemy.z,0)).toBe(true);
+  const u=a.units[0];
+  for(let i=0;i<300&&u.hp>0;i++){
+   r.update(PILOT_TICK,t,c,m,a.units,-35,28,false,true,5);c.fx.update(PILOT_TICK);
+  }
+  expect(r.vanguardAI.objectiveStrikes).toBeGreaterThanOrEqual(1);
+  expect(r.vanguardAI.objectiveHits).toBeGreaterThanOrEqual(1);
+  expect(u.hp).toBe(0);
+  expect(r.ground).toBe(true);
  });
 });

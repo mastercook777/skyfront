@@ -1,6 +1,10 @@
-# Current handoff — v0.5.350
+# Current handoff — v0.5.351
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Vanguard frontline conversion · v0.5.351
+
+[Play Bastion vs Vanguard](https://mastercook777.github.io/skyfront/game-astra.html?model=bastion&battle=1&camera=battle&rev=351). When a nearby hero disengages from Vanguard's blade rush, a five-second local press is allowed only with nearby paid ground support. Clear actual objective defenders alongside a paid capture squad, use legal landings, and retain cargo delivery, critical recovery, HQ relief and renewed close hero threats. No chassis, card, AI upgrade choice or economy changes. Against v0.5.348, 18 paired headless games across three shared decks and swapped sides: Vanguard 7/18 in both, enemy HQ damage 45.7→65.3, own HQ 476.1→527.5, controlled post-seconds 46.6%→47.8%; heavy-only matchup still 0/6. Phone match review pending.
 
 ## Bastion melee disengagement · v0.5.347
 
