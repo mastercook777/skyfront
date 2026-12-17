@@ -1,4 +1,4 @@
-import {bastionRadio,bastionResults} from './bastion-radio';
+import {bastionRadio,bastionResults,sharedRoseLine} from './bastion-radio';
 import {bastionFaces} from './bastion-face';
 import {resultBuffer,resultVoices} from './result-voice';
 import {productionCommsProfile,useBattleRadio,useDebrief} from './comms-profile';
@@ -53,7 +53,7 @@ async function heavyComms(scope:SceneScope):Promise<Assets>{
  ]);
  const a:Assets={...common,veteran:faces,cues:new Map(),calls:new Map(),buffers:new Map()};
  for(const [id,cue] of common.cues){
-  if(cue.role!=='operator'||id==='op.launch')continue;
+  if(!sharedRoseLine(cue))continue;
   a.cues.set(id,cue);
   const call=common.calls.get(id),buffer=common.buffers.get(id);
   if(call)a.calls.set(id,call);

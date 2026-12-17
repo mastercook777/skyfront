@@ -1,5 +1,10 @@
 import type {RadioLine,Call} from './battle-radio';
 
+// P02-R7's alternate health warning addresses Vanguard by name.
+export function sharedRoseLine(line:{id:string;role:string;text:string}){
+ return line.role==='operator'&&line.id!=='op.launch'&&!/\b(Vanguard|Ash)\b/i.test(line.text);
+}
+
 // P03-R9 choices. Each exposure is measured from decoded sample zero at 25 Hz.
 // 0 rest, 1 narrow, 2 mid, 3 open, 4 rounded. Preserve breaths between clauses.
 function pilot(id:string,take:string,text:string,mood:Call['mood'],keys:RadioLine['keys']){

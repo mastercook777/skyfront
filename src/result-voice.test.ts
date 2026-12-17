@@ -1,7 +1,7 @@
 import {useDebrief} from './comms-profile';
 import {describe,it,expect} from 'vitest';
-import {radioCel} from './battle-radio';
-import {bastionRadio,bastionResults} from './bastion-radio';
+import {radioCel,calls,arrivalCall} from './battle-radio';
+import {bastionRadio,bastionResults,sharedRoseLine} from './bastion-radio';
 import {resultLines} from './result-voice';
 
 describe('P02 result dialogue',()=>{
@@ -33,6 +33,13 @@ describe('P02 result dialogue',()=>{
 });
 
 describe('VF-02 P03 production dialogue',()=>{
+ it('uses only the neutral low-HP warning and never names another pilot',()=>{
+  const allowed=[...calls,arrivalCall].filter(sharedRoseLine);
+  expect(allowed.filter(l=>l.id.startsWith('op.hero.critical')).map(l=>l.take)).toEqual(['op.hero.critical.original.r5l']);
+  expect(allowed).toContain(arrivalCall);
+  expect(allowed.every(l=>l.role==='operator')).toBe(true);
+  expect(calls.some(l=>l.take==='op.hero.critical.alt.r5m')).toBe(true);
+ });
  it('keeps Rose and substitutes only the approved pilot replies',()=>{
   expect(resultLines('victory',false,true).map(l=>l.take)).toEqual(['op.victory.r5c','bastion.victory.r7']);
   expect(resultLines('defeat',false,true).map(l=>l.take)).toEqual(['op.defeat.d3','bastion.defeat.r7']);

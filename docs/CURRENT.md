@@ -1,10 +1,10 @@
-# Current handoff — v0.5.371
+# Current handoff — v0.5.372
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
 ## BASTION released · v0.5.371
 
-[Play](https://mastercook777.github.io/skyfront/) → Hangar → Select Bastion → Sortie. The accepted cut-in, cloud flight and battlefield handoff are live. P03-R9 radio and the 05 helmet portrait now cover combat and results. Retain Vanguard on fresh entry and in lessons. See [runtime](modules/runtime.md) and [voice](modules/voice-lab.md).
+[Play](https://mastercook777.github.io/skyfront/) → Hangar → Select Bastion → Sortie. The accepted cut-in, cloud flight and battlefield handoff are live. Rose uses the neutral low-health warning on VF-02. P03-R9 radio and the 05 helmet portrait now cover combat and results. Retain Vanguard on fresh entry and in lessons. See [runtime](modules/runtime.md) and [voice](modules/voice-lab.md).
 
 ## Historical complete game · v0.5.370
 

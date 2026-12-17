@@ -1,3 +1,6 @@
+## v0.5.372 — VF-02 damage warning
+- Keep Rose’s neutral critical-health warning on VF-02. Reserve the alternate recording that explicitly names Vanguard for VF-01.
+
 ## v0.5.371 — BASTION joins the flight deck
 - Select VF-02 in the Hangar and keep the selected frame through loadout, launch, cloud flight, battle, rematch and return to Hub. Add the accepted pilot to battle radio, HUD and after-action reports with P03 recordings and timed mouth animation. Vanguard remains the default and training frame.
 
