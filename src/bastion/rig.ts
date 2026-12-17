@@ -94,6 +94,7 @@ function glowTexture(){
 // are in shoulder-socket space: x is outward, y is relative height, z is forward.
 // Gun axes are signed in the same space. Stagger the two forward depths before
 // the X closes: both grips stay seated and the weapons pass on separate planes.
+// Drive the swing outside and down, letting the torso follow the weight.
 export const BASTION_BASH_HIT=bastionMelee.windup/bastionMelee.duration
 type SweepLimb=readonly [number,number,number,number,number,number]
 type SweepKey={t:number;body:readonly [number,number,number,number,number,number];left:SweepLimb;right:SweepLimb}
@@ -103,10 +104,10 @@ const crossKeys:readonly SweepKey[]=[
  {t:.10,body:[0,-.14,-.09,.07,0,0],left:[-.14,-.72,1.18,-.66,.59,.46],right:[-.16,-.55,.96,-.70,.65,-.04]},
  {t:.21,body:[0,-.30,-.18,.14,0,.015],left:[-.35,-.46,1.46,-.70,.51,.50],right:[-.38,-.39,1.05,-.78,.61,-.04]},
  {t:.245,body:[0,-.31,-.16,.15,0,.01],left:[-.35,-.46,1.46,-.70,.51,.50],right:[-.38,-.39,1.05,-.78,.61,-.04]},
- {t:BASTION_BASH_HIT,body:[0,-.19,.20,.045,0,-.015],left:[.51,-.36,1.10,.76,.04,.65],right:[.58,-.36,.93,.78,.02,.63]},
- {t:.40,body:[0,-.10,.25,-.10,0,0],left:[1.00,-.32,.65,.97,.08,.23],right:[1.03,-.30,.62,.98,.08,.18]},
- {t:.52,body:[0,-.15,.10,-.05,0,.01],left:[.87,-.58,.70,.95,-.14,.28],right:[.91,-.57,.65,.96,-.12,.24]},
- {t:.72,body:[0,-.09,.02,.02,0,0],left:[.53,-.96,.66,.62,-.32,.71],right:[.55,-.97,.63,.61,-.33,.72]},
+ {t:BASTION_BASH_HIT,body:[0,-.23,.20,.19,0,-.015],left:[.53,-.63,1.02,.73,-.43,.53],right:[.59,-.65,.92,.74,-.45,.50]},
+ {t:.40,body:[0,-.26,.25,.23,0,0],left:[.96,-.75,.64,.82,-.55,.19],right:[.99,-.77,.61,.83,-.53,.16]},
+ {t:.52,body:[0,-.23,.15,.20,0,.01],left:[.91,-.78,.65,.79,-.58,.20],right:[.94,-.79,.61,.80,-.56,.18]},
+ {t:.72,body:[0,-.10,.02,.06,0,0],left:[.55,-.98,.62,.56,-.51,.65],right:[.57,-.99,.60,.57,-.50,.64]},
  {t:.88,body:[0,-.02,0,0,0,0],left:low,right:low},
  {t:1,body:[0,0,0,0,0,0],left:low,right:low},
 ]

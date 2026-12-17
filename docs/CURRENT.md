@@ -1,4 +1,4 @@
-# Current handoff — v0.5.339
+# Current handoff — v0.5.340
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -17,7 +17,7 @@ C02 approved for normal battles and direct match. [Listen](https://mastercook777
 ## Battle and Hub
 
 - Keep the approved battlefield, armies, VF-01 R4.3, Command Hub P33, production OP V2 U4.1 and current combat baseline. Vanguard has 150 HP and Bastion has 175 HP. See [combat](modules/combat.md), [hangar](modules/hangar.md) and [opening](modules/opening.md).
-- [Bastion motion](https://mastercook777.github.io/skyfront/game-astra.html?model=bastion&action=demo&camera=close) · [Vanguard vs Bastion](https://mastercook777.github.io/skyfront/game.html?prepare=1&rival=bastion). Review the V3 crossed-arm sweep at match scale. Keep Vanguard's close-range advantage.
+- [Bastion motion](https://mastercook777.github.io/skyfront/game-astra.html?model=bastion&action=demo&camera=close) · [Vanguard vs Bastion](https://mastercook777.github.io/skyfront/game.html?prepare=1&rival=bastion). Producer approves the V3 cross windup and requests a downward diagonal instead of a horizontal sweep. [V4 motion review](https://mastercook777.github.io/skyfront/bastion.html?action=bash&rev=340): lower the barrels toward both flanks, lean forward and brake low before recovering; 56 focused tests passed. Keep the same timing, damage, AI and Vanguard's close-range advantage. Physical phone review pending.
 - [Balance Lab](https://mastercook777.github.io/skyfront/balance.html) and [OP V2 T](https://mastercook777.github.io/skyfront/op-v2t.html) remain independent.
 
 ## Independent checks and follow-up

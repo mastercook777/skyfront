@@ -54,7 +54,7 @@ describe('VF-02 lab rig',()=>{
   b.update(1,0,0,0,{...frame,target:new T.Vector3(0,1,10)})
   for(let i=0;i<2;i++)expect(b.muzzles[i].parent!.quaternion.angleTo(before[i])).toBeLessThan(1e-6)
  });
- it('crosses both guns in staggered depth then sweeps them apart on the original melee hit clock',()=>{
+ it('crosses both guns in staggered depth then drives them outward and down on the original melee hit clock',()=>{
   const b=createBastion(false),frame={fire:0,spin:0,recoil:0,speed:0,now:1000};
   const sample=(bash?:number)=>{b.update(1,0,0,null,{...frame,bash});b.root.updateMatrixWorld(true);};
   sample();
@@ -68,14 +68,35 @@ describe('VF-02 lab rig',()=>{
   expect(Math.min(muzzle(0).z,muzzle(1).z)).toBeGreaterThan(.75);
   expect(b.pelvis.position.z).toBeLessThan(idlePelvis.z-.15);
   expect(b.pelvis.position.y).toBeLessThan(idlePelvis.y-.25);
+  const crossHeights=b.muzzles.map((_,i)=>muzzle(i).y);
+  const strikeAngle=(i:number)=>{
+   const axis=b.muzzles[i].getWorldDirection(new T.Vector3());
+   return Math.atan2(-axis.y,Math.abs(axis.x))*180/Math.PI;
+  };
   sample(BASTION_BASH_HIT);
-  expect(muzzle(0).x).toBeLessThan(-3);
-  expect(muzzle(1).x).toBeGreaterThan(3);
+  expect(muzzle(0).x).toBeLessThan(-2.75);
+  expect(muzzle(1).x).toBeGreaterThan(2.75);
+  for(let i=0;i<2;i++){
+   expect(muzzle(i).y).toBeLessThan(crossHeights[i]-1.6);
+   expect(strikeAngle(i)).toBeGreaterThan(27);
+   expect(strikeAngle(i)).toBeLessThan(48);
+  }
+  expect(b.body.rotation.x).toBeGreaterThan(.09);
   expect(b.pelvis.position.z).toBeGreaterThan(idlePelvis.z+.15);
   expect(b.feet[1].getWorldPosition(new T.Vector3()).x-feet[1].x).toBeGreaterThan(.3);
   sample(.40);
-  expect(muzzle(0).x).toBeLessThan(-4);
-  expect(muzzle(1).x).toBeGreaterThan(4);
+  expect(muzzle(0).x).toBeLessThan(-3.2);
+  expect(muzzle(1).x).toBeGreaterThan(3.2);
+  const lowHeights=b.muzzles.map((_,i)=>muzzle(i).y);
+  for(let i=0;i<2;i++){
+   expect(lowHeights[i]).toBeLessThan(1.8);
+   expect(strikeAngle(i)).toBeGreaterThan(27);
+   expect(strikeAngle(i)).toBeLessThan(48);
+  }
+  sample(.52);
+  // A short low brake instead of a flat T-pose followed by a sudden drop.
+  for(let i=0;i<2;i++)expect(Math.abs(muzzle(i).y-lowHeights[i])).toBeLessThan(.22);
+  expect(b.body.rotation.x).toBeGreaterThan(.10);
   // The thick gun envelopes must not pass through each other throughout the sweep.
   const point=(i:number,z:number)=>b.muzzles[i].parent!.localToWorld(new T.Vector3(0,0,z));
   const line=new T.Line3(),projected=new T.Vector3(),probe=new T.Vector3();

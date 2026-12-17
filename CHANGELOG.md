@@ -1,3 +1,6 @@
+## v0.5.340 — Bastion descending cross sweep
+- Preserve the crossed-Gatling windup, then sweep diagonally outward and down at the existing impact clock. Lean and settle through the hips, brake the weapons low and recover under control. Keep the planted step, original grips and all combat values unchanged.
+
 ## v0.5.339 — Hero loss review
 - Preview an airborne crash or a grounded collapse in the match renderer for Vanguard and Bastion. Review the seven-second redeployment indicator on the hero card alongside the existing comms. Production stays unchanged.
 
