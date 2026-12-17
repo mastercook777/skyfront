@@ -3,6 +3,14 @@
 .live-sortie-skip .skip-skin{position:absolute;inset:7px 0;width:100%;height:30px;z-index:-1;pointer-events:none}
 .live-sortie-skip .skip-glyph{width:18px;height:12px;opacity:.9;pointer-events:none}
 .live-sortie-skip:active,.live-sortie-skip:focus-visible{filter:brightness(1.35)}
+#hangar .departure-reel button.live-sortie-skip,
+#game[data-sortie-source=flight-deck] #live-sortie .live-sortie-skip{
+ appearance:none;-webkit-appearance:none;outline:none;box-shadow:none;border:0;background:transparent;
+}
+#hangar .departure-reel button.live-sortie-skip:focus-visible .skip-skin path:first-child,
+#game[data-sortie-source=flight-deck] #live-sortie .live-sortie-skip:focus-visible .skip-skin path:first-child{
+ stroke:#c9f6ff;stroke-width:2;
+}
 #hangar .departure-reel button.live-sortie-skip{
  position:absolute;z-index:5;top:auto;bottom:4.2%;right:2.5%;min-height:44px;min-width:92px;
  padding:0 10px;letter-spacing:.13em;background:none;border:0;

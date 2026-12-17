@@ -3,7 +3,6 @@ import {formDuration} from './hangar-transfer';
 
 export const ease=MathUtils.smootherstep;
 export const rise=5.6;
-export const cloudEntry=3.50; // seconds after release in the linked flyout
 // The bridge, bore lamps and their glow all take the same clearance cue.
 export const cleared=(run:number)=>run>=0;
 

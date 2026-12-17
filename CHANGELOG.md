@@ -1,3 +1,6 @@
+## v0.5.362 — Vanguard cloud dive
+- Switch from the launch tunnel to a high three-quarter view over the clouds in the linked preview. Roll into a single-aircraft dive, leave the wakes above the entry and follow through into the live approach. Keep launch and radio timing. Remove the outer touch focus rectangle around SKIP.
+
 ## v0.5.361 — Stage Bastion in the production battle runtime
 - Register both approved combat adapters and share the chassis-specific upgrade deck across live player, rival and Balance Lab. Keep Bastion unavailable in the normal Hub, direct and Simulator routes; preserve the existing opt-in Lab. No balance, AI, art, Comms or departure changes. TypeScript and 803 tests passed.
 

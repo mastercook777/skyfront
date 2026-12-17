@@ -41,7 +41,7 @@ export function launchDeck(scene:T.Scene,chase?:T.PerspectiveCamera){
  cutaway();
  return {
   update(t:number,height:number,distance:number,red:number,ignition:number,eye:T.Vector3,run=-1,sinceLock=-1){
-   if(chase)clouds?.update(run,outside,chase);
+   const plate=chase&&clouds?clouds.update(run,outside,chase):outside;
    cutaway(eye,t>=3.2);
    signal(run);
    const door=passage(run,t,ignition>0);
@@ -52,7 +52,7 @@ export function launchDeck(scene:T.Scene,chase?:T.PerspectiveCamera){
    const clear=chase?110*ease(distance,78,94):0;
    haze.near=30+clear;haze.far=119-door.open*40+clear;
    scene.fog=distance>86&&!chase?null:distance>0?haze:fog;
-   scene.background=distance>0&&outside.image?outside:sky;
+   scene.background=distance>0&&plate.image?plate:sky;
    lockPad(T.MathUtils.smootherstep(height,rise-.06,rise));
    lamps.forEach((o,i)=>{
     const a=saved[i];

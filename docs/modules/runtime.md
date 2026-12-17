@@ -1,10 +1,10 @@
 # R1 — persistent production runtime
 
-## Flight deck review · 0.5.360
+## Flight deck review · 0.5.362
 
-[Start at title](https://mastercook777.github.io/skyfront/?preview=title&departure=1&rev=360). Only the opt-in live Vanguard path uses the V4 cameras. Save the committed deck URL at SORTIE and keep standard scene preparation and recovery. Bake the two deterministic battle textures on a Hub worker. Consume transferred pixels if ready, otherwise use the original local generators. The worker stops when complete or on scope disposal.
+[Start at title](https://mastercook777.github.io/skyfront/?preview=title&departure=1&rev=362). Only the opt-in live Vanguard path uses the V4 cameras. Save the committed deck URL at SORTIE and keep standard scene preparation and recovery. Bake the two deterministic battle textures on a Hub worker. Consume transferred pixels if ready, otherwise use the original local generators. The worker stops when complete or on scope disposal.
 
-At 3.50 s after release the linked jet crosses a set of depth slices using the same moving sky texture as the background. Sample the remaining wingtip wakes up to that crossing. Hold focus at the cloud while the lens advances. The sky stem recedes under the music. Keep the 4.17 s finish and the original launch cue.
+The exit flare covers the cut at release +1.59 s. In the linked preview, departure-dive samples the forward vector at 120 Hz so the aircraft and the wakes share the same path. Banking starts at 2.32 s, pitch follows at 2.59 s and the jet crosses the cloud deck at 3.67 s. The high camera tracks the crossing before following through. The near banks sit at separate heights above the new painted cloud-sea-v1.webp plate. Keep the 4.17 s finish and the original launch cue. Pointer starts leave SKIP unfocused. Keyboard focus highlights the shaped skin.
 
 Attach the final sky frame and feathered cloud layers above the body before scene disposal. Let the browser commit the animations before synchronous work. First map render triggers the dissolve. Keep the live approach length and respect reduced motion. Transfer music before disposal. Early SKIP cancels the deck cues and starts the battle song. After ignition keep that source playing. Either skip converges at LIVE_END without replaying the approach.
 

@@ -14,6 +14,7 @@ import {conversionPose,formDuration,type createTransfer} from './hangar-transfer
 import {departureAt,ease} from './departure-time';
 import {launchExhaust} from './departure-exhaust';
 import {launchDeck} from './departure-deck';
+import {cloudEntry,diveAt,skyCut} from './departure-dive';
 import {frameDeparture} from './departure-camera';
 import {departureSound,kickTakes,kickReview,foldTakes,layeredFolds,heavyFolds} from './departure-sound';
 import './hangar-departure.css';
@@ -182,7 +183,11 @@ export function installDeparture({scope,linked,app,renderer,camera,bay,lift,tran
  selectCut(cutIn);
  const styles=['ui','seat','room','zoom','x','y','red','flash'];
  function redraw(){
-  const {form,height,distance,red,ignition,lock,release,flash,hit,inset,throttle:travel,lateral,altitude,pitch,yaw,roll,cut,pressed}=departureAt(t,flight);
+  const beat=departureAt(t,flight);
+  const {form,height,red,ignition,lock,release,hit,inset,throttle:travel,cut,pressed}=beat;
+  const run=t-release;
+  const {distance,lateral,altitude,pitch,yaw,roll}=linked&&run>=skyCut?diveAt(run):beat;
+  const flash=linked?Math.max(beat.flash,ease(run,skyCut-.12,skyCut)*(1-ease(run,skyCut,skyCut+.3))):beat.flash;
   if(board){
    board.draw(t,release,boardOn);
    if(!playing)stamp.textContent=t.toFixed(2)+' s';
@@ -205,6 +210,9 @@ export function installDeparture({scope,linked,app,renderer,camera,bay,lift,tran
   const aircraft=transfer.sample(lift.frame,form,height,distance);
   if(aircraft){
    const {root,plumes}=aircraft;
+   // Once below the last bank, never show the engines through a second
+   // gap as the camera goes in. The detached wakes still disperse.
+   if(linked&&run>cloudEntry+.18)root.visible=false;
    root.position.x=lateral;root.position.y+=altitude;
    root.rotation.set(-pitch,.05*(1-ease(t,release-1.12,release-.37))+yaw,roll,'YXZ');
    for(const [i,jet] of plumes.entries()){
@@ -285,7 +293,9 @@ export function installDeparture({scope,linked,app,renderer,camera,bay,lift,tran
    activateAudio();
    scope.departureLink=new DepartureLink(departureAt(0,flight).release,sound.track,app.dataset.hubMusic==='muted');
   }
-  (skip??back).focus({preventScroll:true});run();
+  if(skip&&e.detail>0)(document.activeElement as HTMLElement|null)?.blur();
+  else (skip??back).focus({preventScroll:true});
+  run();
  },true);
  scope.events(window).addEventListener('keydown',e=>{
   if(!active)return;

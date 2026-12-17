@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {cloudEntry,ease,flyout} from './departure-time';
+import {cloudEntry,diveAt,skyCut} from './departure-dive';
+import {ease,flyout} from './departure-time';
 
 // A short incandescent core inside the existing translucent engine plume.
 // The axial profile is in nozzle coordinates, independent of the chase camera.
@@ -70,13 +71,14 @@ export function launchExhaust(scene:T.Scene,linked=false){
   update(run:number,root:T.Group,plumes:T.Mesh[],vanguard:boolean,eye:T.Vector3){
    group.visible=run>=0;
    if(!group.visible)return;
-   // Sample only the visible part of the flight path. Once the jet
-   // enters cloud the leading ends stay behind, spreading in its wake.
-   const open=linked?ease(run,2.34,3.56):0;
-   const drift=linked?Math.max(0,run-cloudEntry):0;
-   const span=wakeSpan(run)+.49*open-drift,now=flyout(run);
-   mat.opacity=.36+.14*ease(run,1.42,1.82);
-   vapor.opacity=ease(run,1.56,1.76)*(.72-.37*ease(run,2.6,4.17)+.35*open)*(1-.56*ease(drift,.12,.76));
+   const diving=linked&&run>=skyCut;
+   const path=diving?diveAt:flyout;
+   const drift=diving?Math.max(0,run-cloudEntry):0;
+   const open=diving?ease(run,2.42,3.5):0;
+   const span=diving?Math.min(run-skyCut,.38+.49*open)-drift:wakeSpan(run);
+   const now=path(run);
+   mat.opacity=(.36+.14*ease(run,1.42,1.82))*(1-ease(drift,.02,.2));
+   vapor.opacity=diving?(.34+.46*open)*(1-ease(drift,.02,.54)):ease(run,1.56,1.76)*(.72-.37*ease(run,2.6,4.17));
    for(const [i,{side,jet,wake,points}] of engines.entries()){
     const pod=plumes[i].parent!;
     pod.updateWorldMatrix(true,false);
@@ -92,7 +94,7 @@ export function launchExhaust(scene:T.Scene,linked=false){
     offset.multiply(root.scale);
     for(let k=0;k<=steps;k++){
      const u=k/steps,age=drift+u*span;
-     const f=flyout(run-age),p=points[k];
+     const f=path(run-age),p=points[k];
      rot.set(-f.pitch,f.yaw,f.roll,'YXZ');
      p.copy(offset).applyEuler(rot).add(root.position);
      const phase=f.distance*1.06+side*1.7;
@@ -105,7 +107,7 @@ export function launchExhaust(scene:T.Scene,linked=false){
      const u=k/steps,p=points[k];
      along.subVectors(points[Math.min(k+1,steps)],points[Math.max(k-1,0)]);
      normal.subVectors(eye,p).cross(along).normalize();
-     const width=(.103+.47*u+open*(.075+.39*drift))*(.95+.13*Math.sin(.83*p.z+side));
+     const width=(diving ? .046+.17*u+.08*open+.37*drift : .103+.47*u)*(.95+.13*Math.sin(.83*p.z+side));
      const opacity=(1-.72*open*(1-ease(u,0,.13)))*(1-ease(u,.07+.23*open,1))*(.91-.52*u)*(.87+.13*Math.sin(p.z*.44+side));
      for(let j=0;j<5;j++){
       const d=j-2,r=width*d*(Math.abs(d)===1?.34:.5);

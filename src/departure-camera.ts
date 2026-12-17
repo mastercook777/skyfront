@@ -1,10 +1,12 @@
 import * as T from 'three';
 import {bayCamera} from './hangar-stage';
 import {apronZ,conversionPose,formDuration} from './hangar-transfer';
-import {cloudEntry,departureAt,ease,flyout} from './departure-time';
+import {diveCamera,skyCut} from './departure-dive';
+import {departureAt,ease} from './departure-time';
 
 export function frameDeparture(cam:T.PerspectiveCamera,flight:boolean,t:number,throughCloud=false){
  const {lock,release,form,height,distance,altitude,lateral}=departureAt(t,flight);
+ if(throughCloud&&t-release>=skyCut)return diveCamera(cam,t-release);
  const {z,deploy}=conversionPose(form);
  // Start with the live off-axis registration and ease to a centred lens as the sill passes.
  const origin=conversionPose(flight?formDuration:0);
@@ -34,8 +36,7 @@ export function frameDeparture(cam:T.PerspectiveCamera,flight:boolean,t:number,t
   const pass=T.MathUtils.smoothstep(run,.065,.83);
   const flank=Math.sin(Math.PI*pass)**2;
   const clearSky=ease(run,1.49,2.81),drift=ease(run,1.98,4.28);
-  const fallBack=throughCloud?ease(run,2.24,3.97):0;
-  const trail=9+6*follow+15*clearSky+34*drift+24*fallBack;
+  const trail=9+6*follow+15*clearSky+34*drift;
   const side=2.9-2.8*follow;
   const angle=T.MathUtils.lerp(azimuth,Math.atan2(side,-trail),pass);
   const radius=T.MathUtils.lerp(range,Math.hypot(side,trail),pass)-3.56*flank;
@@ -45,18 +46,6 @@ export function frameDeparture(cam:T.PerspectiveCamera,flight:boolean,t:number,t
    forward+Math.cos(angle)*radius);
   cam.lookAt(lateral*.7,T.MathUtils.lerp(y,height+1.54,pass)-.39*flank+altitude-trail*(.065*clearSky+.092*drift),
    forward+1.1*pass*pass);
-  if(throughCloud&&run>2.24){
-   // Ease out of the climb and keep moving forward along the two wakes.
-   // The focus stays at the point of entry once the jet is inside.
-   const anchor=flyout(cloudEntry);
-   const settle=ease(run,cloudEntry-.26,cloudEntry+.28);
-   const x=T.MathUtils.lerp(lateral,anchor.lateral,settle);
-   const up=T.MathUtils.lerp(altitude,anchor.altitude,settle);
-   p.y=height+4.41+up*.85;
-   p.x=side+x*.64;
-   const to=T.MathUtils.lerp(forward,apronZ+anchor.distance,settle);
-   cam.lookAt(x*.7,height+1.54+up-(to-p.z)*(.065*clearSky+.092*drift),to+1.1);
-  }
   cam.fov=T.MathUtils.lerp(cam.fov,49+14*follow-22*clearSky,pass)+13*flank;
 
   // Spring response starts at zero displacement. The second, smaller
