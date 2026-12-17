@@ -43,7 +43,8 @@ export function prewarmComms(){
  if(preload)return preload;
  preload=(async()=>{
   const a:Assets={cues:new Map(),buffers:new Map(),portraits:{},calls:new Map()};
-  const front=poolVersion()==='r12'&&new URL(location.href).searchParams.get('battleRadio')==='c01';
+  const revision=new URL(location.href).searchParams.get('battleRadio');
+  const front=poolVersion()==='r12'&&(revision==='c02'||revision==='c01');
   const portraitJobs=(['operator','pilot'] as const).map(async role=>{try{a.portraits[role]=await frames(role);}catch(e){console.warn('Comms portrait',role,e);}});
   try{const response=await fetchAssetBlob(base+'voice-lab/'+voiceCatalog()+'/report.json');const rows=JSON.parse(await response.text()) as Cue[];if(rows.length!==(poolEnabled()?23:15))throw Error('voice count');for(const row of rows)a.cues.set(row.id,row);
    const ctx=audioContext();

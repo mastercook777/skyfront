@@ -1,7 +1,7 @@
 import type {Role} from './dialogue-motion';
 import {decodeAssetImage,releaseAssetImage} from './asset-network';
 
-// Native C01 coordinates. The lip line, highlights and transferred shadow are
+// Native 1774 x 887 coordinates. The lip line, highlights and transferred shadow are
 // painted once per exposure. Even the wide Ash pose clears the visor guard.
 const drawings={
   operator:[
@@ -19,17 +19,20 @@ const drawings={
 };
 
 type Mood='focus'|'win'|'danger';
-const alarm=[
-  'M-43 4 Q-21 -2 -7 -1 L0 0 L8 -1 Q27 0 43 4 Q23 3 9 7 Q0 8 -9 7 Q-23 4 -43 4Z',
-  'M-42 6 Q-19 -4 0 0 Q22 -4 42 6 Q27 15 3 16 Q-24 16 -42 6Z',
-  'M-41 8 Q-20 -5 -1 0 Q23 -4 41 8 C35 18 25 30 1 30 C-23 30 -33 19 -41 8Z',
-  'M-23 6 Q-12 -2 0 0 Q14 -2 23 6 Q18 24 0 24 Q-15 24 -23 6Z'
+// A level upper lip and a smaller jaw excursion keep Rose collected.
+const command=[
+  'M-35 2 Q-18 -1 -7 -1 L0 1 L8 -1 Q22 0 35 2 Q15 3 8 5 Q0 7 -10 5 Q-22 3 -35 2Z',
+  'M-36 3 Q-21 -2 -8 -1 Q0 1 8 -1 Q23 -1 36 3 C23 7 18 13 0 13 C-16 13 -23 7 -36 3Z',
+  'M-37 4 Q-21 -2 -8 -1 Q0 1 8 -1 Q24 -1 37 4 C25 10 24 23 0 24 C-25 24 -25 10 -37 4Z',
+  'M-22 4 Q-8 -1 0 1 Q13 -1 22 4 C17 11 15 19 0 19 Q-15 19 -22 4Z'
 ];
-const smirk=[
-  'M-61 0 Q-36 4 0 0 Q54 -7 69 -21 Q36 6 -12 6 Q-45 6 -61 0Z',
-  'M-61 0 Q-27 3 0 0 Q56 -8 69 -21 Q30 13 1 15 Q-19 18 -61 0Z',
-  'M-61 0 Q-27 3 0 0 Q56 -8 69 -21 C39 5 35 27 2 30 Q-27 31 -61 0Z',
-  'M-28 0 Q-5 1 28 -5 Q19 22 1 23 Q-16 24 -28 0Z'
+// The resting plate carries the hint of a smile. On vowels both corners
+// settle together. Keep the rounded pose centered under the nose.
+const confident=[
+  'M-50 -1 Q-36 1 -12 -1 L1 0 L12 -1 Q36 1 50 -1 C31 2 24 6 0 6 C-25 6 -32 2 -50 -1Z',
+  'M-48 0 Q-32 1 -10 -1 L0 0 L12 -1 Q32 1 48 0 C34 3 25 15 0 15 C-25 15 -33 4 -48 0Z',
+  'M-46 1 Q-31 1 -12 -1 L1 0 L11 -1 Q36 1 46 1 C32 6 29 27 0 27 C-30 27 -32 6 -46 1Z',
+  'M-31 3 Q-19 -1 -6 0 L1 1 L9 0 Q24 0 31 3 C22 12 19 22 0 22 C-19 22 -22 12 -31 3Z'
 ];
 const strain=[
   'M-54 7 Q-20 -3 0 0 Q25 -3 53 7 Q28 4 10 8 L-12 8 Q-27 5 -54 7Z',
@@ -39,27 +42,28 @@ const strain=[
 ];
 function speak(c:CanvasRenderingContext2D,art:HTMLImageElement,role:Role,id:number,mood:Mood){
   const ash=role==='pilot',win=mood==='win',hurt=mood==='danger';
-  const x=ash?(win?1342:1336):(win?484:482);
-  const y=ash?(win?537:542):(win?542:hurt?546:544);
-  const depth=[0,7,16,30,23][id],round=id===4;
+  const ace=ash&&win,alert=!ash&&hurt;
+  const x=ash?(ace?1337:1336):(win||alert?484:482);
+  const y=ash?(ace?541:542):(win?542:alert?545:544);
+  const depth=(ace?[0,6,15,27,22]:alert?[0,6,13,24,19]:[0,7,16,30,23])[id],round=id===4;
   c.save();c.translate(x,y);
   const matte=c.createRadialGradient(0,0,0,0,0,1);
-  const skin=ash?'#eeb8a4':'#fac7b4';
+  const skin=ace?'#f2bbac':alert?'#f9c5b5':ash?'#eeb8a4':'#fac7b4';
   matte.addColorStop(.8,skin);matte.addColorStop(1,skin+'00');
-  c.save();c.translate(0,win&&ash?5:12);c.scale(ash?(win?110:83):72,win&&ash?42:33);
+  c.save();c.translate(0,12);c.scale(ash?83:72,33);
   c.fillStyle=matte;c.fillRect(-1,-1,2,2);c.restore();
   function fill(path:string,color:string){
     c.fillStyle=color;c.fill(new Path2D(path));
   }
   if(!ash)fill(round?'M-23 4 Q-9 -10 0 -5 Q10 -10 23 4Z':'M-39 2 Q-7 -9 0 -5 Q9 -10 39 2Z','#d78476b5');
-  const paths=hurt?(ash?strain:alarm):ash&&win?smirk:drawings[role];
+  const paths=alert?command:ace?confident:hurt?strain:drawings[role];
   const mouth=new Path2D(paths[id-1]);
   const cavity=c.createLinearGradient(0,0,0,depth);
   cavity.addColorStop(0,'#3d1c24');cavity.addColorStop(1,ash?'#85433f':'#a85251');
   c.fillStyle=cavity;c.fill(mouth);
   c.save();c.clip(mouth);
   if(id>=2){
-    if(!round)fill(win&&ash?'M-50 -3 L55 -15 L47 -5 Q4 8 -41 5Z':ash?'M-44 -3 H44 L35 4 Q5 7 -34 4Z':'M-33 -3 H32 L26 4 Q2 6 -24 4Z',ash?'#ecd0bd':'#ffe8d6');
+    if(!round)fill(ace?'M-38 -3 H38 L31 4 Q0 5 -31 4Z':ash?'M-44 -3 H44 L35 4 Q5 7 -34 4Z':'M-33 -3 H32 L26 4 Q2 6 -24 4Z',ash?'#ecd0bd':'#ffe8d6');
     c.translate(0,depth);fill('M-26 1 Q-8 -13 11 -7 Q25 -4 29 2Z',ash?'#b66761':'#cd7571');
   }
   c.restore();c.lineJoin='round';c.strokeStyle=ash?'#391e22':'#59262a';c.lineWidth=ash?2.6:2;c.stroke(mouth);
@@ -67,7 +71,7 @@ function speak(c:CanvasRenderingContext2D,art:HTMLImageElement,role:Role,id:numb
   fill('M-20 2 Q-4 5 17 2 Q5 13 -20 2Z',ash?'#d4928155':'#ee9c8f99');
   if(!ash)fill('M-14 6 l9 1 2 2 -8 -1Z M8 7 l6 -1 -3 2Z','#fff0e6');
   const w=ash?44:34,sw=round?w*.8:w;
-  c.drawImage(art,x-w/2,y+(win&&ash?15:17),w,15,-sw/2,ash?9:13,sw,15);
+  c.drawImage(art,x-w/2,y+(ace?15:alert?14:17),w,15,-sw/2,ace?12:alert?11:ash?9:13,sw,15);
   c.restore();
 }
 
@@ -76,7 +80,7 @@ export async function radioFrames():Promise<RadioFrames>{
  const frames:RadioFrames={operator:{focus:[],win:[],danger:[]},pilot:{focus:[],win:[],danger:[]}};
  await Promise.all((['focus','win','danger'] as const).map(async mood=>{
   const art=new Image();
-  art.src=import.meta.env.BASE_URL+'comms/'+(mood==='focus'?'front':mood)+'-c01.webp';
+  art.src=import.meta.env.BASE_URL+'comms/'+(mood==='focus'?'front-c01':mood+'-c02')+'.webp';
   try{
     await decodeAssetImage(art);
     for(const role of ['operator','pilot'] as const){

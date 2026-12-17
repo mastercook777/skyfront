@@ -2,7 +2,7 @@ import {describe,it,expect} from 'vitest';
 import {calls,radioCel} from './battle-radio';
 import {readFileSync} from 'node:fs';
 
-describe('battle radio C01',()=>{
+describe('battle radio C02',()=>{
   it('maps only the 15 match calls to approved takes, with no event or role changes',()=>{
     const pool=JSON.parse(readFileSync('public/voice-lab/rehearsal-r12/report.json','utf8')).filter(t=>t.phase==='battle');
     expect(calls.map(c=>c.id).sort()).toEqual(pool.map(c=>c.id).sort());
@@ -26,6 +26,12 @@ describe('battle radio C01',()=>{
     expect(radioCel(hq,1.51)).toBe(0);
     expect(radioCel(hq,.92)).toBe(0);
     expect(radioCel(calls.find(c=>c.id==='pilot.takedown.a'),.60)).toBe(0);
+  });
+  it('reserves the new performances for urgent calls and two confident takedowns',()=>{
+    const ids=(role,mood)=>calls.filter(c=>c.role===role&&c.mood===mood).map(c=>c.id).sort();
+    expect(ids('operator','danger')).toEqual(['op.hero.critical.alt','op.hero.critical.original','op.hq.critical.alt','op.hq.critical.original']);
+    expect(ids('pilot','win')).toEqual(['pilot.takedown.a','pilot.takedown.c1']);
+    expect(ids('pilot','focus')).toEqual(['pilot.takedown.b']);
   });
   it('gives each speaker all three expressions',()=>{
     for(const role of ['pilot','operator'])

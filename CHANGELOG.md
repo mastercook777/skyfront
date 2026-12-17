@@ -1,3 +1,6 @@
+## v0.5.336 — Battle radio C02
+- Give Rose a steady, furrowed expression during critical calls. Keep Ash’s takedown vowels centered and let his eyes carry the confidence. Preserve the P02 takes and timings.
+
 ## v0.5.335 — Vanguard SFX Lab candidates
 - Compare four families of model-generated fold sounds and a CC0 reference mix on mobile. Audition individual takes, play a group, mark favorites locally and switch sounds inside the existing 3D departure. Keep the game mix unchanged.
 

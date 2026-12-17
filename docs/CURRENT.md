@@ -1,10 +1,10 @@
-# Current handoff — v0.5.335
+# Current handoff — v0.5.336
 
 Updated 2026-12-17. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
-## Battle radio C01 · v0.5.334
+## Battle radio C02 · v0.5.336
 
-[Listen](https://mastercook777.github.io/skyfront/radio.html) · [Match](https://mastercook777.github.io/skyfront/game.html?prepare=1&comms=1&voicePool=r12&battleRadio=c01). Front-facing Ash and Rose with selected P02 R7 combat takes. Local build and 19 focused tests passed. Chrome played all 15 clips and triggered HQ critical and player loss at 844 × 390. Phone and performance approval pending. Root unchanged.
+[Listen](https://mastercook777.github.io/skyfront/radio.html?rev=336) · [Match](https://mastercook777.github.io/skyfront/game.html?prepare=1&comms=1&voicePool=r12&battleRadio=c02). Review Rose’s focused brow on critical calls and Ash’s centered delivery on takedown A/C. Same P02 takes, timing and event rules. Local build and 20 focused tests passed. Physical phone and expression acceptance pending. Default root unchanged.
 
 ## Vanguard SFX Lab · v0.5.335
 
