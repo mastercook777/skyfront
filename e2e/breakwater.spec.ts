@@ -54,6 +54,56 @@ for (const role of ['commander', 'pilot'])
     await expect(page.locator('#deckDialog')).toBeVisible()
     expect(errors).toEqual([])
   })
+test('Touch HUD and drawing buffer survive visual viewport zoom, pan and recovery', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile')
+  await page.setViewportSize({ width: 393, height: 696 })
+  await page.goto('/breakwater.html?role=pilot')
+  await page.tap('#deckLaunch')
+  await page.tap('#skip')
+  await expect(page.locator('body')).toHaveAttribute('data-state', 'live')
+  const measure = () => page.evaluate(() => {
+    const rect = (id: string) => document.getElementById(id)!.getBoundingClientRect()
+    const app = rect('app'), army = rect('armyHud'), mission = rect('mission'), event = rect('event')
+    const canvas = document.querySelector<HTMLCanvasElement>('#sea')!
+    // Clockwise virtual landscape puts the bottom edge on the left.
+    return {
+      area: [app.left, app.top, app.width, app.height].map((v) => Math.round(v) + 0),
+      pixels: [canvas.width, canvas.height],
+      separated: army.left - app.left < 12 && army.right < mission.left && mission.right < event.left,
+    }
+  })
+  const initial = await measure()
+  expect(initial.separated).toBe(true)
+  await page.evaluate(() => {
+    const vp = window.visualViewport!
+    for (const [key, value] of Object.entries({ width: 262, height: 464, scale: 1.5, offsetLeft: 32, offsetTop: 84 }))
+      Object.defineProperty(vp, key, { configurable: true, value })
+    vp.dispatchEvent(new Event('resize'))
+  })
+  expect(await measure()).toEqual({ ...initial, area: [32, 84, 262, 464] })
+  await page.evaluate(() => {
+    const vp = window.visualViewport!
+    Object.defineProperty(vp, 'offsetLeft', { configurable: true, value: 67 })
+    vp.dispatchEvent(new Event('scroll'))
+  })
+  expect(await measure()).toEqual({ ...initial, area: [67, 84, 262, 464] })
+  await page.tap('#transform')
+  await expect(page.locator('#mode')).toHaveText('MECH MODE')
+  await page.evaluate(() => {
+    const vp = window.visualViewport!
+    for (const key of ['width', 'height', 'scale', 'offsetLeft', 'offsetTop']) Reflect.deleteProperty(vp, key)
+    vp.dispatchEvent(new Event('resize'))
+  })
+  expect(await measure()).toEqual(initial)
+  await page.setViewportSize({ width: 295, height: 521 })
+  await expect.poll(async () => (await measure()).area).toEqual([0, 0, 295, 521])
+  const compact = await measure()
+  expect(compact.separated).toBe(true)
+  expect(compact.pixels[0]).toBeGreaterThanOrEqual(initial.pixels[0] * 0.94)
+  await page.tap('#transform')
+  await expect(page.locator('#mode')).toHaveText('FLIGHT MODE')
+})
+
 for (const width of [390, 360, 844])
   test('Hold stick while landing and taking off at ' + width, async ({ page }, info) => {
     test.skip(info.project.name !== 'mobile')

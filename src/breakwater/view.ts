@@ -357,12 +357,13 @@ export class View {
     })
   }
   resize() {
-    const w = (this.w = screenSize.width),
-      h = (this.h = screenSize.height),
+    const { width: w, height: h } = screenSize,
       d = Math.min(devicePixelRatio, 1.4)
     const { gl, ctx, cam } = this
-    gl.setPixelRatio(d)
-    gl.setSize(w, h, false)
+    if (this.w === w && this.h === h && gl.getPixelRatio() === d) return
+    this.w = w
+    this.h = h
+    gl.setDrawingBufferSize(w, h, d)
     ctx.canvas.width = w * d
     ctx.canvas.height = h * d
     ctx.setTransform(d, 0, 0, d, 0, 0)

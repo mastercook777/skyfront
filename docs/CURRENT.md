@@ -1,4 +1,4 @@
-# Current handoff — v0.5.399
+# Current handoff — v0.5.400
 
 Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -9,6 +9,8 @@ Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [
 ## Breakwater · 2v2
 
 Lab only. [Commander](https://mastercook777.github.io/skyfront/breakwater.html?role=commander) · [Pilot](https://mastercook777.github.io/skyfront/breakwater.html?role=pilot). [Mode contract and balance evidence](modules/breakwater.md). Versions 386–388 improved the harbor, restored locked landscape and two-thumb transformation, and corrected landing feedback. Keep the main menu unchanged.
+
+**400 · touch viewport.** Check zoom, pan, toolbar resize and recovery in both roles. Keep the 1.4 render density cap and standard 1v1 HUD. Playwright covers simulated viewport changes. Hardware Safari confirmation remains open.
 
 **399 · first input.** Prepaint the inert battle HUD at launch. Verify immediate skip in a fresh browser session and compare first movement with sustained flight.
 

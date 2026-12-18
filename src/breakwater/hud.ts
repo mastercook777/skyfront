@@ -1,6 +1,6 @@
 import { berth, landingTime, shuttle } from './shuttle'
 import { respawnSeconds } from '../match'
-import { fitScreen, logicalRect } from './screen'
+import { fitScreen, logicalRect, screenSize } from './screen'
 import { Battle, Ace, Station, presets, rules } from './battle'
 import { pt, decks, octagon, lanes, docks, origin, dist, laneName, type P } from './map'
 import { tint } from './view'
@@ -408,6 +408,8 @@ export function hud(b: Battle, pad: boolean) {
     n.querySelector('em')!.textContent = q.z < 0 ? 'QUAY' : 'BRIDGE'
     n.dataset.linkLabel = status
   }
+  const army = logicalRect(el('armyHud'))
+  el('mission').style.setProperty('--army-clearance', screenSize.height - army.top + 5 + 'px')
   el('bwIntel').style.top =
     Math.max(...['postHud', 'frontline', 'battleAlert'].map((id) => logicalRect(el(id)).bottom)) + 4 + 'px'
   const v = b.lev,

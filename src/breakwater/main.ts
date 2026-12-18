@@ -587,17 +587,27 @@ function point(e: PointerEvent) {
     joy = stickVector(
       e.clientX - r.left - r.width / 2,
       e.clientY - r.top - r.height / 2,
-      base.clientWidth,
-      base.clientHeight,
+      base.clientWidth * screenSize.scale,
+      base.clientHeight * screenSize.scale,
       screenSize.rotated,
     )
     el('knob').style.transform = 'translate(' + joy.x * 53 + '%,' + joy.z * 53 + '%)'
   }
   if (aim === e.pointerId) {
     const mouse = e.buttons === 2,
-      x = e.clientX - (mouse ? innerWidth / 2 : anchor.x),
-      z = e.clientY - (mouse ? innerHeight / 2 : anchor.z)
-    const d = logicalDelta(x, z, screenSize.rotated)
+      x =
+        e.clientX -
+        (mouse
+          ? screenSize.left +
+            ((screenSize.rotated ? screenSize.height : screenSize.width) * screenSize.scale) / 2
+          : anchor.x),
+      z =
+        e.clientY -
+        (mouse
+          ? screenSize.top +
+            ((screenSize.rotated ? screenSize.width : screenSize.height) * screenSize.scale) / 2
+          : anchor.z)
+    const d = logicalDelta(x / screenSize.scale, z / screenSize.scale, screenSize.rotated)
     const gap = Math.hypot(d.x, d.y)
     if (mouse && b.player.heavy && view) {
       cursor ??= new T.Vector2()
@@ -801,7 +811,7 @@ for (const pane of document.querySelectorAll<HTMLElement>('#bwBody,.resultBody,#
       )
         return
       if (e.cancelable) e.preventDefault()
-      scroller.scrollTop = scroll + t.clientX - origin
+      scroller.scrollTop = scroll + (t.clientX - origin) / screenSize.scale
     },
     { passive: false },
   )
@@ -826,7 +836,20 @@ resize()
 listen.addEventListener('resize', resize)
 listen.addEventListener('orientationchange', resize)
 listen.addEventListener('pageshow', resize)
-scope.events(window.visualViewport)?.addEventListener('resize', resize)
+const viewportEvents = scope.events(window.visualViewport)
+viewportEvents?.addEventListener('resize', resize)
+viewportEvents?.addEventListener('scroll', resize)
+// WebKit can take a second thumb on the battlefield as a page zoom.
+for (const event of ['gesturestart', 'gesturechange']) {
+  scope.events(el('game')).addEventListener(
+    event,
+    (e) => {
+      if (state === 'live' && e.cancelable && el('game').classList.contains('touch-layout'))
+        e.preventDefault()
+    },
+    { passive: false },
+  )
+}
 configure()
 phase('prep')
 raf = requestAnimationFrame(loop)

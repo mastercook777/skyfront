@@ -14,6 +14,12 @@ port.ts, landing.ts and view.ts own the scene. shell.ts and hud.ts use productio
 
 Producer approved Operation Breakwater (A Take 1), generated with Suno, [song](https://suno.com/song/5d56e673-f162-45be-ae08-a29843146191). Exact downloaded master: `public/audio/breakwater/operation-breakwater-a1.mp3`, 4,409,583 bytes, 190.008 s, SHA-256 `e201840b45c083ec1361bb18b7abb20c41e91e2ce2df35301919bc315601df9e`. Free-plan asset approved only for this personal, non-monetized laboratory build; commercial use requires separate authorization. No changes to the opening or 1v1 music. Arm the media element on deploy, open its gain at live handoff and seek to zero. Preserve the existing 48% music level, 24% during radio, loop, pause and reset.
 
+## 400 checks
+
+Breakwater fits a single landscape surface to the visible touch viewport. Undo visual viewport zoom before sizing the camera and canvas. Keep at least 660 logical pixels across to leave room for both thumbs and the centered army bar. Invert the same transform for masks and pointer deltas. A pan alone must leave both drawing buffers intact. Suppress Safari page gestures only during live touch play.
+
+Check Pilot and Commander with B open, including portrait lock and a visible toolbar. Shrink 393 × 696 to 262 × 464 at 1.5×, pan and restore. Confirm unchanged buffer dimensions, working transform and no overlap of B, mission or resources. Also test 295 × 521 at 1× and landscape rotation. Browser emulation does not establish the trigger on iOS.
+
 ## 399 checks
 
 Profile a fresh Chrome launch with immediate skip. The production HUD paints under the sortie screen while inert. Confirm that only Skip can be used in entry, controls return at handoff and repeated objective updates preserve unchanged DOM. Compare frame intervals with and without RMB. Keep the music gate at the actual start of play.

@@ -1,3 +1,7 @@
+## v0.5.400 — Breakwater · Safari touch viewport
+
+- Keep the HUD, camera and touch controls in one landscape space during page zoom and toolbar changes. Preserve the drawing buffer on pan and keep objectives clear of the army panel.
+
 ## v0.5.399 — Breakwater · First input
 
 - Prepare battle HUD artwork before the pilot takes control. Keep controls inert through entry and avoid rebuilding unchanged objective labels.

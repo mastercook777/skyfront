@@ -33,7 +33,7 @@ body{background:#101923;color:#d7e1e9;margin:0;font:16px/1.8 system-ui,sans-seri
 <dt>界面和声音</dt><dd>核对正式 HUD、通讯、告警、结算、静音和恢复。队友靠近时仍能辨认自己的动作。退出重进不能叠加监听器、音轨或特效。</dd>
 <dt>发布与回归</dt><dd>同时验证正式 1v1 与实验室。构建通过后部署，在公开地址冷启动，检查版本、入口、两种岗位和关键操作。明确区分开发机实跑、模拟触控、实体设备、自动对局和玩家验收。发现未解决的回归时停止发布。</dd>
 </dl></section>
-<section id="breakwater"><small>BREAKWATER　/　0.5.399　/　COMBAT LAB</small>
+<section id="breakwater"><small>BREAKWATER　/　0.5.400　/　COMBAT LAB</small>
 <h2>防波堤军港本轮记录</h2>
 <p><strong>专属战斗音乐</strong>　已选定 Suno 生成的 <a href="https://suno.com/song/5d56e673-f162-45be-ae08-a29843146191">Operation Breakwater（A Take 1）</a>，两种岗位共用。正式进入战斗时从头播放，循环、暂停和无线电降音保持一致。仅用于个人非商业实验室；正式商业发行前须另外取得授权。</p>
 <p><strong>两个岗位都能空运</strong>　以飞行形态靠近友军地面部队，3 米内点按或按住 LOAD 装载，在可通行陆地上按 DROP 空降。键鼠用 C / E，手柄用 B / A。两机各有独立货舱，初始各 3 格。海面和 B 台拒绝空降，保留货物。</p>
@@ -45,6 +45,7 @@ body{background:#101923;color:#d7e1e9;margin:0;font:16px/1.8 system-ui,sans-seri
 <p><strong>战斗模型实录</strong>　军港 WebGL 实景，固定北侧登陆口，跟随镜头，隐藏界面。下方为 19 秒无声演示。</p>
 <video controls playsinline muted preload="none" poster="./lv03-quay.jpg" style="display:block;width:100%;height:auto" src="./lv03-launch.webm"></video>
 <p><strong>边界与跟随</strong>　分别在四个维修坪、两座 HQ 和地图四角停稳。机甲躯干应保持在画面中央，镜头可越过海港边界，移动范围不变。检查维修坪文字避开机身，编队离开视野后原地没有残留的增强圈。</p>
+<p><strong>手机视口</strong>　竖屏锁定后，分别用两种身份在 B 点开放时双指操作，检查工具栏展开、页面缩放、平移、恢复和转屏。画布、界面和触控共用横屏坐标。仅缩放或平移时核对画布像素不变，资源栏留在底边，任务提示避开造兵栏，再复测摇杆和变形。浏览器模拟与 iPhone 实机结果分开记录。</p>
 <p><strong>首次接管</strong>　用全新浏览器会话启动后立即跳过入场并保持移动。检查界面首次绘制发生在交接前，入场时仅跳过按钮可用。分别记录首次移动和巡航时的帧间隔，再检查触控旋转、暂停恢复与重开。</p>
 <p><strong>移动与射击</strong>　两张地图都在正前方约 9 米放置同一目标。分别用 Vanguard 和 Bastion 从静止开火切到后撤、侧跑和急停。检查两机持枪后撤都为 8 米/秒，转向侧跑后分别恢复 12 和 8 米/秒。观察脚底接触、武器跟踪、血条和镜头在 60 与 120 Hz 下是否同步。另测贴墙、起飞和重生。</p>
 <p><strong>密集交火</strong>　检查低帧率和特效满载时的机炮，双枪每次开火都应从各自炮口显示火焰和曳光。检查目标受保护时仍有开火反馈，伤害为零。退出重开后检查残留特效。</p>

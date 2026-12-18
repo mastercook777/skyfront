@@ -264,7 +264,7 @@ body[data-state='end'] #game > :not(#viewport, #matchEnd) {
   display: none !important;
 }
 #app #game.touch-layout #mission {
-  bottom: calc(var(--view-h) * 0.27);
+  bottom: max(var(--army-clearance, 0px), calc(var(--view-h) * 0.27));
 }
 #app #game.touch-layout[data-role='pilot'] #mission {
   bottom: calc(var(--view-h) * 0.18);
@@ -355,7 +355,7 @@ body:is([data-state='upgrade'], [data-state='end'], [data-state='pause'])
     height: calc(var(--view-h) * 0.104);
   }
   #app #game.touch-layout #mission {
-    bottom: calc(var(--view-h) * 0.28);
+    bottom: max(var(--army-clearance, 0px), calc(var(--view-h) * 0.28));
   }
   #app #game #deckFoot {
     min-height: 38px;
@@ -388,6 +388,12 @@ body:is([data-state='upgrade'], [data-state='end'], [data-state='pause'])
 #app #game.touch-layout #deckDialog .deckHead,
 #app #game.touch-layout #deckDialog .deckFoot {
   padding: 4px 9px;
+}
+body[data-state='live'] #game.touch-layout {
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 #game :is(#stick, #actions, #transform, #skill, #drop, #missile, #load) {
   touch-action: none;
