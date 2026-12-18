@@ -4,7 +4,7 @@ export const courses=[
  {id:'flight',number:'01',title:'FLIGHT',short:'FLIGHT',icon:'flight',detail:'Three gates · landing · takeoff',brief:'Fly through three gates, land at the marked pad, then take off again.'},
  {id:'ground',number:'02',title:'GROUND COMBAT',short:'GROUND',icon:'land',detail:'Infantry · tank · heavy armor',brief:'Land and hit a target with the rifle, then close in and destroy a target with the saber.'},
  {id:'weapons',number:'03',title:'WEAPON SYSTEMS',short:'WEAPONS',icon:'missile',detail:'Mixed air and ground targets',brief:'Acquire at least three locks in one salvo, then hit an airborne target with a missile.'},
- {id:'airlift',number:'04',title:'TACTICAL AIRLIFT',short:'AIRLIFT',icon:'cargo',detail:'Infantry stock · capture point B',brief:'Load infantry at the blue supply pad, fly to B, then drop and capture the outpost.'}
+ {id:'airlift',number:'04',title:'TACTICAL AIRLIFT',short:'AIRLIFT',icon:'cargo',detail:'Field infantry · capture point B',brief:'Collect the infantry waiting on the blue pad, fly to B, then drop and capture the outpost.'}
 ] as const;
 export type CourseId=typeof courses[number]['id'];
 export function parseCourse(value:string|null|undefined):CourseId{return courses.find(c=>c.id===value)?.id??'free';}

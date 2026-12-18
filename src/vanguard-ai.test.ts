@@ -84,7 +84,7 @@ describe('Vanguard objective pressure after a successful disengagement',()=>{
 import {heroDeck,type UpgradeId} from './hero';
 import {chooseVanguardUpgrade,type VanguardUpgradeContext} from './vanguard-upgrades';
 const cards=(...ids:UpgradeId[])=>ids.map(id=>heroDeck.find(c=>c.id===id)!);
-const upgradeContext:VanguardUpgradeContext={opponent:'bastion',health:1,enemyArmor:0,enemyGround:0,nearbyAllies:0,damagedAllies:0,alliedCapturers:3,friendlyPosts:1,enemyPosts:1,diveLandings:0,flightShare:.5,freshDrops:0,fieldTransfers:0,cargoFull:false,stockWaiting:false};
+const upgradeContext:VanguardUpgradeContext={opponent:'bastion',health:1,enemyArmor:0,enemyGround:0,nearbyAllies:0,damagedAllies:0,alliedCapturers:3,friendlyPosts:1,enemyPosts:1,diveLandings:0,flightShare:.5,freshDrops:0,fieldTransfers:0,cargoFull:false,fieldWaiting:false};
 describe('Vanguard contextual upgrade selection',()=>{
  const pick=(offers:UpgradeId[],chosen:UpgradeId[]=[],context:Partial<VanguardUpgradeContext>={})=>chooseVanguardUpgrade(cards(...offers),cards(...chosen),{...upgradeContext,...context})?.id;
  it('prioritizes armor over idle transport while under fire',()=>expect(pick(['armor','cargo','aura'],[],{health:.45})).toBe('armor'));
@@ -97,7 +97,7 @@ describe('Vanguard contextual upgrade selection',()=>{
   expect(pick(['missileCycle','takeoff','reinforce'],['missiles'])).toBe('missileCycle');
  });
  it('keeps logistics useful for real transport but discourages repeat logistics without demand',()=>{
-  expect(pick(['pierce','cargo','shock'],[],{cargoFull:true,stockWaiting:true,fieldTransfers:5})).toBe('cargo');
+  expect(pick(['pierce','cargo','shock'],[],{cargoFull:true,fieldWaiting:true,fieldTransfers:5})).toBe('cargo');
   expect(pick(['twin','takeoff','shock'],['cargo','engine'],{diveLandings:3})).toBe('twin');
  });
  it('selects only an offered card and applies the original armor effect in live Rival',()=>{

@@ -1,3 +1,8 @@
+## v0.5.381 — Field airlift and Last Stand
+- Dispatch paid production immediately, remove stock pickups and place actual infantry in airlift training.
+- Collect tactical squads on the field and fly them to objectives or supported HQ attacks.
+- Rally paid defenders during sustained sieges with a visible unit count, two Operator calls and battle report counters.
+
 ## v0.5.380 — Rival squad tactics
 - Let the rival reserve, produce, load and deliver paid squads based on its strategy, available roles and visible threats.
 - Keep the first three dispatches, urgent HQ relief and field transfers available. Use existing eligibility and touchdown rules for both pilots.

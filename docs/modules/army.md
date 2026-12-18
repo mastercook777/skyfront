@@ -19,11 +19,11 @@ LOAD and DROP keep the same inputs. A matching cargo shows the name and highligh
 | Fire (artillery, AA) | +25% main weapon fire rate | +12% main weapon fire rate |
 | Repair | No primary | +40% repair frequency for the repair vehicle |
 
-Three of a kind use the main effect once. One armor, one fire and one repair unit form COMBINED with 10% damage reduction, 10% faster fire and 40% faster repairs. The capture bonus respects contested posts. Shields remain separate. A small gold mark identifies enhanced units. Reboarding ends that member's buff forever. A pilot's one active squad stays in force until timeout or the last member is lost or recovered. Other drops remain ordinary and never activate later. The AI uses the same eligibility on field transfers and planned paid deliveries. See [rival squad planning](match-ai.md). Copied reports include squads.blue and squads.orange activation history.
+Three of a kind use the main effect once. One armor, one fire and one repair unit form COMBINED with 10% damage reduction, 10% faster fire and 40% faster repairs. The capture bonus respects contested posts. Shields remain separate. A small gold mark identifies enhanced units. Reboarding ends that member's buff forever. A pilot's one active squad stays in force until timeout or the last member is lost or recovered. Other drops remain ordinary and never activate later. The AI uses the same eligibility on field transfers and field squad deliveries. See [rival squad planning](match-ai.md). Copied reports include squads.blue and squads.orange activation history.
 
 ## Shared production and capture
 
-Each side chooses five of eight roles. Use `army.ts` for the catalog, `logistics.ts` for service and dispatch, `territory.ts` and `capture.ts` for ownership, and `rival.ts` for opposing inventory. Each team starts with 280 credits and earns 15/18/20/21 per second for 0/1/2/3 posts. One shared queue and paid stock pool per side. One toggle per role controls production and dispatch. Disabling a role preserves paid jobs, stock and deployed units. Reserve one is optional and off by default.
+Each side chooses five of eight roles. Use `army.ts` for the catalog, `logistics.ts` for service and dispatch, `territory.ts` and `capture.ts` for ownership, and `rival.ts` for opposing production. Each team starts with 280 credits and earns 15/18/20/21 per second for 0/1/2/3 posts. Each role toggle controls future orders. Already paid units deploy automatically on completion from a legal linked exit or HQ.
 
 | Forward site | Compatible units | Unit cost in credits |
 |---|---|---|
@@ -38,9 +38,13 @@ During losing-side counteroffensives shared auto-production remembers recent pai
 
 ## Movement and dispatch
 
-- At 0/75/150 seconds the combined cap is 36/42/48 and dispatch cadence 1.5/1.25/1 seconds. Two production bays become three at 75 seconds. Shared queue and stock cap 14, per-role cap four.
-- Blocked dispatch tries alternate legal exits, retaining stock on failure. Shared tactical plans prioritize two dispatches in three, leaving one for other lanes. Meaningful landed transfers of at least 10 m can trigger 16 seconds of support. No manual lane orders.
-- LOAD/C prioritizes existing troops within 3.1 m, then compatible paid stock inside HQ service or a linked post's 5.7 m radius. Tap once or hold 0.24 seconds then repeat every 0.12 seconds. Start with three cargo slots. Blocked drops retain cargo. Preserve transferred unit identity, HP and shield decay without repeated XP.
+- At 0/75/150 seconds the combined cap is 36/42/48. Two production bays become three at 75 seconds. Combined queue and blocked exit cap 14, per-role cap four.
+- Blocked dispatch tries alternate legal exits, retrying blocked exits after 0.1s. Shared tactical plans prioritize two dispatches in three, leaving one for other lanes. Meaningful landed transfers of at least 10 m can trigger 16 seconds of support. No manual lane orders.
+- LOAD/C only picks up deployed troops within 3.1 m. Tap once or hold 0.24 seconds then repeat every 0.12 seconds. Start with three cargo slots. Blocked drops retain cargo. Preserve transferred unit identity, HP and shield decay without repeated XP.
 - Repair sites use 4.8 m capture and 7 m service. Hostile ground presence cuts service. Heroes recover 12 HP/s and landed vehicles 3% max HP/s. These sites grant no income, dispatch or victory points.
 
 See [warfield](warfield.md) for geometry and [earlier tuning and visual references](https://github.com/mastercook777/skyfront/blob/d0204b08b0cdf9ccb94bfecd888a95e4ae3bb3e3/docs/modules/army.md) for historical values. Source and regression tests govern current gameplay.
+
+## Last Stand
+
+Sustained HQ hits (two damage updates, no gap above two seconds) and superior hostile pressure within 20 m can delay completed units until three are ready or six seconds expire. Pressure uses surviving health and armor class. Critical HP or projected lethal damage releases defenders immediately. If pressure clears, resume normal dispatch. Use legal HQ exits for a wave, then allow five seconds of normal dispatch. No free units or automatic squad bonus. The report records both sides' Last Stand batches and unit counts. Operator B recordings come from P01-R381.

@@ -101,10 +101,31 @@ export function prewarmComms(scope:SceneScope,bastion=false):Promise<Assets>{
    }));
    if(front)for(const row of rows)if(row.phase==='battle'&&!a.calls.has(row.id))a.cues.delete(row.id);
   }catch(e){console.warn('Comms catalog',e);}
+  // Separate from the locked P01 battle pools. The stand can interrupt a normal HQ warning.
+  if(front)await Promise.all([
+   ['rally','All units, regroup at HQ! Prepare for a counterattack!'],
+   ['charge','Counterattack! Now!']
+  ].map(async ([take,text])=>{
+   const id='op.'+take,url='last-stand/'+take+'.mp3';
+   try{
+    const file=await fetchAssetBlob(base+url),buffer=await audioContext().decodeAudioData(await file.arrayBuffer());
+    const keys:[number,number][]=[];
+    const samples=buffer.getChannelData(0),step=Math.round(buffer.sampleRate*.04);
+    for(let i=0;i<samples.length;i+=step){
+     let power=0;
+     for(let j=i;j<Math.min(i+step,samples.length);j++)power+=samples[j]**2;
+     const rms=Math.sqrt(power/step);
+     keys.push([keys.length,rms<.018?0:rms<.06?1:rms<.13?2:3]);
+    }
+    a.buffers.set(id,buffer);
+    a.calls.set(id,{id,take:id,label:text,role:'operator',mood:'danger',text,url,keys});
+    a.cues.set(id,{id,role:'operator',phase:'battle',priority:6,text,window:null,files:{radio:url},encoded_seconds:{radio:buffer.duration}});
+   }catch(e){console.warn('Last Stand radio',e);}
+  }));
   await Promise.all(portraitJobs);return a;
  })();return preload;
 }
-type Snapshot={captures:number;losses:number;hq:number;hero:number;heroMax:number;rivalKills:number};
+type Snapshot={stand?:'rally'|'charge';captures:number;losses:number;hq:number;hero:number;heroMax:number;rivalKills:number};
 const initial=():Snapshot=>({captures:0,losses:0,hq:800,hero:100,heroMax:100,rivalKills:0});
 type Playing={cue:Cue;start:number;end:number;kind:'sortie'|'battle'|'result';audioStart?:number};
 export class LiveComms{
@@ -153,7 +174,7 @@ export class LiveComms{
   if(elapsed>=p.end-p.start){this.stop(p.kind==='sortie');return;}
   if(p.kind==='battle'){
    const fits=this.rail();
-   if(!fits&&p.cue.id!=='op.arrival'&&!(p.cue.role==='pilot'&&this.game.dataset.playerFrame==='bastion')){this.stop();return;}
+   if(!fits&&p.cue.id!=='op.rally'&&p.cue.id!=='op.charge'&&p.cue.id!=='op.arrival'&&!(p.cue.role==='pilot'&&this.game.dataset.playerFrame==='bastion')){this.stop();return;}
    // Very short landscapes have no safe portrait rail. Keep the brief
    // audible without covering movement controls or restarting the source.
    this.root.style.visibility=fits?'':'hidden';
@@ -203,6 +224,9 @@ export class LiveComms{
   const before=this.prior;this.prior=s;
   if(blocked){if(this.current?.kind==='battle')this.stop();return;}
   this.paint(t);
+  if(s.stand&&s.stand!==before.stand&&this.begin('op.'+s.stand,'battle',t)){
+   this.lastHQ=t;return;
+  }
   const hqCritical=s.hq<=200&&s.hq>0,heroCritical=s.hero>0&&s.hero<=s.heroMax*.25;
   if(s.hq>260)this.criticalHQ=false;if(s.hero>s.heroMax*.4||s.hero<=0)this.criticalHero=false;
   const ids:string[]=[];if(before.hero>0&&s.hero<=0)ids.push('pilot.shotdown');else if(s.rivalKills>before.rivalKills&&s.hero>0)ids.push('pilot.takedown');if(hqCritical&&!this.criticalHQ){this.criticalHQ=true;ids.push('op.hq.critical');}if(heroCritical&&!this.criticalHero){this.criticalHero=true;ids.push('op.hero.critical');}if(s.hq<before.hq&&t-this.lastHQ>=20&&!hqCritical){this.lastHQ=t;ids.push('op.hq.attack');}if(s.losses>before.losses)ids.push('op.post.lost');if(s.captures>before.captures)ids.push('op.capture');

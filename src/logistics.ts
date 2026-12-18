@@ -1,7 +1,6 @@
 import {canCapture} from './capture';
-import {isAir,canTransport,isFrontArmor} from './air';
+import {isAir,isFrontArmor} from './air';
 import {homePads,frontPads,HQ_X,nearestLane,walkable} from './map';
-import {hqRepairZone} from './operations';
 import type {Card} from './army';
 import type {Territory,Post} from './territory';
 export type Side='blue'|'orange';
@@ -97,8 +96,7 @@ export function dispatchPoints(card:Card,side:Side,territory:Territory,lane:numb
  return ordered.flatMap(p=>[{x:p.x+dir*3,z:p.z},{x:p.x,z:p.z+3},{x:p.x,z:p.z-3},{x:p.x,z:p.z}]).concat([{x:-dir*(HQ_X-12),z:0}]).filter(q=>walkable(q.x,q.z));
 }
 export function dispatchPoint(card:Card,side:Side,territory:Territory,lane:number){return dispatchPoints(card,side,territory,lane)[0]??null;}
-export function dispatchSpawn(card:Card,side:Side,territory:Territory,lane:number,find:(p:{x:number;z:number})=>{x:number;z:number}|null){for(const p of dispatchPoints(card,side,territory,lane)){const open=find(p);if(open)return open;}return null;}
-export function dispatchable(stock:number,reserve:boolean){return stock>(reserve?1:0);}
+export function dispatchSpawn(card:Card,side:Side,territory:Territory,lane:number,find:(p:{x:number;z:number})=>{x:number;z:number}|null,homeOnly=false){for(const p of dispatchPoints(card,side,territory,lane)){if(homeOnly&&Math.abs(p.x)<HQ_X-16)continue;const open=find(p);if(open)return open;}return null;}
 
 // Counterattack the least costly enemy-held lane. Count local fighting strength,
 // not distant units assigned to a lane. No extra resources or free spawns.
@@ -106,17 +104,4 @@ export function counterattackPost(posts:readonly Post[],side:Side,own:readonly {
  const hostile=posts.filter(p=>p.owner!=='neutral'&&p.owner!==side);if(hostile.length<2)return null;
  const strength=(units:typeof own,z:number)=>units.filter(u=>u.hp>0&&u.fall===0&&Math.abs(u.root.position.z-z)<10&&Math.abs(u.root.position.x)<23).reduce((sum,u)=>sum+Math.max(.2,u.hp/u.card.hp)*(u.card.id==='heavyTank'?2.8:u.card.id==='tank'?2:u.card.id==='artillery'?1.6:u.card.id==='repair'?.65:1),0);
  return [...hostile].sort((a,b)=>(strength(opponents,a.z)-.7*strength(own,a.z))-(strength(opponents,b.z)-.7*strength(own,b.z)))[0];
-}
-
-// Stock service is facility-wide; supplies() retains original dispatch anchors.
-export function stockServiceAt(x:number,z:number,side:Side,territory:Territory|undefined,stock:readonly Card[]):Card|undefined{
- if(hqRepairZone(x,z,side==='blue'?1:-1))return stock.find(c=>canTransport(c.id));
- const post=territory?.posts.find(p=>Math.hypot(x,p.z-z)<5.7&&territory.supplyReady(p.name,side));
- if(!post)return undefined;
- const roles=frontPads.filter(p=>p.post===post.name).map(p=>p.card);
- return stock.find(c=>canTransport(c.id)&&roles.some(role=>role===c.id||role==='infantry'&&c.id==='rocket'||role==='tank'&&c.id==='heavyTank'));
-}
-export function stockServicePoints(side:Side,territory:Territory):Supply[]{
- const dir=side==='blue'?1:-1;
- return supplies(side,territory).map(p=>({...p,x:p.post?-dir*3.8:-dir*(HQ_X-7.5),z:p.post?territory.posts.find(q=>q.name===p.post)!.z:0}));
 }

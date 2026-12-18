@@ -8,7 +8,7 @@ export type VanguardUpgradeContext={
  nearbyAllies:number;damagedAllies:number;alliedCapturers:number;
  friendlyPosts:number;enemyPosts:number;
  diveLandings:number;flightShare:number;freshDrops:number;fieldTransfers:number;
- cargoFull:boolean;stockWaiting:boolean;
+ cargoFull:boolean;fieldWaiting:boolean;
 };
 export function chooseVanguardUpgrade(offers:readonly Upgrade[],chosen:readonly Upgrade[],c:VanguardUpgradeContext):Upgrade|undefined{
  const has=(id:UpgradeId)=>chosen.some(u=>u.id===id);
@@ -23,7 +23,7 @@ export function chooseVanguardUpgrade(offers:readonly Upgrade[],chosen:readonly 
   missiles:67+Math.min(9,c.enemyGround*2)+(has('missileCycle')?9:0),
   missileCycle:65+(has('missiles')?12:0),
   engine:46+(c.flightShare>.6?12:0)+Math.min(14,airlift*3),
-  cargo:32+(c.cargoFull&&c.stockWaiting?32:0)+Math.min(18,airlift*3),
+  cargo:32+(c.cargoFull&&c.fieldWaiting?32:0)+Math.min(18,airlift*3),
   takeoff:53+(bastion?8:0)+(underPressure?8:0)+Math.min(8,c.diveLandings*4),
   shield:46+Math.min(28,c.freshDrops*7),
   aura:56+Math.min(24,c.nearbyAllies*6),

@@ -17,14 +17,13 @@ describe('warfront operations',()=>{
 describe('automatic composition',()=>{
  it('prioritizes missing expensive roles rather than buying more cheap infantry',()=>{const counts={infantry:9,tank:0,artillery:3,aa:3,repair:2};expect(balancedChoice(deck,c=>counts[c.id])?.id).toBe('tank');});
  it('converges to relative enabled mix and excludes disabled roles',()=>{const counts={infantry:0,tank:0,artillery:0,aa:0,repair:0};for(let i=0;i<100;i++){const c=balancedChoice(deck,c=>counts[c.id])!;counts[c.id]++;}expect(counts).toEqual(ROLE_WEIGHT);const enabled=deck.filter(c=>c.id!=='infantry');expect(balancedChoice(enabled,()=>0)?.id).toBe('tank');});
- it('card toggles are independent of credits and stop both automatic paths without deleting stock',()=>{const a=new Army(new T.Scene(),new T.Group());a.credits=0;a.ready.push(deck[0]);a.toggleAuto(deck[0]);expect(a.auto.has('infantry')).toBe(false);expect(a.stock(deck[0])).toBe(1);a.toggleAuto(deck[0]);expect(a.auto.has('infantry')).toBe(true);});
+ it('card toggles affect new orders and preserve paid units',()=>{const a=new Army(new T.Scene(),new T.Group());a.credits=0;a.ready.push(deck[0]);a.toggleAuto(deck[0]);expect(a.auto.has('infantry')).toBe(false);expect(a.stock(deck[0])).toBe(1);a.toggleAuto(deck[0]);expect(a.auto.has('infantry')).toBe(true);});
 });
 
 describe('field airlift',()=>{it('recovers one living unit and preserves its identity and HP through drop without creating XP or extra units',()=>{const a=new Army(new T.Scene(),new T.Group());expect(a.spawnFormationUnit(deck[0],-30,0,0)).toBe(true);const u=a.units[0];u.hp=12;const total=a.total;expect(a.pickup(-30,0,false)).toBe(false);expect(a.pickup(-30,0,true)).toBe(true);expect(a.units.length).toBe(0);expect(a.cargo.length).toBe(1);expect(a.total).toBe(total);expect(a.pickup(-30,0,true)).toBe(false);expect(a.drop(-28,0,true,5,true)).toBe(true);expect(a.units[0]).toBe(u);expect(u.hp).toBe(12);expect(u.shield).toBe(0);expect(a.freshDeployed).toBe(0);expect(a.total).toBe(total);});});
 
 describe('automatic reinforcement integration',()=>{
- it('dispatches the first paid infantry without waiting for a duplicate, for both teams',()=>{const scene=new T.Scene(),a=new Army(scene,new T.Group()),c=new Combat(scene),r=new Rival(scene),t=new Territory(scene);expect(a.reserve).toBe(false);for(let i=0;i<23;i++){a.update(.1,-41,0,true,c,t);r['produce'](.1,t,c,i*.1,a.units);}expect(a.autoDeployed).toBe(1);expect(r.autoDeployed).toBe(1);expect(a.units[0].card.id).toBe('infantry');expect(c.enemies[0].card.id).toBe('infantry');expect(a.credits).toBeCloseTo(r.credits);});
- it('optional hold retains first stock but turning it off releases it without a new purchase',()=>{const scene=new T.Scene(),a=new Army(scene,new T.Group()),c=new Combat(scene),t=new Territory(scene);a.auto=new Set(['infantry']);a.reserve=true;a.credits=0;a.income=0;a.ready.push(deck[0]);a.update(2,-41,0,true,c,t);expect(a.autoDeployed).toBe(0);expect(a.stock(deck[0])).toBe(1);a.reserve=false;a.update(.1,-41,0,true,c,t);expect(a.autoDeployed).toBe(1);expect(a.stock(deck[0])).toBe(0);expect(a.credits).toBe(0);a.reset();expect(a.reserve).toBe(false);});
+ it('dispatches the first paid infantry without waiting for a duplicate, for both teams',()=>{const scene=new T.Scene(),a=new Army(scene,new T.Group()),c=new Combat(scene),r=new Rival(scene),t=new Territory(scene);for(let i=0;i<23;i++){a.update(.1,-41,0,true,c,t);r['produce'](.1,t,c,i*.1,a.units);}expect(a.autoDeployed).toBe(1);expect(r.autoDeployed).toBe(1);expect(a.units[0].card.id).toBe('infantry');expect(c.enemies[0].card.id).toBe('infantry');expect(a.credits).toBeCloseTo(r.credits);});
  it('keeps paid output and stock accounting symmetric through the opening with no airlift',()=>{const scene=new T.Scene(),a=new Army(scene,new T.Group()),c=new Combat(scene),r=new Rival(scene),t=new Territory(scene);for(let i=0;i<100;i++){a.update(.1,-41,0,true,c,t);r['produce'](.1,t,c,i*.1,a.units);}expect(a.autoDeployed).toBeGreaterThan(2);expect(a.autoDeployed).toBe(r.autoDeployed);expect(a.credits).toBeCloseTo(r.credits);expect(a.ready.length).toBe(r.ready.length);expect(a.queue.map(j=>j.card.id)).toEqual(r.queue.map(j=>j.card.id));expect(a.total).toBe(c.enemies.length+r.ready.length+r.queue.length+r.cargo.length);});
 });
 
@@ -37,7 +36,7 @@ it('rival commits to the counterattack lane instead of its previous escort lane'
 it('both tanks get their ready shot in the same exchange even when both shots are lethal',()=>{const scene=new T.Scene(),a=new Army(scene,new T.Group()),c=new Combat(scene),t=new Territory(scene);a.auto.clear();expect(a.spawnFormationUnit(deck[1],-5,0,0)).toBe(true);expect(c.spawnUnit(deck[1],5,0,0)).toBe(true);const u=a.units[0],e=c.enemies[0];u.hp=e.hp=15;u.cd=e.cd=0;c.beginExchange();a.update(.016,-41,20,true,c,t);expect(e.hp).toBe(15);c.update(.016,-41,20,false,10,14,a.units,false,undefined,t);expect(u.hp).toBe(15);c.resolveExchange();a.pruneLosses(c);expect(a.units).toHaveLength(0);expect(c.enemies).toHaveLength(0);expect(a.groundLosses).toBe(1);expect(c.kills).toBe(1);});
 it('deferred damage consumes shields and counts casualties once, and reset cancels pending damage',()=>{const scene=new T.Scene(),a=new Army(scene,new T.Group()),c=new Combat(scene);a.spawnFormationUnit(deck[1],-5,0,0);const u=a.units[0];u.shield=10;c.beginExchange();c.damageFriend(u,16);expect(u.hp).toBe(100);c.resolveExchange();expect(u.hp).toBe(94);expect(u.shield).toBe(0);c.beginExchange();c.damagePlayer(30);c.reset();c.resolveExchange();expect(c.hp).toBe(150);});
 
-it('picks up paid stock from the whole friendly service area and prioritizes actual troops',()=>{const scene=new T.Scene(),a=new Army(scene,new T.Group()),t=new Territory(scene);a.ready.push(deck[1]);expect(a.pickup(-41,9,true,t)).toBe(true);expect(a.stock(deck[1])).toBe(0);a.ready.push(deck[1]);expect(a.spawnFormationUnit(deck[0],-41,9,0)).toBe(true);expect(a.pickup(-41,9,true,t)).toBe(true);expect(a.cargo[1]).toBe(deck[0]);expect(a.stock(deck[1])).toBe(1);expect(a.pickup(25,12,true,t)).toBe(false);});
+it('only picks up real troops even at HQ',()=>{const scene=new T.Scene(),a=new Army(scene,new T.Group()),t=new Territory(scene);a.ready.push(deck[1]);expect(a.pickup(-41,9,true,t)).toBe(false);expect(a.stock(deck[1])).toBe(1);expect(a.spawnFormationUnit(deck[0],-41,9,0)).toBe(true);expect(a.pickup(-41,9,true,t)).toBe(true);expect(a.cargo[0]).toBe(deck[0]);expect(a.stock(deck[1])).toBe(1);expect(a.pickup(25,12,true,t)).toBe(false);});
 
 it('a successful frontline airlift guides paid reinforcements without a manual order or extra stock',()=>{const scene=new T.Scene(),a=new Army(scene,new T.Group()),c=new Combat(scene),t=new Territory(scene);a.credits=0;a.auto=new Set(['infantry']);a.cargo.push(deck[0]);expect(a.drop(-4,28,true,5)).toBe(true);const u=a.units[0];u.fall=0;a.ready.push(deck[0],deck[0],deck[0]);for(let i=0;i<3;i++){a.dispatchClock=0;a['dispatch'](.5,t,c);}expect(a.tactics.plan?.reason).toBe('airlift');expect(a.autoDeployed).toBe(3);expect(a.ready).toHaveLength(0);expect(a.credits).toBe(0);expect(a.units.slice(1,3).map(v=>v.lane)).toEqual([28,28]);expect(a.units[3].lane).not.toBe(28);expect(a.tactics.airliftDispatches).toBe(2);expect(a.units[0]).toBe(u);a.reset();expect(a.tactics.plan).toBeNull();expect(a.tactics.airliftDispatches).toBe(0);});
 
@@ -76,5 +75,60 @@ describe('counteroffensive paid composition',()=>{
   console.log('COUNTER_ATTRITION',side,JSON.stringify(counts));
   expect(total).toBeGreaterThan(10);expect(stats.tank.built).toBeGreaterThanOrEqual(5);expect(stats.aa.built).toBeGreaterThan(0);expect(stats.helicopter.built).toBeGreaterThan(0);expect(capture/total).toBeLessThan(.5);expect(side==='blue'?a.credits:r.credits).toBeGreaterThanOrEqual(0);
   if(side==='blue')expect(stats.repair.built).toBeGreaterThan(0);
+ });
+});
+
+import {LastStand} from './last-stand';
+import {airliftPad} from './simulator-courses';
+describe('field dispatch and Last Stand',()=>{
+ it('creates three real training infantry within reach of LOAD',()=>{
+  const a=new Army(new T.Scene(),new T.Group());
+  for(const z of [-1.8,0,1.8])expect(a.spawnFormationUnit(deck[0],airliftPad.x,z,0)).toBe(true);
+  for(const u of a.units)u.trainingWait=true;
+  for(let i=0;i<3;i++)expect(a.pickup(airliftPad.x,0,true)).toBe(true);
+  expect(a.units.length).toBe(0);expect(a.cargo.length).toBe(3);
+ });
+ it('sends both simultaneous completions even when future orders are disabled',()=>{
+  const scene=new T.Scene(),a=new Army(scene,new T.Group()),c=new Combat(scene),t=new Territory(scene);
+  a.auto.clear();a.queue=deck.slice(0,2).map(card=>({card,remaining:.01}));
+  a.update(.02,0,0,false,c,t);
+  expect(a.autoDeployed).toBe(2);expect(a.ready).toHaveLength(0);
+ });
+ for(const home of [-1,1] as const){
+  it('holds only under sustained superior fire, releases on three and resets '+home,()=>{
+   const st=new LastStand(),force=[{card:deck[1],fall:0,hp:deck[1].hp,root:{position:{x:home*45,z:1}}}];
+   const step=(hp:number,ready:number)=>st.update(.1,hp,home,[],force,ready);
+   expect(step(785,1)).toBe(false);expect(st.holding).toBe(false);
+   step(770,1);expect(st.holding).toBe(true);
+   step(755,2);expect(st.holding).toBe(true);
+   expect(step(740,3)).toBe(true);st.released(3);
+   expect(st.holding).toBe(false);expect(st.report()).toEqual({deployed:3,batches:1});
+   st.reset();expect(st.report().batches).toBe(0);expect(st.launch).toBe(0);
+  });
+  it('holds paid troops then sends a real HQ wave without squad buffs '+home,()=>{
+   const scene=new T.Scene(),a=new Army(scene,new T.Group()),r=new Rival(scene),c=new Combat(scene),t=new Territory(scene),m=new Match();
+   a.auto.clear();c.rival=r;r.credits=0;
+   const blue=home<0,army=blue?a:r;
+   if(blue)c.spawnUnit(deck[1],-41,0,0);else a.spawnFormationUnit(deck[1],41,0,0);
+   const advance=()=>{
+    if(blue){m.blue-=10;a.update(.05,-10,0,true,c,t,0,0,false,m);}
+    else{m.orange-=10;r['produce'](.05,t,c,0,a.units,m);}
+   };
+   advance();army.ready.push(deck[0]);advance();
+   expect(army.stand.holding).toBe(true);
+   army.ready.push(deck[1],deck[3]);advance();
+   const defenders=blue?a.units:c.enemies;
+   expect(defenders).toHaveLength(3);expect(army.ready).toHaveLength(0);
+   expect(defenders.every(u=>u.root.position.x*home>36&&!u.squad)).toBe(true);
+   expect(army.stand.deployed).toBe(3);
+  });
+ }
+ it.each(['timeout','critical','clear','parity'])('avoids waiting on %s',reason=>{
+  const st=new LastStand(),force=[{card:deck[1],fall:0,hp:deck[1].hp,root:{position:{x:45,z:0}}}];
+  st.update(.1,790,1,[],force,1);st.update(.1,780,1,[],force,1);expect(st.holding).toBe(true);
+  if(reason==='timeout'){
+   for(let i=1;i<=6;i++)expect(st.update(1,780-i*5,1,[],force,1)).toBe(i===6);
+  }else expect(st.update(.1,reason==='critical'?70:770,1,reason==='parity'?force:[],reason==='clear'?[]:force,1)).toBe(reason==='critical');
+  expect(st.holding).toBe(false);
  });
 });

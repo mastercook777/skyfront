@@ -1,7 +1,5 @@
 import {HQ_X} from './map';
 export const START_CREDITS=280,STOCK_LIMIT=14,ROLE_STOCK_LIMIT=4;
-// Field pickup makes permanent stock reservations unnecessary for normal matches.
-export const DEFAULT_AIRLIFT_RESERVE=false;
 export const LOAD_SECONDS=.38,LOAD_ACQUIRE=3.35,LOAD_RETAIN=4.2,LOAD_SPEED=6.5,LOAD_GRACE=.7;
 // Diminishing returns keep territory valuable without doubling the economy.
 export const POST_INCOME=[0,3,5,6] as const;

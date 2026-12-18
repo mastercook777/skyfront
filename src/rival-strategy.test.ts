@@ -104,53 +104,25 @@ it('fits the current task and threats to the deck, including missing roles',()=>
  expect(roles(deck)).toEqual(['artillery','artillery','tank']);
 });
 
-it.each([
- ['airlift',['infantry','rocket','tank']],
- ['escort',['tank','tank','repair']],
- ['intercept',['rocket','rocket','tank']]
-] as const)('pays, loads, delivers and activates the %s trio without scripted cargo',(style,roles)=>{
- const scene=new T.Scene(),r=new Rival(scene),c=new Combat(scene),t=new Territory(scene),m=new Match();
- r.cards=rocketDeck;r.reset({seed:464446245,style});c.rival=r;
- const dt=1/30,loads:number[]=[];
- for(let i=0;i<40/dt&&!r.squad.active;i++){
-  const n=r.cargo.length;
-  r.update(dt,t,c,m,[],-41,0,false);
-  if(r.cargo.length>n&&r.state==='SUPPLY'){
-   expect(r.ground).toBe(false);
-   expect(hqRepairZone(r.root.position.x,r.root.position.z,-1)).toBe(true);
-   loads.push(m.elapsed);
+for(const style of ['airlift','escort','intercept'] as const){
+ it('collects deployed units and lands a legal '+style+' squad without held stock',()=>{
+  const scene=new T.Scene(),r=new Rival(scene),c=new Combat(scene),t=new Territory(scene),m=new Match();
+  r.cards=rocketDeck;r.reset({seed:464446245,style});c.rival=r;
+  const dt=1/30;
+  for(let i=0;i<90/dt&&!r.squad.seconds;i++){
+   r.update(dt,t,c,m,[],-41,0,false);
+   c.update(dt,-41,0,false,10,14,[],false,m,t);
+   t.update(dt,[],c);m.update(dt,t.blue,t.orange);
   }
-  c.update(dt,-41,0,false,10,14,[],false,m,t);
-  t.update(dt,[],c);m.update(dt,t.blue,t.orange);
- }
- expect(loads).toHaveLength(3);
- expect(loads[2]-loads[0]).toBeGreaterThanOrEqual(2*LOAD_SECONDS);
- expect(r.squad.active).toBeTruthy();
- expect(r.squad.report()).toHaveLength(0);
- for(let i=0;i<60&&!r.squad.seconds;i++){
-  r.update(dt,t,c,m,[],-41,0,false);
-  c.update(dt,-41,0,false,10,14,[],false,m,t);
- }
- expect(r.squad.report()[0]?.roles).toEqual(roles);
- expect(c.enemies.filter(u=>u.squad)).toHaveLength(3);
- for(const card of rocketDeck){
-  const ledger=r.report.sides.orange[card.id];
-  expect(ledger.built).toBe(ledger.dispatch+ledger.freshDrop+r.stock(card));
- }
- r.reset({seed,style});
- expect(r.squad.report()).toHaveLength(0);
- expect(r['request']).toBeNull();
-});
-
-it('releases exact stock on HQ danger and never holds surplus copies',()=>{
- const scene=new T.Scene(),r=new Rival(scene),c=new Combat(scene),t=new Territory(scene),m=new Match();
- c.rival=r;r.reset({seed,style:'escort'});r.autoDeployed=3;r.credits=0;r.dispatchClock=0;
- r.ready=[deck[1],deck[1],deck[1]];
- r.update(.05,t,c,m,[],-41,0,false);
- expect(r.stock(deck[1])).toBe(2);
- expect(r['request']).not.toBeNull();
- r.dispatchClock=0;
- r.update(.05,t,c,m,[],43,0,true);
- expect(r['request']).toBeNull();
- expect(r.stock(deck[1])).toBe(1);
-});
+  expect(r.squad.report().length).toBeGreaterThan(0);
+  expect(r.fieldLoaded).toBeGreaterThanOrEqual(3);
+  expect(r.freshDeployed).toBe(0);
+  expect(c.enemies.filter(u=>u.squad)).toHaveLength(3);
+  for(const card of rocketDeck){
+   const ledger=r.report.sides.orange[card.id];
+   expect(ledger.built).toBe(ledger.dispatch+r.stock(card));
+  }
+  r.reset({seed,style});
+  expect(r.squad.report()).toHaveLength(0);expect(r['sortie']).toBeNull();
+ });
+}
