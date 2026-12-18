@@ -1,0 +1,162 @@
+[
+  {
+    "id": "op.rally.r8a",
+    "runtimeId": "op.rally",
+    "eventId": "op.rally",
+    "role": "operator",
+    "voice": "A",
+    "voiceLabel": "A",
+    "scene": "op.rally",
+    "sceneLabel": "Last Stand",
+    "phase": "battle",
+    "style": "镇定集结",
+    "label": "镇定集结",
+    "text": "All units, regroup at HQ! Prepare for a counterattack!",
+    "synthesisText": "All units, regroup at HQ! Prepare for a counterattack!",
+    "files": {
+      "clean": "p02-r8-last-stand/op.rally.r8a-clean.mp3",
+      "radio": "p02-r8-last-stand/op.rally.r8a-radio.mp3"
+    },
+    "maxSeconds": 7,
+    "encoded_seconds": {
+      "clean": 3.744,
+      "radio": 3.744
+    },
+    "seconds": 3.68,
+    "identity": "P02-R2/op.hq.critical.original.b3",
+    "reference_id": "P02-R2/op.hq.critical.original.b3",
+    "guide": "hq",
+    "guide_take": "op.hq.attack.original.r5i",
+    "seed": 261218389,
+    "speaker_similarity": 0.9857,
+    "wav_sha256": "d2afc61ced87449c29b1656c99da0977875d717f09cef58709bce4348f36100a",
+    "source_revision": "p02-r8-last-stand",
+    "trials": [
+      {
+        "seed": 261218389,
+        "similarity": 0.9857,
+        "seconds": 3.68
+      }
+    ]
+  },
+  {
+    "id": "op.rally.r8b",
+    "runtimeId": "op.rally",
+    "eventId": "op.rally",
+    "role": "operator",
+    "voice": "B",
+    "voiceLabel": "B",
+    "scene": "op.rally",
+    "sceneLabel": "Last Stand",
+    "phase": "battle",
+    "style": "紧急集结",
+    "label": "紧急集结",
+    "text": "All units, regroup at HQ! Prepare for a counterattack!",
+    "synthesisText": "All units, regroup at HQ! Prepare for a counterattack!",
+    "files": {
+      "clean": "p02-r8-last-stand/op.rally.r8b-clean.mp3",
+      "radio": "p02-r8-last-stand/op.rally.r8b-radio.mp3"
+    },
+    "maxSeconds": 7,
+    "encoded_seconds": {
+      "clean": 3.696,
+      "radio": 3.696
+    },
+    "seconds": 3.631,
+    "identity": "P02-R2/op.hq.critical.original.b3",
+    "reference_id": "P02-R2/op.hq.critical.original.b3",
+    "guide": "urgent",
+    "guide_take": "op.hq.attack.alt.r5j",
+    "seed": 261218399,
+    "speaker_similarity": 0.9867,
+    "wav_sha256": "0e05730aa95d4fe25f93f75f402ec5042befa902f08fb4abae57795013f1dac8",
+    "source_revision": "p02-r8-last-stand",
+    "trials": [
+      {
+        "seed": 261218399,
+        "similarity": 0.9867,
+        "seconds": 3.631
+      }
+    ]
+  },
+  {
+    "id": "op.charge.r8a",
+    "runtimeId": "op.charge",
+    "eventId": "op.charge",
+    "role": "operator",
+    "voice": "A",
+    "voiceLabel": "A",
+    "scene": "op.charge",
+    "sceneLabel": "Last Stand",
+    "phase": "battle",
+    "style": "坚定反击",
+    "label": "坚定反击",
+    "text": "Counterattack! Now!",
+    "synthesisText": "Counterattack! Now!",
+    "files": {
+      "clean": "p02-r8-last-stand/op.charge.r8a-clean.mp3",
+      "radio": "p02-r8-last-stand/op.charge.r8a-radio.mp3"
+    },
+    "maxSeconds": 3.5,
+    "encoded_seconds": {
+      "clean": 1.752,
+      "radio": 1.752
+    },
+    "seconds": 1.702,
+    "identity": "P02-R2/op.hq.critical.original.b3",
+    "reference_id": "P02-R2/op.hq.critical.original.b3",
+    "guide": "launch",
+    "guide_take": "op.launch.r7b",
+    "seed": 261218409,
+    "speaker_similarity": 0.9769,
+    "wav_sha256": "22430f57572990c888f3cfee00221ed8df1b5ada0321802586e0de8c2faa4035",
+    "source_revision": "p02-r8-last-stand",
+    "trials": [
+      {
+        "seed": 261218409,
+        "similarity": 0.9769,
+        "seconds": 1.702
+      }
+    ]
+  },
+  {
+    "id": "op.charge.r8b",
+    "runtimeId": "op.charge",
+    "eventId": "op.charge",
+    "role": "operator",
+    "voice": "B",
+    "voiceLabel": "B",
+    "scene": "op.charge",
+    "sceneLabel": "Last Stand",
+    "phase": "battle",
+    "style": "紧迫反击",
+    "label": "紧迫反击",
+    "text": "Counterattack! Now!",
+    "synthesisText": "Counterattack! Now!",
+    "files": {
+      "clean": "p02-r8-last-stand/op.charge.r8b-clean.mp3",
+      "radio": "p02-r8-last-stand/op.charge.r8b-radio.mp3"
+    },
+    "maxSeconds": 3.5,
+    "encoded_seconds": {
+      "clean": 1.728,
+      "radio": 1.728
+    },
+    "seconds": 1.68,
+    "identity": "P02-R2/op.hq.critical.original.b3",
+    "reference_id": "P02-R2/op.hq.critical.original.b3",
+    "guide": "critical",
+    "guide_take": "op.hq.critical.original.b3",
+    "seed": 261218419,
+    "speaker_similarity": 0.979,
+    "wav_sha256": "ba2584826c3d1c1e8193426c4802d086cf1f50da1a9c687448b55b68370d91b4",
+    "source_revision": "p02-r8-last-stand",
+    "trials": [
+      {
+        "seed": 261218419,
+        "similarity": 0.979,
+        "seconds": 1.68
+      }
+    ]
+  }
+]

@@ -6861,6 +6861,191 @@
         "p01-r381/report.json": "56b08294963686d1bfa5426e7959b0f65385bda51d7f6b11b5927ce1aa212139"
       },
       "publishedAt": "2026-12-18T02:47:51.451565+00:00"
+    },
+    {
+      "version": {
+        "id": "P02-R8-LAST-STAND",
+        "label": "Rose · Last Stand 声线修正",
+        "run": 50237692698,
+        "report": "p02-r8-last-stand/report.json",
+        "review": "p02-r8-last-stand/review.json",
+        "items": [
+          {
+            "id": "op.rally.r8a",
+            "runtimeId": "op.rally",
+            "eventId": "op.rally",
+            "role": "operator",
+            "voice": "A",
+            "voiceLabel": "A",
+            "scene": "op.rally",
+            "sceneLabel": "Last Stand",
+            "phase": "battle",
+            "style": "镇定集结",
+            "label": "镇定集结",
+            "text": "All units, regroup at HQ! Prepare for a counterattack!",
+            "synthesisText": "All units, regroup at HQ! Prepare for a counterattack!",
+            "files": {
+              "clean": "p02-r8-last-stand/op.rally.r8a-clean.mp3",
+              "radio": "p02-r8-last-stand/op.rally.r8a-radio.mp3"
+            },
+            "maxSeconds": 7,
+            "encoded_seconds": {
+              "clean": 3.744,
+              "radio": 3.744
+            },
+            "seconds": 3.68,
+            "identity": "P02-R2/op.hq.critical.original.b3",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "guide": "hq",
+            "guide_take": "op.hq.attack.original.r5i",
+            "seed": 261218389,
+            "speaker_similarity": 0.9857,
+            "wav_sha256": "d2afc61ced87449c29b1656c99da0977875d717f09cef58709bce4348f36100a",
+            "source_revision": "p02-r8-last-stand",
+            "trials": [
+              {
+                "seed": 261218389,
+                "similarity": 0.9857,
+                "seconds": 3.68
+              }
+            ]
+          },
+          {
+            "id": "op.rally.r8b",
+            "runtimeId": "op.rally",
+            "eventId": "op.rally",
+            "role": "operator",
+            "voice": "B",
+            "voiceLabel": "B",
+            "scene": "op.rally",
+            "sceneLabel": "Last Stand",
+            "phase": "battle",
+            "style": "紧急集结",
+            "label": "紧急集结",
+            "text": "All units, regroup at HQ! Prepare for a counterattack!",
+            "synthesisText": "All units, regroup at HQ! Prepare for a counterattack!",
+            "files": {
+              "clean": "p02-r8-last-stand/op.rally.r8b-clean.mp3",
+              "radio": "p02-r8-last-stand/op.rally.r8b-radio.mp3"
+            },
+            "maxSeconds": 7,
+            "encoded_seconds": {
+              "clean": 3.696,
+              "radio": 3.696
+            },
+            "seconds": 3.631,
+            "identity": "P02-R2/op.hq.critical.original.b3",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "guide": "urgent",
+            "guide_take": "op.hq.attack.alt.r5j",
+            "seed": 261218399,
+            "speaker_similarity": 0.9867,
+            "wav_sha256": "0e05730aa95d4fe25f93f75f402ec5042befa902f08fb4abae57795013f1dac8",
+            "source_revision": "p02-r8-last-stand",
+            "trials": [
+              {
+                "seed": 261218399,
+                "similarity": 0.9867,
+                "seconds": 3.631
+              }
+            ]
+          },
+          {
+            "id": "op.charge.r8a",
+            "runtimeId": "op.charge",
+            "eventId": "op.charge",
+            "role": "operator",
+            "voice": "A",
+            "voiceLabel": "A",
+            "scene": "op.charge",
+            "sceneLabel": "Last Stand",
+            "phase": "battle",
+            "style": "坚定反击",
+            "label": "坚定反击",
+            "text": "Counterattack! Now!",
+            "synthesisText": "Counterattack! Now!",
+            "files": {
+              "clean": "p02-r8-last-stand/op.charge.r8a-clean.mp3",
+              "radio": "p02-r8-last-stand/op.charge.r8a-radio.mp3"
+            },
+            "maxSeconds": 3.5,
+            "encoded_seconds": {
+              "clean": 1.752,
+              "radio": 1.752
+            },
+            "seconds": 1.702,
+            "identity": "P02-R2/op.hq.critical.original.b3",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "guide": "launch",
+            "guide_take": "op.launch.r7b",
+            "seed": 261218409,
+            "speaker_similarity": 0.9769,
+            "wav_sha256": "22430f57572990c888f3cfee00221ed8df1b5ada0321802586e0de8c2faa4035",
+            "source_revision": "p02-r8-last-stand",
+            "trials": [
+              {
+                "seed": 261218409,
+                "similarity": 0.9769,
+                "seconds": 1.702
+              }
+            ]
+          },
+          {
+            "id": "op.charge.r8b",
+            "runtimeId": "op.charge",
+            "eventId": "op.charge",
+            "role": "operator",
+            "voice": "B",
+            "voiceLabel": "B",
+            "scene": "op.charge",
+            "sceneLabel": "Last Stand",
+            "phase": "battle",
+            "style": "紧迫反击",
+            "label": "紧迫反击",
+            "text": "Counterattack! Now!",
+            "synthesisText": "Counterattack! Now!",
+            "files": {
+              "clean": "p02-r8-last-stand/op.charge.r8b-clean.mp3",
+              "radio": "p02-r8-last-stand/op.charge.r8b-radio.mp3"
+            },
+            "maxSeconds": 3.5,
+            "encoded_seconds": {
+              "clean": 1.728,
+              "radio": 1.728
+            },
+            "seconds": 1.68,
+            "identity": "P02-R2/op.hq.critical.original.b3",
+            "reference_id": "P02-R2/op.hq.critical.original.b3",
+            "guide": "critical",
+            "guide_take": "op.hq.critical.original.b3",
+            "seed": 261218419,
+            "speaker_similarity": 0.979,
+            "wav_sha256": "ba2584826c3d1c1e8193426c4802d086cf1f50da1a9c687448b55b68370d91b4",
+            "source_revision": "p02-r8-last-stand",
+            "trials": [
+              {
+                "seed": 261218419,
+                "similarity": 0.979,
+                "seconds": 1.68
+              }
+            ]
+          }
+        ]
+      },
+      "assets": {
+        "p02-r8-last-stand/manifest.json": "c5449f091abf781efb377fea7d69023b00d350af6c012e30e0341481ef688f78",
+        "p02-r8-last-stand/op.charge.r8a-clean.mp3": "8352d62c5dc16a6d49f932700ccc8dead784297361d3724065dfbd2af960e584",
+        "p02-r8-last-stand/op.charge.r8a-radio.mp3": "d7a84a772f24450a6a0a9b81b54fc027ee78af67bf415dde5ac5fd9eb4372d24",
+        "p02-r8-last-stand/op.charge.r8b-clean.mp3": "e11ff89e3845a89a05bfa0c2678a973d75da443b9d3a706eb63f9e6588c1cc7a",
+        "p02-r8-last-stand/op.charge.r8b-radio.mp3": "c54b630e9b683e5d00071f579e4cc2f1b0d0cf957b02a09a1911b58f50091c75",
+        "p02-r8-last-stand/op.rally.r8a-clean.mp3": "5fc6350ffa42abbf468de13e0d119e9328d1a68a50d50e5edd990dbbcc0cfbe7",
+        "p02-r8-last-stand/op.rally.r8a-radio.mp3": "25f974153ccfdeb2191411964662d8a3a3458e91b249b014ff66e3e5fcac2d09",
+        "p02-r8-last-stand/op.rally.r8b-clean.mp3": "9a59b2b29930ba80c1a8dc97942e30b438cfaaf555aa5652cf8aa06e0dbc8307",
+        "p02-r8-last-stand/op.rally.r8b-radio.mp3": "0a6390860de6be274cae36aa0eb7033e7361d88668d63dbe121798ec708c685c",
+        "p02-r8-last-stand/report.json": "4f2f3a345c3131afa2be324d729c848855b6e477d7a79fd3983ff042652dd418",
+        "p02-r8-last-stand/review.json": "349e0f51d5dd2dcfede080518bd0e7c5528ca174c79f607debfb452544b37cd8"
+      },
+      "publishedAt": "2026-12-18T06:13:41.169700+00:00"
     }
   ]
 }

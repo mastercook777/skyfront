@@ -1,0 +1,49 @@
+{
+  "revision": "P02-R8-LAST-STAND",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "model_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+  "status": "audition only",
+  "reference_id": "P02-R2/op.hq.critical.original.b3",
+  "reference_sha256": "c93d69a8a90c66462c323026cdac6154d69f6837ad52dca25995be228f479202",
+  "guide_bank": "P02-R7",
+  "guides": {
+    "hq": {
+      "runtimeId": "op.hq.attack.original",
+      "source_take": "op.hq.attack.original.r5i",
+      "sha256": "710ebe5d2b4a7d2820100564c71217cbfede120f6e0df3f9fdd8f7e3572e0040",
+      "text": "Our HQ is under attack."
+    },
+    "urgent": {
+      "runtimeId": "op.hq.attack.alt",
+      "source_take": "op.hq.attack.alt.r5j",
+      "sha256": "4aa0a29c452b41a4887e018f9ea608df138b36a3ff9332106876115b1153a341",
+      "text": "Enemy forces are hitting our HQ!"
+    },
+    "launch": {
+      "runtimeId": "op.launch",
+      "source_take": "op.launch.r7b",
+      "sha256": "248e8891d587a3766fb7fcbbbfafb1ff86bf36573b59808f1e7bc29b7705462a",
+      "text": "Vanguard! You're cleared for launch!"
+    },
+    "critical": {
+      "runtimeId": "op.hq.critical.original",
+      "source_take": "op.hq.critical.original.b3",
+      "sha256": "fa1fcda359e0aef07b261f29599aab308118df10b126fca45a7cd323e6eec81c",
+      "text": "HQ critical! We need you back."
+    }
+  },
+  "filters": {
+    "clean": "highpass=f=70,loudnorm=I=-18:TP=-2:LRA=7",
+    "radio": "highpass=f=300,lowpass=f=3400,acompressor=threshold=0.12:ratio=3,loudnorm=I=-18:TP=-2:LRA=7"
+  },
+  "sha256": {
+    "p02-r8-last-stand/op.rally.r8a-clean.mp3": "5fc6350ffa42abbf468de13e0d119e9328d1a68a50d50e5edd990dbbcc0cfbe7",
+    "p02-r8-last-stand/op.rally.r8a-radio.mp3": "25f974153ccfdeb2191411964662d8a3a3458e91b249b014ff66e3e5fcac2d09",
+    "p02-r8-last-stand/op.rally.r8b-clean.mp3": "9a59b2b29930ba80c1a8dc97942e30b438cfaaf555aa5652cf8aa06e0dbc8307",
+    "p02-r8-last-stand/op.rally.r8b-radio.mp3": "0a6390860de6be274cae36aa0eb7033e7361d88668d63dbe121798ec708c685c",
+    "p02-r8-last-stand/op.charge.r8a-clean.mp3": "8352d62c5dc16a6d49f932700ccc8dead784297361d3724065dfbd2af960e584",
+    "p02-r8-last-stand/op.charge.r8a-radio.mp3": "d7a84a772f24450a6a0a9b81b54fc027ee78af67bf415dde5ac5fd9eb4372d24",
+    "p02-r8-last-stand/op.charge.r8b-clean.mp3": "e11ff89e3845a89a05bfa0c2678a973d75da443b9d3a706eb63f9e6588c1cc7a",
+    "p02-r8-last-stand/op.charge.r8b-radio.mp3": "c54b630e9b683e5d00071f579e4cc2f1b0d0cf957b02a09a1911b58f50091c75"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "batch": "P02-R8-LAST-STAND",
+  "decisions": {
+    "op.rally.r8a": {
+      "status": "pending",
+      "issues": [],
+      "note": "待制作人试听确认。"
+    },
+    "op.rally.r8b": {
+      "status": "pending",
+      "issues": [],
+      "note": "待制作人试听确认。"
+    },
+    "op.charge.r8a": {
+      "status": "pending",
+      "issues": [],
+      "note": "待制作人试听确认。"
+    },
+    "op.charge.r8b": {
+      "status": "pending",
+      "issues": [],
+      "note": "待制作人试听确认。"
+    }
+  }
+}
