@@ -166,8 +166,28 @@ export class Ace extends Body {
   retreat = false
   focus = 0
   salvo = 0
-  spin = 0
-  slash = 0
+  equipment = new Equipment()
+  gatling = new GatlingCycle()
+  allocation = new SalvoAllocation<Body>()
+  eligible: Body[] = []
+  cues: Cue[] = []
+  scan = new LockOnWeapon<Body>({
+    ready: () => this.alive && !this.hero.missileCooldown,
+    candidates: () => this.eligible,
+    capacity: () => this.hero.missileProfile.targets,
+    fire: (targets) => {
+      this.locks = targets
+    },
+    cue: (kind) =>
+      this.cues.push(kind === 'scan' ? 'missileScan' : kind === 'full' ? 'missileFull' : 'missileLock'),
+    empty: () => {},
+  })
+  barrage = new FullSalvoWeapon(
+    () => this.alive && !this.air && !this.hero.missileCooldown,
+    (kind) => this.cues.push(kind === 'prepare' ? 'missileScan' : 'missileFull'),
+    () => this.hero.bastionAimScale,
+  )
+  slash = -1
   casting = false
   locks: Body[] = []
   cargoGoal?: P
@@ -308,12 +328,36 @@ export type Cue =
   | 'signal'
   | 'horn'
   | 'ramp'
-  | 'shift'
+  | 'swing'
+  | 'aa'
+  | 'sweep'
+  | 'deploy'
+  | 'touchdown'
+  | 'capture'
+  | 'missileScan'
+  | 'missileFull'
+  | 'missileLock'
+  | 'brace'
+  | 'respawn'
   | 'step'
-export type Effect = { kind: Cue; a: P; b: P; y: number; h: number; side: number; duration: number }
+export type Effect = {
+  source?: Body
+  target?: Body
+  heading: number
+  lane: number
+  kind: Cue
+  a: P
+  b: P
+  y: number
+  h: number
+  side: number
+  duration: number
+}
 const copy = (p: P) => pt(p.x, p.z)
 export class Battle {
   ledger = new BattleReport()
+  secured = 0
+  lost = 0
   postSeconds = [0, 0]
   match = new Match()
   ticks = 0
@@ -331,7 +375,16 @@ export class Battle {
   lev?: Siege
   objects: Body[] = []
   effects: Effect[] = []
-  bullets: { a: Body; b: Body; at: number; dmg: number; life: number; launch: number; sent: boolean }[] = []
+  bullets: {
+    a: Body
+    b: Body
+    at: number
+    dmg: number
+    life: number
+    launch: number
+    lane: number
+    sent: boolean
+  }[] = []
   hits: { a: Body; b: Body; dmg: number }[] = []
   message = ''
   priority = 0
@@ -386,10 +439,14 @@ export class Battle {
     this.expires = this.time + 3
     this.fx(priority > 2 ? 'alarm' : 'signal', this.player)
   }
-  fx(kind: Cue, a: P, b: P = a, duration = 0.15) {
+  fx(kind: Cue, a: P, b: P = a, duration = 0.15, lane = 0) {
     if (this.mode === 'script') return
     this.effects.push({
       kind,
+      lane,
+      source: a instanceof Body ? a : undefined,
+      target: b instanceof Body ? b : undefined,
+      heading: a instanceof Body ? a.angle : 0,
       a: copy(a),
       b: copy(b),
       side: a instanceof Body ? a.s : 0,
@@ -412,7 +469,10 @@ export class Battle {
           Math.abs(p.meter) >= 1 - 1e-7 ? Math.sign(p.meter) : p.owner * p.meter <= 1e-7 ? 0 : p.owner
         if (owner !== p.owner) {
           if (p.link) p.stats.cuts++
+          if (p.owner === 1) this.lost++
+          if (owner === 1) this.secured++
           p.owner = owner
+          if (owner) this.fx('capture', p)
           p.safe = p.rebuild = 0
           p.link = p.armed = false
           p.gun.hp = 0
@@ -616,6 +676,7 @@ export class Battle {
     u.lastLift = this.time
     h.bay.push(u)
     this.ledger.add(name(h.s), u.card.id, 'loaded')
+    this.fx('deploy', h)
     h.pickup = h.bay.length === 1 ? 0.24 : 0.12
     return true
   }
@@ -648,6 +709,7 @@ export class Battle {
         u.fresh = false
       } else t.transfers++
     }
+    this.fx('deploy', h)
     t.squad.unload(plan, slots)
     h.bay = []
     h.cargoGoal = undefined
@@ -748,14 +810,22 @@ export class Battle {
     this.hits.push({ a, b, dmg })
     this.fx(kind, a, b, kind === 'rail' ? 0.38 : kind === 'gun' ? 0.085 : 0.17)
   }
-  volley(a: Ace, b: Body, dmg: number, delay: number) {
+  volley(a: Ace, b: Body, dmg: number, delay: number, lane = 0) {
     const launch = this.ticks + Math.round(delay * 60)
     this.bullets.push({
       a,
       b,
       dmg,
-      at: launch + Math.ceil(10 + dist(a, b) * 1.2),
+      at:
+        launch +
+        Math.round(
+          60 *
+            (a.heavy
+              ? 0.66 + (lane % 3) * 0.035
+              : 0.6 + (4.8 + Math.floor(lane / Math.max(1, a.locks.length)) * 1.6) * 0.045),
+        ),
       launch,
+      lane,
       sent: false,
       life: b instanceof Ace ? b.life : 0,
     })
@@ -764,11 +834,10 @@ export class Battle {
     for (const q of this.bullets) {
       if (!q.sent && this.ticks >= q.launch) {
         q.sent = true
-        this.fx('rocket', q.a, q.b, (q.at - q.launch) / 60)
+        this.fx('rocket', q.a, q.b, (q.at - q.launch) / 60, q.lane)
       }
       if (this.ticks === q.at && q.b.alive && (!(q.b instanceof Ace) || q.b.life === q.life) && !q.b.immune) {
         this.hits.push(q)
-        this.fx('blast', q.b)
       }
     }
     this.bullets = this.bullets.filter((q) => q.at > this.ticks && (q.sent || q.a.alive))
@@ -811,7 +880,16 @@ export class Battle {
         b.timer = respawnSeconds(b.hero.level)
         b.deaths++
         b.life++
-        b.salvo = b.slash = 0
+        b.salvo = b.focus = 0
+        b.slash = -1
+        b.scan.cancel()
+        b.barrage.reset()
+        b.gatling.reset()
+        b.blade.reset()
+        b.equipment.reset()
+        b.aim = undefined
+        b.locks = []
+        b.eligible = []
         b.collect = []
         b.cargoGoal = undefined
         for (const u of b.bay) {
@@ -886,7 +964,7 @@ export class Battle {
     if (c.id === 'heavyTank' && !u.cool) {
       const air = this.enemies(u, 10).find((b) => b.air)
       if (air) {
-        this.hit(u, air, 10, 'shell')
+        this.hit(u, air, 10, 'aa')
         u.cool = 2.2
       }
     }
@@ -1093,7 +1171,6 @@ export class Battle {
         if (h === this.player) this.say(noLanding, 3)
       } else {
         h.down = !h.down
-        this.fx('shift', h)
       }
     }
     if (i.load && !this.load(h) && !h.pickup && h === this.player)
@@ -1122,8 +1199,7 @@ export class Battle {
     if (
       h === this.player &&
       this.expires > this.time &&
-      ((this.message === noLanding && (h.down || land(h, true))) ||
-        (this.message === salvoLock && !h.salvo))
+      ((this.message === noLanding && (h.down || land(h, true))) || (this.message === salvoLock && !h.salvo))
     ) {
       this.expires = this.time
     }
@@ -1140,10 +1216,13 @@ export class Battle {
     const foes = this.enemies(h, 26).sort((a, b) => this.rank(h, a) - this.rank(h, b))
     const ready = !hero.missileCooldown && (!heavy || !h.air)
     if (i.fire && ready) h.focus += dt
-    const eligible = foes.filter((b) => b.kind !== 'hq' && near(h, b, 18))
-    h.locks = heavy
-      ? []
-      : eligible.slice(0, Math.min(hero.missileProfile.targets, Math.floor(h.focus / 0.2 + 1e-6)))
+    h.eligible = foes.filter((q) => q.kind !== 'hq' && near(h, q, LOCK_RANGE))
+    const special = heavy ? h.barrage : h.scan
+    if (ready && (i.fire || i.release)) {
+      if (!h.barrage.preparing && !h.scan.state.active) special.press()
+      special.hold(i.fire ? dt : 0)
+    } else special.cancel()
+    h.locks = [...h.scan.state.locked]
     if (!h.salvo) {
       const aim =
         heavy && h.focus
@@ -1162,30 +1241,56 @@ export class Battle {
     }
     if (i.release && ready) {
       if (heavy) {
-        h.salvo = 2.4
+        h.barrage.aim(h.angle)
+        h.barrage.release()
+        h.gatling.reset()
+        h.allocation.reset()
+        h.blade.reset()
+        h.slash = -1
+        h.vx = h.vz = 0
+        h.salvo = FULL_SALVO_SECONDS
         hero.missileCooldown = hero.bastionSalvoInterval
-      } else if (h.locks.length) {
-        let delay = 0
-        for (let j = 0; j < hero.missileProfile.perTarget; j++)
-          for (const b of h.locks) {
-            this.volley(h, b, 9, delay)
-            delay += 0.075
-          }
-        hero.missileCooldown = hero.missileInterval
-      } else if (h === this.player) this.say('Hold until lock • range 18 m')
+      } else {
+        h.scan.release()
+        if (h.locks.length) {
+          let lane = 0
+          for (let j = 0; j < hero.missileProfile.perTarget; j++)
+            for (const b of h.locks) {
+              this.volley(h, b, 9, 0.16 + lane * 0.075, lane++)
+            }
+          hero.missileCooldown = hero.missileInterval
+        } else if (h === this.player) this.say('Hold until lock • range 18 m')
+        h.locks = []
+      }
     }
+    if (h === this.player) for (const cue of h.cues) this.fx(cue, h)
+    h.cues.length = 0
     if (!i.fire || !ready) h.focus = 0
     if (h.salvo) {
       const targets = foes.filter((b) => b.kind !== 'hq' && inSalvoSector(h, h.angle, b))
-      const tick = Math.round((2.4 - h.salvo) * 60)
-      if (tick % 6 === 0)
-        for (const b of targets) if (!b.air) this.hit(h, b, fullSalvoGroundDamage(10, b instanceof Ace))
-      if (tick % 9 === 0 && tick < 108 && targets.length)
+      const { pairs, waves, damageTicks } = h.barrage.advance(dt)
+      for (const offset of pairs) this.fx('sweep', h, salvoPoint(h, h.angle, offset))
+      for (let j = 0; j < damageTicks; j++)
+        for (const b of targets)
+          if (!b.air && !b.immune)
+            this.hits.push({ a: h, b, dmg: fullSalvoGroundDamage(10, b instanceof Ace) })
+      for (const wave of waves) {
+        if (wave === 0) this.fx('brace', h)
         for (let k = 0; k < 2; k++) {
-          const b = targets[((tick / 9) * 2 + k) % targets.length]
-          this.volley(h, b, fullSalvoMissileDamage(b instanceof Ace), 0)
+          const b = h.allocation.take(targets),
+            lane = wave * 2 + k
+          if (b) this.volley(h, b, fullSalvoMissileDamage(b instanceof Ace), 0, lane)
+          else
+            this.fx(
+              'rocket',
+              h,
+              salvoPoint(h, h.angle, (k ? 1 : -1) * (0.12 + 0.063 * wave), 13 + wave),
+              0.68,
+              lane,
+            )
         }
-      h.salvo = dec(h.salvo)
+      }
+      h.salvo = h.barrage.active ? FULL_SALVO_SECONDS - h.barrage.elapsed : 0
       return
     }
     const target = foes.find((q) =>
@@ -1200,25 +1305,34 @@ export class Battle {
       position: () => b,
       hit: (n: number) => this.hit(h, b, n, 'slash'),
     })
+    const close = target && target.kind !== 'hq' && near(h, target, h.blade.profile.range)
+    h.equipment.update(
+      dt,
+      !h.air,
+      heavy ? 'rifle' : close ? 'saber' : target ? 'rifle' : null,
+      h.blade.active,
+    )
     const busy = h.blade.update(
       dt,
       !h.air,
       h.x,
       h.z,
       target && target.kind !== 'hq' ? melee(target) : null,
-      !h.cd,
-      () => {},
+      heavy || (!h.cd && h.equipment.ready('saber')),
+      () => {
+        if (!heavy) this.fx('swing', h)
+      },
       () => foes.filter((b) => !b.air && b.kind !== 'hq').map(melee),
     )
     h.slash = h.blade.progress
-    h.spin = target && !busy && !h.air ? h.spin + dt : 0
-    if (!target || busy || h.cd) return
+    const pairs = h.gatling.update(dt, heavy && !!target && !busy && !h.air, hero.bastionSpinup)
+    if (!target || busy || (!heavy || h.air ? !!h.cd : !pairs)) return
     if (h.air) {
       h.cd = AIR_GUN.interval
       this.hit(h, target, AIR_GUN.damage)
       return
     }
-    if (heavy && h.spin < hero.bastionSpinup) return
+    if (!heavy && (!h.equipment.ready('rifle') || close)) return
     h.cd = heavy ? 0.08 : 0.24
     const dmg = heavy
       ? gatlingPairDamage(10, target instanceof Ace, hero.bastionGatlingScale)
@@ -1232,6 +1346,7 @@ export class Battle {
     this.ticks++
     this.effects.length = 0
     for (const u of this.troops) {
+      if (u.fall && u.fall <= dt + 1e-8) this.fx('touchdown', u)
       u.fall = dec(u.fall)
       if (!u.cool) u.shield = 0
     }
@@ -1268,6 +1383,7 @@ export class Battle {
           h.down = h.retreat = false
           h.immune = 2
           h.blade.reset()
+          this.fx('respawn', h)
         }
         continue
       }
@@ -1382,5 +1498,15 @@ export class Battle {
   }
 }
 import { Melee, vanguardMelee, bastionMelee } from '../melee'
-import { gatlingPairDamage } from '../bastion/gatling'
-import { fullSalvoGroundDamage, fullSalvoMissileDamage, inSalvoSector } from '../bastion/full-salvo'
+import { Equipment } from '../equipment'
+import { LockOnWeapon, LOCK_RANGE } from '../special-weapon'
+import { GatlingCycle, gatlingPairDamage } from '../bastion/gatling'
+import {
+  FullSalvoWeapon,
+  SalvoAllocation,
+  salvoPoint,
+  FULL_SALVO_SECONDS,
+  fullSalvoGroundDamage,
+  fullSalvoMissileDamage,
+  inSalvoSector,
+} from '../bastion/full-salvo'

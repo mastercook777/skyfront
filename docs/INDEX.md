@@ -23,6 +23,8 @@ Read AGENTS.md + CURRENT.md + this index at session start. Open only the matchin
 
 ## Map iteration
 
+[Published workflow and Breakwater evidence](https://mastercook777.github.io/skyfront/map-development.html) · source in public/map-development.html. Update the lab link and the public check record with each map release.
+
 1. **Define the delta before building.** Run the current 1v1 entry and record the version, frame, inputs and camera. Trace each familiar action from input and simulation through rig, muzzle or contact, sound, effects and HUD. Identify the shared code owner and the map-specific inputs. Keep labs isolated at the entry point. Adapt terrain, teams and timing to shared controllers. A missing interface calls for a shared seam or an adapter, never a silent substitute.
 2. **Prove one complete encounter first.** On the new terrain, play the same takeoff, landing, walk, shot, hit and kill sequence with both frames. Check the actual action and event sources. Compare continuous footage with sound at normal battle distance and matched volume. Check a cold portrait-locked touch start and a second finger while steering. Resolve regressions before adding more systems.
 3. **Evaluate what's new separately.** Establish a distinctive silhouette, material and movement for each route at phone scale. Check occlusion and tactical readability during a fight. Add the mode-specific objectives and AI. Stress overlapping effects, audio priorities, resets and re-entry with all pilots. Retest 1v1 whenever shared code changes.

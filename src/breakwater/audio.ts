@@ -1,16 +1,21 @@
+import { audioContext } from '../runtime-audio'
+import { battleAudio } from '../audio'
 import type { Cue } from './battle'
 export class Radio {
-  ctx = new AudioContext()
+  ctx = audioContext()
+  private bed = this.ctx.createBufferSource()
+  private limit = this.ctx.createDynamicsCompressor()
+  private paused = false
   mix = this.ctx.createGain()
   music = new Audio('./op/audio/break-through-r2-take1.mp3')
-  level = 0.46
+  level = 0.85
   mute = false
   count = 0
   last = new Map<string, number>()
   noise = this.ctx.createBuffer(1, this.ctx.sampleRate * 2, this.ctx.sampleRate)
   constructor() {
     const c = this.ctx,
-      limit = c.createDynamicsCompressor()
+      limit = this.limit
     limit.threshold.value = -18
     limit.ratio.value = 7
     this.mix.connect(limit)
@@ -19,7 +24,7 @@ export class Radio {
     c.createMediaElementSource(this.music).connect(this.mix)
     const samples = this.noise.getChannelData(0)
     for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
-    const bed = c.createBufferSource(),
+    const bed = this.bed,
       lp = c.createBiquadFilter(),
       gain = c.createGain()
     bed.buffer = this.noise
@@ -29,52 +34,43 @@ export class Radio {
     bed.connect(lp).connect(gain).connect(this.mix)
     bed.start()
     try {
-      this.level = Number(localStorage.getItem('bw.level') ?? 0.46)
+      this.level = Number(localStorage.getItem('bw.level') ?? 0.85)
       this.mute = localStorage.getItem('bw.mute') === '1'
     } catch {}
     this.volume()
   }
   volume() {
-    this.mix.gain.setTargetAtTime(this.mute ? 0 : this.level, this.ctx.currentTime, 0.025)
+    battleAudio.setVolume(this.level)
+    battleAudio.setEnabled(!this.mute && !this.paused)
+    this.mix.gain.setTargetAtTime(this.mute || this.paused ? 0 : this.level, this.ctx.currentTime, 0.025)
     try {
       localStorage.setItem('bw.level', String(this.level))
       localStorage.setItem('bw.mute', this.mute ? '1' : '0')
     } catch {}
   }
-  // A rapid pause → resume → leave can close Chrome's context while
-  // suspend/resume is still pending. Drain those operations in order.
-  private pending = Promise.resolve()
-  private closed = false
-  private transition(paused: boolean) {
-    this.pending = this.pending
-      .then(async () => {
-        if (this.closed || this.ctx.state === 'closed') return
-        if (paused) await this.ctx.suspend()
-        else await this.ctx.resume()
-      })
-      .catch((error) => {
-        if (!this.closed) console.warn('Breakwater audio unavailable', error)
-      })
-  }
   start() {
+    battleAudio.enterScene()
+    void battleAudio.unlock()
     this.music.currentTime = 0
-    this.music.volume = 0.36
-    this.transition(false)
-    void this.music.play().catch(() => {})
+    this.music.volume = 0.48
+    this.pause(false)
   }
   pause(on: boolean) {
+    this.paused = on
+    this.volume()
     if (on) {
+      battleAudio.flight(0, false, 0)
       this.music.pause()
-      this.transition(true)
     } else {
-      this.transition(false)
+      void battleAudio.unlock()
       void this.music.play().catch(() => {})
     }
   }
   play(id: Cue, level = 1) {
+    if (!['horn', 'ramp', 'rail', 'charge', 'step'].includes(id)) return
     const c = this.ctx,
       t = c.currentTime
-    if (this.mute || level < 0.01 || t - (this.last.get(id) ?? -10) < (id === 'gun' ? 0.075 : 0.14)) return
+    if (this.mute || level < 0.01 || t - (this.last.get(id) ?? -10) < 0.14) return
     this.last.set(id, t)
     const voice = (
       a: number,
@@ -117,37 +113,15 @@ export class Radio {
       }
     }
     switch (id) {
-      case 'gun':
-      case 'shell':
-        voice(2850, 170, 0.16, 0.42, 0, 'noise')
-        voice(145, 32, id === 'gun' ? 0.1 : 0.31, 0.33)
-        break
-      case 'rocket':
-      case 'shift':
       case 'ramp':
-        voice(420, 3600, id === 'ramp' ? 1.4 : 0.48, 0.32, 0, 'noise')
-        voice(630, 64, 0.25, 0.12, id === 'ramp' ? 1.07 : 0.18, 'triangle')
+        voice(420, 3600, 1.4, 0.32, 0, 'noise')
+        voice(630, 64, 0.25, 0.12, 1.07, 'triangle')
         break
-      case 'slash':
-        voice(1600, 61, 0.38, 0.19, 0, 'triangle')
-        voice(920, 4200, 0.22, 0.3, 0, 'noise')
-        break
-      case 'wreck':
-      case 'blast':
       case 'rail':
-        for (let i = 0; i < (id === 'wreck' ? 4 : 1); i++) {
-          voice(2700, 89, id === 'blast' ? 0.38 : 1.48, 0.84, i * 0.19, 'noise')
-          voice(162, 28, 0.91, 0.76, i * 0.19)
-        }
-        if (id === 'rail') voice(2100, 82, 0.55, 0.21, 0, 'sawtooth')
+        voice(2100, 82, 0.55, 0.21, 0, 'sawtooth')
         break
       case 'horn':
         for (const f of [72, 108, 144]) voice(f, f * 0.96, 1.9, 0.26, 0, 'triangle')
-        break
-      case 'alarm':
-      case 'signal':
-        voice(660, 660, 0.24, 0.21)
-        voice(id === 'alarm' ? 532 : 990, id === 'alarm' ? 532 : 990, 0.32, 0.21, 0.11)
         break
       case 'charge':
         voice(69, 480, 2.7, 0.4, 0, 'triangle')
@@ -161,9 +135,10 @@ export class Radio {
   close() {
     this.music.pause()
     this.music.removeAttribute('src')
-    this.closed = true
-    void this.pending.then(() => {
-      if (this.ctx.state !== 'closed') return this.ctx.close()
-    })
+    this.bed.stop()
+    this.mix.disconnect()
+    this.limit.disconnect()
+    battleAudio.flight(0, false, 0)
+    battleAudio.leaveScene()
   }
 }

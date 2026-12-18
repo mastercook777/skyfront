@@ -81,7 +81,9 @@ export function facility(p: P, r = 0.42) {
   )
 }
 export function blocked(p: P, r: number) {
-  return p.z < -26 && cover.some((c) => Math.abs(c.x - p.x) < c.w / 2 + r && Math.abs(c.z - p.z) < c.d / 2 + r)
+  return (
+    p.z < -26 && cover.some((c) => Math.abs(c.x - p.x) < c.w / 2 + r && Math.abs(c.z - p.z) < c.d / 2 + r)
+  )
 }
 export function clear(a: P, b: P, r = 0) {
   if (Math.min(a.z, b.z) > -27) return true
@@ -131,4 +133,23 @@ export function advance(p: P, to: P, length: number) {
   const d = dist(p, to),
     k = d ? Math.min(length / d, 1) : 0
   return pt(p.x + (to.x - p.x) * k, p.z + (to.z - p.z) * k)
+}
+// The sea boundary is the rendered deck, including obstacles and the island.
+// Movement clearance excludes those surfaces and cannot be used for dust or wrecks.
+const surfaces = [...decks, octagon]
+export function deckAt(x: number, z: number) {
+  return surfaces.some((poly) => {
+    let inside = false
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [a, b] = poly[i],
+        [c, d] = poly[j]
+      if (b > z !== d > z && x < a + ((c - a) * (z - b)) / (d - b)) inside = !inside
+    }
+    return inside
+  })
+}
+export const harborTerrain = {
+  isWater: (x: number, z: number) => !deckAt(x, z),
+  groundSurface: (x: number, z: number) => (deckAt(x, z) ? 'road' : 'water'),
+  surfaceY: (x: number, z: number) => (deckAt(x, z) ? 0 : -1.55),
 }

@@ -6,7 +6,7 @@ export function commsProfile(url:URL,formal=false){
  return {enabled,pool};
 }
 export function productionCommsProfile(url=new URL(location.href)){
- const formal=/\/$|\/index\.html$/.test(url.pathname)||
+ const formal=url.pathname.endsWith('/breakwater.html')||/\/$|\/index\.html$/.test(url.pathname)||
    (url.pathname.endsWith('/game.html')&&url.searchParams.get('prepare')==='1');
  return commsProfile(url,formal);
 }
@@ -24,7 +24,7 @@ export function useDebrief(url:URL){
  if(q.get('sim')==='1')return false;
  if(q.get('resultReview')==='1'||q.get('resultReview')==='match')return true;
  if(q.has('voicePool')||q.has('battleRadio')||q.get('comms')==='1')return false;
- return /\/$|\/index\.html$/.test(url.pathname)||
+ return url.pathname.endsWith('/breakwater.html')||/\/$|\/index\.html$/.test(url.pathname)||
   (url.pathname.endsWith('/game.html')&&(q.get('prepare')==='1'||q.get('deploy')==='hub'))||
   (url.pathname.endsWith('/game-astra.html')&&q.get('battle')==='1');
 }

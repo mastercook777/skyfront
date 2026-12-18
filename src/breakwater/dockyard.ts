@@ -267,35 +267,7 @@ export function dockyard(k: Kit) {
       stack(86 * s, z, 1.15)
     }
   }
-  // Cable stays anchor beyond the traffic envelope. Lower seaward spires
-  // leave the playable bridge clear when viewed from the south.
   for (const s of sides) {
-    for (const a of sides) {
-      const x = 12 * s,
-        z = 36 + 9 * a,
-        h = a > 0 ? 5.45 : 10
-      slab(x, -0.22, z, 3.21, 2.95, 3.61, shade)
-      slab(x, 1.26, z, 3.42, 0.45, 3.81, white)
-      for (const j of sides) {
-        const u = x + j * 1.03,
-          tip = x + j * 0.24
-        beam([u, 1.3, z], [tip, h, z + a * 0.72], 0.61, white)
-        beam([u, 1.3, z + 0.33], [tip, h, z + a * 0.72 + 0.33], 0.19, red)
-        for (let i = 0; i < 5; i++) {
-          const end = x + j * (3 + i * 1.88)
-          beam([tip, h - 0.32 * i, z + a * 0.72], [end, 0.55, z - a * 0.52], 0.09, i % 2 ? alloy : white)
-          slab(end, 0.38, z - a * 0.53, 0.59, 0.92, 1, shade)
-        }
-      }
-      slab(x, h, z + a * 0.72, 1.48, 0.86, 1.32, red)
-      cyl(x, h + 0.56, z + a * 0.72, 0.23, 0.32, signal)
-    }
-    for (let i = 0; i < 7; i++) {
-      const x = (1.92 + i * 3.85) * s
-      slab(x, -0.64, 44.48, 3.68, 1.5, 1.81, shade)
-      for (const a of sides) beam([x + a * 1.77, 0.11, 44.84], [x, -1.25, 45.46], 0.27, red)
-      box(x, 0.23, 45.15, 3.77, 0.31, 0.46, white)
-    }
     // Dockside truss, hoist rails, winch house, paired sheaves and beacons.
     const x = 27 * s
     for (const a of sides) {

@@ -1,3 +1,10 @@
+## v0.5.390 — Breakwater · shared battle systems and suspension bridge
+- Bring the production combat mix, frame motion, weapon effects, lock and salvo displays, unit health, radio and redeployment to all four flight slots. Preserve Last Stand voice masters.
+- Add orange suspension spans with adaptive foreground clearance, leave both beachheads open and publish the map workflow in the workspace. Lab only.
+
+## v0.5.389 — Last Stand · Rose voice correction
+- Replace both Last Stand radio lines with the exact producer-approved P02-R8 A takes. Preserve trigger and portrait timing; version the audio requests to avoid stale clips. Pin the Rose voice master for future pickups.
+
 ## v0.5.388 — Breakwater action icon
 - Fetch the production flight icon alongside the briefing. A cold browser previously fetched it after the first landing press.
 

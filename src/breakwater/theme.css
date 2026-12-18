@@ -189,7 +189,6 @@ body[data-state='end'] #game > :not(#viewport, #matchEnd) {
 }
 #mission,
 #bwIntel,
-#down,
 #radio {
   position: absolute;
   z-index: 9;
@@ -203,7 +202,6 @@ body[data-state='end'] #game > :not(#viewport, #matchEnd) {
 }
 #mission,
 #event,
-#down,
 #radio {
   padding: 0.32em 0.75em;
   border: 1px solid #8c9da9;
@@ -211,7 +209,6 @@ body[data-state='end'] #game > :not(#viewport, #matchEnd) {
   clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
 }
 #mission,
-#down,
 #bwIntel {
   left: 50%;
   transform: translateX(-50%);
@@ -247,10 +244,6 @@ body[data-state='end'] #game > :not(#viewport, #matchEnd) {
 }
 #event meter::-webkit-meter-optimum-value {
   background: var(--fill);
-}
-#down {
-  bottom: 36%;
-  font-size: 18px;
 }
 #radio {
   left: max(calc(var(--view-w) * 0.013), env(safe-area-inset-left));
@@ -292,6 +285,11 @@ body #game.touch-layout #radio {
 #game.touch-layout #radio img {
   width: 2.64em;
   height: 2.64em;
+}
+/* Give official radio portraits exclusive use of the left HUD rail. */
+body #game:has(> .lc-card:not([hidden])) #radio,
+body:not([data-state='live']) #game > :is(.lc-card,#lockOverlay,#salvoTactical) {
+  display:none !important;
 }
 #app #postHud .cl-post b {
   font-size: 11px;

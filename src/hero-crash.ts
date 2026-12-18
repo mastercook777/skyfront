@@ -65,7 +65,7 @@ export class HeroCrash{
  private matrix=new T.Matrix4();
  get active(){return this.root.parent!==null;}
  get phase(){return !this.active?'clear':this.broken?'debris':this.airborne?'fall':'disable';}
- constructor(private scene:T.Scene,private fx:Effects){this.root.name='hero-crash';}
+ constructor(private scene:T.Scene,private fx:Effects,private terrain:{isWater:typeof isWater;surfaceY:(x:number,z:number)=>number}={isWater,surfaceY}){this.root.name='hero-crash';}
  clear(){this.root.removeFromParent();this.root.clear();this.sections=[];this.pose=undefined;for(const mat of this.burnt.values())mat.dispose();this.burnt.clear();}
  dispose(){this.clear();}
 
@@ -153,14 +153,14 @@ export class HeroCrash{
    const p=group.position.copy(offset);
    p.x+=Math.sin(a)*travel;p.z+=Math.cos(a)*travel;
    const x=this.impact.x+p.x,z=this.impact.z+p.z;
-   const floor=surfaceY(x,z)-this.impact.y;
+   const floor=this.terrain.surfaceY(x,z)-this.impact.y;
    const hit=(lift+Math.sqrt(lift*lift+40*Math.max(0,offset.y-floor-half.y)))/20;
    const bounce=Math.max(0,age-hit);
    group.quaternion.setFromAxisAngle(axis,spin*(Math.min(age,hit)+.105*(1-Math.exp(-6*bounce))));
    // Project the rotating bounds on the ground normal for a soft landing.
    const e=this.matrix.makeRotationFromQuaternion(group.quaternion).elements;
    const support=.64*(Math.abs(e[1])*half.x+Math.abs(e[5])*half.y+Math.abs(e[9])*half.z);
-   const wet=isWater(x,z),sink=smooth(age,wet?.6:1.96+i%4*.07,wet?1.32:2.89);
+   const wet=this.terrain.isWater(x,z),sink=smooth(age,wet?.6:1.96+i%4*.07,wet?1.32:2.89);
    const ballistic=offset.y+lift*age-10*age*age;
    const rebound=wet?0:Math.max(0,2.55*bounce-10*bounce*bounce);
    p.y=Math.max(floor+support+rebound,ballistic)-sink*(support+.57);
@@ -177,7 +177,7 @@ export class HeroCrash{
     const pitch=.58*t*t-.12*kick,bank=this.roll*(2.42*t*t+.32*t);
     this.root.quaternion.copy(this.yaw).multiply(new T.Quaternion().setFromEuler(new T.Euler(pitch,0,bank,'YXZ')));
     this.root.position.copy(this.origin).addScaledVector(this.drift,t*(1.25-.25*t));
-    const floor=surfaceY(this.root.position.x,this.root.position.z);
+    const floor=this.terrain.surfaceY(this.root.position.x,this.root.position.z);
     this.root.position.y=T.MathUtils.lerp(this.origin.y,floor+.72,t*t);
     if(this.age>=this.nextSmoke){
      this.point.set(-1.04*this.roll,.64,-1.65).applyQuaternion(this.root.quaternion).add(this.root.position);

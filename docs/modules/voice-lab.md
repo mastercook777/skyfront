@@ -1,5 +1,8 @@
 # Voice Lab — isolated audition and casting
 
+## Canonical Rose voice lock · v0.5.389
+Formal Rose is **P02-R2/op.hq.critical.original.b3**, the fixed voice master at `tools/voice-lab/references/p02/op.hq.critical.original.b3.wav` (SHA-256 `c93d69a8a90c66462c323026cdac6154d69f6837ad52dca25995be228f479202`). For every future Rose pickup use this exact master speaker embedding; use accepted P02-R7 performances as delivery guides, never the archived R04-B / P01 Operator master. A shared character name does not imply the same voice. On 2026-12-18 producer accepted `op.rally.r8a` and `op.charge.r8a` in P02-R8-LAST-STAND; B variants remain unapproved. The exact radio MP3s are copied to `public/last-stand/`, with take IDs and SHA-256 in `src/last-stand-radio.ts`, cache-versioned production URL, and no regeneration. Old P01-R381 remains historical audition only. Existing live event timing and both-frame sharing are unchanged.
+
 ## BASTION · production radio · v0.5.371
 
 The P03-R9 approved set supplies Rose launch R7, ready R5, takedowns A R9 / B R8 / C1 R7, down R5a and victory / defeat R7. The first pair belongs to the flight deck. The remaining six MP3s live under public/comms/vf02 with the unmodified approved 05 helmet portrait (SHA-256 3be324abe7c41757e9ff5b7ff4fd23454cf3207c0659d8e6f8d89fc6725f8062). The two off-duty samples stay in the audition archive. The live cue bank reuses Rose only, keeps pilot playback isolated across switches and uses 40 ms exposures for the five mouth poses. Reports follow the same Rose-first timing and draw rules as VF-01. No voice generation or lab replacement.

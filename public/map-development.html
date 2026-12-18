@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101923">
+<title>地图开发流程 · Skyfront</title>
+<link rel="stylesheet" href="./workspace.css">
+<style>
+body{background:#101923;color:#d7e1e9;margin:0;font:16px/1.8 system-ui,sans-serif}main.guide{max-width:830px;margin:auto;padding:clamp(22px,5vw,56px) 6vw 88px;display:block}h1,h2{color:#f4f6f3;line-height:1.35}h1{font-size:clamp(30px,5vw,46px);margin:.3em 0}h2{font-size:21px;margin:0 0 .7em}header a,main a{color:#8bd9ff;text-decoration:underline;text-underline-offset:4px}section{padding:26px 0;border-bottom:1px solid #34485a}p{margin:.55em 0}strong,small{color:#ffbf72}small{font:700 13px/1.6 monospace;letter-spacing:.07em}nav{display:flex;flex-wrap:wrap;gap:8px 24px;margin:1em 0 2em}dt{font-weight:700;color:#9cd6ef}dd{margin:0 0 14px}code{font:14px monospace;overflow-wrap:anywhere}
+</style></head>
+<body><main class="guide">
+<a href="./workspace.html">← 开发工作台</a>
+<header><p><small>SKYFRONT　/　MAP DEVELOPMENT　·　02</small></p>
+<h1>地图开发与验收流程</h1>
+<p>新地图沿用 Skyfront 的操作、机体、战斗反馈和界面。地图团队负责地形、路线、战术目标及其专属表现。每次迭代都要说明改了哪些体验，用什么实战证据验证。</p></header>
+<nav><a href="#process">开发步骤</a><a href="#checks">验收清单</a><a href="#breakwater">防波堤军港记录</a></nav>
+<section id="process"><h2>01　先在正式版复现同一次操作</h2>
+<p>记录版本、机体、输入方式、画面比例、战斗镜头和音量。从触控或按键开始，追到模拟状态、装备、模型动作、挂点、音效、特效、HUD 和战报。每项标记为直接复用、适配或地图独有，写明对应模块。</p>
+<p>若旧系统只认一张地图，给它传入地表、阵营或时序参数。禁止用同名按钮、临时合成音、画布线条代替已有系统。缺素材时，按正式版已确认的同系列资源补齐。</p></section>
+<section><h2>02　先打通一场小规模交火</h2>
+<p>两款机体都要从冷启动开始，完成出击、降落、移动、攻击、命中、击毁、重生和返航。对照正常战斗距离下的连续带声画面，同时核对事件来源。发生偏差时，先检查同一系统的所有调用方。</p>
+<p>关闭手机自动旋转，竖持进入。左手持续推摇杆，右手变形、瞄准和释放。再检查原生横屏、方向切换、暂停失焦与取消触摸。</p></section>
+<section><h2>03　再验证地图特色和四机压力</h2>
+<p>用手机尺寸检查两条路线的轮廓、材质、运动与可读性。沿桥边贴塔移动，让飞行器、地面单位和大型攻城单位依次经过。检查遮挡、悬空、穿模、血条和锁定提示。</p>
+<p>分开记录自然对局与固定场景。做对称路线、守军有无、关键机制开关对照。跟踪首次接触、据点归属、转线、维修、基地伤害和胜负，保留种子与战报。小样本只能用于发现异常。</p></section>
+<section id="checks"><h2>04　发布前逐项复查</h2>
+<dl>
+<dt>机体和武器</dt><dd>变形分段声、发动机、落地、足部接触、换装、近战、后坐、双枪口、锁定与齐射。核对第一发、最后一发、取消和击毁中断。</dd>
+<dt>协作和部队</dt><dd>核对两种岗位、独立升级、装卸、占点、供给、护航、拦截和基地防守。检查各兵种射击、治疗、护盾与残骸。</dd>
+<dt>界面和声音</dt><dd>核对正式 HUD、通讯、告警、结算、静音和恢复。队友靠近时仍能辨认自己的动作。退出重进不能叠加监听器、音轨或特效。</dd>
+<dt>发布与回归</dt><dd>同时验证正式 1v1 与实验室。构建通过后部署，在公开地址冷启动，检查版本、入口、两种岗位和关键操作。明确区分开发机实跑、模拟触控、实体设备、自动对局和玩家验收。发现未解决的回归时停止发布。</dd>
+</dl></section>
+<section id="breakwater"><small>BREAKWATER　/　0.5.390　/　COMBAT LAB</small>
+<h2>防波堤军港本轮记录</h2>
+<p><strong>继承范围</strong>　四名驾驶员共用正式版战斗音库、机体动作、装备切换、枪口、弹道、锁定、齐射、地面反馈和坠毁系统。战时通讯、血条、结算和横屏操作沿用正式组件。伤害由军港模拟统一结算。</p>
+<p><strong>地图专属</strong>　保留实时双机入场、北线码头和中岛争夺。南桥采用国际橙、阶梯桥塔和弧形悬索，车道上方不设横梁。前景可能遮挡单位时，同侧塔索一同淡化。登陆舰、跳板和利维坦保留专属表现。</p>
+<p><strong>对照记录</strong>　开发机 Chrome 实跑与触控模拟。四机自动对局种子 7351 至 7358，开启据点炮时蓝方 5 胜 3 负，关闭时 6 胜 2 负。种子 7351 开炮组首次接触 17.2 秒，167.8 秒蓝方胜。实体手机、实体手柄和玩家长期平衡尚待验证。</p>
+<nav><a href="./breakwater.html?role=commander">Commander ↗</a><a href="./breakwater.html?role=pilot">Pilot ↗</a><a href="./game.html?prepare=1">正式 1v1 ↗</a></nav></section>
+</main></body></html>

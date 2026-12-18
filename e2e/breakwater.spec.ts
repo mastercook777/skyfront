@@ -74,3 +74,44 @@ for (const width of [390, 360, 844])
     await page.tap('#resume')
     await expect(page.locator('body')).toHaveAttribute('data-state', 'live')
   })
+for (const heavy of [false, true])
+  test(
+    'Production sound banks and fire control on cold launch ' + (heavy ? 'Bastion' : 'Vanguard'),
+    async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (e) => errors.push(e.message))
+      const banks = new Set<string>()
+      page.on('response', (r) => {
+        const file = new URL(r.url()).pathname.split('/').pop()!
+        if (r.ok() && ['battle-bank.json', 'weight-bank.json'].includes(file)) banks.add(file)
+      })
+      await page.goto('/breakwater.html?role=pilot')
+      if (heavy) await page.click('#bs')
+      await page.click('#deckLaunch')
+      await page.click('#skip')
+      await expect(page.locator('body')).toHaveAttribute('data-state', 'live')
+      await expect.poll(() => banks.size).toBe(2)
+      await page.keyboard.press('Space')
+      await expect(page.locator('#mode')).toHaveText('MECH MODE')
+      await page.keyboard.down('f')
+      if (heavy) await expect(page.locator('#salvoTactical')).toHaveAttribute('data-phase', 'aim')
+      else await expect(page.locator('#lockOverlay')).toHaveAttribute('data-searching', 'true')
+      await page.keyboard.up('f')
+      if (heavy) {
+        await expect(page.locator('#salvoTactical')).toHaveAttribute('data-phase', 'fire')
+        await expect(page.locator('[data-salvo-ammo]')).toHaveText('0 / 24')
+      }
+      await expect(page.locator('#lockOverlay')).toHaveAttribute('data-searching', 'false')
+      await expect(page.locator('#game')).toHaveAttribute('data-comms-experiment', 'ready')
+      await page.click('#lab')
+      await page.click('#mute')
+      await page.click('#leave')
+      await expect(page.locator('#lockOverlay .missileLockReticle')).toHaveCount(0)
+      await page.click('#deckLaunch')
+      await page.click('#skip')
+      await expect(page.locator('#lockOverlay')).toHaveCount(1)
+      await page.click('#lab')
+      await expect(page.locator('#mute')).toHaveText('UNMUTE')
+      expect(errors).toEqual([])
+    },
+  )

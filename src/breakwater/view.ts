@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { squadRings } from '../squad-rings'
 import { footprint } from './signals'
 import { screenSize, logicalRect } from './screen'
 import { heroHealthPosition } from '../hero-health'
@@ -9,18 +10,34 @@ import {
   createVanguardMech,
 } from '../vanguard-production'
 import { createBastion } from '../bastion/rig'
-import { poseAircraft } from '../vehicle'
-import { aimRifle } from '../mech'
+import { poseAircraft, aircraftMissileOffset } from '../vehicle'
+import { BattleFX } from '../fx'
+import { battleAudio } from '../audio'
+import { HeroCrash } from '../hero-crash'
+import { airGunMuzzles, isArmor } from '../air'
+import { footContacts } from '../gait'
+import { BastionMotion } from '../bastion/motion'
+import { salvoRecoil, sweepAngle, salvoPoint } from '../bastion/full-salvo'
+import { mountFireControl, renderFireControl } from '../bastion/fire-control'
+import '../bastion/salvo-hud.css'
+import { LockDisplay } from '../lock-display'
+import { LOCK_RANGE } from '../special-weapon'
+import { weapons, selectWeapon, type WeaponId } from '../weapons'
+import { createUnitHealth, updateUnitHealth } from '../unit-health'
+import { harborTerrain } from './map'
+import { aimRifle, rifleMuzzle } from '../mech'
 import { model } from '../army'
-import { updateUnitVisual, aimUnit, disposeUnit } from '../unit-art'
+import { updateUnitVisual, aimUnit, unitMuzzle, heavyAAMuzzle } from '../unit-art'
 import { Ace, Body, Battle, Troop, Siege, type Effect } from './battle'
 import { harbor, paint, Kit, group, steel, ink, ivory } from './port'
+import { suspension } from './span'
 import { landing } from './landing'
 import { dist, clamp, pt, land, type P } from './map'
 
 const TAU = Math.PI * 2
 export const tint = (s: number) => (s === 1 ? '#52cdff' : s === -1 ? '#ff8750' : '#dbdfd6')
-const at = (b: Body) => new T.Vector3(b.x, b.y, b.z)
+const height = (b: Body) => (b instanceof Ace ? b.y + (flightHeight(b) - 5) * (1 - b.form) : b.y)
+const at = (b: Body) => new T.Vector3(b.x, height(b), b.z)
 export function flightHeight(h: Ace) {
   const x = Math.abs(h.x)
   return (
@@ -29,12 +46,19 @@ export function flightHeight(h: Ace) {
       Math.max(
         clamp((12 - Math.hypot(x - 81, h.z)) * 0.18),
         1.78 * clamp((13 - Math.hypot(x - 27, h.z + 50)) * 0.144),
-        1.28 * clamp((10 - Math.hypot(x - 12, h.z - 27)) * 0.17),
-        0.48 * clamp((8 - Math.hypot(x - 12, h.z - 45)) * 0.22),
+        1.96 * clamp((12 - Math.hypot(x - 12, h.z - 26.75)) * 0.145),
+        1.96 * clamp((12 - Math.hypot(x - 12, h.z - 45.25)) * 0.145),
       )
   )
 }
-function fighter(scene: T.Scene, h: Ace) {
+function fighter(scene: T.Scene, h: Ace, fx: BattleFX) {
+  const crash = new HeroCrash(scene, fx, harborTerrain)
+  const motion = new BastionMotion()
+  let previous = h.form,
+    wasAlive = h.alive,
+    groundSpeed = 0,
+    rotor = 0,
+    previousCD = 0
   const root = group(scene)
   const shadow = new T.Mesh(
     new T.PlaneGeometry(h.heavy ? 9.4 : 8.8, 9.4),
@@ -60,7 +84,42 @@ function fighter(scene: T.Scene, h: Ace) {
     spin = 0,
     angle = h.angle,
     bank = 0
-  return (t: number, dt: number, fly: number, show: boolean) => {
+  const update = (t: number, dt: number, fly: number, show: boolean) => {
+    if (wasAlive && !h.alive && root.visible)
+      crash.start(
+        [root],
+        root.position,
+        angle,
+        previous,
+        h.heavy,
+        Math.hypot(h.vx, h.vz),
+        heavy ?? mech ?? undefined,
+      )
+    if (!wasAlive && h.alive) {
+      crash.clear()
+      motion.reset()
+      spin = rotor = walk = groundSpeed = 0
+      angle = h.angle
+      last = h.distance
+    }
+    crash.update(dt)
+    const old = previous
+    if (h.alive && wasAlive && show && old !== h.form) {
+      battleAudio.playTransformation(
+        old,
+        h.form,
+        h,
+        0.9,
+        !h.down && h.hero.has('takeoff') ? 0.65 / 0.4 : 1,
+        1,
+      )
+      if (old < 1 && h.form === 1) {
+        fx.landingDust(h.x, h.z)
+        battleAudio.play('land', h, 0.7)
+      }
+    }
+    previous = h.form
+    wasAlive = h.alive
     root.visible = h.alive && show
     shadow.visible = root.visible && h.form < 0.92
     if (shadow.visible) {
@@ -78,42 +137,97 @@ function fighter(scene: T.Scene, h: Ace) {
     }
     const f = h.form,
       e = f * f * (3 - 2 * f),
-      speed = fly ? 18 : Math.hypot(h.vx, h.vz),
-      stride = clamp(speed / (heavy ? 8 : 12))
-    const d = h.distance - last
+      speed = fly ? 18 : Math.hypot(h.vx, h.vz)
+    const d = f > 0.98 && old > 0.98 ? Math.max(0, h.distance - last) : 0,
+      prevWalk = walk
+    groundSpeed += ((dt ? Math.min(d / dt, 16) : 0) - groundSpeed) * (1 - Math.exp(-14 * dt))
+    const stride = clamp(groundSpeed / (heavy ? 8 : 12))
     last = h.distance
     const y = (flightHeight(h) + Math.sin(t * 4) * 0.12 + fly * 8) * (1 - e)
     root.position.set(h.x - h.s * fly * 17, y, h.z + fly * (h.job === 'commander' ? -2 : 2))
-    const da = h.angle - angle
+    const da = Math.atan2(Math.sin(h.angle - angle), Math.cos(h.angle - angle))
     angle = h.angle
     bank += (clamp((-da / Math.max(0.01, dt)) * 0.05, -0.34, 0.34) - bank) * clamp(dt * 9)
     root.rotation.set(0, angle, (bank + fly * 0.26) * (1 - f), 'YXZ')
-    const target = h.aim?.alive ? at(h.aim) : null
+    const aimPoint = h.salvo ? salvoPoint(h, angle, sweepAngle(h.barrage.elapsed)) : h.aim
+    const target =
+      aimPoint && (h.salvo || h.aim?.alive)
+        ? new T.Vector3(aimPoint.x, h.salvo ? 0.32 : height(h.aim!), aimPoint.z)
+        : null
+    const aim = h.blade.active
+      ? h.blade.angle - angle
+      : target
+        ? Math.atan2(target.x - h.x, target.z - h.z) - angle
+        : null
     if (heavy) {
       walk = heavy.advance(walk, d, stride)
-      spin += dt * (h.spin || h.salvo ? 30 : 1)
+      const charge = h.barrage.charge
+      rotor +=
+        ((h.salvo ? 1 : charge || h.gatling.spin || (h.air && h.cd ? 1 : 0)) - rotor) *
+        (1 - Math.exp(-18 * dt))
+      spin = (spin + dt * (h.salvo ? 68 : 42) * rotor) % TAU
+      const pose = motion.advance(
+        dt,
+        h.gatling.raise,
+        h.cd > previousCD && !h.air ? 1 : 0,
+        charge,
+        h.salvo ? h.barrage.elapsed : null,
+      )
+      previousCD = h.cd
       heavy.root.position.y = -3.32 * (1 - e)
-      heavy.update(f, walk, stride, target ? 0 : null, {
-        speed,
-        now: t * 1000,
-        fire: h.spin || h.salvo ? 1 : 0,
-        spin,
-        recoil: h.cd * 5,
-        target,
-        engine: h.hero.has('engine'),
-        bash: h.slash,
-        brace: h.salvo ? 1 : 0,
-        salvo: h.salvo ? 2.4 - h.salvo : 0,
-      })
+      heavy.update(
+        f,
+        walk,
+        stride,
+        aim === null ? 0 : clamp(Math.atan2(Math.sin(aim), Math.cos(aim)), -1.15, 1.15),
+        {
+          ...pose,
+          speed,
+          spin,
+          recoil: h.salvo ? salvoRecoil(h.barrage.elapsed) : h.gatling.recoil,
+          target: h.blade.active ? null : target,
+          engine: h.hero.has('engine'),
+          bash: h.slash,
+          aimMove:
+            charge && speed > 0.08
+              ? {
+                  x: (h.vx * Math.cos(angle) - h.vz * Math.sin(angle)) / speed,
+                  z: (h.vx * Math.sin(angle) + h.vz * Math.cos(angle)) / speed,
+                }
+              : undefined,
+        },
+      )
     } else if (plane && mech && bridge && gait) {
       poseAircraft(plane, f, speed, t * 1000, h.hero.has('engine'))
       walk = gait.advance(walk, d, stride)
-      gait.pose(mech, walk, speed, e, target ? 0 : null, h.slash, 12, h.cd, h.hero.has('twin'), dt)
+      gait.pose(
+        mech,
+        walk,
+        groundSpeed,
+        e,
+        aim,
+        h.slash,
+        12,
+        h.cd,
+        h.hero.has('twin'),
+        dt,
+        h.equipment,
+        h.cd > previousCD ? h.equipment.rangedWeapon : null,
+      )
+      previousCD = h.cd
       gait.plant(mech, walk, dt)
       if (target && mech.gun.visible) aimRifle(mech, target)
       bridge.update(f, true)
     }
+    const feet = heavy?.feet ?? mech!.feet
+    for (const i of footContacts(prevWalk, walk, d, stride))
+      fx.footfall(feet[i].getWorldPosition(new T.Vector3()), angle, stride, !!heavy)
+    // heroSmoke expects normalized breakup progress. Keep low-HP smoke
+    // bounded in both size and emission rate, even in minute seven.
+    if (h.hp < h.max * 0.32 && Math.floor(t * 6) !== Math.floor((t - dt) * 6))
+      fx.heroSmoke(at(h), 1 - h.hp / h.max)
   }
+  return Object.assign(update, { crash, root, heavy, mech })
 }
 function cannon(parent: T.Group) {
   const a = new Kit(parent)
@@ -125,11 +239,21 @@ function cannon(parent: T.Group) {
 }
 export class View {
   scene = new T.Scene()
+  fx = new BattleFX(this.scene, harborTerrain)
+  bars = new WeakMap<T.Group, T.Mesh>()
+  marker = new WeakMap<Body, { root: T.Object3D }>()
+  rings = [squadRings(this.scene, false), squadRings(this.scene, true)]
+  lockHost = document.getElementById('lockOverlay') ?? document.createElement('div')
+  locks = new LockDisplay<{ root: T.Object3D }>(this.lockHost, this.scene, LOCK_RANGE)
+  sector = new T.Group()
+  control?: ReturnType<typeof mountFireControl>
+  rails: (Effect & { start: number })[] = []
   cam = new T.PerspectiveCamera(22, 1, 0.2, 520)
   units = new Map<Troop, T.Group>()
   pool = new Map<string, T.Group[]>()
   drawPort
   drawShip
+  drawSpan
   rigs
   guns
   clock = 0
@@ -176,8 +300,13 @@ export class View {
     s.add(key, rim, new T.HemisphereLight(0xd2e7ff, 0x647891, 1.38), this.shadows)
     this.shadows.frustumCulled = false
     this.drawPort = harbor(s, b)
+    this.drawSpan = suspension(s, b)
     this.drawShip = landing(s, b)
-    this.rigs = b.aces.map((h) => fighter(s, h))
+    const game = document.getElementById('game') ?? ctx.canvas.parentElement ?? document.body
+    this.lockHost.id = 'lockOverlay'
+    if (!this.lockHost.parentElement) game.append(this.lockHost)
+    if (b.player.heavy) this.control = mountFireControl(s, this.sector, game)
+    this.rigs = b.aces.map((h) => fighter(s, h, this.fx))
     this.guns = b.posts.map((p) => {
       const g = group(s, p.gun.x, 0, p.gun.z)
       cannon(g)
@@ -225,7 +354,11 @@ export class View {
     )
     cam.lookAt(x, y, z)
     cam.updateMatrixWorld()
+    battleAudio.listener(h.x, h.z)
+    battleAudio.flight(Math.hypot(h.vx, h.vz), h.alive && h.form < 0.95, 1 - h.form)
+    this.fx.update(dt)
     this.drawPort(t)
+    this.drawSpan(cam, dt)
     this.drawShip()
     this.rigs.forEach((update, i) =>
       update(
@@ -255,6 +388,7 @@ export class View {
         r = this.pool.get(u.s + u.card.id)?.pop() ?? model(u.card, u.s === -1)
         scene.add(r)
         this.units.set(u, r)
+        if (!this.bars.has(r)) this.bars.set(r, createUnitHealth(r, u.card.id, u.s < 0))
       }
       const carrier = u.carried ? b.aces.find((q) => q.bay.includes(u)) : null
       r.visible =
@@ -262,6 +396,7 @@ export class View {
         (Math.abs(u.x - x) < this.zoom * cam.aspect * 1.35 + 5 && Math.abs(u.z - z) < this.zoom * 1.9)
       if (!r.visible) continue
       if (carrier) {
+        this.bars.get(r)!.visible = false
         const offset = carrier.bay.indexOf(u) - (carrier.bay.length - 1) / 2
         r.position.set(
           carrier.x + Math.cos(carrier.angle) * offset,
@@ -271,13 +406,43 @@ export class View {
         r.scale.setScalar(0.44)
         r.rotation.y = carrier.angle
       } else {
+        if (!u.fall && !u.air && Math.hypot(r.position.x - u.x, r.position.z - u.z) > 0.001)
+          this.fx.march(r, dt, isArmor(u.card.id))
         r.scale.setScalar(1)
         r.position.set(u.x, u.air ? 4.6 : u.fall * 6, u.z)
         r.rotation.y = u.angle
         updateUnitVisual(r, dt, !u.fall)
         if (u.aim) aimUnit(r, at(u.aim))
+        updateUnitHealth(
+          this.bars.get(r)!,
+          r,
+          cam,
+          (2 * this.zoom) / this.h,
+          u.hp,
+          u.max,
+          u.shield,
+          map,
+          u.fall,
+          !!u.squad,
+        )
       }
     }
+    b.fleets.forEach((fleet, i) => {
+      const units =
+        fleet.squad.seconds > 0
+          ? b.troops
+              .filter((u) => u.s === fleet.s && u.squad && this.units.has(u))
+              .map((u) => ({
+                root: this.units.get(u)!,
+                card: u.card,
+                hp: u.hp,
+                fall: u.fall,
+                carried: u.carried,
+                squad: u.squad,
+              }))
+          : []
+      this.rings[i].update(units, fleet.squad.seconds)
+    })
     let n = 0
     for (const o of [...b.aces, ...b.troops, ...b.fleets.map((q) => q.hq), ...(b.lev ? [b.lev] : [])]) {
       if (!o.hp || o.carried) continue
@@ -302,9 +467,185 @@ export class View {
     }
     this.shadows.count = n
     this.shadows.instanceMatrix.needsUpdate = true
+    this.combat(dt)
     gl.render(scene, cam)
     this.ctx.clearRect(0, 0, this.w, this.h)
     if (!intro) this.overlay()
+  }
+  private combat(dt: number) {
+    const { b, fx } = this,
+      h = b.player
+    const lock = h.scan.state
+    const marker = (body: Body) => {
+      const m = this.marker.get(body) ?? { root: new T.Object3D() }
+      this.marker.set(body, m)
+      m.root.position.set(body.x, height(body) - 1, body.z)
+      return m
+    }
+    this.locks.range(lock.active, h.x, h.z, dt, lock.locked.length >= lock.capacity)
+    this.locks.update(
+      { ...lock, locked: lock.locked.map(marker), acquiring: lock.acquiring ? marker(lock.acquiring) : null },
+      this.cam,
+      this.w,
+      this.h,
+    )
+    if (this.control) {
+      const salvo = h.barrage,
+        busy = salvo.active || salvo.preparing
+      this.sector.visible = busy
+      this.sector.position.set(h.x, 0.16, h.z)
+      this.sector.rotation.y = h.angle
+      this.sector.children[0].visible = !salvo.active
+      this.control.updateSectorAnimation(this.clock * 1000, salvo.active, salvo.charge)
+      renderFireControl(
+        this.control.salvoHud,
+        salvo,
+        busy,
+        salvo.active ? h.salvo / 2.4 : salvo.charge,
+        null,
+        matchMedia('(pointer: coarse)').matches,
+      )
+    }
+    if (
+      b.lev &&
+      b.lev.hp < b.lev.max * 0.6 &&
+      Math.floor(this.clock * 8) !== Math.floor((this.clock - dt) * 8)
+    )
+      fx.heroSmoke(at(b.lev), 1 - b.lev.hp / b.lev.max)
+    for (const e of this.effects) {
+      const { source: a, target: q, kind, lane, heading } = e,
+        enemy = e.side < 0
+      const rig = a instanceof Ace ? this.rigs[b.aces.indexOf(a)] : undefined
+      const root = a instanceof Troop ? this.units.get(a) : undefined
+      const from = new T.Vector3(e.a.x, e.y, e.a.z)
+      const to = new T.Vector3(e.b.x, q?.alive ? height(q) : e.h, e.b.z)
+      const shot = (id: WeaponId, p = from, end = to, loud = true) => {
+        const profile = weapons[id]
+        fx.shot(p, end, enemy, profile.visual, profile.sound, id, true, loud)
+      }
+      switch (kind) {
+        case 'missileScan':
+        case 'missileLock':
+        case 'missileFull':
+        case 'deploy':
+        case 'capture':
+          battleAudio.play(kind, from)
+          if (kind === 'capture') fx.pulse(from, 0xffd86b, 6)
+          break
+        case 'respawn':
+        case 'touchdown':
+          fx.pulse(from, enemy ? 0xff7b48 : 0x60cbff, kind === 'respawn' ? 5 : 1.6)
+          break
+        case 'heal':
+          shot('repairEmitter', root ? unitMuzzle(root, to, 'repairEmitter') : from)
+          break
+        case 'brace':
+          for (const foot of rig?.heavy?.feet ?? [])
+            fx.bastionBrace(foot.getWorldPosition(new T.Vector3()), heading)
+          break
+        case 'swing':
+          fx.slash(from.x, from.z, heading, enemy)
+          break
+        case 'slash':
+          if (rig?.heavy) fx.bastionMeleeHit(to.x, to.z)
+          else fx.saberHit(to.x, to.z, enemy)
+          break
+        case 'blast':
+          if (a === q && a instanceof Troop) fx.wreck(from.clone().setY(a.air ? 5 : 0), heading, a.card.id)
+          fx.burst(to, a === q && a instanceof Troop && isArmor(a.card.id))
+          break
+        case 'wreck':
+          if (!rig) fx.burst(from, true)
+          break
+        case 'rail':
+          this.rails.push(e)
+          fx.burst(to, true)
+          break
+        case 'rocket':
+        case 'aa': {
+          const target = {
+            position: () => (q?.alive ? at(q) : to.clone()),
+            alive: () => !!q?.alive,
+            hit: () => {},
+          }
+          if (rig?.heavy) {
+            const ports = rig.heavy.salvoPorts[lane % 2]
+            fx.microSalvo(
+              ports[Math.floor(lane / 2) % ports.length].getWorldPosition(new T.Vector3()),
+              heading,
+              lane % 2 ? 1 : -1,
+              lane,
+              target,
+              0,
+              false,
+              e.duration,
+            )
+          } else {
+            const aa = kind === 'aa'
+            const origin =
+              aa && root
+                ? heavyAAMuzzle(root)
+                : rig
+                  ? rig.root.position.clone().setY(Math.max(2, rig.root.position.y))
+                  : from
+            fx.salvo(
+              origin,
+              aa ? Math.atan2(to.x - origin.x, to.z - origin.z) : heading,
+              [target],
+              enemy,
+              () => origin.clone(),
+              true,
+              { targets: 1, perTarget: 1, damage: 0 },
+              aa
+                ? () => new T.Vector3()
+                : a instanceof Ace && a.form < 0.025
+                  ? aircraftMissileOffset
+                  : undefined,
+              aa,
+              { duration: aa ? 0.55 : e.duration, index: lane },
+            )
+          }
+          break
+        }
+        case 'gun':
+        case 'shell':
+        case 'sweep':
+          if (rig && a instanceof Ace) {
+            if (rig.heavy) {
+              rig.heavy.muzzles.forEach((socket, i) => {
+                const end = to.clone()
+                if (kind === 'sweep') {
+                  end.y = 0.32
+                  end.x += (i ? 1 : -1) * Math.cos(heading) * 0.62
+                  end.z -= (i ? 1 : -1) * Math.sin(heading) * 0.62
+                }
+                shot(
+                  kind === 'sweep' ? 'bastionSalvo' : a.air ? 'aircraftCannon' : 'bastionGatling',
+                  socket.getWorldPosition(new T.Vector3()),
+                  end,
+                  !i,
+                )
+              })
+            } else if (a.air) {
+              airGunMuzzles(a, rig.root.position.y, heading).forEach((m, i) =>
+                shot('aircraftCannon', new T.Vector3(m.x, m.y, m.z), to, !i),
+              )
+            } else if (rig.mech) {
+              const id = selectWeapon(
+                a.equipment.rangedWeapon,
+                a.hero.has('pierce') && q instanceof Troop && isArmor(q.card.id),
+              )
+              shot(id, rifleMuzzle(rig.mech))
+              if (a.hero.has('twin')) shot(id, rifleMuzzle(rig.mech, true))
+            }
+          } else if (root && a instanceof Troop) {
+            const id = a.card.weapon
+            shot(id, unitMuzzle(root, to, id))
+            if (a.card.id === 'heavyTank') shot(id, unitMuzzle(root, to, id), to, false)
+          } else shot(kind === 'shell' ? 'battleCannon' : 'rapidAACannon')
+      }
+    }
+    this.effects.length = 0
   }
   private masks: DOMRect[] = []
   syncMasks() {
@@ -391,14 +732,6 @@ export class View {
       if (p.gun.hp) badge(p.gun, 2, p.live ? 'CIWS' : 'OFF', tint(p.owner), p.gun.hp / 55)
     }
     badge(pt(0, -8.5), 0.7, 'B   ' + (b.phase === 'escort' ? 'LOCKED' : b.phase.toUpperCase()), '#ffcc59')
-    for (const u of b.troops)
-      if (u.hp < u.max && !u.carried) {
-        const p = this.project(u, u.y + 1.45)
-        c.fillStyle = '#081626'
-        c.fillRect(p.x - 12, p.z, 24, 4)
-        c.fillStyle = tint(u.s)
-        c.fillRect(p.x - 12, p.z, (u.hp / u.max) * 24, 2.5)
-      }
     for (const o of b.aces)
       if (o.alive) {
         const mark =
@@ -411,82 +744,28 @@ export class View {
             o === b.player ? '#fff8da' : tint(o.s),
             o.hp / o.max,
           )
-        if ((o.focus && o.heavy) || o.salvo) {
-          c.beginPath()
-          const p = this.project(o)
-          c.moveTo(p.x, p.z)
-          for (let i = -20; i <= 20; i++) {
-            const a = o.angle + (i * Math.PI) / 72,
-              q = this.project(pt(o.x + Math.sin(a) * 26, o.z + Math.cos(a) * 26))
-            c.lineTo(q.x, q.z)
-          }
-          c.closePath()
-          c.fillStyle = o.s === 1 ? '#4ecfff21' : '#ff95562e'
-          c.fill()
-          c.strokeStyle = tint(o.s)
-          c.lineWidth = 1.3
-          c.stroke()
-        }
-        for (const q of o.locks)
-          if (o === b.player) {
-            const p = this.project(q, q.y)
-            c.strokeStyle = '#ffe255'
-            c.lineWidth = 2
-            c.strokeRect(p.x - 16, p.z - 16, 32, 32)
-          }
       }
     if (b.lev) {
       const v = b.lev
       badge(v, 5, v.charge ? '⚠  FIRE  ' + v.charge.toFixed(1) : 'LEVIATHAN', tint(v.s), v.hp / v.max)
       if (v.charge && v.aim) this.beam(this.project(v, 2.3), this.project(v.aim, v.aim.y), 2, '#ff592cbc')
-      if (v.hp < v.max * 0.6) this.burst(this.project(v, 3), scale * 2, this.clock % 1, true)
     }
-    this.effects = this.effects.filter((e) => this.clock - e.start < (e.kind === 'wreck' ? 2 : e.duration))
-    for (const e of this.effects) {
-      const f = clamp((this.clock - e.start) / e.duration)
-      const a = this.project(e.a, e.y),
+    this.rails = this.rails.filter((e) => this.clock - e.start < e.duration)
+    for (const e of this.rails) {
+      const f = clamp((this.clock - e.start) / e.duration),
         p = this.project(e.b, e.h)
-      if (e.kind === 'wreck' || e.kind === 'blast') {
-        const age = this.clock - e.start
-        for (let i = 0; i < (e.kind === 'wreck' ? 4 : 1); i++)
-          if (age > i * 0.19)
-            this.burst(
-              pt(a.x + Math.sin(i * 4) * scale, a.z + i * scale * 0.43),
-              scale * (e.kind === 'wreck' ? 3.5 : 1.4),
-              clamp((age - i * 0.19) / (e.kind === 'wreck' ? 1.3 : 0.32)),
-            )
-      } else if (e.kind === 'rocket') {
-        const path = (u: number) =>
+      for (const side of [-1, 1]) {
+        const yaw = Math.atan2(e.b.x - e.a.x, e.b.z - e.a.z)
+        const reach = 5.83 - 1.2 * Math.max(0, 0.65 - f * e.duration)
+        const start = this.project(
           pt(
-            a.x + (p.x - a.x) * u + Math.sin(u * 3.14) * scale * 2,
-            a.z + (p.z - a.z) * u - Math.sin(u * 3.14) * scale * 5,
-          )
-        const head = path(f)
-        this.beam(path(Math.max(0, f - 0.18)), head, 3, '#f5ead7c9')
-        this.beam(path(Math.max(0, f - 0.045)), head, 3.7, '#ffb732')
-      } else if (e.kind === 'rail') {
-        for (const side of [-1, 1]) {
-          const yaw = Math.atan2(e.b.x - e.a.x, e.b.z - e.a.z)
-          const reach = 5.83 - 1.2 * Math.max(0, 0.65 - f * e.duration)
-          const start = this.project(
-            pt(
-              e.a.x + Math.sin(yaw) * reach + side * 0.52 * Math.cos(yaw),
-              e.a.z + Math.cos(yaw) * reach - side * 0.52 * Math.sin(yaw),
-            ),
-            2.31,
-          )
-          this.beam(start, p, scale * 0.98 * (1 - f), '#33caff8b')
-          this.beam(start, p, scale * 0.31 * (1 - f), '#efffff')
-        }
-        this.burst(p, scale * 4, f)
-      } else if (e.kind === 'heal') {
-        this.beam(a, p, 2, '#55ffbfaa')
-      } else if (e.kind === 'slash') {
-        this.beam(a, p, 6, '#b9ffff')
-        this.burst(p, scale * 1.6, f)
-      } else if (e.kind === 'shell' || e.kind === 'gun') {
-        this.beam(a, p, e.kind === 'shell' ? 2.8 : 1.3, e.side === 1 ? '#fff3bd' : '#ff9555')
-        this.burst(p, scale * 0.65, f)
+            e.a.x + Math.sin(yaw) * reach + side * 0.52 * Math.cos(yaw),
+            e.a.z + Math.cos(yaw) * reach - side * 0.52 * Math.sin(yaw),
+          ),
+          2.31,
+        )
+        this.beam(start, p, scale * 0.98 * (1 - f), '#33caff8b')
+        this.beam(start, p, scale * 0.31 * (1 - f), '#efffff')
       }
     }
   }
@@ -499,23 +778,13 @@ export class View {
     c.strokeStyle = color
     c.stroke()
   }
-  burst(p: P, r: number, f: number, smoke = false) {
-    const c = this.ctx
-    c.globalAlpha = 1 - f
-    for (let i = 0; i < 7; i++) {
-      const x = p.x + r * f * Math.sin(i * 9),
-        z = p.z + r * f * (Math.cos(i * 9) - 0.6),
-        d = r * (0.22 + i * 0.054)
-      const grad = c.createRadialGradient(x, z, 0, x, z, d)
-      grad.addColorStop(0, smoke || f > 0.52 ? '#34404ab0' : '#fffbbb')
-      grad.addColorStop(0.52, smoke || f > 0.52 ? '#4f4e51a1' : '#ff9e28')
-      grad.addColorStop(1, '#552b1f00')
-      c.fillStyle = grad
-      c.fillRect(x - d, z - d, d * 2, d * 2)
-    }
-    c.globalAlpha = 1
-  }
   dispose() {
+    this.rings.forEach((r) => r.dispose())
+    this.locks.dispose()
+    this.lockHost.dataset.searching = 'false'
+    this.control?.dispose()
+    this.rigs.forEach((r) => r.crash.dispose())
+    this.fx.clear()
     this.scene.traverse((o) => {
       if (o instanceof T.DirectionalLight) o.shadow.dispose()
       if (o instanceof T.Mesh || o instanceof T.Line || o instanceof T.Points) {

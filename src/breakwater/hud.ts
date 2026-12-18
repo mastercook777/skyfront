@@ -1,3 +1,4 @@
+import { respawnSeconds } from '../match'
 import { fitScreen, logicalRect } from './screen'
 import { Battle, Ace, Station, presets } from './battle'
 import { pt, decks, octagon, lanes, docks, origin, dist, laneName, type P } from './map'
@@ -205,8 +206,21 @@ export function setup(b: Battle) {
         '<span class="pad-key pad-action-key" data-pad-key="' + key + '">' + key + '</span>',
       )
   }
+  const respawn = el('respawnHud')
+  respawn.dataset.frame = b.frame
+  respawn.style.setProperty(
+    '--frame-icon',
+    'url("' + new URL(import.meta.env.BASE_URL + 'ui/clite/land.webp', document.baseURI).href + '")',
+  )
+  el('heroHud').querySelector('.cl-live-hero')!.append(respawn)
   el('game').dataset.role = b.role
   el('game').dataset.playerFrame = b.frame
+  el('missile').querySelector('.salvoAimGuide')?.remove()
+  if (b.player.heavy)
+    el('missile').insertAdjacentHTML(
+      'beforeend',
+      '<span class="salvoAimGuide" hidden aria-hidden="true"><i></i></span>',
+    )
   el('statusMode').textContent = b.role.toUpperCase()
   el('worldLabels').replaceChildren()
   marks = b.aces.map((a, i) => {
@@ -463,22 +477,35 @@ export function hud(b: Battle, pad: boolean) {
     (p.heavy && p.air) || !p.alive,
     !!p.focus,
   )
-  text('missileLabel', p.heavy ? 'SALVO' : 'MISSILE')
+  const lock = p.scan.state,
+    full = lock.locked.length === lock.capacity
+  el('missile').dataset.lockCount = String(p.locks.length)
+  el('missile').dataset.lockState = p.salvo || full ? 'full' : lock.active ? 'searching' : 'idle'
+  el('missile').setAttribute('aria-pressed', String(!!(p.focus || p.salvo)))
+  text('missileLabel', p.heavy ? 'FULL SALVO' : 'MISSILE')
   action(
     'missile',
-    skill.state,
-    skill.progress,
-    p.focus ? (p.heavy ? 'AIM' : p.locks.length + ' LOCK') : skill.text,
+    p.salvo ? 'active' : skill.state,
+    p.salvo
+      ? p.salvo / 2.4
+      : p.barrage.preparing
+        ? p.barrage.charge
+        : lock.active
+          ? (p.locks.length + lock.progress) / lock.capacity
+          : skill.progress,
+    p.salvo ? 'FIRING' : p.focus ? (p.heavy ? 'AIM' : p.locks.length + ' LOCK') : skill.text,
   )
   text(
     'missileBadge',
-    h.missileCooldown
-      ? h.missileCooldown.toFixed(1)
-      : p.heavy
-        ? ''
-        : p.focus
-          ? p.locks.length + '×'
-          : h.missileProfile.targets + '×' + h.missileProfile.perTarget,
+    p.salvo
+      ? p.salvo.toFixed(1) + 's'
+      : h.missileCooldown
+        ? h.missileCooldown.toFixed(1)
+        : p.heavy
+          ? ''
+          : p.focus
+            ? p.locks.length + '×'
+            : h.missileProfile.targets + '×' + h.missileProfile.perTarget,
   )
   show('skill', !!h.active)
   if (h.active) {
@@ -490,7 +517,13 @@ export function hud(b: Battle, pad: boolean) {
       h.cooldown ? Math.ceil(h.cooldown) + 's' : 'READY',
     )
   }
-  show('down', !p.alive)
-  text('down', 'REDEPLOY　' + Math.ceil(p.timer))
+  show('respawnHud', !p.alive)
+  if (!p.alive) {
+    const duration = respawnSeconds(p.hero.level),
+      timer = el('respawnHud')
+    timer.querySelector('b')!.textContent = (Math.ceil(p.timer * 10) / 10).toFixed(1)
+    timer.style.setProperty('--duration', String(duration))
+    timer.style.setProperty('--ready', String(1 - p.timer / duration))
+  }
   chart(b)
 }

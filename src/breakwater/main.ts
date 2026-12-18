@@ -14,6 +14,9 @@ import { Battle, controls, type Job } from './battle'
 import { clamp, dist, pt, laneName } from './map'
 import { health, layout, prepare, el, hud, setup, show, clock } from './hud'
 import { View } from './view'
+import { LiveComms } from '../live-comms'
+import { productionCommsProfile } from '../comms-profile'
+import { battleAudio } from '../audio'
 import { Radio } from './audio'
 import type { HeroFrame } from '../hero'
 const params = new URLSearchParams(location.search)
@@ -22,6 +25,10 @@ let role: Job = params.get('role') === 'pilot' ? 'pilot' : 'commander',
   deck = 0
 let seed = crypto.getRandomValues(new Uint32Array(1))[0] % 999999
 let debrief: Debrief | undefined
+let comms: LiveComms | undefined, voiceScope: SceneScope | undefined
+function syncVoice() {
+  comms?.setMix(!!radio && !radio.mute && state === 'live', radio?.level ?? 0)
+}
 const scope = new SceneScope(),
   pad = new PadInput(),
   keys = new Set<string>()
@@ -52,6 +59,8 @@ const button = (id: string, fn: () => void) => {
 }
 function clear() {
   keys.clear()
+  const guide = document.querySelector<HTMLElement>('.salvoAimGuide')
+  if (guide) guide.hidden = true
   input = controls()
   stick = aim = loadingPointer = -1
   joy = pt(0, 0)
@@ -64,6 +73,7 @@ function clear() {
 }
 function phase(next: State) {
   state = next
+  syncVoice()
   clear()
   last = performance.now()
   show('prep', next === 'prep' || next === 'loading')
@@ -102,6 +112,9 @@ function dispose() {
   view = undefined
   gl?.dispose()
   gl = undefined
+  voiceScope?.dispose()
+  voiceScope = undefined
+  comms = undefined
   radio?.close()
   radio = undefined
 }
@@ -160,7 +173,17 @@ async function start() {
     await new Promise((r) => requestAnimationFrame(r))
     view = new View(gl, (el('overlay') as HTMLCanvasElement).getContext('2d')!, b)
     setup(b)
+    voiceScope?.dispose()
+    voiceScope = new SceneScope()
+    comms =
+      radio && productionCommsProfile().enabled
+        ? new LiveComms(el('game'), el('brief'), el('matchEnd'), voiceScope, (active) => {
+            if (radio) radio.music.volume = active ? 0.24 : 0.48
+          })
+        : undefined
+    syncVoice()
     view.render(0, 1)
+    if (!b.player.heavy) view.locks.prewarm(gl)
     // Submit the actual landing assets once behind the opaque loading screen.
     b.phase = 'landing'
     b.round.winner = 1
@@ -175,7 +198,7 @@ async function start() {
       frame.toUpperCase() + '　 +　' + b.ally.frame.toUpperCase() + '　/　 BLUE FLIGHT'
     entry = 0
     phase('entry')
-    radio?.play('shift')
+    battleAudio.play('deploy', b.player, 0.55)
   } catch (e) {
     fail(e)
   } finally {
@@ -221,6 +244,7 @@ function pause() {
     if (radio) {
       radio.mute = !radio.mute
       radio.volume()
+      syncVoice()
       el('mute').textContent = radio.mute ? 'UNMUTE' : 'MUTE'
     }
   })
@@ -228,6 +252,7 @@ function pause() {
     if (radio) {
       radio.level = +(e.target as HTMLInputElement).value / 100
       radio.volume()
+      syncVoice()
     }
   }
 }
@@ -264,7 +289,14 @@ function upgrade() {
   b.player.hero.offers.forEach((_, i) =>
     button('pick' + i, () => {
       if (state === 'upgrade') {
-        b.player.choose(i)
+        const p = b.player,
+          branch = p.hero.offers[i].branch
+        p.choose(i)
+        view?.fx.pulse(
+          new T.Vector3(p.x, 0, p.z),
+          branch === 'assault' ? 0xffbd72 : branch === 'logistics' ? 0x8ce8bd : 0x9ccaff,
+          5,
+        )
         resume()
       }
     }),
@@ -274,6 +306,7 @@ function upgrade() {
 }
 function end() {
   if (b.match.outcome === 'playing') return
+  comms?.stop()
   phase('end')
   radio?.pause(true)
   const r = b.report(),
@@ -517,7 +550,14 @@ function point(e: PointerEvent) {
       x = e.clientX - (mouse ? innerWidth / 2 : anchor.x),
       z = e.clientY - (mouse ? innerHeight / 2 : anchor.z)
     const d = logicalDelta(x, z, screenSize.rotated)
-    if (Math.hypot(x, z) > 9) input.aim = Math.atan2(d.x, d.y)
+    const gap = Math.hypot(d.x, d.y)
+    if (gap > 9) input.aim = Math.atan2(d.x, d.y)
+    const guide = el('missile').querySelector<HTMLElement>('.salvoAimGuide')
+    if (guide && b.player.heavy) {
+      guide.hidden = false
+      guide.style.setProperty('--aim-x', d.x * Math.min(1, 22 / Math.max(gap, 1)) + 'px')
+      guide.style.setProperty('--aim-y', d.y * Math.min(1, 22 / Math.max(gap, 1)) + 'px')
+    }
   }
 }
 listen.addEventListener('pointermove', point)
@@ -530,6 +570,8 @@ for (const event of ['pointerup', 'pointercancel'] as const)
     }
     if (e.pointerId === aim) {
       aim = -1
+      const guide = el('missile').querySelector<HTMLElement>('.salvoAimGuide')
+      if (guide) guide.hidden = true
       input.fire = false
       input.release = event === 'pointerup'
     }
@@ -645,14 +687,28 @@ function loop(now: number) {
       input.transform = input.drop = input.release = input.active = false
       if (!input.fire) input.aim = NaN
       for (const e of b.effects) {
-        const d = dist(e.a, b.player),
-          global = ['signal', 'alarm', 'horn', 'rail', 'charge', 'ramp'].includes(e.kind)
-        if (global || d < 42) radio?.play(e.kind, global ? 1 : clamp(1 - d / 42))
+        const d = dist(e.a, b.player)
+        if (['horn', 'rail', 'charge', 'ramp'].includes(e.kind)) radio?.play(e.kind)
         if ((d < 72 || map) && view.effects.length < 180) view.effects.push({ ...e, start: view.clock + dt })
       }
       if (b.lev && b.lev.brace === 0 && b.ticks % 12 === 0)
         radio?.play('step', clamp(1 - dist(b.lev, b.player) / 40))
     }
+    const team = b.team(1),
+      p = b.player
+    comms?.battleAt(
+      b.time,
+      {
+        stand: team.stand.holding ? 'rally' : team.stand.launch > 0 ? 'charge' : undefined,
+        captures: b.secured,
+        losses: b.lost,
+        hq: team.hq.hp,
+        hero: p.hp,
+        heroMax: p.max,
+        rivalKills: p.frags,
+      },
+      map,
+    )
     view.render(dt, 0, map)
     health(view)
     fps += (1 / Math.max(0.005, dt) - fps) * 0.08

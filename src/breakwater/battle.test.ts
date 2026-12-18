@@ -308,3 +308,66 @@ describe('Breakwater', () => {
     expect(b.enemies(h, 200).every((o) => o.s === -1)).toBe(true)
   })
 })
+describe('Breakwater shared weapon sequencing', () => {
+  it('keeps lock identity, invalidates a departed target and cancels a released empty lock', () => {
+    const b = fixture(),
+      p = b.player,
+      q = b.aces[2]
+    Object.assign(q, { x: p.x + 12, z: p.z })
+    b.objects = [p, q]
+    loop(12, () => b.drive(p, { ...controls(), fire: true }))
+    expect(p.locks).toEqual([q])
+    expect(b.effects.map((e) => e.kind)).toEqual(expect.arrayContaining(['missileScan', 'missileLock']))
+    q.x += 40
+    b.drive(p, { ...controls(), release: true })
+    expect(p.scan.state.active).toBe(false)
+    expect(b.bullets).toHaveLength(0)
+    expect(p.hero.missileCooldown).toBe(0)
+  })
+  it('schedules a staggered pair and resolves each missile once', () => {
+    const b = fixture(),
+      p = b.player,
+      q = b.aces[2]
+    Object.assign(q, { x: p.x + 16, z: p.z })
+    b.objects = [p, q]
+    loop(12, () => b.drive(p, { ...controls(), fire: true }))
+    b.drive(p, { ...controls(), release: true })
+    const hp = q.hp
+    expect(b.bullets).toHaveLength(2)
+    loop(105, () => {
+      b.ticks++
+      b.resolve()
+    })
+    expect(b.effects.filter((e) => e.kind === 'rocket').map((e) => e.lane)).toEqual([0, 1])
+    expect(b.bullets).toHaveLength(0)
+    expect(hp - q.hp).toBeCloseTo(18)
+  })
+  it('separates 48 visual pairs from area damage and alternates all 24 launch ports', () => {
+    const b = new Battle('pilot', 'bastion', 7351, 0, 'fixture'),
+      p = b.player
+    Object.assign(p, { x: 0, z: 36, down: true, form: 1 })
+    b.drive(p, { ...controls(), fire: true })
+    b.drive(p, { ...controls(), release: true })
+    expect(p.barrage.active).toBe(true)
+    loop(144, () => b.drive(p, controls()))
+    expect(b.effects.filter((e) => e.kind === 'sweep')).toHaveLength(48)
+    expect(b.effects.filter((e) => e.kind === 'rocket').map((e) => e.lane)).toEqual(
+      Array.from({ length: 24 }, (_, i) => i),
+    )
+    expect(b.bullets).toHaveLength(0)
+    expect(p.salvo).toBe(0)
+  })
+  it('waits for the physical weapon swap before a Vanguard strike', () => {
+    const b = fixture(),
+      p = b.player,
+      q = b.aces[2]
+    Object.assign(p, { x: 0, z: 36, down: true, form: 1 })
+    Object.assign(q, { x: 2, z: 36, down: true, form: 1 })
+    b.objects = [p, q]
+    b.drive(p, controls())
+    expect(p.equipment.next).toBe('saber')
+    expect(p.blade.active).toBe(false)
+    loop(52, () => b.drive(p, controls()))
+    expect(b.effects.map((e) => e.kind)).toEqual(expect.arrayContaining(['swing', 'slash']))
+  })
+})

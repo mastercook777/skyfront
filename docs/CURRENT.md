@@ -1,4 +1,4 @@
-# Current handoff — v0.5.388
+# Current handoff — v0.5.390
 
 Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -6,13 +6,16 @@ Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [
 
 Lab only. [Commander](https://mastercook777.github.io/skyfront/breakwater.html?role=commander) · [Pilot](https://mastercook777.github.io/skyfront/breakwater.html?role=pilot). [Mode contract and balance evidence](modules/breakwater.md). Versions 386–388 improved the harbor, restored locked landscape and two-thumb transformation, and corrected landing feedback. Keep the main menu unchanged.
 
-**Open blocker · combat presentation.** The producer rejected 388. The rigs and HUD are partly shared, but Breakwater bypasses production battle sound and effects. First restore a complete shared landing, movement and combat sequence on both frames. Follow [map iteration](INDEX.md#map-iteration) and the [observed gaps](modules/breakwater.md#presentation-review). Repeat with four pilots and compare against 1v1 before claiming candidate quality. Physical mobile, controller and human balance review remain open.
+**390 · shared combat presentation.** Both frames use production BattleAudio, BattleFX, lock or sector controls, weapon sockets, gait, melee, crash and respawn, and battle radio. Keep v389 Last Stand takes. Southern towers, cables and the paired cutaway are in span.ts. [Published workflow](https://mastercook777.github.io/skyfront/map-development.html) and [verification record](modules/breakwater.md#presentation-review). Desktop Chrome action comparisons, paired seeded battles, touch emulation and four-pilot fixtures are developer evidence. Physical mobile, hardware gamepad and player balance review remain open. Avoid promoting the lab to the menu.
 
 ## Field airlift and Last Stand
 
 [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1&rev=383). Both sides dispatch paid completions immediately and LOAD only field units. The rival collects moving trios. A pressured HQ can group a short defensive wave. SIM airlift starts with real troops. See [army](modules/army.md) and [match AI](modules/match-ai.md).
 
-Review squads, transfers, freshDrop and lastStand in copied reports. Nine two-minute automated field scenarios (stationary blue pilot) produced 13 rival squads in eight scenarios. This checks activation, not human difficulty. Human review should assess regroup timing, the two Operator calls and whether siege deliveries leave enough time to respond.
+Review squads, transfers, freshDrop and lastStand in copied reports. Nine two-minute automated field scenarios (stationary blue pilot) produced 13 rival squads in eight scenarios. This checks activation, not human difficulty. Human review should assess regroup timing and whether siege deliveries leave enough time to respond.
 
 ## Last Stand HUD
 Rally shows actual held defenders in three compact slots; counterattack uses a distinct amber release notice. Friendly HQ warning breathes red around its segmented meter and cap. No AI, dispatch or balance changes. Focused HUD state coverage added; full-device visual acceptance pending.
+
+## Last Stand radio · v0.5.389
+Producer accepts P02-R8-LAST-STAND A/A (`op.rally.r8a`, `op.charge.r8a`). Exact radio files replace old R04-B recordings; event behavior and decoded-buffer mouth timing are unchanged. New request version prevents stale audio. Both frames share Rose. The voice lab's immutable alternatives remain unapproved. Verify the two radio hashes in build/online checks; producer has accepted audio, in-match retest pending.
