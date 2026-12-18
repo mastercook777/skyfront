@@ -1,3 +1,6 @@
+## v0.5.393 — Breakwater · Operation Breakwater
+- Use the producer-approved Operation Breakwater A Take 1 for both Breakwater roles. Arm on deploy, start at live handoff, restart each round, retain pause, mute, looping and radio ducking. Existing 1v1 and opening tracks are unchanged. Lab only.
+
 ## v0.5.392 — Breakwater · mobile launch platform
 - Share the first map's 5 m flight and building clearance curve. Restore ground camera tracking and match drop timing. Mark the projected landing or cargo position in the harbor.
 - Keep transported troops out of the scene and restore their health display on touchdown. Separate crowded pilot meters.

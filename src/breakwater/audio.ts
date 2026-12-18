@@ -5,9 +5,10 @@ export class Radio {
   ctx = audioContext()
   private bed = this.ctx.createBufferSource()
   private limit = this.ctx.createDynamicsCompressor()
+  private musicGate = this.ctx.createGain()
   private paused = false
   mix = this.ctx.createGain()
-  music = new Audio('./op/audio/break-through-r2-take1.mp3')
+  music = new Audio('./audio/breakwater/operation-breakwater-a1.mp3')
   level = 0.85
   mute = false
   count = 0
@@ -21,7 +22,8 @@ export class Radio {
     this.mix.connect(limit)
     limit.connect(c.destination)
     this.music.loop = true
-    c.createMediaElementSource(this.music).connect(this.mix)
+    this.musicGate.gain.value = 0
+    c.createMediaElementSource(this.music).connect(this.musicGate).connect(this.mix)
     const samples = this.noise.getChannelData(0)
     for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
     const bed = this.bed,
@@ -51,9 +53,17 @@ export class Radio {
   start() {
     battleAudio.enterScene()
     void battleAudio.unlock()
+    // Arm media playback during the deploy gesture, including on mobile.
+    // Keep the soundtrack inaudible until live combat, then restart at zero.
+    this.musicGate.gain.setValueAtTime(0, this.ctx.currentTime)
     this.music.currentTime = 0
     this.music.volume = 0.48
     this.pause(false)
+  }
+  beginBattle() {
+    this.music.currentTime = 0
+    this.musicGate.gain.setValueAtTime(1, this.ctx.currentTime)
+    if (this.music.paused) void this.music.play().catch(() => {})
   }
   pause(on: boolean) {
     this.paused = on
@@ -136,6 +146,7 @@ export class Radio {
     this.music.pause()
     this.music.removeAttribute('src')
     this.bed.stop()
+    this.musicGate.disconnect()
     this.mix.disconnect()
     this.limit.disconnect()
     battleAudio.flight(0, false, 0)

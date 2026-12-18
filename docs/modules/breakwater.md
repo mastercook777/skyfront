@@ -10,6 +10,10 @@ battle.ts adapts shared hero, combat, production, capture, squad, Last Stand and
 
 port.ts, landing.ts and view.ts own the scene. shell.ts and hud.ts use production UI, meters, warnings and debrief. Scope styles to theme.css.
 
+## Soundtrack · 393
+
+Producer approved Operation Breakwater (A Take 1), generated with Suno, [song](https://suno.com/song/5d56e673-f162-45be-ae08-a29843146191). Exact downloaded master: `public/audio/breakwater/operation-breakwater-a1.mp3`, 4,409,583 bytes, 190.008 s, SHA-256 `e201840b45c083ec1361bb18b7abb20c41e91e2ce2df35301919bc315601df9e`. Free-plan asset approved only for this personal, non-monetized laboratory build; commercial use requires separate authorization. No changes to the opening or 1v1 music. Arm the media element on deploy, open its gain at live handoff and seek to zero. Preserve the existing 48% music level, 24% during radio, loop, pause and reset.
+
 ## 392 checks
 
 - Compare both modes in the same viewport. Production and harbor share trainingCameraHalf, 22° vertical field, 50° pitch, 25/18 m framing, 0.20 s lead and follow/zoom rates of 4/5. The first map and harbor use defaults.altitude (5 m), the same heightOverRoof function, 1.8 m lateral clearance, 5 m approach, 1.15 m vertical clearance and a ground-level camera target. Verify 5.0 on sortie, both lane centers and all four capture centers. A bridge mast gives 13.16 m and a crane gives 13.26 m. A pair of targets just inside and outside the planar 18 m boundary must not change eligibility during the climb.

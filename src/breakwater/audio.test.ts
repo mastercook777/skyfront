@@ -1,0 +1,99 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { Radio } from './audio'
+
+const { ctx, battleAudio, gains } = vi.hoisted(() => {
+  const gains: { gain: { value: number } }[] = []
+  const node = () => ({ connect: vi.fn((destination) => destination), disconnect: vi.fn() })
+  const parameter = () => ({
+    value: 1,
+    setValueAtTime(value: number) { this.value = value },
+    setTargetAtTime(value: number) { this.value = value },
+  })
+  const ctx = {
+    sampleRate: 4, currentTime: 0,
+    createBufferSource: () => ({ ...node(), start: vi.fn(), stop: vi.fn() }),
+    createDynamicsCompressor: () => ({ ...node(), threshold: parameter(), ratio: parameter() }),
+    createGain: () => {
+      const result = { ...node(), gain: parameter() }
+      gains.push(result)
+      return result
+    },
+    createBuffer: () => ({ getChannelData: () => new Float32Array(8) }),
+    createBiquadFilter: () => ({ ...node(), frequency: parameter() }),
+    createMediaElementSource: () => node(),
+    destination: node(),
+  }
+  const battleAudio = {
+    setVolume: vi.fn(), setEnabled: vi.fn(), enterScene: vi.fn(), leaveScene: vi.fn(),
+    unlock: vi.fn(async () => {}), flight: vi.fn(),
+  }
+  return { ctx, battleAudio, gains }
+})
+vi.mock('../runtime-audio', () => ({ audioContext: () => ctx }))
+vi.mock('../audio', () => ({ battleAudio }))
+
+class Media {
+  currentTime = 0
+  volume = 1
+  paused = true
+  loop = false
+  constructor(public src: string) {}
+  async play() { this.paused = false }
+  pause() { this.paused = true }
+  removeAttribute(key: string) { if (key === 'src') this.src = '' }
+}
+
+beforeEach(() => {
+  gains.length = 0
+  vi.stubGlobal('Audio', Media)
+  vi.stubGlobal('localStorage', { getItem: () => null, setItem: vi.fn() })
+})
+afterEach(() => vi.unstubAllGlobals())
+
+describe('Breakwater soundtrack', () => {
+  it('uses the exact lab track and opens the gate from zero only at live handoff', () => {
+    const radio = new Radio()
+    expect(radio.music.src).toBe('./audio/breakwater/operation-breakwater-a1.mp3')
+    expect(radio.music.loop).toBe(true)
+    const gate = gains[0].gain
+    radio.start()
+    expect(gate.value).toBe(0)
+    expect(radio.music.paused).toBe(false)
+    radio.music.currentTime = 3.5
+    radio.beginBattle()
+    expect(radio.music.currentTime).toBe(0)
+    expect(gate.value).toBe(1)
+    expect(radio.music.volume).toBe(0.48)
+    radio.close()
+  })
+
+  it('pauses, resumes, mutes, and resets the same player at rematch without a new media element', () => {
+    const radio = new Radio(), media = radio.music, gate = gains[0].gain
+    radio.start()
+    radio.beginBattle()
+    media.currentTime = 42
+    radio.pause(true)
+    expect(media.paused).toBe(true)
+    expect(radio.mix.gain.value).toBe(0)
+    radio.pause(false)
+    expect(media.paused).toBe(false)
+    expect(media.currentTime).toBe(42)
+    radio.mute = true
+    radio.volume()
+    expect(radio.mix.gain.value).toBe(0)
+    radio.mute = false
+    radio.volume()
+    expect(radio.mix.gain.value).toBe(0.85)
+    radio.pause(true)
+    radio.start()
+    expect(radio.music).toBe(media)
+    expect(gate.value).toBe(0)
+    expect(media.currentTime).toBe(0)
+    radio.beginBattle()
+    expect(gate.value).toBe(1)
+    expect(media.paused).toBe(false)
+    radio.close()
+    expect(media.paused).toBe(true)
+    expect(media.src).toBe('')
+  })
+})

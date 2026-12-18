@@ -210,6 +210,7 @@ async function start() {
 function handoff() {
   if (state !== 'entry') return
   phase('live')
+  radio?.beginBattle()
   acc = 0
   hud(b, usePad)
 }

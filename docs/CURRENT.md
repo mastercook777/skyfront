@@ -1,10 +1,12 @@
-# Current handoff — v0.5.392
+# Current handoff — v0.5.393
 
 Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
 ## Breakwater · 2v2
 
 Lab only. [Commander](https://mastercook777.github.io/skyfront/breakwater.html?role=commander) · [Pilot](https://mastercook777.github.io/skyfront/breakwater.html?role=pilot). [Mode contract and balance evidence](modules/breakwater.md). Versions 386–388 improved the harbor, restored locked landscape and two-thumb transformation, and corrected landing feedback. Keep the main menu unchanged.
+
+**393 · approved soundtrack.** Operation Breakwater A Take 1 replaces the temporary 1v1 track in the lab. Both roles use the exact local MP3; live handoff begins at zero; radio ducking, loop, pause, resume and per-round restart remain. Personal non-monetized lab use only; commercial release rights not acquired. Local production build and 29 focused unit tests passed; browser lifecycle spec added, local Chromium blocked by execution-environment socket restrictions. Online asset and route verification required.
 
 **392 · LV-03 and harbor flight.** Both maps use the same 5 m cruise and roof clearance function. Check the moving octagonal island, four ramp approaches, carried unit visibility, health restoration and ground projection. Both roles can pick up and drop troops. Commander owns production and the five-second route choice. Pilot sees the AI Commander's selection. Test B lift, shuttle, armor collision, retracting stations and cargo on both lanes. Match camera, air targets, HQ and repair truck rules against production. See [current checks](modules/breakwater.md#392-checks).
 

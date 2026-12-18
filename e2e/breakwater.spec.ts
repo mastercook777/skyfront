@@ -119,3 +119,60 @@ for (const heavy of [false, true])
       expect(errors).toEqual([])
     },
   )
+
+// Capture the real media source and its per-track gain without product debug hooks.
+test('Breakwater approved music lifecycle', async ({ page }) => {
+  await page.addInitScript(() => {
+    const track = '/audio/breakwater/operation-breakwater-a1.mp3'
+    const sources: { media: HTMLMediaElement; gate: GainNode }[] = []
+    Object.assign(window, { bwMusicSources: sources })
+    const connect = AudioNode.prototype.connect
+    AudioNode.prototype.connect = function (...args: unknown[]) {
+      if (this instanceof MediaElementAudioSourceNode && this.mediaElement.src.includes(track) && args[0] instanceof GainNode)
+        sources.push({ media: this.mediaElement, gate: args[0] })
+      return Reflect.apply(connect, this, args)
+    } as typeof connect
+  })
+  type TrackState = { src: string; paused: boolean; time: number; gate: number; loop: boolean; duration: number }
+  const music = () => page.evaluate(() => {
+    const sources = (window as unknown as { bwMusicSources: { media: HTMLMediaElement; gate: GainNode }[] }).bwMusicSources
+    return sources.map(({ media, gate }) => ({
+      src: media.getAttribute('src') ?? '', paused: media.paused, time: media.currentTime,
+      gate: gate.gain.value, loop: media.loop, duration: media.duration,
+    }))
+  }) as Promise<TrackState[]>
+  await page.goto('/breakwater.html?role=commander')
+  expect(await music()).toHaveLength(0)
+  await page.click('#deckLaunch')
+  await expect(page.locator('body')).toHaveAttribute('data-state', 'entry')
+  expect((await music())[0].gate).toBe(0)
+  await page.click('#skip')
+  await expect(page.locator('body')).toHaveAttribute('data-state', 'live')
+  await expect.poll(async () => (await music())[0]?.time).toBeGreaterThan(0.1)
+  const live = (await music())[0]
+  expect(live.gate).toBe(1)
+  expect(live.loop).toBe(true)
+  expect(live.paused).toBe(false)
+  expect(live.duration).toBeGreaterThan(189)
+  expect(live.duration).toBeLessThan(191)
+  await page.click('#lab')
+  const paused = (await music())[0]
+  expect(paused.paused).toBe(true)
+  await page.waitForTimeout(500)
+  expect((await music())[0].time).toBeCloseTo(paused.time, 2)
+  await page.click('#resume')
+  await expect.poll(async () => (await music())[0].time).toBeGreaterThan(paused.time + 0.1)
+  await page.click('#lab')
+  await page.click('#leave')
+  expect((await music())[0].paused).toBe(true)
+  expect((await music())[0].src).toBe('')
+  await page.click('#pilot')
+  await page.click('#deckLaunch')
+  await page.click('#skip')
+  await expect.poll(async () => (await music())[1]?.time).toBeGreaterThan(0.1)
+  const replayed = await music()
+  expect(replayed).toHaveLength(2)
+  expect(replayed[0].paused).toBe(true)
+  expect(replayed[1].gate).toBe(1)
+  expect(replayed[1].time).toBeLessThan(3)
+})
