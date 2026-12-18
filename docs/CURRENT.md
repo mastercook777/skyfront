@@ -1,6 +1,12 @@
-# Current handoff — v0.5.379
+# Current handoff — v0.5.380
 
 Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Rival squad delivery · v0.5.380
+
+[Airlift](https://mastercook777.github.io/skyfront/game.html?prepare=1&aiStyle=airlift&aiSeed=464446245&rev=380) · [Escort](https://mastercook777.github.io/skyfront/game.html?prepare=1&aiStyle=escort&aiSeed=464446245&rev=380) · [Intercept](https://mastercook777.github.io/skyfront/game.html?prepare=1&aiStyle=intercept&aiSeed=464446245&rev=380). These are normal matches. The parameters select the planner, leaving decks and battle outcomes live. Check orange ground rings and squads.orange in the copied report. The pilot can now collect a paid trio after the first three dispatches. Review how the time spent collecting troops affects pressure on the front.
+
+Local checks passed (820 tests and production build). Across 15 paired simulated scenarios, the old rival activated zero squads and the new rival activated 35. Each simulation stopped at match end or 120 seconds, with automated ground armies and a stationary blue pilot. This measures use, not balance or player acceptance.
 
 ## Squad rings and escort gait · v0.5.379
 

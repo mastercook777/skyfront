@@ -1,5 +1,11 @@
 # Match / opponent / awareness
 
+### Planned squad drops · v0.5.380
+
+After three ordinary paid dispatches the rival can request one legal three-unit group. Airlift favors two capturers and support. Escort favors armor with repairs. Intercept favors a fire pair or rocket infantry. A flank favors capturers, a push favors armor and relief favors combined arms. Visible air or armor threats influence the counter roles. Selection uses only the equipped deck. Each paid item in stock or production offsets one slot in a planning budget of current credits plus 14 seconds of income.
+
+The production queue charges full prices and the ground dispatcher keeps surplus copies. Assembly expires after 22 seconds. A complete order can call the pilot back to the HQ service point during a safe opening for up to 10 seconds. Each card takes the usual loading time. The pilot delivers to the current priority lane using normal landing and squad rules. HQ danger or death releases reservations. Existing field transfers remain available while waiting. After loading, retries wait 22 seconds for airlift and 30 seconds for other styles. A new order also requires a free squad slot. The rival status element exposes the live squad name only after activation.
+
 ### Close movement · v0.5.379
 
 In the last five meters of a clear ground approach, the rival follows the continuous destination and eases into the requested combat distance. Longer routes and obstructed approaches retain pathfinding. Both rival frames blend stride size while advancing the leg cycle by actual distance. The escort regression moves the lead unit at 2.4, 3.4 and 5 m/s and checks stationary and moving targets inside a navigation cell. At these speeds the rival Vanguard uses longer steps and the shared two-bone leg solver to counter hip sway and twist. Tests sample the actual sole positions during straight escort. Idle, melee strikes and full-speed running retain their existing poses.

@@ -1,3 +1,7 @@
+## v0.5.380 — Rival squad tactics
+- Let the rival reserve, produce, load and deliver paid squads based on its strategy, available roles and visible threats.
+- Keep the first three dispatches, urgent HQ relief and field transfers available. Use existing eligibility and touchdown rules for both pilots.
+
 ## v0.5.379 — Squad rings and Vanguard steps
 - Give each enhanced squad a soft, translucent team ring under each member. The rings breathe together and fade at expiry. Reduce the gold health bar marker to a small slash.
 - Adjust the rival Vanguard's slow walking cycle and solve leg positions against the ground during escort. Keep existing movement speeds and combat rules.

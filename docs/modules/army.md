@@ -19,7 +19,7 @@ LOAD and DROP keep the same inputs. A matching cargo shows the name and highligh
 | Fire (artillery, AA) | +25% main weapon fire rate | +12% main weapon fire rate |
 | Repair | No primary | +40% repair frequency for the repair vehicle |
 
-Three of a kind use the main effect once. One armor, one fire and one repair unit form COMBINED with 10% damage reduction, 10% faster fire and 40% faster repairs. The capture bonus respects contested posts. Shields remain separate. A small gold mark identifies enhanced units. Reboarding ends that member's buff forever. A pilot's one active squad stays in force until timeout or the last member is lost or recovered. Other drops remain ordinary and never activate later. The AI uses the same eligibility on its existing deliveries. Copied reports include squads.blue and squads.orange activation history.
+Three of a kind use the main effect once. One armor, one fire and one repair unit form COMBINED with 10% damage reduction, 10% faster fire and 40% faster repairs. The capture bonus respects contested posts. Shields remain separate. A small gold mark identifies enhanced units. Reboarding ends that member's buff forever. A pilot's one active squad stays in force until timeout or the last member is lost or recovered. Other drops remain ordinary and never activate later. The AI uses the same eligibility on field transfers and planned paid deliveries. See [rival squad planning](match-ai.md). Copied reports include squads.blue and squads.orange activation history.
 
 ## Shared production and capture
 

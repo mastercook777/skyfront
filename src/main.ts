@@ -1061,6 +1061,8 @@ function frame(now:number){
   hud.setAttribute('aria-label',p.name+' · '+p.title+' · '+hud.querySelector(':scope > span')!.textContent);hud.title=hud.getAttribute('aria-label')!;
   const mark=hud.querySelector<HTMLElement>('.cl-post')!;mark.style.setProperty('--post',p.owner==='blue'?'#42b4ef':p.owner==='orange'?'#f3a04b':'#a7b2bd');mark.classList.toggle('contested',p.contested);const bar=mark.querySelector('i')!;bar.style.width=Math.abs(p.progress)*100+'%';bar.style.background=p.progress<0?'#f3a04b':'#42b4ef';const node=el('postLabel'+p.name);node.dataset.owner=p.owner;node.dataset.capturing=String(p.contested||Math.abs(p.progress)>.02&&Math.abs(p.progress)<.98);node.style.setProperty('--capture-progress',String(Math.abs(p.progress)));node.title=p.name+' · '+p.title;node.textContent=game.classList.contains('touch-layout')&&!map?p.name:p.name+' · '+p.title;node.dataset.compact=String(game.classList.contains('touch-layout')&&!map);
  }
+ const rivalSquad=rival.squad.seconds>0?rival.squad.active?.name??'':'';
+ if(el('rivalStatus').dataset.squad!==rivalSquad)el('rivalStatus').dataset.squad=rivalSquad;
  el('frontMessage').textContent=territory.message;el('rivalStatus').textContent=(rivalFrame==='bastion'?'BASTION':'RIVAL')+' LV '+rival.hero.level+' · '+(rival.hp<=0?'RESPAWN':Math.ceil(rival.hp/rival.maxHp*100)+'% · '+rival.state);
  el('speed').textContent=speed.toFixed(0);el('speedbar').style.width=Math.min(100,speed/Math.max(.1,activeSpeed)*100)+'%';el('alt').textContent=altitude.toFixed(1);
  el('mode').textContent=form>.98?'MECH MODE':form<.02?(combat.airGunFiring?'AIR GUN · FIRING':'FLIGHT MODE'):'TRANSFORMING';
