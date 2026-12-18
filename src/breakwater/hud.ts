@@ -24,11 +24,11 @@ const aliases: Record<string, string> = {
 export const el = (id: string) => document.getElementById(aliases[id] ?? id)!
 el('hud').outerHTML = shell
 el('game').append(el('heroHud'))
+el('armyHud').querySelector('.cl-res')!.append(el('mission'))
 const hints = document.querySelector('.battleKeys')!.innerHTML
 export function show(id: string, yes: boolean) {
   el(id).hidden = !yes
 }
-const bar = (n: number, col: string) => '<meter value="' + n + '" max="1" style="--fill:' + col + '"></meter>'
 export const clock = (n: number) => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0')
 export function chart(b: Battle, full = false) {
   const canvas = el(full ? 'chart' : 'mini') as HTMLCanvasElement,
@@ -90,6 +90,11 @@ export function chart(b: Battle, full = false) {
     dot(p, full ? 5.7 : 3.2, '#122337')
     if (full) label(p, p.key, tint(p.owner), 5)
     if (full || p.link) label(p.pad, '+', '#6ff6ca', 7)
+  }
+  // Keep the same B symbol on the minimap as the objective row.
+  if (!full && (b.phase === 'warning' || b.phase === 'open')) {
+    dot(b.platform, 13, '#ffca61')
+    dot(b.platform, 11, '#172b3b')
   }
   dot(b.platform, 9, '#ffca61')
   dot(b.platform, 8, '#172b3b')
@@ -175,51 +180,39 @@ export function layout() {
   g.classList.toggle('desktop-layout', !touch)
   fitScreen(touch)
 }
-export function health(view: View) {
+// Keep the local pilot's production anchor invariant. Only other meters
+// yield to nearby pilots, vertically, with a bounded change per second.
+let lifts: number[] = []
+let priority: number[] = []
+export function health(view: View, dt: number) {
   const stack: { x: number; y: number }[] = []
-  view.b.aces.forEach((a, i) => {
+  const { b, cam, w, h } = view
+  const separation = view.overview ? 14 : 28
+  for (const i of priority) {
+    const a = b.aces[i]
     const node = el('ace' + i)
     const { x, z } = view.rigs[i].presentation.pose
     const point = { x, z, y: a.floorY }
-    marks[i](view.cam, point, a.form, view.w, view.h, a.hp, a.max, a.hero.level, true)
-    if (node.hidden) return
-    const pos = heroHealthPosition(view.cam, point, a.form, view.w, view.h)
-    const { w, h, masks } = view
-    const choices = []
-    for (const dx of [0, -80, 80])
-      for (const dy of [0, -30, -60, 30, 60, -90, 90]) {
-        const x = clamp(pos.x + dx, 40, w - 40),
-          y = clamp(pos.y + dy, 32, h - 3)
-        const clashes = stack.filter((s) => Math.abs(x - s.x) < 79 && Math.abs(y - s.y) < 29).length
-        const covered = masks.some(
-          (r) => x + 38 > r.left && x - 38 < r.right && y > r.top && y - 28 < r.bottom,
-        )
-        choices.push({
-          x,
-          y,
-          cost:
-            clashes * 1000 +
-            Number(covered) * 130 +
-            Math.hypot(x - pos.x, y - pos.y) +
-            (dy > 0 && dx === 0 ? 110 : 0),
-        })
-      }
-    const best = choices.reduce((a, b) => (a.cost <= b.cost ? a : b))
-    stack.push(best)
-    node.style.marginLeft = best.x - pos.x + 'px'
-    node.style.marginTop = best.y - pos.y + 'px'
-    if (Math.hypot(best.x - pos.x, best.y - pos.y) > 25) {
-      const c = view.ctx
-      c.save()
-      c.strokeStyle = a.s < 0 ? '#ff9465ca' : '#90e1ffba'
-      c.lineWidth = 1
-      c.beginPath()
-      c.moveTo(best.x, best.y + (best.y > pos.y ? -14 : 1))
-      c.lineTo(pos.x, pos.y + 3)
-      c.stroke()
-      c.restore()
+    marks[i](cam, point, a.form, w, h, a.hp, a.max, a.hero.level, true)
+    if (node.hidden) {
+      lifts[i] = 0
+      continue
     }
-  })
+    const pos = heroHealthPosition(cam, point, a.form, w, h)
+    let lift = 0
+    for (const other of stack) {
+      const gap = pos.y - other.y
+      if (Math.abs(pos.x - other.x) >= (view.overview ? 54 : 76) || Math.abs(gap) >= separation) continue
+      // Near the top edge use the lower slot on the tactical map.
+      if (view.overview && (gap > 0 || pos.y < h * 0.34)) lift = Math.min(lift, gap - separation)
+      else lift = Math.max(lift, separation + gap)
+    }
+    lift = Math.min(lift, 32, Math.max(0, pos.y - 28))
+    const delta = 155 * dt
+    lifts[i] += clamp(lift - lifts[i], -delta, delta)
+    if (a !== b.player) node.style.translate = '0 ' + -lifts[i] + 'px'
+    stack.push({ x: pos.x, y: pos.y - lifts[i] })
+  }
 }
 export function setup(b: Battle) {
   const cmd = b.role === 'commander'
@@ -253,6 +246,10 @@ export function setup(b: Battle) {
     )
   el('statusMode').textContent = b.role.toUpperCase()
   el('worldLabels').replaceChildren()
+  lifts = b.aces.map(() => 0)
+  priority = b.aces
+    .map((_, i) => i)
+    .sort((i, j) => Number(b.aces[j] === b.player) - Number(b.aces[i] === b.player))
   marks = b.aces.map((a, i) => {
     const n = document.createElement('div')
     n.id = 'ace' + i
@@ -280,6 +277,7 @@ export function setup(b: Battle) {
         )
         .join('')
     : ''
+  const event = el('event')
   el('postHud').innerHTML =
     slashes() +
     b.posts
@@ -291,6 +289,7 @@ export function setup(b: Battle) {
       )
       .join('') +
     slashes()
+  el('postHud').querySelectorAll('.postChip')[2].before(event)
 }
 function objective(b: Battle): [string, P] {
   const s = b.player,
@@ -326,20 +325,13 @@ const text = (id: string, v: string | number) => {
   const n = el(id)
   if (n.textContent !== String(v)) n.textContent = String(v)
 }
-const lastMarkup = new WeakMap<HTMLElement, string>()
-function updateMarkup(id: string, html: string) {
-  const node = el(id)
-  if (lastMarkup.get(node) === html) return
-  node.innerHTML = html
-  lastMarkup.set(node, html)
-}
 function action(id: string, state: string, progress: number, message: string) {
   const btn = el(id)
   btn.dataset.state = state
   btn.style.setProperty('--cooldown', Math.round(progress * 100) + '%')
   text('action-' + id + 'State', message)
 }
-export function hud(b: Battle, pad: boolean) {
+export function hud(b: Battle, pad: boolean, overview = false) {
   const p = b.player,
     cmd = p.job === 'commander',
     t = b.fleets[0],
@@ -408,68 +400,77 @@ export function hud(b: Battle, pad: boolean) {
     n.querySelector('em')!.textContent = q.z < 0 ? 'QUAY' : 'BRIDGE'
     n.dataset.linkLabel = status
   }
-  const army = logicalRect(el('armyHud'))
-  el('mission').style.setProperty('--army-clearance', screenSize.height - army.top + 5 + 'px')
-  el('bwIntel').style.top =
-    Math.max(...['postHud', 'frontline', 'battleAlert'].map((id) => logicalRect(el(id)).bottom)) + 4 + 'px'
   const v = b.lev,
-    left = Math.max(0, Math.ceil(b.until - b.time))
-  updateMarkup(
-    'event',
-    v
-      ? (v.s === 1 ? 'ESCORT' : 'INTERCEPT') +
-          '　L / ' +
-          laneName(v.lane) +
-          bar(v.hp / v.max, tint(v.s)) +
-          Math.ceil(v.hp) +
-          (v.charge ? '　FIRE ' + v.charge.toFixed(1) : '')
-      : b.phase === 'idle'
-        ? b.next > 420
-          ? 'B　/　OFFLINE'
-          : 'B　/　' + clock(Math.ceil(b.next + 10 - b.time))
+    left = Math.max(0, Math.ceil(b.until - b.time)),
+    picking = cmd && b.phase === 'route' && r.winner === 1
+  const event = el('event')
+  const owner = v?.s ?? (b.phase === 'landing' || b.phase === 'route' ? r.winner : 0)
+  const lane = (v?.lane ?? r.lane) < 0 ? 'N' : 'S'
+  const offline = b.next + 10 > 420
+  const countdown = Math.max(0, Math.ceil(b.next + 10 - b.time))
+  const value = v
+    ? v.charge
+      ? '!' + v.charge.toFixed(1)
+      : String(Math.ceil(v.hp))
+    : b.phase === 'idle'
+      ? offline
+        ? 'OFF'
+        : clock(countdown)
+      : b.phase === 'warning'
+        ? 'IN ' + left + 's'
         : b.phase === 'open'
-          ? bar(r.progress[0] / 8, tint(1)) + ' B　' + left + 's ' + bar(r.progress[1] / 8, tint(-1))
-          : b.phase === 'warning'
-            ? 'B　/　OPENS IN ' + left
-            : b.phase === 'route'
-              ? r.winner === 1 && cmd
-                ? 'B SECURED · CHOOSE LANDING　/　AUTO ' + left + 's'
-                : 'B SECURED'
-              : (r.winner < 0 ? 'ENEMY' : r.routedBy === 'ai' ? 'AI COMMANDER' : 'CONFIRMED') +
-                '　→　' +
-                (r.lane < 0 ? 'NORTH QUAY' : 'SOUTH BRIDGE') +
-                '　/　' +
-                left +
-                's',
-  )
-  const picking = cmd && b.phase === 'route' && r.winner === 1
+          ? left + 's'
+          : b.phase === 'route'
+            ? 'AUTO ' + left
+            : lane + ' ' + left + 's'
+  event.dataset.phase = b.phase
+  event.dataset.owner = String(owner)
+  event.dataset.urgent = String(!!v?.charge || b.phase === 'warning' || (b.phase === 'open' && left <= 5))
+  text('bwKey', v ? 'L·' + lane : 'B')
+  text('bwTime', value)
+  for (const index of [0, 1]) {
+    const ratio = v ? v.hp / v.max : b.phase === 'open' ? r.progress[index] / 8 : 0
+    el('bwMeter' + index).style.transform = 'scaleX(' + clamp(ratio) + ')'
+  }
+  const detail = v
+    ? (v.s === 1 ? 'ESCORT' : 'INTERCEPT') + ' · ' + laneName(v.lane) + ' · ' + Math.ceil(v.hp) + ' HP'
+    : b.phase === 'open'
+      ? 'B OPEN · ' + left + 's · BLUE ' + r.progress[0].toFixed(1) + ' / ORANGE ' + r.progress[1].toFixed(1)
+      : b.phase === 'landing'
+        ? (owner === 1 ? 'ALLY' : 'ENEMY') + ' · ' + laneName(r.lane) + ' · ' + left + 's'
+        : b.phase === 'route'
+          ? 'B SECURED · AUTO ' + left + 's'
+          : offline && b.phase === 'idle'
+            ? 'B OFFLINE'
+            : 'B OPENS IN ' + (b.phase === 'warning' ? left + 's' : clock(countdown))
+  event.setAttribute('aria-label', detail)
+  event.title = detail
+  show('bwIntel', picking)
+  el('game').dataset.overview = String(overview)
   show('choice', picking)
   if (picking) {
+    el('bwIntel').style.bottom = screenSize.height - logicalRect(el('armyHud')).top + 5 + 'px'
     const touch = el('game').dataset.layout === 'touch'
     text('northKey', pad ? 'D-PAD ↑' : touch ? 'TAP' : 'N')
     text('southKey', pad ? 'D-PAD ↓' : touch ? 'TAP' : 'J')
-  }
+  } else el('bwIntel').style.bottom = ''
   const [task, goal] = objective(b)
   const dir = Math.round(Math.atan2(goal.z - p.z, goal.x - p.x) / (Math.PI / 4) + 8) % 8
-  show('mission', !picking)
-  updateMarkup(
-    'mission',
-    '<b>' +
-      (!p.alive
-        ? a.alive
-          ? 'WING CAMERA'
-          : 'HQ CAMERA'
-        : dist(p, goal) < 3
-          ? task
-          : ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'][dir] +
-            ' ' +
-            task +
-            '　' +
-            Math.round(dist(p, goal)) +
-            ' m') +
-      '</b>　 WING　' +
-      (a.alive ? a.intent + ' • ' + Math.ceil(a.hp) : 'DOWN ' + Math.ceil(a.timer) + 's'),
-  )
+  const distance = Math.round(dist(p, goal))
+  if (overview && !picking) {
+    text('bwTask', 'WING ' + (a.alive ? Math.ceil(a.hp) + ' HP' : 'DOWN'))
+    text('bwRange', a.alive ? a.intent : Math.ceil(a.timer) + 's')
+  } else {
+    text('bwTask', picking ? 'LANDING' : !p.alive ? (a.alive ? 'WING CAM' : 'HQ CAM') : task)
+    text(
+      'bwRange',
+      picking
+        ? 'PICK LANE'
+        : !p.alive || distance < 3
+          ? ''
+          : ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'][dir] + ' ' + distance + ' m',
+    )
+  }
   const padId = p.repair && b.posts.find((q) => dist(p, q.pad) <= rules.pad)
   const info = picking
     ? ''

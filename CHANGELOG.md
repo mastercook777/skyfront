@@ -1,3 +1,7 @@
+## v0.5.401 — Breakwater · Mobile battle HUD
+
+- Keep the player's health on the production world anchor. Fold B and Leviathan into the existing post row and put navigation beside credits. Tap the minimap for wing status and a clear overhead view.
+
 ## v0.5.400 — Breakwater · Safari touch viewport
 
 - Keep the HUD, camera and touch controls in one landscape space during page zoom and toolbar changes. Preserve the drawing buffer on pan and keep objectives clear of the army panel.

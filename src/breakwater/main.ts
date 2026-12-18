@@ -232,7 +232,7 @@ async function start() {
           })
         : undefined
     syncVoice()
-    hud(b, usePad)
+    hud(b, usePad, map)
     view.render(0, 1)
     if (!b.player.heavy) view.locks.prewarm(gl)
     // Submit the actual landing assets once behind the opaque loading screen.
@@ -261,7 +261,7 @@ function handoff() {
   phase('live')
   radio?.beginBattle()
   acc = 0
-  hud(b, usePad)
+  hud(b, usePad, map)
 }
 function resume() {
   if (state === 'pause' || state === 'upgrade') {
@@ -770,11 +770,11 @@ function loop(now: number) {
       map,
     )
     view.render(elapsed, 0, map, undefined, undefined, acc)
-    health(view)
+    health(view, elapsed)
     fps += (1 / Math.max(0.005, dt) - fps) * 0.08
     el('fps').textContent = String(Math.round(fps))
     if ((refresh -= dt) <= 0) {
-      hud(b, usePad)
+      hud(b, usePad, map)
       view.syncMasks()
       refresh = 0.08
     }

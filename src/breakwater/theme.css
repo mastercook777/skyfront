@@ -194,36 +194,104 @@ body[data-state='end'] #game > :not(#viewport, #matchEnd) {
   width: 100%;
   margin-top: 1em;
 }
-#mission,
-#bwIntel {
-  position: absolute;
-  z-index: 9;
+/* B shares the outpost row. Its footprint stays fixed through phase changes. */
+#app #game #postHud #event {
+  --signal: #a9bbc8;
+  position: relative;
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 0.6em;
+  justify-content: center;
+  gap: 5px;
+  width: 92px;
+  height: 30px;
+  clip-path: polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);
+  background: var(--signal);
+  color: var(--signal);
+  font: italic 900 14px/1 Arial,sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  isolation: isolate;
+}
+#event::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: #15212c;
+  clip-path: inherit;
+}
+#app #game.touch-layout #postHud #event {
+  width: 76px;
+  height: 26px;
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+#app #game #postHud #event:is([data-phase='open'],[data-phase='warning']) { --signal: #ffce65; }
+#app #game #postHud #event[data-owner='1'] { --signal: #61cdff; }
+#app #game #postHud #event[data-owner='-1'] { --signal: #ff985e; }
+#event[data-urgent='true']::before { background: #493116; }
+#event[data-urgent='true'] #bwTime { color: #ffdc83; }
+#bwKey { font-size: 1.08em; }
+#bwTime { color: #eef5fa; }
+#event:is([data-phase='open'],[data-phase='escort']) { padding-bottom: 4px; }
+#event i {
+  position: absolute;
+  bottom: 2px;
+  height: 4px;
+  width: calc(50% - 8px);
+  background: #465461;
+  overflow: hidden;
+}
+#event i:first-of-type { left: 7px; }
+#event i:last-of-type { right: 7px; }
+#event i span { display: block; height: 100%; }
+#bwMeter0 { background: #61cdff; transform-origin: left; }
+#bwMeter1 { background: #ff985e; transform-origin: right; }
+#event:not([data-phase='open'],[data-phase='escort']) i,
+#event[data-phase='escort'] i:last-of-type { display: none; }
+#event[data-phase='escort'] i:first-of-type { width: calc(100% - 14px); }
+#event[data-phase='escort'] #bwMeter0 { background: var(--signal); }
+
+/* Use the space already reserved between credits and the cargo bay. */
+#app #armyHud #mission {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  color: #ffda88;
+  font: 900 12px/1.1 Arial,sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#app #armyHud #bwRange { color: #d9e7ef; font-variant-numeric: tabular-nums; }
+#app #game.touch-layout #mission { font-size: 10px; }
+#app #game:not(.touch-layout) #mission { display: flex; justify-content: center; gap: 8px; }
+#bwIntel {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
   pointer-events: none;
   font-size: clamp(10px, calc(var(--view-h) * 0.0172), 14px);
   font-weight: 850;
   color: #d9e7ef;
-}
-#mission,
-#event {
-  padding: 0.32em 0.75em;
-  border: 1px solid #8c9da9;
-  background: #15212ced;
-  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
-}
-#mission,
-#bwIntel {
-  left: 50%;
-  transform: translateX(-50%);
   white-space: nowrap;
 }
-#bwIntel {
-  top: 164px;
-  flex-direction: column;
-  gap: 4px;
+#app #game[data-overview='true'] .heroWorldHealth {
+  width: 52px;
+  height: 12px;
+  background: #101b28cc;
 }
+#app #game[data-overview='true'] .heroHealthLevel { display: none; }
+#app #game[data-overview='true'] .heroWorldHealth::before {
+  position: static;
+  transform: none;
+  font-size: 8px;
+  padding: 0 2px;
+}
+#app #game #armyHud #mission { letter-spacing: 0; }
 #choice:not([hidden]) {
  display:flex;
  gap:6px;
@@ -239,38 +307,8 @@ body[data-state='end'] #game > :not(#viewport, #matchEnd) {
 }
 #choice b {color:#ffcf65;margin-right:.38em}
 #app #choice button:is(:hover,:active,:focus-visible){background:#455767}
-#mission {
-  bottom: 184px;
-}
-#app #game:has(#armyHud.detailsOpen) #mission {
-  visibility: hidden;
-}
-#mission b,
-#event {
-  color: #ffdb8b;
-}
-#event meter {
-  margin: 0 0.45em;
-  vertical-align: middle;
-  width: 4.5em;
-}
-#event meter::-webkit-meter-optimum-value {
-  background: var(--fill);
-}
-#game[data-role='pilot'] #mission {
-  bottom: max(100px,calc(var(--view-h) * 0.155));
-}
 #app #game[data-role='pilot'] :is(#cards, #padArmyHelp) {
   display: none !important;
-}
-#app #game.touch-layout #mission {
-  bottom: max(var(--army-clearance, 0px), calc(var(--view-h) * 0.27));
-}
-#app #game.touch-layout[data-role='pilot'] #mission {
-  bottom: calc(var(--view-h) * 0.18);
-}
-#game.touch-layout #bwIntel {
-  top: calc(var(--view-h) * 0.245);
 }
 #game .heroWorldHealth[data-callsign='C'],
 #game .heroWorldHealth[data-callsign='P'] {
@@ -293,12 +331,6 @@ body:is([data-state='upgrade'], [data-state='end'], [data-state='pause'])
   :is(.actions, #stick, #armyHud, #heroHud, #minimap) {
   pointer-events: none;
 }
-#app #game.touch-layout[data-gamepad='true'] #mission {
-  bottom: calc(var(--view-h) * 0.34);
-}
-#app #game.touch-layout[data-gamepad='true'][data-role='pilot'] #mission {
-  bottom: calc(var(--view-h) * 0.18);
-}
 #app #game.touch-layout #postHud .postChip[data-cut='true']::after {
   content: attr(data-link-label);
   font-size: 8px;
@@ -319,6 +351,7 @@ body:is([data-state='upgrade'], [data-state='end'], [data-state='pause'])
   background: #15212cd9;
   padding: 1px 4px;
 }
+#app .heroWorldHealth[data-callsign='YOU'] { z-index: 5; }
 #app .heroWorldHealth[data-callsign='YOU']:before {
   color: #ffe495;
 }
@@ -353,9 +386,6 @@ body:is([data-state='upgrade'], [data-state='end'], [data-state='pause'])
   }
   #manifest .frames img {
     height: calc(var(--view-h) * 0.104);
-  }
-  #app #game.touch-layout #mission {
-    bottom: max(var(--army-clearance, 0px), calc(var(--view-h) * 0.28));
   }
   #app #game #deckFoot {
     min-height: 38px;

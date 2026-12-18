@@ -81,13 +81,16 @@
         </header>
         <div id="hud"></div>
         <div id="bwIntel">
-          <div id="event"></div>
           <div id="choice" role="group" aria-label="Choose Leviathan landing" hidden>
             <button data-lane="-36"><b id="northKey">N</b> ↑ NORTH · QUAY</button>
             <button data-lane="36"><b id="southKey">J</b> ↓ SOUTH · BRIDGE</button>
           </div>
         </div>
-        <div id="mission"></div>
+        <div id="event" role="group">
+          <div id="bwKey"></div><div id="bwTime"></div>
+          <i><span id="bwMeter0"></span></i><i><span id="bwMeter1"></span></i>
+        </div>
+        <div id="mission"><div id="bwTask"></div><div id="bwRange"></div></div>
         <div id="respawnHud" role="timer" hidden><span>REDEPLOY</span><strong><b></b><small>s</small></strong><i></i></div>
         <section id="matchEnd" role="dialog" aria-modal="true" aria-labelledby="matchResult" hidden>
           <div class="resultCard">

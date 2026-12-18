@@ -262,6 +262,8 @@ function cannon(parent: T.Group) {
 }
 export class View {
   scene = new T.Scene()
+  private fog = new T.Fog(0x97c1ce, 165, 330)
+  overview = false
   fx = new BattleFX(
     this.scene,
     harborTerrain(() => this.b.platform),
@@ -317,7 +319,7 @@ export class View {
   ) {
     const s = this.scene
     s.background = new T.Color(0x7fafbf)
-    s.fog = new T.Fog(0x97c1ce, 165, 330)
+    s.fog = this.fog
     const key = new T.DirectionalLight(0xffe0b0, 3.4)
     key.position.set(-122, 119, -75)
     // One static shadow atlas for piers, buildings, cranes and railings.
@@ -388,8 +390,13 @@ export class View {
     const follow = target instanceof Ace ? target : h
     const tracked = this.pose(follow)
     const framing = trainingCameraHalf(follow.form, false)
-    const half = override ?? (map ? Math.max(59, 96 / cam.aspect) : Math.min(framing, 88 / cam.aspect))
-    const snap = map || override || !b.ticks
+    // The overhead camera is beyond the harbor's battle fog. Shift the
+    // fog distances with it, retaining the same material programs.
+    const half = override ?? (map ? Math.max(90, 96 / cam.aspect) : Math.min(framing, 88 / cam.aspect))
+    const snap = map || this.overview || override || !b.ticks
+    this.overview = map
+    this.fog.near = map ? 520 : 165
+    this.fog.far = map ? 680 : 330
     const a = snap ? 1 : 1 - Math.exp(-dt * 4)
     this.zoom += (half - this.zoom) * (snap ? 1 : 1 - Math.exp(-dt * 5))
     // Let the sea fill the extra screen area. Only the projected movement
@@ -400,7 +407,7 @@ export class View {
     this.cz += (tz - this.cz) * a
     const torso = target === follow && !map && !focus ? 2.45 * (1 - altitude(follow.form) / CRUISE) : 0
     const x = (map ? 0 : this.cx) * (1 - s) + (h.x - 16) * s,
-      z = (map ? 0 : this.cz) * (1 - s),
+      z = (map ? (b.role === 'commander' ? 5 : -5) : this.cz) * (1 - s),
       y = torso * (1 - s) + s * 22.5
     const pitch = map ? 1.567 : (Math.PI * 50) / 180 - 0.57 * s,
       d = (this.zoom * (1 - s) + s * 8) / Math.tan((11 * Math.PI) / 180)
@@ -729,7 +736,7 @@ export class View {
     this.masks = [
       'matchHud',
       'bwIntel',
-      'mission',
+      'choice',
       'heroHud',
       'minimap',
       'radio',
@@ -810,21 +817,16 @@ export class View {
         tint(p.owner),
         Math.abs(p.meter),
       )
-      badge(
-        pt(p.pad.x, p.pad.z + Math.sign(p.z) * 3.7),
-        0.24,
-        p.jam ? 'BLOCKED' : p.link ? '+  REPAIR' : '+  OFF',
-        p.link && !p.jam ? '#71ffd0' : '#c4c5be',
-      )
-      if (p.gun.hp) badge(p.gun, 2, p.live ? 'CIWS' : 'OFF', tint(p.owner), p.gun.hp / 55)
+      if (p.jam || (p.link && p.owner === 1 && pilot.hp < pilot.max))
+        badge(
+          pt(p.pad.x, p.pad.z + Math.sign(p.z) * 3.7),
+          0.24,
+          p.jam ? 'BLOCKED' : '+  REPAIR',
+          p.jam ? '#ff985e' : '#71ffd0',
+        )
+      if (p.gun.hp > 0 && p.gun.hp < p.gun.max)
+        badge(p.gun, 2, p.live ? 'CIWS' : 'OFF', tint(p.owner), p.gun.hp / p.gun.max)
     }
-    if (!['route', 'landing'].includes(b.phase))
-      badge(
-        pt(b.platform.x, b.platform.z - 8.5),
-        0.7,
-        'B   ' + (b.phase === 'escort' ? 'LOCKED' : b.phase.toUpperCase()),
-        '#ffcc59',
-      )
     for (const o of b.aces)
       if (o.alive) {
         const mark =

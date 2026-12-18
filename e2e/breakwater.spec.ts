@@ -18,6 +18,13 @@ for (const role of ['commander', 'pilot'])
     await expect(page.locator('#alt')).toHaveText('5.0')
     await expect(page.locator('#matchHud .cl-hq')).toHaveCount(2)
     await expect(page.locator('#postHud .postChip')).toHaveCount(4)
+    await expect(page.locator('#postHud #event')).toBeVisible()
+    await expect(page.locator('#armyHud #mission')).toBeVisible()
+    await expect(page.locator('#bwIntel')).toBeHidden()
+    await page.locator('#minimap').click()
+    await expect(page.locator('#bwTask')).toContainText('WING')
+    await page.locator('#minimap').click()
+    await expect(page.locator('#bwIntel')).toBeHidden()
     await expect(page.locator('#cards .unitCard')).toHaveCount(pilot ? 0 : 5)
     await expect(page.locator('#load')).toBeVisible()
     await expect(page.locator('#drop')).toBeVisible()
@@ -64,16 +71,21 @@ test('Touch HUD and drawing buffer survive visual viewport zoom, pan and recover
   const measure = () => page.evaluate(() => {
     const rect = (id: string) => document.getElementById(id)!.getBoundingClientRect()
     const app = rect('app'), army = rect('armyHud'), mission = rect('mission'), event = rect('event')
+    const row = rect('postHud'), cargo = rect('cargoCount'), money = rect('credits')
+    const player = document.querySelector<HTMLElement>('.heroWorldHealth[data-callsign="YOU"]')!
     const canvas = document.querySelector<HTMLCanvasElement>('#sea')!
     // Clockwise virtual landscape puts the bottom edge on the left.
     return {
       area: [app.left, app.top, app.width, app.height].map((v) => Math.round(v) + 0),
       pixels: [canvas.width, canvas.height],
-      separated: army.left - app.left < 12 && army.right < mission.left && mission.right < event.left,
+      separated: army.left - app.left < 12 && army.left <= mission.left && mission.right <= army.right &&
+        money.bottom <= mission.top && mission.bottom <= cargo.top && row.left <= event.left && event.right <= row.right,
+      anchored: !player.style.marginLeft && !player.style.marginTop && !player.style.translate,
     }
   })
   const initial = await measure()
   expect(initial.separated).toBe(true)
+  expect(initial.anchored).toBe(true)
   await page.evaluate(() => {
     const vp = window.visualViewport!
     for (const [key, value] of Object.entries({ width: 262, height: 464, scale: 1.5, offsetLeft: 32, offsetTop: 84 }))
