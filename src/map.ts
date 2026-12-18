@@ -15,7 +15,12 @@ const solids=new Set<Structure>(citySites);let navRevision=0;let gridDirty=true;
 export function setCitySolid(s:Structure,solid:boolean){if(!citySites.includes(s)||solids.has(s)===solid)return;if(solid)solids.add(s);else solids.delete(s);navRevision++;gridDirty=true;}
 export function cityBlocked(x:number,z:number,padding=.55){for(const s of solids)if(Math.abs(x-s.x)<s.w/2+padding&&Math.abs(z-s.z)<s.d/2+padding)return true;return false;}
 // Aircraft automatically clear roof height, with a smooth approach margin.
-export function cityFlightHeight(x:number,z:number,base:number){let h=base;for(const s of solids){const d=Math.hypot(Math.max(0,Math.abs(x-s.x)-s.w/2-1.8),Math.max(0,Math.abs(z-s.z)-s.d/2-1.8));const t=Math.max(0,1-d/5);h=Math.max(h,base+Math.max(0,structureHeight(s)+1.15-base)*t*t*(3-2*t));}return h;}
+export function heightOverRoof(dx:number,dz:number,roof:number,base:number){
+ const d=Math.hypot(Math.max(0,dx-1.8),Math.max(0,dz-1.8));
+ const t=Math.max(0,1-d/5);
+ return base+Math.max(0,roof+1.15-base)*t*t*(3-2*t);
+}
+export function cityFlightHeight(x:number,z:number,base:number){let h=base;for(const s of solids)h=Math.max(h,heightOverRoof(Math.abs(x-s.x)-s.w/2,Math.abs(z-s.z)-s.d/2,structureHeight(s),base));return h;}
 export function walkable(x:number,z:number){
  if(x< -LIMIT_X||x>LIMIT_X||z< -LIMIT_Z||z>LIMIT_Z)return false;
  if(CHANNELS.some(c=>Math.abs(x-c)<3.15)&&Math.abs(z-nearestLane(z))>1.25)return false;

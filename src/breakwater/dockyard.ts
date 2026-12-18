@@ -349,8 +349,23 @@ export function dockyard(k: Kit) {
       cyl(x, 1, p.z, 0.42, 4.84, alloy, false, Math.PI / 2)
       cyl(x, 1.47, p.z - 4.45 * a, 0.26, 0.28, light)
     }
+}
+export function deflectors(k: Kit, front: number) {
+  const box = k.box.bind(k)
+  const slab = (
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    c: number,
+    a = 0,
+    geo = plate,
+  ) => box(x, y, z, w, h, d, c, a, 0, 0, geo)
   // Armored wave deflectors, locking jaws and paired heat exchangers at B.
   for (let i = 0; i < 8; i++) {
+    if ((i % 4 === 0 ? (i === 0 ? 1 : -1) : 0) !== front) continue
     const a = (Math.PI * i) / 4,
       t = Math.sin(a),
       u = Math.cos(a),

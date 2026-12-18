@@ -10,12 +10,14 @@ battle.ts adapts shared hero, combat, production, capture, squad, Last Stand and
 
 port.ts, landing.ts and view.ts own the scene. shell.ts and hud.ts use production UI, meters, warnings and debrief. Scope styles to theme.css.
 
-## 391 checks
+## 392 checks
 
-- Compare both modes in the same viewport. Production and harbor share trainingCameraHalf, 22° vertical field, 50° pitch, 25/18 m framing, 0.20 s lead and follow/zoom rates of 4/5. Preserve the aircraft's screen offset by lifting the look target with the excess cruise height. Flight is 14.5 m here. Check the gauge, health labels, shadows and cargo through transforms.
+- Compare both modes in the same viewport. Production and harbor share trainingCameraHalf, 22° vertical field, 50° pitch, 25/18 m framing, 0.20 s lead and follow/zoom rates of 4/5. The first map and harbor use defaults.altitude (5 m), the same heightOverRoof function, 1.8 m lateral clearance, 5 m approach, 1.15 m vertical clearance and a ground-level camera target. Verify 5.0 on sortie, both lane centers and all four capture centers. A bridge mast gives 13.16 m and a crane gives 13.26 m. A pair of targets just inside and outside the planar 18 m boundary must not change eligibility during the climb.
+- Hide transported roots and the health group together. Keep the fill mesh intact. Check an injured enemy through pickup, release at 4 m, descent at 12 m/s and landing. Compare the original remaining HP and the bar fraction. Displace overlapping ace meters within the viewport and preserve their team colors.
+- Review [LV-03 concept](../../public/lv03-study.png) against the combat render. The B deck is mobile. Keep its dry well, moving surface, minimap and passengers on the simulation clock. Test the seal descent, elevator rise, departure, gate, ramp and return with a passenger. At berth the former center is water. Pilot and Commander may take off independently.
 - Air cannons follow airGunTarget with airborne candidates. Manual locks retain ground eligibility. HQ service uses hqRepairZone translated to 81 m and 18 HP/s for heroes. One allied ground troop receives up to 8 HP per repair truck cycle (0.7 s base interval). The emitter belongs to the truck. Keep continuous service free of repeated hit effects. LiveComms owns operator messaging.
 - station.ts builds retractable harbor control rooms. towerSite supplies both geometry and obstructions. shuttle.ts drives launch clearance, radar and platform along the same four routes. hull.ts supplies contact points for melee and guns, signed clearance and ground separation. Keep the bridge and bypass open. Check blocked drops, return path, gun alignment and simultaneous destruction.
-- Chrome touch fixtures exercised both roles, cargo count, route confirmation, lift, transit, offload and escort. Fixed seeds 7351–7358 yielded five blue wins with guns and five without. With guns, duration ranged from 89.1 to 274.9 s. A pair of isolated defenders stopped the vehicle in 14.2 s. Undefended runs reached firing range at 37.5 s. These samples do not establish player balance.
+- Chrome touch fixtures exercised both roles, cargo count, route confirmation, lift, transit, offload and escort. Fixed seeds 7351–7358 yielded five blue wins with guns and seven without. With guns, duration ranged from 93.8 to 207.1 s. A pair of isolated defenders stopped the vehicle in 14.2 s. Undefended runs reached firing range at 37.5 s. These samples do not establish player balance.
 
 ## Presentation review
 

@@ -3,166 +3,210 @@ import { landingTime, shuttle } from './shuttle'
 import { armored } from './leviathan'
 import type { BattleFX } from '../fx'
 import { Battle } from './battle'
-import { Kit, group, steel, silver, ink, ivory, amber, paint } from './port'
-import { sides, clamp } from './map'
+import { Kit, group, steel, silver, ink, ivory, amber, paint, ring } from './port'
+import { sides, clamp, octagon } from './map'
+import { deflectors } from './dockyard'
 const ease = (x: number) => clamp(x) ** 2 * (3 - 2 * clamp(x))
-function liftDoors(scene: T.Scene) {
-  const pit = group(scene),
-    steelwork = new Kit(pit)
-  steelwork.box(0, 0.045, 0, 11.08, 0.068, 13.52, 0x0b1821)
-  for (const j of sides) {
-    steelwork.box(j * 5.46, 0.104, 0, 0.23, 0.11, 13.3, silver)
-    steelwork.box(0, 0.102, j * 6.72, 10.87, 0.12, 0.22, amber)
-    for (let i = -6; i <= 6; i++) steelwork.box(j * 5.43, 0.176, i, 0.195, 0.045, 0.55, 0xfff4aa)
-  }
-  steelwork.finish()
-  const doors = sides.map((j) => {
-    const panel = group(scene)
-    const k = new Kit(panel)
-    k.box(j * 2.66, 0.112, 0, 5.31, 0.046, 13.14, steel)
-    for (let i = -4; i <= 4; i++) {
-      k.box(j * 2.66, 0.153, i * 1.46, 5.02, 0.035, 1.41, 0x354a5d)
-      k.box(j * 4.87, 0.18, i * 1.46, 0.29, 0.02, 0.98, amber)
-      k.box(j * 0.24, 0.18, i * 1.46, 0.17, 0.02, 0.45, silver)
-    }
-    k.finish()
-    return panel
-  })
-  return (t: number) => {
-    const open =
-      ease(t / 1.25) * (1 - ease((t - 3.41) / 1.25)) +
-      ease((t - 14.68) / 1.06) * (1 - ease((t - 16.27) / 0.73))
-    pit.visible = t < 4.7 || (t > 14.6 && t < 17)
-    for (const p of doors) {
-      p.visible = pit.visible
-    }
-    doors.forEach((panel, i) => (panel.position.x = sides[i] * open * 5.33))
-  }
-}
-function platform(parent: T.Object3D, s: number) {
-  const root = group(parent),
-    k = new Kit(root),
-    c = paint(s),
-    gates: T.Group[] = []
-  k.box(0, -1, 0, 9.4, 1.98, 12, steel)
-  k.box(0, -1.32, 0, 9.57, 0.37, 12.14, 0x923b30)
-  k.box(0, -0.14, 0, 8.5, 0.24, 12.2, ink)
-  for (const i of sides) {
-    k.box(i * 4.28, 0.41, -0.2, 1.32, 1.2, 12, ivory)
-    k.box(i * 4.28, 1.09, -0.2, 1.41, 0.21, 12, c)
-    k.box(i * 4.49, -0.15, 5.78, 1.04, 1.65, 1.61, steel, 0, 0, -0.42)
-    // Four latching corners and recessed side thrusters on the B shuttle.
-    for (const sign of sides) {
-      k.box(i * 4.3, 1.41, sign * 4.75, 1.45, 0.53, 2.14, ink)
-      k.box(i * 4.3, 1.74, sign * 4.75, 1.36, 0.18, 1.97, silver)
-      k.cyl(i * 4.3, 1.88, sign * 4.75, 0.58, 0.22, steel, true)
-      k.cyl(i * 4.3, 2, sign * 4.75, 0.36, 0.065, 0x64eaff)
-      k.box(i * 5.08, 0.39, sign * 4.73, 0.18, 0.75, 1.74, c)
-      k.box(i * 5.2, 0.5, sign * 4.73, 0.11, 0.19, 1.37, 0x64eaff)
-    }
-    for (let j = 0; j < 9; j++) {
-      k.box(i * 4.31, 1.28, j * 0.72 - 3, 0.87, 0.12, 0.31, ink)
-      k.box(i * 4.31, 1.39, j * 0.72 - 3, 0.61, 0.11, 0.095, amber)
-    }
-    for (let m = 0; m < 5; m++) k.box(i * 4.98, 0.16, -2.25 + 1.64 * m, 0.32, 1.75, 0.58, ink)
-    for (let m = 0; m < 7; m++) k.box(i * 2.85, 0.011, -4.2 + m * 1.45, 0.29, 0.028, 1.32, steel)
-    for (let j = -5; j <= 5; j++) {
-      k.box(i * 3.35, 0.02, j, 0.25, 0.08, 0.68, amber)
-      k.box(i * 4.82, 1.28, j, 0.12, 0.48, 0.12, steel)
-      if (j % 2 === 0) k.box(i * 4.52, 1.23, j, 0.16, 0.12, 0.3, 0xfff4aa)
-    }
-    k.box(i * 4.81, 1.53, 0, 0.09, 0.1, 10.1, silver)
-    // Luminous lift vanes along both sides remain visible in the battle view.
-    for (const a of sides) {
-      k.box(i * 4.72, -0.42, a * 3.54, 0.81, 0.82, 2.69, ink)
-      k.box(i * 5.16, -0.54, a * 3.54, 0.14, 0.23, 2.28, 0x64eaff)
-      k.box(i * 4.79, -0.86, a * 3.54, 0.91, 0.17, 2.51, silver)
-    }
-    const gate = group(root, i * 3.58, 0, 5.73),
-      a = new Kit(gate)
-    a.box(-i * 1.78, 1.23, 0, 3.56, 2.46, 0.3, steel)
-    for (let j = 0; j < 4; j++) a.box(-i * (0.5 + j * 0.8), 1.2, 0.2, 0.12, 2.31, 0.12, silver)
-    a.box(-i * 1.78, 2.44, 0, 3.55, 0.2, 0.47, amber)
-    a.finish()
-    gates.push(gate)
-  }
-  const ramp = group(root, 0, 0, 6),
-    r = new Kit(ramp)
-  r.box(0, -0.14, 1.86, 6.93, 0.26, 3.72, silver)
-  for (let j = 0; j < 9; j++) r.box(0, 0.02, 0.2 + j * 0.4, 6.5, 0.072, 0.15, steel)
-  r.finish()
-  k.finish()
-  // A single draw for both streams of aerated water. The prop wash spreads
-  // out as the ship comes to rest, then switches to bow wash in reverse.
-  const wake = new T.InstancedMesh(
-    new T.CircleGeometry(1, 7),
-    new T.MeshBasicMaterial({ transparent: true, opacity: 0.38, depthWrite: false }),
-    168,
+
+// A dry well through the hull. The split seal dives below the lip before
+// sliding into the caissons. A second, load-bearing platen rises underneath.
+function platform(scene: T.Scene, b: Battle) {
+  const root = group(scene),
+    k = new Kit(root)
+  const shape = new T.Shape(octagon.map(([x, z]) => new T.Vector2(x, -z)))
+  const well = new T.Path()
+  well.absarc(0, 0, 7.32, 0, 2 * Math.PI, false)
+  shape.holes.push(well)
+  const top = new T.Mesh(
+    new T.ExtrudeGeometry(shape, { depth: 2.15, curveSegments: 48, bevelEnabled: false }),
+    new T.MeshStandardMaterial({ color: 0x4b5c68, side: T.DoubleSide }),
   )
-  const matrix = new T.Matrix4(),
-    scale = new T.Vector3()
-  wake.frustumCulled = false
-  for (let i = 0; i < wake.count; i++) wake.setColorAt(i, new T.Color(i % 3 ? 0xcafff5 : 0x66cac3))
-  root.add(wake)
-  return {
-    root,
-    update(t: number) {
-      gates.forEach(
-        (g, i) =>
-          (g.rotation.y = (i ? -1 : 1) * 1.56 * ease((t - 5.23) / 1.34) * (1 - ease((t - 11.25) / 1.25))),
-      )
-      ramp.rotation.x = -1.42 * (1 - ease((t - 5.85) / 1.09) * (1 - ease((t - 10.3) / 1.35)))
-      const speed =
-        ease((t - 5.2) / 0.64) * (1 - ease((t - 5.75) / 0.83)) +
-        ease((t - 11.59) / 0.56) * (1 - ease((t - 12.68) / 1.2))
-      for (let i = 0; i < wake.count; i++) {
-        const f = (i * 0.618 + t * 0.64) % 1,
-          side = i % 2 ? 1 : -1
-        const radius = (0.04 + 0.39 * (1 - f) * (0.68 + 0.32 * Math.sin(i * 8))) * Math.sqrt(speed)
-        const x = side * (3.84 + f * 1.62 + Math.sin(i * 27) * (0.28 + f * 0.62))
-        const z = (t < 9 ? -1 : 1) * (5.53 + f * 6.7)
-        matrix
-          .makeRotationX(-Math.PI / 2)
-          .scale(scale.set(radius, radius * 1.9, 1))
-          .setPosition(x, -1.46, z)
-        wake.setMatrixAt(i, matrix)
-      }
-      wake.instanceMatrix.needsUpdate = true
-    },
+  top.rotation.x = -Math.PI / 2
+  top.position.y = -2.16
+  root.add(top)
+  const liner = new T.Mesh(
+    new T.CylinderGeometry(7.33, 7.33, 8.9, 96, 1, true),
+    new T.MeshStandardMaterial({ color: 0x102030, side: T.BackSide }),
+  )
+  liner.position.y = -4.49
+  root.add(liner)
+  deflectors(k, 0)
+  const gates = sides.map((a) => {
+    const gate = group(root),
+      kit = new Kit(gate)
+    deflectors(kit, a)
+    kit.finish()
+    const bridge = group(root),
+      deck = new Kit(bridge)
+    // The bridge slides out of the hull below the locking jaw.
+    deck.box(0, -0.32, a * 12.65, 9.26, 0.54, 4.45, ink)
+    for (let i = 0; i < 11; i++) {
+      const z = a * (10.7 + i * 0.395)
+      deck.box(0, -0.032, z, 8.94, 0.16, 0.365, i % 3 === 0 ? steel : silver)
+      for (const j of sides) deck.box(j * 4.1, 0.055, z, 0.64, 0.07, 0.36, i % 2 === 0 ? amber : ink)
+    }
+    for (const j of sides) {
+      deck.box(j * 4.66, 0.02, a * 12.65, 0.39, 0.57, 4.43, steel)
+      deck.box(j * 4.66, 0.32, a * 12.65, 0.16, 0.055, 4.26, 0x64eaff)
+    }
+    deck.finish()
+    return { gate, bridge, a }
+  })
+  const rim = ring(root, 0, 0, 8.08, 0.23, amber)
+  ring(root, 0, 0, 7.74, 0.31, ink, 0.029)
+  ring(root, 0, 0, 7.51, 0.075, silver, 0.037)
+  for (let i = 0; i < 72; i++) {
+    const a = (i * Math.PI) / 36
+    const box = (r: number, h: number, w: number, t: number, d: number, c: number, yaw = 0) =>
+      k.box(r * Math.sin(a), h, r * Math.cos(a), w, t, d, c, a + yaw)
+    box(7.59, 0.073, 0.32, 0.045, 0.23, i % 3 === 0 ? ivory : amber, 0.34)
+    box(8.65, 0.022, 0.14, 0.034, i % 3 ? 0.34 : 0.78, i % 3 ? silver : ivory)
+    if (i % 3 === 0) {
+      box(7.21, -4.3, 0.34, 8.5, 0.16, steel)
+      for (let j = 0; j < 4; j++) box(7.12, -0.48 - j * 1.92, 0.19, 0.84, 0.09, j % 2 ? amber : 0x64eaff)
+      box(9.54, 0.03, 0.83, 0.065, 1.48, ink)
+      for (let j = 0; j < 5; j++) box(9 + j * 0.254, 0.084, 0.74, 0.09, 0.118, steel)
+    }
+  }
+  for (let i = 0; i < 8; i++) {
+    const [x, z] = octagon[i],
+      [u, v] = octagon[(i + 1) % 8]
+    k.beam([x, -0.25, z], [u, -0.25, v], 0.45, ink)
+    k.beam([x, -0.53, z], [u, -0.53, v], 0.14, amber)
+  }
+  k.finish()
+  const halves = sides.map((a) => {
+    const g = group(root)
+    const disc = new T.Mesh(
+      new T.CylinderGeometry(7.04, 7.04, 0.41, 48, 1, false, a > 0 ? 0 : Math.PI, Math.PI),
+      new T.MeshStandardMaterial({ color: 0x293d50 }),
+    )
+    disc.position.y = -0.22
+    g.add(disc)
+    const kit = new Kit(g)
+    for (let i = 0; i < 24; i++) {
+      const angle = (((i + 0.5) * Math.PI) / 24) * a
+      for (const r of [6.73, 5.87, 3.93])
+        kit.box(
+          Math.sin(angle) * r,
+          0.012,
+          Math.cos(angle) * r,
+          r * 0.125,
+          0.04,
+          r === 5.87 ? 0.27 : 0.08,
+          r === 5.87 ? silver : ink,
+          angle,
+        )
+    }
+    kit.box(a * 0.12, 0.032, 0, 0.16, 0.05, 13.76, ink)
+    kit.finish()
+    return g
+  })
+  const badge = document.createElement('canvas')
+  badge.width = badge.height = 512
+  const c = badge.getContext('2d')!
+  c.textAlign = 'center'
+  c.fillStyle = '#ffe3a1'
+  c.font = '900 360px Arial'
+  c.fillText('B', 256, 362)
+  c.font = 'bold 33px Arial'
+  c.fillText('B R E A K W A T E R', 256, 418)
+  const decal = new T.Mesh(
+    new T.PlaneGeometry(9.5, 9.5),
+    new T.MeshBasicMaterial({ map: new T.CanvasTexture(badge), transparent: true, depthWrite: false }),
+  )
+  decal.rotation.x = -Math.PI / 2
+  root.add(decal)
+  const lift = group(root),
+    pistons = new Kit(lift)
+  const base = new T.Mesh(
+    new T.CylinderGeometry(7.08, 7.02, 0.52, 80),
+    new T.MeshStandardMaterial({ color: 0x344051 }),
+  )
+  lift.add(base)
+  base.position.y = -0.27
+  ring(lift, 0, 0, 6.77, 0.12, amber)
+  ring(lift, 0, 0, 6.28, 0.39, ink)
+  for (const a of sides) {
+    pistons.box(2.62 * a, 0.013, 0, 1.8, 0.056, 10.12, ink)
+    for (let j = -9; j <= 9; j++) pistons.box(2.62 * a, 0.067, j * 0.51, 1.46, 0.06, 0.21, steel)
+    for (let j = -6; j <= 6; j++) pistons.box(4.16 * a, 0.03, j * 0.66, 0.26, 0.054, 0.39, ivory)
+    for (const j of sides) pistons.cyl(a * 4, -3, j * 3, 0.82, 5.54, silver)
+  }
+  pistons.finish()
+  const dark = new T.Mesh(
+    new T.CircleGeometry(7.3, 80),
+    new T.MeshBasicMaterial({ color: 0x001226, transparent: true, opacity: 0.6, depthWrite: false }),
+  )
+  dark.position.y = -0.08
+  dark.rotation.x = -Math.PI / 2
+  root.add(dark)
+  const shade = new T.Mesh(
+    new T.CircleGeometry(1, 40),
+    new T.MeshBasicMaterial({ color: 0x07111b, transparent: true, opacity: 0.57, depthWrite: false }),
+  )
+  shade.rotation.x = -Math.PI / 2
+  shade.scale.set(3.8, 4.9, 1)
+  root.add(shade)
+  return (t: number, time: number) => {
+    const r = b.round,
+      q = shuttle(r.winner, r.lane, t)
+    root.position.set(q.x, 0, q.z)
+    const split = ease((t - 0.77) / 0.72) * (1 - ease((t - 11.23) / 0.75))
+    // Flush top before and after deployment. Retract each leaf under the deck.
+    halves.forEach((g, i) => {
+      g.position.set(sides[i] * split * 7.28, -1.46 * q.sink, 0)
+      g.visible = split < 1
+    })
+    decal.position.y = 0.078 - 1.46 * q.sink
+    decal.visible = split < 0.01
+    // The lower platen stays in place under the returning seal, including
+    // when an ace walks back over the hatch after the tank has cleared it.
+    lift.position.y = t < 10 ? q.y : t < 13.26 ? -0.3 * ease((t - 10) / 1.13) : -8.2
+    dark.visible = t < 3.1
+    dark.material.opacity = 0.72 * (1 - ease((t - 1.43) / 1.5))
+    shade.visible = t > 1.4 && t < 9.96
+    shade.position.set(0, q.y + 0.136, q.cargo.z - q.z)
+    shade.material.opacity = 0.57 * (1 - ease((t - 9.5) / 0.45))
+    rim.material.color.setHex(
+      b.phase === 'warning' ? 0xff8a20 : b.phase === 'open' ? 0xffdc55 : r.winner ? paint(r.winner) : amber,
+    )
+    rim.scale.setScalar(['warning', 'open'].includes(b.phase) ? 1 + 0.023 * Math.sin(time * 5) : 1)
+    for (const { gate, bridge, a } of gates) {
+      const dir = Math.sign(r.lane) === a
+      gate.position.y = dir ? -2.52 * q.gate : 0
+      bridge.visible = dir && q.span > 0
+      bridge.position.set(0, -0.48 * (1 - q.span), -a * 4.63 * (1 - q.span))
+    }
   }
 }
 export function landing(scene: T.Scene, b: Battle, fx: BattleFX) {
-  const hatch = liftDoors(scene)
-  const rigs = sides.map((s) => ({ ship: platform(scene, s), tank: armored(scene, s, fx) }))
+  const hatch = platform(scene, b)
+  const rigs = sides.map((s) => ({ tank: armored(scene, s, fx) }))
   let lastAngle = 0
   const draw = (clock: number) => {
     const r = b.round,
       v = b.lev,
       now = b.time
     const t = landingTime(b)
-    hatch(t)
-    rigs.forEach(({ ship, tank }, i) => {
+    hatch(t, clock)
+    rigs.forEach(({ tank }, i) => {
       const s = sides[i],
         yaw = r.lane > 0 ? 0 : Math.PI
-      ship.root.visible = r.winner === s && t < 17
+
       const wreckAge = r.killed ? now - r.killed : Infinity
       const wreck = !v && wreckAge < 1.85
       tank.root.visible = r.winner === s && (!!v || t < 10 || wreck)
       if (wreck && tank.root.visible) tank.root.position.y = -6 * ease((wreckAge - 0.91) / 0.94)
       tank.root.rotation.z = wreck ? 0.14 * ease(wreckAge / 0.65) : 0
-      if (!ship.root.visible && !tank.root.visible) {
+      if (!tank.root.visible) {
         tank.fire.update(clock)
         return
       }
       const q = shuttle(s, r.lane, t)
-      if (ship.root.visible) {
-        ship.root.position.set(q.x, q.y, q.z)
-        ship.root.rotation.y = yaw
-        ship.update(t)
-        if (t < 10) {
-          tank.root.position.set(q.cargo.x, q.y, q.cargo.z)
-          lastAngle = yaw
-        }
+      if (t < 10) {
+        tank.root.position.set(q.cargo.x, q.y + 0.09 * (1 - q.out), q.cargo.z)
+        lastAngle = yaw
       }
       if (tank.root.visible) {
         if (v) {
@@ -170,7 +214,7 @@ export function landing(scene: T.Scene, b: Battle, fx: BattleFX) {
           tank.root.position.set(v.x, 0, v.z)
         }
         tank.root.rotation.y = lastAngle
-        tank.update(v, v?.distance ?? 14.5 * q.out, lastAngle, now, wreck ? wreckAge : -1)
+        tank.update(v, v ? 18.5 + v.distance : 18.5 * q.out, lastAngle, now, wreck ? wreckAge : -1)
       }
       tank.fire.update(clock, v?.s === s ? v : undefined)
     })

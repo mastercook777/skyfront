@@ -1,3 +1,5 @@
+import { heightOverRoof } from '../map'
+import { defaults } from '../sim'
 export type P = { x: number; z: number }
 export const pt = (x: number, z: number) => ({ x, z }),
   dist = (a: P, b: P) => Math.hypot(a.x - b.x, a.z - b.z)
@@ -63,10 +65,48 @@ export const decks = [
   ]),
   ...sides.flatMap((a) => sides.map((b) => shore.map(([x, z]) => [x * a, z * b]))),
 ]
-export function land(p: P, mech = false, r = 0.42) {
+// Smooth clearance over the actual skyline. Distances, lock range and camera
+// remain in deck coordinates even when flying over elevated structures.
+export function cruiseAt(p: P, base = defaults.altitude) {
   const x = Math.abs(p.x),
     z = Math.abs(p.z)
-  if (mech && x <= 12 - r && z <= 11 - r && x + z < 18 - r * 1.42) return true
+  let h = base
+  const avoid = (dx: number, dz: number, roof: number) => {
+    if (dx < 6.8 && dz < 6.8) h = Math.max(h, heightOverRoof(dx, dz, roof, base))
+  }
+  if (x > 65) {
+    avoid(Math.abs(x - 82.35) - 3.96, z - 5.83, 6.12)
+    avoid(Math.abs(x - 81) - 2, z - 2.2, 8.65)
+    avoid(Math.abs(x - 81) - 6.5, Math.abs(z - 20) - 2.45, 4.3)
+  }
+  if (z > 31) {
+    // Highest points are the retractable cabin's two rear antenna lights.
+    avoid(Math.abs(x - 42.35) - 1.69, Math.abs(z - 43.55) - 1.2, 8.41)
+    avoid(Math.abs(x - 42.35) - 2.05, Math.abs(z - 43.55) - 1.26, 6.91)
+    avoid(Math.abs(x - 36) - 8.3, Math.abs(z - 49.48) - 1.74, 4.95)
+  }
+  if (p.z < -32) {
+    // The boom projects nine metres beyond the crane's base.
+    avoid(Math.abs(x - 27) - 2, Math.abs(z - 50) - 1.7, 12.11)
+    avoid(Math.abs(x - 27) - 1.2, Math.abs(z - 48.5) - 7.5, 8.55)
+  }
+  if (p.z > 16 && x < 34) {
+    const d = Math.abs(Math.abs(z - 36) - 9.25)
+    avoid(Math.abs(x - 12) - 1.53, d - 0.84, 12.01)
+    avoid(Math.abs(x - 12) - 4.8, d - 0.2, 8.25)
+    avoid(Math.abs(x - 12) - 7.5, d - 0.2, 5.65)
+  }
+  return h
+}
+export function onPlatform(p: P, center: P = origin, r = 0.42) {
+  const x = Math.abs(p.x - center.x),
+    z = Math.abs(p.z - center.z)
+  return x <= 12 - r && z <= 11 - r && x + z <= 18 - r * 1.42
+}
+export function land(p: P, mech = false, r = 0.42, center: P = origin) {
+  const x = Math.abs(p.x),
+    z = Math.abs(p.z)
+  if (mech && onPlatform(p, center, r)) return true
   if (x > 90 - r || z > 56 - r) return false
   const base = x >= 46 + r && z <= 47 - r && (z <= 23 - r || x < 71 - ((z - 23) * 11) / 24 - r * 1.2)
   const station = Math.abs(x - 36) <= 9.5 - r && Math.abs(z - 36) <= 16 - r
@@ -140,20 +180,22 @@ export function advance(p: P, to: P, length: number) {
 }
 // The sea boundary is the rendered deck, including obstacles and the island.
 // Movement clearance excludes those surfaces and cannot be used for dust or wrecks.
-const surfaces = [...decks, octagon]
-export function deckAt(x: number, z: number) {
-  return surfaces.some((poly) => {
-    let inside = false
-    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-      const [a, b] = poly[i],
-        [c, d] = poly[j]
-      if (b > z !== d > z && x < a + ((c - a) * (z - b)) / (d - b)) inside = !inside
-    }
-    return inside
-  })
+export function deckAt(x: number, z: number, center: P = origin) {
+  return (
+    onPlatform({ x, z }, center, 0) ||
+    decks.some((poly) => {
+      let inside = false
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [a, b] = poly[i],
+          [c, d] = poly[j]
+        if (b > z !== d > z && x < a + ((c - a) * (z - b)) / (d - b)) inside = !inside
+      }
+      return inside
+    })
+  )
 }
-export const harborTerrain = {
-  isWater: (x: number, z: number) => !deckAt(x, z),
-  groundSurface: (x: number, z: number) => (deckAt(x, z) ? 'road' : 'water'),
-  surfaceY: (x: number, z: number) => (deckAt(x, z) ? 0 : -1.55),
-}
+export const harborTerrain = (platform: () => P) => ({
+  isWater: (x: number, z: number) => !deckAt(x, z, platform()),
+  groundSurface: (x: number, z: number) => (deckAt(x, z, platform()) ? 'road' : 'water'),
+  surfaceY: (x: number, z: number) => (deckAt(x, z, platform()) ? 0 : -1.55),
+})

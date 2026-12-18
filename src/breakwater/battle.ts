@@ -6,12 +6,12 @@ import { HQ_X } from '../map'
 import { unitCatalog, type Card } from '../army'
 import { warPhase } from '../war'
 import { LastStand } from '../last-stand'
-import { launchZone } from './shuttle'
+import { launchZone, platformAt, landingTime, ease } from './shuttle'
 import { contact, displace, hullGap } from './hull'
 import { hqRepairZone, tickProduction, balancedChoice } from '../operations'
 import { SquadBay, planSquad, squadCapture, type SquadPlan } from '../squad'
 import { canCapture, capturePower, OUTPOST_CAPTURE_RADIUS } from '../capture'
-import { canTarget, isAir, isArmor, unitDamage, airGunTarget, AIR_GUN } from '../air'
+import { HELICOPTER_ALTITUDE, canTarget, isAir, isArmor, unitDamage, airGunTarget, AIR_GUN } from '../air'
 import { defaults, PILOT_TICK as dt } from '../sim'
 import { FIELD_PICKUP_RADIUS } from '../tactical-airlift'
 import {
@@ -19,6 +19,8 @@ import {
   pt,
   dist,
   advance,
+  cruiseAt,
+  onPlatform,
   detour,
   clamp,
   land,
@@ -31,8 +33,8 @@ import {
   lanes,
 } from './map'
 
-export const CRUISE = 14.5
-export const altitude = (form: number) => CRUISE * (1 - form * form * (3 - 2 * form))
+export const CRUISE = defaults.altitude
+export const altitude = (form: number, cruise = CRUISE) => cruise * (1 - form * form * (3 - 2 * form))
 export const rules = {
   income: [22, 25, 27, 28, 29],
   funds: 420,
@@ -147,6 +149,9 @@ export class Troop extends Body {
   get air() {
     return isAir(this.card.id)
   }
+  get y() {
+    return this.air ? cruiseAt(this, HELICOPTER_ALTITUDE) : super.y
+  }
 }
 export class Ace extends Body {
   blade: Melee
@@ -214,8 +219,11 @@ export class Ace extends Body {
   get air() {
     return this.form !== 1
   }
+  get floorY() {
+    return this.form === 1 ? 0 : altitude(this.form, cruiseAt(this))
+  }
   get y() {
-    return altitude(this.form) + 2.5 * this.form
+    return this.floorY + 2.5 * this.form
   }
   get heavy() {
     return this.frame === 'bastion'
@@ -701,7 +709,7 @@ export class Battle {
       u.routeWait = 0
       Object.assign(u, this.canDrop(p) ? p : copy(h))
       u.carried = false
-      u.fall = 0.6
+      u.fall = Math.max(0.5, CRUISE - 1) / 12
       u.lastLift = this.time
       u.lane = h.z >= 0 ? 36 : -36
       u.stage = u.x * h.s < -46 ? 0 : u.x * h.s > 55 ? 2 : 1
@@ -784,7 +792,7 @@ export class Battle {
     )
       this.select(this.best(r.winner), true)
     else if (this.phase === 'landing') {
-      if (Math.round((this.until - t) * 60) === 277) this.fx('ramp', origin)
+      if (Math.round((this.until - t) * 60) === 277) this.fx('ramp', this.platform)
       if (t >= this.until) {
         this.phase = 'escort'
         r.landed = t
@@ -1129,8 +1137,8 @@ export class Battle {
     const fly =
       lift ||
       d > 16 ||
-      !land(h.goal, true) ||
-      (d > 6 && (!land(advance(h, h.goal, 5), true) || !clear(h, h.goal, 0.6)))
+      !this.surface(h.goal) ||
+      (d > 6 && (!this.surface(advance(h, h.goal, 5)) || !clear(h, h.goal, 0.6)))
     if ((!h.form || h.form === 1) && !h.salvo) {
       if ((h.down && fly) || (!h.down && !fly && d < 6 && this.canLand(h) && clear(h, h.goal, 0.5)))
         i.transform = true
@@ -1154,13 +1162,52 @@ export class Battle {
     } else h.focus = 0
     return i
   }
+  get platform() {
+    return platformAt(this)
+  }
+  surface(p: P) {
+    return land(p, true, 0.42, this.platform)
+  }
+  // Keep feet on the translating deck. A launched pilot is independent immediately.
+  private moveDeck(before: P) {
+    const deck = this.platform,
+      t = landingTime(this)
+    if (t >= 17) return
+    for (const a of this.aces) {
+      if (!a.alive || !a.form || !onPlatform(a, before, 0)) continue
+      a.x += deck.x - before.x
+      a.z += deck.z - before.z
+    }
+  }
+  private clearHatch(a: Ace) {
+    const t = landingTime(this)
+    if (t >= 8.3 || !a.alive || !a.form) return
+    const p = this.platform,
+      dx = a.x - p.x,
+      dz = a.z - p.z,
+      d = Math.hypot(dx, dz)
+    const radius = 7.35 * ease(t / 0.92) * (1 - ease((t - 6.65) / 1.4))
+    if (d < radius) {
+      a.x = p.x + radius * (d ? dx / d : a.s)
+      a.z = p.z + radius * (d ? dz / d : 0)
+    }
+    // Free the forward launch corridor before the tracks start to roll.
+    if (dz * Math.sign(this.round.lane) > 0) {
+      const gap = 4.52 * ease((t - 5) / 1.55) * (1 - ease((t - 7.8) / 0.5))
+      if (Math.abs(a.x - p.x) < gap) a.x = p.x + gap * (Math.sign(dx) || a.s)
+    }
+  }
   canDrop(h: P) {
     const hull = this.lev ?? launchZone(this)
     return land(h) && (!hull || hullGap(hull, h) >= 1.05)
   }
   canLand(h: P) {
     const hull = this.lev ?? launchZone(this)
-    return land(h, true) && (!hull || hullGap(hull, h) >= 1.18)
+    return (
+      this.surface(h) &&
+      (landingTime(this) >= 6.65 || dist(h, this.platform) > 7.35) &&
+      (!hull || hullGap(hull, h) >= 1.18)
+    )
   }
   drive(h: Ace, i: Input) {
     const hero = h.hero,
@@ -1196,9 +1243,9 @@ export class Battle {
     h.vx += ((speed * i.x) / norm - h.vx) * k
     h.vz += ((speed * i.z) / norm - h.vz) * k
     const next = pt(clamp(h.x + dt * h.vx, -90, 90), clamp(h.z + dt * h.vz, -56, 56))
-    if (h.form && !land(next, true)) {
-      if (!land(pt(next.x, h.z), true)) next.x = h.x
-      if (!land(next, true)) next.z = h.z
+    if (h.form && !this.surface(next)) {
+      if (!this.surface(pt(next.x, h.z))) next.x = h.x
+      if (!this.surface(next)) next.z = h.z
     }
     h.distance += dist(h, next)
     Object.assign(h, next)
@@ -1362,7 +1409,9 @@ export class Battle {
   }
   tick(input = controls()) {
     if (this.match.outcome !== 'playing') return
+    const before = this.platform
     this.ticks++
+    this.moveDeck(before)
     this.effects.length = 0
     for (const u of this.troops) {
       if (u.fall && u.fall <= dt + 1e-8) this.fx('touchdown', u)
@@ -1434,11 +1483,12 @@ export class Battle {
         }
       }
     if (this.lev) this.siege(this.lev)
+    if (this.phase === 'landing') for (const a of this.aces) this.clearHatch(a)
     const v = this.lev ?? launchZone(this)
     if (v) {
       for (const o of this.objects) {
         if (!o.alive) continue
-        if (o instanceof Ace && o.form > 0.5) displace(v, o, 1.18, true)
+        if (o instanceof Ace && o.form > 0) displace(v, o, 1.18, true, this.platform)
         if (o instanceof Troop && !o.air) displace(v, o, isArmor(o.card.id) ? 1.05 : 0.47, false)
       }
     }

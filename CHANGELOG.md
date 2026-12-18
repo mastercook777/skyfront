@@ -1,3 +1,8 @@
+## v0.5.392 — Breakwater · mobile launch platform
+- Share the first map's 5 m flight and building clearance curve. Restore ground camera tracking and match drop timing. Mark the projected landing or cargo position in the harbor.
+- Keep transported troops out of the scene and restore their health display on touchdown. Separate crowded pilot meters.
+- Rebuild LV-03 from its concept. Lower the seal, raise the crawler, move all of B with its passengers and deploy a retractable bridge. Keep the lab separate from the menu.
+
 ## v0.5.391 — Breakwater · B platform and Pilot airlift
 - Both roles carry troops. Commander selects the lane with touch, keyboard or gamepad. Show AI selections, route and timer.
 - Launch the Leviathan from the central lift and ferry it to the chosen dock. Add directional collision, turret, tracks, stabilizers and rail effects. Give each station a retractable control room.

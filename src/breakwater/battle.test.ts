@@ -10,13 +10,25 @@ const loop = (n: number, f: () => void) => {
 }
 const link = (p: Station, s = 1) => Object.assign(p, { owner: s, meter: s, safe: 12 })
 describe('Breakwater', () => {
-  it('keeps a single cruise altitude and restricts automatic cannon fire to airborne targets', () => {
+  it('clears tall structures locally and restricts automatic cannon fire to airborne targets', () => {
     const b = fixture(),
       h = b.player
-    for (const p of [pt(-81, 0), pt(27, -50), pt(-12, 26.75), origin]) {
+    for (const p of [pt(-81, 0), pt(27, -50), pt(-12, 26.75)]) {
       Object.assign(h, p)
-      expect(h.y).toBe(14.5)
+      expect(h.y).toBeCloseTo(p.z === 0 ? 9.8 : p.z < 0 ? 13.26 : 13.16)
     }
+    for (const p of [origin, pt(12, 36), pt(0, -36), ...places, ...fixture().aces.map((a) => pt(a.x, a.z))]) {
+      Object.assign(h, p)
+      expect(h.y).toBe(5)
+    }
+    Object.assign(h, origin)
+    let last = h.y
+    for (let z = 36; z >= 20; z -= 0.2) {
+      Object.assign(h, pt(12, z))
+      expect(Math.abs(h.y - last)).toBeLessThan(0.5)
+      last = h.y
+    }
+    Object.assign(h, origin)
     const q = new Troop(-1, pt(5, 0), deck[1], 36)
     h.angle = Math.PI / 2
     b.objects = [h, q]
@@ -28,6 +40,37 @@ describe('Breakwater', () => {
     b.drive(h, controls())
     expect(h.aim).toBe(air)
     expect(b.hits.map((o) => o.b)).toEqual([air])
+  })
+  it('holds the same ground lock boundary even above the suspension tower', () => {
+    for (const z of [36, 26.75]) {
+      const b = fixture(),
+        h = b.player
+      Object.assign(h, pt(12, z))
+      const near = new Troop(-1, pt(29.99, z), deck[1], 36),
+        far = new Troop(-1, pt(30.01, z), deck[1], 36)
+      b.objects = [h, near, far]
+      loop(60, () => b.drive(h, { ...controls(), fire: true }))
+      expect(h.locks).toEqual([near])
+      near.carried = true
+      b.drive(h, { ...controls(), fire: true })
+      expect(h.locks).toEqual([])
+    }
+  })
+  it('preserves a wounded enemy through pickup, release and touchdown', () => {
+    const b = fixture(),
+      h = b.aces.find((a) => a.s === -1)!
+    Object.assign(h, places[2])
+    const u = new Troop(h.s, h, deck[0], 36)
+    u.hp = u.max / 2
+    b.troops = [u]
+    expect(b.load(h, u)).toBe(true)
+    expect(u.alive).toBe(false)
+    expect(b.drop(h)).toBe(true)
+    loop(19, () => b.tick())
+    expect(u.alive).toBe(false)
+    b.tick()
+    expect(u.alive).toBe(true)
+    expect(u.hp).toBe(u.max / 2)
   })
   it('repairs only one damaged ground troop per emitter cycle and never an ace', () => {
     const b = fixture()
@@ -108,7 +151,7 @@ describe('Breakwater', () => {
       }
       Object.assign(p, places[0])
       expect(b.drop(p)).toBe(true)
-      expect(u.fall).toBe(0.6)
+      expect(u.fall).toBeCloseTo(4 / 12)
       expect(p.drops).toBe(1)
       b.hit(b.aces[2], c, 999)
       b.resolve()
@@ -137,7 +180,7 @@ describe('Breakwater', () => {
     expect(ai.phase).toBe('landing')
     expect(ai.round.routedBy).toBe('ai')
   })
-  it('raises the platform inside B, carries the real hull to each ramp, and returns empty', () => {
+  it('lowers the hatch, moves the whole platform, carries the real hull to each ramp, and returns empty', () => {
     for (const side of sides)
       for (const lane of lanes) {
         const b = fixture()
@@ -156,11 +199,19 @@ describe('Breakwater', () => {
           prev = q
           b.tick()
           if (tick === 132) expect(b.canLand(origin)).toBe(false)
-          expect(land(b.player, true)).toBe(true)
-          expect(Math.abs(b.player.x)).toBeLessThan(7)
+          expect(b.surface(b.player)).toBe(true)
+          expect(dist(b.platform, b.player)).toBeLessThan(9)
+          if (tick === 400) {
+            expect(b.surface(origin)).toBe(false)
+            expect(b.canDrop(b.platform)).toBe(false)
+            expect(q.span).toBeGreaterThan(0)
+          }
         }
         expect(dist(b.lev!, prev.cargo)).toBeLessThan(0.01)
-        expect(shuttle(side, lane, 17).y).toBeLessThan(-5)
+        for (let i = 0; i < 420; i++) b.tick()
+        expect(dist(b.platform, origin)).toBe(0)
+        expect(b.surface(b.player)).toBe(true)
+        expect(b.canLand(origin)).toBe(true)
       }
   })
   it('mirrors both coasts and keeps both lanes and the north bypass open', () => {

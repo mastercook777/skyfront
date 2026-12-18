@@ -3,7 +3,7 @@ import { commandTower } from './station'
 import { signals } from './signals'
 import { dockyard } from './dockyard'
 import { weather, dice } from './pavement'
-import { cover, decks, docks, lanes, octagon, places, sides, id, pt, dist } from './map'
+import { cover, decks, docks, lanes, places, sides, id, pt, dist } from './map'
 import { Battle } from './battle'
 
 export const steel = 0x45596a,
@@ -110,7 +110,7 @@ function surface() {
   c.translate(2048, 1280)
   c.scale(22, 22)
   const path = new Path2D()
-  for (const poly of [...decks, octagon]) {
+  for (const poly of decks) {
     // All subpaths wind clockwise for a single continuous painted deck.
     const area = poly.reduce(
       (a, [x, z], i) => a + x * poly[(i + 1) % poly.length][1] - z * poly[(i + 1) % poly.length][0],
@@ -221,19 +221,6 @@ function surface() {
       for (let j = 0; j < 3; j++)
         line(x + k * (6 + j * 0.8), z - 1, x + k * (6.6 + j * 0.8), z + 1, 0.4, '#e7c17a')
   }
-  rect(0, 0, 24, 22, '#3a4957')
-  for (let i = 0; i < 40; i++) {
-    const a = (i * Math.PI) / 20
-    line(
-      8.5 * Math.sin(a),
-      8.5 * Math.cos(a),
-      9.5 * Math.sin(a),
-      9.5 * Math.cos(a),
-      0.34,
-      i % 5 ? '#92a2aa' : '#ffc761',
-    )
-  }
-  text('B', 0, 0, 7, '#ffd98c')
   for (let x = -90; x <= 90; x += 3)
     for (let z = -54; z <= 54; z += 3) {
       rect(x + 1.5, z + 1.5, 2.97, 2.97, 'rgba(20,38,52,' + 0.08 * random() + ')')
@@ -284,13 +271,13 @@ function surface() {
 }
 function water(map: T.Texture) {
   const mat = new T.ShaderMaterial({
-    uniforms: { time: { value: 0 }, deck: { value: map } },
+    uniforms: { island: { value: new T.Vector2() }, time: { value: 0 }, deck: { value: map } },
     vertexShader: `
  varying vec2 p;
  void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `
  varying vec2 p;uniform float time;
- uniform sampler2D deck;
+ uniform sampler2D deck; uniform vec2 island;
  float hash(vec2 a){return fract(sin(dot(a,vec2(127.1,311.7)))*43758.545);}
  float noise(vec2 a){vec2 i=floor(a),u=fract(a);u=u*u*(3.-2.*u);
  return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+1.),u.x),u.y);}
@@ -304,7 +291,10 @@ function water(map: T.Texture) {
  vec2 uv=.5+(p+vec2(n-.5,w-.5)*1.5)*vec2(22./4096.,22./2560.);
  float edge=1.-smoothstep(.49,.55,max(abs(uv.x-.5),abs(uv.y-.5)));
  float shelf=textureLod(deck,uv,8.).a*edge;
- float pier=textureLod(deck,uv,6.6).a*edge;
+ vec2 dB=abs(p-island);
+ if(length(dB)<7.6)discard;
+ float lip=max(max(dB.x-12.,dB.y-11.),(dB.x+dB.y-18.)*.707);
+ float pier=max(textureLod(deck,uv,6.6).a*edge,.67*(1.-smoothstep(.2,3.4,lip+n)));
  float wall=textureLod(deck,uv,5.65).a*edge;
  float swell=noise(p*.047+vec2(.023*t,.09*t));
  float sun=pow(max(0.,1.-abs(p.x*.031+p.y*.018+.5+(w-.5)*.21)),3.);
@@ -354,7 +344,7 @@ export function harbor(scene: T.Scene, b: Battle) {
   }
   const k = new Kit(scene),
     box = k.box.bind(k)
-  for (const poly of [...decks, octagon]) {
+  for (const poly of decks) {
     for (let i = 0; i < poly.length; i++) {
       const [x, z] = poly[i],
         [u, v] = poly[(i + 1) % poly.length]
@@ -560,14 +550,6 @@ export function harbor(scene: T.Scene, b: Battle) {
       for (let j = -4; j <= 4; j += 2)
         box(p.x + a * 5.6, 0.62, p.z + j, 0.83, 0.14, 0.78, j % 4 === 0 ? amber : ivory)
     }
-  for (let j = 0; j < 8; j++) {
-    const a = (j * Math.PI) / 4,
-      x = Math.sin(a) * 10.3,
-      z = Math.cos(a) * 10.3
-    box(x, 0.26, z, 3.2, 0.52, 0.9, steel, a)
-    box(x, 0.58, z, 2, 0.13, 0.4, 0xfff4aa, a)
-    box(x, -1, z, 3.6, 1.8, 2.6, ink, a)
-  }
   dockyard(k)
   const animate = signals(scene, k, b)
   k.finish()
@@ -577,7 +559,7 @@ export function harbor(scene: T.Scene, b: Battle) {
     }
   })
   const towers = b.posts.map((p) => commandTower(scene, b, p))
-  const core = ring(scene, 0, 0, 8, 0.34, amber)
+
   const lights = b.posts.map((p) => [
     ring(scene, p.x, p.z, 5.45, 0.15, ivory),
     ring(scene, p.x, p.pad.z, 4.2, 0.16, sea),
@@ -586,16 +568,7 @@ export function harbor(scene: T.Scene, b: Battle) {
     radars.forEach((m, i) => (m.rotation.y = (i ? 1 : -1) * time * 0.93))
     animate(time)
     wet.material.uniforms.time.value = time
-    core.material.color.setHex(
-      b.phase === 'warning'
-        ? 0xff8a20
-        : b.phase === 'open'
-          ? 0xffdc55
-          : b.phase === 'idle'
-            ? silver
-            : paint(b.round.winner),
-    )
-    core.scale.setScalar(['warning', 'open'].includes(b.phase) ? 1 + 0.035 * Math.sin(time * 5) : 1)
+    wet.material.uniforms.island.value.set(b.platform.x, -b.platform.z)
     b.posts.forEach((p, i) => {
       towers[i](time)
       lights[i][0].material.color.setHex(p.under && Math.sin(time * 10) > 0 ? ivory : paint(p.owner))

@@ -1,7 +1,7 @@
 import { berth, landingTime, shuttle } from './shuttle'
 import { respawnSeconds } from '../match'
 import { fitScreen, logicalRect } from './screen'
-import { Battle, Ace, Station, presets, altitude, rules } from './battle'
+import { Battle, Ace, Station, presets, rules } from './battle'
 import { pt, decks, octagon, lanes, docks, origin, dist, laneName, type P } from './map'
 import { tint } from './view'
 import { renderBattleAlert } from '../battle-alert'
@@ -60,7 +60,7 @@ export function chart(b: Battle, full = false) {
   }
   for (let x = -90; x <= 90; x += 10) line(x, -56, x, 56, 0.2, '#244359')
   for (let z = -50; z <= 50; z += 10) line(-90, z, 90, z, 0.2, '#244359')
-  for (const poly of [...decks, octagon]) {
+  for (const poly of [...decks, octagon.map(([x, z]) => [x + b.platform.x, z + b.platform.z])]) {
     c.fillStyle = '#455d6c'
     c.beginPath()
     for (const [x, z] of poly) c.lineTo(x, z)
@@ -91,9 +91,9 @@ export function chart(b: Battle, full = false) {
     if (full) label(p, p.key, tint(p.owner), 5)
     if (full || p.link) label(p.pad, '+', '#6ff6ca', 7)
   }
-  dot(origin, 9, '#ffca61')
-  dot(origin, 8, '#172b3b')
-  label(origin, 'B', '#ffcf77', 9)
+  dot(b.platform, 9, '#ffca61')
+  dot(b.platform, 8, '#172b3b')
+  label(b.platform, 'B', '#ffcf77', 9)
   if (full) {
     label(pt(0, 14), 'AIR ACCESS    /    00:55', '#f9ca78', 3.4)
     return
@@ -124,7 +124,7 @@ export function chart(b: Battle, full = false) {
       label(dock, z < 0 ? 'N' : 'S', '#182033', 7)
     }
   }
-  if (b.lev || b.phase === 'landing') {
+  if (b.lev || (b.phase === 'landing' && landingTime(b) > 1.6)) {
     const p = b.lev ?? shuttle(b.round.winner, b.round.lane, landingTime(b)).cargo
     if (!b.lev) {
       const end = berth(b.round.winner, b.round.lane)
@@ -181,7 +181,7 @@ export function health(view: View) {
     const node = el('ace' + i)
     marks[i](
       view.cam,
-      { x: a.x, z: a.z, y: altitude(a.form) },
+      { x: a.x, z: a.z, y: a.floorY },
       a.form,
       view.w,
       view.h,
@@ -191,13 +191,42 @@ export function health(view: View) {
       true,
     )
     if (node.hidden) return
-    const pos = heroHealthPosition(view.cam, { x: a.x, y: altitude(a.form), z: a.z }, a.form, view.w, view.h)
-    let dy = 0
-    const spacing = view.h < 500 ? 24 : 30
-    while (stack.some((s) => Math.abs(pos.x - s.x) < 80 && Math.abs(pos.y + dy - s.y) < spacing))
-      dy -= spacing
-    stack.push({ x: pos.x, y: pos.y + dy })
-    node.style.marginTop = dy + 'px'
+    const pos = heroHealthPosition(view.cam, { x: a.x, y: a.floorY, z: a.z }, a.form, view.w, view.h)
+    const { w, h, masks } = view
+    const choices = []
+    for (const dx of [0, -80, 80])
+      for (const dy of [0, -30, -60, 30, 60, -90, 90]) {
+        const x = clamp(pos.x + dx, 40, w - 40),
+          y = clamp(pos.y + dy, 32, h - 3)
+        const clashes = stack.filter((s) => Math.abs(x - s.x) < 79 && Math.abs(y - s.y) < 29).length
+        const covered = masks.some(
+          (r) => x + 38 > r.left && x - 38 < r.right && y > r.top && y - 28 < r.bottom,
+        )
+        choices.push({
+          x,
+          y,
+          cost:
+            clashes * 1000 +
+            Number(covered) * 130 +
+            Math.hypot(x - pos.x, y - pos.y) +
+            (dy > 0 && dx === 0 ? 110 : 0),
+        })
+      }
+    const best = choices.reduce((a, b) => (a.cost <= b.cost ? a : b))
+    stack.push(best)
+    node.style.marginLeft = best.x - pos.x + 'px'
+    node.style.marginTop = best.y - pos.y + 'px'
+    if (Math.hypot(best.x - pos.x, best.y - pos.y) > 25) {
+      const c = view.ctx
+      c.save()
+      c.strokeStyle = a.s < 0 ? '#ff9465ca' : '#90e1ffba'
+      c.lineWidth = 1
+      c.beginPath()
+      c.moveTo(best.x, best.y + (best.y > pos.y ? -14 : 1))
+      c.lineTo(pos.x, pos.y + 3)
+      c.stroke()
+      c.restore()
+    }
   })
 }
 export function setup(b: Battle) {
@@ -348,7 +377,7 @@ export function hud(b: Battle, pad: boolean) {
   text('speed', Math.round(speed))
   text('hp', Math.ceil(p.hp) + '/' + p.max)
   text('kills', p.kills)
-  text('alt', altitude(p.form).toFixed(1))
+  text('alt', p.floorY.toFixed(1))
   el('hpbar').style.width = (p.hp / p.max) * 100 + '%'
   el('speedbar').style.width = clamp(speed / 18) * 100 + '%'
   text('mode', !p.alive ? 'STANDBY' : p.air ? 'FLIGHT MODE' : 'MECH MODE')

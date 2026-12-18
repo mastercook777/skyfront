@@ -34,14 +34,18 @@ import { harbor, paint, Kit, group, steel, ink, ivory } from './port'
 import { suspension } from './span'
 import { contact } from './hull'
 import { landing } from './landing'
-import { dist, clamp, pt, land, type P } from './map'
+import { dist, clamp, pt, deckAt, type P } from './map'
 
 const TAU = Math.PI * 2
 export const tint = (s: number) => (s === 1 ? '#52cdff' : s === -1 ? '#ff8750' : '#dbdfd6')
 const height = (b: Body) => b.y
 const at = (b: Body) => new T.Vector3(b.x, height(b), b.z)
-function fighter(scene: T.Scene, h: Ace, fx: BattleFX) {
-  const crash = new HeroCrash(scene, fx, harborTerrain)
+function fighter(scene: T.Scene, h: Ace, fx: BattleFX, b: Battle) {
+  const crash = new HeroCrash(
+    scene,
+    fx,
+    harborTerrain(() => b.platform),
+  )
   const motion = new BastionMotion()
   let previous = h.form,
     wasAlive = h.alive,
@@ -113,9 +117,9 @@ function fighter(scene: T.Scene, h: Ace, fx: BattleFX) {
     shadow.visible = root.visible && h.form < 0.92
     if (shadow.visible) {
       const f = 1 - h.form
-      const x = h.x - h.s * fly * 17 + f * 2.75,
-        z = h.z + fly * (h.job === 'commander' ? -2 : 2) + f * 1.66
-      shadow.position.set(x, land({ x, z }, true) ? 0.047 : -1.48, z)
+      const x = h.x - h.s * fly * 17,
+        z = h.z + fly * (h.job === 'commander' ? -2 : 2)
+      shadow.position.set(x, deckAt(x, z, b.platform) ? 0.047 : -1.48, z)
       shadow.rotation.y = angle
       shadow.material.opacity = 0.47 * f
       shadow.scale.setScalar(0.57 + 0.43 * f)
@@ -132,7 +136,7 @@ function fighter(scene: T.Scene, h: Ace, fx: BattleFX) {
     groundSpeed += ((dt ? Math.min(d / dt, 16) : 0) - groundSpeed) * (1 - Math.exp(-14 * dt))
     const stride = clamp(groundSpeed / (heavy ? 8 : 12))
     last = h.distance
-    const y = (CRUISE + Math.sin(t * 4) * 0.12 + fly * 8) * (1 - e)
+    const y = h.floorY * (1 - fly) + (22.5 * fly + Math.sin(t * 4) * 0.12) * (1 - e)
     root.position.set(h.x - h.s * fly * 17, y, h.z + fly * (h.job === 'commander' ? -2 : 2))
     const da = Math.atan2(Math.sin(h.angle - angle), Math.cos(h.angle - angle))
     angle = h.angle
@@ -228,7 +232,10 @@ function cannon(parent: T.Group) {
 }
 export class View {
   scene = new T.Scene()
-  fx = new BattleFX(this.scene, harborTerrain)
+  fx = new BattleFX(
+    this.scene,
+    harborTerrain(() => this.b.platform),
+  )
   bars = new WeakMap<T.Group, T.Mesh>()
   marker = new WeakMap<Body, { root: T.Object3D }>()
   rings = [squadRings(this.scene, false), squadRings(this.scene, true)]
@@ -294,7 +301,7 @@ export class View {
     this.lockHost.id = 'lockOverlay'
     if (!this.lockHost.parentElement) game.append(this.lockHost)
     if (b.player.heavy) this.control = mountFireControl(s, this.sector, game)
-    this.rigs = b.aces.map((h) => fighter(s, h, this.fx))
+    this.rigs = b.aces.map((h) => fighter(s, h, this.fx, b))
     this.guns = b.posts.map((p) => {
       const g = group(s, p.gun.x, 0, p.gun.z)
       cannon(g)
@@ -339,7 +346,7 @@ export class View {
     const bz = Math.max(0, 56 - this.zoom * (1.12 - 0.27 * air))
     const x = (map ? 0 : focus ? this.cx : clamp(this.cx, -bx, bx)) * (1 - s) + (h.x - 16) * s,
       z = (map ? 0 : focus ? this.cz : clamp(this.cz, -bz, bz)) * (1 - s),
-      y = (map || focus ? 0 : (CRUISE - 5) * air) * (1 - s) + s * 22.5
+      y = s * 22.5
     const pitch = map ? 1.567 : (Math.PI * 50) / 180 - 0.57 * s,
       d = (this.zoom * (1 - s) + s * 8) / Math.tan((11 * Math.PI) / 180)
     cam.position.set(
@@ -379,48 +386,41 @@ export class View {
       }
     for (const u of b.troops) {
       let r = this.units.get(u)
+      // Cargo has no world representation. Keep the original health mesh intact for release.
+      if (u.carried) {
+        if (r) {
+          r.visible = false
+          this.bars.get(r)!.parent!.visible = false
+        }
+        continue
+      }
       if (!r) {
         r = this.pool.get(u.s + u.card.id)?.pop() ?? model(u.card, u.s === -1)
         scene.add(r)
         this.units.set(u, r)
         if (!this.bars.has(r)) this.bars.set(r, createUnitHealth(r, u.card.id, u.s < 0))
       }
-      const carrier = u.carried ? b.aces.find((q) => q.bay.includes(u)) : null
-      r.visible =
-        !!carrier ||
-        (Math.abs(u.x - x) < this.zoom * cam.aspect * 1.35 + 5 && Math.abs(u.z - z) < this.zoom * 1.9)
+      r.visible = Math.abs(u.x - x) < this.zoom * cam.aspect * 1.35 + 5 && Math.abs(u.z - z) < this.zoom * 1.9
       if (!r.visible) continue
-      if (carrier) {
-        this.bars.get(r)!.visible = false
-        const offset = carrier.bay.indexOf(u) - (carrier.bay.length - 1) / 2
-        r.position.set(
-          carrier.x + Math.cos(carrier.angle) * offset,
-          Math.max(0.68, altitude(carrier.form) - 1.35),
-          carrier.z - Math.sin(carrier.angle) * offset,
-        )
-        r.scale.setScalar(0.44)
-        r.rotation.y = carrier.angle
-      } else {
-        if (!u.fall && !u.air && Math.hypot(r.position.x - u.x, r.position.z - u.z) > 0.001)
-          this.fx.march(r, dt, isArmor(u.card.id))
-        r.scale.setScalar(1)
-        r.position.set(u.x, u.air ? 4.6 : (u.fall / 0.6) * (CRUISE - 1.35), u.z)
-        r.rotation.y = u.angle
-        updateUnitVisual(r, dt, !u.fall)
-        if (u.aim) aimUnit(r, at(u.aim))
-        updateUnitHealth(
-          this.bars.get(r)!,
-          r,
-          cam,
-          (2 * this.zoom) / this.h,
-          u.hp,
-          u.max,
-          u.shield,
-          map,
-          u.fall,
-          !!u.squad,
-        )
-      }
+      if (!u.fall && !u.air && Math.hypot(r.position.x - u.x, r.position.z - u.z) > 0.001)
+        this.fx.march(r, dt, isArmor(u.card.id))
+      r.scale.setScalar(1)
+      r.position.set(u.x, u.air ? u.y : u.fall * 12, u.z)
+      r.rotation.y = u.angle
+      updateUnitVisual(r, dt, !u.fall)
+      if (u.aim) aimUnit(r, at(u.aim))
+      updateUnitHealth(
+        this.bars.get(r)!,
+        r,
+        cam,
+        (2 * this.zoom) / this.h,
+        u.hp,
+        u.max,
+        u.shield,
+        map,
+        u.fall,
+        !!u.squad,
+      )
     }
     b.fleets.forEach((fleet, i) => {
       const units =
@@ -457,7 +457,7 @@ export class View {
         new T.Matrix4()
           .makeRotationX(-Math.PI / 2)
           .scale(new T.Vector3(size * 1.15, size * 0.78, 1))
-          .setPosition(o.x + 0.36, land(o, true) ? 0.042 : -1.46, o.z - 0.36),
+          .setPosition(o.x + 0.36, deckAt(o.x, o.z, b.platform) ? 0.042 : -1.46, o.z - 0.36),
       )
     }
     if (b.lev) {
@@ -493,7 +493,11 @@ export class View {
     }
     this.locks.range(lock.active, h.x, h.z, dt, lock.locked.length >= lock.capacity)
     this.locks.update(
-      { ...lock, locked: lock.locked.map(marker), acquiring: lock.acquiring ? marker(lock.acquiring) : null },
+      {
+        ...lock,
+        locked: lock.locked.filter((u) => u.alive).map(marker),
+        acquiring: lock.acquiring?.alive ? marker(lock.acquiring) : null,
+      },
       this.cam,
       this.w,
       this.h,
@@ -661,7 +665,7 @@ export class View {
     }
     this.effects.length = 0
   }
-  private masks: DOMRect[] = []
+  masks: DOMRect[] = []
   syncMasks() {
     this.masks = [
       'matchHud',
@@ -684,12 +688,51 @@ export class View {
     c.textAlign = 'center'
     c.textBaseline = 'middle'
     c.font = '900 ' + font + 'px Arial'
+    const pilot = b.player
+    if (
+      pilot.alive &&
+      pilot.form === 0 &&
+      (pilot.bay.length || pilot.scan.state.active || pilot.floorY > CRUISE + 0.4)
+    ) {
+      const ground = this.project(pilot, 0.18),
+        air = this.project(pilot, pilot.floorY)
+      const valid = pilot.bay.length ? b.canDrop(pilot) : b.canLand(pilot)
+      const radius = clamp(h * 0.014, 6, 11)
+      c.save()
+      c.translate(ground.x, ground.z)
+      c.strokeStyle = valid ? '#88fff4' : '#ffc16c'
+      c.shadowBlur = 3
+      c.shadowColor = '#051729'
+      c.lineWidth = 1.6
+      if (ground.z - air.z > radius * 4) {
+        c.setLineDash([2, 4])
+        c.beginPath()
+        c.moveTo(0, -radius - 3)
+        c.lineTo(0, air.z - ground.z + radius * 2)
+        c.stroke()
+        c.setLineDash([])
+      }
+      for (let i = 0; i < 4; i++) {
+        c.rotate(Math.PI / 2)
+        c.beginPath()
+        c.arc(0, 0, radius, 0.24, 1.33)
+        c.stroke()
+      }
+      c.beginPath()
+      if (!valid) c.rotate(Math.PI / 4)
+      c.moveTo(-3, 0)
+      c.lineTo(3, 0)
+      c.moveTo(0, -3)
+      c.lineTo(0, 3)
+      c.stroke()
+      c.restore()
+    }
     const positions: P[] = []
     // Keep terrain labels clear of production meters and the live HUD.
     if (document.getElementById('worldLabels'))
       for (const ace of b.aces) {
         if (!ace.alive) continue
-        const p = heroHealthPosition(this.cam, { x: ace.x, z: ace.z, y: altitude(ace.form) }, ace.form, w, h)
+        const p = heroHealthPosition(this.cam, { x: ace.x, z: ace.z, y: ace.floorY }, ace.form, w, h)
         if (p.visible) positions.push(pt(p.x, p.y - 9), pt(p.x, p.y - 24))
       }
     const badge = (p: P, y: number, str: string, col: string, ratio = -1) => {
@@ -739,7 +782,12 @@ export class View {
       if (p.gun.hp) badge(p.gun, 2, p.live ? 'CIWS' : 'OFF', tint(p.owner), p.gun.hp / 55)
     }
     if (!['route', 'landing'].includes(b.phase))
-      badge(pt(0, -8.5), 0.7, 'B   ' + (b.phase === 'escort' ? 'LOCKED' : b.phase.toUpperCase()), '#ffcc59')
+      badge(
+        pt(b.platform.x, b.platform.z - 8.5),
+        0.7,
+        'B   ' + (b.phase === 'escort' ? 'LOCKED' : b.phase.toUpperCase()),
+        '#ffcc59',
+      )
     for (const o of b.aces)
       if (o.alive) {
         const mark =
@@ -747,7 +795,7 @@ export class View {
         if (!document.getElementById('worldLabels'))
           badge(
             o,
-            altitude(o.form) + 7.55,
+            o.floorY + 7.55,
             (o.repair ? '+ ' : o.immune ? '◇ ' : '') + mark + '  ' + Math.ceil(o.hp),
             o === b.player ? '#fff8da' : tint(o.s),
             o.hp / o.max,

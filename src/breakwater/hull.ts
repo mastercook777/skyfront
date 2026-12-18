@@ -23,7 +23,7 @@ export function hullGap(v: Hull, p: P) {
     b = Math.abs(z) - (v.halfZ ?? HULL_Z)
   return Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(0, Math.max(a, b))
 }
-export function displace(v: Hull, p: P, r: number, mech: boolean) {
+export function displace(v: Hull, p: P, r: number, mech: boolean, center?: P) {
   if (Math.abs(p.x - v.x) > 8 || Math.abs(p.z - v.z) > 8 || hullGap(v, p) >= r) return false
   const { x, z, c, s } = local(v, p)
   const dx = (v.halfX ?? HULL_X) + r + 0.01,
@@ -38,7 +38,7 @@ export function displace(v: Hull, p: P, r: number, mech: boolean) {
   options.sort((a, b) => distance(a) - distance(b))
   for (const [a, b] of options) {
     const q = pt(v.x + c * a + s * b, v.z - s * a + c * b)
-    if (land(q, mech)) {
+    if (land(q, mech, 0.42, center)) {
       Object.assign(p, q)
       return true
     }
