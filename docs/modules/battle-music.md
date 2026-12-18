@@ -4,11 +4,13 @@ The producer approved both original tracks. The workspace's Battle Music Lab com
 
 | Track | Candidate | Loop start (s) | Loop end (s) | Crossfade (s) |
 |---|---|---:|---:|---:|
-| Break Through · 147 BPM | A recommended | 5.9085 | 170.8496 | .410 |
+| Break Through · 147 BPM | A / A+ | 5.9085 | 170.8496 | .410 |
 | | B earlier motif | 30.5572 | 148.1166 | .410 |
-| Operation Breakwater · 148 BPM | A recommended | 16.6935 | 182.0940 | .405 |
+| Operation Breakwater · 148 BPM | A / A+ | 16.6935 | 182.0940 | .405 |
 | | B longer tail | 13.4509 | 185.3389 | .405 |
 
-Both tracks analyzed as G minor. Beat-aligned candidates use one beat of smoothstep crossfade on the outgoing side against the natural lead-in to the next loop start. At the last outgoing frame the samples equal the natural predecessor of the incoming frame, independently for stereo channels. Recommended loops retain most of the arrangement including its climax; B offers a different musical transition. Objective sample continuity does not guarantee perceptually natural phrasing: audition before adoption. Baseline preserves the original end-to-start wrap.
+Both tracks analyzed as G minor. Beat-aligned candidates use one beat of smoothstep crossfade on the outgoing side against the natural lead-in to the next loop start. At the last outgoing frame the samples equal the natural predecessor of the incoming frame, independently for stereo channels. A/A+ loops retain most of the arrangement including its climax; B offers a different musical transition. Objective sample continuity does not guarantee perceptually natural phrasing: audition before adoption. Baseline preserves the original end-to-start wrap.
+
+**A+ level balance.** Producer liked A but noticed the lower incoming level. Both A+ versions keep A’s exact boundaries, lift the incoming lead-in and start by up to 2 dB, and return to unity smoothly over 16 beats (6.53 s / 6.49 s). The last pre-start and first start frames share the same gain. Stereo decoded PCM checks at 48 kHz: surrounding RMS gap shrinks from 2.68 to 0.73 dB and 2.79 to 0.84 dB respectively. No file normalization, clipping or whole-track compression. Retain A for direct review.
 
 On adoption, start the first play at zero and use the same frame-rounded splice and buffer loop points for subsequent passes. Keep the approved MP3 unchanged; retain existing radio ducking, pause, resume, stop and per-round restart. Verify both maps and both Breakwater roles. The lab uses a bounded preview buffer instead of mutating the source; unit tests compare it to the shared actual-loop preparation helper. No commercial rights status changes.

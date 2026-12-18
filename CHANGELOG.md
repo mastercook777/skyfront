@@ -1,3 +1,7 @@
+## v0.5.396 — Battle Music Loop A+
+
+- Keep the selected A seams and add a local +2 dB incoming gain envelope with a four-bar release. Compare A and A+ in the Loop Lab; original music and live battle playback remain unchanged.
+
 ## v0.5.395 — Battle Music Loop Lab
 
 - Compare actual PCM seams for Break Through and Operation Breakwater in the workspace: whole-file baseline and two beat-aligned candidates per song. Preserve original files and current battle playback until producer audition.

@@ -14,7 +14,15 @@ describe('battle music loop audition',()=>{
    for(let c=0;c<2;c++){
     const a=original.getChannelData(c),b=copy.getChannelData(c),preview=sample.channels[c];
     expect(a[f.end-1]).toBe(fixture().getChannelData(c)[f.end-1]);
-    expect(b[f.end-1]).toBe(a[f.start-1]);
+    expect(b[f.end-1]).toBe(b[f.start-1]);
+    expect(b[f.start-1]).toBe(Math.fround(a[f.start-1]*10**((point.level?.boostDb??0)/20)));
+    expect(b[f.start]).toBe(Math.fround(a[f.start]*10**((point.level?.boostDb??0)/20)));
+    expect(b[f.start-f.fade]).toBe(a[f.start-f.fade]);
+    if(f.release){
+     expect(b[f.start+f.release-1]).toBe(a[f.start+f.release-1]);
+     expect(b[f.start+f.release]).toBe(a[f.start+f.release]);
+     expect(a[f.start]).toBe(fixture().getChannelData(c)[f.start]);
+    }
     expect(b[f.end-f.fade]).toBe(a[f.end-f.fade]);
     expect(preview.slice(0,8000)).toEqual(b.slice(f.end-8000,f.end));
     expect(preview.slice(8000)).toEqual(b.slice(f.start,f.start+8000));
@@ -22,6 +30,20 @@ describe('battle music loop audition',()=>{
    }
   });
  }
+ it('A+ keeps A boundaries and untouched music outside the leveling and seam windows',()=>{
+  for(const track of BATTLE_MUSIC_TRACKS){
+   const [a,plus]=track.choices,original=fixture(),copy=fixture();
+   expect({start:plus.start,end:plus.end,fade:plus.fade}).toEqual(a);
+   expect(plus.level?.releaseSeconds).toBeCloseTo(16*60/track.bpm);
+   prepareBattleLoop(copy,plus);const f=loopFrames(original,plus);
+   for(let c=0;c<2;c++){
+    const x=original.getChannelData(c),y=copy.getChannelData(c);
+    expect(y.slice(0,f.start-f.fade)).toEqual(x.slice(0,f.start-f.fade));
+    expect(y.slice(f.start+f.release,f.end-f.fade)).toEqual(x.slice(f.start+f.release,f.end-f.fade));
+    expect(y.slice(f.end)).toEqual(x.slice(f.end));
+   }
+  }
+ });
  it('keeps an exact raw whole-track wrap as baseline',()=>{
   const source=fixture(),p=buildLoopAudition(source,null);
   expect(p.channels[0].slice(0,8000)).toEqual(source.getChannelData(0).slice(-8000));
@@ -30,5 +52,6 @@ describe('battle music loop audition',()=>{
  it('rejects invalid loop frames',()=>{
   expect(()=>loopFrames(fixture(),{start:.1,end:20,fade:.4})).toThrow();
   expect(()=>loopFrames(fixture(),{start:5,end:205,fade:.4})).toThrow();
+  expect(()=>loopFrames(fixture(),{start:5,end:20,fade:.4,level:{boostDb:2,releaseSeconds:20}})).toThrow();
  });
 });

@@ -2,7 +2,7 @@ import {BATTLE_MUSIC_TRACKS,buildLoopAudition,type BattleMusicTrack} from './bat
 import {audioContext} from './runtime-audio';
 const byId=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
 const tracks=byId('tracks'),status=byId('status'),now=byId('now'),stopButton=byId<HTMLButtonElement>('stop'),progress=byId('progress'),bar=progress.querySelector<HTMLElement>('.bar')!;
-const labels=['原版 · 整曲循环','候选 A · 推荐','候选 B · 备选'];
+const labels=['原版 · 整曲循环','候选 A · 原版','候选 A+ · 音量平衡','候选 B · 备选'];
 let generation=0,active:AudioBufferSourceNode|null=null,gain:GainNode|null=null,raf=0,cache:{id:string,buffer:AudioBuffer}|null=null,abort:AbortController|null=null;
 const clock=(sec:number)=>Math.floor(sec/60)+':'+(sec%60).toFixed(2).padStart(5,'0');
 function displayProgress(fraction:number){const p=Math.min(100,Math.max(0,fraction*100));bar.style.width=p+'%';progress.setAttribute('aria-valuenow',String(Math.round(p)));}
@@ -51,8 +51,8 @@ BATTLE_MUSIC_TRACKS.forEach((track,i)=>{
  const choices=document.createElement('div');choices.className='choices';
  labels.forEach((label,index)=>{
   const button=document.createElement('button');button.type='button';button.dataset.track=track.id;button.dataset.choice=String(index);
-  const title=document.createElement('span');title.textContent='▶ '+label;if(index===1)title.className='rec';
-  const note=document.createElement('small'),point=track.choices[index-1];note.textContent=point?clock(point.end)+' → '+clock(point.start):'曲尾 → 曲首';
+  const title=document.createElement('span');title.textContent='▶ '+label;if(index===2)title.className='rec';
+  const note=document.createElement('small'),point=track.choices[index-1];note.textContent=point?.level?'+2 dB · 四小节复原':point?clock(point.end)+' → '+clock(point.start):'曲尾 → 曲首';
   button.append(title,note);button.addEventListener('click',()=>void play(track,index,button));choices.append(button);
  });
  section.append(choices);tracks.append(section);
