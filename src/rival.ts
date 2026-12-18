@@ -1,3 +1,4 @@
+import {SquadBay,planSquad} from './squad';
 import {RivalStrategy} from './rival-strategy';
 import {canCapture} from './capture';
 import {applyArmorUpgrade,countDownRespawn,respawnSeconds} from './match';
@@ -50,8 +51,10 @@ export class Rival{
  }
  private sync(){for(const m of this.cargoModels){this.cargoMount.remove(m);disposeUnit(m);}this.cargoModels=this.cargo.map((c,i)=>{const m=model(c,true);m.userData.carriedUnit=true;m.scale.setScalar(cargoScale(c.id));m.position.set((i-(this.cargo.length-1)/2)*1.1,-1,-.55);this.cargoMount.add(m);return m;});}
  private loseCargo(){for(const c of this.cargo)this.report.add('orange',c.id,'cargoLost');for(const u of this.carried.values())disposeUnit(u.root);this.carried.clear();this.cargo=[];this.sync();this.liftPlan=null;this.liftGoal=null;this.liftWait=0;this.liftDeadline=0;}
+ readonly squad=new SquadBay();
  strategy=new RivalStrategy();
  reset(options?:ConstructorParameters<typeof RivalStrategy>[0]){
+  this.squad.reset();
   this.strategy=new RivalStrategy(options);
   this.composition.reset();this.resetMeleeEscape();Object.assign(this.vanguardAI,vanguardStats());this.rushTime=this.rushCooldown=this.pressTime=0;this.pressLane=0;Object.assign(this.bastionAI,bastionStats());this.finishTime=this.finishCooldown=0;this.finishAwaitKill=this.defensiveSalvo=false;this.airCd=0;this.airTrack=undefined;this.loseCargo();this.freshDeployed=this.fieldDeployed=this.fieldLoaded=this.liftClock=0;this.recentLift=new WeakMap();this.hero.reset();this.melee.reset();this.mech?.equipment.reset();this.bastion?.reset();this.hp=this.maxHp=baseHeroHP(this.frame);this.ground=false;this.form=0;this.credits=START_CREDITS;this.capacity=3;this.queue=[];this.ready=[];this.cargo=[];this.sync();this.state='SUPPLY';this.lane=0;this.heading=-Math.PI/2;this.respawn=this.cd=this.cursor=this.deployed=this.kills=this.decision=this.load=this.walk=0;this.dispatchClock=1.5;this.autoDeployed=0;this.tactics.reset();this.counterLane=null;this.counterTime=0;this.escortLane=null;this.escortTime=0;this.dock=null;this.nav=navigator();this.formHold=this.lostContact=0;this.recoverySite=null;this.root.position.set(HQ_X-13,5,0);this.root.visible=true;this.transformation?.update(0,true);if(this.bastion){this.root.rotation.y=this.heading;this.bastion.pose(0);}}
  stock(c:Card){return this.ready.filter(q=>q.id===c.id).length;}
@@ -161,10 +164,12 @@ export class Rival{
  }
   pickupField(combat:Combat,u:Enemy){
   if(this.hp<=0||this.ground||this.form>=.05||this.cargo.length>=this.capacity||Math.hypot(u.root.position.x-this.root.position.x,u.root.position.z-this.root.position.z)>FIELD_PICKUP_RADIUS||!combat.extractForAirlift(u))return false;
+  this.squad.recover(u);
   this.carried.set(this.cargo.length,u);this.cargo.push(u.card);this.fieldLoaded++;this.report.add('orange',u.card.id,'loaded');this.sync();return true;
  }
  drop(combat:Combat,friends:Soldier[]=[]){
   const p=this.root.position;if(this.ground||this.form>=.05||!walkable(p.x,p.z))return 0;
+  const plan=planSquad(this.cargo,this.carried),landed=new Map<number,Enemy>();
   const remaining:Card[]=[],retained=new Map<number,Enemy>();let n=0;
   for(const [i,c] of this.cargo.entries()){
    const u=this.carried.get(i),x=T.MathUtils.clamp(p.x+(i-(this.cargo.length-1)/2)*2,-LIMIT_X+1,LIMIT_X-1),z=T.MathUtils.clamp(p.z+(i%2)*1.2,-LIMIT_Z+1,LIMIT_Z-1);
@@ -172,8 +177,10 @@ export class Rival{
    const origin=u?{x:u.root.position.x,z:u.root.position.z}:undefined;
    const ok=!!pos&&(u?combat.restoreAirlift(u,pos.x,pos.z,this.lane,fall):combat.spawnUnit(c,pos.x,pos.z,this.lane,fall,this.hero.has('shield')));
    if(!ok){if(u)retained.set(remaining.length,u);remaining.push(c);continue;}
+   landed.set(i,u??combat.enemies[combat.enemies.length-1]);
    if(u){this.fieldDeployed++;this.recentLift.set(u,this.liftClock+24);}else this.freshDeployed++;this.report.add('orange',c.id,u?'transfer':'freshDrop');this.tactics.noteDrop(u??combat.enemies[combat.enemies.length-1],'orange',origin);n++;
   }
+  this.squad.unload(plan,landed);
   this.cargo=remaining;this.carried=retained;this.deployed+=n;this.sync();return n;
  }
  private eligibleLift(u:Enemy){return canTransport(u.card.id)&&(this.recentLift.get(u)??0)<=this.liftClock;}
@@ -193,6 +200,7 @@ export class Rival{
   return true;
  }
  update(dt:number,territory:Territory,combat:Combat,match:Match,friends:Soldier[],px:number,pz:number,playerGround:boolean,playerAirborne=!playerGround,playerAltitude=5){
+  this.squad.tick(dt);
   this.playerX=px;this.playerZ=pz;this.playerOnGround=playerGround;this.playerY=playerGround?1.5:this.bastion?playerAltitude:5;this.produce(dt,territory,combat,match.elapsed,friends);
   const p=this.root.position;
   if(this.hp<=0||this.respawn>0){this.resetMeleeEscape();this.rushTime=this.rushCooldown=this.pressTime=0;this.pressLane=0;this.finishTime=this.finishCooldown=0;this.finishAwaitKill=this.defensiveSalvo=false;this.hp=0;this.melee.reset();this.mech?.equipment.reset();this.bastion?.reset(false);

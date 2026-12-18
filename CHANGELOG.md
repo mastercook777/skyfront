@@ -1,3 +1,7 @@
+## v0.5.377 — Tactical squad drops
+- Automatically recognize three-unit airlift combinations. The fourth slot can complete a squad, with the remaining unit deploying normally. Both pilots have one active squad each and units cannot be enhanced twice.
+- Show participating slots, effects and remaining time in the existing cargo controls. Add optional preloaded review links and squad history in battle reports.
+
 ## v0.5.376 — Rival opening and field strategy
 - Coordinate the first paid wave with an airlift, ground escort or pilot interception. Reassess lanes, respond to armor with repair support and adjust production to opposing air and ground forces.
 - Include planned orders, first dispatches and the first landing in copied battle reports. Add optional strategy and reaction settings for direct match reviews.

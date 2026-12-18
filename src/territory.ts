@@ -1,4 +1,5 @@
 import {isAir} from './air';
+import {squadCapture} from './squad';
 import {capturePower,captureRole,OUTPOST_CAPTURE_RADIUS} from './capture';
 import * as T from 'three';
 import {RepairNetwork} from './repair-sites';
@@ -38,8 +39,8 @@ export class Territory{
    const enemies=combat.enemies.filter(e=>e.hp>0&&e.fall===0&&!e.carried&&!isAir(e.card.id)&&inZone(e.root.position.x,e.root.position.z));const foes=enemies.length;const enemyInfantry=capturePower(enemies);
    p.contested=friends.length>0&&foes>0;p.threatened=foes>0;p.orangeThreatened=friends.length>0;
    if(!p.contested){
-    if(infantry){p.progress=Math.min(1,p.progress+dt*Math.min(2,infantry)/5);}
-    else if(enemyInfantry){p.progress=Math.max(-1,p.progress-dt*Math.min(2,enemyInfantry)/5);}
+    if(infantry){p.progress=Math.min(1,p.progress+dt*squadCapture(friends,infantry)/5);}
+    else if(enemyInfantry){p.progress=Math.max(-1,p.progress-dt*squadCapture(enemies,enemyInfantry)/5);}
     else if(p.owner==='neutral'){p.progress*=Math.exp(-dt*.2);}
     else {const target=p.owner==='blue'?1:-1;p.progress+=(target-p.progress)*Math.min(1,dt*.6);}
     if(p.owner==='orange'&&p.progress>=0){p.owner='neutral';p.supplyTime=0;}

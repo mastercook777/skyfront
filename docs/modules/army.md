@@ -4,6 +4,19 @@
 
 The producer accepted both eight-role armies on 2026-12-15. [Compare the approved portraits and match models](https://mastercook777.github.io/skyfront/battle-review.html#units). `army.model` calls `createBattleUnitModel` for player, rival and cargo. Blue carries single ivory bands and orange paired gold bands. Preserve readable shoulders, skirts, repair joints, wheel hubs and helicopter fan. Batch paint by pivot. Keep lamps, glass and steel distinct. Dispose instance geometry and retain shared templates. Actual displacement drives steps and tracks. Health bars hide on healthy and falling units. The opening retains `createUnitModel`.
 
+## Tactical squads · v0.5.377
+
+LOAD and DROP keep the same inputs. A matching cargo shows the name and highlights three slot indicators. The expanded bay tries slots 123, 124, 134, 234 in order, skipping units already enhanced. The fourth unit deploys normally. The three selected units must deploy together. A blocked or partial landing that excludes one of them cannot silently switch the trio. Only these three gain the effect for 15 seconds at touchdown.
+
+| Two matching roles | Main effect | As a third role in another group |
+|---|---|---|
+| Armor (tank, heavy tank) | 20% less incoming damage | 10% less incoming damage |
+| Raid (infantry, rocket) | +20% movement and +25% outpost capture for participating capturers | +15% movement |
+| Fire (artillery, AA) | +25% main weapon fire rate | +12% main weapon fire rate |
+| Repair | No primary | +40% repair frequency for the repair vehicle |
+
+Three of a kind use the main effect once. One armor, one fire and one repair unit form COMBINED with 10% damage reduction, 10% faster fire and 40% faster repairs. The capture bonus respects contested posts. Shields remain separate. A small gold mark identifies enhanced units. Reboarding ends that member's buff forever. A pilot's one active squad stays in force until timeout or the last member is lost or recovered. Other drops remain ordinary and never activate later. The AI uses the same eligibility on its existing deliveries. Copied reports include squads.blue and squads.orange activation history.
+
 ## Shared production and capture
 
 Each side chooses five of eight roles. Use `army.ts` for the catalog, `logistics.ts` for service and dispatch, `territory.ts` and `capture.ts` for ownership, and `rival.ts` for opposing inventory. Each team starts with 280 credits and earns 15/18/20/21 per second for 0/1/2/3 posts. One shared queue and paid stock pool per side. One toggle per role controls production and dispatch. Disabling a role preserves paid jobs, stock and deployed units. Reserve one is optional and off by default.

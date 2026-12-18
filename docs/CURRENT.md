@@ -1,6 +1,12 @@
-# Current handoff — v0.5.376
+# Current handoff — v0.5.377
 
 Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Tactical squads · v0.5.377
+
+[Play](https://mastercook777.github.io/skyfront/game.html?prepare=1&rev=377) · [Four slots](https://mastercook777.github.io/skyfront/game.html?squadReview=four&rev=377) · [Armor](https://mastercook777.github.io/skyfront/game.html?squadReview=armor&rev=377) · [Combined](https://mastercook777.github.io/skyfront/game.html?squadReview=combined&rev=377)
+
+Use normal LOAD and DROP. Optional review links start with cargo aboard and mark reports as samples. See [army](modules/army.md) for the 15-second effects and fourth-slot priority. Thirty controlled 12-second trials covered five loads on all three lanes with and without effects. In human play, check slot legibility and the strength of fire support. Baseline balance is provisional.
 
 ## Rival field strategy · v0.5.376
 
