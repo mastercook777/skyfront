@@ -1,3 +1,4 @@
+import { AcePresentation } from './presentation'
 import { shuttle } from './shuttle'
 import { step, defaults, PILOT_TICK } from '../sim'
 import { expect, it, describe } from 'vitest'
@@ -515,6 +516,72 @@ describe('Breakwater', () => {
     expect(b.enemies(h, 200).every((o) => o.s === -1)).toBe(true)
   })
 })
+describe('Breakwater movement and presentation', () => {
+  for (const frame of ['vanguard', 'bastion'] as const) {
+    it(frame + ' retreats under fire then turns its chassis into lateral travel', () => {
+      const b = new Battle('pilot', frame, 609236, 0, 'fixture')
+      const h = Object.assign(b.player, { down: true, form: 1, x: -24, z: 36, angle: Math.PI / 2 })
+      const target = new Troop(-1, pt(-15, 36), deck[1], 36)
+      b.objects = [h, target]
+      const move = (x: number, z: number) => {
+        target.x = h.x + 9
+        target.z = h.z
+        h.cd = Math.max(0, h.cd - PILOT_TICK)
+        b.drive(h, { ...controls(), x, z })
+      }
+      loop(32, () => move(0, 0))
+      loop(60, () => move(-1, 0))
+      expect(h.backstep.blend).toBe(1)
+      expect(h.vx).toBeCloseTo(-8, 2)
+      expect(h.angle).toBeCloseTo(Math.PI / 2)
+      loop(40, () => move(0, 1))
+      expect(h.backstep.blend).toBe(0)
+      const speed = frame === 'bastion' ? 8 : 12
+      expect(h.vz).toBeCloseTo(speed * (1 - Math.exp(-40 * PILOT_TICK * defaults.acceleration)), 6)
+      expect(Math.sin(h.angle)).toBeCloseTo(0, 1)
+      expect(h.aim).toBe(target)
+    })
+  }
+  it('samples the chassis and gait distance together, wrapping yaw and resetting on respawn', () => {
+    const h = fixture().player
+    const pose = new AcePresentation()
+    Object.assign(h, { x: 4, z: 8, distance: 1, angle: Math.PI - 0.02 })
+    pose.beforeStep(h)
+    Object.assign(h, { x: 4.2, distance: 1.2, angle: -Math.PI + 0.02 })
+    const p = pose.sample(h, PILOT_TICK / 2)
+    expect(p.x).toBeCloseTo(4.1)
+    expect(p.distance).toBeCloseTo(1.1)
+    expect(p.heading).toBeCloseTo(Math.PI)
+    expect(h.x).toBe(4.2)
+    h.life++
+    h.x = -70
+    expect(pose.sample(h, 0).x).toBe(-70)
+  })
+  it('holds the selected fire sector through a lateral step and commits it on release', () => {
+    const b = new Battle('pilot', 'bastion', 609236, 0, 'fixture')
+    const h = Object.assign(b.player, { down: true, form: 1, x: -24, z: 36 })
+    const target = new Troop(-1, pt(-15, 36), deck[1], 36)
+    b.objects = [h, target]
+    loop(26, () => b.drive(h, { ...controls(), fire: true, x: 1, aim: 0 }))
+    expect(h.barrage.preparing).toBe(true)
+    expect(h.barrage.heading).toBe(0)
+    expect(b.effects.filter((e) => e.kind === 'gun')).toHaveLength(0)
+    b.drive(h, { ...controls(), release: true })
+    expect(h.barrage.active).toBe(true)
+    expect(h.angle).toBe(0)
+    expect(h.vx).toBe(0)
+  })
+  it('keeps the Gatling shot visible against a protected target without dealing damage', () => {
+    const b = new Battle('pilot', 'bastion', 609236, 0, 'fixture')
+    const h = Object.assign(b.player, { form: 1, down: true, x: -22, z: 36 })
+    const target = Object.assign(b.aces[2], { form: 1, down: true, x: -12, z: 36, immune: 2 })
+    b.objects = [h, target]
+    loop(30, () => b.drive(h, controls()))
+    expect(b.effects.some((e) => e.source === h && e.kind === 'gun')).toBe(true)
+    expect(b.hits).toHaveLength(0)
+  })
+})
+
 describe('Breakwater shared weapon sequencing', () => {
   for (const frame of ['vanguard', 'bastion'] as const)
     it(frame + ' follows the 1v1 velocity curve through landing and takeoff', () => {

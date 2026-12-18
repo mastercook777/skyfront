@@ -10,6 +10,8 @@ import * as T from 'three'
 import { SceneScope } from '../scene-scope'
 import { sceneCanvas } from '../scene-webgl'
 import { PadInput, padKeys as K, connectedPad, padFocus, padConfirm, padClearSelection } from '../gamepad'
+import { PILOT_TICK } from '../sim'
+import { salvoDragHeading } from '../bastion/full-salvo'
 import { Battle, controls, type Job } from './battle'
 import { clamp, dist, pt, laneName } from './map'
 import { health, layout, prepare, el, hud, setup, show, clock } from './hud'
@@ -58,6 +60,16 @@ const button = (id: string, fn: () => void) => {
   el(id).onclick = fn
 }
 let pendingLoad = false
+const aimRay = new T.Raycaster()
+const aimPlane = new T.Plane(new T.Vector3(0, 1, 0), 0)
+const aimHit = new T.Vector3()
+let cursor: T.Vector2 | undefined
+function aimAtCursor() {
+  if (!cursor || !view) return
+  aimRay.setFromCamera(cursor, view.cam)
+  if (aimRay.ray.intersectPlane(aimPlane, aimHit) && dist(aimHit, b.player) > 0.4)
+    input.aim = Math.atan2(aimHit.x - b.player.x, aimHit.z - b.player.z)
+}
 type Trigger = 'keyboard' | 'pointer' | 'pad'
 let trigger: Trigger | undefined
 function beginFire(source: Trigger) {
@@ -73,12 +85,14 @@ function endFire(source: Trigger, release = true) {
   input.release = release
   if (source === 'pointer') {
     aim = -1
+    cursor = undefined
     const guide = el('missile').querySelector<HTMLElement>('.salvoAimGuide')
     if (guide) guide.hidden = true
   }
 }
 function clear() {
   trigger = undefined
+  cursor = undefined
   pendingLoad = false
   keys.clear()
   const guide = document.querySelector<HTMLElement>('.salvoAimGuide')
@@ -570,7 +584,11 @@ function point(e: PointerEvent) {
       z = e.clientY - (mouse ? innerHeight / 2 : anchor.z)
     const d = logicalDelta(x, z, screenSize.rotated)
     const gap = Math.hypot(d.x, d.y)
-    if (gap > 9) input.aim = Math.atan2(d.x, d.y)
+    if (mouse && b.player.heavy && view) {
+      cursor ??= new T.Vector2()
+      cursor.set((2 * d.x) / view.w, (-2 * d.y) / view.h)
+      aimAtCursor()
+    } else input.aim = salvoDragHeading(d.x, d.y, input.aim)
     const guide = el('missile').querySelector<HTMLElement>('.salvoAimGuide')
     if (guide && b.player.heavy) {
       guide.hidden = false
@@ -677,6 +695,7 @@ function controller() {
   const held = (k: string) => Number(keys.has(k))
   input.x = j.x + joy.x + held('d') + held('arrowright') - held('a') - held('arrowleft')
   input.z = j.z + joy.z + held('s') + held('arrowdown') - held('w') - held('arrowup')
+  if (cursor) aimAtCursor()
   if (input.fire && aim === -1 && Math.hypot(input.x, input.z) > 0.25)
     input.aim = Math.atan2(input.x, input.z)
 }
@@ -690,19 +709,22 @@ function loop(now: number) {
     view.render(dt, clamp(1 - entry / 3.5))
     if (entry >= 3.5) handoff()
   } else if (state === 'live' && view) {
-    acc += dt
-    while (acc >= 1 / 60 && b.match.outcome === 'playing') {
+    // Match the production frame budget after a browser stall.
+    const elapsed = Math.min(0.08, dt)
+    acc += elapsed
+    while (acc + 1e-10 >= PILOT_TICK && b.match.outcome === 'playing') {
+      view.beforeStep()
       if (pendingLoad && !input.load) b.tick({ ...input, load: true })
       else b.tick(input)
       if (trigger && b.player.heavy && !b.player.salvoReady) endFire(trigger, false)
       pendingLoad = false
-      acc -= 1 / 60
+      acc = Math.max(0, acc - PILOT_TICK)
       input.transform = input.drop = input.release = input.active = false
       if (!input.fire) input.aim = NaN
       for (const e of b.effects) {
         const d = dist(e.a, b.player)
         if (['horn', 'rail', 'charge', 'ramp'].includes(e.kind)) radio?.play(e.kind)
-        if ((d < 72 || map) && view.effects.length < 180) view.effects.push({ ...e, start: view.clock + dt })
+        if (d < 72 || map) view.enqueue(e)
       }
       if (b.lev && b.lev.brace === 0 && b.ticks % 12 === 0)
         radio?.play('step', clamp(1 - dist(b.lev, b.player) / 40))
@@ -722,7 +744,7 @@ function loop(now: number) {
       },
       map,
     )
-    view.render(dt, 0, map)
+    view.render(elapsed, 0, map, undefined, undefined, acc)
     health(view)
     fps += (1 / Math.max(0.005, dt) - fps) * 0.08
     el('fps').textContent = String(Math.round(fps))

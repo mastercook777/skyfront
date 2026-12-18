@@ -272,8 +272,21 @@ export class BattleFX{
  }
  march(root:T.Object3D,dt:number,heavy:boolean){const time=(this.marchClock.get(root)??0)+dt;if(time<(heavy?.24:.4)){this.marchClock.set(root,time);return;}this.marchClock.set(root,0);const p=root.position.clone();this.onGroundDisturbance?.(p.x,p.z,heavy?2.1:1.2,heavy?.62:.28);if(this.clouds.length>43||this.terrain.isWater(p.x,p.z))return;p.y=this.terrain.surfaceY(p.x,p.z)+.18;this.cloud(p,this.terrain.groundSurface(p.x,p.z)==='road'?0xb6b3a6:0xb6a387,heavy?.38:.18,heavy?1.5:.68,heavy?.7:.38,new T.Vector3(.15,.12,.09),heavy?.46:.30,.48);}
  pulse(pos:T.Vector3,c=color.blue,size=5){this.particle(new T.Vector3(pos.x,.3,pos.z),c,.8,size,.65,new T.Vector3(),true);for(let i=0;i<5;i++){const a=i*1.257;this.particle(pos.clone(),c,.17,.08,.5,new T.Vector3(Math.cos(a)*3,3,Math.sin(a)*3));}}
- shot(a:T.Vector3,b:T.Vector3,enemy=false,weapon:Weapon='bullet',sound?:Sound,id:WeaponId=legacyWeapon[weapon],cosmetic=false,audible=true){
+ shot(a:T.Vector3,b:T.Vector3,enemy=false,weapon:Weapon='bullet',sound?:Sound,id:WeaponId=legacyWeapon[weapon],cosmetic=false,audible=true,localFire=false){
   const trajectory=weapons[id].trajectory;
+  // A local pair needs two flashes per barrel even in a saturated effects pool.
+  // Recycle expendable particles and cosmetic rounds only, never gameplay hits.
+  if(localFire){
+   while(this.particles.length>178){
+    const i=this.particles.findIndex(p=>!p.flashStretch);
+    // With only flashes left recycle the oldest one, never the new barrel.
+    this.release(this.particles.splice(Math.max(0,i),1)[0].mesh);
+   }
+   if(this.projectiles.length>=96){
+    const i=this.projectiles.findIndex(p=>p.cosmetic);
+    if(i>=0)this.removeProjectile(this.projectiles.splice(i,1)[0]);
+   }
+  }
   if(audible)battleAudio.play(sound??weapons[id].sound,a);
   const c=trajectory.glow,heavy=weapon==='shell'||weapon==='artillery',dir=b.clone().sub(a).normalize();
   const signature=fireSignatures[id];
@@ -304,6 +317,15 @@ export class BattleFX{
   const traceOnly=trajectory.body==='traceOnly';const trace=new T.Mesh(traceOnly?taperedTracerGeo:tracerGeo,new T.MeshBasicMaterial({color:c,transparent:true,opacity:traceOnly?.88:solid?.65:.87,depthWrite:false,toneMapped:solid,blending:trajectory.motion==='beam'?T.AdditiveBlending:T.NormalBlending}));trace.name='battle-tracer';trace.visible=false;this.scene.add(mesh,trace);
   const distance=a.distanceTo(b),life=flightTime(trajectory,distance);let halo:T.Mesh|undefined;
   if(trajectory.motion==='beam'){halo=new T.Mesh(tracerGeo,new T.MeshBasicMaterial({color:c,transparent:true,opacity:.34,depthWrite:false,blending:T.AdditiveBlending}));halo.name='battle-beam-halo';this.scene.add(halo);const delta=b.clone().sub(a);for(const m of [trace,halo]){m.position.copy(a).lerp(b,.5);m.quaternion.setFromUnitVectors(up,dir);m.scale.set(m===trace?.10:trajectory.trailWidth,delta.length(),m===trace?.10:trajectory.trailWidth);m.visible=true;}trace.name='battle-beam';(trace.material as T.MeshBasicMaterial).color.setHex(0xe9ffff);this.impact(b,weapon);}
+  // A near trace-only round may expire before the next display refresh.
+  // Prime its visible segment without advancing impact time.
+  if(localFire&&traceOnly&&distance>.001){
+   const length=distance*Math.min(.5,1/(120*life));
+   trace.position.copy(a).addScaledVector(dir,length*.5);
+   trace.quaternion.setFromUnitVectors(up,dir);
+   trace.scale.set(trajectory.trailWidth,length,trajectory.trailWidth);
+   trace.visible=true;
+  }
   this.projectiles.push({gatling,salvo:id==='bastionSalvo',mesh,trace,start:a.clone(),end:b.clone(),age:0,life,trajectory,distance,weapon,enemy,cosmetic,halo});
  }
  private gatlingImpact(end:T.Vector3,normal:T.Vector3){

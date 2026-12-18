@@ -1,3 +1,8 @@
+## v0.5.398 — Breakwater · Ground movement and firing
+
+- Use the original pilot controls and reverse gait. Turn into lateral travel while keeping weapons on target. Synchronize the camera, feet, chassis and health markers between simulation ticks.
+- Preserve local muzzle flashes and short tracers under load. Aim Full Salvo against the ground plane, retain the selected sector on release and keep the standard battle framing.
+
 ## v0.5.397 — Breakwater A+ overlap polish
 
 - Correct the brief one-beat energy dip noticed just before the Breakwater loop boundary with an equal-power overlap. Preserve the selected timing, incoming gain envelope, other candidates, original music and live battle playback.

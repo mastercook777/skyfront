@@ -179,19 +179,11 @@ export function health(view: View) {
   const stack: { x: number; y: number }[] = []
   view.b.aces.forEach((a, i) => {
     const node = el('ace' + i)
-    marks[i](
-      view.cam,
-      { x: a.x, z: a.z, y: a.floorY },
-      a.form,
-      view.w,
-      view.h,
-      a.hp,
-      a.max,
-      a.hero.level,
-      true,
-    )
+    const { x, z } = view.rigs[i].presentation.pose
+    const point = { x, z, y: a.floorY }
+    marks[i](view.cam, point, a.form, view.w, view.h, a.hp, a.max, a.hero.level, true)
     if (node.hidden) return
-    const pos = heroHealthPosition(view.cam, { x: a.x, y: a.floorY, z: a.z }, a.form, view.w, view.h)
+    const pos = heroHealthPosition(view.cam, point, a.form, view.w, view.h)
     const { w, h, masks } = view
     const choices = []
     for (const dx of [0, -80, 80])

@@ -14,6 +14,13 @@ port.ts, landing.ts and view.ts own the scene. shell.ts and hud.ts use productio
 
 Producer approved Operation Breakwater (A Take 1), generated with Suno, [song](https://suno.com/song/5d56e673-f162-45be-ae08-a29843146191). Exact downloaded master: `public/audio/breakwater/operation-breakwater-a1.mp3`, 4,409,583 bytes, 190.008 s, SHA-256 `e201840b45c083ec1361bb18b7abb20c41e91e2ce2df35301919bc315601df9e`. Free-plan asset approved only for this personal, non-monetized laboratory build; commercial use requires separate authorization. No changes to the opening or 1v1 music. Arm the media element on deploy, open its gain at live handoff and seek to zero. Preserve the existing 48% music level, 24% during radio, loop, pause and reset.
 
+## 398 checks
+
+- Use the original battlefield and harbor at the same viewport. Place a tank 9 m ahead. Hold reverse while firing, switch to lateral motion, then stop. Both frames retreat at 8 m/s. Vanguard resumes 12 m/s and Bastion 8 m/s. Verify lower-body yaw, foot contact and independent gun aim. At a wall the blocked velocity component must clear.
+- The movement step takes harbor bounds of ±90 and ±56. The original scene retains the default bounds. RetreatController selects and blends reverse motion. Use the shipped Vanguard reverse cycle and Bastion ankle trajectories. Full Salvo owns the guns while aiming. Check that both thumb drag and pointer aim keep the sector through release.
+- Every fixed tick snapshots each pilot before movement. Interpolate position, shortest yaw and travel distance together. Check the camera, rig, shadows, sector, lock origin and health at 60/120 Hz. Respawn and jumps reset history. Cap stall recovery at 80 ms as in the original scene.
+- Compare the two muzzle sockets at a 79 ms display interval and with 96 cosmetic projectiles and 180 particles in use. The local barrels get launch-frame tracers and recycle old cosmetic effects. Keep impact time and damage independent. Protected targets must not take damage.
+
 ## 394 checks
 
 - Follow the player to all four service pads and both HQs. At rest the mech torso should be centered, with pad text clear of the body. Allow water beyond the field of play. Keep the 0.20 s lead, overview, entry and playable bounds. In flight keep the original ground target, altitude and clearance. Use the aircraft shadow alone while loaded, scanning or climbing over a tower. Check the transform and drop buttons independently.

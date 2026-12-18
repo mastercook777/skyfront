@@ -4,13 +4,13 @@ export const defaults = {speed:18, acceleration:8, altitude:5, zoom:1, mechSpeed
 export type Config = typeof defaults;
 export type Pilot = Vec & {vx:number;vz:number;heading:number};
 export const start = ():Pilot => ({x:-HQ_X+13,z:0,vx:0,vz:0,heading:Math.PI/2});
-export function step(p:Pilot,input:Vec,c:Config,dt:number,facing?:number){
+export function step(p:Pilot,input:Vec,c:Config,dt:number,facing?:number,limitX=LIMIT_X,limitZ=LIMIT_Z){
   const magnitude=Math.max(1,Math.hypot(input.x,input.z));
   const a=1-Math.exp(-c.acceleration*dt);
   p.vx+=(input.x/magnitude*c.speed-p.vx)*a;
   p.vz+=(input.z/magnitude*c.speed-p.vz)*a;
-  p.x=Math.max(-LIMIT_X,Math.min(LIMIT_X,p.x+p.vx*dt));
-  p.z=Math.max(-LIMIT_Z,Math.min(LIMIT_Z,p.z+p.vz*dt));
+  p.x=Math.max(-limitX,Math.min(limitX,p.x+p.vx*dt));
+  p.z=Math.max(-limitZ,Math.min(limitZ,p.z+p.vz*dt));
   if(Math.hypot(p.vx,p.vz)>.12){
     const target=facing??Math.atan2(p.vx,p.vz);
     const delta=Math.atan2(Math.sin(target-p.heading),Math.cos(target-p.heading));

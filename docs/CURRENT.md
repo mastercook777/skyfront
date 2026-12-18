@@ -1,4 +1,4 @@
-# Current handoff — v0.5.397
+# Current handoff — v0.5.398
 
 Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -9,6 +9,8 @@ Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [
 ## Breakwater · 2v2
 
 Lab only. [Commander](https://mastercook777.github.io/skyfront/breakwater.html?role=commander) · [Pilot](https://mastercook777.github.io/skyfront/breakwater.html?role=pilot). [Mode contract and balance evidence](modules/breakwater.md). Versions 386–388 improved the harbor, restored locked landscape and two-thumb transformation, and corrected landing feedback. Keep the main menu unchanged.
+
+**398 · ground motion and gun feedback.** Breakwater now uses the production pilot step, retreat controller and interpolated position. Test backpedaling, lateral fire, crowded muzzle effects and a slow frame with both rigs. [Checks and control ownership](modules/breakwater.md#398-checks). Preserve the music audition and main menu.
 
 **394 · edge framing and combat input.** Follow the local frame through the harbor perimeter, keep deck labels off its body and use the aircraft shadow alone for positioning. Match the first map’s player speed through transformation. Ignore Bastion aim until a new valid ground press. Hide squad rings with their unit roots. Chrome checks include all four service pads, both HQs, flight boundaries, loaded flight and offscreen squad re-entry. See the [map checklist](https://mastercook777.github.io/skyfront/map-development.html#breakwater).
 

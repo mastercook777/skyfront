@@ -1,5 +1,21 @@
 import * as T from 'three';import {it,expect,vi} from 'vitest';import {BattleFX} from './fx';
 it('renders a moving tracer, fires structural callback once at impact, and leaves smoke/scorch',()=>{const scene=new T.Scene(),fx=new BattleFX(scene),onImpact=vi.fn();fx.onStructureImpact=onImpact;fx.shot(new T.Vector3(21,1,4),new T.Vector3(31,1,4),false,'shell');fx.update(.06);expect(scene.getObjectByName('battle-tracer')?.visible).toBe(true);expect(onImpact).not.toHaveBeenCalled();fx.update(.5);expect(onImpact).toHaveBeenCalledTimes(1);expect(fx.counts.projectiles).toBe(0);expect(fx.counts.clouds).toBeGreaterThan(0);expect(fx.counts.scars).toBe(1);fx.clear();expect(fx.counts).toEqual({particles:0,projectiles:0,clouds:0,scars:0});expect(scene.children.length).toBe(0);});
+it('makes both local barrels visible on the launch frame even in a full cosmetic pool',()=>{
+ const scene=new T.Scene(), fx=new BattleFX(scene)
+ const a=new T.Vector3(18,1,5), b=new T.Vector3(26,1,5)
+ for(let i=0;i<96;i++)fx.shot(a,b,true,'bullet',undefined,'serviceRifle',true,false)
+ expect(fx.counts.particles).toBe(180)
+ for(const z of [4,6])fx.shot(new T.Vector3(-5,2,z),new T.Vector3(1,1,5),false,'bullet','gatling','bastionGatling',true,false,true)
+ const local=(name:string)=>scene.children.filter(m=>m.name===name&&m.visible&&m.position.x<0)
+ expect(local('muzzle-flash')).toHaveLength(2)
+ expect(local('muzzle-hot-core')).toHaveLength(2)
+ expect(local('battle-tracer')).toHaveLength(2)
+ expect(fx.counts.projectiles).toBe(96)
+ expect(fx.counts.particles).toBe(180)
+ fx.update(.08)
+ expect(local('battle-tracer')).toHaveLength(0)
+ fx.clear()
+})
 it('caps dense battle effects and clears long-lived marks on reset',()=>{const fx=new BattleFX(new T.Scene());for(let i=0;i<100;i++)fx.burst(new T.Vector3(20+i*.1,0,5),true);expect(fx.counts.clouds).toBeLessThanOrEqual(72);expect(fx.counts.scars).toBe(48);expect(fx.counts.particles).toBeLessThanOrEqual(180);fx.update(60);expect(fx.counts.clouds).toBe(0);expect(fx.counts.scars).toBe(0);});
 
 it('renders a full laser beam immediately, fades it and never damages structures in preview',()=>{const scene=new T.Scene(),fx=new BattleFX(scene);fx.onStructureImpact=vi.fn();fx.shot(new T.Vector3(0,1,0),new T.Vector3(12,1,0),false,'laser','pulseLaser','pulseLaser',true);expect(scene.getObjectByName('battle-beam')?.visible).toBe(true);expect(scene.getObjectByName('battle-beam-halo')).toBeDefined();expect(scene.getObjectByName('battle-projectile')?.visible).toBe(false);fx.update(.3);expect(scene.getObjectByName('battle-beam')).toBeUndefined();expect(fx.onStructureImpact).not.toHaveBeenCalled();fx.clear();expect(scene.children.length).toBe(0);});

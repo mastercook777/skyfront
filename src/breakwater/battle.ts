@@ -12,7 +12,8 @@ import { hqRepairZone, tickProduction, balancedChoice } from '../operations'
 import { SquadBay, planSquad, squadCapture, type SquadPlan } from '../squad'
 import { canCapture, capturePower, OUTPOST_CAPTURE_RADIUS } from '../capture'
 import { HELICOPTER_ALTITUDE, canTarget, isAir, isArmor, unitDamage, airGunTarget, AIR_GUN } from '../air'
-import { defaults, PILOT_TICK as dt } from '../sim'
+import { defaults, PILOT_TICK as dt, step } from '../sim'
+import { RetreatController } from '../astra/backstep'
 import { FIELD_PICKUP_RADIUS } from '../tactical-airlift'
 import {
   type P,
@@ -175,6 +176,13 @@ export class Ace extends Body {
   focus = 0
   salvo = 0
   equipment = new Equipment()
+  readonly backstep = new RetreatController()
+  get heading() {
+    return this.angle
+  }
+  set heading(value: number) {
+    this.angle = value
+  }
   gatling = new GatlingCycle()
   allocation = new SalvoAllocation<Body>()
   eligible: Body[] = []
@@ -810,8 +818,10 @@ export class Battle {
     )
   }
   hit(a: Body, b: Body, dmg: number, kind: Cue = 'gun') {
-    if (b.immune || !b.alive) return
-    this.hits.push({ a, b, dmg })
+    if (!b.alive) return
+    // Protection blocks damage but not a real muzzle discharge.
+    if (b.immune && !(kind === 'gun' && a instanceof Ace)) return
+    if (!b.immune) this.hits.push({ a, b, dmg })
     this.fx(kind, a, b, kind === 'rail' ? 0.38 : kind === 'gun' ? 0.085 : 0.17)
   }
   volley(a: Ace, b: Body, dmg: number, delay: number, lane = 0) {
@@ -888,6 +898,7 @@ export class Battle {
         b.scan.cancel()
         b.barrage.reset()
         b.gatling.reset()
+        b.backstep.reset()
         b.blade.reset()
         b.equipment.reset()
         b.aim = undefined
@@ -1241,13 +1252,24 @@ export class Battle {
     // and cancelled aim. Never infer a speed penalty from raw button state.
     if (heavy && !h.salvo) {
       if (h.salvoReady && (i.fire || i.release)) {
-        if (!h.barrage.preparing) h.barrage.press()
+        if (!h.barrage.preparing) {
+          h.barrage.press()
+          h.barrage.aim(h.angle)
+        }
+        h.barrage.aim(i.aim)
         h.barrage.hold(i.fire ? dt : 0)
       } else h.barrage.cancel()
     }
     // Use the 1v1 player's speed curve. AI follows the rival controller.
     const flightSpeed = defaults.speed * (hero.has('engine') ? 1.2 : 1)
-    const mechSpeed = heavy ? 8 : defaults.mechSpeed
+    const aiming = heavy && h.barrage.preparing
+    const retreatEligible =
+      h.down && !h.air && !h.salvo && !aiming && !h.blade.active && h.equipment.ready('rifle')
+    const mark =
+      retreatEligible && h.aim?.alive && !h.aim.air && near(h, h.aim, defaults.range) ? h.aim : null
+    const face = h.backstep.select(h, i, mark, !!mark && !near(h, mark, h.blade.profile.range))
+    const mechSpeed =
+      face !== undefined && h === this.player ? h.backstep.speed : heavy ? 8 : defaults.mechSpeed
     const blend = h === this.player ? ease(h.form) : Number(h.down)
     const speed = (flightSpeed + (mechSpeed - flightSpeed) * blend) * (heavy ? h.barrage.speedScale() : 1)
     if (heavy && h.barrage.preparing) {
@@ -1257,17 +1279,19 @@ export class Battle {
         h.vz *= speed / v
       }
     }
-    const k = 1 - Math.exp(-dt * defaults.acceleration),
-      norm = Math.max(1, Math.hypot(i.x, i.z))
-    h.vx += ((speed * i.x) / norm - h.vx) * k
-    h.vz += ((speed * i.z) / norm - h.vz) * k
-    const next = pt(clamp(h.x + dt * h.vx, -90, 90), clamp(h.z + dt * h.vz, -56, 56))
-    if (h.form && !this.surface(next)) {
-      if (!this.surface(pt(next.x, h.z))) next.x = h.x
-      if (!this.surface(next)) next.z = h.z
+    const ox = h.x,
+      oz = h.z
+    const fixedAim = aiming ? h.barrage.heading : face
+    step(h, i, { ...defaults, speed }, dt, fixedAim, 90, 56)
+    if ((h.down || h.form > 0.35) && !this.surface(h)) {
+      if (!this.surface(pt(h.x, oz))) h.x = ox
+      if (!this.surface(h)) h.z = oz
     }
-    h.distance += dist(h, next)
-    Object.assign(h, next)
+    // Discard blocked velocity so a wall cannot animate motion or bias the camera.
+    if (h.x === ox) h.vx = 0
+    if (h.z === oz) h.vz = 0
+    h.distance += Math.hypot(h.x - ox, h.z - oz)
+    h.backstep.update(h, dt)
     // Cancel only the obsolete instruction, never a newer tactical call.
     if (
       h === this.player &&
@@ -1298,25 +1322,15 @@ export class Battle {
       } else h.scan.cancel()
     }
     h.locks = [...h.scan.state.locked]
-    if (!h.salvo) {
-      const aim =
-        heavy && h.focus
-          ? Number.isFinite(i.aim)
-            ? i.aim
-            : foes.length
-              ? toward(h, foes[0])
-              : h.angle
-          : h.form === 1 && foes.length && near(h, foes[0], 14)
-            ? toward(h, foes[0])
-            : Math.hypot(h.vx, h.vz) > 0.2
-              ? Math.atan2(h.vx, h.vz)
-              : h.angle
-      h.angle +=
-        Math.atan2(Math.sin(aim - h.angle), Math.cos(aim - h.angle)) * (h.focus && heavy ? 0.45 : 0.23)
+    // Travel controls the chassis. The upper body tracks the target independently.
+    if (!h.salvo && Math.hypot(h.vx, h.vz) <= 0.12 && !h.air) {
+      const target = foes.find((q) => !q.air && near(h, q, defaults.range) && clear(h, q))
+      const aim = aiming ? h.barrage.heading : target ? toward(h, target) : h.angle
+      h.angle += Math.atan2(Math.sin(aim - h.angle), Math.cos(aim - h.angle)) * (1 - Math.exp(-12 * dt))
     }
     if (i.release && ready) {
       if (heavy) {
-        h.barrage.aim(h.angle)
+        h.angle = h.barrage.heading
         h.barrage.release()
         h.gatling.reset()
         h.allocation.reset()
@@ -1366,6 +1380,14 @@ export class Battle {
         }
       }
       h.salvo = h.barrage.active ? FULL_SALVO_SECONDS - h.barrage.elapsed : 0
+      return
+    }
+    if (h.barrage.preparing) {
+      // Full Salvo owns the barrels while preparing, just as in the main match.
+      h.gatling.update(dt, false)
+      h.aim = undefined
+      h.blade.reset()
+      h.slash = -1
       return
     }
     const target = h.air

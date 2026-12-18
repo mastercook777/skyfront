@@ -15,9 +15,12 @@ import { BattleFX } from '../fx'
 import { battleAudio } from '../audio'
 import { HeroCrash } from '../hero-crash'
 import { airGunMuzzles, isArmor } from '../air'
-import { footContacts } from '../gait'
+import { footContacts, strideRatio } from '../gait'
+import { backstepAdvance, BACKSTEP_SPEED } from '../astra/backstep'
+import { PILOT_TICK } from '../sim'
+import { AcePresentation } from './presentation'
 import { BastionMotion } from '../bastion/motion'
-import { salvoRecoil, sweepAngle, salvoPoint } from '../bastion/full-salvo'
+import { salvoBackstepBlend, salvoRecoil, sweepAngle, salvoPoint } from '../bastion/full-salvo'
 import { mountFireControl, renderFireControl } from '../bastion/fire-control'
 import '../bastion/salvo-hud.css'
 import { LockDisplay } from '../lock-display'
@@ -47,11 +50,16 @@ function fighter(scene: T.Scene, h: Ace, fx: BattleFX, b: Battle) {
     harborTerrain(() => b.platform),
   )
   const motion = new BastionMotion()
+  const presentation = new AcePresentation()
+  const mark = new T.Vector3()
+  let tracking = false,
+    aimYaw = 0,
+    reverse = 0
+  let aimMove: P | undefined
   let previous = h.form,
     wasAlive = h.alive,
     groundSpeed = 0,
-    rotor = 0,
-    previousCD = 0
+    rotor = 0
   const root = group(scene)
   const shadow = new T.Mesh(
     new T.PlaneGeometry(h.heavy ? 9.4 : 8.8, 9.4),
@@ -65,7 +73,7 @@ function fighter(scene: T.Scene, h: Ace, fx: BattleFX, b: Battle) {
   shadow.rotation.order = 'YXZ'
   shadow.rotation.x = -Math.PI / 2
   scene.add(shadow)
-  const heavy = h.heavy ? createBastion(false) : null
+  const heavy = h.heavy ? createBastion(h === b.player && !matchMedia('(pointer: coarse)').matches) : null
   const plane = heavy ? null : createVanguardAircraft(false, false),
     mech = heavy ? null : createVanguardMech()
   const bridge = mech && plane ? createVanguardBridge(plane, mech, root) : null
@@ -77,7 +85,8 @@ function fighter(scene: T.Scene, h: Ace, fx: BattleFX, b: Battle) {
     spin = 0,
     angle = h.angle,
     bank = 0
-  const update = (t: number, dt: number, fly: number, show: boolean) => {
+  const update = (t: number, dt: number, fly: number, show: boolean, shots: number) => {
+    const sample = presentation.pose
     if (wasAlive && !h.alive && root.visible)
       crash.start(
         [root],
@@ -90,10 +99,14 @@ function fighter(scene: T.Scene, h: Ace, fx: BattleFX, b: Battle) {
       )
     if (!wasAlive && h.alive) {
       crash.clear()
+      gait?.resetContact()
       motion.reset()
+      tracking = false
+      aimMove = undefined
+      aimYaw = reverse = 0
       spin = rotor = walk = groundSpeed = 0
       angle = h.angle
-      last = h.distance
+      last = sample.distance
     }
     crash.update(dt)
     const old = previous
@@ -117,40 +130,46 @@ function fighter(scene: T.Scene, h: Ace, fx: BattleFX, b: Battle) {
     shadow.visible = root.visible && h.form < 0.92
     if (shadow.visible) {
       const f = 1 - h.form
-      const x = h.x - h.s * fly * 17,
-        z = h.z + fly * (h.job === 'commander' ? -2 : 2)
+      const x = sample.x - h.s * fly * 17,
+        z = sample.z + fly * (h.job === 'commander' ? -2 : 2)
       shadow.position.set(x, deckAt(x, z, b.platform) ? 0.047 : -1.48, z)
-      shadow.rotation.y = angle
+      shadow.rotation.y = sample.heading
       shadow.material.opacity = 0.47 * f
       shadow.scale.setScalar(0.57 + 0.43 * f)
     }
     if (!root.visible) {
-      last = h.distance
+      gait?.resetContact()
+      last = sample.distance
       return
     }
     const f = h.form,
       e = f * f * (3 - 2 * f),
       speed = fly ? 18 : Math.hypot(h.vx, h.vz)
-    const d = f > 0.98 && old > 0.98 ? Math.max(0, h.distance - last) : 0,
-      prevWalk = walk
-    groundSpeed += ((dt ? Math.min(d / dt, 16) : 0) - groundSpeed) * (1 - Math.exp(-14 * dt))
-    const stride = clamp(groundSpeed / (heavy ? 8 : 12))
-    last = h.distance
+    const d = f > 0.85 && old > 0.85 && h.down && !h.salvo ? Math.max(0, sample.distance - last) : 0
+    const prevWalk = walk
+    if (!h.down || f <= 0.85) groundSpeed = walk = 0
+    else if (h.salvo) groundSpeed *= Math.exp(-20 * dt)
+    else if (dt) groundSpeed += (Math.min(d / dt, 16) - groundSpeed) * (1 - Math.exp(-14 * dt))
+    const stride = strideRatio(groundSpeed, heavy ? 8 : 12)
+    last = sample.distance
     const y = h.floorY * (1 - fly) + (22.5 * fly + Math.sin(t * 4) * 0.12) * (1 - e)
-    root.position.set(h.x - h.s * fly * 17, y, h.z + fly * (h.job === 'commander' ? -2 : 2))
-    const da = Math.atan2(Math.sin(h.angle - angle), Math.cos(h.angle - angle))
-    angle = h.angle
+    root.position.set(sample.x - h.s * fly * 17, y, sample.z + fly * (h.job === 'commander' ? -2 : 2))
+    const da = Math.atan2(Math.sin(sample.heading - angle), Math.cos(sample.heading - angle))
+    angle = h.salvo ? h.barrage.heading : sample.heading
     bank += (clamp((-da / Math.max(0.01, dt)) * 0.05, -0.34, 0.34) - bank) * clamp(dt * 9)
     root.rotation.set(0, angle, (bank + fly * 0.26) * (1 - f), 'YXZ')
-    const aimPoint = h.salvo ? salvoPoint(h, angle, sweepAngle(h.barrage.elapsed)) : h.aim
+    const sector = h.salvo || h.barrage.preparing
+    const aimPoint = sector
+      ? salvoPoint(sample, h.barrage.heading, h.salvo ? sweepAngle(h.barrage.elapsed) : 0)
+      : h.aim
     const target =
-      aimPoint && (h.salvo || h.aim?.alive)
-        ? new T.Vector3(aimPoint.x, h.salvo ? 0.32 : height(h.aim!), aimPoint.z)
+      aimPoint && (sector || h.aim?.alive || shots)
+        ? new T.Vector3(aimPoint.x, sector ? 0.7 : height(h.aim!), aimPoint.z)
         : null
     const aim = h.blade.active
       ? h.blade.angle - angle
       : target
-        ? Math.atan2(target.x - h.x, target.z - h.z) - angle
+        ? Math.atan2(target.x - sample.x, target.z - sample.z) - angle
         : null
     if (heavy) {
       walk = heavy.advance(walk, d, stride)
@@ -162,37 +181,49 @@ function fighter(scene: T.Scene, h: Ace, fx: BattleFX, b: Battle) {
       const pose = motion.advance(
         dt,
         h.gatling.raise,
-        h.cd > previousCD && !h.air ? 1 : 0,
+        !h.air && !h.salvo ? shots : 0,
         charge,
         h.salvo ? h.barrage.elapsed : null,
       )
-      previousCD = h.cd
+      if (h.air || !pose.fire) tracking = false
+      else if (target) {
+        mark.copy(target)
+        tracking = true
+      }
+      const active = aim !== null && (pose.fire > 0 || h.blade.active)
+      const goal = active ? clamp(Math.atan2(Math.sin(aim), Math.cos(aim)), -1.15, 1.15) : 0
+      aimYaw += (goal - aimYaw) * (1 - Math.exp(-(active ? 20 : 10) * dt))
+      if (!h.salvo) {
+        reverse = h.barrage.preparing
+          ? salvoBackstepBlend(reverse, { x: h.vx, z: h.vz }, angle, dt)
+          : h.backstep.blend
+        aimMove =
+          h.barrage.preparing && speed > 0.08
+            ? {
+                x: (h.vx * Math.cos(angle) - h.vz * Math.sin(angle)) / speed,
+                z: (h.vx * Math.sin(angle) + h.vz * Math.cos(angle)) / speed,
+              }
+            : undefined
+      }
       heavy.root.position.y = -3.32 * (1 - e)
-      heavy.update(
-        f,
-        walk,
-        stride,
-        aim === null ? 0 : clamp(Math.atan2(Math.sin(aim), Math.cos(aim)), -1.15, 1.15),
-        {
-          ...pose,
-          speed,
-          spin,
-          recoil: h.salvo ? salvoRecoil(h.barrage.elapsed) : h.gatling.recoil,
-          target: h.blade.active ? null : target,
-          engine: h.hero.has('engine'),
-          bash: h.slash,
-          aimMove:
-            charge && speed > 0.08
-              ? {
-                  x: (h.vx * Math.cos(angle) - h.vz * Math.sin(angle)) / speed,
-                  z: (h.vx * Math.sin(angle) + h.vz * Math.cos(angle)) / speed,
-                }
-              : undefined,
-        },
-      )
+      heavy.update(f, walk, stride, aimYaw, {
+        ...pose,
+        speed,
+        spin,
+        recoil: h.salvo ? salvoRecoil(h.barrage.elapsed) : h.gatling.recoil,
+        target: tracking && !h.blade.active ? mark : null,
+        engine: h.hero.has('engine'),
+        bash: h.slash,
+        aimMove,
+        backstep: reverse,
+      })
     } else if (plane && mech && bridge && gait) {
       poseAircraft(plane, f, speed, t * 1000, h.hero.has('engine'))
-      walk = gait.advance(walk, d, stride)
+      const weight = h.backstep.blend
+      gait.setBackstep(weight)
+      const forward = gait.advance(0, d, stride)
+      const backward = backstepAdvance(0, d, strideRatio(groundSpeed, BACKSTEP_SPEED))
+      walk = (walk + forward + (backward - forward) * weight) % TAU
       gait.pose(
         mech,
         walk,
@@ -205,9 +236,8 @@ function fighter(scene: T.Scene, h: Ace, fx: BattleFX, b: Battle) {
         h.hero.has('twin'),
         dt,
         h.equipment,
-        h.cd > previousCD ? h.equipment.rangedWeapon : null,
+        shots ? h.equipment.rangedWeapon : null,
       )
-      previousCD = h.cd
       gait.plant(mech, walk, dt)
       if (target && mech.gun.visible) aimRifle(mech, target)
       bridge.update(f, true)
@@ -220,7 +250,7 @@ function fighter(scene: T.Scene, h: Ace, fx: BattleFX, b: Battle) {
     if (h.hp < h.max * 0.32 && Math.floor(t * 6) !== Math.floor((t - dt) * 6))
       fx.heroSmoke(at(h), 1 - h.hp / h.max)
   }
-  return Object.assign(update, { crash, root, heavy, mech })
+  return Object.assign(update, { crash, root, heavy, mech, presentation })
 }
 function cannon(parent: T.Group) {
   const a = new Kit(parent)
@@ -257,7 +287,18 @@ export class View {
   cz = 0
   w = 0
   h = 0
-  effects: (Effect & { start: number })[] = []
+  effects: Effect[] = []
+  private shots = new Uint8Array(4)
+  beforeStep() {
+    this.rigs.forEach((rig, i) => rig.presentation.beforeStep(this.b.aces[i]))
+  }
+  enqueue(e: Effect) {
+    // Preserve room for local fire even in a crowded multi-tick frame.
+    if (this.effects.length < (e.source === this.b.player ? 180 : 160)) this.effects.push(e)
+  }
+  pose(h: Ace) {
+    return this.rigs[this.b.aces.indexOf(h)].presentation.pose
+  }
   shadows = new T.InstancedMesh(
     new T.CircleGeometry(1, 20),
     new T.MeshBasicMaterial({
@@ -332,24 +373,28 @@ export class View {
     const v = new T.Vector3(p.x, y, p.z).project(this.cam)
     return pt((1 + v.x) * this.w * 0.5, (1 - v.y) * this.h * 0.5)
   }
-  render(dt: number, intro = 0, map = false, focus?: P, override?: number) {
+  render(dt: number, intro = 0, map = false, focus?: P, override?: number, remainder = PILOT_TICK) {
     if (screenSize.width !== this.w || screenSize.height !== this.h) this.resize()
     const { cam, b, scene, gl } = this,
       h = b.player
+    this.rigs.forEach((rig, i) => rig.presentation.sample(b.aces[i], remainder))
+    this.shots.fill(0)
+    for (const e of this.effects)
+      if (e.kind === 'gun' && e.source instanceof Ace) this.shots[b.aces.indexOf(e.source)]++
     const t = (this.clock += dt)
     const s = intro * intro * (3 - 2 * intro)
     const target = focus ?? (h.alive ? h : b.ally.alive ? b.ally : b.fleets[0].hq)
     const follow = target instanceof Ace ? target : h
-    const framing =
-      trainingCameraHalf(follow.form, false) * (follow.salvo || follow.barrage.preparing ? 1.16 : 1)
+    const tracked = this.pose(follow)
+    const framing = trainingCameraHalf(follow.form, false)
     const half = override ?? (map ? Math.max(59, 96 / cam.aspect) : Math.min(framing, 88 / cam.aspect))
     const snap = map || override || !b.ticks
     const a = snap ? 1 : 1 - Math.exp(-dt * 4)
     this.zoom += (half - this.zoom) * (snap ? 1 : 1 - Math.exp(-dt * 5))
     // Let the sea fill the extra screen area. Only the projected movement
     // target stops at the arena limit, never the edges of the frustum.
-    const tx = target === follow ? clamp(follow.x + follow.vx * 0.2, -90, 90) : target.x
-    const tz = target === follow ? clamp(follow.z + follow.vz * 0.2, -56, 56) : target.z
+    const tx = target === follow ? clamp(tracked.x + follow.vx * 0.2, -90, 90) : target.x
+    const tz = target === follow ? clamp(tracked.z + follow.vz * 0.2, -56, 56) : target.z
     this.cx += (tx - this.cx) * a
     this.cz += (tz - this.cz) * a
     const torso = target === follow && !map && !focus ? 2.45 * (1 - altitude(follow.form) / CRUISE) : 0
@@ -378,6 +423,7 @@ export class View {
         s,
         Math.abs(b.aces[i].x - x) < this.zoom * cam.aspect * 1.5 + 14 &&
           Math.abs(b.aces[i].z - z) < this.zoom * 2 + 8,
+        this.shots[i],
       ),
     )
     this.guns.forEach((g, i) => {
@@ -452,6 +498,7 @@ export class View {
     for (const o of [...b.aces, ...b.troops, ...b.fleets.map((q) => q.hq), ...(b.lev ? [b.lev] : [])]) {
       if (!o.hp || o.carried) continue
       if (!o.alive || (o instanceof Ace && o.form < 0.45)) continue
+      const pos = o instanceof Ace ? this.pose(o) : o
       const size =
         o instanceof Ace
           ? 2.25
@@ -467,7 +514,7 @@ export class View {
         new T.Matrix4()
           .makeRotationX(-Math.PI / 2)
           .scale(new T.Vector3(size * 1.15, size * 0.78, 1))
-          .setPosition(o.x + 0.36, deckAt(o.x, o.z, b.platform) ? 0.042 : -1.46, o.z - 0.36),
+          .setPosition(pos.x + 0.36, deckAt(pos.x, pos.z, b.platform) ? 0.042 : -1.46, pos.z - 0.36),
       )
     }
     if (b.lev) {
@@ -494,6 +541,7 @@ export class View {
   private combat(dt: number) {
     const { b, fx } = this,
       h = b.player
+    const visual = this.pose(h)
     const lock = h.scan.state
     const marker = (body: Body) => {
       const m = this.marker.get(body) ?? { root: new T.Object3D() }
@@ -501,7 +549,7 @@ export class View {
       m.root.position.set(body.x, height(body) - 1, body.z)
       return m
     }
-    this.locks.range(lock.active, h.x, h.z, dt, lock.locked.length >= lock.capacity)
+    this.locks.range(lock.active, visual.x, visual.z, dt, lock.locked.length >= lock.capacity)
     this.locks.update(
       {
         ...lock,
@@ -516,8 +564,8 @@ export class View {
       const salvo = h.barrage,
         busy = salvo.active || salvo.preparing
       this.sector.visible = busy
-      this.sector.position.set(h.x, 0.16, h.z)
-      this.sector.rotation.y = h.angle
+      this.sector.position.set(visual.x, 0.16, visual.z)
+      this.sector.rotation.y = salvo.heading
       this.sector.children[0].visible = !salvo.active
       this.control.updateSectorAnimation(this.clock * 1000, salvo.active, salvo.charge)
       renderFireControl(
@@ -548,7 +596,7 @@ export class View {
       }
       const shot = (id: WeaponId, p = from, end = to, loud = true) => {
         const profile = weapons[id]
-        fx.shot(p, end, enemy, profile.visual, profile.sound, id, true, loud)
+        fx.shot(p, end, enemy, profile.visual, profile.sound, id, true, loud, a === h)
       }
       switch (kind) {
         case 'missileScan':
@@ -700,7 +748,7 @@ export class View {
     c.font = '900 ' + font + 'px Arial'
     const pilot = b.player
     // Flight uses the same ground shadow as the original battlefield.
-    const center = pilot.alive ? this.project(pilot, pilot.y) : null
+    const center = pilot.alive ? this.project(this.pose(pilot), pilot.y) : null
     const pixelsPerMeter = h / (2 * this.zoom)
     const clearance = (3.8 - 1.45 * pilot.form) * pixelsPerMeter
     const positions: P[] = []
@@ -708,7 +756,8 @@ export class View {
     if (document.getElementById('worldLabels'))
       for (const ace of b.aces) {
         if (!ace.alive) continue
-        const p = heroHealthPosition(this.cam, { x: ace.x, z: ace.z, y: ace.floorY }, ace.form, w, h)
+        const { x, z } = this.pose(ace)
+        const p = heroHealthPosition(this.cam, { x, z, y: ace.floorY }, ace.form, w, h)
         if (p.visible) positions.push(pt(p.x, p.y - 9), pt(p.x, p.y - 24))
       }
     const badge = (p: P, y: number, str: string, col: string, ratio = -1) => {
