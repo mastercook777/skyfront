@@ -1,6 +1,10 @@
-# Current handoff — v0.5.377
+# Current handoff — v0.5.378
 
 Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Field movement and squad visibility · v0.5.378
+
+[Play](https://mastercook777.github.io/skyfront/game.html?prepare=1&rev=378) · [Both squads](https://mastercook777.github.io/skyfront/game.html?squadReview=duel&rev=378). The isolated demo starts with a scripted orange drop on B and blue cargo ready for DROP. Check color contrast on the bridge, the enemy pilot's short approach and its transition into combat. Normal opponent loading policy is unchanged. Rocket infantry on held lanes can no longer trail their own position. Both frames follow moving targets continuously at close range. Human playtest pending.
 
 ## Tactical squads · v0.5.377
 

@@ -44,7 +44,7 @@ function nearestCell(x:number,z:number,reachable=false){
   const n=idx(a,b),dd=(a-x)**2+(b-z)**2;if(grid[n]&&dd<d&&(!reachable||lineClear({x,z},{x:a,z:b}))){best=n;d=dd;}
  }return best;
 }
-function lineClear(a:Point,b:Point){
+export function lineClear(a:Point,b:Point){
  const n=Math.max(1,Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)*8));
  for(let i=0;i<=n;i++){const t=i/n;if(!walkable(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t))return false;}return true;
 }

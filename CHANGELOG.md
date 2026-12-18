@@ -1,3 +1,7 @@
+## v0.5.378 — Squad visibility and close movement
+- Add a touchdown pulse, moving team-colored rings and corresponding minimap markers to enhanced squads.
+- Prevent rocket infantry from using their own position as an escort target. Ease nearby rival movement toward the actual destination and blend walking speed for both rival frames.
+
 ## v0.5.377 — Tactical squad drops
 - Automatically recognize three-unit airlift combinations. The fourth slot can complete a squad, with the remaining unit deploying normally. Both pilots have one active squad each and units cannot be enhanced twice.
 - Show participating slots, effects and remaining time in the existing cargo controls. Add optional preloaded review links and squad history in battle reports.

@@ -52,6 +52,7 @@ import type {LossRig} from './hero-disable';
 import {HeroCrash} from './hero-crash';
 import './respawn.css';
 import './squad.css';
+import {squadRings} from './squad-rings';
 import {squadHud} from './squad-hud';
 import {applyArmorUpgrade,Match,HQ_HP,MATCH_SECONDS} from './match';
 import {defaults,start,step,PILOT_TICK,PilotPresentation,type Config,type Vec} from './sim';
@@ -149,10 +150,13 @@ scope.events(window).addEventListener('pointerdown',e=>{if(e.pointerType==='mous
  scope.events(document).addEventListener('visibilitychange',()=>{if(document.hidden)battleAudio.stopPreview();});
  const report=new BattleReport();const combat=new Combat(scene,report,battleFrame);if(playable){combat.rangedOnly=true;combat.heroGatling=true;combat.heroAirMuzzles=()=>playable.muzzles.map(o=>o.getWorldPosition(new T.Vector3()));}combat.reset();combat.fx.onGroundDisturbance=(x,z,r,f)=>{if(!simulator?.root.visible)vegetation.disturb(x,z,r,f);};combat.fx.onStructureImpact=(p,damage,radius)=>city.impact(p.x,p.z,damage,radius,(point,large)=>combat.fx.burst(point,large));
 const army=new Army(scene,cargoMount,report);
+const blueRings=squadRings(scene,false),orangeRings=squadRings(scene,true);
+scope.own(()=>{blueRings.dispose();orangeRings.dispose();});
 const updateSquad=squadHud(el('cargoCount'),el<HTMLButtonElement>('drop'),el('loadState'));
 // Isolated, preloaded practice links. Never seed a regular match or save a deck.
 const squadDemo=!scope.runtime&&!simRequested?route.searchParams.get('squadReview'):null;
-const demoCargo=squadDemo==='four'?[deck[0],deck[3],deck[1],deck[1]]:
+const squadDuel=squadDemo==='duel';
+const demoCargo=squadDuel?[deck[1],deck[1],deck[4]]:squadDemo==='four'?[deck[0],deck[3],deck[1],deck[1]]:
  squadDemo==='armor'?[deck[1],deck[1],deck[4]]:
  squadDemo==='assault'?[deck[0],deck[0],deck[1]]:
  squadDemo==='fire'?[deck[2],deck[3],deck[1]]:
@@ -352,6 +356,16 @@ function cancelSpecial(source?:string){specialInput.cancel(source);if(!specialIn
 const clearInput=()=>{padInput.reset();padMove.x=padMove.z=0;padArmy=false;game?.classList.remove('pad-army');specialInput.cancel();fullSalvo?.reset();endSalvoDrag();salvoBackstep=0;if(sector)sector.visible=false;lockDisplay.clear();renderSpecial();stopPickup();keys.clear();joystick.x=joystick.z=0;pointer=null;touchId=null;el('knob').style.transform='translate(0px,0px)';};
 let pendingDraw=false;
 function reset(){debrief?.reset();playerCrash.clear();rivalCrash.clear();game.dataset.crash='clear';reviewDelay=0;pendingDraw=false;retreat?.reset();productionMotion?.resetContact();comms?.reset();map=false;el('overview').setAttribute('aria-pressed','false');match.reset();awareness.reset();radarClock=0;warTtl=0;phaseName='OPENING';lastOrangeHp=lastBlueHp=HQ_HP;assaultShown=false;el('warToast').hidden=true;el('battleAlert').hidden=true;el('matchEnd').hidden=true;resetReportCopy();respawn.hidden=true;pilot=start();const trial=session==='playground'?mechVisual?.trial:undefined;if(trial){trial.reset();Object.assign(pilot,trial.start);}else if((mechVisual.backstepPreview||mechVisual.review)&&session==='playground'){pilot.x=mechVisual.review?.bastionDemo?-34:-21;pilot.z=0;}presentation.reset(pilot);previousVisualHeading=pilot.heading;tilt=0;acc=0;camX=pilot.x;camZ=pilot.z;clearInput();acc=0;ground=false;form=0;walk=0;groundVisualSpeed=0;demoTime=0;hasMark=false;bastionMotion?.reset();lastAimMove=undefined;lastBackstep=labSpin=labRotorSpeed=labAim=0;combat.reset();showForm(0,true);vegetation.reset();city.reset();army.cards=activeDeck;rival.cards=enemyDeck;army.reset();territory.reset();renderDispatchFocus();hero.reset();rival.reset(strategyOptions(route.searchParams));report.reset();report.sample(0,match.blue,match.orange,territory.posts.map(p=>p.owner));combat.rival=session==='match'?rival:null;rival.root.visible=session==='match';practiceSalvoCount=0;half=frustumTarget();el<HTMLInputElement>('reserveStock').checked=army.reserve;choiceMode='closed';el('heroChoices').hidden=true;choiceKey='';firstOfferShown=false;renderHero();el('transform').setAttribute('aria-pressed','false');renderTransformIcon();el('notice').textContent='Battle reset.';if(trial){transform();el('notice').textContent='Motion trial · range clear';}else if(mechVisual.backstepPreview&&session==='playground'){transform();spawn(7);el('notice').textContent='BACKSTEP · retreat from the front target';}else if(session==='playground'&&mechVisual.review){transform();el('practiceNotice').textContent=playable?'BASTION · 自由驾驶':'R4.3 · 选择训练动作';}else if(session==='playground')placeTargets();
+ if(session==='match'&&squadDuel){
+  // Review only. Both crews use the actual pickup, landing and buff paths.
+  pilot.x=-8;camX=pilot.x;presentation.reset(pilot);
+  rival.reset({seed:2,style:'escort'});
+  rival.root.position.set(21,5,0);
+  for(const card of [deck[1],deck[1],deck[4]]){
+   if(combat.spawnUnit(card,21,0,0))rival.pickupField(combat,combat.enemies[combat.enemies.length-1]);
+  }
+  rival.drop(combat);
+ }
  if(session==='match'&&demoCargo){
   army.capacity=demoCargo.length;
   for(const card of demoCargo){
@@ -1021,11 +1035,16 @@ function frame(now:number){
  camera=weakPerspective&&!map&&!(practice&&inspectMech)?perspectiveCamera:orthoCamera;const boundX=Math.max(0,FIELD_X-half*aspect*.78),boundZ=Math.max(0,FIELD_Z-half*1.12);const inspection=practice&&!map?facilityTargets[facilityView]:undefined;const cx=map?0:inspection?inspection.x:T.MathUtils.clamp(camX,-boundX,boundX),cz=map?0:inspection?inspection.z:T.MathUtils.clamp(camZ,-boundZ,boundZ);if(practice&&inspectMech&&!map){const headView=inspectAngle==='head'&&ground,centerY=visualAltitude+(ground?(headView?5.02:2.67):0),a=visual.heading+(inspectAngle==='side'?Math.PI/2:inspectAngle==='rear'?Math.PI:inspectAngle==='three'||inspectAngle==='belly'?.72:0);const top=!ground&&inspectAngle==='top',belly=!ground&&inspectAngle==='belly',distance=top?.05:belly?10:16;camera.position.set(visual.x+Math.sin(a)*distance,top?visualAltitude+16:belly?Math.max(.35,visualAltitude-3.8):inspectAngle==='three'?visualAltitude+9:centerY+.20,visual.z+Math.cos(a)*distance);camera.lookAt(visual.x,centerY,visual.z);}else positionFollowCamera(cx,cz);
  if(sector){sector.visible=!!fullSalvo?.preparing||salvoFiring;sector.children[0].visible=!salvoFiring;sector.position.set(visual.x,.16,visual.z);sector.rotation.y=salvoHeading;updateSectorAnimation(now,salvoFiring,fullSalvo?.charge??0);}
  if(specialInput.held&&!specialReady())cancelSpecial();specialInput.hold(dt);renderSpecial();lockDisplay.range(lockWeapon.state.active,visual.x,visual.z,dt,lockWeapon.state.locked.length>=lockWeapon.state.capacity);
+ blueRings.update(army.units,practice?0:army.squad.seconds);
+ orangeRings.update(combat.enemies,practice?0:rival.squad.seconds);
  const showAllHealth=el<HTMLInputElement>('allUnitHealth').checked,worldPerPixel=2*half/Math.max(1,vh);
  for(const u of army.units)updateUnitHealth(u.bar,u.root,camera,worldPerPixel,u.hp,u.card.hp,u.shield,showAllHealth,u.fall,!!u.squad);
  for(const u of combat.enemies)updateUnitHealth(u.bar,u.root,camera,worldPerPixel,u.hp,u.card.hp,u.shield,showAllHealth,u.fall,!!u.squad);
  if(hudRefresh&&!el('panel').hidden){el('cityStatus').textContent='Structures destroyed: '+city.destroyed;const fxCount=combat.fx.counts;el('fxStatus').textContent='FX: '+fxCount.projectiles+' projectiles · '+fxCount.clouds+' clouds · '+fxCount.scars+' marks';}battleBoundary.update(visual.x,visual.z,!practice);if(simulator?.root.visible)simulator.syncCity(city.buildings);else animateWorld(dt);renderer.render(scene,camera);
- radarClock-=dt;if(!practice&&radarClock<=0){radarClock=.125;renderDispatchFocus();const fronts=frontStatus(army.units,combat.enemies,territory.posts);for(const [i,f] of fronts.entries()){const hud=el('hudPost'+territory.posts[i].name);hud.dataset.contact=String(f.contact!==null);hud.querySelector('em')!.textContent='BLUE '+f.blue+' / '+f.orange+' RED';hud.title=f.mode.toUpperCase()+' · '+f.blue+' allied / '+f.orange+' enemy assigned · '+(army.tactics.plan?.lane===f.z?'Automatic reinforcement priority':'Automatic distribution');}drawMinimap(el<HTMLCanvasElement>('radar'),{fronts,posts:territory.posts,repairs:territory.repairs.sites,friends:army.units.filter(u=>u.hp>0&&!isAir(u.card.id)).map(u=>u.root.position),enemies:combat.enemies.filter(e=>e.hp>0&&!isAir(e.card.id)).map(e=>e.root.position),friendlyAir:army.units.filter(u=>u.hp>0&&isAir(u.card.id)).map(u=>u.root.position),enemyAir:combat.enemies.filter(e=>e.hp>0&&isAir(e.card.id)).map(e=>e.root.position),player:combat.hp>0?pilot:null,rival:rival.hp>0?rival.root.position:null,center:{x:cx,z:cz},halfX:half*aspect,halfZ:half*Math.hypot(65,48)/65,hqAlert:!!warning?.hq,heading:pilot.heading});}
+ radarClock-=dt;if(!practice&&radarClock<=0){radarClock=.125;renderDispatchFocus();const fronts=frontStatus(army.units,combat.enemies,territory.posts);for(const [i,f] of fronts.entries()){const hud=el('hudPost'+territory.posts[i].name);hud.dataset.contact=String(f.contact!==null);hud.querySelector('em')!.textContent='BLUE '+f.blue+' / '+f.orange+' RED';hud.title=f.mode.toUpperCase()+' · '+f.blue+' allied / '+f.orange+' enemy assigned · '+(army.tactics.plan?.lane===f.z?'Automatic reinforcement priority':'Automatic distribution');}drawMinimap(el<HTMLCanvasElement>('radar'),{fronts,posts:territory.posts,repairs:territory.repairs.sites,
+ friendlySquad:army.units.filter(u=>u.squad&&u.hp>0).map(u=>u.root.position),
+ rivalSquad:combat.enemies.filter(u=>u.squad&&u.hp>0).map(u=>u.root.position),
+ friends:army.units.filter(u=>u.hp>0&&!isAir(u.card.id)).map(u=>u.root.position),enemies:combat.enemies.filter(e=>e.hp>0&&!isAir(e.card.id)).map(e=>e.root.position),friendlyAir:army.units.filter(u=>u.hp>0&&isAir(u.card.id)).map(u=>u.root.position),enemyAir:combat.enemies.filter(e=>e.hp>0&&isAir(e.card.id)).map(e=>e.root.position),player:combat.hp>0?pilot:null,rival:rival.hp>0?rival.root.position:null,center:{x:cx,z:cz},halfX:half*aspect,halfZ:half*Math.hypot(65,48)/65,hqAlert:!!warning?.hq,heading:pilot.heading});}
  lockDisplay.update(lockWeapon.state,camera,vw,vh);
  playerHealth(camera,plane.position,form,vw,vh,combat.hp,combat.maxHp,hero.level,!practice);rivalHealth(camera,rival.root.position,rival.form,vw,vh,rival.hp,rival.maxHp,rival.hero.level,!practice&&rival.root.visible);
  for(const label of labels){

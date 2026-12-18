@@ -7,7 +7,7 @@ type Unit={card:{id:Role;speed:number;range:number;hp:number};root:{position:Poi
 type Side=1|-1;
 type Post={z:number;owner:'blue'|'orange'|'neutral'};
 export type FrontMode='capture'|'hold'|'advance'|'siege';
-export type Front<T extends Unit=Unit>={lane:number;owned:boolean;guard:T|undefined;line:number;pressure:number;friendly:number;enemy:number;mode:FrontMode;lead:Point|undefined};
+export type Front<T extends Unit=Unit>={lane:number;owned:boolean;guard:T|undefined;line:number;pressure:number;friendly:number;enemy:number;mode:FrontMode;lead:Point|undefined;rocketCover?:Point};
 const live=(u:Unit)=>u.hp>0&&u.fall===0&&!u.carried&&u.card.id!=='helicopter';
 const supportDepth:Record<Role,number>={infantry:0,tank:0,aa:2.3,repair:3.8,artillery:5.5,helicopter:0,rocket:2.0,heavyTank:0};
 const core=(u:Unit)=>canCapture(u.card.id)||u.card.id==='tank'||u.card.id==='heavyTank';
@@ -25,11 +25,15 @@ export function fronts<T extends Unit>(own:readonly T[],opponents:readonly Unit[
   // Keep at most one infantry close to a secured post, and only while
   // enough other frontline units remain to attack. Never recall a distant drop.
   const eligible=local.filter(u=>canCapture(u.card.id)&&Math.hypot(u.root.position.x,u.root.position.z-lane)<11);const guard=owned&&local.filter(core).length>=3?(eligible.find(u=>u.frontGuard)??eligible.sort((a,b)=>Math.hypot(a.root.position.x,a.root.position.z-lane)-Math.hypot(b.root.position.x,b.root.position.z-lane))[0]):undefined;
+  // Rockets count as capturers in the front estimate. They cannot trail that
+  // estimate: a lone launcher (or a pair) would keep retreating behind itself.
+  const cover=forward.find(u=>u!==guard&&u.card.id!=='rocket')?.root.position;
+  const rocketCover=cover?{x:cover.x,z:cover.z}:undefined;
   const contact=hostile.length?hostile[0]:Infinity;
   const pressure=near.filter(u=>side*u.root.position.x<10).length;
   const line=clamp(contact-5,-23,24);
   const mode:FrontMode=!owned?'capture':pressure?'hold':lead&&side*lead.x>22?'siege':'advance';
-  return {lane,owned,guard,line,pressure,friendly:local.length,enemy:near.length,mode,lead};
+  return {lane,owned,guard,line,pressure,friendly:local.length,enemy:near.length,mode,lead,rocketCover};
  });
 }
 export function frontGoal<T extends Unit>(unit:T,front:Front<T>,side:Side):{x:number;z:number;assault:boolean;guard:boolean}{
@@ -45,8 +49,8 @@ export function frontGoal<T extends Unit>(unit:T,front:Front<T>,side:Side):{x:nu
   else{x=HQ_X-6;z=lane/7;assault=true;}
  }else if(!canCapture(role)&&signed>21){x=HQ_X-6;z=lane/7;assault=true;}else if(role==='tank'||role==='heavyTank'){x=Math.min(-3.8,Math.max(-16,front.line+3));}
  if(role==='aa'||role==='repair'||role==='artillery'||role==='rocket'&&front.owned){
-  const lead=front.lead;
-  if(lead&&Math.abs(lead.z-lane)<10&&Math.abs(lead.x-p.x)<24&&!assault){
+  const lead=role==='rocket'?front.rocketCover:front.lead;
+  if(lead&&(role!=='rocket'||side*lead.x>signed)&&Math.abs(lead.z-lane)<10&&Math.abs(lead.x-p.x)<24&&!assault){
    // groupGoal adds actual role depth. Keep the support anchor moving with
    // the column, but do not pull it into the opposite side of the contact.
    x=Math.min(x,side*lead.x+1);x=Math.max(x,signed-8);

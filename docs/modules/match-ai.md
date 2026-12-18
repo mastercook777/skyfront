@@ -1,5 +1,9 @@
 # Match / opponent / awareness
 
+### Close movement · v0.5.378
+
+In the last five meters of a clear ground approach, the rival follows the continuous destination and eases into the requested combat distance. Longer routes and obstructed approaches retain pathfinding. Both rival frames blend stride size while advancing the leg cycle by actual distance. The escort regression moves the lead unit at 2.4, 3.4 and 5 m/s and checks stationary and moving targets inside a navigation cell.
+
 ### Rival planning · v0.5.376
 
 Each match samples one seed for an airlift, escort or intercept opening. The pilot and paid dispatch share a lane, with the third dispatch free to cover another point. The first 11 seconds favor the opening. Existing urgent combat, HQ relief, recovery and cargo commitments still apply. BASTION commits to a combat unload if it encounters defenders en route. The planner samples live opposing units and the pilot, favors opportunities to bypass a supported heavy group and weights available counter roles in the existing production queue. VANGUARD can prioritize exposed repair vehicles within rifle range. A plan is an intention. Local combat and existing ground orders can override it.

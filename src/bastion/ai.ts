@@ -112,7 +112,7 @@ export class BastionRivalCombat extends BastionAttackAI {
  readonly melee=new Melee(bastionMelee);
  private motion=new BastionMotion();
  private allocation=new SalvoAllocation<object>();
- private walk=0;private spin=0;private rotor=0;
+ private walk=0;private walkSpeed=0;private spin=0;private rotor=0;
  private targetMark: T.Vector3|null=null;
  constructor(hero:Hero,parent:T.Group){
   super(hero);
@@ -132,7 +132,7 @@ export class BastionRivalCombat extends BastionAttackAI {
   this.warning.visible=false;
  }
  override reset(resetCasts=true){
-  super.reset(resetCasts);this.gatling.reset();this.melee.reset();this.motion.reset();this.allocation.reset();this.walk=this.spin=this.rotor=0;this.targetMark=null;this.warning.visible=false;
+  super.reset(resetCasts);this.gatling.reset();this.melee.reset();this.motion.reset();this.allocation.reset();this.walk=this.walkSpeed=this.spin=this.rotor=0;this.targetMark=null;this.warning.visible=false;
  }
  pose(form:number){
   const eased=form*form*(3-2*form);
@@ -157,7 +157,8 @@ export class BastionRivalCombat extends BastionAttackAI {
   const events=this.weapon.advance(dt);
   if(events.waves[0]===0)this.allocation.reset();
   const speed=Math.hypot(dx,dz)/Math.max(.001,dt);
-  const stride=strideRatio(speed,BASTION_GROUND_SPEED);
+  this.walkSpeed=ground?this.walkSpeed+(speed-this.walkSpeed)*(1-Math.exp(-14*dt)):0;
+  const stride=strideRatio(this.walkSpeed,BASTION_GROUND_SPEED);
   this.walk=ground?this.rig.advance(this.walk,Math.hypot(dx,dz),stride):0;
   const motion=this.motion.advance(dt,ground?this.gatling.raise:0,pairs,aiming?this.weapon.charge:0,firing?this.weapon.elapsed:null);
   const rotor=ground?(firing?1:aiming?this.weapon.charge:this.gatling.spin):airFiring?1:0;

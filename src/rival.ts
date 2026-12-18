@@ -25,7 +25,7 @@ import {BASTION_GROUND_SPEED,BASTION_ESCAPE_COOLDOWN,BASTION_ESCAPE_RANGE,BASTIO
 import {GATLING_INTERVAL,gatlingPairDamage} from './bastion/gatling';
 import {Melee,bastionMelee,vanguardMelee} from './melee';
 import {warPhase} from './war';
-import {HQ_X,POST_X,walkable,safeStep,navigator,waypoint,cityFlightHeight,landingPoint,canLand,nearestLane,LIMIT_X,LIMIT_Z,type Point} from './map';
+import {HQ_X,POST_X,walkable,safeStep,navigator,waypoint,lineClear,cityFlightHeight,landingPoint,canLand,nearestLane,LIMIT_X,LIMIT_Z,type Point} from './map';
 import {stockServicePoints,selectPost,counterattackPost,dispatchPoints,dispatchSpawn,dispatchable,TacticalDispatch,type Supply} from './logistics';
 import {repairActive,REPAIR_HOLD_RADIUS,RECOVERY_TARGET_RATIO} from './repair-sites';
 import type {Territory} from './territory';
@@ -56,7 +56,7 @@ export class Rival{
  reset(options?:ConstructorParameters<typeof RivalStrategy>[0]){
   this.squad.reset();
   this.strategy=new RivalStrategy(options);
-  this.composition.reset();this.resetMeleeEscape();Object.assign(this.vanguardAI,vanguardStats());this.rushTime=this.rushCooldown=this.pressTime=0;this.pressLane=0;Object.assign(this.bastionAI,bastionStats());this.finishTime=this.finishCooldown=0;this.finishAwaitKill=this.defensiveSalvo=false;this.airCd=0;this.airTrack=undefined;this.loseCargo();this.freshDeployed=this.fieldDeployed=this.fieldLoaded=this.liftClock=0;this.recentLift=new WeakMap();this.hero.reset();this.melee.reset();this.mech?.equipment.reset();this.bastion?.reset();this.hp=this.maxHp=baseHeroHP(this.frame);this.ground=false;this.form=0;this.credits=START_CREDITS;this.capacity=3;this.queue=[];this.ready=[];this.cargo=[];this.sync();this.state='SUPPLY';this.lane=0;this.heading=-Math.PI/2;this.respawn=this.cd=this.cursor=this.deployed=this.kills=this.decision=this.load=this.walk=0;this.dispatchClock=1.5;this.autoDeployed=0;this.tactics.reset();this.counterLane=null;this.counterTime=0;this.escortLane=null;this.escortTime=0;this.dock=null;this.nav=navigator();this.formHold=this.lostContact=0;this.recoverySite=null;this.root.position.set(HQ_X-13,5,0);this.root.visible=true;this.transformation?.update(0,true);if(this.bastion){this.root.rotation.y=this.heading;this.bastion.pose(0);}}
+  this.composition.reset();this.resetMeleeEscape();Object.assign(this.vanguardAI,vanguardStats());this.rushTime=this.rushCooldown=this.pressTime=0;this.pressLane=0;Object.assign(this.bastionAI,bastionStats());this.finishTime=this.finishCooldown=0;this.finishAwaitKill=this.defensiveSalvo=false;this.airCd=0;this.airTrack=undefined;this.loseCargo();this.freshDeployed=this.fieldDeployed=this.fieldLoaded=this.liftClock=0;this.recentLift=new WeakMap();this.hero.reset();this.melee.reset();this.mech?.equipment.reset();this.bastion?.reset();this.hp=this.maxHp=baseHeroHP(this.frame);this.ground=false;this.form=0;this.credits=START_CREDITS;this.capacity=3;this.queue=[];this.ready=[];this.cargo=[];this.sync();this.state='SUPPLY';this.lane=0;this.heading=-Math.PI/2;this.respawn=this.cd=this.cursor=this.deployed=this.kills=this.decision=this.load=this.walk=this.walkSpeed=0;this.dispatchClock=1.5;this.autoDeployed=0;this.tactics.reset();this.counterLane=null;this.counterTime=0;this.escortLane=null;this.escortTime=0;this.dock=null;this.nav=navigator();this.formHold=this.lostContact=0;this.recoverySite=null;this.root.position.set(HQ_X-13,5,0);this.root.visible=true;this.transformation?.update(0,true);if(this.bastion){this.root.rotation.y=this.heading;this.bastion.pose(0);}}
  stock(c:Card){return this.ready.filter(q=>q.id===c.id).length;}
  private total(combat:Combat){return combat.enemies.length+this.cargo.length+this.ready.length+this.queue.length;}
  // A scripted encounter or a pre-existing frontline can start without a paid wave.
@@ -109,12 +109,40 @@ export class Rival{
   if(this.bastion){if(ground)this.bastionAI.landings++;else this.bastionAI.takeoffs++;}
   this.ground=ground;this.nav=navigator();this.lostContact=0;
  }
- private move(dt:number,tx:number,tz:number){
+ private walkSpeed=0;
+ private move(dt:number,tx:number,tz:number,standOff=0){
   if(this.ground?this.form<1:this.form>0)return;
-  const p=this.root.position;let target={x:tx,z:tz};if(this.ground){const wp=waypoint(this.nav,p.x,p.z,tx,tz,dt);if(!wp)return;target=wp;}
-  const dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz);if(d<.06)return;const speed=this.ground?(this.bastion?BASTION_GROUND_SPEED:defaults.mechSpeed):18*(this.hero.has('engine')?1.2:1),v=Math.min(d,speed*dt*(this.bastion?.weapon.speedScale()??1));
-  const next=this.ground?safeStep(p.x,p.z,dx/d*v,dz/d*v):{x:p.x+dx/d*v,z:p.z+dz/d*v};p.x=next.x;p.z=next.z;
-  const angle=Math.atan2(dx,dz);this.heading+=Math.atan2(Math.sin(angle-this.heading),Math.cos(angle-this.heading))*(1-Math.exp(-10*dt));
+  const p=this.root.position;
+  let target={x:tx,z:tz},approach=false;
+  if(this.ground){
+   // The last few meters track the actual moving point, not a rounded
+   // navigation cell. Only bypass the path when the whole step is clear.
+   const deltaX=tx-p.x,deltaZ=tz-p.z,range=Math.hypot(deltaX,deltaZ);
+   if(range<=standOff+.002&&walkable(p.x,p.z))return;
+   if(range-standOff<=5&&range>standOff){
+    const fraction=1-standOff/range;
+    target={x:p.x+deltaX*fraction,z:p.z+deltaZ*fraction};
+    approach=lineClear(p,target);
+   }
+   if(approach){
+    if(this.nav.path.length)this.nav=navigator();
+   }else{
+    const wp=waypoint(this.nav,p.x,p.z,tx,tz,dt);
+    if(!wp)return;
+    target=wp;
+   }
+  }
+  const dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz);
+  if(d<(approach ? .002 : .06))return;
+  const speed=this.ground?(this.bastion?BASTION_GROUND_SPEED:defaults.mechSpeed):18*(this.hero.has('engine')?1.2:1);
+  const v=Math.min(approach?d*(1-Math.exp(-10*dt)):d,speed*dt*(this.bastion?.weapon.speedScale()??1));
+  const next=this.ground?safeStep(p.x,p.z,dx/d*v,dz/d*v):{x:p.x+dx/d*v,z:p.z+dz/d*v};
+  const mx=next.x-p.x,mz=next.z-p.z;
+  p.x=next.x;p.z=next.z;
+  if(Math.hypot(mx,mz)>.1*dt){
+   const turn=Math.atan2(mx,mz)-this.heading;
+   this.heading+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-10*dt));
+  }
  }
  private resetMeleeEscape(){this.escapeGoal=null;this.escapeAge=this.escapeCooldown=this.escapeReplan=this.closeThreatAge=0;}
  private meleeEscapePoint(px:number,pz:number,friends:readonly Soldier[]){
@@ -498,7 +526,9 @@ export class Rival{
      }else if(hq&&!nearAnchor)this.requestForm(false,true);else if(!guard&&!pressing&&this.lostContact>=2)this.requestForm(false);
      if(this.ground){
       const d=contact?Math.hypot(contact.x-p.x,contact.z-p.z):Infinity;
-      if(contact&&d>(this.bastion?11:10))this.move(dt,contact.x,contact.z);else if(!keep)this.move(dt,anchorX,anchorZ);
+      const standOff=this.bastion?11:10;
+      if(contact&&d>standOff)this.move(dt,contact.x,contact.z,standOff);
+      else if(!keep)this.move(dt,anchorX,anchorZ);
      }
     }else{
      const clear=canLand(p.x,p.z);
@@ -556,6 +586,12 @@ export class Rival{
    return;
   }
   if(!this.plane||!this.mech||!this.transformation)return;
-  const oldWalk=this.walk,distanceMoved=Math.hypot(p.x-beforeMoveX,p.z-beforeMoveZ),actualSpeed=distanceMoved/Math.max(dt,.001);if(this.ground&&this.form>.85)this.walk=advanceGait(this.walk,distanceMoved,strideRatio(actualSpeed,defaults.mechSpeed));else this.walk=0;poseAircraft(this.plane,this.form,this.ground?0:actualSpeed,performance.now(),this.hero.has('engine'));p.y=cityFlightHeight(p.x,p.z,5)*(1-this.form);this.root.rotation.y=this.heading;this.plane.scale.setScalar(1);this.mech.root.scale.setScalar(1);const aimPoint=shotPoint??(target&&distance<14?new T.Vector3(target.x,1.5,target.z):null);poseMech(this.mech,this.walk,this.ground?actualSpeed:0,this.form,this.melee.active?this.melee.angle-this.heading:aimPoint?Math.atan2(aimPoint.x-p.x,aimPoint.z-p.z)-this.heading:null,this.melee.progress,defaults.mechSpeed,this.cd,this.hero.has('twin'),dt,this.mech.equipment,shotPoint?selectWeapon(this.mech.equipment.rangedWeapon,this.hero.has('pierce')):null);if(this.ground&&prev>.98&&this.form>.98){const stride=strideRatio(actualSpeed,defaults.mechSpeed);for(const foot of footContacts(oldWalk,this.walk,distanceMoved,stride))combat.fx.footfall(this.mech.feet[foot].getWorldPosition(new T.Vector3()),this.heading,stride);}if(aimPoint&&this.mech.gun.visible)aimRifle(this.mech,aimPoint);this.transformation.update(this.form,this.hp>0);if(shotPoint){const weapon=selectWeapon(this.mech.equipment.rangedWeapon,this.hero.has('pierce'));combat.fireWeapon(rifleMuzzle(this.mech),shotPoint,true,weapon);if(this.hero.has('twin'))combat.fireWeapon(rifleMuzzle(this.mech,true),shotPoint,true,weapon);}
+  const oldWalk=this.walk,distanceMoved=Math.hypot(p.x-beforeMoveX,p.z-beforeMoveZ),actualSpeed=distanceMoved/Math.max(dt,.001);
+  // Match the player's stride response, but step the feet by actual distance.
+  if(this.ground&&this.form>.85){
+   this.walkSpeed+=(actualSpeed-this.walkSpeed)*(1-Math.exp(-14*dt));
+   this.walk=advanceGait(this.walk,distanceMoved,strideRatio(this.walkSpeed,defaults.mechSpeed));
+  }else this.walk=this.walkSpeed=0;
+  poseAircraft(this.plane,this.form,this.ground?0:actualSpeed,performance.now(),this.hero.has('engine'));p.y=cityFlightHeight(p.x,p.z,5)*(1-this.form);this.root.rotation.y=this.heading;this.plane.scale.setScalar(1);this.mech.root.scale.setScalar(1);const aimPoint=shotPoint??(target&&distance<14?new T.Vector3(target.x,1.5,target.z):null);poseMech(this.mech,this.walk,this.walkSpeed,this.form,this.melee.active?this.melee.angle-this.heading:aimPoint?Math.atan2(aimPoint.x-p.x,aimPoint.z-p.z)-this.heading:null,this.melee.progress,defaults.mechSpeed,this.cd,this.hero.has('twin'),dt,this.mech.equipment,shotPoint?selectWeapon(this.mech.equipment.rangedWeapon,this.hero.has('pierce')):null);if(this.ground&&prev>.98&&this.form>.98){const stride=strideRatio(this.walkSpeed,defaults.mechSpeed);for(const foot of footContacts(oldWalk,this.walk,distanceMoved,stride))combat.fx.footfall(this.mech.feet[foot].getWorldPosition(new T.Vector3()),this.heading,stride);}if(aimPoint&&this.mech.gun.visible)aimRifle(this.mech,aimPoint);this.transformation.update(this.form,this.hp>0);if(shotPoint){const weapon=selectWeapon(this.mech.equipment.rangedWeapon,this.hero.has('pierce'));combat.fireWeapon(rifleMuzzle(this.mech),shotPoint,true,weapon);if(this.hero.has('twin'))combat.fireWeapon(rifleMuzzle(this.mech,true),shotPoint,true,weapon);}
  }
 }
