@@ -1,3 +1,7 @@
+## v0.5.399 — Breakwater · First input
+
+- Prepare battle HUD artwork before the pilot takes control. Keep controls inert through entry and avoid rebuilding unchanged objective labels.
+
 ## v0.5.398 — Breakwater · Ground movement and firing
 
 - Use the original pilot controls and reverse gait. Turn into lateral travel while keeping weapons on target. Synchronize the camera, feet, chassis and health markers between simulation ticks.

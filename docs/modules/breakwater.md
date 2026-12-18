@@ -14,6 +14,10 @@ port.ts, landing.ts and view.ts own the scene. shell.ts and hud.ts use productio
 
 Producer approved Operation Breakwater (A Take 1), generated with Suno, [song](https://suno.com/song/5d56e673-f162-45be-ae08-a29843146191). Exact downloaded master: `public/audio/breakwater/operation-breakwater-a1.mp3`, 4,409,583 bytes, 190.008 s, SHA-256 `e201840b45c083ec1361bb18b7abb20c41e91e2ce2df35301919bc315601df9e`. Free-plan asset approved only for this personal, non-monetized laboratory build; commercial use requires separate authorization. No changes to the opening or 1v1 music. Arm the media element on deploy, open its gain at live handoff and seek to zero. Preserve the existing 48% music level, 24% during radio, loop, pause and reset.
 
+## 399 checks
+
+Profile a fresh Chrome launch with immediate skip. The production HUD paints under the sortie screen while inert. Confirm that only Skip can be used in entry, controls return at handoff and repeated objective updates preserve unchanged DOM. Compare frame intervals with and without RMB. Keep the music gate at the actual start of play.
+
 ## 398 checks
 
 - Use the original battlefield and harbor at the same viewport. Place a tank 9 m ahead. Hold reverse while firing, switch to lateral motion, then stop. Both frames retreat at 8 m/s. Vanguard resumes 12 m/s and Bastion 8 m/s. Verify lower-body yaw, foot contact and independent gun aim. At a wall the blocked velocity component must clear.

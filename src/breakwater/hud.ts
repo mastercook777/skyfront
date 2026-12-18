@@ -326,6 +326,13 @@ const text = (id: string, v: string | number) => {
   const n = el(id)
   if (n.textContent !== String(v)) n.textContent = String(v)
 }
+const lastMarkup = new WeakMap<HTMLElement, string>()
+function updateMarkup(id: string, html: string) {
+  const node = el(id)
+  if (lastMarkup.get(node) === html) return
+  node.innerHTML = html
+  lastMarkup.set(node, html)
+}
 function action(id: string, state: string, progress: number, message: string) {
   const btn = el(id)
   btn.dataset.state = state
@@ -405,31 +412,34 @@ export function hud(b: Battle, pad: boolean) {
     Math.max(...['postHud', 'frontline', 'battleAlert'].map((id) => logicalRect(el(id)).bottom)) + 4 + 'px'
   const v = b.lev,
     left = Math.max(0, Math.ceil(b.until - b.time))
-  el('event').innerHTML = v
-    ? (v.s === 1 ? 'ESCORT' : 'INTERCEPT') +
-      '　L / ' +
-      laneName(v.lane) +
-      bar(v.hp / v.max, tint(v.s)) +
-      Math.ceil(v.hp) +
-      (v.charge ? '　FIRE ' + v.charge.toFixed(1) : '')
-    : b.phase === 'idle'
-      ? b.next > 420
-        ? 'B　/　OFFLINE'
-        : 'B　/　' + clock(Math.ceil(b.next + 10 - b.time))
-      : b.phase === 'open'
-        ? bar(r.progress[0] / 8, tint(1)) + ' B　' + left + 's ' + bar(r.progress[1] / 8, tint(-1))
-        : b.phase === 'warning'
-          ? 'B　/　OPENS IN ' + left
-          : b.phase === 'route'
-            ? r.winner === 1 && cmd
-              ? 'B SECURED · CHOOSE LANDING　/　AUTO ' + left + 's'
-              : 'B SECURED'
-            : (r.winner < 0 ? 'ENEMY' : r.routedBy === 'ai' ? 'AI COMMANDER' : 'CONFIRMED') +
-              '　→　' +
-              (r.lane < 0 ? 'NORTH QUAY' : 'SOUTH BRIDGE') +
-              '　/　' +
-              left +
-              's'
+  updateMarkup(
+    'event',
+    v
+      ? (v.s === 1 ? 'ESCORT' : 'INTERCEPT') +
+          '　L / ' +
+          laneName(v.lane) +
+          bar(v.hp / v.max, tint(v.s)) +
+          Math.ceil(v.hp) +
+          (v.charge ? '　FIRE ' + v.charge.toFixed(1) : '')
+      : b.phase === 'idle'
+        ? b.next > 420
+          ? 'B　/　OFFLINE'
+          : 'B　/　' + clock(Math.ceil(b.next + 10 - b.time))
+        : b.phase === 'open'
+          ? bar(r.progress[0] / 8, tint(1)) + ' B　' + left + 's ' + bar(r.progress[1] / 8, tint(-1))
+          : b.phase === 'warning'
+            ? 'B　/　OPENS IN ' + left
+            : b.phase === 'route'
+              ? r.winner === 1 && cmd
+                ? 'B SECURED · CHOOSE LANDING　/　AUTO ' + left + 's'
+                : 'B SECURED'
+              : (r.winner < 0 ? 'ENEMY' : r.routedBy === 'ai' ? 'AI COMMANDER' : 'CONFIRMED') +
+                '　→　' +
+                (r.lane < 0 ? 'NORTH QUAY' : 'SOUTH BRIDGE') +
+                '　/　' +
+                left +
+                's',
+  )
   const picking = cmd && b.phase === 'route' && r.winner === 1
   show('choice', picking)
   if (picking) {
@@ -440,22 +450,24 @@ export function hud(b: Battle, pad: boolean) {
   const [task, goal] = objective(b)
   const dir = Math.round(Math.atan2(goal.z - p.z, goal.x - p.x) / (Math.PI / 4) + 8) % 8
   show('mission', !picking)
-  el('mission').innerHTML =
+  updateMarkup(
+    'mission',
     '<b>' +
-    (!p.alive
-      ? a.alive
-        ? 'WING CAMERA'
-        : 'HQ CAMERA'
-      : dist(p, goal) < 3
-        ? task
-        : ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'][dir] +
-          ' ' +
-          task +
-          '　' +
-          Math.round(dist(p, goal)) +
-          ' m') +
-    '</b>　 WING　' +
-    (a.alive ? a.intent + ' • ' + Math.ceil(a.hp) : 'DOWN ' + Math.ceil(a.timer) + 's')
+      (!p.alive
+        ? a.alive
+          ? 'WING CAMERA'
+          : 'HQ CAMERA'
+        : dist(p, goal) < 3
+          ? task
+          : ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'][dir] +
+            ' ' +
+            task +
+            '　' +
+            Math.round(dist(p, goal)) +
+            ' m') +
+      '</b>　 WING　' +
+      (a.alive ? a.intent + ' • ' + Math.ceil(a.hp) : 'DOWN ' + Math.ceil(a.timer) + 's'),
+  )
   const padId = p.repair && b.posts.find((q) => dist(p, q.pad) <= rules.pad)
   const info = picking
     ? ''

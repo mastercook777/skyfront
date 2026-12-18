@@ -107,7 +107,21 @@ function clear() {
   padClearSelection(el('game'))
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
 }
+const warmingHUD = new Set<HTMLElement>()
 function phase(next: State) {
+  if (next === 'loading' || next === 'entry') {
+    for (const node of document.querySelectorAll<HTMLElement>(
+      '#game > :not(#deckDialog,#viewport,#brief,#modal)',
+    )) {
+      if (!node.inert) {
+        node.inert = true
+        warmingHUD.add(node)
+      }
+    }
+  } else {
+    for (const node of warmingHUD) node.inert = false
+    warmingHUD.clear()
+  }
   state = next
   syncVoice()
   clear()
@@ -218,6 +232,7 @@ async function start() {
           })
         : undefined
     syncVoice()
+    hud(b, usePad)
     view.render(0, 1)
     if (!b.player.heavy) view.locks.prewarm(gl)
     // Submit the actual landing assets once behind the opaque loading screen.

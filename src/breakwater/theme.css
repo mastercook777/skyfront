@@ -13,10 +13,17 @@ body #app [hidden] {
 #overlay {
   pointer-events: none;
 }
-body:is([data-state='prep'], [data-state='loading'], [data-state='entry'], [data-state='error'])
+body:is([data-state='prep'], [data-state='error'])
   #game
   > :not(#deckDialog, #viewport, #brief, #modal) {
   visibility: hidden !important;
+}
+/* Keep the production HUD in the paint tree below one 8-bit alpha step.
+   Moving the first raster pass into launch avoids a stall on the first input. */
+body:is([data-state='loading'], [data-state='entry']) #game
+  > :not(#deckDialog, #viewport, #brief, #modal) {
+  opacity: 0.001 !important;
+  pointer-events: none !important;
 }
 body[data-state='end'] #game > :not(#viewport, #matchEnd) {
   visibility: hidden !important;
