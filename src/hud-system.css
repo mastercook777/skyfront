@@ -109,6 +109,42 @@
 #matchEnd #copyBattleReport{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;min-width:0;min-height:44px;margin:0;padding:6px 8px;background:linear-gradient(110deg,#386889,#203e55);border:1px solid #a5c9e0;border-radius:0;color:#fff;font-size:12px;font-weight:850;touch-action:manipulation;clip-path:var(--cl-chamfer)}
 #matchEnd #copyBattleReport:disabled{opacity:.65}#matchEnd #copyBattleReport svg{flex:none}#matchEnd #copyReportStatus{font-size:10px;color:#a8dce9;max-width:36%;line-height:1.2}#matchEnd #copyReportStatus:empty{display:none}
 #matchEnd #copyReportFallback:not([hidden]){flex:0 0 auto;display:grid;grid-template-columns:1fr auto;gap:4px;padding:4px;border:1px solid #718b9f;background:#17232d;text-align:left}#matchEnd #copyReportFallback label{grid-column:1/-1;font-size:10px}#matchEnd #copyReportText{min-width:0;width:100%;height:42px;box-sizing:border-box;font-size:16px;color:#e9eff4;background:#101820;border:1px solid #8394a4;user-select:text;-webkit-user-select:text;touch-action:auto}#matchEnd #closeReportFallback{min-height:44px;margin:0;font-size:10px;background:#263644;color:#e5eef4;border:1px solid #82929e}
-#app #battleAlert[data-kind=stand]{border-color:#ff7167;color:#fff4de;background:#661d26f5;letter-spacing:.06em;font-weight:800}
-#app #matchHud.hqAlert #blueBar{background:#ff574f}
-#app #battleAlert[data-kind=stand] .hudIcon{display:inline-block;position:static;width:26px;height:23px;vertical-align:middle;margin:0 2px;background-size:contain;background-position:center;background-repeat:no-repeat}
+/* Last Stand — compact C-Lite emergency telemetry. */
+#app #battleAlert[data-kind=stand]:not([hidden]){
+ --stand-accent:#ff7266;--stand-ink:#ffdddd;display:flex;align-items:center;justify-content:center;gap:10px;
+ width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;padding:8px 12px 8px 8px;
+ background:linear-gradient(105deg,#4a252b 0%,#211e27 40%,#151f29 100%);border:1px solid #a94f50;border-top:2px solid var(--stand-accent);border-left:3px solid var(--stand-accent);
+ color:#f7eef0;box-shadow:inset 0 -2px #a94f5040;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+ text-align:left;line-height:1;letter-spacing:0;animation:standEnter .18s ease-out;
+}
+#app #battleAlert[data-phase=charge]:not([hidden]){--stand-accent:#ffd18d;--stand-ink:#ffe4ae;background:linear-gradient(105deg,#4a3729,#242831 43%,#14232c);border-color:#b48a57;border-top-color:var(--stand-accent);border-left-color:var(--stand-accent)}
+#battleAlert .standMark{flex:none;display:grid;place-items:center;width:34px;height:34px;color:#201c23;background:var(--stand-accent);font-size:27px;font-weight:950;line-height:1;clip-path:polygon(50% 0,100% 87%,88% 100%,12% 100%,0 87%);padding-top:4px;box-sizing:border-box}
+#battleAlert[data-phase=charge] .standMark{clip-path:polygon(0 0,75% 0,100% 50%,75% 100%,0 100%,17% 50%);padding:0;font-size:29px}
+#battleAlert .standCopy{display:grid;gap:5px;min-width:0}
+#battleAlert .standCopy strong{font-size:18px;font-style:italic;font-weight:900;letter-spacing:.025em;white-space:nowrap}
+#battleAlert .standCopy small{font-size:9px;letter-spacing:.065em;color:var(--stand-ink);font-weight:750;white-space:nowrap}
+#battleAlert .standGroup{display:grid;gap:4px;justify-items:center;border-left:1px solid #d8a8a04d;padding-left:10px}
+#battleAlert .standSlots{display:flex;gap:3px}
+#battleAlert .standSlot{width:29px;height:22px;display:grid;place-items:center;border:1px solid #67616b;background:#151a21;color:#b9a0a5;font-size:18px;box-sizing:border-box;clip-path:polygon(0 0,100% 0,100% 80%,85% 100%,0 100%)}
+#battleAlert .standSlot[data-filled=true]{border-color:#e8a79a;background:linear-gradient(130deg,#77504b,#263340)}
+#app #battleAlert[data-kind=stand] .hudIcon{display:block;position:static;width:25px;height:20px;margin:0;background-size:contain;background-position:center;background-repeat:no-repeat}
+#battleAlert .standCount{font-size:11px;font-style:italic;color:var(--stand-ink);font-variant-numeric:tabular-nums}
+@keyframes standEnter{from{opacity:0;translate:0 -5px}to{opacity:1;translate:0 0}}
+/* Own HQ only: pulse actual filled segments, cap and a soft surrounding light.
+   Empty segments remain dark. Timer and rival HQ stay unchanged. */
+#app #matchHud.hqAlert #blueBar{--meter:#fa7269;background:transparent;box-shadow:0 0 4px #ff594c,0 0 10px #ff4b4666;animation:hqMeterBreath 1.9s ease-in-out infinite}
+#app #matchHud.hqAlert .cl-hq.blue .cl-cap{filter:drop-shadow(0 0 4px #ff7468);animation:hqCapBreath 1.9s ease-in-out infinite}
+#app #matchHud.hqAlert .cl-hq.blue .cl-hq-body{background:linear-gradient(90deg,#ff514d26,transparent 85%);animation:hqBodyBreath 1.9s ease-in-out infinite}
+@keyframes hqMeterBreath{0%,100%{box-shadow:0 0 3px #ff594c66,0 0 6px #ff4b4633}50%{box-shadow:0 0 5px #ff7669,0 0 15px #ff4b46bf}}
+@keyframes hqCapBreath{0%,100%{filter:drop-shadow(0 0 2px #ff524c80)}50%{filter:drop-shadow(0 0 9px #ff5d50)}}
+@keyframes hqBodyBreath{0%,100%{background-color:#ff44330a}50%{background-color:#ff443330}}
+#app .touch-layout:not(.practice) #battleAlert[data-kind=stand]:not([hidden]){gap:6px;padding:5px 8px 5px 5px;max-width:calc(100% - 2 * (var(--hud-hero,110px) + 10px))}
+#app .touch-layout #battleAlert .standMark{width:26px;height:26px;font-size:21px}
+#app .touch-layout #battleAlert .standCopy{gap:3px}
+#app .touch-layout #battleAlert .standCopy strong{font-size:14px}
+#app .touch-layout #battleAlert .standCopy small{font-size:8px;letter-spacing:0}
+#app .touch-layout #battleAlert .standGroup{gap:2px;padding-left:6px}
+#app .touch-layout #battleAlert .standSlot{width:24px;height:18px}
+#app .touch-layout #battleAlert[data-kind=stand] .hudIcon{width:21px;height:16px}
+#app .touch-layout #battleAlert .standCount{font-size:10px}
+@media(prefers-reduced-motion:reduce){#app #battleAlert[data-kind=stand]:not([hidden]),#app #matchHud.hqAlert :is(#blueBar,.cl-hq.blue .cl-cap,.cl-hq.blue .cl-hq-body){animation:none}}
