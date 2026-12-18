@@ -39,7 +39,7 @@ export function airliftGoals(t:Territory,own:readonly Enemy[],friends:readonly S
  }
  return goals;
 }
-export function planAirlift(p:Point,t:Territory,own:readonly Enemy[],friends:readonly Soldier[],hq:LiftGoal|null,eligible:(u:Enemy)=>boolean):LiftPlan|null{
+export function planAirlift(p:Point,t:Territory,own:readonly Enemy[],friends:readonly Soldier[],hq:LiftGoal|null,eligible:(u:Enemy)=>boolean,focus?:number):LiftPlan|null{
  let best:LiftPlan|null=null;
  const goals=airliftGoals(t,own,friends,hq);
  for(const u of own){
@@ -48,6 +48,7 @@ export function planAirlift(p:Point,t:Territory,own:readonly Enemy[],friends:rea
   // Do not remove a unit currently securing a production or repair objective.
   if(t.posts.some(s=>d(q,{x:0,z:s.z})<6)||t.repairs.sites.some(s=>d(q,s)<6))continue;
   for(const {goal,value} of goals){
+   if(!hq&&focus!==undefined&&(goal.lane!==focus||goal.kind==='repair'))continue;
    if((goal.kind==='capture'||goal.kind==='repair')&&!canCapture(u.card.id))continue;
    if(goal.kind==='defend'&&d(q,goal)<10)continue;
    const travel=d(q,goal);

@@ -1,0 +1,86 @@
+import {expect,it} from 'vitest';
+import * as T from 'three';
+import {RivalStrategy,strategyOptions} from './rival-strategy';
+import {Rival} from './rival';
+import {Combat} from './combat';
+import {Territory} from './territory';
+import {Match} from './match';
+import {deck} from './army';
+import {START_CREDITS,incomeFor} from './operations';
+
+const posts=[-28,0,28].map(z=>({z,owner:'neutral'}));
+const unit=(id:string,z:number,x=0)=>({card:{id},root:{position:{x,z}},hp:1,fall:0});
+const seed=20261218;
+
+it('reproduces choices from review parameters and bounds invalid inputs',()=>{
+ const config=strategyOptions(new URLSearchParams('aiSeed=0&aiStyle=intercept&aiDifficulty=veteran'));
+ expect(config).toEqual({seed:0,style:'intercept',difficulty:'veteran'});
+ expect(new RivalStrategy(config).report()).toEqual(new RivalStrategy(config).report());
+ const fallback=strategyOptions(new URLSearchParams('aiSeed=-1&aiStyle=x&aiDifficulty=constructor'));
+ expect(fallback).toMatchObject({style:undefined,difficulty:'standard'});
+ expect(fallback.seed).toBeGreaterThanOrEqual(0);
+ const sample=Array.from({length:50},(_,i)=>new RivalStrategy({seed:i*3001}));
+ expect(new Set(sample.map(s=>s.style)).size).toBe(3);
+ expect(new Set(sample.map(s=>s.lane)).size).toBe(3);
+});
+
+it('tracks a visible pilot before dispatch and commits once the wave leaves',()=>{
+ const plan=new RivalStrategy({seed,style:'intercept'});
+ plan.update(.01,posts,[],[],null);
+ plan.update(1.6,posts,[],[],{x:-18,z:26});
+ expect(plan.lane).toBe(28);
+ plan.update(2,posts,[],[],{x:-2,z:-28});
+ expect(plan.lane).toBe(28);
+});
+
+it('switches away from a supported heavy column, then favors a threatened friendly point',()=>{
+ const plan=new RivalStrategy({seed,style:'escort'});
+ const front=plan.lane;
+ plan.update(12,posts,[],[unit('heavyTank',front),unit('repair',front,4)],null);
+ expect(plan.order).toMatchObject({response:'armor',task:'flank'});
+ expect(plan.lane).not.toBe(front);
+ expect(plan.demand('rocket')).toBeGreaterThan(plan.demand('tank'));
+ plan.update(2,posts.map(p=>p.z===front?{...p,owner:'orange',orangeThreatened:true}:p),[],[unit('infantry',front)],null);
+ expect(plan.order).toMatchObject({lane:front,response:'balanced',task:'relief'});
+});
+
+it('ignores dead, falling and loaded units, and varies reaction time without stat modifiers',()=>{
+ for(const difficulty of ['veteran','relaxed'] as const){
+  const plan=new RivalStrategy({seed,difficulty});
+  const aircraft=unit('helicopter',0);
+  plan.update(.01,posts,[],[aircraft,{...aircraft,fall:1},{...aircraft,carried:true},{...aircraft,hp:0}],null);
+  expect(plan.order.response).toBe('balanced');
+  plan.update(1,posts,[],[aircraft,aircraft],null);
+  expect(plan.order.response).toBe(difficulty==='veteran'?'air':'balanced');
+  plan.update(3,posts,[],[aircraft,aircraft],null);
+  expect(plan.demand('aa')).toBeGreaterThan(plan.demand('infantry'));
+ }
+});
+
+for(const frame of ['vanguard','bastion'] as const){
+ it.each(['escort','intercept','airlift'] as const)(frame+' coordinates paid units and pilot for %s',style=>{
+  const scene=new T.Scene(),r=new Rival(scene,undefined,frame),c=new Combat(scene),t=new Territory(scene),m=new Match();
+  c.rival=r;r.cards=[...deck].reverse();r.reset({seed,style});
+  const lanes:number[]=[];
+  for(let i=0;i<7*60;i++){
+   m.elapsed=i/60;
+   r.update(1/60,t,c,m,[],-41,0,false);
+   if(i===0){
+    expect(r.queue[0].card.id).toBe('infantry');
+    expect(r.credits).toBeCloseTo(START_CREDITS+incomeFor(0)/60-r.queue.reduce((sum,q)=>sum+q.card.cost,0));
+   }
+   if(r.autoDeployed>lanes.length)lanes.push(c.enemies.at(-1)!.lane);
+  }
+  expect(lanes.slice(0,2)).toEqual([r.strategy.lane,r.strategy.lane]);
+  expect(r.lane).toBe(r.strategy.lane);
+  expect(r.strategy.report().wave.map(u=>u.lane)).toEqual(lanes.slice(0,3));
+  expect(r.strategy.report().firstLanding).not.toBeNull();
+  expect(r.fieldDeployed).toBe(style==='airlift'?1:0);
+  expect(r.ground).toBe(true);
+  expect(r.cargo).toHaveLength(0);
+  r.reset({seed,style});
+  expect(r.strategy.report().orders).toHaveLength(1);
+  expect(r.strategy.report()).toMatchObject({wave:[],firstLanding:null});
+  expect(r.fieldLoaded).toBe(0);
+ });
+}

@@ -1,6 +1,12 @@
-# Current handoff — v0.5.375
+# Current handoff — v0.5.376
 
 Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Rival field strategy · v0.5.376
+
+[Random opening](https://mastercook777.github.io/skyfront/game.html?prepare=1&rev=376) · [Airlift](https://mastercook777.github.io/skyfront/game.html?prepare=1&aiStyle=airlift&aiSeed=16&rev=376) · [Escort](https://mastercook777.github.io/skyfront/game.html?prepare=1&aiStyle=escort&aiSeed=20261218&rev=376) · [Intercept](https://mastercook777.github.io/skyfront/game.html?prepare=1&aiStyle=intercept&aiSeed=20261218&rev=376)
+
+The rival pilot coordinates with the first paid wave and reassesses lanes and opposing formations in midgame. The copied report now includes the opening, dispatches, first landing and decisions. See [match AI](modules/match-ai.md). No map, economy, combat stat, repair or respawn changes. Local build and 787 tests passed. Human playtest next. Check whether different openings demand different responses and whether the rival can disrupt a heavy tank and repair push before it reaches HQ.
 
 ## Production rematch · v0.5.375
 

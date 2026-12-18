@@ -1,3 +1,7 @@
+## v0.5.376 — Rival opening and field strategy
+- Coordinate the first paid wave with an airlift, ground escort or pilot interception. Reassess lanes, respond to armor with repair support and adjust production to opposing air and ground forces.
+- Include planned orders, first dispatches and the first landing in copied battle reports. Add optional strategy and reaction settings for direct match reviews.
+
 ## v0.5.375 — Production rematch
 - Route Rematch through the current flight deck automatically, with the selected pilot, both exact lineups and a fresh battle clock. Keep Skip, linked music and the independent legacy review routes.
 
