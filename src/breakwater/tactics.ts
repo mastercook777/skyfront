@@ -1,4 +1,4 @@
-import type { Ace, Battle, Body, Troop } from './battle'
+import type { Ace, Battle, Body, Siege, Troop } from './battle'
 import { clamp, clear, dist, lanes, origin, pt, type P } from './map'
 import { canCapture } from '../capture'
 import { planSquad } from '../squad'
@@ -113,6 +113,46 @@ export function contest(b: Battle, h: Ace, mate: Ace) {
   return priority(h) < priority(mate) || (priority(h) === priority(mate) && h.job === 'pilot')
 }
 
+// Land beside the hull, outside its swept path. A six-metre waypoint ahead
+// of a moving vehicle can be inside its clearance by the next decision tick.
+export function escort(b: Battle, h: Ace, v: Siege) {
+  const attackers = b
+    .enemies(v, 19)
+    .filter(
+      (o) =>
+        !o.air &&
+        o.kind !== 'hq' &&
+        o.kind !== 'gun' &&
+        (o.kind === 'hero' || (o as Troop).card?.damage > 0) &&
+        (o.aim === v || dist(o, v) < (o.kind === 'hero' ? 14 : 10)),
+    )
+  const score = (o: Body) =>
+    dist(o, v) - Number(o.aim === v) * 8 - Number(o.kind === 'hero') * 12 - Number(o === h.guard) * 2
+  const threat = attackers.sort((a, c) => score(a) - score(c))[0]
+  const side = Math.sign(v.lane)
+  const stern = pt(v.x - v.s * 7.8, v.z + side * 2)
+  // Prevent an escort on the far side from trying to walk through the hull.
+  const focus = threat ?? v
+  let best: P | undefined
+  let cost = Infinity
+  for (const radius of [7.8, 10.5])
+    for (let k = 0; k < 12; k++) {
+      const a = (k * Math.PI) / 6
+      const p = pt(v.x + radius * v.s * Math.cos(a), v.z + radius * side * Math.sin(a))
+      if (!b.canLand(p) || !clear(p, focus) || dist(p, focus) > 13) continue
+      const forward = (p.x - v.x) * Math.sin(v.angle) + (p.z - v.z) * Math.cos(v.angle)
+      const travel = dist(h, p)
+      const value = threat
+        ? Math.abs(dist(p, threat) - (h.heavy ? 8 : 4)) + travel * 0.6 + Math.max(0, forward) * 0.32
+        : dist(p, stern) + travel * 0.22
+      if (value < cost) {
+        best = p
+        cost = value
+      }
+    }
+  return { threat, goal: best ?? approach(b, h, stern, focus) }
+}
+
 export function laneFor(b: Battle, h: Ace, mate: Ace) {
   const lean = b.team(h.s).lean
   const own = h.job === 'pilot' ? -lean : lean
@@ -148,37 +188,73 @@ export function supplyLane(b: Battle, s: number) {
   return score(lanes[0]) > score(lanes[1]) ? lanes[0] : lanes[1]
 }
 
+// Respect the player's nearby pickups, active captures and the shared bay rules.
+export function liftPool(b: Battle, h: Ace, mate: Ace) {
+  return b.troops.filter(
+    (u) =>
+      u.s === h.s &&
+      u.alive &&
+      !u.air &&
+      !u.squadUsed &&
+      !(human(b, mate) && mate.alive && dist(mate, u) <= 10) &&
+      !b.posts.some((p) => p.owner !== h.s && dist(p, u) <= 6 && canCapture(u.card.id)) &&
+      b.time - u.lastLift > 20 &&
+      u.hp >= u.max * 0.8 &&
+      u.x * h.s < 20 &&
+      !b.enemies(u, 9).length,
+  )
+}
+
+export function squadFor(units: Troop[]) {
+  return planSquad(
+    units.map((u) => u.card),
+    new Map(units.map((u, i) => [i, u])),
+  )
+}
+
+// Keep the closest representatives of each card so a column of infantry
+// cannot crowd a support vehicle out of the search. Include cargo already
+// on board when replacing a casualty or finishing an incomplete pickup.
 export function liftGroup(h: Ace, pool: Troop[]) {
   let best: Troop[] = [],
     score = -Infinity
-  // Bound the search to a local cluster and evaluate real squad recipes.
+  const consider = (load: Troop[]) => {
+    const trio = [...h.bay, ...load]
+    const plan = squadFor(trio)
+    if (!plan && h.bay.length) return
+    const travel = load.slice(1).reduce((sum, u, i) => sum + dist(load[i], u), 0)
+    const value =
+      (plan ? 160 : 0) +
+      (plan?.core === 'combined' ? 32 : plan?.aux ? 10 : 0) +
+      Number(trio.some((u) => canCapture(u.card.id))) * 8 -
+      dist(h, load[0]) * 0.4 -
+      travel
+    if (value > score) {
+      score = value
+      best = load
+    }
+  }
   for (const u of pool) {
-    const group = pool
-      .filter((v) => v !== u && dist(u, v) <= 13)
-      .sort((a, c) => dist(a, u) - dist(c, u))
-      .slice(0, 5)
-    if (group.length < 2) {
-      if (best.length < 3 && canCapture(u.card.id) && group.length + 1 > best.length) best = [u, ...group]
+    if (h.bay.length === 2) {
+      consider([u])
       continue
     }
+    const counts = new Map<string, number>()
+    const group = pool
+      .filter((v) => v !== u && dist(u, v) <= 24)
+      .sort((a, c) => dist(a, u) - dist(c, u))
+      .filter((v) => {
+        const n = counts.get(v.card.id) ?? 0
+        counts.set(v.card.id, n + 1)
+        return n < 2
+      })
+    if (h.bay.length === 1) {
+      for (const v of group) consider([u, v])
+      continue
+    }
+    if (group.length === 1 && !best.length && canCapture(u.card.id)) best = [u, group[0]]
     for (let i = 0; i < group.length; i++)
-      for (let j = i + 1; j < group.length; j++) {
-        const trio = [u, group[i], group[j]]
-        const plan = planSquad(
-          trio.map((o) => o.card),
-          new Map(trio.map((o, k) => [k, o])),
-        )
-        const value =
-          (plan ? 100 : 0) +
-          Number(trio.some((o) => canCapture(o.card.id))) * 8 -
-          dist(u, h) * 0.35 -
-          dist(u, group[i]) -
-          dist(u, group[j])
-        if (value > score) {
-          best = trio
-          score = value
-        }
-      }
+      for (let j = i + 1; j < group.length; j++) consider([u, group[i], group[j]])
   }
-  return best.sort((a, c) => dist(h, a) - dist(h, c))
+  return best
 }

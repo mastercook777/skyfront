@@ -1,5 +1,15 @@
 declare const __SKYFRONT_VERSION__: string
-import { approach, contest, defense, laneFor, liftGroup, supplyLane } from './tactics'
+import {
+  approach,
+  contest,
+  defense,
+  escort,
+  laneFor,
+  liftGroup,
+  liftPool,
+  squadFor,
+  supplyLane,
+} from './tactics'
 import { BattleReport } from '../battle-report'
 import { Hero, heroDeckForFrame, baseHeroHP, type HeroFrame } from '../hero'
 import { Match, respawnSeconds, HQ_HP } from '../match'
@@ -167,6 +177,7 @@ export class Ace extends Body {
   frags = 0
   damage = 0
   drops = 0
+  sorties: { at: number; x: number; z: number; cargo: string[]; plan: string | null; status: string }[] = []
   timer = 0
   bay: Troop[] = []
   pickup = 0
@@ -207,6 +218,7 @@ export class Ace extends Body {
   slash = -1
   casting = false
   locks: Body[] = []
+  guard?: Body
   cargoGoal?: P
   collect: Troop[] = []
   collectUntil = 0
@@ -290,6 +302,7 @@ export class Fleet {
   stand = new LastStand()
   squad = new SquadBay()
   squadLead?: Ace
+  pendingDrop?: Ace['sorties'][number]
   built = 0
   deployed = 0
   transfers = 0
@@ -630,6 +643,10 @@ export class Battle {
     t.cash += t.income * dt
     t.earned += t.income * dt
     t.squad.tick(dt)
+    if (t.pendingDrop && (t.squad.seconds > 0 || !t.squad.active)) {
+      t.pendingDrop.status = t.squad.active ? 'active' : 'interrupted'
+      t.pendingDrop = undefined
+    }
     while (t.jobs.length < phase.bays && own.length + t.ready.length + t.jobs.length < phase.cap) {
       const list = t.cards.filter((c, i) => t.auto[i])
       const card =
@@ -743,6 +760,23 @@ export class Battle {
     t.squad.unload(plan, slots)
     const forming = available && plan && t.squad.active === plan
     if (forming) t.squadLead = h
+    h.sorties.push({
+      at: Math.round(this.time * 10) / 10,
+      x: Math.round(h.x),
+      z: Math.round(h.z),
+      cargo: cargo.map((u) => u.card.id),
+      plan: plan?.name ?? null,
+      status: forming
+        ? 'forming'
+        : !available
+          ? 'busy'
+          : cargo.length < 3
+            ? 'partial'
+            : cargo.some((u) => u.squadUsed)
+              ? 'spent'
+              : 'no-recipe',
+    })
+    if (forming) t.pendingDrop = h.sorties[h.sorties.length - 1]
     h.bay = []
     h.cargoGoal = undefined
     h.collect = []
@@ -905,6 +939,7 @@ export class Battle {
         b.blade.reset()
         b.equipment.reset()
         b.aim = undefined
+        b.guard = undefined
         b.locks = []
         b.eligible = []
         b.supportUntil = 0
@@ -1034,6 +1069,8 @@ export class Battle {
     }
   }
   rank(a: Body, b: Body) {
+    if (a instanceof Ace && a.guard === b && !b.air && this.lev && dist(b, this.lev) <= 19)
+      return dist(a, b) - 20
     return dist(a, b) - (b instanceof Siege ? 15 : b instanceof Ace ? 4 : b.kind === 'hq' ? 2 : 0)
   }
   decide(h: Ace) {
@@ -1043,6 +1080,7 @@ export class Battle {
       pilot = h.job === 'pilot',
       mate = this.aces.find((o) => o.s === s && o !== h)!
     const assign = (intent: string, goal: P) => {
+      if (intent !== 'ESCORT') h.guard = undefined
       h.intent = intent
       h.goal = goal
       this.missions[intent] = (this.missions[intent] ?? 0) + 1
@@ -1060,10 +1098,39 @@ export class Battle {
         [...pads, pt(-73 * s, pilot ? 4 : -4)].sort((a, b) => dist(a, h) - dist(b, h))[0],
       )
     }
+    const humanMate = mate === this.player && this.mode !== 'script'
+    const convoy = this.lev
+    if (convoy?.s === s && (pilot || !mate.alive || mate.retreat || (humanMate && !near(mate, convoy, 20)))) {
+      const { threat, goal } = escort(this, h, convoy)
+      // A close threat takes priority over joining a partner's HQ run.
+      // A commander fills in if the pilot is unavailable.
+      if ((pilot || !mate.alive || threat) && (!h.bay.length || (threat && near(h, convoy, 16)))) {
+        h.guard = threat
+        h.collect = []
+        return assign('ESCORT', goal)
+      }
+    }
     // Yield untouched pickups to the human while they assemble a squad.
     if (mate === this.player && this.mode !== 'script' && mate.bay.length && !h.bay.length) h.collect = []
     if (h.collect.length || h.bay.length) {
-      h.collect = h.collect.filter((u) => u.alive && this.time < h.collectUntil)
+      h.collect = h.collect.filter((u) => u.alive && !u.squadUsed && this.time < h.collectUntil)
+      // Repair a broken pickup plan locally. Never turn back once the
+      // transport has departed or extend the original loading deadline.
+      if (
+        h.intent === 'LOAD' &&
+        h.bay.length &&
+        h.bay.length < 3 &&
+        this.time < h.collectUntil &&
+        !t.squad.active &&
+        !(humanMate && mate.bay.length) &&
+        !squadFor([...h.bay, ...h.collect])
+      ) {
+        const nearby = liftPool(this, h, mate).filter(
+          (u) => dist(h, u) <= Math.min(26, (h.collectUntil - this.time) * 12),
+        )
+        const replacement = liftGroup(h, nearby)
+        if (replacement.length) h.collect = replacement
+      }
       if (h.collect.length) return assign('LOAD', h.collect[0])
       if (h.bay.length) {
         const goal = h.cargoGoal ?? pt(-36 * s, t.lean)
@@ -1096,23 +1163,18 @@ export class Battle {
     if (contest(this, h, mate)) return assign('SECURE B', pt(s * (pilot ? -2 : 2), pilot ? -1 : 2))
     if (
       this.lev &&
+      this.lev.s !== s &&
       (pilot ||
         !mate.alive ||
-        (this.lev.s !== s &&
-          (this.lev.x * s < -24 ||
-            mate.retreat ||
-            mate.intent === 'DEFEND HQ' ||
-            (this.mode !== 'script' && mate === this.player && !near(mate, this.lev, 24)))))
+        this.lev.x * s < -24 ||
+        mate.retreat ||
+        mate.intent === 'DEFEND HQ' ||
+        (humanMate && !near(mate, this.lev, 24)))
     ) {
       const v = this.lev
       return assign(
-        v.s === s ? 'ESCORT' : 'INTERCEPT',
-        approach(
-          this,
-          h,
-          pt(v.x + s * (v.s === s ? 6 : h.heavy ? -9 : -6), v.z + Math.sign(v.lane) * (pilot ? 2 : -2)),
-          v,
-        ),
+        'INTERCEPT',
+        approach(this, h, pt(v.x - s * (h.heavy ? 9 : 6), v.z + Math.sign(v.lane) * (pilot ? 2 : -2)), v),
       )
     }
     if (this.phase === 'landing' && pilot)
@@ -1121,7 +1183,6 @@ export class Battle {
         pt(-18 * this.round.winner - 5 * s, this.round.lane),
       )
     const lane = laneFor(this, h, mate)
-    const humanMate = mate === this.player && this.mode !== 'script'
     const reserve = pilot && humanMate && this.time > h.liftAt + 12 && !mate.bay.length
     if (
       (!pilot || reserve) &&
@@ -1132,26 +1193,18 @@ export class Battle {
       !near(h, foe, 16) &&
       !t.squad.active
     ) {
-      const pool = this.troops.filter(
-        (u) =>
-          u.s === s &&
-          u.alive &&
-          !u.air &&
-          !u.squadUsed &&
-          !(humanMate && mate.alive && near(mate, u, 10)) &&
-          !this.posts.some((p) => p.owner !== s && near(p, u, 6) && canCapture(u.card.id)) &&
-          this.time - u.lastLift > 20 &&
-          u.hp >= u.max * 0.8 &&
-          u.x * s < 20 &&
-          !this.enemies(u, 9).length,
-      )
+      const pool = liftPool(this, h, mate)
       const group = liftGroup(h, pool)
+      // Allow another production cycle before settling for a plain lift.
       if (
-        group.length === 3 ||
-        (!pilot && group.length >= 2 && this.time > h.liftAt + 9 && group.some((u) => canCapture(u.card.id)))
+        (group.length === 3 && (squadFor(group) || this.time > h.liftAt + 13)) ||
+        (!pilot &&
+          group.length === 2 &&
+          this.time > h.liftAt + 14 &&
+          group.some((u) => canCapture(u.card.id)))
       ) {
         h.collect = group
-        h.collectUntil = this.time + Math.min(10, 3.5 + dist(h, group[0]) / defaults.speed)
+        h.collectUntil = this.time + Math.min(12, 5 + dist(h, group[0]) / defaults.speed)
         const z = this.best(s),
           far = this.post(36 * s, z)
         const opening =
@@ -1230,11 +1283,16 @@ export class Battle {
     // Do not fly past a clear shot just to reach a waypoint on the other
     // side of HQ. The same landing, drop and weapon checks still apply.
     const defending = h.intent === 'DEFEND HQ'
+    const escorting = h.intent === 'ESCORT' && this.lev?.s === h.s
     const canFightHere =
-      defending &&
       d < 16 &&
-      this.canLand(h) &&
-      this.enemies(h, defaults.range).some((o) => !o.air && clear(h, o))
+      ((defending && this.canLand(h) && this.enemies(h, defaults.range).some((o) => !o.air && clear(h, o))) ||
+        (escorting &&
+          h.guard?.alive &&
+          !h.guard.air &&
+          near(h, h.guard, defaults.range) &&
+          this.canLand(h) &&
+          clear(h, h.guard)))
     const fly =
       !canFightHere &&
       (lift ||
@@ -1244,7 +1302,7 @@ export class Battle {
     if (
       (!h.form || h.form === 1) &&
       !h.salvo &&
-      (this.time - h.lastShift >= 1.65 || h.intent === 'SECURE B' || h.intent === 'DEFEND HQ')
+      (this.time - h.lastShift >= 1.65 || h.intent === 'SECURE B' || defending || (escorting && !h.down))
     ) {
       if (
         (h.down && fly) ||
@@ -1252,7 +1310,7 @@ export class Battle {
       )
         i.transform = true
       if (i.transform) {
-        if (defending && !h.down && h.bay.length) this.drop(h)
+        if ((defending || escorting) && !h.down && h.bay.length) this.drop(h)
         h.lastShift = this.time
       }
     }
@@ -1712,6 +1770,7 @@ export class Battle {
         level: h.hero.level,
         build: h.hero.chosen.map((c) => c.id),
         freshDrop: h.drops,
+        airlifts: h.sorties,
       })),
       stations: this.posts.map((p) => ({ id: p.key, owner: p.owner, ...p.stats })),
       rounds: this.rounds,

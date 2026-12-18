@@ -7,10 +7,22 @@ import { planSquad } from '../src/squad'
 const start = Number(process.argv[2] ?? 7351),
   count = Number(process.argv[3] ?? 16)
 const total: Record<string, number> = {}
-for (let seed = start; seed < start + count; seed++) {
-  const b = new Battle(seed % 2 ? 'commander' : 'pilot', seed & 2 ? 'vanguard' : 'bastion', seed, 0, 'script')
+// Step by three to hold the orange deck constant across a Pilot sample.
+const pilotSample = process.argv[4] === 'pilot'
+for (let index = 0; index < count; index++) {
+  const seed = start + index * (pilotSample ? 3 : 1)
+  const b = pilotSample
+    ? new Battle('pilot', 'vanguard', seed, 0, 'script')
+    : new Battle(seed % 2 ? 'commander' : 'pilot', seed & 2 ? 'vanguard' : 'bastion', seed, 0, 'script')
   const metrics: Record<string, number> = {
     games: 1,
+    orangeShort: 0,
+    orangeNoRecipe: 0,
+    orangeRaid: 0,
+    orangeRaidGuarded: 0,
+    orangeRaidStacked: 0,
+    escortNear: 0,
+    escortFlight: 0,
     blue: 0,
     draws: 0,
     timeout: 0,
@@ -46,6 +58,16 @@ for (let seed = start; seed < start + count; seed++) {
     const available = !bay.active
     if (!drop(h)) return false
     metrics.drop++
+    if (h.s === -1) {
+      if (cargo.length < 3) metrics.orangeShort++
+      else if (!plan) metrics.orangeNoRecipe++
+      else if (dist(h, b.team(1).hq) < 16) {
+        metrics.orangeRaid++
+        const guards = b.aces.filter((a) => a.alive && a.s === 1 && !a.air && dist(a, h) < 16).length
+        if (guards) metrics.orangeRaidGuarded++
+        if (guards >= 2) metrics.orangeRaidStacked++
+      }
+    }
     if (cargo.length >= 3) metrics.trio++
     if (plan) metrics.squads++
     if (dist(h, b.team(-h.s).hq) < 16) {
@@ -58,6 +80,14 @@ for (let seed = start; seed < start + count; seed++) {
   const last = b.aces.map((a) => ({ swap: -10, change: -10, intent: a.intent, down: false }))
   while (b.match.outcome === 'playing') {
     b.tick()
+    if (b.lev && b.ticks % 6 === 0) {
+      const v = b.lev
+      const h = b.aces.find((a) => a.s === v.s && a.job === 'pilot')!
+      if (h.alive && dist(v, h) < 18) {
+        metrics.escortNear++
+        if (!h.down) metrics.escortFlight++
+      }
+    }
     for (const { squad } of b.fleets) {
       if (squad.seconds > 0 && squad.active && raids.delete(squad.active)) metrics.activatedHQ++
     }
@@ -107,6 +137,11 @@ for (let seed = start; seed < start + count; seed++) {
       }
     }
   }
+  const active = b.team(-1).squad.report()
+  metrics.orangeNoActivation = Number(active.length === 0)
+  metrics.orangeActive = active.length
+  metrics.orangeMixed = active.filter((q) => new Set(q.roles).size > 1).length
+  metrics.orangeCombined = active.filter((q) => q.core === 'combined').length
   metrics.deaths = b.aces.reduce((n, h) => n + h.deaths, 0)
   metrics.blue = Number(b.match.outcome === 'victory')
   metrics.draws = Number(b.match.outcome === 'draw')

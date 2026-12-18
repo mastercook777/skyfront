@@ -1,3 +1,8 @@
+## v0.5.405 — Breakwater · Convoy protection and mixed squads
+
+- Screen Leviathan from a reachable flank. Land and engage an attacker at the rear. A free commander can cover an unavailable pilot.
+- Search by unit type and complete interrupted pickups with nearby eligible troops. Include the actual cargo and formation result for each drop in the match report.
+
 ## v0.5.404 — Breakwater · HQ defense
 
 - Commit nearby defenders to a ground push, drop carried reinforcements and land as soon as they have a legal firing position. Test time to landing and actual damage from both pilots under pressure.

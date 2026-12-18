@@ -690,6 +690,116 @@ describe('Breakwater shared weapon sequencing', () => {
 })
 
 describe('Breakwater team tactics', () => {
+  it('defends a moving Leviathan from a rear melee attacker on either lane', () => {
+    // Spawn the escort ahead, above the hull or trailing. No ally or
+    // tower can contribute damage to the escort's personal counter.
+    for (const lane of lanes)
+      for (const seed of [823537, 823546])
+        for (const [x, z, off] of [
+          [8, 36, 6],
+          [8, 36, 0],
+          [8, 36, -14],
+          [18, 29, 0],
+          [-49, 36, 5],
+          [-57, 33, 0],
+        ]) {
+          const b = new Battle('pilot', 'vanguard', seed, 0, 'fixture')
+          const p = b.player,
+            h = b.aces[3],
+            v = (b.lev = new Siege(-1, lane))
+          const sign = Math.sign(lane),
+            ramp = x === 18
+          b.ticks = 4500
+          b.next = 120
+          b.phase = 'escort'
+          Object.assign(b.round, { winner: -1, lane, landed: 70 })
+          Object.assign(v, {
+            x,
+            z: sign * z,
+            stage: ramp ? 0 : 1,
+            angle: ramp ? (sign === 1 ? 0 : Math.PI) : -Math.PI / 2,
+          })
+          for (const a of [b.ally, b.aces[2]]) {
+            a.hp = 0
+            a.timer = 20
+          }
+          for (const f of b.fleets) f.auto.fill(false)
+          Object.assign(p, { x: x + (ramp ? 0 : 6), z: sign * (z - (ramp ? 6 : 0)), form: 1, down: true })
+          Object.assign(h, { x: x - off, z: sign * (z + 2), form: 0, down: false })
+          loop(120, () => {
+            const d = dist(v, p)
+            const c = controls()
+            if (d > 5.6) {
+              c.x = (v.x - p.x) / d
+              c.z = (v.z - p.z) / d
+            }
+            b.tick(c)
+          })
+          expect(p.damage).toBeGreaterThan(0)
+          expect(h.guard).toBe(p)
+          expect(h.damage).toBeGreaterThan(0)
+          expect(hullGap(v, h)).toBeGreaterThanOrEqual(1.17)
+          Object.assign(p, { x: 0, z: 0 })
+          b.decide(h)
+          expect(h.guard).toBeUndefined()
+          expect(dist(h.goal, v)).toBeLessThan(12)
+        }
+  })
+  it('covers a missing escort, fires past a decoy and ignores enemies that fly away', () => {
+    const b = new Battle('pilot', 'vanguard', 823537, 0, 'fixture')
+    const h = b.aces[2],
+      v = (b.lev = new Siege(-1, 36)),
+      p = b.player
+    Object.assign(v, { x: 8, z: 36, stage: 1, angle: -Math.PI / 2 })
+    Object.assign(h, { x: 15, z: 38 })
+    Object.assign(p, { x: 17, z: 36, down: true, form: 1, aim: v })
+    const decoy = new Troop(1, h, deck[0], 36)
+    b.aces[3].retreat = true
+    b.objects = [...b.aces, v, decoy]
+    b.decide(h)
+    expect(h.guard).toBe(p)
+    expect(b.rank(h, p)).toBeLessThan(b.rank(h, decoy))
+    Object.assign(p, { down: false, form: 0 })
+    b.decide(h)
+    expect(h.guard).not.toBe(p)
+  })
+  it('completes heavy combined arms with a replacement after losing a pickup', () => {
+    const b = new Battle('pilot', 'vanguard', 823537, 0, 'fixture')
+    b.ticks = 1800
+    const h = b.aces[2],
+      cards = b.team(-1).cards
+    Object.assign(h, { x: 51, z: 36 })
+    const add = (card: number, x: number) => {
+      const u = new Troop(-1, pt(x, 36), cards[card], 36)
+      b.troops.push(u)
+      return u
+    }
+    const tank = add(1, 51),
+      gun = add(2, 52),
+      truck = add(4, 53)
+    b.decide(h)
+    expect(h.collect).toHaveLength(3)
+    for (const u of [tank, gun]) {
+      h.pickup = 0
+      expect(b.load(h, u)).toBe(true)
+    }
+    truck.hp = 0
+    for (let i = 0; i < 6; i++) add(0, 51 + i * 0.25)
+    const spare = add(4, 56)
+    b.decide(h)
+    expect(h.collect).toEqual([spare])
+    h.pickup = 0
+    h.x = spare.x
+    expect(b.load(h, spare)).toBe(true)
+    expect(b.drop(h)).toBe(true)
+    expect(b.team(-1).squad.report()).toHaveLength(0)
+    loop(25, () => b.tick())
+    expect(b.team(-1).squad.report()[0]?.core).toBe('combined')
+    expect(b.report().pilots[2].airlifts[0]).toMatchObject({
+      cargo: ['heavyTank', 'artillery', 'repair'],
+      status: 'active',
+    })
+  })
   it('lands and deals damage with both defenders when a ground column reaches HQ', () => {
     // Same east and west defenses, both flanks. Start above the HQ roof
     // where transforming is illegal. Measure actual hits including salvos.
