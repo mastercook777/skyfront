@@ -1,4 +1,4 @@
-# Current handoff — v0.5.405
+# Current handoff — v0.5.406
 
 Updated 2026-12-19. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -10,7 +10,7 @@ Updated 2026-12-19. [Production](https://mastercook777.github.io/skyfront/) · [
 
 Lab only. [Commander](https://mastercook777.github.io/skyfront/breakwater.html?role=commander) · [Pilot](https://mastercook777.github.io/skyfront/breakwater.html?role=pilot). [Mode contract and balance evidence](modules/breakwater.md). Versions 386–388 improved the harbor, restored locked landscape and two-thumb transformation, and corrected landing feedback. Keep the main menu unchanged.
 
-**405 · escort and airlift.** The wing now covers threats behind Leviathan. The AI can replace a lost pickup and records each airlift. 890 tests and 14 applicable browser cases passed. Chrome and WebKit fixtures verified retaliation. [Evidence](history/breakwater-playtests.md) and [workflow](https://mastercook777.github.io/skyfront/map-development.html#breakwater). Check increased HQ raids and late stalemates with a human. Physical phone and hardware gamepad checks remain open. Keep the approved A Take 1 lab soundtrack and production combat presentation.
+**406 · coordinated attacks.** The commander reinforces a pressured pilot and screens the last approach. Check four linked stations, forward pickups and the final 18 seconds. The 64 local two-attacker fixtures passed, including hits from the wing. Check the difference in automated and human results. [Evidence](history/breakwater-playtests.md) and [workflow](https://mastercook777.github.io/skyfront/map-development.html#breakwater). Check increased HQ raids and late stalemates with a human. Physical phone and hardware gamepad checks remain open. Keep the approved A Take 1 lab soundtrack and production combat presentation.
 
 ## Field airlift and Last Stand
 

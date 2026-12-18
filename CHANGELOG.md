@@ -1,3 +1,8 @@
+## v0.5.406 — Breakwater · Commander coordination
+
+- Cover a pressured pilot, screen the final turn and split threats around Leviathan. Concentrate paid dispatches while all four posts are secure, consider forward pickups and use the clock to select a closing attack.
+- AI decisions only. Combat, production costs, timings and scoring are unchanged.
+
 ## v0.5.405 — Breakwater · Convoy protection and mixed squads
 
 - Screen Leviathan from a reachable flank. Land and engage an attacker at the rear. A free commander can cover an unavailable pilot.

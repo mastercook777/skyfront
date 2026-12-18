@@ -3,7 +3,9 @@ import {
   approach,
   contest,
   defense,
-  escort,
+  convoyOrder,
+  closingStrike,
+  pushLane,
   laneFor,
   liftGroup,
   liftPool,
@@ -310,6 +312,8 @@ export class Fleet {
   pressure = 0
   lastHit = -10
   lean: number
+  pushUntil = 0
+  pushLane = 0
   constructor(
     public s: number,
     preset: number,
@@ -695,7 +699,12 @@ export class Battle {
       const card = t.ready[0],
         z = t.lean * (t.seq % 2 ? -1 : 1)
       let lane = z
-      if (t.seq > 2 && t.seq % 3 === 0) {
+      const focus =
+        !release &&
+        (this.mode === 'script' || s !== this.player.s || this.role === 'pilot') &&
+        pushLane(this, s)
+      if (focus) lane = t.seq % 4 === 3 ? -focus : focus
+      else if (t.seq > 2 && t.seq % 3 === 0) {
         if (this.lev) lane = this.lev.lane
         else if (Math.abs(this.pressure(s, 36) - this.pressure(s, -36)) > 2)
           lane = this.pressure(s, 36) < this.pressure(s, -36) ? 36 : -36
@@ -1069,6 +1078,14 @@ export class Battle {
     }
   }
   rank(a: Body, b: Body) {
+    if (
+      a instanceof Ace &&
+      b.kind === 'hq' &&
+      a.intent === 'STRIKE HQ' &&
+      (a !== this.player || this.mode === 'script') &&
+      (this.count(a.s) >= 3 || b.hp < 120)
+    )
+      return dist(a, b) - 12
     if (a instanceof Ace && a.guard === b && !b.air && this.lev && dist(b, this.lev) <= 19)
       return dist(a, b) - 20
     return dist(a, b) - (b instanceof Siege ? 15 : b instanceof Ace ? 4 : b.kind === 'hq' ? 2 : 0)
@@ -1099,15 +1116,22 @@ export class Battle {
       )
     }
     const humanMate = mate === this.player && this.mode !== 'script'
+    const finish = closingStrike(this, h, mate)
+    if (finish) {
+      h.collect = []
+      if (h.bay.length) {
+        h.cargoGoal = pt(74.8 * s, Math.sign(finish.z) * 1.5)
+        return assign('DROP', h.cargoGoal)
+      }
+      return assign('STRIKE HQ', finish)
+    }
     const convoy = this.lev
-    if (convoy?.s === s && (pilot || !mate.alive || mate.retreat || (humanMate && !near(mate, convoy, 20)))) {
-      const { threat, goal } = escort(this, h, convoy)
-      // A close threat takes priority over joining a partner's HQ run.
-      // A commander fills in if the pilot is unavailable.
-      if ((pilot || !mate.alive || threat) && (!h.bay.length || (threat && near(h, convoy, 16)))) {
-        h.guard = threat
+    if (convoy?.s === s) {
+      const order = convoyOrder(this, h, mate, convoy)
+      if (order) {
+        h.guard = order.threat
         h.collect = []
-        return assign('ESCORT', goal)
+        return assign('ESCORT', order.goal)
       }
     }
     // Yield untouched pickups to the human while they assemble a squad.
@@ -1128,7 +1152,7 @@ export class Battle {
         const nearby = liftPool(this, h, mate).filter(
           (u) => dist(h, u) <= Math.min(26, (h.collectUntil - this.time) * 12),
         )
-        const replacement = liftGroup(h, nearby)
+        const replacement = liftGroup(h, nearby, !!h.cargoGoal && near(h.cargoGoal, foe, 16))
         if (replacement.length) h.collect = replacement
       }
       if (h.collect.length) return assign('LOAD', h.collect[0])
@@ -1182,7 +1206,8 @@ export class Battle {
         this.round.winner === s ? 'ESCORT' : 'INTERCEPT',
         pt(-18 * this.round.winner - 5 * s, this.round.lane),
       )
-    const lane = laneFor(this, h, mate)
+    const pushRoute = pushLane(this, s)
+    const lane = pushRoute ?? laneFor(this, h, mate)
     const reserve = pilot && humanMate && this.time > h.liftAt + 12 && !mate.bay.length
     if (
       (!pilot || reserve) &&
@@ -1191,10 +1216,14 @@ export class Battle {
       !h.bay.length &&
       this.phase !== 'warning' &&
       !near(h, foe, 16) &&
+      !(pushRoute && h.x * s > 46 && !h.air) &&
       !t.squad.active
     ) {
       const pool = liftPool(this, h, mate)
-      const group = liftGroup(h, pool)
+      const z = pushRoute ?? this.best(s),
+        far = this.post(36 * s, z)
+      const opening = this.count(s) >= 1 && !this.aces.some((a) => a.s !== s && a.alive && near(a, foe, 28))
+      const group = liftGroup(h, pool, opening || far.owner === s || foe.hp < 300)
       // Allow another production cycle before settling for a plain lift.
       if (
         (group.length === 3 && (squadFor(group) || this.time > h.liftAt + 13)) ||
@@ -1205,12 +1234,6 @@ export class Battle {
       ) {
         h.collect = group
         h.collectUntil = this.time + Math.min(12, 5 + dist(h, group[0]) / defaults.speed)
-        const z = this.best(s),
-          far = this.post(36 * s, z)
-        const opening =
-          group.length === 3 &&
-          this.count(s) >= 1 &&
-          !this.aces.some((a) => a.s !== s && a.alive && near(a, foe, 28))
         const raid =
           group.length === 3 &&
           (far.owner === s ||

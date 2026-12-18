@@ -690,6 +690,127 @@ describe('Breakwater shared weapon sequencing', () => {
 })
 
 describe('Breakwater team tactics', () => {
+  it('checks the clock and HQ margin before leaving for a last attack', () => {
+    const b = new Battle('pilot', 'vanguard', 148548, 0, 'fixture')
+    const h = b.ally
+    b.match.elapsed = 408
+    b.team(1).hq.hp = 490
+    b.team(-1).hq.hp = 495
+    Object.assign(h, { x: 35, z: 36 })
+    h.collect = [new Troop(1, pt(36, 36), deck[1], 36)]
+    h.collectUntil = 20
+    b.decide(h)
+    expect(h.intent).toBe('STRIKE HQ')
+    expect(h.collect).toHaveLength(0)
+    expect(b.canLand(h.goal)).toBe(true)
+    b.team(1).hq.hp = 500
+    b.decide(h)
+    expect(h.intent).not.toBe('STRIKE HQ')
+  })
+  it('brings a commander into actual combat when a nearby human pilot is outnumbered', () => {
+    for (const lane of lanes)
+      for (const seed of [148548, 148557])
+        for (const x of [12, 40, 50, 55])
+          for (const form of [0, 1])
+            for (const gap of [15, 35]) {
+              const b = new Battle('pilot', 'vanguard', seed, 0, 'fixture'),
+                p = b.player,
+                h = b.ally
+              const v = (b.lev = new Siege(1, lane))
+              b.ticks = 6000
+              b.next = 120
+              b.phase = 'escort'
+              Object.assign(b.round, { winner: 1, lane, landed: 75 })
+              Object.assign(v, { x, z: lane, stage: 1, angle: Math.PI / 2, turret: Math.PI / 2 })
+              for (const f of b.fleets) f.auto.fill(false)
+              Object.assign(p, { x: x - 6, z: lane, form, down: !!form })
+              Object.assign(h, { x: x - gap, z: lane + Math.sign(lane) })
+              for (const [i, a] of b.aces.slice(2).entries())
+                Object.assign(a, {
+                  x: x + 9 + i * 4,
+                  z: lane + Math.sign(lane) * (i * 4 - 2),
+                  form: 1,
+                  down: true,
+                })
+              b.tick()
+              expect(h.intent).toBe('ESCORT')
+              expect(b.canLand(h.goal)).toBe(true)
+              loop(299, () => {
+                const c = controls(),
+                  d = dist(v, p)
+                if (d > 7) {
+                  c.x = (v.x - p.x) / d
+                  c.z = (v.z - p.z) / d
+                }
+                b.tick(c)
+              })
+              expect(h.damage).toBeGreaterThan(0)
+            }
+  })
+  it('splits threats with the pilot, releases a safe mid-lane escort, and screens the last turn', () => {
+    const b = new Battle('pilot', 'vanguard', 148548, 0, 'fixture'),
+      p = b.player,
+      h = b.ally
+    const v = (b.lev = new Siege(1, 36))
+    Object.assign(v, { x: 8, z: 36, stage: 1, angle: Math.PI / 2 })
+    Object.assign(p, { x: 3, z: 36, form: 1, down: true })
+    Object.assign(h, { x: 16, z: 36 })
+    b.objects = [...b.aces, v]
+    b.decide(h)
+    expect(h.intent).not.toBe('ESCORT')
+    const [front, back] = b.aces.slice(2)
+    Object.assign(front, { x: 18, z: 36, form: 1, down: true, aim: v })
+    Object.assign(back, { x: 2, z: 36, form: 1, down: true, aim: v })
+    p.aim = back
+    b.decide(h)
+    expect(h.guard).toBe(front)
+    front.hp = back.hp = 0
+    b.decide(h)
+    expect(h.guard).toBeUndefined()
+    expect(h.intent).not.toBe('ESCORT')
+    v.x = 48
+    p.x = 42
+    b.decide(h)
+    expect(h.intent).toBe('ESCORT')
+    expect(h.goal.x).toBeGreaterThan(v.x)
+  })
+  it('uses a safe forward supply point for armored or fire squads, yielding to ground pressure', () => {
+    for (const card of [1, 3]) {
+      const b = new Battle('pilot', 'vanguard', 148548, 0, 'fixture'),
+        h = b.ally
+      b.ticks = 1800
+      for (const post of b.posts) link(post)
+      b.stations()
+      Object.assign(h, { x: 27, z: 36 })
+      b.troops = [0, 0, 0, card, card, 4].map((c, i) => new Troop(1, pt(29 + i, 36), deck[c], 36))
+      b.objects = [...b.aces, ...b.troops]
+      b.decide(h)
+      expect(h.collect.filter((u) => u.card === deck[card])).toHaveLength(2)
+      expect(h.cargoGoal!.x).toBeGreaterThan(70)
+      h.collect = []
+      b.post(36, 36).under = true
+      b.decide(h)
+      expect(h.collect).toHaveLength(0)
+      expect(b.team(1).pushUntil).toBe(0)
+    }
+  })
+  it('concentrates a paid wave with all stations linked without taking over human dispatch', () => {
+    for (const role of ['commander', 'pilot'] as const) {
+      const b = new Battle(role, 'vanguard', 148548, 0, 'fixture'),
+        team = b.team(1)
+      for (const post of b.posts) link(post)
+      b.stations()
+      team.auto.fill(false)
+      for (let i = 0; i < 4; i++) {
+        team.ready.push(deck[1])
+        b.production(team)
+      }
+      const wave = b.troops.filter((u) => u.s === 1)
+      expect(wave).toHaveLength(4)
+      expect(wave.filter((u) => u.lane === wave[0].lane)).toHaveLength(role === 'pilot' ? 3 : 2)
+      expect(team.spent).toBe(0)
+    }
+  })
   it('defends a moving Leviathan from a rear melee attacker on either lane', () => {
     // Spawn the escort ahead, above the hull or trailing. No ally or
     // tower can contribute damage to the escort's personal counter.

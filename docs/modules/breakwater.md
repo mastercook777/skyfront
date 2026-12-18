@@ -16,7 +16,7 @@ Producer approved Operation Breakwater (A Take 1), generated with Suno, [song](h
 
 ## Escort and airlift
 
-The escort picks reachable positions around the hull and gives priority to an attacker at the rear. An available commander can cover a missing pilot. Check actual damage from the escort and its return after disengagement. The carrier searches for local mixed trios and can replace a lost pickup before departure. Compare each pilot's airlifts with team activations. Shared squad recipes and the 15 s bonus belong to squad.ts.
+The escort picks reachable positions around the hull and gives priority to an attacker at the rear. The commander can join a pressured pilot and screen the last turn. With four secure links an AI commander directs three of every four paid dispatches along the main approach. Check a broken link, a player commander, and the HQ margin before timeout. Check actual damage from the escort and its return after disengagement. The carrier searches for local mixed trios and can replace a lost pickup before departure. Compare each pilot's airlifts with team activations. Shared squad recipes and the 15 s bonus belong to squad.ts.
 
 ## Reproduction
 
@@ -25,6 +25,8 @@ Run npm test, npm run build and the Breakwater Playwright spec. [Archived playte
 ```sh
 npx --no-install esbuild scripts/breakwater-tactics.ts --bundle --platform=node --define:__SKYFRONT_VERSION__=1 --outfile=output/bw-tactics.cjs
 node output/bw-tactics.cjs 823537 24 pilot
+node output/bw-tactics.cjs 148548 24 pilot
+node output/bw-tactics.cjs 7351 24
 ```
 
-The pilot sample keeps the heavy orange deck by advancing the seed by three. The default sample rotates roles and decks. Neither includes human controls.
+The pilot option steps seeds by three to hold the orange deck constant. 823537 selects Siege and 148548 selects Balanced. The default sample rotates roles and decks. Neither includes human controls.

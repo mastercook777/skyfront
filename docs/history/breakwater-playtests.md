@@ -2,6 +2,23 @@
 
 [Current rules and reproduction](../modules/breakwater.md)
 
+## 406 checks · 2026-12-19
+
+The 405 pilot report (148548) ended 488.84 to 493.72 with all four posts held by blue. Three blue Leviathans dealt no HQ damage. Preserve the HQ result rule and all combat and economy values.
+
+Use the same probe on c7114fe and 406, with the commands for 148548 and 7351 in the module guide. Each run automates all four seats for 24 games. The seeds reproduce the starting conditions, without the player's actions.
+
+| Measure across both teams | Balanced 405 | Balanced 406 | Rotating 405 | Rotating 406 |
+| --- | ---: | ---: | ---: | ---: |
+| Commander grounded nearby during pressure samples | 180/3627 | 822/3569 | 78/3295 | 752/3177 |
+| Leviathans damaging HQ / reaching HQ | 11/20 | 15/24 | 6/10 | 13/20 |
+| Seconds holding four posts | 1366 | 1368 | 1035 | 680 |
+| Enemy HQ damage per minute holding four | 173 | 223 | 210 | 312 |
+| Ground contribution per minute holding four | 125 | 99 | 132 | 115 |
+| Games reaching timeout | 7 | 4 | 7 | 3 |
+
+Sample pressure at 10 Hz with a live pilot within 20 units of the convoy and a grounded enemy hero within 16. Count a live, grounded commander within 20. These samples measure proximity. Separately, all 64 two-attacker scenarios require actual commander damage within five seconds, including when the pilot stays airborne. Four-post windows count ownership including reconnects. Ground-only output fell and assault remained the dominant core. Keep watching both in player matches. These short runs do not establish win balance.
+
 ## 405 checks · 2026-12-19
 
 The escort picks a reachable flank outside the hull and prioritizes an attacker working on Leviathan. Recheck after disengagement and when the pilot is unavailable. In the rear attack regression, a Vanguard follows the hull for two seconds. Mirror both lanes with both escort chassis and six starting positions. In 404, eight of the 24 scenarios still showed no retaliation after five seconds. In 405 every escort dealt damage within two seconds. The attacker can still land hits.

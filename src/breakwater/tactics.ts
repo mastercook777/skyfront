@@ -2,6 +2,7 @@ import type { Ace, Battle, Body, Siege, Troop } from './battle'
 import { clamp, clear, dist, lanes, origin, pt, type P } from './map'
 import { canCapture } from '../capture'
 import { planSquad } from '../squad'
+import { MATCH_SECONDS } from '../match'
 import { defaults } from '../sim'
 
 // All orders use the same deck, line of sight and physical cargo as the player.
@@ -115,23 +116,41 @@ export function contest(b: Battle, h: Ace, mate: Ace) {
 
 // Land beside the hull, outside its swept path. A six-metre waypoint ahead
 // of a moving vehicle can be inside its clearance by the next decision tick.
-export function escort(b: Battle, h: Ace, v: Siege) {
-  const attackers = b
+// A pilot nearby may be airborne, low on health or pinned on the other flank.
+// The commander screens the next bend before the hull enters HQ gun range.
+export function convoyOrder(b: Battle, h: Ace, mate: Ace, v: Siege) {
+  const pilot = h.job === 'pilot'
+  const ahead = v.x * v.s
+  const final = ahead >= 42
+  const threats = b
     .enemies(v, 19)
     .filter(
       (o) =>
         !o.air &&
         o.kind !== 'hq' &&
-        o.kind !== 'gun' &&
-        (o.kind === 'hero' || (o as Troop).card?.damage > 0) &&
-        (o.aim === v || dist(o, v) < (o.kind === 'hero' ? 14 : 10)),
+        (o.kind === 'hero' || o.kind === 'gun' || ('card' in o && (o as Troop).card.damage > 0)) &&
+        (o.aim === v || dist(o, v) < (o.kind === 'hero' || o.kind === 'gun' ? 19 : 12)),
     )
+  const exposed = !ready(mate) || !mate.down || dist(mate, v) > 20
+  const pressured =
+    threats.length >= 2 ||
+    threats.some((o) => o.aim === v || (o.kind === 'hero' && (dist(o, v) < 11 || mate.hp < mate.max * 0.55)))
+  const finishing = h.supportUntil > b.time && dist(h, b.team(-h.s).hq) < 16
+  if (!pilot && !final && !pressured && !(exposed && threats.length) && mate.alive) return
+  if (!pilot && finishing && !final && ready(mate)) return
+  if (h.bay.length && !((threats.length || final) && dist(h, v) < 16)) return
+  // Split targets only if the other pilot is actually engaging one.
+  const other = mate.alive && !mate.air && dist(v, mate) < 18 ? mate.aim : undefined
   const score = (o: Body) =>
-    dist(o, v) - Number(o.aim === v) * 8 - Number(o.kind === 'hero') * 12 - Number(o === h.guard) * 2
-  const threat = attackers.sort((a, c) => score(a) - score(c))[0]
+    dist(o, v) -
+    Number(o.aim === v) * 8 -
+    Number(o.kind === 'hero') * 12 -
+    Number(o === h.guard) * 2 +
+    (!pilot && o === other && threats.some((q) => q !== o && q.aim === v) ? 15 : 0)
+  const threat = threats.sort((a, c) => score(a) - score(c))[0]
   const side = Math.sign(v.lane)
   const stern = pt(v.x - v.s * 7.8, v.z + side * 2)
-  // Prevent an escort on the far side from trying to walk through the hull.
+  const flank = pilot ? stern : pt(v.x + v.s * 8, v.z - side * (final ? 6 : 3))
   const focus = threat ?? v
   let best: P | undefined
   let cost = Infinity
@@ -143,14 +162,61 @@ export function escort(b: Battle, h: Ace, v: Siege) {
       const forward = (p.x - v.x) * Math.sin(v.angle) + (p.z - v.z) * Math.cos(v.angle)
       const travel = dist(h, p)
       const value = threat
-        ? Math.abs(dist(p, threat) - (h.heavy ? 8 : 4)) + travel * 0.6 + Math.max(0, forward) * 0.32
-        : dist(p, stern) + travel * 0.22
+        ? Math.abs(dist(p, threat) - (h.heavy ? 8 : 4)) +
+          travel * 0.6 +
+          (pilot ? Math.max(0, forward) * 0.32 : dist(p, flank) * 0.4)
+        : dist(p, flank) + travel * 0.22
       if (value < cost) {
         best = p
         cost = value
       }
     }
-  return { threat, goal: best ?? approach(b, h, stern, focus) }
+  return { threat, goal: best ?? approach(b, h, flank, focus) }
+}
+
+// Keep one route supplied across several dispatches. The other route
+// retains a smaller screen, and a contested link immediately releases the plan.
+export function pushLane(b: Battle, s: number) {
+  const t = b.team(s)
+  if (b.count(s) !== 4 || b.posts.some((p) => p.under || !p.link) || (b.lev && b.lev.s !== s)) {
+    t.pushUntil = 0
+    return
+  }
+  if (t.pushUntil <= b.time) {
+    t.pushLane = b.lev?.lane ?? supplyLane(b, s)
+    t.pushUntil = b.time + 12
+  }
+  return t.pushLane
+}
+
+// If the margin is against us, send the closer available frame for
+// the HQ instead of starting another pickup in the final seconds.
+export function closingStrike(b: Battle, h: Ace, mate: Ace) {
+  const left = MATCH_SECONDS - b.match.elapsed
+  if (
+    left > 18 ||
+    left <= 0 ||
+    h.hp < h.max * 0.26 ||
+    (h.intent === 'DEFEND HQ' && dist(h, b.team(h.s).hq) < 18 && b.team(h.s).hq.hit)
+  )
+    return
+  const base = b.team(h.s).hq,
+    goal = b.team(-h.s).hq
+  if (base.hp > goal.hp || (base.hp === goal.hp && b.count(h.s) >= b.count(-h.s))) return
+  if (b.lev && b.lev.s !== h.s && dist(b.lev, base) < 30 && dist(h, base) < 26) return
+  const z = h.z < 0 ? -1 : 1
+  const run = pt(72 * h.s, z * 5)
+  if (h.intent !== 'STRIKE HQ' && dist(h, goal) > 14 && eta(h, run) > left) return
+  if (ready(mate)) {
+    if (human(b, mate)) {
+      if (!mate.air && dist(mate, goal) < 14 && dist(h, goal) > 26) return
+    } else if (
+      mate.intent !== 'DEFEND HQ' &&
+      (mate.intent === 'STRIKE HQ' || (h.intent !== 'STRIKE HQ' && dist(mate, goal) + 2 < dist(h, goal)))
+    )
+      return
+  }
+  return run
 }
 
 export function laneFor(b: Battle, h: Ace, mate: Ace) {
@@ -188,6 +254,12 @@ export function supplyLane(b: Battle, s: number) {
   return score(lanes[0]) > score(lanes[1]) ? lanes[0] : lanes[1]
 }
 
+function safeSupply(b: Battle, s: number, u: Troop) {
+  if (u.x * s >= 48 || b.count(s) < 3) return false
+  const station = b.post(36 * s, u.lane)
+  return station.link && station.owner === s && !station.under
+}
+
 // Respect the player's nearby pickups, active captures and the shared bay rules.
 export function liftPool(b: Battle, h: Ace, mate: Ace) {
   return b.troops.filter(
@@ -200,7 +272,7 @@ export function liftPool(b: Battle, h: Ace, mate: Ace) {
       !b.posts.some((p) => p.owner !== h.s && dist(p, u) <= 6 && canCapture(u.card.id)) &&
       b.time - u.lastLift > 20 &&
       u.hp >= u.max * 0.8 &&
-      u.x * h.s < 20 &&
+      (u.x * h.s < 20 || safeSupply(b, h.s, u)) &&
       !b.enemies(u, 9).length,
   )
 }
@@ -215,7 +287,7 @@ export function squadFor(units: Troop[]) {
 // Keep the closest representatives of each card so a column of infantry
 // cannot crowd a support vehicle out of the search. Include cargo already
 // on board when replacing a casualty or finishing an incomplete pickup.
-export function liftGroup(h: Ace, pool: Troop[]) {
+export function liftGroup(h: Ace, pool: Troop[], assaultHQ = false) {
   let best: Troop[] = [],
     score = -Infinity
   const consider = (load: Troop[]) => {
@@ -226,7 +298,10 @@ export function liftGroup(h: Ace, pool: Troop[]) {
     const value =
       (plan ? 160 : 0) +
       (plan?.core === 'combined' ? 32 : plan?.aux ? 10 : 0) +
-      Number(trio.some((u) => canCapture(u.card.id))) * 8 -
+      (assaultHQ
+        ? (plan?.core === 'armor' ? 28 : plan?.core === 'fire' ? 26 : plan?.core === 'combined' ? 12 : 0) +
+          Number(trio.some((u) => u.card.id === 'tank' || u.card.id === 'heavyTank')) * 9
+        : Number(trio.some((u) => canCapture(u.card.id))) * 8) -
       dist(h, load[0]) * 0.4 -
       travel
     if (value > score) {

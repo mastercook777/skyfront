@@ -16,6 +16,17 @@ for (let index = 0; index < count; index++) {
     : new Battle(seed % 2 ? 'commander' : 'pilot', seed & 2 ? 'vanguard' : 'bastion', seed, 0, 'script')
   const metrics: Record<string, number> = {
     games: 1,
+    fourSeconds: 0,
+    fourDamage: 0,
+    fourGround: 0,
+    escorted: 0,
+    threatened: 0,
+    shotsHQ: 0,
+    inRange: 0,
+    armor: 0,
+    fire: 0,
+    assault: 0,
+    combined: 0,
     orangeShort: 0,
     orangeNoRecipe: 0,
     orangeRaid: 0,
@@ -78,11 +89,28 @@ for (let index = 0; index < count; index++) {
     return true
   }
   const last = b.aces.map((a) => ({ swap: -10, change: -10, intent: a.intent, down: false }))
+  const lastDamage = b.fleets.map(() => ({ hp: 800, ground: 0 }))
   while (b.match.outcome === 'playing') {
     b.tick()
+    for (const [i, f] of b.fleets.entries()) {
+      const foe = b.team(-f.s).hq
+      const ground = b.match.hqDamage[f.s === 1 ? 'orange' : 'blue'].ground
+      if (b.count(f.s) === 4) {
+        metrics.fourSeconds += 1 / 60
+        metrics.fourDamage += lastDamage[i].hp - foe.hp
+        metrics.fourGround += ground - lastDamage[i].ground
+      }
+      lastDamage[i].hp = foe.hp
+      lastDamage[i].ground = ground
+    }
     if (b.lev && b.ticks % 6 === 0) {
       const v = b.lev
       const h = b.aces.find((a) => a.s === v.s && a.job === 'pilot')!
+      const cmd = b.aces.find((a) => a.s === v.s && a.job === 'commander')!
+      if (h.alive && dist(h, v) < 20 && b.enemies(v, 16).some((a) => a.kind === 'hero' && !a.air)) {
+        metrics.threatened++
+        if (cmd.alive && !cmd.air && dist(cmd, v) < 20) metrics.escorted++
+      }
       if (h.alive && dist(v, h) < 18) {
         metrics.escortNear++
         if (!h.down) metrics.escortFlight++
@@ -137,6 +165,7 @@ for (let index = 0; index < count; index++) {
       }
     }
   }
+  for (const f of b.fleets) for (const q of f.squad.report()) metrics[q.core]++
   const active = b.team(-1).squad.report()
   metrics.orangeNoActivation = Number(active.length === 0)
   metrics.orangeActive = active.length
@@ -151,6 +180,8 @@ for (let index = 0; index < count; index++) {
     metrics.windows++
     if (r.winner) metrics.wins++
     if (new Set(r.participants.map((s) => s.split('-')[0])).size === 1) metrics.solo++
+    if (r.atHQ) metrics.inRange++
+    if (r.hqDamage > 0) metrics.shotsHQ++
     metrics.levHQ += r.hqDamage
   }
   console.log(
