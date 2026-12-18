@@ -1,3 +1,7 @@
+## v0.5.384 — Breakwater · 2v2
+- Add an isolated Combat Lab sortie with four pilots, two sea lanes, linked outposts, repair pads and contested island landings.
+- Reuse the live C-Lite HUD and debrief for both roles. Include per-pilot, logistics and Leviathan results in exported reports.
+
 ## v0.5.383 — Last Stand combat warning
 - Give rally and counterattack distinct C-Lite HUD treatments with actual ready-unit slots.
 - Add breathing red warning light to the friendly HQ cap and segmented health meter; preserve health readability and reduced-motion support.

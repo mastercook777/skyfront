@@ -1,0 +1,134 @@
+export type P = { x: number; z: number }
+export const pt = (x: number, z: number) => ({ x, z }),
+  dist = (a: P, b: P) => Math.hypot(a.x - b.x, a.z - b.z)
+export const clamp = (a: number, l = 0, h = 1) => Math.max(l, Math.min(h, a))
+export const origin = pt(0, 0),
+  sides = [1, -1] as const,
+  lanes = [-36, 36]
+export const id = (x: number, z: number) => (z < 0 ? 'N' : 'S') + (x < 0 ? 'W' : 'E')
+export const name = (s: number) => (s === 1 ? 'blue' : 'orange')
+export const laneName = (z: number) => (z < 0 ? 'NORTH' : 'SOUTH')
+export const places = sides.flatMap((s) => lanes.map((z) => pt(s * 36, z)))
+export const docks = sides.flatMap((s) => lanes.map((z) => pt(s * 18, Math.sign(z) * 23)))
+export const cover = sides.flatMap((s) =>
+  [3, 9, 15, 21]
+    .map((x) => ({ x: s * x, z: -43, w: 5, d: 2.6 }))
+    .concat([3, 9].map((x) => ({ x: s * x, z: -29, w: 5, d: 2.6 }))),
+)
+export const octagon = [
+  [-7, -11],
+  [7, -11],
+  [12, -6],
+  [12, 6],
+  [7, 11],
+  [-7, 11],
+  [-12, 6],
+  [-12, -6],
+]
+export const shore = [
+  [46, 0],
+  [90, 0],
+  [90, 23],
+  [71, 23],
+  [60, 47],
+  [46, 47],
+]
+export const decks = [
+  [
+    [-56, -48],
+    [56, -48],
+    [56, -24],
+    [-56, -24],
+  ],
+  [
+    [-56, 28],
+    [56, 28],
+    [56, 44],
+    [-56, 44],
+  ],
+  ...places.map(({ x, z }) => [
+    [x - 9.5, z - 16],
+    [x + 9.5, z - 16],
+    [x + 9.5, z + 16],
+    [x - 9.5, z + 16],
+  ]),
+  ...docks.map(({ x, z }) => [
+    [x - 6, z - 5],
+    [x + 6, z - 5],
+    [x + 6, z + 5],
+    [x - 6, z + 5],
+  ]),
+  ...sides.flatMap((a) => sides.map((b) => shore.map(([x, z]) => [x * a, z * b]))),
+]
+export function land(p: P, mech = false, r = 0.42) {
+  const x = Math.abs(p.x),
+    z = Math.abs(p.z)
+  if (mech && x <= 12 - r && z <= 11 - r && x + z < 18 - r * 1.42) return true
+  if (x > 90 - r || z > 56 - r) return false
+  const base = x >= 46 + r && z <= 47 - r && (z <= 23 - r || x < 71 - ((z - 23) * 11) / 24 - r * 1.2)
+  const station = Math.abs(x - 36) <= 9.5 - r && Math.abs(z - 36) <= 16 - r
+  const road = x <= 56 - r && Math.abs(z - 36) <= (p.z < 0 ? 12 : 8) - r
+  const dock = Math.abs(x - 18) <= 6 - r && z >= 18 + r && z <= 36
+  return (base || station || road || dock) && !blocked(p, r) && !facility(p, r)
+}
+export function facility(p: P, r = 0.42) {
+  const x = Math.abs(p.x),
+    z = Math.abs(p.z)
+  return (
+    (Math.abs(x - 81) < 5 + r && z < 7.5 + r) ||
+    (Math.abs(x - 81) < 6.5 + r && Math.abs(z - 20) < 2.45 + r) ||
+    (Math.abs(Math.abs(x - 36) - 7) < 1.3 + r && Math.abs(z - 49.48) < 1.74 + r)
+  )
+}
+export function blocked(p: P, r: number) {
+  return p.z < -26 && cover.some((c) => Math.abs(c.x - p.x) < c.w / 2 + r && Math.abs(c.z - p.z) < c.d / 2 + r)
+}
+export function clear(a: P, b: P, r = 0) {
+  if (Math.min(a.z, b.z) > -27) return true
+  for (const c of cover) {
+    let lo = 0,
+      hi = 1
+    for (const k of ['x', 'z'] as const) {
+      const h = (k === 'x' ? c.w : c.d) * 0.5 + r,
+        d = b[k] - a[k] || 1e-9
+      const m = (c[k] - h - a[k]) / d,
+        n = (c[k] + h - a[k]) / d
+      lo = Math.max(lo, Math.min(m, n))
+      hi = Math.min(hi, Math.max(m, n))
+    }
+    if (lo <= hi) return false
+  }
+  return true
+}
+// Only off-route deliveries and obstructed shoulders need a grid search.
+export function detour(p: P, goal: P) {
+  const key = (q: P) => Math.round(q.x) * 128 + Math.round(q.z)
+  const todo = [pt(Math.round(p.x), Math.round(p.z))],
+    came = new Map<number, P>()
+  came.set(key(todo[0]), p)
+  for (let i = 0; i < todo.length; i++) {
+    const q = todo[i]
+    if (dist(q, goal) < 1.6) {
+      const path: P[] = []
+      for (let v = q; v !== p; v = came.get(key(v))!) path.unshift(v)
+      return path
+    }
+    for (const [x, z] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      const v = pt(q.x + x, q.z + z)
+      if (came.has(key(v)) || !land(v, false, 0.65)) continue
+      came.set(key(v), q)
+      todo.push(v)
+    }
+  }
+  return []
+}
+export function advance(p: P, to: P, length: number) {
+  const d = dist(p, to),
+    k = d ? Math.min(length / d, 1) : 0
+  return pt(p.x + (to.x - p.x) * k, p.z + (to.z - p.z) * k)
+}

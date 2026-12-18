@@ -1,0 +1,643 @@
+import '../gamepad.css'
+import '../respawn.css'
+import '../squad.css'
+import { Debrief } from '../debrief'
+import { cardArt } from '../hero-icons'
+import './theme.css'
+import * as T from 'three'
+import { SceneScope } from '../scene-scope'
+import { sceneCanvas } from '../scene-webgl'
+import { PadInput, padKeys as K, connectedPad, padFocus, padConfirm, padClearSelection } from '../gamepad'
+import { Battle, controls, type Job } from './battle'
+import { clamp, dist, pt, laneName } from './map'
+import { health, layout, prepare, el, hud, setup, show, clock } from './hud'
+import { View } from './view'
+import { Radio } from './audio'
+import type { HeroFrame } from '../hero'
+const params = new URLSearchParams(location.search)
+let role: Job = params.get('role') === 'pilot' ? 'pilot' : 'commander',
+  frame: HeroFrame = 'vanguard',
+  deck = 0
+let seed = crypto.getRandomValues(new Uint32Array(1))[0] % 999999
+let debrief: Debrief | undefined
+const scope = new SceneScope(),
+  pad = new PadInput(),
+  keys = new Set<string>()
+type State = 'prep' | 'loading' | 'entry' | 'live' | 'pause' | 'upgrade' | 'end' | 'error'
+let state: State = 'prep',
+  b: Battle,
+  view: View | undefined,
+  gl: T.WebGLRenderer | undefined,
+  radio: Radio | undefined
+let fps = 60
+let last = 0,
+  acc = 0,
+  entry = 0,
+  refresh = 0,
+  map = false,
+  usePad = false,
+  production = false,
+  card = 0
+let joy = pt(0, 0),
+  stick = -1,
+  aim = -1,
+  anchor = pt(0, 0),
+  input = controls(),
+  raf = 0
+const button = (id: string, fn: () => void) => {
+  el(id).onclick = fn
+}
+function clear() {
+  keys.clear()
+  input = controls()
+  stick = aim = -1
+  joy = pt(0, 0)
+  el('knob').style.transform = 'translate(0px,0px)'
+  pad.reset()
+  production = false
+  el('game').classList.remove('pad-army')
+  padClearSelection(el('game'))
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+}
+function phase(next: State) {
+  state = next
+  clear()
+  last = performance.now()
+  show('prep', next === 'prep' || next === 'loading')
+  show('brief', next === 'entry')
+  show('matchEnd', next === 'end')
+  show('heroChoices', next === 'upgrade')
+  show('modal', ['pause', 'error'].includes(next))
+  document.body.dataset.state = state
+}
+function configure() {
+  b = new Battle(role, frame, seed, role === 'pilot' ? 0 : deck)
+  prepare(b)
+  const url = new URL(location.href)
+  url.searchParams.set('role', role)
+  history.replaceState(null, '', url)
+}
+for (const [id, fn] of Object.entries<() => void>({
+  cmd: () => (role = 'commander' as const),
+  pilot: () => (role = 'pilot' as const),
+  vg: () => (frame = 'vanguard' as const),
+  bs: () => (frame = 'bastion' as const),
+  army: () => (deck = (deck + 1) % 3),
+})) {
+  button(id, () => {
+    if (state === 'prep') {
+      fn()
+      configure()
+    }
+  })
+}
+function dispose() {
+  debrief?.reset()
+  debrief = undefined
+  el('matchEnd').querySelector('.transmission')?.remove()
+  view?.dispose()
+  view = undefined
+  gl?.dispose()
+  gl = undefined
+  radio?.close()
+  radio = undefined
+}
+function back() {
+  dispose()
+  seed = (seed + 17) % 999999
+  configure()
+  phase('prep')
+}
+function dialog(title: string, html: string) {
+  el('modal').innerHTML =
+    '<div class="dialog"><div class="cap">SKYFRONT　 /　 BREAKWATER <i>' +
+    document.querySelector('header small')!.textContent!.split('•')[1] +
+    '</i></div><h2>' +
+    title +
+    '</h2>' +
+    html +
+    '</div>'
+  if (usePad) padFocus(el('modal'), 0)
+}
+function fail(e: unknown) {
+  console.error(e)
+  dispose()
+  phase('error')
+  dialog(
+    'SORTIE INTERRUPTED',
+    '<p>Graphics initialization failed. Retry when the device is ready.</p><button id="retry">RETRY</button><button id="back">RETURN TO BRIEFING</button>',
+  )
+  button('retry', () => void start())
+  button('back', back)
+}
+async function start() {
+  if (!['prep', 'end', 'error'].includes(state)) return
+  phase('loading')
+  el('start').textContent = 'LAUNCHING…'
+  map = false
+  acc = refresh = 0
+  try {
+    debrief?.reset()
+    debrief = undefined
+    el('matchEnd').querySelector('.transmission')?.remove()
+    view?.dispose()
+    view = undefined
+    configure()
+    try {
+      radio ??= new Radio()
+      radio.start()
+    } catch {
+      radio = undefined
+    }
+    if (!gl) {
+      const canvas = await sceneCanvas(scope, 'battle', 'high-performance', el('sea') as HTMLCanvasElement)
+      if (!canvas) return
+      gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
+    }
+    await new Promise((r) => requestAnimationFrame(r))
+    view = new View(gl, (el('overlay') as HTMLCanvasElement).getContext('2d')!, b)
+    setup(b)
+    view.render(0, 1)
+    // Submit the actual landing assets once behind the opaque loading screen.
+    b.phase = 'landing'
+    b.round.winner = 1
+    b.round.lane = -36
+    b.until = 3
+    view.render(0, 0, false, pt(-18, -18), 24)
+    b.phase = 'idle'
+    b.round.winner = b.round.lane = 0
+    b.until = 45
+    view.render(0, 1)
+    el('entry').textContent = frame.toUpperCase() + '　 +　' + b.ally.frame.toUpperCase() + '　/　 BLUE FLIGHT'
+    entry = 0
+    phase('entry')
+    radio?.play('shift')
+  } catch (e) {
+    fail(e)
+  } finally {
+    el('start').textContent = 'DEPLOY · START BATTLE'
+  }
+}
+function handoff() {
+  if (state !== 'entry') return
+  phase('live')
+  acc = 0
+  hud(b, usePad)
+}
+function resume() {
+  if (state === 'pause' || state === 'upgrade') {
+    phase('live')
+    radio?.pause(false)
+    refresh = 0
+  }
+}
+function pause() {
+  if (state === 'pause' || state === 'upgrade') {
+    resume()
+    return
+  }
+  if (state !== 'live') return
+  phase('pause')
+  radio?.pause(true)
+  dialog(
+    'MISSION HOLD',
+    '<p>Move with WASD or arrows. Space changes form. Land to fire automatically. Hold F or right mouse, then release. G activates Nano Repair. Q opens upgrades. M toggles the map.</p>' +
+      (role === 'commander'
+        ? '<p>1–5 toggle auto production. Fly near ground units. Hold C to load, E to drop. Supply follows each lane after 12 safe seconds.</p>'
+        : '') +
+      '<p>Land at B for 8 uncontested seconds. Repair on a linked green cross. Stop enemy infantry at the nearest outpost to protect both links.</p><div class="pair"><button class="gold" id="resume">RESUME</button><button id="mute">' +
+      (radio?.mute ? 'UNMUTE' : 'MUTE') +
+      '</button><button id="leave">BRIEFING</button></div><input aria-label="Volume" type="range" id="volume" min="0" max="100" value="' +
+      (radio?.level ?? 0) * 100 +
+      '">',
+  )
+  button('resume', resume)
+  button('leave', back)
+  button('mute', () => {
+    if (radio) {
+      radio.mute = !radio.mute
+      radio.volume()
+      el('mute').textContent = radio.mute ? 'UNMUTE' : 'MUTE'
+    }
+  })
+  el('volume').oninput = (e) => {
+    if (radio) {
+      radio.level = +(e.target as HTMLInputElement).value / 100
+      radio.volume()
+    }
+  }
+}
+function upgrade() {
+  if (state !== 'live' || !b.player.hero.offers.length) return
+  phase('upgrade')
+  radio?.pause(true)
+  el('choiceTitle').textContent = 'LEVEL UP · CHOOSE ONE'
+  el('heroChoices').dataset.mode = 'offers'
+  el('choiceCards').innerHTML = b.player.hero.offers
+    .map(
+      (c, i) =>
+        '<button class="heroCard" id="pick' +
+        i +
+        '" data-upgrade="' +
+        c.id +
+        '" data-branch="' +
+        c.branch +
+        '" title="' +
+        c.desc +
+        '"><small>' +
+        c.branch +
+        ' · ' +
+        c.kind +
+        '</small>' +
+        cardArt(c.id) +
+        '<strong>' +
+        c.name +
+        '</strong><span class="abilityDesc">' +
+        c.desc +
+        '</span></button>',
+    )
+    .join('')
+  b.player.hero.offers.forEach((_, i) =>
+    button('pick' + i, () => {
+      if (state === 'upgrade') {
+        b.player.choose(i)
+        resume()
+      }
+    }),
+  )
+  button('closeChoices', resume)
+  if (usePad) padFocus(el('choiceCards'), 0)
+}
+function end() {
+  if (b.match.outcome === 'playing') return
+  phase('end')
+  radio?.pause(true)
+  const r = b.report(),
+    root = el('matchEnd'),
+    p = b.player
+  root.dataset.outcome = b.match.outcome
+  el('matchResult').textContent = b.match.outcome.toUpperCase()
+  el('matchDecks').innerHTML = b.fleets
+    .map(
+      (t) =>
+        '<div data-side="' +
+        (t.s === 1 ? 'blue' : 'orange') +
+        '"><small></small><span class="resultUnitStrip">' +
+        t.cards
+          .map(
+            (c) =>
+              '<span class="resultUnit" title="' +
+              c.name +
+              '"><span class="hudIcon icon-' +
+              c.id +
+              '"></span><b>' +
+              c.icon +
+              '</b></span>',
+          )
+          .join('') +
+        '</span></div>',
+    )
+    .join('')
+  ;(el('resultDetails') as HTMLDetailsElement).open = false
+  el('battleReport').innerHTML =
+    '<h4>FLIGHT LOG　 /　' +
+    r.build +
+    '　 •　' +
+    r.seed +
+    '</h4>' +
+    r.pilots
+      .map(
+        (h, i) =>
+          '<div class="bwRow"><span style="color:' +
+          (i < 2 ? '#57cfff' : '#ff9261') +
+          '">' +
+          (b.aces[i] === b.player ? 'YOU' : h.team.toUpperCase()) +
+          ' • ' +
+          h.role.toUpperCase() +
+          '</span><span>' +
+          h.frame.toUpperCase() +
+          '　LV ' +
+          h.level +
+          '</span><span>' +
+          h.kills +
+          ' K　' +
+          h.deaths +
+          ' D　' +
+          Math.floor(h.damage) +
+          ' DMG</span></div>',
+      )
+      .join('') +
+    '<p>' +
+    r.stations.map((q) => q.id + ' ' + q.captures.join(' / ')).join('　 •　 ') +
+    '　 captures</p><h4>LEVIATHAN</h4><p>' +
+    (r.rounds
+      .filter((q) => q.landed)
+      .map(
+        (q) =>
+          (q.winner === 1 ? 'Blue ' : 'Orange ') +
+          laneName(q.lane) +
+          ' • ' +
+          Math.round(q.hqDamage) +
+          ' HQ' +
+          (q.killed ? ' • destroyed' : ''),
+      )
+      .join('　') || 'No landings') +
+    '</p><p>BUILD　' +
+    (p.hero.chosen.map((c) => c.name).join(' • ') || 'Standard') +
+    '</p>'
+  debrief = new Debrief(root, () => (radio && !radio.mute ? radio.level : 0), undefined, p.heavy)
+  debrief.show(
+    b.match.outcome,
+    b.time >= 420,
+    {
+      time: clock(r.elapsed),
+      blue: r.hq.blue,
+      orange: r.hq.orange,
+      posts: [b.count(1), b.count(-1)],
+      kills: p.kills,
+      level: p.hero.level,
+      deaths: p.deaths,
+    },
+    false,
+    true,
+  )
+  button('replay', () => void start())
+  button('changeDeck', back)
+  button('returnPractice', () => (location.href = './workspace.html'))
+  el('copyReportStatus').textContent = ''
+  show('copyReportFallback', false)
+  const text = JSON.stringify(r)
+  button('exportBattleReport', () => {
+    const a = document.createElement('a')
+    a.download = 'Breakwater-' + r.seed + '.json'
+    a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+  })
+  button('copyBattleReport', async () => {
+    try {
+      await navigator.clipboard.writeText(text)
+      el('copyReportStatus').textContent = 'COPIED'
+    } catch {
+      show('copyReportFallback', true)
+      const x = el('copyReportText') as HTMLTextAreaElement
+      x.value = text
+      x.select()
+      if (document.execCommand('copy')) {
+        show('copyReportFallback', false)
+        el('copyReportStatus').textContent = 'COPIED'
+      }
+    }
+  })
+  button('closeReportFallback', () => show('copyReportFallback', false))
+  if (usePad) el('replay').focus()
+}
+
+button('deckCancel', () => (location.href = './workspace.html'))
+button('armyDetails', () => {
+  const open = el('armyHud').classList.toggle('detailsOpen')
+  el('armyDetails').setAttribute('aria-expanded', String(open))
+})
+button('start', () => void start())
+button('skip', handoff)
+button('pause', pause)
+button('up', upgrade)
+button('map', () => (map = !map))
+button('transform', () => (input.transform = true))
+button('drop', () => (input.drop = true))
+button('active', () => (input.active = true))
+function select(z: number) {
+  if (!el('choice').hidden && state === 'live') b.select(z)
+}
+for (const node of el('choice').querySelectorAll('button'))
+  node.onclick = () => select(Number(node.dataset.lane))
+function toggle(i: number) {
+  if (state === 'live' && role === 'commander') {
+    const t = b.fleets[0]
+    t.auto[i] = !t.auto[i]
+    refresh = 0
+  }
+}
+el('cards').onclick = (e) => {
+  const c = (e.target as Element).closest('button')
+  if (c) toggle(Array.from(el('cards').children).indexOf(c))
+}
+const listen = scope.events(window)
+listen.addEventListener('keydown', (e) => {
+  usePad = false
+  if (e.repeat || e.altKey || e.metaKey || e.ctrlKey) return
+  const k = e.key.toLowerCase()
+  if (state === 'entry' && ['escape', ' ', 'enter'].includes(k)) {
+    e.preventDefault()
+    handoff()
+    return
+  }
+  if (k === 'escape') {
+    pause()
+    return
+  }
+  if (state !== 'live') return
+  if (k === ' ' || k.startsWith('arrow')) e.preventDefault()
+  keys.add(k)
+  if (k === ' ') input.transform = true
+  if (k === 'm') map = !map
+  if (k === 'q') upgrade()
+  if (k === 'f') input.fire = true
+  if (k === 'g') input.active = true
+  if (k === 'n') select(-36)
+  if (k === 'j') select(36)
+  if (role === 'commander') {
+    if (k === 'e') input.drop = true
+    if (k === 'c') input.load = true
+    if (/^[1-5]$/.test(k)) toggle(+k - 1)
+  }
+})
+listen.addEventListener('keyup', (e) => {
+  const k = e.key.toLowerCase()
+  keys.delete(k)
+  if (k === 'f' && state === 'live') {
+    input.fire = false
+    input.release = true
+  }
+  if (k === 'c') input.load = false
+})
+listen.addEventListener('contextmenu', (e) => e.preventDefault())
+listen.addEventListener('pointerdown', (e) => {
+  usePad = false
+  if (state !== 'live') return
+  const target = e.target as HTMLElement
+  if (target.closest('#stick')) stick = e.pointerId
+  if (target.closest('#load') || (role === 'commander' && e.button === 0 && target.id === 'sea'))
+    input.load = true
+  if (target.closest('#missile') || e.button === 2) {
+    aim = e.pointerId
+    anchor = pt(e.clientX, e.clientY)
+    input.fire = true
+  }
+  if (stick === e.pointerId || aim === e.pointerId || target.closest('#load')) {
+    target.setPointerCapture(e.pointerId)
+    point(e)
+  }
+})
+function point(e: PointerEvent) {
+  if (stick === e.pointerId) {
+    const r = el('stick').getBoundingClientRect(),
+      x = e.clientX - r.left - r.width / 2,
+      z = e.clientY - r.top - r.height / 2,
+      d = Math.max(r.width * 0.32, Math.hypot(x, z))
+    joy = pt(x / d, z / d)
+    el('knob').style.transform = 'translate(' + joy.x * 53 + '%,' + joy.z * 53 + '%)'
+  }
+  if (aim === e.pointerId) {
+    const mouse = e.buttons === 2,
+      x = e.clientX - (mouse ? innerWidth / 2 : anchor.x),
+      z = e.clientY - (mouse ? innerHeight / 2 : anchor.z)
+    if (Math.hypot(x, z) > 9) input.aim = Math.atan2(x, z)
+  }
+}
+listen.addEventListener('pointermove', point)
+for (const event of ['pointerup', 'pointercancel'] as const)
+  listen.addEventListener(event, (e) => {
+    if (e.pointerId === stick) {
+      stick = -1
+      joy = pt(0, 0)
+      el('knob').style.transform = 'translate(0px,0px)'
+    }
+    if (e.pointerId === aim) {
+      aim = -1
+      input.fire = false
+      input.release = event === 'pointerup'
+    }
+    if (e.pointerType === 'mouse' || (e.target as Element)?.closest?.('#load')) input.load = false
+  })
+listen.addEventListener('blur', () => {
+  clear()
+  if (state === 'live') pause()
+})
+listen.addEventListener('pagehide', () => {
+  cancelAnimationFrame(raf)
+  dispose()
+  scope.dispose()
+})
+// The disposed scene scope no longer receives events on BFCache restore.
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) location.reload()
+})
+el('sea').addEventListener('webglcontextlost', () => {
+  if (state === 'live') pause()
+})
+function controller() {
+  const j = pad.read(connectedPad())
+  if (j.active) usePad = true
+  if (j.changed && usePad) clear()
+  const press = j.pressed
+  const step = j.navStep || Number(press(K.right) || press(K.down)) - Number(press(K.left) || press(K.up))
+  if (state !== 'live') {
+    if (state === 'entry') {
+      if (press(0) || press(9)) handoff()
+      return
+    }
+    if (state === 'loading') return
+    const root =
+      state === 'prep'
+        ? el('prep')
+        : state === 'upgrade'
+          ? el('heroChoices')
+          : state === 'end'
+            ? el('matchEnd')
+            : el('modal')
+    if (step) padFocus(root, step)
+    if (press(0)) padConfirm(root)
+    if (press(9) && state === 'prep') void start()
+    if (press(1) || press(9)) resume()
+    return
+  }
+  if (press(9)) {
+    pause()
+    return
+  }
+  if (press(2)) {
+    upgrade()
+    return
+  }
+  if (press(3) && role === 'commander') {
+    production = !production
+    el('game').classList.toggle('pad-army', production)
+    input = controls()
+    if (!production) padClearSelection(el('cards'))
+  }
+  if (!el('choice').hidden) {
+    if (press(12)) select(-36)
+    if (press(13)) select(36)
+  }
+  if (production) {
+    if (step) card = (card + step + 5) % 5
+    padClearSelection(el('cards'))
+    ;(el('cards').children[card] as HTMLElement).dataset.padSelected = 'true'
+    if (press(0)) toggle(card)
+    if (press(1)) {
+      production = false
+      el('game').classList.remove('pad-army')
+      padClearSelection(el('cards'))
+    }
+    return
+  }
+  if (press(4)) input.transform = true
+  if (press(5)) input.active = true
+  if (press(7)) input.fire = true
+  if (j.released(7)) {
+    input.fire = false
+    input.release = true
+  }
+  if (role === 'commander') {
+    if (press(0)) input.drop = true
+    if (press(1)) input.load = true
+    if (j.released(1)) input.load = false
+  }
+  const held = (k: string) => Number(keys.has(k))
+  input.x = j.x + joy.x + held('d') + held('arrowright') - held('a') - held('arrowleft')
+  input.z = j.z + joy.z + held('s') + held('arrowdown') - held('w') - held('arrowup')
+  if (input.fire && aim === -1 && Math.hypot(input.x, input.z) > 0.25) input.aim = Math.atan2(input.x, input.z)
+}
+function loop(now: number) {
+  const dt = clamp((now - last) / 1000, 0, 1)
+  last = now
+  controller()
+  if (state === 'end') debrief?.tick()
+  if (state === 'entry' && view) {
+    entry += dt
+    view.render(dt, clamp(1 - entry / 3.5))
+    if (entry >= 3.5) handoff()
+  } else if (state === 'live' && view) {
+    acc += dt
+    while (acc >= 1 / 60 && b.match.outcome === 'playing') {
+      b.tick(input)
+      acc -= 1 / 60
+      input.transform = input.drop = input.release = input.active = false
+      if (!input.fire) input.aim = NaN
+      for (const e of b.effects) {
+        const d = dist(e.a, b.player),
+          global = ['signal', 'alarm', 'horn', 'rail', 'charge', 'ramp'].includes(e.kind)
+        if (global || d < 42) radio?.play(e.kind, global ? 1 : clamp(1 - d / 42))
+        if ((d < 72 || map) && view.effects.length < 180) view.effects.push({ ...e, start: view.clock + dt })
+      }
+      if (b.lev && b.lev.brace === 0 && b.ticks % 12 === 0)
+        radio?.play('step', clamp(1 - dist(b.lev, b.player) / 40))
+    }
+    view.render(dt, 0, map)
+    health(view)
+    fps += (1 / Math.max(0.005, dt) - fps) * 0.08
+    el('fps').textContent = String(Math.round(fps))
+    if ((refresh -= dt) <= 0) {
+      hud(b, usePad)
+      refresh = 0.08
+    }
+    if (b.match.outcome !== 'playing') end()
+  }
+  raf = requestAnimationFrame(loop)
+}
+layout()
+listen.addEventListener('resize', layout)
+configure()
+phase('prep')
+raf = requestAnimationFrame(loop)

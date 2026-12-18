@@ -1,0 +1,388 @@
+/* Only Breakwater-specific content. Armor, production, controls, debrief and dialogs use the live styles. */
+body #game [hidden],
+body #app [hidden] {
+  display: none !important;
+}
+#sea,
+#overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#overlay {
+  pointer-events: none;
+}
+body:is([data-state='prep'], [data-state='loading'], [data-state='entry'], [data-state='error'])
+  #game
+  > :not(#deckDialog, #viewport, #brief, #modal) {
+  visibility: hidden !important;
+}
+body[data-state='end'] #game > :not(#viewport, #matchEnd) {
+  visibility: hidden !important;
+}
+#app #deckDialog .deckShell {
+  width: min(980px, 100%);
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+}
+#bwBody {
+  display: grid;
+  grid-template-columns: 1.26fr 1fr;
+  gap: 1.5vw;
+  align-items: center;
+  padding: 1.6vh 1.5vw;
+  min-height: 0;
+  overflow: auto;
+  touch-action: pan-y;
+}
+#bwBody p {
+  font-size: clamp(10px, 1.86vh, 14px);
+  margin: 0.5em 0 0;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #b4c7d8;
+}
+#chart {
+  display: block;
+  width: 100%;
+  height: min(50vh, 320px);
+  object-fit: contain;
+  background: #092136;
+  border: 1px solid var(--cl-edge);
+}
+#manifest {
+  display: grid;
+  gap: 1.2vh;
+  font-size: clamp(10px, 2vh, 15px);
+}
+#manifest .pair,
+.dialog .pair,
+.bwRow,
+#lineup > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+}
+#manifest .pair button {
+  flex: 1 1 0;
+}
+#manifest button,
+.dialog button,
+#choice button,
+#brief button {
+  border-radius: 0;
+  background: var(--cl-frame);
+  color: var(--cl-text);
+  border: 1px solid var(--cl-edge);
+  min-height: clamp(32px, 6vh, 48px);
+  padding: 0.32em 0.62em;
+  font-size: inherit;
+  font-weight: 900;
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+}
+#manifest button.set,
+.dialog .gold,
+#manifest button:active {
+  background: linear-gradient(110deg, #386889, #203e55);
+  border-color: #b1e6ff;
+  color: white;
+  box-shadow: inset 0 -3px #70e4c0;
+}
+#manifest .frames button {
+  display: grid;
+  grid-template-columns: 39% 1fr;
+  text-align: left;
+  padding: 0.25em;
+  align-items: center;
+}
+#manifest img {
+  width: 100%;
+  height: min(11vh, 84px);
+  grid-row: 1/3;
+  object-fit: contain;
+}
+#manifest .frames b {
+  align-self: end;
+}
+#manifest .frames small {
+  align-self: start;
+  color: #add2e6;
+}
+#manifest #orders {
+  margin: 0;
+  min-height: 2.7em;
+}
+#manifest #army {
+  font-size: 0.91em;
+}
+#lineup {
+  font-size: 0.94em;
+  line-height: 1.65;
+  color: #c0ccd6;
+}
+#lineup b {
+  color: #69cfff;
+}
+#lineup div + div b {
+  color: #ff9c66;
+}
+#app #deckCount {
+  font-size: 0.66em;
+}
+#app #deckCost {
+  white-space: normal;
+}
+#brief,
+#modal {
+  position: absolute;
+  z-index: 95;
+  inset: 0;
+  background: linear-gradient(#0008, transparent 32% 63%, #08131ecf);
+  font-weight: 900;
+  padding: 7vh 5vw;
+  color: white;
+  letter-spacing: 0.06em;
+}
+#brief h2 {
+  font-size: 6.4vh;
+  font-style: italic;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+#brief p {
+  margin: 0.4em 0;
+}
+#skip {
+  position: absolute;
+  bottom: 6vh;
+  right: 6vw;
+}
+#modal {
+  display: grid;
+  place-items: center;
+  background: #07111cb5;
+  padding: 2vh;
+}
+#modal .dialog {
+  width: min(94%, 560px);
+  background: var(--cl-frame);
+  border: 1px solid var(--cl-edge);
+  padding: 1em;
+  max-height: 95vh;
+  overflow: auto;
+  font-size: clamp(11px, 2vh, 15px);
+  touch-action: pan-y;
+}
+.dialog p {
+  font-weight: 500;
+  line-height: 1.36;
+  letter-spacing: 0;
+}
+.dialog input {
+  width: 100%;
+  margin-top: 1em;
+}
+#mission,
+#bwIntel,
+#down,
+#radio {
+  position: absolute;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  pointer-events: none;
+  font-size: clamp(10px, 1.72vh, 14px);
+  font-weight: 850;
+  color: #d9e7ef;
+}
+#mission,
+#event,
+#down,
+#radio {
+  padding: 0.32em 0.75em;
+  border: 1px solid #8c9da9;
+  background: #15212ced;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+#mission,
+#down,
+#bwIntel {
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+#bwIntel {
+  top: 164px;
+  flex-direction: column;
+  gap: 4px;
+}
+#choice button {
+  pointer-events: auto;
+  min-width: 90px;
+}
+#mission {
+  bottom: 184px;
+}
+#app #game:has(#armyHud.detailsOpen) #mission {
+  visibility: hidden;
+}
+#mission b,
+#event,
+#radio small {
+  color: #ffdb8b;
+}
+#event meter {
+  margin: 0 0.45em;
+  vertical-align: middle;
+  width: 4.5em;
+}
+#event meter::-webkit-meter-optimum-value {
+  background: var(--fill);
+}
+#down {
+  bottom: 36%;
+  font-size: 18px;
+}
+#radio {
+  left: max(1.3vw, env(safe-area-inset-left));
+  top: 42%;
+  max-width: 20vw;
+}
+#radio img {
+  width: 3.1em;
+  height: 3.1em;
+  object-fit: cover;
+  object-position: left center;
+}
+#radio b {
+  display: block;
+}
+#game[data-role='pilot'] #mission {
+  bottom: 9vh;
+}
+#game[data-role='pilot'] :is(#load, #drop, #armyHud) {
+  display: none !important;
+}
+#app #game.touch-layout #mission {
+  bottom: 27vh;
+}
+#app #game.touch-layout[data-role='pilot'] #mission {
+  bottom: 2vh;
+}
+#game.touch-layout #bwIntel {
+  top: 24.5vh;
+}
+#game .heroWorldHealth[data-callsign='C'],
+#game .heroWorldHealth[data-callsign='P'] {
+  color: #ff9655;
+}
+body #game.touch-layout #radio {
+  top: 33%;
+  max-width: 26vw;
+}
+#game.touch-layout #radio img {
+  width: 2.64em;
+  height: 2.64em;
+}
+#app #postHud .cl-post b {
+  font-size: 11px;
+}
+#app #game.touch-layout #postHud .cl-post b {
+  font-size: 10px;
+}
+body[data-state='upgrade'] #game :is(#bwIntel, #mission, #radio) {
+  display: none;
+}
+body:is([data-state='upgrade'], [data-state='end'], [data-state='pause'])
+  #game
+  :is(.actions, #stick, #armyHud, #heroHud, #minimap) {
+  pointer-events: none;
+}
+#app #game.touch-layout[data-gamepad='true'] #mission {
+  bottom: 34vh;
+}
+#app #game.touch-layout[data-gamepad='true'][data-role='pilot'] #mission {
+  bottom: 2vh;
+}
+#app #game.touch-layout #postHud .postChip[data-cut='true']::after {
+  content: attr(data-link-label);
+  font-size: 8px;
+  background: #14202d;
+  color: #ffd469;
+  position: absolute;
+  top: 90%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+#app .heroWorldHealth:before {
+  content: attr(data-callsign);
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -115%);
+  font: 900 9px Arial;
+  color: white;
+  background: #15212cd9;
+  padding: 1px 4px;
+}
+#app .heroWorldHealth[data-callsign='YOU']:before {
+  color: #ffe495;
+}
+#app .heroWorldHealth[data-callsign='WING']:before {
+  color: #65ccff;
+}
+#app #game .heroWorldHealth[data-team='enemy']:before {
+  color: #ff985e;
+}
+#game[data-state='entry'] #worldLabels {
+  display: none;
+}
+#app #game #battleReport .bwRow {
+  padding: 5px 0;
+  border-bottom: 1px solid #475e71;
+  font-weight: 800;
+  font-size: 11px;
+}
+#game [data-pad-selected] {
+  outline: 3px solid #ffce59;
+  outline-offset: -4px;
+}
+@media (max-height: 500px) {
+  #app #deckDialog .deckShell {
+    width: min(860px, 100%);
+  }
+  #manifest {
+    gap: 0.86vh;
+  }
+  #bwBody {
+    padding: 1.2vh 1.3vw;
+  }
+  #manifest .frames img {
+    height: 10.4vh;
+  }
+  #app #game.touch-layout #mission {
+    bottom: 28vh;
+  }
+  #app #game #deckFoot {
+    min-height: 38px;
+  }
+}
+@media (orientation: portrait) {
+  #bwBody {
+    display: block;
+  }
+  #chart {
+    height: 48vw;
+  }
+  #manifest {
+    margin-top: 2vh;
+  }
+  #app #deckTitle {
+    font-size: 15px;
+  }
+}

@@ -1,6 +1,10 @@
-# Current handoff — v0.5.383
+# Current handoff — v0.5.384
 
 Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Breakwater · 2v2
+
+Lab only. [Commander](https://mastercook777.github.io/skyfront/breakwater.html?role=commander) · [Pilot](https://mastercook777.github.io/skyfront/breakwater.html?role=pilot). [Mode contract and balance evidence](modules/breakwater.md). No new hub or default battle entry. Local production build, 841 unit tests, Chrome rendering review, emulated pad, touch and seeded matches exercised. Physical mobile, controller and human balance review remain open. Keep the main menu unchanged pending producer review.
 
 ## Field airlift and Last Stand
 

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"
+    />
+    <meta name="theme-color" content="#0b1b2b" />
+    <title>Breakwater • Skyfront 2v2</title>
+    <link rel="icon" href="./ui/app-192.png" />
+    <link rel="stylesheet" href="/src/live-sortie.css" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/hud-clite.css" />
+    <link rel="stylesheet" href="/src/hud-live.css" />
+    <link rel="stylesheet" href="/src/unit-portraits.css" />
+    <link rel="stylesheet" href="/src/hud-system.css" />
+    <link rel="stylesheet" href="/src/hud-parity.css" />
+    <link rel="stylesheet" href="/src/hud-ux.css" />
+  </head>
+  <body>
+    <div id="app">
+      <main id="game" data-session="match" data-training="none" data-production-match="true">
+        <div id="viewport"><canvas id="sea"></canvas><canvas id="overlay"></canvas></div>
+        <section id="deckDialog" role="dialog">
+          <div class="deckShell">
+            <header class="deckHead">
+              <div>
+                <small>SKYFRONT / MISSION CONFIG　•　BW __SKYFRONT_BUILD_VERSION__</small>
+                <h2 id="deckTitle">BREAKWATER <span id="deckCount">2v2 · 1 Player + 3 AI</span></h2>
+              </div>
+              <button id="deckCancel" aria-label="Workspace">×</button>
+            </header>
+            <div id="bwBody">
+              <div>
+                <canvas id="chart" width="1080" height="672"></canvas>
+                <p id="help"></p>
+              </div>
+              <div id="manifest">
+                <div class="deckSelectionHead"><strong>YOUR ROLE</strong><small>BLUE FLIGHT</small></div>
+                <div class="pair"><button id="cmd">COMMANDER</button><button id="pilot">PILOT</button></div>
+                <p id="orders"></p>
+                <div class="deckSelectionHead"><strong>AIRFRAME</strong><small>HERO DECK</small></div>
+                <div class="pair frames">
+                  <button id="vg">
+                    <img src="./ui/clite/land.webp" /><b>VANGUARD</b><small>Multi-lock</small></button
+                  ><button id="bs">
+                    <img src="./comms/vf02/helmet.png" /><b>BASTION</b><small>Full Salvo</small>
+                  </button>
+                </div>
+                <div id="lineup"></div>
+                <button id="army"></button>
+              </div>
+            </div>
+            <footer class="deckFoot">
+              <span id="deckCost">Destroy their HQ. At 7:00, HQ health wins, then outposts.</span
+              ><button id="deckLaunch">DEPLOY · START BATTLE</button>
+            </footer>
+          </div>
+        </section>
+        <section hidden id="brief">
+          <div>SKYFRONT　 /　 TASK FORCE 02</div>
+          <h2>BREAKWATER</h2>
+          <p id="entry"></p>
+          <button id="skip">SKIP　▶▶</button>
+        </section>
+        <header class="top">
+          <div class="brand">
+            <span class="mark">S</span>
+            <div><strong>SKYFRONT</strong><small>BREAKWATER / 2v2</small></div>
+          </div>
+          <div class="status">
+            <span class="dot"></span> <span id="statusMode"></span> • v__SKYFRONT_BUILD_VERSION__
+          </div>
+          <div id="topTools">
+            <button id="lab" aria-label="Pause">
+              <span class="hudIcon icon-lab"></span><span class="legacyLabel">PAUSE</span>
+            </button>
+          </div>
+        </header>
+        <div id="hud"></div>
+        <div id="bwIntel">
+          <div id="event"></div>
+          <div id="choice" hidden>
+            <button data-lane="-36">↑ N　NORTH</button><button data-lane="36">↓ J　SOUTH</button>
+          </div>
+        </div>
+        <div id="radio">
+          <img src="./comms/front-c01.webp" />
+          <div><small>ROSE　/　OPS</small><b id="message"></b></div>
+        </div>
+        <div id="mission"></div>
+        <div id="down" hidden></div>
+        <section id="matchEnd" role="dialog" aria-modal="true" aria-labelledby="matchResult" hidden>
+          <div class="resultCard">
+            <div class="resultHeader">
+              <small>MATCH COMPLETE · v__SKYFRONT_BUILD_VERSION__</small>
+              <h2 id="matchResult"></h2>
+              <p id="matchSummary"></p>
+              <button id="resultUpdate" hidden>Update &amp; restart</button>
+            </div>
+            <div class="resultBody" tabindex="0" aria-label="Match statistics and builds">
+              <div id="matchOverview"></div>
+              <div id="matchDecks"></div>
+              <details id="resultDetails">
+                <summary>Detailed tactical report</summary>
+                <div id="matchStats"></div>
+                <div id="matchBuild"></div>
+                <div id="battleReport"></div>
+                <button id="exportBattleReport" type="button">EXPORT REPORT · JSON</button>
+              </details>
+            </div>
+            <div class="resultShare">
+              <button id="copyBattleReport" type="button">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <rect x="8" y="8" width="12" height="13" rx="1" />
+                  <path d="M16 8V3H4V16H8" /></svg
+                ><span id="copyReportLabel">COPY BATTLE REPORT</span></button
+              ><span id="copyReportStatus" role="status" aria-live="polite"></span>
+            </div>
+            <div id="copyReportFallback" hidden>
+              <label for="copyReportText">Select all and copy the report</label
+              ><textarea id="copyReportText" readonly rows="3" spellcheck="false"></textarea
+              ><button id="closeReportFallback" type="button">CLOSE</button>
+            </div>
+            <div class="resultActions">
+              <button id="replay">REMATCH</button><button id="changeDeck">BRIEFING</button
+              ><button id="returnPractice">WORKSPACE</button>
+            </div>
+          </div>
+        </section>
+        <section id="modal" hidden></section>
+      </main>
+    </div>
+    <script type="module" src="./src/breakwater/main.ts"></script>
+  </body>
+</html>
