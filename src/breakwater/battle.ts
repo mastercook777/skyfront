@@ -1,4 +1,5 @@
 declare const __SKYFRONT_VERSION__: string
+import { approach, contest, defense, laneFor, liftGroup, supplyLane } from './tactics'
 import { BattleReport } from '../battle-report'
 import { Hero, heroDeckForFrame, baseHeroHP, type HeroFrame } from '../hero'
 import { Match, respawnSeconds, HQ_HP } from '../match'
@@ -210,6 +211,8 @@ export class Ace extends Body {
   collect: Troop[] = []
   collectUntil = 0
   liftAt = 12
+  supportUntil = 0
+  lastShift = -10
   life = 0
   constructor(
     s: number,
@@ -286,6 +289,7 @@ export class Fleet {
   jobs: { card: Card; remaining: number }[] = []
   stand = new LastStand()
   squad = new SquadBay()
+  squadLead?: Ace
   built = 0
   deployed = 0
   transfers = 0
@@ -735,12 +739,15 @@ export class Battle {
       } else t.transfers++
     }
     this.fx('deploy', h)
+    const available = !t.squad.active
     t.squad.unload(plan, slots)
+    const forming = available && plan && t.squad.active === plan
+    if (forming) t.squadLead = h
     h.bay = []
     h.cargoGoal = undefined
     h.collect = []
     h.liftAt = this.time + 19
-    if (h === this.player) this.say(plan ? plan.name + ' • squad deployed' : 'Drop confirmed')
+    if (h === this.player && !forming) this.say('Drop confirmed')
     return true
   }
   select(z: number, auto = false) {
@@ -753,11 +760,7 @@ export class Battle {
     this.fx('horn', origin)
   }
   best(s: number) {
-    const score = (z: number) =>
-      this.pressure(s, z) +
-      this.posts.filter((p) => p.z === z && p.owner === s).length * 3 +
-      Number(z === this.team(s).lean) * 0.5
-    return score(-36) > score(36) ? -36 : 36
+    return supplyLane(this, s)
   }
   event() {
     const t = this.time
@@ -904,6 +907,7 @@ export class Battle {
         b.aim = undefined
         b.locks = []
         b.eligible = []
+        b.supportUntil = 0
         b.collect = []
         b.cargoGoal = undefined
         for (const u of b.bay) {
@@ -1035,7 +1039,6 @@ export class Battle {
   decide(h: Ace) {
     const s = h.s,
       t = this.team(s),
-      base = t.hq,
       foe = this.team(-s).hq,
       pilot = h.job === 'pilot',
       mate = this.aces.find((o) => o.s === s && o !== h)!
@@ -1044,10 +1047,9 @@ export class Battle {
       h.goal = goal
       this.missions[intent] = (this.missions[intent] ?? 0) + 1
     }
-    const home = this.enemies(base, 21).filter((b) => !b.air)
     h.retreat = h.hp / h.max < (h.retreat ? 0.85 : 0.26)
-    if (home.length && (pilot || home.length > 1 || base.hp < 330 || !mate.alive))
-      return assign('DEFEND HQ', advance(base, home[0], 7))
+    const defend = defense(this, h, mate)
+    if (defend) return assign('DEFEND HQ', defend)
     if (h.retreat) {
       const pads = this.posts.filter((p) => p.owner === s && p.link && !p.jam).map((p) => p.pad)
       return assign(
@@ -1055,24 +1057,59 @@ export class Battle {
         [...pads, pt(-73 * s, pilot ? 4 : -4)].sort((a, b) => dist(a, h) - dist(b, h))[0],
       )
     }
+    // Yield untouched pickups to the human while they assemble a squad.
+    if (mate === this.player && this.mode !== 'script' && mate.bay.length && !h.bay.length) h.collect = []
     if (h.collect.length || h.bay.length) {
       h.collect = h.collect.filter((u) => u.alive && this.time < h.collectUntil)
       if (h.collect.length) return assign('LOAD', h.collect[0])
-      if (h.bay.length) return assign('DROP', h.cargoGoal ?? pt(-36 * s, t.lean))
+      if (h.bay.length) {
+        const goal = h.cargoGoal ?? pt(-36 * s, t.lean)
+        // Never wait over the moving ramp for a deck that cannot accept cargo.
+        return assign('DROP', this.canDrop(goal) ? goal : pt(-36 * s, goal.z < 0 ? -36 : 36))
+      }
     }
-    const double = (this.seed + this.rounds.length + (s === 1 ? 0 : 2)) % 4 === 0
+    // Land alongside a just-dropped squad. Do not immediately fly off to
+    // the other lane or abandon a breach when the first infantry unit dies.
+    if (h.supportUntil > this.time && h.cargoGoal) {
+      const goal = h.cargoGoal
+      if (near(goal, foe, 16)) return assign('STRIKE HQ', goal)
+      if (this.troops.some((u) => u.s === s && u.hp > 0 && !u.carried && near(u, goal, 13)))
+        return assign('COVER ' + id(goal.x, goal.z), goal)
+    }
+    const breach =
+      mate.alive &&
+      mate.bay.length >= 2 &&
+      (mate === this.player && this.mode !== 'script'
+        ? near(mate, foe, 35)
+        : mate.intent === 'DROP' && mate.cargoGoal && near(mate.cargoGoal, foe, 16) && near(mate, foe, 70))
     if (
-      (this.phase === 'warning' || this.phase === 'open') &&
-      (pilot || !mate.alive || double) &&
-      (this.phase === 'open' || this.until - this.time < 5) &&
-      (!pilot || mate.intent !== 'DEFEND HQ' || base.hp > 300)
-    )
-      return assign('SECURE B', pt(s * (pilot ? -2 : 2), pilot ? -1 : 2))
-    if (this.lev && (pilot || this.lev.s !== s || !mate.alive)) {
+      breach &&
+      h.hp > h.max * 0.5 &&
+      (!this.lev || this.lev.s === s) &&
+      !(this.phase === 'open' && near(h, origin, 10))
+    ) {
+      return assign('STRIKE HQ', pt(72 * s, mate.z > 0 ? -6 : 6))
+    }
+    if (contest(this, h, mate)) return assign('SECURE B', pt(s * (pilot ? -2 : 2), pilot ? -1 : 2))
+    if (
+      this.lev &&
+      (pilot ||
+        !mate.alive ||
+        (this.lev.s !== s &&
+          (this.lev.x * s < -24 ||
+            mate.retreat ||
+            mate.intent === 'DEFEND HQ' ||
+            (this.mode !== 'script' && mate === this.player && !near(mate, this.lev, 24)))))
+    ) {
       const v = this.lev
       return assign(
         v.s === s ? 'ESCORT' : 'INTERCEPT',
-        pt(v.x + s * (v.s === s ? 6 : h.heavy ? -9 : -6), v.z + Math.sign(v.lane) * (pilot ? 2 : -2)),
+        approach(
+          this,
+          h,
+          pt(v.x + s * (v.s === s ? 6 : h.heavy ? -9 : -6), v.z + Math.sign(v.lane) * (pilot ? 2 : -2)),
+          v,
+        ),
       )
     }
     if (this.phase === 'landing' && pilot)
@@ -1080,34 +1117,51 @@ export class Battle {
         this.round.winner === s ? 'ESCORT' : 'INTERCEPT',
         pt(-18 * this.round.winner - 5 * s, this.round.lane),
       )
-    const lane = pilot ? -t.lean : t.lean
-    if (!pilot && this.time > h.liftAt && !h.bay.length) {
+    const lane = laneFor(this, h, mate)
+    const humanMate = mate === this.player && this.mode !== 'script'
+    const reserve = pilot && humanMate && this.time > h.liftAt + 12 && !mate.bay.length
+    if (
+      (!pilot || reserve) &&
+      (!humanMate || !mate.bay.length) &&
+      this.time > h.liftAt &&
+      !h.bay.length &&
+      this.phase !== 'warning' &&
+      !near(h, foe, 16) &&
+      !t.squad.active
+    ) {
       const pool = this.troops.filter(
         (u) =>
           u.s === s &&
           u.alive &&
           !u.air &&
           !u.squadUsed &&
+          !(humanMate && mate.alive && near(mate, u, 10)) &&
+          !this.posts.some((p) => p.owner !== s && near(p, u, 6) && canCapture(u.card.id)) &&
           this.time - u.lastLift > 20 &&
           u.hp >= u.max * 0.8 &&
           u.x * s < 20 &&
           !this.enemies(u, 9).length,
       )
-      const group = pool
-        .map((u) => pool.filter((q) => near(q, u, 13)).slice(0, 3))
-        .sort((a, b) => b.length - a.length)[0]
+      const group = liftGroup(h, pool)
       if (
-        group &&
-        (group.length === 3 || (this.time > h.liftAt + 7 && group.some((u) => canCapture(u.card.id))))
+        group.length === 3 ||
+        (!pilot && group.length >= 2 && this.time > h.liftAt + 9 && group.some((u) => canCapture(u.card.id)))
       ) {
-        h.collect = group.sort((a, b) => dist(h, a) - dist(h, b))
-        h.collectUntil = this.time + 6
+        h.collect = group
+        h.collectUntil = this.time + Math.min(10, 3.5 + dist(h, group[0]) / defaults.speed)
         const z = this.best(s),
           far = this.post(36 * s, z)
-        h.cargoGoal =
-          far.owner === s || (!group.some((u) => canCapture(u.card.id)) && this.count(s) >= 2)
-            ? pt(73 * s, Math.sign(z) * 9)
-            : pt(34 * s, z)
+        const opening =
+          group.length === 3 &&
+          this.count(s) >= 1 &&
+          !this.aces.some((a) => a.s !== s && a.alive && near(a, foe, 28))
+        const raid =
+          group.length === 3 &&
+          (far.owner === s ||
+            opening ||
+            foe.hp < 300 ||
+            (!group.some((u) => canCapture(u.card.id)) && this.count(s) >= 2))
+        h.cargoGoal = raid ? pt(74.8 * s, Math.sign(z) * 1.5) : pt(34 * s, z)
         return assign('LOAD', group[0])
       }
     }
@@ -1123,23 +1177,45 @@ export class Battle {
     const front = this.post(-36 * s, lane),
       far = this.post(36 * s, lane)
     const push =
-      (front.owner === s && far.owner === s) ||
+      (front.owner === s && !front.under && far.owner === s) ||
+      (mate.alive && near(mate, foe, 22) && mate.down && !front.under) ||
+      (this.time > 300 && foe.hp > t.hq.hp && h.hp > h.max * 0.55) ||
       foe.hp < 270 ||
       (this.time > 110 && this.pressure(s, lane) > 3)
-    if (push) return assign('STRIKE HQ', pt(72 * s, Math.sign(lane) * 6))
+    const spearhead = this.troops.some(
+      (u) => u.alive && !u.air && u.s === s && u.lane === lane && u.x * s > 51 && u.card.damage > 0,
+    )
+    if ((push || spearhead) && !(front.under && foe.hp > 200 && !near(h, foe, 18)))
+      return assign('STRIKE HQ', pt(72 * s, Math.sign(lane) * 6))
     const post = front.owner === s ? far : front
     const threat = this.objects
       .filter((b) => b.s !== s && b.alive && near(post, b, 15))
       .find((o) => !o.air && o.kind !== 'gun')
-    if (threat) return assign('COVER ' + post.key, advance(threat, pt(-81 * s, lane), h.heavy ? 8 : 2))
+    if (threat)
+      return assign(
+        'COVER ' + post.key,
+        approach(this, h, advance(threat, pt(-81 * s, lane), h.heavy ? 8 : 2), threat),
+      )
     assign(front.owner === -s ? 'CUT ' + post.key : 'COVER ' + post.key, pt(post.x + s * 3, lane))
   }
   ai(h: Ace) {
     const i = controls()
     if (h.hero.offers.length) {
-      const order = ['twin', 'armor', 'gatlingBoost', 'missiles', 'shock', 'repair', 'aura', 'engine']
-      const pick = h.hero.offers.findIndex((c) => order.includes(c.id))
-      h.choose(Math.max(0, pick))
+      const order = [
+        ...(h.hp < h.max * 0.55 ? ['armor', 'repair'] : []),
+        ...(h.job === 'commander' ? ['shield'] : []),
+        'twin',
+        'gatlingBoost',
+        'armor',
+        'missiles',
+        'salvoReload',
+        'shock',
+        'repair',
+        'aura',
+        'engine',
+      ]
+      const pick = order.map((id) => h.hero.offers.findIndex((c) => c.id === id)).find((index) => index >= 0)
+      h.choose(pick ?? 0)
     }
     h.think = dec(h.think)
     if (!h.think) {
@@ -1153,9 +1229,14 @@ export class Battle {
       d > 16 ||
       !this.surface(h.goal) ||
       (d > 6 && (!this.surface(advance(h, h.goal, 5)) || !clear(h, h.goal, 0.6)))
-    if ((!h.form || h.form === 1) && !h.salvo) {
+    if (
+      (!h.form || h.form === 1) &&
+      !h.salvo &&
+      (this.time - h.lastShift >= 1.65 || h.intent === 'SECURE B' || h.intent === 'DEFEND HQ')
+    ) {
       if ((h.down && fly) || (!h.down && !fly && d < 6 && this.canLand(h) && clear(h, h.goal, 0.5)))
         i.transform = true
+      if (i.transform) h.lastShift = this.time
     }
     if (d > 1) {
       const amount = Math.min(1, d / 3) / d
@@ -1166,7 +1247,11 @@ export class Battle {
       h.collect.shift()
       h.think = 0
     }
-    if (h.intent === 'DROP' && d < 2 && this.drop(h)) h.think = 0
+    if (h.intent === 'DROP' && d < 1.25 && this.drop(h)) {
+      h.supportUntil = this.time + (near(h, this.team(-h.s).hq, 16) ? 9 : 5)
+      h.cargoGoal = copy(h)
+      h.think = 0
+    }
     i.active = h.hp < h.max * 0.65
     const targets = this.enemies(h, h.heavy ? 24 : 18).filter((o) => o.kind !== 'hq' && (!h.air || o.air))
     if (targets.length && !h.hero.missileCooldown && (!h.heavy || !h.air)) {

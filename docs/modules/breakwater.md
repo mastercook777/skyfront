@@ -14,6 +14,34 @@ port.ts, landing.ts and view.ts own the scene. shell.ts and hud.ts use productio
 
 Producer approved Operation Breakwater (A Take 1), generated with Suno, [song](https://suno.com/song/5d56e673-f162-45be-ae08-a29843146191). Exact downloaded master: `public/audio/breakwater/operation-breakwater-a1.mp3`, 4,409,583 bytes, 190.008 s, SHA-256 `e201840b45c083ec1361bb18b7abb20c41e91e2ce2df35301919bc315601df9e`. Free-plan asset approved only for this personal, non-monetized laboratory build; commercial use requires separate authorization. No changes to the opening or 1v1 music. Arm the media element on deploy, open its gain at live handoff and seek to zero. Preserve the existing 48% music level, 24% during radio, loop, pause and reset.
 
+## 402 checks
+
+tactics.ts evaluates HQ pressure, feasible landing approaches, B arrival time, station supply and lift groups. A player at B can hold alone. Reinforcements respond to pressure. When the player is collecting a squad, their wing avoids starting a competing pickup. A committed drop may draw wing support. Keep the same troop supply, damage, cooldowns, capture speed and respawn rules for both teams.
+
+The existing squadHud consumes the physical bay. Check the squad name, member pips, legal drop highlight, landing arrow, confirmed two-second formation notice, shared team countdown, and spent indicators. A second drop during the team bonus is ordinary. Check both player and wing activations, blocked sea drops and the expanded details panel on touch. Keep the panel readable during confirmation. No additional permanent row.
+
+Reproduce the fixed-step bot sample from the repository root with the installed esbuild CLI.
+
+```sh
+npx --no-install esbuild scripts/breakwater-tactics.ts --bundle --platform=node --define:__SKYFRONT_VERSION__=1 --outfile=output/bw-tactics.cjs
+node output/bw-tactics.cjs 7351 16
+node output/bw-tactics.cjs 9140 16
+```
+
+Two independent seed ranges, all four pilots automated, blue Balanced deck and seed-selected orange deck. The sample compares the same scenarios on 18af86c and 402. It does not estimate human win rates.
+
+| Metric | 401 | 402 |
+| --- | ---: | ---: |
+| Blue wins / 32 | 21 | 15 |
+| Mean duration (seconds) | 152 | 314 |
+| Time limits reached | 0 | 7 |
+| Activated squads dropped within 16 m of enemy HQ | 23 | 85 |
+| Ground goal outside valid deck, sampled pilot-seconds | 3417.5 | 0 |
+| Both defending against fewer than three ground threats, sampled team-seconds | 693.5 | 124 |
+| HQ hit within 1 s with all surviving pilots away and no defense order, sampled team-seconds | 16 | 100 |
+
+AI now sometimes finishes an attack at the cost of a delayed return. Inspect late base trades and prolonged matches during playtests. Goal sampling every 0.5 s excludes loading, dropping and airborne interdiction.
+
 ## 401 checks
 
 Keep YOU on the projected production anchor even when cards, radio, upgrade prompts or objectives change. Exercise both roles at 393 × 696, 295 × 521 and 844 × 390. Fly alongside WING and compare the rendered player bar against heroHealthPosition. Only nearby non-player bars may shift vertically.

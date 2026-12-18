@@ -9,17 +9,17 @@ export function squadHud(cargo:HTMLElement,drop:HTMLButtonElement,details:HTMLEl
  timer.className='squadTimer';
  cargo.prepend(timer);
  let previous='';
- return (army:Army,live:boolean)=>{
+ return (army:Pick<Army,'squad'|'squadPreview'|'spentSlots'|'cargo'|'capacity'>,live:boolean,canDrop=!drop.disabled)=>{
   const active=live?army.squad.active:null;
   const time=Math.ceil(army.squad.seconds);
   const preview=live&&!active?army.squadPreview:null;
-  const eligible=preview&&!drop.disabled;
+  const eligible=preview&&canDrop;
   const spent=live&&army.cargo.length?army.spentSlots:[];
   const state=active?'active':preview?'ready':spent.length?'used':'';
   const plan=active??preview;
   const duration=active?(time?time+'s':'LANDING'):SQUAD_SECONDS+'s';
   const info=plan?plan.name+' · '+plan.detail+' · '+duration:'';
-  const key=[state,info,army.cargo.map(c=>c.id).join(),preview?.slots.join(),spent.join(),army.cargo.length,army.capacity,drop.disabled].join('|');
+  const key=[state,info,army.cargo.map(c=>c.id).join(),preview?.slots.join(),spent.join(),army.cargo.length,army.capacity,canDrop].join('|');
   if(key===previous)return;
   previous=key;
   timer.textContent=active?(time?time+'s':'↓'):'';

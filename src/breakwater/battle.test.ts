@@ -688,3 +688,109 @@ describe('Breakwater shared weapon sequencing', () => {
     expect(b.effects.map((e) => e.kind)).toEqual(expect.arrayContaining(['swing', 'slash']))
   })
 })
+
+describe('Breakwater team tactics', () => {
+  it('assigns a single responder with a legal firing position on both HQ diagonals', () => {
+    for (const s of sides)
+      for (const z of [-6, 6]) {
+        const b = new Battle('pilot', 'vanguard', 7351, 0, 'script')
+        const threat = new Troop(-s, pt(-75 * s, z), deck[1], 36)
+        b.objects = [threat]
+        const pair = b.aces.filter((a) => a.s === s)
+        Object.assign(pair[0], { x: 0, z: -36 })
+        for (const h of pair) b.decide(h)
+        expect(pair.filter((h) => h.intent === 'DEFEND HQ')).toEqual([pair[1]])
+        expect(b.canLand(pair[1].goal)).toBe(true)
+        expect(dist(threat, pair[1].goal)).toBeLessThan(14)
+        expect(clear(threat, pair[1].goal)).toBe(true)
+      }
+  })
+  it('does not assume an airborne human is handling a ground raid', () => {
+    const b = fixture(),
+      attacker = new Troop(-1, pt(-73, 6), deck[1], 36)
+    b.objects = [attacker]
+    b.decide(b.ally)
+    expect(b.ally.intent).toBe('DEFEND HQ')
+    Object.assign(b.player, { down: true, form: 1 })
+    b.decide(b.ally)
+    expect(b.ally.intent).not.toBe('DEFEND HQ')
+  })
+  it('covers the opposite lane and supports a contested B instead of doubling a safe capture', () => {
+    const b = fixture()
+    Object.assign(b.player, { x: -36, z: 36 })
+    b.decide(b.ally)
+    expect(b.ally.goal.z).toBe(-36)
+    b.phase = 'open'
+    b.until = 15
+    Object.assign(b.player, origin, { form: 1, down: true })
+    b.decide(b.ally)
+    expect(b.ally.intent).not.toBe('SECURE B')
+    Object.assign(b.ally, { x: -3, z: 0, form: 1, down: true })
+    b.decide(b.ally)
+    expect(b.ally.intent).not.toBe('SECURE B')
+    Object.assign(b.ally, { x: -60, z: -36, form: 0, down: false })
+    Object.assign(b.aces[2], { x: 2, z: 1, form: 1, down: true })
+    b.round.progress[1] = 5
+    b.decide(b.ally)
+    expect(b.ally.intent).toBe('SECURE B')
+    b.until = 0.5
+    b.decide(b.ally)
+    expect(b.ally.intent).not.toBe('SECURE B')
+  })
+  it('does not commit the wing to a pickup while the human is building a squad', () => {
+    const b = new Battle('pilot')
+    b.ticks = 1800
+    b.troops = [0, 0, 1].map((card, i) => new Troop(1, pt(-51 + i, -36), deck[card], -36))
+    const own = new Troop(1, b.player, deck[0], 36)
+    b.troops.push(own)
+    expect(b.load(b.player, own)).toBe(true)
+    b.decide(b.ally)
+    expect(b.ally.collect).toHaveLength(0)
+  })
+  it('assembles a real trio, crosses the harbor, drops at HQ and stays to fight', () => {
+    const b = new Battle('pilot', 'vanguard', 7351, 0, 'fixture')
+    b.ticks = 1800
+    const h = b.ally
+    link(b.post(-36, -36), 1)
+    for (const enemy of b.aces.slice(2)) Object.assign(enemy, { x: 14, z: 36 })
+    b.troops = [0, 1, 4, 0].map((card, i) => new Troop(1, pt(-58 + i, -15), deck[card], -36))
+    b.decide(h)
+    expect(h.collect).toHaveLength(3)
+    expect(h.cargoGoal && dist(h.cargoGoal, b.team(-1).hq)).toBeLessThan(10)
+    for (let j = 0; j < 780 && !h.drops; j++) {
+      b.ticks++
+      b.drive(h, b.ai(h))
+    }
+    expect(h.drops).toBe(3)
+    expect(h.bay).toHaveLength(0)
+    expect(b.team(1).squad.active).toBeTruthy()
+    expect(b.team(1).squad.seconds).toBe(0)
+    expect(b.team(1).squadLead).toBe(h)
+    b.decide(h)
+    expect(h.intent).toBe('STRIKE HQ')
+    expect(b.canLand(h.goal)).toBe(true)
+    loop(25, () => b.tick())
+    expect(b.team(1).squad.seconds).toBeGreaterThan(14)
+    expect(b.team(1).squad.report()).toHaveLength(1)
+  })
+  it('does not replace a live squad on a normal second drop', () => {
+    const b = fixture(),
+      t = b.team(1)
+    for (const pilot of [b.player, b.ally]) {
+      for (let i = 0; i < 3; i++) {
+        const u = new Troop(1, pilot, deck[0], 36)
+        b.troops.push(u)
+        pilot.pickup = 0
+        expect(b.load(pilot, u)).toBe(true)
+      }
+      expect(b.drop(pilot)).toBe(true)
+    }
+    expect(t.squadLead).toBe(b.player)
+    loop(25, () => b.tick())
+    expect(t.squad.report()).toHaveLength(1)
+    expect(b.troops.filter((u) => u.squad)).toHaveLength(3)
+    t.squad.tick(16)
+    expect(t.squad.active).toBeNull()
+    expect(b.troops.filter((u) => u.squadUsed)).toHaveLength(3)
+  })
+})

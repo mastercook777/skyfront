@@ -1,4 +1,6 @@
 import { berth, landingTime, shuttle } from './shuttle'
+import { squadHud } from '../squad-hud'
+import { planSquad, SQUAD_SECONDS } from '../squad'
 import { respawnSeconds } from '../match'
 import { fitScreen, logicalRect, screenSize } from './screen'
 import { Battle, Ace, Station, presets, rules } from './battle'
@@ -25,6 +27,7 @@ export const el = (id: string) => document.getElementById(aliases[id] ?? id)!
 el('hud').outerHTML = shell
 el('game').append(el('heroHud'))
 el('armyHud').querySelector('.cl-res')!.append(el('mission'))
+const updateSquad = squadHud(el('cargoCount'), el('drop') as HTMLButtonElement, el('loadState'))
 const hints = document.querySelector('.battleKeys')!.innerHTML
 export function show(id: string, yes: boolean) {
   el(id).hidden = !yes
@@ -472,15 +475,20 @@ export function hud(b: Battle, pad: boolean, overview = false) {
     )
   }
   const padId = p.repair && b.posts.find((q) => dist(p, q.pad) <= rules.pad)
+  const formed =
+    t.squad.active && t.squad.seconds > SQUAD_SECONDS - 2
+      ? (t.squadLead === p ? 'SQUAD FORMED' : 'WING SQUAD') + ' · ' + t.squad.active.name
+      : ''
   const info = picking
     ? ''
-    : b.expires > b.time
+    : b.expires > b.time && (b.priority > 1 || !formed)
       ? b.message
-      : p.alive && p.repair
-        ? padId
-          ? '✚ ' + padId.key + ' · +' + rules.repair + ' HP/s'
-          : '✚ HQ SERVICE · +18 HP/s'
-        : ''
+      : formed ||
+        (p.alive && p.repair
+          ? padId
+            ? '✚ ' + padId.key + ' · +' + rules.repair + ' HP/s'
+            : '✚ HQ SERVICE · +18 HP/s'
+          : '')
   show('serviceFeedback', !!info)
   text('message', info)
   text('credits', Math.floor(t.cash))
@@ -493,7 +501,20 @@ export function hud(b: Battle, pad: boolean, overview = false) {
     t.stand.holding ? 'LAST STAND × ' + t.ready.length : t.ready.length ? 'EXIT BLOCKED' : 'AUTO DISPATCH',
   )
   text('cargoSlots', p.bay.map((u) => u.card.icon).join(' • ') || 'EMPTY')
-  text('loadState', t.squad.active?.name ?? 'FIELD PICKUP')
+  const cargo = p.bay.map((u) => u.card)
+  const canDrop = p.alive && !p.down && !p.form && cargo.length > 0 && b.canDrop(p)
+  updateSquad(
+    {
+      squad: t.squad,
+      squadPreview:
+        cargo.length >= 3 ? planSquad(cargo, new Map(p.bay.map((unit, index) => [index, unit]))) : null,
+      spentSlots: p.bay.flatMap((unit, index) => (unit.squadUsed ? [index] : [])),
+      cargo,
+      capacity: p.capacity,
+    },
+    true,
+    canDrop,
+  )
   text('forceCount', 'FIELD ' + b.troops.filter((u) => u.s === 1 && !u.carried).length)
   if (cmd)
     t.cards.forEach((c, i) => {
@@ -511,12 +532,7 @@ export function hud(b: Battle, pad: boolean, overview = false) {
     0,
     p.bay.length + '/' + p.capacity,
   )
-  action(
-    'drop',
-    !p.alive || p.form || !p.bay.length || !b.canDrop(p) ? 'blocked' : 'ready',
-    0,
-    p.bay.length ? 'DROP' : 'EMPTY',
-  )
+  action('drop', canDrop ? 'ready' : 'blocked', 0, p.bay.length ? 'DROP' : 'EMPTY')
   const shift = shiftHUD(p.down, p.form, p.alive, b.canLand(p))
   action('transform', p.salvo ? 'blocked' : shift.state, shift.progress, p.salvo ? 'SALVO' : shift.text)
   el('transform').setAttribute('aria-pressed', String(p.down))

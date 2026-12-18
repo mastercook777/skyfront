@@ -1,3 +1,8 @@
+## v0.5.402 — Breakwater · Wing tactics and squad feedback
+
+- Coordinate HQ relief, split lanes around the human pilot, assess remaining capture time and use reachable firing positions. Select real squad combinations, escort committed drops and support raid landings.
+- Restore production cargo previews, eligibility, landing status, countdown and spent-slot indications. Announce a formation only when the deployed squad activates.
+
 ## v0.5.401 — Breakwater · Mobile battle HUD
 
 - Keep the player's health on the production world anchor. Fold B and Leviathan into the existing post row and put navigation beside credits. Tap the minimap for wing status and a clear overhead view.
