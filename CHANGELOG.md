@@ -1,3 +1,6 @@
+## v0.5.388 — Breakwater action icon
+- Fetch the production flight icon alongside the briefing. A cold browser previously fetched it after the first landing press.
+
 ## v0.5.387 — Breakwater landing guidance
 - Clear the sea restriction as soon as a valid landing surface comes into range. Preserve newer tactical warnings. Expire the takeoff warning when a salvo ends.
 
