@@ -14,6 +14,12 @@ port.ts, landing.ts and view.ts own the scene. shell.ts and hud.ts use productio
 
 Producer approved Operation Breakwater (A Take 1), generated with Suno, [song](https://suno.com/song/5d56e673-f162-45be-ae08-a29843146191). Exact downloaded master: `public/audio/breakwater/operation-breakwater-a1.mp3`, 4,409,583 bytes, 190.008 s, SHA-256 `e201840b45c083ec1361bb18b7abb20c41e91e2ce2df35301919bc315601df9e`. Free-plan asset approved only for this personal, non-monetized laboratory build; commercial use requires separate authorization. No changes to the opening or 1v1 music. Arm the media element on deploy, open its gain at live handoff and seek to zero. Preserve the existing 48% music level, 24% during radio, loop, pause and reset.
 
+## 403 checks
+
+With a local Vite server on port 5173 and Playwright Chromium installed, run `node scripts/breakwater-emitters.mjs 5173`. The probe only instruments its own local test page. Hold B and compare the simulated shell, repair and AA event positions against the actual BattleFX inputs before the bridge enters view, on the bridge, then after troops move out of view again.
+
+Hidden units skip pose updates. A new model can sit at world zero on B. A reused one can retain a previous transform. Use the combat event snapshot for a hidden source and its animated weapon socket when visible. Keep projectiles crossing the edge of the view and avoid applying the visual fallback to targeting or damage.
+
 ## 402 checks
 
 tactics.ts evaluates HQ pressure, feasible landing approaches, B arrival time, station supply and lift groups. A player at B can hold alone. Reinforcements respond to pressure. When the player is collecting a squad, their wing avoids starting a competing pickup. A committed drop may draw wing support. Keep the same troop supply, damage, cooldowns, capture speed and respawn rules for both teams.

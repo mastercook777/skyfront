@@ -1,3 +1,7 @@
+## v0.5.403 — Breakwater · Offscreen fire
+
+- Use combat event positions for hidden or recycled emitters. Keep animated muzzle sockets for visible units. Covers repair beams, cannons, missiles and pilot weapons without changing damage or healing.
+
 ## v0.5.402 — Breakwater · Wing tactics and squad feedback
 
 - Coordinate HQ relief, split lanes around the human pilot, assess remaining capture time and use reachable firing positions. Select real squad combinations, escort committed drops and support raid landings.

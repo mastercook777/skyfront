@@ -595,7 +595,11 @@ export class View {
       const { source: a, target: q, kind, lane, heading } = e,
         enemy = e.side < 0
       const rig = a instanceof Ace ? this.rigs[b.aces.indexOf(a)] : undefined
-      const root = a instanceof Troop ? this.units.get(a) : undefined
+      // Hidden rigs skip pose updates. Their sockets may still be at B (the
+      // world origin), a previous deployment, or the last position on screen.
+      // Use the simulation's shot snapshot until the rig is visible again.
+      const model = a instanceof Troop ? this.units.get(a) : undefined
+      const root = model?.visible ? model : undefined
       const from = new T.Vector3(e.a.x, e.y, e.a.z)
       const to = new T.Vector3(e.b.x, q?.alive ? height(q) : e.h, e.b.z)
       if (q instanceof Siege && a && kind !== 'rocket') {
@@ -623,7 +627,7 @@ export class View {
           shot('repairEmitter', root ? unitMuzzle(root, to, 'repairEmitter') : from)
           break
         case 'brace':
-          for (const foot of rig?.heavy?.feet ?? [])
+          for (const foot of rig?.root.visible ? (rig.heavy?.feet ?? []) : [])
             fx.bastionBrace(foot.getWorldPosition(new T.Vector3()), heading)
           break
         case 'swing':
@@ -653,7 +657,9 @@ export class View {
           if (rig?.heavy) {
             const ports = rig.heavy.salvoPorts[lane % 2]
             fx.microSalvo(
-              ports[Math.floor(lane / 2) % ports.length].getWorldPosition(new T.Vector3()),
+              rig.root.visible
+                ? ports[Math.floor(lane / 2) % ports.length].getWorldPosition(new T.Vector3())
+                : from,
               heading,
               lane % 2 ? 1 : -1,
               lane,
@@ -667,7 +673,7 @@ export class View {
             const origin =
               aa && root
                 ? heavyAAMuzzle(root)
-                : rig
+                : rig?.root.visible
                   ? rig.root.position.clone().setY(Math.max(2, rig.root.position.y))
                   : from
             fx.salvo(
@@ -703,13 +709,13 @@ export class View {
                 }
                 shot(
                   kind === 'sweep' ? 'bastionSalvo' : a.air ? 'aircraftCannon' : 'bastionGatling',
-                  socket.getWorldPosition(new T.Vector3()),
+                  rig.root.visible ? socket.getWorldPosition(new T.Vector3()) : from,
                   end,
                   !i,
                 )
               })
             } else if (a.air) {
-              airGunMuzzles(a, rig.root.position.y, heading).forEach((m, i) =>
+              airGunMuzzles(e.a, rig.root.visible ? rig.root.position.y : e.y, heading).forEach((m, i) =>
                 shot('aircraftCannon', new T.Vector3(m.x, m.y, m.z), to, !i),
               )
             } else if (rig.mech) {
@@ -717,16 +723,18 @@ export class View {
                 a.equipment.rangedWeapon,
                 a.hero.has('pierce') && q instanceof Troop && isArmor(q.card.id),
               )
-              shot(id, rifleMuzzle(rig.mech))
-              if (a.hero.has('twin')) shot(id, rifleMuzzle(rig.mech, true))
+              shot(id, rig.root.visible ? rifleMuzzle(rig.mech) : from)
+              if (a.hero.has('twin')) shot(id, rig.root.visible ? rifleMuzzle(rig.mech, true) : from)
             }
-          } else if (root && a instanceof Troop) {
+          } else if (a instanceof Troop) {
             const id = a.card.weapon
-            shot(id, unitMuzzle(root, to, id))
-            if (a.card.id === 'heavyTank') shot(id, unitMuzzle(root, to, id), to, false)
-          } else if (a instanceof Siege)
-            shot('rapidAACannon', this.drawShip.rig(a.s).secondary.getWorldPosition(new T.Vector3()))
-          else shot(kind === 'shell' ? 'battleCannon' : 'rapidAACannon')
+            const muzzle = () => (root ? unitMuzzle(root, to, id) : from)
+            shot(id, muzzle())
+            if (a.card.id === 'heavyTank') shot(id, muzzle(), to, false)
+          } else if (a instanceof Siege) {
+            const ship = this.drawShip.rig(a.s)
+            shot('rapidAACannon', ship.root.visible ? ship.secondary.getWorldPosition(new T.Vector3()) : from)
+          } else shot(kind === 'shell' ? 'battleCannon' : 'rapidAACannon')
       }
     }
     this.effects.length = 0
