@@ -57,7 +57,9 @@ let joy = pt(0, 0),
 const button = (id: string, fn: () => void) => {
   el(id).onclick = fn
 }
+let pendingLoad = false
 function clear() {
+  pendingLoad = false
   keys.clear()
   const guide = document.querySelector<HTMLElement>('.salvoAimGuide')
   if (guide) guide.hidden = true
@@ -230,9 +232,9 @@ function pause() {
     'MISSION HOLD',
     '<p>Move with WASD or arrows. Space changes form. Land to fire automatically. Hold F or right mouse, then release. G activates Nano Repair. Q opens upgrades. M toggles the map.</p>' +
       (role === 'commander'
-        ? '<p>1–5 toggle auto production. Fly near ground units. Hold C to load, E to drop. Supply follows each lane after 12 safe seconds.</p>'
-        : '') +
-      '<p>Land at B for 8 uncontested seconds. Repair on a linked green cross. Stop enemy infantry at the nearest outpost to protect both links.</p><div class="pair"><button class="gold" id="resume">RESUME</button><button id="mute">' +
+        ? '<p>1–5 toggle production. After securing B, pick NORTH (N) or SOUTH (J) in 5 seconds. AI selects on timeout.</p>'
+        : '<p>Your AI commander handles production and chooses the landing lane.</p>') +
+      '<p>Fly within 3 m of allied troops. Hold LOAD (C), then DROP (E) over a road or outpost.</p><p>Land at B for 8 uncontested seconds. Repair on a linked green cross. Stop enemy infantry at the nearest outpost to protect both links.</p><div class="pair"><button class="gold" id="resume">RESUME</button><button id="mute">' +
       (radio?.mute ? 'UNMUTE' : 'MUTE') +
       '</button><button id="leave">BRIEFING</button></div><input aria-label="Volume" type="range" id="volume" min="0" max="100" value="' +
       (radio?.level ?? 0) * 100 +
@@ -454,7 +456,10 @@ for (const key of ['transform', 'drop', 'active'] as const) {
   }
 }
 function select(z: number) {
-  if (!el('choice').hidden && state === 'live') b.select(z)
+  if (!el('choice').hidden && state === 'live' && role === 'commander') {
+    b.select(z)
+    refresh = 0
+  }
 }
 for (const node of el('choice').querySelectorAll('button'))
   node.onclick = () => select(Number(node.dataset.lane))
@@ -493,11 +498,9 @@ listen.addEventListener('keydown', (e) => {
   if (k === 'g') input.active = true
   if (k === 'n') select(-36)
   if (k === 'j') select(36)
-  if (role === 'commander') {
-    if (k === 'e') input.drop = true
-    if (k === 'c') input.load = true
-    if (/^[1-5]$/.test(k)) toggle(+k - 1)
-  }
+  if (k === 'e') input.drop = true
+  if (k === 'c') pendingLoad = input.load = true
+  if (/^[1-5]$/.test(k)) toggle(+k - 1)
 })
 listen.addEventListener('keyup', (e) => {
   const k = e.key.toLowerCase()
@@ -516,11 +519,10 @@ listen.addEventListener('pointerdown', (e) => {
   if (stick === -1 && target.closest('#stick')) stick = e.pointerId
   if (
     loadingPointer === -1 &&
-    (target.closest('#load') ||
-      (role === 'commander' && e.pointerType === 'mouse' && e.button === 0 && target.id === 'sea'))
+    (target.closest('#load') || (e.pointerType === 'mouse' && e.button === 0 && target.id === 'sea'))
   ) {
     loadingPointer = e.pointerId
-    input.load = true
+    pendingLoad = input.load = true
   }
   if (aim === -1 && (target.closest('#missile') || e.button === 2)) {
     aim = e.pointerId
@@ -576,6 +578,7 @@ for (const event of ['pointerup', 'pointercancel'] as const)
       input.release = event === 'pointerup'
     }
     if (e.pointerId === loadingPointer) {
+      if (event === 'pointercancel') pendingLoad = false
       loadingPointer = -1
       input.load = false
     }
@@ -659,11 +662,9 @@ function controller() {
     input.fire = false
     input.release = true
   }
-  if (role === 'commander') {
-    if (press(0)) input.drop = true
-    if (press(1)) input.load = true
-    if (j.released(1)) input.load = false
-  }
+  if (press(0)) input.drop = true
+  if (press(1)) pendingLoad = input.load = true
+  if (j.released(1)) input.load = false
   const held = (k: string) => Number(keys.has(k))
   input.x = j.x + joy.x + held('d') + held('arrowright') - held('a') - held('arrowleft')
   input.z = j.z + joy.z + held('s') + held('arrowdown') - held('w') - held('arrowup')
@@ -682,7 +683,9 @@ function loop(now: number) {
   } else if (state === 'live' && view) {
     acc += dt
     while (acc >= 1 / 60 && b.match.outcome === 'playing') {
-      b.tick(input)
+      if (pendingLoad && !input.load) b.tick({ ...input, load: true })
+      else b.tick(input)
+      pendingLoad = false
       acc -= 1 / 60
       input.transform = input.drop = input.release = input.active = false
       if (!input.fire) input.aim = NaN

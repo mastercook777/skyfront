@@ -1,10 +1,12 @@
-# Current handoff — v0.5.390
+# Current handoff — v0.5.391
 
 Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
 ## Breakwater · 2v2
 
 Lab only. [Commander](https://mastercook777.github.io/skyfront/breakwater.html?role=commander) · [Pilot](https://mastercook777.github.io/skyfront/breakwater.html?role=pilot). [Mode contract and balance evidence](modules/breakwater.md). Versions 386–388 improved the harbor, restored locked landscape and two-thumb transformation, and corrected landing feedback. Keep the main menu unchanged.
+
+**391 · harbor launch and airlift.** Both roles can pick up and drop troops. Commander owns production and the five-second route choice. Pilot sees the AI Commander's selection. Test B lift, shuttle, armor collision, retracting stations and cargo on both lanes. Match camera, air targets, HQ and repair truck rules against production. See [current checks](modules/breakwater.md#391-checks).
 
 **390 · shared combat presentation.** Both frames use production BattleAudio, BattleFX, lock or sector controls, weapon sockets, gait, melee, crash and respawn, and battle radio. Keep v389 Last Stand takes. Southern towers, cables and the paired cutaway are in span.ts. [Published workflow](https://mastercook777.github.io/skyfront/map-development.html) and [verification record](modules/breakwater.md#presentation-review). Desktop Chrome action comparisons, paired seeded battles, touch emulation and four-pilot fixtures are developer evidence. Physical mobile, hardware gamepad and player balance review remain open. Avoid promoting the lab to the menu.
 

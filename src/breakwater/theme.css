@@ -188,8 +188,7 @@ body[data-state='end'] #game > :not(#viewport, #matchEnd) {
   margin-top: 1em;
 }
 #mission,
-#bwIntel,
-#radio {
+#bwIntel {
   position: absolute;
   z-index: 9;
   display: flex;
@@ -201,8 +200,7 @@ body[data-state='end'] #game > :not(#viewport, #matchEnd) {
   color: #d9e7ef;
 }
 #mission,
-#event,
-#radio {
+#event {
   padding: 0.32em 0.75em;
   border: 1px solid #8c9da9;
   background: #15212ced;
@@ -219,13 +217,21 @@ body[data-state='end'] #game > :not(#viewport, #matchEnd) {
   flex-direction: column;
   gap: 4px;
 }
-#game.touch-layout:has(#battleAlert:not([hidden])) #bwIntel:has(#choice:not([hidden])) {
-  flex-direction: row;
+#choice:not([hidden]) {
+ display:flex;
+ gap:6px;
 }
-#choice button {
-  pointer-events: auto;
-  min-width: 90px;
+#app #choice button {
+ pointer-events:auto;
+ min-height:44px;
+ min-width:clamp(136px,calc(var(--view-w)*.2),210px);
+ border-color:#ecb84b;
+ background:var(--cl-frame);
+ color:var(--cl-text);
+ touch-action:manipulation;
 }
+#choice b {color:#ffcf65;margin-right:.38em}
+#app #choice button:is(:hover,:active,:focus-visible){background:#455767}
 #mission {
   bottom: 184px;
 }
@@ -233,8 +239,7 @@ body[data-state='end'] #game > :not(#viewport, #matchEnd) {
   visibility: hidden;
 }
 #mission b,
-#event,
-#radio small {
+#event {
   color: #ffdb8b;
 }
 #event meter {
@@ -245,31 +250,17 @@ body[data-state='end'] #game > :not(#viewport, #matchEnd) {
 #event meter::-webkit-meter-optimum-value {
   background: var(--fill);
 }
-#radio {
-  left: max(calc(var(--view-w) * 0.013), env(safe-area-inset-left));
-  top: 42%;
-  max-width: calc(var(--view-w) * 0.2);
-}
-#radio img {
-  width: 3.1em;
-  height: 3.1em;
-  object-fit: cover;
-  object-position: left center;
-}
-#radio b {
-  display: block;
-}
 #game[data-role='pilot'] #mission {
-  bottom: calc(var(--view-h) * 0.09);
+  bottom: max(100px,calc(var(--view-h) * 0.155));
 }
-#game[data-role='pilot'] :is(#load, #drop, #armyHud) {
+#app #game[data-role='pilot'] :is(#cards, #padArmyHelp) {
   display: none !important;
 }
 #app #game.touch-layout #mission {
   bottom: calc(var(--view-h) * 0.27);
 }
 #app #game.touch-layout[data-role='pilot'] #mission {
-  bottom: calc(var(--view-h) * 0.02);
+  bottom: calc(var(--view-h) * 0.18);
 }
 #game.touch-layout #bwIntel {
   top: calc(var(--view-h) * 0.245);
@@ -278,16 +269,6 @@ body[data-state='end'] #game > :not(#viewport, #matchEnd) {
 #game .heroWorldHealth[data-callsign='P'] {
   color: #ff9655;
 }
-body #game.touch-layout #radio {
-  top: 33%;
-  max-width: calc(var(--view-w) * 0.26);
-}
-#game.touch-layout #radio img {
-  width: 2.64em;
-  height: 2.64em;
-}
-/* Give official radio portraits exclusive use of the left HUD rail. */
-body #game:has(> .lc-card:not([hidden])) #radio,
 body:not([data-state='live']) #game > :is(.lc-card,#lockOverlay,#salvoTactical) {
   display:none !important;
 }
@@ -297,7 +278,7 @@ body:not([data-state='live']) #game > :is(.lc-card,#lockOverlay,#salvoTactical) 
 #app #game.touch-layout #postHud .cl-post b {
   font-size: 10px;
 }
-body[data-state='upgrade'] #game :is(#bwIntel, #mission, #radio) {
+body[data-state='upgrade'] #game :is(#bwIntel, #mission) {
   display: none;
 }
 body:is([data-state='upgrade'], [data-state='end'], [data-state='pause'])
@@ -309,7 +290,7 @@ body:is([data-state='upgrade'], [data-state='end'], [data-state='pause'])
   bottom: calc(var(--view-h) * 0.34);
 }
 #app #game.touch-layout[data-gamepad='true'][data-role='pilot'] #mission {
-  bottom: calc(var(--view-h) * 0.02);
+  bottom: calc(var(--view-h) * 0.18);
 }
 #app #game.touch-layout #postHud .postChip[data-cut='true']::after {
   content: attr(data-link-label);

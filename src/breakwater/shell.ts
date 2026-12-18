@@ -126,7 +126,7 @@ export const shell = `<div id="frontline">
 <div id="armyStatus">
 </div>
 </div>
-<div id="serviceFeedback" hidden>
+<div id="serviceFeedback" hidden><span id="message"></span>
 </div>
 <div id="stick" aria-label="Movement joystick">${liveStickArt()}<div id="knob" class="cl-knob">
 </div>

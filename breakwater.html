@@ -82,13 +82,10 @@
         <div id="hud"></div>
         <div id="bwIntel">
           <div id="event"></div>
-          <div id="choice" hidden>
-            <button data-lane="-36">↑ N　NORTH</button><button data-lane="36">↓ J　SOUTH</button>
+          <div id="choice" role="group" aria-label="Choose Leviathan landing" hidden>
+            <button data-lane="-36"><b id="northKey">N</b> ↑ NORTH · QUAY</button>
+            <button data-lane="36"><b id="southKey">J</b> ↓ SOUTH · BRIDGE</button>
           </div>
-        </div>
-        <div id="radio">
-          <img src="./comms/front-c01.webp" />
-          <div><small>ROSE　/　OPS</small><b id="message"></b></div>
         </div>
         <div id="mission"></div>
         <div id="respawnHud" role="timer" hidden><span>REDEPLOY</span><strong><b></b><small>s</small></strong><i></i></div>

@@ -99,11 +99,11 @@ export function weather(c: CanvasRenderingContext2D) {
     for (let i = -4; i <= 4; i++) rect(5 * i, 36 + 2.38 * a, 2, 0.14, '#e6e5d1')
   }
   for (const { x, z } of places) {
-    for (let j = 0; j < 32; j++) {
-      const a = (Math.PI * j) / 16
-      arc(x, z, 5.96, 0.69, j % 4 ? '#30404c' : '#e49d49', a, a + 0.175)
-      arc(x, z, 4.54, 0.116, '#c8ccbb', a, a + 0.123)
-    }
+    for (const a of sides)
+      for (const j of sides) {
+        rect(x + 4.58 * a, z + 4.65 * j, 1.12, 0.39, '#e49d49')
+        rect(x + 4.91 * a, z + 4.13 * j, 0.44, 0.78, '#e49d49')
+      }
     arc(x, z + Math.sign(z) * 10, 4.42, 0.38, '#1d3542')
   }
   for (const { x, z } of docks) {

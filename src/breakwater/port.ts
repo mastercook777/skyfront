@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { commandTower } from './station'
 import { signals } from './signals'
 import { dockyard } from './dockyard'
 import { weather, dice } from './pavement'
@@ -206,13 +207,14 @@ function surface() {
       rect(x + a * 6.9, z + s * 10, 3.2, 9, '#344253')
       for (let j = -3; j <= 3; j++) rect(x + a * 6.9, z + s * 10 + j, 2.8, 0.09, '#aeac99')
     }
-    for (const r of [5.7, 5.25, 4.8]) {
-      c.beginPath()
-      c.arc(x, z, r, 0, 7)
-      c.fillStyle = r === 5.25 ? '#aaac9f' : r === 5.7 ? '#3a434a' : '#42535f'
-      c.fill()
-    }
-    text(id(x, z), x, z, 3.6)
+    rect(x, z, 10.8, 10.8, '#344651')
+    rect(x, z, 10.22, 10.22, '#46535b')
+    for (const a of sides)
+      for (const v of sides) {
+        rect(x + 3.78 * a, z + 4.84 * v, 2.2, 0.16, '#e9dbb5')
+        rect(x + 4.84 * a, z + 3.78 * v, 0.16, 2.2, '#e9dbb5')
+      }
+    text(id(x, z), x, z, 3.1)
     rect(x, z + s * 10, 1.3, 4.3, '#9cffe4')
     rect(x, z + s * 10, 4.3, 1.3, '#9cffe4')
     for (const k of sides)
@@ -526,10 +528,11 @@ export function harbor(scene: T.Scene, b: Battle) {
         for (let i = -1; i <= 1; i++) box(px, 1.6, pz + i, 0.99, 0.12, 0.62, ink)
         box(px, 1.17, pz - 1.76 * sign, 2.41, 0.22, 0.15, sea)
       }
-      for (let i = 0; i < 12; i++) {
-        const a = (i * Math.PI) / 6
-        box(p.x + 5.6 * Math.sin(a), 0.1, p.z + 5.6 * Math.cos(a), 0.96, 0.17, 0.37, ink, a)
-      }
+      for (const a of sides)
+        for (let i = -3; i <= 3; i++) {
+          box(p.x + i * 1.55, 0.06, p.z + 5.32 * a, 1.28, 0.12, 0.31, ink)
+          box(p.x + i * 1.55, 0.137, p.z + 5.32 * a, 0.52, 0.05, 0.15, 0xfff4aa)
+        }
     }
   }
   for (const s of sides) {
@@ -573,10 +576,11 @@ export function harbor(scene: T.Scene, b: Battle) {
       o.castShadow = o.receiveShadow = true
     }
   })
+  const towers = b.posts.map((p) => commandTower(scene, b, p))
   const core = ring(scene, 0, 0, 8, 0.34, amber)
   const lights = b.posts.map((p) => [
-    ring(scene, p.x, p.z, 5.45, 0.32, ivory),
-    ring(scene, p.x, p.pad.z, 4.2, 0.3, sea),
+    ring(scene, p.x, p.z, 5.45, 0.15, ivory),
+    ring(scene, p.x, p.pad.z, 4.2, 0.16, sea),
   ])
   return (time: number) => {
     radars.forEach((m, i) => (m.rotation.y = (i ? 1 : -1) * time * 0.93))
@@ -593,6 +597,7 @@ export function harbor(scene: T.Scene, b: Battle) {
     )
     core.scale.setScalar(['warning', 'open'].includes(b.phase) ? 1 + 0.035 * Math.sin(time * 5) : 1)
     b.posts.forEach((p, i) => {
+      towers[i](time)
       lights[i][0].material.color.setHex(p.under && Math.sin(time * 10) > 0 ? ivory : paint(p.owner))
       lights[i][1].material.color.setHex(p.jam ? 0xff5533 : p.link ? sea : steel)
     })

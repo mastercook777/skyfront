@@ -9,12 +9,15 @@ export const id = (x: number, z: number) => (z < 0 ? 'N' : 'S') + (x < 0 ? 'W' :
 export const name = (s: number) => (s === 1 ? 'blue' : 'orange')
 export const laneName = (z: number) => (z < 0 ? 'NORTH' : 'SOUTH')
 export const places = sides.flatMap((s) => lanes.map((z) => pt(s * 36, z)))
+export const towerSite = (p: P) => ({ x: Math.sign(p.x) * 42.35, z: Math.sign(p.z) * 43.55, w: 5.1, d: 3.86 })
+const towers = places.map(towerSite)
 export const docks = sides.flatMap((s) => lanes.map((z) => pt(s * 18, Math.sign(z) * 23)))
 export const cover = sides.flatMap((s) =>
   [3, 9, 15, 21]
     .map((x) => ({ x: s * x, z: -43, w: 5, d: 2.6 }))
     .concat([3, 9].map((x) => ({ x: s * x, z: -29, w: 5, d: 2.6 }))),
 )
+const obstacles = [...cover, ...towers]
 export const octagon = [
   [-7, -11],
   [7, -11],
@@ -75,6 +78,7 @@ export function facility(p: P, r = 0.42) {
   const x = Math.abs(p.x),
     z = Math.abs(p.z)
   return (
+    towers.some((t) => Math.abs(p.x - t.x) < t.w / 2 + r && Math.abs(p.z - t.z) < t.d / 2 + r) ||
     (Math.abs(x - 81) < 5 + r && z < 7.5 + r) ||
     (Math.abs(x - 81) < 6.5 + r && Math.abs(z - 20) < 2.45 + r) ||
     (Math.abs(Math.abs(x - 36) - 7) < 1.3 + r && Math.abs(z - 49.48) < 1.74 + r)
@@ -86,8 +90,8 @@ export function blocked(p: P, r: number) {
   )
 }
 export function clear(a: P, b: P, r = 0) {
-  if (Math.min(a.z, b.z) > -27) return true
-  for (const c of cover) {
+  if (Math.min(a.z, b.z) > -27 - r && Math.max(a.z, b.z) < 41 - r) return true
+  for (const c of obstacles) {
     let lo = 0,
       hi = 1
     for (const k of ['x', 'z'] as const) {

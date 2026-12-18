@@ -1,3 +1,8 @@
+## v0.5.391 — Breakwater · B platform and Pilot airlift
+- Both roles carry troops. Commander selects the lane with touch, keyboard or gamepad. Show AI selections, route and timer.
+- Launch the Leviathan from the central lift and ferry it to the chosen dock. Add directional collision, turret, tracks, stabilizers and rail effects. Give each station a retractable control room.
+- Match combat framing, cruise clearance, automatic cannon targeting, HQ service and troop repairs. Keep one operator channel. Update the public workflow. Lab only.
+
 ## v0.5.390 — Breakwater · shared battle systems and suspension bridge
 - Bring the production combat mix, frame motion, weapon effects, lock and salvo displays, unit health, radio and redeployment to all four flight slots. Preserve Last Stand voice masters.
 - Add orange suspension spans with adaptive foreground clearance, leave both beachheads open and publish the map workflow in the workspace. Lab only.

@@ -1,13 +1,168 @@
+import { shuttle } from './shuttle'
 import { expect, it, describe } from 'vitest'
 import { deck, rocketInfantry, helicopter } from '../army'
 import { Battle, Troop, Siege, controls, rules, Station, Round } from './battle'
-import { land, clear, sides, lanes, places, pt, origin, dist, cover } from './map'
+import { contact, hullGap } from './hull'
+import { towerSite, land, clear, sides, lanes, places, pt, origin, dist, cover } from './map'
 const fixture = () => new Battle('commander', 'vanguard', 7351, 0, 'fixture')
 const loop = (n: number, f: () => void) => {
   for (let i = 0; i < n; i++) f()
 }
 const link = (p: Station, s = 1) => Object.assign(p, { owner: s, meter: s, safe: 12 })
 describe('Breakwater', () => {
+  it('keeps a single cruise altitude and restricts automatic cannon fire to airborne targets', () => {
+    const b = fixture(),
+      h = b.player
+    for (const p of [pt(-81, 0), pt(27, -50), pt(-12, 26.75), origin]) {
+      Object.assign(h, p)
+      expect(h.y).toBe(14.5)
+    }
+    const q = new Troop(-1, pt(5, 0), deck[1], 36)
+    h.angle = Math.PI / 2
+    b.objects = [h, q]
+    b.drive(h, controls())
+    expect(h.aim).toBeUndefined()
+    expect(b.hits).toHaveLength(0)
+    const air = new Troop(-1, pt(9, 0), helicopter, 36)
+    b.objects.push(air)
+    b.drive(h, controls())
+    expect(h.aim).toBe(air)
+    expect(b.hits.map((o) => o.b)).toEqual([air])
+  })
+  it('repairs only one damaged ground troop per emitter cycle and never an ace', () => {
+    const b = fixture()
+    const truck = new Troop(
+      1,
+      origin,
+      b.team(1).cards.find((c) => c.id === 'repair')!,
+      36,
+    )
+    const first = new Troop(1, origin, deck[1], 36),
+      second = new Troop(1, origin, deck[1], 36)
+    first.hp = 12
+    second.hp = 27
+    b.troops = [truck, first, second]
+    Object.assign(b.player, origin, { form: 1, down: true, hp: 10 })
+    b.repair()
+    b.repair()
+    expect([first.hp, second.hp, b.player.hp]).toEqual([20, 27, 10])
+    expect(truck.cd).toBe(0.7)
+    expect(b.effects.map((e) => e.kind)).toEqual(['heal'])
+  })
+  it('services either airframe at its own HQ continuously without emitting pulses', () => {
+    const b = fixture()
+    for (const h of b.aces) Object.assign(h, { x: -72 * h.s, z: 4, hp: 50, form: h.job === 'pilot' ? 1 : 0 })
+    loop(60, () => b.repair())
+    for (const h of b.aces) expect(h.hp).toBeCloseTo(68)
+    expect(b.effects).toEqual([])
+  })
+  it('uses the rotating tread envelope for movement, reach, landing and drops', () => {
+    for (const angle of [0, Math.PI / 4, Math.PI / 2, Math.PI]) {
+      const b = fixture(),
+        h = b.player,
+        v = (b.lev = new Siege(-1, 36))
+      Object.assign(v, { x: 0, z: 36, angle })
+      Object.assign(h, pt(0, 36))
+      expect(b.canDrop(h)).toBe(false)
+      b.drive(h, { ...controls(), transform: true })
+      expect(h.down).toBe(false)
+      b.tick()
+      expect(h.x).toBe(0)
+      Object.assign(h, { form: 1, down: true })
+      const u = new Troop(1, h, deck[1], 36)
+      b.troops.push(u)
+      b.tick()
+      expect(hullGap(v, h)).toBeGreaterThanOrEqual(1.18)
+      expect(hullGap(v, u)).toBeGreaterThanOrEqual(1.05)
+      expect(land(h, true)).toBe(true)
+      expect(land(u)).toBe(true)
+      expect(dist(contact(v, h), h)).toBeCloseTo(hullGap(v, h))
+    }
+  })
+  it('keeps combat lanes clear and blocks the four elevated control rooms', () => {
+    for (const p of places) {
+      const q = towerSite(p)
+      expect(land(q, true)).toBe(false)
+      expect(clear(pt(q.x - 5, q.z), pt(q.x + 5, q.z))).toBe(false)
+      expect(land(pt(p.x, p.z))).toBe(true)
+    }
+  })
+  it('lets either human frame contest a pickup with the commander without copying troops', () => {
+    for (const frame of ['vanguard', 'bastion'] as const) {
+      const b = new Battle('pilot', frame, 7351, 0, 'fixture'),
+        p = b.player,
+        c = b.ally
+      Object.assign(c, pt(p.x, p.z))
+      const u = new Troop(1, p, deck[0], 36),
+        v = new Troop(1, p, deck[1], 36)
+      b.troops = [u, v]
+      expect(b.load(p, u)).toBe(true)
+      expect(b.load(c, u)).toBe(false)
+      expect(b.load(c, v)).toBe(true)
+      expect(p.bay).toEqual([u])
+      expect(c.bay).toEqual([v])
+      for (const q of [origin, pt(31, 0)]) {
+        Object.assign(p, q)
+        expect(b.drop(p)).toBe(false)
+        expect(p.bay[0]).toBe(u)
+      }
+      Object.assign(p, places[0])
+      expect(b.drop(p)).toBe(true)
+      expect(u.fall).toBe(0.6)
+      expect(p.drops).toBe(1)
+      b.hit(b.aces[2], c, 999)
+      b.resolve()
+      expect(c.bay.length).toBe(0)
+      expect(v.hp).toBe(0)
+      expect(u.hp).toBe(u.max)
+      const rematch = new Battle('pilot', frame, 7352, 0, 'fixture')
+      expect(rematch.aces.every((h) => !h.bay.length)).toBe(true)
+    }
+  })
+  it('locks the landing lane once and delegates pilot selection to the AI commander', () => {
+    const b = fixture()
+    b.phase = 'route'
+    b.round.winner = 1
+    b.until = 5
+    b.select(36)
+    b.select(-36)
+    expect([b.round.routedBy, b.round.lane, b.phase]).toEqual(['commander', 36, 'landing'])
+    const ai = new Battle('pilot', 'bastion', 7351, 0, 'fixture')
+    ai.phase = 'route'
+    ai.round.winner = 1
+    ai.until = 5
+    ai.select(36)
+    expect(ai.phase).toBe('route')
+    ai.event()
+    expect(ai.phase).toBe('landing')
+    expect(ai.round.routedBy).toBe('ai')
+  })
+  it('raises the platform inside B, carries the real hull to each ramp, and returns empty', () => {
+    for (const side of sides)
+      for (const lane of lanes) {
+        const b = fixture()
+        b.phase = 'landing'
+        b.round.winner = side
+        b.round.lane = lane
+        b.until = 10
+        Object.assign(b.player, origin, { form: 1, down: true })
+        let prev = shuttle(side, lane, 0)
+        expect(prev.y).toBeLessThan(-5)
+        expect(dist(prev.cargo, origin)).toBe(0)
+        for (let tick = 1; tick <= 600; tick++) {
+          const q = shuttle(side, lane, tick / 60)
+          if (q.y < 0 && tick < 130) expect(Math.abs(q.x) + Math.abs(q.z)).toBe(0)
+          expect(dist(q.cargo, prev.cargo)).toBeLessThan(0.15)
+          prev = q
+          b.tick()
+          if (tick === 132) expect(b.canLand(origin)).toBe(false)
+          expect(land(b.player, true)).toBe(true)
+          expect(Math.abs(b.player.x)).toBeLessThan(7)
+        }
+        expect(dist(b.lev!, prev.cargo)).toBeLessThan(0.01)
+        expect(shuttle(side, lane, 17).y).toBeLessThan(-5)
+      }
+  })
   it('mirrors both coasts and keeps both lanes and the north bypass open', () => {
     for (let x = 0; x <= 90; x++)
       for (let z = -56; z <= 56; z++) if (land(pt(x, z)) !== land(pt(-x, z))) throw Error('asymmetry')

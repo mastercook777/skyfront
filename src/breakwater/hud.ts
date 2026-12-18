@@ -1,11 +1,12 @@
+import { berth, landingTime, shuttle } from './shuttle'
 import { respawnSeconds } from '../match'
 import { fitScreen, logicalRect } from './screen'
-import { Battle, Ace, Station, presets } from './battle'
+import { Battle, Ace, Station, presets, altitude, rules } from './battle'
 import { pt, decks, octagon, lanes, docks, origin, dist, laneName, type P } from './map'
-import { tint, flightHeight } from './view'
+import { tint } from './view'
 import { renderBattleAlert } from '../battle-alert'
 import { cooldownHUD, shiftHUD } from '../hud-state'
-import { land, clamp } from './map'
+import { clamp } from './map'
 import { shell } from './shell'
 import { createHeroHealth, heroHealthPosition } from '../hero-health'
 import type { View } from './view'
@@ -115,8 +116,22 @@ export function chart(b: Battle, full = false) {
       c.fill()
       c.restore()
     }
+  if (b.phase === 'route' && b.round.winner === 1) {
+    for (const z of lanes) {
+      const dock = berth(1, z)
+      line(0, 0, dock.x, dock.z, 1.55, '#ffcc62')
+      dot(dock, 5.2, '#ffcc62')
+      label(dock, z < 0 ? 'N' : 'S', '#182033', 7)
+    }
+  }
   if (b.lev || b.phase === 'landing') {
-    const p = b.lev ?? pt(-18 * b.round.winner, (b.round.lane * 23) / 36)
+    const p = b.lev ?? shuttle(b.round.winner, b.round.lane, landingTime(b)).cargo
+    if (!b.lev) {
+      const end = berth(b.round.winner, b.round.lane)
+      line(p.x, p.z, end.x, end.z, 1.75, '#ffcc62')
+      dot(end, 3.6, '#ffcc62')
+    }
+
     dot(p, 5, tint(b.round.winner))
     label(p, 'L', '#111a28', 7)
   }
@@ -126,8 +141,8 @@ export function prepare(b: Battle) {
   for (const [id, v] of Object.entries({ cmd, pilot: !cmd, vg: !b.player.heavy, bs: b.player.heavy }))
     el(id).classList.toggle('set', v)
   el('orders').textContent = cmd
-    ? 'Toggle production. Fly over troops to load, then drop infantry onto outposts.'
-    : 'Your AI commander runs the army. Escort infantry, break supply or secure B.'
+    ? 'Manage production and airlift troops. Secure B, then pick a landing lane.'
+    : 'Load and drop allied troops. Your AI commander produces units and chooses the landing lane.'
   el('lineup').innerHTML =
     '<div><b>WING　/　AI</b>' +
     b.ally.job.toUpperCase() +
@@ -166,7 +181,7 @@ export function health(view: View) {
     const node = el('ace' + i)
     marks[i](
       view.cam,
-      { x: a.x, z: a.z, y: (1 - a.form) * flightHeight(a) },
+      { x: a.x, z: a.z, y: altitude(a.form) },
       a.form,
       view.w,
       view.h,
@@ -176,13 +191,7 @@ export function health(view: View) {
       true,
     )
     if (node.hidden) return
-    const pos = heroHealthPosition(
-      view.cam,
-      { x: a.x, y: (1 - a.form) * flightHeight(a), z: a.z },
-      a.form,
-      view.w,
-      view.h,
-    )
+    const pos = heroHealthPosition(view.cam, { x: a.x, y: altitude(a.form), z: a.z }, a.form, view.w, view.h)
     let dy = 0
     const spacing = view.h < 500 ? 24 : 30
     while (stack.some((s) => Math.abs(pos.x - s.x) < 80 && Math.abs(pos.y + dy - s.y) < spacing))
@@ -234,12 +243,12 @@ export function setup(b: Battle) {
   const portrait = el('heroHud').querySelector('img')!
   portrait.src = b.player.heavy ? './comms/vf02/helmet.png' : './ui/clite/land.webp'
   portrait.alt = b.frame
-  el('armyHud').hidden = !cmd
+  el('armyHud').hidden = false
   el('armyHud').classList.remove('detailsOpen')
-  for (const id of ['load', 'drop']) show(id, cmd)
+  for (const id of ['load', 'drop']) show(id, true)
   document.querySelector('.battleKeys')!.innerHTML = cmd
     ? hints
-    : '<kbd>RMB / F</kbd> Hold and release · <kbd>G</kbd> Skill · <kbd>Q</kbd> Upgrade'
+    : '<kbd>LMB / C</kbd> Load · <kbd>E</kbd> Drop · <kbd>RMB / F</kbd> Hold and release · <kbd>G</kbd> Skill · <kbd>Q</kbd> Upgrade'
   el('cards').innerHTML = cmd
     ? b.fleets[0].cards
         .map((c, i) =>
@@ -265,6 +274,7 @@ export function setup(b: Battle) {
 function objective(b: Battle): [string, P] {
   const s = b.player,
     hq = b.fleets[0].hq
+  if (b.phase === 'route' && b.round.winner === 1) return ['SELECT LANDING', origin]
   if (b.time - b.fleets[0].lastHit < 4) return ['DEFEND HQ', hq]
   if (s.hp < s.max * 0.32)
     return [
@@ -275,7 +285,7 @@ function objective(b: Battle): [string, P] {
     ]
   if (b.lev) return [b.lev.s === 1 ? 'ESCORT' : 'INTERCEPT', b.lev]
   if (b.phase === 'landing')
-    return [b.round.winner === 1 ? 'ESCORT' : 'INTERCEPT', pt(-18 * b.round.winner, (b.round.lane * 23) / 36)]
+    return [b.round.winner === 1 ? 'ESCORT' : 'INTERCEPT', berth(b.round.winner, b.round.lane)]
   if (b.phase === 'open' || b.phase === 'warning') {
     if (s.air || dist(s, origin) > 8) return [s.air ? 'LAND ON B' : 'ENTER RING', origin]
     const contested = b.aces.some((o) => o.s === -1 && o.alive && !o.air && dist(o, origin) <= 8)
@@ -338,7 +348,7 @@ export function hud(b: Battle, pad: boolean) {
   text('speed', Math.round(speed))
   text('hp', Math.ceil(p.hp) + '/' + p.max)
   text('kills', p.kills)
-  text('alt', ((1 - p.form) * 5).toFixed(1))
+  text('alt', altitude(p.form).toFixed(1))
   el('hpbar').style.width = (p.hp / p.max) * 100 + '%'
   el('speedbar').style.width = clamp(speed / 18) * 100 + '%'
   text('mode', !p.alive ? 'STANDBY' : p.air ? 'FLIGHT MODE' : 'MECH MODE')
@@ -390,11 +400,25 @@ export function hud(b: Battle, pad: boolean) {
         : b.phase === 'warning'
           ? 'B　/　OPENS IN ' + left
           : b.phase === 'route'
-            ? 'B　/　ROUTE　' + left + 's'
-            : laneName(r.lane) + '　/　' + (r.winner === 1 ? 'ALLIED' : 'HOSTILE') + ' LANDING　' + left + 's'
-  show('choice', cmd && p.alive && b.phase === 'route' && r.winner === 1)
+            ? r.winner === 1 && cmd
+              ? 'B SECURED · CHOOSE LANDING　/　AUTO ' + left + 's'
+              : 'B SECURED'
+            : (r.winner < 0 ? 'ENEMY' : r.routedBy === 'ai' ? 'AI COMMANDER' : 'CONFIRMED') +
+              '　→　' +
+              (r.lane < 0 ? 'NORTH QUAY' : 'SOUTH BRIDGE') +
+              '　/　' +
+              left +
+              's'
+  const picking = cmd && b.phase === 'route' && r.winner === 1
+  show('choice', picking)
+  if (picking) {
+    const touch = el('game').dataset.layout === 'touch'
+    text('northKey', pad ? 'D-PAD ↑' : touch ? 'TAP' : 'N')
+    text('southKey', pad ? 'D-PAD ↓' : touch ? 'TAP' : 'J')
+  }
   const [task, goal] = objective(b)
   const dir = Math.round(Math.atan2(goal.z - p.z, goal.x - p.x) / (Math.PI / 4) + 8) % 8
+  show('mission', !picking)
   el('mission').innerHTML =
     '<b>' +
     (!p.alive
@@ -411,38 +435,31 @@ export function hud(b: Battle, pad: boolean) {
           ' m') +
     '</b>　 WING　' +
     (a.alive ? a.intent + ' • ' + Math.ceil(a.hp) : 'DOWN ' + Math.ceil(a.timer) + 's')
-  show('radio', b.expires > b.time || b.time < 10)
-  text(
-    'message',
-    b.expires > b.time
+  const padId = p.repair && b.posts.find((q) => dist(p, q.pad) <= rules.pad)
+  const info = picking
+    ? ''
+    : b.expires > b.time
       ? b.message
-      : !p.down && !land(p, true)
-        ? 'Fly over clear deck to land'
-        : b.time < 5 && !p.down
-          ? pad
-            ? 'Left stick • LB to land'
-            : el('game').dataset.layout === 'touch'
-              ? 'Stick to fly • tap mech to land'
-              : 'WASD • Space to land'
-          : p.heavy
-            ? p.air
-              ? 'Land and hold Salvo to aim'
-              : 'Hold Salvo, release to fire'
-            : 'Hold missiles, release to fire.',
+      : p.alive && p.repair
+        ? padId
+          ? '✚ ' + padId.key + ' · +' + rules.repair + ' HP/s'
+          : '✚ HQ SERVICE · +18 HP/s'
+        : ''
+  show('serviceFeedback', !!info)
+  text('message', info)
+  text('credits', Math.floor(t.cash))
+  text('income', '+' + t.income + '/s')
+  text('cargoValue', p.bay.length + ' / ' + p.capacity)
+  updateLiveCargo(el('liveCargoPips'), p.bay.length, p.capacity)
+  text('production', t.jobs.map((j) => j.card.icon + ' ' + j.remaining.toFixed(1)).join(' · ') || 'IDLE')
+  text(
+    'readySlots',
+    t.stand.holding ? 'LAST STAND × ' + t.ready.length : t.ready.length ? 'EXIT BLOCKED' : 'AUTO DISPATCH',
   )
-  if (cmd) {
-    text('credits', Math.floor(t.cash))
-    text('income', '+' + t.income + '/s')
-    text('cargoValue', p.bay.length + ' / ' + p.capacity)
-    updateLiveCargo(el('liveCargoPips'), p.bay.length, p.capacity)
-    text('production', t.jobs.map((j) => j.card.icon + ' ' + j.remaining.toFixed(1)).join(' · ') || 'IDLE')
-    text(
-      'readySlots',
-      t.stand.holding ? 'LAST STAND × ' + t.ready.length : t.ready.length ? 'EXIT BLOCKED' : 'AUTO DISPATCH',
-    )
-    text('cargoSlots', p.bay.map((u) => u.card.icon).join(' • ') || 'EMPTY')
-    text('loadState', t.squad.active?.name ?? 'FIELD PICKUP')
-    text('forceCount', 'FIELD ' + b.troops.filter((u) => u.s === 1 && !u.carried).length)
+  text('cargoSlots', p.bay.map((u) => u.card.icon).join(' • ') || 'EMPTY')
+  text('loadState', t.squad.active?.name ?? 'FIELD PICKUP')
+  text('forceCount', 'FIELD ' + b.troops.filter((u) => u.s === 1 && !u.carried).length)
+  if (cmd)
     t.cards.forEach((c, i) => {
       const btn = el('cards').children[i] as HTMLElement
       btn.setAttribute('aria-pressed', String(t.auto[i]))
@@ -452,20 +469,19 @@ export function hud(b: Battle, pad: boolean) {
       )
       btn.dataset.queued = t.jobs.some((j) => j.card === c) ? '1' : ''
     })
-    action(
-      'load',
-      !p.alive || p.form || p.bay.length >= p.capacity ? 'blocked' : 'ready',
-      0,
-      p.bay.length + '/' + p.capacity,
-    )
-    action(
-      'drop',
-      !p.alive || p.form || !p.bay.length || !land(p) ? 'blocked' : 'ready',
-      0,
-      p.bay.length ? 'DROP' : 'EMPTY',
-    )
-  }
-  const shift = shiftHUD(p.down, p.form, p.alive, land(p, true))
+  action(
+    'load',
+    !p.alive || p.form || p.bay.length >= p.capacity ? 'blocked' : 'ready',
+    0,
+    p.bay.length + '/' + p.capacity,
+  )
+  action(
+    'drop',
+    !p.alive || p.form || !p.bay.length || !b.canDrop(p) ? 'blocked' : 'ready',
+    0,
+    p.bay.length ? 'DROP' : 'EMPTY',
+  )
+  const shift = shiftHUD(p.down, p.form, p.alive, b.canLand(p))
   action('transform', p.salvo ? 'blocked' : shift.state, shift.progress, p.salvo ? 'SALVO' : shift.text)
   el('transform').setAttribute('aria-pressed', String(p.down))
   el('transform').setAttribute('aria-label', p.down ? 'Take off' : 'Land and transform')

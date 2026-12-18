@@ -6,10 +6,12 @@ import { HQ_X } from '../map'
 import { unitCatalog, type Card } from '../army'
 import { warPhase } from '../war'
 import { LastStand } from '../last-stand'
-import { tickProduction, balancedChoice } from '../operations'
+import { launchZone } from './shuttle'
+import { contact, displace, hullGap } from './hull'
+import { hqRepairZone, tickProduction, balancedChoice } from '../operations'
 import { SquadBay, planSquad, squadCapture, type SquadPlan } from '../squad'
 import { canCapture, capturePower, OUTPOST_CAPTURE_RADIUS } from '../capture'
-import { canTarget, isAir, isArmor, unitDamage, inAirCone, AIR_GUN } from '../air'
+import { canTarget, isAir, isArmor, unitDamage, airGunTarget, AIR_GUN } from '../air'
 import { defaults, PILOT_TICK as dt } from '../sim'
 import { FIELD_PICKUP_RADIUS } from '../tactical-airlift'
 import {
@@ -27,9 +29,10 @@ import {
   sides,
   name,
   lanes,
-  laneName,
 } from './map'
 
+export const CRUISE = 14.5
+export const altitude = (form: number) => CRUISE * (1 - form * form * (3 - 2 * form))
 export const rules = {
   income: [22, 25, 27, 28, 29],
   funds: 420,
@@ -205,16 +208,14 @@ export class Ace extends Body {
     this.blade = new Melee(frame === 'bastion' ? bastionMelee : vanguardMelee)
     this.hero = new Hero(
       rng,
-      heroDeckForFrame(frame).filter(
-        (c) => c.id !== 'reinforce' && (job === 'commander' || !['cargo', 'shield'].includes(c.id)),
-      ),
+      heroDeckForFrame(frame).filter((c) => c.id !== 'reinforce'),
     )
   }
   get air() {
     return this.form !== 1
   }
   get y() {
-    return 5 - 2.5 * this.form
+    return altitude(this.form) + 2.5 * this.form
   }
   get heavy() {
     return this.frame === 'bastion'
@@ -304,6 +305,7 @@ export class Round {
   participants: string[] = []
   winner = 0
   lane = 0
+  routedBy: 'commander' | 'ai' | '' = ''
   landed = 0
   firstShot = 0
   atHQ = 0
@@ -324,8 +326,6 @@ export type Cue =
   | 'wreck'
   | 'charge'
   | 'rail'
-  | 'alarm'
-  | 'signal'
   | 'horn'
   | 'ramp'
   | 'swing'
@@ -437,7 +437,6 @@ export class Battle {
     this.message = text
     this.priority = priority
     this.expires = this.time + 3
-    this.fx(priority > 2 ? 'alarm' : 'signal', this.player)
   }
   fx(kind: Cue, a: P, b: P = a, duration = 0.15, lane = 0) {
     if (this.mode === 'script') return
@@ -485,7 +484,6 @@ export class Battle {
             p.stats.first ||= this.time
             p.stats.captures[owner === 1 ? 0 : 1]++
           }
-          this.say(p.key + (owner === 1 ? ' secured' : owner ? ' in enemy hands' : ' neutralized'), 2)
         }
       }
       p.under = !!p.owner && units.some((u) => u.s !== p.owner)
@@ -508,11 +506,9 @@ export class Battle {
         p.link = upstream && p.safe >= rules.link - 1e-7
         if (p.link && !old) {
           p.stats.linked ||= this.time
-          this.say(p.key + ' supply online', 1)
         }
         if (!p.link && old) {
           p.stats.cuts++
-          this.say(p.key + ' • supply cut', 2)
         }
         if (!p.link && p.armed) p.stats.offline += dt
         if (p.link && !p.gun.hp) {
@@ -530,25 +526,35 @@ export class Battle {
   repair() {
     for (const o of [...this.aces, ...this.troops]) {
       o.repair = 0
-      if (!o.alive || o.air || o.hp >= o.max || (o instanceof Troop && !isArmor(o.card.id))) continue
-      const pad = this.posts.find((p) => p.link && !p.jam && p.owner === o.s && near(p.pad, o, rules.pad))
-      const truck = this.troops.find(
-        (u) => u !== o && u.s === o.s && u.card.id === 'repair' && u.alive && near(o, u, 8),
-      )
-      const rate = pad
-        ? o instanceof Ace
-          ? rules.repair
-          : o.max * rules.vehicle
-        : near(o, this.team(o.s).hq, 12)
-          ? 14
-          : 0
-      const mobile = truck ? 6 * (truck.squad?.repairRate ?? 1) : 0
-      o.repair = Math.min(o.max - o.hp, Math.max(rate, mobile) * dt)
+      if (!o.alive || o.hp >= o.max || (o instanceof Troop && !isArmor(o.card.id))) continue
+      const pad =
+        !o.air && this.posts.find((p) => p.link && !p.jam && p.owner === o.s && near(p.pad, o, rules.pad))
+      const hq = o instanceof Ace && hqRepairZone(o.x + o.s * (81 - HQ_X), o.z, o.s === 1 ? 1 : -1)
+      const rate = hq ? 18 : pad ? (o instanceof Ace ? rules.repair : o.max * rules.vehicle) : 0
+      o.repair = Math.min(o.max - o.hp, rate * dt)
       o.hp += o.repair
-      if (pad && rate >= mobile) pad.stats.repaired += o.repair
-      if (truck && mobile > rate) this.ledger.add(name(o.s), 'repair', 'healing', o.repair)
-      if (o.repair && this.ticks % 15 === 0)
-        this.fx('heal', truck && mobile > rate ? truck : (pad?.pad ?? this.team(o.s).hq), o, 0.26)
+      if (pad) pad.stats.repaired += o.repair
+    }
+    for (const truck of this.troops) {
+      if (!truck.alive || truck.card.id !== 'repair') continue
+      const ally = this.troops
+        .filter(
+          (u) =>
+            u !== truck &&
+            u.alive &&
+            u.s === truck.s &&
+            !u.air &&
+            u.hp < u.max &&
+            dist(u, truck) < truck.card.range,
+        )
+        .sort((a, b) => a.hp / a.max - b.hp / b.max)[0]
+      truck.aim = ally
+      if (!ally || truck.cd) continue
+      const gain = Math.min(8, ally.max - ally.hp)
+      ally.hp += gain
+      truck.cd = truck.card.interval / (truck.squad?.repairRate ?? 1)
+      this.ledger.add(name(truck.s), 'repair', 'healing', gain)
+      this.fx('heal', truck, ally)
     }
   }
   pressure(s: number, z: number) {
@@ -579,7 +585,7 @@ export class Battle {
           (!land(a) ||
             this.troops.some((u) => u.alive && !u.air && near(a, u, u.s === s ? 1.4 : 3)) ||
             this.aces.some((h) => h.alive && !h.air && near(a, h, 2)) ||
-            (this.lev && near(a, this.lev, 5)))
+            (this.lev && hullGap(this.lev, a) < 1.1))
         )
           continue
         const u = new Troop(s, a, card, z)
@@ -662,8 +668,7 @@ export class Battle {
     if (release) t.stand.released(count)
   }
   load(h: Ace, wanted?: Troop) {
-    if (h.job !== 'commander' || h.form || h.down || h.pickup || !h.alive || h.bay.length >= h.capacity)
-      return false
+    if (h.form || h.down || h.pickup || !h.alive || h.bay.length >= h.capacity) return false
     const u = this.troops
       .filter(
         (u) =>
@@ -673,6 +678,7 @@ export class Battle {
     if (!u) return false
     this.team(h.s).squad.recover(u)
     u.carried = true
+    if (h === this.player) this.expires = this.time
     u.lastLift = this.time
     h.bay.push(u)
     this.ledger.add(name(h.s), u.card.id, 'loaded')
@@ -681,7 +687,7 @@ export class Battle {
     return true
   }
   drop(h: Ace) {
-    if (!h.alive || h.job !== 'commander' || h.down || h.form || !h.bay.length || !land(h)) return false
+    if (!h.alive || h.down || h.form || !h.bay.length || !this.canDrop(h)) return false
     const t = this.team(h.s),
       cargo = h.bay,
       slots = new Map(cargo.map((u, i) => [i, u])),
@@ -693,7 +699,7 @@ export class Battle {
       const p = pt(h.x + (i % 2 ? 1 : -1) * 1.2, h.z + (i < 2 ? -1 : 1) * 1.2)
       u.path = []
       u.routeWait = 0
-      Object.assign(u, land(p) ? p : copy(h))
+      Object.assign(u, this.canDrop(p) ? p : copy(h))
       u.carried = false
       u.fall = 0.6
       u.lastLift = this.time
@@ -718,12 +724,13 @@ export class Battle {
     if (h === this.player) this.say(plan ? plan.name + ' • squad deployed' : 'Drop confirmed')
     return true
   }
-  select(z: number) {
+  select(z: number, auto = false) {
     if (this.phase !== 'route' || !lanes.includes(z)) return
+    if (!auto && (this.role !== 'commander' || this.round.winner !== 1)) return
+    this.round.routedBy = auto ? 'ai' : 'commander'
     this.phase = 'landing'
     this.round.lane = z
     this.until = this.time + 10
-    this.say(laneName(z) + ' landing • ' + (this.round.winner === 1 ? 'escort' : 'intercept'), 4)
     this.fx('horn', origin)
   }
   best(s: number) {
@@ -742,14 +749,12 @@ export class Battle {
         this.until = t + 10
         this.round = new Round(this.until)
         this.rounds.push(this.round)
-        this.say('B online in 10 • fly to center', 3)
       }
     }
     const r = this.round
     if (this.phase === 'warning' && t >= this.until) {
       this.phase = 'open'
       this.until = t + 25
-      this.say('B open • land inside the ring', 3)
       return
     }
     if (this.phase === 'open') {
@@ -767,43 +772,31 @@ export class Battle {
           r.winner = s
           this.phase = 'route'
           this.until = t + 5
-          this.say(
-            s === 1
-              ? this.role === 'commander'
-                ? 'B secured • choose landing'
-                : 'B secured • commander routing'
-              : 'Enemy controls B',
-            3,
-          )
         }
       }
       if (!r.winner && t >= this.until) {
         r.end = t
         this.phase = 'idle'
-        this.say('B closed • no landing', 2)
       }
     } else if (
       this.phase === 'route' &&
-      (t >= this.until ||
-        this.role === 'pilot' ||
-        r.winner === -1 ||
-        !this.player.alive ||
-        this.mode === 'script')
+      (t >= this.until || this.role === 'pilot' || r.winner === -1 || this.mode === 'script')
     )
-      this.select(this.best(r.winner))
+      this.select(this.best(r.winner), true)
     else if (this.phase === 'landing') {
-      if (Math.round((this.until - t) * 60) === 294) this.fx('ramp', origin)
+      if (Math.round((this.until - t) * 60) === 277) this.fx('ramp', origin)
       if (t >= this.until) {
         this.phase = 'escort'
         r.landed = t
         this.lev = new Siege(r.winner, r.lane)
         this.fx('horn', this.lev)
-        this.say(laneName(r.lane) + ' • Leviathan ashore', 4)
       }
     }
   }
   enemies(o: Body, r: number) {
-    return this.objects.filter((b) => b.s !== o.s && b.alive && near(o, b, r + (b instanceof Siege ? 2 : 0)))
+    return this.objects.filter(
+      (b) => b.s !== o.s && b.alive && (b instanceof Siege ? hullGap(b, o) <= r : near(o, b, r)),
+    )
   }
   hit(a: Body, b: Body, dmg: number, kind: Cue = 'gun') {
     if (b.immune || !b.alive) return
@@ -866,7 +859,6 @@ export class Battle {
           a.kind === 'hero' ? 'hero' : a instanceof Troop ? (a.air ? 'helicopter' : 'ground') : 'other',
         )
         const team = this.team(b.s)
-        if (b.s === 1 && this.time - team.lastHit > 3) this.say('HQ under fire • return west', 5)
         team.lastHit = this.time
       }
       if (b.hp > 0) continue
@@ -897,12 +889,10 @@ export class Battle {
           u.hp = 0
         }
         b.bay = []
-        this.say((b === this.player ? 'You' : b.s === 1 ? 'Wingman' : 'Enemy ' + b.job) + ' • shot down', 2)
       } else if (b instanceof Siege) {
         this.phase = 'idle'
         this.round.killed = this.round.end = this.time
         this.lev = undefined
-        this.say('Leviathan destroyed', 4)
       }
     }
     this.bullets = this.bullets.filter((q) => q.sent || q.a.hp > 0)
@@ -929,7 +919,8 @@ export class Battle {
     }
     v.brace = clamp(v.brace + dt * (v.charge || v.recoil ? 1.8 : -1.9))
     if (v.charge && v.aim) {
-      v.turret = toward(v, v.aim)
+      const delta = toward(v, v.aim) - v.turret
+      v.turret += clamp(Math.atan2(Math.sin(delta), Math.cos(delta)), -dt * 2.15, dt * 2.15)
       v.charge = dec(v.charge)
       if (!v.charge) {
         this.round.firstShot ||= this.time
@@ -950,7 +941,8 @@ export class Battle {
       const delta = Math.atan2(Math.sin(target - v.angle), Math.cos(target - v.angle))
       if (Math.abs(delta) > 0.045) v.angle += clamp(delta, -dt * 2.6, dt * 2.6)
       else v.move(dest, L.speed * dt)
-      v.turret = v.angle
+      const slew = v.angle - v.turret
+      v.turret += clamp(Math.atan2(Math.sin(slew), Math.cos(slew)), -dt * 2.15, dt * 2.15)
       if (dist(dest, v) < 0.01) v.stage++
     }
   }
@@ -960,6 +952,7 @@ export class Battle {
     const target = this.enemies(u, c.range)
       .filter((b) => (u.air || c.id === 'artillery' || b.air || clear(u, b)) && canTarget(c.id, b.air))
       .sort((a, b) => this.rank(u, a) - this.rank(u, b))[0]
+    if (c.id === 'repair' && u.aim) return
     u.aim = target
     if (c.id === 'heavyTank' && !u.cool) {
       const air = this.enemies(u, 10).find((b) => b.air)
@@ -996,8 +989,8 @@ export class Battle {
         .sort((a, b) => a.hp / a.max - b.hp / b.max)[0]
       if (buddy && dist(buddy, u) < 6) return
     }
-    if (this.lev && near(this.lev, u, 6) && Math.abs(u.z - z) < 6)
-      goal = pt(goal.x, z + (u.offset < 0 ? -4 : 4))
+    if (this.lev && near(this.lev, u, 9) && Math.abs(u.z - z) < 6)
+      goal = pt(goal.x, z + (u.offset < 0 ? -5 : 5))
     if (dist(u, route[u.stage] ?? hq) < (u.stage === 1 ? 4 : 1) && u.stage < 3) u.stage++
     if (u.path.length) {
       while (u.path.length && dist(u, u.path[0]) < 0.17) u.path.shift()
@@ -1057,7 +1050,7 @@ export class Battle {
       const v = this.lev
       return assign(
         v.s === s ? 'ESCORT' : 'INTERCEPT',
-        pt(v.x + s * (v.s === s ? 5 : h.heavy ? -9 : -2), v.z + Math.sign(v.lane) * (pilot ? 2 : -2)),
+        pt(v.x + s * (v.s === s ? 6 : h.heavy ? -9 : -6), v.z + Math.sign(v.lane) * (pilot ? 2 : -2)),
       )
     }
     if (this.phase === 'landing' && pilot)
@@ -1139,7 +1132,7 @@ export class Battle {
       !land(h.goal, true) ||
       (d > 6 && (!land(advance(h, h.goal, 5), true) || !clear(h, h.goal, 0.6)))
     if ((!h.form || h.form === 1) && !h.salvo) {
-      if ((h.down && fly) || (!h.down && !fly && d < 6 && land(h, true) && clear(h, h.goal, 0.5)))
+      if ((h.down && fly) || (!h.down && !fly && d < 6 && this.canLand(h) && clear(h, h.goal, 0.5)))
         i.transform = true
     }
     if (d > 1) {
@@ -1153,7 +1146,7 @@ export class Battle {
     }
     if (h.intent === 'DROP' && d < 2 && this.drop(h)) h.think = 0
     i.active = h.hp < h.max * 0.65
-    const targets = this.enemies(h, h.heavy ? 24 : 18).filter((o) => o.kind !== 'hq')
+    const targets = this.enemies(h, h.heavy ? 24 : 18).filter((o) => o.kind !== 'hq' && (!h.air || o.air))
     if (targets.length && !h.hero.missileCooldown && (!h.heavy || !h.air)) {
       i.fire = h.focus < (h.heavy ? 0.32 : 0.2 * Math.min(3, targets.length))
       i.release = !i.fire
@@ -1161,20 +1154,34 @@ export class Battle {
     } else h.focus = 0
     return i
   }
+  canDrop(h: P) {
+    const hull = this.lev ?? launchZone(this)
+    return land(h) && (!hull || hullGap(hull, h) >= 1.05)
+  }
+  canLand(h: P) {
+    const hull = this.lev ?? launchZone(this)
+    return land(h, true) && (!hull || hullGap(hull, h) >= 1.18)
+  }
   drive(h: Ace, i: Input) {
     const hero = h.hero,
       s = h.s
     h.pickup = dec(h.pickup)
     if (i.transform && h.salvo && h === this.player) this.say(salvoLock, 3)
     if (i.transform && !h.salvo) {
-      if (!h.down && !land(h, true)) {
+      if (!h.down && !this.canLand(h)) {
         if (h === this.player) this.say(noLanding, 3)
       } else {
         h.down = !h.down
       }
     }
     if (i.load && !this.load(h) && !h.pickup && h === this.player)
-      this.say(h.form ? 'Take off to load' : 'Fly within 3 m of allied troops')
+      this.say(
+        h.form
+          ? 'Take off to load'
+          : h.bay.length >= h.capacity
+            ? 'Bay full • drop first'
+            : 'Fly within 3 m of allied troops',
+      )
     if (i.drop && !this.drop(h) && h === this.player)
       this.say(!h.bay.length ? 'Bay empty' : h.form ? 'Take off to drop' : 'No drop • land route required', 3)
     const old = h.form
@@ -1199,19 +1206,20 @@ export class Battle {
     if (
       h === this.player &&
       this.expires > this.time &&
-      ((this.message === noLanding && (h.down || land(h, true))) || (this.message === salvoLock && !h.salvo))
+      ((this.message === noLanding && (h.down || this.canLand(h))) ||
+        (this.message === salvoLock && !h.salvo))
     ) {
       this.expires = this.time
     }
     if (old < 1 && !h.air && hero.has('shock'))
       for (const b of this.enemies(h, 7)) if (!b.air) this.hit(h, b, 18, 'blast')
-    if (i.active && hero.active && !hero.cooldown) {
-      hero.cooldown = 20
-      for (const b of this.objects)
-        if (b.s === s && b.alive && near(h, b, 10) && (b instanceof Troop || b instanceof Ace)) {
-          b.hp = Math.min(b.max, b.hp + (b === h ? 30 : 25))
-          this.fx('heal', h, b)
-        }
+    if (i.active && hero.active?.id === 'repair' && !hero.cooldown) {
+      const allies = this.troops.filter((u) => u.alive && u.s === s && dist(u, h) < 12 && u.hp < u.max)
+      if (h.hp < h.max || allies.length) {
+        hero.cooldown = 20
+        h.hp = Math.min(h.max, h.hp + 30)
+        for (const u of allies) u.hp = Math.min(u.max, u.hp + 25)
+      }
     }
     const foes = this.enemies(h, 26).sort((a, b) => this.rank(h, a) - this.rank(h, b))
     const ready = !hero.missileCooldown && (!heavy || !h.air)
@@ -1293,19 +1301,30 @@ export class Battle {
       h.salvo = h.barrage.active ? FULL_SALVO_SECONDS - h.barrage.elapsed : 0
       return
     }
-    const target = foes.find((q) =>
-      h.air
-        ? !h.form && q.kind !== 'hq' && inAirCone(h, h.angle, q)
-        : near(q, h, 14) && !q.air && clear(h, q),
-    )
+    const target = h.air
+      ? !h.down && h.form < 0.05
+        ? airGunTarget(
+            h,
+            h.angle,
+            foes.filter((q) => (q instanceof Ace ? !q.down && q.form < 0.05 : q.air)),
+            (q) => q,
+            h.aim,
+          )
+        : undefined
+      : foes.find((q) => near(q, h, 14) && !q.air && clear(h, q))
     h.aim = target
     const melee = (b: Body) => ({
       key: b,
       alive: () => b.alive && !b.air,
-      position: () => b,
+      position: () => (b instanceof Siege ? contact(b, h) : b),
       hit: (n: number) => this.hit(h, b, n, 'slash'),
     })
-    const close = target && target.kind !== 'hq' && near(h, target, h.blade.profile.range)
+    const close =
+      target &&
+      target.kind !== 'hq' &&
+      (target instanceof Siege
+        ? hullGap(target, h) <= h.blade.profile.range
+        : near(h, target, h.blade.profile.range))
     h.equipment.update(
       dt,
       !h.air,
@@ -1415,6 +1434,14 @@ export class Battle {
         }
       }
     if (this.lev) this.siege(this.lev)
+    const v = this.lev ?? launchZone(this)
+    if (v) {
+      for (const o of this.objects) {
+        if (!o.alive) continue
+        if (o instanceof Ace && o.form > 0.5) displace(v, o, 1.18, true)
+        if (o instanceof Troop && !o.air) displace(v, o, isArmor(o.card.id) ? 1.05 : 0.47, false)
+      }
+    }
     this.resolve()
     this.match.update(dt, this.count(1), this.count(-1))
     this.postSeconds[0] += this.count(1) * dt

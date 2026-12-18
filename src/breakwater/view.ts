@@ -28,29 +28,18 @@ import { harborTerrain } from './map'
 import { aimRifle, rifleMuzzle } from '../mech'
 import { model } from '../army'
 import { updateUnitVisual, aimUnit, unitMuzzle, heavyAAMuzzle } from '../unit-art'
-import { Ace, Body, Battle, Troop, Siege, type Effect } from './battle'
+import { trainingCameraHalf } from '../simulator-arena'
+import { CRUISE, altitude, Ace, Body, Battle, Troop, Siege, type Effect } from './battle'
 import { harbor, paint, Kit, group, steel, ink, ivory } from './port'
 import { suspension } from './span'
+import { contact } from './hull'
 import { landing } from './landing'
 import { dist, clamp, pt, land, type P } from './map'
 
 const TAU = Math.PI * 2
 export const tint = (s: number) => (s === 1 ? '#52cdff' : s === -1 ? '#ff8750' : '#dbdfd6')
-const height = (b: Body) => (b instanceof Ace ? b.y + (flightHeight(b) - 5) * (1 - b.form) : b.y)
+const height = (b: Body) => b.y
 const at = (b: Body) => new T.Vector3(b.x, height(b), b.z)
-export function flightHeight(h: Ace) {
-  const x = Math.abs(h.x)
-  return (
-    5 +
-    5 *
-      Math.max(
-        clamp((12 - Math.hypot(x - 81, h.z)) * 0.18),
-        1.78 * clamp((13 - Math.hypot(x - 27, h.z + 50)) * 0.144),
-        1.96 * clamp((12 - Math.hypot(x - 12, h.z - 26.75)) * 0.145),
-        1.96 * clamp((12 - Math.hypot(x - 12, h.z - 45.25)) * 0.145),
-      )
-  )
-}
 function fighter(scene: T.Scene, h: Ace, fx: BattleFX) {
   const crash = new HeroCrash(scene, fx, harborTerrain)
   const motion = new BastionMotion()
@@ -143,7 +132,7 @@ function fighter(scene: T.Scene, h: Ace, fx: BattleFX) {
     groundSpeed += ((dt ? Math.min(d / dt, 16) : 0) - groundSpeed) * (1 - Math.exp(-14 * dt))
     const stride = clamp(groundSpeed / (heavy ? 8 : 12))
     last = h.distance
-    const y = (flightHeight(h) + Math.sin(t * 4) * 0.12 + fly * 8) * (1 - e)
+    const y = (CRUISE + Math.sin(t * 4) * 0.12 + fly * 8) * (1 - e)
     root.position.set(h.x - h.s * fly * 17, y, h.z + fly * (h.job === 'commander' ? -2 : 2))
     const da = Math.atan2(Math.sin(h.angle - angle), Math.cos(h.angle - angle))
     angle = h.angle
@@ -247,7 +236,6 @@ export class View {
   locks = new LockDisplay<{ root: T.Object3D }>(this.lockHost, this.scene, LOCK_RANGE)
   sector = new T.Group()
   control?: ReturnType<typeof mountFireControl>
-  rails: (Effect & { start: number })[] = []
   cam = new T.PerspectiveCamera(22, 1, 0.2, 520)
   units = new Map<Troop, T.Group>()
   pool = new Map<string, T.Group[]>()
@@ -272,7 +260,7 @@ export class View {
       opacity: 0.58,
       depthWrite: false,
     }),
-    130,
+    140,
   )
   constructor(
     public gl: T.WebGLRenderer,
@@ -301,7 +289,7 @@ export class View {
     this.shadows.frustumCulled = false
     this.drawPort = harbor(s, b)
     this.drawSpan = suspension(s, b)
-    this.drawShip = landing(s, b)
+    this.drawShip = landing(s, b, this.fx)
     const game = document.getElementById('game') ?? ctx.canvas.parentElement ?? document.body
     this.lockHost.id = 'lockOverlay'
     if (!this.lockHost.parentElement) game.append(this.lockHost)
@@ -337,15 +325,22 @@ export class View {
     const t = (this.clock += dt)
     const s = intro * intro * (3 - 2 * intro)
     const target = focus ?? (h.alive ? h : b.ally.alive ? b.ally : b.fleets[0].hq)
-    const half = override ?? (map ? Math.max(59, 96 / cam.aspect) : 22.5 - 6.7 * h.form)
-    const a = map || override || !this.b.ticks ? 1 : 1 - Math.exp(-dt * 6)
-    this.zoom += (half - this.zoom) * a
-    this.cx += (target.x + (target === h ? h.vx * 0.36 : 0) - this.cx) * a
-    this.cz += (target.z + (target === h ? h.vz * 0.36 : 0) - this.cz) * a
-    const x = (map ? 0 : this.cx) - s * 15,
-      z = (map ? 0 : this.cz) * (1 - s),
-      y = 2 + 9 * s
-    const pitch = map ? 1.567 : 0.87266 - 0.57 * s,
+    const follow = target instanceof Ace ? target : h
+    const framing =
+      trainingCameraHalf(follow.form, false) * (follow.salvo || follow.barrage.preparing ? 1.16 : 1)
+    const half = override ?? (map ? Math.max(59, 96 / cam.aspect) : Math.min(framing, 88 / cam.aspect))
+    const snap = map || override || !b.ticks
+    const a = snap ? 1 : 1 - Math.exp(-dt * 4)
+    this.zoom += (half - this.zoom) * (snap ? 1 : 1 - Math.exp(-dt * 5))
+    this.cx += (target.x + (target === follow ? follow.vx * 0.2 : 0) - this.cx) * a
+    this.cz += (target.z + (target === follow ? follow.vz * 0.2 : 0) - this.cz) * a
+    const air = altitude(follow.form) / CRUISE
+    const bx = Math.max(0, 90 - this.zoom * cam.aspect * 0.78)
+    const bz = Math.max(0, 56 - this.zoom * (1.12 - 0.27 * air))
+    const x = (map ? 0 : focus ? this.cx : clamp(this.cx, -bx, bx)) * (1 - s) + (h.x - 16) * s,
+      z = (map ? 0 : focus ? this.cz : clamp(this.cz, -bz, bz)) * (1 - s),
+      y = (map || focus ? 0 : (CRUISE - 5) * air) * (1 - s) + s * 22.5
+    const pitch = map ? 1.567 : (Math.PI * 50) / 180 - 0.57 * s,
       d = (this.zoom * (1 - s) + s * 8) / Math.tan((11 * Math.PI) / 180)
     cam.position.set(
       x - d * Math.cos(pitch) * Math.sin(s * 1.07),
@@ -359,7 +354,7 @@ export class View {
     this.fx.update(dt)
     this.drawPort(t)
     this.drawSpan(cam, dt)
-    this.drawShip()
+    this.drawShip(t)
     this.rigs.forEach((update, i) =>
       update(
         t,
@@ -400,7 +395,7 @@ export class View {
         const offset = carrier.bay.indexOf(u) - (carrier.bay.length - 1) / 2
         r.position.set(
           carrier.x + Math.cos(carrier.angle) * offset,
-          3.65,
+          Math.max(0.68, altitude(carrier.form) - 1.35),
           carrier.z - Math.sin(carrier.angle) * offset,
         )
         r.scale.setScalar(0.44)
@@ -409,7 +404,7 @@ export class View {
         if (!u.fall && !u.air && Math.hypot(r.position.x - u.x, r.position.z - u.z) > 0.001)
           this.fx.march(r, dt, isArmor(u.card.id))
         r.scale.setScalar(1)
-        r.position.set(u.x, u.air ? 4.6 : u.fall * 6, u.z)
+        r.position.set(u.x, u.air ? 4.6 : (u.fall / 0.6) * (CRUISE - 1.35), u.z)
         r.rotation.y = u.angle
         updateUnitVisual(r, dt, !u.fall)
         if (u.aim) aimUnit(r, at(u.aim))
@@ -465,6 +460,20 @@ export class View {
           .setPosition(o.x + 0.36, land(o, true) ? 0.042 : -1.46, o.z - 0.36),
       )
     }
+    if (b.lev) {
+      const v = b.lev
+      for (const j of [-1, 1]) {
+        const x = 2.5 * j
+        this.shadows.setMatrixAt(
+          n++,
+          new T.Matrix4()
+            .makeRotationY(v.angle)
+            .multiply(new T.Matrix4().makeRotationX(-Math.PI / 2))
+            .scale(new T.Vector3(1.63, 5.03, 1))
+            .setPosition(v.x + x * Math.cos(v.angle), 0.05, v.z - x * Math.sin(v.angle)),
+        )
+      }
+    }
     this.shadows.count = n
     this.shadows.instanceMatrix.needsUpdate = true
     this.combat(dt)
@@ -519,6 +528,10 @@ export class View {
       const root = a instanceof Troop ? this.units.get(a) : undefined
       const from = new T.Vector3(e.a.x, e.y, e.a.z)
       const to = new T.Vector3(e.b.x, q?.alive ? height(q) : e.h, e.b.z)
+      if (q instanceof Siege && a && kind !== 'rocket') {
+        const edge = contact(q, a)
+        to.set(edge.x, 1.74, edge.z)
+      }
       const shot = (id: WeaponId, p = from, end = to, loud = true) => {
         const profile = weapons[id]
         fx.shot(p, end, enemy, profile.visual, profile.sound, id, true, loud)
@@ -558,8 +571,7 @@ export class View {
           if (!rig) fx.burst(from, true)
           break
         case 'rail':
-          this.rails.push(e)
-          fx.burst(to, true)
+          this.drawShip.rig(e.side).fire.trigger(this.clock, to)
           break
         case 'rocket':
         case 'aa': {
@@ -642,7 +654,9 @@ export class View {
             const id = a.card.weapon
             shot(id, unitMuzzle(root, to, id))
             if (a.card.id === 'heavyTank') shot(id, unitMuzzle(root, to, id), to, false)
-          } else shot(kind === 'shell' ? 'battleCannon' : 'rapidAACannon')
+          } else if (a instanceof Siege)
+            shot('rapidAACannon', this.drawShip.rig(a.s).secondary.getWorldPosition(new T.Vector3()))
+          else shot(kind === 'shell' ? 'battleCannon' : 'rapidAACannon')
       }
     }
     this.effects.length = 0
@@ -665,8 +679,7 @@ export class View {
       .filter((r): r is DOMRect => !!r?.width && r.width < this.w * 0.92)
   }
   overlay() {
-    const { b, ctx: c, w, h } = this,
-      scale = h / (this.zoom * 2)
+    const { b, ctx: c, w, h } = this
     const font = clamp(h * 0.017, 10, 15)
     c.textAlign = 'center'
     c.textBaseline = 'middle'
@@ -676,13 +689,7 @@ export class View {
     if (document.getElementById('worldLabels'))
       for (const ace of b.aces) {
         if (!ace.alive) continue
-        const p = heroHealthPosition(
-          this.cam,
-          { x: ace.x, z: ace.z, y: flightHeight(ace) * (1 - ace.form) },
-          ace.form,
-          w,
-          h,
-        )
+        const p = heroHealthPosition(this.cam, { x: ace.x, z: ace.z, y: altitude(ace.form) }, ace.form, w, h)
         if (p.visible) positions.push(pt(p.x, p.y - 9), pt(p.x, p.y - 24))
       }
     const badge = (p: P, y: number, str: string, col: string, ratio = -1) => {
@@ -731,7 +738,8 @@ export class View {
       )
       if (p.gun.hp) badge(p.gun, 2, p.live ? 'CIWS' : 'OFF', tint(p.owner), p.gun.hp / 55)
     }
-    badge(pt(0, -8.5), 0.7, 'B   ' + (b.phase === 'escort' ? 'LOCKED' : b.phase.toUpperCase()), '#ffcc59')
+    if (!['route', 'landing'].includes(b.phase))
+      badge(pt(0, -8.5), 0.7, 'B   ' + (b.phase === 'escort' ? 'LOCKED' : b.phase.toUpperCase()), '#ffcc59')
     for (const o of b.aces)
       if (o.alive) {
         const mark =
@@ -739,7 +747,7 @@ export class View {
         if (!document.getElementById('worldLabels'))
           badge(
             o,
-            o.air ? 11 : 7.55,
+            altitude(o.form) + 7.55,
             (o.repair ? '+ ' : o.immune ? '◇ ' : '') + mark + '  ' + Math.ceil(o.hp),
             o === b.player ? '#fff8da' : tint(o.s),
             o.hp / o.max,
@@ -747,36 +755,8 @@ export class View {
       }
     if (b.lev) {
       const v = b.lev
-      badge(v, 5, v.charge ? '⚠  FIRE  ' + v.charge.toFixed(1) : 'LEVIATHAN', tint(v.s), v.hp / v.max)
-      if (v.charge && v.aim) this.beam(this.project(v, 2.3), this.project(v.aim, v.aim.y), 2, '#ff592cbc')
+      badge(v, 6.85, v.charge ? '⚠  FIRE  ' + v.charge.toFixed(1) : 'LEVIATHAN', tint(v.s), v.hp / v.max)
     }
-    this.rails = this.rails.filter((e) => this.clock - e.start < e.duration)
-    for (const e of this.rails) {
-      const f = clamp((this.clock - e.start) / e.duration),
-        p = this.project(e.b, e.h)
-      for (const side of [-1, 1]) {
-        const yaw = Math.atan2(e.b.x - e.a.x, e.b.z - e.a.z)
-        const reach = 5.83 - 1.2 * Math.max(0, 0.65 - f * e.duration)
-        const start = this.project(
-          pt(
-            e.a.x + Math.sin(yaw) * reach + side * 0.52 * Math.cos(yaw),
-            e.a.z + Math.cos(yaw) * reach - side * 0.52 * Math.sin(yaw),
-          ),
-          2.31,
-        )
-        this.beam(start, p, scale * 0.98 * (1 - f), '#33caff8b')
-        this.beam(start, p, scale * 0.31 * (1 - f), '#efffff')
-      }
-    }
-  }
-  beam(a: P, b: P, w: number, color: string) {
-    const c = this.ctx
-    c.beginPath()
-    c.moveTo(a.x, a.z)
-    c.lineTo(b.x, b.z)
-    c.lineWidth = Math.max(0.1, w)
-    c.strokeStyle = color
-    c.stroke()
   }
   dispose() {
     this.rings.forEach((r) => r.dispose())
@@ -786,6 +766,10 @@ export class View {
     this.rigs.forEach((r) => r.crash.dispose())
     this.fx.clear()
     this.scene.traverse((o) => {
+      if (o instanceof T.Sprite) {
+        o.material.map?.dispose()
+        o.material.dispose()
+      }
       if (o instanceof T.DirectionalLight) o.shadow.dispose()
       if (o instanceof T.Mesh || o instanceof T.Line || o instanceof T.Points) {
         o.geometry.dispose()
