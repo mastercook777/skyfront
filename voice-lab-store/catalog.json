@@ -6801,6 +6801,66 @@
         "reviews/p03-r9-bastion.json": "df466a5b5dc181a6dcd25944f3ce41b6f428ceaf2a5a7f28406091475319f64e"
       },
       "publishedAt": "2026-12-17T09:42:23.195193+00:00"
+    },
+    {
+      "version": {
+        "id": "P01-R381",
+        "label": "Last Stand",
+        "run": 50211855437,
+        "archive": "p01-r381/",
+        "report": "p01-r381/report.json",
+        "items": [
+          {
+            "id": "op.rally",
+            "eventId": "op.rally",
+            "scene": "op.rally",
+            "sceneLabel": "Last Stand",
+            "role": "operator",
+            "phase": "battle",
+            "text": "All units, regroup at HQ! Prepare for a counterattack!",
+            "files": {
+              "clean": "p01-r381/rally-clean.mp3",
+              "radio": "p01-r381/rally-radio.mp3"
+            },
+            "maxSeconds": 7,
+            "encoded_seconds": {
+              "clean": 3.648,
+              "radio": 3.648
+            },
+            "voice": "B",
+            "label": "rally"
+          },
+          {
+            "id": "op.charge",
+            "eventId": "op.charge",
+            "scene": "op.charge",
+            "sceneLabel": "Last Stand",
+            "role": "operator",
+            "phase": "battle",
+            "text": "Counterattack! Now!",
+            "files": {
+              "clean": "p01-r381/charge-clean.mp3",
+              "radio": "p01-r381/charge-radio.mp3"
+            },
+            "maxSeconds": 7,
+            "encoded_seconds": {
+              "clean": 1.584,
+              "radio": 1.584
+            },
+            "voice": "B",
+            "label": "charge"
+          }
+        ]
+      },
+      "assets": {
+        "p01-r381/charge-clean.mp3": "831d160e2959cc4205655a19e6d4ed4b59b4cb127532400cb3fe04bab6f53258",
+        "p01-r381/charge-radio.mp3": "c4e927ed4c609634e88521c45e8226a60393ee0b585702431c3905771daf8463",
+        "p01-r381/manifest.json": "c543a42a42d3fdec395cc09b4f761b24a6a07ff369ed779a68be58dba64f1657",
+        "p01-r381/rally-clean.mp3": "d1db54bcb1c6f2c7367ae19090541f82a952a176fe7cb554fe170a3c563a17ad",
+        "p01-r381/rally-radio.mp3": "e0969345b36a94f26a340038e9e0efa74551ee6f0fae3275ff082bb76439fd64",
+        "p01-r381/report.json": "56b08294963686d1bfa5426e7959b0f65385bda51d7f6b11b5927ce1aa212139"
+      },
+      "publishedAt": "2026-12-18T02:47:51.451565+00:00"
     }
   ]
 }

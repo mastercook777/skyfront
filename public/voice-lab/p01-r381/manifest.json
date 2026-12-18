@@ -1,0 +1,10 @@
+{
+  "revision": "P01-R381",
+  "model_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+  "sha256": {
+    "p01-r381/rally-clean.mp3": "d1db54bcb1c6f2c7367ae19090541f82a952a176fe7cb554fe170a3c563a17ad",
+    "p01-r381/rally-radio.mp3": "e0969345b36a94f26a340038e9e0efa74551ee6f0fae3275ff082bb76439fd64",
+    "p01-r381/charge-clean.mp3": "831d160e2959cc4205655a19e6d4ed4b59b4cb127532400cb3fe04bab6f53258",
+    "p01-r381/charge-radio.mp3": "c4e927ed4c609634e88521c45e8226a60393ee0b585702431c3905771daf8463"
+  }
+}

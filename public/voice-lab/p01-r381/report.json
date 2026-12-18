@@ -1,0 +1,42 @@
+[
+  {
+    "id": "op.rally",
+    "eventId": "op.rally",
+    "scene": "op.rally",
+    "sceneLabel": "Last Stand",
+    "role": "operator",
+    "phase": "battle",
+    "text": "All units, regroup at HQ! Prepare for a counterattack!",
+    "files": {
+      "clean": "p01-r381/rally-clean.mp3",
+      "radio": "p01-r381/rally-radio.mp3"
+    },
+    "maxSeconds": 7,
+    "encoded_seconds": {
+      "clean": 3.648,
+      "radio": 3.648
+    },
+    "voice": "B",
+    "label": "rally"
+  },
+  {
+    "id": "op.charge",
+    "eventId": "op.charge",
+    "scene": "op.charge",
+    "sceneLabel": "Last Stand",
+    "role": "operator",
+    "phase": "battle",
+    "text": "Counterattack! Now!",
+    "files": {
+      "clean": "p01-r381/charge-clean.mp3",
+      "radio": "p01-r381/charge-radio.mp3"
+    },
+    "maxSeconds": 7,
+    "encoded_seconds": {
+      "clean": 1.584,
+      "radio": 1.584
+    },
+    "voice": "B",
+    "label": "charge"
+  }
+]
