@@ -1,4 +1,4 @@
-# Current handoff — v0.5.388
+# Current handoff — v0.5.389
 
 Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -10,7 +10,10 @@ Lab only. [Commander](https://mastercook777.github.io/skyfront/breakwater.html?r
 
 [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1&rev=383). Both sides dispatch paid completions immediately and LOAD only field units. The rival collects moving trios. A pressured HQ can group a short defensive wave. SIM airlift starts with real troops. See [army](modules/army.md) and [match AI](modules/match-ai.md).
 
-Review squads, transfers, freshDrop and lastStand in copied reports. Nine two-minute automated field scenarios (stationary blue pilot) produced 13 rival squads in eight scenarios. This checks activation, not human difficulty. Human review should assess regroup timing, the two Operator calls and whether siege deliveries leave enough time to respond.
+Review squads, transfers, freshDrop and lastStand in copied reports. Nine two-minute automated field scenarios (stationary blue pilot) produced 13 rival squads in eight scenarios. This checks activation, not human difficulty. Human review should assess regroup timing and whether siege deliveries leave enough time to respond.
 
 ## Last Stand HUD
 Rally shows actual held defenders in three compact slots; counterattack uses a distinct amber release notice. Friendly HQ warning breathes red around its segmented meter and cap. No AI, dispatch or balance changes. Focused HUD state coverage added; full-device visual acceptance pending.
+
+## Last Stand radio · v0.5.389
+Producer accepts P02-R8-LAST-STAND A/A (`op.rally.r8a`, `op.charge.r8a`). Exact radio files replace old R04-B recordings; event behavior and decoded-buffer mouth timing are unchanged. New request version prevents stale audio. Both frames share Rose. The voice lab's immutable alternatives remain unapproved. Verify the two radio hashes in build/online checks; producer has accepted audio, in-match retest pending.

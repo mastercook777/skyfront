@@ -14,6 +14,7 @@ import './live-comms.css';
 import {battleVoicePool,BattleVoicePicker} from './battle-voice-pool';
 import {arrivalCall,calls,radioCel,type Call} from './battle-radio';
 import {radioFrames,type RadioFrames} from './radio-face';
+import {LAST_STAND_ROSE} from './last-stand-radio';
 type Cue={id:string;eventId?:string;role:Role;text:string;phase:'sortie'|'battle'|'result';window:{start:number;end:number}|null;priority:number;encoded_seconds:{radio:number};files:{radio:string}};
 type Portraits=Record<Role,HTMLCanvasElement[]>;
 type Assets={cues:Map<string,Cue>;buffers:Map<string,AudioBuffer>;portraits:Partial<Portraits>;radio?:RadioFrames;veteran?:RadioFrames['pilot'];calls:Map<string,Call>};
@@ -101,12 +102,8 @@ export function prewarmComms(scope:SceneScope,bastion=false):Promise<Assets>{
    }));
    if(front)for(const row of rows)if(row.phase==='battle'&&!a.calls.has(row.id))a.cues.delete(row.id);
   }catch(e){console.warn('Comms catalog',e);}
-  // Separate from the locked P01 battle pools. The stand can interrupt a normal HQ warning.
-  if(front)await Promise.all([
-   ['rally','All units, regroup at HQ! Prepare for a counterattack!'],
-   ['charge','Counterattack! Now!']
-  ].map(async ([take,text])=>{
-   const id='op.'+take,url='last-stand/'+take+'.mp3';
+  // Producer-approved P02-R8 Rose only. Last Stand can interrupt a normal HQ warning.
+  if(front)await Promise.all(LAST_STAND_ROSE.map(async ({id,take,text,url})=>{
    try{
     const file=await fetchAssetBlob(base+url),buffer=await audioContext().decodeAudioData(await file.arrayBuffer());
     const keys:[number,number][]=[];
@@ -118,7 +115,7 @@ export function prewarmComms(scope:SceneScope,bastion=false):Promise<Assets>{
      keys.push([keys.length,rms<.018?0:rms<.06?1:rms<.13?2:3]);
     }
     a.buffers.set(id,buffer);
-    a.calls.set(id,{id,take:id,label:text,role:'operator',mood:'danger',text,url,keys});
+    a.calls.set(id,{id,take,label:text,role:'operator',mood:'danger',text,url,keys});
     a.cues.set(id,{id,role:'operator',phase:'battle',priority:6,text,window:null,files:{radio:url},encoded_seconds:{radio:buffer.duration}});
    }catch(e){console.warn('Last Stand radio',e);}
   }));

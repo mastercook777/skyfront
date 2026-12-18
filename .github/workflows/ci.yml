@@ -116,6 +116,14 @@ jobs:
                 done
                 printf '%s' "$battle" | grep -q 'id="warning-choice"'
                 echo "SKYFRONT_BS05_WARNINGS_ONLINE_VERIFIED"
+                # Producer-approved Rose Last Stand pickups: compare the deployed radio bytes.
+                for cue in rally charge; do
+                  curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' "${base}last-stand/$cue.mp3?voice=P02-R8-LAST-STAND&_=$nonce" -o "/tmp/skyfront-last-stand-$cue.mp3"
+                  cmp "public/last-stand/$cue.mp3" "/tmp/skyfront-last-stand-$cue.mp3"
+                done
+                echo "25f974153ccfdeb2191411964662d8a3a3458e91b249b014ff66e3e5fcac2d09  /tmp/skyfront-last-stand-rally.mp3" | sha256sum -c -
+                echo "d7a84a772f24450a6a0a9b81b54fc027ee78af67bf415dde5ac5fd9eb4372d24  /tmp/skyfront-last-stand-charge.mp3" | sha256sum -c -
+                echo "SKYFRONT_ROSE_LAST_STAND_ONLINE_VERIFIED"
                 echo "SKYFRONT_BATTLE_R2_AUDIO_ONLINE_VERIFIED"
                 echo "SKYFRONT_BATTLE_SORTIE_STUDIO_ONLINE_VERIFIED"
                 echo "SKYFRONT_HANGAR_ONLINE_VERIFIED"
