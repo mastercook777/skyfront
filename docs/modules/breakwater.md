@@ -1,6 +1,6 @@
 # Breakwater · Combat Lab
 
-Owner — src/breakwater. The workspace and breakwater.html?role=commander or ?role=pilot use the same standalone entry. Keep the production hub and game independent. One local player plus three AI. No network session. Rematch keeps frame, role and deck but rolls the seed. A real-time formation fly-in yields the camera to the same four pilots on skip or completion. Only live play advances the 60 Hz simulation.
+Owner — src/breakwater. Lab only via workspace or breakwater.html?role=commander or ?role=pilot. One local player and three AI. Rematch keeps role, frame and deck with a new seed. Skip and fly-in hand off to the same four pilots. Only live play advances 60 Hz simulation.
 
 ## Battle
 
@@ -8,13 +8,25 @@ map.ts owns the 180 × 112 harbor. Fly to the octagonal island. Only landed fram
 
 battle.ts adapts shared hero, combat, production, capture, squad, Last Stand and match rules to two fleets and four independent pilots. Choose Balanced, Siege or Air cover in Commander preparation. C collects physical troops and E drops them on legal ground. Pilot delegates that entire loop. XP and upgrades belong to individuals. Each pilot feeds personal kills, fresh drops, team station IDs and survival into the shared Hero progression logic. Station income belongs to the team. Upstream service requires 12 safe seconds at the near station in that lane. Ground pressure there disables downstream service. Repair is uncapped up to actual max HP, 12 HP/s per landed frame or 3%/s per vehicle. Station guns rebuild after 30 continuous linked seconds.
 
-port.ts, landing.ts and view.ts own instanced scenery, rigs, effects, camera and rendering. shell.ts and hud.ts bind production UI assets, C-Lite components, world meters, warnings and debrief. Keep map-specific layout changes in theme.css. Radio uses the battle track plus procedural event cues. New calls use text.
+port.ts, landing.ts and view.ts own the scene. shell.ts and hud.ts use production UI, meters, warnings and debrief. Scope styles to theme.css.
+
+## Presentation review
+
+388 · Local Chrome traced Vanguard landing, walking and taking off. Both entries showed identical mode labels. Only 1v1 dispatched staged transformation, landing dust and foot contacts. This measured calls, not audible output.
+
+| Action | Production | Gap at 388 |
+|---|---|---|
+| Movement | main.ts, audio.ts, fx.ts, gait.ts | Radio groups shift, rockets and ramp. Missing landing and step cues. |
+| Weapons | combat.ts, weapons.ts, unit-art.ts, fx.ts, hero-crash.ts | Generic events and canvas strokes lose weapon identity, muzzle pose, trails and breakup. |
+| Motion | vanguard-production.ts, equipment.ts, bastion/motion.ts, bastion/full-salvo.ts | Simplified rig inputs. Check switching, melee, bracing, recoil and sweep. |
+
+Keep ship, ramp and Leviathan events distinct. Pass terrain, shooter, target and weapon identity to shared presenters. Verify single damage resolution, pause, mute, rematch and cleanup.
 
 ## Mobile and scenery · 386
 
-screen.ts passes the visual viewport to the shared immersive helpers. Portrait touch rotates the entire production surface clockwise. Keep the WebGL canvas, labels, menu scroll, joystick and drag aim in logical coordinates. Do not rely on synthesized clicks for a second finger. Keep the reverse transform image preloaded in breakwater.html so a cold first landing shows the takeoff icon. Regression sequence in e2e/breakwater.spec.ts starts at 390 × 844, 360 × 740 and 844 × 390, holds the stick through landing and takeoff, then reverses the viewport and lands again. The 385 single tap check did not catch the issue. Also check a physically locked device when available.
+screen.ts uses shared immersive helpers. Portrait touch rotates the whole production surface clockwise. Map WebGL, labels, scrolling, joystick and aim to logical axes. Preload the flight icon. The 385 single tap missed secondary touches. e2e/breakwater.spec.ts tests sustained steering through landing, takeoff and orientation changes at 390 × 844, 360 × 740 and 844 × 390. Check physical orientation lock separately.
 
-dockyard.ts builds hulls, equipment and structural details. pavement.ts paints the seeded wear pass. The deck alpha mips supply the shoreline to the water shader. The sun renders a static shadow map once. signals.ts handles the offshore rotors, capture beacon and contact textures. Flight clearance is visual. map.ts remains authoritative for land, cover and traffic.
+dockyard.ts builds structures. pavement.ts seeds wear. Deck alpha mips drive the shoreline. Solar shadows are static. signals.ts handles rotors, beacon and contact textures. Visual altitude does not change map.ts collision.
 
 ## Reproduction
 

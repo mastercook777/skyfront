@@ -21,6 +21,13 @@ Read AGENTS.md + CURRENT.md + this index at session start. Open only the matchin
 | Voice auditions and candidate pipeline | modules/voice-lab.md | public/voice-lab/, tools/voice-lab/, .github/workflows/voice*.yml |
 | Producer feedback / historical decisions | [Production acceptance and earlier handoff](history/2026-12-15.md), [original brief](history/2026-12-08.md) | CHANGELOG.md (relevant version only) |
 
+## Map iteration
+
+1. **Define the delta before building.** Run the current 1v1 entry and record the version, frame, inputs and camera. Trace each familiar action from input and simulation through rig, muzzle or contact, sound, effects and HUD. Identify the shared code owner and the map-specific inputs. Keep labs isolated at the entry point. Adapt terrain, teams and timing to shared controllers. A missing interface calls for a shared seam or an adapter, never a silent substitute.
+2. **Prove one complete encounter first.** On the new terrain, play the same takeoff, landing, walk, shot, hit and kill sequence with both frames. Check the actual action and event sources. Compare continuous footage with sound at normal battle distance and matched volume. Check a cold portrait-locked touch start and a second finger while steering. Resolve regressions before adding more systems.
+3. **Evaluate what's new separately.** Establish a distinctive silhouette, material and movement for each route at phone scale. Check occlusion and tactical readability during a fight. Add the mode-specific objectives and AI. Stress overlapping effects, audio priorities, resets and re-entry with all pilots. Retest 1v1 whenever shared code changes.
+4. **Review by experience.** For every reported miss, inspect sibling paths and add a test that fails on the old behavior. Compare the same action again on the deployed build. Record which actions were observed, heard, simulated or untested. A successful deploy or a correct mode label alone cannot establish release quality. Keep unresolved regressions visible in CURRENT.
+
 ## End-of-session protocol
 1. Commit implementation, tests, version and concise changelog together. Update CURRENT with scope, actual checks, blockers and next task. Verify CI before claiming deployment.
 2. Update the owning module in place; merge overlapping rules, remove superseded requirements. New module only for an independent topic with a clear owner; do not create a document for every idea/version. Keep module files roughly <=600 words and CURRENT <=500 words. Archive dated feedback separately; Git retains old text.

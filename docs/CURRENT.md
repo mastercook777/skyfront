@@ -4,7 +4,9 @@ Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [
 
 ## Breakwater · 2v2
 
-Lab only. [Commander](https://mastercook777.github.io/skyfront/breakwater.html?role=commander) · [Pilot](https://mastercook777.github.io/skyfront/breakwater.html?role=pilot). [Mode contract and balance evidence](modules/breakwater.md). No new hub or default battle entry. Local production build, 841 unit tests, Chrome rendering review, emulated pad, touch and seeded matches exercised. Pages 384 completed both roles with copied reports, replay and lab return. Version 386 restores virtual landscape and two-thumb transformation in Breakwater, and reworks the harbor, shadowing and water. Verify from a portrait-locked start and while steering. The previous single-touch pass missed this failure. Version 387 clears transient landing restrictions on reaching a valid deck after a 386 Pages test reproduced a stale warning at B. Version 388 preloads the reverse transform icon at briefing. Physical mobile, controller and human balance review remain open. Keep the main menu unchanged pending producer review.
+Lab only. [Commander](https://mastercook777.github.io/skyfront/breakwater.html?role=commander) · [Pilot](https://mastercook777.github.io/skyfront/breakwater.html?role=pilot). [Mode contract and balance evidence](modules/breakwater.md). Versions 386–388 improved the harbor, restored locked landscape and two-thumb transformation, and corrected landing feedback. Keep the main menu unchanged.
+
+**Open blocker · combat presentation.** The producer rejected 388. The rigs and HUD are partly shared, but Breakwater bypasses production battle sound and effects. First restore a complete shared landing, movement and combat sequence on both frames. Follow [map iteration](INDEX.md#map-iteration) and the [observed gaps](modules/breakwater.md#presentation-review). Repeat with four pilots and compare against 1v1 before claiming candidate quality. Physical mobile, controller and human balance review remain open.
 
 ## Field airlift and Last Stand
 
