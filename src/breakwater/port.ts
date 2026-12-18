@@ -259,7 +259,8 @@ function surface() {
         z = a * 20
       rect(x + 0.5, z - 0.6, 13, 6, '#15253870')
       for (let j = -7; j <= 7; j++) line(x + j, z - a * 3, x + j + 0.73, z - a * 4, 0.32, '#edbe61')
-      for (let j = 0; j < 4; j++) line(s * (61 + j * 0.8), a * 33, s * (63 + j * 0.8), a * 35, 0.32, '#edc87a')
+      for (let j = 0; j < 4; j++)
+        line(s * (61 + j * 0.8), a * 33, s * (63 + j * 0.8), a * 35, 0.32, '#edc87a')
       line(55 * s, 5 * a, 55 * s, 29 * a, 0.22, '#fff0ca', [1.3, 1.25])
     }
     for (const z of lanes) {
@@ -321,6 +322,38 @@ export function harbor(scene: T.Scene, b: Battle) {
       k.beam([x, -0.29, z], [u, -0.29, v], 0.38, silver)
     }
   }
+  const radars: T.Group[] = []
+  for (const s of sides) {
+    const x = -81 * s
+    const mast = group(scene, x, 7.55, 0)
+    radars.push(mast)
+    const face = new Kit(mast)
+    face.box(0, 0, 0, 3.71, 1, 0.36, ink)
+    face.box(0, 0.06, 0.18, 3.6, 0.63, 0.11, silver)
+    for (let j = -5; j <= 5; j++) face.box(j * 0.31, 0.06, 0.25, 0.16, 0.55, 0.07, steel)
+    face.box(0, -0.29, 0.24, 3.38, 0.075, 0.06, sea)
+    face.box(1.79, 0.53, 0, 0.16, 0.15, 0.2, 0xff3910)
+    face.finish()
+    for (const a of sides) {
+      const z = 2.61 * a
+      box(x - 1.11 * s, 5.45, z, 5.6, 0.27, 1.32, ink)
+      box(x - 1.11 * s, 5.63, z, 5.44, 0.16, 1.21, silver)
+      box(x - 1.57 * s, 5.76, z, 3.84, 0.13, 0.94, steel)
+      for (let j = 0; j < 7; j++) box(x - 3.09 * s + j * s * 0.5, 5.87, z, 0.24, 0.12, 0.79, ink)
+      box(x + 1.13 * s, 5.74, z, 0.62, 0.19, 1, paint(s))
+      box(x - 4.02 * s, 4.27, a * 4.95, 1.73, 1.83, 2.16, ink)
+      box(x - 4.02 * s, 5.3, a * 4.95, 1.77, 0.25, 2.18, paint(s))
+      k.cyl(x - 4.02 * s, 5.56, a * 4.95, 0.72, 0.52, steel, true)
+      k.cyl(x - 4.02 * s, 5.92, a * 4.95, 0.5, 0.35, ivory, true)
+      for (let m = 0; m < 3; m++) {
+        const u = x + (-2.96 + 2.92 * m) * s
+        box(u, 1.14, 7.38 * a, 2.68, 1.67, 0.56, ink, 0, 0, -a * 0.18)
+        box(u, 1.34, 7.64 * a, 2.52, 0.95, 0.25, steel, 0, 0, -a * 0.18)
+        box(u, 1.68, 7.86 * a, 2.41, 0.13, 0.17, 0x64eaff)
+        box(u, 1.96, 7.83 * a, 2.55, 0.21, 0.39, silver)
+      }
+    }
+  }
   for (let x = -54; x < 56; x += 3) {
     for (const z of [28, 44]) {
       if (Math.abs(Math.abs(x) - 36) < 10 || (z === 28 && Math.abs(Math.abs(x) - 18) < 7)) continue
@@ -330,6 +363,12 @@ export function harbor(scene: T.Scene, b: Battle) {
         box(x, 2.94, z, 0.44, 0.24, 0.44, 0xfff4aa)
       }
       box(x, 0.35, z, 0.22, 0.77, 0.22, steel)
+      const out = z < 36 ? -1 : 1
+      box(x, -0.23, z + 0.24 * out, 3.1, 0.5, 0.62, ink)
+      box(x, -0.04, z + 0.32 * out, 2.84, 0.18, 0.61, silver)
+      box(x, -0.41, z + 0.56 * out, 2.79, 0.11, 0.12, amber)
+      k.beam([x - 1.26, -0.96, z + 0.22 * out], [x, -0.23, z + 0.54 * out], 0.13, silver)
+      k.beam([x + 1.26, -0.96, z + 0.22 * out], [x, -0.23, z + 0.54 * out], 0.13, silver)
       box(x, 0.62, z, 3.15, 0.13, 0.14, silver)
       box(x, 0.84, z, 0.21, 0.14, 0.24, 0xfff4aa)
       if (x % 9 === 0) {
@@ -349,6 +388,11 @@ export function harbor(scene: T.Scene, b: Battle) {
     for (const s of sides) {
       box(c.x + s * 2.42, height / 2, c.z, 0.12, height + 0.07, 2.68, steel)
       box(c.x, height, c.z + s * 1.2, 5, 0.1, 0.1, silver)
+      box(c.x, height * 0.16, c.z + s * 1.34, 4.8, 0.11, 0.08, steel)
+      box(c.x + 1.74, height * 0.72, c.z + s * 1.36, 0.83, 0.38, 0.08, ivory)
+      box(c.x + 1.76, height * 0.72, c.z + s * 1.41, 0.6, 0.09, 0.05, ink)
+      for (const a of sides)
+        box(c.x + 2.44 * s, height * 0.52, c.z + 0.7 * a, 0.17, height * 0.89, 0.13, silver)
       for (let j = -5; j <= 5; j++)
         box(c.x + j * 0.38, height / 2, c.z + s * 1.31, 0.1, height - 0.18, 0.06, col)
     }
@@ -421,8 +465,7 @@ export function harbor(scene: T.Scene, b: Battle) {
     }
     k.cyl(hx, 6.33, 0, 1.3, 0.34, steel, true)
     k.cyl(hx, 6.86, 0, 0.39, 1.14, silver)
-    box(hx, 7.6, 0, 3.71, 1, 0.38, ink, 0.54 * s)
-    box(hx, 7.64, 0.14, 3.6, 0.56, 0.4, silver, 0.54 * s)
+
     for (const a of sides)
       for (let j = -6; j < 7; j++) {
         const x = s * 88,
@@ -493,6 +536,7 @@ export function harbor(scene: T.Scene, b: Battle) {
     ring(scene, p.x, p.pad.z, 4.2, 0.3, sea),
   ])
   return (time: number) => {
+    radars.forEach((m, i) => (m.rotation.y = (i ? 1 : -1) * time * 0.93))
     wet.material.uniforms.time.value = time
     core.material.color.setHex(
       b.phase === 'warning'

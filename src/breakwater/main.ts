@@ -168,7 +168,8 @@ async function start() {
     b.round.winner = b.round.lane = 0
     b.until = 45
     view.render(0, 1)
-    el('entry').textContent = frame.toUpperCase() + '　 +　' + b.ally.frame.toUpperCase() + '　/　 BLUE FLIGHT'
+    el('entry').textContent =
+      frame.toUpperCase() + '　 +　' + b.ally.frame.toUpperCase() + '　/　 BLUE FLIGHT'
     entry = 0
     phase('entry')
     radio?.play('shift')
@@ -597,7 +598,8 @@ function controller() {
   const held = (k: string) => Number(keys.has(k))
   input.x = j.x + joy.x + held('d') + held('arrowright') - held('a') - held('arrowleft')
   input.z = j.z + joy.z + held('s') + held('arrowdown') - held('w') - held('arrowup')
-  if (input.fire && aim === -1 && Math.hypot(input.x, input.z) > 0.25) input.aim = Math.atan2(input.x, input.z)
+  if (input.fire && aim === -1 && Math.hypot(input.x, input.z) > 0.25)
+    input.aim = Math.atan2(input.x, input.z)
 }
 function loop(now: number) {
   const dt = clamp((now - last) / 1000, 0, 1)
@@ -630,6 +632,7 @@ function loop(now: number) {
     el('fps').textContent = String(Math.round(fps))
     if ((refresh -= dt) <= 0) {
       hud(b, usePad)
+      view.syncMasks()
       refresh = 0.08
     }
     if (b.match.outcome !== 'playing') end()

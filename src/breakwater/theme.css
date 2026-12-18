@@ -222,6 +222,9 @@ body[data-state='end'] #game > :not(#viewport, #matchEnd) {
   flex-direction: column;
   gap: 4px;
 }
+#game.touch-layout:has(#battleAlert:not([hidden])) #bwIntel:has(#choice:not([hidden])) {
+  flex-direction: row;
+}
 #choice button {
   pointer-events: auto;
   min-width: 90px;

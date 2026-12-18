@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { heroHealthPosition } from '../hero-health'
 import {
   createVanguardAircraft,
   createVanguardBridge,
@@ -252,6 +253,22 @@ export class View {
     this.ctx.clearRect(0, 0, this.w, this.h)
     if (!intro) this.overlay()
   }
+  private masks: DOMRect[] = []
+  syncMasks() {
+    this.masks = [
+      'matchHud',
+      'bwIntel',
+      'mission',
+      'heroHud',
+      'minimap',
+      'radio',
+      'armyHud',
+      'battleAlert',
+      'postHud',
+    ]
+      .map((id) => document.getElementById(id)?.getBoundingClientRect())
+      .filter((r): r is DOMRect => !!r?.width && r.width < this.w * 0.92)
+  }
   overlay() {
     const { b, ctx: c, w, h } = this,
       scale = h / (this.zoom * 2)
@@ -260,12 +277,26 @@ export class View {
     c.textBaseline = 'middle'
     c.font = '900 ' + font + 'px Arial'
     const positions: P[] = []
+    // Keep terrain labels clear of production meters and the live HUD.
+    if (document.getElementById('worldLabels'))
+      for (const ace of b.aces) {
+        if (!ace.alive) continue
+        const p = heroHealthPosition(this.cam, { x: ace.x, z: ace.z, y: 5 * (1 - ace.form) }, ace.form, w, h)
+        if (p.visible) positions.push(pt(p.x, p.y - 9), pt(p.x, p.y - 24))
+      }
     const badge = (p: P, y: number, str: string, col: string, ratio = -1) => {
       const a = this.project(p, y)
       if (a.x < 0 || a.x > w || a.z < 0 || a.z > h) return
       const m = c.measureText(str).width + 11
       while (positions.some((q) => Math.abs(q.x - a.x) < m && Math.abs(q.z - a.z) < font * 1.9))
         a.z -= font * 1.95
+      if (
+        a.z < font ||
+        this.masks.some(
+          (r) => a.x + m / 2 > r.left && a.x - m / 2 < r.right && a.z + font > r.top && a.z - font < r.bottom,
+        )
+      )
+        return
       positions.push(a)
       c.fillStyle = '#081321de'
       c.fillRect(a.x - m / 2, a.z - font * 0.74, m, font * 1.5)
@@ -299,7 +330,7 @@ export class View {
       )
       if (p.gun.hp) badge(p.gun, 2, p.live ? 'CIWS' : 'OFF', tint(p.owner), p.gun.hp / 55)
     }
-    badge(pt(0, -7.7), 0.7, 'B   ' + b.phase.toUpperCase(), '#ffcc59')
+    badge(pt(0, -8.5), 0.7, 'B   ' + (b.phase === 'escort' ? 'LOCKED' : b.phase.toUpperCase()), '#ffcc59')
     for (const u of b.troops)
       if (u.hp < u.max && !u.carried) {
         const p = this.project(u, u.y + 1.45)
@@ -374,13 +405,15 @@ export class View {
         this.beam(path(Math.max(0, f - 0.18)), head, 3, '#f5ead7c9')
         this.beam(path(Math.max(0, f - 0.045)), head, 3.7, '#ffb732')
       } else if (e.kind === 'rail') {
-        const dx = p.x - a.x,
-          dz = p.z - a.z,
-          l = Math.hypot(dx, dz) || 1
         for (const side of [-1, 1]) {
-          const start = pt(
-            a.x + (dx / l) * scale * 5 - (side * scale * 0.6 * dz) / l,
-            a.z + (dz / l) * scale * 4 + (side * scale * 0.6 * dx) / l,
+          const yaw = Math.atan2(e.b.x - e.a.x, e.b.z - e.a.z)
+          const reach = 5.83 - 1.2 * Math.max(0, 0.65 - f * e.duration)
+          const start = this.project(
+            pt(
+              e.a.x + Math.sin(yaw) * reach + side * 0.52 * Math.cos(yaw),
+              e.a.z + Math.cos(yaw) * reach - side * 0.52 * Math.sin(yaw),
+            ),
+            2.31,
           )
           this.beam(start, p, scale * 0.98 * (1 - f), '#33caff8b')
           this.beam(start, p, scale * 0.31 * (1 - f), '#efffff')

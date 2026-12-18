@@ -5,7 +5,7 @@ import { renderBattleAlert } from '../battle-alert'
 import { cooldownHUD, shiftHUD } from '../hud-state'
 import { land, clamp } from './map'
 import { shell } from './shell'
-import { createHeroHealth } from '../hero-health'
+import { createHeroHealth, heroHealthPosition } from '../hero-health'
 import type { View } from './view'
 import { livePost, liveUnitCard, updateLiveMeter, updateLiveHQ, updateLiveCargo, slashes } from '../hud-clite'
 const aliases: Record<string, string> = {
@@ -172,10 +172,12 @@ export function health(view: View) {
       true,
     )
     if (node.hidden) return
-    const pos = view.project(a, a.air ? 9 : 6)
+    const pos = heroHealthPosition(view.cam, { x: a.x, y: (1 - a.form) * 5, z: a.z }, a.form, view.w, view.h)
     let dy = 0
-    while (stack.some((s) => Math.abs(pos.x - s.x) < 75 && Math.abs(pos.z + dy - s.y) < 18)) dy -= 18
-    stack.push({ x: pos.x, y: pos.z + dy })
+    const spacing = view.h < 500 ? 24 : 30
+    while (stack.some((s) => Math.abs(pos.x - s.x) < 80 && Math.abs(pos.y + dy - s.y) < spacing))
+      dy -= spacing
+    stack.push({ x: pos.x, y: pos.y + dy })
     node.style.marginTop = dy + 'px'
   })
 }
@@ -251,11 +253,16 @@ function objective(b: Battle): [string, P] {
   if (b.lev) return [b.lev.s === 1 ? 'ESCORT' : 'INTERCEPT', b.lev]
   if (b.phase === 'landing')
     return [b.round.winner === 1 ? 'ESCORT' : 'INTERCEPT', pt(-18 * b.round.winner, (b.round.lane * 23) / 36)]
-  if (b.phase === 'open' || b.phase === 'warning') return ['LAND ON B', origin]
+  if (b.phase === 'open' || b.phase === 'warning') {
+    if (s.air || dist(s, origin) > 8) return [s.air ? 'LAND ON B' : 'ENTER RING', origin]
+    const contested = b.aces.some((o) => o.s === -1 && o.alive && !o.air && dist(o, origin) <= 8)
+    return [contested ? 'CLEAR B' : 'HOLD B', origin]
+  }
   const p = b.posts
     .filter((q) => q.owner !== 1 || q.under)
     .sort(
-      (a, c) => Number(c.under && c.owner === 1) - Number(a.under && a.owner === 1) || dist(a, s) - dist(c, s),
+      (a, c) =>
+        Number(c.under && c.owner === 1) - Number(a.under && a.owner === 1) || dist(a, s) - dist(c, s),
     )[0]
   return p
     ? [(p.owner === 1 ? 'DEFEND ' : p.owner === -1 ? 'CUT ' : 'COVER ') + p.key, p]
@@ -311,7 +318,7 @@ export function hud(b: Battle, pad: boolean) {
   text('alt', ((1 - p.form) * 5).toFixed(1))
   el('hpbar').style.width = (p.hp / p.max) * 100 + '%'
   el('speedbar').style.width = clamp(speed / 18) * 100 + '%'
-  text('mode', p.air ? 'FLIGHT MODE' : 'MECH MODE')
+  text('mode', !p.alive ? 'STANDBY' : p.air ? 'FLIGHT MODE' : 'MECH MODE')
   text('blueHp', Math.ceil(m.blue))
   text('orangeHp', Math.ceil(m.orange))
   text('matchTime', clock(Math.ceil(420 - b.time)))
@@ -341,7 +348,7 @@ export function hud(b: Battle, pad: boolean) {
     n.dataset.linkLabel = status
   }
   el('bwIntel').style.top =
-    Math.max(el('postHud').getBoundingClientRect().bottom, el('frontline').getBoundingClientRect().bottom) +
+    Math.max(...['postHud', 'frontline', 'battleAlert'].map((id) => el(id).getBoundingClientRect().bottom)) +
     4 +
     'px'
   const v = b.lev,
@@ -369,26 +376,35 @@ export function hud(b: Battle, pad: boolean) {
   const dir = Math.round(Math.atan2(goal.z - p.z, goal.x - p.x) / (Math.PI / 4) + 8) % 8
   el('mission').innerHTML =
     '<b>' +
-    ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'][dir] +
-    ' ' +
-    task +
-    '　' +
-    Math.round(dist(p, goal)) +
-    ' m</b>　 WING　' +
+    (!p.alive
+      ? a.alive
+        ? 'WING CAMERA'
+        : 'HQ CAMERA'
+      : dist(p, goal) < 3
+        ? task
+        : ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'][dir] +
+          ' ' +
+          task +
+          '　' +
+          Math.round(dist(p, goal)) +
+          ' m') +
+    '</b>　 WING　' +
     (a.alive ? a.intent + ' • ' + Math.ceil(a.hp) : 'DOWN ' + Math.ceil(a.timer) + 's')
   show('radio', b.expires > b.time || b.time < 10)
   text(
     'message',
     b.expires > b.time
       ? b.message
-      : b.time < 5
+      : b.time < 5 && !p.down
         ? pad
           ? 'Left stick • LB to land'
           : el('game').dataset.layout === 'touch'
             ? 'Drag left stick • tap to land'
             : 'WASD • Space to land'
         : p.heavy
-          ? 'Land and hold Salvo to aim'
+          ? p.air
+            ? 'Land and hold Salvo to aim'
+            : 'Hold Salvo, release to fire'
           : 'Hold missiles, release to fire.',
   )
   if (cmd) {
@@ -415,13 +431,13 @@ export function hud(b: Battle, pad: boolean) {
     })
     action(
       'load',
-      p.form || p.bay.length >= p.capacity ? 'blocked' : 'ready',
+      !p.alive || p.form || p.bay.length >= p.capacity ? 'blocked' : 'ready',
       0,
       p.bay.length + '/' + p.capacity,
     )
     action(
       'drop',
-      p.form || !p.bay.length || !land(p) ? 'blocked' : 'ready',
+      !p.alive || p.form || !p.bay.length || !land(p) ? 'blocked' : 'ready',
       0,
       p.bay.length ? 'DROP' : 'EMPTY',
     )

@@ -1,3 +1,7 @@
+## v0.5.385 — Breakwater field review
+- Separate island and Last Stand warnings. Update landing, holding and spectator instructions as the pilot changes state.
+- Refine harbor defenses, carrier approach, armored cooling vents, debris and dual railgun muzzle alignment.
+
 ## v0.5.384 — Breakwater · 2v2
 - Add an isolated Combat Lab sortie with four pilots, two sea lanes, linked outposts, repair pads and contested island landings.
 - Reuse the live C-Lite HUD and debrief for both roles. Include per-pilot, logistics and Leviathan results in exported reports.
