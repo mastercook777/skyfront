@@ -17,8 +17,8 @@ export function updateUnitHealth(bar:T.Mesh,root:T.Group,camera:T.Camera,worldPe
  s.group.visible=hp>0&&fall<=0&&(enhanced||all||s.kind==='helicopter'||fraction<.999||shieldValue>0);
  if(!s.group.visible)return;
  if(enhanced&&!s.marker){
-  const pin=new T.Mesh(geo,squadMat);pin.renderOrder=33;pin.position.set(-.65,0,.02);
-  pin.scale.set(.15,.84,1);s.group.add(pin);s.marker=pin;
+  const pin=new T.Mesh(geo,squadMat);pin.renderOrder=33;pin.position.set(-.56,0,.02);
+  pin.scale.set(.069,.86,1);pin.rotation.z=-.36;s.group.add(pin);s.marker=pin;
  }
  if(s.marker)s.marker.visible=enhanced;
  // Face the camera independently of hull yaw, and maintain a consistent pixel size.

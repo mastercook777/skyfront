@@ -4,9 +4,9 @@
 
 The producer accepted both eight-role armies on 2026-12-15. [Compare the approved portraits and match models](https://mastercook777.github.io/skyfront/battle-review.html#units). `army.model` calls `createBattleUnitModel` for player, rival and cargo. Blue carries single ivory bands and orange paired gold bands. Preserve readable shoulders, skirts, repair joints, wheel hubs and helicopter fan. Batch paint by pivot. Keep lamps, glass and steel distinct. Dispose instance geometry and retain shared templates. Actual displacement drives steps and tracks. Health bars hide on healthy and falling units. The opening retains `createUnitModel`.
 
-## Squad visibility and movement · v0.5.378
+## Squad visibility and movement · v0.5.379
 
-Enhanced units carry a cyan or orange ring linked to their remaining squad time. The initial ripple expands on touchdown and the minimap marks the same living members. The dedicated squadReview=duel match demonstrates both sides and marks the report as a sample. All boosts use normal activation and expiry. A rocket launcher remains a capturer, but its support anchor on a held lane must come from a separate advancing infantry or armor unit.
+Each living, deployed member carries one translucent, fixed-size team ring. All three use the same squad clock. Opacity peaks on deployment, cycles between 34% and 68% every 2.2 seconds and fades over the final 0.8 seconds. The minimap marks the same members. The dedicated squadReview=duel match demonstrates both sides and marks the report as a sample. All boosts use normal activation and expiry. A rocket launcher remains a capturer, but its support anchor on a held lane must come from a separate advancing infantry or armor unit.
 
 ## Tactical squads · v0.5.377
 

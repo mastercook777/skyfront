@@ -1,8 +1,8 @@
 # Match / opponent / awareness
 
-### Close movement · v0.5.378
+### Close movement · v0.5.379
 
-In the last five meters of a clear ground approach, the rival follows the continuous destination and eases into the requested combat distance. Longer routes and obstructed approaches retain pathfinding. Both rival frames blend stride size while advancing the leg cycle by actual distance. The escort regression moves the lead unit at 2.4, 3.4 and 5 m/s and checks stationary and moving targets inside a navigation cell.
+In the last five meters of a clear ground approach, the rival follows the continuous destination and eases into the requested combat distance. Longer routes and obstructed approaches retain pathfinding. Both rival frames blend stride size while advancing the leg cycle by actual distance. The escort regression moves the lead unit at 2.4, 3.4 and 5 m/s and checks stationary and moving targets inside a navigation cell. At these speeds the rival Vanguard uses longer steps and the shared two-bone leg solver to counter hip sway and twist. Tests sample the actual sole positions during straight escort. Idle, melee strikes and full-speed running retain their existing poses.
 
 ### Rival planning · v0.5.376
 

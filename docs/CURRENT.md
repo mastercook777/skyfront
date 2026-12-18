@@ -1,6 +1,10 @@
-# Current handoff — v0.5.378
+# Current handoff — v0.5.379
 
 Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Squad rings and escort gait · v0.5.379
+
+[Both squads](https://mastercook777.github.io/skyfront/game.html?squadReview=duel&rev=379) · [Play](https://mastercook777.github.io/skyfront/game.html?prepare=1&rev=379). Tap DROP in the demo to compare the blue and scripted orange squads. Check the translucent rings on the bridge and in shadows. The rival Vanguard now lifts its feet further and compensates for pelvis movement while walking. Straight escort tests measure both soles at three speeds. Human review of turns, combat transitions and readability is pending.
 
 ## Field movement and squad visibility · v0.5.378
 

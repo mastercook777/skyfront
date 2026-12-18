@@ -1,3 +1,7 @@
+## v0.5.379 — Squad rings and Vanguard steps
+- Give each enhanced squad a soft, translucent team ring under each member. The rings breathe together and fade at expiry. Reduce the gold health bar marker to a small slash.
+- Adjust the rival Vanguard's slow walking cycle and solve leg positions against the ground during escort. Keep existing movement speeds and combat rules.
+
 ## v0.5.378 — Squad visibility and close movement
 - Add a touchdown pulse, moving team-colored rings and corresponding minimap markers to enhanced squads.
 - Prevent rocket infantry from using their own position as an escort target. Ease nearby rival movement toward the actual destination and blend walking speed for both rival frames.

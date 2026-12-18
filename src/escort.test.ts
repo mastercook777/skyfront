@@ -7,7 +7,8 @@ import {Territory} from './territory';
 import {Match} from './match';
 import {walkable} from './map';
 import {frontGoal,fronts} from './frontline';
-import {squadRings} from './squad-rings';
+import {SQUAD_SECONDS} from './squad';
+import {squadOpacity,squadRings} from './squad-rings';
 
 const dt=1/60;
 function field(){
@@ -52,15 +53,32 @@ for(const frame of ['vanguard','bastion'] as const){
    r.ground=true;r.form=1;r.root.position.set(25,0,0);r.escortTime=50;r.escortLane=0;
    combat.rival=r;combat.spawnUnit(deck[1],31,0,0);
    const steps:number[]=[];
+   const soles=[new T.Vector3(),new T.Vector3()],lifts=[0,0],contacts=[0,0];
+   let slip=0;
    for(let i=0;i<180;i++){
     const x=r.root.position.x;
     combat.enemies[0].root.position.x=31-speed*(i+1)*dt;
     r.update(dt,territory,combat,match,[],-41,0,false);
     steps.push((x-r.root.position.x)/dt);
+    // Measure actual sole motion in the steady portion, independently of gait phase.
+    if(r.mech&&i>=60)r.mech.feet.forEach((foot,j)=>{
+     const p=foot.localToWorld(new T.Vector3(0,-.22,0)),last=soles[j];
+     lifts[j]=Math.max(lifts[j],p.y);
+     if(i>60&&Math.abs(last.y)<1e-5&&Math.abs(p.y)<1e-5){
+      contacts[j]++;
+      slip=Math.max(slip,p.distanceTo(last));
+     }
+     last.copy(p);
+    });
    }
    expect(Math.min(...steps)).toBeGreaterThan(0);
    expect(Math.max(...steps)).toBeLessThan(speed+.05);
    expect(steps[179]).toBeCloseTo(speed);
+   if(frame==='vanguard'){
+    expect(Math.min(...lifts)).toBeGreaterThan(.18);
+    expect(Math.min(...contacts)).toBeGreaterThan(40);
+    expect(slip).toBeLessThan(.001);
+   }
    expect(r.ground).toBe(true);
   });
   it('settles a sub-cell move and holds range on a moving contact',()=>{
@@ -91,6 +109,18 @@ for(const frame of ['vanguard','bastion'] as const){
   });
  });
 }
+
+it('breathes in sync on match time and fades out without a final flash',()=>{
+ const at=(age:number)=>squadOpacity(SQUAD_SECONDS-age);
+ expect(at(0)).toBeLessThan(1);
+ expect(at(0)).toBeGreaterThan(at(2.2));
+ expect(at(1.1)).toBeGreaterThan(.25);
+ expect(at(1.1)).toBeLessThan(at(2.2));
+ expect(at(3.3)).toBeCloseTo(at(1.1));
+ expect(at(4.4)).toBeCloseTo(at(2.2));
+ for(let i=1;i<=80;i++)expect(squadOpacity(i/100)).toBeGreaterThan(squadOpacity((i-1)/100));
+ expect(squadOpacity(0)).toBe(0);
+});
 
 it('tracks only active living squad members and releases the ring pool',()=>{
  const {scene,army}=field(),fx=squadRings(scene,false);

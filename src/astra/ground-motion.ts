@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {gaitProfile, LEG_UPPER, LEG_LOWER, strideRatio} from '../gait'
+import {footTarget, gaitProfile, LEG_UPPER, LEG_LOWER, strideRatio} from '../gait'
 import type {Rig} from './armor'
 import {poseStudy} from './balance'
 import {defaultRunKeys,sampleRun,applyRunKey,runSoleOffset} from './run-keys'
@@ -62,6 +62,12 @@ export function stepArc(p:number,stride:number,variant:MotionVariant='m12'){
 
 type Target={x:number,y:number,z:number,yaw:number,pitch:number}
 const target=():Target=>({x:0,y:0,z:0,yaw:0,pitch:0})
+
+// Give slow escorts a full step. Ease back into the existing run clock.
+export function rivalStride(speed:number,max:number){
+ const s=strideRatio(speed,max)
+ return s+.15*smooth(s,0,.18)*(1-smooth(s,.42,.82))
+}
 
 // One controller per opt-in lab. The standard pose supplies combat layers and the
 // equipment clock. Solve before attachment matrices and the 06.1 length remap.
@@ -271,6 +277,28 @@ export class GroundMotion{
    this.d4Blend*=1-w
    this.retreatApplied=w
   }
+ }
+ // Classic rival rig. Keep foot targets in the travel frame while the
+ // pelvis sways and turns to aim. poseMech owns the upper body and attacks.
+ rivalWalk=(m:Rig,phase:number,speed:number,form:number,max:number)=>{
+  const s=strideRatio(speed,max)
+  const weight=smooth(form,.95,1)*smooth(s,.04,.24)*(1-smooth(s,.58,.82))
+  if(!weight)return
+  const pelvis=m.pelvis
+  let h=pelvis.position.y
+  for(let i=0;i<2;i++){
+   const side=i?1:-1,f=footTarget(phase,s,side),t=this.feet[i]
+   this.v.copy(m.legs[i].position).applyQuaternion(pelvis.quaternion)
+   t.x=side*.54-this.v.x-pelvis.position.x
+   t.z=f.z-this.v.z-pelvis.position.z
+   const arc=f.support?0:Math.sin(Math.PI*f.t)**2
+   t.y=.22+f.lift+.17*arc-this.v.y
+   t.pitch=.14*arc*Math.cos(Math.PI*f.t)
+   t.yaw=0
+   h=Math.min(h,t.y+Math.sqrt(Math.max(.01,reach*reach-t.x*t.x-t.z*t.z)))
+  }
+  pelvis.position.y=mix(pelvis.position.y,h,weight)
+  for(let i=0;i<2;i++)this.solve(m,i,h,weight)
  }
  private solve(m:Rig,i:number,h:number,w:number){
   const t=this.feet[i],hip=m.legs[i],knee=m.knees[i],foot=m.feet[i]
