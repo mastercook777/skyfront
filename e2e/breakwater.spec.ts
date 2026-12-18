@@ -26,9 +26,23 @@ for (const role of ['commander', 'pilot'])
       await page.keyboard.press('1')
       await expect(page.locator('#cards button').first()).toHaveAttribute('aria-pressed', 'false')
     }
+    const checkSalvo = pilot && info.project.name === 'desktop'
+    if (checkSalvo) {
+      await page.mouse.move(640, 360)
+      await page.mouse.down({ button: 'right' })
+      await page.mouse.move(730, 360)
+      await expect(page.locator('.salvoAimGuide')).toBeHidden()
+    }
     if (info.project.name === 'mobile') await page.locator('#transform').tap()
     else await page.keyboard.press('Space')
     await expect(page.locator('#transform small')).toHaveText('FLY')
+    if (checkSalvo) {
+      await expect(page.locator('#mode')).toHaveText('MECH MODE')
+      await expect(page.locator('#salvoTactical')).toBeHidden()
+      await page.mouse.up({ button: 'right' })
+      await expect(page.locator('#missile')).toContainText('READY')
+      await expect(page.locator('#salvoTactical')).toBeHidden()
+    }
     await page.locator('#lab').click()
     await expect(page.locator('#resume')).toBeVisible()
     const time = await page.locator('#matchTime').textContent()

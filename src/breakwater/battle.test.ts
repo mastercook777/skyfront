@@ -1,4 +1,5 @@
 import { shuttle } from './shuttle'
+import { step, defaults, PILOT_TICK } from '../sim'
 import { expect, it, describe } from 'vitest'
 import { deck, rocketInfantry, helicopter } from '../army'
 import { Battle, Troop, Siege, controls, rules, Station, Round } from './battle'
@@ -515,6 +516,49 @@ describe('Breakwater', () => {
   })
 })
 describe('Breakwater shared weapon sequencing', () => {
+  for (const frame of ['vanguard', 'bastion'] as const)
+    it(frame + ' follows the 1v1 velocity curve through landing and takeoff', () => {
+      const b = new Battle('pilot', frame, 609236, 0, 'fixture')
+      const p = Object.assign(b.player, { x: -24, z: 36, vx: defaults.speed })
+      const reference = { x: p.x, z: 0, vx: p.vx, vz: 0, heading: Math.PI / 2 }
+      const ground = frame === 'bastion' ? 8 : defaults.mechSpeed
+      for (let tick = 0; tick < 78; tick++) {
+        const input = { ...controls(), x: 1, transform: tick === 0 || tick === 39 }
+        b.drive(p, input)
+        const form = tick < 39 ? (tick + 1) / 39 : (77 - tick) / 39
+        const blend = form * form * (3 - 2 * form)
+        const speed = defaults.speed * (1 - blend) + ground * blend
+        step(reference, input, { ...defaults, speed }, PILOT_TICK)
+        expect(p.x).toBeCloseTo(reference.x, 6)
+        expect(p.vx).toBeCloseTo(reference.vx, 6)
+      }
+    })
+  it('slows Bastion only while its ground salvo is actually aiming', () => {
+    const b = new Battle('pilot', 'bastion', 609236, 0, 'fixture'),
+      p = b.player
+    const hold = { ...controls(), x: 1, fire: true }
+    Object.assign(p, { x: -30, z: 36, vx: 18 })
+    loop(30, () => b.drive(p, hold))
+    expect(p.vx).toBeCloseTo(18)
+    expect(p.barrage.preparing).toBe(false)
+    expect(p.focus).toBe(0)
+    Object.assign(p, { down: true, form: 1, vx: 8 })
+    p.hero.missileCooldown = 1
+    loop(15, () => b.drive(p, hold))
+    expect(p.vx).toBeCloseTo(8)
+    expect(p.barrage.preparing).toBe(false)
+    p.hero.missileCooldown = 0
+    loop(60, () => b.drive(p, hold))
+    expect(p.barrage.preparing).toBe(true)
+    expect(p.vx).toBeCloseTo(8 * p.hero.bastionAimScale, 2)
+    b.drive(p, { ...hold, transform: true })
+    expect(p.barrage.preparing).toBe(false)
+    expect(p.barrage.speedScale()).toBe(1)
+    expect(p.focus).toBe(0)
+    b.drive(p, { ...controls(), release: true })
+    expect(p.salvo).toBe(0)
+    expect(p.hero.missileCooldown).toBe(0)
+  })
   it('keeps lock identity, invalidates a departed target and cancels a released empty lock', () => {
     const b = fixture(),
       p = b.player,

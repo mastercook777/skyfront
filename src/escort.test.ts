@@ -133,6 +133,12 @@ it('tracks only active living squad members and releases the ring pool',()=>{
  army.squad.tick(dt);
  fx.update(army.units,army.squad.seconds);
  expect(markers()).toHaveLength(3);
+ for(const u of army.units)u.root.visible=false;
+ fx.update(army.units,army.squad.seconds);
+ expect(markers()).toHaveLength(0);
+ for(const u of army.units)u.root.visible=true;
+ fx.update(army.units,army.squad.seconds);
+ expect(markers()).toHaveLength(3);
  army.units[0].hp=0;army.units[1].carried=true;army.units[2].root.position.x=8;
  fx.update(army.units,army.squad.seconds);
  expect(markers().map(m=>m.position.x)).toEqual([8]);

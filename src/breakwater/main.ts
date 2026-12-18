@@ -58,7 +58,27 @@ const button = (id: string, fn: () => void) => {
   el(id).onclick = fn
 }
 let pendingLoad = false
+type Trigger = 'keyboard' | 'pointer' | 'pad'
+let trigger: Trigger | undefined
+function beginFire(source: Trigger) {
+  if (trigger || (b.player.heavy && !b.player.salvoReady)) return false
+  trigger = source
+  input.fire = true
+  return true
+}
+function endFire(source: Trigger, release = true) {
+  if (trigger !== source) return
+  trigger = undefined
+  input.fire = false
+  input.release = release
+  if (source === 'pointer') {
+    aim = -1
+    const guide = el('missile').querySelector<HTMLElement>('.salvoAimGuide')
+    if (guide) guide.hidden = true
+  }
+}
 function clear() {
+  trigger = undefined
   pendingLoad = false
   keys.clear()
   const guide = document.querySelector<HTMLElement>('.salvoAimGuide')
@@ -495,7 +515,7 @@ listen.addEventListener('keydown', (e) => {
   if (k === ' ') input.transform = true
   if (k === 'm') map = !map
   if (k === 'q') upgrade()
-  if (k === 'f') input.fire = true
+  if (k === 'f') beginFire('keyboard')
   if (k === 'g') input.active = true
   if (k === 'n') select(-36)
   if (k === 'j') select(36)
@@ -506,10 +526,7 @@ listen.addEventListener('keydown', (e) => {
 listen.addEventListener('keyup', (e) => {
   const k = e.key.toLowerCase()
   keys.delete(k)
-  if (k === 'f' && state === 'live') {
-    input.fire = false
-    input.release = true
-  }
+  if (k === 'f' && state === 'live') endFire('keyboard')
   if (k === 'c') input.load = false
 })
 listen.addEventListener('contextmenu', (e) => e.preventDefault())
@@ -525,10 +542,9 @@ listen.addEventListener('pointerdown', (e) => {
     loadingPointer = e.pointerId
     pendingLoad = input.load = true
   }
-  if (aim === -1 && (target.closest('#missile') || e.button === 2)) {
+  if (aim === -1 && (target.closest('#missile') || e.button === 2) && beginFire('pointer')) {
     aim = e.pointerId
     anchor = pt(e.clientX, e.clientY)
-    input.fire = true
   }
   if (stick === e.pointerId || aim === e.pointerId || loadingPointer === e.pointerId) {
     target.setPointerCapture(e.pointerId)
@@ -571,13 +587,7 @@ for (const event of ['pointerup', 'pointercancel'] as const)
       joy = pt(0, 0)
       el('knob').style.transform = 'translate(0px,0px)'
     }
-    if (e.pointerId === aim) {
-      aim = -1
-      const guide = el('missile').querySelector<HTMLElement>('.salvoAimGuide')
-      if (guide) guide.hidden = true
-      input.fire = false
-      input.release = event === 'pointerup'
-    }
+    if (e.pointerId === aim) endFire('pointer', event === 'pointerup')
     if (e.pointerId === loadingPointer) {
       if (event === 'pointercancel') pendingLoad = false
       loadingPointer = -1
@@ -635,6 +645,7 @@ function controller() {
     return
   }
   if (press(3) && role === 'commander') {
+    if (trigger) endFire(trigger, false)
     production = !production
     el('game').classList.toggle('pad-army', production)
     input = controls()
@@ -658,11 +669,8 @@ function controller() {
   }
   if (press(4)) input.transform = true
   if (press(5)) input.active = true
-  if (press(7)) input.fire = true
-  if (j.released(7)) {
-    input.fire = false
-    input.release = true
-  }
+  if (press(7)) beginFire('pad')
+  if (j.released(7)) endFire('pad')
   if (press(0)) input.drop = true
   if (press(1)) pendingLoad = input.load = true
   if (j.released(1)) input.load = false
@@ -686,6 +694,7 @@ function loop(now: number) {
     while (acc >= 1 / 60 && b.match.outcome === 'playing') {
       if (pendingLoad && !input.load) b.tick({ ...input, load: true })
       else b.tick(input)
+      if (trigger && b.player.heavy && !b.player.salvoReady) endFire(trigger, false)
       pendingLoad = false
       acc -= 1 / 60
       input.transform = input.drop = input.release = input.active = false

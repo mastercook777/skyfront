@@ -191,7 +191,7 @@ export class Ace extends Body {
     empty: () => {},
   })
   barrage = new FullSalvoWeapon(
-    () => this.alive && !this.air && !this.hero.missileCooldown,
+    () => this.salvoReady,
     (kind) => this.cues.push(kind === 'prepare' ? 'missileScan' : 'missileFull'),
     () => this.hero.bastionAimScale,
   )
@@ -224,6 +224,9 @@ export class Ace extends Body {
   }
   get y() {
     return this.floorY + 2.5 * this.form
+  }
+  get salvoReady() {
+    return this.alive && this.down && !this.air && !this.salvo && !this.hero.missileCooldown
   }
   get heavy() {
     return this.frame === 'bastion'
@@ -1234,10 +1237,26 @@ export class Battle {
     const old = h.form
     h.form = clamp(h.form + (h.down ? dt / 0.65 : -dt / (hero.has('takeoff') ? 0.4 : 0.65)))
     const heavy = h.heavy
-    const speed = h.salvo
-      ? 0
-      : (h.down ? (heavy ? 8 : defaults.mechSpeed) : defaults.speed * (hero.has('engine') ? 1.2 : 1)) *
-        (i.fire && heavy ? hero.bastionAimScale : 1)
+    // Use the weapon's accepted state for motion, including cooldown, takeoff
+    // and cancelled aim. Never infer a speed penalty from raw button state.
+    if (heavy && !h.salvo) {
+      if (h.salvoReady && (i.fire || i.release)) {
+        if (!h.barrage.preparing) h.barrage.press()
+        h.barrage.hold(i.fire ? dt : 0)
+      } else h.barrage.cancel()
+    }
+    // Use the 1v1 player's speed curve. AI follows the rival controller.
+    const flightSpeed = defaults.speed * (hero.has('engine') ? 1.2 : 1)
+    const mechSpeed = heavy ? 8 : defaults.mechSpeed
+    const blend = h === this.player ? ease(h.form) : Number(h.down)
+    const speed = (flightSpeed + (mechSpeed - flightSpeed) * blend) * (heavy ? h.barrage.speedScale() : 1)
+    if (heavy && h.barrage.preparing) {
+      const v = Math.hypot(h.vx, h.vz)
+      if (v > speed) {
+        h.vx *= speed / v
+        h.vz *= speed / v
+      }
+    }
     const k = 1 - Math.exp(-dt * defaults.acceleration),
       norm = Math.max(1, Math.hypot(i.x, i.z))
     h.vx += ((speed * i.x) / norm - h.vx) * k
@@ -1269,14 +1288,15 @@ export class Battle {
       }
     }
     const foes = this.enemies(h, 26).sort((a, b) => this.rank(h, a) - this.rank(h, b))
-    const ready = !hero.missileCooldown && (!heavy || !h.air)
+    const ready = heavy ? h.barrage.preparing : !hero.missileCooldown
     if (i.fire && ready) h.focus += dt
     h.eligible = foes.filter((q) => q.kind !== 'hq' && near(h, q, LOCK_RANGE))
-    const special = heavy ? h.barrage : h.scan
-    if (ready && (i.fire || i.release)) {
-      if (!h.barrage.preparing && !h.scan.state.active) special.press()
-      special.hold(i.fire ? dt : 0)
-    } else special.cancel()
+    if (!heavy) {
+      if (ready && (i.fire || i.release)) {
+        if (!h.scan.state.active) h.scan.press()
+        h.scan.hold(i.fire ? dt : 0)
+      } else h.scan.cancel()
+    }
     h.locks = [...h.scan.state.locked]
     if (!h.salvo) {
       const aim =

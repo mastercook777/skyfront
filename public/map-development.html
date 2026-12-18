@@ -33,7 +33,7 @@ body{background:#101923;color:#d7e1e9;margin:0;font:16px/1.8 system-ui,sans-seri
 <dt>界面和声音</dt><dd>核对正式 HUD、通讯、告警、结算、静音和恢复。队友靠近时仍能辨认自己的动作。退出重进不能叠加监听器、音轨或特效。</dd>
 <dt>发布与回归</dt><dd>同时验证正式 1v1 与实验室。构建通过后部署，在公开地址冷启动，检查版本、入口、两种岗位和关键操作。明确区分开发机实跑、模拟触控、实体设备、自动对局和玩家验收。发现未解决的回归时停止发布。</dd>
 </dl></section>
-<section id="breakwater"><small>BREAKWATER　/　0.5.393　/　COMBAT LAB</small>
+<section id="breakwater"><small>BREAKWATER　/　0.5.394　/　COMBAT LAB</small>
 <h2>防波堤军港本轮记录</h2>
 <p><strong>专属战斗音乐</strong>　已选定 Suno 生成的 <a href="https://suno.com/song/5d56e673-f162-45be-ae08-a29843146191">Operation Breakwater（A Take 1）</a>，两种岗位共用。正式进入战斗时从头播放，循环、暂停和无线电降音保持一致。仅用于个人非商业实验室；正式商业发行前须另外取得授权。</p>
 <p><strong>两个岗位都能空运</strong>　以飞行形态靠近友军地面部队，3 米内点按或按住 LOAD 装载，在可通行陆地上按 DROP 空降。键鼠用 C / E，手柄用 B / A。两机各有独立货舱，初始各 3 格。海面和 B 台拒绝空降，保留货物。</p>
@@ -44,7 +44,9 @@ body{background:#101923;color:#d7e1e9;margin:0;font:16px/1.8 system-ui,sans-seri
 <a href="./lv03-study.png"><img loading="lazy" width="1536" height="1024" style="display:block;width:100%;height:auto" src="./lv03-study.png" alt="LV-03 利维坦设计稿，蓝方装甲与俯视布局"></a>
 <p><strong>战斗模型实录</strong>　军港 WebGL 实景，固定北侧登陆口，跟随镜头，隐藏界面。下方为 19 秒无声演示。</p>
 <video controls playsinline muted preload="none" poster="./lv03-quay.jpg" style="display:block;width:100%;height:auto" src="./lv03-launch.webm"></video>
-<p><strong>飞行基准</strong>　两张图共用 5 米正常巡航高度与同一套屋顶避让曲线。用相同机体分别飞过空地、建筑和海港桥塔，再返回空地。记录仪表、镜头、雷达圆心与实际落点。普通巡航和临时抬升都应锁定 17.99 米目标，排除 18.01 米目标。军港出现落点标记时，青色十字表示可用，橙色叉号表示受阻。载货时按空降条件判断，空舱时按变形条件判断。</p>
+<p><strong>边界与跟随</strong>　分别在四个维修坪、两座 HQ 和地图四角停稳。机甲躯干应保持在画面中央，镜头可越过海港边界，移动范围不变。检查维修坪文字避开机身，编队离开视野后原地没有残留的增强圈。</p>
+<p><strong>全弹发射</strong>　Bastion 飞行时保持方向并按住右键，巡航应保持 18 米/秒，落地松开不应发射。地面重新按下才进入瞄准，检查蓄力减速、发射锁定和冷却恢复。</p>
+<p><strong>飞行基准</strong>　两张图共用 5 米正常巡航高度与同一套屋顶避让曲线。用相同机体分别飞过空地、建筑和海港桥塔，再返回空地。记录仪表、镜头、雷达圆心与实际落点。普通巡航和临时抬升都应锁定 17.99 米目标，排除 18.01 米目标。保持同方向移动，比较两台机体落地和起飞各 39 帧的水平位移与速度。用机体阴影判断位置，载货、扫描和避障抬升时都不画垂线或准星。分别检查变形和空降按钮对当前地面的可用状态。</p>
 <p><strong>正式版对照</strong>　两张图视野角 22°、俯角 50°，飞行和落地画面半高分别为 25 和 18 米。自动机炮只打空中目标，先锋手动导弹可锁地面。维修车只修地面部队，HQ 对英雄连续恢复 18 HP/s，接通的维修坪对落地英雄恢复 12 HP/s。沿用正式 Operator 和告警。</p>
 <p><strong>实景和样本</strong>　四座港区指挥楼随占领升降换色，保留南桥遮挡淡化。开发机 Chrome 实跑与触控模拟。四机自动对局种子 7351 至 7358，开启和关闭据点炮各跑 8 局，开炮组蓝方 5 胜 3 负，关炮组 7 胜 1 负。固定场景验证四个登陆口与两种岗位。实体手机、实体手柄和长期平衡尚待验证。</p>
 <nav><a href="./breakwater.html?role=commander">Commander ↗</a><a href="./breakwater.html?role=pilot">Pilot ↗</a><a href="./game.html?prepare=1">正式 1v1 ↗</a></nav></section>

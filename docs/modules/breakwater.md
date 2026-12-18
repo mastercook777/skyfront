@@ -14,6 +14,13 @@ port.ts, landing.ts and view.ts own the scene. shell.ts and hud.ts use productio
 
 Producer approved Operation Breakwater (A Take 1), generated with Suno, [song](https://suno.com/song/5d56e673-f162-45be-ae08-a29843146191). Exact downloaded master: `public/audio/breakwater/operation-breakwater-a1.mp3`, 4,409,583 bytes, 190.008 s, SHA-256 `e201840b45c083ec1361bb18b7abb20c41e91e2ce2df35301919bc315601df9e`. Free-plan asset approved only for this personal, non-monetized laboratory build; commercial use requires separate authorization. No changes to the opening or 1v1 music. Arm the media element on deploy, open its gain at live handoff and seek to zero. Preserve the existing 48% music level, 24% during radio, loop, pause and reset.
 
+## 394 checks
+
+- Follow the player to all four service pads and both HQs. At rest the mech torso should be centered, with pad text clear of the body. Allow water beyond the field of play. Keep the 0.20 s lead, overview, entry and playable bounds. In flight keep the original ground target, altitude and clearance. Use the aircraft shadow alone while loaded, scanning or climbing over a tower. Check the transform and drop buttons independently.
+- Compare both player frames with the original pilot step over 39 landing ticks and 39 takeoff ticks at full stick on a clear lane. Ease between 18 and 12 m/s for Vanguard or 18 and 8 for Bastion. Retain AI navigation and harbor clearance rules.
+- Hold right mouse in Bastion flight. Expect 18 m/s at base speed, no aim guide and no deferred burst after landing. Repeat with F, touch and gamepad. At base ground speed expect 8 m/s, 4 during accepted aim and a stop while firing. Takeoff cancels uncommitted aim.
+- Move an active squad out of view, then bring it back elsewhere. Its rings must disappear and return at the new positions. Check that a reused troop root emits no wake at its previous position.
+
 ## 392 checks
 
 - Compare both modes in the same viewport. Production and harbor share trainingCameraHalf, 22° vertical field, 50° pitch, 25/18 m framing, 0.20 s lead and follow/zoom rates of 4/5. The first map and harbor use defaults.altitude (5 m), the same heightOverRoof function, 1.8 m lateral clearance, 5 m approach, 1.15 m vertical clearance and a ground-level camera target. Verify 5.0 on sortie, both lane centers and all four capture centers. A bridge mast gives 13.16 m and a crane gives 13.26 m. A pair of targets just inside and outside the planar 18 m boundary must not change eligibility during the climb.

@@ -288,7 +288,14 @@ export class View {
     key.shadow.mapSize.set(2048, 2048)
     key.shadow.normalBias = 0.065
     key.shadow.bias = -0.00016
-    Object.assign(key.shadow.camera, { left: -108, right: 108, top: 88, bottom: -88, near: 60, far: 328 })
+    Object.assign(key.shadow.camera, {
+      left: -108,
+      right: 108,
+      top: 88,
+      bottom: -88,
+      near: 60,
+      far: 328,
+    })
     key.shadow.camera.updateProjectionMatrix()
     const rim = new T.DirectionalLight(0xb8ddff, 1.09)
     rim.position.set(16, 14, 30)
@@ -339,14 +346,16 @@ export class View {
     const snap = map || override || !b.ticks
     const a = snap ? 1 : 1 - Math.exp(-dt * 4)
     this.zoom += (half - this.zoom) * (snap ? 1 : 1 - Math.exp(-dt * 5))
-    this.cx += (target.x + (target === follow ? follow.vx * 0.2 : 0) - this.cx) * a
-    this.cz += (target.z + (target === follow ? follow.vz * 0.2 : 0) - this.cz) * a
-    const air = altitude(follow.form) / CRUISE
-    const bx = Math.max(0, 90 - this.zoom * cam.aspect * 0.78)
-    const bz = Math.max(0, 56 - this.zoom * (1.12 - 0.27 * air))
-    const x = (map ? 0 : focus ? this.cx : clamp(this.cx, -bx, bx)) * (1 - s) + (h.x - 16) * s,
-      z = (map ? 0 : focus ? this.cz : clamp(this.cz, -bz, bz)) * (1 - s),
-      y = s * 22.5
+    // Let the sea fill the extra screen area. Only the projected movement
+    // target stops at the arena limit, never the edges of the frustum.
+    const tx = target === follow ? clamp(follow.x + follow.vx * 0.2, -90, 90) : target.x
+    const tz = target === follow ? clamp(follow.z + follow.vz * 0.2, -56, 56) : target.z
+    this.cx += (tx - this.cx) * a
+    this.cz += (tz - this.cz) * a
+    const torso = target === follow && !map && !focus ? 2.45 * (1 - altitude(follow.form) / CRUISE) : 0
+    const x = (map ? 0 : this.cx) * (1 - s) + (h.x - 16) * s,
+      z = (map ? 0 : this.cz) * (1 - s),
+      y = torso * (1 - s) + s * 22.5
     const pitch = map ? 1.567 : (Math.PI * 50) / 180 - 0.57 * s,
       d = (this.zoom * (1 - s) + s * 8) / Math.tan((11 * Math.PI) / 180)
     cam.position.set(
@@ -386,6 +395,7 @@ export class View {
       }
     for (const u of b.troops) {
       let r = this.units.get(u)
+      const wasVisible = r?.visible
       // Cargo has no world representation. Keep the original health mesh intact for release.
       if (u.carried) {
         if (r) {
@@ -402,7 +412,7 @@ export class View {
       }
       r.visible = Math.abs(u.x - x) < this.zoom * cam.aspect * 1.35 + 5 && Math.abs(u.z - z) < this.zoom * 1.9
       if (!r.visible) continue
-      if (!u.fall && !u.air && Math.hypot(r.position.x - u.x, r.position.z - u.z) > 0.001)
+      if (wasVisible && !u.fall && !u.air && Math.hypot(r.position.x - u.x, r.position.z - u.z) > 0.001)
         this.fx.march(r, dt, isArmor(u.card.id))
       r.scale.setScalar(1)
       r.position.set(u.x, u.air ? u.y : u.fall * 12, u.z)
@@ -689,44 +699,10 @@ export class View {
     c.textBaseline = 'middle'
     c.font = '900 ' + font + 'px Arial'
     const pilot = b.player
-    if (
-      pilot.alive &&
-      pilot.form === 0 &&
-      (pilot.bay.length || pilot.scan.state.active || pilot.floorY > CRUISE + 0.4)
-    ) {
-      const ground = this.project(pilot, 0.18),
-        air = this.project(pilot, pilot.floorY)
-      const valid = pilot.bay.length ? b.canDrop(pilot) : b.canLand(pilot)
-      const radius = clamp(h * 0.014, 6, 11)
-      c.save()
-      c.translate(ground.x, ground.z)
-      c.strokeStyle = valid ? '#88fff4' : '#ffc16c'
-      c.shadowBlur = 3
-      c.shadowColor = '#051729'
-      c.lineWidth = 1.6
-      if (ground.z - air.z > radius * 4) {
-        c.setLineDash([2, 4])
-        c.beginPath()
-        c.moveTo(0, -radius - 3)
-        c.lineTo(0, air.z - ground.z + radius * 2)
-        c.stroke()
-        c.setLineDash([])
-      }
-      for (let i = 0; i < 4; i++) {
-        c.rotate(Math.PI / 2)
-        c.beginPath()
-        c.arc(0, 0, radius, 0.24, 1.33)
-        c.stroke()
-      }
-      c.beginPath()
-      if (!valid) c.rotate(Math.PI / 4)
-      c.moveTo(-3, 0)
-      c.lineTo(3, 0)
-      c.moveTo(0, -3)
-      c.lineTo(0, 3)
-      c.stroke()
-      c.restore()
-    }
+    // Flight uses the same ground shadow as the original battlefield.
+    const center = pilot.alive ? this.project(pilot, pilot.y) : null
+    const pixelsPerMeter = h / (2 * this.zoom)
+    const clearance = (3.8 - 1.45 * pilot.form) * pixelsPerMeter
     const positions: P[] = []
     // Keep terrain labels clear of production meters and the live HUD.
     if (document.getElementById('worldLabels'))
@@ -739,8 +715,19 @@ export class View {
       const a = this.project(p, y)
       if (a.x < 0 || a.x > w || a.z < 0 || a.z > h) return
       const m = c.measureText(str).width + 11
-      while (positions.some((q) => Math.abs(q.x - a.x) < m && Math.abs(q.z - a.z) < font * 1.9))
-        a.z -= font * 1.95
+      const occupied = () =>
+        positions.some((q) => Math.abs(q.x - a.x) < m && Math.abs(q.z - a.z) < font * 1.9)
+      while (occupied()) a.z -= font * 1.95
+      // Move the pad tag sideways when the pilot is standing on its anchor.
+      const offset = clearance + m / 2 + 4
+      if (
+        center &&
+        Math.abs(a.x - center.x) < offset &&
+        Math.abs(a.z - center.z) < pixelsPerMeter * 3.6 + font
+      ) {
+        a.x = center.x + (a.x < center.x ? -offset : offset)
+        if (occupied() || a.x < m / 2 || a.x > w - m / 2) return
+      }
       if (
         a.z < font ||
         this.masks.some(

@@ -1,3 +1,10 @@
+## v0.5.394 — Breakwater · Combat camera and controls
+
+- Keep the mech centered near the harbor perimeter and move service labels clear of the local frame. Remove the flight plumb line and reticle. Retain the shadow, clearance and action availability.
+- Match the 1v1 player speed curve through landing and takeoff for both frames.
+- Gate Bastion slowdown on accepted ground aim. Ignore unavailable presses through landing and cancel takeoff aim.
+- Hide squad rings when unit models leave view. Suppress stale movement effects on re-entry.
+
 ## v0.5.393 — Breakwater · Operation Breakwater
 - Use the producer-approved Operation Breakwater A Take 1 for both Breakwater roles. Arm on deploy, start at live handoff, restart each round, retain pause, mute, looping and radio ducking. Existing 1v1 and opening tracks are unchanged. Lab only.
 

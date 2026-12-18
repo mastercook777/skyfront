@@ -50,7 +50,8 @@ export function squadRings(scene:T.Scene,enemy:boolean){
    material.uniforms.opacity.value=squadOpacity(seconds);
    let n=0;
    if(seconds>0)for(const u of units){
-    if(!u.squad||u.hp<=0||u.carried||u.fall>0)continue;
+    // A culled model can still hold its last visible position or a pooled transform.
+    if(!u.squad||u.hp<=0||u.carried||u.fall>0||!u.root.visible)continue;
     const p=u.root.position,ring=rings[n++];
     ring.position.set(p.x,.54,p.z);
     ring.scale.setScalar(1.25*(unitFootprint[u.card.id]+.80));
