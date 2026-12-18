@@ -1,3 +1,6 @@
+## v0.5.382 — SIM airlift entry
+- Start airlift training over the waiting infantry so the first LOAD works without moving.
+
 ## v0.5.381 — Field airlift and Last Stand
 - Dispatch paid production immediately, remove stock pickups and place actual infantry in airlift training.
 - Collect tactical squads on the field and fly them to objectives or supported HQ attacks.
