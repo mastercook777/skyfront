@@ -1,3 +1,7 @@
+## v0.5.395 — Battle Music Loop Lab
+
+- Compare actual PCM seams for Break Through and Operation Breakwater in the workspace: whole-file baseline and two beat-aligned candidates per song. Preserve original files and current battle playback until producer audition.
+
 ## v0.5.394 — Breakwater · Combat camera and controls
 
 - Keep the mech centered near the harbor perimeter and move service labels clear of the local frame. Remove the flight plumb line and reticle. Retain the shadow, clearance and action availability.

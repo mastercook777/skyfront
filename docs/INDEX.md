@@ -18,6 +18,7 @@ Read AGENTS.md + CURRENT.md + this index at session start. Open only the matchin
 | Network / runtime delivery | modules/network.md | src/asset-network.ts, .github/workflows/cnb-mirror.yml, src/sortie.ts |
 | Hangar / post-title entry | modules/hangar.md | hangar.html, src/hangar.ts, src/hangar-stage.ts, src/hangar-projection.ts, src/hangar.css, art/hub/ |
 | Formal sortie / opening / title and legacy Lab | modules/opening.md | op-v2u.html, op-v2t.html, op-v2s.html, op-v2r.html, op-v2.html, src/op-v2/, src/sortie.ts, sortie-timeline.ts, sortie-art.ts, sortie-bow.ts, sortie-launch.ts, sortie.html, src/op.ts, op.html, battle-sortie.html, src/battle-sortie-studio.ts, battle-sortie-timeline.ts, comms.html, src/comms-studio.ts, src/live-comms.ts, src/live-comms.css |
+| Battle music loop candidates and review | modules/battle-music.md | battle-music.html, src/battle-music-loop.ts, src/battle-music-lab.ts |
 | Voice auditions and candidate pipeline | modules/voice-lab.md | public/voice-lab/, tools/voice-lab/, .github/workflows/voice*.yml |
 | Producer feedback / historical decisions | [Production acceptance and earlier handoff](history/2026-12-15.md), [original brief](history/2026-12-08.md) | CHANGELOG.md (relevant version only) |
 

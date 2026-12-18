@@ -1,6 +1,10 @@
-# Current handoff — v0.5.394
+# Current handoff — v0.5.395
 
 Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Battle music loop audition
+
+[Loop Lab](https://mastercook777.github.io/skyfront/battle-music.html): original vs A/B sample-accurate seams for both battle tracks; recommended A retains late climax. See [loop contract](modules/battle-music.md). Current battle playback unchanged pending producer audition. No new music downloads.
 
 ## Breakwater · 2v2
 
