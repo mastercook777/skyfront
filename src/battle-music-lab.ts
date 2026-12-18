@@ -52,7 +52,7 @@ BATTLE_MUSIC_TRACKS.forEach((track,i)=>{
  labels.forEach((label,index)=>{
   const button=document.createElement('button');button.type='button';button.dataset.track=track.id;button.dataset.choice=String(index);
   const title=document.createElement('span');title.textContent='▶ '+label;if(index===2)title.className='rec';
-  const note=document.createElement('small'),point=track.choices[index-1];note.textContent=point?.level?'+2 dB · 四小节复原':point?clock(point.end)+' → '+clock(point.start):'曲尾 → 曲首';
+  const note=document.createElement('small'),point=track.choices[index-1];note.textContent=point?.level?(point.overlap?'+2 dB · 衔接微调':'+2 dB · 四小节复原'):point?clock(point.end)+' → '+clock(point.start):'曲尾 → 曲首';
   button.append(title,note);button.addEventListener('click',()=>void play(track,index,button));choices.append(button);
  });
  section.append(choices);tracks.append(section);

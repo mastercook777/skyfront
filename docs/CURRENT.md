@@ -1,10 +1,10 @@
-# Current handoff — v0.5.396
+# Current handoff — v0.5.397
 
 Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
 ## Battle music loop audition
 
-[Loop Lab](https://mastercook777.github.io/skyfront/battle-music.html): original vs A/A+/B sample-accurate seams for both battle tracks. The producer liked A but noticed the level drop; A+ adds +2 dB at the incoming seam with a four-bar smooth release. See [loop contract](modules/battle-music.md). Current battle playback unchanged pending producer audition. No new music downloads.
+[Loop Lab](https://mastercook777.github.io/skyfront/battle-music.html): original vs A/A+/B sample-accurate seams for both battle tracks. The producer liked A but noticed the level drop; A+ adds +2 dB at the incoming seam with a four-bar smooth release. Producer noticed a brief dip just before Breakwater A+ wraps; 397 compensates only that 405 ms overlap with equal-power weights. See [loop contract](modules/battle-music.md). Current battle playback unchanged pending producer audition. No new music downloads.
 
 ## Breakwater · 2v2
 

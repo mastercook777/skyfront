@@ -1,3 +1,7 @@
+## v0.5.397 — Breakwater A+ overlap polish
+
+- Correct the brief one-beat energy dip noticed just before the Breakwater loop boundary with an equal-power overlap. Preserve the selected timing, incoming gain envelope, other candidates, original music and live battle playback.
+
 ## v0.5.396 — Battle Music Loop A+
 
 - Keep the selected A seams and add a local +2 dB incoming gain envelope with a four-bar release. Compare A and A+ in the Loop Lab; original music and live battle playback remain unchanged.
