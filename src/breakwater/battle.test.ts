@@ -163,6 +163,28 @@ describe('Breakwater', () => {
     loop(300, () => b.repair())
     expect(b.ally.hp).toBe(200)
   })
+  it('expires a sea warning at the island without losing a newer HQ warning', () => {
+    const b = fixture()
+    const h = b.player
+    const shift = { ...controls(), transform: true }
+    Object.assign(h, pt(28, 0))
+    b.drive(h, shift)
+    expect(b.message).toContain('No landing')
+    expect(b.expires).toBeGreaterThan(b.time)
+    Object.assign(h, origin)
+    b.drive(h, controls())
+    expect(b.expires).toBe(b.time)
+    b.drive(h, shift)
+    expect(h.down).toBe(true)
+    b.drive(h, shift)
+    Object.assign(h, pt(28, 0))
+    b.drive(h, shift)
+    b.say('HQ under fire', 5)
+    Object.assign(h, origin)
+    b.drive(h, shift)
+    expect(b.message).toBe('HQ under fire')
+    expect(b.expires).toBeGreaterThan(b.time)
+  })
   it('uses the actual troop and refuses open sea and B drops', () => {
     const b = fixture(),
       h = b.player,

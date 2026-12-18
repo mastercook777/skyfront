@@ -65,6 +65,8 @@ export const presets = [
   ['infantry', 'heavyTank', 'artillery', 'rocket', 'repair'],
   ['infantry', 'tank', 'helicopter', 'aa', 'artillery'],
 ]
+const noLanding = 'No landing • move over clear deck'
+const salvoLock = 'Takeoff locked during salvo'
 const toward = (a: P, b: P) => Math.atan2(b.x - a.x, b.z - a.z)
 const near = (a: P, b: P, r: number) =>
   Math.abs(a.x - b.x) <= r && Math.abs(a.z - b.z) <= r && dist(a, b) <= r
@@ -1085,10 +1087,10 @@ export class Battle {
     const hero = h.hero,
       s = h.s
     h.pickup = dec(h.pickup)
-    if (i.transform && h.salvo && h === this.player) this.say('Takeoff locked during salvo', 3)
+    if (i.transform && h.salvo && h === this.player) this.say(salvoLock, 3)
     if (i.transform && !h.salvo) {
       if (!h.down && !land(h, true)) {
-        if (h === this.player) this.say('No landing • move over clear deck', 3)
+        if (h === this.player) this.say(noLanding, 3)
       } else {
         h.down = !h.down
         this.fx('shift', h)
@@ -1116,6 +1118,15 @@ export class Battle {
     }
     h.distance += dist(h, next)
     Object.assign(h, next)
+    // Cancel only the obsolete instruction, never a newer tactical call.
+    if (
+      h === this.player &&
+      this.expires > this.time &&
+      ((this.message === noLanding && (h.down || land(h, true))) ||
+        (this.message === salvoLock && !h.salvo))
+    ) {
+      this.expires = this.time
+    }
     if (old < 1 && !h.air && hero.has('shock'))
       for (const b of this.enemies(h, 7)) if (!b.air) this.hit(h, b, 18, 'blast')
     if (i.active && hero.active && !hero.cooldown) {

@@ -1,3 +1,6 @@
+## v0.5.387 — Breakwater landing guidance
+- Clear the sea restriction as soon as a valid landing surface comes into range. Preserve newer tactical warnings. Expire the takeoff warning when a salvo ends.
+
 ## v0.5.386 — Breakwater touch and harbor
 - Use the production landscape surface from briefing through results. Map the stick, missile drag, scroll gestures, WebGL and labels to the same axes.
 - Accept transform, drop and active skill presses while another finger is steering. Add simultaneous touch and orientation change tests.

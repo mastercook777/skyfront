@@ -402,17 +402,19 @@ export function hud(b: Battle, pad: boolean) {
     'message',
     b.expires > b.time
       ? b.message
-      : b.time < 5 && !p.down
-        ? pad
-          ? 'Left stick • LB to land'
-          : el('game').dataset.layout === 'touch'
-            ? 'Stick to fly • tap mech to land'
-            : 'WASD • Space to land'
-        : p.heavy
-          ? p.air
-            ? 'Land and hold Salvo to aim'
-            : 'Hold Salvo, release to fire'
-          : 'Hold missiles, release to fire.',
+      : !p.down && !land(p, true)
+        ? 'Fly over clear deck to land'
+        : b.time < 5 && !p.down
+          ? pad
+            ? 'Left stick • LB to land'
+            : el('game').dataset.layout === 'touch'
+              ? 'Stick to fly • tap mech to land'
+              : 'WASD • Space to land'
+          : p.heavy
+            ? p.air
+              ? 'Land and hold Salvo to aim'
+              : 'Hold Salvo, release to fire'
+            : 'Hold missiles, release to fire.',
   )
   if (cmd) {
     text('credits', Math.floor(t.cash))
