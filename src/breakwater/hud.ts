@@ -1,6 +1,7 @@
+import { fitScreen, logicalRect } from './screen'
 import { Battle, Ace, Station, presets } from './battle'
 import { pt, decks, octagon, lanes, docks, origin, dist, laneName, type P } from './map'
-import { tint } from './view'
+import { tint, flightHeight } from './view'
 import { renderBattleAlert } from '../battle-alert'
 import { cooldownHUD, shiftHUD } from '../hud-state'
 import { land, clamp } from './map'
@@ -150,11 +151,13 @@ export function prepare(b: Battle) {
 let marks: ReturnType<typeof createHeroHealth>[] = []
 export function layout() {
   const g = el('game'),
-    touch = matchMedia('(pointer:coarse)').matches
+    touch =
+      matchMedia('(pointer:coarse)').matches ||
+      (navigator.maxTouchPoints > 0 && !matchMedia('(hover:hover)').matches)
   g.dataset.layout = touch ? 'touch' : 'desktop'
-  g.className = touch ? 'touch-layout' : 'desktop-layout'
-  document.documentElement.style.setProperty('--view-w', innerWidth + 'px')
-  document.documentElement.style.setProperty('--view-h', innerHeight + 'px')
+  g.classList.toggle('touch-layout', touch)
+  g.classList.toggle('desktop-layout', !touch)
+  fitScreen(touch)
 }
 export function health(view: View) {
   const stack: { x: number; y: number }[] = []
@@ -162,7 +165,7 @@ export function health(view: View) {
     const node = el('ace' + i)
     marks[i](
       view.cam,
-      { x: a.x, z: a.z, y: (1 - a.form) * 5 },
+      { x: a.x, z: a.z, y: (1 - a.form) * flightHeight(a) },
       a.form,
       view.w,
       view.h,
@@ -172,7 +175,13 @@ export function health(view: View) {
       true,
     )
     if (node.hidden) return
-    const pos = heroHealthPosition(view.cam, { x: a.x, y: (1 - a.form) * 5, z: a.z }, a.form, view.w, view.h)
+    const pos = heroHealthPosition(
+      view.cam,
+      { x: a.x, y: (1 - a.form) * flightHeight(a), z: a.z },
+      a.form,
+      view.w,
+      view.h,
+    )
     let dy = 0
     const spacing = view.h < 500 ? 24 : 30
     while (stack.some((s) => Math.abs(pos.x - s.x) < 80 && Math.abs(pos.y + dy - s.y) < spacing))
@@ -348,9 +357,7 @@ export function hud(b: Battle, pad: boolean) {
     n.dataset.linkLabel = status
   }
   el('bwIntel').style.top =
-    Math.max(...['postHud', 'frontline', 'battleAlert'].map((id) => el(id).getBoundingClientRect().bottom)) +
-    4 +
-    'px'
+    Math.max(...['postHud', 'frontline', 'battleAlert'].map((id) => logicalRect(el(id)).bottom)) + 4 + 'px'
   const v = b.lev,
     left = Math.max(0, Math.ceil(b.until - b.time))
   el('event').innerHTML = v
@@ -399,7 +406,7 @@ export function hud(b: Battle, pad: boolean) {
         ? pad
           ? 'Left stick • LB to land'
           : el('game').dataset.layout === 'touch'
-            ? 'Drag left stick • tap to land'
+            ? 'Stick to fly • tap mech to land'
             : 'WASD • Space to land'
         : p.heavy
           ? p.air
@@ -443,7 +450,9 @@ export function hud(b: Battle, pad: boolean) {
     )
   }
   const shift = shiftHUD(p.down, p.form, p.alive, land(p, true))
-  action('transform', shift.state, shift.progress, shift.text)
+  action('transform', p.salvo ? 'blocked' : shift.state, shift.progress, p.salvo ? 'SALVO' : shift.text)
+  el('transform').setAttribute('aria-pressed', String(p.down))
+  el('transform').setAttribute('aria-label', p.down ? 'Take off' : 'Land and transform')
   el('transform').querySelector('.hudIcon')!.className = 'hudIcon icon-' + (p.down ? 'flight' : 'land')
   el('transform').querySelector('small')!.textContent = p.down ? 'FLY' : 'LAND'
   const skill = cooldownHUD(

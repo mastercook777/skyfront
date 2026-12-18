@@ -36,3 +36,41 @@ for (const role of ['commander', 'pilot'])
     await expect(page.locator('#deckDialog')).toBeVisible()
     expect(errors).toEqual([])
   })
+for (const width of [390, 360, 844])
+  test('Hold stick while landing and taking off at ' + width, async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile')
+    const rotated = width < 500
+    const height = width === 360 ? 740 : rotated ? 844 : 390
+    await page.setViewportSize({ width, height })
+    await page.goto('/breakwater.html?role=' + (width === 360 ? 'pilot' : 'commander'))
+    await expect(page.locator('#app')).toHaveAttribute('data-rotation', rotated ? 'clockwise' : 'native')
+    if (width === 360) await page.tap('#bs')
+    await page.tap('#deckLaunch')
+    await page.tap('#skip')
+    await expect(page.locator('body')).toHaveAttribute('data-state', 'live')
+    const point = async (id: number, q: string) => {
+      const r = (await page.locator(q).boundingBox())!
+      return { id, x: r.x + r.width / 2, y: r.y + r.height / 2 }
+    }
+    const joy = await point(1, '#stick'),
+      button = await point(2, '#transform')
+    joy[rotated ? 'y' : 'x'] += 10
+    const session = await page.context().newCDPSession(page)
+    const touch = (type: 'touchStart' | 'touchEnd', ...touchPoints: (typeof joy)[]) =>
+      session.send('Input.dispatchTouchEvent', { type, touchPoints })
+    await touch('touchStart', joy)
+    for (const target of ['MECH MODE', 'FLIGHT MODE']) {
+      await touch('touchStart', joy, button)
+      await touch('touchEnd', button)
+      await expect(page.locator('#mode')).toHaveText(target)
+      await expect(page.locator('#knob')).toHaveAttribute('style', /translate\([1-9]/)
+    }
+    await touch('touchEnd')
+    await page.setViewportSize({ width: height, height: width })
+    await expect(page.locator('#app')).toHaveAttribute('data-rotation', rotated ? 'native' : 'clockwise')
+    await page.tap('#transform')
+    await expect(page.locator('#mode')).toHaveText('MECH MODE')
+    await page.tap('#lab')
+    await page.tap('#resume')
+    await expect(page.locator('body')).toHaveAttribute('data-state', 'live')
+  })

@@ -66,7 +66,8 @@ export const presets = [
   ['infantry', 'tank', 'helicopter', 'aa', 'artillery'],
 ]
 const toward = (a: P, b: P) => Math.atan2(b.x - a.x, b.z - a.z)
-const near = (a: P, b: P, r: number) => Math.abs(a.x - b.x) <= r && Math.abs(a.z - b.z) <= r && dist(a, b) <= r
+const near = (a: P, b: P, r: number) =>
+  Math.abs(a.x - b.x) <= r && Math.abs(a.z - b.z) <= r && dist(a, b) <= r
 const dec = (n: number) => (Math.max(0, n - dt) < 1e-7 ? 0 : n - dt)
 export class Body {
   hp: number
@@ -603,7 +604,8 @@ export class Battle {
       return false
     const u = this.troops
       .filter(
-        (u) => u.alive && u.s === h.s && !u.air && (!wanted || wanted === u) && near(u, h, FIELD_PICKUP_RADIUS),
+        (u) =>
+          u.alive && u.s === h.s && !u.air && (!wanted || wanted === u) && near(u, h, FIELD_PICKUP_RADIUS),
       )
       .sort((a, b) => dist(h, a) - dist(h, b))[0]
     if (!u) return false
@@ -830,7 +832,8 @@ export class Battle {
   siege(v: Siege) {
     const hq = this.team(-v.s).hq,
       nearby = this.enemies(v, L.range).filter((q) => !q.air)
-    const threat = nearby.find((q) => q.kind === 'hq') ?? nearby.find((q) => q.kind === 'gun' && q.x * v.s > 0)
+    const threat =
+      nearby.find((q) => q.kind === 'hq') ?? nearby.find((q) => q.kind === 'gun' && q.x * v.s > 0)
     if (nearby.includes(hq)) this.round.atHQ ||= this.time
     v.secondary = nearby.filter((q) => near(v, q, 10)).sort((a, b) => dist(v, a) - dist(v, b))[0]
     if (v.secondary && !v.cool) {
@@ -952,7 +955,10 @@ export class Battle {
       return assign('DEFEND HQ', advance(base, home[0], 7))
     if (h.retreat) {
       const pads = this.posts.filter((p) => p.owner === s && p.link && !p.jam).map((p) => p.pad)
-      return assign('REPAIR', [...pads, pt(-73 * s, pilot ? 4 : -4)].sort((a, b) => dist(a, h) - dist(b, h))[0])
+      return assign(
+        'REPAIR',
+        [...pads, pt(-73 * s, pilot ? 4 : -4)].sort((a, b) => dist(a, h) - dist(b, h))[0],
+      )
     }
     if (h.collect.length || h.bay.length) {
       h.collect = h.collect.filter((u) => u.alive && this.time < h.collectUntil)
@@ -1014,13 +1020,17 @@ export class Battle {
     if (pilot && transport) return assign('INTERDICT', transport)
     const weak = this.posts.find(
       (p) =>
-        p.owner === -s && this.aces.some((q) => q.s === -s && q.repair && near(q, p.pad, 5)) && near(p, h, 28),
+        p.owner === -s &&
+        this.aces.some((q) => q.s === -s && q.repair && near(q, p.pad, 5)) &&
+        near(p, h, 28),
     )
     if (weak && pilot) return assign('DENY REPAIR', weak.pad)
     const front = this.post(-36 * s, lane),
       far = this.post(36 * s, lane)
     const push =
-      (front.owner === s && far.owner === s) || foe.hp < 270 || (this.time > 110 && this.pressure(s, lane) > 3)
+      (front.owner === s && far.owner === s) ||
+      foe.hp < 270 ||
+      (this.time > 110 && this.pressure(s, lane) > 3)
     if (push) return assign('STRIKE HQ', pt(72 * s, Math.sign(lane) * 6))
     const post = front.owner === s ? far : front
     const threat = this.objects
@@ -1075,9 +1085,10 @@ export class Battle {
     const hero = h.hero,
       s = h.s
     h.pickup = dec(h.pickup)
+    if (i.transform && h.salvo && h === this.player) this.say('Takeoff locked during salvo', 3)
     if (i.transform && !h.salvo) {
       if (!h.down && !land(h, true)) {
-        if (h === this.player) this.say('Open water or cover • stay airborne', 3)
+        if (h === this.player) this.say('No landing • move over clear deck', 3)
       } else {
         h.down = !h.down
         this.fx('shift', h)
@@ -1135,7 +1146,8 @@ export class Battle {
             : Math.hypot(h.vx, h.vz) > 0.2
               ? Math.atan2(h.vx, h.vz)
               : h.angle
-      h.angle += Math.atan2(Math.sin(aim - h.angle), Math.cos(aim - h.angle)) * (h.focus && heavy ? 0.45 : 0.23)
+      h.angle +=
+        Math.atan2(Math.sin(aim - h.angle), Math.cos(aim - h.angle)) * (h.focus && heavy ? 0.45 : 0.23)
     }
     if (i.release && ready) {
       if (heavy) {
@@ -1166,7 +1178,9 @@ export class Battle {
       return
     }
     const target = foes.find((q) =>
-      h.air ? !h.form && q.kind !== 'hq' && inAirCone(h, h.angle, q) : near(q, h, 14) && !q.air && clear(h, q),
+      h.air
+        ? !h.form && q.kind !== 'hq' && inAirCone(h, h.angle, q)
+        : near(q, h, 14) && !q.air && clear(h, q),
     )
     h.aim = target
     const melee = (b: Body) => ({

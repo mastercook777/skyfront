@@ -10,6 +10,12 @@ battle.ts adapts shared hero, combat, production, capture, squad, Last Stand and
 
 port.ts, landing.ts and view.ts own instanced scenery, rigs, effects, camera and rendering. shell.ts and hud.ts bind production UI assets, C-Lite components, world meters, warnings and debrief. Keep map-specific layout changes in theme.css. Radio uses the battle track plus procedural event cues. New calls use text.
 
+## Mobile and scenery · 386
+
+screen.ts passes the visual viewport to the shared immersive helpers. Portrait touch rotates the entire production surface clockwise. Keep the WebGL canvas, labels, menu scroll, joystick and drag aim in logical coordinates. Do not rely on synthesized clicks for a second finger. Regression sequence in e2e/breakwater.spec.ts starts at 390 × 844, 360 × 740 and 844 × 390, holds the stick through landing and takeoff, then reverses the viewport and lands again. The 385 single tap check did not catch the issue. Also check a physically locked device when available.
+
+dockyard.ts builds hulls, equipment and structural details. pavement.ts paints the seeded wear pass. The deck alpha mips supply the shoreline to the water shader. The sun renders a static shadow map once. signals.ts handles the offshore rotors, capture beacon and contact textures. Flight clearance is visual. map.ts remains authoritative for land, cover and traffic.
+
 ## Reproduction
 
 Run npm test, npm run build, the Breakwater Playwright spec and npx vite-node scripts/breakwater-balance.ts. The latter outputs seeded full simulations and isolated siege controls under output/breakwater. Reports separate browser automation and fixtures from regular play.

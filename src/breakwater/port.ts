@@ -1,4 +1,7 @@
 import * as T from 'three'
+import { signals } from './signals'
+import { dockyard } from './dockyard'
+import { weather, dice } from './pavement'
 import { cover, decks, docks, lanes, octagon, places, sides, id, pt, dist } from './map'
 import { Battle } from './battle'
 
@@ -98,6 +101,7 @@ export function ring(
   return m
 }
 function surface() {
+  const random = dice(150)
   const canvas = document.createElement('canvas')
   canvas.width = 4096
   canvas.height = 2560
@@ -165,9 +169,9 @@ function surface() {
       rect(x, z, 9, 7, '#3d4d59')
       rect(x, z, 8.65, 6.65, '#788489')
       for (let i = -2; i <= 2; i++) line(x + i * 1.5, z - 3, x + i * 1.5 - 1.8 * s, z + 3, 0.23, '#edd39c')
-      text(k === 1 ? 'S' : 'N', x, z, 4)
+      text(k === 1 ? 'S' : 'N', x, z + 1.1 * k, 2.1)
     }
-    text(s === -1 ? '01' : '02', s * 82, 14, 6)
+    text(s === -1 ? '01' : '02', s * 71, 17, 4.4)
   }
   rect(0, 36, 101, 16, '#465465')
   for (const z of lanes) {
@@ -230,18 +234,12 @@ function surface() {
   text('B', 0, 0, 7, '#ffd98c')
   for (let x = -90; x <= 90; x += 3)
     for (let z = -54; z <= 54; z += 3) {
-      rect(x + 1.5, z + 1.5, 2.97, 2.97, 'rgba(20,38,52,' + 0.08 * Math.random() + ')')
+      rect(x + 1.5, z + 1.5, 2.97, 2.97, 'rgba(20,38,52,' + 0.08 * random() + ')')
       line(x, z, x + 3, z, 0.032, '#24394766')
       line(x, z, x, z + 3, 0.032, '#25354066')
     }
   for (let i = 0; i < 65000; i++)
-    rect(
-      Math.random() * 182 - 91,
-      Math.random() * 112 - 56,
-      Math.random() * 0.3,
-      0.06,
-      i % 2 ? '#22293326' : '#ffffff17',
-    )
+    rect(random() * 182 - 91, random() * 112 - 56, random() * 0.3, 0.06, i % 2 ? '#22293326' : '#ffffff17')
   // Bake contact and directional shadows into the deck texture.
   for (const p of [
     ...cover,
@@ -271,36 +269,60 @@ function surface() {
       }
     }
   }
+  weather(c)
   const map = new T.CanvasTexture(canvas)
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 4
   const mesh = new T.Mesh(
     new T.PlaneGeometry(4096 / 22, 2560 / 22),
-    new T.MeshBasicMaterial({ map, alphaTest: 0.5 }),
+    new T.MeshStandardMaterial({ map, alphaTest: 0.5, roughness: 0.87, metalness: 0.055 }),
   )
   mesh.rotation.x = -Math.PI / 2
   return mesh
 }
-function water() {
+function water(map: T.Texture) {
   const mat = new T.ShaderMaterial({
-    uniforms: { time: { value: 0 } },
+    uniforms: { time: { value: 0 }, deck: { value: map } },
     vertexShader: `
  varying vec2 p;
  void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `
  varying vec2 p;uniform float time;
+ uniform sampler2D deck;
  float hash(vec2 a){return fract(sin(dot(a,vec2(127.1,311.7)))*43758.545);}
  float noise(vec2 a){vec2 i=floor(a),u=fract(a);u=u*u*(3.-2.*u);
  return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+1.),u.x),u.y);}
  void main(){
- vec2 a=p*vec2(.47,1.45);float t=time*.52;
+ vec2 a=p*vec2(.34,.98);float t=time*.44;
  float n=noise(a+vec2(t,-t))*.46+noise(a*2.4-t)*.29+noise(a*5.+t)*.16+noise(a*10.-t)*.09;
  float w=noise(p*.105+t*.13);
- float d=min(46.-abs(p.x),min(p.y+28.,24.-p.y));
- float b=max(max(abs(p.x)-12.,abs(p.y)-11.),(abs(p.x)+abs(p.y)-18.)*.707);
- d=min(d,b);
- d=min(d,max(abs(abs(p.x)-36.)-9.5,abs(abs(p.y)-36.)-16.));d=min(d,max(abs(abs(p.x)-18.)-6.,abs(23.-abs(p.y))-5.));float foam=(1.-smoothstep(0.,2.1,max(0.,d)+.5*n))*step(-1.,d);
- vec3 col=mix(vec3(.035,.22,.32),vec3(.088,.454,.537),n*.74+w*.55)+vec3(.17,.26,.26)*smoothstep(.66,.85,n)+foam*vec3(.42,.71,.69)*smoothstep(.32,.69,n);
+ float ripple=noise(p*vec2(1.31,3.74)+vec2(t,-t)*1.3);
+ float glint=pow(max(0.,1.-abs(n+.18*ripple-.86)*6.),3.);
+ // Alpha mip levels give the reflected quay footprint at three scales.
+ vec2 uv=.5+(p+vec2(n-.5,w-.5)*1.5)*vec2(22./4096.,22./2560.);
+ float edge=1.-smoothstep(.49,.55,max(abs(uv.x-.5),abs(uv.y-.5)));
+ float shelf=textureLod(deck,uv,8.).a*edge;
+ float pier=textureLod(deck,uv,6.6).a*edge;
+ float wall=textureLod(deck,uv,5.65).a*edge;
+ float swell=noise(p*.047+vec2(.023*t,.09*t));
+ float sun=pow(max(0.,1.-abs(p.x*.031+p.y*.018+.5+(w-.5)*.21)),3.);
+ float wave=smoothstep(.55,.82,n);
+ vec3 col=mix(vec3(.025,.115,.209),vec3(.062,.36,.435),swell*.63+n*.52+w*.17);
+ col+=vec3(.008,.23,.205)*min(1.,shelf*2.6);
+ col+=vec3(.13,.21,.215)*(wave+.2*w);
+ col+=sun*(.028+vec3(.44,.43,.29)*smoothstep(.59,.83,n));
+ col*=1.-.65*smoothstep(.12,.48,pier);
+ float wash=sin(pier*24.-3.*t+n*7.+w*6.)*.5+.5;
+ float foam=(smoothstep(.11,.38,pier)*(.26+wash*.64)+.28*wall)*smoothstep(.21,.68,n);
+ col=mix(col,vec3(.77,1.,.97),foam);
+ col+=vec3(.88,.91,.88)*smoothstep(.747,.838,n)*(.2+sun);
+
+ // The outer moorings fall outside the painted ground plane.
+ vec2 q=vec2(abs(abs(p.x)-98.)-4.5,abs(p.y-2.)-17.);
+ float hull=max(q.x+max(0.,p.y-12.)*.44,q.y)+.86*(ripple-.5);
+ col*=.44+.56*smoothstep(.4,3.9,hull);
+ col+=vec3(.22,.43,.41)*(1.-smoothstep(.28,1.49,hull))*smoothstep(.13,.73,ripple);
+ col+=vec3(1.,.93,.73)*glint*(.18+.47*sun);
  gl_FragColor=vec4(col,1.);
  }`,
   })
@@ -310,8 +332,24 @@ function water() {
   return mesh
 }
 export function harbor(scene: T.Scene, b: Battle) {
-  const wet = water()
-  scene.add(wet, surface())
+  const floor = surface(),
+    wet = water(floor.material.map!)
+  floor.receiveShadow = true
+  scene.add(wet, floor)
+  // Moving cloud cover and a warm key light break up the industrial paving.
+  floor.material.onBeforeCompile = (shader) => {
+    shader.uniforms.tideTime = wet.material.uniforms.time
+    shader.fragmentShader =
+      'uniform float tideTime;\n' +
+      shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+     vec2 m=vMapUv*vec2(17.,10.)+vec2(-.048,.035)*tideTime;
+     float cloud=smoothstep(-.5,1.7,sin(m.x+m.y*.59)+cos(m.y*1.7-.26*m.x)+.3*sin(m.y*3.2+m.x*2.4));
+     diffuseColor.rgb*=mix(vec3(1.10,1.07,1.02),vec3(.66,.75,.9),.84*cloud);
+    `,
+      )
+  }
   const k = new Kit(scene),
     box = k.box.bind(k)
   for (const poly of [...decks, octagon]) {
@@ -377,6 +415,7 @@ export function harbor(scene: T.Scene, b: Battle) {
       }
     }
     for (const z of [-48, -24]) {
+      if (z === -48 && Math.abs(Math.abs(x) - 36) < 10) continue
       box(x, -0.71, z, 0.64, 1.6, 1.13, ink)
       box(x, 0.15, z, 0.54, 0.29, 0.6, amber)
     }
@@ -403,7 +442,7 @@ export function harbor(scene: T.Scene, b: Battle) {
     const x = 27 * s,
       z = -50
     box(x, -1, z, 6, 1.95, 6, steel)
-    box(0, -1, -54, 41, 1.5, 8, steel)
+    if (s === 1) box(0, -1, -54, 41, 1.5, 8, steel)
     for (const a of sides) {
       box(x + 2 * a, 0.6, z, 1.6, 1.2, 4.8, ink)
       k.beam([x + 2 * a, 0.4, z], [x + a * 0.9, 6.1, z], 0.65, amber)
@@ -466,13 +505,12 @@ export function harbor(scene: T.Scene, b: Battle) {
     k.cyl(hx, 6.33, 0, 1.3, 0.34, steel, true)
     k.cyl(hx, 6.86, 0, 0.39, 1.14, silver)
 
-    for (const a of sides)
-      for (let j = -6; j < 7; j++) {
-        const x = s * 88,
-          z = j * 2.3
-        box(x, 0.36, z, 0.55, 0.72, 0.24, steel)
-        box(x, 0.79, z, 0.42, 0.12, 0.2, 0xfff4aa)
-      }
+    for (let j = -6; j < 7; j++) {
+      const x = s * 88,
+        z = j * 2.3
+      box(x, 0.36, z, 0.55, 0.72, 0.24, steel)
+      box(x, 0.79, z, 0.42, 0.12, 0.2, 0xfff4aa)
+    }
     for (const p of places.filter((p) => p.x * s > 0)) {
       const sign = Math.sign(p.z)
       for (const a of sides) {
@@ -527,9 +565,14 @@ export function harbor(scene: T.Scene, b: Battle) {
     box(x, 0.58, z, 2, 0.13, 0.4, 0xfff4aa, a)
     box(x, -1, z, 3.6, 1.8, 2.6, ink, a)
   }
-  k.cyl(0, 0.09, 0, 1.35, 0.18, ink, true)
-  k.cyl(0, 0.22, 0, 0.85, 0.12, amber)
+  dockyard(k)
+  const animate = signals(scene, k, b)
   k.finish()
+  scene.traverse((o) => {
+    if (o instanceof T.InstancedMesh && o.material === finish) {
+      o.castShadow = o.receiveShadow = true
+    }
+  })
   const core = ring(scene, 0, 0, 8, 0.34, amber)
   const lights = b.posts.map((p) => [
     ring(scene, p.x, p.z, 5.45, 0.32, ivory),
@@ -537,6 +580,7 @@ export function harbor(scene: T.Scene, b: Battle) {
   ])
   return (time: number) => {
     radars.forEach((m, i) => (m.rotation.y = (i ? 1 : -1) * time * 0.93))
+    animate(time)
     wet.material.uniforms.time.value = time
     core.material.color.setHex(
       b.phase === 'warning'

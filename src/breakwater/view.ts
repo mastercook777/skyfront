@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { footprint } from './signals'
+import { screenSize, logicalRect } from './screen'
 import { heroHealthPosition } from '../hero-health'
 import {
   createVanguardAircraft,
@@ -19,8 +21,33 @@ import { dist, clamp, pt, land, type P } from './map'
 const TAU = Math.PI * 2
 export const tint = (s: number) => (s === 1 ? '#52cdff' : s === -1 ? '#ff8750' : '#dbdfd6')
 const at = (b: Body) => new T.Vector3(b.x, b.y, b.z)
+export function flightHeight(h: Ace) {
+  const x = Math.abs(h.x)
+  return (
+    5 +
+    5 *
+      Math.max(
+        clamp((12 - Math.hypot(x - 81, h.z)) * 0.18),
+        1.78 * clamp((13 - Math.hypot(x - 27, h.z + 50)) * 0.144),
+        1.28 * clamp((10 - Math.hypot(x - 12, h.z - 27)) * 0.17),
+        0.48 * clamp((8 - Math.hypot(x - 12, h.z - 45)) * 0.22),
+      )
+  )
+}
 function fighter(scene: T.Scene, h: Ace) {
   const root = group(scene)
+  const shadow = new T.Mesh(
+    new T.PlaneGeometry(h.heavy ? 9.4 : 8.8, 9.4),
+    new T.MeshBasicMaterial({
+      map: footprint(h.heavy),
+      transparent: true,
+      depthWrite: false,
+      color: 0x071627,
+    }),
+  )
+  shadow.rotation.order = 'YXZ'
+  shadow.rotation.x = -Math.PI / 2
+  scene.add(shadow)
   const heavy = h.heavy ? createBastion(false) : null
   const plane = heavy ? null : createVanguardAircraft(false, false),
     mech = heavy ? null : createVanguardMech()
@@ -35,6 +62,16 @@ function fighter(scene: T.Scene, h: Ace) {
     bank = 0
   return (t: number, dt: number, fly: number, show: boolean) => {
     root.visible = h.alive && show
+    shadow.visible = root.visible && h.form < 0.92
+    if (shadow.visible) {
+      const f = 1 - h.form
+      const x = h.x - h.s * fly * 17 + f * 2.75,
+        z = h.z + fly * (h.job === 'commander' ? -2 : 2) + f * 1.66
+      shadow.position.set(x, land({ x, z }, true) ? 0.047 : -1.48, z)
+      shadow.rotation.y = angle
+      shadow.material.opacity = 0.47 * f
+      shadow.scale.setScalar(0.57 + 0.43 * f)
+    }
     if (!root.visible) {
       last = h.distance
       return
@@ -45,8 +82,7 @@ function fighter(scene: T.Scene, h: Ace) {
       stride = clamp(speed / (heavy ? 8 : 12))
     const d = h.distance - last
     last = h.distance
-    const high = clamp((12 - Math.hypot(Math.abs(h.x) - 81, h.z)) * 0.18)
-    const y = (5 + Math.sin(t * 4) * 0.12 + fly * 8 + high * 5) * (1 - e)
+    const y = (flightHeight(h) + Math.sin(t * 4) * 0.12 + fly * 8) * (1 - e)
     root.position.set(h.x - h.s * fly * 17, y, h.z + fly * (h.job === 'commander' ? -2 : 2))
     const da = h.angle - angle
     angle = h.angle
@@ -105,7 +141,13 @@ export class View {
   effects: (Effect & { start: number })[] = []
   shadows = new T.InstancedMesh(
     new T.CircleGeometry(1, 20),
-    new T.MeshBasicMaterial({ color: 0x091826, transparent: true, opacity: 0.34, depthWrite: false }),
+    new T.MeshBasicMaterial({
+      map: footprint(),
+      color: 0x091826,
+      transparent: true,
+      opacity: 0.58,
+      depthWrite: false,
+    }),
     130,
   )
   constructor(
@@ -116,11 +158,22 @@ export class View {
     const s = this.scene
     s.background = new T.Color(0x7fafbf)
     s.fog = new T.Fog(0x97c1ce, 165, 330)
-    const key = new T.DirectionalLight(0xfff1da, 2.14)
-    key.position.set(-24, 47, 22)
-    const rim = new T.DirectionalLight(0xc2ecff, 1.16)
-    rim.position.set(20, 18, -30)
-    s.add(key, rim, new T.HemisphereLight(0xeaf5ff, 0x99a2ac, 1.74), this.shadows)
+    const key = new T.DirectionalLight(0xffe0b0, 3.4)
+    key.position.set(-122, 119, -75)
+    // One static shadow atlas for piers, buildings, cranes and railings.
+    key.castShadow = true
+    gl.shadowMap.enabled = true
+    gl.shadowMap.type = T.PCFSoftShadowMap
+    key.shadow.autoUpdate = false
+    key.shadow.needsUpdate = true
+    key.shadow.mapSize.set(2048, 2048)
+    key.shadow.normalBias = 0.065
+    key.shadow.bias = -0.00016
+    Object.assign(key.shadow.camera, { left: -108, right: 108, top: 88, bottom: -88, near: 60, far: 328 })
+    key.shadow.camera.updateProjectionMatrix()
+    const rim = new T.DirectionalLight(0xb8ddff, 1.09)
+    rim.position.set(16, 14, 30)
+    s.add(key, rim, new T.HemisphereLight(0xd2e7ff, 0x647891, 1.38), this.shadows)
     this.shadows.frustumCulled = false
     this.drawPort = harbor(s, b)
     this.drawShip = landing(s, b)
@@ -132,8 +185,8 @@ export class View {
     })
   }
   resize() {
-    const w = (this.w = innerWidth),
-      h = (this.h = innerHeight),
+    const w = (this.w = screenSize.width),
+      h = (this.h = screenSize.height),
       d = Math.min(devicePixelRatio, 1.4)
     const { gl, ctx, cam } = this
     gl.setPixelRatio(d)
@@ -149,13 +202,13 @@ export class View {
     return pt((1 + v.x) * this.w * 0.5, (1 - v.y) * this.h * 0.5)
   }
   render(dt: number, intro = 0, map = false, focus?: P, override?: number) {
-    if (innerWidth !== this.w || innerHeight !== this.h) this.resize()
+    if (screenSize.width !== this.w || screenSize.height !== this.h) this.resize()
     const { cam, b, scene, gl } = this,
       h = b.player
     const t = (this.clock += dt)
     const s = intro * intro * (3 - 2 * intro)
     const target = focus ?? (h.alive ? h : b.ally.alive ? b.ally : b.fleets[0].hq)
-    const half = override ?? (map ? Math.max(59, 96 / cam.aspect) : 25 - 7 * h.form)
+    const half = override ?? (map ? Math.max(59, 96 / cam.aspect) : 22.5 - 6.7 * h.form)
     const a = map || override || !this.b.ticks ? 1 : 1 - Math.exp(-dt * 6)
     this.zoom += (half - this.zoom) * a
     this.cx += (target.x + (target === h ? h.vx * 0.36 : 0) - this.cx) * a
@@ -228,7 +281,7 @@ export class View {
     let n = 0
     for (const o of [...b.aces, ...b.troops, ...b.fleets.map((q) => q.hq), ...(b.lev ? [b.lev] : [])]) {
       if (!o.hp || o.carried) continue
-      if (!o.alive) continue
+      if (!o.alive || (o instanceof Ace && o.form < 0.45)) continue
       const size =
         o instanceof Ace
           ? 2.25
@@ -266,7 +319,8 @@ export class View {
       'battleAlert',
       'postHud',
     ]
-      .map((id) => document.getElementById(id)?.getBoundingClientRect())
+      .map((id) => document.getElementById(id))
+      .map((n) => (n ? logicalRect(n) : undefined))
       .filter((r): r is DOMRect => !!r?.width && r.width < this.w * 0.92)
   }
   overlay() {
@@ -281,7 +335,13 @@ export class View {
     if (document.getElementById('worldLabels'))
       for (const ace of b.aces) {
         if (!ace.alive) continue
-        const p = heroHealthPosition(this.cam, { x: ace.x, z: ace.z, y: 5 * (1 - ace.form) }, ace.form, w, h)
+        const p = heroHealthPosition(
+          this.cam,
+          { x: ace.x, z: ace.z, y: flightHeight(ace) * (1 - ace.form) },
+          ace.form,
+          w,
+          h,
+        )
         if (p.visible) positions.push(pt(p.x, p.y - 9), pt(p.x, p.y - 24))
       }
     const badge = (p: P, y: number, str: string, col: string, ratio = -1) => {
@@ -457,6 +517,7 @@ export class View {
   }
   dispose() {
     this.scene.traverse((o) => {
+      if (o instanceof T.DirectionalLight) o.shadow.dispose()
       if (o instanceof T.Mesh || o instanceof T.Line || o instanceof T.Points) {
         o.geometry.dispose()
         if (o instanceof T.InstancedMesh) o.dispose()

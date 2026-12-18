@@ -1,3 +1,5 @@
+import { logicalDelta, stickVector } from '../immersive'
+import { screenSize } from './screen'
 import '../gamepad.css'
 import '../respawn.css'
 import '../squad.css'
@@ -40,6 +42,7 @@ let last = 0,
   card = 0
 let joy = pt(0, 0),
   stick = -1,
+  loadingPointer = -1,
   aim = -1,
   anchor = pt(0, 0),
   input = controls(),
@@ -50,7 +53,7 @@ const button = (id: string, fn: () => void) => {
 function clear() {
   keys.clear()
   input = controls()
-  stick = aim = -1
+  stick = aim = loadingPointer = -1
   joy = pt(0, 0)
   el('knob').style.transform = 'translate(0px,0px)'
   pad.reset()
@@ -404,9 +407,19 @@ button('skip', handoff)
 button('pause', pause)
 button('up', upgrade)
 button('map', () => (map = !map))
-button('transform', () => (input.transform = true))
-button('drop', () => (input.drop = true))
-button('active', () => (input.active = true))
+// Secondary touches do not synthesize clicks. Consume each action on press,
+// keeping native keyboard and assistive activation without a second toggle.
+for (const key of ['transform', 'drop', 'active'] as const) {
+  const node = el(key)
+  node.onpointerdown = (e) => {
+    if (state !== 'live' || e.button !== 0) return
+    e.preventDefault()
+    input[key] = true
+  }
+  node.onclick = (e) => {
+    if (!e.detail && state === 'live') input[key] = true
+  }
+}
 function select(z: number) {
   if (!el('choice').hidden && state === 'live') b.select(z)
 }
@@ -467,33 +480,44 @@ listen.addEventListener('pointerdown', (e) => {
   usePad = false
   if (state !== 'live') return
   const target = e.target as HTMLElement
-  if (target.closest('#stick')) stick = e.pointerId
-  if (target.closest('#load') || (role === 'commander' && e.button === 0 && target.id === 'sea'))
+  if (stick === -1 && target.closest('#stick')) stick = e.pointerId
+  if (
+    loadingPointer === -1 &&
+    (target.closest('#load') ||
+      (role === 'commander' && e.pointerType === 'mouse' && e.button === 0 && target.id === 'sea'))
+  ) {
+    loadingPointer = e.pointerId
     input.load = true
-  if (target.closest('#missile') || e.button === 2) {
+  }
+  if (aim === -1 && (target.closest('#missile') || e.button === 2)) {
     aim = e.pointerId
     anchor = pt(e.clientX, e.clientY)
     input.fire = true
   }
-  if (stick === e.pointerId || aim === e.pointerId || target.closest('#load')) {
+  if (stick === e.pointerId || aim === e.pointerId || loadingPointer === e.pointerId) {
     target.setPointerCapture(e.pointerId)
     point(e)
   }
 })
 function point(e: PointerEvent) {
   if (stick === e.pointerId) {
-    const r = el('stick').getBoundingClientRect(),
-      x = e.clientX - r.left - r.width / 2,
-      z = e.clientY - r.top - r.height / 2,
-      d = Math.max(r.width * 0.32, Math.hypot(x, z))
-    joy = pt(x / d, z / d)
+    const base = el('stick'),
+      r = base.getBoundingClientRect()
+    joy = stickVector(
+      e.clientX - r.left - r.width / 2,
+      e.clientY - r.top - r.height / 2,
+      base.clientWidth,
+      base.clientHeight,
+      screenSize.rotated,
+    )
     el('knob').style.transform = 'translate(' + joy.x * 53 + '%,' + joy.z * 53 + '%)'
   }
   if (aim === e.pointerId) {
     const mouse = e.buttons === 2,
       x = e.clientX - (mouse ? innerWidth / 2 : anchor.x),
       z = e.clientY - (mouse ? innerHeight / 2 : anchor.z)
-    if (Math.hypot(x, z) > 9) input.aim = Math.atan2(x, z)
+    const d = logicalDelta(x, z, screenSize.rotated)
+    if (Math.hypot(x, z) > 9) input.aim = Math.atan2(d.x, d.y)
   }
 }
 listen.addEventListener('pointermove', point)
@@ -509,7 +533,10 @@ for (const event of ['pointerup', 'pointercancel'] as const)
       input.fire = false
       input.release = event === 'pointerup'
     }
-    if (e.pointerType === 'mouse' || (e.target as Element)?.closest?.('#load')) input.load = false
+    if (e.pointerId === loadingPointer) {
+      loadingPointer = -1
+      input.load = false
+    }
   })
 listen.addEventListener('blur', () => {
   clear()
@@ -639,8 +666,61 @@ function loop(now: number) {
   }
   raf = requestAnimationFrame(loop)
 }
-layout()
-listen.addEventListener('resize', layout)
+// Scroll along the player's vertical axis even with orientation lock enabled.
+for (const pane of document.querySelectorAll<HTMLElement>('#bwBody,.resultBody,#modal,#heroChoices')) {
+  let drag: number | undefined,
+    origin = 0,
+    scroll = 0,
+    scroller = pane
+  pane.addEventListener(
+    'touchstart',
+    (e) => {
+      if (!screenSize.rotated || e.touches.length !== 1) return
+      drag = e.touches[0].identifier
+      origin = e.touches[0].clientX
+      scroller = pane.querySelector<HTMLElement>('.dialog') ?? pane
+      scroll = scroller.scrollTop
+    },
+    { passive: true },
+  )
+  pane.addEventListener(
+    'touchmove',
+    (e) => {
+      const t = Array.from(e.changedTouches).find((t) => t.identifier === drag)
+      if (
+        !screenSize.rotated ||
+        !t ||
+        Math.abs(t.clientX - origin) < 4 ||
+        scroller.scrollHeight <= scroller.clientHeight
+      )
+        return
+      if (e.cancelable) e.preventDefault()
+      scroller.scrollTop = scroll + t.clientX - origin
+    },
+    { passive: false },
+  )
+  for (const type of ['touchend', 'touchcancel'] as const)
+    pane.addEventListener(type, () => {
+      drag = undefined
+    })
+}
+function resize() {
+  const previous = screenSize.rotated
+  layout()
+  if (previous !== screenSize.rotated) {
+    clear()
+    acc = 0
+  }
+  if (view) {
+    view.resize()
+    refresh = 0
+  }
+}
+resize()
+listen.addEventListener('resize', resize)
+listen.addEventListener('orientationchange', resize)
+listen.addEventListener('pageshow', resize)
+scope.events(window.visualViewport)?.addEventListener('resize', resize)
 configure()
 phase('prep')
 raf = requestAnimationFrame(loop)

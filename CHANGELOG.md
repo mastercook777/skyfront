@@ -1,3 +1,8 @@
+## v0.5.386 — Breakwater touch and harbor
+- Use the production landscape surface from briefing through results. Map the stick, missile drag, scroll gestures, WebGL and labels to the same axes.
+- Accept transform, drop and active skill presses while another finger is steering. Add simultaneous touch and orientation change tests.
+- Rebuild harbor silhouettes with moored frigates, rock berms, gantry bracing, bridge stays and island hardware. Add deck weathering, moving cloud cover, coastal foam, static cast shadows and folding airframe shadows.
+
 ## v0.5.385 — Breakwater field review
 - Separate island and Last Stand warnings. Update landing, holding and spectator instructions as the pilot changes state.
 - Refine harbor defenses, carrier approach, armored cooling vents, debris and dual railgun muzzle alignment.
