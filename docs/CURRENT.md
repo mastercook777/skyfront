@@ -1,4 +1,4 @@
-# Current handoff — v0.5.403
+# Current handoff — v0.5.404
 
 Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -9,6 +9,8 @@ Updated 2026-12-18. [Production](https://mastercook777.github.io/skyfront/) · [
 ## Breakwater · 2v2
 
 Lab only. [Commander](https://mastercook777.github.io/skyfront/breakwater.html?role=commander) · [Pilot](https://mastercook777.github.io/skyfront/breakwater.html?role=pilot). [Mode contract and balance evidence](modules/breakwater.md). Versions 386–388 improved the harbor, restored locked landscape and two-thumb transformation, and corrected landing feedback. Keep the main menu unchanged.
+
+**404 · HQ defense.** Test both diagonal approaches. A ground column draws the second pilot already near home and transports can deploy before touching down. Keep checking late returns from distant attacks separately.
 
 **403 · weapon origins.** Hold B while both bridge approaches fight. Offscreen cannons and repair beams now use the recorded shot coordinates. Check again after panning away from a visible battle.
 

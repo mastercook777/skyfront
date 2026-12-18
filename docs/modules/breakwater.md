@@ -14,6 +14,12 @@ port.ts, landing.ts and view.ts own the scene. shell.ts and hud.ts use productio
 
 Producer approved Operation Breakwater (A Take 1), generated with Suno, [song](https://suno.com/song/5d56e673-f162-45be-ae08-a29843146191). Exact downloaded master: `public/audio/breakwater/operation-breakwater-a1.mp3`, 4,409,583 bytes, 190.008 s, SHA-256 `e201840b45c083ec1361bb18b7abb20c41e91e2ce2df35301919bc315601df9e`. Free-plan asset approved only for this personal, non-monetized laboratory build; commercial use requires separate authorization. No changes to the opening or 1v1 music. Arm the media element on deploy, open its gain at live handoff and seek to zero. Preserve the existing 48% music level, 24% during radio, loop, pause and reset.
 
+## 404 checks
+
+The HQ regression in battle.test.ts starts both defenders in flight directly above their HQ. It mirrors seven attack formations over both teams and both diagonals. Test actual hits, including Bastion's salvo, after a legal landing. With seed 7351 the last pilot touched down by 1.20 s and both had inflicted damage by 1.80 s in all 28 cases. The longest initial interval with both in full flight was 0.47 s. In the 401 diagonal tank case (74, 8) both remained in flight for the full six-second observation. Test carried reinforcements separately.
+
+Repeat the 402 bot sample below on 404. Blue won 17 of 32, mean duration was 297 s, seven reached time limit. There were 84 confirmed HQ squad drops. Both pilots defended small groups for 81.5 team-seconds. Distant unassigned defense after a hit totaled 103.5 team-seconds. One 0.5 s sample counted a stale SECURE B goal on the respawn tick (seed 9146 at 303.5 s). Respawn resets the thinking timer and the next decision runs before movement. Watch for delayed return from a committed attack in human matches.
+
 ## 403 checks
 
 With a local Vite server on port 5173 and Playwright Chromium installed, run `node scripts/breakwater-emitters.mjs 5173`. The probe only instruments its own local test page. Hold B and compare the simulated shell, repair and AA event positions against the actual BattleFX inputs before the bridge enters view, on the bridge, then after troops move out of view again.

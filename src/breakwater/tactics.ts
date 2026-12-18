@@ -64,12 +64,27 @@ export function defense(b: Battle, h: Ace, mate: Ace) {
     (human(b, mate)
       ? mate.down && dist(mate, first) < 13 && mate.hp > mate.max * 0.25
       : cost(mate) < cost(h) || (cost(mate) === cost(h) && h.job === 'commander'))
-  if (!crisis && covered) return
+  // A pilot already over the base can join a push immediately without
+  // recalling a second responder from across the map. Finish close fights.
+  const hold =
+    here <= 22 &&
+    (attackers.length >= 3 ||
+      (attackers.length >= 2 &&
+        (attackers.filter((o) => o.aim === base).length >= 2 ||
+          (h.intent === 'DEFEND HQ' && h.down && dist(h, first) <= defaults.range))))
+  if (!crisis && !hold && covered) return
   if (here > 30 && h.bay.length && h.cargoGoal && dist(h, h.cargoGoal) < 18 && base.hp > 200) return
   // A seven-metre radial offset is still inside the rectangular HQ on
   // diagonals. Land on the apron and cover different sides under siege.
-  const z = clamp(first.z * 0.6 + (h.job === 'pilot' ? 2 : -2), -10, 10)
-  return approach(b, h, pt(-72 * h.s, z), first)
+  const flank = h.job === 'pilot' ? 1 : -1
+  const target =
+    (hold && mate.intent === 'DEFEND HQ' && first.kind !== 'leviathan'
+      ? attackers.find((o) => o.z * flank > 4 && first.z * flank < -4)
+      : undefined) ?? first
+  const z = clamp(target.z * 0.6 + flank * 2, -10, 10)
+  const apron = pt(-72 * h.s, z)
+  // Close to gun range even against artillery on the outer approach.
+  return approach(b, h, dist(apron, target) > 12 ? pt(-68 * h.s, clamp(target.z, -15, 15)) : apron, target)
 }
 
 // Decide by remaining contest time and actual participation. Two friendly

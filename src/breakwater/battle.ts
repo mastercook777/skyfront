@@ -1049,7 +1049,10 @@ export class Battle {
     }
     h.retreat = h.hp / h.max < (h.retreat ? 0.85 : 0.26)
     const defend = defense(this, h, mate)
-    if (defend) return assign('DEFEND HQ', defend)
+    if (defend) {
+      h.collect = []
+      return assign('DEFEND HQ', defend)
+    }
     if (h.retreat) {
       const pads = this.posts.filter((p) => p.owner === s && p.link && !p.jam).map((p) => p.pad)
       return assign(
@@ -1224,19 +1227,34 @@ export class Battle {
     }
     const d = dist(h.goal, h),
       lift = h.intent === 'LOAD' || h.intent === 'DROP' || h.intent === 'INTERDICT'
+    // Do not fly past a clear shot just to reach a waypoint on the other
+    // side of HQ. The same landing, drop and weapon checks still apply.
+    const defending = h.intent === 'DEFEND HQ'
+    const canFightHere =
+      defending &&
+      d < 16 &&
+      this.canLand(h) &&
+      this.enemies(h, defaults.range).some((o) => !o.air && clear(h, o))
     const fly =
-      lift ||
-      d > 16 ||
-      !this.surface(h.goal) ||
-      (d > 6 && (!this.surface(advance(h, h.goal, 5)) || !clear(h, h.goal, 0.6)))
+      !canFightHere &&
+      (lift ||
+        d > 16 ||
+        !this.surface(h.goal) ||
+        (d > 6 && (!this.surface(advance(h, h.goal, 5)) || !clear(h, h.goal, 0.6))))
     if (
       (!h.form || h.form === 1) &&
       !h.salvo &&
       (this.time - h.lastShift >= 1.65 || h.intent === 'SECURE B' || h.intent === 'DEFEND HQ')
     ) {
-      if ((h.down && fly) || (!h.down && !fly && d < 6 && this.canLand(h) && clear(h, h.goal, 0.5)))
+      if (
+        (h.down && fly) ||
+        (!h.down && (canFightHere || (!fly && d < 6 && this.canLand(h) && clear(h, h.goal, 0.5))))
+      )
         i.transform = true
-      if (i.transform) h.lastShift = this.time
+      if (i.transform) {
+        if (defending && !h.down && h.bay.length) this.drop(h)
+        h.lastShift = this.time
+      }
     }
     if (d > 1) {
       const amount = Math.min(1, d / 3) / d

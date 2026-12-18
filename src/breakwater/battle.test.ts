@@ -690,6 +690,64 @@ describe('Breakwater shared weapon sequencing', () => {
 })
 
 describe('Breakwater team tactics', () => {
+  it('lands and deals damage with both defenders when a ground column reaches HQ', () => {
+    // Same east and west defenses, both flanks. Start above the HQ roof
+    // where transforming is illegal. Measure actual hits including salvos.
+    const attacks = [
+      [74, 8, 6, 1],
+      [69, 12, 4, 1],
+      [72, 9, 3, 0],
+      [66, 8, 4, 2],
+      [71, 10, 6, 1],
+      [71, 0, 5, 1],
+      [74, 10, 3, 1],
+    ]
+    for (const s of sides)
+      for (const flank of sides)
+        for (const [x, z, n, card] of attacks) {
+          const b = new Battle('commander', 'vanguard', 7351, 0, 'script')
+          const pair = b.aces.filter((h) => h.s === s)
+          for (const a of b.aces) {
+            if (a.s === s) Object.assign(a, pt(-81 * s, 0))
+            else Object.assign(a, { hp: 0, timer: 10 })
+          }
+          for (const f of b.fleets) f.auto.fill(false)
+          b.troops = Array.from({ length: n }, (_, i) =>
+            Object.assign(
+              new Troop(
+                -s,
+                pt(-s * (x - (i % 2)), flank * (z + Math.floor(i / 2) * 0.5)),
+                deck[card],
+                flank * 36,
+              ),
+              { stage: 3 },
+            ),
+          )
+          const landed = new Set()
+          loop(84, () => {
+            b.tick()
+            for (const h of pair) if (h.form === 1) landed.add(h)
+          })
+          expect(landed.size).toBe(2)
+          loop(48, () => b.tick())
+          for (const h of pair) expect(h.damage).toBeGreaterThan(0)
+        }
+  })
+  it('deploys real cargo to relieve HQ before changing to ground combat', () => {
+    const b = fixture(),
+      h = b.ally
+    const passenger = new Troop(1, h, deck[1], 36)
+    b.troops = [passenger, ...[-1, 0, 1].map((d) => new Troop(-1, pt(-72, 9 + d), deck[1], 36))]
+    expect(b.load(h, passenger)).toBe(true)
+    h.cargoGoal = pt(74, 0)
+    b.tick()
+    expect(h.intent).toBe('DEFEND HQ')
+    expect(h.down).toBe(true)
+    expect(h.bay).toHaveLength(0)
+    expect(passenger.carried).toBe(false)
+    expect(passenger.fall).toBeGreaterThan(0)
+    expect(b.canDrop(passenger)).toBe(true)
+  })
   it('assigns a single responder with a legal firing position on both HQ diagonals', () => {
     for (const s of sides)
       for (const z of [-6, 6]) {

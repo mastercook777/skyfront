@@ -1,3 +1,7 @@
+## v0.5.404 — Breakwater · HQ defense
+
+- Commit nearby defenders to a ground push, drop carried reinforcements and land as soon as they have a legal firing position. Test time to landing and actual damage from both pilots under pressure.
+
 ## v0.5.403 — Breakwater · Offscreen fire
 
 - Use combat event positions for hidden or recycled emitters. Keep animated muzzle sockets for visible units. Covers repair beams, cannons, missiles and pilot weapons without changing damage or healing.
