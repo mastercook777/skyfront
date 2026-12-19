@@ -7,6 +7,7 @@
 - [HISTORY-TECH.md](HISTORY-TECH.md)：历史纪年、技术世代、机体正式命名与旧代码兼容。
 - [UNIT-072.md](UNIT-072.md)：072 的历史、使命、徽章、母舰与组织框架。
 - [CAMPAIGN.md](CAMPAIGN.md)：两段式结构、核心人物暂定关系、模式定位及制作路线。
+- [LIFELINE.md](LIFELINE.md)：序章故事、阶段任务、专属非对称战场方向。
 - [工程美术规范](../modules/art-direction.md)：已验收 072 徽章造型、资产使用规则；不得因故事设定擅自重绘既有资产。
 
 ## 设定状态

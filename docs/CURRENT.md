@@ -4,7 +4,7 @@ Updated 2026-12-19. [Production](https://mastercook777.github.io/skyfront/) · [
 
 ## Narrative planning · 2026-12-19
 
-[Story bible](narrative/README.md) established with the approved two-era Campaign direction, three factions and the prewar map reference. 072 owns the existing winged insignia; AF-01/02 are the approved lore designations. Legacy VF runtime labels remain pending a separate safe migration. Documentation only; gameplay version unchanged.
+[Story bible](narrative/README.md) established with the approved two-era Campaign direction, three factions and the prewar map reference. 072 owns the existing winged insignia; AF-01/02 are the approved lore designations. Legacy VF runtime labels remain pending a separate safe migration. Documentation only; gameplay version unchanged. [Campaign development record](https://mastercook777.github.io/skyfront/campaign-development.html) and [engineering/production contract](modules/campaign.md) define F0–F5; next F0 shared encounter/Lab. [Lifeline](narrative/LIFELINE.md) is a dedicated non-symmetric map candidate, not Frontline. No campaign runtime/map implementation yet.
 
 ## Battle music loop audition
 
