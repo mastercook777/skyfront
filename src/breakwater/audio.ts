@@ -17,18 +17,18 @@ export class Radio {
   count = 0
   last = new Map<string, number>()
   noise = this.ctx.createBuffer(1, this.ctx.sampleRate * 2, this.ctx.sampleRate)
-  constructor(track?:Promise<HarborTrack|null>) {
+  constructor(track:string|Promise<HarborTrack|null>) {
     const c = this.ctx,
       limit = this.limit
     limit.threshold.value = -18
     limit.ratio.value = 7
     this.mix.connect(limit)
     limit.connect(c.destination)
-    if(track){
+    if(typeof track!=='string'){
       this.music=new HarborMusic(c,this.musicGate,track)
       this.musicGate.connect(this.mix)
     }else{
-      this.music=new Audio('./audio/breakwater/operation-breakwater-a1.mp3')
+      this.music=new Audio(track)
       this.music.loop = true
       this.musicGate.gain.value = 0
       c.createMediaElementSource(this.music).connect(this.musicGate).connect(this.mix)

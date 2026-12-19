@@ -23,7 +23,7 @@ import {transitionTo,revealScene} from '../scene-transit'
 import {LIVE_END,LIVE_REVEAL} from '../live-entry-pose'
 import {prepareHarborTrack} from './music'
 
-export async function mountBreakwater(scope:SceneScope,route:URL){
+export async function mountBreakwater(scope:SceneScope,route:URL,createLabRadio?:()=>Radio){
 const {health,layout,prepare,hud,setup,show,clock}=mountHud()
 const params=route.searchParams
 const mission=scope.runtime?parseHarbor(params):null
@@ -230,9 +230,9 @@ async function start() {
     view = undefined
     configure()
     try {
-      radio ??= new Radio(linked?(link?.harborTrack??prepareHarborTrack()):undefined)
+      radio ??= linked ? new Radio(link?.harborTrack ?? prepareHarborTrack()) : createLabRadio?.()
       if(link)link.harborTrack=undefined
-      radio.start()
+      radio?.start()
     } catch {
       radio = undefined
     }

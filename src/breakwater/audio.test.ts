@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Radio } from './audio'
+import type { Radio } from './audio'
+import { labRadio } from './lab-radio'
 
 const { ctx, battleAudio, gains } = vi.hoisted(() => {
   const gains: { gain: { value: number } }[] = []
@@ -52,7 +53,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe('Breakwater soundtrack', () => {
   it('uses the exact lab track and opens the gate from zero only at live handoff', () => {
-    const radio = new Radio() as Radio & {music:HTMLAudioElement}
+    const radio = labRadio() as Radio & {music:HTMLAudioElement}
     expect(radio.music.src).toBe('./audio/breakwater/operation-breakwater-a1.mp3')
     expect(radio.music.loop).toBe(true)
     const gate = gains[0].gain
@@ -68,7 +69,7 @@ describe('Breakwater soundtrack', () => {
   })
 
   it('pauses, resumes, mutes, and resets the same player at rematch without a new media element', () => {
-    const radio = new Radio(), media = radio.music as HTMLAudioElement, gate = gains[0].gain
+    const radio = labRadio(), media = radio.music as HTMLAudioElement, gate = gains[0].gain
     radio.start()
     radio.beginBattle()
     media.currentTime = 42
