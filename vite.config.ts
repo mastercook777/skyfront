@@ -8,6 +8,12 @@ import {join} from 'node:path';
 const assetHashes:Record<string,string>={};
 function hashAssets(path:string){const dir=join('public',path);if(!existsSync(dir))return;for(const entry of readdirSync(dir,{withFileTypes:true})){const name=path+'/'+entry.name;if(entry.isDirectory())hashAssets(name);else if(entry.isFile()&&/\.(webp|png|jpe?g|svg|json|mp3|wav|ogg|m4a)$/i.test(name))assetHashes[name]=createHash('sha256').update(readFileSync(join('public',name))).digest('hex');}}
 for(const path of ['op','ui','hub','audio'])hashAssets(path);
+// These flight-deck assets are served on the primary origin, not the CDN.
+for(const path of ['bastion-departure','sfx-lab/r4'])hashAssets(path);
+for(const path of ['sfx-lab/r3/W2.wav','sfx-lab/r5/K2.wav']){
+ const file=join('public',path);
+ if(existsSync(file))assetHashes[path]=createHash('sha256').update(readFileSync(file)).digest('hex');
+}
 for(const path of runtimeComms('public'))assetHashes[path]=createHash('sha256').update(readFileSync(join('public',path))).digest('hex');
 const versionManifest=JSON.stringify({version:pkg.version});
 export default defineConfig({

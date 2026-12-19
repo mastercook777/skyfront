@@ -1036,7 +1036,8 @@ export class Battle {
         u,
         target,
         unitDamage(c.damage, c.id, target.air, target instanceof Troop ? target.card.id : target.kind),
-        c.damage >= 9 ? 'shell' : 'gun',
+        // The helicopter uses the guided launcher, not its legacy cannon card.
+        c.id === 'helicopter' ? 'rocket' : c.damage >= 9 ? 'shell' : 'gun',
       )
     }
     const mark = this.posts

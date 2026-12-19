@@ -697,7 +697,15 @@ export class View {
             alive: () => !!q?.alive,
             hit: () => {},
           }
-          if (rig?.heavy) {
+          if (a instanceof Troop && a.card.id === 'helicopter') {
+            // Match Frontline's single alternating rack. The harbor resolves damage
+            // in Battle.hit, so this flight is visual only, including after a kill.
+            const origin = root ? unitMuzzle(root, to) : from
+            fx.salvo(
+              origin, Math.atan2(to.x - origin.x, to.z - origin.z), [target], enemy,
+              () => origin.clone(), true, { targets: 1, perTarget: 1, damage: 0 }, () => new T.Vector3(),
+            )
+          } else if (rig?.heavy) {
             const ports = rig.heavy.salvoPorts[lane % 2]
             fx.microSalvo(
               rig.root.visible

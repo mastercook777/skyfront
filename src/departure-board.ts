@@ -1,3 +1,4 @@
+import {decodeDeparturePlate} from './asset-network';
 import {bastionCall,drawVeteran,veteranBeat} from './bastion-departure';
 import {radioAct,radioExpression} from './departure-radio';
 import type {SceneScope} from './scene-scope';
@@ -163,31 +164,42 @@ export function departureBoard(scope:SceneScope,reel:HTMLElement,refresh:()=>voi
  const canvas=document.createElement('canvas');
  canvas.className='dep-board';canvas.hidden=true;reel.prepend(canvas);
  const ctx=canvas.getContext('2d');
- // The lift can change while decoding. Publish only a complete set for its current pilot.
+ // Share decoded plates within this Hub. Never paint a stale pilot or let
+ // one unavailable image hide the remaining shots.
  const cache=new Map<string,Promise<HTMLImageElement>>();
  let art:Partial<Images>={},generation=0;
  function selectPilot(next:boolean){
   const run=++generation,images:Partial<Images>={};
-  veteran=next;canvas.dataset.ready='loading';canvas.hidden=true;
+  veteran=next;art=images;canvas.dataset.ready='loading';canvas.hidden=true;
   void Promise.all(plates.map(async id=>{
-   if(next&&id==='ready')return;
+   if(next&&id==='ready')return true;
    const dir=next&&(id==='pilot'||id==='arm')?'bastion-departure/':'op/direction/';
    const url=import.meta.env.BASE_URL+dir+id+'.webp';
-   if(!cache.has(url)){
-    const img=scope.image(new Image());img.src=url;
-    cache.set(url,img.decode().then(()=>img));
+   let pending=cache.get(url);
+   if(!pending){
+    pending=decodeDeparturePlate(scope.image(new Image()),url);
+    cache.set(url,pending);
    }
-   images[id]=await cache.get(url)!;
-  })).then(()=>{
-   if(scope.active&&run===generation){art=images;canvas.dataset.ready='true';refresh();}
-  }).catch(()=>{if(run===generation)canvas.dataset.ready='failed';});
+   try{
+    const image=await pending;
+    if(scope.active&&run===generation){images[id]=image;refresh();}
+    return true;
+   }catch{
+    if(cache.get(url)===pending)cache.delete(url);
+    return false;
+   }
+  })).then(results=>{
+   if(scope.active&&run===generation)canvas.dataset.ready=results.every(Boolean)?'true':'partial';
+  });
  }
  selectPilot(veteran);
  let width=0;
  function draw(t:number,release:number,on:boolean){
   const beat=boardAt(t,release);
   canvas.dataset.shot=on?(veteran&&beat.shot==='ash'?'bastion':beat.shot):'clear';
-  canvas.hidden=!on||beat.shot==='clear'||canvas.dataset.ready!=='true'||!ctx;
+  const available=beat.shot==='rose'?art.radio:beat.shot==='ash'?
+   (veteran||beat.lifted?art.pilot:art.ready):art.panel&&art.arm;
+  canvas.hidden=!on||beat.shot==='clear'||!available||!ctx;
   if(canvas.hidden||!ctx)return;
   const w=Math.round(720*reel.clientWidth/Math.max(reel.clientHeight,1));
   if(w!==width){
@@ -197,5 +209,5 @@ export function departureBoard(scope:SceneScope,reel:HTMLElement,refresh:()=>voi
   if(beat.shot==='rose')drawRose(ctx,w,art as Images,beat,veteran);
   else drawBand(ctx,w,art as Images,beat,veteran);
  }
- return {draw,selectPilot};
+ return {draw,selectPilot,retry(){if(canvas.dataset.ready==='partial')selectPilot(veteran);}};
 }

@@ -356,7 +356,8 @@ function showPause(){
 function upgrade() {
   if (state !== 'live' || !b.player.hero.offers.length) return
   phase('upgrade')
-  radio?.pause(true)
+  // As on Frontline, stop simulation and flight noise but keep the score playing.
+  battleAudio.flight(0,false,0)
   el('choiceTitle').textContent = 'LEVEL UP · CHOOSE ONE'
   el('heroChoices').dataset.mode = 'offers'
   el('choiceCards').innerHTML = b.player.hero.offers
@@ -590,7 +591,7 @@ listen.addEventListener('keydown', (e) => {
     handoff()
     return
   }
-  if (k === 'escape') {
+  if (k === 'escape' || (state === 'upgrade' && k === 'q')) {
     pause()
     return
   }
@@ -711,10 +712,10 @@ scope.events(document).addEventListener('visibilitychange',()=>{
   last=performance.now()
   if(document.hidden){
     if(state==='live')pause()
-    else if(state==='entry')radio?.pause(true)
+    else if(state==='entry'||state==='upgrade')radio?.pause(true)
     debrief?.stop()
   }else{
-    if(state==='entry'&&!displayLost)radio?.pause(false)
+    if((state==='entry'||state==='upgrade')&&!displayLost)radio?.pause(false)
     resize()
   }
 })
@@ -744,7 +745,7 @@ scope.events(sea).addEventListener('webglcontextrestored',()=>{
     acc=0
     last=performance.now()
     recovery.hidden=true
-    if(state==='entry'&&!document.hidden)radio?.pause(false)
+    if((state==='entry'||state==='upgrade')&&!document.hidden)radio?.pause(false)
     if(view&&state!=='entry')view.render(0,0,map)
   })
 })
@@ -771,7 +772,7 @@ function controller() {
     if (step) padFocus(root, step)
     if (press(0)) padConfirm(root)
     if (press(9) && state === 'prep') void start()
-    if (press(1) || press(9)) resume()
+    if (press(1) || press(9) || (state === 'upgrade' && press(2))) resume()
     return
   }
   if (press(9)) {

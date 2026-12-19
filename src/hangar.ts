@@ -2,7 +2,7 @@ import {sceneCanvas} from './scene-webgl';
 import './hangar-briefing.css';
 import {installMrMenu} from './hangar-mr';
 import * as T from 'three';
-import {bounded,decodeAssetImage,prewarmBattle} from './asset-network';
+import {bounded,decodeAssetImage,prewarmBattle,prewarmFlightDeck} from './asset-network';
 import {revealScene,prefetchScene} from './scene-transit';
 import {installHubMusic} from './hub-music';
 import {bayCamera,buildBay,BAY_PITCH} from './hangar-stage';
@@ -54,14 +54,14 @@ if(seated)app.dataset.briefing='c2';else delete app.dataset.briefing;
 const tilt=installHubTilt(app,$('hub-tilt') as HTMLButtonElement,reduce,touch,scope);
 const projection=new HubProjection($('hub-projection') as HTMLCanvasElement,$('hub-window-tint'),app,scope);
 const rematch=scope.runtime?parseRematchLaunch(route.searchParams):null;
-const review=mr&&scope.runtime&&['operations','breakwater'].includes(new URL(location.href).searchParams.get('preview')??'');
-const replay=review&&route.searchParams.get('rematch')==='1'?parseHarbor(route.searchParams):null;
+const operations=mr&&scope.runtime;
+const replay=operations&&route.searchParams.get('rematch')==='1'?parseHarbor(route.searchParams):null;
 const warmDestination=()=>{
  if(!scope.active)return;
  if(app.dataset.battlefield==='breakwater')prefetchScene('./breakwater.html?deploy=hub');
- else {prefetchScene('./game.html');void prewarmBattle((done,total)=>{if(scope.active)app.dataset.battlePrewarm=done+'/'+total;},()=>scope.active&&app.dataset.battlefield!=='breakwater');}
+ else {prefetchScene('./game.html');if(!operations)void prewarmBattle((done,total)=>{if(scope.active)app.dataset.battlePrewarm=done+'/'+total;},()=>scope.active&&app.dataset.battlefield!=='breakwater');}
 };
-const configuration=installHubConfig(app,scope,rematch?.setup,review,replay??undefined,harbor=>{
+const configuration=installHubConfig(app,scope,rematch?.setup,operations,replay??undefined,harbor=>{
  projection.changeMap(performance.now(),reduce.matches);
  app.dispatchEvent(new Event('battlefieldchange'));warmDestination();
 });
@@ -164,6 +164,7 @@ async function loadPlate(){
 async function build(){
  app.dataset.boot='assets';
  const art=Promise.all([loadPaintedRoom(),loadPlate()]);
+ if(operations)prewarmFlightDeck();
  // Scene art is cosmetic, not a prerequisite to playing. Cap the join;
  // late successful resources can still promote the vector fallback.
  await bounded(art,12000).catch(()=>{app.dataset.artBudget='expired';});
@@ -176,7 +177,7 @@ async function build(){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference});scope.own(()=>{renderer.dispose();renderer.forceContextLoss();});
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
- const linked=mr&&scope.runtime;
+ const linked=operations;
  const rehearse=linked||mr&&route.searchParams.get('departure')==='1';
  const veteran=linked?(replay?replay.frame==='bastion':rematch?rematch.frame==='bastion':assignedBastion||route.searchParams.get('preview')==='bastion'):
   rehearse&&route.searchParams.get('pilot')==='bastion'&&(await import('./bastion-departure')).bastionReview(route,linked);

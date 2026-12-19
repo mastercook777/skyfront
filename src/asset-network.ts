@@ -46,9 +46,9 @@ async function mirrorBlob(route:{hash:string;urls:string[]},ms:number,outer:Abor
  const preferred=getBlob(first,ms,false,route.hash,controller.signal).catch(e=>{startSecond();throw e;});
  try{return await firstAsset([preferred,alternate]);}finally{if(timer!==undefined)clearTimeout(timer);controller.abort();outer.removeEventListener('abort',abort);}
 }
-async function retryAsset(url:string,ms:number):Promise<Blob>{
+async function retryAsset(url:string,ms:number,expected?:string):Promise<Blob>{
  const route=assetRoute(url),controller=new AbortController();
- try{return await firstAsset([getBlob(url,ms,true,route?.hash,controller.signal),...(route?[mirrorBlob(route,ms,controller.signal)]:[])]);}
+ try{return await firstAsset([getBlob(url,ms,true,expected??route?.hash,controller.signal),...(route?[mirrorBlob(route,ms,controller.signal)]:[])]);}
  finally{controller.abort();}
 }
 export async function fetchAssetBlob(url:string,ms=6500):Promise<Blob>{
@@ -73,12 +73,13 @@ export const BATTLE_WARM_PATHS=['op/sortie/guide-painted.webp','op/audio/sortie-
 const HUB_CACHE='skyfront-hub-art-v1';
 const warmMemory=new Map<string,Blob>();let warmBytes=0;const WARM_LIMIT=24*1024*1024;
 function keepWarm(key:string,blob:Blob){if(blob.size>WARM_LIMIT)return;const old=warmMemory.get(key);if(old){warmBytes-=old.size;warmMemory.delete(key);}while(warmBytes+blob.size>WARM_LIMIT&&warmMemory.size){const first=warmMemory.keys().next().value!;warmBytes-=warmMemory.get(first)!.size;warmMemory.delete(first);}warmMemory.set(key,blob);warmBytes+=blob.size;}
+const departurePath=/^(?:op\/direction\/(?:radio|pilot|ready|arm|panel)\.webp|sfx-lab\/(?:r4\/\w+|r3\/W2|r5\/K2)\.wav|bastion-departure\/[\w.-]+|voice-review\/p02-r7\/radio\/0[12]-[\w.-]+|audio\/breakwater\/operation-breakwater-a1\.mp3)$/;
 function warmKey(url:string){
  if(!globalThis.crypto?.subtle||typeof __SKYFRONT_ASSET_HASHES__==='undefined')return null;
  const asset=new URL(url,location.href),base=primaryOrigin();
  if(asset.origin!==base.origin||!asset.pathname.startsWith(base.pathname))return null;
  const path=asset.pathname.slice(base.pathname.length);
- if(!(HUB_WARM_PATHS as readonly string[]).includes(path)&&path!==HUB_MUSIC_PATH&&!(BATTLE_WARM_PATHS as readonly string[]).includes(path))return null;
+ if(!(HUB_WARM_PATHS as readonly string[]).includes(path)&&path!==HUB_MUSIC_PATH&&!departurePath.test(path)&&!(BATTLE_WARM_PATHS as readonly string[]).includes(path))return null;
  const hash=__SKYFRONT_ASSET_HASHES__[path];if(!hash)return null;
  const key=new URL(asset.href);key.search='';key.hash='';key.searchParams.set('skyfront-sha256',hash);
  return {key:key.href,hash,path:asset.pathname};
@@ -94,14 +95,59 @@ async function readWarmAsset(url:string):Promise<Blob|null>{
   const blob=await res.blob();if(await verified(blob,entry.hash)){keepWarm(entry.key,blob);return blob;}await cache.delete(entry.key);return null;
  })(),650);}catch{return null;}
 }
-async function storeWarmAsset(url:string,blob:Blob){
+async function storeWarmAsset(url:string,blob:Blob,checked=false){
  const entry=warmKey(url);if(!entry)return false;
- try{if(!await verified(blob,entry.hash))return false;keepWarm(entry.key,blob);if(!globalThis.caches)return true;
+ try{if(!checked&&!await verified(blob,entry.hash))return false;keepWarm(entry.key,blob);if(!globalThis.caches)return true;
   return await bounded((async()=>{const cache=await caches.open(HUB_CACHE);await cache.put(entry.key,new Response(blob));
    for(const key of await cache.keys())if(new URL(key.url).pathname===entry.path&&key.url!==entry.key)await cache.delete(key);
    return true;
   })(),1800);
  }catch{return warmMemory.has(entry.key);}
+}
+// Share only compressed bytes across preload, frame changes and scene mounts.
+// A rejected request never poisons the next sortie. Decoders stay scene-owned.
+const departures=new Map<string,Promise<Blob>>();
+export function fetchDepartureAsset(path:string){
+ const url=new URL(path,location.href).href;
+ const pending=departures.get(url);
+ if(pending)return pending;
+ const request=(async()=>{
+  const cached=await readWarmAsset(url);
+  if(cached)return cached;
+  const hash=warmKey(url)?.hash;
+  const music=/\/(break-through-r2-take1|operation-breakwater-a1)\.mp3$/.test(new URL(url).pathname);
+  let blob:Blob;
+  if(music){
+   blob=await downloadOpeningAudio(url);
+   if(hash&&!await verified(blob,hash))blob=await retryAsset(url,20000,hash);
+  }else{
+   try{blob=await getBlob(url,3200,false,hash);}
+   catch{blob=await retryAsset(url,8000,hash);}
+  }
+  if(hash)void storeWarmAsset(url,blob,true);
+  return blob;
+ })().finally(()=>departures.delete(url));
+ departures.set(url,request);
+ return request;
+}
+export function prewarmFlightDeck(){
+ if((navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData)return;
+ for(const path of ['sfx-lab/r4/bay.wav','sfx-lab/r4/trolley.wav','op/audio/sortie-alert-b-bs05.wav','op/direction/radio.webp']){
+  void fetchDepartureAsset(new URL(path,primaryOrigin()).href).catch(()=>{});
+ }
+}
+export async function decodeDeparturePlate(image:HTMLImageElement,url:string){
+ const blob=await fetchDepartureAsset(url);
+ if(releasedImages.has(image))throw Error('Image disposed');
+ image.src=URL.createObjectURL(blob.type==='image/webp'?blob:new Blob([blob],{type:'image/webp'}));
+ try{await bounded(imageReady(image),3500);}
+ catch{
+  if(releasedImages.has(image))throw Error('Image disposed');
+  URL.revokeObjectURL(image.src);
+  image.src=url;
+  await bounded(imageReady(image),3500);
+ }
+ return image;
 }
 let warming:Promise<void>|null=null;
 // After critical OP art and audio settle, warm sequentially without

@@ -1,5 +1,5 @@
 import {activateAudio,audioContext} from './runtime-audio';
-import {fetchOpeningAudio} from './asset-network';
+import {fetchDepartureAsset} from './asset-network';
 import type {departureAt} from './departure-time';
 
 export function attackOffset(samples:Float32Array,rate:number){
@@ -59,25 +59,31 @@ function scoreURL(path:string){return new URL(import.meta.env.BASE_URL+path,loca
 const voices=(veteran:boolean)=>veteran?
  {operator:'bastion-departure/rose.bastion.launch.r7-radio.mp3',pilot:'bastion-departure/bastion.ready.r5-radio.mp3'}:
  {operator:'voice-review/p02-r7/radio/01-op.launch.mp3',pilot:'voice-review/p02-r7/radio/02-pilot.launch.mp3'};
-export function loadScore(ctx:BaseAudioContext,study:string|null=null,veteran=false,withTrack=true){
- const clips=new Map<Sound,Promise<AudioBuffer|null>>();
- const decode=async(bytes:Promise<ArrayBuffer>)=>{
-  try{return await ctx.decodeAudioData(await bytes);}catch{return null;}
+async function decodeClip(ctx:BaseAudioContext,path:string,wanted=()=>true){
+ try{
+  const blob=await fetchDepartureAsset(scoreURL(path));
+  if(!wanted())return null;
+  return await ctx.decodeAudioData(await blob.arrayBuffer());
+ }catch{return null;}
+}
+const trackPath='op/audio/break-through-r2-take1.mp3';
+export function loadScore(ctx:BaseAudioContext,study:string|null=null,veteran=false,withTrack=true,
+ clips=new Map<Sound,Promise<AudioBuffer|null>>()){
+ const sources:Partial<Record<Sound,string>>={
+  fold:foldPath(study??'W2'),alarm:'op/audio/sortie-alert-b-bs05.wav',...voices(veteran)
  };
- const sources={
-  fold:foldPath(study??'W2'),
-  alarm:'op/audio/sortie-alert-b-bs05.wav',...voices(veteran),music:'op/audio/break-through-r2-take1.mp3'
- };
- for(const id of Object.keys(sources) as (keyof typeof sources)[]){
-  if(id==='fold'&&!sources.fold||id==='music'&&!withTrack)continue;
-  const path=scoreURL(sources[id]);
-  clips.set(id,decode((id==='music'?fetchOpeningAudio(path):fetch(path)).then(r=>r.arrayBuffer())));
- }
+ if(withTrack)sources.music=trackPath;
  if(study===null){
   for(const id of Object.keys(deckScore) as DeckSound[]){
-   const url=scoreURL(id==='kick'?'sfx-lab/r5/K2.wav':id==='lift'?deckLiftSound:'sfx-lab/r4/'+id+'.wav');
-   clips.set(id,decode(fetch(url).then(r=>r.arrayBuffer())));
+   sources[id]=id==='kick'?'sfx-lab/r5/K2.wav':id==='lift'?deckLiftSound:'sfx-lab/r4/'+id+'.wav';
   }
+ }
+ for(const id of Object.keys(sources) as Sound[]){
+  const path=sources[id];
+  if(!path)continue;
+  // On the trusted launch gesture keep decoded clips and retry only failed ones.
+  const warm=clips.get(id);
+  clips.set(id,warm?warm.then(clip=>clip??decodeClip(ctx,path)):decodeClip(ctx,path));
  }
  return clips;
 }
@@ -137,10 +143,7 @@ export function departureSound(study:string|null=null,review:KickTake|null=null,
  let pending:Promise<AudioBuffer|null>|undefined;
  // Rapid map switches share one in-flight download and decode.
  function requestTrack(ctx:AudioContext){
-  pending??=fetchOpeningAudio(scoreURL('op/audio/break-through-r2-take1.mp3'))
-   .then(blob=>blob.arrayBuffer())
-   .then(bytes=>withTrack?ctx.decodeAudioData(bytes):null)
-   .catch(()=>null).finally(()=>{pending=undefined;});
+  pending??=decodeClip(ctx,trackPath,()=>withTrack).finally(()=>{pending=undefined;});
   return pending;
  }
  const kicks=new Map<KickTake,Promise<AudioBuffer|null>>();
@@ -167,6 +170,7 @@ export function departureSound(study:string|null=null,review:KickTake|null=null,
   try{
    const ctx=audioContext();
    score??=init(ctx);
+   if(linked)loadScore(ctx,study,veteran,false,score);
    if(kick&&kicks.has(kick))score.set('kick',kicks.get(kick)!);
    session=scheduleScore(ctx,score,t,clock,effectsOnly,linked);
   }catch{/* A silent preview remains usable. */}
@@ -188,7 +192,7 @@ export function departureSound(study:string|null=null,review:KickTake|null=null,
   if(!score)return;
   const files=voices(next);
   for(const id of ['operator','pilot'] as const){
-   score.set(id,fetch(scoreURL(files[id])).then(r=>r.arrayBuffer()).then(bytes=>audioContext().decodeAudioData(bytes)).catch(()=>null));
+   score.set(id,decodeClip(audioContext(),files[id]));
   }
  }
  function selectTrack(wanted:boolean){
@@ -198,5 +202,12 @@ export function departureSound(study:string|null=null,review:KickTake|null=null,
    track=requestTrack(audioContext());
   }catch{/* a later gesture can resume audio */}
  }
- return {play,stop,switchFold,selectPilot,selectTrack,get track(){return track;}};
+ return {play,stop,switchFold,selectPilot,selectTrack,get track(){
+  if(!linked||!withTrack)return;
+  try{
+   const ctx=audioContext();
+   score??=init(ctx);
+   return (track??requestTrack(ctx)).then(buffer=>buffer??requestTrack(ctx));
+  }catch{return;}
+ }};
 }

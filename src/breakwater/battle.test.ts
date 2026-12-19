@@ -2,7 +2,7 @@ import { AcePresentation } from './presentation'
 import { shuttle } from './shuttle'
 import { step, defaults, PILOT_TICK } from '../sim'
 import { expect, it, describe } from 'vitest'
-import { deck, rocketInfantry, helicopter } from '../army'
+import { deck, rocketInfantry, helicopter, unitCatalog, heavyTank } from '../army'
 import { Battle, Troop, Siege, controls, rules, Station, Round } from './battle'
 import { contact, hullGap } from './hull'
 import { towerSite, land, clear, sides, lanes, places, pt, origin, dist, cover } from './map'
@@ -12,6 +12,36 @@ const loop = (n: number, f: () => void) => {
 }
 const link = (p: Station, s = 1) => Object.assign(p, { owner: s, meter: s, safe: 12 })
 describe('Breakwater', () => {
+  it('keeps the eight unit presentations distinct and resolves helicopter damage exactly once', () => {
+    const profiles: Record<string,string> = {}
+    for (const card of unitCatalog) {
+      const b = fixture(), u = new Troop(1, pt(-6, 36), card, 36)
+      const ally = card.id === 'repair'
+      const target = new Troop(ally ? 1 : -1, pt(-3, 36), card.id === 'aa' ? helicopter : deck[1], 36)
+      target.hp -= 10
+      b.objects = b.troops = [u, target]
+      if (ally) b.repair()
+      else b.ground(u)
+      const shots = b.effects.filter(e => e.source === u)
+      expect(shots, card.id).toHaveLength(1)
+      const e = shots[0]
+      profiles[card.id] = e.kind === 'rocket' ? 'guided' : e.kind === 'heal' ? 'repairEmitter' : card.weapon
+      if (card.id === 'helicopter') {
+        expect(b.hits).toHaveLength(1)
+        const hp = target.hp, damage = b.hits[0].dmg
+        b.resolve()
+        expect(target.hp).toBeCloseTo(hp - damage)
+        expect(b.bullets).toHaveLength(0)
+        expect(u.cd).toBeCloseTo(card.interval)
+      }
+    }
+    expect(profiles).toEqual({infantry:'serviceRifle',tank:'battleCannon',artillery:'howitzer',
+      aa:'rapidAACannon',repair:'repairEmitter',helicopter:'guided',rocket:'infantryRocket',heavyTank:'battleCannon'})
+    const b = fixture(), heavy = new Troop(-1, pt(-6, 36), heavyTank, 36)
+    b.objects = [heavy, new Troop(1, pt(-2, 36), helicopter, 36), new Troop(1, pt(-3, 36), deck[1], 36)]
+    b.ground(heavy)
+    expect(b.effects.map(e => e.kind)).toEqual(['aa','shell'])
+  })
   it('clears tall structures locally and restricts automatic cannon fire to airborne targets', () => {
     const b = fixture(),
       h = b.player

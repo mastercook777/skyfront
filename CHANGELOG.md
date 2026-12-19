@@ -1,3 +1,9 @@
+## v0.5.410 — Operation Breakwater
+
+- Choose Frontline or Breakwater from Operation in the main game. Frontline remains the initial selection.
+- Pause AI battles while choosing a hero upgrade. Restore guided helicopter missiles in the harbor.
+- Preload early deck cues, share verified asset requests and recover cut-in shots independently.
+
 ## v0.5.409 — Breakwater · Harbor fixes
 
 - Keep the A1+ level continuous from launch into battle. Leave moving vehicles out of fixed port shadows.

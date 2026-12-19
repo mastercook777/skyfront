@@ -13,12 +13,12 @@ let operation:{harbor:boolean;role:Role;lineup:readonly Card[]}|undefined;
 const roles:Record<Card['id'],string>={infantry:'CAPTURE / LIGHT SQUAD',tank:'FRONTLINE / ARMOR',artillery:'FIRE SUPPORT / RANGE',aa:'AIR DEFENSE',repair:'FIELD SUPPORT / REPAIR',helicopter:'AIRBORNE / ANTI-ARMOR',rocket:'ANTI-ARMOR / AUX AA',heavyTank:'HEAVY ARMOR / AUX AA'};
 const namedPresets=Object.entries(deckNames);
 const rivalNames=[['varied','Varied AI'],['mirror','Mirror my deck'],...namedPresets];
-export function installHubConfig(root:HTMLElement,scope=new SceneScope(),initial?:BattleSetup,review=false,replay?:HarborMission,onMap?:(harbor:boolean)=>void){
- const selection=review?(operation??={harbor:new URL(location.href).searchParams.get('preview')==='breakwater',
+export function installHubConfig(root:HTMLElement,scope=new SceneScope(),initial?:BattleSetup,operations=false,replay?:HarborMission,onMap?:(harbor:boolean)=>void){
+ const selection=operations?(operation??={harbor:new URL(location.href).searchParams.get('preview')==='breakwater',
    role:new URL(location.href).searchParams.get('role')==='pilot'?'pilot':'commander',lineup:readHarborDeck()}):undefined;
  if(selection&&replay)Object.assign(selection,{harbor:true,role:replay.role,lineup:replay.cards});
  let harbor=!!selection?.harbor;
- const seed=replay?.seed??(review?newSeed():0);
+ const seed=replay?.seed??(operations?newSeed():0);
  const options=()=>harbor?harborNames.map((name,i)=>['bw'+i,name]):namedPresets;
  const lineup=(id:string)=>harbor?harborDeck(harborPresets[Number(id.slice(2))]):PRESETS[id as Preset];
  let committed=initial??readBattleSetup(),draft=committed,mode:HubMode='hangar',slot=-1,inspect:Card=committed.cards[0],open=false,stored=true,chooser:'preset'|'rival'|null=null;

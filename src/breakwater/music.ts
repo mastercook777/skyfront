@@ -1,6 +1,6 @@
 import {attackOffset} from '../departure-sound'
 import {audioContext} from '../runtime-audio'
-import {fetchOpeningAudio} from '../asset-network'
+import {fetchDepartureAsset} from '../asset-network'
 import {BATTLE_MUSIC_TRACKS,prepareBattleLoop} from '../battle-music-loop'
 
 export type HarborTrack = {buffer:AudioBuffer;loopStart:number;loopEnd:number}
@@ -9,7 +9,7 @@ const track=BATTLE_MUSIC_TRACKS.find(t=>t.id==='breakwater')!
 export async function fetchHarborMaster(){
   try{
     const url=new URL(import.meta.env.BASE_URL+track.path,location.href)
-    const blob=await fetchOpeningAudio(url.href)
+    const blob=await fetchDepartureAsset(url.href)
     return blob.size===4409583?blob:null
   }catch{return null}
 }

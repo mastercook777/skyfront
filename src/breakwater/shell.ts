@@ -23,7 +23,7 @@ export const shell = `<div id="frontline">
 </div>
 <div id="lockOverlay" aria-hidden="true">
 </div>
-<section id="heroChoices" hidden>
+<section id="heroChoices" role="dialog" aria-modal="true" aria-labelledby="choiceTitle" hidden>
 <div class="choiceHead">
 <strong id="choiceTitle">CHOOSE AN UPGRADE</strong>
 <span id="padChoiceHelp" class="pad-help" hidden>

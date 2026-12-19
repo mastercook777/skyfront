@@ -350,6 +350,7 @@ export function installDeparture({scope,linked,veteran,app,renderer,camera,bay,l
   settleArrival();
   if(busy()||lift.busy||transfer.active||app.dataset.ready!=='true')return;
   selectPilot(lift.frame==='bastion');
+  board?.retry();
   pause();active=true;flight=transfer.flight;t=0;
   lab.hidden=flight;duck(true);selectCut(cutIn);
   finish=departureAt(0,flight).finish;range.max=String(finish);
