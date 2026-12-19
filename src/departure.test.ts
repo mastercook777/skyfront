@@ -275,3 +275,28 @@ it('refines both close-up legs without changing ground contact or mesh counts',(
   expect(floor(foot)).toBeCloseTo(floor(original),5);
  }
 });
+
+it('keeps the two harbor flights separated and returns to the original cloud cut',async()=>{
+ const {diveAt,diveCamera,wingDiveAt,framePair,skyCut,cloudEntry}=await import('./departure-dive')
+ for(const aspect of [4/3,16/9,844/390,2.4]){
+  const camera=new PerspectiveCamera(42,aspect,.1,700)
+  const screen=(f:ReturnType<typeof diveAt>)=>new Vector3(f.lateral,rise+1.45+f.altitude,apronZ+f.distance).project(camera)
+  for(let i=0;i<=125;i++){
+   const t=skyCut+(cloudEntry-skyCut)*i/125
+   const lead=diveAt(t),wing=wingDiveAt(t)
+   expect(wing.lateral-lead.lateral).toBeGreaterThan(10)
+   diveCamera(camera,t)
+   framePair(camera,t)
+   const a=screen(lead),b=screen(wing)
+   if(t>=2.4){
+    expect(a.x-b.x).toBeGreaterThan(.2)
+    expect(Math.abs(b.x)).toBeLessThan(.88)
+    expect(Math.abs(b.y)).toBeLessThan(.88)
+   }
+  }
+  diveCamera(camera,4.17)
+  const end=camera.matrixWorld.clone()
+  framePair(camera,4.17)
+  expect(camera.matrixWorld.equals(end)).toBe(true)
+ }
+})

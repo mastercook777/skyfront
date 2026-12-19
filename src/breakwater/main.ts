@@ -230,8 +230,8 @@ async function start() {
     view = undefined
     configure()
     try {
-      radio ??= linked ? new Radio(link?.harborTrack ?? prepareHarborTrack()) : createLabRadio?.()
-      if(link)link.harborTrack=undefined
+      radio ??= linked ? new Radio(link?.harborMusic ?? prepareHarborTrack()) : createLabRadio?.()
+      if(link)link.harborMusic=undefined
       radio?.start()
     } catch {
       radio = undefined

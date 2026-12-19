@@ -17,7 +17,7 @@ export class Radio {
   count = 0
   last = new Map<string, number>()
   noise = this.ctx.createBuffer(1, this.ctx.sampleRate * 2, this.ctx.sampleRate)
-  constructor(track:string|Promise<HarborTrack|null>) {
+  constructor(track:string|HarborMusic|Promise<HarborTrack|null>) {
     const c = this.ctx,
       limit = this.limit
     limit.threshold.value = -18
@@ -25,8 +25,8 @@ export class Radio {
     this.mix.connect(limit)
     limit.connect(c.destination)
     if(typeof track!=='string'){
-      this.music=new HarborMusic(c,this.musicGate,track)
-      this.musicGate.connect(this.mix)
+      this.music=track instanceof HarborMusic?track:new HarborMusic(c,this.musicGate,track)
+      this.music.route(this.mix)
     }else{
       this.music=new Audio(track)
       this.music.loop = true
@@ -62,11 +62,9 @@ export class Radio {
   start() {
     battleAudio.enterScene()
     void battleAudio.unlock()
-    // Arm media playback during the deploy gesture, including on mobile.
-    // Keep the soundtrack inaudible until live combat, then restart at zero.
-    this.live=false
-    if(this.music instanceof HarborMusic)this.music.reset()
-    else{
+    // A carrier launch has already started the loop. The lab arms its own media.
+    this.live=this.music instanceof HarborMusic
+    if(!(this.music instanceof HarborMusic)){
       this.musicGate.gain.setValueAtTime(0, this.ctx.currentTime)
       this.music.currentTime = 0
     }

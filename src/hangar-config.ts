@@ -31,6 +31,25 @@ export function installHubConfig(root:HTMLElement,scope=new SceneScope(),initial
  const el=(id:string)=>panel.querySelector<HTMLElement>('#'+id)!;
  const preset=el('hub-deck-preset'),rival=el('hub-deck-rival'),choices=el('hub-deck-choices');
  const syncRail=()=>{const H=root.clientHeight,top=(foot.closest<HTMLElement>('.mr-strip')??foot).offsetTop,space=top-(nav.offsetTop+nav.offsetHeight);
+  if(selection){
+   // Measure in landscape layout coordinates even on a rotated phone.
+   const head=root.querySelector<HTMLElement>('.hangar-head')!;
+   const left=head.querySelector<HTMLElement>('.location')!,right=head.querySelector<HTMLElement>('.system')!;
+   const cut=head.offsetHeight*.38,gap=Math.max(3,H*.01);
+   const a=head.offsetLeft+left.offsetLeft+left.offsetWidth-cut-.38*gap;
+   const b=head.offsetLeft+right.offsetLeft-.38*gap;
+   const barHeight=Math.max(36,head.offsetHeight),barCut=.38*barHeight;
+   const width=Math.max(216,b-a+barCut);
+   root.style.setProperty('--map-height',barHeight+'px');
+   root.style.setProperty('--bar-cut',barCut+'px');
+   root.style.setProperty('--map-cut',cut+'px');
+   root.style.setProperty('--map-top',(head.offsetTop+head.offsetHeight+gap)+'px');
+   root.style.setProperty('--map-left',((a+b-barCut-width)/2)+'px');
+   root.style.setProperty('--map-width',width+'px');
+   const slack=Math.max(0,(width-260)/2);
+   const offset=root.clientWidth*.506-(a+b-barCut)/2;
+   root.style.setProperty('--map-label',Math.max(-slack,Math.min(slack,offset))+'px');
+  }
   root.style.setProperty('--loadout-rail-top',H-top+'px');
   root.style.setProperty('--loadout-action-height',Math.max(27,Math.min(H*.098,62,space-H*.025))+'px');
  };

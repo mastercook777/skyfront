@@ -1,3 +1,8 @@
+## v0.5.408 — Breakwater · Two-ship departure
+
+- Align the map selector with the upper Hub panels. The wingman joins over the clouds, banks alongside the player and dives to the harbor.
+- Start the approved A1+ track on the catapult cue and keep it playing through the scene change.
+
 ## v0.5.407 — Breakwater · Operation preview
 
 - Switch between the two projected maps in Operation. Choose Commander or Pilot and confirm a separate five-unit lineup with at least one capture unit.

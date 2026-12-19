@@ -61,7 +61,11 @@ export class DepartureLink{
  private lead=0;
  private armed=false;
  private closed=false;
- harborTrack?:Promise<import('./breakwater/music').HarborTrack|null>;
+ harborMusic?:import('./breakwater/music').HarborMusic;
+ launchHarbor(music:import('./breakwater/music').HarborMusic){
+  this.harborMusic=music;
+  music.launch(this.zero+this.release);
+ }
  ground?:import('./departure-ground').GroundPixels;
  skipped=false;
  constructor(private release:number,track:Promise<AudioBuffer|null>|undefined,muted:boolean,readonly frame:'vanguard'|'bastion'='vanguard'){
@@ -87,6 +91,7 @@ export class DepartureLink{
  skip(){
   if(this.skipped)return;
   this.skipped=true;
+  this.harborMusic?.skip();
   // A source already audible at release keeps its exact sample position.
   if(this.armed&&this.audio.time<this.release)this.armed=false;
   this.cue();
@@ -94,10 +99,12 @@ export class DepartureLink{
  mix(level:number){this.audio.setMix(0,level);}
  fade(){
   if(this.closed)return;
+  this.harborMusic?.close();this.harborMusic=undefined;
   this.closed=true;this.bank=undefined;this.audio.retire();this.audio.dispose();this.buffer=null;
  }
  dispose(){
   if(this.closed)return;
+  this.harborMusic?.close();this.harborMusic=undefined;
   this.closed=true;this.bank=undefined;this.audio.dispose();this.buffer=null;
  }
 }

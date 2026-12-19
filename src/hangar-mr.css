@@ -448,18 +448,28 @@
 /* Battlefield controls share the projected glass and the fixed C2 action rail. */
 #operation-map[hidden],#operation-role[hidden],#hangar[data-departure] #operation-map,
 #hangar[data-deck=open] #operation-map,#hub-deck-rival[hidden]{display:none!important}
-#operation-map{
- position:absolute;left:50.6%;top:15.6%;transform:translate(-50%,-50%);z-index:4;
- display:grid;grid-template-columns:1fr 5fr 1fr;align-items:center;text-align:center;
- width:max(230px,min(36cqw,68cqh));height:clamp(34px,10cqh,68px);pointer-events:auto;
- color:#edfaff;background:linear-gradient(100deg,#12314ab0,#071829f2 35%,#0c2238ec 78%,#245573b0);
- border-block:1px solid #7ad6f0aa;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);
+#hangar[data-battlefield][data-view=operation] .hangar-head .location{
+ clip-path:polygon(0 0,100% 0,calc(100% - var(--map-cut)) 100%,0 100%);
 }
+#hangar[data-battlefield][data-view=operation] .hangar-head .system:before{
+ clip-path:polygon(var(--map-cut) 0,100% 0,100% 100%,0 100%);
+}
+#operation-map{
+ position:absolute;left:var(--map-left);top:var(--map-top);z-index:4;
+ --arrow:clamp(42px,6cqw,86px);
+ display:grid;grid-template-columns:var(--arrow) 1fr var(--arrow);align-items:center;text-align:center;
+ width:var(--map-width);height:var(--map-height);pointer-events:auto;
+ color:#edfaff;background:linear-gradient(100deg,#12314ab0,#071829f2 35%,#0c2238ec 78%,#245573b0);
+ border-block:1px solid #7ad6f0aa;clip-path:polygon(var(--bar-cut) 0,100% 0,calc(100% - var(--bar-cut)) 100%,0 100%);
+}
+#operation-map>div{transform:translateX(var(--map-label));pointer-events:none}
 #operation-map strong,#operation-map small{display:block}
 #operation-map strong{font:italic 900 clamp(12px,min(1.65cqw,3.4cqh),28px)/1.15 Arial;letter-spacing:.015em}
 #operation-map small{font:700 clamp(8px,1.64cqh,14px)/1.4 Arial;letter-spacing:.19em;color:#9adfff}
 #operation-map button,#operation-role button{height:100%;padding:0;border:0;color:#adeafa;cursor:pointer;touch-action:manipulation}
 #operation-map button{font:400 max(26px,5.7cqh)/1 Arial;background:#549eca27}
+#operation-map button:first-child{padding-left:calc(.5 * var(--map-cut))}
+#operation-map button:last-child{padding-right:calc(.5 * var(--map-cut))}
 #operation-map button:hover,#operation-map button:active{background:#75d7ff55;color:white}
 #operation-role{grid-area:1/1/3/2;display:flex;gap:.3cqw;pointer-events:auto;height:max(27px,6.8cqh);align-self:end}
 #operation-role button{font:800 clamp(8px,min(1.12cqw,2.3cqh),19px)/1 Arial;flex:2;background:#0b253b;border:1px solid #79bbd68f;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}

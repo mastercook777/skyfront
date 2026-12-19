@@ -43,3 +43,20 @@ export function diveCamera(cam:T.PerspectiveCamera,t:number){
  cam.fov*=T.MathUtils.clamp(2/cam.aspect,.91,1.27);
  cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
 }
+
+// Breakwater echelon. Approach from aft on the far side of the player,
+// then bank a fraction later along a parallel, physically separated arc.
+export function wingDiveAt(t:number){
+ const join=1-Math.min(1,Math.max(0,(t-skyCut)/1.02));
+ const f=diveAt(Math.max(skyCut,t-.08));
+ return {...f,lateral:f.lateral+11.8+2*join**2,altitude:f.altitude+.65+1.8*join**2,
+  distance:f.distance-18*join**2,roll:f.roll-.18*join};
+}
+export function framePair(cam:T.PerspectiveCamera,t:number){
+ // Preserve the last cloud frame and the existing descent camera.
+ const weight=1-ease(t,2.72,3.91);
+ cam.translateX(-4.25*weight);
+ cam.translateY(1.08*weight);
+ cam.translateZ(3.3*weight);
+ cam.updateMatrixWorld(true);
+}

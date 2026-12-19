@@ -36,3 +36,19 @@ describe('Operation / Breakwater',()=>{
  })
  it('uses a fresh seed on replay',()=>{expect(newSeed(0)).not.toBe(0)})
 })
+
+it('returns both wings to their unchanged spawn points without advancing the simulation',async()=>{
+ const {wingEntryPose,entryFlightPose,LIVE_REVEAL,LIVE_END}=await import('./live-entry-pose')
+ for(const role of ['commander','pilot'] as const){
+  const battle=new Battle(role,'vanguard',7351)
+  const {player,ally}=battle
+  const path=(t:number)=>wingEntryPose(t,player,ally,ally.floorY)
+  for(let i=0;i<=90;i++){
+    const t=LIVE_REVEAL+(LIVE_END-LIVE_REVEAL)*i/90
+    const a=entryFlightPose(t,player,player.floorY),b=path(t)
+    expect(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)).toBeGreaterThan(7.5)
+  }
+  expect(path(LIVE_END)).toEqual(entryFlightPose(LIVE_END,ally,ally.floorY))
+  expect(battle.ticks).toBe(0)
+ }
+})

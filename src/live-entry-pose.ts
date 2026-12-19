@@ -44,3 +44,15 @@ export function liveEntryPose(t:number,spawn:Pilot,altitude:number,half:number,a
  const camera={cx:mix(early.cx,end.cx,u),cz:mix(early.cz,end.cz,u),x:mix(early.x,end.x,u),y:mix(early.y,end.y,u),z:mix(early.z,end.z,u),ty:mix(early.ty,0,u)};
  return {...flight,half:mix(earlyHalf,half,u),fov:mix(43,22,u),camera,cloud:entryCloudOpacity(t),hud:smooth((p-.82)/.18)};
 }
+
+// The cloud cut hides the change of world axes. Keep the same upper-left
+// silhouette, then separate into the two real spawn lanes before leveling.
+export function wingEntryPose(t:number,lead:Pilot,wing:Pilot,altitude:number){
+ const f=entryFlightPose(t,wing,altitude),p=f.p
+ if(p===1)return f
+ const u=smooth((p-.07)/.62),settle=smooth((p-.39)/.61)
+ const x=f.x-12*(1-settle)
+ const z=f.z+(lead.z-wing.z-7)*(1-u)
+ const y=f.y+4.5*(1-u)
+ return {...f,x,y,z,bank:f.bank+.065*Math.sin(u*Math.PI)}
+}

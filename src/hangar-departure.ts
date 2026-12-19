@@ -2,7 +2,8 @@ import {prepareGround} from './departure-ground';
 import {DepartureLink} from './departure-link';
 import {sortieSkip} from './sortie-skip';
 import {transitionTo} from './scene-transit';
-import {activateAudio} from './runtime-audio';
+import {HarborMusic,prepareHarborTrack,fetchHarborMaster} from './breakwater/music';
+import {activateAudio,audioContext} from './runtime-audio';
 import {departureBoard,roseReviewEnd} from './departure-board';
 import {renderThrottle} from './sortie-clearance';
 import type * as T from 'three';
@@ -10,11 +11,11 @@ import type {SceneScope} from './scene-scope';
 import type {buildBay} from './hangar-stage';
 import type {createLift} from './hangar-lift';
 import type {batchParkedRig} from './hangar-performance';
-import {conversionPose,formDuration,type createTransfer} from './hangar-transfer';
-import {departureAt,ease} from './departure-time';
+import {apronZ,conversionPose,formDuration,type createTransfer} from './hangar-transfer';
+import {departureAt,ease,rise} from './departure-time';
 import {launchExhaust} from './departure-exhaust';
 import {launchDeck} from './departure-deck';
-import {cloudEntry,diveAt,skyCut} from './departure-dive';
+import {cloudEntry,diveAt,skyCut,wingDiveAt,framePair} from './departure-dive';
 import {frameDeparture} from './departure-camera';
 import {departureSound,kickTakes,kickReview,foldTakes,layeredFolds,heavyFolds} from './departure-sound';
 import './hangar-departure.css';
@@ -27,15 +28,46 @@ type Setup={
 };
 export function installDeparture({scope,linked,veteran,app,renderer,camera,bay,lift,transfer,parked,cutIn,study,grip,duck,busy,settleArrival,pause,resume,interfaceAt}:Setup){
  const harbor=()=>app.dataset.battlefield==='breakwater';
+ let master:ReturnType<typeof fetchHarborMaster>|undefined;
+ function warmHarbor(){
+  if(linked&&harbor())master??=fetchHarborMaster();
+ }
+ warmHarbor();
  let takeGround=linked&&!harbor()?prepareGround(scope):null;
  const storyboard=linked||study===null&&new URL(location.href).searchParams.get('board')==='1';
  let boardOn=storyboard;
  if(storyboard){cutIn=false;grip=false;}
  let kick=!storyboard&&study===null?kickReview(new URL(location.href).searchParams.get('kick')):null;
  const exhaust=storyboard?launchExhaust(bay.scene,linked):null;
+ let wing:Awaited<ReturnType<typeof transfer.wing>>|undefined;
+ let wingExhaust:ReturnType<typeof launchExhaust>|undefined;
+ function prepareWing(){
+  void transfer.wing(lift.frame,bay.scene).then(plane=>{
+   if(!scope.active||committed||t>=departureAt(0,flight).release+skyCut)return;
+   wing=plane;
+   wingExhaust=launchExhaust(bay.scene,true,wingDiveAt);
+  }).catch(e=>console.warn('Wing aircraft unavailable',e));
+ }
+ function flyWing(run:number){
+  if(!wing||!wingExhaust||run<skyCut)return;
+  framePair(camera,run);
+  const {root,plumes}=wing,p=wingDiveAt(run);
+  root.visible=run<=cloudEntry+.18;
+  root.position.set(p.lateral,rise+1.45+p.altitude,apronZ+p.distance);
+  root.rotation.set(-p.pitch,p.yaw,p.roll,'YXZ');
+  const light=lift.frame==='bastion';
+  if(!light)root.translateY(-3.32);
+  for(const [i,jet] of plumes.entries()){
+   const length=2.8+.16*Math.sin(36*run+i);
+   jet.visible=true;jet.scale.set(1,length,1);
+   jet.position.z=(light?-2.15:-1.474)-.725*length;
+  }
+  wingExhaust.update(run,root,plumes,light,camera.position);
+ }
  const deck=launchDeck(bay.scene,linked?camera:undefined),sound=departureSound(study,kick,linked,veteran,!harbor());
  scope.events(app).addEventListener('battlefieldchange',()=>{
   sound.selectTrack(!harbor());
+  warmHarbor();
   if(harbor()){takeGround?.();takeGround=null;}
   else if(linked&&!takeGround)takeGround=prepareGround(scope);
  });
@@ -258,6 +290,7 @@ export function installDeparture({scope,linked,veteran,app,renderer,camera,bay,l
    camera.translateY(-.115*weight);
    camera.updateMatrixWorld(true);
   }
+  if(wing)flyWing(run);
   if(aircraft)exhaust?.update(t-release,aircraft.root,aircraft.plumes,lift.frame==='vanguard',camera.position);
   else exhaust?.reset();
   deck.update(t,height,distance,red,ignition,camera.position,t-release,t-lock);
@@ -325,7 +358,14 @@ export function installDeparture({scope,linked,veteran,app,renderer,camera,bay,l
    target=href??app.querySelector<HTMLAnchorElement>('#sortie')!.href;
    activateAudio();
    scope.departureLink=new DepartureLink(departureAt(0,flight).release,harbor()?undefined:sound.track,app.dataset.hubMusic==='muted',lift.frame);
-   if(harbor())scope.departureLink.harborTrack=import('./breakwater/music').then(m=>m.prepareHarborTrack()).catch(()=>null);
+   if(harbor())prepareWing();
+   if(harbor())try{
+    const ctx=audioContext(),gain=ctx.createGain();
+    gain.gain.value=app.dataset.hubMusic==='muted'?0:.64;
+    gain.connect(ctx.destination);
+    scope.departureLink.launchHarbor(new HarborMusic(ctx,gain,prepareHarborTrack(master)));
+    master=undefined;
+   }catch{/* An unavailable audio device must not block the flight. */}
   }
   if(skip&&pointer)(document.activeElement as HTMLElement|null)?.blur();
   else (skip??back).focus({preventScroll:true});
@@ -367,6 +407,6 @@ export function installDeparture({scope,linked,veteran,app,renderer,camera,bay,l
   }
  });
  scope.events(renderer.domElement).addEventListener('webglcontextlost',()=>linked?commit(true):exit());
- scope.own(()=>{if(active&&!committed)duck(false);sound.stop();exhaust?.dispose();deck.dispose();reel.remove();});
+ scope.own(()=>{if(active&&!committed)duck(false);sound.stop();exhaust?.dispose();wingExhaust?.dispose();wing?.root.removeFromParent();deck.dispose();reel.remove();});
  return {get active(){return active;},redraw,selectPilot,start};
 }

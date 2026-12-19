@@ -2,11 +2,11 @@
 
 Owner — src/breakwater. Standalone lab via workspace or breakwater.html?role=commander or ?role=pilot. One local player and three AI. Rematch keeps role, frame and deck with a new seed. Skip and fly-in hand off to the same four pilots. Only live play advances 60 Hz simulation.
 
-## Operation preview · 407
+## Operation preview · 408
 
 Open `/?preview=operations` for the title or `/?preview=breakwater` for the real Hub with the harbor selected. Append `&role=pilot` for Pilot. The default entry keeps Frontline. The two arrows switch between built-in maps. Project the harbor from geometry.ts without creating another renderer. Choose a frame in Hangar. Operation owns role and Army Loadout. Both roles can confirm five distinct units with infantry or rocket. Commander can pause their production during play. Pilot delegates production and landing to AI. Cancel discards edits. Keep the last confirmed harbor deck in `skyfront.breakwater.armyDeck` separately from Frontline.
 
-The Hub snapshots role, frame, ordered deck and seed at launch. The shared departure transfers its cover to the real harbor. Skip and normal descent hand off at simulation time zero. Withdraw requires confirmation. Rematch launches through the Hub with a fresh seed. Loadout returns to the harbor editor. Keep 406 AI and combat values frozen. Confirm mobile Safari memory, background/restore, audio and alternating missions on device before wider rollout.
+The Hub snapshots role, frame, ordered deck and seed at launch. The selector follows the slopes of the two header panels in logical landscape coordinates. The other frame joins on the far left over the clouds with its own flight path and exhaust. Both bank and dive. The live harbor samples two wakes and returns each visual rig to its real starting position. The shared departure transfers its cover to the real harbor. Skip and normal descent hand off at simulation time zero. Withdraw requires confirmation. Rematch launches through the Hub with a fresh seed. Loadout returns to the harbor editor. Keep 406 AI and combat values frozen. Confirm mobile Safari memory, background/restore, audio and alternating missions on device before wider rollout.
 
 ## Battle
 
@@ -16,9 +16,9 @@ battle.ts adapts shared hero, combat, production, capture, squad, Last Stand and
 
 port.ts, landing.ts and view.ts own the scene. shell.ts and hud.ts use production UI, meters, warnings and debrief. Scope styles to theme.css.
 
-## Soundtrack · 393 / 407
+## Soundtrack · 393 / 408
 
-The Operation preview uses A Take 1 with the approved A+ seam, decoded once per sortie on the shared context. The standalone lab retains its original playback for comparison.
+The Operation preview uses A Take 1 with the approved A+ seam, decoded once per sortie on the shared context. The first audible attack follows Frontline at catapult release. The same source continues across clouds and descent. The standalone lab retains its original playback for comparison.
 
 Producer approved Operation Breakwater (A Take 1), generated with Suno, [song](https://suno.com/song/5d56e673-f162-45be-ae08-a29843146191). Exact downloaded master: `public/audio/breakwater/operation-breakwater-a1.mp3`, 4,409,583 bytes, 190.008 s, SHA-256 `e201840b45c083ec1361bb18b7abb20c41e91e2ce2df35301919bc315601df9e`. Free-plan asset approved only for this personal, non-monetized laboratory build; commercial use requires separate authorization. No changes to the opening or 1v1 music. Arm the media element on deploy, open its gain at live handoff and seek to zero. Preserve the existing 48% music level, 24% during radio, loop, pause and reset.
 

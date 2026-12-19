@@ -50,7 +50,7 @@ function ribbon(){
  g.setAttribute('position',pos);g.setAttribute('color',rgba);g.setIndex(ids);
  return g;
 }
-export function launchExhaust(scene:T.Scene,linked=false){
+export function launchExhaust(scene:T.Scene,linked=false,trajectory=diveAt){
  const group=new T.Group();
  group.name='departure-exhaust';group.visible=false;scene.add(group);
  const mat=new T.MeshBasicMaterial({blending:T.AdditiveBlending,transparent:true,vertexColors:true,
@@ -73,7 +73,7 @@ export function launchExhaust(scene:T.Scene,linked=false){
    group.visible=run>=0;
    if(!group.visible)return;
    const diving=linked&&run>=skyCut;
-   const path=diving?diveAt:flyout;
+   const path=diving?trajectory:flyout;
    const drift=diving?Math.max(0,run-cloudEntry):0;
    const open=diving?ease(run,2.42,3.5):0;
    const span=diving?Math.min(run-skyCut,.38+.49*open)-drift:wakeSpan(run);

@@ -60,6 +60,19 @@ export function createTransfer(v:ReturnType<typeof dockVanguard>,liftBed:{sled:T
   get flight(){return flight;},
   sample:pose,
   register(rig:ReturnType<typeof createBastion>){b=rig;},
+  async wing(frame:DockFrame,scene:T.Scene){
+   // Use the idle dock rig when present. Only Breakwater requests a wingman.
+   if(frame==='bastion'){
+    v.pose(0);
+    v.plane.visible=false;
+    return {root:v.plane,plumes:(v.plane.userData.flightRig as FlightRig).plumes};
+   }
+   const partner=b??(await import('./bastion/rig')).createBastion(false);
+   partner.update(0);
+   partner.root.visible=false;
+   if(!partner.root.parent)scene.add(partner.root);
+   return {root:partner.root,plumes:partner.plumes};
+  },
   begin(time:number){if(start===null)start=time;},
   update(frame:DockFrame,time:number,immediate:boolean){
    if(start===null)return;

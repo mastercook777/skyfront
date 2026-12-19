@@ -126,3 +126,39 @@ it('keeps the A1+ loop across pause, duck and restart without double playback',a
   music.close()
   expect(nodes[2].disconnect).toHaveBeenCalled()
 })
+
+it.each([6.7,9.1])('carries the catapult attack at %s through the scene cut',async release=>{
+  const {HarborMusic}=await import('./music')
+  const {Radio}=await import('./audio')
+  const nodes:ReturnType<typeof ctx.createBufferSource>[]=[]
+  const clock={...ctx,currentTime:2,createBufferSource:()=>{
+    const node=ctx.createBufferSource();nodes.push(node);return node
+  }}
+  const track={buffer:{sampleRate:10,getChannelData:()=>new Float32Array([0,.01,.1])} as unknown as AudioBuffer,
+    loopStart:16.6935,loopEnd:182.094}
+  const make=()=>new HarborMusic(clock as unknown as AudioContext,ctx.createGain() as unknown as GainNode,Promise.resolve(track))
+  const music=make()
+  music.launch(2+release)
+  await Promise.resolve()
+  expect(nodes[0].start).toHaveBeenCalledWith(expect.closeTo(2+release-.2,5),0)
+  clock.currentTime=2+release+4.17
+  music.skip()
+  const radio=new Radio(music)
+  radio.start()
+  radio.beginBattle()
+  expect(nodes).toHaveLength(1)
+  expect(nodes[0].stop).not.toHaveBeenCalled()
+  radio.close()
+  const early=make()
+  early.launch(clock.currentTime+release)
+  await Promise.resolve()
+  early.skip()
+  expect(nodes[1].stop).toHaveBeenCalledOnce()
+  expect(nodes[2].start).toHaveBeenCalledWith(0,expect.closeTo(.2,5))
+  early.close()
+  const late=make()
+  late.launch(clock.currentTime-1)
+  await Promise.resolve()
+  expect(nodes[3].start).toHaveBeenCalledWith(0,expect.closeTo(1.2,5))
+  late.close()
+})

@@ -1,4 +1,4 @@
-import {liveEntryPose,entryFlightPose,LIVE_END,LIVE_REVEAL} from '../live-entry-pose'
+import {liveEntryPose,entryFlightPose,wingEntryPose,LIVE_END,LIVE_REVEAL} from '../live-entry-pose'
 import {LiveEntryWake} from '../entry-scenery'
 import * as T from 'three'
 import { squadRings } from '../squad-rings'
@@ -265,8 +265,10 @@ function cannon(parent: T.Group) {
 export class View {
   scene = new T.Scene()
   private wake?: LiveEntryWake
+  private partnerWake?: LiveEntryWake
   approach(dt:number,time:number) {
     this.wake ??= new LiveEntryWake(this.scene)
+    this.partnerWake ??= new LiveEntryWake(this.scene)
     this.render(dt, 0, false, undefined, undefined, PILOT_TICK, time)
   }
   restore(){
@@ -436,6 +438,7 @@ export class View {
       cam.position.set(p.camera.x,p.camera.y,p.camera.z)
       cam.lookAt(p.camera.cx,p.camera.ty,p.camera.cz)
       this.wake?.update(arrival,cam,t=>entryFlightPose(t,h,h.floorY),LIVE_REVEAL,LIVE_END,h.heavy)
+      this.partnerWake?.update(arrival,cam,t=>wingEntryPose(t,h,b.ally,b.ally.floorY),LIVE_REVEAL,LIVE_END,b.ally.heavy)
     }
     cam.updateMatrixWorld()
     battleAudio.listener(h.x, h.z)
@@ -458,7 +461,7 @@ export class View {
     if(arrival!==undefined&&arrival<LIVE_END){
       for(const [i,ace] of b.aces.entries()){
         if(ace.s!==h.s)continue
-        const rig=this.rigs[i],p=entryFlightPose(arrival,ace,ace.floorY)
+        const rig=this.rigs[i],p=ace===h?entryFlightPose(arrival,h,h.floorY):wingEntryPose(arrival,h,ace,ace.floorY)
         rig.root.position.set(p.x,p.y,p.z)
         rig.root.rotation.set(p.pitch,p.heading,p.bank,'YXZ')
         rig.hideShadow()

@@ -1,14 +1,14 @@
-# Current handoff — v0.5.407
+# Current handoff — v0.5.408
 
 Updated 2026-12-19. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
 ## Battle music loop audition
 
-[Loop Lab](https://mastercook777.github.io/skyfront/battle-music.html): original vs A/A+/B sample-accurate seams for both battle tracks. The producer liked A but noticed the level drop; A+ adds +2 dB at the incoming seam with a four-bar smooth release. Producer noticed a brief dip just before Breakwater A+ wraps; 397 compensates only that 405 ms overlap with equal-power weights. See [loop contract](modules/battle-music.md). Current battle playback unchanged pending producer audition. No new music downloads.
+[Loop Lab](https://mastercook777.github.io/skyfront/battle-music.html): original vs A/A+/B sample-accurate seams for both battle tracks. The producer liked A but noticed the level drop; A+ adds +2 dB at the incoming seam with a four-bar smooth release. Producer noticed a brief dip just before Breakwater A+ wraps; 397 compensates only that 405 ms overlap with equal-power weights. See [loop contract](modules/battle-music.md). The harbor now uses the approved A+ seam from catapult release through combat.
 
 ## Breakwater · 2v2
 
-**407 · Operation preview.** [Title and both maps](https://mastercook777.github.io/skyfront/?preview=operations) · [Breakwater in the Hub](https://mastercook777.github.io/skyfront/?preview=breakwater). Switch maps with the arrows. Both roles use a separate five-unit lineup with at least one capture unit. The preview uses the approved A1+ loop. Keep the 406 AI and balance frozen. The default root stays on 1v1 pending review. Check physical iOS Safari audio, WebGL recovery and repeated sorties before opening the selector to everyone.
+**408 · Operation preview.** [Title and both maps](https://mastercook777.github.io/skyfront/?preview=operations) · [Breakwater in the Hub](https://mastercook777.github.io/skyfront/?preview=breakwater). The map bar follows the upper bevels. Watch the other frame join from the left and dive with the player. Switch maps with the arrows. Both roles use a separate five-unit lineup with at least one capture unit. The preview uses the approved A1+ loop. Keep the 406 AI and balance frozen. The default root stays on 1v1 pending review. Check physical iOS Safari audio, WebGL recovery and repeated sorties before opening the selector to everyone.
 
 Independent lab · [Commander](https://mastercook777.github.io/skyfront/breakwater.html?role=commander) · [Pilot](https://mastercook777.github.io/skyfront/breakwater.html?role=pilot). [Mode contract and balance evidence](modules/breakwater.md). Versions 386–388 improved the harbor, restored locked landscape and two-thumb transformation, and corrected landing feedback. Keep the main menu unchanged.
 
