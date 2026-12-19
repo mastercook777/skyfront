@@ -1,11 +1,7 @@
 import { logicalDelta, stickVector } from '../immersive'
 import { screenSize } from './screen'
-import '../gamepad.css'
-import '../respawn.css'
-import '../squad.css'
 import { Debrief } from '../debrief'
 import { cardArt } from '../hero-icons'
-import './theme.css'
 import * as T from 'three'
 import { SceneScope } from '../scene-scope'
 import { sceneCanvas } from '../scene-webgl'
@@ -14,25 +10,43 @@ import { PILOT_TICK } from '../sim'
 import { salvoDragHeading } from '../bastion/full-salvo'
 import { Battle, controls, type Job } from './battle'
 import { clamp, dist, pt, laneName } from './map'
-import { health, layout, prepare, el, hud, setup, show, clock } from './hud'
+import { mountHud, el } from './hud'
 import { View } from './view'
 import { LiveComms } from '../live-comms'
 import { productionCommsProfile } from '../comms-profile'
 import { battleAudio } from '../audio'
 import { Radio } from './audio'
 import type { HeroFrame } from '../hero'
-const params = new URLSearchParams(location.search)
+import {harborHref,parseHarbor,newSeed} from '../operation'
+import {canCapture} from '../capture'
+import {transitionTo,revealScene} from '../scene-transit'
+import {LIVE_END,LIVE_REVEAL} from '../live-entry-pose'
+import {prepareHarborTrack} from './music'
+
+export async function mountBreakwater(scope:SceneScope,route:URL){
+const {health,layout,prepare,hud,setup,show,clock}=mountHud()
+const params=route.searchParams
+const mission=scope.runtime?parseHarbor(params):null
+if(scope.runtime&&!mission)throw Error('Invalid Breakwater sortie')
+const linked=scope.runtime&&!!mission
+const link=scope.departureLink
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+let displayLost=false, leaving=false,confirming=false
+const returnHub=(edit=false)=>{
+  if(leaving)return
+  leaving=true
+  transitionTo(edit?'./hangar.html?view=operation&loadout=1':'./hangar.html')
+}
 let role: Job = params.get('role') === 'pilot' ? 'pilot' : 'commander',
-  frame: HeroFrame = 'vanguard',
+  frame: HeroFrame = link?.frame??mission?.frame??'vanguard',
   deck = 0
-let seed = crypto.getRandomValues(new Uint32Array(1))[0] % 999999
+let seed = mission?.seed??newSeed()
 let debrief: Debrief | undefined
 let comms: LiveComms | undefined, voiceScope: SceneScope | undefined
 function syncVoice() {
   comms?.setMix(!!radio && !radio.mute && state === 'live', radio?.level ?? 0)
 }
-const scope = new SceneScope(),
-  pad = new PadInput(),
+const pad = new PadInput(),
   keys = new Set<string>()
 type State = 'prep' | 'loading' | 'entry' | 'live' | 'pause' | 'upgrade' | 'end' | 'error'
 let state: State = 'prep',
@@ -126,15 +140,17 @@ function phase(next: State) {
   syncVoice()
   clear()
   last = performance.now()
-  show('prep', next === 'prep' || next === 'loading')
-  show('brief', next === 'entry')
+  show('prep', !linked&&(next === 'prep' || next === 'loading'))
+  show('brief', !linked&&next === 'entry')
   show('matchEnd', next === 'end')
   show('heroChoices', next === 'upgrade')
   show('modal', ['pause', 'error'].includes(next))
   document.body.dataset.state = state
+  el('game').dataset.sortiePhase=state==='live'?'playing':state==='entry'?'live-entry':state
 }
 function configure() {
-  b = new Battle(role, frame, seed, role === 'pilot' ? 0 : deck)
+  b = new Battle(role, frame, seed, role === 'pilot' ? 0 : deck,'normal',mission?.cards)
+  if(linked)return
   prepare(b)
   const url = new URL(location.href)
   url.searchParams.set('role', role)
@@ -169,6 +185,7 @@ function dispose() {
   radio = undefined
 }
 function back() {
+  if(linked){returnHub();return}
   dispose()
   seed = (seed + 17) % 999999
   configure()
@@ -189,15 +206,18 @@ function fail(e: unknown) {
   console.error(e)
   dispose()
   phase('error')
+  revealScene()
   dialog(
     'SORTIE INTERRUPTED',
     '<p>Graphics initialization failed. Retry when the device is ready.</p><button id="retry">RETRY</button><button id="back">RETURN TO BRIEFING</button>',
   )
+  if(linked)el('back').textContent='RETURN TO HUB'
   button('retry', () => void start())
   button('back', back)
 }
 async function start() {
   if (!['prep', 'end', 'error'].includes(state)) return
+  if(state==='end'&&!mission)seed=newSeed(seed)
   phase('loading')
   el('start').textContent = 'LAUNCHING…'
   map = false
@@ -210,7 +230,8 @@ async function start() {
     view = undefined
     configure()
     try {
-      radio ??= new Radio()
+      radio ??= new Radio(linked?(link?.harborTrack??prepareHarborTrack()):undefined)
+      if(link)link.harborTrack=undefined
       radio.start()
     } catch {
       radio = undefined
@@ -221,10 +242,11 @@ async function start() {
       gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
     }
     await new Promise((r) => requestAnimationFrame(r))
+    if(!scope.active)return
     view = new View(gl, (el('overlay') as HTMLCanvasElement).getContext('2d')!, b)
     setup(b)
     voiceScope?.dispose()
-    voiceScope = new SceneScope()
+    voiceScope = new SceneScope(linked)
     comms =
       radio && productionCommsProfile().enabled
         ? new LiveComms(el('game'), el('brief'), el('matchEnd'), voiceScope, (active) => {
@@ -244,26 +266,39 @@ async function start() {
     b.phase = 'idle'
     b.round.winner = b.round.lane = 0
     b.until = 45
-    view.render(0, 1)
+    if(linked&&!link?.skipped&&!reduced)view.approach(0,LIVE_REVEAL)
+    else view.render(0, linked?0:1)
     el('entry').textContent =
       frame.toUpperCase() + '　 +　' + b.ally.frame.toUpperCase() + '　/　 BLUE FLIGHT'
     entry = 0
     phase('entry')
-    battleAudio.play('deploy', b.player, 0.55)
+    if(linked){
+      if(!displayLost)revealScene()
+      if(link?.skipped||reduced)handoff()
+    }else battleAudio.play('deploy', b.player, 0.55)
   } catch (e) {
-    fail(e)
+    if(scope.active)fail(e)
   } finally {
-    el('start').textContent = 'DEPLOY · START BATTLE'
+    if(scope.active)el('start').textContent = 'DEPLOY · START BATTLE'
   }
 }
 function handoff() {
-  if (state !== 'entry') return
+  if (state !== 'entry'||displayLost) return
+  if(linked){
+    if(!link?.skipped&&!reduced)view?.approach(0,LIVE_END)
+    el('game').dataset.sortieElapsed=String(b.time)
+    scope.departureLink?.dispose()
+    scope.departureLink=undefined
+  }
   phase('live')
   radio?.beginBattle()
+  if(document.hidden)pause()
   acc = 0
   hud(b, usePad, map)
 }
 function resume() {
+  if(displayLost||leaving)return
+  if(confirming){confirming=false;showPause();return}
   if (state === 'pause' || state === 'upgrade') {
     phase('live')
     radio?.pause(false)
@@ -278,8 +313,11 @@ function pause() {
   if (state !== 'live') return
   phase('pause')
   radio?.pause(true)
+  showPause()
+}
+function showPause(){
   dialog(
-    'MISSION HOLD',
+    linked?'MISSION PAUSED':'MISSION HOLD',
     '<p>Move with WASD or arrows. Space changes form. Land to fire automatically. Hold F or right mouse, then release. G activates Nano Repair. Q opens upgrades. M toggles the map.</p>' +
       (role === 'commander'
         ? '<p>1–5 toggle production. After securing B, pick NORTH (N) or SOUTH (J) in 5 seconds. AI selects on timeout.</p>'
@@ -291,7 +329,14 @@ function pause() {
       '">',
   )
   button('resume', resume)
-  button('leave', back)
+  if(linked)el('leave').textContent='WITHDRAW'
+  button('leave', ()=>{
+    if(!linked){back();return}
+    confirming=true
+    dialog('WITHDRAW TO HUB?','<p>This battle will end. Your loadout will be kept.</p><div class="pair"><button class="gold" id="missionStay">STAY</button><button id="missionLeave">WITHDRAW</button></div>')
+    button('missionStay',resume)
+    button('missionLeave',()=>returnHub())
+  })
   button('mute', () => {
     if (radio) {
       radio.mute = !radio.mute
@@ -450,9 +495,18 @@ function end() {
     false,
     true,
   )
-  button('replay', () => void start())
-  button('changeDeck', back)
-  button('returnPractice', () => (location.href = './workspace.html'))
+  if(linked){
+    el('changeDeck').textContent='LOADOUT'
+    el('returnPractice').textContent='HANGAR'
+  }
+  button('replay', () => {
+    if(!linked||!mission){void start();return}
+    if(leaving)return
+    leaving=true
+    transitionTo(harborHref({...mission,frame,seed:newSeed(seed)},true))
+  })
+  button('changeDeck', () => linked?returnHub(true):back())
+  button('returnPractice', () => linked?returnHub():location.assign('./workspace.html'))
   el('copyReportStatus').textContent = ''
   show('copyReportFallback', false)
   const text = JSON.stringify(r)
@@ -517,6 +571,8 @@ function toggle(i: number) {
   if (state === 'live' && role === 'commander') {
     const t = b.fleets[0]
     t.auto[i] = !t.auto[i]
+    if(linked&&!t.auto[i]&&canCapture(t.cards[i].id)&&!t.cards.some((c,j)=>t.auto[j]&&canCapture(c.id)))
+      b.say('Capture production paused',2)
     refresh = 0
   }
 }
@@ -641,17 +697,56 @@ listen.addEventListener('blur', () => {
   clear()
   if (state === 'live') pause()
 })
-listen.addEventListener('pagehide', () => {
+scope.own(()=>{
   cancelAnimationFrame(raf)
+  const renderer=gl
   dispose()
-  scope.dispose()
+  renderer?.forceContextLoss()
+  delete document.body.dataset.state
 })
-// The disposed scene scope no longer receives events on BFCache restore.
-window.addEventListener('pageshow', (e) => {
-  if (e.persisted) location.reload()
+scope.onDeparture(()=>{comms?.stop();debrief?.stop();radio?.pause(true)})
+scope.events(document).addEventListener('visibilitychange',()=>{
+  clear()
+  acc=0
+  last=performance.now()
+  if(document.hidden){
+    if(state==='live')pause()
+    else if(state==='entry')radio?.pause(true)
+    debrief?.stop()
+  }else{
+    if(state==='entry'&&!displayLost)radio?.pause(false)
+    resize()
+  }
 })
-el('sea').addEventListener('webglcontextlost', () => {
-  if (state === 'live') pause()
+const sea=el('sea') as HTMLCanvasElement
+const recovery=document.createElement('div')
+recovery.id='harbor-recovery'
+recovery.hidden=true
+recovery.setAttribute('role','alert')
+recovery.innerHTML='<div>RESTORING 3D DISPLAY…</div><button>RETURN TO '+(linked?'HUB':'BRIEFING')+'</button>'
+el('app').append(recovery)
+recovery.querySelector('button')!.onclick=()=>linked?returnHub():location.reload()
+scope.events(sea).addEventListener('webglcontextlost',e=>{
+  e.preventDefault()
+  displayLost=true
+  clear()
+  if(state==='live')pause()
+  radio?.pause(true)
+  comms?.stop()
+  recovery.hidden=false
+  revealScene()
+})
+scope.events(sea).addEventListener('webglcontextrestored',()=>{
+  scope.frame(()=>{
+    view?.restore()
+    displayLost=false
+    clear()
+    acc=0
+    last=performance.now()
+    recovery.hidden=true
+    if(state==='entry'&&!document.hidden)radio?.pause(false)
+    if(view&&state!=='entry')view.render(0,0,map)
+  })
 })
 function controller() {
   const j = pad.read(connectedPad())
@@ -727,12 +822,20 @@ function controller() {
 function loop(now: number) {
   const dt = clamp((now - last) / 1000, 0, 1)
   last = now
+  if(displayLost||leaving||document.hidden){raf=scope.frame(loop);return}
   controller()
   if (state === 'end') debrief?.tick()
   if (state === 'entry' && view) {
-    entry += dt
-    view.render(dt, clamp(1 - entry / 3.5))
-    if (entry >= 3.5) handoff()
+    if(linked){
+      entry+=Math.min(.25,dt)
+      const t=link?.skipped||reduced?LIVE_END:Math.min(LIVE_END,LIVE_REVEAL+entry)
+      if(t===LIVE_END)handoff()
+      else view.approach(Math.min(.08,dt),t)
+    }else{
+      entry += dt
+      view.render(dt, clamp(1 - entry / 3.5))
+      if (entry >= 3.5) handoff()
+    }
   } else if (state === 'live' && view) {
     // Match the production frame budget after a browser stall.
     const elapsed = Math.min(0.08, dt)
@@ -768,6 +871,7 @@ function loop(now: number) {
         rivalKills: p.frags,
       },
       map,
+      linked,
     )
     view.render(elapsed, 0, map, undefined, undefined, acc)
     health(view, elapsed)
@@ -780,7 +884,7 @@ function loop(now: number) {
     }
     if (b.match.outcome !== 'playing') end()
   }
-  raf = requestAnimationFrame(loop)
+  raf = scope.frame(loop)
 }
 // Scroll along the player's vertical axis even with orientation lock enabled.
 for (const pane of document.querySelectorAll<HTMLElement>('#bwBody,.resultBody,#modal,#heroChoices')) {
@@ -850,6 +954,13 @@ for (const event of ['gesturestart', 'gesturechange']) {
     { passive: false },
   )
 }
-configure()
-phase('prep')
-raf = requestAnimationFrame(loop)
+if(linked){
+  el('game').dataset.battlefield='breakwater'
+  el('game').dataset.seed=String(seed)
+  await start()
+}else{
+  configure()
+  phase('prep')
+}
+raf = scope.frame(loop)
+}

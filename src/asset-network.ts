@@ -127,13 +127,13 @@ export function prewarmHub(progress:(done:number,total:number)=>void=()=>{}){
  })();return warming;
 }
 let battleWarming:Promise<void>|null=null;
-export function prewarmBattle(progress:(done:number,total:number)=>void=()=>{}){
+export function prewarmBattle(progress:(done:number,total:number)=>void=()=>{},wanted=()=>true){
  if(battleWarming)return battleWarming;
  battleWarming=(async()=>{
   let done=0;const total=BATTLE_WARM_PATHS.length;
   if((navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData){progress(0,total);return;}
   for(const path of BATTLE_WARM_PATHS){
-   if(document.hidden)break;
+   if(document.hidden||!wanted())break;
    const url=new URL(path,primaryOrigin()).href,entry=warmKey(url);if(!entry)continue;
    try{
     if(!await readWarmAsset(url)){

@@ -456,6 +456,9 @@ body:is([data-state='upgrade'], [data-state='end'], [data-state='pause'])
 #app[data-rotation='clockwise'] :is(#bwBody, #modal, .resultBody, #heroChoices) {
   touch-action: none;
 }
+
+#harbor-recovery{position:absolute;inset:0;display:grid;place-content:center;gap:1em;background:#071727e8;color:white;font-weight:800;z-index:150}
+#harbor-recovery button{padding:1em;background:#b4eaff;color:#102439;font-weight:bold}
 #app #game.touch-layout #deckDialog .deckShell {
   max-height: calc(var(--view-h) - 12px);
 }

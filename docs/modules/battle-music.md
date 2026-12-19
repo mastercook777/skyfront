@@ -1,6 +1,6 @@
 # Battle music loop review
 
-The producer approved both original tracks. The workspace's Battle Music Lab compares 8 seconds on either side of each seam. No file edits, new music downloads, or changes to live battle playback until the producer chooses a candidate.
+The producer approved both original tracks. The workspace's Battle Music Lab compares 8 seconds on either side of each seam. The producer chose Operation Breakwater A Take 1 with the 397 A+ seam for both roles in the 407 Operation preview. Leave Frontline playback and the original MP3s unchanged.
 
 | Track | Candidate | Loop start (s) | Loop end (s) | Crossfade (s) |
 |---|---|---:|---:|---:|

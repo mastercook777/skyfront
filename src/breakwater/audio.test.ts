@@ -52,7 +52,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe('Breakwater soundtrack', () => {
   it('uses the exact lab track and opens the gate from zero only at live handoff', () => {
-    const radio = new Radio()
+    const radio = new Radio() as Radio & {music:HTMLAudioElement}
     expect(radio.music.src).toBe('./audio/breakwater/operation-breakwater-a1.mp3')
     expect(radio.music.loop).toBe(true)
     const gate = gains[0].gain
@@ -68,7 +68,7 @@ describe('Breakwater soundtrack', () => {
   })
 
   it('pauses, resumes, mutes, and resets the same player at rematch without a new media element', () => {
-    const radio = new Radio(), media = radio.music, gate = gains[0].gain
+    const radio = new Radio(), media = radio.music as HTMLAudioElement, gate = gains[0].gain
     radio.start()
     radio.beginBattle()
     media.currentTime = 42
@@ -96,4 +96,32 @@ describe('Breakwater soundtrack', () => {
     expect(media.paused).toBe(true)
     expect(media.src).toBe('')
   })
+})
+
+it('keeps the A1+ loop across pause, duck and restart without double playback',async()=>{
+  const {HarborMusic}=await import('./music')
+  const nodes:ReturnType<typeof ctx.createBufferSource>[]=[]
+  const clock={...ctx,createBufferSource:()=>{const node=ctx.createBufferSource();nodes.push(node);return node}}
+  const gain=ctx.createGain()
+  const music=new HarborMusic(clock as unknown as AudioContext,gain as unknown as GainNode,Promise.resolve({
+    buffer:{} as AudioBuffer,loopStart:16.6935,loopEnd:182.094
+  }))
+  await Promise.resolve()
+  expect(nodes).toHaveLength(0)
+  music.play()
+  music.play()
+  expect(nodes).toHaveLength(1)
+  expect(nodes[0]).toMatchObject({loop:true,loopStart:16.6935,loopEnd:182.094})
+  clock.currentTime=185
+  music.pause()
+  expect(nodes[0].stop).toHaveBeenCalledTimes(1)
+  music.volume=.24
+  expect(gain.gain.value).toBe(.24)
+  music.play()
+  expect(nodes[1].start).toHaveBeenCalledWith(0,expect.closeTo(19.5995,4))
+  music.reset()
+  music.play()
+  expect(nodes[2].start).toHaveBeenCalledWith(0,0)
+  music.close()
+  expect(nodes[2].disconnect).toHaveBeenCalled()
 })

@@ -1,3 +1,4 @@
+import {harborPresets as presets} from '../operation'
 declare const __SKYFRONT_VERSION__: string
 import {
   approach,
@@ -79,11 +80,7 @@ export const controls = () => ({
   aim: NaN,
 })
 export type Input = ReturnType<typeof controls>
-export const presets = [
-  ['infantry', 'tank', 'rocket', 'aa', 'repair'],
-  ['infantry', 'heavyTank', 'artillery', 'rocket', 'repair'],
-  ['infantry', 'tank', 'helicopter', 'aa', 'artillery'],
-]
+export {presets}
 const noLanding = 'No landing • move over clear deck'
 const salvoLock = 'Takeoff locked during salvo'
 const toward = (a: P, b: P) => Math.atan2(b.x - a.x, b.z - a.z)
@@ -316,10 +313,10 @@ export class Fleet {
   pushLane = 0
   constructor(
     public s: number,
-    preset: number,
+    preset: number | readonly Card[],
     seed: number,
   ) {
-    this.cards = presets[preset].map((k) => unitCatalog.find((c) => c.id === k)!)
+    this.cards = typeof preset !== 'number' ? [...preset] : presets[preset].map((k) => unitCatalog.find((c) => c.id === k)!)
     this.auto = this.cards.map(() => true)
     this.hq = new Body('hq', s, pt(-81 * s, 0), HQ_HP)
     this.lean = lanes[(seed >>> (s === 1 ? 0 : 2)) & 1]
@@ -439,10 +436,11 @@ export class Battle {
     public seed = 7351,
     public deck = 0,
     public mode: 'normal' | 'script' | 'fixture' = 'normal',
+    lineup?: readonly Card[],
   ) {
     let state = seed >>> 0
     this.rng = () => (state = (Math.imul(1664525, state) + 1013904223) >>> 0) / 4294967296
-    this.fleets = sides.map((s) => new Fleet(s, s === 1 ? deck : seed % 3, seed))
+    this.fleets = sides.map((s) => new Fleet(s, s === 1 ? (lineup ?? deck) : seed % 3, seed))
     for (const s of sides)
       for (const job of ['commander', 'pilot'] as const) {
         const chassis =

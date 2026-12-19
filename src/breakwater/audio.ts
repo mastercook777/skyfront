@@ -1,5 +1,6 @@
 import { audioContext } from '../runtime-audio'
 import { battleAudio } from '../audio'
+import {HarborMusic,type HarborTrack} from './music'
 import type { Cue } from './battle'
 export class Radio {
   ctx = audioContext()
@@ -8,22 +9,30 @@ export class Radio {
   private musicGate = this.ctx.createGain()
   private paused = false
   mix = this.ctx.createGain()
-  music = new Audio('./audio/breakwater/operation-breakwater-a1.mp3')
+  private readonly prior=battleAudio.settings
+  readonly music:HTMLAudioElement | HarborMusic
+  private live=false
   level = 0.85
   mute = false
   count = 0
   last = new Map<string, number>()
   noise = this.ctx.createBuffer(1, this.ctx.sampleRate * 2, this.ctx.sampleRate)
-  constructor() {
+  constructor(track?:Promise<HarborTrack|null>) {
     const c = this.ctx,
       limit = this.limit
     limit.threshold.value = -18
     limit.ratio.value = 7
     this.mix.connect(limit)
     limit.connect(c.destination)
-    this.music.loop = true
-    this.musicGate.gain.value = 0
-    c.createMediaElementSource(this.music).connect(this.musicGate).connect(this.mix)
+    if(track){
+      this.music=new HarborMusic(c,this.musicGate,track)
+      this.musicGate.connect(this.mix)
+    }else{
+      this.music=new Audio('./audio/breakwater/operation-breakwater-a1.mp3')
+      this.music.loop = true
+      this.musicGate.gain.value = 0
+      c.createMediaElementSource(this.music).connect(this.musicGate).connect(this.mix)
+    }
     const samples = this.noise.getChannelData(0)
     for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
     const bed = this.bed,
@@ -55,12 +64,18 @@ export class Radio {
     void battleAudio.unlock()
     // Arm media playback during the deploy gesture, including on mobile.
     // Keep the soundtrack inaudible until live combat, then restart at zero.
-    this.musicGate.gain.setValueAtTime(0, this.ctx.currentTime)
-    this.music.currentTime = 0
+    this.live=false
+    if(this.music instanceof HarborMusic)this.music.reset()
+    else{
+      this.musicGate.gain.setValueAtTime(0, this.ctx.currentTime)
+      this.music.currentTime = 0
+    }
     this.music.volume = 0.48
     this.pause(false)
   }
   beginBattle() {
+    this.live=true
+    if(this.music instanceof HarborMusic){this.music.play();return}
     this.music.currentTime = 0
     this.musicGate.gain.setValueAtTime(1, this.ctx.currentTime)
     if (this.music.paused) void this.music.play().catch(() => {})
@@ -73,7 +88,8 @@ export class Radio {
       this.music.pause()
     } else {
       void battleAudio.unlock()
-      void this.music.play().catch(() => {})
+      if(this.music instanceof HarborMusic){if(this.live)this.music.play()}
+      else void this.music.play().catch(() => {})
     }
   }
   play(id: Cue, level = 1) {
@@ -144,7 +160,12 @@ export class Radio {
   }
   close() {
     this.music.pause()
-    this.music.removeAttribute('src')
+    if(this.music instanceof HarborMusic)this.music.close()
+    else this.music.removeAttribute('src')
+    if(this.prior){
+      battleAudio.setVolume(this.prior.volume)
+      battleAudio.setEnabled(this.prior.enabled)
+    }
     this.bed.stop()
     this.musicGate.disconnect()
     this.mix.disconnect()

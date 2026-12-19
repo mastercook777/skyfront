@@ -61,6 +61,7 @@ export class DepartureLink{
  private lead=0;
  private armed=false;
  private closed=false;
+ harborTrack?:Promise<import('./breakwater/music').HarborTrack|null>;
  ground?:import('./departure-ground').GroundPixels;
  skipped=false;
  constructor(private release:number,track:Promise<AudioBuffer|null>|undefined,muted:boolean,readonly frame:'vanguard'|'bastion'='vanguard'){

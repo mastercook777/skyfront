@@ -24,16 +24,17 @@ const aliases: Record<string, string> = {
   special: 'missile',
 }
 export const el = (id: string) => document.getElementById(aliases[id] ?? id)!
+export function mountHud() {
 el('hud').outerHTML = shell
 el('game').append(el('heroHud'))
 el('armyHud').querySelector('.cl-res')!.append(el('mission'))
 const updateSquad = squadHud(el('cargoCount'), el('drop') as HTMLButtonElement, el('loadState'))
 const hints = document.querySelector('.battleKeys')!.innerHTML
-export function show(id: string, yes: boolean) {
+function show(id: string, yes: boolean) {
   el(id).hidden = !yes
 }
-export const clock = (n: number) => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0')
-export function chart(b: Battle, full = false) {
+const clock = (n: number) => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0')
+function chart(b: Battle, full = false) {
   const canvas = el(full ? 'chart' : 'mini') as HTMLCanvasElement,
     c = canvas.getContext('2d')!,
     r = canvas.width / 180
@@ -144,7 +145,7 @@ export function chart(b: Battle, full = false) {
     label(p, 'L', '#111a28', 7)
   }
 }
-export function prepare(b: Battle) {
+function prepare(b: Battle) {
   const cmd = b.role === 'commander'
   for (const [id, v] of Object.entries({ cmd, pilot: !cmd, vg: !b.player.heavy, bs: b.player.heavy }))
     el(id).classList.toggle('set', v)
@@ -173,7 +174,7 @@ export function prepare(b: Battle) {
   chart(b, true)
 }
 let marks: ReturnType<typeof createHeroHealth>[] = []
-export function layout() {
+function layout() {
   const g = el('game'),
     touch =
       matchMedia('(pointer:coarse)').matches ||
@@ -187,7 +188,7 @@ export function layout() {
 // yield to nearby pilots, vertically, with a bounded change per second.
 let lifts: number[] = []
 let priority: number[] = []
-export function health(view: View, dt: number) {
+function health(view: View, dt: number) {
   const stack: { x: number; y: number }[] = []
   const { b, cam, w, h } = view
   const separation = view.overview ? 14 : 28
@@ -217,7 +218,7 @@ export function health(view: View, dt: number) {
     stack.push({ x: pos.x, y: pos.y - lifts[i] })
   }
 }
-export function setup(b: Battle) {
+function setup(b: Battle) {
   const cmd = b.role === 'commander'
   for (const [id, key] of Object.entries({
     load: 'B',
@@ -334,7 +335,7 @@ function action(id: string, state: string, progress: number, message: string) {
   btn.style.setProperty('--cooldown', Math.round(progress * 100) + '%')
   text('action-' + id + 'State', message)
 }
-export function hud(b: Battle, pad: boolean, overview = false) {
+function hud(b: Battle, pad: boolean, overview = false) {
   const p = b.player,
     cmd = p.job === 'commander',
     t = b.fleets[0],
@@ -594,4 +595,6 @@ export function hud(b: Battle, pad: boolean, overview = false) {
     timer.style.setProperty('--ready', String(1 - p.timer / duration))
   }
   chart(b)
+}
+return {health,layout,prepare,hud,setup,show,clock}
 }

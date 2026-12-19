@@ -26,13 +26,19 @@ type Setup={
  cutIn:boolean;study:string|null;grip:boolean;duck:(active:boolean)=>void;busy:()=>boolean;settleArrival:()=>void;pause:()=>void;resume:()=>void;interfaceAt:(t:number)=>void;
 };
 export function installDeparture({scope,linked,veteran,app,renderer,camera,bay,lift,transfer,parked,cutIn,study,grip,duck,busy,settleArrival,pause,resume,interfaceAt}:Setup){
- const takeGround=linked?prepareGround(scope):null;
+ const harbor=()=>app.dataset.battlefield==='breakwater';
+ let takeGround=linked&&!harbor()?prepareGround(scope):null;
  const storyboard=linked||study===null&&new URL(location.href).searchParams.get('board')==='1';
  let boardOn=storyboard;
  if(storyboard){cutIn=false;grip=false;}
  let kick=!storyboard&&study===null?kickReview(new URL(location.href).searchParams.get('kick')):null;
  const exhaust=storyboard?launchExhaust(bay.scene,linked):null;
- const deck=launchDeck(bay.scene,linked?camera:undefined),sound=departureSound(study,kick,linked,veteran);
+ const deck=launchDeck(bay.scene,linked?camera:undefined),sound=departureSound(study,kick,linked,veteran,!harbor());
+ scope.events(app).addEventListener('battlefieldchange',()=>{
+  sound.selectTrack(!harbor());
+  if(harbor()){takeGround?.();takeGround=null;}
+  else if(linked&&!takeGround)takeGround=prepareGround(scope);
+ });
  const reel=document.createElement('div');
  reel.className='departure-reel';reel.hidden=true;
  reel.innerHTML='<button class="dep-back">‹ HUB</button><div class="dep-controls" hidden><button>PLAY</button><input type="range" min="0" step=".01" aria-label="Preview time"><button class="dep-cut">2D</button></div>';
@@ -318,7 +324,8 @@ export function installDeparture({scope,linked,veteran,app,renderer,camera,bay,l
   if(linked){
    target=href??app.querySelector<HTMLAnchorElement>('#sortie')!.href;
    activateAudio();
-   scope.departureLink=new DepartureLink(departureAt(0,flight).release,sound.track,app.dataset.hubMusic==='muted',lift.frame);
+   scope.departureLink=new DepartureLink(departureAt(0,flight).release,harbor()?undefined:sound.track,app.dataset.hubMusic==='muted',lift.frame);
+   if(harbor())scope.departureLink.harborTrack=import('./breakwater/music').then(m=>m.prepareHarborTrack()).catch(()=>null);
   }
   if(skip&&pointer)(document.activeElement as HTMLElement|null)?.blur();
   else (skip??back).focus({preventScroll:true});

@@ -13,5 +13,5 @@ export function prepareGround(scope:SceneScope){
   job.onerror=e=>{e.preventDefault();stop();};
   scope.own(stop);
  }catch{/* CSP, legacy browsers and interrupted downloads use world()'s synchronous path. */}
- return ()=>{const result=pixels;pixels=undefined;return result;};
+ return ()=>{stop();const result=pixels;pixels=undefined;return result;};
 }

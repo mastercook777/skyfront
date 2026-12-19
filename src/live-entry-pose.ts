@@ -35,8 +35,9 @@ export function entryFlightPose(t:number,spawn:Pilot,altitude:number){
  const delta=Math.atan2(Math.sin(spawn.heading-yaw),Math.cos(spawn.heading-yaw));
  return {p,x,y,z,heading:yaw+delta*settle,pitch,bank,speed:Math.hypot(vx,vy,vz)};
 }
-export function liveEntryPose(t:number,spawn:Pilot,altitude:number,half:number,aspect:number,perspective:boolean){
+export function liveEntryPose(t:number,spawn:Pilot,altitude:number,half:number,aspect:number,perspective:boolean,centered=false){
  const flight=entryFlightPose(t,spawn,altitude),p=flight.p,end=gameplayView(spawn.x,spawn.z,half,aspect,perspective);
+ if(centered){end.x+=spawn.x-end.cx;end.z+=spawn.z-end.cz;end.cx=spawn.x;end.cz=spawn.z;}
  if(p===1)return {...flight,half,fov:22,camera:{...end,ty:0},cloud:0,hud:1};
  const u=smooth((p-.24)/.76),earlyHalf=Math.max(half,Math.min(36,70/Math.max(.5,aspect)));
  const early={cx:flight.x+19,cz:flight.z+3,x:flight.x-24,y:flight.y+49,z:flight.z+43,ty:flight.y*.23};

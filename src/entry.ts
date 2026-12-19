@@ -4,18 +4,18 @@ import {captureHub} from './hub-transition';
 import {activateAudio,suspendAudio} from './runtime-audio';
 import {setRuntimeNavigation,transitionTo,revealScene,setRuntimePrefetch} from './scene-transit';
 declare const __SKYFRONT_VERSION__:string;
-type Scene='opening'|'hub'|'battle';
+type Scene='opening'|'hub'|'battle'|'harbor';
 type Mount=(scope:SceneScope,route:URL)=>void|Promise<void>;
 type Presentation={body:string;styles:{href?:string;text?:string;media:string;id:string;release:string|null}[];mount:Mount};
 const root=document.documentElement;
 const base=new URL(import.meta.env.BASE_URL,location.href);
-const paths:Record<Scene,string>={opening:'sortie.html',hub:'hangar.html',battle:'game.html'};
-const modules:Record<Scene,()=>Promise<Mount>>={opening:()=>import('./op-v2/production').then(m=>m.mountProductionOpening),hub:()=>import('./hangar').then(m=>m.mountHub),battle:()=>import('./main').then(m=>m.mountBattle)};
+const paths:Record<Scene,string>={opening:'sortie.html',hub:'hangar.html',battle:'game.html',harbor:'breakwater.html'};
+const modules:Record<Scene,()=>Promise<Mount>>={opening:()=>import('./op-v2/production').then(m=>m.mountProductionOpening),hub:()=>import('./hangar').then(m=>m.mountHub),harbor:()=>import('./breakwater/main').then(m=>m.mountBreakwater),battle:()=>import('./main').then(m=>m.mountBattle)};
 const cache=new Map<Scene,Promise<Presentation>>();
 // Warm inactive battle styles while the player is still in the Hub.
 const warmedStyles=new Map<Scene,Promise<HTMLElement[]>>();
 let scope:SceneScope|null=null,styles:HTMLElement[]=[],busy=false,serial=0;
-const destination=(route:URL):Scene|null=>route.origin===base.origin&&route.pathname===new URL(paths.opening,base).pathname?'opening':route.origin===base.origin&&route.pathname===new URL(paths.hub,base).pathname?'hub':route.origin===base.origin&&route.pathname===new URL(paths.battle,base).pathname?'battle':null;
+const destination=(route:URL):Scene|null=>route.origin===base.origin&&route.pathname===new URL(paths.opening,base).pathname?'opening':route.origin===base.origin&&route.pathname===new URL(paths.hub,base).pathname?'hub':route.origin===base.origin&&route.pathname===new URL(paths.battle,base).pathname?'battle':route.origin===base.origin&&route.pathname===new URL(paths.harbor,base).pathname&&route.searchParams.get('deploy')==='hub'?'harbor':null;
 function prepare(scene:Scene){
  const existing=cache.get(scene);if(existing)return existing;
  const task=(async()=>{
@@ -34,7 +34,7 @@ function prepare(scene:Scene){
 }
 function hint(route:URL){
  const scene=destination(route);if(!scene)return;
- void prepare(scene).then(p=>{if(scene==='battle'&&root.dataset.runtimeScene==='hub'){void warmStyles(scene,p).catch(()=>{});return;}for(const s of p.styles){if(!s.href||document.head.querySelector('link[data-runtime-hint="'+s.href+'"]'))continue;const link=document.createElement('link');link.rel='prefetch';link.href=s.href;link.dataset.runtimeHint=s.href;document.head.append(link);}}).catch(()=>{});
+ void prepare(scene).then(p=>{if((scene==='battle'||scene==='harbor')&&root.dataset.runtimeScene==='hub'){void warmStyles(scene,p).catch(()=>{});return;}for(const s of p.styles){if(!s.href||document.head.querySelector('link[data-runtime-hint="'+s.href+'"]'))continue;const link=document.createElement('link');link.rel='prefetch';link.href=s.href;link.dataset.runtimeHint=s.href;document.head.append(link);}}).catch(()=>{});
 }
 async function loadStyles(p:Presentation){
  const nodes:HTMLElement[]=[],jobs:Promise<void>[]=[];
@@ -52,12 +52,16 @@ function warmStyles(scene:Scene,p:Presentation){
  const task=loadStyles(p).catch(e=>{warmedStyles.delete(scene);throw e;});warmedStyles.set(scene,task);return task;
 }
 function recover(route:URL,error:unknown){
- const hub=document.getElementById('hangar');if(hub){delete hub.dataset.sortieCommand;const a=hub.querySelector('#sortie');a?.removeAttribute('aria-disabled');const sub=hub.querySelector('#hub-action-sub');if(sub)sub.textContent=hub.dataset.view==='simulator'?'START FREE PRACTICE':'DEPLOY TO FRONTLINE';}delete root.dataset.sortieCommand;
+ const hub=document.getElementById('hangar');if(hub){delete hub.dataset.sortieCommand;const a=hub.querySelector('#sortie');a?.removeAttribute('aria-disabled');const sub=hub.querySelector('#hub-action-sub');if(sub)sub.textContent=hub.dataset.view==='simulator'?'START FREE PRACTICE':hub.dataset.battlefield==='breakwater'?'BREAKWATER / 2V2':'DEPLOY TO FRONTLINE';}delete root.dataset.sortieCommand;
  console.error('Skyfront scene transition',error);root.dataset.runtimeError='true';root.dataset.sceneTransit='revealed';
  const old=document.getElementById('runtime-recovery');old?.remove();
  const box=document.createElement('div');box.id='runtime-recovery';box.setAttribute('role','alert');
  const label=document.createElement('p');label.textContent='SCENE LINK LIMITED · RETRY';
- const retry=document.createElement('button');retry.textContent='RETRY';retry.onclick=()=>{box.remove();void navigate(route);};
+ const retry=document.createElement('button');retry.textContent='RETRY';retry.onclick=()=>{
+  box.remove();
+  if(hub&&scope?.departureLink&&destination(route)==='harbor')root.dataset.runtimeDeparture='waiting';
+  void navigate(route);
+ };
  const classic=document.createElement('a');classic.textContent='OPEN DIRECT ENTRY ›';classic.href=route.href;classic.dataset.direct='true';
  box.append(label,retry,classic);document.body.append(box);
 }
@@ -95,7 +99,7 @@ async function navigate(route:URL){
  // Cold opening already has a matching Loading screen. Do not introduce a
  // differently colored scene cover during the synchronous bootstrap swap.
  const coldOpening=!scope&&scene==='opening'&&!!document.getElementById('entry-redirect');
- const hubDeparture=root.dataset.runtimeDeparture==='waiting'&&scene==='battle';
+ const hubDeparture=root.dataset.runtimeDeparture==='waiting'&&(scene==='battle'||scene==='harbor');
  let departure:ReturnType<typeof departureCover>=null;
  try{
   if(scope?.departureLink&&!scope.departureLink.skipped&&hubDeparture){
@@ -121,7 +125,7 @@ async function navigate(route:URL){
   for(const attr of Array.from(root.attributes))if(attr.name.startsWith('data-sortie-')||attr.name==='style')root.removeAttribute(attr.name);
   document.body.removeAttribute('style');document.body.innerHTML=p.body;if(departure&&!departure.cover.isConnected)document.body.append(departure.cover);
   for(const el of styles)(el as HTMLStyleElement|HTMLLinkElement).media=el.dataset.runtimeMedia??'all';
-  root.dataset.runtimeScene=scene;root.dataset.runtimeMount=String(++serial);delete root.dataset.sortieCommand;
+  root.dataset.runtimeScene=scene==='harbor'?'battle':scene;root.dataset.runtimeMount=String(++serial);delete root.dataset.sortieCommand;
   const owner=scope=new SceneScope(true);owner.departureLink=link;if(departure)owner.own(departure.remove);
   await p.mount(owner,route);
   if(!owner.active)return;
@@ -145,5 +149,6 @@ document.addEventListener('click',event=>{
 });
 window.addEventListener('pagehide',e=>{if(!e.persisted){scope?.dispose();scope=null;}});
 const opening=new URL(paths.opening,base);opening.searchParams.set('mode','game');
-if(new URL(location.href).searchParams.get('preview')==='title')opening.searchParams.set('preview','title');
-void navigate(reviewDeparture?new URL(paths.hub,base):opening);
+if(['title','operations'].includes(new URL(location.href).searchParams.get('preview')??''))opening.searchParams.set('preview','title');
+const harborPreview=new URL(location.href).searchParams.get('preview')==='breakwater';
+void navigate(harborPreview?new URL(paths.hub+'?view=operation',base):reviewDeparture?new URL(paths.hub,base):opening);

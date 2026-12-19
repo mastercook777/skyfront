@@ -1,3 +1,5 @@
+import {liveEntryPose,entryFlightPose,LIVE_END,LIVE_REVEAL} from '../live-entry-pose'
+import {LiveEntryWake} from '../entry-scenery'
 import * as T from 'three'
 import { squadRings } from '../squad-rings'
 import { footprint } from './signals'
@@ -250,7 +252,7 @@ function fighter(scene: T.Scene, h: Ace, fx: BattleFX, b: Battle) {
     if (h.hp < h.max * 0.32 && Math.floor(t * 6) !== Math.floor((t - dt) * 6))
       fx.heroSmoke(at(h), 1 - h.hp / h.max)
   }
-  return Object.assign(update, { crash, root, heavy, mech, presentation })
+  return Object.assign(update, { crash, root, heavy, mech, presentation, hideShadow:()=>{shadow.visible=false} })
 }
 function cannon(parent: T.Group) {
   const a = new Kit(parent)
@@ -262,6 +264,16 @@ function cannon(parent: T.Group) {
 }
 export class View {
   scene = new T.Scene()
+  private wake?: LiveEntryWake
+  approach(dt:number,time:number) {
+    this.wake ??= new LiveEntryWake(this.scene)
+    this.render(dt, 0, false, undefined, undefined, PILOT_TICK, time)
+  }
+  restore(){
+    this.scene.traverse(o=>{if(o instanceof T.DirectionalLight)o.shadow.needsUpdate=true})
+    this.gl.shadowMap.needsUpdate=true
+    if(!this.b.player.heavy)this.locks.prewarm(this.gl)
+  }
   private fog = new T.Fog(0x97c1ce, 165, 330)
   overview = false
   fx = new BattleFX(
@@ -376,7 +388,7 @@ export class View {
     const v = new T.Vector3(p.x, y, p.z).project(this.cam)
     return pt((1 + v.x) * this.w * 0.5, (1 - v.y) * this.h * 0.5)
   }
-  render(dt: number, intro = 0, map = false, focus?: P, override?: number, remainder = PILOT_TICK) {
+  render(dt: number, intro = 0, map = false, focus?: P, override?: number, remainder = PILOT_TICK, arrival?:number) {
     if (screenSize.width !== this.w || screenSize.height !== this.h) this.resize()
     const { cam, b, scene, gl } = this,
       h = b.player
@@ -417,6 +429,14 @@ export class View {
       z + d * Math.cos(pitch) * Math.cos(s * 1.07),
     )
     cam.lookAt(x, y, z)
+    if(arrival!==undefined){
+      const p=liveEntryPose(arrival,h,h.floorY,this.zoom,cam.aspect,true,true)
+      cam.fov=p.fov
+      cam.updateProjectionMatrix()
+      cam.position.set(p.camera.x,p.camera.y,p.camera.z)
+      cam.lookAt(p.camera.cx,p.camera.ty,p.camera.cz)
+      this.wake?.update(arrival,cam,t=>entryFlightPose(t,h,h.floorY),LIVE_REVEAL,LIVE_END,h.heavy)
+    }
     cam.updateMatrixWorld()
     battleAudio.listener(h.x, h.z)
     battleAudio.flight(Math.hypot(h.vx, h.vz), h.alive && h.form < 0.95, 1 - h.form)
@@ -434,6 +454,16 @@ export class View {
         this.shots[i],
       ),
     )
+    // The approach moves only visual roots. Combat and navigation start at tick zero.
+    if(arrival!==undefined&&arrival<LIVE_END){
+      for(const [i,ace] of b.aces.entries()){
+        if(ace.s!==h.s)continue
+        const rig=this.rigs[i],p=entryFlightPose(arrival,ace,ace.floorY)
+        rig.root.position.set(p.x,p.y,p.z)
+        rig.root.rotation.set(p.pitch,p.heading,p.bank,'YXZ')
+        rig.hideShadow()
+      }
+    }
     this.guns.forEach((g, i) => {
       const p = b.posts[i]
       g.visible = !!p.gun.hp
@@ -544,7 +574,7 @@ export class View {
     this.combat(dt)
     gl.render(scene, cam)
     this.ctx.clearRect(0, 0, this.w, this.h)
-    if (!intro) this.overlay()
+    if (!intro && arrival===undefined) this.overlay()
   }
   private combat(dt: number) {
     const { b, fx } = this,

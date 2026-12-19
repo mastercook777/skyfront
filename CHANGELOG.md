@@ -1,3 +1,8 @@
+## v0.5.407 — Breakwater · Operation preview
+
+- Switch between the two projected maps in Operation. Choose Commander or Pilot and confirm a separate five-unit lineup with at least one capture unit.
+- Launch from the carrier, fly into the harbor with a wingman and play the approved A1+ loop. Withdraw, edit the lineup or launch a fresh rematch. Keep 1v1 as the default and preserve 406 AI and battle values.
+
 ## v0.5.406 — Breakwater · Commander coordination
 
 - Cover a pressured pilot, screen the final turn and split threats around Leviathan. Concentrate paid dispatches while all four posts are secure, consider forward pickups and use the clock to select a closing attack.

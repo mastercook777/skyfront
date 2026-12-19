@@ -30,6 +30,7 @@ import {SceneScope} from './scene-scope';
 import {PadInput,connectedPad,padKeys,padFocus,padConfirm,padClearSelection} from './gamepad';
 import './gamepad.css';
 // Session only: returning to edit the army must not change the active pilot.
+import {parseHarbor,harborHref} from './operation';
 let assignedBastion=false;
 export function mountHub(scope:SceneScope,route=new URL(location.href)){
 const hubRoot=document.getElementById('hangar')!;
@@ -53,7 +54,17 @@ if(seated)app.dataset.briefing='c2';else delete app.dataset.briefing;
 const tilt=installHubTilt(app,$('hub-tilt') as HTMLButtonElement,reduce,touch,scope);
 const projection=new HubProjection($('hub-projection') as HTMLCanvasElement,$('hub-window-tint'),app,scope);
 const rematch=scope.runtime?parseRematchLaunch(route.searchParams):null;
-const configuration=installHubConfig(app,scope,rematch?.setup);
+const review=mr&&scope.runtime&&['operations','breakwater'].includes(new URL(location.href).searchParams.get('preview')??'');
+const replay=review&&route.searchParams.get('rematch')==='1'?parseHarbor(route.searchParams):null;
+const warmDestination=()=>{
+ if(!scope.active)return;
+ if(app.dataset.battlefield==='breakwater')prefetchScene('./breakwater.html?deploy=hub');
+ else {prefetchScene('./game.html');void prewarmBattle((done,total)=>{if(scope.active)app.dataset.battlePrewarm=done+'/'+total;},()=>scope.active&&app.dataset.battlefield!=='breakwater');}
+};
+const configuration=installHubConfig(app,scope,rematch?.setup,review,replay??undefined,harbor=>{
+ projection.changeMap(performance.now(),reduce.matches);
+ app.dispatchEvent(new Event('battlefieldchange'));warmDestination();
+});
 const courseConfig=installHubCourses(app,route,id=>projection.setCourse(id,performance.now(),reduce.matches));
 if(mr)installMrMenu(app,scope);
 let fallbackRAF=0;
@@ -87,7 +98,7 @@ const initial=route.searchParams.get('view');
 show(initial==='simulator'||initial==='operation'?initial:'hangar');
 if(route.searchParams.get('loadout')==='1')configuration.open();
 const duckHubMusic=installHubMusic(app,$('hub-music') as HTMLButtonElement,scope);
-const hasArrival=!rematch&&mr&&initial!=='operation'&&initial!=='simulator'&&route.searchParams.get('departure')!=='1';
+const hasArrival=!rematch&&!replay&&mr&&initial!=='operation'&&initial!=='simulator'&&route.searchParams.get('departure')!=='1';
 const arrivalSound=hasArrival&&!reduce.matches?prepareArrivalSound(scope,app):null;
 const hubPadHelp=document.createElement('div');hubPadHelp.id='hubPadHelp';hubPadHelp.className='pad-help';hubPadHelp.setAttribute('aria-hidden','true');hubPadHelp.innerHTML='<span>◀ ▶ / LS</span><span class="pad-help-item"><span class="pad-key" data-pad-key="A">A</span><span>SELECT</span></span><span class="pad-help-item"><span class="pad-key" data-pad-key="B">B</span><span>BACK</span></span>';app.append(hubPadHelp);
 const hubPad=new PadInput();let hubPadFocused=true;
@@ -167,7 +178,7 @@ async function build(){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
  const linked=mr&&scope.runtime;
  const rehearse=linked||mr&&route.searchParams.get('departure')==='1';
- const veteran=linked?(rematch?rematch.frame==='bastion':assignedBastion||route.searchParams.get('preview')==='bastion'):
+ const veteran=linked?(replay?replay.frame==='bastion':rematch?rematch.frame==='bastion':assignedBastion||route.searchParams.get('preview')==='bastion'):
   rehearse&&route.searchParams.get('pilot')==='bastion'&&(await import('./bastion-departure')).bastionReview(route,linked);
  if(!scope.active)return;
  const bay=buildBay(service,rehearse);
@@ -270,11 +281,11 @@ async function build(){
     if(linked)assignedBastion=second;
     configuration.updateHref();
    }
-   if(app.dataset.view==='operation')$('hub-action-sub').textContent=second?'DEPLOY BASTION':hubBrief.operation.sub;
+   if(app.dataset.view==='operation'&&app.dataset.battlefield!=='breakwater')$('hub-action-sub').textContent=second?'DEPLOY BASTION':hubBrief.operation.sub;
    fields.forEach((field,i)=>field.textContent=(second?alternate:original)[i]);
    if(app.dataset.view!=='hangar')return;
    const brief=hubBrief.hangar;
-   if(mr)$('hub-action-sub').textContent=veteran&&!linked?'BASTION / CUT-IN 01':second?'DEPLOY BASTION':brief.sub;
+   if(mr)$('hub-action-sub').textContent=app.dataset.battlefield==='breakwater'?'BREAKWATER / 2V2':veteran&&!linked?'BASTION / CUT-IN 01':second?'DEPLOY BASTION':brief.sub;
    $('info-kicker').textContent=second?'ASSIGNED FRAME / 02':brief.kicker;
    $('info-title').textContent=second?'BASTION':brief.title;
    const busy=lift.busy||loading||transfer.active;
@@ -380,9 +391,10 @@ async function build(){
  app.dataset.crewPose=bay.update(0);resize();app.dataset.ready='true';app.dataset.boot='ready';status.hidden=true;syncOpticalID();revealScene();
  // The result button is the confirmation; start the same flight-deck reel
  // from its ready scene, without needing another click in the Hub.
+ if(replay&&departure)departure.start(harborHref(replay));
  if(rematch&&departure)departure.start(rematchHref(rematch,'battle'));
  if(app.dataset.hubArrival==='rising'){arrivalStartedAt=performance.now();arrivalSound?.play(arrivalStartedAt);}
- scope.later(()=>{prefetchScene('./game.html');void prewarmBattle((done,total)=>{if(scope.active)app.dataset.battlePrewarm=done+'/'+total;});},350);
+ scope.later(warmDestination,350);
  scope.events(window).addEventListener('resize',resize);scope.events(window).addEventListener('pagehide',pause);scope.events(window).addEventListener('pageshow',()=>{resize();start();});
  scope.events(document).addEventListener('visibilitychange',()=>{app.dataset.suspended=String(document.hidden);if(document.hidden){settleArrival();pause();}else{resize();start();}});
  const motionChanged=()=>{if(reduce.matches){pause();settleArrival();tickLift();drawOptics(performance.now());drawInterface(0);if(deck&&active&&!document.hidden)renderBay(true);}else{syncOpticalID();start();}};if(typeof reduce.addEventListener==='function')scope.events(reduce).addEventListener('change',motionChanged);else{reduce.addListener(motionChanged);scope.own(()=>reduce.removeListener(motionChanged));}

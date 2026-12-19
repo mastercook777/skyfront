@@ -59,7 +59,7 @@ function scoreURL(path:string){return new URL(import.meta.env.BASE_URL+path,loca
 const voices=(veteran:boolean)=>veteran?
  {operator:'bastion-departure/rose.bastion.launch.r7-radio.mp3',pilot:'bastion-departure/bastion.ready.r5-radio.mp3'}:
  {operator:'voice-review/p02-r7/radio/01-op.launch.mp3',pilot:'voice-review/p02-r7/radio/02-pilot.launch.mp3'};
-export function loadScore(ctx:BaseAudioContext,study:string|null=null,veteran=false){
+export function loadScore(ctx:BaseAudioContext,study:string|null=null,veteran=false,withTrack=true){
  const clips=new Map<Sound,Promise<AudioBuffer|null>>();
  const decode=async(bytes:Promise<ArrayBuffer>)=>{
   try{return await ctx.decodeAudioData(await bytes);}catch{return null;}
@@ -69,7 +69,7 @@ export function loadScore(ctx:BaseAudioContext,study:string|null=null,veteran=fa
   alarm:'op/audio/sortie-alert-b-bs05.wav',...voices(veteran),music:'op/audio/break-through-r2-take1.mp3'
  };
  for(const id of Object.keys(sources) as (keyof typeof sources)[]){
-  if(id==='fold'&&!sources.fold)continue;
+  if(id==='fold'&&!sources.fold||id==='music'&&!withTrack)continue;
   const path=scoreURL(sources[id]);
   clips.set(id,decode((id==='music'?fetchOpeningAudio(path):fetch(path)).then(r=>r.arrayBuffer())));
  }
@@ -132,12 +132,21 @@ export type KickTake=typeof kickTakes[number];
 export function kickReview(id:string|null):KickTake|null{
  return kickTakes.find(t=>t===id)??null;
 }
-export function departureSound(study:string|null=null,review:KickTake|null=null,linked=false,veteran=false){
+export function departureSound(study:string|null=null,review:KickTake|null=null,linked=false,veteran=false,withTrack=true){
  let track:Promise<AudioBuffer|null>|undefined;
+ let pending:Promise<AudioBuffer|null>|undefined;
+ // Rapid map switches share one in-flight download and decode.
+ function requestTrack(ctx:AudioContext){
+  pending??=fetchOpeningAudio(scoreURL('op/audio/break-through-r2-take1.mp3'))
+   .then(blob=>blob.arrayBuffer())
+   .then(bytes=>withTrack?ctx.decodeAudioData(bytes):null)
+   .catch(()=>null).finally(()=>{pending=undefined;});
+  return pending;
+ }
  const kicks=new Map<KickTake,Promise<AudioBuffer|null>>();
  function init(ctx:AudioContext){
-  const clips=loadScore(ctx,study,veteran);
-  if(linked){track=clips.get('music');clips.delete('music');}
+  const clips=loadScore(ctx,study,veteran,!linked&&withTrack);
+  if(linked&&withTrack)track=requestTrack(ctx);
   if(review&&!study){
    kicks.set('K2',clips.get('kick')!);
    for(const id of kickTakes){
@@ -182,5 +191,12 @@ export function departureSound(study:string|null=null,review:KickTake|null=null,
    score.set(id,fetch(scoreURL(files[id])).then(r=>r.arrayBuffer()).then(bytes=>audioContext().decodeAudioData(bytes)).catch(()=>null));
   }
  }
- return {play,stop,switchFold,selectPilot,get track(){return track;}};
+ function selectTrack(wanted:boolean){
+  if(!linked||wanted===withTrack)return;
+  withTrack=wanted;track=undefined;
+  if(wanted)try{
+   track=requestTrack(audioContext());
+  }catch{/* a later gesture can resume audio */}
+ }
+ return {play,stop,switchFold,selectPilot,selectTrack,get track(){return track;}};
 }

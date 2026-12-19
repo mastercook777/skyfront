@@ -1,3 +1,4 @@
+import {decks as piers,octagon,places as stations,docks,cover} from './breakwater/geometry';
 import {lessonSample} from './hangar-briefing';
 import type {CourseId} from './simulator-courses';
 import type {SceneScope} from './scene-scope';
@@ -21,7 +22,9 @@ class Relief{
  private terrainKey='';private terrainArt:Relief|null=null;
  private readonly lightFans=new Map<OpticalMode,{canvas:HTMLCanvasElement;key:string}>();
  tilt:OpticalTilt=NEUTRAL_TILT;
- private get poseKey(){return this.tilt.yaw+','+this.tilt.pitch;}
+ harbor=false;
+ selector=false;
+ private get poseKey(){return (this.harbor?'port':'field')+this.tilt.yaw+','+this.tilt.pitch;}
  private mode:OpticalMode='operation';
  private project(x:number,z:number,h=0):P{return projectHolo(x,z,h,this.mode,this.tilt);}
  private readonly model=document.createElement('canvas');
@@ -185,7 +188,7 @@ class Relief{
   if(!this.terrain){this.terrain=document.createElement('canvas');this.terrain.width=1254;this.terrain.height=706;}
   if(this.terrainKey!==this.poseKey){const a=this.terrain,ctx=a.getContext('2d')!;ctx.setTransform(a.width/W,0,0,a.height/H,0,0);ctx.clearRect(0,0,W,H);
    // Reproject actual buildings/terrain at the same pose as animated units.
-   const relief=this.terrainArt??(this.terrainArt=new Relief(ctx));relief.briefing=this.briefing;relief.tilt=this.tilt;relief.terrainLayer();this.terrainKey=this.poseKey;}
+   const relief=this.terrainArt??(this.terrainArt=new Relief(ctx));relief.briefing=this.briefing;relief.tilt=this.tilt;if(this.harbor)relief.harborTerrain();else relief.terrainLayer();this.terrainKey=this.poseKey;}
   this.c.drawImage(this.terrain,0,0,W,H);
  }
  labelAt(s:string,p:P,col:string,sub?:string,dx=0,dy=-16){
@@ -230,13 +233,84 @@ class Relief{
   }
   this.path([[x,y+9],[x-side*147,y+9],[x-side*167,y+4]],rgba(col,.64),undefined,1.5);
  }
+ // Map units are scaled into the existing projection volume, including its tilt.
+ harborTerrain(){
+  const k=.655,sea='#5098ba',steel='#88cede';
+  const hull=(points:number[][])=>points.map(([x,z])=>[x*k,z*k] as const);
+  for(let z=-52;z<=52;z+=8)this.line([-58,z*k,-2],[58,z*k,-2],rgba(sea,.33),1);
+  for(let x=-88;x<=88;x+=8)this.line([x*k,-34,-2],[x*k,34,-2],rgba(sea,.3),1);
+  for(const p of piers)this.prism(hull(p),0,0,1.7,sea,-1.9);
+  for(const s of [-1,1]){
+   const col=s<0?BLUE:ORANGE;
+   this.prism(HQ_HULL,s*81*k,0,4.6,col,0,s);
+   this.box(s*81*k,0,4,4,4,col,4.6);
+   for(const n of [-1,1]){
+    this.line([s*72*k,0,0],[s*55*k,n*36*k,0],rgba(col,.75),2);
+    this.line([s*55*k,n*36*k,0],[0,n*36*k,0],rgba(col,.54),2);
+    for(let i=0;i<3;i++)this.box(s*(49+i*4)*k,n*15,2,5,2+i%2,steel);
+   }
+   // Gantry cranes on the rear quay.
+   for(const x of [12,27]){
+    const cx=s*x*k;
+    for(const dx of [-2,2])this.box(cx+dx,-30,.7,1.5,7,steel);
+    this.box(cx,-30,7,1,.7,WHITE,7);
+    this.line([cx,-30,8],[cx-s*5,-24,9],WHITE,2);
+    this.line([cx-s*5,-24,9],[cx-s*5,-24,5],CYAN);
+   }
+  }
+  for(const {x,z} of cover)this.box(x*k,z*k,3.3,1.6,1.9,steel);
+  for(const {x,z} of stations){
+   this.box(x*k,z*k,6,5,1.5,CYAN);this.box(x*k,z*k,3,3,2.7,steel,1.5);
+  }
+  // Paired bridge pylons, deck hangers and two sagging suspension cables.
+  for(const z of [30,42]){
+   for(const s of [-1,1]){
+    this.box(s*14,z*k,1.2,1.2,9,steel);
+    this.line([s*14,z*k,9],[s*22,z*k,.5],WHITE);
+    this.box(s*14,36*k,1,8,.7,steel,8.5);
+   }
+   const wire:P[]=[];
+   for(let x=-14;x<=14;x++){
+    const h=2.4+6.6*(x/14)**2;wire.push(this.project(x,z*k,h));
+    if(!(x%2))this.line([x,z*k,0],[x,z*k,h],rgba(CYAN,.72),1);
+   }
+   this.path(wire,WHITE,undefined,1.6);
+  }
+  this.prism(hull(octagon),0,0,2.2,'#ffc870',-1.8);
+ }
+ harborActivity(t:number){
+  const k=.655,gold='#ffd58b';
+  for(const {x,z} of docks){
+   this.c.setLineDash([5,6]);this.line([0,0,0],[x*k,z*k,0],rgba(gold,.55),1.8);this.c.setLineDash([]);
+  }
+  const dock=docks[Math.floor(t/4)%docks.length],u=smooth((t%4)/3.4);
+  this.box(dock.x*k*u,dock.z*k*u,2.8,2,1.2,gold,1);
+  for(const s of [-1,1]){
+   const col=s<0?BLUE:ORANGE;
+   this.objective(s*81*k,0,'HQ','',col,s);
+   for(const z of [-36,36])for(let j=0;j<3;j++){
+    const x=s*(32-((t*.13+j*.092+(s+z)*.5+50)%1)*29);
+    this.formation(x,z*k,s,col);
+   }
+  }
+  for(const {x,z} of stations){
+   this.ring(x*k,z*k,4.1,1,WHITE,2);
+   const p=this.project(x*k,z*k,4);
+   this.labelAt((z<0?'N':'S')+(x<0?'W':'E'),p,WHITE,undefined,0,-15);
+  }
+  this.ring(0,0,6+1.8*(t%1),.7,gold,2);
+  this.objective(0,0,'B','LEVIATHAN',gold);
+  const scan=-55+(t*.12%1)*110;
+  this.path(this.rect(scan,0,1.7,68,.4),'rgba(164,236,255,.45)','rgba(147,231,255,.14)',1,true);
+ }
  operation(t:number){
   this.mode='operation';const c=this.c;this.emitter(t);c.save();this.fieldClip();
   this.bloom(846,399,440,200,'#3ab8db',.13);
   // The existing bottom mission brief owns the title. Keep only local force identification.
-  if(this.briefing){this.forceKey(-1,BLUE);this.forceKey(1,ORANGE);}
+  if(this.briefing){if(!this.selector){this.forceKey(-1,BLUE);this.forceKey(1,ORANGE);}}
   else{this.text('BLUE FORCE',FORCE_LABELS.blueX,FORCE_LABELS.y,FORCE_LABELS.size,BLUE);this.text('RIVAL FORCE',FORCE_LABELS.rivalX,FORCE_LABELS.y,FORCE_LABELS.size,ORANGE,'right');}
   this.cachedTerrain();
+  if(this.harbor){this.harborActivity(t);c.restore();return;}
   const scan=-60+120*((t*.12)%1);
   this.path(this.rect(scan,0,1.6,78,.22),'rgba(133,236,248,.44)','rgba(120,223,238,.13)',1,true);
   for(let lane=0;lane<LANES.length;lane++)for(const side of [-1,1]){
@@ -468,6 +542,10 @@ export class HubProjection{
   };device.src=new URL('./hub/projector-p19.webp',document.baseURI).href;void decodeAssetImage(device).then(paintDevice).catch(()=>{hardware.dataset.registration='console-p22-fallback';});
  }
  setModels(models:HubTurntables|null){this.models=models;this.lastTick=-Infinity;}
+ changeMap(now:number,reduced:boolean){
+  this.lastTick=-Infinity;this.draw(now,reduced);
+  if(!reduced)this.canvas.animate([{opacity:.32},{opacity:1}],{duration:290,easing:'ease-out'});
+ }
  select(mode:HubMode,now:number,reduced:boolean){
   if(mode!==this.mode){this.from=this.sample(now,reduced);this.mode=mode;this.since=now;this.lastTick=-Infinity;}
   this.draw(now,reduced);
@@ -508,6 +586,9 @@ export class HubProjection{
   if(!reduced&&now-this.lastTick+1.5<interval)return;
   this.lastTick=now;this.lastMix=mixKey;this.drawnTilt=nextTilt;
   this.art.tilt=nextTilt;
+  this.art.selector=!!this.root.dataset.battlefield;
+  this.art.harbor=this.root.dataset.battlefield==='breakwater';
+  this.canvas.dataset.battlefield=this.art.harbor?'breakwater':'frontline';
   this.canvas.dataset.opticalFrames=String(Number(this.canvas.dataset.opticalFrames??0)+1);
   this.canvas.dataset.opticalTilt=this.art.tilt.yaw.toFixed(4)+','+this.art.tilt.pitch.toFixed(4);
   const lesson=this.art.briefing&&m.simulator>0?lessonSample(this.course,t):null;

@@ -27,7 +27,7 @@ export default defineConfig({
   name:'skyfront-version',
   transformIndexHtml:{order:'post',handler(html,ctx){
    const versioned=html.replaceAll('__SKYFRONT_BUILD_VERSION__',pkg.version);
-   if(!/\/(index|sortie|hangar|game)\.html$/.test(ctx.path)&&ctx.path!=='/')return versioned;
+   if(!/\/(index|sortie|hangar|game|breakwater)\.html$/.test(ctx.path)&&ctx.path!=='/')return versioned;
    const tags:HtmlTagDescriptor[]=[{tag:'meta',attrs:{name:'skyfront-release',content:pkg.version},injectTo:'head'},{tag:'style',attrs:{id:'scene-transit-style'},children:readFileSync('src/scene-transit.css','utf8'),injectTo:'head' as const},
     {tag:'script',attrs:{id:'scene-transit-boot'},children:readFileSync('src/scene-transit-boot.js','utf8'),injectTo:'head' as const}];
    if(ctx.path.endsWith('/index.html')||ctx.path==='/')tags.push({tag:'style',attrs:{id:'runtime-shell-style'},children:readFileSync('src/runtime-shell.css','utf8'),injectTo:'head'});
