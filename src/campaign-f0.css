@@ -1,0 +1,14 @@
+#game[data-campaign-f0] #startBattle,#game[data-campaign-f0] #rivalStatus,#game[data-campaign-f0] #labStart,#game[data-campaign-f0] #lab-tuning,#game[data-campaign-f0] #lab-legacy,#game[data-campaign-f0] #changeDeck,#game[data-campaign-f0] #returnPractice{display:none!important}
+#game[data-campaign-f0] #f0-review{background:#152a36;border:1px solid #48677b;border-radius:7px;padding:10px;margin:8px 0;color:#c8dce7;display:grid;gap:8px;line-height:1.4;font-size:12px}
+#f0-review h3{font-size:15px!important;letter-spacing:.02em;margin:0!important;color:#e7f3fb!important}
+#f0-review p{margin:0;color:#c8dce7;font-size:12px;line-height:1.45}
+#f0-review .f0-links,#f0-review .f0-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#f0-review a,#f0-review button,#f0-review select{min-height:40px;display:flex;align-items:center;justify-content:center;padding:6px;border:1px solid #527589;border-radius:4px;background:#213d4f;color:#e5f1f7;text-decoration:none;font:inherit;text-align:center}
+#f0-review a[aria-current="page"]{border-color:#b5e2f7;background:#365c70;color:white}
+#f0-review select{width:100%}#f0-review .f0-checks{display:grid;gap:3px;padding:6px;background:#0d202b;border-radius:4px}
+#f0-review .f0-check{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#b7c9d3;font-size:11px}
+#f0-review .f0-check[data-done="true"]{color:#a8e0ba}#f0-review .f0-check b{font-variant-numeric:tabular-nums;white-space:nowrap}
+#f0-review #f0-copy-feedback{font-size:11px;min-height:1em}
+#f0-review #f0-resume{background:#315b64;border-color:#a1d8dd;font-weight:700}
+#game[data-campaign-f0] #panel{max-height:calc(100% - 16px)}
+#game[data-campaign-f0] #f0-report{width:100%;min-height:70px;resize:vertical;color:#dcebf4;background:#0d202b;border:1px solid #527589;padding:6px;font:11px monospace}

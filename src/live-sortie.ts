@@ -69,13 +69,18 @@ export class LiveSortie{
    const assets=this.assets??=this.images();
    this.preparePromise=bounded(Promise.all(Object.values(assets).map(decodeAssetImage)),22000).then(()=>{this.game.dataset.sortieWarmHits=String(Object.values(assets).filter(i=>i.dataset.assetSource==='warm-cache').length);return true;}).catch(()=>{this.preparePromise=null;this.assets=null;return false;});
   }
+  this.prewarmAudio();
+  return this.preparePromise;
+ }
+ private prewarmAudio(){
   if(!this.alarmPromise)this.alarmPromise=(async()=>{try{const b=await fetchOpeningAudio(base+'op/audio/sortie-alert-b-bs05.wav');const original=await bounded(this.audio.decode(b,warningDurationValid),12000);this.alarmBuffer=this.c06?c06Alarm(original,audioContext(),this.c07,this.c08):original;}catch{/* no substituted alarm */}})();
   if(!this.audioPromise)this.audioPromise=Promise.all([
    this.alarmPromise,
    (async()=>{try{let b:Blob|null=null;try{b=await bounded(readTrack(KEY),1200);}catch{}if(b?.size!==4034603)b=await fetchOpeningAudio(base+TRACK);if(b.size!==4034603)throw Error('Track size');this.trackBuffer=await bounded(this.audio.decode(b,d=>Math.abs(d-178.8)<.35),15000);void writeTrack(b,KEY).catch(()=>{});}catch{/* silent fallback */}})()
   ]).then(()=>{if(!this.disposed)this.attachAvailableAudio();else this.audio.dispose();});
-  return this.preparePromise;
  }
+ /** Standalone field review uses the same decoded production battle track, without a false launch cinematic. */
+ startFieldMusic(){if(this.active||this.music)return;this.musicPending=true;this.lateMusicOffset=this.go;this.prewarmAudio();this.resumeOnGesture();}
  setMix(enabled:boolean,volume:number,musicScale=1){this.soundEnabled=enabled;this.mix=enabled?volume*.48*musicScale:0;this.link?.mix(this.mix);this.audio.setMix(enabled?volume:0,enabled?volume*.48*musicScale:0);if(enabled)this.resumeOnGesture();}
  begin(fromHub=false,link?:DepartureLink){
   this.cancel();this.fromHub=fromHub;this.active=true;this.musicPending=true;this.root.hidden=false;this.game.dataset.sortieActive='true';this.game.dataset.sortiePhase='loading';this.game.dataset.sortieOptics='single-edge-veil';this.game.style.setProperty('--sortie-hud','0');

@@ -1,6 +1,6 @@
 # Campaign — foundation and production contract
 
-Approved planning 2026-12-19, before Lifeline production. Engineering contract; [narrative](../narrative/README.md) owns lore; [development record](https://mastercook777.github.io/skyfront/campaign-development.html) owns evidence. **Specification, not implemented runtime.**
+Approved planning 2026-12-19, before Lifeline production. Engineering contract; [narrative](../narrative/README.md) owns lore; [development record](https://mastercook777.github.io/skyfront/campaign-development.html) owns evidence. **Contract plus F0 implementation; F1–F5 remain planned.**
 
 ## Boundary and shared baseline
 
@@ -32,7 +32,17 @@ F0 captures a compact reproducible visual reference set (build, route, camera, v
 
 **Spiral rule:** freeze the reference/floor for a mission production pass; raise the versioned floor when an actual improved result is accepted, preserving previous evidence and accepted designs. Apply a new floor to new work and relevant shared asset paths by default. Revisit previously accepted chapters/Skirmish only when a material inconsistency, actual quality regression, shared-asset improvement or scheduled polish warrants it; track deferred polish separately from blockers. No global rewrite on each uplift and no publishing an incomplete/visibly substandard candidate just because a future pass is planned. Era/faction/setting differences are intentional art direction, not automatic quality defects.
 
-## Foundation gates (planned, not implemented)
+## Campaign voice and 2D production · v0.1
+
+Extend the existing [Voice Lab](voice-lab.md), [HUD/2D art contract](hud-art.md), [2D source registry](../../art/2d/README.md) and [OP asset registry](../../art/op/README.md), not parallel asset libraries. Treat script, approved identity, source files and runtime derivatives as separate layers; preserve stable IDs and provenance. Do not bulk-produce Part II before its character designs and scenes are approved.
+
+**Voice intake.** Mission/phase/cue ID, speaker and story era, locale, exact spoken line/subtitle, acting intent/context, pronunciation, trigger and interruption/priority policy, target duration and replay/skip behavior form one dialogue manifest. Author and review the scene sequence before generating. Reuse the canonical approved voice/reference and engine settings; Rose P02-R2 reference `tools/voice-lab/references/p02/op.hq.critical.original.b3.wav` (SHA-256 `c93d69a8a90c66462c323026cdac6154d69f6837ad52dca25995be228f479202`), P02-R7 guide and approved P02-R8 Last Stand; Ash/Bastion from their accepted Voice Lab manifests. Never silently substitute R04-B/P01 Rose or a similar-sounding new speaker. Generate small candidate batches in Voice Lab, audition the full exchange as well as individual takes; retake failed lines only. Preserve clean source and separately derive radio/processed variants, runtime encoding, normalized perceived loudness and exact accepted file/hash/locale in the registry. Check acting, continuity, pronunciation, clipping, silence, subtitles, mouth timing, overlap with combat, failed loads/fallback subtitle, pause/skip/retry/exit and mobile audio unlock in the actual scene. No story or objective depends on playback duration. Candidate audio never ships as canon.
+
+**2D intake.** A character/era identity record links the approved model reference, costume, palette, helmet/markings and exact source revision/hash. Reuse standard half-body portraits and frontal Comms portraits (helmeted/unhelmeted only as needed); default neutral open eyes, closed mouth, complete head/shoulders, hands out, transparent genuine alpha without fringe or halo. Preserve proportion, face, uniform, insignia and approved role-specific helmet; don't regenerate a different face for every line. Add expression/expression-layer, mouth, or pose variants only for an authored need; verify any motion in-engine. Story CG/establishing shots are separately commissioned for meaningful scene beats; no baked text, UI, or subtitles. Candidate → visual comparison against canonical art → producer acceptance of exact image → source/archive + derived runtime WebP (alpha and chosen dimensions) → actual scene review at phone/PC size, bright/dark backgrounds, cropping, identity consistency and dynamic mouth/eye layering. Register filenames, versions, provenance, approved reference and intended usage; do not overwrite approved originals. New era variants resolve through the same cast IDs + era, not duplicate characters or a global reskin. Follow existing encoding and asset-budget rules; no placeholder art in a release candidate.
+
+**Production order:** scenario beat and dialogue table → existing cast/voice/asset inventory → only missing asset briefs → small candidate batches in the current labs → explicit exact-take/image approval → runtime derivatives/manifest → in-context continuous play with voice, comms, subtitle, actual triggers and portrait → record evidence and gaps. F0 reuses current recordings and portraits; F3 produces the first narrative-specific set once real event triggers are available.
+
+## Foundation gates (F0 in review; F1–F5 planned)
 
 | Gate | Work and exit condition |
 |---|---|
@@ -44,6 +54,16 @@ F0 captures a compact reproducible visual reference set (build, route, camera, v
 | F5 · integration | Lab exposes stage selection/reset, seeded encounter, objective/event trace, screenshots/continuous sound footage and report export solely in review mode. End-to-end briefing → sortie → mission → debrief → progress, restart/re-entry, weak network/input and both existing map regressions. Candidate can then be shown for producer acceptance. |
 
 Candidate interface names: `CampaignMissionDefinition`, `MissionDirector`, `ScenarioMap`, `CampaignProgress`. Audit first; prefer minimal shared seams. Existing code: [runtime](runtime.md), [army](army.md), [match AI](match-ai.md), [warfield](warfield.md), [art direction](art-direction.md). SIM `simulator-objectives.ts` is prior event-driven objective evidence, not a Campaign controller.
+
+## F0 implementation · first review candidate
+
+Reference: v0.5.410, `6486cb1c1ddbb1c940ef0a1655ac332f1a73a59f`. Isolated [Campaign Lab](https://mastercook777.github.io/skyfront/campaign-lab.html?frame=vanguard&view=reference), [Bastion](https://mastercook777.github.io/skyfront/campaign-lab.html?frame=bastion&view=reference), fixed seed 72001. Uses the existing Frontline map purely as a legal encounter fixture (not the Lifeline map or mission); direct field insertion deliberately avoids conflating legacy sortie art with new story content. Actual production departure remains separate comparison evidence.
+
+| Shared direct | Narrow F0 adaptations | Campaign-only / deferred |
+|---|---|---|
+| `mountBattle`, SceneScope, production frame art, Hero, Army, Combat, Territory, Match, navigation/map, input/HUD, field music, existing comms, real crash/respawn | Opt-in seeded initial forces, suppress automatic production/rival ace, observe resolved enemy damage and actual down/return, camera profiles and review-only trace | `campaign-f0.ts`/page, seed and scenario, trace/report/reset; F1 map descriptor, F2 objectives, F3 story, F4 progress not yet implemented |
+
+Reference camera 22° field of view, 50° pitch, half-height 25 flight → 18 ground (same viewport clamp). Directed camera 22°, 43° → 46° pitch, half-height 29 → 16; test-only profile, not final Lifeline direction. Same yaw and input, no scripted objective advancement. The panel records 13 actual checkpoints. Explicit fault injection uses real player damage/crash/recovery and is clearly marked in the exported evidence, not claimed as an organic battlefield loss. Test evidence and remaining gates are recorded on the development page. F0 implementation does not equal full parity or art approval.
 
 ## Content production after foundations
 

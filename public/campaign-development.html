@@ -60,9 +60,9 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
   <div class="hero">
     <div class="headline">
       <div><p class="eyebrow">CAMPAIGN DEVELOPMENT</p><h1>战役研发与生产规范</h1><p>先证明共享战斗质量，再建立可持续生产关卡的基础。沿用 Breakwater 的验证方法，但让任务、非对称地图、镜头与演出拥有独立编排能力。</p></div>
-      <div class="now"><span class="status">当前 · 规划基线已建立</span><strong>下一阶段：F0 共享战斗基线与 Lab</strong><p>基建尚未实现；Lifeline 正式地图尚未制作。此页面不是可玩关卡或发布结果。</p></div>
+      <div class="now"><span class="status">当前 · F0 首轮候选</span><strong>F0 · 同源交火 Lab</strong><p>独立夹具采用正式战斗内核。尚待完整同源验收及制作人实玩，不进入正式主菜单；Lifeline 地图仍未制作。</p></div>
     </div>
-    <nav class="nav" aria-label="页面导航"><a href="#baseline">共享基线</a><a href="#foundation">基建阶段</a><a href="#art-quality">美术品质</a><a href="#pipeline">生产流程</a><a href="#lifeline">序章</a><a href="#acceptance">验收矩阵</a><a href="#record">研发记录</a></nav>
+    <nav class="nav" aria-label="页面导航"><a href="#baseline">共享基线</a><a href="#foundation">基建阶段</a><a href="#art-quality">美术品质</a><a href="#narrative-production">配音与 2D</a><a href="#f0-evidence">F0 实玩</a><a href="#pipeline">生产流程</a><a href="#lifeline">序章</a><a href="#acceptance">验收矩阵</a><a href="#record">研发记录</a></nav>
     <p class="muted">技术规范：<a href="https://github.com/mastercook777/skyfront/blob/main/docs/modules/campaign.md">Campaign 工程契约</a> · 叙事资产：<a href="https://github.com/mastercook777/skyfront/tree/main/docs/narrative">Narrative Bible</a> · 继承：<a href="./map-development.html">Breakwater 地图研发流程</a></p>
   </div>
   <section id="baseline">
@@ -77,9 +77,9 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
   </section>
   <section id="foundation">
     <h2>基础设施：分阶段验收</h2>
-    <p>每个阶段必须有观察证据和退出条件。以下均为计划，尚未通过运行时验证。</p>
+    <p>每个阶段必须有观察证据和退出条件。F0 已启动独立夹具研发，后续阶段保持计划；实现不等于验收。</p>
     <div class="cards">
-      <article class="card"><div class="meta"><span class="label">F0 · BASELINE</span><span class="pending">待实现</span></div><h3>共享战斗基线与独立 Lab</h3><p>冻结版本、机体、输入、相机、音量与真实画面参考集；独立入口同源执行完整小规模交火。两机的出击、变形、移动、命中、击毁、重生、空运及音画反馈采用同源机制；受控视角对照后验证可配置战役视角。</p></article>
+      <article class="card"><div class="meta"><span class="label">F0 · BASELINE</span><span class="pending">首轮候选，待验收</span></div><h3>共享战斗基线与独立 Lab</h3><p>冻结版本、机体、输入、相机、音量与真实画面参考集；独立入口同源执行完整小规模交火。两机共用正式变形、移动、命中、击毁、重生、空运及音画机制；参考/导演视角切换。实际生产出击、连续带声与设备对照仍需单独验收。<a href="#f0-evidence">实玩与证据</a>。</p></article>
       <article class="card"><div class="meta"><span class="label">F1 · WORLD</span><span class="pending">待实现</span></div><h3>非对称地图契约</h3><p>地图描述支持边界、通行、碰撞、高度、路线、设施、镜头锚点/净空和合法出入口/空投区。用小型验证场证明共享机制，而非先制作整张地图。两张对战地图回归。</p></article>
       <article class="card"><div class="meta"><span class="label">F2 · MISSION</span><span class="pending">待实现</span></div><h3>数据驱动任务控制</h3><p>初始状态、目标 ID、阶段、条件、事件、增援、胜败和重试。只依据实际模拟状态与事件推进，一次性触发、可重现种子、可追踪目标状态。</p></article>
       <article class="card"><div class="meta"><span class="label">F3 · STORY</span><span class="pending">待实现</span></div><h3>简报、通讯与演出</h3><p>复用已确认出击、肖像、声音和通讯系统；新增事件触发、输入适配的短提示与字幕。阶段事件可触发镜头、HUD 和音乐编排；安全移交操作权。跳过演出不跳过任务；暂停与离场清理共用运行时。</p></article>
@@ -103,6 +103,24 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
       <article class="card"><h3>螺旋式提高标准</h3><p>单轮生产固定基线；下一次真正获得认可的品质提升就升级基线版本，后续新关优先沿用。旧章仅在显著割裂、实际退步、共享资产升级或计划中的统一打磨时返工。保留旧证据与批准设计，区分阻塞项和后续优化，不因新标准无限重做所有地图。</p></article>
     </div>
     <p class="muted">验收凭真实渲染、实战连续画面与设备表现；概念图、模型检视及自动测试不能单独证明品质。V0.1 尚未完成 F0 参考采样，具体画面待确认。</p>
+  </section>
+  <section id="narrative-production">
+    <h2>配音与 2D 素材生产 · V0.1</h2>
+    <p>延续现有 Voice Lab、正式声线、角色原画和素材实验室。剧情台词、人物与时代版本使用稳定 ID，来源、审批、派生和使用位置可追溯；不为每场戏重新生成角色或新声线。</p>
+    <div class="cards">
+      <article class="card"><h3>配音与通讯</h3><p>先写完整场景、台词 ID、说话人/时代/语言、情绪、发音、字幕、触发条件和优先级；沿用已认可声源（Rose P02-R2/R7/R8，Ash/Bastion 以已验收清单为准）。小批候选、单句与整段试听，精确批准 take 后再转正式音频。保持原始干声、通讯派生、音量和哈希记录。实际战斗中验收重叠、口型、字幕、跳过、缺失音频回退与离场；台词结束不推进任务。</p><p><a href="https://github.com/mastercook777/skyfront/blob/main/docs/modules/voice-lab.md">既有配音规范</a></p></article>
+      <article class="card"><h3>2D 人物、通讯与剧情 CG</h3><p>以已批准原画锁定人物身份、时代、服装、头盔、配色和徽章。标准半身、正面 Comms、有/无头盔按需生产；闭嘴睁眼、头肩完整、双手不入画、真实透明无光晕。新表情/口型/CG 由场景需求驱动，CG 不烘焙 UI/字幕。先小样对照，再精确审批、保存原始资产与 WebP 派生，实装检验手机尺寸、裁切、明暗背景、动态口型和人物一致性。</p><p><a href="https://github.com/mastercook777/skyfront/blob/main/docs/modules/hud-art.md">既有 2D 规范</a></p></article>
+    </div><p>顺序：场景台词表 → 现有资源盘点 → 缺失清单 → 候选试听/试画 → 制作人逐项确认 → 版本化入库 → 实际连续演出审阅。Part II 先保留时代接口，不提前制作整套立绘和声音；F0 复用现有正式资源，F3 再按真实触发生产剧情素材。</p>
+  </section>
+  <section id="f0-evidence">
+    <h2>F0 · 同源交火夹具</h2>
+    <p>基线 v0.5.410 · 6486cb1 · 固定种子 72001。使用 Frontline 的合法地形进行可控交火，不是序章地图。实装共享机体/输入/战斗/部队/导航/HUD/音效，固定三名步兵、敌方巡逻；关闭自动生产与敌方王牌。通过实际事件记录 13 项检查，支持重置、导出证据及明确标记的击坠故障注入。</p>
+    <div class="cards">
+      <article class="card"><h3>Vanguard</h3><p><a href="./campaign-lab.html?frame=vanguard&amp;view=reference">参考视角实玩</a> · <a href="./campaign-lab.html?frame=vanguard&amp;view=directed">导演视角实玩</a></p></article>
+      <article class="card"><h3>Bastion</h3><p><a href="./campaign-lab.html?frame=bastion&amp;view=reference">参考视角实玩</a> · <a href="./campaign-lab.html?frame=bastion&amp;view=directed">导演视角实玩</a></p></article>
+    </div>
+    <p>参考相机：FOV 22°、俯角 50°、飞行/人形半高度 25/18（随视口限制）；导演候选 FOV 22°、俯角 43°/46°、半高度 29/16。同源输入和朝向，非最终关卡构图。直接进入夹具，出击对照需独立完成。</p>
+    <p class="muted" id="evidence-status">本地 TypeScript/Vite 构建和 97 个单元测试文件（912 项）通过；本地 Chromium 进程因运行环境 SIGSEGV 无法进入页面，已建立独立两机桌面/模拟触控浏览器回归工作流。仍待浏览器实跑结果、完整交火连续带声对照、实体设备和制作人验收。F1 不提前展开。</p>
   </section>
   <section id="pipeline">
     <h2>生产流程</h2>
@@ -143,7 +161,9 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
   <section id="record">
     <h2>研发记录</h2>
     <div class="record">
-      <article><time datetime="2026-12-19">2026-12-19 · ART QUALITY BASELINE</time><h3>建立战役动态美术品质 V0.1</h3><p><span class="confirmed">规范：</span>以现行游戏和已认可素材为初始参考，新增美术下限、代表性实景场景和全关实际画面验收，支持按迭代提升基线。旧关只在重大不一致或计划打磨时返工。</p><p><span class="status">待验证：</span>F0 采集真实参考画面，Lifeline 生产前验证标杆场景；尚未制作地图或完成任何美术实测，本轮仅建档。</p></article>
+      <article><time datetime="2026-12-20">2026-12-20 · F0 FIRST CANDIDATE</time><h3>开启战役基础设施，补齐配音与 2D 流程</h3><p><span class="confirmed">实现：</span>独立同源交火、参考/导演相机、两机切换、真实事件检查及证据导出。<a href="#f0-evidence">审阅 F0</a>。配音与 2D 规范接入现有生产体系。</p><p><span class="status">未验收：</span>不将技术夹具作为序章、美术标杆或正式战役发布；F0 证据和制作人评审完成后再决定 F1。</p></article>
+
+      <article style="margin-top:12px"><time datetime="2026-12-19">2026-12-19 · ART QUALITY BASELINE</time><h3>建立战役动态美术品质 V0.1</h3><p><span class="confirmed">规范：</span>以现行游戏和已认可素材为初始参考，新增美术下限、代表性实景场景和全关实际画面验收，支持按迭代提升基线。旧关只在重大不一致或计划打磨时返工。</p><p><span class="status">待验证：</span>F0 采集真实参考画面，Lifeline 生产前验证标杆场景；尚未制作地图或完成任何美术实测，本轮仅建档。</p></article>
       <article style="margin-top:12px"><time datetime="2026-12-19">2026-12-19 · PRESENTATION DIRECTION</time><h3>明确同源边界与战役导演自由度</h3><p><span class="confirmed">方向：</span>共享战斗机制与质量保证，不锁定遭遇战的镜头位置、视角和节奏。受控对照与实际关卡表现分开验收；允许按任务和阶段配置镜头、HUD、音乐与演出，保持真实事件和安全操作权移交。</p><p><span class="status">待实现：</span>F0/F1 验证最小视角配置接口，F3 扩展阶段导演能力；Lifeline 镜头构思尚待玩家实测。本轮仅修订规范。</p></article>
       <article style="margin-top:12px"><time datetime="2026-12-19">2026-12-19 · PLANNING BASELINE</time><h3>建立 Campaign 规范与独立研发入口</h3><p><span class="confirmed">已建档：</span>世界观与 072、两时代战役框架、Lifeline 方向、基建分段契约、生产流程与验收矩阵。已决定复用共享系统、非对称专属地图及分阶段审阅。</p><p><span class="status">尚未实现：</span>Campaign 运行控制器、地图适配、剧情触发、进度存档及专属地图。无实战、录屏或制作人验收结果。下一步 F0，先建立同源小规模交火证据。</p><p class="muted">本轮页面静态核验：44 个工作台入口的计数、分类、战役记录页六个区块、锚点与本地链接通过；尚无实际浏览器视觉验收，也不构成战斗验收。</p><p class="muted">以后每轮记录：日期/版本、范围与提交、直达审阅地址、实际证据、偏差与修复、验收结论、下一阶段。</p></article>
     </div>

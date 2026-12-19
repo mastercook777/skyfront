@@ -1,3 +1,8 @@
+## v0.5.411 — Campaign F0 field review
+
+- Isolated repeatable field encounter for Vanguard and Bastion: shared battle runtime, finite patrol, transportable infantry, live hit/capture/redeploy evidence and two camera profiles. No Campaign progression or Lifeline map; normal operation unchanged.
+- Record Campaign voice/dialogue and role asset production rules.
+
 ## v0.5.410 — Operation Breakwater
 
 - Choose Frontline or Breakwater from Operation in the main game. Frontline remains the initial selection.

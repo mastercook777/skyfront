@@ -1,0 +1,26 @@
+name: Campaign F0 browser review
+on:
+  push:
+    branches: [main]
+    paths: ['src/campaign-f0*','src/main.ts','src/combat.ts','src/live-sortie.ts','campaign-lab.html','e2e/campaign-f0.spec.ts','.github/workflows/campaign-f0-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/campaign-f0.spec.ts --workers=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: campaign-f0-frames
+          path: test-results
