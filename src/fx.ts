@@ -9,7 +9,7 @@ export type {Weapon} from './weapons';
 export type LockTarget={position:()=>T.Vector3;alive:()=>boolean;hit:(damage:number)=>void};
 type Particle={mesh:T.Mesh;age:number;life:number;start:number;end:number;velocity:T.Vector3;fresh?:boolean;flashStretch?:number};
 type Projectile={gatling?:boolean;salvo?:boolean;mesh:T.Mesh;trace:T.Mesh;start:T.Vector3;end:T.Vector3;age:number;life:number;trajectory:Trajectory;distance:number;weapon:Weapon;enemy:boolean;cosmetic:boolean;halo?:T.Mesh};
-type Missile={body:T.Group;flame:T.Mesh;smokeCarry:number;trail?:MissileTrail;lane:number;age:number;delay:number;life:number;start:T.Vector3;heading:number;arc:number;target:LockTarget;damage:number;launched:boolean;last:T.Vector3;side:number;launchOrigin:()=>T.Vector3;initialOrigin:T.Vector3;cosmetic:boolean;airOnly?:boolean;micro?:boolean};
+type Missile={body:T.Group;flame:T.Mesh;smokeCarry:number;trail?:MissileTrail;lane:number;age:number;delay:number;life:number;start:T.Vector3;heading:number;arc:number;target:LockTarget;damage:number;launched:boolean;last:T.Vector3;side:number;launchOrigin:()=>T.Vector3;initialOrigin:T.Vector3;cosmetic:boolean;airOnly?:boolean;micro?:boolean;localSalvo?:boolean};
 const sparkGeo=new T.CapsuleGeometry(.055,.36,2,5);
 const ball=new T.IcosahedronGeometry(1,0),ring=new T.RingGeometry(.8,1,32),bullet=new T.CapsuleGeometry(.085,.68,2,5),slug=new T.CapsuleGeometry(.095,.30,3,6),shell=new T.CapsuleGeometry(.14,.48,2,6),rocket=new T.CapsuleGeometry(.15,.85,3,6),cone=new T.ConeGeometry(.18,.65,6),up=new T.Vector3(0,1,0);
 const tracerGeo=new T.CylinderGeometry(.5,.5,1,6),taperedTracerGeo=new T.CylinderGeometry(.5,.045,1,6),scarGeo=new T.PlaneGeometry(1,1);
@@ -100,7 +100,32 @@ const wreckHull=new T.BoxGeometry(1.5,.49,2.1),wreckTrack=new T.BoxGeometry(.34,
 const color={blue:0x9eefff,orange:0xffa858,hot:0xffe3a0,fire:0xff963e,smoke:0x65777b,dust:0xb6b9a1,green:0x8decc3,white:0xffffff,red:0xff795b};
 export class BattleFX{
  private trails:MissileTrail[]=[];private trailPool:MissileTrail[]=[];private trailTime=0;
- private acquireTrail(width=1){if(this.trails.length>=TRAIL_LIMIT)return undefined;const t=this.trailPool.pop()??new MissileTrail();t.reset(width);this.trails.push(t);this.scene.add(t.mesh);return t;}
+ private acquireTrail(m:Missile){
+  let trail:MissileTrail|undefined;
+  if(this.trails.length>=TRAIL_LIMIT){
+   // Give a harbor barrage a fading ribbon first. Only local launches may
+   // reclaim an active background trail. Its rocket keeps flying and hitting.
+   if(!m.micro||!m.cosmetic)return;
+   trail=this.trails.find(t=>!t.live);
+   if(!trail&&m.localSalvo){
+    const other=this.missiles.find(q=>q.trail?.live&&!q.localSalvo);
+    if(other){trail=other.trail;other.trail=undefined;}
+   }
+   if(!trail)return;
+  }else{
+   trail=this.trailPool.pop()??new MissileTrail();
+   this.trails.push(trail);
+   this.scene.add(trail.mesh);
+  }
+  trail.reset(m.micro?.57:1);
+  return trail;
+ }
+ private reserveFlash(count:number){
+  while(this.particles.length>180-count){
+   const i=this.particles.findIndex(p=>!p.flashStretch);
+   this.release(this.particles.splice(Math.max(0,i),1)[0].mesh);
+  }
+ }
  private marchClock=new WeakMap<T.Object3D,number>();
  private wrecks:{root:T.Group;age:number}[]=[];
  onGroundDisturbance?:(x:number,z:number,radius:number,force:number)=>void;
@@ -277,11 +302,7 @@ export class BattleFX{
   // A local pair needs two flashes per barrel even in a saturated effects pool.
   // Recycle expendable particles and cosmetic rounds only, never gameplay hits.
   if(localFire){
-   while(this.particles.length>178){
-    const i=this.particles.findIndex(p=>!p.flashStretch);
-    // With only flashes left recycle the oldest one, never the new barrel.
-    this.release(this.particles.splice(Math.max(0,i),1)[0].mesh);
-   }
+   this.reserveFlash(2);
    if(this.projectiles.length>=96){
     const i=this.projectiles.findIndex(p=>p.cosmetic);
     if(i>=0)this.removeProjectile(this.projectiles.splice(i,1)[0]);
@@ -357,16 +378,16 @@ export class BattleFX{
    this.missiles.push({body,flame,smokeCarry:0,lane,age:0,delay:timing?0:spec.delay,life:timing?.duration??(.60+spec.arc*.045),start,heading,arc:spec.arc,target,damage:spec.damage,launched:false,last:start.clone(),side:spec.side,launchOrigin,initialOrigin:origin.clone(),cosmetic,airOnly});
   }
  }
- microSalvo(origin:T.Vector3,heading:number,side:number,lane:number,target:LockTarget,damage:number,airOnly=false,visualDuration?:number){
+ microSalvo(origin:T.Vector3,heading:number,side:number,lane:number,target:LockTarget,damage:number,airOnly=false,visualDuration?:number,localSalvo=false){
   const body=new T.Group();body.name='bastion-micro-missile';body.scale.setScalar(.48);
   const hull=new T.Mesh(rocket,new T.MeshStandardMaterial({color:0xe3b32c,roughness:.68,metalness:.12})),nose=new T.Mesh(missileNose,new T.MeshStandardMaterial({color:0xffd34a,roughness:.60}));nose.position.y=.62;
   const collar=new T.Mesh(microCollarGeo,new T.MeshStandardMaterial({color:0x3b4140,roughness:.8}));collar.position.y=-.38;
   const flame=new T.Mesh(missileExhaust,new T.MeshBasicMaterial({color:0xffba52,toneMapped:false,transparent:true,depthWrite:false}));flame.name='missile-exhaust';flame.rotation.z=Math.PI;flame.position.y=-.88;
   body.add(hull,nose,collar,flame);body.visible=false;this.scene.add(body);
   const start=origin.clone();
-  this.missiles.push({body,flame,smokeCarry:0,lane,age:0,delay:visualDuration?0:.012+(lane%2)*.028,life:visualDuration??(.66+(lane%3)*.035),start,heading,arc:0,target,damage,launched:false,last:start.clone(),side,launchOrigin:()=>origin.clone(),initialOrigin:origin.clone(),cosmetic:visualDuration!==undefined,micro:true,airOnly});
+  this.missiles.push({body,flame,smokeCarry:0,lane,age:0,delay:visualDuration?0:.012+(lane%2)*.028,life:visualDuration??(.66+(lane%3)*.035),start,heading,arc:0,target,damage,launched:false,last:start.clone(),side,launchOrigin:()=>origin.clone(),initialOrigin:origin.clone(),cosmetic:visualDuration!==undefined,micro:true,airOnly,localSalvo});
  }
- private removeMissile(m:Missile){m.trail?.finish();this.scene.remove(m.body);const materials=new Set<T.Material>();m.body.traverse(o=>{if(o instanceof T.Mesh)materials.add(o.material as T.Material);});for(const mat of materials)mat.dispose();}
+ private removeMissile(m:Missile){m.trail?.finish();m.trail=undefined;this.scene.remove(m.body);const materials=new Set<T.Material>();m.body.traverse(o=>{if(o instanceof T.Mesh)materials.add(o.material as T.Material);});for(const mat of materials)mat.dispose();}
  clear(){for(const w of this.wrecks)this.scene.remove(w.root);this.wrecks=[];for(const c of this.clouds)this.releaseCloud(c.sprite);this.clouds=[];for(const s of this.scars){this.scene.remove(s.mesh);this.scarPool.push(s.mesh);}this.scars=[];for(const p of this.particles)this.release(p.mesh);this.particles=[];for(const p of this.projectiles)this.removeProjectile(p);this.projectiles=[];for(const m of this.missiles)this.removeMissile(m);this.missiles=[];for(const t of this.trails){this.scene.remove(t.mesh);this.trailPool.push(t);}this.trails=[];this.trailTime=0;}
  update(dt:number){
   this.trailTime+=dt;
@@ -380,7 +401,9 @@ export class BattleFX{
    if(t<1)return true;
    this.removeProjectile(p);if(p.gatling)this.gatlingImpact(p.end,p.start.clone().sub(p.end).normalize());else if(p.salvo)this.salvoGroundImpact(p.end,p.start.clone().sub(p.end).normalize());else this.impact(p.end,p.weapon,p.start.clone().sub(p.end).normalize());if(!p.cosmetic&&(p.weapon==='shell'||p.weapon==='artillery'))this.onStructureImpact?.(p.end,p.weapon==='artillery'?76:38,p.weapon==='artillery'?5.5:3.2);return false;
   });
-  this.missiles=this.missiles.filter(m=>{m.age+=dt;if(m.age<m.delay)return true;if(!m.launched){m.launched=true;const offset=m.launchOrigin().sub(m.initialOrigin);m.start.add(offset);m.last.copy(m.start);m.smokeCarry=0;m.body.position.copy(m.start);m.body.visible=true;m.trail=this.acquireTrail(m.micro?.57:1);const launchDirection=(m.micro?microSalvoPosition(m.start,m.heading,m.target.position(),.001,m.side,m.lane):circusPosition(m.start,m.heading,m.target.position(),.001,m.side,m.lane,m.arc)).sub(m.start).normalize();m.body.quaternion.setFromUnitVectors(up,launchDirection);m.trail?.append(m.start.clone().addScaledVector(launchDirection,m.micro?-.56:-1.18),this.trailTime-Math.min(dt,m.age-m.delay));battleAudio.play(guidedMissile.sound,m.start);if(m.micro&&this.particles.length<180){
+  this.missiles=this.missiles.filter(m=>{m.age+=dt;if(m.age<m.delay)return true;if(!m.launched){m.launched=true;const offset=m.launchOrigin().sub(m.initialOrigin);m.start.add(offset);m.last.copy(m.start);m.smokeCarry=0;m.body.position.copy(m.start);m.body.visible=true;m.trail=this.acquireTrail(m);const launchDirection=(m.micro?microSalvoPosition(m.start,m.heading,m.target.position(),.001,m.side,m.lane):circusPosition(m.start,m.heading,m.target.position(),.001,m.side,m.lane,m.arc)).sub(m.start).normalize();m.body.quaternion.setFromUnitVectors(up,launchDirection);m.trail?.append(m.start.clone().addScaledVector(launchDirection,m.micro?-.56:-1.18),this.trailTime-Math.min(dt,m.age-m.delay));battleAudio.play(guidedMissile.sound,m.start);
+   if(m.micro&&m.cosmetic)this.reserveFlash(1);
+   if(m.micro&&this.particles.length<180){
     this.particle(m.start,0xffda84,.47,.07,.115);
     const jet=this.particles[this.particles.length-1];
     jet.mesh.geometry=flashCore;jet.mesh.name='bastion-port-flare';

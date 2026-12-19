@@ -1,6 +1,6 @@
 # Battle music loop review
 
-The producer approved both original tracks. The workspace's Battle Music Lab compares 8 seconds on either side of each seam. The producer chose Operation Breakwater A Take 1 with the 397 A+ seam for both roles in the 407 Operation preview. From 408 onward, preload the compressed harbor track on selection and schedule its first audible attack at the same release marker as Frontline (9.1 s from mech, 6.7 s from fighter). An early skip advances the cue, and an already audible loop keeps its position. Transfer the source to the live radio mix on scene mount. Leave Frontline playback and the original MP3s unchanged.
+The producer approved both original tracks. The workspace's Battle Music Lab compares 8 seconds on either side of each seam. The producer chose Operation Breakwater A Take 1 with the 397 A+ seam for both roles in the 407 Operation preview. From 408 onward, preload the compressed harbor track on selection and schedule its first audible attack at the same release marker as Frontline (9.1 s from mech, 6.7 s from fighter). An early skip advances the cue, and an already audible loop keeps its position. Since 409 the live radio takes ownership without reconnecting the music. Use the harbor level × 48% from catapult through play, 24% during speech. Keep the effects compressor separate. Leave Frontline playback and the original MP3s unchanged.
 
 | Track | Candidate | Loop start (s) | Loop end (s) | Crossfade (s) |
 |---|---|---:|---:|---:|

@@ -361,9 +361,7 @@ export function installDeparture({scope,linked,veteran,app,renderer,camera,bay,l
    if(harbor())prepareWing();
    if(harbor())try{
     const ctx=audioContext(),gain=ctx.createGain();
-    gain.gain.value=app.dataset.hubMusic==='muted'?0:.64;
-    gain.connect(ctx.destination);
-    scope.departureLink.launchHarbor(new HarborMusic(ctx,gain,prepareHarborTrack(master)));
+    scope.departureLink.launchHarbor(new HarborMusic(ctx,gain,prepareHarborTrack(master),app.dataset.hubMusic==='muted'));
     master=undefined;
    }catch{/* An unavailable audio device must not block the flight. */}
   }

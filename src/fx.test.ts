@@ -122,6 +122,28 @@ it('empty-area salvo leaves persistent ground craters even after the scorch pool
  fx.clear();expect(scene.getObjectByName('bastion-impact-crater')).toBeUndefined();
 });
 
+it('protects Breakwater Full Salvo launch flashes and ribbons when both FX pools are full',()=>{
+ const scene=new T.Scene(),fx=new BattleFX(scene),hit=vi.fn()
+ const origin=new T.Vector3(0,5,0),target={position:()=>new T.Vector3(0,2,24),alive:()=>true,hit}
+ const ribbons=()=>scene.children.filter((o):o is T.Mesh=>o instanceof T.Mesh&&o.name==='missile-smoke-ribbon')
+ for(let i=0;i<TRAIL_LIMIT;i++)fx.salvo(origin,0,[target],false,undefined,false,{targets:1,perTarget:1,damage:9})
+ fx.update(.3)
+ expect(ribbons()).toHaveLength(TRAIL_LIMIT)
+ for(let i=0;i<32;i++)fx.pulse(origin)
+ expect(fx.counts.particles).toBe(180)
+ for(let lane=0;lane<2;lane++)fx.microSalvo(new T.Vector3(60,4,0),0,lane?1:-1,lane,target,0,false,.68,true)
+ fx.update(.016)
+ expect.soft(scene.children.filter(o=>o.name==='bastion-port-flare')).toHaveLength(2)
+ expect.soft(ribbons().filter(o=>o.visible&&o.geometry.attributes.position.getX(0)>50)).toHaveLength(2)
+ expect(ribbons()).toHaveLength(TRAIL_LIMIT)
+ expect(fx.counts.particles).toBeLessThanOrEqual(180)
+ for(let i=0;i<55;i++)fx.update(.05)
+ expect(hit).toHaveBeenCalledTimes(TRAIL_LIMIT)
+ expect(ribbons()).toHaveLength(0)
+ fx.clear()
+ expect(scene.children).toHaveLength(0)
+})
+
 it('separates VF-02 muzzle light from pooled ordinary fire and clears the brace and port effects',()=>{
  const scene=new T.Scene(),fx=new BattleFX(scene)
  const a=new T.Vector3(-21,3,0),b=new T.Vector3(-21,1,10)

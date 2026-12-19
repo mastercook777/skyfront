@@ -22,6 +22,15 @@ export async function prepareHarborTrack(warm?:Promise<Blob|null>):Promise<Harbo
   }catch{return null}
 }
 
+export function harborMix(){
+  try{
+    const level=Number(localStorage.getItem('bw.level')??.85)
+    return {level:Number.isFinite(level)?Math.min(1,Math.max(0,level)):.85,mute:localStorage.getItem('bw.mute')==='1'}
+  }catch{return {level:.85,mute:false}}
+}
+
+export const HARBOR_MUSIC_LEVEL=.48
+
 // A scene owns one prepared buffer. Pause retains its position on the audio clock.
 export class HarborMusic{
   private source?:AudioBufferSourceNode
@@ -31,7 +40,14 @@ export class HarborMusic{
   private release?:number
   private playing=false
   private closed=false
-  constructor(private ctx:AudioContext,private gain:GainNode,pending:Promise<HarborTrack|null>){
+  private level=1
+  private songLevel=HARBOR_MUSIC_LEVEL
+  constructor(private ctx:AudioContext,private gain:GainNode,pending:Promise<HarborTrack|null>,private hubMuted=false){
+    // Keep the same path through the cut. Only effects go through Radio's compressor.
+    const {level,mute}=harborMix()
+    this.level=mute?0:level
+    gain.gain.value=this.output
+    gain.connect(ctx.destination)
     void pending.then(track=>{
       if(this.closed||!track)return
       this.track=track
@@ -54,11 +70,17 @@ export class HarborMusic{
     this.release=this.ctx.currentTime
     this.sync()
   }
-  route(to:AudioNode){
-    this.gain.disconnect()
-    this.gain.connect(to)
+  private get output(){return this.hubMuted?0:this.level*this.songLevel}
+  setMix(level:number){
+    if(level===this.level)return
+    this.level=level
+    this.gain.gain.setTargetAtTime(this.output,this.ctx.currentTime,.025)
   }
-  set volume(value:number){this.gain.gain.setTargetAtTime(value,this.ctx.currentTime,.025)}
+  set volume(value:number){
+    if(value===this.songLevel)return
+    this.songLevel=value
+    this.gain.gain.setTargetAtTime(this.output,this.ctx.currentTime,.025)
+  }
   private sync(){
     if(!this.playing||this.closed||!this.track||this.source)return
     const {buffer,loopStart,loopEnd}=this.track

@@ -1,4 +1,4 @@
-# Current handoff — v0.5.408
+# Current handoff — v0.5.409
 
 Updated 2026-12-19. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -8,7 +8,7 @@ Updated 2026-12-19. [Production](https://mastercook777.github.io/skyfront/) · [
 
 ## Breakwater · 2v2
 
-**408 · Operation preview.** [Title and both maps](https://mastercook777.github.io/skyfront/?preview=operations) · [Breakwater in the Hub](https://mastercook777.github.io/skyfront/?preview=breakwater). The map bar follows the upper bevels. Watch the other frame join from the left and dive with the player. Switch maps with the arrows. Both roles use a separate five-unit lineup with at least one capture unit. The preview uses the approved A1+ loop. Keep the 406 AI and balance frozen. The default root stays on 1v1 pending review. Check physical iOS Safari audio, WebGL recovery and repeated sorties before opening the selector to everyone.
+**409 · Operation preview.** [Title and both maps](https://mastercook777.github.io/skyfront/?preview=operations) · [Breakwater in the Hub](https://mastercook777.github.io/skyfront/?preview=breakwater). Check A1+ across the cloud cut, the apron after both aircraft leave, and Bastion port flashes and trails during mass fire. Switch maps with the arrows. Both roles use a separate five-unit lineup with at least one capture unit. The preview uses the approved A1+ loop. Keep the 406 AI and balance frozen. The default root stays on 1v1 pending review. Chrome verified matched gain across entry, a clean apron and 24 Full Salvo trails. Check physical iOS Safari audio, WebGL recovery and repeated sorties before opening the selector to everyone.
 
 Independent lab · [Commander](https://mastercook777.github.io/skyfront/breakwater.html?role=commander) · [Pilot](https://mastercook777.github.io/skyfront/breakwater.html?role=pilot). [Mode contract and balance evidence](modules/breakwater.md). Versions 386–388 improved the harbor, restored locked landscape and two-thumb transformation, and corrected landing feedback. Keep the main menu unchanged.
 

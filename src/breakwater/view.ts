@@ -45,6 +45,11 @@ const TAU = Math.PI * 2
 export const tint = (s: number) => (s === 1 ? '#52cdff' : s === -1 ? '#ff8750' : '#dbdfd6')
 const height = (b: Body) => b.y
 const at = (b: Body) => new T.Vector3(b.x, height(b), b.z)
+// The sun map is cached until context restoration. Moving actors use their
+// own projected shadows, and can still receive light occlusion from the port.
+function excludeFromAtlas(root: T.Object3D) {
+  root.traverse(node => { node.castShadow = false })
+}
 function fighter(scene: T.Scene, h: Ace, fx: BattleFX, b: Battle) {
   const crash = new HeroCrash(
     scene,
@@ -82,6 +87,7 @@ function fighter(scene: T.Scene, h: Ace, fx: BattleFX, b: Battle) {
   const gait = heavy ? null : createVanguardGroundMotion()
   if (mech && plane) root.add(mech.root, plane)
   if (heavy) root.add(heavy.root)
+  excludeFromAtlas(root)
   let walk = 0,
     last = 0,
     spin = 0,
@@ -492,7 +498,11 @@ export class View {
         continue
       }
       if (!r) {
-        r = this.pool.get(u.s + u.card.id)?.pop() ?? model(u.card, u.s === -1)
+        r = this.pool.get(u.s + u.card.id)?.pop()
+        if (!r) {
+          r = model(u.card, u.s === -1)
+          excludeFromAtlas(r)
+        }
         scene.add(r)
         this.units.set(u, r)
         if (!this.bars.has(r)) this.bars.set(r, createUnitHealth(r, u.card.id, u.s < 0))
@@ -700,6 +710,7 @@ export class View {
               0,
               false,
               e.duration,
+              a === h,
             )
           } else {
             const aa = kind === 'aa'

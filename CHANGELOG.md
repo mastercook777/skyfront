@@ -1,3 +1,8 @@
+## v0.5.409 — Breakwater · Harbor fixes
+
+- Keep the A1+ level continuous from launch into battle. Leave moving vehicles out of fixed port shadows.
+- Reuse trail and particle slots for Bastion Full Salvo during heavy fire. Keep the original FX limits and combat timing.
+
 ## v0.5.408 — Breakwater · Two-ship departure
 
 - Align the map selector with the upper Hub panels. The wingman joins over the clouds, banks alongside the player and dives to the harbor.

@@ -1,6 +1,6 @@
 import { audioContext } from '../runtime-audio'
 import { battleAudio } from '../audio'
-import {HarborMusic,type HarborTrack} from './music'
+import {HarborMusic,type HarborTrack,harborMix,HARBOR_MUSIC_LEVEL} from './music'
 import type { Cue } from './battle'
 export class Radio {
   ctx = audioContext()
@@ -26,7 +26,6 @@ export class Radio {
     limit.connect(c.destination)
     if(typeof track!=='string'){
       this.music=track instanceof HarborMusic?track:new HarborMusic(c,this.musicGate,track)
-      this.music.route(this.mix)
     }else{
       this.music=new Audio(track)
       this.music.loop = true
@@ -44,16 +43,17 @@ export class Radio {
     gain.gain.value = 0.075
     bed.connect(lp).connect(gain).connect(this.mix)
     bed.start()
-    try {
-      this.level = Number(localStorage.getItem('bw.level') ?? 0.85)
-      this.mute = localStorage.getItem('bw.mute') === '1'
-    } catch {}
+    const {level,mute}=harborMix()
+    this.level=level
+    this.mute=mute
     this.volume()
   }
   volume() {
     battleAudio.setVolume(this.level)
     battleAudio.setEnabled(!this.mute && !this.paused)
-    this.mix.gain.setTargetAtTime(this.mute || this.paused ? 0 : this.level, this.ctx.currentTime, 0.025)
+    const level=this.mute || this.paused ? 0 : this.level
+    this.mix.gain.setTargetAtTime(level, this.ctx.currentTime, 0.025)
+    if(this.music instanceof HarborMusic)this.music.setMix(level)
     try {
       localStorage.setItem('bw.level', String(this.level))
       localStorage.setItem('bw.mute', this.mute ? '1' : '0')
@@ -68,7 +68,7 @@ export class Radio {
       this.musicGate.gain.setValueAtTime(0, this.ctx.currentTime)
       this.music.currentTime = 0
     }
-    this.music.volume = 0.48
+    this.music.volume = HARBOR_MUSIC_LEVEL
     this.pause(false)
   }
   beginBattle() {

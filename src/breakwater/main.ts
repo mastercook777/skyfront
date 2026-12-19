@@ -21,7 +21,7 @@ import {harborHref,parseHarbor,newSeed} from '../operation'
 import {canCapture} from '../capture'
 import {transitionTo,revealScene} from '../scene-transit'
 import {LIVE_END,LIVE_REVEAL} from '../live-entry-pose'
-import {prepareHarborTrack} from './music'
+import {prepareHarborTrack,HARBOR_MUSIC_LEVEL} from './music'
 
 export async function mountBreakwater(scope:SceneScope,route:URL,createLabRadio?:()=>Radio){
 const {health,layout,prepare,hud,setup,show,clock}=mountHud()
@@ -250,7 +250,7 @@ async function start() {
     comms =
       radio && productionCommsProfile().enabled
         ? new LiveComms(el('game'), el('brief'), el('matchEnd'), voiceScope, (active) => {
-            if (radio) radio.music.volume = active ? 0.24 : 0.48
+            if (radio) radio.music.volume = HARBOR_MUSIC_LEVEL * (active ? .5 : 1)
           })
         : undefined
     syncVoice()

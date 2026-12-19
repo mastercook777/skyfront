@@ -117,7 +117,7 @@ it('keeps the A1+ loop across pause, duck and restart without double playback',a
   music.pause()
   expect(nodes[0].stop).toHaveBeenCalledTimes(1)
   music.volume=.24
-  expect(gain.gain.value).toBe(.24)
+  expect(gain.gain.value).toBeCloseTo(.24*.85)
   music.play()
   expect(nodes[1].start).toHaveBeenCalledWith(0,expect.closeTo(19.5995,4))
   music.reset()
@@ -125,6 +125,25 @@ it('keeps the A1+ loop across pause, duck and restart without double playback',a
   expect(nodes[2].start).toHaveBeenCalledWith(0,0)
   music.close()
   expect(nodes[2].disconnect).toHaveBeenCalled()
+})
+
+it('applies stored harbor levels and silence before the first sample, through handoff and speech',async()=>{
+  const {HarborMusic}=await import('./music')
+  const {Radio}=await import('./audio')
+  for(const [hubMute,mute] of [[false,false],[true,false],[false,true]]){
+    vi.stubGlobal('localStorage',{getItem:(key:string)=>key==='bw.level'?'.35':mute?'1':'0',setItem:vi.fn()})
+    const gain=ctx.createGain()
+    const song=new HarborMusic(ctx as unknown as AudioContext,gain as unknown as GainNode,Promise.resolve(null),hubMute)
+    const level=hubMute||mute?0:.35
+    expect(gain.gain.value).toBeCloseTo(level*.48)
+    const radio=new Radio(song)
+    radio.start()
+    radio.beginBattle()
+    expect(gain.gain.value).toBeCloseTo(level*.48)
+    song.volume=.24
+    expect(gain.gain.value).toBeCloseTo(level*.24)
+    radio.close()
+  }
 })
 
 it.each([6.7,9.1])('carries the catapult attack at %s through the scene cut',async release=>{
@@ -138,6 +157,8 @@ it.each([6.7,9.1])('carries the catapult attack at %s through the scene cut',asy
     loopStart:16.6935,loopEnd:182.094}
   const make=()=>new HarborMusic(clock as unknown as AudioContext,ctx.createGain() as unknown as GainNode,Promise.resolve(track))
   const music=make()
+  const bus=gains[0] as ReturnType<typeof ctx.createGain>
+  expect(bus.gain.value).toBeCloseTo(.48*.85)
   music.launch(2+release)
   await Promise.resolve()
   expect(nodes[0].start).toHaveBeenCalledWith(expect.closeTo(2+release-.2,5),0)
@@ -148,7 +169,19 @@ it.each([6.7,9.1])('carries the catapult attack at %s through the scene cut',asy
   radio.beginBattle()
   expect(nodes).toHaveLength(1)
   expect(nodes[0].stop).not.toHaveBeenCalled()
+  expect(bus.connect).toHaveBeenCalledExactlyOnceWith(ctx.destination)
+  expect(bus.disconnect).not.toHaveBeenCalled()
+  expect(bus.gain.value).toBeCloseTo(.48*.85)
+  radio.level=.6
+  radio.volume()
+  expect(bus.gain.value).toBeCloseTo(.48*.6)
+  radio.music.volume=.24
+  expect(bus.gain.value).toBeCloseTo(.24*.6)
+  radio.mute=true
+  radio.volume()
+  expect(bus.gain.value).toBe(0)
   radio.close()
+  expect(bus.disconnect).toHaveBeenCalledOnce()
   const early=make()
   early.launch(clock.currentTime+release)
   await Promise.resolve()
