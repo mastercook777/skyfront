@@ -62,7 +62,7 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
       <div><p class="eyebrow">CAMPAIGN DEVELOPMENT</p><h1>战役研发与生产规范</h1><p>先证明共享战斗质量，再建立可持续生产关卡的基础。沿用 Breakwater 的验证方法，但让任务、非对称地图、镜头与演出拥有独立编排能力。</p></div>
       <div class="now"><span class="status">当前 · 规划基线已建立</span><strong>下一阶段：F0 共享战斗基线与 Lab</strong><p>基建尚未实现；Lifeline 正式地图尚未制作。此页面不是可玩关卡或发布结果。</p></div>
     </div>
-    <nav class="nav" aria-label="页面导航"><a href="#baseline">共享基线</a><a href="#foundation">基建阶段</a><a href="#pipeline">生产流程</a><a href="#lifeline">序章</a><a href="#acceptance">验收矩阵</a><a href="#record">研发记录</a></nav>
+    <nav class="nav" aria-label="页面导航"><a href="#baseline">共享基线</a><a href="#foundation">基建阶段</a><a href="#art-quality">美术品质</a><a href="#pipeline">生产流程</a><a href="#lifeline">序章</a><a href="#acceptance">验收矩阵</a><a href="#record">研发记录</a></nav>
     <p class="muted">技术规范：<a href="https://github.com/mastercook777/skyfront/blob/main/docs/modules/campaign.md">Campaign 工程契约</a> · 叙事资产：<a href="https://github.com/mastercook777/skyfront/tree/main/docs/narrative">Narrative Bible</a> · 继承：<a href="./map-development.html">Breakwater 地图研发流程</a></p>
   </div>
   <section id="baseline">
@@ -79,7 +79,7 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
     <h2>基础设施：分阶段验收</h2>
     <p>每个阶段必须有观察证据和退出条件。以下均为计划，尚未通过运行时验证。</p>
     <div class="cards">
-      <article class="card"><div class="meta"><span class="label">F0 · BASELINE</span><span class="pending">待实现</span></div><h3>共享战斗基线与独立 Lab</h3><p>冻结版本、机体、输入、相机、音量；独立入口同源执行完整小规模交火。两机的出击、变形、移动、命中、击毁、重生、空运及音画反馈采用同源机制；受控视角对照后验证可配置战役视角。</p></article>
+      <article class="card"><div class="meta"><span class="label">F0 · BASELINE</span><span class="pending">待实现</span></div><h3>共享战斗基线与独立 Lab</h3><p>冻结版本、机体、输入、相机、音量与真实画面参考集；独立入口同源执行完整小规模交火。两机的出击、变形、移动、命中、击毁、重生、空运及音画反馈采用同源机制；受控视角对照后验证可配置战役视角。</p></article>
       <article class="card"><div class="meta"><span class="label">F1 · WORLD</span><span class="pending">待实现</span></div><h3>非对称地图契约</h3><p>地图描述支持边界、通行、碰撞、高度、路线、设施、镜头锚点/净空和合法出入口/空投区。用小型验证场证明共享机制，而非先制作整张地图。两张对战地图回归。</p></article>
       <article class="card"><div class="meta"><span class="label">F2 · MISSION</span><span class="pending">待实现</span></div><h3>数据驱动任务控制</h3><p>初始状态、目标 ID、阶段、条件、事件、增援、胜败和重试。只依据实际模拟状态与事件推进，一次性触发、可重现种子、可追踪目标状态。</p></article>
       <article class="card"><div class="meta"><span class="label">F3 · STORY</span><span class="pending">待实现</span></div><h3>简报、通讯与演出</h3><p>复用已确认出击、肖像、声音和通讯系统；新增事件触发、输入适配的短提示与字幕。阶段事件可触发镜头、HUD 和音乐编排；安全移交操作权。跳过演出不跳过任务；暂停与离场清理共用运行时。</p></article>
@@ -87,12 +87,30 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
       <article class="card"><div class="meta"><span class="label">F5 · INTEGRATION</span><span class="pending">待实现</span></div><h3>流程集成与复验</h3><p>Lab 可选择阶段、重置、固定种子、查看真实目标/事件和报告。验证简报→出击→任务→结算→进度，覆盖离场、复玩、冷启动及对战回归。</p></article>
     </div>
   </section>
+  <section id="art-quality">
+    <h2>美术品质 · V0.1 动态基线</h2>
+    <p><span class="status">暂定验收下限 · 待 F0 实景采样</span>　从当前 v0.5.410 的两张正式地图、已认可的机体/部队和作战室/出击/角色表现建立基线。继承<a href="https://github.com/mastercook777/skyfront/blob/main/docs/modules/art-direction.md">原有 3D 美术规范</a>、<a href="https://github.com/mastercook777/skyfront/blob/main/docs/modules/hud-art.md">2D 美术规范</a>与<a href="https://github.com/mastercook777/skyfront/blob/main/docs/modules/warfield.md">战场美术规范</a>，不是把这些场景的现状当成最终品质，也不强制所有关卡采用同一种地貌和色调。</p>
+    <div class="contract" role="list">
+      <div class="contract-row" role="listitem"><div>机体与部队</div><div>已批准的造型、涂装、动作、变形、挂点和命中特效不得降级；新增素材在实际战斗距离达到同类资源水准。</div></div>
+      <div class="contract-row" role="listitem"><div>场景构图与识别</div><div>每关都有有意义的视觉地标、路线、焦点和远中近层次；不机械复刻对战布局或随机堆砌道具。</div></div>
+      <div class="contract-row" role="listitem"><div>工业与空间逻辑</div><div>道路、桥梁、基地、机场、物流设施符合功能与比例，地面接触可信；可见障碍与碰撞一致，拒绝悬浮、穿插、闪烁和抽象方块。</div></div>
+      <div class="contract-row" role="listitem"><div>材质、光影与氛围</div><div>材质层级、颜色和光照统一，天气、地表过渡、磨损、环境动态及破坏服务于关卡；不以噪点与细节堆积代替设计。</div></div>
+      <div class="contract-row" role="listitem"><div>演出与战斗融合</div><div>立绘、通讯、HUD、出击、镜头与战斗动作/FX 同一艺术语言。实际飞行、落地、战术和近镜头均检查，不靠镜头藏缺陷。</div></div>
+      <div class="contract-row" role="listitem"><div>可读性与性能</div><div>手机与 PC 作战中明确识别敌我、目标、威胁、可通行区域；测帧时间、渲染负载和加载，按证据优化，不以固定面数或漂亮截图替代实玩。</div></div>
+    </div>
+    <div class="cards" style="margin-top:12px">
+      <article class="card"><h3>每关先建立标杆画面</h3><p>F0 采集版本、视口、机体、相机、飞行/落地/密集交火的真实截图和短实录，记录认可与已知缺陷。每关在全图生产前先实现一个包含代表地标、地形、材质、光照与实际机体/部队的小场景，验证真实关卡视角，再批量生产。小场景和概念图不作为最终交付。</p></article>
+      <article class="card"><h3>螺旋式提高标准</h3><p>单轮生产固定基线；下一次真正获得认可的品质提升就升级基线版本，后续新关优先沿用。旧章仅在显著割裂、实际退步、共享资产升级或计划中的统一打磨时返工。保留旧证据与批准设计，区分阻塞项和后续优化，不因新标准无限重做所有地图。</p></article>
+    </div>
+    <p class="muted">验收凭真实渲染、实战连续画面与设备表现；概念图、模型检视及自动测试不能单独证明品质。V0.1 尚未完成 F0 参考采样，具体画面待确认。</p>
+  </section>
   <section id="pipeline">
     <h2>生产流程</h2>
     <ol class="flow">
       <li><strong>故事与关卡目标先行</strong>明确玩家使命、阶段变化、教学内容和失败/恢复策略，避免用对战地图反向填剧情。</li>
-      <li><strong>地图空间与美术概念</strong>设计非对称作战空间、可读地标、行进节奏和素材清单；对照手机实战距离与既有风格。</li>
+      <li><strong>地图空间与美术概念</strong>设计非对称作战空间、可读地标、行进节奏和素材清单；对照固定美术基线、手机实战距离与既有风格。</li>
       <li><strong>先证明同源小规模交火</strong>固定参考视角逐项比较现行版真实动作、声音、HUD、空运和设备输入；修复共享偏差，再验证战役自定义视角。内部验证可使用克制的占位，不交付整张灰盒。</li>
+      <li><strong>先实现代表性美术场景，再扩展全图</strong>用真实机体、部队、关卡相机检视地标、地形、材质、光照与战斗可读性。通过本轮美术下限后扩展到全关；不交付占位图或半成品。</li>
       <li><strong>生产完整地图与任务</strong>验证碰撞、导航、镜头、飞行/落地、合法出生与投放，再实装敌援、剧情通讯、目标、结算和重玩。</li>
       <li><strong>候选成品验收与发布</strong>提供独立、公开、完整可玩审阅入口及真实证据；制作人批准后才进入正式 Campaign，不改变已锁定的对战体验。</li>
     </ol>
@@ -114,6 +132,7 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
     <p>基建证据与内容证据分别验收。未验证项保持未验证，不用自动构建的成功替代实战体验。</p>
     <div class="contract" role="list">
       <div class="contract-row" role="listitem"><div>战斗一致性</div><div>受控对照采用同一机体、输入、镜头、音量的连续带声实录；真实锁定、命中、损毁、维修、装卸、占领和报告。两机均覆盖，实际关卡镜头可独立设计。</div></div>
+      <div class="contract-row" role="listitem"><div>美术品质</div><div>注明基线版本与参考；逐段检查真实关卡画面、地标与功能逻辑、材质光影、机体动作及 FX、演出 UI、手机可读性与性能。记录阻塞项、待打磨项和未实测设备。</div></div>
       <div class="contract-row" role="listitem"><div>空间与设备</div><div>实际可走/可飞/可投放区域，碰撞、净空、大单位、镜头、手机尺寸、锁定方向/双指、键鼠与手柄、失焦和帧间隔。</div></div>
       <div class="contract-row" role="listitem"><div>剧情与任务</div><div>目标由真实事件触发，通讯不抢占操作，演出明确移交并安全恢复操作权；战役视角验证目标可读、控制方向、过渡和 HUD；步骤可重试、跳过演出不推进任务、失败不会软锁。</div></div>
       <div class="contract-row" role="listitem"><div>进度与运行时</div><div>成功、失败、重新进入、重放、进度一次写入，场景/音频清理，版本和公开入口冷启动；Frontline、Breakwater 与 SIM 回归。</div></div>
@@ -124,7 +143,8 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
   <section id="record">
     <h2>研发记录</h2>
     <div class="record">
-      <article><time datetime="2026-12-19">2026-12-19 · PRESENTATION DIRECTION</time><h3>明确同源边界与战役导演自由度</h3><p><span class="confirmed">方向：</span>共享战斗机制与质量保证，不锁定遭遇战的镜头位置、视角和节奏。受控对照与实际关卡表现分开验收；允许按任务和阶段配置镜头、HUD、音乐与演出，保持真实事件和安全操作权移交。</p><p><span class="status">待实现：</span>F0/F1 验证最小视角配置接口，F3 扩展阶段导演能力；Lifeline 镜头构思尚待玩家实测。本轮仅修订规范。</p></article>
+      <article><time datetime="2026-12-19">2026-12-19 · ART QUALITY BASELINE</time><h3>建立战役动态美术品质 V0.1</h3><p><span class="confirmed">规范：</span>以现行游戏和已认可素材为初始参考，新增美术下限、代表性实景场景和全关实际画面验收，支持按迭代提升基线。旧关只在重大不一致或计划打磨时返工。</p><p><span class="status">待验证：</span>F0 采集真实参考画面，Lifeline 生产前验证标杆场景；尚未制作地图或完成任何美术实测，本轮仅建档。</p></article>
+      <article style="margin-top:12px"><time datetime="2026-12-19">2026-12-19 · PRESENTATION DIRECTION</time><h3>明确同源边界与战役导演自由度</h3><p><span class="confirmed">方向：</span>共享战斗机制与质量保证，不锁定遭遇战的镜头位置、视角和节奏。受控对照与实际关卡表现分开验收；允许按任务和阶段配置镜头、HUD、音乐与演出，保持真实事件和安全操作权移交。</p><p><span class="status">待实现：</span>F0/F1 验证最小视角配置接口，F3 扩展阶段导演能力；Lifeline 镜头构思尚待玩家实测。本轮仅修订规范。</p></article>
       <article style="margin-top:12px"><time datetime="2026-12-19">2026-12-19 · PLANNING BASELINE</time><h3>建立 Campaign 规范与独立研发入口</h3><p><span class="confirmed">已建档：</span>世界观与 072、两时代战役框架、Lifeline 方向、基建分段契约、生产流程与验收矩阵。已决定复用共享系统、非对称专属地图及分阶段审阅。</p><p><span class="status">尚未实现：</span>Campaign 运行控制器、地图适配、剧情触发、进度存档及专属地图。无实战、录屏或制作人验收结果。下一步 F0，先建立同源小规模交火证据。</p><p class="muted">本轮页面静态核验：44 个工作台入口的计数、分类、战役记录页六个区块、锚点与本地链接通过；尚无实际浏览器视觉验收，也不构成战斗验收。</p><p class="muted">以后每轮记录：日期/版本、范围与提交、直达审阅地址、实际证据、偏差与修复、验收结论、下一阶段。</p></article>
     </div>
   </section>
