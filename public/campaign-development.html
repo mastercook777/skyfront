@@ -120,7 +120,7 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
       <article class="card"><h3>Bastion</h3><p><a href="./campaign-lab.html?frame=bastion&amp;view=reference">参考视角实玩</a> · <a href="./campaign-lab.html?frame=bastion&amp;view=directed">导演视角实玩</a></p></article>
     </div>
     <p>参考相机：FOV 22°、俯角 50°、飞行/人形半高度 25/18（随视口限制）；导演候选 FOV 22°、俯角 43°/46°、半高度 29/16。同源输入和朝向，非最终关卡构图。直接进入夹具，出击对照需独立完成。</p>
-    <p class="muted" id="evidence-status">本地 TypeScript/Vite 构建和 97 个单元测试文件（912 项）通过；本地 Chromium 因环境 SIGSEGV 无法进入页面，改用线上云浏览器和独立 GitHub 回归。v0.5.411 线上实景已观察：1363×936 桌面云浏览器，Vanguard 参考视角实际装载两名步兵、飞行、落地变形、步行、真实命中（6/13）；Bastion 导演视角实际进入战场，正确机体与专属 Full Salvo HUD。云端低帧率，不作为设备性能或美术批准证据。完整交火、连续带声、生产出击对照、实体设备及制作人验收仍待完成，F1 不提前展开。</p>
+    <p class="muted" id="evidence-status">本地 TypeScript/Vite 构建和 97 个单元测试文件（912 项）通过；本地 Chromium 因环境 SIGSEGV 无法进入页面，改用线上云浏览器和独立 GitHub 回归。v0.5.411 线上实景已观察：1363×936 桌面云浏览器，Vanguard 参考视角实际装载两名步兵、飞行、落地变形、步行、真实命中（6/13）；Bastion 导演视角实际进入战场，正确机体与专属 Full Salvo HUD。云端低帧率，不作为设备性能或美术批准证据。独立 CI 首轮四组（两机体 × 桌面/模拟触控）均走到实际击坠，等待复活 25 秒超时，保留 <a href="https://github.com/mastercook777/skyfront/actions/runs/50556007313">首轮实跑日志及 12 张截图</a>；软件渲染下真实计时可能明显慢于墙钟，延长观察窗口并记录超时状态，不修改重生规则。线上 Bastion 随后实测故障注入：1.0s 击坠，8.0s 复活、175/175 HP，实际模拟正好 7 秒；云端墙钟超过 50 秒，证实该轮测试观察窗不足。原 v0.5.410 和本轮标准移动 HUD 回归均报同一 compact army height 99.796875，属已存在问题，不把它写成 F0 通过。完整交火、连续带声、生产出击对照、实体设备及制作人验收仍待完成，F1 不提前展开。</p>
   </section>
   <section id="pipeline">
     <h2>生产流程</h2>
