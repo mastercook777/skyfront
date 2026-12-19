@@ -59,7 +59,7 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
 <main class="campaign">
   <div class="hero">
     <div class="headline">
-      <div><p class="eyebrow">CAMPAIGN DEVELOPMENT</p><h1>战役研发与生产规范</h1><p>先证明共享战斗质量，再建立可持续生产关卡的基础。沿用 Breakwater 的验证方法，新增战役任务、剧情、非对称地图与进度管理。</p></div>
+      <div><p class="eyebrow">CAMPAIGN DEVELOPMENT</p><h1>战役研发与生产规范</h1><p>先证明共享战斗质量，再建立可持续生产关卡的基础。沿用 Breakwater 的验证方法，但让任务、非对称地图、镜头与演出拥有独立编排能力。</p></div>
       <div class="now"><span class="status">当前 · 规划基线已建立</span><strong>下一阶段：F0 共享战斗基线与 Lab</strong><p>基建尚未实现；Lifeline 正式地图尚未制作。此页面不是可玩关卡或发布结果。</p></div>
     </div>
     <nav class="nav" aria-label="页面导航"><a href="#baseline">共享基线</a><a href="#foundation">基建阶段</a><a href="#pipeline">生产流程</a><a href="#lifeline">序章</a><a href="#acceptance">验收矩阵</a><a href="#record">研发记录</a></nav>
@@ -69,19 +69,20 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
     <h2>共享基线</h2>
     <p>不另造一套 Skyfront。先从正式版本复现同一场交火，再追溯输入、模拟、机体与武器、真实命中事件、声音、HUD 和战报。标明直接复用、共享适配、战役独有。缺少接口时补共享接口，禁止同名按钮、临时音效、伪造事件或视觉替代。</p>
     <div class="contract" role="list">
-      <div class="contract-row" role="listitem"><div>直接复用</div><div>Vanguard / Bastion、变形与战斗、物理与导航、部队/空运/占点、正式 HUD、音画反馈、设备输入、SceneScope 生命周期。</div></div>
-      <div class="contract-row" role="listitem"><div>需要适配</div><div>Frontline 常量与固定三线、设施 ID 和拥有状态、出生/登陆/空投区、地图大小与实际可通行路线、战役结算条件。保留 1v1/2v2 原行为。</div></div>
-      <div class="contract-row" role="listitem"><div>战役独有</div><div>关卡数据、阶段目标与事件、剧情编排、简报、战役状态、检查点/重玩及时代呈现接口；不重复实现战斗逻辑。</div></div>
+      <div class="contract-row" role="listitem"><div>直接复用</div><div>Vanguard / Bastion、变形与战斗、物理与导航、部队/空运/占点、正式 HUD 组件、音画反馈、设备输入、SceneScope 生命周期。</div></div>
+      <div class="contract-row" role="listitem"><div>需要适配</div><div>Frontline 常量与固定三线、设施 ID 和拥有状态、出生/登陆/空投区、地图大小与实际可通行路线、战役结算与资源/复活策略。保留 1v1/2v2 原行为。</div></div>
+      <div class="contract-row" role="listitem"><div>战役独有</div><div>关卡数据、阶段目标与事件、剧情编排、镜头构图、HUD 组合、音乐节奏、简报、战役状态、检查点/重玩及时代呈现接口；不重复实现战斗逻辑。</div></div>
     </div>
+    <div class="card" style="margin-top:12px"><h3>同源内核，不锁定表现</h3><p>受控对照时固定相机、输入、音量，以隔离战斗反馈偏差；正式关卡按阶段配置构图、焦点、距离、角度和过渡，可使用短暂导演镜头、情境 HUD 与音乐。共享实现而非复制引擎；具体表现按关卡验收，不要求与遭遇战镜头或节奏一致。</p><p>可操作状态下保持移动/锁定方向和威胁可读；演出明确操作权，不能让玩家失去控制时承受不可避免的伤害。跳过、完成、重试和离场均安全恢复镜头、操作与 HUD，演出不代替真实任务事件。F0/F1 先验证最小可配置视角，F3 再扩展阶段演出，不提前造大型编辑器。</p></div>
   </section>
   <section id="foundation">
     <h2>基础设施：分阶段验收</h2>
     <p>每个阶段必须有观察证据和退出条件。以下均为计划，尚未通过运行时验证。</p>
     <div class="cards">
-      <article class="card"><div class="meta"><span class="label">F0 · BASELINE</span><span class="pending">待实现</span></div><h3>共享战斗基线与独立 Lab</h3><p>冻结版本、机体、输入、相机、音量；独立入口同源执行完整小规模交火。两机的出击、变形、移动、命中、击毁、重生、空运及音画反馈须与正式版一致。</p></article>
-      <article class="card"><div class="meta"><span class="label">F1 · WORLD</span><span class="pending">待实现</span></div><h3>非对称地图契约</h3><p>地图描述支持边界、通行、碰撞、高度、路线、设施和合法出入口/空投区。用小型验证场证明共享机制，而非先制作整张地图。两张对战地图回归。</p></article>
+      <article class="card"><div class="meta"><span class="label">F0 · BASELINE</span><span class="pending">待实现</span></div><h3>共享战斗基线与独立 Lab</h3><p>冻结版本、机体、输入、相机、音量；独立入口同源执行完整小规模交火。两机的出击、变形、移动、命中、击毁、重生、空运及音画反馈采用同源机制；受控视角对照后验证可配置战役视角。</p></article>
+      <article class="card"><div class="meta"><span class="label">F1 · WORLD</span><span class="pending">待实现</span></div><h3>非对称地图契约</h3><p>地图描述支持边界、通行、碰撞、高度、路线、设施、镜头锚点/净空和合法出入口/空投区。用小型验证场证明共享机制，而非先制作整张地图。两张对战地图回归。</p></article>
       <article class="card"><div class="meta"><span class="label">F2 · MISSION</span><span class="pending">待实现</span></div><h3>数据驱动任务控制</h3><p>初始状态、目标 ID、阶段、条件、事件、增援、胜败和重试。只依据实际模拟状态与事件推进，一次性触发、可重现种子、可追踪目标状态。</p></article>
-      <article class="card"><div class="meta"><span class="label">F3 · STORY</span><span class="pending">待实现</span></div><h3>简报、通讯与演出</h3><p>复用已确认出击、肖像、声音和通讯系统；新增事件触发、输入适配的短提示与字幕。跳过对话不跳过任务；暂停与离场清理共用运行时。</p></article>
+      <article class="card"><div class="meta"><span class="label">F3 · STORY</span><span class="pending">待实现</span></div><h3>简报、通讯与演出</h3><p>复用已确认出击、肖像、声音和通讯系统；新增事件触发、输入适配的短提示与字幕。阶段事件可触发镜头、HUD 和音乐编排；安全移交操作权。跳过演出不跳过任务；暂停与离场清理共用运行时。</p></article>
       <article class="card"><div class="meta"><span class="label">F4 · PROGRESS</span><span class="pending">待实现</span></div><h3>战役存档与时代状态</h3><p>独立版本化进度、完成/解锁、失败重试和历史重玩。只有实际成功写入一次；重玩不回退存档。未来 Part II 由统一时代解析入口驱动，不先制作新 OP。</p></article>
       <article class="card"><div class="meta"><span class="label">F5 · INTEGRATION</span><span class="pending">待实现</span></div><h3>流程集成与复验</h3><p>Lab 可选择阶段、重置、固定种子、查看真实目标/事件和报告。验证简报→出击→任务→结算→进度，覆盖离场、复玩、冷启动及对战回归。</p></article>
     </div>
@@ -91,7 +92,7 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
     <ol class="flow">
       <li><strong>故事与关卡目标先行</strong>明确玩家使命、阶段变化、教学内容和失败/恢复策略，避免用对战地图反向填剧情。</li>
       <li><strong>地图空间与美术概念</strong>设计非对称作战空间、可读地标、行进节奏和素材清单；对照手机实战距离与既有风格。</li>
-      <li><strong>先证明同源小规模交火</strong>逐项比较现行版真实动作、声音、HUD、空运和设备输入；修复共享偏差。内部验证可使用克制的占位，不交付整张灰盒。</li>
+      <li><strong>先证明同源小规模交火</strong>固定参考视角逐项比较现行版真实动作、声音、HUD、空运和设备输入；修复共享偏差，再验证战役自定义视角。内部验证可使用克制的占位，不交付整张灰盒。</li>
       <li><strong>生产完整地图与任务</strong>验证碰撞、导航、镜头、飞行/落地、合法出生与投放，再实装敌援、剧情通讯、目标、结算和重玩。</li>
       <li><strong>候选成品验收与发布</strong>提供独立、公开、完整可玩审阅入口及真实证据；制作人批准后才进入正式 Campaign，不改变已锁定的对战体验。</li>
     </ol>
@@ -105,15 +106,16 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
       <div class="contract-row" role="listitem"><div>建立生命线</div><div>实际装载、投放步兵并占领连接物流设施。</div></div>
       <div class="contract-row" role="listitem"><div>守住通道</div><div>与地面部队击退反扑并控制物流枢纽，完成任务。</div></div>
     </div>
+    <p>镜头方向候选：抵达阶段可开阔地突出地标与战区纵深；介入阶段可更靠近机体与地面战斗；建立生命线和固守阶段可拉开战术视野。具体角度、距离与过渡在关卡中实测，不强制自动切镜。</p>
     <p class="muted">目前仅为设计候选，尚未发布关卡。<a href="https://github.com/mastercook777/skyfront/blob/main/docs/narrative/LIFELINE.md">完整关卡设计文档 ↗</a></p>
   </section>
   <section id="acceptance">
     <h2>验收矩阵</h2>
     <p>基建证据与内容证据分别验收。未验证项保持未验证，不用自动构建的成功替代实战体验。</p>
     <div class="contract" role="list">
-      <div class="contract-row" role="listitem"><div>战斗一致性</div><div>同一机体、输入、镜头、音量下的连续带声实录；真实锁定、命中、损毁、维修、装卸、占领和报告。两机均覆盖。</div></div>
+      <div class="contract-row" role="listitem"><div>战斗一致性</div><div>受控对照采用同一机体、输入、镜头、音量的连续带声实录；真实锁定、命中、损毁、维修、装卸、占领和报告。两机均覆盖，实际关卡镜头可独立设计。</div></div>
       <div class="contract-row" role="listitem"><div>空间与设备</div><div>实际可走/可飞/可投放区域，碰撞、净空、大单位、镜头、手机尺寸、锁定方向/双指、键鼠与手柄、失焦和帧间隔。</div></div>
-      <div class="contract-row" role="listitem"><div>剧情与任务</div><div>目标由真实事件触发，通讯不抢占操作，步骤可重试、跳过演出不推进任务、失败不会软锁。</div></div>
+      <div class="contract-row" role="listitem"><div>剧情与任务</div><div>目标由真实事件触发，通讯不抢占操作，演出明确移交并安全恢复操作权；战役视角验证目标可读、控制方向、过渡和 HUD；步骤可重试、跳过演出不推进任务、失败不会软锁。</div></div>
       <div class="contract-row" role="listitem"><div>进度与运行时</div><div>成功、失败、重新进入、重放、进度一次写入，场景/音频清理，版本和公开入口冷启动；Frontline、Breakwater 与 SIM 回归。</div></div>
       <div class="contract-row" role="listitem"><div>验收记录</div><div>区分自动测试、固定场景、桌面实跑、模拟触控、实体 iPhone/手柄和制作人实玩；保留版本、种子、时间、链接和失败项。</div></div>
     </div>
@@ -122,7 +124,8 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
   <section id="record">
     <h2>研发记录</h2>
     <div class="record">
-      <article><time datetime="2026-12-19">2026-12-19 · PLANNING BASELINE</time><h3>建立 Campaign 规范与独立研发入口</h3><p><span class="confirmed">已建档：</span>世界观与 072、两时代战役框架、Lifeline 方向、基建分段契约、生产流程与验收矩阵。已决定复用共享系统、非对称专属地图及分阶段审阅。</p><p><span class="status">尚未实现：</span>Campaign 运行控制器、地图适配、剧情触发、进度存档及专属地图。无实战、录屏或制作人验收结果。下一步 F0，先建立同源小规模交火证据。</p><p class="muted">本轮页面静态核验：44 个工作台入口的计数、分类、战役记录页六个区块、锚点与本地链接通过；尚无实际浏览器视觉验收，也不构成战斗验收。</p><p class="muted">以后每轮记录：日期/版本、范围与提交、直达审阅地址、实际证据、偏差与修复、验收结论、下一阶段。</p></article>
+      <article><time datetime="2026-12-19">2026-12-19 · PRESENTATION DIRECTION</time><h3>明确同源边界与战役导演自由度</h3><p><span class="confirmed">方向：</span>共享战斗机制与质量保证，不锁定遭遇战的镜头位置、视角和节奏。受控对照与实际关卡表现分开验收；允许按任务和阶段配置镜头、HUD、音乐与演出，保持真实事件和安全操作权移交。</p><p><span class="status">待实现：</span>F0/F1 验证最小视角配置接口，F3 扩展阶段导演能力；Lifeline 镜头构思尚待玩家实测。本轮仅修订规范。</p></article>
+      <article style="margin-top:12px"><time datetime="2026-12-19">2026-12-19 · PLANNING BASELINE</time><h3>建立 Campaign 规范与独立研发入口</h3><p><span class="confirmed">已建档：</span>世界观与 072、两时代战役框架、Lifeline 方向、基建分段契约、生产流程与验收矩阵。已决定复用共享系统、非对称专属地图及分阶段审阅。</p><p><span class="status">尚未实现：</span>Campaign 运行控制器、地图适配、剧情触发、进度存档及专属地图。无实战、录屏或制作人验收结果。下一步 F0，先建立同源小规模交火证据。</p><p class="muted">本轮页面静态核验：44 个工作台入口的计数、分类、战役记录页六个区块、锚点与本地链接通过；尚无实际浏览器视觉验收，也不构成战斗验收。</p><p class="muted">以后每轮记录：日期/版本、范围与提交、直达审阅地址、实际证据、偏差与修复、验收结论、下一阶段。</p></article>
     </div>
   </section>
   <footer>Skyfront 开发工作台 · 本页记录研发事实与验收证据，不改变正式游戏。<a href="./workspace.html#campaign">返回工作台</a></footer>
