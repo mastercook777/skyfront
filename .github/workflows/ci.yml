@@ -76,7 +76,8 @@ jobs:
                 campaign="$(curl -fsSL --max-time 12 "${base}campaign-lab.html?_=$nonce" || true)"
                 campaignasset="$(printf '%s' "$campaign" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
                 if [ -z "$campaignasset" ] || ! printf '%s' "$campaign" | grep -q "name=\"skyfront-release\" content=\"$EXPECTED_VERSION\"" || ! curl -fsSL --max-time 15 "${base}${campaignasset#./}" -o /dev/null; then sleep 3; continue; fi
-                curl -fsSL --max-time 15 "${base}campaign-development.html?_=$nonce" | grep -q 'id="f0-evidence"'
+                campaignrecord="$(curl -fsSL --max-time 15 "${base}campaign-development.html?_=$nonce" || true)"
+                if ! printf '%s' "$campaignrecord" | grep -q 'id="f0-evidence"'; then sleep 3; continue; fi
                 echo "SKYFRONT_CAMPAIGN_F0_ENTRY_ONLINE_VERIFIED"
                 op="$(curl -fsSL --max-time 12 "${base}op.html?_=$nonce" || true)"
                 opasset="$(printf '%s' "$op" | grep -oE 'src="\./assets/[^"]+\.js"' | head -1 | cut -d '"' -f2 || true)"
