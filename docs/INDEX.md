@@ -5,6 +5,7 @@ Read AGENTS.md + CURRENT.md + this index at session start. Open only the matchin
 |---|---|---|
 | Breakwater 2v2 Combat Lab | modules/breakwater.md | breakwater.html, src/breakwater/, e2e/breakwater.spec.ts |
 | Stable product direction | PROTOTYPE.md | CURRENT.md |
+| Narrative bible / Campaign lore | [narrative/README.md](narrative/README.md) | Canonical world, history, naming and story design; no runtime changes implied |
 | Army, economy, logistics, capture | modules/army.md | src/army.ts, unit-art.ts, logistics.ts, territory.ts, map.ts |
 | Hero progression, combat rules, VFX | modules/combat.md | src/hero.ts, combat.ts, melee.ts, fx.ts, weapons.ts, audio.ts, war.ts |
 | Rival AI and match | modules/match-ai.md | src/rival.ts, match.ts, awareness.ts |

@@ -2,9 +2,9 @@
 For 2D art use [the approved 2D Art Direction v1.0](hud-art.md): Japanese Real Robot × C-Lite Arcade. It does not supersede this procedural 3D contract or opening shot gates.
 Skyfront: original Japanese real-robot military machines, aviation romance, melee and combined arms. Readability at phone-scale first, but procedural does not mean low-poly. Use references for design principles, never copy IP assets, distinctive silhouettes, names or logos.
 
-## Protagonists' faction insignia · approved 2026-12-16
+## Unit 072 insignia · shape approved 2026-12-16; attribution confirmed 2026-12-19
 
-The mark already worn by Ash and Rose on their uniforms and headgear and carried on Vanguard's shoulder identifies their faction. Preserve the central pointed spine and three separate swept feathers on each side. Keep the negative spaces open at phone size. Use a single contrasting ink as in the existing white-on-blue and red-on-white variants. Unit number 072 stays separate.
+The mark already worn by Ash and Rose on their uniforms and headgear and carried on Vanguard's shoulder identifies Unit 072, not the Aurora Commonwealth as a whole. The three factions' national insignia remain undefined; see [narrative bible](../narrative/README.md). Preserve the central pointed spine and three separate swept feathers on each side. Keep the negative spaces open at phone size. Use a single contrasting ink as in the existing white-on-blue and red-on-white variants. Unit number 072 stays separate.
 
 Use the shared contours in src/faction-insignia.ts for new 3D paint and signage. Flight Deck 01 carries a white version on the blue gallery fascia. Leave the approved portrait artwork intact.
 

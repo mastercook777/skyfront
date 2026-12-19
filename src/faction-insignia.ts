@@ -1,4 +1,4 @@
-// The protagonists' faction. Shared geometry from the Pilot V2 helmet and
+// Unit 072 (not a national faction mark). Shared geometry from the Pilot V2 helmet and
 // Vanguard shoulder. Use a single ink with clear gaps between the feathers.
 // Local coordinate system is Y-up, with a 0.38 x 0.282 bounding box.
 export const flightInsignia:number[][][]=[
