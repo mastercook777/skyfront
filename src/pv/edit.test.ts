@@ -1,5 +1,5 @@
 import {expect,it,vi} from 'vitest';
-import {project,acts,shots,at,end,byId,validate,en,zh,once} from './edit';
+import {studioLines,project,acts,shots,at,end,byId,validate,en,zh,once} from './edit';
 import {ReviewStems,stemPaths} from './stems';
 import {cues} from './mix';
 import {setup} from './registry';
@@ -81,4 +81,17 @@ it('keeps voices through one delayed drawing frame and realigns lasting drift',a
   tick(7.5,126);tick(7.64,126.14);
   expect(start).toHaveBeenCalledTimes(6);expect(stop).toHaveBeenCalledTimes(3);
  }finally{stems.dispose();vi.unstubAllGlobals()}
+});
+
+it('cues the selected B master only in the Act I Studio mix and matches both caption tracks',()=>{
+ const voice=(i:number,studio:boolean)=>stemPaths(i,'r3',studio).filter(s=>s.bus==='voice');
+ expect(voice(0,true)).toEqual([{bus:'voice',path:'./pv-review/voice/ash-01-r6b.mp3',start:4.08}]);
+ expect(voice(0,false)).toEqual([]);
+ for(let i=1;i<acts.length;i++)expect(voice(i,true)).toEqual([]);
+ const a=validate(studioLines(en)),b=validate(studioLines(zh));
+ expect(a.slice(0,5).map(x=>x.start.toFixed(2))).toEqual(['4.08','6.02','9.08','11.37','13.15']);
+ expect(b.slice(0,4).map(x=>x.start)).toEqual([a[0].start,a[1].start,a[2].start,a[4].start]);
+ expect(a[4].end).toBeGreaterThan(14.77);
+ expect(a[4].end).toBeLessThan(15.5);
+ expect(a.slice(5)).toEqual(en.slice(5));expect(b.slice(4)).toEqual(zh.slice(4));
 });

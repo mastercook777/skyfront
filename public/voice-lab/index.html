@@ -166,7 +166,7 @@ body.ash-flight #flightHistory a{white-space:nowrap}
  </blockquote>
  <div id="skyControls" role="group" aria-label="第一幕完整旁白与分段对照"></div>
  <div id="flightControls" role="group" aria-label="第一幕三版对照"></div>
- <p id="flightHistory">开场沿用 B2-B。<a href="?version=P04-R5-ASH-SKY">上一版记录 ↗</a></p>
+ <p id="flightHistory">已选 B · 轻声向往　<a href="../campaign-pv-studio.html?lang=en">声画试映 ↗</a>　<a href="?version=P04-R5-ASH-SKY">上一版 ↗</a></p>
  <p id="skyHistory">沿用 B2-B 开场。<a href="?version=P04-R4-ASH-B2">回听三版开场 ↗</a></p>
 </section>
 <section id="ashMemory" class="panel" hidden>
@@ -221,6 +221,10 @@ const hasAshPairs=id=>id===ASH_R2||id==='P04-R2-ASH-MIX';
 const linkedAsh=id=>hasAshPairs(id)||id===ASH_B2||id===ASH_MEMORY||id===ASH_SKY||id===ASH_FLIGHT;
 const memoryIds=['ash.r4.a','ash.r4.b','ash.r4.c'];
 const flightItems=['ash.r6.lift','ash.r6.wonder'];
+seeds[ASH_FLIGHT]={decisions:{
+ 'ash.r6.lift':{status:'fail',issues:['声线漂移'],note:'从 I thought 开始偏离成熟 Ash 的声线。'},
+ 'ash.r6.wonder':{status:'pass',note:'第一幕选用 B · 轻声向往，作为后续回忆旁白的声线参考。'}
+}};
 const flightParts=flightItems.map(id=>id+'.part');
 function ashBatchReady(v){
  if(v.id===ASH_FLIGHT){
@@ -395,7 +399,7 @@ function renderFlight(){
    const t=tracks.find(track=>track.id===id);
    const b=comparisonButton(t,'▶ '+['A','B','上版'][index],label+' · '+t.style);
    if(index===2)b.dataset.old='';
-   else if(label==='后三句')b.dataset.focus='';
+   else if(index===1)b.dataset.focus='';
    controls.append(b);
   });
  }

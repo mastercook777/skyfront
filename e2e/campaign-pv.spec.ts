@@ -207,3 +207,37 @@ test('a sustained note crosses the warm cut from the carrier to the hangar',asyn
  await expect.poll(async()=>Number(await c.getAttribute('data-time'))).toBeGreaterThan(125.2);
  await expect(page.locator('html')).toHaveAttribute('data-starts','3');
 });
+
+test('Ash B plays once through the flyby, with aligned seeking and isolated narration',async({page})=>{
+ test.setTimeout(90000);
+ await page.addInitScript(()=>{
+  const start=AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start=function(...args){
+   if(this.buffer&&Math.abs(this.buffer.duration-10.69)<.1){
+    const root=document.documentElement;
+    root.dataset.ashStarts=String(Number(root.dataset.ashStarts||0)+1);
+    root.dataset.ashOffset=String(args[1]||0);
+   }
+   start.apply(this,args);
+  };
+ });
+ await page.goto(new URL('campaign-pv-studio.html?lang=en&shot=02',base).href);
+ const c=page.locator('canvas'),root=page.locator('html');
+ await expect(c).toHaveAttribute('data-shot','02',{timeout:40000});
+ await expect(page.locator('[data-bus=voice] + span')).toHaveText('第一幕 B');
+ await page.click('#play');
+ await expect(root).toHaveAttribute('data-ash-starts','1',{timeout:15000});
+ expect(Number(await root.getAttribute('data-ash-offset'))).toBeLessThan(.25);
+ await expect.poll(async()=>Number(await c.getAttribute('data-time')),{timeout:30000}).toBeGreaterThan(15);
+ await page.click('#play');
+ await expect(root).toHaveAttribute('data-ash-starts','1');
+ await page.click('[data-listen=voice]');
+ await expect(page.locator('[data-bus=voice]')).toHaveValue('1');
+ await expect(page.locator('[data-bus=fx]')).toHaveValue('0');
+ await page.locator('#scrub').fill('11.37');
+ await page.click('#play');
+ await expect(root).toHaveAttribute('data-ash-starts','2');
+ expect(Number(await root.getAttribute('data-ash-offset'))).toBeCloseTo(7.29,2);
+ await page.click('[data-listen=all]');
+ await expect(page.locator('[data-bus=fx]')).toHaveValue('1');
+});

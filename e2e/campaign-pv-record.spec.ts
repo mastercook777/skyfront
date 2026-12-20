@@ -263,7 +263,11 @@ test('Act I compares the same passage across two new readings and the previous t
  await page.goto('/voice-lab/?version='+version.id+'&drafts=1');
  await expect(page.locator('#flightControls button')).toHaveCount(6);
  await expect(page.locator('#skyControls')).toBeHidden();
- await expect(page.locator('#progress')).toHaveText('0 / 2 已验收');
+ await expect(page.locator('#progress')).toHaveText('2 / 2 已验收');
+ await expect(page.locator('[data-item="ash.r6.wonder"]')).toHaveAttribute('data-status','pass');
+ await expect(page.locator('[data-item="ash.r6.lift"]')).toHaveAttribute('data-status','fail');
+ await expect(page.locator('#flightHistory')).toContainText('已选 B');
+ await expect(page.locator('#flightHistory a').first()).toHaveAttribute('href','../campaign-pv-studio.html?lang=en');
  await expect(page.locator('#cards .clip')).toHaveCount(2);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  for(const x of [...items,...comparisons]){
@@ -275,6 +279,8 @@ test('Act I compares the same passage across two new readings and the previous t
  await expect(page.locator('#skyLines [data-speaking]')).toHaveCount(0);
  await page.locator('#copy').click();
  const report=await page.locator('#exportText').inputValue();
- for(const x of items)expect(report).toContain(x.id);
+ expect(report).toContain('[通过] ash.r6.wonder');
+ expect(report).toContain('[不通过] ash.r6.lift');
+ expect(report).toContain('声线漂移');
  for(const x of comparisons)expect(report).not.toContain(x.id);
 });

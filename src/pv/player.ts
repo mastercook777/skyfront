@@ -34,7 +34,7 @@ export class Player{
  private start=performance.now();
  readyMs=0;
  constructor(private owner:SceneScope,readonly canvas:HTMLCanvasElement,private update:(shot:Shot)=>void,
-  private finish:()=>void,private fail:(err:unknown)=>void){
+  private finish:()=>void,private fail:(err:unknown)=>void,private ash=false){
   try{this.muted=localStorage.getItem('skyfront.opening.muted')==='1'}catch{}
   const width=matchMedia('(pointer:coarse)').matches?960:1280;
   canvas.width=width;canvas.height=width*9/16;
@@ -47,7 +47,7 @@ export class Player{
   owner.events(document).addEventListener('visibilitychange',()=>document.hidden?pause():resume());
  }
  sound(){
-  if(!this.mix)try{this.mix=new Mix(this.muted,m=>this.errors.push(m));this.mix.warm(at(this.time))}catch{this.errors.push('Web Audio unavailable')}
+  if(!this.mix)try{this.mix=new Mix(this.muted,m=>this.errors.push(m),this.ash);this.mix.warm(at(this.time))}catch{this.errors.push('Web Audio unavailable')}
   return this.mix;
  }
  pause(){

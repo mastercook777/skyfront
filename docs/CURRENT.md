@@ -1,4 +1,4 @@
-# Current handoff — v0.5.422
+# Current handoff — v0.5.423
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -6,13 +6,13 @@ Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [Fly](https://mastercook777.github.io/skyfront/red-span.html) · [Level design](narrative/LIFELINE.md). Producer approved the v0.5.417 valley (424b420) as the foundation for Lifeline. Preserve its geography and independent seven-site flight route. Detail polish remains open. The earlier campaign build validates flow only. [Play rescue](https://mastercook777.github.io/skyfront/red-span.html?mission=lifeline&lang=zh) with two finite squads and four attacks. Recover three teams per site and cover the convoy. Guide is optional. Defense retry stays in memory. No journal writes, mech mode or Hub progression in this entry. Build and 940 unit tests passed. Local Chrome exercised the route with touch emulation and accelerated frames, plus defense loss and retry on desktop. Physical devices and player review pending.
 
-## Ash · PV voice review · 2026-12-20
+## Ash · Act I · 2026-12-20
 
-[Act I · The Sky](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R6-ASH-FLIGHT) · [Voice notes](modules/voice-lab.md). Compare two new performances of “high enough, far enough” with R5. Both keep the preferred B2-B opening. Review the last three lines, then listen to each full take before choosing one. Auditions stay in Voice Lab. Verified the build, 937 unit tests, 34 board and lab browser tests and decoded source matches.
+[Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en) · [Voice notes](modules/voice-lab.md). The producer selected R6 B for the first five lines and rejected A for voice drift. Use B as the mature Ash reference. The 175 s Studio edit cues the clean master at 4.08 s. Later acts await voice sessions. The 165 s reference and Title preview remain unvoiced. Build, 941 unit tests and 38 focused desktop and mobile browser tests passed.
 
 ## Campaign PV · motion review · 2026-12-20
 
-[Port](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&shot=07) · [Airport](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&shot=14) · [Original Title](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&lang=en) · [Notes](modules/campaign-pv.md). Studio opt-in only. Chrome checked 07/12/14/22, seeking, return to the original at desktop and mobile sizes, plus missing plate fallback on desktop. R3 is a timing guide. No external recordings bundled. Keep the 175 s cut and Foley. Await the Ash performance review and final art before promotion.
+[Port](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&shot=07) · [Airport](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&shot=14) · [Original Title](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&lang=en) · [Notes](modules/campaign-pv.md). Studio opt-in only. Chrome checked 07/12/14/22, seeking, return to the original at desktop and mobile sizes, plus missing plate fallback on desktop. R3 is a timing guide. No external recordings bundled. Keep the 175 s cut and Foley. Review remaining narration and final art before promotion.
 
 ## Lifeline · public recheck on v0.5.416
 

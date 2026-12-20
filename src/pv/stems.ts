@@ -1,14 +1,17 @@
-import {acts,type Shot} from './edit';
+import {acts,ashStart,type Shot} from './edit';
 import type {Bus} from './mix';
 
 type Stem={controller:AbortController,buffer?:AudioBuffer,pending?:Promise<void>};
-type Voice={src:AudioBufferSourceNode,level:GainNode,origin:number,driftSince?:number};
+type Voice={gain:number,src:AudioBufferSourceNode,level:GainNode,origin:number,driftSince?:number};
 export const layers=['music','air','fx'] as const;
 export type Score='r2'|'r3';
 export const selectedScore=():Score=>new URLSearchParams(location.search).get('score')==='r2'?'r2':'r3';
-export function stemPaths(index:number,score:Score='r3'){
+type Part={bus:Bus,path:string,start?:number};
+export function stemPaths(index:number,score:Score='r3',ash=false):Part[]{
  const id=acts[index].id;
- return layers.filter(b=>b!=='music'||index!==0).map(bus=>({bus,path:'./pv-review/'+(bus==='music'?score:'r2')+'/'+bus+'-'+id+'.mp3'}));
+ const parts:Part[]=layers.filter(b=>b!=='music'||index!==0).map(bus=>({bus,path:'./pv-review/'+(bus==='music'?score:'r2')+'/'+bus+'-'+id+'.mp3'}));
+ if(ash&&index===0)parts.push({bus:'voice',path:'./pv-review/voice/ash-01-r6b.mp3',start:ashStart});
+ return parts;
 }
 // The picture remains the only clock. Retain at most two acts and never attach a
 // late decode directly to the output. A subsequent playing frame admits it.
@@ -24,12 +27,13 @@ export class ReviewStems{
   this.warm(s);
  }
  private active=true;
- constructor(private ctx:AudioContext,private gains:Map<Bus,GainNode>,private report:(msg:string)=>void){}
+ constructor(private ctx:AudioContext,private gains:Map<Bus,GainNode>,private report:(msg:string)=>void,private ash=false){}
+ private parts(index:number,score:Score){return stemPaths(index,score,this.ash)}
  warm(s:Shot){
   const index=Number(s.act)-1;
   if(!this.active||index===this.index)return;
   this.index=index;
-  const wanted=stemPaths(index,this.requested);
+  const wanted=this.parts(index,this.requested);
   if(index+1<acts.length)wanted.push(...stemPaths(index+1,this.requested));
   if(this.requested!==this.score)wanted.push(...stemPaths(index,this.score).filter(x=>x.bus==='music'));
   for(const [path,job] of this.cache)if(!wanted.some(part=>part.path===path)){
@@ -43,7 +47,7 @@ export class ReviewStems{
  }
  ready(s:Shot){
   this.warm(s);
-  return Promise.all(stemPaths(this.index,this.requested).map(({path})=>this.cache.get(path)?.pending));
+  return Promise.all(this.parts(this.index,this.requested).map(({path})=>this.cache.get(path)?.pending));
  }
  private async load(path:string,job:Stem){
   const {signal}=job.controller;
@@ -73,13 +77,20 @@ export class ReviewStems{
     this.score=this.requested;this.index=-1;this.warm(s);
    }
   }
-  const entries=stemPaths(this.index,this.score);
+  const entries=this.parts(this.index,this.score);
+  const narration=entries.find(e=>e.bus==='voice');
+  const voiced=narration&&!files.has('voice')&&this.cache.get(narration.path)?.buffer&&
+   (this.gains.get('voice')?.gain.value??1)>.001;
   const valid=new Set<string>();
-  const play=(key:string,bus:Bus,buffer:AudioBuffer|undefined,position:number)=>{
+  const play=(key:string,bus:Bus,buffer:AudioBuffer|undefined,position:number,gain=1)=>{
    if(!buffer||position<0||position>=buffer.duration)return;
    valid.add(key);
    const old=this.voices.get(key);
    if(old){
+    if(old.gain!==gain){
+     old.level.gain.setTargetAtTime(gain,now,.025);
+     old.gain=gain;
+    }
     // A slow first draw can leave this frame's timestamp stale. The next
     // frame catches up. Only resync persistent drift, never a single stall.
     if(Math.abs(now-old.origin-position)<.145){old.driftSince=undefined;return}
@@ -88,14 +99,18 @@ export class ReviewStems{
     this.release(key,old);
    }
    const level=this.ctx.createGain(),src=this.ctx.createBufferSource();
-   level.gain.setValueAtTime(0,now);level.gain.linearRampToValueAtTime(1,now+.013);
+   level.gain.setValueAtTime(0,now);level.gain.linearRampToValueAtTime(gain,now+.013);
    src.buffer=buffer;src.connect(level).connect(this.gains.get(bus)!);
-   const v={src,level,origin:now-position};
+   const v={src,level,gain,origin:now-position};
    this.voices.set(key,v);
    src.onended=()=>{src.disconnect();level.disconnect();if(this.voices.get(key)===v)this.voices.delete(key)};
    src.start(now,position);
   };
-  for(const {bus,path} of entries)if(!files.has(bus))play(path,bus,this.cache.get(path)?.buffer,t-offset);
+  for(const {bus,path,start=0} of entries)if(!files.has(bus)){
+   // The transport pass peaks under “high enough, far enough”. Leave the wind alone.
+   const gain=voiced&&bus==='fx'&&s.id==='03'?.43:1;
+   play(path,bus,this.cache.get(path)?.buffer,t-offset-start,gain);
+  }
   for(const [bus,buf] of files)play('local/'+bus,bus,buf,t);
   for(const [key,v] of this.voices)if(!valid.has(key))this.release(key,v);
  }

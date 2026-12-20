@@ -1,3 +1,7 @@
+## v0.5.423 — Ash remembers the sky
+
+- Hear the selected B reading of Act I in PV Studio, with synchronized Chinese and English subtitles, a quieter flyby and a narration solo control.
+
 ## v0.5.422 — Lifeline over Red Span
 
 - [Fly the rescue](https://mastercook777.github.io/skyfront/red-span.html?mission=lifeline&lang=zh). Lift two stranded crews, watch them fortify East Freight, cover both approaches and escort the trucks across. Retry the defense locally after a loss.

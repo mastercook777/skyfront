@@ -6,7 +6,9 @@
 
 Keep the R4 B2-B opening and the five-second handoff. Each new reading performs the last three lines in one take with the B2 speaker. For A, let the first hint of excitement escape on “high”. For B, let Ash linger on “far” as he imagines how much sky is still ahead of him. Let “world” bring him back to the present. Keep voiced syllables at their recorded pitch and speed.
 
-Use the upper row to compare the new readings with R5 from “I thought”. Then check the transition out of “sky” in the complete readings below. Only the two new full readings collect decisions. Wait for selection before retiming the picture or mixing narration into Studio.
+**Selected · B · ash.r6.wonder.** The producer rejected A for voice drift. Preserve B as recorded. The [Studio opening](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en) uses the clean master. Both decisions are seeded in the Lab. Local edits remain personal and reset restores the producer decisions. The upper row still compares the passage from “I thought” with R5.
+
+For later scenes, condition on B2 and check the full clean B read on either side of the new material. Keep Ash recognizable when emotion rises. Change the breath, vowel length and emphasis before lifting the pitch of a whole phrase. Reject any change of apparent speaker at a join even if automated voice matching passes.
 
 A runs 10.47 s with “far enough” at 7.31 s and “I could go” at 8.81 s. B runs 10.69 s with the same cues at 7.29 s and 9.07 s. The “far enough” phrase lasts about 0.64 s in A and 0.76 s in B, up from 0.49 s in R5. A already rises at “I thought”. Listen for an age shift here. B stays closer to the opening register. Both continuations transcribed correctly. One word-timed pass duplicated “world” in A’s complete take. Three plain transcripts and the matching isolated continuation each had one “world”.
 
