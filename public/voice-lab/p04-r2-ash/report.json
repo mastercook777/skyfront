@@ -1,0 +1,386 @@
+[
+  {
+    "id": "ash.r2.sky.b1",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B1",
+    "voiceLabel": "B1",
+    "style": "沉静笃定",
+    "scene": "ash.r2.sky",
+    "sceneLabel": "I · 童年",
+    "eventId": "ash.r2.sky",
+    "text": "When I was a boy… I believed there were no borders in the sky.",
+    "files": {
+      "clean": "p04-r2-ash/ash.r2.sky.b1-clean.mp3",
+      "radio": "p04-r2-ash/ash.r2.sky.b1-radio.mp3"
+    },
+    "seconds": 4.01,
+    "encoded_seconds": {
+      "clean": 4.08,
+      "radio": 4.08
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r2-ash",
+    "reviewable": true
+  },
+  {
+    "id": "ash.r2.sky.b2",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "B2",
+    "style": "清朗内敛",
+    "scene": "ash.r2.sky",
+    "sceneLabel": "I · 童年",
+    "eventId": "ash.r2.sky",
+    "text": "When I was a boy… I believed there were no borders in the sky.",
+    "files": {
+      "clean": "p04-r2-ash/ash.r2.sky.b2-clean.mp3",
+      "radio": "p04-r2-ash/ash.r2.sky.b2-radio.mp3"
+    },
+    "seconds": 4.12,
+    "encoded_seconds": {
+      "clean": 4.176,
+      "radio": 4.176
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r2-ash",
+    "reviewable": true
+  },
+  {
+    "id": "ash.r2.sky.b3",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B3",
+    "voiceLabel": "B3",
+    "style": "温和追忆",
+    "scene": "ash.r2.sky",
+    "sceneLabel": "I · 童年",
+    "eventId": "ash.r2.sky",
+    "text": "When I was a boy… I believed there were no borders in the sky.",
+    "files": {
+      "clean": "p04-r2-ash/ash.r2.sky.b3-clean.mp3",
+      "radio": "p04-r2-ash/ash.r2.sky.b3-radio.mp3"
+    },
+    "seconds": 3.8,
+    "encoded_seconds": {
+      "clean": 3.864,
+      "radio": 3.864
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r2-ash",
+    "reviewable": true
+  },
+  {
+    "id": "ash.r2.wings.b1",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B1",
+    "voiceLabel": "B1",
+    "style": "沉静笃定",
+    "scene": "ash.r2.wings",
+    "sceneLabel": "VI · 战友",
+    "eventId": "ash.r2.wings",
+    "text": "We were so young back then.",
+    "files": {
+      "clean": "p04-r2-ash/ash.r2.wings.b1-clean.mp3",
+      "radio": "p04-r2-ash/ash.r2.wings.b1-radio.mp3"
+    },
+    "seconds": 1.54,
+    "encoded_seconds": {
+      "clean": 1.608,
+      "radio": 1.608
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r2-ash",
+    "reviewable": true
+  },
+  {
+    "id": "ash.r2.wings.b2",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "B2",
+    "style": "清朗内敛",
+    "scene": "ash.r2.wings",
+    "sceneLabel": "VI · 战友",
+    "eventId": "ash.r2.wings",
+    "text": "We were so young back then.",
+    "files": {
+      "clean": "p04-r2-ash/ash.r2.wings.b2-clean.mp3",
+      "radio": "p04-r2-ash/ash.r2.wings.b2-radio.mp3"
+    },
+    "seconds": 1.53,
+    "encoded_seconds": {
+      "clean": 1.584,
+      "radio": 1.584
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r2-ash",
+    "reviewable": true
+  },
+  {
+    "id": "ash.r2.wings.b3",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B3",
+    "voiceLabel": "B3",
+    "style": "温和追忆",
+    "scene": "ash.r2.wings",
+    "sceneLabel": "VI · 战友",
+    "eventId": "ash.r2.wings",
+    "text": "We were so young back then.",
+    "files": {
+      "clean": "p04-r2-ash/ash.r2.wings.b3-clean.mp3",
+      "radio": "p04-r2-ash/ash.r2.wings.b3-radio.mp3"
+    },
+    "seconds": 1.66,
+    "encoded_seconds": {
+      "clean": 1.728,
+      "radio": 1.728
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r2-ash",
+    "reviewable": true
+  },
+  {
+    "id": "ash.r2.morning.b1",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B1",
+    "voiceLabel": "B1",
+    "style": "沉静笃定",
+    "scene": "ash.r2.morning",
+    "sceneLabel": "VII · 回到那天",
+    "eventId": "ash.r2.morning",
+    "text": "I still remember that morning. It was just another call for support. At least… that's what I thought.",
+    "files": {
+      "clean": "p04-r2-ash/ash.r2.morning.b1-clean.mp3",
+      "radio": "p04-r2-ash/ash.r2.morning.b1-radio.mp3"
+    },
+    "seconds": 5.66,
+    "encoded_seconds": {
+      "clean": 5.712,
+      "radio": 5.712
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r2-ash",
+    "reviewable": true
+  },
+  {
+    "id": "ash.r2.morning.b2",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "B2",
+    "style": "清朗内敛",
+    "scene": "ash.r2.morning",
+    "sceneLabel": "VII · 回到那天",
+    "eventId": "ash.r2.morning",
+    "text": "I still remember that morning. It was just another call for support. At least… that's what I thought.",
+    "files": {
+      "clean": "p04-r2-ash/ash.r2.morning.b2-clean.mp3",
+      "radio": "p04-r2-ash/ash.r2.morning.b2-radio.mp3"
+    },
+    "seconds": 6.17,
+    "encoded_seconds": {
+      "clean": 6.24,
+      "radio": 6.24
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r2-ash",
+    "reviewable": true
+  },
+  {
+    "id": "ash.r2.morning.b3",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B3",
+    "voiceLabel": "B3",
+    "style": "温和追忆",
+    "scene": "ash.r2.morning",
+    "sceneLabel": "VII · 回到那天",
+    "eventId": "ash.r2.morning",
+    "text": "I still remember that morning. It was just another call for support. At least… that's what I thought.",
+    "files": {
+      "clean": "p04-r2-ash/ash.r2.morning.b3-clean.mp3",
+      "radio": "p04-r2-ash/ash.r2.morning.b3-radio.mp3"
+    },
+    "seconds": 5.31,
+    "encoded_seconds": {
+      "clean": 5.376,
+      "radio": 5.376
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r2-ash",
+    "reviewable": true
+  },
+  {
+    "id": "ash.r2.line.y",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "Y",
+    "voiceLabel": "Y",
+    "style": "年轻 Ash",
+    "scene": "ash.r2.line",
+    "sceneLabel": "同句 · 年轻 Ash",
+    "eventId": "ash.r2.line",
+    "text": "I believed there were no borders in the sky.",
+    "files": {
+      "clean": "p04-r2-ash/ash.r2.line.y-clean.mp3",
+      "radio": "p04-r2-ash/ash.r2.line.y-radio.mp3"
+    },
+    "seconds": 2.07,
+    "encoded_seconds": {
+      "clean": 2.136,
+      "radio": 2.136
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r2-ash",
+    "reviewable": false
+  },
+  {
+    "id": "ash.r2.line.b1",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B1",
+    "voiceLabel": "B1",
+    "style": "沉静笃定",
+    "scene": "ash.r2.line",
+    "sceneLabel": "同句 · 成熟 Ash",
+    "eventId": "ash.r2.line",
+    "text": "I believed there were no borders in the sky.",
+    "files": {
+      "clean": "p04-r2-ash/ash.r2.line.b1-clean.mp3",
+      "radio": "p04-r2-ash/ash.r2.line.b1-radio.mp3"
+    },
+    "seconds": 2.38,
+    "encoded_seconds": {
+      "clean": 2.448,
+      "radio": 2.448
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r2-ash",
+    "reviewable": false
+  },
+  {
+    "id": "ash.r2.pair.b1",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B1",
+    "voiceLabel": "B1",
+    "style": "沉静笃定",
+    "scene": "ash.r2.pair",
+    "sceneLabel": "年轻 → 成熟",
+    "eventId": "ash.r2.pair",
+    "text": "I believed there were no borders in the sky. / I believed there were no borders in the sky.",
+    "files": {
+      "clean": "p04-r2-ash/ash.r2.pair.b1-clean.mp3",
+      "radio": "p04-r2-ash/ash.r2.pair.b1-radio.mp3"
+    },
+    "seconds": 5.14,
+    "encoded_seconds": {
+      "clean": 5.208,
+      "radio": 5.208
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r2-ash",
+    "reviewable": false
+  },
+  {
+    "id": "ash.r2.line.b2",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "B2",
+    "style": "清朗内敛",
+    "scene": "ash.r2.line",
+    "sceneLabel": "同句 · 成熟 Ash",
+    "eventId": "ash.r2.line",
+    "text": "I believed there were no borders in the sky.",
+    "files": {
+      "clean": "p04-r2-ash/ash.r2.line.b2-clean.mp3",
+      "radio": "p04-r2-ash/ash.r2.line.b2-radio.mp3"
+    },
+    "seconds": 2.48,
+    "encoded_seconds": {
+      "clean": 2.544,
+      "radio": 2.544
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r2-ash",
+    "reviewable": false
+  },
+  {
+    "id": "ash.r2.pair.b2",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "B2",
+    "style": "清朗内敛",
+    "scene": "ash.r2.pair",
+    "sceneLabel": "年轻 → 成熟",
+    "eventId": "ash.r2.pair",
+    "text": "I believed there were no borders in the sky. / I believed there were no borders in the sky.",
+    "files": {
+      "clean": "p04-r2-ash/ash.r2.pair.b2-clean.mp3",
+      "radio": "p04-r2-ash/ash.r2.pair.b2-radio.mp3"
+    },
+    "seconds": 5.24,
+    "encoded_seconds": {
+      "clean": 5.304,
+      "radio": 5.304
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r2-ash",
+    "reviewable": false
+  },
+  {
+    "id": "ash.r2.line.b3",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B3",
+    "voiceLabel": "B3",
+    "style": "温和追忆",
+    "scene": "ash.r2.line",
+    "sceneLabel": "同句 · 成熟 Ash",
+    "eventId": "ash.r2.line",
+    "text": "I believed there were no borders in the sky.",
+    "files": {
+      "clean": "p04-r2-ash/ash.r2.line.b3-clean.mp3",
+      "radio": "p04-r2-ash/ash.r2.line.b3-radio.mp3"
+    },
+    "seconds": 2.19,
+    "encoded_seconds": {
+      "clean": 2.256,
+      "radio": 2.256
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r2-ash",
+    "reviewable": false
+  },
+  {
+    "id": "ash.r2.pair.b3",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B3",
+    "voiceLabel": "B3",
+    "style": "温和追忆",
+    "scene": "ash.r2.pair",
+    "sceneLabel": "年轻 → 成熟",
+    "eventId": "ash.r2.pair",
+    "text": "I believed there were no borders in the sky. / I believed there were no borders in the sky.",
+    "files": {
+      "clean": "p04-r2-ash/ash.r2.pair.b3-clean.mp3",
+      "radio": "p04-r2-ash/ash.r2.pair.b3-radio.mp3"
+    },
+    "seconds": 4.95,
+    "encoded_seconds": {
+      "clean": 5.016,
+      "radio": 5.016
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r2-ash",
+    "reviewable": false
+  }
+]

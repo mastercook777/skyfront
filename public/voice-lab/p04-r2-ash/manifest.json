@@ -1,0 +1,410 @@
+{
+  "revision": "P04-R2-ASH",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3"
+  },
+  "reference": {
+    "path": "tools/voice-lab/references/r06/B-reference.wav",
+    "text": "Vanguard, launching. I'll take point.",
+    "sha256": "c4e99ad610d07600c7b15b92c0430a63391139bb7c21938b3a2580aab4d41f55"
+  },
+  "baseline": [
+    "ash.pv.sky.b",
+    "ash.pv.wings.b",
+    "ash.pv.morning.b"
+  ],
+  "young_guide": {
+    "path": "clean/10-pilot.victory.mp3",
+    "sha256": "6c2076182f21aaf8cb8333f22ff0dc02bc4a075b94e81aaa03a86a7607119db4"
+  },
+  "guides": {
+    "B1": {
+      "instruct": "Natural general American English. A male pilot in his mid twenties, only a few years out of flight school. Speak quietly to one old friend. Clear young adult resonance with an adult's poise. Precise, measured phrasing, quiet conviction and a gentle downward landing. Keep your feelings very private. No bass announcer, gravel, stage projection or whisper. Keep the calm of a flight leader. A clear relaxed middle register. Take your time. Leave a beat between thoughts.",
+      "seed": 26122010,
+      "sha256": "71198e2326c2f0d3c99c28f66cefd0242de33cac60c057fa108996d62cba53e5",
+      "hz": 92.42563150866573,
+      "b_weight": 0.6
+    },
+    "B2": {
+      "instruct": "Natural general American English. A male pilot in his mid twenties, only a few years out of flight school. Speak quietly to one old friend. Clear young adult resonance with an adult's poise. Precise, measured phrasing, quiet conviction and a gentle downward landing. Keep your feelings very private. No bass announcer, gravel, stage projection or whisper. A lighter, clear speaking register with the old spark still there. Conversational and close. Thoughtful, with a small, private smile.",
+      "seed": 26122411,
+      "sha256": "0ce67de16d840f37b00384bce16fb41ca16fabf5d07f2b55438e9db5dca99d88",
+      "hz": 113.71124544454113,
+      "b_weight": 0.32
+    },
+    "B3": {
+      "instruct": "Natural general American English. A male pilot in his mid twenties, only a few years out of flight school. Speak quietly to one old friend. Clear young adult resonance with an adult's poise. Precise, measured phrasing, quiet conviction and a gentle downward landing. Keep your feelings very private. No bass announcer, gravel, stage projection or whisper. Let a little warmth through the composure. A soft onset, a slight smile at the memory, a quiet catch of breath before you carry on. Natural middle register.",
+      "seed": 26122422,
+      "sha256": "4c8c0a2d990f17e88c755d4ec9d574466c1a4cc1b604748b6e59dbc53efa9c4e",
+      "hz": 120.66989852887104,
+      "b_weight": 0.47
+    }
+  },
+  "guide_text": "I remember the light on the wings. We used to fly out there together.",
+  "choices": {
+    "Y.line": {
+      "selected": {
+        "seed": 26122500,
+        "hz": 195.6,
+        "duration": 2.07,
+        "young": 0.9786,
+        "B": 0.9411,
+        "score": 1.2969
+      },
+      "trials": [
+        {
+          "seed": 26122500,
+          "hz": 195.6,
+          "duration": 2.07,
+          "young": 0.9786,
+          "B": 0.9411,
+          "score": 1.2969
+        }
+      ]
+    },
+    "B1.line": {
+      "selected": {
+        "seed": 26122601,
+        "hz": 123.2,
+        "duration": 2.38,
+        "young": 0.9585,
+        "B": 0.9798,
+        "score": 1.2001
+      },
+      "trials": [
+        {
+          "seed": 26122600,
+          "hz": 102.8,
+          "duration": 2.26,
+          "young": 0.9511,
+          "B": 0.9761,
+          "score": 1.0766
+        },
+        {
+          "seed": 26122601,
+          "hz": 123.2,
+          "duration": 2.38,
+          "young": 0.9585,
+          "B": 0.9798,
+          "score": 1.2001
+        }
+      ]
+    },
+    "B1.boy": {
+      "selected": {
+        "seed": 26122611,
+        "hz": 110.9,
+        "duration": 1.01,
+        "young": 0.9385,
+        "B": 0.9746,
+        "score": 1.1014
+      },
+      "trials": [
+        {
+          "seed": 26122610,
+          "hz": 95.2,
+          "duration": 0.96,
+          "young": 0.9393,
+          "B": 0.9601,
+          "score": 1.0045
+        },
+        {
+          "seed": 26122611,
+          "hz": 110.9,
+          "duration": 1.01,
+          "young": 0.9385,
+          "B": 0.9746,
+          "score": 1.1014
+        }
+      ]
+    },
+    "B1.wings": {
+      "selected": {
+        "seed": 26122620,
+        "hz": 131.5,
+        "duration": 1.54,
+        "young": 0.9613,
+        "B": 0.9782,
+        "score": 1.2448
+      },
+      "trials": [
+        {
+          "seed": 26122620,
+          "hz": 131.5,
+          "duration": 1.54,
+          "young": 0.9613,
+          "B": 0.9782,
+          "score": 1.2448
+        }
+      ]
+    },
+    "B1.morning": {
+      "selected": {
+        "seed": 26122630,
+        "hz": 101.3,
+        "duration": 5.66,
+        "young": 0.9585,
+        "B": 0.9742,
+        "score": 1.1429
+      },
+      "trials": [
+        {
+          "seed": 26122630,
+          "hz": 101.3,
+          "duration": 5.66,
+          "young": 0.9585,
+          "B": 0.9742,
+          "score": 1.1429
+        },
+        {
+          "seed": 26122631,
+          "hz": 105.4,
+          "duration": 5.86,
+          "young": 0.9601,
+          "B": 0.9751,
+          "score": 1.1393
+        }
+      ]
+    },
+    "B2.line": {
+      "selected": {
+        "seed": 26122700,
+        "hz": 146.6,
+        "duration": 2.48,
+        "young": 0.9679,
+        "B": 0.9643,
+        "score": 1.258
+      },
+      "trials": [
+        {
+          "seed": 26122700,
+          "hz": 146.6,
+          "duration": 2.48,
+          "young": 0.9679,
+          "B": 0.9643,
+          "score": 1.258
+        }
+      ]
+    },
+    "B2.boy": {
+      "selected": {
+        "seed": 26122710,
+        "hz": 102.6,
+        "duration": 1.02,
+        "young": 0.9369,
+        "B": 0.9539,
+        "score": 0.9816
+      },
+      "trials": [
+        {
+          "seed": 26122710,
+          "hz": 102.6,
+          "duration": 1.02,
+          "young": 0.9369,
+          "B": 0.9539,
+          "score": 0.9816
+        },
+        {
+          "seed": 26122711,
+          "hz": 90.2,
+          "duration": 0.95,
+          "young": 0.9358,
+          "B": 0.951,
+          "score": 0.8962
+        }
+      ]
+    },
+    "B2.wings": {
+      "selected": {
+        "seed": 26122720,
+        "hz": 135.4,
+        "duration": 1.53,
+        "young": 0.9515,
+        "B": 0.9593,
+        "score": 1.1699
+      },
+      "trials": [
+        {
+          "seed": 26122720,
+          "hz": 135.4,
+          "duration": 1.53,
+          "young": 0.9515,
+          "B": 0.9593,
+          "score": 1.1699
+        },
+        {
+          "seed": 26122721,
+          "hz": 116.8,
+          "duration": 1.54,
+          "young": 0.9511,
+          "B": 0.9582,
+          "score": 1.0828
+        }
+      ]
+    },
+    "B2.morning": {
+      "selected": {
+        "seed": 26122731,
+        "hz": 117.8,
+        "duration": 6.17,
+        "young": 0.9652,
+        "B": 0.962,
+        "score": 1.1788
+      },
+      "trials": [
+        {
+          "seed": 26122730,
+          "hz": 109.8,
+          "duration": 6.04,
+          "young": 0.9592,
+          "B": 0.9602,
+          "score": 1.1264
+        },
+        {
+          "seed": 26122731,
+          "hz": 117.8,
+          "duration": 6.17,
+          "young": 0.9652,
+          "B": 0.962,
+          "score": 1.1788
+        }
+      ]
+    },
+    "B3.line": {
+      "selected": {
+        "seed": 26122801,
+        "hz": 139.1,
+        "duration": 2.19,
+        "young": 0.9684,
+        "B": 0.9735,
+        "score": 1.216
+      },
+      "trials": [
+        {
+          "seed": 26122800,
+          "hz": 124.9,
+          "duration": 1.98,
+          "young": 0.9493,
+          "B": 0.9692,
+          "score": 1.093
+        },
+        {
+          "seed": 26122801,
+          "hz": 139.1,
+          "duration": 2.19,
+          "young": 0.9684,
+          "B": 0.9735,
+          "score": 1.216
+        }
+      ]
+    },
+    "B3.boy": {
+      "selected": {
+        "seed": 26122811,
+        "hz": 141.1,
+        "duration": 0.99,
+        "young": 0.9618,
+        "B": 0.9623,
+        "score": 1.2057
+      },
+      "trials": [
+        {
+          "seed": 26122810,
+          "hz": 119.0,
+          "duration": 0.87,
+          "young": 0.9398,
+          "B": 0.9594,
+          "score": 1.0334
+        },
+        {
+          "seed": 26122811,
+          "hz": 141.1,
+          "duration": 0.99,
+          "young": 0.9618,
+          "B": 0.9623,
+          "score": 1.2057
+        }
+      ]
+    },
+    "B3.wings": {
+      "selected": {
+        "seed": 26122820,
+        "hz": 134.9,
+        "duration": 1.66,
+        "young": 0.9634,
+        "B": 0.9732,
+        "score": 1.2358
+      },
+      "trials": [
+        {
+          "seed": 26122820,
+          "hz": 134.9,
+          "duration": 1.66,
+          "young": 0.9634,
+          "B": 0.9732,
+          "score": 1.2358
+        }
+      ]
+    },
+    "B3.morning": {
+      "selected": {
+        "seed": 26122830,
+        "hz": 129.2,
+        "duration": 5.31,
+        "young": 0.975,
+        "B": 0.974,
+        "score": 1.2197
+      },
+      "trials": [
+        {
+          "seed": 26122830,
+          "hz": 129.2,
+          "duration": 5.31,
+          "young": 0.975,
+          "B": 0.974,
+          "score": 1.2197
+        }
+      ]
+    }
+  },
+  "sha256": {
+    "p04-r2-ash/ash.r2.sky.b1-clean.mp3": "8728c13d8fef3303a0919ebcd152d68f95243fbae845e2ebf9d9034c3cf38953",
+    "p04-r2-ash/ash.r2.sky.b1-radio.mp3": "e3da070c27319bce3eb8be9678a09658ce3a6b6b615e42f51d0b4b68782464e8",
+    "p04-r2-ash/ash.r2.sky.b2-clean.mp3": "dbf160cbfe3907f99a3b80ca2630116f33d8500f57e1aae39bff2999dc98fc82",
+    "p04-r2-ash/ash.r2.sky.b2-radio.mp3": "7cbbd509cfb84c46f3d390b904f889cc14ad91d671e4bc5bba679741ef06467f",
+    "p04-r2-ash/ash.r2.sky.b3-clean.mp3": "54333d81f24654a3aaba822fa7d5a847181b2d6b327c534aca8076ba3a700c4e",
+    "p04-r2-ash/ash.r2.sky.b3-radio.mp3": "6d4cdcf8f621a03cc05519119d7c21b9720a6de2fc8698430eca618a3efcd15c",
+    "p04-r2-ash/ash.r2.wings.b1-clean.mp3": "52d42a2ab32afc50d95507376dd70d0071326d44bae18a69cae94a7e05ea861f",
+    "p04-r2-ash/ash.r2.wings.b1-radio.mp3": "035548402ba189b6b9cfb183f0cd3c27328d5b9eb6418eacdea3b1535f0f47ab",
+    "p04-r2-ash/ash.r2.wings.b2-clean.mp3": "2c5bc94030a8d7982836a325a71980962e7f86c9781d32bbd16f5067a48d3e89",
+    "p04-r2-ash/ash.r2.wings.b2-radio.mp3": "2c214b60e29e44ef035603dafdec4ab5cd247d33426360f82a4fe225292b5c75",
+    "p04-r2-ash/ash.r2.wings.b3-clean.mp3": "b3cf90d64d15262133a4cb91402bb84bf479dd5c99f5f2de0efb9b654fa6ff39",
+    "p04-r2-ash/ash.r2.wings.b3-radio.mp3": "065e8e11f3638358e847d0d3989212ad236a2ddde328888de5bdd4497ef1d385",
+    "p04-r2-ash/ash.r2.morning.b1-clean.mp3": "4f52eb86de8b4d5ce4db8a1b88460c51d75451d039338abfa9e7a3d3cb51bfb0",
+    "p04-r2-ash/ash.r2.morning.b1-radio.mp3": "90f2e3f9170c9937d1f03e6627dbb16c70681d80f637f101fc664fad036e432f",
+    "p04-r2-ash/ash.r2.morning.b2-clean.mp3": "6c78ba5aa881be5bde84584ff8e1a7b23f9bc82d67ff30782d28c7bcd2047734",
+    "p04-r2-ash/ash.r2.morning.b2-radio.mp3": "5cade78f37dca59630a534ff1a914dfd523394d83839be79b63b49810dc9a081",
+    "p04-r2-ash/ash.r2.morning.b3-clean.mp3": "3d249ed761756b80b452831bb24080ec956e834dc79e4c9bfc8d7842fd1b9bd3",
+    "p04-r2-ash/ash.r2.morning.b3-radio.mp3": "54a1608784a5771ef138214efc1d7422634f95c1019daa82b9935c6d79845a5d",
+    "p04-r2-ash/ash.r2.line.y-clean.mp3": "d7c9ac6038cf57a62da48ddb4c2292e86061dc7a039e75732fb4f717ee6ad072",
+    "p04-r2-ash/ash.r2.line.y-radio.mp3": "b80d17bfca7fd1c3f5c914cd548f5a771242840866ef7ca16631c5d5d514c8db",
+    "p04-r2-ash/ash.r2.line.b1-clean.mp3": "cd751143c70e48407625198cd93eba5a6a0d893810596b8f98728d90d08bd2d6",
+    "p04-r2-ash/ash.r2.line.b1-radio.mp3": "f782e4c571070718d2326428755d6879a20c9377f5c040ba946cf5d0f584c8ae",
+    "p04-r2-ash/ash.r2.pair.b1-clean.mp3": "6a0f7f862d189a596e9f7503e15fd7bd8ed01d986b5edd2df416c6eb6a3b51fc",
+    "p04-r2-ash/ash.r2.pair.b1-radio.mp3": "ff2cf146ec741c1a1b334704a769eb927518e679a72b347b8620579fb021a634",
+    "p04-r2-ash/ash.r2.line.b2-clean.mp3": "03ea46808295137cfb3fb5dae9f5f43e351d84918e6aeb765cc119069c28c614",
+    "p04-r2-ash/ash.r2.line.b2-radio.mp3": "450e33fdf8dbcf8c7a7fe1b491486fc637643dd9a82c19c2279b12d8cef2af8e",
+    "p04-r2-ash/ash.r2.pair.b2-clean.mp3": "f77304b210d53fdc44e44043c264b8f221668a5922943753165215d8ba34bdf1",
+    "p04-r2-ash/ash.r2.pair.b2-radio.mp3": "aa97ccfd15631b32bc1548165897f287af1dda35dc9e3e6e315b68c79f6be9ab",
+    "p04-r2-ash/ash.r2.line.b3-clean.mp3": "54b8df6b2c7e1dedec6025decdc2405f093c6e3a20982fb56ec8620dd597f3d2",
+    "p04-r2-ash/ash.r2.line.b3-radio.mp3": "5a62d2cf9122947833c3cdf13ab46a10fe16cfdf17d5e074585d1240a5644986",
+    "p04-r2-ash/ash.r2.pair.b3-clean.mp3": "9d9ce17b72181e92ad002e66c88584c6546273c34af0f00d200a808e99b36379",
+    "p04-r2-ash/ash.r2.pair.b3-radio.mp3": "59a7d568cf22922fa494918320b4dd31d5eb00247e86c84e4e483d73ee04f763"
+  },
+  "gap_seconds": {
+    "sky": 0.78,
+    "pair": 0.85
+  },
+  "status": "Audition only. Clean track is primary."
+}
