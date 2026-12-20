@@ -1,3 +1,7 @@
+## v0.5.434 — Lifeline · Tactical navigation
+
+- [English campaign](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=bearing) opens a separate review journal. MAP or V pauses for the current situation, last radio call and controls. M retains the live overview. Flight guidance, pickup and drop cues, split fronts and convoy spacing now follow mission state. The map, controls and encounter rules are unchanged.
+
 ## v0.5.433 — Lifeline · Motor pool
 
 - [English campaign](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=dispatch) keeps the tactical controls and frames both rescue sites in wide shots. Follow dropship cargo onto Red Span, see the convoy brake and relaunch, and crew East Freight to dispatch replacement tanks. The campaign HUD separates Vanguard health, lift capacity, mission, garage and radio.

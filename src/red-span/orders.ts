@@ -29,44 +29,58 @@ const alert=[
  tr('BASTION  /  Dropships west, tanks south. Hold both roads, Ash.','堡垒  /  他们在路口分兵了。阿什，两条路都要盯住。'),
  tr('ROSE  /  Heavy armor on both approaches. Protect the garrison!','罗丝  /  两翼都有重型坦克！别让它们把步兵逼出工事。')
 ];
-export function orders(d:Director,p:Point,form:number,cargo:number,keys:string[],canDrop:boolean){
+export type Mark='convoy'|'attack'|'inbound'|'rescue'|'home'|'defend'|'escort';
+export function orders(d:Director,p:Point,form:number,cargo:number,keys:string[],canDrop:boolean,previous?:Point):{
+ goal:Point; title:string; hint:string; danger:boolean; cue:string; radio:string; mark:Mark;
+}{
  const b=d.battle!,beat=b.beat,[move,transform,salvo,load,drop]=keys;
- const foes=b.live.sort((a,c)=>dist(a.root.position,p)-dist(c.root.position,p));
- const waiting=d.waiting,foe=foes[0],onFoot=form>.05;
+ const foes=b.live;
+ // Stay on a moving contact through small changes in formation.
+ let best=Infinity,foe:typeof foes[number]|undefined;
+ for(const unit of foes){
+  const score=dist(p,unit.root.position)-(unit.root.position===previous?3:0);
+  if(score<best){best=score;foe=unit;}
+ }
+ let mark:Mark='defend';
+ const waiting=d.waiting,onFoot=form>.05;
  let goal:Point=hub,title='',hint='',danger=false,cue:string=beat;
  const fly=transform+tr('  /  Take off','  /  起飞');
  let radio=beat==='stand'?alert[d.wave-1]:transmissions[beat];
  if(beat==='stand')cue+=d.wave;
  const strike=(label:string)=>{
-  goal=foe?.root.position??hub;danger=true;
+  mark='attack';goal=foe?.root.position??hub;danger=true;
   title=label+'  ·  '+foes.length+tr(foes.length===1?' hostile':' hostiles',' 敌军');
+  if(beat==='stand'&&d.wave>=3){
+   const south=foes.filter(({root:{position:v}})=>v.z>Math.abs(v.x)).length;
+   title=tr('Hostiles   ·   West ','敌军   ·   西侧 ')+(foes.length-south)+tr('   /   South ','   /   南侧 ')+south;
+  }
   hint=form>.5?tr('Auto fire  ·  Hold '+salvo+' to lock, release to fire','自动开火  ·  长按'+salvo+'锁定，松开发射'):
    (walkable(p.x,p.z)?transform+tr(' / Land to fire',' / 落地开火'):tr('Find level ground','移到开阔地'))+'   '+salvo+tr(' / Salvo',' / 齐射');
  };
  const landing=b.dispatch.incoming;
  if(landing&&!foe&&!waiting.length&&!cargo&&b.delay<=0){
-  goal=landing;danger=true;
+  mark='inbound';goal=landing;danger=true;
   const road=landing.via==='road';
   title=road?tr('Column approaching','车队接近中'):tr('Enemy airlift','敌方空运');
   hint=road?tr('Watch the Kiln road','注意窑厂路'):beat==='intercept'?tr('Trucks braking  /  Cover the lead cab','车队制动  /  掩护头车'):beat==='relay'?tr('Hold the yard  /  Field repairs online','守住货站  /  抢修中'):tr('Watch the landing zone','注意敌方着陆点');
  }else if(d.phase==='arrival'){
-  goal=d.valley!.contact;title=tr('Reach the pinned convoy','驰援受困车队');hint=move+tr('  /  Fly east to Red Span','  /  向东飞往红桥');
+  mark='convoy';goal=d.valley!.contact;title=tr('Reach the pinned convoy','驰援受困车队');hint=move+tr('  /  Fly east to Red Span','  /  向东飞往红桥');
  }else if(d.phase==='intervention')strike(beat==='counter'?tr('Stop the second column','截住桥上增援'):tr('Protect the convoy','保护车队'));
  else if(beat==='guns'){
   strike(tr('Silence the ridge guns','压制断桥炮群'));
   if(b.round&&dist(p,b.round.to)<7)hint=tr('Incoming! Leave the red circle','炮弹来袭！离开红圈');
  }else if(beat==='wreck'){
   // The beacon stays on the crew even when a faster extraction is possible.
-  goal=d.pad;title=tr('Reach Fallen Wing','突入坠机现场');
+  mark='rescue';goal=d.pad;title=tr('Reach Fallen Wing','突入坠机现场');
   hint=tr('Clear the cordon or fly behind the wreck','击破封锁部队，或从机尾绕入救人');
  }else if(waiting.length&&(!cargo||dist(p,d.pad)<4)){
-  goal=d.pad;
+  mark='rescue';goal=d.pad;
   title=(d.relief?tr('West reserve','西岸后卫班'):d.second?'Fallen Wing':'Highwatch')+'  ·  '+waiting.length+tr(' stranded',' 人待接应');
   if(zh)title=title.replace('Fallen Wing','林谷坠机点').replace('Highwatch','雷达高地');
   hint=onFoot?fly:load+tr('  /  Hold to load  ·  '+cargo+' aboard','  /  长按接人  ·  已登机 '+cargo+' 人');
   if(d.relief){cue='reserve';radio=transmissions.reserve;}
  }else if(cargo){
-  title=canDrop?tr('Drop infantry now','向圈内投放步兵'):tr('Return to East Freight','送回东货站');
+  mark='home';title=canDrop?tr('Drop infantry now','向圈内投放步兵'):tr('Return to East Freight','送回东货站');
   hint=onFoot?fly:drop+tr('  /  Drop inside the cyan ring  ·  '+cargo+' aboard','  /  在青色圈内投放  ·  载员 '+cargo);
   if(!d.second){cue='home';radio=transmissions.home;}
  }else if(beat==='stand'&&b.delay>0){
@@ -76,8 +90,8 @@ export function orders(d:Director,p:Point,form:number,cargo:number,keys:string[]
  }else if(foe){
   strike(beat==='relay'?tr('Cover the radio team','掩护通信班'):beat==='pursuit'?tr('Clear the north road','击退北路追兵'):beat==='intercept'?tr('Break the ambush','击破桥面伏兵'):fronts[d.wave-1]);
  }else if(b.escort){
-  goal=b.leader;title=b.moving?tr('Escort the lead truck','掩护头车过桥'):tr('Rendezvous with the convoy','与西岸车队会合');
-  hint=onFoot?fly:tr('Stay within 17 m  ·  Trucks stop without cover','保持在头车 17 米内  ·  失去掩护车队将停车');
+  mark='escort';goal=b.leader;title=b.moving?tr('Escort the lead truck','掩护头车过桥'):tr('Rendezvous with the convoy','与西岸车队会合');
+  hint=tr('Stay within 17 m  ·  Trucks stop without cover','保持在头车 17 米内  ·  失去掩护车队将停车');
  }else{
   if(beat==='pursuit'){radio=transmissions.back;cue='back';}
   title=(d.post.owner==='blue'?tr('Linking East Freight','恢复货站通信'):tr('Securing East Freight','建立货站防线'))+'  ·  '+
@@ -85,5 +99,5 @@ export function orders(d:Director,p:Point,form:number,cargo:number,keys:string[]
   if(beat==='relay'&&b.seconds<3.6)hint=tr('Field repairs  ·  Stay inside the ring','抢修机体  ·  留在货站圈内');
   else hint=d.rescued+tr(' / 6 rescued  ·  Keep infantry in the ring',' / 6 人获救  ·  保持步兵驻守');
  }
- return {goal,title,hint,danger,cue,radio};
+ return {goal,title,hint,danger,cue,radio,mark};
 }

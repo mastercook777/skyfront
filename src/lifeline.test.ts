@@ -1,4 +1,18 @@
 import {expect,it} from 'vitest';
+import {bearing} from './red-span/bearing';
+
+it('preserves diagonal bearings at the safe edge and clears the radio and thumbs',()=>{
+ for(const [w,h] of [[667,375],[844,390],[1180,820]]){
+  for(const [x,y] of [[1000,300],[-1000,650],[300,-1200],[-20,600]]){
+   const v=bearing(x,y,w,h,true);
+   expect(v.edge).toBe(true);
+   expect((v.x-w/2)/(v.y-h/2)).toBeCloseTo(x/y);
+   expect(v.y).toBeGreaterThanOrEqual(94);
+   expect(v.y).toBeLessThanOrEqual(.72*h);
+  }
+  expect(bearing(25,-10,w,h,false)).toEqual({x:w/2+25,y:h/2-10,edge:false});
+ }
+});
 import {Mission,retakeWindow,showRepair,type Facts} from './lifeline-director';
 import {fresh,checkpoint,victory,decode,Journal,LIFE_KEY} from './lifeline-save';
 import {equip,research} from './campaign-progress';
@@ -134,9 +148,13 @@ it('runs both lifts with live squads, restores each front and releases the enlar
   const b=d.battle!;
   const tick=(dt=.1,p=valley.contact)=>d.tick(dt,p,0);
   const clearActive=()=>{for(const e of d.threats)e.hp=0;combat.enemies=combat.enemies.filter(e=>e.hp>0);};
+  const order=(p=valley.contact)=>valley.orders(d,p,0,army.cargo.length,['WASD','Space','F','C','E'],false);
+  expect(order().mark).toBe('convoy');
   tick();expect(d.phase).toBe('intervention');
+  expect(order().mark).toBe('attack');
   clearActive();tick();expect(b.beat).toBe('counter');
   expect(b.dispatch.traffic).toHaveLength(3);
+  expect(order().mark).toBe('inbound');
   tick(3);expect(d.threats).toHaveLength(0);map.update(.1,0,d);
   tick(3);expect(d.threats).toHaveLength(3);
   clearActive();tick();expect(b.beat).toBe('guns');
@@ -151,10 +169,12 @@ it('runs both lifts with live squads, restores each front and releases the enlar
     tick(.1,pad);tick(.1,pad);expect(b.beat).toBe('evac');
     expect(d.threats.length).toBeGreaterThan(0);
    }
+   expect(order(pad)).toMatchObject({mark:'rescue',goal:pad});
    for(let j=0;j<3;j++){
     expect(army.pickup(pad.x,pad.z,true,post)).toBe(true);d.pickup();
    }
    tick();expect(d.waiting).toHaveLength(0);
+   expect(order(pad)).toMatchObject({mark:'home',goal:{x:0,z:0}});
    if(i){
     expect(b.beat).toBe('pursuit');
     expect(b.dispatch.incoming?.via).toBe('north');tick(6);
@@ -186,6 +206,12 @@ it('runs both lifts with live squads, restores each front and releases the enlar
   for(let wave=1;wave<=4;wave++){
    expect(d.wave).toBe(wave);expect(b.delay).toBeGreaterThan(0);
    tick(10);expect(d.threats.length).toBeGreaterThan(0);
+   if(wave>=3){
+    const active=order();
+    expect(active.mark).toBe('attack');
+    expect(active.title).toMatch(/^Hostiles +· +West \d+ +\/ +South \d+$/);
+    expect(active.title.match(/\d+/g)!.map(Number).reduce((a,b)=>a+b)).toBe(b.live.length);
+   }
    for(const e of d.threats){
     const {x,z}=e.root.position;
     expect(findPath(x,z,0,0).length).toBeGreaterThan(0);
@@ -193,6 +219,7 @@ it('runs both lifts with live squads, restores each front and releases the enlar
    clearActive();tick();
   }
   expect(b.beat).toBe('column');expect(d.outcome).toBe('playing');
+  expect(order()).toMatchObject({mark:'escort',goal:b.leader});
   const parked=b.lead;
   tick(4,{x:0,z:0});expect(b.lead).toBe(parked);
   for(let i=0;i<6;i++)tick(1,b.leader);
