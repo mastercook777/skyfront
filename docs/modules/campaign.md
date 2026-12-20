@@ -2,6 +2,9 @@
 
 [Narrative](../narrative/README.md) owns lore. [Development record](https://mastercook777.github.io/skyfront/campaign-development.html) owns evidence. The following December 19–20 planning and F0 notes describe the baseline before v0.5.414. Producer review is pending.
 
+## v0.5.422 · Red Span airborne mission
+
+[Sortie](https://mastercook777.github.io/skyfront/red-span.html?mission=lifeline&lang=zh) · [Scope and controls](https://mastercook777.github.io/skyfront/campaign-development.html#rescue). Opt-in map session only. The mission director owns two finite squads, scripted road orders, sector targeting and a local defense retry. Army transfers the same soldiers. Combat resolves shared weapons and damage. Scenario bounds extend formation and drop validation while the standard navigation grid remains unchanged. Never use lane pathfinding for these roads. The seven free-flight chart jumps are disabled in the mission. No account, campaign journal, reward, mech deployment or title integration in this review.
 ## v0.5.416 · prologue rehearsal
 
 [Title with PV](https://mastercook777.github.io/skyfront/?preview=lifeline-pv) uses a separate journal through the entire single-document run. Only intro imports the [realtime player](campaign-pv.md). The 11-beat chart remains the fallback. Both call the same deployment route, with no change to control, mission rules, progression or historical replay.

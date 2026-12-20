@@ -1,10 +1,10 @@
-# Current handoff — v0.5.421
+# Current handoff — v0.5.422
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
-## Red Span · accepted level foundation · 2026-12-20
+## Red Span · airborne rescue review · 2026-12-20
 
-[Fly](https://mastercook777.github.io/skyfront/red-span.html) · [Level design](narrative/LIFELINE.md). Producer approved the v0.5.417 valley (424b420) as the foundation for Lifeline. Preserve its geography and independent seven-site flight route. Detail polish remains open. The earlier campaign build validates flow only. Next candidate is a stranded Highwatch squad returning to East Freight and visibly manning the bridge approach. Mission integration and physical mobile performance remain unverified.
+[Fly](https://mastercook777.github.io/skyfront/red-span.html) · [Level design](narrative/LIFELINE.md). Producer approved the v0.5.417 valley (424b420) as the foundation for Lifeline. Preserve its geography and independent seven-site flight route. Detail polish remains open. The earlier campaign build validates flow only. [Play rescue](https://mastercook777.github.io/skyfront/red-span.html?mission=lifeline&lang=zh) with two finite squads and four attacks. Recover three teams per site and cover the convoy. Guide is optional. Defense retry stays in memory. No journal writes, mech mode or Hub progression in this entry. Build and 940 unit tests passed. Local Chrome exercised the route with touch emulation and accelerated frames, plus defense loss and retry on desktop. Physical devices and player review pending.
 
 ## Ash · PV voice review · 2026-12-20
 

@@ -13,6 +13,8 @@ export const frontPads=sectors.flatMap(s=>s.cards.map((card,i)=>({card,x:s.cards
 export type Point={x:number;z:number};
 // The runtime owns one battlefield. Rebuild shared A* and landing caches on both edges.
 export interface ScenarioGround {
+ // Optional extents for authored formations and drops. The lane navigation grid stays fixed.
+ fieldBounds?:Readonly<{x:number;z:number}>
  water(x:number,z:number):boolean
  clear(x:number,z:number):boolean
  altitude(x:number,z:number,base:number):number
@@ -33,8 +35,11 @@ export function heightOverRoof(dx:number,dz:number,roof:number,base:number){
  return base+Math.max(0,roof+1.15-base)*t*t*(3-2*t);
 }
 export function cityFlightHeight(x:number,z:number,base:number){if(scenario)return scenario.altitude(x,z,base);let h=base;for(const s of solids)h=Math.max(h,heightOverRoof(Math.abs(x-s.x)-s.w/2,Math.abs(z-s.z)-s.d/2,structureHeight(s),base));return h;}
+const standardBounds={x:LIMIT_X,z:LIMIT_Z};
+export const deploymentBounds=()=>scenario?.fieldBounds??standardBounds;
 export function walkable(x:number,z:number){
- if(x< -LIMIT_X||x>LIMIT_X||z< -LIMIT_Z||z>LIMIT_Z)return false;
+ const b=deploymentBounds();
+ if(x< -b.x||x>b.x||z< -b.z||z>b.z)return false;
  if(scenario)return scenario.clear(x,z);
  if(CHANNELS.some(c=>Math.abs(x-c)<3.15)&&Math.abs(z-nearestLane(z))>1.25)return false;
  if(facilityBlocked(x,z,HQ_X,LANES))return false;

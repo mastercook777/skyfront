@@ -12,6 +12,8 @@ import {incident} from './incident';
 import {advance,departure,wrap} from './flight';
 import './view.css';
 
+const sortie=new URLSearchParams(location.search).get('mission')==='lifeline';
+let mission:ReturnType<typeof import('./sortie').startSortie>|undefined;
 const el=(id:string)=>document.getElementById(id)!;
 const frame=el('frame'),chart=el('chart'),hud=el('overlay'),dpr=Math.min(1.65,window.devicePixelRatio||1);
 const portrait=()=>matchMedia('(orientation:portrait)').matches;
@@ -35,9 +37,10 @@ function release(){
 }
 function hint(label:string){timer=time+2.4;el('hint').textContent=label;el('hint').style.opacity='1'}
 const quiet=()=>battleAudio.flight(0,false);
-function panel(on:boolean){chart.hidden=!on;hud.hidden=on;release();quiet();if(on)drawMap()}
+function panel(on:boolean){chart.hidden=!on;hud.hidden=on;release();quiet();if(on){drawMap();mission?.chart()}}
 let approach=0;
 function locate(index:number){
+ if(sortie)return;
  approach=index;
  ship=departure(index);lookX=lookY=0;view=0;panel(false);hint(sites[index].name);
 }
@@ -69,6 +72,7 @@ function drawMap(){
   ctx.beginPath();ctx.arc(x,y,24,0,Math.PI*2);ctx.fillStyle='#102234';ctx.fill();ctx.strokeStyle='#ffe097';ctx.lineWidth=2;ctx.stroke();
   ctx.fillStyle='#ffe097';ctx.fillText(s.code,x,y+8)
  }
+ mission?.paint(ctx,h,scale);
  ctx.save();ctx.translate(h+ship.x*scale,h+ship.z*scale);ctx.rotate(ship.yaw);ctx.beginPath();ctx.moveTo(0,-20);ctx.lineTo(12,16);ctx.lineTo(0,10);ctx.lineTo(-12,16);ctx.closePath();ctx.strokeStyle='#0a3349';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#94ffff';ctx.fill();ctx.restore()
 }
 atlas.onclick=e=>{
@@ -80,9 +84,11 @@ atlas.onclick=e=>{
 let unlocked=false;
 function unlock(){if(sound&&!unlocked){unlocked=true;void battleAudio.unlock().then(on=>{unlocked=on}).catch(()=>{unlocked=false})}}
 window.addEventListener('keydown',e=>{
- if(e.repeat)return;
+ if(e.repeat||mission?.op.ended)return;
  if(e.code==='KeyM'||e.code==='Escape'){panel(chart.hidden);return}
  if(!chart.hidden){if(/^[1-7]$/.test(e.key))locate(+e.key-1);return}
+ if(sortie&&(e.code==='Space'||e.code==='KeyF')){e.preventDefault();unlock();mission?.op.action();return}
+ if(sortie&&e.code==='KeyG'){unlock();mission?.op.navigate();return}
  if(e.code==='KeyC')cameraMode();if(e.code==='KeyR')locate(0);if(e.code==='KeyH')hud.hidden=!hud.hidden;
  if(e.code==='KeyV')audio();keys.add(e.code);unlock();
 });
@@ -126,6 +132,7 @@ function instrument(heading:number){
  }
  el('degrees').textContent=String(Math.round(deg)%360).padStart(3,'0')+'°';
  el('height').textContent=String(Math.round(ship.y)).padStart(3,'0');el('speed').textContent=String(Math.round(ship.speed*3.6)).padStart(3,'0');
+ if(sortie){if(time>timer)el('hint').style.opacity='0';return}
  let name='Red Span',dist=290;
  for(const s of sites){const d=Math.hypot(s.x-ship.x,s.z-ship.z);if(d<dist){name=s.name;dist=d}}
  const start=sites[approach].from;
@@ -133,7 +140,8 @@ function instrument(heading:number){
   el('name').textContent=name.toUpperCase();
  if(ship.edge)hint('Valley perimeter  /  banking in');else if(time>timer)el('hint').style.opacity='0'
 }
-function run(){
+async function run(){
+ const mod=sortie?await import('./sortie'):null;
  const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
  el('screen').append(renderer.domElement);
@@ -146,10 +154,14 @@ function run(){
  new ResizeObserver(resize).observe(frame);resize();
  const kit=new Kit(scene);buildRoads(kit);
  const sky=landscape(scene);woods(scene);
- crossings(kit);freight(kit);industry(kit);
+ const convoy=new T.Group(),trucks=new Kit(convoy);
+ crossings(kit);freight(kit,sortie?trucks:kit);industry(kit);
+ if(sortie){trucks.bake(false);scene.add(convoy)}
  const towers=highwatch(kit,scene),smoke=incident(scene,kit);kit.bake();
  const plane=createVanguardAircraft(false,true);
  plane.scale.setScalar(1.85);plane.traverse(o=>{o.castShadow=false});scene.add(plane);
+ if(mod)mission=mod.startSortie(scene,plane,ship,convoy);
+ let fireHeld=false,guideHeld=false;
  let last=performance.now(),prev=0,hidden=false;
  const held=(key:string)=>keys.has(key)||Array.from(buttons.values()).includes(key);
  function loop(now:number){
@@ -164,13 +176,21 @@ function run(){
   const f=+held('KeyW')+ +held('ArrowUp')-+held('KeyS')-+held('ArrowDown')+sz-axis(1);
   const lift=+(held('KeyE')||held('up')||press(5))-+(held('KeyQ')||held('down')||press(4));
   const boost=held('boost')||held('ShiftLeft')||held('ShiftRight')||press(7);
+  if(mission){
+   if(press(0)&&!fireHeld)mission.op.action();if(press(3)&&!guideHeld)mission.op.navigate();
+   fireHeld=press(0);guideHeld=press(3);
+  }
   const c={turn:clamp(dir,-1,1),forward:boost&&f>=0?1:f,lift,boost};
-  for(let remaining=dt;remaining>0;remaining-=1/90)advance(ship,c,Math.min(1/90,remaining));
+  for(let remaining=dt;remaining>0;remaining-=1/90){
+   const d=Math.min(1/90,remaining);
+   if(mission)mission.op.steer(c,d);else advance(ship,c,d)
+  }
   if(!looking){lookX*=Math.exp(-dt*4);lookY*=Math.exp(-dt*4)}
   const p=ship;
   plane.position.set(p.x,p.y+.19*Math.sin(time*1.7),p.z);
   plane.rotation.set(-p.pitch,Math.PI-p.yaw,p.bank,'YXZ');poseAircraft(plane,0,p.speed*.36,now,boost);
-  if(sound&&unlocked)battleAudio.flight(p.speed*.34,true);
+  if(mission)mission.tick(dt);
+  if(sound&&unlocked&&!mission?.op.ended)battleAudio.flight(p.speed*.34,true);
   const yaw=p.yaw+lookX+axis(2)*1.6;
   let tilt=clamp([.246,.43,1.055][view]+lookY+axis(3)*.42-p.pitch*.46,-.1,1.35);
   // Keep the chase camera below the deck until the tail has cleared it.
@@ -187,6 +207,7 @@ function run(){
    rise=Math.max(rise,(ground(p.x+(xx-p.x)*q,p.z+(zz-p.z)*q)+5-p.y)/q-(yy-p.y))
   }
   camera.position.set(xx,yy+rise,zz);camera.rotation.set(-tilt-Math.atan2(rise,range)*.8,-yaw,-p.bank*.065,'YXZ');
+  if(mission)mission.render(camera,dt,frame.clientHeight,view===0&&!looking);
   sky(camera,time);smoke(time);towers(time);renderer.render(scene,camera);
   if(time-prev>.067||!hidden){instrument(yaw);prev=time}
   if(!hidden){el('loading').hidden=true;frame.dataset.ready='true';hidden=true}
@@ -195,4 +216,4 @@ function run(){
  renderer.domElement.addEventListener('webglcontextrestored',()=>{renderer.shadowMap.needsUpdate=true;hidden=false});
  requestAnimationFrame(loop)
 }
-try{run()}catch(error){el('loading').innerHTML='<strong>RED SPAN</strong><span>Graphics unavailable</span><button onclick="location.reload()">Retry</button>';console.error(error)}
+run().catch(error=>{el('loading').innerHTML='<strong>RED SPAN</strong><span>Graphics unavailable</span><button onclick="location.reload()">Retry</button>';console.error(error)})

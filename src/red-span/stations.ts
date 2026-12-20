@@ -48,7 +48,7 @@ function tractor(k:Kit,x:number,z:number,col:number){
   for(let i=-5;i<=2;i+=1.2)box(0x655f55,i,2.7,0,.08,2.6,3.22)
  })
 }
-export function freight(k:Kit){
+export function freight(k:Kit,column=k){
  const {box,cyl,beam}=k;
  box(0x787f79,322,63,-38,210,1,156);
  for(let z of [-101,-57,-14,35])box(white,324,63.58,z,200,.1,.46);
@@ -77,7 +77,7 @@ export function freight(k:Kit){
  box(white,290,108,21,25,2,23);cyl(dark,290,119,21,.6,24);
  box(red,290,129,21,5,.81,.81);keep(290,21,130,13);
  for(let s of [0,1])crane(k,222,63,-48+s*68,Math.PI+.37*s);
- for(let i=0;i<13;i++)tractor(k,-237-i*14,4.4,[cyan,rust,navy,0x988057][i%4]);
+ for(let i=0;i<13;i++)tractor(column,-237-i*14,4.4,[cyan,rust,navy,0x988057][i%4]);
  for(let x of [-274,-323,-372])hall(k,x,-26,35,21,11,0x537780);
  for(let i=0;i<11;i++){
   const x=-414+i*16;box(iron,x,64,25,15,1.5,4);box(i%3?rust:navy,x,67,25,15,4.8,4.2)

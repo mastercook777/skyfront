@@ -19,7 +19,7 @@ import type {Combat} from './combat';
 import type {Territory} from './territory';
 import type {Match} from './match';
 import {dispatchSpawn,selectPost,TacticalDispatch} from './logistics';
-import {isWater,POST_X,HQ_X,LANES,LIMIT_X,LIMIT_Z,walkable,routeStep,navigator,waypoint,type Navigator} from './map';
+import {isWater,POST_X,HQ_X,LANES,deploymentBounds,walkable,routeStep,navigator,waypoint,type Navigator} from './map';
 
 export const deck=[
  {id:'infantry',weapon:'serviceRifle',name:'Infantry',icon:'INF',cost:40,time:2,hp:35,speed:5,range:7,damage:5,interval:.65,slots:1,desc:'Fast light squad'},
@@ -107,6 +107,7 @@ export class Army {
   const plan=this.squadPreview,landed=new Map<number,Soldier>();
   const remaining:Card[]=[],retained=new Map<number,Soldier>();let dropped=0;
   for(const [i,card] of this.cargo.entries()){
+   const {x:LIMIT_X,z:LIMIT_Z}=deploymentBounds();
    const u=this.carried.get(i),px=T.MathUtils.clamp(x+(i-(this.cargo.length-1)/2)*2,-LIMIT_X+1,LIMIT_X-1),pz=T.MathUtils.clamp(z+(i%2)*1.2,-LIMIT_Z+1,LIMIT_Z-1);
    const pos=openSpawn({x:px,z:pz},this.units.filter(u=>!isAir(u.card.id)),walkable,card.id)??openSpawn({x,z},this.units.filter(u=>!isAir(u.card.id)),walkable,card.id);
    if(!pos){if(u)retained.set(remaining.length,u);remaining.push(card);continue;}

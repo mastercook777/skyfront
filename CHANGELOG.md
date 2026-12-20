@@ -1,3 +1,7 @@
+## v0.5.422 — Lifeline over Red Span
+
+- [Fly the rescue](https://mastercook777.github.io/skyfront/red-span.html?mission=lifeline&lang=zh). Lift two stranded crews, watch them fortify East Freight, cover both approaches and escort the trucks across. Retry the defense locally after a loss.
+- Optional flight guidance, tap-to-prioritize flanks and English or Chinese orders. Exploration, regular matches and the older campaign save stay independent.
 ## Voice Lab · P04-R6-ASH-FLIGHT
 
 - Compare two new readings of Ash’s childhood memory with the previous take, from “I thought” or from the start of Act I. The B2-B opening is unchanged.

@@ -62,7 +62,7 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
       <div><p class="eyebrow">CAMPAIGN DEVELOPMENT</p><h1>战役研发与生产规范</h1><p>先证明共享战斗质量，再建立可持续生产关卡的基础。沿用 Breakwater 的验证方法，但让任务、非对称地图、镜头与演出拥有独立编排能力。</p></div>
       <div class="now"><span class="status">v0.5.416 · 独立审阅</span><strong><a href="./?preview=lifeline">从 Title 进入《生命线》 ↗</a></strong><p>选择 Campaign。首胜后归舰、改装、试驾。<a href="./workspace.html#campaign">重置独立审阅档</a></p></div>
     </div>
-    <nav class="nav" aria-label="页面导航"><a href="#baseline">共享基线</a><a href="#foundation">基建阶段</a><a href="#first-entry">首次进入</a><a href="./red-span.html">红桥河谷自由飞行 ↗</a><a href="./campaign-pv.html">序幕 PV 研发 ↗</a><a href="#preparation">整备与养成</a><a href="#art-quality">美术品质</a><a href="#narrative-production">配音与 2D</a><a href="#f0-evidence">F0 实玩</a><a href="#pipeline">生产流程</a><a href="#lifeline">序章</a><a href="#acceptance">验收矩阵</a><a href="#record">研发记录</a></nav>
+    <nav class="nav" aria-label="页面导航"><a href="#baseline">共享基线</a><a href="#foundation">基建阶段</a><a href="#first-entry">首次进入</a><a href="#rescue">红桥救援</a><a href="./red-span.html">红桥河谷自由飞行 ↗</a><a href="./campaign-pv.html">序幕 PV 研发 ↗</a><a href="#preparation">整备与养成</a><a href="#art-quality">美术品质</a><a href="#narrative-production">配音与 2D</a><a href="#f0-evidence">F0 实玩</a><a href="#pipeline">生产流程</a><a href="#lifeline">序章</a><a href="#acceptance">验收矩阵</a><a href="#record">研发记录</a></nav>
     <p class="muted">技术规范：<a href="https://github.com/mastercook777/skyfront/blob/main/docs/modules/campaign.md">Campaign 工程契约</a> · 叙事资产：<a href="https://github.com/mastercook777/skyfront/tree/main/docs/narrative">Narrative Bible</a> · 继承：<a href="./map-development.html">Breakwater 地图研发流程</a></p>
   </div>
   <section id="first-entry">
@@ -81,7 +81,12 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
 <p><span class="confirmed">设计方向确认 · 2026-12-20</span> Title → Campaign / Free Play。Campaign 独立存档，以任务和剧情驱动驾驶员资格、机体研发与部队权限，战中随机三选一保留给 Free Play。</p>
 <div class="cards"><div class="card"><h3>Campaign 整备体验候选</h3><p>作战室任务简报和阵容、机库研发与互斥模块槽、出击配置确认、真实 SIM 配置测试与返回。审阅存档使用独立样本点数，不写入正式战役。</p><a href="./index.html?preview=campaign">进入 Title / Campaign 整备审阅 ↗</a></div><div class="card"><h3>下一步：任务闭环</h3><p>正式 Lifeline 尚未开放。F0 测试场不充当序章，SIM 不计入奖励。任务导演确认成功后才写入章节、研发点及时代；正式出击、战后报告、语音和地图待 F1–F5。</p></div></div>
 </section>
-<section id="preparation-evidence"><h2>整备基础设施 · 实际验收</h2><p><span class="confirmed">构建 / 918 项单测 / 新增桌面端到端 / Pages 发布通过</span>。在线 Chrome 从 Title → Campaign → Hangar，研发点 3→1，装备 Heavy Armor 与 Rapid Reload，确认进入真实 SIM：运行时最大 HP 175，冷却参数 4 秒。退出后返回原机库，1 RP / 2 模块保持；重置审阅样本并返回 Title。自动端到端同时覆盖兵种更换、刷新后保存、回到 Free Play、真实战役键不写入。</p><p>本地浏览器切换时进程终止（单进程试验 SIGSEGV），以 GitHub 浏览器回归及线上实测补证。额外回归：844×390 Army HUD 高度 99.796875，与 03bac85 旧提交的同一断言失败一致；作战室音乐桌面测试一次按钮稳定性超时，3/4 通过并已重跑。F0 回归仍单独记录，不把整备通过视为地形、剧情或正式出击验收。</p><p class="muted">当前审阅面板与视觉层级不是最终美术；机库仍遗留 Free Play 的切换机体提示，Campaign 第一阶段固定 Vanguard，待制作人审阅 UI 后统一修整。实体移动端、手柄、完整任务与战后奖励未验收。</p></section><section id="baseline">
+<section id="preparation-evidence"><h2>整备基础设施 · 实际验收</h2><p><span class="confirmed">构建 / 918 项单测 / 新增桌面端到端 / Pages 发布通过</span>。在线 Chrome 从 Title → Campaign → Hangar，研发点 3→1，装备 Heavy Armor 与 Rapid Reload，确认进入真实 SIM：运行时最大 HP 175，冷却参数 4 秒。退出后返回原机库，1 RP / 2 模块保持；重置审阅样本并返回 Title。自动端到端同时覆盖兵种更换、刷新后保存、回到 Free Play、真实战役键不写入。</p><p>本地浏览器切换时进程终止（单进程试验 SIGSEGV），以 GitHub 浏览器回归及线上实测补证。额外回归：844×390 Army HUD 高度 99.796875，与 03bac85 旧提交的同一断言失败一致；作战室音乐桌面测试一次按钮稳定性超时，3/4 通过并已重跑。F0 回归仍单独记录，不把整备通过视为地形、剧情或正式出击验收。</p><p class="muted">当前审阅面板与视觉层级不是最终美术；机库仍遗留 Free Play 的切换机体提示，Campaign 第一阶段固定 Vanguard，待制作人审阅 UI 后统一修整。实体移动端、手柄、完整任务与战后奖励未验收。</p></section><section id="rescue"><h2>生命线 · 红桥救援 · v0.5.422</h2>
+<p><a href="./red-span.html?mission=lifeline&amp;lang=zh">进入中文任务 ↗</a>　<a href="./red-span.html?mission=lifeline&amp;lang=en">English ↗</a>　<a href="./red-span.html">自由飞行 ↗</a></p>
+<p>驾驶 Vanguard 解围，先把雷达高地的三组守军送到东岸货场。守军跑到桥头架起掩体，掩护你沿山路寻找另一架迫降运输机。救回机组，补齐南侧防线，击退两路装甲，护送车队过桥。</p>
+<p>左手推杆，右手升降加速。领航可以代飞至目标附近，推动摇杆即可接管。靠近接应点后点接人，回到东岸点投放。齐射锁定射程内最多三个敌人。两路夹击时可以点选红桥或南路优先打击。停在货场附近会维修机体。航图暂停，任务途中不可通过航图跳转。电脑用 G 领航、F 行动、M 航图、C 镜头。</p>
+<p>本轮沿用已认可的红桥地形、正式机体和部队，使用 Army 的实兵装卸与 Combat 的伤害、导弹和战斗特效。沿关卡道路布置增援。独立验证空中救援与驻防，任务版未接入地面变形、剧情配音、战役存档或奖励。落败后可以重飞，接回六组后可就地重试双线防守。实体手机与手柄待验收。</p></section>
+<section id="baseline">
     <h2>共享基线</h2>
     <p>不另造一套 Skyfront。先从正式版本复现同一场交火，再追溯输入、模拟、机体与武器、真实命中事件、声音、HUD 和战报。标明直接复用、共享适配、战役独有。缺少接口时补共享接口，禁止同名按钮、临时音效、伪造事件或视觉替代。</p>
     <div class="contract" role="list">
