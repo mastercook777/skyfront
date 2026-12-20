@@ -53,7 +53,7 @@ instructions={
  'b':("American man, pilot in his mid twenties, talking to one old friend. He is haunted by the part he played. A quiet rueful admission gathers tension, the jaw tightens, the next thought comes out with real frustration at himself and then gives way to remorse. He meant it when he promised to protect them. Natural intimate speech. No cynicism, no military briefing.",
        "We thought we could stop it. Each time we flew out... we told ourselves we were helping."),
  'b_loss':("American male pilot, mid twenties. A difficult confession about the war. At first he is trying to keep his composure, then he struggles with guilt. Let the weight grow through the sentence. His voice catches before the final admission, dropping into a low, quiet, broken-hearted register, supported and intelligible. No theatrical sobs or added sounds.",
-       "I thought I could bring them home that night... but I couldn't bring them back.")}
+       "I knew those people. I was the one who said it would be safe... I was wrong.")}
 revs=read(lab/'p04-r1-ash/manifest.json')['models']
 design_id=next(k for k in revs if 'VoiceDesign' in k)
 design=Qwen3TTSModel.from_pretrained(snapshot_download(design_id,revision=revs[design_id]),device_map='cpu',dtype=torch.float32,attn_implementation='sdpa')
@@ -67,6 +67,8 @@ with torch.inference_mode():
             x=np.asarray(wav[0],dtype=np.float32).reshape(-1)
             if rate==24000 and 2.5<len(x)/rate<10 and np.isfinite(x).all() and 81<f0(x)<(170 if n<2 else 210):break
         else:assert 2<len(x)/rate<10.5 and f0(x),key
+        if key=='b_loss':
+            x=np.pad(x,(0,9600))
         guide_audio[key]=x
         guide_log[key]=dict(seed=seed,text=guide_text,direction=direction,hz=f0(x),pcm_sha256=hashlib.sha256(x.tobytes()).hexdigest())
         print('Guide',key,f0(x),flush=True)
@@ -126,8 +128,15 @@ with torch.inference_mode():
     groups=[]
     for j,focus in enumerate(choices[variant]):
         candidates=[]
-        for i in range(8):
+        # Reproduce the clean reads from the first pass first. Keep the ending
+        # connected; speech leaking through from a guide fails the transcript check.
+        preferred=[[5,6,0],[0,0,0]][k][j]
+        for i in dict.fromkeys([preferred,0,1,2,3,4,5,6,7]):
             guide=variant+('_loss' if j==2 else '')
+            if i==3 and not candidates and j==2:
+                x=guide_audio[guide]
+                # Give a reference with a long trailing consonant a longer release.
+                prompts[guide]=dataclasses.replace(prompt(np.pad(x,(0,19200)),instructions[guide][1]),ref_spk_embedding=speaker)
             cue=[focus,texts[j],focus.replace('...','…').replace('ANOTHER','another').replace('ONE','one'),texts[j]][i%4]
             assert words(cue)==words(texts[j]),cue
             seed=26132201+100*k+20*j+i
@@ -160,7 +169,9 @@ with torch.inference_mode():
             stat=dict(seed=seed,guide=guide,cue=cue,asr=transcript,match=match,hz=hz,entry=entry,ending=end,seconds=dur,rests=gaps,turn=turn,score=score)
             print('Take',stat,flush=True)
             trials.append(stat);candidates.append((w,stat))
+            if i==preferred and (k,j)!=(1,2) and match>.97:break
             if match>.972 and abs(dur-target)<.86 and 96<hz<139 and (j!=2 or (turn and 75<end<121 and end<entry)):break
+            if j==2 and match>.972 and 75<end<123 and end<entry-5 and turn:break
             if len(candidates)>=3:break
         assert candidates,(variant,j)
         groups.append(candidates)
