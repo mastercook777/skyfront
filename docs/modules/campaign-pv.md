@@ -2,6 +2,16 @@
 
 2026-12-20 · V0.1。范围为《我们曾共享的天空》。[导演母稿](../narrative/PV.md)拥有中文台词、镜号、画面与预排时间，[英文表演稿 V1.0](../narrative/PV-EN.md)提供英文旁白和无线电，[Codex 委托](../briefs/campaign-pv.md)定义执行与交付。[研发记录](https://mastercook777.github.io/skyfront/campaign-pv.html)与[逐镜 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html)分开。适用 [Campaign](campaign.md)、[美术方向](art-direction.md)、[2D](hud-art.md)、[Voice Lab](voice-lab.md) 与 [资产登记](../../art/README.md)。
 
+## 视点与动作 P3 · 管弦配乐 R4 · 0.5.432
+
+[英文字幕连播](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [录屏](https://mastercook777.github.io/skyfront/pv-review/acting/skyfront-p3.mp4) · [仅配乐 75–153 秒](https://mastercook777.github.io/skyfront/pv-review/r4/score.mp3) · [旧版对比](https://mastercook777.github.io/skyfront/pv-review/acting/skyfront-p2.mp4)
+
+- 19–20 保留救援构图。伸掌末段转腕，食指与三根握持指分开，枪柄沿掌宽竖直进入机匣，瞄准后再压扳机。只用于 PV 近摄。
+- 22 的审片改动保留 14 的原机位至 117.08 秒，随后用头盔里的同一座塔台把旁白接回 Ash。变更限于审片，导演母稿的整镜停留仍可对照。
+- 24 从栏杆旁两人的视线切到 Ash 的过肩近景。取消两套循环笑脸，132.47 秒两拳相接，随后先后收回。25 沿用 Rose 打字与转头。26 从提盔切入戴盔的八个姿态。表演仍采用有限动画。分层处理参考 [Toren Atkinson 的制作示例](https://torenatkinson.com/2012/10/09/astonishing-x-planation-of-how-to-make-a-motion-comic/) 和 [Jonah Hex 制作访谈](https://www.awn.com/vfxworld/putting-jonah-hex-motion)，外部作品仅供研究。
+- 175 秒审片带 plates=1 时默认 R4，保留 R3、R2 原位切换。仅变更 04、05、06 三段音乐，R4 加载失败时回退到 R3。75 秒起推进封锁，闪光前加速，106.48 秒恢复战争动机，116 秒前交还风声。119 秒起节拍从 120 BPM 逐步升至 150 BPM，152.38 秒收住。未替换对白、拟音或配音。上游试音仍在 Voice Lab。
+- 新增五张 ImageGen 候选，衍生文件、尺寸和指纹见 public/pv-review/acting/art.json。旧 mate 和 laugh 仅供追溯。原件与提示词在独立工作区 output/pv-performance-src 和 output/pv-acting3-prompts.md。音源沿用 CC0 VSCO 2 CE 与本地合成打击乐。运行 tools/pv-audio/counterpoint.py 可从原采样库渲染，时间以秒为单位，事件写入 output/pv-score4/events.json，分轨与指纹位于 public/pv-review/r4。候选均未进入正式游戏资产库。
+
 ## 第三幕定音与第四幕试音 · 2026-12-20
 
 [第三幕声画试映](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=10) · [第四幕与两幕连听](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R11-ASH-FRACTURE)

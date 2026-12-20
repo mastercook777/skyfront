@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {plateIDs,platePath,pose} from './plate-ids';
 import {shots,acts} from './edit';
-import {stemPaths} from './stems';
+import {stemPaths,selectedScore} from './stems';
 
 const data=(path)=>readFileSync('public/pv-review/'+path);
 const hash=(path)=>createHash('sha256').update(data(path)).digest('hex');
@@ -43,4 +43,23 @@ it('changes only the eight opted-in air and fx files and leaves the narration an
  }
  expect(changed).toEqual(new Set(Object.keys(spots.files)));
  for(const name of changed)expect(hash('plates/'+name)).toBe(spots.files[name]);
+});
+
+it('auditions R4 for the three middle cues without switching voice, other stems or historical routes',()=>{
+ const select=q=>selectedScore(new URL('https://example.org/campaign-pv-studio.html?'+q));
+ expect(select('plates=1')).toBe('r4');
+ expect(select('plates=1&score=r3')).toBe('r3');
+ expect(select('plates=1&cut=165')).toBe('r3');
+ expect(select('plates=1&lab=grounded')).toBe('r3');
+ expect(select('')).toBe('r3');
+ for(const i of acts.keys()){
+  const old=stemPaths(i,'r3',true,true);
+  if(i>=3&&i<=5){
+   const m=old.find(p=>p.bus==='music');
+   m.path=m.path.replace('/r3/','/r4/');
+  }
+  expect(stemPaths(i,'r4',true,true)).toEqual(old);
+ }
+ const credits=JSON.parse(data('r4/credits.json'));
+ for(const [file,digest] of Object.entries(credits.files))expect(hash('r4/'+file)).toBe(digest);
 });

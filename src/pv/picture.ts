@@ -157,7 +157,7 @@ export class Picture{
   if(this.review&&c.canvas.dataset.shot!==String(n).padStart(2,'0'))this.review.retain(n);
   const cold=n>=14&&n<=22&&n!==19;
   if(pass){
-   if(n===24||n===25||(n===26&&p<.42))perform(c,n,t,this.review!.image);
+   if((n===22&&t>=117.08)||n===24||n===25||(n===26&&p<.42))perform(c,n,t,this.review!.image);
    else if([7,12,14,22].includes(n))exposure(c,pass,n,p);
    else painted(c,pass,n,p);
   }

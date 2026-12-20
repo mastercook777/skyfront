@@ -273,7 +273,7 @@ test('Ash B plays once through the flyby, with aligned seeking and isolated narr
  await expect(page.locator('[data-bus=fx]')).toHaveValue('1');
 });
 
-test('P2 part-way entry plays the same exposures on reverse seek and recovers if a sheet fails',async({page})=>{
+test('P3 part-way entry plays the same exposures on reverse seek and recovers if a sheet fails',async({page})=>{
  test.setTimeout(100000);
  const received=new Set<string>();
  page.on('response',res=>{
@@ -294,12 +294,22 @@ test('P2 part-way entry plays the same exposures on reverse seek and recovers if
   },[id,t]);
   return canvas.evaluate((c:HTMLCanvasElement)=>c.toDataURL('image/jpeg',.78));
  };
+ await expect(page.locator('[data-score=r4]')).toHaveAttribute('aria-pressed','true');
+ await page.click('[data-score=r3]');
+ await expect(page.locator('#link-life')).toHaveAttribute('href',/score=r3/);
+ await page.click('[data-score=r4]');
+ const grip=await sample(109.53,'20');
+ expect(grip===await sample(109.7,'20')).toBeFalsy();
+ const shut=await sample(117.6,'22');
+ expect(shut===await sample(118.5,'22')).toBeFalsy();
+ const contact=await sample(132.5,'24');
+ expect(contact===await sample(132.1,'24')).toBeFalsy();
  const keyDown=await sample(134.61,'25');
  expect((await sample(134.73,'25'))===keyDown).toBeFalsy();
  await sample(142.83,'26');
  await sample(128,'24');
  expect((await sample(134.61,'25'))===keyDown).toBeTruthy();
- for(const file of ['bayClean','mate','laugh','RoseConsole','keys','bridgeClean','turn','lift'])expect(received.has(file+'.webp')).toBeTruthy();
+ for(const file of ['bayClean','arms','rail','RoseConsole','keys','bridgeClean','turn','lift','don','between'])expect(received.has(file+'.webp')).toBeTruthy();
  expect(await read(page)).toBeNull();
  await page.route('**/turn.webp',r=>r.abort());
  entry.searchParams.set('shot','25');

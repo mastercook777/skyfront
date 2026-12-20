@@ -94,5 +94,65 @@
     "approval": "Review only",
     "sourceSha256": "ce13ace34955a7df9b2f08303c072c2eb755765c0dc807b2ef61cdf9542f9321",
     "reviewSha256": "abb4c3b53e67a958dec53163c47313f476b60307814d3b2703ea851251c8e5ea"
+  },
+  {
+    "id": "witness",
+    "shot": "22",
+    "width": 1672,
+    "height": 941,
+    "size": 397810,
+    "source": "Skyfront / ImageGen",
+    "revision": "P3",
+    "approval": "Review only",
+    "sourceSha256": "e5ee975e9f06cdf63dbed6d0beb841027177d0a675b7f019ea22d2a04fdb581b",
+    "reviewSha256": "bc397329f4fd795d6b72b5dc213d08466ff56a2e7b9b82c5d495b33cded67500"
+  },
+  {
+    "id": "arms",
+    "shot": "24",
+    "width": 2172,
+    "height": 724,
+    "size": 181522,
+    "source": "Skyfront / ImageGen",
+    "revision": "P3",
+    "approval": "Review only",
+    "sourceSha256": "b9bcb15723ac7bf05afca91784fbd0524690b5176a845babe8aae14516c9f056",
+    "reviewSha256": "d4f22a50a369fd696913ae0b5f87a171269ed0b4c3f211e07d50596f5ea95648"
+  },
+  {
+    "id": "rail",
+    "shot": "24",
+    "width": 1672,
+    "height": 941,
+    "size": 390272,
+    "source": "Skyfront / ImageGen",
+    "revision": "P3",
+    "approval": "Review only",
+    "sourceSha256": "9fb10e928024c9491e6b432b087b079dc2adcc84b41e5a3484ad1878d85424c2",
+    "reviewSha256": "e111f780664154ec5ecf85085154170b2f661a95f9eecafee34688ca6a570fe5"
+  },
+  {
+    "id": "don",
+    "shot": "26",
+    "width": 1672,
+    "height": 941,
+    "size": 398748,
+    "source": "Skyfront / ImageGen",
+    "revision": "P3",
+    "approval": "Review only",
+    "sourceSha256": "054a5dcc628e5c46c0ef76db032318488e3e1381d0c9d0565ac331895164630c",
+    "reviewSha256": "72e0485f45c43a40278befefde03fed61bc0b39920144c6b50ff578747ddb34e"
+  },
+  {
+    "id": "between",
+    "shot": "26",
+    "width": 1671,
+    "height": 941,
+    "size": 377120,
+    "source": "Skyfront / ImageGen",
+    "revision": "P3",
+    "approval": "Review only",
+    "sourceSha256": "d03ca8ec07b084d5cf01800078ef9dea9204283b984ad7354ba07e5ce8468465",
+    "reviewSha256": "388fae1c072ad79b394b0c1e0530f130436a9081ce2180a412e46a1e28873b91"
   }
 ]

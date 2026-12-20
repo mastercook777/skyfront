@@ -1,14 +1,20 @@
 import {it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {frame,exposures} from './acting';
+import {frame,exposures,insert,salute} from './acting';
 import {platePath,reviewIDs} from './plate-ids';
 import {grasp,motion,gripTiming} from './grip';
 
+const hashPlate=id=>createHash('sha256').update(readFileSync('public/pv-review/acting/'+id+'.webp')).digest('hex');
 it('uses independent frames and retires the disconnected forearm on both sides of the cut',()=>{
  const manifest=JSON.parse(readFileSync('public/pv-review/acting/art.json','utf8'));
- expect(manifest).toHaveLength(8);
+ expect(manifest).toHaveLength(13);
  for(const {id,reviewSha256,width,height,shot} of manifest){
+  if(['mate','laugh'].includes(id)){
+   expect(reviewIDs(24)).not.toContain(id);
+   expect(hashPlate(id)).toEqual(reviewSha256);
+   continue;
+  }
   expect(reviewIDs(+shot)).toContain(id);
   const path=platePath(id);
   expect(path).toBe('./pv-review/acting/'+id+'.webp');
@@ -44,4 +50,32 @@ it('keeps the wrist fixed across the match cut, squeezes before lifting and reco
  expect(sample(gripTiming.fire+.11).x).toBeGreaterThan(a.x);
  expect(sample(gripTiming.fire)).toEqual(a);
  s.dispose();
+});
+
+it('pivots into a vertical grip, locks the lower fingers, and pulls the trigger only at firing',()=>{
+ const s=grasp(true).bake(),node=name=>s.scene.getObjectByName(name);
+ const sample=t=>{
+  s.animate((t-106)/5);
+  s.scene.updateMatrixWorld();
+  const world=name=>node(name).position.clone().setFromMatrixPosition(node(name).matrixWorld);
+  const up=world('grip-top').sub(world('grip-base')).normalize();
+  expect(up.y).toBeGreaterThan(.93);
+  return node('trigger').rotation.z;
+ };
+ const rest=sample(106.5);
+ expect(sample(109.24)).toBeCloseTo(rest);
+ expect(sample(109.58)).toBeGreaterThan(rest+.21);
+ expect(sample(110.7)).toBeCloseTo(rest);
+ s.dispose();
+});
+it('connects the tower to Ash, holds one reaction, then makes and releases contact',()=>{
+ expect(reviewIDs(24)).toEqual(['rail','bayClean','CG13b','arms']);
+ expect(insert('witness',117.61)).toEqual(['witness',1]);
+ expect(insert('witness',118.6)).toEqual(['witness',3]);
+ const gap=t=>salute(t,true).x-salute(t,false).x;
+ expect(gap(132.2)).toBeGreaterThan(90);
+ expect(gap(132.5)).toBe(0);
+ expect(gap(132.93)).toBeGreaterThan(200);
+ expect(insert('helmet',144.49)).toEqual(['between',3]);
+ expect(insert('helmet',144.79)).toEqual(['don',3]);
 });

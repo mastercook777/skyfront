@@ -11,7 +11,7 @@ export const gripTiming={debris:101.02,raise:101.39,lock:106.46,fire:109.58};
 // four finger angles, opposing thumb, camera target and focal length.
 export function motion(army:boolean,t:number){
  const p=army?(t-106)/5:(t-100)/6;
- const close=smooth(t,army?106.07:100.28,army?gripTiming.lock:101.02);
+ const close=smooth(t,army?106.14:100.28,army?gripTiming.lock:101.02);
  const up=army?0:smooth(t,gripTiming.raise,102.9);
  const reach=army?0:smooth(t,103.04,105.8);
  const unload=army?0:smooth(t,102.87,103.38);
@@ -22,13 +22,21 @@ export function motion(army:boolean,t:number){
  const grip=close*(1-unload);
  const load=army?0:smooth(t,100.8,101.38)*(1-smooth(t,101.38,101.76));
  const lift=up-reach;
- return {p,near,grip,travel,up,reach,recoil,load,
+ // Lead the cut with the wrist. The open hand rolls onto its little-finger
+ // edge, then seats the vertical grip before the muzzle comes up.
+ const turn=smooth(t,105.32,106.24);
+ const settle=smooth(t,106.24,106.86);
+ const aim=smooth(t,107.19,109.29);
+ const roll=.51*reach+.21*(1-reach)+.36*lift+(half-.51-.23)*turn;
+ const barrel=.23*(1-aim)-.042*aim-.126*recoil;
+ const squeeze=army?smooth(t,109.36,gripTiming.fire)*(1-smooth(t,109.91,110.28)):0;
+ return {p,near,grip,travel,up,reach,recoil,load,turn,barrel,squeeze,
   x:army?2.6*travel+recoil:.52*(1-reach)+3.64*lift,
   y:army?-.62*travel+.14*recoil:-1.55*(1-reach)+6.05*lift-.08*load,
   z:army?-1.9*travel:-2.3*(1-reach),
-  roll:army?.51-.64*travel-.21*recoil:.51*reach+.21*(1-reach)+.36*lift,
-  yaw:army?-.26+.68*travel:-.26-.49*lift,
-  pitch:army?-.19+.22*travel:-.19-.22*(1-reach)+.1*load,
+  roll:army?.51+(half-.51-.23)*turn+barrel-.23:roll,
+  yaw:army?-.26+.59*travel:-.26-.49*lift,
+  pitch:army?-.19+.19*settle:-.19-.22*(1-reach)+.1*load,
   shake:(load*.012*Math.sin(69*t)+recoil*.051*Math.sin(71*t))};
 }
 
@@ -43,7 +51,7 @@ function pin(s:Stage,o:T.Object3D,x:number,y:number,z:number,r:number){
  s.box(o,gunmetal,x,y,z+.043,r*.92,r*.19,.006,0,0,.72);
 }
 
-function digits(s:Stage,palm:T.Group,color:number){
+function digits(s:Stage,palm:T.Group,color:number,army:boolean){
  const hinges:T.Group[][]=[];
  for(let i=0;i<5;i++){
   const thumb=i===4,scale=thumb?.71:[.94,1,.98,.88][i];
@@ -70,7 +78,7 @@ function digits(s:Stage,palm:T.Group,color:number){
    anchor=group(joint,0,len,0);
   }
  }
- return (grip:number,travel:number)=>{
+ return (grip:number,travel:number,squeeze:number)=>{
   hinges.forEach((row,i)=>{
    const phase=i===4?.22:.035*(3-i);
    const f=smooth(grip,phase,1);
@@ -79,7 +87,15 @@ function digits(s:Stage,palm:T.Group,color:number){
      joint.rotation.x=[.2,.25,.18][j]+[1.21,.99,.39][j]*f;
      joint.rotation.z=j?0:.06+.62*f;
     }else{
-     const curl=[1.51,.69,1.23][j];
+     if(army&&i===3){
+      // Index stays outside the three load-bearing fingers, curling onto
+      // the trigger only after the rifle has risen to the sight line.
+      const target=[.09+.28*squeeze,1.38+.08*squeeze,1.14][j];
+      joint.rotation.x=[.13,.115,.06][j]*(1-f)+target*f;
+      joint.rotation.z=j?0:-.2025*(1-f);
+      return;
+     }
+     const curl=army?[1.55,1.04,1.25][j]:[1.51,.69,1.23][j];
      joint.rotation.x=[.13,.115,.06][j]+f*(curl-.07)+.021*Math.sin(i+2*j)*(1-f)+travel*.017;
      joint.rotation.z=j?0:(1.5-i)*(.135-.132*f);
     }
@@ -149,14 +165,22 @@ function girder(s:Stage){
 
 function cannon(s:Stage,palm:T.Group){
  const g=group(palm,0,.22,.85),{box,tube,plate}=s;
- tube(g,gasket,0,0,0,.316,3.54,0,half);
- for(let i=-6;i<=6;i++)tube(g,gunmetal,.219*i,0,0,.327,.046,0,half);
- for(const k of sides){
-  tube(g,titanium,k*1.58,0,0,.42,.17,0,half);
-  tube(g,bronze,k*1.44,0,0,.356,.073,0,half);
- }
- // A deep C-shaped receiver leaves clearance above the folding knuckles.
- plates(s,g,-1.96,.79,0,.64,2.27,.8,gunmetal);
+ g.name='rifle';
+ const butt=group(g,0,-1.34,0),neck=group(g,0,1.37,0);
+ butt.name='grip-base';neck.name='grip-top';
+ // Rifle space is level. The grip runs up into the receiver, perpendicular
+ // to the bore. A short trigger guard separates the index from the magazine.
+ plate(g,gasket,0,0,0,.69,2.89,.69);
+ for(let i=-6;i<=5;i++)plate(g,gunmetal,0,.21*i,0,.714,.067,.73);
+ plate(g,titanium,0,-1.34,0,.88,.16,.85);
+ plate(g,gunmetal,0,1.41,0,1.03,.47,.93);
+ plate(g,bronze,0,1.25,.48,.76,.091,.04);
+ plate(g,gunmetal,-1.12,.523,0,1.74,.119,.29);
+ plate(g,gunmetal,-1.92,1.01,0,.135,1.05,.29);
+ const trigger=group(g,-1.24,1.411,0);
+ trigger.name='trigger';
+ plate(trigger,bronze,0,-.357,0,.14,.697,.23);
+ plate(trigger,bronze,-.067,-.67,0,.245,.117,.236);
  plates(s,g,-.89,2.33,0,6.2,1.49,1.32,0x4b6071);
  plates(s,g,1.42,2.26,.09,1.88,1.62,1.41,0x848f94);
  plate(g,gasket,-1.26,2.38,.70,3.38,.77,.075);
@@ -191,14 +215,17 @@ function cannon(s:Stage,palm:T.Group){
  }
  const muzzle=group(rail,-7.5);
  muzzle.name='muzzle';
- const lock=group(g,-1.96,0,.461);
- plate(lock,bronze,0,0,0,.51,.7,.17);
+ const lock=group(g,.415,1.87,.79);
+ plate(lock,bronze,0,0,0,.46,.33,.095);
  pin(s,lock,0,0,.1,.17);
  const heat=new T.PointLight(0xffb35c,0,12);
  muzzle.add(heat);
- return (grip:number,recoil:number,t:number)=>{
-  g.position.z=.85+.97*(1-smooth(t,106,106.32));
-  lock.position.y=.83-.76*grip;
+ return (m:ReturnType<typeof motion>,t:number)=>{
+  const {grip,recoil,roll,barrel,squeeze}=m;
+  g.rotation.z=barrel-roll;
+  g.position.z=.86+1.29*(1-smooth(t,106,106.28));
+  trigger.rotation.z=.03+.25*squeeze;
+  lock.position.x=.24+.43*grip;
   rail.position.x=.81*recoil;
   heat.intensity=t<gripTiming.fire?0:220*Math.exp(-18*(t-gripTiming.fire));
  };
@@ -208,7 +235,7 @@ export function grasp(army:boolean){
  const s=new Stage(army),palm=group(s.world);
  const color=army?0x8397a3:0xe8b34d;
  const bearing=wrist(s,palm,color,army?0xff5d32:0x96f6fb);
- const flex=digits(s,palm,color);
+ const flex=digits(s,palm,color,army);
  const weapon=army?cannon(s,palm):null;
  const steel=army?null:girder(s);
  const contact=new T.Vector3();
@@ -231,9 +258,9 @@ export function grasp(army:boolean){
   const t=army?106+5*p:100+6*p,m=motion(army,t);
   palm.position.set(m.x,m.y,m.z);
   palm.rotation.set(m.pitch,m.yaw,m.roll,'ZYX');
-  bearing.rotation.z=army?.38+.29*m.travel:.82-.44*m.near-.35*m.up*(1-m.reach);
-  flex(m.grip,m.travel);
-  weapon?.(m.grip,m.recoil,t);
+  bearing.rotation.z=army?.38-.95*m.turn+.18*m.travel:.82-.44*m.near-.35*m.up*(1-m.reach)-.95*m.turn;
+  flex(m.grip,m.travel,m.squeeze);
+  weapon?.(m,t);
   if(steel){
    // The crane takes the weight as the fingers release. Hoist cables
    // stay vertical while the freed beam swings out of the rescue path.
@@ -245,8 +272,8 @@ export function grasp(army:boolean){
    for(const {point,cable} of slings)point.getWorldPosition(cable.position);
   }
   const a=m.travel,b=m.near;
-  s.look(-.65+.65*b-3.4*a,-.85+.85*b+.93*a+m.shake,10.4-2.47*b+1.77*a,
-    -.28*(1-b)+.81*a,.12+.59*b+1.87*m.up*(1-m.reach)+.35*a+m.shake,0);
+  s.look(-.65+.65*b-3.4*a,-.85+.85*b+.93*a+m.shake,10.4-2.47*b+1.41*a,
+    -.28*(1-b)+.81*a-1.03*m.turn*b,.12+.59*b+1.87*m.up*(1-m.reach)+.35*a+m.shake,0);
  };
  return s;
 }

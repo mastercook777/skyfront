@@ -20,16 +20,17 @@ export function asset(id:string){
 }
 const acting:Record<number,string>={
  19:'五指合拢 · 液压起重 / 吊索接力后伸手',
- 20:'掌心匹配 · 锁紧握把 / 后坐与枪口同步',
- 24:'双人中景 · 对视、眨眼、先后发笑与收势',
+ 20:'翻腕接枪 · 三指锁握 / 食指独立扣动',
+ 22:'停航大厅原机位 · 塔台映入 Ash 的面罩',
+ 24:'双人中景 · 过肩看向 Ash / 笑容与碰拳',
  25:'侧面中景 · 按键、停手、转头与微笑',
- 26:'徽章拉开 · 提盔抬眼 / 机库通电'
+ 26:'徽章拉开 · 双手戴盔抬眼 / 机库通电'
 };
 export function setup(s:Shot,review=false){
  return {shot:s.id,frame:'1920 × 1080',bleed:[3,5,7,8,9,11,16,23].includes(+s.id)?'两侧各 35%':'四边各 12%',light:+s.id===19?'左后':+s.id===17?'海平线':'左上',axis:(review&&acting[+s.id])||setups[+s.id-1],assets:s.ids.map(id=>{
   const a=asset(id);
-  if(review&&acting[+s.id]&&['CG13','CG14','CG15','RIG','RESCUE'].includes(id)&&!(id==='RIG'&&s.id==='26'))
-   return {...a,version:'PV-P2',source:id.startsWith('CG')?'分帧演出 · 待审':'机械手近摄 · 待审',fallback:'本镜原剪辑'};
+  if(review&&acting[+s.id]&&['CG12','CG13','CG14','CG15','RIG','RESCUE'].includes(id)&&!(id==='RIG'&&s.id==='26'))
+   return {...a,version:[19,25].includes(+s.id)?'PV-P2':'PV-P3',source:id.startsWith('CG')?'分帧演出 · 待审':'机械手近摄 · 待审',fallback:'本镜原剪辑'};
   if(review&&(id.startsWith('CG')||id==='FIELD'))return {...a,version:['CG04','CG08','CG12'].includes(id)?'PV-R2':'PV-P1',source:'原画候选 · 待审',fallback:'本镜原剪辑'};
   if(review&&id==='SFX')return {...a,version:'PV-P1',source:'本地拟音 · 分幕试混'};
   return a;
