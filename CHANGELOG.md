@@ -1,3 +1,7 @@
+## Voice Lab · P04-R12-ASH-AFTERMATH
+
+- [Compare two new Act IV readings](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R12-ASH-AFTERMATH). Hear Ash recall the war with grief or remorse. Play from Act III or compare the final three lines with the earlier take. Both readings await review.
+
 ## v0.5.435 — Lifeline · Map while flying
 
 - A second touch on MAP pauses the [campaign](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=bearing) while the left thumb still holds the stick. Resuming clears movement input.

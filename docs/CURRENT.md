@@ -16,7 +16,7 @@ Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [
 
 ## Ash · Act IV audition · 2026-12-20
 
-[Voice Lab](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R11-ASH-FRACTURE) · [Act III in Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=10) · [Voice notes](modules/voice-lab.md). R10 is approved. The 175 s Studio plays R6 B at 4.08 s, R9 at 18.08 s and R10 at 48.36 s. Check the restraint on “protection” and the closing thought in R11. Act IV stays in Voice Lab until selection. The 165 s reference and Title preview remain unvoiced.
+[Voice Lab](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R12-ASH-AFTERMATH) · [Act III in Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=10) · [Voice notes](modules/voice-lab.md). R10 is approved. The 175 s Studio plays R6 B at 4.08 s, R9 at 18.08 s and R10 at 48.36 s. R11 was too even. Compare the growing sense of loss in R12 A with the remorse in B, particularly in the last three lines. Act IV stays in Voice Lab until selection. The 165 s reference and Title preview remain unvoiced.
 
 ## Campaign PV · motion review · 2026-12-20
 

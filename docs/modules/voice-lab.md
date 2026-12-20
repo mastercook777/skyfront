@@ -1,10 +1,20 @@
 # Voice Lab — isolated audition and casting
 
+## PV · Act IV · P04-R12-ASH-AFTERMATH · 2026-12-20
+
+[Compare the two readings](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R12-ASH-AFTERMATH) · [Generator](https://github.com/mastercook777/skyfront/blob/42abb7d7a106cc4bfb4a771ca5f1d9ff75d5149f/tools/voice-lab/generate-ash-aftermath.py) · [Run](https://github.com/mastercook777/skyfront/actions/runs/50634073353)
+
+**Two readings await review.** In A, Ash can barely believe how little it took to start a war. Each new measure costs him a little more to name. In B he remembers believing that those missions would protect people. Let the word “protection” catch him. Both readings reserve the greatest weight for “the world we knew was gone.”
+
+The script and mature B2 speaker stay fixed. Each performance has a separate acting reference for the buildup and for the final thought. The three takes cover lines 1–3, 4–5 and 6–8. A runs 15.83 s and B runs 17.36 s. The ending buttons seek into the same uncut final phrase at 10.56 s and 12.08 s respectively. The complete dry mixes were transcribed separately to check for omitted or added words. Each bridge plays the selected Act III, leaves 1.26 s of silence, then starts Act IV at 26.79 s. R11 and the bridges are for comparison only. Leave Studio unchanged until selection.
+
+Run `python tools/voice-lab/check-ash-pv.py` after hydrating the draft store to verify both mixes, script, levels, reference files and transitions. The producer judges the emotion and vocal continuity.
+
 ## PV · Act IV · P04-R11-ASH-FRACTURE · 2026-12-20
 
 [Audition](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R11-ASH-FRACTURE) · [Generator](https://github.com/mastercook777/skyfront/blob/dbbe014b7bda5f2e95ab3c972fe3e0be72429c5f/tools/voice-lab/generate-ash-fracture.py) · [Run](https://github.com/mastercook777/skyfront/actions/runs/50625712856)
 
-**Pending review.** The dispute seemed small at the time. Let each restriction register. Speak “protection” without irony. Record the first shot, the memory of the Inland Sea and the loss in the last line as one thought. Keep the mature B2 speaker throughout.
+**Returned for a new performance.** Ash kept the even tone of Act III. The producer wanted him to feel the cost of the war more keenly with each thought. Keep this take for comparison.
 
 The 17.67 s solo is the sole review item. The 44.46 s bridge starts with the approved R10 and leaves 1.26 s between recordings. Jump to any of the eight lines in either reading. This audition remains separate from the Studio score comparisons and the story build.
 
