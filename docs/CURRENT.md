@@ -2,6 +2,10 @@
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
+## Lifeline first entry · design handoff, 2026-12-20
+
+[First entry contract](modules/campaign.md#first-campaign-entry-and-return) · [public record](https://mastercook777.github.io/skyfront/campaign-development.html#first-entry). New story → world prologue → emergency sortie → Lifeline → aftermath/debrief → first Wayfarer Hub. Existing preparation review is a sandbox only. Next deliverable is a polished online playable candidate through F5, including recovery and first-clear progression. Design only, no gameplay or version change.
+
 ## Title navigation · 2026-12-20
 
 Producer removes the top-level Database; the existing unit references remain in Hangar and army loadouts. Normal Title: Start Game, Replay OP, Options. Campaign review: Campaign, Free Play, Replay OP, Options. No change to entry promotion or locked art.

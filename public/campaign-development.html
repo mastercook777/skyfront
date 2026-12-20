@@ -62,9 +62,20 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
       <div><p class="eyebrow">CAMPAIGN DEVELOPMENT</p><h1>战役研发与生产规范</h1><p>先证明共享战斗质量，再建立可持续生产关卡的基础。沿用 Breakwater 的验证方法，但让任务、非对称地图、镜头与演出拥有独立编排能力。</p></div>
       <div class="now"><span class="status">当前 · F0 首轮候选</span><strong>F0 · 同源交火 Lab</strong><p>独立夹具采用正式战斗内核。尚待完整同源验收及制作人实玩，不进入正式主菜单；Lifeline 地图仍未制作。</p></div>
     </div>
-    <nav class="nav" aria-label="页面导航"><a href="#baseline">共享基线</a><a href="#foundation">基建阶段</a><a href="#preparation">整备与养成</a><a href="#art-quality">美术品质</a><a href="#narrative-production">配音与 2D</a><a href="#f0-evidence">F0 实玩</a><a href="#pipeline">生产流程</a><a href="#lifeline">序章</a><a href="#acceptance">验收矩阵</a><a href="#record">研发记录</a></nav>
+    <nav class="nav" aria-label="页面导航"><a href="#baseline">共享基线</a><a href="#foundation">基建阶段</a><a href="#first-entry">首次进入</a><a href="#preparation">整备与养成</a><a href="#art-quality">美术品质</a><a href="#narrative-production">配音与 2D</a><a href="#f0-evidence">F0 实玩</a><a href="#pipeline">生产流程</a><a href="#lifeline">序章</a><a href="#acceptance">验收矩阵</a><a href="#record">研发记录</a></nav>
     <p class="muted">技术规范：<a href="https://github.com/mastercook777/skyfront/blob/main/docs/modules/campaign.md">Campaign 工程契约</a> · 叙事资产：<a href="https://github.com/mastercook777/skyfront/tree/main/docs/narrative">Narrative Bible</a> · 继承：<a href="./map-development.html">Breakwater 地图研发流程</a></p>
   </div>
+  <section id="first-entry">
+    <h2>首次进入 Campaign · 从航路危机到首次归舰</h2>
+    <p><span class="confirmed">流程已确认 · 2026-12-20</span>　<span class="pending">待开发与实玩验收</span></p>
+    <div class="contract" role="list">
+      <div class="contract-row" role="listitem"><div>新档</div><div>Title 选择 Campaign → 可跳过的世界观序幕 → Rose 紧急呼叫 → 072 出击 →《生命线》。Ash 驾驶标准 Vanguard，初始 0 RP，直接进入任务。</div></div>
+      <div class="contract-row" role="listitem"><div>中断或失败</div><div>已看完或已跳过的序幕不强制重播。恢复有效检查点，必要时安全重开首关。未获胜时不发奖励，不开放整备。</div></div>
+      <div class="contract-row" role="listitem"><div>首次归舰</div><div>运输恢复 → 战后通讯与结算 → 首次进入远行者号作战室。首通只发奖一次，允许自由改装、编成、进入 SIM 试驾和返回。</div></div>
+      <div class="contract-row" role="listitem"><div>后续进入</div><div>有待完成的结算先恢复结算，否则回到当前战役作战室。历史重玩不重复领研发点，不覆盖当前进度。</div></div>
+    </div>
+    <p class="muted">现有 3 RP 整备审阅与 F0 交火 Lab 独立保留。下一次交付要求在独立线上入口完整打通首关、归舰与存档续玩。<a href="https://github.com/mastercook777/skyfront/blob/main/docs/modules/campaign.md#first-campaign-entry-and-return">查看工程规范 ↗</a></p>
+  </section>
   <section id="preparation">
 <h2>独立入口、持续养成与战前整备</h2><p class="muted">v0.5.412 · <a href="https://github.com/mastercook777/skyfront/commit/3ff8ac6acd5ec58c06c0ee45108a9cc11a72e939">实现提交</a> · <a href="https://github.com/mastercook777/skyfront/actions/runs/50562436908">发布验收</a> · <a href="https://github.com/mastercook777/skyfront/actions/runs/50562439027">浏览器回归</a></p>
 <p><span class="confirmed">设计方向确认 · 2026-12-20</span> Title → Campaign / Free Play。Campaign 独立存档，以任务和剧情驱动驾驶员资格、机体研发与部队权限，战中随机三选一保留给 Free Play。</p>
@@ -166,6 +177,7 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
   <section id="record">
     <h2>研发记录</h2>
     <div class="record">
+      <article><time datetime="2026-12-20">2026-12-20 · FIRST ENTRY</time><h3>首战后首次开放作战室</h3><p>确认世界观序幕、紧急出击、首胜归舰与续玩流程。<a href="#first-entry">查看首次进入规范</a>。当前线上仍为整备审阅，Lifeline 尚未交付。</p></article>
       <article><time datetime="2026-12-20">2026-12-20 · F0 FIRST CANDIDATE</time><h3>开启战役基础设施，补齐配音与 2D 流程</h3><p><span class="confirmed">实现：</span>独立同源交火、参考/导演相机、两机切换、真实事件检查及证据导出。<a href="#f0-evidence">审阅 F0</a>。配音与 2D 规范接入现有生产体系。</p><p><span class="status">未验收：</span>不将技术夹具作为序章、美术标杆或正式战役发布；F0 证据和制作人评审完成后再决定 F1。</p></article>
 
       <article style="margin-top:12px"><time datetime="2026-12-19">2026-12-19 · ART QUALITY BASELINE</time><h3>建立战役动态美术品质 V0.1</h3><p><span class="confirmed">规范：</span>以现行游戏和已认可素材为初始参考，新增美术下限、代表性实景场景和全关实际画面验收，支持按迭代提升基线。旧关只在重大不一致或计划打磨时返工。</p><p><span class="status">待验证：</span>F0 采集真实参考画面，Lifeline 生产前验证标杆场景；尚未制作地图或完成任何美术实测，本轮仅建档。</p></article>
