@@ -6,7 +6,7 @@
 
 [英文字幕](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en) · [中文字幕](https://mastercook777.github.io/skyfront/campaign-pv-studio.html) · [旁白独听](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&listen=voice)
 
-175 秒 Studio 以 R6 B 的完整干声为准。五句分别在 4.08、6.02、9.08、11.37、13.15 秒起，中文将高与远合为一句。14.77 秒录音结束，字幕留至 15.14 秒。03 镜运输机声在人声开启时降约 7.3 dB，风声保留。关闭人声或单听拟音可对照原始引擎声。第一幕保留无配乐设计。165 秒原版、Title 联调及配乐下载不含旁白。
+175 秒 Studio 以 R6 B 的完整干声为准。五句分别在 4.08、6.02、9.08、11.37、13.15 秒起，中文将高与远合为一句。14.77 秒录音结束，字幕留至 15.14 秒。03 镜运输机声在人声开启时降约 7.3 dB，风声保留。关闭人声或单听拟音可对照原始引擎声。第一幕保留无配乐设计。175 秒 Studio 切镜若遇首次绘制延迟，画面按实际间隔追上音轨，单帧最多前进一秒。后台仍暂停。165 秒原版、Title 联调及配乐下载不含旁白。
 
 ## 175 秒审阅剪辑 · 原画演出候选 · 0.5.421
 

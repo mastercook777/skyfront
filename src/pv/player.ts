@@ -34,7 +34,7 @@ export class Player{
  private start=performance.now();
  readyMs=0;
  constructor(private owner:SceneScope,readonly canvas:HTMLCanvasElement,private update:(shot:Shot)=>void,
-  private finish:()=>void,private fail:(err:unknown)=>void,private ash=false){
+  private finish:()=>void,private fail:(err:unknown)=>void,private studioMix=false){
   try{this.muted=localStorage.getItem('skyfront.opening.muted')==='1'}catch{}
   const width=matchMedia('(pointer:coarse)').matches?960:1280;
   canvas.width=width;canvas.height=width*9/16;
@@ -47,7 +47,7 @@ export class Player{
   owner.events(document).addEventListener('visibilitychange',()=>document.hidden?pause():resume());
  }
  sound(){
-  if(!this.mix)try{this.mix=new Mix(this.muted,m=>this.errors.push(m),this.ash);this.mix.warm(at(this.time))}catch{this.errors.push('Web Audio unavailable')}
+  if(!this.mix)try{this.mix=new Mix(this.muted,m=>this.errors.push(m),this.studioMix);this.mix.warm(at(this.time))}catch{this.errors.push('Web Audio unavailable')}
   return this.mix;
  }
  pause(){
@@ -125,7 +125,10 @@ export class Player{
    if(ms<1000/30-1){this.pending=this.owner.frame(tick);return}
    this.frames.push(ms);if(this.frames.length>20000)this.frames.splice(0,5000);
    this.stamp=now;
-   const next=this.time+Math.min(ms*.001,.25);
+   // During a cold Studio cut the first draw can take over 250 ms.
+   // Let the picture catch up with the playing stems on the next frame.
+   // Bound long stalls below the shortest shot. Backgrounding pauses playback.
+   const next=this.time+Math.min(ms*.001,this.studioMix&&this.mix?1:.25);
    if(this.loop&&next>=s.end){this.seek(s.start);return}
    this.time=Math.min(end,next);this.render();
   };
