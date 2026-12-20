@@ -75,6 +75,11 @@ export class Director extends Mission{
   if(valley){
    this.waves=fronts.length;
    // Sandbagged firing positions cover the range of a tank on the road.
+   const sentries=new valley.Sentries();
+   army.fieldGuard=u=>{
+    const slot=this.assignments.get(u);
+    if(slot)return sentries.watch(u,slot,combat.enemies,army.fieldRange!(u));
+   };
    army.fieldRange=u=>this.inCover(u)?12:u.card.range;
    army.fieldOrder=u=>this.assignments.get(u)??u.root.position;
    const battle=this.battle=new valley.ValleyBattle(this,combat,(role,x,z)=>this.hostile(role,x,z),(x,z)=>{
@@ -104,8 +109,15 @@ export class Director extends Mission{
   if(!this.army.spawnFormationUnit(card('infantry'),x,z,0))throw Error('Blocked pickup '+x+','+z);
   const u=this.army.units.at(-1)!;
   u.root.position.y=groundY(x,z);
+  if(this.valley){
+   const slotIndex=slot?this.valley.slots.flat().indexOf(slot):-1;
+   this.valley.singleRifleman(u.root,slot?slotIndex>=3:this.second,slot?slotIndex%3===1:Math.abs(x-this.pad.x)<.1);
+  }
   if(slot){this.assignments.set(u,slot);this.landed.add(u);this.counted.add(u);}
-  else u.trainingWait=true;
+  else {
+   u.trainingWait=true;
+   if(this.valley)u.heading=u.root.rotation.y=this.second?1.42:.24;
+  }
  }
  private restoreValley(){
   const v=this.valley!;
@@ -125,6 +137,9 @@ export class Director extends Mission{
   unit.root.position.y=groundY(x,z);return unit;
  }
  private covered=new WeakMap<Soldier,number>();
+ defender(slot:Point){
+  return this.army.units.find(u=>u.hp>0&&!u.fall&&!u.carried&&this.assignments.get(u)===slot&&this.inCover(u));
+ }
  private inCover(u:Soldier){
   const slot=this.assignments.get(u);
   return !!slot&&this.landed.has(u)&&dist(u.root.position,slot)<=1.1;
@@ -190,8 +205,19 @@ export class Director extends Mission{
  drop(p:Point){
   for(const u of this.army.units)if(u.fall>0 &&this.loaded.has(u)&&dist(p,hub)<=4.4&&(this.valley||dist(u.root.position,hub)<OUTPOST_CAPTURE_RADIUS)){
    if(this.valley){
-    const slots=this.valley.slots.flat();
-    const slot=slots.find(s=>!this.army.units.some(a=>a.hp>0&&this.landed.has(a)&&this.assignments.get(a)===s));
+    // Fill the active front first. Choose the closest free bay within that row.
+    const [west,south]=this.valley.slots;
+    // A relief flight may be down to three rifles. Split the group across
+    // both roads, weighting the approach with the most surviving armor.
+    const wave=this.threats;
+    const fromSouth=wave.filter(e=>e.root.position.z>6).length;
+    const first=fromSouth>wave.length/2?south:west;
+    const flank=first===west?south:west;
+    const rows=this.relief&&this.phase==='hold'
+     ?[[first[1],first[2]],[flank[1]],first,flank]
+     :[west,south];
+    const slot=rows.flatMap(row=>row.filter(s=>!this.army.units.some(a=>a.hp>0&&this.landed.has(a)&&this.assignments.get(a)===s))
+     .sort((a,b)=>dist(a,u.root.position)-dist(b,u.root.position)))[0];
     if(slot)this.assignments.set(u,slot);
    }
    this.landed.add(u);

@@ -10,9 +10,11 @@ Directed shots and alternate staging are welcome. Keep the familiar tactical vie
 
 The standalone v0.5.422 flight experiment reused Army and Combat calls but introduced separate steering, guided flight, contextual actions, direct flank selection and a separate mission loop. Its clear and retry results apply only to that experiment. Keep its controls and runtime out of Campaign.
 
-## v0.5.427 · valley review
+## v0.5.429 · valley review
 
-[Campaign](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=zh) runs the same LifelineField, Army, Combat, Territory and Director. The v2 review journal keeps checkpoints for intervention, airlift, the second rescue after link and the four-wave hold. Keep v1 intact. The map bakes a continuous clearance surface for flight. Camera height follows the interpolated rig, while landing and navigation use the physical deck. Validate both directions across pylons, deck and plateau at 30/60/120 Hz. Exit must release the enlarged navigation grid. Test both approaches to the wreck, relief after a wipe, the final convoy stopping outside cover and persistence after refit.
+[English rescue review](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=rescue) uses cut=rescue for an isolated run. Without cut, the old journal remains available. Default language is English. Each 5–6 s field transmission uses the same scene, actors and renderer. Suspend the simulation during the insert. On skip or completion, clear actions before returning to the tactical camera. Each passenger has a single rifle and seat. A flank patrol trades fire with the waiting team. Test the relay, the second pickup and emergency reinforcements. Sentries hold exact slots, keep targets within a sector and switch on a breach. Protect the Kiln bend regression at 18 and 67 Hz.
+
+[Earlier checkpoint](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en) runs the same LifelineField, Army, Combat, Territory and Director. The v2 review journal keeps checkpoints for intervention, airlift, the second rescue after link and the four-wave hold. Keep v1 intact. The map bakes a continuous clearance surface for flight. Camera height follows the interpolated rig, while landing and navigation use the physical deck. Validate both directions across pylons, deck and plateau at 30/60/120 Hz. Exit must release the enlarged navigation grid. Test both approaches to the wreck, relief after a wipe, the final convoy stopping outside cover and persistence after refit.
 
 ## v0.5.416 · prologue rehearsal
 

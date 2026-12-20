@@ -17,6 +17,9 @@ export class ValleyBattle {
  delay=0;
  lead=leadStart;
  moving=false;
+ private skirmisher?:Enemy;
+ private volley=0;
+ private rounds=0;
  private rearGuard=new Set<Enemy>();
  private nextRound=0;
  private patrol=false;
@@ -36,7 +39,18 @@ export class ValleyBattle {
   if(this.rearGuard.has(e))return e.root.position;
   switch(this.beat){
    case 'convoy':case 'counter':return {x:-110,z:-.6};
-   case 'relay':case 'stand':case 'pursuit':return hub;
+   case 'stand':{
+    // Route the long Kiln column along the inside of the road. Pass each
+    // turn before steering at the yard so the grid cannot strand the rear
+    // file at the rock shelf on the west shoulder (10,26).
+    const z=e.root.position.z;
+    if(z>38)return {x:4,z:36};
+    if(z>32)return {x:9,z:30};
+    if(z>23)return {x:12,z:21};
+    if(z>14)return {x:11,z:12};
+    return hub;
+   }
+   case 'relay':case 'pursuit':return hub;
    case 'intercept':return {x:-66,z:0};
    default:return e.root.position;
   }
@@ -46,13 +60,46 @@ export class ValleyBattle {
   this.spawn('tank',-101,-.6);this.spawn('infantry',-98,-.4);
   this.spawn('rocket',-96,.4);this.spawn('aa',-93,-.5);
  }
+ // Harassing infantry on the ridge and along the wreck's exposed wing
+ // are real targets. They never count as part of the remote gun battery.
+ private flank(x:number,z:number){
+  const e=this.skirmisher=this.spawn('infantry',x,z);
+  this.rearGuard.add(e);
+  e.heading=e.root.rotation.y=-Math.PI/2;
+  this.volley=.36;this.rounds=0;
+ }
+ get flankContact(){return this.skirmisher&&this.skirmisher.hp>0&&this.combat.enemies.includes(this.skirmisher)?this.skirmisher:undefined;}
+ private crossfire(dt:number){
+  const e=this.flankContact;
+  if(!e||!['guns','ridge','wreck','evac','pursuit'].includes(this.beat))return;
+  const crew=this.d.waiting.filter(u=>dist(u.root.position,e.root.position)<12);
+  if(!crew.length)return;
+  const q=e.root.position;
+  for(const u of crew){
+   const p=u.root.position;
+   u.heading=u.root.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);
+  }
+  this.volley-=dt;if(this.volley>0)return;
+  const i=this.rounds++,u=crew[i%crew.length],p=u.root.position;
+  if(i%3!==2){
+   // The patrol fires into the revetment. It can turn on the pilot via
+   // normal Combat targeting, which takes precedence over suppression.
+   if(!e.cd)this.combat.fireArmyWeapon(e,p.clone().add(new Vector3(1.85,.48,-.12)),true);
+   this.volley=i%3===0?.19:.52;
+  }else{
+   this.combat.fireArmyWeapon(u,q.clone().add(new Vector3(0,1,0)),false);
+   // Rounds exchanged while the guns are ranging in go into cover.
+   if(this.beat!=='guns')this.combat.damageEnemy(e,u.card.damage,'infantry');
+   this.volley=.86;
+  }
+ }
  battery(){
-  this.enter('guns');
+  this.enter('guns');this.flank(-123,-53);
   this.spawn('artillery',-133.5,-15);this.spawn('artillery',-133.5,-11);
   this.spawn('aa',-133.5,-8);this.spawn('infantry',-132,-5);
  }
  crash(){
-  this.enter('wreck');
+  this.enter('wreck');this.flank(-16,-91);
   this.spawn('aa',-10,-85);this.spawn('rocket',-11.3,-82);
   this.spawn('tank',-10,-79);this.spawn('infantry',-13,-76);
  }
@@ -82,6 +129,7 @@ export class ValleyBattle {
  // reinforcement and the result are owned by the parent campaign director.
  step(dt:number,p:Point,cargo:number){
   this.seconds+=dt;
+  this.crossfire(dt);
   const d=this.d,foes=this.live;
   if(this.beat==='guns'||this.round)this.barrage(dt,p);
   if(this.beat==='convoy'&&d.phase==='intervention'&&!foes.length){

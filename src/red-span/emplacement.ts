@@ -7,7 +7,7 @@ export function emplacement(scene:T.Scene,index:number,slots:Point[]){
  scene.add(group);
  const k=new Kit(group),{box,beam,cyl}=k;
  const sand=new T.SphereGeometry(1,8,5);
- const yaw=index?-.78:Math.PI*.5;
+ const yaw=index?Math.PI+.39:Math.PI*.5;
  group.position.y=64.12;
  for(const [i,p] of slots.entries()){
   k.group([p.x,0,p.z],yaw,()=>{

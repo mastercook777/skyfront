@@ -30,3 +30,12 @@
 #life-pin{transform:translate(-50%,-125%);padding:.25em .65em;font:bold clamp(11px,1.12vw,16px) Arial;background:#071625d9;color:#87efff;border-bottom:2px solid currentColor}
 #life-hud[data-alert=true] b,#life-pin[data-danger=true]{color:#ffae78}
 #life-replay{margin-top:.85em;font-size:clamp(10px,1.1cqw,15px)}
+
+#game[data-insert] :is(.top,.actions,#stick,#life-hud,#life-pin,#lockOverlay,#playerHealth,#respawnHud){visibility:hidden!important}
+#life-insert[hidden]{display:none}
+#life-insert{position:absolute;inset:0;z-index:96;container-type:size;touch-action:none;overflow:hidden;isolation:isolate;background:linear-gradient(#040f19a6,transparent 19%,transparent 60%,#030d18ed);color:#fff;animation:life-cut .21s ease-out}
+@keyframes life-cut{from{background-color:#061522}to{background-color:transparent}}
+#life-insert aside{position:absolute;left:6%;bottom:7%;border-left:.32cqw solid #fda548;padding-left:1.42cqw;font:600 clamp(14px,2.03cqw,33px)/1.3 Arial;text-shadow:0 2px 5px #000}
+#life-insert b{font-size:.72em;color:#a6efff;letter-spacing:.17em}
+#life-insert p{margin:.19em 0 0}
+#life-insert button{position:absolute;bottom:6%;right:5%;color:#e0f7ff;font:700 clamp(12px,1.35cqw,20px) Arial;letter-spacing:.12em;background:#071523b8;border:1px solid #abe6ff85;padding:.8em 1.4em;min-height:42px}

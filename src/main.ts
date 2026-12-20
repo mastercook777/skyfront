@@ -362,6 +362,11 @@ function reset(){debrief?.reset();playerCrash.clear();rivalCrash.clear();game.da
  focusBattlefield();}
 function toggleMap(){map=!map;el('overview').setAttribute('aria-pressed',String(map));updateCameraFrustum();}
 scope.events(window).addEventListener('keydown',e=>{
+ if(life?.feed?.active){
+  e.preventDefault();
+  if(!e.repeat&&['Escape','Enter',' '].includes(e.key))life.feed.dismiss();
+  return;
+ }
  if(life?.frozen||life&&document.hidden)return;
  if(upgradePaused){
   if(e.key==='Escape'||e.key.toLowerCase()==='q'){e.preventDefault();if(!e.repeat)el('closeChoices').click();}
@@ -864,6 +869,18 @@ let reviewAim:T.Vector3|null=null;
 function frame(now:number){
  if(!scope.active)return;
  if(displayLost){last=now;scope.frame(frame);return;}
+ if(life?.feed?.active){
+  const dt=Math.min(.08,Math.max(0,(now-last)/1000));last=now;acc=0;
+  if(!document.hidden){
+   const v=el('viewport');
+   if(life.feed.advance(dt,v.clientWidth/Math.max(1,v.clientHeight))){
+    life.animate(dt);renderer.render(scene,life.feed.camera);
+   }else{
+    clearInput();presentation.reset(pilot);focusBattlefield();
+   }
+  }
+  scope.frame(frame);return;
+ }
  if(life?.frozen){
   if(!document.hidden&&life.finale(Math.min(.1,(now-last)/1000),perspectiveCamera))renderer.render(scene,perspectiveCamera);
   last=now;scope.frame(frame);return;

@@ -113,6 +113,13 @@ export function warZone(scene:T.Scene,sites:Point[],groundY:(x:number,z:number)=
    cyl(iron,x,y+1,p.z-.77,.08,2);box(orange,x,y+1.8,p.z-.77,.5,.36,.5);
    box(olive,x,y+.41,p.z-1.75,.86,.82,.77);
   }
+  // The firing step is between the rescuable team and the eastern patrol.
+  for(let j=-2;j<=2;j++)for(let row=0;row<3;row++)
+   oval(row===2?khaki:olive,p.x+2.35-.1*row,y+.145+row*.247,p.z+j*.71+.13*(row%2),.37,.18,.43);
+  for(let n=0;n<3;n++){
+   box(olive,p.x-2.2+n*.76,y+.31,p.z+1.18,.71,.6,.54);
+   box(khaki,p.x-2.2+n*.76,y+.34,p.z+1.18,.074,.65,.55);
+  }
   if(i)for(const s of [-1,1])beam(iron,[p.x-1,y+.26,p.z+4+s*.3],[p.x+5,y+.6,p.z+2+s*.19],.1);
  }
  k.bake(false);
@@ -138,7 +145,7 @@ export function warZone(scene:T.Scene,sites:Point[],groundY:(x:number,z:number)=
    built[i]=Math.min(goal,built[i]+dt*.52);
    o.visible=!!built[i];o.scale.y=Math.max(.01,1-(1-built[i])**3);
    const b=beacons[i];b.visible=i===(rescued<3?0:1)&&rescued<6&&d?.phase==='airlift';
-   b.scale.setScalar(1.2+.57*Math.sin(t*7));
+   b.scale.setScalar(.64+.22*Math.sin(t*7));
   });
   const r=d?.battle?.round;
   warning.visible=slug.visible=trail.visible=!!r;

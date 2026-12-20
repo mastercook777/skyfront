@@ -3,6 +3,9 @@ import type {Director} from './lifeline-director';
 import {warZone} from './red-span/war-zone';
 import {leadStart,escortEnd} from './red-span/operation';
 import {clearance} from './red-span/clearance';
+export {singleRifleman} from './unit-art';
+export {RescueFeed} from './red-span/rescue-feed';
+export {Sentries} from './red-span/sentries';
 export {orders} from './red-span/orders';
 export {ValleyBattle} from './red-span/operation';
 export {FlightFocus} from './red-span/clearance';
@@ -79,6 +82,19 @@ export function build(scene:T.Scene){
   group.scale.set(2.5,4,2.5);group.visible=false;return group;
  });
  world.traverse(o=>{o.castShadow=false});
+ // Recessed lamps on the six individual firing steps. Live occupancy,
+ // not the historical rescue count, controls which bays light up.
+ const lampsAtPosts=new T.InstancedMesh(new T.BoxGeometry(1,.12,.21),new T.MeshBasicMaterial(),6);
+ const transform=new T.Object3D();
+ const ready=new T.Color(0x64fff2),dark=new T.Color(0x313b42),firing=new T.Color(0xffde8c);
+ const posts=slots.flat();
+ posts.forEach((p,i)=>{
+  const yaw=i<3?-Math.PI/2:.39;
+  transform.position.set(p.x+.86*Math.sin(yaw),.71,p.z+.86*Math.cos(yaw));
+  transform.rotation.y=yaw;transform.updateMatrix();
+  lampsAtPosts.setMatrixAt(i,transform.matrix);lampsAtPosts.setColorAt(i,dark);
+ });
+ lampsAtPosts.count=0;scene.add(lampsAtPosts);
  const updateZone=warZone(scene,pickups,elevation);
  const obstacles=blocks.slice();
  const field:ScenarioGround={
@@ -116,6 +132,12 @@ export function build(scene:T.Scene){
   const lead=d?.battle?.lead??leadStart;
   beacon.scale.setScalar(.67+.48*(1+Math.sin(t*11)));
   column.position.x=(lead-leadStart)*scale+travel*((-8-escortEnd)*scale/50);
+  lampsAtPosts.count=delivered>=6?6:delivered>=3?3:0;
+  for(let j=0;j<lampsAtPosts.count;j++){
+   const u=d?.defender(posts[j]);
+   lampsAtPosts.setColorAt(j,!u?dark:u.cd>u.card.interval-.13?firing:ready);
+  }
+  if(lampsAtPosts.count)lampsAtPosts.instanceColor!.needsUpdate=true;
   forts.forEach((fort,i)=>{
    fort.visible=delivered>i*3;
    fort.scale.y=Math.min(4,Math.max(.1,(delivered-i*3)*4/3));

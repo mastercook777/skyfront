@@ -389,6 +389,39 @@ export function createUnitModel(kind:UnitKind,enemy=false,field=false){
  rigs.set(root,{kind,aim:many(['aim0','aim1']),weapon:many(['weapon0','weapon1']),weaponZ:many(['weapon0','weapon1']).map(w=>w.position.z),muzzle:many(['muzzle0','muzzle1']),elev:get('elevation0')??null,tracks:many(['track-1','track1']),legs:many(['leg00','leg01','leg10','leg11']),knees:many(['knee00','knee01','knee10','knee11']),arms:many(['arm00','arm01','arm10','arm11']),troopers:many(['trooper0','trooper1']),radar:get('radar')??null,lastX:0,lastZ:0,phase:0,motion:0,shots:[],serial:0,initialized:false,aimed:false});
  return root;
 }
+// Rescue passengers occupy one seat each. Keep the same articulated model
+// from the field transmission through pickup and into the firing line.
+export function singleRifleman(root:T.Group,crew=false,radio=false){
+ const rig=rigs.get(root);
+ if(!rig||rig.kind!=='infantry')return;
+ rig.troopers[0].position.set(0,0,0);
+ rig.troopers[1].visible=false;
+ rig.muzzle.length=1;
+ rig.weapon[0].rotation.x=.78;
+ // Unit-specific webbing, flight survival kit and the signaller's whip aerial.
+ const body=group(rig.aim[0]),head=group(rig.aim[0].getObjectByName('helmet') as T.Group);
+ const tape=crew?gold:fieldBlue;
+ box(head,.072,.045,.31,tape,0,.163,0);
+ box(head,.27,.028,.05,graphite,0,.044,.181);
+ for(const s of [-1,1]){
+  box(head,.036,.056,.103,tape,s*.206,0,-.016);
+  box(body,.07,.32,.042,dark,s*.153,.18,.191);
+  box(body,.116,.156,.08,slate,s*.162,.08,.22);
+  box(body,.12,.04,.084,tape,s*.162,.126,.223);
+  box(body,.125,.22,.106,tape,s*.157,.254,.192).rotation.z=-s*.13;
+  box(body,.13,.035,.11,ivory,s*.157,.27,.192);
+  box(body,.06,.325,.09,graphite,s*.1,.2,-.33);
+ }
+ box(body,.2,.073,.04,dark,0,.24,.22);
+ box(body,.09,.03,.042,ivory,0,.24,.228);
+ if(radio){
+  box(body,.025,.52,.025,graphite,-.2,.58,-.25);
+  box(body,.035,.075,.035,signalGold,-.2,.83,-.25);
+  box(head,.04,.092,.098,graphite,-.218,0,0);
+  box(head,.018,.022,.225,slate,-.204,-.04,.094).rotation.x=.26;
+ }
+ consolidate(head,true);consolidate(body,true);
+}
 // Template geometries/materials live for the game session; dispose instance-only attachments.
 export function disposeUnit(root:T.Group,keep?:T.BufferGeometry){root.traverse(o=>{if(o instanceof T.Mesh&&o.geometry!==keep&&!o.geometry.userData.sharedArmy)o.geometry.dispose();});}
 const aimLocal=new T.Vector3();

@@ -1,3 +1,7 @@
+## v0.5.429 — Lifeline · Under fire
+
+- [English rescue review](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=rescue) adds two skippable field transmissions with live crews, an infantry fight at each site and a separate checkpoint journal. Sentries hold their firing steps, prioritize breaches and share emergency reinforcements across both roads. Kiln traffic follows the bend clear of the shoulder.
+
 ## v0.5.428 — Campaign PV · Faces and hands
 
 - [Watch Act VI](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=24) with staggered laughter, Rose typing and turning, and Ash lifting his helmet.

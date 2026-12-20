@@ -16,11 +16,11 @@ import {hqFireFactor,terrainSpeed} from './warfield-layout';
 import {fronts,frontGoal,captureAdvance,openSpawn} from './frontline';
 import {createBattleUnitModel,disposeUnit,unitMuzzle,updateUnitVisual,aimUnit} from './unit-art';
 import {createUnitHealth} from './unit-health';
-import type {Combat} from './combat';
+import type {Combat,Enemy} from './combat';
 import type {Territory} from './territory';
 import type {Match} from './match';
 import {dispatchSpawn,selectPost,TacticalDispatch} from './logistics';
-import {isWater,POST_X,HQ_X,LANES,deploymentBounds,walkable,routeStep,navigator,waypoint,type Navigator} from './map';
+import {isWater,POST_X,HQ_X,LANES,deploymentBounds,walkable,lineClear,routeStep,navigator,waypoint,type Navigator} from './map';
 
 export const deck=[
  {id:'infantry',weapon:'serviceRifle',name:'Infantry',icon:'INF',cost:40,time:2,hp:35,speed:5,range:7,damage:5,interval:.65,slots:1,desc:'Fast light squad'},
@@ -47,6 +47,8 @@ export function model(card:Card,enemy=false){return createBattleUnitModel(card.i
 function dispose(g:T.Group){disposeUnit(g);}
 const laneFor=(z:number)=>LANES.reduce((a,b)=>Math.abs(z-a)<=Math.abs(z-b)?a:b);
 export class Army {
+ // A scripted sentry can finish its approach under fire, then hold a sector.
+ fieldGuard?:(unit:Soldier)=>{face:number;target:Enemy|null}|undefined;
  fieldRange?:(unit:Soldier)=>number;
  fieldOrder?:(unit:Soldier)=>{x:number;z:number};
  get passengers(){return Array.from(this.carried.values());}
@@ -147,25 +149,38 @@ export class Army {
    u.cd=Math.max(0,u.cd-dt*(u.card.id==='repair'?u.squad?.repairRate??1:u.squad?.rate??1));
    if(u.hp<=0)continue;
    if(u.card.id==='heavyTank')combat.updateHeavyAA(u,combat.enemies,1,dt);
-   const target=combat.nearest(p.x,p.z,this.fieldRange?.(u)??u.card.range,canTarget(u.card.id,true),u.card.id);
+   const guard=this.fieldGuard?.(u);
+   const target=guard?guard.target:combat.nearest(p.x,p.z,this.fieldRange?.(u)??u.card.range,canTarget(u.card.id,true),u.card.id);
    const line=lines.find(f=>f.lane===laneFor(u.lane))!;const repairOrder=repairOrders?.get(u);const repair=match&&u.card.id==='repair'?this.groundCommand.repair(u,this.units,combat.enemies,territory.posts,1,groundHero):undefined,relief=localHQRelief(u,hqRelief,-1)&&hqRelief,rally=match&&!relief&&!repairOrder?this.groundCommand.counterOrder(u,1):undefined,post=(territory.posts).find(v=>v.z===line.lane),center={x:POST_X,z:line.lane},hostile=canCapture(u.card.id)&&(combat.enemies.some(v=>v.hp>0&&v.fall===0&&!v.carried&&!isAir(v.card.id)&&Math.hypot(v.root.position.x-center.x,v.root.position.z-center.z)<9)||!!groundHero&&Math.hypot(groundHero.x-center.x,groundHero.z-center.z)<9),capturing=!relief&&!repairOrder&&!!post&&captureOpportunity(u,center,line.owned,hostile,!!rally,!!u.assault),captureCenter=this.fieldOrder?undefined:repairOrder??(capturing?center:undefined),captureGoal=captureCenter?this.groundCommand.captureNav.goal(u,captureCenter,repairOrder?CAPTURE_RADIUS:OUTPOST_CAPTURE_RADIUS,dt,1,this.units.filter(v=>v.hp>0&&!v.carried&&!v.fall)):undefined,order=this.fieldOrder?{...this.fieldOrder(u),guard:true,assault:false}:repair??(relief?{...relief,guard:true,assault:false}:captureCenter?{...(captureGoal??p),guard:true,assault:false}:rally??frontGoal(u,line,1));u.frontGuard=order.guard&&!repair&&!relief&&!captureCenter;if(match){const task:GroundTask=repair?.task??(relief?'hq-defense':repairOrder?'repair-site':capturing?'capture':rally?'rally':this.groundCommand.transferring(u)?'reinforce':order.guard?'guard':order.assault?'siege':line.owned?'advance':'capture');this.groundCommand.task(u,task,this.report.ai.blue,repair?.exposed);}u.assault=order.assault;let tx=order.x,tz=order.z;
+   const stationed=guard&&Math.hypot(tx-p.x,tz-p.z)<.065;
+   if(stationed){
+    const face=target?Math.atan2(target.root.position.x-p.x,target.root.position.z-p.z):guard.face;
+    const delta=Math.atan2(Math.sin(face-u.heading),Math.cos(face-u.heading));
+    u.heading+=delta*(1-Math.exp(-9*dt));u.root.rotation.y=u.heading;
+    if(!target){aimUnit(u.root,new T.Vector3(p.x+8*Math.sin(u.heading),p.y+1,p.z+8*Math.cos(u.heading)));continue;}
+   }
    if(u.card.id==='repair'){
     const ally=this.units.filter(a=>a!==u&&a.hp>0&&a.fall===0&&!isAir(a.card.id)&&a.hp<a.card.hp&&Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<u.card.range).sort((a,b)=>a.hp/a.card.hp-b.hp/b.card.hp)[0];
     if(ally){const aim=ally.root.position.clone().add(new T.Vector3(0,1,0));aimUnit(u.root,aim);if(u.cd===0){const before=ally.hp;ally.hp=Math.min(ally.card.hp,ally.hp+8);this.report.add('blue',u.card.id,'healing',ally.hp-before);u.cd=u.card.interval;combat.fireArmyWeapon(u,aim,false);}if(!repair||repair.task!=='evade'&&Math.hypot(p.x-repair.x,p.z-repair.z)<2.5)continue;}
    }else if(target){
-    const q=target.root.position;u.heading=Math.atan2(q.x-p.x,q.z-p.z);u.root.rotation.y=u.heading;const aim=q.clone().add(new T.Vector3(0,('hero' in target?!target.ground:isAir(target.card.id))?0:1,0));aimUnit(u.root,aim);
+    const q=target.root.position;
+    if(!guard){u.heading=Math.atan2(q.x-p.x,q.z-p.z);u.root.rotation.y=u.heading;}
+    const aim=q.clone().add(new T.Vector3(0,('hero' in target?!target.ground:isAir(target.card.id))?0:1,0));aimUnit(u.root,aim);
     if(u.cd===0){u.cd=u.card.interval/(aura&&Math.hypot(x-p.x,z-p.z)<12?1.15:1);combat.fireArmyWeapon(u,aim,false);combat.damageEnemy(target,unitDamage(u.card.damage,u.card.id,'hero' in target?!target.ground:isAir(target.card.id),'card' in target?target.card.id:'hero'),u.card.id);}
-    if(!(captureCenter?Math.hypot(p.x-captureCenter.x,p.z-captureCenter.z)>(repairOrder?CAPTURE_RADIUS:OUTPOST_CAPTURE_RADIUS)-.25&&Math.hypot(q.x-p.x,q.z-p.z)>3.8:captureAdvance(u,line,Math.hypot(q.x-p.x,q.z-p.z))))continue;
+    if(stationed)continue;
+    if(!guard&&!(captureCenter?Math.hypot(p.x-captureCenter.x,p.z-captureCenter.z)>(repairOrder?CAPTURE_RADIUS:OUTPOST_CAPTURE_RADIUS)-.25&&Math.hypot(q.x-p.x,q.z-p.z)>3.8:captureAdvance(u,line,Math.hypot(q.x-p.x,q.z-p.z))))continue;
    }
    const hqFactor=hqFireFactor(Math.hypot(p.x-HQ_X,p.z),u.card.range,u.card.id==='artillery');
    if(match&&u.card.damage>0&&hqFactor>0){const aim=new T.Vector3(HQ_X,2,0);aimUnit(u.root,aim);if(u.cd===0){u.cd=u.card.interval;combat.fireArmyWeapon(u,aim,false);combat.damageHQ(match,'orange',u.card.damage*hqFactor,'ground',u.card.id);}continue;}
    const formation=order.guard?order:groupGoal(u,this.units,1,tx,tz,order.assault,walkable);tx=formation.x;tz=formation.z;
    // Route west-bank units to a bridge before advancing east.
-   const wp=captureCenter&&(!captureGoal||Math.hypot(p.x-captureGoal.x,p.z-captureGoal.z)<.08)?null:waypoint(u.nav,p.x,p.z,tx,tz,dt);if(!wp)continue;tx=wp.x;tz=wp.z;
+   // Do not reacquire a rounded navigation cell after reaching the actual post.
+   const direct=guard&&Math.hypot(tx-p.x,tz-p.z)<9&&lineClear(p,order);
+   const wp=direct?order:captureCenter&&(!captureGoal||Math.hypot(p.x-captureGoal.x,p.z-captureGoal.z)<.08)?null:waypoint(u.nav,p.x,p.z,tx,tz,dt);if(!wp)continue;tx=wp.x;tz=wp.z;
    // Local spacing prevents a stack of overlapping deployed units.
    let ax=0,az=0;
    for(const a of this.units){if(a===u||a.hp<=0||isAir(a.card.id))continue;const sx=p.x-a.root.position.x,sz=p.z-a.root.position.z,d=Math.hypot(sx,sz),spacing=unitSpacing(u.card.id,a.card.id);if(d>.05&&d<spacing){ax+=sx/d*(spacing-d)*.45;az+=sz/d*(spacing-d)*.45;}}
-   {const next=routeStep(u.nav,p.x,p.z,wp,(repair?.speed??(captureCenter?u.card.speed:groupSpeed(u,this.units,1)))*terrainSpeed(p.x,p.z,u.card.id)*(u.squad?.speed??1)*dt,captureCenter?0:ax,captureCenter?0:az);const mx=next.x-p.x,mz=next.z-p.z;p.x=next.x;p.z=next.z;if(Math.hypot(mx,mz)>.001){combat.fx.march(u.root,dt,u.card.id!=='infantry'&&u.card.id!=='rocket');const heading=Math.atan2(mx,mz);u.heading+=Math.atan2(Math.sin(heading-u.heading),Math.cos(heading-u.heading))*(1-Math.exp(-10*dt));u.root.rotation.y=u.heading;}}
+   {const next=routeStep(u.nav,p.x,p.z,wp,(repair?.speed??(captureCenter?u.card.speed:groupSpeed(u,this.units,1)))*terrainSpeed(p.x,p.z,u.card.id)*(u.squad?.speed??1)*dt,captureCenter||direct?0:ax,captureCenter||direct?0:az);const mx=next.x-p.x,mz=next.z-p.z;p.x=next.x;p.z=next.z;if(Math.hypot(mx,mz)>.001){combat.fx.march(u.root,dt,u.card.id!=='infantry'&&u.card.id!=='rocket');const heading=Math.atan2(mx,mz);u.heading+=Math.atan2(Math.sin(heading-u.heading),Math.cos(heading-u.heading))*(1-Math.exp(-10*dt));u.root.rotation.y=u.heading;}}
   }finally{updateUnitVisual(u.root,dt,u.fall===0);}}
   this.pruneLosses(combat);
  }

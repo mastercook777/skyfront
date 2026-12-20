@@ -1,4 +1,4 @@
-# Current handoff — v0.5.428
+# Current handoff — v0.5.429
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -8,7 +8,7 @@ Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [
 
 ## Lifeline · Red Span Valley · 2026-12-20
 
-[Campaign review](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=zh) retains tactical controls and adds terrain clearance, two distinct rescues, staged fortifications, four counterattacks and a playable convoy crossing. A separate v2 journal leaves the prior run intact. Production build and 944 tests passed. Local Chrome reached the report, refit, SIM and persisted return. Physical phones and controller feel still need producer review. [Mission notes](narrative/LIFELINE.md) · [Baseline](https://mastercook777.github.io/skyfront/?preview=lifeline) · [Survey](https://mastercook777.github.io/skyfront/red-span.html).
+[English rescue review](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=rescue) opens a fresh journal and preserves prior saves. Watch the ridge under fire and the crew extracting at the wreck. Check the skip handoff, bay lights, sentry stability and Kiln road. Production build, simulated touch framing and movement tests passed. Physical phones and controller feel await review. [Mission notes](narrative/LIFELINE.md) · [Baseline](https://mastercook777.github.io/skyfront/?preview=lifeline) · [Survey](https://mastercook777.github.io/skyfront/red-span.html).
 
 ## Act IV · 2026-12-20
 

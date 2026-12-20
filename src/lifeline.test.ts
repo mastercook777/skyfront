@@ -213,3 +213,64 @@ it('runs both lifts with live squads, restores each front and releases the enlar
  expect(walkable(first.x,first.z)).toBe(false);
  expect(landingPoint(first.x,first.z)).toBeNull();
 },30000);
+
+it('holds individual sentry positions at 30, 60 and 120 Hz after moving in, firing and standing down',()=>{
+ const scene=new T.Scene(),army=new Army(scene,new T.Group()),combat=new Combat(scene),post=new Territory(scene,'TRANSIT HUB');
+ // Only the smoke sprite texture needs a browser canvas.
+ vi.stubGlobal('document',{createElement:()=>({getContext:()=>({
+  createRadialGradient:()=>({addColorStop(){}}),fillRect(){}
+ })})});
+ const map=(()=>{try{return valley.build(scene);}finally{vi.unstubAllGlobals();}})();
+ const release=useScenario(map.field);
+ try{
+  const d=new Director(army,combat,post,checkpoint('hold',{delivered:6,seconds:180,kills:16,losses:0}),()=>{},valley);
+  for(const rate of [30,60,120]){
+   const step=()=>army.update(1/rate,0,0,true,combat,post);
+   for(const [i,u] of army.units.entries()){
+    u.root.position.set(i%3-1,0,i<3?-1:1);
+   }
+   for(let i=0;i<rate*3;i++)step();
+   const atRest=army.units.map(u=>u.root.position.clone());
+   for(const [i,p] of atRest.entries()){
+    const s=valley.slots.flat()[i];
+    expect(Math.hypot(p.x-s.x,p.z-s.z)).toBeLessThan(.07);
+   }
+   const drift=army.units.map(()=>0);
+   for(let i=0;i<rate*8;i++){
+    if(i===2*rate)d.sendWave();
+    if(i===4*rate)combat.clear();
+    step();
+    for(const [k,u] of army.units.entries())drift[k]+=atRest[k].distanceTo(u.root.position);
+   }
+   expect(drift).toEqual([0,0,0,0,0,0]);
+   expect(Math.sin(army.units[0].heading)).toBeCloseTo(-1);
+   expect(Math.cos(army.units[3].heading)).toBeGreaterThan(.85);
+  }
+  d.sendWave();
+  const u=army.units[1],[a,b]=combat.enemies;
+  a.root.position.set(-13,0,0);b.root.position.set(-14,0,0);
+  expect(army.fieldGuard!(u)?.target).toBe(a);
+  b.root.position.x=-12.9;
+  expect(army.fieldGuard!(u)?.target).toBe(a);
+  b.root.position.x=4.8;
+  expect(army.fieldGuard!(u)?.target).toBe(b);
+  // The second wave used to stall on the shoulder at (10,26) at 18 and 67 Hz.
+  combat.clear();d.wave=2;
+  for(const rate of [18,30,60,67,120]){
+   d.sendWave();
+   for(let i=0;i<rate*23;i++)combat.update(1/rate,-100,0,false,0,0,[]);
+   for(const e of combat.enemies)expect(Math.hypot(e.root.position.x,e.root.position.z)).toBeLessThan(5);
+   combat.clear();
+  }
+  // The relief section covers both roads without inflating the rescue count.
+  for(const unit of army.units)unit.hp=0;
+  army.pruneLosses(combat);combat.clear();d.tick(.05,{x:0,z:0},0);
+  expect(d.waiting).toHaveLength(3);
+  for(let i=0;i<3;i++){expect(army.pickup(d.pad.x,d.pad.z,true,post)).toBe(true);d.pickup();}
+  expect(army.drop(0,0,true,5)).toBe(true);d.drop({x:0,z:0});
+  for(let i=0;i<180;i++)army.update(1/60,0,0,true,combat,post);
+  d.tick(.1,{x:0,z:0},0);
+  expect(valley.slots.map(row=>row.filter(slot=>d.defender(slot)).length)).toEqual([2,1]);
+  expect(d.rescued).toBe(6);map.update(.1,0,d);
+ }finally{release();}
+},30000);

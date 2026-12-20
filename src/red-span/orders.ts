@@ -10,12 +10,12 @@ const fronts=[
 const transmissions={
  convoy:tr('LEAD TRUCK  /  Our escort took a hit! Tanks on the bridge!','头车  /  护卫车中弹！桥头有坦克，后面的车别再往前开了！'),
  counter:tr('ASH  /  Stay under cover. More armor on the span.','阿什  /  司机进掩体！桥上还有装甲车。'),
- guns:tr('HIGHWATCH  /  The viaduct is gone. Their guns have our range!','雷达站  /  高架桥断了。对岸的炮已经打到站里了！'),
+ guns:tr('HIGHWATCH  /  Battery below the broken span. Take out those guns!','雷达站  /  高架桥断了。对岸的炮已经打到站里了！'),
  ridge:tr('HIGHWATCH  /  Three of us left. We’re by the dish.','雷达站  /  还有三个人，都在天线南面。信号灯亮了。'),
  home:tr('ROSE  /  East Freight has no garrison. Get those rifles across.','罗丝  /  东货站已经无人驻守。把他们送过去，先守住桥口。'),
  relay:tr('HIGHWATCH  /  We have the west gate. Getting the radio up.','雷达班  /  西侧工事就位。掩护我们把货站电台接起来！'),
- wreck:tr('LIFTER 06  /  We went down in the pines. The road’s buried.','运输六号  /  我们迫降在林谷，塌方封住了山路。看黑烟！'),
- evac:tr('LIFTER 06  /  Three crew behind the tail. Come in low!','运输六号  /  三名机组人员都在机尾后面。我们看见你了！'),
+ wreck:tr('LIFTER 06  /  Follow the smoke north. We’re behind the tail.','运输六号  /  我们迫降在林谷，塌方封住了山路。看黑烟！'),
+ evac:tr('LIFTER 06  /  We see you, Ash. Bringing the last man out!','运输六号  /  三名机组人员都在机尾后面。我们看见你了！'),
  pursuit:tr('ROSE  /  Flak on the north road. Swing west over the river!','罗丝  /  北面公路出现防空车！可以往西绕，沿河谷回来。'),
  back:tr('LIFTER 06  /  We’ll cover the mill road. Get that convoy moving!','运输六号  /  南边交给我们。车队还在等，别让他们白等。'),
  reserve:tr('ROSE  /  Post silent. Bring up the convoy’s rear guard.','罗丝  /  据点失联了。去西岸车队接后卫班！'),
@@ -65,7 +65,8 @@ export function orders(d:Director,p:Point,form:number,cargo:number,keys:string[]
   if(!d.second){cue='home';radio=transmissions.home;}
  }else if(beat==='stand'&&b.delay>0){
   title=fronts[d.wave-1]+'  ·  '+Math.ceil(b.delay)+' s';
-  hint=tr('Regroup at the yard  ·  Repair inside the ring','回货站整队  ·  圈内可维修');
+  const [west,south]=d.valley!.slots.map(row=>row.filter(s=>d.defender(s)).length);
+  hint=zh?'西侧 '+west+'   南侧 '+south+'  ·  圈内可维修':'West '+west+'   /   South '+south+'  ·  Regroup for repairs';
  }else if(foe){
   strike(beat==='relay'?tr('Cover the radio team','掩护通信班'):beat==='pursuit'?tr('Clear the north road','击退北路追兵'):beat==='intercept'?tr('Break the ambush','击破桥面伏兵'):fronts[d.wave-1]);
  }else if(b.escort){

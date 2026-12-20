@@ -26,6 +26,7 @@ export class LifelineField{
  readonly launch:boolean;
  private stage:ReturnType<typeof checkpoint>;
  director!:Director;
+ readonly feed?:InstanceType<Valley["RescueFeed"]>;
  readonly focus?:InstanceType<Valley["FlightFocus"]>;
  private hud=document.createElement('section');
  private target=document.createElement('div');
@@ -44,6 +45,7 @@ export class LifelineField{
   if(valley){
    this.focus=new valley.FlightFocus();
    const map=valley.build(scene);
+   this.feed=new valley.RescueFeed(scope,scene,game);
    scope.own(useScenario(map.field));
    this.animate=(dt,travel=0)=>map.update(dt,travel,this.director);
   }else{scope.own(useScenario(corridor));this.animate=buildCorridor(scene);}
@@ -72,6 +74,9 @@ export class LifelineField{
  update(p:Point,form:number,army:Army,combat:Combat,camera:T.Camera,clear:()=>void){
   const d=this.director;
   if(this.frozen)return;
+  if(combat.hp>0&&this.feed?.begin(d)){
+   this.ring.visible=false;clear();return;
+  }
   if(d.outcome!=='playing'){
    clear();battleAudio.flight(0,false,0);this.ring.visible=false;
    this.hud.textContent='';this.game.dataset.final=d.outcome;this.end.hidden=false;
