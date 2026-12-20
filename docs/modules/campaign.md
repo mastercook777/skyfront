@@ -2,6 +2,10 @@
 
 [Narrative](../narrative/README.md) owns lore. [Development record](https://mastercook777.github.io/skyfront/campaign-development.html) owns evidence. The following December 19–20 planning and F0 notes describe the baseline before v0.5.414. Producer review is pending.
 
+## v0.5.416 · prologue rehearsal
+
+[Title with PV](https://mastercook777.github.io/skyfront/?preview=lifeline-pv) uses a separate journal through the entire single-document run. Only intro imports the [realtime player](campaign-pv.md). The 11-beat chart remains the fallback. Both call the same deployment route, with no change to control, mission rules, progression or historical replay.
+
 ## v0.5.414 · opt-in implementation
 
 [Play Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline) through the single-document entry. Story uses the [cue register](lifeline-cues.md), production LiveSortie, then a dedicated single bridge and freight terminal with shared A*, collisions, production units, controls, supply and combat. One active scenario owns navigation until SceneScope disposal. No rival hero, production cycle, competitive clock, HQ result or upgrade offers. Standard Vanguard, infantry and tank support. Wrong drops are blocked, reserve infantry refill at the west pad. Seven assaults, 42 s continuous loss or blockade without a garrison to fail, actual supply, surviving delivered infantry and no hostiles to win.

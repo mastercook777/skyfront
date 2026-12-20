@@ -2,7 +2,7 @@ name: Campaign F0 browser review
 on:
   push:
     branches: [main]
-    paths: ['src/lifeline*','e2e/lifeline*','src/map.ts','src/army.ts','src/territory.ts','src/world.ts','src/repair-sites.ts','public/workspace.*','src/campaign-f0*','src/campaign-prep*','src/campaign-progress*','src/entry.ts','src/hangar.ts','src/sortie.ts','src/sortie-title.css','src/hero.ts','e2e/campaign-prep.spec.ts','src/main.ts','src/combat.ts','src/live-sortie.ts','campaign-lab.html','e2e/campaign-f0.spec.ts','.github/workflows/campaign-f0-review.yml']
+    paths: ['src/pv/**','campaign-pv-studio.html','e2e/campaign-pv*.ts','src/lifeline*','e2e/lifeline*','src/map.ts','src/army.ts','src/territory.ts','src/world.ts','src/repair-sites.ts','public/workspace.*','src/campaign-f0*','src/campaign-prep*','src/campaign-progress*','src/entry.ts','src/hangar.ts','src/sortie.ts','src/sortie-title.css','src/hero.ts','e2e/campaign-prep.spec.ts','src/main.ts','src/combat.ts','src/live-sortie.ts','campaign-lab.html','e2e/campaign-f0.spec.ts','.github/workflows/campaign-f0-review.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,6 +18,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/campaign-pv.spec.ts e2e/campaign-pv-record.spec.ts --workers=1 --output=test-results/pv
       - run: npx playwright test e2e/campaign-prep.spec.ts --project=desktop --workers=1
       - run: npx playwright test e2e/campaign-f0.spec.ts --workers=1
       - uses: actions/upload-artifact@v4

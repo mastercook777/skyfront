@@ -1,6 +1,9 @@
 import {newCampaign,recordMissionResult,snapshot,validateProfile,type Profile} from './campaign-progress';
 
 export const LIFE_KEY='skyfront.campaign.lifeline-review.v1';
+export const PV_KEY='skyfront.campaign.lifeline-pv.v1';
+// The runtime preserves the outer URL across story, battle, replay, Hub and SIM.
+export const pvReview=typeof location!=='undefined'&&new URL(location.href).searchParams.get('preview')==='lifeline-pv';
 export const TITLE='./sortie.html?mode=game&preview=title&campaignPreview=1';
 export const HUB='./hangar.html?campaignPrep=1&life=1&view=operation';
 export const FIELD='./game.html?life=1';
@@ -11,7 +14,7 @@ export const emptyStats=():Stats=>({delivered:0,seconds:0,losses:0,kills:0});
 export const checkpoint=(phase:Phase='arrival',stats=emptyStats())=>({
  map:1,seed:72011,kit:snapshot(newCampaign()),phase,stats
 });
-export type Save={version:1;profile:Profile;step:'intro'|'launch'|'field'|'report'|'home';beat:number;safe:ReturnType<typeof checkpoint>;report?:Stats};
+export type Save={version:1;profile:Profile;step:'intro'|'launch'|'field'|'report'|'home';beat:number;pv?:{version:1;shot:string};safe:ReturnType<typeof checkpoint>;report?:Stats};
 export const fresh=():Save=>({version:1,profile:newCampaign(),step:'intro',beat:0,safe:checkpoint()});
 const natural=(v:number)=>Number.isSafeInteger(v)&&v>=0;
 const statsOK=(s:Stats)=>s&&natural(s.delivered)&&natural(s.losses)&&natural(s.kills)&&Number.isFinite(s.seconds)&&s.seconds>=0;
@@ -42,10 +45,10 @@ type Store=Pick<Storage,'getItem'|'setItem'>;
 export class Journal{
  private previous:string|null|undefined;
  private pending?:Save;
- constructor(private store:()=>Store=()=>localStorage){}
+ constructor(private store:()=>Store=()=>localStorage,private key=LIFE_KEY){}
  read(){
   if(this.pending)return this.pending;
-  try{this.previous=this.store().getItem(LIFE_KEY);return decode(this.previous);}
+  try{this.previous=this.store().getItem(this.key);return decode(this.previous);}
   catch{return null;}
  }
  write(next:Save){
@@ -56,13 +59,13 @@ export class Journal{
   if(!this.pending)return true;
   try{
    const db=this.store();
-   if(this.previous===undefined||db.getItem(LIFE_KEY)!==this.previous||!decode(this.previous))return false;
+   if(this.previous===undefined||db.getItem(this.key)!==this.previous||!decode(this.previous))return false;
    const raw=JSON.stringify(this.pending);
-   db.setItem(LIFE_KEY,raw);this.previous=raw;this.pending=undefined;return true;
+   db.setItem(this.key,raw);this.previous=raw;this.pending=undefined;return true;
   }catch{return false;}
  }
 }
-const journal=new Journal();
+const journal=new Journal(undefined,pvReview?PV_KEY:LIFE_KEY);
 export const current=()=>journal.read();
 export function persist(s:Save){
  if(journal.write(s)){document.getElementById('life-unsaved')?.remove();return true;}

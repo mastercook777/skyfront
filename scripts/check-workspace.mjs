@@ -25,6 +25,10 @@ console.log('Workspace destinations and JS syntax verified');
 
 import {execFileSync} from 'node:child_process';
 assert.ok(ids.includes('campaign-pv'));
+for(const href of ['./campaign-pv-studio.html','./?preview=lifeline-pv']){
+ assert.ok(html.includes('href="'+href+'"'));
+ assert.ok(readFileSync('public/campaign-pv.html','utf8').includes('href="'+href+'"'));
+}
 assert.ok(campaign.includes('href="./campaign-pv.html"'));
 new Script(readFileSync('public/campaign-pv.js','utf8'));
 assert.ok(existsSync('docs/briefs/campaign-pv.md'));

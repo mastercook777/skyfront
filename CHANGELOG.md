@@ -1,3 +1,8 @@
+## v0.5.416 — The Sky We Shared
+
+- Review seven acts and 28 realtime shots in Campaign PV Studio, with separate Chinese and English cues, local media trials and a report export.
+- Choose Campaign at `?preview=lifeline-pv` for a separate Red Span rehearsal. Default opening, Free Play and the original Lifeline journal remain unchanged.
+
 ## v0.5.415 — Lifeline resupply
 
 - Keep pickup, cargo count and drop instructions visible at low health during a relief flight.

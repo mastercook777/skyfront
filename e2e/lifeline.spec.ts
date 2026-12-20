@@ -2,7 +2,8 @@ import {recordFlight} from './lifeline-record';
 import {test,expect,type Page} from '@playwright/test';
 
 const url=process.env.LIFE_URL||'/?preview=lifeline';
-const key='skyfront.campaign.lifeline-review.v1';
+const pv=url.includes('preview=lifeline-pv');
+const key=pv?'skyfront.campaign.lifeline-pv.v1':'skyfront.campaign.lifeline-review.v1';
 const read=(page:Page)=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),key);
 const title=async(page:Page)=>{
  await page.locator('#title-campaign').click({timeout:60000});
@@ -43,7 +44,12 @@ test('Lifeline first flight, refit and persistent return',async({page},info)=>{
  });
  const start=Date.now();
  await page.goto(url);await title(page);console.log('title input ms',Date.now()-start);
- await page.locator('#life-story aside').waitFor({timeout:40000});
+ await page.locator(pv?'#life-story canvas[data-shot="01"]':'#life-story aside').waitFor({timeout:40000});
+ if(pv&&process.env.LIFE_FULL){
+  await expect(page.locator('#life-story canvas')).toHaveAttribute('data-shot','28',{timeout:320000});
+  expect((await read(page)).step).toBe('intro');
+  expect(await page.evaluate(()=>localStorage.getItem('skyfront.campaign.lifeline-review.v1'))).toBeNull();
+ }
  await shot('01-story');
  if(!process.env.LIFE_FULL)await page.locator('#life-story button').click();
  await field(page);
@@ -148,9 +154,9 @@ test('mobile landscape, portrait, two fingers and isolated reset',async({page},i
  await expect(page.locator('#title-campaign')).toBeVisible({timeout:50000});
  await page.goto(new URL('./workspace.html#campaign',page.url()).href);
  await page.evaluate(()=>localStorage.setItem('skyfront.campaign.prep-review.v1','sentinel'));
- page.once('dialog',d=>d.dismiss());await page.locator('#reset-life').click();
+ page.once('dialog',d=>d.dismiss());await page.locator(pv?'#reset-pv':'#reset-life').click();
  expect((await read(page)).step).toBe('field');
- page.once('dialog',d=>d.accept());await page.locator('#reset-life').click();
+ page.once('dialog',d=>d.accept());await page.locator(pv?'#reset-pv':'#reset-life').click();
  expect(await read(page)).toBeNull();
  expect(await page.evaluate(()=>localStorage.getItem('skyfront.campaign.prep-review.v1'))).toBe('sentinel');
 });

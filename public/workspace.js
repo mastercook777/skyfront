@@ -1,4 +1,10 @@
 (()=>{'use strict';
+document.querySelector('#reset-pv')?.addEventListener('click',()=>{
+ if(!confirm('仅重置本浏览器的 PV 联调进度、战报与整备，继续吗？'))return;
+ const status=document.querySelector('#reset-pv-result');
+ try{localStorage.removeItem('skyfront.campaign.lifeline-pv.v1');status.textContent='PV 联调档已重置，请重新打开联调入口。';}
+ catch{status.textContent='浏览器存储不可用，未能重置。';}
+});
 document.querySelector('#reset-life')?.addEventListener('click',()=>{
  if(!confirm('仅删除本浏览器《生命线》候选的序章进度、战报、改装及编成。正式档、整备样本及 Free Play 均保留。确认删除？'))return;
  const status=document.querySelector('#reset-life-result');

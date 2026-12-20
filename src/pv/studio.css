@@ -1,0 +1,30 @@
+*{box-sizing:border-box}body{margin:0;background:#0a111a;color:#e9eff3;font:14px/1.55 system-ui,sans-serif;--muted:#a2b4c3;--accent:#ffd28c;--edge:#2a3a4b;color-scheme:dark}
+#studio{max-width:1640px;margin:auto;padding:0 3vw 3vw}
+header,nav,.transport,.caption,h3,label{display:flex;align-items:center;gap:12px}
+header{height:74px;border-bottom:1px solid var(--edge);margin-bottom:23px}
+header b{letter-spacing:.13em;color:#e6f4ff}i,em{font-style:normal;color:var(--accent)}
+nav{margin-left:auto;gap:1.6em}a{color:#aecadc;text-decoration:none}a:hover{color:white}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,23%);gap:2vw}
+section{min-width:0}aside{border-left:1px solid var(--edge);padding-left:1.7vw}
+#screen{background:#000;position:relative;aspect-ratio:16/9;overflow:hidden}
+canvas,#poster{width:100%;height:100%;display:block;object-fit:contain;cursor:pointer}
+#screen.expanded{position:fixed;inset:0;z-index:3;width:100vw;height:100dvh}
+#poster{position:absolute;inset:0;border:0;border-radius:0;background:linear-gradient(115deg,#081930c9,#09234e40),url('/op/sortie/sky-hd.webp') center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8em;font-size:clamp(9px,1vw,16px);letter-spacing:.26em;color:#fff}
+#poster[hidden]{display:none}#poster b{margin-top:2em;color:#192837;background:var(--accent);padding:.8em 2em;letter-spacing:.12em;border-radius:3px}
+#poster strong{font:600 clamp(22px,3.3vw,65px) serif;letter-spacing:.2em;text-shadow:0 3px 18px #04233c}
+button,select,summary{font:inherit;cursor:pointer}button,select{background:#142131;border:1px solid var(--edge);border-radius:4px;color:#cfdeec;padding:7px 11px;min-height:37px}
+button:hover,button[aria-pressed=true],#play{color:var(--accent);border-color:#d9b47888;background:#352f2a}
+.transport,.caption{margin:12px 0;gap:6px;flex-wrap:wrap}output,small,em,.transport button,#cuts{font:13px ui-monospace,Consolas,monospace}
+output{color:var(--accent);margin:0 auto 0 9px}small,#axis,#note,details{color:var(--muted)}
+input{accent-color:var(--accent);max-width:100%}input[type=range]{cursor:pointer;margin:0;width:100%}
+#cuts{display:flex;gap:2px}#cuts button{padding:0;flex-basis:0;min-width:0;border-radius:1px;min-height:33px;font-size:12px}
+.caption{border-top:1px solid var(--edge);margin-top:21px;padding-top:16px}.caption strong{font-size:18px;margin-right:8px}#restart{margin-left:auto}
+h3{font-size:14px;justify-content:space-between;margin:24px 0 11px}h3:first-child{margin-top:0}
+#acts{display:grid;grid-template-columns:1fr 1fr;gap:5px}#acts button{font-size:12px;text-align:left;padding:5px 7px}
+#assets{font:13px/2 system-ui;color:#9bd6e1}#axis{font-size:13px;margin:6px 0}
+label{font-size:13px;display:grid;grid-template-columns:44px 1fr 44px;min-height:28px}label span{font-size:12px;color:var(--muted);text-align:right}
+details{margin:17px 0;padding-top:12px;border-top:1px solid var(--edge)}details input,details select{margin:8px 0}
+#report{width:100%;color:#bad9ea}
+@media(max-width:1040px){.workspace{display:block}aside{border:0;padding:12px 0}#acts{grid-template-columns:repeat(auto-fit,minmax(147px,1fr))}#studio{max-width:870px}header{height:56px;margin-bottom:12px}.transport{gap:4px}.transport button{padding:5px 9px;min-height:40px}}
+@media(max-width:680px){header{height:auto;padding:13px 0;flex-wrap:wrap;gap:6px}nav{margin:0;width:100%;font-size:12px}header b{font-size:12px}header small{margin-left:auto;font-size:11px}#cuts{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}#cuts button{min-height:37px}output{order:-1;width:100%;margin:3px 0}#screen{position:sticky;top:0;z-index:1}.caption strong{font-size:16px}.caption small{width:100%;order:3}#restart{margin-left:0;font-size:12px}.transport button{flex-grow:1}#poster b{margin-top:.5em}}
+@media(max-height:540px) and (orientation:landscape){header{display:none}.workspace{display:grid;grid-template-columns:66% 32%}#studio{padding:6px}#screen{max-height:72dvh;margin:auto}.transport{margin:5px 0}.transport button{font-size:11px;padding:3px 6px;min-height:34px}output{width:auto;font-size:11px}.caption{margin-top:8px}#cuts{display:grid;grid-template-columns:repeat(14,1fr)}#acts{grid-template-columns:1fr 1fr}aside{padding:0}}

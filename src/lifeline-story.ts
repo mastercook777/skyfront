@@ -1,6 +1,6 @@
 import type {SceneScope} from './scene-scope';
 import {transitionTo,prefetchScene} from './scene-transit';
-import {current,persist,TITLE,HUB,FIELD,type Save} from './lifeline-save';
+import {pvReview,current,persist,TITLE,HUB,FIELD,type Save} from './lifeline-save';
 import {menuPad} from './lifeline-pad';
 import {audioContext} from './runtime-audio';
 import './lifeline.css';
@@ -31,6 +31,23 @@ export function mountStory(scope:SceneScope,route:URL,film?:string){
  if(save.step==='field'||save.step==='launch'){go(FIELD);return;}
  if(save.step==='report'){report(root,save,false);menuPad(scope,root);return;}
  prefetchScene(FIELD);
+ if(pvReview&&!film){
+  const fallback=()=>{if(scope.active)chartIntro(scope,root,save,go)};
+  // Keep the existing skippable chart local if the edit chunk cannot load.
+  root.innerHTML='<article>072 &nbsp; / &nbsp; CONNECTING…</article><button data-back>SKIP ›</button>';
+  let claimed=false;
+  const launch=()=>{if(scope.active){persist({...save,step:'launch'});go(FIELD)}};
+  root.querySelector('button')!.onclick=()=>{if(!claimed){claimed=true;launch()}};
+  scope.later(()=>{if(!claimed){claimed=true;fallback()}},13000);
+  void import('./pv/story').then(m=>{
+   if(claimed||!scope.active)return;
+   claimed=true;m.intro(scope,root,save,launch,fallback);
+  },()=>{if(!claimed){claimed=true;fallback()}});
+  return;
+ }
+ chartIntro(scope,root,save,go,film);
+}
+function chartIntro(scope:SceneScope,root:HTMLElement,save:Save,go:(url:string)=>void,film?:string){
  root.innerHTML=`<div class="life-sea"></div><canvas width="1600" height="900"></canvas>
  <header>SKYFRONT &nbsp; / &nbsp; PART I <b>01 &nbsp; LIFELINE</b></header>
  <aside><b></b><p></p><progress max="1"></progress></aside><button data-back>SKIP ›</button>`;

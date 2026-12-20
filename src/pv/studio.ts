@@ -1,0 +1,107 @@
+import {SceneScope} from '../scene-scope';
+import {acts,at,byId,clock,end,en,shots,validate,zh,type Shot} from './edit';
+import {buses,type Bus} from './mix';
+import {setup} from './registry';
+import {Player} from './player';
+import './studio.css';
+declare const __SKYFRONT_VERSION__:string;
+const build=__SKYFRONT_VERSION__;
+const owner=new SceneScope(),root=document.getElementById('studio')!;
+const el=<T extends HTMLElement=HTMLButtonElement>(id:string)=>document.getElementById(id) as T;
+const url=new URL(location.href),first=byId((url.searchParams.get('shot')??'01').padStart(2,'0'))??shots[0];
+const names=['旁白','无线电','音乐','环境','特效'];
+root.innerHTML=`
+<header><b>◢ &nbsp; SKYFRONT <i>/</i> PV STUDIO</b><small>R1　·　v${build}</small><nav><a href="./campaign-pv.html">制作记录 ↗</a><a href="./?preview=lifeline-pv">联调 Lifeline ↗</a></nav></header>
+<div class="workspace"><section>
+<div id="screen"><canvas aria-label="我们曾共享的天空"></canvas><button id="poster"><span>SKYFRONT　 /　 CAMPAIGN PROLOGUE</span><strong>我们曾共享的天空</strong><span>THE SKY WE SHARED</span><b>▶　开始试映</b></button></div>
+<div class="transport"><button id="prev" title="上一镜">|◀</button><button id="back" title="退一帧">−1f</button><button id="play">播放</button><button id="step" title="进一帧">+1f</button><button id="next" title="下一镜">▶|</button><output id="tc"></output><button id="loop">单镜循环</button><button id="mute">静音</button><button id="full">全屏</button></div>
+<input id="scrub" type="range" aria-label="时间轴" min="0" max="${end}" step=".001" value="0">
+<div id="cuts">${shots.map(s=>`<button data-id="${s.id}" style="flex-grow:${s.end-s.start}" title="${s.name}">${s.id}</button>`).join('')}</div>
+<div class="caption"><strong id="shot"></strong><small id="range"></small><button id="restart">从头连播</button><select id="sub" aria-label="字幕"><option>中文母稿</option><option>关闭字幕</option><option>English</option></select></div>
+<p id="note" role="status">字幕审阅版　·　正式旁白、无线电和配乐待制作</p>
+</section>
+<aside><h3>分幕 <em>01 — 07</em></h3><div id="acts">${acts.map(a=>`<button data-act="${a.id}">${a.title}</button>`).join('')}</div>
+<h3>镜头资产 <em>PV-R1</em></h3><p id="axis"></p><div id="assets"></div>
+<h3>试听 <em>独立分轨</em></h3>
+${buses.map((id,i)=>`<label>${names[i]}<input aria-label="${names[i]}" type="range" data-bus="${id}" min="0" max="1" step=".01" value="1"><span>${i<3?'待录':'已接入'}</span></label>`).join('')}
+<details><summary>本地试换素材</summary><p>仅当前页面有效。透明图按当前镜头叠加，音频从全片零点对齐。字幕 JSON 使用 start、end（秒）、text、track（0/1/2）。</p>
+<select id="kind"><option value="image">本镜图片</option><option value="sub">字幕 JSON</option>${buses.map((v,i)=>`<option value="${v}">${names[i]}</option>`).join('')}</select>
+<input id="file" type="file" accept="image/png,image/webp,image/jpeg,application/json,audio/*"><button id="clear">还原原版</button></details>
+<button id="report">导出试映报告 ↓</button></aside></div>`;
+const canvas=root.querySelector('canvas')!,slider=el<HTMLInputElement>('scrub'),sub=el<HTMLSelectElement>('sub');
+const note=(s:string)=>el('note').textContent=s;
+let last='',trial=zh;
+const poster=el('poster');
+poster.hidden=first.id!=='01';
+function show(s:Shot){
+ el('tc').textContent=clock(player.time)+' / '+clock(end);slider.value=String(player.time);
+ el('play').textContent=player.playing?'暂停':'播放';
+ el('mute').ariaPressed=String(player.muted);
+ if(last===s.id)return;
+ last=s.id;url.searchParams.set('shot',last);history.replaceState(null,'',url);
+ for(const b of root.querySelectorAll<HTMLButtonElement>('[data-id],[data-act]'))b.ariaPressed=String(b.dataset.id===last||b.dataset.act===s.act);
+ el('shot').textContent=s.id+'　'+s.name;
+ el('range').textContent=clock(s.start)+' – '+clock(s.end);
+ const a=setup(s);
+ el('axis').textContent=a.axis+'。'+a.light+'光，出血 '+a.bleed;
+ el('assets').replaceChildren(...a.assets.map(item=>{
+  const b=document.createElement('div');b.textContent=item.id+'　'+item.source;b.title='镜 '+item.shots.join(' / ');return b;
+ }));
+}
+const player=new Player(owner,canvas,show,()=>note('试映结束 · 可从头连播或选择任意镜头'),err=>note('载入失败，请刷新或改看其他镜头 · '+err));
+if(url.searchParams.get('lang')==='en'){player.subtitles=en;sub.selectedIndex=2}
+player.seek(first.start);
+function toggle(){poster.hidden=true;if(player.playing)player.pause();else player.play()}
+function jump(t:number){poster.hidden=true;player.seek(t)}
+poster.onclick=el('play').onclick=canvas.onclick=toggle;
+el('restart').onclick=()=>{player.loop=false;el('loop').ariaPressed='false';jump(0);player.play()};
+el('prev').onclick=()=>jump(shots[Math.max(0,+at(player.time).id-2)].start);
+el('next').onclick=()=>jump(shots[Math.min(27,+at(player.time).id)].start);
+function step(d:number){player.pause();jump((Math.round(player.time*24)+d)/24)}
+el('step').onclick=()=>step(1);el('back').onclick=()=>step(-1);
+el('loop').onclick=()=>{player.loop=!player.loop;el('loop').ariaPressed=String(player.loop)};
+el('mute').onclick=()=>{player.muted=!player.muted;player.sound()?.mute(player.muted);show(at(player.time))};
+el('full').onclick=async()=>{
+ if(document.fullscreenElement)await document.exitFullscreen();
+ else if(el('screen').requestFullscreen)await el('screen').requestFullscreen().catch(()=>el('screen').classList.toggle('expanded'));
+ else el('screen').classList.toggle('expanded');
+};
+for(const b of root.querySelectorAll<HTMLButtonElement>('[data-id],[data-act]'))b.onclick=()=>jump((byId(b.dataset.id??'')??shots.find(s=>s.act===b.dataset.act)!).start);
+let dragging=false;
+slider.oninput=()=>{const target=slider.valueAsNumber;dragging||=player.playing;player.pause();jump(target)};
+const endDrag=()=>{if(dragging)player.play();dragging=false};
+slider.onchange=endDrag;slider.onpointercancel=endDrag;
+el('screen').addEventListener('dblclick',()=>{if(el('screen').classList.contains('expanded'))el('screen').classList.remove('expanded')});
+sub.onchange=()=>{player.subtitles=sub.selectedIndex===0?zh:sub.selectedIndex===1?[]:sub.selectedIndex===2?en:trial;url.searchParams.set('lang',sub.selectedIndex===2?'en':'zh');history.replaceState(null,'',url);player.seek(player.time)};
+for(const input of root.querySelectorAll<HTMLInputElement>('[data-bus]'))input.oninput=()=>player.sound()?.set(input.dataset.bus as Bus,+input.value);
+owner.events(window).addEventListener('keydown',e=>{
+ if(e.target instanceof HTMLElement&&e.target.matches('input,button,select,summary'))return;
+ if(e.key===' '){e.preventDefault();toggle()}
+ if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);
+});
+const file=el<HTMLInputElement>('file'),trials:string[]=[];
+file.onchange=async()=>{
+ const f=file.files?.[0],kind=el<HTMLSelectElement>('kind').value,id=+last;
+ if(!f)return;
+ player.pause();
+ try{
+  if(kind==='image'){
+   const im=await createImageBitmap(f);if(!owner.active){im.close();return}
+   player.picture.trials.get(id)?.close();player.picture.trials.set(id,im);
+  }else if(kind==='sub'){
+   trial=validate(JSON.parse(await f.text()));if(sub.length===3)sub.add(new Option('本地字幕'));sub.selectedIndex=3;player.subtitles=trial;
+  }else{
+   const mix=player.sound();if(!mix)throw Error('音频不可用');await mix.swap(kind as Bus,f);root.querySelector('[data-bus="'+kind+'"]')!.nextElementSibling!.textContent='本地';
+  }
+  if(!owner.active)return;
+  trials.push(kind==='image'?kind+' @ '+id:kind);note('已试换，仅在本页生效');player.seek(player.time);
+ }catch(e){note('素材未载入 · '+e)}
+ file.value='';
+};
+el('clear').onclick=()=>location.reload();
+el('report').onclick=()=>{
+ const report={build,shot:last,time:player.time,tc:clock(player.time),assets:shots.map(setup),trials,track:sub.value,muted:player.muted,...player.stats()};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+ a.download='PV-'+build+'-'+last+'.json';a.click();const revoke=()=>URL.revokeObjectURL(a.href);owner.own(revoke);owner.later(revoke,1200);
+};
+window.addEventListener('pagehide',e=>{if(!e.persisted)owner.dispose()});

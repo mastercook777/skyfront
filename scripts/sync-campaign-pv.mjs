@@ -41,3 +41,16 @@ const dest='public/campaign-pv-data.json',json=JSON.stringify({acts,assets,durat
 if(process.argv.includes('--check'))assert.ok(read(dest)===json,'Refresh PV data with node scripts/sync-campaign-pv.mjs');
 else writeFileSync(dest,json);
 console.log('PV:',acts.length,'acts,',count,'shots,',end,'seconds,',assets.length,'assets');
+// A compact edit for playback. Production identities and performance notes stay on the board.
+const phrases=voice=>voice.flatMap(({lines},track)=>lines.map(text=>({text,track})));
+const cut=acts.map(({title,shots,voice,english})=>({
+ id:title.slice(0,2),title,
+ shots:shots.map(({id,tc,name,ids})=>{
+  const [start,end]=tc.split('–').map(time);
+  return {id,start,end,name,ids};
+ }),
+ lines:phrases(voice),en:phrases(english.voice)
+}));
+const file='src/pv/cut.json',content=JSON.stringify(cut,null,2)+'\n';
+if(process.argv.includes('--check'))assert.equal(read(file),content,'Regenerate the PV edit');
+else writeFileSync(file,content);

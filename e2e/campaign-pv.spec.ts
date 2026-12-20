@@ -1,0 +1,119 @@
+import {test,expect,type Page} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+const shots:{id:string,start:number,end:number}[]=JSON.parse(readFileSync('src/pv/cut.json','utf8')).flatMap((a:any)=>a.shots);
+const byId=(id:string)=>shots.find(s=>s.id===id);
+const base=process.env.PV_URL||'http://127.0.0.1:4173/';
+const studio=new URL('campaign-pv-studio.html?shot=03',base).href;
+const story=new URL('?preview=lifeline-pv',base).href;
+const key='skyfront.campaign.lifeline-pv.v1',old='skyfront.campaign.lifeline-review.v1';
+const read=(page:Page)=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),key);
+const launch=async(page:Page)=>{
+ await page.goto(story);await page.locator('#title-campaign').click({timeout:90000});
+};
+test('review every lens, replay, switch language and check no campaign writes',async({page},info)=>{
+ test.setTimeout(200000);
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
+ await page.goto(studio);
+ const c=page.locator('canvas');
+ await expect(c).toHaveAttribute('data-shot','03',{timeout:45000});
+ for(const shot of shots){
+  await page.locator('[data-id="'+shot.id+'"]').click();
+  await expect(c).toHaveAttribute('data-shot',shot.id,{timeout:20000});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ }
+ await page.reload();await expect(c).toHaveAttribute('data-shot','28',{timeout:30000});
+ const scrub=async(v:number)=>page.locator('#scrub').evaluate((e:HTMLInputElement,v)=>{e.value=String(v);e.dispatchEvent(new Event('input'));e.dispatchEvent(new Event('change'))},v);
+ await scrub(byId('07')!.end-.23);await expect(c).toHaveAttribute('data-shot','07');
+ await page.locator('#loop').click();await page.locator('#play').click();
+ await expect.poll(async()=>+(await c.getAttribute('data-time'))!).toBeLessThan(byId('07')!.start+2);
+ await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
+ const frozen=await c.getAttribute('data-time');await page.waitForTimeout(400);
+ expect(await c.getAttribute('data-time')).toEqual(frozen);
+ await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ await expect.poll(async()=>c.getAttribute('data-time')).not.toBe(frozen);
+ await page.locator('#play').click();
+ await page.locator('#mute').click();await expect(page.locator('#mute')).toHaveAttribute('aria-pressed','true');
+ await page.locator('#sub').selectOption({label:'English'});
+ await page.locator('[data-bus=air]').fill('0.1');
+ await page.locator('#step').click();await page.locator('#back').click();
+ await page.setViewportSize({width:390,height:844});await page.screenshot({path:info.outputPath('portrait.jpg')});
+ await page.setViewportSize({width:844,height:390});await page.screenshot({path:info.outputPath('landscape.jpg')});
+ await expect(c).toHaveAttribute('data-shot','07');expect(await read(page)).toBeNull();expect(errors).toEqual([]);
+});
+test('interrupted PV resumes its own shot and skips once to a controllable field',async({page},info)=>{
+ test.setTimeout(310000);
+ await page.addInitScript(({key,old})=>{
+  localStorage.setItem(old,'preserve');
+  const set=Storage.prototype.setItem;
+  (window as any).launchCount=0;
+  Storage.prototype.setItem=function(k,v){
+   if(k===key&&JSON.parse(v).step==='launch')(window as any).launchCount++;
+   set.call(this,k,v);
+  };
+  const buttons=Array.from({length:17},()=>({pressed:false,value:0}));
+  Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[{index:0,mapping:'standard',connected:true,axes:[0,0],buttons}]});
+  (window as any).buttons=buttons;
+ },{key,old});
+ await launch(page);const c=page.locator('#life-story canvas');
+ await expect(c).toHaveAttribute('data-shot','02',{timeout:50000});
+ await page.reload();await page.locator('#title-campaign').click({timeout:75000});
+ await expect(c).toHaveAttribute('data-shot','02',{timeout:45000});
+ if(info.project.name==='mobile'){
+  await page.setViewportSize({width:390,height:844});await page.locator('#life-story button').tap();
+  await page.setViewportSize({width:844,height:390});
+ }else{
+  await page.waitForTimeout(450);await page.evaluate(()=>{(window as any).buttons[1].pressed=true});
+  await expect.poll(async()=> (await read(page)).step,{timeout:8000}).not.toBe('intro');
+  await page.evaluate(()=>{(window as any).buttons[1].pressed=false});
+ }
+ const game=page.locator('#game');
+ await expect(game).toHaveAttribute('data-phase','arrival',{timeout:120000});
+ expect(await page.evaluate(()=>(window as any).launchCount)).toBe(1);
+ await expect(c).toHaveCount(0);await expect(page.locator('#life-hud')).toContainText('Reach the west approach');
+ expect(await page.evaluate(k=>localStorage.getItem(k),old)).toBe('preserve');
+ await page.keyboard.down('d');await expect(game).toHaveAttribute('data-phase','intervention',{timeout:40000});await page.keyboard.up('d');
+ await page.reload();await page.locator('#title-campaign').click({timeout:75000});
+ await expect(game).toHaveAttribute('data-phase','intervention',{timeout:70000});
+});
+test('delayed missing film chunk leaves one skippable chart',async({page})=>{
+ test.setTimeout(240000);
+ await page.route('**/assets/story-*.js',async r=>{await new Promise(res=>setTimeout(res,1100));await r.abort()});
+ await launch(page);
+ await expect(page.locator('#life-story aside')).toHaveCount(1,{timeout:40000});
+ await expect(page.locator('#life-story canvas')).toHaveCount(1);
+ expect((await read(page)).step).toBe('intro');
+ await page.keyboard.press('Escape');
+ await expect(page.locator('#game')).toHaveAttribute('data-phase','arrival',{timeout:120000});
+});
+test('local audition is ephemeral and reverse seek reproduces the camera',async({page})=>{
+ test.setTimeout(120000);
+ await page.goto(studio);
+ const c=page.locator('canvas');
+ await expect(c).toHaveAttribute('data-shot','03',{timeout:45000});
+ const hash=()=>c.evaluate(async(e:HTMLCanvasElement)=>{
+  const im=e.getContext('2d')!.getImageData(0,0,e.width,e.height);
+  let n=0;
+  for(let i=0;i<im.data.length;i+=83)n=(Math.imul(31,n)+im.data[i])|0;
+  return n;
+ });
+ const start=await hash();
+ await page.locator('#next').click();await expect(c).toHaveAttribute('data-shot','04');
+ await page.locator('#prev').click();await expect(c).toHaveAttribute('data-shot','03');
+ expect(await hash()).toBe(start);
+ await page.locator('#file').setInputFiles('public/op/sortie/cloud-sea-v1.webp');
+ await expect(page.locator('#note')).toContainText('已试换');
+ expect(await hash()).not.toBe(start);
+ await page.locator('#kind').evaluate((s:HTMLSelectElement)=>s.value='sub');
+ await page.locator('#file').setInputFiles({name:'sub.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify([{start:1,end:23,text:'LOCAL',track:0}]))});
+ await expect(page.locator('#sub')).toHaveValue('本地字幕');
+ await page.locator('#kind').evaluate((s:HTMLSelectElement)=>s.value='voice');
+ await page.locator('#file').setInputFiles('public/op/audio/deck-lift-331.wav');
+ await expect(page.locator('[data-bus=voice] + span')).toHaveText('本地');
+ const report=page.waitForEvent('download');await page.locator('#report').click();
+ expect((await report).suggestedFilename()).toContain('03.json');
+ await page.reload();await expect(c).toHaveAttribute('data-shot','03',{timeout:30000});
+ expect(await hash()).toBe(start);
+ await expect(page.locator('#sub')).toHaveValue('中文母稿');
+});
