@@ -15,9 +15,11 @@ function grain(){
 const grainTex=grain();
 const sun=new V(-.79,.67,.13).normalize();
 const clock={value:0};
-export function landscape(scene:T.Scene){
+export function landscape(scene:T.Scene,tactical=false){
+ let sky:T.Mesh|undefined;
+ if(!tactical){
  scene.fog=new T.FogExp2(0xb0d1e5,.00089);
- const sky=new T.Mesh(new T.SphereGeometry(5450,40,20),new T.ShaderMaterial({
+ sky=new T.Mesh(new T.SphereGeometry(5450,40,20),new T.ShaderMaterial({
  side:T.BackSide,depthWrite:false,
  uniforms:{grain:{value:grainTex},sun:{value:sun},t:clock},
  vertexShader:`varying vec3 v;
@@ -63,6 +65,7 @@ export function landscape(scene:T.Scene){
  const snow=new T.MeshLambertMaterial({vertexColors:true});
  snow.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>',`gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.78,.87,.923),.44+.54*smoothstep(790.,3560.,vFogDepth));`)};
  scene.add(new T.Mesh(peaks,snow));
+ }
  const geo=new T.PlaneGeometry(size*2,size*2,grid,grid);geo.rotateX(-Math.PI/2);
  const pos=geo.getAttribute('position');
  const color=new Float32Array(heights.length*3);
@@ -166,6 +169,6 @@ export function landscape(scene:T.Scene){
   scene.add(new T.Mesh(fall,sheet))
  }
  const waterMesh=new T.Mesh(water,riverMat);waterMesh.receiveShadow=true;scene.add(waterMesh);
- return (camera:T.Camera,t:number)=>{clock.value=t;sky.position.copy(camera.position)}
+ return (camera:T.Camera,t:number)=>{clock.value=t;sky?.position.copy(camera.position)}
 }
 export function grove(x:number,z:number){return noise(31+x*.012,14+z*.012)+noise(x*.04,z*.04)*.31+noise(x*.004,z*.004)*.22}

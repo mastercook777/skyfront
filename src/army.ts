@@ -46,6 +46,7 @@ export function model(card:Card,enemy=false){return createBattleUnitModel(card.i
 function dispose(g:T.Group){disposeUnit(g);}
 const laneFor=(z:number)=>LANES.reduce((a,b)=>Math.abs(z-a)<=Math.abs(z-b)?a:b);
 export class Army {
+ fieldRange?:(unit:Soldier)=>number;
  fieldOrder?:(unit:Soldier)=>{x:number;z:number};
  get passengers(){return Array.from(this.carried.values());}
  readonly squad=new SquadBay();
@@ -145,7 +146,7 @@ export class Army {
    u.cd=Math.max(0,u.cd-dt*(u.card.id==='repair'?u.squad?.repairRate??1:u.squad?.rate??1));
    if(u.hp<=0)continue;
    if(u.card.id==='heavyTank')combat.updateHeavyAA(u,combat.enemies,1,dt);
-   const target=combat.nearest(p.x,p.z,u.card.range,canTarget(u.card.id,true),u.card.id);
+   const target=combat.nearest(p.x,p.z,this.fieldRange?.(u)??u.card.range,canTarget(u.card.id,true),u.card.id);
    const line=lines.find(f=>f.lane===laneFor(u.lane))!;const repairOrder=repairOrders?.get(u);const repair=match&&u.card.id==='repair'?this.groundCommand.repair(u,this.units,combat.enemies,territory.posts,1,groundHero):undefined,relief=localHQRelief(u,hqRelief,-1)&&hqRelief,rally=match&&!relief&&!repairOrder?this.groundCommand.counterOrder(u,1):undefined,post=(territory.posts).find(v=>v.z===line.lane),center={x:POST_X,z:line.lane},hostile=canCapture(u.card.id)&&(combat.enemies.some(v=>v.hp>0&&v.fall===0&&!v.carried&&!isAir(v.card.id)&&Math.hypot(v.root.position.x-center.x,v.root.position.z-center.z)<9)||!!groundHero&&Math.hypot(groundHero.x-center.x,groundHero.z-center.z)<9),capturing=!relief&&!repairOrder&&!!post&&captureOpportunity(u,center,line.owned,hostile,!!rally,!!u.assault),captureCenter=this.fieldOrder?undefined:repairOrder??(capturing?center:undefined),captureGoal=captureCenter?this.groundCommand.captureNav.goal(u,captureCenter,repairOrder?CAPTURE_RADIUS:OUTPOST_CAPTURE_RADIUS,dt,1,this.units.filter(v=>v.hp>0&&!v.carried&&!v.fall)):undefined,order=this.fieldOrder?{...this.fieldOrder(u),guard:true,assault:false}:repair??(relief?{...relief,guard:true,assault:false}:captureCenter?{...(captureGoal??p),guard:true,assault:false}:rally??frontGoal(u,line,1));u.frontGuard=order.guard&&!repair&&!relief&&!captureCenter;if(match){const task:GroundTask=repair?.task??(relief?'hq-defense':repairOrder?'repair-site':capturing?'capture':rally?'rally':this.groundCommand.transferring(u)?'reinforce':order.guard?'guard':order.assault?'siege':line.owned?'advance':'capture');this.groundCommand.task(u,task,this.report.ai.blue,repair?.exposed);}u.assault=order.assault;let tx=order.x,tz=order.z;
    if(u.card.id==='repair'){
     const ally=this.units.filter(a=>a!==u&&a.hp>0&&a.fall===0&&!isAir(a.card.id)&&a.hp<a.card.hp&&Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)<u.card.range).sort((a,b)=>a.hp/a.card.hp-b.hp/b.card.hp)[0];

@@ -13,7 +13,9 @@ export const frontPads=sectors.flatMap(s=>s.cards.map((card,i)=>({card,x:s.cards
 export type Point={x:number;z:number};
 // The runtime owns one battlefield. Rebuild shared A* and landing caches on both edges.
 export interface ScenarioGround {
- // Optional extents for authored formations and drops. The lane navigation grid stays fixed.
+ // Large scenarios opt into their own A* grid separately from deployment bounds.
+ elevation?(x:number,z:number):number
+ navigationBounds?:Readonly<Point>
  fieldBounds?:Readonly<{x:number;z:number}>
  water(x:number,z:number):boolean
  clear(x:number,z:number):boolean
@@ -22,8 +24,8 @@ export interface ScenarioGround {
 let scenario:ScenarioGround|undefined;
 export function useScenario(ground:ScenarioGround){
  if(scenario)throw Error('A battlefield is already active');
- scenario=ground;navRevision++;gridDirty=true;
- return ()=>{if(scenario===ground){scenario=undefined;navRevision++;gridDirty=true;}};
+ resizeGrid(ground.navigationBounds);scenario=ground;navRevision++;gridDirty=true;
+ return ()=>{if(scenario===ground){resizeGrid();scenario=undefined;navRevision++;gridDirty=true;}};
 }
 const solids=new Set<Structure>(citySites);let navRevision=0;let gridDirty=true;
 export function setCitySolid(s:Structure,solid:boolean){if(!citySites.includes(s)||solids.has(s)===solid)return;if(solid)solids.add(s);else solids.delete(s);navRevision++;gridDirty=true;}
@@ -35,6 +37,7 @@ export function heightOverRoof(dx:number,dz:number,roof:number,base:number){
  return base+Math.max(0,roof+1.15-base)*t*t*(3-2*t);
 }
 export function cityFlightHeight(x:number,z:number,base:number){if(scenario)return scenario.altitude(x,z,base);let h=base;for(const s of solids)h=Math.max(h,heightOverRoof(Math.abs(x-s.x)-s.w/2,Math.abs(z-s.z)-s.d/2,structureHeight(s),base));return h;}
+export const groundY=(x:number,z:number)=>scenario?.elevation?.(x,z)??0;
 const standardBounds={x:LIMIT_X,z:LIMIT_Z};
 export const deploymentBounds=()=>scenario?.fieldBounds??standardBounds;
 export function walkable(x:number,z:number){
@@ -53,17 +56,24 @@ export function safeStep(x:number,z:number,dx:number,dz:number):Point{
  for(let i=0;i<steps;i++){const a=dx/steps,b=dz/steps;if(walkable(x+a,z+b)){x+=a;z+=b;}else if(walkable(x+a,z))x+=a;else if(walkable(x,z+b))z+=b;}
  return {x,z};
 }
-const W=LIMIT_X*2+1,H=LIMIT_Z*2+1,N=W*H;
-const idx=(x:number,z:number)=>(z+LIMIT_Z)*W+x+LIMIT_X;
-const coord=(i:number):Point=>({x:i%W-LIMIT_X,z:Math.floor(i/W)-LIMIT_Z});
-const grid=new Uint8Array(N),edgeKnown=new Uint16Array(N),edgeValid=new Uint16Array(N);
+let nx:number=LIMIT_X,nz:number=LIMIT_Z;
+let W=nx*2+1,H=nz*2+1,N=W*H;
+const idx=(x:number,z:number)=>(z+nz)*W+x+nx;
+const coord=(i:number):Point=>({x:i%W-nx,z:Math.floor(i/W)-nz});
+let grid=new Uint8Array(N),edgeKnown=new Uint16Array(N),edgeValid=new Uint16Array(N);
+function resizeGrid(bounds:Readonly<Point>=standardBounds){
+ if(bounds.x===nx&&bounds.z===nz)return;
+ nx=bounds.x;nz=bounds.z;W=nx*2+1;H=nz*2+1;N=W*H;
+ grid=new Uint8Array(N);edgeKnown=new Uint16Array(N);edgeValid=new Uint16Array(N);
+ landingCells=new Uint8Array(N);
+}
 function refreshGrid(){if(!gridDirty)return;edgeKnown.fill(0);edgeValid.fill(0);for(let i=0;i<N;i++){const p=coord(i);grid[i]=walkable(p.x,p.z)?1:0;}gridDirty=false;}
 function nearestCell(x:number,z:number,reachable=false){
  refreshGrid();
- const sx=Math.max(-LIMIT_X,Math.min(LIMIT_X,Math.round(x))),sz=Math.max(-LIMIT_Z,Math.min(LIMIT_Z,Math.round(z)));
+ const sx=Math.max(-nx,Math.min(nx,Math.round(x))),sz=Math.max(-nz,Math.min(nz,Math.round(z)));
  let best=-1,d=Infinity;
  for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){
-  const a=sx+i,b=sz+j;if(a< -LIMIT_X||a>LIMIT_X||b< -LIMIT_Z||b>LIMIT_Z)continue;
+  const a=sx+i,b=sz+j;if(a< -nx||a>nx||b< -nz||b>nz)continue;
   const n=idx(a,b),dd=(a-x)**2+(b-z)**2;if(grid[n]&&dd<d&&(!reachable||lineClear({x,z},{x:a,z:b}))){best=n;d=dd;}
  }return best;
 }
@@ -85,7 +95,7 @@ export function findPath(x:number,z:number,tx:number,tz:number):Point[]{
   const n=pop();if(closed[n])continue;closed[n]=1;if(n===goal)break;
   const a=coord(n);
   for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
-   if(!dx&&!dz)continue;const xx=a.x+dx,zz=a.z+dz;if(xx< -LIMIT_X||xx>LIMIT_X||zz< -LIMIT_Z||zz>LIMIT_Z)continue;
+   if(!dx&&!dz)continue;const xx=a.x+dx,zz=a.z+dz;if(xx< -nx||xx>nx||zz< -nz||zz>nz)continue;
    const j=idx(xx,zz);if(!grid[j]||closed[j]||dx&&dz&&(!grid[idx(a.x+dx,a.z)]||!grid[idx(a.x,a.z+dz)]))continue;
    const bit=1<<((dz+1)*3+dx+1);if(!(edgeKnown[n]&bit)){edgeKnown[n]|=bit;if(lineClear(a,{x:xx,z:zz}))edgeValid[n]|=bit;}if(!(edgeValid[n]&bit))continue;
    const cost=g[n]+(dx&&dz?Math.SQRT2:1);if(cost>=g[j])continue;g[j]=cost;parent[j]=n;push(j,cost+h({x:xx,z:zz}));
@@ -135,9 +145,9 @@ export function routeStep(nav:Navigator,x:number,z:number,goal:Point,speedStep:n
 // Resolve an occupied flight anchor to a nearby clear landing footprint.
 export const canLand=(a:number,b:number)=>walkable(a,b)&&walkable(a+.55,b)&&walkable(a-.55,b)&&walkable(a,b+.55)&&walkable(a,b-.55);
 // Integer fallback footprints are static until the city collision revision changes.
-const landingCells=new Uint8Array(N);let landingRevision=-1;
+let landingCells=new Uint8Array(N);let landingRevision=-1;
 function cachedLandingCell(x:number,z:number){
- if(x< -LIMIT_X||x>LIMIT_X||z< -LIMIT_Z||z>LIMIT_Z)return false;
+ if(x< -nx||x>nx||z< -nz||z>nz)return false;
  if(landingRevision!==navRevision){landingCells.fill(0);landingRevision=navRevision;}
  const i=idx(x,z);if(!landingCells[i])landingCells[i]=canLand(x,z)?1:2;
  return landingCells[i]===1;

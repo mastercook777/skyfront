@@ -82,3 +82,80 @@ it('retains the unsaved result and never clobbers another tab or an unknown save
  raw='invalid';expect(db.write(ready)).toBe(false);expect(raw).toBe('invalid');
  const next=new Journal(()=>store);expect(next.read()).toBeNull();expect(next.write(ready)).toBe(false);
 });
+
+import * as T from 'three';
+import {vi} from 'vitest';
+import {Army} from './army';
+import {Combat} from './combat';
+import {Territory} from './territory';
+import {Director} from './lifeline-director';
+import * as valley from './lifeline-valley';
+import {groundY,landingPoint} from './map';
+
+it('runs both lifts with live squads, restores each front and releases the enlarged navigation grid',()=>{
+ const scene=new T.Scene(),army=new Army(scene,new T.Group()),combat=new Combat(scene),post=new Territory(scene,'TRANSIT HUB');
+ // Only the smoke sprite texture needs a browser canvas.
+ vi.stubGlobal('document',{createElement:()=>({getContext:()=>({
+  createRadialGradient:()=>({addColorStop(){}}),fillRect(){}
+ })})});
+ const map=(()=>{try{return valley.build(scene);}finally{vi.unstubAllGlobals();}})();
+ const release=useScenario(map.field);
+ const [first,second]=valley.pickups;
+ try{
+  for(const pad of valley.pickups)expect(landingPoint(pad.x,pad.z)).toEqual(pad);
+  expect(groundY(first.x,first.z)).toBeGreaterThan(10);
+  expect(groundY(second.x,second.z)).toBeLessThan(-3);
+  expect(findPath(first.x,first.z,0,0)).toEqual([]);
+  expect(findPath(second.x,second.z,0,0)).toEqual([]);
+  const points:ReturnType<typeof checkpoint>[]=[];
+  const d=new Director(army,combat,post,checkpoint(),p=>points.push(p),valley);
+  const tick=()=>d.tick(.1,valley.contact,0);
+  tick();expect(d.phase).toBe('intervention');
+  combat.clear();tick();
+  const crews:Army['units']=[];
+  for(const [i,pad] of valley.pickups.entries()){
+   expect(d.pad).toEqual(pad);
+   expect(d.waiting).toHaveLength(3);
+   crews.push(...d.waiting);
+   for(let j=0;j<3;j++){
+    expect(army.pickup(pad.x,pad.z,true,post)).toBe(true);d.pickup();
+   }
+   tick();expect(d.waiting).toHaveLength(0);
+   expect(army.drop(0,0,true,5)).toBe(true);d.drop({x:0,z:0});
+   tick();expect(d.rescued).toBe(i*3);
+   for(const u of army.units)u.fall=0;
+   Object.assign(d.post,{owner:'blue',progress:1,supplyTime:12});
+   tick();expect(d.rescued).toBe(3+i*3);
+   if(i===0){
+    expect(d.phase).toBe('airlift');expect(d.threats).toHaveLength(3);
+    expect(points.at(-1)?.stats.delivered).toBe(3);
+    combat.clear();tick();
+   }
+  }
+  expect(army.units.filter(u=>u.card.id==="infantry").every(u=>crews.includes(u))).toBe(true);
+  expect(d.phase).toBe('hold');
+  for(let wave=1;wave<=4;wave++){
+   expect(d.wave).toBe(wave);
+   for(const e of d.threats){
+    const {x,z}=e.root.position;
+    expect(findPath(x,z,0,0).length).toBeGreaterThan(0);
+   }
+   combat.clear();tick();
+  }
+  expect(d.outcome).toBe('won');
+  for(const point of points.slice(-2)){
+   const a=new Army(scene,new T.Group()),c=new Combat(scene);
+   const restored=new Director(a,c,new Territory(scene,'TRANSIT HUB'),point,()=>{},valley);
+   expect(restored.rescued).toBe(point.stats.delivered);
+   expect(a.units).toHaveLength(point.stats.delivered);
+   expect(restored.threats.length).toBeGreaterThan(0);
+   const guard=a.units[0];
+   expect(a.fieldRange?.(guard)).toBe(12);
+   guard.root.position.set(0,0,0);
+   expect(a.fieldRange?.(guard)).toBe(guard.card.range);
+  }
+ }finally{release();}
+ expect(groundY(first.x,first.z)).toBe(0);
+ expect(walkable(first.x,first.z)).toBe(false);
+ expect(landingPoint(first.x,first.z)).toBeNull();
+},30000);
