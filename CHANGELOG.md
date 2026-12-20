@@ -1,3 +1,7 @@
+## v0.5.435 — Lifeline · Map while flying
+
+- A second touch on MAP pauses the [campaign](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=bearing) while the left thumb still holds the stick. Resuming clears movement input.
+
 ## v0.5.434 — Lifeline · Tactical navigation
 
 - [English campaign](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=bearing) opens a separate review journal. MAP or V pauses for the current situation, last radio call and controls. M retains the live overview. Flight guidance, pickup and drop cues, split fronts and convoy spacing now follow mission state. The map, controls and encounter rules are unchanged.

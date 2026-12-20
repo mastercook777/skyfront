@@ -10,9 +10,9 @@ Directed shots and alternate staging are welcome. Keep the familiar tactical vie
 
 The standalone v0.5.422 flight experiment reused Army and Combat calls but introduced separate steering, guided flight, contextual actions, direct flank selection and a separate mission loop. Its clear and retry results apply only to that experiment. Keep its controls and runtime out of Campaign.
 
-## v0.5.434 · valley review
+## v0.5.435 · valley review
 
-[English campaign](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=bearing) uses a fresh journal. Earlier reviews stay separate. MAP and V open the tactical chart via mission pause. M still toggles live overview. Keep the chart tied to surveyed terrain, loaded teams, active contacts and last call. Show current HP throughout play. Let help recede after first use and keep actionable warnings visible. Bind touch prompts to actual Load and Drop availability. Default to English. Use wide skippable inserts with the existing actors, scene and renderer. Freeze simulation, clear actions, return to the tactical camera.
+[English campaign](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=bearing) uses a fresh journal. Earlier reviews stay separate. MAP and V open the tactical chart via mission pause. A second touch on MAP must work while steering. M still toggles live overview. Keep the chart tied to surveyed terrain, loaded teams, active contacts and last call. Show current HP throughout play. Let help recede after first use and keep actionable warnings visible. Bind touch prompts to actual Load and Drop availability. Default to English. Use wide skippable inserts with the existing actors, scene and renderer. Freeze simulation, clear actions, return to the tactical camera.
 
 Battery and wreck defenders start in place. Bridge and pursuit reinforcements dismount after a 4.2 s flight. Aircraft are delivery visuals. Only landed units take fire. Keep mission advancement blocked through the last delivery. The Kiln column leaves a covered gate in order. Protect its corner tests at 18 and 67 Hz. A staffed, linked garage services one tank every 26 s while under strength. Crews support one, then two active tanks. Pause work during outages. Sentries hold their assigned firing steps. Verify both lifts, relief after a wipe, braking, escort and refit.
 

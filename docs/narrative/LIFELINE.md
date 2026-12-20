@@ -2,7 +2,7 @@
 
 2026-12-20，制作人认可[红桥河谷](https://mastercook777.github.io/skyfront/red-span.html) v0.5.417（424b420）的地图基础。[原《生命线》](https://mastercook777.github.io/skyfront/?preview=lifeline)仍是关卡开发起点。保留原操作、变形与地面战斗、空运、界面和战役全流程，围绕地形、救援位置、工事和进攻节奏迭代。v0.5.422 独立空中实验偏离了操作规范，不能作为战役验收依据。工程约束见 [Campaign 基建与生产规范](../modules/campaign.md)。
 
-## 红桥河谷试玩 · v0.5.434
+## 红桥河谷试玩 · v0.5.435
 
 [英文任务入口](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=bearing)。保留原版手感，沿用接受过的红桥地理关系。开场护卫车中弹，整列补给车困在西岸。压住桥上反击，打掉断桥炮群，接回雷达班。在货站抢修、架起通信站，顶住第一轮试探。林谷的迫降机组可以靠正面解围或绕至机尾抢接。北路防空车追击，回到货站补齐南侧工事。四波反攻沿桥面、窑厂路和两路夹击递进。驻军全灭时从西岸调后卫班。供给恢复后回到头车，护航越过伏击线。车队离开掩护就停车，玩家接管到最后半程，随后过桥演出衔接战报、归舰和整备。
 
@@ -12,7 +12,7 @@
 
 ### 战术导航
 
-参考[《光环战争》手册第 4–5 页](https://www.halopedia.org/images/4/4d/HW_Manual.pdf#page=4)的方向指示、任务与通讯分工，以及[《对马岛之魂》的引路风](https://www.playstation.com/en-sg/editorial/ghost-of-tsushima-beginners-guide/)对方向的提示。远处标记沿方位贴近可用视野边缘，近处对准地形。点 MAP 或按 V 暂停，核对敌情、驻防、上次通讯和操作。M 键保留实时全景。新入口独立存档。
+参考[《光环战争》手册第 4–5 页](https://www.halopedia.org/images/4/4d/HW_Manual.pdf#page=4)的方向指示、任务与通讯分工，以及[《对马岛之魂》的引路风](https://www.playstation.com/en-sg/editorial/ghost-of-tsushima-beginners-guide/)对方向的提示。远处标记沿方位贴近可用视野边缘，近处对准地形。飞行时可以保持左手推杆，右手点 MAP 暂停，也可以按 V，核对敌情、驻防、上次通讯和操作。M 键保留实时全景。新入口独立存档。
 
 ## 故事与定位
 航纪 078 年（候选），战争已进行约两年。子午线协约的区域性反攻切断共同体前线运输通道。072 接受紧急支援任务；Ash 驾驶 AF-01 Vanguard，Rose 作战协调，Bastion 驾驶员负责另一处战线并通过通讯互动。世界观序幕收束到运输中断，Rose 在通讯中给出紧急命令，直接衔接既有出击序列。可短暂呈现舰桥剧情镜头，首次可操作的远行者号作战室在首胜归舰之后开放。表现三人已经熟悉、信任彼此，不先长篇介绍世界观，也不把王牌设定改成新兵训练。

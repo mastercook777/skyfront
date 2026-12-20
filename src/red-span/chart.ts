@@ -104,6 +104,12 @@ export function chart(game:HTMLElement,strip:HTMLElement,scope:SceneScope){
   paint();panel.dataset.chart='true';toggle.click();
   panel.setAttribute('aria-labelledby','chart-title');
  };
+ // A held stick consumes its touch gesture. Browsers can suppress the
+ // synthetic click for a second finger, so accept that contact directly.
+ button.addEventListener('touchstart',event=>{
+  if(event.touches.length<2)return;
+  event.preventDefault();button.click();
+ },{passive:false});
  const observer=new MutationObserver(()=>{if(panel.hidden)delete panel.dataset.chart;});
  observer.observe(panel,{attributes:true,attributeFilter:['hidden']});
  scope.own(()=>observer.disconnect());
