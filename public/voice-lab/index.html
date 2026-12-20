@@ -187,6 +187,14 @@ body.ash-aftermath #connectedControls [data-original]{color:#ffda9a}
 body.ash-aftermath #connectedControls button:is([aria-current],[data-playing]){background:#b3d8ff;color:#102235}
 body.ash-aftermath #connectedHelp{margin-bottom:8px}
 @media(min-width:870px){body.ash-aftermath .clips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#ashReturnCheck h2{font-size:18px;margin:0}
+#ashReturnCheck p{color:var(--muted);font-size:14px}
+#returnControls{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#returnControls button{min-height:45px;color:var(--blue);font-size:14px;padding:7px 3px}
+#returnControls button:is(:first-child,:last-child){grid-column:1/-1}
+#returnControls button:first-child{background:#254763;border-color:#5484aa;color:#e3f3ff;font-weight:700}
+#returnControls button[aria-current]{background:#b3d8ff;color:#102235}
+#ashReturnCheck blockquote{margin:16px 0 8px;padding:0 0 0 12px;border-left:2px solid #9a7f59;font:italic 18px/1.5 Georgia,serif}
 </style></head><body><main>
 <header><div><h1>Voice Lab <small style="font-size:12px;font-weight:500">02 / REVIEW</small></h1><p class="muted">Skyfront · 批次配音验收</p></div><a href="../workspace.html">← 开发工作台</a></header>
 <p id="load" role="status">正在加载试音目录…</p>
@@ -199,6 +207,13 @@ body.ash-aftermath #connectedHelp{margin-bottom:8px}
 <button id="ashYoung" data-clip="young-ash">▶ 年轻 Ash · 战后返航</button>
 <p>A 温暖回望　 B 沉静克制　 C 疲惫与余温</p>
 <div id="ashGrid"></div>
+</section>
+<section id="ashReturnCheck" class="panel" hidden>
+ <h2>第四幕 · 结尾声线对照</h2>
+ <p>从第三幕末句接到第四幕结尾。两段里的 Ash 听起来像同一个人吗？</p>
+ <div id="returnControls" role="group" aria-label="结尾声线对照"></div>
+ <blockquote lang="en">When the first shot rang out<br>across the Inland Sea that night…<br>the world we knew was gone.</blockquote>
+ <p>只评短样。原试音取自 R11。<a href="?version=P04-R12-ASH-AFTERMATH">退回记录 ↗</a></p>
 </section>
 <section id="ashConnected" class="panel" hidden>
  <div class="row"><h2>第二幕 · 连接世界的航路</h2><a href="../campaign-pv.html?lang=both#act-2">分镜 ↗</a></div>
@@ -282,7 +297,12 @@ const ASH_R1='P04-R1-ASH',ASH_R2='P04-R2-ASH-READ',ASH_B2='P04-R3-ASH-B2',ASH_ME
 seeds[ASH_FRACTURE]={decisions:{
  'ash.fracture.act4':{status:'fail',issues:['情绪不符'],note:'延续了第三幕的平稳语气。要听出 Ash 对战争的感慨，越到结尾越沉重。'}
 }};
+const ASH_RETURN='P04-R13-ASH-RETURN';
+const returnRefs=['ash.return.pair','ash.return.anchor','ash.return.r11'];
 const aftermathIds=['ash.aftermath.a','ash.aftermath.b'];
+seeds[ASH_AFTERMATH]={decisions:Object.fromEntries(aftermathIds.map(id=>[id,{
+ status:'fail',issues:['声线漂移'],note:'A、B 均偏离前三幕已选的 Ash 声线。保留作反例。'
+}]))};
 seeds[ASH_VISIONS]={decisions:{
  'ash.visions.act3':{status:'pass',note:'第三幕完整试音通过，沿用原始干声。'}
 }};
@@ -295,7 +315,7 @@ seeds[ASH_INLAND]={decisions:{
 }};
 let baseline=[];
 const hasAshPairs=id=>id===ASH_R2||id==='P04-R2-ASH-MIX';
-const linkedAsh=id=>hasAshPairs(id)||id===ASH_B2||id===ASH_MEMORY||id===ASH_SKY||id===ASH_FLIGHT||id===ASH_CONNECTED||id===ASH_VISIONS||id===ASH_FRACTURE||id===ASH_AFTERMATH||!!pickupPrefix(id);
+const linkedAsh=id=>hasAshPairs(id)||id===ASH_B2||id===ASH_MEMORY||id===ASH_SKY||id===ASH_FLIGHT||id===ASH_CONNECTED||id===ASH_VISIONS||id===ASH_FRACTURE||id===ASH_AFTERMATH||id===ASH_RETURN||!!pickupPrefix(id);
 const memoryIds=['ash.r4.a','ash.r4.b','ash.r4.c'];
 const flightItems=['ash.r6.lift','ash.r6.wonder'];
 seeds[ASH_FLIGHT]={decisions:{
@@ -304,6 +324,8 @@ seeds[ASH_FLIGHT]={decisions:{
 }};
 const flightParts=flightItems.map(id=>id+'.part');
 function ashBatchReady(v){
+ if(v.id===ASH_RETURN)return v.items.length===1&&v.items[0].id==='ash.return.pickup'&&
+  returnRefs.every(id=>v.comparisons?.some(x=>x.id===id));
  if(v.id===ASH_AFTERMATH){
   return v.items.length===2&&aftermathIds.every(id=>v.items.some(t=>t.id===id)&&
    v.comparisons?.some(t=>t.id===id+'.bridge'&&t.secondStart===26.79))&&
@@ -357,7 +379,7 @@ function ashUnavailable(){
  const pickup=requestedBatch===ASH_B2;
  const history=el('a',pickup?'查看两代同句 ↗':'查看首轮试镜 ↗');history.href='?version='+(pickup?ASH_R2:ASH_R1);
  if(requestedBatch===ASH_AFTERMATH){history.textContent='回听第四幕上版 ↗';history.href='?version='+ASH_FRACTURE}
- if(requestedBatch===ASH_FRACTURE){history.textContent='回听第三幕 ↗';history.href='?version='+ASH_VISIONS}
+ if(requestedBatch===ASH_RETURN||requestedBatch===ASH_FRACTURE){history.textContent='回听第三幕 ↗';history.href='?version='+ASH_VISIONS}
  if(requestedBatch===ASH_VISIONS){history.textContent='回听第二幕回忆版 ↗';history.href='?version='+ASH_RECALL}
  if(pickupPrefix(requestedBatch)){history.textContent='回听第二幕初版 ↗';history.href='?version='+ASH_CONNECTED}
  if(requestedBatch===ASH_CONNECTED){history.textContent='回听第一幕 B ↗';history.href='?version='+ASH_FLIGHT}
@@ -585,7 +607,7 @@ const connectedActs=new Map([
  [ASH_FRACTURE,{number:4,title:'第四幕 · 裂痕',label:'第四幕',rows:fractureRows,cues:fractureCues,bridge:'ash.fracture.bridge',previous:'ash.visions.act3',priorLabel:'第三幕',priorName:'第三幕已选版',priorVersion:ASH_VISIONS,priorHint:'第三幕 · 三种未来',review:'上版未通过，保留作对照。',help:'点台词起听。留意 “protection” 和最后一句。'}]
 ]);
 connectedActs.set(ASH_AFTERMATH,{...connectedActs.get(ASH_FRACTURE),title:'第四幕 · 裂痕',bridge:aftermathIds[0]+'.bridge',
- review:'只验收 A、B 两版。',help:'末三句从 “When the first shot…” 开始。'});
+ review:'两版均未通过。',help:'A、B 声线均有偏移，仅保留对照。'});
 let connectedRows=secondRows;
 const inlandCues=[0,3.85,5.74,7.36,9.63,10.82,12.8,16.95,18.48];
 const recallCues=[0,3.85,5.74,8.08,10.58,12.46,14.71,19.96,21.49];
@@ -714,6 +736,17 @@ function markConnected(){
 audio.addEventListener('timeupdate',markConnected);
 function ashComparison(){
  connected();
+ const returning=version.id===ASH_RETURN&&ashBatchReady(version);
+ $('ashReturnCheck').hidden=!returning;
+ $('returnControls').replaceChildren();
+ if(returning){
+  document.body.classList.add('ash-connected');
+  const [pair,anchor,original]=returnRefs.map(id=>version.comparisons.find(x=>x.id===id));
+  $('returnControls').append(comparisonButton(pair,'▶ 第三幕原声 → 第四幕短样',pair.style),
+   comparisonButton(anchor,'▶ 第三幕原声',anchor.style),
+   comparisonButton(version.items[0],'▶ 第四幕短样',version.items[0].style),
+   comparisonButton(original,'▶ 对照 · 第四幕原试音',original.style));
+ }
  ashSky();
  ashMemory();
  ashPickup();
@@ -743,7 +776,7 @@ function play(x,offset=0){
  sourceFallback=x!==youngAsh&&remoteIds.has(version.id)?{url:fileUrl(path,true),id:t}:null;
  let caption=x.text;
  if(x===youngAsh)caption='年轻 Ash · '+caption;
- else if(version.id===ASH_AFTERMATH)caption=x.style;
+ else if(version.id===ASH_RETURN||version.id===ASH_AFTERMATH)caption=x.style;
  else if(connectedActs.has(version.id)){
   const act=connectedActs.get(version.id);
   caption=x.id===act.bridge?act.priorLabel+' → '+act.label:x.id===act.previous?act.priorHint:act.title;

@@ -22,9 +22,9 @@
 
 ## 第三幕定音与第四幕试音 · 2026-12-20
 
-[第三幕声画试映](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=10) · [第四幕两版试音与第三幕连听](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R12-ASH-AFTERMATH)
+[第三幕声画试映](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=10) · [第三幕原声与第四幕短样](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R13-ASH-RETURN)
 
-制作人通过第三幕 R10 全段。175 秒 Studio 保留 09 镜的地图过渡，10 镜 48.36 秒进入干声，73.89 秒落尾。两套画面共用原速录音，中英字幕随表演重排。Voice Lab 旧版第二、三幕连听保留试音时的间隔。第四幕 R11 从头到尾太平稳，留作对照。R12 的 A 版从难以置信走向痛惜，B 版在 “protection” 里带出自责。两版都让战争的分量逐句加重，末三行一气读完，待制作人听审。第四幕配乐试听、165 秒对照、Title 联调与历史录屏保持原样。
+制作人通过第三幕 R10 全段。175 秒 Studio 保留 09 镜的地图过渡，10 镜 48.36 秒进入干声，73.89 秒落尾。两套画面共用原速录音，中英字幕随表演重排。Voice Lab 旧版第二、三幕连听保留试音时的间隔。第四幕 R11 从头到尾太平稳，留作对照。R12 两版声线均偏移，退回。R13 只复现 R11 试录中的另一条结尾，与 R10 原声直接对听。先确认还是同一个 Ash，再评估战争的沉重感能否逐句加深。第四幕配乐试听、165 秒对照、Title 联调与历史录屏保持原样。
 
 ## 第二幕定音与第三幕试音 · 2026-12-20
 

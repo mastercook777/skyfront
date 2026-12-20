@@ -1,3 +1,7 @@
+## Voice Lab · P04-R13-ASH-RETURN
+
+- [Compare the selected Ash voice with a short Act IV ending](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R13-ASH-RETURN). Both R12 readings were rejected for voice drift. Studio still uses the first three approved recordings.
+
 ## v0.5.436 — Campaign PV · The air routes
 
 - [Watch P4](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) with a rebuilt civil transport and a new Act II picture and effects edit against Ash’s narration. The rifle now seats against Vanguard’s shoulder. Dust carries the landing into the ruined terminal. The 175-second review uses the first three selected takes and temporary R4 music.

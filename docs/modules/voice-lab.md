@@ -1,12 +1,20 @@
 # Voice Lab — isolated audition and casting
 
+## PV · Act IV · P04-R13-ASH-RETURN · 2026-12-20
+
+[Compare the endings](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R13-ASH-RETURN) · [Generator](https://github.com/mastercook777/skyfront/blob/3c162afdc6ed8bfb1815f2fc262b4300b231c159/tools/voice-lab/generate-ash-return.py) · [Run](https://github.com/mastercook777/skyfront/actions/runs/50636530185)
+
+**Short sample only.** Reproduce R11 trial 26131164 using the same B2 recipe and the same approved Act I B performance reference as the closing thought in Act III. Compare the original R10 ending directly with this single take of lines 6–8. R11's earlier reading of those same lines is a separate reference. Only the new ending is reviewable. No Act IV take has been selected.
+
+For further Ash pickups, use the approved voice recordings for the acting reference as well as keeping the B2 speaker settings. Compare a short continuous phrase against the selected voice before rendering an entire scene. A transcript check catches words. Speaker similarity and pitch can flag outliers. None of them establishes that the performance sounds like the same person.
+
 ## PV · Act IV · P04-R12-ASH-AFTERMATH · 2026-12-20
 
 [Compare the two readings](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R12-ASH-AFTERMATH) · [Generator](https://github.com/mastercook777/skyfront/blob/42abb7d7a106cc4bfb4a771ca5f1d9ff75d5149f/tools/voice-lab/generate-ash-aftermath.py) · [Run](https://github.com/mastercook777/skyfront/actions/runs/50634073353)
 
-**Two readings await review.** In A, Ash can barely believe how little it took to start a war. Each new measure costs him a little more to name. In B he remembers believing that those missions would protect people. Let the word “protection” catch him. Both readings reserve the greatest weight for “the world we knew was gone.”
+**Both readings rejected for voice drift.** The intended direction was as follows. In A, Ash can barely believe how little it took to start a war. Each new measure costs him a little more to name. In B he remembers believing that those missions would protect people. Let the word “protection” catch him. Both readings reserve the greatest weight for “the world we knew was gone.”
 
-The script and mature B2 speaker stay fixed. Each performance has a separate acting reference for the buildup and for the final thought. The three takes cover lines 1–3, 4–5 and 6–8. A runs 15.83 s and B runs 17.36 s. The ending buttons seek into the same uncut final phrase at 10.56 s and 12.08 s respectively. The complete dry mixes were transcribed separately to check for omitted or added words. Each bridge plays the selected Act III, leaves 1.26 s of silence, then starts Act IV at 26.79 s. R11 and the bridges are for comparison only. Leave Studio unchanged until selection.
+The script and B2 speaker parameters stayed fixed. Four newly generated acting references introduced a risk of a different timbre and delivery. Do not reuse these references for Ash. The three takes cover lines 1–3, 4–5 and 6–8. A runs 15.83 s and B runs 17.36 s. The ending buttons seek into the same uncut final phrase at 10.56 s and 12.08 s respectively. The complete dry mixes were transcribed separately to check for omitted or added words. Each bridge plays the selected Act III, leaves 1.26 s of silence, then starts Act IV at 26.79 s. R11 and the bridges are for comparison only. Leave Studio unchanged until selection.
 
 Run `python tools/voice-lab/check-ash-pv.py` after hydrating the draft store to verify both mixes, script, levels, reference files and transitions. The producer judges the emotion and vocal continuity.
 

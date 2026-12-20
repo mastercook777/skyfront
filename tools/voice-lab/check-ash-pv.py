@@ -1,4 +1,4 @@
-"""Check the public P04 Ash R2 through R12 auditions after draft_store.py hydrate.
+"""Check the public P04 Ash R2 through R13 auditions after draft_store.py hydrate.
 
 Requires NumPy and FFmpeg. Optional argument: a separate voice-lab root containing
 the batch folders. Checks edits and levels, not acting, diction or apparent age.
@@ -377,6 +377,37 @@ def check_aftermath(dialogue):
         check_bridge(batch+' '+key, solo, pair, prior, meta, 'ash-03-r10.mp3')
 
 
+def check_return(dialogue):
+    batch = 'P04-R13-ASH-RETURN'
+    folder = LAB / batch.lower()
+    meta = load(folder / 'manifest.json')
+    pickup, pair, anchor, old = load(folder / 'report.json')
+    assert meta['revision'] == batch and meta['lines'] == dialogue[3][-3:]
+    assert pickup['reviewable'] and not any(t['reviewable'] for t in (pair, anchor, old))
+    assert pickup['text'] == old['text'] == ' '.join(meta['lines'])
+    assert anchor['text'] == ' '.join(dialogue[2][-3:])
+    r10 = LAB / 'p04-r10-ash-visions'
+    r11 = LAB / 'p04-r11-ash-fracture'
+    ref = load(r10 / 'manifest.json')['selected'][-1]
+    selected, = meta['selected']
+    assert selected['guide'] == ref['guide'] == 'ash.r6.wonder.part'
+    archived = next(t for t in load(r11 / 'manifest.json')['trials'] if t['seed'] == selected['seed'])
+    assert archived['cue'] == selected['cue'] and archived['guide'] == selected['guide']
+    assert pair['secondStart'] == meta['secondStart'] == round(anchor['seconds']+.65, 3)
+    for mode in ('clean', 'radio'):
+        solo, both, third, fourth = (checked_audio(t, meta, mode) for t in (pickup, pair, anchor, old))
+        for row, source, segment in [(anchor, r10, third), (old, r11, fourth)]:
+            full = decode(LAB / load(source / 'report.json')[0]['files'][mode])
+            start = load(source / 'manifest.json')['starts'][-1]
+            assert row['excerptStart'] == start
+            assert matching(segment, full[round(start*RATE):]) > .98
+        offset = round(pair['secondStart']*RATE)
+        assert len(both) == offset+len(solo)
+        assert np.max(np.abs(both[len(third)+1200:offset-1200])) < .001
+        assert min(matching(third, both[:len(third)]), matching(solo, both[offset:])) > .98
+        print(f'{batch} {mode}: {len(solo)/RATE:.2f} s, comparison {len(both)/RATE:.2f} s')
+
+
 def main():
     board = load(ROOT / 'public/campaign-pv-data.json')['acts']
     dialogue = [a['english']['voice'][0]['lines'] for a in board]
@@ -422,6 +453,7 @@ def main():
     check_transition(dialogue, 3, 'P04-R11-ASH-FRACTURE', 'ash.fracture.act4',
                      'p04-r10-ash-visions', 'ash-03-r10.mp3', 26.79)
     check_aftermath(dialogue)
+    check_return(dialogue)
     young = waves['line', 'y']
     for voice in ('b1', 'b2', 'b3'):
         pair, sky, mature = (waves[scene, voice] for scene in ('pair', 'sky', 'line'))

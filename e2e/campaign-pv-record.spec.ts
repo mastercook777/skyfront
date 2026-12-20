@@ -457,9 +457,11 @@ test('Act IV compares two readings and the previous ending without scoring refer
   return route.fulfill({path:'public/pv-review/r3/preview.mp3',contentType:'audio/mpeg',headers:{'accept-ranges':'bytes'}});
  });
  await page.goto('/campaign-pv.html?lang=en#act-4');
- await expect(page.locator('.act4-audition')).toHaveAttribute('href','./voice-lab/?version='+version.id);
+ await expect(page.locator('#record a[href$="P04-R12-ASH-AFTERMATH"]')).toHaveAttribute('href','./voice-lab/?version='+version.id);
  await page.goto('/voice-lab/?version='+version.id+'&drafts=1');
- await expect(page.locator('#progress')).toHaveText('0 / 2 已验收');
+ await expect(page.locator('#progress')).toHaveText('2 / 2 已验收');
+ await expect(page.locator('#cards .clip[data-status=fail]')).toHaveCount(2);
+ await expect(page.locator('#connectedHelp')).toContainText('声线');
  await expect(page.locator('#connectedLines span')).toHaveText(lines);
  await expect(page.locator('#cards .clip')).toHaveCount(2);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -491,4 +493,37 @@ test('Act IV compares two readings and the previous ending without scoring refer
  const report=await page.locator('#exportText').inputValue();
  for(const t of items)expect(report).toContain(t.id);
  for(const t of version.comparisons)expect(report).not.toContain(t.id);
+});
+
+test('Act IV short pickup compares the approved voice and the old reading without scoring them',async({page},info)=>{
+ if(info.project.name==='mobile')await page.setViewportSize({width:320,height:740});
+ const acts=(await (await page.request.get('/campaign-pv-data.json')).json()).acts;
+ const lines=acts[3].english.voice[0].lines.slice(-3);
+ const track=(id:string)=>({id,text:lines.join(' '),style:id,role:'pilot',voice:'B2',voiceLabel:'Ash',sceneLabel:id,seconds:5,
+  files:{clean:id+'-clean.mp3',radio:id+'-radio.mp3'}});
+ const items=[track('ash.return.pickup')];
+ const comparisons=['ash.return.pair','ash.return.anchor','ash.return.r11'].map(track);
+ const version={id:'P04-R13-ASH-RETURN',label:'Ash',items,comparisons,report:'report.json'};
+ const assets=Object.fromEntries([...items,...version.comparisons].flatMap(x=>Object.values(x.files)).map(path=>[path,'a'.repeat(64)]));
+ await page.route('https://raw.githubusercontent.com/**',route=>{
+  if(route.request().url().endsWith('catalog.json'))return route.fulfill({headers:{'access-control-allow-origin':'*'},json:{
+   schema:'skyfront.voice-draft-store.v1',versions:[{version,assets}]}});
+  return route.fulfill({path:'public/pv-review/r3/preview.mp3',contentType:'audio/mpeg',headers:{'accept-ranges':'bytes'}});
+ });
+ await page.goto('/campaign-pv.html?lang=en#act-4');
+ await expect(page.locator('.act4-audition')).toHaveAttribute('href','./voice-lab/?version='+version.id);
+ await page.goto('/voice-lab/?version='+version.id+'&drafts=1');
+
+ await expect(page.locator('#progress')).toHaveText('0 / 1 已验收');
+ await expect(page.locator('#ashReturnCheck blockquote')).toHaveText(lines.join(''));
+ await expect(page.locator('#cards .clip')).toHaveCount(1);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ for(const t of [...comparisons,...items]){
+  await page.locator('#returnControls [data-clip="'+t.id+'"]').click();
+  await expect(page.locator('audio')).toHaveAttribute('src',new RegExp(t.files.clean+'$'));
+ }
+ await page.locator('#copy').click();
+ const report=await page.locator('#exportText').inputValue();
+ expect(report).toContain(items[0].id);
+ for(const t of comparisons)expect(report).not.toContain(t.id);
 });
