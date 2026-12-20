@@ -10,7 +10,7 @@ Directed shots and alternate staging are welcome. Keep the familiar tactical vie
 
 The standalone v0.5.422 flight experiment reused Army and Combat calls but introduced separate steering, guided flight, contextual actions, direct flank selection and a separate mission loop. Its clear and retry results apply only to that experiment. Keep its controls and runtime out of Campaign.
 
-## v0.5.432 · valley review
+## v0.5.433 · valley review
 
 [English campaign](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=dispatch) uses cut=dispatch for a fresh journal. Earlier rescue and v2 saves stay separate. Default to English. Use wide skippable inserts with the existing actors, scene and renderer. Freeze simulation, clear actions, return to the tactical camera. Show actual HP, lift seats and radio separately.
 

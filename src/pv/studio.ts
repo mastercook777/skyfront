@@ -17,7 +17,7 @@ const lab=!legacy&&groundedLab(url);
 const english=studioLines(en),chinese=studioLines(zh);
 const names=['旁白','无线电','音乐','环境','特效'];
 root.innerHTML=`
-<header><b>◢ &nbsp; SKYFRONT <i>/</i> PV STUDIO</b><small>${legacy?"R1 · 165 s":motion?"P2 演出 · 175 s":"R2 剪辑 · 175 s"}　·　v${build}</small><nav><a href="./campaign-pv.html">制作记录 ↗</a><a id="link-life" href="./?preview=lifeline-pv">联调 Lifeline ↗</a></nav></header>
+<header><b>◢ &nbsp; SKYFRONT <i>/</i> PV STUDIO</b><small>${legacy?"R1 · 165 s":motion?"P3 演出 · 175 s":"R2 剪辑 · 175 s"}　·　v${build}</small><nav><a href="./campaign-pv.html">制作记录 ↗</a><a id="link-life" href="./?preview=lifeline-pv">联调 Lifeline ↗</a></nav></header>
 <div class="workspace"><section>
 <div id="screen"><canvas aria-label="我们曾共享的天空"></canvas><button id="poster"><span>SKYFRONT　 /　 CAMPAIGN PROLOGUE</span><strong>我们曾共享的天空</strong><span>THE SKY WE SHARED</span><b>▶　开始试映</b></button></div>
 <div class="transport"><button id="prev" title="上一镜">|◀</button><button id="back" title="退一帧">−1f</button><button id="play">播放</button><button id="step" title="进一帧">+1f</button><button id="next" title="下一镜">▶|</button><output id="tc"></output><button id="loop">单镜循环</button><button id="mute">静音</button><button id="full">全屏</button></div>
@@ -27,7 +27,7 @@ root.innerHTML=`
 <p id="note" role="status">${legacy?'R1 · 初版对照':'前三幕 · Ash 英文旁白　/　第四幕起为配乐与拟音'}</p>
 </section>
 <aside><div id="editions"><a id="compare"></a>${legacy?'':'<a id="mp3">无旁白音轨 ↗</a>'}</div>
-${legacy?'':'<div id="scores" role="group" aria-label="配乐版本"><button data-score="r3">R3 管弦</button><button data-score="r2">R2 初稿</button></div><div id="mixes"><button data-listen="all" aria-pressed="true">全混</button><button data-listen="voice">旁白</button><button data-listen="music">配乐</button><button data-listen="foley">拟音</button></div>'}
+${legacy?'':'<div id="scores" role="group" aria-label="配乐版本"><button data-score="r4">R4 战时</button><button data-score="r3">R3 管弦</button><button data-score="r2">R2 初稿</button></div><div id="mixes"><button data-listen="all" aria-pressed="true">全混</button><button data-listen="voice">旁白</button><button data-listen="music">配乐</button><button data-listen="foley">拟音</button></div>'}
 ${legacy?'':'<a id="plate-switch"></a><button id="art-open">原画对照　·　自由港与机场 ↗</button>'}<h3>分幕 <em>01 — 07</em></h3><div id="acts">${acts.map(a=>`<button data-act="${a.id}">${a.title}</button>`).join('')}</div>
 <h3>镜头资产 <em>${legacy?"PV-R1":"PV-R2"}</em></h3><p id="axis"></p><div id="assets"></div>
 <h3>试听 <em>独立分轨</em></h3>
@@ -41,6 +41,7 @@ const note=(s:string)=>el('note').textContent=s;
 if(lab){
  const group=el<HTMLDivElement>('scores');
  group.insertAdjacentHTML('afterend','<button id="replay-cue">重听 14–16 镜　·　75–90 秒</button>');
+ group.querySelector('[data-score="r4"]')!.remove();
  group.querySelector('[data-score="r2"]')!.remove();
  group.insertAdjacentHTML('beforeend','<button data-score="ace-a">ACE A</button><button data-score="ace-b">ACE B</button>');
 }
@@ -58,7 +59,7 @@ const links=()=>{
   }
   const anchor=el<HTMLAnchorElement>('plate-switch');
   anchor.href=target.href;
-  anchor.textContent=motion?'查看原剪辑 ↗':'P2 演出与拟音　·　15 组 ↗';
+  anchor.textContent=motion?'查看原剪辑 ↗':'P3 演出与拟音　·　15 组 ↗';
  }
  if(motion)life.searchParams.set('plates','1');
  if(legacy)life.searchParams.set('cut','165');

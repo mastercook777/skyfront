@@ -1,0 +1,18 @@
+{
+  "title": "Above the Straits / R4",
+  "cutSeconds": 175,
+  "scoreExcerpt": [
+    75,
+    153
+  ],
+  "instrumentSource": "https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e",
+  "licenseOfSamples": "CC0-1.0",
+  "foleyAndAmbience": "../plates/spots.json",
+  "files": {
+    "music-04.mp3": "01cda2ed04527d8beddce50cf0fa3fe2a45111e3e3d7d7843dc628edf5509839",
+    "music-05.mp3": "315d545429473439cef1b37418fee338223b09b6f9f87699de397751405c7ba9",
+    "music-06.mp3": "a33ec1576a59be2e25d78f9a19431c440d46560c2df3a0a5bbc95f6662bc9335",
+    "preview.mp3": "2e41e1d5c97e257de1b85b5cb012859c47d9dd816a17b9b122ddd111c589b423",
+    "score.mp3": "e7da1c2451c4bad611c4d6e8ac852869d06c3c556a118faa4d0ef774caec3457"
+  }
+}

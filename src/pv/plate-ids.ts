@@ -5,9 +5,10 @@ export const plateIDs:Record<number,string[]>={
 };
 // Original pairs remain available to the P1 archive. Only plates=1 uses this list.
 export const actingIDs:Record<number,string[]>={
- 24:['CG13','bayClean','mate','laugh'],
+ 22:['CG12','witness'],
+ 24:['rail','bayClean','CG13b','arms'],
  25:['RoseConsole','keys','bridgeClean','turn'],
- 26:['bayClean','lift']
+ 26:['bayClean','lift','don','between']
 };
 const cels=new Set(Object.values(actingIDs).flat().filter(k=>!k.startsWith('CG')));
 export const reviewIDs=(n:number)=>actingIDs[n]??plateIDs[n]??[];

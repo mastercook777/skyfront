@@ -1,6 +1,11 @@
-## v0.5.432 — Lifeline · Motor pool
+## v0.5.433 — Lifeline · Motor pool
 
 - [English campaign](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=dispatch) keeps the tactical controls and frames both rescue sites in wide shots. Follow dropship cargo onto Red Span, see the convoy brake and relaunch, and crew East Freight to dispatch replacement tanks. The campaign HUD separates Vanguard health, lift capacity, mission, garage and radio.
+
+## v0.5.432 — Campaign PV · On the flight line
+
+- [Review the prologue](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=19). The rescue hand turns onto the rifle grip. The empty airport returns in Ash’s visor, and the two pilots share a smile and a fist bump.
+- [Compare the R4 score](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&score=r4&lang=en&shot=14) with R3 during playback. Acts IV–VI have a new orchestral arrangement. The approved Ash takes remain in place.
 
 ## v0.5.431 — Ash · The Fracture
 

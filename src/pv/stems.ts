@@ -4,7 +4,7 @@ import type {Bus} from './mix';
 type Stem={controller:AbortController,buffer?:AudioBuffer,pending?:Promise<void>};
 type Voice={gain:number,src:AudioBufferSourceNode,level:GainNode,origin:number,driftSince?:number};
 export const layers=['music','air','fx'] as const;
-export type Score='r2'|'r3'|'ace-a'|'ace-b';
+export type Score='r2'|'r3'|'r4'|'ace-a'|'ace-b';
 export const groundedLab=(url:Pick<Location,'pathname'|'search'>=location)=>{
  const query=new URLSearchParams(url.search);
  return url.pathname?.endsWith('/campaign-pv-studio.html')&&query.get('lab')==='grounded'&&query.get('cut')!=='165';
@@ -12,13 +12,15 @@ export const groundedLab=(url:Pick<Location,'pathname'|'search'>=location)=>{
 export function selectedScore(url:Pick<Location,'pathname'|'search'>=location):Score{
  const score=new URLSearchParams(url.search).get('score');
  if(groundedLab(url))return score==='ace-a'||score==='ace-b'?score:'r3';
+ const query=new URLSearchParams(url.search);
+ if(query.get('cut')!=='165'&&(score==='r4'||(!score&&query.get('plates')==='1')))return 'r4';
  return score==='r2'?'r2':'r3';
 }
-export const baseScore=(score:Score)=>score==='r2'?'r2':'r3';
+export const baseScore=(score:Score)=>score==='r4'?'r4':score==='r2'?'r2':'r3';
 type Part={bus:Bus,path:string,start?:number};
 export function stemPaths(index:number,score:Score='r3',ash=false,plates=false):Part[]{
  const id=acts[index].id;
- const music=id==='04'?score:baseScore(score);
+ const music=score==='r4'?(['04','05','06'].includes(id)?'r4':'r3'):id==='04'?score:baseScore(score);
  const parts:Part[]=layers.filter(b=>b!=='music'||index!==0).map(bus=>{
   const spot=plates&&(bus==='air'?index<4:bus==='fx'&&[1,4,5,6].includes(index));
   const folder=bus==='music'?music:spot?'plates':'r2';
@@ -78,6 +80,7 @@ export class ReviewStems{
   }catch{
    if(signal.aborted)return;
    this.report('Audio unavailable: '+path);
+   if(path.includes('/r4/'))await this.load(path.replace('/r4/','/r3/'),job);
    if(path.includes('/plates/'))await this.load(path.replace('/plates/','/r2/'),job);
   }
  }
