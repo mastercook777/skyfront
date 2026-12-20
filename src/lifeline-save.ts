@@ -1,8 +1,9 @@
 import {newCampaign,recordMissionResult,snapshot,validateProfile,type Profile} from './campaign-progress';
 
 export const LIFE_KEY='skyfront.campaign.lifeline-review.v1';
-export const VALLEY_KEY='skyfront.campaign.lifeline-valley.v1';
+export const VALLEY_KEY='skyfront.campaign.lifeline-valley.v2';
 export const valleyReview=typeof location!=='undefined'&&new URL(location.href).searchParams.get('preview')==='lifeline-valley';
+export const valleyChinese=valleyReview&&new URL(location.href).searchParams.get('lang')==='zh';
 export const PV_KEY='skyfront.campaign.lifeline-pv.v1';
 // The runtime preserves the outer URL across story, battle, replay, Hub and SIM.
 export const pvReview=typeof location!=='undefined'&&new URL(location.href).searchParams.get('preview')==='lifeline-pv';

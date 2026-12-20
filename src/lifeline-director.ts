@@ -59,6 +59,7 @@ export class Mission {
 }
 export class Director extends Mission{
 
+ readonly battle?:InstanceType<Valley['ValleyBattle']>;
  private loaded=new Set<Soldier>();
  private landed=new Set<Soldier>();
  private counted=new Set<Soldier>();
@@ -69,14 +70,20 @@ export class Director extends Mission{
   point:ReturnType<typeof checkpoint>,private save:(p:ReturnType<typeof checkpoint>)=>void,readonly valley?:Valley){
   super(point.phase);
   this.prior={...point.stats};
-  combat.incomingScale=.42;
+  combat.incomingScale=valley&&this.phase!=='hold'?.34:.42;
   army.auto.clear();army.unitCap=combat.unitCap=24;
   if(valley){
    this.waves=fronts.length;
    // Sandbagged firing positions cover the range of a tank on the road.
    army.fieldRange=u=>this.inCover(u)?12:u.card.range;
    army.fieldOrder=u=>this.assignments.get(u)??u.root.position;
-   combat.fieldOrder=e=>this.phase==='hold'?hub:e.root.position;
+   const battle=this.battle=new valley.ValleyBattle(this,combat,(role,x,z)=>this.hostile(role,x,z),(x,z)=>{
+    if(army.spawnFormationUnit(card('tank'),x,z,0)){
+     const u=army.units.at(-1)!;u.root.position.y=groundY(x,z);
+     this.assignments.set(u,{x,z});
+    }
+   });
+   combat.fieldOrder=e=>battle.order(e);
    this.restoreValley();return;
   }
   army.fieldOrder=u=>u.card.id==='tank'?{x:4,z:-2}:this.landed.has(u)?{x:0,z:-1.7}:u.root.position;
@@ -89,7 +96,8 @@ export class Director extends Mission{
  }
  get rescued(){return Math.min(6,this.prior.delivered+this.delivered);}
  get second(){return this.rescued>=3;}
- get pad(){return this.valley?(this.phase==='hold'?relief:this.valley.pickups[this.second?1:0]):rally;}
+ get relief(){return this.phase==='hold'||this.rescued===6||this.battle?.beat==='relay';}
+ get pad(){return this.valley?(this.relief?relief:this.valley.pickups[this.second?1:0]):rally;}
  get waiting(){return this.army.units.filter(u=>u.trainingWait&&u.hp>0);}
  private assignments=new Map<Soldier,Point>();
  private place(x:number,z:number,slot?:Point){
@@ -105,16 +113,16 @@ export class Director extends Mission{
    Object.assign(this.post,{owner:'blue',progress:1,supplyTime:12});
    for(const slot of v.slots.flat().slice(0,this.phase==='hold'?6:3))this.place(slot.x,slot.z,slot);
   }
-  if(this.phase==='hold'){this.wave=1;this.sendWave();}
+  if(this.phase==='hold'){this.wave=1;this.battle!.warn();}
   else if(this.phase==='airlift'){
-   if(this.second)this.roadblock();else this.refill();
-  }else initial.forEach((id,i)=>this.hostile(id,-100+i*2.6,i%2?-.7:.65));
+   if(this.second)this.battle!.crash();else this.battle!.battery();
+   this.refill();
+  }else this.battle!.opening();
  }
  private hostile(role:UnitId,x:number,z:number){
   if(!this.combat.spawnUnit(card(role),x,z,0))throw Error('Blocked approach '+x+','+z);
- }
- private roadblock(){
-  this.hostile('aa',-10,-85);this.hostile('infantry',-11.3,-82);this.hostile('tank',-10,-79);
+  const unit=this.combat.enemies.at(-1)!;
+  unit.root.position.y=groundY(x,z);return unit;
  }
  private covered=new WeakMap<Soldier,number>();
  private inCover(u:Soldier){
@@ -126,28 +134,28 @@ export class Director extends Mission{
   // Repair the barricade once per wave. Only a soldier who reached it benefits.
   this.covered.set(u,this.wave);u.shield=50;u.shieldTime=60;
  }
- private sendWave(){
+ sendWave(){
   const wave=fronts[this.wave-1];
-  if((this.wave===2||this.wave===4)&&this.army.fieldCount(card('tank'))<2){
+  if((this.wave===2||this.wave===4)&&this.army.units.filter(u=>u.card.id==='tank'&&dist(u.root.position,hub)<20).length<2){
    if(this.army.spawnFormationUnit(card('tank'),11,0,0)){
     this.assignments.set(this.army.units.at(-1)!,this.wave===2?{x:5,z:3.6}:{x:-6,z:0});
    }
   }
   wave.west.forEach((id,i)=>this.hostile(id,-29-i*3,i%2?.72:-.72));
   // Stagger the column on the winding road from Kiln Works.
-  const lane=[[11.5,19],[11.5,22],[11.8,25],[10.6,28]];
+  const lane=this.wave===2?[[5,40],[3,50],[11.8,25],[10.6,28]]:[[11.5,19],[11.5,22],[11.8,25],[10.6,28]];
   wave.south.forEach((id,i)=>this.hostile(id,lane[i][0],lane[i][1]));
  }
  private rescueTeam(){
   if(this.army.cargo.length||this.army.units.some(u=>u.fall>0))return;
-  if(this.phase==='hold'){
+  if(this.relief){
    if(this.army.units.some(u=>this.landed.has(u)&&u.hp>0))return;
-  }else if(this.threats.length||this.rescued===6||this.second&&this.prior.delivered<3)return;
-  const count=this.phase==='hold'?3:3-this.rescued%3;
+  }else if(this.second&&this.prior.delivered<3)return;
+  const count=this.relief?3:3-this.rescued%3;
   for(let i=0;i<count;i++)this.place(this.pad.x+(i-1)*1.25,this.pad.z);
  }
  get post(){return this.supply.posts[0];}
- get threats(){return this.combat.enemies.filter(e=>e.hp>0);}
+ get threats(){return this.battle?.live??this.combat.enemies.filter(e=>e.hp>0);}
  get linked(){return this.supply.supplyReady('B');}
  get stats(){return {delivered:this.prior.delivered+this.delivered,seconds:this.prior.seconds+this.elapsed,
   kills:this.prior.kills+this.combat.kills,losses:this.prior.losses+this.losses};}
@@ -191,29 +199,36 @@ export class Director extends Mission{
  }
  tick(dt:number,p:Point,deaths:number){
   if(this.outcome!=='playing')return;
-  if(this.linked&&this.combat.hp>0&&dist(p,hub)<7)this.combat.hp=Math.min(this.combat.maxHp,this.combat.hp+dt*4);
+  // Highwatch mechanics can patch the pilot during the first radio link.
+  const fieldRepair=this.battle?.beat==='relay'&&this.garrison;
+  if((fieldRepair||this.linked)&&this.combat.hp>0&&dist(p,hub)<7)
+   this.combat.hp=Math.min(this.combat.maxHp,this.combat.hp+dt*(fieldRepair?14:4));
   this.losses=deaths;this.elapsed+=dt;
   this.reserveClock-=dt;
   if(this.reserveClock<=0){this.reserveClock=5;this.refill();}
   this.garrison=false;
   for(const u of this.army.units){
    if(!this.landed.has(u)||u.hp<=0||u.carried||u.fall||dist(u.root.position,hub)>=OUTPOST_CAPTURE_RADIUS)continue;
-   if(!this.counted.has(u)){this.counted.add(u);this.delivered++;}
+   if(!this.counted.has(u)){this.counted.add(u);if(!this.valley||!this.relief)this.delivered++;}
    if(this.valley)this.protect(u);
    this.garrison=true;
   }
+  if(this.battle){
+   if(this.phase==='hold')this.combat.incomingScale=.42;
+   if(this.battle.step(dt,p,this.army.cargo.length))return;
+  }
   if(this.valley&&this.phase==='airlift'){
-   if(this.rescued===3&&this.prior.delivered<3&&this.linked&&this.garrison){
+   if(this.rescued===3&&this.prior.delivered<3&&this.linked&&this.garrison&&!this.threats.length){
     const point=checkpoint('airlift',this.stats);
     this.save(point);
-    this.prior.delivered=3;this.delivered=0;this.roadblock();
+    this.prior.delivered=3;this.delivered=0;this.battle!.crash();
    }
    this.refill();
   }
   const prev=this.phase,wave=this.wave;
   this.advance({near:dist(p,this.valley?.contact??contact)<6,remaining:this.threats.length,secured:this.post.owner==='blue',
-   linked:this.linked,garrison:this.garrison&&(!this.valley||this.rescued>=6),alive:this.combat.hp>0},dt);
-  if(prev!==this.phase){this.refill();this.save(checkpoint(this.phase,this.stats));}
-  if(wave!==this.wave){if(this.valley)this.sendWave();else this.spawn(assaults[this.wave-1]);}
+   linked:this.linked,garrison:this.garrison&&(!this.valley||this.rescued>=6&&(this.phase==='hold'||!this.threats.length)),alive:this.combat.hp>0},dt);
+  if(prev!==this.phase){if(this.phase==='airlift')this.battle?.battery();this.refill();this.save(checkpoint(this.phase,this.stats));}
+  if(wave!==this.wave){if(this.battle)this.battle.warn();else this.spawn(assaults[this.wave-1]);}
  }
 }

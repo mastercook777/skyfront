@@ -73,7 +73,7 @@ export function landscape(scene:T.Scene,tactical=false){
  geo.computeVertexNormals();
  const normals=geo.getAttribute('normal');
  const grass=new T.Color(0x8b9e4a),dark=new T.Color(0x275447),field=new T.Color(0xd6ae58),rock=new T.Color(0x53565b),lime=new T.Color(0xc6b391),sand=new T.Color(0xd0bb8a);
- const c=new T.Color();
+ const c=new T.Color(),scorched=new T.Color(0x564337);
  for(let i=0;i<heights.length;i++){
   const x=pos.getX(i),z=pos.getZ(i),h=heights[i],y=normals.getY(i);
   const broad=noise(x*.0067,z*.0067),grain=noise(x*.055,z*.055),tree=grove(x,z);
@@ -84,6 +84,13 @@ export function landscape(scene:T.Scene,tactical=false){
   c.lerp(new T.Color().lerpColors(rock,lime,strata),cliffs);
   const shade=clamp(((heights[i-3]??h)+(heights[i+3]??h)+(heights[i+stride*3]??h)+(heights[i-stride*3]??h)-4*h)*.019,0,.43);
   c.multiplyScalar((1-shade)*(.96+.21*grain+.094*noise(x*.14,z*.14))*(1-.16*step(150,275,h)));
+  if(tactical&&h>2){
+   // Fire damage follows the rail siding, the gun ridge and the crash scar.
+   const scorch=Math.min(Math.hypot((x+318)*.34,z-10),Math.hypot(x+453,(z+65)*.6),
+    Math.hypot((x-300)*.67,z-18),Math.hypot(x-228,(z+503)*.86));
+   const edge=step(84,17,scorch+grain*13+broad*21);
+   c.lerp(scorched,edge*(.65+grain*.3));
+  }
   c.toArray(color,i*3)
  }
  geo.setAttribute('color',new T.BufferAttribute(color,3));

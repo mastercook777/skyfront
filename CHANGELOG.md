@@ -1,3 +1,7 @@
+## v0.5.427 — Lifeline · Keep the engines running
+
+- [Escort the convoy](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=zh) through the full valley campaign. Fly smooth approaches over cliffs and towers, silence the viaduct guns, extract a downed crew and build a two-sided defense. The lead truck needs cover on its final crossing. Includes a separate review save and optional Chinese mission text.
+
 ## Voice Lab · P04-R8-ASH-INLAND
 
 - Compare two readings of the Inland Sea passage on its own or within Act II. The new reading keeps Ash’s original opening and closing lines.

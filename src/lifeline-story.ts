@@ -1,6 +1,6 @@
 import type {SceneScope} from './scene-scope';
 import {transitionTo,prefetchScene} from './scene-transit';
-import {pvReview,current,persist,TITLE,HUB,FIELD,type Save} from './lifeline-save';
+import {valleyChinese as zh,pvReview,current,persist,TITLE,HUB,FIELD,type Save} from './lifeline-save';
 import {menuPad} from './lifeline-pad';
 import {audioContext} from './runtime-audio';
 import './lifeline.css';
@@ -19,6 +19,21 @@ export const beats=[
  ['BASTION   /   072','I’ve got the other pass, Ash. Take the river.',3.7],
  ['ASH   /   AF-01','Copy. Tell those drivers to keep their engines running.',4]
 ] as const;
+
+// Use the same shot durations, map and skip controls for the valley briefing.
+const briefing=[
+ ['内海','战前，三国港口的码头上，经常停着同一批货轮。'],
+ ['子午线协约','内陆的矿石走海路，运往奥罗拉的工厂。'],
+ ['奥罗拉共同体','再从那里把新引擎和下一季的补给送回东方。'],
+ ['自由港联盟','自由港的装卸班日夜轮换，从没让船等过。'],
+ ['护航令','奥罗拉要求统一指挥护航航班。'],
+ ['空域封锁','子午线拒绝交出领空的控制权。自由港要求航道保持开放。'],
+ ['战争第二年','护航变成了巡逻。今天，每一次通行都要靠人打通。'],
+ ['红桥西岸','山路塌方，高架桥被炸断。东岸只剩红桥这一条补给线。'],
+ ['罗丝  /  072','阿什，头车呼救。前面的护卫车挨了一炮，后面整列补给车全堵在桥头。'],
+ ['堡垒  /  072','山口交给我。阿什，你去河边。'],
+ ['阿什  /  AF-01','收到。告诉司机，发动机别熄火。']
+];
 
 export function mountStory(scope:SceneScope,route:URL,film?:string){
  const save=current(),root=document.createElement('main');root.id='life-story';document.body.append(root);
@@ -52,6 +67,7 @@ function chartIntro(scope:SceneScope,root:HTMLElement,save:Save,go:(url:string)=
  <header>SKYFRONT &nbsp; / &nbsp; PART I <b>01 &nbsp; LIFELINE</b></header>
  <aside><b></b><p></p><progress max="1"></progress></aside><button data-back>SKIP ›</button>`;
  const canvas=root.querySelector('canvas')!,c=canvas.getContext('2d'),caption=root.querySelector('aside')!,skip=root.querySelector('button')!;
+ if(zh){skip.textContent='跳过 ›';root.querySelector('header b')!.textContent='01 · 生命线';}
  let i=Math.min(save.beat,beats.length-1),t=0,last=performance.now(),done=false,paused=false;
  let muted=false;try{muted=localStorage.getItem('skyfront.opening.muted')==='1';}catch{}
  function finish(){
@@ -66,7 +82,7 @@ function chartIntro(scope:SceneScope,root:HTMLElement,save:Save,go:(url:string)=
  scope.events(window).addEventListener('blur',pause);scope.events(window).addEventListener('focus',resume);
  scope.events(document).addEventListener('visibilitychange',()=>document.hidden?pause():resume());
  function beat(){
-  const [speaker,line]=beats[i];caption.querySelector('b')!.textContent=speaker;caption.querySelector('p')!.textContent=line;
+  const [speaker,line]=zh?briefing[i]:beats[i];caption.querySelector('b')!.textContent=speaker;caption.querySelector('p')!.textContent=line;
   root.dataset.beat=String(i);persist({...save!,beat:i});
   if(!muted)try{
    const ctx=audioContext();if(!ctx)return;
@@ -143,6 +159,16 @@ export function report(root:HTMLElement,s:Save,replay:boolean,stats=s.report!){
  <section><b>${stats.delivered} INF</b> delivered &nbsp; / &nbsp; <b>${stats.kills}</b> kills &nbsp; / &nbsp; <b>${Math.floor(stats.seconds/60)}:${String(Math.floor(stats.seconds%60)).padStart(2,'0')}</b> field time</section>
  <p>${replay?'Historical flight · Current equipment retained':'First clear &nbsp; +1 RP<br>Field command · Rocket infantry, AA, repair and helicopter authorized'}</p>
  <button data-back>RETURN TO WAYFARER ›</button></article>`;
+ if(zh){
+  const article=root.querySelector('article')!;
+  article.querySelector('small')!.textContent='072  /  任务报告  /  01';
+  article.querySelector('h1')!.textContent='生命线恢复';
+  const paragraphs=article.querySelectorAll('p');
+  paragraphs[0].textContent='红桥已经通车。头一批补给正在卸车，东货站的电台重新上线了。';
+  article.querySelector('section')!.textContent='救回 '+stats.delivered+' 人　/　击破 '+stats.kills+'　/　出击 '+Math.floor(stats.seconds/60)+' 分 '+Math.floor(stats.seconds%60)+' 秒';
+  paragraphs[1].textContent=replay?'历史任务回放 · 保留现有装备':'首胜 +1 RP　解锁战地指挥、火箭兵、防空车、维修车和直升机';
+  article.querySelector('button')!.textContent='返回远行者号 ›';
+ }
  root.querySelector('button')!.onclick=()=>{if(!replay)persist({...s,step:'home'});transitionTo(HUB);};
  root.querySelector('button')!.focus();
 }

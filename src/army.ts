@@ -1,3 +1,4 @@
+import {groundY} from './map';
 import {LastStand} from './last-stand';
 import {SquadBay,planSquad,type SquadState} from './squad';
 import {BattleReport,type Role} from './battle-report';
@@ -142,7 +143,7 @@ export class Army {
   for(const u of this.units){try{
    if(u.trainingWait)continue;
    if(isAir(u.card.id)){combat.updateHelicopter(u,this.units,combat.enemies,combat.rival&&combat.rival.hp>0&&combat.rival.ground?{position:combat.rival.root.position,hit:d=>combat.damageEnemy(combat.rival!,d,u.card.id),alive:()=>!!combat.rival&&combat.rival.hp>0&&combat.rival.ground}:undefined,1,dt,territory.posts,match);continue;}
-   const p=u.root.position;u.shieldTime=Math.max(0,u.shieldTime-dt);if(!u.shieldTime)u.shield=0;const falling=u.fall>0;u.fall=Math.max(0,u.fall-dt*12);p.y=u.fall;if(falling&&u.fall===0)combat.fx.pulse(p,0xb5e9fa,3.5);if(u.fall>0)continue;
+   const p=u.root.position;u.shieldTime=Math.max(0,u.shieldTime-dt);if(!u.shieldTime)u.shield=0;const falling=u.fall>0;u.fall=Math.max(0,u.fall-dt*12);p.y=u.fall+groundY(p.x,p.z);if(falling&&u.fall===0)combat.fx.pulse(p,0xb5e9fa,3.5);if(u.fall>0)continue;
    u.cd=Math.max(0,u.cd-dt*(u.card.id==='repair'?u.squad?.repairRate??1:u.squad?.rate??1));
    if(u.hp<=0)continue;
    if(u.card.id==='heavyTank')combat.updateHeavyAA(u,combat.enemies,1,dt);

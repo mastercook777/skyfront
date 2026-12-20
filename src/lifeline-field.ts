@@ -2,7 +2,7 @@ import * as T from 'three';
 import {useScenario,walkable,groundY,type Point} from './map';
 import {corridor,rally,hub,contact,dist} from './lifeline-map';
 import {Director,type Valley,retakeWindow,showRepair} from './lifeline-director';
-import {TITLE,HUB,FIELD,current,persist,victory,checkpoint,type Save} from './lifeline-save';
+import {valleyChinese as zh,TITLE,HUB,FIELD,current,persist,victory,checkpoint,type Save} from './lifeline-save';
 import {buildCorridor} from './lifeline-world';
 import {report} from './lifeline-story';
 import {menuPad} from './lifeline-pad';
@@ -26,6 +26,7 @@ export class LifelineField{
  readonly launch:boolean;
  private stage:ReturnType<typeof checkpoint>;
  director!:Director;
+ readonly focus?:InstanceType<Valley["FlightFocus"]>;
  private hud=document.createElement('section');
  private target=document.createElement('div');
  private end=document.createElement('div');
@@ -41,9 +42,10 @@ export class LifelineField{
   this.launch=s.step==='launch'||route.searchParams.has('replay');
   this.stage=this.replay?(route.searchParams.has('retry')?checkpoint('hold',s.report):checkpoint()):s.safe;
   if(valley){
+   this.focus=new valley.FlightFocus();
    const map=valley.build(scene);
    scope.own(useScenario(map.field));
-   this.animate=(dt,travel=0)=>map.update(dt,travel,this.director?.rescued??0);
+   this.animate=(dt,travel=0)=>map.update(dt,travel,this.director);
   }else{scope.own(useScenario(corridor));this.animate=buildCorridor(scene);}
   this.ring.rotation.x=-Math.PI/2;scene.add(this.ring);
   this.hud.id='life-hud';this.target.id='life-pin';this.end.id='life-end';this.end.hidden=true;
@@ -53,6 +55,7 @@ export class LifelineField{
   scope.own(()=>{this.ring.geometry.dispose();this.ring.material.dispose();});
  }
  start(army:Army,combat:Combat,territory:Territory,pilot:Point){
+  this.focus?.reset();
   this.director=new Director(army,combat,territory,this.stage,p=>{
    this.stage=p;if(!this.replay)persist({...this.save,step:'field',safe:p});
   },this.valley);
@@ -62,7 +65,7 @@ export class LifelineField{
   this.game.querySelector('#returnTitle')!.textContent=this.replay?'END REPLAY ›':'WITHDRAW TO TITLE ›';
  }
  exit(){transitionTo(this.replay?HUB:TITLE);}
- canLoad(p:Point){if(this.valley)return this.director.waiting.some(u=>dist(p,u.root.position)<=3.1);return dist(p,rally)<=3.1&&['airlift','hold'].includes(this.director.phase);}
+ canLoad(p:Point){if(this.valley)return !this.director.battle?.locked&&this.director.waiting.some(u=>dist(p,u.root.position)<=3.1);return dist(p,rally)<=3.1&&['airlift','hold'].includes(this.director.phase);}
  canDrop(p:Point){return dist(p,hub)<=4.4&&walkable(p.x,p.z);}
  get frozen(){return !this.end.hidden;}
  get half(){return this.director?.phase==='arrival'?27:this.director?.phase==='intervention'?21:24;}
@@ -76,6 +79,7 @@ export class LifelineField{
    menuPad(this.scope,this.end);
    if(d.outcome==='lost'){
     this.end.innerHTML='<article><small>01 / SIGNAL LOST</small><h1>Hub overrun</h1><p>The hub was overrun or cut off without infantry for '+retakeWindow+' seconds. Fly in fresh infantry to retake the terminal.</p><button>RETRY PHASE</button> <button>RESTART MISSION</button> <button data-back>WITHDRAW</button></article>';
+    if(zh)this.end.innerHTML='<article><small>01 / 通信中断</small><h1>货站失守</h1><p>接应西岸后卫班，在货站圈内恢复驻防。</p><button>重试此阶段</button> <button>重新开始</button> <button data-back>撤出</button></article>';
     const [retry,restart,quit]=this.end.querySelectorAll('button');
     retry.focus();retry.onclick=()=>transitionTo(FIELD+(this.replay?'&retry=hold':''));
     restart.onclick=()=>{if(!this.replay)persist({...this.save,step:'field',safe:checkpoint()});transitionTo(FIELD);};quit.onclick=()=>this.exit();
@@ -83,6 +87,7 @@ export class LifelineField{
     const result=this.replay?this.save:victory({...this.save,step:'field',safe:this.stage},d.stats);
     if(!this.replay)persist(result);
     this.end.innerHTML='<aside><b>ROSE &nbsp; / &nbsp; 072</b><p>First convoy across Red Span. They’re waving at you, Ash.</p></aside><button data-back>SKIP ›</button>';
+    if(zh)this.end.innerHTML='<aside><b>罗丝 &nbsp; / &nbsp; 072</b><p>头车已经过桥了。阿什，他们在向你挥手。</p></aside><button data-back>跳过 ›</button>';
     const skip=this.end.querySelector('button')!;
     skip.disabled=true;
     this.scope.later(()=>{skip.disabled=false;skip.focus();},750);
@@ -95,26 +100,9 @@ export class LifelineField{
   const [move,transform,salvo,load,drop]=pad?['LS','LB','RT','B','A']:touch?['Stick','Transform','Missile','Load','Drop']:['WASD','Space','F','C','E'];
   const lift=phase==='airlift'||hold&&!d.garrison&&(!foes.length||cargo>0||!d.post.threatened&&d.post.owner!=='blue');
   let goal:Point=hub,title='',hint='',danger=false;
-  if(this.valley){
-   const takeoff=transform+'  /  Take off';
-   const attack=form<.5?transform+'  /  Land for auto fire     '+salvo+'  /  Salvo':'Auto fire  ·  Hold '+salvo+' to lock, release to fire';
-   if(phase==='arrival'){
-    goal=this.valley.contact;title='Reach the west approach';hint=move+'  /  Fly east to Red Span';
-   }else if(phase==='intervention'||phase==='airlift'&&foes.length||hold&&foes.length&&!cargo&&!d.waiting.length){
-    danger=true;goal=foes[0]?.root.position??hub;
-    title=(hold?['Red Span','Kiln road','Two fronts','Heavy armor'][d.wave-1]:phase==='airlift'?'Clear the crash site':'Protect the convoy')+'  ·  '+foes.length+' hostile'+(foes.length===1?'':'s');
-    hint=form<.5&&!walkable(p.x,p.z)?'Find level ground  ·  '+salvo+'  /  Salvo':attack;
-   }else if(d.waiting.length&&(!cargo||dist(p,d.pad)<4)){
-    goal=d.waiting[0].root.position;
-    title=(hold?'West reserve':d.second?'Fallen Wing':'Highwatch')+'  ·  '+d.waiting.length+' stranded';
-    hint=form>.05?takeoff:load+'  /  Hold to load  ·  '+cargo+' aboard';
-   }else if(cargo){
-    title=this.canDrop(p)?'Drop infantry now':'Return to East Freight';
-    hint=form>.05?takeoff:drop+'  /  Drop inside the cyan ring  ·  '+cargo+' aboard';
-   }else{
-    title=d.post.owner==='blue'?'Linking East Freight  ·  '+Math.floor(d.post.supplyTime/12*100)+'%':'Securing East Freight  ·  '+Math.max(0,Math.floor(d.post.progress*100))+'%';
-    hint=d.rescued+' / 6 rescued  ·  Keep infantry in the ring';
-   }
+  const order=this.valley?.orders(d,p,form,cargo,zh&&touch&&!pad?['摇杆','变形','导弹','装载','投放']:[move,transform,salvo,load,drop],this.canDrop(p));
+  if(order){
+   ({goal,title,hint,danger}=order);
   }else if(phase==='arrival'){
    goal=contact;title='Reach the west approach';hint=move+'  /  Fly east to Red Span';
   }else if(lift){
@@ -134,39 +122,28 @@ export class LifelineField{
    title=foes.length?(hold?'Defend the terminal':'Clear the bridgehead')+'  ·  '+foes.length+' hostile'+(foes.length>1?'s':''):'Restoring supply  ·  '+Math.floor(d.post.supplyTime/12*100)+'%';
    hint=form<.5?transform+'  /  Land for auto fire     '+salvo+'  /  Salvo':'Auto fire  ·  Hold '+salvo+' to lock, release to fire';
   }
-  if(combat.hp<=0)hint='Downed  ·  Redeploying '+(this.valley&&d.linked?'at the hub':'west')+' in '+(this.game.querySelector('#respawnHud b')?.textContent||'7')+' s';else if(showRepair(hold,d.linked,this.valley?!!cargo||!!d.waiting.length:lift,combat.hp))hint='Repair at the hub  ·  '+salvo+' / Missiles';
+  if(combat.hp<=0)hint=zh?'机体受损  ·  正在重新出击':'Downed  ·  Redeploying '+(this.valley&&d.linked?'at the hub':'west')+' in '+(this.game.querySelector('#respawnHud b')?.textContent||'7')+' s';else if(!d.battle&&showRepair(hold,d.linked,this.valley?!!cargo||!!d.waiting.length:lift,combat.hp))hint='Repair at the hub  ·  '+salvo+' / Missiles';
   if(d.lost>0&&!cargo){
-   title='RETAKE HUB  ·  '+Math.ceil(retakeWindow-d.lost)+' s   /   '+(this.valley?d.waiting.length?'West reserve':d.garrison?'Clear hostiles':'Secure yard':lift?'Collect infantry':'Clear hostiles');
+   title=zh?'夺回货站  ·  '+Math.ceil(retakeWindow-d.lost)+' 秒  /  '+(d.waiting.length?'接应后卫班':'清除敌军'):'RETAKE HUB  ·  '+Math.ceil(retakeWindow-d.lost)+' s   /   '+(this.valley?d.waiting.length?'West reserve':d.garrison?'Clear hostiles':'Secure yard':lift?'Collect infantry':'Clear hostiles');
   }
-  let cue=phase as string,call=calls[phase];
-  if(this.valley){
-   if(phase==='airlift'){
-    cue+=foes.length?'ambush':cargo?'home'+d.second:d.waiting.length?'pickup'+d.second:'fort'+d.second;
-    call=foes.length?'Fallen Wing is down. Clear the roadblock by the smoke.':
-     cargo?'East Freight needs those rifles. Bring them back alive.':
-     d.waiting.length?d.second?'The slide cut the road. Pick up the crew behind the wreck.':'The viaduct is out. Get our people off Highwatch.':
-     d.second?'West barricades up. We have the bridge covered.':'Infantry deploying. Hold the yard.';
-   }else if(hold){
-    cue+=d.wave;
-    call=['Column on Red Span. Hold the west barricade!','Armor coming up the mill road, south of the yard.','Both roads! Cover the infantry.','Heavy tanks on both approaches. Last push!'][d.wave-1];
-   }
-  }
+  const cue=order?.cue??phase,call=order?.radio??('ROSE   /   '+calls[phase]);
   if(cue!==this.called){this.called=cue;this.until=d.elapsed+5;battleAudio.play('capture',p,.32);}
   this.game.dataset.phase=phase;
   const range=dist(goal,p),q=new T.Vector3(goal.x,groundY(goal.x,goal.z)+1.4,goal.z).project(camera);
   const label=(range<3?'◆ ':['→','↘','↓','↙','←','↖','↑','↗'][(Math.round(Math.atan2(goal.z-p.z,goal.x-p.x)*4/Math.PI)+8)%8]+' ')+Math.round(range)+' m';
   this.target.style.left=T.MathUtils.clamp(50+q.x*50,14,85)+'%';
   this.target.style.top=T.MathUtils.clamp(50-q.y*50,30,72)+'%';
-  this.target.style.visibility=range<4&&danger?'hidden':'visible';this.target.textContent=label;this.target.dataset.danger=String(danger);
-  this.ring.visible=!danger;this.ring.position.set(goal.x,groundY(goal.x,goal.z)+.16,goal.z);
-  const next=[phase.replace('hold','hold the line')+(hold?'  /  '+d.wave+' OF '+d.waves:'')+'    ·    '+Math.ceil(combat.hp)+' HP',title,hint,
-   d.lost?this.valley&&!d.garrison?'ROSE   /   Bring reserves from the convoy!':'ROSE   /   The line is down! Get infantry back in.':d.elapsed<this.until?'ROSE   /   '+call:''];
+  this.target.style.visibility=range<4&&(danger||!!this.valley&&!cargo&&!d.waiting.length)?'hidden':'visible';this.target.textContent=label;this.target.dataset.danger=String(danger);
+  this.ring.visible=!danger&&(!this.valley||!!cargo||!!d.waiting.length||!!d.battle?.escort||phase==='arrival');this.ring.position.set(goal.x,groundY(goal.x,goal.z)+.16,goal.z);
+  const phaseTitle=d.battle?.escort?(zh?'车队护航':'CONVOY'):zh?({arrival:'驰援',intervention:'解围',airlift:'空运救援',hold:'守住防线'})[phase]:phase.replace('hold','hold the line');
+  const next=[phaseTitle+(hold&&!d.battle?.escort?'  /  '+d.wave+(zh?' / ':' OF ')+d.waves:'')+'    ·    '+Math.ceil(combat.hp)+' HP',title,hint,
+   d.lost?zh?'罗丝  /  据点失联！恢复驻防，打通补给。':this.valley&&!d.garrison?'ROSE   /   Bring reserves from the convoy!':'ROSE   /   The line is down! Get infantry back in.':d.elapsed<this.until?call:''];
   if(next.join()!==this.lastHint){this.lastHint=next.join();next.forEach((v,i)=>this.hud.children[i].textContent=v);this.hud.dataset.alert=String(d.lost>0);}
  }
  finale(dt:number,camera:T.PerspectiveCamera){
   if(this.director.outcome!=='won'||this.end.querySelector('article'))return false;
   this.finalTime+=dt;const x=Math.min(50,this.finalTime*5.68);
-  this.animate(dt,x);const cx=this.valley?(x*10.6-583)/6:x*.73-21;
+  this.animate(dt,x);const cx=this.valley?-51+x*.86:x*.73-21;
   camera.position.set(cx+12,18,31);camera.lookAt(cx,0,0);
   if(this.finalTime>=8.8)this.end.querySelector('button')?.click();
   return true;

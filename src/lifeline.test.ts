@@ -107,47 +107,101 @@ it('runs both lifts with live squads, restores each front and releases the enlar
   expect(groundY(second.x,second.z)).toBeLessThan(-3);
   expect(findPath(first.x,first.z,0,0)).toEqual([]);
   expect(findPath(second.x,second.z,0,0)).toEqual([]);
+  // Cross the cables, tower, deck, cut and ridge at full speed in both
+  // directions. Compare perspective projection with the real follow pitch.
+  const camera=new T.PerspectiveCamera(22,844/390,.1,360),pitch=50*Math.PI/180;
+  const radius=24/Math.tan(11*Math.PI/180);
+  for(const [x,z,dx,dz] of [[-77.67,-26,0,1],[-57.67,-26,0,1],[-104,0,1,0],[-132,0,0,-1],[-106,0,-.47,-.88]]){
+   for(const hz of [30,60,120]){
+    const focus=new valley.FlightFocus();
+    let last=0,eye=0,jump=0,change=0;
+    const count=4*hz;
+    for(let i=0;i<=2*count;i++){
+     const m=18*(count-Math.abs(count-i))/hz,a=x+dx*m,b=z+dz*m;
+     const altitude=map.field.altitude(a,b,5),y=focus.update(altitude,0,1/hz);
+     camera.position.set(a,y+radius*Math.sin(pitch),b+radius*Math.cos(pitch));
+     camera.lookAt(a,y,b);camera.updateMatrixWorld();
+     const screen=new T.Vector3(a,altitude,b).project(camera).y*195;
+     if(i){jump=Math.max(jump,Math.abs(y-eye)*hz);change=Math.max(change,Math.abs(screen-last)*hz);}
+     eye=y;last=screen;
+    }
+    expect(jump).toBeLessThan(15);
+    expect(change).toBeLessThan(150);
+   }
+  }
   const points:ReturnType<typeof checkpoint>[]=[];
   const d=new Director(army,combat,post,checkpoint(),p=>points.push(p),valley);
-  const tick=()=>d.tick(.1,valley.contact,0);
+  const b=d.battle!;
+  const tick=(dt=.1,p=valley.contact)=>d.tick(dt,p,0);
   tick();expect(d.phase).toBe('intervention');
-  combat.clear();tick();
+  combat.clear();tick();expect(b.beat).toBe('counter');
+  combat.clear();tick();expect(b.beat).toBe('guns');
+  tick();expect(b.round).toBeDefined();
+  combat.clear();tick();expect(b.beat).toBe('ridge');
   const crews:Army['units']=[];
   for(const [i,pad] of valley.pickups.entries()){
    expect(d.pad).toEqual(pad);
    expect(d.waiting).toHaveLength(3);
    crews.push(...d.waiting);
+   if(i){
+    tick(.1,pad);tick(.1,pad);expect(b.beat).toBe('evac');
+    expect(d.threats.length).toBeGreaterThan(0);
+   }
    for(let j=0;j<3;j++){
     expect(army.pickup(pad.x,pad.z,true,post)).toBe(true);d.pickup();
    }
    tick();expect(d.waiting).toHaveLength(0);
+   if(i){
+    expect(b.beat).toBe('pursuit');
+    expect(d.threats.length).toBeLessThan(combat.enemies.length);
+    for(const e of d.threats)expect(findPath(e.root.position.x,e.root.position.z,0,0).length).toBeGreaterThan(0);
+   }
    expect(army.drop(0,0,true,5)).toBe(true);d.drop({x:0,z:0});
    tick();expect(d.rescued).toBe(i*3);
    for(const u of army.units)u.fall=0;
    Object.assign(d.post,{owner:'blue',progress:1,supplyTime:12});
    tick();expect(d.rescued).toBe(3+i*3);
    if(i===0){
-    expect(d.phase).toBe('airlift');expect(d.threats).toHaveLength(3);
+    expect(b.beat).toBe('relay');
+    combat.hp=50;
+    tick(2,{x:0,z:0});expect(combat.hp).toBeGreaterThan(50);
+    expect(d.threats).toHaveLength(0);
+    tick(2);expect(d.threats).toHaveLength(3);
+    combat.clear();tick();
+    expect(d.phase).toBe('airlift');expect(b.beat).toBe('wreck');
     expect(points.at(-1)?.stats.delivered).toBe(3);
+   }else{
+    expect(d.phase).toBe('airlift');
     combat.clear();tick();
    }
   }
-  expect(army.units.filter(u=>u.card.id==="infantry").every(u=>crews.includes(u))).toBe(true);
+  expect(army.units.filter(u=>u.card.id==='infantry')).toHaveLength(6);
+  expect(crews.every(u=>army.units.includes(u))).toBe(true);
   expect(d.phase).toBe('hold');
   for(let wave=1;wave<=4;wave++){
-   expect(d.wave).toBe(wave);
+   expect(d.wave).toBe(wave);expect(b.delay).toBeGreaterThan(0);
+   tick(10);expect(d.threats.length).toBeGreaterThan(0);
    for(const e of d.threats){
     const {x,z}=e.root.position;
     expect(findPath(x,z,0,0).length).toBeGreaterThan(0);
    }
    combat.clear();tick();
   }
+  expect(b.beat).toBe('column');expect(d.outcome).toBe('playing');
+  const parked=b.lead;
+  tick(4,{x:0,z:0});expect(b.lead).toBe(parked);
+  for(let i=0;i<6;i++)tick(1,b.leader);
+  expect(b.beat).toBe('intercept');
+  const stop=b.lead;tick(1,b.leader);expect(b.lead).toBe(stop);
+  combat.clear();
+  for(let i=0;i<14;i++)tick(1,b.leader);
   expect(d.outcome).toBe('won');
   for(const point of points.slice(-2)){
    const a=new Army(scene,new T.Group()),c=new Combat(scene);
    const restored=new Director(a,c,new Territory(scene,'TRANSIT HUB'),point,()=>{},valley);
    expect(restored.rescued).toBe(point.stats.delivered);
-   expect(a.units).toHaveLength(point.stats.delivered);
+   expect(a.units.filter(u=>!u.trainingWait&&u.card.id==='infantry')).toHaveLength(point.stats.delivered);
+   if(point.phase==='hold')restored.tick(10,valley.contact,0);
    expect(restored.threats.length).toBeGreaterThan(0);
    const guard=a.units[0];
    expect(a.fieldRange?.(guard)).toBe(12);

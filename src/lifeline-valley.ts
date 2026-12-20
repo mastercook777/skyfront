@@ -1,7 +1,14 @@
 import * as T from 'three';
-import {heightOverRoof,type Point,type ScenarioGround} from './map';
+import type {Director} from './lifeline-director';
+import {warZone} from './red-span/war-zone';
+import {leadStart,escortEnd} from './red-span/operation';
+import {clearance} from './red-span/clearance';
+export {orders} from './red-span/orders';
+export {ValleyBattle} from './red-span/operation';
+export {FlightFocus} from './red-span/clearance';
+import {type Point,type ScenarioGround} from './map';
 import {Kit,blocks,white,orange,iron} from './red-span/kit';
-import {ground,heights,clamp,cable} from './red-span/land';
+import {ground,heights,clamp,cable,viaductHeight} from './red-span/land';
 import {buildRoads,roads,crossings,paved} from './red-span/crossings';
 import {landscape} from './red-span/landscape';
 import {woods} from './red-span/woods';
@@ -35,6 +42,22 @@ export function build(scene:T.Scene){
  const animate=landscape(world,true);
  woods(world);crossings(k);freight(k,trucks);industry(k);trucks.bake(false);
  const towers=highwatch(k,world),smoke=incident(world,k);
+ // Make the supply column readable below the player, with running lights
+ // down both sides and a flashing amber beacon on the lead cab.
+ const lamps=new Kit(column);
+ for(let i=0;i<13;i++){
+  const x=-237-i*14;
+  for(const side of [-1,1]){
+   lamps.box(0xfff1a5,x+5.72,66.03,4.4+side*1.14,.28,.75,.56);
+   lamps.box(0xff4316,x-5.61,66,4.4+side*1.21,.31,.58,.49);
+   lamps.box(white,x-1.7,68.51,4.4+side*1.23,7.7,.13,.26);
+  }
+  lamps.box(i%3===0?orange:white,x-1.8,68.57,4.4,1.35,.11,3.08);
+ }
+ lamps.bake(false);
+ const beacon=new T.Mesh(new T.SphereGeometry(1.25,8,6),new T.MeshBasicMaterial({color:0xffbf35}));
+ beacon.position.set(-233,69,4.4);column.add(beacon);
+ column.scale.set(1,1.57,1.51);column.position.y=-deck*.57;column.position.z=-2.24;
  const sites=pickups.map(p=>{
   const group=new T.Group(),kit=new Kit(group);
   world.add(group);group.position.set(mapX(p.x),floor(mapX(p.x),p.z*scale)+.25,p.z*scale);
@@ -56,6 +79,7 @@ export function build(scene:T.Scene){
   group.scale.set(2.5,4,2.5);group.visible=false;return group;
  });
  world.traverse(o=>{o.castShadow=false});
+ const updateZone=warZone(scene,pickups,elevation);
  const obstacles=blocks.slice();
  const field:ScenarioGround={
   fieldBounds:bounds,navigationBounds:bounds,elevation,
@@ -71,23 +95,27 @@ export function build(scene:T.Scene){
    if(ground(a,b)<1||a>300&&a<335&&Math.abs(b+408)<9)return false;
    return !obstacles.some(o=>Math.abs(a-o.x)<o.r+2&&Math.abs(b-o.z)<o.d+2);
   },
-  altitude(x,z,base){
+  altitude:clearance((x,z)=>{
    const a=mapX(x),b=z*scale;
-   // Sample the edges of the wings too, to climb before a gorge lip.
-   let h=base+elevation(x,z);
-   for(const dx of [-24,-12,0,12,24])for(const dz of [-24,-12,0,12,24])
-    h=Math.max(h,base+(floor(a+dx,b+dz)-deck)/vertical-.085*Math.hypot(dx,dz));
-   if(Math.abs(a)<230)h=heightOverRoof(0,(Math.abs(b)-13)/scale,(cable(a)-deck)/vertical,h);
-   for(const side of [-1,1])h=heightOverRoof(Math.abs(a-side*120)/scale,(Math.abs(b)-15)/scale,10.4,h);
-   for(const o of obstacles)h=heightOverRoof((Math.abs(a-o.x)-o.r)/scale,(Math.abs(b-o.z)-o.d)/scale,(o.y-deck)/vertical,h);
+   let h=elevation(x,z);
+   // Tower cross-braces, suspension wires and both ends of the fallen viaduct.
+   if(Math.abs(a)<231&&Math.abs(b)<22)h=Math.max(h,(cable(a)-deck)/vertical-.7);
+   if(Math.abs(Math.abs(a)-120)<17&&Math.abs(b)<24)h=Math.max(h,10);
+   if(Math.abs(a+455)<16&&b<0&&b> -311&&Math.abs(b+160)>29)
+    h=Math.max(h,(viaductHeight(b)-deck)/vertical);
+   for(const o of obstacles)if(Math.abs(a-o.x)<o.r+10&&Math.abs(b-o.z)<o.d+10)
+    h=Math.max(h,(o.y-deck)/vertical-1.6);
    return h;
-  }
+  })
  };
  let t=0;
  const camera=new T.Camera();
- return {field,update(dt:number,travel:number,delivered:number){
+ return {field,update(dt:number,travel:number,d?:Director){
+  const delivered=d?.rescued??0;updateZone(t,dt,d);
   t+=dt;animate(camera,t);towers(t);smoke(t);
-  column.position.x=travel*10.6;
+  const lead=d?.battle?.lead??leadStart;
+  beacon.scale.setScalar(.67+.48*(1+Math.sin(t*11)));
+  column.position.x=(lead-leadStart)*scale+travel*((-8-escortEnd)*scale/50);
   forts.forEach((fort,i)=>{
    fort.visible=delivered>i*3;
    fort.scale.y=Math.min(4,Math.max(.1,(delivered-i*3)*4/3));
@@ -95,8 +123,8 @@ export function build(scene:T.Scene){
   });
  }};
 }
-export function frame(cx:number,cz:number,half:number,aspect:number,overview:boolean){
+export function frame(cx:number,cz:number,half:number,aspect:number,overview:boolean,focus:number){
  const x=overview?-origin/scale:clamp(cx,-210+half*aspect,95-half*aspect);
  const z=overview?0:clamp(cz,-150+half*1.5,152-half*1.25);
- return {x,z,y:overview?0:elevation(cx,cz)};
+ return {x,z,y:overview?0:focus};
 }
