@@ -1,0 +1,148 @@
+[
+  {
+    "id": "ash.aftermath.a",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "A · 痛惜",
+    "scene": "ash.aftermath",
+    "sceneLabel": "A · 痛惜",
+    "eventId": "ash.aftermath",
+    "text": "It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+    "files": {
+      "clean": "p04-r12-ash-aftermath/ash.aftermath.a-clean.mp3",
+      "radio": "p04-r12-ash-aftermath/ash.aftermath.a-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 15.888,
+      "radio": 15.888
+    },
+    "seconds": 15.83,
+    "maxSeconds": 65,
+    "source_revision": "p04-r12-ash-aftermath",
+    "reviewable": true
+  },
+  {
+    "id": "ash.aftermath.b",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "B · 自责",
+    "scene": "ash.aftermath",
+    "sceneLabel": "B · 自责",
+    "eventId": "ash.aftermath",
+    "text": "It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+    "files": {
+      "clean": "p04-r12-ash-aftermath/ash.aftermath.b-clean.mp3",
+      "radio": "p04-r12-ash-aftermath/ash.aftermath.b-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 17.424,
+      "radio": 17.424
+    },
+    "seconds": 17.36,
+    "maxSeconds": 65,
+    "source_revision": "p04-r12-ash-aftermath",
+    "reviewable": true
+  },
+  {
+    "id": "ash.aftermath.a.bridge",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第三幕 → A · 痛惜",
+    "scene": "ash.aftermath",
+    "sceneLabel": "第三幕 → A · 痛惜",
+    "eventId": "ash.aftermath",
+    "text": "The Aurora Commonwealth believed that only a shared order could guarantee the safety of all. The Meridian Compact held fast to the belief that every nation had the right to decide its own future. And for the people of the Free Ports League, freedom of passage was a promise passed down through generations. Back then, none of us could have imagined… that these very ideals would one day lead us to war. / It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+    "files": {
+      "clean": "p04-r12-ash-aftermath/ash.aftermath.a.bridge-clean.mp3",
+      "radio": "p04-r12-ash-aftermath/ash.aftermath.a.bridge-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 42.672,
+      "radio": 42.672
+    },
+    "seconds": 42.62,
+    "maxSeconds": 65,
+    "source_revision": "p04-r12-ash-aftermath",
+    "reviewable": false,
+    "secondStart": 26.79
+  },
+  {
+    "id": "ash.aftermath.b.bridge",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第三幕 → B · 自责",
+    "scene": "ash.aftermath",
+    "sceneLabel": "第三幕 → B · 自责",
+    "eventId": "ash.aftermath",
+    "text": "The Aurora Commonwealth believed that only a shared order could guarantee the safety of all. The Meridian Compact held fast to the belief that every nation had the right to decide its own future. And for the people of the Free Ports League, freedom of passage was a promise passed down through generations. Back then, none of us could have imagined… that these very ideals would one day lead us to war. / It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+    "files": {
+      "clean": "p04-r12-ash-aftermath/ash.aftermath.b.bridge-clean.mp3",
+      "radio": "p04-r12-ash-aftermath/ash.aftermath.b.bridge-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 44.208,
+      "radio": 44.208
+    },
+    "seconds": 44.15,
+    "maxSeconds": 65,
+    "source_revision": "p04-r12-ash-aftermath",
+    "reviewable": false,
+    "secondStart": 26.79
+  },
+  {
+    "id": "ash.fracture.act4",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "上版 · R11",
+    "scene": "ash.fracture",
+    "sceneLabel": "第四幕 · 裂痕",
+    "eventId": "ash.fracture",
+    "text": "It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+    "files": {
+      "clean": "p04-r11-ash-fracture/ash.fracture.act4-clean.mp3",
+      "radio": "p04-r11-ash-fracture/ash.fracture.act4-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 17.736,
+      "radio": 17.736
+    },
+    "seconds": 17.67,
+    "maxSeconds": 65,
+    "source_revision": "p04-r11-ash-fracture",
+    "reviewable": false
+  },
+  {
+    "id": "ash.visions.act3",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第三幕 · 三种未来",
+    "scene": "ash.visions",
+    "sceneLabel": "第三幕 · 三种未来",
+    "eventId": "ash.visions",
+    "text": "The Aurora Commonwealth believed that only a shared order could guarantee the safety of all. The Meridian Compact held fast to the belief that every nation had the right to decide its own future. And for the people of the Free Ports League, freedom of passage was a promise passed down through generations. Back then, none of us could have imagined… that these very ideals would one day lead us to war.",
+    "files": {
+      "clean": "p04-r10-ash-visions/ash.visions.act3-clean.mp3",
+      "radio": "p04-r10-ash-visions/ash.visions.act3-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 25.584,
+      "radio": 25.584
+    },
+    "seconds": 25.53,
+    "maxSeconds": 65,
+    "source_revision": "p04-r10-ash-visions",
+    "reviewable": false
+  }
+]

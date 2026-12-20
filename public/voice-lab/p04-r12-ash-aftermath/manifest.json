@@ -1,0 +1,438 @@
+{
+  "revision": "P04-R12-ASH-AFTERMATH",
+  "reference": "ash.visions.act3",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "openai/whisper-base.en": "911407f4214e0e1d82085af863093ec0b66f9cd6",
+    "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign": "5ecdb67327fd37bb2e042aab12ff7391903235d3"
+  },
+  "lines": [
+    "It began with a dispute over an air route.",
+    "Then came the sanctions.",
+    "The blockades.",
+    "And one military operation after another…",
+    "all in the name of protection.",
+    "When the first shot rang out",
+    "across the Inland Sea that night…",
+    "the world we knew was gone."
+  ],
+  "recordings": {
+    "a": {
+      "starts": [
+        0.0,
+        6.02,
+        10.56
+      ],
+      "selected": [
+        {
+          "seed": 26132206,
+          "guide": "a",
+          "cue": "It began with a dispute over an air route. Then came the sanctions. The blockades.",
+          "asr": "It began with a dispute over an air route. Then came the sanctions. The blockades.",
+          "match": 0.9824371933937073,
+          "hz": 144.3808245197772,
+          "entry": 174.2148847061976,
+          "ending": 142.07938920069682,
+          "seconds": 5.63,
+          "rests": [
+            [
+              236,
+              288
+            ],
+            [
+              407,
+              470
+            ]
+          ],
+          "turn": [
+            407,
+            470
+          ],
+          "score": 4.9202626688894275
+        },
+        {
+          "seed": 26132227,
+          "guide": "a",
+          "cue": "And one military operation after another… all in the name of protection.",
+          "asr": "and one military operation after another, all in the name of protection.",
+          "match": 0.9796836972236633,
+          "hz": 134.06084062199264,
+          "entry": 173.29511984209904,
+          "ending": 120.46164434471218,
+          "seconds": 3.79,
+          "rests": [],
+          "turn": null,
+          "score": 4.842975123630346
+        },
+        {
+          "seed": 26132241,
+          "guide": "a_loss",
+          "cue": "When the first shot rang out across the Inland Sea that night... the world we KNEW was gone.",
+          "asr": "When the first shot rang out across the inland sea that night, the world we knew was gone.",
+          "match": 0.9847575426101685,
+          "hz": 128.4635708379564,
+          "entry": 134.60059676618556,
+          "ending": 107.38013660041557,
+          "seconds": 5.27,
+          "rests": [
+            [
+              290,
+              361
+            ]
+          ],
+          "turn": [
+            290,
+            361
+          ],
+          "score": 5.262333429699016
+        }
+      ]
+    },
+    "b": {
+      "starts": [
+        0.0,
+        6.09,
+        12.08
+      ],
+      "selected": [
+        {
+          "seed": 26132301,
+          "guide": "b",
+          "cue": "It began with a dispute over an air route. Then came the sanctions... The blockades.",
+          "asr": "It began with a dispute over an air route. Then came the sanctions. The blockades.",
+          "match": 0.9862357378005981,
+          "hz": 129.05184845738597,
+          "entry": 139.11177556110374,
+          "ending": 141.14470173010136,
+          "seconds": 5.7,
+          "rests": [
+            [
+              228,
+              287
+            ],
+            [
+              415,
+              478
+            ]
+          ],
+          "turn": [
+            415,
+            478
+          ],
+          "score": 4.988446219529438
+        },
+        {
+          "seed": 26132321,
+          "guide": "b",
+          "cue": "And ONE military operation after another... all in the name of protection.",
+          "asr": "and one military operation after another, all in the name of protection.",
+          "match": 0.9839326739311218,
+          "hz": 111.61810897710131,
+          "entry": 136.44411573425282,
+          "ending": 88.66178518577769,
+          "seconds": 5.24,
+          "rests": [
+            [
+              253,
+              348
+            ]
+          ],
+          "turn": [
+            253,
+            348
+          ],
+          "score": 4.914981385766935
+        },
+        {
+          "seed": 26132343,
+          "guide": "b_loss",
+          "cue": "When the first shot rang out, across the Inland Sea that night… the world WE knew was gone.",
+          "asr": "When the first shot rang out across the inland sea that night, the world we knew was gone.",
+          "match": 0.9778616428375244,
+          "hz": 139.50285812127117,
+          "entry": 151.9938590597087,
+          "ending": 111.58434057134674,
+          "seconds": 5.28,
+          "rests": [
+            [
+              129,
+              159
+            ],
+            [
+              315,
+              362
+            ]
+          ],
+          "turn": [
+            315,
+            362
+          ],
+          "score": 5.1848967817025375
+        }
+      ]
+    }
+  },
+  "trials": [
+    {
+      "seed": 26132206,
+      "guide": "a",
+      "cue": "It began with a dispute over an air route. Then came the sanctions. The blockades.",
+      "asr": "It began with a dispute over an air route. Then came the sanctions. The blockades.",
+      "match": 0.9824371933937073,
+      "hz": 144.3808245197772,
+      "entry": 174.2148847061976,
+      "ending": 142.07938920069682,
+      "seconds": 5.63,
+      "rests": [
+        [
+          236,
+          288
+        ],
+        [
+          407,
+          470
+        ]
+      ],
+      "turn": [
+        407,
+        470
+      ],
+      "score": 4.9202626688894275
+    },
+    {
+      "seed": 26132227,
+      "guide": "a",
+      "cue": "And one military operation after another… all in the name of protection.",
+      "asr": "and one military operation after another, all in the name of protection.",
+      "match": 0.9796836972236633,
+      "hz": 134.06084062199264,
+      "entry": 173.29511984209904,
+      "ending": 120.46164434471218,
+      "seconds": 3.79,
+      "rests": [],
+      "turn": null,
+      "score": 4.842975123630346
+    },
+    {
+      "seed": 26132241,
+      "guide": "a_loss",
+      "cue": "When the first shot rang out across the Inland Sea that night... the world we KNEW was gone.",
+      "asr": "When the first shot rang out across the inland sea that night, the world we knew was gone.",
+      "match": 0.9847575426101685,
+      "hz": 128.4635708379564,
+      "entry": 134.60059676618556,
+      "ending": 107.38013660041557,
+      "seconds": 5.27,
+      "rests": [
+        [
+          290,
+          361
+        ]
+      ],
+      "turn": [
+        290,
+        361
+      ],
+      "score": 5.262333429699016
+    },
+    {
+      "seed": 26132301,
+      "guide": "b",
+      "cue": "It began with a dispute over an air route. Then came the sanctions... The blockades.",
+      "asr": "It began with a dispute over an air route. Then came the sanctions. The blockades.",
+      "match": 0.9862357378005981,
+      "hz": 129.05184845738597,
+      "entry": 139.11177556110374,
+      "ending": 141.14470173010136,
+      "seconds": 5.7,
+      "rests": [
+        [
+          228,
+          287
+        ],
+        [
+          415,
+          478
+        ]
+      ],
+      "turn": [
+        415,
+        478
+      ],
+      "score": 4.988446219529438
+    },
+    {
+      "seed": 26132321,
+      "guide": "b",
+      "cue": "And ONE military operation after another... all in the name of protection.",
+      "asr": "and one military operation after another, all in the name of protection.",
+      "match": 0.9839326739311218,
+      "hz": 111.61810897710131,
+      "entry": 136.44411573425282,
+      "ending": 88.66178518577769,
+      "seconds": 5.24,
+      "rests": [
+        [
+          253,
+          348
+        ]
+      ],
+      "turn": [
+        253,
+        348
+      ],
+      "score": 4.914981385766935
+    },
+    {
+      "seed": 26132341,
+      "guide": "b_loss",
+      "cue": "When the first shot rang out, across the Inland Sea that night... the world WE knew was gone.",
+      "asr": "when the first shot rang out across the inland sea that night. The world we knew was gone.",
+      "match": 0.9790562391281128,
+      "hz": 148.1314751559654,
+      "entry": 137.04474638427888,
+      "ending": 144.45179866981167,
+      "seconds": 5.58,
+      "rests": [
+        [
+          143,
+          163
+        ],
+        [
+          329,
+          397
+        ]
+      ],
+      "turn": [
+        329,
+        397
+      ],
+      "score": 4.892355295016702
+    },
+    {
+      "seed": 26132342,
+      "guide": "b_loss",
+      "cue": "When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+      "asr": "When the first shot rang out across the inland sea that night, the world we knew was gone.",
+      "match": 0.9792429804801941,
+      "hz": 129.28429422563048,
+      "entry": 152.92848451454978,
+      "ending": 117.73959021414507,
+      "seconds": 4.77,
+      "rests": [
+        [
+          299,
+          330
+        ]
+      ],
+      "turn": null,
+      "score": 4.881477725498448
+    },
+    {
+      "seed": 26132343,
+      "guide": "b_loss",
+      "cue": "When the first shot rang out, across the Inland Sea that night… the world WE knew was gone.",
+      "asr": "When the first shot rang out across the inland sea that night, the world we knew was gone.",
+      "match": 0.9778616428375244,
+      "hz": 139.50285812127117,
+      "entry": 151.9938590597087,
+      "ending": 111.58434057134674,
+      "seconds": 5.28,
+      "rests": [
+        [
+          129,
+          159
+        ],
+        [
+          315,
+          362
+        ]
+      ],
+      "turn": [
+        315,
+        362
+      ],
+      "score": 5.1848967817025375
+    }
+  ],
+  "guides": {
+    "a": {
+      "seed": 26132101,
+      "text": "All of that... over something so small. And we let it go on, and on.",
+      "direction": "American male pilot in his mid twenties speaking privately to someone who was there. The memory of how easily a war began still baffles him. Begin with a small disbelieving breath, a vulnerable upward inflection, then growing regret. Let the second thought press harder and the last word fall. Conversational, warm natural middle register. No dramatic projection, no newsreader tone.",
+      "hz": 165.89634391451548,
+      "pcm_sha256": "0eb5b85d8af0e85e7d85aff4f5e4f52ae36b2b30f505f09ae8d29a4fc9d16e27"
+    },
+    "a_loss": {
+      "seed": 26132111,
+      "text": "I can still see the lights along the shore that night... and then, they were gone.",
+      "direction": "American male in his mid twenties, close microphone, reliving the night his home was lost to war. His breath catches in the middle as he sees the flash again. Growing sorrow makes it harder and harder to get the words out. Deep, very personal grief held just short of tears. The last words are soft and low, carried on a dying breath, clearly voiced. No sobbing or whispering.",
+      "hz": 96.75659579100264,
+      "pcm_sha256": "cc5124041111568c3476db2c3be8e490b9230e9489e0dbc514fd7a300422cd66"
+    },
+    "b": {
+      "seed": 26132121,
+      "text": "We thought we could stop it. Each time we flew out... we told ourselves we were helping.",
+      "direction": "American man, pilot in his mid twenties, talking to one old friend. He is haunted by the part he played. A quiet rueful admission gathers tension, the jaw tightens, the next thought comes out with real frustration at himself and then gives way to remorse. He meant it when he promised to protect them. Natural intimate speech. No cynicism, no military briefing.",
+      "hz": 129.32225265437785,
+      "pcm_sha256": "af8ffe79732c5a4fb771f15da47ada7b50d0e6903b07f86a82271f5b2dd33812"
+    },
+    "b_loss": {
+      "seed": 26132131,
+      "text": "I knew those people. I was the one who said it would be safe... I was wrong.",
+      "direction": "American male pilot, mid twenties. A difficult confession about the war. At first he is trying to keep his composure, then he struggles with guilt. Let the weight grow through the sentence. His voice catches before the final admission, dropping into a low, quiet, broken-hearted register, supported and intelligible. No theatrical sobs or added sounds.",
+      "hz": 119.33012590708898,
+      "pcm_sha256": "7dd04f6062abe3970775b8bb7ee814f3894de4cf34fda8d216c889f08aa025ad"
+    }
+  },
+  "secondStart": 26.79,
+  "measured": {
+    "p04-r12-ash-aftermath/ash.aftermath.a-clean.mp3": {
+      "lufs": -19.26,
+      "dbtp": -3.14
+    },
+    "p04-r12-ash-aftermath/ash.aftermath.a.bridge-clean.mp3": {
+      "lufs": -19.22,
+      "dbtp": -3.16
+    },
+    "p04-r12-ash-aftermath/ash.aftermath.a-radio.mp3": {
+      "lufs": -19.25,
+      "dbtp": -3.17
+    },
+    "p04-r12-ash-aftermath/ash.aftermath.a.bridge-radio.mp3": {
+      "lufs": -19.21,
+      "dbtp": -3.17
+    },
+    "p04-r12-ash-aftermath/ash.aftermath.b-clean.mp3": {
+      "lufs": -19.42,
+      "dbtp": -3.15
+    },
+    "p04-r12-ash-aftermath/ash.aftermath.b.bridge-clean.mp3": {
+      "lufs": -19.24,
+      "dbtp": -3.16
+    },
+    "p04-r12-ash-aftermath/ash.aftermath.b-radio.mp3": {
+      "lufs": -19.34,
+      "dbtp": -3.16
+    },
+    "p04-r12-ash-aftermath/ash.aftermath.b.bridge-radio.mp3": {
+      "lufs": -19.23,
+      "dbtp": -3.16
+    }
+  },
+  "sha256": {
+    "p04-r11-ash-fracture/ash.fracture.act4-clean.mp3": "288654f78f94f7b4cb41f3de4825e6eec2968b02b4c391aa8845a97de24edced",
+    "p04-r11-ash-fracture/ash.fracture.act4-radio.mp3": "582dcd447f5ea71f706bf263a3a3bee2427b319b5fd362edec92f848bf4f1e0b",
+    "p04-r10-ash-visions/ash.visions.act3-clean.mp3": "5fc85f2c1b7c025001e1d4cefee7383207506bf5f040a6ccbc9f5f0d0db73533",
+    "p04-r10-ash-visions/ash.visions.act3-radio.mp3": "7c0bf54e490d3b62c94899808452b45128053d530127d0514aa645a74c6b6d33",
+    "p04-r12-ash-aftermath/ash.aftermath.a-clean.mp3": "32c66bc0b9c764fafe40083b3e90ad43a56f2339dce5af4ad6390d1ee87bd562",
+    "p04-r12-ash-aftermath/ash.aftermath.a.bridge-clean.mp3": "b320e3b30f63d1ff9eb237b6f16de312b673a95f4411e3459d2e876b67d6510a",
+    "p04-r12-ash-aftermath/ash.aftermath.a-radio.mp3": "868bdb539920c6bc4ee7f538d8e5b0328e11e928e4e20e5b7deaa1a2b39d4fa3",
+    "p04-r12-ash-aftermath/ash.aftermath.a.bridge-radio.mp3": "67b383aabc52ebe5c8fd345996f82c8daca5198fccf8418e34b4fea7cba342bc",
+    "p04-r12-ash-aftermath/ash.aftermath.b-clean.mp3": "b57a8e9dfb266535180b3ed7b3cbf7e03292b834666e67a2f444f4c6ee890814",
+    "p04-r12-ash-aftermath/ash.aftermath.b.bridge-clean.mp3": "5d24d9639eb13241896355daee07a07d89922c92a2fd3b1c7f5cca0df91828ba",
+    "p04-r12-ash-aftermath/ash.aftermath.b-radio.mp3": "1bd027ffc27c76d9f0f6636b40cd51a0da71c441091c829b11c01bb8f98ac219",
+    "p04-r12-ash-aftermath/ash.aftermath.b.bridge-radio.mp3": "9610aca604ebc3a82c9b4e1b0b6424aaef3fcace4c4747c251432f8dd0272e73"
+  },
+  "status": "Voice Lab only"
+}

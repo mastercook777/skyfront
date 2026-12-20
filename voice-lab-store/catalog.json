@@ -9751,6 +9751,181 @@
         "p04-r11-ash-fracture/report.json": "4c3d36dfeeb6afdb3fb04b66e5418975b58d496943b52f2375188e69290a1f6e"
       },
       "publishedAt": "2026-12-20T12:40:51.145853+00:00"
+    },
+    {
+      "version": {
+        "id": "P04-R12-ASH-AFTERMATH",
+        "label": "PV · Ash · 第四幕 · 痛惜与自责",
+        "run": 50634073353,
+        "report": "p04-r12-ash-aftermath/report.json",
+        "items": [
+          {
+            "id": "ash.aftermath.a",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "A · 痛惜",
+            "scene": "ash.aftermath",
+            "sceneLabel": "A · 痛惜",
+            "eventId": "ash.aftermath",
+            "text": "It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+            "files": {
+              "clean": "p04-r12-ash-aftermath/ash.aftermath.a-clean.mp3",
+              "radio": "p04-r12-ash-aftermath/ash.aftermath.a-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 15.888,
+              "radio": 15.888
+            },
+            "seconds": 15.83,
+            "maxSeconds": 65,
+            "source_revision": "p04-r12-ash-aftermath",
+            "reviewable": true
+          },
+          {
+            "id": "ash.aftermath.b",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "B · 自责",
+            "scene": "ash.aftermath",
+            "sceneLabel": "B · 自责",
+            "eventId": "ash.aftermath",
+            "text": "It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+            "files": {
+              "clean": "p04-r12-ash-aftermath/ash.aftermath.b-clean.mp3",
+              "radio": "p04-r12-ash-aftermath/ash.aftermath.b-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 17.424,
+              "radio": 17.424
+            },
+            "seconds": 17.36,
+            "maxSeconds": 65,
+            "source_revision": "p04-r12-ash-aftermath",
+            "reviewable": true
+          }
+        ],
+        "comparisons": [
+          {
+            "id": "ash.aftermath.a.bridge",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第三幕 → A · 痛惜",
+            "scene": "ash.aftermath",
+            "sceneLabel": "第三幕 → A · 痛惜",
+            "eventId": "ash.aftermath",
+            "text": "The Aurora Commonwealth believed that only a shared order could guarantee the safety of all. The Meridian Compact held fast to the belief that every nation had the right to decide its own future. And for the people of the Free Ports League, freedom of passage was a promise passed down through generations. Back then, none of us could have imagined… that these very ideals would one day lead us to war. / It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+            "files": {
+              "clean": "p04-r12-ash-aftermath/ash.aftermath.a.bridge-clean.mp3",
+              "radio": "p04-r12-ash-aftermath/ash.aftermath.a.bridge-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 42.672,
+              "radio": 42.672
+            },
+            "seconds": 42.62,
+            "maxSeconds": 65,
+            "source_revision": "p04-r12-ash-aftermath",
+            "reviewable": false,
+            "secondStart": 26.79
+          },
+          {
+            "id": "ash.aftermath.b.bridge",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第三幕 → B · 自责",
+            "scene": "ash.aftermath",
+            "sceneLabel": "第三幕 → B · 自责",
+            "eventId": "ash.aftermath",
+            "text": "The Aurora Commonwealth believed that only a shared order could guarantee the safety of all. The Meridian Compact held fast to the belief that every nation had the right to decide its own future. And for the people of the Free Ports League, freedom of passage was a promise passed down through generations. Back then, none of us could have imagined… that these very ideals would one day lead us to war. / It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+            "files": {
+              "clean": "p04-r12-ash-aftermath/ash.aftermath.b.bridge-clean.mp3",
+              "radio": "p04-r12-ash-aftermath/ash.aftermath.b.bridge-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 44.208,
+              "radio": 44.208
+            },
+            "seconds": 44.15,
+            "maxSeconds": 65,
+            "source_revision": "p04-r12-ash-aftermath",
+            "reviewable": false,
+            "secondStart": 26.79
+          },
+          {
+            "id": "ash.fracture.act4",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "上版 · R11",
+            "scene": "ash.fracture",
+            "sceneLabel": "第四幕 · 裂痕",
+            "eventId": "ash.fracture",
+            "text": "It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+            "files": {
+              "clean": "p04-r11-ash-fracture/ash.fracture.act4-clean.mp3",
+              "radio": "p04-r11-ash-fracture/ash.fracture.act4-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 17.736,
+              "radio": 17.736
+            },
+            "seconds": 17.67,
+            "maxSeconds": 65,
+            "source_revision": "p04-r11-ash-fracture",
+            "reviewable": false
+          },
+          {
+            "id": "ash.visions.act3",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第三幕 · 三种未来",
+            "scene": "ash.visions",
+            "sceneLabel": "第三幕 · 三种未来",
+            "eventId": "ash.visions",
+            "text": "The Aurora Commonwealth believed that only a shared order could guarantee the safety of all. The Meridian Compact held fast to the belief that every nation had the right to decide its own future. And for the people of the Free Ports League, freedom of passage was a promise passed down through generations. Back then, none of us could have imagined… that these very ideals would one day lead us to war.",
+            "files": {
+              "clean": "p04-r10-ash-visions/ash.visions.act3-clean.mp3",
+              "radio": "p04-r10-ash-visions/ash.visions.act3-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 25.584,
+              "radio": 25.584
+            },
+            "seconds": 25.53,
+            "maxSeconds": 65,
+            "source_revision": "p04-r10-ash-visions",
+            "reviewable": false
+          }
+        ]
+      },
+      "assets": {
+        "p04-r10-ash-visions/ash.visions.act3-clean.mp3": "5fc85f2c1b7c025001e1d4cefee7383207506bf5f040a6ccbc9f5f0d0db73533",
+        "p04-r10-ash-visions/ash.visions.act3-radio.mp3": "7c0bf54e490d3b62c94899808452b45128053d530127d0514aa645a74c6b6d33",
+        "p04-r11-ash-fracture/ash.fracture.act4-clean.mp3": "288654f78f94f7b4cb41f3de4825e6eec2968b02b4c391aa8845a97de24edced",
+        "p04-r11-ash-fracture/ash.fracture.act4-radio.mp3": "582dcd447f5ea71f706bf263a3a3bee2427b319b5fd362edec92f848bf4f1e0b",
+        "p04-r12-ash-aftermath/ash.aftermath.a-clean.mp3": "32c66bc0b9c764fafe40083b3e90ad43a56f2339dce5af4ad6390d1ee87bd562",
+        "p04-r12-ash-aftermath/ash.aftermath.a-radio.mp3": "868bdb539920c6bc4ee7f538d8e5b0328e11e928e4e20e5b7deaa1a2b39d4fa3",
+        "p04-r12-ash-aftermath/ash.aftermath.a.bridge-clean.mp3": "b320e3b30f63d1ff9eb237b6f16de312b673a95f4411e3459d2e876b67d6510a",
+        "p04-r12-ash-aftermath/ash.aftermath.a.bridge-radio.mp3": "67b383aabc52ebe5c8fd345996f82c8daca5198fccf8418e34b4fea7cba342bc",
+        "p04-r12-ash-aftermath/ash.aftermath.b-clean.mp3": "b57a8e9dfb266535180b3ed7b3cbf7e03292b834666e67a2f444f4c6ee890814",
+        "p04-r12-ash-aftermath/ash.aftermath.b-radio.mp3": "1bd027ffc27c76d9f0f6636b40cd51a0da71c441091c829b11c01bb8f98ac219",
+        "p04-r12-ash-aftermath/ash.aftermath.b.bridge-clean.mp3": "5d24d9639eb13241896355daee07a07d89922c92a2fd3b1c7f5cca0df91828ba",
+        "p04-r12-ash-aftermath/ash.aftermath.b.bridge-radio.mp3": "9610aca604ebc3a82c9b4e1b0b6424aaef3fcace4c4747c251432f8dd0272e73",
+        "p04-r12-ash-aftermath/manifest.json": "ad83db2983596bafadabad8a4d7935cd659de5bec846ca7ac80a0e2e937b6997",
+        "p04-r12-ash-aftermath/report.json": "2e63fa1330fc16f55ed496dec996c01765119106b22a34d9b9efd8c48d9c2e71"
+      },
+      "publishedAt": "2026-12-20T14:06:22.987317+00:00"
     }
   ]
 }
