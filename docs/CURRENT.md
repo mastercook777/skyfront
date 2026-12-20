@@ -1,6 +1,10 @@
-# Current handoff — v0.5.425
+# Current handoff — v0.5.426
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## PV · picture and Foley review · 2026-12-20
+
+[Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [Title handoff](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en) · [Asset status](modules/campaign-pv.md). Opt-in P1 contains all 15 CG groups, separate character poses and eight new sound sources. No score or voice changes. Awaiting art and staging review.
 
 ## Lifeline · Red Span Valley · 2026-12-20
 

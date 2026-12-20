@@ -10,6 +10,10 @@
 
 - Hear Ash narrate Act II, jump to any line or listen from the approved first act with the original pause between acts.
 
+## v0.5.426 — A shared sky
+
+- Preview the remaining twelve illustration groups, animated mine train, engine lift, port flyover, rescue hand and crew reactions in the optional 175-second Studio cut. Follow the same cut into Lifeline with eight new Foley sources.
+
 ## v0.5.424 — Act IV music audition
 
 - Compare two locally generated cues against R3 in a dedicated Studio link for shots 14–16. The default score, Ash performance and Lifeline remain unchanged.

@@ -6,6 +6,8 @@ const {assets,acts}=JSON.parse(readFileSync('public/campaign-pv-data.json','utf8
 const audio=JSON.parse(readFileSync('public/pv-review/r2/credits.json','utf8'));
 const score=JSON.parse(readFileSync('public/pv-review/r3/credits.json','utf8'));
 const plates=JSON.parse(readFileSync('public/pv-review/r2/art.json','utf8'));
+const additions=JSON.parse(readFileSync('public/pv-review/plates/art.json','utf8'));
+const spots=JSON.parse(readFileSync('public/pv-review/plates/spots.json','utf8'));
 const list={
  SKY:['op/sortie/sky-hd.webp','op/sortie/cloud-sea-v1.webp'],
  CG13:['op/cast-v2/pilot.webp','comms/vf02/helmet.png'],
@@ -24,6 +26,14 @@ for(const plate of plates){
  if(digest!==plate.reviewSha256)throw Error('PV review plate changed: '+file);
  list[plate.id]=[file,'src/pv/plate-review.ts','src/pv/stage.ts',plate.id==='CG12'?'src/pv/service.ts':'src/pv/civil.ts'];
 }
+for(const plate of additions){
+ const file='pv-review/plates/'+plate.id+'.webp',id=plate.id==='FIELD'?'FIELD':plate.id.slice(0,4);
+ if(createHash('sha256').update(readFileSync('public/'+file)).digest('hex')!==plate.reviewSha256)throw Error('PV candidate changed: '+file);
+ list[id]??=[['CG11','FIELD'].includes(plate.id)?'src/pv/service.ts':'src/pv/civil.ts'];
+ list[id].push(file,'src/pv/painted.ts','src/pv/plate-ids.ts');
+ if(['CG02','CG03','CG05'].includes(id))list[id].push('src/pv/industry.ts');
+}
+list.SFX.push(...Object.keys(spots.files).map(k=>'pv-review/plates/'+k));
 const records=[];
 for(const a of assets){
  const shots=acts.flatMap(act=>act.shots).filter(s=>s.ids.includes(a.id));
@@ -32,13 +42,13 @@ for(const a of assets){
  for(const path of new Set([...paths,...(a.id.startsWith('CG')?['src/pv/picture.ts']:[])])){
   const code=path.startsWith('src/');
   const data=readFileSync(code?path:'public/'+path);
-  if(path.endsWith('.mp3')&&createHash('sha256').update(data).digest('hex')!==(path.startsWith('pv-review/r3/')?score:audio).files[path.split('/').pop()])throw Error('PV audio changed: '+path);
+  if(path.endsWith('.mp3')&&createHash('sha256').update(data).digest('hex')!==(path.startsWith('pv-review/plates/')?spots:path.startsWith('pv-review/r3/')?score:audio).files[path.split('/').pop()])throw Error('PV audio changed: '+path);
   let metrics={};
   if(/webp|png/.test(path)){
    const {width,height}=await sharp(data).metadata();metrics={width,height};
   }else if(path.endsWith('.wav'))metrics={seconds:(data.length-44)/data.readUInt32LE(28)};
   files.push({path,...metrics,sha256:createHash('sha256').update(code?data.toString().replaceAll('\r\n','\n'):data).digest('hex')});
  }
- records.push({...a,owner:'Skyfront / Campaign',shots:shots.map(s=>s.id),version:a.id==='SFX'?'R2 Foley / R3 score':'PV-R1',state:'Composite for review only',files});
+ records.push({...a,owner:'Skyfront / Campaign',shots:shots.map(s=>s.id),version:a.id==='SFX'?'R2 + P1 Foley / R3 score':a.id.startsWith('CG')?'Review plates':'PV-R1',state:'Composite for review only',files});
 }
-writeFileSync('public/campaign-pv-intake.json',JSON.stringify({plates,scoreCredits:'pv-review/r3/credits.json',audioCredits:'pv-review/r2/credits.json',sources:'Skyfront runtime and original procedural work. See art/README.md and docs/modules/campaign-pv.md.',records},null,2)+'\n');
+writeFileSync('public/campaign-pv-intake.json',JSON.stringify({plates,additionalPlates:additions,spotCredits:'pv-review/plates/spots.json',scoreCredits:'pv-review/r3/credits.json',audioCredits:'pv-review/r2/credits.json',sources:'Skyfront runtime and original procedural work. See art/README.md and docs/modules/campaign-pv.md.',records},null,2)+'\n');

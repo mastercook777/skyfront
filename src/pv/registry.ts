@@ -18,6 +18,11 @@ export function asset(id:string){
  const related=shots.filter(s=>s.ids.includes(id));
  return {id,version:!legacy&&id==='SFX'?'PV-R2':'PV-R1',source:reuse[id]??(id.startsWith('CG')?'引擎重构 · 待独立原画':'程序候选 · 待审'),shots:related.map(s=>s.id),fallback:'航路图',seconds:related.reduce((v,s)=>v+s.end-s.start,0)};
 }
-export function setup(s:Shot){
- return {shot:s.id,frame:'1920 × 1080',bleed:[3,5,7,8,9,11,16,23].includes(+s.id)?'两侧各 35%':'四边各 12%',light:+s.id===19?'左后':+s.id===17?'海平线':'左上',axis:setups[+s.id-1],assets:s.ids.map(asset)};
+export function setup(s:Shot,review=false){
+ return {shot:s.id,frame:'1920 × 1080',bleed:[3,5,7,8,9,11,16,23].includes(+s.id)?'两侧各 35%':'四边各 12%',light:+s.id===19?'左后':+s.id===17?'海平线':'左上',axis:setups[+s.id-1],assets:s.ids.map(id=>{
+  const a=asset(id);
+  if(review&&(id.startsWith('CG')||id==='FIELD'))return {...a,version:['CG04','CG08','CG12'].includes(id)?'PV-R2':'PV-P1',source:'原画候选 · 待审',fallback:'本镜原剪辑'};
+  if(review&&id==='SFX')return {...a,version:'PV-P1',source:'本地拟音 · 分幕试混'};
+  return a;
+ })};
 }

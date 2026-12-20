@@ -7,7 +7,7 @@ import {smooth} from './edit';
 const dark=0x192638,steel=0x56647a,ochre=0xe9a43f,white=0xdbe5e8,blue=0x315587;
 const pi=Math.PI;
 // Identical local palm and lens at the cut. The insert is independent of the play rig.
-export function hand(army:boolean){
+export function hand(army:boolean,painted=false){
  const s=new Stage(army),g=s.world,{box,tube,beam}=s,paint=army?blue:ochre;
  const hand=group(g),joints:T.Group[]=[];
  hand.rotation.z=-.33;
@@ -58,16 +58,23 @@ export function hand(army:boolean){
  }else{
   box(bar,0x914d2b,0,0,0,16,.78,.24);
   for(const k of sides)box(bar,0xbc7142,0,k*.4,0,16,.13,.86);
-  for(let i=0;i<4;i++)pedestrian(s,-3+i*.73,-3,1,i);
+  if(!painted)for(let i=0;i<4;i++)pedestrian(s,-3+i*.73,-3,1,i);
  }
- city(s,-36,[0x605a58,0x706251,0x454956],-16);
- for(let i=0;i<34;i++)box(g,0x594e43,rand(i)*39-18,-3.25,-rand(i+1)*18,3,1+rand(i+5)*4,2,i,0,i);
+ if(!painted)city(s,-36,[0x605a58,0x706251,0x454956],-16);
+ if(!painted)for(let i=0;i<34;i++)box(g,0x594e43,rand(i)*39-18,-3.25,-rand(i+1)*18,3,1+rand(i+5)*4,2,i,0,i);
  s.key.position.set(-5,5,army?3:-3);
  s.animate=p=>{
   const u=army?0:1-smooth(p,.41,1),pull=army?smooth(p,.24,1):0;
   bar.visible=army||p<.53;
-  if(!army)bar.position.set(0,.57+7*smooth(p,.19,.55),.99);
+  if(!army&&!painted)bar.position.set(0,.57+7*smooth(p,.19,.55),.99);
   hand.position.set(u*.9,u*.42,-1.8*u);
+  if(painted&&!army){
+   // Carry the beam clear of the frame before opening the fingers and reaching down.
+   const lift=smooth(p,.14,.49),reach=smooth(p,.54,.91);
+   hand.position.x+=1.8*(lift-reach);
+   hand.position.y+=-1.3+10.4*lift-9.1*reach;
+   bar.visible=p<.53;
+  }
   joints.forEach((j,i)=>{j.rotation.x=.18+(army?smooth(p,.02,.36):u)*[1,1.32,.93][i%3];j.rotation.z=i%3===0?(1.5-Math.floor(i/3))*.055:0});
   s.look(-.82+pull*5-u*3,-1.24-1.2*u,6.77+pull*9+u*4,.1,.46,0,43);
  };
@@ -120,16 +127,38 @@ function ship(s:Stage){
  for(let j=-1;j<=1;j++)tube(g,steel,j*2,15,-15,.19,11-3*Math.abs(j));
  return g;
 }
-export function service(n:number){
- if(n===19||n===20)return hand(n===20);
+export function service(n:number,review=false){
+ if(n===19||n===20)return hand(n===20,review);
  const s=n===22?airport(true):new Stage(n!==23),g=s.world,{box,beam,tube}=s;
  if(n===23){
   const body=ship(s),wings=createVanguardEscorts();
+  const array=group(body,0,16,-15);
+  if(review){
+   // Separate bridge lookout, radar and flight deck detail from the broad hull.
+   box(array,dark,0,0,0,5.1,.29,.65);
+   for(let i=-3;i<=3;i++)box(array,0xb5c6cf,i*.72,.34,0,.61,.59,.21);
+   for(const k of sides){
+    const fairing=group(body,k*9,-.63,0);
+    s.hull(fairing,0x495c70,[[-41,.3,.21,0],[-31,2.7,2.5,0],[12,2.54,2.36,-.41],[32,1.8,1.85,1],[39,.11,.1,2]],10);
+    box(body,0xa9beca,k*4.28,8,-11,1.87,.45,12);
+    box(body,dark,k*4.18,7.23,-12,1.24,.89,9);
+    for(const z of [-25,-14,2,14,25]){
+     box(body,0x912e28,k*12.12,3.82,z,.14,.54,3);
+     for(let i=0;i<4;i++)box(body,0x243743,k*11.53,.43,z+i*.67,.21,.69,.36);
+    }
+    for(let i=0;i<11;i++)box(body,white,k*9,4.78,25+i*.53,3.63,.04,.18);
+    for(let i=0;i<8;i++)box(body,0x22364a,k*4.6,6,-21+i*2.59,.25,.6,1.89);
+    for(let i=0;i<4;i++)tube(body,steel,k*(4.8+i*.18),9.7,-18+i*2,.073,3.8+i*.6);
+   }
+  }
   body.rotation.y=.68;
   wings.forEach(w=>{g.add(w);w.rotation.y=.68;w.scale.setScalar(.86)});
   s.animate=p=>{
    wings.forEach((w,i)=>{poseAircraft(w,0,20,p*6000,true);w.position.set(-24+i*33+p*11,3+i*10+Math.sin(i+p*3),40+i*3-9*p)});
-   s.look(-34+25*p,10+14*p,81,0,2,0,39);
+   if(review){
+    array.rotation.y=p*9;
+    s.look(-39+31*p,11+20*p,73+6*p,0,2,0,38);
+   }else s.look(-34+25*p,10+14*p,81,0,2,0,39);
   };
   return s;
  }
@@ -142,8 +171,10 @@ export function service(n:number){
  if(n===21){
   const wings=createVanguardEscorts(),tracers=group(g);
   for(const w of wings)g.add(w);
-  city(s,-50,[0x67575b,0x4e5a66,0x856451],-4);
-  box(g,dark,0,-.24,0,164,.45,140);
+  if(!review){
+   city(s,-50,[0x67575b,0x4e5a66,0x856451],-4);
+   box(g,dark,0,-.24,0,164,.45,140);
+  }else s.key.color.set(0xffd0a2);
   for(let i=0;i<36;i++)beam(tracers,-0xffac54,rand(i)*90-45,i%17,-15-i,rand(i)*90-44,i%17+1,-15-i,.044);
   s.animate=p=>{
    const f=smooth(p,.38,.74),u=smooth(p,.09,.88),height=16*(1-u);

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "PV02_WINDOW",
+    "seconds": 4,
+    "prompt": "Passenger cabin in flight next to a window, quiet muffled steady aircraft engine vibrating through the fuselage and soft air conditioning. Isolated sound effect only. No music, speech or voices.",
+    "seed": 42610
+  },
+  {
+    "id": "PV02_ORE",
+    "seconds": 5,
+    "prompt": "Heavy freight locomotive pulling loaded ore cars past the observer with rolling steel wheels and distinct metallic clacks over track joints. Isolated sound effect only. No music, speech or voices.",
+    "seed": 42611
+  },
+  {
+    "id": "PV02_ARC",
+    "seconds": 2.5,
+    "prompt": "Industrial electric arc welding, sharp rapid irregular electrical crackle of sparks in a big factory, a very short burst then fading industrial echo. Isolated sound effect only. No music, speech or voices.",
+    "seed": 42612
+  },
+  {
+    "id": "PV02_PIER",
+    "seconds": 6,
+    "prompt": "Small harbor waves slapping a stone quay in brisk wind with a distant seagull and soft splashes on the pier. Isolated sound effect only. No music, speech or voices.",
+    "seed": 42613
+  },
+  {
+    "id": "PV02_RAIN",
+    "seconds": 5,
+    "prompt": "Cold sea swell washing against a steel ship hull under light pattering rain and gusty wind. Isolated sound effect only. No music, speech or voices.",
+    "seed": 42614
+  },
+  {
+    "id": "PV02_DEBRIS",
+    "seconds": 4,
+    "prompt": "A heavy rusty steel beam grinds on rubble then lifts away, concrete chips and small stones falling onto concrete. Isolated sound effect only. No music, speech or voices.",
+    "seed": 42615
+  },
+  {
+    "id": "PV02_TOOLS",
+    "seconds": 5,
+    "prompt": "Quiet aircraft maintenance hangar, distant intermittent pneumatic socket wrench, and small metal tools clinking with roomy echoes. Isolated sound effect only. No music, speech or voices.",
+    "seed": 42616
+  },
+  {
+    "id": "PV02_CLIP",
+    "seconds": 1.6,
+    "prompt": "One crisp pilot helmet chin strap buckle snapping shut followed by a very short hard plastic click, close foley recording. Isolated sound effect only. No music, speech or voices.",
+    "seed": 42617
+  }
+]

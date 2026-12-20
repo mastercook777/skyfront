@@ -1,5 +1,6 @@
 import {air,group,rand,Stage} from './stage';
 import {line,type C} from './atlas';
+import {plateIDs,platePath,pose} from './plate-ids';
 import {smooth} from './edit';
 
 // Optional Studio pass. Both airport images use the original fixed lens.
@@ -89,26 +90,29 @@ export function exposure(c:C,image:HTMLImageElement,n:number,p:number){
  c.restore();
 }
 
-const byShot:Record<number,string>={7:'CG04',12:'CG04',14:'CG08',22:'CG12'};
+
 export class PlateReview{
  private images=new Map<string,HTMLImageElement>();
  private jobs=new Map<string,Promise<void>>();
  private closed=false;
+ private ready=new Set<string>();
  private timers=new Set<number>();
  constructor(private error:(id:string)=>void){}
  warm(n:number){
-  const id=byShot[n];
+  return Promise.all((plateIDs[n]??[]).map(id=>this.load(id))).then(()=>{});
+ }
+ private load(id:string){
   if(!id||this.closed)return Promise.resolve();
   if(!this.jobs.has(id)){
    const im=new Image();
-   im.src='./pv-review/r2/'+id+'.webp';
+   im.src=platePath(id);
    this.images.set(id,im);
    let timer=0;
    const deadline=new Promise<never>((_,reject)=>{
     timer=window.setTimeout(()=>reject(new Error(id)),5800);
     this.timers.add(timer);
    });
-   this.jobs.set(id,Promise.race([im.decode(),deadline]).catch(()=>{
+   this.jobs.set(id,Promise.race([im.decode(),deadline]).then(()=>{if(!this.closed)this.ready.add(id)}).catch(()=>{
     im.removeAttribute('src');
     this.images.delete(id);
     if(!this.closed)this.error(id);
@@ -116,12 +120,23 @@ export class PlateReview{
   }
   return this.jobs.get(id)!;
  }
- get(n:number){return this.images.get(byShot[n])}
+ get(n:number,p=0){
+  const id=pose(n,p);
+  if(!id||!plateIDs[n].every(k=>this.ready.has(k)))return;
+  return this.images.get(id);
+ }
+ retain(n:number){
+  // Keep animation pairs together. Re-decoding an evicted plate is safe on reverse seek.
+  const keep=new Set([...(plateIDs[n]??[]),...(plateIDs[n+1]??[])]);
+  for(const id of this.ready)if(!keep.has(id)){
+   this.images.delete(id);this.jobs.delete(id);this.ready.delete(id);
+  }
+ }
  dispose(){
   this.closed=true;
   for(const timer of this.timers)clearTimeout(timer);
   this.timers.clear();
   for(const im of this.images.values())im.removeAttribute('src');
-  this.images.clear();this.jobs.clear();
+  this.images.clear();this.jobs.clear();this.ready.clear();
  }
 }

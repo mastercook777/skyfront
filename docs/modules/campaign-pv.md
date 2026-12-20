@@ -2,6 +2,19 @@
 
 2026-12-20 · V0.1。范围为《我们曾共享的天空》。[导演母稿](../narrative/PV.md)拥有中文台词、镜号、画面与预排时间，[英文表演稿 V1.0](../narrative/PV-EN.md)提供英文旁白和无线电，[Codex 委托](../briefs/campaign-pv.md)定义执行与交付。[研发记录](https://mastercook777.github.io/skyfront/campaign-pv.html)与[逐镜 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html)分开。适用 [Campaign](campaign.md)、[美术方向](art-direction.md)、[2D](hud-art.md)、[Voice Lab](voice-lab.md) 与 [资产登记](../../art/README.md)。
 
+## 七幕原画与拟音候选 P1 · 0.5.426
+
+[英文字幕连播](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [拟音独听](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&listen=foley) · [Title 联调](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en)。只有 175 秒剪辑带 plates=1 时载入，沿用第一幕 Studio 旁白和原配乐选择。Title 仍用原有字幕与混音约定。移除参数可看此前引擎重构。未定稿的 072 标记、驾驶员无盔造型、母舰、机体与城市设计均不反向写入设定或其他游戏场景。
+
+| 镜号 | 合成与验收 |
+|---|---|
+| 04–08 | 舷窗边框固定，翼根微振，列车依高架轨面行驶，发动机由双柱托架上升至吊架，保留 07 原港口。08 街道仰摇叠加同型 3D 运输机。群众仍在原画层。 |
+| 10–12 | 地图过渡至白色海滨议会与山地会场，12 回到 07 的同一港区。 |
+| 14–19 | 保留机场前后配准。15 雨幕中露出远舰，17 在 91.4 秒闪光并映入窗户，93.51 秒爆声到达。19 救援底画叠加 20 的关节手、钢梁和碎屑，106 秒沿同一掌轴切换。 |
+| 22–28 | 22 原机场，23 远行者号增加舰体、雷达与甲板细节。24 倚栏到笑容，25 终端到回望，26 持盔到举盔再切实机，28 扣带接座舱。角色使用独立关键姿态切镜，仍缺连续中间张和逐层表情。 |
+
+P1 采用 ImageGen 独立绘制的 17 张原画，含四个额外姿态和 20–21 共用的战场背景，与 R2 三张合计覆盖 CG01–15。角色参考来自现有 pilot、pilot-helmet、operator-duty-c2、vf02/helmet。原始 PNG 保存在独立工作区 output/pv-plates-src，提示词在 output/pv-plates-prompts.md。公开派生件及其哈希在 public/pv-review/plates，源画按实际像素登记，尚未作为 1920×1080 带出血的分层母版签收。原画载入失败时整镜退回原合成，二连姿态不混用。拟音失效逐轨退回 R2。其他镜头保留现有 3D、地图、字版及黑场。
+
 ## 第四幕 · 本机配乐试验 · 0.5.424
 
 [从停航开始独听](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lab=grounded&shot=14&score=ace-a&lang=en&plates=1&listen=music)，切到全混可听原拟音。试验页可选 R3、ACE A、ACE B，重听键回到第 14 镜。第 14–16 镜共 15 秒，75、80、85 秒切镜。90 秒收声由剪辑控制，模型未保证按目标 144 BPM 或逐镜落拍。两版均未定稿。

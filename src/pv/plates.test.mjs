@@ -1,0 +1,46 @@
+import {it,expect} from 'vitest';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {plateIDs,platePath,pose} from './plate-ids';
+import {shots,acts} from './edit';
+import {stemPaths} from './stems';
+
+const data=(path)=>readFileSync('public/pv-review/'+path);
+const hash=(path)=>createHash('sha256').update(data(path)).digest('hex');
+it('binds every CG in the edit and resolves the three independent reactions',()=>{
+ const files=new Map();
+ for(const folder of ['r2','plates']){
+  for(const {id,reviewSha256} of JSON.parse(data(folder+'/art.json').toString())){
+   expect(hash(folder+'/'+id+'.webp')).toBe(reviewSha256);
+   expect(platePath(id)).toBe('./pv-review/'+folder+'/'+id+'.webp');
+   files.set(id,folder);
+  }
+ }
+ for(const s of shots){
+  const id=s.ids.find(k=>k.startsWith('CG'));
+  if(s.ids.includes('FIELD'))expect(pose(+s.id,0)).toBe('FIELD');
+  else expect(pose(+s.id,0)?.slice(0,4)).toEqual(id);
+ }
+ expect(new Set(Object.values(plateIDs).flat())).toEqual(new Set(files.keys()));
+ expect(new Set([...files.keys()].filter(k=>k.startsWith('CG')).map(s=>s.slice(0,4))).size).toBe(15);
+ for(const [n,t] of [[24,.54],[25,.47],[26,.227]]){
+  expect(pose(n,t)).toBe(pose(n,t-.001)+'b');
+ }
+ expect(pose(28,.01)).toBe('CG15c');
+});
+it('changes only the eight opted-in air and fx files and leaves the narration and scores intact',()=>{
+ const spots=JSON.parse(data('plates/spots.json').toString());
+ const changed=new Set();
+ for(const score of ['r2','r3','ace-a','ace-b'])for(const i of acts.keys()){
+  const base=stemPaths(i,score,true);
+  for(const s of stemPaths(i,score,true,true)){
+   const previous=base.find(p=>p.bus===s.bus);
+   if(s.path===previous.path)continue;
+   expect(['air','fx']).toContain(s.bus);
+   expect(s.path.replace('/plates/','/r2/')).toBe(previous.path);
+   changed.add(s.path.split('/').pop());
+  }
+ }
+ expect(changed).toEqual(new Set(Object.keys(spots.files)));
+ for(const name of changed)expect(hash('plates/'+name)).toBe(spots.files[name]);
+});

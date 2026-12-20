@@ -54,12 +54,13 @@ const links=()=>{
   if(motion)target.searchParams.delete('plates');
   else {
    target.searchParams.set('plates','1');
-   if(!['07','12','14','22'].includes(last))target.searchParams.set('shot','07');
+   if(last==='01')target.searchParams.set('shot','04');
   }
   const anchor=el<HTMLAnchorElement>('plate-switch');
   anchor.href=target.href;
-  anchor.textContent=motion?'查看原剪辑 ↗':'看原画演出　07 · 12 · 14 · 22 ↗';
+  anchor.textContent=motion?'查看原剪辑 ↗':'原画演出与拟音　·　15 组 ↗';
  }
+ if(motion)life.searchParams.set('plates','1');
  if(legacy)life.searchParams.set('cut','165');
  else {
   const version=selectedScore();
@@ -84,7 +85,7 @@ function show(s:Shot){
  for(const b of root.querySelectorAll<HTMLButtonElement>('[data-id],[data-act]'))b.ariaPressed=String(b.dataset.id===last||b.dataset.act===s.act);
  el('shot').textContent=s.id+'　'+s.name;
  el('range').textContent=clock(s.start)+' – '+clock(s.end);
- const a=setup(s);
+ const a=setup(s,motion);
  el('axis').textContent=a.axis+'。'+a.light+'光，出血 '+a.bleed;
  el('assets').replaceChildren(...a.assets.map(item=>{
   const b=document.createElement('div');b.textContent=item.id+'　'+item.source;b.title='镜 '+item.shots.join(' / ');return b;
@@ -153,7 +154,7 @@ function listen(mode:string){
 for(const b of mixes)b.onclick=()=>listen(b.dataset.listen!);
 const initial=url.searchParams.get('listen');
 if(!legacy&&(initial==='music'||initial==='foley'||initial==='voice'))listen(initial);
-if(motion)note('原画演出候选 · 07 / 12 自由港　14 / 22 空港　·　原声与剪辑时长保留');
+if(motion)note('原画候选 · 15 组　/　听环境与动作可选「拟音」');
 owner.events(window).addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]'))return;
  if(e.target instanceof HTMLElement&&e.target.matches('input,button,select,summary'))return;
@@ -183,7 +184,7 @@ file.onchange=async()=>{
 };
 el('clear').onclick=()=>location.reload();
 el('report').onclick=()=>{
- const report={build,narration:trials.includes('voice')?'local':legacy?undefined:'ash.r6.wonder',plates:motion,edition:legacy?"R1":"R2",score:legacy?undefined:trials.includes('music')?'local':selectedScore(),duration:end,shot:last,time:player.time,tc:clock(player.time),assets:shots.map(setup),trials,track:sub.value,muted:player.muted,...player.stats()};
+ const report={build,narration:trials.includes('voice')?'local':legacy?undefined:'ash.r6.wonder',plates:motion,edition:legacy?"R1":"R2",score:legacy?undefined:trials.includes('music')?'local':selectedScore(),duration:end,shot:last,time:player.time,tc:clock(player.time),assets:shots.map(s=>setup(s,motion)),trials,track:sub.value,muted:player.muted,...player.stats()};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
  a.download='PV-'+build+'-'+last+'.json';a.click();const revoke=()=>URL.revokeObjectURL(a.href);owner.own(revoke);owner.later(revoke,1200);
 };

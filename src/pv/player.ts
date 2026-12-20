@@ -47,7 +47,7 @@ export class Player{
   owner.events(document).addEventListener('visibilitychange',()=>document.hidden?pause():resume());
  }
  sound(){
-  if(!this.mix)try{this.mix=new Mix(this.muted,m=>this.errors.push(m),this.studioMix);this.mix.warm(at(this.time))}catch{this.errors.push('Web Audio unavailable')}
+  if(!this.mix)try{this.mix=new Mix(this.muted,m=>this.errors.push(m),this.studioMix,!!this.picture.review);this.mix.warm(at(this.time))}catch{this.errors.push('Web Audio unavailable')}
   return this.mix;
  }
  pause(){

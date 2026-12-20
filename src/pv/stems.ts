@@ -16,10 +16,14 @@ export function selectedScore(url:Pick<Location,'pathname'|'search'>=location):S
 }
 export const baseScore=(score:Score)=>score==='r2'?'r2':'r3';
 type Part={bus:Bus,path:string,start?:number};
-export function stemPaths(index:number,score:Score='r3',ash=false):Part[]{
+export function stemPaths(index:number,score:Score='r3',ash=false,plates=false):Part[]{
  const id=acts[index].id;
  const music=id==='04'?score:baseScore(score);
- const parts:Part[]=layers.filter(b=>b!=='music'||index!==0).map(bus=>({bus,path:'./pv-review/'+(bus==='music'?music:'r2')+'/'+bus+'-'+id+'.mp3'}));
+ const parts:Part[]=layers.filter(b=>b!=='music'||index!==0).map(bus=>{
+  const spot=plates&&(bus==='air'?index<4:bus==='fx'&&[1,4,5,6].includes(index));
+  const folder=bus==='music'?music:spot?'plates':'r2';
+  return {bus,path:'./pv-review/'+folder+'/'+bus+'-'+id+'.mp3'};
+ });
  if(ash&&index===0)parts.push({bus:'voice',path:'./pv-review/voice/ash-01-r6b.mp3',start:ashStart});
  return parts;
 }
@@ -38,14 +42,14 @@ export class ReviewStems{
   this.warm(s);
  }
  private active=true;
- constructor(private ctx:AudioContext,private gains:Map<Bus,GainNode>,private report:(msg:string)=>void,private ash=false){}
- private parts(index:number,score:Score){return stemPaths(index,score,this.ash)}
+ constructor(private ctx:AudioContext,private gains:Map<Bus,GainNode>,private report:(msg:string)=>void,private ash=false,private plates=false){}
+ private parts(index:number,score:Score){return stemPaths(index,score,this.ash,this.plates)}
  warm(s:Shot){
   const index=Number(s.act)-1;
   if(!this.active||index===this.index)return;
   this.index=index;
   const wanted=this.parts(index,this.requested);
-  if(index+1<acts.length)wanted.push(...stemPaths(index+1,this.requested));
+  if(index+1<acts.length)wanted.push(...this.parts(index+1,this.requested));
   if(this.requested!==this.score)wanted.push(...stemPaths(index,this.score).filter(x=>x.bus==='music'));
   for(const [path,job] of this.cache)if(!wanted.some(part=>part.path===path)){
    job.controller.abort();this.cache.delete(path);
@@ -69,7 +73,11 @@ export class ReviewStems{
    if(signal.aborted)return;
    const decoded=await this.ctx.decodeAudioData(data);
    if(!signal.aborted)job.buffer=decoded;
-  }catch{if(!signal.aborted)this.report('Audio unavailable: '+path)}
+  }catch{
+   if(signal.aborted)return;
+   this.report('Audio unavailable: '+path);
+   if(path.includes('/plates/'))await this.load(path.replace('/plates/','/r2/'),job);
+  }
  }
  private release(key:string,v:Voice){
   const now=this.ctx.currentTime;

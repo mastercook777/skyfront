@@ -28,11 +28,11 @@ export class Mix{
  private wind=this.ctx.createBufferSource();
  private breeze=this.ctx.createGain();
  private filter=this.ctx.createBiquadFilter();
- constructor(mute:boolean,private error:(s:string)=>void,ash=false){
+ constructor(mute:boolean,private error:(s:string)=>void,ash=false,plates=false){
   const c=this.ctx;
   this.master.gain.value=mute?0:.82;this.master.connect(c.destination);
   for(const key of buses){const g=c.createGain();g.connect(this.master);this.gains.set(key,g)}
-  if(!legacy){this.stems=new ReviewStems(c,this.gains,this.error,ash);return}
+  if(!legacy){this.stems=new ReviewStems(c,this.gains,this.error,ash,plates);return}
   const synth=(id:string,len:number,fn:(x:number,noise:number)=>number)=>{
    const b=c.createBuffer(1,Math.ceil(24000*len),24000),d=b.getChannelData(0);
    let seed=2789,l=0;
