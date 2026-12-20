@@ -1,10 +1,10 @@
-# Current handoff — v0.5.424
+# Current handoff — v0.5.425
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
-## Lifeline · scope correction · 2026-12-20
+## Lifeline · Red Span Valley · 2026-12-20
 
-[Existing Campaign](https://mastercook777.github.io/skyfront/?preview=lifeline) remains the integration base. The producer requested map and encounter design changes and accepted [Red Span](https://mastercook777.github.io/skyfront/red-span.html) v0.5.417 (424b420) as geography only. The separate v0.5.422 experiment changed controls and missed the shared Campaign standard. Exclude it from Campaign acceptance. Adapt the terrain and encounters within the existing mission. See [scope](modules/campaign.md) and [level notes](narrative/LIFELINE.md).
+[Campaign review](https://mastercook777.github.io/skyfront/?preview=lifeline-valley) integrates the approved Red Span terrain in the original tactical field. Recover both squads, defend East Freight and return to Wayfarer. Separate save. [Baseline](https://mastercook777.github.io/skyfront/?preview=lifeline) and [survey](https://mastercook777.github.io/skyfront/red-span.html) retained. The standalone v0.5.422 experiment is excluded from acceptance. Phone, controller and producer review pending. See [scope](modules/campaign.md) and [level notes](narrative/LIFELINE.md).
 
 ## Act IV · 2026-12-20
 

@@ -10,6 +10,10 @@ Directed shots and alternate staging are welcome. Keep the familiar tactical vie
 
 The standalone v0.5.422 flight experiment reused Army and Combat calls but introduced separate steering, guided flight, contextual actions, direct flank selection and a separate mission loop. Its clear and retry results apply only to that experiment. Keep its controls and runtime out of Campaign.
 
+## v0.5.425 · valley review
+
+[Title → Campaign](https://mastercook777.github.io/skyfront/?preview=lifeline-valley) selects the shared LifelineField, Director, Army, Combat and Territory with the survey geometry adapted around post B. The original tactical follow view stays in control until victory. Journal `skyfront.campaign.lifeline-valley.v1` is independent of both older previews. The first linked squad checkpoints the second sortie. Six real landings and a linked garrison unlock the four-wave defense checkpoint. If all defenders fall, the west convoy supplies relief. Map navigation caches revert at scene disposal. Keep v0.5.422 controls out of this route.
+
 ## v0.5.416 · prologue rehearsal
 
 [Title with PV](https://mastercook777.github.io/skyfront/?preview=lifeline-pv) uses a separate journal through the entire single-document run. Only intro imports the [realtime player](campaign-pv.md). The 11-beat chart remains the fallback. Both call the same deployment route, with no change to control, mission rules, progression or historical replay.

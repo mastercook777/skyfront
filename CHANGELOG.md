@@ -1,3 +1,7 @@
+## v0.5.425 — Lifeline · Red Span Valley
+
+- [Play the campaign](https://mastercook777.github.io/skyfront/?preview=lifeline-valley) with the original tactical controls. Bring two stranded squads home, fortify East Freight and hold both roads for the convoy. Progress and first-clear rewards stay in a separate review save.
+
 ## Voice Lab · P04-R7-ASH-CONNECTED
 
 - Hear Ash narrate Act II, jump to any line or listen from the approved first act with the original pause between acts.
