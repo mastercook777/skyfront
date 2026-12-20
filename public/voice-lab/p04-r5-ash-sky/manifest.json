@@ -1,0 +1,138 @@
+{
+  "revision": "P04-R5-ASH-SKY",
+  "source": "P04-R4-ASH-B2",
+  "reference": "ash.r4.b",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "openai/whisper-base.en": "911407f4214e0e1d82085af863093ec0b66f9cd6"
+  },
+  "conditioning": "R2 B2. Preferred R4 B2-B opening used as acting guide and retained in full.",
+  "lines": [
+    "When I was a boy…",
+    "I believed there were no borders in the sky.",
+    "I thought that if I flew high enough,",
+    "far enough…",
+    "I could go anywhere in the world."
+  ],
+  "continuation": {
+    "selected": {
+      "seed": 26126501,
+      "cue": "I thought that if I flew high enough, far enough... I could go anywhere in the world.",
+      "asr": "I thought that if I flew high enough, far enough, I could go anywhere in the world.",
+      "seconds": 5.08,
+      "hz": 120.13343433798008,
+      "entry": 145.395539535975,
+      "ending": 91.90688037156018,
+      "match": 0.9875672459602356,
+      "b2": 0.9842112064361572,
+      "marks": [
+        1.46,
+        1.94,
+        3.38
+      ],
+      "rests": [
+        [
+          146,
+          194
+        ],
+        [
+          242,
+          338
+        ],
+        [
+          380,
+          392
+        ]
+      ],
+      "score": 2.019621110676363
+    },
+    "trials": [
+      {
+        "seed": 26126501,
+        "cue": "I thought that if I flew high enough, far enough... I could go anywhere in the world.",
+        "asr": "I thought that if I flew high enough, far enough, I could go anywhere in the world.",
+        "seconds": 5.08,
+        "hz": 120.13343433798008,
+        "entry": 145.395539535975,
+        "ending": 91.90688037156018,
+        "match": 0.9875672459602356,
+        "b2": 0.9842112064361572,
+        "marks": [
+          1.46,
+          1.94,
+          3.38
+        ],
+        "rests": [
+          [
+            146,
+            194
+          ],
+          [
+            242,
+            338
+          ],
+          [
+            380,
+            392
+          ]
+        ],
+        "score": 2.019621110676363
+      },
+      {
+        "seed": 26126502,
+        "cue": "I thought that if I flew high enough... far enough... I could go anywhere in the world.",
+        "asr": "I thought that if I flew high enough, far enough, I could go anywhere in the world.",
+        "seconds": 5.16,
+        "hz": 125.63274429150327,
+        "entry": 134.92376703565049,
+        "ending": 128.70715289613938,
+        "match": 0.9873170852661133,
+        "b2": 0.9831492304801941,
+        "marks": [
+          1.56,
+          2.17,
+          3.72
+        ],
+        "rests": [
+          [
+            156,
+            217
+          ],
+          [
+            276,
+            372
+          ]
+        ],
+        "score": 1.9785448269836214
+      }
+    ]
+  },
+  "second_start": 5.0,
+  "measured": {
+    "p04-r5-ash-sky/ash.sky.flight-clean.mp3": {
+      "lufs": -18.67,
+      "dbtp": -3.04
+    },
+    "p04-r5-ash-sky/ash.sky.act1-clean.mp3": {
+      "lufs": -19.13,
+      "dbtp": -3.33
+    },
+    "p04-r5-ash-sky/ash.sky.flight-radio.mp3": {
+      "lufs": -18.71,
+      "dbtp": -3.05
+    },
+    "p04-r5-ash-sky/ash.sky.act1-radio.mp3": {
+      "lufs": -19.16,
+      "dbtp": -3.32
+    }
+  },
+  "sha256": {
+    "p04-r4-ash-b2/ash.r4.b-clean.mp3": "d650c0842dc4b6ab8f7b8ab6e7f0bce60a5d1c545282d3be0b0af72eac08f7b3",
+    "p04-r4-ash-b2/ash.r4.b-radio.mp3": "03997e8503c23714bf0dae0fe30c73fdeb5004e2499bc2f96f77ed0d351e2610",
+    "p04-r5-ash-sky/ash.sky.flight-clean.mp3": "8eb1fa5b3be8d37e22ed9e9e1430d7619fe7e135105b6364488de9208f5038ed",
+    "p04-r5-ash-sky/ash.sky.act1-clean.mp3": "4325c8d12ff94f4d92c31219fd7bcff52b522f58c514c7c4dad28697865d5f22",
+    "p04-r5-ash-sky/ash.sky.flight-radio.mp3": "4c4a1446dda091f96590583eb5517094e89f26e822a78e589cc058dec03924f0",
+    "p04-r5-ash-sky/ash.sky.act1-radio.mp3": "a62129de52e1a6c209e620171621ead6af851cb382b069c6eb3b65b800e82fcb"
+  },
+  "status": "Listening master for review only"
+}

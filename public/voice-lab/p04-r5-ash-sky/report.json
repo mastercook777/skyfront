@@ -1,0 +1,75 @@
+[
+  {
+    "id": "ash.sky.act1",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "B2-B",
+    "style": "第一幕 · 天空",
+    "scene": "ash.sky",
+    "sceneLabel": "第一幕 · 天空",
+    "eventId": "ash.sky",
+    "text": "When I was a boy… I believed there were no borders in the sky. I thought that if I flew high enough, far enough… I could go anywhere in the world.",
+    "files": {
+      "clean": "p04-r5-ash-sky/ash.sky.act1-clean.mp3",
+      "radio": "p04-r5-ash-sky/ash.sky.act1-radio.mp3"
+    },
+    "seconds": 10.08,
+    "encoded_seconds": {
+      "clean": 10.128,
+      "radio": 10.128
+    },
+    "maxSeconds": 15,
+    "source_revision": "p04-r5-ash-sky",
+    "reviewable": true,
+    "secondStart": 5.0
+  },
+  {
+    "id": "ash.r4.b",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "B2-B",
+    "style": "前两句 · B2-B 原音",
+    "scene": "ash.r4.sky",
+    "sceneLabel": "前两句 · B2-B 原音",
+    "eventId": "ash.r4.sky",
+    "text": "When I was a boy… I believed there were no borders in the sky.",
+    "files": {
+      "clean": "p04-r4-ash-b2/ash.r4.b-clean.mp3",
+      "radio": "p04-r4-ash-b2/ash.r4.b-radio.mp3"
+    },
+    "seconds": 3.93,
+    "encoded_seconds": {
+      "clean": 3.984,
+      "radio": 3.984
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r4-ash-b2",
+    "reviewable": false
+  },
+  {
+    "id": "ash.sky.flight",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "B2-B",
+    "style": "后三句 · 飞得更远",
+    "scene": "ash.sky",
+    "sceneLabel": "后三句 · 飞得更远",
+    "eventId": "ash.sky",
+    "text": "I thought that if I flew high enough, far enough… I could go anywhere in the world.",
+    "files": {
+      "clean": "p04-r5-ash-sky/ash.sky.flight-clean.mp3",
+      "radio": "p04-r5-ash-sky/ash.sky.flight-radio.mp3"
+    },
+    "seconds": 5.08,
+    "encoded_seconds": {
+      "clean": 5.136,
+      "radio": 5.136
+    },
+    "maxSeconds": 15,
+    "source_revision": "p04-r5-ash-sky",
+    "reviewable": false
+  }
+]
