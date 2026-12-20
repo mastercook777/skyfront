@@ -1,0 +1,58 @@
+{
+  "revision": "P04-R1-ASH",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3"
+  },
+  "reference": {
+    "path": "tools/voice-lab/references/r06/B-reference.wav",
+    "text": "Vanguard, launching. I'll take point.",
+    "sha256": "c4e99ad610d07600c7b15b92c0430a63391139bb7c21938b3a2580aab4d41f55"
+  },
+  "guides": {
+    "A": {
+      "label": "温暖回望",
+      "instruction": "An American man in his early thirties, natural general American English. A pilot speaking intimately to one old friend in a quiet room. No announcer projection or theatrical trailer voice. An easy, warm middle register, still recognizably the young ace he was. Remember flying with old friends, a small smile just audible. Light, connected, conversational.",
+      "seed": 26122000,
+      "sha256": "cb0e440da3185fdc9ee8f051e974299f7eb48cc98d46ba6c3d0ff4463d59229c"
+    },
+    "B": {
+      "label": "沉静克制",
+      "instruction": "An American man in his early thirties, natural general American English. A pilot speaking intimately to one old friend in a quiet room. No announcer projection or theatrical trailer voice. A composed veteran pilot. Steady mid-low speaking voice. Precise, measured phrasing, quiet conviction and a gentle downward landing. Keep your feelings very private.",
+      "seed": 26122010,
+      "sha256": "82dfe0cfa916dcf668673e6e07c929856b591bd3d51152e21fe628e72d68b56b"
+    },
+    "C": {
+      "label": "疲惫与余温",
+      "instruction": "An American man in his early thirties, natural general American English. A pilot speaking intimately to one old friend in a quiet room. No announcer projection or theatrical trailer voice. It is late. Your old squadron is scattered. A slightly worn grain, unhurried, with a little breath between thoughts. Let a fond memory soften the last few words. Stay fully voiced.",
+      "seed": 26122020,
+      "sha256": "cc610e9cb18668066b3c96663861df832b5ea7eeffe7a22f407722b962e8de5b"
+    }
+  },
+  "guide_text": "I remember the light on the wings. We used to fly out there together.",
+  "filters": {
+    "clean": "highpass=f=70,loudnorm=I=-18:TP=-2:LRA=7",
+    "radio": "highpass=f=300,lowpass=f=3400,acompressor=threshold=0.12:ratio=3,loudnorm=I=-18:TP=-2:LRA=7"
+  },
+  "sha256": {
+    "p04-r1-ash/ash.pv.sky.a-clean.mp3": "dca6cfc70ffb6a12aa3b7bfdecc878a4ec9c4414a8c10de37500f00e2154555b",
+    "p04-r1-ash/ash.pv.sky.a-radio.mp3": "ba12b68f6224aa7095514005e905123b0cdac776138f16be991081c0f78fb1a7",
+    "p04-r1-ash/ash.pv.sky.b-clean.mp3": "81f2433fd408a6456a2cf6336feae8a01def19ac204782d7c038e29ae8222a23",
+    "p04-r1-ash/ash.pv.sky.b-radio.mp3": "ba9526d87243a02af4b853887082cdc414b63def330a2daa77d8b252579f8f3a",
+    "p04-r1-ash/ash.pv.sky.c-clean.mp3": "4caeab491cefbe4f4881fcadc499da7bb4fc6dd454beda0793a90011848976df",
+    "p04-r1-ash/ash.pv.sky.c-radio.mp3": "1ff508c18800c94e5f994ba0918698a6e46e322f49d87165f0ae810269dc57b1",
+    "p04-r1-ash/ash.pv.wings.a-clean.mp3": "2c4c253cca21bdbae2b9bcd4be4ac327e3aa5ea2c9aa78b6fd4c9878c18160eb",
+    "p04-r1-ash/ash.pv.wings.a-radio.mp3": "27596a6f10e09a3efddce8120f8de5c5d61167de719c887ded67bdd847fe754e",
+    "p04-r1-ash/ash.pv.wings.b-clean.mp3": "d12362a9c68763c85fabac8060af5903b1960976638ae80ee7f64bb79345ca80",
+    "p04-r1-ash/ash.pv.wings.b-radio.mp3": "271a7ee126d03af170a77b9a23dc126b4b16c7a336599ae47627259709d50c60",
+    "p04-r1-ash/ash.pv.wings.c-clean.mp3": "8e79c0a60462e720e7a37134b204493a52c77a14627a1408e0d13d5beec271b2",
+    "p04-r1-ash/ash.pv.wings.c-radio.mp3": "76109dfaa01eeda6a785aa76dd5cc79db79497115890270e0ac00cb73c82c2d2",
+    "p04-r1-ash/ash.pv.morning.a-clean.mp3": "4e5b8a53d48fd177a3673705882303e8a1a0a668977a6f8ff3ea879557f76ba1",
+    "p04-r1-ash/ash.pv.morning.a-radio.mp3": "02fb9ba48259cc7cbaea97b8180532d5548f989fad4027f4d63cd1a350c5a970",
+    "p04-r1-ash/ash.pv.morning.b-clean.mp3": "573495de50e6b3ea4d173b5a9c4537a6ad820c7b346e3a08c0c3415f09953c0b",
+    "p04-r1-ash/ash.pv.morning.b-radio.mp3": "b62c78e31977670c7a146e10a49895b68daf575539ea34bdf0c92d23a76b1cb0",
+    "p04-r1-ash/ash.pv.morning.c-clean.mp3": "3b884a9c20938d1a4b38170cd7fcee8574fedbd51cbeb9899a060ee4ae227596",
+    "p04-r1-ash/ash.pv.morning.c-radio.mp3": "9056249cd554738e359122cf4fa568b6a2e799ed11bb31cdbd278933ca527986"
+  },
+  "status": "Audition only. Judge the clean narration."
+}
