@@ -19,7 +19,7 @@ test('director board keeps English and radio roles in sync across all seven chap
  await expect(page.locator('[data-lang=both]')).toHaveAttribute('aria-pressed','true');
  await expect(page.locator('.speech[lang=en] .speaker')).toHaveText(['ASH — NARRATION','ROSE — RADIO','ASH — RADIO · PART I']);
  await expect(page.locator('.speech[lang=en] .lines').last()).toContainText("Let's clear a path for them.");
- await expect(page.locator('.audition')).toHaveAttribute('href','./voice-lab/?version=P04-R4-ASH-B2');
+ await expect(page.locator('.audition')).toHaveAttribute('href','./voice-lab/?version=P04-R5-ASH-SKY');
  await page.locator('[data-lang=zh]').click();
  await expect(page.locator('.speech[lang=en]')).toHaveCount(0);
 });
@@ -202,4 +202,46 @@ test('an incomplete B2 opening registry offers a retry and the original without 
  await expect(page.locator('#load')).toContainText('暂时无法读取');
  await expect(page.locator('#cards')).toBeHidden();
  await expect(page.locator('#load a')).toHaveAttribute('href','?version=P04-R3-ASH-B2');
+});
+
+test('Act I plays as one review with the previous B2-B performance and continuation for comparison',async({page},info)=>{
+ if(info.project.name==='mobile')await page.setViewportSize({width:320,height:740});
+ const board=await (await page.request.get('/campaign-pv-data.json')).json();
+ const lines:string[]=board.acts[0].english.voice[0].lines;
+ const track=(id:string,text:string)=>({id,text,voice:'B2',voiceLabel:'B2-B',role:'pilot',sceneLabel:id,seconds:11.25,
+  files:{clean:id+'-clean.mp3',radio:id+'-radio.mp3'}});
+ const full={...track('ash.sky.act1',lines.join(' ')),secondStart:5};
+ const comparisons=[track('ash.r4.b',lines.slice(0,2).join(' ')),track('ash.sky.flight',lines.slice(2).join(' '))];
+ const version={id:'P04-R5-ASH-SKY',label:'B2-B',items:[full],comparisons,report:'report.json'};
+ const assets=Object.fromEntries([full,...comparisons].flatMap(x=>Object.values(x.files)).map(path=>[path,'a'.repeat(64)]));
+ await page.route('https://raw.githubusercontent.com/**',route=>{
+  if(route.request().url().endsWith('catalog.json'))return route.fulfill({headers:{'access-control-allow-origin':'*'},json:{
+   schema:'skyfront.voice-draft-store.v1',versions:[{version,assets}]}});
+  return route.fulfill({path:'public/voice-review/p02-r7/clean/10-pilot.victory.mp3',contentType:'audio/mpeg'});
+ });
+ await page.goto('/voice-lab/?version=P04-R5-ASH-SKY&drafts=1');
+ await expect(page.locator('#skyControls button')).toHaveCount(3);
+ await expect(page.locator('#skyLines span')).toHaveText(lines);
+ await expect(page.locator('#ashMemory')).toBeHidden();
+ await expect(page.locator('#progress')).toHaveText('0 / 1 已验收');
+ await expect(page.locator('#cards .clip')).toHaveCount(1);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ for(const x of [full,...comparisons]){
+  await page.locator('#skyControls [data-clip="'+x.id+'"]').click();
+  await expect(page.locator('#audio')).toHaveAttribute('src',new RegExp('/'+x.files.clean+'$'));
+  await expect(page.locator('#skyLines [data-speaking]')).toHaveText(lines[x===comparisons[1]?2:0]);
+ }
+ await page.locator('[data-mode=radio]').click();
+ await expect(page.locator('#audio')).toHaveAttribute('src',/ash\.sky\.flight-radio.mp3$/);
+ await page.locator('#stop').click();
+ await expect(page.locator('#skyLines [data-speaking]')).toHaveCount(0);
+ await page.locator('#copy').click();
+ const report=await page.locator('#exportText').inputValue();
+ expect(report).toContain(full.id);
+ for(const r of comparisons)expect(report).not.toContain(r.id);
+ await page.locator('#closeDialog').click();
+ await page.locator('#version').selectOption('P01-R9');
+ await expect(page.locator('#ashSky')).toBeHidden();
+ await page.locator('#version').selectOption(version.id);
+ await expect(page.locator('[data-mode=clean]')).toHaveAttribute('aria-pressed','true');
 });

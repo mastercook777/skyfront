@@ -8,7 +8,7 @@ Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [
 
 ## Ash · PV voice review · 2026-12-20
 
-[B2 opening comparison](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R4-ASH-B2) · [Voice notes](modules/voice-lab.md). Keep B2 for the mature English narrator. R3 sounded too expressive at the start. Compare R4 A, B and C, then revisit the previous take. Only these three new performances are under review. No voice has been promoted into Studio or gameplay. Build, 930 unit tests and 30 focused browser checks passed locally.
+[Act I · The Sky](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R5-ASH-SKY) · [Voice notes](modules/voice-lab.md). B2-B is the preferred opening. Review one 10.08 s dry master, using the original two lines and the new three-line continuation as controls. Listen to the transition after “sky” and the final “world” before retiming the picture captions. Studio and the game are unchanged. Local build, 937 unit tests, 32 board and lab browser tests and decoded audio checks passed.
 
 ## Campaign PV · R2 picture and R3 score · 2026-12-20
 

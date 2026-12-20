@@ -1,4 +1,4 @@
-"""Check the public P04 Ash R2, R3 and R4 auditions after draft_store.py hydrate.
+"""Check the public P04 Ash R2 through R5 auditions after draft_store.py hydrate.
 
 Requires NumPy and FFmpeg. Optional argument: a separate voice-lab root containing
 the batch folders. Checks edits and levels, not acting, diction or apparent age.
@@ -138,6 +138,47 @@ def check_openings(script):
         assert at-RATE == len(reel)
 
 
+def check_act_one(lines):
+    folder = LAB / 'p04-r5-ash-sky'
+    full, opening, ending = load(folder / 'report.json')
+    meta = load(folder / 'manifest.json')
+    assert meta['revision'] == 'P04-R5-ASH-SKY' and meta['lines'] == lines
+    assert full['id'] == 'ash.sky.act1' and full['text'] == ' '.join(lines)
+    assert full['reviewable'] and not opening['reviewable'] and not ending['reviewable']
+    assert opening['text'] == ' '.join(lines[:2]) and ending['text'] == ' '.join(lines[2:])
+    assert opening['id'] == 'ash.r4.b' and ending['id'] == 'ash.sky.flight'
+    r4 = LAB / 'p04-r4-ash-b2'
+    original = next(r for r in load(r4 / 'report.json') if r['id'] == opening['id'])
+    assert original['files'] == opening['files']
+    assert full['secondStart'] == meta['second_start'] == 5
+    offset = round(full['secondStart'] * RATE)
+    for mode in ('clean', 'radio'):
+        tracks, gains = [], []
+        for row in (full, opening, ending):
+            relative = row['files'][mode]
+            path = LAB / relative
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            assert digest == meta['sha256'][relative]
+            if row is opening:
+                assert digest == load(r4 / 'manifest.json')['sha256'][relative]
+            audio = decode(path)
+            assert np.isfinite(audio).all() and abs(len(audio)/RATE - row['seconds']) <= .002
+            loudness, peak = levels(path)
+            assert -20 <= loudness <= -16 and peak <= -1, (relative, loudness, peak)
+            tracks.append(audio)
+            gains.append(loudness)
+        whole, left, right = tracks
+        assert len(whole) == offset+len(right) and len(left) < offset
+        assert len(whole)/RATE <= 17.73 - 4.08
+        assert max(abs(whole[len(left)+1200:offset-1200])) < .001
+        correlations = [matching(whole[:len(left)], left), matching(whole[offset:], right)]
+        assert min(correlations) > .98 and abs(gains[1]-gains[2]) < .6
+        if mode == 'clean':
+            assert abs(pause(whole, 1.4 * RATE) - 1.) < .08
+        print(f'Act I {mode}: {len(whole)/RATE:.2f} s, segment correlation '
+              f'{min(correlations):.4f}, levels {gains} LUFS')
+
+
 def main():
     board = load(ROOT / 'public/campaign-pv-data.json')['acts']
     dialogue = [a['english']['voice'][0]['lines'] for a in board]
@@ -173,6 +214,7 @@ def main():
                                    decode(path, match_filter=True))
     check_pickup(scripts, rows)
     check_openings(scripts["sky"])
+    check_act_one(dialogue[0])
     young = waves['line', 'y']
     for voice in ('b1', 'b2', 'b3'):
         pair, sky, mature = (waves[scene, voice] for scene in ('pair', 'sky', 'line'))

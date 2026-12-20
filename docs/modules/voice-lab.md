@@ -1,5 +1,13 @@
 # Voice Lab — isolated audition and casting
 
+## PV · Act I · P04-R5-ASH-SKY · 2026-12-20
+
+[Complete read](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R5-ASH-SKY) · [Generator](https://github.com/mastercook777/skyfront/blob/09a6af3592a5a6fbad91831df2e6526daf2192b4/tools/voice-lab/generate-ash-sky.py) · [Run](https://github.com/mastercook777/skyfront/actions/runs/50607643380). The producer preferred R4 B2-B. Preserve the original opening as recorded, including the one-second rest after “boy”. Its “believed” ending was less distinct on one previous transcription check. The new full transcription matches the five lines. Check the release by ear before promotion.
+
+Use the same B2 speaker and the selected recording as performance guide. Seed 26126501 reads lines 3–5 together. The voice lifts on the remembered flight and descends on “world”. Only the complete dry performance needs a decision. The two separate controls replay the actual sources. No voice is mixed into Studio or gameplay.
+
+The decoded master is 10.08 s. Source levels are −18.61 and −18.67 LUFS. Each source correlates above 0.99 with its part of the audition. The five Lab highlights start at 0, 1.94, 5.00, 6.94 and 8.38 seconds. The 175 s picture has a guide start of 4.08 s. That would put “far enough” near 11.02 s and “I could go” near 12.46 s. The final word trails off at the cut to the window. Retiming is pending approval.
+
 ## PV · opening direction · P04-R4-ASH-B2 · 2026-12-20
 
 [Audition](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R4-ASH-B2) · [Generator](https://github.com/mastercook777/skyfront/blob/2048d3839cb64cd095949ff61656d86e4ca78abf/tools/voice-lab/generate-ash-b2-memory.py) · [Run](https://github.com/mastercook777/skyfront/actions/runs/50584739079). The producer heard too much emotion at the start of R3. Keep B2's fixed speaker conditioning throughout. Let the listener discover that Ash is remembering. Start quietly, with no smile on “When I was a boy…”. Leave about a second, then finish the same thought. All words in each read come from one take.
@@ -27,7 +35,7 @@ The R3 dry master runs 4.07 s at −18.70 LUFS and −4.11 dBTP. Seed 26124210 u
 - Listen dry. Compare the younger and older readings of “I believed there were no borders in the sky.” A pair uses the same performances as the solo controls, with 850 ms between voices. Only the nine I, VI and VII narration files count toward review.
 - Hear the memory arrive after “boy” (780 ms target). Preserve the same speaker, breath and intent across the join. R2 reused the exact paired test performance for the second phrase. The producer flagged the join for a pickup. Listen for a distinct but plausible few years of change, quiet authority, clear ends of words and warmth in the line about friends. Keep the last thought clear of Rose.
 - Check spoken words against the English script, measure the pause in decoded audio, compare loudness and peaks, and reject clicks, tail cuts, repeated words or voice drift. A pitch statistic cannot assign an age. Keep reference hashes, guide directions, seeds and measurements with the audition. No automatic approval or game binding.
-- Run `python tools/voice-lab/check-ash-pv.py` after hydrating the store in an isolated worktree, or pass a separate Voice Lab root containing `p04-r2-ash/`, `p04-r2-ash-mix/` `p04-r2-ash-read/`, `p04-r3-ash-b2/` and `p04-r4-ash-b2/`. NumPy and FFmpeg check dry audio against script metadata, measure gaps and levels, and compare decoded performances. Confirm words independently. Before a final mix, retime English cues to the selected performance.
+- Run `python tools/voice-lab/check-ash-pv.py` after hydrating the store in an isolated worktree, or pass a separate Voice Lab root containing `p04-r2-ash/`, `p04-r2-ash-mix/`, `p04-r2-ash-read/`, `p04-r3-ash-b2/`, `p04-r4-ash-b2/` and `p04-r5-ash-sky/`. NumPy and FFmpeg check dry audio against script metadata, measure gaps and levels, and compare decoded performances. Confirm words independently. Before a final mix, retime English cues to the selected performance.
 
 ### R2 listening masters
 
