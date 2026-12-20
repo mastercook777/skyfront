@@ -1,6 +1,12 @@
 # Campaign — foundation and production contract
 
-Approved planning 2026-12-19, before Lifeline production. Engineering contract; [narrative](../narrative/README.md) owns lore; [development record](https://mastercook777.github.io/skyfront/campaign-development.html) owns evidence. **F0 remains under review; parallel F4 preparation foundation approved 2026-12-20. F1–F3 and F5 remain required for a production mission.**
+[Narrative](../narrative/README.md) owns lore. [Development record](https://mastercook777.github.io/skyfront/campaign-development.html) owns evidence. The following December 19–20 planning and F0 notes describe the baseline before v0.5.414. Producer review is pending.
+
+## v0.5.414 · opt-in implementation
+
+[Play Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline) through the single-document entry. Story uses the [cue register](lifeline-cues.md), production LiveSortie, then a dedicated single bridge and freight terminal with shared A*, collisions, production units, controls, supply and combat. One active scenario owns navigation until SceneScope disposal. No rival hero, production cycle, competitive clock, HQ result or upgrade offers. Standard Vanguard, infantry and tank support. Wrong drops are blocked, reserve infantry refill at the west pad. Seven assaults, 42 s continuous loss or blockade without a garrison to fail, actual supply, surviving delivered infantry and no hostiles to win.
+
+The independent v1 journal stores the frozen standard kit, seed, map revision, phase and entry counters. A safe checkpoint rebuilds the start of the phase, including reserves, no passengers, the opening hostile group or first assault and restored garrison for Hold. Outdated checkpoints fall back to Arrival. Home and pending return share the atomic completion ledger. One RP and six one-point alternatives. Two to five starting/selected units or infantry alone are legal. The existing 3-RP test route retains its own rules. No default promotion or final asset acceptance.
 
 ## Boundary and shared baseline
 

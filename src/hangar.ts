@@ -63,7 +63,7 @@ const warmDestination=()=>{
  if(app.dataset.battlefield==='breakwater')prefetchScene('./breakwater.html?deploy=hub');
  else {prefetchScene('./game.html');if(!operations)void prewarmBattle((done,total)=>{if(scope.active)app.dataset.battlePrewarm=done+'/'+total;},()=>scope.active&&app.dataset.battlefield!=='breakwater');}
 };
-const configuration=campaignPrep?installCampaignPrep(app,scope):installHubConfig(app,scope,rematch?.setup,operations,replay??undefined,harbor=>{
+const configuration=campaignPrep?installCampaignPrep(app,scope,route.searchParams.has('life')):installHubConfig(app,scope,rematch?.setup,operations,replay??undefined,harbor=>{
  projection.changeMap(performance.now(),reduce.matches);
  app.dispatchEvent(new Event('battlefieldchange'));warmDestination();
 });
@@ -116,7 +116,7 @@ function hubPadFrame(){
   const shown=(id:string)=>{const node=app.querySelector<HTMLElement>('#'+id);return node&&!node.hidden?node:null;};
   const target=shown('hub-deck-choices')??shown('hub-deck')??shown('hub-course')??app;
   hubPadHelp.querySelector<HTMLElement>('.pad-help-item:last-child')!.style.display=target===app?'none':'';
-  if(p.pressed(k.load)){const cancel=target.querySelector<HTMLElement>('[data-close-choices],#hub-deck-cancel,#hub-course-cancel');if(target!==app)cancel?.click();}
+  if(p.pressed(k.load)){const cancel=target.querySelector<HTMLElement>('[data-close-choices],#hub-deck-cancel,#hub-course-cancel');if(target!==app)cancel?.click();else if(campaignPrep)app.querySelector<HTMLAnchorElement>('.back')?.click();}
   else{
    if(p.pressed(k.up)||p.pressed(k.left)||p.navStep<0)padFocus(target,-1);
    else if(p.pressed(k.down)||p.pressed(k.right)||p.navStep>0)padFocus(target,1);

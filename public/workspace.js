@@ -1,4 +1,10 @@
 (()=>{'use strict';
+document.querySelector('#reset-life')?.addEventListener('click',()=>{
+ if(!confirm('仅删除本浏览器《生命线》候选的序章进度、战报、改装及编成。正式档、整备样本及 Free Play 均保留。确认删除？'))return;
+ const status=document.querySelector('#reset-life-result');
+ try{localStorage.removeItem('skyfront.campaign.lifeline-review.v1');status.textContent='已重置。请重新打开候选入口。';}
+ catch{status.textContent='浏览器存储不可用，未能重置。';}
+});
 const cards=[...document.querySelectorAll('.tool')],groups=[...document.querySelectorAll('.group')],nav=[...document.querySelectorAll('[data-filter]')],search=document.querySelector('#search'),recent=document.querySelector('#recent'),recentLinks=document.querySelector('#recent-links'),result=document.querySelector('#result'),empty=document.querySelector('#empty'),showcase=document.querySelector('#showcase');
 const key='skyfront.workspace.v1';let saved={favorites:[],recent:[]};
 try{const raw=JSON.parse(localStorage.getItem(key)||'{}');for(const k of ['favorites','recent'])if(Array.isArray(raw[k]))saved[k]=[...new Set(raw[k].filter(id=>cards.some(c=>c.dataset.id===id)))];}catch{}

@@ -6,11 +6,23 @@ export const LIMIT_X=60,LIMIT_Z=39,HQ_X=54,FIELD_X=66,FIELD_Z=45;
 export const LANES=[-28,0,28] as const;
 export const nearestLane=(z:number)=>LANES.reduce((a,b)=>Math.abs(z-a)<=Math.abs(z-b)?a:b);
 export const CHANNELS=[-12,12] as const;
-export const isWater=(x:number,z:number)=>CHANNELS.some(c=>Math.abs(x-c)<2.75)&&Math.abs(z-nearestLane(z))>1.65;
+export const isWater=(x:number,z:number)=>scenario?scenario.water(x,z):CHANNELS.some(c=>Math.abs(x-c)<2.75)&&Math.abs(z-nearestLane(z))>1.65;
 export const homePads=[{card:'infantry',x:-HQ_X+7.5,z:0},{card:'tank',x:-HQ_X+7.5,z:5.4},{card:'artillery',x:-HQ_X+7.5,z:-5.4},{card:'aa',x:-HQ_X,z:-7.2},{card:'repair',x:-HQ_X,z:7.2}] as const;
 export const sectors=[{name:'A',title:'BARRACKS',z:-28,cards:['infantry']},{name:'B',title:'MOTOR POOL',z:0,cards:['tank','repair']},{name:'C',title:'ARSENAL',z:28,cards:['artillery','aa']}] as const;
 export const frontPads=sectors.flatMap(s=>s.cards.map((card,i)=>({card,x:s.cards.length===1?0:i===0?-2.55:2.55,z:s.z+(s.z===28?-4.8:4.8),post:s.name})));
 export type Point={x:number;z:number};
+// The runtime owns one battlefield. Rebuild shared A* and landing caches on both edges.
+export interface ScenarioGround {
+ water(x:number,z:number):boolean
+ clear(x:number,z:number):boolean
+ altitude(x:number,z:number,base:number):number
+}
+let scenario:ScenarioGround|undefined;
+export function useScenario(ground:ScenarioGround){
+ if(scenario)throw Error('A battlefield is already active');
+ scenario=ground;navRevision++;gridDirty=true;
+ return ()=>{if(scenario===ground){scenario=undefined;navRevision++;gridDirty=true;}};
+}
 const solids=new Set<Structure>(citySites);let navRevision=0;let gridDirty=true;
 export function setCitySolid(s:Structure,solid:boolean){if(!citySites.includes(s)||solids.has(s)===solid)return;if(solid)solids.add(s);else solids.delete(s);navRevision++;gridDirty=true;}
 export function cityBlocked(x:number,z:number,padding=.55){for(const s of solids)if(Math.abs(x-s.x)<s.w/2+padding&&Math.abs(z-s.z)<s.d/2+padding)return true;return false;}
@@ -20,9 +32,10 @@ export function heightOverRoof(dx:number,dz:number,roof:number,base:number){
  const t=Math.max(0,1-d/5);
  return base+Math.max(0,roof+1.15-base)*t*t*(3-2*t);
 }
-export function cityFlightHeight(x:number,z:number,base:number){let h=base;for(const s of solids)h=Math.max(h,heightOverRoof(Math.abs(x-s.x)-s.w/2,Math.abs(z-s.z)-s.d/2,structureHeight(s),base));return h;}
+export function cityFlightHeight(x:number,z:number,base:number){if(scenario)return scenario.altitude(x,z,base);let h=base;for(const s of solids)h=Math.max(h,heightOverRoof(Math.abs(x-s.x)-s.w/2,Math.abs(z-s.z)-s.d/2,structureHeight(s),base));return h;}
 export function walkable(x:number,z:number){
  if(x< -LIMIT_X||x>LIMIT_X||z< -LIMIT_Z||z>LIMIT_Z)return false;
+ if(scenario)return scenario.clear(x,z);
  if(CHANNELS.some(c=>Math.abs(x-c)<3.15)&&Math.abs(z-nearestLane(z))>1.25)return false;
  if(facilityBlocked(x,z,HQ_X,LANES))return false;
  return !defenseBlocked(x,z)&&!repairBlocked(x,z)&&!cityBlocked(x,z);

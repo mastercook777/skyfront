@@ -1,0 +1,32 @@
+#life-story,#life-end,#life-hud,#life-pin{font-family:Arial,sans-serif;color:#e8f7fa;box-sizing:border-box}
+#life-story,#life-end{position:absolute;inset:0;display:grid;place-items:center;isolation:isolate;overflow:hidden;z-index:90;container-type:size;font-size:clamp(13px,2vmin,21px)}
+#life-story{position:fixed;background:#071722;width:100vw;height:100dvh}
+@media(orientation:portrait){#life-story{width:100dvh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}}
+#life-story canvas,#life-story .life-sea,#life-story video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#life-story .life-sea{background:linear-gradient(130deg,#071c28e8,#134963be,#03121cf7),url('/op/sortie/cloud-sea-v1.webp') center/cover;animation:life-pan 46s linear forwards}
+@keyframes life-pan{to{transform:scale(1.24) translate(6%,4%)}}
+#life-story header{position:absolute;left:5%;top:6%;letter-spacing:.22em;font:600 1.3cqw Arial;color:#a7d4e6;border-left:.32em solid #fba956;padding-left:.9em}
+#life-story header b{display:block;font-size:1.84em;margin-top:.36em;color:white}
+#life-story aside,#life-end aside{position:absolute;bottom:7%;left:6%;width:74%;box-sizing:border-box;padding:1.35cqw 2cqw;background:linear-gradient(105deg,#06151ff5,#071928c9 85%,transparent);border-left:.35cqw solid #77d7ed;font:500 clamp(15px,2.05cqw,34px)/1.27 Arial}
+#life-story aside b,#life-end aside b,#life-report small{font:bold .76em Arial;letter-spacing:.17em;color:#8cdafa}
+#life-story p,#life-end p{margin:.34em 0}
+#life-story progress{display:block;width:90%;height:3px;margin-top:.8em;accent-color:#88dcef}
+#life-story button,#life-end button,#life-replay{position:relative;display:inline-block;width:auto;height:auto;font:700 clamp(11px,1.35cqw,20px) Arial;letter-spacing:.08em;padding:.82em 1em;background:#1a3546;color:#edfcff;border:1px solid #86b8ce;cursor:pointer}
+#life-story>button,#life-end>button{position:absolute;right:4%;bottom:8%}
+:is(#life-story,#life-end) button:is(:hover,:focus-visible),#life-replay:hover{outline:2px solid #ffd996;background:#295265}
+#life-story a{color:#ffa961}
+#life-story article,#life-end article{width:min(68%,870px);box-sizing:border-box;background:linear-gradient(115deg,#102f42fa,#091925f5);border-top:.4cqw solid #f5b46d;padding:3cqw 4cqw;font:500 clamp(13px,1.65cqw,24px)/1.45 Arial;box-shadow:0 2cqw 8cqw #0009}
+#life-end article h1,#life-story article h1{color:#fff;font-size:2.1em;letter-spacing:-.02em;margin:.18em 0}
+#life-end article button,#life-story article button{margin-top:1em}
+#life-report section{margin:1em 0;padding:.68em 0;color:#99ddef;border-block:1px solid #7da4b75c}
+#life-end[hidden],#game[data-lifeline] :is(#frontline,#armyHud,#heroHud,#worldLabels,#desktopHint,#minimap,#skill,#objectiveTitle,#objectiveText,#startBattle,#reset,.brand,#serviceFeedback,.telemetry),#game[data-sortie-active] :is(#life-hud,#life-pin),#game[data-final] :is(.top,.actions,#stick,#life-hud,#life-pin,#lockOverlay){display:none!important}
+#life-end:has(article){background:#051524b0}
+#life-hud,#life-pin{position:absolute;pointer-events:none;z-index:8;text-align:center}
+#life-hud{left:50%;top:max(8px,2%);transform:translateX(-50%);background:linear-gradient(105deg,#061920cb,#102f40f5 50%,#061920cb);border-top:2px solid #7ad2eb;min-width:32%;max-width:55%;padding:.37em 1.3em;font-size:clamp(11px,1.1vw,17px);line-height:1.35}
+#life-hud b{display:block;letter-spacing:.16em;text-transform:uppercase;color:#92e6ff;font-size:.91em}
+#life-hud strong{display:block;font-size:1.24em}
+#life-hud small{font-size:1em;color:#ffe0a4}
+#life-hud div:not(:empty){position:absolute;top:calc(100% + 5px);left:0;right:0;background:#061722e8;padding:.42em .6em;border-left:3px solid #9edfff}
+#life-pin{transform:translate(-50%,-125%);padding:.25em .65em;font:bold clamp(11px,1.12vw,16px) Arial;background:#071625d9;color:#87efff;border-bottom:2px solid currentColor}
+#life-hud[data-alert=true] b,#life-pin[data-danger=true]{color:#ffae78}
+#life-replay{margin-top:.85em;font-size:clamp(10px,1.1cqw,15px)}

@@ -60,7 +60,7 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
   <div class="hero">
     <div class="headline">
       <div><p class="eyebrow">CAMPAIGN DEVELOPMENT</p><h1>战役研发与生产规范</h1><p>先证明共享战斗质量，再建立可持续生产关卡的基础。沿用 Breakwater 的验证方法，但让任务、非对称地图、镜头与演出拥有独立编排能力。</p></div>
-      <div class="now"><span class="status">当前 · F0 首轮候选</span><strong>F0 · 同源交火 Lab</strong><p>独立夹具采用正式战斗内核。尚待完整同源验收及制作人实玩，不进入正式主菜单；Lifeline 地图仍未制作。</p></div>
+      <div class="now"><span class="status">v0.5.414 · 独立审阅</span><strong><a href="./?preview=lifeline">从 Title 进入《生命线》 ↗</a></strong><p>选择 Campaign。首胜后归舰、改装、试驾。<a href="./workspace.html#campaign">重置独立审阅档</a></p></div>
     </div>
     <nav class="nav" aria-label="页面导航"><a href="#baseline">共享基线</a><a href="#foundation">基建阶段</a><a href="#first-entry">首次进入</a><a href="#preparation">整备与养成</a><a href="#art-quality">美术品质</a><a href="#narrative-production">配音与 2D</a><a href="#f0-evidence">F0 实玩</a><a href="#pipeline">生产流程</a><a href="#lifeline">序章</a><a href="#acceptance">验收矩阵</a><a href="#record">研发记录</a></nav>
     <p class="muted">技术规范：<a href="https://github.com/mastercook777/skyfront/blob/main/docs/modules/campaign.md">Campaign 工程契约</a> · 叙事资产：<a href="https://github.com/mastercook777/skyfront/tree/main/docs/narrative">Narrative Bible</a> · 继承：<a href="./map-development.html">Breakwater 地图研发流程</a></p>
@@ -74,7 +74,7 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
       <div class="contract-row" role="listitem"><div>首次归舰</div><div>运输恢复 → 战后通讯与结算 → 首次进入远行者号作战室。首通只发奖一次，允许自由改装、编成、进入 SIM 试驾和返回。</div></div>
       <div class="contract-row" role="listitem"><div>后续进入</div><div>有待完成的结算先恢复结算，否则回到当前战役作战室。历史重玩不重复领研发点，不覆盖当前进度。</div></div>
     </div>
-    <p class="muted">现有 3 RP 整备审阅与 F0 交火 Lab 独立保留。下一次交付要求在独立线上入口完整打通首关、归舰与存档续玩。<a href="https://github.com/mastercook777/skyfront/blob/main/docs/modules/campaign.md#first-campaign-entry-and-return">查看工程规范 ↗</a></p>
+    <p class="muted">现有 3 RP 整备审阅与 F0 交火 Lab 独立保留。首战、归舰及续玩均使用独立审阅进度。<a href="https://github.com/mastercook777/skyfront/blob/main/docs/modules/campaign.md#first-campaign-entry-and-return">查看工程规范 ↗</a></p>
   </section>
   <section id="preparation">
 <h2>独立入口、持续养成与战前整备</h2><p class="muted">v0.5.412 · <a href="https://github.com/mastercook777/skyfront/commit/3ff8ac6acd5ec58c06c0ee45108a9cc11a72e939">实现提交</a> · <a href="https://github.com/mastercook777/skyfront/actions/runs/50562436908">发布验收</a> · <a href="https://github.com/mastercook777/skyfront/actions/runs/50562439027">浏览器回归</a></p>
@@ -159,7 +159,7 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
       <div class="contract-row" role="listitem"><div>守住通道</div><div>与地面部队击退反扑并控制物流枢纽，完成任务。</div></div>
     </div>
     <p>镜头方向候选：抵达阶段可开阔地突出地标与战区纵深；介入阶段可更靠近机体与地面战斗；建立生命线和固守阶段可拉开战术视野。具体角度、距离与过渡在关卡中实测，不强制自动切镜。</p>
-    <p class="muted">目前仅为设计候选，尚未发布关卡。<a href="https://github.com/mastercook777/skyfront/blob/main/docs/narrative/LIFELINE.md">完整关卡设计文档 ↗</a></p>
+    <p class="muted">独立候选使用红桥河谷专属地图，未提升普通入口。<a href="https://github.com/mastercook777/skyfront/blob/main/docs/narrative/LIFELINE.md">完整关卡设计文档 ↗</a></p>
   </section>
   <section id="acceptance">
     <h2>验收矩阵</h2>
@@ -177,6 +177,10 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
   <section id="record">
     <h2>研发记录</h2>
     <div class="record">
+      <article><time datetime="2026-12-20">2026-12-20 · v0.5.414 · 独立候选</time><h3><a href="./?preview=lifeline">生命线 · 首胜归舰 ↗</a></h3>
+      <p>以 6e89077 / v0.5.413 为基线。航路动态图接正式出击。实飞进入接应区、清除桥头敌群、西岸接运步兵、落地夺控并连通枢纽，击退七波反扑。失守或无守军且断供持续 42 秒失败，重试会从阶段安全起点重建。独立档首胜发 1 RP，解锁四类支援单位，历史重玩不再发奖。</p>
+      <p>本地 Chrome 键鼠首轮成功路线战斗 2 分 46 秒、送达 6 名步兵、击毁 42 个目标。重甲试驾 175 HP，归舰刷新保留。原有 F0 两机体对照、构建、926 项单测、模拟触控横竖切换与双指通过。已修复东侧反扑出生点压仓库、车队占道和首次落地火力过密。实测敌方装甲封路但无法夺旗，已将无守军断供纳入反夺倒计时，撤离后触发失败、阶段重试及零奖励通过。模拟手柄选择、未知档保护、写入失败重试、战报恢复与历史重玩隔离通过。另 9 项桌面回归通过。此前 Opening Lab、Vanguard 失败保留在 Actions 历史。</p>
+      <p><a href="https://github.com/mastercook777/skyfront/actions/workflows/campaign-f0-review.yml">回归与附件 ↗</a> · <a href="https://github.com/mastercook777/skyfront/blob/main/docs/modules/lifeline-cues.md">字幕与待录资产 ↗</a>。正式 PV、专属音乐、配音和新立绘待制作组审批。尚待新玩家时长、真机与制作人画面验收，普通入口保持原状。</p></article>
       <article><time datetime="2026-12-20">2026-12-20 · FIRST ENTRY</time><h3>首战后首次开放作战室</h3><p>确认世界观序幕、紧急出击、首胜归舰与续玩流程。<a href="#first-entry">查看首次进入规范</a>。当前线上仍为整备审阅，Lifeline 尚未交付。</p></article>
       <article><time datetime="2026-12-20">2026-12-20 · F0 FIRST CANDIDATE</time><h3>开启战役基础设施，补齐配音与 2D 流程</h3><p><span class="confirmed">实现：</span>独立同源交火、参考/导演相机、两机切换、真实事件检查及证据导出。<a href="#f0-evidence">审阅 F0</a>。配音与 2D 规范接入现有生产体系。</p><p><span class="status">未验收：</span>不将技术夹具作为序章、美术标杆或正式战役发布；F0 证据和制作人评审完成后再决定 F1。</p></article>
 

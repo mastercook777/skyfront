@@ -4,21 +4,22 @@ import {captureHub} from './hub-transition';
 import {activateAudio,suspendAudio} from './runtime-audio';
 import {setRuntimeNavigation,transitionTo,revealScene,setRuntimePrefetch} from './scene-transit';
 declare const __SKYFRONT_VERSION__:string;
-type Scene='opening'|'hub'|'battle'|'harbor';
+type Scene='opening'|'hub'|'battle'|'harbor'|'story';
 type Mount=(scope:SceneScope,route:URL)=>void|Promise<void>;
 type Presentation={body:string;styles:{href?:string;text?:string;media:string;id:string;release:string|null}[];mount:Mount};
 const root=document.documentElement;
 const base=new URL(import.meta.env.BASE_URL,location.href);
-const paths:Record<Scene,string>={opening:'sortie.html',hub:'hangar.html',battle:'game.html',harbor:'breakwater.html'};
-const modules:Record<Scene,()=>Promise<Mount>>={opening:()=>import('./op-v2/production').then(m=>m.mountProductionOpening),hub:()=>import('./hangar').then(m=>m.mountHub),harbor:()=>import('./breakwater/main').then(m=>m.mountBreakwater),battle:()=>import('./main').then(m=>m.mountBattle)};
+const paths:Record<Scene,string>={story:'lifeline.html',opening:'sortie.html',hub:'hangar.html',battle:'game.html',harbor:'breakwater.html'};
+const modules:Record<Scene,()=>Promise<Mount>>={story:()=>import('./lifeline-story').then(m=>m.mountStory),opening:()=>import('./op-v2/production').then(m=>m.mountProductionOpening),hub:()=>import('./hangar').then(m=>m.mountHub),harbor:()=>import('./breakwater/main').then(m=>m.mountBreakwater),battle:()=>import('./main').then(m=>m.mountBattle)};
 const cache=new Map<Scene,Promise<Presentation>>();
 // Warm inactive battle styles while the player is still in the Hub.
 const warmedStyles=new Map<Scene,Promise<HTMLElement[]>>();
 let scope:SceneScope|null=null,styles:HTMLElement[]=[],busy=false,serial=0;
-const destination=(route:URL):Scene|null=>route.origin===base.origin&&route.pathname===new URL(paths.opening,base).pathname?'opening':route.origin===base.origin&&route.pathname===new URL(paths.hub,base).pathname?'hub':route.origin===base.origin&&route.pathname===new URL(paths.battle,base).pathname?'battle':route.origin===base.origin&&route.pathname===new URL(paths.harbor,base).pathname&&route.searchParams.get('deploy')==='hub'?'harbor':null;
+const destination=(route:URL):Scene|null=>reviewLife&&route.origin===base.origin&&route.pathname===new URL(paths.story,base).pathname?'story':route.origin===base.origin&&route.pathname===new URL(paths.opening,base).pathname?'opening':route.origin===base.origin&&route.pathname===new URL(paths.hub,base).pathname?'hub':route.origin===base.origin&&route.pathname===new URL(paths.battle,base).pathname?'battle':route.origin===base.origin&&route.pathname===new URL(paths.harbor,base).pathname&&route.searchParams.get('deploy')==='hub'?'harbor':null;
 function prepare(scene:Scene){
  const existing=cache.get(scene);if(existing)return existing;
  const task=(async()=>{
+  if(scene==='story')return {body:'',styles:[],mount:await modules.story()};
   const url=new URL(paths[scene],base);url.searchParams.set('runtime-build',__SKYFRONT_VERSION__);
   const controller=new AbortController(),timer=window.setTimeout(()=>controller.abort(),15000);
   let html:string;
@@ -62,7 +63,7 @@ function recover(route:URL,error:unknown){
   if(hub&&scope?.departureLink&&destination(route)==='harbor')root.dataset.runtimeDeparture='waiting';
   void navigate(route);
  };
- const classic=document.createElement('a');classic.textContent='OPEN DIRECT ENTRY ›';classic.href=route.href;classic.dataset.direct='true';
+ const classic=document.createElement('a');classic.textContent='OPEN DIRECT ENTRY ›';classic.href=reviewLife?location.href:route.href;classic.dataset.direct='true';
  box.append(label,retry,classic);document.body.append(box);
 }
 function hubWatchdog(owner:SceneScope){
@@ -86,10 +87,13 @@ function departureCover(owner:SceneScope){
  return {cover,remove};
 }
 // Direct review mounts the real Hub, then uses its existing single-document handoff.
-const reviewCampaign=new URL(location.href).searchParams.get('preview')==='campaign';
+const reviewLife=new URL(location.href).searchParams.get('preview')==='lifeline';
+const reviewCampaign=reviewLife||new URL(location.href).searchParams.get('preview')==='campaign';
 const reviewDeparture=new URL(location.href).searchParams.get('preview')==='bastion';
 async function navigate(route:URL){
  const scene=destination(route);if(!scene||busy)return;
+ if(reviewLife&&route.searchParams.get('campaignPrep')==='1')route.searchParams.set('life','1');
+ if(reviewLife&&scene==='opening')route.searchParams.set('storyEntry','1');
  if(reviewCampaign&&scene==='opening')route.searchParams.set('campaignPreview','1');
  if(reviewDeparture&&scene==='hub'){
   route.searchParams.set('preview','bastion');
@@ -151,7 +155,7 @@ document.addEventListener('click',event=>{
 });
 window.addEventListener('pagehide',e=>{if(!e.persisted){scope?.dispose();scope=null;}});
 const opening=new URL(paths.opening,base);opening.searchParams.set('mode','game');
-if(['title','operations','campaign'].includes(new URL(location.href).searchParams.get('preview')??''))opening.searchParams.set('preview','title');
+if(['title','operations','campaign','lifeline'].includes(new URL(location.href).searchParams.get('preview')??''))opening.searchParams.set('preview','title');
 if(new URL(location.href).searchParams.get('preview')==='campaign')opening.searchParams.set('campaignPreview','1');
 const harborPreview=new URL(location.href).searchParams.get('preview')==='breakwater';
 void navigate(harborPreview?new URL(paths.hub+'?view=operation',base):reviewDeparture?new URL(paths.hub,base):opening);

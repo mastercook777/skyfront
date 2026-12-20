@@ -1,0 +1,78 @@
+import {newCampaign,recordMissionResult,snapshot,validateProfile,type Profile} from './campaign-progress';
+
+export const LIFE_KEY='skyfront.campaign.lifeline-review.v1';
+export const TITLE='./sortie.html?mode=game&preview=title&campaignPreview=1';
+export const HUB='./hangar.html?campaignPrep=1&life=1&view=operation';
+export const FIELD='./game.html?life=1';
+export const phases=['arrival','intervention','airlift','hold'] as const;
+export type Phase=typeof phases[number];
+export type Stats={delivered:number;seconds:number;losses:number;kills:number};
+export const emptyStats=():Stats=>({delivered:0,seconds:0,losses:0,kills:0});
+export const checkpoint=(phase:Phase='arrival',stats=emptyStats())=>({
+ map:1,seed:72011,kit:snapshot(newCampaign()),phase,stats
+});
+export type Save={version:1;profile:Profile;step:'intro'|'launch'|'field'|'report'|'home';beat:number;safe:ReturnType<typeof checkpoint>;report?:Stats};
+export const fresh=():Save=>({version:1,profile:newCampaign(),step:'intro',beat:0,safe:checkpoint()});
+const natural=(v:number)=>Number.isSafeInteger(v)&&v>=0;
+const statsOK=(s:Stats)=>s&&natural(s.delivered)&&natural(s.losses)&&natural(s.kills)&&Number.isFinite(s.seconds)&&s.seconds>=0;
+export function decode(raw:string|null):Save|null{
+ if(raw===null)return fresh();
+ try{
+  const s=JSON.parse(raw) as Save,p=validateProfile(s.profile);
+  if(s.version!==1||!p||!['intro','launch','field','report','home'].includes(s.step)||!natural(s.beat))return null;
+  const cleared=p.completed.includes('lifeline');
+  if(cleared!==(s.step==='report'||s.step==='home')||cleared&&(!statsOK(s.report!)||!s.report!.delivered))return null;
+  if(!cleared&&JSON.stringify(p)!==JSON.stringify(validateProfile(newCampaign())))return null;
+  if(cleared&&(p.rp+p.researched.length!==1||p.frame!=='vanguard'||p.mission!=='wayfarer'))return null;
+  const c=s.safe;
+  if(c?.map!==1||c.seed!==72011||!phases.includes(c.phase)||!statsOK(c.stats)||c.phase==='hold'&&!c.stats.delivered||
+    JSON.stringify(c.kit)!==JSON.stringify(checkpoint().kit))s.safe=checkpoint();
+  return {...s,profile:p};
+ }catch{return null;}
+}
+export function victory(save:Save,result:Stats):Save{
+ if(save.step!=='field'||save.safe.phase!=='hold'||!statsOK(result)||result.delivered<1)return save;
+ const profile=recordMissionResult(save.profile,{mission:'lifeline',next:'wayfarer',era:'part-i',rp:1,
+  available:['armor','missileCycle','twin','pierce','engine','aura'],roster:['rocket','aa','repair','helicopter'],qualifications:['field-command']},'success');
+ return profile===save.profile?save:{...save,profile,step:'report',report:{...result}};
+}
+// One document owns unsaved changes until a write succeeds. Never replace an
+// unknown version, a reset from another window, or a newer command-room edit.
+type Store=Pick<Storage,'getItem'|'setItem'>;
+export class Journal{
+ private previous:string|null|undefined;
+ private pending?:Save;
+ constructor(private store:()=>Store=()=>localStorage){}
+ read(){
+  if(this.pending)return this.pending;
+  try{this.previous=this.store().getItem(LIFE_KEY);return decode(this.previous);}
+  catch{return null;}
+ }
+ write(next:Save){
+  this.pending=next;
+  return this.retry();
+ }
+ retry(){
+  if(!this.pending)return true;
+  try{
+   const db=this.store();
+   if(this.previous===undefined||db.getItem(LIFE_KEY)!==this.previous||!decode(this.previous))return false;
+   const raw=JSON.stringify(this.pending);
+   db.setItem(LIFE_KEY,raw);this.previous=raw;this.pending=undefined;return true;
+  }catch{return false;}
+ }
+}
+const journal=new Journal();
+export const current=()=>journal.read();
+export function persist(s:Save){
+ if(journal.write(s)){document.getElementById('life-unsaved')?.remove();return true;}
+ let warning=document.getElementById('life-unsaved');
+ if(!warning){
+  const button=document.createElement('button');button.id='life-unsaved';
+  button.style.cssText='position:fixed;bottom:3%;left:22%;width:56%;z-index:2147483646;background:#70361d;color:white;border:1px solid #ffaf67;padding:10px';
+  button.textContent='NOT SAVED · Storage unavailable or changed. Keep this tab open. RETRY';
+  button.onclick=()=>{if(journal.retry())button.remove();};
+  document.documentElement.append(button);
+ }
+ return false;
+}

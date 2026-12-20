@@ -1,3 +1,7 @@
+## v0.5.414 — Lifeline campaign candidate
+
+- Opt in at `?preview=lifeline` for the animated prologue, emergency sortie, Red Span airlift and defense, convoy restoration and first Wayfarer refit. Independent checkpoint save and workspace reset. Default Title and preparation sandbox retained.
+
 ## v0.5.413 — Focused Title navigation
 
 - Remove the redundant Database action and catalogue dialog from both Title variants; keep unit assets and existing outfitting screens. Campaign review remains opt-in. Preserve OP artwork, cue timing and paired Replay OP / Options row.

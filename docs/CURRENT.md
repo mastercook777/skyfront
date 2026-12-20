@@ -1,10 +1,12 @@
-# Current handoff — v0.5.413
+# Current handoff — v0.5.414
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
-## Lifeline first entry · design handoff, 2026-12-20
+## Lifeline · independent review, 2026-12-20
 
-[First entry contract](modules/campaign.md#first-campaign-entry-and-return) · [public record](https://mastercook777.github.io/skyfront/campaign-development.html#first-entry). New story → world prologue → emergency sortie → Lifeline → aftermath/debrief → first Wayfarer Hub. Existing preparation review is a sandbox only. Next deliverable is a polished online playable candidate through F5, including recovery and first-clear progression. Design only, no gameplay or version change.
+[Play](https://mastercook777.github.io/skyfront/?preview=lifeline) · [reset](https://mastercook777.github.io/skyfront/workspace.html#campaign) · [record](https://mastercook777.github.io/skyfront/campaign-development.html#record). Ordinary entry unchanged. New route from Title to chart, launch, Red Span, report and Wayfarer. Separate persistent profile, one RP, optional refit and SIM. Phase restarts rebuild authored forces. Historical flights never write progression.
+
+Local Windows Chrome keyboard run from zero, 2:46 field time, six infantry delivered over two trips, 42 enemies, Heavy Armor 175 HP in SIM and reload. Faster than the 6–8 min first-time tuning goal. Build, 926 tests, F0 both frames and simulated 844×390 two-finger/rotation passed. Fixed blocked east spawn, convoy parking, first engagement damage and armor-only blockades. Actual field loss/retry, rejected drops, simulated controller entry and quota recovery passed. See [media intake](modules/lifeline-cues.md). Nine desktop regressions including single audio context and both legacy battle routes passed. Public first clear, physical controls, art/pacing acceptance and final media are separate gates.
 
 ## Title navigation · 2026-12-20
 

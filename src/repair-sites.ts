@@ -24,7 +24,8 @@ export class RepairNetwork{
  readonly captures:Record<Side,number>={blue:0,orange:0};
  readonly captureRoles={blue:{infantry:0,rocket:0},orange:{infantry:0,rocket:0}};
  private assigned:Record<Side,Map<string,RepairUnit>>={blue:new Map(),orange:new Map()};
- constructor(scene:T.Scene){
+ constructor(scene:T.Scene,enabled=true){
+  if(!enabled)return;
   for(const [i,p] of repairSites.entries()){
    const building=repairStructures[i],root=createRepairStation(p.z<0?-1:1);root.position.set(p.x,0,p.z);scene.add(root);
    const ring=new T.Mesh(new T.RingGeometry(REPAIR_RADIUS-.12,REPAIR_RADIUS,64),new T.MeshBasicMaterial({color:colors.neutral,side:T.DoubleSide,transparent:true,opacity:.52,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(p.x,.15,p.z);ring.name='debug-range';ring.visible=false;

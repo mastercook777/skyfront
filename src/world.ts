@@ -32,7 +32,7 @@ export function tank(enemy=false){
 function groundTexture(road=false){const n=256,bytes=new Uint8Array(n*n*4);let seed=1319;for(let z=0;z<n;z++)for(let x=0;x<n;x++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const a=x/n*Math.PI*2,b=z/n*Math.PI*2;const patch=Math.sin(a*3+Math.sin(b*2)*1.6)*.5+Math.sin(b*5+a*2)*.28+Math.cos(a*7-b*4)*.22;const grain=seed/4294967296-.5;const v=road?228+patch*8+grain*18:225+patch*23+grain*15;const i=(z*n+x)*4;bytes[i]=Math.max(0,Math.min(255,v+(road?0:patch*8)));bytes[i+1]=Math.max(0,Math.min(255,v));bytes[i+2]=Math.max(0,Math.min(255,v-(road?0:9+patch*9)));bytes[i+3]=255;}const tex=new T.DataTexture(bytes,n,n,T.RGBAFormat);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(road?5:2,road?1:2);tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;return tex;}
 // Periodic, longitudinal flow and broken pale highlights; both maps are animated
 // with texture offsets only (no per-frame geometry, render targets or reflection pass).
-function waterTexture(foam=false){const n=128,bytes=new Uint8Array(n*n*4);for(let z=0;z<n;z++)for(let x=0;x<n;x++){
+export function waterTexture(foam=false){const n=128,bytes=new Uint8Array(n*n*4);for(let z=0;z<n;z++)for(let x=0;x<n;x++){
  const a=x/n*Math.PI*2,b=z/n*Math.PI*2;
  const wave=Math.sin(a*5+b*2+Math.sin(b*3)*.8)*.48+Math.cos(a*11-b*4)*.22+Math.sin(b*7+a*3)*.18;
  const i=(z*n+x)*4;
@@ -98,7 +98,7 @@ export function woodland(scene:T.Object3D,stamps=environmentStamps(),height:(x:n
  for(const m of [trunks,crowns,conifers,reedsMesh]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.computeBoundingSphere();}
 }
 // Relief outside the playable rectangle only: low rolling hills, no hidden gameplay obstacles.
-function peripheralRelief(scene:T.Scene,battle:boolean,pixels?:Uint8Array){
+export function peripheralRelief(scene:T.Scene,battle:boolean,pixels?:Uint8Array){
  const g=peripheralGeometry(FIELD_X,FIELD_Z),ground=materials.grass.clone();ground.color.setHex(0xffffff);ground.map=peripheralTexture(768,650,battle,pixels);const m=new T.Mesh(g,ground);m.name='peripheral-relief';m.receiveShadow=true;scene.add(m);
  const rear=new T.Group();rear.name='peripheral-woodland';woodland(rear,peripheralStamps(),(x,z)=>peripheralHeight(x,z,FIELD_X,FIELD_Z),true);rear.traverse(o=>{if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(rear);
 }

@@ -15,19 +15,21 @@ export type Post={name:string;title:string;z:number;owner:Owner;progress:number;
 export class Territory{
  readonly repairs:RepairNetwork;
  posts:Post[]=[];captures=0;enemyCaptures=0;message='Capture outposts with infantry or rocket infantry.';
- constructor(scene:T.Scene){
-  this.repairs=new RepairNetwork(scene);
+ constructor(scene:T.Scene,hub?:string){
+  this.repairs=new RepairNetwork(scene,!hub);
   for(const [i,z] of lanes.entries()){
+   if(hub&&z!==0)continue;
    const ring=new T.Mesh(new T.RingGeometry(5.45,5.72,64),new T.MeshBasicMaterial({color:colors.neutral,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(POST_X,.19,z);ring.name='debug-range';ring.visible=false;
    const flag=new T.Mesh(new T.BoxGeometry(1.16,.24,1.16),new T.MeshStandardMaterial({color:colors.neutral,emissive:colors.neutral,emissiveIntensity:.25}));flag.position.set(POST_X+OUTPOST_BEACON_POS[i][0],OUTPOST_BEACON_Y[i],z+OUTPOST_BEACON_POS[i][1]);
    const bg=new T.Mesh(new T.BoxGeometry(5,.09,.36),new T.MeshBasicMaterial({color:0x263839}));bg.position.set(POST_X, .21,z+6.1);bg.name='debug-range';bg.visible=false;
    const meter=new T.Mesh(new T.BoxGeometry(1,.1,.28),new T.MeshBasicMaterial({color:colors.neutral}));meter.position.set(POST_X,.28,z+6.1);meter.name='debug-range';meter.visible=false;
-   scene.add(ring,flag,bg,meter);this.posts.push({name:sectors[i].name,title:sectors[i].title,z,owner:'neutral',progress:0,contested:false,threatened:false,orangeThreatened:false,supplyTime:0,ring,flag,meter});
+   if(hub){flag.position.set(0,4.3,-6.6);ring.visible=true;}
+   scene.add(ring,flag,bg,meter);this.posts.push({name:sectors[i].name,title:hub??sectors[i].title,z,owner:'neutral',progress:0,contested:false,threatened:false,orangeThreatened:false,supplyTime:0,ring,flag,meter});
   }
  }
  get blue(){return this.posts.filter(p=>p.owner==='blue').length;}
  get orange(){return this.posts.filter(p=>p.owner==='orange').length;}
- owner(z:number){return this.posts.find(p=>p.z===nearestLane(z))!.owner;}
+ owner(z:number){return this.posts.find(p=>p.z===nearestLane(z))?.owner??'neutral' as Owner;}
  reset(){this.repairs.reset();this.captures=this.enemyCaptures=0;this.message='Capture outposts with infantry or rocket infantry.';for(const p of this.posts){p.owner='neutral';p.progress=0;p.contested=false;p.threatened=false;p.orangeThreatened=false;p.supplyTime=0;this.paint(p);}}
  supplyReady(name:string,side:'blue'|'orange'='blue'){const p=this.posts.find(q=>q.name===name);return !!p&&p.owner===side&&!(side==='blue'?p.threatened:p.orangeThreatened)&&p.supplyTime>=SUPPLY_LINK_SECONDS;}
  private paint(p:Post){const c=colors[p.owner];p.ring.material.color.setHex(p.contested?0xffffff:c);p.flag.material.color.setHex(c);p.flag.material.emissive.setHex(c);p.flag.material.emissiveIntensity=p.contested?.65:this.supplyReady(p.name,p.owner==='orange'?'orange':'blue')?.48:.20;p.meter.material.color.setHex(p.progress>0?colors.blue:p.progress<0?colors.orange:colors.neutral);p.meter.scale.x=Math.max(.02,Math.abs(p.progress)*4.8);}

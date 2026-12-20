@@ -69,11 +69,12 @@ logoReviewButtons.forEach((button,i)=>button.onclick=()=>selectReviewLogo(i));
 const campaignPreview=production&&logoReviewQuery.get('campaignPreview')==='1';
 if(campaignPreview){
  const start=$<HTMLAnchorElement>('title-start'),campaign=start.cloneNode(true) as HTMLAnchorElement;
- campaign.id='title-campaign';campaign.href='./hangar.html?campaignPrep=1&view=operation';campaign.querySelector('.title-action-label')!.textContent='CAMPAIGN';
+ campaign.id='title-campaign';campaign.href=logoReviewQuery.has('storyEntry')?'./lifeline.html':'./hangar.html?campaignPrep=1&view=operation';campaign.querySelector('.title-action-label')!.textContent='CAMPAIGN';
  // Cloned SVG gradients need unique IDs and local references.
  for(const node of campaign.querySelectorAll<HTMLElement>('[id]')){const old=node.id;node.id='campaign-'+old;for(const el of campaign.querySelectorAll('*'))for(const a of Array.from(el.attributes))if(a.value.includes('url(#'+old+')'))el.setAttribute(a.name,a.value.replaceAll('url(#'+old+')','url(#campaign-'+old+')'));}
  start.querySelector('.title-action-label')!.textContent='FREE PLAY';start.classList.remove('primary');start.classList.add('secondary');start.before(campaign);stage.dataset.campaignPreview='true';
 }
+if(logoReviewQuery.has('storyEntry'))void import('./lifeline-pad').then(m=>m.menuPad(scope,$('title-menu')));
 const titleLogo=$('title-logo'),titleMenu=Array.from(document.querySelectorAll<HTMLElement>('#title-menu a, #title-menu button'));
 const titleOptions=$<HTMLDialogElement>('title-options-panel'),titleMusic=$<HTMLButtonElement>('title-music');
 function closeTitlePanels(){for(const panel of [titleOptions])if(panel.open)panel.close();}

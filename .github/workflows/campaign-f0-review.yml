@@ -2,7 +2,7 @@ name: Campaign F0 browser review
 on:
   push:
     branches: [main]
-    paths: ['src/campaign-f0*','src/campaign-prep*','src/campaign-progress*','src/entry.ts','src/hangar.ts','src/sortie.ts','src/sortie-title.css','src/hero.ts','e2e/campaign-prep.spec.ts','src/main.ts','src/combat.ts','src/live-sortie.ts','campaign-lab.html','e2e/campaign-f0.spec.ts','.github/workflows/campaign-f0-review.yml']
+    paths: ['src/lifeline*','e2e/lifeline*','src/map.ts','src/army.ts','src/territory.ts','src/world.ts','src/repair-sites.ts','public/workspace.*','src/campaign-f0*','src/campaign-prep*','src/campaign-progress*','src/entry.ts','src/hangar.ts','src/sortie.ts','src/sortie-title.css','src/hero.ts','e2e/campaign-prep.spec.ts','src/main.ts','src/combat.ts','src/live-sortie.ts','campaign-lab.html','e2e/campaign-f0.spec.ts','.github/workflows/campaign-f0-review.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,3 +25,31 @@ jobs:
         with:
           name: campaign-f0-frames
           path: test-results
+
+  lifeline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx vitest run src/lifeline.test.ts src/campaign-progress.test.ts
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npx playwright test e2e/lifeline.spec.ts --workers=1
+        env:
+          LIFE_RECORD: '1'
+          LIFE_FULL: '1'
+      - run: npx playwright test e2e/lifeline-recovery.spec.ts --project=desktop --workers=1 --output=test-results/recovery
+        if: success() || failure()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lifeline-flight
+          path: |
+            test-results/**/*.jpg
+            test-results/**/Lifeline.mp4
+            test-results/**/*.md
