@@ -2,6 +2,10 @@
 
 2026-12-20，制作人认可[红桥河谷](https://mastercook777.github.io/skyfront/red-span.html) v0.5.417（424b420）的地图基础。[原《生命线》](https://mastercook777.github.io/skyfront/?preview=lifeline)仍是关卡开发起点。保留原操作、变形与地面战斗、空运、界面和战役全流程，围绕地形、救援位置、工事和进攻节奏迭代。v0.5.422 独立空中实验偏离了操作规范，不能作为战役验收依据。工程约束见 [Campaign 基建与生产规范](../modules/campaign.md)。
 
+## 第一关对白 · 2026-12-21
+
+[中英对白导演稿 D01](https://mastercook777.github.io/skyfront/lifeline-script/) · [制作与旧版台词](../modules/lifeline-cues.md)。沿用序幕第七幕及原出击衔接。头车手势、货站应答、机组交接和山口外放为候选演出。第 10、11 场按战况插入。年轻 Ash 沿用 R06-B。待审，未录制新增台词，未改现行关卡。
+
 ## 红桥河谷试玩 · v0.5.437
 
 [英文任务入口](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=signal)。保留原版手感，沿用接受过的红桥地理关系。开场护卫车中弹，整列补给车困在西岸。压住桥上反击，打掉断桥炮群，接回雷达班。在货站抢修、架起通信站，顶住第一轮试探。林谷的迫降机组可以靠正面解围或绕至机尾抢接。北路防空车追击，回到货站补齐南侧工事。四波反攻沿桥面、窑厂路和两路夹击递进。驻军全灭时从西岸调后卫班。供给恢复后回到头车，护航越过伏击线。车队离开掩护就停车，玩家接管到最后半程，随后过桥演出衔接战报、归舰和整备。

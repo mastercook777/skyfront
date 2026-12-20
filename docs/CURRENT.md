@@ -1,6 +1,10 @@
 # Current handoff — v0.5.438
 
-Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Lifeline · Dialogue D01 · 2026-12-21
+
+[Bilingual director’s draft](https://mastercook777.github.io/skyfront/lifeline-script/) · [Intake](modules/lifeline-cues.md). 60 main entries including five existing cues, 40 alternatives and contingencies. Checked cue IDs, source text and phone-width layout in Chrome. Review the story and timing before Voice Lab. No new audio or runtime integration.
 
 ## PV · B ending review · 2026-12-21
 
@@ -30,11 +34,9 @@ Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [Port](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&shot=07) · [Airport](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&shot=14) · [Original Title](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&lang=en) · [Notes](modules/campaign-pv.md). Studio opt-in only. Chrome checked 07/12/14/22, seeking, return to the original at desktop and mobile sizes, plus missing plate fallback on desktop. R3 is a timing guide. No external recordings bundled. Keep the 175 s cut and Foley. Review remaining narration and final art before promotion.
 
-## Lifeline · public recheck on v0.5.416
+## Lifeline · original v0.5.416
 
-Two independent fresh Chrome runs through the original [Lifeline Title](https://mastercook777.github.io/skyfront/?preview=lifeline). Keyboard with full intro 165.7 s in combat. Emulated 844×390 touch with skip 165.5 s. Both delivered four infantry, 42 kills, 1 RP once, equipped armor, 175 HP in SIM and resumed with 0 RP. Starting the independent PV and returning to the original profile preserved all fields of the parsed save. Physical hardware and producer acceptance pending. See the [review record](https://mastercook777.github.io/skyfront/campaign-development.html#record). [Software GL](https://github.com/mastercook777/skyfront/actions/runs/50577282614) reached the bridgehead but timed out before the lift. Check grounded mode and allow ten rendered frames per lock without changing input rules, quality or game speed.
-
-Earlier [b030b9d deployment](https://github.com/mastercook777/skyfront/actions/runs/50570886608) and [mirror](https://github.com/mastercook777/skyfront/actions/runs/50570886726) are historical checks. SIM airlift stayed at 2/4 on both 6e89077 and b030b9d. Keep that issue separate from free flight.
+[Review record](https://mastercook777.github.io/skyfront/campaign-development.html#record). Desktop and emulated touch passed original Title flow. Physical devices and acceptance pending. [Software GL](https://github.com/mastercook777/skyfront/actions/runs/50577282614) timed out before lift. SIM airlift stalled at 2/4 independently.
 
 ## Other active work
 

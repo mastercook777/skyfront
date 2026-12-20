@@ -1,3 +1,7 @@
+## Lifeline · Director’s script 01
+
+- [Read Mission 01](https://mastercook777.github.io/skyfront/lifeline-script/) in English and Chinese, with performance notes and alternate calls. Standalone review only. No change to the playable build.
+
 ## Campaign PV · Listening room 02
 
 - [Compare two new endings with B](https://mastercook777.github.io/skyfront/pv-review/listening/ending.html) from the last moments of the battle. The original review, Studio and game remain unchanged.

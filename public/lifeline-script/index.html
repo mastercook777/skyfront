@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142b38">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>生命线 · Lifeline — 第一关对白导演稿 | SKYFRONT</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162f3a;--dim:#53676f;--blue:#006a78;--paper:#faf8f1;--line:#d5dcd9;--rust:#a33e26}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.75 system-ui,"PingFang SC","Microsoft Yahei",sans-serif}
+main,header>div,nav>div,footer{max-width:760px;margin:auto;padding:0 22px}
+a{color:var(--blue);text-underline-offset:4px}
+header{background:#142b38;color:#f9f8eb;border-bottom:4px solid #dc7248}
+header>div{padding-block:32px 29px}
+header span,h2 span,.tag,.id,b,small{font:600 12px/1.55 ui-monospace,Consolas,monospace;letter-spacing:.075em}
+header span{color:#8dd8d5}
+h1{font:normal clamp(42px,10vw,76px)/1.1 Georgia,serif;margin:12px 0}
+h1 em{font:600 .52em system-ui;vertical-align:.18em;letter-spacing:.05em}
+header p{margin:6px 0 0;color:#c1d8db;font-size:14px}
+nav{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+nav>div{display:flex;gap:7px;padding-block:10px}
+button,select{color:var(--ink);border:1px solid #c6cfcc;background:transparent;padding:0 9px;height:40px;font:600 14px system-ui;border-radius:6px;cursor:pointer}
+select{flex:1;min-width:0;text-overflow:ellipsis}
+button[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}
+#meter{position:absolute;bottom:-1px;left:0;height:2px;background:var(--rust);width:0}
+details{border-bottom:1px solid var(--line);font-size:15px;padding:16px 0}
+summary{cursor:pointer;color:var(--blue);font-weight:650}
+details p{margin:10px 0}details strong{color:var(--ink)}
+section,details,article{scroll-margin-top:74px}
+section{margin:44px 0 54px}
+h2{display:flex;align-items:center;gap:16px;font-size:clamp(21px,5.5vw,30px);line-height:1.35;border-bottom:2px solid var(--ink);padding-bottom:16px;margin:0 0 21px}
+h2 i{font:italic 44px/1 Georgia;color:var(--rust)}
+h2 span{display:block;color:var(--dim);text-transform:uppercase}
+h3{font-size:16px;line-height:1.6;margin:26px 0 8px;color:var(--rust)}
+.note{font-size:15px;color:var(--dim);margin:10px 0 18px;text-wrap:pretty}
+article{margin:20px 0 21px;border-left:2px solid #9db7b6;padding-left:16px;break-inside:avoid}
+article:target{border-color:var(--rust);background:#f1eddb}
+article div{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+b{font-size:13px;color:var(--blue)}
+.id{color:var(--dim);font-size:11px;letter-spacing:0;text-decoration:none}
+.en{font:normal 23px/1.38 Georgia,"Times New Roman",serif;margin:4px 0;text-wrap:pretty}
+.zh{color:#385362;margin:3px 0;line-height:1.65}
+[data-voice=A] b{color:#9a4024}[data-voice=B] b{color:#604797}
+aside{border-top:1px dashed #b4bfb9;background:#eef1eb;padding:3px 16px 10px;margin-top:28px}
+aside h3{margin-top:14px}aside h3:before{content:"分支　";font-size:12px}
+body:not(.all) :is(aside,.extra),body:not(.dir) :is(.note,.id,section>h3),body[data-lang=en] .zh,body[data-lang=cn] .en{display:none}
+body[data-lang=cn] .zh{font-size:19px;color:var(--ink)}
+footer{padding-bottom:58px;color:var(--dim);font-size:14px}
+footer p{border-top:1px solid var(--line);padding-top:18px}
+@media(max-width:540px){main,header>div,footer{padding-inline:17px}nav>div{padding-inline:10px;gap:5px}button,select{padding-inline:7px;font-size:13px}article{padding-left:12px}.en{font-size:21px}h2{gap:12px}h2 i{font-size:37px}aside{padding-inline:10px}}
+@media print{body,header{background:white;color:black}header span,header p{color:#333}nav,button,footer a{display:none}section{margin:18pt 0}h2,h3,.note{break-after:avoid}article{margin:10pt 0}.en{font-size:14pt}.zh{font-size:11pt}summary{display:none}}
+</style>
+<body class="dir" id="start">
+<header><div>
+<span>SKYFRONT　 /　PART I　 +　 MISSION 01</span>
+<h1>Lifeline <em>生命线</em></h1>
+<div>红桥河谷　·　对白导演稿　01</div>
+<p>2026.12.21　/　英文演出　·　中文对照　/　待审</p>
+</div></header>
+<nav><div>
+<select aria-label="跳转场次" id="scene"><option value="start">场次目录</option><option value="cast">人物与调度</option></select>
+<button id="lang" aria-label="切换双语、英文、中文">双语</button>
+<button id="dir" aria-pressed="true">导演注</button>
+<button id="all" aria-pressed="false">全部分支</button>
+</div><div id="meter" style="padding:0;max-width:none"></div></nav>
+<main>
+<details id="cast"><summary>读稿说明　/　人物、声线与演出调度</summary>
+<p>默认沿一条顺利通关的路线读。点「双语」轮换语言，关掉「导演注」可连读对白。打开「全部分支」看场内替代句及第 10、11 场。每句灰色编号可直接定位。打印遵循当前筛选。</p>
+<p><strong>年轻 Ash　/　Vanguard</strong>　已经是能替别人扛事的王牌。开火前反倒松下来，碰到有人当面道谢才会慢半拍。全关锁定已确认的 R06-B 年轻声线，参照 P02-R7 内的实战表演。旧日旁白 B2 止于序幕，画面不署名。</p>
+<p><strong>Rose　/　072</strong>　她听得见别人听不到的频段。第一遍“非常清楚”是例行试音，第二遍是在欢迎一个新台站，最后一遍是私下的回答。沿用 P02-R2 正式母声，参照 P02-R7 和 R8 的力度。</p>
+<p><strong>Bastion　/　AF-02 驾驶员</strong>　另一处山口。他说“大家”的时候，也在替自己问。熟到用不着客套。P03-R9 表演参考，无现场视野，不在红桥出机。</p>
+<p><strong>地面频道</strong>　头车司机说话时常常半转着身。高地班说话有电台员的习惯，接管货站前后同一个人。运输六号始终在留心身旁那个人的呼吸。同伴第二次开口要比第一次稳。后卫班沉着，话少。以上均为场内职务，未定演员、姓名和军衔。</p>
+<p><strong>读音</strong>　072 念 zero seven two，AF 逐字母，Lifter 06 念 Lifter Zero Six。Red Span 为红桥，Highwatch 为雷达高地，East Freight 为东货站，Kiln Works 为窑厂，Wayfarer 为远行者号。Vanguard 重读首音节。</p>
+<p><strong>录制字段</strong>　Part I · en-US。英语为口播与英文字幕，中文供审阅。全键为 lifeline.part-i.valley. 加灰色编号，前两位为场次。场标、导演注、读秒不念。00 为原片与出击引用，保持原切点。其余为新稿，秒数是试读目标。角色及地点随场次，悬停编号可见完整键与阶段。</p>
+<p><strong>抢话与留白</strong>　同一时刻一人说话、一条字幕。P3 紧急危险或结果，P2 情节，P1 空隙才说。新危险压掉闲谈，阶段切换清掉失效消息。问句没播完便不播依赖它的答句。默认每次出击每组一次，变体互斥，现场优先。只有可选闲谈沿用对战的间隔限制。已有界面继续负责方向、按键、距离和倒计时。</p>
+<p><strong>节奏</strong>　两轮对话之间尽量留六秒以上现场声。快速路线优先保住手势、两个救援点各一次声音辨认、车队刹车和过桥。短场可整组删掉桥头坦克、问座位、抢修、双线互答和二次起步。山口通话有空才接。主线是完整读本，实战不必播完。所有短片可跳，不为台词延长镜头、锁操作或推迟判定。</p>
+<p><strong>连续性</strong>　仅当能确认对应说话人仍在现场、能发声时使用特定台词。补员不能继承原班的记忆。跨场回扣以实际听完或字幕完整显示为准。暂停同步停声，恢复时重查现场。未解锁音频或加载失败保留字幕。以现有战场广角、环境声与通联承接，不新增特写。</p>
+</details>
+<div id="book"></div>
+</main>
+<footer>
+<button id="more">展开分支与失败重试</button>　<a href="#start">回到开头 ↑</a>
+<p id="count"></p>
+文字审阅版　·　尚未录制新增对白或接入游戏<br>
+<a href="https://github.com/mastercook777/skyfront/blob/main/docs/narrative/PV-EN.md">序幕英文原稿</a>　·　<a href="https://github.com/mastercook777/skyfront/blob/main/docs/narrative/LIFELINE.md">关卡资料</a>
+</footer>
+<script type="text/plain" id="dialogue">
+#00|A call for support|又一次支援|handoff
+!序幕第七幕 · 沿用原稿
+~清晨。最后一次听见多年后的声音。画面上不署名。最后一个词落完，给半拍彻底的静，再开无线电。
+pv.memory|N|9.0|2|I still remember that morning. It was just another call for support. At least… that's what I thought.|直到今天，我依然记得那个清晨。那是一场再普通不过的紧急支援任务。至少，当时的我，是这么想的。
+pv.call|R|6.0|2|Vanguard, do you copy? Our supply line's been cut at Red Span. They need us out there.|Vanguard，收到请回答。红桥的补给线被切断了。那边需要我们支援。
+pv.answer|A|3.2|2|Copy that, Rose. Let's clear a path for them.|收到，罗丝。我们去给他们打开一条路。
+!甲板 · 原出击段
+~年轻的声音比旁白亮，答得很快。Rose 收到放行信号才开口。片名只落一次，弹射后让发动机独占声场。
+deck.clear|R|2.1|2|Vanguard, you're cleared for launch.|Vanguard，准许起飞。
+deck.go|A|1.3|2|Roger. Launching!|收到。起飞！
+?入口差异 · 不补播前情
+~以上五条只标衔接位置，时长沿用原片及出击母带。跳过 PV 直接接出击，跳过出击直接落场。走旧图表序章时保留该版本自身的结尾，不拼接第七幕。任何入口都不再加一轮 HQ 问候。
+#01|The west bank|后面还在往前开|arrival
+!西岸 · 护卫车中弹
+~先让玩家听到一个人把头探出车窗冲后面喊。第二句才转回送话器，近得有点破音。Ash 看到的是一列挤在桥头的车。
+brake|D|2.3|3|Whoa, whoa! Back it up!|哎，哎！往后倒！
+hit|D|3.6|3|They hit our escort. The guys in back are still coming!|护卫车中弹了。后头的车还在往前开！
+hand|A|3.1|2|Stick your arm out. Fist up. Pass it back.|胳膊伸出去，握拳举高。让他们往后传。
+~空两秒。座椅轻响，司机拧身看后视镜。车队已经停着，不需要表演一次倒车。
+tail|D|2.7|2|Okay… they're passing it back.|好……后面一辆接一辆，都举手了。
+!红桥 · 第一辆敌坦克仍在
+~司机担心前车，Ash 已经选好了自己要站的位置。最后两个词放轻，留出第一次开火。
+tank|D|2.1|2|That tank's looking right at us.|那辆坦克正瞄着我们。
+mine|A|1.9|2|Let's get it looking at me.|让它来瞄我。
+?快速抵达 · 没有完整停车段的时间
+~若玩家一开场就直冲桥头，直接用下句替代 brake 至 tail。长版已经起头就不重来。坦克已毁，删掉整组 tank 和 mine。手势没有说完，结尾选 wave.short。
+rush|D|3.0|3|Escort's hit! Fists up, all the way back!|护卫车中弹！举拳停车，一直传到队尾！
+#02|The other pass|山口那边在等什么|intervention
+!桥索之间 · 第二批运输机进场
+~只在看见来机后开口。Ash 对司机说话，目光还在桥塔上方。让机腹掠过和落地声把后半句压紧。
+drops|A|2.7|3|Stay on this bank. Dropships over the cables.|先别上桥。桥索上面有运输机。
+!火力稍歇 · 另一条战线接入
+~同一支部队的人，开口不用报姓名。Bastion 那边隔着装甲传来一声闷响。第二句是真想知道答案，第三句一本正经。
+ask|B|3.8|1|Ash, everybody up here keeps asking when those trucks are coming.|阿什，山口这帮人一直问我，车什么时候到。
+tell|A|1.7|1|What'd you tell 'em?|你怎么说的？
+promise|B|2.0|1|Told 'em I'd ask you.|我说，我替他们问问你。
+~Ash 吸了一口气，没来得及答。Rose 已经在另一个频段上等了很久。新信号出现就切去高地。
+?短战斗 · 山口通话挪位
+~来机已落完就删 drops。若没有七到八秒空档，整组山口通话可挪到首次货站通电后的安静航段。再没机会便不补，战报改用 pass.short。旧序章里 Bastion 说过自己在另一处山口，这里不再交代分工。
+#03|Highwatch|谁来接这个电话|airlift
+!雷达高地 · 断桥上方的 5.45 秒插镜
+~0.00 起，收音离嘴稍远，第一句是喊给身边人听。0.19 秒远炮响。2.28 秒切至断口，碎石滚下去以后才听清后半句。
+cover|H|1.5|3|Down! Behind the bags!|趴下！躲到沙袋后头！
+cut|H|2.5|2|Viaduct's gone. We're stuck up here.|高架桥断了。我们下不去了。
+!回到玩家 · 货站一直没有回话
+~听到炮声才给 Ash 一句。Rose 从联络不上东岸，转到接通高地。雷达班说话平稳，能听见有人在他背后还击。
+battery|A|2.5|2|I've got the guns below the break.|看见了。炮在断桥下头。
+call|R|2.2|2|East Freight, do you read?|东货站，听得到吗？
+~放一秒空载波。没有回答。
+listen|H|3.2|2|Been trying them myself. How do you read me?|我也一直在呼他们。我这边听得清吗？
+clear|R|1.4|2|Loud and clear.|非常清楚。
+!敌炮停火 · 天线下
+~报数时回头点最后一个人的头。Ash 的回答比对方预想的快。前一句和后一句之间不要塞击破回报。
+dish|H|2.5|2|Three of us by the dish. Got room?|天线这儿有三个人。坐得下吗？
+room|A|1.6|2|I can take all three.|三个都能带走。
+!机舱内 · 飞越河谷
+~最后一人登机才接入内线。雷达班的第一件事是把没打通的电话接上。他先提去处。Rose 听出他的打算。
+ride|H|2.7|2|How about a lift to East Freight?|能捎我们去趟东货站吗？
+empty|R|2.1|2|There's nobody on that gate.|那儿连个守门的都没有。
+volunteer|H|1.2|2|There will be.|这就有了。
+?跳片、提前清炮、分批接人
+~略过插镜且炮群还在，用 skip.guns 代替 cover、cut、battery。若提前拔掉炮群，插镜只留断桥远景和 skip.quiet，未改画面时直接略过炮击插镜。仍有炮弹在空中只保留弹着警报。
+skip.guns|H|3.3|2|Highwatch here. Guns below the break have us pinned.|这里是雷达高地。断桥下的炮压得我们动不了。
+skip.quiet|H|2.7|2|Highwatch here. The road ends halfway across.|这里是雷达高地。路到桥中间就断了。
+~不满三人已飞离，用 split 替代整段机舱谈话。仍有人在原地才可说，返回时不重问座位。若射手仍在朝沙袋开火，可用 flank 取代人数问答。
+split|H|2.7|2|East Freight for us. The others know to wait.|我们先去东货站。剩下的人知道在这儿等。
+flank|H|2.4|3|Rifle on the ridge! Keep your heads down!|山脊上有枪手！都别抬头！
+#04|East Freight|东货站，请回答|airlift
+!西门落地 · 有人去开车库
+~雷达班三人实际进站。第一句冲着同伴喊，最后半句已经走向西侧。电还没来，先听到沉重的空响。
+gate|H|3.0|2|Try the breaker by the tank bay. I'll take west.|试试坦克库旁边的电闸。西门我来。
+~西面来机已出现。若与 gate 挤在一起，先报来机。抢修期间给步枪、步兵进掩体的脚步和起动机留空间。
+relay|A|2.3|3|Highwatch, you've got company from the bridge.|雷达班，桥上来人了。
+!电台恢复 · 第一声清晰的回话
+~只有补给通信接通且岗位有人才响。高地的那个人，换成一台底噪很干净的座机。他还记得 Rose 刚才怎么问的。
+answer|H|2.8|2|East Freight to Rose. How do you read me?|东货站呼叫罗丝。听得清吗？
+hear|R|2.7|2|Loud and clear, East Freight.|非常清楚，东货站。
+~这次 Rose 多给了一个称呼。末尾带一点笑意。听众自己认出是谁。通电即触发林谷短片时，先让出频道，下一段航程有空再接。若之前没听见 call 和 listen，或没有空档，删掉这组。
+?真实出车与现场抢修 · 最多择一
+~第一辆友军坦克真正驶出且附近有人才说 roll。再次补车只留引擎声。机体受损且第一次在站内实际回血，才可改用 patch。
+roll|H|2.4|1|Easy coming out! Mind the sandbags!|慢点开出来！当心沙袋！
+patch|H|2.6|1|Hold still a second. I've almost got it.|先别动，就差这一点了。
+#05|Fallen Wing|听我的声音|airlift
+!迫降林谷 · 机尾后的 5.65 秒插镜
+~运输六号的送话键被一直按着。0.00 起，第一句对着电台，急而清楚。2.15 秒火线扫过迫降机，声音忽然偏到一边。他转过去和身旁一个吓住的人说话，语速反而慢下来。
+road|L|1.7|3|Armor on the road!|公路上有坦克！
+eyes|L|2.8|2|Hey. Eyes on me. Breathe.|哎，看着我。慢慢喘气。
+!黑烟以北 · 寻找接人的空隙
+~Rose 听出了那人有点不对劲。她替六号接过引导，前半句轻，切给 Ash 时加快。
+smoke|R|4.1|2|Six, stay with him. Ash, see the smoke north of the yard?|六号，你陪着他。阿什，货站北面那股烟，看见了吗？
+tail|L|2.5|2|We're behind the tail. All three of us.|都在机尾后头。三个人都在。
+!正面解围 · 只在封锁已解除时
+~封锁部队已清，若机尾仍遭侧射则改走抢接。Ash 对第三个人说。运输六号还是看着那个人，顺着他迈的步子数，最后一个词才抬头看飞机。
+walk|A|1.8|2|Easy. I'm right here.|慢慢来。我就在这儿。
+step|L|2.7|2|That's it. One more. There you go.|对，再迈一步。好了，过来了。
+!第一人登机 · 北路追兵
+~无线电被 Rose 切进来。发现防空车再说，不等最后一个人，不替玩家选航线。回程开始后只留发动机和近失弹。
+flak|R|3.2|3|Flak on the north road. River's open to the west.|北边公路有防空车。往西，河面上还有空当。
+!南边工事 · 交给谁
+~机组真正落地，南侧有人到位。运输六号刚要替同伴揽下差事，就被对方要走了送话器。这是第一次听见那个人开口。
+offer|L|2.5|2|I'll take the road. You sit this one out.|我去守公路。你先歇会儿。
+reply|W|2.4|2|I'm sitting. I can see the road.|我坐着呢。这儿看得见公路。
+~台词贴地说，有一点喘。不要笑出声。让下一次从南侧传来的消息也出自这支麦克风。
+?绕至机尾 · 仍有敌军时抢接
+~仍有封锁或侧射且贴近机尾，以下两句取代 walk 和 step。快速装上第一人时直接让位给 flak。人没接齐时，能确认留在机尾的是同伴才用 wait，本轮不用 offer 和 reply。
+low|A|2.6|3|Stay behind the tail. I'm coming in low.|别离开机尾。我压低进来。
+run|L|1.7|3|With me. Now, go!|跟紧我。走！
+wait|W|2.2|2|I'll wait under the tail.|我在机尾底下等你。
+?跳片、提前解围或南侧交谈被打断
+~跳过插镜，将 smoke 和 tail 压成 below。已提前清路，不演来袭，直接用 quiet，略去 walk、step。未听见 eyes 时，smoke 不单独使用。若插镜和照应都没听到，或已进入紧急防守，用 south 代替 offer 与 reply，后续由运输六号本人报南线。二人都不在就由 Rose 报。
+below|L|3.1|2|Lifter Zero Six. Three behind the tail, under the smoke.|运输六号。黑烟底下，机尾后面有三个人。
+quiet|L|3.2|2|Vanguard, we see you. We're coming around the tail.|Vanguard，看见你了。我们正从机尾绕过来。
+south|L|2.0|2|We've got the south road.|南边那条路交给我们。
+#06|Two roads|两条路，一部电台|hold
+!西线 · 运输机再度沿桥而来
+~西侧射击位有人，辨明机影。雷达班第一次从地面给天上的人指位置。若此前南侧交谈仍在进行，留给机声预警。
+west|H|2.7|2|Transports, over the towers. See 'em?|运输机，在桥塔上头。看见了吗？
+!南线 · 窑厂上坡
+~先留半秒让履带声爬上来。方才需要人带着走的机组成员，第一次对全频道发话。开头略迟疑，报方向时已经稳了。
+kiln|W|3.1|2|I hear tracks… coming up from the kiln.|我听到履带声了……从窑厂往上来的。
+!两路夹击 · 桥头与窑厂同时有敌情
+~Rose 听着两个频段。她把两个班接到一起，然后主动让出频道。留出空隙让玩家自己选先帮哪边。
+both|R|2.5|2|East Freight, I've patched you two together.|东货站，我把你们两边接通了。
+westhold|H|2.2|2|Six, how's that road of yours?|六号，你那条路怎么样？
+busy|L|2.4|2|Busy. How's your bridge?|挺热闹。你那座桥呢？
+~西门用一串短点射作答。不要第三句笑话。若只有一路有守军，删掉整组，改用 cross。
+!重装压上 · 最后一阵
+~两路重甲确实调动。Rose 比平时低半个音，描述她从上方看清的威胁。Ash 不再开玩笑。随后守到炮声停，别让人声填满整个战场。
+heavy|R|2.8|3|Heavy tanks, Ash. Both roads.|阿什，两条路上都有重型坦克。
+close|A|2.3|2|Keep your heads down. I'll draw their fire.|都压低点。我来引开火力。
+?岗位空缺、打断或兵力不符
+~本场发言须有对应的人在岗。西线疑似来机只在确认空运时用 west.alt。南线未听过 reply 但仍有机组就用 kiln.alt。无人可认领用 kiln.rose。两路夹击缺少对话条件才用 cross。若重甲只剩一路，删掉 heavy，不补报。
+west.alt|R|2.3|2|More transports over Red Span.|红桥上空又来了一批运输机。
+kiln.alt|L|2.6|2|Here they come, up the kiln road.|来了，顺着窑厂那条路上来的。
+kiln.rose|R|2.3|2|Armor coming up from Kiln Works.|有装甲部队从窑厂上来了。
+cross|R|2.5|2|Contact at the bridge and the south gate.|桥头和南门同时接敌。
+#07|On my wing|跟头车走|escort
+!西岸 · 头车重新上线
+~最后一阵枪声退下去，等半秒。司机拿开场那只手开个玩笑，别真让他举上几分钟。这次他先认出了引擎声。没听全开场手势就改用 ready。
+arm|D|2.6|2|Vanguard, can I put my arm down yet?|Vanguard，我这胳膊能放下了吧？
+wheel|A|2.1|2|Yeah. Both hands on the wheel.|行了。两只手都握好方向盘。
+~护航真正开始，留给柴油机升挡。若玩家已经紧贴头车，来不及说完就让车走。
+!桥面突袭 · 红灯一辆接一辆亮起
+~运输机压下来，头车开始急刹。跟着车队尾灯的传播速度喊。Ash 立刻飞出队形也不添催促。
+stop|D|1.4|3|Brakes! Brakes!|刹车！刹车！
+ambush|A|2.7|3|They're dropping right in front of you. Stay put.|他们在你正前方空降。别动。
+!伏击解除 · 随头车再起步
+~敌人和在途投送都已清空。等头车真的重新移动。第一句像从牙缝里挤出来。第二句司机只说给自己的车听。
+light|A|2.2|2|See my lights? Stay with me.|看见我的航灯了吗？跟着我。
+gear|D|2.5|1|Come on, old girl. There we go.|老伙计，争点气……走喽。
+?没听到手势、短程掉队、尚未重启
+~未铺垫用 ready 代替 arm 和 wheel。只有人员、补给、机体都正常，单纯飞离掩护距离而停车超过三秒时，才用 mirror。重新贴近可接 back。整段最多一次。突袭刹车或断线时绝不说掉队。
+ready|D|2.6|2|Lead truck here. Just say the word.|我是头车。就等你一句话了。
+mirror|D|2.7|2|Lost you in the mirror. I'll wait here.|后视镜里看不见你了。我先停这儿。
+back|A|1.4|1|Right alongside.|就在你旁边。
+#08|Red Span|桥上的手|victory
+!0.00–2.10 秒 · 过桥广角
+~头车越过最后一段受威胁的路，控制自然交给原有的 8.8 秒远景。先听到接缝从车轮下一节节过去。不要拍手的特写。司机已经松开送话键。
+!2.10–4.90 秒 · Ash 还在工作
+~他看见窗外又伸出一只手。第一反应是后面又有车出了事。轻轻皱眉，真问。
+signal|A|2.8|2|Rose, what's he signaling now?|罗丝，他这回打的是什么手势？
+!5.50–7.70 秒 · Rose 先看懂了
+~等他自己琢磨半秒。笑意只在叫他名字时漏出来。
+wave|R|2.2|2|He's waving, Ash.|阿什，他在跟你挥手呢。
+~余下 1.1 秒，Ash 按下通话键，轻轻笑出一口气，又松开。没说话。让下一辆车的轮声接上来。画面交战报。
+?手势被跳过 · 独立结尾
+~没有听全 hand 或 rush，或从后段继续，删掉问答。5.00 秒左右直接用下面这句。主动跳过过桥演出则立即停声，不在战报补播。
+wave.short|R|3.0|2|Look at the drivers, Ash. They're waving at you.|阿什，看那些司机。他们在向你挥手。
+#09|Open channel|让他们自己听|return
+!战报 · 回到山口的频道
+~首胜战报已出现，确认运输恢复。Bastion 那边风声还在。他认得这个声音，没等对方把话说完就切了外放。
+pass|A|2.7|2|Bastion, you can tell your people—|Bastion，你可以跟大伙儿说了——
+speaker|B|2.1|2|Hang on. Tell 'em yourself.|等一下。你自己跟他们说。
+~轻响。底噪变宽。Ash 第一次意识到，山口那头真有一群人在等他的回答。不要致辞，像探头进隔壁屋子报个好消息。
+news|A|3.0|2|Hey, guys. First truck's across.|各位，头车过桥了。
+~对面漏进来一小阵人声，听不清字，随即关麦。不给掌声，不起第二次胜利音乐。玩家已经按下归舰就直接淡出。
+!远行者号 · 第一次回家
+~仅首胜首次进作战室。沿用场景转场，待门开以后再听见 Rose。她的声音终于没有电台底噪。留半秒给 Ash 认出是她。
+home|R|2.0|2|Welcome back, Ash.|欢迎回来，阿什。
+thanks|A|2.4|2|Hey, Rose. You hear 'em?|罗丝。刚才听见他们了吗？
+heard|R|1.9|2|Loud and clear.|听得清清楚楚。
+~作战室环境声回来。收在她这句上。研发、编成和奖励由界面说明。若未听到山口那阵人声或玩家已开始整备，只留欢迎或全静。
+?没有前约或恢复战报
+~若没听全山口三句，战报只在本次首胜时改用 pass.short。恢复已保存的战报、从作战室续玩、历史重玩均不重新演首胜归舰。正常重玩保留桥上挥手。
+pass.short|R|3.0|2|Bastion, first convoy's through. Pass it on.|Bastion，第一批车过桥了。跟大伙儿说一声。
+#10|Broken contact|断线与接替|contingency
+!战斗中插 · 按状况替换
+~以下都不接在归舰后面。它们可以打断救援、守备或护航。Rose 继续处理别处的通联，避免让玩家以为停火了。无人回应不能当成阵亡确认。
+!驻军已空 · 西岸确有后卫班可接
+~确认无人留守且后卫班已就位。先听见 Rose 在呼叫货站。回答从车队尾部来。救援途中仅在货站已开放调动后卫班时适用。
+silent|R|2.6|3|East Freight, come in. …Nothing.|东货站，请回答。……没人应。
+reserve|G|3.3|3|Convoy rear guard here. We can spare three rifles.|车队后卫班收到。我们能抽三个人出来。
+ride|G|2.4|2|Vanguard, we're at the west end.|Vanguard，我们在桥西头。
+~后卫班一旦登机就不再指路。后卫班真实落地、站稳以后，才换称呼。此后失去的雷达班和机组不再替新兵报敌情。
+relief|G|2.5|2|East Freight here. We've got the gate.|这里是东货站。门岗有人了。
+!货站仍有人 · 被切断或争夺
+~仍有驻军而失去控制，或者通信中断时才说。切勿并播无人守门。若信号能收到且有敌人进入院内，用 cut。若只是电台掉线，用 radio。
+cut|R|2.9|3|They're inside the yard. Our people are still in there.|敌人进货场了。我们的人还在里面。
+radio|R|2.7|2|I'm getting bits and pieces from East Freight.|东货站的信号断断续续的。
+~仅在守备失守计时仍在走且已过三十秒、危险尚未解除时，用 last。恢复控制并停止计时，删待播警告。通信和驻军都恢复才可接 clear。若已播 relief，省略 clear。
+last|R|2.6|3|Ash, we may have to turn the trucks around.|阿什，恐怕得让车队掉头了。
+clear|R|2.5|2|East Freight, there you are. I've got you.|东货站，接上了。收到你们的信号了。
+!机体重创 · 击落与复飞
+~首次跌至四分之一耐久且仍可控，暂以此作为候选触发点。Rose 下意识喊名字，Ash 吐气后回话。如果已被击落直接切到 down。没有新的伤亡设定。
+hurt|R|1.5|3|Ash, talk to me.|阿什，回个话。
+flying|A|2.0|2|I'm here. Give me a second.|在呢。让我缓口气。
+~机体实际离场，留出受击声。Rose 短促呼叫一次。重返战场才回答。已进入失败或撤出，取消复飞。第二次起只保留机体提示音。
+down|R|2.1|3|Vanguard, you're breaking up.|Vanguard，你的信号快断了。
+again|A|2.1|2|Rose, I'm back with you.|罗丝，接上了。我回来了。
+#11|The road back|撤回与重来|recovery
+!失败 · 只在实际判负后
+~失守计时连续达到 42 秒，以关卡返回失败为准。Rose 先保全车队。司机马上应答，话筒这次没有过载。停在尚未执行的调头命令，不另演车毁或伤亡。
+withdraw|R|2.9|3|Lead truck, turn the column around.|头车，带车队掉头。
+copy|D|2.5|2|Copy. I'll bring 'em back.|收到。我把他们带回去。
+~菜单一出现就能操作。选项一经确认立即停掉未完的回答。主动撤出、结束重玩、暂停和退出标题都不配撤退台词。
+!续玩与重试 · 按安全点四选一
+~从头重开走西岸原场。接战点续玩，护卫已中弹，走 bridge。空运零人从高地恢复，走 ridge。已交付三人恢复林谷，走 valley。守备重试从第一路压力恢复，走 hold。选择恢复句后跳过同义提醒，若短片立即开始则保留短片，删恢复句。
+bridge|D|2.8|2|Lead truck here. We're still on the west bank.|我是头车。我们还在西岸。
+ridge|H|2.3|2|Highwatch calling. Anybody on this net?|雷达高地呼叫。这个频道有人吗？
+valley|R|2.9|2|Ash, I've picked up a crew north of the yard.|阿什，货站北面有机组在呼救。
+hold|H|3.1|2|Vanguard, west gate. We've got eyes on the bridge.|西门呼叫 Vanguard。桥面看得很清楚。
+~同一安全点连续重试第二次起不播恢复句。不得暗示角色记得上次失败。前案铺垫未随存档保留时，过桥用 wave.short，战报用 pass.short，归舰只留 home。
+</script>
+<script>
+const q=id=>document.getElementById(id), body=document.body
+const cast={N:'NARRATION　旁白',A:'ASH　阿什',R:'ROSE　罗丝',B:'BASTION　堡垒',D:'LEAD TRUCK　头车',H:'HIGHWATCH　雷达班',L:'LIFTER 06　运输六号',W:'CREW　机组同伴',G:'REAR GUARD　后卫班'}
+function el(parent,tag,value,cls){
+  const node=document.createElement(tag)
+  if(value)node.textContent=value
+  if(cls)node.className=cls
+  parent.append(node)
+  return node
+}
+let section,group,num,phase,total=0,main=0
+for(const line of q('dialogue').textContent.trim().split(/\r?\n/)){
+  if(!line)continue
+  const [key,name,time,priority,en,zh]=line.split('|')
+  if(line.startsWith('#')){
+    num=key.slice(1)
+    phase=priority
+    group=section=el(q('book'),'section','',+num>9?'extra':'')
+    section.id='s'+num
+    const h=el(section,'h2')
+    el(h,'i',num)
+    el(el(h,'div',time),'span',name)
+    q('scene').add(new Option(num+'　'+time,section.id))
+  }else if(line.startsWith('?')){
+    group=el(section,'aside')
+    el(group,'h3',line.slice(1))
+  }else if(line.startsWith('!')){
+    group=section
+    el(group,'h3',line.slice(1))
+  }else if(line.startsWith('~')){
+    el(group,'p',line.slice(1),'note')
+  }else{
+    total++
+    if(+num<=9&&group===section)main++
+    const block=el(group,'article')
+    block.id=num+'.'+key
+    block.dataset.voice=name
+    const head=el(block,'div')
+    const who=name==='H'&&+num>=4&&+num<=7?'EAST FREIGHT　雷达班':cast[name]
+    el(head,'b',who)
+    const id=el(head,'a',block.id+'　'+time+'s · P'+priority,'id')
+    id.href='#'+block.id
+    id.title='lifeline.part-i.valley.'+block.id+' / '+phase
+    el(block,'p',en,'en').lang='en-US'
+    el(block,'p',zh,'zh')
+  }
+}
+q('count').textContent='主线读本 '+main+' 条，分支与应变 '+(total-main)+' 条。含原序幕和出击衔接 5 条。'
+function setAll(on){
+  body.classList.toggle('all',on)
+  q('all').setAttribute('aria-pressed',String(on))
+  q('more').hidden=on
+}
+function scrollInfo(){
+  const max=document.documentElement.scrollHeight-innerHeight
+  q('meter').style.width=100*Math.max(0,Math.min(1,scrollY/Math.max(1,max)))+'%'
+  if(document.activeElement===q('scene'))return
+  const current=[...document.querySelectorAll('section,details')].filter(n=>n.offsetHeight&&n.getBoundingClientRect().top<Math.max(140,innerHeight*.26)).pop()
+  q('scene').value=current?.id||'start'
+}
+function keepPlace(fn){
+  const current=[...document.querySelectorAll('article,h2,details')].find(n=>n.offsetHeight&&n.getBoundingClientRect().bottom>75)
+  const y=current?.getBoundingClientRect().top
+  fn()
+  if(current?.tagName==='H2')current.closest('section').scrollIntoView()
+  else if(current&&current.offsetHeight)scrollBy(0,current.getBoundingClientRect().top-y)
+  else if(current)(current.closest('section')?.classList.contains('extra')?q('s09'):current.closest('section'))?.scrollIntoView()
+  scrollInfo()
+}
+q('lang').onclick=()=>keepPlace(()=>{
+  body.dataset.lang={en:'cn',cn:'both'}[body.dataset.lang]||'en'
+  q('lang').textContent={en:'EN',cn:'中文',both:'双语'}[body.dataset.lang]
+})
+q('dir').onclick=()=>keepPlace(()=>q('dir').setAttribute('aria-pressed',String(body.classList.toggle('dir'))))
+q('all').onclick=()=>keepPlace(()=>setAll(!body.classList.contains('all')))
+function jump(id){
+  const target=q(id)
+  if(!target)return
+  if(target.closest('.extra,aside'))setAll(true)
+  if(id==='cast')q('cast').open=true
+  if(id==='start')scrollTo(0,0)
+  else target.scrollIntoView()
+  scrollInfo()
+}
+function go(id){
+  history.replaceState(null,'','#'+id)
+  jump(id)
+}
+q('more').onclick=()=>go('s10')
+q('scene').onchange=()=>{const id=q('scene').value;q('scene').blur();go(id)}
+addEventListener('hashchange',()=>jump(location.hash.slice(1)))
+addEventListener('scroll',scrollInfo,{passive:true})
+addEventListener('resize',scrollInfo)
+if(location.hash)jump(location.hash.slice(1))
+scrollInfo()
+</script>
+</body>
+</html>

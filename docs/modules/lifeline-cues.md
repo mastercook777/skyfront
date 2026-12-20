@@ -1,5 +1,7 @@
 # Mission 01 · Lifeline media intake
 
+[Red Span dialogue · D01](https://mastercook777.github.io/skyfront/lifeline-script/) · [Single source](../../public/lifeline-script/index.html). Use the dialogue block, cast key and inherited scene directions for authoring review. Stable IDs use `lifeline.part-i.valley.` + scene + key. English performance, Chinese review translation. Five continuity citations and 95 proposed cues including mutually exclusive branches. Young Ash remains R06-B. No recording or runtime changes. Before recording, review cuts and test timing, speaker availability and callback flags against the valley field.
+
 The cues below describe the existing chart fallback. The [full PV](../narrative/PV.md) has its own timing and dialogue. Do not concatenate the two intros.
 
 Part I / en-US / candidate v0.5.414. All rows are **subtitle only** and pending final script and recording approval. Keys have prefix `lifeline.part-i.`. Read 072 as “zero seven two” and AF as letters. No character speaks the section headings. Times are reading windows, never gameplay conditions.
