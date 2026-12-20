@@ -18,6 +18,7 @@ export function stemPaths(index:number,score:Score='r3',ash=false):Part[]{
 export class ReviewStems{
  private cache=new Map<string,Stem>();
  private voices=new Map<string,Voice>();
+ private endedNarration=false;
  private index=-1;
  private score=selectedScore();
  private requested=this.score;
@@ -83,6 +84,9 @@ export class ReviewStems{
    (this.gains.get('voice')?.gain.value??1)>.001;
   const valid=new Set<string>();
   const play=(key:string,bus:Bus,buffer:AudioBuffer|undefined,position:number,gain=1)=>{
+   // The audio clock can finish a frame before the picture reaches the
+   // out point. A natural ending stays final until a seek, pause or loop.
+   if(key===narration?.path&&this.endedNarration)return;
    if(!buffer||position<0||position>=buffer.duration)return;
    valid.add(key);
    const old=this.voices.get(key);
@@ -91,6 +95,9 @@ export class ReviewStems{
      old.level.gain.setTargetAtTime(gain,now,.025);
      old.gain=gain;
     }
+    // Keep the spoken take continuous under load. Explicit seeks, loops
+    // and pauses release it before the next playback position is admitted.
+    if(key===narration?.path)return;
     // A slow first draw can leave this frame's timestamp stale. The next
     // frame catches up. Only resync persistent drift, never a single stall.
     if(Math.abs(now-old.origin-position)<.145){old.driftSince=undefined;return}
@@ -103,7 +110,12 @@ export class ReviewStems{
    src.buffer=buffer;src.connect(level).connect(this.gains.get(bus)!);
    const v={src,level,gain,origin:now-position};
    this.voices.set(key,v);
-   src.onended=()=>{src.disconnect();level.disconnect();if(this.voices.get(key)===v)this.voices.delete(key)};
+   src.onended=()=>{
+    src.disconnect();level.disconnect();
+    if(this.voices.get(key)!==v)return;
+    this.voices.delete(key);
+    if(key===narration?.path)this.endedNarration=true;
+   };
    src.start(now,position);
   };
   for(const {bus,path,start=0} of entries)if(!files.has(bus)){
@@ -114,6 +126,6 @@ export class ReviewStems{
   for(const [bus,buf] of files)play('local/'+bus,bus,buf,t);
   for(const [key,v] of this.voices)if(!valid.has(key))this.release(key,v);
  }
- pause(){for(const [key,v] of this.voices)this.release(key,v)}
+ pause(){this.endedNarration=false;for(const [key,v] of this.voices)this.release(key,v)}
  dispose(){this.active=false;this.pause();for(const job of this.cache.values())job.controller.abort();this.cache.clear()}
 }

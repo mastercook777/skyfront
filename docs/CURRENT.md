@@ -8,7 +8,7 @@ Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [
 
 ## Ash · Act I · 2026-12-20
 
-[Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en) · [Voice notes](modules/voice-lab.md). The producer selected R6 B for the first five lines and rejected A for voice drift. Use B as the mature Ash reference. The 175 s Studio edit cues the clean master at 4.08 s. Later acts await voice sessions. The 165 s reference and Title preview remain unvoiced. Build, 941 unit tests and 38 focused desktop and mobile browser tests passed.
+[Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en) · [Voice notes](modules/voice-lab.md). The producer selected R6 B for the first five lines and rejected A for voice drift. Use B as the mature Ash reference. The 175 s Studio edit cues the clean master at 4.08 s. Later acts await voice sessions. The 165 s reference and Title preview remain unvoiced. Build, 942 unit tests and 38 focused desktop and mobile browser tests passed.
 
 ## Campaign PV · motion review · 2026-12-20
 

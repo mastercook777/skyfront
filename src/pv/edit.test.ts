@@ -95,3 +95,37 @@ it('cues the selected B master only in the Act I Studio mix and matches both cap
  expect(a[4].end).toBeLessThan(15.5);
  expect(a.slice(5)).toEqual(en.slice(5));expect(b.slice(4)).toEqual(zh.slice(4));
 });
+
+it('does not retrigger the final syllable when the narration ends just before its picture out point',async()=>{
+ const sources:{onended?:()=>void}[]=[];
+ const ctx={
+  currentTime:0,decodeAudioData:async()=>({duration:10.69}),
+  createBufferSource:()=>{
+   const source={onended:undefined,start:vi.fn(),stop:vi.fn(),disconnect:vi.fn(),connect:(node:GainNode)=>node};
+   sources.push(source);return source;
+  },
+  createGain:()=>({connect:vi.fn(),disconnect:vi.fn(),gain:{
+   setValueAtTime:vi.fn(),linearRampToValueAtTime:vi.fn(),
+   cancelScheduledValues:vi.fn(),setTargetAtTime:vi.fn()
+  }})
+ };
+ vi.stubGlobal('location',{search:''});
+ vi.stubGlobal('fetch',async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(0)}));
+ const stems=new ReviewStems(ctx as unknown as AudioContext,new Map(),vi.fn(),true);
+ try{
+  await stems.ready(at(14.7));
+  stems.update(at(12),12,new Map());
+  ctx.currentTime=.45;
+  stems.update(at(12.2),12.2,new Map());
+  ctx.currentTime=.6;
+  stems.update(at(12.35),12.35,new Map());
+  expect(sources).toHaveLength(1);
+  sources[0].onended!();
+  ctx.currentTime=2.77;
+  stems.update(at(14.755),14.755,new Map());
+  expect(sources).toHaveLength(1);
+  stems.pause();
+  stems.update(at(4.1),4.1,new Map());
+  expect(sources).toHaveLength(4);
+ }finally{stems.dispose();vi.unstubAllGlobals()}
+});
