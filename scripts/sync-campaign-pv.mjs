@@ -1,6 +1,6 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-const read=p=>readFileSync(p,'utf8');
+const read=p=>readFileSync(p,'utf8').replace(/\r\n/g,'\n');
 const rows=s=>s.split('\n').filter(l=>/^\| (?!ID )(?:\d\d|[A-Z0-9]+) \|/.test(l)).map(l=>l.slice(1,-1).split('|').map(v=>v.trim()));
 const time=s=>{assert.match(s,/^\d\d:[0-5]\d$/);return +s.slice(0,2)*60 + +s.slice(-2)};
 const assets=rows(read('docs/modules/campaign-pv.md')).map(r=>{assert.equal(r.length,4);const [id,name,type,detail]=r;return {id,name,type,detail}});

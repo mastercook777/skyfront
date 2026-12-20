@@ -177,7 +177,9 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
   <section id="record">
     <h2>研发记录</h2>
     <div class="record">
-      <article><time datetime="2026-12-20">2026-12-20 · v0.5.415</time><h3>守线补员时保留投放指引</h3>
+      <article><time datetime="2026-12-20">2026-12-20 · v0.5.415</time><h3>公开新档首胜与补员回归</h3>
+      <p><a href="https://github.com/mastercook777/skyfront/commit/b030b9d">b030b9d</a> 公开地址实测。自动键鼠完整播放序幕与出击，用时 70.4 秒。战斗 2 分 46 秒，第七波 103 HP 返航补员，累计送达 4 名步兵、击毁 42 个目标。车队过桥并发放 1 RP。研发重甲后在 SIM 验证 175 HP，退出回原标签，刷新保留装备、战报与 0 RP。普通入口未提升。</p>
+      <p>Windows Chrome，RTX 2070 SUPER，1280 × 720。冷启动至点击 19.4 秒，刷新续玩至作战室 9.5 秒。战斗 9277 帧间隔中位数 17.9 ms、P95 18.0 ms。F0 双机体音量 85%，两种镜头 P95 18.0–18.1 ms。公开模拟触控通过。初玩节奏、美术、实体 iPhone 与掌机待验。<a href="https://github.com/mastercook777/skyfront/actions/runs/50570886622">首次 CI</a> 的 F0、移动与恢复通过，慢速渲染下补员后变形等待超时，回归脚本改为观察落地后的目标或结算。旧 SIM 空运课程同机在 6e89077 和本版均停在 2/4。</p>
       <p>414 线上新档在第七波损失守军，70 HP 返航补兵时维修提示遮住载员与投放键。已调整优先级，补上低血量回归和再次投放前的提示检查。415 生产构建与 927 项单测通过。本地实飞被击落后在西岸满血复归，原四名敌军仍在。414 线上模拟触控已通过竖持、旋转、双指并用、重进和独立重置。<a href="https://github.com/mastercook777/skyfront/actions/workflows/campaign-f0-review.yml">持续集成与实录附件（登录 GitHub）</a></p></article>
       <article><time datetime="2026-12-20">2026-12-20 · v0.5.414 · 独立候选</time><h3><a href="./?preview=lifeline">生命线 · 首胜归舰 ↗</a></h3>
       <p>以 6e89077 / v0.5.413 为基线。航路动态图接正式出击。实飞进入接应区、清除桥头敌群、西岸接运步兵、落地夺控并连通枢纽，击退七波反扑。失守或无守军且断供持续 42 秒失败，重试会从阶段安全起点重建。独立档首胜发 1 RP，解锁四类支援单位，历史重玩不再发奖。</p>

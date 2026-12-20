@@ -72,8 +72,19 @@ test('Lifeline first flight, refit and persistent return',async({page},info)=>{
    await fly(page);
    await page.keyboard.down('c');
    try{await expect(page.locator('#life-hud')).toContainText('aboard',{timeout:15000});}finally{await page.keyboard.up('c');}
-   await fly(page);await expect(page.locator('#life-hud')).toContainText('Drop infantry now');await press('e');await page.waitForTimeout(350);
-   if(!await game.getAttribute('data-final'))await press('Space');
+   await fly(page);await expect(page.locator('#life-hud')).toContainText('Drop infantry now');
+   await shot('05-resupply');await press('e');
+   // In software WebGL, 350 ms may be less than one frame. While the squad
+   // descends the HUD briefly asks for more infantry. Wait for the terminal
+   // or the next defense order before transforming. A win freezes the rig.
+   await page.waitForFunction(()=>{
+    const game=document.querySelector('#game');
+    return !!game?.getAttribute('data-final')||
+     /Defend the terminal|Restoring supply/.test(document.querySelector('#life-hud')?.textContent??'');
+   },null,{timeout:65000});
+   if(await game.getAttribute('data-final'))break;
+   await press('Space');
+   continue;
   }
   wave=ui.match(/(\d+) OF /)?.[1]??'';
   if(wave&&wave!==previous){console.log('wave',wave,Date.now());previous=wave;}
