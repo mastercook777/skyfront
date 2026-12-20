@@ -1,4 +1,4 @@
-import {acts,ashStart,type Shot} from './edit';
+import {acts,ashStart,memoryStart,type Shot} from './edit';
 import type {Bus} from './mix';
 
 type Stem={controller:AbortController,buffer?:AudioBuffer,pending?:Promise<void>};
@@ -25,6 +25,7 @@ export function stemPaths(index:number,score:Score='r3',ash=false,plates=false):
   return {bus,path:'./pv-review/'+folder+'/'+bus+'-'+id+'.mp3'};
  });
  if(ash&&index===0)parts.push({bus:'voice',path:'./pv-review/voice/ash-01-r6b.mp3',start:ashStart});
+ if(ash&&index===1)parts.push({bus:'voice',path:'./pv-review/voice/ash-02-r9.mp3',start:memoryStart});
  return parts;
 }
 // The picture remains the only clock. Retain at most two acts and never attach a
@@ -32,7 +33,7 @@ export function stemPaths(index:number,score:Score='r3',ash=false,plates=false):
 export class ReviewStems{
  private cache=new Map<string,Stem>();
  private voices=new Map<string,Voice>();
- private endedNarration=false;
+ private endedNarration?:string;
  private index=-1;
  private score=selectedScore();
  private requested=this.score;
@@ -104,7 +105,7 @@ export class ReviewStems{
   const play=(key:string,bus:Bus,buffer:AudioBuffer|undefined,position:number,gain=1)=>{
    // The audio clock can finish a frame before the picture reaches the
    // out point. A natural ending stays final until a seek, pause or loop.
-   if(key===narration?.path&&this.endedNarration)return;
+   if(key===narration?.path&&this.endedNarration===key)return;
    if(!buffer||position<0||position>=buffer.duration)return;
    valid.add(key);
    const old=this.voices.get(key);
@@ -132,18 +133,23 @@ export class ReviewStems{
     src.disconnect();level.disconnect();
     if(this.voices.get(key)!==v)return;
     this.voices.delete(key);
-    if(key===narration?.path)this.endedNarration=true;
+    if(key===narration?.path)this.endedNarration=key;
    };
    src.start(now,position);
   };
   for(const {bus,path,start=0} of entries)if(!files.has(bus)){
    // The transport pass peaks under “high enough, far enough”. Leave the wind alone.
-   const gain=voiced&&bus==='fx'&&s.id==='03'?.43:1;
+   let gain=voiced&&bus==='fx'&&s.id==='03'?.43:1;
+   // Keep the score and port machinery behind Ash. Solo stems stay at unity.
+   if(voiced&&this.index===1&&this.endedNarration!==narration.path){
+    if(bus==='music')gain=.55;
+    if(bus==='fx')gain=.6;
+   }
    play(path,bus,this.cache.get(path)?.buffer,t-offset-start,gain);
   }
   for(const [bus,buf] of files)play('local/'+bus,bus,buf,t);
   for(const [key,v] of this.voices)if(!valid.has(key))this.release(key,v);
  }
- pause(){this.endedNarration=false;for(const [key,v] of this.voices)this.release(key,v)}
+ pause(){this.endedNarration=undefined;for(const [key,v] of this.voices)this.release(key,v)}
  dispose(){this.active=false;this.pause();for(const job of this.cache.values())job.controller.abort();this.cache.clear()}
 }

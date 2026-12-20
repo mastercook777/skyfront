@@ -1,12 +1,20 @@
 # Voice Lab — isolated audition and casting
 
+## PV · Act III · P04-R10-ASH-VISIONS · 2026-12-20
+
+[Audition](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R10-ASH-VISIONS) · [Generator](https://github.com/mastercook777/skyfront/blob/59ff5b0a803dfcdabbe1cd12a87db62d94df87c4/tools/voice-lab/generate-ash-visions.py) · [Run](https://github.com/mastercook777/skyfront/actions/runs/50623341463)
+
+**Pending review.** Ash understands the hope each community placed in its own future. Let him include himself in “none of us”. Reserve his hindsight for the last thought and let “war” land quietly. B2 speaker, selected B performance reference, four connected sentences covering ten English cues. Listen for warmth, the three proper names and any change in apparent age.
+
+The 25.53 s Act III solo is the sole review item. The 51.05 s bridge starts with the accepted Act II master and places the next voice at 25.52 s. Select a line to hear it within the current solo or bridge. Keep Act III out of Studio and story playback pending selection.
+
 ## PV · Act II · P04-R9-ASH-MEMORY · 2026-12-20
 
 [Voice Lab](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R9-ASH-MEMORY) · [Generator](https://github.com/mastercook777/skyfront/blob/fc89fb29c87931b53932e17b7f38dab06dd70c7b/tools/voice-lab/generate-ash-memory.py) · [Run](https://github.com/mastercook777/skyfront/actions/runs/50619344731)
 
-**Pending review.** The producer preferred R7 to R8. Preserve R7’s pauses and ask what Ash feels when he remembers the machines and ships. Try a hint of boyhood wonder on “the machines”, then a more personal “the way we lived”. Keep the change in mood at “For a time…” for the original recording.
+**Selected for Act II.** The producer chose the complete memory reading. Preserve R7’s pauses and ask what Ash feels when he remembers the machines and ships. Try a hint of boyhood wonder on “the machines”, then a more personal “the way we lived”. Keep the change in mood at “For a time…” for the original recording.
 
-R9 uses the B2 speaker, the selected Act I B performance and its acting guide. Three sentence takes cover lines 3–7. The five original gaps are the editing targets. No pitch shifting or time stretching. Middle 13.11 s, full 23.80 s. R7 enters again at 19.96 s. Compare against R7 directly. Only the complete new Act II takes a vote. Keep this in Voice Lab until the producer selects a performance.
+R9 uses the B2 speaker, the selected Act I B performance and its acting guide. Three sentence takes cover lines 3–7. The five original gaps are the editing targets. No pitch shifting or time stretching. Middle 13.11 s, full 23.80 s. R7 enters again at 19.96 s. The 175 s PV Studio uses this dry master at 18.08 s. The R10 bridge carries exactly this performance into the next act.
 
 ## PV · Act II · P04-R8-ASH-INLAND · 2026-12-20
 
@@ -73,7 +81,7 @@ The R3 dry master runs 4.07 s at −18.70 LUFS and −4.11 dBTP. Seed 26124210 u
 - Listen dry. Compare the younger and older readings of “I believed there were no borders in the sky.” A pair uses the same performances as the solo controls, with 850 ms between voices. Only the nine I, VI and VII narration files count toward review.
 - Hear the memory arrive after “boy” (780 ms target). Preserve the same speaker, breath and intent across the join. R2 reused the exact paired test performance for the second phrase. The producer flagged the join for a pickup. Listen for a distinct but plausible few years of change, quiet authority, clear ends of words and warmth in the line about friends. Keep the last thought clear of Rose.
 - Check spoken words against the English script, measure the pause in decoded audio, compare loudness and peaks, and reject clicks, tail cuts, repeated words or voice drift. A pitch statistic cannot assign an age. Keep reference hashes, guide directions, seeds and measurements with the audition. No automatic approval or game binding.
-- Run `python tools/voice-lab/check-ash-pv.py` after hydrating the store in an isolated worktree, or pass a separate Voice Lab root containing `p04-r2-ash/`, `p04-r2-ash-mix/`, `p04-r2-ash-read/`, `p04-r3-ash-b2/`, `p04-r4-ash-b2/`, `p04-r5-ash-sky/`, `p04-r6-ash-flight/`, `p04-r7-ash-connected/` `p04-r8-ash-inland/` and `p04-r9-ash-memory/`. NumPy and FFmpeg check dry audio against script metadata, measure gaps and levels, and compare decoded performances. Confirm words independently. Before a final mix, retime English cues to the selected performance.
+- Run `python tools/voice-lab/check-ash-pv.py` after hydrating the store in an isolated worktree, or pass a separate Voice Lab root containing `p04-r2-ash/`, `p04-r2-ash-mix/`, `p04-r2-ash-read/`, `p04-r3-ash-b2/`, `p04-r4-ash-b2/`, `p04-r5-ash-sky/`, `p04-r6-ash-flight/`, `p04-r7-ash-connected/`, `p04-r8-ash-inland/`, `p04-r9-ash-memory/` and `p04-r10-ash-visions/`. NumPy and FFmpeg check dry audio against script metadata, measure gaps and levels, and compare decoded performances. Confirm words independently. Before a final mix, retime English cues to the selected performance.
 
 ### R2 listening masters
 

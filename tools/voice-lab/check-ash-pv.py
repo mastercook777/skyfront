@@ -1,4 +1,4 @@
-"""Check the public P04 Ash R2 through R9 auditions after draft_store.py hydrate.
+"""Check the public P04 Ash R2 through R10 auditions after draft_store.py hydrate.
 
 Requires NumPy and FFmpeg. Optional argument: a separate voice-lab root containing
 the batch folders. Checks edits and levels, not acting, diction or apparent age.
@@ -303,6 +303,40 @@ def check_inland(lines, batch, prefix):
               f'minimum segment correlation {min(similarities):.4f}')
 
 
+def check_visions(dialogue):
+    folder = LAB / 'p04-r10-ash-visions'
+    meta = load(folder / 'manifest.json')
+    full, bridge, previous = load(folder / 'report.json')
+    assert meta['revision'] == 'P04-R10-ASH-VISIONS'
+    assert meta['lines'] == dialogue[2] and full['text'] == ' '.join(dialogue[2])
+    assert full['id'] == 'ash.visions.act3' and full['reviewable']
+    assert not bridge['reviewable'] and not previous['reviewable']
+    assert previous['files'] == load(LAB / 'p04-r9-ash-memory/report.json')[0]['files']
+    assert previous['text'] == ' '.join(dialogue[1])
+    assert previous['id'] == meta['reference'] == 'ash.memory.act2'
+    assert bridge['secondStart'] == meta['secondStart'] == 25.52
+    assert len(meta['selected']) == len(meta['starts']) == 4 and meta['starts'][0] == 0
+    for mode in ('clean', 'radio'):
+        def audio(row):
+            name = row['files'][mode]
+            path = LAB / name
+            assert hashlib.sha256(path.read_bytes()).hexdigest() == meta['sha256'][name]
+            signal = decode(path)
+            assert abs(len(signal)/RATE-row['seconds']) < .002 and np.isfinite(signal).all()
+            loud, peak = levels(path)
+            assert -20 <= loud <= -16 and peak <= -1
+            return signal
+        solo, both, second = map(audio, (full, bridge, previous))
+        if mode == 'clean':
+            assert (ROOT / 'public/pv-review/voice/ash-02-r9.mp3').read_bytes() == (LAB / previous['files'][mode]).read_bytes()
+        start = round(bridge['secondStart'] * RATE)
+        assert len(both) == start + len(solo)
+        assert np.max(np.abs(both[len(second)+1200:start-1200])) < .001
+        scores = [matching(second, both[:len(second)]), matching(solo, both[start:])]
+        assert min(scores) > .98
+        print(f'Act III {mode}: {len(solo)/RATE:.2f} s, transition {len(both)/RATE:.2f} s, match {min(scores):.4f}')
+
+
 def main():
     board = load(ROOT / 'public/campaign-pv-data.json')['acts']
     dialogue = [a['english']['voice'][0]['lines'] for a in board]
@@ -343,6 +377,7 @@ def main():
     check_connected(dialogue[1])
     check_inland(dialogue[1], 'P04-R8-ASH-INLAND', 'ash.inland')
     check_inland(dialogue[1], 'P04-R9-ASH-MEMORY', 'ash.memory')
+    check_visions(dialogue)
     young = waves['line', 'y']
     for voice in ('b1', 'b2', 'b3'):
         pair, sky, mature = (waves[scene, voice] for scene in ('pair', 'sky', 'line'))

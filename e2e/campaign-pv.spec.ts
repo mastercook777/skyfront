@@ -218,18 +218,25 @@ test('Ash B plays once through the flyby, with aligned seeking and isolated narr
     root.dataset.ashStarts=String(Number(root.dataset.ashStarts||0)+1);
     root.dataset.ashOffset=String(args[1]||0);
    }
+   if(this.buffer&&Math.abs(this.buffer.duration-23.8)<.04){
+    const root=document.documentElement;
+    root.dataset.memoryStarts=String(Number(root.dataset.memoryStarts||0)+1);
+    root.dataset.memoryOffset=String(args[1]||0);
+   }
    start.apply(this,args);
   };
  });
  await page.goto(new URL('campaign-pv-studio.html?lang=en&shot=02',base).href);
  const c=page.locator('canvas'),root=page.locator('html');
  await expect(c).toHaveAttribute('data-shot','02',{timeout:40000});
- await expect(page.locator('[data-bus=voice] + span')).toHaveText('第一幕 B');
+ await expect(page.locator('[data-bus=voice] + span')).toHaveText('一、二幕');
  await page.click('#play');
  await expect(root).toHaveAttribute('data-ash-starts','1',{timeout:15000});
  expect(Number(await root.getAttribute('data-ash-offset'))).toBeLessThan(.25);
- await expect.poll(async()=>Number(await c.getAttribute('data-time')),{timeout:30000}).toBeGreaterThan(15);
+ await expect.poll(async()=>Number(await c.getAttribute('data-time')),{timeout:30000}).toBeGreaterThan(18.5);
  await page.click('#play');
+ await expect(root).toHaveAttribute('data-memory-starts','1');
+ expect(Number(await root.getAttribute('data-memory-offset'))).toBeLessThan(.4);
  await expect(root).toHaveAttribute('data-ash-starts','1');
  await page.click('[data-listen=voice]');
  await expect(page.locator('[data-bus=voice]')).toHaveValue('1');
@@ -238,6 +245,11 @@ test('Ash B plays once through the flyby, with aligned seeking and isolated narr
  await page.click('#play');
  await expect(root).toHaveAttribute('data-ash-starts','2');
  expect(Number(await root.getAttribute('data-ash-offset'))).toBeCloseTo(7.29,2);
+ await page.click('#play');
+ await page.locator('#scrub').fill('38.04');
+ await page.click('#play');
+ await expect(root).toHaveAttribute('data-memory-starts','2');
+ expect(Number(await root.getAttribute('data-memory-offset'))).toBeCloseTo(19.96,2);
  await page.click('[data-listen=all]');
  await expect(page.locator('[data-bus=fx]')).toHaveValue('1');
 });

@@ -1,3 +1,7 @@
+## v0.5.429 — Ash · Three visions of tomorrow
+
+- [Listen to Act III](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R10-ASH-VISIONS) by itself or after the selected Act II performance. [PV Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=05) now plays both approved acts with English or Chinese subtitles.
+
 ## v0.5.428 — Campaign PV · Faces and hands
 
 - [Watch Act VI](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=24) with staggered laughter, Rose typing and turning, and Ash lifting his helmet.
