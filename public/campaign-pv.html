@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101924">
+<title>我们曾共享的天空 · PV 研发记录 · Skyfront</title>
+<link rel="stylesheet" href="./campaign-pv.css">
+<script src="./campaign-pv.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar"><a class="brand" href="./workspace.html#campaign">SKYFRONT <span>／ 开发工作台</span></a><a href="./campaign-development.html">战役研发记录 ↗</a></div></header>
+<main class="wrap">
+<section class="hero">
+<div class="kicker">CAMPAIGN PROLOGUE　/　PV 研发记录</div>
+<h1>我们曾共享的天空</h1>
+<div class="en" lang="en">The Sky We Shared</div>
+<p>“小时候，我曾经以为，天空是没有国界的。”</p>
+<div class="edition">导演稿 V0.1　 ·　 <span id="summary">七幕分镜预排</span></div>
+</section>
+<nav aria-label="制作资料"><a href="#board">分镜与旁白</a><a href="#assets">资产清单</a><a href="#record">研发记录</a><a href="#codex">交给 Codex</a></nav>
+<div id="load" role="status">正在读取制作资料…</div>
+<section class="pane" id="board" hidden>
+<div class="between"><h2>分镜与旁白</h2><a href="https://github.com/mastercook777/skyfront/blob/main/docs/narrative/PV.md">完整母稿 ↗</a></div>
+<div id="chapters" aria-label="按幕查看"></div>
+<div id="scene"></div>
+<div class="between steps"><button id="prev">← 上一幕</button><a href="#board" id="top">返回分幕</a><button id="next">下一幕 →</button></div>
+</section>
+<section class="pane" id="assets" hidden>
+<div class="between"><h2>资产清单</h2><a href="https://github.com/mastercook777/skyfront/blob/main/docs/modules/campaign-pv.md">完整制作规范 ↗</a></div>
+<p class="desc">编号对应制作需求。原画 S / A / B 表示制作优先级，实际录用需逐项验收。点击镜号可返回对应分镜。</p>
+<div id="inventory"></div>
+</section>
+<section class="pane" id="record" hidden>
+<h2>研发记录</h2>
+<article><time>2026-12-20　/　导演稿 V0.1</time><h3>七幕分镜与制作分工入库</h3><p>中文旁白方向已认可。新增逐镜时码、声音交接、15 组原画与 15 项技术需求。首轮预排 165 秒，待英文试读校时。第五幕机械手匹配剪辑和第七幕两代声音交接优先核对。</p><p>下一步先完成运输机掠过（03）、自由港全景（07）、大陆地图过渡（09–10）三组样板。完整 PV、正式英文配音、专属配乐及新原画均未验收。</p><a href="#codex">查看开发委托 →</a></article>
+<article><time>2026-12-20　/　Lifeline · v0.5.415 基线</time><h3>现有航路图与紧急出击</h3><p>现有首关使用 11 段英文字幕和动态航路图。新档进入序幕，已有进度按存档续玩。此处仅记录接入基线，尚无新版 PV 播放入口。</p><a href="./?preview=lifeline">体验现有《生命线》 ↗</a>　<a href="https://github.com/mastercook777/skyfront/blob/main/docs/modules/lifeline-cues.md">现有台词表 ↗</a></article>
+</section>
+<section class="pane" id="codex" hidden>
+<h2>交给 Codex</h2>
+<p class="desc">在手机上选择 Skyfront 项目，新建独立任务，复制下方指令发送。完整开发委托已经随仓库保存。</p>
+<article><h3>Campaign PV · 首个完整可审阅版本</h3>
+<p id="prompt" tabindex="0">请基于 mastercook777/skyfront 最新 main，完整阅读并执行 docs/briefs/campaign-pv.md。为 PV 建立独立工作区，按仓库母稿和资产规范完成全部七幕、28 镜、PV Studio 与 Lifeline 联调审阅入口。完成测试、修复、合并、部署和线上验收，交付可直接打开的公开网址。不要停在方案或样板镜头。</p>
+<div class="buttons"><button id="copy">复制启动指令</button><a href="https://github.com/mastercook777/skyfront/blob/main/docs/briefs/campaign-pv.md">查看完整开发指令 ↗</a></div><p id="copied" role="status"></p>
+</article>
+</section>
+<footer><a href="./workspace.html#campaign">← 战役工作台</a><a href="https://github.com/mastercook777/skyfront/tree/main/docs/narrative">叙事设定库 ↗</a></footer>
+</main></body></html>

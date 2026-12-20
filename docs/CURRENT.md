@@ -2,6 +2,10 @@
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
+## Campaign PV · director draft, 2026-12-20
+
+[Record](https://mastercook777.github.io/skyfront/campaign-pv.html) · [Codex brief](briefs/campaign-pv.md). Seven acts, 28 shots, 165 s provisional. Documentation and workspace only. Lifeline still uses its own 11-beat chart. The film and Studio are not implemented in this handoff.
+
 ## Lifeline · reinforcement HUD
 
 On [8e05205](https://github.com/mastercook777/skyfront/commit/8e05205) the public fresh run reached the seventh assault. At 70 HP the repair prompt hid loaded cargo and drop instructions. Keep logistics ahead of repair throughout the relief flight. Added a priority regression and checked the drop prompt before releasing the second lift. Build and 927 unit tests passed. In a separate local flight AA reduced the pilot to 0 HP. The countdown returned Vanguard west at 150 HP with all four hostiles still present. The 414 online touch run passed portrait rotation, simultaneous movement and missiles, checkpoint return and isolated reset. Pages and the CNB mirror both passed. [Browser evidence and reruns](https://github.com/mastercook777/skyfront/actions/workflows/campaign-f0-review.yml).

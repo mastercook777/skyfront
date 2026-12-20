@@ -22,3 +22,10 @@ for(const m of campaign.matchAll(/href="#([^"]+)"/g))assert.ok(campaignIds.has(m
 for(const m of campaign.matchAll(/href="\.\/([^"]+)"/g)){const path=m[1].split(/[?#]/)[0];assert.ok(existsSync('public/'+path)||existsSync(path),'Missing campaign destination: '+path);}
 assert.ok(campaign.includes('href="./workspace.html#campaign"'),'Campaign return link missing');
 console.log('Workspace destinations and JS syntax verified');
+
+import {execFileSync} from 'node:child_process';
+assert.ok(ids.includes('campaign-pv'));
+assert.ok(campaign.includes('href="./campaign-pv.html"'));
+new Script(readFileSync('public/campaign-pv.js','utf8'));
+assert.ok(existsSync('docs/briefs/campaign-pv.md'));
+execFileSync(process.execPath,['scripts/sync-campaign-pv.mjs','--check'],{stdio:'inherit'});
