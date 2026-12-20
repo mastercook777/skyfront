@@ -1,6 +1,6 @@
-import {expect,it} from 'vitest';
+import {expect,it,vi} from 'vitest';
 import {project,acts,shots,at,end,byId,validate,en,zh,once} from './edit';
-import {stemPaths} from './stems';
+import {ReviewStems,stemPaths} from './stems';
 import {cues} from './mix';
 import {setup} from './registry';
 import {Journal,PV_KEY,LIFE_KEY,fresh} from '../lifeline-save';
@@ -54,4 +54,31 @@ it('changes only the score on the 175 second cut and leaves the opening unscored
    expect(paths.filter(s=>s.bus==='music').map(s=>s.path)).toEqual(i?['./pv-review/'+v+'/music-'+id+'.mp3']:[]);
   }
  });
+});
+
+it('keeps voices through one delayed drawing frame and realigns lasting drift',async()=>{
+ const start=vi.fn(),stop=vi.fn();
+ const ctx={
+  currentTime:0,
+  decodeAudioData:async()=>({duration:34.25}),
+  createBufferSource:()=>({start,stop,connect:(node:GainNode)=>node}),
+  createGain:()=>({connect:vi.fn(),gain:{
+   setValueAtTime:vi.fn(),linearRampToValueAtTime:vi.fn(),
+   cancelScheduledValues:vi.fn(),setTargetAtTime:vi.fn()
+  }})
+ };
+ vi.stubGlobal('location',{search:''});
+ vi.stubGlobal('fetch',async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(0)}));
+ const stems=new ReviewStems(ctx as unknown as AudioContext,new Map(),vi.fn());
+ try{
+  await stems.ready(at(119));
+  const tick=(audio:number,time:number)=>{
+   ctx.currentTime=audio;
+   stems.update(at(time),time,new Map());
+  };
+  tick(0,119);tick(6.25,125.026);tick(6.29,125.276);
+  expect(start).toHaveBeenCalledTimes(3);expect(stop).not.toHaveBeenCalled();
+  tick(7.5,126);tick(7.64,126.14);
+  expect(start).toHaveBeenCalledTimes(6);expect(stop).toHaveBeenCalledTimes(3);
+ }finally{stems.dispose();vi.unstubAllGlobals()}
 });

@@ -1,4 +1,4 @@
-# Current handoff — v0.5.419
+# Current handoff — v0.5.420
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -13,7 +13,7 @@ Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [
 ## Campaign PV · R2 picture and R3 score · 2026-12-20
 
 [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en) · [Title](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&lang=en) · [record](https://mastercook777.github.io/skyfront/campaign-pv.html#record) · [production notes](modules/campaign-pv.md). The working cut is 175 s with all seven acts and 28 original shot IDs. Add cut=165 for R1.
-[New score](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&shot=05&listen=music) · [Full mix](https://mastercook777.github.io/skyfront/pv-review/r3/preview.mp3). Use the score buttons to compare sampled orchestration and the R2 sketch on the same frame. Keep R2 Foley and opt-in plates. No narration or radio has been integrated. Await the Ash team's approved performance before mixing to voice. Only the review routes use the new cue. Local build, 936 tests and decoded timing passed. Producer listening and physical phones pending.
+[New score](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&shot=05&listen=music) · [Full mix](https://mastercook777.github.io/skyfront/pv-review/r3/preview.mp3). Use the score buttons to compare sampled orchestration and the R2 sketch on the same frame. Keep R2 Foley and opt-in plates. No narration or radio has been integrated. Await the Ash team's approved performance before mixing to voice. Only the review routes use the new cue. A slow hangar frame no longer triggers two audible clock corrections. Check the warm cut at 125 seconds on a cold cache. Producer listening and physical phones pending.
 
 ## Lifeline · public recheck on v0.5.416
 

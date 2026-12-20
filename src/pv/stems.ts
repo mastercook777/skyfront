@@ -2,7 +2,7 @@ import {acts,type Shot} from './edit';
 import type {Bus} from './mix';
 
 type Stem={controller:AbortController,buffer?:AudioBuffer,pending?:Promise<void>};
-type Voice={src:AudioBufferSourceNode,level:GainNode,origin:number};
+type Voice={src:AudioBufferSourceNode,level:GainNode,origin:number,driftSince?:number};
 export const layers=['music','air','fx'] as const;
 export type Score='r2'|'r3';
 export const selectedScore=():Score=>new URLSearchParams(location.search).get('score')==='r2'?'r2':'r3';
@@ -79,8 +79,14 @@ export class ReviewStems{
    if(!buffer||position<0||position>=buffer.duration)return;
    valid.add(key);
    const old=this.voices.get(key);
-   if(old&&Math.abs(now-old.origin-position)<.145)return;
-   if(old)this.release(key,old);
+   if(old){
+    // A slow first draw can leave this frame's timestamp stale. The next
+    // frame catches up. Only resync persistent drift, never a single stall.
+    if(Math.abs(now-old.origin-position)<.145){old.driftSince=undefined;return}
+    old.driftSince??=now;
+    if(now-old.driftSince<.12)return;
+    this.release(key,old);
+   }
    const level=this.ctx.createGain(),src=this.ctx.createBufferSource();
    level.gain.setValueAtTime(0,now);level.gain.linearRampToValueAtTime(1,now+.013);
    src.buffer=buffer;src.connect(level).connect(this.gains.get(bus)!);

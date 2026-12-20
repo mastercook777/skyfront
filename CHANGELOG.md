@@ -1,3 +1,7 @@
+## v0.5.420 — PV playback
+
+- Keep sustained notes intact through a late frame on the cut to the hangar. Realign the audio only when the drift persists.
+
 ## v0.5.419 — The Sky We Shared · Chamber score
 
 - Reorchestrate the 175-second review cut with sampled acoustic instruments. Compare the new cue with the original sketch in Studio without restarting the picture.
