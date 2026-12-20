@@ -6,7 +6,10 @@ test('Campaign title, persistent preparation, actual SIM snapshot and isolated F
  await page.goto('/?preview=campaign');
  const hub=page.locator('#hangar'),game=page.locator('#game');
  await expect(page.locator('#title-campaign')).toBeVisible({timeout:45000});
- await expect(page.locator('#title-start')).toHaveText(/FREE PLAY/);
+ await expect(page.locator('#title-menu .title-action')).toHaveText(['CAMPAIGN','FREE PLAY','REPLAY OP','OPTIONS']);
+ await expect(page.locator('#title-database,#title-database-panel')).toHaveCount(0);
+ const positions=await page.locator('#title-menu .title-action').evaluateAll(es=>es.map(e=>({top:(e as HTMLElement).offsetTop,h:(e as HTMLElement).offsetHeight,w:(e as HTMLElement).offsetWidth})));
+ expect(positions[0].top+positions[0].h).toBeLessThan(positions[1].top);expect(positions[1].top+positions[1].h).toBeLessThan(positions[2].top);expect(positions[2].top).toBe(positions[3].top);
  await page.screenshot({path:testInfo.outputPath('title.png')});
  await page.locator('#title-campaign').click();
  await expect(hub).toHaveAttribute('data-ready','true',{timeout:45000});

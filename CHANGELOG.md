@@ -1,3 +1,7 @@
+## v0.5.413 — Focused Title navigation
+
+- Remove the redundant Database action and catalogue dialog from both Title variants; keep unit assets and existing outfitting screens. Campaign review remains opt-in. Preserve OP artwork, cue timing and paired Replay OP / Options row.
+
 ## v0.5.412 — Campaign preparation review
 
 - Independent Campaign / Free Play Title review, shared Wayfarer Hub with mission briefing, roster and persistent research/refit. Confirmed review loadout enters the actual SIM; no canon rewards or Free Play changes.

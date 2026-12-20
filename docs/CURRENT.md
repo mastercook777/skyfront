@@ -1,6 +1,10 @@
-# Current handoff — v0.5.412
+# Current handoff — v0.5.413
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Title navigation · 2026-12-20
+
+Producer removes the top-level Database; the existing unit references remain in Hangar and army loadouts. Normal Title: Start Game, Replay OP, Options. Campaign review: Campaign, Free Play, Replay OP, Options. No change to entry promotion or locked art.
 
 ## Campaign preparation · 2026-12-20
 

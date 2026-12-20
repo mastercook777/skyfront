@@ -271,3 +271,6 @@ C03: producer requests real-game trial rather than simulated result. Root `?comm
 
 
 A2 KEY promotion (2026-12-15): producer accepts Vanguard flight paint/seams; use shared production adapter in all 3D shots and R7 02/03 on existing formation/descent/callback/Title paths, including legacy OP. Keep live sortie solo, rival geometry, choreography, audio, painted launch art and registered warm/violet plume anchors unchanged. No new unit gameplay.
+
+## Title navigation simplification · 2026-12-20
+Producer removes the redundant Database from both Title variants. Preserve the approved logo, portraits, audio and timing; regular Start Game followed by paired Replay OP / Options, review Campaign then Free Play followed by that pair. Both utilities retain the third cue. Unit reference remains in existing Hangar and army loadout; no new database route or Campaign promotion.

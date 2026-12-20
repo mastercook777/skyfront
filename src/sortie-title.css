@@ -38,9 +38,6 @@
 .title-panel-footer{padding:9px 12px;border-top:1px solid #455c70;display:flex;justify-content:flex-end}
 .title-panel button{background:#263e54;border:1px solid #718ba2;border-radius:2px;min-height:36px;padding:7px 12px;color:#eff5fa;font:700 12px/1.15 system-ui,sans-serif;touch-action:manipulation;justify-content:center}
 .title-panel button:hover,.title-panel button:focus-visible{background:#375871}
-.title-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
-.title-catalog-card{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:7px 4px;background:linear-gradient(160deg,#344959,#1d2a36 60%);border:1px solid #536b7e;text-align:center;font-size:11px;color:#dce9f3}
-.title-catalog-card img{display:block;width:100%;height:74px;object-fit:contain}
 .title-option-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:47px;border-bottom:1px solid #344c60;font-size:12px;letter-spacing:.04em}
 .title-option-row button{min-width:116px}
 #title-option-status{margin:8px 0 0;color:#b9d2e5;font-size:11px;min-height:1em}
@@ -90,9 +87,9 @@ html[data-sortie-rotation="clockwise"] .title-panel-body{touch-action:none}
 #entry-fallback{font:700 11px system-ui,sans-serif;color:#c4ddec;text-decoration:underline;padding:10px}
 @media(prefers-reduced-motion:reduce){.entry-loading-rail::after{animation:none;width:100%}}
 
-/* P4.3 split final menu row without shifting approved logo, cast or first two actions. */
+/* Split utility row; gameplay actions remain full-width. */
 #title-menu{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1cqw}
-#title-start,#title-database{grid-column:1/-1}
+#title-start,#title-campaign{grid-column:1/-1}
 #title-menu #title-replay,#title-menu #title-options{grid-row:3;font-size:clamp(8px,1.55cqw,18px);letter-spacing:.045em;padding:0 4% 0 17%}
 #title-replay .title-action-icon,#title-options .title-action-icon{left:7%;width:13%}
 #op-sound{position:absolute;z-index:8;left:2.5%;bottom:4.2%;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;background:none;border:0;border-radius:0;color:#d7e6ef;isolation:isolate;touch-action:manipulation;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 2px 3px #08131d80)}
@@ -108,10 +105,9 @@ html[data-sortie-rotation="clockwise"] .title-panel-body{touch-action:none}
 #stage #animatic-title #title-logo{top:40%;left:49%;right:auto;width:46%;bottom:auto}
 #stage #animatic-title #title-pilot{left:-5%;right:auto;top:auto;bottom:0;width:39%;height:91%}
 #stage #animatic-title #title-operator{left:17%;right:auto;top:auto;bottom:0;width:35%;height:81%}
-#stage #animatic-title #title-menu{position:absolute;display:block;left:52.5%;right:auto;top:69.5%;bottom:4%;width:39%;height:auto;z-index:5}
-#stage #title-menu .title-action{position:absolute;box-sizing:border-box;left:0;right:auto;top:0;bottom:auto;width:100%;height:35.56%;margin:0}
-#stage #title-menu #title-database{top:39.33%;height:28.45%}
-#stage #title-menu #title-replay,#stage #title-menu #title-options{top:71.55%;height:28.45%;width:48.72%}
+#stage #animatic-title #title-menu{position:absolute;display:block;left:52.5%;right:auto;top:69.5%;bottom:12.5%;width:39%;height:auto;z-index:5}
+#stage #title-menu .title-action{position:absolute;box-sizing:border-box;left:0;right:auto;top:0;bottom:auto;width:100%;height:52.35%;margin:0}
+#stage #title-menu #title-replay,#stage #title-menu #title-options{top:58%;height:42%;width:48.72%}
 #stage #title-menu #title-options{left:51.28%}
 @container(max-width:600px){
  #stage #animatic-title #title-logo{top:39.5%}
@@ -131,9 +127,8 @@ html[data-sortie-mode="game"] #app{background:#07101b}
 @container(max-width:600px){#stage[data-cast-review^="v2-breeze"] #animatic-title #title-pilot[data-crest]{height:93.171875%}}
 #stage[data-cast-review^="v2-breeze"] #animatic-title .title-shade{background:linear-gradient(0deg,#081624e0,transparent 47%),linear-gradient(100deg,#09234890,transparent 62%)}
 
-/* Campaign entry review: preserve accepted title art and give each mode a full-width action. */
-#stage[data-campaign-preview] #animatic-title #title-menu{top:64%;bottom:3%}
-#stage[data-campaign-preview] #title-menu #title-campaign{top:0;height:25%}
-#stage[data-campaign-preview] #title-menu #title-start{top:27%;height:22%}
-#stage[data-campaign-preview] #title-menu #title-database{top:51%;height:22%}
-#stage[data-campaign-preview] #title-menu :is(#title-replay,#title-options){top:75%;height:25%}
+/* Campaign review uses the approved three-row envelope without the catalogue. */
+#stage[data-campaign-preview] #animatic-title #title-menu{bottom:4%}
+#stage[data-campaign-preview] #title-menu #title-campaign{top:0;height:35.56%}
+#stage[data-campaign-preview] #title-menu #title-start{top:39.33%;height:28.45%}
+#stage[data-campaign-preview] #title-menu :is(#title-replay,#title-options){top:71.55%;height:28.45%}

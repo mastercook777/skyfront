@@ -19,10 +19,10 @@ test('release-atomic Title layout in WebKit portrait and landscape',async({page}
    const logo=document.getElementById('title-logo')!;logo.style.setProperty('--reveal','1');
    (document.getElementById('title-logo-art') as HTMLImageElement).src='./op/title/skyfront-logo-a-r6.svg';
    const box=(id:string)=>{const e=document.getElementById(id)!;return {x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight};};
-   return {w:stage.clientWidth,h:stage.clientHeight,logo:box('title-logo'),pilot:box('title-pilot'),menu:box('title-menu'),start:box('title-start'),db:box('title-database'),replay:box('title-replay'),options:box('title-options')};
+   return {w:stage.clientWidth,h:stage.clientHeight,logo:box('title-logo'),pilot:box('title-pilot'),menu:box('title-menu'),start:box('title-start'),replay:box('title-replay'),options:box('title-options')};
   },{w,h});
   expect(g.logo.x/g.w).toBeCloseTo(.49,1);expect(g.logo.y/g.h).toBeCloseTo(.40,1);expect(g.pilot.x/g.w).toBeCloseTo(-.05,1);
-  expect(g.menu.y/g.h).toBeCloseTo(.695,1);expect(g.start.w).toBeGreaterThan(g.replay.w*1.8);expect(g.start.w).toBe(g.db.w);
+  expect(g.menu.y/g.h).toBeCloseTo(.695,1);expect(g.start.w).toBeGreaterThan(g.replay.w*1.8);expect(g.replay.y).toBeGreaterThan(g.start.y+g.start.h-1);
   expect(g.replay.y).toBe(g.options.y);expect(g.replay.x+g.replay.w).toBeLessThan(g.options.x);expect(g.options.y+g.options.h).toBeLessThanOrEqual(g.menu.h+1);
   await page.screenshot({path:'test-results/webkit-title-'+w+'.png'});
  }
