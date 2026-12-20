@@ -1,0 +1,35 @@
+[
+  {
+    "id": "CG04",
+    "shot": "07",
+    "width": 1921,
+    "height": 819,
+    "source": "Original ImageGen concept / Skyfront",
+    "revision": "R2",
+    "approval": "Review only",
+    "sourceSha256": "e3fed3448576749c9d15ccf049a483e7576d8fa7edde358f112905677af09a96",
+    "reviewSha256": "4f7182a1eab3f403db7db78a4427ad7bbf3f3571f27f6a2581224ed33fcc684d"
+  },
+  {
+    "id": "CG08",
+    "shot": "14",
+    "width": 1672,
+    "height": 941,
+    "source": "Original ImageGen concept / Skyfront",
+    "revision": "R2",
+    "approval": "Review only",
+    "sourceSha256": "73db0291340e4669520424113a9940e21606b768440d5d205a98c19676222ec0",
+    "reviewSha256": "b8f7b510d1d22a823d4e856185013f4bc84974aa585b08d9ddac1c6ad686f887"
+  },
+  {
+    "id": "CG12",
+    "shot": "22",
+    "width": 1671,
+    "height": 941,
+    "source": "Original ImageGen concept / Skyfront",
+    "revision": "R2",
+    "approval": "Review only",
+    "sourceSha256": "6f753b47c28c5ae135400dc11642d3a5f1a8d152b42077db91c1ddc1e2654742",
+    "reviewSha256": "f6845340478c2223c645d30f0968e2fdbfcbf937ab708b5776e6caebe3576f72"
+  }
+]

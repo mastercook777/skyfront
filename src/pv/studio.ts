@@ -1,5 +1,6 @@
+import {mountArt} from './art';
 import {SceneScope} from '../scene-scope';
-import {acts,at,byId,clock,end,en,shots,validate,zh,type Shot} from './edit';
+import {legacy,acts,at,byId,clock,end,en,shots,validate,zh,type Shot} from './edit';
 import {buses,type Bus} from './mix';
 import {setup} from './registry';
 import {Player} from './player';
@@ -11,25 +12,36 @@ const el=<T extends HTMLElement=HTMLButtonElement>(id:string)=>document.getEleme
 const url=new URL(location.href),first=byId((url.searchParams.get('shot')??'01').padStart(2,'0'))??shots[0];
 const names=['旁白','无线电','音乐','环境','特效'];
 root.innerHTML=`
-<header><b>◢ &nbsp; SKYFRONT <i>/</i> PV STUDIO</b><small>R1　·　v${build}</small><nav><a href="./campaign-pv.html">制作记录 ↗</a><a href="./?preview=lifeline-pv">联调 Lifeline ↗</a></nav></header>
+<header><b>◢ &nbsp; SKYFRONT <i>/</i> PV STUDIO</b><small>${legacy?"R1 · 165 s":"R2 · 175 s"}　·　v${build}</small><nav><a href="./campaign-pv.html">制作记录 ↗</a><a id="link-life" href="./?preview=lifeline-pv">联调 Lifeline ↗</a></nav></header>
 <div class="workspace"><section>
 <div id="screen"><canvas aria-label="我们曾共享的天空"></canvas><button id="poster"><span>SKYFRONT　 /　 CAMPAIGN PROLOGUE</span><strong>我们曾共享的天空</strong><span>THE SKY WE SHARED</span><b>▶　开始试映</b></button></div>
 <div class="transport"><button id="prev" title="上一镜">|◀</button><button id="back" title="退一帧">−1f</button><button id="play">播放</button><button id="step" title="进一帧">+1f</button><button id="next" title="下一镜">▶|</button><output id="tc"></output><button id="loop">单镜循环</button><button id="mute">静音</button><button id="full">全屏</button></div>
 <input id="scrub" type="range" aria-label="时间轴" min="0" max="${end}" step=".001" value="0">
 <div id="cuts">${shots.map(s=>`<button data-id="${s.id}" style="flex-grow:${s.end-s.start}" title="${s.name}">${s.id}</button>`).join('')}</div>
 <div class="caption"><strong id="shot"></strong><small id="range"></small><button id="restart">从头连播</button><select id="sub" aria-label="字幕"><option>中文母稿</option><option>关闭字幕</option><option>English</option></select></div>
-<p id="note" role="status">字幕审阅版　·　正式旁白、无线电和配乐待制作</p>
+<p id="note" role="status">${legacy?'R1 · 初版对照':'R2 · 原创配乐与拟音试混　/　英文录音待接入'}</p>
 </section>
-<aside><h3>分幕 <em>01 — 07</em></h3><div id="acts">${acts.map(a=>`<button data-act="${a.id}">${a.title}</button>`).join('')}</div>
-<h3>镜头资产 <em>PV-R1</em></h3><p id="axis"></p><div id="assets"></div>
+<aside><div id="editions"><a id="compare"></a>${legacy?'':'<a href="./pv-review/r2/preview.mp3">纯声音 ↗</a>'}</div>
+${legacy?'':'<div id="mixes"><button data-listen="all" aria-pressed="true">全混</button><button data-listen="music">配乐</button><button data-listen="foley">拟音</button></div>'}
+${legacy?'':'<button id="art-open">原画对照　·　自由港与机场 ↗</button>'}<h3>分幕 <em>01 — 07</em></h3><div id="acts">${acts.map(a=>`<button data-act="${a.id}">${a.title}</button>`).join('')}</div>
+<h3>镜头资产 <em>${legacy?"PV-R1":"PV-R2"}</em></h3><p id="axis"></p><div id="assets"></div>
 <h3>试听 <em>独立分轨</em></h3>
-${buses.map((id,i)=>`<label>${names[i]}<input aria-label="${names[i]}" type="range" data-bus="${id}" min="0" max="1" step=".01" value="1"><span>${i<3?'待录':'已接入'}</span></label>`).join('')}
+${buses.map((id,i)=>`<label>${names[i]}<input aria-label="${names[i]}" type="range" data-bus="${id}" min="0" max="1" step=".01" value="1"><span>${i<2?'待录':legacy?(i===2?'待作':'R1'):'试混'}</span></label>`).join('')}
 <details><summary>本地试换素材</summary><p>仅当前页面有效。透明图按当前镜头叠加，音频从全片零点对齐。字幕 JSON 使用 start、end（秒）、text、track（0/1/2）。</p>
 <select id="kind"><option value="image">本镜图片</option><option value="sub">字幕 JSON</option>${buses.map((v,i)=>`<option value="${v}">${names[i]}</option>`).join('')}</select>
 <input id="file" type="file" accept="image/png,image/webp,image/jpeg,application/json,audio/*"><button id="clear">还原原版</button></details>
 <button id="report">导出试映报告 ↓</button></aside></div>`;
 const canvas=root.querySelector('canvas')!,slider=el<HTMLInputElement>('scrub'),sub=el<HTMLSelectElement>('sub');
 const note=(s:string)=>el('note').textContent=s;
+const links=()=>{
+ const compare=el<HTMLAnchorElement>('compare'),other=new URL(url);other.searchParams.delete('art');
+ other.searchParams.set('cut',legacy?'175':'165');other.searchParams.delete('listen');
+ compare.href=other.href;compare.textContent=legacy?'切换 175 秒新版 ↗':'对照 165 秒原版 ↗';
+ const life=new URL('./?preview=lifeline-pv',url);
+ if(legacy)life.searchParams.set('cut','165');
+ if(url.searchParams.get('lang')==='en')life.searchParams.set('lang','en');
+ el<HTMLAnchorElement>('link-life').href=life.href;
+};
 let last='',trial=zh;
 const poster=el('poster');
 poster.hidden=first.id!=='01';
@@ -38,7 +50,7 @@ function show(s:Shot){
  el('play').textContent=player.playing?'暂停':'播放';
  el('mute').ariaPressed=String(player.muted);
  if(last===s.id)return;
- last=s.id;url.searchParams.set('shot',last);history.replaceState(null,'',url);
+ last=s.id;url.searchParams.set('shot',last);history.replaceState(null,'',url);links();
  for(const b of root.querySelectorAll<HTMLButtonElement>('[data-id],[data-act]'))b.ariaPressed=String(b.dataset.id===last||b.dataset.act===s.act);
  el('shot').textContent=s.id+'　'+s.name;
  el('range').textContent=clock(s.start)+' – '+clock(s.end);
@@ -51,6 +63,7 @@ function show(s:Shot){
 const player=new Player(owner,canvas,show,()=>note('试映结束 · 可从头连播或选择任意镜头'),err=>note('载入失败，请刷新或改看其他镜头 · '+err));
 if(url.searchParams.get('lang')==='en'){player.subtitles=en;sub.selectedIndex=2}
 player.seek(first.start);
+if(!legacy){mountArt(()=>{if(player.playing)player.pause()});url.searchParams.delete('art')}
 function toggle(){poster.hidden=true;if(player.playing)player.pause();else player.play()}
 function jump(t:number){poster.hidden=true;player.seek(t)}
 poster.onclick=el('play').onclick=canvas.onclick=toggle;
@@ -72,9 +85,28 @@ slider.oninput=()=>{const target=slider.valueAsNumber;dragging||=player.playing;
 const endDrag=()=>{if(dragging)player.play();dragging=false};
 slider.onchange=endDrag;slider.onpointercancel=endDrag;
 el('screen').addEventListener('dblclick',()=>{if(el('screen').classList.contains('expanded'))el('screen').classList.remove('expanded')});
-sub.onchange=()=>{player.subtitles=sub.selectedIndex===0?zh:sub.selectedIndex===1?[]:sub.selectedIndex===2?en:trial;url.searchParams.set('lang',sub.selectedIndex===2?'en':'zh');history.replaceState(null,'',url);player.seek(player.time)};
-for(const input of root.querySelectorAll<HTMLInputElement>('[data-bus]'))input.oninput=()=>player.sound()?.set(input.dataset.bus as Bus,+input.value);
+sub.onchange=()=>{player.subtitles=sub.selectedIndex===0?zh:sub.selectedIndex===1?[]:sub.selectedIndex===2?en:trial;url.searchParams.set('lang',sub.selectedIndex===2?'en':'zh');history.replaceState(null,'',url);links();player.seek(player.time)};
+for(const input of root.querySelectorAll<HTMLInputElement>('[data-bus]'))input.oninput=()=>{
+ player.sound()?.set(input.dataset.bus as Bus,+input.value,!player.playing);
+ for(const b of mixes)b.ariaPressed='false';
+ url.searchParams.delete('listen');history.replaceState(null,'',url);
+};
+const mixes=[...root.querySelectorAll<HTMLButtonElement>('[data-listen]')];
+function listen(mode:string){
+ const enabled=mode==='music'?['music']:mode==='foley'?['air','fx']:buses;
+ for(const b of mixes)b.ariaPressed=String(b.dataset.listen===mode);
+ for(const input of root.querySelectorAll<HTMLInputElement>('[data-bus]')){
+  input.value=enabled.includes(input.dataset.bus as Bus)?'1':'0';
+  player.sound()?.set(input.dataset.bus as Bus,+input.value,!player.playing);
+ }
+ url.searchParams.set('listen',mode);history.replaceState(null,'',url);links();
+ note(mode==='music'?'配乐独听 · 05 镜轮轨后进入，战争纪年和通讯留白':mode==='foley'?'环境与动作独听 · 不含配乐':'全混 · 人声待接入');
+}
+for(const b of mixes)b.onclick=()=>listen(b.dataset.listen!);
+const initial=url.searchParams.get('listen');
+if(!legacy&&(initial==='music'||initial==='foley'))listen(initial);
 owner.events(window).addEventListener('keydown',e=>{
+ if(document.querySelector('dialog[open]'))return;
  if(e.target instanceof HTMLElement&&e.target.matches('input,button,select,summary'))return;
  if(e.key===' '){e.preventDefault();toggle()}
  if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);
@@ -100,7 +132,7 @@ file.onchange=async()=>{
 };
 el('clear').onclick=()=>location.reload();
 el('report').onclick=()=>{
- const report={build,shot:last,time:player.time,tc:clock(player.time),assets:shots.map(setup),trials,track:sub.value,muted:player.muted,...player.stats()};
+ const report={build,edition:legacy?"R1":"R2",duration:end,shot:last,time:player.time,tc:clock(player.time),assets:shots.map(setup),trials,track:sub.value,muted:player.muted,...player.stats()};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
  a.download='PV-'+build+'-'+last+'.json';a.click();const revoke=()=>URL.revokeObjectURL(a.href);owner.own(revoke);owner.later(revoke,1200);
 };

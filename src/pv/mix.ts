@@ -1,5 +1,6 @@
 import {audioContext} from '../runtime-audio';
-import {byId,smooth,type Shot} from './edit';
+import {ReviewStems} from './stems';
+import {legacy,byId,smooth,type Shot} from './edit';
 export const buses=['voice','radio','music','air','fx'] as const;
 export type Bus=typeof buses[number];
 export type Cue={id:string,start:number,clip:string,bus:Bus,level:number};
@@ -12,6 +13,7 @@ export const cues:Cue[]=[
  [24,.66,'carriage'],[25,2,'ping'],[26,4,'click'],[26,8,'lift'],[26,10,'ping'],[27,1.8,'ping'],[28,.04,'ping'],[28,4.62,'click'],[28,6.1,'ping']
 ].map(([n,offset,clip],i)=>({id:'sound.'+n+'.'+i,start:when(+n)+(+offset),clip:String(clip),level:.48,bus:'fx'}));
 export class Mix{
+ private stems?:ReviewStems;
  private ctx=audioContext();
  private master=this.ctx.createGain();
  private gains=new Map<Bus,GainNode>();
@@ -30,6 +32,7 @@ export class Mix{
   const c=this.ctx;
   this.master.gain.value=mute?0:.82;this.master.connect(c.destination);
   for(const key of buses){const g=c.createGain();g.connect(this.master);this.gains.set(key,g)}
+  if(!legacy){this.stems=new ReviewStems(c,this.gains,this.error);return}
   const synth=(id:string,len:number,fn:(x:number,noise:number)=>number)=>{
    const b=c.createBuffer(1,Math.ceil(24000*len),24000),d=b.getChannelData(0);
    let seed=2789,l=0;
@@ -47,14 +50,21 @@ export class Mix{
   this.engine.connect(this.thrust).connect(this.gains.get('fx')!);
   this.engine.start();this.wind.start();
  }
+ ready(s:Shot){return this.stems?.ready(s)}
  warm(s:Shot){
+  if(this.stems)return this.stems.warm(s);
   for(const e of cues)if(e.start>=s.start-3&&e.start<s.end+6&&!this.clips.has(e.clip)){
    const id=e.clip;
    this.clips.set(id,this.clips.get('click')!);
    void fetch('./op/audio/deck-'+id+'-331.wav',{signal:this.controller.signal}).then(r=>{if(!r.ok)throw Error(id);return r.arrayBuffer()}).then(b=>this.ctx.decodeAudioData(b)).then(b=>{if(!this.controller.signal.aborted)this.clips.set(id,b)}).catch(()=>{if(!this.controller.signal.aborted)this.error('Foley '+id)});
   }
  }
- set(bus:Bus,value:number){this.gains.get(bus)!.gain.setTargetAtTime(value,this.ctx.currentTime,.01)}
+ set(bus:Bus,value:number,instant=false){
+  const gain=this.gains.get(bus)!.gain,now=this.ctx.currentTime;
+  gain.cancelScheduledValues(now);
+  if(instant)gain.setValueAtTime(value,now);
+  else gain.setTargetAtTime(value,now,.01);
+ }
  mute(value:boolean){this.master.gain.setTargetAtTime(value?0:.82,this.ctx.currentTime,.01)}
  async swap(bus:Bus,file:File){
   const b=await this.ctx.decodeAudioData(await file.arrayBuffer());
@@ -68,6 +78,7 @@ export class Mix{
   this.sources.set(id,o);o.start(0,offset);
  }
  update(s:Shot,t:number,p:number){
+  if(this.stems)return this.stems.update(s,t,this.files);
   const c=this.ctx,n=+s.id,over=n===3||n===16;
   const power=over?.16-.12*p:n===1?.034*p:n===2?.04+.048*p:n===4?.033:n===23?.067:n===9?.062*(1-p):n===21?.077:0;
   const wing=n===16?.085*smooth(p,.28,.59):0;
@@ -82,11 +93,12 @@ export class Mix{
   this.active=true;this.last=t;
  }
  pause(){
+  if(this.stems)return this.stems.pause();
   for(const n of [this.breeze,this.thrust]){n.gain.cancelScheduledValues(this.ctx.currentTime);n.gain.value=0}
   for(const o of this.sources.values()){o.stop();o.disconnect()}this.sources.clear();this.active=false;
  }
  dispose(){
-  this.controller.abort();this.pause();this.wind.stop();this.engine.stop();this.master.disconnect();
+  this.controller.abort();this.pause();if(this.stems)this.stems.dispose();else{this.wind.stop();this.engine.stop()}this.master.disconnect();
   this.files.clear();this.clips.clear();
  }
 }

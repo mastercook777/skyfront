@@ -1,0 +1,74 @@
+[
+  {
+    "id": "PV01_AIR",
+    "seconds": 8,
+    "prompt": "One large civilian turboprop transport in level flight passing overhead, gentle distant approach, broad propeller hum, warm resonant pass and receding tail, isolated exterior. Sound effect only, no voice, speech or music.",
+    "seed": 41600
+  },
+  {
+    "id": "PV01_RAIL",
+    "seconds": 7,
+    "prompt": "Heavy loaded freight train rolling at a steady moderate speed across regular rail joints. Distinct paired wheel clacks over a low rolling steel rumble, no horn. Sound effect only, no voice, speech or music.",
+    "seed": 41601
+  },
+  {
+    "id": "PV01_PORT",
+    "seconds": 5,
+    "prompt": "One distant low resonant freighter horn blowing across a wide sheltered harbor. Single soft sustained call with a long natural water reflection tail. Sound effect only, no voice, speech or music.",
+    "seed": 41602
+  },
+  {
+    "id": "PV01_CHAIN",
+    "seconds": 4,
+    "prompt": "Heavy ship anchor chain pays out through a steel hawse pipe, slow uneven iron link impacts with deep friction ending in a hard stop. Sound effect only, no voice, speech or music.",
+    "seed": 41603
+  },
+  {
+    "id": "PV01_ESCORT",
+    "seconds": 5,
+    "prompt": "Single military jet crossing quickly at close range, sharp intake whine building into a heavy air rush, rapid Doppler fall and short receding tail. Sound effect only, no voice, speech or music.",
+    "seed": 41604
+  },
+  {
+    "id": "PV01_BLAST",
+    "seconds": 6,
+    "prompt": "One very distant heavy detonation heard across open water, soft low rolling pressure wave with a long muffled decay, no sharp close crack. Sound effect only, no voice, speech or music.",
+    "seed": 41605
+  },
+  {
+    "id": "PV01_HYD",
+    "seconds": 6,
+    "prompt": "Isolated large industrial hydraulic actuator lifting a steel load. Straining pump rises, smooth heavy piston travel, sustained pressure hiss, then unloads slowly. Sound effect only, no voice, speech or music.",
+    "seed": 41606
+  },
+  {
+    "id": "PV01_LOCK",
+    "seconds": 2,
+    "prompt": "One massive steel locking bolt slides forward under spring pressure, bright sliding steel scrape then a low solid double clunk and short chassis resonance. Sound effect only, no voice, speech or music.",
+    "seed": 41607
+  },
+  {
+    "id": "PV01_HANGAR",
+    "seconds": 9,
+    "prompt": "Quiet aircraft carrier maintenance hangar interior, broad distant ventilation fans, diffuse metallic reflections, steady low machinery ambience, empty space. Sound effect only, no voice, speech or music.",
+    "seed": 41608
+  },
+  {
+    "id": "PV01_HELM",
+    "seconds": 2.5,
+    "prompt": "Close foley of a hard flight helmet lowering over padded fabric, soft cloth friction, firm muted rim contact and a small buckle click. Sound effect only, no voice, speech or music.",
+    "seed": 41609
+  },
+  {
+    "id": "PV01_COMMS",
+    "seconds": 1.2,
+    "prompt": "Isolated analog aircraft radio squelch opening, brief band-limited noise burst, relay tick, then settles to very soft carrier hiss. Sound effect only, no voice, speech or music.",
+    "seed": 41610
+  },
+  {
+    "id": "PV01_POWER",
+    "seconds": 3,
+    "prompt": "Heavy electrical contactor clicks shut, cockpit electronics energize with a short ascending inverter whine settling to a quiet stable hum. Sound effect only, no voice, speech or music.",
+    "seed": 41611
+  }
+]

@@ -2,16 +2,20 @@
 
 2026-12-20 · V0.1。范围为《我们曾共享的天空》。[导演母稿](../narrative/PV.md)拥有中文台词、镜号、画面与预排时间，[英文表演稿 V1.0](../narrative/PV-EN.md)提供英文旁白和无线电，[Codex 委托](../briefs/campaign-pv.md)定义执行与交付。[研发记录](https://mastercook777.github.io/skyfront/campaign-pv.html)与[逐镜 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html)分开。适用 [Campaign](campaign.md)、[美术方向](art-direction.md)、[2D](hud-art.md)、[Voice Lab](voice-lab.md) 与 [资产登记](../../art/README.md)。
 
-## R1 · 0.5.416 审阅版
+## R2 · 0.5.418 审阅版
+
+175 秒是剪辑基准，07、08、11、12、13、18、28 镜分别延长 1、2、1、2、1、1、2 秒。中英文内容不变。英文逐句起止点相对于各幕，第一幕等待配音线交接，末幕留出旁白退场及引擎接管的空间。用 cut=165 查看旧版镜头与试音效，两个版本复用镜号和联调档。R1 实录仍在历史记录中。
+
+[自由港](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?shot=07&art=07)和[同机位机场对照](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?shot=14&art=14)为原创 ImageGen 构图候选。保留原始 PNG、生成来源和审阅 WebP 哈希，见 public/pv-review/r2/art.json。CG04 为宽幅整图，仍需拆层、补民航和横移余量。CG08 与 CG12 需复核飞机、机甲尺寸和透视，换掉航显占位条，分离旅客与玻璃反射。未获准前仅在 Studio 对照窗加载。
 
 [英文](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en) · [中文](https://mastercook777.github.io/skyfront/campaign-pv-studio.html) · [Title 联调](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&lang=en) · [文件登记](https://mastercook777.github.io/skyfront/campaign-pv-intake.json)。Studio 可加 `shot=03`，按全片秒数导入本地字幕数组，每条含 start、end、text、track（旁白 0、Rose 1、年轻 Ash 2）。音频使用从零点起的完整分轨，图片按本镜全幅透明层预览。还原或刷新丢弃试换。仅联调写入 skyfront.campaign.lifeline-pv.v1，工作台可单独重置。恢复使用 pv.version 和 pv.shot，beat 仅给旧图表。播放中失焦停画停声。
 
-`scripts/sync-campaign-pv.mjs` 同时派生中英阅读数据与 src/pv/cut.json，edit.ts 为两种语言分别排句。片长随导演稿更改，按幕伸缩预排点，录音到位后按表演调整句点。不要给音频变速。registry.ts 记录构图、动作、出血、光位与替代路径。预构建末尾 pv-intake.mjs 按运行文件生成哈希，代码换行统一 LF。原画按 1920×1080 加出血送审。正式文件仍经 art/README.md 逐件签收。
+`scripts/sync-campaign-pv.mjs` 同时派生中英阅读数据与 src/pv/cut.json，edit.ts 为两种语言分别排句。片长随导演稿更改，中文按幕伸缩预排点，录音到位后按表演调整句点。不要给音频变速。registry.ts 记录构图、动作、出血、光位与替代路径。预构建末尾 pv-intake.mjs 按运行文件生成哈希，代码换行统一 LF。原画按 1920×1080 加出血送审。正式文件仍经 art/README.md 逐件签收。
 
 - CG01–10、12 用引擎重构。城市和群众为程序景，港口、机场保留空间配准，近景材质与人群表演待原画。地图是示意，未定疆界留空。
 - 19／20 的掌心原点、横握轴和关节共享 service.ts 的 hand，切点镜头 (-0.82,-1.24,6.77) 指向 (0.1,0.46,0)，垂直 43°。救援抬梁、军用握持均为近摄候选。AIR、SHIP、ESCORT、RESCUE 待设计签收。21 用现役变形，23 配 R7，26 保留 072 图形。
 - CG13 暂用戴盔同伴与 Ash 的双人机库合成，CG14 采用两姿切换，CG15 用手绘盔层上移和已有座舱切镜。待补倚栏、无盔、笑容、转头、双手拿盔和扣盔的独立关键姿态。无新嘴形。
-- 音频为项目甲板拟音和本作程序风声、机械声、提示、远响。B2 录音仍在 Voice Lab 听审，未用配乐或替代人声。英文第五幕及通讯仍需真人试读定长，日期与战名保留候选。
+- R2 原创配乐和本地拟音按幕加载，详见 [声音记录](../audio-credits.md)。B2 录音仍在 Voice Lab 听审，未用替代人声。英文第五幕及通讯仍需真人试读定长，日期与战名保留候选。
 
 ## 责任与节奏
 

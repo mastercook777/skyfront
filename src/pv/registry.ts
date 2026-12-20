@@ -1,4 +1,4 @@
-import {shots,type Shot} from './edit';
+import {legacy,shots,type Shot} from './edit';
 const setups=[
  '黑场 · 中上云隙 / 末半秒透光','云内仰升 · 太阳左上 / 云体下沉','仰拍跟尾 · 近翼出画至远景 / 16 共用',
  '客舱眼平 · 固定舷窗遮罩 / 翼尖微颤','右移 · 前岩、列车、后山 / 火车出阴影','右移 · 夹臂转轴至吊架 / 焊花局部',
@@ -13,10 +13,10 @@ const setups=[
  '终端左遮 · 接讯后切正面 / 灰粉制服','徽章拉开 · 头盔上提至机库通电 / 中轴',
  '由断线下钻 · 西侧车队、塔、东站 / 示意切换','头盔近景至座舱接管 · 左上任务字版 / 硬切放行'
 ];
-const reuse:Record<string,string>={RIG:'Vanguard R4.3 / 近摄手为独立候选',R7:'R7 02 / 03',EMBLEM:'072 翼羽',SKY:'Sortie 天空 / 云海',COCKPIT:'现有戴盔与座舱切镜',REDSPAN:'关卡坐标 / 地图重绘',SFX:'甲板拟音与程序环境声'};
+const reuse:Record<string,string>={RIG:'Vanguard R4.3 / 近摄手为独立候选',R7:'R7 02 / 03',EMBLEM:'072 翼羽',SKY:'Sortie 天空 / 云海',COCKPIT:'现有戴盔与座舱切镜',REDSPAN:'关卡坐标 / 地图重绘',SFX:legacy?'甲板拟音与程序环境声':'R2 · 本地拟音与空间混音'};
 export function asset(id:string){
  const related=shots.filter(s=>s.ids.includes(id));
- return {id,version:'PV-R1',source:reuse[id]??(id.startsWith('CG')?'引擎重构 · 待独立原画':'程序候选 · 待审'),shots:related.map(s=>s.id),fallback:'航路图',seconds:related.reduce((v,s)=>v+s.end-s.start,0)};
+ return {id,version:!legacy&&id==='SFX'?'PV-R2':'PV-R1',source:reuse[id]??(id.startsWith('CG')?'引擎重构 · 待独立原画':'程序候选 · 待审'),shots:related.map(s=>s.id),fallback:'航路图',seconds:related.reduce((v,s)=>v+s.end-s.start,0)};
 }
 export function setup(s:Shot){
  return {shot:s.id,frame:'1920 × 1080',bleed:[3,5,7,8,9,11,16,23].includes(+s.id)?'两侧各 35%':'四边各 12%',light:+s.id===19?'左后':+s.id===17?'海平线':'左上',axis:setups[+s.id-1],assets:s.ids.map(asset)};

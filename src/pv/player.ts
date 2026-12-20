@@ -18,6 +18,8 @@ export class Player{
  private waiting=false;
  private pending=0;
  private serial=0;
+ private prepared='';
+ private audioRequest=0;
  private current='';
  private closed=false;
  private seen=new Set<string>();
@@ -41,7 +43,7 @@ export class Player{
   return this.mix;
  }
  pause(){
-  this.playing=false;this.owner.cancelFrame(this.pending);this.mix?.pause();this.stamp=0;
+  this.playing=false;this.audioRequest++;this.owner.cancelFrame(this.pending);this.mix?.pause();this.stamp=0;
   this.update(at(this.time));
  }
  play(){
@@ -52,7 +54,7 @@ export class Player{
   else if(!this.waiting)this.render();
  }
  seek(t:number){
-  this.owner.cancelFrame(this.pending);this.mix?.pause();this.stamp=0;
+  this.audioRequest++;this.owner.cancelFrame(this.pending);this.mix?.pause();this.stamp=0;
   this.time=Math.min(end,Math.max(0,t));this.render();
  }
  private error(err:unknown){
@@ -68,8 +70,7 @@ export class Player{
    this.picture.warm(+s.id).then(()=>{
     if(serial!==this.serial||this.closed)return;
     this.owner.clearLater(timer);this.current=s.id;this.waiting=false;
-    this.stamp=0;this.paint(s);
-    this.mix?.warm(s);
+    this.mix?.warm(s);this.stamp=0;this.paint(s);
     void this.picture.warm(+s.id+1).catch(()=>{});
    }).catch(e=>{this.owner.clearLater(timer);if(serial===this.serial&&!this.closed)this.error(e)});
   }else{
@@ -88,6 +89,20 @@ export class Player{
   this.update(s);
   if(!this.playing)return;
   if(this.time>=end){this.pause();this.finish();return}
+  if(!this.stamp&&this.prepared!==s.act&&this.mix){
+   const wait=this.mix.ready(s);
+   if(wait){
+    const id=++this.audioRequest;
+    let finished=false;
+    const resume=()=>{
+     if(finished||this.closed||id!==this.audioRequest||!this.playing||this.current!==s.id||this.waiting)return;
+     finished=true;this.prepared=s.act;this.paint(s);
+    };
+    const deadline=this.owner.later(resume,2800);
+    void wait.then(()=>{this.owner.clearLater(deadline);resume()});
+    return;
+   }
+  }
   this.mix?.update(s,this.time,p);
   if(!this.stamp)this.stamp=performance.now();
   const tick=(now:number)=>{

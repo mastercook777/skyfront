@@ -1,11 +1,11 @@
 import {expect,it} from 'vitest';
-import {acts,shots,at,end,byId,validate,en,zh,once} from './edit';
+import {project,acts,shots,at,end,byId,validate,en,zh,once} from './edit';
 import {cues} from './mix';
 import {setup} from './registry';
 import {Journal,PV_KEY,LIFE_KEY,fresh} from '../lifeline-save';
 it('covers the edit exactly and keeps the final picture addressable',()=>{
  expect(acts.length).toBe(7);expect(shots.length).toBe(28);
- expect(shots[0].start).toBe(0);expect(end).toBe(165);
+ expect(shots[0].start).toBe(0);expect(end).toBe(175);
  shots.forEach((s,i)=>{
   expect(+s.id).toBe(i+1);expect(at(s.start)).toBe(s);expect(at(s.end-.001)).toBe(s);
   if(i)expect(s.start).toBe(shots[i-1].end);
@@ -32,4 +32,15 @@ it('isolates story writes and ignores duplicate completion',()=>{
  const save=j.read()!;expect(save).toEqual(fresh());
  const done=once(()=>j.write({...save,step:'launch'}));done();done();
  expect(writes).toBe(1);expect(j.read()?.step).toBe('launch');expect(db.get(LIFE_KEY)).toBe('prior');
+});
+
+it('retains the original 165s cut and shot identities at all 28 recovery points',()=>{
+ const old=project(true).flatMap(a=>a.shots);
+ expect(old.map(s=>s.id)).toEqual(shots.map(s=>s.id));
+ expect(old.map(s=>s.end)).toEqual([4,9,14,18,23,28,34,40,45,51,57,63,68,73,78,83,88,92,98,103,108,111,117,125,132,145,155,165]);
+ expect(acts.map(a=>a.shots.at(-1)!.end)).toEqual([18,43,75,95,119,153,175]);
+ expect(en).toHaveLength(61);
+ expect(en.at(-5)!.start-en.at(-6)!.end).toBeGreaterThan(1);
+ expect(end-en.at(-1)!.end).toBeGreaterThan(2);
+ expect(en.filter(l=>l.id.startsWith('en.03.')).at(-1)!.end).toBeLessThan(75);
 });

@@ -1,3 +1,8 @@
+## v0.5.418 — The Sky We Shared · R2
+
+- Give the ports, three national perspectives, war title and final exchange ten more seconds. Retain the first cut for comparison.
+- Audition an original score and twelve local Foley sources in Studio or in the isolated Lifeline preview. Compare harbor and airport art candidates separately.
+
 ## v0.5.417 — Red Span free flight
 
 - Explore an original mountain valley from seven approaches at [red-span.html](https://mastercook777.github.io/skyfront/red-span.html). Fly beneath the suspension bridge, climb past the falls or follow the smoke into the forest.

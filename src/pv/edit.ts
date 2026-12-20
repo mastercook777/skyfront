@@ -1,6 +1,17 @@
 import cut from './cut.json';
-export const acts=cut;
-export const shots=cut.flatMap(a=>a.shots.map(s=>({...s,act:a.id})));
+// R1 is a duration-only projection of the same approved text and shot IDs.
+const added:Record<string,number>={'07':1,'08':2,'11':1,'12':2,'13':1,'18':1,'28':2};
+export const legacy=typeof location!=='undefined'&&new URLSearchParams(location.search).get('cut')==='165';
+export function project(r1:boolean){
+ if(!r1)return cut;
+ let cursor=0;
+ return cut.map(a=>({...a,shots:a.shots.map(s=>{
+  const start=cursor;cursor+=s.end-s.start-(added[s.id]??0);
+  return {...s,start,end:cursor};
+ })}));
+}
+export const acts=project(legacy);
+export const shots=acts.flatMap(a=>a.shots.map(s=>({...s,act:a.id})));
 export type Shot=typeof shots[number];
 export const end=shots.at(-1)!.end;
 export const at=(time:number)=>shots.find(s=>s.end>time)??shots.at(-1)!;
@@ -38,7 +49,25 @@ function track(language:'lines'|'en',marks:number[][]):Line[]{
  return a[language].map((line,j)=>({...line,id:language+'.'+a.id+'.'+(j+1),start:timing(j),end:timing(j+1)-.07}));
 });
 }
-export const zh=track('lines',marks),en=track('en',english);
+// Relative in/out points leave real gaps for the change of speaker and the engine.
+const windows=[
+ [[4.08,5.88],[5.95,9.01],[9.08,12.23],[12.3,14.23],[14.3,17.73]],
+ [[0.08,4.03],[4.1,5.48],[5.55,7.79],[7.86,10.58],[10.65,12.98],[13.05,15.06],[15.13,19.43],[19.5,21.08],[21.15,24.84]],
+ [[1.28,4.25],[4.32,9.29],[9.36,12.37],[12.44,16.91],[16.98,20.25],[20.32,22.79],[22.86,24.57],[24.92,27.81],[27.88,29.26],[29.33,31.92]],
+ [[0.15,3.91],[3.98,6.13],[6.2,7.6],[7.67,10.53],[10.6,13.23],[13.3,15.45],[15.52,17.68],[17.75,19.86]],
+ [[0.1,2.41],[2.48,4.23],[4.3,5.76],[6.02,9.03],[9.1,10.6],[10.67,12.21],[12.28,14.05],[14.12,17.62],[19.02,20.28],[20.8,23.88]],
+ [[0.4,2.73],[2.8,5.7],[5.77,10.13],[10.2,13.09],[13.16,17.13],[17.2,20.63],[20.7,22.88],[22.95,25.83],[25.9,29.55],[29.62,33.16]],
+ [[0.1,2.46],[2.53,5.43],[5.5,6.58],[6.65,7.85],[9.0,10.96],[11.03,13.88],[13.95,15.76],[16.0,17.43],[17.5,19.58]]
+];
+export const zh=track('lines',marks);
+export const en=legacy?track('en',english):acts.flatMap((a,i)=>{
+ const offset=a.shots[0].start;
+ if(windows[i].length!==a.en.length)throw Error('Recue English act '+a.id);
+ return a.en.map((l,j)=>{
+  const [start,end]=windows[i][j];
+  return {...l,id:'en.'+a.id+'.'+(j+1),start:offset+start,end:offset+end};
+ });
+});
 export function validate(lines:Line[]){
  if(!lines.length||lines.some((l,i)=>!Number.isFinite(l.start)||!Number.isFinite(l.end)||l.start<(lines[i-1]?.end??0)||l.end<=l.start||l.end>end||typeof l.text!=='string'||!l.text.trim()||![0,1,2].includes(l.track)))throw Error('字幕需按时序排列，且在片长内');
  return lines;

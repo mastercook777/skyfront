@@ -6,7 +6,7 @@ Skyfront · Campaign Prologue · English Screenplay V1.0 · 2026-12-20
 
 [Director's board](https://mastercook777.github.io/skyfront/campaign-pv.html?lang=en#board) · [Chinese director's script](PV.md) · [B2 opening performances](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R4-ASH-B2)
 
-Only the quoted lines are spoken. Speaker names and performance notes are for production. Keep the narrator anonymous on screen. Line breaks guide phrasing. Time subtitles to the performance. Estimated running time is 160–185 seconds, with a provisional 165-second board.
+Only the quoted lines are spoken. Speaker names and performance notes are for production. Keep the narrator anonymous on screen. Line breaks guide phrasing. Time subtitles to the performance. Estimated running time is 160–185 seconds, with a 175-second working cut (165-second first pass archived).
 
 ## 01 · THE SKY
 Black screen. A faint breeze. The distant hum of aircraft engines. As the aircraft rises above the clouds, morning light fills the frame. Start quietly, as if the memory just came to you. Hold back the smile. Record the first two lines in one take. After “boy”, let the thought hang for about a second. Carry the thought into “I believed” without a second dramatic start.

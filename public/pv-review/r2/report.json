@@ -1,0 +1,929 @@
+{
+  "build": "0.5.417",
+  "edition": "R2",
+  "duration": 175,
+  "shot": "28",
+  "time": 175,
+  "tc": "02:55:00",
+  "assets": [
+    {
+      "shot": "01",
+      "frame": "1920 × 1080",
+      "bleed": "四边各 12%",
+      "light": "左上",
+      "axis": "黑场 · 中上云隙 / 末半秒透光",
+      "assets": [
+        {
+          "id": "SFX",
+          "version": "PV-R2",
+          "source": "R2 · 本地拟音与空间混音",
+          "shots": [
+            "01",
+            "17"
+          ],
+          "fallback": "航路图",
+          "seconds": 9
+        }
+      ]
+    },
+    {
+      "shot": "02",
+      "frame": "1920 × 1080",
+      "bleed": "四边各 12%",
+      "light": "左上",
+      "axis": "云内仰升 · 太阳左上 / 云体下沉",
+      "assets": [
+        {
+          "id": "SKY",
+          "version": "PV-R1",
+          "source": "Sortie 天空 / 云海",
+          "shots": [
+            "02",
+            "03",
+            "08",
+            "09",
+            "16",
+            "21",
+            "23"
+          ],
+          "fallback": "航路图",
+          "seconds": 39
+        }
+      ]
+    },
+    {
+      "shot": "03",
+      "frame": "1920 × 1080",
+      "bleed": "两侧各 35%",
+      "light": "左上",
+      "axis": "仰拍跟尾 · 近翼出画至远景 / 16 共用",
+      "assets": [
+        {
+          "id": "SKY",
+          "version": "PV-R1",
+          "source": "Sortie 天空 / 云海",
+          "shots": [
+            "02",
+            "03",
+            "08",
+            "09",
+            "16",
+            "21",
+            "23"
+          ],
+          "fallback": "航路图",
+          "seconds": 39
+        },
+        {
+          "id": "AIR",
+          "version": "PV-R1",
+          "source": "程序候选 · 待审",
+          "shots": [
+            "03",
+            "08",
+            "09",
+            "16"
+          ],
+          "fallback": "航路图",
+          "seconds": 23
+        }
+      ]
+    },
+    {
+      "shot": "04",
+      "frame": "1920 × 1080",
+      "bleed": "四边各 12%",
+      "light": "左上",
+      "axis": "客舱眼平 · 固定舷窗遮罩 / 翼尖微颤",
+      "assets": [
+        {
+          "id": "CG01",
+          "version": "PV-R1",
+          "source": "引擎重构 · 待独立原画",
+          "shots": [
+            "04"
+          ],
+          "fallback": "航路图",
+          "seconds": 4
+        }
+      ]
+    },
+    {
+      "shot": "05",
+      "frame": "1920 × 1080",
+      "bleed": "两侧各 35%",
+      "light": "左上",
+      "axis": "右移 · 前岩、列车、后山 / 火车出阴影",
+      "assets": [
+        {
+          "id": "CG02",
+          "version": "PV-R1",
+          "source": "引擎重构 · 待独立原画",
+          "shots": [
+            "05"
+          ],
+          "fallback": "航路图",
+          "seconds": 5
+        }
+      ]
+    },
+    {
+      "shot": "06",
+      "frame": "1920 × 1080",
+      "bleed": "四边各 12%",
+      "light": "左上",
+      "axis": "右移 · 夹臂转轴至吊架 / 焊花局部",
+      "assets": [
+        {
+          "id": "CG03",
+          "version": "PV-R1",
+          "source": "引擎重构 · 待独立原画",
+          "shots": [
+            "06"
+          ],
+          "fallback": "航路图",
+          "seconds": 5
+        }
+      ]
+    },
+    {
+      "shot": "07",
+      "frame": "1920 × 1080",
+      "bleed": "两侧各 35%",
+      "light": "左上",
+      "axis": "横移 · 吊机遮挡至桥船、远城 / 中央通航",
+      "assets": [
+        {
+          "id": "CG04",
+          "version": "PV-R1",
+          "source": "引擎重构 · 待独立原画",
+          "shots": [
+            "07",
+            "12"
+          ],
+          "fallback": "航路图",
+          "seconds": 15
+        }
+      ]
+    },
+    {
+      "shot": "08",
+      "frame": "1920 × 1080",
+      "bleed": "两侧各 35%",
+      "light": "左上",
+      "axis": "人眼至天顶 · 人群、屋檐、飞机 / 仰摇",
+      "assets": [
+        {
+          "id": "CG05",
+          "version": "PV-R1",
+          "source": "引擎重构 · 待独立原画",
+          "shots": [
+            "08"
+          ],
+          "fallback": "航路图",
+          "seconds": 8
+        },
+        {
+          "id": "AIR",
+          "version": "PV-R1",
+          "source": "程序候选 · 待审",
+          "shots": [
+            "03",
+            "08",
+            "09",
+            "16"
+          ],
+          "fallback": "航路图",
+          "seconds": 23
+        },
+        {
+          "id": "SKY",
+          "version": "PV-R1",
+          "source": "Sortie 天空 / 云海",
+          "shots": [
+            "02",
+            "03",
+            "08",
+            "09",
+            "16",
+            "21",
+            "23"
+          ],
+          "fallback": "航路图",
+          "seconds": 39
+        }
+      ]
+    },
+    {
+      "shot": "09",
+      "frame": "1920 × 1080",
+      "bleed": "两侧各 35%",
+      "light": "左上",
+      "axis": "俯视拉升 · 翼后白线接内海 / 同岸叠化",
+      "assets": [
+        {
+          "id": "AIR",
+          "version": "PV-R1",
+          "source": "程序候选 · 待审",
+          "shots": [
+            "03",
+            "08",
+            "09",
+            "16"
+          ],
+          "fallback": "航路图",
+          "seconds": 23
+        },
+        {
+          "id": "SKY",
+          "version": "PV-R1",
+          "source": "Sortie 天空 / 云海",
+          "shots": [
+            "02",
+            "03",
+            "08",
+            "09",
+            "16",
+            "21",
+            "23"
+          ],
+          "fallback": "航路图",
+          "seconds": 39
+        },
+        {
+          "id": "MAP",
+          "version": "PV-R1",
+          "source": "程序候选 · 待审",
+          "shots": [
+            "09",
+            "10",
+            "11",
+            "12",
+            "13",
+            "27"
+          ],
+          "fallback": "航路图",
+          "seconds": 42
+        }
+      ]
+    },
+    {
+      "shot": "10",
+      "frame": "1920 × 1080",
+      "bleed": "四边各 12%",
+      "light": "左上",
+      "axis": "西北推近 · 银蓝高光至穹顶 / 32–60% 叠化",
+      "assets": [
+        {
+          "id": "MAP",
+          "version": "PV-R1",
+          "source": "程序候选 · 待审",
+          "shots": [
+            "09",
+            "10",
+            "11",
+            "12",
+            "13",
+            "27"
+          ],
+          "fallback": "航路图",
+          "seconds": 42
+        },
+        {
+          "id": "CG06",
+          "version": "PV-R1",
+          "source": "引擎重构 · 待独立原画",
+          "shots": [
+            "10"
+          ],
+          "fallback": "航路图",
+          "seconds": 6
+        }
+      ]
+    },
+    {
+      "shot": "11",
+      "frame": "1920 × 1080",
+      "bleed": "两侧各 35%",
+      "light": "左上",
+      "axis": "向东横移 · 代表席至工业区 / 32–60% 叠化",
+      "assets": [
+        {
+          "id": "MAP",
+          "version": "PV-R1",
+          "source": "程序候选 · 待审",
+          "shots": [
+            "09",
+            "10",
+            "11",
+            "12",
+            "13",
+            "27"
+          ],
+          "fallback": "航路图",
+          "seconds": 42
+        },
+        {
+          "id": "CG07",
+          "version": "PV-R1",
+          "source": "引擎重构 · 待独立原画",
+          "shots": [
+            "11"
+          ],
+          "fallback": "航路图",
+          "seconds": 7
+        }
+      ]
+    },
+    {
+      "shot": "12",
+      "frame": "1920 × 1080",
+      "bleed": "四边各 12%",
+      "light": "左上",
+      "axis": "沿岸推进 · 港口至水线 / 32–60% 叠化",
+      "assets": [
+        {
+          "id": "MAP",
+          "version": "PV-R1",
+          "source": "程序候选 · 待审",
+          "shots": [
+            "09",
+            "10",
+            "11",
+            "12",
+            "13",
+            "27"
+          ],
+          "fallback": "航路图",
+          "seconds": 42
+        },
+        {
+          "id": "CG04",
+          "version": "PV-R1",
+          "source": "引擎重构 · 待独立原画",
+          "shots": [
+            "07",
+            "12"
+          ],
+          "fallback": "航路图",
+          "seconds": 15
+        }
+      ]
+    },
+    {
+      "shot": "13",
+      "frame": "1920 × 1080",
+      "bleed": "四边各 12%",
+      "light": "左上",
+      "axis": "全图拉远 · 内海南口 / 中线闪断",
+      "assets": [
+        {
+          "id": "MAP",
+          "version": "PV-R1",
+          "source": "程序候选 · 待审",
+          "shots": [
+            "09",
+            "10",
+            "11",
+            "12",
+            "13",
+            "27"
+          ],
+          "fallback": "航路图",
+          "seconds": 42
+        }
+      ]
+    },
+    {
+      "shot": "14",
+      "frame": "1920 × 1080",
+      "bleed": "四边各 12%",
+      "light": "左上",
+      "axis": "眼平固定 · 屏幕、窗架、塔台 / 逐行停航",
+      "assets": [
+        {
+          "id": "CG08",
+          "version": "PV-R1",
+          "source": "引擎重构 · 待独立原画",
+          "shots": [
+            "14"
+          ],
+          "fallback": "航路图",
+          "seconds": 5
+        }
+      ]
+    },
+    {
+      "shot": "15",
+      "frame": "1920 × 1080",
+      "bleed": "四边各 12%",
+      "light": "左上",
+      "axis": "海面平移 · 锚链至末船 / 雾分层",
+      "assets": [
+        {
+          "id": "CG09",
+          "version": "PV-R1",
+          "source": "引擎重构 · 待独立原画",
+          "shots": [
+            "15"
+          ],
+          "fallback": "航路图",
+          "seconds": 5
+        }
+      ]
+    },
+    {
+      "shot": "16",
+      "frame": "1920 × 1080",
+      "bleed": "两侧各 35%",
+      "light": "左上",
+      "axis": "沿用 03 · 两侧截入 / 运输机转弯",
+      "assets": [
+        {
+          "id": "SKY",
+          "version": "PV-R1",
+          "source": "Sortie 天空 / 云海",
+          "shots": [
+            "02",
+            "03",
+            "08",
+            "09",
+            "16",
+            "21",
+            "23"
+          ],
+          "fallback": "航路图",
+          "seconds": 39
+        },
+        {
+          "id": "AIR",
+          "version": "PV-R1",
+          "source": "程序候选 · 待审",
+          "shots": [
+            "03",
+            "08",
+            "09",
+            "16"
+          ],
+          "fallback": "航路图",
+          "seconds": 23
+        },
+        {
+          "id": "ESCORT",
+          "version": "PV-R1",
+          "source": "程序候选 · 待审",
+          "shots": [
+            "16"
+          ],
+          "fallback": "航路图",
+          "seconds": 5
+        }
+      ]
+    },
+    {
+      "shot": "17",
+      "frame": "1920 × 1080",
+      "bleed": "四边各 12%",
+      "light": "海平线",
+      "axis": "住区窗前 · 海平线闪光 / 延迟爆响",
+      "assets": [
+        {
+          "id": "CG10",
+          "version": "PV-R1",
+          "source": "引擎重构 · 待独立原画",
+          "shots": [
+            "17"
+          ],
+          "fallback": "航路图",
+          "seconds": 5
+        },
+        {
+          "id": "SFX",
+          "version": "PV-R2",
+          "source": "R2 · 本地拟音与空间混音",
+          "shots": [
+            "01",
+            "17"
+          ],
+          "fallback": "航路图",
+          "seconds": 9
+        }
+      ]
+    },
+    {
+      "shot": "18",
+      "frame": "1920 × 1080",
+      "bleed": "四边各 12%",
+      "light": "左上",
+      "axis": "纪年居中 · 战名后显 / 独立排字",
+      "assets": [
+        {
+          "id": "TYPE",
+          "version": "PV-R1",
+          "source": "程序候选 · 待审",
+          "shots": [
+            "18",
+            "23",
+            "28"
+          ],
+          "fallback": "航路图",
+          "seconds": 23
+        }
+      ]
+    },
+    {
+      "shot": "19",
+      "frame": "1920 × 1080",
+      "bleed": "四边各 12%",
+      "light": "左后",
+      "axis": "低角度 · 钢梁抬起至手掌 / 暖逆光",
+      "assets": [
+        {
+          "id": "CG11",
+          "version": "PV-R1",
+          "source": "引擎重构 · 待独立原画",
+          "shots": [
+            "19"
+          ],
+          "fallback": "航路图",
+          "seconds": 6
+        },
+        {
+          "id": "RESCUE",
+          "version": "PV-R1",
+          "source": "程序候选 · 待审",
+          "shots": [
+            "19"
+          ],
+          "fallback": "航路图",
+          "seconds": 6
+        }
+      ]
+    },
+    {
+      "shot": "20",
+      "frame": "1920 × 1080",
+      "bleed": "四边各 12%",
+      "light": "左上",
+      "axis": "掌心局部至战场 · 同轴握紧 / 冷光",
+      "assets": [
+        {
+          "id": "RIG",
+          "version": "PV-R1",
+          "source": "Vanguard R4.3 / 近摄手为独立候选",
+          "shots": [
+            "20",
+            "21",
+            "26"
+          ],
+          "fallback": "航路图",
+          "seconds": 23
+        },
+        {
+          "id": "FIELD",
+          "version": "PV-R1",
+          "source": "程序候选 · 待审",
+          "shots": [
+            "20",
+            "21"
+          ],
+          "fallback": "航路图",
+          "seconds": 10
+        }
+      ]
+    },
+    {
+      "shot": "21",
+      "frame": "1920 × 1080",
+      "bleed": "四边各 12%",
+      "light": "左上",
+      "axis": "编队跟降 · 中央变形 / 前景弹道",
+      "assets": [
+        {
+          "id": "RIG",
+          "version": "PV-R1",
+          "source": "Vanguard R4.3 / 近摄手为独立候选",
+          "shots": [
+            "20",
+            "21",
+            "26"
+          ],
+          "fallback": "航路图",
+          "seconds": 23
+        },
+        {
+          "id": "FIELD",
+          "version": "PV-R1",
+          "source": "程序候选 · 待审",
+          "shots": [
+            "20",
+            "21"
+          ],
+          "fallback": "航路图",
+          "seconds": 10
+        },
+        {
+          "id": "SKY",
+          "version": "PV-R1",
+          "source": "Sortie 天空 / 云海",
+          "shots": [
+            "02",
+            "03",
+            "08",
+            "09",
+            "16",
+            "21",
+            "23"
+          ],
+          "fallback": "航路图",
+          "seconds": 39
+        }
+      ]
+    },
+    {
+      "shot": "22",
+      "frame": "1920 × 1080",
+      "bleed": "四边各 12%",
+      "light": "左上",
+      "axis": "14 原机位 · 裂纹层、倒地机体、塔台",
+      "assets": [
+        {
+          "id": "CG12",
+          "version": "PV-R1",
+          "source": "引擎重构 · 待独立原画",
+          "shots": [
+            "22"
+          ],
+          "fallback": "航路图",
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "shot": "23",
+      "frame": "1920 × 1080",
+      "bleed": "两侧各 35%",
+      "light": "左上",
+      "axis": "右升 · 双僚机错层 / 母舰纵轴",
+      "assets": [
+        {
+          "id": "SHIP",
+          "version": "PV-R1",
+          "source": "程序候选 · 待审",
+          "shots": [
+            "23"
+          ],
+          "fallback": "航路图",
+          "seconds": 6
+        },
+        {
+          "id": "R7",
+          "version": "PV-R1",
+          "source": "R7 02 / 03",
+          "shots": [
+            "23"
+          ],
+          "fallback": "航路图",
+          "seconds": 6
+        },
+        {
+          "id": "SKY",
+          "version": "PV-R1",
+          "source": "Sortie 天空 / 云海",
+          "shots": [
+            "02",
+            "03",
+            "08",
+            "09",
+            "16",
+            "21",
+            "23"
+          ],
+          "fallback": "航路图",
+          "seconds": 39
+        },
+        {
+          "id": "TYPE",
+          "version": "PV-R1",
+          "source": "程序候选 · 待审",
+          "shots": [
+            "18",
+            "23",
+            "28"
+          ],
+          "fallback": "航路图",
+          "seconds": 23
+        }
+      ]
+    },
+    {
+      "shot": "24",
+      "frame": "1920 × 1080",
+      "bleed": "四边各 12%",
+      "light": "左上",
+      "axis": "中景 · 双人、头盔、栏杆、整备层 / 轻推",
+      "assets": [
+        {
+          "id": "CG13",
+          "version": "PV-R1",
+          "source": "引擎重构 · 待独立原画",
+          "shots": [
+            "24"
+          ],
+          "fallback": "航路图",
+          "seconds": 8
+        }
+      ]
+    },
+    {
+      "shot": "25",
+      "frame": "1920 × 1080",
+      "bleed": "四边各 12%",
+      "light": "左上",
+      "axis": "终端左遮 · 接讯后切正面 / 灰粉制服",
+      "assets": [
+        {
+          "id": "CG14",
+          "version": "PV-R1",
+          "source": "引擎重构 · 待独立原画",
+          "shots": [
+            "25"
+          ],
+          "fallback": "航路图",
+          "seconds": 7
+        }
+      ]
+    },
+    {
+      "shot": "26",
+      "frame": "1920 × 1080",
+      "bleed": "四边各 12%",
+      "light": "左上",
+      "axis": "徽章拉开 · 头盔上提至机库通电 / 中轴",
+      "assets": [
+        {
+          "id": "CG15",
+          "version": "PV-R1",
+          "source": "引擎重构 · 待独立原画",
+          "shots": [
+            "26",
+            "28"
+          ],
+          "fallback": "航路图",
+          "seconds": 25
+        },
+        {
+          "id": "EMBLEM",
+          "version": "PV-R1",
+          "source": "072 翼羽",
+          "shots": [
+            "26"
+          ],
+          "fallback": "航路图",
+          "seconds": 13
+        },
+        {
+          "id": "RIG",
+          "version": "PV-R1",
+          "source": "Vanguard R4.3 / 近摄手为独立候选",
+          "shots": [
+            "20",
+            "21",
+            "26"
+          ],
+          "fallback": "航路图",
+          "seconds": 23
+        },
+        {
+          "id": "BAY",
+          "version": "PV-R1",
+          "source": "程序候选 · 待审",
+          "shots": [
+            "26"
+          ],
+          "fallback": "航路图",
+          "seconds": 13
+        }
+      ]
+    },
+    {
+      "shot": "27",
+      "frame": "1920 × 1080",
+      "bleed": "四边各 12%",
+      "light": "左上",
+      "axis": "由断线下钻 · 西侧车队、塔、东站 / 示意切换",
+      "assets": [
+        {
+          "id": "MAP",
+          "version": "PV-R1",
+          "source": "程序候选 · 待审",
+          "shots": [
+            "09",
+            "10",
+            "11",
+            "12",
+            "13",
+            "27"
+          ],
+          "fallback": "航路图",
+          "seconds": 42
+        },
+        {
+          "id": "REDSPAN",
+          "version": "PV-R1",
+          "source": "关卡坐标 / 地图重绘",
+          "shots": [
+            "27"
+          ],
+          "fallback": "航路图",
+          "seconds": 10
+        }
+      ]
+    },
+    {
+      "shot": "28",
+      "frame": "1920 × 1080",
+      "bleed": "四边各 12%",
+      "light": "左上",
+      "axis": "头盔近景至座舱接管 · 左上任务字版 / 硬切放行",
+      "assets": [
+        {
+          "id": "CG15",
+          "version": "PV-R1",
+          "source": "引擎重构 · 待独立原画",
+          "shots": [
+            "26",
+            "28"
+          ],
+          "fallback": "航路图",
+          "seconds": 25
+        },
+        {
+          "id": "COCKPIT",
+          "version": "PV-R1",
+          "source": "现有戴盔与座舱切镜",
+          "shots": [
+            "28"
+          ],
+          "fallback": "航路图",
+          "seconds": 12
+        },
+        {
+          "id": "TYPE",
+          "version": "PV-R1",
+          "source": "程序候选 · 待审",
+          "shots": [
+            "18",
+            "23",
+            "28"
+          ],
+          "fallback": "航路图",
+          "seconds": 23
+        }
+      ]
+    }
+  ],
+  "trials": [],
+  "track": "English",
+  "muted": false,
+  "seen": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28"
+  ],
+  "readyMs": 242.5,
+  "frames": 4910,
+  "p50": 35.79999999998836,
+  "p95": 36,
+  "peak": {
+    "calls": 320,
+    "triangles": 112196,
+    "geometries": 1112
+  },
+  "errors": []
+}

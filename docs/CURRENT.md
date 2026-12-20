@@ -1,4 +1,4 @@
-# Current handoff — v0.5.417
+# Current handoff — v0.5.418
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -10,9 +10,9 @@ Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [B2 opening comparison](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R4-ASH-B2) · [Voice notes](modules/voice-lab.md). Keep B2 for the mature English narrator. R3 sounded too expressive at the start. Compare R4 A, B and C, then revisit the previous take. Only these three new performances are under review. No voice has been promoted into Studio or gameplay. Build, 930 unit tests and 30 focused browser checks passed locally.
 
-## Campaign PV · R1 · 2026-12-20
+## Campaign PV · R2 · 2026-12-20
 
-[Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en) · [Title](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&lang=en) · [record](https://mastercook777.github.io/skyfront/campaign-pv.html#record) · [asset and runtime notes](modules/campaign-pv.md). Seven acts, 28 realtime shots, 165 s. English V1.0 and Chinese timed separately. No P04 audition takes, new voices or score. Review art and English performance length with the producer. Title review has an isolated journal, chart fallback and shared first flight. Never promote this entry by default. Desktop complete playback, phone-sized Chrome views, simulated gamepad skip, reload, blocked chunk, actual field control and both F0 frames checked locally. Fixed reverse scrubbing after reload. Physical phone and controller still pending.
+[Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en) · [Title](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&lang=en) · [record](https://mastercook777.github.io/skyfront/campaign-pv.html#record) · [production notes](modules/campaign-pv.md). The working cut is 175 s with all seven acts and 28 original shot IDs. Add cut=165 for R1. Original score, local Foley and three environment concepts are review candidates only. The gallery is opt-in. The narration and radio slots remain empty. Next, conform to approved continuous English performances. No normal game, mission or save schema changes. Local 935 unit tests, ten PV browser checks, continuous Chrome recording and 20 decoded stems passed. Physical phones and controllers pending.
 
 ## Lifeline · public recheck on v0.5.416
 

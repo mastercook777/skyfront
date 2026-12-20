@@ -1,0 +1,151 @@
+{
+  "revision": "R2",
+  "usage": "Review only. No final voice or music approval.",
+  "music": "Above the Straits / original local synthesis, tools/pv-audio/score.py",
+  "archive": "Project deck lift, carriage, fold. See docs/audio-credits.md.",
+  "foley": [
+    {
+      "id": "PV01_AIR",
+      "seed": 41600,
+      "steps": 44,
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "rate": 48000,
+      "seconds": 8,
+      "sha256": "cbf863e9939b813e7e103eb471ecbef8dcf0255daa944d5272e88d7564524b94"
+    },
+    {
+      "id": "PV01_RAIL",
+      "seed": 41601,
+      "steps": 44,
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "rate": 48000,
+      "seconds": 7,
+      "sha256": "cd0c072e68744d43e9da61f204c6af5fb2025b22255acdebd168806ffad1e533"
+    },
+    {
+      "id": "PV01_PORT",
+      "seed": 41602,
+      "steps": 44,
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "rate": 48000,
+      "seconds": 5,
+      "sha256": "7e3ae6477cbf64d15907d45617a7435803f3b14dec1fb8159b1069a94b524340"
+    },
+    {
+      "id": "PV01_CHAIN",
+      "seed": 41603,
+      "steps": 44,
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "rate": 48000,
+      "seconds": 4,
+      "sha256": "af7fd82419540e80e384fac28c3f39b0efc726497e89a6ecf4dbbc6c86919b6f"
+    },
+    {
+      "id": "PV01_ESCORT",
+      "seed": 41604,
+      "steps": 44,
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "rate": 48000,
+      "seconds": 5,
+      "sha256": "9832769d1ad0ea2d939527601f7d53313918d8603794f16c4e67a9202fc19c19"
+    },
+    {
+      "id": "PV01_BLAST",
+      "seed": 41605,
+      "steps": 44,
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "rate": 48000,
+      "seconds": 6,
+      "sha256": "57a5f3e26b58493a7395608e76357ecded052980738b52d43af975dd4647f2e0"
+    },
+    {
+      "id": "PV01_HYD",
+      "seed": 41606,
+      "steps": 44,
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "rate": 48000,
+      "seconds": 6,
+      "sha256": "a7af318a81f5c4cf659e5b9dc26c4ddb86a6ad3f62a22d0d007fd0fd33feb2ad"
+    },
+    {
+      "id": "PV01_LOCK",
+      "seed": 41607,
+      "steps": 44,
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "rate": 48000,
+      "seconds": 2,
+      "sha256": "0307e3cc534489304d9d8f18a206c4f1f2290bbe4e419ea1f4509bffd7e6513a"
+    },
+    {
+      "id": "PV01_HANGAR",
+      "seed": 41608,
+      "steps": 44,
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "rate": 48000,
+      "seconds": 9,
+      "sha256": "e54bc48cab1095f479cc11a11c884e0865cd3a6f24970828cdd42d3281aad25e"
+    },
+    {
+      "id": "PV01_HELM",
+      "seed": 41609,
+      "steps": 44,
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "rate": 48000,
+      "seconds": 2.5,
+      "sha256": "35a2c1fe09436c1f97dc53922256885ca619fc5007991ecd7a8f1e0b64578745"
+    },
+    {
+      "id": "PV01_COMMS",
+      "seed": 41610,
+      "steps": 44,
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "rate": 48000,
+      "seconds": 1.2,
+      "sha256": "1ae76ad7aa02b86e7e86709c04dbe2f5f6c906cea63cc9fba63e0bfefd38df80"
+    },
+    {
+      "id": "PV01_POWER",
+      "seed": 41611,
+      "steps": 44,
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "rate": 48000,
+      "seconds": 3,
+      "sha256": "7bad7e1ae173916da6146796eef9c7a90874418a6e298e5009d74e6290759761"
+    }
+  ],
+  "files": {
+    "air-01.mp3": "b23ad6730e38fc1a12d49ad5cba12bbf4c4e979db7f49abc1dfd6fb466ccc81c",
+    "air-02.mp3": "1bb11e60bfb28ae1fae458ac471b4c11f060ea1be5aadbe428136d4ab50b8fa6",
+    "air-03.mp3": "ea50581ff31da1f66351413ebca4eeb61f5eaba65833a995e09f4297d0d600bb",
+    "air-04.mp3": "80f9f83ce0bcf1b9ac6bc70aebfeff99d7bffd47f1ab0218b703d8a1cbdf6976",
+    "air-05.mp3": "8d241d23f56c0944264a73abf8d6149df085fcd033ed11898474f9a1b15f0dcc",
+    "air-06.mp3": "072f9cd583fe22a58a0e07f9851aaf8b89279971be62891fd4e819a19cc6cb7c",
+    "air-07.mp3": "3618938a01f43c906fec598be13fdb761213d1dd2e23f834587d4f1ee91bc239",
+    "fx-01.mp3": "f6d1a32da9d4a5313054bb7245909e1906a75e81bec32618a7256883c42af04a",
+    "fx-02.mp3": "eb9280a474cf688f30114352d43d3be259a6c50846ee049c22c787e7ee354672",
+    "fx-03.mp3": "e8e4b9da08b5ed06f395511c8bd577cc83afd98da4647072ca41d7b047091ff3",
+    "fx-04.mp3": "46c676153d70d31247311bb54390d6bc5aac924272ff0519f75dbc31e6c2b84c",
+    "fx-05.mp3": "82b9e1d3bda029d9cfbee84cc3d5e87c25c9ea4339d1db57c5b49d35e6e2565f",
+    "fx-06.mp3": "586711bb0859bdd34d92c07d195711e922cc58fa8857d5aab1e8f93d79c1832b",
+    "fx-07.mp3": "c511c8dbac0b28a88b54c8ab01fb618571971cb5d7472473fc4d7a38856a6737",
+    "music-02.mp3": "85d8ab6fafc0315e552dd11b402a42d44585210145b9a4ca8c9d79c9b3468abe",
+    "music-03.mp3": "8e5dcec5097b7cb6203ccd8a873dc2f3c5f4f36d3422b116a6b1a11497d4f631",
+    "music-04.mp3": "6731066f8e4d77b0d1fb485f7a8102189d39dd36f824a14c69b2f3af527a9fc3",
+    "music-05.mp3": "aa857aab0426612403738180df5994e67eab10213aa527624d5cf753ba51cc88",
+    "music-06.mp3": "624393198c21196fb414ebf0a3c5fc636a24f93f93aaac652033dae98d7cb5a5",
+    "music-07.mp3": "72afdfa7fccd3cf17633f639d9e3a9738b8cad0310540430154625a3db075f44",
+    "preview.mp3": "976cdb3067b2f6354590e4015012143d99ccbbbf5bf183c8d4379c9d0a6844de"
+  }
+}
