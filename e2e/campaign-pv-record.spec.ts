@@ -19,7 +19,7 @@ test('director board keeps English and radio roles in sync across all seven chap
  await expect(page.locator('[data-lang=both]')).toHaveAttribute('aria-pressed','true');
  await expect(page.locator('.speech[lang=en] .speaker')).toHaveText(['ASH — NARRATION','ROSE — RADIO','ASH — RADIO · PART I']);
  await expect(page.locator('.speech[lang=en] .lines').last()).toContainText("Let's clear a path for them.");
- await expect(page.locator('.audition')).toHaveAttribute('href','./voice-lab/?version=P04-R1-ASH');
+ await expect(page.locator('.audition')).toHaveAttribute('href','./voice-lab/?version=P04-R2-ASH-MIX');
  await page.locator('[data-lang=zh]').click();
  await expect(page.locator('.speech[lang=en]')).toHaveCount(0);
 });
@@ -50,4 +50,71 @@ test('Ash comparisons use the shared player and keep the young reference out of 
  await page.locator('#version').selectOption('P01-R9');
  await expect(page.locator('#ashCompare')).toBeHidden();
  await expect(page.locator('#audio')).not.toHaveAttribute('src',/.+/);
+});
+
+test('paired readings and B0 are audition controls, only the nine new performances get votes',async({page},info)=>{
+ if(info.project.name==='mobile')await page.setViewportSize({width:390,height:844});
+ const take=(scene:string,voice:string)=>{
+  const id=scene+'.'+voice.toLowerCase();
+  return {id,scene,sceneLabel:scene,voice,voiceLabel:voice,role:'pilot',text:'I believed there were no borders in the sky.',style:'test',
+   files:{clean:id+'-clean.mp3',radio:id+'-radio.mp3'}};
+ };
+ const voices=['B1','B2','B3'],scenes=['sky','wings','morning'];
+ const baseline=scenes.map(scene=>take('ash.pv.'+scene,'B'));
+ const items=scenes.flatMap(scene=>voices.map(v=>take('ash.r2.'+scene,v)));
+ const comparisons=[take('ash.r2.line','Y'),...voices.flatMap(v=>[take('ash.r2.line',v),take('ash.r2.pair',v)])];
+ const entry=(id:string,list:typeof items,other:typeof items=[])=>({
+  version:{id,label:'Ash',items:list,report:'report.json',comparisons:other},
+  assets:Object.fromEntries([...list,...other].flatMap(x=>Object.values(x.files)).map(path=>[path,'a'.repeat(64)]))
+ });
+ await page.route('https://raw.githubusercontent.com/**',route=>{
+  if(route.request().url().endsWith('catalog.json'))return route.fulfill({headers:{'access-control-allow-origin':'*'},json:{
+   schema:'skyfront.voice-draft-store.v1',versions:[entry('P04-R1-ASH',baseline),entry('P04-R2-ASH-MIX',items,comparisons)]}});
+  return route.fulfill({path:'public/voice-review/p02-r7/clean/10-pilot.victory.mp3',contentType:'audio/mpeg'});
+ });
+ await page.goto('/voice-lab/?version=P04-R2-ASH-MIX&drafts=1');
+ await expect(page.locator('#ashPairs button')).toHaveCount(3);
+ await expect(page.locator('#ashLines button')).toHaveCount(4);
+ await expect(page.locator('#ashScenes button')).toHaveCount(12);
+ await expect(page.locator('#ashCompare')).toBeHidden();
+ await expect(page.locator('#cards .clip')).toHaveCount(9);
+ const player=page.locator('#audio');
+ await page.locator('#ashPairs button').last().click();
+ await expect(player).toHaveAttribute('src',/ash\.r2\.pair\.b3-clean\.mp3$/);
+ await page.locator('[data-mode=radio]').click();
+ await expect(player).toHaveAttribute('src',/ash\.r2\.pair\.b3-radio\.mp3$/);
+ await page.locator('#ashLines button').first().click();
+ await expect(player).toHaveAttribute('src',/ash\.r2\.line\.y-radio\.mp3$/);
+ await page.locator('[data-mode=clean]').click();
+ await page.locator('#ashScenes button').first().click();
+ await expect(player).toHaveAttribute('src',/ash\.pv\.sky\.b-clean\.mp3$/);
+ await page.locator('#ashScenes button').nth(1).click();
+ await expect(player).toHaveAttribute('src',/ash\.r2\.sky\.b1-clean\.mp3$/);
+ await expect(page.locator('#cards [data-clip="ash.r2.sky.b1"]')).toHaveAttribute('aria-current','true');
+ await expect(page.locator('#progress')).toHaveText('0 / 9 已验收');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.locator('[data-item="ash.r2.sky.b1"] [data-decision="pass"]').click();
+ await page.locator('#copy').click();
+ const report=await page.locator('#exportText').inputValue();
+ expect(report).toContain('ash.r2.sky.b1');
+ expect(report).not.toMatch(/ash\.pv\.|ash\.r2\.(pair|line)/);
+ await page.locator('#closeDialog').click();
+ await page.locator('#version').selectOption('P04-R1-ASH');
+ await expect(page.locator('#ashRecast')).toBeHidden();
+ await expect(page.locator('#ashCompare')).toBeVisible();
+ await expect(player).not.toHaveAttribute('src',/.+/);
+ await page.locator('#version').selectOption('P04-R2-ASH-MIX');
+ await expect(page.locator('#progress')).toHaveText('1 / 9 已验收');
+});
+
+test('a missing Ash batch keeps its link and never silently substitutes a different cast',async({page})=>{
+ await page.route('https://raw.githubusercontent.com/**',r=>r.fulfill({headers:{'access-control-allow-origin':'*'},json:{schema:'skyfront.voice-draft-store.v1',versions:[]}}));
+ await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
+ await page.goto('/voice-lab/?version=P04-R2-ASH-MIX&drafts=1');
+ await expect(page.locator('#load')).toContainText('暂时无法读取');
+ await expect(page.locator('#cards')).toBeHidden();
+ await expect(page).toHaveURL(/version=P04-R2-ASH-MIX/);
+ await page.getByRole('button',{name:'重新同步'}).click();
+ await expect(page.locator('#load')).toContainText('暂时无法读取');
+ await expect(page.locator('#load a')).toHaveAttribute('href','?version=P04-R1-ASH');
 });

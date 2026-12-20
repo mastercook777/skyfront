@@ -10,6 +10,48 @@
 #ashGrid button[aria-current],#ashYoung[aria-current]{background:var(--blue);color:var(--bg)}
 #ashCompare #ashYoung{width:100%;font-size:14px}
 @media(max-width:620px){#ashGrid{gap:4px;font-size:12px}#ashGrid button{font-size:13px}.player #status{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
+#ashRecast{padding:0;overflow:hidden}
+#ashRecast .row{justify-content:space-between;gap:6px}
+#ashRecast a,#ashRecast p{font-size:13px}
+#ashRecast p{color:var(--muted);margin:6px 0}
+#ashRecast .take{padding:14px 16px;min-width:0}
+#ashRecast .take+.take{border-top:1px solid var(--line)}
+#ashRecast blockquote{font:italic 19px/1.35 Georgia,serif;margin:12px 0;color:#ffdfae;text-wrap:balance}
+#ashRecast button{padding:8px 2px;font-size:14px;color:var(--blue);min-width:0}
+#ashRecast button[aria-current]{background:#b3d8ff;color:#102235;border-color:#cde5ff}
+#ashRecast button[aria-current] small{color:#284564}
+#ashRecast #ashPairs,#ashLines,#ashScenes{display:grid;gap:6px;align-items:stretch}
+#ashPairs{grid-template-columns:repeat(3,1fr);margin-top:9px}
+#ashPairs button{background:#25425c;border-color:#446682;font-weight:700}
+#ashPairs small{display:block;margin-top:4px;color:#d0dfef;font-size:12px;font-weight:400}
+#ashLines{grid-template-columns:repeat(4,1fr);margin-top:9px}
+#ashScenes{grid-template-columns:minmax(0,1.25fr) repeat(4,minmax(0,1fr));align-items:center;font-size:13px;margin:12px 0}
+#ashScenes button[data-baseline]{color:#ffdfae}
+#ashRecast #ashScenes button[aria-current]{color:#102235}
+#ashRecast .old{font-size:12px;color:#ffdfae}
+#ashRecast #ashReturn{border:0;background:none;text-align:left;padding:6px 0;font-size:13px}
+#ashRecast #ashReturn[aria-current]{color:#ffdfae}
+#ashRecast .single{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+#ashRecast .single h3{font-size:13px;color:var(--muted)}
+#ashRecast .take h2{font-size:17px}
+#ashRecast .take h2 span{color:var(--blue);font-size:12px;letter-spacing:.06em;margin-right:5px}
+@media(min-width:870px){
+ #ashRecast{display:grid;grid-template-columns:1fr 1fr}
+ #ashRecast .take+.take{border-left:1px solid var(--line);border-top:none}
+ body.ash-r2 .clips{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:500px){
+ #ashRecast .take{padding:13px 12px 10px}
+ #ashRecast #ashPairs,#ashLines,#ashScenes{gap:4px}
+ #ashRecast button{font-size:13px}
+ #ashScenes{font-size:12px}
+ .player .seg{flex-wrap:nowrap}
+ .player .seg button{white-space:nowrap;padding:7px 9px}
+ body.ash-r2 #saved,body.ash-r2 #batchHint{display:none}
+ body.ash-r2 .batch-grid{padding:10px 12px}
+ body.ash-r2 .bar{margin:5px 0}
+ body.ash-r2 .player{margin:8px 0}
+}
 </style></head><body><main>
 <header><div><h1>Voice Lab <small style="font-size:12px;font-weight:500">02 / REVIEW</small></h1><p class="muted">Skyfront · 批次配音验收</p></div><a href="../workspace.html">← 开发工作台</a></header>
 <p id="load" role="status">正在加载试音目录…</p>
@@ -22,6 +64,22 @@
 <button id="ashYoung" data-clip="young-ash">▶ 年轻 Ash · 战后返航</button>
 <p>A 温暖回望　 B 沉静克制　 C 疲惫与余温</p>
 <div id="ashGrid"></div>
+</section>
+<section id="ashRecast" class="panel" hidden>
+ <div class="take">
+  <div class="row"><h2><span>01</span> 两代 Ash · 同一句话</h2><a href="../campaign-pv.html?lang=both#act-1">分镜 ↗</a></div>
+  <blockquote lang="en">“I believed there were no borders in the sky.”</blockquote>
+  <p>先听年轻 Ash，再听几年后的他。建议用干声。</p>
+  <div id="ashPairs" role="group" aria-label="两代连播"></div>
+  <div class="single"><h3>单独试听</h3><div id="ashLines" role="group" aria-label="同句单听"></div></div>
+ </div>
+ <div class="take">
+  <div class="row"><h2><span>02</span> 放回旁白里听</h2><a href="?version=P04-R1-ASH">首轮试镜 ↗</a></div>
+  <p>第一幕从 “When I was a boy…” 开始。听他停一停，再说出刚才那句话。</p>
+  <div id="ashScenes" role="group" aria-label="三幕旁白对比"></div>
+  <p><span class="old">B0 为上一轮 B 原音。</span>只评审下方九条新旁白。</p>
+  <button id="ashReturn" data-clip="young-ash">▶ 年轻 Ash · 返航原声</button>
+ </div>
 </section>
 <div class="filters"><div class="seg" id="roles" aria-label="角色筛选"></div><div class="seg" id="filters" aria-label="验收状态筛选"></div></div>
 <div id="cards"></div><div class="panel"><details><summary>批次资料、旧版评审记录</summary><p id="links"></p><p id="legacy" class="legacy muted"></p><button id="reset">重置本机本批记录</button></details></div>
@@ -37,23 +95,42 @@ const STORE_CDN='https://cdn.jsdelivr.net/gh/mastercook777/skyfront@voice-lab-as
 const remoteIds=new Set(),remoteSources=new Map();
 const initialParams=new URLSearchParams(location.search),requestedBatch=initialParams.get('version');
 const useDraftStore=initialParams.get('drafts')==='1'||(initialParams.get('drafts')!=='0'&&!['localhost','127.0.0.1','::1'].includes(location.hostname));
-let synchronizing=false,sourceFallback=null;
+let synchronizing=false,sourceFallback=null,playingItem=null;
+const ASH_R1='P04-R1-ASH',ASH_R2='P04-R2-ASH-MIX';
+let baseline=[];
+let waitingForAsh=requestedBatch===ASH_R2&&useDraftStore;
+function openLab(){
+ $('load').hidden=true;$('app').hidden=false;$('dock').hidden=false;
+}
+function ashUnavailable(){
+ const retry=button('重新同步',()=>void syncDrafts(true));
+ const history=el('a','查看首轮试镜 ↗');history.href='?version='+ASH_R1;
+ $('load').replaceChildren(el('p','暂时无法读取两代 Ash 复试。请稍后重试。'),retry,document.createTextNode('　'),history);
+}
 function safePath(path){return typeof path==='string'&&/^[A-Za-z0-9][A-Za-z0-9._/-]{0,240}$/.test(path)&&path.split('/').every(p=>p!==''&&p!=='.'&&p!=='..')}
 function remoteFile(batch,path,alternate=false){if(!safePath(path))throw Error('Invalid draft path');const source=remoteSources.get(batch)||STORE_RAW;const root=alternate?(source===STORE_RAW?STORE_CDN:STORE_RAW):source;return root+'public/voice-lab/'+path}
 function fileUrl(path,alternate=false){return remoteIds.has(version.id)?remoteFile(version.id,path,alternate):path}
 async function fetchJson(url,timeout=5500){const c=new AbortController(),timer=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(timer)}}
-function updateVersions(){$('version').replaceChildren(...catalog.versions.slice().reverse().map(v=>{const o=el('option',v.id+' · '+v.label+(remoteIds.has(v.id)?' · 新入库':''));o.value=v.id;return o}));if(version)$('version').value=version.id}
-function validDraft(entry){const v=entry?.version;return v&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(v.id)&&typeof v.label==='string'&&safePath(v.report)&&Array.isArray(v.items)&&v.items.length>0&&v.items.every(x=>typeof x.id==='string'&&typeof x.text==='string'&&['operator','pilot'].includes(x.role)&&['clean','radio'].every(m=>safePath(x.files?.[m])&&/^[a-f0-9]{64}$/.test(entry.assets?.[x.files[m]]||'')))}
+function updateVersions(){$('version').replaceChildren(...catalog.versions.slice().reverse().map(v=>{const label=v.id==='P04-R2-ASH'?'Ash 复试 · 调音前存档':v.label;const o=el('option',v.id+' · '+label+(remoteIds.has(v.id)?' · 新入库':''));o.value=v.id;return o}));if(version)$('version').value=version.id}
+function validDraft(entry){const v=entry?.version;return v&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(v.id)&&typeof v.label==='string'&&safePath(v.report)&&Array.isArray(v.items)&&v.items.length>0&&Array.isArray(v.comparisons??[])&&[...v.items,...(v.comparisons??[])].every(x=>typeof x.id==='string'&&typeof x.text==='string'&&['operator','pilot'].includes(x.role)&&['clean','radio'].every(m=>safePath(x.files?.[m])&&/^[a-f0-9]{64}$/.test(entry.assets?.[x.files[m]]||'')))}
 async function syncDrafts(initial=false){if(!catalog||synchronizing)return;synchronizing=true;$('refreshDrafts').disabled=true;$('draftStatus').textContent='正在同步独立素材库…';try{
- let registry,source;for(const root of [STORE_RAW,STORE_CDN]){try{const d=await fetchJson(root+'voice-lab-store/catalog.json');if(d.schema!=='skyfront.voice-draft-store.v1'||!Array.isArray(d.versions))throw Error('registry');registry=d;source=root;break}catch{}}
+ if(waitingForAsh)$('load').textContent='正在读取两代 Ash 试音…';
+ let registry,source;for(const root of [STORE_RAW,STORE_CDN]){try{const d=await fetchJson(root+'voice-lab-store/catalog.json',requestedBatch===ASH_R2?14000:5500);if(d.schema!=='skyfront.voice-draft-store.v1'||!Array.isArray(d.versions))throw Error('registry');
+ if(waitingForAsh&&!d.versions.some(e=>e.version?.id===ASH_R2&&validDraft(e)&&e.version.comparisons?.length===7&&!e.version.review))continue;
+ registry=d;source=root;break}catch{}}
  if(!registry)throw Error('store unavailable');
+ const original=registry.versions.find(e=>e.version?.id===ASH_R1);
+ if(original&&validDraft(original)){
+  baseline=original.version.items.filter(x=>x.voice==='B').map(x=>({...x,voice:'B0',style:'首轮原音'}));
+ }
  const before=version?.id;
  // A linked audition can play while historical review files are still arriving.
  const direct=initial&&requestedBatch&&registry.versions.find(e=>e.version?.id===requestedBatch);
  let added=0;
- if(direct&&validDraft(direct)&&!direct.version.review&&!catalog.versions.some(v=>v.id===requestedBatch)&&before===catalog.latest){
+ if(direct&&validDraft(direct)&&!direct.version.review&&!catalog.versions.some(v=>v.id===requestedBatch)&&(waitingForAsh||before===catalog.latest)){
   remoteIds.add(requestedBatch);remoteSources.set(requestedBatch,source);
   catalog.versions.push(direct.version);added++;updateVersions();selectVersion(requestedBatch);
+  if(waitingForAsh){waitingForAsh=false;openLab()}
  }
  for(const e of registry.versions){if(!validDraft(e))continue;const v=e.version;const local=catalog.versions.find(x=>x.id===v.id);if(local){
   if(e===direct&&added&&local===direct.version){
@@ -66,7 +143,7 @@ async function syncDrafts(initial=false){if(!catalog||synchronizing)return;synch
  updateVersions();$('draftStatus').textContent='素材库已同步 · '+registry.versions.length+' 个独立批次'+(added?' · 新增 '+added:'');
  if(initial&&requestedBatch&&remoteIds.has(requestedBatch)&&before===version?.id)selectVersion(requestedBatch);
  else if(initial&&!requestedBatch&&remoteIds.size&&before===version?.id)selectVersion(catalog.latest);
- }catch{$('draftStatus').textContent='独立素材库暂不可达；历史批次仍可用。'}finally{synchronizing=false;$('refreshDrafts').disabled=false}}
+ }catch{if(waitingForAsh)ashUnavailable();$('draftStatus').textContent='独立素材库暂不可达；历史批次仍可用。'}finally{synchronizing=false;$('refreshDrafts').disabled=false}}
 
 const safeRead=k=>{try{const d=JSON.parse(localStorage.getItem(k)||'{}');return d&&typeof d==='object'&&!Array.isArray(d)?d:{}}catch{return {}}};
 store=safeRead(KEY);const legacy=safeRead('skyfront.voiceLab.review.v1');
@@ -77,14 +154,49 @@ function update(x,patch){(store[version.id]||={})[x.id]={...record(x),...patch};
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
 function button(label,action,pressed){const b=el('button',label);b.type='button';b.onclick=action;if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));return b}
 function mark(){document.querySelectorAll('[data-clip]').forEach(b=>b.dataset.clip===active?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))}
-function stop(){serial++;active='';sourceFallback=null;audio.pause();audio.removeAttribute('src');audio.load();status.textContent='已停止';mark()}
+function stop(){serial++;active='';playingItem=null;sourceFallback=null;audio.pause();audio.removeAttribute('src');audio.load();status.textContent='已停止';mark()}
 const youngAsh={id:'young-ash',text:"Nice work, everyone. Let's head home.",files:{
  clean:'../voice-review/p02-r7/clean/10-pilot.victory.mp3',
  radio:'../voice-review/p02-r7/radio/10-pilot.victory.mp3'
 }};
 $('ashYoung').onclick=()=>play(youngAsh);
+$('ashReturn').onclick=()=>play(youngAsh);
+function comparisonButton(take,label,description){
+ const b=button(label,()=>play(take));
+ b.dataset.clip=take.id;
+ b.setAttribute('aria-label',description);
+ return b;
+}
+function recast(){
+ const show=version.id===ASH_R2;
+ document.body.classList.toggle('ash-r2',show);
+ $('ashRecast').hidden=!show;
+ for(const id of ['ashPairs','ashLines','ashScenes'])$(id).replaceChildren();
+ if(!show)return;
+ const extra=version.comparisons??[];
+ for(const take of extra.filter(x=>x.scene==='ash.r2.pair')){
+  const b=comparisonButton(take,'▶ '+take.voice,'年轻 Ash 接 '+take.voice+' '+take.style);
+  b.append(el('small',take.style));$('ashPairs').append(b);
+ }
+ for(const take of extra.filter(x=>x.scene==='ash.r2.line')){
+  const label=take.voice==='Y'?'年轻':take.voice;
+  $('ashLines').append(comparisonButton(take,'▶ '+label,'单听 '+label+' Ash'));
+ }
+ for(const [scene,title] of [['sky','I 童年'],['wings','VI 战友'],['morning','VII 清晨']]){
+  const grid=$('ashScenes');
+  grid.append(el('span',title));
+  const ref=baseline.find(t=>t.id==='ash.pv.'+scene+'.b');
+  if(ref){
+   const b=comparisonButton(ref,'▶ B0',title+' B0 首轮原音');b.dataset.baseline='';grid.append(b);
+  }else grid.append(el('span','—'));
+  for(const t of version.items.filter(x=>x.scene==='ash.r2.'+scene)){
+   grid.append(comparisonButton(t,'▶ '+t.voice,title+' '+t.voice+' '+t.style));
+  }
+ }
+}
 function ashComparison(){
- const visible=version.id==='P04-R1-ASH';
+ recast();
+ const visible=version.id===ASH_R1;
  $('ashCompare').hidden=!visible;
  const grid=$('ashGrid');grid.replaceChildren();
  if(!visible)return;
@@ -98,21 +210,47 @@ function ashComparison(){
   }
  }
 }
-function play(x){if(active===x.id&&!audio.paused){audio.pause();active='';status.textContent='已暂停';mark();return}stop();const t=++serial;active=x.id;const path=x.files[mode]||x.files.clean||x.files.radio;audio.src=x===youngAsh?path:fileUrl(path);sourceFallback=x!==youngAsh&&remoteIds.has(version.id)?{url:fileUrl(path,true),id:t}:null;status.textContent=(x===youngAsh?'年轻 Ash · ':version.id==='P04-R1-ASH'?x.voice+' · ':'')+x.text+' · '+(mode==='clean'?'干声':'无线电');mark();audio.play().catch(()=>{if(t===serial&&sourceFallback===null){status.textContent='播放失败，请重试';active='';mark()}})}
+function play(x){
+ if(active===x.id&&!audio.paused){audio.pause();active='';status.textContent='已暂停';mark();return}
+ stop();
+ const t=++serial;active=x.id;playingItem=x;
+ const path=x.files[mode]||x.files.clean||x.files.radio;
+ audio.src=x===youngAsh?path:fileUrl(path);
+ sourceFallback=x!==youngAsh&&remoteIds.has(version.id)?{url:fileUrl(path,true),id:t}:null;
+ let caption=x.text;
+ if(x===youngAsh)caption='年轻 Ash · '+caption;
+ else if(version.id===ASH_R1)caption=x.voice+' · '+caption;
+ else if(version.id===ASH_R2){
+  const voice=x.voice==='Y'?'年轻 Ash':x.voice;
+  caption=x.scene==='ash.r2.pair'?'年轻 Ash → '+voice+' · '+x.style:voice+' · '+x.sceneLabel;
+ }
+ status.textContent=caption+' · '+(mode==='clean'?'干声':'无线电');
+ mark();
+ audio.play().catch(()=>{if(t===serial&&sourceFallback===null){status.textContent='播放失败，请重试';active='';mark()}});
+}
 function tally(items){const t={pass:0,fail:0,pending:0};for(const x of items)t[record(x).status]++;return t}
 function refresh(){const t=tally(version.items),n=version.items.length||1;$('progress').textContent=(t.pass+t.fail)+' / '+version.items.length+' 已验收';$('counts').textContent=t.pass+' 通过 · '+t.fail+' 不通过 · '+t.pending+' 待审';$('passbar').style.width=t.pass/n*100+'%';$('failbar').style.width=t.fail/n*100+'%';$('summary').textContent=t.pass+' 通过 / '+t.fail+' 不通过 / '+t.pending+' 待审';$('next').disabled=!t.pending;const bar=$('passbar').parentElement;bar.setAttribute('aria-valuenow',String(t.pass+t.fail));bar.setAttribute('aria-valuemax',String(version.items.length));for(const card of document.querySelectorAll('[data-item]')){const x=version.items.find(i=>i.id===card.dataset.item);if(!x)continue;const r=record(x);card.dataset.status=r.status;card.querySelector('.state').textContent=labels[r.status];for(const b of card.querySelectorAll('[data-decision]'))b.setAttribute('aria-pressed',String(b.dataset.decision===r.status));const f=card.querySelector('.feedback');f.hidden=r.status!=='fail'&&!r.note&&!r.issues.length;for(const b of card.querySelectorAll('[data-issue]'))b.setAttribute('aria-pressed',String(r.issues.includes(b.dataset.issue)))}}
-function cardFor(x){const r=record(x),card=el('article',undefined,'clip');card.dataset.item=x.id;card.dataset.status=r.status;const top=el('div',undefined,'top'),meta=el('div',undefined,'meta');meta.append(el('span',x.source_revision&&x.source_revision.toLowerCase()!==version.id.toLowerCase()?'沿用 · '+x.source_revision:(x.voiceLabel===x.text?'本批候选':(x.voiceLabel||'候选')+' · '+(x.style||''))));const time=Number.isFinite(x.seconds)?x.seconds.toFixed(2)+'s':'';meta.append(el('div',time));top.append(meta,el('span',labels[r.status],'state'));card.append(top,el('div',x.text,'line'));
+function cardFor(x){const r=record(x),card=el('article',undefined,'clip');card.dataset.item=x.id;card.dataset.status=r.status;const top=el('div',undefined,'top'),meta=el('div',undefined,'meta');meta.append(el('span',version.id!==ASH_R2&&x.source_revision&&x.source_revision.toLowerCase()!==version.id.toLowerCase()?'沿用 · '+x.source_revision:(x.voiceLabel===x.text?'本批候选':(x.voiceLabel||'候选')+' · '+(x.style||''))));const time=Number.isFinite(x.seconds)?x.seconds.toFixed(2)+'s':'';meta.append(el('div',time));top.append(meta,el('span',labels[r.status],'state'));card.append(top,el('div',x.text,'line'));
 const controls=el('div',undefined,'controls'),playButton=button('▶ 试听',()=>play(x));playButton.className='play';playButton.dataset.clip=x.id;controls.append(playButton);for(const d of ['pass','fail']){const b=button(d==='pass'?'✓ 通过':'× 不通过',()=>{const current=record(x);update(x,{status:current.status===d?'pending':d});},r.status===d);b.dataset.decision=d;controls.append(b)}card.append(controls);
 const f=el('div',undefined,'feedback'),tags=el('div',undefined,'tags');f.hidden=r.status!=='fail'&&!r.note&&!r.issues.length;for(const issue of issues){const b=button(issue,()=>{const v=record(x).issues;update(x,{issues:v.includes(issue)?v.filter(s=>s!==issue):[...v,issue]})},r.issues.includes(issue));b.dataset.issue=issue;tags.append(b)}const note=el('textarea');note.placeholder='具体问题 / 希望怎么调整（可选）';note.setAttribute('aria-label','反馈：'+x.text);note.value=r.note;note.oninput=()=>update(x,{note:note.value});f.append(tags,note);card.append(f);const more=el('details'),s=el('summary','素材信息 / 添加备注');more.append(s);more.append(el('p',x.id+' · '+(x.direction||x.identity||x.style||'')));more.append(button('编辑备注',()=>{f.hidden=false;note.focus()}));if(r.status!=='pending')more.append(button('恢复待审',()=>update(x,{status:'pending',issues:[],note:''})));card.append(more);return card}
 function filterButtons(){$('roles').replaceChildren(...['all',...new Set(version.items.map(x=>x.role))].map(r=>button(r==='all'?'全部角色':names[r]||r,()=>{role=r;render()},role===r)));$('filters').replaceChildren(...['all','pending','fail','pass'].map(f=>button(f==='all'?'全部':labels[f],()=>{filter=f;render()},filter===f)))}
-function render(){filterButtons();const shown=version.items.filter(x=>(role==='all'||x.role===role)&&(filter==='all'||record(x).status===filter));const root=$('cards');root.replaceChildren();for(const r of new Set(shown.map(x=>x.role))){const rows=shown.filter(x=>x.role===r),section=el('section',undefined,'section'),title=el('div',undefined,'section-title');title.append(el('h2',names[r]||r),el('small',rows.length+' 条'));section.append(title);for(const scene of new Set(rows.map(x=>x.scene))){const rr=rows.filter(x=>x.scene===scene),event=el('div',undefined,'event'),grid=el('div',undefined,'clips');event.append(el('h3',rr[0].sceneLabel||scene));for(const x of rr)grid.append(cardFor(x));event.append(grid);section.append(event)}root.append(section)}if(!shown.length)root.append(el('div','当前筛选下没有台词。','empty'));mark();refresh()}
-function selectVersion(id){stop();version=catalog.versions.find(v=>v.id===id)||catalog.versions.find(v=>v.id===catalog.latest)||catalog.versions.at(-1);$('version').value=version.id;ashComparison();role='all';filter='all';const u=new URL(location.href);u.searchParams.set('version',version.id);history.replaceState(null,'',u);$('batchHint').textContent=version.label+' · 独立逐条验收；未确认的保持待审。';$('links').replaceChildren();for(const [label,url] of [['原始报告',version.report],['生成任务',version.run?'https://github.com/mastercook777/skyfront/actions/runs/'+version.run:null],['历史试听页',version.archive]])if(url){const a=el('a',label);a.href=remoteIds.has(version.id)&&label==='原始报告'?fileUrl(url):remoteIds.has(version.id)&&label==='历史试听页'?'?version='+encodeURIComponent(version.id):url;$('links').append(a,document.createTextNode('  ·  '))}const prev=Object.entries(legacy).filter(([k])=>k.startsWith(version.id+'/'));$('legacy').textContent=prev.length?'旧版角色级选择（不自动当作逐条通过）：\n'+prev.map(([k,v])=>k+'：'+(v.voice||'')+' '+(v.note||'')).join('\n'):'';render()}
+function render(){filterButtons();const shown=version.items.filter(x=>(role==='all'||x.role===role)&&(filter==='all'||record(x).status===filter));const root=$('cards');root.replaceChildren();for(const r of new Set(shown.map(x=>x.role))){const rows=shown.filter(x=>x.role===r),section=el('section',undefined,'section'),title=el('div',undefined,'section-title');title.append(el('h2',version.id===ASH_R2?'多年后的 Ash · 逐条评审':names[r]||r),el('small',rows.length+' 条'));section.append(title);for(const scene of new Set(rows.map(x=>x.scene))){const rr=rows.filter(x=>x.scene===scene),event=el('div',undefined,'event'),grid=el('div',undefined,'clips');event.append(el('h3',rr[0].sceneLabel||scene));for(const x of rr)grid.append(cardFor(x));event.append(grid);section.append(event)}root.append(section)}if(!shown.length)root.append(el('div','当前筛选下没有台词。','empty'));mark();refresh()}
+function selectVersion(id){stop();
+ if(id===ASH_R2&&mode!=='clean'){
+  mode='clean';
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+ }
+ version=catalog.versions.find(v=>v.id===id)||catalog.versions.find(v=>v.id===catalog.latest)||catalog.versions.at(-1);$('version').value=version.id;ashComparison();role='all';filter='all';const u=new URL(location.href);u.searchParams.set('version',version.id);history.replaceState(null,'',u);$('batchHint').textContent=version.label+' · 独立逐条验收；未确认的保持待审。';$('links').replaceChildren();for(const [label,url] of [['原始报告',version.report],['生成任务',version.run?'https://github.com/mastercook777/skyfront/actions/runs/'+version.run:null],['历史试听页',version.archive]])if(url){const a=el('a',label);a.href=remoteIds.has(version.id)&&label==='原始报告'?fileUrl(url):remoteIds.has(version.id)&&label==='历史试听页'?'?version='+encodeURIComponent(version.id):url;$('links').append(a,document.createTextNode('  ·  '))}const prev=Object.entries(legacy).filter(([k])=>k.startsWith(version.id+'/'));$('legacy').textContent=prev.length?'旧版角色级选择（不自动当作逐条通过）：\n'+prev.map(([k,v])=>k+'：'+(v.voice||'')+' '+(v.note||'')).join('\n'):'';render()}
 function payload(){const t=tally(version.items);return {schema:'skyfront.voice-review.v2',batch:version.id,summary:t,items:version.items.map(x=>({id:x.id,role:x.role,scene:x.sceneLabel||x.scene,text:x.text,source:x.source_revision||version.id,...record(x)}))}}
 function report(){const p=payload();return ['Skyfront Voice Lab · '+p.batch,'通过 '+p.summary.pass+' / 不通过 '+p.summary.fail+' / 待审 '+p.summary.pending,'',...p.items.map(x=>'['+labels[x.status]+'] '+x.id+' | '+x.scene+' | '+x.text+(x.issues.length?' | '+x.issues.join('、'):'')+(x.note?' | '+x.note:''))].join('\n')}
 async function copy(){const t=report();$('exportText').value=t;try{await navigator.clipboard.writeText(t);$('exportStatus').textContent='已复制完整批次；可直接粘贴到对话。';$('saved').textContent='已复制整批反馈。'}catch{$('exportStatus').textContent='自动复制不可用，请长按或全选文本复制。';$('exportText').select()}}
 $('copy').onclick=()=>{$('exportText').value=report();$('exportDialog').showModal();void copy()};$('copyAgain').onclick=copy;$('closeDialog').onclick=()=>$('exportDialog').close();$('download').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(payload(),null,2)],{type:'application/json'}));a.download=version.id+'-review.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('next').onclick=()=>{const x=version.items.find(i=>record(i).status==='pending');if(!x)return;role='all';filter='pending';render();const c=[...document.querySelectorAll('[data-item]')].find(n=>n.dataset.item===x.id);c?.scrollIntoView({block:'center',behavior:'smooth'});c?.querySelector('.play')?.focus({preventScroll:true})};
 $('reset').onclick=()=>{if(confirm('清除本批本机修改？已存档的制作人验收意见仍会保留。')){delete store[version.id];save();render()}};
-$('version').onchange=()=>selectVersion($('version').value);document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(mode===b.dataset.mode)return;const x=active===youngAsh.id?youngAsh:version.items.find(i=>i.id===active);mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.mode===mode)));stop();if(x)play(x)});$('stop').onclick=stop;audio.addEventListener('ended',()=>{active='';mark();status.textContent+=' · 完成'});audio.addEventListener('error',()=>{if(sourceFallback&&sourceFallback.id===serial){const next=sourceFallback;sourceFallback=null;audio.src=next.url;audio.play().catch(()=>{if(next.id===serial){active='';mark();status.textContent='备用线路已选择，请再次试听。'}});return}if(audio.getAttribute('src')){active='';mark();status.textContent='音频加载失败，请重试'}});window.addEventListener('pagehide',()=>audio.pause());
-fetch('catalog.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(async d=>{catalog=d;const paths=[...new Set(['reviews/p01-r8.json',...d.versions.map(v=>v.review).filter(Boolean)])];const records=await Promise.all(paths.map(p=>fetch(p,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)));for(const s of records)if(s)seeds[s.batch]=s;updateVersions();$('load').hidden=true;$('app').hidden=false;$('dock').hidden=false;selectVersion(requestedBatch||d.latest);$('refreshDrafts').onclick=()=>void syncDrafts();if(useDraftStore){void syncDrafts(true)}else $('draftStatus').textContent='本地目录 · 可手动同步素材库'}).catch(()=>{$('load').className='error';$('load').textContent='目录加载失败，请刷新。'});
+$('version').onchange=()=>selectVersion($('version').value);document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(mode===b.dataset.mode)return;const x=active?playingItem:null;mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.mode===mode)));stop();if(x)play(x)});$('stop').onclick=stop;audio.addEventListener('ended',()=>{active='';mark();status.textContent+=' · 完成'});audio.addEventListener('error',()=>{if(sourceFallback&&sourceFallback.id===serial){const next=sourceFallback;sourceFallback=null;audio.src=next.url;audio.play().catch(()=>{if(next.id===serial){active='';mark();status.textContent='备用线路已选择，请再次试听。'}});return}if(audio.getAttribute('src')){active='';mark();status.textContent='音频加载失败，请重试'}});window.addEventListener('pagehide',()=>audio.pause());
+fetch('catalog.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(async d=>{catalog=d;const paths=[...new Set(['reviews/p01-r8.json',...d.versions.map(v=>v.review).filter(Boolean)])];const records=await Promise.all(paths.map(p=>fetch(p,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)));for(const s of records)if(s)seeds[s.batch]=s;updateVersions();
+ if(!waitingForAsh||d.versions.some(v=>v.id===ASH_R2)){
+  waitingForAsh=false;openLab();selectVersion(requestedBatch||d.latest);
+ }
+ $('refreshDrafts').onclick=()=>void syncDrafts();if(useDraftStore){void syncDrafts(true)}else $('draftStatus').textContent='本地目录 · 可手动同步素材库'}).catch(()=>{$('load').className='error';$('load').textContent='目录加载失败，请刷新。'});
 </script></body></html>

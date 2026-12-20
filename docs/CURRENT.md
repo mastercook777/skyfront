@@ -2,6 +2,10 @@
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
+## Ash · PV voice review · 2026-12-20
+
+[Voice Lab R2](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R2-ASH-MIX) · [QC and production notes](modules/voice-lab.md). R1 B is a pacing reference only. Compare both ages on the same line, then review the nine new narration takes. The opening leaves a beat after “boy”. Check the “believed” ending in the isolated young and B3 readings. No voice selected or bound to Studio or game. Build, 930 unit tests, 24 board and lab browser checks and decoded audio checks passed locally.
+
 ## Campaign PV · R1 · 2026-12-20
 
 [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en) · [Title](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&lang=en) · [record](https://mastercook777.github.io/skyfront/campaign-pv.html#record) · [asset and runtime notes](modules/campaign-pv.md). Seven acts, 28 realtime shots, 165 s. English V1.0 and Chinese timed separately. No P04 audition takes, new voices or score. Review art and English performance length with the producer. Title review has an isolated journal, chart fallback and shared first flight. Never promote this entry by default. Desktop complete playback, phone-sized Chrome views, simulated gamepad skip, reload, blocked chunk, actual field control and both F0 frames checked locally. Fixed reverse scrubbing after reload. Physical phone and controller still pending.

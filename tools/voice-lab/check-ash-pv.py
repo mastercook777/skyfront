@@ -1,0 +1,100 @@
+"""Check the public P04-R2-ASH-MIX clean auditions after draft_store.py hydrate.
+
+Requires NumPy and FFmpeg. Optional argument: a separate voice-lab root containing
+the batch folder. Checks edits and levels, not acting, diction or apparent age.
+"""
+from pathlib import Path
+import hashlib
+import json
+import subprocess
+import sys
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+LAB = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'public/voice-lab'
+BATCH = LAB / 'p04-r2-ash-mix'
+RATE = 24000
+
+
+def load(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def decode(path, match_filter=False):
+    pcm = subprocess.check_output(['ffmpeg', '-v', 'error', '-xerror', '-i', path,
+                                   *(['-af', 'highpass=f=65'] if match_filter else []),
+                                   '-ar', str(RATE), '-ac', '1', '-f', 'f32le', '-'])
+    return np.frombuffer(pcm, dtype='<f4')
+
+
+def levels(path):
+    result = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', path,
+                             '-af', 'loudnorm=I=-18:TP=-2:LRA=9:print_format=json',
+                             '-f', 'null', '-'], capture_output=True, text=True, check=True)
+    report = json.JSONDecoder().raw_decode(result.stderr[result.stderr.rindex('{'):])[0]
+    return float(report['input_i']), float(report['input_tp'])
+
+
+def matching(a, b):
+    # The comparison and solo may have different gain and MP3 quantization.
+    return float(np.corrcoef(a, b)[0, 1])
+
+
+def pause(w, boundary):
+    # 10 ms RMS windows, measure the quiet interval surrounding the edit.
+    size = RATE // 100
+    rms = np.sqrt(np.mean(w[:len(w)//size*size].reshape(-1, size)**2, axis=1))
+    active = np.flatnonzero(rms > max(.0015, rms.max() * .026))
+    at = round(boundary / size)
+    return (active[active >= at].min() - active[active < at].max() - 1)/100
+
+
+def main():
+    board = load(ROOT / 'public/campaign-pv-data.json')['acts']
+    dialogue = [a['english']['voice'][0]['lines'] for a in board]
+    line = dialogue[0][1]
+    scripts = {'line': line, 'sky': ' '.join(dialogue[0][:2]), 'wings': dialogue[5][3],
+               'morning': ' '.join(dialogue[6]), 'pair': line+' / '+line}
+    rows = load(BATCH / 'report.json')
+    meta = load(BATCH / 'manifest.json')
+    assert meta['revision'] == 'P04-R2-ASH-MIX'
+    assert len(rows) == 16 and sum(r['reviewable'] for r in rows) == 9
+    waves = {}
+    pair_sources = {}
+    for row in rows:
+        key = row['id']
+        scene, voice = key.split('.')[-2:]
+        assert row['text'] == scripts[scene], key
+        assert row['reviewable'] == (scene in ('sky', 'wings', 'morning'))
+        relative = row['files']['clean']
+        path = LAB / relative
+        assert path.resolve().parent in (BATCH.resolve(), (LAB / 'p04-r2-ash').resolve())
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == meta['sha256'][relative]
+        wave = decode(path)
+        assert np.isfinite(wave).all() and abs(len(wave)/RATE - row['seconds']) <= .002
+        loudness, peak = levels(path)
+        print(f'{key:22s} {loudness:6.2f} LUFS  {peak:6.2f} dBTP')
+        assert -20 <= loudness <= -16 and peak <= -1, key
+        waves[scene, voice] = wave
+        if scene == 'line':
+            # B1/B2 solo recordings were already mastered when inserted into
+            # the new pair. Reproduce the pair's 65 Hz high-pass phase here.
+            pair_sources[voice] = (wave if path.parent == BATCH else
+                                   decode(path, match_filter=True))
+    young = waves['line', 'y']
+    for voice in ('b1', 'b2', 'b3'):
+        pair, sky, mature = (waves[scene, voice] for scene in ('pair', 'sky', 'line'))
+        # The solo is the unaltered end of both the opening and the two-age comparison.
+        similarities = [matching(pair[:len(young)], young), matching(pair[-len(mature):], pair_sources[voice]),
+                        matching(sky[-len(mature):], mature)]
+        assert min(similarities) > .95, (voice, similarities)
+        for kind, wave, target in [('sky', sky, .78), ('pair', pair, .85)]:
+            midpoint = len(wave)-len(mature)-RATE*(target/2-.06)
+            measured = pause(wave, midpoint)
+            print(f'{voice} {kind:5s} {measured:.2f} s   min correlation {min(similarities):.3f}')
+            assert abs(measured-target) <= .1, (voice, kind, measured)
+
+
+if __name__ == '__main__':
+    main()
