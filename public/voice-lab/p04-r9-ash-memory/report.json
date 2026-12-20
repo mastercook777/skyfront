@@ -1,0 +1,123 @@
+[
+  {
+    "id": "ash.memory.act2",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第二幕 · 回忆版",
+    "scene": "ash.connected",
+    "sceneLabel": "第二幕 · 回忆版",
+    "eventId": "ash.connected",
+    "text": "In those days, countless air routes stretched across the continent, connecting us all. Ore and fuel from the East kept the factories of the West running. And the machines they built there changed the way we lived. Across the Inland Sea, the Free Ports kept it all moving. For a time… we shared in the prosperity of a new age.",
+    "files": {
+      "clean": "p04-r9-ash-memory/ash.memory.act2-clean.mp3",
+      "radio": "p04-r9-ash-memory/ash.memory.act2-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 23.856,
+      "radio": 23.856
+    },
+    "seconds": 23.8,
+    "maxSeconds": 45,
+    "source_revision": "p04-r9-ash-memory",
+    "reviewable": true
+  },
+  {
+    "id": "ash.memory.bridge",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第一幕 → 第二幕",
+    "scene": "ash.connected",
+    "sceneLabel": "第一幕 → 第二幕",
+    "eventId": "ash.connected",
+    "text": "When I was a boy… I believed there were no borders in the sky. I thought that if I flew high enough, far enough… I could go anywhere in the world. / In those days, countless air routes stretched across the continent, connecting us all. Ore and fuel from the East kept the factories of the West running. And the machines they built there changed the way we lived. Across the Inland Sea, the Free Ports kept it all moving. For a time… we shared in the prosperity of a new age.",
+    "files": {
+      "clean": "p04-r9-ash-memory/ash.memory.bridge-clean.mp3",
+      "radio": "p04-r9-ash-memory/ash.memory.bridge-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 37.848,
+      "radio": 37.848
+    },
+    "seconds": 37.8,
+    "maxSeconds": 45,
+    "source_revision": "p04-r9-ash-memory",
+    "reviewable": false,
+    "secondStart": 14
+  },
+  {
+    "id": "ash.memory.middle",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "中段 · 新版",
+    "scene": "ash.connected",
+    "sceneLabel": "中段 · 新版",
+    "eventId": "ash.connected",
+    "text": "Ore and fuel from the East kept the factories of the West running. And the machines they built there changed the way we lived. Across the Inland Sea, the Free Ports kept it all moving.",
+    "files": {
+      "clean": "p04-r9-ash-memory/ash.memory.middle-clean.mp3",
+      "radio": "p04-r9-ash-memory/ash.memory.middle-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 13.176,
+      "radio": 13.176
+    },
+    "seconds": 13.11,
+    "maxSeconds": 45,
+    "source_revision": "p04-r9-ash-memory",
+    "reviewable": false
+  },
+  {
+    "id": "ash.memory.previous",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "中段 · 初版",
+    "scene": "ash.connected",
+    "sceneLabel": "中段 · 初版",
+    "eventId": "ash.connected",
+    "text": "Ore and fuel from the East kept the factories of the West running. And the machines they built there changed the way we lived. Across the Inland Sea, the Free Ports kept it all moving.",
+    "files": {
+      "clean": "p04-r9-ash-memory/ash.memory.previous-clean.mp3",
+      "radio": "p04-r9-ash-memory/ash.memory.previous-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 12.336,
+      "radio": 12.336
+    },
+    "seconds": 12.27,
+    "maxSeconds": 45,
+    "source_revision": "p04-r9-ash-memory",
+    "reviewable": false
+  },
+  {
+    "id": "ash.connected.act2",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第二幕 · 初版",
+    "scene": "ash.connected",
+    "sceneLabel": "第二幕 · 连接世界的航路",
+    "eventId": "ash.connected",
+    "text": "In those days, countless air routes stretched across the continent, connecting us all. Ore and fuel from the East kept the factories of the West running. And the machines they built there changed the way we lived. Across the Inland Sea, the Free Ports kept it all moving. For a time… we shared in the prosperity of a new age.",
+    "files": {
+      "clean": "p04-r7-ash-connected/ash.connected.act2-clean.mp3",
+      "radio": "p04-r7-ash-connected/ash.connected.act2-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 23.016,
+      "radio": 23.016
+    },
+    "seconds": 22.96,
+    "maxSeconds": 45,
+    "source_revision": "p04-r7-ash-connected",
+    "reviewable": false
+  }
+]

@@ -1,0 +1,384 @@
+{
+  "revision": "P04-R9-ASH-MEMORY",
+  "source": "P04-R7-ASH-CONNECTED",
+  "reference": "ash.r6.wonder",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "openai/whisper-base.en": "911407f4214e0e1d82085af863093ec0b66f9cd6",
+    "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign": "5ecdb67327fd37bb2e042aab12ff7391903235d3"
+  },
+  "lines": [
+    "In those days, countless air routes stretched across the continent,",
+    "connecting us all.",
+    "Ore and fuel from the East",
+    "kept the factories of the West running.",
+    "And the machines they built there",
+    "changed the way we lived.",
+    "Across the Inland Sea, the Free Ports kept it all moving.",
+    "For a time…",
+    "we shared in the prosperity of a new age."
+  ],
+  "guide": {
+    "wonder": {
+      "seed": 26126711,
+      "text": "I used to wonder how high... how far I could go... before I had to turn back.",
+      "direction": "American male pilot in his mid twenties, speaking intimately to a friend. Remember a childhood dream so beautiful it takes your breath away. Speak slowly. A tender half-smile in the middle, lingering and gently rising on the long vowel of FAR, suspended in quiet wonder. The last few words are soft, close, and a little wistful. Natural clear speech. No whisper or theatrical projection.",
+      "hz": 101.13898343550204,
+      "pcm_sha256": "a156aa2c8944b9c1abe0c6c0ff4fc142941b1344bd3cfc7468aec84c2a75d52b"
+    }
+  },
+  "selected": [
+    {
+      "seed": 26129102,
+      "guide": "ash.r6.wonder.part",
+      "cue": "Ore and fuel from the East, kept the factories of the West running.",
+      "asr": "ore and fuel from the east kept the factories of the west running.",
+      "match": 0.9886082410812378,
+      "hz": 119.08239051917766,
+      "tone": [
+        [
+          108.56,
+          135.65,
+          146.91
+        ],
+        [
+          97.95,
+          111.96,
+          137.17
+        ]
+      ],
+      "seconds": 4.39,
+      "rests": [
+        [
+          176,
+          241
+        ]
+      ],
+      "split": [
+        176,
+        241
+      ],
+      "score": 4.94253120540619
+    },
+    {
+      "seed": 26129122,
+      "guide": "ash.r6.wonder.part",
+      "cue": "And the machines they built there, changed the way WE lived.",
+      "asr": "and the machines they built there changed the way we lived.",
+      "match": 0.9857375621795654,
+      "hz": 114.4990278686054,
+      "tone": [
+        [
+          80.98,
+          120.46,
+          153.27
+        ],
+        [
+          91.35,
+          108.12,
+          126.6
+        ]
+      ],
+      "seconds": 3.36,
+      "rests": [
+        [
+          148,
+          195
+        ]
+      ],
+      "split": [
+        148,
+        195
+      ],
+      "score": 4.9338878108978275
+    },
+    {
+      "seed": 26129142,
+      "guide": "ash.r6.wonder.part",
+      "cue": "Across the Inland Sea, the Free Ports kept it all moving.",
+      "asr": "Across the inland sea, the free ports kept it all moving.",
+      "match": 0.9881243109703064,
+      "hz": 132.309566751421,
+      "tone": [
+        [
+          112.16,
+          134.57,
+          149.46
+        ],
+        [
+          93.84,
+          131.98,
+          153.69
+        ]
+      ],
+      "seconds": 4.14,
+      "rests": [
+        [
+          148,
+          227
+        ]
+      ],
+      "split": [
+        148,
+        227
+      ],
+      "score": 5.003671554851532
+    }
+  ],
+  "trials": [
+    {
+      "seed": 26129101,
+      "guide": "wonder",
+      "cue": "Ore and fuel from the EAST... kept the factories of the WEST running.",
+      "asr": "or and fuel from the east, kept the factories of the west running.",
+      "match": 0.985542356967926,
+      "hz": 110.03763040355028,
+      "tone": [
+        [
+          104.92,
+          122.91,
+          135.87
+        ],
+        [
+          90.78,
+          105.71,
+          125.08
+        ]
+      ],
+      "seconds": 4.34,
+      "rests": [
+        [
+          171,
+          236
+        ]
+      ],
+      "split": [
+        171,
+        236
+      ],
+      "score": 4.89211178483963
+    },
+    {
+      "seed": 26129102,
+      "guide": "ash.r6.wonder.part",
+      "cue": "Ore and fuel from the East, kept the factories of the West running.",
+      "asr": "ore and fuel from the east kept the factories of the west running.",
+      "match": 0.9886082410812378,
+      "hz": 119.08239051917766,
+      "tone": [
+        [
+          108.56,
+          135.65,
+          146.91
+        ],
+        [
+          97.95,
+          111.96,
+          137.17
+        ]
+      ],
+      "seconds": 4.39,
+      "rests": [
+        [
+          176,
+          241
+        ]
+      ],
+      "split": [
+        176,
+        241
+      ],
+      "score": 4.94253120540619
+    },
+    {
+      "seed": 26129122,
+      "guide": "ash.r6.wonder.part",
+      "cue": "And the machines they built there, changed the way WE lived.",
+      "asr": "and the machines they built there changed the way we lived.",
+      "match": 0.9857375621795654,
+      "hz": 114.4990278686054,
+      "tone": [
+        [
+          80.98,
+          120.46,
+          153.27
+        ],
+        [
+          91.35,
+          108.12,
+          126.6
+        ]
+      ],
+      "seconds": 3.36,
+      "rests": [
+        [
+          148,
+          195
+        ]
+      ],
+      "split": [
+        148,
+        195
+      ],
+      "score": 4.9338878108978275
+    },
+    {
+      "seed": 26129123,
+      "guide": "ash.r6.wonder.part",
+      "cue": "And the MACHINES they built there... changed the way we LIVED.",
+      "asr": "and the machines they built there changed the way we lived.",
+      "match": 0.9848858714103699,
+      "hz": 145.33262738586404,
+      "tone": [
+        [
+          113.11,
+          142.74,
+          194.49
+        ],
+        [
+          118.16,
+          156.91,
+          191.58
+        ]
+      ],
+      "seconds": 3.61,
+      "rests": [
+        [
+          159,
+          206
+        ]
+      ],
+      "split": [
+        159,
+        206
+      ],
+      "score": 4.837979357051849
+    },
+    {
+      "seed": 26129141,
+      "guide": "wonder",
+      "cue": "Across the Inland SEA... the Free Ports kept it ALL moving.",
+      "asr": "Across the inland sea, the free ports kept it all moving.",
+      "match": 0.9851202964782715,
+      "hz": 124.0373833084478,
+      "tone": [
+        [
+          103.67,
+          119.49,
+          128.7
+        ],
+        [
+          104.85,
+          131.22,
+          147.56
+        ]
+      ],
+      "seconds": 4.14,
+      "rests": [
+        [
+          135,
+          214
+        ]
+      ],
+      "split": [
+        135,
+        214
+      ],
+      "score": 4.933631482391357
+    },
+    {
+      "seed": 26129142,
+      "guide": "ash.r6.wonder.part",
+      "cue": "Across the Inland Sea, the Free Ports kept it all moving.",
+      "asr": "Across the inland sea, the free ports kept it all moving.",
+      "match": 0.9881243109703064,
+      "hz": 132.309566751421,
+      "tone": [
+        [
+          112.16,
+          134.57,
+          149.46
+        ],
+        [
+          93.84,
+          131.98,
+          153.69
+        ]
+      ],
+      "seconds": 4.14,
+      "rests": [
+        [
+          148,
+          227
+        ]
+      ],
+      "split": [
+        148,
+        227
+      ],
+      "score": 5.003671554851532
+    }
+  ],
+  "starts": [
+    0.0,
+    4.84,
+    8.97
+  ],
+  "pauses": [
+    65,
+    67,
+    47,
+    99,
+    79
+  ],
+  "middleStart": 5.74,
+  "originalTail": 19.12,
+  "tailStart": 19.96,
+  "measured": {
+    "p04-r9-ash-memory/ash.memory.previous-clean.mp3": {
+      "lufs": -19.78,
+      "dbtp": -3.72
+    },
+    "p04-r9-ash-memory/ash.memory.middle-clean.mp3": {
+      "lufs": -19.47,
+      "dbtp": -3.17
+    },
+    "p04-r9-ash-memory/ash.memory.act2-clean.mp3": {
+      "lufs": -19.78,
+      "dbtp": -3.61
+    },
+    "p04-r9-ash-memory/ash.memory.bridge-clean.mp3": {
+      "lufs": -19.34,
+      "dbtp": -3.05
+    },
+    "p04-r9-ash-memory/ash.memory.previous-radio.mp3": {
+      "lufs": -19.76,
+      "dbtp": -3.73
+    },
+    "p04-r9-ash-memory/ash.memory.middle-radio.mp3": {
+      "lufs": -19.47,
+      "dbtp": -3.17
+    },
+    "p04-r9-ash-memory/ash.memory.act2-radio.mp3": {
+      "lufs": -19.75,
+      "dbtp": -3.62
+    },
+    "p04-r9-ash-memory/ash.memory.bridge-radio.mp3": {
+      "lufs": -19.33,
+      "dbtp": -3.03
+    }
+  },
+  "sha256": {
+    "p04-r7-ash-connected/ash.connected.act2-clean.mp3": "8a16b7e66c32d509eb1e1940e26a952fca45841d3e572402598e8b685405e8d6",
+    "p04-r9-ash-memory/ash.memory.previous-clean.mp3": "89e424233adecbb6d075a66c69953e0f38ea2bdaa0cbca91e2cfbd064129de5a",
+    "p04-r9-ash-memory/ash.memory.middle-clean.mp3": "bc3b01511cbf54ca4ac150e5a787c752fa4d21fd620ccc67f45646838aecdefb",
+    "p04-r9-ash-memory/ash.memory.act2-clean.mp3": "1610c23a5693d9fe6f251e599c32cfa6e9f452213f0cef8021a6ad724bb6f123",
+    "p04-r9-ash-memory/ash.memory.bridge-clean.mp3": "799515451ff4f09c6197527fed28a280f08303852a7a1c3f933789270c46cc90",
+    "p04-r7-ash-connected/ash.connected.act2-radio.mp3": "97daf61092aaf9b2c29a3202780481b3962b0f84ff3ac0097287d8debd8b25ae",
+    "p04-r9-ash-memory/ash.memory.previous-radio.mp3": "5da9f78378d61a275491c4679705eeffce436a98f03b6d31f985b214918e4c67",
+    "p04-r9-ash-memory/ash.memory.middle-radio.mp3": "158e96385c251687d1829af040210b92e2518e7c0b11864bd1c5b43b1423d83a",
+    "p04-r9-ash-memory/ash.memory.act2-radio.mp3": "8284b422ec7023d4b8650e425711227cebb2d0b6ba999863c4ac9dd2401a58f1",
+    "p04-r9-ash-memory/ash.memory.bridge-radio.mp3": "168614c7d36e55e087d7cdf06a59d0a18a34e7fb9570bf38e83bf859ee63978e"
+  },
+  "status": "Voice Lab only"
+}
