@@ -117,6 +117,8 @@ options=[(1,flow),(2,flow),(0,intimate),(2,text),(0,flow),(1,text),(0,text),(1,i
 trials=[]
 with torch.inference_mode():
     for i,(idx,cue) in enumerate(options):
+        # Reproduce the selected performance from run 50616808754.
+        if i<3:continue
         assert equivalent(cue)==equivalent(text)
         seed=26128101+i
         torch.manual_seed(seed)
@@ -152,7 +154,7 @@ with torch.inference_mode():
         trials.append((w,stat))
         print('Take',stat,flush=True)
         if len(trials)>=3 and any(t['match']>.965 and abs(t['hz']-128)<14 and t['dynamic']>38 and sum(b-a>42 for a,b in t['rests'])<=2 for _,t in trials):break
-        if len(trials)>=4:break
+        if trials:break
 assert trials
 wave,chosen=max(trials,key=lambda x:x[1]['score'])
 print('Selected',chosen,flush=True)
@@ -193,6 +195,13 @@ with tempfile.TemporaryDirectory() as tmp:
         sf.write(src,x,sr,subtype='FLOAT')
         dst=root/(row['id']+'-'+mode+'.mp3')
         ff('-i',src,'-ar',sr,'-ac',1,'-b:a','192k',dst)
+        for attempt in range(2):
+            level,peak=meter(dst)
+            if -19.85<=level<=-18.6 and peak<=-1.4:break
+            boost=min(-19.35-level,-1.55-peak)
+            x=x*10**(boost/20)
+            sf.write(src,x,sr,subtype='FLOAT')
+            ff('-i',src,'-ar',sr,'-ac',1,'-b:a','192k',dst)
         register(row,mode,dst)
         return pcm(dst)
     for mode in ('clean','radio'):
