@@ -1,8 +1,8 @@
 # Warfield art and scale
 
-## Red Span · exploration only
+## Red Span · accepted geography, exploration build
 
-[Free flight](https://mastercook777.github.io/skyfront/red-span.html) uses the Vanguard mesh, its flight pose and engine audio. All terrain, structures, navigation and flight logic are isolated in `src/red-span/`. Roads grade the height field before the terrain mesh, woods and chart sample it. Keep approaches clear and test both sides of the central span. Collision assistance uses approximate clearances. Detailed flight controls and reference studies live in the [map record](https://mastercook777.github.io/skyfront/map-development.html#red-span). Review the geography on a phone before planning encounters.
+[Free flight](https://mastercook777.github.io/skyfront/red-span.html) uses the Vanguard mesh, its flight pose and engine audio. Terrain, structures, navigation and flight logic live in `src/red-span/`. Roads grade the height field before the terrain mesh, woods and chart sample it. Keep approaches clear and test both sides of the central span. Collision assistance uses approximate clearances. Detailed flight controls and reference studies live in the [map record](https://mastercook777.github.io/skyfront/map-development.html#red-span). On 2026-12-20 the producer accepted the v0.5.417 map as the level foundation. Preserve the opening vista, river crossings and landmark relationships while refining details. Keep mission state out of free flight.
 
 ## Production baseline
 

@@ -2,9 +2,9 @@
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
-## Red Span · map review · 2026-12-20
+## Red Span · accepted level foundation · 2026-12-20
 
-[Fly](https://mastercook777.github.io/skyfront/red-span.html) · [Field notes](https://mastercook777.github.io/skyfront/map-development.html#red-span). The earlier Lifeline build validates flow only. Review the valley, routes and landmarks before adding rescues or defense. Independent Vanguard flight with seven chart jumps. No mission, saves or changes to the regular game. Local build and 934 unit tests passed. Chrome checked the seven sites, three camera modes and two-finger emulation including the underpass and rotation. Physical mobile performance and producer review pending.
+[Fly](https://mastercook777.github.io/skyfront/red-span.html) · [Level design](narrative/LIFELINE.md). Producer approved the v0.5.417 valley (424b420) as the foundation for Lifeline. Preserve its geography and independent seven-site flight route. Detail polish remains open. The earlier campaign build validates flow only. Next candidate is a stranded Highwatch squad returning to East Freight and visibly manning the bridge approach. Mission integration and physical mobile performance remain unverified.
 
 ## Ash · PV voice review · 2026-12-20
 
