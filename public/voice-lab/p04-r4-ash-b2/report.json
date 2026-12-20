@@ -1,0 +1,127 @@
+[
+  {
+    "id": "ash.r4.a",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "B2-A",
+    "style": "平静自述",
+    "scene": "ash.r4.sky",
+    "sceneLabel": "第一幕 · 平静自述",
+    "eventId": "ash.r4.sky",
+    "text": "When I was a boy… I believed there were no borders in the sky.",
+    "files": {
+      "clean": "p04-r4-ash-b2/ash.r4.a-clean.mp3",
+      "radio": "p04-r4-ash-b2/ash.r4.a-radio.mp3"
+    },
+    "seconds": 3.99,
+    "encoded_seconds": {
+      "clean": 4.056,
+      "radio": 4.056
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r4-ash-b2",
+    "reviewable": true
+  },
+  {
+    "id": "ash.r4.b",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "B2-B",
+    "style": "克制的怀念",
+    "scene": "ash.r4.sky",
+    "sceneLabel": "第一幕 · 克制的怀念",
+    "eventId": "ash.r4.sky",
+    "text": "When I was a boy… I believed there were no borders in the sky.",
+    "files": {
+      "clean": "p04-r4-ash-b2/ash.r4.b-clean.mp3",
+      "radio": "p04-r4-ash-b2/ash.r4.b-radio.mp3"
+    },
+    "seconds": 3.93,
+    "encoded_seconds": {
+      "clean": 3.984,
+      "radio": 3.984
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r4-ash-b2",
+    "reviewable": true
+  },
+  {
+    "id": "ash.r4.c",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "B2-C",
+    "style": "战后的沉默",
+    "scene": "ash.r4.sky",
+    "sceneLabel": "第一幕 · 战后的沉默",
+    "eventId": "ash.r4.sky",
+    "text": "When I was a boy… I believed there were no borders in the sky.",
+    "files": {
+      "clean": "p04-r4-ash-b2/ash.r4.c-clean.mp3",
+      "radio": "p04-r4-ash-b2/ash.r4.c-radio.mp3"
+    },
+    "seconds": 4.14,
+    "encoded_seconds": {
+      "clean": 4.2,
+      "radio": 4.2
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r4-ash-b2",
+    "reviewable": true
+  },
+  {
+    "id": "ash.b2.one",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "B2",
+    "style": "上一轮连读",
+    "scene": "ash.r2.sky",
+    "sceneLabel": "上一轮连读",
+    "eventId": "ash.r2.sky",
+    "text": "When I was a boy… I believed there were no borders in the sky.",
+    "files": {
+      "clean": "p04-r3-ash-b2/ash.b2.one-clean.mp3",
+      "radio": "p04-r3-ash-b2/ash.b2.one-radio.mp3"
+    },
+    "seconds": 4.07,
+    "encoded_seconds": {
+      "clean": 4.128,
+      "radio": 4.128
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r3-ash-b2",
+    "reviewable": false
+  },
+  {
+    "id": "ash.r4.abc",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "B2",
+    "style": "三版连播",
+    "scene": "ash.r4.sky",
+    "sceneLabel": "三版连播",
+    "eventId": "ash.r4.sky",
+    "text": "When I was a boy… I believed there were no borders in the sky. / When I was a boy… I believed there were no borders in the sky. / When I was a boy… I believed there were no borders in the sky.",
+    "files": {
+      "clean": "p04-r4-ash-b2/ash.r4.abc-clean.mp3",
+      "radio": "p04-r4-ash-b2/ash.r4.abc-radio.mp3"
+    },
+    "seconds": 14.06,
+    "encoded_seconds": {
+      "clean": 14.112,
+      "radio": 14.112
+    },
+    "maxSeconds": 21,
+    "source_revision": "p04-r4-ash-b2",
+    "reviewable": false,
+    "starts": [
+      0.0,
+      4.99,
+      9.92
+    ]
+  }
+]

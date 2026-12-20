@@ -1,0 +1,171 @@
+{
+  "revision": "P04-R4-ASH-B2",
+  "source": "P04-R2-ASH-READ",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "openai/whisper-base.en": "911407f4214e0e1d82085af863093ec0b66f9cd6",
+    "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign": "5ecdb67327fd37bb2e042aab12ff7391903235d3"
+  },
+  "speaker": "R2 B2 0.68 R06-B + 0.32 R1 B",
+  "guides": {
+    "b": {
+      "seed": 26125015,
+      "instruct": "Male pilot in his mid twenties. Natural general American English. Very close conversational speaking voice, clear and restrained, addressing one listener. No dramatic emphasis, announcing, whispering or stage delivery. A very private recollection. Start plainly. Let a trace of affection for what you once believed emerge only in the second phrase, followed by a gentle, slightly wistful downward ending. Hold back the smile.",
+      "hz": 159.2523218517552,
+      "pcm_sha256": "f131d485bdce55c5d959c3fc8ccda27c52cbc9deacfd0bef607ce0c4659ad182"
+    }
+  },
+  "guide_text": "Back then... I thought we had all the time in the world.",
+  "pickups": {
+    "a": {
+      "selected": {
+        "seed": 26125316,
+        "guide": "b",
+        "script": "When I was a boy. I believed there were no borders in the sky.",
+        "asr": "When I was a boy, I believed there were no borders in the sky.",
+        "hz": [
+          121.50763735283451,
+          126.39633047926945
+        ],
+        "range_st": 4.63807685277064,
+        "delta_semitones": 0.6828909940583658,
+        "phrase_similarity": 0.9767191410064697,
+        "identity": 0.9846216440200806,
+        "seconds": 3.99,
+        "natural_gap": 0.61,
+        "score": 2.5129378411510555
+      },
+      "trials": [
+        {
+          "seed": 26125316,
+          "guide": "b",
+          "script": "When I was a boy. I believed there were no borders in the sky.",
+          "asr": "When I was a boy, I believed there were no borders in the sky.",
+          "hz": [
+            121.50763735283451,
+            126.39633047926945
+          ],
+          "range_st": 4.63807685277064,
+          "delta_semitones": 0.6828909940583658,
+          "phrase_similarity": 0.9767191410064697,
+          "identity": 0.9846216440200806,
+          "seconds": 3.99,
+          "natural_gap": 0.61,
+          "score": 2.5129378411510555
+        }
+      ]
+    },
+    "b": {
+      "selected": {
+        "seed": 26125312,
+        "guide": "b",
+        "script": "When I was a boy. I believed there were no borders in the sky.",
+        "asr": "When I was a boy, I believed there were no borders in the sky.",
+        "hz": [
+          137.29312360209283,
+          139.15625396289283
+        ],
+        "range_st": 10.863253505508911,
+        "delta_semitones": 0.23335654313390072,
+        "phrase_similarity": 0.9807482957839966,
+        "identity": 0.9826070666313171,
+        "seconds": 3.93,
+        "natural_gap": 0.62,
+        "score": 2.464353959328922
+      },
+      "trials": [
+        {
+          "seed": 26125312,
+          "guide": "b",
+          "script": "When I was a boy. I believed there were no borders in the sky.",
+          "asr": "When I was a boy, I believed there were no borders in the sky.",
+          "hz": [
+            137.29312360209283,
+            139.15625396289283
+          ],
+          "range_st": 10.863253505508911,
+          "delta_semitones": 0.23335654313390072,
+          "phrase_similarity": 0.9807482957839966,
+          "identity": 0.9826070666313171,
+          "seconds": 3.93,
+          "natural_gap": 0.62,
+          "score": 2.464353959328922
+        }
+      ]
+    },
+    "c": {
+      "selected": {
+        "seed": 26125414,
+        "guide": "morning.b2",
+        "script": "When I was a boy... I believed there were no borders in the sky.",
+        "asr": "When I was a boy, I believed there were no borders in the sky.",
+        "hz": [
+          118.78385946773373,
+          111.65258096981995
+        ],
+        "range_st": 6.926875804653877,
+        "delta_semitones": 1.0718665542340249,
+        "phrase_similarity": 0.9760931730270386,
+        "identity": 0.9880514144897461,
+        "seconds": 4.14,
+        "natural_gap": 0.65,
+        "score": 2.4072387453849062
+      },
+      "trials": [
+        {
+          "seed": 26125414,
+          "guide": "morning.b2",
+          "script": "When I was a boy... I believed there were no borders in the sky.",
+          "asr": "When I was a boy, I believed there were no borders in the sky.",
+          "hz": [
+            118.78385946773373,
+            111.65258096981995
+          ],
+          "range_st": 6.926875804653877,
+          "delta_semitones": 1.0718665542340249,
+          "phrase_similarity": 0.9760931730270386,
+          "identity": 0.9880514144897461,
+          "seconds": 4.14,
+          "natural_gap": 0.65,
+          "score": 2.4072387453849062
+        }
+      ]
+    }
+  },
+  "measured": {
+    "a": {
+      "lufs": -18.6,
+      "dbtp": -3.79
+    },
+    "b": {
+      "lufs": -18.61,
+      "dbtp": -2.89
+    },
+    "c": {
+      "lufs": -18.59,
+      "dbtp": -2.89
+    },
+    "before": {
+      "lufs": -18.7,
+      "dbtp": -4.11
+    }
+  },
+  "sha256": {
+    "p04-r4-ash-b2/ash.r4.a-clean.mp3": "fa9e88672f5dfc3e7db1095d6e1e5a05dcdf36a9365283314a2454c08ba5190e",
+    "p04-r4-ash-b2/ash.r4.a-radio.mp3": "9d8618941b63ac0106baa7e89d1f43550d4a1c420d23eda9bcf3bcf5359a1eb0",
+    "p04-r4-ash-b2/ash.r4.b-clean.mp3": "d650c0842dc4b6ab8f7b8ab6e7f0bce60a5d1c545282d3be0b0af72eac08f7b3",
+    "p04-r4-ash-b2/ash.r4.b-radio.mp3": "03997e8503c23714bf0dae0fe30c73fdeb5004e2499bc2f96f77ed0d351e2610",
+    "p04-r4-ash-b2/ash.r4.c-clean.mp3": "9d23387816338cead27f7ed4073113ba163c3684a23b2c23ca98c5776e6de115",
+    "p04-r4-ash-b2/ash.r4.c-radio.mp3": "ebe5ab1958f60dcd0eeef97612119ace5bcb8f35b938e481e5904e67dc47f108",
+    "p04-r3-ash-b2/ash.b2.one-clean.mp3": "185189a77b34113976b41cbd5d0e3b641600ba439109fee5bf545ccb2c7bcb5d",
+    "p04-r3-ash-b2/ash.b2.one-radio.mp3": "c5211be94a4497060665ea0e617970875aee291b621c7172fcfdbdd3eaa1ee07",
+    "p04-r4-ash-b2/ash.r4.abc-clean.mp3": "b5da00533e5b3fb7d5fdb50910aade2e6bf4f5f4b19a9f82c47ab7b04180d75e",
+    "p04-r4-ash-b2/ash.r4.abc-radio.mp3": "399ca8604596f9defcd74e1c66f51b8c1714edfb0ec5068e51c5d3d767bf7b24"
+  },
+  "gap_seconds": {
+    "a": 0.94,
+    "b": 1.0,
+    "c": 1.13
+  },
+  "status": "Lab audition only"
+}

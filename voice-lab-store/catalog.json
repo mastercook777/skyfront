@@ -8742,6 +8742,158 @@
         "p04-r3-ash-b2/report.json": "5c83b23fc8c634053e61febedbd9641c27bc0c2870eff4fcaa16bc3ae4bfc771"
       },
       "publishedAt": "2026-12-20T04:21:50.329209+00:00"
+    },
+    {
+      "version": {
+        "id": "P04-R4-ASH-B2",
+        "label": "PV · B2 开场 · 三种回忆",
+        "run": 50584739079,
+        "report": "p04-r4-ash-b2/report.json",
+        "items": [
+          {
+            "id": "ash.r4.a",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "B2-A",
+            "style": "平静自述",
+            "scene": "ash.r4.sky",
+            "sceneLabel": "第一幕 · 平静自述",
+            "eventId": "ash.r4.sky",
+            "text": "When I was a boy… I believed there were no borders in the sky.",
+            "files": {
+              "clean": "p04-r4-ash-b2/ash.r4.a-clean.mp3",
+              "radio": "p04-r4-ash-b2/ash.r4.a-radio.mp3"
+            },
+            "seconds": 3.99,
+            "encoded_seconds": {
+              "clean": 4.056,
+              "radio": 4.056
+            },
+            "maxSeconds": 14,
+            "source_revision": "p04-r4-ash-b2",
+            "reviewable": true
+          },
+          {
+            "id": "ash.r4.b",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "B2-B",
+            "style": "克制的怀念",
+            "scene": "ash.r4.sky",
+            "sceneLabel": "第一幕 · 克制的怀念",
+            "eventId": "ash.r4.sky",
+            "text": "When I was a boy… I believed there were no borders in the sky.",
+            "files": {
+              "clean": "p04-r4-ash-b2/ash.r4.b-clean.mp3",
+              "radio": "p04-r4-ash-b2/ash.r4.b-radio.mp3"
+            },
+            "seconds": 3.93,
+            "encoded_seconds": {
+              "clean": 3.984,
+              "radio": 3.984
+            },
+            "maxSeconds": 14,
+            "source_revision": "p04-r4-ash-b2",
+            "reviewable": true
+          },
+          {
+            "id": "ash.r4.c",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "B2-C",
+            "style": "战后的沉默",
+            "scene": "ash.r4.sky",
+            "sceneLabel": "第一幕 · 战后的沉默",
+            "eventId": "ash.r4.sky",
+            "text": "When I was a boy… I believed there were no borders in the sky.",
+            "files": {
+              "clean": "p04-r4-ash-b2/ash.r4.c-clean.mp3",
+              "radio": "p04-r4-ash-b2/ash.r4.c-radio.mp3"
+            },
+            "seconds": 4.14,
+            "encoded_seconds": {
+              "clean": 4.2,
+              "radio": 4.2
+            },
+            "maxSeconds": 14,
+            "source_revision": "p04-r4-ash-b2",
+            "reviewable": true
+          }
+        ],
+        "comparisons": [
+          {
+            "id": "ash.b2.one",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "B2",
+            "style": "上一轮连读",
+            "scene": "ash.r2.sky",
+            "sceneLabel": "上一轮连读",
+            "eventId": "ash.r2.sky",
+            "text": "When I was a boy… I believed there were no borders in the sky.",
+            "files": {
+              "clean": "p04-r3-ash-b2/ash.b2.one-clean.mp3",
+              "radio": "p04-r3-ash-b2/ash.b2.one-radio.mp3"
+            },
+            "seconds": 4.07,
+            "encoded_seconds": {
+              "clean": 4.128,
+              "radio": 4.128
+            },
+            "maxSeconds": 14,
+            "source_revision": "p04-r3-ash-b2",
+            "reviewable": false
+          },
+          {
+            "id": "ash.r4.abc",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "B2",
+            "style": "三版连播",
+            "scene": "ash.r4.sky",
+            "sceneLabel": "三版连播",
+            "eventId": "ash.r4.sky",
+            "text": "When I was a boy… I believed there were no borders in the sky. / When I was a boy… I believed there were no borders in the sky. / When I was a boy… I believed there were no borders in the sky.",
+            "files": {
+              "clean": "p04-r4-ash-b2/ash.r4.abc-clean.mp3",
+              "radio": "p04-r4-ash-b2/ash.r4.abc-radio.mp3"
+            },
+            "seconds": 14.06,
+            "encoded_seconds": {
+              "clean": 14.112,
+              "radio": 14.112
+            },
+            "maxSeconds": 21,
+            "source_revision": "p04-r4-ash-b2",
+            "reviewable": false,
+            "starts": [
+              0.0,
+              4.99,
+              9.92
+            ]
+          }
+        ]
+      },
+      "assets": {
+        "p04-r3-ash-b2/ash.b2.one-clean.mp3": "185189a77b34113976b41cbd5d0e3b641600ba439109fee5bf545ccb2c7bcb5d",
+        "p04-r3-ash-b2/ash.b2.one-radio.mp3": "c5211be94a4497060665ea0e617970875aee291b621c7172fcfdbdd3eaa1ee07",
+        "p04-r4-ash-b2/ash.r4.a-clean.mp3": "fa9e88672f5dfc3e7db1095d6e1e5a05dcdf36a9365283314a2454c08ba5190e",
+        "p04-r4-ash-b2/ash.r4.a-radio.mp3": "9d8618941b63ac0106baa7e89d1f43550d4a1c420d23eda9bcf3bcf5359a1eb0",
+        "p04-r4-ash-b2/ash.r4.abc-clean.mp3": "b5da00533e5b3fb7d5fdb50910aade2e6bf4f5f4b19a9f82c47ab7b04180d75e",
+        "p04-r4-ash-b2/ash.r4.abc-radio.mp3": "399ca8604596f9defcd74e1c66f51b8c1714edfb0ec5068e51c5d3d767bf7b24",
+        "p04-r4-ash-b2/ash.r4.b-clean.mp3": "d650c0842dc4b6ab8f7b8ab6e7f0bce60a5d1c545282d3be0b0af72eac08f7b3",
+        "p04-r4-ash-b2/ash.r4.b-radio.mp3": "03997e8503c23714bf0dae0fe30c73fdeb5004e2499bc2f96f77ed0d351e2610",
+        "p04-r4-ash-b2/ash.r4.c-clean.mp3": "9d23387816338cead27f7ed4073113ba163c3684a23b2c23ca98c5776e6de115",
+        "p04-r4-ash-b2/ash.r4.c-radio.mp3": "ebe5ab1958f60dcd0eeef97612119ace5bcb8f35b938e481e5904e67dc47f108",
+        "p04-r4-ash-b2/manifest.json": "f9c5ec5e84d946fa8712966c286e7c8f898bb9ec56a4fb1784cd05214cb0a86f",
+        "p04-r4-ash-b2/report.json": "144a6747774e4134b8b7f15879b362d445a9defc395f1f84fdeaf66536d837f2"
+      },
+      "publishedAt": "2026-12-20T05:16:57.860918+00:00"
     }
   ]
 }
