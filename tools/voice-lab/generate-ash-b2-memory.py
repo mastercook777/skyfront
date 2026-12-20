@@ -58,6 +58,7 @@ design=Qwen3TTSModel.from_pretrained(snapshot_download(design_id,revision=models
 actor,notes={},{}
 with torch.inference_mode():
     for index,(k,(_,_,_,_,direction)) in enumerate(specs.items()):
+        if k!='b':continue
         for n in range(2):
             seed=26125005+index*10+n
             torch.manual_seed(seed)
@@ -93,14 +94,19 @@ def spread(w):
     return float(12*np.log2(np.percentile(f,85)/np.percentile(f,15))) if len(f)>5 else 20.
 def audition(k,index):
     label,gap_seconds,target,length,_=specs[k]
-    g=prompt(actor[k],guide_text)
+    g=prompt(actor['b'],guide_text)
     reference={'a':'wings.b2','b':'wings.b2','c':'morning.b2'}[k]
     backup=prompt(old(reference),byid[reference]['text'])
     choices=[]
-    for i in range(9):
-        guide=k if i<4 or i==6 else reference
-        source=dataclasses.replace(g if guide==k else backup,ref_spk_embedding=speaker)
-        seed=26125210+index*100+i
+    # Reproduce the shortlisted seeds from the full performance search.
+    # A uses the most even first phrase. B allows more movement on the same guide.
+    # C is guided by the quiet ending of the B2 seventh act.
+    shortlist={'a':[(26125316,'b'),(26125215,'wings.b2'),(26125214,'wings.b2')],
+               'b':[(26125312,'b'),(26125317,'wings.b2'),(26125314,'wings.b2')],
+               'c':[(26125414,'morning.b2'),(26125415,'morning.b2'),(26125416,'morning.b2')]}
+    for seed,guide in shortlist[k]:
+        i=(seed-26125210)%100
+        source=dataclasses.replace(g if guide=='b' else backup,ref_spk_embedding=speaker)
         torch.manual_seed(seed)
         cue=['When I was a boy... ','When I was a boy… ','When I was a boy. ','When I was a boy — '][i%4]+expected
         waves,sr=model.generate_voice_clone(text=cue,language='English',voice_clone_prompt=[source],max_new_tokens=105)
@@ -140,12 +146,11 @@ def audition(k,index):
         width=spread(head)
         if delta>4 or hz1>164 or hz1<92 or like<.85:continue
         score=2*like+.65*sim-.04*delta-.005*abs(hz2-target)-.008*abs(hz1-target)-.13*abs(len(out)/sr-length)-.018*max(0,width-6)
-        if guide==k:score+=.065
+        if guide=='b':score+=.065
         data=dict(seed=seed,guide=guide,script=cue,asr=transcript,hz=[hz1,hz2],range_st=width,delta_semitones=delta,phrase_similarity=sim,identity=like,seconds=len(out)/sr,natural_gap=gap*.01,score=score)
         print('Candidate',k,data,flush=True)
         choices.append((score,out,data))
-        if len(choices)>=2 and any(d['delta_semitones']<2.25 and abs(d['hz'][0]-target)<15 and abs(d['seconds']-length)<.55 and d['range_st']<9 for _,_,d in choices):break
-        if len(choices)>=4:break
+        break
     assert choices,k
     _,out,pick=max(choices,key=lambda x:x[0])
     print('Selected',k,pick,flush=True)
@@ -175,7 +180,6 @@ hashes={}
 measurements={}
 with tempfile.TemporaryDirectory() as tmp:
     for key,r in byid.items():
-        clean=lab/r['files']['clean']
         if key in revised:
             w=revised[key]
             src=Path(tmp)/'source.wav'
