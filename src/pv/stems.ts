@@ -4,12 +4,22 @@ import type {Bus} from './mix';
 type Stem={controller:AbortController,buffer?:AudioBuffer,pending?:Promise<void>};
 type Voice={gain:number,src:AudioBufferSourceNode,level:GainNode,origin:number,driftSince?:number};
 export const layers=['music','air','fx'] as const;
-export type Score='r2'|'r3';
-export const selectedScore=():Score=>new URLSearchParams(location.search).get('score')==='r2'?'r2':'r3';
+export type Score='r2'|'r3'|'ace-a'|'ace-b';
+export const groundedLab=(url:Pick<Location,'pathname'|'search'>=location)=>{
+ const query=new URLSearchParams(url.search);
+ return url.pathname?.endsWith('/campaign-pv-studio.html')&&query.get('lab')==='grounded'&&query.get('cut')!=='165';
+};
+export function selectedScore(url:Pick<Location,'pathname'|'search'>=location):Score{
+ const score=new URLSearchParams(url.search).get('score');
+ if(groundedLab(url))return score==='ace-a'||score==='ace-b'?score:'r3';
+ return score==='r2'?'r2':'r3';
+}
+export const baseScore=(score:Score)=>score==='r2'?'r2':'r3';
 type Part={bus:Bus,path:string,start?:number};
 export function stemPaths(index:number,score:Score='r3',ash=false):Part[]{
  const id=acts[index].id;
- const parts:Part[]=layers.filter(b=>b!=='music'||index!==0).map(bus=>({bus,path:'./pv-review/'+(bus==='music'?score:'r2')+'/'+bus+'-'+id+'.mp3'}));
+ const music=id==='04'?score:baseScore(score);
+ const parts:Part[]=layers.filter(b=>b!=='music'||index!==0).map(bus=>({bus,path:'./pv-review/'+(bus==='music'?music:'r2')+'/'+bus+'-'+id+'.mp3'}));
  if(ash&&index===0)parts.push({bus:'voice',path:'./pv-review/voice/ash-01-r6b.mp3',start:ashStart});
  return parts;
 }

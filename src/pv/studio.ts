@@ -1,4 +1,4 @@
-import {selectedScore,type Score} from './stems';
+import {baseScore,groundedLab,selectedScore,type Score} from './stems';
 import {PlateReview} from './plate-review';
 import {mountArt} from './art';
 import {SceneScope} from '../scene-scope';
@@ -13,6 +13,7 @@ const owner=new SceneScope(),root=document.getElementById('studio')!;
 const el=<T extends HTMLElement=HTMLButtonElement>(id:string)=>document.getElementById(id) as T;
 const url=new URL(location.href),first=byId((url.searchParams.get('shot')??'01').padStart(2,'0'))??shots[0];
 const motion=!legacy&&url.searchParams.get('plates')==='1';
+const lab=!legacy&&groundedLab(url);
 const english=studioLines(en),chinese=studioLines(zh);
 const names=['旁白','无线电','音乐','环境','特效'];
 root.innerHTML=`
@@ -37,6 +38,12 @@ ${buses.map((id,i)=>`<label>${names[i]}<input aria-label="${names[i]}" type="ran
 <button id="report">导出试映报告 ↓</button></aside></div>`;
 const canvas=root.querySelector('canvas')!,slider=el<HTMLInputElement>('scrub'),sub=el<HTMLSelectElement>('sub');
 const note=(s:string)=>el('note').textContent=s;
+if(lab){
+ const group=el<HTMLDivElement>('scores');
+ group.insertAdjacentHTML('afterend','<button id="replay-cue">重听 14–16 镜　·　75–90 秒</button>');
+ group.querySelector('[data-score="r2"]')!.remove();
+ group.insertAdjacentHTML('beforeend','<button data-score="ace-a">ACE A</button><button data-score="ace-b">ACE B</button>');
+}
 const links=()=>{
  const compare=el<HTMLAnchorElement>('compare'),other=new URL(url);other.searchParams.delete('art');
  other.searchParams.set('cut',legacy?'175':'165');other.searchParams.delete('listen');
@@ -56,8 +63,10 @@ const links=()=>{
  if(legacy)life.searchParams.set('cut','165');
  else {
   const version=selectedScore();
-  life.searchParams.set('score',version);
-  el<HTMLAnchorElement>('mp3').href='./pv-review/'+version+'/preview.mp3';
+  life.searchParams.set('score',baseScore(version));
+  const mp3=el<HTMLAnchorElement>('mp3');
+  mp3.href='./pv-review/'+version+(lab?'/grounded.mp3':'/preview.mp3');
+  if(lab)mp3.textContent='独听 15 秒 ↗';
   for(const b of root.querySelectorAll<HTMLButtonElement>('[data-score]'))b.ariaPressed=String(b.dataset.score===version);
  }
  if(url.searchParams.get('lang')==='en')life.searchParams.set('lang','en');
@@ -94,6 +103,10 @@ player.seek(first.start);
 if(!legacy){mountArt(()=>{if(player.playing)player.pause()});url.searchParams.delete('art')}
 function toggle(){poster.hidden=true;if(player.playing)player.pause();else player.play()}
 function jump(t:number){poster.hidden=true;player.seek(t)}
+if(lab)el('replay-cue').onclick=()=>{
+ player.loop=false;el('loop').ariaPressed='false';
+ jump(byId('14')!.start);if(!player.playing)player.play();
+};
 poster.onclick=el('play').onclick=canvas.onclick=toggle;
 el('restart').onclick=()=>{player.loop=false;el('loop').ariaPressed='false';jump(0);player.play()};
 el('prev').onclick=()=>jump(shots[Math.max(0,+at(player.time).id-2)].start);
@@ -124,7 +137,7 @@ for(const b of scores)b.onclick=()=>{
  const version=b.dataset.score as Score;
  url.searchParams.set('score',version);history.replaceState(null,'',url);links();
  player.mix?.select(version,at(player.time));
- note((version==='r3'?'R3 管弦':'R2 初稿')+' · 保留当前时间与分轨音量');
+ note(b.textContent+' · '+(lab?'仅对比 14–16 镜配乐':'保留当前时间与分轨音量'));
 };
 const mixes=[...root.querySelectorAll<HTMLButtonElement>('[data-listen]')];
 function listen(mode:string){

@@ -1,9 +1,27 @@
 import {expect,it,vi} from 'vitest';
 import {studioLines,project,acts,shots,at,end,byId,validate,en,zh,once} from './edit';
-import {ReviewStems,stemPaths} from './stems';
+import {ReviewStems,selectedScore,stemPaths} from './stems';
 import {cues} from './mix';
 import {setup} from './registry';
 import {Journal,PV_KEY,LIFE_KEY,fresh} from '../lifeline-save';
+it('limits both grounded alternatives to the Studio opt-in and the fourth score stem',()=>{
+ for(const score of ['ace-a','ace-b'] as const){
+  const query='?lab=grounded&score='+score;
+  const studio='https://example.org/skyfront/campaign-pv-studio.html';
+  expect(selectedScore(new URL(studio+query))).toBe(score);
+  expect(selectedScore(new URL(studio+'?score='+score))).toBe('r3');
+  expect(selectedScore(new URL(studio+query+'&cut=165'))).toBe('r3');
+  expect(selectedScore(new URL('https://example.org/skyfront/'+query))).toBe('r3');
+  for(const [i,act] of acts.entries()){
+   const expected=stemPaths(i,'r3',true);
+   if(i===3){
+    expect(act.shots[0].start).toBe(75);
+    expected.find(s=>s.bus==='music')!.path='./pv-review/'+score+'/music-04.mp3';
+   }
+   expect(stemPaths(i,score,true)).toEqual(expected);
+  }
+ }
+});
 it('covers the edit exactly and keeps the final picture addressable',()=>{
  expect(acts.length).toBe(7);expect(shots.length).toBe(28);
  expect(shots[0].start).toBe(0);expect(end).toBe(175);
