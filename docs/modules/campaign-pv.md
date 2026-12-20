@@ -2,6 +2,10 @@
 
 2026-12-20 · V0.1。范围为《我们曾共享的天空》。[导演母稿](../narrative/PV.md)拥有中文台词、镜号、画面与预排时间，[英文表演稿 V1.0](../narrative/PV-EN.md)提供英文旁白和无线电，[Codex 委托](../briefs/campaign-pv.md)定义执行与交付。[研发记录](https://mastercook777.github.io/skyfront/campaign-pv.html)与[逐镜 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html)分开。适用 [Campaign](campaign.md)、[美术方向](art-direction.md)、[2D](hud-art.md)、[Voice Lab](voice-lab.md) 与 [资产登记](../../art/README.md)。
 
+## PV 试听交付
+
+制作人已于 2026-12-21 授权后续 PV 试听版自动推送。核对曲目授权、署名与声画同步后，沿用独立审片入口推送至 main，验证 GitHub Pages 实际播放并交付直达链接，无需逐版确认。保留原版对照，正式游戏与 Studio 采用哪一版仍由制作人选定。
+
 ## 七幕精修 P5 · 0.5.438
 
 [英文 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [连续录屏](https://mastercook777.github.io/skyfront/pv-review/p5/skyfront-p5.mp4) · [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en) · [原画记录](https://mastercook777.github.io/skyfront/pv-review/p5/art.json) · [分轨记录](https://mastercook777.github.io/skyfront/pv-review/p5/foley.json)
@@ -15,6 +19,10 @@
 - 27–28 赤桥上方显示车队停在西侧。切入握推杆的手，再看驾驶员，交还 Lifeline。
 
 七份图像来自本轮 ImageGen 独立制作，母版留在制作工作区，交付 WebP 与双哈希清单。音效以本地 MOSS 输出为源，使用 `tools/pv-audio/detail.py <原拟音目录> <P5 拟音目录>` 从无损分轨重建。复核时丢弃手套和锁扣尾部疑似人声片段。试听版只替换环境和动作层，保留 Ash 前三幕及 R4 临时配乐。后四幕录音、全片英文精对、配乐和主创审定待完成。
+
+## 配乐试映 02 · 2026-12-21
+
+[从战场转入航母](https://mastercook777.github.io/skyfront/pv-review/listening/ending.html) · [B2](https://mastercook777.github.io/skyfront/pv-review/listening/ending.html?mix=b2) · [原 B](https://mastercook777.github.io/skyfront/pv-review/listening/ending.html?mix=b)。保留 B 分段与战争配乐。原片尾的凯旋感让故事提前收束。B1 重现航路主题，B2 以持续推进的节奏引向任务。默认从 110 秒开始，切换时维持片时。沿用 P4，前三幕有旁白。仅替换 119.20–153.15 秒的音乐，网页混音含短交叉淡化。试听响度与原 B 匹配。两版待听审，游戏和 Studio 保持原状。
 
 ## 配乐试映 01 · 2026-12-20
 

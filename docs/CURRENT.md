@@ -2,6 +2,10 @@
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
+## PV · B ending review · 2026-12-21
+
+[Compare B1, B2 and original B](https://mastercook777.github.io/skyfront/pv-review/listening/ending.html). Producer prefers B's sectional approach and Juggernaut. Keep the first two cues. Pathfinder felt like victory too early. Both replacement endings await review on the same P4 picture.
+
 ## PV · music review 01 · 2026-12-20
 
 [Listening room](https://mastercook777.github.io/skyfront/pv-review/listening/) compares three edited scores with the same P4 voices and Foley plus a control. A–C are unselected. Timings and credits are in the [PV module](modules/campaign-pv.md). The existing Studio mix remains unchanged.

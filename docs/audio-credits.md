@@ -186,3 +186,9 @@ Producer selection [P04-R10-ASH-VISIONS](https://github.com/mastercook777/skyfro
 - B uses [Signal to Noise](https://www.scottbuckley.com.au/library/signal-to-noise/) at 15.80–73.86, [Juggernaut](https://www.scottbuckley.com.au/library/juggernaut/) at 74.98–90.10 and 106.77–116.23, and [Pathfinder](https://www.scottbuckley.com.au/library/pathfinder/) at 119.20–153.15 s.
 - C uses [Hiraeth](https://www.scottbuckley.com.au/library/hiraeth/) at 14.99–49.35 and 124.96–153.08 s.
 - D uses no music. All four use the P4 plates/R2 FX and air tracks and selected Ash takes R6 B, R9 and R10. The existing video audio is muted. No music sources were sent to a generative model.
+
+## Campaign PV · Listening room 02 · 2026-12-21
+
+[Review](https://mastercook777.github.io/skyfront/pv-review/listening/ending.html) · Music by Scott Buckley – released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [www.scottbuckley.com.au](https://www.scottbuckley.com.au/). Excerpts trimmed, level-matched, faded and mixed to P4 picture with the same Foley. Use the selected titles and credit in video descriptions. No audio fingerprint registration.
+
+All choices use the existing B audio for the first two cues, [Signal to Noise](https://www.scottbuckley.com.au/library/signal-to-noise/) and [Juggernaut](https://www.scottbuckley.com.au/library/juggernaut/). The control retains [Pathfinder](https://www.scottbuckley.com.au/library/pathfinder/). From 119.20 to 153.15 s B1 reprises Signal to Noise from source time 37.10 s and B2 uses [Emergent](https://www.scottbuckley.com.au/library/emergent/) from 0.98 s. Two 38-second stereo mix excerpts include handles from 117 to 155 s. The player copies B and blends in the alternatives between 119.0 and 153.4 s, including 100 ms fades at both boundaries.

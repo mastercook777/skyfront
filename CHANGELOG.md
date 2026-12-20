@@ -1,3 +1,7 @@
+## Campaign PV · Listening room 02
+
+- [Compare two new endings with B](https://mastercook777.github.io/skyfront/pv-review/listening/ending.html) from the last moments of the battle. The original review, Studio and game remain unchanged.
+
 ## Campaign PV · Listening room 01
 
 - [Compare three scores and a dialogue and Foley cut](https://mastercook777.github.io/skyfront/pv-review/listening/) on the same P4 footage. Standalone review only. No changes to Studio, the campaign or saved progress.
