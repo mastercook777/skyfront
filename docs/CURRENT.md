@@ -1,4 +1,4 @@
-# Current handoff — v0.5.420
+# Current handoff — v0.5.421
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -8,12 +8,11 @@ Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [
 
 ## Ash · PV voice review · 2026-12-20
 
-[Act I · The Sky](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R5-ASH-SKY) · [Voice notes](modules/voice-lab.md). B2-B is the preferred opening. Review one 10.08 s dry master, using the original two lines and the new three-line continuation as controls. Listen to the transition after “sky” and the final “world” before retiming the picture captions. Studio and the game are unchanged. Local build, 937 unit tests, 32 board and lab browser tests and decoded audio checks passed.
+[Act I · The Sky](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R5-ASH-SKY) · [Voice notes](modules/voice-lab.md). B2-B is the preferred opening. Review one 10.08 s dry master, using the original two lines and the new three-line continuation as controls. Listen to the transition after “sky” and the final “world” before retiming the picture captions. This recording remains in Voice Lab only. Local build, 937 unit tests, 32 board and lab browser tests and decoded audio checks passed.
 
-## Campaign PV · R2 picture and R3 score · 2026-12-20
+## Campaign PV · motion review · 2026-12-20
 
-[Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en) · [Title](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&lang=en) · [record](https://mastercook777.github.io/skyfront/campaign-pv.html#record) · [production notes](modules/campaign-pv.md). The working cut is 175 s with all seven acts and 28 original shot IDs. Add cut=165 for R1.
-[New score](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&shot=05&listen=music) · [Full mix](https://mastercook777.github.io/skyfront/pv-review/r3/preview.mp3). Use the score buttons to compare sampled orchestration and the R2 sketch on the same frame. Keep R2 Foley and opt-in plates. No narration or radio has been integrated. Await the Ash team's approved performance before mixing to voice. Only the review routes use the new cue. A slow hangar frame no longer triggers two audible clock corrections. Check the warm cut at 125 seconds on a cold cache. Producer listening and physical phones pending.
+[Port](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&shot=07) · [Airport](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&shot=14) · [Original Title](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&lang=en) · [Notes](modules/campaign-pv.md). Studio opt-in only. Chrome checked 07/12/14/22, seeking, return to the original at desktop and mobile sizes, plus missing plate fallback on desktop. R3 is a timing guide. No external recordings bundled. Keep the 175 s cut and Foley. Await the Ash performance review and final art before promotion.
 
 ## Lifeline · public recheck on v0.5.416
 

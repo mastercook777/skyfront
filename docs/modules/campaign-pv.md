@@ -2,17 +2,15 @@
 
 2026-12-20 · V0.1。范围为《我们曾共享的天空》。[导演母稿](../narrative/PV.md)拥有中文台词、镜号、画面与预排时间，[英文表演稿 V1.0](../narrative/PV-EN.md)提供英文旁白和无线电，[Codex 委托](../briefs/campaign-pv.md)定义执行与交付。[研发记录](https://mastercook777.github.io/skyfront/campaign-pv.html)与[逐镜 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html)分开。适用 [Campaign](campaign.md)、[美术方向](art-direction.md)、[2D](hud-art.md)、[Voice Lab](voice-lab.md) 与 [资产登记](../../art/README.md)。
 
-## 175 秒审阅剪辑 · R2 画面与 R3 配乐 · 0.5.420
+## 175 秒审阅剪辑 · 原画演出候选 · 0.5.421
 
 [05 轮轨起奏](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&shot=05&listen=music) · [23 返航空母](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&shot=23) · [配乐独听](https://mastercook777.github.io/skyfront/pv-review/r3/score.mp3) · [175 秒混音](https://mastercook777.github.io/skyfront/pv-review/r3/preview.mp3)。
 
-制作人认为原配乐粗糙，拟音和原画候选暂留。Studio 与 Lifeline 联调默认试听 R3。URL 加 score=r2 可重听合成初稿。播放时切换版本仅更换音乐，等新文件解码完成才按当前画面时间接入。切至机库时首帧绘制可能耗时超过 145 毫秒。0.5.420 起仅在偏差持续 120 毫秒后重对齐，手动跳转和暂停仍立即停声。使用本地音乐时版本选择锁定，点还原后恢复。R2 浏览器实录只对应旧版。音效、原画和音乐均未升为正式资产。
-
-轮轨引出短弓，单簧管在港口接过钢琴上行四度。地图上三方共享同一个起句。封锁时低弦打破原拍子。90 秒收尽残响，106 秒机械手锁死后才进入战斗乐句。116 秒撤掉乐队，119 秒用弦乐接回港口的旋律，125 秒让钢琴接近人物。结尾在通讯前收声。英文录音交付后再按真实停顿调整旋律重音和人声空间。
+R3 暂作时间参考，暂停继续编曲。制作人希望有世界展开的规模感、战争转折和明确的节奏。外部候选只做方向听审，未引入任何外部曲目。用 score=r2 对照初稿。切换保留画面时间，音乐在解码完成后接入。手动跳转和暂停立即停声，单帧延迟不重启音乐。R2 实录只对应旧版。
 
 175 秒是剪辑基准，07、08、11、12、13、18、28 镜分别延长 1、2、1、2、1、1、2 秒。中英文内容不变。英文逐句起止点相对于各幕，第一幕等待配音线交接，末幕留出旁白退场及引擎接管的空间。用 cut=165 查看旧版镜头与试音效，两个版本复用镜号和联调档。R1 实录仍在历史记录中。
 
-[自由港](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?shot=07&art=07)和[同机位机场对照](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?shot=14&art=14)为原创 ImageGen 构图候选。保留原始 PNG、生成来源和审阅 WebP 哈希，见 public/pv-review/r2/art.json。CG04 为宽幅整图，仍需拆层、补民航和横移余量。CG08 与 CG12 需复核飞机、机甲尺寸和透视，换掉航显占位条，分离旅客与玻璃反射。未获准前仅在 Studio 对照窗加载。
+[07 自由港](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&shot=07)和[14 空港](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&shot=14)使用 Studio 专用参数 plates=1。CG04 配近景 3D 吊机支架、飞越的民航和水面高光，12 由地图切至同一港区。CG08 用透视对齐的五行航显逐行停航。22 用 CG12 锁定相同窗框和塔台，仅浮尘活动。保留原画滑动对照。三张 WebP 与 public/pv-review/r2/art.json 哈希核对后供按需加载。解码失败时该镜退回原剪辑。货轮和旅客仍在背景层，待拆分。未进入默认剪辑或 Lifeline。
 
 [英文](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en) · [中文](https://mastercook777.github.io/skyfront/campaign-pv-studio.html) · [Title 联调](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&lang=en) · [文件登记](https://mastercook777.github.io/skyfront/campaign-pv-intake.json)。Studio 可加 `shot=03`，按全片秒数导入本地字幕数组，每条含 start、end、text、track（旁白 0、Rose 1、年轻 Ash 2）。音频使用从零点起的完整分轨，图片按本镜全幅透明层预览。还原或刷新丢弃试换。仅联调写入 skyfront.campaign.lifeline-pv.v1，工作台可单独重置。恢复使用 pv.version 和 pv.shot，beat 仅给旧图表。播放中失焦停画停声。
 

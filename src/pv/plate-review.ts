@@ -1,0 +1,127 @@
+import {air,group,rand,Stage} from './stage';
+import {line,type C} from './atlas';
+import {smooth} from './edit';
+
+// Optional Studio pass. Both airport images use the original fixed lens.
+// The camera in the port travels 12 m along the quay, behind a close crane leg.
+export function portPass(){
+ const s=new Stage(),plane=air(s),leg=group(s.world,3,0,-10);
+ plane.scale.setScalar(.89);
+ const rust=0xb6552a,edge=0xe59548,dark=0x4a3232;
+ s.box(leg,rust,0,0,0,1.11,14,1.14,0,.19,-.13);
+ for(const x of [-.52,.52])s.box(leg,dark,x,0,.63,.15,14,.18,0,0,-.13);
+ s.box(leg,edge,.43,0,.73,.055,14,.07,0,0,-.13);
+ s.box(leg,rust,1.65,.4,-.3,.78,11,.74,0,0,-.66);
+ for(let j=-6;j<=6;j++){
+  s.box(leg,dark,-1.36,j*.86,-.8,1.03,.065,.12);
+  s.orb(leg,0x774232,j*.099-.37,j*.76,.67,.065,.065,.055);
+ }
+ for(const x of [-1.83,-.94])s.box(leg,0x614840,x,0,-.8,.08,14,.11);
+ for(const x of [4.3,4.39,4.62])s.box(leg,0x333036,x,0,-4,.032,12,.04);
+ s.animate=p=>{
+  const x=12*(1-(1-p)**2.5);
+  s.look(x,0,0,x,0,-100);
+  plane.position.set(1+134*p,37+13*p,-162-18*p);
+  plane.rotation.set(-.085,1.71,-.07+.095*p,'YXZ');
+ };
+ return s;
+}
+
+function tide(c:C,p:number){
+ c.save();c.beginPath();
+ // Clip highlights to open water, clear of the freighter, pier and quay.
+ c.moveTo(120,203);c.lineTo(304,203);c.lineTo(305,234);c.lineTo(575,248);
+ c.lineTo(592,205);c.lineTo(760,205);c.lineTo(760,324);c.lineTo(627,324);
+ c.lineTo(203,251);c.lineTo(201,227);c.lineTo(120,227);c.closePath();c.clip();
+ c.fillStyle='#fffee3';
+ for(let i=0;i<480;i++){
+  const x=128+626*rand(i+51),y=202+122*rand(i+811),a=Math.max(0,Math.sin(53*p+rand(i+672)*58));
+  c.globalAlpha=.67*a**6;c.fillRect(x+2*Math.sin(p*12+i),y,1+rand(i+430)*6,a*.84);
+ }
+ c.restore();
+}
+
+function departures(c:C,p:number){
+ // Register five strips to the original sign corners, including its vanishing point.
+ const left=47,right=211;
+ c.save();
+ c.beginPath();c.moveTo(left,48);c.lineTo(right,94);c.lineTo(right,171);c.lineTo(left,147);c.closePath();c.clip();
+ const ink=c.createLinearGradient(45,0,212,0);
+ ink.addColorStop(0,'#192538');ink.addColorStop(.7,'#101d2d');ink.addColorStop(1,'#263041');
+ c.fillStyle=ink;c.fillRect(44,42,176,136);
+ for(let i=0;i<5;i++){
+  const top=51+i*18.3,tilt=.278-i*.025;
+  c.save();c.transform(1,tilt,0,1,52,top);
+  const k=smooth(p,.075+i*.119,.136+i*.119);
+  const ink=k>.5?'#ffac58':'#98e6ed';
+  line(c,0,0,154,0,'#4a5863',.54);
+  c.font='bold 11px monospace';c.fillStyle='#d4e2e4';
+  c.fillText(['07:10','07:25','07:40','08:05','08:20'][i],2,12);
+  c.fillText(['A13','A19','B04','C12','C21'][i],44,12);
+  c.translate(113,7);c.scale(1,Math.max(.025,Math.abs(2*k-1))*.86);
+  c.fillStyle=ink;c.textAlign='center';c.shadowColor=ink;c.shadowBlur=3;
+  c.font='bold 12px monospace';c.fillText(k>.5?'CANCELLED':'ON TIME',0,4);
+  c.restore();
+ }
+ c.restore();
+}
+
+export function exposure(c:C,image:HTMLImageElement,n:number,p:number){
+ c.save();
+ if(n===7||n===12){
+  if(n===7){c.scale(900/324,900/324);c.translate(-39-34*(1-(1-p)**2.5),0)}
+  else{c.scale(3.63,3.63);c.translate(-268,-36)}
+  c.drawImage(image,0,0,760,324);
+  tide(c,p);
+ }else{
+  c.scale(1600/760,900/428);
+  c.drawImage(image,0,0,760,428);
+  if(n===14)departures(c,p);
+  // Only loose dust moves in the wreckage. Never move the airfield or camera.
+  for(let i=0;i<85;i++){
+   const w=n===14?18:67;
+   const x=(rand(i+2)*840+w*p)%840-40,y=rand(i+11)*363+42+Math.sin(i+p*4)*3;
+   c.fillStyle=n===14?'#fff3c6':'#e2e8eb';
+   c.globalAlpha=(.13+.37*rand(i+22))*(.5+.5*Math.sin(i+7*p));
+   c.fillRect(x,y,.44+rand(i+1)*1.2,.38+rand(i+7));
+  }
+ }
+ c.restore();
+}
+
+const byShot:Record<number,string>={7:'CG04',12:'CG04',14:'CG08',22:'CG12'};
+export class PlateReview{
+ private images=new Map<string,HTMLImageElement>();
+ private jobs=new Map<string,Promise<void>>();
+ private closed=false;
+ private timers=new Set<number>();
+ constructor(private error:(id:string)=>void){}
+ warm(n:number){
+  const id=byShot[n];
+  if(!id||this.closed)return Promise.resolve();
+  if(!this.jobs.has(id)){
+   const im=new Image();
+   im.src='./pv-review/r2/'+id+'.webp';
+   this.images.set(id,im);
+   let timer=0;
+   const deadline=new Promise<never>((_,reject)=>{
+    timer=window.setTimeout(()=>reject(new Error(id)),5800);
+    this.timers.add(timer);
+   });
+   this.jobs.set(id,Promise.race([im.decode(),deadline]).catch(()=>{
+    im.removeAttribute('src');
+    this.images.delete(id);
+    if(!this.closed)this.error(id);
+   }).finally(()=>{clearTimeout(timer);this.timers.delete(timer)}));
+  }
+  return this.jobs.get(id)!;
+ }
+ get(n:number){return this.images.get(byShot[n])}
+ dispose(){
+  this.closed=true;
+  for(const timer of this.timers)clearTimeout(timer);
+  this.timers.clear();
+  for(const im of this.images.values())im.removeAttribute('src');
+  this.images.clear();this.jobs.clear();
+ }
+}

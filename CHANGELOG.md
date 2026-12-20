@@ -2,6 +2,10 @@
 
 - Hear Ash narrate all five lines of Act I, with synchronized English text and separate playback of the preferred B2-B opening and the new continuation.
 
+## v0.5.421 — The Inland Sea
+
+- Preview the harbor through the crane, return on the map and compare the same terminal before and after the war. Opt in from PV Studio. Original review cut and Lifeline remain available.
+
 ## v0.5.420 — PV playback
 
 - Keep sustained notes intact through a late frame on the cut to the hangar. Realign the audio only when the drift persists.

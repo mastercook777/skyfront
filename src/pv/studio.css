@@ -56,3 +56,6 @@ details{margin:17px 0;padding-top:12px;border-top:1px solid var(--edge)}details 
 #pv-art.harbor #ruins,#pv-art.harbor span,#pv-art.harbor #wipe{display:none}
 @media(max-width:600px){.art-nav{gap:4px}.art-nav strong{font-size:12px}.art-nav button{font-size:11px;padding:7px}}
 @media(max-height:500px){#pv-art{padding:6px}#pv-art .proof{margin:4px auto;width:min(100%,(100dvh - 116px)*1.7778)}#pv-art.harbor .proof{width:min(100%,(100dvh - 107px)*2.34)}#pv-art small{display:none}}
+
+#plate-switch{display:block;text-align:center;background:#183549;color:#beeaff;border:1px solid #406275;border-radius:5px;font-size:13px;line-height:1.45;padding:10px 4px;margin:12px 0 6px}
+#plate-switch:hover{background:#25495e}

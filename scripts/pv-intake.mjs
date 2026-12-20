@@ -18,6 +18,12 @@ const list={
  RIG:['src/vanguard-production.ts','src/transformation.ts','src/pv/service.ts'],
  TYPE:['src/pv/edit.ts'],AIR:['src/pv/stage.ts'],ESCORT:['src/pv/stage.ts']
 };
+for(const plate of plates){
+ const file='pv-review/r2/'+plate.id+'.webp';
+ const digest=createHash('sha256').update(readFileSync('public/'+file)).digest('hex');
+ if(digest!==plate.reviewSha256)throw Error('PV review plate changed: '+file);
+ list[plate.id]=[file,'src/pv/plate-review.ts','src/pv/stage.ts',plate.id==='CG12'?'src/pv/service.ts':'src/pv/civil.ts'];
+}
 const records=[];
 for(const a of assets){
  const shots=acts.flatMap(act=>act.shots).filter(s=>s.ids.includes(a.id));
