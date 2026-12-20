@@ -130,3 +130,10 @@ html[data-sortie-mode="game"] #app{background:#07101b}
 #stage[data-cast-review^="v2-breeze"] #animatic-title #title-pilot[data-crest]{height:95.265625%}
 @container(max-width:600px){#stage[data-cast-review^="v2-breeze"] #animatic-title #title-pilot[data-crest]{height:93.171875%}}
 #stage[data-cast-review^="v2-breeze"] #animatic-title .title-shade{background:linear-gradient(0deg,#081624e0,transparent 47%),linear-gradient(100deg,#09234890,transparent 62%)}
+
+/* Campaign entry review: preserve accepted title art and give each mode a full-width action. */
+#stage[data-campaign-preview] #animatic-title #title-menu{top:64%;bottom:3%}
+#stage[data-campaign-preview] #title-menu #title-campaign{top:0;height:25%}
+#stage[data-campaign-preview] #title-menu #title-start{top:27%;height:22%}
+#stage[data-campaign-preview] #title-menu #title-database{top:51%;height:22%}
+#stage[data-campaign-preview] #title-menu :is(#title-replay,#title-options){top:75%;height:25%}

@@ -1,3 +1,8 @@
+## v0.5.412 — Campaign preparation review
+
+- Independent Campaign / Free Play Title review, shared Wayfarer Hub with mission briefing, roster and persistent research/refit. Confirmed review loadout enters the actual SIM; no canon rewards or Free Play changes.
+- Versioned profile and first-clear/era/replay policies prepared for real mission-director integration. Lifeline and its sortie are not yet released.
+
 ## v0.5.411 — Campaign F0 field review
 
 - Isolated repeatable field encounter for Vanguard and Bastion: shared battle runtime, finite patrol, transportable infantry, live hit/capture/redeploy evidence and two camera profiles. No Campaign progression or Lifeline map; normal operation unchanged.

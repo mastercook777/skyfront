@@ -46,7 +46,7 @@ const logoReviewImages=['skyfront-logo-a-r6.svg','skyfront-logo-c-r2.svg'].map(f
 const logoReviewQuery=route.searchParams,production=logoReviewQuery.get('mode')==='game';
 // Production Title return is a one-shot navigation request, never a sticky reload mode.
 const reload=performance.getEntriesByType('navigation').some(e=>(e as PerformanceNavigationTiming).type==='reload');
-const previewTitle=logoReviewQuery.get('preview')==='title'&&(!production||!reload);
+const previewTitle=logoReviewQuery.get('preview')==='title'&&(!production||!reload||logoReviewQuery.get('campaignPreview')==='1');
 if(!scope.runtime&&production&&logoReviewQuery.has('preview')){const clean=new URL(location.href);clean.searchParams.delete('preview');try{history.replaceState(history.state,'',clean.href);}catch{/* URL cleanup may be unavailable */}}
 const SOUND_KEY='skyfront.opening.muted';
 let muted=false,hasSoundPreference=false;
@@ -66,6 +66,14 @@ function selectReviewLogo(i:number){titleLogoArt.src=logoReviewImages[i].src;tit
 selectReviewLogo(!production&&logoReviewQuery.get('logo')==='c'?1:0);
 logoReviewButtons.forEach((button,i)=>button.onclick=()=>selectReviewLogo(i));
 
+const campaignPreview=production&&logoReviewQuery.get('campaignPreview')==='1';
+if(campaignPreview){
+ const start=$<HTMLAnchorElement>('title-start'),campaign=start.cloneNode(true) as HTMLAnchorElement;
+ campaign.id='title-campaign';campaign.href='./hangar.html?campaignPrep=1&view=operation';campaign.querySelector('.title-action-label')!.textContent='CAMPAIGN';
+ // Cloned SVG gradients need unique IDs and local references.
+ for(const node of campaign.querySelectorAll<HTMLElement>('[id]')){const old=node.id;node.id='campaign-'+old;for(const el of campaign.querySelectorAll('*'))for(const a of Array.from(el.attributes))if(a.value.includes('url(#'+old+')'))el.setAttribute(a.name,a.value.replaceAll('url(#'+old+')','url(#campaign-'+old+')'));}
+ start.querySelector('.title-action-label')!.textContent='FREE PLAY';start.classList.remove('primary');start.classList.add('secondary');start.before(campaign);stage.dataset.campaignPreview='true';
+}
 const titleLogo=$('title-logo'),titleMenu=Array.from(document.querySelectorAll<HTMLElement>('#title-menu a, #title-menu button'));
 const titleDatabase=$<HTMLDialogElement>('title-database-panel'),titleOptions=$<HTMLDialogElement>('title-options-panel'),titleMusic=$<HTMLButtonElement>('title-music');
 function closeTitlePanels(){for(const panel of [titleDatabase,titleOptions])if(panel.open)panel.close();}
@@ -79,7 +87,7 @@ const decoded=new PreviewAudio(SORTIE_END,sortieAudioOffset,true);
 const audio=media??decoded;
 scope.onDeparture(()=>audio.depart());
 scope.own(()=>{epoch++;titleIdle=0;stop();audio.use(null);animatic?.dispose();animatic=null;});
-$('title-start').addEventListener('click',e=>{if(!production||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();transitionTo(($('title-start') as HTMLAnchorElement).href,()=>audio.fadeOut(.55));});
+for(const id of campaignPreview?['title-start','title-campaign']:['title-start'])$(id).addEventListener('click',e=>{if(!production||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();transitionTo(($(id) as HTMLAnchorElement).href,()=>audio.fadeOut(.55));});
 const AUDIO_KEY='sortie-take1';
 // Separate immutable official cache from the private imported track and mute marker.
 const OFFICIAL_CACHE_KEY='sortie-official-e57492b49257e8f4d80c6609a1758adaf18ae127';

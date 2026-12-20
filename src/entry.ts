@@ -86,9 +86,11 @@ function departureCover(owner:SceneScope){
  return {cover,remove};
 }
 // Direct review mounts the real Hub, then uses its existing single-document handoff.
+const reviewCampaign=new URL(location.href).searchParams.get('preview')==='campaign';
 const reviewDeparture=new URL(location.href).searchParams.get('preview')==='bastion';
 async function navigate(route:URL){
  const scene=destination(route);if(!scene||busy)return;
+ if(reviewCampaign&&scene==='opening')route.searchParams.set('campaignPreview','1');
  if(reviewDeparture&&scene==='hub'){
   route.searchParams.set('preview','bastion');
   route.searchParams.set('departure','1');
@@ -149,6 +151,7 @@ document.addEventListener('click',event=>{
 });
 window.addEventListener('pagehide',e=>{if(!e.persisted){scope?.dispose();scope=null;}});
 const opening=new URL(paths.opening,base);opening.searchParams.set('mode','game');
-if(['title','operations'].includes(new URL(location.href).searchParams.get('preview')??''))opening.searchParams.set('preview','title');
+if(['title','operations','campaign'].includes(new URL(location.href).searchParams.get('preview')??''))opening.searchParams.set('preview','title');
+if(new URL(location.href).searchParams.get('preview')==='campaign')opening.searchParams.set('campaignPreview','1');
 const harborPreview=new URL(location.href).searchParams.get('preview')==='breakwater';
 void navigate(harborPreview?new URL(paths.hub+'?view=operation',base):reviewDeparture?new URL(paths.hub,base):opening);

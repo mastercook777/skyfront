@@ -36,6 +36,7 @@ export const bastionHeroDeck:readonly Upgrade[]=[...heroDeck.filter(c=>!['twin',
 export const heroDeckForFrame=(frame:HeroFrame):readonly Upgrade[]=>frame==='bastion'?bastionHeroDeck:heroDeck;
 export const milestones=[25,85,160,250,340] as const;
 export class Hero{
+ private fixed=false;
  xp=0;chosen:Upgrade[]=[];offers:Upgrade[]=[];active:Upgrade|null=null;cooldown=0;missileCooldown=0;bonusBudget=10;
  private seenPosts=new Set<string>();private kills=0;private drops=0;
  constructor(private random:()=>number=Math.random,private deck:readonly Upgrade[]=heroDeck){}
@@ -49,9 +50,13 @@ export class Hero{
  get next(){return milestones[this.chosen.length]??null;}
  get progress(){const next=this.next;if(next===null)return 1;const start=milestones[this.chosen.length-1]??0;return Math.max(0,Math.min(1,(this.xp-start)/(next-start)));}
  has(id:UpgradeId){return this.chosen.some(c=>c.id===id);}
- reset(){this.xp=0;this.chosen=[];this.offers=[];this.active=null;this.cooldown=0;this.missileCooldown=0;this.bonusBudget=10;this.seenPosts.clear();this.kills=0;this.drops=0;}
+ reset(){this.fixed=false;this.xp=0;this.chosen=[];this.offers=[];this.active=null;this.cooldown=0;this.missileCooldown=0;this.bonusBudget=10;this.seenPosts.clear();this.kills=0;this.drops=0;}
+ configureLoadout(ids:readonly UpgradeId[]){
+  this.reset();this.fixed=true;
+  for(const id of new Set(ids)){const card=this.deck.find(c=>c.id===id);if(card&&(card.kind!=='active'||!this.active)){this.chosen.push(card);if(card.kind==='active')this.active=card;}}
+ }
  private draw(){
-  if(this.offers.length||this.next===null||this.xp<this.next)return;
+  if(this.fixed||this.offers.length||this.next===null||this.xp<this.next)return;
   const pool=this.deck.filter(c=>!this.has(c.id)&&(!this.active||c.kind!=='active'));
   const picks:Upgrade[]=[];
   for(const branch of ['assault','logistics','commander'] as Branch[]){
@@ -63,6 +68,7 @@ export class Hero{
  }
  update(dt:number,kills:number,drops:number,owned:string[],alive=true){
   this.cooldown=Math.max(0,this.cooldown-dt);this.missileCooldown=Math.max(0,this.missileCooldown-dt);
+  if(this.fixed)return;
   if(!alive){this.kills=kills;this.drops=drops;return;}
   this.bonusBudget=Math.min(10,this.bonusBudget+dt*.5);
   const bonus=Math.min(this.bonusBudget,Math.max(0,kills-this.kills)*5+Math.max(0,drops-this.drops)*2);
@@ -71,6 +77,6 @@ export class Hero{
   for(const post of owned)if(!this.seenPosts.has(post)){this.seenPosts.add(post);this.xp+=12;}
   this.xp=Math.min(milestones[milestones.length-1],this.xp);this.draw();
  }
- grantDebug(){if(this.next!==null){this.xp=Math.max(this.xp,this.next);this.draw();}}
+ grantDebug(){if(this.fixed)return;if(this.next!==null){this.xp=Math.max(this.xp,this.next);this.draw();}}
  choose(id:UpgradeId){const card=this.offers.find(c=>c.id===id);if(!card)return null;this.chosen.push(card);if(card.kind==='active')this.active=card;this.offers=[];this.draw();return card;}
 }

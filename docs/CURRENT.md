@@ -1,6 +1,10 @@
-# Current handoff — v0.5.411
+# Current handoff — v0.5.412
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Campaign preparation · 2026-12-20
+
+[Title / preparation review](https://mastercook777.github.io/skyfront/?preview=campaign): independent Campaign/Free Play entry, Wayfarer briefing, isolated persistent review profile, R&D/refit, lineup, snapshot confirmation and real SIM test returning to Campaign. Approved design in [contract](modules/campaign.md); review profile starts with sample 3 RP, distinct from canonical new-game data. No Lifeline battle, story reward, actual sortie or production menu promotion. F0/F1 mission-quality gates remain.
 
 ## Narrative planning · 2026-12-19
 

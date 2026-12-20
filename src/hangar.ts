@@ -21,6 +21,7 @@ import {HubProjection} from './hangar-projection';
 import {buildLampLayers,roomLighting} from './hangar-lighting';
 import {installHubFrames} from './hangar-frames';
 import {installHubTilt} from './hangar-tilt';
+import {installCampaignPrep} from './campaign-prep';
 import {installHubConfig} from './hangar-config';
 import {parseRematchLaunch,rematchHref} from './decks';
 import {installHubCourses} from './hangar-courses';
@@ -54,14 +55,15 @@ if(seated)app.dataset.briefing='c2';else delete app.dataset.briefing;
 const tilt=installHubTilt(app,$('hub-tilt') as HTMLButtonElement,reduce,touch,scope);
 const projection=new HubProjection($('hub-projection') as HTMLCanvasElement,$('hub-window-tint'),app,scope);
 const rematch=scope.runtime?parseRematchLaunch(route.searchParams):null;
-const operations=mr&&scope.runtime;
+const campaignPrep=route.searchParams.get('campaignPrep')==='1';
+const operations=mr&&scope.runtime&&!campaignPrep;
 const replay=operations&&route.searchParams.get('rematch')==='1'?parseHarbor(route.searchParams):null;
 const warmDestination=()=>{
- if(!scope.active)return;
+ if(!scope.active||campaignPrep)return;
  if(app.dataset.battlefield==='breakwater')prefetchScene('./breakwater.html?deploy=hub');
  else {prefetchScene('./game.html');if(!operations)void prewarmBattle((done,total)=>{if(scope.active)app.dataset.battlePrewarm=done+'/'+total;},()=>scope.active&&app.dataset.battlefield!=='breakwater');}
 };
-const configuration=installHubConfig(app,scope,rematch?.setup,operations,replay??undefined,harbor=>{
+const configuration=campaignPrep?installCampaignPrep(app,scope):installHubConfig(app,scope,rematch?.setup,operations,replay??undefined,harbor=>{
  projection.changeMap(performance.now(),reduce.matches);
  app.dispatchEvent(new Event('battlefieldchange'));warmDestination();
 });
@@ -178,7 +180,7 @@ async function build(){
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
  const linked=operations;
- const rehearse=linked||mr&&route.searchParams.get('departure')==='1';
+ const rehearse=!campaignPrep&&(linked||mr&&route.searchParams.get('departure')==='1');
  const veteran=linked?(replay?replay.frame==='bastion':rematch?rematch.frame==='bastion':assignedBastion||route.searchParams.get('preview')==='bastion'):
   rehearse&&route.searchParams.get('pilot')==='bastion'&&(await import('./bastion-departure')).bastionReview(route,linked);
  if(!scope.active)return;
@@ -282,11 +284,11 @@ async function build(){
     if(linked)assignedBastion=second;
     configuration.updateHref();
    }
-   if(app.dataset.view==='operation'&&app.dataset.battlefield!=='breakwater')$('hub-action-sub').textContent=second?'DEPLOY BASTION':hubBrief.operation.sub;
+   if(!campaignPrep&&app.dataset.view==='operation'&&app.dataset.battlefield!=='breakwater')$('hub-action-sub').textContent=second?'DEPLOY BASTION':hubBrief.operation.sub;
    fields.forEach((field,i)=>field.textContent=(second?alternate:original)[i]);
    if(app.dataset.view!=='hangar')return;
    const brief=hubBrief.hangar;
-   if(mr)$('hub-action-sub').textContent=app.dataset.battlefield==='breakwater'?'BREAKWATER / 2V2':veteran&&!linked?'BASTION / CUT-IN 01':second?'DEPLOY BASTION':brief.sub;
+   if(mr&&!campaignPrep)$('hub-action-sub').textContent=app.dataset.battlefield==='breakwater'?'BREAKWATER / 2V2':veteran&&!linked?'BASTION / CUT-IN 01':second?'DEPLOY BASTION':brief.sub;
    $('info-kicker').textContent=second?'ASSIGNED FRAME / 02':brief.kicker;
    $('info-title').textContent=second?'BASTION':brief.title;
    const busy=lift.busy||loading||transfer.active;
@@ -301,7 +303,7 @@ async function build(){
    }
    formKey.set(transfer.active?'IN TRANSIT':mr?'SWITCH TO':'FORM',transfer.flight?'MECH':'FIGHTER',transfer.flight?'mech':'fighter');
    form.disabled=busy;
-   preview.hidden=veteran&&!linked||transfer.flight||transfer.active;
+   preview.hidden=campaignPrep||veteran&&!linked||transfer.flight||transfer.active;
    preview.disabled=busy;
    swapKey.set(busy?(loading?'LOADING':'LIFT ACTIVE'):'SELECT',second?'VANGUARD':'BASTION','lift');
    if(!preview.isConnected)$('info-detail').replaceChildren(form,preview);
@@ -359,7 +361,7 @@ async function build(){
    await swapFrame(true);
    if(!scope.active)return;
   }
-  if(linked||!veteran)scope.events(preview).addEventListener('click',()=>void swapFrame());
+  if(!campaignPrep&&(linked||!veteran))scope.events(preview).addEventListener('click',()=>void swapFrame());
   refreshDock();
  }
  function pause(){if(raf)scope.cancelFrame(raf);raf=0;last=0;nextFrame=0;}
