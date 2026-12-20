@@ -170,7 +170,35 @@ with torch.inference_mode():
         jump=max(abs(a[1]['hz']-b[1]['hz']) for a,b in zip(option,option[1:]))
         return sum(x['score'] for w,x in option)-max(0,length-19.55)*2-.08*abs(18.7-length)-.012*max(0,jump-22)
     parts,selected=zip(*max(product(*groups),key=rank))
-    previous=read(lab/'p04-r11-ash-fracture/report.json')[0]
+    starts=[];segments=[]
+    for j,w in enumerate(parts):
+        if j:segments.append(np.zeros(round(spaces[j]*sr),np.float32))
+        starts.append(sum(map(len,segments))/sr)
+        mask=active(w)
+        strength=np.sqrt(np.mean(w[mask[0]*240:(mask[-1]+1)*240]**2))
+        segments.append(w*([.09,.092,.082][j]/strength))
+    performances[variant]=(np.concatenate(segments),starts,selected)
+    for stat in selected:print('Selected',variant,stat,flush=True)
+
+def meter(p):
+    s=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',p,'-af','loudnorm=I=-18:TP=-2:LRA=9:print_format=json','-f','null','-'],capture_output=True,text=True,check=True).stderr
+    m=json.JSONDecoder().raw_decode(s[s.rindex('{'):])[0]
+    return float(m['input_i']),float(m['input_tp'])
+levels={}
+def register(row,mode,dst):
+    rel=dst.relative_to(lab).as_posix()
+    row['files'][mode]=rel
+    row['encoded_seconds'][mode]=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',dst]))
+    hashes[rel]=digest(dst)
+    loud,peak=meter(dst)
+    print(row['id'],mode,loud,peak,flush=True)
+    assert -20<=loud<=-16 and peak<=-1
+    levels[rel]=dict(lufs=loud,dbtp=peak)
+hashes={}
+def take(key,title,script,duration,review):
+    return dict(id=key,role='pilot',phase='narration',voice='B2',voiceLabel='成熟 Ash · B',style=title,scene='ash.aftermath',sceneLabel=title,
+                eventId='ash.aftermath',text=script,files={},encoded_seconds={},seconds=duration,maxSeconds=65,source_revision=batch.lower(),reviewable=review)
+previous=read(lab/'p04-r11-ash-fracture/report.json')[0]
 assert previous['text']==' '.join(lines)
 reference=dict(previous,reviewable=False,style='上版 · R11')
 offset=26.79
