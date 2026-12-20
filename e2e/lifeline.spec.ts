@@ -32,7 +32,18 @@ test('Lifeline first flight, refit and persistent return',async({page},info)=>{
  const errors:string[]=[];
  page.on('pageerror',e=>{errors.push(e.message);console.log(e.message);});
  const shot=async(name:string)=>{console.log(name,Date.now(),await page.locator('#life-hud').allTextContents());await page.screenshot({path:info.outputPath(name+'.jpg'),quality:90});};
- const press=(key:string)=>page.keyboard.press(key),missile=()=>page.keyboard.press('f',{delay:780});
+ const press=(key:string)=>page.keyboard.press(key);
+ // Ten frames cover the 780 ms lock when the game caps each step at 80 ms.
+ // Wait for both wall time and frames on software GL. Never modify the clock.
+ const missile=async()=>{
+  await page.keyboard.down('f');
+  try{
+   await Promise.all([page.waitForTimeout(780),page.evaluate(async()=>{
+    for(let i=0;i<10&&!document.querySelector('#game[data-final]');i++)
+     await new Promise(r=>requestAnimationFrame(r));
+   })]);
+  }finally{await page.keyboard.up('f');}
+ };
  const game=page.locator('#game'),hub=page.locator('#hangar');
  await page.addInitScript(()=>{
   const times:number[]=[];let prev=0;
@@ -56,28 +67,31 @@ test('Lifeline first flight, refit and persistent return',async({page},info)=>{
  await shot('02-arrival');
  await page.keyboard.down('d');
  await page.locator('#game[data-phase=intervention]').waitFor({timeout:60000});
- await page.keyboard.up('d');await press('Space');await missile();await shot('03-intervention');
- for(let i=0;i<10&&await game.getAttribute('data-phase')==='intervention';i++){
+ await page.keyboard.up('d');await press('Space');
+ await expect(page.locator('#mode')).toHaveText('MECH MODE',{timeout:60000});
+ await missile();await shot('03-intervention');
+ for(let i=0;i<30&&await game.getAttribute('data-phase')==='intervention';i++){
   await page.waitForTimeout(850);await missile();
  }
- await expect(game).toHaveAttribute('data-phase','airlift',{timeout:20000});
- await press('Space');await expect(page.locator('#mode')).toHaveText(/FLIGHT MODE|AIR GUN/,{timeout:18000});await fly(page);
+ await expect(game).toHaveAttribute('data-phase','airlift',{timeout:120000});
+ await press('Space');await expect(page.locator('#mode')).toHaveText(/FLIGHT MODE|AIR GUN/,{timeout:60000});await fly(page);
  await page.keyboard.down('c');
- try{await expect(page.locator('#life-hud')).toContainText('3 aboard',{timeout:15000});}finally{await page.keyboard.up('c');}
+ try{await expect(page.locator('#life-hud')).toContainText('3 aboard',{timeout:60000});}finally{await page.keyboard.up('c');}
  await expect(page.locator('#life-hud')).toContainText('aboard');
  await fly(page);await shot('04-airlift');await press('e');
- await page.waitForTimeout(550);await press('Space');
- await expect(game).toHaveAttribute('data-phase','hold',{timeout:100000});
+ await expect(page.locator('#life-hud')).toContainText(/Securing the terminal|Linking the terminal/,{timeout:45000});
+ await press('Space');
+ await expect(game).toHaveAttribute('data-phase','hold',{timeout:270000});
  let wave='',previous='',last=0;
  for(let i=0;i<980;i++){
   const ui=await page.locator('#life-hud').innerText();
   if(await game.getAttribute('data-final'))break;
   if(ui.includes('Collect infantry')){
    if((await page.locator('#mode').textContent())?.includes('MECH'))await press('Space');
-   await expect(page.locator('#mode')).toHaveText(/FLIGHT MODE|AIR GUN/,{timeout:18000});
+   await expect(page.locator('#mode')).toHaveText(/FLIGHT MODE|AIR GUN/,{timeout:60000});
    await fly(page);
    await page.keyboard.down('c');
-   try{await expect(page.locator('#life-hud')).toContainText('aboard',{timeout:15000});}finally{await page.keyboard.up('c');}
+   try{await expect(page.locator('#life-hud')).toContainText('aboard',{timeout:60000});}finally{await page.keyboard.up('c');}
    await fly(page);await expect(page.locator('#life-hud')).toContainText('Drop infantry now');
    await shot('05-resupply');await press('e');
    // In software WebGL, 350 ms may be less than one frame. While the squad

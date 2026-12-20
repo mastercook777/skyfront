@@ -60,7 +60,7 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
   <div class="hero">
     <div class="headline">
       <div><p class="eyebrow">CAMPAIGN DEVELOPMENT</p><h1>战役研发与生产规范</h1><p>先证明共享战斗质量，再建立可持续生产关卡的基础。沿用 Breakwater 的验证方法，但让任务、非对称地图、镜头与演出拥有独立编排能力。</p></div>
-      <div class="now"><span class="status">v0.5.415 · 独立审阅</span><strong><a href="./?preview=lifeline">从 Title 进入《生命线》 ↗</a></strong><p>选择 Campaign。首胜后归舰、改装、试驾。<a href="./workspace.html#campaign">重置独立审阅档</a></p></div>
+      <div class="now"><span class="status">v0.5.416 · 独立审阅</span><strong><a href="./?preview=lifeline">从 Title 进入《生命线》 ↗</a></strong><p>选择 Campaign。首胜后归舰、改装、试驾。<a href="./workspace.html#campaign">重置独立审阅档</a></p></div>
     </div>
     <nav class="nav" aria-label="页面导航"><a href="#baseline">共享基线</a><a href="#foundation">基建阶段</a><a href="#first-entry">首次进入</a><a href="./campaign-pv.html">序幕 PV 研发 ↗</a><a href="#preparation">整备与养成</a><a href="#art-quality">美术品质</a><a href="#narrative-production">配音与 2D</a><a href="#f0-evidence">F0 实玩</a><a href="#pipeline">生产流程</a><a href="#lifeline">序章</a><a href="#acceptance">验收矩阵</a><a href="#record">研发记录</a></nav>
     <p class="muted">技术规范：<a href="https://github.com/mastercook777/skyfront/blob/main/docs/modules/campaign.md">Campaign 工程契约</a> · 叙事资产：<a href="https://github.com/mastercook777/skyfront/tree/main/docs/narrative">Narrative Bible</a> · 继承：<a href="./map-development.html">Breakwater 地图研发流程</a></p>
@@ -177,6 +177,9 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
   <section id="record">
     <h2>研发记录</h2>
     <div class="record">
+      <article><time datetime="2026-12-20">2026-12-20 · v0.5.416</time><h3>公开首胜复测与 PV 独立存档</h3>
+      <p>在<a href="./?preview=lifeline">原战役入口</a>用两个空档分别完成首战。桌面实战 165.7 秒，844 × 390 模拟触控 165.5 秒。各送达 4 名步兵、击毁 42 个目标，首胜 1 RP。重甲试驾 175 HP，返回机库并刷新后余额为零。模拟手机进入<a href="./?preview=lifeline-pv&amp;lang=en">独立 PV</a>再回原档，战报、装备和余额一致。实体手机、掌机与初玩节奏待验。</p>
+      <p>桌面 Chrome 冷启动至选择 Campaign 16.3 秒，序幕至接管 70.6 秒，刷新续玩 11.1 秒。RTX 2070 SUPER，1280 × 720，9312 帧间隔中位数 17.9 ms，P95 为 18.0 ms。GitHub 软件渲染时锁定按键可能短于一帧，测试改为等机甲落地并跨帧按住导弹。<a href="https://github.com/mastercook777/skyfront/actions/workflows/campaign-f0-review.yml">浏览器检查和附件</a></p></article>
       <article><time datetime="2026-12-20">2026-12-20 · v0.5.415</time><h3>公开新档首胜与补员回归</h3>
       <p><a href="https://github.com/mastercook777/skyfront/commit/b030b9d">b030b9d</a> 公开地址实测。自动键鼠完整播放序幕与出击，用时 70.4 秒。战斗 2 分 46 秒，第七波 103 HP 返航补员，累计送达 4 名步兵、击毁 42 个目标。车队过桥并发放 1 RP。研发重甲后在 SIM 验证 175 HP，退出回原标签，刷新保留装备、战报与 0 RP。普通入口未提升。</p>
       <p>Windows Chrome，RTX 2070 SUPER，1280 × 720。冷启动至点击 19.4 秒，刷新续玩至作战室 9.5 秒。战斗 9277 帧间隔中位数 17.9 ms、P95 18.0 ms。F0 双机体音量 85%，两种镜头 P95 18.0–18.1 ms。公开模拟触控通过。初玩节奏、美术、实体 iPhone 与掌机待验。<a href="https://github.com/mastercook777/skyfront/actions/runs/50570886622">首次 CI</a> 的 F0、移动与恢复通过，慢速渲染下补员后变形等待超时，回归脚本改为观察落地后的目标或结算。旧 SIM 空运课程同机在 6e89077 和本版均停在 2/4。</p>
