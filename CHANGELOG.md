@@ -1,3 +1,8 @@
+## v0.5.419 — The Sky We Shared · Chamber score
+
+- Reorchestrate the 175-second review cut with sampled acoustic instruments. Compare the new cue with the original sketch in Studio without restarting the picture.
+- Keep the existing Foley, art, captions and voice handoff intact.
+
 ## v0.5.418 — The Sky We Shared · R2
 
 - Give the ports, three national perspectives, war title and final exchange ten more seconds. Retain the first cut for comparison.

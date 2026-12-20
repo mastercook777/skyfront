@@ -125,7 +125,7 @@ test('R2 stems, concept wipe and archived R1 review stay isolated',async({page})
   if(!r.ok())failures.push(r.url());
   else loaded.push(r.url().split('/').pop()!);
  }});
- await page.goto(new URL('campaign-pv-studio.html?lang=en&shot=07&art=07',base).href);
+ await page.goto(new URL('campaign-pv-studio.html?lang=en&shot=07&art=07&score=r2',base).href);
  const c=page.locator('canvas');
  await expect(c).toHaveAttribute('data-shot','07',{timeout:50000});
  await expect(page.locator('dialog')).toBeVisible();
@@ -154,4 +154,56 @@ test('R2 stems, concept wipe and archived R1 review stay isolated',async({page})
  await expect(page.locator('#art-open')).toHaveCount(0);
  await expect(page.locator('#link-life')).toHaveAttribute('href',/cut=165/);
  expect(await read(page)).toBeNull();expect(failures).toEqual([]);
+});
+
+test('swap the score in place without restarting picture, changing foley or touching progress',async({page})=>{
+ test.setTimeout(110000);
+ const loaded:string[]=[],errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('response',r=>{
+  if(r.url().endsWith('.mp3'))(r.ok()?loaded:errors).push(r.url());
+ });
+ await page.goto(new URL('campaign-pv-studio.html?lang=en&shot=23&listen=music',base).href);
+ const c=page.locator('canvas'),time=async()=>Number(await c.getAttribute('data-time'));
+ await expect(c).toHaveAttribute('data-shot','23',{timeout:40000});
+ await expect(page.locator('[data-score=r3]')).toHaveAttribute('aria-pressed','true');
+ await page.click('#play');
+ await expect.poll(time,{timeout:25000}).toBeGreaterThan(119.25);
+ const before=await time();
+ await page.click('[data-score=r2]');
+ await expect(page.locator('#play')).toHaveText('暂停');
+ await expect.poll(time).toBeGreaterThan(before);
+ await expect.poll(()=>loaded.some(u=>u.endsWith('r2/music-06.mp3')),{timeout:25000}).toBe(true);
+ await page.click('#play');
+ const paused=await time();
+ await expect(page.locator('#mp3')).toHaveAttribute('href',/r2\/preview/);
+ await page.click('[data-score=r3]');
+ expect(await time()).toEqual(paused);
+ await expect(page.locator('[data-bus=fx]')).toHaveValue('0');
+ await expect(page.locator('#link-life')).toHaveAttribute('href',/score=r3/);
+ expect(loaded.some(u=>u.endsWith('r3/music-06.mp3'))).toBe(true);
+ expect(loaded.filter(u=>u.endsWith('r2/air-06.mp3'))).toHaveLength(1);
+ expect(await read(page)).toBeNull();expect(errors).toEqual([]);
+});
+
+test('a sustained note crosses the warm cut from the carrier to the hangar',async({page})=>{
+ test.setTimeout(90000);
+ await page.addInitScript(()=>{
+  const start=AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start=function(...args){
+   if(this.buffer&&this.buffer.duration>30){
+    const root=document.documentElement;
+    root.dataset.starts=String(Number(root.dataset.starts||0)+1);
+   }
+   start.apply(this,args);
+  };
+ });
+ await page.goto(new URL('campaign-pv-studio.html?shot=23&listen=music',base).href);
+ const c=page.locator('canvas');
+ await expect(c).toHaveAttribute('data-shot','23',{timeout:40000});
+ await page.click('#play');
+ await expect(page.locator('html')).toHaveAttribute('data-starts','3',{timeout:20000});
+ await expect(c).toHaveAttribute('data-shot','24',{timeout:20000});
+ await expect.poll(async()=>Number(await c.getAttribute('data-time'))).toBeGreaterThan(125.2);
+ await expect(page.locator('html')).toHaveAttribute('data-starts','3');
 });

@@ -1,5 +1,6 @@
 import {expect,it} from 'vitest';
 import {project,acts,shots,at,end,byId,validate,en,zh,once} from './edit';
+import {stemPaths} from './stems';
 import {cues} from './mix';
 import {setup} from './registry';
 import {Journal,PV_KEY,LIFE_KEY,fresh} from '../lifeline-save';
@@ -43,4 +44,14 @@ it('retains the original 165s cut and shot identities at all 28 recovery points'
  expect(en.at(-5)!.start-en.at(-6)!.end).toBeGreaterThan(1);
  expect(end-en.at(-1)!.end).toBeGreaterThan(2);
  expect(en.filter(l=>l.id.startsWith('en.03.')).at(-1)!.end).toBeLessThan(75);
+});
+
+it('changes only the score on the 175 second cut and leaves the opening unscored',()=>{
+ acts.forEach(({id},i)=>{
+  const a=stemPaths(i),b=stemPaths(i,'r2');
+  expect(a.filter(s=>s.bus!=='music')).toEqual(b.filter(s=>s.bus!=='music'));
+  for(const [paths,v] of [[a,'r3'],[b,'r2']] as const){
+   expect(paths.filter(s=>s.bus==='music').map(s=>s.path)).toEqual(i?['./pv-review/'+v+'/music-'+id+'.mp3']:[]);
+  }
+ });
 });

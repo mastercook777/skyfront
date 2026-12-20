@@ -1,3 +1,4 @@
+import {selectedScore,type Score} from './stems';
 import {mountArt} from './art';
 import {SceneScope} from '../scene-scope';
 import {legacy,acts,at,byId,clock,end,en,shots,validate,zh,type Shot} from './edit';
@@ -12,17 +13,17 @@ const el=<T extends HTMLElement=HTMLButtonElement>(id:string)=>document.getEleme
 const url=new URL(location.href),first=byId((url.searchParams.get('shot')??'01').padStart(2,'0'))??shots[0];
 const names=['旁白','无线电','音乐','环境','特效'];
 root.innerHTML=`
-<header><b>◢ &nbsp; SKYFRONT <i>/</i> PV STUDIO</b><small>${legacy?"R1 · 165 s":"R2 · 175 s"}　·　v${build}</small><nav><a href="./campaign-pv.html">制作记录 ↗</a><a id="link-life" href="./?preview=lifeline-pv">联调 Lifeline ↗</a></nav></header>
+<header><b>◢ &nbsp; SKYFRONT <i>/</i> PV STUDIO</b><small>${legacy?"R1 · 165 s":"R2 剪辑 · 175 s"}　·　v${build}</small><nav><a href="./campaign-pv.html">制作记录 ↗</a><a id="link-life" href="./?preview=lifeline-pv">联调 Lifeline ↗</a></nav></header>
 <div class="workspace"><section>
 <div id="screen"><canvas aria-label="我们曾共享的天空"></canvas><button id="poster"><span>SKYFRONT　 /　 CAMPAIGN PROLOGUE</span><strong>我们曾共享的天空</strong><span>THE SKY WE SHARED</span><b>▶　开始试映</b></button></div>
 <div class="transport"><button id="prev" title="上一镜">|◀</button><button id="back" title="退一帧">−1f</button><button id="play">播放</button><button id="step" title="进一帧">+1f</button><button id="next" title="下一镜">▶|</button><output id="tc"></output><button id="loop">单镜循环</button><button id="mute">静音</button><button id="full">全屏</button></div>
 <input id="scrub" type="range" aria-label="时间轴" min="0" max="${end}" step=".001" value="0">
 <div id="cuts">${shots.map(s=>`<button data-id="${s.id}" style="flex-grow:${s.end-s.start}" title="${s.name}">${s.id}</button>`).join('')}</div>
 <div class="caption"><strong id="shot"></strong><small id="range"></small><button id="restart">从头连播</button><select id="sub" aria-label="字幕"><option>中文母稿</option><option>关闭字幕</option><option>English</option></select></div>
-<p id="note" role="status">${legacy?'R1 · 初版对照':'R2 · 原创配乐与拟音试混　/　英文录音待接入'}</p>
+<p id="note" role="status">${legacy?'R1 · 初版对照':'175 秒 · 配乐与拟音试混　/　英文录音待接入'}</p>
 </section>
-<aside><div id="editions"><a id="compare"></a>${legacy?'':'<a href="./pv-review/r2/preview.mp3">纯声音 ↗</a>'}</div>
-${legacy?'':'<div id="mixes"><button data-listen="all" aria-pressed="true">全混</button><button data-listen="music">配乐</button><button data-listen="foley">拟音</button></div>'}
+<aside><div id="editions"><a id="compare"></a>${legacy?'':'<a id="mp3">纯声音 ↗</a>'}</div>
+${legacy?'':'<div id="scores" role="group" aria-label="配乐版本"><button data-score="r3">R3 管弦</button><button data-score="r2">R2 初稿</button></div><div id="mixes"><button data-listen="all" aria-pressed="true">全混</button><button data-listen="music">配乐</button><button data-listen="foley">拟音</button></div>'}
 ${legacy?'':'<button id="art-open">原画对照　·　自由港与机场 ↗</button>'}<h3>分幕 <em>01 — 07</em></h3><div id="acts">${acts.map(a=>`<button data-act="${a.id}">${a.title}</button>`).join('')}</div>
 <h3>镜头资产 <em>${legacy?"PV-R1":"PV-R2"}</em></h3><p id="axis"></p><div id="assets"></div>
 <h3>试听 <em>独立分轨</em></h3>
@@ -39,6 +40,12 @@ const links=()=>{
  compare.href=other.href;compare.textContent=legacy?'切换 175 秒新版 ↗':'对照 165 秒原版 ↗';
  const life=new URL('./?preview=lifeline-pv',url);
  if(legacy)life.searchParams.set('cut','165');
+ else {
+  const version=selectedScore();
+  life.searchParams.set('score',version);
+  el<HTMLAnchorElement>('mp3').href='./pv-review/'+version+'/preview.mp3';
+  for(const b of root.querySelectorAll<HTMLButtonElement>('[data-score]'))b.ariaPressed=String(b.dataset.score===version);
+ }
  if(url.searchParams.get('lang')==='en')life.searchParams.set('lang','en');
  el<HTMLAnchorElement>('link-life').href=life.href;
 };
@@ -91,6 +98,13 @@ for(const input of root.querySelectorAll<HTMLInputElement>('[data-bus]'))input.o
  for(const b of mixes)b.ariaPressed='false';
  url.searchParams.delete('listen');history.replaceState(null,'',url);
 };
+const scores=root.querySelectorAll<HTMLButtonElement>('[data-score]');
+for(const b of scores)b.onclick=()=>{
+ const version=b.dataset.score as Score;
+ url.searchParams.set('score',version);history.replaceState(null,'',url);links();
+ player.mix?.select(version,at(player.time));
+ note((version==='r3'?'R3 管弦':'R2 初稿')+' · 保留当前时间与分轨音量');
+};
 const mixes=[...root.querySelectorAll<HTMLButtonElement>('[data-listen]')];
 function listen(mode:string){
  const enabled=mode==='music'?['music']:mode==='foley'?['air','fx']:buses;
@@ -123,7 +137,9 @@ file.onchange=async()=>{
   }else if(kind==='sub'){
    trial=validate(JSON.parse(await f.text()));if(sub.length===3)sub.add(new Option('本地字幕'));sub.selectedIndex=3;player.subtitles=trial;
   }else{
-   const mix=player.sound();if(!mix)throw Error('音频不可用');await mix.swap(kind as Bus,f);root.querySelector('[data-bus="'+kind+'"]')!.nextElementSibling!.textContent='本地';
+   const mix=player.sound();if(!mix)throw Error('音频不可用');await mix.swap(kind as Bus,f);
+   if(kind==='music')for(const b of scores)b.disabled=true;
+   root.querySelector('[data-bus="'+kind+'"]')!.nextElementSibling!.textContent='本地';
   }
   if(!owner.active)return;
   trials.push(kind==='image'?kind+' @ '+id:kind);note('已试换，仅在本页生效');player.seek(player.time);
@@ -132,7 +148,7 @@ file.onchange=async()=>{
 };
 el('clear').onclick=()=>location.reload();
 el('report').onclick=()=>{
- const report={build,edition:legacy?"R1":"R2",duration:end,shot:last,time:player.time,tc:clock(player.time),assets:shots.map(setup),trials,track:sub.value,muted:player.muted,...player.stats()};
+ const report={build,edition:legacy?"R1":"R2",score:legacy?undefined:trials.includes('music')?'local':selectedScore(),duration:end,shot:last,time:player.time,tc:clock(player.time),assets:shots.map(setup),trials,track:sub.value,muted:player.muted,...player.stats()};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
  a.download='PV-'+build+'-'+last+'.json';a.click();const revoke=()=>URL.revokeObjectURL(a.href);owner.own(revoke);owner.later(revoke,1200);
 };

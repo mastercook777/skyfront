@@ -2,7 +2,13 @@
 
 2026-12-20 · V0.1。范围为《我们曾共享的天空》。[导演母稿](../narrative/PV.md)拥有中文台词、镜号、画面与预排时间，[英文表演稿 V1.0](../narrative/PV-EN.md)提供英文旁白和无线电，[Codex 委托](../briefs/campaign-pv.md)定义执行与交付。[研发记录](https://mastercook777.github.io/skyfront/campaign-pv.html)与[逐镜 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html)分开。适用 [Campaign](campaign.md)、[美术方向](art-direction.md)、[2D](hud-art.md)、[Voice Lab](voice-lab.md) 与 [资产登记](../../art/README.md)。
 
-## R2 · 0.5.418 审阅版
+## 175 秒审阅剪辑 · R2 画面与 R3 配乐 · 0.5.419
+
+[05 轮轨起奏](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&shot=05&listen=music) · [23 返航空母](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&shot=23) · [配乐独听](https://mastercook777.github.io/skyfront/pv-review/r3/score.mp3) · [175 秒混音](https://mastercook777.github.io/skyfront/pv-review/r3/preview.mp3)。
+
+制作人认为原配乐粗糙，拟音和原画候选暂留。Studio 与 Lifeline 联调默认试听 R3。URL 加 score=r2 可重听合成初稿。播放时切换版本仅更换音乐，等新文件解码完成才按当前画面时间接入。使用本地音乐时版本选择锁定，点还原后恢复。R2 浏览器实录只对应旧版。音效、原画和音乐均未升为正式资产。
+
+轮轨引出短弓，单簧管在港口接过钢琴上行四度。地图上三方共享同一个起句。封锁时低弦打破原拍子。90 秒收尽残响，106 秒机械手锁死后才进入战斗乐句。116 秒撤掉乐队，119 秒用弦乐接回港口的旋律，125 秒让钢琴接近人物。结尾在通讯前收声。英文录音交付后再按真实停顿调整旋律重音和人声空间。
 
 175 秒是剪辑基准，07、08、11、12、13、18、28 镜分别延长 1、2、1、2、1、1、2 秒。中英文内容不变。英文逐句起止点相对于各幕，第一幕等待配音线交接，末幕留出旁白退场及引擎接管的空间。用 cut=165 查看旧版镜头与试音效，两个版本复用镜号和联调档。R1 实录仍在历史记录中。
 

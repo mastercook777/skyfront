@@ -1,0 +1,21 @@
+{
+  "title": "Above the Straits / R3",
+  "cutSeconds": 175,
+  "scoreExcerpt": [
+    19.4,
+    153
+  ],
+  "instrumentSource": "https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e",
+  "licenseOfSamples": "CC0-1.0",
+  "foleyAndAmbience": "../r2/credits.json",
+  "files": {
+    "music-02.mp3": "8f9a90229c6b975790f4231def96b3f228dc973474d1409e3f1023e447f3bc0a",
+    "music-03.mp3": "0a744a6767c95696cef4c4290c5dfed977eb52fed692f2b1eafe7f376ec98f62",
+    "music-04.mp3": "916fa8091ec405032161a4f151e6a262bd9655dc78f9282848c1e1f17fe5620c",
+    "music-05.mp3": "623d61c06520647ff82130fdaec5ce9c42777adfa3903a7c6f4506d739537d16",
+    "music-06.mp3": "d4fd9c8fc40ae1fb1fb5be7796f7df98a0ef6d076fd40fe4fdcf2c36156e5215",
+    "music-07.mp3": "7d124f25f4bf50e605469dad97b2ce8ff6d9eb026e720cf34b9e208f5e56e2c5",
+    "preview.mp3": "5bea84299b49dfa2b747585e08fceb0ff30a7c5b531b3c3eb239a9d6894edf53",
+    "score.mp3": "ac8b24930fcb9e35e1550926d3c64bf4a5f1e7831ec27cbd4affbdb61f7350c2"
+  }
+}

@@ -1,4 +1,4 @@
-# Current handoff — v0.5.418
+# Current handoff — v0.5.419
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -10,9 +10,10 @@ Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [B2 opening comparison](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R4-ASH-B2) · [Voice notes](modules/voice-lab.md). Keep B2 for the mature English narrator. R3 sounded too expressive at the start. Compare R4 A, B and C, then revisit the previous take. Only these three new performances are under review. No voice has been promoted into Studio or gameplay. Build, 930 unit tests and 30 focused browser checks passed locally.
 
-## Campaign PV · R2 · 2026-12-20
+## Campaign PV · R2 picture and R3 score · 2026-12-20
 
-[Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en) · [Title](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&lang=en) · [record](https://mastercook777.github.io/skyfront/campaign-pv.html#record) · [production notes](modules/campaign-pv.md). The working cut is 175 s with all seven acts and 28 original shot IDs. Add cut=165 for R1. Original score, local Foley and three environment concepts are review candidates only. The gallery is opt-in. The narration and radio slots remain empty. Next, conform to approved continuous English performances. No normal game, mission or save schema changes. Local 935 unit tests, ten PV browser checks, continuous Chrome recording and 20 decoded stems passed. Physical phones and controllers pending.
+[Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en) · [Title](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&lang=en) · [record](https://mastercook777.github.io/skyfront/campaign-pv.html#record) · [production notes](modules/campaign-pv.md). The working cut is 175 s with all seven acts and 28 original shot IDs. Add cut=165 for R1.
+[New score](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&shot=05&listen=music) · [Full mix](https://mastercook777.github.io/skyfront/pv-review/r3/preview.mp3). Use the score buttons to compare sampled orchestration and the R2 sketch on the same frame. Keep R2 Foley and opt-in plates. No narration or radio has been integrated. Await the Ash team's approved performance before mixing to voice. Only the review routes use the new cue. Local build, 936 tests and decoded timing passed. Producer listening and physical phones pending.
 
 ## Lifeline · public recheck on v0.5.416
 

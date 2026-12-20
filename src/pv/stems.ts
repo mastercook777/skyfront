@@ -4,9 +4,11 @@ import type {Bus} from './mix';
 type Stem={controller:AbortController,buffer?:AudioBuffer,pending?:Promise<void>};
 type Voice={src:AudioBufferSourceNode,level:GainNode,origin:number};
 export const layers=['music','air','fx'] as const;
-export function stemPaths(index:number){
+export type Score='r2'|'r3';
+export const selectedScore=():Score=>new URLSearchParams(location.search).get('score')==='r2'?'r2':'r3';
+export function stemPaths(index:number,score:Score='r3'){
  const id=acts[index].id;
- return layers.filter(b=>b!=='music'||index!==0).map(bus=>({bus,path:'./pv-review/r2/'+bus+'-'+id+'.mp3'}));
+ return layers.filter(b=>b!=='music'||index!==0).map(bus=>({bus,path:'./pv-review/'+(bus==='music'?score:'r2')+'/'+bus+'-'+id+'.mp3'}));
 }
 // The picture remains the only clock. Retain at most two acts and never attach a
 // late decode directly to the output. A subsequent playing frame admits it.
@@ -14,14 +16,22 @@ export class ReviewStems{
  private cache=new Map<string,Stem>();
  private voices=new Map<string,Voice>();
  private index=-1;
+ private score=selectedScore();
+ private requested=this.score;
+ select(score:Score,s:Shot){
+  this.requested=score;
+  this.index=-1;
+  this.warm(s);
+ }
  private active=true;
  constructor(private ctx:AudioContext,private gains:Map<Bus,GainNode>,private report:(msg:string)=>void){}
  warm(s:Shot){
   const index=Number(s.act)-1;
   if(!this.active||index===this.index)return;
   this.index=index;
-  const wanted=stemPaths(index);
-  if(index+1<acts.length)wanted.push(...stemPaths(index+1));
+  const wanted=stemPaths(index,this.requested);
+  if(index+1<acts.length)wanted.push(...stemPaths(index+1,this.requested));
+  if(this.requested!==this.score)wanted.push(...stemPaths(index,this.score).filter(x=>x.bus==='music'));
   for(const [path,job] of this.cache)if(!wanted.some(part=>part.path===path)){
    job.controller.abort();this.cache.delete(path);
   }
@@ -33,7 +43,7 @@ export class ReviewStems{
  }
  ready(s:Shot){
   this.warm(s);
-  return Promise.all(stemPaths(this.index).map(({path})=>this.cache.get(path)?.pending));
+  return Promise.all(stemPaths(this.index,this.requested).map(({path})=>this.cache.get(path)?.pending));
  }
  private async load(path:string,job:Stem){
   const {signal}=job.controller;
@@ -56,7 +66,14 @@ export class ReviewStems{
   this.warm(s);
   const now=this.ctx.currentTime;
   const offset=acts[this.index].shots[0].start;
-  const entries=stemPaths(this.index);
+  // Keep the old cue playing until its replacement can start on this frame.
+  if(this.score!==this.requested){
+   const music=stemPaths(this.index,this.requested).find(x=>x.bus==='music');
+   if(!music||this.cache.get(music.path)?.buffer){
+    this.score=this.requested;this.index=-1;this.warm(s);
+   }
+  }
+  const entries=stemPaths(this.index,this.score);
   const valid=new Set<string>();
   const play=(key:string,bus:Bus,buffer:AudioBuffer|undefined,position:number)=>{
    if(!buffer||position<0||position>=buffer.duration)return;

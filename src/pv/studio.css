@@ -32,7 +32,9 @@ details{margin:17px 0;padding-top:12px;border-top:1px solid var(--edge)}details 
 #editions,#mixes{display:flex;align-items:center;gap:7px;margin:0 0 13px}
 #editions{justify-content:space-between;font-size:13px}
 #editions a:last-child{color:var(--accent)}
-#mixes button{flex:1;padding:6px 0;font-weight:600;min-height:36px}
+#scores{display:flex;gap:6px;margin:8px 0}
+#scores button,#mixes button{flex:1;padding:6px 0;font-weight:600;min-height:36px}
+#scores [aria-pressed=true]{color:#baf1ff;border-color:#82c8df;background:#173648}
 #mixes [aria-pressed=true]{background:#f1c88b;color:#101926;border-color:#f1c88b}
 @media(max-width:720px){#editions{font-size:12px}header small{white-space:nowrap}}
 

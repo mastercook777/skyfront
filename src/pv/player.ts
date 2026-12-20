@@ -19,6 +19,14 @@ export class Player{
  private pending=0;
  private serial=0;
  private prepared='';
+ private primed=0;
+ private preload(next:number){
+  this.primed=0;
+  const serial=this.serial;
+  void this.picture.warm(next).then(()=>{
+   if(!this.closed&&this.serial===serial)this.primed=next;
+  }).catch(()=>{});
+ }
  private audioRequest=0;
  private current='';
  private closed=false;
@@ -64,6 +72,12 @@ export class Player{
   if(this.closed)return;
   const s=at(this.time);
   if(s.id!==this.current){
+   // A continuous, preloaded cut inside one act shares its audio clock.
+   // Seek, loop, missing plates and act changes still take the waiting path.
+   if(this.stamp&&this.primed===+s.id&&this.prepared===s.act&&!this.waiting){
+    this.current=s.id;this.paint(s);this.preload(+s.id+1);
+    return;
+   }
    this.waiting=true;this.mix?.pause();
    const serial=++this.serial;
    const timer=this.owner.later(()=>{if(serial===this.serial){this.serial++;this.error('PV media timeout')}},12000);
@@ -71,7 +85,7 @@ export class Player{
     if(serial!==this.serial||this.closed)return;
     this.owner.clearLater(timer);this.current=s.id;this.waiting=false;
     this.mix?.warm(s);this.stamp=0;this.paint(s);
-    void this.picture.warm(+s.id+1).catch(()=>{});
+    this.preload(+s.id+1);
    }).catch(e=>{this.owner.clearLater(timer);if(serial===this.serial&&!this.closed)this.error(e)});
   }else{
    if(this.waiting){this.serial++;this.waiting=false}

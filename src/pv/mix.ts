@@ -1,5 +1,5 @@
 import {audioContext} from '../runtime-audio';
-import {ReviewStems} from './stems';
+import {ReviewStems,type Score} from './stems';
 import {legacy,byId,smooth,type Shot} from './edit';
 export const buses=['voice','radio','music','air','fx'] as const;
 export type Bus=typeof buses[number];
@@ -51,6 +51,7 @@ export class Mix{
   this.engine.start();this.wind.start();
  }
  ready(s:Shot){return this.stems?.ready(s)}
+ select(score:Score,s:Shot){this.stems?.select(score,s)}
  warm(s:Shot){
   if(this.stems)return this.stems.warm(s);
   for(const e of cues)if(e.start>=s.start-3&&e.start<s.end+6&&!this.clips.has(e.clip)){
