@@ -8,7 +8,7 @@ Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [
 
 ## Ash · PV voice review · 2026-12-20
 
-[Act I · The Sky](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R5-ASH-SKY) · [Voice notes](modules/voice-lab.md). B2-B is the preferred opening. Review one 10.08 s dry master, using the original two lines and the new three-line continuation as controls. Listen to the transition after “sky” and the final “world” before retiming the picture captions. This recording remains in Voice Lab only. Local build, 937 unit tests, 32 board and lab browser tests and decoded audio checks passed.
+[Act I · The Sky](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R6-ASH-FLIGHT) · [Voice notes](modules/voice-lab.md). Compare two new performances of “high enough, far enough” with R5. Both keep the preferred B2-B opening. Review the last three lines, then listen to each full take before choosing one. Auditions stay in Voice Lab. Verified the build, 937 unit tests, 34 board and lab browser tests and decoded source matches.
 
 ## Campaign PV · motion review · 2026-12-20
 

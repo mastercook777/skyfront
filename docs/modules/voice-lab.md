@@ -1,10 +1,20 @@
 # Voice Lab — isolated audition and casting
 
+## PV · Act I · P04-R6-ASH-FLIGHT · 2026-12-20
+
+[Compare the three readings](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R6-ASH-FLIGHT) · [Generator](https://github.com/mastercook777/skyfront/blob/f592a04be6ed439b8892041ee53fcfc854077fd5/tools/voice-lab/generate-ash-flight.py) · [Run](https://github.com/mastercook777/skyfront/actions/runs/50609431310)
+
+Keep the R4 B2-B opening and the five-second handoff. Each new reading performs the last three lines in one take with the B2 speaker. For A, let the first hint of excitement escape on “high”. For B, let Ash linger on “far” as he imagines how much sky is still ahead of him. Let “world” bring him back to the present. Keep voiced syllables at their recorded pitch and speed.
+
+Use the upper row to compare the new readings with R5 from “I thought”. Then check the transition out of “sky” in the complete readings below. Only the two new full readings collect decisions. Wait for selection before retiming the picture or mixing narration into Studio.
+
+A runs 10.47 s with “far enough” at 7.31 s and “I could go” at 8.81 s. B runs 10.69 s with the same cues at 7.29 s and 9.07 s. The “far enough” phrase lasts about 0.64 s in A and 0.76 s in B, up from 0.49 s in R5. A already rises at “I thought”. Listen for an age shift here. B stays closer to the opening register. Both continuations transcribed correctly. One word-timed pass duplicated “world” in A’s complete take. Three plain transcripts and the matching isolated continuation each had one “world”.
+
 ## PV · Act I · P04-R5-ASH-SKY · 2026-12-20
 
 [Complete read](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R5-ASH-SKY) · [Generator](https://github.com/mastercook777/skyfront/blob/09a6af3592a5a6fbad91831df2e6526daf2192b4/tools/voice-lab/generate-ash-sky.py) · [Run](https://github.com/mastercook777/skyfront/actions/runs/50607643380). The producer preferred R4 B2-B. Preserve the original opening as recorded, including the one-second rest after “boy”. Its “believed” ending was less distinct on one previous transcription check. The new full transcription matches the five lines. Check the release by ear before promotion.
 
-Use the same B2 speaker and the selected recording as performance guide. Seed 26126501 reads lines 3–5 together. The voice lifts on the remembered flight and descends on “world”. Only the complete dry performance needs a decision. The two separate controls replay the actual sources. No voice is mixed into Studio or gameplay.
+Use the same B2 speaker and the selected recording as performance guide. Seed 26126501 reads lines 3–5 together. The producer found “high enough, far enough” too mechanical. Use R5 as the control for R6. Only the complete dry performance needs a decision. The two separate controls replay the actual sources. No voice is mixed into Studio or gameplay.
 
 The decoded master is 10.08 s. Source levels are −18.61 and −18.67 LUFS. Each source correlates above 0.99 with its part of the audition. The five Lab highlights start at 0, 1.94, 5.00, 6.94 and 8.38 seconds. The 175 s picture has a guide start of 4.08 s. That would put “far enough” near 11.02 s and “I could go” near 12.46 s. The final word trails off at the cut to the window. Retiming is pending approval.
 
@@ -35,7 +45,7 @@ The R3 dry master runs 4.07 s at −18.70 LUFS and −4.11 dBTP. Seed 26124210 u
 - Listen dry. Compare the younger and older readings of “I believed there were no borders in the sky.” A pair uses the same performances as the solo controls, with 850 ms between voices. Only the nine I, VI and VII narration files count toward review.
 - Hear the memory arrive after “boy” (780 ms target). Preserve the same speaker, breath and intent across the join. R2 reused the exact paired test performance for the second phrase. The producer flagged the join for a pickup. Listen for a distinct but plausible few years of change, quiet authority, clear ends of words and warmth in the line about friends. Keep the last thought clear of Rose.
 - Check spoken words against the English script, measure the pause in decoded audio, compare loudness and peaks, and reject clicks, tail cuts, repeated words or voice drift. A pitch statistic cannot assign an age. Keep reference hashes, guide directions, seeds and measurements with the audition. No automatic approval or game binding.
-- Run `python tools/voice-lab/check-ash-pv.py` after hydrating the store in an isolated worktree, or pass a separate Voice Lab root containing `p04-r2-ash/`, `p04-r2-ash-mix/`, `p04-r2-ash-read/`, `p04-r3-ash-b2/`, `p04-r4-ash-b2/` and `p04-r5-ash-sky/`. NumPy and FFmpeg check dry audio against script metadata, measure gaps and levels, and compare decoded performances. Confirm words independently. Before a final mix, retime English cues to the selected performance.
+- Run `python tools/voice-lab/check-ash-pv.py` after hydrating the store in an isolated worktree, or pass a separate Voice Lab root containing `p04-r2-ash/`, `p04-r2-ash-mix/`, `p04-r2-ash-read/`, `p04-r3-ash-b2/`, `p04-r4-ash-b2/`, `p04-r5-ash-sky/` and `p04-r6-ash-flight/`. NumPy and FFmpeg check dry audio against script metadata, measure gaps and levels, and compare decoded performances. Confirm words independently. Before a final mix, retime English cues to the selected performance.
 
 ### R2 listening masters
 

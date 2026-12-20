@@ -1,3 +1,7 @@
+## Voice Lab · P04-R6-ASH-FLIGHT
+
+- Compare two new readings of Ash’s childhood memory with the previous take, from “I thought” or from the start of Act I. The B2-B opening is unchanged.
+
 ## Voice Lab · P04-R5-ASH-SKY
 
 - Hear Ash narrate all five lines of Act I, with synchronized English text and separate playback of the preferred B2-B opening and the new continuation.

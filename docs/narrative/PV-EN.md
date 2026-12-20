@@ -4,12 +4,12 @@ Skyfront · Campaign Prologue · English Screenplay V1.0 · 2026-12-20
 
 **Narrator** — Ash, Part II · B2 · en-US · Reflective, restrained, quietly nostalgic. Speak to one person. Let the memories come to you.
 
-[Director's board](https://mastercook777.github.io/skyfront/campaign-pv.html?lang=en#board) · [Chinese director's script](PV.md) · [Act I · B2-B audition](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R5-ASH-SKY)
+[Director's board](https://mastercook777.github.io/skyfront/campaign-pv.html?lang=en#board) · [Chinese director's script](PV.md) · [Act I · B2-B performance comparison](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R6-ASH-FLIGHT)
 
 Only the quoted lines are spoken. Speaker names and performance notes are for production. Keep the narrator anonymous on screen. Line breaks guide phrasing. Time subtitles to the performance. Estimated running time is 160–185 seconds, with a 175-second working cut (165-second first pass archived).
 
 ## 01 · THE SKY
-Black screen. A faint breeze. The distant hum of aircraft engines. As the aircraft rises above the clouds, morning light fills the frame. Start quietly, as if the memory just came to you. Hold back the smile. Record the first two lines in one take. After “boy”, let the thought hang for about a second. Carry the thought into “I believed” without a second dramatic start. Keep the B2-B opening. Read the last three lines together. A little of his boyhood excitement returns on “high enough, far enough”. On “world”, let the voice settle back into the present.
+Black screen. A faint breeze. The distant hum of aircraft engines. As the aircraft rises above the clouds, morning light fills the frame. Start quietly, as if the memory just came to you. Hold back the smile. Record the first two lines in one take. After “boy”, let the thought hang for about a second. Carry the thought into “I believed” without a second dramatic start. Keep the B2-B opening. Read the last three lines together. On “high”, let the boy in him catch sight of the sky again. On “far”, he discovers the horizon goes on and on. Let that vowel breathe. Give the two occurrences of “enough” different inflections. On “world”, let the voice settle back into the present.
 
 > ASH — NARRATION｜When I was a boy…
 > I believed there were no borders in the sky.

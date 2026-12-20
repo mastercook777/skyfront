@@ -1,4 +1,4 @@
-"""Check the public P04 Ash R2 through R5 auditions after draft_store.py hydrate.
+"""Check the public P04 Ash R2 through R6 auditions after draft_store.py hydrate.
 
 Requires NumPy and FFmpeg. Optional argument: a separate voice-lab root containing
 the batch folders. Checks edits and levels, not acting, diction or apparent age.
@@ -179,6 +179,41 @@ def check_act_one(lines):
               f'{min(correlations):.4f}, levels {gains} LUFS')
 
 
+def check_flight(lines):
+    folder = LAB / 'p04-r6-ash-flight'
+    meta = load(folder / 'manifest.json')
+    rows = load(folder / 'report.json')
+    clips = {r['id']: r for r in rows}
+    assert meta['revision'] == 'P04-R6-ASH-FLIGHT' and meta['lines'] == lines
+    assert len(rows) == len(clips) == 6 and len(set(meta['sha256'].values())) == 12
+    assert {r['id'] for r in rows if r['reviewable']} == {'ash.r6.lift', 'ash.r6.wonder'}
+    old, opening, tail = load(LAB / 'p04-r5-ash-sky/report.json')
+    assert opening['id'] == meta['reference'] == 'ash.r4.b'
+    for source in (old, tail):
+        assert clips[source['id']]['files'] == source['files']
+    for mode in ('clean', 'radio'):
+        left = decode(LAB / opening['files'][mode])
+        tracks = {}
+        for key, row in clips.items():
+            path = row['files'][mode]
+            assert hashlib.sha256((LAB / path).read_bytes()).hexdigest() == meta['sha256'][path]
+            if key.startswith('ash.r6.'):
+                wave = decode(LAB / path)
+                assert np.isfinite(wave).all() and abs(len(wave)/RATE - row['seconds']) <= .002
+                loudness, peak = levels(LAB / path)
+                assert -20 <= loudness <= -16 and peak <= -1, (path, loudness, peak)
+                tracks[key] = wave
+        for key in ('ash.r6.lift', 'ash.r6.wonder'):
+            whole, right = tracks[key], tracks[key+'.part']
+            assert clips[key]['secondStart'] == meta['second_start'] == 5
+            assert clips[key]['text'] == ' '.join(lines)
+            assert clips[key+'.part']['text'] == ' '.join(lines[2:])
+            assert len(whole) == 5*RATE + len(right) and len(whole)/RATE <= 17.73 - 4.08
+            similarity = min(matching(whole[:len(left)], left), matching(whole[5*RATE:], right))
+            assert similarity > .98, (key, mode, similarity)
+            print(f'{key} {mode}: {len(whole)/RATE:.2f} s, segment correlation {similarity:.4f}')
+
+
 def main():
     board = load(ROOT / 'public/campaign-pv-data.json')['acts']
     dialogue = [a['english']['voice'][0]['lines'] for a in board]
@@ -215,6 +250,7 @@ def main():
     check_pickup(scripts, rows)
     check_openings(scripts["sky"])
     check_act_one(dialogue[0])
+    check_flight(dialogue[0])
     young = waves['line', 'y']
     for voice in ('b1', 'b2', 'b3'):
         pair, sky, mature = (waves[scene, voice] for scene in ('pair', 'sky', 'line'))
