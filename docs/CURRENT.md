@@ -1,4 +1,4 @@
-# Current handoff — v0.5.436
+# Current handoff — v0.5.437
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -8,7 +8,7 @@ Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [
 
 ## Lifeline · Red Span Valley · 2026-12-20
 
-[English campaign](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=bearing) keeps earlier journals intact. Check the directional beacon, MAP / V tactical pause, contextual touch prompts and convoy spacing. Build, 947 tests, desktop clear through refit and reload, touch rescue, rotated layouts and a second-finger map pause checked. Physical phones and controllers await review. [Mission notes](narrative/LIFELINE.md) · [Baseline](https://mastercook777.github.io/skyfront/?preview=lifeline) · [Survey](https://mastercook777.github.io/skyfront/red-span.html).
+[English campaign](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=signal) uses the signal journal. Check the shared symbols, contact counts, extraction smoke, crew, shell timing and road signals. Desktop clear, 667/844 px simulated touch rescue and second-finger MAP checked. Physical phones and controllers await review. [Mission notes](narrative/LIFELINE.md) · [Baseline](https://mastercook777.github.io/skyfront/?preview=lifeline) · [Survey](https://mastercook777.github.io/skyfront/red-span.html).
 
 ## Act IV · 2026-12-20
 

@@ -1,3 +1,8 @@
+## v0.5.437 — Lifeline · Field signals
+
+- [English campaign](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=signal) uses a fresh review journal. Follow the matching flight and map symbols, signal smoke and loading lights. Fixed artillery limits and a shrinking fuse separate range from time. Active contacts and approaching reinforcements have separate counts.
+- Watch the service lights, the convoy's change of pace on Red Span and the tracks left after a heavy engagement. Flight controls, combat values and mission checkpoints are preserved.
+
 ## Voice Lab · P04-R13-ASH-RETURN
 
 - [Compare the selected Ash voice with a short Act IV ending](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R13-ASH-RETURN). Both R12 readings were rejected for voice drift. Studio still uses the first three approved recordings.

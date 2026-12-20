@@ -29,7 +29,7 @@ const alert=[
  tr('BASTION  /  Dropships west, tanks south. Hold both roads, Ash.','堡垒  /  他们在路口分兵了。阿什，两条路都要盯住。'),
  tr('ROSE  /  Heavy armor on both approaches. Protect the garrison!','罗丝  /  两翼都有重型坦克！别让它们把步兵逼出工事。')
 ];
-export type Mark='convoy'|'attack'|'inbound'|'rescue'|'home'|'defend'|'escort';
+export type Mark='convoy'|'attack'|'inbound'|'rescue'|'home'|'defend'|'escort'|'column';
 export function orders(d:Director,p:Point,form:number,cargo:number,keys:string[],canDrop:boolean,previous?:Point):{
  goal:Point; title:string; hint:string; danger:boolean; cue:string; radio:string; mark:Mark;
 }{
@@ -54,21 +54,21 @@ export function orders(d:Director,p:Point,form:number,cargo:number,keys:string[]
    const south=foes.filter(({root:{position:v}})=>v.z>Math.abs(v.x)).length;
    title=tr('Hostiles   ·   West ','敌军   ·   西侧 ')+(foes.length-south)+tr('   /   South ','   /   南侧 ')+south;
   }
-  hint=form>.5?tr('Auto fire  ·  Hold '+salvo+' to lock, release to fire','自动开火  ·  长按'+salvo+'锁定，松开发射'):
+  hint=form>.5?tr('Hold '+salvo+' to lock  ·  Release to fire','自动开火  ·  长按'+salvo+'锁定，松开发射'):
    (walkable(p.x,p.z)?transform+tr(' / Land to fire',' / 落地开火'):tr('Find level ground','移到开阔地'))+'   '+salvo+tr(' / Salvo',' / 齐射');
  };
  const landing=b.dispatch.incoming;
  if(landing&&!foe&&!waiting.length&&!cargo&&b.delay<=0){
-  mark='inbound';goal=landing;danger=true;
   const road=landing.via==='road';
+  mark=road?'column':'inbound';goal=landing;danger=true;
   title=road?tr('Column approaching','车队接近中'):tr('Enemy airlift','敌方空运');
   hint=road?tr('Watch the Kiln road','注意窑厂路'):beat==='intercept'?tr('Trucks braking  /  Cover the lead cab','车队制动  /  掩护头车'):beat==='relay'?tr('Hold the yard  /  Field repairs online','守住货站  /  抢修中'):tr('Watch the landing zone','注意敌方着陆点');
  }else if(d.phase==='arrival'){
   mark='convoy';goal=d.valley!.contact;title=tr('Reach the pinned convoy','驰援受困车队');hint=move+tr('  /  Fly east to Red Span','  /  向东飞往红桥');
- }else if(d.phase==='intervention')strike(beat==='counter'?tr('Stop the second column','截住桥上增援'):tr('Protect the convoy','保护车队'));
+ }else if(d.phase==='intervention')strike(beat==='counter'?tr('Repel reinforcements','截住桥上增援'):tr('Cover convoy','保护车队'));
  else if(beat==='guns'){
-  strike(tr('Silence the ridge guns','压制断桥炮群'));
-  if(b.round&&dist(p,b.round.to)<7)hint=tr('Incoming! Leave the red circle','炮弹来袭！离开红圈');
+  strike(tr('Silence ridge guns','压制断桥炮群'));
+
  }else if(beat==='wreck'){
   // The beacon stays on the crew even when a faster extraction is possible.
   mark='rescue';goal=d.pad;title=tr('Reach Fallen Wing','突入坠机现场');
@@ -77,11 +77,11 @@ export function orders(d:Director,p:Point,form:number,cargo:number,keys:string[]
   mark='rescue';goal=d.pad;
   title=(d.relief?tr('West reserve','西岸后卫班'):d.second?'Fallen Wing':'Highwatch')+'  ·  '+waiting.length+tr(' stranded',' 人待接应');
   if(zh)title=title.replace('Fallen Wing','林谷坠机点').replace('Highwatch','雷达高地');
-  hint=onFoot?fly:load+tr('  /  Hold to load  ·  '+cargo+' aboard','  /  长按接人  ·  已登机 '+cargo+' 人');
+  hint=onFoot?fly:tr('Hold '+load+'  ·  '+cargo+' aboard','长按'+load+'接人  ·  已登机 '+cargo+' 人');
   if(d.relief){cue='reserve';radio=transmissions.reserve;}
  }else if(cargo){
-  mark='home';title=canDrop?tr('Drop infantry now','向圈内投放步兵'):tr('Return to East Freight','送回东货站');
-  hint=onFoot?fly:drop+tr('  /  Drop inside the cyan ring  ·  '+cargo+' aboard','  /  在青色圈内投放  ·  载员 '+cargo);
+  mark='home';title=canDrop&&!onFoot?tr('Drop infantry now','向圈内投放步兵'):tr('Return to East Freight','送回东货站');
+  hint=onFoot?fly:tr((drop==='Drop'?'Drop':drop+' / Drop')+' in the ring  ·  '+cargo+' aboard',drop+'  /  圈内投放  ·  载员 '+cargo);
   if(!d.second){cue='home';radio=transmissions.home;}
  }else if(beat==='stand'&&b.delay>0){
   title=fronts[d.wave-1]+'  ·  '+Math.ceil(b.delay)+' s';
@@ -99,5 +99,7 @@ export function orders(d:Director,p:Point,form:number,cargo:number,keys:string[]
   if(beat==='relay'&&b.seconds<3.6)hint=tr('Field repairs  ·  Stay inside the ring','抢修机体  ·  留在货站圈内');
   else hint=d.rescued+tr(' / 6 rescued  ·  Keep infantry in the ring',' / 6 人获救  ·  保持步兵驻守');
  }
+ // A shell already in flight can outlive its gun and the attack order.
+ if(b.round&&dist(p,b.round.to)<7)hint=tr('Incoming! Leave the red circle','炮弹来袭！离开红圈');
  return {goal,title,hint,danger,cue,radio,mark};
 }

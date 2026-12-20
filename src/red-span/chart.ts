@@ -1,3 +1,4 @@
+import {symbols,icon,type SymbolId} from './insignia';
 import {ground,routes} from './land';
 import type {SceneScope} from '../scene-scope';
 import type {Director} from '../lifeline-director';
@@ -7,9 +8,23 @@ import {valleyChinese as zh} from '../lifeline-save';
 import type {Order} from './bearing';
 
 const tr=(en:string,cn:string)=>zh?cn:en;
-const blue='#6cefff',amber='#ffb667',paper='#f0f8fa';
+const blue='#65dfff',amber='#ff974b',paper='#eff9ff',mint='#6dffc7';
 const width=600,height=440;
 const X=(p:Point)=>(p.x+190)*2,Y=(p:Point)=>(p.z+116)*2;
+// Collapse nearby contacts at map scale only. Keep inbound loads separate
+// from threats that have dismounted and can already take fire.
+export function groups(contacts:Point[]){
+ const result:(Point&{count:number})[]=[];
+ for(const p of contacts){
+  const row=result.find(q=>dist(q,p)<14);
+  if(!row){result.push({x:p.x,z:p.z,count:1});continue;}
+  row.count++;
+  row.x+=(p.x-row.x)/row.count;
+  row.z+=(p.z-row.z)/row.count;
+ }
+ return result;
+}
+
 function survey(){
  const sheet=document.createElement('canvas');
  sheet.width=width;sheet.height=height;
@@ -19,8 +34,9 @@ function survey(){
   for(let i=0;i<width;i++){
    const a=ground(346+(i/2-190)*6,(j/2-116)*6);
    const contour=Math.floor(a/28);
-   const light=a*.19+(contour!==last?18:0);
-   data.data.set(a<=0?[10,61,85,255]:[26+light,46+light,53+light,255],(j*width+i)*4);
+   const slope=ground(346+(i/2-191)*6,(j/2-117)*6)-a;
+   const light=a*.19+Math.min(22,Math.max(-18,slope*3.8))+(contour!==last?22:0);
+   data.data.set(a<=0?[8,48,74,255]:[26+light*.91,55+light,62+light*.89,255],(j*width+i)*4);
    last=contour;
   }
  }
@@ -35,6 +51,17 @@ function survey(){
   for(const [x,z] of line)c.lineTo((x-346)/3+380,z/3+232);
   c.stroke();
  });
+ // Survey scale, bridge piers and edge ticks. Chart scale is two pixels per metre.
+ c.fillStyle='#d2edf7';
+ for(const x of [240,285]){
+  c.fillRect(x-2,222,4,20);
+  c.fillRect(x-5,217,10,6);c.fillRect(x-5,241,10,6);
+ }
+ for(let x=30;x<width;x+=50){c.fillRect(x,0,2,6);c.fillRect(x,height-6,2,6);}
+ for(let z=32;z<height;z+=50){c.fillRect(0,z,6,2);c.fillRect(width-6,z,6,2);}
+ c.fillRect(24,409,100,4);
+ for(const x of [24,73,122])c.fillRect(x,403,2,10);
+ c.font='bold 16px Arial';c.fillText('50 m',25,397);
  return sheet;
 }
 
@@ -43,59 +70,102 @@ export function chart(game:HTMLElement,strip:HTMLElement,scope:SceneScope){
  const panel=game.querySelector<HTMLElement>('#panel')!,toggle=get('lab');
  const button=document.createElement('button');
  button.id='life-map';button.type='button';button.setAttribute('aria-haspopup','dialog');
- button.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg>'+tr('MAP','地图');
+ button.innerHTML='<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/><path d="M4 15l4-5 6 4 6-5" stroke="white" stroke-dasharray="2 1"/></svg>'+tr('MAP','地图');
  button.title=tr('Pause for tactical map (V)','暂停并打开战术地图 (V)');
  strip.appendChild(button);
  const board=document.createElement('section');
  board.id='life-chart';
- board.innerHTML='<canvas width="600" height="440"></canvas><article><header id="chart-title"></header><strong></strong><div></div><section></section><aside></aside><footer></footer></article>';
+ board.innerHTML='<canvas width="1200" height="880"></canvas><article><header id="chart-title"></header><strong><i></i><span></span></strong><div></div><section></section><aside></aside><footer></footer></article>';
  panel.prepend(board);
  const canvas=board.querySelector('canvas')!,c=canvas.getContext('2d')!;
  let base:HTMLCanvasElement|undefined;
  function draw(d:Director,p:Point,order:Order,garage:string,call:string,cargo:number){
   const b=d.battle!,{goal,title,hint,danger}=order;
   const text=(s:string,v:string)=>board.querySelector(s)!.textContent=v;
-  text('strong',title);
+  text('strong span',title);
+  board.querySelector('strong i')!.innerHTML=icon(order.mark);
+  const color=danger?amber:order.mark==='rescue'?mint:blue;
+  board.style.setProperty('--target',color);
   text('header',tr('RED SPAN   /   PAUSED','红桥河谷   /   暂停')+'   ·   '+Math.round(dist(p,goal))+' m');
   text('div',hint);
   const [w,s]=d.valley!.slots.map(row=>row.filter(slot=>d.defender(slot)).length);
   text('section',tr('Rescued  ','获救  ')+d.rescued+' / 6   ·   '+tr('Aboard  ','载员  ')+cargo+
    (d.bays?'\n'+tr('West ','西侧 ')+w+tr('   South ','   南侧 ')+s+(garage?'   ·   '+garage:''):''));
   text('aside',call);
-  text('footer',tr('◆ Objective   ▲ Hostile   ● You','◆ 目标    ▲ 敌人    ● 本机')+'    '+(game.querySelector('#version')?.textContent??''));
+  const legend=board.querySelector('footer')!;
+  legend.innerHTML='<b>▲</b> '+tr('Hostile','敌军')+'   <b>▽</b> '+tr('Inbound','增援')+'   <i>●</i> '+tr('You','本机');
+  legend.append('    '+(game.querySelector('#version')?.textContent??''));
+  c.setTransform(2,0,0,2,0,0);
   c.drawImage(base??=survey(),0,0);
   function tag(label:string,x:number,y:number,color=paper){
    c.font='bold 19px Arial';c.textAlign='center';c.lineWidth=5;c.lineJoin='round';c.strokeStyle='#081828';
    c.strokeText(label,x,y);c.fillStyle=color;c.fillText(label,x,y);
   }
-  function icon(pos:Point,fill:string,shape:'diamond'|'dot'|'enemy'|'square',size:number){
-   const x=X(pos),y=Y(pos);
-   c.beginPath();c.strokeStyle='#031622';c.lineWidth=3;c.fillStyle=fill;
-   if(shape==='dot')c.arc(x,y,size,0,2*Math.PI);
-   else if(shape==='square')c.rect(x-size,y-size,size*2,size*2);
-   else{
-    c.moveTo(x,y-size);c.lineTo(x+size,y+(shape==='enemy'?size:0));c.lineTo(x,y+size);
-    c.lineTo(x-size,y+(shape==='enemy'?size:0));c.closePath();
-   }
-   c.stroke();c.fill();
+  const occupied:{x:number,y:number}[]=[];
+  function badge(site:Point,kind:SymbolId,tone:string,large=false){
+   const x=X(site),y=Y(site),r=large?20:15;
+   occupied.push({x,y});
+   c.save();c.translate(x,y);c.beginPath();
+   c.arc(0,0,r,0,2*Math.PI);c.fillStyle='#081724';c.fill();
+   c.lineWidth=large?3:2;c.strokeStyle=tone;c.stroke();
+   if(large){c.beginPath();c.arc(0,0,r+6,0,2*Math.PI);c.strokeStyle=tone+'88';c.lineWidth=2;c.stroke();}
+   c.scale(r/17,r/17);c.translate(-12,-12);c.fillStyle=large?paper:tone;c.fill(new Path2D(symbols[kind]),'evenodd');c.restore();
   }
-  tag('↑ N',555,38);tag(tr('RED SPAN','红桥'),260,272);
-  tag(tr('EAST FREIGHT','东货站'),450,213);
-  tag(tr('HIGHWATCH','雷达高地'),115,94);
-  if(d.second)tag(tr('FALLEN WING','林谷坠机点'),326,30);
-  tag(tr('KILN','窑厂'),442,362);
-  tag(tr('CONVOY','车队'),X(b.leader)-24,208);
-  icon(hub,d.garrison?blue:paper,'square',7);
-  icon(b.leader,blue,'square',6);
-  if(d.waiting.length)icon(d.pad,paper,'square',6);
-  for(const e of b.live)icon(e.root.position,amber,'enemy',7);
-  for(const t of b.dispatch.traffic)if(!t.released&&t.age>=0)icon(t,amber,'enemy',6);
-  const color=danger?amber:blue;
-  c.lineWidth=3;c.strokeStyle=color;c.setLineDash([7,5]);c.beginPath();
-  c.moveTo(X(p),Y(p));c.lineTo(X(goal),Y(goal));c.stroke();c.setLineDash([]);
-  icon(goal,color,'diamond',14);icon(goal,'#081725','diamond',8);
-  icon(p,blue,'dot',9);icon(p,paper,'dot',5);
-  tag(tr('YOU','本机'),Math.max(28,Math.min(width-28,X(p))),Y(p)+(p.z>80?-18:30),blue);
+  function contacts(points:Point[],incoming:boolean){
+   for(const contact of groups(points)){
+    const a=X(contact),b=Y(contact);
+    const offsets=[[0,0],[43,-14],[-44,-12],[38,33],[-39,33],[0,47],[0,-47],[64,0],[-64,0]];
+    const [dx,dy]=offsets.find(([u,v])=>a+u>20&&a+u<width-20&&b+v>12&&b+v<height-12&&
+     !occupied.some(q=>Math.abs(q.x-a-u)<41&&Math.abs(q.y-b-v)<34))??offsets[0];
+    const x=a+dx,y=b+dy;
+    if(dx||dy){
+     c.strokeStyle='#ffa552ad';c.lineWidth=2;c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke();
+    }
+    c.fillStyle='#281c19';c.fillRect(x-19,y-12,38,24);
+    c.strokeStyle=amber;c.lineWidth=2;c.strokeRect(x-19,y-12,38,24);
+    tag((incoming?'▽':'▲')+contact.count,x,y+7,amber);
+    occupied.push({x,y});
+   }
+  }
+  const active=(site:Point)=>dist(site,goal)<13;
+  const gap=dist(p,goal);
+  if(gap>9){
+   c.lineWidth=3;c.strokeStyle=color;c.setLineDash([8,5]);c.beginPath();
+   c.moveTo(X(p),Y(p));c.lineTo(X(goal),Y(goal));c.stroke();c.setLineDash([]);
+  }
+
+  if(!active(hub))badge(hub,'defend',d.garrison?blue:paper);
+  if(!active(b.leader))badge(b.leader,'convoy',paper);
+  if(d.waiting.length&&!active(d.pad))badge(d.pad,'rescue',mint);
+  badge(goal,order.mark,color,true);
+  if(gap>13){
+   c.beginPath();c.arc(X(p),Y(p),9,0,Math.PI*2);
+   c.strokeStyle='#071727';c.lineWidth=5;c.stroke();c.fillStyle=blue;c.fill();
+   c.beginPath();c.arc(X(p),Y(p),4,0,Math.PI*2);c.fillStyle=paper;c.fill();
+  }
+  if(gap>13)occupied.push({x:X(p),y:Y(p)});
+  contacts(b.live.map(e=>e.root.position),false);
+  contacts(b.dispatch.traffic.filter(t=>!t.released&&t.age>=0),true);
+  const labels:{x:number,y:number,w:number}[]=[];
+  function place(label:string,x:number,y:number,tone=paper){
+   c.font='bold 19px Arial';
+   const w=c.measureText(label).width/2+4;
+   x=Math.max(w+3,Math.min(width-w-3,x));
+   for(const shift of [0,-26,26,-54,54,78,-78]){
+    const v=y+shift;
+    if(v<20||v>height-6||occupied.some(o=>Math.abs(o.x-x)<w+16&&Math.abs(o.y-v+7)<26)||
+      labels.some(l=>Math.abs(l.x-x)<l.w+w&&Math.abs(l.y-v)<23))continue;
+    labels.push({x,y:v,w});tag(label,x,v,tone);return;
+   }
+  }
+  place(tr('YOU','本机'),X(p),gap<14?Y(goal)+47:Y(p)+34,blue);
+  place(tr('CONVOY','车队'),X(b.leader)-30,202);
+  place(tr('EAST FREIGHT','东货站'),456,205);
+  place(tr('HIGHWATCH','雷达高地'),116,93);
+  if(d.second)place(tr('FALLEN WING','林谷坠机点'),325,23);
+  place(tr('RED SPAN','红桥'),260,278);
+  place(tr('KILN','窑厂'),442,362);
+  tag('↑ N',553,46);
  }
  // Share the game's pause, focus trap, clear-input and resume path.
  let paint:(()=>void)|undefined;

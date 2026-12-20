@@ -45,7 +45,7 @@ export class LifelineField{
   this.launch=s.step==='launch'||route.searchParams.has('replay');
   this.stage=this.replay?(route.searchParams.has('retry')?checkpoint('hold',s.report):checkpoint()):s.safe;
   if(valley){
-   this.instruments=valley.flightHud(game,scope,this.target,this.hud);
+   this.instruments=valley.flightHud(game,scope,this.target,this.hud,scene);
    this.focus=new valley.FlightFocus();
    const map=valley.build(scene);
    this.feed=new valley.RescueFeed(scope,scene,game);
@@ -78,10 +78,10 @@ export class LifelineField{
   const d=this.director;
   if(this.frozen)return;
   if(combat.hp>0&&this.feed?.begin(d)){
-   this.ring.visible=false;clear();return;
+   this.ring.visible=false;this.instruments?.hide();clear();return;
   }
   if(d.outcome!=='playing'){
-   clear();battleAudio.flight(0,false,0);this.ring.visible=false;
+   clear();battleAudio.flight(0,false,0);this.ring.visible=false;this.instruments?.hide();
    this.hud.textContent='';this.game.dataset.final=d.outcome;this.end.hidden=false;
    for(const child of this.game.children)if(child instanceof HTMLElement&&child!==this.end)child.inert=true;
    menuPad(this.scope,this.end);
@@ -145,14 +145,14 @@ export class LifelineField{
   this.target.style.top=T.MathUtils.clamp(50-q.y*50,30,72)+'%';
   this.target.style.visibility=range<4&&(danger||!!this.valley&&!cargo&&!d.waiting.length)?'hidden':'visible';this.target.textContent=label;this.target.dataset.danger=String(danger);
   }
-  this.ring.visible=!danger&&(!this.valley||!!cargo||!!d.waiting.length||!!d.battle?.escort||phase==='arrival');if(order)this.ring.scale.setScalar(order.mark==='rescue'?3.1/4.4:1);
+  this.ring.visible=!this.valley&&!danger;
   this.ring.position.set(goal.x,groundY(goal.x,goal.z)+.16,goal.z);
   const phaseTitle=d.battle?.escort?(zh?'车队护航':'CONVOY'):zh?({arrival:'驰援',intervention:'解围',airlift:'空运救援',hold:'守住防线'})[phase]:phase.replace('hold','hold the line');
   const next=[phaseTitle+(hold&&!d.battle?.escort?'  /  '+d.wave+(zh?' / ':' OF ')+d.waves:'')+(this.instruments?'':'    ·    '+Math.ceil(combat.hp)+' HP'),title,hint,
    d.lost?zh?'罗丝  /  据点失联！恢复驻防，打通补给。':this.valley&&!d.garrison?'ROSE   /   Bring reserves from the convoy!':'ROSE   /   The line is down! Get infantry back in.':d.elapsed<this.until?call:''];
   if(this.instruments&&order){
    if(!next[3]&&d.rolling>0)next[3]=zh?'东货站  /  坦克出库，侧翼交给我们。':'EAST FREIGHT  /  Tank rolling out. We’ve got your flank.';
-   this.instruments(d,combat,form,cargo,army.capacity,next[3],combat.hp>0&&combat.hp<combat.maxHp&&dist(p,hub)<7&&(d.linked||d.battle?.beat==='relay'&&d.garrison),
+   this.instruments.update(d,combat,form,cargo,army.capacity,next[3],combat.hp>0&&combat.hp<combat.maxHp&&dist(p,hub)<7&&(d.linked||d.battle?.beat==='relay'&&d.garrison),
     {...order,title:next[1],hint:next[2]},p,camera);
    next[3]='';
   }

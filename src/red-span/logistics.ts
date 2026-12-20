@@ -146,6 +146,15 @@ function depots(scene:T.Scene,h:Height){
  box(orange,0,2.96,1.07,3.86,.24,.13);
  box(slate,0,.049,1.18,3.83,.09,3.35);
  k.bake(false);
+ // Segmented roof strip mirrors the actual service clock. Edge lamps
+ // lead the replacement out through the open bay.
+ const pit=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),14),m=new T.Object3D();
+ const bulb=new T.Color();pit.frustumCulled=false;local.add(pit);
+ for(let i=0;i<14;i++){
+  if(i<8){m.position.set((i-3.5)*.46,3.7,-.23);m.scale.set(.34,.11,.27);}
+  else {m.position.set(i%2?1.88:-1.88,.14,1.45+Math.floor((i-8)/2)*.82);m.scale.set(.19,.12,.54);}
+  m.updateMatrix();pit.setMatrixAt(i,m.matrix);
+ }
  const door=new T.Group(),d=new Kit(door);local.add(door);
  for(let i=0;i<9;i++)d.box(i===1?orange:slate,0,-.157-i*.303,0,3.81,.281,.17);
  d.bake(false);door.position.set(0,2.89,.58);
@@ -165,6 +174,12 @@ function depots(scene:T.Scene,h:Height){
  return (time:number,d?:Director)=>{
   const active=d?.powered&&!d.battle?.escort;
   const open=!!d&&(d.rolling>0||active&&d.service>serviceTime-2);
+  const filled=!active?0:d!.armor.length>=d!.bays?8:Math.floor(8*d!.service/serviceTime);
+  for(let i=0;i<14;i++){
+   const lit=i<8?i<filled:open&&Math.floor(time*7)%3===Math.floor((i-8)/2);
+   pit.setColorAt(i,bulb.setHex(lit?(i<8?0x69fff1:0xffcb5b):0x172b35));
+  }
+  pit.instanceColor!.needsUpdate=true;
   door.scale.y=1-.97*(open&&d?d.rolling>0?smooth(d.rolling,0,.8):smooth(d.service,serviceTime-2,serviceTime-.45):0);
   lamps.material.color.setHex(open?Math.sin(time*14)>0?0xff8221:0xffdf62:active?0x52ffee:0x593c30);
  };

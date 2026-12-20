@@ -1,5 +1,37 @@
 import {expect,it} from 'vitest';
+import {groups} from './red-span/chart';
+import {dial} from './red-span/signals';
+import {symbols} from './red-span/insignia';
 import {bearing} from './red-span/bearing';
+
+it('keeps both fronts legible without editing live unit positions',()=>{
+ const lead={x:-18,z:.5};
+ expect(groups([lead,{x:-20,z:-.5},{x:2,z:23}])).toEqual([{x:-19,z:0,count:2},{x:2,z:23,count:1}]);
+ expect(lead).toEqual({x:-18,z:.5});
+});
+
+it('distinguishes the orders on the flight display and on the tactical map',()=>{
+ const paths=['inbound','column','attack','escort','convoy','rescue','home','defend'] as const;
+ expect(new Set(paths.map(key=>symbols[key])).size).toBe(paths.length);
+});
+
+it('reuses the landing geometry and never shrinks the damage boundary with the fuse',()=>{
+ const scene=new T.Scene(),signal=dial(scene);
+ const field=scene.children[0] as T.Mesh<T.RingGeometry,T.ShaderMaterial>;
+ expect(field.visible).toBe(false);
+ signal.show(-8,0,3.8,0xff491c,3,0,2);
+ const pos=field.geometry.attributes.position,verts=pos.array.slice();
+ signal.show(-8,0,3.8,0xff491c,4,.75,2);
+ expect(field.material.uniforms.phase.value).toBe(.75);
+ expect(pos.array).toEqual(verts);
+ expect(field.visible).toBe(true);
+ signal.hide();expect(field.visible).toBe(false);
+ signal.show(0,0,4.4,0x47deff,5,.5);
+ expect(scene.children).toHaveLength(1);
+ expect(field.position.x).toBe(0);
+ expect(pos.getX(pos.count-1)).toBeCloseTo(4.4*1.12);
+ field.geometry.dispose();field.material.dispose();
+});
 
 it('preserves diagonal bearings at the safe edge and clears the radio and thumbs',()=>{
  for(const [w,h] of [[667,375],[844,390],[1180,820]]){
@@ -160,6 +192,7 @@ it('runs both lifts with live squads, restores each front and releases the enlar
   clearActive();tick();expect(b.beat).toBe('guns');
   tick();expect(b.round).toBeDefined();
   clearActive();tick();expect(b.beat).toBe('ridge');
+  expect(order(b.round!.to).hint).toContain('Incoming!');
   const crews:Army['units']=[];
   for(const [i,pad] of valley.pickups.entries()){
    expect(d.pad).toEqual(pad);

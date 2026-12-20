@@ -2,6 +2,8 @@ import * as T from 'three';
 import type {Director} from '../lifeline-director';
 import {type Point} from '../map';
 import {Kit,iron,white,orange,dark,slate,cement,glass} from './kit';
+import {aftermath,dressing} from './aftermath';
+import {dial} from './signals';
 import {seed,clamp} from './land';
 
 const blue=0x157696,cyan=0x62fff3,khaki=0x95875c,olive=0x50563e,ash=0x342d29,coal=0x26262a;
@@ -122,16 +124,18 @@ export function warZone(scene:T.Scene,sites:Point[],groundY:(x:number,z:number)=
   }
   if(i)for(const s of [-1,1])beam(iron,[p.x-1,y+.26,p.z+4+s*.3],[p.x+5,y+.6,p.z+2+s*.19],.1);
  }
+ dressing(k,sites,groundY);
  k.bake(false);
+ const debris=aftermath(scene,groundY);
  const walls=[bastion(scene,false),bastion(scene,true)];
  const fires=smokePlumes(scene,pits);
+ const signal=smokePlumes(scene,[{x:0,y:0,z:0,scale:.62}],true);
  const glow=new T.MeshBasicMaterial({color:0x83ffff});
  const beacons=sites.map(p=>{
   const flare=new T.Mesh(new T.SphereGeometry(.28,10,6),glow);
   flare.position.set(p.x-3.2,groundY(p.x,p.z)+2.17,p.z-.77);scene.add(flare);return flare;
  });
- const warning=new T.Mesh(new T.RingGeometry(3.52,3.8,48),new T.MeshBasicMaterial({color:0xff4619,transparent:true,depthWrite:false,side:T.DoubleSide}));
- warning.rotation.x=-Math.PI/2;scene.add(warning);
+ const warning=dial(scene);
  const slug=new T.Mesh(new T.SphereGeometry(.36,8,6),new T.MeshBasicMaterial({color:0xffdf72}));scene.add(slug);
  const trail=new T.Mesh(new T.CylinderGeometry(.045,.18,1,7),new T.MeshBasicMaterial({color:0xff9954,transparent:true,opacity:.79}));
  scene.add(trail);
@@ -139,7 +143,11 @@ export function warZone(scene:T.Scene,sites:Point[],groundY:(x:number,z:number)=
  const built=[0,0];
  return (t:number,dt:number,d?:Director)=>{
   const rescued=d?.rescued??0;
-  fires(t);
+  fires(t);debris(d);
+  // Launch smoke from the left beacon, clear the centre of the pad.
+  const pad=d?.pad;
+  signal(t,d&&pad&&d.phase!=='arrival'&&d.phase!=='intervention'&&d.waiting.length>0&&d.battle?.beat!=='guns'
+   ?{x:pad.x-3.2,y:groundY(pad.x-3.2,pad.z-.77)+1.88,z:pad.z-.77}:undefined);
   walls.forEach((o,i)=>{
    const goal=clamp((rescued-i*3)/3);
    built[i]=Math.min(goal,built[i]+dt*.52);
@@ -148,10 +156,11 @@ export function warZone(scene:T.Scene,sites:Point[],groundY:(x:number,z:number)=
    b.scale.setScalar(.64+.22*Math.sin(t*7));
   });
   const r=d?.battle?.round;
-  warning.visible=slug.visible=trail.visible=!!r;
+  slug.visible=trail.visible=!!r;
+  if(!r)warning.hide();
   if(r){
    const u=r.age/2.25;
-   warning.position.copy(r.to);warning.material.opacity=.68+.28*Math.cos(29*t);
+   warning.show(r.to.x,r.to.z,3.8,0xff491c,t,u,2);
    const arc=(v:T.Vector3,q:number)=>{v.lerpVectors(r.from,r.to,q);v.y+=56*q*(1-q);};
    arc(slug.position,u);arc(before,Math.max(0,u-.065));
    trail.scale.y=before.distanceTo(slug.position);
@@ -163,10 +172,10 @@ export function warZone(scene:T.Scene,sites:Point[],groundY:(x:number,z:number)=
 
 // One billboard batch. Wind shear carries soot off the road. The base pulses
 // yellow and spits embers, the upper layers cool and spread.
-function smokePlumes(scene:T.Scene,pits:{x:number;y:number;z:number;scale:number}[]){
+function smokePlumes(scene:T.Scene,pits:{x:number;y:number;z:number;scale:number}[],signal=false){
  const count=18;
  const plumes=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({
-  transparent:true,depthWrite:false,
+  transparent:true,depthWrite:false,defines:signal?{EXTRACT:1}:{},
   vertexShader:`
    varying vec2 v; varying float life;
    void main(){
@@ -184,19 +193,27 @@ function smokePlumes(scene:T.Scene,pits:{x:number;y:number;z:number;scale:number
     float hot=1.-smoothstep(.035,.195,life);
     vec3 c=mix(vec3(.049,.046,.046)+life*.20,vec3(1.,.12,.003),hot);
     c+=vec3(.8,.59,.093)*hot*(1.-smoothstep(.05,.61,f));
+    #ifdef EXTRACT
+     c=mix(vec3(.02,.81,.49),vec3(.55,1.,.88),life);
+    #endif
     gl_FragColor=vec4(c,(1.-smoothstep(.27,1.,f))*(1.-life)*(.56+.44*hot));
     #include <colorspace_fragment>
    }`
  }),pits.length*count);
  plumes.frustumCulled=false;plumes.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(plumes);
  const m=new T.Matrix4();
- return (t:number)=>{
+ return (t:number,source?:{x:number,y:number,z:number})=>{
+  if(signal){
+   plumes.visible=!!source;
+   if(!source)return;
+   plumes.position.set(source.x,source.y,source.z);
+  }
   pits.forEach(({x,y,z,scale},i)=>{
    for(let j=0;j<count;j++){
     const q=(t*(.184+i*.004)+i*.31+1-j/count)%1;
     const w=(1.7+q*6+.5*Math.sin(t*6+j))*scale;
     m.makeScale(w,w*(q<.14?1.55:1.12),q);
-    m.setPosition(x+(q*q*7+Math.sin(j+i)*q*1.35)*scale,y+(q*12+.22)*scale,z-q*4+Math.cos(3*j)*q);
+    m.setPosition(x+((signal?-5:7)*q*q+Math.sin(j+i)*q*1.35)*scale,y+(q*12+.22)*scale,z-q*4+Math.cos(3*j)*q);
     plumes.setMatrixAt(i*count+j,m);
    }
   });

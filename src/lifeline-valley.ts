@@ -64,6 +64,15 @@ export function build(scene:T.Scene){
  // A brake wave ripples back from the cab when the road is cut.
  const brakes=new T.InstancedMesh(new T.BoxGeometry(.64,1.12,.83),new T.MeshBasicMaterial({color:0xff3412}),26);
  brakes.frustumCulled=false;column.add(brakes);
+ // Road studs run from the halted convoy to the east bank. Switch
+ // the whole warning line to amber as soon as the lead cab brakes.
+ const studs=new T.InstancedMesh(new T.BoxGeometry(.77,.12,.18),new T.MeshBasicMaterial(),52);
+ const stud=new T.Object3D(),lamp=new T.Color();
+ for(let i=0;i<52;i++){
+  stud.position.set(-95+Math.floor(i/2)*3.16,.29,i%2?1.47:-1.47);stud.updateMatrix();
+  studs.setMatrixAt(i,stud.matrix);
+ }
+ scene.add(studs);
  const brakeLamp=new T.Object3D();
  const beacon=new T.Mesh(new T.SphereGeometry(1.25,8,6),new T.MeshBasicMaterial({color:0xffbf35}));
  beacon.position.set(-233,69,4.4);column.add(beacon);
@@ -142,6 +151,15 @@ export function build(scene:T.Scene){
   const lead=d?.battle?.lead??leadStart;
   const stop=d?.battle?.beat==='intercept',go=d?.battle?.beat==='exit';
   const age=d?.battle?.seconds??0;
+  studs.visible=!!d?.battle?.escort;
+  if(studs.visible){
+   for(let i=0;i<52;i++){
+    const n=Math.floor(i/2);
+    const active=stop?Math.sin(7*t+n*.16)>0:(n-Math.floor(t*5))%6===0;
+    studs.setColorAt(i,lamp.setHex(stop?active?0xff7325:0x6f321e:active?0xadffff:0x31798c));
+   }
+   studs.instanceColor!.needsUpdate=true;
+  }
   brakes.count=0;
   if(stop||go){
    for(let j=0;j<13;j++){
