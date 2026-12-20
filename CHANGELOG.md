@@ -1,3 +1,7 @@
+## v0.5.424 — Act IV music audition
+
+- Compare two locally generated cues against R3 in a dedicated Studio link for shots 14–16. The default score, Ash performance and Lifeline remain unchanged.
+
 ## v0.5.423 — Ash remembers the sky
 
 - Hear the selected B reading of Act I in PV Studio, with synchronized Chinese and English subtitles, a quieter flyby and a narration solo control.

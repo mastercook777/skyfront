@@ -2,6 +2,12 @@
 
 2026-12-20 · V0.1。范围为《我们曾共享的天空》。[导演母稿](../narrative/PV.md)拥有中文台词、镜号、画面与预排时间，[英文表演稿 V1.0](../narrative/PV-EN.md)提供英文旁白和无线电，[Codex 委托](../briefs/campaign-pv.md)定义执行与交付。[研发记录](https://mastercook777.github.io/skyfront/campaign-pv.html)与[逐镜 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html)分开。适用 [Campaign](campaign.md)、[美术方向](art-direction.md)、[2D](hud-art.md)、[Voice Lab](voice-lab.md) 与 [资产登记](../../art/README.md)。
 
+## 第四幕 · 本机配乐试验 · 0.5.424
+
+[从停航开始独听](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lab=grounded&shot=14&score=ace-a&lang=en&plates=1&listen=music)，切到全混可听原拟音。试验页可选 R3、ACE A、ACE B，重听键回到第 14 镜。第 14–16 镜共 15 秒，75、80、85 秒切镜。90 秒收声由剪辑控制，模型未保证按目标 144 BPM 或逐镜落拍。两版均未定稿。
+
+只有 175 秒 Studio 的 lab=grounded 开放切换。使用整条第四幕分轨，90 秒起保留音乐留白。其他幕复用 R3，普通入口、Lifeline、第一幕英文旁白及配乐整片下载不变。生成与导出记录见[声音登记](../audio-credits.md)。
+
 ## 第一幕 · 旁白试映 · 0.5.423
 
 [英文字幕](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en) · [中文字幕](https://mastercook777.github.io/skyfront/campaign-pv-studio.html) · [旁白独听](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&listen=voice)

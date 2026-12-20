@@ -159,3 +159,9 @@ Run tools/pv-audio/chamber.py in the R2 Python environment with the air and fx W
 ## Campaign PV · Act I · Ash · 2026-12-20
 
 The producer selected the complete English read from [P04-R6-ASH-FLIGHT](https://github.com/mastercook777/skyfront/actions/runs/50609431310), item ash.r6.wonder. Skyfront original script and synthetic B2 character voice, Qwen3-TTS 12Hz 1.7B Base with VoiceDesign performance guide. The first two lines retain the R4 B2-B recording. The continuation uses seed 26126902. Only the clean mono 24 kHz master enters Studio. The file at `public/pv-review/voice/ash-01-r6b.mp3` matches `p04-r6-ash-flight/ash.r6.wonder-clean.mp3` from the voice store byte for byte (SHA-256 6b1f9e8f67b2f188491fa467448420edadb5a762fb3d75cac653b55402574f1e). Playback uses the original speed and pitch.
+
+## Campaign PV · Act IV score audition · 2026-12-20
+
+The Studio-only ace-a and ace-b music cues use local [ACE-Step 1.5 Turbo](https://huggingface.co/ACE-Music/Ace-Step1.5/tree/19671f406d603126926c1b7e2adc169acbcade22) with [inference code](https://github.com/ACE-Music/ACE-Step-1.5/tree/2e59c9d00d62c86ddb3d3b779203a20663f001f7). Instrumental text-to-music, no reference audio, 25 s, 8 steps, no 5 Hz LM, D minor, target 144 BPM in 4/4. A uses seed 42123 and B uses 42122. Both take seconds 5–20, resampled to stereo 32 kHz and matched to R3 with 150 ms edge fades against R3. The comparison clip in r3 is a direct excerpt of the existing score. See the R3 sample credits above. No third-party music, OP recording or voice supplied as model input. Evaluation only.
+
+Prompt — Dark industrial cinematic trailer music, instrumental. Massive pounding war drums, distorted synth bass ostinato, staccato low brass stabs, ticking metallic percussion and relentless 16th note strings. Epic military sci-fi game battle soundtrack. Rising intensity, huge dramatic impacts, fast aggressive pulse, explosive finale. 144 bpm.

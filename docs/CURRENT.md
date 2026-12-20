@@ -1,10 +1,14 @@
-# Current handoff — v0.5.423
+# Current handoff — v0.5.424
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
 ## Red Span · airborne rescue review · 2026-12-20
 
 [Fly](https://mastercook777.github.io/skyfront/red-span.html) · [Level design](narrative/LIFELINE.md). Producer approved the v0.5.417 valley (424b420) as the foundation for Lifeline. Preserve its geography and independent seven-site flight route. Detail polish remains open. The earlier campaign build validates flow only. [Play rescue](https://mastercook777.github.io/skyfront/red-span.html?mission=lifeline&lang=zh) with two finite squads and four attacks. Recover three teams per site and cover the convoy. Guide is optional. Defense retry stays in memory. No journal writes, mech mode or Hub progression in this entry. Build and 940 unit tests passed. Local Chrome exercised the route with touch emulation and accelerated frames, plus defense loss and retry on desktop. Physical devices and player review pending.
+
+## Act IV · 2026-12-20
+
+[Score A/B](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lab=grounded&shot=14&score=ace-a&lang=en&plates=1&listen=music) · [Production notes](modules/campaign-pv.md). Studio-only music trial at 75–90 s. R3 remains the default.
 
 ## Ash · Act I · 2026-12-20
 
