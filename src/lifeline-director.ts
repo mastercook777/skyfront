@@ -9,6 +9,10 @@ import type {UnitId} from './campaign-progress';
 import {OUTPOST_CAPTURE_RADIUS} from './capture';
 
 export const retakeWindow=42;
+// Cargo instructions stay visible throughout a resupply flight, including
+// the last trip after the last hostile is gone.
+export const showRepair=(hold:boolean,linked:boolean,airlift:boolean,hp:number)=>
+ hold&&linked&&!airlift&&hp>0&&hp<120;
 const assaults:UnitId[][]=[
  ['infantry','tank','infantry','aa'],
  ['rocket','infantry','tank','infantry','tank'],

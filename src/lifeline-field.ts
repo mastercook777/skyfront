@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {useScenario,walkable,type Point} from './map';
 import {corridor,rally,hub,contact,dist} from './lifeline-map';
-import {Director,retakeWindow} from './lifeline-director';
+import {Director,retakeWindow,showRepair} from './lifeline-director';
 import {TITLE,HUB,FIELD,current,persist,victory,checkpoint,type Save} from './lifeline-save';
 import {buildCorridor} from './lifeline-world';
 import {report} from './lifeline-story';
@@ -109,7 +109,7 @@ export class LifelineField{
    title=foes.length?(hold?'Defend the terminal':'Clear the bridgehead')+'  ·  '+foes.length+' hostile'+(foes.length>1?'s':''):'Restoring supply  ·  '+Math.floor(d.post.supplyTime/12*100)+'%';
    hint=form<.5?transform+'  /  Land for auto fire     '+salvo+'  /  Salvo':'Auto fire  ·  Hold '+salvo+' to lock, release to fire';
   }
-  if(combat.hp<=0)hint='Downed  ·  Redeploying west in '+(this.game.querySelector('#respawnHud b')?.textContent||'7')+' s';else if(hold&&d.linked&&combat.hp<120)hint='Repair at the hub  ·  '+salvo+' / Missiles';
+  if(combat.hp<=0)hint='Downed  ·  Redeploying west in '+(this.game.querySelector('#respawnHud b')?.textContent||'7')+' s';else if(showRepair(hold,d.linked,lift,combat.hp))hint='Repair at the hub  ·  '+salvo+' / Missiles';
   if(d.lost>0&&!cargo){
    title='RETAKE HUB  ·  '+Math.ceil(retakeWindow-d.lost)+' s   /   '+(lift?'Collect infantry':'Clear hostiles');
   }

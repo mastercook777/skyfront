@@ -1,10 +1,15 @@
 import {expect,it} from 'vitest';
-import {Mission,retakeWindow,type Facts} from './lifeline-director';
+import {Mission,retakeWindow,showRepair,type Facts} from './lifeline-director';
 import {fresh,checkpoint,victory,decode,Journal,LIFE_KEY} from './lifeline-save';
 import {equip,research} from './campaign-progress';
 import {corridor} from './lifeline-map';
 import {findPath,walkable,canLand,useScenario,lineClear} from './map';
 
+it('keeps reload and drop controls visible on the 70 HP final reinforcement run',()=>{
+ expect(showRepair(true,true,true,70)).toBe(false);
+ expect(showRepair(true,true,false,70)).toBe(true);
+ expect(showRepair(true,true,false,0)).toBe(false);
+});
 const good:Facts={near:true,remaining:0,garrison:true,linked:true,secured:true,alive:true};
 it('requires actual arrival, accepts early clearance and will not accept a remote capture',()=>{
  const m=new Mission('arrival');

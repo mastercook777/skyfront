@@ -1,3 +1,7 @@
+## v0.5.415 — Lifeline resupply
+
+- Keep pickup, cargo count and drop instructions visible at low health during a relief flight.
+
 ## v0.5.414 — Lifeline campaign candidate
 
 - Opt in at `?preview=lifeline` for the animated prologue, emergency sortie, Red Span airlift and defense, convoy restoration and first Wayfarer refit. Independent checkpoint save and workspace reset. Default Title and preparation sandbox retained.

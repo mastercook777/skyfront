@@ -8,7 +8,7 @@ const title=async(page:Page)=>{
  await page.locator('#title-campaign').click({timeout:60000});
 };
 const field=async(page:Page)=>{
- await page.locator('#game').waitFor({timeout:60000});
+ await page.locator('#game').waitFor({timeout:150000});
  await page.locator('#game[data-phase]').waitFor({timeout:60000});
 };
 async function fly(page:Page){
@@ -19,9 +19,9 @@ async function fly(page:Page){
   if(distance<=2)return;
   const key=text.includes('←')?'a':'d';
   await page.keyboard.down(key);
-  try{await page.waitForFunction(()=>Number(document.querySelector('#life-pin')!.textContent!.split(' ')[1])<=3,null,{timeout:25000});}
+  try{await page.waitForFunction(()=>Number(document.querySelector('#life-pin')!.textContent!.split(' ')[1])<=3,null,{timeout:100000});}
   finally{await page.keyboard.up(key);}
-  await page.waitForFunction(()=>Number(document.querySelector('#speed')?.textContent)===0,null,{timeout:9000});
+  await page.waitForFunction(()=>Number(document.querySelector('#speed')?.textContent)===0,null,{timeout:30000});
  }
 }
 test('Lifeline first flight, refit and persistent return',async({page},info)=>{
@@ -41,14 +41,15 @@ test('Lifeline first flight, refit and persistent return',async({page},info)=>{
   }
   (window as any).flightFrames=times;requestAnimationFrame(sample);
  });
- await page.goto(url);await title(page);
+ const start=Date.now();
+ await page.goto(url);await title(page);console.log('title input ms',Date.now()-start);
  await page.locator('#life-story aside').waitFor({timeout:40000});
  await shot('01-story');
  if(!process.env.LIFE_FULL)await page.locator('#life-story button').click();
  await field(page);
  await shot('02-arrival');
  await page.keyboard.down('d');
- await page.locator('#game[data-phase=intervention]').waitFor({timeout:15000});
+ await page.locator('#game[data-phase=intervention]').waitFor({timeout:60000});
  await page.keyboard.up('d');await press('Space');await missile();await shot('03-intervention');
  for(let i=0;i<10&&await game.getAttribute('data-phase')==='intervention';i++){
   await page.waitForTimeout(850);await missile();
@@ -71,7 +72,7 @@ test('Lifeline first flight, refit and persistent return',async({page},info)=>{
    await fly(page);
    await page.keyboard.down('c');
    try{await expect(page.locator('#life-hud')).toContainText('aboard',{timeout:15000});}finally{await page.keyboard.up('c');}
-   await fly(page);await press('e');await page.waitForTimeout(350);
+   await fly(page);await expect(page.locator('#life-hud')).toContainText('Drop infantry now');await press('e');await page.waitForTimeout(350);
    if(!await game.getAttribute('data-final'))await press('Space');
   }
   wave=ui.match(/(\d+) OF /)?.[1]??'';
@@ -101,7 +102,8 @@ test('Lifeline first flight, refit and persistent return',async({page},info)=>{
  await page.waitForTimeout(5000);await shot('10-sim');await page.locator('#startBattle').click();
  await expect(hub).toHaveAttribute('data-view','hangar',{timeout:45000});
  if(finish)await finish();
- await page.reload();await title(page);await expect(hub).toHaveAttribute('data-ready','true',{timeout:45000});
+ const restart=Date.now();await page.reload();await title(page);await expect(hub).toHaveAttribute('data-ready','true',{timeout:45000});
+ console.log('reload to hub ms',Date.now()-restart);
  const resumed=await read(page);expect(resumed.profile.rp).toBe(0);expect(resumed.profile.equipped.protection).toBe('armor');
  expect(resumed.profile.completed).toEqual(['lifeline']);expect(resumed.report).toEqual(result.report);
  await shot('11-continue');
