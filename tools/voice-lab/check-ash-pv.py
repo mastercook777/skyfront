@@ -1,7 +1,7 @@
-"""Check the public P04-R2-ASH-READ clean auditions after draft_store.py hydrate.
+"""Check the public P04 Ash R2 comparison and R3 B2 pickup after draft_store.py hydrate.
 
 Requires NumPy and FFmpeg. Optional argument: a separate voice-lab root containing
-the batch folder. Checks edits and levels, not acting, diction or apparent age.
+the batch folders. Checks edits and levels, not acting, diction or apparent age.
 """
 from pathlib import Path
 import hashlib
@@ -50,6 +50,45 @@ def pause(w, boundary):
     return (active[active >= at].min() - active[active < at].max() - 1)/100
 
 
+def check_pickup(scripts, originals):
+    folder = LAB / 'p04-r3-ash-b2'
+    rows = load(folder / 'report.json')
+    meta = load(folder / 'manifest.json')
+    assert meta['revision'] == 'P04-R3-ASH-B2'
+    assert meta['source'] == 'P04-R2-ASH-READ'
+    controls = {'before': 'sky', 'wings': 'wings', 'morning': 'morning'}
+    sources = {r['scene'].split('.')[-1]: r for r in originals if r['voice'] == 'B2'}
+    assert len(rows) == 4 and {r['id'] for r in rows} == {'ash.b2.' + k for k in ['one', *controls]}
+    for row in rows:
+        key = row['id'].split('.')[-1]
+        assert row['voice'] == 'B2' and row['reviewable'] == (key == 'one')
+        assert row['text'] == scripts[controls.get(key, 'sky')]
+        if key in controls:
+            assert row['files'] == sources[controls[key]]['files']
+        for mode, relative in row['files'].items():
+            path = LAB / relative
+            assert hashlib.sha256(path.read_bytes()).hexdigest() == meta['sha256'][relative]
+            wave = decode(path)
+            assert np.isfinite(wave).all() and abs(len(wave)/RATE - row['seconds']) <= .002
+            if key != 'one':
+                continue
+            assert path.resolve().parent == folder.resolve()
+            assert len(wave)/RATE < 5.70
+            loudness, peak = levels(path)
+            assert -20 <= loudness <= -16 and peak <= -1, mode
+            if mode == 'clean':
+                # Look for a real quiet interval in the decoded take, independent of metadata.
+                block = RATE // 100
+                rms = np.sqrt(np.mean(wave[:len(wave)//block*block].reshape(-1, block)**2, axis=1))
+                active = np.flatnonzero(rms > max(.0015, rms.max() * .026))
+                k = int(np.argmax(np.diff(active)))
+                start = (active[k]+1)/100
+                gap = (active[k+1]-active[k]-1)/100
+                assert .60 < start < 2.0 and abs(gap - .78) <= .08, (start, gap)
+                print(f'B2 pickup: pause at {start:.2f} for {gap:.2f} s')
+            print(f'B2 {mode}: {len(wave)/RATE:.2f} s, {loudness:.2f} LUFS, {peak:.2f} dBTP')
+
+
 def main():
     board = load(ROOT / 'public/campaign-pv-data.json')['acts']
     dialogue = [a['english']['voice'][0]['lines'] for a in board]
@@ -83,6 +122,7 @@ def main():
             # the new pair. Reproduce the pair's 65 Hz high-pass phase here.
             pair_sources[voice] = (wave if path.parent == BATCH else
                                    decode(path, match_filter=True))
+    check_pickup(scripts, rows)
     young = waves['line', 'y']
     for voice in ('b1', 'b2', 'b3'):
         pair, sky, mature = (waves[scene, voice] for scene in ('pair', 'sky', 'line'))

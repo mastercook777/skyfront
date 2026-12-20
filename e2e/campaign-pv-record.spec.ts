@@ -19,7 +19,7 @@ test('director board keeps English and radio roles in sync across all seven chap
  await expect(page.locator('[data-lang=both]')).toHaveAttribute('aria-pressed','true');
  await expect(page.locator('.speech[lang=en] .speaker')).toHaveText(['ASH — NARRATION','ROSE — RADIO','ASH — RADIO · PART I']);
  await expect(page.locator('.speech[lang=en] .lines').last()).toContainText("Let's clear a path for them.");
- await expect(page.locator('.audition')).toHaveAttribute('href','./voice-lab/?version=P04-R2-ASH-READ');
+ await expect(page.locator('.audition')).toHaveAttribute('href','./voice-lab/?version=P04-R3-ASH-B2');
  await page.locator('[data-lang=zh]').click();
  await expect(page.locator('.speech[lang=en]')).toHaveCount(0);
 });
@@ -117,4 +117,38 @@ test('a missing Ash batch keeps its link and never silently substitutes a differ
  await page.getByRole('button',{name:'重新同步'}).click();
  await expect(page.locator('#load')).toContainText('暂时无法读取');
  await expect(page.locator('#load a')).toHaveAttribute('href','?version=P04-R1-ASH');
+});
+
+test('B2 pickup compares the single take with three original recordings, only the pickup gets a vote',async({page},info)=>{
+ if(info.project.name==='mobile')await page.setViewportSize({width:320,height:720});
+ const [one,...refs]=['one','before','wings','morning'].map(key=>({
+  id:'ash.b2.'+key,sceneLabel:key,role:'pilot',voice:'B2',text:'When I was a boy…',files:{clean:key+'-clean.mp3',radio:key+'-radio.mp3'}
+ }));
+ const version={id:'P04-R3-ASH-B2',label:'Ash B2',items:[one],comparisons:refs,report:'report.json'};
+ const assets=Object.fromEntries([one,...refs].flatMap(x=>Object.values(x.files)).map(path=>[path,'a'.repeat(64)]));
+ await page.route('https://raw.githubusercontent.com/**',route=>{
+  if(route.request().url().endsWith('catalog.json'))return route.fulfill({headers:{'access-control-allow-origin':'*'},json:{
+   schema:'skyfront.voice-draft-store.v1',versions:[{version,assets}]}});
+  return route.fulfill({path:'public/voice-review/p02-r7/clean/10-pilot.victory.mp3',contentType:'audio/mpeg'});
+ });
+ await page.goto('/voice-lab/?version=P04-R3-ASH-B2&drafts=1');
+ await expect(page.locator('#ashPickup button')).toHaveCount(4);
+ await expect(page.locator('#progress')).toHaveText('0 / 1 已验收');
+ await expect(page.locator('#cards .clip')).toHaveCount(1);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ for(const x of [one,...refs]){
+  await page.locator('#ashPickup [data-clip="'+x.id+'"]').click();
+  await expect(page.locator('#audio')).toHaveAttribute('src',new RegExp('/'+x.files.clean+'$'));
+ }
+ await page.locator('[data-mode=radio]').click();
+ await expect(page.locator('#audio')).toHaveAttribute('src',/morning-radio.mp3$/);
+ await page.locator('#copy').click();
+ const report=await page.locator('#exportText').inputValue();
+ expect(report).toContain(one.id);
+ for(const r of refs)expect(report).not.toContain(r.id);
+ await page.locator('#closeDialog').click();
+ await page.locator('#version').selectOption('P01-R9');
+ await expect(page.locator('#ashPickup')).toBeHidden();
+ await page.locator('#version').selectOption(version.id);
+ await expect(page.locator('[data-mode=clean]')).toHaveAttribute('aria-pressed','true');
 });

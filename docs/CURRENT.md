@@ -4,7 +4,7 @@ Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [
 
 ## Ash · PV voice review · 2026-12-20
 
-[Voice Lab R2](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R2-ASH-READ) · [QC and production notes](modules/voice-lab.md). R1 B is a pacing reference only. Compare both ages on the same line, then review the nine new narration takes. The opening leaves a beat after “boy”. Check the young pilot’s “believed” ending by ear. No voice selected or bound to Studio or game. Build, 930 unit tests, 24 board and lab browser checks and decoded audio checks passed locally.
+[B2 pickup](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R3-ASH-B2) · [Voice notes](modules/voice-lab.md). Producer chose the clear, restrained B2 direction for the older English narrator. Check the new one-take opening against the previous split read and unchanged VI/VII references. Only the new read is up for approval. No Studio or gameplay audio changes. Build, 930 unit tests, 26 board and lab browser tests and decoded P04 audio checks passed.
 
 ## Campaign PV · R1 · 2026-12-20
 

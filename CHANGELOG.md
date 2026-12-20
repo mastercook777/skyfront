@@ -1,3 +1,7 @@
+## Voice Lab · P04-R3-ASH-B2
+
+- Compare the new continuous B2 opening with the original split read and the same narrator in Acts VI and VII. Only the new recording enters review.
+
 ## v0.5.416 — The Sky We Shared
 
 - Review seven acts and 28 realtime shots in Campaign PV Studio, with separate Chinese and English cues, local media trials and a report export.

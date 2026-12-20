@@ -2,14 +2,14 @@
 
 Skyfront · Campaign Prologue · English Screenplay V1.0 · 2026-12-20
 
-**Narrator** — Ash, Part II · en-US · Reflective, restrained, quietly nostalgic. Speak to one person. Let the memories come to you.
+**Narrator** — Ash, Part II · B2 · en-US · Reflective, restrained, quietly nostalgic. Speak to one person. Let the memories come to you.
 
-[Director's board](https://mastercook777.github.io/skyfront/campaign-pv.html?lang=en#board) · [Chinese director's script](PV.md) · [Voice Lab audition](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R2-ASH-READ)
+[Director's board](https://mastercook777.github.io/skyfront/campaign-pv.html?lang=en#board) · [Chinese director's script](PV.md) · [B2 opening pickup and vocal references](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R3-ASH-B2)
 
 Only the quoted lines are spoken. Speaker names and performance notes are for production. Keep the narrator anonymous on screen. Line breaks guide phrasing. Time subtitles to the performance. Estimated running time is 160–185 seconds, with a provisional 165-second board.
 
 ## 01 · THE SKY
-Black screen. A faint breeze. The distant hum of aircraft engines. As the aircraft rises above the clouds, morning light fills the frame. Let a hint of a smile come through. After “boy”, leave a real beat for the memory to arrive (about 0.8 s in the audition). Carry the thought into “I believed” without a second dramatic start.
+Black screen. A faint breeze. The distant hum of aircraft engines. As the aircraft rises above the clouds, morning light fills the frame. Let a hint of a smile come through. Record the first two lines in one take. After “boy”, leave a real beat for the memory to arrive (about 0.8 s in the audition). Carry the thought into “I believed” without a second dramatic start.
 
 > ASH — NARRATION｜When I was a boy…
 > I believed there were no borders in the sky.
