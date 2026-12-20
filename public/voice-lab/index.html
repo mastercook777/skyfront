@@ -96,9 +96,10 @@ const remoteIds=new Set(),remoteSources=new Map();
 const initialParams=new URLSearchParams(location.search),requestedBatch=initialParams.get('version');
 const useDraftStore=initialParams.get('drafts')==='1'||(initialParams.get('drafts')!=='0'&&!['localhost','127.0.0.1','::1'].includes(location.hostname));
 let synchronizing=false,sourceFallback=null,playingItem=null;
-const ASH_R1='P04-R1-ASH',ASH_R2='P04-R2-ASH-MIX';
+const ASH_R1='P04-R1-ASH',ASH_R2='P04-R2-ASH-READ';
 let baseline=[];
-let waitingForAsh=requestedBatch===ASH_R2&&useDraftStore;
+const hasAshPairs=id=>id===ASH_R2||id==='P04-R2-ASH-MIX';
+let waitingForAsh=hasAshPairs(requestedBatch)&&useDraftStore;
 function openLab(){
  $('load').hidden=true;$('app').hidden=false;$('dock').hidden=false;
 }
@@ -111,12 +112,12 @@ function safePath(path){return typeof path==='string'&&/^[A-Za-z0-9][A-Za-z0-9._
 function remoteFile(batch,path,alternate=false){if(!safePath(path))throw Error('Invalid draft path');const source=remoteSources.get(batch)||STORE_RAW;const root=alternate?(source===STORE_RAW?STORE_CDN:STORE_RAW):source;return root+'public/voice-lab/'+path}
 function fileUrl(path,alternate=false){return remoteIds.has(version.id)?remoteFile(version.id,path,alternate):path}
 async function fetchJson(url,timeout=5500){const c=new AbortController(),timer=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(timer)}}
-function updateVersions(){$('version').replaceChildren(...catalog.versions.slice().reverse().map(v=>{const label=v.id==='P04-R2-ASH'?'Ash 复试 · 调音前存档':v.label;const o=el('option',v.id+' · '+label+(remoteIds.has(v.id)?' · 新入库':''));o.value=v.id;return o}));if(version)$('version').value=version.id}
+function updateVersions(){$('version').replaceChildren(...catalog.versions.slice().reverse().map(v=>{const label=v.id==='P04-R2-ASH'?'Ash 复试 · 调音前存档':v.id==='P04-R2-ASH-MIX'?'Ash 复试 · 词尾修订前':v.label;const o=el('option',v.id+' · '+label+(remoteIds.has(v.id)?' · 新入库':''));o.value=v.id;return o}));if(version)$('version').value=version.id}
 function validDraft(entry){const v=entry?.version;return v&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(v.id)&&typeof v.label==='string'&&safePath(v.report)&&Array.isArray(v.items)&&v.items.length>0&&Array.isArray(v.comparisons??[])&&[...v.items,...(v.comparisons??[])].every(x=>typeof x.id==='string'&&typeof x.text==='string'&&['operator','pilot'].includes(x.role)&&['clean','radio'].every(m=>safePath(x.files?.[m])&&/^[a-f0-9]{64}$/.test(entry.assets?.[x.files[m]]||'')))}
 async function syncDrafts(initial=false){if(!catalog||synchronizing)return;synchronizing=true;$('refreshDrafts').disabled=true;$('draftStatus').textContent='正在同步独立素材库…';try{
  if(waitingForAsh)$('load').textContent='正在读取两代 Ash 试音…';
- let registry,source;for(const root of [STORE_RAW,STORE_CDN]){try{const d=await fetchJson(root+'voice-lab-store/catalog.json',requestedBatch===ASH_R2?14000:5500);if(d.schema!=='skyfront.voice-draft-store.v1'||!Array.isArray(d.versions))throw Error('registry');
- if(waitingForAsh&&!d.versions.some(e=>e.version?.id===ASH_R2&&validDraft(e)&&e.version.comparisons?.length===7&&!e.version.review))continue;
+ let registry,source;for(const root of [STORE_RAW,STORE_CDN]){try{const d=await fetchJson(root+'voice-lab-store/catalog.json',hasAshPairs(requestedBatch)?14000:5500);if(d.schema!=='skyfront.voice-draft-store.v1'||!Array.isArray(d.versions))throw Error('registry');
+ if(waitingForAsh&&!d.versions.some(e=>e.version?.id===requestedBatch&&validDraft(e)&&e.version.comparisons?.length===7&&!e.version.review))continue;
  registry=d;source=root;break}catch{}}
  if(!registry)throw Error('store unavailable');
  const original=registry.versions.find(e=>e.version?.id===ASH_R1);
@@ -168,7 +169,7 @@ function comparisonButton(take,label,description){
  return b;
 }
 function recast(){
- const show=version.id===ASH_R2;
+ const show=hasAshPairs(version.id);
  document.body.classList.toggle('ash-r2',show);
  $('ashRecast').hidden=!show;
  for(const id of ['ashPairs','ashLines','ashScenes'])$(id).replaceChildren();
@@ -220,7 +221,7 @@ function play(x){
  let caption=x.text;
  if(x===youngAsh)caption='年轻 Ash · '+caption;
  else if(version.id===ASH_R1)caption=x.voice+' · '+caption;
- else if(version.id===ASH_R2){
+ else if(hasAshPairs(version.id)){
   const voice=x.voice==='Y'?'年轻 Ash':x.voice;
   caption=x.scene==='ash.r2.pair'?'年轻 Ash → '+voice+' · '+x.style:voice+' · '+x.sceneLabel;
  }
@@ -230,13 +231,13 @@ function play(x){
 }
 function tally(items){const t={pass:0,fail:0,pending:0};for(const x of items)t[record(x).status]++;return t}
 function refresh(){const t=tally(version.items),n=version.items.length||1;$('progress').textContent=(t.pass+t.fail)+' / '+version.items.length+' 已验收';$('counts').textContent=t.pass+' 通过 · '+t.fail+' 不通过 · '+t.pending+' 待审';$('passbar').style.width=t.pass/n*100+'%';$('failbar').style.width=t.fail/n*100+'%';$('summary').textContent=t.pass+' 通过 / '+t.fail+' 不通过 / '+t.pending+' 待审';$('next').disabled=!t.pending;const bar=$('passbar').parentElement;bar.setAttribute('aria-valuenow',String(t.pass+t.fail));bar.setAttribute('aria-valuemax',String(version.items.length));for(const card of document.querySelectorAll('[data-item]')){const x=version.items.find(i=>i.id===card.dataset.item);if(!x)continue;const r=record(x);card.dataset.status=r.status;card.querySelector('.state').textContent=labels[r.status];for(const b of card.querySelectorAll('[data-decision]'))b.setAttribute('aria-pressed',String(b.dataset.decision===r.status));const f=card.querySelector('.feedback');f.hidden=r.status!=='fail'&&!r.note&&!r.issues.length;for(const b of card.querySelectorAll('[data-issue]'))b.setAttribute('aria-pressed',String(r.issues.includes(b.dataset.issue)))}}
-function cardFor(x){const r=record(x),card=el('article',undefined,'clip');card.dataset.item=x.id;card.dataset.status=r.status;const top=el('div',undefined,'top'),meta=el('div',undefined,'meta');meta.append(el('span',version.id!==ASH_R2&&x.source_revision&&x.source_revision.toLowerCase()!==version.id.toLowerCase()?'沿用 · '+x.source_revision:(x.voiceLabel===x.text?'本批候选':(x.voiceLabel||'候选')+' · '+(x.style||''))));const time=Number.isFinite(x.seconds)?x.seconds.toFixed(2)+'s':'';meta.append(el('div',time));top.append(meta,el('span',labels[r.status],'state'));card.append(top,el('div',x.text,'line'));
+function cardFor(x){const r=record(x),card=el('article',undefined,'clip');card.dataset.item=x.id;card.dataset.status=r.status;const top=el('div',undefined,'top'),meta=el('div',undefined,'meta');meta.append(el('span',!hasAshPairs(version.id)&&x.source_revision&&x.source_revision.toLowerCase()!==version.id.toLowerCase()?'沿用 · '+x.source_revision:(x.voiceLabel===x.text?'本批候选':(x.voiceLabel||'候选')+' · '+(x.style||''))));const time=Number.isFinite(x.seconds)?x.seconds.toFixed(2)+'s':'';meta.append(el('div',time));top.append(meta,el('span',labels[r.status],'state'));card.append(top,el('div',x.text,'line'));
 const controls=el('div',undefined,'controls'),playButton=button('▶ 试听',()=>play(x));playButton.className='play';playButton.dataset.clip=x.id;controls.append(playButton);for(const d of ['pass','fail']){const b=button(d==='pass'?'✓ 通过':'× 不通过',()=>{const current=record(x);update(x,{status:current.status===d?'pending':d});},r.status===d);b.dataset.decision=d;controls.append(b)}card.append(controls);
 const f=el('div',undefined,'feedback'),tags=el('div',undefined,'tags');f.hidden=r.status!=='fail'&&!r.note&&!r.issues.length;for(const issue of issues){const b=button(issue,()=>{const v=record(x).issues;update(x,{issues:v.includes(issue)?v.filter(s=>s!==issue):[...v,issue]})},r.issues.includes(issue));b.dataset.issue=issue;tags.append(b)}const note=el('textarea');note.placeholder='具体问题 / 希望怎么调整（可选）';note.setAttribute('aria-label','反馈：'+x.text);note.value=r.note;note.oninput=()=>update(x,{note:note.value});f.append(tags,note);card.append(f);const more=el('details'),s=el('summary','素材信息 / 添加备注');more.append(s);more.append(el('p',x.id+' · '+(x.direction||x.identity||x.style||'')));more.append(button('编辑备注',()=>{f.hidden=false;note.focus()}));if(r.status!=='pending')more.append(button('恢复待审',()=>update(x,{status:'pending',issues:[],note:''})));card.append(more);return card}
 function filterButtons(){$('roles').replaceChildren(...['all',...new Set(version.items.map(x=>x.role))].map(r=>button(r==='all'?'全部角色':names[r]||r,()=>{role=r;render()},role===r)));$('filters').replaceChildren(...['all','pending','fail','pass'].map(f=>button(f==='all'?'全部':labels[f],()=>{filter=f;render()},filter===f)))}
-function render(){filterButtons();const shown=version.items.filter(x=>(role==='all'||x.role===role)&&(filter==='all'||record(x).status===filter));const root=$('cards');root.replaceChildren();for(const r of new Set(shown.map(x=>x.role))){const rows=shown.filter(x=>x.role===r),section=el('section',undefined,'section'),title=el('div',undefined,'section-title');title.append(el('h2',version.id===ASH_R2?'多年后的 Ash · 逐条评审':names[r]||r),el('small',rows.length+' 条'));section.append(title);for(const scene of new Set(rows.map(x=>x.scene))){const rr=rows.filter(x=>x.scene===scene),event=el('div',undefined,'event'),grid=el('div',undefined,'clips');event.append(el('h3',rr[0].sceneLabel||scene));for(const x of rr)grid.append(cardFor(x));event.append(grid);section.append(event)}root.append(section)}if(!shown.length)root.append(el('div','当前筛选下没有台词。','empty'));mark();refresh()}
+function render(){filterButtons();const shown=version.items.filter(x=>(role==='all'||x.role===role)&&(filter==='all'||record(x).status===filter));const root=$('cards');root.replaceChildren();for(const r of new Set(shown.map(x=>x.role))){const rows=shown.filter(x=>x.role===r),section=el('section',undefined,'section'),title=el('div',undefined,'section-title');title.append(el('h2',hasAshPairs(version.id)?'多年后的 Ash · 逐条评审':names[r]||r),el('small',rows.length+' 条'));section.append(title);for(const scene of new Set(rows.map(x=>x.scene))){const rr=rows.filter(x=>x.scene===scene),event=el('div',undefined,'event'),grid=el('div',undefined,'clips');event.append(el('h3',rr[0].sceneLabel||scene));for(const x of rr)grid.append(cardFor(x));event.append(grid);section.append(event)}root.append(section)}if(!shown.length)root.append(el('div','当前筛选下没有台词。','empty'));mark();refresh()}
 function selectVersion(id){stop();
- if(id===ASH_R2&&mode!=='clean'){
+ if(hasAshPairs(id)&&mode!=='clean'){
   mode='clean';
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
  }
@@ -249,7 +250,7 @@ $('next').onclick=()=>{const x=version.items.find(i=>record(i).status==='pending
 $('reset').onclick=()=>{if(confirm('清除本批本机修改？已存档的制作人验收意见仍会保留。')){delete store[version.id];save();render()}};
 $('version').onchange=()=>selectVersion($('version').value);document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(mode===b.dataset.mode)return;const x=active?playingItem:null;mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.mode===mode)));stop();if(x)play(x)});$('stop').onclick=stop;audio.addEventListener('ended',()=>{active='';mark();status.textContent+=' · 完成'});audio.addEventListener('error',()=>{if(sourceFallback&&sourceFallback.id===serial){const next=sourceFallback;sourceFallback=null;audio.src=next.url;audio.play().catch(()=>{if(next.id===serial){active='';mark();status.textContent='备用线路已选择，请再次试听。'}});return}if(audio.getAttribute('src')){active='';mark();status.textContent='音频加载失败，请重试'}});window.addEventListener('pagehide',()=>audio.pause());
 fetch('catalog.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(async d=>{catalog=d;const paths=[...new Set(['reviews/p01-r8.json',...d.versions.map(v=>v.review).filter(Boolean)])];const records=await Promise.all(paths.map(p=>fetch(p,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)));for(const s of records)if(s)seeds[s.batch]=s;updateVersions();
- if(!waitingForAsh||d.versions.some(v=>v.id===ASH_R2)){
+ if(!waitingForAsh||d.versions.some(v=>v.id===requestedBatch)){
   waitingForAsh=false;openLab();selectVersion(requestedBatch||d.latest);
  }
  $('refreshDrafts').onclick=()=>void syncDrafts();if(useDraftStore){void syncDrafts(true)}else $('draftStatus').textContent='本地目录 · 可手动同步素材库'}).catch(()=>{$('load').className='error';$('load').textContent='目录加载失败，请刷新。'});

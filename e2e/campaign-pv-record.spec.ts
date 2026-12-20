@@ -19,7 +19,7 @@ test('director board keeps English and radio roles in sync across all seven chap
  await expect(page.locator('[data-lang=both]')).toHaveAttribute('aria-pressed','true');
  await expect(page.locator('.speech[lang=en] .speaker')).toHaveText(['ASH — NARRATION','ROSE — RADIO','ASH — RADIO · PART I']);
  await expect(page.locator('.speech[lang=en] .lines').last()).toContainText("Let's clear a path for them.");
- await expect(page.locator('.audition')).toHaveAttribute('href','./voice-lab/?version=P04-R2-ASH-MIX');
+ await expect(page.locator('.audition')).toHaveAttribute('href','./voice-lab/?version=P04-R2-ASH-READ');
  await page.locator('[data-lang=zh]').click();
  await expect(page.locator('.speech[lang=en]')).toHaveCount(0);
 });
@@ -69,10 +69,10 @@ test('paired readings and B0 are audition controls, only the nine new performanc
  });
  await page.route('https://raw.githubusercontent.com/**',route=>{
   if(route.request().url().endsWith('catalog.json'))return route.fulfill({headers:{'access-control-allow-origin':'*'},json:{
-   schema:'skyfront.voice-draft-store.v1',versions:[entry('P04-R1-ASH',baseline),entry('P04-R2-ASH-MIX',items,comparisons)]}});
+   schema:'skyfront.voice-draft-store.v1',versions:[entry('P04-R1-ASH',baseline),entry('P04-R2-ASH-READ',items,comparisons)]}});
   return route.fulfill({path:'public/voice-review/p02-r7/clean/10-pilot.victory.mp3',contentType:'audio/mpeg'});
  });
- await page.goto('/voice-lab/?version=P04-R2-ASH-MIX&drafts=1');
+ await page.goto('/voice-lab/?version=P04-R2-ASH-READ&drafts=1');
  await expect(page.locator('#ashPairs button')).toHaveCount(3);
  await expect(page.locator('#ashLines button')).toHaveCount(4);
  await expect(page.locator('#ashScenes button')).toHaveCount(12);
@@ -103,17 +103,17 @@ test('paired readings and B0 are audition controls, only the nine new performanc
  await expect(page.locator('#ashRecast')).toBeHidden();
  await expect(page.locator('#ashCompare')).toBeVisible();
  await expect(player).not.toHaveAttribute('src',/.+/);
- await page.locator('#version').selectOption('P04-R2-ASH-MIX');
+ await page.locator('#version').selectOption('P04-R2-ASH-READ');
  await expect(page.locator('#progress')).toHaveText('1 / 9 已验收');
 });
 
 test('a missing Ash batch keeps its link and never silently substitutes a different cast',async({page})=>{
  await page.route('https://raw.githubusercontent.com/**',r=>r.fulfill({headers:{'access-control-allow-origin':'*'},json:{schema:'skyfront.voice-draft-store.v1',versions:[]}}));
  await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
- await page.goto('/voice-lab/?version=P04-R2-ASH-MIX&drafts=1');
+ await page.goto('/voice-lab/?version=P04-R2-ASH-READ&drafts=1');
  await expect(page.locator('#load')).toContainText('暂时无法读取');
  await expect(page.locator('#cards')).toBeHidden();
- await expect(page).toHaveURL(/version=P04-R2-ASH-MIX/);
+ await expect(page).toHaveURL(/version=P04-R2-ASH-READ/);
  await page.getByRole('button',{name:'重新同步'}).click();
  await expect(page.locator('#load')).toContainText('暂时无法读取');
  await expect(page.locator('#load a')).toHaveAttribute('href','?version=P04-R1-ASH');

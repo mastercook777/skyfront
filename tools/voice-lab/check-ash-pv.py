@@ -1,4 +1,4 @@
-"""Check the public P04-R2-ASH-MIX clean auditions after draft_store.py hydrate.
+"""Check the public P04-R2-ASH-READ clean auditions after draft_store.py hydrate.
 
 Requires NumPy and FFmpeg. Optional argument: a separate voice-lab root containing
 the batch folder. Checks edits and levels, not acting, diction or apparent age.
@@ -13,7 +13,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 LAB = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'public/voice-lab'
-BATCH = LAB / 'p04-r2-ash-mix'
+BATCH = LAB / 'p04-r2-ash-read'
 RATE = 24000
 
 
@@ -58,7 +58,7 @@ def main():
                'morning': ' '.join(dialogue[6]), 'pair': line+' / '+line}
     rows = load(BATCH / 'report.json')
     meta = load(BATCH / 'manifest.json')
-    assert meta['revision'] == 'P04-R2-ASH-MIX'
+    assert meta['revision'] == 'P04-R2-ASH-READ'
     assert len(rows) == 16 and sum(r['reviewable'] for r in rows) == 9
     waves = {}
     pair_sources = {}
@@ -69,7 +69,8 @@ def main():
         assert row['reviewable'] == (scene in ('sky', 'wings', 'morning'))
         relative = row['files']['clean']
         path = LAB / relative
-        assert path.resolve().parent in (BATCH.resolve(), (LAB / 'p04-r2-ash').resolve())
+        assert path.resolve().parent in (BATCH.resolve(), (LAB / 'p04-r2-ash').resolve(),
+                                              (LAB / 'p04-r2-ash-mix').resolve())
         assert hashlib.sha256(path.read_bytes()).hexdigest() == meta['sha256'][relative]
         wave = decode(path)
         assert np.isfinite(wave).all() and abs(len(wave)/RATE - row['seconds']) <= .002
