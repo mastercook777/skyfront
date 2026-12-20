@@ -7,6 +7,7 @@ const audio=JSON.parse(readFileSync('public/pv-review/r2/credits.json','utf8'));
 const score=JSON.parse(readFileSync('public/pv-review/r3/credits.json','utf8'));
 const plates=JSON.parse(readFileSync('public/pv-review/r2/art.json','utf8'));
 const additions=JSON.parse(readFileSync('public/pv-review/plates/art.json','utf8'));
+const acting=JSON.parse(readFileSync('public/pv-review/acting/art.json','utf8'));
 const spots=JSON.parse(readFileSync('public/pv-review/plates/spots.json','utf8'));
 const list={
  SKY:['op/sortie/sky-hd.webp','op/sortie/cloud-sea-v1.webp'],
@@ -33,6 +34,15 @@ for(const plate of additions){
  list[id].push(file,'src/pv/painted.ts','src/pv/plate-ids.ts');
  if(['CG02','CG03','CG05'].includes(id))list[id].push('src/pv/industry.ts');
 }
+for(const plate of acting){
+ const file='pv-review/acting/'+plate.id+'.webp';
+ if(createHash('sha256').update(readFileSync('public/'+file)).digest('hex')!==plate.reviewSha256)throw Error('PV cel changed: '+file);
+ list[{24:'CG13',25:'CG14',26:'CG15'}[plate.shot]].push(file);
+ if(plate.id==='bayClean')list.CG15.push(file);
+}
+for(const id of ['CG13','CG14','CG15'])list[id].push('src/pv/acting.ts');
+list.RESCUE=['src/pv/grip.ts','src/pv/stage.ts'];
+list.RIG.push('src/pv/grip.ts');
 list.SFX.push(...Object.keys(spots.files).map(k=>'pv-review/plates/'+k));
 const records=[];
 for(const a of assets){
@@ -51,4 +61,4 @@ for(const a of assets){
  }
  records.push({...a,owner:'Skyfront / Campaign',shots:shots.map(s=>s.id),version:a.id==='SFX'?'R2 + P1 Foley / R3 score':a.id.startsWith('CG')?'Review plates':'PV-R1',state:'Composite for review only',files});
 }
-writeFileSync('public/campaign-pv-intake.json',JSON.stringify({plates,additionalPlates:additions,spotCredits:'pv-review/plates/spots.json',scoreCredits:'pv-review/r3/credits.json',audioCredits:'pv-review/r2/credits.json',sources:'Skyfront runtime and original procedural work. See art/README.md and docs/modules/campaign-pv.md.',records},null,2)+'\n');
+writeFileSync('public/campaign-pv-intake.json',JSON.stringify({plates,acting,additionalPlates:additions,spotCredits:'pv-review/plates/spots.json',scoreCredits:'pv-review/r3/credits.json',audioCredits:'pv-review/r2/credits.json',sources:'Skyfront runtime and original procedural work. See art/README.md and docs/modules/campaign-pv.md.',records},null,2)+'\n');

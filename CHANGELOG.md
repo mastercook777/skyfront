@@ -1,3 +1,8 @@
+## v0.5.428 — Campaign PV · Faces and hands
+
+- [Watch Act VI](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=24) with staggered laughter, Rose typing and turning, and Ash lifting his helmet.
+- [Review the rescue hand](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=19) as it lifts a girder and opens into the weapon match cut. The 175-second edit, sound and default campaign are unchanged.
+
 ## Voice Lab · P04-R9-ASH-MEMORY
 
 - Hear Ash recall the machines and ports in Act II. Compare the new performance directly with the original passage or play both full readings.

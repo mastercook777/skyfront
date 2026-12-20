@@ -1,0 +1,98 @@
+[
+  {
+    "id": "bayClean",
+    "shot": "24",
+    "width": 1672,
+    "height": 941,
+    "size": 509468,
+    "source": "Skyfront / ImageGen",
+    "revision": "P2",
+    "approval": "Review only",
+    "sourceSha256": "520dba5c5e7d2c7cfb57137d3e017fb3afc8eac8dd238f2bd3f3b979e7bf1698",
+    "reviewSha256": "1cb6d8e9cb7147f950a512aa52f71b595347f39422836ca48126f370fb3555ab"
+  },
+  {
+    "id": "mate",
+    "shot": "24",
+    "width": 1536,
+    "height": 1024,
+    "size": 423586,
+    "source": "Skyfront / ImageGen",
+    "revision": "P2",
+    "approval": "Review only",
+    "sourceSha256": "9264eff1f88d591497915517d9fddc161a44faafb7b3d53a62f8a349495bc06c",
+    "reviewSha256": "f098d0fd3ac3fa211fd03ca3fa5d912da51b11c1548dd844a8a8ddb0e08addf9"
+  },
+  {
+    "id": "laugh",
+    "shot": "24",
+    "width": 1536,
+    "height": 1024,
+    "size": 457968,
+    "source": "Skyfront / ImageGen",
+    "revision": "P2",
+    "approval": "Review only",
+    "sourceSha256": "6d95f442cae88834189d5983b6777d4c349369be595f391dc85e9f420cd1f6f9",
+    "reviewSha256": "f8cbc607b1031d0664a3424011848f69eab70418b571e6fe2ba6d7e42fde1be9"
+  },
+  {
+    "id": "RoseConsole",
+    "shot": "25",
+    "width": 1672,
+    "height": 941,
+    "size": 452572,
+    "source": "Skyfront / ImageGen",
+    "revision": "P2",
+    "approval": "Review only",
+    "sourceSha256": "c3da245683923553ebfad74d5af6832ae2b976f1170ae4de2841101c3f23a139",
+    "reviewSha256": "a0d279d52197df0324bf784ac599953502a61130da07370abccca12820ef448b"
+  },
+  {
+    "id": "keys",
+    "shot": "25",
+    "width": 1024,
+    "height": 1535,
+    "size": 207186,
+    "source": "Skyfront / ImageGen",
+    "revision": "P2",
+    "approval": "Review only",
+    "sourceSha256": "2d0c8a9567a8743b031b7cddd1d840aa935993458978cc550142fb0b0a03d524",
+    "reviewSha256": "1c54570c66e2301855816102d6cdabd74c188273ed10ab2d9f55f7639f8ce00d"
+  },
+  {
+    "id": "bridgeClean",
+    "shot": "25",
+    "width": 1672,
+    "height": 941,
+    "size": 439258,
+    "source": "Skyfront / ImageGen",
+    "revision": "P2",
+    "approval": "Review only",
+    "sourceSha256": "957ce7b88ddc7c1cf3fa67b0ea77e467310da19ac9f12b5fd7dbdc4824c80f1a",
+    "reviewSha256": "2fc5e5d49eed5190ce4323ecd51ea66ebae28328538a18b2eef489c0855cea30"
+  },
+  {
+    "id": "turn",
+    "shot": "25",
+    "width": 1536,
+    "height": 1024,
+    "size": 500686,
+    "source": "Skyfront / ImageGen",
+    "revision": "P2",
+    "approval": "Review only",
+    "sourceSha256": "8732c5f61b9ae4881e951b1fa38579c64d90f9c1651e5ef4f76d37e0b28ec615",
+    "reviewSha256": "f1d8f9ea421b063f5d41d16276df61581462f333d23c8bbb4e3bea53cdc8dece"
+  },
+  {
+    "id": "lift",
+    "shot": "26",
+    "width": 1536,
+    "height": 1024,
+    "size": 444592,
+    "source": "Skyfront / ImageGen",
+    "revision": "P2",
+    "approval": "Review only",
+    "sourceSha256": "ce13ace34955a7df9b2f08303c072c2eb755765c0dc807b2ef61cdf9542f9321",
+    "reviewSha256": "abb4c3b53e67a958dec53163c47313f476b60307814d3b2703ea851251c8e5ea"
+  }
+]

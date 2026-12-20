@@ -241,3 +241,41 @@ test('Ash B plays once through the flyby, with aligned seeking and isolated narr
  await page.click('[data-listen=all]');
  await expect(page.locator('[data-bus=fx]')).toHaveValue('1');
 });
+
+test('P2 part-way entry plays the same exposures on reverse seek and recovers if a sheet fails',async({page})=>{
+ test.setTimeout(100000);
+ const received=new Set<string>();
+ page.on('response',res=>{
+  if(res.ok()&&res.url().includes('/pv-review/acting/'))received.add(new URL(res.url()).pathname.split('/').pop()!);
+ });
+ const entry=new URL('campaign-pv-studio.html?plates=1&lang=en&shot=24',base);
+ await page.goto(entry.href);
+ const canvas=page.locator('canvas');
+ await expect(canvas).toHaveAttribute('data-shot','24',{timeout:30000});
+ await expect(page.locator('#link-life')).toHaveAttribute('href',/plates=1/);
+ const sample=async(t:number,id:string)=>{
+  await page.locator('#scrub').evaluate((s:HTMLInputElement,v)=>{
+   s.value=String(v);s.dispatchEvent(new Event('input',{bubbles:true}));
+  },t);
+  await page.waitForFunction(([id,t])=>{
+   const d=document.querySelector('canvas')!.dataset;
+   return d.shot===id&&Math.abs(Number(d.time)-Number(t))<.006;
+  },[id,t]);
+  return canvas.evaluate((c:HTMLCanvasElement)=>c.toDataURL('image/jpeg',.78));
+ };
+ const keyDown=await sample(134.61,'25');
+ expect((await sample(134.73,'25'))===keyDown).toBeFalsy();
+ await sample(142.83,'26');
+ await sample(128,'24');
+ expect((await sample(134.61,'25'))===keyDown).toBeTruthy();
+ for(const file of ['bayClean','mate','laugh','RoseConsole','keys','bridgeClean','turn','lift'])expect(received.has(file+'.webp')).toBeTruthy();
+ expect(await read(page)).toBeNull();
+ await page.route('**/turn.webp',r=>r.abort());
+ entry.searchParams.set('shot','25');
+ await page.goto(entry.href);
+ await expect(canvas).toHaveAttribute('data-shot','25',{timeout:30000});
+ await expect(page.locator('#note')).toContainText('turn');
+ await page.click('#play');
+ await expect.poll(async()=>Number(await canvas.getAttribute('data-time'))).toBeGreaterThan(133.2);
+ expect(await read(page)).toBeNull();
+});

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {smooth} from './edit';
 
 export const rand=(i:number)=>{const a=Math.sin(i*15.314+56)*7919;return a-Math.floor(a)};
@@ -16,6 +17,11 @@ export class Stage{
  fill=new T.HemisphereLight(0xd6eaff,0x948071,1.82);
  world=group(this.scene);
  private boxMesh=new T.BoxGeometry();
+ private bevel?:RoundedBoxGeometry;
+ plate=(o:Node,col:number,x:number,y:number,z:number,w:number,h:number,d:number,rx=0,ry=0,rz=0)=>{
+  if(!this.bevel){this.bevel=new RoundedBoxGeometry(1,1,1,1,.14);this.all.add(this.bevel)}
+  this.piece(o,this.bevel,col,x,y,z,w,h,d,rx,ry,rz);
+ };
  private cylinder=new T.CylinderGeometry(1,1,1,24);
  private ball=new T.SphereGeometry(1,20,12);
  private all=new Set<T.BufferGeometry>([this.boxMesh,this.cylinder,this.ball]);

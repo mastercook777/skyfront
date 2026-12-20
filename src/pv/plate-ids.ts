@@ -3,7 +3,15 @@ export const plateIDs:Record<number,string[]>={
  14:['CG08'],15:['CG09'],17:['CG10'],19:['CG11'],20:['FIELD'],21:['FIELD'],22:['CG12'],
  24:['CG13','CG13b'],25:['CG14','CG14b'],26:['CG15','CG15b'],28:['CG15c']
 };
-export const platePath=(id:string)=>'./pv-review/'+(['CG04','CG08','CG12'].includes(id)?'r2':'plates')+'/'+id+'.webp';
+// Original pairs remain available to the P1 archive. Only plates=1 uses this list.
+export const actingIDs:Record<number,string[]>={
+ 24:['CG13','bayClean','mate','laugh'],
+ 25:['RoseConsole','keys','bridgeClean','turn'],
+ 26:['bayClean','lift']
+};
+const cels=new Set(Object.values(actingIDs).flat().filter(k=>!k.startsWith('CG')));
+export const reviewIDs=(n:number)=>actingIDs[n]??plateIDs[n]??[];
+export const platePath=(id:string)=>'./pv-review/'+(cels.has(id)?'acting':(['CG04','CG08','CG12'].includes(id)?'r2':'plates'))+'/'+id+'.webp';
 export function pose(n:number,p:number){
  const ids=plateIDs[n];
  if(!ids)return;

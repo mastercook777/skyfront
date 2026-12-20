@@ -130,25 +130,6 @@ export function painted(c:C,img:HTMLImageElement,n:number,p:number){
    line(c,x+360*f,y,x+360*f+17,y-54,'#ffda87cc',2);
   }
  }
- if(n===24){
-  if(p<.54)lens(1+.065*p/.54,.56,.33);
-  else lens(1+.041*smooth(p,.54,1),.54,.45);
-  glow(c,60,106,510,'#ffdb99',.31+.15*Math.sin(7*p));dust(c,p,110);
- }
- if(n===25){
-  if(p<.47)lens(1+.057*p,.67,.38);
-  else lens(1+.039*smooth(p,.47,1),.7,.43);
-  const cue=Math.exp(-Math.abs(p-.419)*20);
-  glow(c,238,629,406,'#7cdeff',.11+.46*cue);
-  glow(c,1070,380,321,'#9cecff',.11*cue);
- }
- if(n===26&&p<.42){
-  if(p<.227)lens(1+.084*smooth(p,.06,.227),.74,.61);
-  else lens(1.12-.12*smooth(p,.227,.42),.71,.59);
-  glow(c,220,93,642,'#ffd594',.25);
-  if(p>.227)glow(c,923+277*smooth(p,.23,.405),502,121,'#fff9dd',.47*Math.sin((p-.227)*16));
-  dust(c,p,219);
- }
  if(n===28&&p<.25){
   lens(1.075-.075*smooth(p,.03,.25),.68,.52);
   glow(c,920,599,480,'#77deff',.33*smooth(p,.09,.23));

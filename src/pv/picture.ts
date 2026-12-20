@@ -5,7 +5,9 @@ import {surface,atlas,label,line,type C} from './atlas';
 import {Stage,flyover,harbor,rand} from './stage';
 import {airport,civilian} from './civil';
 import {exposure,PlateReview,portPass} from './plate-review';
-import {hand,service} from './service';
+import {grasp} from './grip';
+import {perform} from './acting';
+import {service} from './service';
 import {painted} from './painted';
 import {enginePass,orePass,streetPass} from './industry';
 function passStage(n:number){
@@ -13,8 +15,8 @@ function passStage(n:number){
  if(n===6)return enginePass();
  if(n===7)return portPass();
  if(n===8)return streetPass();
- if(n===19)return hand(false,true);
- if(n===20||n===21)return service(n,true);
+ if(n===19||n===20)return grasp(n===20);
+ if(n===21)return service(n,true);
  if(n===26)return service(n);
  return new Stage();
 }
@@ -69,7 +71,7 @@ function bridge(c:C,p:number){
   light(c,x+357,526,94+26*Math.sin(p*22),'#78fff476');
  }
 }
-function caption(c:C,l:Line){
+function caption(c:C,l:Line,top=false){
  const size=45;
  c.font='600 '+size+'px "Microsoft YaHei", sans-serif';c.textAlign='center';
  const rows=[''];
@@ -77,9 +79,9 @@ function caption(c:C,l:Line){
   if(c.measureText(rows.at(-1)+letter).width>1300)rows.push('');
   rows[rows.length-1]+=letter;
  }
- const y=799-58*(rows.length-1);
- const fade=c.createLinearGradient(0,y-144,0,900);fade.addColorStop(0,'#03101c00');fade.addColorStop(.64,'#021122ba');fade.addColorStop(1,'#02081687');
- c.fillStyle=fade;c.fillRect(0,y-144,1600,1044-y);
+ const y=top?115:799-58*(rows.length-1);
+ const fade=c.createLinearGradient(0,top?y+100: y-144,0,top?0:900);fade.addColorStop(0,'#03101c00');fade.addColorStop(.64,'#021122ba');fade.addColorStop(1,'#02081687');
+ c.fillStyle=fade;c.fillRect(0,top?0:y-144,1600,top?y+100:1044-y);
  if(l.track)line(c,752,y-65,848,y-65,l.track===1?'#ffb9bb':'#a7eef9',4);
  c.strokeStyle='#0a1528aa';c.lineWidth=5;c.lineJoin='round';c.fillStyle='white';
  rows.forEach((r,i)=>{c.strokeText(r,800,y+58*i);c.fillText(r,800,y+58*i)});
@@ -155,7 +157,8 @@ export class Picture{
   if(this.review&&c.canvas.dataset.shot!==String(n).padStart(2,'0'))this.review.retain(n);
   const cold=n>=14&&n<=22&&n!==19;
   if(pass){
-   if([7,12,14,22].includes(n))exposure(c,pass,n,p);
+   if(n===24||n===25||(n===26&&p<.42))perform(c,n,t,this.review!.image);
+   else if([7,12,14,22].includes(n))exposure(c,pass,n,p);
    else painted(c,pass,n,p);
   }
   else if(required(n).includes('sky')){
@@ -208,8 +211,9 @@ export class Picture{
    for(const at of [109.58,111.7,113.68,113.96,114.49]){
     const f=t-at;
     if(f<0||f>.32)continue;
-    const x=n===20?1225:at<113?190:1410;
-    const y=n===20?236:578;
+    const tip=stage.scene.getObjectByName('muzzle')?.getWorldPosition(new T.Vector3()).project(stage.eye);
+    const x=tip?800*(1+tip.x):at<113?190:1410;
+    const y=tip?450*(1-tip.y):578;
     c.save();c.globalAlpha=Math.exp(-13*f);
     light(c,x,y,339+470*f,'#ffaf58d8');light(c,x,y,100,'#fff7ddfa');
     c.restore();
@@ -253,7 +257,7 @@ export class Picture{
   const grade=c.createRadialGradient(820,414,307,800,450,953);
   grade.addColorStop(0,'#00142200');grade.addColorStop(1,'#00122d75');c.fillStyle=grade;c.fillRect(0,0,1600,900);
   const trial=this.trials.get(n);if(trial)c.drawImage(trial,0,0,1600,900);
-  if(l)caption(c,l);c.restore();
+  if(l)caption(c,l,!!pass&&n===25&&t<136.06);c.restore();
  }
  dispose(){
   this.dead=true;this.review?.dispose();

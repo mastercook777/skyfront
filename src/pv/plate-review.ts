@@ -1,6 +1,6 @@
 import {air,group,rand,Stage} from './stage';
 import {line,type C} from './atlas';
-import {plateIDs,platePath,pose} from './plate-ids';
+import {actingIDs,platePath,pose,reviewIDs} from './plate-ids';
 import {smooth} from './edit';
 
 // Optional Studio pass. Both airport images use the original fixed lens.
@@ -99,7 +99,7 @@ export class PlateReview{
  private timers=new Set<number>();
  constructor(private error:(id:string)=>void){}
  warm(n:number){
-  return Promise.all((plateIDs[n]??[]).map(id=>this.load(id))).then(()=>{});
+  return Promise.all(reviewIDs(n).map(id=>this.load(id))).then(()=>{});
  }
  private load(id:string){
   if(!id||this.closed)return Promise.resolve();
@@ -121,13 +121,14 @@ export class PlateReview{
   return this.jobs.get(id)!;
  }
  get(n:number,p=0){
-  const id=pose(n,p);
-  if(!id||!plateIDs[n].every(k=>this.ready.has(k)))return;
+  const id=actingIDs[n]?.[0]??pose(n,p);
+  if(!id||!reviewIDs(n).every(k=>this.ready.has(k)))return;
   return this.images.get(id);
  }
+ image=(id:string)=>this.images.get(id)!;
  retain(n:number){
   // Keep animation pairs together. Re-decoding an evicted plate is safe on reverse seek.
-  const keep=new Set([...(plateIDs[n]??[]),...(plateIDs[n+1]??[])]);
+  const keep=new Set([...reviewIDs(n),...reviewIDs(n+1)]);
   for(const id of this.ready)if(!keep.has(id)){
    this.images.delete(id);this.jobs.delete(id);this.ready.delete(id);
   }

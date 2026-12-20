@@ -1,10 +1,10 @@
-# Current handoff — v0.5.427
+# Current handoff — v0.5.428
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
 ## PV · picture and Foley review · 2026-12-20
 
-[Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [Title handoff](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en) · [Asset status](modules/campaign-pv.md). Opt-in P1 contains all 15 CG groups, separate character poses and eight new sound sources. No score or voice changes. Awaiting art and staging review.
+[Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [Title handoff](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en) · [Asset status](modules/campaign-pv.md). Opt-in P2 updates [shots 19–20](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=19) and [Act VI](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=24). Review the hand match, staggered laughter, Rose’s typing and turn, and Ash’s helmet lift. No changes to P1 sound or narration. Character and mechanical designs await review.
 
 ## Lifeline · Red Span Valley · 2026-12-20
 

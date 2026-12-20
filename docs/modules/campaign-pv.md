@@ -2,6 +2,21 @@
 
 2026-12-20 · V0.1。范围为《我们曾共享的天空》。[导演母稿](../narrative/PV.md)拥有中文台词、镜号、画面与预排时间，[英文表演稿 V1.0](../narrative/PV-EN.md)提供英文旁白和无线电，[Codex 委托](../briefs/campaign-pv.md)定义执行与交付。[研发记录](https://mastercook777.github.io/skyfront/campaign-pv.html)与[逐镜 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html)分开。适用 [Campaign](campaign.md)、[美术方向](art-direction.md)、[2D](hud-art.md)、[Voice Lab](voice-lab.md) 与 [资产登记](../../art/README.md)。
 
+## 角色与机械手演出候选 P2 · 0.5.428
+
+[第六幕](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&shot=24&lang=en) · [救援与握枪](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&shot=19&lang=en) · [完整录屏](https://mastercook777.github.io/skyfront/pv-review/acting/skyfront-p2.mp4) · [P1 对照录屏](https://mastercook777.github.io/skyfront/pv-review/plates/skyfront-p1.mp4)
+
+沿用七幕 28 镜、175 秒时间轴。带 `plates=1` 的 Studio 和 Lifeline 共用 P2，未经审定的演出仍与默认战役隔离。沿用 P1 拟音、配乐选择与现有旁白。没有新增台词和口型同步。
+
+| 镜头 | 动作与复查点 |
+|---|---|
+| 19 → 20 | 100 秒起，救援臂分指抓梁、受力起重、吊索接走重物再松掌。106 秒保留掌心、腕轴和镜位切入冷色机械手。握把锁定后拉远，109.58 秒枪口闪光跟随炮管回退。近景结构只用于审片，装备比例与机身衔接待审。 |
+| 镜 24 | 125 秒起，保留靠栏双人建立镜。Bastion 驾驶员抬眉眨眼，Ash 听完再笑，两人错开发笑和收势。 |
+| 镜 25 | 133 秒起，重画 Rose 侧坐的完整手臂，按键特写后停手。136 秒通讯提示后，视线先动，闭眼转头再抬眼微笑。键盘段字幕移到画面上方。 |
+| 镜 26 | 140 秒起，从 072 徽章拉开，Ash 低头、双手提盔、抬眼，随后保留原机库的通电演出。 |
+
+`public/pv-review/acting/art.json` 登记 8 张 WebP 和原件指纹。以现有 CG13、驾驶员定妆和 Rose 舰桥参考为依据，ImageGen 生成两张空景、一张新的侧坐全景、四组各 6 张人物关键姿态和一组 4 张按键姿态。PNG 与提示词保留在独立工作区的 `output/pv-performance-src` 与 `output/pv-performance-prompts.md`。人物层单格约 512 像素，当前是有限动画审阅稿，仍需核对相邻姿态、头盔细节与动作节奏。镜内依赖按组预取，缺图整镜回退，下一镜可继续播放。
+
 ## 七幕原画与拟音候选 P1 · 0.5.426
 
 [英文字幕连播](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [拟音独听](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&listen=foley) · [Title 联调](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en)。只有 175 秒剪辑带 plates=1 时载入，沿用第一幕 Studio 旁白和原配乐选择。Title 仍用原有字幕与混音约定。移除参数可看此前引擎重构。未定稿的 072 标记、驾驶员无盔造型、母舰、机体与城市设计均不反向写入设定或其他游戏场景。
