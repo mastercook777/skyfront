@@ -1,3 +1,7 @@
+## Voice Lab · P04-R9-ASH-MEMORY
+
+- Hear Ash recall the machines and ports in Act II. Compare the new performance directly with the original passage or play both full readings.
+
 ## v0.5.427 — Lifeline · Keep the engines running
 
 - [Escort the convoy](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=zh) through the full valley campaign. Fly smooth approaches over cliffs and towers, silence the viaduct guns, extract a downed crew and build a two-sided defense. The lead truck needs cover on its final crossing. Includes a separate review save and optional Chinese mission text.

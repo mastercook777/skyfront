@@ -1,4 +1,4 @@
-"""Check the public P04 Ash R2 through R8 auditions after draft_store.py hydrate.
+"""Check the public P04 Ash R2 through R9 auditions after draft_store.py hydrate.
 
 Requires NumPy and FFmpeg. Optional argument: a separate voice-lab root containing
 the batch folders. Checks edits and levels, not acting, diction or apparent age.
@@ -250,12 +250,12 @@ def check_connected(lines):
               f'{similarity:.4f}, levels {gains} LUFS')
 
 
-def check_inland(lines):
-    folder = LAB / 'p04-r8-ash-inland'
+def check_inland(lines, batch, prefix):
+    folder = LAB / batch.lower()
     meta = load(folder / 'manifest.json')
     full, bridge, pickup, prior, old = load(folder / 'report.json')
-    assert meta['revision'] == 'P04-R8-ASH-INLAND' and meta['lines'] == lines
-    assert full['id'] == 'ash.inland.act2' and full['text'] == old['text'] == ' '.join(lines)
+    assert meta['revision'] == batch and meta['lines'] == lines
+    assert full['id'] == prefix+'.act2' and full['text'] == old['text'] == ' '.join(lines)
     assert full['reviewable'] and not any(t['reviewable'] for t in [bridge, pickup, prior, old])
     assert old['files'] == load(LAB / 'p04-r7-ash-connected/report.json')[0]['files']
     assert pickup['text'] == prior['text'] == ' '.join(lines[2:7])
@@ -285,7 +285,21 @@ def check_inland(lines):
                         matching(both[:len(first)], first), matching(both[14*RATE:], new)]
         assert min(similarities) > .98, similarities
         assert np.max(np.abs(new[start+len(part)+1200:tail-1200])) < .001
-        print(f'Inland Sea {mode}: {len(part)/RATE:.2f} s in {len(new)/RATE:.2f} s, '
+        if prefix == 'ash.memory' and mode == 'clean':
+            assert meta['pauses'] == [65, 67, 47, 99, 79]
+            assert len(meta['starts']) == len(meta['selected']) == 3
+            assert len(part) - len(before) == tail - old_tail
+            boundaries = []
+            for i, (offset, sentence) in enumerate(zip(meta['starts'], meta['selected'])):
+                if i:
+                    prev = meta['starts'][i-1]+meta['selected'][i-1]['seconds']
+                    boundaries.append((prev+offset)/2)
+                u, v = sentence['split']
+                boundaries.append(offset+(u+v)/200)
+            measured = [pause(part, round(b*RATE)) for b in boundaries]
+            print('Act II gaps', [round(float(x), 2) for x in measured])
+            assert all(abs(d-n/100) <= .08 for d,n in zip(measured, meta['pauses']))
+        print(f'{batch} {mode}: {len(part)/RATE:.2f} s in {len(new)/RATE:.2f} s, '
               f'minimum segment correlation {min(similarities):.4f}')
 
 
@@ -327,7 +341,8 @@ def main():
     check_act_one(dialogue[0])
     check_flight(dialogue[0])
     check_connected(dialogue[1])
-    check_inland(dialogue[1])
+    check_inland(dialogue[1], 'P04-R8-ASH-INLAND', 'ash.inland')
+    check_inland(dialogue[1], 'P04-R9-ASH-MEMORY', 'ash.memory')
     young = waves['line', 'y']
     for voice in ('b1', 'b2', 'b3'):
         pair, sky, mature = (waves[scene, voice] for scene in ('pair', 'sky', 'line'))
