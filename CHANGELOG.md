@@ -1,3 +1,7 @@
+## Voice Lab · P04-R8-ASH-INLAND
+
+- Compare two readings of the Inland Sea passage on its own or within Act II. The new reading keeps Ash’s original opening and closing lines.
+
 ## v0.5.425 — Lifeline · Red Span Valley
 
 - [Play the campaign](https://mastercook777.github.io/skyfront/?preview=lifeline-valley) with the original tactical controls. Bring two stranded squads home, fortify East Freight and hold both roads for the convoy. Progress and first-clear rewards stay in a separate review save.

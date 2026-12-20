@@ -12,7 +12,7 @@ Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [
 
 ## Ash · Act II audition · 2026-12-20
 
-[Listen in Voice Lab](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R7-ASH-CONNECTED) · [Voice notes](modules/voice-lab.md). The producer selected R6 B for Act I. Act II has one nine-line English recording pending review. Compare it directly with B or play both acts together. Keep Act II in the Lab until approved.
+[Act II pickup](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R8-ASH-INLAND) · [Voice notes](modules/voice-lab.md). The producer found “Ore and fuel” through the Inland Sea line mechanical in R7. R8 performs all five lines together between the original opening and closing. Compare both passages or full readings before selecting. Keep Act II in Voice Lab pending review.
 
 [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en) still cues only Act I at 4.08 s. The 165 s reference and Title preview remain unvoiced.
 

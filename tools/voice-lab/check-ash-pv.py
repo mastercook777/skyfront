@@ -1,4 +1,4 @@
-"""Check the public P04 Ash R2 through R7 auditions after draft_store.py hydrate.
+"""Check the public P04 Ash R2 through R8 auditions after draft_store.py hydrate.
 
 Requires NumPy and FFmpeg. Optional argument: a separate voice-lab root containing
 the batch folders. Checks edits and levels, not acting, diction or apparent age.
@@ -250,6 +250,45 @@ def check_connected(lines):
               f'{similarity:.4f}, levels {gains} LUFS')
 
 
+def check_inland(lines):
+    folder = LAB / 'p04-r8-ash-inland'
+    meta = load(folder / 'manifest.json')
+    full, bridge, pickup, prior, old = load(folder / 'report.json')
+    assert meta['revision'] == 'P04-R8-ASH-INLAND' and meta['lines'] == lines
+    assert full['id'] == 'ash.inland.act2' and full['text'] == old['text'] == ' '.join(lines)
+    assert full['reviewable'] and not any(t['reviewable'] for t in [bridge, pickup, prior, old])
+    assert old['files'] == load(LAB / 'p04-r7-ash-connected/report.json')[0]['files']
+    assert pickup['text'] == prior['text'] == ' '.join(lines[2:7])
+    assert bridge['secondStart'] == 14
+    assert len(set(meta['sha256'].values())) == 10
+    intro = next(r for r in load(LAB / 'p04-r6-ash-flight/report.json') if r['id'] == 'ash.r6.wonder')
+    start, old_tail, tail = [round(meta[k]*RATE) for k in ('middleStart','originalTail','tailStart')]
+    assert (start, old_tail) == (round(5.74*RATE), round(19.12*RATE))
+    for mode in ('clean', 'radio'):
+        def track(row):
+            path = row['files'][mode]
+            assert hashlib.sha256((LAB / path).read_bytes()).hexdigest() == meta['sha256'][path]
+            w = decode(LAB / path)
+            assert np.isfinite(w).all() and abs(len(w)/RATE - row['seconds']) <= .002
+            loud, peak = levels(LAB / path)
+            assert -20 <= loud <= -16 and peak <= -1, (path, loud, peak)
+            return w
+        new, both, part, before, previous = map(track, (full, bridge, pickup, prior, old))
+        first = decode(LAB / intro['files'][mode])
+        assert len(new) == tail + len(previous)-old_tail
+        assert len(both) == 14*RATE + len(new)
+        assert len(new)/RATE <= 25-.08
+        similarities = [matching(new[:start], previous[:start]),
+                        matching(new[tail:], previous[old_tail:]),
+                        matching(new[start:start+len(part)], part),
+                        matching(previous[start:start+len(before)], before),
+                        matching(both[:len(first)], first), matching(both[14*RATE:], new)]
+        assert min(similarities) > .98, similarities
+        assert np.max(np.abs(new[start+len(part)+1200:tail-1200])) < .001
+        print(f'Inland Sea {mode}: {len(part)/RATE:.2f} s in {len(new)/RATE:.2f} s, '
+              f'minimum segment correlation {min(similarities):.4f}')
+
+
 def main():
     board = load(ROOT / 'public/campaign-pv-data.json')['acts']
     dialogue = [a['english']['voice'][0]['lines'] for a in board]
@@ -288,6 +327,7 @@ def main():
     check_act_one(dialogue[0])
     check_flight(dialogue[0])
     check_connected(dialogue[1])
+    check_inland(dialogue[1])
     young = waves['line', 'y']
     for voice in ('b1', 'b2', 'b3'):
         pair, sky, mature = (waves[scene, voice] for scene in ('pair', 'sky', 'line'))
