@@ -29,7 +29,7 @@ jobs:
 
   lifeline:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,8 +44,6 @@ jobs:
         env:
           LIFE_RECORD: '1'
           LIFE_FULL: '1'
-      - run: npx playwright test e2e/lifeline-recovery.spec.ts --project=desktop --workers=1 --output=test-results/recovery
-        if: success() || failure()
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -54,3 +52,21 @@ jobs:
             test-results/**/*.jpg
             test-results/**/Lifeline.mp4
             test-results/**/*.md
+
+  lifeline-recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/lifeline-recovery.spec.ts --project=desktop --workers=1 --output=test-results/recovery
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lifeline-recovery
+          path: test-results/recovery

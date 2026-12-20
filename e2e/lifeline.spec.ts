@@ -27,7 +27,7 @@ async function fly(page:Page){
 }
 test('Lifeline first flight, refit and persistent return',async({page},info)=>{
  test.skip(info.project.name!=='desktop','Full keyboard path');
- test.setTimeout(1500000);
+ test.setTimeout(2700000);
  const finish=process.env.LIFE_RECORD?await recordFlight(page,info):null;
  const errors:string[]=[];
  page.on('pageerror',e=>{errors.push(e.message);console.log(e.message);});
@@ -99,8 +99,16 @@ test('Lifeline first flight, refit and persistent return',async({page},info)=>{
   await missile();await page.waitForTimeout(500);
  }
  await expect(game).toHaveAttribute('data-final','won');
- await expect(page.locator('#life-end aside')).toBeVisible();await page.waitForTimeout(3600);await shot('06-convoy');
- await page.locator('#life-report').waitFor({timeout:30000});await shot('07-report');
+ await expect(page.locator('#life-end aside')).toBeVisible();await page.evaluate(async()=>{
+  const start=performance.now();let frames=0;
+  while(frames<36||performance.now()-start<3600){
+   await new Promise(r=>requestAnimationFrame(r));frames++;
+  }
+ });
+ await expect(page.locator('#life-end aside')).toBeVisible();await shot('06-convoy');
+ // The convoy advances by at most 100 ms per rendered frame. Budget
+ // for the ~1–3 fps software renderer while still requiring the natural end.
+ await page.locator('#life-report').waitFor({timeout:180000});await shot('07-report');
  console.log('RAF ms',await page.evaluate(()=>{
   const a=((window as any).flightFrames as number[]).sort((x,y)=>x-y);
   return [a.length,a[Math.floor(a.length*.5)],a[Math.floor(a.length*.95)]];
@@ -129,7 +137,7 @@ test('Lifeline first flight, refit and persistent return',async({page},info)=>{
 
 test('mobile landscape, portrait, two fingers and isolated reset',async({page},info)=>{
  test.skip(info.project.name!=='mobile','Touch input');
- test.setTimeout(180000);
+ test.setTimeout(360000);
  await page.goto(url);await title(page);
  await page.locator('#life-story button').waitFor({timeout:40000});
  await page.setViewportSize({width:390,height:844});

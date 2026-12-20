@@ -22,7 +22,7 @@ async function launch(page:Page,fixture?:Save){
  await page.locator('#title-campaign').click({timeout:45000});
 }
 test('abandoned hub falls through combat, real failure, retry and no reward',async({page})=>{
- test.setTimeout(470000);
+ test.setTimeout(1200000);
  await launch(page,{...fresh(),safe:checkpoint('hold',stats),step:'field'});
  const game=page.locator('#game');
  await expect(game).toHaveAttribute('data-phase','hold',{timeout:45000});
@@ -30,8 +30,8 @@ test('abandoned hub falls through combat, real failure, retry and no reward',asy
  await page.waitForFunction(()=>document.querySelector('#life-pin')?.textContent?.includes('→')&&Number(document.querySelector('#life-pin')?.textContent?.split(' ')[1])>76);
  await page.keyboard.up('a');
 
- await expect(page.locator('#life-hud')).toContainText('RETAKE HUB',{timeout:190000});
- await expect(game).toHaveAttribute('data-final','lost',{timeout:205000});
+ await expect(page.locator('#life-hud')).toContainText('RETAKE HUB',{timeout:410000});
+ await expect(game).toHaveAttribute('data-final','lost',{timeout:650000});
  expect((await saved(page)).profile.rp).toBe(0);
  await page.getByText('RETRY PHASE').click();
  await expect(page.locator('#game:not([data-final])')).toHaveAttribute('data-phase','hold',{timeout:45000});
@@ -79,10 +79,13 @@ test('pending report, return, historical flight and ledger isolation',async({pag
 });
 
 test('unreadable archives stay intact, simulated controller selects Campaign, quota can recover',async({page})=>{
- test.setTimeout(150000);
+ test.setTimeout(215000);
  await page.addInitScript(()=>{
   const buttons=Array.from({length:17},()=>({pressed:false,value:0}));
-  Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[{index:0,mapping:'standard',connected:true,axes:[0,0],buttons}]});
+  Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>{
+   (window as any).padPolls=((window as any).padPolls??0)+1;
+   return [{index:0,mapping:'standard',connected:true,axes:[0,0],buttons}];
+  }});
   (window as any).pressPad=(n:number,pressed:boolean)=>{buttons[n].pressed=pressed;};
   const store=Storage.prototype.setItem;
   Storage.prototype.setItem=function(k,v){
@@ -98,10 +101,13 @@ test('unreadable archives stay intact, simulated controller selects Campaign, qu
  await page.evaluate(k=>localStorage.removeItem(k),LIFE_KEY);
  await page.goto(url);
  await expect(page.locator('#title-campaign')).toBeVisible({timeout:50000});
- await page.waitForTimeout(850);
+ // The menu arms only after polling a neutral controller. Keep A down
+ // through the first visible response, even on a software-rendered frame.
+ await page.evaluate(()=>{(window as any).padPolls=0;});
+ await page.waitForFunction(()=>(window as any).padPolls>=4,null,{timeout:35000});
  await page.evaluate(()=>{(window as any).full=true;(window as any).pressPad(0,true);});
- await page.waitForTimeout(400);await page.evaluate(()=>(window as any).pressPad(0,false));
- await expect(page.locator('#life-unsaved')).toBeVisible({timeout:40000});
+ try{await expect(page.locator('#life-unsaved')).toBeVisible({timeout:60000});}
+ finally{await page.evaluate(()=>(window as any).pressPad(0,false));}
  await page.evaluate(()=>{(window as any).full=false;});
  await page.locator('#life-unsaved').click();
  expect((await saved(page)).step).toBe('intro');
