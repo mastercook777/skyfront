@@ -2,11 +2,17 @@
 
 2026-12-20 · V0.1。范围为《我们曾共享的天空》。[导演母稿](../narrative/PV.md)拥有中文台词、镜号、画面与预排时间，[英文表演稿 V1.0](../narrative/PV-EN.md)提供英文旁白和无线电，[Codex 委托](../briefs/campaign-pv.md)定义执行与交付。[研发记录](https://mastercook777.github.io/skyfront/campaign-pv.html)与[逐镜 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html)分开。适用 [Campaign](campaign.md)、[美术方向](art-direction.md)、[2D](hud-art.md)、[Voice Lab](voice-lab.md) 与 [资产登记](../../art/README.md)。
 
+## 第三幕定音与第四幕试音 · 2026-12-20
+
+[第三幕声画试映](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=10) · [第四幕与两幕连听](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R11-ASH-FRACTURE)
+
+制作人通过第三幕 R10 全段。175 秒 Studio 保留 09 镜的地图过渡，10 镜 48.36 秒进入干声，73.89 秒落尾。两套画面共用原速录音，中英字幕随表演重排。Voice Lab 旧版第二、三幕连听保留试音时的间隔。第四幕 R11 待审，“protection” 不带嘲讽，末句留住失去熟悉世界的感受。第四幕配乐试听、165 秒对照、Title 联调与历史录屏保持原样。
+
 ## 第二幕定音与第三幕试音 · 2026-12-20
 
 [第二幕回忆版](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=05) · [第三幕与两幕连听](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R10-ASH-VISIONS)
 
-制作人选用 R9 回忆版。175 秒 Studio 的两套画面都在 18.08 秒接入 23.80 秒干声，中英字幕跟随录音。第二幕人声开启时降低配乐与机械声，单听配乐或拟音时恢复原电平。第一幕结束不影响第二幕起声。第三幕仅在 Voice Lab 审听，三方愿景同等看待，留到 “Back then…” 才流露对战争的回望。165 秒对照、Title 联调与历史录屏保持原样。
+制作人选用 R9 回忆版。175 秒 Studio 的两套画面都在 18.08 秒接入 23.80 秒干声，中英字幕跟随录音。第二幕人声开启时降低配乐与机械声，单听配乐或拟音时恢复原电平。第一幕结束不影响第二幕起声。第三幕三方愿景同等看待，留到 “Back then…” 才流露对战争的回望。165 秒对照、Title 联调与历史录屏保持原样。
 
 ## 角色与机械手演出候选 P2 · 0.5.428
 

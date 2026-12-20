@@ -223,13 +223,19 @@ test('Ash B plays once through the flyby, with aligned seeking and isolated narr
     root.dataset.memoryStarts=String(Number(root.dataset.memoryStarts||0)+1);
     root.dataset.memoryOffset=String(args[1]||0);
    }
+   if(this.buffer&&Math.abs(this.buffer.duration-25.53)<.02){
+    const root=document.documentElement;
+    root.dataset.visionsStarts=String(Number(root.dataset.visionsStarts||0)+1);
+    root.dataset.visionsOffset=String(args[1]||0);
+    root.dataset.visionsLead=String((args[0]||0)-this.context.currentTime);
+   }
    start.apply(this,args);
   };
  });
  await page.goto(new URL('campaign-pv-studio.html?lang=en&shot=02',base).href);
  const c=page.locator('canvas'),root=page.locator('html');
  await expect(c).toHaveAttribute('data-shot','02',{timeout:40000});
- await expect(page.locator('[data-bus=voice] + span')).toHaveText('一、二幕');
+ await expect(page.locator('[data-bus=voice] + span')).toHaveText('前三幕');
  await page.click('#play');
  await expect(root).toHaveAttribute('data-ash-starts','1',{timeout:15000});
  expect(Number(await root.getAttribute('data-ash-offset'))).toBeLessThan(.25);
@@ -250,6 +256,19 @@ test('Ash B plays once through the flyby, with aligned seeking and isolated narr
  await page.click('#play');
  await expect(root).toHaveAttribute('data-memory-starts','2');
  expect(Number(await root.getAttribute('data-memory-offset'))).toBeCloseTo(19.96,2);
+ await page.click('#play');
+ await page.locator('#scrub').fill('47.7');
+ await page.click('#play');
+ await expect(root).toHaveAttribute('data-visions-starts','1',{timeout:15000});
+ expect(Number(await root.getAttribute('data-visions-offset'))).toBe(0);
+ expect(Number(await root.getAttribute('data-visions-lead'))).toBeCloseTo(.66,1);
+ await expect.poll(async()=>Number(await c.getAttribute('data-time'))).toBeGreaterThan(49);
+ await expect(root).toHaveAttribute('data-visions-starts','1');
+ await page.click('#play');
+ await page.locator('#scrub').fill('67.52');
+ await page.click('#play');
+ await expect(root).toHaveAttribute('data-visions-starts','2');
+ expect(Number(await root.getAttribute('data-visions-offset'))).toBeCloseTo(19.16,2);
  await page.click('[data-listen=all]');
  await expect(page.locator('[data-bus=fx]')).toHaveValue('1');
 });

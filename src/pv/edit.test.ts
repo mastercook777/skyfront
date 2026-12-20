@@ -101,13 +101,15 @@ it('keeps voices through one delayed drawing frame and realigns lasting drift',a
  }finally{stems.dispose();vi.unstubAllGlobals()}
 });
 
-it('cues the selected B and memory masters only in Studio and matches both caption tracks',()=>{
+it('cues the three approved masters only in Studio and matches both caption tracks',()=>{
  const voice=(i:number,studio:boolean)=>stemPaths(i,'r3',studio).filter(s=>s.bus==='voice');
  expect(voice(0,true)).toEqual([{bus:'voice',path:'./pv-review/voice/ash-01-r6b.mp3',start:4.08}]);
  expect(voice(0,false)).toEqual([]);
  expect(voice(1,true)).toEqual([{bus:'voice',path:'./pv-review/voice/ash-02-r9.mp3',start:.08}]);
  expect(voice(1,false)).toEqual([]);
- for(let i=2;i<acts.length;i++)expect(voice(i,true)).toEqual([]);
+ expect(voice(2,true)).toEqual([{bus:'voice',path:'./pv-review/voice/ash-03-r10.mp3',start:5.36}]);
+ expect(voice(2,false)).toEqual([]);
+ for(let i=3;i<acts.length;i++)expect(voice(i,true)).toEqual([]);
  const a=validate(studioLines(en)),b=validate(studioLines(zh));
  expect(a.slice(0,5).map(x=>x.start.toFixed(2))).toEqual(['4.08','6.02','9.08','11.37','13.15']);
  expect(b.slice(0,4).map(x=>x.start)).toEqual([a[0].start,a[1].start,a[2].start,a[4].start]);
@@ -116,7 +118,11 @@ it('cues the selected B and memory masters only in Studio and matches both capti
  expect(a.slice(5,14).map(x=>+x.start.toFixed(2))).toEqual([18.08,21.93,23.82,26.16,28.66,30.54,32.79,38.04,39.57]);
  expect(b.slice(4,10).map(x=>+x.start.toFixed(2))).toEqual([18.08,19.6,23.82,26.16,32.79,38.04]);
  expect(a[13].end).toBeCloseTo(42.2);
- expect(a.slice(14)).toEqual(en.slice(14));expect(b.slice(10)).toEqual(zh.slice(10));
+ expect(a.slice(14,24).map(x=>+x.start.toFixed(2))).toEqual([48.36,50.22,53.9,56.93,60.32,62.62,64.85,67.52,70.53,72.22]);
+ expect(b.slice(10,18).map(x=>+x.start.toFixed(2))).toEqual([48.36,50.22,53.9,56.93,60.32,62.62,67.52,70.53]);
+ expect(a[23].end).toBeCloseTo(74.2);
+ expect(b[17].end).toBeCloseTo(a[23].end);
+ expect(a.slice(24)).toEqual(en.slice(24));expect(b.slice(18)).toEqual(zh.slice(18));
 });
 
 it('does not retrigger the final syllable when the narration ends just before its picture out point',async()=>{

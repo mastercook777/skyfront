@@ -1,4 +1,4 @@
-"""Check the public P04 Ash R2 through R10 auditions after draft_store.py hydrate.
+"""Check the public P04 Ash R2 through R11 auditions after draft_store.py hydrate.
 
 Requires NumPy and FFmpeg. Optional argument: a separate voice-lab root containing
 the batch folders. Checks edits and levels, not acting, diction or apparent age.
@@ -303,18 +303,19 @@ def check_inland(lines, batch, prefix):
               f'minimum segment correlation {min(similarities):.4f}')
 
 
-def check_visions(dialogue):
-    folder = LAB / 'p04-r10-ash-visions'
+def check_transition(dialogue, index, batch, clip, prior, master, offset):
+    folder = LAB / batch.lower()
     meta = load(folder / 'manifest.json')
     full, bridge, previous = load(folder / 'report.json')
-    assert meta['revision'] == 'P04-R10-ASH-VISIONS'
-    assert meta['lines'] == dialogue[2] and full['text'] == ' '.join(dialogue[2])
-    assert full['id'] == 'ash.visions.act3' and full['reviewable']
+    assert meta['revision'] == batch
+    assert meta['lines'] == dialogue[index] and full['text'] == ' '.join(dialogue[index])
+    assert full['id'] == clip and full['reviewable']
     assert not bridge['reviewable'] and not previous['reviewable']
-    assert previous['files'] == load(LAB / 'p04-r9-ash-memory/report.json')[0]['files']
-    assert previous['text'] == ' '.join(dialogue[1])
-    assert previous['id'] == meta['reference'] == 'ash.memory.act2'
-    assert bridge['secondStart'] == meta['secondStart'] == 25.52
+    ref = load(LAB / prior / 'report.json')[0]
+    assert previous['files'] == ref['files']
+    assert previous['text'] == ' '.join(dialogue[index-1])
+    assert previous['id'] == meta['reference'] == ref['id']
+    assert bridge['secondStart'] == meta['secondStart'] == offset
     assert len(meta['selected']) == len(meta['starts']) == 4 and meta['starts'][0] == 0
     for mode in ('clean', 'radio'):
         def audio(row):
@@ -328,13 +329,13 @@ def check_visions(dialogue):
             return signal
         solo, both, second = map(audio, (full, bridge, previous))
         if mode == 'clean':
-            assert (ROOT / 'public/pv-review/voice/ash-02-r9.mp3').read_bytes() == (LAB / previous['files'][mode]).read_bytes()
+            assert (ROOT / 'public/pv-review/voice' / master).read_bytes() == (LAB / previous['files'][mode]).read_bytes()
         start = round(bridge['secondStart'] * RATE)
         assert len(both) == start + len(solo)
         assert np.max(np.abs(both[len(second)+1200:start-1200])) < .001
         scores = [matching(second, both[:len(second)]), matching(solo, both[start:])]
         assert min(scores) > .98
-        print(f'Act III {mode}: {len(solo)/RATE:.2f} s, transition {len(both)/RATE:.2f} s, match {min(scores):.4f}')
+        print(f'{batch} {mode}: {len(solo)/RATE:.2f} s, transition {len(both)/RATE:.2f} s, match {min(scores):.4f}')
 
 
 def main():
@@ -377,7 +378,10 @@ def main():
     check_connected(dialogue[1])
     check_inland(dialogue[1], 'P04-R8-ASH-INLAND', 'ash.inland')
     check_inland(dialogue[1], 'P04-R9-ASH-MEMORY', 'ash.memory')
-    check_visions(dialogue)
+    check_transition(dialogue, 2, 'P04-R10-ASH-VISIONS', 'ash.visions.act3',
+                     'p04-r9-ash-memory', 'ash-02-r9.mp3', 25.52)
+    check_transition(dialogue, 3, 'P04-R11-ASH-FRACTURE', 'ash.fracture.act4',
+                     'p04-r10-ash-visions', 'ash-03-r10.mp3', 26.79)
     young = waves['line', 'y']
     for voice in ('b1', 'b2', 'b3'):
         pair, sky, mature = (waves[scene, voice] for scene in ('pair', 'sky', 'line'))

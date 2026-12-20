@@ -152,10 +152,12 @@ body.ash-flight #flightHistory a{white-space:nowrap}
 #connectedControls button[aria-current]{background:#b3d8ff;color:#102235}
 #connectedLines{display:grid;gap:1px}
 #connectedLines button{display:flex;align-items:baseline;text-align:left;gap:12px;width:100%;min-height:39px;border:0;border-left:2px solid #446682;border-radius:0;padding:6px 8px;font:italic clamp(16px,4.4vw,20px)/1.34 Georgia,serif;color:#dbe6f2}
-body:not(.ash-visions) #connectedLines button:is(:nth-child(3),:nth-child(7),:nth-child(8)),
+body:not(.ash-visions,.ash-fracture) #connectedLines button:is(:nth-child(3),:nth-child(7),:nth-child(8)),
 body.ash-visions #connectedLines button:is(:nth-child(3),:nth-child(5),:nth-child(8)){margin-top:8px}
 body.ash-visions #connectedLines button:nth-child(n+8):not([data-speaking]){border-color:#9a7f59}
-body.ash-visions #connectedControls button{min-height:44px}
+body.ash-fracture #connectedLines button:is(:nth-child(2),:nth-child(4),:nth-child(6)){margin-top:8px}
+body.ash-fracture #connectedLines button:nth-child(n+6):not([data-speaking]){border-color:#9a7f59}
+body:is(.ash-visions,.ash-fracture) #connectedControls button{min-height:44px}
 #connectedLines button:is(:hover,:focus-visible){background:#22354a}
 #connectedLines [data-speaking]{background:#293746;color:#ffdc9e;border-color:#ffcd80}
 #connectedLines time{font:12px ui-monospace,monospace;color:#94b7d4}
@@ -269,7 +271,10 @@ const remoteIds=new Set(),remoteSources=new Map();
 const initialParams=new URLSearchParams(location.search),requestedBatch=initialParams.get('version');
 const useDraftStore=initialParams.get('drafts')==='1'||(initialParams.get('drafts')!=='0'&&!['localhost','127.0.0.1','::1'].includes(location.hostname));
 let synchronizing=false,sourceFallback=null,playingItem=null;
-const ASH_R1='P04-R1-ASH',ASH_R2='P04-R2-ASH-READ',ASH_B2='P04-R3-ASH-B2',ASH_MEMORY='P04-R4-ASH-B2',ASH_SKY='P04-R5-ASH-SKY',ASH_FLIGHT='P04-R6-ASH-FLIGHT',ASH_CONNECTED='P04-R7-ASH-CONNECTED',ASH_INLAND='P04-R8-ASH-INLAND',ASH_RECALL='P04-R9-ASH-MEMORY',ASH_VISIONS='P04-R10-ASH-VISIONS';
+const ASH_R1='P04-R1-ASH',ASH_R2='P04-R2-ASH-READ',ASH_B2='P04-R3-ASH-B2',ASH_MEMORY='P04-R4-ASH-B2',ASH_SKY='P04-R5-ASH-SKY',ASH_FLIGHT='P04-R6-ASH-FLIGHT',ASH_CONNECTED='P04-R7-ASH-CONNECTED',ASH_INLAND='P04-R8-ASH-INLAND',ASH_RECALL='P04-R9-ASH-MEMORY',ASH_VISIONS='P04-R10-ASH-VISIONS',ASH_FRACTURE='P04-R11-ASH-FRACTURE';
+seeds[ASH_VISIONS]={decisions:{
+ 'ash.visions.act3':{status:'pass',note:'第三幕完整试音通过，沿用原始干声。'}
+}};
 seeds[ASH_RECALL]={decisions:{
  'ash.memory.act2':{status:'pass',note:'第二幕选用完整回忆版。保留初版的停顿和中段重新演绎的感情。'}
 }};
@@ -279,7 +284,7 @@ seeds[ASH_INLAND]={decisions:{
 }};
 let baseline=[];
 const hasAshPairs=id=>id===ASH_R2||id==='P04-R2-ASH-MIX';
-const linkedAsh=id=>hasAshPairs(id)||id===ASH_B2||id===ASH_MEMORY||id===ASH_SKY||id===ASH_FLIGHT||id===ASH_CONNECTED||id===ASH_VISIONS||!!pickupPrefix(id);
+const linkedAsh=id=>hasAshPairs(id)||id===ASH_B2||id===ASH_MEMORY||id===ASH_SKY||id===ASH_FLIGHT||id===ASH_CONNECTED||id===ASH_VISIONS||id===ASH_FRACTURE||!!pickupPrefix(id);
 const memoryIds=['ash.r4.a','ash.r4.b','ash.r4.c'];
 const flightItems=['ash.r6.lift','ash.r6.wonder'];
 seeds[ASH_FLIGHT]={decisions:{
@@ -288,6 +293,11 @@ seeds[ASH_FLIGHT]={decisions:{
 }};
 const flightParts=flightItems.map(id=>id+'.part');
 function ashBatchReady(v){
+ if(v.id===ASH_FRACTURE){
+  return v.items.length===1&&v.items[0].id==='ash.fracture.act4'&&
+   v.comparisons?.some(t=>t.id==='ash.fracture.bridge'&&t.secondStart===26.79)&&
+   v.comparisons.some(t=>t.id==='ash.visions.act3');
+ }
  if(v.id===ASH_VISIONS){
   return v.items.length===1&&v.items[0].id==='ash.visions.act3'&&
    v.comparisons?.some(t=>t.id==='ash.visions.bridge'&&t.secondStart===25.52)&&
@@ -330,6 +340,7 @@ function ashUnavailable(){
  const retry=button('重新同步',()=>void syncDrafts(true));
  const pickup=requestedBatch===ASH_B2;
  const history=el('a',pickup?'查看两代同句 ↗':'查看首轮试镜 ↗');history.href='?version='+(pickup?ASH_R2:ASH_R1);
+ if(requestedBatch===ASH_FRACTURE){history.textContent='回听第三幕 ↗';history.href='?version='+ASH_VISIONS}
  if(requestedBatch===ASH_VISIONS){history.textContent='回听第二幕回忆版 ↗';history.href='?version='+ASH_RECALL}
  if(pickupPrefix(requestedBatch)){history.textContent='回听第二幕初版 ↗';history.href='?version='+ASH_CONNECTED}
  if(requestedBatch===ASH_CONNECTED){history.textContent='回听第一幕 B ↗';history.href='?version='+ASH_FLIGHT}
@@ -520,9 +531,16 @@ audio.addEventListener('timeupdate',markSky);
 const connectedCues=[0,3.85,5.74,7.86,10.17,11.86,14.05,19.12,20.65];
 const secondRows=[...$('connectedLines').children];
 const visionCues=[0,1.86,5.54,8.57,11.96,14.26,16.49,19.16,22.17,23.86];
-const visionRows=["The Aurora Commonwealth believed", "that only a shared order could guarantee the safety of all.", "The Meridian Compact held fast to the belief", "that every nation had the right to decide its own future.", "And for the people of the Free Ports League,", "freedom of passage was a promise", "passed down through generations.", "Back then, none of us could have imagined…", "that these very ideals", "would one day lead us to war."].map(line=>{
+const fractureCues=[0,3.22,5.14,6.62,9.6,12.01,13.68,16.04];
+function cueRow(line){
  const row=el('button');row.append(el('time'),el('span',line));return row;
-});
+}
+const fractureRows=["It began with a dispute over an air route.", "Then came the sanctions.", "The blockades.", "And one military operation after another…", "all in the name of protection.", "When the first shot rang out", "across the Inland Sea that night…", "the world we knew was gone."].map(cueRow);
+const visionRows=["The Aurora Commonwealth believed", "that only a shared order could guarantee the safety of all.", "The Meridian Compact held fast to the belief", "that every nation had the right to decide its own future.", "And for the people of the Free Ports League,", "freedom of passage was a promise", "passed down through generations.", "Back then, none of us could have imagined…", "that these very ideals", "would one day lead us to war."].map(cueRow);
+const connectedActs=new Map([
+ [ASH_VISIONS,{number:3,title:'第三幕 · 三种未来',label:'第三幕',rows:visionRows,cues:visionCues,bridge:'ash.visions.bridge',previous:'ash.memory.act2',priorLabel:'第二幕',priorName:'第二幕回忆版',priorVersion:ASH_RECALL,priorHint:'第二幕 · 回忆版',review:'已选用第三幕完整录音。',help:'点台词起听。留意 “Back then…” 之后的语气变化。'}],
+ [ASH_FRACTURE,{number:4,title:'第四幕 · 裂痕',label:'第四幕',rows:fractureRows,cues:fractureCues,bridge:'ash.fracture.bridge',previous:'ash.visions.act3',priorLabel:'第三幕',priorName:'第三幕已选版',priorVersion:ASH_VISIONS,priorHint:'第三幕 · 三种未来',review:'仅验收第四幕。',help:'点台词起听。留意 “protection” 和最后一句。'}]
+]);
 let connectedRows=secondRows;
 const inlandCues=[0,3.85,5.74,7.36,9.63,10.82,12.8,16.95,18.48];
 const recallCues=[0,3.85,5.74,8.08,10.58,12.46,14.71,19.96,21.49];
@@ -536,9 +554,10 @@ function connected(){
  const inland=!!prefix;
  const recall=version.id===ASH_RECALL;
  const currentLabel=recall?'回忆版':'新版',priorLabel=recall?'初版':'上版';
- const third=version.id===ASH_VISIONS;
- const visible=(third||inland||version.id===ASH_CONNECTED)&&ashBatchReady(version);
- document.body.classList.toggle('ash-visions',!!visible&&third);
+ const act=connectedActs.get(version.id);
+ const visible=(!!act||inland||version.id===ASH_CONNECTED)&&ashBatchReady(version);
+ document.body.classList.toggle('ash-visions',visible&&version.id===ASH_VISIONS);
+ document.body.classList.toggle('ash-fracture',visible&&version.id===ASH_FRACTURE);
  document.body.classList.toggle('ash-connected',!!visible);
  document.body.classList.toggle('ash-inland',!!visible&&inland);
  $('ashConnected').hidden=!visible;
@@ -547,27 +566,26 @@ function connected(){
  if(!visible)return;
  const full=version.items[0];
  const get=id=>version.comparisons.find(x=>x.id===id);
- connectedRows=third?visionRows:secondRows;
+ connectedRows=act?.rows||secondRows;
  $('connectedLines').replaceChildren(...connectedRows);
  delete $('connectedLines').dataset.timeline;
- $('ashConnected').querySelector('h2').textContent=third?'第三幕 · 三种未来':'第二幕 · 连接世界的航路';
- $('ashConnected').querySelector('.row a').href='../campaign-pv.html?lang=both#act-'+(third?'3':'2');
- controls.setAttribute('aria-label',third?'第三幕与第二幕回忆版对照':'第二幕与第一幕 B 对照');
- const bridge=get(third?'ash.visions.bridge':(prefix||'ash.connected')+'.bridge');
+ $('ashConnected').querySelector('h2').textContent=act?.title||'第二幕 · 连接世界的航路';
+ $('ashConnected').querySelector('.row a').href='../campaign-pv.html?lang=both#act-'+(act?.number||2);
+ controls.setAttribute('aria-label',act?act.label+'与'+act.priorName+'对照':'第二幕与第一幕 B 对照');
+ const bridge=get(act?.bridge||(prefix||'ash.connected')+'.bridge');
  const intro=get('ash.r6.wonder');
  const ref=el('a',inland?priorLabel+'记录 ↗':'第一幕 B 选声记录 ↗');
  ref.href='?version='+(inland?ASH_CONNECTED:ASH_FLIGHT);
  $('connectedReview').replaceChildren(inland?'仅验收'+currentLabel+'完整第二幕。':'仅验收第二幕。',ref);
  $('connectedHelp').textContent=recall?'沿用初版的停顿，重录第 3–7 行。点台词起听。':inland?'重录第 3–7 行。点台词可从该句起听。':'点台词跳转。连听保留幕间留白。';
- if(third){
-  const previous=get('ash.memory.act2');
-  ref.textContent='第二幕选声记录 ↗';
-  ref.href='?version='+ASH_RECALL;
-  $('connectedReview').replaceChildren('仅验收第三幕。',ref);
-  $('connectedHelp').textContent='点台词起听。留意 “Back then…” 之后的语气变化。';
-  controls.append(comparisonButton(full,'▶ 第三幕　'+full.seconds.toFixed(2)+' s','试听第三幕完整旁白'),
-   comparisonButton(bridge,'▶ 第二幕 → 第三幕','从第二幕回忆版连听到第三幕'),
-   comparisonButton(previous,'▶ 第二幕回忆版','单听已选定的第二幕回忆版'));
+ if(act){
+  ref.textContent=act.priorLabel+'选声记录 ↗';
+  ref.href='?version='+act.priorVersion;
+  $('connectedReview').replaceChildren(act.review,ref);
+  $('connectedHelp').textContent=act.help;
+  controls.append(comparisonButton(full,'▶ '+act.label+'　'+full.seconds.toFixed(2)+' s','试听'+act.label+'完整旁白'),
+   comparisonButton(bridge,'▶ '+act.priorLabel+' → '+act.label,'从'+act.priorName+'连听到'+act.label),
+   comparisonButton(get(act.previous),'▶ '+act.priorName,'单听已选定的'+act.priorName));
  }else if(inland){
   if(recall)$('connectedReview').replaceChildren('已选用回忆版。',ref);
   for(const [label,fresh,old] of [['中段',get(prefix+'.middle'),get(prefix+'.previous')],['全幕',full,get('ash.connected.act2')]]){
@@ -588,7 +606,7 @@ function connected(){
    if(active===bridge.id)track=bridge;
    else if(middleOnly(active)&&i>=2&&i<=6)track=playingItem;
    else if(inland&&(active===prefix+'.previous'||active==='ash.connected.act2'))track=get('ash.connected.act2');
-   const cues=third?visionCues:actTwoCues(track.id);
+   const cues=act?.cues||actTwoCues(track.id);
    const offset=track===bridge?bridge.secondStart:middleOnly(track.id)?-cues[2]:0;
    const position=cues[i]+offset;
    if(active===track.id&&audio.readyState>=1){
@@ -601,18 +619,22 @@ function connected(){
  markConnected();
 }
 function markConnected(){
- const third=version?.id===ASH_VISIONS;
- if(!third&&version?.id!==ASH_CONNECTED&&!pickupPrefix(version?.id))return;
- const cues=third?visionCues:actTwoCues(active||version.items[0].id);
+ const act=connectedActs.get(version?.id);
+ if(!act&&version?.id!==ASH_CONNECTED&&!pickupPrefix(version?.id))return;
+ const cues=act?.cues||actTwoCues(active||version.items[0].id);
  const middle=middleOnly(active);
  const bridge=active.endsWith('.bridge');
  const t=audio.currentTime+(middle?cues[2]:bridge?-playingItem.secondStart:0);
- const reading=active&&active!==(third?'ash.memory.act2':'ash.r6.wonder');
+ const reading=active&&active!==(act?.previous||'ash.r6.wonder');
  const line=reading?cues.filter(x=>x<=t+.001).length-1:-1;
  const hint=$('bridgeHint');
  hint.hidden=!active||line>=0;
- if(!hint.hidden)hint.textContent=bridge&&t<0&&t>=-(third?1.72:3.3)?'幕间留白':third?'第二幕 · 回忆版':'第一幕 · 天空　/　B';
- const timeline=(middle?'part':bridge?'bridge':'full')+(third?'R10':cues===recallCues?'R9':cues===inlandCues?'R8':'R7');
+ if(!hint.hidden){
+  const prior=act&&version.comparisons.find(t=>t.id===act.previous);
+  const gap=act&&bridge?playingItem.secondStart-prior.seconds:3.3;
+  hint.textContent=bridge&&t<0&&t>=-gap?'幕间留白':act?.priorHint||'第一幕 · 天空　/　B';
+ }
+ const timeline=(middle?'part':bridge?'bridge':'full')+(act?version.id:cues===recallCues?'R9':cues===inlandCues?'R8':'R7');
  if($('connectedLines').dataset.timeline!==timeline){
   $('connectedLines').dataset.timeline=timeline;
   connectedRows.forEach((row,i)=>{
@@ -662,7 +684,10 @@ function play(x,offset=0){
  sourceFallback=x!==youngAsh&&remoteIds.has(version.id)?{url:fileUrl(path,true),id:t}:null;
  let caption=x.text;
  if(x===youngAsh)caption='年轻 Ash · '+caption;
- else if(version.id===ASH_VISIONS)caption=x.id==='ash.visions.bridge'?'第二幕 → 第三幕':x.id==='ash.memory.act2'?'第二幕 · 回忆版':'第三幕 · 三种未来';
+ else if(connectedActs.has(version.id)){
+  const act=connectedActs.get(version.id);
+  caption=x.id===act.bridge?act.priorLabel+' → '+act.label:x.id===act.previous?act.priorHint:act.title;
+ }
  else if(version.id===ASH_RECALL)caption=x.id==='ash.memory.bridge'?'两幕连听':x.id==='ash.memory.act2'?'全幕 · 回忆版':x.id==='ash.connected.act2'?'全幕 · 初版':x.style;
  else if(version.id===ASH_INLAND)caption=x.id==='ash.inland.bridge'?'两幕连听':x.id==='ash.inland.act2'?'全幕 · 新版':x.id==='ash.connected.act2'?'全幕 · 上版':x.style;
  else if(version.id===ASH_CONNECTED)caption=x.id==='ash.r6.wonder'?'第一幕 B':x.id==='ash.connected.bridge'?'两幕连听':'第二幕';

@@ -1,4 +1,4 @@
-import {acts,ashStart,memoryStart,type Shot} from './edit';
+import {acts,ashStart,memoryStart,visionsStart,type Shot} from './edit';
 import type {Bus} from './mix';
 
 type Stem={controller:AbortController,buffer?:AudioBuffer,pending?:Promise<void>};
@@ -26,6 +26,7 @@ export function stemPaths(index:number,score:Score='r3',ash=false,plates=false):
  });
  if(ash&&index===0)parts.push({bus:'voice',path:'./pv-review/voice/ash-01-r6b.mp3',start:ashStart});
  if(ash&&index===1)parts.push({bus:'voice',path:'./pv-review/voice/ash-02-r9.mp3',start:memoryStart});
+ if(ash&&index===2)parts.push({bus:'voice',path:'./pv-review/voice/ash-03-r10.mp3',start:visionsStart});
  return parts;
 }
 // The picture remains the only clock. Retain at most two acts and never attach a
@@ -106,7 +107,10 @@ export class ReviewStems{
    // The audio clock can finish a frame before the picture reaches the
    // out point. A natural ending stays final until a seek, pause or loop.
    if(key===narration?.path&&this.endedNarration===key)return;
-   if(!buffer||position<0||position>=buffer.duration)return;
+   // A cold draw can span the first syllable. Schedule narration on the
+   // audio clock before the cut, retaining the normal offset after a seek.
+   const ahead=key===narration?.path?1.2:0;
+   if(!buffer||position < -ahead||position>=buffer.duration)return;
    valid.add(key);
    const old=this.voices.get(key);
    if(old){
@@ -125,7 +129,8 @@ export class ReviewStems{
     this.release(key,old);
    }
    const level=this.ctx.createGain(),src=this.ctx.createBufferSource();
-   level.gain.setValueAtTime(0,now);level.gain.linearRampToValueAtTime(gain,now+.013);
+   const start=now+Math.max(0,-position);
+   level.gain.setValueAtTime(0,start);level.gain.linearRampToValueAtTime(gain,start+.013);
    src.buffer=buffer;src.connect(level).connect(this.gains.get(bus)!);
    const v={src,level,gain,origin:now-position};
    this.voices.set(key,v);
@@ -135,7 +140,7 @@ export class ReviewStems{
     this.voices.delete(key);
     if(key===narration?.path)this.endedNarration=key;
    };
-   src.start(now,position);
+   src.start(start,Math.max(0,position));
   };
   for(const {bus,path,start=0} of entries)if(!files.has(bus)){
    // The transport pass peaks under “high enough, far enough”. Leave the wind alone.
@@ -145,6 +150,8 @@ export class ReviewStems{
     if(bus==='music')gain=.55;
     if(bus==='fx')gain=.6;
    }
+   // Leave the map reveal at full level. Fade under the first words.
+   if(voiced&&this.index===2&&this.endedNarration!==narration.path&&bus==='music'&&t-offset>=visionsStart-.12)gain=.58;
    play(path,bus,this.cache.get(path)?.buffer,t-offset-start,gain);
   }
   for(const [bus,buf] of files)play('local/'+bus,bus,buf,t);

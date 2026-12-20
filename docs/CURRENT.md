@@ -1,4 +1,4 @@
-# Current handoff — v0.5.430
+# Current handoff — v0.5.431
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -14,9 +14,9 @@ Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [Score A/B](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lab=grounded&shot=14&score=ace-a&lang=en&plates=1&listen=music) · [Production notes](modules/campaign-pv.md). Studio-only music trial at 75–90 s. R3 remains the default.
 
-## Ash · Act III audition · 2026-12-20
+## Ash · Act IV audition · 2026-12-20
 
-[Voice Lab](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R10-ASH-VISIONS) · [Act II in Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=05) · [Voice notes](modules/voice-lab.md). The producer selected R9 for Act II. The 175 s Studio plays R6 B at 4.08 s and R9 at 18.08 s. R10 is for listening only. Compare the three beliefs and the turn into “Back then…”. The 165 s reference and Title preview remain unvoiced.
+[Voice Lab](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R11-ASH-FRACTURE) · [Act III in Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=10) · [Voice notes](modules/voice-lab.md). R10 is approved. The 175 s Studio plays R6 B at 4.08 s, R9 at 18.08 s and R10 at 48.36 s. Check the restraint on “protection” and the closing thought in R11. Act IV stays in Voice Lab until selection. The 165 s reference and Title preview remain unvoiced.
 
 ## Campaign PV · motion review · 2026-12-20
 

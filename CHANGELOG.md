@@ -1,3 +1,7 @@
+## v0.5.431 — Ash · The Fracture
+
+- [Listen to Act IV](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R11-ASH-FRACTURE) alone or after the approved Act III. [PV Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=10) now plays all three selected performances with English or Chinese subtitles.
+
 ## v0.5.430 — Lifeline · Under fire
 
 - [English rescue review](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=rescue) adds two skippable field transmissions with live crews, an infantry fight at each site and a separate checkpoint journal. Sentries hold their firing steps, prioritize breaches and share emergency reinforcements across both roads. Kiln traffic follows the bend clear of the shoulder.

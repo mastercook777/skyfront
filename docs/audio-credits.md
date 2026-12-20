@@ -173,3 +173,7 @@ Eight locally rendered MOSS-SoundEffect-v2.0 sources supplement the R2 air and e
 ## PV Studio · Ash Act II · 2026-12-20
 
 Producer selection [P04-R9-ASH-MEMORY](https://github.com/mastercook777/skyfront/actions/runs/50619344731), ash.memory.act2. Original English script and synthetic B2 character voice, Qwen3-TTS 12Hz 1.7B Base. R7 opening and close with R9 middle takes 26129102, 26129122 and 26129142. The 175 s Studio uses the unaltered dry mono 24 kHz file at `public/pv-review/voice/ash-02-r9.mp3`, SHA-256 `1610c23a5693d9fe6f251e599c32cfa6e9f452213f0cef8021a6ad724bb6f123`. The Act III audition remains separate.
+
+## PV Studio · Ash Act III · 2026-12-20
+
+Producer selection [P04-R10-ASH-VISIONS](https://github.com/mastercook777/skyfront/actions/runs/50623341463), ash.visions.act3. Skyfront English script and synthetic B2 character voice, Qwen3-TTS 12Hz 1.7B Base. Seeds 26130101, 26130121, 26130143 and 26130162. The 175 s Studio uses the unaltered dry mono 24 kHz master at `public/pv-review/voice/ash-03-r10.mp3`, SHA-256 `5fc85f2c1b7c025001e1d4cefee7383207506bf5f040a6ccbc9f5f0d0db73533`.
