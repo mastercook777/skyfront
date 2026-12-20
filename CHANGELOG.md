@@ -1,3 +1,7 @@
+## v0.5.436 — Campaign PV · The air routes
+
+- [Watch P4](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) with a rebuilt civil transport and a new Act II picture and effects edit against Ash’s narration. The rifle now seats against Vanguard’s shoulder. Dust carries the landing into the ruined terminal. The 175-second review uses the first three selected takes and temporary R4 music.
+
 ## Voice Lab · P04-R12-ASH-AFTERMATH
 
 - [Compare two new Act IV readings](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R12-ASH-AFTERMATH). Hear Ash recall the war with grief or remorse. Play from Act III or compare the final three lines with the earlier take. Both readings await review.

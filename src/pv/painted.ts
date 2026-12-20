@@ -136,3 +136,50 @@ export function painted(c:C,img:HTMLImageElement,n:number,p:number){
  }
  c.restore();
 }
+
+// The last landing throws dust through the lens. One clock and the
+// same seeded turbulence continue into the wrecked terminal.
+export function curtain(t:number){
+ return smooth(t,115.09,115.94)*(1-smooth(t,116.04,116.75));
+}
+export function wake(){
+ const sheet=document.createElement('canvas');
+ sheet.width=512;sheet.height=288;
+ const c=sheet.getContext('2d')!,pixels=c.createImageData(512,288);
+ const grid=Float32Array.from({length:65536},(_,i)=>rand(i+347));
+ function sample(x:number,y:number){
+  const a=Math.floor(x),b=Math.floor(y);
+  const u=smooth(x-a),v=smooth(y-b);
+  const i=(a&255),j=(a+1)&255,k=(b&255)*256,l=((b+1)&255)*256;
+  return (grid[k+i]*(1-u)+grid[k+j]*u)*(1-v)+(grid[l+i]*(1-u)+grid[l+j]*u)*v;
+ }
+ for(let y=0;y<288;y++)for(let x=0;x<512;x++){
+  let density=0;
+  for(let j=0;j<7;j++){
+   const f=2**j;
+   density+=sample(x*f/95,y*f/74)*.43/f**.77;
+  }
+  const i=4*(y*512+x);
+  pixels.data.set([29+123*density,47+119*density,64+111*density,255],i);
+ }
+ c.putImageData(pixels,0,0);
+ return (ctx:C,t:number)=>{
+  const f=t-116,alpha=curtain(t);
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  ctx.drawImage(sheet,-320-298*f,-285-255*f,2280,1470);
+  ctx.globalAlpha=alpha*.54;
+  ctx.drawImage(sheet,-180+156*f,-360-290*f,2310,1590);
+  const warm=ctx.createLinearGradient(0,0,0,900);
+  warm.addColorStop(0,'#8c574500');warm.addColorStop(1,'#f49c5bb3');
+  ctx.globalAlpha=alpha*(1-smooth(t,115.54,116.24));
+  ctx.fillStyle=warm;ctx.fillRect(0,0,1600,900);
+  for(let i=0;i<64;i++){
+   const u=f+1;
+   ctx.globalAlpha=alpha*(.2+.65*rand(i+20));
+   const x=rand(i+56)*1950-319*u,y=1080-rand(i+113)*900*u;
+   line(ctx,x,y,x+4,y+6,f<0?'#ffd393':'#ede8dd',1.6);
+  }
+  ctx.restore();
+ };
+}

@@ -29,11 +29,30 @@ def spot(bus,name,at,duration,rms,pan,band,fade,offset=0):
     gain=np.sin(np.clip(t/a,0,1)*np.pi/2)**2*np.sin(np.clip((duration-t)/b,0,1)*np.pi/2)**2
     add(mix[bus],at,np.tanh(y*.42)*rms*2.38*gain,np.linspace(*pan,len(y)))
     events.append(dict(bus=bus,source=name,start=at,seconds=duration,offset=offset))
+first_overlap={bus:y[sec(18):sec(18.25)].copy() for bus,y in mix.items()}
+# P4. Reassemble the lossless air and action beds on the Ash edit.
+# Keep the Act I overlap, the street pass and the next act untouched.
+def place(bus,start,end,to,fade=.24,level=1):
+    x=original[bus][sec(start):sec(end)]
+    u=np.minimum(np.arange(len(x)),np.arange(len(x))[::-1])/sec(fade)
+    mix[bus][sec(to):sec(to)+len(x)]+=x*(level*np.sin(np.clip(u,0,1)*np.pi/2)**2)[:,None]
+for bus,y in mix.items():
+    y[sec(18):sec(18.25)]*=np.linspace(1,0,sec(.25))[:,None]
+    y[sec(18.25):sec(38)]=0
+    y[sec(38):sec(38.25)]*=np.linspace(0,1,sec(.25))[:,None]
+place("air",3,10.9,18,.46,.79)
+place("fx",8.4,13.9,18.05,.51,.32)
+place("fx",18.48,21.55,23.31,.28)
+place("air",22.67,28.58,25.76)
+place("air",26.78,34.48,30.55,.63)
+place("fx",23,25.94,25.98)
+place("fx",26.12,27.63,30.74)
+place("fx",29.15,34.47,32.73,.35)
 # Hold until the carriage passes the window. Match the shift from enclosed to exterior air.
 spot('air','WINDOW',14.05,3.87,.017,(-.06,.06),[65,1040],[.4,.46])
-spot('fx','ORE',18.26,4.67,.029,(-.64,.62),[88,4800],[.24,.46])
-spot('fx','ARC',26.47,.96,.024,(-.2,-.08),[1300,9800],[.023,.17])
-spot('air','PIER',28.64,5.96,.016,(-.22,.19),[180,6150],[.49,.83])
+spot('fx','ORE',23.48,2.64,.029,(-.64,.62),[88,4800],[.24,.46])
+spot('fx','ARC',31.09,.96,.024,(-.2,-.08),[1300,9800],[.023,.17])
+spot('air','PIER',32.67,5.28,.016,(-.22,.19),[180,6150],[.49,.83])
 spot('air','PIER',64.09,4.63,.012,(.25,-.03),[120,3470],[.61,.65],1.23)
 spot('air','RAIN',80.04,4.89,.021,(.13,-.21),[115,5400],[.52,.63])
 spot('fx','DEBRIS',101.02,3.88,.027,(-.35,.19),[92,4200],[.14,.72])
@@ -46,7 +65,8 @@ for bus,y in mix.items():
     for a in acts:
         begin=sec(a['shots'][0]['start'])
         end=sec(a['shots'][-1]['end']+.25)
-        data=y[begin:end]
+        data=y[begin:end].copy()
+        if begin==0:data[sec(18):]=first_overlap[bus]
         if np.array_equal(data,original[bus][begin:end]): continue
         dest=out/(bus+'-'+a['id']+'.mp3')
         sf.write(dest,data,RATE,compression_level=.42)

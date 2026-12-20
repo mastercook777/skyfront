@@ -1,14 +1,14 @@
 import * as T from 'three';
 import {stampInsignia} from '../faction-insignia';
-import {smooth,titles,type Line} from './edit';
+import {railIn,byId,smooth,titles,type Line} from './edit';
 import {surface,atlas,label,line,type C} from './atlas';
-import {Stage,flyover,harbor,rand} from './stage';
+import {Stage,airways,flyover,harbor,rand} from './stage';
 import {airport,civilian} from './civil';
 import {exposure,PlateReview,portPass} from './plate-review';
 import {grasp} from './grip';
 import {perform} from './acting';
 import {service} from './service';
-import {painted} from './painted';
+import {painted,wake} from './painted';
 import {enginePass,orePass,streetPass} from './industry';
 function passStage(n:number){
  if(n===5)return orePass();
@@ -99,6 +99,7 @@ export class Picture{
  private images=new Map<Plate,HTMLImageElement>();
  private pending=new Map<Plate,Promise<void>>();
  private stages=new Map<number,Stage>();
+ private smoke?:ReturnType<typeof wake>;
  private haze?:HTMLCanvasElement;
  private map?:ReturnType<typeof atlas>;
  private dead=false;
@@ -121,11 +122,11 @@ export class Picture{
   if(this.review)assets.push(this.review.warm(n));
   return Promise.all(assets).then(()=>{});
  }
- stage(n:number){
-  const pass=this.review?.get(n),key=pass?-n:n;
+ stage(n:number,route=false){
+  const pass=this.review?.get(n),key=route?-105:pass?-n:n;
   if(!this.stages.has(key)){
    if((n>=9&&n<=13)||n===27)this.map??=atlas();
-   const stage=(pass?passStage(n):this.review&&n===23?service(n,true):create(n)).bake();
+   const stage=(route?airways():pass?passStage(n):this.review&&n===23?service(n,true):create(n)).bake();
    this.stages.set(key,stage);
    if(this.stages.size>3){
     const first=this.stages.keys().next().value!;
@@ -136,7 +137,12 @@ export class Picture{
  }
  draw(n:number,p:number,t:number,l?:Line){
   if(this.dead)return;
-  const c=this.c,stage=this.stage(n),r=this.renderer;
+  const route=!!this.review&&n===5&&t<railIn;
+  const c=this.c,stage=this.stage(n,route),r=this.renderer;
+  if(n===5&&this.review){
+   const shot=byId('05')!;
+   p=route?(t-shot.start)/(railIn-shot.start):(t-railIn)/(shot.end-railIn);
+  }
   if(r.getContext().isContextLost())throw Error('PV WebGL lost');
   c.save();c.scale(c.canvas.width/1600,c.canvas.height/900);
   c.fillStyle='#080e17';c.fillRect(0,0,1600,900);
@@ -153,16 +159,17 @@ export class Picture{
    }
    c.save();c.globalAlpha=alpha;c.drawImage(im,x,y,w,h??w*im.height/im.width);c.restore();
   };
-  const pass=this.review?.get(n,p);
+  const pass=route?undefined:this.review?.get(n,p);
   if(this.review&&c.canvas.dataset.shot!==String(n).padStart(2,'0'))this.review.retain(n);
   const cold=n>=14&&n<=22&&n!==19;
   if(pass){
-   if((n===22&&t>=117.08)||n===24||n===25||(n===26&&p<.42))perform(c,n,t,this.review!.image);
+   if((n===22&&t>=117.34)||n===24||n===25||(n===26&&p<.42))perform(c,n,t,this.review!.image);
    else if([7,12,14,22].includes(n))exposure(c,pass,n,p);
    else painted(c,pass,n,p);
   }
   else if(required(n).includes('sky')){
    plate('sky',-96-38*p,-131+68*p,1840,1035);
+   if(route)plate('cloud',-330+290*p,66-92*p,2130,1198,.97);
    if([1,2,3,4,9,16,23].includes(n))plate('cloud',-70-198*p,n===2?113+212*p:312+43*p,1950,1097,.88);
    if(cold){c.fillStyle=n===17?'#00102bea':'#425263b8';c.fillRect(0,0,1600,900)}
    else light(c,270,248,650,'#ffdf98a5');
@@ -181,6 +188,10 @@ export class Picture{
    this.peak.calls=Math.max(render.calls,this.peak.calls);this.peak.triangles=Math.max(render.triangles,this.peak.triangles);this.peak.geometries=Math.max(memory.geometries,this.peak.geometries);
    c.globalAlpha=n===9?1-smooth(p,.62,.89):1;c.drawImage(r.domElement,0,0,1600,900);c.globalAlpha=1;
   }
+  if(route){
+   plate('cloud',-660+630*p,405-346*smooth(p,.78,1),2580,1451,.68);
+   light(c,330,287,719,'#fff4d650');
+  }
   if([10,11,12].includes(n)&&p<.6){
    c.save();c.globalAlpha=1-smooth(p,.32,.6);this.map!.draw(c,n,p,t);c.restore();
   }
@@ -194,7 +205,7 @@ export class Picture{
   }
   if(n===3||n===16||n===23)light(c,240+886*p,22,496,cold?'#9cbced36':'#ffedba58');
   if(n===4&&!pass)glass(c);
-  if(n===5&&!pass){c.fillStyle='#1c1b359f';c.fillRect(0,0,Math.max(0,1100-p*1710),900);light(c,1370,150,760,'#ffbf697e')}
+  if(n===5&&!pass&&!route){c.fillStyle='#1c1b359f';c.fillRect(0,0,Math.max(0,1100-p*1710),900);light(c,1370,150,760,'#ffbf697e')}
   if(n===6&&p>.69&&p<.89){
    c.save();if(pass)c.translate(-126,-31);
    light(c,814,363,172,'#bafaffdb');for(let j=0;j<57;j++){
@@ -220,6 +231,9 @@ export class Picture{
    }
   }
   if(n===21)light(c,803,772,522*p,'#d1ab7478');
+  if(pass&&(n===21||n===22)&&t>115.09&&t<116.75){
+   this.smoke??=wake();this.smoke(c,t);
+  }
   if(n===22&&!pass)for(let i=0;i<17;i++)line(c,800,335,800+(rand(i)-.5)*810,rand(i+20)*771,'#edfaff9c',2);
   if(n===23&&p<.81){c.globalAlpha=smooth(p,0,.2)*(1-smooth(p,.59,.81));label(c,titles.year,260,167,49);c.globalAlpha=1}
   if(n===24&&!pass){

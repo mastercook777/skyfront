@@ -182,7 +182,7 @@ export function service(n:number,review=false){
    poseAircraft(plane,f,21,p*5000,true);poseVanguardMech(mech,p*4,0,f,null);transform.update(f);
    wings.forEach((w,i)=>{poseAircraft(w,0,22,p*5000,true);w.position.set(sides[i]*(5+p*19),height+2+p*12,62*p-31)});
    tracers.position.set(7*p,18*p,18*p);
-   s.look(6-11*p,height+1.29,body.position.z+12+p*3,0,height+1.56,body.position.z,41-14*p);
+   s.look(6-11*p,height+1.29,body.position.z+12+p*3,0,height+1.56+(review?1.65*smooth(p,.53,.91):0),body.position.z,41-14*p-(review?12*smooth(p,.5,.95):0));
   };
   return s;
  }

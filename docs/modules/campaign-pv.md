@@ -2,6 +2,14 @@
 
 2026-12-20 · V0.1。范围为《我们曾共享的天空》。[导演母稿](../narrative/PV.md)拥有中文台词、镜号、画面与预排时间，[英文表演稿 V1.0](../narrative/PV-EN.md)提供英文旁白和无线电，[Codex 委托](../briefs/campaign-pv.md)定义执行与交付。[研发记录](https://mastercook777.github.io/skyfront/campaign-pv.html)与[逐镜 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html)分开。适用 [Campaign](campaign.md)、[美术方向](art-direction.md)、[2D](hud-art.md)、[Voice Lab](voice-lab.md) 与 [资产登记](../../art/README.md)。
 
+## 对白剪辑与动作 P4 · 0.5.436
+
+[英文 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [连续录屏](https://mastercook777.github.io/skyfront/pv-review/acting/skyfront-p4.mp4) · [Lifeline 联调](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en)
+
+- 只在 175 秒的 `plates=1` 审阅剪辑启用。保留七幕边界与 28 个存档镜号。第 05 镜先拍交错航路，东方矿车、总装线、自由港和街头分别在 23.67、26.00、32.63、37.88 秒入画，约早于对应英文 4 帧。地图仍在 43 秒展开。时间由 `src/pv/edit.ts` 的第二幕英文录音标记推导。中文跟同一剪辑。
+- 运输机采用分段机身、后掠机翼和四具短舱。第 19–20 镜保留手腕匹配，三指锁住握把，肩窝接住枪托，机体沿用 Vanguard 头胸。第 21–22 镜用同一层落地烟尘越过切点，机场保留第 14 镜机位，再从塔台切到面罩。第 24–26 镜调整光影、碰拳回弹、屏幕回应和戴盔景深，沿用已画好的表情和手部。
+- `tools/pv-audio/spots.py` 用本地原轨重剪第二幕环境声与动作声，沿用已登记的干声。Studio 使用前三幕已选旁白。联调仍保留原有无旁白混音。第四幕试音在 Voice Lab 独立审听。R4 暂作占位，待英文全片定音后再复核句间停顿、镜头出入点与配乐。人物演出为有限动画，仍待审阅。
+
 ## 视点与动作 P3 · 管弦配乐 R4 · 0.5.432
 
 [英文字幕连播](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [录屏](https://mastercook777.github.io/skyfront/pv-review/acting/skyfront-p3.mp4) · [仅配乐 75–153 秒](https://mastercook777.github.io/skyfront/pv-review/r4/score.mp3) · [旧版对比](https://mastercook777.github.io/skyfront/pv-review/acting/skyfront-p2.mp4)

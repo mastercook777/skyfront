@@ -1,5 +1,5 @@
 import {expect,it,vi} from 'vitest';
-import {studioLines,project,acts,shots,at,end,byId,validate,en,zh,once} from './edit';
+import {studioLines,pictureCut,railIn,project,acts,shots,at,end,byId,validate,en,zh,once} from './edit';
 import {ReviewStems,selectedScore,stemPaths} from './stems';
 import {cues} from './mix';
 import {setup} from './registry';
@@ -162,4 +162,19 @@ it('does not retrigger the final syllable when the narration ends just before it
   stems.update(at(4.1),4.1,new Map());
   expect(sources).toHaveLength(8);
  }finally{stems.dispose();vi.unstubAllGlobals()}
+});
+
+it('leads the four Act II anchors by four frames without shifting the regional reveal',()=>{
+ const revised=pictureCut();
+ const shotList=revised.flatMap(a=>a.shots);
+ expect(shotList.map(s=>s.id)).toEqual(shots.map(s=>s.id));
+ expect(revised.map(a=>a.shots.at(-1)!.end)).toEqual(acts.map(a=>a.shots.at(-1)!.end));
+ expect(shotList.slice(1).map(s=>s.start)).toEqual(shotList.slice(0,-1).map(s=>s.end));
+ expect(project(false)[1].shots.map(s=>s.start)).toEqual([18,23,28,35]);
+ const entrances=[railIn,...revised[1].shots.slice(1).map(s=>s.start)];
+ for(const [i,start] of entrances.entries()){
+  expect(Number.isInteger(start*24)).toBe(true);
+  const gap=studioLines(en)[[7,8,11,12][i]].start-start;
+  expect(Math.round(gap*24)).toBe(4);
+ }
 });

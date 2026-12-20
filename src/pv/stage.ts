@@ -26,6 +26,7 @@ export class Stage{
  private ball=new T.SphereGeometry(1,20,12);
  private all=new Set<T.BufferGeometry>([this.boxMesh,this.cylinder,this.ball]);
  private paint=new T.MeshStandardMaterial({metalness:.19,roughness:.61});
+ private vapor=new T.MeshBasicMaterial({color:0xf2f9ff,transparent:true,opacity:.34,depthWrite:false});
  private glow=new T.MeshBasicMaterial();
  private parts=new Map<Node,Map<T.BufferGeometry,{m:T.Matrix4,color:number}[]>>();
  private batches:T.InstancedMesh[]=[];
@@ -58,17 +59,19 @@ export class Stage{
  // Sections run along the longitudinal axis. Each section has its own keel and crown.
  hull(o:Node,col:number,sections:number[][],facets=12){
   const verts:number[]=[],idx:number[]=[];
-  for(const [i,[z,w,h,y]] of sections.entries())for(let j=0;j<facets;j++){
-   const a=2*pi*(j+.5)/facets;verts.push(Math.sin(a)*w,y+h*Math.cos(a),z);
+  for(const [i,[z,w,h,y,x=0]] of sections.entries())for(let j=0;j<facets;j++){
+   const a=2*pi*(j+.5)/facets;verts.push(x+Math.sin(a)*w,y+h*Math.cos(a),z);
    if(i){const u=i*facets+j,v=i*facets+(j+1)%facets;idx.push(u-facets,u,v,v,v-facets,u-facets)}
   }
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(idx);geo.computeVertexNormals();
   this.all.add(geo);this.piece(o,geo,col,0,0,0,1,1,1);
  }
+ wakeOpacity(alpha:number){this.vapor.opacity=alpha}
  bake(){
   for(const [node,geos] of this.parts)for(const [geo,parts] of geos)for(const glow of [false,true]){
    const ps=parts.filter(p=>(p.color<0)===glow);if(!ps.length)continue;
-   const mesh=new T.InstancedMesh(geo,glow?this.glow:this.paint,ps.length);
+   const material=ps[0].color===mist?this.vapor:glow?this.glow:this.paint;
+   const mesh=new T.InstancedMesh(geo,material,ps.length);
    ps.forEach(({m,color},i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,new T.Color(Math.abs(color)))});
    node.add(mesh);this.batches.push(mesh);
   }
@@ -77,34 +80,127 @@ export class Stage{
  dispose(){
   for(const b of this.batches)b.dispose();
   for(const g of this.all)g.dispose();
-  this.paint.dispose();this.glow.dispose();this.scene.clear();
+  this.vapor.dispose();this.paint.dispose();this.glow.dispose();this.scene.clear();
  }
 }
+const mist=0xf6fbff;
 const pearl=0xeeeae0,teal=0x137e90,glass=0x20354c,dark=0x34455a;
-export function air(s:Stage,parent=s.world){
- const g=group(parent),{box,orb,tube}=s;
- s.hull(g,pearl,[[-11,.01,.01,.95],[-9,.65,.6,.82],[-6,1.34,1.33,.2],[-3,1.52,1.55,0],[6,1.52,1.55,0],[8,1.28,1.29,0],[9.4,.91,.76,-.26],[10,.05,.05,-.34]],24);
- orb(g,glass,0,.62,8.16,1.15,.48,1.09);
- box(g,teal,0,2.15,-8.6,.24,4.4,2.65,-.49);
- box(g,pearl,0,2.7,-8.15,.26,2.5,.29,-.5);
+// Loft the fuselage, swept airfoils and nacelles separately. Engine rings
+// are open at the intake, with the fan and spinner recessed inside the lip.
+export function air(s:Stage,parent=s.world,distant=false){
+ const g=group(parent),{box,plate,orb,tube,beam}=s;
+ const silver=0xb6c8cd,ink=0x244862,trim=0xd19b4b;
+ s.hull(g,pearl,[[-11.68,.02,.03,.89],[-11,.28,.25,.87],[-9,.62,.58,.73],[-7,1.02,1,.44],[-5.3,1.27,1.27,.21],[-3.6,1.43,1.46,.04],[-2.3,1.47,1.51,0],[5.65,1.47,1.51,0],[6.86,1.43,1.46,0],[7.68,1.36,1.33,-.04],[8.54,1.21,1.04,-.15],[9.23,.94,.73,-.24],[9.8,.56,.47,-.27],[10,.31,.28,-.28],[10.09,.03,.03,-.28]],40);
+ // Raised dorsal fin with an inset rudder and two livery stripes.
+ const tail=group(g,0,.85,-8.87);tail.rotation.x=-pi/2;
+ s.hull(tail,teal,[[0,.23,2.63,.55],[.67,.19,1.99,.22],[3.4,.103,.91,-1.6],[3.88,.08,.76,-1.92],[3.94,.01,.72,-1.96]],14);
+ s.hull(g,0x487285,[[-4.41,.03,.03,-1.09],[-2.66,.76,.27,-1.32],[1.82,.87,.34,-1.36],[3.16,.61,.23,-1.34],[4.23,.015,.026,-1.33]],24);
+ plate(g,glass,0,-1.698,.1,.034,.021,3.32);
+ for(const z of [-1.06,1.44])plate(g,ink,0,-1.675,z,1.01,.047,.042);
+ orb(g,-0xf45139,0,-1.723,-1.68,.072,.035,.084);
+ for(const z of [-5.65,-4.89,3.81,4.71,5.6]){
+  plate(g,silver,0,z>0?-1.507:-1.08,z,.31,.028,.471);
+ }
  for(const k of sides){
   const w=group(g);w.scale.x=k;
-  box(w,teal,1.495,-.12,1,.04,.26,10);
-  for(let i=0;i<23;i++)box(w,glass,1.49,.23,5.6-i*.43,.046,.21,.19);
-  for(const z of [-3.5,5.3])box(w,0xb8c7ca,1.464,-.14,z,.071,1.14,.51);
-  for(let j=0;j<3;j++)box(w,j===2?teal:pearl,6,.54,1-j*.99,11,.37-j*.06,1.25,0,.34,.055);
-  box(w,dark,6,.53,1.65,11.1,.21,.2,0,.34,.055);
-  box(w,teal,11.12,1.28,-1.72,.14,1.14,2.19,-.18,0,-.32);
-  box(w,-(k>0?0xff5555:0xa4ffd2),11.32,1.85,-1.62,.16,.09,.64);
-  box(w,pearl,2.1,1,-8.38,5,.16,1.67,0,.36,.09);
-  for(const x of [3.6,7.36]){
-   const z=3.65-x*.36;
-   box(w,dark,x,.21,z-.6,.21,1.2,2.05);
-   for(const [offset,r,h,col] of [[0,.77,2.8,pearl],[1.31,.79,.36,teal],[1.51,.65,.06,glass],[1.56,.17,.1,pearl],[-1.43,.63,.5,dark],[-1.73,.54,.12,glass],[-1.82,.27,.17,0x897468]])tube(w,col,x,-.58,z+offset,r,h,pi/2);
-   for(let j=0;j<10;j++)box(w,0x5b6771,x,-.58,z+1.56,.047,1.22,.04,0,0,j*pi/10);
+  for(const [x,y,z,ry,rz,len] of [[.31,.648,8.66,.46,-.05,.57],[.854,.638,8.31,.85,-.1,.68],[1.217,.56,7.72,1.32,-.14,.59]]){
+   plate(w,glass,x,y,z,len,.414,.126,-.52,ry,rz);
+  }
+  if(!distant)for(let i=0;i<20;i++){
+   const z=5.83-i*.433;
+   if(i===10||i===11)continue;
+   plate(w,ink,1.459,.204,z,.054,.236,.165);
+   plate(w,0x518196,1.489,.254,z,.009,.094,.123);
+  }
+  for(const [y,h,col] of [[-.17,.31,teal],[-.401,.054,trim]]){
+   const pts=[[.94,-7.17,.42],[1.29,-5.1,.17],[1.434,-3.57,.03],[1.48,-2.28,0],[1.48,5.67,0],[1.42,7,-.01],[1.21,8.48,-.084]];
+   for(let j=1;j<pts.length;j++){
+    const [x,z,v]=pts[j-1],[a,b,d]=pts[j],r=y<-.33?.05:0;
+    box(w,col,(x+a)/2-r,y+(v+d)/2,(z+b)/2,.038,h,Math.hypot(a-x,b-z)+.023,(v-d)/(b-z),Math.atan2(a-x,b-z));
+   }
+  }
+  for(const [x,z,ry] of [[1.45,6.4,-.03],[1.469,1.29,0],[1.43,-3.42,.073]]){
+   plate(w,silver,x,.02,z,.074,1.032,.52,0,ry);
+   plate(w,pearl,x+.035,.02,z,.041,.96,.462,0,ry);
+   plate(w,ink,x+.056,.244,z,.045,.182,.149);
+   box(w,trim,x+.077,-.096,z,.02,.038,.157);
+  }
+  const wing=group(w,0,-.38,0);wing.rotation.set(0,pi/2,.083,'ZXY');
+  s.hull(wing,0xd5dddc,[[.78,2.47,.405,-.11,-.11],[3.95,2.08,.313,-.08,.98],[7.2,1.49,.197,0,2.153],[11.53,.77,.097,.09,3.63],[11.9,.67,.069,.13,3.79]],20);
+  // Sweep is set by section centres along the chord, in wing space.
+  const tip=group(w,11.8,.68,-3.79);tip.rotation.x=-pi/2;
+  s.hull(tip,teal,[[-.14,.12,.79,0],[.22,.092,.69,-.068],[1.21,.052,.38,-.62],[1.27,.014,.34,-.67]]);
+  orb(w,-(k>0?0xf84c32:0x7bffda),11.81,.79,-3.16,.085,.093,.14);
+  beam(w,0x8397a2,1.29,-.24,2.26,11.84,.765,-3.12,.048);
+  beam(w,teal,1.04,-.37,-2.24,11.83,.763,-4.39,.067);
+  for(const x of [2.45,4.75,6.06,8.55,10.03]){
+   const y=-.749+x*.115,z=-1.94-.204*x;
+   orb(w,silver,x,y,z,.104,.141,.916);
+   beam(w,0x869aa8,x,y,z+.15,x,y+.065,z+.91,.021);
+  }
+  // Flap divisions, belly gear doors and servicing strips.
+  for(const x of [2.65,4.93,6.26,8.75,10.21]){
+   const y=-.76+.118*x,z=-1.82-.209*x;
+   beam(w,0x637987,x,y+.111,z,x,y+.018,z+.77,.012);
+  }
+  beam(w,ink,1.19,-.688,-1.61,10.29,.453,-3.63,.025);
+  beam(w,silver,1.22,-.65,-1.78,10.29,.49,-3.78,.027);
+  plate(w,ink,.46,-1.622,.08,.473,.048,2.28,0,0,.21);
+  plate(w,0x98acb1,.46,-1.636,.08,.415,.046,2.19,0,0,.21);
+  for(const [y,z,r,d] of [[2.71,-9.71,.18,1.14],[3.11,-10,.059,1.03]]){
+   box(w,pearl,.132,y,z,.026,r,d,.2);
+  }
+  const stab=group(w,0,.87,-8.71);stab.rotation.set(0,1.57,.108,'ZXY');
+  s.hull(stab,pearl,[[0,1.37,.17,0],[3.85,.63,.089,.02,1.24],[4.74,.439,.028,.04,1.53]]);
+  for(const x of [3.61,7.31]){
+   const z=3.52-x*.49,y=-1.37+.099*x;
+   const pod=group(w,x,y,z);
+   plate(pod,silver,0,.75,-.59,.23,.953,2.39,.173);
+   s.hull(pod,pearl,[[-1.59,.58,.58,0],[-.88,.745,.745,0],[.48,.805,.805,0],[1.12,.78,.78,0]],28);
+   s.hull(pod,teal,[[.94,.792,.792,0],[1.32,.782,.782,0],[1.43,.741,.741,0]],28);
+   s.hull(pod,silver,[[1.35,.782,.782,0],[1.46,.744,.744,0],[1.48,.667,.667,0],[1.33,.636,.636,0]],28);
+   for(const [d,r,h,col] of [[-1.58,.598,.24,dark],[-1.74,.53,.16,0x232e42],[-1.84,.48,.042,0x090f19],[-1.907,.272,.197,0x736963],[1.267,.68,.133,0x142234],[.872,.804,.042,trim]])tube(pod,col,0,0,d,r,h,pi/2);
+   if(distant)continue;
+   s.hull(pod,dark,[[-2.23,.061,.061,0],[-2,.255,.255,0],[-1.94,.27,.27,0]],24);
+   for(let j=0;j<24;j++){
+    const a=j*pi/12;
+    box(pod,0x63707a,-.578*Math.sin(a),.578*Math.cos(a),-1.681,.044,.046,.238,0,0,a);
+   }
+   for(let j=0;j<21;j++){
+    const a=j*2*pi/21;
+    box(pod,0x586673,-.386*Math.sin(a),.386*Math.cos(a),1.354,.052,.48,.045,0,0,a-.28);
+   }
+   orb(pod,silver,0,0,1.336,.194,.194,.258);
+   beam(pod,0x8999a0,0,-.801,.8,0,-.604,-1.48,.022);
+   if(x<4)orb(pod,-0xfff7d9,0,.89,.422,.114,.081,.062);
   }
  }
  return g;
+}
+
+export function airways(){
+ const s=new Stage();
+ const routes=[[1,.61,8,-6],[-1,.28,15,-24],[1,.25,4,-46],[-1,.23,9,-58]];
+ const fleet=routes.map(([dir,k])=>{
+  const a=air(s,s.world,k<.4);a.scale.setScalar(k);
+  const vapor=group(s.world);
+  for(const x of [-3.61,3.61]){
+   const trail=group(vapor,x,-1,0);
+   s.hull(trail,mist,[[-460,.53,.53,0],[-37,.143,.143,0],[-7,.074,.074,0],[-1.81,.005,.005,0]],8);
+  }
+  vapor.scale.setScalar(k);return {a,vapor,dir};
+ });
+
+ s.animate=p=>{
+  s.look(-4+8*p,18,30,0,5,-14,40);
+  fleet.forEach(({a,vapor,dir},i)=>{
+   const [,,y,z]=routes[i],slope=i%2?-.52:.38,yaw=dir*1.57+Math.atan(slope);
+   const x=dir*(p-.5)*(i?82:67)+[0,15,19,-24][i];
+   a.position.set(x,y,z-x*slope);a.rotation.set(0,yaw,.12*dir,'YXZ');
+   vapor.position.copy(a.position);vapor.rotation.copy(a.rotation);
+  });
+ };
+ return s;
 }
 function jet(s:Stage,k:number){
  const g=group(s.world);
@@ -121,10 +217,23 @@ function jet(s:Stage,k:number){
 export function flyover(n:number){
  const s=new Stage(n===16),a=air(s),escorts=n===16?sides.map(k=>jet(s,k)):[];
  a.rotation.y=pi;
- for(const k of sides)for(const x of [3.6,7.36])s.beam(a,-0xfafafa,x*k,-.6,-6,x*k,-.6,-119,.033);
- for(let j=0;j<3;j++)s.beam(s.world,-0xffffff,-140,29+j*8,-101-j*17,140,32-j*6,-38,.09);
+ const trails=group(a);
+ for(const k of sides)for(const x of [3.61,7.31]){
+  const plume=group(trails,k*x,-1.37+.099*x,0);
+  s.hull(plume,mist,[[-128,.37,.37,0],[-36,.174,.174,0],[-13,.046,.046,0],[-6,.001,.001,0]],10);
+ }
+ s.fill.groundColor.set(n===16?0x617691:0xabbec8);
  s.animate=p=>{
-  const turn=n===16?smooth(p,.51,1):0,z=7-41*p;
+  const turn=n===16?smooth(p,.51,1):0,z=n===16?7-41*p:-19+32*p+38*p*p;
+  if(n===3){
+   // Fade in the wakes as the aircraft clears the camera.
+   s.wakeOpacity(.32*smooth(p,.56,.81));
+   const x=-5.5+31*p;
+   a.position.set(x,6.8+3*p,z);
+   a.rotation.set(-.095,.47+.21*p,-.18+.28*smooth(p,.25,.87),'YXZ');
+   s.look(-1,0,1.5,x*.93,6.81+p*2,z,55-18*p);
+   return;
+  }
   a.position.set(-2+6*p+turn*9,5+.8*p,z);a.rotation.set(.035,pi-.14-turn*.55,.085-turn*.49);
   s.look(-3*p,0,0,a.position.x*.66,4.4-1.1*p,z-3,62-24*p);
   escorts.forEach((g,i)=>{const k=sides[i];g.position.set(k*(34-23*smooth(p,.06,.61))+a.position.x,3.6+2*i,z+11-15*p);g.rotation.z=-.3*turn});

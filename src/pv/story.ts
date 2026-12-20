@@ -2,7 +2,7 @@ import {SceneScope} from '../scene-scope';
 import {menuPad} from '../lifeline-pad';
 import {persist,type Save} from '../lifeline-save';
 import {PlateReview} from './plate-review';
-import {once,byId,en,legacy} from './edit';
+import {once,byId,en,legacy,studioLines} from './edit';
 import {Player} from './player';
 export function intro(owner:SceneScope,root:HTMLElement,save:Save,launch:()=>void,fallback:()=>void){
  const scope=new SceneScope(true);owner.own(()=>scope.dispose());
@@ -28,6 +28,7 @@ export function intro(owner:SceneScope,root:HTMLElement,save:Save,launch:()=>voi
   },finish,()=>settle(false));
   if(new URL(location.href).searchParams.get('lang')==='en')play.subtitles=en;
   if(!legacy&&new URL(location.href).searchParams.get('plates')==='1'){
+   play.subtitles=studioLines(play.subtitles);
    play.picture.review=new PlateReview(id=>play.errors.push(id+' unavailable'));
   }
   play.seek(save.pv?.version===1?byId(save.pv.shot)?.start??0:0);

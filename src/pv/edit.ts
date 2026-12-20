@@ -10,7 +10,20 @@ export function project(r1:boolean){
   return {...s,start,end:cursor};
  })}));
 }
-export const acts=project(legacy);
+// P4 uses the selected Ash take only on the painted review branch.
+// The airways insert belongs to 05. Keep both act handles intact.
+export const memoryStart=.08;
+const memoryEnglish=[[0,3.62],[3.85,5.22],[5.74,7.91],[8.08,10.34],[10.58,12.29],[12.46,14.22],[14.71,19.11],[19.96,21.29],[21.49,24.12]];
+const lead=(line:number)=>Math.round((cut[1].shots[0].start+memoryStart+memoryEnglish[line][0]-.16)*24)/24;
+export const railIn=lead(2);
+export function pictureCut(){
+ const boundaries=[lead(3),lead(6),lead(7)];
+ return cut.map(a=>a.id!=='02'?a:{...a,shots:a.shots.map((s,i)=>({
+  ...s,name:i===0?'航线与东方矿区':s.name,start:boundaries[i-1]??s.start,end:boundaries[i]??s.end
+ }))});
+}
+export const paintedCut=!legacy&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('plates')==='1';
+export const acts=paintedCut?pictureCut():project(legacy);
 export const shots=acts.flatMap(a=>a.shots.map(s=>({...s,act:a.id})));
 export type Shot=typeof shots[number];
 export const end=shots.at(-1)!.end;
@@ -71,7 +84,6 @@ export const en=legacy?track('en',english):acts.flatMap((a,i)=>{
 // Studio uses the selected English recording with either subtitle language.
 // Keep the unvoiced story cut and the 165 s reference on their original guides.
 export const ashStart=4.08;
-export const memoryStart=.08;
 // Keep the map reveal clear, then bring in Aurora on shot 10.
 export const visionsStart=5.36;
 export function studioLines(lines:Line[]){
@@ -80,7 +92,7 @@ export function studioLines(lines:Line[]){
   [[0,1.65],[1.94,4.38],[5,7.17],[7.29,8.73],[9.07,11.06]]:
   [[0,1.65],[1.94,4.38],[5,8.73],[9.07,11.06]];
  const memory=lines===en?
-  [[0,3.62],[3.85,5.22],[5.74,7.91],[8.08,10.34],[10.58,12.29],[12.46,14.22],[14.71,19.11],[19.96,21.29],[21.49,24.12]]:
+  memoryEnglish:
   [[0,1.45],[1.52,5.22],[5.74,7.91],[8.08,14.22],[14.71,19.11],[19.96,24.12]];
  const visions=lines===en?
   [[0,1.79],[1.86,5.22],[5.54,8.34],[8.57,11.61],[11.96,14.19],[14.26,16.32],[16.49,18.59],[19.16,21.89],[22.17,23.73],[23.86,25.84]]:

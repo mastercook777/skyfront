@@ -42,17 +42,24 @@ function flare(c:C,x:number,y:number,r:number,a:number){
  const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#ffe3a7');g.addColorStop(1,'#ffb17a00');
  c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.restore();
 }
-function bay(c:C,get:Get,x:number){
- c.drawImage(get('bayClean'),x,-88,2400,1350);
- c.fillStyle='#171f3970';c.fillRect(0,0,1600,900);
- for(let i=0;i<3;i++){
-  const y=566+i*49;c.fillStyle=['#252e3d','#485365','#233248'][i];c.fillRect(0,y,1600,49);
-  line(c,0,y,1600,y,'#ffe7b959',3);
- }
- for(let j=0;j<7;j++){
-  const x=j*372-37;c.fillStyle='#1a2233';c.fillRect(x,558,20,345);
-  line(c,x,558,x,900,'#fff3c442',2);
- }
+function bay(c:C,get:Get,t:number){
+ const shift=smooth(t,141.69,143.6);
+ c.save();c.filter='blur(3px)';
+ c.drawImage(get('bayClean'),-385+42*shift,-121+31*shift,2400,1350);
+ c.restore();
+ const shade=c.createLinearGradient(0,247,0,896);
+ shade.addColorStop(0,'#12193248');shade.addColorStop(1,'#121932bd');
+ c.fillStyle=shade;c.fillRect(0,0,1600,900);
+}
+// A wing passes the open hangar. Its soft-edged shadow reaches the
+// foreground after the apron and leaves the two faces in sunlight.
+function shadow(c:C,t:number,delay:number){
+ const f=(t-125.12-delay)/2.3;
+ if(f<=0||f>=1)return;
+ const x=3430*f-1210;
+ const grad=c.createLinearGradient(x,0,x+980,257);
+ for(const [u,col] of [[0,'#15203e00'],[.25,'#15203e54'],[.63,'#15203e5c'],[1,'#15203e00']] as const)grad.addColorStop(u,col);
+ c.fillStyle=grad;c.fillRect(0,0,1600,900);
 }
 // Two-by-two drawings. Sample inside the gutters so no adjacent exposure
 // bleeds into the frame when scaled down to a phone.
@@ -82,10 +89,11 @@ export function salute(t:number,near:boolean){
  const release=smooth(t,near?132.62:132.67,133.12);
  const hit=Math.max(0,t-132.47);
  const kick=12*Math.sin(42*hit)*Math.exp(-14*hit);
- const gap=(near?417:293)*(1-u)+release*286;
+ const follow=smooth(t,132.47,132.55)*(1-smooth(t,132.55,132.78));
+ const gap=(near?417:293)*(1-u)+release*(near?397:263);
  const side=near?1:-1;
- return {x:800+side*gap+kick,y:431+((near?137:77)*(1-u)-Math.sin(u*Math.PI)*24)-51*release,
-  tilt:side*(.19*(1-u)-.14*release+.002*kick)};
+ return {x:800+side*gap+kick-18*follow,y:431+8*follow+((near?137:77)*(1-u)-Math.sin(u*Math.PI)*24)-51*release,
+  tilt:side*(.19*(1-u)-.14*release+.002*kick+.033*follow)};
 }
 function friends(c:C,get:Get,t:number){
  if(t<128.96){
@@ -94,7 +102,9 @@ function friends(c:C,get:Get,t:number){
   const u=smooth(t,124.34,129.06);
   c.drawImage(get('bayClean'),-96-68*u,-135,2150,1210);
   c.fillStyle='#13233e35';c.fillRect(0,0,1600,900);
+  shadow(c,t,0);
   c.drawImage(get('rail'),-29-181*u,-27,1866,1050);
+  shadow(c,t,.36);
   const x=136-815*u;
   c.fillStyle='#101b29ed';c.fillRect(x-250,0,250,900);
   line(c,x,0,x,900,'#384760',9);
@@ -139,6 +149,12 @@ function bridge(c:C,get:Get,t:number){
   c.fillStyle='#171b2c';c.beginPath();c.moveTo(0,361);c.lineTo(131,416);c.lineTo(335,900);c.lineTo(0,900);c.fill();
   line(c,133,418,330,900,'#7de3ff9c',6);
   flare(c,206,94,654,.26+.09*b);
+  // A final acknowledgement from the display falls off as she looks up.
+  const response=smooth(t,136.06,136.28)*(1-smooth(t,136.38,137.07));
+  const screen=c.createRadialGradient(302,620,21,302,620,782);
+  screen.addColorStop(0,'#79e9ff85');screen.addColorStop(1,'#77dcff00');
+  c.save();c.globalCompositeOperation='screen';c.globalAlpha=response;
+  c.fillStyle=screen;c.fillRect(0,0,1600,900);c.restore();
  }
 }
 export function perform(c:C,n:number,t:number,get:Get){
@@ -157,8 +173,21 @@ export function perform(c:C,n:number,t:number,get:Get){
   flare(c,143,38,602,.23);
   const glint=smooth(t,144.53,145.41);
   flare(c,820+306*glint,318-44*glint,107,Math.sin(glint*Math.PI)*.36);
+  // Establish the cockpit lamps in the visor before cutting out to the bay.
+  if(t>=144.56){
+   c.save();c.globalCompositeOperation='screen';
+   for(let i=0;i<4;i++){
+    const x=899+i*57,y=376-i*3;
+    c.globalAlpha=.47*smooth(t,144.7+i*.19,144.96+i*.19);
+    const lamp=c.createRadialGradient(x,y,1,x,y,37);
+    lamp.addColorStop(0,'#a2efff');lamp.addColorStop(1,'#76dfff00');
+    c.fillStyle=lamp;c.fillRect(x-37,y-37,74,74);
+    line(c,x-10,y,x+10,y-1,'#eaffff',3);
+   }
+   c.restore();
+  }
  }else if(n===26){
-  bay(c,get,-360);
+  bay(c,get,t);
   const weight=smooth(t,141.74,142.39),resolve=smooth(t,142.7,143.53);
   cel(c,get,'lift',t,431-28*weight-15*resolve,-17-26*weight-27*resolve,2.11);
   flare(c,183,26,760,.43);

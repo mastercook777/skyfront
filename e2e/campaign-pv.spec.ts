@@ -320,3 +320,17 @@ test('P3 part-way entry plays the same exposures on reverse seek and recovers if
  await expect.poll(async()=>Number(await canvas.getAttribute('data-time'))).toBeGreaterThan(133.2);
  expect(await read(page)).toBeNull();
 });
+
+test('painted review follows the ore, factory, sea and street cues and keeps the map handle',async({page})=>{
+ await page.goto(new URL('campaign-pv-studio.html?plates=1&lang=en&shot=05',base).href);
+ await expect(page.locator('canvas')).toHaveAttribute('data-shot','05',{timeout:30000});
+ for(const [time,id] of [[24,'05'],[26.16,'06'],[32.79,'07'],[38.04,'08'],[43,'09'],[22,'05']] as const){
+  await page.locator('#scrub').evaluate((s:HTMLInputElement,v)=>{
+   s.value=String(v);s.dispatchEvent(new Event('input',{bubbles:true}));
+  },time);
+  await page.waitForFunction(([time,id])=>{
+   const d=document.querySelector('canvas')!.dataset;
+   return d.shot===id&&Math.abs(Number(d.time)-Number(time))<.006;
+  },[time,id]);
+ }
+});

@@ -63,3 +63,10 @@ it('auditions R4 for the three middle cues without switching voice, other stems 
  const credits=JSON.parse(data('r4/credits.json'));
  for(const [file,digest] of Object.entries(credits.files))expect(hash('r4/'+file)).toBe(digest);
 });
+
+it('keeps the ore pass, arc and quayside within the spoken memory',()=>{
+ const events=JSON.parse(data('plates/spots.json').toString()).events;
+ const times=events.filter(e=>e.start>=18&&e.start<43);
+ expect(times.map(e=>e.source)).toEqual(['ORE','ARC','PIER']);
+ expect(times.map(e=>e.start)).toEqual([23.48,31.09,32.67]);
+});

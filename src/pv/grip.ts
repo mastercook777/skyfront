@@ -1,3 +1,4 @@
+import {createVanguardMech} from '../vanguard-production';
 import * as T from 'three';
 import {Stage,group,rand,sides} from './stage';
 import {smooth} from './edit';
@@ -27,15 +28,15 @@ export function motion(army:boolean,t:number){
  const turn=smooth(t,105.32,106.24);
  const settle=smooth(t,106.24,106.86);
  const aim=smooth(t,107.19,109.29);
- const roll=.51*reach+.21*(1-reach)+.36*lift+(half-.51-.23)*turn;
+ const roll=(army?.51:.51*reach+.21*(1-reach)+.36*lift)+(half-.51-.23)*turn;
  const barrel=.23*(1-aim)-.042*aim-.126*recoil;
  const squeeze=army?smooth(t,109.36,gripTiming.fire)*(1-smooth(t,109.91,110.28)):0;
  return {p,near,grip,travel,up,reach,recoil,load,turn,barrel,squeeze,
   x:army?2.6*travel+recoil:.52*(1-reach)+3.64*lift,
   y:army?-.62*travel+.14*recoil:-1.55*(1-reach)+6.05*lift-.08*load,
   z:army?-1.9*travel:-2.3*(1-reach),
-  roll:army?.51+(half-.51-.23)*turn+barrel-.23:roll,
-  yaw:army?-.26+.59*travel:-.26-.49*lift,
+  roll:army?roll+(half+barrel-roll)*settle:roll,
+  yaw:army?-.26*(1-settle):-.26-.49*lift,
   pitch:army?-.19+.19*settle:-.19-.22*(1-reach)+.1*load,
   shake:(load*.012*Math.sin(69*t)+recoil*.051*Math.sin(71*t))};
 }
@@ -90,7 +91,7 @@ function digits(s:Stage,palm:T.Group,color:number,army:boolean){
      if(army&&i===3){
       // Index stays outside the three load-bearing fingers, curling onto
       // the trigger only after the rifle has risen to the sight line.
-      const target=[.09+.28*squeeze,1.38+.08*squeeze,1.14][j];
+      const target=[.31+.29*squeeze,1.38+.08*squeeze,1.14][j];
       joint.rotation.x=[.13,.115,.06][j]*(1-f)+target*f;
       joint.rotation.z=j?0:-.2025*(1-f);
       return;
@@ -199,7 +200,46 @@ function cannon(s:Stage,palm:T.Group){
  plate(g,gasket,4.86,1.89,0,.21,1.73,1.31);
  tube(g,gasket,3.22,1.57,0,.14,2.43,0,half);
  for(let i=0;i<7;i++)box(g,titanium,2.56+i*.198,2.25,.503,.12,.06,.042);
- const mag=group(g,-3.01,1.56,0);mag.rotation.z=-.18;
+ // The long stock docks in a sprung socket. Keep the same bearing through
+ // the macro shot and let the counterstroke reach the armoured shoulder.
+ const cradle=group(g,4.97,1.93,0);cradle.name='shoulder';
+ const ivory=0xbecbd0,navy=0x30476c;
+ plate(cradle,gasket,.45,0,0,.98,2.34,1.92);
+ for(let i=0;i<6;i++)plate(cradle,gunmetal,.1+i*.147,0,0,.08,2.12,2.03);
+ const deltoid=group(cradle,2.32,0,-.18);
+ tube(deltoid,gasket,0,0,0,2.12,3.25,half);
+ for(const k of sides){
+  const pauldron=group(deltoid,.21,1.21,k*1.41);
+  pauldron.rotation.z=-.17;
+  plates(s,pauldron,0,0,0,4.09,2.69,.78,ivory);
+  plate(pauldron,navy,0,1.12,0,4.21,.76,.8);
+  plate(pauldron,0xbf422a,-.09,-.96,.41,3.87,.22,.083);
+  for(let j=0;j<3;j++)plate(pauldron,gunmetal,-1.3+j*.39,.09,.404,.17,.86,.07,0,0,.28);
+  for(const x of [-1.71,1.63])pin(s,pauldron,x,.5,.435,.085);
+ }
+ plate(deltoid,navy,.16,2.31,0,4.39,.96,3.13,0,0,-.17);
+ const bicep=group(deltoid,0,-.07,-.33);bicep.rotation.z=.239;
+ tube(bicep,gunmetal,0,-2.89,0,1.02,5.38);
+ for(let j=0;j<6;j++)tube(bicep,gasket,0,-1.05-j*.237,0,1.11,.135);
+ plates(s,bicep,0,-3.65,0,2.36,2.35,2.21,ivory);
+ plate(bicep,navy,0,-3.26,1.18,2.1,.23,.081);
+ tube(bicep,gasket,0,-5.39,0,1.35,2.23,half);
+ tube(bicep,titanium,0,-5.39,1.13,.92,.31,half);
+ tube(bicep,gunmetal,0,-5.39,1.33,.76,.16,half);
+ // Use the flight rig's own helmet and breastplate in the reverse angle.
+ const mech=createVanguardMech();
+ const chest=group(cradle,2.63,-7.12,-5.12);
+ chest.rotation.set(0,-1.21,.065,'YXZ');
+ chest.scale.setScalar(6.4);
+ chest.add(mech.body,mech.head,mech.pelvis);
+ for(const o of [...mech.body.children])if(!(o instanceof T.Mesh))o.removeFromParent();
+ const far=mech.arms.find(a=>a.position.x<0)!;
+ mech.body.add(far);far.rotation.set(-.35,0,-.19);
+ mech.gun.visible=false;
+ mech.body.position.set(0,0,0);mech.pelvis.position.set(0,0,0);
+ mech.head.position.set(0,1.52,.1);
+ mech.head.name='sighting-head';
+  const mag=group(g,-3.01,1.56,0);mag.rotation.z=-.18;
  plates(s,mag,0,-.96,0,1.25,2.12,1.01,0x455263);
  plate(mag,gasket,0,-1.96,0,1.37,.32,1.12);
  for(let i=0;i<4;i++)plate(mag,gasket,-.42+i*.27,-.97,.531,.103,1.37,.06);
@@ -224,6 +264,9 @@ function cannon(s:Stage,palm:T.Group){
   const {grip,recoil,roll,barrel,squeeze}=m;
   g.rotation.z=barrel-roll;
   g.position.z=.86+1.29*(1-smooth(t,106,106.28));
+  cradle.position.x=4.97+2.18*(1-smooth(t,107.33,108.77))-.22*recoil;
+  chest.rotation.z=.065-.53*barrel;
+  mech.head.rotation.set(.14-.09*m.travel+.036*recoil,-.19*m.travel,0);
   trigger.rotation.z=.03+.25*squeeze;
   lock.position.x=.24+.43*grip;
   rail.position.x=.81*recoil;
@@ -258,7 +301,7 @@ export function grasp(army:boolean){
   const t=army?106+5*p:100+6*p,m=motion(army,t);
   palm.position.set(m.x,m.y,m.z);
   palm.rotation.set(m.pitch,m.yaw,m.roll,'ZYX');
-  bearing.rotation.z=army?.38-.95*m.turn+.18*m.travel:.82-.44*m.near-.35*m.up*(1-m.reach)-.95*m.turn;
+  bearing.rotation.z=army?.38-.95*m.turn+.14*m.travel:.82-.44*m.near-.35*m.up*(1-m.reach)-.95*m.turn;
   flex(m.grip,m.travel,m.squeeze);
   weapon?.(m,t);
   if(steel){
@@ -272,8 +315,8 @@ export function grasp(army:boolean){
    for(const {point,cable} of slings)point.getWorldPosition(cable.position);
   }
   const a=m.travel,b=m.near;
-  s.look(-.65+.65*b-3.4*a,-.85+.85*b+.93*a+m.shake,10.4-2.47*b+1.41*a,
-    -.28*(1-b)+.81*a-1.03*m.turn*b,.12+.59*b+1.87*m.up*(1-m.reach)+.35*a+m.shake,0);
+  s.look(-.65+.65*b-3.4*a,-.85+.85*b+1.18*a+m.shake,10.4-2.47*b+3.71*a,
+    -.28*(1-b)+3.21*a-1.03*m.turn*b,.12+.59*b+1.87*m.up*(1-m.reach)+1.62*a+m.shake,0);
  };
  return s;
 }

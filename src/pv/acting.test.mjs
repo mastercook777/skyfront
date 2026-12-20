@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {frame,exposures,insert,salute} from './acting';
 import {platePath,reviewIDs} from './plate-ids';
+import {curtain} from './painted';
 import {grasp,motion,gripTiming} from './grip';
 
 const hashPlate=id=>createHash('sha256').update(readFileSync('public/pv-review/acting/'+id+'.webp')).digest('hex');
@@ -78,4 +79,25 @@ it('connects the tower to Ash, holds one reaction, then makes and releases conta
  expect(gap(132.93)).toBeGreaterThan(200);
  expect(insert('helmet',144.49)).toEqual(['between',3]);
  expect(insert('helmet',144.79)).toEqual(['don',3]);
+});
+
+it('seats the stock and keeps the palm perpendicular to the barrel through recoil',()=>{
+ const s=grasp(true).bake();
+ const node=name=>s.scene.getObjectByName(name);
+ try{
+  for(const t of [107,109.33,109.68,110.9,109.33]){
+   s.animate((t-106)/5);
+   s.scene.updateMatrixWorld();
+   const m=motion(true,t);
+   expect(m.roll-m.barrel).toBeCloseTo(Math.PI/2);
+   if(t<108)expect(node('shoulder').position.x).toBeGreaterThan(6);
+   else expect(node('shoulder').position.x).toBeCloseTo(4.97-.22*m.recoil);
+   expect(node('sighting-head').matrixWorld.elements.every(Number.isFinite)).toBe(true);
+  }
+ }finally{s.dispose()}
+});
+it('covers the frame change between the landing and the broken terminal',()=>{
+ expect(curtain(115)).toBe(0);
+ for(const t of [116-1/24,116,116+1/30])expect(curtain(t)).toBe(1);
+ expect(curtain(116.75)).toBe(0);
 });

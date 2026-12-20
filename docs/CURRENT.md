@@ -1,10 +1,10 @@
-# Current handoff — v0.5.435
+# Current handoff — v0.5.436
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
 ## PV · picture and Foley review · 2026-12-20
 
-[Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [Title handoff](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en) · [Asset status](modules/campaign-pv.md). Opt-in P3 + R4 covers [the grip and airport](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=19) and [the crew](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=24). Compare the new Act IV–VI music with R3 using the Studio score buttons. The first three selected Ash takes remain in Studio. The performance and music are awaiting review.
+[Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [Title handoff](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en) · [Asset status](modules/campaign-pv.md). P4 follows the selected Act II take through the [airways and ore train](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=05). Check [shouldering and the terminal transition](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=19) and [the flight line](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=24). Studio has the three selected Ash takes. Keep R4 temporary until dialogue and picture are ready for the final pass.
 
 ## Lifeline · Red Span Valley · 2026-12-20
 
