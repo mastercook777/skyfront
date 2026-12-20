@@ -177,3 +177,12 @@ Producer selection [P04-R9-ASH-MEMORY](https://github.com/mastercook777/skyfront
 ## PV Studio · Ash Act III · 2026-12-20
 
 Producer selection [P04-R10-ASH-VISIONS](https://github.com/mastercook777/skyfront/actions/runs/50623341463), ash.visions.act3. Skyfront English script and synthetic B2 character voice, Qwen3-TTS 12Hz 1.7B Base. Seeds 26130101, 26130121, 26130143 and 26130162. The 175 s Studio uses the unaltered dry mono 24 kHz master at `public/pv-review/voice/ash-03-r10.mp3`, SHA-256 `5fc85f2c1b7c025001e1d4cefee7383207506bf5f040a6ccbc9f5f0d0db73533`.
+
+## Campaign PV · Listening room 01 · 2026-12-20
+
+[Review](https://mastercook777.github.io/skyfront/pv-review/listening/) · Music by Scott Buckley – released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [www.scottbuckley.com.au](https://www.scottbuckley.com.au/). Excerpts selected, trimmed, faded and level-adjusted for the P4 picture. Credit the selected titles and composer in any video description. No audio fingerprint registration.
+
+- A uses [The Great Sea](https://www.scottbuckley.com.au/library/the-great-sea/) at 17.00–90.08 and 118.93–153.10 s.
+- B uses [Signal to Noise](https://www.scottbuckley.com.au/library/signal-to-noise/) at 15.80–73.86, [Juggernaut](https://www.scottbuckley.com.au/library/juggernaut/) at 74.98–90.10 and 106.77–116.23, and [Pathfinder](https://www.scottbuckley.com.au/library/pathfinder/) at 119.20–153.15 s.
+- C uses [Hiraeth](https://www.scottbuckley.com.au/library/hiraeth/) at 14.99–49.35 and 124.96–153.08 s.
+- D uses no music. All four use the P4 plates/R2 FX and air tracks and selected Ash takes R6 B, R9 and R10. The existing video audio is muted. No music sources were sent to a generative model.

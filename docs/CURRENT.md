@@ -2,6 +2,10 @@
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
+## PV · music review 01 · 2026-12-20
+
+[Listening room](https://mastercook777.github.io/skyfront/pv-review/listening/) compares three edited scores with the same P4 voices and Foley plus a control. A–C are unselected. Timings and credits are in the [PV module](modules/campaign-pv.md). The existing Studio mix remains unchanged.
+
 ## PV · picture and Foley review · 2026-12-20
 
 [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [Title handoff](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en) · [Asset status](modules/campaign-pv.md). P5 adds [continuous playback](https://mastercook777.github.io/skyfront/pv-review/p5/skyfront-p5.mp4), the [airliner](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=03), [civil engineering conversion](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=19) and [flight deck to bridge](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=23). Seven air and action pairs carry the new Foley. The first three Ash takes and temporary R4 score are unchanged. Final dialogue timing, scoring and producer approval remain open.

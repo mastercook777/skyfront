@@ -16,6 +16,10 @@
 
 七份图像来自本轮 ImageGen 独立制作，母版留在制作工作区，交付 WebP 与双哈希清单。音效以本地 MOSS 输出为源，使用 `tools/pv-audio/detail.py <原拟音目录> <P5 拟音目录>` 从无损分轨重建。复核时丢弃手套和锁扣尾部疑似人声片段。试听版只替换环境和动作层，保留 Ash 前三幕及 R4 临时配乐。后四幕录音、全片英文精对、配乐和主创审定待完成。
 
+## 配乐试映 01 · 2026-12-20
+
+[原位切换](https://mastercook777.github.io/skyfront/pv-review/listening/) · [停航前](https://mastercook777.github.io/skyfront/pv-review/listening/?t=67) · [机场与小队](https://mastercook777.github.io/skyfront/pv-review/listening/?t=115)。P4 录屏原声静音，四版都用同一套前三幕旁白、环境和动作声，位置按录屏对齐。A 用同一曲的两个段落，B 按回忆、战争和队友换曲，C 只伴随两段回忆。无配乐版用作对照。切换随视频时钟，首次加载未完成时停在原位。手机布局和跳播可用浏览器检查。沿用审片响度，未作平台发行母带。曲名和改编信息见[声音登记](../audio-credits.md)。独立试听，无存档写入，未替换 Studio 与 Lifeline。
+
 ## 对白剪辑与动作 P4 · 0.5.436
 
 [英文 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [连续录屏](https://mastercook777.github.io/skyfront/pv-review/acting/skyfront-p4.mp4) · [Lifeline 联调](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en)

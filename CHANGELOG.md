@@ -1,3 +1,7 @@
+## Campaign PV · Listening room 01
+
+- [Compare three scores and a dialogue and Foley cut](https://mastercook777.github.io/skyfront/pv-review/listening/) on the same P4 footage. Standalone review only. No changes to Studio, the campaign or saved progress.
+
 ## v0.5.438 — Campaign PV · From the runway to Red Span
 
 - [Watch P5](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) or [play the subtitled capture](https://mastercook777.github.io/skyfront/pv-review/p5/skyfront-p5.mp4). The passenger flight now cuts on the engine pass. An industrial rescue unit carries the rifle, and the landing leads into the ruined terminal.
