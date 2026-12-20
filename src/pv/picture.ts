@@ -8,11 +8,11 @@ import {exposure,PlateReview,portPass} from './plate-review';
 import {grasp} from './grip';
 import {perform} from './acting';
 import {service,convoy} from './service';
-import {chase,morning,contactDust,onDeck,consoleInsert,strike} from './continuity';
+import {flyby,morning,contactDust,onDeck,consoleInsert,strike} from './continuity';
 import {painted,wake} from './painted';
 import {enginePass,orePass,streetPass} from './industry';
 function passStage(n:number,review:PlateReview){
- if(n===3)return flyover(n);
+ if(n===3)return new Stage();
  if(n===23)return convoy(review.image('voyager'));
  if(n===5)return orePass();
  if(n===6)return enginePass();
@@ -170,7 +170,7 @@ export class Picture{
    else if(n===26&&p>=.42)onDeck(c,this.review!.image,p);
    else if((n===22&&t>=117.34)||n===24||n===25||(n===26&&p<.42))perform(c,n,t,this.review!.image);
    else if([7,12,14,22].includes(n))exposure(c,pass,n,p);
-   else painted(c,pass,n,p);
+   else painted(c,pass,n,p,n===17?this.review!.image('afterglow'):undefined);
   }
   else if(required(n).includes('sky')){
    plate('sky',-96-38*p,-131+68*p,1840,1035);
@@ -189,14 +189,14 @@ export class Picture{
    c.fillStyle='#091320';c.globalAlpha=.86*(1-f);c.fillRect(0,0,1600,900);c.globalAlpha=1;
    c.fillStyle='#000';c.globalAlpha=n===1?1-.17*smooth(p,.875,1):.83*(1-smooth(p,0,.43));c.fillRect(0,0,1600,900);c.globalAlpha=1;
   }
-  if(n===9||n===27||n===13)this.map!.draw(c,n,p,t,n===27?pass:undefined);
+  if(n===9||n===27||n===13)this.map!.draw(c,n,p,t,n===27?pass:undefined,this.review?.terrain());
   if(n===9&&p<.47){
    const mix=1-smooth(p,.025,.47);
    c.fillStyle='#6a9bc9';c.globalAlpha=mix*.89;c.fillRect(0,0,1600,900);c.globalAlpha=1;
    plate('cloud',-365+350*p,-308+540*p,2250,1266,mix);
   }
-  const over=pass&&n===3&&p>=.45;
-  if(over)chase(c,p,this.review!.image);
+  const over=pass&&n===3;
+  if(over)flyby(c,p,this.review!.image);
   if(pass&&n===21&&p>.59){
    const f=smooth(p,.59,.81);
    c.save();c.translate(810,763);c.scale(1,.142);
@@ -214,17 +214,30 @@ export class Picture{
   }
   if(pass&&n===3){
    plate('cloud',-410-847*p,614-335*Math.sin(p*3),2920,1643,.21);
-   const cut=Math.exp(-Math.pow((p-.45)*40,2));
-   light(c,337,516,1410,'#fff4d3'+Math.round(cut*117).toString(16).padStart(2,'0'));
+  }
+  if(pass&&n===4&&p<.19){
+   c.save();c.globalAlpha=1-smooth(p,0,.19);light(c,940,493,865,'#ffebbdad');c.restore();
   }
   if(pass&&n===23){
    plate('cloud',-180-577*p,311+61*p,2480,1395,.42);
    light(c,73,239,835,'#ffd39060');
   }
   if(pass&&n===21)contactDust(c,p);
+  if(pass&&n===26&&p>=.42){
+   const k=smooth(p,.68,.87);
+   light(c,1207,126,780,'#9ad6ff36');
+   c.save();c.globalAlpha=.48*k;
+   light(c,790,744,396,'#badaea77');
+   for(let i=0;i<52;i++){
+    const age=(p*2.6+rand(i*7))%1;
+    c.fillStyle='#f0f6ff';c.globalAlpha=.48*k*Math.sin(age*Math.PI);
+    c.fillRect(328+965*rand(i+35)+87*age,808-710*age,1.1+2*rand(i+41),2);
+   }
+   c.restore();
+  }
   if(pass&&n===20)strike(c,t);
   if([10,11,12].includes(n)&&p<.6){
-   c.save();c.globalAlpha=1-smooth(p,.32,.6);this.map!.draw(c,n,p,t);c.restore();
+   c.save();c.globalAlpha=1-smooth(p,.32,.6);this.map!.draw(c,n,p,t,undefined,this.review?.terrain());c.restore();
   }
   if(pass&&n===19&&p>.16&&p<.69){
    for(let i=0;i<84;i++){
@@ -297,7 +310,22 @@ export class Picture{
     if(pass&&p>=.25)consoleInsert(c,this.review!.image,p);
     if(!pass){plate('helmet',468,35+37*smooth(p,.12,.32),665);plate('cab',0,0,1600,900)}
    }
-   else plate('pilot',0,0,1600,900);
+   else if(pass){
+    // Hold the radio answer, then drive through the lit rails on engine pickup.
+    const run=smooth(t,171.35,174.96),z=1.036+.067*run;
+    c.save();c.translate(836,407);c.scale(z,z);
+    c.translate(-836+run*1.6*Math.sin(73*t),-407+run*2.2*Math.sin(91*t));
+    plate('pilot',0,0,1600,900);
+    c.globalCompositeOperation='screen';
+    for(let i=0;i<4;i++){
+     const x=2050-2450*(t-[169.73,171.68,172.88,173.65][i])/[1.48,1.21,.84,.64][i];
+     if(x< -450||x>2050)continue;
+     const g=c.createLinearGradient(x-314,0,x+165,112);
+     g.addColorStop(0,'#599cc600');g.addColorStop(.74,'#86deff42');g.addColorStop(1,'#e8fcff00');
+     c.fillStyle=g;c.fillRect(0,0,1600,900);
+    }
+    c.restore();
+   }else plate('pilot',0,0,1600,900);
    c.fillStyle='#011126';c.globalAlpha=(pass?.39:.74)*(1-smooth(p,.07,.72));c.fillRect(0,0,1600,900);c.globalAlpha=1;
    light(c,481,680,635,'#5ad5ff61');
    if(p>.54){c.globalAlpha=smooth(p,.54,.68);label(c,titles.mission,417,142,41);c.globalAlpha=1}

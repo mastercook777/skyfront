@@ -40,6 +40,7 @@ export class Stage{
    new T.MeshBasicMaterial({map,transparent:true,alphaTest:.035,fog:false}));
   this.billboards.push(mesh);this.world.add(mesh);return mesh;
  }
+ onRelease?:()=>void;
  private batches:T.InstancedMesh[]=[];
  animate=(p:number)=>{};
  constructor(cold=false){
@@ -90,6 +91,7 @@ export class Stage{
   this.parts.clear();return this;
  }
  dispose(){
+  this.onRelease?.();
   for(const m of this.billboards){m.material.map?.dispose();m.material.dispose();m.geometry.dispose()}
   for(const b of this.batches)b.dispose();
   for(const g of this.all)g.dispose();
@@ -106,8 +108,8 @@ export function air(s:Stage,parent=s.world,distant=false){
  const silver=0xb6c8cd,ink=0x203964,trim=0xf3a134;
  s.hull(g,pearl,[[-11.68,.02,.03,.89],[-11,.28,.25,.87],[-9,.62,.58,.73],[-7,1.02,1,.44],[-5.3,1.27,1.27,.21],[-3.6,1.43,1.46,.04],[-2.3,1.47,1.51,0],[5.65,1.47,1.51,0],[6.86,1.43,1.46,0],[7.68,1.36,1.33,-.04],[8.54,1.21,1.04,-.15],[9.23,.94,.73,-.24],[9.8,.56,.47,-.27],[10,.31,.28,-.28],[10.09,.03,.03,-.28]],40);
  // Raised dorsal fin with an inset rudder and two livery stripes.
- const tail=group(g,0,.85,-8.87);tail.rotation.x=-pi/2;
- s.hull(tail,teal,[[0,.23,2.63,.55],[.67,.19,1.99,.22],[3.4,.103,.91,-1.6],[3.88,.08,.76,-1.92],[3.94,.01,.72,-1.96]],14);
+ const tail=group(g,0,.85,-8.87);tail.rotation.x=-pi/2;tail.name='transport-fin';
+ s.hull(tail,teal,[[0,.23,2.52,-.56],[.67,.19,1.99,-.21],[3.4,.103,.91,1.56],[3.88,.08,.76,1.84],[3.94,.01,.72,1.86]],14);
  s.hull(g,0x375584,[[-4.41,.03,.03,-1.09],[-2.66,.76,.27,-1.32],[1.82,.87,.34,-1.36],[3.16,.61,.23,-1.34],[4.23,.015,.026,-1.33]],24);
  plate(g,glass,0,-1.698,.1,.034,.021,3.32);
  for(const z of [-1.06,1.44])plate(g,ink,0,-1.675,z,1.01,.047,.042);
@@ -143,8 +145,8 @@ export function air(s:Stage,parent=s.world,distant=false){
   s.hull(wing,0xd5dddc,[[.78,2.47,.405,-.11,-.11],[3.95,2.08,.313,-.08,.98],[7.2,1.49,.197,0,2.153],[11.53,.77,.097,.09,3.63],[11.9,.67,.069,.13,3.79]],20);
   // Sweep is set by section centres along the chord, in wing space.
   const tip=group(w,11.8,.68,-3.79);tip.rotation.x=-pi/2;
-  s.hull(tip,teal,[[-.14,.12,.79,0],[.22,.092,.69,-.068],[1.21,.052,.38,-.62],[1.27,.014,.34,-.67]]);
-  plate(tip,trim,.057,-.298,.621,.026,.91,.097,0,0,.02);
+  s.hull(tip,teal,[[-.14,.12,.79,0],[.22,.092,.69,-.068],[1.21,.052,.38,.53],[1.27,.014,.34,.58]]);
+  for(const sign of sides)plate(tip,trim,sign*.084,.172,.621,.021,1.034,.153,0,0,sign*.02);
   orb(w,-(k>0?0xf84c32:0x7bffda),11.81,.79,-3.16,.085,.093,.14);
   beam(w,0x8397a2,1.29,-.24,2.26,11.84,.765,-3.12,.048);
   beam(w,teal,1.04,-.37,-2.24,11.83,.763,-4.39,.067);
@@ -165,8 +167,8 @@ export function air(s:Stage,parent=s.world,distant=false){
   }
   plate(w,ink,.46,-1.622,.08,.473,.048,2.28,0,0,.21);
   plate(w,0x98acb1,.46,-1.636,.08,.415,.046,2.19,0,0,.21);
-  for(const [y,z,r,d] of [[2.8,-9.62,.18,1.53],[3.09,-9.88,.059,1.31]]){
-   box(w,r>.06?trim:pearl,.129,y,z,.043,r,d,.082);
+  for(const [y,z,r,d] of [[2.8,-9.48,.212,2.37],[3.09,-9.72,.051,2.24]]){
+   box(w,r>.06?trim:pearl,.149,y,z,.064,r,d,0);
   }
   const stab=group(w,0,.87,-8.71);stab.rotation.set(0,1.57,.108,'ZXY');
   s.hull(stab,pearl,[[0,1.37,.17,0],[3.85,.63,.089,.02,1.24],[4.74,.439,.028,.04,1.53]]);
@@ -174,6 +176,7 @@ export function air(s:Stage,parent=s.world,distant=false){
    const z=3.52-x*.49,y=-1.37+.099*x;
    const pod=group(w,x,y,z);pod.name='transport-shell';
    plate(pod,silver,0,.75,-.59,.23,.953,2.39,.173);
+   s.hull(pod,0x81929b,[[-2.44,.05,.06,1.02],[-2.12,.18,.31,.964],[-1.53,.215,.46,.89],[-.51,.174,.37,.91],[.35,.08,.11,.78]],12);
    s.hull(pod,pearl,[[-1.59,.58,.58,0],[-.88,.745,.745,0],[.48,.805,.805,0],[1.12,.78,.78,0]],28);
    s.hull(pod,teal,[[.94,.792,.792,0],[1.32,.782,.782,0],[1.43,.741,.741,0]],28);
    s.hull(pod,silver,[[1.35,.782,.782,0],[1.46,.744,.744,0],[1.48,.667,.667,0],[1.33,.636,.636,0]],28);
@@ -208,23 +211,26 @@ export function air(s:Stage,parent=s.world,distant=false){
 
 export function airways(){
  const s=new Stage();
- const routes=[[1,.61,8,-6],[-1,.28,15,-24],[1,.25,4,-46],[-1,.23,9,-58]];
+ s.fill.color.set(0xb7d8ff);s.fill.groundColor.set(0xd0a3a1);
+ s.key.position.set(28,16,-18);s.key.intensity=3.28;
+ s.scene.fog=new T.FogExp2(0xadbfe2,.009);
+ const routes=[[1,.45,8,-6],[-1,.28,15,-24],[1,.25,4,-46],[-1,.23,9,-58]];
  const fleet=routes.map(([dir,k])=>{
   const a=air(s,s.world,k<.4);a.scale.setScalar(k);
   const vapor=group(s.world);
   for(const x of [-3.61,3.61]){
-   const trail=group(vapor,x,-1,0);
+   const trail=group(vapor,x,-1,-2);
    s.hull(trail,mist,[[-460,.53,.53,0],[-37,.143,.143,0],[-7,.074,.074,0],[-1.81,.005,.005,0]],8);
   }
   vapor.scale.setScalar(k);return {a,vapor,dir};
  });
 
  s.animate=p=>{
-  s.look(-4+8*p,18,30,0,5,-14,40);
+  s.look(-4+8*p,14,30,0,5,-14,40);
   fleet.forEach(({a,vapor,dir},i)=>{
    const [,,y,z]=routes[i],slope=i%2?-.52:.38,yaw=dir*1.57+Math.atan(slope);
    const x=dir*(p-.5)*(i?82:67)+[0,15,19,-24][i];
-   a.position.set(x,y,z-x*slope);a.rotation.set(0,yaw,.12*dir,'YXZ');
+   a.position.set(x,y,z-x*slope);a.rotation.set(-.046,yaw,(.13-.22*smooth(p,.25,.88))*dir,'YXZ');
    vapor.position.copy(a.position);vapor.rotation.copy(a.rotation);
   });
  };

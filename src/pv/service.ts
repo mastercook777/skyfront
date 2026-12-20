@@ -1,4 +1,7 @@
 import * as T from 'three';
+import {dockVanguard,createTransfer} from '../hangar-transfer';
+import {finishFrame} from './alloy';
+import {departureAt} from '../departure-time';
 import {createVanguardMech,createVanguardAircraft,createVanguardBridge,createVanguardEscorts,poseVanguardMech} from '../vanguard-production';
 import {poseAircraft} from '../vehicle';
 import {group,Stage,sides,city,rand} from './stage';
@@ -181,7 +184,8 @@ export function service(n:number,review=false){
   };
   return s;
  }
- const mech=createVanguardMech(),plane=createVanguardAircraft(),body=group(g);
+ if(review&&n===26)return flightLine(s);
+ const mech=createVanguardMech(review),plane=createVanguardAircraft(),body=group(g);
  body.add(mech.root,plane);const transform=createVanguardBridge(plane,mech,body);
  poseVanguardMech(mech,0,0,1,null);transform.update(1);
  if(n===22){
@@ -189,6 +193,13 @@ export function service(n:number,review=false){
  }
  if(n===21){
   const wings=createVanguardEscorts(),tracers=group(g);
+  if(review)s.onRelease=finishFrame(body);
+  if(review){
+   s.key.color.set(0xffb478);s.key.position.set(-7,3,-11);s.key.intensity=4.25;
+   s.fill.color.set(0x8893ad);s.fill.intensity=1.25;s.fill.groundColor.set(0x584243);
+   const bounce=new T.PointLight(0xff8345,0,16);g.add(bounce);
+   bounce.name='apron-flare';
+  }
   for(const w of wings)g.add(w);
   if(!review){
    city(s,-50,[0x67575b,0x4e5a66,0x856451],-4);
@@ -202,26 +213,19 @@ export function service(n:number,review=false){
     const land=smooth(p,.756,.802)*(1-smooth(p,.806,.927));
     body.position.y+=3.2*(1-smooth(p,.38,.8))-.25*land;
     body.rotation.x=.14*land;
+    const bounce=g.getObjectByName('apron-flare') as T.PointLight;
+    bounce.position.set(-3,1,body.position.z+4);
+    bounce.intensity=114*land;
    }body.rotation.y=.23-.57*p;
    poseAircraft(plane,f,21,p*5000,true);poseVanguardMech(mech,p*4,0,f,null);transform.update(f);
    wings.forEach((w,i)=>{poseAircraft(w,0,22,p*5000,true);w.position.set(sides[i]*(5+p*19),height+2+p*12,62*p-31)});
    tracers.position.set(7*p,18*p,18*p);
-   s.look(6-11*p,height+1.29,body.position.z+12+p*3,0,height+1.56+(review?1.22*smooth(p,.53,.91):0),body.position.z,41-14*p-(review?7*smooth(p,.5,.95):0));
-  };
-  return s;
- }
- if(review&&n===26){
-  const power=new T.PointLight(0x73cbff,0,13);
-  power.position.set(-2,6,3);g.add(power);
-  s.key.position.set(-3,9,1);s.fill.groundColor.set(0x394362);
-  body.scale.setScalar(1.51);body.rotation.y=-.22;
-  s.animate=p=>{
-   const u=smooth(p,.42,.93),start=smooth(p,.46,.8);
-   s.look(-2+4*u,4.6-2.1*u,9+12.7*u,0,5.11-1.01*u,0,36);
-   s.key.intensity=.47+1.9*start;s.fill.intensity=.53+.87*start;
-   power.intensity=start*19;
-   mech.head.rotation.y=.14-.18*smooth(p,.72,.93);
-   mech.head.rotation.x=.135*(1-smooth(p,.67,.89));
+   // Track the centre of mass through the unfold. The nose and antennae
+   // rise above the flight axis before the feet take the landing load.
+   const travel=review?1-smooth(p,.53,.79):0;
+   s.look(6-11*p,height+1.29,body.position.z+12+p*3,0,
+    height+1.56+1.66*travel+(review?1.22*smooth(p,.53,.91):0),
+    body.position.z,41-14*p+3.8*travel-(review?7*smooth(p,.5,.95):0));
   };
   return s;
  }
@@ -250,6 +254,81 @@ export function service(n:number,review=false){
   power.intensity=n===26?23*smooth(p,.58,.91):8;
   if(n===26)s.look(-2+5*u,3.5-1.12*u,10+10.8*u,0,4.11,0,36);
   else s.look(-4+p*2,3.21,11,0,3,0,49);
+ };
+ return s;
+}
+// Use the production transfer and departure clocks, stopping on the lock.
+// The handoff to the mission still owns ignition and the flight out of the tube.
+export function memoryDock(p:number){
+ const seconds=Math.max(0,p-.42)*13;
+ const time=Math.min(6.11,seconds*1.045);
+ const cue=departureAt(time,false);
+ return {cue,seconds,form:Math.min(2.48,cue.form)};
+}
+function flightLine(s:Stage){
+ const root=group(s.world),sled=group(root),follower=group(root);
+ root.scale.setScalar(1.51);
+ const unit=dockVanguard(s.scene,true);
+ // Reparent both poses onto our miniature set and use its own light rig.
+ root.add(unit.mech.root,unit.plane);
+ const transfer=createTransfer(unit,{sled,follower});
+ // Carriage and rails share a common receiver, with a visible web down to
+ // the deck. The travelling foot rests and hardware belong to the sled.
+ s.box(sled,0x293849,0,-.26,0,4.1,.38,3.4);
+ s.box(sled,0x101c2b,0,-.49,0,3.94,.13,3.37);
+ for(const side of sides)s.box(sled,0x1e2d3a,1.69*side,-.674,0,.57,.33,3.3);
+ for(const side of sides){
+  s.box(sled,steel,side*1.34,-.23,1.736,1.22,.15,.07);
+  s.box(sled,-0xffb357,side*1.34,-.224,1.782,.53,.042,.032);
+  for(let i=0;i<6;i++)s.box(sled,0xdda143,side*(.18+.079*i),-.24,1.721,.047,.18,.033,0,0,-.41);
+  s.box(follower,0x2c3849,side*1.68,-.54,5.48,.52,.82,14.85);
+  s.box(follower,0x202736,side*1.67,-.21,5.48,.63,.24,14.9);
+  for(let j=0;j<14;j++){
+   const z=-1+j*1.03;
+   s.box(follower,0xb6a789,side*1.66,-.22,z,.66,.054,.38);
+   s.box(follower,0x536274,side*1.68,-.54,z,.578,.4,.68);
+   s.box(follower,0x101824,side*1.68,-.54,z,.613,.23,.59);
+   s.box(follower,-0xeca553,side*1.68,-.54,z,.623,.032,.38);
+  }
+  s.box(follower,0xb37d3e,side*1.68,-.51,12.92,.48,.056,.08);
+  for(let i=0;i<11;i++){
+   const z=.65+1.16*i;
+   s.box(follower,dark,side*1.66,-.81,z,.8,.65,.27);
+   s.box(follower,0x768090,side*1.66,-.79,z,.86,.065,.28);
+  }
+ }
+ s.box(follower,0x131b29,0,-1.08,5.4,4.37,.17,15.2);
+ for(let j=0;j<31;j++)s.box(follower,0x34455a,0,-.98,12.8-.49*j,3.5,.02,.24);
+ const release=finishFrame(root);
+ s.onRelease=()=>{release();transfer.dispose()};
+ const power=new T.PointLight(0x83d7ff,0,19);
+ const rim=new T.DirectionalLight(0x9bcfff,2.58);
+ const warning=new T.PointLight(0xff6328,0,14);
+ rim.position.set(4,2,-7);
+ s.scene.add(rim,power,warning);s.fill.groundColor.set(0x182746);
+ s.key.color.set(0xffefd0);
+ for(const k of sides){
+  for(const x of [1.68,1.87]){
+   s.box(follower,steel,x*k,-.09,5.48,.148,.195,14.85);
+   s.box(follower,dark,x*k,-.22,5.48,.31,.18,14.85);
+  }
+  for(let i=0;i<9;i++)s.box(follower,-0xe89749,2.06*k,-.14,i*1.32,.078,.034,.54);
+ }
+ s.animate=p=>{
+  const {cue,seconds:d,form}=memoryDock(p);
+  transfer.sample('vanguard',form,cue.height);
+  const u=smooth(d,.4,6.7),rise=cue.height*1.51,z=transfer.pose.z*1.51;
+  follower.position.y+=cue.height;
+  // The lens rides the lift at a slight lag, with the rear wall sliding past.
+  root.position.y=-rise*.81-1.064-.56*(1-smooth(d,3.22,5.58));
+  const powerOn=smooth(d,1.87,3.5),focus=smooth(d,4.9,6.6);
+  unit.mech.head.rotation.set(.132*(1-focus),.31-.37*focus,0);
+  const lookY=5.54-1.8*u+.56*Math.sin(Math.PI*u);
+  s.look(-4.36+6.64*u,5.74-4.04*u,z+6.41+15.95*u,0,lookY,z,33.4);
+  s.key.position.set(-5+7*u,9,3.5);s.key.intensity=.79+1.11*powerOn;
+  s.fill.intensity=.45+.54*powerOn;
+  power.position.set(-2,7.8-1.21*focus,z+2.6);power.intensity=powerOn*12;
+  warning.position.set(3,4.8,z+1.9);warning.intensity=cue.red*36;
  };
  return s;
 }

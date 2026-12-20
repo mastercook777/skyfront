@@ -335,19 +335,19 @@ test('painted review follows the ore, factory, sea and street cues and keeps the
  }
 });
 
-test('P5 flyby, runway, carrier and cockpit survive non-linear review with the new Foley',async({page})=>{
+test('P6 flyby, runway, carrier and cockpit survive non-linear review with the new Foley',async({page})=>{
  test.setTimeout(120000);
  const received=new Set<string>(),errors:string[]=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.on('response',r=>{
-  if(!r.url().includes('/pv-review/p5/'))return;
+  if(!/\/pv-review\/p[56]\//.test(r.url()))return;
   if(r.ok())received.add(new URL(r.url()).pathname.split('/').pop()!);
   else errors.push(r.url());
  });
  await page.goto(new URL('campaign-pv-studio.html?plates=1&lang=en&shot=03',base).href);
  const canvas=page.locator('canvas');
  await expect(canvas).toHaveAttribute('data-shot','03',{timeout:45000});
- for(const [t,asset] of [[12,'liner'],[114,'apron'],[121,'voyager'],[148,'dock'],[158,'span'],[167,'throttle'],[12,'dawn']] as const){
+ for(const [t,asset] of [[12,'passenger'],[49,'terrain'],[93,'afterglow'],[114,'apron'],[131,'offer'],[121,'voyager'],[148,'dock'],[158,'span'],[167,'throttle'],[12,'dawn']] as const){
   await page.locator('#scrub').evaluate((el:HTMLInputElement,v)=>{
    el.value=String(v);el.dispatchEvent(new Event('input',{bubbles:true}));
   },t);

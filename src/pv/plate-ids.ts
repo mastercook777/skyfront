@@ -5,16 +5,21 @@ export const plateIDs:Record<number,string[]>={
 };
 // Original pairs remain available to the P1 archive. Only plates=1 uses this list.
 export const actingIDs:Record<number,string[]>={
- 2:['dawn'],3:['dawn','liner'],5:['CG02','dawn'],
- 21:['apron'],22:['CG12','witness'],23:['dawn','voyager'],
- 24:['rail','bayClean','CG13b','arms'],
+ 2:['dawn'],3:['dawn','passenger'],5:['CG02','dawn'],
+ 17:['CG10','afterglow'],21:['apron'],22:['CG12','witness'],23:['dawn','voyager'],
+ 24:['rail','bayClean','CG13b','offer','arms'],
  25:['RoseConsole','keys','bridgeClean','turn'],
  26:['bayClean','lift','don','between','dock'],27:['span'],28:['CG15c','throttle']
 };
 const details=new Set(['dawn','liner','apron','voyager','dock','span','throttle']);
 const cels=new Set(Object.values(actingIDs).flat().filter(k=>!k.startsWith('CG')));
-export const reviewIDs=(n:number)=>actingIDs[n]??plateIDs[n]??[];
-export const platePath=(id:string)=>'./pv-review/'+(details.has(id)?'p5':cels.has(id)?'acting':(['CG04','CG08','CG12'].includes(id)?'r2':'plates'))+'/'+id+'.webp';
+const direction=new Set(['terrain','passenger','offer','afterglow']);
+export const needsMap=(n:number)=>n>=9&&n<=13||n===27;
+export function reviewIDs(n:number){
+ const list=actingIDs[n]??plateIDs[n]??[];
+ return needsMap(n)?[...list,'terrain']:list;
+}
+export const platePath=(id:string)=>'./pv-review/'+(direction.has(id)?'p6':details.has(id)?'p5':cels.has(id)?'acting':(['CG04','CG08','CG12'].includes(id)?'r2':'plates'))+'/'+id+'.webp';
 export function pose(n:number,p:number){
  const ids=plateIDs[n];
  if(!ids)return;

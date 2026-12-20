@@ -13,7 +13,8 @@ export function line(c:C,x:number,y:number,a:number,b:number,color:string,w=1){
  c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke();
 }
 const points=[[80,109],[190,17],[374,96],[535,44],[785,24],[924,76],[1145,95],[1328,172],[1540,189],[1491,359],[1530,545],[1322,731],[1121,672],[950,774],[733,798],[765,703],[961,611],[1057,509],[986,383],[845,399],[681,323],[576,307],[398,394],[330,522],[455,642],[619,658],[571,792],[388,730],[132,821],[94,682],[198,583],[118,480],[224,342],[121,312],[203,166]];
-const ports=[[356,524],[442,376],[596,326],[863,416],[1015,503],[862,651],[620,690],[680,557],[510,483]];
+// Project the harbours at river mouths in the 1600 x 900 camera gate.
+const ports=[[334,530],[441,361],[634,313],[813,389],[1051,495],[923,623],[628,679],[497,648],[754,693]];
 const tones=['#92cef8','#da8051','#5fdabe'];
 export function atlas(){
  const land=new Path2D();let seed=0;
@@ -44,19 +45,39 @@ export function atlas(){
   const g=regions.createRadialGradient(x,y,r*.28,x,y,r);g.addColorStop(0,tones[i]);g.addColorStop(1,tones[i]+'00');regions.fillStyle=g;regions.fillRect(0,0,1600,900);
  }
  const layers={ocean:1,relief:1,regions:1,ports:1,routes:1,text:1};
- return {layers,draw(c:C,n:number,p:number,t:number,span?:HTMLImageElement){
+ return {layers,draw(c:C,n:number,p:number,t:number,span?:HTMLImageElement,terrain?:HTMLImageElement){
   const a=smooth(p,0,.55),zoom=n===9?3.2-2.2*smooth(p):n===13?1.35-.35*a:n===27?1+3*smooth(p,0,.56):1+.45*a;
-  const x=n===9?685+115*smooth(p):n===10?800-214*a:n===11?580+454*a:n===12?1010-288*a:800;
-  c.save();c.fillStyle='#081d2e';c.fillRect(0,0,1600,900);c.translate(800,450);c.scale(zoom,zoom);c.translate(-x,-450);
+  const x=n===9?685+115*smooth(p):n===10?800-214*a:n===11?800+221*a:n===12?800-78*a:n===27?800-109*a:800;
+  const y=n===12?450+106*a:n===10||n===11?450-76*a:n===27?450+63*a:450;
+  c.save();c.fillStyle='#081d2e';c.fillRect(0,0,1600,900);c.translate(800,450);c.scale(zoom,zoom);c.translate(-x,-y);
   const alpha=c.globalAlpha;
-  for(const [key,ctx] of [['ocean',sea],['relief',relief],['regions',regions]] as const){
+  if(terrain&&layers.ocean&&layers.relief){
+   c.drawImage(terrain,0,0,1600,900);
+   c.fillStyle='#00142342';c.fillRect(0,0,1600,900);
+   // Plate graticule stays below aviation ink. Accent port chains, not territory.
+   for(let i=0;i<1600;i+=100)line(c,i,0,i,900,'#d7faff16',.8);
+   for(let j=0;j<900;j+=100)line(c,0,j,1600,j,'#d7faff16',.8);
+   if(layers.regions)for(const [i,[u,v]] of ports.entries()){
+    const region=i<3?0:i<5?1:2;
+    const hot=n===region+10;
+    const ink=['#a3d9ff','#ffc789','#88ffdf'][region];
+    const g=c.createRadialGradient(u,v,1,u,v,hot?62:23);
+    g.addColorStop(0,ink+(hot?'aa':'55'));g.addColorStop(1,ink+'00');
+    c.fillStyle=g;c.fillRect(u-64,v-64,128,128);
+    if(hot){
+     c.strokeStyle=ink;c.lineWidth=1.55;c.beginPath();
+     c.arc(u,v,16+9*smooth(p,.03,.44),0,7);c.stroke();
+    }
+   }
+  }else for(const [key,ctx] of [['ocean',sea],['relief',relief],['regions',regions]] as const){
    c.globalAlpha=alpha*layers[key]*(key==='regions'?(n===9?.67*smooth(p,.66,1):.67):1);
    c.globalCompositeOperation=key==='regions'?'overlay':'source-over';c.drawImage(ctx.canvas,0,0);
   }
   c.globalCompositeOperation='source-over';
   const outage=n===27&&p>.17||n===13&&t>=72.91;
-  c.globalAlpha=alpha*layers.routes;
-  for(const [i,j] of [[0,4],[0,7],[1,2],[3,4],[6,7],[1,8],[7,4],[8,7],[2,3],[1,3],[4,5],[5,6],[0,8]]){
+  const reveal=n===9?smooth(p,.32,.73):1;
+  c.globalAlpha=alpha*layers.routes*reveal;
+  for(const [i,j] of [[0,4],[0,7],[1,2],[3,4],[6,7],[1,8],[7,4],[8,7],[2,3],[1,3],[4,5],[5,8],[0,8]]){
    const [u,v]=ports[i],[b,d]=ports[j];
    if(i===0&&j===4&&outage){
     const a=n===27?1:smooth(t,72.91,73.48),gap=.055*a;
@@ -70,10 +91,12 @@ export function atlas(){
     c.beginPath();c.arc(x(.5),y(.5),a*25,0,7);c.stroke();c.restore();
     continue;
    }
-   line(c,u,v,b,d,i===0&&j===4?'#eaffff':'#9adcf99c',1.4);
+   const primary=i===0&&j===4;
+   line(c,u,v,b,d,'#0010229c',primary?6:3);
+   line(c,u,v,b,d,primary?'#f4fcff':'#a0d8fca4',primary?2.55:1.25);
    trace(c,u,v,b,d,t*.13+i*.17);
   }
-  c.globalAlpha=alpha*layers.ports;
+  c.globalAlpha=alpha*layers.ports*reveal;
   for(const [x,y] of ports){
    c.strokeStyle='#a9fff3';c.lineWidth=1.4;c.beginPath();c.arc(x,y,8+Math.sin(t*2+x)*3,0,7);c.stroke();
    c.fillStyle='#fff';c.fillRect(x-3,y-3,6,6);
@@ -81,10 +104,18 @@ export function atlas(){
   if((n!==9||p>.76)&&n!==27){
    c.globalAlpha=alpha*layers.text*(n===9?smooth(p,.76,1):1);
    ['AURORA','MERIDIAN','FREE PORTS'].forEach((v,i)=>{
-    const anchor=[352,1157,1005][i];
-    if(Math.abs(anchor-x)*zoom<630)label(c,v,anchor,[229,287,631][i],n===10+i?41:30,['#e4f5ff','#ffe2bd','#abfff8'][i]);
+    if(n>=10&&n<=12&&n!==10+i)return;
+    const anchor=[352,1157,1073][i];
+    if(Math.abs(anchor-x)*zoom<630){
+     const active=n===10+i,cy=[222,253,673][i],ink=['#d4eeff','#ffdbac','#acffde'][i];
+     c.save();c.shadowBlur=9;c.shadowColor='#000811';
+     c.fillStyle='#031424ac';const w=(active?46:36)*v.length*.71+28;
+     c.fillRect(anchor-w/2,cy-34,w,47);
+     line(c,anchor-w/2,cy+13,anchor+w/2,cy+13,ink,active?3:1);
+     label(c,v,anchor,cy,active?41:31,ink);c.restore();
+    }
    });
-   label(c,'I N N E R   S E A',687,468,19,'#9dc6d5');
+   label(c,'I N N E R   S E A',670,453,20,'#d1eafc');
   }
   c.restore();
   if(n===27&&p>.29)tactical(c,p,span);
@@ -96,11 +127,15 @@ function tactical(c:C,p:number,span?:HTMLImageElement){
   const f=smooth(p,.29,.91),scale=1+.157*f;
   c.translate(800,399);c.scale(scale,scale);c.translate(-783+43*f,-393);
   c.drawImage(span,0,0,1600,900);
-  c.fillStyle='#031c32aa';c.fillRect(0,0,1600,900);
-  c.fillStyle='#000e1c90';c.fillRect(0,0,1600,248);c.fillRect(0,509,1600,391);
+  c.fillStyle='#031c3245';c.fillRect(0,0,1600,900);
+  c.fillStyle='#000e1c54';c.fillRect(0,0,1600,248);c.fillRect(0,509,1600,391);
   for(let i=0;i<1600;i+=44){line(c,i,0,i,900,'#a3cfff19',1);line(c,0,i,1600,i,'#a3cfff19',1)}
   const stopped=smooth(p,.36,.61),front=428+154*stopped;
   line(c,0,397,front,397,'#9ce4fc',3);
+  // A thin pulse searches for a crossing, then dies on the western approach.
+  const probe=front+(646-front)*((p*7)%1);
+  line(c,front,397,probe,397,'#ffce73',2);
+  for(const x of [688,770,854])line(c,x-11,397,x+11,397,'#ff7554a6',3);
   for(let i=0;i<5;i++){
    const x=front-55*i;
    c.fillStyle='#192433';c.fillRect(x-43,390,48,22);

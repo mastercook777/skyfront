@@ -6,6 +6,20 @@
 
 制作人已于 2026-12-21 授权后续 PV 试听版自动推送。核对曲目授权、署名与声画同步后，沿用独立审片入口推送至 main，验证 GitHub Pages 实际播放并交付直达链接，无需逐版确认。保留原版对照，正式游戏与 Studio 采用哪一版仍由制作人选定。
 
+## 导演修订 P6 · 0.5.439
+
+[完整审片](https://mastercook777.github.io/skyfront/pv-review/p6/skyfront-p6.mp4) · [逐镜 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en) · [四份新增原画](https://mastercook777.github.io/skyfront/pv-review/p6/art.json)
+
+- [一　天空与舷窗](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=01)。开场三次改变观察方向，机腹、俯视和客舱很难被看成同一次飞行。撤掉俯拍反打，让同一架四发客机从左向右掠过，窗线上掠过的反光接到舷窗内的机翼。
+- [二　航线与工厂](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=05)。近处客机在云前显得过白，垂尾的后掠也错了。修正垂尾和翼梢，拉开机群景深。矿车、吊架、港口和仰头的孩子沿用现有配音切点。工厂吊装的重量感仍值得复核。
+- [三　内海与三方](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=09)。三块渐变很难解释各地为何依赖同一片海。沿原海岸轮廓重新绘制地形，港口落在河口和海湾。分区时让位于当前地名，最后拉回全图，让观众看到哪条航路先断。
+- [四　从停航到开火](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=14)。原版爆声抵达时，海面早已恢复平静。现在先让火光照亮云底和海面，再让压力波穿过海湾。93.51 秒爆声抵岸，镜头受冲击后回稳，远方保留火线。
+- [五　救援、改装与驾驶员](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=19)。举梁和持枪都由工程机完成。主角机落在逆光里，灯光和扬尘把它压回跑道。变形时装甲轮廓和远处原画仍有质感差异。
+- [六　战友与信念](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=23)。缩短 Ash 笑脸的停格。先看战友伸出拳头，再看两人回应。保留 Rose 敲键、停手和转头。戴盔后接正式出击的托架滑移、升降和锁定，镜头停在出发之前。
+- [七　赤桥与呼叫](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=27)。桥面原来被深色底遮住，车队像漂浮的图标。现在能看见桥下的水和西侧受阻的道路。驾驶舱灯光随引擎接管，实际弹射留给任务。
+
+画面沿用 175 秒时间轴和 P5 的 14 条环境、动作分轨。片头近景使用分层外景原画，后续过境、拉升和伴飞沿用修正后的三维模型。地图底稿来自既有海岸控制点，地形仅用于叙事试映，未划定国境。爆炸沿用第 17 镜的居民视角，武器属性未定。第 26 镜复用出击时钟和托架控制器，升降终点锁定人形，未改游戏资产或运行时。旧剪辑和试听室保留。
+
 ## 七幕精修 P5 · 0.5.438
 
 [英文 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [连续录屏](https://mastercook777.github.io/skyfront/pv-review/p5/skyfront-p5.mp4) · [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en) · [原画记录](https://mastercook777.github.io/skyfront/pv-review/p5/art.json) · [分轨记录](https://mastercook777.github.io/skyfront/pv-review/p5/foley.json)

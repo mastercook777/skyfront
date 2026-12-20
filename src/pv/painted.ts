@@ -58,26 +58,73 @@ function windowSeat(c:C,img:HTMLImageElement,p:number){
  glow(c,1130-189*p,506,142,'#fff2b9',.55*Math.sin(Math.PI*p));
  c.restore();
 }
-function horizon(c:C,p:number){
- const flash=Math.exp(-Math.abs(p-.28)*33),tail=p<.28?0:Math.exp(-8*(p-.28));
- const x=916,y=451;
+// The light leads the location recording. The camera is bolted to the house,
+// so it does not move until the pressure front actually reaches the street.
+export function impactAt(t:number){
+ const elapsed=Math.max(0,t-93.51),v=Math.exp(-4.65*elapsed);
+ return {dx:v*(13*Math.sin(65*elapsed)-6*Math.sin(97*elapsed)),
+  dy:v*(-24*Math.sin(48*elapsed)-7*Math.sin(117*elapsed)),
+  roll:v*.011*Math.sin(43*elapsed),front:smooth(t,91.48,93.52)};
+}
+function horizon(c:C,img:HTMLImageElement,p:number,fire?:HTMLImageElement){
+ const t=90+5*p,dt=t-91.4;
+ const {dx,dy,roll,front}=impactAt(t);
+ c.save();c.translate(800+dx,450+dy);c.rotate(roll);c.scale(1.077,1.077);c.translate(-800,-450);
+ c.drawImage(img,0,0,1600,900);
+ const x=909,y=453;
+ if(dt<0){c.restore();return}
+ if(fire){
+  c.globalAlpha=smooth(dt,0,.19);c.drawImage(fire,0,0,1600,900);c.globalAlpha=1;
+ }
+ const flash=Math.exp(-dt*7.8),residual=Math.exp(-dt*1.56);
  c.save();c.globalCompositeOperation='screen';
- glow(c,x,y,580,'#ff884c',.68*flash+.21*tail);
- glow(c,x,y,168,'#ffae50',.94*flash+.28*tail);
- c.save();c.translate(x,y);c.scale(1,.078);
- glow(c,0,0,469,'#fff5db',flash);c.restore();
- for(let i=0;i<220;i++){
-  const f=rand(i+76),w=7+f*114;
-  c.fillStyle='#ffc479';c.globalAlpha=(.6*flash+.21*tail)*(1-f);
-  c.fillRect(x+w*(rand(i+441)-.5)+5*Math.sin(i+34*p),y+f*239,3+rand(i+200)*24,1.1);
+ glow(c,x,y,1230,'#ffefe0',.93*flash+.22*residual);
+ glow(c,x,395,653,'#ff7839',.61*residual);
+ // A low rolling bank of smoke lit from within. No view of the firing side.
+ c.save();c.beginPath();c.rect(0,0,1600,y+1);c.clip();
+ const grow=.18+.82*(1-Math.exp(-dt*2.39));
+ for(let i=0;i<65;i++){
+  const offset=(rand(52+i)-.5)*2,r=(18+rand(i+713)*38)*grow;
+  const u=x+offset*212*grow,v=y-(1-offset*offset)*(16+rand(i+317)*61)*grow-8*dt;
+  glow(c,u,v,r,'#ff923e',(.28+rand(i+27)*.4)*residual);
+ }
+ glow(c,x,y-12,205*grow,'#ffe8ac',Math.min(1,.22+residual));
+ glow(c,x,y,92*grow,'#fffde9',Math.min(1,residual*2.1));
+ c.restore();
+ c.save();c.translate(x,y);c.scale(1,.062);
+ glow(c,0,0,910,'#fff5db',.88*flash+.33*residual);c.restore();
+ for(let i=0;i<330;i++){
+  const f=rand(i+76),w=36+f*224;
+  c.fillStyle='#ffc479';c.globalAlpha=(.41*flash+.55*residual)*(1-f);
+  c.fillRect(x+w*(rand(i+441)-.5)+5*Math.sin(i+34*p),y+f*213,3+rand(i+200)*30,1.5);
+ }
+ // The near side of the pressure ring races across the bay.
+ const u=front*front,r=12+u*1124;
+ if(front>0&&t<93.65){
+  c.save();c.beginPath();c.moveTo(345,508);c.lineTo(617,508);c.lineTo(617,453);c.lineTo(1600,453);c.lineTo(1600,600);c.lineTo(836,688);c.lineTo(345,571);c.closePath();c.clip();
+  c.globalAlpha=.44*smooth(dt,0,.27)*(1-smooth(t,93.35,93.61));
+  for(let i=0;i<12;i++){
+   c.strokeStyle=i===0?'#fff6cd':'#ffd9b51b';c.lineWidth=i===0?2.5:6;
+   c.beginPath();c.ellipse(x,y,r*(1-.014*i),r*(.198-.004*i),0,0,Math.PI);c.stroke();
+  }
+  c.restore();
  }
  for(const [u,v,w,h] of [[89,102,51,87],[175,140,26,88],[74,278,59,89],[174,278,23,78],[69,534,71,134],[174,520,23,87],[235,457,23,55]]){
-  c.globalAlpha=.35*flash+.09*tail;c.fillRect(u,v,w,h);
+  c.fillStyle='#ffd699';c.globalAlpha=.53*flash+.18*residual;c.fillRect(u,v,w,h);
  }
- c.restore();
+ c.restore();c.restore();
+ if(t>=93.51){
+  const d=t-93.51;
+  glow(c,680,535,1180,'#e0d9bb',.23*Math.exp(-5*d));
+  for(let i=0;i<87;i++){
+   const a=rand(i+129);c.fillStyle='#0b1522';c.globalAlpha=.8*(1-smooth(d,.33,1.31));
+   c.fillRect(194+rand(i+382)*1299+d*222*(a-.3),657+rand(i)*269-527*a*d+366*d*d,1+a*6,2+a*3);
+  }
+  c.globalAlpha=1;
+ }
+ c.fillStyle='#020611';c.globalAlpha=smooth(t,94.67,95);c.fillRect(0,0,1600,900);c.globalAlpha=1;
 }
-
-export function painted(c:C,img:HTMLImageElement,n:number,p:number){
+export function painted(c:C,img:HTMLImageElement,n:number,p:number,fire?:HTMLImageElement){
  c.save();
  const lens=(z:number,x=.5,y=.5)=>c.drawImage(img,(1-z)*1600*x,(1-z)*900*y,1600*z,900*z);
  if(n===4)windowSeat(c,img,p);
@@ -107,7 +154,7 @@ export function painted(c:C,img:HTMLImageElement,n:number,p:number){
    line(c,x,y,x-4,y+16,'#e9ffff36',.9);
   }
  }
- if(n===17){lens(1);horizon(c,p)}
+ if(n===17)horizon(c,img,p,fire);
  if(n===19){
   lens(1+.08*smooth(p,.38,1),.69,.56);
   dust(c,p,178);glow(c,213,135,455,'#ffcf72',.43);

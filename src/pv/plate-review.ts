@@ -125,6 +125,7 @@ export class PlateReview{
   if(!id||!reviewIDs(n).every(k=>this.ready.has(k)))return;
   return this.images.get(id);
  }
+ terrain(){return this.ready.has('terrain')?this.images.get('terrain'):undefined}
  image=(id:string)=>this.images.get(id)!;
  retain(n:number){
   // Keep animation pairs together. Re-decoding an evicted plate is safe on reverse seek.

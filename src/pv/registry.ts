@@ -19,7 +19,7 @@ export function asset(id:string){
  return {id,version:!legacy&&id==='SFX'?'PV-R2':'PV-R1',source:reuse[id]??(id.startsWith('CG')?'引擎重构 · 待独立原画':'程序候选 · 待审'),shots:related.map(s=>s.id),fallback:'航路图',seconds:related.reduce((v,s)=>v+s.end-s.start,0)};
 }
 const acting:Record<number,string>={
- 3:'仰拍迎头至跟尾 · 四发运输机过顶',
+ 3:'四发客机单次掠过 · 反光接舷窗',
  5:'云上航线交汇 · 切东方运矿列车',
  19:'五指合拢 · 液压起重 / 吊索接力后伸手',
  20:'同一工程机翻腕锁握 · 枪托抵肩 / 瞄准与后坐',
@@ -28,13 +28,18 @@ const acting:Record<number,string>={
  27:'赤桥断路 · 车队滞留西岸',
  28:'驾驶舱 · 手握推杆 / 目光落定',
  22:'战场烟尘散开 · 塔台映入 Ash 的面罩',
- 24:'双人中景 · 过肩看向 Ash / 笑容与碰拳',
+ 24:'栏边对视 · Ash 短笑 / 战友邀拳 / 回应',
  25:'侧面中景 · 按键、停手、转头与微笑',
- 26:'徽章拉开 · 双手戴盔抬眼 / 机库通电'
+ 26:'徽章拉开 · 双手戴盔抬眼 / 托架滑行与锁定'
 };
 export function setup(s:Shot,review=false){
  return {shot:s.id,frame:'1920 × 1080',bleed:[3,5,7,8,9,11,16,23].includes(+s.id)?'两侧各 35%':'四边各 12%',light:+s.id===19?'左后':+s.id===17?'海平线':'左上',axis:(review&&acting[+s.id])||setups[+s.id-1],assets:s.ids.map(id=>{
   const a=asset(id);
+  if(review&&id==='MAP')return {...a,version:'PV-P6',source:'地形原画 · 港口与动态航线'};
+  if(review&&s.id==='17'&&id==='CG10')return {...a,version:'PV-P6',source:'内海余焰 · 延迟冲击波'};
+  if(review&&s.id==='03'&&id==='AIR')return {...a,version:'PV-P6',source:'客机分层原画与引擎'};
+  if(review&&s.id==='24'&&id==='CG13')return {...a,version:'PV-P6',source:'双人正反打与碰拳'};
+  if(review&&s.id==='26'&&id==='RIG')return {...a,version:'PV-P6',source:'Vanguard 近景与正式出击托架'};
   if(review&&s.id==='20'&&id==='RIG')return {...a,version:'PV-P5',source:'工程机改装型 · 单目测量仪与承力枪托'};
   if(review&&acting[+s.id]&&['CG12','CG13','CG14','CG15','RIG','RESCUE'].includes(id)&&!(id==='RIG'&&s.id==='26'))
    return {...a,version:[19,25].includes(+s.id)?'PV-P2':'PV-P3',source:id.startsWith('CG')?'分帧演出 · 待审':'机械手近摄 · 待审',fallback:'本镜原剪辑'};

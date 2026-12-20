@@ -3,7 +3,9 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {frame,exposures,insert,salute} from './acting';
 import {platePath,reviewIDs} from './plate-ids';
-import {curtain} from './painted';
+import {curtain,impactAt} from './painted';
+import {memoryDock} from './service';
+import {air,Stage} from './stage';
 import {grasp,motion,gripTiming} from './grip';
 
 const hashPlate=id=>createHash('sha256').update(readFileSync('public/pv-review/acting/'+id+'.webp')).digest('hex');
@@ -69,8 +71,8 @@ it('pivots into a vertical grip, locks the lower fingers, and pulls the trigger 
  expect(sample(110.7)).toBeCloseTo(rest);
  s.dispose();
 });
-it('connects the tower to Ash, holds one reaction, then makes and releases contact',()=>{
- expect(reviewIDs(24)).toEqual(['rail','bayClean','CG13b','arms']);
+it('connects the tower to Ash, cuts to the offered fist, then makes and releases contact',()=>{
+ expect(reviewIDs(24)).toEqual(['rail','bayClean','CG13b','offer','arms']);
  expect(insert('witness',117.61)).toEqual(['witness',1]);
  expect(insert('witness',118.6)).toEqual(['witness',3]);
  const gap=t=>salute(t,true).x-salute(t,false).x;
@@ -103,4 +105,34 @@ it('covers the frame change between the landing and the broken terminal',()=>{
  expect(curtain(115)).toBe(0);
  for(const t of [116-1/24,116,116+1/30])expect(curtain(t)).toBe(1);
  expect(curtain(116.75)).toBe(0);
+});
+
+it('holds the shore camera until the blast arrives, then damps it on either seek direction',()=>{
+ const hit=impactAt(93.54);
+ for(const t of [90,91.41,93.49,93.51])expect(Math.abs(impactAt(t).dx)+Math.abs(impactAt(t).dy)+Math.abs(impactAt(t).roll)).toBe(0);
+ expect(Math.abs(hit.dy)).toBeGreaterThan(10);
+ expect(Math.abs(impactAt(94.92).dy)).toBeLessThan(.1);
+ expect(impactAt(93.54)).toEqual(hit);
+});
+it('runs the production cradle through lock and leaves the launch to the mission',()=>{
+ const done=memoryDock(1);
+ expect(memoryDock(.42).form).toBe(0);
+ expect(done.form).toBe(2.48);
+ expect(done.cue.height).toBeCloseTo(5.6,1);
+ expect(done.cue.ignition).toBe(0);
+});
+it('sweeps the transport fin aft in fuselage coordinates',()=>{
+ const stage=new Stage(),jet=air(stage);stage.bake();
+ try{
+  jet.updateMatrixWorld(true);
+  const node=jet.getObjectByName('transport-fin');
+  const verts=node.children[0].geometry.getAttribute('position');
+  const z=[];
+  for(let i=0;i<verts.count;i++){
+   const v=jet.position.clone().fromBufferAttribute(verts,i).applyMatrix4(node.matrixWorld);
+   if(v.y>4.5)z.push(v.z);
+  }
+  expect(z.length).toBeGreaterThan(5);
+  expect(Math.max(...z)).toBeLessThan(-9);
+ }finally{stage.dispose()}
 });

@@ -109,11 +109,16 @@ function friends(c:C,get:Get,t:number){
   c.fillStyle='#101b29ed';c.fillRect(x-250,0,250,900);
   line(c,x,0,x,900,'#384760',9);
   flare(c,356-396*u,97,632,.34+.13*Math.sin(u*Math.PI));
- }else if(t<131.74){
-  // One over-the-shoulder reaction. No face swaps or head bobbing.
-  const a=smooth(t,128.88,131.78);
+ }else if(t<130.46){
+  // Cut out on the laugh, before the held expression becomes a pose.
+  const a=smooth(t,128.88,130.48);
   c.drawImage(get('CG13b'),-23-a*43,-13,1680,945);
   flare(c,402-a*112,107,534,.29-.13*a);
+ }else if(t<131.91){
+  // Reverse on the same eyeline. His fist is offered first, then Ash answers.
+  const u=smooth(t,130.49,131.92),z=1.032+.098*u;
+  c.drawImage(get('offer'),(1-z)*1080,(1-z)*530-21*u,1600*z,900*z);
+  flare(c,1009+82*u,107,447,.24-.14*u);
  }else{
   const arms=get('arms');
   c.save();

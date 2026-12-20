@@ -4,7 +4,7 @@ import {rand} from './stage';
 
 type Get=(name:string)=>HTMLImageElement;
 function gleam(c:C,x:number,y:number,r:number,col:string,alpha:number){
- c.save();c.globalCompositeOperation='screen';c.globalAlpha=alpha;
+ c.save();c.globalCompositeOperation='screen';c.globalAlpha*=alpha;
  const g=c.createRadialGradient(x,y,0,x,y,r);
  g.addColorStop(0,col);g.addColorStop(1,col+'00');
  c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.restore();
@@ -15,27 +15,41 @@ export function morning(c:C,n:number,p:number,get:Get){
  c.drawImage(get('dawn'),x,y,1890,1063);
  gleam(c,87,201,676,'#ffe8b7',n===2?.16+.53*Math.sin(p*Math.PI):.24);
 }
-// Cut on the near engine passing overhead to a chase camera above the tail.
-// The rigid liner is shot against moving clouds with its own specular pass.
-export function chase(c:C,p:number,get:Get){
- const f=smooth(p,.45,1),u=(p-.45)/.55;
- const im=get('liner'),w=2400/(1+1.22*u),h=w*im.height/im.width;
- const x=715+239*u-.48*w,y=486-104*u-.55*h;
- c.save();c.translate(x,y);c.scale(w/im.width,w/im.width);
- c.drawImage(im,0,0);
- const sun=smooth(u,.14,.76);
- gleam(c,530+468*sun,272+77*sun,243,'#fff3bd',.61*Math.sin(sun*Math.PI));
- gleam(c,853,344,63,'#fff9ce',.32+.12*f);
- const pulse=Math.exp(-Math.pow((u-.59)*56,2));
- gleam(c,102,91,54,'#ff5441',pulse);
+// One uninterrupted tracking pass. The optical axis follows the cabin above
+// the wing so the glint on the windows leads into the corresponding seat.
+export function flyby(c:C,p:number,get:Get){
+ const art=get('passenger'),u=smooth(p,.19,1);
+ const zoom=.38+.62*p+1.14*p*p*p;
+ const x=277+910*p+207*u,y=567-207*p-23*u;
+ c.save();c.translate(x,y);c.rotate(.1-.116*u);c.scale(zoom,zoom);
+ c.translate(-900,-451);
+ c.drawImage(art,0,0);
+ // Hub, intake and spinner axes stay in the drawing's perspective.
+ for(const [x,y,w,h] of [[569,326,33,46],[862,426,35,49],[1350,636,31,47],[1546,715,28,41]]){
+  c.save();c.translate(x,y);c.rotate(.096);c.scale(w,h);
+  c.fillStyle='#1f223767';c.beginPath();c.arc(0,0,1,0,7);c.fill();
+  c.rotate(63*p);
+  for(let j=0;j<15;j++){
+   c.rotate(Math.PI*2/15);c.beginPath();c.moveTo(.11,0);c.quadraticCurveTo(.77,.06,.99,-.13);
+   c.strokeStyle='#efd1aa31';c.lineWidth=.033;c.stroke();
+  }
+  c.fillStyle='#302e3a';c.beginPath();c.arc(0,0,.18,0,7);c.fill();c.restore();
+ }
+ const flare=smooth(p,.69,.987);
+ gleam(c,1235-562*flare,364+169*flare,48+164*flare,'#ffdda3',.15+.85*flare);
+ gleam(c,68,107,30,'#ffe4ba',Math.pow(Math.max(0,Math.cos(p*24)),18));
  c.restore();
+ gleam(c,932,493,854,'#ffebbd',.6*flare);
 }
 export function onDeck(c:C,get:Get,p:number){
- const u=smooth(p,.42,1),z=1.23-.23*u;
+ const u=smooth(p,.42,1),z=1.37-.29*u;
+ const lift=1-smooth(p,.685,.845);
+ c.save();c.translate(0,-Math.min(133*lift,392*(z-1)));
  c.drawImage(get('dock'),(1-z)*840,(1-z)*399,z*1600,z*900);
+ c.restore();
  const live=smooth(p,.46,.86);
  c.fillStyle='rgba(5,12,28,'+(.49-.31*live)+')';c.fillRect(0,0,1600,900);
- c.save();c.translate(800,740+51*(1-u));c.scale(1,.171);
+ c.save();c.translate(800,789+41*(1-u));c.scale(1,.226);
  const shade=c.createRadialGradient(0,0,60,0,0,430);
  shade.addColorStop(0,'#040812ee');shade.addColorStop(1,'#04081200');c.fillStyle=shade;c.fillRect(-450,-450,900,900);
  c.restore();

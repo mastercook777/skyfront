@@ -78,7 +78,19 @@ it('matches P5 art files with the shot cache including the escort and bridge ins
   expect(Math.min(width,height)).toBeGreaterThan(600);
   expect(platePath(id)).toBe('./pv-review/p5/'+id+'.webp');
   expect(hash('p5/'+id+'.webp')).toBe(reviewSha256);
+  if(id==='liner')expect(reviewIDs(3)).not.toContain(id);
+  else for(const n of shots)expect(reviewIDs(n)).toContain(id);
+ }
+});
+
+it('binds all four director plates without loading the obsolete overhead view',()=>{
+ const art=JSON.parse(data('p6/art.json'));
+ expect(art.map(a=>a.id).sort()).toEqual(['afterglow','offer','passenger','terrain']);
+ for(const {id,shots,reviewSha256} of art){
+  expect(platePath(id)).toBe('./pv-review/p6/'+id+'.webp');
+  expect(hash('p6/'+id+'.webp')).toBe(reviewSha256);
   for(const n of shots)expect(reviewIDs(n)).toContain(id);
+  if(id==='terrain')expect(shots).toEqual([9,10,11,12,13,27]);
  }
 });
 

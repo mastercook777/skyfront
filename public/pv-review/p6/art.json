@@ -1,0 +1,63 @@
+[
+  {
+    "id": "afterglow",
+    "shots": [
+      17
+    ],
+    "width": 1672,
+    "height": 941,
+    "source": "Skyfront / ImageGen",
+    "revision": "P6",
+    "alpha": false,
+    "sourceSha256": "6e6fcde4ade7ccf05ee11630669d34802f02138d9e2109e2d5de73398ee95934",
+    "reviewSha256": "ff82ae58d2aefe71ff17180912ff8d90e8da1796c20dba9709df7f9efc6e256b",
+    "size": 277252
+  },
+  {
+    "id": "terrain",
+    "shots": [
+      9,
+      10,
+      11,
+      12,
+      13,
+      27
+    ],
+    "width": 1672,
+    "height": 941,
+    "source": "Skyfront / ImageGen",
+    "revision": "P6",
+    "alpha": false,
+    "sourceSha256": "231e951f350dc2003437325f864ea4af472eb1822b44f1c8ad4c66b0f6be2a06",
+    "reviewSha256": "ae7cb5cb6cecca7fd495717c2a747898d0c6a5640a973e29aba10d725a959d8e",
+    "size": 597172
+  },
+  {
+    "id": "passenger",
+    "shots": [
+      3
+    ],
+    "width": 1774,
+    "height": 887,
+    "source": "Skyfront / ImageGen",
+    "revision": "P6",
+    "alpha": true,
+    "sourceSha256": "783c4aac6be1da99d2e4ecb4b7630f944014bf25f6b074f3a0b4aeddff41f576",
+    "reviewSha256": "146281e4ee04c18902d0b28bcf9a491da54018e47e5e70c030e027a00ab00e9e",
+    "size": 316094
+  },
+  {
+    "id": "offer",
+    "shots": [
+      24
+    ],
+    "width": 1672,
+    "height": 941,
+    "source": "Skyfront / ImageGen",
+    "revision": "P6",
+    "alpha": false,
+    "sourceSha256": "fb57d56dc066e4ff6198f43581884fea961880480b80aba2cc02ff51b74fa947",
+    "reviewSha256": "485b6b1f0df2d6428b3f254e5abdceff95a125a5e0e0f5f9c8696e6e8e0fbfe0",
+    "size": 310416
+  }
+]

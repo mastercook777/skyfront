@@ -71,3 +71,48 @@ export function alloy(kind:'wing'|'shell'|'hardware'){
  };
  return m;
 }
+// Local material copies keep the production airframe and battle shaders untouched.
+// Drafting lines and reflected sky are evaluated on each moving rigid component.
+export function finishFrame(root:T.Object3D){
+ const cache=new Map<T.Material,T.MeshStandardMaterial>();
+ function coat(source:T.Material){
+  if(!(source instanceof T.MeshStandardMaterial)||source.transparent||source.map)return source;
+  const ready=cache.get(source);if(ready)return ready;
+  const m=source.clone();
+  m.customProgramCacheKey=()=>'pv-finish';
+  m.onBeforeCompile=shader=>{
+   const input='varying vec3 vPanel;\nvarying vec3 vLocalN;\n';
+   shader.vertexShader=input+shader.vertexShader.replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    vPanel=position;
+    vLocalN=normal;
+   `);
+   shader.fragmentShader=input+shader.fragmentShader.replace('#include <color_fragment>',`
+    #include <color_fragment>
+    vec3 side=abs(vLocalN);
+    vec2 sheet=side.z>max(side.x,side.y)?vPanel.xy:(side.x>side.y?vPanel.zy:vPanel.xz);
+    vec2 uv=sheet*vec2(2.35,3.27)+.17;
+    vec2 joint=abs(fract(uv)-.5);
+    float aa=max(.002,max(fwidth(uv.x),fwidth(uv.y)));
+    float ink=(1.-smoothstep(.001,.004+aa,min(joint.x,joint.y)))*(1.-smoothstep(.019,.089,aa));
+    float brushing=fract(sin(dot(floor(uv*vec2(22.,141.)),vec2(49.17,61.26)))*1572.);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.06,.093,.131),.099);
+    diffuseColor.rgb*=.938+.097*brushing-.21*ink;
+   `).replace('#include <opaque_fragment>',`
+    vec3 sight=normalize(vViewPosition);
+    float grazing=pow(1.-abs(dot(sight,normal)),3.);
+    vec3 reflected=reflect(-sight,normal);
+    float rim=pow(max(0.,dot(reflected,normalize(vec3(-.45,.6,-.57)))),8.);
+    float ribbon=1.-smoothstep(.0,.085,abs(reflected.y-.31));
+    outgoingLight*=mix(vec3(.56,.62,.83),vec3(1.12,1.07,1.),smoothstep(-.18,.43,normal.y));
+    outgoingLight+=vec3(.37,.58,.85)*(.16*grazing+.41*rim+.042*ribbon);
+    #include <opaque_fragment>
+   `);
+  };
+  cache.set(source,m);return m;
+ }
+ root.traverse(node=>{
+  if(node instanceof T.Mesh)node.material=Array.isArray(node.material)?node.material.map(coat):coat(node.material);
+ });
+ return ()=>{for(const m of cache.values())m.dispose();cache.clear()};
+}

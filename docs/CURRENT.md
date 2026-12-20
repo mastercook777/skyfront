@@ -1,4 +1,4 @@
-# Current handoff — v0.5.438
+# Current handoff — v0.5.439
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -14,9 +14,9 @@ Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [Listening room](https://mastercook777.github.io/skyfront/pv-review/listening/) compares three edited scores with the same P4 voices and Foley plus a control. A–C are unselected. Timings and credits are in the [PV module](modules/campaign-pv.md). The existing Studio mix remains unchanged.
 
-## PV · picture and Foley review · 2026-12-20
+## PV · picture and Foley review · 2026-12-21
 
-[Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [Title handoff](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en) · [Asset status](modules/campaign-pv.md). P5 adds [continuous playback](https://mastercook777.github.io/skyfront/pv-review/p5/skyfront-p5.mp4), the [airliner](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=03), [civil engineering conversion](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=19) and [flight deck to bridge](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=23). Seven air and action pairs carry the new Foley. The first three Ash takes and temporary R4 score are unchanged. Final dialogue timing, scoring and producer approval remain open.
+[P6 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [Continuous playback](https://mastercook777.github.io/skyfront/pv-review/p6/skyfront-p6.mp4) · [Title handoff](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en) · [Seven-act notes](https://mastercook777.github.io/skyfront/campaign-pv.html#record). Review the passenger flyby, mapped harbours, delayed pressure front, fist-bump reverse and production lift before approving picture. Keep the three Ash takes, temporary R4 mix and independent listening room separate. Dialogue timing, score and final art approval remain open.
 
 ## Lifeline · Red Span Valley · 2026-12-20
 

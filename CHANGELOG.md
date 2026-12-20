@@ -1,3 +1,8 @@
+## v0.5.439 — Campaign PV · The coast and the flight line
+
+- [Play P6](https://mastercook777.github.io/skyfront/pv-review/p6/skyfront-p6.mp4) or [review the seven acts](https://mastercook777.github.io/skyfront/campaign-pv.html#record). A continuous airliner pass leads into the cabin. New relief art anchors the airways, and the pressure wave reaches shore with the existing delayed blast.
+- The pilots trade a look before the fist bump. The hangar now borrows the production transfer, lift and lock. The [mission](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en) retains the launch. Voice, music trials and the 175 second cut are unchanged.
+
 ## Lifeline · Director’s script 01
 
 - [Read Mission 01](https://mastercook777.github.io/skyfront/lifeline-script/) in English and Chinese, with performance notes and alternate calls. Standalone review only. No change to the playable build.
