@@ -1,5 +1,9 @@
 # Warfield art and scale
 
+## Red Span · exploration only
+
+[Free flight](https://mastercook777.github.io/skyfront/red-span.html) uses the Vanguard mesh, its flight pose and engine audio. All terrain, structures, navigation and flight logic are isolated in `src/red-span/`. Roads grade the height field before the terrain mesh, woods and chart sample it. Keep approaches clear and test both sides of the central span. Collision assistance uses approximate clearances. Detailed flight controls and reference studies live in the [map record](https://mastercook777.github.io/skyfront/map-development.html#red-span). Review the geography on a phone before planning encounters.
+
 ## Production baseline
 
 The producer accepted the v0.5.279 battlefield on 2026-12-15. The [main game](https://mastercook777.github.io/skyfront/) and [direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) both mount `src/main.ts`. Matches call `world(scene,true)` and use the battle city. The opening retains its own models. The [13 matched views](https://mastercook777.github.io/skyfront/river-review.html) compare v0.5.277 and v0.5.279. Keep the [army](army.md) readable over the terrain at normal mobile zoom.

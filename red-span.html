@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#102330"><link rel="icon" href="data:,"><title>Red Span · Skyfront</title></head>
+<body style="margin:0;background:#142c39;color:white"><main id="frame">
+<div id="screen"></div>
+<div id="overlay">
+<header><div id="badge"><i></i><div><small>SKYFRONT　/　FREE FLIGHT</small><b id="name">RED SPAN</b></div></div>
+<div id="course"><div id="tape"></div><div id="degrees">017</div></div>
+<nav>
+<button aria-label="Sound" title="Sound" id="sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path id="waves" d="M17 9q3 3 0 6M20 6q6 6 0 12"/></svg></button>
+<button aria-label="Camera" title="Camera · C" id="cam"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
+<button aria-label="Flight chart" title="Chart · M" id="map"><svg viewBox="0 0 24 24"><path d="M2 5l6-2 8 3 6-2v15l-6 2-8-3-6 2zM8 3v15M16 6v15"/></svg></button>
+</nav></header>
+<div id="stats"><span><small>SPD</small> <b id="speed">000</b> <em>KM/H</em></span><span><small>ALT</small> <b id="height">171</b> <em>M</em></span></div>
+<div id="hint"></div>
+<div id="controls">
+<div id="stick"><div></div><i>▲</i><i>◀</i><i>▶</i><i>▼</i></div>
+<button id="boost">❯❯</button><button id="up" aria-label="Climb">⌃</button><button id="down" aria-label="Descend">⌄</button></div>
+<div id="keys"><b>W</b> Fly　<b>A D</b> Turn　<b>S</b> Brake　<b>Q E</b> Altitude　<b>Shift</b> Boost　<b>Drag</b> Look</div>
+<div id="version">AF-01　/　v__SKYFRONT_BUILD_VERSION__</div>
+</div>
+<section id="chart" hidden><div id="plate"><canvas id="atlas" width="840" height="840"></canvas></div>
+<aside><small>LIFELINE　 /　 FREE FLIGHT</small><h1>FLIGHT CHART</h1><p>Choose an approach</p><div id="sites"></div><button id="back">Resume flight　×</button></aside></section>
+<div id="loading"><small>SKYFRONT　/　AF-01</small><strong>RED SPAN</strong><span>Loading terrain</span></div>
+</main><script type="module" src="/src/red-span/index.ts"></script></body></html>

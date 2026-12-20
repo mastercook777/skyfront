@@ -18,7 +18,7 @@ for(const path of runtimeComms('public'))assetHashes[path]=createHash('sha256').
 const versionManifest=JSON.stringify({version:pkg.version});
 export default defineConfig({
  base:'./',
- build:{rollupOptions:{input:{pv:'campaign-pv-studio.html',campaignLab:'campaign-lab.html',battleMusic:'battle-music.html',breakwater:'breakwater.html',main:'index.html',game:'game.html',balance:'balance.html',astraPlayground:'game-astra.html',bastion:'bastion.html',vanguard:'vanguard.html',motion:'motion.html',wingman:'wingman.html',hangar:'hangar.html',opening:'op.html',sortie:'sortie.html',opV2:'op-v2.html',opV2R:'op-v2r.html',opV2S:'op-v2s.html',opV2T:'op-v2t.html',opV2U:'op-v2u.html',battleSortie:'battle-sortie.html',dialogue:'dialogue.html',comms:'comms.html',voiceRose:'voice-rose.html',radio:'radio.html',roseMouth:'rose-mouth.html',hud:'hud.html'}}},
+ build:{rollupOptions:{input:{redSpan:'red-span.html',pv:'campaign-pv-studio.html',campaignLab:'campaign-lab.html',battleMusic:'battle-music.html',breakwater:'breakwater.html',main:'index.html',game:'game.html',balance:'balance.html',astraPlayground:'game-astra.html',bastion:'bastion.html',vanguard:'vanguard.html',motion:'motion.html',wingman:'wingman.html',hangar:'hangar.html',opening:'op.html',sortie:'sortie.html',opV2:'op-v2.html',opV2R:'op-v2r.html',opV2S:'op-v2s.html',opV2T:'op-v2t.html',opV2U:'op-v2u.html',battleSortie:'battle-sortie.html',dialogue:'dialogue.html',comms:'comms.html',voiceRose:'voice-rose.html',radio:'radio.html',roseMouth:'rose-mouth.html',hud:'hud.html'}}},
  define:{__SKYFRONT_VERSION__:JSON.stringify(pkg.version),__SKYFRONT_ASSET_HASHES__:JSON.stringify(assetHashes)},
  plugins:[{
   name:'opening-lab-markup',

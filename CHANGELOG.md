@@ -1,3 +1,8 @@
+## v0.5.417 — Red Span free flight
+
+- Explore an original mountain valley from seven approaches at [red-span.html](https://mastercook777.github.io/skyfront/red-span.html). Fly beneath the suspension bridge, climb past the falls or follow the smoke into the forest.
+- This map review has its own controls and cameras. The Lifeline rehearsal, PV, regular matches and saves stay separate.
+
 ## Voice Lab · P04-R4-ASH-B2
 
 - Audition three quieter B2 readings of the first thought individually or in sequence. Follow the active take and compare with the unaltered R3 recording.

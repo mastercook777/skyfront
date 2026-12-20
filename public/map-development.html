@@ -14,7 +14,14 @@ body{background:#101923;color:#d7e1e9;margin:0;font:16px/1.8 system-ui,sans-seri
 <header><p><small>SKYFRONT　/　MAP DEVELOPMENT　·　02</small></p>
 <h1>地图开发与验收流程</h1>
 <p>新地图沿用 Skyfront 的操作、机体、战斗反馈和界面。地图团队负责地形、路线、战术目标及其专属表现。每次迭代都要说明改了哪些体验，用什么实战证据验证。</p></header>
-<nav><a href="#process">开发步骤</a><a href="#checks">验收清单</a><a href="#breakwater">防波堤军港记录</a></nav>
+<nav><a href="#red-span">红桥河谷</a><a href="#process">开发步骤</a><a href="#checks">验收清单</a><a href="#breakwater">防波堤军港记录</a></nav>
+<section id="red-span"><h2>红桥河谷 · Red Span · 0.5.417</h2>
+<p><strong>本轮只看地图。</strong> 从红桥南侧进入约 1.51 千米宽的飞行区。红桥连通货场和西岸车队，西北支谷的高架桥已经断开。检查地标能否引路，能否看懂哪些地方靠步行难以抵达。原生命线仍供流程验证。</p>
+<p><strong>建议航线</strong>　先沿开场朝向前飞并下降，从两塔中间穿桥。绕入左侧断桥峡谷，沿瀑布爬升找雷达站。回到主河道向北寻找黑烟，绕过山脊后贴近运输机残骸。再从东岸货场去窑厂，越河飞向风电岭。</p>
+<p><strong>手机</strong>　左手推杆前飞、转弯，拉下刹车，松开悬停。右手控制上升、下降与加速。空白处拖动环视。右上角相机切换跟随、广角和俯视。航图上点编号或地名切换进场点。电脑用 WASD、Q/E、Shift、C、M、R、H。</p>
+<p><strong>设计参考</strong>　<a href="https://danielax.artstation.com/projects/PmqO34">《战地 V》桥梁美术</a>启发了以桥塔确定方向的开场。参考<a href="https://www.gamedeveloper.com/design/5-design-lessons-learned-from-i-the-legend-of-zelda-breath-of-the-wild-i-">《旷野之息》的山形遮挡</a>，从货场看不到残骸，需要绕山或爬升。借鉴<a href="https://www.gamedeveloper.com/design/a-taxonomy-of-weenies-the-landmarks-that-define-i-ghost-of-tsushima-i-">《对马岛之魂》的地标设计</a>，用深色烟柱、白色水汽和风机区分方向。场景地形、桥梁与设施均由项目代码生成。</p>
+<p><strong>验证范围</strong>　复用 Vanguard 飞机和引擎声。独立探索镜头与飞行控制，限高 418 米，边缘自动转向。开发机 Chrome 已检查七处进场、三档镜头、844 × 390 双指模拟钻桥与转弯、390 × 844 旋转布局和加速。真机控感、续航发热与玩家认可待测。未接入战斗、任务或战役存档。</p>
+<nav><a href="./red-span.html">直接飞行 ↗</a><a href="./?preview=lifeline">旧版战役流程 ↗</a></nav></section>
 <section id="process"><h2>01　先在正式版复现同一次操作</h2>
 <p>记录版本、机体、输入方式、画面比例、战斗镜头和音量。从触控或按键开始，追到模拟状态、装备、模型动作、挂点、音效、特效、HUD 和战报。每项标记为直接复用、适配或地图独有，写明对应模块。</p>
 <p>若旧系统只认一张地图，给它传入地表、阵营或时序参数。禁止用同名按钮、临时合成音、画布线条代替已有系统。缺素材时，按正式版已确认的同系列资源补齐。</p></section>
