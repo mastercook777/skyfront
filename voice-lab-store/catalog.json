@@ -8990,6 +8990,182 @@
         "p04-r5-ash-sky/report.json": "b610b56f131d5f21a64f3f2c20bcadef09ec1a30cca2e4a0337ee36a69323f63"
       },
       "publishedAt": "2026-12-20T09:31:39.053977+00:00"
+    },
+    {
+      "version": {
+        "id": "P04-R6-ASH-FLIGHT",
+        "label": "PV · B2-B · 少年的憧憬",
+        "run": 50609431310,
+        "report": "p04-r6-ash-flight/report.json",
+        "items": [
+          {
+            "id": "ash.r6.lift",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "B2-B",
+            "style": "A · 渐渐雀跃",
+            "scene": "ash.sky",
+            "sceneLabel": "A · 渐渐雀跃",
+            "eventId": "ash.sky",
+            "text": "When I was a boy… I believed there were no borders in the sky. I thought that if I flew high enough, far enough… I could go anywhere in the world.",
+            "files": {
+              "clean": "p04-r6-ash-flight/ash.r6.lift-clean.mp3",
+              "radio": "p04-r6-ash-flight/ash.r6.lift-radio.mp3"
+            },
+            "seconds": 10.469999999999999,
+            "encoded_seconds": {
+              "clean": 10.536,
+              "radio": 10.536
+            },
+            "maxSeconds": 15,
+            "source_revision": "p04-r6-ash-flight",
+            "reviewable": true,
+            "secondStart": 5.0
+          },
+          {
+            "id": "ash.r6.wonder",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "B2-B",
+            "style": "B · 轻声向往",
+            "scene": "ash.sky",
+            "sceneLabel": "B · 轻声向往",
+            "eventId": "ash.sky",
+            "text": "When I was a boy… I believed there were no borders in the sky. I thought that if I flew high enough, far enough… I could go anywhere in the world.",
+            "files": {
+              "clean": "p04-r6-ash-flight/ash.r6.wonder-clean.mp3",
+              "radio": "p04-r6-ash-flight/ash.r6.wonder-radio.mp3"
+            },
+            "seconds": 10.690000000000001,
+            "encoded_seconds": {
+              "clean": 10.752,
+              "radio": 10.752
+            },
+            "maxSeconds": 15,
+            "source_revision": "p04-r6-ash-flight",
+            "reviewable": true,
+            "secondStart": 5.0
+          }
+        ],
+        "comparisons": [
+          {
+            "id": "ash.r6.lift.part",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "B2-B",
+            "style": "A · 渐渐雀跃",
+            "scene": "ash.sky",
+            "sceneLabel": "A · 渐渐雀跃",
+            "eventId": "ash.sky",
+            "text": "I thought that if I flew high enough, far enough… I could go anywhere in the world.",
+            "files": {
+              "clean": "p04-r6-ash-flight/ash.r6.lift.part-clean.mp3",
+              "radio": "p04-r6-ash-flight/ash.r6.lift.part-radio.mp3"
+            },
+            "seconds": 5.47,
+            "encoded_seconds": {
+              "clean": 5.52,
+              "radio": 5.52
+            },
+            "maxSeconds": 15,
+            "source_revision": "p04-r6-ash-flight",
+            "reviewable": false
+          },
+          {
+            "id": "ash.r6.wonder.part",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "B2-B",
+            "style": "B · 轻声向往",
+            "scene": "ash.sky",
+            "sceneLabel": "B · 轻声向往",
+            "eventId": "ash.sky",
+            "text": "I thought that if I flew high enough, far enough… I could go anywhere in the world.",
+            "files": {
+              "clean": "p04-r6-ash-flight/ash.r6.wonder.part-clean.mp3",
+              "radio": "p04-r6-ash-flight/ash.r6.wonder.part-radio.mp3"
+            },
+            "seconds": 5.69,
+            "encoded_seconds": {
+              "clean": 5.76,
+              "radio": 5.76
+            },
+            "maxSeconds": 15,
+            "source_revision": "p04-r6-ash-flight",
+            "reviewable": false
+          },
+          {
+            "id": "ash.sky.act1",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "B2-B",
+            "style": "上一版",
+            "scene": "ash.sky",
+            "sceneLabel": "上一版",
+            "eventId": "ash.sky",
+            "text": "When I was a boy… I believed there were no borders in the sky. I thought that if I flew high enough, far enough… I could go anywhere in the world.",
+            "files": {
+              "clean": "p04-r5-ash-sky/ash.sky.act1-clean.mp3",
+              "radio": "p04-r5-ash-sky/ash.sky.act1-radio.mp3"
+            },
+            "seconds": 10.08,
+            "encoded_seconds": {
+              "clean": 10.128,
+              "radio": 10.128
+            },
+            "maxSeconds": 15,
+            "source_revision": "p04-r5-ash-sky",
+            "reviewable": false,
+            "secondStart": 5.0
+          },
+          {
+            "id": "ash.sky.flight",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "B2-B",
+            "style": "上一版",
+            "scene": "ash.sky",
+            "sceneLabel": "上一版",
+            "eventId": "ash.sky",
+            "text": "I thought that if I flew high enough, far enough… I could go anywhere in the world.",
+            "files": {
+              "clean": "p04-r5-ash-sky/ash.sky.flight-clean.mp3",
+              "radio": "p04-r5-ash-sky/ash.sky.flight-radio.mp3"
+            },
+            "seconds": 5.08,
+            "encoded_seconds": {
+              "clean": 5.136,
+              "radio": 5.136
+            },
+            "maxSeconds": 15,
+            "source_revision": "p04-r5-ash-sky",
+            "reviewable": false
+          }
+        ]
+      },
+      "assets": {
+        "p04-r5-ash-sky/ash.sky.act1-clean.mp3": "4325c8d12ff94f4d92c31219fd7bcff52b522f58c514c7c4dad28697865d5f22",
+        "p04-r5-ash-sky/ash.sky.act1-radio.mp3": "a62129de52e1a6c209e620171621ead6af851cb382b069c6eb3b65b800e82fcb",
+        "p04-r5-ash-sky/ash.sky.flight-clean.mp3": "8eb1fa5b3be8d37e22ed9e9e1430d7619fe7e135105b6364488de9208f5038ed",
+        "p04-r5-ash-sky/ash.sky.flight-radio.mp3": "4c4a1446dda091f96590583eb5517094e89f26e822a78e589cc058dec03924f0",
+        "p04-r6-ash-flight/ash.r6.lift-clean.mp3": "750145a5902895e40a3066ee0ec06db52eb8a6ef2c7e1a84a7cbe2fb09bf4995",
+        "p04-r6-ash-flight/ash.r6.lift-radio.mp3": "9dcb4a95aa97e0cc91a3c576396b894fcd354cd6903cfe31f3eb8b5683a0384f",
+        "p04-r6-ash-flight/ash.r6.lift.part-clean.mp3": "96e88ac6da6b9157511fed2ad680ffc6c421d7e4c93685f4c81b37b69daebb3a",
+        "p04-r6-ash-flight/ash.r6.lift.part-radio.mp3": "832723d029b8268afb5691d28d37b7ae3811a14202a82ce9e1ee1a213890238b",
+        "p04-r6-ash-flight/ash.r6.wonder-clean.mp3": "6b1f9e8f67b2f188491fa467448420edadb5a762fb3d75cac653b55402574f1e",
+        "p04-r6-ash-flight/ash.r6.wonder-radio.mp3": "cec43772b45545b2875b30467a105fc6ee9011fc96345f1d698320447af6e232",
+        "p04-r6-ash-flight/ash.r6.wonder.part-clean.mp3": "e31998e0f93f9a05e73d1575885012566a3164b57aaf912524eee67c10267b5b",
+        "p04-r6-ash-flight/ash.r6.wonder.part-radio.mp3": "72474c6ba6d5584026a02b9ca1a72eb6785c5da0e243fb362fe9cb2635e54759",
+        "p04-r6-ash-flight/manifest.json": "bb51cd7a6ab4dadaf72e19b46411f2efafda87093bf04e49c7ba1e5302b1241a",
+        "p04-r6-ash-flight/report.json": "41ed96a10cab638d23c0f3c886114fba937be8c3ca7eed2b0fe50661298a428f"
+      },
+      "publishedAt": "2026-12-20T09:52:29.600790+00:00"
     }
   ]
 }
