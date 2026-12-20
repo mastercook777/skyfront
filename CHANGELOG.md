@@ -1,3 +1,8 @@
+## v0.5.438 — Campaign PV · From the runway to Red Span
+
+- [Watch P5](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) or [play the subtitled capture](https://mastercook777.github.io/skyfront/pv-review/p5/skyfront-p5.mp4). The passenger flight now cuts on the engine pass. An industrial rescue unit carries the rifle, and the landing leads into the ruined terminal.
+- New carrier, hangar, bridge and cockpit art link the flight line to [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en). All seven acts have new action and ambience mixes. The selected Ash takes, score and campaign saves are unchanged.
+
 ## v0.5.437 — Lifeline · Field signals
 
 - [English campaign](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=signal) uses a fresh review journal. Follow the matching flight and map symbols, signal smoke and loading lights. Fixed artillery limits and a shrinking fuse separate range from time. Active contacts and approaching reinforcements have separate counts.

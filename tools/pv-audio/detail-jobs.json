@@ -1,0 +1,98 @@
+[
+  {
+    "id": "PV05_BOARD",
+    "seconds": 3.8,
+    "prompt": "A row of old mechanical flip-board airport displays suddenly changing, many little dry plastic flaps chattering at staggered intervals then stopping. Close sharp recording. Isolated sound effects. No speech, voices or music.",
+    "seed": 43701
+  },
+  {
+    "id": "PV05_KEYS",
+    "seconds": 3.4,
+    "prompt": "Short burst of quick precise fingers typing on a tactile low-profile keyboard with a final decisive enter key. Clear individual soft plastic clicks in a quiet room. Isolated sound effects. No speech, voices or music.",
+    "seed": 43702
+  },
+  {
+    "id": "PV05_GLOVE",
+    "seconds": 2,
+    "prompt": "One padded leather glove hitting a second glove, a tight short soft thump and a little close leather creak. Isolated sound effects. No speech, voices or music.",
+    "seed": 43703
+  },
+  {
+    "id": "PV05_HELMET",
+    "seconds": 2.8,
+    "prompt": "Putting on a motorcycle helmet, padded cloth brushes past ears followed by a close metal chin strap buckle clicking shut. Isolated sound effects. No speech, voices or music.",
+    "seed": 43704
+  },
+  {
+    "id": "PV05_CLAMP",
+    "seconds": 3.2,
+    "prompt": "Massive industrial steel locking clamp slamming into place, ratcheting metal click followed by a short compressed air release. Isolated sound effects. No speech, voices or music.",
+    "seed": 43705
+  },
+  {
+    "id": "PV05_BAY",
+    "seconds": 5.8,
+    "prompt": "An immense motorized hangar door rolls open in a large empty steel hangar, deep grinding electric whirr, two heavy clunks and chain rattle. Isolated sound effects. No speech, voices or music.",
+    "seed": 43706
+  },
+  {
+    "id": "PV05_SWITCH",
+    "seconds": 2.4,
+    "prompt": "Several chunky metal toggle switches flipping one after another with distinct detents on an airliner console in a quiet room. Isolated sound effects. No speech, voices or music.",
+    "seed": 43707
+  },
+  {
+    "id": "PV05_WAVES",
+    "seconds": 6,
+    "prompt": "Water gently lapping against a stone harbor wall in the distance. Rippling and light splashes, calm seafront. Isolated sound effects. No speech, voices or music.",
+    "seed": 43708
+  },
+  {
+    "id": "PV05_GLASS",
+    "seconds": 4.2,
+    "prompt": "Close tiny loose fragments of glass tinkling and falling to a concrete floor in the wind inside an empty cavernous airport hall. Isolated sound effects. No speech, voices or music.",
+    "seed": 43709
+  },
+  {
+    "id": "PV05_TURBINE",
+    "seconds": 6.8,
+    "prompt": "A huge commercial jet liner passing very close overhead from mid distance, building turbine howl and deep air tearing whoosh as it passes, fading quickly with a real doppler pitch drop. Isolated sound effects. No speech, voices or music.",
+    "seed": 43710
+  },
+  {
+    "id": "PV05_HORN",
+    "seconds": 4.8,
+    "prompt": "A single distant deep low pitched cargo ship horn call dies away over a quiet sea. Isolated sound effects. No speech, voices or music.",
+    "seed": 43711
+  },
+  {
+    "id": "PV05_SERVO",
+    "seconds": 2.9,
+    "prompt": "Powerful heavy hydraulic robot servo arm rotates smoothly for one second then stops with a crisp metallic click, high electric motor whine and deep strain. Isolated sound effects. No speech, voices or music.",
+    "seed": 43712
+  },
+  {
+    "id": "PV05_CITY",
+    "seconds": 6.2,
+    "prompt": "Peaceful urban street in the distance on a sunny morning, airy open perspective, gentle background traffic and birds in trees. Isolated sound effects. No speech, voices or music.",
+    "seed": 43713
+  },
+  {
+    "id": "PV05_CARRIER",
+    "seconds": 6.8,
+    "prompt": "Immense airship engines droning as it slowly cruises past high overhead, heavy resonating turbine rumble far in the sky, realistic exterior field recording. Isolated sound effects. No speech, voices or music.",
+    "seed": 43714
+  },
+  {
+    "id": "PV05_DROP",
+    "seconds": 3,
+    "prompt": "Giant heavy metal stamping press impacting concrete once with a dull low boom, a few rattling metal pieces and dust settling. Isolated sound effects. No speech, voices or music.",
+    "seed": 43715
+  },
+  {
+    "id": "PV05_RADIO",
+    "seconds": 2.2,
+    "prompt": "One short burst of analog two-way radio static and crackling interference, squelch tail cutoff, only noise. Isolated sound effects. No speech, voices or music.",
+    "seed": 43716
+  }
+]

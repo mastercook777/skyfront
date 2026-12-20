@@ -80,6 +80,25 @@ export function hand(army:boolean,painted=false){
  };
  return s;
 }
+// Project the flight deck at a fixed three-quarter bearing between the two
+// escort paths. Their true camera-space depths determine the occlusion.
+export function convoy(image:HTMLImageElement){
+ const s=new Stage(),hull=s.deck(image,88),wings=createVanguardEscorts();
+ for(const w of wings)s.world.add(w);
+ s.scene.fog=new T.FogExp2(0xe0d9ca,.003);
+ s.animate=p=>{
+  const drift=smooth(p);
+  hull.position.set(-9+17*p,1+Math.sin(p*2)*.8,0);
+  s.look(-2+5*drift,0,63+18*drift,-2+5*drift,0,0,39);
+  wings.forEach((jet,i)=>{
+   poseAircraft(jet,0,21,p*6000,true);
+   jet.position.set(i?-58+112*p:-34+76*p,i?5+12*p:-13+6*p,-19+i*-4+(i?0:47));
+   jet.rotation.set(-.05,1.23,-.16+.25*drift,'YXZ');
+   jet.scale.setScalar(i?1.22:.91);
+  });
+ };
+ return s;
+}
 function ship(s:Stage){
  const g=group(s.world),{box,tube}=s;
  s.hull(g,steel,[[-45,.1,.1,1],[-43,8,4,0],[-21,10,6,0],[24,8,5,0],[39,5,3,1],[46,.01,.01,2]],8);
@@ -178,11 +197,31 @@ export function service(n:number,review=false){
   for(let i=0;i<36;i++)beam(tracers,-0xffac54,rand(i)*90-45,i%17,-15-i,rand(i)*90-44,i%17+1,-15-i,.044);
   s.animate=p=>{
    const f=smooth(p,.38,.74),u=smooth(p,.09,.88),height=16*(1-u);
-   body.position.set(0,height,32*u-23);body.rotation.y=.23-.57*p;
+   body.position.set(0,height,32*u-23);
+   if(review){
+    const land=smooth(p,.756,.802)*(1-smooth(p,.806,.927));
+    body.position.y+=3.2*(1-smooth(p,.38,.8))-.25*land;
+    body.rotation.x=.14*land;
+   }body.rotation.y=.23-.57*p;
    poseAircraft(plane,f,21,p*5000,true);poseVanguardMech(mech,p*4,0,f,null);transform.update(f);
    wings.forEach((w,i)=>{poseAircraft(w,0,22,p*5000,true);w.position.set(sides[i]*(5+p*19),height+2+p*12,62*p-31)});
    tracers.position.set(7*p,18*p,18*p);
-   s.look(6-11*p,height+1.29,body.position.z+12+p*3,0,height+1.56+(review?1.65*smooth(p,.53,.91):0),body.position.z,41-14*p-(review?12*smooth(p,.5,.95):0));
+   s.look(6-11*p,height+1.29,body.position.z+12+p*3,0,height+1.56+(review?1.22*smooth(p,.53,.91):0),body.position.z,41-14*p-(review?7*smooth(p,.5,.95):0));
+  };
+  return s;
+ }
+ if(review&&n===26){
+  const power=new T.PointLight(0x73cbff,0,13);
+  power.position.set(-2,6,3);g.add(power);
+  s.key.position.set(-3,9,1);s.fill.groundColor.set(0x394362);
+  body.scale.setScalar(1.51);body.rotation.y=-.22;
+  s.animate=p=>{
+   const u=smooth(p,.42,.93),start=smooth(p,.46,.8);
+   s.look(-2+4*u,4.6-2.1*u,9+12.7*u,0,5.11-1.01*u,0,36);
+   s.key.intensity=.47+1.9*start;s.fill.intensity=.53+.87*start;
+   power.intensity=start*19;
+   mech.head.rotation.y=.14-.18*smooth(p,.72,.93);
+   mech.head.rotation.x=.135*(1-smooth(p,.67,.89));
   };
   return s;
  }

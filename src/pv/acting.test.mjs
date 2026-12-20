@@ -85,6 +85,9 @@ it('seats the stock and keeps the palm perpendicular to the barrel through recoi
  const s=grasp(true).bake();
  const node=name=>s.scene.getObjectByName(name);
  try{
+  for(const id of ['survey-lens','twin-worklights']){
+   expect(node('sighting-head').getObjectByName(id)).toBeDefined();
+  }
   for(const t of [107,109.33,109.68,110.9,109.33]){
    s.animate((t-106)/5);
    s.scene.updateMatrixWorld();

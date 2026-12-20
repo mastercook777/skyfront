@@ -101,6 +101,16 @@ it('keeps voices through one delayed drawing frame and realigns lasting drift',a
  }finally{stems.dispose();vi.unstubAllGlobals()}
 });
 
+it('keeps the war title, rescue and weapon cut distinct before the final takes',()=>{
+ for(const [lines,title,rescue,weapon] of [[en,3,6,7],[zh,3,5,6]] as const){
+  const act=lines.filter(l=>l.id.includes('.05.'));
+  expect(act[title-1].end).toBeLessThanOrEqual(100);
+  expect(act[title].start).toBeGreaterThanOrEqual(100);
+  expect(act[rescue-1].end).toBeLessThan(105.5);
+  expect(act[weapon-1].start).toBeLessThan(106);
+ }
+});
+
 it('cues the three approved masters only in Studio and matches both caption tracks',()=>{
  const voice=(i:number,studio:boolean)=>stemPaths(i,'r3',studio).filter(s=>s.bus==='voice');
  expect(voice(0,true)).toEqual([{bus:'voice',path:'./pv-review/voice/ash-01-r6b.mp3',start:4.08}]);

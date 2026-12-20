@@ -1,0 +1,103 @@
+[
+  {
+    "id": "dawn",
+    "shots": [
+      2,
+      3,
+      5,
+      23
+    ],
+    "width": 1672,
+    "height": 941,
+    "source": "Skyfront / ImageGen",
+    "revision": "P5",
+    "alpha": false,
+    "sourceSha256": "2b46192f18568d31abf6e1efde73771085b99bc1ae5e5fd7c5bbe0ecf927b1dc",
+    "reviewSha256": "8b99250bb5f8cb3c46a7f46042251cc50b2f5f18e6c3f648fa82555e075cde12",
+    "size": 293008
+  },
+  {
+    "id": "liner",
+    "shots": [
+      3
+    ],
+    "width": 1752,
+    "height": 897,
+    "source": "Skyfront / ImageGen",
+    "revision": "P5",
+    "alpha": true,
+    "sourceSha256": "b4b36de78db4b14c97191b25bb49d1b9cadd2d4cd57859a3b9a1a99a9bc748ec",
+    "reviewSha256": "8a8d729fa96ed591b75cb30f9f90c50037abd7168c365b5e38e3cf38aabc3f3e",
+    "size": 284078
+  },
+  {
+    "id": "apron",
+    "shots": [
+      21
+    ],
+    "width": 1672,
+    "height": 941,
+    "source": "Skyfront / ImageGen",
+    "revision": "P5",
+    "alpha": false,
+    "sourceSha256": "204d508e8639219392a61a2ef4958c55794ddb2b44fdd9fe717746e7508ff453",
+    "reviewSha256": "a11c1d4aa9e3aff8d2059130939d38ace4643dde4c19cf70c5a9b9bb502885a9",
+    "size": 325654
+  },
+  {
+    "id": "voyager",
+    "shots": [
+      23
+    ],
+    "width": 2172,
+    "height": 724,
+    "source": "Skyfront / ImageGen",
+    "revision": "P5",
+    "alpha": true,
+    "sourceSha256": "4bdca373806df400d6a4cf37c44774e5886ba9ea161d8941516e8cfc695382c7",
+    "reviewSha256": "0fcb52b6f0430e554d6a9205144cb7670182691889736220d521c6763f38a844",
+    "size": 343352
+  },
+  {
+    "id": "dock",
+    "shots": [
+      26
+    ],
+    "width": 1672,
+    "height": 941,
+    "source": "Skyfront / ImageGen",
+    "revision": "P5",
+    "alpha": false,
+    "sourceSha256": "baa40c7a0353c4e5c3f0fd75a6f544dd1239d4d3c67832e6d74c7b727562be3d",
+    "reviewSha256": "144d2d4e158d8ffcc3339ee4c1d5d93183cf8add187e28cb7de1a9dd21d71c77",
+    "size": 296960
+  },
+  {
+    "id": "span",
+    "shots": [
+      27
+    ],
+    "width": 1672,
+    "height": 941,
+    "source": "Skyfront / ImageGen",
+    "revision": "P5",
+    "alpha": false,
+    "sourceSha256": "99e4f3bd9ab5620c382263721d91475a0e03f01e4f285f2fbdcc5c92b3c53627",
+    "reviewSha256": "f97eb276b8e14b4b4549c3238f872f638e53343e17804266d27b45d783588672",
+    "size": 456212
+  },
+  {
+    "id": "throttle",
+    "shots": [
+      28
+    ],
+    "width": 1672,
+    "height": 941,
+    "source": "Skyfront / ImageGen",
+    "revision": "P5",
+    "alpha": false,
+    "sourceSha256": "f3f8b298297334850a23dbb3a6ca81a98b51482891a656955d8465d5cb1b0676",
+    "reviewSha256": "584dcea258dbf842ae90dc04011f12e57cd4aa42611f4423866bcb3b4c4c8003",
+    "size": 174922
+  }
+]

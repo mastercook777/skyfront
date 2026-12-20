@@ -18,12 +18,12 @@ export function selectedScore(url:Pick<Location,'pathname'|'search'>=location):S
 }
 export const baseScore=(score:Score)=>score==='r4'?'r4':score==='r2'?'r2':'r3';
 type Part={bus:Bus,path:string,start?:number};
-export function stemPaths(index:number,score:Score='r3',ash=false,plates=false):Part[]{
+export function stemPaths(index:number,score:Score='r3',ash=false,plates:boolean|'p5'=false):Part[]{
  const id=acts[index].id;
  const music=score==='r4'?(['04','05','06'].includes(id)?'r4':'r3'):id==='04'?score:baseScore(score);
  const parts:Part[]=layers.filter(b=>b!=='music'||index!==0).map(bus=>{
   const spot=plates&&(bus==='air'?index<4:bus==='fx'&&[1,4,5,6].includes(index));
-  const folder=bus==='music'?music:spot?'plates':'r2';
+  const folder=bus==='music'?music:plates==='p5'?'p5':spot?'plates':'r2';
   return {bus,path:'./pv-review/'+folder+'/'+bus+'-'+id+'.mp3'};
  });
  if(ash&&index===0)parts.push({bus:'voice',path:'./pv-review/voice/ash-01-r6b.mp3',start:ashStart});
@@ -47,7 +47,7 @@ export class ReviewStems{
  }
  private active=true;
  constructor(private ctx:AudioContext,private gains:Map<Bus,GainNode>,private report:(msg:string)=>void,private ash=false,private plates=false){}
- private parts(index:number,score:Score){return stemPaths(index,score,this.ash,this.plates)}
+ private parts(index:number,score:Score){return stemPaths(index,score,this.ash,this.plates?'p5':false)}
  warm(s:Shot){
   const index=Number(s.act)-1;
   if(!this.active||index===this.index)return;
@@ -81,7 +81,7 @@ export class ReviewStems{
    if(signal.aborted)return;
    this.report('Audio unavailable: '+path);
    if(path.includes('/r4/'))await this.load(path.replace('/r4/','/r3/'),job);
-   if(path.includes('/plates/'))await this.load(path.replace('/plates/','/r2/'),job);
+   if(/\/(plates|p5)\//.test(path))await this.load(path.replace(/\/(plates|p5)\//,'/r2/'),job);
   }
  }
  private release(key:string,v:Voice){

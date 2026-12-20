@@ -334,3 +334,28 @@ test('painted review follows the ore, factory, sea and street cues and keeps the
   },[time,id]);
  }
 });
+
+test('P5 flyby, runway, carrier and cockpit survive non-linear review with the new Foley',async({page})=>{
+ test.setTimeout(120000);
+ const received=new Set<string>(),errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('response',r=>{
+  if(!r.url().includes('/pv-review/p5/'))return;
+  if(r.ok())received.add(new URL(r.url()).pathname.split('/').pop()!);
+  else errors.push(r.url());
+ });
+ await page.goto(new URL('campaign-pv-studio.html?plates=1&lang=en&shot=03',base).href);
+ const canvas=page.locator('canvas');
+ await expect(canvas).toHaveAttribute('data-shot','03',{timeout:45000});
+ for(const [t,asset] of [[12,'liner'],[114,'apron'],[121,'voyager'],[148,'dock'],[158,'span'],[167,'throttle'],[12,'dawn']] as const){
+  await page.locator('#scrub').evaluate((el:HTMLInputElement,v)=>{
+   el.value=String(v);el.dispatchEvent(new Event('input',{bubbles:true}));
+  },t);
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-time')),{timeout:20000}).toBeCloseTo(t,2);
+  await expect.poll(()=>received.has(asset+'.webp'),{timeout:15000}).toBe(true);
+ }
+ await page.locator('#play').click();
+ await expect.poll(()=>received.has('air-01.mp3')&&received.has('fx-01.mp3'),{timeout:15000}).toBe(true);
+ expect(errors).toEqual([]);
+ expect(await read(page)).toBeNull();
+});

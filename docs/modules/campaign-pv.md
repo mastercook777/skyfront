@@ -2,6 +2,20 @@
 
 2026-12-20 · V0.1。范围为《我们曾共享的天空》。[导演母稿](../narrative/PV.md)拥有中文台词、镜号、画面与预排时间，[英文表演稿 V1.0](../narrative/PV-EN.md)提供英文旁白和无线电，[Codex 委托](../briefs/campaign-pv.md)定义执行与交付。[研发记录](https://mastercook777.github.io/skyfront/campaign-pv.html)与[逐镜 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html)分开。适用 [Campaign](campaign.md)、[美术方向](art-direction.md)、[2D](hud-art.md)、[Voice Lab](voice-lab.md) 与 [资产登记](../../art/README.md)。
 
+## 七幕精修 P5 · 0.5.438
+
+[英文 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [连续录屏](https://mastercook777.github.io/skyfront/pv-review/p5/skyfront-p5.mp4) · [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en) · [原画记录](https://mastercook777.github.io/skyfront/pv-review/p5/art.json) · [分轨记录](https://mastercook777.github.io/skyfront/pv-review/p5/foley.json)
+
+- 01–04 黎明云海接四发客机，近侧发动机掠过时切机尾反打，以蓝金翼尖接舷窗。保留黑场起幅。
+- 05–08 按前三幕已选英语对白保留航线、矿车、制造、港口与街道的分句切点。增加第二架飞机、厂房传动、海浪和近街声。
+- 09–13 云层退到地图，光点沿航线行进。72.91 秒航线断开，接 14 镜翻牌；地图不划国界。
+- 14–18 船笛与护航机压过来，90.5–93.5 秒保持原留白，爆点未移。
+- 19–22 旧工程机加装肩托、护甲和枪械，双工作灯与单目贯穿持枪段。到 21 才让主角机落在机场，用尘幕遮切到候机厅，再看 Ash 面罩。
+- 23–26 航母甲板与两翼护航进入回忆。碰拳、按键、戴盔锁扣和机库开门对到动作，保留停顿。
+- 27–28 赤桥上方显示车队停在西侧。切入握推杆的手，再看驾驶员，交还 Lifeline。
+
+七份图像来自本轮 ImageGen 独立制作，母版留在制作工作区，交付 WebP 与双哈希清单。音效以本地 MOSS 输出为源，使用 `tools/pv-audio/detail.py <原拟音目录> <P5 拟音目录>` 从无损分轨重建。复核时丢弃手套和锁扣尾部疑似人声片段。试听版只替换环境和动作层，保留 Ash 前三幕及 R4 临时配乐。后四幕录音、全片英文精对、配乐和主创审定待完成。
+
 ## 对白剪辑与动作 P4 · 0.5.436
 
 [英文 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [连续录屏](https://mastercook777.github.io/skyfront/pv-review/acting/skyfront-p4.mp4) · [Lifeline 联调](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en)

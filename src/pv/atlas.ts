@@ -1,6 +1,7 @@
 import {bridge,channel,contact,hub,rally,buildings} from '../lifeline-map';
 import {smooth} from './edit';
 import {rand} from './stage';
+import {trace} from './continuity';
 export type C=CanvasRenderingContext2D;
 export function surface(w=1600,h=900){
  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;return canvas.getContext('2d')!;
@@ -35,7 +36,7 @@ export function atlas(){
   const x=i%800,y=i/800|0;
   const ridge=Math.exp(-Math.abs(y-74-x*.15-43*Math.sin(x*.018))*.022);
   height[i]=(ridge+.24)*(Math.abs(noise(x/46,y/44))*22+noise(x/14,y/16)*5+noise(x/5,y/5)*2+rand(i)*4);
-  const v=Math.min(236,108+height[i]*.8+(height[i]-(height[i-801]||0))*6);
+  const v=Math.min(224,93+height[i]*.83+(height[i]-(height[i-801]||0))*3.8);
   raw.data.set([v*1.03,v,v*.89,255],i*4);
  }
  rock.putImageData(raw,0,0);relief.drawImage(rock.canvas,0,0,1600,900);
@@ -43,7 +44,7 @@ export function atlas(){
   const g=regions.createRadialGradient(x,y,r*.28,x,y,r);g.addColorStop(0,tones[i]);g.addColorStop(1,tones[i]+'00');regions.fillStyle=g;regions.fillRect(0,0,1600,900);
  }
  const layers={ocean:1,relief:1,regions:1,ports:1,routes:1,text:1};
- return {layers,draw(c:C,n:number,p:number,t:number){
+ return {layers,draw(c:C,n:number,p:number,t:number,span?:HTMLImageElement){
   const a=smooth(p,0,.55),zoom=n===9?3.2-2.2*smooth(p):n===13?1.35-.35*a:n===27?1+3*smooth(p,0,.56):1+.45*a;
   const x=n===9?685+115*smooth(p):n===10?800-214*a:n===11?580+454*a:n===12?1010-288*a:800;
   c.save();c.fillStyle='#081d2e';c.fillRect(0,0,1600,900);c.translate(800,450);c.scale(zoom,zoom);c.translate(-x,-450);
@@ -53,13 +54,24 @@ export function atlas(){
    c.globalCompositeOperation=key==='regions'?'overlay':'source-over';c.drawImage(ctx.canvas,0,0);
   }
   c.globalCompositeOperation='source-over';
-  const outage=n===27&&p>.17||n===13&&p>.62&&Math.sin(p*37)<.41;
+  const outage=n===27&&p>.17||n===13&&t>=72.91;
   c.globalAlpha=alpha*layers.routes;
   for(const [i,j] of [[0,4],[0,7],[1,2],[3,4],[6,7],[1,8],[7,4],[8,7],[2,3],[1,3],[4,5],[5,6],[0,8]]){
-   const [u,v]=ports[i],[b,d]=ports[j],f=(t*.13+i*.17)%1;
-   if(i===0&&j===4&&outage){line(c,u,v,b,d,'#f75439',4);continue}
+   const [u,v]=ports[i],[b,d]=ports[j];
+   if(i===0&&j===4&&outage){
+    const a=n===27?1:smooth(t,72.91,73.48),gap=.055*a;
+    const x=(s:number)=>u+(b-u)*s,y=(s:number)=>v+(d-v)*s;
+    const col=a<.65?'#ffba55':'#ff664c';
+    line(c,u,v,x(.5-gap),y(.5-gap),col,4);
+    line(c,x(.5+gap),y(.5+gap),b,d,col,4);
+    const r=10*a;
+    for(const k of [-1,1])line(c,x(.5)-r,y(.5)-r*k,x(.5)+r,y(.5)+r*k,col,4);
+    c.save();c.strokeStyle=col;c.lineWidth=2;c.globalAlpha*=.65+.31*Math.sin(7*t);
+    c.beginPath();c.arc(x(.5),y(.5),a*25,0,7);c.stroke();c.restore();
+    continue;
+   }
    line(c,u,v,b,d,i===0&&j===4?'#eaffff':'#9adcf99c',1.4);
-   c.fillStyle='#fff';c.fillRect(u+(b-u)*f-2,v+(d-v)*f-2,4,4);
+   trace(c,u,v,b,d,t*.13+i*.17);
   }
   c.globalAlpha=alpha*layers.ports;
   for(const [x,y] of ports){
@@ -75,11 +87,38 @@ export function atlas(){
    label(c,'I N N E R   S E A',687,468,19,'#9dc6d5');
   }
   c.restore();
-  if(n===27&&p>.29)tactical(c,p);
+  if(n===27&&p>.29)tactical(c,p,span);
  }};
 }
-function tactical(c:C,p:number){
+function tactical(c:C,p:number,span?:HTMLImageElement){
  c.save();c.globalAlpha=smooth(p,.29,.47);c.fillStyle='#081e30';c.fillRect(0,0,1600,900);
+ if(span){
+  const f=smooth(p,.29,.91),scale=1+.157*f;
+  c.translate(800,399);c.scale(scale,scale);c.translate(-783+43*f,-393);
+  c.drawImage(span,0,0,1600,900);
+  c.fillStyle='#031c32aa';c.fillRect(0,0,1600,900);
+  c.fillStyle='#000e1c90';c.fillRect(0,0,1600,248);c.fillRect(0,509,1600,391);
+  for(let i=0;i<1600;i+=44){line(c,i,0,i,900,'#a3cfff19',1);line(c,0,i,1600,i,'#a3cfff19',1)}
+  const stopped=smooth(p,.36,.61),front=428+154*stopped;
+  line(c,0,397,front,397,'#9ce4fc',3);
+  for(let i=0;i<5;i++){
+   const x=front-55*i;
+   c.fillStyle='#192433';c.fillRect(x-43,390,48,22);
+   c.fillStyle='#ffd583';c.fillRect(x-43,390,31,16);c.fillRect(x-9,392,9,13);
+   if(p>.62){c.fillStyle='#ff714d';c.fillRect(x-46,391,3,13)}
+  }
+  for(const x of [671,898]){
+   c.fillStyle='#e34b2f9c';c.fillRect(x-7,282,14,144);
+   c.strokeStyle='#ff8a5d';c.lineWidth=2;c.beginPath();c.arc(x,363,79+Math.sin(p*32)*6,0,7);c.stroke();
+  }
+  const lost=smooth(p,.51,.64);
+  c.fillStyle='#ff5b39';c.fillRect(646,466,280*lost,4);
+  label(c,'RED SPAN',783,211,39,'#ff9c79');
+  label(c,'WEST',222,329,23,'#cdf1ff');
+  label(c,'FREIGHT HUB',1139,485,23,'#bde3f1');
+  label(c,p<.61?'CONVOY':'CONVOY   /   HALTED',453,554,28,'#ffe2a2');
+  c.restore();return;
+ }
  c.translate(800,410);const scale=22+6*smooth(p,.29,.9);c.scale(scale,scale);c.translate(-bridge.x,0);
  for(let i=-60;i<60;i+=2){line(c,i,-40,i,40,'#183648',.036);line(c,-50,i,30,i,'#183648',.036)}
  for(const [x,z,w,h] of buildings){c.fillStyle='#224256';c.fillRect(x-w/2,z-h/2,w,h);c.strokeStyle='#537789';c.lineWidth=.045;c.strokeRect(x-w/2,z-h/2,w,h)}

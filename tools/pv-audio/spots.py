@@ -58,25 +58,26 @@ spot('air','RAIN',80.04,4.89,.021,(.13,-.21),[115,5400],[.52,.63])
 spot('fx','DEBRIS',101.02,3.88,.027,(-.35,.19),[92,4200],[.14,.72])
 spot('fx','TOOLS',125.13,3.51,.015,(.58,.39),[210,5100],[.45,.82])
 spot('fx','CLIP',164.28,1.54,.046,(-.04,.04),[210,7450],[.014,.18])
-files={}
-for bus,y in mix.items():
-    assert y.shape==(sec(175),2) and np.isfinite(y).all() and np.max(abs(y))<.92
-    assert np.array_equal(original[bus][sec(90):sec(100)],y[sec(90):sec(100)])
-    for a in acts:
-        begin=sec(a['shots'][0]['start'])
-        end=sec(a['shots'][-1]['end']+.25)
-        data=y[begin:end].copy()
-        if begin==0:data[sec(18):]=first_overlap[bus]
-        if np.array_equal(data,original[bus][begin:end]): continue
-        dest=out/(bus+'-'+a['id']+'.mp3')
-        sf.write(dest,data,RATE,compression_level=.42)
-        dec,r=sf.read(dest,dtype='float32')
-        assert r==RATE and data.shape==dec.shape and np.max(abs(dec))<.97
-        assert np.std(data-dec)<.01
-        files[dest.name]=hashlib.sha256(dest.read_bytes()).hexdigest()
-        print(dest.name,len(dec)/r,round(db(abs(dec).max()),1))
-assert len(files)==8
-mixdown=mix['fx']+mix['air']+sf.read(ROOT/'output/pv-score3/orchestra.wav',dtype='float32')[0]
-print('music + air + fx peak',db(abs(mixdown).max()))
-assert np.max(abs(mixdown))<1
-(out/'spots.json').write_text(json.dumps(dict(jobs=records,events=events,files=files),indent=2)+'\n',encoding='utf8')
+if __name__ == '__main__':
+    files={}
+    for bus,y in mix.items():
+        assert y.shape==(sec(175),2) and np.isfinite(y).all() and np.max(abs(y))<.92
+        assert np.array_equal(original[bus][sec(90):sec(100)],y[sec(90):sec(100)])
+        for a in acts:
+            begin=sec(a['shots'][0]['start'])
+            end=sec(a['shots'][-1]['end']+.25)
+            data=y[begin:end].copy()
+            if begin==0:data[sec(18):]=first_overlap[bus]
+            if np.array_equal(data,original[bus][begin:end]): continue
+            dest=out/(bus+'-'+a['id']+'.mp3')
+            sf.write(dest,data,RATE,compression_level=.42)
+            dec,r=sf.read(dest,dtype='float32')
+            assert r==RATE and data.shape==dec.shape and np.max(abs(dec))<.97
+            assert np.std(data-dec)<.01
+            files[dest.name]=hashlib.sha256(dest.read_bytes()).hexdigest()
+            print(dest.name,len(dec)/r,round(db(abs(dec).max()),1))
+    assert len(files)==8
+    mixdown=mix['fx']+mix['air']+sf.read(ROOT/'output/pv-score3/orchestra.wav',dtype='float32')[0]
+    print('music + air + fx peak',db(abs(mixdown).max()))
+    assert np.max(abs(mixdown))<1
+    (out/'spots.json').write_text(json.dumps(dict(jobs=records,events=events,files=files),indent=2)+'\n',encoding='utf8')

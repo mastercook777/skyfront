@@ -26,8 +26,8 @@ export function civilian(n:number){
   if(n===4){s.animate=p=>{a.rotation.z=.015*Math.sin(p*34);s.look(2,1.39,4.25,10,.66,-1.9,49)}}
   if(n===9){
    a.rotation.y=pi/2;
-   for(const k of sides)beam(a,-0xfcffff,k*3.6,0,-3,k*3.6,0,-240,.12);
-   s.animate=p=>{a.position.x=-5+11*p;s.look(0,15+355*p*p,.02,0,0,0,39)};
+   for(const k of sides)beam(a,-0xfcffff,k*3.6,0,-3,k*3.6,0,-240,.055);
+   s.animate=p=>{a.position.x=-4+32*p;s.look(0,31+315*p*p,.02,0,0,0,39)};
   }
   if(n===8){
    for(const k of sides)for(let j=0;j<12;j++){

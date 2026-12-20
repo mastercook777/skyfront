@@ -81,7 +81,7 @@ export function painted(c:C,img:HTMLImageElement,n:number,p:number){
  c.save();
  const lens=(z:number,x=.5,y=.5)=>c.drawImage(img,(1-z)*1600*x,(1-z)*900*y,1600*z,900*z);
  if(n===4)windowSeat(c,img,p);
- if(n===5)lens(1.064,p,.315);
+ if(n===5)lens(1.054,p,.315);
  if(n===6){lens(1);dust(c,p,64)}
  if(n===8){
   const up=smooth(p,.14,.73);
@@ -115,7 +115,7 @@ export function painted(c:C,img:HTMLImageElement,n:number,p:number){
  if(n===20||n===21){
   // Cross the quay on the pull-back. Follow the formation down after the cut.
   if(n===20)lens(1.39-.18*p,.22+.29*p,.67);
-  else lens(1.21+.13*p,.51+.46*p,.67-.5*p);
+  else lens(1.26-.26*smooth(p,.21,.82),.39+.24*p,0);
   c.fillStyle='#0b183442';c.fillRect(0,0,1600,900);
   for(let i=0;i<58;i++){
    const u=(rand(i+508)+p*.71)%1;

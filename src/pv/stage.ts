@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import {alloy} from './alloy';
 import {smooth} from './edit';
 
 export const rand=(i:number)=>{const a=Math.sin(i*15.314+56)*7919;return a-Math.floor(a)};
@@ -25,10 +26,20 @@ export class Stage{
  private cylinder=new T.CylinderGeometry(1,1,1,24);
  private ball=new T.SphereGeometry(1,20,12);
  private all=new Set<T.BufferGeometry>([this.boxMesh,this.cylinder,this.ball]);
- private paint=new T.MeshStandardMaterial({metalness:.19,roughness:.61});
+ private paint=alloy('hardware');
+ private skin=alloy('shell');
+ private foil=alloy('wing');
  private vapor=new T.MeshBasicMaterial({color:0xf2f9ff,transparent:true,opacity:.34,depthWrite:false});
  private glow=new T.MeshBasicMaterial();
  private parts=new Map<Node,Map<T.BufferGeometry,{m:T.Matrix4,color:number}[]>>();
+ private billboards:T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>[]=[];
+ deck(image:HTMLImageElement,width:number){
+  const map=new T.Texture(image);
+  map.colorSpace=T.SRGBColorSpace;map.needsUpdate=true;
+  const mesh=new T.Mesh(new T.PlaneGeometry(width,width*image.height/image.width),
+   new T.MeshBasicMaterial({map,transparent:true,alphaTest:.035,fog:false}));
+  this.billboards.push(mesh);this.world.add(mesh);return mesh;
+ }
  private batches:T.InstancedMesh[]=[];
  animate=(p:number)=>{};
  constructor(cold=false){
@@ -70,7 +81,8 @@ export class Stage{
  bake(){
   for(const [node,geos] of this.parts)for(const [geo,parts] of geos)for(const glow of [false,true]){
    const ps=parts.filter(p=>(p.color<0)===glow);if(!ps.length)continue;
-   const material=ps[0].color===mist?this.vapor:glow?this.glow:this.paint;
+   const material=ps[0].color===mist?this.vapor:glow?this.glow:
+     node.name==='transport-wing'?this.foil:node.name==='transport-shell'?this.skin:this.paint;
    const mesh=new T.InstancedMesh(geo,material,ps.length);
    ps.forEach(({m,color},i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,new T.Color(Math.abs(color)))});
    node.add(mesh);this.batches.push(mesh);
@@ -78,27 +90,29 @@ export class Stage{
   this.parts.clear();return this;
  }
  dispose(){
+  for(const m of this.billboards){m.material.map?.dispose();m.material.dispose();m.geometry.dispose()}
   for(const b of this.batches)b.dispose();
   for(const g of this.all)g.dispose();
-  this.vapor.dispose();this.paint.dispose();this.glow.dispose();this.scene.clear();
+  this.skin.dispose();this.foil.dispose();this.vapor.dispose();this.paint.dispose();this.glow.dispose();this.scene.clear();
  }
 }
 const mist=0xf6fbff;
-const pearl=0xeeeae0,teal=0x137e90,glass=0x20354c,dark=0x34455a;
+const pearl=0xeeeae0,teal=0x244d99,glass=0x20354c,dark=0x34455a;
 // Loft the fuselage, swept airfoils and nacelles separately. Engine rings
 // are open at the intake, with the fan and spinner recessed inside the lip.
 export function air(s:Stage,parent=s.world,distant=false){
  const g=group(parent),{box,plate,orb,tube,beam}=s;
- const silver=0xb6c8cd,ink=0x244862,trim=0xd19b4b;
+ g.name='transport-shell';
+ const silver=0xb6c8cd,ink=0x203964,trim=0xf3a134;
  s.hull(g,pearl,[[-11.68,.02,.03,.89],[-11,.28,.25,.87],[-9,.62,.58,.73],[-7,1.02,1,.44],[-5.3,1.27,1.27,.21],[-3.6,1.43,1.46,.04],[-2.3,1.47,1.51,0],[5.65,1.47,1.51,0],[6.86,1.43,1.46,0],[7.68,1.36,1.33,-.04],[8.54,1.21,1.04,-.15],[9.23,.94,.73,-.24],[9.8,.56,.47,-.27],[10,.31,.28,-.28],[10.09,.03,.03,-.28]],40);
  // Raised dorsal fin with an inset rudder and two livery stripes.
  const tail=group(g,0,.85,-8.87);tail.rotation.x=-pi/2;
  s.hull(tail,teal,[[0,.23,2.63,.55],[.67,.19,1.99,.22],[3.4,.103,.91,-1.6],[3.88,.08,.76,-1.92],[3.94,.01,.72,-1.96]],14);
- s.hull(g,0x487285,[[-4.41,.03,.03,-1.09],[-2.66,.76,.27,-1.32],[1.82,.87,.34,-1.36],[3.16,.61,.23,-1.34],[4.23,.015,.026,-1.33]],24);
+ s.hull(g,0x375584,[[-4.41,.03,.03,-1.09],[-2.66,.76,.27,-1.32],[1.82,.87,.34,-1.36],[3.16,.61,.23,-1.34],[4.23,.015,.026,-1.33]],24);
  plate(g,glass,0,-1.698,.1,.034,.021,3.32);
  for(const z of [-1.06,1.44])plate(g,ink,0,-1.675,z,1.01,.047,.042);
  orb(g,-0xf45139,0,-1.723,-1.68,.072,.035,.084);
- for(const z of [-5.65,-4.89,3.81,4.71,5.6]){
+ for(const z of [-4.89,3.81,4.71,5.6]){
   plate(g,silver,0,z>0?-1.507:-1.08,z,.31,.028,.471);
  }
  for(const k of sides){
@@ -125,11 +139,12 @@ export function air(s:Stage,parent=s.world,distant=false){
    plate(w,ink,x+.056,.244,z,.045,.182,.149);
    box(w,trim,x+.077,-.096,z,.02,.038,.157);
   }
-  const wing=group(w,0,-.38,0);wing.rotation.set(0,pi/2,.083,'ZXY');
+  const wing=group(w,0,-.38,0);wing.name="transport-wing";wing.rotation.set(0,pi/2,.083,'ZXY');
   s.hull(wing,0xd5dddc,[[.78,2.47,.405,-.11,-.11],[3.95,2.08,.313,-.08,.98],[7.2,1.49,.197,0,2.153],[11.53,.77,.097,.09,3.63],[11.9,.67,.069,.13,3.79]],20);
   // Sweep is set by section centres along the chord, in wing space.
   const tip=group(w,11.8,.68,-3.79);tip.rotation.x=-pi/2;
   s.hull(tip,teal,[[-.14,.12,.79,0],[.22,.092,.69,-.068],[1.21,.052,.38,-.62],[1.27,.014,.34,-.67]]);
+  plate(tip,trim,.057,-.298,.621,.026,.91,.097,0,0,.02);
   orb(w,-(k>0?0xf84c32:0x7bffda),11.81,.79,-3.16,.085,.093,.14);
   beam(w,0x8397a2,1.29,-.24,2.26,11.84,.765,-3.12,.048);
   beam(w,teal,1.04,-.37,-2.24,11.83,.763,-4.39,.067);
@@ -145,22 +160,35 @@ export function air(s:Stage,parent=s.world,distant=false){
   }
   beam(w,ink,1.19,-.688,-1.61,10.29,.453,-3.63,.025);
   beam(w,silver,1.22,-.65,-1.78,10.29,.49,-3.78,.027);
+  if(!distant)for(const z of [-2.06,-1.83,1.69,2.06]){
+   for(let j=0;j<8;j++)box(w,glass,.136+j*.069,-1.647+Math.pow(j,2)*.0019,z,.031,.023,.12,0,0,.026*j);
+  }
   plate(w,ink,.46,-1.622,.08,.473,.048,2.28,0,0,.21);
   plate(w,0x98acb1,.46,-1.636,.08,.415,.046,2.19,0,0,.21);
-  for(const [y,z,r,d] of [[2.71,-9.71,.18,1.14],[3.11,-10,.059,1.03]]){
-   box(w,pearl,.132,y,z,.026,r,d,.2);
+  for(const [y,z,r,d] of [[2.8,-9.62,.18,1.53],[3.09,-9.88,.059,1.31]]){
+   box(w,r>.06?trim:pearl,.129,y,z,.043,r,d,.082);
   }
   const stab=group(w,0,.87,-8.71);stab.rotation.set(0,1.57,.108,'ZXY');
   s.hull(stab,pearl,[[0,1.37,.17,0],[3.85,.63,.089,.02,1.24],[4.74,.439,.028,.04,1.53]]);
   for(const x of [3.61,7.31]){
    const z=3.52-x*.49,y=-1.37+.099*x;
-   const pod=group(w,x,y,z);
+   const pod=group(w,x,y,z);pod.name='transport-shell';
    plate(pod,silver,0,.75,-.59,.23,.953,2.39,.173);
    s.hull(pod,pearl,[[-1.59,.58,.58,0],[-.88,.745,.745,0],[.48,.805,.805,0],[1.12,.78,.78,0]],28);
    s.hull(pod,teal,[[.94,.792,.792,0],[1.32,.782,.782,0],[1.43,.741,.741,0]],28);
    s.hull(pod,silver,[[1.35,.782,.782,0],[1.46,.744,.744,0],[1.48,.667,.667,0],[1.33,.636,.636,0]],28);
    for(const [d,r,h,col] of [[-1.58,.598,.24,dark],[-1.74,.53,.16,0x232e42],[-1.84,.48,.042,0x090f19],[-1.907,.272,.197,0x736963],[1.267,.68,.133,0x142234],[.872,.804,.042,trim]])tube(pod,col,0,0,d,r,h,pi/2);
    if(distant)continue;
+   for(const a of [-1.07,-.24,.19,.67]){
+    const r=a<-.9?.718:.789;
+    for(let j=0;j<18;j++){
+     const b=j*pi/9;
+     box(pod,0x809097,r*Math.sin(b),r*Math.cos(b),a,.26,.029,.019,0,0,-b);
+    }
+   }
+   plate(pod,0x54617a,0,-.782,-.09,.226,.043,.76);
+   for(let j=0;j<7;j++)box(pod,0x1b3143,0,-.807,-.36+.081*j,.168,.021,.029);
+   plate(pod,0xd89c31,.758,-.193,.25,.014,.146,.286,0,0,-.24);
    s.hull(pod,dark,[[-2.23,.061,.061,0],[-2,.255,.255,0],[-1.94,.27,.27,0]],24);
    for(let j=0;j<24;j++){
     const a=j*pi/12;
@@ -209,7 +237,13 @@ function jet(s:Stage,k:number){
  for(const a of sides){
   s.box(g,0x52657a,a*2,0,-1,4,.19,1.64,0,a*.58);
   s.box(g,0x434f5c,a*.88,.68,-3,.18,1.76,1.18,-.47,0,-a*.3);
-  s.tube(g,-0xffbe83,a*.48,0,-4,.34,.2,pi/2);
+  const nacelle=group(g,a*.48,0,0);
+  s.hull(nacelle,0x334153,[[-4.18,.33,.33,0],[-3.65,.46,.46,0],[-2,.5,.46,0],[1.55,.45,.31,-.13],[1.72,.34,.24,-.15]]);
+  for(let i=0;i<4;i++)s.tube(nacelle,i%2?0x202938:0x7a8188,0,0,-4.17+i*.114,.371+i*.02,.073,pi/2);
+  s.box(g,0x364557,a*1.48,0,-3.47,2.16,.094,.85,0,a*.41);
+  s.box(g,0x899499,a*2.89,.102,-1.84,1.57,.029,.12,0,a*.58);
+  s.box(g,0x354355,a*1.01,1.22,-3.31,.19,.15,1.16,-.47,0,-a*.3);
+  s.tube(g,-0xffbe83,a*.48,0,-4.22,.295,.07,pi/2);
   s.orb(g,-0xffedc9,a*.48,0,-4.9,.2,.18,1);
  }
  g.scale.setScalar(.83);g.rotation.y=pi;return g;
@@ -227,7 +261,7 @@ export function flyover(n:number){
   const turn=n===16?smooth(p,.51,1):0,z=n===16?7-41*p:-19+32*p+38*p*p;
   if(n===3){
    // Fade in the wakes as the aircraft clears the camera.
-   s.wakeOpacity(.32*smooth(p,.56,.81));
+   s.wakeOpacity(.12*smooth(p,.62,.96));
    const x=-5.5+31*p;
    a.position.set(x,6.8+3*p,z);
    a.rotation.set(-.095,.47+.21*p,-.18+.28*smooth(p,.25,.87),'YXZ');

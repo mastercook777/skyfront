@@ -1,7 +1,7 @@
 import {it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {plateIDs,platePath,pose} from './plate-ids';
+import {plateIDs,platePath,pose,reviewIDs} from './plate-ids';
 import {shots,acts} from './edit';
 import {stemPaths,selectedScore} from './stems';
 
@@ -69,4 +69,37 @@ it('keeps the ore pass, arc and quayside within the spoken memory',()=>{
  const times=events.filter(e=>e.start>=18&&e.start<43);
  expect(times.map(e=>e.source)).toEqual(['ORE','ARC','PIER']);
  expect(times.map(e=>e.start)).toEqual([23.48,31.09,32.67]);
+});
+
+it('matches P5 art files with the shot cache including the escort and bridge inserts',()=>{
+ const art=JSON.parse(data('p5/art.json'));
+ expect(art.length).toBe(7);
+ for(const {id,shots,width,height,reviewSha256} of art){
+  expect(Math.min(width,height)).toBeGreaterThan(600);
+  expect(platePath(id)).toBe('./pv-review/p5/'+id+'.webp');
+  expect(hash('p5/'+id+'.webp')).toBe(reviewSha256);
+  for(const n of shots)expect(reviewIDs(n)).toContain(id);
+ }
+});
+
+it('replaces both diegetic buses and preserves the selected voice and music in each act',()=>{
+ const {files,events}=JSON.parse(data('p5/foley.json'));
+ expect(Object.keys(files)).toHaveLength(14);
+ for(const [i] of acts.entries()){
+  const old=stemPaths(i,'r4',true,true),parts=stemPaths(i,'r4',true,'p5');
+  expect(parts).toHaveLength(old.length);
+  for(const part of parts){
+   if(part.bus==='fx'||part.bus==='air'){
+    const name=part.path.split('/').pop();
+    expect(part.path).toBe('./pv-review/p5/'+name);
+    expect(hash('p5/'+name)).toBe(files[name]);
+   }else expect(old).toContainEqual(part);
+  }
+ }
+ expect(events.filter(e=>e.source==='KEYS')).toHaveLength(8);
+ for(const {source,offset,seconds,start} of events){
+  if(source==='GLOVE')expect(offset+seconds).toBeLessThan(.5);
+  if(source==='HELMET')expect(offset+seconds).toBeLessThan(2.1);
+  expect(start>=93.5||start+seconds<=90.5).toBe(true);
+ }
 });
