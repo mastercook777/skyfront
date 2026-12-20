@@ -9166,6 +9166,103 @@
         "p04-r6-ash-flight/report.json": "41ed96a10cab638d23c0f3c886114fba937be8c3ca7eed2b0fe50661298a428f"
       },
       "publishedAt": "2026-12-20T09:52:29.600790+00:00"
+    },
+    {
+      "version": {
+        "id": "P04-R7-ASH-CONNECTED",
+        "label": "PV · Ash · 第二幕",
+        "run": 50614709904,
+        "report": "p04-r7-ash-connected/report.json",
+        "items": [
+          {
+            "id": "ash.connected.act2",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第二幕 · 连接世界的航路",
+            "scene": "ash.connected",
+            "sceneLabel": "第二幕 · 连接世界的航路",
+            "eventId": "ash.connected",
+            "text": "In those days, countless air routes stretched across the continent, connecting us all. Ore and fuel from the East kept the factories of the West running. And the machines they built there changed the way we lived. Across the Inland Sea, the Free Ports kept it all moving. For a time… we shared in the prosperity of a new age.",
+            "files": {
+              "clean": "p04-r7-ash-connected/ash.connected.act2-clean.mp3",
+              "radio": "p04-r7-ash-connected/ash.connected.act2-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 23.016,
+              "radio": 23.016
+            },
+            "seconds": 22.96,
+            "maxSeconds": 45,
+            "source_revision": "p04-r7-ash-connected",
+            "reviewable": true
+          }
+        ],
+        "comparisons": [
+          {
+            "id": "ash.connected.bridge",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第一幕 → 第二幕",
+            "scene": "ash.connected",
+            "sceneLabel": "第一幕 → 第二幕",
+            "eventId": "ash.connected",
+            "text": "When I was a boy… I believed there were no borders in the sky. I thought that if I flew high enough, far enough… I could go anywhere in the world. / In those days, countless air routes stretched across the continent, connecting us all. Ore and fuel from the East kept the factories of the West running. And the machines they built there changed the way we lived. Across the Inland Sea, the Free Ports kept it all moving. For a time… we shared in the prosperity of a new age.",
+            "files": {
+              "clean": "p04-r7-ash-connected/ash.connected.bridge-clean.mp3",
+              "radio": "p04-r7-ash-connected/ash.connected.bridge-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 37.008,
+              "radio": 37.008
+            },
+            "seconds": 36.96,
+            "maxSeconds": 45,
+            "source_revision": "p04-r7-ash-connected",
+            "reviewable": false,
+            "secondStart": 14
+          },
+          {
+            "id": "ash.r6.wonder",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "B2-B",
+            "style": "B · 轻声向往",
+            "scene": "ash.sky",
+            "sceneLabel": "B · 轻声向往",
+            "eventId": "ash.sky",
+            "text": "When I was a boy… I believed there were no borders in the sky. I thought that if I flew high enough, far enough… I could go anywhere in the world.",
+            "files": {
+              "clean": "p04-r6-ash-flight/ash.r6.wonder-clean.mp3",
+              "radio": "p04-r6-ash-flight/ash.r6.wonder-radio.mp3"
+            },
+            "seconds": 10.690000000000001,
+            "encoded_seconds": {
+              "clean": 10.752,
+              "radio": 10.752
+            },
+            "maxSeconds": 15,
+            "source_revision": "p04-r6-ash-flight",
+            "reviewable": false,
+            "secondStart": 5.0
+          }
+        ]
+      },
+      "assets": {
+        "p04-r6-ash-flight/ash.r6.wonder-clean.mp3": "6b1f9e8f67b2f188491fa467448420edadb5a762fb3d75cac653b55402574f1e",
+        "p04-r6-ash-flight/ash.r6.wonder-radio.mp3": "cec43772b45545b2875b30467a105fc6ee9011fc96345f1d698320447af6e232",
+        "p04-r7-ash-connected/ash.connected.act2-clean.mp3": "8a16b7e66c32d509eb1e1940e26a952fca45841d3e572402598e8b685405e8d6",
+        "p04-r7-ash-connected/ash.connected.act2-radio.mp3": "97daf61092aaf9b2c29a3202780481b3962b0f84ff3ac0097287d8debd8b25ae",
+        "p04-r7-ash-connected/ash.connected.bridge-clean.mp3": "632e830c4dc859080e5e84a34d97955e1a86cd18dd6d3f8910239c330dc1472f",
+        "p04-r7-ash-connected/ash.connected.bridge-radio.mp3": "8ef39715780c2ad9d69e79749129d6e2a6944e082ff445d82d2ff74182a78689",
+        "p04-r7-ash-connected/manifest.json": "fb743d52c4c39a8560547fdf1a038635a83e77e7a706c96359b489fee2630221",
+        "p04-r7-ash-connected/report.json": "fac3aa8f3b31898e297be579b96946a6aab046e062bd971e5bbb9f3b07ef8e1f"
+      },
+      "publishedAt": "2026-12-20T10:50:00.858830+00:00"
     }
   ]
 }

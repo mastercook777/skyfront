@@ -1,0 +1,324 @@
+{
+  "revision": "P04-R7-ASH-CONNECTED",
+  "reference": "ash.r6.wonder",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "openai/whisper-base.en": "911407f4214e0e1d82085af863093ec0b66f9cd6"
+  },
+  "lines": [
+    "In those days, countless air routes stretched across the continent,",
+    "connecting us all.",
+    "Ore and fuel from the East",
+    "kept the factories of the West running.",
+    "And the machines they built there",
+    "changed the way we lived.",
+    "Across the Inland Sea, the Free Ports kept it all moving.",
+    "For a time…",
+    "we shared in the prosperity of a new age."
+  ],
+  "selected": [
+    {
+      "seed": 26127002,
+      "guide": "ash.r6.wonder",
+      "asr": "In those days, countless air routes stretched across the continent, connecting us all.",
+      "hz": 127.89717036976994,
+      "entry": 128.83906110546042,
+      "ending": 112.67466274739412,
+      "match": 0.9861987829208374,
+      "b2": 0.9822767972946167,
+      "seconds": 4.97,
+      "rests": [
+        [
+          84,
+          101
+        ],
+        [
+          338,
+          392
+        ]
+      ],
+      "turn": null,
+      "score": 3.170965320535704,
+      "cue": "In those days, countless air routes stretched across the continent — connecting us all."
+    },
+    {
+      "seed": 26127102,
+      "guide": "ash.r6.wonder",
+      "asr": "or and fuel from the east, kept the factories of the west running, and the machines they built there changed the way we lived.",
+      "hz": 116.58320829560125,
+      "entry": 140.89326035974975,
+      "ending": 101.28449803101748,
+      "match": 0.9893032908439636,
+      "b2": 0.9853028059005737,
+      "seconds": 7.54,
+      "rests": [
+        [
+          154,
+          219
+        ],
+        [
+          383,
+          450
+        ],
+        [
+          572,
+          619
+        ]
+      ],
+      "turn": null,
+      "score": 3.0752764552088774,
+      "cue": "Ore and fuel from the East, kept the factories of the West running. And the machines they built there, changed the way we lived."
+    },
+    {
+      "seed": 26127202,
+      "guide": "ash.r6.wonder",
+      "asr": "Across the inland sea, the free ports kept it all moving.",
+      "hz": 116.99696594181127,
+      "entry": 125.7836776180315,
+      "ending": 111.39946988174842,
+      "match": 0.9891707897186279,
+      "b2": 0.9852250814437866,
+      "seconds": 3.96,
+      "rests": [
+        [
+          133,
+          212
+        ]
+      ],
+      "turn": null,
+      "score": 3.1274451794830447,
+      "cue": "Across the Inland Sea — the Free Ports kept it all moving."
+    },
+    {
+      "seed": 26127302,
+      "guide": "ash.r6.wonder",
+      "asr": "For a time, we shared in the prosperity of a new age.",
+      "hz": 115.75736939470951,
+      "entry": 118.79142194599936,
+      "ending": 108.80672813206094,
+      "match": 0.9866260290145874,
+      "b2": 0.9810782670974731,
+      "seconds": 3.84,
+      "rests": [
+        [
+          88,
+          160
+        ]
+      ],
+      "turn": [
+        88,
+        160
+      ],
+      "score": 3.229037404783825,
+      "cue": "For a time... we shared in the prosperity of a new age."
+    }
+  ],
+  "trials": [
+    [
+      {
+        "seed": 26127001,
+        "guide": "ash.r6.wonder",
+        "asr": "In those days countless air routes stretched across the continent, connecting us all.",
+        "hz": 104.41599189355034,
+        "entry": 139.98547615659092,
+        "ending": 89.2999739820306,
+        "match": 0.9852979183197021,
+        "b2": 0.9822041392326355,
+        "seconds": 4.15,
+        "rests": [],
+        "turn": null,
+        "score": 3.0150513306144133,
+        "cue": "In those days, countless air routes stretched across the continent, connecting us all."
+      },
+      {
+        "seed": 26127002,
+        "guide": "ash.r6.wonder",
+        "asr": "In those days, countless air routes stretched across the continent, connecting us all.",
+        "hz": 127.89717036976994,
+        "entry": 128.83906110546042,
+        "ending": 112.67466274739412,
+        "match": 0.9861987829208374,
+        "b2": 0.9822767972946167,
+        "seconds": 4.97,
+        "rests": [
+          [
+            84,
+            101
+          ],
+          [
+            338,
+            392
+          ]
+        ],
+        "turn": null,
+        "score": 3.170965320535704,
+        "cue": "In those days, countless air routes stretched across the continent — connecting us all."
+      }
+    ],
+    [
+      {
+        "seed": 26127102,
+        "guide": "ash.r6.wonder",
+        "asr": "or and fuel from the east, kept the factories of the west running, and the machines they built there changed the way we lived.",
+        "hz": 116.58320829560125,
+        "entry": 140.89326035974975,
+        "ending": 101.28449803101748,
+        "match": 0.9893032908439636,
+        "b2": 0.9853028059005737,
+        "seconds": 7.54,
+        "rests": [
+          [
+            154,
+            219
+          ],
+          [
+            383,
+            450
+          ],
+          [
+            572,
+            619
+          ]
+        ],
+        "turn": null,
+        "score": 3.0752764552088774,
+        "cue": "Ore and fuel from the East, kept the factories of the West running. And the machines they built there, changed the way we lived."
+      },
+      {
+        "seed": 26127103,
+        "guide": "ash.r6.wonder.part",
+        "asr": "Or and fuel from the east kept the factories of the west running. And the machines they built there changed the way we lived.",
+        "hz": 126.51374128925711,
+        "entry": 152.50567346137782,
+        "ending": 117.67519545437278,
+        "match": 0.9835416078567505,
+        "b2": 0.9801599383354187,
+        "seconds": 6.46,
+        "rests": [
+          [
+            316,
+            409
+          ]
+        ],
+        "turn": null,
+        "score": 3.002551427758809,
+        "cue": "Ore and fuel from the East kept the factories of the West running. And the machines they built there changed the way we lived."
+      }
+    ],
+    [
+      {
+        "seed": 26127201,
+        "guide": "ash.r6.wonder",
+        "asr": "Across the inland sea, the free ports kept it all moving.",
+        "hz": 106.43377175109683,
+        "entry": 119.51852964831733,
+        "ending": 91.4562483253179,
+        "match": 0.9859808087348938,
+        "b2": 0.9802429676055908,
+        "seconds": 3.46,
+        "rests": [
+          [
+            124,
+            174
+          ]
+        ],
+        "turn": null,
+        "score": 3.0346204613492396,
+        "cue": "Across the Inland Sea, the Free Ports kept it all moving."
+      },
+      {
+        "seed": 26127202,
+        "guide": "ash.r6.wonder",
+        "asr": "Across the inland sea, the free ports kept it all moving.",
+        "hz": 116.99696594181127,
+        "entry": 125.7836776180315,
+        "ending": 111.39946988174842,
+        "match": 0.9891707897186279,
+        "b2": 0.9852250814437866,
+        "seconds": 3.96,
+        "rests": [
+          [
+            133,
+            212
+          ]
+        ],
+        "turn": null,
+        "score": 3.1274451794830447,
+        "cue": "Across the Inland Sea — the Free Ports kept it all moving."
+      }
+    ],
+    [
+      {
+        "seed": 26127301,
+        "guide": "ash.r6.wonder",
+        "asr": "for a time we shared in the prosperity of a new age.",
+        "hz": 113.10746195317935,
+        "entry": 142.33447797478144,
+        "ending": 102.79290418775918,
+        "match": 0.9859274625778198,
+        "b2": 0.9832013249397278,
+        "seconds": 2.83,
+        "rests": [],
+        "turn": null,
+        "score": 3.001547862001704,
+        "cue": "For a time… we shared in the prosperity of a new age."
+      },
+      {
+        "seed": 26127302,
+        "guide": "ash.r6.wonder",
+        "asr": "For a time, we shared in the prosperity of a new age.",
+        "hz": 115.75736939470951,
+        "entry": 118.79142194599936,
+        "ending": 108.80672813206094,
+        "match": 0.9866260290145874,
+        "b2": 0.9810782670974731,
+        "seconds": 3.84,
+        "rests": [
+          [
+            88,
+            160
+          ]
+        ],
+        "turn": [
+          88,
+          160
+        ],
+        "score": 3.229037404783825,
+        "cue": "For a time... we shared in the prosperity of a new age."
+      }
+    ]
+  ],
+  "starts": [
+    0.0,
+    5.74,
+    14.05,
+    19.12
+  ],
+  "measured": {
+    "p04-r7-ash-connected/ash.connected.act2-clean.mp3": {
+      "lufs": -19.33,
+      "dbtp": -3.27
+    },
+    "p04-r7-ash-connected/ash.connected.bridge-clean.mp3": {
+      "lufs": -19.76,
+      "dbtp": -3.72
+    },
+    "p04-r7-ash-connected/ash.connected.act2-radio.mp3": {
+      "lufs": -19.34,
+      "dbtp": -3.29
+    },
+    "p04-r7-ash-connected/ash.connected.bridge-radio.mp3": {
+      "lufs": -19.75,
+      "dbtp": -3.73
+    }
+  },
+  "sha256": {
+    "p04-r6-ash-flight/ash.r6.wonder-clean.mp3": "6b1f9e8f67b2f188491fa467448420edadb5a762fb3d75cac653b55402574f1e",
+    "p04-r7-ash-connected/ash.connected.act2-clean.mp3": "8a16b7e66c32d509eb1e1940e26a952fca45841d3e572402598e8b685405e8d6",
+    "p04-r7-ash-connected/ash.connected.bridge-clean.mp3": "632e830c4dc859080e5e84a34d97955e1a86cd18dd6d3f8910239c330dc1472f",
+    "p04-r6-ash-flight/ash.r6.wonder-radio.mp3": "cec43772b45545b2875b30467a105fc6ee9011fc96345f1d698320447af6e232",
+    "p04-r7-ash-connected/ash.connected.act2-radio.mp3": "97daf61092aaf9b2c29a3202780481b3962b0f84ff3ac0097287d8debd8b25ae",
+    "p04-r7-ash-connected/ash.connected.bridge-radio.mp3": "8ef39715780c2ad9d69e79749129d6e2a6944e082ff445d82d2ff74182a78689"
+  },
+  "status": "Listening master for review only"
+}

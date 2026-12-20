@@ -1,0 +1,76 @@
+[
+  {
+    "id": "ash.connected.act2",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第二幕 · 连接世界的航路",
+    "scene": "ash.connected",
+    "sceneLabel": "第二幕 · 连接世界的航路",
+    "eventId": "ash.connected",
+    "text": "In those days, countless air routes stretched across the continent, connecting us all. Ore and fuel from the East kept the factories of the West running. And the machines they built there changed the way we lived. Across the Inland Sea, the Free Ports kept it all moving. For a time… we shared in the prosperity of a new age.",
+    "files": {
+      "clean": "p04-r7-ash-connected/ash.connected.act2-clean.mp3",
+      "radio": "p04-r7-ash-connected/ash.connected.act2-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 23.016,
+      "radio": 23.016
+    },
+    "seconds": 22.96,
+    "maxSeconds": 45,
+    "source_revision": "p04-r7-ash-connected",
+    "reviewable": true
+  },
+  {
+    "id": "ash.connected.bridge",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第一幕 → 第二幕",
+    "scene": "ash.connected",
+    "sceneLabel": "第一幕 → 第二幕",
+    "eventId": "ash.connected",
+    "text": "When I was a boy… I believed there were no borders in the sky. I thought that if I flew high enough, far enough… I could go anywhere in the world. / In those days, countless air routes stretched across the continent, connecting us all. Ore and fuel from the East kept the factories of the West running. And the machines they built there changed the way we lived. Across the Inland Sea, the Free Ports kept it all moving. For a time… we shared in the prosperity of a new age.",
+    "files": {
+      "clean": "p04-r7-ash-connected/ash.connected.bridge-clean.mp3",
+      "radio": "p04-r7-ash-connected/ash.connected.bridge-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 37.008,
+      "radio": 37.008
+    },
+    "seconds": 36.96,
+    "maxSeconds": 45,
+    "source_revision": "p04-r7-ash-connected",
+    "reviewable": false,
+    "secondStart": 14
+  },
+  {
+    "id": "ash.r6.wonder",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "B2-B",
+    "style": "B · 轻声向往",
+    "scene": "ash.sky",
+    "sceneLabel": "B · 轻声向往",
+    "eventId": "ash.sky",
+    "text": "When I was a boy… I believed there were no borders in the sky. I thought that if I flew high enough, far enough… I could go anywhere in the world.",
+    "files": {
+      "clean": "p04-r6-ash-flight/ash.r6.wonder-clean.mp3",
+      "radio": "p04-r6-ash-flight/ash.r6.wonder-radio.mp3"
+    },
+    "seconds": 10.690000000000001,
+    "encoded_seconds": {
+      "clean": 10.752,
+      "radio": 10.752
+    },
+    "maxSeconds": 15,
+    "source_revision": "p04-r6-ash-flight",
+    "reviewable": false,
+    "secondStart": 5.0
+  }
+]
