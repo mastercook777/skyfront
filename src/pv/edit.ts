@@ -71,12 +71,22 @@ export const en=legacy?track('en',english):acts.flatMap((a,i)=>{
 // Studio uses the selected English recording with either subtitle language.
 // Keep the unvoiced story cut and the 165 s reference on their original guides.
 export const ashStart=4.08;
+export const memoryStart=.08;
 export function studioLines(lines:Line[]){
  if(legacy)return lines;
  const spans=lines===en?
   [[0,1.65],[1.94,4.38],[5,7.17],[7.29,8.73],[9.07,11.06]]:
   [[0,1.65],[1.94,4.38],[5,8.73],[9.07,11.06]];
- return lines.map((l,i)=>i<spans.length?{...l,start:ashStart+spans[i][0],end:ashStart+spans[i][1]}:l);
+ const memory=lines===en?
+  [[0,3.62],[3.85,5.22],[5.74,7.91],[8.08,10.34],[10.58,12.29],[12.46,14.22],[14.71,19.11],[19.96,21.29],[21.49,24.12]]:
+  [[0,1.45],[1.52,5.22],[5.74,7.91],[8.08,14.22],[14.71,19.11],[19.96,24.12]];
+ const second=acts[1].shots[0].start+memoryStart;
+ return lines.map((l,i)=>{
+  const first=i<spans.length;
+  const window=first?spans[i]:memory[i-spans.length];
+  const offset=first?ashStart:second;
+  return window?{...l,start:offset+window[0],end:offset+window[1]}:l;
+ });
 }
 export function validate(lines:Line[]){
  if(!lines.length||lines.some((l,i)=>!Number.isFinite(l.start)||!Number.isFinite(l.end)||l.start<(lines[i-1]?.end??0)||l.end<=l.start||l.end>end||typeof l.text!=='string'||!l.text.trim()||![0,1,2].includes(l.track)))throw Error('字幕需按时序排列，且在片长内');

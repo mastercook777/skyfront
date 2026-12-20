@@ -10,7 +10,7 @@ Directed shots and alternate staging are welcome. Keep the familiar tactical vie
 
 The standalone v0.5.422 flight experiment reused Army and Combat calls but introduced separate steering, guided flight, contextual actions, direct flank selection and a separate mission loop. Its clear and retry results apply only to that experiment. Keep its controls and runtime out of Campaign.
 
-## v0.5.429 · valley review
+## v0.5.430 · valley review
 
 [English rescue review](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=rescue) uses cut=rescue for an isolated run. Without cut, the old journal remains available. Default language is English. Each 5–6 s field transmission uses the same scene, actors and renderer. Suspend the simulation during the insert. On skip or completion, clear actions before returning to the tactical camera. Each passenger has a single rifle and seat. A flank patrol trades fire with the waiting team. Test the relay, the second pickup and emergency reinforcements. Sentries hold exact slots, keep targets within a sector and switch on a breach. Protect the Kiln bend regression at 18 and 67 Hz.
 

@@ -101,17 +101,22 @@ it('keeps voices through one delayed drawing frame and realigns lasting drift',a
  }finally{stems.dispose();vi.unstubAllGlobals()}
 });
 
-it('cues the selected B master only in the Act I Studio mix and matches both caption tracks',()=>{
+it('cues the selected B and memory masters only in Studio and matches both caption tracks',()=>{
  const voice=(i:number,studio:boolean)=>stemPaths(i,'r3',studio).filter(s=>s.bus==='voice');
  expect(voice(0,true)).toEqual([{bus:'voice',path:'./pv-review/voice/ash-01-r6b.mp3',start:4.08}]);
  expect(voice(0,false)).toEqual([]);
- for(let i=1;i<acts.length;i++)expect(voice(i,true)).toEqual([]);
+ expect(voice(1,true)).toEqual([{bus:'voice',path:'./pv-review/voice/ash-02-r9.mp3',start:.08}]);
+ expect(voice(1,false)).toEqual([]);
+ for(let i=2;i<acts.length;i++)expect(voice(i,true)).toEqual([]);
  const a=validate(studioLines(en)),b=validate(studioLines(zh));
  expect(a.slice(0,5).map(x=>x.start.toFixed(2))).toEqual(['4.08','6.02','9.08','11.37','13.15']);
  expect(b.slice(0,4).map(x=>x.start)).toEqual([a[0].start,a[1].start,a[2].start,a[4].start]);
  expect(a[4].end).toBeGreaterThan(14.77);
  expect(a[4].end).toBeLessThan(15.5);
- expect(a.slice(5)).toEqual(en.slice(5));expect(b.slice(4)).toEqual(zh.slice(4));
+ expect(a.slice(5,14).map(x=>+x.start.toFixed(2))).toEqual([18.08,21.93,23.82,26.16,28.66,30.54,32.79,38.04,39.57]);
+ expect(b.slice(4,10).map(x=>+x.start.toFixed(2))).toEqual([18.08,19.6,23.82,26.16,32.79,38.04]);
+ expect(a[13].end).toBeCloseTo(42.2);
+ expect(a.slice(14)).toEqual(en.slice(14));expect(b.slice(10)).toEqual(zh.slice(10));
 });
 
 it('does not retrigger the final syllable when the narration ends just before its picture out point',async()=>{
@@ -142,8 +147,13 @@ it('does not retrigger the final syllable when the narration ends just before it
   ctx.currentTime=2.77;
   stems.update(at(14.755),14.755,new Map());
   expect(sources).toHaveLength(1);
+  await stems.ready(at(18.1));
+  stems.update(at(18.1),18.1,new Map());
+  // The natural end of Act I must never suppress the next recorded act.
+  expect(sources).toHaveLength(5);
   stems.pause();
+  await stems.ready(at(4.1));
   stems.update(at(4.1),4.1,new Map());
-  expect(sources).toHaveLength(4);
+  expect(sources).toHaveLength(8);
  }finally{stems.dispose();vi.unstubAllGlobals()}
 });

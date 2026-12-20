@@ -169,3 +169,7 @@ Prompt — Dark industrial cinematic trailer music, instrumental. Massive poundi
 ## Campaign PV · P1 picture review · 2026-12-20
 
 Eight locally rendered MOSS-SoundEffect-v2.0 sources supplement the R2 air and effects tracks. The window, ore train, welding arc, pier, rain, debris, maintenance tools and chin strap use the existing offline 44-step pipeline. See [requests](../tools/pv-audio/spot-jobs.json) and [renders, seeds, model revision, timing and hashes](../public/pv-review/plates/spots.json). Run tools/pv-audio/spots.py with the batch directory after rebuilding the R2 lossless stems. One pier recording recurs at the second view of the port. New air stems cover acts I–IV and new effects cover II and V–VII. No music or voice stems are exported. Isolated review only.
+
+## PV Studio · Ash Act II · 2026-12-20
+
+Producer selection [P04-R9-ASH-MEMORY](https://github.com/mastercook777/skyfront/actions/runs/50619344731), ash.memory.act2. Original English script and synthetic B2 character voice, Qwen3-TTS 12Hz 1.7B Base. R7 opening and close with R9 middle takes 26129102, 26129122 and 26129142. The 175 s Studio uses the unaltered dry mono 24 kHz file at `public/pv-review/voice/ash-02-r9.mp3`, SHA-256 `1610c23a5693d9fe6f251e599c32cfa6e9f452213f0cef8021a6ad724bb6f123`. The Act III audition remains separate.

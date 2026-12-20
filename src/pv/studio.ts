@@ -24,14 +24,14 @@ root.innerHTML=`
 <input id="scrub" type="range" aria-label="时间轴" min="0" max="${end}" step=".001" value="0">
 <div id="cuts">${shots.map(s=>`<button data-id="${s.id}" style="flex-grow:${s.end-s.start}" title="${s.name}">${s.id}</button>`).join('')}</div>
 <div class="caption"><strong id="shot"></strong><small id="range"></small><button id="restart">从头连播</button><select id="sub" aria-label="字幕"><option>中文母稿</option><option>关闭字幕</option><option>English</option></select></div>
-<p id="note" role="status">${legacy?'R1 · 初版对照':'第一幕 · Ash 英文旁白 B　/　第二幕起为配乐与拟音'}</p>
+<p id="note" role="status">${legacy?'R1 · 初版对照':'第一、二幕 · Ash 英文旁白　/　第三幕起为配乐与拟音'}</p>
 </section>
 <aside><div id="editions"><a id="compare"></a>${legacy?'':'<a id="mp3">无旁白音轨 ↗</a>'}</div>
 ${legacy?'':'<div id="scores" role="group" aria-label="配乐版本"><button data-score="r3">R3 管弦</button><button data-score="r2">R2 初稿</button></div><div id="mixes"><button data-listen="all" aria-pressed="true">全混</button><button data-listen="voice">旁白</button><button data-listen="music">配乐</button><button data-listen="foley">拟音</button></div>'}
 ${legacy?'':'<a id="plate-switch"></a><button id="art-open">原画对照　·　自由港与机场 ↗</button>'}<h3>分幕 <em>01 — 07</em></h3><div id="acts">${acts.map(a=>`<button data-act="${a.id}">${a.title}</button>`).join('')}</div>
 <h3>镜头资产 <em>${legacy?"PV-R1":"PV-R2"}</em></h3><p id="axis"></p><div id="assets"></div>
 <h3>试听 <em>独立分轨</em></h3>
-${buses.map((id,i)=>`<label>${names[i]}<input aria-label="${names[i]}" type="range" data-bus="${id}" min="0" max="1" step=".01" value="1"><span>${i===0&&!legacy?'第一幕 B':i<2?'待录':legacy?(i===2?'待作':'R1'):'试混'}</span></label>`).join('')}
+${buses.map((id,i)=>`<label>${names[i]}<input aria-label="${names[i]}" type="range" data-bus="${id}" min="0" max="1" step=".01" value="1"><span>${i===0&&!legacy?'一、二幕':i<2?'待录':legacy?(i===2?'待作':'R1'):'试混'}</span></label>`).join('')}
 <details><summary>本地试换素材</summary><p>仅当前页面有效。透明图按当前镜头叠加，音频从全片零点对齐。字幕 JSON 使用 start、end（秒）、text、track（0/1/2）。</p>
 <select id="kind"><option value="image">本镜图片</option><option value="sub">字幕 JSON</option>${buses.map((v,i)=>`<option value="${v}">${names[i]}</option>`).join('')}</select>
 <input id="file" type="file" accept="image/png,image/webp,image/jpeg,application/json,audio/*"><button id="clear">还原原版</button></details>
@@ -149,7 +149,7 @@ function listen(mode:string){
   player.sound()?.set(input.dataset.bus as Bus,+input.value,!player.playing);
  }
  url.searchParams.set('listen',mode);history.replaceState(null,'',url);links();
- note(mode==='voice'?'旁白独听 · 第一幕 4.08 秒起，第二幕起暂无录音':mode==='music'?'配乐独听 · 05 镜轮轨后进入，战争纪年和通讯留白':mode==='foley'?'环境与动作独听 · 不含配乐':'全混 · 第一幕 Ash 英文旁白 B');
+ note(mode==='voice'?'旁白独听 · 第一幕 4.08 秒，第二幕 18.08 秒':mode==='music'?'配乐独听 · 05 镜轮轨后进入，战争纪年和通讯留白':mode==='foley'?'环境与动作独听 · 不含配乐':'全混 · 第一、二幕 Ash 英文旁白');
 }
 for(const b of mixes)b.onclick=()=>listen(b.dataset.listen!);
 const initial=url.searchParams.get('listen');
@@ -184,7 +184,7 @@ file.onchange=async()=>{
 };
 el('clear').onclick=()=>location.reload();
 el('report').onclick=()=>{
- const report={build,narration:trials.includes('voice')?'local':legacy?undefined:'ash.r6.wonder',plates:motion,edition:legacy?"R1":"R2",score:legacy?undefined:trials.includes('music')?'local':selectedScore(),duration:end,shot:last,time:player.time,tc:clock(player.time),assets:shots.map(s=>setup(s,motion)),trials,track:sub.value,muted:player.muted,...player.stats()};
+ const report={build,narration:trials.includes('voice')?'local':legacy?undefined:['ash.r6.wonder','ash.memory.act2'],plates:motion,edition:legacy?"R1":"R2",score:legacy?undefined:trials.includes('music')?'local':selectedScore(),duration:end,shot:last,time:player.time,tc:clock(player.time),assets:shots.map(s=>setup(s,motion)),trials,track:sub.value,muted:player.muted,...player.stats()};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
  a.download='PV-'+build+'-'+last+'.json';a.click();const revoke=()=>URL.revokeObjectURL(a.href);owner.own(revoke);owner.later(revoke,1200);
 };
