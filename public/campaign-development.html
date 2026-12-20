@@ -66,11 +66,11 @@ body{background:var(--bg);color:#e5eef5;font:15px/1.7 system-ui,sans-serif}
     <p class="muted">技术规范：<a href="https://github.com/mastercook777/skyfront/blob/main/docs/modules/campaign.md">Campaign 工程契约</a> · 叙事资产：<a href="https://github.com/mastercook777/skyfront/tree/main/docs/narrative">Narrative Bible</a> · 继承：<a href="./map-development.html">Breakwater 地图研发流程</a></p>
   </div>
   <section id="preparation">
-<h2>独立入口、持续养成与战前整备</h2>
+<h2>独立入口、持续养成与战前整备</h2><p class="muted">v0.5.412 · <a href="https://github.com/mastercook777/skyfront/commit/3ff8ac6acd5ec58c06c0ee45108a9cc11a72e939">实现提交</a> · <a href="https://github.com/mastercook777/skyfront/actions/runs/50562436908">发布验收</a> · <a href="https://github.com/mastercook777/skyfront/actions/runs/50562439027">浏览器回归</a></p>
 <p><span class="confirmed">设计方向确认 · 2026-12-20</span> Title → Campaign / Free Play。Campaign 独立存档，以任务和剧情驱动驾驶员资格、机体研发与部队权限，战中随机三选一保留给 Free Play。</p>
 <div class="cards"><div class="card"><h3>Campaign 整备体验候选</h3><p>作战室任务简报和阵容、机库研发与互斥模块槽、出击配置确认、真实 SIM 配置测试与返回。审阅存档使用独立样本点数，不写入正式战役。</p><a href="./index.html?preview=campaign">进入 Title / Campaign 整备审阅 ↗</a></div><div class="card"><h3>下一步：任务闭环</h3><p>正式 Lifeline 尚未开放。F0 测试场不充当序章，SIM 不计入奖励。任务导演确认成功后才写入章节、研发点及时代；正式出击、战后报告、语音和地图待 F1–F5。</p></div></div>
 </section>
-<section id="baseline">
+<section id="preparation-evidence"><h2>整备基础设施 · 实际验收</h2><p><span class="confirmed">构建 / 918 项单测 / 新增桌面端到端 / Pages 发布通过</span>。在线 Chrome 从 Title → Campaign → Hangar，研发点 3→1，装备 Heavy Armor 与 Rapid Reload，确认进入真实 SIM：运行时最大 HP 175，冷却参数 4 秒。退出后返回原机库，1 RP / 2 模块保持；重置审阅样本并返回 Title。自动端到端同时覆盖兵种更换、刷新后保存、回到 Free Play、真实战役键不写入。</p><p>本地浏览器切换时进程终止（单进程试验 SIGSEGV），以 GitHub 浏览器回归及线上实测补证。额外回归：844×390 Army HUD 高度 99.796875，与 03bac85 旧提交的同一断言失败一致；作战室音乐桌面测试一次按钮稳定性超时，3/4 通过并已重跑。F0 回归仍单独记录，不把整备通过视为地形、剧情或正式出击验收。</p><p class="muted">当前审阅面板与视觉层级不是最终美术；机库仍遗留 Free Play 的切换机体提示，Campaign 第一阶段固定 Vanguard，待制作人审阅 UI 后统一修整。实体移动端、手柄、完整任务与战后奖励未验收。</p></section><section id="baseline">
     <h2>共享基线</h2>
     <p>不另造一套 Skyfront。先从正式版本复现同一场交火，再追溯输入、模拟、机体与武器、真实命中事件、声音、HUD 和战报。标明直接复用、共享适配、战役独有。缺少接口时补共享接口，禁止同名按钮、临时音效、伪造事件或视觉替代。</p>
     <div class="contract" role="list">

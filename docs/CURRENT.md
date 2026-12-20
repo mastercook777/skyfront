@@ -4,7 +4,7 @@ Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [
 
 ## Campaign preparation · 2026-12-20
 
-[Title / preparation review](https://mastercook777.github.io/skyfront/?preview=campaign): independent Campaign/Free Play entry, Wayfarer briefing, isolated persistent review profile, R&D/refit, lineup, snapshot confirmation and real SIM test returning to Campaign. Approved design in [contract](modules/campaign.md); review profile starts with sample 3 RP, distinct from canonical new-game data. No Lifeline battle, story reward, actual sortie or production menu promotion. F0/F1 mission-quality gates remain.
+[Title / preparation review](https://mastercook777.github.io/skyfront/?preview=campaign): independent Campaign/Free Play entry, Wayfarer briefing, isolated persistent review profile, R&D/refit, lineup, snapshot confirmation and real SIM test returning to Campaign. Approved design in [contract](modules/campaign.md); review profile starts with sample 3 RP, distinct from canonical new-game data. No Lifeline battle, story reward, actual sortie or production menu promotion. F0/F1 mission-quality gates remain. Local build and 918 unit tests passed; CI desktop preparation E2E and Pages release passed. Online Chrome verified 3→1 RP, armor/reload snapshot HP 175 and interval 4s, back to Campaign Hangar with same two modules; no story reward. Existing 844×390 army HUD assertion reproduces prior 03bac85 failure; Hub music desktop timeout rerun. Real phone, gamepad and final UI pending.
 
 ## Narrative planning · 2026-12-19
 
