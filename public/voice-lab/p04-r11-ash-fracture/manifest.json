@@ -1,0 +1,358 @@
+{
+  "revision": "P04-R11-ASH-FRACTURE",
+  "reference": "ash.visions.act3",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "openai/whisper-base.en": "911407f4214e0e1d82085af863093ec0b66f9cd6"
+  },
+  "lines": [
+    "It began with a dispute over an air route.",
+    "Then came the sanctions.",
+    "The blockades.",
+    "And one military operation after another…",
+    "all in the name of protection.",
+    "When the first shot rang out",
+    "across the Inland Sea that night…",
+    "the world we knew was gone."
+  ],
+  "selected": [
+    {
+      "seed": 26131102,
+      "guide": "ash.r6.wonder.part",
+      "cue": "It began, with a dispute over an air route.",
+      "asr": "It began with a dispute over an air route.",
+      "match": 0.978520393371582,
+      "hz": 108.1124948069064,
+      "entry": 106.68182832194465,
+      "ending": 103.5434541702129,
+      "seconds": 2.74,
+      "rests": [
+        [
+          68,
+          102
+        ]
+      ],
+      "turn": null,
+      "score": 4.850680307433963
+    },
+    {
+      "seed": 26131122,
+      "guide": "ash.r6.wonder.part",
+      "cue": "Then came the sanctions... The blockades.",
+      "asr": "Then came the sanctions. The blockades.",
+      "match": 0.9867284297943115,
+      "hz": 113.64046161428419,
+      "entry": 121.7862385242498,
+      "ending": 104.51648389728452,
+      "seconds": 2.92,
+      "rests": [
+        [
+          123,
+          200
+        ]
+      ],
+      "turn": [
+        123,
+        200
+      ],
+      "score": 5.055379432430619
+    },
+    {
+      "seed": 26131142,
+      "guide": "ash.r6.wonder.part",
+      "cue": "And one military operation after another... all in the name of protection.",
+      "asr": "and one military operation after another, all in the name of protection.",
+      "match": 0.990624189376831,
+      "hz": 118.66688682449586,
+      "entry": 146.7642152042609,
+      "ending": 113.31821462482344,
+      "seconds": 4.58,
+      "rests": [
+        [
+          214,
+          305
+        ]
+      ],
+      "turn": [
+        214,
+        305
+      ],
+      "score": 5.018327570589075
+    },
+    {
+      "seed": 26131162,
+      "guide": "ash.r6.wonder.part",
+      "cue": "When the first shot rang out, across the Inland Sea that night... the world we knew was gone.",
+      "asr": "when the first shot rang out across the inland sea that night. The world we knew was gone.",
+      "match": 0.9897648096084595,
+      "hz": 136.35068218446656,
+      "entry": 144.37449563188332,
+      "ending": 134.3855658821175,
+      "seconds": 5.66,
+      "rests": [
+        [
+          139,
+          174
+        ],
+        [
+          340,
+          411
+        ]
+      ],
+      "turn": [
+        340,
+        411
+      ],
+      "score": 5.1541199549354975
+    }
+  ],
+  "trials": [
+    {
+      "seed": 26131101,
+      "guide": "ash.r6.wonder.part",
+      "cue": "It began with a dispute over an air route.",
+      "asr": "It began with a dispute over an air route.",
+      "match": 0.9862461090087891,
+      "hz": 133.1549646492242,
+      "entry": 151.08022937888612,
+      "ending": 121.55471260676269,
+      "seconds": 2.34,
+      "rests": [],
+      "turn": null,
+      "score": 4.834577634264682
+    },
+    {
+      "seed": 26131102,
+      "guide": "ash.r6.wonder.part",
+      "cue": "It began, with a dispute over an air route.",
+      "asr": "It began with a dispute over an air route.",
+      "match": 0.978520393371582,
+      "hz": 108.1124948069064,
+      "entry": 106.68182832194465,
+      "ending": 103.5434541702129,
+      "seconds": 2.74,
+      "rests": [
+        [
+          68,
+          102
+        ]
+      ],
+      "turn": null,
+      "score": 4.850680307433963
+    },
+    {
+      "seed": 26131121,
+      "guide": "ash.r6.wonder.part",
+      "cue": "Then came the sanctions. The blockades.",
+      "asr": "Then came the sanctions. The blockades.",
+      "match": 0.9862512350082397,
+      "hz": 137.95335421753168,
+      "entry": 145.73162155074485,
+      "ending": 122.72945594931302,
+      "seconds": 3.14,
+      "rests": [
+        [
+          127,
+          224
+        ]
+      ],
+      "turn": [
+        127,
+        224
+      ],
+      "score": 4.969436049736008
+    },
+    {
+      "seed": 26131122,
+      "guide": "ash.r6.wonder.part",
+      "cue": "Then came the sanctions... The blockades.",
+      "asr": "Then came the sanctions. The blockades.",
+      "match": 0.9867284297943115,
+      "hz": 113.64046161428419,
+      "entry": 121.7862385242498,
+      "ending": 104.51648389728452,
+      "seconds": 2.92,
+      "rests": [
+        [
+          123,
+          200
+        ]
+      ],
+      "turn": [
+        123,
+        200
+      ],
+      "score": 5.055379432430619
+    },
+    {
+      "seed": 26131141,
+      "guide": "ash.r6.wonder.part",
+      "cue": "And one military operation after another… all in the name of protection.",
+      "asr": "and one military operation after another, all in the name of protection.",
+      "match": 0.9917389154434204,
+      "hz": 116.8577221734954,
+      "entry": 138.1884921178261,
+      "ending": 110.97483638270427,
+      "seconds": 4.13,
+      "rests": [
+        [
+          229,
+          266
+        ]
+      ],
+      "turn": [
+        229,
+        266
+      ],
+      "score": 4.9840409102580745
+    },
+    {
+      "seed": 26131142,
+      "guide": "ash.r6.wonder.part",
+      "cue": "And one military operation after another... all in the name of protection.",
+      "asr": "and one military operation after another, all in the name of protection.",
+      "match": 0.990624189376831,
+      "hz": 118.66688682449586,
+      "entry": 146.7642152042609,
+      "ending": 113.31821462482344,
+      "seconds": 4.58,
+      "rests": [
+        [
+          214,
+          305
+        ]
+      ],
+      "turn": [
+        214,
+        305
+      ],
+      "score": 5.018327570589075
+    },
+    {
+      "seed": 26131161,
+      "guide": "ash.r6.wonder.part",
+      "cue": "When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+      "asr": "When the first shot rang out across the inland sea that night, the world we knew was gone.",
+      "match": 0.9913992285728455,
+      "hz": 137.98145863158783,
+      "entry": 155.55632545137243,
+      "ending": 136.0613685506282,
+      "seconds": 4.96,
+      "rests": [
+        [
+          288,
+          340
+        ]
+      ],
+      "turn": [
+        288,
+        340
+      ],
+      "score": 5.006017343033969
+    },
+    {
+      "seed": 26131162,
+      "guide": "ash.r6.wonder.part",
+      "cue": "When the first shot rang out, across the Inland Sea that night... the world we knew was gone.",
+      "asr": "when the first shot rang out across the inland sea that night. The world we knew was gone.",
+      "match": 0.9897648096084595,
+      "hz": 136.35068218446656,
+      "entry": 144.37449563188332,
+      "ending": 134.3855658821175,
+      "seconds": 5.66,
+      "rests": [
+        [
+          139,
+          174
+        ],
+        [
+          340,
+          411
+        ]
+      ],
+      "turn": [
+        340,
+        411
+      ],
+      "score": 5.1541199549354975
+    },
+    {
+      "seed": 26131163,
+      "guide": "ash.r6.wonder",
+      "cue": "When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+      "asr": "when the first shot rang out across the inland sea that night. The world we knew was gone.",
+      "match": 0.9907743334770203,
+      "hz": 119.26101633106187,
+      "entry": 121.77647648017452,
+      "ending": 122.76138508914231,
+      "seconds": 4.98,
+      "rests": [
+        [
+          283,
+          354
+        ]
+      ],
+      "turn": [
+        283,
+        354
+      ],
+      "score": 4.977774882430356
+    },
+    {
+      "seed": 26131164,
+      "guide": "ash.r6.wonder.part",
+      "cue": "When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+      "asr": "When the first shot rang out across the inland sea that night, the world we knew was gone.",
+      "match": 0.9922590255737305,
+      "hz": 129.30102377971093,
+      "entry": 144.3495080869708,
+      "ending": 111.84761132542727,
+      "seconds": 4.99,
+      "rests": [
+        [
+          289,
+          350
+        ]
+      ],
+      "turn": [
+        289,
+        350
+      ],
+      "score": 5.0671691660199425
+    }
+  ],
+  "starts": [
+    0.0,
+    3.22,
+    6.62,
+    12.01
+  ],
+  "secondStart": 26.79,
+  "measured": {
+    "p04-r11-ash-fracture/ash.fracture.act4-clean.mp3": {
+      "lufs": -19.26,
+      "dbtp": -3.17
+    },
+    "p04-r11-ash-fracture/ash.fracture.bridge-clean.mp3": {
+      "lufs": -19.24,
+      "dbtp": -3.16
+    },
+    "p04-r11-ash-fracture/ash.fracture.act4-radio.mp3": {
+      "lufs": -19.25,
+      "dbtp": -3.17
+    },
+    "p04-r11-ash-fracture/ash.fracture.bridge-radio.mp3": {
+      "lufs": -19.21,
+      "dbtp": -3.17
+    }
+  },
+  "sha256": {
+    "p04-r10-ash-visions/ash.visions.act3-clean.mp3": "5fc85f2c1b7c025001e1d4cefee7383207506bf5f040a6ccbc9f5f0d0db73533",
+    "p04-r11-ash-fracture/ash.fracture.act4-clean.mp3": "288654f78f94f7b4cb41f3de4825e6eec2968b02b4c391aa8845a97de24edced",
+    "p04-r11-ash-fracture/ash.fracture.bridge-clean.mp3": "73a9b6a5fe0cc33b10a0b8ba2ed785b38ce63fbecb749e7205667d66182f1c9d",
+    "p04-r10-ash-visions/ash.visions.act3-radio.mp3": "7c0bf54e490d3b62c94899808452b45128053d530127d0514aa645a74c6b6d33",
+    "p04-r11-ash-fracture/ash.fracture.act4-radio.mp3": "582dcd447f5ea71f706bf263a3a3bee2427b319b5fd362edec92f848bf4f1e0b",
+    "p04-r11-ash-fracture/ash.fracture.bridge-radio.mp3": "57da96044ea062fac2401788155ef76e821d7cabc882916c8c998fc30af48bb8"
+  },
+  "status": "Voice Lab only"
+}
