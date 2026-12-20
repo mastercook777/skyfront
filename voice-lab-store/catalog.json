@@ -9263,6 +9263,154 @@
         "p04-r7-ash-connected/report.json": "fac3aa8f3b31898e297be579b96946a6aab046e062bd971e5bbb9f3b07ef8e1f"
       },
       "publishedAt": "2026-12-20T10:50:00.858830+00:00"
+    },
+    {
+      "version": {
+        "id": "P04-R8-ASH-INLAND",
+        "label": "PV · Ash · 第二幕中段复听",
+        "run": 50617665905,
+        "report": "p04-r8-ash-inland/report.json",
+        "items": [
+          {
+            "id": "ash.inland.act2",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第二幕 · 连读版",
+            "scene": "ash.connected",
+            "sceneLabel": "第二幕 · 连读版",
+            "eventId": "ash.connected",
+            "text": "In those days, countless air routes stretched across the continent, connecting us all. Ore and fuel from the East kept the factories of the West running. And the machines they built there changed the way we lived. Across the Inland Sea, the Free Ports kept it all moving. For a time… we shared in the prosperity of a new age.",
+            "files": {
+              "clean": "p04-r8-ash-inland/ash.inland.act2-clean.mp3",
+              "radio": "p04-r8-ash-inland/ash.inland.act2-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 20.856,
+              "radio": 20.856
+            },
+            "seconds": 20.79,
+            "maxSeconds": 45,
+            "source_revision": "p04-r8-ash-inland",
+            "reviewable": true
+          }
+        ],
+        "comparisons": [
+          {
+            "id": "ash.inland.bridge",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第一幕 → 第二幕",
+            "scene": "ash.connected",
+            "sceneLabel": "第一幕 → 第二幕",
+            "eventId": "ash.connected",
+            "text": "When I was a boy… I believed there were no borders in the sky. I thought that if I flew high enough, far enough… I could go anywhere in the world. / In those days, countless air routes stretched across the continent, connecting us all. Ore and fuel from the East kept the factories of the West running. And the machines they built there changed the way we lived. Across the Inland Sea, the Free Ports kept it all moving. For a time… we shared in the prosperity of a new age.",
+            "files": {
+              "clean": "p04-r8-ash-inland/ash.inland.bridge-clean.mp3",
+              "radio": "p04-r8-ash-inland/ash.inland.bridge-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 34.848,
+              "radio": 34.848
+            },
+            "seconds": 34.79,
+            "maxSeconds": 45,
+            "source_revision": "p04-r8-ash-inland",
+            "reviewable": false,
+            "secondStart": 14
+          },
+          {
+            "id": "ash.inland.middle",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "中段 · 新版",
+            "scene": "ash.connected",
+            "sceneLabel": "中段 · 新版",
+            "eventId": "ash.connected",
+            "text": "Ore and fuel from the East kept the factories of the West running. And the machines they built there changed the way we lived. Across the Inland Sea, the Free Ports kept it all moving.",
+            "files": {
+              "clean": "p04-r8-ash-inland/ash.inland.middle-clean.mp3",
+              "radio": "p04-r8-ash-inland/ash.inland.middle-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 10.44,
+              "radio": 10.44
+            },
+            "seconds": 10.37,
+            "maxSeconds": 45,
+            "source_revision": "p04-r8-ash-inland",
+            "reviewable": false
+          },
+          {
+            "id": "ash.inland.previous",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "中段 · 上版",
+            "scene": "ash.connected",
+            "sceneLabel": "中段 · 上版",
+            "eventId": "ash.connected",
+            "text": "Ore and fuel from the East kept the factories of the West running. And the machines they built there changed the way we lived. Across the Inland Sea, the Free Ports kept it all moving.",
+            "files": {
+              "clean": "p04-r8-ash-inland/ash.inland.previous-clean.mp3",
+              "radio": "p04-r8-ash-inland/ash.inland.previous-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 12.336,
+              "radio": 12.336
+            },
+            "seconds": 12.27,
+            "maxSeconds": 45,
+            "source_revision": "p04-r8-ash-inland",
+            "reviewable": false
+          },
+          {
+            "id": "ash.connected.act2",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第二幕 · 上版",
+            "scene": "ash.connected",
+            "sceneLabel": "第二幕 · 连接世界的航路",
+            "eventId": "ash.connected",
+            "text": "In those days, countless air routes stretched across the continent, connecting us all. Ore and fuel from the East kept the factories of the West running. And the machines they built there changed the way we lived. Across the Inland Sea, the Free Ports kept it all moving. For a time… we shared in the prosperity of a new age.",
+            "files": {
+              "clean": "p04-r7-ash-connected/ash.connected.act2-clean.mp3",
+              "radio": "p04-r7-ash-connected/ash.connected.act2-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 23.016,
+              "radio": 23.016
+            },
+            "seconds": 22.96,
+            "maxSeconds": 45,
+            "source_revision": "p04-r7-ash-connected",
+            "reviewable": false
+          }
+        ]
+      },
+      "assets": {
+        "p04-r7-ash-connected/ash.connected.act2-clean.mp3": "8a16b7e66c32d509eb1e1940e26a952fca45841d3e572402598e8b685405e8d6",
+        "p04-r7-ash-connected/ash.connected.act2-radio.mp3": "97daf61092aaf9b2c29a3202780481b3962b0f84ff3ac0097287d8debd8b25ae",
+        "p04-r8-ash-inland/ash.inland.act2-clean.mp3": "88315e733664feffe612262bed77fcb1e15570f3f802a415ca422ae216ce42b3",
+        "p04-r8-ash-inland/ash.inland.act2-radio.mp3": "370c242c5f03bf34ae3c22d2e58a599b1ddee086071ca763647e15fe72b3486a",
+        "p04-r8-ash-inland/ash.inland.bridge-clean.mp3": "18d05db3986220a208325e67239c6b3a3d6ec61670baa5118cc74a042c061d08",
+        "p04-r8-ash-inland/ash.inland.bridge-radio.mp3": "c2ac38da66efddc3cb91f64df7c373ec248e4dc7a0479955f16f9db1ba7c8eec",
+        "p04-r8-ash-inland/ash.inland.middle-clean.mp3": "cc3b7cfb982e1c6e4c7d97ce0d7580f897e20bda7a2ae80397add45c6b60920e",
+        "p04-r8-ash-inland/ash.inland.middle-radio.mp3": "60c54718d7a6354ce8c970db797e93ca10d6605787c92a58fab338733fb1855f",
+        "p04-r8-ash-inland/ash.inland.previous-clean.mp3": "89e424233adecbb6d075a66c69953e0f38ea2bdaa0cbca91e2cfbd064129de5a",
+        "p04-r8-ash-inland/ash.inland.previous-radio.mp3": "5da9f78378d61a275491c4679705eeffce436a98f03b6d31f985b214918e4c67",
+        "p04-r8-ash-inland/manifest.json": "fb34a7a7e53a6e2529c5b6571c92d6101ad41ab6648cb462c6d90b24db1a86ee",
+        "p04-r8-ash-inland/report.json": "b8009e7b41429a4cd95b160958d4041b3123d06d534a781ca2aa573b9a728cb6"
+      },
+      "publishedAt": "2026-12-20T11:17:25.865803+00:00"
     }
   ]
 }

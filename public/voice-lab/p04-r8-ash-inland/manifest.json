@@ -1,0 +1,128 @@
+{
+  "revision": "P04-R8-ASH-INLAND",
+  "source": "P04-R7-ASH-CONNECTED",
+  "reference": "ash.r6.wonder",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "openai/whisper-base.en": "911407f4214e0e1d82085af863093ec0b66f9cd6",
+    "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign": "5ecdb67327fd37bb2e042aab12ff7391903235d3"
+  },
+  "lines": [
+    "In those days, countless air routes stretched across the continent,",
+    "connecting us all.",
+    "Ore and fuel from the East",
+    "kept the factories of the West running.",
+    "And the machines they built there",
+    "changed the way we lived.",
+    "Across the Inland Sea, the Free Ports kept it all moving.",
+    "For a time…",
+    "we shared in the prosperity of a new age."
+  ],
+  "guide": {
+    "recall": {
+      "seed": 26128001,
+      "text": "I remember watching those ships come in, and thinking... all that way, just to bring us home.",
+      "direction": "American male pilot, mid twenties. Warm mid register, personal and conversational, talking quietly to a close friend. Recalling the ships he used to watch as a child. Let a small, surprised smile through when he realizes what it meant to his family. Carry the thought across the commas, varying the pace and stress, with a soft falling finish. Unforced and clear. No announcer cadence.",
+      "hz": 158.85307327983938,
+      "pcm_sha256": "74291a5cabbca5ba92a7b2ff7a41b4056d83fc556e6d126471413158d5d1e558"
+    }
+  },
+  "selected": {
+    "seed": 26128104,
+    "guide": "recall",
+    "cue": "Ore and fuel from the East kept the factories of the West running. And the machines they built there changed the way we lived. Across the Inland Sea, the Free Ports kept it all moving.",
+    "asr": "Ore and fuel from the east kept the factories of the west running, and the machines they built there changed the way we lived. Across the inland sea, the free ports kept it all moving.",
+    "match": 0.984846830368042,
+    "hz": 128.5550381051821,
+    "entry": 159.55226549038272,
+    "ending": 142.6500231786393,
+    "dynamic": 67.78970204101364,
+    "seconds": 10.37,
+    "rests": [
+      [
+        357,
+        396
+      ],
+      [
+        666,
+        713
+      ]
+    ],
+    "score": 3.568329146676289
+  },
+  "trials": [
+    {
+      "seed": 26128104,
+      "guide": "recall",
+      "cue": "Ore and fuel from the East kept the factories of the West running. And the machines they built there changed the way we lived. Across the Inland Sea, the Free Ports kept it all moving.",
+      "asr": "Ore and fuel from the east kept the factories of the west running, and the machines they built there changed the way we lived. Across the inland sea, the free ports kept it all moving.",
+      "match": 0.984846830368042,
+      "hz": 128.5550381051821,
+      "entry": 159.55226549038272,
+      "ending": 142.6500231786393,
+      "dynamic": 67.78970204101364,
+      "seconds": 10.37,
+      "rests": [
+        [
+          357,
+          396
+        ],
+        [
+          666,
+          713
+        ]
+      ],
+      "score": 3.568329146676289
+    }
+  ],
+  "middleStart": 5.74,
+  "originalTail": 19.12,
+  "tailStart": 16.95,
+  "measured": {
+    "p04-r8-ash-inland/ash.inland.previous-clean.mp3": {
+      "lufs": -19.78,
+      "dbtp": -3.72
+    },
+    "p04-r8-ash-inland/ash.inland.middle-clean.mp3": {
+      "lufs": -19.39,
+      "dbtp": -3.15
+    },
+    "p04-r8-ash-inland/ash.inland.act2-clean.mp3": {
+      "lufs": -19.71,
+      "dbtp": -3.57
+    },
+    "p04-r8-ash-inland/ash.inland.bridge-clean.mp3": {
+      "lufs": -19.35,
+      "dbtp": -3.11
+    },
+    "p04-r8-ash-inland/ash.inland.previous-radio.mp3": {
+      "lufs": -19.76,
+      "dbtp": -3.73
+    },
+    "p04-r8-ash-inland/ash.inland.middle-radio.mp3": {
+      "lufs": -19.48,
+      "dbtp": -3.16
+    },
+    "p04-r8-ash-inland/ash.inland.act2-radio.mp3": {
+      "lufs": -19.67,
+      "dbtp": -3.61
+    },
+    "p04-r8-ash-inland/ash.inland.bridge-radio.mp3": {
+      "lufs": -19.36,
+      "dbtp": -3.09
+    }
+  },
+  "sha256": {
+    "p04-r7-ash-connected/ash.connected.act2-clean.mp3": "8a16b7e66c32d509eb1e1940e26a952fca45841d3e572402598e8b685405e8d6",
+    "p04-r8-ash-inland/ash.inland.previous-clean.mp3": "89e424233adecbb6d075a66c69953e0f38ea2bdaa0cbca91e2cfbd064129de5a",
+    "p04-r8-ash-inland/ash.inland.middle-clean.mp3": "cc3b7cfb982e1c6e4c7d97ce0d7580f897e20bda7a2ae80397add45c6b60920e",
+    "p04-r8-ash-inland/ash.inland.act2-clean.mp3": "88315e733664feffe612262bed77fcb1e15570f3f802a415ca422ae216ce42b3",
+    "p04-r8-ash-inland/ash.inland.bridge-clean.mp3": "18d05db3986220a208325e67239c6b3a3d6ec61670baa5118cc74a042c061d08",
+    "p04-r7-ash-connected/ash.connected.act2-radio.mp3": "97daf61092aaf9b2c29a3202780481b3962b0f84ff3ac0097287d8debd8b25ae",
+    "p04-r8-ash-inland/ash.inland.previous-radio.mp3": "5da9f78378d61a275491c4679705eeffce436a98f03b6d31f985b214918e4c67",
+    "p04-r8-ash-inland/ash.inland.middle-radio.mp3": "60c54718d7a6354ce8c970db797e93ca10d6605787c92a58fab338733fb1855f",
+    "p04-r8-ash-inland/ash.inland.act2-radio.mp3": "370c242c5f03bf34ae3c22d2e58a599b1ddee086071ca763647e15fe72b3486a",
+    "p04-r8-ash-inland/ash.inland.bridge-radio.mp3": "c2ac38da66efddc3cb91f64df7c373ec248e4dc7a0479955f16f9db1ba7c8eec"
+  },
+  "status": "Voice Lab only"
+}
