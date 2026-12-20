@@ -142,6 +142,30 @@ body.ash-flight #flightHistory a{white-space:nowrap}
  body.ash-flight .batch-grid label,body.ash-flight .bar{display:none}
 }
 @media(min-width:870px){body.ash-flight .clips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#ashConnected .row{justify-content:space-between;gap:6px}
+#ashConnected h2{font-size:17px}
+#ashConnected a,#ashConnected p{font-size:13px}
+#ashConnected p{color:var(--muted);margin:10px 0 4px}
+#connectedControls{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+#connectedControls button{min-width:0;font-size:14px;padding:7px 3px;color:var(--blue)}
+#connectedControls button:first-child{grid-column:1/-1;background:#254763;border-color:#5484aa;color:#e3f3ff;font-weight:700}
+#connectedControls button[aria-current]{background:#b3d8ff;color:#102235}
+#connectedLines{display:grid;gap:1px}
+#connectedLines button{display:flex;align-items:baseline;text-align:left;gap:12px;width:100%;min-height:39px;border:0;border-left:2px solid #446682;border-radius:0;padding:6px 8px;font:italic clamp(16px,4.4vw,20px)/1.34 Georgia,serif;color:#dbe6f2}
+#connectedLines button:is(:nth-child(3),:nth-child(7),:nth-child(8)){margin-top:6px}
+#connectedLines button:is(:hover,:focus-visible){background:#22354a}
+#connectedLines [data-speaking]{background:#293746;color:#ffdc9e;border-color:#ffcd80}
+#connectedLines time{font:12px ui-monospace,monospace;color:#94b7d4}
+#connectedLines [data-speaking] time{color:#ffdc9e}
+#bridgeHint{color:#ffdc9e;font-size:14px;margin-bottom:10px}
+body.ash-connected .clips{grid-template-columns:1fr}
+@media(max-width:500px){
+ body.ash-connected :is(#saved,#batchHint,header p,.batch-grid label,.bar,#draftStatus){display:none}
+ body.ash-connected main{padding-top:10px}
+ body.ash-connected header{padding-bottom:6px}
+ body.ash-connected :is(.batch-grid,.player,#ashConnected){margin:8px 0;padding:10px;gap:5px}
+ body.ash-connected #connectedLines button{gap:8px;padding:7px 6px;min-height:44px}
+}
 </style></head><body><main>
 <header><div><h1>Voice Lab <small style="font-size:12px;font-weight:500">02 / REVIEW</small></h1><p class="muted">Skyfront · 批次配音验收</p></div><a href="../workspace.html">← 开发工作台</a></header>
 <p id="load" role="status">正在加载试音目录…</p>
@@ -154,6 +178,24 @@ body.ash-flight #flightHistory a{white-space:nowrap}
 <button id="ashYoung" data-clip="young-ash">▶ 年轻 Ash · 战后返航</button>
 <p>A 温暖回望　 B 沉静克制　 C 疲惫与余温</p>
 <div id="ashGrid"></div>
+</section>
+<section id="ashConnected" class="panel" hidden>
+ <div class="row"><h2>第二幕 · 连接世界的航路</h2><a href="../campaign-pv.html?lang=both#act-2">分镜 ↗</a></div>
+ <div id="connectedControls" role="group" aria-label="第二幕与第一幕 B 对照"></div>
+ <div id="bridgeHint" hidden></div>
+ <p>点台词跳转。连听保留幕间留白。</p>
+ <div id="connectedLines" lang="en">
+  <button><time></time><span>In those days, countless air routes stretched across the continent,</span></button>
+  <button><time></time><span>connecting us all.</span></button>
+  <button><time></time><span>Ore and fuel from the East</span></button>
+  <button><time></time><span>kept the factories of the West running.</span></button>
+  <button><time></time><span>And the machines they built there</span></button>
+  <button><time></time><span>changed the way we lived.</span></button>
+  <button><time></time><span>Across the Inland Sea, the Free Ports kept it all moving.</span></button>
+  <button><time></time><span>For a time…</span></button>
+  <button><time></time><span>we shared in the prosperity of a new age.</span></button>
+ </div>
+ <p>仅验收第二幕。<a href="?version=P04-R6-ASH-FLIGHT">第一幕 B 选声记录 ↗</a></p>
 </section>
 <section id="ashSky" class="panel" hidden>
  <div class="row"><h2><span>ASH · B2-B</span>第一幕 · 天空</h2><a href="../campaign-pv.html?lang=both#act-1">分镜 ↗</a></div>
@@ -215,10 +257,10 @@ const remoteIds=new Set(),remoteSources=new Map();
 const initialParams=new URLSearchParams(location.search),requestedBatch=initialParams.get('version');
 const useDraftStore=initialParams.get('drafts')==='1'||(initialParams.get('drafts')!=='0'&&!['localhost','127.0.0.1','::1'].includes(location.hostname));
 let synchronizing=false,sourceFallback=null,playingItem=null;
-const ASH_R1='P04-R1-ASH',ASH_R2='P04-R2-ASH-READ',ASH_B2='P04-R3-ASH-B2',ASH_MEMORY='P04-R4-ASH-B2',ASH_SKY='P04-R5-ASH-SKY',ASH_FLIGHT='P04-R6-ASH-FLIGHT';
+const ASH_R1='P04-R1-ASH',ASH_R2='P04-R2-ASH-READ',ASH_B2='P04-R3-ASH-B2',ASH_MEMORY='P04-R4-ASH-B2',ASH_SKY='P04-R5-ASH-SKY',ASH_FLIGHT='P04-R6-ASH-FLIGHT',ASH_CONNECTED='P04-R7-ASH-CONNECTED';
 let baseline=[];
 const hasAshPairs=id=>id===ASH_R2||id==='P04-R2-ASH-MIX';
-const linkedAsh=id=>hasAshPairs(id)||id===ASH_B2||id===ASH_MEMORY||id===ASH_SKY||id===ASH_FLIGHT;
+const linkedAsh=id=>hasAshPairs(id)||id===ASH_B2||id===ASH_MEMORY||id===ASH_SKY||id===ASH_FLIGHT||id===ASH_CONNECTED;
 const memoryIds=['ash.r4.a','ash.r4.b','ash.r4.c'];
 const flightItems=['ash.r6.lift','ash.r6.wonder'];
 seeds[ASH_FLIGHT]={decisions:{
@@ -227,6 +269,11 @@ seeds[ASH_FLIGHT]={decisions:{
 }};
 const flightParts=flightItems.map(id=>id+'.part');
 function ashBatchReady(v){
+ if(v.id===ASH_CONNECTED){
+  return v.items.length===1&&v.items[0].id==='ash.connected.act2'&&
+   v.comparisons?.some(t=>t.id==='ash.connected.bridge'&&t.secondStart===14)&&
+   v.comparisons.some(t=>t.id==='ash.r6.wonder');
+ }
  if(v.id===ASH_FLIGHT){
   return v.items.length===2&&flightItems.every(id=>v.items.some(t=>t.id===id&&t.secondStart===5))&&
    [...flightParts,'ash.sky.act1','ash.sky.flight'].every(id=>v.comparisons?.some(t=>t.id===id));
@@ -253,6 +300,7 @@ function ashUnavailable(){
  const retry=button('重新同步',()=>void syncDrafts(true));
  const pickup=requestedBatch===ASH_B2;
  const history=el('a',pickup?'查看两代同句 ↗':'查看首轮试镜 ↗');history.href='?version='+(pickup?ASH_R2:ASH_R1);
+ if(requestedBatch===ASH_CONNECTED){history.textContent='回听第一幕 B ↗';history.href='?version='+ASH_FLIGHT}
  if(requestedBatch===ASH_FLIGHT){history.textContent='回听第一幕上一版 ↗';history.href='?version='+ASH_SKY}
  if(requestedBatch===ASH_SKY){history.textContent='回听三版开场 ↗';history.href='?version='+ASH_MEMORY}
  if(requestedBatch===ASH_MEMORY){history.textContent='查看上轮 B2 ↗';history.href='?version='+ASH_B2}
@@ -304,7 +352,7 @@ function record(x){const d=store[version.id]?.[x.id]||base(x);return {status:['p
 function update(x,patch){(store[version.id]||={})[x.id]={...record(x),...patch};save();refresh()}
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
 function button(label,action,pressed){const b=el('button',label);b.type='button';b.onclick=action;if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));return b}
-function mark(){markSky();markMemory();document.querySelectorAll('[data-clip]').forEach(b=>b.dataset.clip===active?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))}
+function mark(){markConnected();markSky();markMemory();document.querySelectorAll('[data-clip]').forEach(b=>b.dataset.clip===active?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))}
 function stop(){serial++;active='';playingItem=null;sourceFallback=null;audio.pause();audio.removeAttribute('src');audio.load();status.textContent='已停止';mark()}
 const youngAsh={id:'young-ash',text:"Nice work, everyone. Let's head home.",files:{
  clean:'../voice-review/p02-r7/clean/10-pilot.victory.mp3',
@@ -436,7 +484,58 @@ function markSky(){
  for(const [i,node] of [...$('skyLines').children].entries())node.toggleAttribute('data-speaking',i===line);
 }
 audio.addEventListener('timeupdate',markSky);
+// Timings are relative to the decoded second-act master.
+const connectedCues=[0,3.85,5.74,7.86,10.17,11.86,14.05,19.12,20.65];
+const connectedRows=[...$('connectedLines').children];
+function connected(){
+ const visible=version.id===ASH_CONNECTED&&ashBatchReady(version);
+ document.body.classList.toggle('ash-connected',!!visible);
+ $('ashConnected').hidden=!visible;
+ const controls=$('connectedControls');
+ controls.replaceChildren();
+ if(!visible)return;
+ const full=version.items[0];
+ const bridge=version.comparisons.find(x=>x.id==='ash.connected.bridge');
+ const intro=version.comparisons.find(x=>x.id==='ash.r6.wonder');
+ controls.append(comparisonButton(full,'▶ 第二幕　'+full.seconds.toFixed(2)+' s','试听第二幕完整旁白'),
+  comparisonButton(bridge,'▶ 两幕连听','从第一幕 B 连听到第二幕'),
+  comparisonButton(intro,'▶ 第一幕 B','单听已选定的第一幕 B'));
+ connectedRows.forEach((b,i)=>{
+  const start=connectedCues[i];
+  b.querySelector('time').textContent='0:'+String(Math.floor(start)).padStart(2,'0');
+  b.onclick=()=>{
+   const track=active===bridge.id?bridge:full;
+   const position=(track===bridge?bridge.secondStart:0)+start;
+   if(active===track.id&&audio.readyState>=1){
+    audio.currentTime=position;
+    markConnected();
+    if(audio.paused)audio.play().catch(()=>{status.textContent='请点击播放继续'});
+   }else play(track,position);
+  };
+ });
+ markConnected();
+}
+function markConnected(){
+ if(version?.id!==ASH_CONNECTED)return;
+ const t=audio.currentTime-(active==='ash.connected.bridge'?playingItem.secondStart:0);
+ const line=active.startsWith('ash.connected.')?connectedCues.filter(x=>x<=t+.001).length-1:-1;
+ const hint=$('bridgeHint');
+ hint.hidden=!active||line>=0;
+ if(!hint.hidden)hint.textContent=t<0&&t>=-3.3?'幕间留白':'第一幕 · 天空　/　B';
+ const current=connectedRows[line];
+ if(current?.hasAttribute('data-speaking'))return;
+ connectedRows.forEach((row,i)=>row.toggleAttribute('data-speaking',i===line));
+ if(current&&!audio.paused&&!$('exportDialog').open){
+  const box=current.getBoundingClientRect(),bottom=$('dock').getBoundingClientRect().top;
+  // Only follow a line as it crosses the footer. Leave a reader elsewhere on the page alone.
+  if(box.bottom>bottom-6&&box.top<bottom+30&&innerHeight>=540){
+   window.scrollBy({top:box.top-innerHeight*.4,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
+ }
+}
+audio.addEventListener('timeupdate',markConnected);
 function ashComparison(){
+ connected();
  ashSky();
  ashMemory();
  ashPickup();
@@ -455,15 +554,17 @@ function ashComparison(){
   }
  }
 }
-function play(x){
- if(active===x.id&&!audio.paused){audio.pause();active='';status.textContent='已暂停';mark();return}
+function play(x,offset=0){
+ if(!offset&&active===x.id&&!audio.paused){audio.pause();active='';status.textContent='已暂停';mark();return}
  stop();
  const t=++serial;active=x.id;playingItem=x;
  const path=x.files[mode]||x.files.clean||x.files.radio;
+ audio.onloadedmetadata=offset?()=>{if(t===serial)audio.currentTime=offset}:null;
  audio.src=x===youngAsh?path:fileUrl(path);
  sourceFallback=x!==youngAsh&&remoteIds.has(version.id)?{url:fileUrl(path,true),id:t}:null;
  let caption=x.text;
  if(x===youngAsh)caption='年轻 Ash · '+caption;
+ else if(version.id===ASH_CONNECTED)caption=x.id==='ash.r6.wonder'?'第一幕 B':x.id==='ash.connected.bridge'?'两幕连听':'第二幕';
  else if(version.id===ASH_FLIGHT)caption=(shortFlight(x.id)?'后三句':'全幕')+' · '+x.style;
  else if(version.id===ASH_SKY)caption='B2-B · '+x.sceneLabel;
  else if(version.id===ASH_MEMORY)caption=x.voiceLabel+' · '+x.style;

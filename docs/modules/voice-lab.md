@@ -1,5 +1,15 @@
 # Voice Lab — isolated audition and casting
 
+## PV · Act II · P04-R7-ASH-CONNECTED · 2026-12-20
+
+[Voice Lab](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R7-ASH-CONNECTED) · [Generator](https://github.com/mastercook777/skyfront/blob/85b963f44818e12ae024b074ff8921734816e2ea/tools/voice-lab/generate-ash-connected.py) · [Run](https://github.com/mastercook777/skyfront/actions/runs/50614709904)
+
+**Awaiting producer review.** One 22.96 s English performance of the nine approved lines. Keep the R2 B2 speaker and use the selected R6 B recording as the delivery reference. Record four connected thoughts, keeping the East, the West and the effect on ordinary lives together. Keep a little warmth in “connecting us all”. On “For a time…” let Ash pause before he remembers the prosperity. Hear the shift in the same voice.
+
+The solo is the only review item. The 36.96 s comparison plays the approved first act from its first word and starts Act II at 14.00 s, matching the 4.08 and 18.08 s picture cues. Each line button seeks within the active solo or comparison. Check the accent and apparent age, the place names, and the final pause. Studio and the Title preview retain their prior audio.
+
+Decoded dry levels were −19.18 LUFS in Act I and −19.33 LUFS in Act II. The final turn begins at 19.12 s with a 0.72 s pause after “time”. All four selected segments used the full B guide. One word-timed transcript appended “you” after “age”. Five checks of the whole track or its ending stopped at “age”, and the final consonant is followed by silence. English ASR also spelled “Ore” as “Or”. Review the phrasing of “Ore and fuel” by ear.
+
 ## PV · Act I · P04-R6-ASH-FLIGHT · 2026-12-20
 
 [Compare the three readings](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R6-ASH-FLIGHT) · [Generator](https://github.com/mastercook777/skyfront/blob/f592a04be6ed439b8892041ee53fcfc854077fd5/tools/voice-lab/generate-ash-flight.py) · [Run](https://github.com/mastercook777/skyfront/actions/runs/50609431310)
@@ -47,7 +57,7 @@ The R3 dry master runs 4.07 s at −18.70 LUFS and −4.11 dBTP. Seed 26124210 u
 - Listen dry. Compare the younger and older readings of “I believed there were no borders in the sky.” A pair uses the same performances as the solo controls, with 850 ms between voices. Only the nine I, VI and VII narration files count toward review.
 - Hear the memory arrive after “boy” (780 ms target). Preserve the same speaker, breath and intent across the join. R2 reused the exact paired test performance for the second phrase. The producer flagged the join for a pickup. Listen for a distinct but plausible few years of change, quiet authority, clear ends of words and warmth in the line about friends. Keep the last thought clear of Rose.
 - Check spoken words against the English script, measure the pause in decoded audio, compare loudness and peaks, and reject clicks, tail cuts, repeated words or voice drift. A pitch statistic cannot assign an age. Keep reference hashes, guide directions, seeds and measurements with the audition. No automatic approval or game binding.
-- Run `python tools/voice-lab/check-ash-pv.py` after hydrating the store in an isolated worktree, or pass a separate Voice Lab root containing `p04-r2-ash/`, `p04-r2-ash-mix/`, `p04-r2-ash-read/`, `p04-r3-ash-b2/`, `p04-r4-ash-b2/`, `p04-r5-ash-sky/` and `p04-r6-ash-flight/`. NumPy and FFmpeg check dry audio against script metadata, measure gaps and levels, and compare decoded performances. Confirm words independently. Before a final mix, retime English cues to the selected performance.
+- Run `python tools/voice-lab/check-ash-pv.py` after hydrating the store in an isolated worktree, or pass a separate Voice Lab root containing `p04-r2-ash/`, `p04-r2-ash-mix/`, `p04-r2-ash-read/`, `p04-r3-ash-b2/`, `p04-r4-ash-b2/`, `p04-r5-ash-sky/`, `p04-r6-ash-flight/` and `p04-r7-ash-connected/`. NumPy and FFmpeg check dry audio against script metadata, measure gaps and levels, and compare decoded performances. Confirm words independently. Before a final mix, retime English cues to the selected performance.
 
 ### R2 listening masters
 

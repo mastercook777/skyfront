@@ -284,3 +284,55 @@ test('Act I compares the same passage across two new readings and the previous t
  expect(report).toContain('声线漂移');
  for(const x of comparisons)expect(report).not.toContain(x.id);
 });
+
+test('Act II follows the nine English cues and keeps the selected B reference out of feedback',async({page},info)=>{
+ if(info.project.name==='mobile')await page.setViewportSize({width:320,height:720});
+ const acts=(await (await page.request.get('/campaign-pv-data.json')).json()).acts;
+ const lines:string[]=acts[1].english.voice[0].lines;
+ const track=(id:string,text:string)=>({id,text,style:id,voice:'B2',voiceLabel:'Ash',role:'pilot',sceneLabel:id,
+  seconds:24,files:{clean:id+'-clean.mp3',radio:id+'-radio.mp3'}});
+ const full=track('ash.connected.act2',lines.join(' '));
+ const first=track('ash.r6.wonder',acts[0].english.voice[0].lines.join(' '));
+ const bridge={...track('ash.connected.bridge',first.text+' / '+full.text),secondStart:14};
+ const version={id:'P04-R7-ASH-CONNECTED',label:'Ash',items:[full],comparisons:[bridge,first],report:'report.json'};
+ const assets=Object.fromEntries([full,bridge,first].flatMap(x=>Object.values(x.files)).map(path=>[path,'a'.repeat(64)]));
+ await page.route('https://raw.githubusercontent.com/**',route=>{
+  if(route.request().url().endsWith('catalog.json'))return route.fulfill({headers:{'access-control-allow-origin':'*'},json:{
+   schema:'skyfront.voice-draft-store.v1',versions:[{version,assets}]}});
+  return route.fulfill({path:'public/pv-review/r3/preview.mp3',contentType:'audio/mpeg',headers:{'accept-ranges':'bytes'}});
+ });
+ await page.goto('/campaign-pv.html?lang=both#act-2');
+ await expect(page.locator('.act2-audition')).toHaveAttribute('href','./voice-lab/?version='+version.id);
+ await page.goto('/voice-lab/?version='+version.id+'&drafts=1');
+ await expect(page.locator('#connectedControls button')).toHaveCount(3);
+ await expect(page.locator('#connectedLines span')).toHaveText(lines);
+ await expect(page.locator('#progress')).toHaveText('0 / 1 已验收');
+ await expect(page.locator('#cards .clip')).toHaveCount(1);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ const selected=page.locator('#connectedLines [data-speaking] span');
+ for(const t of [first,full,bridge]){
+  await page.locator('#connectedControls [data-clip="'+t.id+'"]').click();
+  await expect(page.locator('#audio')).toHaveAttribute('src',new RegExp('/'+t.files.clean+'$'));
+  if(t===full)await expect(selected).toHaveText(lines[0]);
+  else await expect(page.locator('#bridgeHint')).toBeVisible();
+ }
+ const jump=page.locator('#connectedLines button').nth(7);
+ await jump.click();
+ await expect(selected).toHaveText('For a time…');
+ const time=()=>page.locator('#audio').evaluate((a:HTMLAudioElement)=>a.currentTime);
+ expect(await time()).toBeGreaterThan(28);
+ await page.locator('#stop').click();
+ await expect(selected).toHaveCount(0);
+ await jump.click();
+ await expect(selected).toHaveText('For a time…');
+ expect(await time()).toBeLessThan(26);
+ await page.locator('#stop').click();
+ await page.locator('#copy').click();
+ const report=await page.locator('#exportText').inputValue();
+ expect(report).toContain(full.id);
+ expect(report).not.toContain(first.id);
+ expect(report).not.toContain(bridge.id);
+ await page.locator('#closeDialog').click();
+ await page.locator('#version').selectOption('P01-R9');
+ await expect(page.locator('#ashConnected')).toBeHidden();
+});

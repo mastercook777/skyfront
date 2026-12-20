@@ -10,9 +10,11 @@ Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [Score A/B](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lab=grounded&shot=14&score=ace-a&lang=en&plates=1&listen=music) · [Production notes](modules/campaign-pv.md). Studio-only music trial at 75–90 s. R3 remains the default.
 
-## Ash · Act I · 2026-12-20
+## Ash · Act II audition · 2026-12-20
 
-[Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en) · [Voice notes](modules/voice-lab.md). The producer selected R6 B for the first five lines and rejected A for voice drift. Use B as the mature Ash reference. The 175 s Studio edit cues the clean master at 4.08 s. Later acts await voice sessions. The 165 s reference and Title preview remain unvoiced. Build, 942 unit tests and 38 focused desktop and mobile browser tests passed.
+[Listen in Voice Lab](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R7-ASH-CONNECTED) · [Voice notes](modules/voice-lab.md). The producer selected R6 B for Act I. Act II has one nine-line English recording pending review. Compare it directly with B or play both acts together. Keep Act II in the Lab until approved.
+
+[Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en) still cues only Act I at 4.08 s. The 165 s reference and Title preview remain unvoiced.
 
 ## Campaign PV · motion review · 2026-12-20
 
