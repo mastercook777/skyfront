@@ -1,0 +1,98 @@
+[
+  {
+    "id": "ash.b2.one",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "B2",
+    "style": "第一幕 · 连读",
+    "scene": "ash.r2.sky",
+    "sceneLabel": "第一幕 · 连读",
+    "eventId": "ash.r2.sky",
+    "text": "When I was a boy… I believed there were no borders in the sky.",
+    "files": {
+      "clean": "p04-r3-ash-b2/ash.b2.one-clean.mp3",
+      "radio": "p04-r3-ash-b2/ash.b2.one-radio.mp3"
+    },
+    "seconds": 4.07,
+    "encoded_seconds": {
+      "clean": 4.128,
+      "radio": 4.128
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r3-ash-b2",
+    "reviewable": true
+  },
+  {
+    "id": "ash.b2.before",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "B2",
+    "style": "第一幕 · 旧版分录",
+    "scene": "ash.r2.sky",
+    "sceneLabel": "第一幕 · 旧版分录",
+    "eventId": "ash.r2.sky",
+    "text": "When I was a boy… I believed there were no borders in the sky.",
+    "files": {
+      "clean": "p04-r2-ash/ash.r2.sky.b2-clean.mp3",
+      "radio": "p04-r2-ash/ash.r2.sky.b2-radio.mp3"
+    },
+    "seconds": 4.12,
+    "encoded_seconds": {
+      "clean": 4.176,
+      "radio": 4.176
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r2-ash",
+    "reviewable": false
+  },
+  {
+    "id": "ash.b2.wings",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "B2",
+    "style": "第六幕 · 战友",
+    "scene": "ash.r2.wings",
+    "sceneLabel": "第六幕 · 战友",
+    "eventId": "ash.r2.wings",
+    "text": "We were so young back then.",
+    "files": {
+      "clean": "p04-r2-ash/ash.r2.wings.b2-clean.mp3",
+      "radio": "p04-r2-ash/ash.r2.wings.b2-radio.mp3"
+    },
+    "seconds": 1.53,
+    "encoded_seconds": {
+      "clean": 1.584,
+      "radio": 1.584
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r2-ash",
+    "reviewable": false
+  },
+  {
+    "id": "ash.b2.morning",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "B2",
+    "style": "第七幕 · 清晨",
+    "scene": "ash.r2.morning",
+    "sceneLabel": "第七幕 · 清晨",
+    "eventId": "ash.r2.morning",
+    "text": "I still remember that morning. It was just another call for support. At least… that's what I thought.",
+    "files": {
+      "clean": "p04-r2-ash-mix/ash.r2.morning.b2-clean.mp3",
+      "radio": "p04-r2-ash/ash.r2.morning.b2-radio.mp3"
+    },
+    "seconds": 6.17,
+    "encoded_seconds": {
+      "clean": 6.24,
+      "radio": 6.24
+    },
+    "maxSeconds": 14,
+    "source_revision": "p04-r2-ash-mix",
+    "reviewable": false
+  }
+]
