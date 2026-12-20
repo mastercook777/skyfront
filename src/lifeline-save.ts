@@ -5,7 +5,8 @@ export const VALLEY_KEY='skyfront.campaign.lifeline-valley.v2';
 export const valleyReview=typeof location!=='undefined'&&new URL(location.href).searchParams.get('preview')==='lifeline-valley';
 export const valleyChinese=valleyReview&&new URL(location.href).searchParams.get('lang')==='zh';
 // A fresh director's cut can be played from Title without replacing the earlier review.
-const newRun=valleyReview&&new URL(location.href).searchParams.get('cut')==='rescue';
+const cut=valleyReview?new URL(location.href).searchParams.get('cut'):null;
+const journalSuffix=cut==='dispatch'?'.dispatch':cut==='rescue'?'.rescue':'';
 export const PV_KEY='skyfront.campaign.lifeline-pv.v1';
 // The runtime preserves the outer URL across story, battle, replay, Hub and SIM.
 export const pvReview=typeof location!=='undefined'&&new URL(location.href).searchParams.get('preview')==='lifeline-pv';
@@ -70,7 +71,7 @@ export class Journal{
   }catch{return false;}
  }
 }
-const journal=new Journal(undefined,newRun?VALLEY_KEY+".rescue":valleyReview?VALLEY_KEY:pvReview?PV_KEY:LIFE_KEY);
+const journal=new Journal(undefined,valleyReview?VALLEY_KEY+journalSuffix:pvReview?PV_KEY:LIFE_KEY);
 export const current=()=>journal.read();
 export function persist(s:Save){
  if(journal.write(s)){document.getElementById('life-unsaved')?.remove();return true;}

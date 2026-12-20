@@ -1,11 +1,14 @@
 import * as T from 'three';
 import type {Director} from './lifeline-director';
+import {logistics} from './red-span/logistics';
 import {warZone} from './red-span/war-zone';
 import {leadStart,escortEnd} from './red-span/operation';
 import {clearance} from './red-span/clearance';
+export {serviceTime,garage,touchdown} from './red-span/dispatch';
 export {singleRifleman} from './unit-art';
 export {RescueFeed} from './red-span/rescue-feed';
 export {Sentries} from './red-span/sentries';
+export {flightHud} from './red-span/flight-hud';
 export {orders} from './red-span/orders';
 export {ValleyBattle} from './red-span/operation';
 export {FlightFocus} from './red-span/clearance';
@@ -58,6 +61,10 @@ export function build(scene:T.Scene){
   lamps.box(i%3===0?orange:white,x-1.8,68.57,4.4,1.35,.11,3.08);
  }
  lamps.bake(false);
+ // A brake wave ripples back from the cab when the road is cut.
+ const brakes=new T.InstancedMesh(new T.BoxGeometry(.64,1.12,.83),new T.MeshBasicMaterial({color:0xff3412}),26);
+ brakes.frustumCulled=false;column.add(brakes);
+ const brakeLamp=new T.Object3D();
  const beacon=new T.Mesh(new T.SphereGeometry(1.25,8,6),new T.MeshBasicMaterial({color:0xffbf35}));
  beacon.position.set(-233,69,4.4);column.add(beacon);
  column.scale.set(1,1.57,1.51);column.position.y=-deck*.57;column.position.z=-2.24;
@@ -95,6 +102,7 @@ export function build(scene:T.Scene){
   lampsAtPosts.setMatrixAt(i,transform.matrix);lampsAtPosts.setColorAt(i,dark);
  });
  lampsAtPosts.count=0;scene.add(lampsAtPosts);
+ const dispatchView=logistics(scene,elevation);
  const updateZone=warZone(scene,pickups,elevation);
  const obstacles=blocks.slice();
  const field:ScenarioGround={
@@ -114,6 +122,8 @@ export function build(scene:T.Scene){
   altitude:clearance((x,z)=>{
    const a=mapX(x),b=z*scale;
    let h=elevation(x,z);
+   if(Math.abs(x-8.15)<3.4&&Math.abs(z+4.9)<4)h=Math.max(h,3.7);
+   if(Math.abs(x-3)<4&&Math.abs(z-50)<6)h+=4.3;
    // Tower cross-braces, suspension wires and both ends of the fallen viaduct.
    if(Math.abs(a)<231&&Math.abs(b)<22)h=Math.max(h,(cable(a)-deck)/vertical-.7);
    if(Math.abs(Math.abs(a)-120)<17&&Math.abs(b)<24)h=Math.max(h,10);
@@ -127,9 +137,24 @@ export function build(scene:T.Scene){
  let t=0;
  const camera=new T.Camera();
  return {field,update(dt:number,travel:number,d?:Director){
-  const delivered=d?.rescued??0;updateZone(t,dt,d);
+  const delivered=d?.rescued??0;updateZone(t,dt,d);dispatchView(t,d);
   t+=dt;animate(camera,t);towers(t);smoke(t);
   const lead=d?.battle?.lead??leadStart;
+  const stop=d?.battle?.beat==='intercept',go=d?.battle?.beat==='exit';
+  const age=d?.battle?.seconds??0;
+  brakes.count=0;
+  if(stop||go){
+   for(let j=0;j<13;j++){
+    if(stop?age<j*.093:age>j*.075)continue;
+    for(const sign of [-1,1]){
+     brakeLamp.position.set(-242.82-j*14,66.43,4.4+sign*1.08);
+     brakeLamp.scale.setScalar(1.22+.31*Math.sin(age*12-j*.88));
+     brakeLamp.updateMatrix();brakes.setMatrixAt(brakes.count++,brakeLamp.matrix);
+    }
+   }
+   brakes.instanceMatrix.needsUpdate=true;
+  }
+  beacon.material.color.setHex(stop?0xff4412:go?0x60fff4:0xffbf35);
   beacon.scale.setScalar(.67+.48*(1+Math.sin(t*11)));
   column.position.x=(lead-leadStart)*scale+travel*((-8-escortEnd)*scale/50);
   lampsAtPosts.count=delivered>=6?6:delivered>=3?3:0;

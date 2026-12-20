@@ -149,17 +149,35 @@ export class Director extends Mission{
   // Repair the barricade once per wave. Only a soldier who reached it benefits.
   this.covered.set(u,this.wave);u.shield=50;u.shieldTime=60;
  }
- sendWave(){
-  const wave=fronts[this.wave-1];
-  if((this.wave===2||this.wave===4)&&this.army.units.filter(u=>u.card.id==='tank'&&dist(u.root.position,hub)<20).length<2){
-   if(this.army.spawnFormationUnit(card('tank'),11,0,0)){
-    this.assignments.set(this.army.units.at(-1)!,this.wave===2?{x:5,z:3.6}:{x:-6,z:0});
-   }
-  }
-  wave.west.forEach((id,i)=>this.hostile(id,-29-i*3,i%2?.72:-.72));
-  // Stagger the column on the winding road from Kiln Works.
-  const lane=this.wave===2?[[5,40],[3,50],[11.8,25],[10.6,28]]:[[11.5,19],[11.5,22],[11.8,25],[10.6,28]];
-  wave.south.forEach((id,i)=>this.hostile(id,lane[i][0],lane[i][1]));
+ // The first team restores the motor pool. The second crews the other bay.
+ // Lose the link and the service clock stops. A full apron stores no credit.
+ service=0;
+ rolling=0;
+ get armor(){
+  return this.army.units.filter(u=>u.card.id==='tank'&&u.hp>0&&dist(u.root.position,hub)<20);
+ }
+ get bays(){return this.rescued>=6?2:this.rescued>=3?1:0;}
+ get powered(){return !!this.bays&&this.garrison&&this.linked&&this.post.owner==='blue';}
+ private workshop(dt:number){
+  const {garage,serviceTime}=this.valley!;
+  this.rolling=Math.max(0,this.rolling-dt);
+  if(!this.powered||this.battle?.escort)return;
+  const armor=this.armor;
+  if(armor.length>=this.bays){this.service=0;return;}
+  this.service=Math.min(serviceTime,this.service+dt);
+  if(this.service<serviceTime||armor.some(u=>dist(u.root.position,garage)<3))return;
+  if(!this.army.spawnFormationUnit(card('tank'),garage.x,garage.z,0))return;
+  const u=this.army.units.at(-1)!;
+  u.root.position.y=groundY(garage.x,garage.z);u.heading=u.root.rotation.y=0;
+  const west=armor.some(a=>(this.assignments.get(a)?.x??0)<0);
+  this.assignments.set(u,west?{x:5,z:3.6}:{x:-6,z:0});
+  this.rolling=3;this.service=0;
+  this.battle!.engine();
+ }
+ sendWave(delay:number){
+  const wave=fronts[this.wave-1],dispatch=this.battle!.dispatch;
+  dispatch.bridge(wave.west,-18.4,delay-this.valley!.touchdown);
+  dispatch.road(wave.south,delay);
  }
  private rescueTeam(){
   if(this.army.cargo.length||this.army.units.some(u=>u.fall>0))return;
@@ -240,6 +258,7 @@ export class Director extends Mission{
    this.garrison=true;
   }
   if(this.battle){
+   this.workshop(dt);
    if(this.phase==='hold')this.combat.incomingScale=.42;
    if(this.battle.step(dt,p,this.army.cargo.length))return;
   }

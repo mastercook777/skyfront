@@ -28,6 +28,7 @@ export class LifelineField{
  director!:Director;
  readonly feed?:InstanceType<Valley["RescueFeed"]>;
  readonly focus?:InstanceType<Valley["FlightFocus"]>;
+ private instruments?:ReturnType<Valley['flightHud']>;
  private hud=document.createElement('section');
  private target=document.createElement('div');
  private end=document.createElement('div');
@@ -43,6 +44,7 @@ export class LifelineField{
   this.launch=s.step==='launch'||route.searchParams.has('replay');
   this.stage=this.replay?(route.searchParams.has('retry')?checkpoint('hold',s.report):checkpoint()):s.safe;
   if(valley){
+   this.instruments=valley.flightHud(game);
    this.focus=new valley.FlightFocus();
    const map=valley.build(scene);
    this.feed=new valley.RescueFeed(scope,scene,game);
@@ -141,8 +143,13 @@ export class LifelineField{
   this.target.style.visibility=range<4&&(danger||!!this.valley&&!cargo&&!d.waiting.length)?'hidden':'visible';this.target.textContent=label;this.target.dataset.danger=String(danger);
   this.ring.visible=!danger&&(!this.valley||!!cargo||!!d.waiting.length||!!d.battle?.escort||phase==='arrival');this.ring.position.set(goal.x,groundY(goal.x,goal.z)+.16,goal.z);
   const phaseTitle=d.battle?.escort?(zh?'车队护航':'CONVOY'):zh?({arrival:'驰援',intervention:'解围',airlift:'空运救援',hold:'守住防线'})[phase]:phase.replace('hold','hold the line');
-  const next=[phaseTitle+(hold&&!d.battle?.escort?'  /  '+d.wave+(zh?' / ':' OF ')+d.waves:'')+'    ·    '+Math.ceil(combat.hp)+' HP',title,hint,
+  const next=[phaseTitle+(hold&&!d.battle?.escort?'  /  '+d.wave+(zh?' / ':' OF ')+d.waves:'')+(this.instruments?'':'    ·    '+Math.ceil(combat.hp)+' HP'),title,hint,
    d.lost?zh?'罗丝  /  据点失联！恢复驻防，打通补给。':this.valley&&!d.garrison?'ROSE   /   Bring reserves from the convoy!':'ROSE   /   The line is down! Get infantry back in.':d.elapsed<this.until?call:''];
+  if(this.instruments){
+   if(!next[3]&&d.rolling>0)next[3]=zh?'东货站  /  坦克出库，侧翼交给我们。':'EAST FREIGHT  /  Tank rolling out. We’ve got your flank.';
+   this.instruments(d,combat,form,cargo,army.capacity,next[3],combat.hp>0&&combat.hp<combat.maxHp&&dist(p,hub)<7&&(d.linked||d.battle?.beat==='relay'&&d.garrison));
+   next[3]='';
+  }
   if(next.join()!==this.lastHint){this.lastHint=next.join();next.forEach((v,i)=>this.hud.children[i].textContent=v);this.hud.dataset.alert=String(d.lost>0);}
  }
  finale(dt:number,camera:T.PerspectiveCamera){

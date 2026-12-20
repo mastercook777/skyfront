@@ -1,3 +1,7 @@
+## v0.5.432 — Lifeline · Motor pool
+
+- [English campaign](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=dispatch) keeps the tactical controls and frames both rescue sites in wide shots. Follow dropship cargo onto Red Span, see the convoy brake and relaunch, and crew East Freight to dispatch replacement tanks. The campaign HUD separates Vanguard health, lift capacity, mission, garage and radio.
+
 ## v0.5.431 — Ash · The Fracture
 
 - [Listen to Act IV](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R11-ASH-FRACTURE) alone or after the approved Act III. [PV Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=10) now plays all three selected performances with English or Chinese subtitles.

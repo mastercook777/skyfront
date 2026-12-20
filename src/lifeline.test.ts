@@ -133,11 +133,15 @@ it('runs both lifts with live squads, restores each front and releases the enlar
   const d=new Director(army,combat,post,checkpoint(),p=>points.push(p),valley);
   const b=d.battle!;
   const tick=(dt=.1,p=valley.contact)=>d.tick(dt,p,0);
+  const clearActive=()=>{for(const e of d.threats)e.hp=0;combat.enemies=combat.enemies.filter(e=>e.hp>0);};
   tick();expect(d.phase).toBe('intervention');
-  combat.clear();tick();expect(b.beat).toBe('counter');
-  combat.clear();tick();expect(b.beat).toBe('guns');
+  clearActive();tick();expect(b.beat).toBe('counter');
+  expect(b.dispatch.traffic).toHaveLength(3);
+  tick(3);expect(d.threats).toHaveLength(0);map.update(.1,0,d);
+  tick(3);expect(d.threats).toHaveLength(3);
+  clearActive();tick();expect(b.beat).toBe('guns');
   tick();expect(b.round).toBeDefined();
-  combat.clear();tick();expect(b.beat).toBe('ridge');
+  clearActive();tick();expect(b.beat).toBe('ridge');
   const crews:Army['units']=[];
   for(const [i,pad] of valley.pickups.entries()){
    expect(d.pad).toEqual(pad);
@@ -153,6 +157,7 @@ it('runs both lifts with live squads, restores each front and releases the enlar
    tick();expect(d.waiting).toHaveLength(0);
    if(i){
     expect(b.beat).toBe('pursuit');
+    expect(b.dispatch.incoming?.via).toBe('north');tick(6);
     expect(d.threats.length).toBeLessThan(combat.enemies.length);
     for(const e of d.threats)expect(findPath(e.root.position.x,e.root.position.z,0,0).length).toBeGreaterThan(0);
    }
@@ -166,13 +171,13 @@ it('runs both lifts with live squads, restores each front and releases the enlar
     combat.hp=50;
     tick(2,{x:0,z:0});expect(combat.hp).toBeGreaterThan(50);
     expect(d.threats).toHaveLength(0);
-    tick(2);expect(d.threats).toHaveLength(3);
-    combat.clear();tick();
+    tick(4);expect(d.threats).toHaveLength(3);
+    clearActive();tick();
     expect(d.phase).toBe('airlift');expect(b.beat).toBe('wreck');
     expect(points.at(-1)?.stats.delivered).toBe(3);
    }else{
     expect(d.phase).toBe('airlift');
-    combat.clear();tick();
+    clearActive();tick();
    }
   }
   expect(army.units.filter(u=>u.card.id==='infantry')).toHaveLength(6);
@@ -185,7 +190,7 @@ it('runs both lifts with live squads, restores each front and releases the enlar
     const {x,z}=e.root.position;
     expect(findPath(x,z,0,0).length).toBeGreaterThan(0);
    }
-   combat.clear();tick();
+   clearActive();tick();
   }
   expect(b.beat).toBe('column');expect(d.outcome).toBe('playing');
   const parked=b.lead;
@@ -193,6 +198,7 @@ it('runs both lifts with live squads, restores each front and releases the enlar
   for(let i=0;i<6;i++)tick(1,b.leader);
   expect(b.beat).toBe('intercept');
   const stop=b.lead;tick(1,b.leader);expect(b.lead).toBe(stop);
+  expect(b.dispatch.incoming?.via).toBe('bridge');tick(6,b.leader);expect(d.threats).toHaveLength(3);
   combat.clear();
   for(let i=0;i<14;i++)tick(1,b.leader);
   expect(d.outcome).toBe('won');
@@ -224,6 +230,9 @@ it('holds individual sentry positions at 30, 60 and 120 Hz after moving in, firi
  const release=useScenario(map.field);
  try{
   const d=new Director(army,combat,post,checkpoint('hold',{delivered:6,seconds:180,kills:16,losses:0}),()=>{},valley);
+  const launch=()=>{
+   d.battle!.dispatch.traffic=[];d.sendWave(5);d.battle!.dispatch.advance(11);
+  };
   for(const rate of [30,60,120]){
    const step=()=>army.update(1/rate,0,0,true,combat,post);
    for(const [i,u] of army.units.entries()){
@@ -237,7 +246,7 @@ it('holds individual sentry positions at 30, 60 and 120 Hz after moving in, firi
    }
    const drift=army.units.map(()=>0);
    for(let i=0;i<rate*8;i++){
-    if(i===2*rate)d.sendWave();
+    if(i===2*rate)launch();
     if(i===4*rate)combat.clear();
     step();
     for(const [k,u] of army.units.entries())drift[k]+=atRest[k].distanceTo(u.root.position);
@@ -246,7 +255,7 @@ it('holds individual sentry positions at 30, 60 and 120 Hz after moving in, firi
    expect(Math.sin(army.units[0].heading)).toBeCloseTo(-1);
    expect(Math.cos(army.units[3].heading)).toBeGreaterThan(.85);
   }
-  d.sendWave();
+  launch();
   const u=army.units[1],[a,b]=combat.enemies;
   a.root.position.set(-13,0,0);b.root.position.set(-14,0,0);
   expect(army.fieldGuard!(u)?.target).toBe(a);
@@ -257,7 +266,7 @@ it('holds individual sentry positions at 30, 60 and 120 Hz after moving in, firi
   // The second wave used to stall on the shoulder at (10,26) at 18 and 67 Hz.
   combat.clear();d.wave=2;
   for(const rate of [18,30,60,67,120]){
-   d.sendWave();
+   launch();
    for(let i=0;i<rate*23;i++)combat.update(1/rate,-100,0,false,0,0,[]);
    for(const e of combat.enemies)expect(Math.hypot(e.root.position.x,e.root.position.z)).toBeLessThan(5);
    combat.clear();
@@ -272,5 +281,34 @@ it('holds individual sentry positions at 30, 60 and 120 Hz after moving in, firi
   d.tick(.1,{x:0,z:0},0);
   expect(valley.slots.map(row=>row.filter(slot=>d.defender(slot)).length)).toEqual([2,1]);
   expect(d.rescued).toBe(6);map.update(.1,0,d);
+ }finally{release();}
+},30000);
+
+it('stops the tank bay without power or crew and only replaces losses at a clear exit',()=>{
+ const scene=new T.Scene(),army=new Army(scene,new T.Group()),combat=new Combat(scene),post=new Territory(scene,'TRANSIT HUB');
+ // Only the smoke sprite texture needs a browser canvas.
+ vi.stubGlobal('document',{createElement:()=>({getContext:()=>({
+  createRadialGradient:()=>({addColorStop(){}}),fillRect(){}
+ })})});
+ const map=(()=>{try{return valley.build(scene);}finally{vi.unstubAllGlobals();}})();
+ const release=useScenario(map.field);
+ try{
+  const d=new Director(army,combat,post,checkpoint('hold',{delivered:6,seconds:60,kills:15,losses:0}),()=>{},valley);
+  const tick=(t:number)=>d.tick(t,{x:0,z:0},0);
+  const drive=()=>{for(let i=0;i<360;i++)army.update(1/60,0,0,true,combat,post);};
+  d.post.threatened=true;
+  tick(30);expect(d.service).toBe(0);
+  d.post.threatened=false;
+  tick(25);expect(d.armor).toHaveLength(0);
+  tick(1);expect(d.armor).toHaveLength(1);
+  expect(d.armor[0].root.position.x).toBe(valley.garage.x);
+  tick(27);expect(d.armor).toHaveLength(1);
+  drive();tick(.1);expect(d.armor).toHaveLength(2);
+  drive();tick(35);expect(d.armor).toHaveLength(2);
+  d.armor[0].hp=0;tick(24);expect(d.armor).toHaveLength(1);
+  tick(2);expect(d.armor).toHaveLength(2);
+  for(const u of army.units)if(u.card.id==='infantry')u.hp=0;
+  d.armor[0].hp=0;tick(30);expect(d.armor).toHaveLength(1);
+  expect(d.powered).toBe(false);
  }finally{release();}
 },30000);

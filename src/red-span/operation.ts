@@ -1,3 +1,4 @@
+import {Dispatch,garage} from './dispatch';
 import {Vector3} from 'three';
 import type {Combat,Enemy} from '../combat';
 import type {Director} from '../lifeline-director';
@@ -17,17 +18,32 @@ export class ValleyBattle {
  delay=0;
  lead=leadStart;
  moving=false;
+ braking=0;
  private skirmisher?:Enemy;
  private volley=0;
  private rounds=0;
  private rearGuard=new Set<Enemy>();
  private nextRound=0;
- private patrol=false;
- private probe=false;
+ readonly dispatch:Dispatch;
+ private batteryLine:Enemy[]=[];
+ private crashLine:Enemy[]=[];
+ private screen:Enemy[]=[];
  private salvo=0;
  round?:{from:Vector3;to:Vector3;age:number};
  constructor(private d:Director,private combat:Combat,private spawn:Spawn,
-   private support:(x:number,z:number)=>void){}
+   private support:(x:number,z:number)=>void){
+  this.dispatch=new Dispatch(spawn);
+  if(d.phase==='hold')return;
+  // Defenders are already on the map on arrival. Striking early is legal.
+  if(!d.second){
+   this.batteryLine=[spawn('artillery',-133.5,-15),spawn('artillery',-133.5,-11),spawn('aa',-133.5,-8),spawn('infantry',-132,-5)];
+   this.screen.push(spawn('infantry',-123,-53));
+  }
+  this.crashLine=[spawn('aa',-10,-85),spawn('rocket',-11.3,-82),spawn('tank',-10,-79),spawn('infantry',-13,-76)];
+  this.screen.push(spawn('infantry',-16,-91));
+  for(const e of [...this.batteryLine,...this.crashLine,...this.screen])this.rearGuard.add(e);
+ }
+ engine(){battleAudio.play('transformRelease',garage,.8,.64);}
  private enter(beat:Beat){
   this.beat=beat;this.seconds=0;
  }
@@ -62,10 +78,8 @@ export class ValleyBattle {
  }
  // Harassing infantry on the ridge and along the wreck's exposed wing
  // are real targets. They never count as part of the remote gun battery.
- private flank(x:number,z:number){
-  const e=this.skirmisher=this.spawn('infantry',x,z);
-  this.rearGuard.add(e);
-  e.heading=e.root.rotation.y=-Math.PI/2;
+ private flank(){
+  this.skirmisher=this.screen.shift();
   this.volley=.36;this.rounds=0;
  }
  get flankContact(){return this.skirmisher&&this.skirmisher.hp>0&&this.combat.enemies.includes(this.skirmisher)?this.skirmisher:undefined;}
@@ -94,18 +108,17 @@ export class ValleyBattle {
   }
  }
  battery(){
-  this.enter('guns');this.flank(-123,-53);
-  this.spawn('artillery',-133.5,-15);this.spawn('artillery',-133.5,-11);
-  this.spawn('aa',-133.5,-8);this.spawn('infantry',-132,-5);
+  this.enter('guns');this.flank();
+  for(const e of this.batteryLine)this.rearGuard.delete(e);
  }
  crash(){
-  this.enter('wreck');this.flank(-16,-91);
-  this.spawn('aa',-10,-85);this.spawn('rocket',-11.3,-82);
-  this.spawn('tank',-10,-79);this.spawn('infantry',-13,-76);
+  this.enter('wreck');this.flank();
+  for(const e of this.crashLine)this.rearGuard.delete(e);
  }
  warn(){
   this.enter('stand');
   this.delay=this.combat.hp<this.combat.maxHp*.5?9:5;
+  this.d.sendWave(this.delay);
  }
  private barrage(dt:number,p:Point){
   // A spotted shell remains in flight if the gun is silenced. Its projected
@@ -129,30 +142,37 @@ export class ValleyBattle {
  // reinforcement and the result are owned by the parent campaign director.
  step(dt:number,p:Point,cargo:number){
   this.seconds+=dt;
+  if(this.braking>0){
+   this.braking=Math.max(0,this.braking-dt);
+   this.lead+=dt*3.65*this.braking/1.25;
+  }
+  const paused=this.delay>0&&this.combat.hp<=0;
+  if(!paused)this.dispatch.advance(dt);
   this.crossfire(dt);
   const d=this.d,foes=this.live;
   if(this.beat==='guns'||this.round)this.barrage(dt,p);
+  if(d.phase==='hold'&&this.delay>0){
+   if(!paused)this.delay=Math.max(0,this.delay-dt);
+   return true;
+  }
+  // Never close a phase while troops are still crossing the map.
+  if(this.dispatch.incoming)return true;
   if(this.beat==='convoy'&&d.phase==='intervention'&&!foes.length){
    this.enter('counter');
-   this.spawn('tank',-83,-.6);this.spawn('rocket',-80,.55);this.spawn('infantry',-77,-.55);
+   this.dispatch.bridge(['tank','rocket','infantry'],-82);return true;
   }else if(this.beat==='guns'&&!foes.length)this.enter('ridge');
   else if(this.beat==='ridge'&&d.rescued===3){
    this.enter('relay');
-  }else if(this.beat==='relay'&&!this.probe&&this.seconds>=3.6){
-   this.probe=true;
-   this.spawn('infantry',-45,.6);this.spawn('rocket',-48,-.6);this.spawn('infantry',-51,.5);
-  }else if(this.beat==='wreck'&&!this.patrol&&dist(p,d.pad)<35){
-   // Let the pilot see the escort fight while closing on the wreck.
-   this.patrol=true;this.support(-19,-76);
+   this.dispatch.bridge(['infantry','rocket','infantry'],-25);
+   return true;
   }else if(this.beat==='wreck'&&(!foes.length||dist(p,d.pad)<9)){
    // A low pass behind the fuselage is an alternative to destroying the cordon.
    this.enter('evac');
   }else if(this.beat==='evac'&&cargo){
    for(const e of foes)this.rearGuard.add(e);
    this.enter('pursuit');
-   this.spawn('aa',-1,-39);this.spawn('infantry',-1,-43);this.spawn('rocket',-1,-55);
+   this.dispatch.north();return true;
   }
-  if(this.beat==='relay'&&!this.probe)return true;
   if(this.escort){
    this.moving=false;
    if(this.beat==='intercept'){
@@ -160,19 +180,15 @@ export class ValleyBattle {
    }else if(d.linked&&d.garrison&&this.combat.hp>0&&dist(p,this.leader)<17){
     this.moving=true;this.lead=Math.min(escortEnd,this.lead+dt*3.65);
     if(this.beat==='column'&&this.lead>=-83){
-     this.enter('intercept');this.moving=false;
-     this.spawn('tank',-48,-.6);this.spawn('rocket',-45,.4);this.spawn('aa',-42,-.65);
+     this.enter('intercept');this.moving=false;this.braking=1.25;
+     battleAudio.play('impact',this.leader,.42,.61);
+     this.dispatch.bridge(['aa','rocket','tank'],-58);
     }
     if(this.lead>=escortEnd)d.outcome='won';
    }
    return true;
   }
   if(d.phase==='hold'){
-   if(this.delay>0){
-    if(this.combat.hp>0)this.delay=Math.max(0,this.delay-dt);
-    if(!this.delay)d.sendWave();
-    return true;
-   }
    if(!foes.length&&d.wave===d.waves&&d.garrison&&d.linked&&this.combat.hp>0){
     this.enter('column');return true;
    }
