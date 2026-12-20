@@ -19,7 +19,7 @@ test('director board keeps English and radio roles in sync across all seven chap
  await expect(page.locator('[data-lang=both]')).toHaveAttribute('aria-pressed','true');
  await expect(page.locator('.speech[lang=en] .speaker')).toHaveText(['ASH — NARRATION','ROSE — RADIO','ASH — RADIO · PART I']);
  await expect(page.locator('.speech[lang=en] .lines').last()).toContainText("Let's clear a path for them.");
- await expect(page.locator('.audition')).toHaveAttribute('href','./voice-lab/?version=P04-R3-ASH-B2');
+ await expect(page.locator('.audition')).toHaveAttribute('href','./voice-lab/?version=P04-R4-ASH-B2');
  await page.locator('[data-lang=zh]').click();
  await expect(page.locator('.speech[lang=en]')).toHaveCount(0);
 });
@@ -151,4 +151,55 @@ test('B2 pickup compares the single take with three original recordings, only th
  await expect(page.locator('#ashPickup')).toBeHidden();
  await page.locator('#version').selectOption(version.id);
  await expect(page.locator('[data-mode=clean]')).toHaveAttribute('aria-pressed','true');
+});
+
+test('B2 opening compares three performances, follows playback, and keeps the previous master out of votes',async({page},info)=>{
+ if(info.project.name==='mobile')await page.setViewportSize({width:320,height:740});
+ const take=(id:string,label:string)=>({
+  id,voice:'B2',voiceLabel:label,style:label,role:'pilot',text:'When I was a boy…',
+  files:{clean:id+'-clean.mp3',radio:id+'-radio.mp3'}
+ });
+ const items=['a','b','c'].map(k=>take('ash.r4.'+k,'B2-'+k.toUpperCase()));
+ const sequence={...take('ash.r4.abc','B2'),starts:[0,0.4,0.8]};
+ const comparisons=[take('ash.b2.one','B2'),sequence];
+ const version={id:'P04-R4-ASH-B2',label:'B2',items,comparisons,report:'report.json'};
+ const assets=Object.fromEntries([...items,...comparisons].flatMap(x=>Object.values(x.files)).map(path=>[path,'a'.repeat(64)]));
+ await page.route('https://raw.githubusercontent.com/**',route=>{
+  if(route.request().url().endsWith('catalog.json'))return route.fulfill({headers:{'access-control-allow-origin':'*'},json:{
+   schema:'skyfront.voice-draft-store.v1',versions:[{version,assets}]}});
+  return route.fulfill({path:'public/voice-review/p02-r7/clean/10-pilot.victory.mp3',contentType:'audio/mpeg'});
+ });
+ await page.goto('/voice-lab/?version=P04-R4-ASH-B2&drafts=1');
+ await expect(page.locator('#memoryTakes button')).toHaveCount(3);
+ await expect(page.locator('#memoryControls button')).toHaveCount(2);
+ await expect(page.locator('#ashPickup')).toBeHidden();
+ await expect(page.locator('#progress')).toHaveText('0 / 3 已验收');
+ await expect(page.locator('#cards .clip')).toHaveCount(3);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ for(const x of [...items,...comparisons]){
+  await page.locator('#ashMemory [data-clip="'+x.id+'"]').click();
+  await expect(page.locator('#audio')).toHaveAttribute('src',new RegExp('/'+x.files.clean+'$'));
+ }
+ await expect(page.locator('#memoryTakes [data-playing]')).toHaveAttribute('data-clip','ash.r4.c');
+ await page.locator('#stop').click();
+ await expect(page.locator('#memoryTakes [data-playing]')).toHaveCount(0);
+ await page.locator('[data-item="ash.r4.b"] [data-decision="pass"]').click();
+ await page.locator('#copy').click();
+ const report=await page.locator('#exportText').inputValue();
+ expect(report.match(/ash\.r4\./g)).toHaveLength(3);
+ for(const r of comparisons)expect(report).not.toContain(r.id);
+ await page.locator('#closeDialog').click();
+ await page.locator('#version').selectOption('P01-R9');
+ await expect(page.locator('#ashMemory')).toBeHidden();
+ await page.locator('#version').selectOption(version.id);
+ await expect(page.locator('#progress')).toHaveText('1 / 3 已验收');
+});
+
+test('an incomplete B2 opening registry offers a retry and the original without substituting it',async({page})=>{
+ await page.route('https://raw.githubusercontent.com/**',r=>r.fulfill({headers:{'access-control-allow-origin':'*'},json:{schema:'skyfront.voice-draft-store.v1',versions:[]}}));
+ await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
+ await page.goto('/voice-lab/?version=P04-R4-ASH-B2&drafts=1');
+ await expect(page.locator('#load')).toContainText('暂时无法读取');
+ await expect(page.locator('#cards')).toBeHidden();
+ await expect(page.locator('#load a')).toHaveAttribute('href','?version=P04-R3-ASH-B2');
 });

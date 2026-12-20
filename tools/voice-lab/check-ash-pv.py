@@ -1,4 +1,4 @@
-"""Check the public P04 Ash R2 comparison and R3 B2 pickup after draft_store.py hydrate.
+"""Check the public P04 Ash R2, R3 and R4 auditions after draft_store.py hydrate.
 
 Requires NumPy and FFmpeg. Optional argument: a separate voice-lab root containing
 the batch folders. Checks edits and levels, not acting, diction or apparent age.
@@ -89,6 +89,55 @@ def check_pickup(scripts, originals):
             print(f'B2 {mode}: {len(wave)/RATE:.2f} s, {loudness:.2f} LUFS, {peak:.2f} dBTP')
 
 
+def check_openings(script):
+    folder = LAB / 'p04-r4-ash-b2'
+    rows = load(folder / 'report.json')
+    meta = load(folder / 'manifest.json')
+    assert meta['revision'] == 'P04-R4-ASH-B2'
+    assert [r['id'] for r in rows] == ['ash.r4.a', 'ash.r4.b', 'ash.r4.c', 'ash.b2.one', 'ash.r4.abc']
+    assert [r['reviewable'] for r in rows] == [True, True, True, False, False]
+    previous = load(LAB / 'p04-r3-ash-b2/report.json')[0]
+    assert rows[3]['files'] == previous['files']
+    assert all(r['voice'] == 'B2' and r['text'] == script for r in rows[:4])
+    assert rows[4]['text'] == ' / '.join([script] * 3)
+    assert len(set(meta['sha256'].values())) == 10
+    for mode in ('clean', 'radio'):
+        waves, loudness = [], []
+        for row in rows:
+            path = LAB / row['files'][mode]
+            assert hashlib.sha256(path.read_bytes()).hexdigest() == meta['sha256'][row['files'][mode]]
+            wave = decode(path)
+            assert np.isfinite(wave).all() and abs(len(wave)/RATE - row['seconds']) <= .002
+            waves.append(wave)
+            level, peak = levels(path)
+            assert -20 <= level <= -16 and peak <= -1, (path, level, peak)
+            if not row['reviewable']:
+                continue
+            loudness.append(level)
+            assert len(wave)/RATE < 5.70
+            if mode == 'clean':
+                block = RATE // 100
+                rms = np.sqrt(np.mean(wave[:len(wave)//block*block].reshape(-1, block)**2, axis=1))
+                active = np.flatnonzero(rms > max(.0015, rms.max() * .026))
+                k = int(np.argmax(np.diff(active)))
+                start, end = (active[k]+1)/100, active[k+1]/100
+                target = meta['gap_seconds'][row['id'][-1]]
+                assert .60 < start < 2 and abs(end-start-target) <= .08, (start, end)
+                print(f"{row['voiceLabel']}: {len(wave)/RATE:.2f} s, pause {start:.2f}–{end:.2f} s, "
+                      f"{level:.2f} LUFS, {peak:.2f} dBTP")
+        assert max(loudness)-min(loudness) < 1, loudness
+        reel = waves[-1]
+        assert len(rows[-1]['starts']) == 3
+        at = 0
+        for start, wave in zip(rows[-1]['starts'], waves[:3]):
+            assert round(start*RATE) == at
+            similarity = matching(wave, reel[at:at+len(wave)])
+            assert similarity > .98, (mode, start, similarity)
+            print(f'R4 {mode} at {start:.2f} s: solo correlation {similarity:.4f}')
+            at += len(wave)+RATE
+        assert at-RATE == len(reel)
+
+
 def main():
     board = load(ROOT / 'public/campaign-pv-data.json')['acts']
     dialogue = [a['english']['voice'][0]['lines'] for a in board]
@@ -123,6 +172,7 @@ def main():
             pair_sources[voice] = (wave if path.parent == BATCH else
                                    decode(path, match_filter=True))
     check_pickup(scripts, rows)
+    check_openings(scripts["sky"])
     young = waves['line', 'y']
     for voice in ('b1', 'b2', 'b3'):
         pair, sky, mature = (waves[scene, voice] for scene in ('pair', 'sky', 'line'))

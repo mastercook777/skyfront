@@ -1,3 +1,7 @@
+## Voice Lab · P04-R4-ASH-B2
+
+- Audition three quieter B2 readings of the first thought individually or in sequence. Follow the active take and compare with the unaltered R3 recording.
+
 ## Voice Lab · P04-R3-ASH-B2
 
 - Compare the new continuous B2 opening with the original split read and the same narrator in Acts VI and VII. Only the new recording enters review.

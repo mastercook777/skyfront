@@ -4,7 +4,7 @@ Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [
 
 ## Ash · PV voice review · 2026-12-20
 
-[B2 pickup](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R3-ASH-B2) · [Voice notes](modules/voice-lab.md). Producer chose the clear, restrained B2 direction for the older English narrator. Check the new one-take opening against the previous split read and unchanged VI/VII references. Only the new read is up for approval. No Studio or gameplay audio changes. Build, 930 unit tests, 26 board and lab browser tests and decoded P04 audio checks passed.
+[B2 opening comparison](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R4-ASH-B2) · [Voice notes](modules/voice-lab.md). Keep B2 for the mature English narrator. R3 sounded too expressive at the start. Compare R4 A, B and C, then revisit the previous take. Only these three new performances are under review. No voice has been promoted into Studio or gameplay. Build, 930 unit tests and 30 focused browser checks passed locally.
 
 ## Campaign PV · R1 · 2026-12-20
 

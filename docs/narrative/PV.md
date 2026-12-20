@@ -7,7 +7,7 @@ Skyfront｜Campaign Prologue｜导演母稿 V0.1｜2026-12-20
 [英文表演稿 V1.0](PV-EN.md) · [研发页](https://mastercook777.github.io/skyfront/campaign-pv.html) · [制作规范](../modules/campaign-pv.md) · [Codex 委托](../briefs/campaign-pv.md)
 
 ## 01 · 天空
-纯净、辽阔、怀念。让玩家先听见引擎，再看到天空。英文 “When I was a boy…” 后留一拍，试音约 0.8 秒，风声和引擎延续。没有军用标志。
+纯净、辽阔、怀念。让玩家先听见引擎，再看到天空。英文开口时情绪收住，像独自想起一件往事。“When I was a boy…” 后留约一秒，风声和引擎延续。没有军用标志。
 
 > 多年后的 Ash｜小时候，我曾经以为，
 > 天空是没有国界的。

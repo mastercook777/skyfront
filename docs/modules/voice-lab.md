@@ -1,12 +1,24 @@
 # Voice Lab — isolated audition and casting
 
+## PV · opening direction · P04-R4-ASH-B2 · 2026-12-20
+
+[Audition](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R4-ASH-B2) · [Generator](https://github.com/mastercook777/skyfront/blob/2048d3839cb64cd095949ff61656d86e4ca78abf/tools/voice-lab/generate-ash-b2-memory.py) · [Run](https://github.com/mastercook777/skyfront/actions/runs/50584739079). The producer heard too much emotion at the start of R3. Keep B2's fixed speaker conditioning throughout. Let the listener discover that Ash is remembering. Start quietly, with no smile on “When I was a boy…”. Leave about a second, then finish the same thought. All words in each read come from one take.
+
+- **B2-A** · Speak to yourself as the memory occurs to you.
+- **B2-B** · Allow a little affection to surface on “believed”. Let “sky” fall away gently.
+- **B2-C** · Carry the weight of the war in a longer silence. Keep the last word clear.
+
+Use clean audio for direction. The sequence plays A → B → C with a second between files. The R3 control reuses its existing masters. Only the three individual performances receive votes. Check timing and vocal continuity against the other B2 scenes before editing the film. Perceptual approval stays with the producer.
+
+The three dry masters measure −18.61 to −18.59 LUFS. A uses a narrow opening pitch range, B has more movement, and C uses the quieter Act VII guide. A and B are different full performances with a shared acting guide. All use the same B2 speaker embedding. The decoded first-phrase medians for A / B / C are 122 / 137 / 119 Hz, compared with 165 Hz in R3. The breaks last 0.94 / 1.00 / 1.13 s. These measurements help compare delivery. They cannot decide which emotion comes across.
+
 ## PV · B2 narration · P04-R3-ASH-B2 · 2026-12-20
 
 [One-take opening](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R3-ASH-B2) · [Generator](https://github.com/mastercook777/skyfront/blob/b445639590079caaab345123ab75204a3f57871e/tools/voice-lab/generate-ash-b2-one.py) · [Run](https://github.com/mastercook777/skyfront/actions/runs/50580030663). Producer chose B2 for older Ash. Use the R2 B2 speaker conditioning (68% R06-B and 32% of the R1 B reference in normalized embedding space). Keep the existing B2 VI and VII readings for tone and identity checks. Young Ash and Rose are unchanged.
 
-The producer heard a voice change across the break in the split opening. Record the whole thought from “When” through “sky” together. Keep the slight smile, breath and forward motion through the pause. Adjust only the quiet interval within a take. Derive future comparison excerpts from the continuous reading. The older split read and the two later acts are reference controls. Only the new opening needs a vote. No clip enters the film automatically.
+The producer heard a voice change across the break in the split opening. Record the whole thought from “When” through “sky” together. Preserve the breath and forward motion through the pause. The smile cue was retired after R3. Adjust only the quiet interval within a take. Derive future comparison excerpts from the continuous reading. The older split read and the two later acts are reference controls. R3 is retained as a reference for R4. No clip enters the film automatically.
 
-The new dry master runs 4.07 s at −18.70 LUFS and −4.11 dBTP. Seed 26124210 uses the B2 second line as the acting guide. Its natural 0.65 s break was extended to 0.78 s. Decoded phrase medians moved from 103 / 146 Hz in the split read to 165 / 158 Hz. The smaller jump helps continuity, but check whether the opening now feels too bright against VI and VII. Two independent transcription models recovered the complete line. Starting at 4.08 s puts “I believed” at 5.84 s, 0.30 s ahead of the current guide caption. Re-cue after approval.
+The R3 dry master runs 4.07 s at −18.70 LUFS and −4.11 dBTP. Seed 26124210 uses the B2 second line as the acting guide. Its natural 0.65 s break was extended to 0.78 s. Decoded phrase medians moved from 103 / 146 Hz in the split read to 165 / 158 Hz. The smaller jump helps continuity, but check whether the opening now feels too bright against VI and VII. Two independent transcription models recovered the complete line. Starting at 4.08 s puts “I believed” at 5.84 s, 0.30 s ahead of the current guide caption. Re-cue after approval.
 
 ## PV · Ash across the time skip · P04-R2-ASH-READ · 2026-12-20
 
@@ -15,7 +27,7 @@ The new dry master runs 4.07 s at −18.70 LUFS and −4.11 dBTP. Seed 26124210 
 - Listen dry. Compare the younger and older readings of “I believed there were no borders in the sky.” A pair uses the same performances as the solo controls, with 850 ms between voices. Only the nine I, VI and VII narration files count toward review.
 - Hear the memory arrive after “boy” (780 ms target). Preserve the same speaker, breath and intent across the join. R2 reused the exact paired test performance for the second phrase. The producer flagged the join for a pickup. Listen for a distinct but plausible few years of change, quiet authority, clear ends of words and warmth in the line about friends. Keep the last thought clear of Rose.
 - Check spoken words against the English script, measure the pause in decoded audio, compare loudness and peaks, and reject clicks, tail cuts, repeated words or voice drift. A pitch statistic cannot assign an age. Keep reference hashes, guide directions, seeds and measurements with the audition. No automatic approval or game binding.
-- Run `python tools/voice-lab/check-ash-pv.py` after hydrating the store in an isolated worktree, or pass a separate Voice Lab root containing `p04-r2-ash/`, `p04-r2-ash-mix/` `p04-r2-ash-read/` and `p04-r3-ash-b2/`. NumPy and FFmpeg check dry audio against script metadata, measure gaps and levels, and compare decoded performances. Confirm words independently. Before a final mix, retime English cues to the selected performance.
+- Run `python tools/voice-lab/check-ash-pv.py` after hydrating the store in an isolated worktree, or pass a separate Voice Lab root containing `p04-r2-ash/`, `p04-r2-ash-mix/` `p04-r2-ash-read/`, `p04-r3-ash-b2/` and `p04-r4-ash-b2/`. NumPy and FFmpeg check dry audio against script metadata, measure gaps and levels, and compare decoded performances. Confirm words independently. Before a final mix, retime English cues to the selected performance.
 
 ### R2 listening masters
 

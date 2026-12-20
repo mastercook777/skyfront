@@ -70,6 +70,35 @@ body.ash-pickup .clips{grid-template-columns:1fr}
  body.ash-pickup .batch-grid,body.ash-pickup #ashPickup{padding:10px 12px}
  body.ash-pickup .player{margin:8px 0}
 }
+#ashMemory .row{justify-content:space-between;gap:6px}
+#ashMemory h2{font-size:17px}
+#ashMemory h2 span{color:var(--blue);margin-right:8px}
+#ashMemory a,#ashMemory p{font-size:13px}
+#ashMemory p{color:var(--muted);margin-top:11px}
+#ashMemory blockquote{margin:13px 0 16px;font:italic 19px/1.4 Georgia,serif;color:#ffdfae;text-wrap:balance}
+#memoryTakes,#memoryControls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#memoryControls{grid-template-columns:1.6fr 1fr;margin-top:7px}
+#ashMemory button{min-width:0;padding:10px 2px;font-size:14px;color:var(--blue)}
+#memoryTakes button{font-weight:700;background:#20364a;border-color:#42617c}
+#memoryTakes small{display:block;margin-top:4px;font-size:13px;font-weight:400;color:#dce9f7}
+#ashMemory #memoryControls button:first-child{background:#254763;color:#def0ff;border-color:#5484aa;font-weight:700}
+#ashMemory button:is([aria-current],[data-playing]),#ashMemory #memoryControls button:first-child[aria-current]{background:#b3d8ff;color:#102235}
+#memoryTakes button:is([aria-current],[data-playing]) small{color:#18344b}
+@media(min-width:870px){body.ash-memory .clips{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:500px){
+ body.ash-memory #saved,body.ash-memory #batchHint{display:none}
+ body.ash-memory .batch-grid,body.ash-memory #ashMemory{padding:10px 12px}
+ body.ash-memory .player{margin:8px 0}
+ #memoryTakes small{font-size:12px}
+}
+@media(max-width:360px){
+ body.ash-memory header{padding:0 0 7px}
+ body.ash-memory header p,body.ash-memory .batch-grid label,body.ash-memory .batch-grid .bar{display:none}
+ body.ash-memory main{padding-top:10px}
+ body.ash-memory .batch-grid{gap:6px;margin-top:8px}
+ body.ash-memory #ashMemory blockquote{font-size:17px;margin:8px 0 11px}
+ body.ash-memory #memoryControls button{font-size:13px}
+}
 </style></head><body><main>
 <header><div><h1>Voice Lab <small style="font-size:12px;font-weight:500">02 / REVIEW</small></h1><p class="muted">Skyfront · 批次配音验收</p></div><a href="../workspace.html">← 开发工作台</a></header>
 <p id="load" role="status">正在加载试音目录…</p>
@@ -82,6 +111,13 @@ body.ash-pickup .clips{grid-template-columns:1fr}
 <button id="ashYoung" data-clip="young-ash">▶ 年轻 Ash · 战后返航</button>
 <p>A 温暖回望　 B 沉静克制　 C 疲惫与余温</p>
 <div id="ashGrid"></div>
+</section>
+<section id="ashMemory" class="panel" hidden>
+ <div class="row"><h2><span>B2</span>开场的第一句话</h2><a href="../campaign-pv.html?lang=both#act-1">第一幕 ↗</a></div>
+ <blockquote lang="en">When I was a boy…<br>I believed there were no borders in the sky.</blockquote>
+ <div id="memoryTakes" role="group" aria-label="成熟 Ash 三种表演"></div>
+ <div id="memoryControls" role="group" aria-label="连播与原版对照"></div>
+ <p>连播时会标出当前版本。<a href="?version=P04-R3-ASH-B2">回看上轮 ↗</a></p>
 </section>
 <section id="ashPickup" class="panel" hidden>
  <div class="row"><h2><span>B2</span>成熟 Ash · 第一幕</h2><a href="?version=P04-R2-ASH-READ">两代同句 ↗</a></div>
@@ -122,11 +158,18 @@ const remoteIds=new Set(),remoteSources=new Map();
 const initialParams=new URLSearchParams(location.search),requestedBatch=initialParams.get('version');
 const useDraftStore=initialParams.get('drafts')==='1'||(initialParams.get('drafts')!=='0'&&!['localhost','127.0.0.1','::1'].includes(location.hostname));
 let synchronizing=false,sourceFallback=null,playingItem=null;
-const ASH_R1='P04-R1-ASH',ASH_R2='P04-R2-ASH-READ',ASH_B2='P04-R3-ASH-B2';
+const ASH_R1='P04-R1-ASH',ASH_R2='P04-R2-ASH-READ',ASH_B2='P04-R3-ASH-B2',ASH_MEMORY='P04-R4-ASH-B2';
 let baseline=[];
 const hasAshPairs=id=>id===ASH_R2||id==='P04-R2-ASH-MIX';
-const linkedAsh=id=>hasAshPairs(id)||id===ASH_B2;
+const linkedAsh=id=>hasAshPairs(id)||id===ASH_B2||id===ASH_MEMORY;
+const memoryIds=['ash.r4.a','ash.r4.b','ash.r4.c'];
 function ashBatchReady(v){
+ if(v.id===ASH_MEMORY){
+  const starts=v.comparisons?.find(t=>t.id==='ash.r4.abc')?.starts;
+  return v.items.length===3&&memoryIds.every((id,i)=>v.items[i].id===id)&&
+   v.comparisons?.some(t=>t.id==='ash.b2.one')&&Array.isArray(starts)&&starts.length===3&&
+   starts[0]===0&&starts.every((t,i)=>Number.isFinite(t)&&(!i||t>starts[i-1]));
+ }
  if(v.id!==ASH_B2)return v.comparisons?.length===7;
  return v.items.length===1&&v.items[0].id==='ash.b2.one'&&
   ['before','wings','morning'].every(key=>v.comparisons?.some(t=>t.id==='ash.b2.'+key));
@@ -139,6 +182,7 @@ function ashUnavailable(){
  const retry=button('重新同步',()=>void syncDrafts(true));
  const pickup=requestedBatch===ASH_B2;
  const history=el('a',pickup?'查看两代同句 ↗':'查看首轮试镜 ↗');history.href='?version='+(pickup?ASH_R2:ASH_R1);
+ if(requestedBatch===ASH_MEMORY){history.textContent='查看上轮 B2 ↗';history.href='?version='+ASH_B2}
  $('load').replaceChildren(el('p','暂时无法读取 Ash 试音。请稍后重试。'),retry,document.createTextNode('　'),history);
 }
 function safePath(path){return typeof path==='string'&&/^[A-Za-z0-9][A-Za-z0-9._/-]{0,240}$/.test(path)&&path.split('/').every(p=>p!==''&&p!=='.'&&p!=='..')}
@@ -187,7 +231,7 @@ function record(x){const d=store[version.id]?.[x.id]||base(x);return {status:['p
 function update(x,patch){(store[version.id]||={})[x.id]={...record(x),...patch};save();refresh()}
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
 function button(label,action,pressed){const b=el('button',label);b.type='button';b.onclick=action;if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));return b}
-function mark(){document.querySelectorAll('[data-clip]').forEach(b=>b.dataset.clip===active?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))}
+function mark(){markMemory();document.querySelectorAll('[data-clip]').forEach(b=>b.dataset.clip===active?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))}
 function stop(){serial++;active='';playingItem=null;sourceFallback=null;audio.pause();audio.removeAttribute('src');audio.load();status.textContent='已停止';mark()}
 const youngAsh={id:'young-ash',text:"Nice work, everyone. Let's head home.",files:{
  clean:'../voice-review/p02-r7/clean/10-pilot.victory.mp3',
@@ -244,7 +288,36 @@ function ashPickup(){
   $('ashReferences').append(comparisonButton(t,'▶ '+t.sceneLabel,t.sceneLabel+' B2 原声'));
  }
 }
+function ashMemory(){
+ const visible=version.id===ASH_MEMORY&&ashBatchReady(version);
+ document.body.classList.toggle('ash-memory',visible);
+ $('ashMemory').hidden=!visible;
+ $('memoryTakes').replaceChildren();
+ $('memoryControls').replaceChildren();
+ if(!visible)return;
+ for(const take of version.items){
+  const b=comparisonButton(take,'▶ '+take.voiceLabel,take.voiceLabel+' '+take.style);
+  b.append(el('small',take.style));
+  $('memoryTakes').append(b);
+ }
+ const extra=id=>version.comparisons.find(t=>t.id===id);
+ $('memoryControls').append(
+  comparisonButton(extra('ash.r4.abc'),'▶ 连播 A → B → C','连播 A、B、C'),
+  comparisonButton(extra('ash.b2.one'),'▶ 上一版','上一版 B2 连读'));
+}
+function markMemory(){
+ if(version?.id!==ASH_MEMORY)return;
+ const index=active==='ash.r4.abc'?playingItem.starts.filter(t=>t<=audio.currentTime).length-1:-1;
+ for(const [i,b] of [...$('memoryTakes').children].entries())b.toggleAttribute('data-playing',i===index);
+ if(index>=0){
+  const take=version.items[index];
+  const title='连播 · '+take.voiceLabel+' '+take.style+' · '+(mode==='clean'?'干声':'无线电');
+  if(status.textContent!==title)status.textContent=title;
+ }
+}
+audio.addEventListener('timeupdate',markMemory);
 function ashComparison(){
+ ashMemory();
  ashPickup();
  recast();
  const visible=version.id===ASH_R1;
@@ -270,6 +343,7 @@ function play(x){
  sourceFallback=x!==youngAsh&&remoteIds.has(version.id)?{url:fileUrl(path,true),id:t}:null;
  let caption=x.text;
  if(x===youngAsh)caption='年轻 Ash · '+caption;
+ else if(version.id===ASH_MEMORY)caption=x.voiceLabel+' · '+x.style;
  else if(version.id===ASH_B2)caption='B2 · '+x.sceneLabel;
  else if(version.id===ASH_R1)caption=x.voice+' · '+caption;
  else if(hasAshPairs(version.id)){
