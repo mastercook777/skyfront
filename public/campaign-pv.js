@@ -9,6 +9,16 @@
   catch{const range=document.createRange();range.selectNodeContents($('prompt'));const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);$('copied').textContent='请长按选中的指令复制。'}
  };
  let data,idx=0;
+ const requested=new URLSearchParams(location.search).get('lang');
+ let lang=['en','both'].includes(requested)?requested:'zh';
+ $('languages').onclick=e=>{
+  const choice=e.target.dataset.lang;
+  if(!choice||!data)return;
+  lang=choice;
+  const url=new URL(location.href);
+  url.searchParams.set('lang',lang);history.replaceState(null,'',url);
+  scene(data.acts[idx]);
+ };
  function init({acts,assets,duration}){
   const shots=acts.flatMap(a=>a.shots);
   $('summary').textContent=acts.length+' 幕 · '+shots.length+' 镜 · 预排 '+clock(duration);
@@ -26,8 +36,19 @@
  }
  function scene(act){
   const left=node('div','','script'),right=node('div','');
-  left.append(node('h3',act.title),node('p',act.note,'note'));
-  act.voice.forEach(v=>left.append(node('div',v.speaker,'speaker'),node('p',v.lines.join('\n'),'lines')));
+  for(const b of $('languages').children)b.setAttribute('aria-pressed',String(lang===b.dataset.lang));
+  const en=act.english;
+  const heading=lang==='en'?en:act;
+  left.append(node('h3',heading.title),node('p',heading.note,'note'));
+  if(lang==='both')left.append(node('h4',en.title.slice(5),'enTitle'),node('p',en.note,'note'));
+  function speech(v,locale){
+   const part=node('div','','speech');part.lang=locale;
+   part.append(node('div',v.speaker,'speaker'),node('p',v.lines.join('\n'),'lines'));left.append(part);
+  }
+  act.voice.forEach((v,i)=>{
+   if(lang!=='en')speech(v,'zh-CN');
+   if(lang!=='zh')speech(en.voice[i],'en');
+  });
   for(const s of act.shots){
    const e=node('div','','shot');e.id='shot-'+s.id;
    e.append(node('div','镜 '+s.id+'　'+s.tc+'　'+s.mode,'stamp'),node('h3',s.name),node('p',s.view),node('p','声音　'+s.sound,'sound'));
@@ -54,7 +75,7 @@
   if(!initial||hash)(target||document.querySelector('nav')).scrollIntoView({block:'start'});
  }
  addEventListener('hashchange',()=>render(false));
- fetch('./campaign-pv-data.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
+ fetch('./campaign-pv-data.json?v=en1').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
   data=d;init(d);$('load').hidden=true;render(true);
  }).catch(()=>{$('load').textContent='分镜数据加载失败，请刷新或打开 ';const a=node('a','仓库母稿 ↗');a.href='https://github.com/mastercook777/skyfront/blob/main/docs/narrative/PV.md';$('load').append(a);render(true)});
 })();

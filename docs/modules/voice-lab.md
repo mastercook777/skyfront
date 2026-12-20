@@ -1,5 +1,9 @@
 # Voice Lab — isolated audition and casting
 
+## PV · retrospective Ash · P04-R1-ASH · 2026-12-20
+
+[Compare](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R1-ASH) · [Script](../narrative/PV-EN.md) · [Generator](https://github.com/mastercook777/skyfront/blob/52256175b42be9c7794595b96524f5d58e59c18a/tools/voice-lab/generate-ash-pv.py) · [Run](https://github.com/mastercook777/skyfront/actions/runs/50573991716). R06-B speaker embedding with three synthetic performance guides. Compare A (warm), B (restrained) and C (worn but affectionate) on identical lines from I, VI and VII. Use clean narration. Radio is a lab preview only. The young pilot control uses the unchanged P02-R7 victory clip outside the review count. Listen for continuity, natural pacing and a clean last breath before Rose. All takes await producer review. No in-game binding.
+
 ## Canonical Rose voice lock · v0.5.389
 Formal Rose is **P02-R2/op.hq.critical.original.b3**, the fixed voice master at `tools/voice-lab/references/p02/op.hq.critical.original.b3.wav` (SHA-256 `c93d69a8a90c66462c323026cdac6154d69f6837ad52dca25995be228f479202`). For every future Rose pickup use this exact master speaker embedding; use accepted P02-R7 performances as delivery guides, never the archived R04-B / P01 Operator master. A shared character name does not imply the same voice. On 2026-12-18 producer accepted `op.rally.r8a` and `op.charge.r8a` in P02-R8-LAST-STAND; B variants remain unapproved. The exact radio MP3s are copied to `public/last-stand/`, with take IDs and SHA-256 in `src/last-stand-radio.ts`, cache-versioned production URL, and no regeneration. Old P01-R381 remains historical audition only. Existing live event timing and both-frame sharing are unchanged.
 

@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101924">
 <title>我们曾共享的天空 · PV 研发记录 · Skyfront</title>
-<link rel="stylesheet" href="./campaign-pv.css">
-<script src="./campaign-pv.js" defer></script>
+<link rel="stylesheet" href="./campaign-pv.css?v=en1">
+<script src="./campaign-pv.js?v=en1" defer></script>
 </head>
 <body>
 <header><div class="wrap bar"><a class="brand" href="./workspace.html#campaign">SKYFRONT <span>／ 开发工作台</span></a><a href="./campaign-development.html">战役研发记录 ↗</a></div></header>
@@ -15,12 +15,17 @@
 <h1>我们曾共享的天空</h1>
 <div class="en" lang="en">The Sky We Shared</div>
 <p>“小时候，我曾经以为，天空是没有国界的。”</p>
-<div class="edition">导演稿 V0.1　 ·　 <span id="summary">七幕分镜预排</span></div>
+<div class="edition">英文稿 V1.0　·　<span id="summary">七幕分镜预排</span></div>
 </section>
 <nav aria-label="制作资料"><a href="#board">分镜与旁白</a><a href="#assets">资产清单</a><a href="#record">研发记录</a><a href="#codex">交给 Codex</a></nav>
 <div id="load" role="status">正在读取制作资料…</div>
 <section class="pane" id="board" hidden>
-<div class="between"><h2>分镜与旁白</h2><a href="https://github.com/mastercook777/skyfront/blob/main/docs/narrative/PV.md">完整母稿 ↗</a></div>
+<div class="between"><h2>分镜与旁白</h2><a href="https://github.com/mastercook777/skyfront/blob/main/docs/narrative/PV.md">中文母稿 ↗</a></div>
+<div class="between readbar">
+<div id="languages" role="group" aria-label="旁白语言"><button data-lang="zh">中文</button><button data-lang="en">English</button><button data-lang="both">中英对照</button></div>
+<a href="https://github.com/mastercook777/skyfront/blob/main/docs/narrative/PV-EN.md">英文稿 V1.0 ↗</a>
+<a class="audition" href="./voice-lab/?version=P04-R1-ASH">▶ 多年后的 Ash · 声线试镜</a>
+</div>
 <div id="chapters" aria-label="按幕查看"></div>
 <div id="scene"></div>
 <div class="between steps"><button id="prev">← 上一幕</button><a href="#board" id="top">返回分幕</a><button id="next">下一幕 →</button></div>
@@ -32,6 +37,7 @@
 </section>
 <section class="pane" id="record" hidden>
 <h2>研发记录</h2>
+<article><time>2026-12-20　/　English V1.0 · P04-R1-ASH</time><h3>七幕英文稿与成熟 Ash 首轮试镜</h3><p>七幕均可切换中英对照。第七幕的旁白、Rose 和年轻 Ash 分开标注，片中保留旁白身份的悬念。英文试读预计 160–185 秒，分镜仍按 165 秒预排。</p><p>用第一、六、七幕的同一句话横向对比 A 温暖回望、B 沉静克制、C 疲惫与余温。先听干声，确认角色延续感后再录整幕。试镜尚未定声，未接入游戏。</p><a href="./campaign-pv.html?lang=both#act-7">查看第七幕交接 →</a>　<a href="./voice-lab/?version=P04-R1-ASH">Voice Lab 试镜 ↗</a></article>
 <article><time>2026-12-20　/　导演稿 V0.1</time><h3>七幕分镜与制作分工入库</h3><p>中文旁白方向已认可。新增逐镜时码、声音交接、15 组原画与 15 项技术需求。首轮预排 165 秒，待英文试读校时。第五幕机械手匹配剪辑和第七幕两代声音交接优先核对。</p><p>下一步先完成运输机掠过（03）、自由港全景（07）、大陆地图过渡（09–10）三组样板。完整 PV、正式英文配音、专属配乐及新原画均未验收。</p><a href="#codex">查看开发委托 →</a></article>
 <article><time>2026-12-20　/　Lifeline · v0.5.415 基线</time><h3>现有航路图与紧急出击</h3><p>现有首关使用 11 段英文字幕和动态航路图。新档进入序幕，已有进度按存档续玩。此处仅记录接入基线，尚无新版 PV 播放入口。</p><a href="./?preview=lifeline">体验现有《生命线》 ↗</a>　<a href="https://github.com/mastercook777/skyfront/blob/main/docs/modules/lifeline-cues.md">现有台词表 ↗</a></article>
 </section>

@@ -8,6 +8,7 @@
 - [UNIT-072.md](UNIT-072.md)：072 的历史、使命、徽章、母舰与组织框架。
 - [CAMPAIGN.md](CAMPAIGN.md)：两段式结构、核心人物暂定关系、模式定位及制作路线。
 - [LIFELINE.md](LIFELINE.md)：序章故事、阶段任务、专属非对称战场方向。
+- [PV-EN.md](PV-EN.md) 收录《The Sky We Shared》七幕英文旁白、无线电对白与表演提示。
 - [PV.md](PV.md)：《我们曾共享的天空》中文旁白母稿、七幕 28 镜导演稿及逐镜资产索引。
 - [工程美术规范](../modules/art-direction.md)：已验收 072 徽章造型、资产使用规则；不得因故事设定擅自重绘既有资产。
 

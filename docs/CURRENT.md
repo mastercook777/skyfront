@@ -2,9 +2,9 @@
 
 Updated 2026-12-20. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
-## Campaign PV · director draft, 2026-12-20
+## Campaign PV · English V1.0 / Voice Lab, 2026-12-20
 
-[Record](https://mastercook777.github.io/skyfront/campaign-pv.html) · [Codex brief](briefs/campaign-pv.md). Seven acts, 28 shots, 165 s provisional. Documentation and workspace only. Lifeline still uses its own 11-beat chart. The film and Studio are not implemented in this handoff.
+[Record](https://mastercook777.github.io/skyfront/campaign-pv.html) · [Codex brief](briefs/campaign-pv.md). Seven acts, 28 shots, 165 s provisional. [English script](narrative/PV-EN.md) and [Ash comparison](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R1-ASH) cover script review and casting. Compare the nine clean takes with the young pilot before choosing a voice. Build, 927 unit tests and 20 desktop/mobile board and lab checks passed locally. No runtime changes. Lifeline still uses its own 11-beat chart. The film and Studio are not implemented in this handoff.
 
 ## Lifeline · public validation of b030b9d, 2026-12-20
 

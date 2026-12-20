@@ -13,3 +13,12 @@ nav{justify-content:flex-start;gap:clamp(16px,4vw,42px);border-bottom:1px solid 
 .steps{margin-top:20px}.desc{max-width:65ch}article{border-top:1px solid var(--rule);padding:24px 0;margin-top:16px}article p{max-width:75ch;margin:10px 0 16px;color:#c5d4e0}time{color:var(--gold);display:block;margin-bottom:8px}.buttons{justify-content:flex-start;gap:18px}#copy{background:#a9dafa;color:#0b2032;font-weight:700}#prompt{user-select:all;-webkit-user-select:all;padding:18px;border-radius:8px;background:#182939;color:#e5f1fa;overflow-wrap:anywhere}#inventory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px}#inventory article{padding:16px 0;margin-top:10px;scroll-margin-top:15px}#inventory h3 span{color:var(--gold);font-size:13px;margin-left:10px}#inventory p{font-size:14px;margin:6px 0}.selected{outline:1px solid #79b8e9;outline-offset:5px;border-radius:4px}footer{border-top:1px solid var(--rule);margin-bottom:26px}
 @media(max-width:820px){#chapters{grid-template-columns:repeat(4,1fr)}#scene{grid-template-columns:1fr}#inventory{grid-template-columns:1fr}.hero{margin-top:14px}.hero p{font-size:14px}}
 @media(max-width:550px){.wrap{width:91%}.bar{font-size:12px;gap:6px}.brand{letter-spacing:.07em}.hero{padding:20px 15px;background-position:60% 50%}.kicker,.edition{font-size:11px}nav{gap:0;justify-content:space-between}nav a{font-size:13px;padding:14px 0 10px}.between a{font-size:13px}#chapters{gap:4px}#chapters a{font-size:13px;padding:6px}#chapters small{font-size:11px}.pane{padding-top:16px}h2{font-size:19px}.steps{gap:4px}.steps button{padding:6px 11px;font-size:14px}.lines{font-size:16px}.bar span{display:none}.script{padding:17px}.hero p{max-width:100%;text-wrap:balance;text-shadow:0 1px 4px #07192d}#inventory article{margin:0}#inventory{margin-top:15px}}
+
+.readbar{justify-content:flex-start;margin-top:14px;gap:10px 18px}
+#languages{display:flex;gap:4px}
+#languages button{padding:6px 12px;font-size:14px}
+#languages [aria-pressed=true]{color:#0b2032;background:var(--sky);font-weight:650}
+.readbar .audition{margin-left:auto;color:var(--gold);padding:9px 0}
+.enTitle{font:600 14px/1.5 system-ui;color:var(--sky);margin:18px 0 0}
+.speech[lang=en] .lines{font:18px/1.6 Georgia,serif}
+@media(max-width:710px){.readbar{gap:4px 8px;justify-content:space-between}.readbar .audition{margin-left:0}#languages button{font-size:13px;padding:5px 9px}}

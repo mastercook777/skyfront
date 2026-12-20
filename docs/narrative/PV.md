@@ -4,7 +4,7 @@ Skyfront｜Campaign Prologue｜导演母稿 V0.1｜2026-12-20
 
 中文旁白创作稿获制作人认可。七幕、28 镜、165 秒是首轮预排，未锁定英文录音、最终片长与画面。时间码为全片绝对时间，前含后不含。按幕配音，句间可跨镜，不能为了卡秒加速念白。片名为工作标题。只在制作材料中标明回忆者身份，片内字幕、说话人标签与演职提示不得提前揭晓。世界史以[叙事库](README.md)为准。
 
-[研发页](https://mastercook777.github.io/skyfront/campaign-pv.html) · [制作规范](../modules/campaign-pv.md) · [Codex 委托](../briefs/campaign-pv.md)
+[英文表演稿 V1.0](PV-EN.md) · [研发页](https://mastercook777.github.io/skyfront/campaign-pv.html) · [制作规范](../modules/campaign-pv.md) · [Codex 委托](../briefs/campaign-pv.md)
 
 ## 01 · 天空
 纯净、辽阔、怀念。让玩家先听见引擎，再看到天空。没有军用标志。

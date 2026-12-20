@@ -9,7 +9,7 @@
 按顺序读取以下资料，再按需查看相关源码。
 
 1. 根目录 AGENTS.md、[CURRENT](../CURRENT.md)、[INDEX](../INDEX.md)。
-2. [中文旁白与七幕 28 镜](../narrative/PV.md)、[资产规范与 ID](../modules/campaign-pv.md)、[Campaign 工程规范](../modules/campaign.md)、[现有航路图与战场台词](../modules/lifeline-cues.md)。
+2. [中文旁白与七幕 28 镜](../narrative/PV.md)、[英文表演稿 V1.0](../narrative/PV-EN.md)、[资产规范与 ID](../modules/campaign-pv.md)、[Campaign 工程规范](../modules/campaign.md)、[现有航路图与战场台词](../modules/lifeline-cues.md)。
 3. [叙事设定库](../narrative/README.md)对应的 WORLD、HISTORY-TECH、UNIT-072、CAMPAIGN、LIFELINE。技术参考 [runtime](../modules/runtime.md)、[opening](../modules/opening.md)、[美术规范](../modules/art-direction.md)、[2D](../modules/hud-art.md)、[配音](../modules/voice-lab.md) 与 [资产登记](../../art/README.md)。
 4. [PV 研发记录](https://mastercook777.github.io/skyfront/campaign-pv.html)及现有 [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline)。确认新档、跳过、重进和红桥现场的真实行为，再接线。
 
@@ -19,7 +19,7 @@
 
 观众先看到航路上的生活，再看到这条路为什么会断，最后亲自去恢复它。让远行者号与 072 的日常成为战争蒙太奇后的情感落点。中文母稿已获方向认可，未经审定不改变叙事视角、阵营动机、人物关系、事件顺序与关键台词。工作片名、年号、战名和时码可替换。不得给 Bastion 驾驶员擅自定名，也不得提前揭示后续时代。片内旁白保持匿名，两个时代的 Ash 只在制作界面区分。
 
-初版以 165 秒七幕时间码排演。母稿给出绝对起止时间和按幕旁白，逐句字幕需独立定时，给停顿、读速与镜间声音留空间。先核对白量密集的第五幕和结尾通讯。保留整轨重排能力，禁止强行倍速读完或截尾。正式英文表演、声线与最终时长由制作组审定。首版中文原稿必须可读，支持语言分轨，暂无获准英文稿时不要把原有 11 条字幕错配到 28 镜。
+初版以 165 秒七幕时间码排演。母稿给出绝对起止时间和按幕旁白，逐句字幕需独立定时，给停顿、读速与镜间声音留空间。先核对白量密集的第五幕和结尾通讯。保留整轨重排能力，禁止强行倍速读完或截尾。正式英文表演、声线与最终时长由制作组审定。首版中英文字幕分轨，英文旁白及无线电使用 PV-EN.md 的引文原文。按各自语义定时，不能逐行硬配或套用原有 11 条字幕。表演提示及角色名不入字幕。P04-R1-ASH 仅用于试镜，未经选定不得接入。
 
 | 样板或段落 | 首轮实际验收 |
 |---|---|
