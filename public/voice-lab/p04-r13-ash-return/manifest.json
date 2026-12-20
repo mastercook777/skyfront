@@ -1,0 +1,78 @@
+{
+  "revision": "P04-R13-ASH-RETURN",
+  "reference": "ash.visions.act3",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "openai/whisper-base.en": "911407f4214e0e1d82085af863093ec0b66f9cd6"
+  },
+  "lines": [
+    "When the first shot rang out",
+    "across the Inland Sea that night…",
+    "the world we knew was gone."
+  ],
+  "selected": [
+    {
+      "seed": 26131164,
+      "guide": "ash.r6.wonder.part",
+      "cue": "When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+      "asr": "When the first shot rang out across the inland sea that night, the world we knew was gone.",
+      "match": 0.9922589659690857,
+      "hz": 129.30102536552045,
+      "entry": 144.3495074843907,
+      "ending": 111.84761188977168,
+      "seconds": 4.99,
+      "rests": [
+        [
+          289,
+          350
+        ]
+      ]
+    }
+  ],
+  "secondStart": 7.02,
+  "measured": {
+    "p04-r13-ash-return/ash.return.pickup-clean.mp3": {
+      "lufs": -19.21,
+      "dbtp": -3.17
+    },
+    "p04-r13-ash-return/ash.return.r11-clean.mp3": {
+      "lufs": -19.2,
+      "dbtp": -3.21
+    },
+    "p04-r13-ash-return/ash.return.anchor-clean.mp3": {
+      "lufs": -19.45,
+      "dbtp": -3.63
+    },
+    "p04-r13-ash-return/ash.return.pair-clean.mp3": {
+      "lufs": -19.2,
+      "dbtp": -3.17
+    },
+    "p04-r13-ash-return/ash.return.pickup-radio.mp3": {
+      "lufs": -19.28,
+      "dbtp": -3.17
+    },
+    "p04-r13-ash-return/ash.return.r11-radio.mp3": {
+      "lufs": -19.47,
+      "dbtp": -3.62
+    },
+    "p04-r13-ash-return/ash.return.anchor-radio.mp3": {
+      "lufs": -19.2,
+      "dbtp": -3.33
+    },
+    "p04-r13-ash-return/ash.return.pair-radio.mp3": {
+      "lufs": -19.28,
+      "dbtp": -3.17
+    }
+  },
+  "sha256": {
+    "p04-r13-ash-return/ash.return.pickup-clean.mp3": "6bbb82fdda535488b43143760ccd09d351c9a414a9e0a425fd34e6040b50bb8f",
+    "p04-r13-ash-return/ash.return.r11-clean.mp3": "2b42378c17ac0efa3fdae9b6ba0fbaf6f9b910f5df569e310139123722c09398",
+    "p04-r13-ash-return/ash.return.anchor-clean.mp3": "c61f6c90449f6e88f1771478a418f3700645b4432fca0a85e14df2b8aba10815",
+    "p04-r13-ash-return/ash.return.pair-clean.mp3": "64cca928162cf95c56423f52f75459e03e6871bd4f9d57cb96a65a1b7d9e7206",
+    "p04-r13-ash-return/ash.return.pickup-radio.mp3": "f574c51ca79e05144fbb7ad5f2ece0c87c9449510fae59a0dc49042acf9945e5",
+    "p04-r13-ash-return/ash.return.r11-radio.mp3": "34af229df4187b2607e7222f640ad940f2183ffba474782825525724365913dd",
+    "p04-r13-ash-return/ash.return.anchor-radio.mp3": "045c38330bc2bd6f6dcbbf83197ba7b93166789fb3673b3ccc840ba5cc66911e",
+    "p04-r13-ash-return/ash.return.pair-radio.mp3": "6d8f57f7f7d5bbdee1aadddb7b511569d0a930190edc433cd45080319305596e"
+  },
+  "status": "Voice Lab only"
+}

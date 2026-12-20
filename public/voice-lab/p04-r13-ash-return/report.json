@@ -1,0 +1,101 @@
+[
+  {
+    "id": "ash.return.pickup",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第四幕 · 结尾短样",
+    "scene": "ash.return",
+    "sceneLabel": "第四幕 · 结尾短样",
+    "eventId": "ash.return",
+    "text": "When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+    "files": {
+      "clean": "p04-r13-ash-return/ash.return.pickup-clean.mp3",
+      "radio": "p04-r13-ash-return/ash.return.pickup-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 5.04,
+      "radio": 5.04
+    },
+    "seconds": 4.99,
+    "maxSeconds": 65,
+    "source_revision": "p04-r13-ash-return",
+    "reviewable": true
+  },
+  {
+    "id": "ash.return.pair",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第三幕原声 → 结尾短样",
+    "scene": "ash.return",
+    "sceneLabel": "第三幕原声 → 结尾短样",
+    "eventId": "ash.return",
+    "text": "Back then, none of us could have imagined… that these very ideals would one day lead us to war. / When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+    "files": {
+      "clean": "p04-r13-ash-return/ash.return.pair-clean.mp3",
+      "radio": "p04-r13-ash-return/ash.return.pair-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 12.072,
+      "radio": 12.072
+    },
+    "seconds": 12.01,
+    "maxSeconds": 65,
+    "source_revision": "p04-r13-ash-return",
+    "reviewable": false,
+    "secondStart": 7.02
+  },
+  {
+    "id": "ash.return.anchor",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第三幕 · 已选原声",
+    "scene": "ash.return",
+    "sceneLabel": "第三幕 · 已选原声",
+    "eventId": "ash.return",
+    "text": "Back then, none of us could have imagined… that these very ideals would one day lead us to war.",
+    "files": {
+      "clean": "p04-r13-ash-return/ash.return.anchor-clean.mp3",
+      "radio": "p04-r13-ash-return/ash.return.anchor-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 6.432,
+      "radio": 6.432
+    },
+    "seconds": 6.37,
+    "maxSeconds": 65,
+    "source_revision": "p04-r13-ash-return",
+    "reviewable": false,
+    "excerptStart": 19.16
+  },
+  {
+    "id": "ash.return.r11",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第四幕 · 原试音",
+    "scene": "ash.return",
+    "sceneLabel": "第四幕 · 原试音",
+    "eventId": "ash.return",
+    "text": "When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+    "files": {
+      "clean": "p04-r13-ash-return/ash.return.r11-clean.mp3",
+      "radio": "p04-r13-ash-return/ash.return.r11-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 5.712,
+      "radio": 5.712
+    },
+    "seconds": 5.66,
+    "maxSeconds": 65,
+    "source_revision": "p04-r13-ash-return",
+    "reviewable": false,
+    "excerptStart": 12.01
+  }
+]

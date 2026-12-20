@@ -9926,6 +9926,130 @@
         "p04-r12-ash-aftermath/report.json": "2e63fa1330fc16f55ed496dec996c01765119106b22a34d9b9efd8c48d9c2e71"
       },
       "publishedAt": "2026-12-20T14:06:22.987317+00:00"
+    },
+    {
+      "version": {
+        "id": "P04-R13-ASH-RETURN",
+        "label": "PV · Ash · 第四幕 · 结尾短样",
+        "run": 50636530185,
+        "report": "p04-r13-ash-return/report.json",
+        "items": [
+          {
+            "id": "ash.return.pickup",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第四幕 · 结尾短样",
+            "scene": "ash.return",
+            "sceneLabel": "第四幕 · 结尾短样",
+            "eventId": "ash.return",
+            "text": "When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+            "files": {
+              "clean": "p04-r13-ash-return/ash.return.pickup-clean.mp3",
+              "radio": "p04-r13-ash-return/ash.return.pickup-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 5.04,
+              "radio": 5.04
+            },
+            "seconds": 4.99,
+            "maxSeconds": 65,
+            "source_revision": "p04-r13-ash-return",
+            "reviewable": true
+          }
+        ],
+        "comparisons": [
+          {
+            "id": "ash.return.pair",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第三幕原声 → 结尾短样",
+            "scene": "ash.return",
+            "sceneLabel": "第三幕原声 → 结尾短样",
+            "eventId": "ash.return",
+            "text": "Back then, none of us could have imagined… that these very ideals would one day lead us to war. / When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+            "files": {
+              "clean": "p04-r13-ash-return/ash.return.pair-clean.mp3",
+              "radio": "p04-r13-ash-return/ash.return.pair-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 12.072,
+              "radio": 12.072
+            },
+            "seconds": 12.01,
+            "maxSeconds": 65,
+            "source_revision": "p04-r13-ash-return",
+            "reviewable": false,
+            "secondStart": 7.02
+          },
+          {
+            "id": "ash.return.anchor",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第三幕 · 已选原声",
+            "scene": "ash.return",
+            "sceneLabel": "第三幕 · 已选原声",
+            "eventId": "ash.return",
+            "text": "Back then, none of us could have imagined… that these very ideals would one day lead us to war.",
+            "files": {
+              "clean": "p04-r13-ash-return/ash.return.anchor-clean.mp3",
+              "radio": "p04-r13-ash-return/ash.return.anchor-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 6.432,
+              "radio": 6.432
+            },
+            "seconds": 6.37,
+            "maxSeconds": 65,
+            "source_revision": "p04-r13-ash-return",
+            "reviewable": false,
+            "excerptStart": 19.16
+          },
+          {
+            "id": "ash.return.r11",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第四幕 · 原试音",
+            "scene": "ash.return",
+            "sceneLabel": "第四幕 · 原试音",
+            "eventId": "ash.return",
+            "text": "When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+            "files": {
+              "clean": "p04-r13-ash-return/ash.return.r11-clean.mp3",
+              "radio": "p04-r13-ash-return/ash.return.r11-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 5.712,
+              "radio": 5.712
+            },
+            "seconds": 5.66,
+            "maxSeconds": 65,
+            "source_revision": "p04-r13-ash-return",
+            "reviewable": false,
+            "excerptStart": 12.01
+          }
+        ]
+      },
+      "assets": {
+        "p04-r13-ash-return/ash.return.anchor-clean.mp3": "c61f6c90449f6e88f1771478a418f3700645b4432fca0a85e14df2b8aba10815",
+        "p04-r13-ash-return/ash.return.anchor-radio.mp3": "045c38330bc2bd6f6dcbbf83197ba7b93166789fb3673b3ccc840ba5cc66911e",
+        "p04-r13-ash-return/ash.return.pair-clean.mp3": "64cca928162cf95c56423f52f75459e03e6871bd4f9d57cb96a65a1b7d9e7206",
+        "p04-r13-ash-return/ash.return.pair-radio.mp3": "6d8f57f7f7d5bbdee1aadddb7b511569d0a930190edc433cd45080319305596e",
+        "p04-r13-ash-return/ash.return.pickup-clean.mp3": "6bbb82fdda535488b43143760ccd09d351c9a414a9e0a425fd34e6040b50bb8f",
+        "p04-r13-ash-return/ash.return.pickup-radio.mp3": "f574c51ca79e05144fbb7ad5f2ece0c87c9449510fae59a0dc49042acf9945e5",
+        "p04-r13-ash-return/ash.return.r11-clean.mp3": "2b42378c17ac0efa3fdae9b6ba0fbaf6f9b910f5df569e310139123722c09398",
+        "p04-r13-ash-return/ash.return.r11-radio.mp3": "34af229df4187b2607e7222f640ad940f2183ffba474782825525724365913dd",
+        "p04-r13-ash-return/manifest.json": "90f3f45affeb2c206393f1e6175f1284dc0aa829ecfea02f0f2f2bf92c467136",
+        "p04-r13-ash-return/report.json": "dd19d3371a2659d4c86a3ccd6f70dd147592e5ae405ca7fde0aa042845391a28"
+      },
+      "publishedAt": "2026-12-20T14:22:56.005413+00:00"
     }
   ]
 }
