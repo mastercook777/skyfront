@@ -1,0 +1,75 @@
+[
+  {
+    "id": "ash.visions.act3",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第三幕 · 三种未来",
+    "scene": "ash.visions",
+    "sceneLabel": "第三幕 · 三种未来",
+    "eventId": "ash.visions",
+    "text": "The Aurora Commonwealth believed that only a shared order could guarantee the safety of all. The Meridian Compact held fast to the belief that every nation had the right to decide its own future. And for the people of the Free Ports League, freedom of passage was a promise passed down through generations. Back then, none of us could have imagined… that these very ideals would one day lead us to war.",
+    "files": {
+      "clean": "p04-r10-ash-visions/ash.visions.act3-clean.mp3",
+      "radio": "p04-r10-ash-visions/ash.visions.act3-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 25.584,
+      "radio": 25.584
+    },
+    "seconds": 25.53,
+    "maxSeconds": 65,
+    "source_revision": "p04-r10-ash-visions",
+    "reviewable": true
+  },
+  {
+    "id": "ash.visions.bridge",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第二幕回忆版 → 第三幕",
+    "scene": "ash.visions",
+    "sceneLabel": "第二幕回忆版 → 第三幕",
+    "eventId": "ash.visions",
+    "text": "In those days, countless air routes stretched across the continent, connecting us all. Ore and fuel from the East kept the factories of the West running. And the machines they built there changed the way we lived. Across the Inland Sea, the Free Ports kept it all moving. For a time… we shared in the prosperity of a new age. / The Aurora Commonwealth believed that only a shared order could guarantee the safety of all. The Meridian Compact held fast to the belief that every nation had the right to decide its own future. And for the people of the Free Ports League, freedom of passage was a promise passed down through generations. Back then, none of us could have imagined… that these very ideals would one day lead us to war.",
+    "files": {
+      "clean": "p04-r10-ash-visions/ash.visions.bridge-clean.mp3",
+      "radio": "p04-r10-ash-visions/ash.visions.bridge-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 51.12,
+      "radio": 51.12
+    },
+    "seconds": 51.05,
+    "maxSeconds": 65,
+    "source_revision": "p04-r10-ash-visions",
+    "reviewable": false,
+    "secondStart": 25.52
+  },
+  {
+    "id": "ash.memory.act2",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第二幕 · 已选回忆版",
+    "scene": "ash.connected",
+    "sceneLabel": "第二幕 · 回忆版",
+    "eventId": "ash.connected",
+    "text": "In those days, countless air routes stretched across the continent, connecting us all. Ore and fuel from the East kept the factories of the West running. And the machines they built there changed the way we lived. Across the Inland Sea, the Free Ports kept it all moving. For a time… we shared in the prosperity of a new age.",
+    "files": {
+      "clean": "p04-r9-ash-memory/ash.memory.act2-clean.mp3",
+      "radio": "p04-r9-ash-memory/ash.memory.act2-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 23.856,
+      "radio": 23.856
+    },
+    "seconds": 23.8,
+    "maxSeconds": 45,
+    "source_revision": "p04-r9-ash-memory",
+    "reviewable": false
+  }
+]

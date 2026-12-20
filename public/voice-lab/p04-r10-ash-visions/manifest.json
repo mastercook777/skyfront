@@ -1,0 +1,349 @@
+{
+  "revision": "P04-R10-ASH-VISIONS",
+  "reference": "ash.memory.act2",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "openai/whisper-base.en": "911407f4214e0e1d82085af863093ec0b66f9cd6"
+  },
+  "lines": [
+    "The Aurora Commonwealth believed",
+    "that only a shared order could guarantee the safety of all.",
+    "The Meridian Compact held fast to the belief",
+    "that every nation had the right to decide its own future.",
+    "And for the people of the Free Ports League,",
+    "freedom of passage was a promise",
+    "passed down through generations.",
+    "Back then, none of us could have imagined…",
+    "that these very ideals",
+    "would one day lead us to war."
+  ],
+  "selected": [
+    {
+      "seed": 26130101,
+      "guide": "ash.r6.wonder.part",
+      "cue": "The Aurora Commonwealth believed, that only a shared order could guarantee the safety of all.",
+      "asr": "The Aurora Commonwealth believed that only a shared order could guarantee the safety of all.",
+      "match": 0.991454005241394,
+      "hz": 119.07341500246295,
+      "entry": 146.10687127512352,
+      "ending": 92.19494002355806,
+      "seconds": 5.02,
+      "rests": [],
+      "turn": null,
+      "score": 4.9905105162217485
+    },
+    {
+      "seed": 26130121,
+      "guide": "ash.r6.wonder.part",
+      "cue": "The Meridian Compact held fast to the belief, that every nation had the right to decide its own future.",
+      "asr": "The Meridian Compact held fast to the belief that every nation had the right to decide its own future.",
+      "match": 0.9930306673049927,
+      "hz": 113.054697492095,
+      "entry": 139.65300288852526,
+      "ending": 92.31846727399491,
+      "seconds": 5.87,
+      "rests": [
+        [
+          261,
+          310
+        ],
+        [
+          320,
+          332
+        ]
+      ],
+      "turn": [
+        261,
+        310
+      ],
+      "score": 4.939781521477534
+    },
+    {
+      "seed": 26130143,
+      "guide": "ash.r6.wonder",
+      "cue": "And for the people of the Free Ports League, freedom of passage was a promise, passed down through generations.",
+      "asr": "And for the people of the Free Ports League, freedom of passage was a promise passed down through generations.",
+      "match": 0.9935678243637085,
+      "hz": 119.39531582265464,
+      "entry": 132.19181787571338,
+      "ending": 97.89599554635761,
+      "seconds": 6.34,
+      "rests": [
+        [
+          205,
+          237
+        ],
+        [
+          422,
+          460
+        ]
+      ],
+      "turn": [
+        205,
+        237
+      ],
+      "score": 4.9958110167544705
+    },
+    {
+      "seed": 26130162,
+      "guide": "ash.r6.wonder.part",
+      "cue": "Back then, none of us could have imagined... that these very ideals, would one day lead us to war.",
+      "asr": "Back then, none of us could have imagined that these very ideals would one day lead us to war.",
+      "match": 0.9886011481285095,
+      "hz": 123.1763324644862,
+      "entry": 123.6918434518156,
+      "ending": 101.65253038283808,
+      "seconds": 6.37,
+      "rests": [
+        [
+          63,
+          105
+        ],
+        [
+          233,
+          308
+        ],
+        [
+          440,
+          476
+        ]
+      ],
+      "turn": [
+        233,
+        308
+      ],
+      "score": 5.35524774585563
+    }
+  ],
+  "trials": [
+    {
+      "seed": 26130101,
+      "guide": "ash.r6.wonder.part",
+      "cue": "The Aurora Commonwealth believed, that only a shared order could guarantee the safety of all.",
+      "asr": "The Aurora Commonwealth believed that only a shared order could guarantee the safety of all.",
+      "match": 0.991454005241394,
+      "hz": 119.07341500246295,
+      "entry": 146.10687127512352,
+      "ending": 92.19494002355806,
+      "seconds": 5.02,
+      "rests": [],
+      "turn": null,
+      "score": 4.9905105162217485
+    },
+    {
+      "seed": 26130102,
+      "guide": "ash.r6.wonder.part",
+      "cue": "The Aurora Commonwealth believed that only a shared order could guarantee the safety of all.",
+      "asr": "The Aurora Commonwealth believed that only a shared order could guarantee the safety of all.",
+      "match": 0.9839566946029663,
+      "hz": 116.88219159777117,
+      "entry": 88.51678451779895,
+      "ending": 111.58861374447412,
+      "seconds": 5.74,
+      "rests": [],
+      "turn": null,
+      "score": 4.961476622601458
+    },
+    {
+      "seed": 26130121,
+      "guide": "ash.r6.wonder.part",
+      "cue": "The Meridian Compact held fast to the belief, that every nation had the right to decide its own future.",
+      "asr": "The Meridian Compact held fast to the belief that every nation had the right to decide its own future.",
+      "match": 0.9930306673049927,
+      "hz": 113.054697492095,
+      "entry": 139.65300288852526,
+      "ending": 92.31846727399491,
+      "seconds": 5.87,
+      "rests": [
+        [
+          261,
+          310
+        ],
+        [
+          320,
+          332
+        ]
+      ],
+      "turn": [
+        261,
+        310
+      ],
+      "score": 4.939781521477534
+    },
+    {
+      "seed": 26130122,
+      "guide": "ash.r6.wonder.part",
+      "cue": "The Meridian Compact held fast to the belief that every nation had the right to decide its own future.",
+      "asr": "The Meridian Compact held fast to the belief that every nation had the right to decide its own future.",
+      "match": 0.989595890045166,
+      "hz": 144.66200940051556,
+      "entry": 160.81197395675326,
+      "ending": 130.57673047899348,
+      "seconds": 4.99,
+      "rests": [],
+      "turn": null,
+      "score": 4.785107393822737
+    },
+    {
+      "seed": 26130141,
+      "guide": "ash.r6.wonder.part",
+      "cue": "And for the people of the Free Ports League, freedom of passage was a promise, passed down through generations.",
+      "asr": "And for the people of the Free Ports League, freedom of passage was a promise, passed down through generations.",
+      "match": 0.9926600456237793,
+      "hz": 117.44789731909358,
+      "entry": 119.63910435331424,
+      "ending": 102.63516630679538,
+      "seconds": 5.62,
+      "rests": [
+        [
+          169,
+          196
+        ],
+        [
+          359,
+          400
+        ]
+      ],
+      "turn": null,
+      "score": 4.914787612033458
+    },
+    {
+      "seed": 26130142,
+      "guide": "ash.r6.wonder.part",
+      "cue": "And for the people of the Free Ports League, freedom of passage was a promise passed down through generations.",
+      "asr": "And for the people of the Free Ports League, freedom of passage was a promise passed down through generations.",
+      "match": 0.9922415614128113,
+      "hz": 129.78673675350083,
+      "entry": 132.02405003605801,
+      "ending": 117.70608539445558,
+      "seconds": 5.48,
+      "rests": [
+        [
+          173,
+          221
+        ]
+      ],
+      "turn": [
+        173,
+        221
+      ],
+      "score": 4.901757746559867
+    },
+    {
+      "seed": 26130143,
+      "guide": "ash.r6.wonder",
+      "cue": "And for the people of the Free Ports League, freedom of passage was a promise, passed down through generations.",
+      "asr": "And for the people of the Free Ports League, freedom of passage was a promise passed down through generations.",
+      "match": 0.9935678243637085,
+      "hz": 119.39531582265464,
+      "entry": 132.19181787571338,
+      "ending": 97.89599554635761,
+      "seconds": 6.34,
+      "rests": [
+        [
+          205,
+          237
+        ],
+        [
+          422,
+          460
+        ]
+      ],
+      "turn": [
+        205,
+        237
+      ],
+      "score": 4.9958110167544705
+    },
+    {
+      "seed": 26130161,
+      "guide": "ash.r6.wonder.part",
+      "cue": "Back then, none of us could have imagined... that these very ideals would one day lead us to war.",
+      "asr": "Back then, none of us could have imagined that these very ideals would one day lead us to war.",
+      "match": 0.9923771619796753,
+      "hz": 113.75344052295355,
+      "entry": 121.50451587648493,
+      "ending": 102.94058152471192,
+      "seconds": 5.59,
+      "rests": [
+        [
+          60,
+          92
+        ],
+        [
+          223,
+          255
+        ]
+      ],
+      "turn": [
+        223,
+        255
+      ],
+      "score": 5.322156379667729
+    },
+    {
+      "seed": 26130162,
+      "guide": "ash.r6.wonder.part",
+      "cue": "Back then, none of us could have imagined... that these very ideals, would one day lead us to war.",
+      "asr": "Back then, none of us could have imagined that these very ideals would one day lead us to war.",
+      "match": 0.9886011481285095,
+      "hz": 123.1763324644862,
+      "entry": 123.6918434518156,
+      "ending": 101.65253038283808,
+      "seconds": 6.37,
+      "rests": [
+        [
+          63,
+          105
+        ],
+        [
+          233,
+          308
+        ],
+        [
+          440,
+          476
+        ]
+      ],
+      "turn": [
+        233,
+        308
+      ],
+      "score": 5.35524774585563
+    }
+  ],
+  "starts": [
+    0.0,
+    5.54,
+    11.96,
+    19.16
+  ],
+  "secondStart": 25.52,
+  "measured": {
+    "p04-r10-ash-visions/ash.visions.act3-clean.mp3": {
+      "lufs": -19.31,
+      "dbtp": -3.13
+    },
+    "p04-r10-ash-visions/ash.visions.bridge-clean.mp3": {
+      "lufs": -19.23,
+      "dbtp": -3.14
+    },
+    "p04-r10-ash-visions/ash.visions.act3-radio.mp3": {
+      "lufs": -19.27,
+      "dbtp": -3.17
+    },
+    "p04-r10-ash-visions/ash.visions.bridge-radio.mp3": {
+      "lufs": -19.22,
+      "dbtp": -3.17
+    }
+  },
+  "sha256": {
+    "p04-r9-ash-memory/ash.memory.act2-clean.mp3": "1610c23a5693d9fe6f251e599c32cfa6e9f452213f0cef8021a6ad724bb6f123",
+    "p04-r10-ash-visions/ash.visions.act3-clean.mp3": "5fc85f2c1b7c025001e1d4cefee7383207506bf5f040a6ccbc9f5f0d0db73533",
+    "p04-r10-ash-visions/ash.visions.bridge-clean.mp3": "a3838e923562b8af5f7e338743c4fb5d1d9a9bf899f2bfb9d9fd1d2f83d673af",
+    "p04-r9-ash-memory/ash.memory.act2-radio.mp3": "8284b422ec7023d4b8650e425711227cebb2d0b6ba999863c4ac9dd2401a58f1",
+    "p04-r10-ash-visions/ash.visions.act3-radio.mp3": "7c0bf54e490d3b62c94899808452b45128053d530127d0514aa645a74c6b6d33",
+    "p04-r10-ash-visions/ash.visions.bridge-radio.mp3": "e8c99da6b08f3d9a2e12d2413adeca892bc4af95741da279f43550f66f059287"
+  },
+  "status": "Voice Lab only"
+}
