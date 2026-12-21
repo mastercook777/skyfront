@@ -1,4 +1,4 @@
-import {acts,ashStart,memoryStart,visionsStart,horizonStart,type Shot} from './edit';
+import {acts,ashStart,memoryStart,visionsStart,horizonStart,airwayStart,type AshReview,type Shot} from './edit';
 import type {Bus} from './mix';
 
 type Stem={controller:AbortController,buffer?:AudioBuffer,pending?:Promise<void>};
@@ -17,12 +17,13 @@ export function selectedScore(url:Pick<Location,'pathname'|'search'>=location):S
  return score==='r2'?'r2':'r3';
 }
 export const baseScore=(score:Score)=>score==='r4'?'r4':score==='r2'?'r2':'r3';
-export function horizonReview(url:Pick<Location,'pathname'|'search'>){
+export function ashReview(url:Pick<Location,'pathname'|'search'>):AshReview{
  const q=new URLSearchParams(url.search);
- return !!url.pathname?.endsWith('/campaign-pv-studio.html')&&q.get('plates')==='1'&&q.get('ash')==='r14'&&q.get('cut')!=='165'&&!groundedLab(url);
+ if(!url.pathname?.endsWith('/campaign-pv-studio.html')||q.get('plates')!=='1'||q.get('cut')==='165'||groundedLab(url))return 0;
+ return q.get('ash')==='r16'?5:q.get('ash')==='r14'?4:0;
 }
 type Part={bus:Bus,path:string,start?:number};
-export function stemPaths(index:number,score:Score='r3',ash=false,plates:boolean|'p5'=false,horizon=false):Part[]{
+export function stemPaths(index:number,score:Score='r3',ash=false,plates:boolean|'p5'=false,review:AshReview=0):Part[]{
  const id=acts[index].id;
  const music=score==='r4'?(['04','05','06'].includes(id)?'r4':'r3'):id==='04'?score:baseScore(score);
  const parts:Part[]=layers.filter(b=>b!=='music'||index!==0).map(bus=>{
@@ -33,7 +34,8 @@ export function stemPaths(index:number,score:Score='r3',ash=false,plates:boolean
  if(ash&&index===0)parts.push({bus:'voice',path:'./pv-review/voice/ash-01-r6b.mp3',start:ashStart});
  if(ash&&index===1)parts.push({bus:'voice',path:'./pv-review/voice/ash-02-r9.mp3',start:memoryStart});
  if(ash&&index===2)parts.push({bus:'voice',path:'./pv-review/voice/ash-03-r10.mp3',start:visionsStart});
- if(ash&&plates&&horizon&&index===3)parts.push({bus:'voice',path:'./pv-review/voice/ash-04-r14.mp3',start:horizonStart});
+ if(ash&&plates&&review>=4&&index===3)parts.push({bus:'voice',path:'./pv-review/voice/ash-04-r14.mp3',start:horizonStart});
+ if(ash&&plates&&review>=5&&index===4)parts.push({bus:'voice',path:'./pv-review/voice/ash-05-r16.mp3',start:airwayStart});
  return parts;
 }
 // The picture remains the only clock. Retain at most two acts and never attach a
@@ -45,7 +47,7 @@ export class ReviewStems{
  private index=-1;
  private score=selectedScore();
  private requested=this.score;
- private horizon=horizonReview(location);
+ private review=ashReview(location);
  select(score:Score,s:Shot){
   this.requested=score;
   this.index=-1;
@@ -53,7 +55,7 @@ export class ReviewStems{
  }
  private active=true;
  constructor(private ctx:AudioContext,private gains:Map<Bus,GainNode>,private report:(msg:string)=>void,private ash=false,private plates=false){}
- private parts(index:number,score:Score){return stemPaths(index,score,this.ash,this.plates?'p5':false,this.horizon)}
+ private parts(index:number,score:Score){return stemPaths(index,score,this.ash,this.plates?'p5':false,this.review)}
  warm(s:Shot){
   const index=Number(s.act)-1;
   if(!this.active||index===this.index)return;
@@ -171,6 +173,13 @@ export class ReviewStems{
    if(voiced&&this.index===3&&s.id!=='17'){
     if(bus==='music')gain=.46;
     if(bus==='fx')gain=s.id==='16'?.38:.62;
+   }
+   // Carry the hydraulic movement through the cut but keep the rifle and
+   // flyover behind Ash. Leave the runway wind and solo stems untouched.
+   if(voiced&&this.index===4){
+    const admission=s.id==='21'&&t>=114.26;
+    if(bus==='music')gain=admission?.18:.40;
+    if(bus==='fx')gain=admission?.14:s.id==='19'?.60:s.id==='22'?1:.33;
    }
    play(path,bus,this.cache.get(path)?.buffer,t-offset-start,gain);
   }

@@ -6,7 +6,14 @@
 
 制作人已于 2026-12-21 授权后续 PV 试听版自动推送。核对曲目授权、署名与声画同步后，沿用独立审片入口推送至 main，验证 GitHub Pages 实际播放并交付直达链接，无需逐版确认。保留原版对照，正式游戏与 Studio 采用哪一版仍由制作人选定。
 
-## 第四幕旁白 R14 · 2026-12-21
+## 第五幕旁白 R16 · 2026-12-21
+
+[31 秒片段](https://mastercook777.github.io/skyfront/pv-review/voice/skyfront-ash-r16.mp4) · [从核爆前试映](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16) · [从纪年开始](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&shot=18) · [干声与连听](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R16-ASH-RUNWAY)
+
+- 制作人通过第四幕 R14。第五幕 R16 单独听审。P8 的 87.60–119.00 秒保留核爆、纪年、救援、握枪、空战和跑道。第五幕 95.14 秒起，干声 23.28 秒，中英字幕按英文实录定时。
+- “They even saved lives” 落在张开的手上。106 秒切到握枪，106.23 秒说出 “Now”。空战后配乐退出，Ash 承认自己也是驾驶员之一。声画版保留 P8 的 R4 配乐和 P5 拟音，压低枪声和编队掠过的声音。仅在独立试映页开启，保留原版和配乐对照。
+
+## 第四幕旁白 R14 · 已通过 · 2026-12-21
 
 [28 秒片段](https://mastercook777.github.io/skyfront/pv-review/voice/skyfront-ash-r14.mp4) · [声画试映](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r14) · [从伴飞开始](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r14&shot=16) · [干声与连听](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R14-ASH-HORIZON)
 

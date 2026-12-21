@@ -430,3 +430,38 @@ test('R14 plays the fourth act against P7 and seeks into the confirmed ending',a
  await expect(page.locator('#link-life')).not.toHaveAttribute('href',/ash=r14/);
  expect(await read(page)).toBeNull();
 });
+
+test('R16 carries the approved fourth act into the dated title and seeks to the final admission',async({page})=>{
+ test.setTimeout(80000);
+ await page.addInitScript(duration=>{
+  const start=AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start=function(...args){
+   if(this.buffer&&Math.abs(this.buffer.duration-duration)<.035){
+    const root=document.documentElement;
+    root.dataset.airwayStarts=String(Number(root.dataset.airwayStarts||0)+1);
+    root.dataset.airwayOffset=String(args[1]||0);
+   }
+   start.apply(this,args);
+  };
+ },23.28);
+ const root=page.locator('html'),canvas=page.locator('canvas');
+ await page.goto(new URL('campaign-pv-studio.html?plates=1&lang=en&ash=r16',base).href);
+ await expect(canvas).toHaveAttribute('data-shot','16',{timeout:35000});
+ await expect(page.locator('#scrub')).toHaveValue('87.6');
+ await expect(page.locator('[data-bus=voice] + span')).toHaveText('前五幕');
+ await page.locator('#poster').click();
+ await expect(root).toHaveAttribute('data-airway-starts','1',{timeout:30000});
+ expect(Number(await root.getAttribute('data-airway-offset'))).toBeLessThan(.20);
+ await page.locator('#play').click();
+ await page.locator('#scrub').evaluate((s:HTMLInputElement)=>{
+  s.value='114.48';s.dispatchEvent(new Event('input'));s.dispatchEvent(new Event('change'));
+ });
+ await expect(canvas).toHaveAttribute('data-shot','21');
+ await page.locator('#play').click();
+ await expect(root).toHaveAttribute('data-airway-starts','2');
+ expect(Number(await root.getAttribute('data-airway-offset'))).toBeCloseTo(19.34,2);
+ await expect(canvas).toHaveAttribute('data-shot','23',{timeout:20000});
+ await expect(root).toHaveAttribute('data-airway-starts','2');
+ await expect(page.locator('#link-life')).not.toHaveAttribute('href',/ash=r16/);
+ expect(await read(page)).toBeNull();
+});

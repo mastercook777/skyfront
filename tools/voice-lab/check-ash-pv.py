@@ -1,4 +1,4 @@
-"""Check the public P04 Ash R2 through R14 auditions after draft_store.py hydrate.
+"""Check the public P04 Ash R2 through R16 auditions after draft_store.py hydrate.
 
 Requires NumPy and FFmpeg. Optional argument: a separate voice-lab root containing
 the batch folders. Checks edits and levels, not acting, diction or apparent age.
@@ -327,7 +327,7 @@ def check_bridge(batch, full, bridge, previous, meta, master):
         print(f'{batch} {mode}: {len(solo)/RATE:.2f} s, transition {len(both)/RATE:.2f} s, match {min(scores):.4f}')
 
 
-def check_transition(dialogue, index, batch, clip, prior, master, offset):
+def check_transition(dialogue, index, batch, clip, prior, master, offset, takes=4):
     folder = LAB / batch.lower()
     meta = load(folder / 'manifest.json')
     full, bridge, previous = load(folder / 'report.json')
@@ -340,7 +340,7 @@ def check_transition(dialogue, index, batch, clip, prior, master, offset):
     assert previous['text'] == ' '.join(dialogue[index-1])
     assert previous['id'] == meta['reference'] == ref['id']
     assert bridge['secondStart'] == meta['secondStart'] == offset
-    assert len(meta['selected']) == len(meta['starts']) == 4 and meta['starts'][0] == 0
+    assert len(meta['selected']) == len(meta['starts']) == takes and meta['starts'][0] == 0
     check_bridge(batch, full, bridge, previous, meta, master)
 
 
@@ -481,6 +481,23 @@ def main():
     check_aftermath(dialogue)
     check_return(dialogue)
     check_horizon(dialogue)
+    check_transition(dialogue, 4, 'P04-R16-ASH-RUNWAY', 'ash.runway.act5',
+                     'p04-r14-ash-horizon', 'ash-04-r14.mp3', 19.9, 5)
+    folder = LAB / 'p04-r16-ash-runway'
+    fifth = load(folder / 'manifest.json')
+    assert all(t['guide'] == 'ash.r6.wonder.part' for t in fifth['selected'])
+    assert fifth['picture'][0] == 95.14 and fifth['picture'][3] >= 106
+    take = LAB / load(folder / 'report.json')[0]['files']['clean']
+    assert take.read_bytes() == (ROOT / 'public/pv-review/voice/ash-05-r16.mp3').read_bytes()
+    audio = decode(take)
+    assert 95.14 + len(audio)/RATE < 119
+    early = load(LAB / 'p04-r15-ash-airway/report.json')[0]
+    assert fifth['firstEight'] == early['id']
+    n = round(17.65 * RATE)
+    assert matching(audio[:n], decode(LAB / early['files']['clean'])[:n]) > .99
+    last = fifth['selected'][-1]
+    a, b = last['breath']
+    assert b-a >= 31 and last['seconds'] - b/100 >= 2.1
     young = waves['line', 'y']
     for voice in ('b1', 'b2', 'b3'):
         pair, sky, mature = (waves[scene, voice] for scene in ('pair', 'sky', 'line'))

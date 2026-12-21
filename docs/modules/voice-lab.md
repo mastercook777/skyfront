@@ -1,10 +1,18 @@
 # Voice Lab — isolated audition and casting
 
+## PV · Act V · P04-R16-ASH-RUNWAY · 2026-12-21
+
+[Film](https://mastercook777.github.io/skyfront/pv-review/voice/skyfront-ash-r16.mp4) · [Dry take and bridge](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R16-ASH-RUNWAY) · [Generator](https://github.com/mastercook777/skyfront/blob/a8e7d909731b1c4f700a5a5f814d9ccaa16f1883/tools/voice-lab/generate-ash-runway.py) · [Run](https://github.com/mastercook777/skyfront/actions/runs/50715116553)
+
+**Act V pending review.** R16 keeps the first eight lines of [R15](https://github.com/mastercook777/skyfront/actions/runs/50713973143) and retakes the last two together. All five takes use the same B2 speaker settings and Act I B reference as R14. Speak the date as two letters and a year. Remember what the hand could do before the weapon. Keep both instances of “I” in a single take. The admission starts at 114.48 s and ends on the return to the airfield. No pitch or speed change.
+
+The 23.28 s solo is the only review item. The 43.18 s comparison retains the accepted R14 and starts R16 at 19.90 s. Use the Studio mix to check the blast and rifle. Voice Lab keeps the picture timing without effects.
+
 ## PV · Act IV · P04-R14-ASH-HORIZON · 2026-12-21
 
 [Picture](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r14) · [Dry take and bridge](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R14-ASH-HORIZON) · [Generator](https://github.com/mastercook777/skyfront/blob/f04318729b71fa988bc4752f3e0e62bec7242453/tools/voice-lab/generate-ash-horizon.py) · [Run](https://github.com/mastercook777/skyfront/actions/runs/50708551003)
 
-**Full act pending review.** The airport is still bright. Ash already remembers the night on the Inland Sea. Let the scale of the dispute sink in, then let the list of measures wear him down. Speak “protection” without irony. Use the same approved B2 settings and R6 B performance reference as the R10 ending and R13. No new guide voices.
+**Full act approved on 2026-12-21.** The airport is still bright. Ash already remembers the night on the Inland Sea. Let the scale of the dispute sink in, then let the list of measures wear him down. Speak “protection” without irony. Use the same approved B2 settings and R6 B performance reference as the R10 ending and R13. No new guide voices.
 
 The 17.95 s recording starts at 75.24 s. Three new takes cover lines 1, 2–3 and 4–5. The last three lines reuse the 4.99 s R13 recording at 88.20 s, without pitch, tempo or internal edits. The 44.83 s comparison starts with R10. Check both mixes, the actual ending and the gap over the flash with `python tools/voice-lab/check-ash-pv.py` after hydrating the draft store.
 

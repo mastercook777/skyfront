@@ -1,6 +1,6 @@
 import {expect,it,vi} from 'vitest';
 import {studioLines,pictureCut,railIn,project,acts,shots,at,end,byId,validate,en,zh,once} from './edit';
-import {ReviewStems,horizonReview,selectedScore,stemPaths} from './stems';
+import {ReviewStems,ashReview,selectedScore,stemPaths} from './stems';
 import {cues} from './mix';
 import {setup} from './registry';
 import {Journal,PV_KEY,LIFE_KEY,fresh} from '../lifeline-save';
@@ -198,17 +198,17 @@ it('leads the four Act II anchors by four frames without shifting the regional r
 
 it('holds the P7 flash and pressure front clear in both languages, only on the Ash review',()=>{
  const review={pathname:'/skyfront/campaign-pv-studio.html',search:'?plates=1&ash=r14'};
- expect(horizonReview(review)).toBe(true);
+ expect(ashReview(review)).toBe(4);
  for(const search of ['?plates=1','?ash=r14',review.search+'&cut=165',review.search+'&lab=grounded'])
-  expect(horizonReview({...review,search})).toBe(false);
- expect(horizonReview({...review,pathname:'/skyfront/'})).toBe(false);
- expect(stemPaths(3,'r4',true,'p5',true).filter(p=>p.bus==='voice')).toEqual([
+  expect(ashReview({...review,search})).toBe(0);
+ expect(ashReview({...review,pathname:'/skyfront/'})).toBe(0);
+ expect(stemPaths(3,'r4',true,'p5',4).filter(p=>p.bus==='voice')).toEqual([
   {bus:'voice',path:'./pv-review/voice/ash-04-r14.mp3',start:.24}
  ]);
- expect(stemPaths(3,'r4',false,'p5',true).some(p=>p.bus==='voice')).toBe(false);
+ expect(stemPaths(3,'r4',false,'p5',4).some(p=>p.bus==='voice')).toBe(false);
  expect(stemPaths(3,'r4',true,'p5').some(p=>p.bus==='voice')).toBe(false);
  for(const lines of [en,zh]){
-  const timed=validate(studioLines(lines,true));
+  const timed=validate(studioLines(lines,4));
   expect(timed.filter(t=>t.start<75||t.start>=95)).toEqual(studioLines(lines).filter(t=>t.start<75||t.start>=95));
   const act=timed.filter(t=>t.start>=75&&t.start<95);
   expect(act).toHaveLength(lines===en?8:5);
@@ -217,5 +217,30 @@ it('holds the P7 flash and pressure front clear in both languages, only on the A
   expect(act.at(-2)!.end).toBeLessThan(91.4);
   expect(act.at(-1)!.start).toBeGreaterThan(91.4);
   expect(act.at(-1)!.end).toBeLessThan(93.51);
+ }
+});
+
+it('R16 keeps the selected fourth act and follows the rescue, rifle and admission in both languages',()=>{
+ const url={pathname:'/skyfront/campaign-pv-studio.html',search:'?plates=1&ash=r16'};
+ expect(ashReview(url)).toBe(5);
+ for(const search of ['?ash=r16',url.search+'&lab=grounded',url.search+'&cut=165'])
+  expect(ashReview({...url,search})).toBe(0);
+ expect(ashReview({...url,pathname:'/skyfront/'})).toBe(0);
+ expect(stemPaths(3,'r4',true,'p5',5)).toEqual(stemPaths(3,'r4',true,'p5',4));
+ expect(stemPaths(4,'r4',true,'p5',4).some(p=>p.bus==='voice')).toBe(false);
+ expect(stemPaths(4,'r4',true,'p5',5).filter(p=>p.bus==='voice')).toEqual([
+  {bus:'voice',path:'./pv-review/voice/ash-05-r16.mp3',start:.14}
+ ]);
+ for(const lines of [en,zh]){
+  const timed=validate(studioLines(lines,5));
+  const other=(t:{start:number})=>t.start<95||t.start>=119;
+  expect(timed.filter(other)).toEqual(studioLines(lines,4).filter(other));
+  const act=timed.filter(t=>!other(t));
+  expect(act).toHaveLength(lines===en?10:8);
+  expect(act[0].start).toBeCloseTo(95.14);
+  expect(act[lines===en?5:4].end).toBeLessThan(106);
+  expect(act[lines===en?6:5].start).toBeGreaterThanOrEqual(106);
+  expect(act.at(-1)!.start-act.at(-2)!.end).toBeGreaterThan(.2);
+  expect(act.at(-1)!.end).toBeLessThan(119);
  }
 });

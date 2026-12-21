@@ -30,9 +30,9 @@ Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [Score A/B](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lab=grounded&shot=14&score=ace-a&lang=en&plates=1&listen=music) · [Production notes](modules/campaign-pv.md). Studio-only music trial at 75–90 s. R3 remains the default.
 
-## Ash · Act IV picture review · 2026-12-21
+## Ash · Act V picture review · 2026-12-21
 
-[P7 from the end of Act III](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r14) · [Voice Lab](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R14-ASH-HORIZON) · [Voice notes](modules/voice-lab.md). The producer confirmed the voice of R13. R14 records the first five lines and retains that ending. Check the pause across the flash and the end of “gone” before the delayed impact. The full act awaits review. The regular Studio mix, Lifeline and music comparisons stay on their prior tracks.
+[31 s film](https://mastercook777.github.io/skyfront/pv-review/voice/skyfront-ash-r16.mp4) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16) · [Voice Lab](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R16-ASH-RUNWAY). R14 approved. R16 awaits a listen for the rescue-to-rifle cut and the breath between the two “I”s. Checked captions and desktop/mobile line seeking. Music reviews and Lifeline remain separate. Next up is the 072 hangar.
 
 ## Campaign PV · motion review · 2026-12-20
 

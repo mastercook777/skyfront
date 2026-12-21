@@ -152,12 +152,14 @@ body.ash-flight #flightHistory a{white-space:nowrap}
 #connectedControls button[aria-current]{background:#b3d8ff;color:#102235}
 #connectedLines{display:grid;gap:1px}
 #connectedLines button{display:flex;align-items:baseline;text-align:left;gap:12px;width:100%;min-height:39px;border:0;border-left:2px solid #446682;border-radius:0;padding:6px 8px;font:italic clamp(16px,4.4vw,20px)/1.34 Georgia,serif;color:#dbe6f2}
-body:not(.ash-visions,.ash-fracture) #connectedLines button:is(:nth-child(3),:nth-child(7),:nth-child(8)),
+body:not(.ash-visions,.ash-fracture,.ash-airway) #connectedLines button:is(:nth-child(3),:nth-child(7),:nth-child(8)),
+body.ash-airway #connectedLines button:is(:nth-child(4),:nth-child(7),:nth-child(9)){margin-top:8px}
+body.ash-airway #connectedLines button:nth-child(n+9):not([data-speaking]){border-color:#9a7f59}
 body.ash-visions #connectedLines button:is(:nth-child(3),:nth-child(5),:nth-child(8)){margin-top:8px}
 body.ash-visions #connectedLines button:nth-child(n+8):not([data-speaking]){border-color:#9a7f59}
 body.ash-fracture #connectedLines button:is(:nth-child(2),:nth-child(4),:nth-child(6)){margin-top:8px}
 body.ash-fracture #connectedLines button:nth-child(n+6):not([data-speaking]){border-color:#9a7f59}
-body:is(.ash-visions,.ash-fracture) #connectedControls button{min-height:44px}
+body:is(.ash-visions,.ash-fracture,.ash-airway) #connectedControls button{min-height:44px}
 #connectedLines button:is(:hover,:focus-visible){background:#22354a}
 #connectedLines [data-speaking]{background:#293746;color:#ffdc9e;border-color:#ffcd80}
 #connectedLines time{font:12px ui-monospace,monospace;color:#94b7d4}
@@ -298,7 +300,10 @@ const ASH_R1='P04-R1-ASH',ASH_R2='P04-R2-ASH-READ',ASH_B2='P04-R3-ASH-B2',ASH_ME
 seeds[ASH_FRACTURE]={decisions:{
  'ash.fracture.act4':{status:'fail',issues:['情绪不符'],note:'延续了第三幕的平稳语气。要听出 Ash 对战争的感慨，越到结尾越沉重。'}
 }};
-const ASH_RETURN='P04-R13-ASH-RETURN',ASH_HORIZON='P04-R14-ASH-HORIZON';
+const ASH_RETURN='P04-R13-ASH-RETURN',ASH_HORIZON='P04-R14-ASH-HORIZON',ASH_RUNWAY='P04-R16-ASH-RUNWAY';
+seeds[ASH_HORIZON]={decisions:{
+ 'ash.horizon.act4':{status:'pass',note:'第四幕全幕已通过。保留 “that night” 后的闪光和末句之后的爆声。'}
+}};
 seeds[ASH_RETURN]={decisions:{
  'ash.return.pickup':{status:'pass',note:'制作人确认声线。第四幕末三句沿用这段录音，全幕另审。'}
 }};
@@ -319,7 +324,7 @@ seeds[ASH_INLAND]={decisions:{
 }};
 let baseline=[];
 const hasAshPairs=id=>id===ASH_R2||id==='P04-R2-ASH-MIX';
-const linkedAsh=id=>hasAshPairs(id)||id===ASH_B2||id===ASH_MEMORY||id===ASH_SKY||id===ASH_FLIGHT||id===ASH_CONNECTED||id===ASH_VISIONS||id===ASH_FRACTURE||id===ASH_AFTERMATH||id===ASH_RETURN||id===ASH_HORIZON||!!pickupPrefix(id);
+const linkedAsh=id=>hasAshPairs(id)||id===ASH_B2||id===ASH_MEMORY||id===ASH_SKY||id===ASH_FLIGHT||id===ASH_CONNECTED||id===ASH_VISIONS||id===ASH_FRACTURE||id===ASH_AFTERMATH||id===ASH_RETURN||id===ASH_HORIZON||id===ASH_RUNWAY||!!pickupPrefix(id);
 const memoryIds=['ash.r4.a','ash.r4.b','ash.r4.c'];
 const flightItems=['ash.r6.lift','ash.r6.wonder'];
 seeds[ASH_FLIGHT]={decisions:{
@@ -328,6 +333,9 @@ seeds[ASH_FLIGHT]={decisions:{
 }};
 const flightParts=flightItems.map(id=>id+'.part');
 function ashBatchReady(v){
+ if(v.id===ASH_RUNWAY)return v.items.length===1&&v.items[0].id==='ash.runway.act5'&&
+  v.comparisons?.some(t=>t.id==='ash.runway.bridge'&&t.secondStart===19.9)&&
+  v.comparisons.some(t=>t.id==='ash.horizon.act4');
  if(v.id===ASH_HORIZON)return v.items.length===1&&v.items[0].id==='ash.horizon.act4'&&
   v.comparisons?.some(t=>t.id==='ash.horizon.bridge'&&t.secondStart===26.88)&&
   ['ash.visions.act3','ash.return.pickup'].every(id=>v.comparisons.some(t=>t.id===id));
@@ -385,6 +393,7 @@ function ashUnavailable(){
  const retry=button('重新同步',()=>void syncDrafts(true));
  const pickup=requestedBatch===ASH_B2;
  const history=el('a',pickup?'查看两代同句 ↗':'查看首轮试镜 ↗');history.href='?version='+(pickup?ASH_R2:ASH_R1);
+ if(requestedBatch===ASH_RUNWAY){history.textContent='回听第四幕 ↗';history.href='?version='+ASH_HORIZON}
  if(requestedBatch===ASH_HORIZON){history.textContent='回听已确认的结尾 ↗';history.href='?version='+ASH_RETURN}
  if(requestedBatch===ASH_AFTERMATH){history.textContent='回听第四幕上版 ↗';history.href='?version='+ASH_FRACTURE}
  if(requestedBatch===ASH_RETURN||requestedBatch===ASH_FRACTURE){history.textContent='回听第三幕 ↗';history.href='?version='+ASH_VISIONS}
@@ -618,7 +627,12 @@ connectedActs.set(ASH_AFTERMATH,{...connectedActs.get(ASH_FRACTURE),title:'第�
  review:'两版均未通过。',help:'A、B 声线均有偏移，仅保留对照。'});
 const horizonCues=[0,3.48,5.66,7.11,9.92,12.96,14.17,16.42];
 connectedActs.set(ASH_HORIZON,{...connectedActs.get(ASH_FRACTURE),title:'第四幕 · 裂痕',bridge:'ash.horizon.bridge',cues:horizonCues,
- review:'末三句沿用确认短样。',help:'点任一句起听。连听保留第三幕末尾至机场的留白。'});
+ review:'已选用第四幕完整录音。',help:'点任一句起听。连听保留第三幕末尾至机场的留白。'});
+const airwayRows=["The year was A.E. seventy-six.", "History would remember it as…", "the Airway War.", "The first Aero Frames helped build our cities.", "They carried our supplies.", "They even saved lives.", "Now, they had become", "the most powerful weapons of our time.", "And I…", "I was one of the pilots who flew them."].map(cueRow);
+connectedActs.set(ASH_RUNWAY,{number:5,title:'第五幕 · 航路战争',label:'第五幕',rows:airwayRows,
+ cues:[0,2.59,4.43,5.71,8.11,9.51,11.09,13.81,19.34,20.93],
+ bridge:'ash.runway.bridge',previous:'ash.horizon.act4',priorLabel:'第四幕',priorName:'第四幕已选版',priorVersion:ASH_HORIZON,priorHint:'第四幕 · 裂痕',
+ review:'第五幕全幕待审。',help:'点台词起听。留意 “saved lives” 到 “Now” 的转折，以及两次 “I” 之间的呼吸。'});
 let connectedRows=secondRows;
 const inlandCues=[0,3.85,5.74,7.36,9.63,10.82,12.8,16.95,18.48];
 const recallCues=[0,3.85,5.74,8.08,10.58,12.46,14.71,19.96,21.49];
@@ -637,6 +651,7 @@ function connected(){
  document.body.classList.toggle('ash-visions',visible&&version.id===ASH_VISIONS);
  const comparing=version.id===ASH_AFTERMATH;
  document.body.classList.toggle('ash-fracture',visible&&act?.number===4);
+ document.body.classList.toggle('ash-airway',visible&&act?.number===5);
  document.body.classList.toggle('ash-aftermath',visible&&comparing);
  document.body.classList.toggle('ash-connected',!!visible);
  document.body.classList.toggle('ash-inland',!!visible&&inland);
@@ -663,14 +678,15 @@ function connected(){
   ref.href='?version='+act.priorVersion;
   $('connectedReview').replaceChildren(act.review,ref);
   $('connectedHelp').textContent=act.help;
-  if(version.id===ASH_HORIZON){
-   const watch=el('a','▶ P7 声画试映　·　从第三幕末句开始');
-   watch.href='../campaign-pv-studio.html?plates=1&lang=en&ash=r14';
+  if(version.id===ASH_HORIZON||version.id===ASH_RUNWAY){
+   const airway=version.id===ASH_RUNWAY;
+   const watch=el('a',airway?'▶ P8 声画试映　·　从核爆前开始':'▶ P8 声画试映　·　从第三幕末句开始');
+   watch.href='../campaign-pv-studio.html?plates=1&lang=en&ash='+(airway?'r16':'r14');
    watch.className='horizon-watch';
-   controls.append(comparisonButton(full,'▶ 第四幕　'+full.seconds.toFixed(2)+' s','第四幕完整干声'),
-    comparisonButton(bridge,'▶ 三、四幕连听','从第三幕连听到第四幕'),
-    comparisonButton(get(act.previous),'▶ 第三幕原声','第三幕已选版'),watch);
-   ref.textContent='回听确认短样 ↗';ref.href='?version='+ASH_RETURN;
+   controls.append(comparisonButton(full,'▶ '+act.label+'　'+full.seconds.toFixed(2)+' s',act.label+'完整干声'),
+    comparisonButton(bridge,airway?'▶ 四、五幕连听':'▶ 三、四幕连听','从'+act.priorLabel+'连听到'+act.label),
+    comparisonButton(get(act.previous),'▶ '+act.priorLabel+'原声',act.priorName),watch);
+   if(!airway){ref.textContent='回听确认短样 ↗';ref.href='?version='+ASH_RETURN}
   }else if(comparing){
    lastReading=aftermathIds[0];
    controls.setAttribute('aria-label','第四幕两版试音与上版对照');

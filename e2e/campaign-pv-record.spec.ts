@@ -389,7 +389,8 @@ test(batch+' pickup compares matching passages and votes only on the new act',as
 for(const act of [
  {n:3,batch:'P04-R10-ASH-VISIONS',prefix:'ash.visions',previous:'ash.memory.act2',offset:25.52,hint:'回忆版',status:'1 / 1 已验收'},
  {n:4,batch:'P04-R11-ASH-FRACTURE',prefix:'ash.fracture',previous:'ash.visions.act3',offset:26.79,hint:'第三幕',status:'1 / 1 已验收'},
- {n:4,batch:'P04-R14-ASH-HORIZON',prefix:'ash.horizon',previous:'ash.visions.act3',offset:26.88,hint:'第三幕',status:'0 / 1 已验收'}
+ {n:4,batch:'P04-R14-ASH-HORIZON',prefix:'ash.horizon',previous:'ash.visions.act3',offset:26.88,hint:'第三幕',status:'1 / 1 已验收'},
+ {n:5,batch:'P04-R16-ASH-RUNWAY',prefix:'ash.runway',previous:'ash.horizon.act4',offset:19.9,hint:'第四幕',status:'0 / 1 已验收'}
 ]){
 test(act.batch+' plays alone or with the previous act and seeks by line',async({page},info)=>{
  if(info.project.name==='mobile')await page.setViewportSize({width:320,height:740});
@@ -410,9 +411,10 @@ test(act.batch+' plays alone or with the previous act and seeks by line',async({
   return route.fulfill({path:'public/pv-review/r3/preview.mp3',contentType:'audio/mpeg',headers:{'accept-ranges':'bytes'}});
  });
  await page.goto('/campaign-pv.html?lang=en#act-'+act.n);
- await expect(page.locator(horizon?'.act4-audition':act.n===4?'#record a[href$="P04-R11-ASH-FRACTURE"]':'.act3-audition')).toHaveAttribute('href','./voice-lab/?version='+version.id);
+ await expect(page.locator(act.n===5?'.act5-audition':horizon?'.act4-audition':act.n===4?'#record a[href$="P04-R11-ASH-FRACTURE"]':'.act3-audition')).toHaveAttribute('href','./voice-lab/?version='+version.id);
  await page.goto('/voice-lab/?version='+version.id+'&drafts=1');
  await expect(page.locator('#progress')).toHaveText(act.status);
+ if(act.n===5)await expect(page.locator('.horizon-watch')).toHaveAttribute('href','../campaign-pv-studio.html?plates=1&lang=en&ash=r16');
  if(horizon)await expect(page.locator('.horizon-watch')).toHaveAttribute('href','../campaign-pv-studio.html?plates=1&lang=en&ash=r14');
  await expect(page.locator('#connectedLines span')).toHaveText(lines);
  await expect(page.locator('#cards .clip')).toHaveCount(1);
@@ -424,15 +426,23 @@ test(act.batch+' plays alone or with the previous act and seeks by line',async({
  await expect(page.locator('#bridgeHint')).toContainText(act.hint);
  await controls.locator('[data-clip="'+bridge.id+'"]').click();
  await expect(page.locator('#bridgeHint')).toContainText(act.hint);
- await page.locator('#connectedLines button').nth(7).click();
- await expect(current).toHaveText(lines[7]);
- const seconds=()=>page.locator('audio').evaluate(a=>(a as HTMLAudioElement).currentTime);
- const joined=await seconds();
+ // Sample the media clock in the same click task as the seek. Waiting for
+ // another browser round trip also measures unrelated render time under load.
+ const seekLine=async()=>{
+  const audio=page.locator('audio');
+  await expect.poll(()=>audio.evaluate((a:HTMLAudioElement)=>a.readyState)).toBeGreaterThan(0);
+  const line=page.locator('#connectedLines button').nth(7);
+  await line.evaluate(b=>b.addEventListener('click',()=>{
+   b.dataset.seekTime=String(document.querySelector('audio')!.currentTime);
+  },{once:true}));
+  await line.click();
+  await expect(current).toHaveText(lines[7]);
+  return Number(await line.getAttribute('data-seek-time'));
+ };
+ const joined=await seekLine();
  await controls.locator('[data-clip="'+full.id+'"]').click();
  await expect(current).toHaveText(lines[0]);
- await page.locator('#connectedLines button').nth(7).click();
- await expect(current).toHaveText(lines[7]);
- expect(Math.abs(joined-await seconds()-bridge.secondStart)).toBeLessThan(.6);
+ expect(Math.abs(joined-await seekLine()-bridge.secondStart)).toBeLessThan(.06);
  await page.locator('#stop').click();
  await expect(current).toHaveCount(0);
  await page.locator('#copy').click();
