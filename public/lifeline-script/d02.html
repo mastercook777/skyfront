@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#142b38">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:,">
-<title>生命线 · Lifeline — 短版对白 D02</title>
+<title>生命线 · Lifeline — 配音审听 D02</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#faf8f1;color:#162f3a;font:16px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
@@ -31,12 +31,61 @@ input{accent-color:#006875}
 main:has(#only:checked)>p,main:has(#only:checked) article a,main:has(#en:checked) article p:not([lang]){display:none}
 footer{padding-top:0}
 @media print{label{display:none}header{background:white;color:black}header p,header small{color:#345}h2{break-after:avoid}}
+#listen{background:#173543;color:#fffdf5;padding:17px;border-radius:10px;margin-bottom:14px}
+#listen p{margin:5px 0;line-height:1.5;color:#c6dce0}
+#listen small,#speaking{color:#8ee2d8;letter-spacing:.05em}
+#listen #words{font:22px/1.28 Georgia,serif;color:#fffdf5}
+#listen a{color:#a8e9e4}
+#listen audio{width:100%;height:42px;display:block;margin:10px 0}
+#listen .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+button{background:transparent;font:600 14px system-ui;color:#006875;border:1px solid #acc9c4;min-height:42px;cursor:pointer;border-radius:6px;padding:5px 10px}
+#listen button{color:#faf8ef;border-color:#68838c}
+#listen button[aria-pressed=true]{background:#c1eee9;color:#10323a}
+#listen #full{background:#ffb384;color:#2c1a12;border-color:transparent}
+#listen .sub{border-left:2px solid #df7747;padding-left:12px;margin:15px 0;min-height:138px}
+#listen .links{font-size:13px;color:#c6dce0}
+#listen #feedback{color:#ffc096;font-size:14px}
+#listen .guide{border-color:#5d7b84;font-size:14px;padding-top:10px}
+#listen summary{color:#bde6ea}
+#listen .guide p{font-size:13px}
+article.playing{border-color:#cb542c;background:#f3eadb}
+article button{margin:5px 6px 4px 0}
+article small{color:#52676c}
+main:has(#en:checked) #translation{display:none}
+@media(max-width:420px){main{padding:14px}#listen{padding:14px}#listen button{font-size:13px;padding:5px 9px}#listen #words{font-size:20px}}
+@media print{#listen,article button,article small{display:none}}
+#listen .links{padding-top:7px}
+@media(max-width:350px){#listen .bar{gap:4px}#listen button{padding:5px 6px}#listen .sub{min-height:155px}}
 </style>
 <header><div><small>SKYFRONT　/　PART I　+　01</small>
 <h1>Lifeline <span>生命线</span></h1>
-<p>D02　·　英文对白与中文对照　·　文字待审</p>
-<p>11 句　/　试读约 30 秒　/　仅新增雷达兵声线</p></div></header>
+<p>D02　·　英文配音与中文对照　·　试音待审</p>
+<p>11 句　/　四位角色　/　连听约 37 秒</p></div></header>
 <main>
+<section id="listen" aria-label="生命线试音">
+<small>VOICE LAB　 /　 P05 · R2</small>
+<div class="bar">
+<button id="full">▶ 连听 11 句</button>
+<button id="radio" aria-pressed="true">无线电</button>
+<button id="clean" aria-pressed="false">干声</button>
+</div>
+<div class="sub">
+<b id="speaking">01 — 11　 /　红桥河谷</b>
+<p id="words" lang="en-US">Lifeline · Red Span</p>
+<p id="translation">点「连听 11 句」开始。已缩短战斗间隔，字幕跟随录音。</p>
+</div>
+<audio controls preload="metadata" id="voice" aria-label="试音播放进度"></audio>
+<div id="feedback" role="status"></div>
+<div class="bar">
+<button id="yard">▶ 货站呼应</button>
+<button id="end">▶ 山口与过桥</button>
+</div>
+<details class="guide"><summary>对照原声 · Ash / Rose / Duncan</summary>
+<p>先听原声，再点下方同一人物的新句。三段原声均来自现有配音库。</p>
+<div class="bar"><button data-ref="Ash">年轻 Ash</button><button data-ref="Rose">Rose</button><button data-ref="Duncan">Duncan</button></div>
+</details>
+<div class="links">下方可逐句试听　·　<a href="../voice-lab/?version=P05-R2-LIFELINE">进入 Voice Lab 逐句评审 ↗</a></div>
+</section>
 <label><input type="checkbox" id="only"> 隐藏导演注</label>
 <label><input type="checkbox" id="en"> 只看英文对白</label>
 <h2>01　西岸 · 护卫车中弹</h2>
@@ -74,7 +123,7 @@ footer{padding-top:0}
 <p>六号，慢点儿。你们三个都坐得下。</p></article>
 <h2>05　山口 · 另一条战线</h2>
 <p>两批人都回到货站之后，找守备间隙插一句。Bastion 在山口，隔着机舱有闷响。他也想知道答案。Ash 这时还给不了。</p>
-<article id="06.trucks"><b>BASTION　堡垒</b><a href="#06.trucks">09 · 3.0s</a>
+<article id="06.trucks"><b>DUNCAN　邓肯 · BASTION</b><a href="#06.trucks">09 · 3.0s</a>
 <p lang="en-US">Ash, my guys keep asking about those trucks.</p>
 <p>阿什，我这边的人一直在打听那批车。</p></article>
 <h2>06　红桥 · 头车通过</h2>
@@ -87,10 +136,132 @@ footer{padding-top:0}
 <p>阿什，看那些司机。他们在向你挥手。</p></article>
 <p>Ash 轻轻笑出一口气，没再按通话键。停在轮胎压过桥面接缝的声音上。战报和第一次归舰不再加话。</p>
 <details><summary>录制与触发说明</summary>
-<p>Part I · en-US。编号链接对应 lifeline.part-i.valley. 后的事件键。英文口播与字幕一致。沿用年轻 Ash R06-B、Rose P02-R2、Bastion P03-R9 表演参考。雷达兵待选声。Six 指 Lifter 06。序幕与出击沿用原段。</p>
+<p>Part I · en-US。编号链接对应 lifeline.part-i.valley. 后的事件键。英文口播与字幕一致。沿用年轻 Ash R06-B、Rose P02-R2、Bastion P03-R9 表演参考。雷达兵为本轮新声线候选。编号后是目标时间，按钮旁是实际录音长度。Six 指 Lifter 06。序幕与出击沿用原段。</p>
 <p>01 为紧急 P3，09 为闲时 P1，其余为剧情 P2。一次一人，同组按序。01、02 只在车队仍遭攻击时使用。跳过插镜即停，若队员已经获救不再补播。04 未说完就删 05。若通电与林谷插镜相撞，先播插镜，06、07 留给下一处安静航段，原班不在则取消。未听到 06 就不接 07。机组不齐、舱位不足、抢接太快或无法看见机组就省略 08。</p>
 <p>09 若没有空档就删，10 仅在本次听完 09 且过桥时播，11 可独立成立。单次出击每句至多一次，重试从实际进度恢复，不补前情。战斗警报优先，失效就丢弃，暂停同步，跳过或退出立即停声。静音保留字幕。操作、胜负、重试、归舰均不等待对白。</p>
 </details>
 </main>
-<footer>2026.12.21　·　尚未录制或接入游戏　·　<a href="./">D01 素材库</a></footer>
+<footer>2026.12.21　·　仅供审听，未接入游戏　·　<a href="./">D01 素材库</a></footer>
+<script>
+const el = id => document.getElementById(id)
+const voice = el('voice')
+const cards = [...document.querySelectorAll('article')]
+const timing = [[0.2,3.07,"p05-r1-lifeline/lifeline.part-i.valley.01.escort"],[3.34,5.167,"p05-r1-lifeline/lifeline.part-i.valley.01.cabs"],[6.427,9.307,"p05-r2-lifeline/lifeline.part-i.valley.03.stranded"],[10.167,11.514,"p05-r1-lifeline/lifeline.part-i.valley.03.call"],[12.594,14.674,"p05-r1-lifeline/lifeline.part-i.valley.03.lift"],[16.524,19.004,"p05-r1-lifeline/lifeline.part-i.valley.04.answer"],[19.364,21.492,"p05-r1-lifeline/lifeline.part-i.valley.04.hear"],[22.872,25.503,"p05-r1-lifeline/lifeline.part-i.valley.05.sight"],[26.863,30.042,"p05-r1-lifeline/lifeline.part-i.valley.06.trucks"],[31.862,33.34,"p05-r1-lifeline/lifeline.part-i.valley.08.through"],[33.99,37.064,"p05-r1-lifeline/lifeline.part-i.valley.08.wave.short"]]
+const roots = [
+ 'https://raw.githubusercontent.com/mastercook777/skyfront/0e42b4255a30b30cd36b0b5bf1d4aef389d86771/public/voice-lab/',
+ 'https://cdn.jsdelivr.net/gh/mastercook777/skyfront@0e42b4255a30b30cd36b0b5bf1d4aef389d86771/public/voice-lab/'
+]
+const references = {
+ Ash: ['年轻 Ash', "Nice work, everyone. Let's head home.", '干得好，各位。我们回家吧。', '10-pilot.victory'],
+ Rose: ['Rose', 'Mission complete. We did it!', '任务完成。我们做到了！', '09-op.victory'],
+ Duncan: ['Duncan', "Good work, everyone. Let's head home.", '各位，干得好。回家吧。']
+}
+let mode = 'radio', choice = 'full', source = 0, serial = 0
+let first = 0, last = 10, highlighted = -1
+function url(){
+ const root = roots[source]
+ if (choice === 'Duncan') return root+'p03-r7-bastion/bastion.victory.r7-'+mode+'.mp3'
+ if (references[choice]) return '../voice-review/p02-r7/'+mode+'/'+references[choice][3]+'.mp3'
+ const entry = typeof choice==='number'?timing[choice][2]:'p05-r2-lifeline/lifeline.d02.read'
+ return root+entry+'-'+mode+'.mp3'
+}
+function show(i){
+ if (highlighted === i) return
+ highlighted = i
+ cards.forEach((card,j)=>card.classList.toggle('playing',i===j))
+ if (typeof i === 'string') {
+  const [speaker,english,zh] = references[i]
+  el('speaking').textContent = '对战原声　/　'+speaker
+  el('words').textContent = english
+  el('translation').textContent = zh
+ } else {
+  const card = cards[i]
+  el('speaking').textContent = String(i+1).padStart(2,'0')+'　/　'+card.querySelector('b').textContent
+  el('words').textContent = card.querySelector('[lang]').textContent
+  el('translation').textContent = card.querySelector('p:last-of-type').textContent
+ }
+}
+function sync(){
+ if(typeof choice === 'number' || references[choice] || voice.readyState===0)return
+ const t = voice.currentTime
+ let i = first
+ while(i<last && timing[i+1][0]<=t+.035)i++
+ show(i)
+ if(last<10 && t>=timing[last][1]+.15 && !voice.paused)voice.pause()
+}
+function loadClip(offset,play){
+ const ticket = ++serial
+ voice.pause()
+ el('feedback').textContent = ''
+ voice.onerror=()=>{
+  if(ticket!==serial||!voice.error)return
+  if(!source && (!references[choice]||choice==='Duncan')){
+   source=1
+   loadClip(voice.currentTime||offset,play)
+  } else el('feedback').textContent='音频暂时无法加载，请重试或从 Voice Lab 打开。'
+ }
+ voice.onloadedmetadata=()=>{
+  if(ticket===serial && offset>0)voice.currentTime=Math.min(offset,voice.duration)
+ }
+ voice.src=url()
+ if(play)voice.play().catch(e=>{
+  if(ticket===serial && e.name==='NotAllowedError')el('feedback').textContent='点击播放器继续。'
+ })
+}
+function choose(item){
+ choice=item
+ updateButtons()
+ first=item==='yard'?2:item==='end'?8:0
+ last=item==='yard'?6:10
+ source=0
+ show(typeof item==='number'||references[item]?item:first)
+ loadClip(first?Math.max(0,timing[first][0]-.15):0,true)
+}
+for(const kind of ['full','yard','end'])el(kind).onclick=()=>choose(kind)
+for(const button of document.querySelectorAll('[data-ref]')) button.onclick=()=>choose(button.dataset.ref)
+for(const key of ['radio','clean'])el(key).onclick=()=>{
+ if(mode===key)return
+ mode=key
+ for(const name of ['radio','clean'])el(name).setAttribute('aria-pressed',String(mode===name))
+ const offset=voice.ended?0:voice.currentTime
+ const running=!voice.paused
+ source=0
+ loadClip(offset,running)
+}
+cards.forEach((card,i)=>{
+ const button=document.createElement('button')
+ button.textContent='▶ 单句试听'
+ button.setAttribute('aria-label','试听第 '+(i+1)+' 句 '+card.querySelector('b').textContent)
+ button.onclick=()=>{
+  if(choice!==i || voice.ended)choose(i)
+  else if(!voice.paused)voice.pause()
+  else voice.play().catch(()=>choose(i))
+ }
+ const time=document.createElement('small')
+ time.textContent='录音 '+(timing[i][1]-timing[i][0]).toFixed(2)+' 秒'
+ card.append(button,time)
+})
+function updateButtons(){
+ cards.forEach((card,i)=>{
+  const button=card.querySelector('button')
+  const stop=choice===i&&!voice.paused
+  button.textContent=stop?'Ⅱ 暂停':choice===i&&voice.currentTime>0&&!voice.ended?'▶ 继续试听':'▶ 单句试听'
+  button.setAttribute('aria-pressed',String(stop))
+ })
+}
+voice.addEventListener('play',updateButtons)
+voice.addEventListener('pause',updateButtons)
+voice.addEventListener('ended',updateButtons)
+voice.ontimeupdate=sync
+voice.onplay=()=>{
+ el('feedback').textContent=''
+ if(typeof choice==='number'||references[choice])show(choice)
+ if (choice==='yard' || choice==='end'){
+  if(voice.readyState && (voice.currentTime<timing[first][0]-.3 || voice.currentTime>timing[last][1]+.05))
+   voice.currentTime=Math.max(0,timing[first][0]-.15)
+ }
+}
+voice.onended=()=>{if(cards[highlighted])cards[highlighted].classList.remove('playing');highlighted=-1}
+loadClip(0,false)
+</script>
 </html>

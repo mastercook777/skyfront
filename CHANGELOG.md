@@ -1,3 +1,7 @@
+## Lifeline · Voice Lab P05
+
+- [Hear all 11 lines](https://mastercook777.github.io/skyfront/lifeline-script/d02.html) with synced English and Chinese, compare original voices, or replay the East Freight exchange. Includes the Highwatch pickup. Audition only.
+
 ## v0.5.442 — Campaign PV P8
 
 - Track one 3D airliner through the window and escort shots, correct the industrial frame's right shoulder and hang the 072 colours behind Ash.

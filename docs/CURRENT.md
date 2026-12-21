@@ -4,7 +4,7 @@ Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [
 
 ## Campaign priorities · 2026-12-21
 
-[Priorities](modules/campaign.md) · [Cast names confirmed](narrative/CAMPAIGN.md#核心角色) · [D02](https://mastercook777.github.io/skyfront/lifeline-script/d02.html). Checked names against 072 and Lifeline. D02 has 11 bilingual cues targeting 30.1 s. Script review, audio, device tests and Mission 02 refit comparison pending. D01 archived. Game unchanged.
+[Priorities](modules/campaign.md) · [D02 audition](https://mastercook777.github.io/skyfront/lifeline-script/d02.html) · [P05-R2](modules/lifeline-cues.md). 11 cues. Transcripts, digests and reel timing checked. Await listening, device tests and Mission 02 refit comparison. No runtime changes.
 
 ## PV · departure music review · 2026-12-21
 
