@@ -1,7 +1,8 @@
 import * as T from 'three';
 import {viaductHeight,ground,heights,noise,seed,mix,step,size,grid,stride,dx,clamp} from './land';
 
-import {GroundShade,terrainTiles} from './ground-detail';
+import {GroundShade} from './ground-detail';
+import {surface,type Cull} from './visibility';
 const V=T.Vector3;
 const rand=seed(642);
 function grain(){
@@ -16,7 +17,7 @@ function grain(){
 const grainTex=grain();
 const sun=new V(-.79,.67,.13).normalize();
 const clock={value:0};
-export function landscape(scene:T.Scene,tactical=false,shade?:GroundShade){
+export function landscape(scene:T.Scene,tactical=false,shade?:GroundShade,passes?:Cull[]){
  let sky:T.Mesh|undefined;
  if(!tactical){
  scene.fog=new T.FogExp2(0xb0d1e5,.00089);
@@ -130,13 +131,15 @@ export function landscape(scene:T.Scene,tactical=false,shade?:GroundShade){
    `:''}
   `);
  };
- if(shade)terrainTiles(scene,geo,land);
+ if(passes)passes.push(surface(scene,geo,land,false,grid,heights));
  else {const mesh=new T.Mesh(geo,land);mesh.receiveShadow=mesh.castShadow=true;scene.add(mesh);}
  const water=new T.PlaneGeometry(size*2,size*2,grid,grid);water.rotateX(-Math.PI/2);
  water.setAttribute('depth',new T.BufferAttribute(heights,1));
+ if(!passes){
  const ii=geo.index!.array,idx:number[]=[];
- if(!shade)for(let i=0;i<ii.length;i+=3)if(Math.min(heights[ii[i]],heights[ii[i+1]],heights[ii[i+2]])<1)idx.push(ii[i],ii[i+1],ii[i+2]);
+ for(let i=0;i<ii.length;i+=3)if(Math.min(heights[ii[i]],heights[ii[i+1]],heights[ii[i+2]])<1)idx.push(ii[i],ii[i+1],ii[i+2]);
  water.setIndex(idx);
+ }
  const riverMat=new T.MeshLambertMaterial({color:0xffffff});
  riverMat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{grain:{value:grainTex},t:clock});
@@ -207,7 +210,7 @@ export function landscape(scene:T.Scene,tactical=false,shade?:GroundShade){
   });
   scene.add(new T.Mesh(fall,sheet))
  }
- if(shade)terrainTiles(scene,water,riverMat,true);
+ if(passes)passes.push(surface(scene,water,riverMat,true,grid,heights));
  else {const waterMesh=new T.Mesh(water,riverMat);waterMesh.receiveShadow=true;scene.add(waterMesh);}
  return (camera:T.Camera,t:number)=>{clock.value=t;sky?.position.copy(camera.position)}
 }

@@ -19,6 +19,8 @@ import {Kit,blocks,white,orange,iron} from './red-span/kit';
 import {ground,heights,clamp,cable,viaductHeight} from './red-span/land';
 import {buildRoads,roads,crossings,paved} from './red-span/crossings';
 import {landscape} from './red-span/landscape';
+import {postDetail} from './red-span/post-detail';
+import {installVisibility,type Cull} from './red-span/visibility';
 import {GroundShade} from './red-span/ground-detail';
 import {settlement} from './red-span/settlement';
 import {yards} from './red-span/works';
@@ -50,12 +52,12 @@ export function build(scene:T.Scene){
  scene.add(world);world.add(column);
  heights.set(pristine);roads.fill(300);blocks.length=0;
  buildRoads(k);
- const shade=new GroundShade(),animate=landscape(world,true,shade);
+ const passes:Cull[]=[],shade=new GroundShade(),animate=landscape(world,true,shade,passes);
  woods(world,shade);settlement(k,shade);yards(k,shade);
  shade.slab(world,322,63.54,-38,210,156,0x81847f);
  shade.slab(world,461,24.28,362,235,169,0x94897b);
  shade.slab(world,-324,63.15,-27,154,30,0x928775);
- crossings(k);freight(k,trucks);industry(k);trucks.bake(false);
+ crossings(k);freight(k,trucks,true);industry(k,true);trucks.bake(false);
  const towers=highwatch(k,world),smoke=incident(world,k);
  for(const b of blocks)shade.structure(b.x,b.z,b.r*2,b.d*2,Math.max(0,b.y-ground(b.x,b.z)));
  for(const x of [245,277,308])shade.structure(x,-47,29,33,8);
@@ -109,6 +111,9 @@ export function build(scene:T.Scene){
   k.oval(i%2?0x675b4f:0x897463,x,ground(x,z),z,4,4+i%3,5);
  }
  k.bake(false);
+ const guards=postDetail(scene);
+ passes.push(guards.sync);
+ installVisibility(scene,world,passes);
  const forts=slots.map((row,i)=>{
   const group=emplacement(world,i,row.map(p=>({x:mapX(p.x)/2.5,z:p.z*scale/2.5})));
   group.scale.set(2.5,4,2.5);group.visible=false;return group;
@@ -204,8 +209,10 @@ export function build(scene:T.Scene){
   beacon.scale.setScalar(.67+.48*(1+Math.sin(t*11)));
   column.position.x=(lead-leadStart)*scale+travel*((-8-escortEnd)*scale/50);
   lampsAtPosts.count=delivered>=6?6:delivered>=3?3:0;
-  for(let j=0;j<lampsAtPosts.count;j++){
-   const u=d?.defender(posts[j]);
+  for(let j=0;j<posts.length;j++){
+   const u=j<lampsAtPosts.count?d?.defender(posts[j]):undefined;
+   guards.set(j,u?.root.visible?u.root:undefined);
+   if(j>=lampsAtPosts.count)continue;
    lampsAtPosts.setColorAt(j,!u?dark:u.cd>u.card.interval-.13?firing:ready);
   }
   if(lampsAtPosts.count)lampsAtPosts.instanceColor!.needsUpdate=true;
@@ -216,6 +223,9 @@ export function build(scene:T.Scene){
   });
  }};
 }
+// At the standard 22 degree lens the focus plane is 5.14 half-heights
+// away. Reserve over two thirds of that for relief, projectiles and flight.
+export const flightNear=(half:number)=>Math.min(40,half*1.6);
 export function frame(cx:number,cz:number,half:number,aspect:number,overview:boolean,focus:number){
  const x=overview?-origin/scale:clamp(cx,-210+half*aspect,95-half*aspect);
  const z=overview?0:clamp(cz,-150+half*1.5,152-half*1.25);

@@ -8,13 +8,13 @@ function hall(k:Kit,x:number,z:number,w:number,d:number,h:number,paint:number,ba
  const {box}=k;
  keep(x,z,base+h+2,w*.51,d*.51);
  k.group([x,base,z],0,()=>{
-  box(slate,0,0,0,w+2,2,d+2);box(white,0,h/2,0,w,h,d);box(paint,0,h*.35,0,w+.4,h*.49,d+.4);
+  box(slate,0,0,0,w+2,2,d+2);box(white,0,h*.77,0,w,h*.43,d);box(paint,0,h*.32,0,w+.4,h*.55,d+.4);
   box(iron,0,h*.81,0,w+.46,1.87,d+.46);box(paint,0,h,0,w+1.66,1.5,d+1.86);
   roof(k,x,z,w,d,h,paint);
   for(let s of [-1,1]){
-   for(let a=-w/2+2;a<w/2;a+=5.6)box(cement,a,h*.5,s*(d/2+.32),.64,h,.78);
+   for(let a=-w/2+2;a<w/2;a+=5.6)box(cement,a,h*.5,s*(d/2+.27),.64,h,.61);
    for(let a=-w*.34;a<w*.42;a+=10){
-    box(dark,a,3,s*(d/2+.5),6,6,.45);box(orange,a,6.5,s*(d/2+.8),7,.55,1.4)
+    box(dark,a,3,s*(d/2+.47),6,6,.55);box(orange,a,6.5,s*(d/2+.8),7,.55,1.4)
    }
   }
  });
@@ -55,10 +55,16 @@ function tractor(k:Kit,x:number,z:number,col:number){
   for(let i=-5;i<=2;i+=1.2)box(0x655f55,i,2.7,0,.08,2.6,3.22)
  })
 }
-export function freight(k:Kit,column=k){
+export function freight(k:Kit,column=k,surfaced=false){
  const {box,cyl,beam}=k,random=seed(451);
- box(0x787f79,322,63,-38,210,1,156);
- for(let z of [-101,-57,-14,35])box(white,324,63.58,z,200,.1,.46);
+ // Tactical paving owns the top face. Only the exposed rim needs a backing.
+ if(surfaced){
+  for(const s of [-1,1]){
+   box(slate,322,62.93,-38+77.65*s,210,1.04,.7);
+   box(slate,322+104.65*s,62.93,-38,.7,1.04,155);
+  }
+ }else box(0x787f79,322,63,-38,210,1,156);
+ for(let z of [-101,-57,-14,35])box(white,324,63.66,z,200,.12,.46);
  for(let x of [253,321,390])hall(k,x,-88,51,26,14,x===253?cyan:navy);
  hall(k,351,-37,44,26,21,0xaf6036);hall(k,395,-37,25,27,11,navy);
  hall(k,246,23,38,23,12,cyan);
@@ -70,8 +76,9 @@ export function freight(k:Kit,column=k){
    for(let t=-5;t<6;t+=2)box(c,x+t,65.61+s*4.2,z,.34,3.82,6)
   }
  }
+ for(const z of [-71,-24])box(iron,274,64,z,106,.42,1.8);
  for(const x of [275,311]){
-  for(let z of [-71,-24]){box(iron,274,64,z,106,.42,1.8);box(yellow,x,74,z,3,22,3)}
+  for(const z of [-71,-24])box(yellow,x,74,z,3,22,3);
   box(orange,x,86,-47,5,4,60);box(white,x+2,83,-43,4,4,8);box(dark,x+3,83,-43,4,2,8.1)
  }
  keep(275,-47,89,50,27);
@@ -95,9 +102,14 @@ export function freight(k:Kit,column=k){
   box(slate,x,76,0,.79,.63,22);box(cyan,x,75,0,1.2,3,10)
  }
 }
-export function industry(k:Kit){
+export function industry(k:Kit,surfaced=false){
  const {box,cyl,beam}=k;
- box(0x8d8270,461,23.66,362,235,1.1,169);
+ if(surfaced){
+  for(const s of [-1,1]){
+   box(0x8d8270,461,23.55,362+84.15*s,235,1.15,.7);
+   box(0x8d8270,461+117.15*s,23.55,362,.7,1.15,168);
+  }
+ }else box(0x8d8270,461,23.66,362,235,1.1,169);
  for(const x of [401,445])for(const z of [302,339]){
   cyl(white,x,35,z,15,22);cyl(orange,x,39,z,15.14,3);cyl(slate,x,46,z,15.23,1.22);
   cyl(cement,x,47,z,14,.56);cyl(dark,x,48,z,5,.95);

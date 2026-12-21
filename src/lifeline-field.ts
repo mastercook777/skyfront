@@ -187,7 +187,7 @@ export class LifelineField{
    this.end.style.setProperty('--close',String(shot.fade));
    if(shot.hold)return false;
    this.animate(dt,shot.travel);
-   camera.fov=shot.fov;camera.updateProjectionMatrix();
+   camera.near=4;camera.fov=shot.fov;camera.updateProjectionMatrix();
    camera.position.set(...shot.eye);camera.lookAt(...shot.target);
    fly?.(shot);
    if(this.finalTime>=this.valley.crossingDuration)this.end.querySelector('button')?.click();

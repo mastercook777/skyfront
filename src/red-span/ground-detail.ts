@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {size,grid,stride,dx,heights} from './land';
+import {size} from './land';
 
 // One metre per texel. R holds contact shadows, G the worn footpaths.
 export class GroundShade {
@@ -41,37 +41,17 @@ export class GroundShade {
    s.vertexShader='varying vec3 vSite;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSite=position;');
    s.fragmentShader='uniform sampler2D castMap; varying vec3 vSite;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
     vec2 uv=vSite.xz/vec2(14.,10.);
-    float grain=fract(sin(dot(floor(vSite.xz*1.6),vec2(11.7,58.3)))*438.12);
+    // Filter aggregate and expansion joints once they fall below a pixel.
+    vec2 footprint=fwidth(vSite.xz);
+    float grain=mix(fract(sin(dot(floor(vSite.xz*1.6),vec2(11.7,58.3)))*438.12),.5,
+                    smoothstep(.32,.95,max(footprint.x,footprint.y)));
     float fade=fract(dot(floor(uv),vec2(.713,.432)));
     vec2 seam=abs(fract(uv)-.5);
-    float joint=smoothstep(.451,.50,max(seam.x,seam.y));
+    vec2 width=max(vec2(.049),footprint/vec2(14.,10.));
+    vec2 line=smoothstep(.5-width,vec2(.5),seam)*(.049/width);
+    float joint=max(line.x,line.y);
     diffuseColor.rgb*=(.87+.16*fade+.12*grain-.21*joint)*texture2D(castMap,vSite.xz/1920.+.5).r;
    `);
   };
- }
-}
-
-// Each tile shares the original vertices and edge normals. Only visible tiles
-// submit indices. Preserve the PlaneGeometry diagonal and original elevations.
-export function terrainTiles(scene:T.Scene,source:T.BufferGeometry,material:T.Material,water=false){
- const tile=grid/8;
- for(let z=0;z<grid;z+=tile)for(let x=0;x<grid;x+=tile){
-  const index:number[]=[];
-  let low=Infinity,high=-Infinity;
-  for(let j=z;j<z+tile;j++)for(let i=x;i<x+tile;i++){
-   const a=j*stride+i,b=a+1,c=a+stride,d=c+1;
-   const min=Math.min(heights[a],heights[b],heights[c],heights[d]);
-   if(water&&min>=1)continue;
-   index.push(a,c,b,c,d,b);
-   low=Math.min(low,min,source.getAttribute('position').getY(a));high=Math.max(high,heights[a],heights[b],heights[c],heights[d]);
-  }
-  if(!index.length)continue;
-  const g=new T.BufferGeometry();
-  for(const key of Object.keys(source.attributes))g.setAttribute(key,source.getAttribute(key));
-  g.setIndex(index);
-  g.boundingBox=new T.Box3(new T.Vector3(x*dx-size,water?0:low,z*dx-size),
-   new T.Vector3((x+tile)*dx-size,water?0:high,(z+tile)*dx-size));
-  g.boundingSphere=g.boundingBox.getBoundingSphere(new T.Sphere());
-  const mesh=new T.Mesh(g,material);mesh.receiveShadow=true;scene.add(mesh);
  }
 }

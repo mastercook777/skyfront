@@ -10,11 +10,11 @@ export function roof(k:Kit,x:number,z:number,w:number,d:number,h:number,paint:nu
  const color=west&&x===-323?0x444443:skin;
  box(color,0,h+.85,0,w-.7,.5,d-.7);
  for(const s of [-1,1]){
-  box(dark,0,h+.59,s*d*.5,w+.98,.36,.68);
+  box(dark,0,h+.78,s*d*.5,w+.98,.32,.68);
   box(cement,s*w*.49,h+.93,0,.6,.8,d+.4);
   // Clerestory windows, downspouts, door rollers and dock bumpers.
   for(let j=-w/2+3;j<w*.5-1;j+=5.6){
-   box(0x4d8797,j,h*.81,s*(d/2+.26),4.24,1.3,.11);
+   box(0x4d8797,j,h*.81,s*(d/2+.31),4.24,1.3,.26);
   }
   for(let a=-w*.34;a<w*.42;a+=10){
    box(iron,a,.48,s*(d/2+1),6.8,.76,2.1);
