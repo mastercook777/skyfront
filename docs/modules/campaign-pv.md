@@ -2,6 +2,21 @@
 
 2026-12-20 · V0.1。范围为《我们曾共享的天空》。[导演母稿](../narrative/PV.md)拥有中文台词、镜号、画面与预排时间，[英文表演稿 V1.0](../narrative/PV-EN.md)提供英文旁白和无线电，[Codex 委托](../briefs/campaign-pv.md)定义执行与交付。[研发记录](https://mastercook777.github.io/skyfront/campaign-pv.html)与[逐镜 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html)分开。适用 [Campaign](campaign.md)、[美术方向](art-direction.md)、[2D](hud-art.md)、[Voice Lab](voice-lab.md) 与 [资产登记](../../art/README.md)。
 
+## P14
+
+2026-12-21 · 0.5.458 · [完整影片](https://mastercook777.github.io/skyfront/pv-review/p14/) · [逐镜审阅](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p14) · [生命线联调](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p14) · [P13 对照](https://mastercook777.github.io/skyfront/pv-review/p13/)。成片 182 秒，1600×900，24 fps，4368 帧。审片链接需要 plates=1、ash=r23、edition=p14。保留 175 秒母稿与 165 秒旧剪辑，普通游戏和存档入口不变。
+
+| 时间 | 画面与声音 |
+|---|---|
+| 00:00–01:15 | 沿用 P13 的天空、连通和愿景。地图上只留下争议航线。 |
+| 01:15–01:38 | 先听航班翻牌，音乐延后 3 秒进入。制裁、封锁、军事行动各留一次反应。护航压入夜色后撤乐，94.4 秒闪光，96.51 秒冲击抵岸。 |
+| 01:38–02:06 | 纪年、战名分两次出现。战名说完留约 1.35 秒，再提第一代机体。民用救援多留约 1.67 秒，113 秒转武器，落地后在空航站楼听到 Ash 的自白。 |
+| 02:06–03:02 | 沿用 P13 的人物表演与段落内时间。157.14 秒回到舷窗，160 秒起只留现场和人声。影片收黑，游戏接正式 3D 弹射。 |
+
+声音用原来的九条公开录音，R14 和 R19b 在静音区重排，不变速。第四、五幕的环境和动作轨由 P10 重新剪接，保留 250 ms 尾柄。第四幕补 1.34 秒候机厅和 1.66 秒封锁现场，第五幕补 4 秒冲击尾音后的空隙和工地声。B3 第四幕与第五幕分别从幕内第 3 和第 4 秒播放，避开冲击、日期及自白。沿用 [音乐署名](../audio-credits.md#campaign-pv-p13--film-and-playable-review)。
+
+[剪辑 ac95e73](https://github.com/mastercook777/skyfront/commit/ac95e73) 已通过生产构建、153 项单测和 14 项浏览器回归。影片响度 −17.6 LUFS，真峰值 −2.2 dBTP。核对顺序为中英文台词、冲击与落地前后的无字幕区、舷窗回声、无线电、机库交接。新增逆向时钟和逐帧往返测试。成片用同一画面渲染和同一混音曲线离线输出，末尾画面及声音淡出仅用于影片。
+
 ## P13
 
 2026-12-21 · 0.5.457 · [完整影片](https://mastercook777.github.io/skyfront/pv-review/p13/) · [逐镜审阅](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p13) · [生命线联调](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p13) · [P12 对照](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3)。本版覆盖旧的 B3 试装范围说明，仅允许明确带有 plates=1、edition=p13、ash=r23 的 Studio 或生命线 PV 沙盒使用导演剪辑。主游戏默认入口、165 秒剪辑和其他审阅链接不变。

@@ -1,3 +1,7 @@
+## v0.5.458 — The Sky We Shared · The Airway War
+
+- [Film](https://mastercook777.github.io/skyfront/pv-review/p14/) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p14) · [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p14). Seven additional seconds separate the blockade, the first shot, the name of the war and the machines that saved lives. Retimed both subtitle tracks, the score and the effects around the original performances. P13 remains available.
+
 ## v0.5.457 — The Sky We Shared · director’s cut
 
 - [Watch the film](https://mastercook777.github.io/skyfront/pv-review/p13/) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p13) · [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p13). One route links the boy’s window, the broken line and the call to Red Span. Recued all seven acts, rebalanced dialogue, score and Foley and matched the new cut to the 3D launch. Opt-in only. P12 and ordinary campaign saves are unchanged.

@@ -223,4 +223,6 @@ The opt-in [seven-act review](https://mastercook777.github.io/skyfront/campaign-
 
 ## Campaign PV P13 · film and playable review
 
+[The 182-second P14 cut](https://mastercook777.github.io/skyfront/pv-review/p14/) uses the same credited recordings and licence below. Act IV and V score entries move by three and four seconds within their respective acts. Dialogue pauses, ambience, Foley and levels have been re-edited. The P14 film, Studio and embedded metadata carry the credits.
+
 [The Sky We Shared](https://mastercook777.github.io/skyfront/pv-review/p13/) uses [Signal to Noise](https://www.scottbuckley.com.au/library/signal-to-noise/) and [Juggernaut](https://www.scottbuckley.com.au/library/juggernaut/) by Scott Buckley and [Zephyr Fields](https://peritune.com/blog/2024/01/20/zephyr_fields/) by PeriTune under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The B3 excerpts are edited for picture, mixed and faded with the nine approved performances and P10 effects. No music plays in Act VII. The film page, movie metadata and Studio include attribution. Keep it with redistributed copies. No Content ID registration.

@@ -1,6 +1,10 @@
-# Current handoff — v0.5.457
+# Current handoff — v0.5.458
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Campaign PV · P14 · 2026-12-21
+
+[Film](https://mastercook777.github.io/skyfront/pv-review/p14/) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p14) · [First mission](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p14). Current review runs 182 s. Explicit review links only. [Timing and mix notes](modules/campaign-pv.md#p14).
 
 ## Campaign PV · P13 · 2026-12-21
 
