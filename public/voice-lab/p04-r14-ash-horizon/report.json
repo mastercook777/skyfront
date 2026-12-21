@@ -1,0 +1,99 @@
+[
+  {
+    "id": "ash.horizon.act4",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第四幕 · 裂痕",
+    "scene": "ash.horizon",
+    "sceneLabel": "第四幕 · 裂痕",
+    "eventId": "ash.horizon",
+    "text": "It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+    "files": {
+      "clean": "p04-r14-ash-horizon/ash.horizon.act4-clean.mp3",
+      "radio": "p04-r14-ash-horizon/ash.horizon.act4-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 18.0,
+      "radio": 18.0
+    },
+    "seconds": 17.95,
+    "maxSeconds": 65,
+    "source_revision": "p04-r14-ash-horizon",
+    "reviewable": true
+  },
+  {
+    "id": "ash.horizon.bridge",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第三幕 → 第四幕",
+    "scene": "ash.horizon",
+    "sceneLabel": "第三幕 → 第四幕",
+    "eventId": "ash.horizon",
+    "text": "The Aurora Commonwealth believed that only a shared order could guarantee the safety of all. The Meridian Compact held fast to the belief that every nation had the right to decide its own future. And for the people of the Free Ports League, freedom of passage was a promise passed down through generations. Back then, none of us could have imagined… that these very ideals would one day lead us to war. / It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+    "files": {
+      "clean": "p04-r14-ash-horizon/ash.horizon.bridge-clean.mp3",
+      "radio": "p04-r14-ash-horizon/ash.horizon.bridge-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 44.88,
+      "radio": 44.88
+    },
+    "seconds": 44.83,
+    "maxSeconds": 65,
+    "source_revision": "p04-r14-ash-horizon",
+    "reviewable": false,
+    "secondStart": 26.88
+  },
+  {
+    "id": "ash.visions.act3",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第三幕 · 已选版",
+    "scene": "ash.visions",
+    "sceneLabel": "第三幕 · 三种未来",
+    "eventId": "ash.visions",
+    "text": "The Aurora Commonwealth believed that only a shared order could guarantee the safety of all. The Meridian Compact held fast to the belief that every nation had the right to decide its own future. And for the people of the Free Ports League, freedom of passage was a promise passed down through generations. Back then, none of us could have imagined… that these very ideals would one day lead us to war.",
+    "files": {
+      "clean": "p04-r10-ash-visions/ash.visions.act3-clean.mp3",
+      "radio": "p04-r10-ash-visions/ash.visions.act3-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 25.584,
+      "radio": 25.584
+    },
+    "seconds": 25.53,
+    "maxSeconds": 65,
+    "source_revision": "p04-r10-ash-visions",
+    "reviewable": false
+  },
+  {
+    "id": "ash.return.pickup",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第四幕 · 声线确认样",
+    "scene": "ash.return",
+    "sceneLabel": "第四幕 · 结尾短样",
+    "eventId": "ash.return",
+    "text": "When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+    "files": {
+      "clean": "p04-r13-ash-return/ash.return.pickup-clean.mp3",
+      "radio": "p04-r13-ash-return/ash.return.pickup-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 5.04,
+      "radio": 5.04
+    },
+    "seconds": 4.99,
+    "maxSeconds": 65,
+    "source_revision": "p04-r13-ash-return",
+    "reviewable": false
+  }
+]

@@ -1,0 +1,222 @@
+{
+  "revision": "P04-R14-ASH-HORIZON",
+  "reference": "ash.visions.act3",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "openai/whisper-base.en": "911407f4214e0e1d82085af863093ec0b66f9cd6"
+  },
+  "lines": [
+    "It began with a dispute over an air route.",
+    "Then came the sanctions.",
+    "The blockades.",
+    "And one military operation after another…",
+    "all in the name of protection.",
+    "When the first shot rang out",
+    "across the Inland Sea that night…",
+    "the world we knew was gone."
+  ],
+  "selected": [
+    {
+      "seed": 26140112,
+      "guide": "ash.r6.wonder.part",
+      "cue": "It began with a dispute... over an air route.",
+      "asr": "It began with a dispute over an air route.",
+      "match": 0.9858900308609009,
+      "hz": 123.86840457697389,
+      "entry": 126.44551008696435,
+      "ending": 118.52895610480944,
+      "seconds": 3.07,
+      "rests": [
+        [
+          128,
+          195
+        ]
+      ],
+      "score": 9.905084667416244
+    },
+    {
+      "seed": 26140132,
+      "guide": "ash.r6.wonder.part",
+      "cue": "Then came the sanctions. The blockades.",
+      "asr": "Then came the sanctions. The blockades.",
+      "match": 0.9870232343673706,
+      "hz": 137.62709086818944,
+      "entry": 145.78330479578028,
+      "ending": 134.35778975489322,
+      "seconds": 3.28,
+      "rests": [
+        [
+          130,
+          227
+        ]
+      ],
+      "score": 9.866588525860001
+    },
+    {
+      "seed": 26140152,
+      "guide": "ash.r6.wonder.part",
+      "cue": "And one military operation after ANOTHER… all in the name of protection.",
+      "asr": "and one military operation after another, all in the name of protection.",
+      "match": 0.9896644353866577,
+      "hz": 118.47084208606667,
+      "entry": 141.5973335223651,
+      "ending": 111.24789415839018,
+      "seconds": 4.48,
+      "rests": [
+        [
+          234,
+          290
+        ]
+      ],
+      "score": 10.106406775091978
+    }
+  ],
+  "picture": [
+    75.24,
+    78.72,
+    82.35,
+    88.2
+  ],
+  "ending": "ash.return.pickup",
+  "trials": [
+    {
+      "seed": 26140112,
+      "guide": "ash.r6.wonder.part",
+      "cue": "It began with a dispute... over an air route.",
+      "asr": "It began with a dispute over an air route.",
+      "match": 0.9858900308609009,
+      "hz": 123.86840457697389,
+      "entry": 126.44551008696435,
+      "ending": 118.52895610480944,
+      "seconds": 3.07,
+      "rests": [
+        [
+          128,
+          195
+        ]
+      ],
+      "score": 9.905084667416244
+    },
+    {
+      "seed": 26140113,
+      "guide": "ash.r6.wonder.part",
+      "cue": "It began with a dispute over an air route.",
+      "asr": "It began with a dispute over an air route.",
+      "match": 0.9775314331054688,
+      "hz": 130.1906062198955,
+      "entry": 137.67486070078098,
+      "ending": 122.93203580858375,
+      "seconds": 2.42,
+      "rests": [],
+      "score": 9.670598875075628
+    },
+    {
+      "seed": 26140131,
+      "guide": "ash.r6.wonder.part",
+      "cue": "Then came the sanctions… the blockades.",
+      "asr": "Then came the sanctions, the blockades.",
+      "match": 0.9864411950111389,
+      "hz": 139.9061969228461,
+      "entry": 147.04443218979938,
+      "ending": 138.14292815847853,
+      "seconds": 2.44,
+      "rests": [
+        [
+          121,
+          146
+        ]
+      ],
+      "score": 9.628256177805774
+    },
+    {
+      "seed": 26140132,
+      "guide": "ash.r6.wonder.part",
+      "cue": "Then came the sanctions. The blockades.",
+      "asr": "Then came the sanctions. The blockades.",
+      "match": 0.9870232343673706,
+      "hz": 137.62709086818944,
+      "entry": 145.78330479578028,
+      "ending": 134.35778975489322,
+      "seconds": 3.28,
+      "rests": [
+        [
+          130,
+          227
+        ]
+      ],
+      "score": 9.866588525860001
+    },
+    {
+      "seed": 26140151,
+      "guide": "ash.r6.wonder.part",
+      "cue": "And one military operation after another... all in the name of protection.",
+      "asr": "and one military operation after another, all in the name of protection.",
+      "match": 0.989974856376648,
+      "hz": 115.7958987676123,
+      "entry": 136.61671220198124,
+      "ending": 106.1466865373424,
+      "seconds": 4.26,
+      "rests": [
+        [
+          221,
+          269
+        ]
+      ],
+      "score": 10.089585474857968
+    },
+    {
+      "seed": 26140152,
+      "guide": "ash.r6.wonder.part",
+      "cue": "And one military operation after ANOTHER… all in the name of protection.",
+      "asr": "and one military operation after another, all in the name of protection.",
+      "match": 0.9896644353866577,
+      "hz": 118.47084208606667,
+      "entry": 141.5973335223651,
+      "ending": 111.24789415839018,
+      "seconds": 4.48,
+      "rests": [
+        [
+          234,
+          290
+        ]
+      ],
+      "score": 10.106406775091978
+    }
+  ],
+  "starts": [
+    0.0,
+    3.48,
+    7.11,
+    12.96
+  ],
+  "secondStart": 26.88,
+  "measured": {
+    "p04-r14-ash-horizon/ash.horizon.act4-clean.mp3": {
+      "lufs": -19.23,
+      "dbtp": -3.17
+    },
+    "p04-r14-ash-horizon/ash.horizon.bridge-clean.mp3": {
+      "lufs": -19.21,
+      "dbtp": -3.17
+    },
+    "p04-r14-ash-horizon/ash.horizon.act4-radio.mp3": {
+      "lufs": -19.23,
+      "dbtp": -3.17
+    },
+    "p04-r14-ash-horizon/ash.horizon.bridge-radio.mp3": {
+      "lufs": -19.22,
+      "dbtp": -3.17
+    }
+  },
+  "sha256": {
+    "p04-r13-ash-return/ash.return.pickup-clean.mp3": "6bbb82fdda535488b43143760ccd09d351c9a414a9e0a425fd34e6040b50bb8f",
+    "p04-r13-ash-return/ash.return.pickup-radio.mp3": "f574c51ca79e05144fbb7ad5f2ece0c87c9449510fae59a0dc49042acf9945e5",
+    "p04-r10-ash-visions/ash.visions.act3-clean.mp3": "5fc85f2c1b7c025001e1d4cefee7383207506bf5f040a6ccbc9f5f0d0db73533",
+    "p04-r14-ash-horizon/ash.horizon.act4-clean.mp3": "0b4ef758d5d921e31410e60a624aecbc2f70d86972853730feb19d530ed68f17",
+    "p04-r14-ash-horizon/ash.horizon.bridge-clean.mp3": "49f9b1fbee2b296bad1d8d67cacfcb0f0de9a0a598ec68f58220b63811d41a95",
+    "p04-r10-ash-visions/ash.visions.act3-radio.mp3": "7c0bf54e490d3b62c94899808452b45128053d530127d0514aa645a74c6b6d33",
+    "p04-r14-ash-horizon/ash.horizon.act4-radio.mp3": "a795ba8fe4b66bc5a000e4c8431bf672923264abd5ea4f104e0d471f0c85fb13",
+    "p04-r14-ash-horizon/ash.horizon.bridge-radio.mp3": "41531e7f49feb0a16f8f02c85a5199093c415dca2c12c820dcfb486362976610"
+  },
+  "status": "Voice Lab only"
+}

@@ -10050,6 +10050,128 @@
         "p04-r13-ash-return/report.json": "dd19d3371a2659d4c86a3ccd6f70dd147592e5ae405ca7fde0aa042845391a28"
       },
       "publishedAt": "2026-12-20T14:22:56.005413+00:00"
+    },
+    {
+      "version": {
+        "id": "P04-R14-ASH-HORIZON",
+        "label": "PV · Ash · 第四幕 · P6 声画版",
+        "run": 50708551003,
+        "report": "p04-r14-ash-horizon/report.json",
+        "items": [
+          {
+            "id": "ash.horizon.act4",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第四幕 · 裂痕",
+            "scene": "ash.horizon",
+            "sceneLabel": "第四幕 · 裂痕",
+            "eventId": "ash.horizon",
+            "text": "It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+            "files": {
+              "clean": "p04-r14-ash-horizon/ash.horizon.act4-clean.mp3",
+              "radio": "p04-r14-ash-horizon/ash.horizon.act4-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 18.0,
+              "radio": 18.0
+            },
+            "seconds": 17.95,
+            "maxSeconds": 65,
+            "source_revision": "p04-r14-ash-horizon",
+            "reviewable": true
+          }
+        ],
+        "comparisons": [
+          {
+            "id": "ash.horizon.bridge",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第三幕 → 第四幕",
+            "scene": "ash.horizon",
+            "sceneLabel": "第三幕 → 第四幕",
+            "eventId": "ash.horizon",
+            "text": "The Aurora Commonwealth believed that only a shared order could guarantee the safety of all. The Meridian Compact held fast to the belief that every nation had the right to decide its own future. And for the people of the Free Ports League, freedom of passage was a promise passed down through generations. Back then, none of us could have imagined… that these very ideals would one day lead us to war. / It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+            "files": {
+              "clean": "p04-r14-ash-horizon/ash.horizon.bridge-clean.mp3",
+              "radio": "p04-r14-ash-horizon/ash.horizon.bridge-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 44.88,
+              "radio": 44.88
+            },
+            "seconds": 44.83,
+            "maxSeconds": 65,
+            "source_revision": "p04-r14-ash-horizon",
+            "reviewable": false,
+            "secondStart": 26.88
+          },
+          {
+            "id": "ash.visions.act3",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第三幕 · 已选版",
+            "scene": "ash.visions",
+            "sceneLabel": "第三幕 · 三种未来",
+            "eventId": "ash.visions",
+            "text": "The Aurora Commonwealth believed that only a shared order could guarantee the safety of all. The Meridian Compact held fast to the belief that every nation had the right to decide its own future. And for the people of the Free Ports League, freedom of passage was a promise passed down through generations. Back then, none of us could have imagined… that these very ideals would one day lead us to war.",
+            "files": {
+              "clean": "p04-r10-ash-visions/ash.visions.act3-clean.mp3",
+              "radio": "p04-r10-ash-visions/ash.visions.act3-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 25.584,
+              "radio": 25.584
+            },
+            "seconds": 25.53,
+            "maxSeconds": 65,
+            "source_revision": "p04-r10-ash-visions",
+            "reviewable": false
+          },
+          {
+            "id": "ash.return.pickup",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第四幕 · 声线确认样",
+            "scene": "ash.return",
+            "sceneLabel": "第四幕 · 结尾短样",
+            "eventId": "ash.return",
+            "text": "When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+            "files": {
+              "clean": "p04-r13-ash-return/ash.return.pickup-clean.mp3",
+              "radio": "p04-r13-ash-return/ash.return.pickup-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 5.04,
+              "radio": 5.04
+            },
+            "seconds": 4.99,
+            "maxSeconds": 65,
+            "source_revision": "p04-r13-ash-return",
+            "reviewable": false
+          }
+        ]
+      },
+      "assets": {
+        "p04-r10-ash-visions/ash.visions.act3-clean.mp3": "5fc85f2c1b7c025001e1d4cefee7383207506bf5f040a6ccbc9f5f0d0db73533",
+        "p04-r10-ash-visions/ash.visions.act3-radio.mp3": "7c0bf54e490d3b62c94899808452b45128053d530127d0514aa645a74c6b6d33",
+        "p04-r13-ash-return/ash.return.pickup-clean.mp3": "6bbb82fdda535488b43143760ccd09d351c9a414a9e0a425fd34e6040b50bb8f",
+        "p04-r13-ash-return/ash.return.pickup-radio.mp3": "f574c51ca79e05144fbb7ad5f2ece0c87c9449510fae59a0dc49042acf9945e5",
+        "p04-r14-ash-horizon/ash.horizon.act4-clean.mp3": "0b4ef758d5d921e31410e60a624aecbc2f70d86972853730feb19d530ed68f17",
+        "p04-r14-ash-horizon/ash.horizon.act4-radio.mp3": "a795ba8fe4b66bc5a000e4c8431bf672923264abd5ea4f104e0d471f0c85fb13",
+        "p04-r14-ash-horizon/ash.horizon.bridge-clean.mp3": "49f9b1fbee2b296bad1d8d67cacfcb0f0de9a0a598ec68f58220b63811d41a95",
+        "p04-r14-ash-horizon/ash.horizon.bridge-radio.mp3": "41531e7f49feb0a16f8f02c85a5199093c415dca2c12c820dcfb486362976610",
+        "p04-r14-ash-horizon/manifest.json": "3d68b80de60583a5b999ffa08f08102cc298b2f7c43f2a4163179a343d2b1213",
+        "p04-r14-ash-horizon/report.json": "e81c452b3d2dc2d623bdd9ca29e70e947893f2e0090a75d45dfd9b6cbcc04962"
+      },
+      "publishedAt": "2026-12-21T01:42:38.337986+00:00"
     }
   ]
 }
