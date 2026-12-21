@@ -12525,6 +12525,56 @@
         "p04-r17-ash-recall/report.json": "8b316ab86d242bbc026fd11718a08b02fcf3094b41602d8532275bdaecb11e30"
       },
       "publishedAt": "2026-12-21T05:38:50.628125+00:00"
+    },
+    {
+      "version": {
+        "id": "P05-R5-LIFELINE",
+        "label": "生命线 · 仅补听 08B · 东货站第一波空袭",
+        "archive": "p05-r5-lifeline/",
+        "report": "p05-r5-lifeline/report.json",
+        "run": 50739212526,
+        "items": [
+          {
+            "role": "pilot",
+            "voice": "Highwatch",
+            "voiceLabel": "08B · East Freight",
+            "style": "雷达兵 · 守住货站",
+            "scene": "06.airlift",
+            "sceneLabel": "东货站 · 第一波西线空运",
+            "text": "Ash! Dropships over Red Span! We need you here!",
+            "translation": "阿什！红桥上空有运输机！我们需要你支援！",
+            "shortText": "阿什！红桥上空有运输机！我们需要你支援！",
+            "direction": "刚修好电台的雷达兵第一次看见敌军运输机飞过红桥。他认得救他的飞行员，直接喊名字求援。",
+            "identity": "Highwatch",
+            "maxSeconds": 9,
+            "targetSeconds": 3.1,
+            "wall": 83.3,
+            "transcript": "Ash, dropships over red span. We need you here.",
+            "seed": 66120,
+            "speaker": "Highwatch",
+            "locale": "en-US",
+            "id": "lifeline.part-i.valley.06.airlift",
+            "files": {
+              "clean": "p05-r5-lifeline/lifeline.part-i.valley.06.airlift-clean.mp3",
+              "radio": "p05-r5-lifeline/lifeline.part-i.valley.06.airlift-radio.mp3"
+            },
+            "seconds": 3.28,
+            "encoded_seconds": {
+              "clean": 3.336,
+              "radio": 3.336
+            },
+            "wav_sha256": "54d6a4616b52b5651b0632141b38bcfee8448e4a3a66510b9515e6013ce2f22e",
+            "source_revision": "P05-R5-LIFELINE"
+          }
+        ]
+      },
+      "assets": {
+        "p05-r5-lifeline/lifeline.part-i.valley.06.airlift-clean.mp3": "57cb5aecec826216887251cdf201b99fb718db9454ad10b2b389512a3588382f",
+        "p05-r5-lifeline/lifeline.part-i.valley.06.airlift-radio.mp3": "fb7e982cd5f09b85d1400bac4157b66ce24d5783b37cfbcb5f93587d8c77469f",
+        "p05-r5-lifeline/manifest.json": "93579fdb86213dba86f00275d9f7e085114e0446c61a248aca3c4d244538e1f9",
+        "p05-r5-lifeline/report.json": "fe84cd7209275a9fc59624bf885eb6343bda34a8b85843d3ea236cf9d275e2db"
+      },
+      "publishedAt": "2026-12-21T06:01:48.857933+00:00"
     }
   ]
 }

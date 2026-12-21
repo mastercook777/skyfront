@@ -1,0 +1,110 @@
+{
+  "revision": "P05-R5-LIFELINE",
+  "status": "audition only",
+  "sha256": {
+    "p05-r5-lifeline/lifeline.part-i.valley.06.airlift-clean.mp3": "57cb5aecec826216887251cdf201b99fb718db9454ad10b2b389512a3588382f",
+    "p05-r5-lifeline/lifeline.part-i.valley.06.airlift-radio.mp3": "fb7e982cd5f09b85d1400bac4157b66ce24d5783b37cfbcb5f93587d8c77469f"
+  },
+  "inherited": "P05-R4-LIFELINE",
+  "inheritedReport": "c4f98742fc87351cf641c336810d094cbb0377d67a32112734a2c462c5db6187",
+  "references": {
+    "lifeline.part-i.valley.03.stranded": {
+      "path": "public/voice-lab/p05-r3-lifeline/lifeline.part-i.valley.03.stranded-clean.mp3",
+      "sha256": "053337e480e4f194e7ac37e4bf3a0a8f35eaa670f666d55aecd4707b187faa32",
+      "text": "Highwatch here. Three of us. No way down."
+    },
+    "lifeline.part-i.valley.04.answer": {
+      "path": "public/voice-lab/p05-r1-lifeline/lifeline.part-i.valley.04.answer-clean.mp3",
+      "sha256": "52ac5b8074c2bb5727a267de8dbb9a3115c29d51ce33b11b36cda14f5781f9ec",
+      "text": "East Freight to Rose. How do you read me?"
+    }
+  },
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "model_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+  "filters": {
+    "clean": "highpass=f=70,loudnorm=I=-18:TP=-2:LRA=7",
+    "radio": "highpass=f=300,lowpass=f=3400,acompressor=threshold=0.12:ratio=3,loudnorm=I=-18:TP=-2:LRA=7"
+  },
+  "diagnostics": {
+    "lifeline.part-i.valley.06.airlift": {
+      "selected": {
+        "seed": 66120,
+        "anchor": "Highwatch",
+        "guide": "urgent",
+        "spoken": "Ash! Dropships over Red Span! We need you here!",
+        "seconds": 3.28,
+        "heard": "Ash, dropships over red span. We need you here.",
+        "exact": true,
+        "pitch": [
+          138.4,
+          177.44,
+          211.26
+        ],
+        "similarity": {
+          "Highwatch": 0.98897,
+          "Station": 0.9794
+        },
+        "score": 0.3312
+      },
+      "attempts": [
+        {
+          "seed": 66120,
+          "anchor": "Highwatch",
+          "guide": "urgent",
+          "spoken": "Ash! Dropships over Red Span! We need you here!",
+          "seconds": 3.28,
+          "heard": "Ash, dropships over red span. We need you here.",
+          "exact": true,
+          "pitch": [
+            138.4,
+            177.44,
+            211.26
+          ],
+          "similarity": {
+            "Highwatch": 0.98897,
+            "Station": 0.9794
+          },
+          "score": 0.3312
+        },
+        {
+          "seed": 66121,
+          "anchor": "Highwatch",
+          "guide": "station",
+          "spoken": "Ash, dropships over Red Span! We need you here!",
+          "seconds": 3.661,
+          "heard": "Ash, dropships over red span. We need you here.",
+          "exact": true,
+          "pitch": [
+            137.34,
+            158.06,
+            209.48
+          ],
+          "similarity": {
+            "Highwatch": 0.98237,
+            "Station": 0.9834
+          },
+          "score": 0.5764
+        },
+        {
+          "seed": 66122,
+          "anchor": "Highwatch",
+          "guide": "urgent",
+          "spoken": "Ash! Drop ships over Red Span! We need you here!",
+          "seconds": 3.52,
+          "heard": "Ash, drop ships over RedSpan. We need you here.",
+          "exact": true,
+          "pitch": [
+            125.34,
+            172.0,
+            205.75
+          ],
+          "similarity": {
+            "Highwatch": 0.98864,
+            "Station": 0.97942
+          },
+          "score": 0.3923
+        }
+      ]
+    }
+  }
+}
