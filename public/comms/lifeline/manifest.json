@@ -1,0 +1,127 @@
+{
+  "batch": "P05-R4-LIFELINE",
+  "assetCommit": "df27766b4c6cf23c74625233a2190b7f69bfd6fa",
+  "selection": "D03 / 12 / Duncan A",
+  "tracks": [
+    {
+      "id": "lifeline.part-i.valley.01.escort",
+      "file": "01.escort.mp3",
+      "source": "p05-r3-lifeline/lifeline.part-i.valley.01.escort-radio.mp3",
+      "sha256": "0ff506c153d657ac783c8e541cb1d466b912d6642752a6747732523b233638fa",
+      "duration": 2.96,
+      "speaker": "Rose",
+      "text": "They hit the escort. Those trucks are sitting ducks.",
+      "zh": "护卫车中弹了。那一排卡车全成了活靶子。"
+    },
+    {
+      "id": "lifeline.part-i.valley.01.cabs",
+      "file": "01.cabs.mp3",
+      "source": "p05-r1-lifeline/lifeline.part-i.valley.01.cabs-radio.mp3",
+      "sha256": "a9fddcb79ecef3175e4eafe875122dc31c23836be0c1c76c6be0b74fef71833d",
+      "duration": 1.827,
+      "speaker": "Ash",
+      "text": "Heads down, fellas. I've got you.",
+      "zh": "伙计们，趴低点。我来掩护。"
+    },
+    {
+      "id": "lifeline.part-i.valley.03.stranded",
+      "file": "03.stranded.mp3",
+      "source": "p05-r3-lifeline/lifeline.part-i.valley.03.stranded-radio.mp3",
+      "sha256": "1491185f50e53bccb97d53b2c791386bda815754e80b6b34cd3c00eba975d2f0",
+      "duration": 2.961,
+      "speaker": "Highwatch",
+      "text": "Highwatch here. Three of us. No way down.",
+      "zh": "这里是雷达高地。我们三个，下不去了。"
+    },
+    {
+      "id": "lifeline.part-i.valley.03.call",
+      "file": "03.call.mp3",
+      "source": "p05-r1-lifeline/lifeline.part-i.valley.03.call-radio.mp3",
+      "sha256": "7688c76c5bc286d57ff8247f3ac2c2fb4a804596eddc9134ee3b629ab8e939d7",
+      "duration": 1.347,
+      "speaker": "Rose",
+      "text": "East Freight, do you read?",
+      "zh": "东货站，听得到吗？"
+    },
+    {
+      "id": "lifeline.part-i.valley.03.lift",
+      "file": "03.lift.mp3",
+      "source": "p05-r1-lifeline/lifeline.part-i.valley.03.lift-radio.mp3",
+      "sha256": "17a98f2b735a9dd0492ca4a1376b6736ed2739a14e8da1c0b0079d47d11e0b47",
+      "duration": 2.08,
+      "speaker": "Highwatch",
+      "text": "Give us a lift. I'll answer you from there.",
+      "zh": "捎我们一程吧。到了那边，我给你回话。"
+    },
+    {
+      "id": "lifeline.part-i.valley.04.answer",
+      "file": "04.answer.mp3",
+      "source": "p05-r1-lifeline/lifeline.part-i.valley.04.answer-radio.mp3",
+      "sha256": "89607f8872292e9581302f195db8e402d095ca3c4d87bb62bd22e15aabdb9f63",
+      "duration": 2.48,
+      "speaker": "Highwatch",
+      "text": "East Freight to Rose. How do you read me?",
+      "zh": "东货站呼叫罗丝。听得清吗？"
+    },
+    {
+      "id": "lifeline.part-i.valley.04.hear",
+      "file": "04.hear.mp3",
+      "source": "p05-r1-lifeline/lifeline.part-i.valley.04.hear-radio.mp3",
+      "sha256": "9f914bcb6afbcff998f113cfd98c93e91367711403de8801838c224951657219",
+      "duration": 2.128,
+      "speaker": "Rose",
+      "text": "Loud and clear, East Freight.",
+      "zh": "非常清楚，东货站。"
+    },
+    {
+      "id": "lifeline.part-i.valley.05.mayday",
+      "file": "05.mayday.mp3",
+      "source": "p05-r4-lifeline/lifeline.part-i.valley.05.mayday-radio.mp3",
+      "sha256": "e9e95c2b98d70cbfc1683b5c0c3f1ce7a594c8e4243c2a9e865fd1e6c3cf0692",
+      "duration": 4.318,
+      "speaker": "Lifter 06",
+      "text": "Mayday! Lifter Zero Six! We're pinned down at the tail! Three of us!",
+      "zh": "紧急求援！这里是运输六号！我们被火力压在机尾，三个人！"
+    },
+    {
+      "id": "lifeline.part-i.valley.05.sight",
+      "file": "05.sight.mp3",
+      "source": "p05-r1-lifeline/lifeline.part-i.valley.05.sight-radio.mp3",
+      "sha256": "6290123847dfffc9d1d5fc8bd37d05bb55dc150975c19dc9ed8316e4216eef15",
+      "duration": 2.63,
+      "speaker": "Ash",
+      "text": "Easy, Six. I've got room for all three.",
+      "zh": "六号，慢点儿。你们三个都坐得下。"
+    },
+    {
+      "id": "lifeline.part-i.valley.06.trucks",
+      "file": "06.trucks.mp3",
+      "source": "p05-r3-lifeline/lifeline.part-i.valley.06.trucks-radio.mp3",
+      "sha256": "2bf579d03e1ed70ad7ec677838dce00130088be716c4143a9170dd18d5b6e9a3",
+      "duration": 2.56,
+      "speaker": "Duncan",
+      "text": "Ash, my guys keep asking about those trucks.",
+      "zh": "阿什，我这边的人一直在打听那批车。"
+    },
+    {
+      "id": "lifeline.part-i.valley.08.through",
+      "file": "08.through.mp3",
+      "source": "p05-r1-lifeline/lifeline.part-i.valley.08.through-radio.mp3",
+      "sha256": "5d4e18754923e28a3c70a8948e1cc2fc67758552894e3dcdedaefae132806bac",
+      "duration": 1.478,
+      "speaker": "Ash",
+      "text": "Tell 'em the first one's across.",
+      "zh": "跟大伙儿说，头车过桥了。"
+    },
+    {
+      "id": "lifeline.part-i.valley.08.wave.short",
+      "file": "08.wave.short.mp3",
+      "source": "p05-r1-lifeline/lifeline.part-i.valley.08.wave.short-radio.mp3",
+      "sha256": "40409fb978f6f9886ed3d19b661b3d4ab151975e159b724385bc83a3ba987da6",
+      "duration": 3.072,
+      "speaker": "Rose",
+      "text": "Look at the drivers, Ash. They're waving at you.",
+      "zh": "阿什，看那些司机。他们在向你挥手。"
+    }
+  ]
+}

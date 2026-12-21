@@ -283,11 +283,11 @@ const specialInput=new SpecialWeaponInput(fullSalvo??lockWeapon),lockDisplay=new
 scope.own(()=>lockDisplay.dispose());
 let displayLost=false;
 scope.events(renderer.domElement).addEventListener('webglcontextlost',event=>{
- event.preventDefault();displayLost=true;clearInput();
+ event.preventDefault();displayLost=true;life?.radio?.pause(true,'display');clearInput();
  el('error').textContent='Restoring 3D display…';el('error').hidden=false;
 });
 scope.events(renderer.domElement).addEventListener('webglcontextrestored',()=>{
- displayLost=false;last=performance.now();el('error').hidden=true;clearInput();
+ displayLost=false;life?.radio?.pause(false,'display');last=performance.now();el('error').hidden=true;clearInput();
  renderer.shadowMap.needsUpdate=true;lockDisplay.prewarm(renderer);
 });
 function setActionState(id:string,state:ActionState,progress:number,message:string){
@@ -605,7 +605,7 @@ let upgradePaused=false;
 const heldForUpgrade=new Set<HTMLElement>();
 function pauseForUpgrade(open:boolean){
  if(open===upgradePaused)return;
- upgradePaused=open;
+ upgradePaused=open;life?.radio?.pause(open,'upgrade');
  game.dataset.upgradePaused=String(open);
  if(open){
   releaseControls();battleAudio.flight(0,false,0);comms?.stop();
@@ -662,7 +662,7 @@ function setPanel(open:boolean){
  if(open)comms?.stop();
  const formal=game.dataset.productionMatch==='true',wasPaused=game.dataset.missionPaused==='true',paused=(formal||!!campaignF0)&&open;
  if(open)clearInput();el('panel').hidden=!open;el('lab').setAttribute('aria-expanded',String(open));el('missionConfirm').hidden=true;
- if(paused||wasPaused){game.dataset.missionPaused=String(paused);el('missionBackdrop').hidden=!paused;for(const n of Array.from(game.children))if(n instanceof HTMLElement&&n.id!=='panel'&&n.id!=='missionBackdrop')n.inert=paused;
+ if(paused||wasPaused){game.dataset.missionPaused=String(paused);life?.radio?.pause(paused,'menu');el('missionBackdrop').hidden=!paused;for(const n of Array.from(game.children))if(n instanceof HTMLElement&&n.id!=='panel'&&n.id!=='missionBackdrop')n.inert=paused;
   if(paused){el('panel').setAttribute('role','dialog');el('panel').setAttribute('aria-modal','true');el('panel').setAttribute('aria-labelledby','panelTitle');battleAudio.flight(0,false,0);el<HTMLDetailsElement>('lab-settings').open=false;el('panel').scrollTop=0;}
   else{el('panel').removeAttribute('role');el('panel').removeAttribute('aria-modal');el('panel').removeAttribute('aria-labelledby');}
  }
@@ -734,7 +734,11 @@ function finishEntryMetrics(){
  const stat=(a:number[],q:number)=>{if(!a.length)return 0;const sorted=[...a].sort((x,y)=>x-y);return Math.round(sorted[Math.floor((sorted.length-1)*q)]*10)/10;};
  game.dataset.sortiePerf=JSON.stringify({frames:entryFrames.length,frameP50:stat(entryFrames,.5),frameP95:stat(entryFrames,.95),renderCpuP95:stat(entryCpu,.95),maxFrame:Math.round(Math.max(0,...entryFrames)),drawCallsP50:stat(entryCalls,.5),trianglesP50:stat(entryTriangles,.5),pixelRatio:renderer.getPixelRatio(),bufferBefore:entryHandoffSize,bufferAfter:renderer.domElement.width+'x'+renderer.domElement.height,mobile:matchMedia('(pointer:coarse)').matches,deferredResizes:entryResizeCount});
 }
-function syncSortieMix(){const enabled=el<HTMLInputElement>('soundEnabled').checked,volume=Number(el<HTMLInputElement>('soundVolume').value)/100;liveSortie.setMix(enabled,volume,commsDucking?.55:1);comms?.setMix(enabled,volume);}
+function syncSortieMix(){const enabled=el<HTMLInputElement>('soundEnabled').checked,volume=Number(el<HTMLInputElement>('soundVolume').value)/100;liveSortie.setMix(enabled,volume,commsDucking?.55:1);comms?.setMix(enabled,volume);
+ life?.radio?.setMix(enabled?volume:0,active=>{
+  commsDucking=active;liveSortie.setMix(enabled,volume,active?.55:1);
+ });
+}
 function beginLiveSortie(direct=false){clearInput();battleAudio.stopPreview();battleAudio.flight(0,false,0);syncSortieMix();entryWarm=false;prepareEntryQuality();battleBoundary.update(0,0,false);delete game.dataset.sortiePerf;liveSortie.begin(direct,direct?scope.departureLink:undefined);if(direct)scope.departureLink=undefined;if(!entryScenery){entryScenery=createEntryScenery();scene.add(entryScenery);}if(!entryWake)entryWake=new LiveEntryWake(scene);entryScenery.visible=true;for(const n of Array.from(game.children))if(n instanceof HTMLElement&&n.id!=='viewport'&&n!==liveSortie.root)n.inert=true;}
 function drawLiveEntry(t:number,now:number){
  renderer.getSize(viewportSize);const aspect=viewportSize.x/Math.max(1,viewportSize.y),targetHalf=frustumTarget(),altitude=cityFlightHeight(pilot.x,pilot.z,config.altitude),p=liveEntryPose(t,pilot,altitude,targetHalf,aspect,weakPerspective);

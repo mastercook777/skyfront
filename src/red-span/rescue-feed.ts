@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {battleAudio} from '../audio';
 import {valleyChinese as zh} from '../lifeline-save';
+import type {ValleyComms} from './comms';
 import type {Director} from '../lifeline-director';
 import type {SceneScope} from '../scene-scope';
 import {unitMuzzle,updateUnitVisual} from '../unit-art';
@@ -33,6 +34,7 @@ export class RescueFeed {
  private shown=new Set<Site>();
  private site?:Site;
  private t=0;
+ private fieldTime=0;
  private skip=false;
  private debris:T.Mesh[]=[];
  private tracer:T.Mesh[]=[];
@@ -47,7 +49,7 @@ export class RescueFeed {
  private shots:{start:number;from:T.Vector3;to:T.Vector3}[]=[];
  private enemy?:T.Group;
  get active(){return !!this.site;}
- constructor(scope:SceneScope,scene:T.Scene,private game:HTMLElement){
+ constructor(scope:SceneScope,scene:T.Scene,private game:HTMLElement,private radio?:ValleyComms){
   this.panel.id='life-insert';this.panel.hidden=true;
   this.panel.innerHTML='<aside><b></b><p></p></aside><button type="button" data-back></button>';
   const btn=this.panel.querySelector('button')!;
@@ -90,6 +92,7 @@ export class RescueFeed {
   const site=d.battle?.beat;
   if((site!=='guns'&&site!=='wreck')||this.shown.has(site)||d.waiting.length!==3)return false;
   this.site=site;this.shown.add(site);
+  this.fieldTime=d.elapsed;this.radio?.insert(site,0);
   this.t=0;this.skip=false;this.fx.visible=true;
   this.actors=d.waiting.map(u=>u.root);
   this.enemy=d.battle?.flankContact?.root;
@@ -106,7 +109,7 @@ export class RescueFeed {
    });
   }
   this.panel.querySelector('b')!.textContent=scripts[site].place;
-  this.panel.querySelector('p')!.textContent=scripts[site].first;
+  this.panel.querySelector('p')!.textContent=this.radio&&site==='wreck'?'':scripts[site].first;
   this.game.dataset.insert=site;this.panel.hidden=false;
   this.panel.querySelector('button')!.focus({preventScroll:true});
   battleAudio.flight(0,false,0);
@@ -117,6 +120,7 @@ export class RescueFeed {
   for(const {node,position,rotation} of this.parts){node.position.copy(position);node.rotation.copy(rotation);}
   for(const o of this.bars)o.visible=true;
   this.bars=[];this.actors=[];this.parts=[];this.enemy=undefined;
+  this.radio?.leaveInsert(this.fieldTime);
   this.site=undefined;this.panel.hidden=true;this.fx.visible=false;
   delete this.game.dataset.insert;
   return false;
@@ -129,7 +133,8 @@ export class RescueFeed {
   const impact=wreck?2.76:1.43,age=t-impact;
   const [x,y,z]=script.impact;
   const cue=(at:number)=>prev<at&&t>=at;
-  if(cue(script.cut))this.panel.querySelector('p')!.textContent=script.second;
+  this.radio?.insert(site,t);
+  if(cue(script.cut))this.panel.querySelector('p')!.textContent=this.radio?'':script.second;
   if(!wreck&&cue(.19))battleAudio.play('artillery',this.point,.79);
   if(cue(impact))battleAudio.play('explosion',this.point,.94);
   const cam=this.camera;

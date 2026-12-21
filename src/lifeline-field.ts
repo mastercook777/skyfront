@@ -2,7 +2,7 @@ import * as T from 'three';
 import {useScenario,walkable,groundY,type Point} from './map';
 import {corridor,rally,hub,contact,dist} from './lifeline-map';
 import {Director,type Valley,retakeWindow,showRepair} from './lifeline-director';
-import {valleyChinese as zh,TITLE,HUB,FIELD,current,persist,victory,checkpoint,type Save} from './lifeline-save';
+import {valleyChinese as zh,radioCut,TITLE,HUB,FIELD,current,persist,victory,checkpoint,type Save} from './lifeline-save';
 import {buildCorridor} from './lifeline-world';
 import {report} from './lifeline-story';
 import {menuPad} from './lifeline-pad';
@@ -26,6 +26,7 @@ export class LifelineField{
  readonly launch:boolean;
  private stage:ReturnType<typeof checkpoint>;
  director!:Director;
+ readonly radio?:InstanceType<Valley['ValleyComms']>;
  readonly feed?:InstanceType<Valley["RescueFeed"]>;
  readonly focus?:InstanceType<Valley["FlightFocus"]>;
  private instruments?:ReturnType<Valley['flightHud']>;
@@ -48,7 +49,8 @@ export class LifelineField{
    this.instruments=valley.flightHud(game,scope,this.target,this.hud,scene);
    this.focus=new valley.FlightFocus();
    const map=valley.build(scene);
-   this.feed=new valley.RescueFeed(scope,scene,game);
+   if(radioCut){game.dataset.radioCut='P05-R4';this.radio=new valley.ValleyComms(game,scope);}
+   this.feed=new valley.RescueFeed(scope,scene,game,this.radio);
    scope.own(useScenario(map.field));
    this.animate=(dt,travel=0)=>map.update(dt,travel,this.director);
   }else{scope.own(useScenario(corridor));this.animate=buildCorridor(scene);}
@@ -60,7 +62,7 @@ export class LifelineField{
   scope.own(()=>{this.ring.geometry.dispose();this.ring.material.dispose();});
  }
  start(army:Army,combat:Combat,territory:Territory,pilot:Point){
-  this.focus?.reset();this.tracked=undefined;
+  this.radio?.reset();this.focus?.reset();this.tracked=undefined;
   this.director=new Director(army,combat,territory,this.stage,p=>{
    this.stage=p;if(!this.replay)persist({...this.save,step:'field',safe:p});
   },this.valley);
@@ -81,6 +83,7 @@ export class LifelineField{
    this.ring.visible=false;this.instruments?.hide();clear();return;
   }
   if(d.outcome!=='playing'){
+   this.radio?.stop();
    clear();battleAudio.flight(0,false,0);this.ring.visible=false;this.instruments?.hide();
    this.hud.textContent='';this.game.dataset.final=d.outcome;this.end.hidden=false;
    for(const child of this.game.children)if(child instanceof HTMLElement&&child!==this.end)child.inert=true;
@@ -99,7 +102,7 @@ export class LifelineField{
     const skip=this.end.querySelector('button')!;
     skip.disabled=true;
     this.scope.later(()=>{skip.disabled=false;skip.focus();},750);
-    skip.onclick=()=>report(this.end,result,this.replay,d.stats);
+    skip.onclick=()=>{this.radio?.stop();report(this.end,result,this.replay,d.stats);};
    }
    return;
   }
@@ -151,6 +154,13 @@ export class LifelineField{
   const next=[phaseTitle+(hold&&!d.battle?.escort?'  /  '+d.wave+(zh?' / ':' OF ')+d.waves:'')+(this.instruments?'':'    ·    '+Math.ceil(combat.hp)+' HP'),title,hint,
    d.lost?zh?'罗丝  /  据点失联！恢复驻防，打通补给。':this.valley&&!d.garrison?'ROSE   /   Bring reserves from the convoy!':'ROSE   /   The line is down! Get infantry back in.':d.elapsed<this.until?call:''];
   if(this.instruments&&order){
+   if(this.radio){
+    // The voiced scenes replace the old parallel text exchange. Keep
+    // live tactical warnings, but never repeat a stale caption afterwards.
+    const spoken=this.radio.field(d,p,cargo,army.capacity,combat.hp);
+    if(!d.lost&&['convoy','guns','ridge','wreck','evac','home','exit'].includes(cue))next[3]='';
+    if(spoken){next[3]=spoken;this.until=0;}
+   }
    if(!next[3]&&d.rolling>0)next[3]=zh?'东货站  /  坦克出库，侧翼交给我们。':'EAST FREIGHT  /  Tank rolling out. We’ve got your flank.';
    this.instruments.update(d,combat,form,cargo,army.capacity,next[3],combat.hp>0&&combat.hp<combat.maxHp&&dist(p,hub)<7&&(d.linked||d.battle?.beat==='relay'&&d.garrison),
     {...order,title:next[1],hint:next[2]},p,camera);
@@ -160,7 +170,7 @@ export class LifelineField{
  }
  finale(dt:number,camera:T.PerspectiveCamera){
   if(this.director.outcome!=='won'||this.end.querySelector('article'))return false;
-  this.finalTime+=dt;const x=Math.min(50,this.finalTime*5.68);
+  this.finalTime+=dt;this.radio?.finale(this.finalTime);const x=Math.min(50,this.finalTime*5.68);
   this.animate(dt,x);const cx=this.valley?-51+x*.86:x*.73-21;
   camera.position.set(cx+12,18,31);camera.lookAt(cx,0,0);
   if(this.finalTime>=8.8)this.end.querySelector('button')?.click();
