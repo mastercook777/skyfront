@@ -1,3 +1,7 @@
+## Campaign · 072 cast
+
+- Confirmed the [three leads’ English and Chinese names](docs/narrative/CAMPAIGN.md#核心角色) and distinguished personal names from frame names and duty labels. No runtime or audio changes.
+
 ## Campaign PV · Listening room 03
 
 - [Compare B3, B4 and B5 with B](https://mastercook777.github.io/skyfront/pv-review/listening/sky.html) on the P4 carrier sequence. All three keep the first two cues and use new PeriTune excerpts for the crew's departure. Separate music review only.
