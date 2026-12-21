@@ -1,0 +1,242 @@
+{
+  "revision": "P04-R16-ASH-RUNWAY",
+  "reference": "ash.horizon.act4",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "openai/whisper-base.en": "911407f4214e0e1d82085af863093ec0b66f9cd6"
+  },
+  "lines": [
+    "The year was A.E. seventy-six.",
+    "History would remember it as…",
+    "the Airway War.",
+    "The first Aero Frames helped build our cities.",
+    "They carried our supplies.",
+    "They even saved lives.",
+    "Now, they had become",
+    "the most powerful weapons of our time.",
+    "And I…",
+    "I was one of the pilots who flew them."
+  ],
+  "selected": [
+    {
+      "seed": 26150112,
+      "guide": "ash.r6.wonder.part",
+      "cue": "The year was A. E. seventy-six.",
+      "asr": "The year was AE76.",
+      "match": 0.9860137701034546,
+      "hz": 124.23089410326126,
+      "entry": 129.4512528494036,
+      "ending": 106.19892449785604,
+      "seconds": 2.14,
+      "rests": [],
+      "score": 11.800187194312104
+    },
+    {
+      "seed": 26150131,
+      "guide": "ash.r6.wonder.part",
+      "cue": "History would remember it as... the Airway War.",
+      "asr": "History would remember it as The Airway War.",
+      "match": 0.9852815270423889,
+      "hz": 126.38748351162215,
+      "entry": 121.6646217376583,
+      "ending": 139.15571018604783,
+      "seconds": 2.96,
+      "rests": [
+        [
+          127,
+          189
+        ]
+      ],
+      "score": 11.862990972904068
+    },
+    {
+      "seed": 26150151,
+      "guide": "ash.r6.wonder.part",
+      "cue": "The first Aero Frames helped build our cities. They carried our supplies. They even saved lives.",
+      "asr": "The first arrow frames helped build our cities. They carried our supplies. They even saved lives.",
+      "match": 0.9913040399551392,
+      "hz": 132.36135200956784,
+      "entry": 158.1277753655184,
+      "ending": 127.09490520648885,
+      "seconds": 5.23,
+      "rests": [
+        [
+          225,
+          245
+        ],
+        [
+          365,
+          385
+        ]
+      ],
+      "score": 11.90099631137556
+    },
+    {
+      "seed": 26150171,
+      "guide": "ash.r6.wonder.part",
+      "cue": "Now... they had become the most powerful weapons of our time.",
+      "asr": "Now, they had become the most powerful weapons of our time.",
+      "match": 0.9907416105270386,
+      "hz": 127.49749443172298,
+      "entry": 117.33205007302476,
+      "ending": 107.50288808649984,
+      "seconds": 4.74,
+      "rests": [
+        [
+          86,
+          211
+        ]
+      ],
+      "score": 11.961121876438956
+    },
+    {
+      "seed": 26160208,
+      "guide": "ash.r6.wonder.part",
+      "cue": "And I... I was one of the pilots, who flew them.",
+      "asr": "And I... I was one of the pilots who flew them.",
+      "match": 0.9889942407608032,
+      "hz": 123.59325625599259,
+      "entry": 122.50503249994847,
+      "ending": 121.61101788324108,
+      "seconds": 3.94,
+      "rests": [
+        [
+          62,
+          164
+        ],
+        [
+          280,
+          319
+        ]
+      ],
+      "score": 11.424611814057728,
+      "breath": [
+        62,
+        164
+      ]
+    }
+  ],
+  "picture": [
+    95.14,
+    97.73,
+    100.85,
+    106.23,
+    114.48
+  ],
+  "firstEight": "ash.airway.act5",
+  "trials": [
+    {
+      "seed": 26160207,
+      "guide": "ash.r6.wonder.part",
+      "cue": "And I... I was one of the pilots... who flew them.",
+      "asr": "And I, I was one of the pilots who flew them.",
+      "match": 0.9850575923919678,
+      "hz": 135.2666131443026,
+      "entry": 130.36351070093295,
+      "ending": 120.72915563826686,
+      "seconds": 3.61,
+      "rests": [
+        [
+          50,
+          128
+        ],
+        [
+          239,
+          290
+        ]
+      ],
+      "score": 11.36219175097198,
+      "breath": [
+        50,
+        128
+      ]
+    },
+    {
+      "seed": 26160208,
+      "guide": "ash.r6.wonder.part",
+      "cue": "And I... I was one of the pilots, who flew them.",
+      "asr": "And I... I was one of the pilots who flew them.",
+      "match": 0.9889942407608032,
+      "hz": 123.59325625599259,
+      "entry": 122.50503249994847,
+      "ending": 121.61101788324108,
+      "seconds": 3.94,
+      "rests": [
+        [
+          62,
+          164
+        ],
+        [
+          280,
+          319
+        ]
+      ],
+      "score": 11.424611814057728,
+      "breath": [
+        62,
+        164
+      ]
+    },
+    {
+      "seed": 26160210,
+      "guide": "ash.r6.wonder.part",
+      "cue": "And I… I was one of the pilots... who flew them.",
+      "asr": "And I, I was one of the pilots who flew them.",
+      "match": 0.9882532358169556,
+      "hz": 143.7558903694415,
+      "entry": 130.14485681098787,
+      "ending": 138.07367699407445,
+      "seconds": 3.78,
+      "rests": [
+        [
+          59,
+          136
+        ],
+        [
+          247,
+          288
+        ]
+      ],
+      "score": 11.186168145370168,
+      "breath": [
+        59,
+        136
+      ]
+    }
+  ],
+  "starts": [
+    0.0,
+    2.59,
+    5.71,
+    11.09,
+    19.34
+  ],
+  "secondStart": 19.9,
+  "measured": {
+    "p04-r16-ash-runway/ash.runway.act5-clean.mp3": {
+      "lufs": -19.23,
+      "dbtp": -3.14
+    },
+    "p04-r16-ash-runway/ash.runway.bridge-clean.mp3": {
+      "lufs": -19.21,
+      "dbtp": -3.15
+    },
+    "p04-r16-ash-runway/ash.runway.act5-radio.mp3": {
+      "lufs": -19.23,
+      "dbtp": -3.17
+    },
+    "p04-r16-ash-runway/ash.runway.bridge-radio.mp3": {
+      "lufs": -19.2,
+      "dbtp": -3.17
+    }
+  },
+  "sha256": {
+    "p04-r14-ash-horizon/ash.horizon.act4-clean.mp3": "0b4ef758d5d921e31410e60a624aecbc2f70d86972853730feb19d530ed68f17",
+    "p04-r16-ash-runway/ash.runway.act5-clean.mp3": "6bc8495f62a6c316f3f293782e2f20a8cac850bfe8b5d4eefedf1695c3dc4c07",
+    "p04-r16-ash-runway/ash.runway.bridge-clean.mp3": "5b4b4dcc64b28f661715035a48b09d12011ad56ba74097e4a08098ca514d343c",
+    "p04-r14-ash-horizon/ash.horizon.act4-radio.mp3": "a795ba8fe4b66bc5a000e4c8431bf672923264abd5ea4f104e0d471f0c85fb13",
+    "p04-r16-ash-runway/ash.runway.act5-radio.mp3": "172a67cab35905ea4c8a054d1f7d6b3b7462f408b950d52165e396e5361aef0a",
+    "p04-r16-ash-runway/ash.runway.bridge-radio.mp3": "7b9edde02d1880d95836021531c69bc21f35592b90e2854a88e9454a59f29583"
+  },
+  "status": "Voice Lab only"
+}
