@@ -13,8 +13,8 @@ export function motion(army:boolean,t:number){
  const p=army?(t-106)/5:(t-100)/6;
  const close=smooth(t,army?106.14:100.28,army?gripTiming.lock:101.02);
  const up=army?0:smooth(t,gripTiming.raise,102.9);
- const reach=army?0:smooth(t,103.04,105.8);
- const unload=army?0:smooth(t,102.87,103.38);
+ const reach=army?0:smooth(t,103.68,105.8);
+ const unload=army?0:smooth(t,102.74,103.26);
  const travel=army?smooth(t,106.56,109.28):0;
  const near=army?1-travel:reach;
  const shove=Math.max(0,t-gripTiming.fire);
@@ -56,8 +56,9 @@ function digits(s:Stage,palm:T.Group,color:number,army:boolean){
  for(let i=0;i<5;i++){
   const thumb=i===4,scale=thumb?.71:[.94,1,.98,.88][i];
   const row:T.Group[]=[];hinges.push(row);
-  let anchor=group(palm,thumb?1.04:(i-1.5)*.57,thumb?-.66:.87,thumb?.24:.145);
-  if(thumb)anchor.rotation.set(.07,-.26,-1.09,'ZYX');
+  let anchor=group(palm,thumb?1.04:(i-1.5)*.57,thumb?(army?-.66:-.934):(army?.87:.939),thumb?(army?.24:.176):.145);
+  anchor.name='digit-'+i;
+  if(thumb)anchor.rotation.set(.07,army?-.26:0,army?-1.09:-1.61,'ZYX');
   for(let j=0;j<3;j++){
    const joint=group(anchor),len=knuckles[j]*scale;
    row.push(joint);
@@ -85,7 +86,7 @@ function digits(s:Stage,palm:T.Group,color:number,army:boolean){
    row.forEach((joint,j)=>{
     if(i===4){
      joint.rotation.x=[.2,.25,.18][j]+[1.21,.99,.39][j]*f;
-     joint.rotation.z=j?0:.06+.62*f;
+     joint.rotation.z=j?0:army?.06+.62*f:.021+.414*f;
     }else{
      if(army&&i===3){
       // Index stays outside the three load-bearing fingers, curling onto
@@ -95,7 +96,7 @@ function digits(s:Stage,palm:T.Group,color:number,army:boolean){
       joint.rotation.z=j?0:-.2025*(1-f);
       return;
      }
-     const curl=army?[1.55,1.04,1.25][j]:[1.51,.69,1.23][j];
+     const curl=army?[1.55,1.04,1.25][j]:[1.449,.615,1.155][j];
      joint.rotation.x=[.13,.115,.06][j]+f*(curl-.07)+.021*Math.sin(i+2*j)*(1-f)+travel*.017;
      joint.rotation.z=j?0:(1.5-i)*(.135-.132*f);
     }
@@ -363,6 +364,8 @@ export function grasp(army:boolean){
  const flex=digits(s,palm,color,army);
  const weapon=army?cannon(s,palm):null;
  const steel=army?null:girder(s);
+ palm.name='working-palm';
+ if(steel)steel.name='rescue-steel';
  const contact=new T.Vector3();
  const slings=steel?[-5.2,3.38].map(x=>{
   const point=group(steel,x,.38);
@@ -387,13 +390,13 @@ export function grasp(army:boolean){
   flex(m.grip,m.travel,m.squeeze);
   weapon?.(m,t);
   if(steel){
-   // The crane takes the weight as the fingers release. Hoist cables
-   // stay vertical while the freed beam swings out of the rescue path.
-   const held=motion(false,Math.min(102.92,Math.max(100.8,t)));
+   // Keep the web in palm coordinates through full extension. Release
+   // along the palm normal first, then hoist vertically above the fingertips.
+   const held=motion(false,Math.min(t,103.26));
    steel.rotation.set(held.pitch,held.yaw,held.roll,'ZYX');
-   contact.set(0,.206,.852).applyEuler(steel.rotation);
-   const haul=smooth(t,103.18,105.03);
-   steel.position.set(held.x+3.8*haul,held.y+7*haul,held.z-3*haul).add(contact);
+   const clear=smooth(t,103.26,103.68),haul=smooth(t,103.53,104.75);
+   contact.set(0,.206,.852+1.78*clear).applyEuler(steel.rotation);
+   steel.position.set(held.x,held.y+11.6*haul,held.z).add(contact);
    for(const {point,cable} of slings)point.getWorldPosition(cable.position);
   }
   const a=m.travel,b=m.near;

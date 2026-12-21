@@ -96,10 +96,10 @@ export function salute(t:number,near:boolean){
   tilt:side*(.19*(1-u)-.14*release+.002*kick+.033*follow)};
 }
 function friends(c:C,get:Get,t:number){
- if(t<128.96){
+ if(t<129.48){
   // Keep one shared eyeline. The camera passes a stanchion, with the
   // flight line moving more slowly than the pilots at the rail.
-  const u=smooth(t,124.34,129.06);
+  const u=smooth(t,124.34,129.6);
   c.drawImage(get('bayClean'),-96-68*u,-135,2150,1210);
   c.fillStyle='#13233e35';c.fillRect(0,0,1600,900);
   shadow(c,t,0);
@@ -111,7 +111,7 @@ function friends(c:C,get:Get,t:number){
   flare(c,356-396*u,97,632,.34+.13*Math.sin(u*Math.PI));
  }else if(t<130.46){
   // Cut out on the laugh, before the held expression becomes a pose.
-  const a=smooth(t,128.88,130.48);
+  const a=smooth(t,129.42,130.53);
   c.drawImage(get('CG13b'),-23-a*43,-13,1680,945);
   flare(c,402-a*112,107,534,.29-.13*a);
  }else if(t<131.91){
@@ -194,7 +194,9 @@ export function perform(c:C,n:number,t:number,get:Get){
  }else if(n===26){
   bay(c,get,t);
   const weight=smooth(t,141.74,142.39),resolve=smooth(t,142.7,143.53);
-  cel(c,get,'lift',t,431-28*weight-15*resolve,-17-26*weight-27*resolve,2.11);
+  // Let the insignia already painted on the helmet carry the cut.
+  const take=smooth(t,140,141.93);
+  cel(c,get,'lift',t,319+82*take-28*weight-15*resolve,-109+92*take-26*weight-27*resolve,2.43-.32*take);
   flare(c,183,26,760,.43);
   const glint=smooth(t,143.15,143.61);
   if(glint>0&&glint<1){

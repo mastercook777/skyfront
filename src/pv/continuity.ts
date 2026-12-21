@@ -11,18 +11,19 @@ function gleam(c:C,x:number,y:number,r:number,col:string,alpha:number){
 }
 export function morning(c:C,n:number,p:number,get:Get){
  const elapsed=n===2?p*5:n===3?5+5*p:n===5?14+5.67*p:4+p*6;
- const x=-(18+elapsed*10),y=n===2?-188+171*smooth(p):n===3?-17-104*p:-134;
+ const x=-(18+elapsed*10),y=n===2?-188+171*smooth(p):n===3?-17-86*p:-134;
  c.drawImage(get('dawn'),x,y,1890,1063);
  gleam(c,87,201,676,'#ffe8b7',n===2?.16+.53*Math.sin(p*Math.PI):.24);
 }
-// One uninterrupted tracking pass. The optical axis follows the cabin above
-// the wing so the glint on the windows leads into the corresponding seat.
+// Long lens from a parallel flight. Keep one attitude and let the nose
+// overtake the camera. No dolly through the wing or artificial banking.
 export function flyby(c:C,p:number,get:Get){
- const art=get('passenger'),u=smooth(p,.19,1);
- const zoom=.38+.62*p+1.14*p*p*p;
- const x=277+910*p+207*u,y=567-207*p-23*u;
- c.save();c.translate(x,y);c.rotate(.1-.116*u);c.scale(zoom,zoom);
- c.translate(-900,-451);
+ const art=get('passenger');
+ const zoom=.49/(1-.353*p);
+ // Camera accelerates to match the cabin. The wingtip settles on
+ // the left third where the next view finds it through the window.
+ const x=-379+2317*p-924*p*p,y=656-348*p+212*p*p;
+ c.save();c.translate(x,y);c.scale(zoom,zoom);c.translate(-900,-451);
  c.drawImage(art,0,0);
  // Hub, intake and spinner axes stay in the drawing's perspective.
  for(const [x,y,w,h] of [[569,326,33,46],[862,426,35,49],[1350,636,31,47],[1546,715,28,41]]){
@@ -35,11 +36,11 @@ export function flyby(c:C,p:number,get:Get){
   }
   c.fillStyle='#302e3a';c.beginPath();c.arc(0,0,.18,0,7);c.fill();c.restore();
  }
- const flare=smooth(p,.69,.987);
+ const flare=smooth(p,.62,.98);
  gleam(c,1235-562*flare,364+169*flare,48+164*flare,'#ffdda3',.15+.85*flare);
  gleam(c,68,107,30,'#ffe4ba',Math.pow(Math.max(0,Math.cos(p*24)),18));
  c.restore();
- gleam(c,932,493,854,'#ffebbd',.6*flare);
+ gleam(c,1130,482,749,'#ffebbd',.32*flare);
 }
 export function onDeck(c:C,get:Get,p:number){
  const u=smooth(p,.42,1),z=1.37-.29*u;

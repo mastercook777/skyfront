@@ -84,6 +84,11 @@ export class ReviewStems{
    if(/\/(plates|p5)\//.test(path))await this.load(path.replace(/\/(plates|p5)\//,'/r2/'),job);
   }
  }
+ get launchAir(){
+  if(this.index!==6)return;
+  const path=this.parts(this.index,this.requested).find(part=>part.bus==='air')?.path;
+  return path?this.cache.get(path)?.buffer:undefined;
+ }
  private release(key:string,v:Voice){
   const now=this.ctx.currentTime;
   v.level.gain.cancelScheduledValues(now);

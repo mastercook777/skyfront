@@ -735,7 +735,7 @@ function finishEntryMetrics(){
  game.dataset.sortiePerf=JSON.stringify({frames:entryFrames.length,frameP50:stat(entryFrames,.5),frameP95:stat(entryFrames,.95),renderCpuP95:stat(entryCpu,.95),maxFrame:Math.round(Math.max(0,...entryFrames)),drawCallsP50:stat(entryCalls,.5),trianglesP50:stat(entryTriangles,.5),pixelRatio:renderer.getPixelRatio(),bufferBefore:entryHandoffSize,bufferAfter:renderer.domElement.width+'x'+renderer.domElement.height,mobile:matchMedia('(pointer:coarse)').matches,deferredResizes:entryResizeCount});
 }
 function syncSortieMix(){const enabled=el<HTMLInputElement>('soundEnabled').checked,volume=Number(el<HTMLInputElement>('soundVolume').value)/100;liveSortie.setMix(enabled,volume,commsDucking?.55:1);comms?.setMix(enabled,volume);}
-function beginLiveSortie(direct=false){clearInput();battleAudio.stopPreview();battleAudio.flight(0,false,0);syncSortieMix();entryWarm=false;prepareEntryQuality();battleBoundary.update(0,0,false);delete game.dataset.sortiePerf;liveSortie.begin(direct,direct?scope.departureLink:undefined);if(direct)scope.departureLink=undefined;if(!entryScenery){entryScenery=createEntryScenery();scene.add(entryScenery);}if(!entryWake)entryWake=new LiveEntryWake(scene);entryScenery.visible=true;for(const n of Array.from(game.children))if(n instanceof HTMLElement&&n.id!=='viewport'&&n!==liveSortie.root)n.inert=true;}
+function beginLiveSortie(direct=false,catapult=false){clearInput();battleAudio.stopPreview();battleAudio.flight(0,false,0);syncSortieMix();entryWarm=false;prepareEntryQuality();battleBoundary.update(0,0,false);delete game.dataset.sortiePerf;liveSortie.begin(direct,direct?scope.departureLink:undefined,catapult);if(direct)scope.departureLink=undefined;if(!entryScenery){entryScenery=createEntryScenery();scene.add(entryScenery);}if(!entryWake)entryWake=new LiveEntryWake(scene);entryScenery.visible=true;for(const n of Array.from(game.children))if(n instanceof HTMLElement&&n.id!=='viewport'&&n!==liveSortie.root)n.inert=true;}
 function drawLiveEntry(t:number,now:number){
  renderer.getSize(viewportSize);const aspect=viewportSize.x/Math.max(1,viewportSize.y),targetHalf=frustumTarget(),altitude=cityFlightHeight(pilot.x,pilot.z,config.altitude),p=liveEntryPose(t,pilot,altitude,targetHalf,aspect,weakPerspective);
  half=p.half;perspectiveCamera.fov=p.fov;updateCameraFrustum(aspect);camera=weakPerspective?perspectiveCamera:orthoCamera;camera.position.set(p.camera.x,p.camera.y,p.camera.z);camera.lookAt(p.camera.cx,p.camera.ty,p.camera.cz);
@@ -1280,7 +1280,9 @@ if(mechVisual.review){
 lockDisplay.prewarm(renderer);
 if(life){
  el('statusMode').textContent='LIFELINE';
- if(life.launch)beginLiveSortie();else{syncSortieMix();liveSortie.startFieldMusic();}
+ const cut=story?.pvReview?route.searchParams.get('pvLaunch'):null;
+ if(life.launch&&cut!=='skip')beginLiveSortie(false,cut==='catapult');
+ else{syncSortieMix();liveSortie.startFieldMusic();}
 }else if(campaignF0){/* explicit isolated entry above */}else if(resultSample)sampleReport('victory',false);
 else if(demoCargo)enterMode('match');
 else if(hubRequested){for(const key of ['deploy','army','rival'])entryUrl.searchParams.delete(key);try{if(!scope.runtime)history.replaceState(history.state,'',entryUrl);}catch{}if(hubSetup)deployDeck(hubSetup.cards,hubSetup.opponent,true,rematch?.enemy);else openDeck();}

@@ -71,7 +71,11 @@ export class Journal{
   }catch{return false;}
  }
 }
-const journal=new Journal(undefined,valleyReview?VALLEY_KEY+journalSuffix:pvReview?PV_KEY:LIFE_KEY);
+// The two-shot screening starts on Red Span. Its temporary journal never
+// overwrites either a normal campaign or a complete PV review.
+export const screening=pvReview&&new URL(location.href).searchParams.get('cut')==='handoff';
+const journal=screening?new Journal(()=>sessionStorage,PV_KEY+'.handoff'):
+ new Journal(undefined,valleyReview?VALLEY_KEY+journalSuffix:pvReview?PV_KEY:LIFE_KEY);
 export const current=()=>journal.read();
 export function persist(s:Save){
  if(journal.write(s)){document.getElementById('life-unsaved')?.remove();return true;}

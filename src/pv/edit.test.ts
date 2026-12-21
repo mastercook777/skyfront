@@ -132,7 +132,14 @@ it('cues the three approved masters only in Studio and matches both caption trac
  expect(b.slice(10,18).map(x=>+x.start.toFixed(2))).toEqual([48.36,50.22,53.9,56.93,60.32,62.62,67.52,70.53]);
  expect(a[23].end).toBeCloseTo(74.2);
  expect(b[17].end).toBeCloseTo(a[23].end);
- expect(a.slice(24)).toEqual(en.slice(24));expect(b.slice(18)).toEqual(zh.slice(18));
+ const war=a.filter(l=>l.id.startsWith('en.05.'));
+ expect(war[0].end-war[0].start).toBeGreaterThan(2.5);
+ expect(war[2].start).toBeLessThan(100);
+ expect(war[2].end).toBeGreaterThan(100);
+ expect(war[5].end).toBeLessThan(106);
+ expect(war[6].start).toBeGreaterThanOrEqual(106);
+ expect(war[8].start-war[7].end).toBeGreaterThan(1.5);
+ expect(a.slice(24).filter(l=>!l.id.startsWith('en.05.'))).toEqual(en.slice(24).filter(l=>!l.id.startsWith('en.05.')));expect(b.slice(18)).toEqual(zh.slice(18));
 });
 
 it('does not retrigger the final syllable when the narration ends just before its picture out point',async()=>{

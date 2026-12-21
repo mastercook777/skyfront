@@ -170,6 +170,20 @@ export function air(s:Stage,parent=s.world,distant=false){
   for(const [y,z,r,d] of [[2.8,-9.48,.212,2.37],[3.09,-9.72,.051,2.24]]){
    box(w,r>.06?trim:pearl,.149,y,z,.064,r,d,0);
   }
+  // APU, aft pressure bulkhead fairing, rear service hatches and stripe.
+  if(!distant){
+   if(k===1){
+    tube(g,silver,0,.887,-11.425,.146,.235,pi/2);
+    tube(g,0x212733,0,.887,-11.553,.106,.031,pi/2);
+    s.hull(tail,trim,[[2.38,.159,1.194,.905],[2.61,.148,1.126,1.053]],18);
+   }
+   beam(w,0x6a8199,.331,.516,-9.15,.61,.083,-7.16,.021);
+   for(let i=0;i<4;i++){
+    const z=-2.82+.92*i;
+    plate(w,0x314664,.579,-1.423,z,.23,.027,.72,0,0,.29);
+    plate(w,0x738795,.582,-1.439,z,.164,.016,.639,0,0,.29);
+   }
+  }
   const stab=group(w,0,.87,-8.71);stab.rotation.set(0,1.57,.108,'ZXY');
   s.hull(stab,pearl,[[0,1.37,.17,0],[3.85,.63,.089,.02,1.24],[4.74,.439,.028,.04,1.53]]);
   for(const x of [3.61,7.31]){
@@ -192,6 +206,12 @@ export function air(s:Stage,parent=s.world,distant=false){
    plate(pod,0x54617a,0,-.782,-.09,.226,.043,.76);
    for(let j=0;j<7;j++)box(pod,0x1b3143,0,-.807,-.36+.081*j,.168,.021,.029);
    plate(pod,0xd89c31,.758,-.193,.25,.014,.146,.286,0,0,-.24);
+   s.hull(pod,0x8394a2,[[-1.96,.518,.518,0],[-1.86,.552,.552,0],[-1.67,.59,.59,0]],32);
+   tube(pod,0x101e2f,0,0,-1.965,.461,.024,pi/2);
+   for(let i=0;i<24;i++){
+    const a=pi*i/12;
+    box(pod,i%3?0x474f59:0x696d73,.358*Math.sin(a),.358*Math.cos(a),-1.985,.056,.189,.032,0,0,-a+.2);
+   }
    s.hull(pod,dark,[[-2.23,.061,.061,0],[-2,.255,.255,0],[-1.94,.27,.27,0]],24);
    for(let j=0;j<24;j++){
     const a=j*pi/12;
@@ -236,23 +256,38 @@ export function airways(){
  };
  return s;
 }
+// Twin-engine patrol craft. Viewed from astern, their planforms and
+// paired variable nozzles have to resolve against the transport's wings.
 function jet(s:Stage,k:number){
- const g=group(s.world);
- s.hull(g,0x687589,[[-4,.01,.01,0],[-3.95,.94,.53,0],[1,.67,.47,0],[5,0,0,0]]);
- s.orb(g,glass,0,.41,1,.43,.32,1.4);
+ const g=group(s.world),{box,tube}=s;
+ s.hull(g,0x6a8095,[[-4,.29,.13,.13],[-2.22,1.04,.51,0],[.45,.91,.59,0],[2,.54,.53,.03],[3.72,.29,.24,.01],[5,.015,.02,-.04]],20);
+ s.hull(g,glass,[[.21,.16,.04,.51],[1.21,.42,.38,.49],[2.1,.39,.31,.44],[2.96,.19,.06,.36]],16);
  for(const a of sides){
-  s.box(g,0x52657a,a*2,0,-1,4,.19,1.64,0,a*.58);
-  s.box(g,0x434f5c,a*.88,.68,-3,.18,1.76,1.18,-.47,0,-a*.3);
-  const nacelle=group(g,a*.48,0,0);
-  s.hull(nacelle,0x334153,[[-4.18,.33,.33,0],[-3.65,.46,.46,0],[-2,.5,.46,0],[1.55,.45,.31,-.13],[1.72,.34,.24,-.15]]);
-  for(let i=0;i<4;i++)s.tube(nacelle,i%2?0x202938:0x7a8188,0,0,-4.17+i*.114,.371+i*.02,.073,pi/2);
-  s.box(g,0x364557,a*1.48,0,-3.47,2.16,.094,.85,0,a*.41);
-  s.box(g,0x899499,a*2.89,.102,-1.84,1.57,.029,.12,0,a*.58);
-  s.box(g,0x354355,a*1.01,1.22,-3.31,.19,.15,1.16,-.47,0,-a*.3);
-  s.tube(g,-0xffbe83,a*.48,0,-4.22,.295,.07,pi/2);
-  s.orb(g,-0xffedc9,a*.48,0,-4.9,.2,.18,1);
+  const side=group(g);side.scale.x=a;
+  const foil=group(side);foil.rotation.y=pi/2;
+  s.hull(foil,0x63798e,[[.5,2.28,.17,.04,.24],[1.31,1.8,.138,.06,.65],[3.19,.97,.083,.018,1.47],[4.56,.55,.033,.012,2.12]],12);
+  s.hull(foil,0x455268,[[.64,1.12,.097,.032,3.07],[1.8,.89,.063,.045,3.44],[2.7,.4,.03,.053,3.96]]);
+  const fin=group(side,.77,.23,-2.66);
+  fin.rotation.set(-pi/2,0,-.28,'ZXY');
+  s.hull(fin,0x516778,[[0,.15,1.31,-.35],[.66,.107,.91,0],[1.77,.058,.54,.62],[1.82,.02,.51,.67]]);
+  s.hull(fin,0xc39450,[[1.52,.074,.64,.49],[1.62,.072,.59,.55]]);
+  s.beam(side,0x9fbdca,1.14,.105,1.27,4.56,.022,-1.56,.037);
+  s.beam(side,0x293f59,1.21,.07,-2.44,4.53,.009,-2.67,.034);
+  s.plate(side,0x354259,4.54,.008,-2.18,.12,.116,1.55);
+  s.orb(side,a>0?-0xff5947:-0x6dfdd9,4.54,0,-2.88,.05,.054,.093);
+  const pod=group(side,.54,-.07,0);
+  s.hull(pod,0x374758,[[-4.12,.384,.384,0],[-3.62,.49,.49,0],[-1.4,.55,.53,0],[1.43,.44,.32,-.12],[1.82,.34,.25,-.18]],20);
+  for(let i=0;i<4;i++)tube(pod,i%2?0x202938:0x8392a0,0,0,-4.17+i*.114,.396+i*.026,.077,pi/2);
+  for(let j=0;j<16;j++){
+   const b=j*pi/8;
+   box(pod,0x89969c,.376*Math.sin(b),.376*Math.cos(b),-4.15,.103,.041,.23,0,0,-b);
+  }
+  tube(pod,0x1b2530,0,0,-4.185,.351,.109,pi/2);
+  tube(pod,-0xfaa466,0,0,-4.245,.281,.032,pi/2);
+  s.orb(pod,-0xffedc9,0,0,-4.375,.16,.16,.26);
  }
- g.scale.setScalar(.83);g.rotation.y=pi;return g;
+ g.name=k<0?'escort-port':'escort-starboard';
+ g.scale.setScalar(.73);g.rotation.y=pi;return g;
 }
 export function flyover(n:number){
  const s=new Stage(n===16),a=air(s),escorts=n===16?sides.map(k=>jet(s,k)):[];
@@ -262,7 +297,14 @@ export function flyover(n:number){
   const plume=group(trails,k*x,-1.37+.099*x,0);
   s.hull(plume,mist,[[-128,.37,.37,0],[-36,.174,.174,0],[-13,.046,.046,0],[-6,.001,.001,0]],10);
  }
- s.fill.groundColor.set(n===16?0x617691:0xabbec8);
+ if(n===16){
+  s.key.position.set(-8,11,2);s.key.intensity=3.17;
+  const rim=new T.DirectionalLight(0x9cbeda,1.47);
+  rim.position.set(8,-2,-9);s.scene.add(rim);
+  s.scene.fog=new T.FogExp2(0x6784a8,.008);
+  s.wakeOpacity(.156);
+ }
+ s.fill.groundColor.set(n===16?0x758ca7:0xabbec8);
  s.animate=p=>{
   const turn=n===16?smooth(p,.51,1):0,z=n===16?7-41*p:-19+32*p+38*p*p;
   if(n===3){
@@ -275,8 +317,10 @@ export function flyover(n:number){
    return;
   }
   a.position.set(-2+6*p+turn*9,5+.8*p,z);a.rotation.set(.035,pi-.14-turn*.55,.085-turn*.49);
-  s.look(-3*p,0,0,a.position.x*.66,4.4-1.1*p,z-3,62-24*p);
-  escorts.forEach((g,i)=>{const k=sides[i];g.position.set(k*(34-23*smooth(p,.06,.61))+a.position.x,3.6+2*i,z+11-15*p);g.rotation.z=-.3*turn});
+  s.look(-3*p,0,0,a.position.x*.76,4.4-.6*p,z-3,62-21*p);
+  escorts.forEach((g,i)=>{const k=sides[i];const join=smooth(p,.09+i*.08,.71+i*.12);
+   g.position.set(k*(25-13.33*join)+a.position.x+(i?.9:-3.9)*turn,1.47+2.04*i+.58*join-1.74*i*turn,z+6.5-6*p+i*1.47);
+   g.rotation.set(.018,pi-.14-.42*turn+k*.22*(1-join),k*.26*(1-join)-.38*turn,'YXZ')});
  };
  return s;
 }

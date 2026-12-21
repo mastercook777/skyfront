@@ -74,15 +74,15 @@ function hubWatchdog(owner:SceneScope){
 }
 // Keep the actual outgoing Hub visible through the mount, then dissolve it
 // only once the moving sortie has produced its first real frame.
-function departureCover(owner:SceneScope){
- const cover=captureHub(owner,styles);if(!cover)return null;
+function departureCover(owner:SceneScope,rail?:SceneScope['pvRail']){
+ const cover=rail?.cover??captureHub(owner,styles);if(!cover)return null;
  // Keep the sky attached across the body replacement. Detaching even
  // for a moment would restart its compositor timeline at mount.
- if(cover.dataset.source==='sky')root.append(cover);else document.body.append(cover);
+ if(rail||cover.dataset.source==='sky')root.append(cover);else document.body.append(cover);
  root.dataset.runtimeDepartureSource=cover.dataset.source??'hub-frame';
  let closed=false,timer=0;
- const remove=()=>{if(closed)return;closed=true;clearTimeout(timer);observer.disconnect();cover.remove();delete root.dataset.runtimeDeparture;};
- const observer=new MutationObserver(()=>{if(root.dataset.sceneTransit==='revealed'&&!closed){cover.dataset.state='revealed';if(!timer)timer=window.setTimeout(remove,820);}});
+ const remove=()=>{if(closed)return;closed=true;clearTimeout(timer);observer.disconnect();rail?.release();cover.remove();delete root.dataset.runtimeDeparture;};
+ const observer=new MutationObserver(()=>{if(root.dataset.sceneTransit==='revealed'&&!closed){cover.dataset.state='revealed';rail?.release();if(!timer)timer=window.setTimeout(remove,820);}});
  observer.observe(root,{attributes:true,attributeFilter:['data-scene-transit']});
  return {cover,remove};
 }
@@ -108,8 +108,10 @@ async function navigate(route:URL){
  const hubDeparture=root.dataset.runtimeDeparture==='waiting'&&(scene==='battle'||scene==='harbor');
  let departure:ReturnType<typeof departureCover>=null;
  try{
-  if(scope?.departureLink&&!scope.departureLink.skipped&&hubDeparture){
-   departure=departureCover(scope);
+  const rail=scene==='battle'&&root.dataset.runtimeScene==='story'&&route.searchParams.get('pvLaunch')==='catapult'?scope?.pvRail:undefined;
+  if(scope&&(rail||scope.departureLink&&!scope.departureLink.skipped&&hubDeparture)){
+   departure=departureCover(scope,rail);
+   if(rail)root.dataset.runtimeDeparture='cover';
    // Submit the layers before any synchronous work, including scene disposal.
    if(departure)await new Promise<void>(resolve=>{
     const timer=window.setTimeout(resolve,125);
@@ -136,7 +138,7 @@ async function navigate(route:URL){
   await p.mount(owner,route);
   if(!owner.active)return;
   if(scene==='hub'){hubWatchdog(owner);if(productionCommsProfile().enabled)void import('./live-comms').then(m=>m.prewarmComms(owner)).catch(()=>{});}
-  else if(scene==='opening'||!route.searchParams.has('deploy')&&document.getElementById('game')?.dataset.simBuild!=='link')revealScene();
+  else if(!rail&&(scene==='opening'||!route.searchParams.has('deploy')&&document.getElementById('game')?.dataset.simBuild!=='link'))revealScene();
   owner.later(revealScene,18000);
  }catch(e){if(!scope)link?.dispose();delete root.dataset.runtimeWaiting;departure?.remove();delete root.dataset.runtimeDeparture;if(nodes)for(const el of nodes)el.remove();if(swapped){scope?.dispose();scope=null;void import('./hub-music').then(m=>m.stopReadyRoom(false,.05)).catch(()=>{});}recover(route,e);}
  finally{busy=false;}

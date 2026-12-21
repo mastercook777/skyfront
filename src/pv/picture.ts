@@ -216,7 +216,7 @@ export class Picture{
    plate('cloud',-410-847*p,614-335*Math.sin(p*3),2920,1643,.21);
   }
   if(pass&&n===4&&p<.19){
-   c.save();c.globalAlpha=1-smooth(p,0,.19);light(c,940,493,865,'#ffebbdad');c.restore();
+   c.save();c.globalAlpha=1-smooth(p,0,.19);light(c,1130,482,749,'#ffebbd51');c.restore();
   }
   if(pass&&n===23){
    plate('cloud',-180-577*p,311+61*p,2480,1395,.42);
@@ -260,7 +260,16 @@ export class Picture{
   if(n===14&&!pass)board(c,p);
   if(n===15&&!pass)for(let j=0;j<15;j++){c.strokeStyle='#1b2c37';c.lineWidth=18;c.beginPath();c.ellipse(57+26*j,65*j-41,29,61,-.36,0,7);c.stroke()}
   if(n===17&&!pass)light(c,891,431,940,'#ff9e54'+Math.floor(252*Math.exp(-Math.abs(p-.28)*24)).toString(16).padStart(2,'0'));
-  if(n===18){c.fillStyle='#000';c.fillRect(0,0,1600,900);c.globalAlpha=smooth(p,0,.35);label(c,titles.date,800,365,51,'#ffcf93');c.globalAlpha=smooth(p,.39,.75);label(c,titles.war,800,470,73);c.globalAlpha=1}
+  if(n===18||(pass&&n===19&&t<100.84)){
+   const modern=!!this.review;
+   c.save();
+   c.globalAlpha=n===19?1-smooth(t,100,100.63):1;
+   c.fillStyle='#000';c.fillRect(0,0,1600,900);
+   c.globalAlpha=n===19?1-smooth(t,100,100.46):smooth(p,0,modern?.115:.35);
+   label(c,titles.date,800,365,51,'#ffcf93');
+   c.globalAlpha=n===19?1-smooth(t,100.1,100.84):modern?smooth(p,.74,.957):smooth(p,.39,.75);
+   label(c,titles.war,800,470,73);c.restore();
+  }
   if(n===19&&!pass)light(c,213,135,813,'#ffbb609f');
   if(pass&&(n===20||n===21)){
    for(const at of [109.58,111.7,113.68,113.96,114.49]){
@@ -293,17 +302,16 @@ export class Picture{
    c.fillStyle='#213948';c.beginPath();c.moveTo(0,492);c.lineTo(595,604);c.lineTo(692,900);c.lineTo(0,900);c.fill();
    line(c,0,503,580,614,'#75cad9',6);light(c,411,596,312,'#75e4ff5f');
   }
-  if(n===26){
+  if(n===26&&!pass){
    if(p<.42){
     const f=smooth(p,0,.34);
     c.save();
-    const mark=pass?smooth(p,0,.157):f;
-    if(pass)c.globalAlpha=1-smooth(p,.075,.157);
-    if(!pass){plate('ash',702,47,626);cap(c,631,749-263*smooth(p,.19,.42),1.16)}
+    const mark=f;
+    plate('ash',702,47,626);cap(c,631,749-263*smooth(p,.19,.42),1.16);
     c.fillStyle='#162c48';c.fillRect(0,0,1600-1183*mark,900);
     stampInsignia(c,800-593*mark,392,589-365*mark,'#f2f4f9');
     label(c,'0 7 2',800-593*mark,680-129*mark,54);c.restore();
-   }else if(!pass)for(let i=0;i<5;i++)if(p>.46+i*.061)light(c,496+i*145,191,92,'#5feaff87');
+   }else for(let i=0;i<5;i++)if(p>.46+i*.061)light(c,496+i*145,191,92,'#5feaff87');
   }
   if(n===28){
    if(p<.51){

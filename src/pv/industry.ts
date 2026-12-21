@@ -58,6 +58,17 @@ export function enginePass(){
   if(i%3===0)box(motor,0x4a5560,1.52*Math.cos(a),1.52*Math.sin(a),-.66,.1,.17,1.12,0,0,a);
  }
  s.orb(motor,0x94a2ae,0,0,1.44,.36,.36,.48);
+ // Machined inlet lip, fan track, cowling latches and the two service lines.
+ s.hull(motor,0xc7d4d9,[[1.14,1.66,1.66,0],[1.44,1.64,1.64,0],[1.52,1.57,1.57,0],[1.49,1.49,1.49,0],[1.39,1.46,1.46,0]],56);
+ for(let i=0;i<36;i++){
+  const a=i*pi/18;
+  box(motor,0x6a7880,1.656*Math.cos(a),1.656*Math.sin(a),.6,.027,.021,.94,0,0,a);
+  if(i%6===0)s.plate(motor,0xd6a252,1.65*Math.cos(a),1.65*Math.sin(a),.92,.044,.13,.17,0,0,a);
+ }
+ for(const y of [-.25,.19]){
+  s.beam(motor,rim,1.41,y,-1.74,1.56,y,-.14,.048);
+  s.beam(motor,ochre,1.56,y,-.14,1.55,y+.46,.09,.052);
+ }
  for(let i=0;i<5;i++)tube(motor,0x647683,0,0,-.88-i*.29,1.51-i*.046,.055,pi/2);
  for(const k of sides){
   box(lift,iron,k*1.18,1.38,0,.25,.87,.33);
@@ -70,10 +81,13 @@ export function enginePass(){
  box(lift,ochre,0,-1.91,0,4.44,.48,1.54);
  for(let j=-4;j<=4;j++)box(lift,iron,j*.48,-1.9,.78,.2,.45,.03,0,0,-.43);
  s.animate=p=>{
-  const x=1-smooth(p,.02,.58);
+  const x=1-smooth(p,.02,.48);
+  const settle=Math.max(0,p-.685);
+  const weight=.056*Math.sin(settle*62)*Math.exp(-22*settle);
+  motor.rotation.z=.019*Math.sin(Math.PI*x)-weight*.4;
   s.look(0,0,16,0,0,0);
   bay.position.x=-2.7*x-.08;
-  lift.position.y=-.3-2.1*(1-smooth(p,.19,.71));
+  lift.position.y=-.3-2.1*(1-smooth(p,.19,.69))+weight;
  };
  return s;
 }

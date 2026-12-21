@@ -2,6 +2,11 @@
 
 - [Read the 11-line cut](https://mastercook777.github.io/skyfront/lifeline-script/d02.html). Campaign priorities now focus on phone play, restrained comms and a second mission testing first-clear choices. Text review only.
 
+## v0.5.440 — Campaign PV · From cockpit to catapult
+
+- [P7 film](https://mastercook777.github.io/skyfront/pv-review/p7/skyfront-p7.mp4) · [Play from Red Span](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&cut=handoff). Follow the wing into a registered cabin view. Rebuild the patrol pair, engine fittings and carrier stance. The crane takes the load before the hand withdraws. Extend the English date cue and let the helmet carry 072.
+- Hand the live PV to the actual launch rail, climb and descent. Skip goes to field control. Keep the two-shot session separate from saved campaign progress.
+
 ## v0.5.439 — Campaign PV · The coast and the flight line
 
 - [Play P6](https://mastercook777.github.io/skyfront/pv-review/p6/skyfront-p6.mp4) or [review the seven acts](https://mastercook777.github.io/skyfront/campaign-pv.html#record). A continuous airliner pass leads into the cabin. New relief art anchors the airways, and the pressure wave reaches shore with the existing delayed blast.
