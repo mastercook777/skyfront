@@ -35,7 +35,7 @@ function prepare(scene:Scene){
 }
 function hint(route:URL){
  const scene=destination(route);if(!scene)return;
- void prepare(scene).then(p=>{if((scene==='battle'||scene==='harbor')&&root.dataset.runtimeScene==='hub'){void warmStyles(scene,p).catch(()=>{});return;}for(const s of p.styles){if(!s.href||document.head.querySelector('link[data-runtime-hint="'+s.href+'"]'))continue;const link=document.createElement('link');link.rel='prefetch';link.href=s.href;link.dataset.runtimeHint=s.href;document.head.append(link);}}).catch(()=>{});
+ void prepare(scene).then(p=>{if((scene==='battle'||scene==='harbor')&&(root.dataset.runtimeScene==='hub'||(scene==='battle'&&root.dataset.runtimeScene==='story'&&new URL(location.href).searchParams.get('preview')==='lifeline-pv'))){void warmStyles(scene,p).catch(()=>{});return;}for(const s of p.styles){if(!s.href||document.head.querySelector('link[data-runtime-hint="'+s.href+'"]'))continue;const link=document.createElement('link');link.rel='prefetch';link.href=s.href;link.dataset.runtimeHint=s.href;document.head.append(link);}}).catch(()=>{});
 }
 async function loadStyles(p:Presentation){
  const nodes:HTMLElement[]=[],jobs:Promise<void>[]=[];

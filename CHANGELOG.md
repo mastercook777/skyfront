@@ -1,3 +1,7 @@
+## v0.5.441 — Keep the field available through a site update
+
+- The Lifeline PV loads the matching field code and prepares inactive battle styles when the story opens. A deployment during the flight can no longer strand a warmed player at an obsolete late script URL. The field still mounts only at launch.
+
 ## Voice Lab · P04-R14-ASH-HORIZON
 
 - [Hear Act IV in the P7 cut](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r14) or [listen to the dry recording](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R14-ASH-HORIZON). The approved voice sample returns over the Inland Sea. Both subtitle tracks leave the flash and the delayed impact clear.

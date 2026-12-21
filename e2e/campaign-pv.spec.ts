@@ -371,6 +371,9 @@ test('P7 starts at Red Span with isolated progress and one live departure',async
   await page.locator('#life-story button').tap();
  }else{
   await expect(page.locator('#life-story canvas')).toHaveAttribute('data-shot','28',{timeout:30000});
+  // Retire the previous build after the film starts, as Pages does
+  // during a publish. No matching late request should be necessary.
+  await page.route(/\/assets\/lifeline-field-[^/]+\.js/,route=>route.fulfill({status:404}));
   await expect(page.locator('#runtime-departure[data-source=pv] canvas')).toBeVisible({timeout:32000});
   await expect(game).toHaveAttribute('data-sortie-source','pv-catapult',{timeout:30000});
  }

@@ -47,6 +47,10 @@ export function mountStory(scope:SceneScope,route:URL,film?:string){
  if(save.step==='report'){report(root,save,false);menuPad(scope,root);return;}
  prefetchScene(FIELD);
  if(pvReview&&!film){
+  // A Pages deploy may retire hashed chunks during the 175-second film.
+  // Keep the matching module in this document. Do not construct a field
+  // or a second renderer until the normal launch checkpoint.
+  void import('./lifeline-field').catch(()=>{});
   const fallback=()=>{if(scope.active)chartIntro(scope,root,save,go)};
   // Keep the existing skippable chart local if the edit chunk cannot load.
   root.innerHTML='<article>072 &nbsp; / &nbsp; CONNECTING…</article><button data-back>SKIP ›</button>';
