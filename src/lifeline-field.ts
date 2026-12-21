@@ -79,7 +79,8 @@ export class LifelineField{
  update(p:Point,form:number,army:Army,combat:Combat,camera:T.Camera,clear:()=>void){
   const d=this.director;
   if(this.frozen)return;
-  if(combat.hp>0&&this.feed?.begin(d)){
+  const linking=this.radio?.holdWreck(d,p,combat.hp);
+  if(combat.hp>0&&!linking&&this.feed?.begin(d)){
    this.ring.visible=false;this.instruments?.hide();clear();return;
   }
   if(d.outcome!=='playing'){
@@ -113,6 +114,10 @@ export class LifelineField{
   let goal:Point=hub,title='',hint='',danger=false;
   const order=this.valley?.orders(d,p,form,cargo,zh&&touch&&!pad?['摇杆','变形','导弹','装载','投放']:[move,transform,salvo,load,drop],this.canDrop(p),this.tracked);
   if(order){
+   // Keep the aircraft and controls live during the check-in. Reveal
+   // the new objective with its distress signal, not ahead of the insert.
+   if(linking)Object.assign(order,{goal:hub,mark:'defend',cue:'online',radio:'',
+    title:zh?'东货站已上线':'East Freight online',hint:'',danger:false});
    ({goal,title,hint,danger}=order);
    this.tracked=order.mark==='attack'?goal:undefined;
   }else if(phase==='arrival'){

@@ -1,3 +1,7 @@
+## v0.5.445 — Lifeline · radio timing
+
+- [Play Red Span](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=relay). East Freight checks in before Lifter 06 calls for help. Duncan waits for the convoy to clear the ambush. [One defense pickup](https://mastercook777.github.io/skyfront/lifeline-script/d02.html?listen=defense) stays in review.
+
 ## Lifeline · P05-R4
 
 - [Hear the revised opening and Highwatch call, Lifter 06 asking for help, and two Duncan readings](https://mastercook777.github.io/skyfront/lifeline-script/d02.html?v=p05r4). Eight unchanged takes. Audition only.

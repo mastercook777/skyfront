@@ -41,7 +41,8 @@ footer{padding-top:0}
 button{background:transparent;font:600 14px system-ui;color:#006875;border:1px solid #acc9c4;min-height:42px;cursor:pointer;border-radius:6px;padding:5px 10px}
 #listen button{color:#faf8ef;border-color:#68838c}
 #listen button[aria-pressed=true]{background:#c1eee9;color:#10323a}
-#listen #full{background:#ffb384;color:#2c1a12;border-color:transparent}
+#listen #full{flex:1}
+#listen #pickup{flex:1;background:#ffb384;color:#2c1a12;border-color:transparent}
 #listen .sub{border-left:2px solid #df7747;padding-left:12px;margin:15px 0;min-height:138px}
 #listen .links{font-size:13px;color:#c6dce0}
 #listen #feedback{color:#ffc096;font-size:14px}
@@ -66,16 +67,20 @@ main:has(#en:checked) #translation{display:none}
 <p>12 句　/　五位角色　/　连听约 41 秒</p></div></header>
 <main>
 <section id="listen" aria-label="生命线试音">
-<small>VOICE LAB　 /　 P05 · R4</small>
+<small>VOICE LAB　 /　 P05 · R4　+　R5 补录</small>
 <div class="bar">
+<button id="pickup" data-ref="defense">▶ 08B 防守补录</button>
 <button id="full">▶ 连听 12 句</button>
+</div>
+<div class="bar">
+<button data-take="04.answer">▶ 06 货站原声</button>
 <button id="radio" aria-pressed="true">无线电</button>
 <button id="clean" aria-pressed="false">干声</button>
 </div>
 <div class="sub">
 <b id="speaking">全关连听　 /　红桥河谷</b>
 <p id="words" lang="en-US">Lifeline · Red Span</p>
-<p id="translation">连听含 Duncan A。可单听两次急报、机尾对话，或对比 Duncan 的两种读法。</p>
+<p id="translation">12 句连听含 Duncan A。08B 为单独试录，仅在此试听。</p>
 </div>
 <audio controls preload="metadata" id="voice" aria-label="试音播放进度"></audio>
 <div id="feedback" role="status"></div>
@@ -84,7 +89,7 @@ main:has(#en:checked) #translation{display:none}
 <button data-take="03.stranded">▶ 03 高地</button>
 <button id="tail">▶ 机尾求援</button>
 </div>
-<small>DUNCAN　 /　 09 山口</small>
+<small>DUNCAN　 /　 09 护送</small>
 <div class="bar">
 <button data-ref="daily">原声 A</button><button data-take="06.trucks">▶ 试读 A</button>
 <button data-ref="Duncan">原声 B</button><button data-ref="takeB">▶ 试读 B</button>
@@ -93,7 +98,7 @@ main:has(#en:checked) #translation{display:none}
 <details class="guide"><summary>更多选段和原声对照</summary>
 <div class="bar">
 <button id="yard">▶ 货站呼应</button>
-<button id="end">▶ 山口与过桥</button>
+<button id="end">▶ 护送与过桥</button>
 </div>
 <p>对照上一版的语气</p>
 <div class="bar"><button data-ref="first">01 开场 · 旧版</button><button data-ref="third">03 高地 · 旧版</button></div>
@@ -141,8 +146,12 @@ main:has(#en:checked) #translation{display:none}
 <article id="05.sight"><b>ASH　阿什</b><a href="#05.sight">08 · 2.6s</a>
 <p lang="en-US">Easy, Six. I've got room for all three.</p>
 <p>六号，慢点儿。你们三个都坐得下。</p></article>
-<h2>05　山口 · 另一条战线</h2>
-<p>两批人都回到货站之后，找守备间隙插一句。Bastion 在山口，隔着机舱有闷响。他也想知道答案。Ash 这时还给不了。</p>
+<h2>05　东货站防守 · 红桥护送</h2>
+<p>第一波运输机飞到桥上时，刚被救下的雷达兵再次发声。08B 是候选录音，未编入关卡或 12 句连听。</p>
+<p lang="en-US">Ash! Dropships over Red Span! We need you here!</p>
+<p>阿什！红桥上空有运输机！我们需要你支援！</p>
+<a href="#listen" data-ref="defense">▶ 08B　东货站 · 防守补录</a>
+<p>四波进攻结束，车队驶上红桥。伏击解除、头车重新开动后，山口的 Duncan 抽空替大伙儿问一句。</p>
 <article id="06.trucks"><b>DUNCAN　邓肯 · BASTION</b><a href="#06.trucks">09 · 3.0s</a>
 <p lang="en-US">Ash, my guys keep asking about those trucks.</p>
 <p>阿什，我这边的人一直在打听那批车。</p></article>
@@ -157,11 +166,11 @@ main:has(#en:checked) #translation{display:none}
 <p>Ash 轻轻笑出一口气，没再按通话键。停在轮胎压过桥面接缝的声音上。战报和第一次归舰不再加话。</p>
 <details><summary>录制与触发说明</summary>
 <p>Part I · en-US。编号链接对应 lifeline.part-i.valley. 后的事件键。英文口播与字幕一致。沿用年轻 Ash R06-B、Rose P02-R2、Bastion P03-R9 表演参考。雷达兵沿用原人选。运输六号由独立的机组声线试读。编号后是目标时间，按钮旁是实际录音长度。Six 指 Lifter 06。序幕与出击沿用原段。</p>
-<p>01 和 07B 为紧急 P3，09 为闲时 P1，其余为剧情 P2。一次一人，同组按序。01、02 只在车队仍遭攻击时使用。跳过插镜即停，若队员已经获救不再补播。04 未说完就删 05。若通电与林谷插镜相撞，先播插镜，06、07 留给下一处安静航段，原班不在则取消。未听到 06 就不接 07。07B 只在机尾三人仍受压制时随插镜播出。求援未完、机组不齐、舱位不足、抢接太快或无法看见机组就省略 08。</p>
+<p>01 和 07B 为紧急 P3，09 为闲时 P1，其余为剧情 P2。一次一人，同组按序。01、02 只在车队仍遭攻击时使用。跳过插镜即停，若队员已经获救不再补播。04 未说完就删 05。若货站通电与林谷插镜同时触发，先让 06 和 07 说完。若先赶到机尾或情况危急则让求援优先，之后不补播货站通联。未听到 06 就不接 07。07B 只在机尾三人仍受压制时随插镜播出。求援未完、机组不齐、舱位不足、抢接太快或无法看见机组就省略 08。</p>
 <p>09 若没有空档就删，10 仅在本次听完 09 且过桥时播，11 可独立成立。单次出击每句至多一次，重试从实际进度恢复，不补前情。战斗警报优先，失效就丢弃，暂停同步，跳过或退出立即停声。静音保留字幕。操作、胜负、重试、归舰均不等待对白。</p>
 </details>
 </main>
-<footer>2026.12.21　·　<a href="../?preview=lifeline-valley&amp;lang=en&amp;cut=radio">进入战役 · 生命线</a>　·　<a href="./">D01 素材库</a></footer>
+<footer>2026.12.21　·　<a href="../?preview=lifeline-valley&amp;lang=en&amp;cut=relay">进入战役 · 生命线</a>　·　<a href="./">D01 素材库</a></footer>
 <script>
 const el = id => document.getElementById(id)
 const voice = el('voice')
@@ -172,6 +181,7 @@ const roots = [
  'https://cdn.jsdelivr.net/gh/mastercook777/skyfront@df27766b4c6cf23c74625233a2190b7f69bfd6fa/public/voice-lab/'
 ]
 const references = {
+ defense: ['08B　/　EAST FREIGHT　·　防守补录', 'Ash! Dropships over Red Span! We need you here!', '阿什！红桥上空有运输机！我们需要你支援！'],
  Ash: ['年轻 Ash', "Nice work, everyone. Let's head home.", '干得好，各位。我们回家吧。', '10-pilot.victory'],
  Rose: ['Rose', 'Mission complete. We did it!', '任务完成。我们做到了！', '09-op.victory'],
  first: ['01　/　Rose · 上一版', 'They hit the escort. Those trucks are sitting ducks.', '护卫车中弹了。那一排卡车全成了活靶子。'],
@@ -181,6 +191,7 @@ const references = {
  Duncan: ['Duncan · 原声 B', "Good work, everyone. Let's head home.", '各位，干得好。回家吧。']
 }
 const paths = {
+ defense: 'p05-r5-lifeline/lifeline.part-i.valley.06.airlift',
  daily:'p03-r4-bastion/bastion.voice.r4a1',
  Duncan:'p03-r7-bastion/bastion.victory.r7',
  takeB:'p05-r3-lifeline/lifeline.part-i.valley.06.trucks.b',
@@ -198,7 +209,7 @@ const ranges = {
 let mode = 'radio', choice = 'full', source = 0, serial = 0
 let first = 0, last = cards.length-1, highlighted = -1
 function url(){
- const root = roots[source]
+ const root = choice==='defense'?roots[source].replace('df27766b4c6cf23c74625233a2190b7f69bfd6fa','fbfe86da0e0b9e23074ef169d052da60a6865366'):roots[source]
  if (paths[choice]) return root+paths[choice]+'-'+mode+'.mp3'
  if (references[choice]) return '../voice-review/p02-r7/'+mode+'/'+references[choice][3]+'.mp3'
  const entry = typeof choice==='number'?timing[choice][2]:'p05-r4-lifeline/lifeline.d03.read'
@@ -307,6 +318,10 @@ voice.onplay=()=>{
  }
 }
 voice.onended=()=>{if(cards[highlighted])cards[highlighted].classList.remove('playing');highlighted=-1}
+if(new URLSearchParams(location.search).get('listen')==='defense'){
+ choice='defense'
+ show(choice)
+}
 loadClip(0,false)
 </script>
 </html>

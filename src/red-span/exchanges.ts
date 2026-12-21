@@ -2,7 +2,7 @@ import type {Director} from '../lifeline-director';
 import type {Line} from './dialogue';
 
 export type Moment={
- beat:NonNullable<Director['battle']>['beat']; elapsed:number; delay:number;
+ beat:NonNullable<Director['battle']>['beat']; elapsed:number; moving:boolean; remaining:number;
  team:boolean; powered:boolean; rescued:number; seats:number; distance:number; empty:boolean;
  blocked:boolean;
 };
@@ -16,6 +16,7 @@ export class Exchanges{
  private firstCrew=false;
  private started=false;
  private leftHill=false;
+ private north=false;
 
  private take(line:Line){
   if(this.sent.has(line))return;
@@ -24,9 +25,15 @@ export class Exchanges{
  }
  finish(line:Line,t:number){
   this.heard.add(line);
-  this.after=t+(line==='call'?.92:line==='escort'?.23:.42);
+  this.after=t+(line==='hear'?1.05:line==='call'?.92:line==='escort'?.23:.42);
+ }
+ // Give the first team the channel before the northern cutaway. A new
+ // checkpoint flight has no unfinished exchange. Never block the simulation.
+ holdWreck(elapsed:number){
+  return this.firstCrew&&!this.north&&(!this.heard.has('hear')||elapsed<this.after);
  }
  insert(site:'guns'|'wreck',t:number){
+  if(site==='wreck')this.north=true;
   if(site==='guns'&&t>=2.28)return this.take('stranded');
   if(site==='wreck'&&t>=.48)return this.take('mayday');
  }
@@ -54,12 +61,14 @@ export class Exchanges{
     if(f.team&&f.empty&&f.seats>=3&&this.heard.has('mayday'))return this.take('sight');
     return;
    }
-   if(this.firstCrew&&f.powered&&f.rescued===3&&f.empty){
+   if(this.firstCrew&&!this.north&&f.powered&&f.rescued===3&&f.empty){
     if(!this.sent.has('answer'))return this.take('answer');
     if(this.heard.has('answer'))return this.take('hear');
    }
   }
-  if(f.beat==='stand'&&f.rescued>=6&&f.powered&&f.delay>3&&f.delay<=3.8){
+  // At 3.65 m/s the leader has 4–6 s left after the ambush. A stopped
+  // convoy, an unresolved ambush or a late recovery cannot open this call.
+  if(f.beat==='exit'&&f.moving&&f.powered&&f.remaining<=21&&f.remaining>=15){
    return this.take('trucks');
   }
  }

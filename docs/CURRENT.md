@@ -1,4 +1,4 @@
-# Current handoff — v0.5.444
+# Current handoff — v0.5.445
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -8,7 +8,7 @@ Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [
 
 ## Campaign priorities · 2026-12-21
 
-[Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=radio) · [P05-R4](modules/lifeline-cues.md). Duncan A. Build, 958 tests, four mobile Chromium checkpoints and isolated audio sequence passed. Pending phone playthrough and Mission 02.
+[Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=relay) · [Timing](modules/lifeline-cues.md). Build, 959 tests and scripted two-lift victory passed. [08B](https://mastercook777.github.io/skyfront/lifeline-script/d02.html?listen=defense) pending listening. Phone playthrough and Mission 02 remain open.
 
 ## PV · departure music review · 2026-12-21
 

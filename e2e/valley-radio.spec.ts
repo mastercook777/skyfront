@@ -11,9 +11,9 @@ const fresh=():Save=>({version:1,step:'intro',safe:checkpoint(),beat:0,profile:{
 
 
 test.use({channel:process.env.RADIO_BROWSER});
-const url=process.env.RADIO_URL||'/?preview=lifeline-valley&lang=en&cut=radio';
+const url=process.env.RADIO_URL||'/?preview=lifeline-valley&lang=en&cut=relay';
 for(const [phase,delivered,expected] of [
- ['arrival',0,'escort'],['airlift',0,'stranded'],['airlift',3,'mayday'],['hold',6,'trucks']
+ ['arrival',0,'escort'],['airlift',0,'stranded'],['airlift',3,'mayday'],['hold',6,'defense']
 ] as const){
  test('Valley radio '+expected,async({page},info)=>{
   test.setTimeout(200000);
@@ -21,7 +21,7 @@ for(const [phase,delivered,expected] of [
   page.on('pageerror',e=>errors.push(e.message));
   const save={...fresh(),step:'field',safe:checkpoint(phase,{delivered,kills:0,seconds:0,losses:0})};
   await page.addInitScript(s=>{
-   localStorage.setItem('skyfront.campaign.lifeline-valley.v2.radio',JSON.stringify(s));
+   localStorage.setItem('skyfront.campaign.lifeline-valley.v2.relay',JSON.stringify(s));
    const start=AudioBufferSourceNode.prototype.start;
    const log={audio:[] as number[],frames:[] as string[]};
    Object.assign(window,{radioLog:log});
@@ -39,6 +39,15 @@ for(const [phase,delivered,expected] of [
   await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.locator('#title-campaign').click({timeout:60000});
   const card=page.locator('.relay-card');
+  if(expected==='defense'){
+   await page.locator('#game[data-phase="hold"]').waitFor({timeout:95000});
+   // Wait through the first countdown. No question while 4 waves remain.
+   await expect(page.locator('#life-hud strong')).toContainText(/hostile|airlift/i,{timeout:65000});
+   const frames=await page.evaluate(()=>(window as any).radioLog.frames as string[]);
+   expect(frames.some(f=>f.startsWith('trucks:'))).toBe(false);
+   expect(errors).toEqual([]);
+   return;
+  }
   await page.locator('#game[data-relay="'+expected+'"]').waitFor({timeout:95000});
   await page.waitForTimeout(340);
   await page.screenshot({path:info.outputPath(expected+'.png')});
@@ -54,12 +63,12 @@ for(const [phase,delivered,expected] of [
    await page.locator('#game[data-relay="cabs"]').waitFor({timeout:25000});
    await page.waitForTimeout(280);
    await page.screenshot({path:info.outputPath('cabs.png')});
-  }else await page.waitForTimeout(1400);
+  }
   const audit=await page.evaluate(()=> (window as any).radioLog) as {audio:number[];frames:string[]};
-  const dur={escort:2.96,stranded:2.961,mayday:4.318,trucks:2.56}[expected];
+  const dur={escort:2.96,stranded:2.961,mayday:4.318}[expected];
   console.log(expected,audit.frames.slice(0,18),audit.audio.filter(x=>Math.abs(x-dur)<.04),errors);
   expect(audit.audio.some(x=>Math.abs(x-dur)<.04)).toBeTruthy();
-  if(expected==='escort'||expected==='trucks')expect(new Set(audit.frames.filter(k=>k.startsWith(expected+':'))).size).toBeGreaterThan(1);
+  if(expected==='escort')expect(new Set(audit.frames.filter(k=>k.startsWith(expected+':'))).size).toBeGreaterThan(1);
   expect(errors).toEqual([]);
  });
 }

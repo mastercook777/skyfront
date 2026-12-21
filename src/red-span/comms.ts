@@ -7,6 +7,7 @@ import type {SceneScope} from '../scene-scope';
 import type {Director} from '../lifeline-director';
 import {valleyChinese as zh} from '../lifeline-save';
 import {dist} from '../lifeline-map';
+import {escortEnd} from './operation';
 import type {Point} from '../map';
 import {dialogue,type Line} from './dialogue';
 import {Exchanges} from './exchanges';
@@ -175,6 +176,13 @@ export class ValleyComms{
   }
   this.paint(a.position);
  }
+ holdWreck(d:Director,p:Point,hp:number){
+  const b=d.battle!;
+  // If the player has already reached the tail or needs urgent help,
+  // release the channel. Even a disconnected audio clock cannot hold a shot.
+  return b.beat==='wreck'&&b.seconds<7&&d.powered&&hp>30&&dist(p,d.pad)>24&&
+   this.flow.holdWreck(d.elapsed);
+ }
  insert(site:'guns'|'wreck',t:number){
   if(!this.site){this.stop();this.site=site;}
   this.advance(t);
@@ -194,11 +202,11 @@ export class ValleyComms{
   if((line==='answer'||line==='hear')&&!d.powered||
      (line==='lift'||line==='call')&&cargo>0||
      (line==='escort'||line==='cabs')&&b.beat!=='convoy'||
-     line==='trucks'&&(hp<=30||b.beat!=='stand'))this.stop();
+     line==='trucks'&&(hp<=30||b.beat!=='exit'))this.stop();
   this.advance(d.elapsed);
   if(!this.active){
    const line=this.flow.field({
-    elapsed:d.elapsed,beat:b.beat,delay:b.delay,team:d.waiting.length===3,
+    elapsed:d.elapsed,beat:b.beat,moving:b.moving,remaining:escortEnd-b.lead,team:d.waiting.length===3,
     seats:capacity-cargo,empty:cargo===0,rescued:d.rescued,powered:d.powered,
     distance:dist(p,d.pad),blocked:hp<=30
    });

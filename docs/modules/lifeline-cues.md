@@ -1,8 +1,10 @@
 # Mission 01 · Lifeline media intake
 
-[Play Red Span](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=radio) · [D03 read](https://mastercook777.github.io/skyfront/lifeline-script/d02.html?v=p05r4) · [Trigger notes](../../public/lifeline-script/d02.html). Producer accepted the [P05-R4](https://mastercook777.github.io/skyfront/voice-lab/?version=P05-R4-LIFELINE) reel on 2026-12-21. [Manifest](../../public/comms/lifeline/manifest.json) locks 12 radio MP3s (29.84 s), young Ash R06-B and 09 A from Duncan A1. B remains an alternate.
+[Play Red Span](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=relay) · [D03 read](https://mastercook777.github.io/skyfront/lifeline-script/d02.html?v=p05r4) · [Trigger notes](../../public/lifeline-script/d02.html). Producer accepted the [P05-R4](https://mastercook777.github.io/skyfront/voice-lab/?version=P05-R4-LIFELINE) reel on 2026-12-21. [Manifest](../../public/comms/lifeline/manifest.json) locks 12 radio MP3s (29.84 s), young Ash R06-B and 09 A from Duncan A1. B remains an alternate.
 
-The radio cut uses a separate journal. Mouth exposures and signal levels use 40 ms ticks. On simultaneous restoration and wreck discovery, play Mayday first. Keep the yard exchange only with a powered garrison. Skip the pickup reply if the crew is incomplete or the call was skipped. Only a completed 09 unlocks 10. Rose closes independently. Pausing retains the sample offset. No gameplay waits.
+The relay cut starts a fresh journal. On restoration let East Freight finish and Rose confirm before revealing the wreck. If already approaching or critical, prioritize Mayday. Never backfill 06–07 after the cut. Keep controls live. Require a completed 07B, three crew and free seats for 08. Duncan asks only while moving 15–21 m from the handoff after the ambush. Only a completed 09 unlocks 10. Rose closes independently.
+
+[P05-R5 / 08B](https://mastercook777.github.io/skyfront/lifeline-script/d02.html?listen=defense) is a 3.28 s audition only. The same Highwatch operator calls Ash as the first transports approach Red Span. Proposed timing 0.3 s into their 4.2 s approach. No additional wave narration.
 
 The cues below describe the existing chart fallback. The [full PV](../narrative/PV.md) has its own timing and dialogue. Do not concatenate the two intros.
 
