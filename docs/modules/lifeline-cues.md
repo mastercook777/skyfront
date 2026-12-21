@@ -1,6 +1,6 @@
 # Mission 01 · Lifeline media intake
 
-[Red Span dialogue · D01](https://mastercook777.github.io/skyfront/lifeline-script/) · [Single source](../../public/lifeline-script/index.html). Use the dialogue block, cast key and inherited scene directions for authoring review. Stable IDs use `lifeline.part-i.valley.` + scene + key. English performance, Chinese review translation. Five continuity citations and 95 proposed cues including mutually exclusive branches. Young Ash remains R06-B. No recording or runtime changes. Before recording, review cuts and test timing, speaker availability and callback flags against the valley field.
+[D02 short script](https://mastercook777.github.io/skyfront/lifeline-script/d02.html) · [Source](../../public/lifeline-script/d02.html). 11 proposed en-US cues, 30.1 s reading target excluding existing PV and launch. Prefix each article ID with `lifeline.part-i.valley.`. Keep R06-B young Ash, P02-R2 Rose and approved Bastion continuity. Cast only Highwatch, who also answers at East Freight. [D01](https://mastercook777.github.io/skyfront/lifeline-script/) is a writing archive. Review the cut before recording. No additional retry lines, recordings or runtime changes.
 
 The cues below describe the existing chart fallback. The [full PV](../narrative/PV.md) has its own timing and dialogue. Do not concatenate the two intros.
 

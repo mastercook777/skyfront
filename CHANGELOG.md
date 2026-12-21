@@ -1,3 +1,7 @@
+## Lifeline · Short dialogue D02
+
+- [Read the 11-line cut](https://mastercook777.github.io/skyfront/lifeline-script/d02.html). Campaign priorities now focus on phone play, restrained comms and a second mission testing first-clear choices. Text review only.
+
 ## v0.5.439 — Campaign PV · The coast and the flight line
 
 - [Play P6](https://mastercook777.github.io/skyfront/pv-review/p6/skyfront-p6.mp4) or [review the seven acts](https://mastercook777.github.io/skyfront/campaign-pv.html#record). A continuous airliner pass leads into the cabin. New relief art anchors the airways, and the pressure wave reaches shore with the existing delayed blast.

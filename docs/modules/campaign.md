@@ -2,6 +2,12 @@
 
 [Narrative](../narrative/README.md) owns lore. [Development record](https://mastercook777.github.io/skyfront/campaign-development.html) owns evidence. The following December 19–20 planning and F0 notes describe the baseline before v0.5.414. Producer review is pending.
 
+## Campaign priorities · producer decision 2026-12-21
+
+- **P0** Finish Lifeline on phones with light event-driven comms. Prioritize handling, readability, difficulty and pacing. Begin Mission 02 to test the first real post-refit sortie. Preserve the shared controls and accepted valley layout.
+- **P1** Extract reusable mission events, reinforcement and radio handling from concrete needs. Plan the first chapter and evaluate variety over three to five consecutive missions.
+- **P2** Add bespoke scenes and assets where chapter pacing warrants them. Mission voice budgets are working estimates, not quotas. [Lifeline closeout and Mission 02 comparison](../narrative/LIFELINE.md).
+
 ## Lifeline · preserve the shared campaign runtime
 
 The producer's feedback concerned geography, rescue locations, visible fortifications and attack directions and pacing. Start from the existing LifelineField and Director in the shared runtime. Retain flight and ground inputs, transformation, weapon handling, pickup and drop, HUD, comms, checkpoints, debrief, saves and Hub return. Adapt map geometry, legal routes, approach points and encounter data. Verify those existing actions on the new ground against the original entry.

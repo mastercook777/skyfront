@@ -2,9 +2,9 @@
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
-## Lifeline · Dialogue D01 · 2026-12-21
+## Campaign priorities · 2026-12-21
 
-[Bilingual director’s draft](https://mastercook777.github.io/skyfront/lifeline-script/) · [Intake](modules/lifeline-cues.md). 60 main entries including five existing cues, 40 alternatives and contingencies. Checked cue IDs, source text and phone-width layout in Chrome. Review the story and timing before Voice Lab. No new audio or runtime integration.
+[Priorities](modules/campaign.md) · [D02](https://mastercook777.github.io/skyfront/lifeline-script/d02.html). Checked 11 bilingual cues and 30.1 s target. Pending script review, audio, device testing and Mission 02 refit comparison. D01 archived. Game unchanged.
 
 ## PV · B ending review · 2026-12-21
 
