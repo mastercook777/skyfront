@@ -636,7 +636,8 @@ test('P16 never presents a white airport plate on the board or the ruined concou
   // same timestamp and compare the displayed frame with a clean draw.
   const result=await screen.evaluate((c:HTMLCanvasElement,id)=>{
    const proto=CanvasRenderingContext2D.prototype,original=proto.drawImage;
-   const before=c.toDataURL();
+   const pixels=()=>c.getContext('2d')!.getImageData(0,0,c.width,c.height).data;
+   const before=pixels();
    let injected=0,failures=1;
    proto.drawImage=function(this:CanvasRenderingContext2D,...args:Parameters<typeof original>){
     const img=args[0];
@@ -650,14 +651,52 @@ test('P16 never presents a white airport plate on the board or the ruined concou
     const slider=document.querySelector<HTMLInputElement>('#scrub')!;
     const redraw=()=>slider.dispatchEvent(new Event('input'));
     redraw();
-    const retried=injected===1&&c.toDataURL()===before;
+    // Chrome can round a composited channel by one on a redraw. The
+    // following hold, in contrast, must not change even a single byte.
+    const after=pixels();
+    const retried=injected===1&&after.every((v,i)=>Math.abs(v-before[i])<=1);
     // Both attempts fail on a different frame. Hold, then recover.
     failures=3;slider.valueAsNumber+=.14;redraw();
-    const held=c.toDataURL()===before;
+    const held=pixels().every((v,i)=>v===after[i]);
     redraw();
-    return {injected,retried,held,resumed:c.toDataURL()!==before};
+    return {injected,retried,held,resumed:pixels().some((v,i)=>Math.abs(v-after[i])>4)};
    }finally{proto.drawImage=original}
   },id);
   expect(result,id).toEqual({injected:3,retried:true,held:true,resumed:true});
  }
+});
+
+test('P16 locks the terminal around the third flap and leaves fullscreen controls quiet',async({page})=>{
+ await page.addInitScript(()=>Object.defineProperty(Element.prototype,'requestFullscreen',{value:undefined}));
+ await page.goto(new URL('campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p16&view=film&shot=14',base).href);
+ await expect(page.locator('canvas')).toHaveAttribute('data-shot','14',{timeout:45000});
+ await page.locator('#full').click();
+ const result=await page.evaluate(()=>{
+  const c=document.querySelector('canvas')!,g=c.getContext('2d')!,slider=document.querySelector<HTMLInputElement>('#scrub')!;
+  const sample=(t:number)=>{
+   slider.value=String(t);slider.dispatchEvent(new Event('input'));slider.dispatchEvent(new Event('change'));
+   return g.getImageData(0,0,c.width,c.height).data;
+  };
+  const before=sample(76.72),after=sample(77.18);
+  // The first two rows and the left post should stay still while B04 changes.
+  function delta(left:number,top:number,w:number,h:number){
+   let sum=0,count=0;
+   for(let y=top;y<top+h;y++)for(let x=left;x<left+w;x++){
+    const i=4*(Math.floor(y*c.height/540)*c.width+Math.floor(x*c.width/960));
+    sum+=Math.abs(before[i]-after[i]);count++;
+   }
+   return sum/count;
+  }
+  return {fixed:delta(0,35,360,112),flap:delta(211,185,118,52)};
+ });
+ expect(result.fixed).toBeLessThan(.3);
+ expect(result.flap).toBeGreaterThan(3);
+ await page.locator('canvas').click();
+ const tc=page.locator('#tc'),frozen=await tc.textContent();
+ await page.waitForFunction(()=>Number(document.querySelector('canvas')?.dataset.time)>78.4);
+ expect(await tc.textContent()).toBe(frozen);
+ await page.locator('canvas').click();
+ await page.locator('#leave').click();
+ await expect(page.locator('#screen')).not.toHaveClass(/expanded/);
+ expect(await tc.textContent()).not.toBe(frozen);
 });

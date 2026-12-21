@@ -6,7 +6,7 @@ import {railIn,byId,smooth,titles,type Line} from './edit';
 import {surface,atlas,label,line,type C} from './atlas';
 import {Stage,airways,passengerView,escortedFlight,harbor,rand} from './stage';
 import {airport,civilian} from './civil';
-import {exposure,PlateReview,portPass} from './plate-review';
+import {boardFaces,exposure,PlateReview,portPass} from './plate-review';
 import {grasp} from './grip';
 import {perform} from './acting';
 import {service,convoy} from './service';
@@ -159,9 +159,11 @@ export class Picture{
  private haze?:HTMLCanvasElement;
  private map?:ReturnType<typeof atlas>;
  private chart?:C;
+ private faces?:HTMLCanvasElement;
  private terminal?:C;
  private releaseTerminal(){
   if(!this.terminal)return;
+  this.faces=undefined;
   this.terminal.canvas.width=0;
   this.terminal=undefined;
  }
@@ -307,11 +309,12 @@ export class Picture{
    else if(n===26&&p>=.42)onDeck(c,this.review!.image,p);
    else if((n===22&&t>=117.34)||n===24||n===25||(n===26&&p<.42))perform(c,n,t,this.review!.image,this.revised);
    else if([7,12,14,22].includes(n)){
-    exposure(c,pass,n,p);
+    const faces=terminal&&n===14?(this.faces??=boardFaces()):undefined;
+    exposure(c,pass,n,p,faces);
     if(terminal&&whiteTerminal(c)){
      // One same-time retry. If still blank, keep the last presentation
      // while the audio and picture clock continue to the next tick.
-     exposure(c,pass,n,p);
+     exposure(c,pass,n,p,faces);
      if(whiteTerminal(c)){c.restore();return}
     }
    }

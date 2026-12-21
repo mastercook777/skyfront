@@ -43,7 +43,29 @@ function tide(c:C,p:number){
  c.restore();
 }
 
-function departures(c:C,p:number){
+const times=['07:10','07:25','07:40','08:05','08:20'];
+const gates=['A13','A19','B04','C12','C21'];
+
+// Rasterise at a fixed size. Each flap reveals a second face without
+// re-hinting a line of skewed, nearly zero-height type during the pull.
+export function boardFaces(){
+ const sheet=document.createElement('canvas');
+ sheet.width=3*80;sheet.height=3*122;
+ const c=sheet.getContext('2d')!;
+ c.scale(3,3);
+ c.fillStyle='#d4e2e4';c.font='bold 11px monospace';
+ for(let i=0;i<5;i++){
+  c.fillText(times[i],2,16*i+12);c.fillText(gates[i],44,16*i+12);
+ }
+ c.textAlign='center';c.font='bold 12px monospace';c.shadowBlur=5;
+ for(let j=0;j<2;j++){
+  c.fillStyle=c.shadowColor=j?'#ffac58':'#98e6ed';
+  c.fillText(j?'CANCELLED':'ON TIME',40,94+20*j);
+ }
+ return sheet;
+}
+
+function departures(c:C,p:number,faces?:HTMLCanvasElement){
  // Register five strips to the original sign corners, including its vanishing point.
  const left=47,right=211;
  c.save();
@@ -57,9 +79,21 @@ function departures(c:C,p:number){
   const k=smooth(p,.075+i*.119,.136+i*.119);
   const ink=k>.5?'#ffac58':'#98e6ed';
   line(c,0,0,154,0,'#4a5863',.54);
+  if(faces){
+   c.drawImage(faces,0,48*i,213,48,0,0,71,16);
+   const h=16*k;
+   if(k<1)c.drawImage(faces,0,249+3*h,240,48-3*h,73,h,80,16-h);
+   if(k>0)c.drawImage(faces,0,309,240,3*h,73,0,80,h);
+   if(k>0&&k<1){
+    c.globalAlpha=4*k*(1-k);
+    line(c,73,h,153,h,'#07101e',2.1);
+    line(c,73,h-.8,153,h-.8,'#708397',.45);
+   }
+   c.restore();continue;
+  }
   c.font='bold 11px monospace';c.fillStyle='#d4e2e4';
-  c.fillText(['07:10','07:25','07:40','08:05','08:20'][i],2,12);
-  c.fillText(['A13','A19','B04','C12','C21'][i],44,12);
+  c.fillText(times[i],2,12);
+  c.fillText(gates[i],44,12);
   c.translate(113,7);c.scale(1,Math.max(.025,Math.abs(2*k-1))*.86);
   c.fillStyle=ink;c.textAlign='center';c.shadowColor=ink;c.shadowBlur=3;
   c.font='bold 12px monospace';c.fillText(k>.5?'CANCELLED':'ON TIME',0,4);
@@ -68,7 +102,7 @@ function departures(c:C,p:number){
  c.restore();
 }
 
-export function exposure(c:C,image:HTMLImageElement,n:number,p:number){
+export function exposure(c:C,image:HTMLImageElement,n:number,p:number,faces?:HTMLCanvasElement){
  c.save();
  if(n===7||n===12){
   if(n===7){c.scale(900/324,900/324);c.translate(-39-34*(1-(1-p)**2.5),0)}
@@ -83,11 +117,12 @@ export function exposure(c:C,image:HTMLImageElement,n:number,p:number){
   if(finalCut&&n===14){
    // Read the board while the shutters clatter. Open out to the family
    // and tower, then lock to exactly the wide lens used after the war.
-   const pull=smooth(p,.19,.69),z=1+.71*(1-pull);
+   // Wait for the last flap to seat at 78.46 s before moving the lens.
+   const pull=smooth(p,.5,.95),z=1+.71*(1-pull);
    c.translate((1-z)*92,(1-z)*54);c.scale(z,z);
   }
   c.drawImage(image,0,0,760,428);
-  if(n===14)departures(c,extended?p*7/5.66:p);
+  if(n===14)departures(c,extended?p*7/5.66:p,faces);
   // Only loose dust moves in the wreckage. Never move the airfield or camera.
   for(let i=0;i<85;i++){
    const w=n===14?18:67;

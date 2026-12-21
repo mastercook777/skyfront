@@ -132,6 +132,11 @@ let last='',trial=zh;
 const poster=el('poster');
 poster.hidden=first.id!=='01';
 function show(s:Shot){
+ // Keep hidden controls out of the fullscreen paint loop. Publish their
+ // current state on pause, a cut, or the first inline frame after exit.
+ const screen=el('screen');
+ const covered=finalCut&&(screen.classList.contains('expanded')||document.fullscreenElement===screen);
+ if(covered&&player.playing&&last===s.id&&!screen.classList.contains('paused'))return;
  el('tc').textContent=clock(player.time)+' / '+clock(end);slider.value=String(player.time);
  el('play').textContent=player.playing?'暂停':player.time>=end?'重播':'播放';
  el('screen').classList.toggle('paused',!player.playing);

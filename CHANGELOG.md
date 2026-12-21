@@ -1,3 +1,7 @@
+## v0.5.464 — Campaign PV · Terminal board
+
+- Hold the [departures board](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p16&view=film&shot=14) still through the cancellations. Reuse fixed lettering and stop per-frame changes to hidden fullscreen controls.
+
 ## v0.5.463 — Campaign PV · P16
 
 - Stage both terminal views offscreen and keep the last frame if a white airport image persists through a redraw. No timing or audio changes.
