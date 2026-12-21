@@ -591,3 +591,34 @@ for(const edition of ['p13','p14','p15','p16'])test(edition.toUpperCase()+' retu
  expect(memory===await frame(151.2)).toBe(true);
  expect(await read(page)).toBeNull();expect(errors).toEqual([]);
 });
+
+test('P16 keeps the subtitle backing steady through short pauses and clears it during silence',async({page})=>{
+ await page.goto(new URL('campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p16&view=film&shot=03',base).href);
+ await expect(page.locator('canvas')).toHaveAttribute('data-shot','03',{timeout:45000});
+ // Sample clear water / sky below the letters. Compare identical picture times
+ // with captions disabled, including a seek back into a one-frame gap.
+ for(const times of [[11.24,11.30,11.39],[50.14,50.19,50.26],[62.52,62.56,62.61,64.81,62.56],[16.7]]){
+  const shade=[];
+  for(const t of times){
+   await page.locator('#scrub').evaluate((e:HTMLInputElement,t)=>{
+    e.value=String(t);e.dispatchEvent(new Event('input'));e.dispatchEvent(new Event('change'));
+   },t);
+   await page.waitForFunction(t=>Number(document.querySelector('canvas')?.dataset.time)===t,t);
+   shade.push(await page.evaluate(()=>{
+    const c=document.querySelector('canvas')!,s=document.querySelector<HTMLSelectElement>('#sub')!;
+    function read(index:number){
+     s.selectedIndex=index;s.dispatchEvent(new Event('change'));
+     const a=c.getContext('2d')!.getImageData(0,Math.floor(c.height*.93),c.width,Math.floor(c.height*.06)).data;
+     let total=0;for(let i=1;i<a.length;i+=4)total+=a[i];
+     return 4*total/a.length;
+    }
+    return read(1)-read(2);
+   }));
+  }
+  if(times.length===1)expect(Math.abs(shade[0])).toBeLessThan(2);
+  else{
+   expect(Math.min(...shade)).toBeGreaterThan(20);
+   expect(Math.max(...shade)-Math.min(...shade)).toBeLessThan(5);
+  }
+ }
+});

@@ -69,6 +69,33 @@ function bridge(c:C,p:number){
   light(c,x+357,526,94+26*Math.sin(p*22),'#78fff476');
  }
 }
+function captionShade(c:C,top:boolean,y:number,opacity=1){
+ const edge=top?y+100:y-144;
+ const fade=c.createLinearGradient(0,edge,0,top?0:900);
+ fade.addColorStop(0,'#03101c00');fade.addColorStop(.64,'#021122ba');fade.addColorStop(1,'#02081687');
+ c.save();c.globalAlpha=opacity;c.fillStyle=fade;
+ c.fillRect(0,top?0:edge,1600,top?edge:900-edge);c.restore();
+}
+
+// Keep the exposure independent of line breaks and short voice pauses.
+// Evaluate on the presentation clock so seeks, slow frames and replay agree.
+function subtitlesAt(c:C,lines:readonly Line[],clock:number,keys:boolean){
+ const above=(line:Line)=>keys&&pictureTime(line.start)>=133&&pictureTime(line.end)<=136.14;
+ const active=lines.find(line=>line.start<=clock&&clock<line.end);
+ if(finalCut){
+  let upper=0,lower=0;
+  for(const line of lines){
+   const gap=Math.max(line.start-clock,clock-line.end);
+   if(gap>=.68)continue;
+   const opacity=1-smooth(gap,.32,.68);
+   if(above(line))upper=Math.max(upper,opacity);
+   else lower=Math.max(lower,opacity);
+  }
+  if(upper)captionShade(c,true,115,upper);
+  if(lower)captionShade(c,false,762,lower);
+ }
+ if(active)caption(c,active,above(active));
+}
 function caption(c:C,l:Line,top=false){
  const size=45;
  c.font='600 '+size+'px "Microsoft YaHei", sans-serif';c.textAlign='center';
@@ -91,8 +118,7 @@ function caption(c:C,l:Line,top=false){
   }
  }
  const y=top?115:799-58*(rows.length-1);
- const fade=c.createLinearGradient(0,top?y+100: y-144,0,top?0:900);fade.addColorStop(0,'#03101c00');fade.addColorStop(.64,'#021122ba');fade.addColorStop(1,'#02081687');
- c.fillStyle=fade;c.fillRect(0,top?0:y-144,1600,top?y+100:1044-y);
+ if(!finalCut)captionShade(c,top,y);
  if(l.track)line(c,752,y-65,848,y-65,l.track===1?'#ffb9bb':'#a7eef9',4);
  c.strokeStyle='#0a1528aa';c.lineWidth=5;c.lineJoin='round';c.fillStyle='white';
  rows.forEach((r,i)=>{c.strokeText(r,800,y+58*i);c.fillText(r,800,y+58*i)});
@@ -207,7 +233,7 @@ export class Picture{
   }
   return this.stages.get(key)!;
  }
- draw(n:number,p:number,t:number,l?:Line){
+ draw(n:number,p:number,t:number,subtitles:readonly Line[]=[]){
   if(this.dead)return;
   const clock=t;
   t=pictureTime(t);
@@ -584,7 +610,7 @@ export class Picture{
   const trial=this.trials.get(n);if(trial)c.drawImage(trial,0,0,1600,900);
   // Keep a subtitle on one baseline until its sentence ends. A cut
   // from the fist bump to the keys must not move it across the screen.
-  if(l)caption(c,l,!!pass&&n===25&&pictureTime(l.start)>=133&&pictureTime(l.end)<=136.14);
+  subtitlesAt(c,subtitles,clock,!!pass&&n===25);
   c.restore();
  }
  dispose(){

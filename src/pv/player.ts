@@ -98,7 +98,7 @@ export class Player{
  private paint(s:Shot,crossing=false){
   const p=(this.time-s.start)/(s.end-s.start);
   if(crossing)this.mix?.update(s,this.time,p);
-  try{this.picture.draw(+s.id,p,this.time,this.subtitles.find(l=>l.start<=this.time&&this.time<l.end))}
+  try{this.picture.draw(+s.id,p,this.time,this.subtitles)}
   catch(e){this.error(e);return}
   if(!this.readyMs)this.readyMs=performance.now()-this.start;
   this.seen.add(s.id);
