@@ -26,9 +26,9 @@ Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [Score A/B](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lab=grounded&shot=14&score=ace-a&lang=en&plates=1&listen=music) · [Production notes](modules/campaign-pv.md). Studio-only music trial at 75–90 s. R3 remains the default.
 
-## Ash · Act IV audition · 2026-12-20
+## Ash · Act IV picture review · 2026-12-21
 
-[Voice Lab](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R13-ASH-RETURN) · [Act III in Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=10) · [Voice notes](modules/voice-lab.md). R10 is approved. The 175 s Studio plays R6 B at 4.08 s, R9 at 18.08 s and R10 at 48.36 s. R11 was too even. Both R12 voices drifted. R13 compares a single Act IV ending with the last thought of R10. Check vocal continuity before another full recording. Act IV stays in Voice Lab until selection. The 165 s reference and Title preview remain unvoiced.
+[P7 from the end of Act III](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r14) · [Voice Lab](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R14-ASH-HORIZON) · [Voice notes](modules/voice-lab.md). The producer confirmed the voice of R13. R14 records the first five lines and retains that ending. Check the pause across the flash and the end of “gone” before the delayed impact. The full act awaits review. The regular Studio mix, Lifeline and music comparisons stay on their prior tracks.
 
 ## Campaign PV · motion review · 2026-12-20
 

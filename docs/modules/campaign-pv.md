@@ -6,6 +6,15 @@
 
 制作人已于 2026-12-21 授权后续 PV 试听版自动推送。核对曲目授权、署名与声画同步后，沿用独立审片入口推送至 main，验证 GitHub Pages 实际播放并交付直达链接，无需逐版确认。保留原版对照，正式游戏与 Studio 采用哪一版仍由制作人选定。
 
+## 第四幕旁白 R14 · 2026-12-21
+
+[28 秒片段](https://mastercook777.github.io/skyfront/pv-review/voice/skyfront-ash-r14.mp4) · [声画试映](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r14) · [从伴飞开始](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r14&shot=16) · [干声与连听](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R14-ASH-HORIZON)
+
+- 第一幕记得想飞的心情，第二幕记得航路带来的繁荣，第三幕理解各方的信念。第四幕机场仍是晴天，Ash 已经知道这场争端会夺走什么。说到一次次军事行动时带出疲惫，把 “protection” 轻轻收住。
+- 75.24 秒起录，88.20 秒接回确认过声线的 R13 末三句。91.40 秒的核爆闪光落在 “that night” 之后的停顿里。最后一句留给人声，93.19 秒录音结束，93.51 秒爆声抵岸。95 秒让出黑场，第五幕再回到纪年和驾驶员自己的选择，第六幕想起战友，第七幕交给当年的两个人。
+- 看片片段从 67.20 秒到 95.50 秒，960 × 540，30 fps，AAC 立体声。按 P7 镜头时间重绘，使用同组旁白、环境、拟音和 R3／R4 配乐，片段首尾淡入淡出。结尾只保留纪年画面，省略第五幕待录的字幕。
+- P7 原画路径下通过 `ash=r14` 独立试映，直接打开从 67.20 秒起。中英字幕跟随同一条英文录音。第四幕配乐和护航机声在人声下收低，90 秒后保留原有静场与爆声。默认混音、历史录屏、配乐对比和游戏入口不变。
+
 ## 出击剪辑 P7 · 0.5.440
 
 [连续看片](https://mastercook777.github.io/skyfront/pv-review/p7/skyfront-p7.mp4) · [逐镜](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [P6 对照](https://mastercook777.github.io/skyfront/pv-review/p6/skyfront-p6.mp4) · [赤桥至关卡](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&cut=handoff)

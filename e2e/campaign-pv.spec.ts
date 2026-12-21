@@ -381,3 +381,38 @@ test('P7 starts at Red Span with isolated progress and one live departure',async
  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe('preserve');
  expect(await page.evaluate(k=>JSON.parse(sessionStorage.getItem(k+'.handoff')!).step,key)).toBe('field');
 });
+
+test('R14 plays the fourth act against P7 and seeks into the confirmed ending',async({page})=>{
+ test.setTimeout(80000);
+ await page.addInitScript(()=>{
+  const start=AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start=function(...args){
+   if(this.buffer&&Math.abs(this.buffer.duration-17.95)<.07){
+    const root=document.documentElement;
+    root.dataset.horizonStarts=String(Number(root.dataset.horizonStarts||0)+1);
+    root.dataset.horizonOffset=String(args[1]||0);
+   }
+   start.apply(this,args);
+  };
+ });
+ const root=page.locator('html'),canvas=page.locator('canvas');
+ await page.goto(new URL('campaign-pv-studio.html?plates=1&lang=en&ash=r14',base).href);
+ await expect(canvas).toHaveAttribute('data-shot','12',{timeout:35000});
+ await expect(page.locator('#scrub')).toHaveValue('67.2');
+ await expect(page.locator('[data-bus=voice] + span')).toHaveText('前四幕');
+ await page.locator('#poster').click();
+ await expect(root).toHaveAttribute('data-horizon-starts','1',{timeout:30000});
+ expect(Number(await root.getAttribute('data-horizon-offset'))).toBeLessThan(.24);
+ await page.locator('#play').click();
+ await page.locator('#scrub').evaluate((s:HTMLInputElement)=>{
+  s.value='88.2';s.dispatchEvent(new Event('input'));s.dispatchEvent(new Event('change'));
+ });
+ await expect(canvas).toHaveAttribute('data-shot','16');
+ await page.locator('#play').click();
+ await expect(root).toHaveAttribute('data-horizon-starts','2');
+ expect(Number(await root.getAttribute('data-horizon-offset'))).toBeCloseTo(12.96,2);
+ await expect(canvas).toHaveAttribute('data-shot','18',{timeout:20000});
+ await expect(root).toHaveAttribute('data-horizon-starts','2');
+ await expect(page.locator('#link-life')).not.toHaveAttribute('href',/ash=r14/);
+ expect(await read(page)).toBeNull();
+});

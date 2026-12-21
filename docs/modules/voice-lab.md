@@ -1,10 +1,18 @@
 # Voice Lab — isolated audition and casting
 
+## PV · Act IV · P04-R14-ASH-HORIZON · 2026-12-21
+
+[Picture](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r14) · [Dry take and bridge](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R14-ASH-HORIZON) · [Generator](https://github.com/mastercook777/skyfront/blob/f04318729b71fa988bc4752f3e0e62bec7242453/tools/voice-lab/generate-ash-horizon.py) · [Run](https://github.com/mastercook777/skyfront/actions/runs/50708551003)
+
+**Full act pending review.** The airport is still bright. Ash already remembers the night on the Inland Sea. Let the scale of the dispute sink in, then let the list of measures wear him down. Speak “protection” without irony. Use the same approved B2 settings and R6 B performance reference as the R10 ending and R13. No new guide voices.
+
+The 17.95 s recording starts at 75.24 s. Three new takes cover lines 1, 2–3 and 4–5. The last three lines reuse the 4.99 s R13 recording at 88.20 s, without pitch, tempo or internal edits. The 44.83 s comparison starts with R10. Check both mixes, the actual ending and the gap over the flash with `python tools/voice-lab/check-ash-pv.py` after hydrating the draft store.
+
 ## PV · Act IV · P04-R13-ASH-RETURN · 2026-12-20
 
 [Compare the endings](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R13-ASH-RETURN) · [Generator](https://github.com/mastercook777/skyfront/blob/3c162afdc6ed8bfb1815f2fc262b4300b231c159/tools/voice-lab/generate-ash-return.py) · [Run](https://github.com/mastercook777/skyfront/actions/runs/50636530185)
 
-**Short sample only.** Reproduce R11 trial 26131164 using the same B2 recipe and the same approved Act I B performance reference as the closing thought in Act III. Compare the original R10 ending directly with this single take of lines 6–8. R11's earlier reading of those same lines is a separate reference. Only the new ending is reviewable. No Act IV take has been selected.
+**Voice approved on 2026-12-21.** Reproduce R11 trial 26131164 using the same B2 recipe and the same approved Act I B performance reference as the closing thought in Act III. Compare the original R10 ending directly with this single take of lines 6–8. R11's earlier reading of those same lines is a separate reference. The selection covers the voice of this short sample. The full recording has its own review.
 
 For further Ash pickups, use the approved voice recordings for the acting reference as well as keeping the B2 speaker settings. Compare a short continuous phrase against the selected voice before rendering an entire scene. A transcript check catches words. Speaker similarity and pitch can flag outliers. None of them establishes that the performance sounds like the same person.
 

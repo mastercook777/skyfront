@@ -388,7 +388,8 @@ test(batch+' pickup compares matching passages and votes only on the new act',as
 
 for(const act of [
  {n:3,batch:'P04-R10-ASH-VISIONS',prefix:'ash.visions',previous:'ash.memory.act2',offset:25.52,hint:'回忆版',status:'1 / 1 已验收'},
- {n:4,batch:'P04-R11-ASH-FRACTURE',prefix:'ash.fracture',previous:'ash.visions.act3',offset:26.79,hint:'第三幕',status:'1 / 1 已验收'}
+ {n:4,batch:'P04-R11-ASH-FRACTURE',prefix:'ash.fracture',previous:'ash.visions.act3',offset:26.79,hint:'第三幕',status:'1 / 1 已验收'},
+ {n:4,batch:'P04-R14-ASH-HORIZON',prefix:'ash.horizon',previous:'ash.visions.act3',offset:26.88,hint:'第三幕',status:'0 / 1 已验收'}
 ]){
 test(act.batch+' plays alone or with the previous act and seeks by line',async({page},info)=>{
  if(info.project.name==='mobile')await page.setViewportSize({width:320,height:740});
@@ -399,17 +400,20 @@ test(act.batch+' plays alone or with the previous act and seeks by line',async({
  const full=track(act.prefix+'.act'+act.n,lines.join(' '));
  const old=track(act.previous,acts[act.n-2].english.voice[0].lines.join(' '));
  const bridge={...track(act.prefix+'.bridge',old.text+' / '+full.text),secondStart:act.offset};
- const version={id:act.batch,label:'Ash',items:[full],comparisons:[bridge,old],report:'report.json'};
- const assets=Object.fromEntries([full,bridge,old].flatMap(x=>Object.values(x.files)).map(path=>[path,'a'.repeat(64)]));
+ const horizon=act.prefix==='ash.horizon';
+ const comparisons=[bridge,old,...(horizon?[track('ash.return.pickup',lines.slice(-3).join(' '))]:[])];
+ const version={id:act.batch,label:'Ash',items:[full],comparisons,report:'report.json'};
+ const assets=Object.fromEntries([full,...comparisons].flatMap(x=>Object.values(x.files)).map(path=>[path,'a'.repeat(64)]));
  await page.route('https://raw.githubusercontent.com/**',route=>{
   if(route.request().url().endsWith('catalog.json'))return route.fulfill({headers:{'access-control-allow-origin':'*'},json:{
    schema:'skyfront.voice-draft-store.v1',versions:[{version,assets}]}});
   return route.fulfill({path:'public/pv-review/r3/preview.mp3',contentType:'audio/mpeg',headers:{'accept-ranges':'bytes'}});
  });
  await page.goto('/campaign-pv.html?lang=en#act-'+act.n);
- await expect(page.locator(act.n===4?'#record a[href$="P04-R11-ASH-FRACTURE"]':'.act3-audition')).toHaveAttribute('href','./voice-lab/?version='+version.id);
+ await expect(page.locator(horizon?'.act4-audition':act.n===4?'#record a[href$="P04-R11-ASH-FRACTURE"]':'.act3-audition')).toHaveAttribute('href','./voice-lab/?version='+version.id);
  await page.goto('/voice-lab/?version='+version.id+'&drafts=1');
  await expect(page.locator('#progress')).toHaveText(act.status);
+ if(horizon)await expect(page.locator('.horizon-watch')).toHaveAttribute('href','../campaign-pv-studio.html?plates=1&lang=en&ash=r14');
  await expect(page.locator('#connectedLines span')).toHaveText(lines);
  await expect(page.locator('#cards .clip')).toHaveCount(1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -511,10 +515,10 @@ test('Act IV short pickup compares the approved voice and the old reading withou
   return route.fulfill({path:'public/pv-review/r3/preview.mp3',contentType:'audio/mpeg',headers:{'accept-ranges':'bytes'}});
  });
  await page.goto('/campaign-pv.html?lang=en#act-4');
- await expect(page.locator('.act4-audition')).toHaveAttribute('href','./voice-lab/?version='+version.id);
+ await expect(page.locator('#record a[href$="P04-R13-ASH-RETURN"]')).toHaveAttribute('href','./voice-lab/?version='+version.id);
  await page.goto('/voice-lab/?version='+version.id+'&drafts=1');
 
- await expect(page.locator('#progress')).toHaveText('0 / 1 已验收');
+ await expect(page.locator('#progress')).toHaveText('1 / 1 已验收');
  await expect(page.locator('#ashReturnCheck blockquote')).toHaveText(lines.join(''));
  await expect(page.locator('#cards .clip')).toHaveCount(1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

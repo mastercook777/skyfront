@@ -1,6 +1,6 @@
 import {expect,it,vi} from 'vitest';
 import {studioLines,pictureCut,railIn,project,acts,shots,at,end,byId,validate,en,zh,once} from './edit';
-import {ReviewStems,selectedScore,stemPaths} from './stems';
+import {ReviewStems,horizonReview,selectedScore,stemPaths} from './stems';
 import {cues} from './mix';
 import {setup} from './registry';
 import {Journal,PV_KEY,LIFE_KEY,fresh} from '../lifeline-save';
@@ -193,5 +193,29 @@ it('leads the four Act II anchors by four frames without shifting the regional r
   expect(Number.isInteger(start*24)).toBe(true);
   const gap=studioLines(en)[[7,8,11,12][i]].start-start;
   expect(Math.round(gap*24)).toBe(4);
+ }
+});
+
+it('holds the P7 flash and pressure front clear in both languages, only on the Ash review',()=>{
+ const review={pathname:'/skyfront/campaign-pv-studio.html',search:'?plates=1&ash=r14'};
+ expect(horizonReview(review)).toBe(true);
+ for(const search of ['?plates=1','?ash=r14',review.search+'&cut=165',review.search+'&lab=grounded'])
+  expect(horizonReview({...review,search})).toBe(false);
+ expect(horizonReview({...review,pathname:'/skyfront/'})).toBe(false);
+ expect(stemPaths(3,'r4',true,'p5',true).filter(p=>p.bus==='voice')).toEqual([
+  {bus:'voice',path:'./pv-review/voice/ash-04-r14.mp3',start:.24}
+ ]);
+ expect(stemPaths(3,'r4',false,'p5',true).some(p=>p.bus==='voice')).toBe(false);
+ expect(stemPaths(3,'r4',true,'p5').some(p=>p.bus==='voice')).toBe(false);
+ for(const lines of [en,zh]){
+  const timed=validate(studioLines(lines,true));
+  expect(timed.filter(t=>t.start<75||t.start>=95)).toEqual(studioLines(lines).filter(t=>t.start<75||t.start>=95));
+  const act=timed.filter(t=>t.start>=75&&t.start<95);
+  expect(act).toHaveLength(lines===en?8:5);
+  expect(act[0].start).toBeCloseTo(75.24);
+  expect(act[lines===en?5:3].start).toBeCloseTo(88.20);
+  expect(act.at(-2)!.end).toBeLessThan(91.4);
+  expect(act.at(-1)!.start).toBeGreaterThan(91.4);
+  expect(act.at(-1)!.end).toBeLessThan(93.51);
  }
 });

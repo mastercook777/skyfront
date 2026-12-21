@@ -1,4 +1,4 @@
-import {acts,ashStart,memoryStart,visionsStart,type Shot} from './edit';
+import {acts,ashStart,memoryStart,visionsStart,horizonStart,type Shot} from './edit';
 import type {Bus} from './mix';
 
 type Stem={controller:AbortController,buffer?:AudioBuffer,pending?:Promise<void>};
@@ -17,8 +17,12 @@ export function selectedScore(url:Pick<Location,'pathname'|'search'>=location):S
  return score==='r2'?'r2':'r3';
 }
 export const baseScore=(score:Score)=>score==='r4'?'r4':score==='r2'?'r2':'r3';
+export function horizonReview(url:Pick<Location,'pathname'|'search'>){
+ const q=new URLSearchParams(url.search);
+ return !!url.pathname?.endsWith('/campaign-pv-studio.html')&&q.get('plates')==='1'&&q.get('ash')==='r14'&&q.get('cut')!=='165'&&!groundedLab(url);
+}
 type Part={bus:Bus,path:string,start?:number};
-export function stemPaths(index:number,score:Score='r3',ash=false,plates:boolean|'p5'=false):Part[]{
+export function stemPaths(index:number,score:Score='r3',ash=false,plates:boolean|'p5'=false,horizon=false):Part[]{
  const id=acts[index].id;
  const music=score==='r4'?(['04','05','06'].includes(id)?'r4':'r3'):id==='04'?score:baseScore(score);
  const parts:Part[]=layers.filter(b=>b!=='music'||index!==0).map(bus=>{
@@ -29,6 +33,7 @@ export function stemPaths(index:number,score:Score='r3',ash=false,plates:boolean
  if(ash&&index===0)parts.push({bus:'voice',path:'./pv-review/voice/ash-01-r6b.mp3',start:ashStart});
  if(ash&&index===1)parts.push({bus:'voice',path:'./pv-review/voice/ash-02-r9.mp3',start:memoryStart});
  if(ash&&index===2)parts.push({bus:'voice',path:'./pv-review/voice/ash-03-r10.mp3',start:visionsStart});
+ if(ash&&plates&&horizon&&index===3)parts.push({bus:'voice',path:'./pv-review/voice/ash-04-r14.mp3',start:horizonStart});
  return parts;
 }
 // The picture remains the only clock. Retain at most two acts and never attach a
@@ -40,6 +45,7 @@ export class ReviewStems{
  private index=-1;
  private score=selectedScore();
  private requested=this.score;
+ private horizon=horizonReview(location);
  select(score:Score,s:Shot){
   this.requested=score;
   this.index=-1;
@@ -47,7 +53,7 @@ export class ReviewStems{
  }
  private active=true;
  constructor(private ctx:AudioContext,private gains:Map<Bus,GainNode>,private report:(msg:string)=>void,private ash=false,private plates=false){}
- private parts(index:number,score:Score){return stemPaths(index,score,this.ash,this.plates?'p5':false)}
+ private parts(index:number,score:Score){return stemPaths(index,score,this.ash,this.plates?'p5':false,this.horizon)}
  warm(s:Shot){
   const index=Number(s.act)-1;
   if(!this.active||index===this.index)return;
@@ -160,6 +166,12 @@ export class ReviewStems{
    }
    // Leave the map reveal at full level. Fade under the first words.
    if(voiced&&this.index===2&&this.endedNarration!==narration.path&&bus==='music'&&t-offset>=visionsStart-.12)gain=.58;
+   // Keep the authorization ping and escort audible under the narrator.
+   // The 90 s music cut and the 93.51 s impact retain the P7 master levels.
+   if(voiced&&this.index===3&&s.id!=='17'){
+    if(bus==='music')gain=.46;
+    if(bus==='fx')gain=s.id==='16'?.38:.62;
+   }
    play(path,bus,this.cache.get(path)?.buffer,t-offset-start,gain);
   }
   for(const [bus,buf] of files)play('local/'+bus,bus,buf,t);

@@ -1,4 +1,4 @@
-"""Check the public P04 Ash R2 through R13 auditions after draft_store.py hydrate.
+"""Check the public P04 Ash R2 through R14 auditions after draft_store.py hydrate.
 
 Requires NumPy and FFmpeg. Optional argument: a separate voice-lab root containing
 the batch folders. Checks edits and levels, not acting, diction or apparent age.
@@ -408,6 +408,32 @@ def check_return(dialogue):
         print(f'{batch} {mode}: {len(solo)/RATE:.2f} s, comparison {len(both)/RATE:.2f} s')
 
 
+def check_horizon(dialogue):
+    batch = 'P04-R14-ASH-HORIZON'
+    folder = LAB / batch.lower()
+    meta = load(folder / 'manifest.json')
+    full, pair, prior, ending = load(folder / 'report.json')
+    assert meta['revision'] == batch and meta['lines'] == dialogue[3]
+    assert full['text'] == ' '.join(dialogue[3]) and full['reviewable']
+    assert not any(t['reviewable'] for t in (pair, prior, ending))
+    assert prior['id'] == meta['reference'] == 'ash.visions.act3'
+    assert ending['id'] == meta['ending'] == 'ash.return.pickup'
+    assert ending['files'] == load(LAB / 'p04-r13-ash-return/report.json')[0]['files']
+    assert pair['secondStart'] == meta['secondStart'] == 26.88
+    assert meta['picture'] == [75.24, 78.72, 82.35, 88.20]
+    assert len(meta['selected']) == 3 and all(t['guide'] == 'ash.r6.wonder.part' for t in meta['selected'])
+    assert (ROOT / 'public/pv-review/voice/ash-04-r14.mp3').read_bytes() == (LAB / full['files']['clean']).read_bytes()
+    check_bridge(batch, full, pair, prior, meta, 'ash-03-r10.mp3')
+    for mode in ('clean', 'radio'):
+        tail = checked_audio(ending, meta, mode)
+        track = decode(LAB / full['files'][mode])
+        assert matching(tail, track[round((88.20-75.24)*RATE):]) > .99
+        # R13's breath spans the horizon flash. The impact plays after the voice.
+        flash = round((91.4-75.24)*RATE)
+        assert np.max(np.abs(track[flash-2400:flash+2400])) < .015
+        assert 75.24 + len(track)/RATE < 93.51
+
+
 def main():
     board = load(ROOT / 'public/campaign-pv-data.json')['acts']
     dialogue = [a['english']['voice'][0]['lines'] for a in board]
@@ -454,6 +480,7 @@ def main():
                      'p04-r10-ash-visions', 'ash-03-r10.mp3', 26.79)
     check_aftermath(dialogue)
     check_return(dialogue)
+    check_horizon(dialogue)
     young = waves['line', 'y']
     for voice in ('b1', 'b2', 'b3'):
         pair, sky, mature = (waves[scene, voice] for scene in ('pair', 'sky', 'line'))

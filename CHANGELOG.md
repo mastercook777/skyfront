@@ -1,3 +1,7 @@
+## Voice Lab · P04-R14-ASH-HORIZON
+
+- [Hear Act IV in the P7 cut](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r14) or [listen to the dry recording](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R14-ASH-HORIZON). The approved voice sample returns over the Inland Sea. Both subtitle tracks leave the flash and the delayed impact clear.
+
 ## Lifeline · Short dialogue D02
 
 - [Read the 11-line cut](https://mastercook777.github.io/skyfront/lifeline-script/d02.html). Campaign priorities now focus on phone play, restrained comms and a second mission testing first-clear choices. Text review only.
