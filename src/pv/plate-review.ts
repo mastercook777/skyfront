@@ -1,4 +1,4 @@
-import {director} from './director';
+import {director,extended} from './director';
 import {air,group,rand,Stage} from './stage';
 import {line,type C} from './atlas';
 import {actingIDs,platePath,pose,reviewIDs} from './plate-ids';
@@ -81,7 +81,7 @@ export function exposure(c:C,image:HTMLImageElement,n:number,p:number){
  }else{
   c.scale(1600/760,900/428);
   c.drawImage(image,0,0,760,428);
-  if(n===14)departures(c,p);
+  if(n===14)departures(c,extended?p*7/5.66:p);
   // Only loose dust moves in the wreckage. Never move the airfield or camera.
   for(let i=0;i<85;i++){
    const w=n===14?18:67;

@@ -1,4 +1,4 @@
-import {director} from './director';
+import {director,extended,pictureTime} from './director';
 import * as T from 'three';
 import {stampInsignia} from '../faction-insignia';
 import {railIn,byId,smooth,titles,type Line} from './edit';
@@ -177,6 +177,7 @@ export class Picture{
  }
  draw(n:number,p:number,t:number,l?:Line){
   if(this.dead)return;
+  t=pictureTime(t);
   // Preserve the landing on its recorded impact and give the admission
   // to the empty terminal. Keep the console switch tied to the same sample.
   if(director){
@@ -388,7 +389,7 @@ export class Picture{
    c.fillStyle='#000';c.fillRect(0,0,1600,900);
    c.globalAlpha=n===19?1-smooth(t,100,100.46):smooth(p,0,modern?.115:.35);
    label(c,titles.date,800,365,51,'#ffcf93');
-   c.globalAlpha=n===19?1-smooth(t,100.1,director?100.47:100.84):modern?smooth(p,director?.708:.74,director?.83:.957):smooth(p,.39,.75);
+   c.globalAlpha=n===19?1-smooth(t,100.1,director?100.47:100.84):modern?smooth(p,extended?.64:director?.708:.74,extended?.738:director?.83:.957):smooth(p,.39,.75);
    label(c,titles.war,800,470,73);c.restore();
   }
   if(n===19&&!pass)light(c,213,135,813,'#ffbb609f');
@@ -511,7 +512,7 @@ export class Picture{
   const trial=this.trials.get(n);if(trial)c.drawImage(trial,0,0,1600,900);
   // Keep a subtitle on one baseline until its sentence ends. A cut
   // from the fist bump to the keys must not move it across the screen.
-  if(l)caption(c,l,!!pass&&n===25&&l.start>=133&&l.end<=136.14);
+  if(l)caption(c,l,!!pass&&n===25&&pictureTime(l.start)>=133&&pictureTime(l.end)<=136.14);
   c.restore();
  }
  dispose(){

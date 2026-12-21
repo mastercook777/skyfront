@@ -1,4 +1,4 @@
-import {director,directorRoute,directorGain,cabinGain,cabinOffset} from './director';
+import {director,extended,pictureTime,directorRoute,directorGain,cabinGain,cabinOffset} from './director';
 import {acts,ashStart,memoryStart,visionsStart,horizonStart,airwayStart,type AshReview,type Shot} from './edit';
 import {calls,conformVoice,crewGain} from './voice-edit';
 import type {Bus} from './mix';
@@ -33,6 +33,12 @@ export function stemPaths(index:number,score:Score='r3',ash=false,plates:boolean
  const id=acts[index].id;
  const music=score==='b3'?'b3':score==='r4'?(['04','05','06'].includes(id)?'r4':'r3'):id==='04'?score:baseScore(score);
  const parts:Part[]=layers.filter(b=>b!=='music'||(score==='b3'?id!=='07':index!==0)).map(bus=>{
+  if(extended&&review===7&&(index===3||index===4)){
+   // Keep the B3 endings on the horizon cut and the landing. The room
+   // and distant blast tail play alone before each score entry.
+   const folder=bus==='music'?music:'p14';
+   return {bus,path:'./pv-review/'+folder+'/'+bus+'-'+id+'.mp3',start:bus==='music'?(index===3?3:4):0};
+  }
   const spot=plates&&(bus==='air'?index<4:bus==='fx'&&[1,4,5,6].includes(index));
   const folder=bus==='music'?music:typeof plates==='string'?plates:spot?'plates':'r2';
   return {bus,path:'./pv-review/'+folder+'/'+bus+'-'+id+'.mp3'};
@@ -198,7 +204,7 @@ export class ReviewStems{
   };
   for(const {bus,path,start=0,callback} of entries)if(!files.has(bus)){
    if(callback){
-    if(t>=149.84)play(path,bus,this.cache.get(path)?.buffer,t-offset-start,cabinGain(t));
+    if(pictureTime(t)>=149.84)play(path,bus,this.cache.get(path)?.buffer,t-offset-start,cabinGain(t));
     continue;
    }
    // The transport pass peaks under “high enough, far enough”. Leave the wind alone.

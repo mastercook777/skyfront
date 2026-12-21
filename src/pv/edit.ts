@@ -1,4 +1,4 @@
-import {director,changes} from './director';
+import {director,changes,extended,presentationTime} from './director';
 import cut from './cut.json';
 import {finalWindows} from './voice-edit';
 // R1 is a duration-only projection of the same approved text and shot IDs.
@@ -27,7 +27,7 @@ export function pictureCut(){
 export const paintedCut=!legacy&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('plates')==='1';
 export function directorCut(){
  return pictureCut().map(a=>({...a,shots:a.shots.map((s,i)=>({...s,
-  start:changes[s.id]??s.start,end:changes[a.shots[i+1]?.id]??s.end,
+  start:presentationTime(changes[s.id]??s.start),end:presentationTime(changes[a.shots[i+1]?.id]??s.end),
   ids:s.id==='26'?[...new Set([...s.ids,'AIR','SKY'])]:s.ids
  }))}));
 }
@@ -96,7 +96,9 @@ export const ashStart=4.08;
 export const visionsStart=5.36;
 // Act IV is an opt-in picture review. The silence inside R13 spans the flash.
 export const horizonStart=.24;
-const horizonEnglish=[[0,3.1],[3.48,5.02],[5.66,6.82],[7.11,9.60],[9.92,11.71],[12.96,14.12],[14.17,15.87],[16.42,18.04]];
+const horizonEnglish=extended?
+ [[.31,3.5],[4.3,5.93],[7.01,8.35],[9.47,12.07],[12.82,14.67],[15.96,17.12],[17.17,18.91],[19.42,21.13]]:
+ [[0,3.1],[3.48,5.02],[5.66,6.82],[7.11,9.60],[9.92,11.71],[12.96,14.12],[14.17,15.87],[16.42,18.04]];
 export const airwayStart=.14;
 const airwayEnglish=[[0,2.15],[2.59,4.04],[4.43,5.57],[5.71,8.04],[8.11,9.44],[9.51,10.80],[11.09,13.74],[13.81,15.96],[19.34,20.1],[20.93,23.28]];
 // Highest voiced act in the isolated review. Zero keeps the regular mix.
@@ -149,7 +151,9 @@ export function studioLines(lines:Line[],review:AshReview=0){
      'en.07.7':[166.16,167.87],'en.07.8':[169.42,170.79]
     };
     const window=handles[l.id];
-    if(window)[cue.start,cue.end]=window;
+    if(window&&!(extended&&/^en\.0[45]\./.test(l.id))){
+     cue.start=presentationTime(window[0]);cue.end=presentationTime(window[1]);
+    }
    }
    return cue;
   }

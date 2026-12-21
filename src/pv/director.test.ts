@@ -54,3 +54,42 @@ it('clears the score for the confession and recalls the window only once',()=>{
  expect(cabinGain(151.5)).toBeGreaterThan(.7);
  expect(cabinGain(153)).toBe(0);
 });
+
+it('P14 leaves room for the consequences without slipping the flash, landing, cabin or launch',async()=>{
+ vi.stubGlobal('location',new URL('https://example.org/campaign-pv-studio.html?edition=p14&plates=1&ash=r23&score=b3'));
+ try{
+  vi.resetModules();
+  const {at,end,acts,studioLines,en,zh,validate}=await import('./edit');
+  const {pictureTime,presentationTime,cabinGain}=await import('./director');
+  const {stemPaths}=await import('./stems');
+  const {reel}=await import('./voice-edit');
+  expect(end).toBe(182);
+  expect(acts.map(a=>a.shots[0].start)).toEqual([0,18,43,75,98,126,160]);
+  for(let frame=0;frame<=4368;frame++){
+   const t=frame/24;
+   expect(presentationTime(pictureTime(t))).toBeCloseTo(t,8);
+  }
+  expect(pictureTime(96.51)).toBeCloseTo(93.51);
+  expect(at(105.32).id).toBe('18');
+  expect(at(105.34).id).toBe('19');
+  expect(at(113).id).toBe('20');
+  expect(at(122.54).id).toBe('22');
+  expect(at(158).ids).toContain('AIR');
+  expect(cabinGain(158.5)).toBeGreaterThan(.7);
+  expect(cabinGain(151.5)).toBe(0);
+  for(const track of [en,zh]){
+   const lines=validate(studioLines(track,7));
+   expect(lines.map(l=>l.text)).toEqual(track.map(l=>l.text));
+   for(const t of [96.51,104.98,121.87])expect(lines.some(l=>l.start<t&&l.end>t)).toBe(false);
+   expect(lines.at(-1)?.end).toBeLessThan(179.6);
+  }
+  const [,,title,rescue]=reel['ash-05-r19b'];
+  expect(rescue[2]-(title[2]+title[1]-title[0])).toBeGreaterThan(1);
+  for(const i of [3,4]){
+   const parts=stemPaths(i,'b3',true,'p10',7);
+   expect(parts.filter(x=>x.path.includes('/p14/'))).toHaveLength(2);
+   expect(parts.find(x=>x.bus==='music')?.start).toBe(i);
+  }
+  expect(stemPaths(6,'b3',true,'p10',7).some(x=>x.bus==='music')).toBe(false);
+ }finally{vi.unstubAllGlobals();vi.resetModules()}
+});

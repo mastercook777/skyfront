@@ -2,11 +2,27 @@
 // their own edit. The same query travels from Studio into the PV sandbox.
 export function directorRoute(url:Pick<Location,'pathname'|'search'>){
  const q=new URLSearchParams(url.search);
- return q.get('edition')==='p13'&&q.get('plates')==='1'&&q.get('cut')!=='165'&&
+ return ['p13','p14'].includes(q.get('edition')??'')&&q.get('plates')==='1'&&q.get('cut')!=='165'&&
   q.get('lab')!=='grounded'&&q.get('ash')==='r23'&&
   (url.pathname.endsWith('/campaign-pv-studio.html')||q.get('preview')==='lifeline-pv');
 }
 export const director=typeof location!=='undefined'&&directorRoute(location);
+
+export const extended=director&&new URLSearchParams(location.search).get('edition')==='p14';
+
+// P13 picture clock → P14 presentation clock. The impact and landing stay
+// at natural speed. Only the board, blockade, escort, titles and rescue expand.
+const timing:Knot[]=[[75,75],[80.66,82],[84.35,86.75],[90,93],[95,98],[100,105+1/3],[106,113]];
+function mapClock(t:number,from:0|1){
+ if(t<=75)return t;
+ for(let i=1;i<timing.length;i++){
+  const a=timing[i-1],b=timing[i];
+  if(t<=b[from])return a[1-from]+(b[1-from]-a[1-from])*((t-a[from])/(b[from]-a[from]));
+ }
+ return from?t-7:t+7;
+}
+export const presentationTime=(t:number)=>extended?mapClock(t,0):t;
+export const pictureTime=(t:number)=>extended?mapClock(t,1):t;
 
 // Picture cut points only. Sound handles extend across the picture cuts.
 export const changes:Record<string,number>={
@@ -73,9 +89,16 @@ const voice:Knot[]=[
  [137.56,2.1],[141.2,1.9],[149.48,2.7],[153.46,2.1],[157.61,2.6],[158.42,3.6]
 ];
 const radio:Knot[]=[[161,1.35],[165,1.35],[167.7,1.9],[169.39,.5],[171.38,1.1]];
+// Keep the chain and jet clear of the short lines. Return to full
+// level in the gaps and before the first muzzle flash (presentation seconds).
+const warDialogue:Knot[]=[
+ [81.71,0],[82.24,-2.7],[83.28,-2.7],[83.97,-.6],[84.67,-1.8],[87.12,-1.8],
+ [87.61,0],[88.07,-1.6],[89.6,-1.6],[90.26,0],[113,0],[113.5,-1.35],[116.64,-1.35],[117.21,0]
+];
 const curves={music,fx,air,voice,radio};
 export function directorGain(bus:keyof typeof curves,t:number){
- return Math.pow(10,(2.3+envelope(t,curves[bus]))/20);
+ const relief=extended&&(bus==='fx'||bus==='music')?envelope(t,warDialogue):0;
+ return Math.pow(10,(2.3+relief+envelope(pictureTime(t),curves[bus]))/20);
 }
 
 // Start the first act's cabin air 14 seconds into that recording. The
@@ -83,4 +106,4 @@ export function directorGain(bus:keyof typeof curves,t:number){
 // so Foley-only playback still carries it.
 export const cabinOffset=17;
 const returnAir:Knot[]=[[149.87,0],[150.89,.71],[152.26,1.08],[152.76,.58],[153,0]];
-export const cabinGain=(t:number)=>envelope(t,returnAir);
+export const cabinGain=(t:number)=>envelope(pictureTime(t),returnAir);
