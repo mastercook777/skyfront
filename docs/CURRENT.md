@@ -1,6 +1,10 @@
-# Current handoff — v0.5.452
+# Current handoff — v0.5.453
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Campaign PV · P12 · 2026-12-21
+
+[Seven acts](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3) · [helmet cut](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&shot=26) · [same audio, P11 acting](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&shot=26&acting=p11). All nine approved voice tracks are in the opt-in Studio review. B3 and playback balance remain under review. The live launch and mission handoff are unchanged.
 
 ## Ash · Campaign casting · 2026-12-21
 

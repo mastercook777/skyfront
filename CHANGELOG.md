@@ -1,3 +1,8 @@
+## v0.5.453 — Campaign PV P12 · Ash and 072
+
+- [Watch the helmet cut](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&shot=26) or [compare P11 with the same audio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&shot=26&acting=p11). The visor hides the location change. Retimed the runway blink, the friends’ exchange, Rose’s turn and the cockpit reply.
+- [Screen the full 175 seconds](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3) with the nine approved performances, B3 audition and P10 Foley. Studio only. No changes to the playable launch, default voice selection or the 165-second edit.
+
 ## v0.5.452 — Lifeline · East Freight
 
 - [Play Mission 01](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=yard). Reduced flicker on the apron, warehouses and bridge. Cull terrain and scenery per camera and draw shared defender parts together. Flight controls, mission rules, recordings and Comms remain unchanged.

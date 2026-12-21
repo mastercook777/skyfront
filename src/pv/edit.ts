@@ -1,4 +1,5 @@
 import cut from './cut.json';
+import {finalWindows} from './voice-edit';
 // R1 is a duration-only projection of the same approved text and shot IDs.
 const added:Record<string,number>={'07':1,'08':2,'11':1,'12':2,'13':1,'18':1,'28':2};
 export const legacy=typeof location!=='undefined'&&new URLSearchParams(location.search).get('cut')==='165';
@@ -92,7 +93,7 @@ const horizonEnglish=[[0,3.1],[3.48,5.02],[5.66,6.82],[7.11,9.60],[9.92,11.71],[
 export const airwayStart=.14;
 const airwayEnglish=[[0,2.15],[2.59,4.04],[4.43,5.57],[5.71,8.04],[8.11,9.44],[9.51,10.80],[11.09,13.74],[13.81,15.96],[19.34,20.1],[20.93,23.28]];
 // Highest voiced act in the isolated review. Zero keeps the regular mix.
-export type AshReview=0|4|5;
+export type AshReview=0|4|5|7;
 export function studioLines(lines:Line[],review:AshReview=0){
  if(legacy)return lines;
  const spans=lines===en?
@@ -114,12 +115,13 @@ export function studioLines(lines:Line[],review:AshReview=0){
   // justification, and the first shot and its location into single lines.
   groups.push(lines===en?horizonEnglish:[[0,0],[1,2],[3,4],[5,6],[7,7]].map(([a,b])=>[horizonEnglish[a][0],horizonEnglish[b][1]]));
  }
- if(review>=5){
+ if(review===7)groups.push(...finalWindows(lines===en));
+ else if(review===5){
   // The two civil tasks share one Chinese line, as do the two halves of the weapons line.
   groups.push(lines===en?airwayEnglish:[[0,0],[1,1],[2,2],[3,4],[5,5],[6,7],[8,8],[9,9]].map(([a,b])=>[airwayEnglish[a][0],airwayEnglish[b][1]]));
  }
  const cues=groups.flatMap((group,i)=>{
-  const offset=acts[i].shots[0].start+[ashStart,memoryStart,visionsStart,horizonStart,airwayStart][i];
+  const offset=acts[i].shots[0].start+[ashStart,memoryStart,visionsStart,horizonStart,review===7?0:airwayStart,0,0][i];
   return group.map(([start,end])=>({start:offset+start,end:offset+end}));
  });
  return lines.map((l,i)=>{

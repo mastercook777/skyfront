@@ -15,26 +15,26 @@ const url=new URL(location.href),first=byId((url.searchParams.get('shot')??'01')
 const motion=!legacy&&url.searchParams.get('plates')==='1';
 const lab=!legacy&&groundedLab(url);
 const b3=selectedScore(url)==='b3';
-const review=ashReview(url),horizon=review>=4,airway=review===5;
+const review=ashReview(url),horizon=review>=4,airway=review===5,fullCast=review===7;
 const english=studioLines(en,review),chinese=studioLines(zh,review);
-const voiceLabel=airway?'前五幕':horizon?'前四幕':'前三幕';
+const voiceLabel=fullCast?'七幕':airway?'前五幕':horizon?'前四幕':'前三幕';
 const names=['旁白','无线电','音乐','环境','特效'];
 root.innerHTML=`
-<header><b>◢ &nbsp; SKYFRONT <i>/</i> PV STUDIO</b><small>${legacy?"R1 · 165 s":airway?"P11 · 第五幕旁白 R16":horizon?"P11 · 第四幕旁白 R14":motion?"P11 连续运镜 · 175 s":"R2 剪辑 · 175 s"}　·　v${build}</small><nav><a href="./campaign-pv.html">制作记录 ↗</a><a id="link-life" href="./?preview=lifeline-pv">联调 Lifeline ↗</a></nav></header>
+<header><b>◢ &nbsp; SKYFRONT <i>/</i> PV STUDIO</b><small>${legacy?"R1 · 165 s":fullCast?(url.searchParams.get('acting')==='p11'?'P11 对照 · 七幕配音 · 175 s':'P12 · 七幕配音 · 175 s'):airway?"P12 · 第五幕旁白 R16":horizon?"P12 · 第四幕旁白 R14":motion?"P12 人物演出 · 175 s":"R2 剪辑 · 175 s"}　·　v${build}</small><nav><a href="./campaign-pv.html">制作记录 ↗</a><a id="link-life" href="./?preview=lifeline-pv">联调 Lifeline ↗</a></nav></header>
 <div class="workspace"><section>
-<div id="screen"><canvas aria-label="我们曾共享的天空"></canvas><button id="poster"><span>SKYFRONT　 /　 CAMPAIGN PROLOGUE</span><strong>我们曾共享的天空</strong><span>THE SKY WE SHARED</span><b>▶　${b3?'从头试映 B3':airway?'第四幕末句 → 第五幕':horizon?'第三幕末句 → 第四幕':'开始试映'}</b></button></div>
+<div id="screen"><canvas aria-label="我们曾共享的天空"></canvas><button id="poster"><span>SKYFRONT　 /　 CAMPAIGN PROLOGUE</span><strong>我们曾共享的天空</strong><span>THE SKY WE SHARED</span><b>▶　${b3?'从头试映 B3':fullCast?'七幕联排':airway?'第四幕末句 → 第五幕':horizon?'第三幕末句 → 第四幕':'开始试映'}</b></button></div>
 <div class="transport"><button id="prev" title="上一镜">|◀</button><button id="back" title="退一帧">−1f</button><button id="play">播放</button><button id="step" title="进一帧">+1f</button><button id="next" title="下一镜">▶|</button><output id="tc"></output><button id="loop">单镜循环</button><button id="mute">静音</button><button id="full">全屏</button></div>
 <input id="scrub" type="range" aria-label="时间轴" min="0" max="${end}" step=".001" value="0">
 <div id="cuts">${shots.map(s=>`<button data-id="${s.id}" style="flex-grow:${s.end-s.start}" title="${s.name}">${s.id}</button>`).join('')}</div>
 <div class="caption"><strong id="shot"></strong><small id="range"></small><button id="restart">从头连播</button><select id="sub" aria-label="字幕"><option>中文母稿</option><option>关闭字幕</option><option>English</option></select></div>
-<p id="note" role="status">${legacy?'R1 · 初版对照':b3?'B3 试装 · 15.8 秒渐入，第七幕保留现场声':airway?'第五幕 · R16 旁白试映　/　106 秒从救援切至武器':horizon?'第四幕 · R14 旁白试映　/　93.51 秒爆声抵岸':'前三幕 · Ash 英文旁白　/　第四幕起为配乐与拟音'}</p>
+<p id="note" role="status">${legacy?'R1 · 初版对照':fullCast?'七幕联排 · 回忆旁白与两路无线电独立播放':b3?'B3 试装 · 15.8 秒渐入，第七幕保留现场声':airway?'第五幕 · R16 旁白试映　/　106 秒从救援切至武器':horizon?'第四幕 · R14 旁白试映　/　93.51 秒爆声抵岸':'前三幕 · Ash 英文旁白　/　第四幕起为配乐与拟音'}</p>
 </section>
 <aside><div id="editions"><a id="compare"></a>${legacy?'':'<a id="mp3">无旁白音轨 ↗</a>'}</div>
 ${legacy?'':'<div id="scores" role="group" aria-label="配乐版本"><button data-score="r4">R4 战时 · 占位</button><button data-score="r3">R3 管弦</button><button data-score="r2">R2 初稿</button></div><div id="mixes"><button data-listen="all" aria-pressed="true">全混</button><button data-listen="voice">旁白</button><button data-listen="music">配乐</button><button data-listen="foley">拟音</button><button data-listen="scene" title="旁白、无线电和拟音">无配乐</button></div>'}
 ${legacy?'':'<a id="plate-switch"></a><button id="art-open">原画对照　·　自由港与机场 ↗</button>'}<h3>分幕 <em>01 — 07</em></h3><div id="acts">${acts.map(a=>`<button data-act="${a.id}">${a.title}</button>`).join('')}</div>
 <h3>镜头资产 <em>${legacy?"PV-R1":"PV-R2"}</em></h3><p id="axis"></p><div id="assets"></div>
 <h3>试听 <em>独立分轨</em></h3>
-${buses.map((id,i)=>`<label>${names[i]}<input aria-label="${names[i]}" type="range" data-bus="${id}" min="0" max="1" step=".01" value="1"><span>${i===0&&!legacy?voiceLabel:i<2?'待录':legacy?(i===2?'待作':'R1'):'试混'}</span></label>`).join('')}
+${buses.map((id,i)=>`<label>${names[i]}<input aria-label="${names[i]}" type="range" data-bus="${id}" min="0" max="1" step=".01" value="1"><span>${i===0&&!legacy?voiceLabel:i===1&&fullCast?'第七幕':i<2?'待录':legacy?(i===2?'待作':'R1'):'试混'}</span></label>`).join('')}
 <details><summary>本地试换素材</summary><p>仅当前页面有效。透明图按当前镜头叠加，音频从全片零点对齐。字幕 JSON 使用 start、end（秒）、text、track（0/1/2）。</p>
 <select id="kind"><option value="image">本镜图片</option><option value="sub">字幕 JSON</option>${buses.map((v,i)=>`<option value="${v}">${names[i]}</option>`).join('')}</select>
 <input id="file" type="file" accept="image/png,image/webp,image/jpeg,application/json,audio/*"><button id="clear">还原原版</button></details>
@@ -42,6 +42,14 @@ ${buses.map((id,i)=>`<label>${names[i]}<input aria-label="${names[i]}" type="ran
 const canvas=root.querySelector('canvas')!,slider=el<HTMLInputElement>('scrub'),sub=el<HTMLSelectElement>('sub');
 const note=(s:string)=>el('note').textContent=s;
 if(motion&&!lab){
+ const cast=document.createElement('a');
+ cast.id='cast-switch';
+ const target=new URL(url);
+ target.searchParams.set('ash',fullCast?'r16':'r23');
+ target.searchParams.set('shot',first.id);
+ cast.href=target.href;
+ cast.textContent=fullCast?'对照前五幕试录 ↗':'七幕英文配音联排 ↗';
+ el('editions').after(cast);
  const group=el<HTMLDivElement>('scores');
  group.insertAdjacentHTML('afterbegin','<button data-score="b3" title="15.8 秒起，第七幕无音乐">B3 试装</button>');
  group.insertAdjacentHTML('afterend',`<details id="b3-credit"><summary>B3 · 试装曲目与授权</summary>
@@ -72,14 +80,19 @@ const links=()=>{
   }
   const anchor=el<HTMLAnchorElement>('plate-switch');
   anchor.href=target.href;
-  anchor.textContent=motion?'查看原剪辑 ↗':'P11 演出与 P10 拟音 ↗';
+  anchor.textContent=motion?'查看原剪辑 ↗':'P12 人物演出与 P10 拟音 ↗';
  }
  if(motion)life.searchParams.set('plates','1');
  if(legacy)life.searchParams.set('cut','165');
  else {
   const version=selectedScore();
   life.searchParams.set('score',baseScore(version));
-  if(motion&&!lab)el('b3-credit').hidden=version!=='b3';
+  if(motion&&!lab){
+   el('b3-credit').hidden=version!=='b3';
+   const cast=new URL(url);
+   cast.searchParams.set('ash',fullCast?'r16':'r23');
+   el<HTMLAnchorElement>('cast-switch').href=cast.href;
+  }
   const mp3=el<HTMLAnchorElement>('mp3');
   mp3.href='./pv-review/'+version+(lab?'/grounded.mp3':'/preview.mp3');
   if(lab)mp3.textContent='独听 15 秒 ↗';
@@ -120,7 +133,7 @@ if(motion){
  });
 }
 // Play the preceding thought unless the viewer chose a specific shot.
-player.seek(!b3&&horizon&&!url.searchParams.has('shot')?(airway?87.60:67.20):first.start);
+player.seek(!fullCast&&!b3&&horizon&&!url.searchParams.has('shot')?(airway?87.60:67.20):first.start);
 if(!legacy){mountArt(()=>{if(player.playing)player.pause()});url.searchParams.delete('art')}
 function toggle(){poster.hidden=true;if(player.playing)player.pause();else player.play()}
 function jump(t:number){poster.hidden=true;player.seek(t)}
@@ -162,20 +175,21 @@ for(const b of scores)b.onclick=()=>{
  note(b.textContent+' · '+(lab?'仅对比 14–16 镜配乐':'保留当前时间与分轨音量'));
 };
 const mixes=[...root.querySelectorAll<HTMLButtonElement>('[data-listen]')];
+if(fullCast)mixes.find(b=>b.dataset.listen==='voice')!.textContent='对白';
 function listen(mode:string){
- const enabled=mode==='voice'?['voice']:mode==='music'?['music']:mode==='foley'?['air','fx']:mode==='scene'?buses.filter(b=>b!=='music'):buses;
+ const enabled=mode==='voice'?(fullCast?['voice','radio']:['voice']):mode==='music'?['music']:mode==='foley'?['air','fx']:mode==='scene'?buses.filter(b=>b!=='music'):buses;
  for(const b of mixes)b.ariaPressed=String(b.dataset.listen===mode);
  for(const input of root.querySelectorAll<HTMLInputElement>('[data-bus]')){
   input.value=enabled.includes(input.dataset.bus as Bus)?'1':'0';
   player.sound()?.set(input.dataset.bus as Bus,+input.value,!player.playing);
  }
  url.searchParams.set('listen',mode);history.replaceState(null,'',url);links();
- note(mode==='voice'?airway?'旁白独听 · 第五幕 95.14 秒起':horizon?'旁白独听 · 第四幕 75.24 秒，末三句 88.20 秒':'旁白独听 · 第一幕 4.08 秒，第二幕 18.08 秒，第三幕 48.36 秒':mode==='music'?selectedScore()==='b3'?'B3 独听 · 15.8 秒渐入，153 秒起无配乐':'配乐独听 · 05 镜轮轨后进入，战争纪年和通讯留白':mode==='foley'?'拟音独听 · 环境与动作':mode==='scene'?'无配乐 · '+voiceLabel+' Ash 旁白与全片拟音':'全混 · '+voiceLabel+' Ash 英文旁白');
+ note(mode==='voice'?fullCast?'七幕对白 · 含两路无线电':airway?'旁白独听 · 第五幕 95.14 秒起':horizon?'旁白独听 · 第四幕 75.24 秒，末三句 88.20 秒':'旁白独听 · 第一幕 4.08 秒，第二幕 18.08 秒，第三幕 48.36 秒':mode==='music'?selectedScore()==='b3'?'B3 独听 · 15.8 秒渐入，153 秒起无配乐':'配乐独听 · 05 镜轮轨后进入，战争纪年和通讯留白':mode==='foley'?'拟音独听 · 环境与动作':mode==='scene'?'无配乐 · '+voiceLabel+' Ash 旁白与全片拟音':'全混 · '+voiceLabel+' Ash 英文旁白'+(fullCast?' · Rose 与年轻 Ash 无线电':''));
 }
 for(const b of mixes)b.onclick=()=>listen(b.dataset.listen!);
 const initial=url.searchParams.get('listen');
 if(!legacy&&(initial==='music'||initial==='scene'||initial==='foley'||initial==='voice'))listen(initial);
-else if(motion)note('P10 · 选「拟音」独听环境与动作，选「无配乐」保留旁白');
+else if(motion&&!fullCast)note('P12 · 选「拟音」独听环境与动作，选「无配乐」保留旁白');
 owner.events(window).addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]'))return;
  if(e.target instanceof HTMLElement&&e.target.matches('input,button,select,summary'))return;
@@ -205,7 +219,7 @@ file.onchange=async()=>{
 };
 el('clear').onclick=()=>location.reload();
 el('report').onclick=()=>{
- const report={build,narration:trials.includes('voice')?'local':legacy?undefined:['ash.r6.wonder','ash.memory.act2','ash.visions.act3',...(horizon?['ash.horizon.act4']:[]),...(airway?['ash.runway.act5']:[])],plates:motion,edition:legacy?"R1":"R2",score:legacy?undefined:trials.includes('music')?'local':selectedScore(),duration:end,shot:last,time:player.time,tc:clock(player.time),assets:shots.map(s=>setup(s,motion)),trials,track:sub.value,muted:player.muted,...player.stats()};
+ const report={build,narration:trials.includes('voice')?'local':legacy?undefined:['ash.r6.wonder','ash.memory.act2','ash.visions.act3',...(horizon?['ash.horizon.act4']:[]),...(fullCast?['ash.nowclean.b','ash.everyone.act6','pv.lifeline.narrator.r23','pv.lifeline.rose','pv.lifeline.youngash']:airway?['ash.runway.act5']:[])],plates:motion,edition:legacy?"R1":"R2",score:legacy?undefined:trials.includes('music')?'local':selectedScore(),duration:end,shot:last,time:player.time,tc:clock(player.time),assets:shots.map(s=>setup(s,motion)),trials,track:sub.value,muted:player.muted,...player.stats()};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
  a.download='PV-'+build+'-'+last+'.json';a.click();const revoke=()=>URL.revokeObjectURL(a.href);owner.own(revoke);owner.later(revoke,1200);
 };

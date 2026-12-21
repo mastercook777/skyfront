@@ -2,7 +2,7 @@ import {Matrix4,Vector3} from 'three';
 import {it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {frame,exposures,insert,salute} from './acting';
+import {frame,exposures,insert,salute,helmetBeat} from './acting';
 import {platePath,reviewIDs} from './plate-ids';
 import {curtain,impactAt} from './painted';
 import {memoryDock} from './service';
@@ -264,4 +264,26 @@ it('releases the beam on the palm side and raises it beyond the fingertips befor
   expect(clearance).toBeGreaterThan(0);
   expect(clearance).toBeLessThan(.04);
  }finally{stage.dispose()}
+});
+it('conceals the change from hangar to cockpit on the visor at 24 fps',()=>{
+ const beats=new Map();
+ for(let frame=140*24;frame<145.46*24;frame++){
+  const beat=helmetBeat(frame/24);
+  beats.set(beat,(beats.get(beat)??0)+1);
+ }
+ expect([...beats.keys()]).toEqual(['hold','resolve','glass','seal','ready']);
+ expect(Math.min(...beats.values())).toBeGreaterThanOrEqual(16);
+ expect(helmetBeat(143.75)).toBe('glass');
+ expect(helmetBeat(143.92)).toBe('seal');
+ expect(helmetBeat(144.54)).toBe('ready');
+});
+it('plays exactly the nine approved preferred files in order',async()=>{
+ const {stemPaths}=await import('./stems');
+ const source=JSON.parse(readFileSync('docs/briefs/campaign-pv-voice-handoff.json','utf8'));
+ const preferred=source.acts.flatMap(a=>a.tracks.map(t=>t.files[t.preferred].sha256));
+ expect(preferred).toHaveLength(9);
+ const actual=source.acts.flatMap((_,i)=>stemPaths(i,'b3',true,'p10',7))
+  .filter(p=>p.bus==='voice'||p.bus==='radio')
+  .map(p=>createHash('sha256').update(readFileSync('public/'+p.path)).digest('hex'));
+ expect(actual).toEqual(preferred);
 });

@@ -216,3 +216,7 @@ Each 38 s mix runs from 117 to 155 s. The player blends the replacement into a c
 ## Campaign PV P10 · sound edit
 
 The [offline queue](../tools/pv-audio/p10-jobs.json) uses the existing OpenMOSS model and code described above, 40 steps, no reference audio. The [edit](../tools/pv-audio/p10.py) uses local recordings from the R2, spot, detail and P10 batches, original filtered wind and lossless R2 opening, blast and cockpit handles. Run the lab launcher with the new queue and a fresh session. After preparing R2 lossless stems, run the edit with those four render directories in order. The [manifest](../public/pv-review/p10/foley.json) identifies used recordings, timing, seeds, model revision and output hashes. Adjacent acts share 250 ms of audio. The last act ends at 175 s. The P10 film copies P9 picture and subtitles with an effects-only stereo track. Music and voice approvals remain separate.
+
+## Campaign PV P12 · Studio cast review
+
+The opt-in [seven-act review](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3) uses the [approved Skyfront Voice Lab handoff](briefs/campaign-pv-voice-handoff.md), source revision `ba0c39bdafc2fe0ef9e4ae4b30a7198d1969b61c`. Acts I–IV reuse the existing isolated takes. The five files in `public/pv-review/r23` are R19 B, R21, R23 mature Ash and the two R22 radio performances. Only the pauses in V–VI are conformed during playback. Music selection and attribution follow Listening room 03 (B3) above. Act VII has no B3 music. Foley comes from P10.
