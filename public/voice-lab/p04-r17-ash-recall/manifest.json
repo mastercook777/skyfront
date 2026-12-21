@@ -1,0 +1,59 @@
+{
+  "revision": "P04-R17-ASH-RECALL",
+  "reference": "ash.runway.act5",
+  "lines": [
+    "The year was A.E. seventy-six.",
+    "History would remember it as…",
+    "the Airway War.",
+    "The first Aero Frames helped build our cities.",
+    "They carried our supplies.",
+    "They even saved lives.",
+    "Now, they had become",
+    "the most powerful weapons of our time.",
+    "And I…",
+    "I was one of the pilots who flew them."
+  ],
+  "sha256": {
+    "p04-r16-ash-runway/ash.runway.act5-clean.mp3": "6bc8495f62a6c316f3f293782e2f20a8cac850bfe8b5d4eefedf1695c3dc4c07",
+    "p04-r14-ash-horizon/ash.horizon.act4-clean.mp3": "0b4ef758d5d921e31410e60a624aecbc2f70d86972853730feb19d530ed68f17",
+    "p04-r17-ash-recall/ash.recall5.act5-clean.mp3": "5327e0ce316dff81c1603fd5a608071aa2f5bca4ac58ec57b2fa24ad2d3e9830",
+    "p04-r17-ash-recall/ash.recall5.bridge-clean.mp3": "28e1f8b4c0b1836566ca5791ce4fb2f0fc76605d28a33354e166b7bc9af240a4",
+    "p04-r16-ash-runway/ash.runway.act5-radio.mp3": "172a67cab35905ea4c8a054d1f7d6b3b7462f408b950d52165e396e5361aef0a",
+    "p04-r14-ash-horizon/ash.horizon.act4-radio.mp3": "a795ba8fe4b66bc5a000e4c8431bf672923264abd5ea4f104e0d471f0c85fb13",
+    "p04-r17-ash-recall/ash.recall5.act5-radio.mp3": "ac8ec397f59ca220517022dd4b0b51a8f1ef6467b3ccec2bbc571efb48f8f5e2",
+    "p04-r17-ash-recall/ash.recall5.bridge-radio.mp3": "e0acd249616ab70352fa21fef49cbd0125e99f5ac2ddbc0fc5cb19489d379211"
+  },
+  "measured": {
+    "p04-r17-ash-recall/ash.recall5.act5-clean.mp3": {
+      "lufs": -19.62,
+      "dbtp": -3.57
+    },
+    "p04-r17-ash-recall/ash.recall5.bridge-clean.mp3": {
+      "lufs": -19.64,
+      "dbtp": -3.58
+    },
+    "p04-r17-ash-recall/ash.recall5.act5-radio.mp3": {
+      "lufs": -19.64,
+      "dbtp": -3.52
+    },
+    "p04-r17-ash-recall/ash.recall5.bridge-radio.mp3": {
+      "lufs": -19.62,
+      "dbtp": -3.52
+    }
+  },
+  "cues": [
+    0,
+    2.59,
+    4.43,
+    5.94,
+    9.07,
+    11.14,
+    13.25,
+    14.99,
+    19.34,
+    20.93
+  ],
+  "secondStart": 19.9,
+  "status": "Voice Lab only",
+  "source": "R16 dry and radio. Local PSOLA edits, no voice regeneration."
+}

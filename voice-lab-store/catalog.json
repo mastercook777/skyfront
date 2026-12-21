@@ -12403,6 +12403,128 @@
         "p05-r4-lifeline/report.json": "c4f98742fc87351cf641c336810d094cbb0377d67a32112734a2c462c5db6187"
       },
       "publishedAt": "2026-12-21T03:20:33.474325+00:00"
+    },
+    {
+      "version": {
+        "id": "P04-R17-ASH-RECALL",
+        "label": "PV · Ash · 第五幕 · 战名与往事",
+        "run": 50736537879,
+        "report": "p04-r17-ash-recall/report.json",
+        "items": [
+          {
+            "id": "ash.recall5.act5",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第五幕 · 战名与往事",
+            "scene": "ash.recall5",
+            "sceneLabel": "第五幕 · 战名与往事",
+            "eventId": "ash.recall5",
+            "text": "The year was A.E. seventy-six. History would remember it as… the Airway War. The first Aero Frames helped build our cities. They carried our supplies. They even saved lives. Now, they had become the most powerful weapons of our time. And I… I was one of the pilots who flew them.",
+            "files": {
+              "clean": "p04-r17-ash-recall/ash.recall5.act5-clean.mp3",
+              "radio": "p04-r17-ash-recall/ash.recall5.act5-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 23.328,
+              "radio": 23.328
+            },
+            "seconds": 23.28,
+            "maxSeconds": 65,
+            "source_revision": "p04-r17-ash-recall",
+            "reviewable": true
+          }
+        ],
+        "comparisons": [
+          {
+            "id": "ash.recall5.bridge",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第四幕 → 第五幕",
+            "scene": "ash.recall5",
+            "sceneLabel": "第四幕 → 第五幕",
+            "eventId": "ash.recall5",
+            "text": "It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone. / The year was A.E. seventy-six. History would remember it as… the Airway War. The first Aero Frames helped build our cities. They carried our supplies. They even saved lives. Now, they had become the most powerful weapons of our time. And I… I was one of the pilots who flew them.",
+            "files": {
+              "clean": "p04-r17-ash-recall/ash.recall5.bridge-clean.mp3",
+              "radio": "p04-r17-ash-recall/ash.recall5.bridge-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 43.248,
+              "radio": 43.248
+            },
+            "seconds": 43.18,
+            "maxSeconds": 65,
+            "source_revision": "p04-r17-ash-recall",
+            "reviewable": false,
+            "secondStart": 19.9
+          },
+          {
+            "id": "ash.runway.act5",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "R16 · 修改前",
+            "scene": "ash.runway",
+            "sceneLabel": "第五幕 · 航路战争",
+            "eventId": "ash.runway",
+            "text": "The year was A.E. seventy-six. History would remember it as… the Airway War. The first Aero Frames helped build our cities. They carried our supplies. They even saved lives. Now, they had become the most powerful weapons of our time. And I… I was one of the pilots who flew them.",
+            "files": {
+              "clean": "p04-r16-ash-runway/ash.runway.act5-clean.mp3",
+              "radio": "p04-r16-ash-runway/ash.runway.act5-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 23.328,
+              "radio": 23.328
+            },
+            "seconds": 23.28,
+            "maxSeconds": 65,
+            "source_revision": "p04-r16-ash-runway",
+            "reviewable": false
+          },
+          {
+            "id": "ash.horizon.act4",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第四幕 · 已选版",
+            "scene": "ash.horizon",
+            "sceneLabel": "第四幕 · 裂痕",
+            "eventId": "ash.horizon",
+            "text": "It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+            "files": {
+              "clean": "p04-r14-ash-horizon/ash.horizon.act4-clean.mp3",
+              "radio": "p04-r14-ash-horizon/ash.horizon.act4-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 18.0,
+              "radio": 18.0
+            },
+            "seconds": 17.95,
+            "maxSeconds": 65,
+            "source_revision": "p04-r14-ash-horizon",
+            "reviewable": false
+          }
+        ]
+      },
+      "assets": {
+        "p04-r14-ash-horizon/ash.horizon.act4-clean.mp3": "0b4ef758d5d921e31410e60a624aecbc2f70d86972853730feb19d530ed68f17",
+        "p04-r14-ash-horizon/ash.horizon.act4-radio.mp3": "a795ba8fe4b66bc5a000e4c8431bf672923264abd5ea4f104e0d471f0c85fb13",
+        "p04-r16-ash-runway/ash.runway.act5-clean.mp3": "6bc8495f62a6c316f3f293782e2f20a8cac850bfe8b5d4eefedf1695c3dc4c07",
+        "p04-r16-ash-runway/ash.runway.act5-radio.mp3": "172a67cab35905ea4c8a054d1f7d6b3b7462f408b950d52165e396e5361aef0a",
+        "p04-r17-ash-recall/ash.recall5.act5-clean.mp3": "5327e0ce316dff81c1603fd5a608071aa2f5bca4ac58ec57b2fa24ad2d3e9830",
+        "p04-r17-ash-recall/ash.recall5.act5-radio.mp3": "ac8ec397f59ca220517022dd4b0b51a8f1ef6467b3ccec2bbc571efb48f8f5e2",
+        "p04-r17-ash-recall/ash.recall5.bridge-clean.mp3": "28e1f8b4c0b1836566ca5791ce4fb2f0fc76605d28a33354e166b7bc9af240a4",
+        "p04-r17-ash-recall/ash.recall5.bridge-radio.mp3": "e0acd249616ab70352fa21fef49cbd0125e99f5ac2ddbc0fc5cb19489d379211",
+        "p04-r17-ash-recall/manifest.json": "2978e606de29810231cf496c3d46b214f3dcd3d7f493be81961b0d66e2477a2b",
+        "p04-r17-ash-recall/report.json": "8b316ab86d242bbc026fd11718a08b02fcf3094b41602d8532275bdaecb11e30"
+      },
+      "publishedAt": "2026-12-21T05:38:50.628125+00:00"
     }
   ]
 }

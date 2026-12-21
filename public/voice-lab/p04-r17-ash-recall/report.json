@@ -1,0 +1,99 @@
+[
+  {
+    "id": "ash.recall5.act5",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第五幕 · 战名与往事",
+    "scene": "ash.recall5",
+    "sceneLabel": "第五幕 · 战名与往事",
+    "eventId": "ash.recall5",
+    "text": "The year was A.E. seventy-six. History would remember it as… the Airway War. The first Aero Frames helped build our cities. They carried our supplies. They even saved lives. Now, they had become the most powerful weapons of our time. And I… I was one of the pilots who flew them.",
+    "files": {
+      "clean": "p04-r17-ash-recall/ash.recall5.act5-clean.mp3",
+      "radio": "p04-r17-ash-recall/ash.recall5.act5-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 23.328,
+      "radio": 23.328
+    },
+    "seconds": 23.28,
+    "maxSeconds": 65,
+    "source_revision": "p04-r17-ash-recall",
+    "reviewable": true
+  },
+  {
+    "id": "ash.recall5.bridge",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第四幕 → 第五幕",
+    "scene": "ash.recall5",
+    "sceneLabel": "第四幕 → 第五幕",
+    "eventId": "ash.recall5",
+    "text": "It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone. / The year was A.E. seventy-six. History would remember it as… the Airway War. The first Aero Frames helped build our cities. They carried our supplies. They even saved lives. Now, they had become the most powerful weapons of our time. And I… I was one of the pilots who flew them.",
+    "files": {
+      "clean": "p04-r17-ash-recall/ash.recall5.bridge-clean.mp3",
+      "radio": "p04-r17-ash-recall/ash.recall5.bridge-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 43.248,
+      "radio": 43.248
+    },
+    "seconds": 43.18,
+    "maxSeconds": 65,
+    "source_revision": "p04-r17-ash-recall",
+    "reviewable": false,
+    "secondStart": 19.9
+  },
+  {
+    "id": "ash.runway.act5",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "R16 · 修改前",
+    "scene": "ash.runway",
+    "sceneLabel": "第五幕 · 航路战争",
+    "eventId": "ash.runway",
+    "text": "The year was A.E. seventy-six. History would remember it as… the Airway War. The first Aero Frames helped build our cities. They carried our supplies. They even saved lives. Now, they had become the most powerful weapons of our time. And I… I was one of the pilots who flew them.",
+    "files": {
+      "clean": "p04-r16-ash-runway/ash.runway.act5-clean.mp3",
+      "radio": "p04-r16-ash-runway/ash.runway.act5-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 23.328,
+      "radio": 23.328
+    },
+    "seconds": 23.28,
+    "maxSeconds": 65,
+    "source_revision": "p04-r16-ash-runway",
+    "reviewable": false
+  },
+  {
+    "id": "ash.horizon.act4",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B",
+    "style": "第四幕 · 已选版",
+    "scene": "ash.horizon",
+    "sceneLabel": "第四幕 · 裂痕",
+    "eventId": "ash.horizon",
+    "text": "It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+    "files": {
+      "clean": "p04-r14-ash-horizon/ash.horizon.act4-clean.mp3",
+      "radio": "p04-r14-ash-horizon/ash.horizon.act4-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 18.0,
+      "radio": 18.0
+    },
+    "seconds": 17.95,
+    "maxSeconds": 65,
+    "source_revision": "p04-r14-ash-horizon",
+    "reviewable": false
+  }
+]
