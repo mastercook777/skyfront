@@ -97,6 +97,9 @@ def publish(batch):
         if prior:
             assert prior['version']==entry['version'] and prior['assets']==entry['assets'],('immutable batch already exists',batch)
             print('Already published',batch,ref,flush=True);return ref
+        # New drafts only. Previously published reports retain their original schema.
+        from ash_profiles import check_new_rows
+        check_new_rows(batch, read(LAB / entry['version']['report']), entry['version']['items'])
         # Refuse edits to previously accepted or published files, including shared references.
         with tempfile.TemporaryDirectory(prefix='voice-store-') as d:
             work=pathlib.Path(d)/'checkout'

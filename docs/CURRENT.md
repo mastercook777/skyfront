@@ -2,17 +2,13 @@
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
+## Ash · Campaign casting · 2026-12-21
+
+[Voice direction and lessons](modules/voice-lab.md) · [Generator contract](modules/voice-lab-production.md#ash). One character, two per-cue profiles. Use `young_ash` for missions and ongoing story, `mature_ash` only for explicit retrospective narration. Verified both reference pools and draft checks. Next pickup starts with a short adjacent dry comparison. No changes to accepted takes or playback.
+
 ## PV · All seven acts voice master approved · 2026-12-21
 
-Producer approves R23 mature Ash; R22 Rose and young Ash remain unchanged. All seven acts are locked and ready for PV editing: R6 B, R9, R10, R14, R19 B, R21, R23 + R22 dialogue. [Production handoff](briefs/campaign-pv-voice-handoff.md) · [immutable asset manifest](briefs/campaign-pv-voice-handoff.json). 13 files verified against actual bytes/catalogue; preserve the approved takes, edit pauses/picture/captions in PV, keep radio dialogue separate. This supersedes the partial Act VII approval below. Final picture integration and online full-PV review are pending with the PV edit line.
-
-## PV · Act VII partial voice approval · 2026-12-21
-
-[Voice Lab R22](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R22-ASH-LIFELINE). Producer accepts Rose and young Ash unchanged; mature Ash opening requires voice correction. Keep exact R22 clean/radio files for both accepted characters. R23 will only replace mature narration; picture edit waits for full voice approval.
-
-## PV · Act VI voice approval · 2026-12-21
-
-[Voice Lab R21](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R21-ASH-EVERYONE). Producer approves R21 as Act VI voice master (23.54 s, clean SHA-256 `c0a87c34205f857efe36c1ecfa67dc6692dc3ceebd8889acb98ab30e75bef963`). R20 retained for comparison. Act VII next: mature Ash narration, Rose distress/support call, young Ash response. Keep discrete dry masters and radio audition. Picture timing and final mixing remain separate.
+Producer approves R23 mature Ash; R22 Rose and young Ash remain unchanged. All seven acts are locked and ready for PV editing: R6 B, R9, R10, R14, R19 B, R21, R23 + R22 dialogue. [Production handoff](briefs/campaign-pv-voice-handoff.md) · [immutable asset manifest](briefs/campaign-pv-voice-handoff.json). 13 files verified against actual bytes/catalogue; preserve the approved takes, edit pauses/picture/captions in PV, keep radio dialogue separate. Final picture integration and online full-PV review are pending with the PV edit line.
 
 ## Campaign PV P11 · 2026-12-21
 
@@ -45,10 +41,6 @@ Producer approves R23 mature Ash; R22 Rose and young Ash remain unchanged. All s
 ## Act IV · 2026-12-20
 
 [Score A/B](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lab=grounded&shot=14&score=ace-a&lang=en&plates=1&listen=music) · [Production notes](modules/campaign-pv.md). Studio-only music trial at 75–90 s. R3 remains the default.
-
-## Ash · Act V approved / Act VI recording · 2026-12-21
-
-[R19 Voice Lab](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R19-ASH-NOW-CLEAN) · [R16 picture reference](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16). Producer accepts R19 B as the voice master; the PV picture edit is a separate step. Keep native performance, 23.28 s; resolve individual line/caption/shot timing in PV edit rather than stretching voice. R14 locked. Act VI Our Wings recording next; no studio/runtime promotion yet.
 
 ## Campaign PV · motion review · 2026-12-20
 

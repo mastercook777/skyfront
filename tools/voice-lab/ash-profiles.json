@@ -1,0 +1,120 @@
+{
+  "locale": "en-US",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+  "profiles": {
+    "young_ash": {
+      "perspective": "scene",
+      "speaker": "R06-B",
+      "guides": [
+        "pv.lifeline.youngash",
+        "lifeline.part-i.valley.01.cabs",
+        "lifeline.part-i.valley.05.sight",
+        "lifeline.part-i.valley.08.through",
+        "pilot.launch",
+        "pilot.victory"
+      ]
+    },
+    "mature_ash": {
+      "perspective": "recollection",
+      "speaker": "B2",
+      "guides": [
+        "ash.r6.wonder",
+        "ash.r6.wonder.part",
+        "ash.memory.act2",
+        "ash.everyone.ending",
+        "pv.lifeline.narrator.r23"
+      ]
+    }
+  },
+  "speakers": {
+    "R06-B": {
+      "base": "R06-B",
+      "baseWeight": 1,
+      "blend": []
+    },
+    "B2": {
+      "base": "R06-B",
+      "baseWeight": 0.68,
+      "blend": [
+        "ash.pv.sky.b",
+        "ash.pv.wings.b",
+        "ash.pv.morning.b"
+      ]
+    }
+  },
+  "sources": {
+    "ash.r6.wonder": {
+      "path": "public/voice-lab/p04-r6-ash-flight/ash.r6.wonder-clean.mp3",
+      "sha256": "6b1f9e8f67b2f188491fa467448420edadb5a762fb3d75cac653b55402574f1e",
+      "text": "When I was a boy… I believed there were no borders in the sky. I thought that if I flew high enough, far enough… I could go anywhere in the world."
+    },
+    "ash.memory.act2": {
+      "path": "public/voice-lab/p04-r9-ash-memory/ash.memory.act2-clean.mp3",
+      "sha256": "1610c23a5693d9fe6f251e599c32cfa6e9f452213f0cef8021a6ad724bb6f123",
+      "text": "In those days, countless air routes stretched across the continent, connecting us all. Ore and fuel from the East kept the factories of the West running. And the machines they built there changed the way we lived. Across the Inland Sea, the Free Ports kept it all moving. For a time… we shared in the prosperity of a new age."
+    },
+    "pv.lifeline.narrator.r23": {
+      "path": "public/voice-lab/p04-r23-ash-morning/pv.lifeline.narrator.r23-clean.mp3",
+      "sha256": "ebd18be248974eae5f4bbf5d77ffe54074b11725f561d18d2abb4ed1f8a1d48c",
+      "text": "I still remember that morning. It was just another call for support. At least… that's what I thought."
+    },
+    "pv.lifeline.youngash": {
+      "path": "public/voice-lab/p04-r22-ash-lifeline/pv.lifeline.youngash-clean.mp3",
+      "sha256": "ae1ae1c64df2f33915762f40d5606c731434b53218a392ae7004eae8219e2562",
+      "text": "Copy that, Rose. Let's clear a path for them."
+    },
+    "R06-B": {
+      "path": "tools/voice-lab/references/r06/B-reference.wav",
+      "text": "Vanguard, launching. I'll take point.",
+      "sha256": "c4e99ad610d07600c7b15b92c0430a63391139bb7c21938b3a2580aab4d41f55"
+    },
+    "ash.pv.sky.b": {
+      "path": "public/voice-lab/p04-r1-ash/ash.pv.sky.b-clean.mp3",
+      "sha256": "81f2433fd408a6456a2cf6336feae8a01def19ac204782d7c038e29ae8222a23"
+    },
+    "ash.pv.wings.b": {
+      "path": "public/voice-lab/p04-r1-ash/ash.pv.wings.b-clean.mp3",
+      "sha256": "d12362a9c68763c85fabac8060af5903b1960976638ae80ee7f64bb79345ca80"
+    },
+    "ash.pv.morning.b": {
+      "path": "public/voice-lab/p04-r1-ash/ash.pv.morning.b-clean.mp3",
+      "sha256": "573495de50e6b3ea4d173b5a9c4537a6ad820c7b346e3a08c0c3415f09953c0b"
+    },
+    "ash.everyone.ending": {
+      "path": "public/voice-lab/p04-r21-ash-everyone/ash.everyone.ending-clean.mp3",
+      "sha256": "579876f410e78b0f33d703089565a775f95b065c6b8f182cf83b70e641963f8e",
+      "text": "And there was one thing we never once thought to question. We believed that once we won the war… the sky would belong to everyone again."
+    },
+    "ash.r6.wonder.part": {
+      "path": "public/voice-lab/p04-r6-ash-flight/ash.r6.wonder.part-clean.mp3",
+      "sha256": "e31998e0f93f9a05e73d1575885012566a3164b57aaf912524eee67c10267b5b",
+      "text": "I thought that if I flew high enough, far enough… I could go anywhere in the world."
+    },
+    "lifeline.part-i.valley.01.cabs": {
+      "path": "public/voice-lab/p05-r1-lifeline/lifeline.part-i.valley.01.cabs-clean.mp3",
+      "sha256": "a9e45634b14b758d59ac51da4453accc4b5cf4ce345ad008bd7d4300fad940e7",
+      "text": "Heads down, fellas. I've got you."
+    },
+    "lifeline.part-i.valley.05.sight": {
+      "path": "public/voice-lab/p05-r1-lifeline/lifeline.part-i.valley.05.sight-clean.mp3",
+      "sha256": "e5365619a04a82b062d564a655158713e56512fe9dc893caf3308126e4b94fb4",
+      "text": "Easy, Six. I've got room for all three."
+    },
+    "lifeline.part-i.valley.08.through": {
+      "path": "public/voice-lab/p05-r1-lifeline/lifeline.part-i.valley.08.through-clean.mp3",
+      "sha256": "acaa4e16a4aa01057bac6d99e84f73bddedbcd3794bb276d02786a4532cebde5",
+      "text": "Tell 'em the first one's across."
+    },
+    "pilot.launch": {
+      "path": "public/voice-review/p02-r7/clean/02-pilot.launch.mp3",
+      "sha256": "fda66b4714880192517ebe42de44bb91ddb8f1c47f490da43c04d04c0a91e910",
+      "text": "Roger. Launching!"
+    },
+    "pilot.victory": {
+      "path": "public/voice-review/p02-r7/clean/10-pilot.victory.mp3",
+      "sha256": "6c2076182f21aaf8cb8333f22ff0dc02bc4a075b94e81aaa03a86a7607119db4",
+      "text": "Nice work, everyone. Let's head home."
+    }
+  }
+}

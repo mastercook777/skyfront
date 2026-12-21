@@ -2,6 +2,26 @@
 
 The game continues to load its bundled runtime resources. Drafts are append-only records in the `voice-lab-assets` branch, registry `voice-lab-store/catalog.json`, with audio under `public/voice-lab/`. The existing Voice Lab page merges its bundled catalog with this registry, refreshing once on page open/reload or when the user selects Sync new batches; no polling or foreground-triggered requests. Raw GitHub is authoritative, jsDelivr is a fallback; network failures leave historical batches usable. Both sources are public; do not publish confidential or licensed third-party reference recordings.
 
+## Ash
+
+Read the [casting and pickup guide](voice-lab.md) first. Use [ash_profiles.py](../../tools/voice-lab/ash_profiles.py) for each new English Ash take after hydrate. Keep the story character Ash and the Lab filter `role="pilot"`. Set `voice` to the explicit profile in the report and catalog. Use a readable `voiceLabel`. Retain the returned `ashReference` in the report.
+
+```python
+from ash_profiles import build_prompt
+
+# prompt(wave, text, embedding_only) returns one Qwen VoiceClonePromptItem.
+# pcm(path) decodes mono 24 kHz. Load the model revision from ash_profiles.CAST.
+condition, ref = build_prompt("young_ash", "scene", "pv.lifeline.youngash", prompt, pcm)
+row.update(role="pilot", voice=ref["profile"], voiceLabel="年轻 Ash", ashReference=ref)
+# Use condition for this take only. Resolve again at every change of perspective.
+# For the older narrator, e.g. build_prompt("mature_ash", "recollection",
+#                                         "ash.everyone.ending", prompt, pcm)
+```
+
+[Reference registry](../../tools/voice-lab/ash-profiles.json) · [R23 model adapter example](https://github.com/mastercook777/skyfront/blob/voice-draft-ash-morning-fix/tools/voice-lab/generate-ash-morning-fix.py). Keep speaker inputs and delivery guides separate. Verify all files with `python tools/voice-lab/ash_profiles.py` after hydrate. Run `python -m unittest discover -s tools/voice-lab -p test_ash_profiles.py` on a plain checkout. Use the exact model, seed and resolved inputs in the generation record.
+
+Publishing checks identified new Ash rows against the selected profile, perspective, hashes and catalog voice. Old inherited paths and ensemble controls stay playable. These checks verify declared provenance, not the sound of the output. Compare clean performances by ear before acceptance. Extend the registry deliberately for new approved guides, retaining earlier approved keys. Never select the last batch automatically.
+
 ## Produce a draft
 
 Create a fresh branch `voice-draft-<unique-name>` from latest main. Add a new generator under `tools/voice-lab/generate-*.py` first, then commit `tools/voice-lab/draft-request.json` with:
