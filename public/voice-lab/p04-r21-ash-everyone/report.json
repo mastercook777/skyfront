@@ -1,0 +1,98 @@
+[
+  {
+    "id": "ash.everyone.act6",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B2",
+    "style": "第六幕 · 信念加强 · R21",
+    "scene": "ash.ourwings",
+    "sceneLabel": "第六幕 · 信念加强 · R21",
+    "eventId": "ash.ourwings",
+    "text": "Two years into the war, I was flying with the Aurora Commonwealth's Zero Seven Two Independent Air Mobility Unit. We were so young back then. We had friends we'd trust with our lives. We were proud of the wings we wore. And there was one thing we never once thought to question. We believed that once we won the war… the sky would belong to everyone again.",
+    "files": {
+      "clean": "p04-r21-ash-everyone/ash.everyone.act6-clean.mp3",
+      "radio": "p04-r21-ash-everyone/ash.everyone.act6-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 23.592,
+      "radio": 23.592
+    },
+    "seconds": 23.54,
+    "maxSeconds": 80,
+    "source_revision": "p04-r21-ash-everyone",
+    "reviewable": true
+  },
+  {
+    "id": "ash.ourwings.act6",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B2",
+    "style": "R20 · 原始完整第六幕",
+    "scene": "ash.ourwings",
+    "sceneLabel": "第六幕 · 我们的机翼",
+    "eventId": "ash.ourwings",
+    "text": "Two years into the war, I was flying with the Aurora Commonwealth's Zero Seven Two Independent Air Mobility Unit. We were so young back then. We had friends we'd trust with our lives. We were proud of the wings we wore. And there was one thing we never once thought to question. We believed that once we won the war… the sky would belong to everyone again.",
+    "files": {
+      "clean": "p04-r20-ash-our-wings/ash.ourwings.act6-clean.mp3",
+      "radio": "p04-r20-ash-our-wings/ash.ourwings.act6-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 21.96,
+      "radio": 21.96
+    },
+    "seconds": 21.91,
+    "maxSeconds": 80,
+    "source_revision": "p04-r20-ash-our-wings",
+    "reviewable": false
+  },
+  {
+    "id": "ash.everyone.ending",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B2",
+    "style": "R21 · 新结尾",
+    "scene": "ash.ourwings",
+    "sceneLabel": "R21 · 新结尾",
+    "eventId": "ash.ourwings",
+    "text": "And there was one thing we never once thought to question. We believed that once we won the war… the sky would belong to everyone again.",
+    "files": {
+      "clean": "p04-r21-ash-everyone/ash.everyone.ending-clean.mp3",
+      "radio": "p04-r21-ash-everyone/ash.everyone.ending-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 8.856,
+      "radio": 8.856
+    },
+    "seconds": 8.79,
+    "maxSeconds": 80,
+    "source_revision": "p04-r21-ash-everyone",
+    "reviewable": false
+  },
+  {
+    "id": "ash.ourwings.part3",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B2",
+    "style": "R20 · 原始结尾",
+    "scene": "ash.ourwings",
+    "sceneLabel": "第六幕 · 信念",
+    "eventId": "ash.ourwings",
+    "text": "And there was one thing we never once thought to question. We believed that once we won the war… the sky would belong to everyone again.",
+    "files": {
+      "clean": "p04-r20-ash-our-wings/ash.ourwings.part3-clean.mp3",
+      "radio": "p04-r20-ash-our-wings/ash.ourwings.part3-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 7.224,
+      "radio": 7.224
+    },
+    "seconds": 7.16,
+    "maxSeconds": 80,
+    "source_revision": "p04-r20-ash-our-wings",
+    "reviewable": false
+  }
+]

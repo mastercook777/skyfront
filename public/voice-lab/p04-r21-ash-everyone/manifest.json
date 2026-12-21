@@ -1,0 +1,176 @@
+{
+  "revision": "P04-R21-ASH-EVERYONE",
+  "reference": "P04-R20-ASH-OUR-WINGS",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "openai/whisper-base.en": "911407f4214e0e1d82085af863093ec0b66f9cd6"
+  },
+  "lines": [
+    "Two years into the war,",
+    "I was flying with the Aurora Commonwealth's",
+    "Zero Seven Two Independent Air Mobility Unit.",
+    "We were so young back then.",
+    "We had friends we'd trust with our lives.",
+    "We were proud of the wings we wore.",
+    "And there was one thing",
+    "we never once thought to question.",
+    "We believed that once we won the war…",
+    "the sky would belong to everyone again."
+  ],
+  "selected": [
+    {
+      "seed": 26210102,
+      "guide": "ash.r6.wonder.part",
+      "cue": "And there was one thing we never once thought to question. We believed that once we won the war... the sky would belong to everyone again.",
+      "asr": "And there was one thing we never once thought to question. We believed that once we won the war, the sky would belong to everyone again.",
+      "match": 0.9919643402099609,
+      "hz": 122.11401001561228,
+      "pitch_span": 41.27947420817959,
+      "seconds": 8.79,
+      "rests": [
+        [
+          259,
+          355
+        ],
+        [
+          561,
+          671
+        ]
+      ],
+      "last_pause": [
+        561,
+        671
+      ],
+      "last_phrase_proxy": 2.079999999999999,
+      "ending": 94.48858104852663,
+      "before_end": 117.04736517354767,
+      "score": 12.601409779040006
+    }
+  ],
+  "trials": [
+    {
+      "seed": 26210101,
+      "guide": "ash.memory.middle/approved second sentence",
+      "cue": "And there was one thing we never once thought to question. We believed that once we won the war… the sky would belong to EVERYONE again.",
+      "asr": "And there was one thing we never once thought to question. We believed that once we won the war, the sky would belong to everyone again.",
+      "match": 0.9956859350204468,
+      "hz": 117.90231209766719,
+      "pitch_span": 41.9183379918491,
+      "seconds": 7.47,
+      "rests": [
+        [
+          249,
+          319
+        ],
+        [
+          498,
+          534
+        ]
+      ],
+      "last_pause": [
+        498,
+        534
+      ],
+      "last_phrase_proxy": 2.13,
+      "ending": 77.26929148429289,
+      "before_end": 107.84028920456356,
+      "score": 12.473150814166102
+    },
+    {
+      "seed": 26210102,
+      "guide": "ash.r6.wonder.part",
+      "cue": "And there was one thing we never once thought to question. We believed that once we won the war... the sky would belong to everyone again.",
+      "asr": "And there was one thing we never once thought to question. We believed that once we won the war, the sky would belong to everyone again.",
+      "match": 0.9919643402099609,
+      "hz": 122.11401001561228,
+      "pitch_span": 41.27947420817959,
+      "seconds": 8.79,
+      "rests": [
+        [
+          259,
+          355
+        ],
+        [
+          561,
+          671
+        ]
+      ],
+      "last_pause": [
+        561,
+        671
+      ],
+      "last_phrase_proxy": 2.079999999999999,
+      "ending": 94.48858104852663,
+      "before_end": 117.04736517354767,
+      "score": 12.601409779040006
+    },
+    {
+      "seed": 26210104,
+      "guide": "ash.memory.middle/approved second sentence",
+      "cue": "And there was one thing we never once thought to question. We believed that once we won the war — the sky would belong to EVERYONE again.",
+      "asr": "And there was one thing we never once thought to question. We believed that once we won the war, the sky would belong to everyone again.",
+      "match": 0.9948729872703552,
+      "hz": 120.4992610937838,
+      "pitch_span": 60.19926404898338,
+      "seconds": 8.59,
+      "rests": [
+        [
+          274,
+          375
+        ],
+        [
+          570,
+          631
+        ],
+        [
+          822,
+          837
+        ]
+      ],
+      "last_pause": [
+        570,
+        631
+      ],
+      "last_phrase_proxy": 2.2800000000000002,
+      "ending": 0.0,
+      "before_end": 97.25027353799945,
+      "score": 12.592287681564521
+    }
+  ],
+  "starts": [
+    0.0,
+    7.62,
+    14.75
+  ],
+  "preserved_prefix_seconds": 14.75,
+  "measured": {
+    "p04-r21-ash-everyone/ash.everyone.ending-clean.mp3": {
+      "lufs": -22.01,
+      "dbtp": -4.65
+    },
+    "p04-r21-ash-everyone/ash.everyone.act6-clean.mp3": {
+      "lufs": -22.26,
+      "dbtp": -4.65
+    },
+    "p04-r21-ash-everyone/ash.everyone.ending-radio.mp3": {
+      "lufs": -21.9,
+      "dbtp": -3.4
+    },
+    "p04-r21-ash-everyone/ash.everyone.act6-radio.mp3": {
+      "lufs": -22.27,
+      "dbtp": -3.4
+    }
+  },
+  "sha256": {
+    "p04-r20-ash-our-wings/ash.ourwings.act6-clean.mp3": "ac5cab42f9f2c214c0c27b98d734142b0f5853506e432c63b2b345bbbaa3593e",
+    "p04-r20-ash-our-wings/ash.ourwings.act6-radio.mp3": "4b4d2ff485843d957b214461dbba91da028ba0b9cf5515db9f63b5df17940da7",
+    "p04-r20-ash-our-wings/ash.ourwings.part3-clean.mp3": "1afb43730f6fbd870fdac9f2cd041fd26293df59fb9f5cc1550b021de8880534",
+    "p04-r20-ash-our-wings/ash.ourwings.part3-radio.mp3": "faadeca3cdf08aecdc015bc58395322ac2e7482ca62aef0c3c4760c7fb3821bc",
+    "p04-r21-ash-everyone/ash.everyone.ending-clean.mp3": "579876f410e78b0f33d703089565a775f95b065c6b8f182cf83b70e641963f8e",
+    "p04-r21-ash-everyone/ash.everyone.act6-clean.mp3": "c0a87c34205f857efe36c1ecfa67dc6692dc3ceebd8889acb98ab30e75bef963",
+    "p04-r21-ash-everyone/ash.everyone.ending-radio.mp3": "4ab15bb17c6f2a098f834e54cb479643f14f7a5bf82088d5f3735a504a9ed5c8",
+    "p04-r21-ash-everyone/ash.everyone.act6-radio.mp3": "8b03a682e0e00a15cfd1f8bb1cb22542b8cd42dce3e56234ab058c0dcb1c1d60"
+  },
+  "status": "Voice Lab only",
+  "method": "Native B2 ending pickup, exact decoded R20 prefix before MP3 re-encode, natural pauses, no per-word gain or time stretching."
+}
