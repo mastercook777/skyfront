@@ -1,4 +1,4 @@
-import {director} from './director';
+import {director,finalCut} from './director';
 import {SceneScope} from '../scene-scope';
 import {menuPad} from '../lifeline-pad';
 import {holdRail} from './rail';
@@ -42,6 +42,7 @@ export function intro(owner:SceneScope,root:HTMLElement,save:Save,launch:(cut:'d
    play.subtitles=studioLines(play.subtitles,director?7:0);
    play.picture.review=new PlateReview(id=>play.errors.push(id+' unavailable'));
   }
+  if(finalCut&&new URLSearchParams(location.search).get('lang')==='off')play.subtitles=[];
   play.seek(save.pv?.version===1?byId(save.pv.shot)?.start??0:screening?byId('26')!.start:0);
   play.play();
  }catch{settle(false)}

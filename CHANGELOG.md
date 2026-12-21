@@ -1,3 +1,7 @@
+## v0.5.461 — The Sky We Shared · P16
+
+- [P16](https://mastercook777.github.io/skyfront/pv-review/p16/) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p16) · [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p16). Follow the last flight to the break in the route, pull back from the cancellation board to the view the pilot remembers, and end on Ash finishing his radio reply. The 187-second edit keeps B3, nine performances and the playable launch. The previous cut remains in the replay library.
+
 ## v0.5.460 — Live PV replays
 
 - [Replay library](https://mastercook777.github.io/skyfront/campaign-pv.html#replay) · [P15](https://mastercook777.github.io/skyfront/pv-review/p15/). Retired 17 recordings (749 MB). Earlier cuts share assets, the three listening rooms render P4 against their own mixes, and P13–P15 use Studio's live player.

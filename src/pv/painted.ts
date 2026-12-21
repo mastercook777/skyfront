@@ -1,6 +1,6 @@
 import {rand} from './stage';
 import {smooth} from './edit';
-import {breathing} from './director';
+import {breathing,finalCut} from './director';
 import {line,type C} from './atlas';
 
 function glow(c:C,x:number,y:number,r:number,color:string,opacity:number){
@@ -118,8 +118,32 @@ export function painted(c:C,img:HTMLImageElement,n:number,p:number,fire?:HTMLIma
  if(n===15){
   lens(1.1,p,.56);
   sea(c,p,342,592,1250,277,'#bdd8e2');
+  if(finalCut){
+   // Rain grazes the bay before hitting the viewer's side of the quay.
+   // Keep the horizon, hulls and bollard out of the reflection field.
+   const gust=smooth(p,.1,.48)*(1-.68*smooth(p,.63,1));
+   const mist=c.createLinearGradient(0,404,0,644);
+   mist.addColorStop(0,'#cbd3df00');mist.addColorStop(.52,'#cbd3df50');mist.addColorStop(1,'#cbd3df00');
+   c.save();c.globalAlpha=gust;c.fillStyle=mist;c.fillRect(220,402,1380,248);
+   for(let i=0;i<104;i++){
+    const depth=rand(i+675),age=(p*(4+rand(i+13)*6)+rand(i+300))%1;
+    const x=335+rand(i+290)*1280-65*p-7*age,y=579+depth*304;
+    if(x<1.23*(y-550)+140)continue;
+    c.globalAlpha=(.22+.32*gust)*Math.pow(1-age,2);
+    c.lineWidth=.8+depth;c.strokeStyle='#d3e9ef';c.beginPath();
+    c.ellipse(x,y,(6+17*depth)*age,(1+3*depth)*age,0,.15,5.56);c.stroke();
+   }
+   c.restore();
+  }
   for(let i=0;i<440;i++){
    const x=rand(i)*1810-210*p,y=(rand(i+800)*990+3100*p)%990;
+   if(finalCut){
+    const depth=rand(i+700),w=1+depth*depth*6;
+    const fall=((rand(i+811)*970+p*(2950+depth*2050))%970)-43;
+    const drift=(x+1830-p*654-fall*.226)%1830-50;
+    line(c,drift,fall,drift-w,fall+4*w,'#e9ffff36',.47+.76*depth);
+    continue;
+   }
    line(c,x,y,x-4,y+16,'#e9ffff36',.9);
   }
  }

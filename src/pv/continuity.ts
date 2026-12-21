@@ -1,3 +1,4 @@
+import {finalCut} from './director';
 import {smooth} from './edit';
 import type {C} from './atlas';
 import {rand} from './stage';
@@ -94,10 +95,18 @@ export function receive(c:C,pilot:HTMLImageElement,p:number){
  c.restore();c.restore();
 }
 export function consoleInsert(c:C,get:Get,p:number){
- const f=smooth(p,.25,.52),z=1.17-.133*f;
+ const f=smooth(p,.25,.52);
+ // The press, release and dash confirmation share the relay click.
+ const press=finalCut?smooth(p,.372,.427)*(1-smooth(p,.427,.472)):0;
+ const z=1.17-.133*f+.029*press;
  c.drawImage(get('throttle'),(1-z)*1203,(1-z)*512,1600*z,900*z);
  gleam(c,1210+(1-z)*7,360,104,'#ff3e2d',.55*(1-smooth(f,.46,.57)));
  gleam(c,122,337,426,'#00e5ff',.42*smooth(f,.51,.7));
+ if(finalCut){
+  // Wash from the console reaches the glove after the detent.
+  const relay=smooth(p,.423,.44)*(1-smooth(p,.462,.521));
+  gleam(c,1030,466,552,'#6df4fa',.24*relay);
+ }
  for(let i=0;i<5;i++)gleam(c,(1-z)*1203+z*(170+46*i),(1-z)*512+z*(375-30*i),56,'#59fff5',.86*Math.exp(-Math.pow((f-.53-.076*i)*17,2)));
 }
 export function strike(c:C,t:number,mx:number,my:number){

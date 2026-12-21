@@ -334,7 +334,7 @@ test('P3 part-way entry plays the same exposures on reverse seek and recovers if
  expect((await sample(134.61,'25'))===keyDown).toBeTruthy();
  for(const file of ['bayClean','arms','rail','RoseConsole','keys','bridgeClean','turn','lift','don','between'])expect(received.has(file+'.webp')).toBeTruthy();
  expect(await read(page)).toBeNull();
- await page.route('**/turn.webp',r=>r.abort());
+ await page.route(/\/turn\.webp(?:\?.*)?$/,r=>r.abort());
  entry.searchParams.set('shot','25');
  await page.goto(entry.href);
  await expect(canvas).toHaveAttribute('data-shot','25',{timeout:30000});
@@ -550,9 +550,9 @@ test('R23 lets a viewer compare the helmet edit with the same radio and score',a
  expect(frames[0]!==frames[1]).toBe(true);
 });
 
-for(const edition of ['p13','p14','p15'])test(edition.toUpperCase()+' returns to the window, keeps the caption and radio choices, and leaves the save alone',async({page})=>{
+for(const edition of ['p13','p14','p15','p16'])test(edition.toUpperCase()+' returns to the window, keeps the caption and radio choices, and leaves the save alone',async({page})=>{
  test.setTimeout(140000);
- const shift=edition==='p15'?10.25:edition==='p14'?7:0;
+ const shift=(edition==='p15'||edition==='p16')?10.25:edition==='p14'?7:0;
  const errors:string[]=[],assets=new Set<string>();
  page.on('pageerror',e=>errors.push(e.message));
  page.on('response',r=>{if(r.status()>=400)errors.push(r.url());if(r.ok())assets.add(new URL(r.url()).pathname.split('/').pop()!)});
@@ -564,7 +564,7 @@ for(const edition of ['p13','p14','p15'])test(edition.toUpperCase()+' returns to
  await expect(page.locator('#cast-switch')).not.toHaveAttribute('href',new RegExp('edition='+edition));
  await expect(page.locator('#mp3')).toHaveAttribute('href',new RegExp('pv-review/'+edition+'/'));
  const frame=async(t:number)=>{
-  const offset=edition==='p15'&&t<119?8.5:shift;
+  const offset=(edition==='p15'||edition==='p16')&&t<119?8.5:shift;
   await page.locator('#scrub').evaluate((el,t)=>{
    (el as HTMLInputElement).value=String(t);el.dispatchEvent(new Event('input',{bubbles:true}));
   },t+offset);
@@ -578,7 +578,7 @@ for(const edition of ['p13','p14','p15'])test(edition.toUpperCase()+' returns to
  await page.locator('#sub').selectOption({index:2});
  expect(memory===await frame(151.2)).toBe(true);
  await page.click('#play');
- await page.waitForFunction(t=>Number(document.querySelector('canvas')?.dataset.time)>t,edition==='p15'?165.6:153.6+shift);
+ await page.waitForFunction(t=>Number(document.querySelector('canvas')?.dataset.time)>t,(edition==='p15'||edition==='p16')?165.6:153.6+shift);
  for(const file of ['air-01.mp3','music-06.mp3','ash-07-r23.mp3','rose-07-r22.mp3','young-07-r22.mp3'])expect(assets.has(file),file).toBe(true);
  expect(assets.has('music-07.mp3')).toBe(false);
  await page.click('#play');

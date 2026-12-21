@@ -79,3 +79,8 @@ details{margin:17px 0;padding-top:12px;border-top:1px solid var(--edge)}details 
  .film #screen:not(.expanded):not(:fullscreen){height:100dvh;max-height:none}
  .film .caption,.film #b3-credit{margin:12px}
 }
+
+#leave{display:none;position:absolute;z-index:4;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));background:#0b1423d9}
+#screen.paused:is(.expanded,:fullscreen) #leave{display:block}
+.film #screen.finished::after{content:'↻　重播';position:absolute;bottom:9%;left:50%;transform:translateX(-50%);color:white;background:#091424cc;border:1px solid #9bb7c890;border-radius:4px;padding:.6em 1em;pointer-events:none}
+#screen:is(.expanded,:fullscreen){max-height:none;max-width:none}

@@ -1,5 +1,6 @@
 import {air,group,Stage,sides,mist} from './stage';
 import {smooth} from './edit';
+import {finalCut} from './director';
 
 const pi=Math.PI,iron=0x26303c,ochre=0xe9a140,rim=0xa6b1ba,oxide=0x964128;
 
@@ -90,6 +91,17 @@ export function enginePass(){
   box(lift,ochre,k*1.65,-1.37,0,.42,.98,1.5);
   box(lift,iron,k*1.67,-1.39,.81,.22,.32,.18);
  }
+ if(finalCut){
+  // Two pins dock with the open pylon before the first weld. The
+  // hydraulic columns and both clamps travel with the engine cradle.
+  for(const k of sides){
+   box(lift,iron,k*.69,1.65,-.12,.31,.54,.57);
+   box(lift,rim,k*.69,1.97,-.12,.19,.27,.42);
+   box(lift,ochre,k*1.18,1.91,0,.29,.21,.49);
+   for(const y of [-1.45,-1.12,1.3,1.62])tube(lift,rim,k*1.24,y,.23,.073,.14,pi/2);
+   for(const y of [-4.54,-4.94,-5.34])tube(lift,iron,k*1.65,y,0,.265,.09);
+  }
+ }
  box(lift,ochre,0,-1.91,0,4.44,.48,1.54);
  for(let j=-4;j<=4;j++)box(lift,iron,j*.48,-1.9,.78,.2,.45,.03,0,0,-.43);
  s.animate=p=>{
@@ -100,6 +112,11 @@ export function enginePass(){
   s.look(0,0,16,0,0,0);
   bay.position.x=-2.7*x-.08;
   lift.position.y=-.3-2.1*(1-smooth(p,.19,.69))+weight;
+  if(finalCut){
+   const seat=smooth(p,.49,.683);
+   lift.position.y+=.141*seat;
+   s.key.intensity=2.05+.59*(1-seat);
+  }
  };
  return s;
 }

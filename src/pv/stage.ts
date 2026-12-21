@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {alloy} from './alloy';
+import {finalCut} from './director';
 import {smooth} from './edit';
 
 export const rand=(i:number)=>{const a=Math.sin(i*15.314+56)*7919;return a-Math.floor(a)};
@@ -162,6 +163,26 @@ export function air(s:Stage,parent=s.world,distant=false){
   for(const [a,b,y0,y1] of [[-8,-4.5,.25,-.119],[-4.5,-2.36,-.119,-.306],[-2.36,6.65,-.306,-.306],[6.65,8.61,-.306,-.322]]){
    ribbon(teal,a,b,y0,y1,.216);
    ribbon(trim,a,b,y0-.067,y1-.067,.04);
+  }
+  if(finalCut&&!distant){
+   // Follow the same fuselage cross sections as the cheatline.
+   // Add service hatches, fairing seams and the flight deck brow.
+   ribbon(0xa6aaa9,-5.89,6.35,.768,.768,.017);
+   ribbon(0x828f9a,-4.13,6.12,-.743,-.743,.021);
+   for(const z of [-2.98,4.55]){
+    ribbon(0x879399,z,z+1.16,-.94,-.94,.032);
+    ribbon(0x879399,z,z+1.16,-.549,-.549,.024);
+    for(const x of [z,z+1.13]){
+     const v:number[]=[],idx:number[]=[];
+     for(let j=0;j<=9;j++){
+      const y=-.94+j*.046;
+      v.push(...skin(x,y,.019),...skin(x+.024,y,.019));
+      if(j)idx.push(2*j-2,2*j-1,2*j,2*j,2*j-1,2*j+1);
+     }
+     s.patch(w,0x879399,v,idx);
+    }
+    for(const x of [z+.15,z+.83])ribbon(0x5d6973,x,x+.146,-.665,-.665,.054,.023);
+   }
   }
   if(!distant)for(let i=0;i<20;i++){
    const z=5.83-i*.433;
@@ -333,10 +354,19 @@ export function passengerView(n:3|4,tracking=false){
  if(n===4)for(const part of plane.getObjectsByProperty('name','tailplane'))part.visible=false;
  s.key.position.set(-16,22,8);s.key.intensity=2.9;
  s.fill.color.set(0xc0daff);s.fill.groundColor.set(0xd1bcb2);
+ const cool=new T.Color(0xc5dcff);
  const rim=new T.DirectionalLight(0xffd398,2.2);rim.position.set(2,6,-9);s.scene.add(rim);
  s.animate=p=>{
   const u=smooth(p),seconds=(n===3?0:5)+p*(n===3?5:4);
   wing.rotation.z=-.009*Math.sin(seconds*2.17)-.003*Math.sin(seconds*4.72);
+  if(finalCut&&tracking){
+   // A single cloud shadow crosses the hull, then the wing in the
+   // passenger shot. Absolute flight time keeps the two lights matched.
+   const cloud=smooth(seconds,3.26,4.82)*(1-smooth(seconds,5.18,6.82));
+   s.key.intensity=2.94-1.64*cloud;rim.intensity=1.96-.72*cloud;
+   s.fill.intensity=1.72+.16*cloud;
+   s.key.color.set(0xffe7c3).lerp(cool,.69*cloud);
+  }
   if(n===3&&tracking){
    // Compose on the radome. The camera catches up after the aircraft
    // has entered, then rises past the wing root towards the window.

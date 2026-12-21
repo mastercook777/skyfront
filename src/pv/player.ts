@@ -137,6 +137,10 @@ export class Player{
    this.time=Math.min(end,next);this.render();
   };
   this.pending=this.owner.frame(tick);
+  if(this.stamp&&!this.waiting){
+   try{this.picture.prepareHold(this.time)}
+   catch(err){this.error(err)}
+  }
  }
  stats(){
   const sorted=[...this.frames].sort((x,y)=>x-y);

@@ -1,6 +1,10 @@
-# Current handoff — v0.5.460
+# Current handoff — v0.5.461
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Campaign PV · P16 · 2026-12-21
+
+[P16](https://mastercook777.github.io/skyfront/pv-review/p16/) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p16) · [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p16). Live only. Uses the P15 timing map and existing stems with a new master trim. The Studio comparison link returns to P15. [Presentation and audio notes](modules/campaign-pv.md#p16).
 
 ## Campaign PV · P15 · 2026-12-21
 

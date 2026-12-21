@@ -2,11 +2,21 @@
 
 2026-12-20 · V0.1。范围为《我们曾共享的天空》。[导演母稿](../narrative/PV.md)拥有中文台词、镜号、画面与预排时间，[英文表演稿 V1.0](../narrative/PV-EN.md)提供英文旁白和无线电，[Codex 委托](../briefs/campaign-pv.md)定义执行与交付。[研发记录](https://mastercook777.github.io/skyfront/campaign-pv.html)与[逐镜 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html)分开。适用 [Campaign](campaign.md)、[美术方向](art-direction.md)、[2D](hud-art.md)、[Voice Lab](voice-lab.md) 与 [资产登记](../../art/README.md)。
 
+## P16
+
+2026-12-21 · 0.5.461 · [P16](https://mastercook777.github.io/skyfront/pv-review/p16/) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p16) · [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p16)。七幕 28 镜，187 秒。P16 沿用 P15 的换气和录音时间，P15 仍可逐镜对照。战役默认入口不变。
+
+- 03 至 06 共用机外与舷窗的光线变化，以云层衔接铁路，补发动机与吊架间的定位件。
+- 10 至 15 让地图在交接前归位，最后一条航迹在断航点停下。先看清翻牌，再拉到与废墟同构的全景。海面增加分层降雨与雨点触水。
+- 22 至 26 用面罩左侧的暖光接到舰队，调整栏杆前景、碰拳回弹和舰桥反应。保留原画发束。28 镜按年轻 Ash 的 R22 分句和闭唇音排五种口型。第二句收口后保持呼吸与座舱光，交给战役原有的 3D 出击。
+- B3 沿用原选曲。减弱开场风声和 41、53 秒附近鸟鸣，保留首击前的留白与第七幕无线电。总线降低 2.3 dB，开关静音使用相同电平。字幕切换沿用正在播放的声音。
+- 复查镜号 05、14、21、22、25、26、28，含直接跳转、手机横屏、播放中换字幕、原画与人声单次 503 恢复、自然交接和跳过。旧版制作记录按当时的版本理解。
+
 ## 实时回看
 
 2026-12-21 · 0.5.460 · [历代回看](https://mastercook777.github.io/skyfront/campaign-pv.html#replay)。移除 17 份录屏，共 749,125,483 字节。后续只发布实时演出。下方历史记录中的成片链接已迁移，旧文件地址仅供浏览器跳转，无法下载。Git 提交历史保留。
 
-- R1、R2、P11 至 P15 及 Ash 试听通过 Studio 参数回放。P13 至 P15 的连播视图与逐镜审阅共用时间轴、画面和分轨。
+- R1、R2、P11 至 P16 及 Ash 试听通过 Studio 参数回放。P13 至 P16 的连播视图与逐镜审阅共用时间轴、画面和分轨。
 - 完整克隆运行 `npm run build` 或 `npm run dev`，由 `scripts/build-pv-history.mjs` 按提交提取 P1 至 P10 的演出代码。产物按需加载，共享现有美术和音频，素材修订后细节可与旧录屏不同。浅克隆缺少历史提交时仍可运行当前 Studio。
 - 配乐试听室按 P4 的 175 秒画面回放，试听音轨独立计时，不叠加 Studio 音频。
 

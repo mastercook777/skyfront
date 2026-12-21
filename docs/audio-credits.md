@@ -221,6 +221,10 @@ The [offline queue](../tools/pv-audio/p10-jobs.json) uses the existing OpenMOSS 
 
 The opt-in [seven-act review](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3) uses the [approved Skyfront Voice Lab handoff](briefs/campaign-pv-voice-handoff.md), source revision `ba0c39bdafc2fe0ef9e4ae4b30a7198d1969b61c`. Acts I–IV reuse the existing isolated takes. The five files in `public/pv-review/r23` are R19 B, R21, R23 mature Ash and the two R22 radio performances. Only the pauses in V–VI are conformed during playback. Music selection and attribution follow Listening room 03 (B3) above. Act VII has no B3 music. Foley comes from P10.
 
+## Campaign PV P16 · live playback
+
+[P16](https://mastercook777.github.io/skyfront/pv-review/p16/) retains the P15 cue edit and the same three CC BY 4.0 tracks credited below. The opening wind and port ambience have revised levels and the live master has 2.3 dB more headroom. Playback and Studio include links to the works and licence.
+
 ## Campaign PV P15 · picture mix
 
 [The Sky We Shared, 187 s](https://mastercook777.github.io/skyfront/pv-review/p15/) uses the credited Scott Buckley and PeriTune selections listed below, under the same CC BY 4.0 licence. This edition rides the music against dialogue, retimes ambience and the impact tail, and lets the cabin air outlast the score. Live playback and Studio retain the track links, creators and licence.

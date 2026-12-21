@@ -1,4 +1,4 @@
-import {director,extended,breathing} from './director';
+import {director,extended,breathing,finalCut} from './director';
 import {baseScore,groundedLab,ashReview,selectedScore,type Score} from './stems';
 import {PlateReview} from './plate-review';
 import {mountArt} from './art';
@@ -21,7 +21,7 @@ const english=studioLines(en,review),chinese=studioLines(zh,review);
 const voiceLabel=fullCast?'七幕':airway?'前五幕':horizon?'前四幕':'前三幕';
 const names=['旁白','无线电','音乐','环境','特效'];
 root.innerHTML=`
-<header><b>◢ &nbsp; SKYFRONT <i>/</i> PV STUDIO</b><small>${legacy?"R1 · 165 s":breathing?"P15 · 导演剪辑 · 187 s":extended?"P14 · 导演剪辑 · 182 s":director?"P13 · 导演剪辑 · 175 s":fullCast?(url.searchParams.get('acting')==='p11'?'P11 对照 · 七幕配音 · 175 s':'P12 · 七幕配音 · 175 s'):airway?"P12 · 第五幕旁白 R16":horizon?"P12 · 第四幕旁白 R14":motion?"P12 人物演出 · 175 s":"R2 剪辑 · 175 s"}　·　v${build}</small><nav><a href="./campaign-pv.html">制作记录 ↗</a><a id="link-life" href="./?preview=lifeline-pv">联调 Lifeline ↗</a></nav></header>
+<header><b>◢ &nbsp; SKYFRONT <i>/</i> PV STUDIO</b><small>${legacy?"R1 · 165 s":finalCut?"P16 · 导演剪辑 · 187 s":breathing?"P15 · 导演剪辑 · 187 s":extended?"P14 · 导演剪辑 · 182 s":director?"P13 · 导演剪辑 · 175 s":fullCast?(url.searchParams.get('acting')==='p11'?'P11 对照 · 七幕配音 · 175 s':'P12 · 七幕配音 · 175 s'):airway?"P12 · 第五幕旁白 R16":horizon?"P12 · 第四幕旁白 R14":motion?"P12 人物演出 · 175 s":"R2 剪辑 · 175 s"}　·　v${build}</small><nav><a href="./campaign-pv.html">制作记录 ↗</a><a id="link-life" href="./?preview=lifeline-pv">联调 Lifeline ↗</a></nav></header>
 <div class="workspace"><section>
 <div id="screen"><canvas aria-label="我们曾共享的天空"></canvas><button id="poster"><span>SKYFRONT　 /　 CAMPAIGN PROLOGUE</span><strong>我们曾共享的天空</strong><span>THE SKY WE SHARED</span><b>▶　${director?'播放导演剪辑':b3?'从头试映 B3':fullCast?'七幕联排':airway?'第四幕末句 → 第五幕':horizon?'第三幕末句 → 第四幕':'开始试映'}</b></button></div>
 <div class="transport"><button id="prev" title="上一镜">|◀</button><button id="back" title="退一帧">−1f</button><button id="play">播放</button><button id="step" title="进一帧">+1f</button><button id="next" title="下一镜">▶|</button><output id="tc"></output><button id="loop">单镜循环</button><button id="mute">静音</button><button id="full">全屏</button></div>
@@ -46,12 +46,12 @@ if(motion&&!lab){
  const cast=document.createElement('a');
  cast.id='cast-switch';
  const target=new URL(url);
- if(extended)target.searchParams.set('edition',breathing?'p14':'p13');
+ if(extended)target.searchParams.set('edition',finalCut?'p15':breathing?'p14':'p13');
  else if(director)target.searchParams.delete('edition');
  else target.searchParams.set('ash',fullCast?'r16':'r23');
  target.searchParams.set('shot',first.id);
  cast.href=target.href;
- cast.textContent=breathing?'对照 P14 同一镜头 ↗':extended?'对照 P13 同一镜头 ↗':director?'对照 P12 同一镜头 ↗':fullCast?'对照前五幕试录 ↗':'七幕英文配音联排 ↗';
+ cast.textContent=finalCut?'对照 P15 同一镜头 ↗':breathing?'对照 P14 同一镜头 ↗':extended?'对照 P13 同一镜头 ↗':director?'对照 P12 同一镜头 ↗':fullCast?'对照前五幕试录 ↗':'七幕英文配音联排 ↗';
  el('editions').after(cast);
  const group=el<HTMLDivElement>('scores');
  group.insertAdjacentHTML('afterbegin','<button data-score="b3" title="15.8 秒起，第七幕无音乐">'+(director?'导演混音':'B3 试装')+'</button>');
@@ -104,12 +104,12 @@ const links=()=>{
   const version=selectedScore();
   life.searchParams.set('score',director?version:baseScore(version));
   if(director){
-   life.searchParams.set('edition',breathing?'p15':extended?'p14':'p13');life.searchParams.set('ash','r23');
+   life.searchParams.set('edition',finalCut?'p16':breathing?'p15':extended?'p14':'p13');life.searchParams.set('ash','r23');
   }
   if(motion&&!lab){
    el('b3-credit').hidden=version!=='b3';
    const cast=new URL(url);
-   if(extended)cast.searchParams.set('edition',breathing?'p14':'p13');
+   if(extended)cast.searchParams.set('edition',finalCut?'p15':breathing?'p14':'p13');
    else if(director)cast.searchParams.delete('edition');
    else cast.searchParams.set('ash',fullCast?'r16':'r23');
    el<HTMLAnchorElement>('cast-switch').href=cast.href;
@@ -120,11 +120,12 @@ const links=()=>{
   else if(motion){
    mp3.href='./campaign-pv-studio.html?plates=1&lang=en&archive=p10&listen=foley';
    mp3.textContent='P10 实时拟音 ↗';
-   if(director){mp3.href=breathing?'./pv-review/p15/':extended?'./pv-review/p14/':'./pv-review/p13/';mp3.textContent='从头观看 ↗'}
+   if(director){mp3.href=finalCut?'./pv-review/p16/':breathing?'./pv-review/p15/':extended?'./pv-review/p14/':'./pv-review/p13/';mp3.textContent='从头观看 ↗'}
   }
   for(const b of root.querySelectorAll<HTMLButtonElement>('[data-score]'))b.ariaPressed=String(b.dataset.score===version);
  }
  if(url.searchParams.get('lang')==='en')life.searchParams.set('lang','en');
+ if(finalCut&&url.searchParams.get('lang')==='off')life.searchParams.set('lang','off');
  el<HTMLAnchorElement>('link-life').href=life.href;
 };
 let last='',trial=zh;
@@ -132,7 +133,9 @@ const poster=el('poster');
 poster.hidden=first.id!=='01';
 function show(s:Shot){
  el('tc').textContent=clock(player.time)+' / '+clock(end);slider.value=String(player.time);
- el('play').textContent=player.playing?'暂停':'播放';
+ el('play').textContent=player.playing?'暂停':player.time>=end?'重播':'播放';
+ el('screen').classList.toggle('paused',!player.playing);
+ if(film)el('screen').classList.toggle('finished',player.time>=end&&!player.playing);
  el('mute').ariaPressed=String(player.muted);
  if(last===s.id)return;
  last=s.id;url.searchParams.set('shot',last);history.replaceState(null,'',url);links();
@@ -148,6 +151,7 @@ function show(s:Shot){
 const player=new Player(owner,canvas,show,()=>note('试映结束 · 可从头连播或选择任意镜头'),err=>note('载入失败，请刷新或改看其他镜头 · '+err),!legacy);
 player.subtitles=chinese;
 if(url.searchParams.get('lang')==='en'){player.subtitles=english;sub.selectedIndex=2}
+if(finalCut&&url.searchParams.get('lang')==='off'){player.subtitles=[];sub.selectedIndex=1}
 if(motion){
  player.picture.review=new PlateReview(id=>{
   player.errors.push(id+' unavailable');
@@ -171,6 +175,13 @@ function step(d:number){player.pause();jump((Math.round(player.time*24)+d)/24)}
 el('step').onclick=()=>step(1);el('back').onclick=()=>step(-1);
 el('loop').onclick=()=>{player.loop=!player.loop;el('loop').ariaPressed=String(player.loop)};
 el('mute').onclick=()=>{player.muted=!player.muted;player.sound()?.mute(player.muted);show(at(player.time))};
+const leave=document.createElement('button');
+leave.id='leave';leave.textContent='退出全屏';
+leave.onclick=()=>{
+ if(document.fullscreenElement)void document.exitFullscreen();
+ el('screen').classList.remove('expanded');
+};
+el('screen').append(leave);
 el('full').onclick=async()=>{
  if(document.fullscreenElement)await document.exitFullscreen();
  else if(el('screen').requestFullscreen)await el('screen').requestFullscreen().catch(()=>el('screen').classList.toggle('expanded'));
@@ -182,7 +193,10 @@ slider.oninput=()=>{const target=slider.valueAsNumber;dragging||=player.playing;
 const endDrag=()=>{if(dragging)player.play();dragging=false};
 slider.onchange=endDrag;slider.onpointercancel=endDrag;
 el('screen').addEventListener('dblclick',()=>{if(el('screen').classList.contains('expanded'))el('screen').classList.remove('expanded')});
-sub.onchange=()=>{player.subtitles=sub.selectedIndex===0?chinese:sub.selectedIndex===1?[]:sub.selectedIndex===2?english:trial;url.searchParams.set('lang',sub.selectedIndex===2?'en':'zh');history.replaceState(null,'',url);links();player.seek(player.time)};
+sub.onchange=()=>{player.subtitles=sub.selectedIndex===0?chinese:sub.selectedIndex===1?[]:sub.selectedIndex===2?english:trial;url.searchParams.set('lang',sub.selectedIndex===2?'en':finalCut&&sub.selectedIndex===1?'off':'zh');
+ history.replaceState(null,'',url);links();
+ // The next paint picks up the language. Re-seeking restarts all audio.
+ if(!player.playing)player.seek(player.time)};
 for(const input of root.querySelectorAll<HTMLInputElement>('[data-bus]'))input.oninput=()=>{
  player.sound()?.set(input.dataset.bus as Bus,+input.value,!player.playing);
  for(const b of mixes)b.ariaPressed='false';
@@ -214,6 +228,7 @@ if(!legacy&&(initial==='music'||initial==='scene'||initial==='foley'||initial===
 else if(motion&&!fullCast)note('P12 · 选「拟音」独听环境与动作，选「无配乐」保留旁白');
 owner.events(window).addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]'))return;
+ if(e.key==='Escape')el('screen').classList.remove('expanded');
  if(e.target instanceof HTMLElement&&e.target.matches('input,button,select,summary'))return;
  if(e.key===' '){e.preventDefault();toggle()}
  if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);
@@ -241,7 +256,7 @@ file.onchange=async()=>{
 };
 el('clear').onclick=()=>location.reload();
 el('report').onclick=()=>{
- const report={build,director,narration:trials.includes('voice')?'local':legacy?undefined:['ash.r6.wonder','ash.memory.act2','ash.visions.act3',...(horizon?['ash.horizon.act4']:[]),...(fullCast?['ash.nowclean.b','ash.everyone.act6','pv.lifeline.narrator.r23','pv.lifeline.rose','pv.lifeline.youngash']:airway?['ash.runway.act5']:[])],plates:motion,edition:breathing?"P15":legacy?"R1":"R2",score:legacy?undefined:trials.includes('music')?'local':selectedScore(),duration:end,shot:last,time:player.time,tc:clock(player.time),assets:shots.map(s=>setup(s,motion)),trials,track:sub.value,muted:player.muted,...player.stats()};
+ const report={build,director,narration:trials.includes('voice')?'local':legacy?undefined:['ash.r6.wonder','ash.memory.act2','ash.visions.act3',...(horizon?['ash.horizon.act4']:[]),...(fullCast?['ash.nowclean.b','ash.everyone.act6','pv.lifeline.narrator.r23','pv.lifeline.rose','pv.lifeline.youngash']:airway?['ash.runway.act5']:[])],plates:motion,edition:finalCut?"P16":breathing?"P15":extended?"P14":director?"P13":legacy?"R1":"R2",score:legacy?undefined:trials.includes('music')?'local':selectedScore(),duration:end,shot:last,time:player.time,tc:clock(player.time),assets:shots.map(s=>setup(s,motion)),trials,track:sub.value,muted:player.muted,...player.stats()};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
  a.download='PV-'+build+'-'+last+'.json';a.click();const revoke=()=>URL.revokeObjectURL(a.href);owner.own(revoke);owner.later(revoke,1200);
 };

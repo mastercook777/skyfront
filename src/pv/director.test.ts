@@ -126,3 +126,22 @@ it('P15 carries the shock, the admission and cabin air past the last spoken word
   expect(parts.filter(x=>x.bus==='voice')).toHaveLength(7);
  }finally{vi.unstubAllGlobals();vi.resetModules()}
 });
+
+it('P16 keeps the P15 clock and closes the visor performance in both rests',async()=>{
+ vi.stubGlobal('location',new URL('https://example.org/?preview=lifeline-pv&edition=p16&plates=1&ash=r23&score=b3'));
+ try{
+  vi.resetModules();
+  const {responsePose}=await import('./response');
+  const {calls}=await import('./voice-edit');
+  const {end,at,studioLines,en,zh,validate}=await import('./edit');
+  const {breathing,finalCut}=await import('./director');
+  expect(breathing&&finalCut).toBe(true);
+  expect(end).toBe(187);
+  expect(at(165).id).toBe('27');
+  const time=calls[2].start;
+  expect(at(165+time).id).toBe('28');
+  expect([-.08,.13,.22,.6,1,1.42,1.86,2,2.52,4].map(t=>responsePose(time+t)))
+   .toEqual(['rest','open','rest','round','rest','open','rest','open','rest','rest']);
+  for(const track of [en,zh])expect(validate(studioLines(track,7)).length).toBe(track.length);
+ }finally{vi.unstubAllGlobals();vi.resetModules()}
+});

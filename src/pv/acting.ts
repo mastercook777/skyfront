@@ -1,4 +1,4 @@
-import {director} from './director';
+import {director,finalCut} from './director';
 import {rand} from './stage';
 import {smooth} from './edit';
 import {stampInsignia} from '../faction-insignia';
@@ -137,15 +137,20 @@ function friends(c:C,get:Get,t:number,cut:boolean){
   // Approach the listener, then reverse to his friend on the intake
   // of breath. The rail stays in front of both forearms.
   const near=cut?smooth(t,126.33,128.96):0;
+  if(finalCut)c.translate(-36*(1-near),0);
   c.drawImage(get('rail'),-29-181*u-185*near,-27-63*near,1866+241*near,1050+136*near);
   shadow(c,t,.36);
-  const x=136-815*u;
+  // Keep the incoming shoulder clear of the unit name on the cut.
+  const x=finalCut?177-976*smooth(t,125.68,127.75):136-815*u;
   c.fillStyle='#101b29ed';c.fillRect(x-250,0,250,900);
   line(c,x,0,x,900,'#384760',9);
   flare(c,356-396*u,97,632,.34+.13*Math.sin(u*Math.PI));
  }else if(t<(cut?130.12:130.46)){
   // Cut out on the laugh, before the held expression becomes a pose.
-  const a=smooth(t,cut?128.61:129.42,cut?130.18:130.53);
+  // Arrive at the laugh, hold the drawing for the listener, release
+  // into the reverse. The camera must not drift during the held cel.
+  const a=finalCut&&cut?.51*smooth(t,128.61,129.16)+.49*smooth(t,129.86,130.29):
+   smooth(t,cut?128.61:129.42,cut?130.18:130.53);
   // Cut in on the exhale, then settle. Keep the drawn smile intact.
   const lean=director?Math.sin(Math.PI*a)*.031:0;
   c.drawImage(get('CG13b'),-23-a*43-850*lean,-13-380*lean,1680*(1+lean),945*(1+lean));
@@ -157,6 +162,14 @@ function friends(c:C,get:Get,t:number,cut:boolean){
   flare(c,1009+82*u,107,447,.24-.14*u);
  }else{
   const arms=get('arms');
+  if(finalCut){
+   // A small camera impulse on first contact, both wrists and background
+   // sharing a single pivot. The hands still meet at the authored instant.
+   const age=Math.max(0,t-132.47);
+   const tap=age>0?Math.exp(-9*age)*Math.sin(28*age):0;
+   const push=1+.043*smooth(t,131.76,132.59)+.017*tap;
+   c.translate(800,431+7*tap);c.scale(push,push);c.translate(-800,-431);
+  }
   c.save();
   c.filter='blur(7px)';
   c.drawImage(get('bayClean'),-117,-73,1940,1092);
@@ -173,6 +186,11 @@ function friends(c:C,get:Get,t:number,cut:boolean){
 }
 function bridge(c:C,get:Get,t:number,cut:boolean){
  if(t<134.46){
+  if(finalCut){
+   // Follow the eye line to Rose's hand before cutting to the last keys.
+   const ease=smooth(t,132.81,134.79);
+   c.translate(803,551);c.scale(1+.069*ease,1+.069*ease);c.translate(-803,-551);
+  }
   c.drawImage(get('RoseConsole'),0,0,1600,900);
   const f=(t*1.5)%1;
   line(c,267+95*f,422+227*f,329+97*f,443+215*f,'#7bfaff89',4);
@@ -192,6 +210,7 @@ function bridge(c:C,get:Get,t:number,cut:boolean){
    const follow=smooth(t,136.78,137.48);
    if(director){
     const closer=1+.05*smooth(t,137.2,139.93);
+    if(finalCut)c.translate(0,5*smooth(t,137.68,138.19)-4*smooth(t,138.19,139.62));
     c.translate(936,374);c.scale(closer,closer);c.translate(-936,-374);
    }
    const x=467-44*a-23*follow-12*b,y=-82+9*b+4*Math.sin(t*3);
@@ -260,6 +279,12 @@ export function perform(c:C,n:number,t:number,get:Get,cut=true){
   const blink=eyeTime<117.81?0:eyeTime<117.895?1:eyeTime<117.978?2:3;
   cutaway(c,get,'witness',t,cut?['witness',blink,.5,.5,1]:undefined);
   flare(c,145,345,931,.38*smooth(t,118.37,119));
+  if(finalCut){
+   // Pick up the sun from Voyager on the left of the visor, never
+   // soften the expression itself with a full-frame dissolve.
+   const dawn=smooth(t,118.55,119);
+   flare(c,45,380,1361,.36*dawn);
+  }
   flare(c,119,241,260,.13+.11*smooth(t,117.47,118.02));
   c.restore();return;
  }

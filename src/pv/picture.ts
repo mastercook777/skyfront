@@ -1,4 +1,5 @@
-import {director,extended,pictureTime,breathing} from './director';
+import {answer,canopy} from './response';
+import {director,extended,pictureTime,breathing,finalCut} from './director';
 import * as T from 'three';
 import {stampInsignia} from '../faction-insignia';
 import {railIn,byId,smooth,titles,type Line} from './edit';
@@ -126,14 +127,28 @@ export class Picture{
  }
  warm(n:number){
   if(n>28||this.dead)return Promise.resolve();
-  const assets=required(n).map(k=>{
+  // The late acting shots replace the entire blocking cast. Do not
+  // download both casts or let an unused fallback fail the performance.
+  const review=this.review;
+  const replaces=finalCut&&review&&n>=24&&n<=28&&n!==27;
+  const load=(k:Plate)=>{
    if(!this.pending.has(k)){
     const im=new Image();this.images.set(k,im);im.src='./'+plates[k];
-    this.pending.set(k,im.decode().catch(()=>{throw Error('PV media '+k)}));
+    this.pending.set(k,im.decode().catch(()=>{
+     if(this.dead)return;
+     im.src='./'+plates[k]+'?retry=1';
+     return im.decode();
+    }).catch(()=>{
+     this.pending.delete(k);this.images.delete(k);
+     if(!this.dead)throw Error('PV media '+k);
+    }));
    }
    return this.pending.get(k)!;
-  });
-  if(this.review)assets.push(this.review.warm(n));
+  };
+  const assets=(replaces?required(n).filter(k=>k==='pilot'):required(n)).map(load);
+  if(review)assets.push(review.warm(n).then(async()=>{
+   if(replaces&&!this.dead&&!review.get(n))await Promise.all(required(n).map(load));
+  }));
   return Promise.all(assets).then(()=>{
    // Build the four transports while looking out of the window. The
    // WebGL surface is private until draw copies it to the visible canvas.
@@ -154,16 +169,33 @@ export class Picture{
    }
    // Start the flight shaders during the preceding hold. Keep the actual
    // aircraft draw on its own frame and skip precompilation on direct entry.
-   if((n===3||n===4||n===8||n===9||n===21||n===23)&&Number(this.c.canvas.dataset.shot)===n-1&&
+   if((n===3||n===4||n===8||n===9||n===21||n===23||
+     (finalCut&&[6,16,19,20,26].includes(n)))&&Number(this.c.canvas.dataset.shot)===n-1&&
      this.review.get(n)&&!this.stages.has(-n)){
     const flight=this.stage(n);
-    flight.animate(0);
-    this.renderer.compile(flight.scene,flight.eye);
+    flight.animate(finalCut&&n===26?.42:0);
+    if(finalCut){
+     // Allocate vertex buffers as well as shaders on the preceding shot.
+     // The private target never reaches the display until the cut.
+     this.renderer.render(flight.scene,flight.eye);
+    }else this.renderer.compile(flight.scene,flight.eye);
    }
   });
  }
- stage(n:number,route=false){
-  const pass=this.review?.get(n),key=route?-105:pass?-n:n;
+ // The hero assemblies have no plate dependencies. Build them while
+ // a held image is already on screen and keep the three-stage limit.
+ prepareHold(t:number){
+  if(!finalCut||!this.review||this.dead)return;
+  // Keep CPU work off the impact, aircraft conversion and key strike.
+  if(t>=103.11&&t<103.59&&!this.smoke)this.smoke=wake();
+  const n=t>=101.04&&t<102.1?21:t>=139.43&&t<139.94?26:0;
+  if(!n||this.stages.has(-n))return;
+  const stage=this.stage(n,false,true);
+  stage.animate(n===21?0:.42);
+  this.renderer.render(stage.scene,stage.eye);
+ }
+ stage(n:number,route=false,advance=false){
+  const pass=advance||this.review?.get(n),key=route?-105:pass?-n:n;
   if(!this.stages.has(key)){
    if((n>=9&&n<=13)||n===27)this.map??=atlas();
    const stage=(route?airways():pass?passStage(n,this.review!):this.review&&n===23?service(n,true):create(n)).bake();
@@ -282,6 +314,13 @@ export class Picture{
    plate('cloud',-660+630*p,405-346*smooth(p,.78,1),2580,1451,.68);
    light(c,330,287,719,'#fff4d650');
   }
+  if(finalCut&&n===5&&Math.abs(t-railIn)<.46){
+   // Follow the aircraft through the upper cloud deck. The top of the
+   // viaduct clears first, as the eye follows the engine across frame.
+   const age=t-railIn;
+   const strength=smooth(age,-.46,-.014)*(1-smooth(age,.02,.46));
+   plate('cloud',-518-age*732,-380-340*age,2576,1449,.91*strength);
+  }
   if(pass&&n===3){
    plate('cloud',-410-847*p,614-335*Math.sin(p*3),2920,1643,.21*smooth(p,0,.26)*(1-smooth(p,.74,1)));
   }
@@ -312,7 +351,10 @@ export class Picture{
   if(pass&&n>=10&&n<=12){
    // Move from place name to the city on the verb. Each place stays
    // on screen until the next name. Only the final turn returns to wide.
-   const alpha=director?1-smooth(p,.163,.323)+(n===12?smooth(p,.887,1):0)
+   // End on a common chart registration before the next capital.
+   // The geography stays put while the highlighted port changes.
+   const alpha=director?1-smooth(p,.163,.323)+(n===12?smooth(p,.887,1):
+    finalCut?smooth(p,.926,1):0)
     :1-smooth(p,.31,.55)+smooth(p,.835,1);
    if(alpha>0){
     // Composite the opaque chart only once. Layer-by-layer opacity
@@ -380,7 +422,16 @@ export class Picture{
    const fall=smooth(p,.3,1);
    const shade=c.createLinearGradient(0,79,1200,900);
    shade.addColorStop(0,'#101a33c4');shade.addColorStop(1,'#10254841');
-   c.save();c.globalAlpha=.64*fall;c.fillStyle=shade;c.fillRect(0,0,1600,900);c.restore();
+   c.save();c.globalAlpha=.64*fall;c.fillStyle=shade;c.fillRect(0,0,1600,900);
+   if(finalCut){
+    // A cloud cuts the direct sun on the apron and across the chairs.
+    // Leave skylight in the unlit areas instead of fading to black.
+    const edge=2000-2540*smooth(p,.53,.99);
+    const front=c.createLinearGradient(edge,0,edge+497,-188);
+    front.addColorStop(0,'#19345200');front.addColorStop(1,'#1b345a69');
+    c.globalAlpha=1;c.fillStyle=front;c.fillRect(0,0,1600,900);
+   }
+   c.restore();
   }
   if(n===14&&!pass)board(c,p);
   if(n===15&&!pass)for(let j=0;j<15;j++){c.strokeStyle='#1b2c37';c.lineWidth=18;c.beginPath();c.ellipse(57+26*j,65*j-41,29,61,-.36,0,7);c.stroke()}
@@ -466,6 +517,10 @@ export class Picture{
     const z=1.02+.061*ready+.026*focus;
     c.save();c.translate(836,407);c.scale(z,z);c.translate(-836,-407);
     plate('pilot',0,0,1600,900);
+    if(finalCut){
+     answer(c,t-153);
+     canopy(c,t-153);
+    }
     c.globalCompositeOperation='screen';
     if(focus){
      c.globalAlpha=focus;

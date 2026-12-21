@@ -1,4 +1,4 @@
-import {director} from './director';
+import {director,finalCut} from './director';
 import {bridge,channel,contact,hub,rally,buildings} from '../lifeline-map';
 import {smooth} from './edit';
 import {rand} from './stage';
@@ -101,7 +101,12 @@ export function atlas(){
    const primary=i===0&&j===4;
    line(c,u,v,b,d,'#0010229c',primary?6:3);
    line(c,u,v,b,d,primary?'#f4fcff':'#a0d8fca4',primary?2.55:1.25);
-   trace(c,u,v,b,d,t*.13+i*.17);
+   if(finalCut&&primary&&(n===13||n===12)){
+    // Keep the last service on the same line as the port dissolves.
+    // It stops at the break instead of looping past the blockade.
+    const f=.02+.48*smooth(t,67.37,72.91);
+    trace(c,u,v,b,d,f);
+   }else trace(c,u,v,b,d,t*.13+i*.17);
   }
   c.globalAlpha=alpha*layers.ports*reveal;
   for(const [x,y] of ports){

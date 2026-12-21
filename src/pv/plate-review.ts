@@ -1,4 +1,4 @@
-import {director,extended} from './director';
+import {director,extended,finalCut} from './director';
 import {air,group,rand,Stage} from './stage';
 import {line,type C} from './atlas';
 import {actingIDs,platePath,pose,reviewIDs} from './plate-ids';
@@ -80,6 +80,12 @@ export function exposure(c:C,image:HTMLImageElement,n:number,p:number){
   tide(c,p);
  }else{
   c.scale(1600/760,900/428);
+  if(finalCut&&n===14){
+   // Read the board while the shutters clatter. Open out to the family
+   // and tower, then lock to exactly the wide lens used after the war.
+   const pull=smooth(p,.19,.69),z=1+.71*(1-pull);
+   c.translate((1-z)*92,(1-z)*54);c.scale(z,z);
+  }
   c.drawImage(image,0,0,760,428);
   if(n===14)departures(c,extended?p*7/5.66:p);
   // Only loose dust moves in the wreckage. Never move the airfield or camera.
@@ -116,9 +122,17 @@ export class PlateReview{
     timer=window.setTimeout(()=>reject(new Error(id)),5800);
     this.timers.add(timer);
    });
-   this.jobs.set(id,Promise.race([im.decode(),deadline]).then(()=>{if(!this.closed)this.ready.add(id)}).catch(()=>{
+   // A transient edge error must not replace the entire performance with
+   // the blocking pass. Retry once inside the original warm-up deadline.
+   const decode=im.decode().catch(()=>{
+    if(this.closed||this.images.get(id)!==im)return;
+    im.src=platePath(id)+'?retry=1';
+    return im.decode();
+   });
+   this.jobs.set(id,Promise.race([decode,deadline]).then(()=>{if(!this.closed)this.ready.add(id)}).catch(()=>{
     im.removeAttribute('src');
     this.images.delete(id);
+    this.jobs.delete(id);
     if(!this.closed)this.error(id);
    }).finally(()=>{clearTimeout(timer);this.timers.delete(timer)}));
   }

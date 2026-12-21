@@ -1,4 +1,4 @@
-import {director} from './director';
+import {finalCut,director} from './director';
 import {audioContext} from '../runtime-audio';
 import {ReviewStems,type Score} from './stems';
 import {legacy,byId,smooth,type Shot} from './edit';
@@ -13,6 +13,9 @@ export const cues:Cue[]=[
  [20,.9,'click'],[20,3.55,'thunder'],[21,.9,'thunder'],[21,2.27,'fold'],[21,4.25,'thunder'],
  [24,.66,'carriage'],[25,2,'ping'],[26,4,'click'],[26,8,'lift'],[26,10,'ping'],[27,1.8,'ping'],[28,.04,'ping'],[28,4.62,'click'],[28,6.1,'ping']
 ].map(([n,offset,clip],i)=>({id:'sound.'+n+'.'+i,start:when(+n)+(+offset),clip:String(clip),level:.48,bus:'fx'}));
+// Keep headroom for simultaneous speech, music and foreground Foley.
+// Use one trim on the master so mute/unmute cannot change the mix.
+const masterTrim=finalCut?10**(-2.3/20):director?1:.82;
 export class Mix{
  private stems?:ReviewStems;
  get launchAir(){return this.stems?.launchAir}
@@ -32,7 +35,7 @@ export class Mix{
  private filter=this.ctx.createBiquadFilter();
  constructor(mute:boolean,private error:(s:string)=>void,ash=false,plates=false){
   const c=this.ctx;
-  this.master.gain.value=mute?0:director?1:.82;this.master.connect(c.destination);
+  this.master.gain.value=mute?0:masterTrim;this.master.connect(c.destination);
   for(const key of buses){const g=c.createGain();g.connect(this.master);this.gains.set(key,g)}
   if(!legacy){this.stems=new ReviewStems(c,this.gains,this.error,ash,plates);return}
   const synth=(id:string,len:number,fn:(x:number,noise:number)=>number)=>{
@@ -69,7 +72,7 @@ export class Mix{
   if(instant)gain.setValueAtTime(value,now);
   else gain.setTargetAtTime(value,now,.01);
  }
- mute(value:boolean){this.master.gain.setTargetAtTime(value?0:director?1:.82,this.ctx.currentTime,.01)}
+ mute(value:boolean){this.master.gain.setTargetAtTime(value?0:masterTrim,this.ctx.currentTime,.01)}
  async swap(bus:Bus,file:File){
   const b=await this.ctx.decodeAudioData(await file.arrayBuffer());
   if(!this.controller.signal.aborted)this.files.set(bus,b);

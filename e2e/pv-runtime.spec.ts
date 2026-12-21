@@ -25,7 +25,7 @@ for(let i=1;i<=10;i++)test('program archive P'+i,async({page})=>{
  if(i===10)await expect(page.locator('[data-bus=music]')).toHaveValue('0');
  expect(errors).toEqual([]);
 });
-for(const [edition,duration] of [['p13',175],['p14',182],['p15',187]] as const)test('live screening '+edition,async({page})=>{
+for(const [edition,duration] of [['p13',175],['p14',182],['p15',187],['p16',187]] as const)test('live screening '+edition,async({page})=>{
  const errors=monitor(page);
  await page.goto(new URL('pv-review/'+edition+'/',base).href);
  await expect(page.locator('#studio')).toHaveClass(/film/,{timeout:30000});
@@ -63,7 +63,7 @@ test('replay library and shared Studio variants',async({page})=>{
  await page.goto(new URL('campaign-pv.html#replay',base).href);
  await expect(page.locator('#replay')).toBeVisible({timeout:20000});
  const links=page.locator('#replay a');
- await expect(links).toHaveCount(22);
+ await expect(links).toHaveCount(23);
  const targets=await links.evaluateAll(all=>all.map(a=>(a as HTMLAnchorElement).href));
  for(const target of targets.filter(url=>/ash=r|cut=165|score=r2/.test(url))){
   await page.goto(target);
@@ -73,4 +73,39 @@ test('replay library and shared Studio variants',async({page})=>{
   if(target.includes('r23'))await expect(page.locator('header small')).toContainText(target.includes('acting=p11')?'P11':'P12');
  }
  expect(errors).toEqual([]);
+});
+
+test('P16 recovers one failed plate and line, keeps audio running through subtitle changes',async({page})=>{
+ test.setTimeout(90000);
+ const attempts=new Map<string,number>();
+ await page.route(/\/(dock\.webp|ash-06-r21\.mp3)(?:\?.*)?$/,async route=>{
+  const file=new URL(route.request().url()).pathname.split('/').pop()!;
+  const count=attempts.get(file)??0;attempts.set(file,count+1);
+  if(count===0)await route.fulfill({status:503,body:''});
+  else await route.continue();
+ });
+ await page.addInitScript(()=>{
+  const proto=AudioBufferSourceNode.prototype;
+  const original=proto.stop;
+  proto.stop=function(when){
+   if(this.buffer&&this.buffer.duration>1)document.body.dataset.cut='yes';
+   return original.call(this,when);
+  };
+ });
+ await page.goto(new URL('campaign-pv-studio.html?plates=1&ash=r23&score=b3&edition=p16&lang=en&shot=26',base).href);
+ await expect(page.locator('canvas')).toHaveAttribute('data-shot','26',{timeout:30000});
+ await page.click('#play');
+ await page.waitForFunction(()=>Number(document.querySelector('canvas')?.dataset.time)>151);
+ for(const id of ['dock.webp','ash-06-r21.mp3'])expect(attempts.get(id)).toBe(2);
+ await page.selectOption('#sub',{index:1});
+ await expect(page.locator('#link-life')).toHaveAttribute('href',/lang=off/);
+ await page.selectOption('#sub',{index:0});
+ await page.waitForFunction(()=>Number(document.querySelector('canvas')?.dataset.time)>152);
+ expect(await page.getAttribute('body','data-cut')).toBeNull();
+ await page.click('#play');
+ await page.evaluate(()=>Object.defineProperty(document.querySelector('#screen'),'requestFullscreen',{value:undefined}));
+ await page.click('#full');
+ await expect(page.locator('#leave')).toBeVisible();
+ await page.click('#leave');
+ await expect(page.locator('#screen')).not.toHaveClass(/expanded/);
 });

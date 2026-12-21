@@ -99,10 +99,10 @@ export class ReviewStems{
   this.warm(s);
   return Promise.all(this.parts(this.index,this.requested).map(({path})=>this.cache.get(path)?.pending));
  }
- private async load(path:string,job:Stem){
+ private async load(path:string,job:Stem,retry=false):Promise<void>{
   const {signal}=job.controller;
   try{
-   const r=await fetch(path,{signal});
+   const r=await fetch(path,{signal,...(retry?{cache:'reload' as const}:{})});
    if(!r.ok)throw Error(String(r.status));
    const data=await r.arrayBuffer();
    if(signal.aborted)return;
@@ -110,6 +110,7 @@ export class ReviewStems{
    if(!signal.aborted)job.buffer=conformVoice(this.ctx,decoded,path);
   }catch{
    if(signal.aborted)return;
+   if(!retry&&this.active)return await this.load(path,job,true);
    this.report('Audio unavailable: '+path);
    // The legacy opening has rail joints under the airliner. Never
    // import those handles when a P10 action track cannot be fetched.

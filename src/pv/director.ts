@@ -2,13 +2,14 @@
 // their own edit. The same query travels from Studio into the PV sandbox.
 export function directorRoute(url:Pick<Location,'pathname'|'search'>){
  const q=new URLSearchParams(url.search);
- return ['p13','p14','p15'].includes(q.get('edition')??'')&&q.get('plates')==='1'&&q.get('cut')!=='165'&&
+ return ['p13','p14','p15','p16'].includes(q.get('edition')??'')&&q.get('plates')==='1'&&q.get('cut')!=='165'&&
   q.get('lab')!=='grounded'&&q.get('ash')==='r23'&&
   (url.pathname.endsWith('/campaign-pv-studio.html')||q.get('preview')==='lifeline-pv');
 }
 export const director=typeof location!=='undefined'&&directorRoute(location);
 
-export const breathing=director&&new URLSearchParams(location.search).get('edition')==='p15';
+export const finalCut=director&&new URLSearchParams(location.search).get('edition')==='p16';
+export const breathing=finalCut||director&&new URLSearchParams(location.search).get('edition')==='p15';
 export const extended=breathing||director&&new URLSearchParams(location.search).get('edition')==='p14';
 
 // P13 picture clock → P14 presentation clock. The impact and landing stay
@@ -130,11 +131,17 @@ const finalRoom:Knot[]=[
  [124.57,0],[126.6,.45],[127.98,1.39],[129.17,-2.55],[129.85,-.45],[131.03,0],
  [160.18,0],[161.15,-3],[163,-8],[164.98,0]
 ];
+// Pull the two distant gull whistles off the final consonants. Keep the
+// wind present in the opening and let it rise between the two phrases.
+const perspective:Knot[]=[
+ [0,0],[3.52,0],[4,-2.2],[7.86,-1.7],[8.95,-.6],[12.9,-.6],[13.35,-1.7],[15.7,0],
+ [41.06,0],[41.38,-7],[42.18,-7],[42.74,0],[52.65,0],[53.14,-8],[53.77,-8],[54.14,0]
+];
 const finalMix={music:finalScore,fx:finalFoley,air:finalRoom};
 export function directorGain(bus:keyof typeof curves,t:number){
  const relief=extended&&(bus==='fx'||bus==='music')?envelope(breathing&&t>99?t-1.5:t,warDialogue):0;
  const ride=breathing&&bus!=='radio'&&bus!=='voice'?envelope(t,finalMix[bus]):0;
- return Math.pow(10,(2.3+relief+ride+envelope(pictureTime(t),curves[bus]))/20);
+ return Math.pow(10,(2.3+relief+ride+(finalCut&&bus==='air'?envelope(t,perspective):0)+envelope(pictureTime(t),curves[bus]))/20);
 }
 
 // Start the first act's cabin air 14 seconds into that recording. The
