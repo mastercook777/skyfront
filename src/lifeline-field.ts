@@ -49,7 +49,7 @@ export class LifelineField{
    this.instruments=valley.flightHud(game,scope,this.target,this.hud,scene);
    this.focus=new valley.FlightFocus();
    const map=valley.build(scene);
-   if(radioCut){game.dataset.radioCut='P05-R4';this.radio=new valley.ValleyComms(game,scope);}
+   if(radioCut){game.dataset.radioCut='P05-R5';this.radio=new valley.ValleyComms(game,scope);}
    this.feed=new valley.RescueFeed(scope,scene,game,this.radio);
    scope.own(useScenario(map.field));
    this.animate=(dt,travel=0)=>map.update(dt,travel,this.director);
@@ -163,7 +163,7 @@ export class LifelineField{
     // The voiced scenes replace the old parallel text exchange. Keep
     // live tactical warnings, but never repeat a stale caption afterwards.
     const spoken=this.radio.field(d,p,cargo,army.capacity,combat.hp);
-    if(!d.lost&&['convoy','guns','ridge','wreck','evac','home','exit'].includes(cue))next[3]='';
+    if(!d.lost&&['convoy','guns','ridge','wreck','evac','home','stand1','exit'].includes(cue))next[3]='';
     if(spoken){next[3]=spoken;this.until=0;}
    }
    if(!next[3]&&d.rolling>0)next[3]=zh?'东货站  /  坦克出库，侧翼交给我们。':'EAST FREIGHT  /  Tank rolling out. We’ve got your flank.';

@@ -1,7 +1,7 @@
 {
   "batch": "P05-R4-LIFELINE",
   "assetCommit": "df27766b4c6cf23c74625233a2190b7f69bfd6fa",
-  "selection": "D03 / 12 / Duncan A",
+  "selection": "D03 + 08B / 13 / Duncan A",
   "tracks": [
     {
       "id": "lifeline.part-i.valley.01.escort",
@@ -122,6 +122,19 @@
       "speaker": "Rose",
       "text": "Look at the drivers, Ash. They're waving at you.",
       "zh": "阿什，看那些司机。他们在向你挥手。"
+    },
+    {
+      "id": "lifeline.part-i.valley.06.airlift",
+      "file": "06.airlift.mp3",
+      "source": "p05-r5-lifeline/lifeline.part-i.valley.06.airlift-radio.mp3",
+      "batch": "P05-R5-LIFELINE",
+      "assetCommit": "fbfe86da0e0b9e23074ef169d052da60a6865366",
+      "approved": "2026-12-21",
+      "sha256": "fb7e982cd5f09b85d1400bac4157b66ce24d5783b37cfbcb5f93587d8c77469f",
+      "duration": 3.28,
+      "speaker": "Highwatch",
+      "text": "Ash! Dropships over Red Span! We need you here!",
+      "zh": "阿什！红桥上空有运输机！我们需要你支援！"
     }
   ]
 }

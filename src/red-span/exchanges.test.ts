@@ -1,13 +1,17 @@
 import {expect,it} from 'vitest';
 import {Exchanges,type Moment} from './exchanges';
 import {dialogue,type Line} from './dialogue';
+import {ValleyBattle} from './operation';
+import {touchdown} from './dispatch';
 import {radioCel} from '../battle-radio';
 
 const base:Moment={beat:'convoy',elapsed:.75,moving:false,remaining:46,team:true,powered:false,
- rescued:0,seats:3,distance:65,empty:true,blocked:false};
+ rescued:0,seats:3,distance:65,empty:true,blocked:false,wave:0};
 it('matches D03 timings, closes the mouth after every line and keeps the approved takes',()=>{
  const rows=Object.values(dialogue);
- expect(new Set(rows.map(x=>x.file)).size).toBe(12);
+ expect(new Set(rows.map(x=>x.file)).size).toBe(13);
+ expect(dialogue.defense.id).toMatch(/06\.airlift$/);
+ expect(.65+dialogue.defense.duration).toBeLessThan(touchdown);
  expect(dialogue.trucks.id).toMatch(/06\.trucks$/);
  for(const row of rows){
   expect(Math.abs(row.levels.length*.04-row.duration)).toBeLessThan(.041);
@@ -46,7 +50,8 @@ it('lets the two rescue inserts own the channel and pays off both exchanges',()=
  r.resume('wreck',62.25);
  play(r.field({...crew,elapsed:71,distance:12}),71);
  const stand={...base,elapsed:110,beat:'stand',powered:true,rescued:6} as const;
- for(let wave=0;wave<4;wave++)expect(r.field({...stand,elapsed:110+wave*15})).toBeUndefined();
+ play(r.field({...stand,wave:1,bridgeAge:.32}),110);
+ for(let wave=1;wave<=4;wave++)expect(r.field({...stand,wave,bridgeAge:.4,elapsed:110+wave*15})).toBeUndefined();
  const escort={...stand,elapsed:180,moving:true,remaining:20};
  for(const beat of ['column','intercept'] as const)expect(r.field({...escort,beat})).toBeUndefined();
  const exit={...escort,beat:'exit'} as const;
@@ -103,4 +108,37 @@ it('never backfills the yard after an urgent northern cut or answers a cut-off D
  expect(r.field({...crew,beat:'exit',moving:true,remaining:17,elapsed:138})).toBe('trucks');
  expect(r.finale(2.76)).toBeUndefined();
  expect(r.finale(5.08)).toBe('wave');
+});
+
+it.each([[150,1.1],[50,5.1]])('syncs East Freight to the first flight at %i HP, including a restart',(hp,at)=>{
+ const combat={hp,maxHp:150,enemies:[]};
+ const d={phase:'hold',sendWave:(delay:number)=>{
+  battle.dispatch.bridge(['infantry','tank'],-18.4,delay-touchdown);
+ }};
+ const battle:ValleyBattle=new ValleyBattle(d as any,combat as any,()=>{throw Error('early landing');},()=>{});
+ const r=new Exchanges(),calls:number[]=[];
+ battle.warn();
+ combat.hp=0;
+ battle.step(1,{x:0,z:0},0);
+ combat.hp=hp;
+ for(let tick=1;tick*.04<=at+.6;tick++){
+  const elapsed=tick*.04;
+  battle.step(.04,{x:0,z:0},0);
+  const line=r.field({...base,elapsed,beat:battle.beat,wave:1,rescued:6,powered:true,
+   bridgeAge:battle.dispatch.incoming?.age});
+  if(line==='defense')calls.push(elapsed);
+ }
+ expect(calls).toHaveLength(1);
+ expect(calls[0]).toBeGreaterThanOrEqual(at);
+ expect(calls[0]).toBeLessThan(at+.05);
+});
+
+it('drops blocked or stale air alerts and never substitutes a later wave',()=>{
+ const r=new Exchanges();
+ const f={...base,beat:'stand',wave:1,bridgeAge:.4,powered:true,rescued:6} as const;
+ for(const change of [{bridgeAge:undefined},{bridgeAge:-1},{bridgeAge:.2},{powered:false},
+  {rescued:3},{blocked:true},{bridgeAge:.7},{wave:2},{beat:'column'}] as const){
+  expect(r.field({...f,...change})).toBeUndefined();
+ }
+ expect(new Exchanges().field(f)).toBe('defense');
 });
