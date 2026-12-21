@@ -13055,6 +13055,206 @@
         "p04-r19-ash-now-clean/report.json": "d4d14c99c768303d7135118c32b9e5e162f6e2fde13c7993c3f408fc92115ab6"
       },
       "publishedAt": "2026-12-21T08:01:45.346347+00:00"
+    },
+    {
+      "version": {
+        "id": "P04-R20-ASH-OUR-WINGS",
+        "label": "PV · Ash · 第六幕 · 我们的机翼",
+        "run": 50758071130,
+        "report": "p04-r20-ash-our-wings/report.json",
+        "items": [
+          {
+            "id": "ash.ourwings.act6",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B2",
+            "style": "第六幕 · 我们的机翼",
+            "scene": "ash.ourwings",
+            "sceneLabel": "第六幕 · 我们的机翼",
+            "eventId": "ash.ourwings",
+            "text": "Two years into the war, I was flying with the Aurora Commonwealth's Zero Seven Two Independent Air Mobility Unit. We were so young back then. We had friends we'd trust with our lives. We were proud of the wings we wore. And there was one thing we never once thought to question. We believed that once we won the war… the sky would belong to everyone again.",
+            "files": {
+              "clean": "p04-r20-ash-our-wings/ash.ourwings.act6-clean.mp3",
+              "radio": "p04-r20-ash-our-wings/ash.ourwings.act6-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 21.96,
+              "radio": 21.96
+            },
+            "seconds": 21.91,
+            "maxSeconds": 80,
+            "source_revision": "p04-r20-ash-our-wings",
+            "reviewable": true
+          }
+        ],
+        "comparisons": [
+          {
+            "id": "ash.ourwings.bridge",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B2",
+            "style": "第五幕 B → 第六幕",
+            "scene": "ash.ourwings",
+            "sceneLabel": "第五幕 B → 第六幕",
+            "eventId": "ash.ourwings",
+            "text": "The year was A.E. seventy-six. History would remember it as… the Airway War. The first Aero Frames helped build our cities. They carried our supplies. They even saved lives. Now, they had become the most powerful weapons of our time. And I… I was one of the pilots who flew them. / Two years into the war, I was flying with the Aurora Commonwealth's Zero Seven Two Independent Air Mobility Unit. We were so young back then. We had friends we'd trust with our lives. We were proud of the wings we wore. And there was one thing we never once thought to question. We believed that once we won the war… the sky would belong to everyone again.",
+            "files": {
+              "clean": "p04-r20-ash-our-wings/ash.ourwings.bridge-clean.mp3",
+              "radio": "p04-r20-ash-our-wings/ash.ourwings.bridge-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 46.32,
+              "radio": 46.32
+            },
+            "seconds": 46.260000000000005,
+            "maxSeconds": 80,
+            "source_revision": "p04-r20-ash-our-wings",
+            "reviewable": false,
+            "secondStart": 24.35
+          },
+          {
+            "id": "ash.ourwings.part1",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B2",
+            "style": "第六幕 · 072 部队",
+            "scene": "ash.ourwings",
+            "sceneLabel": "第六幕 · 072 部队",
+            "eventId": "ash.ourwings",
+            "text": "Two years into the war, I was flying with the Aurora Commonwealth's Zero Seven Two Independent Air Mobility Unit.",
+            "files": {
+              "clean": "p04-r20-ash-our-wings/ash.ourwings.part1-clean.mp3",
+              "radio": "p04-r20-ash-our-wings/ash.ourwings.part1-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 7.2,
+              "radio": 7.2
+            },
+            "seconds": 7.14,
+            "maxSeconds": 80,
+            "source_revision": "p04-r20-ash-our-wings",
+            "reviewable": false
+          },
+          {
+            "id": "ash.ourwings.part2",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B2",
+            "style": "第六幕 · 战友和机翼",
+            "scene": "ash.ourwings",
+            "sceneLabel": "第六幕 · 战友和机翼",
+            "eventId": "ash.ourwings",
+            "text": "We were so young back then. We had friends we'd trust with our lives. We were proud of the wings we wore.",
+            "files": {
+              "clean": "p04-r20-ash-our-wings/ash.ourwings.part2-clean.mp3",
+              "radio": "p04-r20-ash-our-wings/ash.ourwings.part2-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 6.6,
+              "radio": 6.6
+            },
+            "seconds": 6.53,
+            "maxSeconds": 80,
+            "source_revision": "p04-r20-ash-our-wings",
+            "reviewable": false
+          },
+          {
+            "id": "ash.ourwings.part3",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B2",
+            "style": "第六幕 · 信念",
+            "scene": "ash.ourwings",
+            "sceneLabel": "第六幕 · 信念",
+            "eventId": "ash.ourwings",
+            "text": "And there was one thing we never once thought to question. We believed that once we won the war… the sky would belong to everyone again.",
+            "files": {
+              "clean": "p04-r20-ash-our-wings/ash.ourwings.part3-clean.mp3",
+              "radio": "p04-r20-ash-our-wings/ash.ourwings.part3-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 7.224,
+              "radio": 7.224
+            },
+            "seconds": 7.16,
+            "maxSeconds": 80,
+            "source_revision": "p04-r20-ash-our-wings",
+            "reviewable": false
+          },
+          {
+            "id": "ash.nowclean.a",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第五幕 R19 A · 已验收批次",
+            "scene": "ash.nowclean",
+            "sceneLabel": "第五幕 · A · Now 去杂音",
+            "eventId": "ash.nowclean",
+            "text": "The year was A.E. seventy-six. History would remember it as… the Airway War. The first Aero Frames helped build our cities. They carried our supplies. They even saved lives. Now, they had become the most powerful weapons of our time. And I… I was one of the pilots who flew them.",
+            "files": {
+              "clean": "p04-r19-ash-now-clean/ash.nowclean.a-clean.mp3",
+              "radio": "p04-r19-ash-now-clean/ash.nowclean.a-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 23.328,
+              "radio": 23.328
+            },
+            "seconds": 23.28,
+            "maxSeconds": 65,
+            "source_revision": "p04-r19-ash-now-clean",
+            "reviewable": false
+          },
+          {
+            "id": "ash.nowclean.b",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第五幕 R19 B · 已验收批次",
+            "scene": "ash.nowclean",
+            "sceneLabel": "第五幕 · B · Now 去杂音",
+            "eventId": "ash.nowclean",
+            "text": "The year was A.E. seventy-six. History would remember it as… the Airway War. The first Aero Frames helped build our cities. They carried our supplies. They even saved lives. Now, they had become the most powerful weapons of our time. And I… I was one of the pilots who flew them.",
+            "files": {
+              "clean": "p04-r19-ash-now-clean/ash.nowclean.b-clean.mp3",
+              "radio": "p04-r19-ash-now-clean/ash.nowclean.b-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 23.328,
+              "radio": 23.328
+            },
+            "seconds": 23.28,
+            "maxSeconds": 65,
+            "source_revision": "p04-r19-ash-now-clean",
+            "reviewable": false
+          }
+        ]
+      },
+      "assets": {
+        "p04-r19-ash-now-clean/ash.nowclean.a-clean.mp3": "1cb60bec7d832fcbe5ed632dc6c526418ac9e6eeb39c803339b6acd81b67def3",
+        "p04-r19-ash-now-clean/ash.nowclean.a-radio.mp3": "7e319bea0dde53356066bbe17baada56ce3d1c9d4fdb5b587df4f741f254e2dd",
+        "p04-r19-ash-now-clean/ash.nowclean.b-clean.mp3": "bcb02a565fbb520aeadb547c0763f5a924659e136ee5333fcb805673430af11d",
+        "p04-r19-ash-now-clean/ash.nowclean.b-radio.mp3": "2b03c15f0a850bfbaa93a910c9f1aa27517ce021420ce6c802e9919499f9e864",
+        "p04-r20-ash-our-wings/ash.ourwings.act6-clean.mp3": "ac5cab42f9f2c214c0c27b98d734142b0f5853506e432c63b2b345bbbaa3593e",
+        "p04-r20-ash-our-wings/ash.ourwings.act6-radio.mp3": "4b4d2ff485843d957b214461dbba91da028ba0b9cf5515db9f63b5df17940da7",
+        "p04-r20-ash-our-wings/ash.ourwings.bridge-clean.mp3": "7261363730410b525dc2be35026ea7ac6e4a9e4151ce16d2d8af6fed9c4f2868",
+        "p04-r20-ash-our-wings/ash.ourwings.bridge-radio.mp3": "babc83781dd4b5869926eabc0940abd162bd03767b1ab2f44579627f3594dc68",
+        "p04-r20-ash-our-wings/ash.ourwings.part1-clean.mp3": "7a758b28756cc667c4b1cd9ca6bbe84be8f465b9470951aa7d0c9e801b5aedfe",
+        "p04-r20-ash-our-wings/ash.ourwings.part1-radio.mp3": "e12ed67e9b843b2b98918f1d649a319ef87a46cbabb3de70ed3950cf34ebdb0e",
+        "p04-r20-ash-our-wings/ash.ourwings.part2-clean.mp3": "0a913616b1aa72bd09e2364767e3144b650c0516e486c2fc7ac62c75127b4136",
+        "p04-r20-ash-our-wings/ash.ourwings.part2-radio.mp3": "13d791458b3128a417c0af4c94b14b984cf4c75b5465b7f4e8bb75524cab5a14",
+        "p04-r20-ash-our-wings/ash.ourwings.part3-clean.mp3": "1afb43730f6fbd870fdac9f2cd041fd26293df59fb9f5cc1550b021de8880534",
+        "p04-r20-ash-our-wings/ash.ourwings.part3-radio.mp3": "faadeca3cdf08aecdc015bc58395322ac2e7482ca62aef0c3c4760c7fb3821bc",
+        "p04-r20-ash-our-wings/manifest.json": "14b26fa6d97facb3e3a313581954a0d4cf98209248ee06deec77a1a696f71113",
+        "p04-r20-ash-our-wings/report.json": "7678167cecd5535affc6b17f882190fcee140b57b5e5bf2046db9efb0d70742e"
+      },
+      "publishedAt": "2026-12-21T08:20:02.446268+00:00"
     }
   ]
 }

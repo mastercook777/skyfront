@@ -1,0 +1,258 @@
+{
+  "revision": "P04-R20-ASH-OUR-WINGS",
+  "reference": "P04-R19-ASH-NOW-CLEAN",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "openai/whisper-base.en": "911407f4214e0e1d82085af863093ec0b66f9cd6"
+  },
+  "lines": [
+    "Two years into the war,",
+    "I was flying with the Aurora Commonwealth's",
+    "Zero Seven Two Independent Air Mobility Unit.",
+    "We were so young back then.",
+    "We had friends we'd trust with our lives.",
+    "We were proud of the wings we wore.",
+    "And there was one thing",
+    "we never once thought to question.",
+    "We believed that once we won the war…",
+    "the sky would belong to everyone again."
+  ],
+  "selected": [
+    {
+      "group": 0,
+      "seed": 26200101,
+      "guide": "ash.memory.middle/approved second sentence",
+      "cue": "Two years into the war, I was flying with the Aurora Commonwealth's Zero Seven Two Independent Air Mobility Unit.",
+      "asr": "Two years into the war, I was flying with the Aurora Commonwealth's 072 independent air mobility unit.",
+      "match": 0.9931589365005493,
+      "hz": 117.46792959523509,
+      "pitch_span": 52.194168946298305,
+      "entry": 151.28113999589655,
+      "ending": 91.84833985916751,
+      "seconds": 7.14,
+      "rests": [
+        [
+          127,
+          199
+        ],
+        [
+          412,
+          428
+        ]
+      ],
+      "score": 12.192729970720823
+    },
+    {
+      "group": 1,
+      "seed": 26200131,
+      "guide": "ash.memory.middle/approved second sentence",
+      "cue": "We were so young back then... We had friends we'd trust with our lives. We were proud of the wings we wore.",
+      "asr": "We were so young back then. We had friends we'd trust with our lives. We were proud of the wings we wore.",
+      "match": 0.9917902946472168,
+      "hz": 117.12299625392974,
+      "pitch_span": 59.816604588062745,
+      "entry": 139.78707487717384,
+      "ending": 105.55002007334929,
+      "seconds": 6.53,
+      "rests": [
+        [
+          142,
+          217
+        ],
+        [
+          400,
+          475
+        ]
+      ],
+      "score": 12.042497468337336
+    },
+    {
+      "group": 2,
+      "seed": 26200162,
+      "guide": "ash.memory.middle/approved second sentence",
+      "cue": "And there was one thing we never once thought to question. We believed that once we won the war… the sky would belong to everyone again.",
+      "asr": "And there was one thing we never once thought to question. We believed that once we won the war, the sky would belong to everyone again.",
+      "match": 0.9920135736465454,
+      "hz": 110.60124801599676,
+      "pitch_span": 35.93831851982405,
+      "entry": 121.84257254664514,
+      "ending": 101.76096294235944,
+      "seconds": 7.16,
+      "rests": [
+        [
+          242,
+          318
+        ],
+        [
+          485,
+          522
+        ]
+      ],
+      "score": 11.718585348046487
+    }
+  ],
+  "trials": [
+    {
+      "group": 0,
+      "seed": 26200101,
+      "guide": "ash.memory.middle/approved second sentence",
+      "cue": "Two years into the war, I was flying with the Aurora Commonwealth's Zero Seven Two Independent Air Mobility Unit.",
+      "asr": "Two years into the war, I was flying with the Aurora Commonwealth's 072 independent air mobility unit.",
+      "match": 0.9931589365005493,
+      "hz": 117.46792959523509,
+      "pitch_span": 52.194168946298305,
+      "entry": 151.28113999589655,
+      "ending": 91.84833985916751,
+      "seconds": 7.14,
+      "rests": [
+        [
+          127,
+          199
+        ],
+        [
+          412,
+          428
+        ]
+      ],
+      "score": 12.192729970720823
+    },
+    {
+      "group": 1,
+      "seed": 26200131,
+      "guide": "ash.memory.middle/approved second sentence",
+      "cue": "We were so young back then... We had friends we'd trust with our lives. We were proud of the wings we wore.",
+      "asr": "We were so young back then. We had friends we'd trust with our lives. We were proud of the wings we wore.",
+      "match": 0.9917902946472168,
+      "hz": 117.12299625392974,
+      "pitch_span": 59.816604588062745,
+      "entry": 139.78707487717384,
+      "ending": 105.55002007334929,
+      "seconds": 6.53,
+      "rests": [
+        [
+          142,
+          217
+        ],
+        [
+          400,
+          475
+        ]
+      ],
+      "score": 12.042497468337336
+    },
+    {
+      "group": 2,
+      "seed": 26200161,
+      "guide": "ash.memory.middle/approved second sentence",
+      "cue": "And there was one thing we never once thought to question. We believed that once we won the war... the sky would belong to everyone again.",
+      "asr": "And there was one thing we never once thought to question. We believed that once we won the war, the sky would belong to everyone again.",
+      "match": 0.9921483993530273,
+      "hz": 104.92393624989302,
+      "pitch_span": 36.24986657301763,
+      "entry": 107.46863649219695,
+      "ending": 92.1849369269673,
+      "seconds": 7.7,
+      "rests": [
+        [
+          244,
+          362
+        ],
+        [
+          534,
+          597
+        ]
+      ],
+      "score": 11.704411644734403
+    },
+    {
+      "group": 2,
+      "seed": 26200162,
+      "guide": "ash.memory.middle/approved second sentence",
+      "cue": "And there was one thing we never once thought to question. We believed that once we won the war… the sky would belong to everyone again.",
+      "asr": "And there was one thing we never once thought to question. We believed that once we won the war, the sky would belong to everyone again.",
+      "match": 0.9920135736465454,
+      "hz": 110.60124801599676,
+      "pitch_span": 35.93831851982405,
+      "entry": 121.84257254664514,
+      "ending": 101.76096294235944,
+      "seconds": 7.16,
+      "rests": [
+        [
+          242,
+          318
+        ],
+        [
+          485,
+          522
+        ]
+      ],
+      "score": 11.718585348046487
+    }
+  ],
+  "starts": [
+    0.0,
+    7.62,
+    14.75
+  ],
+  "secondStart": 24.35,
+  "measured": {
+    "p04-r20-ash-our-wings/ash.ourwings.part1-clean.mp3": {
+      "lufs": -22.29,
+      "dbtp": -6.97
+    },
+    "p04-r20-ash-our-wings/ash.ourwings.part2-clean.mp3": {
+      "lufs": -21.97,
+      "dbtp": -5.33
+    },
+    "p04-r20-ash-our-wings/ash.ourwings.part3-clean.mp3": {
+      "lufs": -22.45,
+      "dbtp": -5.53
+    },
+    "p04-r20-ash-our-wings/ash.ourwings.act6-clean.mp3": {
+      "lufs": -22.26,
+      "dbtp": -5.34
+    },
+    "p04-r20-ash-our-wings/ash.ourwings.bridge-clean.mp3": {
+      "lufs": -21.78,
+      "dbtp": -3.86
+    },
+    "p04-r20-ash-our-wings/ash.ourwings.part1-radio.mp3": {
+      "lufs": -22.3,
+      "dbtp": -7.05
+    },
+    "p04-r20-ash-our-wings/ash.ourwings.part2-radio.mp3": {
+      "lufs": -21.88,
+      "dbtp": -4.68
+    },
+    "p04-r20-ash-our-wings/ash.ourwings.part3-radio.mp3": {
+      "lufs": -22.4,
+      "dbtp": -5.35
+    },
+    "p04-r20-ash-our-wings/ash.ourwings.act6-radio.mp3": {
+      "lufs": -22.19,
+      "dbtp": -4.68
+    },
+    "p04-r20-ash-our-wings/ash.ourwings.bridge-radio.mp3": {
+      "lufs": -21.79,
+      "dbtp": -3.85
+    }
+  },
+  "sha256": {
+    "p04-r20-ash-our-wings/ash.ourwings.part1-clean.mp3": "7a758b28756cc667c4b1cd9ca6bbe84be8f465b9470951aa7d0c9e801b5aedfe",
+    "p04-r20-ash-our-wings/ash.ourwings.part2-clean.mp3": "0a913616b1aa72bd09e2364767e3144b650c0516e486c2fc7ac62c75127b4136",
+    "p04-r20-ash-our-wings/ash.ourwings.part3-clean.mp3": "1afb43730f6fbd870fdac9f2cd041fd26293df59fb9f5cc1550b021de8880534",
+    "p04-r20-ash-our-wings/ash.ourwings.act6-clean.mp3": "ac5cab42f9f2c214c0c27b98d734142b0f5853506e432c63b2b345bbbaa3593e",
+    "p04-r20-ash-our-wings/ash.ourwings.bridge-clean.mp3": "7261363730410b525dc2be35026ea7ac6e4a9e4151ce16d2d8af6fed9c4f2868",
+    "p04-r20-ash-our-wings/ash.ourwings.part1-radio.mp3": "e12ed67e9b843b2b98918f1d649a319ef87a46cbabb3de70ed3950cf34ebdb0e",
+    "p04-r20-ash-our-wings/ash.ourwings.part2-radio.mp3": "13d791458b3128a417c0af4c94b14b984cf4c75b5465b7f4e8bb75524cab5a14",
+    "p04-r20-ash-our-wings/ash.ourwings.part3-radio.mp3": "faadeca3cdf08aecdc015bc58395322ac2e7482ca62aef0c3c4760c7fb3821bc",
+    "p04-r20-ash-our-wings/ash.ourwings.act6-radio.mp3": "4b4d2ff485843d957b214461dbba91da028ba0b9cf5515db9f63b5df17940da7",
+    "p04-r20-ash-our-wings/ash.ourwings.bridge-radio.mp3": "babc83781dd4b5869926eabc0940abd162bd03767b1ab2f44579627f3594dc68",
+    "p04-r19-ash-now-clean/ash.nowclean.a-clean.mp3": "1cb60bec7d832fcbe5ed632dc6c526418ac9e6eeb39c803339b6acd81b67def3",
+    "p04-r19-ash-now-clean/ash.nowclean.a-radio.mp3": "7e319bea0dde53356066bbe17baada56ce3d1c9d4fdb5b587df4f741f254e2dd",
+    "p04-r19-ash-now-clean/ash.nowclean.b-clean.mp3": "bcb02a565fbb520aeadb547c0763f5a924659e136ee5333fcb805673430af11d",
+    "p04-r19-ash-now-clean/ash.nowclean.b-radio.mp3": "2b03c15f0a850bfbaa93a910c9f1aa27517ce021420ce6c802e9919499f9e864"
+  },
+  "status": "Voice Lab only",
+  "method": "Native B2 pace, approved memory guide, intact thought groups, exterior silence edits only. Picture timing deferred."
+}
