@@ -8,7 +8,7 @@ Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [
 
 ## Campaign priorities · 2026-12-21
 
-[Priorities](modules/campaign.md) · [D02 audition](https://mastercook777.github.io/skyfront/lifeline-script/d02.html) · [P05-R2](modules/lifeline-cues.md). 11 cues. Transcripts, digests and reel timing checked. Await listening, device tests and Mission 02 refit comparison. No runtime changes.
+[Priorities](modules/campaign.md) · [D03 audition](https://mastercook777.github.io/skyfront/lifeline-script/d02.html?v=p05r4) · [P05-R4](modules/lifeline-cues.md). 12 cues. Reels, hashes and mobile layout checked. Pending listening, device tests and Mission 02 refit comparison.
 
 ## PV · departure music review · 2026-12-21
 

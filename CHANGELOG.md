@@ -1,3 +1,7 @@
+## Lifeline · P05-R4
+
+- [Hear the revised opening and Highwatch call, Lifter 06 asking for help, and two Duncan readings](https://mastercook777.github.io/skyfront/lifeline-script/d02.html?v=p05r4). Eight unchanged takes. Audition only.
+
 ## 0.5.443 · Campaign PV P9
 
 - [Review the new shot](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=19) or [watch the film](https://mastercook777.github.io/skyfront/pv-review/p9/skyfront-p9.mp4). The recovery machine reaches, aims and fires in one move. The window cut carries wind and engine sound across the change of act.
