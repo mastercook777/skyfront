@@ -2,6 +2,10 @@
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
+## PV · Act VI voice approval · 2026-12-21
+
+[Voice Lab R21](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R21-ASH-EVERYONE). Producer approves R21 as Act VI voice master (23.54 s, clean SHA-256 `c0a87c34205f857efe36c1ecfa67dc6692dc3ceebd8889acb98ab30e75bef963`). R20 retained for comparison. Act VII next: mature Ash narration, Rose distress/support call, young Ash response. Keep discrete dry masters and radio audition. Picture timing and final mixing remain separate.
+
 ## Campaign PV P10 · 2026-12-21
 
 [Effects film](https://mastercook777.github.io/skyfront/pv-review/p10/skyfront-p10.mp4) · [Window to freight](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=04&listen=foley) · [Ash audition without music](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&shot=01&listen=scene). P9 picture, P10 air and effects. Keep radio and music sign-off separate.
