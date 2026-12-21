@@ -1,3 +1,4 @@
+import {styleSkip} from './sortie-skip';
 import * as T from 'three';
 import {useScenario,walkable,groundY,type Point} from './map';
 import {corridor,rally,hub,contact,dist} from './lifeline-map';
@@ -67,6 +68,12 @@ export class LifelineField{
   scope.own(()=>{this.ring.geometry.dispose();this.ring.material.dispose();});
  }
  start(army:Army,combat:Combat,territory:Territory,pilot:Point){
+  // Decode the first-clear artwork while the convoy is still in the field.
+  for(const file of ['cast-v2/pilot-ink.png','sortie/sky-hd.webp']){
+   const picture=this.scope.image(new Image());picture.fetchPriority='low';
+   picture.src=import.meta.env.BASE_URL+'op/'+file;
+   void picture.decode().catch(()=>{});
+  }
   this.radio?.reset();this.focus?.reset();this.tracked=undefined;
   this.director=new Director(army,combat,territory,this.stage,p=>{
    this.stage=p;if(!this.replay)persist({...this.save,step:'field',safe:p});
@@ -117,7 +124,7 @@ export class LifelineField{
     this.end.innerHTML='<aside><b>ROSE &nbsp; / &nbsp; 072</b><p>First convoy across Red Span. They’re waving at you, Ash.</p></aside><button data-back>SKIP ›</button>';
     if(zh)this.end.innerHTML='<aside><b>罗丝 &nbsp; / &nbsp; 072</b><p>头车已经过桥了。阿什，他们在向你挥手。</p></aside><button data-back>跳过 ›</button>';
     const skip=this.end.querySelector('button')!;
-    skip.disabled=true;
+    styleSkip(skip,zh,'Skip crossing');skip.disabled=true;
     this.scope.later(()=>{skip.disabled=false;skip.focus();},750);
     skip.onclick=()=>{this.radio?.stop();battleAudio.play('capture',p,.56,1.15);report(this.end,result,this.replay,d.stats);};
    }

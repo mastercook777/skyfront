@@ -1,5 +1,5 @@
 import {EntryFrameClock,battleRenderRatio} from './live-entry-clock';
-import {describe,it,expect} from 'vitest';import * as T from 'three';import {start,defaults} from './sim';import {BATTLE_END,BATTLE_GO} from './battle-sortie-timeline';import {LIVE_REVEAL,LIVE_END,liveEntryPose,gameplayView,entryCloudOpacity,entrySkyOpacity,entryFlightPose,SCENERY_X,SCENERY_Z} from './live-entry-pose';import {FIELD_X,FIELD_Z,cityFlightHeight} from './map';import {boundaryDistance,boundaryOpacity} from './battle-boundary';import {LIMIT_X,LIMIT_Z} from './map';import {peripheralHeight} from './render-style';import {terrainColor,peripheralColor,peripheralStamps,peripheralTexture} from './terrain-art';
+import {describe,it,expect} from 'vitest';import * as T from 'three';import {start,defaults} from './sim';import {BATTLE_END,BATTLE_GO} from './battle-sortie-timeline';import {LIVE_REVEAL,LIVE_END,valleyEntry,liveEntryPose,gameplayView,entryCloudOpacity,entrySkyOpacity,entryFlightPose,SCENERY_X,SCENERY_Z} from './live-entry-pose';import {FIELD_X,FIELD_Z,cityFlightHeight} from './map';import {boundaryDistance,boundaryOpacity} from './battle-boundary';import {LIMIT_X,LIMIT_Z} from './map';import {peripheralHeight} from './render-style';import {terrainColor,peripheralColor,peripheralStamps,peripheralTexture} from './terrain-art';
 describe('L2 live sortie',()=>{
  it('retains native endpoint and gives actual ground descent more screen time',()=>{expect(LIVE_END-BATTLE_END).toBeCloseTo(1.55);for(const aspect of [1.33,16/9,844/390,2.8])for(const perspective of [true,false]){const s=start(),half=Math.min(25,(FIELD_X-2)/aspect),alt=cityFlightHeight(s.x,s.z,defaults.altitude),p=liveEntryPose(LIVE_END,s,alt,half,aspect,perspective);expect(p.x).toBe(s.x);expect(p.z).toBe(s.z);expect(p.y).toBe(alt);expect(p.heading).toBe(s.heading);expect(p.pitch).toBe(0);expect(p.speed).toBe(0);expect(p.camera).toEqual({...gameplayView(s.x,s.z,half,aspect,perspective),ty:0});expect(p.fov).toBe(22);expect(p.half).toBe(half);expect(p.cloud).toBe(0);expect(p.hud).toBe(1);}});
  it('keeps camera footprint covered, hero framed, and visible travel after cloud',()=>{for(const aspect of [1.33,16/9,844/390,2.8])for(const perspective of [true,false]){const s=start(),half=Math.min(25,(FIELD_X-2)/aspect);let prev=Infinity;for(let i=0;i<=50;i++){const p=liveEntryPose(LIVE_REVEAL+(LIVE_END-LIVE_REVEAL)*i/50,s,5,half,aspect,perspective);expect(p.y).toBeLessThanOrEqual(prev+1e-8);prev=p.y;const c=perspective?new T.PerspectiveCamera(p.fov,aspect,.1,360):new T.OrthographicCamera(-p.half*aspect,p.half*aspect,p.half,-p.half,.1,360);c.position.set(p.camera.x,p.camera.y,p.camera.z);c.lookAt(p.camera.cx,p.camera.ty,p.camera.cz);c.updateMatrixWorld();for(const x of [-1,1])for(const y of [-1,1]){const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(x,y),c);const hit=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());expect(hit).not.toBeNull();expect(Math.abs(hit!.x)).toBeLessThan(SCENERY_X);expect(Math.abs(hit!.z)).toBeLessThan(SCENERY_Z);if(i===50){expect(Math.abs(hit!.x)).toBeLessThan(130);expect(Math.abs(hit!.z)).toBeLessThan(110);}}if(perspective&&i>13){const q=new T.Vector3(p.x,p.y,p.z).project(c);expect(Math.abs(q.x)).toBeLessThan(1);expect(Math.abs(q.y)).toBeLessThan(1);}}}expect(entryCloudOpacity(LIVE_REVEAL)).toBe(1);expect(entryCloudOpacity(LIVE_REVEAL-.54)).toBeCloseTo(0);expect(entryCloudOpacity(LIVE_REVEAL+1.05)).toBeCloseTo(0);const clear=liveEntryPose(LIVE_REVEAL+1.05,start(),5,25,16/9,true);expect(clear.y).toBeGreaterThan(20);expect(clear.x).toBeLessThan(start().x-30);});
@@ -48,4 +48,27 @@ it('registers both VF-02 wakes with the pitched nacelles and retires them at con
  });
  wake.update(LIVE_END,camera,sample,LIVE_REVEAL,LIVE_END,true);
  expect(scene.children.every(m=>!m.visible)).toBe(true);
+});
+
+it('keeps Vanguard inside the Red Span shot all the way to the exact playable camera',()=>{
+ for(const aspect of [4/3,16/9,844/390,2.8]){
+  const spawn={...start(),x:(-437-346)/6,z:0},half=Math.min(27,64/aspect);
+  const view={x:Math.max(spawn.x,-210+half*aspect),y:1.4,z:0};
+  const camera=new T.PerspectiveCamera(22,aspect,40,360);
+  for(let i=0;i<=90;i++){
+   const f=valleyEntry(LIVE_REVEAL+(LIVE_END-LIVE_REVEAL)*i/90,spawn,6.4,half,view);
+   const c=f.camera;
+   camera.fov=f.fov;camera.updateProjectionMatrix();camera.position.set(c.x,c.y,c.z);
+   camera.lookAt(c.cx,c.ty,c.cz);camera.updateMatrixWorld();
+   const screen=new T.Vector3(f.x,f.y,f.z).project(camera);
+   expect(Math.abs(screen.x)).toBeLessThan(.55);
+   expect(Math.abs(screen.y)).toBeLessThan(.59);
+   expect(Math.abs(screen.z)).toBeLessThan(1);
+  }
+  const last=valleyEntry(LIVE_END,spawn,6.4,half,view),c=last.camera;
+  expect(last.fov).toBe(22);expect(last.x).toBe(spawn.x);
+  expect(c.cx).toBe(view.x);expect(c.ty).toBe(view.y);expect(c.cz).toBe(view.z);
+  expect(c.y).toBeCloseTo(view.y+half*Math.sin(50*Math.PI/180)/Math.tan(11*Math.PI/180),8);
+  expect(c.z).toBeCloseTo(view.z+half*Math.cos(50*Math.PI/180)/Math.tan(11*Math.PI/180),8);
+ }
 });

@@ -1,3 +1,4 @@
+import {styleSkip} from '../sortie-skip';
 import * as T from 'three';
 import {battleAudio} from '../audio';
 import {valleyChinese as zh} from '../lifeline-save';
@@ -53,7 +54,7 @@ export class RescueFeed {
   this.panel.id='life-insert';this.panel.hidden=true;
   this.panel.innerHTML='<aside><b></b><p></p></aside><button type="button" data-back></button>';
   const btn=this.panel.querySelector('button')!;
-  btn.textContent=loc('SKIP  ›','跳过  ›');btn.onclick=()=>this.dismiss();
+  styleSkip(btn,zh,'Skip transmission');btn.onclick=()=>this.dismiss();
   game.append(this.panel);menuPad(scope,this.panel);
   const shade=new T.PlaneGeometry(1,1);
   for(let i=0;i<3;i++){

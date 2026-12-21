@@ -1,3 +1,10 @@
+## v0.6.1 — Red Span approach and Wayfarer
+
+- Track Vanguard through the descent into the playable west-bank view. Keep Skirmish scenery outside Lifeline.
+- Use the same Skip control across the prologue, launch, rescue inserts and crossing.
+- Project Red Span with the moving convoy on the bridge. Give Refit the primary action, separate Lineup and keep SIM beside equipment.
+- Move through the observation glass to inspect the live Vanguard. Pulse selected parts and reverse the camera on exit.
+
 ## v0.6.0 — Lifeline and the return to Wayfarer
 
 - Start Campaign from Title with the final P16 prologue, linked 3D launch and C-Lite Red Span rescue. Free Play remains separate.

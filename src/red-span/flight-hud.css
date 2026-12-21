@@ -1,4 +1,8 @@
 #game[data-valley] .top .status,#game:is([data-insert],[data-final],[data-sortie-active]) #flight-strip,#flight-strip aside[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){
+ #game[data-valley][data-sortie-phase=playing]:not([data-insert]) :is(#flight-strip,#life-hud,#life-pin){animation:valley-controls .22s ease-out}
+ @keyframes valley-controls{from{opacity:0}}
+}
 #flight-strip{position:absolute;inset:0;pointer-events:none;z-index:8;color:#f5f5ec;container-type:size;font:700 14px var(--cp-type);--accent:#60c6ff;--panel:var(--cp-panel);--trim:var(--cp-cut)}
 #flight-strip[data-state=warning]{--accent:var(--cp-gold)}
 #flight-strip:is([data-state=critical],[data-state=down]){--accent:#ff7756}

@@ -60,7 +60,7 @@ import {renderBattleAlert} from './battle-alert';
 import {applyArmorUpgrade,Match,HQ_HP,MATCH_SECONDS} from './match';
 import {defaults,start,step,PILOT_TICK,PilotPresentation,type Config,type Vec} from './sim';
 import {LiveSortie} from './live-sortie';
-import {liveEntryPose,LIVE_REVEAL,LIVE_END,entryFlightPose} from './live-entry-pose';
+import {valleyEntry,valleyFlight,liveEntryPose,LIVE_REVEAL,LIVE_END,entryFlightPose} from './live-entry-pose';
 import {battleRenderRatio} from './live-entry-clock';
 import {BattleBoundary} from './battle-boundary';
 import {createEntryScenery,LiveEntryWake} from './entry-scenery';
@@ -742,11 +742,15 @@ function syncSortieMix(){const enabled=el<HTMLInputElement>('soundEnabled').chec
   commsDucking=active;liveSortie.setMix(enabled,volume,active?.55:1);
  });
 }
-function beginLiveSortie(direct=false){clearInput();battleAudio.stopPreview();battleAudio.flight(0,false,0);syncSortieMix();entryWarm=false;prepareEntryQuality();battleBoundary.update(0,0,false);delete game.dataset.sortiePerf;liveSortie.begin(direct,direct?scope.departureLink:undefined);if(direct)scope.departureLink=undefined;if(!entryScenery){entryScenery=createEntryScenery();scene.add(entryScenery);}if(!entryWake)entryWake=new LiveEntryWake(scene);entryScenery.visible=true;for(const n of Array.from(game.children))if(n instanceof HTMLElement&&n.id!=='viewport'&&n!==liveSortie.root)n.inert=true;}
-function drawLiveEntry(t:number,now:number){
- renderer.getSize(viewportSize);const aspect=viewportSize.x/Math.max(1,viewportSize.y),targetHalf=frustumTarget(),altitude=cityFlightHeight(pilot.x,pilot.z,config.altitude),p=liveEntryPose(t,pilot,altitude,targetHalf,aspect,weakPerspective);
- half=p.half;perspectiveCamera.fov=p.fov;updateCameraFrustum(aspect);camera=weakPerspective?perspectiveCamera:orthoCamera;camera.position.set(p.camera.x,p.camera.y,p.camera.z);camera.lookAt(p.camera.cx,p.camera.ty,p.camera.cz);
- plane.position.set(p.x,p.y+Math.sin(now*.004)*.12*p.p*(1-p.p),p.z);plane.rotation.set(p.pitch,p.heading,p.bank,t>=LIVE_END?'XYZ':'YXZ');poseAircraft(plane,0,p.speed,now,false);plane.scale.setScalar(1);
+function beginLiveSortie(direct=false){clearInput();battleAudio.stopPreview();battleAudio.flight(0,false,0);syncSortieMix();entryWarm=false;prepareEntryQuality();battleBoundary.update(0,0,false);delete game.dataset.sortiePerf;liveSortie.begin(direct,direct?scope.departureLink:undefined);if(direct)scope.departureLink=undefined;if(!life?.valley&&!entryScenery){entryScenery=createEntryScenery();scene.add(entryScenery);}if(!entryWake)entryWake=new LiveEntryWake(scene);if(entryScenery)entryScenery.visible=true;for(const n of Array.from(game.children))if(n instanceof HTMLElement&&n.id!=='viewport'&&n!==liveSortie.root)n.inert=true;}
+function drawLiveEntry(t:number,now:number,dt=0){
+ renderer.getSize(viewportSize);const aspect=viewportSize.x/Math.max(1,viewportSize.y),targetHalf=frustumTarget(),altitude=cityFlightHeight(pilot.x,pilot.z,config.altitude);
+ const valley=life?.valley;
+ const p=valley?valleyEntry(t,pilot,altitude,targetHalf,valley.frame(pilot.x,pilot.z,targetHalf,aspect,false,life!.focus!.update(altitude,0,0)))
+  :liveEntryPose(t,pilot,altitude,targetHalf,aspect,weakPerspective);
+ if(valley)life!.animate(dt);
+ half=p.half;perspectiveCamera.fov=p.fov;updateCameraFrustum(aspect,valley?valley.flightNear(half):.1);camera=weakPerspective?perspectiveCamera:orthoCamera;camera.position.set(p.camera.x,p.camera.y,p.camera.z);camera.lookAt(p.camera.cx,p.camera.ty,p.camera.cz);
+ plane.position.set(p.x,p.y+Math.sin(now*.004)*.12*p.p*(valley?1:1-p.p),p.z);plane.rotation.set(p.pitch,p.heading,p.bank,t>=LIVE_END?'XYZ':'YXZ');poseAircraft(plane,0,p.speed,now,false);plane.scale.setScalar(1);
  if(playable){
   mech.root.rotation.y=p.heading;
   syncPlayable(0,0,0,null,{fire:0,spin:0,recoil:0,speed:p.speed,now,engine:false});
@@ -756,7 +760,7 @@ function drawLiveEntry(t:number,now:number){
   playable.root.translateY(-3.32);
  }
  showForm(0,true);marker.visible=tether.visible=false;
- if(entryScenery)entryScenery.visible=t<LIVE_END;entryWake?.update(t,camera,at=>entryFlightPose(at,pilot,altitude),LIVE_REVEAL,LIVE_END,!!playable);battleBoundary.update(pilot.x,pilot.z,t>=LIVE_END);const renderStart=performance.now();renderer.render(scene,camera);if(entryQuality){renderer.shadowMap.autoUpdate=false;if(entryWarm&&t>LIVE_REVEAL&&t<LIVE_END){entryCpu.push(performance.now()-renderStart);entryCalls.push(renderer.info.render.calls);entryTriangles.push(renderer.info.render.triangles);entryHandoffSize=renderer.domElement.width+'x'+renderer.domElement.height;if(entryLast>0)entryFrames.push(now-entryLast);entryLast=now;}}
+ if(entryScenery)entryScenery.visible=t<LIVE_END;entryWake?.update(t,camera,at=>(valley?valleyFlight:entryFlightPose)(at,pilot,altitude),LIVE_REVEAL,LIVE_END,!!playable);battleBoundary.update(pilot.x,pilot.z,!valley&&t>=LIVE_END);const renderStart=performance.now();renderer.render(scene,camera);if(entryQuality){renderer.shadowMap.autoUpdate=false;if(entryWarm&&t>LIVE_REVEAL&&t<LIVE_END){entryCpu.push(performance.now()-renderStart);entryCalls.push(renderer.info.render.calls);entryTriangles.push(renderer.info.render.triangles);entryHandoffSize=renderer.domElement.width+'x'+renderer.domElement.height;if(entryLast>0)entryFrames.push(now-entryLast);entryLast=now;}}
  game.style.setProperty('--sortie-hud',String(p.hud));game.dataset.sortieElapsed=match.elapsed.toFixed(3);game.dataset.sortieCamera=p.p.toFixed(4);game.dataset.sortieAltitude=p.y.toFixed(2);game.dataset.sortieFov=p.fov.toFixed(2);game.dataset.sortiePitch=p.pitch.toFixed(3);game.dataset.sortieBank=p.bank.toFixed(3);
 }
 function finishLiveSortie(now:number){
@@ -909,7 +913,7 @@ function frame(now:number){
   }
   last=now;scope.frame(frame);return;
  }
- const wallDt=Math.max(0,(now-last)/1000),dt=Math.min(.08,wallDt)*(trial?.rate??(session==='playground'?mechVisual.review?.rate:undefined)??1);last=now;if(simBuilding){acc=0;drawSimulatorBuild(now);scope.frame(frame);return;}if(liveSortie.active){acc=0;if(document.hidden){scope.frame(frame);return;}const t=liveSortie.advance(now);if(t>=LIVE_END){finishLiveSortie(now);scope.frame(frame);return;}if(!entryWarm){drawLiveEntry(LIVE_REVEAL,now);entryWarm=true;}else if(t>=LIVE_REVEAL)drawLiveEntry(t,now);if(t>=0){if(!liveSortie.fromDeck)comms?.sortieAt(liveSortie.actualTime(t),liveSortie.voiceClock());liveSortie.render(t);}scope.frame(frame);return;}if(session==='match'&&match.outcome!=='playing'){liveSortie.stopMusic();if(!document.hidden&&el('deckDialog').hidden&&el('panel').hidden&&!el('matchEnd').hidden){if(debrief)debrief.tick();else comms?.resultAt(now,match.outcome,match.elapsed>=MATCH_SECONDS);}else{debrief?.stop();comms?.stop();}}soundClock+=dt;if(soundClock>.5){soundClock=0;const status=el('soundStatus');if(!battleAudio.running||!status.textContent?.startsWith('Audio running · two-tone'))status.textContent=battleAudio.status;}if(upgradePaused||!el('deckDialog').hidden||game.dataset.missionPaused==='true'||match.outcome!=='playing'||document.hidden){battleAudio.stopPreview();acc=0;presentation.reset(pilot);scope.frame(frame);return;}acc+=dt;
+ const wallDt=Math.max(0,(now-last)/1000),dt=Math.min(.08,wallDt)*(trial?.rate??(session==='playground'?mechVisual.review?.rate:undefined)??1);last=now;if(simBuilding){acc=0;drawSimulatorBuild(now);scope.frame(frame);return;}if(liveSortie.active){acc=0;if(document.hidden){scope.frame(frame);return;}const t=liveSortie.advance(now);if(t>=LIVE_END){finishLiveSortie(now);scope.frame(frame);return;}if(!entryWarm){drawLiveEntry(LIVE_REVEAL,now);entryWarm=true;}else if(t>=LIVE_REVEAL)drawLiveEntry(t,now,dt);if(t>=0){if(!liveSortie.fromDeck)comms?.sortieAt(liveSortie.actualTime(t),liveSortie.voiceClock());liveSortie.render(t);}scope.frame(frame);return;}if(session==='match'&&match.outcome!=='playing'){liveSortie.stopMusic();if(!document.hidden&&el('deckDialog').hidden&&el('panel').hidden&&!el('matchEnd').hidden){if(debrief)debrief.tick();else comms?.resultAt(now,match.outcome,match.elapsed>=MATCH_SECONDS);}else{debrief?.stop();comms?.stop();}}soundClock+=dt;if(soundClock>.5){soundClock=0;const status=el('soundStatus');if(!battleAudio.running||!status.textContent?.startsWith('Audio running · two-tone'))status.textContent=battleAudio.status;}if(upgradePaused||!el('deckDialog').hidden||game.dataset.missionPaused==='true'||match.outcome!=='playing'||document.hidden){battleAudio.stopPreview();acc=0;presentation.reset(pilot);scope.frame(frame);return;}acc+=dt;
  const view=el('viewport'),vw=view.clientWidth,vh=view.clientHeight,aspect=vw/Math.max(1,vh);
  telemetryClock-=dt;const hudRefresh=telemetryClock<=0;if(hudRefresh)telemetryClock=.05;
  let x=padMove.x+joystick.x+Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));

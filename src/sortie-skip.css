@@ -14,3 +14,12 @@
  padding:0 10px;letter-spacing:.13em;background:none;border:0;
  font:800 italic 11px/1 Arial,sans-serif;color:#d7e6ef;
 }
+
+/* Story and field inserts keep the same hit area as OP and departure. */
+:is(#life-story,#life-end,#life-insert) button.live-sortie-skip[data-skip]{
+ position:absolute;top:auto;right:calc(var(--logical-r,0px) + 2.5%);bottom:calc(var(--logical-b,0px) + 4.2%);
+ display:flex;align-items:center;justify-content:center;min-height:44px;height:44px;min-width:92px;
+ padding:0 10px;font:800 italic 11px/1 Arial,sans-serif;letter-spacing:.13em;color:#d7e6ef;
+ background:none;border:0;clip-path:none;outline:none;box-shadow:none;appearance:none;
+}
+.live-sortie-skip:focus-visible .skip-skin path:first-child{stroke:#c9f6ff;stroke-width:2}

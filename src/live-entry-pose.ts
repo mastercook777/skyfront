@@ -45,6 +45,20 @@ export function liveEntryPose(t:number,spawn:Pilot,altitude:number,half:number,a
  return {...flight,half:mix(earlyHalf,half,u),fov:mix(43,22,u),camera,cloud:entryCloudOpacity(t),hud:smooth((p-.82)/.18)};
 }
 
+// Red Span starts on the western shelf. Track the aircraft in its own
+// coordinate system, then settle on the same optical axis as flight.
+export function valleyFlight(t:number,spawn:Pilot,altitude:number){
+ const f=entryFlightPose(t,spawn,altitude),scale=.48;
+ return {...f,x:mix(spawn.x,f.x,scale),y:mix(altitude,f.y,scale),z:mix(spawn.z,f.z,scale),speed:f.speed*scale};
+}
+export function valleyEntry(t:number,spawn:Pilot,altitude:number,half:number,view:{x:number;y:number;z:number}){
+ const f=valleyFlight(t,spawn,altitude),u=smooth((f.p-.08)/.92);
+ const d=half/Math.tan(11*Math.PI/180),pitch=50*Math.PI/180;
+ const cx=mix(f.x+7,view.x,u),cz=mix(f.z+1,view.z,u),ty=mix(f.y-7,view.y,u);
+ const camera={cx,cz,ty,x:cx-19*(1-u),y:ty+mix(43,d*Math.sin(pitch),u),z:cz+mix(32,d*Math.cos(pitch),u)};
+ return {...f,half,fov:mix(38,22,u),camera,hud:smooth((f.p-.82)/.18)};
+}
+
 // The cloud cut hides the change of world axes. Keep the same upper-left
 // silhouette, then separate into the two real spawn lanes before leveling.
 export function wingEntryPose(t:number,lead:Pilot,wing:Pilot,altitude:number){

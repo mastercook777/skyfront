@@ -42,20 +42,7 @@ export function wayfarer(root:HTMLElement,scope:SceneScope){
  panel.setAttribute('role','dialog');panel.setAttribute('aria-label',t('Preparation','整备'));
  const back=root.querySelector<HTMLAnchorElement>('.back')!;back.href=TITLE;
  const {delivered,kills,seconds}=saved.report;
- board.innerHTML=`<svg class="rescue-route" viewBox="0 0 230 214" aria-hidden="true">
- <defs><pattern id="sea-grid" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M17 0H0V17" fill="none" stroke="#58dfed" opacity=".23"/></pattern></defs>
- <path fill="url(#sea-grid)" d="M0 0H230V214H0z"/>
- <g fill="none" stroke="#6edde5" stroke-width="1">
- <path opacity=".35" d="M0 94L40 109L60 104L88 119L108 154L87 181L94 214M45 0L54 32L92 57L110 79L142 87L174 128L206 114L230 69M0 110L44 120L68 117L84 143L89 159L73 184L81 214M230 84L205 131L168 140L145 110L135 116L127 162L146 182L199 166L230 180"/>
- <path stroke="#5bbcff" stroke-width="16" opacity=".18" d="M0 33L84 85L121 126L105 175L130 214"/>
- <path class="lift-trail" d="M24 85L181 150L150 42 M150 42L181 150M20 149L181 149" stroke-width="2" stroke-dasharray="4 6"/>
- <circle cx="181" cy="150" r="12"/><circle cx="181" cy="150" r="5" fill="#83ffd5"/>
- <path fill="#8feadb" d="M24 79L30 85L24 91L18 85ZM150 36L156 42L150 48L144 42Z"/></g>
- <g fill="#b4f2ff" font-size="13" font-family="Arial" font-weight="700"><text x="8" y="70">${t('HIGHWATCH','雷达高地')}</text><text x="92" y="24">${t('FALLEN WING','林谷坠机点')}</text><text x="92" y="183">${t('EAST FREIGHT','东货站')}</text></g></svg>
- <header>${t('PART I','第一章')}　/　01　 ${t('LIFELINE','生命线')}<b>✓ ${t('CLEAR','完成')}</b></header>
- <h2>${t('Red Span secured','红桥已打通')}</h2>
- <p>${t('Rescued','获救')} <b>${delivered}</b>　${t('Kills','击破')} <b>${kills}</b>　${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')}</p>
- <div>${t('Field command','战地指挥')} <strong></strong></div>
+ board.innerHTML=`<header><b>01　/　${t('RED SPAN','红桥河谷')}</b><span>✓　${t('ROUTE OPEN','补给线恢复')}</span></header>
  <button id="life-replay">↻　${t('Replay 01 · Standard kit','重玩 01 · 标准配置')}</button>`;
  $('life-replay').onclick=()=>transitionTo(FIELD+'&replay=1');
  const modules=MODULES.filter(m=>profile.available.includes(m.id)&&label[m.id]);
@@ -63,18 +50,20 @@ export function wayfarer(root:HTMLElement,scope:SceneScope){
  let confirm=false,message='';
  function sync(){
   const op=mode==='operation';
-  board.querySelector('strong')!.textContent=profile.rp+' RP';
   if(mode==='simulator')return;
   $('hub-system').textContent=t('WAYFARER  /  FIELD COMMAND','远行者号  /  战地指挥');
   $('info-kicker').textContent=op?t('PART I / MISSION 01','第一章 / 任务 01'):'AF-01  /  ASH';
   $('info-title').textContent=op?t('LIFELINE','生命线'):'VANGUARD';
-  $('info-copy').textContent=op?t('Convoy safe. Four support units unlocked.','车队脱险，已解锁四种支援单位。'):t('Select a system to inspect Vanguard.','选择系统，检查先锋机体。');
-  $('info-detail').textContent=op?profile.lineup.map(id=>unit(id)).slice(0,2).join(' / ')+(profile.lineup.length>2?' +'+(profile.lineup.length-2):''):Object.values(profile.equipped).map(name).join(' / ')||t('Standard kit','标准配置');
-  entry.querySelector('b')!.textContent=op?t('LINEUP','部队编成'):t('REFIT','机体整备');
-  entry.querySelector('small')!.textContent=op?profile.lineup.length+' / 5':profile.rp+' RP';
-  $('hub-action').textContent=op?t('HANGAR','机库'):t('TEST','试装');
-  $('hub-action-sub').textContent=op?t('REFIT VANGUARD','整备先锋'):t('CONFIRM / SIM','确认并模拟');
-  launch.href=op?'./hangar.html?campaignPrep=1&view=hangar':'./game.html?sim=1&campaignPrep=1&returnView=hangar';
+  $('info-copy').textContent=op?t('Mission complete','任务完成'):t('Assigned frame','当前机体');
+  const fitted=Object.values(profile.equipped);
+  $('info-detail').innerHTML=op?
+   `<strong>${delivered} ${t('rescued','人获救')}　 ${kills} ${t('kills','击破')}</strong><span>${t('Field time','战斗时间')}　${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')}</span>`:
+   `<strong>${fitted.map(name).join(' / ')||t('Standard kit','标准配置')}</strong><span>${profile.researched.length} / ${modules.length}　${t('researched','已研究')}</span>`;
+  entry.querySelector('b')!.textContent=t('LINEUP','部队编成');
+  entry.querySelector('small')!.textContent=profile.lineup.length+' / 5';
+  $('hub-action').textContent=t('REFIT','机体整备');
+  $('hub-action-sub').textContent=profile.rp?t('RESEARCH  ·  ','研究点  ·  ')+profile.rp+' RP':t('EQUIPMENT  /  SIM','装备与试装');
+  launch.href='./hangar.html?campaignPrep=1&life=1&view=hangar&loadout=1';
  }
  function commit(p:Profile){
   stored=persist({...saved!,profile:p});profile=p;sync();
@@ -82,7 +71,7 @@ export function wayfarer(root:HTMLElement,scope:SceneScope){
  function close(focus=false){
   delete root.dataset.inspect;root.dataset.deck='closed';panel.hidden=true;panel.replaceChildren();
   launch.inert=false;entry.setAttribute('aria-expanded','false');confirm=false;message='';
-  root.dispatchEvent(new Event('inspection'));if(focus)entry.focus({preventScroll:true});
+  root.dispatchEvent(new Event('inspection'));if(focus)(panel.dataset.page==='lineup'?entry:launch).focus({preventScroll:true});
  }
  const closeButton=`<button id="hub-deck-cancel" aria-label="${t('Back','返回')}">×</button>`;
  function render(kind:string){
@@ -96,45 +85,48 @@ export function wayfarer(root:HTMLElement,scope:SceneScope){
     return list.length?`<small>${title}</small>`+list.map(m=>`<button data-module="${m.id}" aria-pressed="${id===m.id}">${name(m.id)}<i>${profile.equipped[m.system]===m.id?'◆':profile.researched.includes(m.id)?'✓':''}</i></button>`).join(''):'';
    }).join('');
    panel.querySelector('aside')!.innerHTML=`<div class="points">${t('Research','研究点')} <b>${profile.rp} RP</b></div>
-   <small>${label[id]![2]}　 /　 ${t('Fitted','已装')}</small><p>${old?name(old):t('Standard kit','标准配置')}</p>
+   <small>${label[id]![2]}</small>
    <h2>${name(id)}</h2><p>${effect(id)}</p>
-   <button data-mod="${own?'equip':'research'}" ${!own&&profile.rp<cost?'disabled':''}>${own?(on?t('Remove','卸下'):t('Equip','装备')):confirm?t('Confirm','确认研究')+' −'+cost+' RP':t('Research','研究')+' · '+cost+' RP'}</button>
+   <div class="fitted">${t('Fitted','已装')}　<b>${old?name(old):t('Standard kit','标准配置')}</b></div>
+   <button data-mod="${own?'equip':'research'}" ${!own&&profile.rp<cost?'disabled':''}>${own?(on?t('Remove','卸下'):t('Equip','装备')):confirm?t('Confirm research','确认研究')+' −'+cost+' RP':t('Research','研究')+' · '+cost+' RP'}</button>
    <span role="status">${!stored?t('Not saved','尚未保存'):confirm?t('Remaining','剩余')+' '+(profile.rp-cost)+' RP':message||(own?t('Researched · free to swap','已研究 · 自由装卸'):profile.rp<cost?t('Insufficient RP','研究点不足'):'')}</span>`;
    panel.querySelector('footer')!.innerHTML=`<small>072　//　${t('SERVICE BAY','整备机库')}</small><button data-confirm>${t('Test in SIM','模拟试装')}　›</button>`;
    root.dispatchEvent(new Event('inspection'));return;
   }
-  delete root.dataset.inspect;
+  if(kind!=='confirm')delete root.dataset.inspect;
   const test=kind==='confirm',equipped=Object.values(profile.equipped);
   panel.innerHTML=`<header>${test?t('SIM  /  Confirm loadout','模拟试装 / 确认配置'):t('Field command  /  Lineup','战地指挥 / 编成')} ${closeButton}</header>
   <div class="manifest"><small>AF-01　/　VANGUARD　 ·　 ${profile.rp} RP</small>
-  <h2>${equipped.length?equipped.map(name).join('  /  '):t('Standard kit','标准配置')}</h2>
+  <h2>${test?equipped.length?equipped.map(name).join('  /  '):t('Standard kit','标准配置'):t('Support units','支援部队')}</h2>
   <p>${test?t('Practice only. No rewards or story changes.','仅供试装，不发放奖励，不改变战役进度。'):t('Assign up to five units. Infantry stays on duty.','最多编入五种单位，步兵常驻。')}　 ${profile.lineup.length} / 5</p>
   <div>${(test?profile.lineup:profile.roster).map(u=>`<button data-unit="${u}" aria-pressed="${profile.lineup.includes(u)}" ${test||u==='infantry'||profile.lineup.length===5&&!profile.lineup.includes(u)?'disabled':''}>${icon(u)}${unit(u)}</button>`).join('')}</div></div>
   <footer><small>${stored?t('WAYFARER','远行者号'):t('Not saved','尚未保存')}</small><button ${test?'data-launch':'data-done'}>${test?t('Start SIM','开始模拟'):t('Done','完成')}　›</button></footer>`;
   root.dispatchEvent(new Event('inspection'));
  }
  function open(kind:string){
-  panel.hidden=false;root.dataset.deck='open';entry.setAttribute('aria-expanded','true');launch.inert=true;
+  panel.hidden=false;root.dataset.deck='open';entry.setAttribute('aria-expanded',String(kind==='lineup'));launch.inert=true;
   render(kind);$('hub-deck-cancel').focus({preventScroll:true});
  }
- const prepare=()=>open(mode==='operation'?'lineup':'bench');
- entry.onclick=prepare;
+ const prepare=()=>open('bench');
+ entry.onclick=()=>open('lineup');
  scope.events(root).addEventListener('click',e=>{
   if(!(e.target instanceof Element)||!e.target.closest('#sortie'))return;
   e.preventDefault();e.stopImmediatePropagation();
   if(!panel.hidden)return;
-  if(mode==='operation'){$('unit').click();prepare()}
-  else if(mode==='hangar')open('confirm');
+  if(mode!=='simulator'){
+   if(mode==='operation')$('unit').click();
+   prepare();
+  }
   else{const url=new URL(launch.href);url.searchParams.set('campaignPrep','1');url.searchParams.set('returnView','simulator');transitionTo(url.href)}
  },true);
- let fromBench=false;
- function cancel(){if(panel.dataset.page==='confirm'&&fromBench){fromBench=false;open('bench')}else close(true)}
+
+ function cancel(){if(panel.dataset.page==='confirm'){open('bench')}else close(true)}
  scope.events(panel).addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();cancel()}});
  panel.onclick=e=>{
   const b=(e.target as Element).closest('button');if(!b)return;
   if(b.id==='hub-deck-cancel'){cancel();return}
   if(b.hasAttribute('data-done')){close(true);return}
-  if(b.hasAttribute('data-confirm')){fromBench=true;confirm=false;open('confirm');return}
+  if(b.hasAttribute('data-confirm')){confirm=false;open('confirm');return}
   if(b.hasAttribute('data-launch')){transitionTo('./game.html?sim=1&campaignPrep=1&returnView=hangar');return}
   const u=b.dataset.unit as UnitId;
   if(u){const row=profile.lineup;commit(setLineup(profile,row.includes(u)?row.filter(v=>v!==u):[...row,u]));render('lineup');return}
@@ -151,8 +143,12 @@ export function wayfarer(root:HTMLElement,scope:SceneScope){
   panel.querySelector<HTMLElement>(b.dataset.module?'[aria-pressed=true]':'[data-mod]')?.focus({preventScroll:true});
  };
  return {open:prepare,updateHref:sync,mode(next:HubMode){
-  close();fromBench=false;mode=next;entry.hidden=mode==='simulator';board.hidden=mode!=='operation';
+  close();mode=next;entry.hidden=mode==='simulator';board.hidden=mode!=='operation';
   if(chinese){back.textContent='标题';$('mission').querySelector('span')!.innerHTML='战况<small>生命线</small>';$('unit').querySelector('span')!.innerHTML='机库<small>整备</small>';$('training').querySelector('span')!.innerHTML='模拟器<small>训练</small>'}
+  else{
+   $('mission').querySelector('span')!.innerHTML='OPERATION<small>Lifeline</small>';
+   $('unit').querySelector('span')!.innerHTML='HANGAR<small>Mech refit</small>';
+  }
   sync();
  }};
 }

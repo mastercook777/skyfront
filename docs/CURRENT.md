@@ -1,4 +1,4 @@
-# Current handoff — v0.6.0
+# Current handoff — v0.6.1
 
 Updated 2026-12-22. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -6,9 +6,9 @@ Updated 2026-12-22. [Production](https://mastercook777.github.io/skyfront/) · [
 
 Campaign is the primary Title action. New profiles go directly through the 187 s P16 prologue, 3D flight deck and C-Lite Lifeline. The first convoy opens Wayfarer. Check the [campaign contract](modules/campaign.md) for progression, language, resume and isolation. The bridge, lineup and 3D inspection run inside the existing [Hub](modules/hangar.md). Free Play retains its own setup and modes. Scope ends at mission 01.
 
-Local Chrome automation used ordinary controls and a fresh profile, including a full unskipped prologue after OP skip. A separate skip run cleared Lifeline, reloaded the pending report, assigned Rocket Infantry, researched and fitted Heavy Armor, verified 175 HP in SIM, returned, reloaded and cleared a standard-kit replay without changing the saved profile. A hold checkpoint fixture exercised a natural defeat and retry. Separate copies of a real report exercised mobile emulation and both languages. No device, subjective audio or producer acceptance is implied.
+The final approach now follows the west bank and converges to the flight camera. [Short launch check](https://mastercook777.github.io/skyfront/?preview=title&reel=lifeline) uses Campaign from shot 26 with its own tab-local journal. Both bridge views lead directly to Refit. The relief uses the Red Span survey even during rapid tab changes.
 
-Checks before integration included production build, 976 unit tests, focused reruns and four desktop browser regressions covering both Breakwater frames, isolated preparation and single-context scene transitions. Check Pages and the independent CNB mirror separately after push. Previous stable release was 0.5.464 (a748614). Keep review routes, approved voices and existing Free Play visuals intact. Next check is continuous device play, including touch reach, audio and transition timing.
+Local Chrome checks used launch and first-clear checkpoints, plus the isolated three-shot run, fresh prologue skip, repeated navigation, research and SIM, reload and replay entry. Desktop and landscape touch emulation only. The 977-test run, focused checks and separate browser regressions cover valley framing, projection switching, reduced motion and Free Play single-context handoff. Check real iPhone controls, timing and audio next. Previous release 0.6.0 (dba7c2b).
 
 ## Campaign PV · P16 · 2026-12-21
 

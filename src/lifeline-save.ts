@@ -73,11 +73,13 @@ export class Journal{
   }catch{return false;}
  }
 }
-// The three-shot screening starts with Unit 072. Its temporary journal never
-// overwrites either a normal campaign or a complete PV review.
-export const screening=!campaignRelease&&pvReview&&new URL(location.href).searchParams.get('cut')==='handoff';
+// A separate last-three-shot screening uses the exact release assets and
+// a tab-local journal. Neither review mode may change a player's career.
+const reprise=campaignRelease&&new URL(location.href).searchParams.get('preview')==='title'&&
+ new URL(location.href).searchParams.get('reel')==='lifeline';
+export const screening=reprise||!campaignRelease&&pvReview&&new URL(location.href).searchParams.get('cut')==='handoff';
 export const CAMPAIGN_JOURNAL='skyfront.campaign.wayfarer.v1';
-const journal=campaignRelease?new Journal(undefined,CAMPAIGN_JOURNAL):screening?new Journal(()=>sessionStorage,PV_KEY+'.handoff'):
+const journal=reprise?new Journal(()=>sessionStorage,CAMPAIGN_JOURNAL+'.reel'):campaignRelease?new Journal(undefined,CAMPAIGN_JOURNAL):screening?new Journal(()=>sessionStorage,PV_KEY+'.handoff'):
  new Journal(undefined,valleyReview?VALLEY_KEY+journalSuffix:pvReview?PV_KEY:LIFE_KEY);
 export const current=()=>journal.read();
 export function persist(s:Save){

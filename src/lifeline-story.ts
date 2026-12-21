@@ -1,3 +1,4 @@
+import {styleSkip} from './sortie-skip';
 import type {SceneScope} from './scene-scope';
 import {transitionTo,prefetchScene} from './scene-transit';
 import {valleyChinese as zh,pvReview,current,persist,TITLE,HUB,FIELD,type Save} from './lifeline-save';
@@ -60,7 +61,7 @@ export function mountStory(scope:SceneScope,route:URL,film?:string){
   const fallback=()=>{if(scope.active)chartIntro(scope,root,save,go)};
   // Keep the existing skippable chart local if the edit chunk cannot load.
   root.innerHTML='<article>072 &nbsp; / &nbsp; CONNECTING…</article><button data-back>SKIP ›</button>';
-  if(zh)root.querySelector('button')!.textContent='跳过 ›';
+  styleSkip(root.querySelector('button')!,zh,'Skip prologue');
   let claimed=false;
   const launch=(cut:'deck'|'skip'='skip')=>{
    if(!scope.active)return;
@@ -82,7 +83,7 @@ function chartIntro(scope:SceneScope,root:HTMLElement,save:Save,go:(url:string)=
  <header>SKYFRONT &nbsp; / &nbsp; PART I <b>01 &nbsp; LIFELINE</b></header>
  <aside><b></b><p></p><progress max="1"></progress></aside><button data-back>SKIP ›</button>`;
  const canvas=root.querySelector('canvas')!,c=canvas.getContext('2d'),caption=root.querySelector('aside')!,skip=root.querySelector('button')!;
- if(zh){skip.textContent='跳过 ›';root.querySelector('header b')!.textContent='01 · 生命线';}
+ styleSkip(skip,!!zh,'Skip briefing');if(zh){root.querySelector('header b')!.textContent='01 · 生命线';}
  let i=Math.min(save.beat,beats.length-1),t=0,last=performance.now(),done=false,paused=false;
  let muted=false;try{muted=localStorage.getItem('skyfront.opening.muted')==='1';}catch{}
  function finish(){

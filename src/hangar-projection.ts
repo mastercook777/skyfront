@@ -1,3 +1,4 @@
+import {sample} from './red-span/survey';
 import {decks as piers,octagon,places as stations,docks,cover} from './breakwater/geometry';
 import {lessonSample} from './hangar-briefing';
 import type {CourseId} from './simulator-courses';
@@ -18,13 +19,14 @@ const smooth=(v:number)=>{v=clamp(v);return v*v*(3-2*v);};
 const rgba=(color:string,a:number)=>color.startsWith('#')&&color.length===7?color+Math.round(clamp(a)*255).toString(16).padStart(2,'0'):color;
 class Relief{
  briefing=false;
+ valley=false;chinese=false;
  private terrain:HTMLCanvasElement|null=null;
  private terrainKey='';private terrainArt:Relief|null=null;
  private readonly lightFans=new Map<OpticalMode,{canvas:HTMLCanvasElement;key:string}>();
  tilt:OpticalTilt=NEUTRAL_TILT;
  harbor=false;
  selector=false;
- private get poseKey(){return (this.harbor?'port':'field')+this.tilt.yaw+','+this.tilt.pitch;}
+ private get poseKey(){return (this.valley?'valley':this.harbor?'port':'field')+this.tilt.yaw+','+this.tilt.pitch;}
  private mode:OpticalMode='operation';
  private project(x:number,z:number,h=0):P{return projectHolo(x,z,h,this.mode,this.tilt);}
  private readonly model=document.createElement('canvas');
@@ -188,7 +190,7 @@ class Relief{
   if(!this.terrain){this.terrain=document.createElement('canvas');this.terrain.width=1254;this.terrain.height=706;}
   if(this.terrainKey!==this.poseKey){const a=this.terrain,ctx=a.getContext('2d')!;ctx.setTransform(a.width/W,0,0,a.height/H,0,0);ctx.clearRect(0,0,W,H);
    // Reproject actual buildings/terrain at the same pose as animated units.
-   const relief=this.terrainArt??(this.terrainArt=new Relief(ctx));relief.briefing=this.briefing;relief.tilt=this.tilt;if(this.harbor)relief.harborTerrain();else relief.terrainLayer();this.terrainKey=this.poseKey;}
+   const relief=this.terrainArt??(this.terrainArt=new Relief(ctx));relief.briefing=this.briefing;relief.tilt=this.tilt;if(this.valley)relief.redSpanTerrain();else if(this.harbor)relief.harborTerrain();else relief.terrainLayer();this.terrainKey=this.poseKey;}
   this.c.drawImage(this.terrain,0,0,W,H);
  }
  labelAt(s:string,p:P,col:string,sub?:string,dx=0,dy=-16){
@@ -303,9 +305,76 @@ class Relief{
   const scan=-55+(t*.12%1)*110;
   this.path(this.rect(scan,0,1.7,68,.4),'rgba(164,236,255,.45)','rgba(147,231,255,.14)',1,true);
  }
+ // Same metre survey as the flown mission, scaled for the P33 optical table.
+ private valleyRows?:number[][];
+ private redSpanTerrain(){
+  const bank='#64dcff',deck='#ff925f';
+  const rows=this.valleyRows??=Array.from({length:33},(_,j)=>Array.from({length:41},(_,i)=>
+   Math.max(0,sample((i-20)*33,(j-16)*33-110))*.041));
+  const row=(j:number)=>rows[j].map((h,i)=>this.project((i-20)*3,(j-16)*3,h));
+  let back=row(0);
+  for(let j=1;j<rows.length;j++){
+   const front=row(j);
+   for(let i=1;i<front.length;i++){
+    const h=rows[j][i],slope=h-rows[j-1][i-1];
+    const value=Math.round(85+h*8+Math.min(19,slope*8));
+    this.path([back[i-1],back[i],front[i],front[i-1]],h<.2?'#358bba55':'#81f6f84d',
+     h<.2?'#0b4267':`rgb(19,${value},${value+18})`,.9,true);
+   }
+   back=front;
+  }
+  for(let i=0;i<40;i++){
+   const a=back[i],b=back[i+1];
+   this.path([a,b,[b[0],b[1]+14],[a[0],a[1]+14]],'#6cdeff66','#0c3b53b0',1,true);
+  }
+  for(const [x,z] of [[-40,-23],[30,7],[21,-36]]){
+   for(let i=-1;i<=1;i++)this.box(x+i*3,z,2.4,4,2+Math.cos(i*2),bank,x<0?8:2.6);
+  }
+  // Suspended span, twin towers and lit cables over the river.
+  this.box(0,10,76,3.6,1,deck,2.6);
+  for(const z of [8.4,11.6]){
+   for(const x of [-11,11])this.box(x,z,1.1,1,10,deck);
+   const y=(x:number)=>4+6*(Math.abs(x)<11?(x/11)**2:(22-Math.abs(x))/11);
+   for(let x=-22;x<22;x++){
+    this.line([x,z,y(x)],[x+1,z,y(x+1)],'#ffbd85',2);
+    if(x%2===0)this.line([x,z,3.5],[x,z,y(x)],deck,1);
+   }
+  }
+ }
+ private convoy(t:number){
+  const c=this.c,col='#94ffda';
+  for(let i=0;i<5;i++){
+   const x=((t*7+72-i*3.2)%72)-38;
+   this.box(x,10,2,1.6,.95,'#fff4cf',3.8);
+   this.point(x+1,10,4.8,'#ffdf8e',2.6);
+  }
+  const zh=this.chinese;
+  const sites:[number,number,number,string][]=[
+   [-40,-23,9,zh?'雷达高地':'HIGHWATCH'],[21,-36,3,zh?'林谷坠机点':'FALLEN WING'],[30,7,4,zh?'东货站':'EAST FREIGHT']
+  ];
+  for(const [x,z,h,label] of sites){
+   const target=this.project(x,z,h);
+   this.ring(x,z,4+.45*Math.sin(3*t),h,col,2);this.point(x,z,h,col,4);
+   const y=target[1]-(x===30?37:31);
+   this.path([target,[target[0],y+6]],col,undefined,1.5);
+   c.save();c.shadowColor='#01131b';c.shadowBlur=5;
+   this.text(label,target[0],y,27,WHITE,'center',700);c.restore();
+  }
+  c.save();c.setLineDash([6,6]);c.lineDashOffset=-t*19;
+  for(const [x,z,h] of sites.slice(0,2)){
+   c.beginPath();c.moveTo(...this.project(x,z,h));
+   c.quadraticCurveTo(...this.project((x+30)/2,z,13),...this.project(30,7,4));
+   c.strokeStyle='#b3ffe4d6';c.lineWidth=2;c.stroke();
+  }
+  c.restore();
+ }
  operation(t:number){
   this.mode='operation';const c=this.c;this.emitter(t);c.save();this.fieldClip();
   this.bloom(846,399,440,200,'#3ab8db',.13);
+  if(this.valley){
+   c.translate(0,88);c.scale(1,.84);
+   this.cachedTerrain();this.convoy(t);c.restore();return;
+  }
   // The existing bottom mission brief owns the title. Keep only local force identification.
   if(this.briefing){if(!this.selector){this.forceKey(-1,BLUE);this.forceKey(1,ORANGE);}}
   else{this.text('BLUE FORCE',FORCE_LABELS.blueX,FORCE_LABELS.y,FORCE_LABELS.size,BLUE);this.text('RIVAL FORCE',FORCE_LABELS.rivalX,FORCE_LABELS.y,FORCE_LABELS.size,ORANGE,'right');}
@@ -588,7 +657,8 @@ export class HubProjection{
   this.art.tilt=nextTilt;
   this.art.selector=!!this.root.dataset.battlefield;
   this.art.harbor=this.root.dataset.battlefield==='breakwater';
-  this.canvas.dataset.battlefield=this.art.harbor?'breakwater':'frontline';
+  this.art.valley=this.root.dataset.wayfarer==='true';this.art.chinese=this.root.lang==='zh';
+  this.canvas.dataset.battlefield=this.art.valley?'lifeline':this.art.harbor?'breakwater':'frontline';
   this.canvas.dataset.opticalFrames=String(Number(this.canvas.dataset.opticalFrames??0)+1);
   this.canvas.dataset.opticalTilt=this.art.tilt.yaw.toFixed(4)+','+this.art.tilt.pitch.toFixed(4);
   const lesson=this.art.briefing&&m.simulator>0?lessonSample(this.course,t):null;

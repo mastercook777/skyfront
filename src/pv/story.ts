@@ -1,3 +1,4 @@
+import {styleSkip} from '../sortie-skip';
 import {campaignRelease,chinese} from '../campaign-release';
 import {director,finalCut} from './director';
 import {SceneScope} from '../scene-scope';
@@ -12,7 +13,7 @@ export function intro(owner:SceneScope,root:HTMLElement,save:Save,launch:(cut:'d
  const scope=new SceneScope(true);owner.own(()=>scope.dispose());
  root.innerHTML='<canvas style="object-fit:contain;background:black"></canvas><button data-back style="top:5%;bottom:auto">SKIP ›</button>';
  const skip=root.querySelector('button')!,canvas=root.querySelector('canvas')!;
- if(chinese)skip.textContent='跳过 ›';
+ styleSkip(skip,chinese,'Skip prologue');
  let settled=false;
  const painted=campaignRelease||!legacy&&new URL(location.href).searchParams.get('plates')==='1';
  const settle=(success:boolean,skipped=false)=>{

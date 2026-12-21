@@ -2,7 +2,9 @@
 
 ## Campaign · Wayfarer
 
-After Lifeline, wayfarer.ts supplies the bridge route projection, roster and research controls. The primary action opens Vanguard inspection. refit-camera.ts borrows the P33 bay canvas, lights and production rig. The camera clips foreground lift structures during inspection. Selection highlights use temporary materials on the original articulated meshes. Restore materials, batching, scissor and canvas ownership on exit. Confirmed SIM tests return to the bay. Standard-kit replay starts from the bridge. Keep this branch separate from Free Play and the preparation demo.
+After Lifeline, the P33 projector samples the Red Span relief in both directions of the glass transition. Operation shows the reopened bridge, convoy, recovery sites and mission record. Hangar identifies the current frame and equipment. Both give Refit the primary action. Lineup is independent. Keep SIM confirmation inside inspection.
+
+The refit camera travels through the aperture and orbits the existing production rig. Never detach the canvas or build a second renderer. A distant service gallery closes rear views. Temporary materials pulse on the selected assembly. Closing, interruption and reduced motion restore the P33 pose, scissor and batching. Keep Free Play and the preparation demo independent.
 
 ## VF-02 BASTION · Flight Deck cut-in 01 · 2026-12-17
 

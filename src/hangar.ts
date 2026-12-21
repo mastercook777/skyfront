@@ -235,12 +235,12 @@ async function build(){
  app.dataset.pitch=String(service?dryDock.pitch:BAY_PITCH);
  function renderBay(force:boolean){
   if(mobileDock)renderer.shadowMap.needsUpdate=refreshShadows(elapsed,!!(deck?.lift.busy||transfer?.active),force);
-  if(!inspect?.(camera.aspect))renderer.render(bay.scene,camera);
+  if(!inspect?.(camera))renderer.render(bay.scene,camera);
  }
  function draw(force=true){
   if(departure?.active)return;
-  drawInterface(elapsed);
-  if(app.dataset.inspect||app.dataset.glass!=='dark')renderBay(force);
+  if(app.dataset.refit!=='bench')drawInterface(elapsed);
+  if(app.dataset.inspect||app.dataset.refit||app.dataset.glass!=='dark')renderBay(force);
   app.dataset.frameCount=String(++frame);
  }
  scope.onSnapshot(()=>{if(active&&!document.hidden){if(departure?.active)departure.redraw();else draw();}});
@@ -381,7 +381,7 @@ async function build(){
   if(reduce.matches){drawOptics(now);drawInterface(0);return;}
   drawOptics(now);
   // Pointer capabilities should not slow down the dock on touch-capable PCs.
-  const hz=deck&&app.dataset.glass!=='dark'?60:(touch?24:30);
+  const hz=app.dataset.refit==='bench'?30:app.dataset.refit||deck&&app.dataset.glass!=='dark'?60:(touch?24:30);
   if(!nextFrame||now>=nextFrame-1){
    elapsed+=last?Math.min(.16,(now-last)/1000):0;last=now;
    nextFrame=nextBayFrame(now,nextFrame,hz);
