@@ -38,9 +38,9 @@ Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [Score A/B](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lab=grounded&shot=14&score=ace-a&lang=en&plates=1&listen=music) · [Production notes](modules/campaign-pv.md). Studio-only music trial at 75–90 s. R3 remains the default.
 
-## Ash · Act V picture review · 2026-12-21
+## Ash · Act V approved / Act VI recording · 2026-12-21
 
-[31 s film](https://mastercook777.github.io/skyfront/pv-review/voice/skyfront-ash-r16.mp4) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16) · [Voice Lab](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R16-ASH-RUNWAY). R14 approved. R16 awaits a listen for the rescue-to-rifle cut and the breath between the two “I”s. Checked captions and desktop/mobile line seeking. Music reviews and Lifeline remain separate. Next up is the 072 hangar.
+[R19 Voice Lab](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R19-ASH-NOW-CLEAN) · [R16 picture reference](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16). Producer accepts R19 audio; trial cut B by default pending exact A/B selection. Keep native performance, 23.28 s; resolve individual line/caption/shot timing in PV edit rather than stretching voice. R14 locked. Act VI Our Wings recording next; no studio/runtime promotion yet.
 
 ## Campaign PV · motion review · 2026-12-20
 
