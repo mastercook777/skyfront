@@ -1,0 +1,25 @@
+{
+  "batch": "P04-R23-ASH-MORNING",
+  "decisions": {
+    "pv.lifeline.act7.r23": {
+      "status": "pending",
+      "issues": [],
+      "note": "待制作人试听 R23 全幕衔接。"
+    },
+    "pv.lifeline.narrator.r23": {
+      "status": "pending",
+      "issues": [],
+      "note": "成熟 Ash 声线修正，待制作人试听。"
+    },
+    "pv.lifeline.rose": {
+      "status": "pass",
+      "issues": [],
+      "note": "制作人确认 R22 Rose 通过；干声和无线电文件原样沿用。"
+    },
+    "pv.lifeline.youngash": {
+      "status": "pass",
+      "issues": [],
+      "note": "制作人确认 R22 年轻 Ash 通过；干声和无线电文件原样沿用。"
+    }
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "revision": "P04-R23-ASH-MORNING",
+  "reference": "P04-R21-ASH-EVERYONE",
+  "inherited": "P04-R22-ASH-LIFELINE",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "openai/whisper-base.en": "911407f4214e0e1d82085af863093ec0b66f9cd6"
+  },
+  "lines": [
+    [
+      "I still remember that morning.",
+      "It was just another call for support.",
+      "At least…",
+      "that's what I thought."
+    ],
+    [
+      "Vanguard, do you copy?",
+      "Our supply line's been cut at Red Span.",
+      "They need us out there."
+    ],
+    [
+      "Copy that, Rose.",
+      "Let's clear a path for them."
+    ]
+  ],
+  "selected": [
+    {
+      "seed": 26230102,
+      "guide": "R21 approved final thought",
+      "cue": "I still remember that morning. It was just another call for support... At least, that's what I thought.",
+      "asr": "I still remember that morning. It was just another call for support. At least, that's what I thought.",
+      "match": 0.9939343333244324,
+      "hz": 120.76065154979891,
+      "pitch_span": 48.447340755640965,
+      "seconds": 6.05,
+      "rests": [
+        [
+          148,
+          219
+        ],
+        [
+          390,
+          451
+        ],
+        [
+          498,
+          510
+        ]
+      ],
+      "ending": 94.95095357609382,
+      "before_end": 119.98977912114005,
+      "score": 14.953689310494052
+    }
+  ],
+  "trials": [
+    {
+      "seed": 26230102,
+      "guide": "R21 approved final thought",
+      "cue": "I still remember that morning. It was just another call for support... At least, that's what I thought.",
+      "asr": "I still remember that morning. It was just another call for support. At least, that's what I thought.",
+      "match": 0.9939343333244324,
+      "hz": 120.76065154979891,
+      "pitch_span": 48.447340755640965,
+      "seconds": 6.05,
+      "rests": [
+        [
+          148,
+          219
+        ],
+        [
+          390,
+          451
+        ],
+        [
+          498,
+          510
+        ]
+      ],
+      "ending": 94.95095357609382,
+      "before_end": 119.98977912114005,
+      "score": 14.953689310494052
+    }
+  ],
+  "starts": [
+    0,
+    6.87,
+    12.59
+  ],
+  "gaps": [
+    0.82,
+    0.36
+  ],
+  "bridgeOffset": 24.12,
+  "baselineR21": {
+    "hz": 122.50159087465676,
+    "span": 40.646973047143064
+  },
+  "measured": {
+    "p04-r23-ash-morning/pv.lifeline.narrator.r23-clean.mp3": {
+      "lufs": -23.43,
+      "dbtp": -5.53
+    },
+    "p04-r23-ash-morning/pv.lifeline.act7.r23-clean.mp3": {
+      "lufs": -20.92,
+      "dbtp": -2.83
+    },
+    "p04-r23-ash-morning/pv.lifeline.bridge.r23-clean.mp3": {
+      "lufs": -22.05,
+      "dbtp": -3.26
+    },
+    "p04-r23-ash-morning/pv.lifeline.narrator.r23-radio.mp3": {
+      "lufs": -23.43,
+      "dbtp": -5.53
+    },
+    "p04-r23-ash-morning/pv.lifeline.act7.r23-radio.mp3": {
+      "lufs": -20.97,
+      "dbtp": -2.99
+    },
+    "p04-r23-ash-morning/pv.lifeline.bridge.r23-radio.mp3": {
+      "lufs": -22.09,
+      "dbtp": -3.43
+    }
+  },
+  "sha256": {
+    "p04-r23-ash-morning/pv.lifeline.narrator.r23-clean.mp3": "ebd18be248974eae5f4bbf5d77ffe54074b11725f561d18d2abb4ed1f8a1d48c",
+    "p04-r23-ash-morning/pv.lifeline.act7.r23-clean.mp3": "2ec779c461ad81982cf8ee33894f4bfd8e6ebbc3f8e342cf00237d6c5e322cf6",
+    "p04-r23-ash-morning/pv.lifeline.bridge.r23-clean.mp3": "aaf04b3a82fb7621374544e70648a5291d5e82e7f0e8086c0bc36bfdb7ec74d3",
+    "p04-r23-ash-morning/pv.lifeline.narrator.r23-radio.mp3": "ebd18be248974eae5f4bbf5d77ffe54074b11725f561d18d2abb4ed1f8a1d48c",
+    "p04-r23-ash-morning/pv.lifeline.act7.r23-radio.mp3": "3d094992a47a73246700d950cd9169aac314d2672fa34f8f6de39c2aeee631a6",
+    "p04-r23-ash-morning/pv.lifeline.bridge.r23-radio.mp3": "01118f1b0b8b49fcdcd1276c2dd54cca1a0afe45fc67655d02d7a9cae7727f08",
+    "p04-r22-ash-lifeline/pv.lifeline.rose-clean.mp3": "2f2470baa471751c2a4aa3d9b1edad629614cf6c2aa71c4e858f5642fc6d0fca",
+    "p04-r22-ash-lifeline/pv.lifeline.rose-radio.mp3": "ae1692255febd9dc927847e82181765b7d7811390c93fc8876d893b30c8db010",
+    "p04-r22-ash-lifeline/pv.lifeline.youngash-clean.mp3": "ae1ae1c64df2f33915762f40d5606c731434b53218a392ae7004eae8219e2562",
+    "p04-r22-ash-lifeline/pv.lifeline.youngash-radio.mp3": "27068bb260202d90d286aa2021f6407c3b91d3ab5d34f4cdca6bd0937f42e41e",
+    "p04-r22-ash-lifeline/pv.lifeline.act7-clean.mp3": "6d443620e2999b3e82c9699b93b4a6472c9896454067436d0914cd62e3c004f9",
+    "p04-r22-ash-lifeline/pv.lifeline.act7-radio.mp3": "6d37b73c8cbbbbba4d402c1928abec5dfb48b3b9e1dc6683bfb978760fa88749",
+    "p04-r22-ash-lifeline/pv.lifeline.narrator-clean.mp3": "cc255107819636d63da0f858626095fd97b43c46ff359032056bbf72bd7ed468",
+    "p04-r22-ash-lifeline/pv.lifeline.narrator-radio.mp3": "cc255107819636d63da0f858626095fd97b43c46ff359032056bbf72bd7ed468",
+    "p04-r21-ash-everyone/ash.everyone.act6-clean.mp3": "c0a87c34205f857efe36c1ecfa67dc6692dc3ceebd8889acb98ab30e75bef963",
+    "p04-r21-ash-everyone/ash.everyone.act6-radio.mp3": "8b03a682e0e00a15cfd1f8bb1cb22542b8cd42dce3e56234ab058c0dcb1c1d60"
+  },
+  "status": "Voice Lab only",
+  "method": "Native mature B2 pickup guided by approved R21, register and span checked. Rose and young Ash exact R22 files inherited. No time or pitch resynthesis."
+}

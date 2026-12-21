@@ -1,0 +1,224 @@
+[
+  {
+    "id": "pv.lifeline.act7.r23",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "ALL",
+    "voiceLabel": "全员连听",
+    "style": "成熟 Ash 修正版 → Rose → 年轻 Ash",
+    "scene": "ash.lifeline",
+    "sceneLabel": "第七幕 · 生命线 · R23 完整连听",
+    "eventId": "ash.lifeline",
+    "text": "I still remember that morning. It was just another call for support. At least… that's what I thought. / Vanguard, do you copy? Our supply line's been cut at Red Span. They need us out there. / Copy that, Rose. Let's clear a path for them.",
+    "files": {
+      "clean": "p04-r23-ash-morning/pv.lifeline.act7.r23-clean.mp3",
+      "radio": "p04-r23-ash-morning/pv.lifeline.act7.r23-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 15.312,
+      "radio": 15.312
+    },
+    "seconds": 15.26,
+    "maxSeconds": 80,
+    "source_revision": "p04-r23-ash-morning",
+    "timeline": [
+      {
+        "id": "pv.lifeline.narrator.r23",
+        "start": 0,
+        "end": 6.05
+      },
+      {
+        "id": "pv.lifeline.rose",
+        "start": 6.87,
+        "end": 12.23
+      },
+      {
+        "id": "pv.lifeline.youngash",
+        "start": 12.59,
+        "end": 15.26
+      }
+    ]
+  },
+  {
+    "id": "pv.lifeline.narrator.r23",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B2",
+    "style": "R21 声线修正 · 回忆收束",
+    "scene": "ash.lifeline",
+    "sceneLabel": "第七幕 · 成熟 Ash · R23",
+    "eventId": "ash.lifeline",
+    "text": "I still remember that morning. It was just another call for support. At least… that's what I thought.",
+    "files": {
+      "clean": "p04-r23-ash-morning/pv.lifeline.narrator.r23-clean.mp3",
+      "radio": "p04-r23-ash-morning/pv.lifeline.narrator.r23-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 6.12,
+      "radio": 6.12
+    },
+    "seconds": 6.05,
+    "maxSeconds": 80,
+    "source_revision": "p04-r23-ash-morning"
+  },
+  {
+    "id": "pv.lifeline.rose",
+    "role": "operator",
+    "phase": "radio",
+    "voice": "Rose",
+    "voiceLabel": "Rose · 正式声线",
+    "style": "R22 原样沿用 · 已通过",
+    "scene": "ash.lifeline",
+    "sceneLabel": "第七幕 · Rose",
+    "eventId": "ash.lifeline",
+    "text": "Vanguard, do you copy? Our supply line's been cut at Red Span. They need us out there.",
+    "files": {
+      "clean": "p04-r22-ash-lifeline/pv.lifeline.rose-clean.mp3",
+      "radio": "p04-r22-ash-lifeline/pv.lifeline.rose-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 5.424,
+      "radio": 5.424
+    },
+    "seconds": 5.36,
+    "maxSeconds": 80,
+    "source_revision": "p04-r22-ash-lifeline"
+  },
+  {
+    "id": "pv.lifeline.youngash",
+    "role": "pilot",
+    "phase": "radio",
+    "voice": "Ash",
+    "voiceLabel": "年轻 Ash · 原始声线",
+    "style": "R22 原样沿用 · 已通过",
+    "scene": "ash.lifeline",
+    "sceneLabel": "第七幕 · 年轻 Ash",
+    "eventId": "ash.lifeline",
+    "text": "Copy that, Rose. Let's clear a path for them.",
+    "files": {
+      "clean": "p04-r22-ash-lifeline/pv.lifeline.youngash-clean.mp3",
+      "radio": "p04-r22-ash-lifeline/pv.lifeline.youngash-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 2.736,
+      "radio": 2.736
+    },
+    "seconds": 2.67,
+    "maxSeconds": 80,
+    "source_revision": "p04-r22-ash-lifeline"
+  },
+  {
+    "id": "pv.lifeline.bridge.r23",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "ALL",
+    "voiceLabel": "全员连听",
+    "style": "R21 通过版 → R23",
+    "scene": "ash.lifeline",
+    "sceneLabel": "第六幕 → 第七幕",
+    "eventId": "ash.lifeline",
+    "text": "Two years into the war, I was flying with the Aurora Commonwealth's Zero Seven Two Independent Air Mobility Unit. We were so young back then. We had friends we'd trust with our lives. We were proud of the wings we wore. And there was one thing we never once thought to question. We believed that once we won the war… the sky would belong to everyone again. / I still remember that morning. It was just another call for support. At least… that's what I thought. / Vanguard, do you copy? Our supply line's been cut at Red Span. They need us out there. / Copy that, Rose. Let's clear a path for them.",
+    "files": {
+      "clean": "p04-r23-ash-morning/pv.lifeline.bridge.r23-clean.mp3",
+      "radio": "p04-r23-ash-morning/pv.lifeline.bridge.r23-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 39.432,
+      "radio": 39.432
+    },
+    "seconds": 39.38,
+    "maxSeconds": 80,
+    "source_revision": "p04-r23-ash-morning",
+    "reviewable": false
+  },
+  {
+    "id": "pv.lifeline.narrator",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B2",
+    "style": "R22 · 成熟 Ash 原版 · 声线偏年轻",
+    "scene": "ash.lifeline",
+    "sceneLabel": "第七幕 · 成熟 Ash",
+    "eventId": "ash.lifeline",
+    "text": "I still remember that morning. It was just another call for support. At least… that's what I thought.",
+    "files": {
+      "clean": "p04-r22-ash-lifeline/pv.lifeline.narrator-clean.mp3",
+      "radio": "p04-r22-ash-lifeline/pv.lifeline.narrator-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 6.48,
+      "radio": 6.48
+    },
+    "seconds": 6.42,
+    "maxSeconds": 80,
+    "source_revision": "p04-r22-ash-lifeline",
+    "reviewable": false
+  },
+  {
+    "id": "pv.lifeline.act7",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "ALL",
+    "voiceLabel": "全员连听",
+    "style": "R22 · 完整原版",
+    "scene": "ash.lifeline",
+    "sceneLabel": "第七幕 · 生命线 · 完整连听",
+    "eventId": "ash.lifeline",
+    "text": "I still remember that morning. It was just another call for support. At least… that's what I thought. / Vanguard, do you copy? Our supply line's been cut at Red Span. They need us out there. / Copy that, Rose. Let's clear a path for them.",
+    "files": {
+      "clean": "p04-r22-ash-lifeline/pv.lifeline.act7-clean.mp3",
+      "radio": "p04-r22-ash-lifeline/pv.lifeline.act7-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 15.696,
+      "radio": 15.696
+    },
+    "seconds": 15.63,
+    "maxSeconds": 80,
+    "source_revision": "p04-r22-ash-lifeline",
+    "timeline": [
+      {
+        "id": "pv.lifeline.narrator",
+        "start": 0.0,
+        "end": 6.42
+      },
+      {
+        "id": "pv.lifeline.rose",
+        "start": 7.24,
+        "end": 12.6
+      },
+      {
+        "id": "pv.lifeline.youngash",
+        "start": 12.96,
+        "end": 15.63
+      }
+    ],
+    "reviewable": false
+  },
+  {
+    "id": "ash.everyone.act6",
+    "role": "pilot",
+    "phase": "narration",
+    "voice": "B2",
+    "voiceLabel": "成熟 Ash · B2",
+    "style": "第六幕 R21 · 已通过",
+    "scene": "ash.ourwings",
+    "sceneLabel": "第六幕 · 信念加强 · R21",
+    "eventId": "ash.ourwings",
+    "text": "Two years into the war, I was flying with the Aurora Commonwealth's Zero Seven Two Independent Air Mobility Unit. We were so young back then. We had friends we'd trust with our lives. We were proud of the wings we wore. And there was one thing we never once thought to question. We believed that once we won the war… the sky would belong to everyone again.",
+    "files": {
+      "clean": "p04-r21-ash-everyone/ash.everyone.act6-clean.mp3",
+      "radio": "p04-r21-ash-everyone/ash.everyone.act6-radio.mp3"
+    },
+    "encoded_seconds": {
+      "clean": 23.592,
+      "radio": 23.592
+    },
+    "seconds": 23.54,
+    "maxSeconds": 80,
+    "source_revision": "p04-r21-ash-everyone",
+    "reviewable": false
+  }
+]
