@@ -66,7 +66,7 @@ def process(old,new,offset):
         z=decode(dest)
         assert len(z)==len(w)==tick(new['seconds']) and np.isfinite(z).all()
         region=slice(tick(13.35+offset),tick(13.60+offset))
-        attenuation=20*np.log10(rms(z[region])/rms(w[region]))
+        attenuation=float(20*np.log10(rms(z[region])/rms(w[region])))
         # Validate real decoded audio, not merely the gain-envelope setting.
         assert attenuation < -20,attenuation
         lo=tick(13.28+offset);hi=tick(13.685+offset)
