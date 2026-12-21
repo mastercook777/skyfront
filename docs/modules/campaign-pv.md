@@ -26,10 +26,10 @@
 
 ## 第五幕旁白 R19 · 声音验收通过 · 2026-12-21
 
-[Voice Lab R19](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R19-ASH-NOW-CLEAN)。制作人确认声音通过，剩余单句时间问题在 PV 导入后调整。本批次 A/B 均为 23.28 秒；试剪默认 B（回忆声线参考），最终选轨待制作人确认。原音轨与旧 R16 Studio 暂并存。
+[Voice Lab R19](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R19-ASH-NOW-CLEAN)。制作人确认声音通过，剩余单句时间问题在 PV 导入后调整。本批次 A/B 均为 23.28 秒；正式干声采用 B（回忆声线参考），A 保留为对照。原音轨与旧 R16 Studio 暂并存。
 
 - 声音制作线结束第五幕：R18 三句原速连读，R19 仅将 Now 起音前 13.28–13.685 秒的非周期杂音局部衰减，保留发声及句间节奏。无音高、语速或整体时长改变。
-- PV 剪辑线从 `voice-lab-assets` 的 `public/voice-lab/p04-r19-ash-now-clean/` 获取 A/B 干声 `ash.nowclean.a-clean.mp3` / `ash.nowclean.b-clean.mp3`，并对照 manifest 哈希；按实际表演重新铺字幕、调整切镜与留白，不以拉伸音节硬卡旧时间轴。声画审核完成后再替换正式 PV。第四幕 R14 保持锁定。
+- PV 剪辑线从 `voice-lab-assets` 的 `public/voice-lab/p04-r19-ash-now-clean/` 获取 B 干声 `ash.nowclean.b-clean.mp3`（SHA-256 `bcb02a565fbb520aeadb547c0763f5a924659e136ee5333fcb805673430af11d`），A 版仅供对照；按实际表演重新铺字幕、调整切镜与留白，不以拉伸音节硬卡旧时间轴。声画审核完成后再替换正式 PV。第四幕 R14 保持锁定。
 - 下一幕为 072 部队及战友回忆（Our Wings）；先完成自然英文表演再锁画面。
 
 ## 第五幕旁白 R16 · 旧声画对照 · 2026-12-21

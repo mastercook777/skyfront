@@ -40,7 +40,7 @@ Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [
 
 ## Ash · Act V approved / Act VI recording · 2026-12-21
 
-[R19 Voice Lab](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R19-ASH-NOW-CLEAN) · [R16 picture reference](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16). Producer accepts R19 audio; trial cut B by default pending exact A/B selection. Keep native performance, 23.28 s; resolve individual line/caption/shot timing in PV edit rather than stretching voice. R14 locked. Act VI Our Wings recording next; no studio/runtime promotion yet.
+[R19 Voice Lab](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R19-ASH-NOW-CLEAN) · [R16 picture reference](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16). Producer accepts R19 B as the voice master; the PV picture edit is a separate step. Keep native performance, 23.28 s; resolve individual line/caption/shot timing in PV edit rather than stretching voice. R14 locked. Act VI Our Wings recording next; no studio/runtime promotion yet.
 
 ## Campaign PV · motion review · 2026-12-20
 
