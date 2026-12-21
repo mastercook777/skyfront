@@ -1,0 +1,301 @@
+{
+  "revision": "P04-R22-ASH-LIFELINE",
+  "reference": "P04-R21-ASH-EVERYONE",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "openai/whisper-base.en": "911407f4214e0e1d82085af863093ec0b66f9cd6"
+  },
+  "lines": [
+    [
+      "I still remember that morning.",
+      "It was just another call for support.",
+      "At least…",
+      "that's what I thought."
+    ],
+    [
+      "Vanguard, do you copy?",
+      "Our supply line's been cut at Red Span.",
+      "They need us out there."
+    ],
+    [
+      "Copy that, Rose.",
+      "Let's clear a path for them."
+    ]
+  ],
+  "selected": [
+    {
+      "group": 0,
+      "seed": 26220102,
+      "guide": "R2 B2 morning rehearsal",
+      "cue": "I still remember that morning... It was just another call for support. At least, that's what I thought.",
+      "asr": "I still remember that morning. It was just another call for support. At least, that's what I thought.",
+      "matches": [
+        0.9932653903961182,
+        0.9562646150588989,
+        0.9730098247528076
+      ],
+      "hz": 144.19610225163376,
+      "pitch_span": 78.62061544828046,
+      "seconds": 6.42,
+      "rests": [
+        [
+          135,
+          180
+        ],
+        [
+          345,
+          428
+        ],
+        [
+          476,
+          533
+        ]
+      ],
+      "ending": 0,
+      "before_end": 139.7982728268949,
+      "score": 12.132184684753417
+    },
+    {
+      "group": 1,
+      "seed": 26220131,
+      "guide": "Rose approved launch",
+      "cue": "Vanguard, do you copy? Our supply line's been cut at Red Span. They need us out there.",
+      "asr": "Vanguard, do you copy? Our supply line's been cut at red span. They need us out there.",
+      "matches": [
+        0.9494098424911499,
+        0.9910276532173157,
+        0.9623894095420837
+      ],
+      "hz": 280.4715882543513,
+      "pitch_span": 139.46447780016044,
+      "seconds": 5.36,
+      "rests": [
+        [
+          59,
+          76
+        ],
+        [
+          131,
+          196
+        ],
+        [
+          387,
+          426
+        ]
+      ],
+      "ending": 185.30734229416768,
+      "before_end": 290.0008493504663,
+      "score": 12.066331838607788
+    },
+    {
+      "group": 2,
+      "seed": 26220161,
+      "guide": "Ash approved victory",
+      "cue": "Copy that, Rose. Let's clear a path for them.",
+      "asr": "Copy that rose. Let's clear a path for them.",
+      "matches": [
+        0.9667559862136841,
+        0.9620506763458252,
+        0.990303099155426
+      ],
+      "hz": 219.28883477013036,
+      "pitch_span": 133.95886841037395,
+      "seconds": 2.67,
+      "rests": [
+        [
+          93,
+          137
+        ]
+      ],
+      "ending": 153.95079274493747,
+      "before_end": 226.4836617230839,
+      "score": 12.044137189865111
+    }
+  ],
+  "trials": [
+    {
+      "group": 0,
+      "seed": 26220101,
+      "guide": "R9 approved memory",
+      "cue": "I still remember that morning. It was just another call for support. At least… that's what I thought.",
+      "asr": "I still remember that morning. It was just another call for support. At least that's what I thought.",
+      "matches": [
+        0.9930357336997986,
+        0.9446117877960205,
+        0.9627548456192017
+      ],
+      "hz": 111.1915182946215,
+      "pitch_span": 53.414347411684986,
+      "seconds": 5.18,
+      "rests": [
+        [
+          132,
+          173
+        ],
+        [
+          348,
+          387
+        ]
+      ],
+      "ending": 83.1199465627693,
+      "before_end": 111.50829417647279,
+      "score": 12.043428804397582
+    },
+    {
+      "group": 0,
+      "seed": 26220102,
+      "guide": "R2 B2 morning rehearsal",
+      "cue": "I still remember that morning... It was just another call for support. At least, that's what I thought.",
+      "asr": "I still remember that morning. It was just another call for support. At least, that's what I thought.",
+      "matches": [
+        0.9932653903961182,
+        0.9562646150588989,
+        0.9730098247528076
+      ],
+      "hz": 144.19610225163376,
+      "pitch_span": 78.62061544828046,
+      "seconds": 6.42,
+      "rests": [
+        [
+          135,
+          180
+        ],
+        [
+          345,
+          428
+        ],
+        [
+          476,
+          533
+        ]
+      ],
+      "ending": 0,
+      "before_end": 139.7982728268949,
+      "score": 12.132184684753417
+    },
+    {
+      "group": 1,
+      "seed": 26220131,
+      "guide": "Rose approved launch",
+      "cue": "Vanguard, do you copy? Our supply line's been cut at Red Span. They need us out there.",
+      "asr": "Vanguard, do you copy? Our supply line's been cut at red span. They need us out there.",
+      "matches": [
+        0.9494098424911499,
+        0.9910276532173157,
+        0.9623894095420837
+      ],
+      "hz": 280.4715882543513,
+      "pitch_span": 139.46447780016044,
+      "seconds": 5.36,
+      "rests": [
+        [
+          59,
+          76
+        ],
+        [
+          131,
+          196
+        ],
+        [
+          387,
+          426
+        ]
+      ],
+      "ending": 185.30734229416768,
+      "before_end": 290.0008493504663,
+      "score": 12.066331838607788
+    },
+    {
+      "group": 2,
+      "seed": 26220161,
+      "guide": "Ash approved victory",
+      "cue": "Copy that, Rose. Let's clear a path for them.",
+      "asr": "Copy that rose. Let's clear a path for them.",
+      "matches": [
+        0.9667559862136841,
+        0.9620506763458252,
+        0.990303099155426
+      ],
+      "hz": 219.28883477013036,
+      "pitch_span": 133.95886841037395,
+      "seconds": 2.67,
+      "rests": [
+        [
+          93,
+          137
+        ]
+      ],
+      "ending": 153.95079274493747,
+      "before_end": 226.4836617230839,
+      "score": 12.044137189865111
+    }
+  ],
+  "starts": [
+    0.0,
+    7.24,
+    12.96
+  ],
+  "gaps": [
+    0.82,
+    0.36
+  ],
+  "bridgeOffset": 24.12,
+  "measured": {
+    "p04-r22-ash-lifeline/pv.lifeline.narrator-clean.mp3": {
+      "lufs": -22.78,
+      "dbtp": -5.3
+    },
+    "p04-r22-ash-lifeline/pv.lifeline.rose-clean.mp3": {
+      "lufs": -19.94,
+      "dbtp": -2.91
+    },
+    "p04-r22-ash-lifeline/pv.lifeline.youngash-clean.mp3": {
+      "lufs": -19.48,
+      "dbtp": -2.39
+    },
+    "p04-r22-ash-lifeline/pv.lifeline.act7-clean.mp3": {
+      "lufs": -20.5,
+      "dbtp": -2.39
+    },
+    "p04-r22-ash-lifeline/pv.lifeline.bridge-clean.mp3": {
+      "lufs": -21.83,
+      "dbtp": -2.83
+    },
+    "p04-r22-ash-lifeline/pv.lifeline.narrator-radio.mp3": {
+      "lufs": -22.78,
+      "dbtp": -5.3
+    },
+    "p04-r22-ash-lifeline/pv.lifeline.rose-radio.mp3": {
+      "lufs": -20.11,
+      "dbtp": -3.08
+    },
+    "p04-r22-ash-lifeline/pv.lifeline.youngash-radio.mp3": {
+      "lufs": -19.26,
+      "dbtp": -2.54
+    },
+    "p04-r22-ash-lifeline/pv.lifeline.act7-radio.mp3": {
+      "lufs": -20.55,
+      "dbtp": -2.54
+    },
+    "p04-r22-ash-lifeline/pv.lifeline.bridge-radio.mp3": {
+      "lufs": -21.86,
+      "dbtp": -2.99
+    }
+  },
+  "sha256": {
+    "p04-r22-ash-lifeline/pv.lifeline.narrator-clean.mp3": "cc255107819636d63da0f858626095fd97b43c46ff359032056bbf72bd7ed468",
+    "p04-r22-ash-lifeline/pv.lifeline.rose-clean.mp3": "2f2470baa471751c2a4aa3d9b1edad629614cf6c2aa71c4e858f5642fc6d0fca",
+    "p04-r22-ash-lifeline/pv.lifeline.youngash-clean.mp3": "ae1ae1c64df2f33915762f40d5606c731434b53218a392ae7004eae8219e2562",
+    "p04-r22-ash-lifeline/pv.lifeline.act7-clean.mp3": "6d443620e2999b3e82c9699b93b4a6472c9896454067436d0914cd62e3c004f9",
+    "p04-r22-ash-lifeline/pv.lifeline.bridge-clean.mp3": "d95007a13873e67a8fd7fcdfebc5b4f188895ec1be334f8b474da2391db64e86",
+    "p04-r22-ash-lifeline/pv.lifeline.narrator-radio.mp3": "cc255107819636d63da0f858626095fd97b43c46ff359032056bbf72bd7ed468",
+    "p04-r22-ash-lifeline/pv.lifeline.rose-radio.mp3": "ae1692255febd9dc927847e82181765b7d7811390c93fc8876d893b30c8db010",
+    "p04-r22-ash-lifeline/pv.lifeline.youngash-radio.mp3": "27068bb260202d90d286aa2021f6407c3b91d3ab5d34f4cdca6bd0937f42e41e",
+    "p04-r22-ash-lifeline/pv.lifeline.act7-radio.mp3": "6d37b73c8cbbbbba4d402c1928abec5dfb48b3b9e1dc6683bfb978760fa88749",
+    "p04-r22-ash-lifeline/pv.lifeline.bridge-radio.mp3": "3144a340be7e575bfdbc36743c34642ae8a9feaf427d52029b2bafad72f0223c",
+    "p04-r21-ash-everyone/ash.everyone.act6-clean.mp3": "c0a87c34205f857efe36c1ecfa67dc6692dc3ceebd8889acb98ab30e75bef963",
+    "p04-r21-ash-everyone/ash.everyone.act6-radio.mp3": "8b03a682e0e00a15cfd1f8bb1cb22542b8cd42dce3e56234ab058c0dcb1c1d60"
+  },
+  "status": "Voice Lab only",
+  "method": "Native B2 mature narration with approved memory performance; Rose and young Ash production masters. Full dry and perspective-correct radio mixes; no speed/pitch resynthesis. Picture edit deferred."
+}

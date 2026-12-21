@@ -13376,6 +13376,192 @@
         "p04-r21-ash-everyone/report.json": "cc6596b4f6c79ad5a24628a50b5d60da43b1ce027b2761205bd5385b6f1519bc"
       },
       "publishedAt": "2026-12-21T08:51:25.868732+00:00"
+    },
+    {
+      "version": {
+        "id": "P04-R22-ASH-LIFELINE",
+        "label": "PV · 第七幕 · 生命线",
+        "run": 50767353481,
+        "report": "p04-r22-ash-lifeline/report.json",
+        "items": [
+          {
+            "id": "pv.lifeline.act7",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "ALL",
+            "voiceLabel": "全员连听",
+            "style": "成熟 Ash → Rose → 年轻 Ash",
+            "scene": "ash.lifeline",
+            "sceneLabel": "第七幕 · 生命线 · 完整连听",
+            "eventId": "ash.lifeline",
+            "text": "I still remember that morning. It was just another call for support. At least… that's what I thought. / Vanguard, do you copy? Our supply line's been cut at Red Span. They need us out there. / Copy that, Rose. Let's clear a path for them.",
+            "files": {
+              "clean": "p04-r22-ash-lifeline/pv.lifeline.act7-clean.mp3",
+              "radio": "p04-r22-ash-lifeline/pv.lifeline.act7-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 15.696,
+              "radio": 15.696
+            },
+            "seconds": 15.63,
+            "maxSeconds": 80,
+            "source_revision": "p04-r22-ash-lifeline",
+            "timeline": [
+              {
+                "id": "pv.lifeline.narrator",
+                "start": 0.0,
+                "end": 6.42
+              },
+              {
+                "id": "pv.lifeline.rose",
+                "start": 7.24,
+                "end": 12.6
+              },
+              {
+                "id": "pv.lifeline.youngash",
+                "start": 12.96,
+                "end": 15.63
+              }
+            ]
+          },
+          {
+            "id": "pv.lifeline.narrator",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B2",
+            "style": "那一天 · 回忆收束",
+            "scene": "ash.lifeline",
+            "sceneLabel": "第七幕 · 成熟 Ash",
+            "eventId": "ash.lifeline",
+            "text": "I still remember that morning. It was just another call for support. At least… that's what I thought.",
+            "files": {
+              "clean": "p04-r22-ash-lifeline/pv.lifeline.narrator-clean.mp3",
+              "radio": "p04-r22-ash-lifeline/pv.lifeline.narrator-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 6.48,
+              "radio": 6.48
+            },
+            "seconds": 6.42,
+            "maxSeconds": 80,
+            "source_revision": "p04-r22-ash-lifeline"
+          },
+          {
+            "id": "pv.lifeline.rose",
+            "role": "operator",
+            "phase": "radio",
+            "voice": "Rose",
+            "voiceLabel": "Rose · 正式声线",
+            "style": "冷静急促 · 通讯",
+            "scene": "ash.lifeline",
+            "sceneLabel": "第七幕 · Rose",
+            "eventId": "ash.lifeline",
+            "text": "Vanguard, do you copy? Our supply line's been cut at Red Span. They need us out there.",
+            "files": {
+              "clean": "p04-r22-ash-lifeline/pv.lifeline.rose-clean.mp3",
+              "radio": "p04-r22-ash-lifeline/pv.lifeline.rose-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 5.424,
+              "radio": 5.424
+            },
+            "seconds": 5.36,
+            "maxSeconds": 80,
+            "source_revision": "p04-r22-ash-lifeline"
+          },
+          {
+            "id": "pv.lifeline.youngash",
+            "role": "pilot",
+            "phase": "radio",
+            "voice": "Ash",
+            "voiceLabel": "年轻 Ash · 原始声线",
+            "style": "年轻、自信 · 出击前",
+            "scene": "ash.lifeline",
+            "sceneLabel": "第七幕 · 年轻 Ash",
+            "eventId": "ash.lifeline",
+            "text": "Copy that, Rose. Let's clear a path for them.",
+            "files": {
+              "clean": "p04-r22-ash-lifeline/pv.lifeline.youngash-clean.mp3",
+              "radio": "p04-r22-ash-lifeline/pv.lifeline.youngash-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 2.736,
+              "radio": 2.736
+            },
+            "seconds": 2.67,
+            "maxSeconds": 80,
+            "source_revision": "p04-r22-ash-lifeline"
+          }
+        ],
+        "comparisons": [
+          {
+            "id": "pv.lifeline.bridge",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "ALL",
+            "voiceLabel": "全员连听",
+            "style": "R21 通过版 → R22",
+            "scene": "ash.lifeline",
+            "sceneLabel": "第六幕 → 第七幕",
+            "eventId": "ash.lifeline",
+            "text": "Two years into the war, I was flying with the Aurora Commonwealth's Zero Seven Two Independent Air Mobility Unit. We were so young back then. We had friends we'd trust with our lives. We were proud of the wings we wore. And there was one thing we never once thought to question. We believed that once we won the war… the sky would belong to everyone again. / I still remember that morning. It was just another call for support. At least… that's what I thought. / Vanguard, do you copy? Our supply line's been cut at Red Span. They need us out there. / Copy that, Rose. Let's clear a path for them.",
+            "files": {
+              "clean": "p04-r22-ash-lifeline/pv.lifeline.bridge-clean.mp3",
+              "radio": "p04-r22-ash-lifeline/pv.lifeline.bridge-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 39.816,
+              "radio": 39.816
+            },
+            "seconds": 39.75,
+            "maxSeconds": 80,
+            "source_revision": "p04-r22-ash-lifeline",
+            "reviewable": false
+          },
+          {
+            "id": "ash.everyone.act6",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B2",
+            "style": "第六幕 R21 · 已通过",
+            "scene": "ash.ourwings",
+            "sceneLabel": "第六幕 · 信念加强 · R21",
+            "eventId": "ash.ourwings",
+            "text": "Two years into the war, I was flying with the Aurora Commonwealth's Zero Seven Two Independent Air Mobility Unit. We were so young back then. We had friends we'd trust with our lives. We were proud of the wings we wore. And there was one thing we never once thought to question. We believed that once we won the war… the sky would belong to everyone again.",
+            "files": {
+              "clean": "p04-r21-ash-everyone/ash.everyone.act6-clean.mp3",
+              "radio": "p04-r21-ash-everyone/ash.everyone.act6-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 23.592,
+              "radio": 23.592
+            },
+            "seconds": 23.54,
+            "maxSeconds": 80,
+            "source_revision": "p04-r21-ash-everyone",
+            "reviewable": false
+          }
+        ]
+      },
+      "assets": {
+        "p04-r21-ash-everyone/ash.everyone.act6-clean.mp3": "c0a87c34205f857efe36c1ecfa67dc6692dc3ceebd8889acb98ab30e75bef963",
+        "p04-r21-ash-everyone/ash.everyone.act6-radio.mp3": "8b03a682e0e00a15cfd1f8bb1cb22542b8cd42dce3e56234ab058c0dcb1c1d60",
+        "p04-r22-ash-lifeline/manifest.json": "e4ad8e94c1b7f9f7b6f2adfd9c60f9a63f52940b1e5e9a64841b04fd283310e1",
+        "p04-r22-ash-lifeline/pv.lifeline.act7-clean.mp3": "6d443620e2999b3e82c9699b93b4a6472c9896454067436d0914cd62e3c004f9",
+        "p04-r22-ash-lifeline/pv.lifeline.act7-radio.mp3": "6d37b73c8cbbbbba4d402c1928abec5dfb48b3b9e1dc6683bfb978760fa88749",
+        "p04-r22-ash-lifeline/pv.lifeline.bridge-clean.mp3": "d95007a13873e67a8fd7fcdfebc5b4f188895ec1be334f8b474da2391db64e86",
+        "p04-r22-ash-lifeline/pv.lifeline.bridge-radio.mp3": "3144a340be7e575bfdbc36743c34642ae8a9feaf427d52029b2bafad72f0223c",
+        "p04-r22-ash-lifeline/pv.lifeline.narrator-clean.mp3": "cc255107819636d63da0f858626095fd97b43c46ff359032056bbf72bd7ed468",
+        "p04-r22-ash-lifeline/pv.lifeline.narrator-radio.mp3": "cc255107819636d63da0f858626095fd97b43c46ff359032056bbf72bd7ed468",
+        "p04-r22-ash-lifeline/pv.lifeline.rose-clean.mp3": "2f2470baa471751c2a4aa3d9b1edad629614cf6c2aa71c4e858f5642fc6d0fca",
+        "p04-r22-ash-lifeline/pv.lifeline.rose-radio.mp3": "ae1692255febd9dc927847e82181765b7d7811390c93fc8876d893b30c8db010",
+        "p04-r22-ash-lifeline/pv.lifeline.youngash-clean.mp3": "ae1ae1c64df2f33915762f40d5606c731434b53218a392ae7004eae8219e2562",
+        "p04-r22-ash-lifeline/pv.lifeline.youngash-radio.mp3": "27068bb260202d90d286aa2021f6407c3b91d3ab5d34f4cdca6bd0937f42e41e",
+        "p04-r22-ash-lifeline/report.json": "391d5b72a43d1c97d8abd26a6a5377c8f057803bc0b2128aab280b432af08bd6"
+      },
+      "publishedAt": "2026-12-21T09:18:48.356439+00:00"
     }
   ]
 }
