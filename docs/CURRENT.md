@@ -1,10 +1,10 @@
-# Current handoff — v0.5.462
+# Current handoff — v0.5.463
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
 ## Campaign PV · P16 · 2026-12-21
 
-[P16](https://mastercook777.github.io/skyfront/pv-review/p16/) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p16) · [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p16). P16 keeps caption shading steady across short gaps. Reproduced and checked in landscape Chrome emulation and on desktop. Physical Safari still unverified. [Presentation and audio notes](modules/campaign-pv.md#p16).
+[P16](https://mastercook777.github.io/skyfront/pv-review/p16/) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p16) · [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p16). P16 guards airport plates 14 and 22 against white frames. Injected faults passed on desktop and mobile Chrome emulation. Spontaneous phone flash not reproduced. Physical Safari unverified. [Presentation and audio notes](modules/campaign-pv.md#p16).
 
 ## Campaign PV · P15 · 2026-12-21
 

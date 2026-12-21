@@ -622,3 +622,42 @@ test('P16 keeps the subtitle backing steady through short pauses and clears it d
   }
  }
 });
+
+test('P16 never presents a white airport plate on the board or the ruined concourse',async({page})=>{
+ await page.goto(new URL('campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p16&view=film&shot=14',base).href);
+ const screen=page.locator('canvas');
+ await expect(screen).toHaveAttribute('data-shot','14',{timeout:45000});
+ for(const [id,t] of [['CG08',76.8],['CG12',125.1]] as const){
+  await page.locator('#scrub').evaluate((e:HTMLInputElement,t)=>{
+   e.value=String(t);e.dispatchEvent(new Event('input'));e.dispatchEvent(new Event('change'));
+  },t);
+  await page.waitForFunction(t=>Number(document.querySelector('canvas')?.dataset.time)===t,t);
+  // Force just the airport image upload to return white. Repaint at the
+  // same timestamp and compare the displayed frame with a clean draw.
+  const result=await screen.evaluate((c:HTMLCanvasElement,id)=>{
+   const proto=CanvasRenderingContext2D.prototype,original=proto.drawImage;
+   const before=c.toDataURL();
+   let injected=0,failures=1;
+   proto.drawImage=function(this:CanvasRenderingContext2D,...args:Parameters<typeof original>){
+    const img=args[0];
+    if(injected<failures&&img instanceof HTMLImageElement&&img.src.endsWith('/'+id+'.webp')){
+     injected++;this.save();this.resetTransform();this.fillStyle='#fff';
+     this.fillRect(0,0,this.canvas.width,this.canvas.height);this.restore();return;
+    }
+    Reflect.apply(original,this,args);
+   } as typeof original;
+   try{
+    const slider=document.querySelector<HTMLInputElement>('#scrub')!;
+    const redraw=()=>slider.dispatchEvent(new Event('input'));
+    redraw();
+    const retried=injected===1&&c.toDataURL()===before;
+    // Both attempts fail on a different frame. Hold, then recover.
+    failures=3;slider.valueAsNumber+=.14;redraw();
+    const held=c.toDataURL()===before;
+    redraw();
+    return {injected,retried,held,resumed:c.toDataURL()!==before};
+   }finally{proto.drawImage=original}
+  },id);
+  expect(result,id).toEqual({injected:3,retried:true,held:true,resumed:true});
+ }
+});

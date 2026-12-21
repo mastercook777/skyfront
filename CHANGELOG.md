@@ -1,3 +1,7 @@
+## v0.5.463 — Campaign PV · P16
+
+- Stage both terminal views offscreen and keep the last frame if a white airport image persists through a redraw. No timing or audio changes.
+
 ## v0.5.462 — Campaign PV · P16
 
 - Fixed brief bright pulses under changing subtitles in the [director’s cut](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p16&view=film) and its Lifeline preview. Dialogue timing and effects are unchanged.

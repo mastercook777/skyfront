@@ -13,6 +13,24 @@ import {service,convoy} from './service';
 import {porthole,morning,contactDust,onDeck,consoleInsert,receive,strike} from './continuity';
 import {painted,wake} from './painted';
 import {enginePass,orePass,streetPass} from './industry';
+// Only the two terminal plates share this path. Composite them away
+// from the display and publish one opaque frame, including the captions.
+function terminalBuffer(display:HTMLCanvasElement){
+ const canvas=document.createElement('canvas');
+ canvas.width=display.width;canvas.height=display.height;
+ return canvas.getContext('2d',{alpha:false,willReadFrequently:true})!;
+}
+function whiteTerminal(c:C){
+ // Below the board, a horizontal strip always crosses the dark mullions
+ // and apron, even at the tightest zoom. Never read back the display.
+ const w=c.canvas.width;
+ const row=c.getImageData(0,Math.floor(c.canvas.height*.65),w,1).data;
+ let pale=0;
+ for(let i=0;i<row.length;i+=4){
+  if(row[i]>230&&row[i+1]>230&&row[i+2]>230)pale++;
+ }
+ return pale>.95*w;
+}
 function passStage(n:number,review:PlateReview){
  if(n===3||n===4)return passengerView(n,true);
  if(n===23)return convoy(review.image('voyager'));
@@ -141,6 +159,12 @@ export class Picture{
  private haze?:HTMLCanvasElement;
  private map?:ReturnType<typeof atlas>;
  private chart?:C;
+ private terminal?:C;
+ private releaseTerminal(){
+  if(!this.terminal)return;
+  this.terminal.canvas.width=0;
+  this.terminal=undefined;
+ }
  private dead=false;
  review?:PlateReview;
  private readonly revised=typeof location==='undefined'||!location.pathname.endsWith('/campaign-pv-studio.html')||
@@ -250,13 +274,17 @@ export class Picture{
    if(n===28)p=t<166?.25*smooth(t,163.68,166):(t-163)/12;
   }
   const route=!!this.review&&n===5&&t<railIn;
-  const c=this.c,stage=this.stage(n,route),r=this.renderer;
+  const stage=this.stage(n,route),r=this.renderer;
   if(n===5&&this.review){
    const shot=byId('05')!;
    p=route?(t-shot.start)/(railIn-shot.start):(t-railIn)/(shot.end-railIn);
   }
   if(director&&n===26&&p>.42)p=.42+.58*Math.min(1,(t-145.46)/5.46);
   if(r.getContext().isContextLost())throw Error('PV WebGL lost');
+  const pass=route?undefined:this.review?.get(n,p);
+  const terminal=finalCut&&pass&&(n===14||(n===22&&t<117.34));
+  if(!terminal)this.releaseTerminal();
+  const c=terminal?(this.terminal??=terminalBuffer(this.c.canvas)):this.c;
   c.save();c.scale(c.canvas.width/1600,c.canvas.height/900);
   c.fillStyle='#080e17';c.fillRect(0,0,1600,900);
   const plate=(key:Plate,x:number,y:number,w:number,h?:number,alpha=1)=>{
@@ -272,14 +300,21 @@ export class Picture{
    }
    c.save();c.globalAlpha=alpha;c.drawImage(im,x,y,w,h??w*im.height/im.width);c.restore();
   };
-  const pass=route?undefined:this.review?.get(n,p);
-  if(this.review&&c.canvas.dataset.shot!==String(n).padStart(2,'0'))this.review.retain(n);
+  if(this.review&&this.c.canvas.dataset.shot!==String(n).padStart(2,'0'))this.review.retain(n);
   const cold=n>=14&&n<=22&&n!==19;
   if(pass&&n!==9){
    if(n===2||n===3||n===4||n===23)morning(c,n,p,this.review!.image);
    else if(n===26&&p>=.42)onDeck(c,this.review!.image,p);
    else if((n===22&&t>=117.34)||n===24||n===25||(n===26&&p<.42))perform(c,n,t,this.review!.image,this.revised);
-   else if([7,12,14,22].includes(n))exposure(c,pass,n,p);
+   else if([7,12,14,22].includes(n)){
+    exposure(c,pass,n,p);
+    if(terminal&&whiteTerminal(c)){
+     // One same-time retry. If still blank, keep the last presentation
+     // while the audio and picture clock continue to the next tick.
+     exposure(c,pass,n,p);
+     if(whiteTerminal(c)){c.restore();return}
+    }
+   }
    else if(n===28&&p<.25)receive(c,pass,p);
    else painted(c,pass,n,p,n===17?this.review!.image('afterglow'):undefined);
   }
@@ -417,7 +452,7 @@ export class Picture{
    porthole(c,p,pass?smooth(t,17.23,17.99):0);c.restore();
   }
   if(n===3||n===4||n===16||pass&&(n===8||n===9))c.canvas.dataset.airframe=stage.world.getObjectByName('transport-shell')?.name??'missing';
-  else delete c.canvas.dataset.airframe;
+  else delete this.c.canvas.dataset.airframe;
   if(n===5&&!pass&&!route){c.fillStyle='#1c1b359f';c.fillRect(0,0,Math.max(0,1100-p*1710),900);light(c,1370,150,760,'#ffbf697e')}
   if(n===6&&pass&&p>.688&&p<.89){
    // Two tack welds on the mounting shoes, not the spinning fan.
@@ -612,9 +647,10 @@ export class Picture{
   // from the fist bump to the keys must not move it across the screen.
   subtitlesAt(c,subtitles,clock,!!pass&&n===25);
   c.restore();
+  if(terminal)this.c.drawImage(c.canvas,0,0);
  }
  dispose(){
-  this.dead=true;this.review?.dispose();
+  this.dead=true;this.review?.dispose();this.releaseTerminal();
   for(const im of this.images.values())im.removeAttribute('src');
   for(const image of this.trials.values())image.close();
   this.stages.forEach(s=>s.dispose());this.stages.clear();

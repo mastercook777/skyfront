@@ -4,7 +4,7 @@
 
 ## P16
 
-2026-12-21 · 0.5.462 · [P16](https://mastercook777.github.io/skyfront/pv-review/p16/) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p16) · [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p16)。七幕 28 镜，187 秒。P16 沿用 P15 的换气和录音时间，P15 仍可逐镜对照。战役默认入口不变。
+2026-12-21 · 0.5.463 · [P16](https://mastercook777.github.io/skyfront/pv-review/p16/) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p16) · [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p16)。七幕 28 镜，187 秒。P16 沿用 P15 的换气和录音时间，P15 仍可逐镜对照。战役默认入口不变。
 
 - 03 至 06 共用机外与舷窗的光线变化，以云层衔接铁路，补发动机与吊架间的定位件。
 - 10 至 15 让地图在交接前归位，最后一条航迹在断航点停下。先看清翻牌，再拉到与废墟同构的全景。海面增加分层降雨与雨点触水。
@@ -12,6 +12,7 @@
 - B3 沿用原选曲。减弱开场风声和 41、53 秒附近鸟鸣，保留首击前的留白与第七幕无线电。总线降低 2.3 dB，开关静音使用相同电平。字幕切换沿用正在播放的声音。
 - 复查镜号 05、14、21、22、25、26、28，含直接跳转、手机横屏、播放中换字幕、原画与人声单次 503 恢复、自然交接和跳过。旧版制作记录按当时的版本理解。
 - 横屏回归检查覆盖 11.30、50.19、62.56、64.81 秒。P16 字幕底色按播放时间渐变，换行与短停顿保持稳定，长停顿和关闭字幕时清除。用同帧开关字幕对比海面亮度，实机 Safari 仍待确认。
+- 第 14、22 镜的候机厅先离屏绘制，检查机坪横带，异常全白时同一时刻重画一次，仍白则沿用上一帧。切走释放缓冲。桌面和手机横屏模拟已检查单帧与连续故障、恢复和字幕。未复现手机自发白闪，待实机确认。
 
 ## 实时回看
 
