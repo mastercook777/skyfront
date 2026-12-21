@@ -1,3 +1,7 @@
+## v0.5.450 — Lifeline · Red Span Valley
+
+- [Play Mission 01](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=harbor). The west siding now has a clear road crossing and railway cottages. Distinct roofs, service yards, forest edges and exposed rock mark the route. The victory camera follows the final flight or cuts to the convoy before the wing salute. Existing saves, controls and approved radio remain intact.
+
 ## v0.5.449 — Campaign PV P11
 
 - [Track the aircraft from the cloud break](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3&shot=02) and [follow it from the port to the map](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3&shot=08). Refined freight, engine mounts, regional map transitions, cockpit reflections and caption placement. Kept the 175 s edit and audio.

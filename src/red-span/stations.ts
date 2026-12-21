@@ -1,24 +1,22 @@
 import * as T from 'three';
 import {Kit,cement,dark,glass,iron,orange,pearl,red,slate,white,keep,V} from './kit';
 import {ground,seed} from './land';
+import {roof} from './works';
 const rust=0xa65033,cyan=0x2a8088,yellow=0xf7b735,navy=0x2b5b75;
-const random=seed(451);
+
 function hall(k:Kit,x:number,z:number,w:number,d:number,h:number,paint:number,base=63){
- const {box,cyl}=k;
+ const {box}=k;
  keep(x,z,base+h+2,w*.51,d*.51);
  k.group([x,base,z],0,()=>{
   box(slate,0,0,0,w+2,2,d+2);box(white,0,h/2,0,w,h,d);box(paint,0,h*.35,0,w+.4,h*.49,d+.4);
   box(iron,0,h*.81,0,w+.46,1.87,d+.46);box(paint,0,h,0,w+1.66,1.5,d+1.86);
-  box(slate,0,h+.85,0,w-.7,.5,d-.7);
+  roof(k,x,z,w,d,h,paint);
   for(let s of [-1,1]){
    for(let a=-w/2+2;a<w/2;a+=5.6)box(cement,a,h*.5,s*(d/2+.32),.64,h,.78);
    for(let a=-w*.34;a<w*.42;a+=10){
     box(dark,a,3,s*(d/2+.5),6,6,.45);box(orange,a,6.5,s*(d/2+.8),7,.55,1.4)
    }
-   box(white,w*.21,h+2,s*d*.26,w*.23,2,d*.19);
-   for(let b of [0,1])cyl(dark,w*.21-2+b*4,h+3.15,s*d*.26,1.65,.44);
   }
-  for(let i=-.34*w;i<.01*w;i+=5)box(0x9cbbc0,i,h+1.36,0,2.9,.63,d*.7);
  });
 }
 function crane(k:Kit,x:number,y:number,z:number,yaw:number){
@@ -44,12 +42,21 @@ function tractor(k:Kit,x:number,z:number,col:number){
  k.group([x,64.36,z],0,()=>{
   box(iron,0,.91,0,11.5,.79,3);box(col,-1.5,2.65,0,8,2.95,3.18);
   box(white,4,2.31,0,3.25,2.78,3);box(glass,4.62,2.94,0,2.25,.97,3.1);
+  box(dark,5.57,2.93,0,.28,.98,2.84);box(slate,5.68,1.34,0,.38,.63,3.21);
+  box(iron,-1.6,4.16,0,7.76,.26,3.22);
+  for(const s of [-1,1]){
+   box(iron,3.36,2.97,s*1.54,.23,1.33,.2);
+   box(orange,4.23,1.77,s*1.54,1.97,.24,.14);
+   box(iron,5.33,3.12,s*1.76,.42,.78,.35);
+   box(cement,-5.24,2.57,s*1.58,.48,3.04,.17);
+   box(0xffefae,5.68,2.04,s*1.05,.25,.44,.54);
+  }
   for(let a of [-4,-2,4])cyl(dark,a,.76,0,.78,3.35,Math.PI/2);
   for(let i=-5;i<=2;i+=1.2)box(0x655f55,i,2.7,0,.08,2.6,3.22)
  })
 }
 export function freight(k:Kit,column=k){
- const {box,cyl,beam}=k;
+ const {box,cyl,beam}=k,random=seed(451);
  box(0x787f79,322,63,-38,210,1,156);
  for(let z of [-101,-57,-14,35])box(white,324,63.58,z,200,.1,.46);
  for(let x of [253,321,390])hall(k,x,-88,51,26,14,x===253?cyan:navy);
@@ -80,9 +87,9 @@ export function freight(k:Kit,column=k){
  for(let i=0;i<13;i++)tractor(column,-237-i*14,4.4,[cyan,rust,navy,0x988057][i%4]);
  for(let x of [-274,-323,-372])hall(k,x,-26,35,21,11,0x537780);
  for(let i=0;i<11;i++){
-  const x=-414+i*16;box(iron,x,64,25,15,1.5,4);box(i%3?rust:navy,x,67,25,15,4.8,4.2)
+  const x=-414+i*16;if(Math.abs(x+366)<17)continue;box(iron,x,64,25,15,1.5,4);box(i%3?rust:navy,x,67,25,15,4.8,4.2)
  }
- for(let z of [23,27])box(dark,-334,63.45,z,180,.48,.48);
+ for(let z of [23,27])for(const [x,w] of [[-401,46],[-309,90]])box(dark,x,63.52,z,w,.48,.48);
  for(let x of [-234,-273,-309]){
   for(let z of [-11,10])box(white,x,70,z,.69,13,.69);
   box(slate,x,76,0,.79,.63,22);box(cyan,x,75,0,1.2,3,10)

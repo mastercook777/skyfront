@@ -12,12 +12,16 @@ export {Sentries} from './red-span/sentries';
 export {flightHud} from './red-span/flight-hud';
 export {orders} from './red-span/orders';
 export {ValleyBattle} from './red-span/operation';
+export {approach,crossingShot,crossingDuration} from './red-span/crossing-shot';
 export {FlightFocus} from './red-span/clearance';
 import {type Point,type ScenarioGround} from './map';
 import {Kit,blocks,white,orange,iron} from './red-span/kit';
 import {ground,heights,clamp,cable,viaductHeight} from './red-span/land';
 import {buildRoads,roads,crossings,paved} from './red-span/crossings';
 import {landscape} from './red-span/landscape';
+import {GroundShade} from './red-span/ground-detail';
+import {settlement} from './red-span/settlement';
+import {yards} from './red-span/works';
 import {woods} from './red-span/woods';
 import {freight,industry,highwatch} from './red-span/stations';
 import {incident} from './red-span/incident';
@@ -46,9 +50,15 @@ export function build(scene:T.Scene){
  scene.add(world);world.add(column);
  heights.set(pristine);roads.fill(300);blocks.length=0;
  buildRoads(k);
- const animate=landscape(world,true);
- woods(world);crossings(k);freight(k,trucks);industry(k);trucks.bake(false);
+ const shade=new GroundShade(),animate=landscape(world,true,shade);
+ woods(world,shade);settlement(k,shade);yards(k,shade);
+ shade.slab(world,322,63.54,-38,210,156,0x81847f);
+ shade.slab(world,461,24.28,362,235,169,0x94897b);
+ shade.slab(world,-324,63.15,-27,154,30,0x928775);
+ crossings(k);freight(k,trucks);industry(k);trucks.bake(false);
  const towers=highwatch(k,world),smoke=incident(world,k);
+ for(const b of blocks)shade.structure(b.x,b.z,b.r*2,b.d*2,Math.max(0,b.y-ground(b.x,b.z)));
+ for(const x of [245,277,308])shade.structure(x,-47,29,33,8);
  // Make the supply column readable below the player, with running lights
  // down both sides and a flashing amber beacon on the lead cab.
  const lamps=new Kit(column);
@@ -57,11 +67,16 @@ export function build(scene:T.Scene){
   for(const side of [-1,1]){
    lamps.box(0xfff1a5,x+5.72,66.03,4.4+side*1.14,.28,.75,.56);
    lamps.box(0xff4316,x-5.61,66,4.4+side*1.21,.31,.58,.49);
-   lamps.box(white,x-1.7,68.51,4.4+side*1.23,7.7,.13,.26);
+   lamps.box(white,x-1.7,68.67,4.4+side*1.23,7.7,.13,.26);
   }
-  lamps.box(i%3===0?orange:white,x-1.8,68.57,4.4,1.35,.11,3.08);
+  lamps.box(i%3===0?orange:white,x-1.8,68.71,4.4,1.35,.11,3.08);
  }
  lamps.bake(false);
+ // Gloved hands come out of the passenger windows as the escort passes.
+ const wave=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),12);
+ const hand=new T.Object3D();
+ wave.frustumCulled=false;wave.visible=false;column.add(wave);
+ for(let i=0;i<12;i++)wave.setColorAt(i,new T.Color(i%2?0xfbf1cf:0xf2922e));
  // A brake wave ripples back from the cab when the road is cut.
  const brakes=new T.InstancedMesh(new T.BoxGeometry(.64,1.12,.83),new T.MeshBasicMaterial({color:0xff3412}),26);
  brakes.frustumCulled=false;column.add(brakes);
@@ -152,7 +167,7 @@ export function build(scene:T.Scene){
   const lead=d?.battle?.lead??leadStart;
   const stop=d?.battle?.beat==='intercept',go=d?.battle?.beat==='exit';
   const age=d?.battle?.seconds??0;
-  studs.visible=!!d?.battle?.escort;
+  studs.visible=!!d?.battle?.escort&&d.outcome!=='won';
   if(studs.visible){
    for(let i=0;i<52;i++){
     const n=Math.floor(i/2);
@@ -173,6 +188,18 @@ export function build(scene:T.Scene){
    }
    brakes.instanceMatrix.needsUpdate=true;
   }
+  wave.visible=travel>19;
+  if(wave.visible)for(let j=0;j<6;j++){
+   const rise=T.MathUtils.smoothstep(travel,19+j*1.55,26+j*1.55),a=.68*Math.sin(1.49*travel-j*2.3);
+   for(let i=0;i<2;i++){
+    const length=i?1.89:.84;
+    hand.position.set(-233-14*j-Math.sin(a)*length*rise,67.28+Math.cos(a)*length*rise,5.91+.55*rise);
+    hand.scale.set(i?.69:.52,i?.75:1.78,.55).multiplyScalar(Math.max(.001,rise));
+    hand.rotation.z=a;hand.updateMatrix();wave.setMatrixAt(j*2+i,hand.matrix);
+   }
+   wave.instanceMatrix.needsUpdate=true;
+  }
+  beacon.visible=d?.outcome!=='won';
   beacon.material.color.setHex(stop?0xff4412:go?0x60fff4:0xffbf35);
   beacon.scale.setScalar(.67+.48*(1+Math.sin(t*11)));
   column.position.x=(lead-leadStart)*scale+travel*((-8-escortEnd)*scale/50);
