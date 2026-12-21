@@ -10172,6 +10172,102 @@
         "p04-r14-ash-horizon/report.json": "e81c452b3d2dc2d623bdd9ca29e70e947893f2e0090a75d45dfd9b6cbcc04962"
       },
       "publishedAt": "2026-12-21T01:42:38.337986+00:00"
+    },
+    {
+      "version": {
+        "id": "P04-R15-ASH-AIRWAY",
+        "label": "PV · Ash · 第五幕 · 航路战争",
+        "run": 50713973143,
+        "report": "p04-r15-ash-airway/report.json",
+        "items": [
+          {
+            "id": "ash.airway.act5",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第五幕 · 航路战争",
+            "scene": "ash.airway",
+            "sceneLabel": "第五幕 · 航路战争",
+            "eventId": "ash.airway",
+            "text": "The year was A.E. seventy-six. History would remember it as… the Airway War. The first Aero Frames helped build our cities. They carried our supplies. They even saved lives. Now, they had become the most powerful weapons of our time. And I… I was one of the pilots who flew them.",
+            "files": {
+              "clean": "p04-r15-ash-airway/ash.airway.act5-clean.mp3",
+              "radio": "p04-r15-ash-airway/ash.airway.act5-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 22.2,
+              "radio": 22.2
+            },
+            "seconds": 22.13,
+            "maxSeconds": 65,
+            "source_revision": "p04-r15-ash-airway",
+            "reviewable": true
+          }
+        ],
+        "comparisons": [
+          {
+            "id": "ash.airway.bridge",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第四幕 → 第五幕",
+            "scene": "ash.airway",
+            "sceneLabel": "第四幕 → 第五幕",
+            "eventId": "ash.airway",
+            "text": "It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone. / The year was A.E. seventy-six. History would remember it as… the Airway War. The first Aero Frames helped build our cities. They carried our supplies. They even saved lives. Now, they had become the most powerful weapons of our time. And I… I was one of the pilots who flew them.",
+            "files": {
+              "clean": "p04-r15-ash-airway/ash.airway.bridge-clean.mp3",
+              "radio": "p04-r15-ash-airway/ash.airway.bridge-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 42.096,
+              "radio": 42.096
+            },
+            "seconds": 42.03,
+            "maxSeconds": 65,
+            "source_revision": "p04-r15-ash-airway",
+            "reviewable": false,
+            "secondStart": 19.9
+          },
+          {
+            "id": "ash.horizon.act4",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第四幕 · 已选版",
+            "scene": "ash.horizon",
+            "sceneLabel": "第四幕 · 裂痕",
+            "eventId": "ash.horizon",
+            "text": "It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+            "files": {
+              "clean": "p04-r14-ash-horizon/ash.horizon.act4-clean.mp3",
+              "radio": "p04-r14-ash-horizon/ash.horizon.act4-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 18.0,
+              "radio": 18.0
+            },
+            "seconds": 17.95,
+            "maxSeconds": 65,
+            "source_revision": "p04-r14-ash-horizon",
+            "reviewable": false
+          }
+        ]
+      },
+      "assets": {
+        "p04-r14-ash-horizon/ash.horizon.act4-clean.mp3": "0b4ef758d5d921e31410e60a624aecbc2f70d86972853730feb19d530ed68f17",
+        "p04-r14-ash-horizon/ash.horizon.act4-radio.mp3": "a795ba8fe4b66bc5a000e4c8431bf672923264abd5ea4f104e0d471f0c85fb13",
+        "p04-r15-ash-airway/ash.airway.act5-clean.mp3": "7236a8db1c1039064142e3b4ad74c8bb7f06655c9264511943bd48d5b9a35823",
+        "p04-r15-ash-airway/ash.airway.act5-radio.mp3": "9c1ec058ca5ed1432dfc34dd9e8e3aca753496c6452dabb3a881f7286b404487",
+        "p04-r15-ash-airway/ash.airway.bridge-clean.mp3": "deff9bfc845c69c4acdc14486668c0bb2074a933c67b44e472201aea15a83a68",
+        "p04-r15-ash-airway/ash.airway.bridge-radio.mp3": "5f791736bb819ca50e588f36e022eba3a251ddf0a29c269b0ec740b351b3ed6e",
+        "p04-r15-ash-airway/manifest.json": "4fa97b319a3e60cd9f992a1bd347c0b53b2869ee48a18064f4a50aafeebb10bd",
+        "p04-r15-ash-airway/report.json": "d3e8e9fde8b546f359c8df3ea8a1dcf69b67435e3b09e8d6ef4fd2fde7c285a7"
+      },
+      "publishedAt": "2026-12-21T02:31:44.012128+00:00"
     }
   ]
 }

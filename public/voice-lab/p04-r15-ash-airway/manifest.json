@@ -1,0 +1,328 @@
+{
+  "revision": "P04-R15-ASH-AIRWAY",
+  "reference": "ash.horizon.act4",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "openai/whisper-base.en": "911407f4214e0e1d82085af863093ec0b66f9cd6"
+  },
+  "lines": [
+    "The year was A.E. seventy-six.",
+    "History would remember it as…",
+    "the Airway War.",
+    "The first Aero Frames helped build our cities.",
+    "They carried our supplies.",
+    "They even saved lives.",
+    "Now, they had become",
+    "the most powerful weapons of our time.",
+    "And I…",
+    "I was one of the pilots who flew them."
+  ],
+  "selected": [
+    {
+      "seed": 26150112,
+      "guide": "ash.r6.wonder.part",
+      "cue": "The year was A. E. seventy-six.",
+      "asr": "The year was AE76.",
+      "match": 0.9860137701034546,
+      "hz": 124.23089410326126,
+      "entry": 129.4512528494036,
+      "ending": 106.19892449785604,
+      "seconds": 2.14,
+      "rests": [],
+      "score": 11.800187194312104
+    },
+    {
+      "seed": 26150131,
+      "guide": "ash.r6.wonder.part",
+      "cue": "History would remember it as... the Airway War.",
+      "asr": "History would remember it as The Airway War.",
+      "match": 0.9852815270423889,
+      "hz": 126.38748351162215,
+      "entry": 121.6646217376583,
+      "ending": 139.15571018604783,
+      "seconds": 2.96,
+      "rests": [
+        [
+          127,
+          189
+        ]
+      ],
+      "score": 11.862990972904068
+    },
+    {
+      "seed": 26150151,
+      "guide": "ash.r6.wonder.part",
+      "cue": "The first Aero Frames helped build our cities. They carried our supplies. They even saved lives.",
+      "asr": "The first arrow frames helped build our cities. They carried our supplies. They even saved lives.",
+      "match": 0.9913040399551392,
+      "hz": 132.36135200956784,
+      "entry": 158.1277753655184,
+      "ending": 127.09490520648885,
+      "seconds": 5.23,
+      "rests": [
+        [
+          225,
+          245
+        ],
+        [
+          365,
+          385
+        ]
+      ],
+      "score": 11.90099631137556
+    },
+    {
+      "seed": 26150171,
+      "guide": "ash.r6.wonder.part",
+      "cue": "Now... they had become the most powerful weapons of our time.",
+      "asr": "Now, they had become the most powerful weapons of our time.",
+      "match": 0.9907416105270386,
+      "hz": 127.49749443172298,
+      "entry": 117.33205007302476,
+      "ending": 107.50288808649984,
+      "seconds": 4.74,
+      "rests": [
+        [
+          86,
+          211
+        ]
+      ],
+      "score": 11.961121876438956
+    },
+    {
+      "seed": 26150193,
+      "guide": "ash.r6.wonder.part",
+      "cue": "And I... I was one of the pilots who flew them.",
+      "asr": "And I... I was one of the pilots who flew them.",
+      "match": 0.9885095953941345,
+      "hz": 136.11577210284895,
+      "entry": 121.59873568485357,
+      "ending": 141.17065413889944,
+      "seconds": 3.12,
+      "rests": [
+        [
+          39,
+          147
+        ]
+      ],
+      "score": 11.490873195803974
+    }
+  ],
+  "picture": [
+    95.14,
+    97.73,
+    100.85,
+    106.23,
+    114.15
+  ],
+  "trials": [
+    {
+      "seed": 26150112,
+      "guide": "ash.r6.wonder.part",
+      "cue": "The year was A. E. seventy-six.",
+      "asr": "The year was AE76.",
+      "match": 0.9860137701034546,
+      "hz": 124.23089410326126,
+      "entry": 129.4512528494036,
+      "ending": 106.19892449785604,
+      "seconds": 2.14,
+      "rests": [],
+      "score": 11.800187194312104
+    },
+    {
+      "seed": 26150113,
+      "guide": "ash.r6.wonder.part",
+      "cue": "The year was A E, seventy-six.",
+      "asr": "The year was AE76.",
+      "match": 0.9849851727485657,
+      "hz": 131.24338353325777,
+      "entry": 137.0344447027857,
+      "ending": 128.81126965918713,
+      "seconds": 2.29,
+      "rests": [],
+      "score": 11.750031621183467
+    },
+    {
+      "seed": 26150131,
+      "guide": "ash.r6.wonder.part",
+      "cue": "History would remember it as... the Airway War.",
+      "asr": "History would remember it as The Airway War.",
+      "match": 0.9852815270423889,
+      "hz": 126.38748351162215,
+      "entry": 121.6646217376583,
+      "ending": 139.15571018604783,
+      "seconds": 2.96,
+      "rests": [
+        [
+          127,
+          189
+        ]
+      ],
+      "score": 11.862990972904068
+    },
+    {
+      "seed": 26150132,
+      "guide": "ash.r6.wonder.part",
+      "cue": "History would remember it as… the Airway War.",
+      "asr": "History would remember it as the airway war.",
+      "match": 0.9836788177490234,
+      "hz": 111.52443743232092,
+      "entry": 127.0603962009894,
+      "ending": 110.58255038324674,
+      "seconds": 2.45,
+      "rests": [],
+      "score": 11.72966574987917
+    },
+    {
+      "seed": 26150151,
+      "guide": "ash.r6.wonder.part",
+      "cue": "The first Aero Frames helped build our cities. They carried our supplies. They even saved lives.",
+      "asr": "The first arrow frames helped build our cities. They carried our supplies. They even saved lives.",
+      "match": 0.9913040399551392,
+      "hz": 132.36135200956784,
+      "entry": 158.1277753655184,
+      "ending": 127.09490520648885,
+      "seconds": 5.23,
+      "rests": [
+        [
+          225,
+          245
+        ],
+        [
+          365,
+          385
+        ]
+      ],
+      "score": 11.90099631137556
+    },
+    {
+      "seed": 26150152,
+      "guide": "ash.r6.wonder.part",
+      "cue": "The first Aero Frames helped build our cities, they carried our supplies... they even saved lives.",
+      "asr": "The first arrow frames helped build our cities. They carried our supplies. They even saved lives.",
+      "match": 0.9920340180397034,
+      "hz": 131.60672976458937,
+      "entry": 142.8374668418828,
+      "ending": 134.33554911724846,
+      "seconds": 5.49,
+      "rests": [
+        [
+          239,
+          259
+        ],
+        [
+          384,
+          404
+        ]
+      ],
+      "score": 11.893547648595137
+    },
+    {
+      "seed": 26150171,
+      "guide": "ash.r6.wonder.part",
+      "cue": "Now... they had become the most powerful weapons of our time.",
+      "asr": "Now, they had become the most powerful weapons of our time.",
+      "match": 0.9907416105270386,
+      "hz": 127.49749443172298,
+      "entry": 117.33205007302476,
+      "ending": 107.50288808649984,
+      "seconds": 4.74,
+      "rests": [
+        [
+          86,
+          211
+        ]
+      ],
+      "score": 11.961121876438956
+    },
+    {
+      "seed": 26150172,
+      "guide": "ash.r6.wonder.part",
+      "cue": "Now, they had become the most powerful weapons of our time.",
+      "asr": "Now, they had become the most powerful weapons of our time.",
+      "match": 0.9913560748100281,
+      "hz": 123.6136531412582,
+      "entry": 128.5959581171452,
+      "ending": 105.71970134577623,
+      "seconds": 3.48,
+      "rests": [
+        [
+          49,
+          91
+        ]
+      ],
+      "score": 11.713650019449013
+    },
+    {
+      "seed": 26150191,
+      "guide": "ash.r6.wonder.part",
+      "cue": "And I... I was one of the pilots who flew them.",
+      "asr": "And I, I was one of the pilots who flew them.",
+      "match": 0.9876648187637329,
+      "hz": 144.2052063464296,
+      "entry": 129.90421231041512,
+      "ending": 124.31809074816083,
+      "seconds": 3.04,
+      "rests": [
+        [
+          51,
+          126
+        ]
+      ],
+      "score": 11.38953096804693
+    },
+    {
+      "seed": 26150193,
+      "guide": "ash.r6.wonder.part",
+      "cue": "And I... I was one of the pilots who flew them.",
+      "asr": "And I... I was one of the pilots who flew them.",
+      "match": 0.9885095953941345,
+      "hz": 136.11577210284895,
+      "entry": 121.59873568485357,
+      "ending": 141.17065413889944,
+      "seconds": 3.12,
+      "rests": [
+        [
+          39,
+          147
+        ]
+      ],
+      "score": 11.490873195803974
+    }
+  ],
+  "starts": [
+    0.0,
+    2.59,
+    5.71,
+    11.09,
+    19.01
+  ],
+  "secondStart": 19.9,
+  "measured": {
+    "p04-r15-ash-airway/ash.airway.act5-clean.mp3": {
+      "lufs": -19.22,
+      "dbtp": -3.16
+    },
+    "p04-r15-ash-airway/ash.airway.bridge-clean.mp3": {
+      "lufs": -19.2,
+      "dbtp": -3.15
+    },
+    "p04-r15-ash-airway/ash.airway.act5-radio.mp3": {
+      "lufs": -19.32,
+      "dbtp": -3.17
+    },
+    "p04-r15-ash-airway/ash.airway.bridge-radio.mp3": {
+      "lufs": -19.21,
+      "dbtp": -3.17
+    }
+  },
+  "sha256": {
+    "p04-r14-ash-horizon/ash.horizon.act4-clean.mp3": "0b4ef758d5d921e31410e60a624aecbc2f70d86972853730feb19d530ed68f17",
+    "p04-r15-ash-airway/ash.airway.act5-clean.mp3": "7236a8db1c1039064142e3b4ad74c8bb7f06655c9264511943bd48d5b9a35823",
+    "p04-r15-ash-airway/ash.airway.bridge-clean.mp3": "deff9bfc845c69c4acdc14486668c0bb2074a933c67b44e472201aea15a83a68",
+    "p04-r14-ash-horizon/ash.horizon.act4-radio.mp3": "a795ba8fe4b66bc5a000e4c8431bf672923264abd5ea4f104e0d471f0c85fb13",
+    "p04-r15-ash-airway/ash.airway.act5-radio.mp3": "9c1ec058ca5ed1432dfc34dd9e8e3aca753496c6452dabb3a881f7286b404487",
+    "p04-r15-ash-airway/ash.airway.bridge-radio.mp3": "5f791736bb819ca50e588f36e022eba3a251ddf0a29c269b0ec740b351b3ed6e"
+  },
+  "status": "Voice Lab only"
+}
