@@ -1,3 +1,7 @@
+## v0.5.456 — Lifeline · direct field entry
+
+- [Play Mission 01](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=clite). Go straight from briefing or replay to flight control. Only a live handoff from the 3D hangar carries a launch into the campaign.
+
 ## v0.5.455 — Lifeline · Vanguard launch
 
 - [Play Mission 01](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=clite). The first sortie and replays use the current Vanguard for both the deck launch and the exterior shot. Keep the existing skip and flight handoff.

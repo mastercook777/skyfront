@@ -23,7 +23,6 @@ export const calls={
 export class LifelineField{
  readonly save:Save;
  readonly replay:boolean;
- readonly launch:boolean;
  private stage:ReturnType<typeof checkpoint>;
  director!:Director;
  readonly radio?:InstanceType<Valley['ValleyComms']>;
@@ -44,7 +43,6 @@ export class LifelineField{
  constructor(private scope:SceneScope,scene:T.Scene,private game:HTMLElement,route:URL,readonly valley?:Valley){
   const s=current();if(!s||!['launch','field','home'].includes(s.step))throw Error('No active deployment');
   this.save=s;this.replay=s.step==='home';
-  this.launch=s.step==='launch'||route.searchParams.has('replay');
   this.stage=this.replay?(route.searchParams.has('retry')?checkpoint('hold',s.report):checkpoint()):s.safe;
   if(valley){
    this.instruments=valley.flightHud(game,scope,this.target,this.hud,scene);
