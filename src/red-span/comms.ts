@@ -131,11 +131,12 @@ export class ValleyComms{
   if(!id||this.closed||this.paused)return;
   const row=dialogue[id],p=this.panel;
   this.active={line:id,area,start:t,position:0};
-  const name=id==='answer'?(zh?'东货站':'EAST FREIGHT'):names[row.speaker][zh?1:0];
+  const station=id==='answer'||id==='defense';
+  const name=station?(zh?'东货站':'EAST FREIGHT'):names[row.speaker][zh?1:0];
   const body=zh?row.zh:row.text;
   this.caption=name+' / '+body;
   p.querySelector('b')!.textContent=name;
-  p.querySelector('small')!.textContent=id==='answer'?'ONLINE':channels[row.speaker];
+  p.querySelector('small')!.textContent=id==='answer'?'ONLINE':id==='defense'?'RED SPAN':channels[row.speaker];
   p.querySelector('span')!.textContent=body;
   p.dataset.line=id;p.dataset.area=area;p.dataset.mood=row.mood;
   p.dataset.visual='signal';delete p.dataset.cel;p.hidden=false;
@@ -202,10 +203,13 @@ export class ValleyComms{
   if((line==='answer'||line==='hear')&&!d.powered||
      (line==='lift'||line==='call')&&cargo>0||
      (line==='escort'||line==='cabs')&&b.beat!=='convoy'||
+     line==='defense'&&(!d.powered||b.beat!=='stand'||d.wave!==1)||
      line==='trucks'&&(hp<=30||b.beat!=='exit'))this.stop();
   this.advance(d.elapsed);
   if(!this.active){
+   const incoming=b.dispatch.incoming;
    const line=this.flow.field({
+    wave:d.wave,bridgeAge:incoming?.via==='bridge'?incoming.age:undefined,
     elapsed:d.elapsed,beat:b.beat,moving:b.moving,remaining:escortEnd-b.lead,team:d.waiting.length===3,
     seats:capacity-cargo,empty:cargo===0,rescued:d.rescued,powered:d.powered,
     distance:dist(p,d.pad),blocked:hp<=30

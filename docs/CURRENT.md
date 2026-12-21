@@ -1,4 +1,4 @@
-# Current handoff — v0.5.446
+# Current handoff — v0.5.447
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -12,7 +12,7 @@ Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [
 
 ## Campaign priorities · 2026-12-21
 
-[Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=relay) · [Timing](modules/lifeline-cues.md). Build, 959 tests and scripted two-lift victory passed. [08B](https://mastercook777.github.io/skyfront/lifeline-script/d02.html?listen=defense) pending listening. Phone playthrough and Mission 02 remain open.
+[Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=watch) · [Timing](modules/lifeline-cues.md). [08B](https://mastercook777.github.io/skyfront/lifeline-script/d02.html?listen=defense) approved and integrated. Scripted victory with six rescued, one first-wave warning and all 13 recordings played. Phone playthrough and Mission 02 remain open.
 
 ## PV · departure music review · 2026-12-21
 

@@ -1,3 +1,7 @@
+## v0.5.447 — Lifeline · East Freight
+
+- [Play Red Span](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=watch). The rescued operator calls for support once as the first dropships approach. The approved 08B take follows the lead aircraft even when the attack is delayed.
+
 ## v0.5.446 — Campaign PV P10
 
 - [Hear all seven acts](https://mastercook777.github.io/skyfront/pv-review/p10/skyfront-p10.mp4). Train sound starts on the viaduct. Recut the physical effects to the engine lift, escorts, right arm, actors and cockpit. [Studio without music](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&listen=scene) keeps the selected voices. The film carries only air and effects.

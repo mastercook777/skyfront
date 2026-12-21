@@ -4,7 +4,7 @@ import type {Line} from './dialogue';
 export type Moment={
  beat:NonNullable<Director['battle']>['beat']; elapsed:number; moving:boolean; remaining:number;
  team:boolean; powered:boolean; rescued:number; seats:number; distance:number; empty:boolean;
- blocked:boolean;
+ blocked:boolean; wave:number; bridgeAge?:number;
 };
 
 // Only completed lines can unlock a later reply.
@@ -65,6 +65,12 @@ export class Exchanges{
     if(!this.sent.has('answer'))return this.take('answer');
     if(this.heard.has('answer'))return this.take('hear');
    }
+  }
+  // Follow the aircraft, including any delayed launch. Leave time for
+  // the 3.28 s warning before touchdown at 4.2 s. Never queue it late.
+  if(f.beat==='stand'&&f.wave===1&&f.powered&&f.rescued>=6&&
+     f.bridgeAge!==undefined&&f.bridgeAge>=.30&&f.bridgeAge<=.65){
+   return this.take('defense');
   }
   // At 3.65 m/s the leader has 4–6 s left after the ambush. A stopped
   // convoy, an unresolved ambush or a late recovery cannot open this call.
