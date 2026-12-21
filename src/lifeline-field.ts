@@ -20,6 +20,9 @@ export const calls={
  airlift:'Get infantry across Red Span. Secure the freight terminal.',
  hold:'They’re coming down the valley. Keep the road open!'
 };
+// A replay has no durable checkpoint. Carry only its own phase tally
+// across a retry, never the first clear's full mission report.
+let replayRetry:Save['safe']|undefined;
 export class LifelineField{
  readonly save:Save;
  readonly replay:boolean;
@@ -43,7 +46,8 @@ export class LifelineField{
  constructor(private scope:SceneScope,scene:T.Scene,private game:HTMLElement,route:URL,readonly valley?:Valley){
   const s=current();if(!s||!['launch','field','home'].includes(s.step))throw Error('No active deployment');
   this.save=s;this.replay=s.step==='home';
-  this.stage=this.replay?(route.searchParams.has('retry')?checkpoint('hold',s.report):checkpoint()):s.safe;
+  this.stage=this.replay?(route.searchParams.has('retry')&&replayRetry?replayRetry:checkpoint()):s.safe;
+  replayRetry=undefined;
   if(valley){
    this.instruments=valley.flightHud(game,scope,this.target,this.hud,scene);
    this.focus=new valley.FlightFocus();
@@ -70,7 +74,7 @@ export class LifelineField{
   if(!this.replay)persist({...this.save,step:'field',safe:this.stage});
   if(this.valley)Object.assign(pilot,this.stage.phase==='arrival'?this.valley.west:this.stage.phase==='hold'||this.director.second?hub:this.valley.contact);
   else Object.assign(pilot,{x:this.stage.phase==='arrival'?-54:this.stage.phase==='intervention'?-32:this.stage.phase==='airlift'?-34:-5,z:0});
-  this.game.querySelector('#returnTitle')!.textContent=this.replay?'END REPLAY ›':'WITHDRAW TO TITLE ›';
+  this.game.querySelector('#returnTitle')!.textContent=this.replay?(zh?'结束回放 ›':'END REPLAY ›'):(zh?'撤出并返回标题 ›':'WITHDRAW TO TITLE ›');
  }
  exit(){transitionTo(this.replay?HUB:TITLE);}
  canLoad(p:Point){if(this.valley)return !this.director.battle?.locked&&this.director.waiting.some(u=>dist(p,u.root.position)<=3.1);return dist(p,rally)<=3.1&&['airlift','hold'].includes(this.director.phase);}
@@ -97,7 +101,10 @@ export class LifelineField{
     retry.closest('article')!.classList.add('signal-lost');
     retry.classList.add('mission-action');
     battleAudio.play('capture',p,.33,.65);
-    retry.focus();retry.onclick=()=>transitionTo(FIELD+(this.replay?'&retry=hold':''));
+    retry.focus();retry.onclick=()=>{
+     if(this.replay)replayRetry=this.stage;
+     transitionTo(FIELD+(this.replay?'&retry=hold':''));
+    };
     restart.onclick=()=>{if(!this.replay)persist({...this.save,step:'field',safe:checkpoint()});transitionTo(FIELD);};quit.onclick=()=>this.exit();
    }else{
     const result=this.replay?this.save:victory({...this.save,step:'field',safe:this.stage},d.stats);

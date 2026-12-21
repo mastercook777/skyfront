@@ -1,3 +1,4 @@
+import {campaignRelease} from '../campaign-release';
 import {director,extended,breathing,pictureTime,directorRoute,directorGain,cabinGain,cabinOffset} from './director';
 import {acts,ashStart,memoryStart,visionsStart,horizonStart,airwayStart,type AshReview,type Shot} from './edit';
 import {calls,conformVoice,crewGain} from './voice-edit';
@@ -65,9 +66,9 @@ export class ReviewStems{
  private endedNarration?:string;
  private endedRadio=new Set<string>();
  private index=-1;
- private score=selectedScore();
+ private score:Score=campaignRelease?'b3':selectedScore();
  private requested=this.score;
- private review=ashReview(location);
+ private review:AshReview=campaignRelease?7:ashReview(location);
  select(score:Score,s:Shot){
   this.requested=score;
   this.index=-1;

@@ -1,3 +1,4 @@
+import {campaignRelease,chinese} from './campaign-release';
 import {bounded,fetchOpeningAudio,decodeAssetImage,prewarmHub} from './asset-network';
 // Title CSS is embedded in the release HTML by Vite.
 import {landscapeSurface,logicalDelta} from './immersive';
@@ -67,12 +68,21 @@ selectReviewLogo(!production&&logoReviewQuery.get('logo')==='c'?1:0);
 logoReviewButtons.forEach((button,i)=>button.onclick=()=>selectReviewLogo(i));
 
 const campaignPreview=production&&logoReviewQuery.get('campaignPreview')==='1';
+if(campaignRelease&&campaignPreview){
+ const row=document.createElement('div');row.className='title-option-row';
+ row.innerHTML='<span>CAMPAIGN</span><button type="button">'+(chinese?'English':'简体中文')+'</button>';
+ row.querySelector('button')!.onclick=()=>{
+  const url=new URL(location.href);url.searchParams.set('lang',chinese?'en':'zh');
+  location.replace(url.href);
+ };
+ $('title-option-status').before(row);
+}
 if(campaignPreview){
  const start=$<HTMLAnchorElement>('title-start'),campaign=start.cloneNode(true) as HTMLAnchorElement;
- campaign.id='title-campaign';campaign.href=logoReviewQuery.has('storyEntry')?'./lifeline.html':'./hangar.html?campaignPrep=1&view=operation';campaign.querySelector('.title-action-label')!.textContent='CAMPAIGN';
+ campaign.id='title-campaign';campaign.href=logoReviewQuery.has('storyEntry')?'./lifeline.html':'./hangar.html?campaignPrep=1&view=operation';campaign.querySelector('.title-action-label')!.textContent=chinese?'战役':'CAMPAIGN';
  // Cloned SVG gradients need unique IDs and local references.
  for(const node of campaign.querySelectorAll<HTMLElement>('[id]')){const old=node.id;node.id='campaign-'+old;for(const el of campaign.querySelectorAll('*'))for(const a of Array.from(el.attributes))if(a.value.includes('url(#'+old+')'))el.setAttribute(a.name,a.value.replaceAll('url(#'+old+')','url(#campaign-'+old+')'));}
- start.querySelector('.title-action-label')!.textContent='FREE PLAY';start.classList.remove('primary');start.classList.add('secondary');start.before(campaign);stage.dataset.campaignPreview='true';
+ start.querySelector('.title-action-label')!.textContent=chinese?'自由对战':'FREE PLAY';start.classList.remove('primary');start.classList.add('secondary');start.before(campaign);stage.dataset.campaignPreview='true';
 }
 if(logoReviewQuery.has('storyEntry'))void import('./lifeline-pad').then(m=>m.menuPad(scope,$('title-menu')));
 const titleLogo=$('title-logo'),titleMenu=Array.from(document.querySelectorAll<HTMLElement>('#title-menu a, #title-menu button'));

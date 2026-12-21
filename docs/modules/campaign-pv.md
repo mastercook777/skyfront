@@ -4,6 +4,8 @@
 
 ## P16
 
+v0.6.0 正式战役由普通入口内部选用 187 秒 P16、R23 组合及 B3。第 28 镜经现役 3D 出击进入红桥河谷。Studio 和历史审阅入口保留各自的选择及存档边界。
+
 2026-12-21 · 0.5.464 · [P16](https://mastercook777.github.io/skyfront/pv-review/p16/) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p16) · [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p16)。七幕 28 镜，187 秒。P16 沿用 P15 的换气和录音时间，P15 仍可逐镜对照。战役默认入口不变。
 
 - 03 至 06 共用机外与舷窗的光线变化，以云层衔接铁路，补发动机与吊架间的定位件。

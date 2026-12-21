@@ -1,0 +1,69 @@
+/* Campaign glass sits inside the existing P33 bridge. */
+#wayfarer {
+ position:absolute;left:28%;top:18%;width:34%;z-index:4;pointer-events:auto;
+ color:#eefaff;font:600 clamp(12px,min(1.45cqw,3.3cqh),23px)/1.2 Arial,sans-serif;
+ background:linear-gradient(112deg,#081e2dee,#0c3042cf);padding:1.1em 1.4em;
+ clip-path:var(--cp-cut);border-left:3px solid #70e3ff;
+ box-shadow:inset 0 1px #87e7ffab,inset 0 -1px #87e7ff73;
+ animation:wayfarer-arrive .65s both;
+}
+@keyframes wayfarer-arrive{from{opacity:0;translate:0 7%}}
+#wayfarer header,#wayfarer div{display:flex;justify-content:space-between;align-items:center;text-transform:uppercase;font-size:.84em;letter-spacing:.06em}
+#wayfarer header b{color:#91f6c2}
+#wayfarer h2{font:italic 900 1.52em/1 var(--cp-display);margin:.54em 0 .27em}
+#wayfarer p{margin:.5em 0 .8em;color:#b3d7e6;font-size:.95em}
+#wayfarer p b{color:white}
+#wayfarer div{border-top:1px solid #84cbef6e;padding:.7em 0;color:#cceafb}
+#wayfarer strong{color:#ffcb77;font-size:1.3em}
+#wayfarer #life-replay{display:block;width:100%;min-height:38px;margin:0;padding:.67em .5em;background:#0c263bbb;border:1px solid #719eae;color:#ceecff;font:700 .93em Arial;cursor:pointer}
+#wayfarer #life-replay:hover{background:#255270}
+#hangar[data-wayfarer] #hub-deck{
+ position:absolute;inset:0;width:100%;height:100%;padding:0;z-index:55;display:block;
+ box-sizing:border-box;isolation:isolate;border:0;clip-path:none;pointer-events:auto;
+ color:#effaff;background:#081620;overflow:hidden;
+ font:600 clamp(12px,min(1.45cqw,3.2cqh),24px)/1.26 Arial,sans-serif;
+}
+#hangar[data-wayfarer] #hub-deck[hidden],#wayfarer[hidden]{display:none!important}
+#inspection,#inspection canvas,#inspection:after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#inspection{background:linear-gradient(#233945,#6c8793)}
+#inspection:after{content:"";background:linear-gradient(90deg,#041320ed,#07162299 21%,transparent 36% 58%,#091522e0 78%),linear-gradient(#06141ee6,transparent 21% 76%,#060f1cef)}
+#hangar[data-wayfarer] #hub-deck :where(header,footer,aside,nav,.manifest){position:absolute;left:3%;right:3%}
+#hangar[data-wayfarer] #hub-deck :is(header,footer){display:flex;align-items:center;justify-content:space-between;height:14%;gap:.8em}
+#hangar[data-wayfarer] #hub-deck header{top:0;border-bottom:1px solid #b1dfff54;font:italic 900 1.43em var(--cp-display);letter-spacing:.025em}
+#hangar[data-wayfarer] #hub-deck footer{bottom:0;border-top:1px solid #b1dfff54}
+#hangar[data-wayfarer] #hub-deck button{cursor:pointer;touch-action:manipulation;border:1px solid #6999b6;background:linear-gradient(115deg,#264459ed,#112b3dec);color:white;clip-path:var(--cp-cut);padding:.5em .85em;font:bold 1em Arial;min-height:clamp(35px,8.4cqh,68px)}
+#hangar[data-wayfarer] #hub-deck :is(button:hover,button:focus-visible){filter:brightness(1.35);border-color:white}
+#hangar[data-wayfarer] #hub-deck button:disabled{cursor:default;opacity:.67}
+#hangar[data-wayfarer] #hub-deck[data-page=confirm] button:disabled{opacity:1}
+#hangar[data-wayfarer] #hub-deck #hub-deck-cancel{font-size:1.36em;padding:0 .5em;min-width:44px}
+#hangar[data-wayfarer] #hub-deck nav{top:16%;width:23%;height:68%;display:grid;grid-template-rows:repeat(3,minmax(1.1em,.48fr) 1fr 1fr);gap:.52cqh}
+#hangar[data-wayfarer] #hub-deck nav button{padding:.16em .8em;min-height:0;text-align:left}
+#hangar[data-wayfarer] #hub-deck button[aria-pressed=true]{border-left:4px solid #84faff;background:linear-gradient(115deg,#126a93,#17405a);color:#fff}
+#hangar[data-wayfarer] #hub-deck nav i{float:right;color:#ffce75}
+#hangar[data-wayfarer] #hub-deck small{color:#aedbf0;font-size:.83em;letter-spacing:.09em;text-transform:uppercase;align-self:center}
+#hangar[data-wayfarer] #hub-deck aside{top:18%;left:68%;height:64%;padding:.92em 1em;background:linear-gradient(120deg,#193343eb,#101e2ff7);clip-path:var(--cp-cut);border-top:2px solid #81ddff;display:flex;flex-direction:column;box-sizing:border-box}
+#hangar[data-wayfarer] #hub-deck aside small{align-self:start}
+#hangar[data-wayfarer] #hub-deck .points{display:flex;justify-content:space-between;align-items:center;margin-bottom:1em;border-bottom:1px solid #9ecce951;padding-bottom:.7em}
+#hangar[data-wayfarer] #hub-deck .points b{color:#ffcf7a;font-size:1.45em}
+#hangar[data-wayfarer] #hub-deck h2{font-size:1.28em;line-height:1.04;margin:.55em 0 .2em;color:#fff}
+#hangar[data-wayfarer] #hub-deck p{margin:.18em 0 .65em;color:#c8e4ee}
+#hangar[data-wayfarer] #hub-deck button[data-mod]{margin-top:auto;background:linear-gradient(110deg,#ffcc81,#efa24f);color:#192735}
+#hangar[data-wayfarer] #hub-deck aside span{min-height:1.2em;color:#a4f2d4;text-align:center;margin-top:.45em}
+#hangar[data-wayfarer] #hub-deck footer button{min-width:24%;background:linear-gradient(110deg,#246885,#154364)}
+#hangar[data-wayfarer] #hub-deck .manifest{inset:18% 12%;padding:2.5cqh 3cqw;background:#193043;border-top:2px solid #51c9ef;overflow:auto}
+#hangar[data-wayfarer] .manifest div{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em}
+#hangar[data-wayfarer] .manifest button{display:flex;align-items:center;gap:1em}
+#hangar[data-wayfarer] .manifest img{width:clamp(32px,4cqw,75px)}
+@media(prefers-reduced-motion:reduce){#wayfarer{animation:none}}
+
+#hangar[data-wayfarer] #wayfarer{overflow:visible;clip-path:none;top:21%;left:26%;width:28%;border-left-color:#53c7eb}
+#wayfarer .rescue-route{position:absolute;left:100%;top:0;height:100%;width:79%;background:linear-gradient(90deg,#0c3042ce,transparent);pointer-events:none}
+#wayfarer .lift-trail{animation:lift-trail 5s linear infinite}
+@keyframes lift-trail{to{stroke-dashoffset:-60}}
+#hangar[data-wayfarer][data-ui=mr] .mr-strip #hub-deck-edit small:before{display:none}
+#hangar[data-wayfarer][data-ui=mr] .mr-strip #hub-deck-edit small{font-size:clamp(9px,2.35cqh,15px)}
+#hangar[data-wayfarer][data-ui=mr] .mr-strip #info-detail{font-size:clamp(10px,2.3cqh,17px);line-height:1.2;color:#a9d6e9}
+#hangar[data-wayfarer] #wayfarer #life-replay{background:#102d42a8;border:1px solid #558099;color:#c6eaff;font-size:.85em;min-height:38px;padding:.5em .2em;box-shadow:none;justify-content:center;letter-spacing:0}
+#hangar[data-wayfarer] #wayfarer #life-replay:after{display:none}
+#hangar[data-wayfarer] #wayfarer #life-replay:hover{background:#2d536b}
+@media(prefers-reduced-motion:reduce){#wayfarer .lift-trail{animation:none}}

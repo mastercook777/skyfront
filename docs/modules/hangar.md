@@ -1,5 +1,9 @@
 # Carrier Command Hub
 
+## Campaign · Wayfarer
+
+After Lifeline, wayfarer.ts supplies the bridge route projection, roster and research controls. The primary action opens Vanguard inspection. refit-camera.ts borrows the P33 bay canvas, lights and production rig. The camera clips foreground lift structures during inspection. Selection highlights use temporary materials on the original articulated meshes. Restore materials, batching, scissor and canvas ownership on exit. Confirmed SIM tests return to the bay. Standard-kit replay starts from the bridge. Keep this branch separate from Free Play and the preparation demo.
+
 ## VF-02 BASTION · Flight Deck cut-in 01 · 2026-12-17
 
 [Review](https://mastercook777.github.io/skyfront/hangar.html?departure=1&board=1&pilot=bastion&rev=368). Select SORTIE to run the full rehearsal. Tap to pause, seek or replay the three shots. Switch to fighter before starting for the short deck entry. This standalone review loads the existing VF-02 rig, the approved pilot and arm plates under public/bastion-departure and the approved P03 Rose R7 and pilot R5 radio files. Rose uses fresh mouth marks. At release minus 1.79 s the veteran answers, lifting his eyes before his head. At minus 0.60 s the glove takes up the lever. The camera gives the wider wing fences extra room. The panel, alarm, deck and launch beats remain shared. The producer accepted Cut-in 01 on 2026-12-17. Keep this seekable board for separate shot review. Production carries VF-02 into battle via the runtime module.

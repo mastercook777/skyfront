@@ -1,9 +1,10 @@
+import {campaignRelease} from '../campaign-release';
 import {director,changes,extended,presentationTime} from './director';
 import cut from './cut.json';
 import {finalWindows} from './voice-edit';
 // R1 is a duration-only projection of the same approved text and shot IDs.
 const added:Record<string,number>={'07':1,'08':2,'11':1,'12':2,'13':1,'18':1,'28':2};
-export const legacy=typeof location!=='undefined'&&new URLSearchParams(location.search).get('cut')==='165';
+export const legacy=!campaignRelease&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('cut')==='165';
 export function project(r1:boolean){
  if(!r1)return cut;
  let cursor=0;
@@ -24,7 +25,7 @@ export function pictureCut(){
   ...s,name:i===0?'航线与东方矿区':s.name,start:boundaries[i-1]??s.start,end:boundaries[i]??s.end
  }))});
 }
-export const paintedCut=!legacy&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('plates')==='1';
+export const paintedCut=campaignRelease||!legacy&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('plates')==='1';
 export function directorCut(){
  return pictureCut().map(a=>({...a,shots:a.shots.map((s,i)=>({...s,
   start:presentationTime(changes[s.id]??s.start),end:presentationTime(changes[a.shots[i+1]?.id]??s.end),

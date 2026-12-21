@@ -1,16 +1,17 @@
+import {campaignRelease} from './campaign-release';
 import {newCampaign,recordMissionResult,snapshot,validateProfile,type Profile} from './campaign-progress';
 
 export const LIFE_KEY='skyfront.campaign.lifeline-review.v1';
 export const VALLEY_KEY='skyfront.campaign.lifeline-valley.v2';
-export const valleyReview=typeof location!=='undefined'&&new URL(location.href).searchParams.get('preview')==='lifeline-valley';
+export const valleyReview=campaignRelease||typeof location!=='undefined'&&new URL(location.href).searchParams.get('preview')==='lifeline-valley';
 export const valleyChinese=valleyReview&&new URL(location.href).searchParams.get('lang')==='zh';
 // A fresh director's cut can be played from Title without replacing the earlier review.
-const cut=valleyReview?new URL(location.href).searchParams.get('cut'):null;
+const cut=campaignRelease?'clite':valleyReview?new URL(location.href).searchParams.get('cut'):null;
 export const radioCut=cut==='clite'||cut==='yard'||cut==='harbor'||cut==='watch'||cut==='radio'||cut==='relay';
 const journalSuffix=cut==='clite'?'.clite':cut==='yard'?'.yard':cut==='harbor'?'.harbor':cut==='watch'?'.watch':cut==='relay'?'.relay':radioCut?'.radio':cut==='signal'?'.signal':cut==='bearing'?'.bearing':cut==='dispatch'?'.dispatch':cut==='rescue'?'.rescue':'';
 export const PV_KEY='skyfront.campaign.lifeline-pv.v1';
 // The runtime preserves the outer URL across story, battle, replay, Hub and SIM.
-export const pvReview=typeof location!=='undefined'&&new URL(location.href).searchParams.get('preview')==='lifeline-pv';
+export const pvReview=campaignRelease||typeof location!=='undefined'&&new URL(location.href).searchParams.get('preview')==='lifeline-pv';
 export const TITLE='./sortie.html?mode=game&preview=title&campaignPreview=1';
 export const HUB='./hangar.html?campaignPrep=1&life=1&view=operation';
 export const FIELD='./game.html?life=1';
@@ -74,8 +75,9 @@ export class Journal{
 }
 // The three-shot screening starts with Unit 072. Its temporary journal never
 // overwrites either a normal campaign or a complete PV review.
-export const screening=pvReview&&new URL(location.href).searchParams.get('cut')==='handoff';
-const journal=screening?new Journal(()=>sessionStorage,PV_KEY+'.handoff'):
+export const screening=!campaignRelease&&pvReview&&new URL(location.href).searchParams.get('cut')==='handoff';
+export const CAMPAIGN_JOURNAL='skyfront.campaign.wayfarer.v1';
+const journal=campaignRelease?new Journal(undefined,CAMPAIGN_JOURNAL):screening?new Journal(()=>sessionStorage,PV_KEY+'.handoff'):
  new Journal(undefined,valleyReview?VALLEY_KEY+journalSuffix:pvReview?PV_KEY:LIFE_KEY);
 export const current=()=>journal.read();
 export function persist(s:Save){
@@ -84,7 +86,7 @@ export function persist(s:Save){
  if(!warning){
   const button=document.createElement('button');button.id='life-unsaved';
   button.style.cssText='position:fixed;bottom:3%;left:22%;width:56%;z-index:2147483646;background:#70361d;color:white;border:1px solid #ffaf67;padding:10px';
-  button.textContent='NOT SAVED · Storage unavailable or changed. Keep this tab open. RETRY';
+  button.textContent=valleyChinese?'未存档 · 存储不可用或记录已改变，请保留此页。重试':'NOT SAVED · Storage unavailable or changed. Keep this tab open. RETRY';
   button.onclick=()=>{if(journal.retry())button.remove();};
   document.documentElement.append(button);
  }

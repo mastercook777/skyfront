@@ -1,3 +1,4 @@
+import {campaignRelease} from './campaign-release';
 import {productionCommsProfile} from './comms-profile';
 import {SceneScope} from './scene-scope';
 import {captureHub} from './hub-transition';
@@ -37,7 +38,7 @@ function hint(route:URL){
  const scene=destination(route);if(!scene)return;
  void prepare(scene).then(p=>{
   const fromHub=root.dataset.runtimeScene==='hub'&&(scene==='battle'||scene==='harbor');
-  const fromFilm=root.dataset.runtimeScene==='story'&&(scene==='battle'||scene==='hub')&&new URL(location.href).searchParams.get('preview')==='lifeline-pv';
+  const fromFilm=root.dataset.runtimeScene==='story'&&(scene==='battle'||scene==='hub');
   if(fromHub||fromFilm){void warmStyles(scene,p).catch(()=>{});return;}for(const s of p.styles){if(!s.href||document.head.querySelector('link[data-runtime-hint="'+s.href+'"]'))continue;const link=document.createElement('link');link.rel='prefetch';link.href=s.href;link.dataset.runtimeHint=s.href;document.head.append(link);}}).catch(()=>{});
 }
 async function loadStyles(p:Presentation){
@@ -97,7 +98,7 @@ function departureCover(owner:SceneScope,rail?:SceneScope['pvRail']){
  return {cover,remove};
 }
 // Direct review mounts the real Hub, then uses its existing single-document handoff.
-const reviewLife=['lifeline','lifeline-valley','lifeline-pv'].includes(new URL(location.href).searchParams.get('preview')??'');
+const reviewLife=campaignRelease||['lifeline','lifeline-valley','lifeline-pv'].includes(new URL(location.href).searchParams.get('preview')??'');
 const reviewCampaign=reviewLife||new URL(location.href).searchParams.get('preview')==='campaign';
 const reviewDeparture=new URL(location.href).searchParams.get('preview')==='bastion';
 async function navigate(route:URL){

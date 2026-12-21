@@ -145,3 +145,22 @@ it('P16 keeps the P15 clock and closes the visor performance in both rests',asyn
   for(const track of [en,zh])expect(validate(studioLines(track,7)).length).toBe(track.length);
  }finally{vi.unstubAllGlobals();vi.resetModules()}
 });
+
+it('binds the final film, valley and C-Lite to a clean player URL only',async()=>{
+ vi.stubGlobal('location',new URL('https://example.org/skyfront/'));
+ try{
+  vi.resetModules();
+  const {playerEntry,campaignRelease}=await import('../campaign-release');
+  const {finalCut}=await import('./director');
+  const {acts,shots,paintedCut}=await import('./edit');
+  const {valleyReview,pvReview,radioCut,screening,CAMPAIGN_JOURNAL,PV_KEY,LIFE_KEY,VALLEY_KEY}=await import('../lifeline-save');
+  expect([campaignRelease,finalCut,paintedCut,pvReview,valleyReview,radioCut]).toEqual(Array(6).fill(true));
+  expect(screening).toBe(false);
+  expect(acts).toHaveLength(7);expect(shots).toHaveLength(28);expect(shots.at(-1)?.end).toBe(187);
+  expect(playerEntry(new URL('index.html?lang=zh',location.href))).toBe(true);
+  for(const path of ['?preview=campaign','?preview=lifeline-pv','?preview=lifeline-valley&cut=clite','?preview=lifeline','campaign-pv-studio.html','game.html']){
+   expect(playerEntry(new URL(path,location.href))).toBe(false);
+  }
+  expect([PV_KEY,LIFE_KEY,VALLEY_KEY+'.clite']).not.toContain(CAMPAIGN_JOURNAL);
+ }finally{vi.unstubAllGlobals();vi.resetModules()}
+});

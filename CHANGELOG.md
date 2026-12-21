@@ -1,3 +1,9 @@
+## v0.6.0 — Lifeline and the return to Wayfarer
+
+- Start Campaign from Title with the final P16 prologue, linked 3D launch and C-Lite Red Span rescue. Free Play remains separate.
+- Resume checkpoints and pending reports. First clear opens field command, support units and 1 RP.
+- Inspect Vanguard in the service bay, research and fit modules, edit the lineup, test the build in SIM or replay Lifeline with the standard kit.
+
 ## v0.5.464 — Campaign PV · Terminal board
 
 - Hold the [departures board](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p16&view=film&shot=14) still through the cancellations. Reuse fixed lettering and stop per-frame changes to hidden fullscreen controls.

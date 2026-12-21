@@ -1,3 +1,4 @@
+import {campaignRelease} from '../campaign-release';
 // Explicit director's cut. The old Studio, game defaults, lab and R1 keep
 // their own edit. The same query travels from Studio into the PV sandbox.
 export function directorRoute(url:Pick<Location,'pathname'|'search'>){
@@ -6,9 +7,9 @@ export function directorRoute(url:Pick<Location,'pathname'|'search'>){
   q.get('lab')!=='grounded'&&q.get('ash')==='r23'&&
   (url.pathname.endsWith('/campaign-pv-studio.html')||q.get('preview')==='lifeline-pv');
 }
-export const director=typeof location!=='undefined'&&directorRoute(location);
+export const director=campaignRelease||typeof location!=='undefined'&&directorRoute(location);
 
-export const finalCut=director&&new URLSearchParams(location.search).get('edition')==='p16';
+export const finalCut=campaignRelease||director&&new URLSearchParams(location.search).get('edition')==='p16';
 export const breathing=finalCut||director&&new URLSearchParams(location.search).get('edition')==='p15';
 export const extended=breathing||director&&new URLSearchParams(location.search).get('edition')==='p14';
 

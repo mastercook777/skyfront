@@ -2,11 +2,13 @@
 
 [Narrative](../narrative/README.md) owns lore. [Development record](https://mastercook777.github.io/skyfront/campaign-development.html) owns evidence. The following December 19–20 planning and F0 notes describe the baseline before v0.5.414. Producer review is pending.
 
-## Campaign priorities · producer decision 2026-12-21
+## Production · 0.6.0 · 2026-12-22
 
-- **P0** Finish Lifeline on phones with light event-driven comms. Prioritize handling, readability, difficulty and pacing. Begin Mission 02 to test the first real post-refit sortie. Preserve the shared controls and accepted valley layout.
-- **P1** Extract reusable mission events, reinforcement and radio handling from concrete needs. Plan the first chapter and evaluate variety over three to five consecutive missions.
-- **P2** Add bespoke scenes and assets where chapter pacing warrants them. Mission voice budgets are working estimates, not quotas. [Lifeline closeout and Mission 02 comparison](../narrative/LIFELINE.md).
+Open [Skyfront](https://mastercook777.github.io/skyfront/) and choose Campaign. The player document binds the final P16 edit and the C-Lite valley independently of Studio defaults. Use Title → Options → Campaign to switch subtitle and mission language. The initial 3D deployment uses the existing flight-deck link once. Skipping the prologue, resuming a field checkpoint and replaying enter the field directly. Skipping the deck hands off through its own existing link.
+
+The versioned Wayfarer journal owns first-clear progress, the pending debrief and refit. A clear records the actual report, Field Command, four additional unit types, six research choices and 1 RP together. The debrief button advances to home. Research consumes RP once. Equipping and removing are free. Confirmed SIM builds use the story snapshot. Replaying Lifeline always uses the original standard kit, and a replay retry carries its own in-memory phase record. Preserve other storage keys, including older review journals. Unsupported records remain untouched.
+
+The Wayfarer bridge shows the first crossing, rescue route and remaining RP. Its service view moves the same R4.3 canvas into the inspection panel and restores the bridge camera on close. Never start a second renderer. Free Play and review routes retain their original configuration. This release ends with the first return. Second mission planning is deferred.
 
 ## Lifeline · preserve the shared campaign runtime
 

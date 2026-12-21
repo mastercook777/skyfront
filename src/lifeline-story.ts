@@ -40,7 +40,7 @@ export function mountStory(scope:SceneScope,route:URL,film?:string){
  const save=current(),root=document.createElement('main');root.id='life-story';document.body.append(root);
  const go=(url:string)=>scope.later(()=>transitionTo(url),0);
  if(!save){
-  root.innerHTML='<article>Campaign save unavailable or incompatible. Your data is unchanged.<br><a href="./workspace.html">SAVE OPTIONS</a> · <a href="'+TITLE+'">TITLE</a></article>';
+  root.innerHTML='<article>'+(zh?'战役存档无法读取或版本不兼容。原记录已保留。':'Campaign save unavailable or incompatible. Your data is unchanged.')+'<br><a href="'+TITLE+'">'+(zh?'返回标题':'TITLE')+'</a></article>';
   menuPad(scope,root);return;
  }
  if(save.step==='home'){go(HUB);return;}
@@ -60,6 +60,7 @@ export function mountStory(scope:SceneScope,route:URL,film?:string){
   const fallback=()=>{if(scope.active)chartIntro(scope,root,save,go)};
   // Keep the existing skippable chart local if the edit chunk cannot load.
   root.innerHTML='<article>072 &nbsp; / &nbsp; CONNECTING…</article><button data-back>SKIP ›</button>';
+  if(zh)root.querySelector('button')!.textContent='跳过 ›';
   let claimed=false;
   const launch=(cut:'deck'|'skip'='skip')=>{
    if(!scope.active)return;
