@@ -25,7 +25,7 @@ const acting:Record<number,string>={
  18:'纪年落定 · 战争名称延续至救援画面',
  5:'云上航线交汇 · 切东方运矿列车',
  19:'五指合拢 · 液压起重 / 吊索接力后伸手',
- 20:'右手锁握 · 反打右肩 / 瞄准与后坐',
+ 20:'右手锁握 · 同侧拉开 / 伸臂与后坐',
  21:'跑道触地 · 视线转入候机厅',
  23:'回忆 · 航母甲板和两翼护航',
  27:'赤桥断路 · 车队滞留西岸',
@@ -45,7 +45,7 @@ export function setup(s:Shot,review=false){
   if(review&&s.id==='24'&&id==='CG13')return {...a,version:'PV-P6',source:'双人正反打与碰拳'};
   if(review&&s.id==='26'&&id==='RIG')return {...a,version:'PV-P8',source:'Vanguard 机库整备与受电'};
   if(review&&s.id==='19'&&id==='RESCUE')return {...a,version:'PV-P7',source:'吊索接力与手掌分离'};
-  if(review&&s.id==='20'&&id==='RIG')return {...a,version:'PV-P8',source:'工程机改装型 · 右肩承力与反打'};
+  if(review&&s.id==='20'&&id==='RIG')return {...a,version:'PV-P9',source:'工程机改装型 · 右臂连续瞄准'};
   if(review&&acting[+s.id]&&['CG12','CG13','CG14','CG15','RIG','RESCUE'].includes(id)&&!(id==='RIG'&&s.id==='26'))
    return {...a,version:[19,25].includes(+s.id)?'PV-P2':'PV-P3',source:id.startsWith('CG')?'分帧演出 · 待审':'机械手近摄 · 待审',fallback:'本镜原剪辑'};
   if(review&&(id.startsWith('CG')||id==='FIELD'))return {...a,version:['CG04','CG08','CG12'].includes(id)?'PV-R2':'PV-P1',source:'原画候选 · 待审',fallback:'本镜原剪辑'};

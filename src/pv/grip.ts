@@ -31,9 +31,9 @@ export function motion(army:boolean,t:number){
  const barrel=.23*(1-aim)-.042*aim-.126*recoil;
  const squeeze=army?smooth(t,109.36,gripTiming.fire)*(1-smooth(t,109.91,110.28)):0;
  return {p,near,grip,travel,up,reach,recoil,load,turn,barrel,squeeze,
-  x:army?2.6*travel+recoil:.52*(1-reach)+3.64*lift,
-  y:army?-.62*travel+.14*recoil:-1.55*(1-reach)+6.05*lift-.08*load,
-  z:army?-1.9*travel:-2.3*(1-reach),
+  x:army?-3.65*travel+.72*recoil:.52*(1-reach)+3.64*lift,
+  y:army?1.15*travel+.14*recoil:-1.55*(1-reach)+6.05*lift-.08*load,
+  z:army?1.2*travel:-2.3*(1-reach),
   roll:army?roll+(half+barrel-roll)*settle:roll,
   yaw:army?-.26*(1-settle):-.26-.49*lift,
   pitch:army?-.19+.19*settle:-.19-.22*(1-reach)+.1*load,
@@ -108,7 +108,7 @@ function digits(s:Stage,palm:T.Group,color:number,army:boolean){
 function wrist(s:Stage,root:T.Group,color:number,light:number){
  const bearing=group(root,0,-1.04),arm=group(bearing,0,1.04);
  const {box,tube,beam}=s;
- // Back of the metacarpals, now visible in the reverse angle.
+ // Back of the metacarpals.
  const dorsal=group(root);dorsal.scale.z=-1;
  s.plate(dorsal,color,0,-.02,.322,2.19,1.89,.129);
  s.plate(dorsal,gunmetal,0,-.082,.391,1.77,1.13,.112);
@@ -181,11 +181,9 @@ function girder(s:Stage){
 }
 
 // Civilian recovery chassis. The work lights, crane eyes, rubber bumpers
-// and survey optic survive the addition of field armour and a shoulder shoe.
-function conversion(s:Stage,cradle:T.Group){
- // The barrel aims along -X. The machine's right shoulder sits on
-  // the -Z side of the sternum. Keep the hand and trigger rig intact.
- const hull=group(cradle,2.5,-.57,4.54),head=group(hull,0,4.11,.42);
+// and survey optic survive the addition of field armour.
+function conversion(s:Stage){
+ const hull=group(s.world),head=group(hull,0,4.11,.42);
  hull.name='recovery-chassis';head.name='sighting-head';
  const ochre=0xd59830,old=0xe7bc58,enamel=0xccc5af,fatigues=0x535958;
  const {plate,box,orb,beam,tube}=s;
@@ -267,14 +265,17 @@ function conversion(s:Stage,cradle:T.Group){
   const x=rand(i+64)*3.84-1.92;
   box(hood,i%2?0x82532c:old,x,-.09+.31*rand(i+76),2.023,.023+.148*rand(i+84),.018,.018,0,0,.37*rand(i+324));
  }
- return (m:ReturnType<typeof motion>)=>{
-  hull.rotation.set(.03,-pi+1.04+.16*(1-m.travel),.055-.59*m.barrel,'YXZ');
-  head.rotation.set(.062+.13*m.travel+.03*m.recoil, .26*m.travel,-.024,'YXZ');
+ const aim=(m:ReturnType<typeof motion>)=>{
+  const afterFire=5*m.p-(gripTiming.fire-106);
+  const brace=smooth(m.p,.22,.62),kick=smooth(afterFire,0,.165)*(1-smooth(afterFire,.17,.87));
+  hull.rotation.set(.03+.14*brace-.068*kick,-.54-.44*brace+.082*kick,.04+.058*brace-.064*kick,'YXZ');
+  head.rotation.set(.12+.17*brace-.10*m.travel+.04*kick,-.28-.36*brace+.17*m.travel,-.024-.06*brace,'YXZ');
   eye.rotation.y=-.11*(1-m.travel);
  };
+ return {hull,aim};
 }
 
-function cannon(s:Stage,palm:T.Group){
+function cannon(s:Stage,palm:T.Group,bearing:T.Group){
  const g=group(palm,0,.22,.85),{box,tube,plate}=s;
  g.name='rifle';
  const butt=group(g,0,-1.34,0),neck=group(g,0,1.37,0);
@@ -304,19 +305,12 @@ function cannon(s:Stage,palm:T.Group){
  plate(g,gasket,.03,3.15,0,2.01,.42,.59);
  tube(g,gunmetal,-.26,3.51,0,.32,2.66,0,half);
  tube(g,-0xff8031,-1.605,3.51,0,.268,.061,0,half);
- // Rear stock, recoil guide and a ribbed magazine sit outboard of the hand.
- plates(s,g,3.31,2.14,0,2.44,1.05,.96,gunmetal);
- plates(s,g,4.51,1.89,0,.72,1.82,1.27,0x56697d);
- plate(g,gasket,4.86,1.89,0,.21,1.73,1.31);
- tube(g,gasket,3.22,1.57,0,.14,2.43,0,half);
- for(let i=0;i<7;i++)box(g,titanium,2.56+i*.198,2.25,.503,.12,.06,.042);
- // The long stock docks in a sprung socket. Keep the same bearing through
- // the macro shot and let the counterstroke reach the armoured shoulder.
- const cradle=group(g,4.97,1.93,0);cradle.name='shoulder';
+ // A compact counterweight clears the wrist throughout extension.
+ plates(s,g,2.57,2.28,0,.57,1.31,1.19,gunmetal);
+ for(let i=0;i<3;i++)plate(g,titanium,2.44+i*.145,2.28,0,.061,1.35,1.24);
+ const {hull,aim}=conversion(s);
  const ivory=0xb8af98,navy=0x484f50;
- plate(cradle,gasket,.45,0,0,.98,2.34,1.92);
- for(let i=0;i<6;i++)plate(cradle,gunmetal,.1+i*.147,0,0,.08,2.12,2.03);
- const deltoid=group(cradle,2.32,0,-.18);deltoid.name='right-shoulder';
+ const deltoid=group(hull,-4.72,.34,-.37);deltoid.name='right-shoulder';
  tube(deltoid,gasket,0,0,0,2.12,3.25,half);
  for(const k of sides){
   const pauldron=group(deltoid,.21,1.21,k*1.41);
@@ -332,7 +326,10 @@ function cannon(s:Stage,palm:T.Group){
   for(const x of [-1.71,1.63])pin(s,pauldron,x,.5,.435,.085);
  }
  plate(deltoid,navy,.16,2.31,0,4.39,.96,3.13,0,0,-.17);
- const bicep=group(deltoid,0,-.07,-.33);bicep.rotation.z=.239;
+ const bicep=group(deltoid);
+ bearing.name='right-wrist';
+ group(bicep,0,-5.39).name='right-elbow';
+ group(bearing,0,-9.8).name='fore-end';
  tube(bicep,gunmetal,0,-2.89,0,1.02,5.38);
  for(let j=0;j<6;j++)tube(bicep,gasket,0,-1.05-j*.237,0,1.11,.135);
  plates(s,bicep,0,-3.65,0,2.36,2.35,2.21,ivory);
@@ -340,17 +337,6 @@ function cannon(s:Stage,palm:T.Group){
  tube(bicep,gasket,0,-5.39,0,1.35,2.23,half);
  tube(bicep,titanium,0,-5.39,1.13,.92,.31,half);
  tube(bicep,gunmetal,0,-5.39,1.33,.76,.16,half);
- const reverse=group(g);reverse.scale.z=-1;
- plate(reverse,0x586c7c,-.94,2.33,.67,5.91,1.37,.085);
- plate(reverse,0x899395,1.42,2.26,.65,1.76,1.49,.15);
- plate(reverse,gunmetal,-1.13,2.37,.808,3.44,.84,.113);
- for(let i=0;i<11;i++)box(reverse,gasket,-2.54+i*.263,2.38,.876,.144,.61,.041,0,0,.27);
- plate(reverse,0x84939d,-3.4,2.25,.769,1.24,1.62,.114);
- for(const x of [-3.87,-2.98,.9,1.96])for(const y of [1.74,2.8])pin(s,reverse,x,y,.842,.084);
- for(let i=0;i<3;i++)box(reverse,bronze,1.1+i*.234,2.33,.811,.15,.56,.06,0,0,-.24);
- for(let i=0;i<7;i++)box(reverse,titanium,2.56+i*.198,2.25,.51,.12,.06,.042);
- plate(reverse,titanium,4.51,1.89,.619,.59,1.68,.104);
- const aim=conversion(s,cradle);
  const mag=group(g,-3.01,1.56,0);mag.rotation.z=-.18;
  plates(s,mag,0,-.96,0,1.25,2.12,1.01,0x455263);
  plate(mag,gasket,0,-1.96,0,1.37,.32,1.12);
@@ -378,8 +364,19 @@ function cannon(s:Stage,palm:T.Group){
   const {grip,recoil,roll,barrel,squeeze}=m;
   g.rotation.z=barrel-roll;
   g.position.z=.86+1.29*(1-smooth(t,106,106.28));
-  cradle.position.x=4.97+2.18*(1-smooth(t,107.33,108.77))-.22*recoil;
   aim(m);
+  // Solve the hinge in world space. The shoulder belongs to the chassis,
+  // the wrist to the hand. Both links meet even when the slide kicks back.
+  const shoulder=new T.Vector3(11.55+.22*recoil,1.1+.21*smooth(m.p,.24,.65),-2.4);
+  hull.position.copy(shoulder).sub(deltoid.position.clone().applyQuaternion(hull.quaternion));
+  const wrist=bearing.position.clone().applyQuaternion(palm.quaternion).add(palm.position);
+  const axis=shoulder.clone().sub(wrist),distance=axis.length();
+  axis.normalize();
+  const down=new T.Vector3(0,-1,0),bend=down.clone().projectOnPlane(axis).normalize();
+  const along=(9.8**2+distance**2-5.39**2)/(2*distance);
+  const elbow=wrist.clone().addScaledVector(axis,along).addScaledVector(bend,Math.sqrt(Math.max(0,9.8**2-along**2)));
+  bearing.quaternion.copy(palm.quaternion).invert().multiply(new T.Quaternion().setFromUnitVectors(down,elbow.clone().sub(wrist).normalize()));
+  bicep.quaternion.copy(hull.quaternion).invert().multiply(new T.Quaternion().setFromUnitVectors(down,elbow.sub(shoulder).normalize()));
   trigger.rotation.z=.03+.25*squeeze;
   lock.position.x=.24+.43*grip;
   rail.position.x=.81*recoil;
@@ -392,7 +389,7 @@ export function grasp(army:boolean){
  const color=army?0xb4ac91:0xe8b34d;
  const bearing=wrist(s,palm,color,army?0xe29e39:0x96f6fb);
  const flex=digits(s,palm,color,army);
- const weapon=army?cannon(s,palm):null;
+ const weapon=army?cannon(s,palm,bearing):null;
  const steel=army?null:girder(s);
  palm.name='working-palm';
  if(steel)steel.name='rescue-steel';
@@ -416,7 +413,7 @@ export function grasp(army:boolean){
   const t=army?106+5*p:100+6*p,m=motion(army,t);
   palm.position.set(m.x,m.y,m.z);
   palm.rotation.set(m.pitch,m.yaw,m.roll,'ZYX');
-  bearing.rotation.z=army?.38-.95*m.turn+.14*m.travel:.82-.44*m.near-.35*m.up*(1-m.reach)-.95*m.turn;
+  if(!army)bearing.rotation.z=.82-.44*m.near-.35*m.up*(1-m.reach)-.95*m.turn;
   flex(m.grip,m.travel,m.squeeze);
   weapon?.(m,t);
   if(steel){
@@ -430,12 +427,15 @@ export function grasp(army:boolean){
    for(const {point,cable} of slings)point.getWorldPosition(cable.position);
   }
   const a=m.travel,b=m.near;
-  if(army&&t>=107.33){
-   s.look(-4.9+1.55*a,1.22*a+m.shake,-9.57-5.97*a,1.5+1.81*a,1.59+.9*a+m.shake,0,43);
+  if(army){
+   // Keep the rescue-side eyeline and track back with the reaching arm.
+   const push=smooth(t,109.25,111);
+   s.look(-15*a-.9*push,3*a-.48*push+m.shake,7.93+12.07*a-1.12*push,
+     -1.03*m.turn*b+1.38*a-.27*push,.71*b+1.72*a+m.shake+.32*push,-.8*a,42-6*a);
    return;
   }
-  s.look(-.65+.65*b-3.4*a,-.85+.85*b+1.18*a+m.shake,10.4-2.47*b+3.71*a,
-    -.28*(1-b)+3.53*a-1.03*m.turn*b,.12+.59*b+1.87*m.up*(1-m.reach)+2.02*a+m.shake,0);
+  s.look(-.65+.65*b,-.85+.85*b+m.shake,10.4-2.47*b,
+    -.28*(1-b)-1.03*m.turn*b,.12+.59*b+1.87*m.up*(1-m.reach)+m.shake,0);
  };
  return s;
 }

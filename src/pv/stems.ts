@@ -72,6 +72,9 @@ export class ReviewStems{
    job.pending=this.load(path,job);
   }
  }
+ primed(s:Shot){
+  return this.active&&this.parts(Number(s.act)-1,this.requested).every(({path})=>this.cache.get(path)?.buffer);
+ }
  ready(s:Shot){
   this.warm(s);
   return Promise.all(this.parts(this.index,this.requested).map(({path})=>this.cache.get(path)?.pending));
@@ -97,16 +100,31 @@ export class ReviewStems{
   const path=this.parts(this.index,this.requested).find(part=>part.bus==='air')?.path;
   return path?this.cache.get(path)?.buffer:undefined;
  }
- private release(key:string,v:Voice){
+ private release(key:string,v:Voice,overlap=false){
   const now=this.ctx.currentTime;
   v.level.gain.cancelScheduledValues(now);
-  v.level.gain.setTargetAtTime(0,now,.003);
+  if(overlap){
+   v.level.gain.setValueAtTime(v.level.gain.value,now);
+   v.level.gain.linearRampToValueAtTime(0,now+.013);
+  }else v.level.gain.setTargetAtTime(0,now,.003);
   v.src.stop(now+.02);this.voices.delete(key);
  }
  update(s:Shot,t:number,files:Map<Bus,AudioBuffer>){
+  const previous=this.index;
   this.warm(s);
   const now=this.ctx.currentTime;
   const offset=acts[this.index].shots[0].start;
+  // Air and effects have matching handles on adjacent acts. Use the
+  // outgoing audio sample position for the splice, even on a late frame.
+  const crossing=previous>=0&&this.index===previous+1;
+  if(crossing){
+   const air=this.parts(previous,this.score).find(x=>x.bus==='air');
+   const tail=air&&this.voices.get(air.path);
+   if(tail){
+    const clock=acts[previous].shots[0].start+now-tail.origin;
+    if(clock>=offset&&Math.abs(clock-t)<.145)t=clock;
+   }
+  }
   // Keep the old cue playing until its replacement can start on this frame.
   if(this.score!==this.requested){
    const music=stemPaths(this.index,this.requested).find(x=>x.bus==='music');
@@ -184,7 +202,7 @@ export class ReviewStems{
    play(path,bus,this.cache.get(path)?.buffer,t-offset-start,gain);
   }
   for(const [bus,buf] of files)play('local/'+bus,bus,buf,t);
-  for(const [key,v] of this.voices)if(!valid.has(key))this.release(key,v);
+  for(const [key,v] of this.voices)if(!valid.has(key))this.release(key,v,crossing);
  }
  pause(){this.endedNarration=undefined;for(const [key,v] of this.voices)this.release(key,v)}
  dispose(){this.active=false;this.pause();for(const job of this.cache.values())job.controller.abort();this.cache.clear()}

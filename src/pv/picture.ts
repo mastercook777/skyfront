@@ -117,7 +117,24 @@ export class Picture{
    return this.pending.get(k)!;
   });
   if(this.review)assets.push(this.review.warm(n));
-  return Promise.all(assets).then(()=>{});
+  return Promise.all(assets).then(()=>{
+   // Build the four transports while looking out of the window. The
+   // WebGL surface is private until draw copies it to the visible canvas.
+   if(this.dead||!this.review)return;
+   if(n===5&&!this.stages.has(-105)){
+    const route=this.stage(5,true);
+    route.animate(0);
+    this.renderer.render(route.scene,route.eye);
+   }
+   // Start the flight shaders during the preceding hold. Keep the actual
+   // aircraft draw on its own frame and skip precompilation on direct entry.
+   if((n===3||n===21||n===23)&&Number(this.c.canvas.dataset.shot)===n-1&&
+     this.review.get(n)&&!this.stages.has(-n)){
+    const flight=this.stage(n);
+    flight.animate(0);
+    this.renderer.compile(flight.scene,flight.eye);
+   }
+  });
  }
  stage(n:number,route=false){
   const pass=this.review?.get(n),key=route?-105:pass?-n:n;
@@ -227,7 +244,10 @@ export class Picture{
    }
    c.restore();
   }
-  if(pass&&n===20)strike(c,t);
+  if(pass&&n===20&&t>=109.58&&t<110.24){
+   const tip=stage.scene.getObjectByName('muzzle')?.getWorldPosition(new T.Vector3()).project(stage.eye);
+   if(tip)strike(c,t,800*(1+tip.x),450*(1-tip.y));
+  }
   if([10,11,12].includes(n)&&p<.6){
    c.save();c.globalAlpha=1-smooth(p,.32,.6);this.map!.draw(c,n,p,t,undefined,this.review?.terrain());c.restore();
   }

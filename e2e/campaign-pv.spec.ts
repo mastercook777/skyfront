@@ -186,6 +186,29 @@ test('swap the score in place without restarting picture, changing foley or touc
  expect(await read(page)).toBeNull();expect(errors).toEqual([]);
 });
 
+test('P9 overlaps the cabin stems with the wide flight instead of pausing at the act break',async({page})=>{
+ test.setTimeout(70000);
+ await page.addInitScript(()=>{
+  const start=AudioBufferSourceNode.prototype.start,stop=AudioBufferSourceNode.prototype.stop;
+  AudioBufferSourceNode.prototype.start=function(...args){
+   if(this.buffer&&this.buffer.duration>25&&(args[1]??0)<1)document.documentElement.dataset.flightStart=String(args[0]);
+   start.apply(this,args);
+  };
+  AudioBufferSourceNode.prototype.stop=function(...args){
+   if(this.buffer&&Math.abs(this.buffer.duration-18)<.5)document.documentElement.dataset.cabinStop=String(args[0]);
+   stop.apply(this,args);
+  };
+ });
+ await page.goto(new URL('campaign-pv-studio.html?plates=1&lang=en&shot=04',base).href);
+ const canvas=page.locator('canvas'),root=page.locator('html');
+ await expect(canvas).toHaveAttribute('data-shot','04',{timeout:35000});
+ await page.locator('#play').click();
+ await expect(canvas).toHaveAttribute('data-shot','05',{timeout:20000});
+ await expect(root).toHaveAttribute('data-flight-start',/./);
+ await expect(root).toHaveAttribute('data-cabin-stop',/./);
+ expect(Number(await root.getAttribute('data-cabin-stop'))-Number(await root.getAttribute('data-flight-start'))).toBeGreaterThan(.012);
+});
+
 test('a sustained note crosses the warm cut from the carrier to the hangar',async({page})=>{
  test.setTimeout(90000);
  await page.addInitScript(()=>{

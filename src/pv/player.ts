@@ -72,10 +72,12 @@ export class Player{
   if(this.closed)return;
   const s=at(this.time);
   if(s.id!==this.current){
-   // A continuous, preloaded cut inside one act shares its audio clock.
-   // Seek, loop, missing plates and act changes still take the waiting path.
-   if(this.stamp&&this.primed===+s.id&&this.prepared===s.act&&!this.waiting){
-    this.current=s.id;this.paint(s);this.preload(+s.id+1);
+   // A warm cut keeps the clock, even across acts. Admit the new stems
+   // before the first draw. A seek, loop or cold cut still waits for media.
+   const crossing=this.prepared!==s.act;
+   if(this.stamp&&this.primed===+s.id&&!this.waiting&&(!crossing||this.mix?.primed(s))){
+    this.prepared=s.act;
+    this.current=s.id;this.paint(s,crossing);this.preload(+s.id+1);
     return;
    }
    this.waiting=true;this.mix?.pause();
@@ -92,8 +94,9 @@ export class Player{
    this.paint(s);
   }
  }
- private paint(s:Shot){
+ private paint(s:Shot,crossing=false){
   const p=(this.time-s.start)/(s.end-s.start);
+  if(crossing)this.mix?.update(s,this.time,p);
   try{this.picture.draw(+s.id,p,this.time,this.subtitles.find(l=>l.start<=this.time&&this.time<l.end))}
   catch(e){this.error(e);return}
   if(!this.readyMs)this.readyMs=performance.now()-this.start;
@@ -117,7 +120,7 @@ export class Player{
     return;
    }
   }
-  this.mix?.update(s,this.time,p);
+  if(!crossing)this.mix?.update(s,this.time,p);
   if(!this.stamp)this.stamp=performance.now();
   const tick=(now:number)=>{
    if(!this.playing||this.closed)return;

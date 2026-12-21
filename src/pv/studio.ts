@@ -19,7 +19,7 @@ const english=studioLines(en,review),chinese=studioLines(zh,review);
 const voiceLabel=airway?'前五幕':horizon?'前四幕':'前三幕';
 const names=['旁白','无线电','音乐','环境','特效'];
 root.innerHTML=`
-<header><b>◢ &nbsp; SKYFRONT <i>/</i> PV STUDIO</b><small>${legacy?"R1 · 165 s":airway?"P8 · 第五幕旁白 R16":horizon?"P8 · 第四幕旁白 R14":motion?"P8 飞行甲板 · 175 s":"R2 剪辑 · 175 s"}　·　v${build}</small><nav><a href="./campaign-pv.html">制作记录 ↗</a><a id="link-life" href="./?preview=lifeline-pv">联调 Lifeline ↗</a></nav></header>
+<header><b>◢ &nbsp; SKYFRONT <i>/</i> PV STUDIO</b><small>${legacy?"R1 · 165 s":airway?"P9 · 第五幕旁白 R16":horizon?"P9 · 第四幕旁白 R14":motion?"P9 连续瞄准 · 175 s":"R2 剪辑 · 175 s"}　·　v${build}</small><nav><a href="./campaign-pv.html">制作记录 ↗</a><a id="link-life" href="./?preview=lifeline-pv">联调 Lifeline ↗</a></nav></header>
 <div class="workspace"><section>
 <div id="screen"><canvas aria-label="我们曾共享的天空"></canvas><button id="poster"><span>SKYFRONT　 /　 CAMPAIGN PROLOGUE</span><strong>我们曾共享的天空</strong><span>THE SKY WE SHARED</span><b>▶　${airway?'第四幕末句 → 第五幕':horizon?'第三幕末句 → 第四幕':'开始试映'}</b></button></div>
 <div class="transport"><button id="prev" title="上一镜">|◀</button><button id="back" title="退一帧">−1f</button><button id="play">播放</button><button id="step" title="进一帧">+1f</button><button id="next" title="下一镜">▶|</button><output id="tc"></output><button id="loop">单镜循环</button><button id="mute">静音</button><button id="full">全屏</button></div>
@@ -61,7 +61,7 @@ const links=()=>{
   }
   const anchor=el<HTMLAnchorElement>('plate-switch');
   anchor.href=target.href;
-  anchor.textContent=motion?'查看原剪辑 ↗':'P8 演出与拟音 ↗';
+  anchor.textContent=motion?'查看原剪辑 ↗':'P9 演出与拟音 ↗';
  }
  if(motion)life.searchParams.set('plates','1');
  if(legacy)life.searchParams.set('cut','165');

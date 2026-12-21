@@ -51,9 +51,9 @@ it('keeps the wrist fixed across the match cut, squeezes before lifting and reco
  const a=sample(gripTiming.fire);
  expect(Math.abs(a.x)).toBeLessThan(.97);
  expect(Math.abs(a.y)).toBeLessThan(.97);
- // Reverse shot looks across the right shoulder. The shot exits right.
- expect(a.x).toBeGreaterThan(.62);
- expect(sample(gripTiming.fire+.11).x).toBeLessThan(a.x);
+ // The muzzle exits left and the recoil travels back to camera right.
+ expect(a.x).toBeLessThan(-.62);
+ expect(sample(gripTiming.fire+.11).x).toBeGreaterThan(a.x);
  expect(sample(gripTiming.fire)).toEqual(a);
  s.dispose();
 });
@@ -86,7 +86,7 @@ it('connects the tower to Ash, cuts to the offered fist, then makes and releases
  expect(insert('helmet',144.79)).toEqual(['don',3]);
 });
 
-it('seats the stock and keeps the palm perpendicular to the barrel through recoil',()=>{
+it('extends the arm and keeps the palm perpendicular to the barrel through recoil',()=>{
  const s=grasp(true).bake();
  const node=name=>s.scene.getObjectByName(name);
  try{
@@ -98,8 +98,7 @@ it('seats the stock and keeps the palm perpendicular to the barrel through recoi
    s.scene.updateMatrixWorld();
    const m=motion(true,t);
    expect(m.roll-m.barrel).toBeCloseTo(Math.PI/2);
-   if(t<108)expect(node('shoulder').position.x).toBeGreaterThan(6);
-   else expect(node('shoulder').position.x).toBeCloseTo(4.97-.22*m.recoil);
+   expect(node('right-shoulder').parent).toBe(node('recovery-chassis'));
    expect(node('sighting-head').matrixWorld.elements.every(Number.isFinite)).toBe(true);
   }
  }finally{s.dispose()}
@@ -130,8 +129,13 @@ it('holds the receiver on the anatomical right through the turn and recoil',()=>
   const node=name=>stage.world.getObjectByName(name);
   const hull=node('recovery-chassis');
   const local=name=>hull.worldToLocal(node(name).getWorldPosition(new Vector3()));
+  let previous;
   for(let frame=0;frame<=150;frame++){
    stage.animate(frame/150);stage.scene.updateMatrixWorld();
+   expect(local('right-elbow').distanceTo(local('fore-end'))).toBeLessThan(.0001);
+   expect(stage.eye.position.z).toBeGreaterThan(0);
+   if(previous)expect(stage.eye.position.distanceTo(previous)).toBeLessThan(.45);
+   previous=stage.eye.position.clone();
    // Chassis looks down local +Z. Forward cross up points along -X.
    expect(local('right-shoulder').x).toBeLessThan(-3.5);
    expect(local('left-shoulder').x).toBeGreaterThan(3.5);

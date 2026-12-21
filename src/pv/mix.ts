@@ -51,6 +51,7 @@ export class Mix{
   this.engine.connect(this.thrust).connect(this.gains.get('fx')!);
   this.engine.start();this.wind.start();
  }
+ primed(s:Shot){return this.stems?.primed(s)}
  ready(s:Shot){return this.stems?.ready(s)}
  select(score:Score,s:Shot){this.stems?.select(score,s)}
  warm(s:Shot){

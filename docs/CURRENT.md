@@ -1,6 +1,10 @@
-# Current handoff — v0.5.442
+# Current handoff — v0.5.443
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Campaign PV P9 · 2026-12-21
+
+[Shot 19](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=19) · [Window](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=04) · [Film](https://mastercook777.github.io/skyfront/pv-review/p9/skyfront-p9.mp4). One continuous right-arm extension in shot 20. Carry the audio clock across loaded acts. Keep the P8 flag and live flight deck. The film uses the first three Ash tracks. R14 and R16 remain available separately in Studio.
 
 ## Campaign priorities · 2026-12-21
 

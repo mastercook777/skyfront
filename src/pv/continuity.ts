@@ -81,12 +81,12 @@ export function consoleInsert(c:C,get:Get,p:number){
  gleam(c,122,337,426,'#00e5ff',.42*smooth(f,.51,.7));
  for(let i=0;i<5;i++)gleam(c,(1-z)*1203+z*(170+46*i),(1-z)*512+z*(375-30*i),56,'#59fff5',.86*Math.exp(-Math.pow((f-.53-.076*i)*17,2)));
 }
-export function strike(c:C,t:number){
+export function strike(c:C,t:number,mx:number,my:number){
  const dt=t-109.58;
  if(dt<0||dt>.66)return;
  c.save();c.globalCompositeOperation='screen';
  for(let i=0;i<54;i++){
-  const a=rand(i+332),x=1448+dt*320-dt*a*501,y=385-dt*315+211*dt*rand(i);
+  const a=rand(i+332),x=mx-dt*(155+a*430),y=my-dt*315+211*dt*rand(i);
   c.globalAlpha=.14*Math.sin(Math.PI*dt/.66);
   c.fillStyle='#ad8b78';c.beginPath();c.arc(x,y,16+dt*rand(i+157)*86,0,7);c.fill();
  }

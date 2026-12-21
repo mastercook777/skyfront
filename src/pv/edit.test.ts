@@ -98,6 +98,17 @@ it('keeps voices through one delayed drawing frame and realigns lasting drift',a
   expect(start).toHaveBeenCalledTimes(3);expect(stop).not.toHaveBeenCalled();
   tick(7.5,126);tick(7.64,126.14);
   expect(start).toHaveBeenCalledTimes(6);expect(stop).toHaveBeenCalledTimes(3);
+  stems.pause();
+  expect(stems.primed(at(18))).toBe(false);
+  await stems.ready(at(17.9));
+  await Promise.resolve();
+  expect(stems.primed(at(18))).toBe(true);
+  tick(9,17.9);
+  start.mockClear();
+  tick(9.14,18.01);
+  // The picture advanced 110 ms while audio ran for 140 ms.
+  expect(start).toHaveBeenCalledTimes(3);
+  for(const [,position] of start.mock.calls)expect(position).toBeCloseTo(.04,5);
  }finally{stems.dispose();vi.unstubAllGlobals()}
 });
 

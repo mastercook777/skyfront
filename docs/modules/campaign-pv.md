@@ -6,6 +6,15 @@
 
 制作人已于 2026-12-21 授权后续 PV 试听版自动推送。核对曲目授权、署名与声画同步后，沿用独立审片入口推送至 main，验证 GitHub Pages 实际播放并交付直达链接，无需逐版确认。保留原版对照，正式游戏与 Studio 采用哪一版仍由制作人选定。
 
+## 同一只手 P9 · 0.5.443
+
+[救援和射击](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=19) · [第五幕试录同看](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&shot=19) · [舷窗](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=04) · [连续观看](https://mastercook777.github.io/skyfront/pv-review/p9/skyfront-p9.mp4)
+
+- 保留 106 秒的掌心匹配剪辑。撤掉 107.33 秒反打。第 20 镜同侧后移，工程机右臂从屈肘到接近伸直，食指压下，109.58 秒开火。以右肩和腕轴解算肘位，枪口投影控制烟与光。后坐传到肩，留出回稳动作。
+- 04 内提前绘制 05 航路机群。正常连播时，已解码的下一幕先接声再绘制，分轨沿用上一幕环境声的采样位置，交叠 13 毫秒。跳转、循环和未备齐的媒体沿用等待流程。保留前三幕录音、R4 占位配乐、P5 拟音和独立旁白试映入口。
+- 影片按画面时钟以 30 fps 逐帧输出，共 5250 帧。字幕与画面共用秒数。浏览器预编译开场、空战与编队的材质。
+- 26 至接管沿用 P8。旧版 MP4 和 R16 独立录屏保留原画面，可与新 Studio 对照。
+
 ## 第五幕旁白 R16 · 2026-12-21
 
 [31 秒片段](https://mastercook777.github.io/skyfront/pv-review/voice/skyfront-ash-r16.mp4) · [从核爆前试映](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16) · [从纪年开始](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&shot=18) · [干声与连听](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R16-ASH-RUNWAY)
