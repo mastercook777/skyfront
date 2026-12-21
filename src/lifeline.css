@@ -39,3 +39,24 @@
 #life-insert b{font-size:.72em;color:#a6efff;letter-spacing:.17em}
 #life-insert p{margin:.19em 0 0}
 #life-insert button{position:absolute;bottom:6%;right:5%;color:#e0f7ff;font:700 clamp(12px,1.35cqw,20px) Arial;letter-spacing:.12em;background:#071523b8;border:1px solid #abe6ff85;padding:.8em 1.4em;min-height:42px}
+
+/* Keep skip live throughout the crossing. The report owns its own backdrop
+   on both a normal finish and an immediate skip. */
+#life-end[data-crossing]:not(:has(article))::before{
+ content:"";position:absolute;inset:0;pointer-events:none;background:#071724;opacity:var(--close,0)
+}
+#life-end[data-crossing]>button{z-index:1;min-height:42px}
+#life-end[data-crossing]:has(#life-report){background:linear-gradient(100deg,#071724eb,#0a223883)}
+#life-end[data-crossing] #life-report{
+ width:min(72%,820px);max-height:90cqh;box-sizing:border-box;overflow:auto;
+ padding:min(5cqh,3cqw) 4cqw;line-height:1.32;border-top:3px solid #88e2d4;
+ background:linear-gradient(115deg,#102e40fc,#0b1f2ff5)
+}
+#life-end[data-crossing] #life-report section{margin:.72em 0}
+#life-end[data-crossing] #life-report button{margin-top:.7em;min-height:42px}
+@media(prefers-reduced-motion:no-preference){
+ #life-end[data-crossing]:has(#life-report){animation:lifeline-reveal .72s ease-out}
+ #life-end[data-crossing] #life-report{animation:lifeline-report .48s ease-out both}
+}
+@keyframes lifeline-reveal{from{background-color:#071724}}
+@keyframes lifeline-report{from{opacity:0;transform:translateY(2cqh)}}

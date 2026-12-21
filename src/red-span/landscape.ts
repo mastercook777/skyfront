@@ -1,6 +1,7 @@
 import * as T from 'three';
-import {ground,heights,noise,seed,mix,step,size,grid,stride,dx,clamp} from './land';
+import {viaductHeight,ground,heights,noise,seed,mix,step,size,grid,stride,dx,clamp} from './land';
 
+import {GroundShade,terrainTiles} from './ground-detail';
 const V=T.Vector3;
 const rand=seed(642);
 function grain(){
@@ -15,7 +16,7 @@ function grain(){
 const grainTex=grain();
 const sun=new V(-.79,.67,.13).normalize();
 const clock={value:0};
-export function landscape(scene:T.Scene,tactical=false){
+export function landscape(scene:T.Scene,tactical=false,shade?:GroundShade){
  let sky:T.Mesh|undefined;
  if(!tactical){
  scene.fog=new T.FogExp2(0xb0d1e5,.00089);
@@ -69,10 +70,16 @@ export function landscape(scene:T.Scene,tactical=false){
  const geo=new T.PlaneGeometry(size*2,size*2,grid,grid);geo.rotateX(-Math.PI/2);
  const pos=geo.getAttribute('position');
  const color=new Float32Array(heights.length*3);
- for(let i=0;i<heights.length;i++)pos.setY(i,heights[i]);
+ for(let i=0;i<heights.length;i++){
+  const z=pos.getZ(i),x=pos.getX(i);
+  // Clear the rock poking through the broken viaduct. The deck still
+  // defines the same flight clearance and the ravine stays impassable.
+  const cut=shade&&z< -92&&z> -268?1-step(8,19,Math.abs(x+455)):0;
+  pos.setY(i,mix(heights[i],Math.min(heights[i],viaductHeight(z)-1.6),cut));
+ }
  geo.computeVertexNormals();
  const normals=geo.getAttribute('normal');
- const grass=new T.Color(0x8b9e4a),dark=new T.Color(0x275447),field=new T.Color(0xd6ae58),rock=new T.Color(0x53565b),lime=new T.Color(0xc6b391),sand=new T.Color(0xd0bb8a);
+ const grass=new T.Color(0x899952),dark=new T.Color(0x33594b),field=new T.Color(0xc5a361),rock=new T.Color(0x494e54),lime=new T.Color(0xb8a286),sand=new T.Color(0xd0bb8a);
  const c=new T.Color(),scorched=new T.Color(0x564337);
  for(let i=0;i<heights.length;i++){
   const x=pos.getX(i),z=pos.getZ(i),h=heights[i],y=normals.getY(i);
@@ -80,7 +87,7 @@ export function landscape(scene:T.Scene,tactical=false){
   const cliffs=step(.884,.57,y+grain*.068);
   c.copy(grass).lerp(field,step(.1,.83,broad+.23*grain)).lerp(dark,step(-.48,.5,tree)*.94)
    .lerp(sand,1-step(3,10,h+grain*2));
-  const strata=clamp(.36+.26*Math.sin(h*.46+.032*x+grain)+.39*noise(x*.029,z*.029)+.31*grain);
+  const strata=clamp(.36+.18*Math.sin(h*.22+.017*x+grain)+.39*noise(x*.029,z*.029)+.31*grain);
   c.lerp(new T.Color().lerpColors(rock,lime,strata),cliffs);
   const shade=clamp(((heights[i-3]??h)+(heights[i+3]??h)+(heights[i+stride*3]??h)+(heights[i-stride*3]??h)-4*h)*.019,0,.43);
   c.multiplyScalar((1-shade)*(.96+.21*grain+.094*noise(x*.14,z*.14))*(1-.16*step(150,275,h)));
@@ -95,10 +102,12 @@ export function landscape(scene:T.Scene,tactical=false){
  }
  geo.setAttribute('color',new T.BufferAttribute(color,3));
  const land=new T.MeshLambertMaterial({vertexColors:true});
+ if(shade)land.addEventListener('dispose',()=>shade.map.dispose());
  land.onBeforeCompile=s=>{
+  if(shade)s.uniforms.castMap={value:shade.map};
   s.uniforms.noiseMap={value:grainTex};
   s.vertexShader='varying vec3 vSite;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSite=position;');
-  s.fragmentShader='uniform sampler2D noiseMap; varying vec3 vSite;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  s.fragmentShader=(shade?'uniform sampler2D castMap; ':'')+'uniform sampler2D noiseMap; varying vec3 vSite;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    vec2 p=vSite.xz+vec2(.4,.6)*vSite.y;
    float fleck=texture2D(noiseMap,p*.0029).g;
    float grit=texture2D(noiseMap,p*.017).g;
@@ -107,14 +116,26 @@ export function landscape(scene:T.Scene,tactical=false){
    float bands=texture2D(noiseMap,vec2((vSite.x+vSite.z)*.0025,vSite.y*.025+fleck*.03)).g;
    float cliff=1.-smoothstep(.48,.88,normalize(cross(dFdx(vSite),dFdy(vSite))).y);
    diffuseColor.rgb*=.28+.48*fleck+.27*grit+.31*vein+.2*dust+.21*bands;
-   diffuseColor.rgb*=mix(1.,.68+.55*bands+.22*smoothstep(.34,.59,grit),cliff);
+   diffuseColor.rgb*=mix(1.,.65+.5*bands+.28*smoothstep(.34,.59,grit),cliff);
+   ${shade?`
+   vec2 face=vec2((vSite.x+.73*vSite.z)*.012,vSite.y*.031+fleck*.26);
+   float slab=texture2D(noiseMap,face).g;
+   float shelf=smoothstep(.57,.64,slab*.71+grit*.29);
+   diffuseColor.rgb*=mix(1.,.73+.37*slab+.27*shelf,cliff);
+   diffuseColor.rgb*=mix(vec3(.83,.9,.94),vec3(1.13,1.07,.97),smoothstep(.32,.68,grit+.15*(dust-.5)));
+   vec2 printMap=texture2D(castMap,vSite.xz/1920.+.5).rg;
+   float worn=smoothstep(.08,.8,1.-printMap.g+.3*(dust-.5));
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.53,.37,.21)*(.64+.49*grit+.26*dust),worn*.88);
+   diffuseColor.rgb*=printMap.r;
+   `:''}
   `);
  };
- const mesh=new T.Mesh(geo,land);mesh.receiveShadow=mesh.castShadow=true;scene.add(mesh);
+ if(shade)terrainTiles(scene,geo,land);
+ else {const mesh=new T.Mesh(geo,land);mesh.receiveShadow=mesh.castShadow=true;scene.add(mesh);}
  const water=new T.PlaneGeometry(size*2,size*2,grid,grid);water.rotateX(-Math.PI/2);
  water.setAttribute('depth',new T.BufferAttribute(heights,1));
  const ii=geo.index!.array,idx:number[]=[];
- for(let i=0;i<ii.length;i+=3)if(Math.min(heights[ii[i]],heights[ii[i+1]],heights[ii[i+2]])<1)idx.push(ii[i],ii[i+1],ii[i+2]);
+ if(!shade)for(let i=0;i<ii.length;i+=3)if(Math.min(heights[ii[i]],heights[ii[i+1]],heights[ii[i+2]])<1)idx.push(ii[i],ii[i+1],ii[i+2]);
  water.setIndex(idx);
  const riverMat=new T.MeshLambertMaterial({color:0xffffff});
  riverMat.onBeforeCompile=s=>{
@@ -126,7 +147,7 @@ export function landscape(scene:T.Scene,tactical=false){
   float b=texture2D(grain,(uv+vec2(-t*2.,-t*1.7))*vec2(.003,.013)).r;
   float c=texture2D(grain,(uv-vec2(0.,t*2.))*.002).g;
   float shore=-vFloor+(a+b-1.)*.95;
-  vec3 eye=normalize(cameraPosition-vSite);
+  vec3 eye=normalize(${tactical?'cameraPosition*vec3(6.,10.,6.)+vec3(346.,64.12,0.)':'cameraPosition'}-vSite);
   float f=pow(1.-abs(eye.y),3.);
   vec3 base=mix(vec3(.085,.575,.54),vec3(.006,.143,.19),smoothstep(1.,18.,shore+c*4.));
   base=mix(base,vec3(.035,.38,.415),c*.47);
@@ -134,6 +155,17 @@ export function landscape(scene:T.Scene,tactical=false){
   float wave=smoothstep(.18,.32,ripple)*.65;
   float foam=(1.-smoothstep(.1,1.7,shore))*.75+.34*(1.-smoothstep(.08,.34,abs(shore-2.4-sin(t+uv.y*.16)*.27)));
   diffuseColor.rgb=mix(base*(.9+.58*ripple),vec3(.38,.74,.91),.09+.66*f+wave*.5)+vec3(.27,.41,.42)*foam;
+  ${shade?`
+  float pool=length((uv+vec2(316.,169.))*vec2(.68,1.0))+16.*ripple+3.*a;
+  float spray=1.-smoothstep(4.,31.,pool);
+  float stream=texture2D(grain,vec2(uv.x+.22*uv.y,uv.y-.08*uv.x)*vec2(.016,.004)-vec2(0.,t*.012)+ripple*.018).g;
+  diffuseColor.rgb*=.79+.26*stream+.18*a;
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.65,.88,.87),spray*(.5+.46*b)+.21*spray*sin(pool*.86-t*4.));
+  float wake=length(vec2(abs(uv.x)-120.,uv.y)*vec2(1.65,1.));
+  diffuseColor.rgb+=vec3(.28,.39,.36)*(1.-smoothstep(19.,27.,wake+ripple*8.))*a;
+  float shadow=1.-smoothstep(9.,14.,abs(uv.y-20.+ripple*3.));
+  diffuseColor.rgb*=1.-.32*shadow*(1.-smoothstep(179.,221.,abs(uv.x-25.)));
+  `:''}
   // Intersect the reflected view with the bridge plane, perturbed by the current.
   if(eye.z*uv.y>0. && abs(uv.y)<380.){
    float reach=uv.y/eye.z;
@@ -169,13 +201,14 @@ export function landscape(scene:T.Scene,tactical=false){
      float a=texture2D(grain,uv).g,b=texture2D(grain,uv*vec2(2.7,1.5)).r;
      float foam=clamp(.68*a+.55*b+.3*(1.-w.y),0.,1.);
      vec3 c=mix(vec3(.31,.72,.78),vec3(1.),foam);
-     float edge=1.-smoothstep(.34,.52,abs(w.x-.5)+.15*(a-.5));
-     gl_FragColor=vec4(mix(c,vec3(.69,.82,.90),smoothstep(140.,1350.,depth)),edge*(.65+.34*foam)*smoothstep(0.,.09,1.-w.y));
+     float edge=1.-smoothstep(.28,.53,abs(w.x-.5)+.28*(a-.5)+.15*(b-.5));
+     gl_FragColor=vec4(mix(c,vec3(.69,.82,.90),smoothstep(140.,1350.,depth)),edge*(.47+.5*foam)*smoothstep(0.,.16,1.-w.y));
     }`
   });
   scene.add(new T.Mesh(fall,sheet))
  }
- const waterMesh=new T.Mesh(water,riverMat);waterMesh.receiveShadow=true;scene.add(waterMesh);
+ if(shade)terrainTiles(scene,water,riverMat,true);
+ else {const waterMesh=new T.Mesh(water,riverMat);waterMesh.receiveShadow=true;scene.add(waterMesh);}
  return (camera:T.Camera,t:number)=>{clock.value=t;sky?.position.copy(camera.position)}
 }
 export function grove(x:number,z:number){return noise(31+x*.012,14+z*.012)+noise(x*.04,z*.04)*.31+noise(x*.004,z*.004)*.22}

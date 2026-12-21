@@ -886,7 +886,15 @@ function frame(now:number){
   scope.frame(frame);return;
  }
  if(life?.frozen){
-  if(!document.hidden&&life.finale(Math.min(.1,(now-last)/1000),perspectiveCamera))renderer.render(scene,perspectiveCamera);
+  if(!document.hidden&&life.finale(Math.min(.1,(now-last)/1000),perspectiveCamera,shot=>{
+   if(playable)return;
+   // Only the presentation rig moves after victory. Pilot and save stay put.
+   marker.visible=tether.visible=false;
+   blueRings.update([],0);orangeRings.update([],0);
+   plane.position.set(...shot.jet);
+   plane.rotation.set(shot.pitch,shot.heading,shot.bank,'YXZ');
+   poseAircraft(plane,0,shot.speed,now,false);showForm(0,true);
+  }))renderer.render(scene,perspectiveCamera);
   last=now;scope.frame(frame);return;
  }
  pollPad();
@@ -1143,7 +1151,7 @@ function frame(now:number){
  el('objectiveText').textContent=combat.hp<=0?'Reinforcements incoming · respawning':army.cargo.length?'Drop near '+(territory.posts.find(p=>p.z===nearestLane(pilot.z))?.name??'outpost')+' • Infantry capture':ground?'Auto fire • Take off to transport':'LOAD over friendly troops • Control A / B / C';
  el('game').classList.toggle('hit',combat.hit>0);
  if(f0Probe&&hudRefresh){game.dataset.f0Position=JSON.stringify({x:pilot.x,z:pilot.z,form,hp:combat.hp,cargo:army.cargo.length,foes:combat.enemies.length});game.dataset.f0Camera=JSON.stringify({view:f0View,half,pitch:f0Pitch,fov:perspectiveCamera.fov});f0Render();}
- life?.update(pilot,form,army,combat,camera,clearInput);
+ life?.update(pilot,form,army,combat,camera,clearInput,plane);
  fpsT+=wallDt;frames++;worstFrame=Math.max(worstFrame,wallDt*1000);if(fpsT>.5){const fps=el('fps');fps.textContent=Math.round(frames/fpsT).toString();fps.title='Worst frame in sample: '+worstFrame.toFixed(1)+' ms';fpsT=0;frames=0;worstFrame=0;}
  scope.frame(frame);
 }

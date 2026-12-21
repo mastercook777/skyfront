@@ -34,6 +34,7 @@ export class LifelineField{
  private target=document.createElement('div');
  private end=document.createElement('div');
  private finalTime=0;
+ private approach?:ReturnType<Valley['approach']>;
  private called='';
  private until=0;
  private lastHint='';
@@ -76,7 +77,7 @@ export class LifelineField{
  canDrop(p:Point){return dist(p,hub)<=4.4&&walkable(p.x,p.z);}
  get frozen(){return !this.end.hidden;}
  get half(){return this.director?.phase==='arrival'?27:this.director?.phase==='intervention'?21:24;}
- update(p:Point,form:number,army:Army,combat:Combat,camera:T.Camera,clear:()=>void){
+ update(p:Point&{vx?:number;vz?:number},form:number,army:Army,combat:Combat,camera:T.Camera,clear:()=>void,plane?:T.Group){
   const d=this.director;
   if(this.frozen)return;
   const linking=this.radio?.holdWreck(d,p,combat.hp);
@@ -98,6 +99,11 @@ export class LifelineField{
    }else{
     const result=this.replay?this.save:victory({...this.save,step:'field',safe:this.stage},d.stats);
     if(!this.replay)persist(result);
+    if(this.valley){
+     if(plane)this.approach=this.valley.approach(camera,plane,form,p.vx,p.vz);
+     this.end.dataset.crossing=this.approach?'follow':'cut';
+     for(const u of army.units)if(u.bar.parent)u.bar.parent.visible=false;
+    }
     this.end.innerHTML='<aside><b>ROSE &nbsp; / &nbsp; 072</b><p>First convoy across Red Span. They’re waving at you, Ash.</p></aside><button data-back>SKIP ›</button>';
     if(zh)this.end.innerHTML='<aside><b>罗丝 &nbsp; / &nbsp; 072</b><p>头车已经过桥了。阿什，他们在向你挥手。</p></aside><button data-back>跳过 ›</button>';
     const skip=this.end.querySelector('button')!;
@@ -173,10 +179,22 @@ export class LifelineField{
   }
   if(next.join()!==this.lastHint){this.lastHint=next.join();next.forEach((v,i)=>this.hud.children[i].textContent=v);this.hud.dataset.alert=String(d.lost>0);}
  }
- finale(dt:number,camera:T.PerspectiveCamera){
+ finale(dt:number,camera:T.PerspectiveCamera,fly?:(shot:ReturnType<Valley['crossingShot']>)=>void){
   if(this.director.outcome!=='won'||this.end.querySelector('article'))return false;
-  this.finalTime+=dt;this.radio?.finale(this.finalTime);const x=Math.min(50,this.finalTime*5.68);
-  this.animate(dt,x);const cx=this.valley?-51+x*.86:x*.73-21;
+  this.finalTime+=dt;this.radio?.finale(this.finalTime);
+  if(this.valley){
+   const shot=this.valley.crossingShot(this.finalTime,camera.aspect,this.approach);
+   this.end.style.setProperty('--close',String(shot.fade));
+   if(shot.hold)return false;
+   this.animate(dt,shot.travel);
+   camera.fov=shot.fov;camera.updateProjectionMatrix();
+   camera.position.set(...shot.eye);camera.lookAt(...shot.target);
+   fly?.(shot);
+   if(this.finalTime>=this.valley.crossingDuration)this.end.querySelector('button')?.click();
+   return true;
+  }
+  const x=Math.min(50,this.finalTime*5.68),cx=x*.73-21;
+  this.animate(dt,x);
   camera.position.set(cx+12,18,31);camera.lookAt(cx,0,0);
   if(this.finalTime>=8.8)this.end.querySelector('button')?.click();
   return true;

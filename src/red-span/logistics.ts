@@ -170,6 +170,15 @@ function depots(scene:T.Scene,h:Height){
   s.box(paint,a*2.75,2,-3.77,.45,3.94,.26);
   s.box(light,a*1.82,3.62,-3.78,.87,.16,.18);
  }
+ for(const a of [-1,1]){
+  s.box(iron,a*2.7,4.19,.78,.27,.2,8.95);
+  for(let i=0;i<5;i++){
+   s.box(slate,a*1.35,4.23,-2.7+i*1.68,2.42,.17,1.35);
+   s.box(cement,a*2.75,4.34,-2.7+i*1.68,.29,.2,.62);
+  }
+ }
+ s.box(iron,0,4.4,.85,.28,.2,8.23);
+ s.box(paint,0,4.47,-2.95,5.77,.13,.39);
  s.bake(false);
  return (time:number,d?:Director)=>{
   const active=d?.powered&&!d.battle?.escort;
