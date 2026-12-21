@@ -103,7 +103,7 @@ memory=pcm(lab/m['files']['clean'])
 st=round(mm['starts'][1]*sr);en=st+round(mm['selected'][1]['seconds']*sr)
 mguide=dataclasses.replace(prompt(memory[st:en],'And the machines they built there changed the way we lived.'),ref_spk_embedding=speaker)
 glist=[(mguide,'ash.memory.middle/approved second sentence'),(guide,tail['id'])]
-ref_vec=vec(sum(embed(pcm(lab[x['files']['clean']])) for x in lasts))
+ref_vec=vec(sum(embed(pcm(lab/x['files']['clean'])) for x in lasts))
 # Emotional progression: recollected duty -> friends and restrained warmth ->
 # quiet pride and the certainty they shared. Punctuation guides a continuous read.
 cues=[
