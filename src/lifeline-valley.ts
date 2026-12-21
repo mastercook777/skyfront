@@ -6,6 +6,7 @@ import {leadStart,escortEnd} from './red-span/operation';
 import {clearance} from './red-span/clearance';
 export {serviceTime,garage,touchdown} from './red-span/dispatch';
 export {singleRifleman} from './unit-art';
+export {ValleyComms} from './red-span/comms';
 export {RescueFeed} from './red-span/rescue-feed';
 export {Sentries} from './red-span/sentries';
 export {flightHud} from './red-span/flight-hud';
