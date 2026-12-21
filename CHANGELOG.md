@@ -1,3 +1,7 @@
+## v0.5.455 — Lifeline · Vanguard launch
+
+- [Play Mission 01](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=clite). The first sortie and replays use the current Vanguard for both the deck launch and the exterior shot. Keep the existing skip and flight handoff.
+
 ## v0.5.454 — Lifeline · C-Lite interface
 
 - [Play Mission 01](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=clite). Match the field and tactical chart to the main HUD. Review rescues and unlocks with Ash V2, then return to Wayfarer. The flight icon now uses the production Vanguard model.

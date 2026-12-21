@@ -1199,7 +1199,7 @@ el('updateNow').onclick=restartForUpdate;el('resultUpdate').onclick=restartForUp
 el('updateLater').onclick=()=>{dismissedVersion=pendingVersion;refreshUpdateUI();focusBattlefield();};
 scope.events(document).addEventListener('visibilitychange',()=>{if(!document.hidden){refreshUpdateUI();void checkUpdates();}});
 scope.events(window).addEventListener('pageshow',event=>{if(event.persisted){refreshUpdateUI();void checkUpdates();}});
-const liveSortie=new LiveSortie(game,commsEnabled);
+const liveSortie=new LiveSortie(game,commsEnabled,!!life);
 const debrief=!life&&!campaignF0&&!simRequested&&useDebrief(resultUrl)?new Debrief(el('matchEnd'),
  ()=>resultUrl.searchParams.get('comms')!=='0'&&el<HTMLInputElement>('soundEnabled').checked?Number(el<HTMLInputElement>('soundVolume').value)/100:0,
  resultSample?sampleReport:undefined,battleFrame==='bastion'):null;
