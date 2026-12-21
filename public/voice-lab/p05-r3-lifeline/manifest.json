@@ -1,0 +1,632 @@
+{
+  "revision": "P05-R3-LIFELINE",
+  "status": "audition only",
+  "sha256": {
+    "p05-r1-lifeline/lifeline.part-i.valley.01.cabs-clean.mp3": "a9e45634b14b758d59ac51da4453accc4b5cf4ce345ad008bd7d4300fad940e7",
+    "p05-r1-lifeline/lifeline.part-i.valley.01.cabs-radio.mp3": "a9fddcb79ecef3175e4eafe875122dc31c23836be0c1c76c6be0b74fef71833d",
+    "p05-r1-lifeline/lifeline.part-i.valley.03.call-clean.mp3": "ada2b129f568af3bd7a7ed781ea08a6e8be4515fce86442d9b1546e4a184b9bf",
+    "p05-r1-lifeline/lifeline.part-i.valley.03.call-radio.mp3": "7688c76c5bc286d57ff8247f3ac2c2fb4a804596eddc9134ee3b629ab8e939d7",
+    "p05-r1-lifeline/lifeline.part-i.valley.03.lift-clean.mp3": "f8a54ae464a8254cedc0d9247dfa40953a270bb8594fc531bf38b9d1abc0d3a1",
+    "p05-r1-lifeline/lifeline.part-i.valley.03.lift-radio.mp3": "17a98f2b735a9dd0492ca4a1376b6736ed2739a14e8da1c0b0079d47d11e0b47",
+    "p05-r1-lifeline/lifeline.part-i.valley.04.answer-clean.mp3": "52ac5b8074c2bb5727a267de8dbb9a3115c29d51ce33b11b36cda14f5781f9ec",
+    "p05-r1-lifeline/lifeline.part-i.valley.04.answer-radio.mp3": "89607f8872292e9581302f195db8e402d095ca3c4d87bb62bd22e15aabdb9f63",
+    "p05-r1-lifeline/lifeline.part-i.valley.04.hear-clean.mp3": "43f17ecb4e477dc0a0df0a15472b7ab219ca7551367c8c8e4a1da2ddbcc7fd32",
+    "p05-r1-lifeline/lifeline.part-i.valley.04.hear-radio.mp3": "9f914bcb6afbcff998f113cfd98c93e91367711403de8801838c224951657219",
+    "p05-r1-lifeline/lifeline.part-i.valley.05.sight-clean.mp3": "e5365619a04a82b062d564a655158713e56512fe9dc893caf3308126e4b94fb4",
+    "p05-r1-lifeline/lifeline.part-i.valley.05.sight-radio.mp3": "6290123847dfffc9d1d5fc8bd37d05bb55dc150975c19dc9ed8316e4216eef15",
+    "p05-r1-lifeline/lifeline.part-i.valley.08.through-clean.mp3": "acaa4e16a4aa01057bac6d99e84f73bddedbcd3794bb276d02786a4532cebde5",
+    "p05-r1-lifeline/lifeline.part-i.valley.08.through-radio.mp3": "5d4e18754923e28a3c70a8948e1cc2fc67758552894e3dcdedaefae132806bac",
+    "p05-r1-lifeline/lifeline.part-i.valley.08.wave.short-clean.mp3": "6315990181582b4fa88879c8fff99894bbcfebd2a069a901d6371568939b1012",
+    "p05-r1-lifeline/lifeline.part-i.valley.08.wave.short-radio.mp3": "40409fb978f6f9886ed3d19b661b3d4ab151975e159b724385bc83a3ba987da6",
+    "p05-r3-lifeline/lifeline.part-i.valley.01.escort-clean.mp3": "9b976d28174acb56d421503454e61a286d97e35f380f5432fcc25c5ddc5bacd8",
+    "p05-r3-lifeline/lifeline.part-i.valley.01.escort-radio.mp3": "0ff506c153d657ac783c8e541cb1d466b912d6642752a6747732523b233638fa",
+    "p05-r3-lifeline/lifeline.part-i.valley.03.stranded-clean.mp3": "053337e480e4f194e7ac37e4bf3a0a8f35eaa670f666d55aecd4707b187faa32",
+    "p05-r3-lifeline/lifeline.part-i.valley.03.stranded-radio.mp3": "1491185f50e53bccb97d53b2c791386bda815754e80b6b34cd3c00eba975d2f0",
+    "p05-r3-lifeline/lifeline.part-i.valley.05.mayday-clean.mp3": "0cc2b042689456e65da50439e1e68fb52f4c5b687a698587eb93cb93f191a09f",
+    "p05-r3-lifeline/lifeline.part-i.valley.05.mayday-radio.mp3": "253dda148713708dc8fcdbfefb7cf80ff4c9094bc7335236c7d957aa1638c690",
+    "p05-r3-lifeline/lifeline.part-i.valley.06.trucks.b-clean.mp3": "b81e48c578d21a08b37bf50f74f7bca5677408556b551e05a4fd2a1753408e33",
+    "p05-r3-lifeline/lifeline.part-i.valley.06.trucks.b-radio.mp3": "38920b39fe745f958d52f8c1ffa579b7ae12b5f2c9980d3905f60ef077f5e5f9",
+    "p05-r3-lifeline/lifeline.part-i.valley.06.trucks-clean.mp3": "8d24433e3cf75825a8eb22857e9131bf9d68ea8e1e8fbb2898b25893ac377e0f",
+    "p05-r3-lifeline/lifeline.part-i.valley.06.trucks-radio.mp3": "2bf579d03e1ed70ad7ec677838dce00130088be716c4143a9170dd18d5b6e9a3",
+    "p05-r3-lifeline/lifeline.d03.read-clean.mp3": "e36188ba381f1fa35e9acbe3334e07a34a34086569e33dc63aaa6fd5f3205c5c",
+    "p05-r3-lifeline/lifeline.d03.read-radio.mp3": "bba9979a837eb795a1a2582fc50547356e7d3eef2edc30ee2bfdae7878d13553"
+  },
+  "inherited": "P05-R2-LIFELINE",
+  "inheritedReport": "f45e731893292a62209528115064c706fde6f73d61ac57e1684644171208781e",
+  "references": {
+    "Duncan A1": {
+      "path": "public/voice-lab/p03-r4-bastion/bastion.voice.r4a1-clean.mp3",
+      "sha256": "958e8c34f1ce670b5e3511661f8362cb6dd7ce0c1e31e408dd701f8aa2e87b89",
+      "text": "Bastion ready. Take your time, Rose. I'm not going anywhere."
+    },
+    "Duncan victory": {
+      "path": "public/voice-lab/p03-r7-bastion/bastion.victory.r7-clean.mp3",
+      "sha256": "902a32ab551f67322c9c036963383fe563c62c45800f52ebae892ac970ecce9d",
+      "text": "Good work, everyone. Let's head home."
+    },
+    "Rose": {
+      "path": "tools/voice-lab/references/p02/op.hq.critical.original.b3.wav",
+      "sha256": "c93d69a8a90c66462c323026cdac6154d69f6837ad52dca25995be228f479202",
+      "text": "HQ critical! We need you back."
+    },
+    "lifeline.part-i.valley.03.stranded": {
+      "path": "public/voice-lab/p05-r2-lifeline/lifeline.part-i.valley.03.stranded-clean.mp3",
+      "sha256": "b1d0383419a383995c917889301a17d525d8c7887ba5630e3970879fb90e3d1d",
+      "text": "Highwatch here. Three of us. No way down."
+    },
+    "R06 A urgent": {
+      "path": "public/voice-lab/r06/A-warning-urgent-clean.mp3",
+      "sha256": "98cd3e7bc16eb8cca627016471eda72fa652d2738823e4086d147d1b8b1f3e11",
+      "text": "I'm taking heavy fire! Need to pull back!"
+    },
+    "R8 A": {
+      "path": "public/voice-lab/p02-r8-last-stand/op.rally.r8a-clean.mp3",
+      "sha256": "5fc6350ffa42abbf468de13e0d119e9328d1a68a50d50e5edd990dbbcc0cfbe7",
+      "text": "All units, regroup at HQ! Prepare for a counterattack!"
+    },
+    "Bastion distress": {
+      "path": "public/voice-lab/p03-r5-bastion/bastion.shotdown.r5a-clean.mp3",
+      "sha256": "07a6342c91bdee9167af84ef77170f67eb196a958b26ffcf37bfe3fdceb1d7e3",
+      "text": "Bastion down."
+    },
+    "lifeline.part-i.valley.03.lift": {
+      "path": "public/voice-lab/p05-r1-lifeline/lifeline.part-i.valley.03.lift-clean.mp3",
+      "sha256": "f8a54ae464a8254cedc0d9247dfa40953a270bb8594fc531bf38b9d1abc0d3a1",
+      "text": "Give us a lift. I'll answer you from there."
+    },
+    "lifeline.part-i.valley.04.answer": {
+      "path": "public/voice-lab/p05-r1-lifeline/lifeline.part-i.valley.04.answer-clean.mp3",
+      "sha256": "52ac5b8074c2bb5727a267de8dbb9a3115c29d51ce33b11b36cda14f5781f9ec",
+      "text": "East Freight to Rose. How do you read me?"
+    }
+  },
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "model_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+  "filters": {
+    "clean": "highpass=f=70,loudnorm=I=-18:TP=-2:LRA=7",
+    "radio": "highpass=f=300,lowpass=f=3400,acompressor=threshold=0.12:ratio=3,loudnorm=I=-18:TP=-2:LRA=7"
+  },
+  "baseline": {
+    "Rose": {
+      "pitch": [
+        268.71,
+        298.77,
+        354.8
+      ],
+      "match": {
+        "Rose": 0.98197,
+        "Highwatch": 0.94268,
+        "Duncan": 0.93297,
+        "DuncanB": 0.92509,
+        "Lifter 06": 0.95526,
+        "05": 0.93205,
+        "06": 0.94104
+      }
+    },
+    "Highwatch": {
+      "pitch": [
+        152.72,
+        177.56,
+        235.33
+      ],
+      "match": {
+        "Rose": 0.94474,
+        "Highwatch": 1.0,
+        "Duncan": 0.96319,
+        "DuncanB": 0.96078,
+        "Lifter 06": 0.96461,
+        "05": 0.98025,
+        "06": 0.98237
+      }
+    },
+    "Duncan": {
+      "pitch": [
+        95.87,
+        113.87,
+        134.36
+      ],
+      "match": {
+        "Rose": 0.9306,
+        "Highwatch": 0.95571,
+        "Duncan": 0.96403,
+        "DuncanB": 0.95473,
+        "Lifter 06": 0.95301,
+        "05": 0.95695,
+        "06": 0.95692
+      }
+    },
+    "Duncan A1": {
+      "pitch": [
+        102.12,
+        120.96,
+        160.75
+      ]
+    },
+    "Duncan victory": {
+      "pitch": [
+        94.82,
+        101.3,
+        152.62
+      ]
+    }
+  },
+  "diagnostics": {
+    "lifeline.part-i.valley.01.escort": {
+      "selected": {
+        "seed": 64171,
+        "anchor": "Rose",
+        "guide": "rose",
+        "spoken": "They hit the escort! Those trucks are SITTING DUCKS!",
+        "seconds": 2.96,
+        "heard": "They hit the escort. Those trucks are sitting ducks.",
+        "exact": true,
+        "pitch": [
+          290.04,
+          327.03,
+          377.08
+        ],
+        "similarity": {
+          "Rose": 0.98317,
+          "Highwatch": 0.93782,
+          "Duncan": 0.93268,
+          "DuncanB": 0.92172,
+          "Lifter 06": 0.95556,
+          "05": 0.93188,
+          "06": 0.93919
+        },
+        "score": 0.7112
+      },
+      "attempts": [
+        {
+          "seed": 64170,
+          "anchor": "Rose",
+          "guide": "rally",
+          "spoken": "They hit the escort! Those trucks are sitting ducks!",
+          "seconds": 2.8,
+          "heard": "They hit the escort. Those trucks are sitting ducks.",
+          "exact": true,
+          "pitch": [
+            243.75,
+            289.84,
+            373.96
+          ],
+          "similarity": {
+            "Rose": 0.98329,
+            "Highwatch": 0.94182,
+            "Duncan": 0.93203,
+            "DuncanB": 0.92301,
+            "Lifter 06": 0.95589,
+            "05": 0.935,
+            "06": 0.94285
+          },
+          "score": 0.7143
+        },
+        {
+          "seed": 64171,
+          "anchor": "Rose",
+          "guide": "rose",
+          "spoken": "They hit the escort! Those trucks are SITTING DUCKS!",
+          "seconds": 2.96,
+          "heard": "They hit the escort. Those trucks are sitting ducks.",
+          "exact": true,
+          "pitch": [
+            290.04,
+            327.03,
+            377.08
+          ],
+          "similarity": {
+            "Rose": 0.98317,
+            "Highwatch": 0.93782,
+            "Duncan": 0.93268,
+            "DuncanB": 0.92172,
+            "Lifter 06": 0.95556,
+            "05": 0.93188,
+            "06": 0.93919
+          },
+          "score": 0.7112
+        }
+      ]
+    },
+    "lifeline.part-i.valley.03.stranded": {
+      "selected": {
+        "seed": 64264,
+        "anchor": "Highwatch",
+        "guide": "high",
+        "spoken": "High Watch here! Three of us, NO WAY DOWN!",
+        "seconds": 2.961,
+        "heard": "High watch here, three of us, no way down.",
+        "exact": true,
+        "pitch": [
+          161.75,
+          193.16,
+          236.56
+        ],
+        "similarity": {
+          "Rose": 0.94635,
+          "Highwatch": 0.99618,
+          "Duncan": 0.96128,
+          "DuncanB": 0.95356,
+          "Lifter 06": 0.96141,
+          "05": 0.97684,
+          "06": 0.98037
+        },
+        "score": 0.7136
+      },
+      "attempts": [
+        {
+          "seed": 64260,
+          "anchor": "Highwatch",
+          "guide": "urgent",
+          "spoken": "High Watch here! Three of us! No way down!",
+          "seconds": 3.596,
+          "heard": "High watch here. Three of us. No way down.",
+          "exact": true,
+          "pitch": [
+            167.45,
+            213.16,
+            281.23
+          ],
+          "similarity": {
+            "Rose": 0.95235,
+            "Highwatch": 0.98798,
+            "Duncan": 0.96038,
+            "DuncanB": 0.9507,
+            "Lifter 06": 0.96831,
+            "05": 0.97226,
+            "06": 0.97792
+          },
+          "score": 5.3263
+        },
+        {
+          "seed": 64261,
+          "anchor": "Highwatch",
+          "guide": "high",
+          "spoken": "High Watch here! Three of us, NO WAY DOWN!",
+          "seconds": 2.946,
+          "heard": "Hi Watch here, three of us, no way down.",
+          "exact": false,
+          "pitch": [
+            167.28,
+            209.32,
+            242.12
+          ],
+          "similarity": {
+            "Rose": 0.9499,
+            "Highwatch": 0.99508,
+            "Duncan": 0.96397,
+            "DuncanB": 0.95361,
+            "Lifter 06": 0.96358,
+            "05": 0.97821,
+            "06": 0.98303
+          },
+          "score": 1.9602
+        },
+        {
+          "seed": 64262,
+          "anchor": "Highwatch",
+          "guide": "shot",
+          "spoken": "High Watch here! Three of us! NO WAY DOWN!",
+          "seconds": 3.577,
+          "heard": "Hi, watch here. Three of us. No way down.",
+          "exact": false,
+          "pitch": [
+            153.68,
+            204.3,
+            288.1
+          ],
+          "similarity": {
+            "Rose": 0.95278,
+            "Highwatch": 0.99093,
+            "Duncan": 0.96443,
+            "DuncanB": 0.95379,
+            "Lifter 06": 0.96654,
+            "05": 0.97528,
+            "06": 0.9811
+          },
+          "score": 6.4065
+        },
+        {
+          "seed": 64263,
+          "anchor": "Highwatch",
+          "guide": "urgent",
+          "spoken": "High Watch here! Three of us! No way down!",
+          "seconds": 3.877,
+          "heard": "High watch here. Three of us. No way down.",
+          "exact": true,
+          "pitch": [
+            123.88,
+            176.19,
+            241.76
+          ],
+          "similarity": {
+            "Rose": 0.94871,
+            "Highwatch": 0.98753,
+            "Duncan": 0.964,
+            "DuncanB": 0.95245,
+            "Lifter 06": 0.96676,
+            "05": 0.97246,
+            "06": 0.98013
+          },
+          "score": 8.5329
+        },
+        {
+          "seed": 64264,
+          "anchor": "Highwatch",
+          "guide": "high",
+          "spoken": "High Watch here! Three of us, NO WAY DOWN!",
+          "seconds": 2.961,
+          "heard": "High watch here, three of us, no way down.",
+          "exact": true,
+          "pitch": [
+            161.75,
+            193.16,
+            236.56
+          ],
+          "similarity": {
+            "Rose": 0.94635,
+            "Highwatch": 0.99618,
+            "Duncan": 0.96128,
+            "DuncanB": 0.95356,
+            "Lifter 06": 0.96141,
+            "05": 0.97684,
+            "06": 0.98037
+          },
+          "score": 0.7136
+        }
+      ]
+    },
+    "lifeline.part-i.valley.05.mayday": {
+      "selected": {
+        "seed": 64371,
+        "anchor": "Lifter 06",
+        "guide": "urgent",
+        "spoken": "Mayday! Lifter Zero Six, three pinned down at the tail!",
+        "seconds": 3.701,
+        "heard": "Mayday, lifter 063 pinned down at the tail.",
+        "exact": true,
+        "pitch": [
+          209.49,
+          230.16,
+          279.12
+        ],
+        "similarity": {
+          "Rose": 0.9616,
+          "Highwatch": 0.96181,
+          "Duncan": 0.95956,
+          "DuncanB": 0.94664,
+          "Lifter 06": 0.9862,
+          "05": 0.95846,
+          "06": 0.96765
+        },
+        "score": 0.2722
+      },
+      "attempts": [
+        {
+          "seed": 64370,
+          "anchor": "Lifter 06",
+          "guide": "urgent",
+          "spoken": "Mayday! Lifter Zero Six! Three pinned down at the tail!",
+          "seconds": 3.02,
+          "heard": "Mayday Lifter 063 pinned down at the tail.",
+          "exact": true,
+          "pitch": [
+            203.34,
+            221.11,
+            254.58
+          ],
+          "similarity": {
+            "Rose": 0.95943,
+            "Highwatch": 0.96106,
+            "Duncan": 0.96113,
+            "DuncanB": 0.94709,
+            "Lifter 06": 0.98476,
+            "05": 0.95881,
+            "06": 0.96373
+          },
+          "score": 0.4614
+        },
+        {
+          "seed": 64371,
+          "anchor": "Lifter 06",
+          "guide": "urgent",
+          "spoken": "Mayday! Lifter Zero Six, three pinned down at the tail!",
+          "seconds": 3.701,
+          "heard": "Mayday, lifter 063 pinned down at the tail.",
+          "exact": true,
+          "pitch": [
+            209.49,
+            230.16,
+            279.12
+          ],
+          "similarity": {
+            "Rose": 0.9616,
+            "Highwatch": 0.96181,
+            "Duncan": 0.95956,
+            "DuncanB": 0.94664,
+            "Lifter 06": 0.9862,
+            "05": 0.95846,
+            "06": 0.96765
+          },
+          "score": 0.2722
+        }
+      ]
+    },
+    "lifeline.part-i.valley.06.trucks.b": {
+      "selected": {
+        "seed": 64520,
+        "anchor": "DuncanB",
+        "guide": "victory",
+        "spoken": "Ash, my guys keep asking about those trucks.",
+        "seconds": 2.81,
+        "heard": "Ash, my guys keep asking about those trucks.",
+        "exact": true,
+        "pitch": [
+          112.52,
+          123.37,
+          138.57
+        ],
+        "similarity": {
+          "Rose": 0.94828,
+          "Highwatch": 0.9578,
+          "Duncan": 0.96801,
+          "DuncanB": 0.96578,
+          "Lifter 06": 0.96575,
+          "05": 0.95923,
+          "06": 0.96107
+        },
+        "score": 0.9123
+      },
+      "attempts": [
+        {
+          "seed": 64520,
+          "anchor": "DuncanB",
+          "guide": "victory",
+          "spoken": "Ash, my guys keep asking about those trucks.",
+          "seconds": 2.81,
+          "heard": "Ash, my guys keep asking about those trucks.",
+          "exact": true,
+          "pitch": [
+            112.52,
+            123.37,
+            138.57
+          ],
+          "similarity": {
+            "Rose": 0.94828,
+            "Highwatch": 0.9578,
+            "Duncan": 0.96801,
+            "DuncanB": 0.96578,
+            "Lifter 06": 0.96575,
+            "05": 0.95923,
+            "06": 0.96107
+          },
+          "score": 0.9123
+        },
+        {
+          "seed": 64521,
+          "anchor": "DuncanB",
+          "guide": "victory",
+          "spoken": "Ash, my guys keep asking about those trucks.",
+          "seconds": 2.24,
+          "heard": "Ash, my guys, keep asking about those trucks.",
+          "exact": true,
+          "pitch": [
+            113.44,
+            125.05,
+            141.96
+          ],
+          "similarity": {
+            "Rose": 0.94498,
+            "Highwatch": 0.95784,
+            "Duncan": 0.96859,
+            "DuncanB": 0.96813,
+            "Lifter 06": 0.96563,
+            "05": 0.96162,
+            "06": 0.95961
+          },
+          "score": 1.0382
+        }
+      ]
+    },
+    "lifeline.part-i.valley.06.trucks": {
+      "selected": {
+        "seed": 64440,
+        "anchor": "Duncan",
+        "guide": "A1",
+        "spoken": "Ash, my guys keep asking about those trucks.",
+        "seconds": 2.56,
+        "heard": "Ash, my guys, keep asking about those trucks.",
+        "exact": true,
+        "pitch": [
+          110.27,
+          126.4,
+          150.81
+        ],
+        "similarity": {
+          "Rose": 0.93466,
+          "Highwatch": 0.95548,
+          "Duncan": 0.98645,
+          "DuncanB": 0.9557,
+          "Lifter 06": 0.95878,
+          "05": 0.95803,
+          "06": 0.9593
+        },
+        "score": 0.6086
+      },
+      "attempts": [
+        {
+          "seed": 64440,
+          "anchor": "Duncan",
+          "guide": "A1",
+          "spoken": "Ash, my guys keep asking about those trucks.",
+          "seconds": 2.56,
+          "heard": "Ash, my guys, keep asking about those trucks.",
+          "exact": true,
+          "pitch": [
+            110.27,
+            126.4,
+            150.81
+          ],
+          "similarity": {
+            "Rose": 0.93466,
+            "Highwatch": 0.95548,
+            "Duncan": 0.98645,
+            "DuncanB": 0.9557,
+            "Lifter 06": 0.95878,
+            "05": 0.95803,
+            "06": 0.9593
+          },
+          "score": 0.6086
+        },
+        {
+          "seed": 64441,
+          "anchor": "Duncan",
+          "guide": "A1",
+          "spoken": "Ash, my guys keep asking about those trucks.",
+          "seconds": 2.928,
+          "heard": "Ash. My guys, keep asking about those trucks.",
+          "exact": true,
+          "pitch": [
+            125.76,
+            136.71,
+            167.23
+          ],
+          "similarity": {
+            "Rose": 0.94314,
+            "Highwatch": 0.95834,
+            "Duncan": 0.98535,
+            "DuncanB": 0.95408,
+            "Lifter 06": 0.96235,
+            "05": 0.96015,
+            "06": 0.9641
+          },
+          "score": 0.6669
+        },
+        {
+          "seed": 64442,
+          "anchor": "Duncan",
+          "guide": "A1",
+          "spoken": "Ash, my guys keep asking about those trucks.",
+          "seconds": 2.422,
+          "heard": "Ash, my guys, keep asking about those trucks.",
+          "exact": true,
+          "pitch": [
+            101.46,
+            108.13,
+            130.48
+          ],
+          "similarity": {
+            "Rose": 0.93308,
+            "Highwatch": 0.94957,
+            "Duncan": 0.98315,
+            "DuncanB": 0.95325,
+            "Lifter 06": 0.95196,
+            "05": 0.95312,
+            "06": 0.95429
+          },
+          "score": 0.7844
+        }
+      ]
+    }
+  },
+  "sourceScript": "b31b34738d7844178d9f8092adb4dad3d1526c3a9e53dee4ac367aaa046cb76a"
+}
