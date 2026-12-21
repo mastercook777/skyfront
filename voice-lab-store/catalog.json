@@ -12802,6 +12802,259 @@
         "p04-r18-ash-retake/report.json": "bc0476a64d7b42a6496ce5876af3dd833ee291261f5206d5f1c59251ac815094"
       },
       "publishedAt": "2026-12-21T06:17:02.656663+00:00"
+    },
+    {
+      "version": {
+        "id": "P04-R19-ASH-NOW-CLEAN",
+        "label": "PV · Ash · 第五幕 · Now 去杂音",
+        "run": 50755930617,
+        "report": "p04-r19-ash-now-clean/report.json",
+        "items": [
+          {
+            "id": "ash.nowclean.a",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第五幕 · A · Now 去杂音",
+            "scene": "ash.nowclean",
+            "sceneLabel": "第五幕 · A · Now 去杂音",
+            "eventId": "ash.nowclean",
+            "text": "The year was A.E. seventy-six. History would remember it as… the Airway War. The first Aero Frames helped build our cities. They carried our supplies. They even saved lives. Now, they had become the most powerful weapons of our time. And I… I was one of the pilots who flew them.",
+            "files": {
+              "clean": "p04-r19-ash-now-clean/ash.nowclean.a-clean.mp3",
+              "radio": "p04-r19-ash-now-clean/ash.nowclean.a-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 23.328,
+              "radio": 23.328
+            },
+            "seconds": 23.28,
+            "maxSeconds": 65,
+            "source_revision": "p04-r19-ash-now-clean",
+            "reviewable": true
+          },
+          {
+            "id": "ash.nowclean.b",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第五幕 · B · Now 去杂音",
+            "scene": "ash.nowclean",
+            "sceneLabel": "第五幕 · B · Now 去杂音",
+            "eventId": "ash.nowclean",
+            "text": "The year was A.E. seventy-six. History would remember it as… the Airway War. The first Aero Frames helped build our cities. They carried our supplies. They even saved lives. Now, they had become the most powerful weapons of our time. And I… I was one of the pilots who flew them.",
+            "files": {
+              "clean": "p04-r19-ash-now-clean/ash.nowclean.b-clean.mp3",
+              "radio": "p04-r19-ash-now-clean/ash.nowclean.b-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 23.328,
+              "radio": 23.328
+            },
+            "seconds": 23.28,
+            "maxSeconds": 65,
+            "source_revision": "p04-r19-ash-now-clean",
+            "reviewable": true
+          }
+        ],
+        "comparisons": [
+          {
+            "id": "ash.nowclean.bridgea",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第四幕 → 第五幕 A · 去杂音",
+            "scene": "ash.nowclean",
+            "sceneLabel": "第四幕 → 第五幕 A · 去杂音",
+            "eventId": "ash.nowclean",
+            "text": "It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone. / The year was A.E. seventy-six. History would remember it as… the Airway War. The first Aero Frames helped build our cities. They carried our supplies. They even saved lives. Now, they had become the most powerful weapons of our time. And I… I was one of the pilots who flew them.",
+            "files": {
+              "clean": "p04-r19-ash-now-clean/ash.nowclean.bridgea-clean.mp3",
+              "radio": "p04-r19-ash-now-clean/ash.nowclean.bridgea-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 43.248,
+              "radio": 43.248
+            },
+            "seconds": 43.18,
+            "maxSeconds": 65,
+            "source_revision": "p04-r19-ash-now-clean",
+            "reviewable": false,
+            "secondStart": 19.9
+          },
+          {
+            "id": "ash.retake5.a",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "R18 A · 修改前",
+            "scene": "ash.retake5",
+            "sceneLabel": "第五幕 · A 原速重录",
+            "eventId": "ash.retake5",
+            "text": "The year was A.E. seventy-six. History would remember it as… the Airway War. The first Aero Frames helped build our cities. They carried our supplies. They even saved lives. Now, they had become the most powerful weapons of our time. And I… I was one of the pilots who flew them.",
+            "files": {
+              "clean": "p04-r18-ash-retake/ash.retake5.a-clean.mp3",
+              "radio": "p04-r18-ash-retake/ash.retake5.a-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 23.328,
+              "radio": 23.328
+            },
+            "seconds": 23.28,
+            "maxSeconds": 65,
+            "source_revision": "p04-r18-ash-retake",
+            "reviewable": false
+          },
+          {
+            "id": "ash.retake5.pickupa",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "A · 原速重录三句（原样）",
+            "scene": "ash.retake5",
+            "sceneLabel": "A · 三句单独试听",
+            "eventId": "ash.retake5",
+            "text": "The first Aero Frames helped build our cities. They carried our supplies. They even saved lives.",
+            "files": {
+              "clean": "p04-r18-ash-retake/ash.retake5.pickupa-clean.mp3",
+              "radio": "p04-r18-ash-retake/ash.retake5.pickupa-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 6.6,
+              "radio": 6.6
+            },
+            "seconds": 6.55,
+            "maxSeconds": 65,
+            "source_revision": "p04-r18-ash-retake",
+            "reviewable": false
+          },
+          {
+            "id": "ash.nowclean.bridgeb",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第四幕 → 第五幕 B · 去杂音",
+            "scene": "ash.nowclean",
+            "sceneLabel": "第四幕 → 第五幕 B · 去杂音",
+            "eventId": "ash.nowclean",
+            "text": "It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone. / The year was A.E. seventy-six. History would remember it as… the Airway War. The first Aero Frames helped build our cities. They carried our supplies. They even saved lives. Now, they had become the most powerful weapons of our time. And I… I was one of the pilots who flew them.",
+            "files": {
+              "clean": "p04-r19-ash-now-clean/ash.nowclean.bridgeb-clean.mp3",
+              "radio": "p04-r19-ash-now-clean/ash.nowclean.bridgeb-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 43.248,
+              "radio": 43.248
+            },
+            "seconds": 43.18,
+            "maxSeconds": 65,
+            "source_revision": "p04-r19-ash-now-clean",
+            "reviewable": false,
+            "secondStart": 19.9
+          },
+          {
+            "id": "ash.retake5.b",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "R18 B · 修改前",
+            "scene": "ash.retake5",
+            "sceneLabel": "第五幕 · B 原速重录",
+            "eventId": "ash.retake5",
+            "text": "The year was A.E. seventy-six. History would remember it as… the Airway War. The first Aero Frames helped build our cities. They carried our supplies. They even saved lives. Now, they had become the most powerful weapons of our time. And I… I was one of the pilots who flew them.",
+            "files": {
+              "clean": "p04-r18-ash-retake/ash.retake5.b-clean.mp3",
+              "radio": "p04-r18-ash-retake/ash.retake5.b-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 23.328,
+              "radio": 23.328
+            },
+            "seconds": 23.28,
+            "maxSeconds": 65,
+            "source_revision": "p04-r18-ash-retake",
+            "reviewable": false
+          },
+          {
+            "id": "ash.retake5.pickupb",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "B · 原速重录三句（原样）",
+            "scene": "ash.retake5",
+            "sceneLabel": "B · 三句单独试听",
+            "eventId": "ash.retake5",
+            "text": "The first Aero Frames helped build our cities. They carried our supplies. They even saved lives.",
+            "files": {
+              "clean": "p04-r18-ash-retake/ash.retake5.pickupb-clean.mp3",
+              "radio": "p04-r18-ash-retake/ash.retake5.pickupb-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 6.504,
+              "radio": 6.504
+            },
+            "seconds": 6.45,
+            "maxSeconds": 65,
+            "source_revision": "p04-r18-ash-retake",
+            "reviewable": false
+          },
+          {
+            "id": "ash.horizon.act4",
+            "role": "pilot",
+            "phase": "narration",
+            "voice": "B2",
+            "voiceLabel": "成熟 Ash · B",
+            "style": "第四幕 · 已通过",
+            "scene": "ash.horizon",
+            "sceneLabel": "第四幕 · 裂痕",
+            "eventId": "ash.horizon",
+            "text": "It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+            "files": {
+              "clean": "p04-r14-ash-horizon/ash.horizon.act4-clean.mp3",
+              "radio": "p04-r14-ash-horizon/ash.horizon.act4-radio.mp3"
+            },
+            "encoded_seconds": {
+              "clean": 18.0,
+              "radio": 18.0
+            },
+            "seconds": 17.95,
+            "maxSeconds": 65,
+            "source_revision": "p04-r14-ash-horizon",
+            "reviewable": false
+          }
+        ]
+      },
+      "assets": {
+        "p04-r14-ash-horizon/ash.horizon.act4-clean.mp3": "0b4ef758d5d921e31410e60a624aecbc2f70d86972853730feb19d530ed68f17",
+        "p04-r14-ash-horizon/ash.horizon.act4-radio.mp3": "a795ba8fe4b66bc5a000e4c8431bf672923264abd5ea4f104e0d471f0c85fb13",
+        "p04-r18-ash-retake/ash.retake5.a-clean.mp3": "0911ade14d01f19450e22d916317b37adc02647073c2232cfac5beaf0ed6f018",
+        "p04-r18-ash-retake/ash.retake5.a-radio.mp3": "757bac016cf0801444546681df8e1487c9a73ac6b61a37d7d845bfb7293ba23a",
+        "p04-r18-ash-retake/ash.retake5.b-clean.mp3": "71b5cf6681f4a9f3f788f5e31370077bc05fcc22abf00e09df0eed3eb433b243",
+        "p04-r18-ash-retake/ash.retake5.b-radio.mp3": "30f879e1e4a147172ae00139ccea9b24d4938ebee8f28e023367528b53087cad",
+        "p04-r18-ash-retake/ash.retake5.pickupa-clean.mp3": "72bd2bd3fadfb77d6b4051dd35348e27be89f2163707115886be51fe6c5b029b",
+        "p04-r18-ash-retake/ash.retake5.pickupa-radio.mp3": "1c2846454fa26ba60d50fc05ff1e6379ec6bbd466c14b3d3efd8f991ecb401d1",
+        "p04-r18-ash-retake/ash.retake5.pickupb-clean.mp3": "e008b1dffc8007a3038bce818b8fb4dbc6fc55d2a26fe54e254f0278a6ef1a2b",
+        "p04-r18-ash-retake/ash.retake5.pickupb-radio.mp3": "ff982f2bb3bc66409a69352cbaee0b8282fe33c3f62ac56a17eeb151eb5b8bb4",
+        "p04-r19-ash-now-clean/ash.nowclean.a-clean.mp3": "1cb60bec7d832fcbe5ed632dc6c526418ac9e6eeb39c803339b6acd81b67def3",
+        "p04-r19-ash-now-clean/ash.nowclean.a-radio.mp3": "7e319bea0dde53356066bbe17baada56ce3d1c9d4fdb5b587df4f741f254e2dd",
+        "p04-r19-ash-now-clean/ash.nowclean.b-clean.mp3": "bcb02a565fbb520aeadb547c0763f5a924659e136ee5333fcb805673430af11d",
+        "p04-r19-ash-now-clean/ash.nowclean.b-radio.mp3": "2b03c15f0a850bfbaa93a910c9f1aa27517ce021420ce6c802e9919499f9e864",
+        "p04-r19-ash-now-clean/ash.nowclean.bridgea-clean.mp3": "d8105deced43aadb68f7fcfcb3908640ee35c67aa189506b940f0fa32e6dc7df",
+        "p04-r19-ash-now-clean/ash.nowclean.bridgea-radio.mp3": "c2cd7575237b1d973af40445ae2111ffbc615a9fdfe32f13ac09bd78870df0b9",
+        "p04-r19-ash-now-clean/ash.nowclean.bridgeb-clean.mp3": "7344a179d7af34b166272530819eb8bb700541a846aec22f25b334fa98c73959",
+        "p04-r19-ash-now-clean/ash.nowclean.bridgeb-radio.mp3": "e78fe920554e91abe5ac1cdc867e69d2f448ae6656e0c40fb3bad47149047c19",
+        "p04-r19-ash-now-clean/manifest.json": "38b8d63efc6f8934911a89ea79ca12ac9fda9995e931c307afd5afca8356c851",
+        "p04-r19-ash-now-clean/report.json": "d4d14c99c768303d7135118c32b9e5e162f6e2fde13c7993c3f408fc92115ab6"
+      },
+      "publishedAt": "2026-12-21T08:01:45.346347+00:00"
     }
   ]
 }
