@@ -1,3 +1,4 @@
+@import './campaign-ui.css';
 #life-story,#life-end,#life-hud,#life-pin{font-family:Arial,sans-serif;color:#e8f7fa;box-sizing:border-box}
 #life-story,#life-end{position:absolute;inset:0;display:grid;place-items:center;isolation:isolate;overflow:hidden;z-index:90;container-type:size;font-size:clamp(13px,2vmin,21px)}
 #life-story{position:fixed;background:#071722;width:100vw;height:100dvh}
@@ -8,7 +9,7 @@
 #life-story header{position:absolute;left:5%;top:6%;letter-spacing:.22em;font:600 1.3cqw Arial;color:#a7d4e6;border-left:.32em solid #fba956;padding-left:.9em}
 #life-story header b{display:block;font-size:1.84em;margin-top:.36em;color:white}
 #life-story aside,#life-end aside{position:absolute;bottom:7%;left:6%;width:74%;box-sizing:border-box;padding:1.35cqw 2cqw;background:linear-gradient(105deg,#06151ff5,#071928c9 85%,transparent);border-left:.35cqw solid #77d7ed;font:500 clamp(15px,2.05cqw,34px)/1.27 Arial}
-#life-story aside b,#life-end aside b,#life-report small{font:bold .76em Arial;letter-spacing:.17em;color:#8cdafa}
+#life-story aside b,#life-end aside b{font:bold .76em Arial;letter-spacing:.17em;color:#8cdafa}
 #life-story p,#life-end p{margin:.34em 0}
 #life-story progress{display:block;width:90%;height:3px;margin-top:.8em;accent-color:#88dcef}
 #life-story button,#life-end button,#life-replay{position:relative;display:inline-block;width:auto;height:auto;font:700 clamp(11px,1.35cqw,20px) Arial;letter-spacing:.08em;padding:.82em 1em;background:#1a3546;color:#edfcff;border:1px solid #86b8ce;cursor:pointer}
@@ -18,7 +19,6 @@
 #life-story article,#life-end article{width:min(68%,870px);box-sizing:border-box;background:linear-gradient(115deg,#102f42fa,#091925f5);border-top:.4cqw solid #f5b46d;padding:3cqw 4cqw;font:500 clamp(13px,1.65cqw,24px)/1.45 Arial;box-shadow:0 2cqw 8cqw #0009}
 #life-end article h1,#life-story article h1{color:#fff;font-size:2.1em;letter-spacing:-.02em;margin:.18em 0}
 #life-end article button,#life-story article button{margin-top:1em}
-#life-report section{margin:1em 0;padding:.68em 0;color:#99ddef;border-block:1px solid #7da4b75c}
 #life-end[hidden],#game[data-lifeline] :is(#frontline,#armyHud,#heroHud,#worldLabels,#desktopHint,#minimap,#skill,#objectiveTitle,#objectiveText,#startBattle,#reset,.brand,#serviceFeedback,.telemetry),#game[data-sortie-active] :is(#life-hud,#life-pin),#game[data-final] :is(.top,.actions,#stick,#life-hud,#life-pin,#lockOverlay){display:none!important}
 #life-end:has(article){background:#051524b0}
 #life-hud,#life-pin{position:absolute;pointer-events:none;z-index:8;text-align:center}
@@ -46,17 +46,3 @@
  content:"";position:absolute;inset:0;pointer-events:none;background:#071724;opacity:var(--close,0)
 }
 #life-end[data-crossing]>button{z-index:1;min-height:42px}
-#life-end[data-crossing]:has(#life-report){background:linear-gradient(100deg,#071724eb,#0a223883)}
-#life-end[data-crossing] #life-report{
- width:min(72%,820px);max-height:90cqh;box-sizing:border-box;overflow:auto;
- padding:min(5cqh,3cqw) 4cqw;line-height:1.32;border-top:3px solid #88e2d4;
- background:linear-gradient(115deg,#102e40fc,#0b1f2ff5)
-}
-#life-end[data-crossing] #life-report section{margin:.72em 0}
-#life-end[data-crossing] #life-report button{margin-top:.7em;min-height:42px}
-@media(prefers-reduced-motion:no-preference){
- #life-end[data-crossing]:has(#life-report){animation:lifeline-reveal .72s ease-out}
- #life-end[data-crossing] #life-report{animation:lifeline-report .48s ease-out both}
-}
-@keyframes lifeline-reveal{from{background-color:#071724}}
-@keyframes lifeline-report{from{opacity:0;transform:translateY(2cqh)}}

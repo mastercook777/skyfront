@@ -1,8 +1,8 @@
 #game[data-valley] .top .status,#game:is([data-insert],[data-final],[data-sortie-active]) #flight-strip,#flight-strip aside[hidden]{display:none!important}
-#flight-strip{position:absolute;inset:0;pointer-events:none;z-index:8;color:#f5f5ec;container-type:size;font:700 14px Arial,sans-serif;--accent:#51d9ff;--panel:linear-gradient(112deg,#0e2434f7,#081621ea);--trim:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
-#flight-strip[data-state=warning]{--accent:#ffc054}
-#flight-strip:is([data-state=critical],[data-state=down]){--accent:#ff6644}
-#flight-strip[data-state=repair]{--accent:#77f3ad}
+#flight-strip{position:absolute;inset:0;pointer-events:none;z-index:8;color:#f5f5ec;container-type:size;font:700 14px var(--cp-type);--accent:#60c6ff;--panel:var(--cp-panel);--trim:var(--cp-cut)}
+#flight-strip[data-state=warning]{--accent:var(--cp-gold)}
+#flight-strip:is([data-state=critical],[data-state=down]){--accent:#ff7756}
+#flight-strip[data-state=repair]{--accent:#78f1bd}
 
 #flight-strip .rig-panel,#flight-strip .flight-state{position:absolute;left:max(1.5cqw,env(safe-area-inset-left));box-sizing:border-box;display:flex;align-items:center}
 #flight-strip .rig-panel{top:2cqh;width:clamp(124px,19cqw,238px);height:clamp(36px,10.9cqh,65px);clip-path:var(--trim);background:linear-gradient(135deg,#ebf3f2,#71909e 35%,#384957 55%,#acbec9);padding:1.5px}
@@ -22,13 +22,12 @@
 #flight-strip .flight-state{top:calc(2cqh + clamp(36px,10.9cqh,65px) - 1px);padding:.17em 1em .22em .7em;font-size:clamp(10px,1.29cqw,15px);background:var(--panel);gap:.85em;letter-spacing:.05em;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%);border-left:3px solid var(--accent)}
 #flight-strip span:empty:not(.rig-icon),#flight-strip .post-state:empty{display:none}
 #flight-strip .post-state{position:absolute;top:2.3cqh;right:max(15cqw,calc(112px + env(safe-area-inset-right)));padding:.53em .8em;font-size:clamp(10px,1.29cqw,15px);letter-spacing:.035em;clip-path:var(--trim);background:var(--panel);border-right:3px solid #ffbb5e}
-#game[data-valley] #life-hud{top:2%;min-width:0;width:max-content;max-width:39%;padding:.39em 1.1em .43em;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px));background:linear-gradient(115deg,#081620ee,#122d42e3 65%,#0b1f2ff2);font-size:clamp(11px,1.38vw,17px);line-height:1.24}
-#game[data-valley] #life-hud strong{font-weight:800;font-size:1.29em;margin:0}
+#game[data-valley] #life-hud{top:2%;min-width:0;width:max-content;font-size:clamp(11px,1.38vw,17px);line-height:1.24}
+#game[data-valley] #life-hud strong{margin:0}
 #game[data-valley] #life-hud b{display:none}
 #game[data-valley] #life-hud[data-wave=true] b{display:block;letter-spacing:.12em}
 #game[data-valley] #life-hud small{display:none;letter-spacing:.015em;font-weight:700;margin-top:.23em}
 #game[data-valley] #life-hud[data-help=true] small{display:block}
-#game[data-valley] #life-hud[data-danger=true]{background:#631f18ed;border-color:#ff9961}
 #flight-strip .field-call{position:absolute;bottom:3.5%;left:50%;transform:translateX(-50%);width:max-content;max-width:46%;line-height:1.24;font-size:clamp(12px,1.56cqw,20px);background:linear-gradient(90deg,#091826f2,#091b2ee8 86%,#091826bb);padding:.42em .86em .48em .72em;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%);border-left:3px solid #6fdefa;text-wrap:pretty}
 #flight-strip .field-call b{display:inline-block;color:#9de5ff;letter-spacing:.055em;font-size:.84em;white-space:nowrap;margin-right:.72em;font-style:italic}
 #flight-strip .field-call b::after{content:" /";color:#749aaa}
@@ -76,8 +75,6 @@
 #flight-strip .post-state{letter-spacing:.01em}
 #flight-strip .post-state[data-badge="rescue"]{border-color:#84ffc5}
 #flight-strip .post-state[data-badge="rescue"] svg{color:#84ffc5}
-#game[data-valley] #life-hud{border-top-color:var(--signal,#7ad2eb)}
-#game[data-valley] #life-hud[data-danger=true]{border-color:#f8633f}
 #game[data-valley] #life-hud strong{line-height:1.26;text-wrap:balance}
 #flight-strip .rig-panel .numbers i{font-size:1.11em}
 #flight-strip .field-call{background:linear-gradient(96deg,#081727f7,#091b2ee8 89%,#091826d9);box-shadow:inset 0 1px #87d4ff55}
@@ -99,9 +96,6 @@
 #flight-strip .lift-readout svg{width:1.14em;height:1.14em;color:#5d7384}
 #flight-strip .lift-readout .aboard{color:#74ffc0}
 #flight-strip .post-state.breaking{background:#903813;color:white}
-#game[data-valley] #life-pin span{border-color:#6deaff}
-#game[data-valley] #life-pin[data-danger=true] span{border-color:#ff994d}
-#game[data-valley] #life-pin[data-style=rescue] span{border-color:#69ffcd}
 #game[data-valley] #life-map svg{width:1.97em;height:1.97em}
 @media (prefers-reduced-motion:no-preference){
  #flight-strip .lift-readout .aboard{animation:life-board .34s ease-out}
@@ -112,3 +106,68 @@
 #life-chart footer b{color:#ff974b}
 #life-chart footer i{color:#65dfff;font-style:normal}
 #game[data-valley][data-layout=touch] #lab{clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);background-color:#091828e0;border-bottom:2px solid #8da7b5}
+
+/* Keep the existing control hit targets and the center of the field clear. */
+#flight-strip .numbers strong{font-family:var(--cp-display);font-weight:900}
+#flight-strip .integrity b{background:linear-gradient(#fff3,transparent 65%),var(--accent)}
+#flight-strip .rig-icon{background:linear-gradient(120deg,#192530,#325a78);border-right:2px solid var(--accent)}
+#flight-strip .post-state{border-block:1px solid #a3b6c280}
+#game[data-valley] #life-hud{
+ display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.85em;
+ box-sizing:border-box;max-width:38%;clip-path:var(--cp-cut);padding:.38em 1em .46em .72em;
+ background:var(--cp-panel);border-top:2px solid var(--signal);box-shadow:inset 0 -1px var(--cp-edge);
+ text-align:left;font-family:var(--cp-type);
+}
+#game[data-valley] #life-hud[hidden]{display:none}
+#game[data-valley] #life-hud>:is(b,strong,small){grid-column:2}
+#game[data-valley] #life-hud .order-mark{
+ grid-column:1;grid-row:1/4;align-self:center;display:grid;place-items:center;
+ width:2.12em;height:2.12em;background:#0b1622;box-shadow:inset 0 0 0 1px var(--signal);
+ color:var(--signal);clip-path:polygon(22% 0,100% 0,100% 78%,78% 100%,0 100%,0 22%);
+}
+#life-hud .order-mark svg{width:1.46em;height:1.46em}
+#game[data-valley] #life-hud b{font-size:.88em;color:var(--signal)}
+#game[data-valley] #life-hud strong{font:italic 900 1.19em/1.2 var(--cp-display);color:#fff}
+#game[data-valley] #life-hud[data-danger=true]{background:linear-gradient(110deg,#421d19,#75281e);border-color:#ff8654}
+#game[data-valley] #life-hud[data-split=true] strong{color:#ffcf8d}
+#game[data-valley] #life-pin[data-mark]{color:var(--bearing)}
+#game[data-valley] #life-pin[data-mark] span{
+ border-color:var(--bearing);font-weight:900;font-style:italic;background:var(--cp-shell);
+ clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px);
+}
+#life-pin .rim{fill:#172531;stroke-linejoin:miter}
+#game[data-valley] #life-map,#game[data-valley][data-layout=touch] #lab{background:var(--cp-panel);border-color:var(--cp-edge);border-bottom:2px solid var(--cp-accent)}
+#game[data-valley] #life-map:is(:focus-visible,:active),#game[data-valley][data-layout=touch] #lab:active{background:#264e6a;border-color:var(--cp-gold)}
+#app #game[data-valley] #panel[data-chart]:not([hidden]){
+ background:linear-gradient(110deg,#10374f,#081628 70%);border:1px solid #83b1c6;clip-path:var(--cp-cut);
+}
+#life-chart article{background:linear-gradient(130deg,#233848,#111e2a);font-family:var(--cp-type)}
+#life-chart header{display:flex;align-items:center;justify-content:space-between;letter-spacing:.08em;border-bottom:1px solid #b3dbef55;padding-bottom:.56em}
+#life-chart header b{color:var(--target);font:italic 900 1.23em var(--cp-display);letter-spacing:0}
+#life-chart strong{font:italic 900 1.18em/1.25 var(--cp-display)}
+#life-chart strong i{border-radius:0;clip-path:var(--cp-cut)}
+#life-chart canvas{width:100%;box-sizing:border-box;border:1px solid #73dafe55}
+#life-chart section{font-weight:700}
+#app #game[data-valley] #panel[data-chart] #missionResume{
+ color:#ffedce;letter-spacing:.06em;font-weight:900;font-style:italic;
+ border:1px solid #eeba61;background:linear-gradient(105deg,#25232a 24%,#70481d 92%,#e9a344 92%);
+}
+#app #game[data-valley] #panel[data-chart] #missionResume:is(:focus-visible,:active){box-shadow:inset 0 0 0 2px white}
+@media(prefers-reduced-motion:no-preference){
+ #life-hud .order-mark svg,#panel[data-chart] #life-chart article{animation:cp-rise .16s ease-out}
+}
+
+/* With the match brand and status hidden, the lone pause control must
+   stay on the right instead of falling underneath the HP strip. */
+#game[data-valley].desktop-layout header.top{justify-content:flex-end;background:none;padding:1.6cqh 1.5cqw}
+#game[data-valley].desktop-layout #lab{
+ display:grid;justify-items:center;align-content:center;gap:5px;
+ width:clamp(44px,5.6cqw,64px);height:clamp(44px,5.6cqw,64px);
+ background:var(--cp-panel);border-radius:0;clip-path:var(--cp-cut);
+ border:1px solid var(--cp-edge);border-bottom:2px solid var(--cp-accent);
+ padding:0;font-size:clamp(10px,1.2cqw,14px)
+}
+#game[data-valley].desktop-layout #lab:before{margin:0}
+#game[data-valley].desktop-layout #lab:focus-visible{box-shadow:inset 0 0 0 2px var(--cp-gold)}
+#game[data-valley].desktop-layout[data-gamepad=true] #lab .legacyLabel{display:none}
+@media(max-width:740px){#game[data-valley].desktop-layout #lab .legacyLabel{display:none}}

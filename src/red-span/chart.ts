@@ -1,4 +1,4 @@
-import {symbols,icon,type SymbolId} from './insignia';
+import {symbols,icon,type SymbolId,frameFor,toneFor,ally as blue,hostile as amber,rescue as mint} from './insignia';
 import {ground,routes} from './land';
 import type {SceneScope} from '../scene-scope';
 import type {Director} from '../lifeline-director';
@@ -8,7 +8,7 @@ import {valleyChinese as zh} from '../lifeline-save';
 import type {Order} from './bearing';
 
 const tr=(en:string,cn:string)=>zh?cn:en;
-const blue='#65dfff',amber='#ff974b',paper='#eff9ff',mint='#6dffc7';
+const paper='#eff9ff';
 const width=600,height=440;
 const X=(p:Point)=>(p.x+190)*2,Y=(p:Point)=>(p.z+116)*2;
 // Collapse nearby contacts at map scale only. Keep inbound loads separate
@@ -36,7 +36,7 @@ function survey(){
    const contour=Math.floor(a/28);
    const slope=ground(346+(i/2-191)*6,(j/2-117)*6)-a;
    const light=a*.19+Math.min(22,Math.max(-18,slope*3.8))+(contour!==last?22:0);
-   data.data.set(a<=0?[8,48,74,255]:[26+light*.91,55+light,62+light*.89,255],(j*width+i)*4);
+   data.data.set(a<=0?[7,31,51,255]:[10+light*.55,61+light,86+light*1.18,255],(j*width+i)*4);
    last=contour;
   }
  }
@@ -84,9 +84,11 @@ export function chart(game:HTMLElement,strip:HTMLElement,scope:SceneScope){
   const text=(s:string,v:string)=>board.querySelector(s)!.textContent=v;
   text('strong span',title);
   board.querySelector('strong i')!.innerHTML=icon(order.mark);
-  const color=danger?amber:order.mark==='rescue'?mint:blue;
+  const color=toneFor(order.mark,danger);
   board.style.setProperty('--target',color);
-  text('header',tr('RED SPAN   /   PAUSED','红桥河谷   /   暂停')+'   ·   '+Math.round(dist(p,goal))+' m');
+  text('header',tr('RED SPAN   /   PAUSED','红桥河谷   /   暂停'));
+  const range=document.createElement('b');range.textContent=Math.round(dist(p,goal))+' m';
+  board.querySelector('header')!.append(range);
   text('div',hint);
   const [w,s]=d.valley!.slots.map(row=>row.filter(slot=>d.defender(slot)).length);
   text('section',tr('Rescued  ','获救  ')+d.rescued+' / 6   ·   '+tr('Aboard  ','载员  ')+cargo+
@@ -106,10 +108,14 @@ export function chart(game:HTMLElement,strip:HTMLElement,scope:SceneScope){
    const x=X(site),y=Y(site),r=large?20:15;
    occupied.push({x,y});
    c.save();c.translate(x,y);c.beginPath();
-   c.arc(0,0,r,0,2*Math.PI);c.fillStyle='#081724';c.fill();
-   c.lineWidth=large?3:2;c.strokeStyle=tone;c.stroke();
-   if(large){c.beginPath();c.arc(0,0,r+6,0,2*Math.PI);c.strokeStyle=tone+'88';c.lineWidth=2;c.stroke();}
-   c.scale(r/17,r/17);c.translate(-12,-12);c.fillStyle=large?paper:tone;c.fill(new Path2D(symbols[kind]),'evenodd');c.restore();
+   c.scale(r/17,r/17);c.translate(-12,-12);
+   const frame=new Path2D(frameFor(kind,large&&danger));
+   c.fillStyle='#081724';c.fill(frame);c.lineWidth=large?3:2;c.strokeStyle=tone;c.stroke(frame);
+   if(large){
+    c.save();c.translate(12,12);c.scale(1.34,1.34);c.translate(-12,-12);
+    c.strokeStyle=tone+'88';c.lineWidth=1.4;c.stroke(frame);c.restore();
+   }
+   c.fillStyle=large?paper:tone;c.fill(new Path2D(symbols[kind]),'evenodd');c.restore();
   }
   function contacts(points:Point[],incoming:boolean){
    for(const contact of groups(points)){

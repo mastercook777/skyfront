@@ -1,4 +1,4 @@
-# Current handoff — v0.5.453
+# Current handoff — v0.5.454
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -30,7 +30,7 @@ Pre-rendered the transport on the private WebGL surface. Direct entry from shot 
 
 ## Campaign priorities · 2026-12-21
 
-[Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=yard) · [Timing](modules/lifeline-cues.md). Producer locked the 13 recordings and Comms. Check East Freight from low altitude, during the six-person defense and after returning from overview. The yard pass improves depth precision and limits terrain, scenery and guard submissions. Keep the 8.8 s victory handoff. Await phone feedback before PV integration.
+[Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=clite) · [Timing](modules/lifeline-cues.md). Review C-Lite briefing, objective rail, chart, failure, first clear and replay. Use U4 Ash V2 and the production Vanguard flight icon. Preserve the 13 locked calls, Comms, controls and crossing. Check phone fit before PV integration.
 
 ## PV · B3 Studio audition · 2026-12-21
 

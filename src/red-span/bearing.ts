@@ -1,7 +1,7 @@
 import {Vector3,type Camera} from 'three';
 import {groundY,type Point} from '../map';
 import {dist} from '../lifeline-map';
-import {symbols} from './insignia';
+import {symbols,toneFor,frameFor} from './insignia';
 import type {orders} from './orders';
 
 export type Order=ReturnType<typeof orders>;
@@ -35,8 +35,9 @@ export function beacon(game:HTMLElement,node:HTMLElement){
   const crowded=range<12&&Math.hypot(x-pilot.x*w/2,y+pilot.y*h/2)<24;
   node.hidden=down||near||crowded;
   const style=danger?'threat':mark==='rescue'?'rescue':mark==='home'?'landing':'ally';
-  if(node.dataset.mark!==mark){
-   rim.setAttribute('d',danger?'M4 -4H20L29 4V19L12 30L-5 19V4Z':mark==='rescue'?'M12 -5a17 17 0 1 0 .01 0Z':'M-4 2L2 -4H22L28 2V22L22 28H2L-4 22Z');
+  if(node.dataset.mark!==mark||node.dataset.style!==style){
+   rim.setAttribute('d',frameFor(mark,danger));
+   node.style.setProperty('--bearing',toneFor(mark,danger));
    node.dataset.style=style;
    node.dataset.mark=mark;node.dataset.danger=String(danger);
    sym.setAttribute('d',symbols[mark]);

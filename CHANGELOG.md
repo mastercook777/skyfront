@@ -1,3 +1,7 @@
+## v0.5.454 — Lifeline · C-Lite interface
+
+- [Play Mission 01](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=clite). Match the field and tactical chart to the main HUD. Review rescues and unlocks with Ash V2, then return to Wayfarer. The flight icon now uses the production Vanguard model.
+
 ## v0.5.453 — Campaign PV P12 · Ash and 072
 
 - [Watch the helmet cut](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&shot=26) or [compare P11 with the same audio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&shot=26&acting=p11). The visor hides the location change. Retimed the runway blink, the friends’ exchange, Rose’s turn and the cockpit reply.

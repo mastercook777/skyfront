@@ -1,7 +1,8 @@
 import {expect,it} from 'vitest';
 import {groups} from './red-span/chart';
 import {dial} from './red-span/signals';
-import {symbols} from './red-span/insignia';
+import {symbols,toneFor,frameFor} from './red-span/insignia';
+import {flightReport} from './campaign-report';
 import {bearing} from './red-span/bearing';
 
 it('keeps both fronts legible without editing live unit positions',()=>{
@@ -372,3 +373,27 @@ it('stops the tank bay without power or crew and only replaces losses at a clear
   expect(d.powered).toBe(false);
  }finally{release();}
 },30000);
+
+it('shows the actual tally and reserves field command and RP for a first clear',()=>{
+ const stats={delivered:5,kills:8,seconds:185.76,losses:1};
+ const first=flightReport(stats,false,false);
+ expect(first).toContain('3:05');
+ expect(first).toContain('<dd>5</dd>');
+ expect(first).toContain('<dd>8</dd>');
+ expect(first).toContain('+1 RP');
+ expect(first.match(/ui\/clite\//g)).toHaveLength(4);
+ for(const zh of [true,false]){
+  const replay=flightReport(stats,true,zh);
+  expect(replay).toContain('3:05');
+  expect(replay).not.toContain('+1 RP');
+  expect(replay).not.toContain('<li>');
+  expect(replay).toContain('data-back');
+ }
+});
+
+it('distinguishes danger and rescue by both color and outline',()=>{
+ const markers=[['defend',false],['rescue',false],['attack',true]] as const;
+ for(const select of [toneFor,frameFor]){
+  expect(new Set(markers.map(([m,d])=>select(m,d))).size).toBe(3);
+ }
+});

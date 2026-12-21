@@ -3,7 +3,7 @@ import type {Combat} from '../combat';
 import {valleyChinese as zh} from '../lifeline-save';
 import {serviceTime} from './dispatch';
 import {padSignal} from './signals';
-import {icon} from './insignia';
+import {icon,toneFor} from './insignia';
 import {Vector3,type Camera,type Scene} from 'three';
 import {groundY} from '../map';
 import type {SceneScope} from '../scene-scope';
@@ -38,6 +38,8 @@ export function flightHud(game:HTMLElement,scope:SceneScope,target:HTMLElement,h
  const voice=get('aside'),source=get('aside b'),line=get('aside span');
  const text=(node:HTMLElement,value:string)=>{if(node.textContent!==value)node.textContent=value;};
  const pad=padSignal(scene);
+ const marker=document.createElement('span');
+ marker.className='order-mark';marker.setAttribute('aria-hidden','true');
  const nav=beacon(game,target),brief=chart(game,strip,scope);
  const load=game.querySelector<HTMLButtonElement>('#load')!,drop=game.querySelector<HTMLButtonElement>('#drop')!;
  const badges=[load,drop].map(button=>{
@@ -118,9 +120,12 @@ export function flightHud(game:HTMLElement,scope:SceneScope,target:HTMLElement,h
   }
   badges[0].hidden=!cue||!pickup;badges[1].hidden=!cue||pickup;
   // Keep relearning available on the chart, without a permanent tutorial.
-  if(hud.dataset.mark!==o.mark){
+  if(hud.dataset.mark!==o.mark||hud.dataset.threat!==String(o.danger)){
    hud.dataset.mark=o.mark;
-   hud.style.setProperty('--signal',o.danger?'#ffab62':o.mark==='rescue'?'#69ffcd':'#75dbff');
+   hud.dataset.threat=String(o.danger);
+   hud.style.setProperty('--signal',toneFor(o.mark,o.danger));
+   marker.innerHTML=icon(o.mark);
+   if(!marker.parentNode)hud.append(marker);
   }
   const step=[game.dataset.layout,game.dataset.gamepad,o.mark,grounded,b.locked].join();
   if(step!==lesson){
