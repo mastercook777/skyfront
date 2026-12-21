@@ -6,7 +6,7 @@ import {frame,exposures,insert,salute} from './acting';
 import {platePath,reviewIDs} from './plate-ids';
 import {curtain,impactAt} from './painted';
 import {memoryDock} from './service';
-import {air,Stage} from './stage';
+import {air,Stage,passengerView,escortedFlight} from './stage';
 import {grasp,motion,gripTiming} from './grip';
 
 const hashPlate=id=>createHash('sha256').update(readFileSync('public/pv-review/acting/'+id+'.webp')).digest('hex');
@@ -51,7 +51,9 @@ it('keeps the wrist fixed across the match cut, squeezes before lifting and reco
  const a=sample(gripTiming.fire);
  expect(Math.abs(a.x)).toBeLessThan(.97);
  expect(Math.abs(a.y)).toBeLessThan(.97);
- expect(sample(gripTiming.fire+.11).x).toBeGreaterThan(a.x);
+ // Reverse shot looks across the right shoulder. The shot exits right.
+ expect(a.x).toBeGreaterThan(.62);
+ expect(sample(gripTiming.fire+.11).x).toBeLessThan(a.x);
  expect(sample(gripTiming.fire)).toEqual(a);
  s.dispose();
 });
@@ -115,12 +117,49 @@ it('holds the shore camera until the blast arrives, then damps it on either seek
  expect(Math.abs(impactAt(94.92).dy)).toBeLessThan(.1);
  expect(impactAt(93.54)).toEqual(hit);
 });
-it('runs the production cradle through lock and leaves the launch to the mission',()=>{
+it('reserves lift travel, lock, conversion and ignition for the live deck',()=>{
  const done=memoryDock(1);
  expect(memoryDock(.42).form).toBe(0);
- expect(done.form).toBe(2.48);
- expect(done.cue.height).toBeCloseTo(5.6,1);
+ expect(done.form).toBe(0);
+ expect(done.cue.height).toBe(0);
  expect(done.cue.ignition).toBe(0);
+});
+it('holds the receiver on the anatomical right through the turn and recoil',()=>{
+ const stage=grasp(true).bake();
+ try{
+  const node=name=>stage.world.getObjectByName(name);
+  const hull=node('recovery-chassis');
+  const local=name=>hull.worldToLocal(node(name).getWorldPosition(new Vector3()));
+  for(let frame=0;frame<=150;frame++){
+   stage.animate(frame/150);stage.scene.updateMatrixWorld();
+   // Chassis looks down local +Z. Forward cross up points along -X.
+   expect(local('right-shoulder').x).toBeLessThan(-3.5);
+   expect(local('left-shoulder').x).toBeGreaterThan(3.5);
+   expect(local('working-palm').x).toBeLessThan(0);
+   expect(local('muzzle').z).toBeGreaterThan(local('grip-top').z);
+  }
+ }finally{stage.dispose()}
+});
+it('shares one four-engine rig and keeps the spar continuous across the cabin cut',()=>{
+ const stages=[passengerView(3),passengerView(4),escortedFlight()];
+ try{
+  for(const s of stages){
+   s.bake();
+   const plane=s.world.getObjectByName('transport-shell');
+   for(const side of ['port-wing','starboard-wing']){
+    const spar=plane.getObjectByName(side);
+    expect(spar.children.filter(o=>o.name==='transport-shell')).toHaveLength(2);
+    expect(spar.getObjectByName('transport-wing')).toBeDefined();
+   }
+  }
+  const roll=(i,p)=>{stages[i].animate(p);return stages[i].world.getObjectByName('port-wing').rotation.z};
+  expect(roll(0,1)).toBeCloseTo(roll(1,0),8);
+  const held=roll(1,.72);
+  expect(Math.abs(held-roll(1,.46))).toBeGreaterThan(.001);
+  expect(roll(1,.72)).toBe(held);
+  expect(stages[1].eye.position.x).toBeLessThan(-1.47);
+  expect(reviewIDs(3)).toEqual(['dawn']);expect(reviewIDs(4)).toEqual(['dawn']);
+ }finally{stages.forEach(s=>s.dispose())}
 });
 it('sweeps the transport fin aft in fuselage coordinates',()=>{
  const stage=new Stage(),jet=air(stage);stage.bake();

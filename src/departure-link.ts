@@ -68,10 +68,10 @@ export class DepartureLink{
  }
  ground?:import('./departure-ground').GroundPixels;
  skipped=false;
- constructor(private release:number,track:Promise<AudioBuffer|null>|undefined,muted:boolean,readonly frame:'vanguard'|'bastion'='vanguard'){
+ constructor(private release:number,track:Promise<AudioBuffer|null>|undefined,muted:boolean,readonly frame:'vanguard'|'bastion'='vanguard',inPoint=0){
   this.audio=new BattlePreviewAudio(release+180,release);
   this.audio.setMix(0,muted?0:.64);
-  try{this.zero=audioContext().currentTime;}catch{return;}
+  try{this.zero=audioContext().currentTime-inPoint;}catch{return;}
   void track?.then(b=>{
    if(!b||this.closed)return;
    this.buffer=b;this.lead=attackOffset(b.getChannelData(0),b.sampleRate);

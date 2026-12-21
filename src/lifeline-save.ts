@@ -71,7 +71,7 @@ export class Journal{
   }catch{return false;}
  }
 }
-// The two-shot screening starts on Red Span. Its temporary journal never
+// The three-shot screening starts with Unit 072. Its temporary journal never
 // overwrites either a normal campaign or a complete PV review.
 export const screening=pvReview&&new URL(location.href).searchParams.get('cut')==='handoff';
 const journal=screening?new Journal(()=>sessionStorage,PV_KEY+'.handoff'):

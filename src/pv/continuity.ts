@@ -10,42 +10,41 @@ function gleam(c:C,x:number,y:number,r:number,col:string,alpha:number){
  c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.restore();
 }
 export function morning(c:C,n:number,p:number,get:Get){
- const elapsed=n===2?p*5:n===3?5+5*p:n===5?14+5.67*p:4+p*6;
- const x=-(18+elapsed*10),y=n===2?-188+171*smooth(p):n===3?-17-86*p:-134;
+ const elapsed=n===2?p*5:n===3?5+5*p:n===4?10+4*p:n===5?14+5.67*p:4+p*6;
+ const x=-(18+elapsed*10),y=n===2?-188+171*smooth(p):n===3?-17-86*p:n===4?-103-31*p:-134;
  c.drawImage(get('dawn'),x,y,1890,1063);
  gleam(c,87,201,676,'#ffe8b7',n===2?.16+.53*Math.sin(p*Math.PI):.24);
 }
-// Long lens from a parallel flight. Keep one attitude and let the nose
-// overtake the camera. No dolly through the wing or artificial banking.
-export function flyby(c:C,p:number,get:Get){
- const art=get('passenger');
- const zoom=.49/(1-.353*p);
- // Camera accelerates to match the cabin. The wingtip settles on
- // the left third where the next view finds it through the window.
- const x=-379+2317*p-924*p*p,y=656-348*p+212*p*p;
- c.save();c.translate(x,y);c.scale(zoom,zoom);c.translate(-900,-451);
- c.drawImage(art,0,0);
- // Hub, intake and spinner axes stay in the drawing's perspective.
- for(const [x,y,w,h] of [[569,326,33,46],[862,426,35,49],[1350,636,31,47],[1546,715,28,41]]){
-  c.save();c.translate(x,y);c.rotate(.096);c.scale(w,h);
-  c.fillStyle='#1f223767';c.beginPath();c.arc(0,0,1,0,7);c.fill();
-  c.rotate(63*p);
-  for(let j=0;j<15;j++){
-   c.rotate(Math.PI*2/15);c.beginPath();c.moveTo(.11,0);c.quadraticCurveTo(.77,.06,.99,-.13);
-   c.strokeStyle='#efd1aa31';c.lineWidth=.033;c.stroke();
-  }
-  c.fillStyle='#302e3a';c.beginPath();c.arc(0,0,.18,0,7);c.fill();c.restore();
+// Layer the inner seal, bevel and reflections over a single, uncut render.
+export function porthole(c:C,p:number){
+ c.save();
+ const settle=smooth(p,0,.74);
+ c.translate(803+12*settle,450+7*Math.sin(p*3));
+ c.scale(1.12-.12*settle,1.12-.12*settle);
+ const rim=(offset:number)=>{
+  c.beginPath();c.moveTo(-641-offset,-625);
+  c.bezierCurveTo(-746-offset,-396,-745-offset,356,-657-offset,592);
+  c.lineTo(673+offset,592);c.bezierCurveTo(746+offset,338,746+offset,-399,650+offset,-624);c.closePath();
+ };
+ const grad=c.createLinearGradient(-855,0,842,0);
+ for(const [d,col] of [[0,'#cbd7db'],[.052,'#536576'],[.12,'#182838'],[.84,'#182838'],[.953,'#435461'],[1,'#182a42']] as const)grad.addColorStop(d,col);
+ rim(0);c.rect(-1200,-800,2400,1600);c.fillStyle=grad;c.fill('evenodd');
+ for(const [d,w,ink] of [[0,13,'#0e1d34'],[8,5,'#888f93'],[17,12,'#162334'],[25,2,'#effaff91'],[56,2,'#ffffff60']] as const){
+  rim(d);c.lineWidth=w;c.strokeStyle=ink;c.stroke();
  }
- const flare=smooth(p,.62,.98);
- gleam(c,1235-562*flare,364+169*flare,48+164*flare,'#ffdda3',.15+.85*flare);
- gleam(c,68,107,30,'#ffe4ba',Math.pow(Math.max(0,Math.cos(p*24)),18));
+ rim(-4);c.clip();
+ const glass=c.createLinearGradient(-721,0,724,0);
+ glass.addColorStop(0,'#16233e99');glass.addColorStop(.086,'#f7faff21');glass.addColorStop(.34,'#cddfff00');
+ glass.addColorStop(.8,'#bedcff00');glass.addColorStop(.94,'#c5e6fe31');glass.addColorStop(1,'#112947a1');
+ c.fillStyle=glass;c.fillRect(-800,-540,1600,1080);
+ gleam(c,336-190*p,-172,489,'#ffe7bc',.24);
+ c.rotate(.27);c.fillStyle='#f5f6ff12';
+ for(let j=0;j<3;j++)c.fillRect(-630+j*96-p*62,-608,62,1246);
  c.restore();
- gleam(c,1130,482,749,'#ffebbd',.32*flare);
 }
 export function onDeck(c:C,get:Get,p:number){
  const u=smooth(p,.42,1),z=1.37-.29*u;
- const lift=1-smooth(p,.685,.845);
- c.save();c.translate(0,-Math.min(133*lift,392*(z-1)));
+ c.save();
  c.drawImage(get('dock'),(1-z)*840,(1-z)*399,z*1600,z*900);
  c.restore();
  const live=smooth(p,.46,.86);
@@ -87,7 +86,7 @@ export function strike(c:C,t:number){
  if(dt<0||dt>.66)return;
  c.save();c.globalCompositeOperation='screen';
  for(let i=0;i<54;i++){
-  const a=rand(i+332),x=132-dt*320+dt*a*501,y=385-dt*315+211*dt*rand(i);
+  const a=rand(i+332),x=1448+dt*320-dt*a*501,y=385-dt*315+211*dt*rand(i);
   c.globalAlpha=.14*Math.sin(Math.PI*dt/.66);
   c.fillStyle='#ad8b78';c.beginPath();c.arc(x,y,16+dt*rand(i+157)*86,0,7);c.fill();
  }

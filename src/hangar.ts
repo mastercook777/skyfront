@@ -4,7 +4,7 @@ import {installMrMenu} from './hangar-mr';
 import * as T from 'three';
 import {bounded,decodeAssetImage,prewarmBattle,prewarmFlightDeck} from './asset-network';
 import {revealScene,prefetchScene} from './scene-transit';
-import {installHubMusic} from './hub-music';
+import {initialMute,installHubMusic} from './hub-music';
 import {bayCamera,buildBay,BAY_PITCH} from './hangar-stage';
 import {batchParkedRig,instanceServiceParts,dockShadowClock,glassScissor,nextBayFrame} from './hangar-performance';
 import {dockKey} from './hangar-dock-key';
@@ -57,13 +57,19 @@ const projection=new HubProjection($('hub-projection') as HTMLCanvasElement,$('h
 const rematch=scope.runtime?parseRematchLaunch(route.searchParams):null;
 const campaignPrep=route.searchParams.get('campaignPrep')==='1';
 const operations=mr&&scope.runtime&&!campaignPrep;
+const pvDeck=operations&&route.searchParams.get('pvLaunch')==='deck'&&new URL(location.href).searchParams.get('preview')==='lifeline-pv';
+if(pvDeck){
+ app.dataset.pvDeck='true';
+ // No Ready Room cue between Ash's reply and the deck klaxon.
+ if(initialMute())app.dataset.hubMusic='muted';
+}
 const replay=operations&&route.searchParams.get('rematch')==='1'?parseHarbor(route.searchParams):null;
 const warmDestination=()=>{
  if(!scope.active||campaignPrep)return;
  if(app.dataset.battlefield==='breakwater')prefetchScene('./breakwater.html?deploy=hub');
  else {prefetchScene('./game.html');if(!operations)void prewarmBattle((done,total)=>{if(scope.active)app.dataset.battlePrewarm=done+'/'+total;},()=>scope.active&&app.dataset.battlefield!=='breakwater');}
 };
-const configuration=campaignPrep?installCampaignPrep(app,scope,route.searchParams.has('life')):installHubConfig(app,scope,rematch?.setup,operations,replay??undefined,harbor=>{
+const configuration=campaignPrep?installCampaignPrep(app,scope,route.searchParams.has('life')):installHubConfig(app,scope,rematch?.setup,operations&&!pvDeck,replay??undefined,harbor=>{
  projection.changeMap(performance.now(),reduce.matches);
  app.dispatchEvent(new Event('battlefieldchange'));warmDestination();
 });
@@ -99,7 +105,7 @@ $('mission').onclick=()=>show('operation');$('unit').onclick=()=>show('hangar');
 const initial=route.searchParams.get('view');
 show(initial==='simulator'||initial==='operation'?initial:'hangar');
 if(route.searchParams.get('loadout')==='1')configuration.open();
-const duckHubMusic=installHubMusic(app,$('hub-music') as HTMLButtonElement,scope);
+const duckHubMusic=pvDeck?()=>{}:installHubMusic(app,$('hub-music') as HTMLButtonElement,scope);
 const hasArrival=!rematch&&!replay&&mr&&initial!=='operation'&&initial!=='simulator'&&route.searchParams.get('departure')!=='1';
 const arrivalSound=hasArrival&&!reduce.matches?prepareArrivalSound(scope,app):null;
 const hubPadHelp=document.createElement('div');hubPadHelp.id='hubPadHelp';hubPadHelp.className='pad-help';hubPadHelp.setAttribute('aria-hidden','true');hubPadHelp.innerHTML='<span>◀ ▶ / LS</span><span class="pad-help-item"><span class="pad-key" data-pad-key="A">A</span><span>SELECT</span></span><span class="pad-help-item"><span class="pad-key" data-pad-key="B">B</span><span>BACK</span></span>';app.append(hubPadHelp);
@@ -181,7 +187,7 @@ async function build(){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
  const linked=operations;
  const rehearse=!campaignPrep&&(linked||mr&&route.searchParams.get('departure')==='1');
- const veteran=linked?(replay?replay.frame==='bastion':rematch?rematch.frame==='bastion':assignedBastion||route.searchParams.get('preview')==='bastion'):
+ const veteran=pvDeck?false:linked?(replay?replay.frame==='bastion':rematch?rematch.frame==='bastion':assignedBastion||route.searchParams.get('preview')==='bastion'):
   rehearse&&route.searchParams.get('pilot')==='bastion'&&(await import('./bastion-departure')).bastionReview(route,linked);
  if(!scope.active)return;
  const bay=buildBay(service,rehearse);
@@ -394,6 +400,7 @@ async function build(){
  app.dataset.crewPose=bay.update(0);resize();app.dataset.ready='true';app.dataset.boot='ready';status.hidden=true;syncOpticalID();revealScene();
  // The result button is the confirmation; start the same flight-deck reel
  // from its ready scene, without needing another click in the Hub.
+ if(pvDeck&&departure)departure.start('./game.html?life=1&deploy=hub&pvLaunch=deck',true,1.65);
  if(replay&&departure)departure.start(harborHref(replay));
  if(rematch&&departure)departure.start(rematchHref(rematch,'battle'));
  if(app.dataset.hubArrival==='rising'){arrivalStartedAt=performance.now();arrivalSound?.play(arrivalStartedAt);}
@@ -404,7 +411,7 @@ async function build(){
  scope.events(renderer.domElement).addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;pause();settleArrival();app.dataset.ready='fallback';syncOpticalID();status.hidden=false;status.textContent='DISPLAY PAUSED · SORTIE AVAILABLE';});
  scope.events(renderer.domElement).addEventListener('webglcontextrestored',()=>{active=true;resize();app.dataset.ready='true';status.hidden=true;syncOpticalID();start();});start();
 }
-void build().catch(e=>{console.error('Hangar display',e);app.dataset.ready='fallback';app.dataset.boot='renderer-failed';status.hidden=false;status.textContent='3D DISPLAY UNAVAILABLE · SORTIE AVAILABLE';revealScene();});
+void build().catch(e=>{console.error('Hangar display',e);app.dataset.ready='fallback';app.dataset.boot='renderer-failed';status.hidden=false;status.textContent='3D DISPLAY UNAVAILABLE · SORTIE AVAILABLE';if(!pvDeck)revealScene();});
 scope.events(window).addEventListener('resize',()=>{if(app.dataset.ready!=='true'){layout();refreshFrames();}});
 
 }

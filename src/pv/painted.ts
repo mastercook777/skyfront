@@ -27,22 +27,6 @@ function sea(c:C,p:number,x:number,y:number,w:number,h:number,ink:string){
  }
  c.globalAlpha=1;
 }
-function windowSeat(c:C,img:HTMLImageElement,p:number){
- // One optical plane for the wing, cloud bank and rim. Any airframe
- // vibration is common to the whole view, never a second cut-out wing.
- const settle=smooth(p,0,.83),sun=1-smooth(p,0,.42);
- const z=1.113-.096*settle;
- c.save();c.translate(800+2.6*Math.sin(6*p),449+1.15*Math.sin(14*p)+.26*Math.sin(79*p));
- c.rotate(.008*(1-settle)-.003*Math.sin(4*p));
- c.scale(z,z);c.drawImage(img,-800,-450,1600,900);
- c.globalCompositeOperation='screen';
- glow(c,1101-210*p,509-42*p,276,'#fff1bb',.18+.24*sun);
- const x=1340-1220*p;
- const reflection=c.createLinearGradient(x-172,0,x+182,0);
- reflection.addColorStop(0,'#feeed000');reflection.addColorStop(.52,'#ffe9ae18');reflection.addColorStop(1,'#ffe9ae00');
- c.transform(1,0,.36,1,-210,0);c.fillStyle=reflection;c.fillRect(-1000,-570,2000,1170);
- c.restore();
-}
 // The light leads the location recording. The camera is bolted to the house,
 // so it does not move until the pressure front actually reaches the street.
 export function impactAt(t:number){
@@ -112,7 +96,6 @@ function horizon(c:C,img:HTMLImageElement,p:number,fire?:HTMLImageElement){
 export function painted(c:C,img:HTMLImageElement,n:number,p:number,fire?:HTMLImageElement){
  c.save();
  const lens=(z:number,x=.5,y=.5)=>c.drawImage(img,(1-z)*1600*x,(1-z)*900*y,1600*z,900*z);
- if(n===4)windowSeat(c,img,p);
  if(n===5)lens(1.054,p,.315);
  if(n===6){lens(1);dust(c,p,64)}
  if(n===8){

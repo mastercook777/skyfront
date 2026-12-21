@@ -1,3 +1,8 @@
+## v0.5.442 — Campaign PV P8
+
+- Track one 3D airliner through the window and escort shots, correct the industrial frame's right shoulder and hang the 072 colours behind Ash.
+- [Review the ending](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&cut=handoff) from shot 26 through the production 3D flight deck to playable Lifeline. Retire the painted PV launch path.
+
 ## Campaign · 072 cast
 
 - Confirmed the [three leads’ English and Chinese names](docs/narrative/CAMPAIGN.md#核心角色) and distinguished personal names from frame names and duty labels. No runtime or audio changes.

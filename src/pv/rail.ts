@@ -1,23 +1,12 @@
-import {renderLayeredLaunch} from '../sortie-launch';
 import {audioContext} from '../runtime-audio';
-import {decodeAssetImage,releaseAssetImage} from '../asset-network';
 
-// Prepaint the real catapult at rest during the call. Only this canvas crosses
-// the mount boundary. The field owns the green signal and forward movement.
-export async function standby(){
- const images=['plane-layer','sky-hd','tunnel-painted'].map(id=>{
-  const img=new Image();img.src=import.meta.env.BASE_URL+'op/sortie/'+id+'.webp';return img;
- });
- try{
-  await Promise.all(images.map(decodeAssetImage));
-  const c=document.createElement('canvas');c.width=1280;c.height=720;
-  const ctx=c.getContext('2d');if(!ctx)return;
-  renderLayeredLaunch(ctx,images[0],images[1],images[2],0,0,matchMedia('(pointer:coarse)').matches,true);
-  return c;
- }finally{for(const img of images)releaseAssetImage(img)}
-}
+// Only the last cockpit exposure survives scene teardown. No aircraft,
+// launch art or second renderer behind the flight deck.
 export function holdRail(frame:HTMLCanvasElement,air?:AudioBuffer){
- const cover=document.createElement('div');cover.id='runtime-departure';cover.dataset.source='pv';cover.append(frame);
+ const cover=document.createElement('div');cover.id='runtime-departure';cover.dataset.source='pv';
+ const still=document.createElement('canvas');
+ still.width=frame.width;still.height=frame.height;
+ still.getContext('2d')!.drawImage(frame,0,0);cover.append(still);
  let release=()=>{};
  // Carry the existing cockpit ambience through cold shader compilation.
  // No second score, alarm, launch impulse or narration is started here.

@@ -4,7 +4,7 @@ import {fetchHubMusic} from './asset-network';
 import {transitionTo} from './scene-transit';
 import {HUB_MUSIC_GAIN,prepareHubLoop} from './hub-music-loop';
 const KEY='skyfront.hub.muted',OPENING_KEY='skyfront.opening.muted';
-function initialMute(){try{return (localStorage.getItem(KEY)??localStorage.getItem(OPENING_KEY))==='1';}catch{return false;}}
+export function initialMute(){try{return (localStorage.getItem(KEY)??localStorage.getItem(OPENING_KEY))==='1';}catch{return false;}}
 type State='loading'|'blocked'|'playing'|'muted'|'paused'|'unavailable';
 let serial=0;
 // The document owns one Ready Room source. Hub/VR UI bindings are scene-scoped.

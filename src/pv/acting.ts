@@ -1,5 +1,6 @@
 import {rand} from './stage';
 import {smooth} from './edit';
+import {stampInsignia} from '../faction-insignia';
 import {line,type C} from './atlas';
 
 type Sheet='turn'|'lift';
@@ -41,6 +42,45 @@ function flare(c:C,x:number,y:number,r:number,a:number){
  c.save();c.globalCompositeOperation='screen';c.globalAlpha=a;
  const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#ffe3a7');g.addColorStop(1,'#ffb17a00');
  c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.restore();
+}
+// A suspended naval colour. A fixed crossbar takes the load while the
+// lower hem responds to a low, oblique draught from the hangar doors.
+let colours:HTMLCanvasElement|undefined;
+function pennant(c:C,t:number){
+ if(!colours){
+  const cloth=colours=document.createElement('canvas');cloth.width=720;cloth.height=1290;
+  const ink=cloth.getContext('2d')!;
+  ink.fillStyle='#213f68';ink.fillRect(0,0,720,1290);
+  for(const x of [18,696]){ink.fillStyle='#d5b679';ink.fillRect(x,0,5,1270)}
+  for(const x of [9,32,686,708])for(let y=0;y<1288;y+=10){
+   ink.fillStyle='#cfe0fb62';ink.fillRect(x,y,2,6);
+  }
+  stampInsignia(ink,360,567,484,'#e3edf6');
+  ink.textAlign='center';ink.font='bold 104px Arial';ink.fillStyle='#e3edf6';
+  ink.fillText('0 7 2',360,955);
+  ink.fillStyle='#bea069';ink.fillRect(0,1216,720,13);ink.fillRect(0,1245,720,4);
+  ink.fillStyle='#121d32';ink.fillRect(0,1270,720,20);
+  for(let i=0;i<720;i+=3){ink.fillStyle=i%2?'#f9e7ce0b':'#08133419';ink.fillRect(i,0,1,1290)}
+ }
+ const time=t-140,slide=smooth(t,140,142.25);
+ c.save();c.translate(105+36*slide,-65+16*slide);c.rotate(-.047);
+ c.scale(1.18-.18*slide,1.18-.18*slide);
+ for(let i=0;i<180;i++){
+  const u=i/180,a=u*15.9-.47*Math.sin(time*2.34-u*3),b=u*37+time*.9;
+  const fold=Math.sin(a)*.76+.22*Math.sin(b);
+  const x=2*i,y=-27*u;
+  const dx=10+22*Math.sin(2*time-.83)-14*u;
+  const h=643-11*Math.cos(a)+3*Math.sin(b)+13*Math.sin(u*4-time*2.7);
+  c.save();c.transform(1,0,dx/h,h/645,x,y);
+  c.drawImage(colours,i*4,0,5,1290,0,0,2.55,645);
+  const light=c.createLinearGradient(0,0,0,645);
+  light.addColorStop(0,'#030f238a');light.addColorStop(.44,'#00000000');light.addColorStop(1,'#090f214d');
+  c.fillStyle=light;c.fillRect(0,0,2.2,645);
+  c.globalAlpha=.11+.38*Math.abs(fold);
+  c.fillStyle=fold<0?'#030d22':'#86a3c67d';c.fillRect(0,0,2.3,645);
+  c.restore();
+ }
+ c.restore();
 }
 function bay(c:C,get:Get,t:number){
  const shift=smooth(t,141.69,143.6);
@@ -194,10 +234,10 @@ export function perform(c:C,n:number,t:number,get:Get){
  }else if(n===26){
   bay(c,get,t);
   const weight=smooth(t,141.74,142.39),resolve=smooth(t,142.7,143.53);
-  // Let the insignia already painted on the helmet carry the cut.
+  pennant(c,t);
   const take=smooth(t,140,141.93);
-  cel(c,get,'lift',t,319+82*take-28*weight-15*resolve,-109+92*take-26*weight-27*resolve,2.43-.32*take);
-  flare(c,183,26,760,.43);
+  cel(c,get,'lift',t,393+17*take-28*weight-15*resolve,-19+41*take-26*weight-27*resolve,2.17-.11*take);
+  flare(c,183,26,760,.22);
   const glint=smooth(t,143.15,143.61);
   if(glint>0&&glint<1){
    const x=957+247*glint,y=501+17*glint;

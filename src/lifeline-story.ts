@@ -43,7 +43,10 @@ export function mountStory(scope:SceneScope,route:URL,film?:string){
   menuPad(scope,root);return;
  }
  if(save.step==='home'){go(HUB);return;}
- if(save.step==='field'||save.step==='launch'){go(FIELD);return;}
+ const flightDeck='./hangar.html?departure=1&pvLaunch=deck';
+ if(save.step==='field'||save.step==='launch'){
+  go(pvReview&&save.step==='launch'?flightDeck:FIELD);return;
+ }
  if(save.step==='report'){report(root,save,false);menuPad(scope,root);return;}
  prefetchScene(FIELD);
  if(pvReview&&!film){
@@ -51,14 +54,16 @@ export function mountStory(scope:SceneScope,route:URL,film?:string){
   // Keep the matching module in this document. Do not construct a field
   // or a second renderer until the normal launch checkpoint.
   void import('./lifeline-field').catch(()=>{});
+  prefetchScene(flightDeck);
+  void import('./hangar-departure').catch(()=>{});
   const fallback=()=>{if(scope.active)chartIntro(scope,root,save,go)};
   // Keep the existing skippable chart local if the edit chunk cannot load.
   root.innerHTML='<article>072 &nbsp; / &nbsp; CONNECTING…</article><button data-back>SKIP ›</button>';
   let claimed=false;
-  const launch=(cut?:'catapult'|'skip')=>{
+  const launch=(cut:'deck'|'skip'='skip')=>{
    if(!scope.active)return;
    persist({...save,step:'launch'});
-   go(cut?FIELD+'&pvLaunch='+cut:FIELD);
+   go(cut==='deck'?flightDeck:FIELD+'&pvLaunch=skip');
   };
   root.querySelector('button')!.onclick=()=>{if(!claimed){claimed=true;launch()}};
   scope.later(()=>{if(!claimed){claimed=true;fallback()}},13000);

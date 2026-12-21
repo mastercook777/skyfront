@@ -108,6 +108,16 @@ function digits(s:Stage,palm:T.Group,color:number,army:boolean){
 function wrist(s:Stage,root:T.Group,color:number,light:number){
  const bearing=group(root,0,-1.04),arm=group(bearing,0,1.04);
  const {box,tube,beam}=s;
+ // Back of the metacarpals, now visible in the reverse angle.
+ const dorsal=group(root);dorsal.scale.z=-1;
+ s.plate(dorsal,color,0,-.02,.322,2.19,1.89,.129);
+ s.plate(dorsal,gunmetal,0,-.082,.391,1.77,1.13,.112);
+ for(let j=0;j<4;j++){
+  const x=(j-1.5)*.46;
+  s.plate(dorsal,color,x,.186,.469,.39,1.07,.16);
+  pin(s,dorsal,x,.48,.546,.069);
+  s.box(dorsal,bronze,x,-.183,.557,.253,.042,.017);
+ }
  plates(s,root,0,-.04,0,2.31,1.99,.63,color);
  s.plate(root,gunmetal,0,.07,.33,1.67,1.24,.12);
  for(const k of sides){
@@ -132,13 +142,19 @@ function wrist(s:Stage,root:T.Group,color:number,light:number){
  for(const [y,r,h,col] of [[-2.29,.86,.33,gunmetal],[-2.52,1.05,.25,titanium],[-2.73,1.18,.32,color],[-2.95,1.19,.17,gasket]])tube(arm,col,0,y,0,r,h);
  tube(arm,gunmetal,0,-7,0,1.09,8.33);
  for(const k of sides){
-  const fair=group(arm,k*.731,-5.95,.21);
+  const fair=group(arm,k*.731,-5.95,-.016);
   fair.rotation.z=k*.038;
   plates(s,fair,0,0,0,1.38,6.1,1.74,color);
   for(let j=0;j<32;j++){
    const x=rand(j+61)-.5;
    box(fair,j%2?gunmetal:0x9b7548,x,1.98+rand(j+71)*.82,.92,.01+rand(j)*.11,.014,.008,0,0,rand(j)*1.2);
   }
+  const guard=group(fair);guard.scale.z=-1;
+  s.plate(guard,color,0,0,.87,1.34,5.88,.14);
+  box(guard,light,0,2.25,.955,1.21,.21,.05);
+  box(guard,gasket,0,1.78,.952,1.22,.084,.05);
+  for(let j=0;j<6;j++)box(guard,gunmetal,0,.15+j*.23,.96,.94,.09,.035,0,0,k*.12);
+  for(const x of [-.42,.42])pin(s,guard,x,2.68,.952,.064);
   box(fair,light,0,2.25,.903,1.22,.23,.05);
   box(fair,gasket,0,1.78,.903,1.22,.1,.05);
   for(let j=0;j<6;j++)box(fair,gunmetal,0,.15+j*.23,.917,.94,.09,.035,0,0,k*.12);
@@ -167,7 +183,9 @@ function girder(s:Stage){
 // Civilian recovery chassis. The work lights, crane eyes, rubber bumpers
 // and survey optic survive the addition of field armour and a shoulder shoe.
 function conversion(s:Stage,cradle:T.Group){
- const hull=group(cradle,2.5,-.57,-4.54),head=group(hull,0,4.11,.42);
+ // The barrel aims along -X. The machine's right shoulder sits on
+  // the -Z side of the sternum. Keep the hand and trigger rig intact.
+ const hull=group(cradle,2.5,-.57,4.54),head=group(hull,0,4.11,.42);
  hull.name='recovery-chassis';head.name='sighting-head';
  const ochre=0xd59830,old=0xe7bc58,enamel=0xccc5af,fatigues=0x535958;
  const {plate,box,orb,beam,tube}=s;
@@ -199,7 +217,7 @@ function conversion(s:Stage,cradle:T.Group){
   for(const d of sides)tube(socket,d===1?-0xffdb94:0xc7cbbb,d*.257,0,.15,.168,.14,half);
   tube(hull,gunmetal,k*1.53,-5.63,1.64,.24,2.49);
  }
- const far=group(hull,-4.72,.34,-.37);far.rotation.z=-.28;
+ const far=group(hull,4.72,.34,-.37);far.name='left-shoulder';far.rotation.z=.28;
  tube(far,gunmetal,0,-3.16,0,1.24,7.86);
  plates(s,far,0,0,0,3.79,3.22,3.78,enamel);
  plates(s,far,0,-.95,0,3.98,.42,3.97,ochre);
@@ -250,8 +268,8 @@ function conversion(s:Stage,cradle:T.Group){
   box(hood,i%2?0x82532c:old,x,-.09+.31*rand(i+76),2.023,.023+.148*rand(i+84),.018,.018,0,0,.37*rand(i+324));
  }
  return (m:ReturnType<typeof motion>)=>{
-  hull.rotation.set(.03,-1.04,.055-.59*m.barrel,'YXZ');
-  head.rotation.set(.062+.13*m.travel+.03*m.recoil,-.26*m.travel,.024,'YXZ');
+  hull.rotation.set(.03,-pi+1.04+.16*(1-m.travel),.055-.59*m.barrel,'YXZ');
+  head.rotation.set(.062+.13*m.travel+.03*m.recoil, .26*m.travel,-.024,'YXZ');
   eye.rotation.y=-.11*(1-m.travel);
  };
 }
@@ -298,11 +316,11 @@ function cannon(s:Stage,palm:T.Group){
  const ivory=0xb8af98,navy=0x484f50;
  plate(cradle,gasket,.45,0,0,.98,2.34,1.92);
  for(let i=0;i<6;i++)plate(cradle,gunmetal,.1+i*.147,0,0,.08,2.12,2.03);
- const deltoid=group(cradle,2.32,0,-.18);
+ const deltoid=group(cradle,2.32,0,-.18);deltoid.name='right-shoulder';
  tube(deltoid,gasket,0,0,0,2.12,3.25,half);
  for(const k of sides){
   const pauldron=group(deltoid,.21,1.21,k*1.41);
-  pauldron.rotation.z=-.17;
+  pauldron.rotation.z=-.17;pauldron.scale.z=k;
   plates(s,pauldron,0,0,0,4.09,2.69,.78,ivory);
   plate(pauldron,navy,0,1.12,0,4.21,.76,.8);
   plate(pauldron,0xd79831,-.09,-.93,.41,3.87,.31,.083);
@@ -322,10 +340,22 @@ function cannon(s:Stage,palm:T.Group){
  tube(bicep,gasket,0,-5.39,0,1.35,2.23,half);
  tube(bicep,titanium,0,-5.39,1.13,.92,.31,half);
  tube(bicep,gunmetal,0,-5.39,1.33,.76,.16,half);
+ const reverse=group(g);reverse.scale.z=-1;
+ plate(reverse,0x586c7c,-.94,2.33,.67,5.91,1.37,.085);
+ plate(reverse,0x899395,1.42,2.26,.65,1.76,1.49,.15);
+ plate(reverse,gunmetal,-1.13,2.37,.808,3.44,.84,.113);
+ for(let i=0;i<11;i++)box(reverse,gasket,-2.54+i*.263,2.38,.876,.144,.61,.041,0,0,.27);
+ plate(reverse,0x84939d,-3.4,2.25,.769,1.24,1.62,.114);
+ for(const x of [-3.87,-2.98,.9,1.96])for(const y of [1.74,2.8])pin(s,reverse,x,y,.842,.084);
+ for(let i=0;i<3;i++)box(reverse,bronze,1.1+i*.234,2.33,.811,.15,.56,.06,0,0,-.24);
+ for(let i=0;i<7;i++)box(reverse,titanium,2.56+i*.198,2.25,.51,.12,.06,.042);
+ plate(reverse,titanium,4.51,1.89,.619,.59,1.68,.104);
  const aim=conversion(s,cradle);
-  const mag=group(g,-3.01,1.56,0);mag.rotation.z=-.18;
+ const mag=group(g,-3.01,1.56,0);mag.rotation.z=-.18;
  plates(s,mag,0,-.96,0,1.25,2.12,1.01,0x455263);
  plate(mag,gasket,0,-1.96,0,1.37,.32,1.12);
+ plate(mag,0x495b69,0,-.96,-.51,1.16,1.94,.087);
+ for(let i=0;i<4;i++)plate(mag,gasket,-.42+i*.27,-.97,-.56,.103,1.37,.06);
  for(let i=0;i<4;i++)plate(mag,gasket,-.42+i*.27,-.97,.531,.103,1.37,.06);
  plates(s,g,-4.29,1.5,0,1.39,.46,.9,gunmetal);
  tube(g,gasket,-5.37,1.52,0,.169,1.6,0,half);
@@ -335,7 +365,7 @@ function cannon(s:Stage,palm:T.Group){
  for(const [x,r,w,col] of [[-5.46,.391,3.6,gasket],[-4.12,.67,.49,gunmetal],[-4.55,.57,.32,titanium],[-4.76,.55,.18,bronze],[-5.53,.47,1.32,gunmetal],[-6.86,.57,1.04,gunmetal],[-7.38,.49,.12,titanium],[-7.45,.39,.04,gasket]])tube(rail,col,x,0,0,r,w,0,half);
  for(let i=0;i<5;i++){
   tube(rail,gasket,-5.14-.21*i,0,0,.511,.094,0,half);
-  box(rail,gasket,-6.53-i*.167,0,.567,.083,.34,.04);
+  for(const side of sides)box(rail,gasket,-6.53-i*.167,0,side*.567,.083,.34,.04);
  }
  const muzzle=group(rail,-7.5);
  muzzle.name='muzzle';
@@ -381,7 +411,7 @@ export function grasp(army:boolean){
 
  const back=new T.DirectionalLight(army?0x77caff:0xffebcc,2.8);
  back.position.set(6,5,-4);s.scene.add(back);
- if(army)s.key.intensity=1.63;
+ if(army){s.key.intensity=1.63;back.position.set(-4,9,-5);back.intensity=1.86;}
  s.animate=p=>{
   const t=army?106+5*p:100+6*p,m=motion(army,t);
   palm.position.set(m.x,m.y,m.z);
@@ -400,6 +430,10 @@ export function grasp(army:boolean){
    for(const {point,cable} of slings)point.getWorldPosition(cable.position);
   }
   const a=m.travel,b=m.near;
+  if(army&&t>=107.33){
+   s.look(-4.9+1.55*a,1.22*a+m.shake,-9.57-5.97*a,1.5+1.81*a,1.59+.9*a+m.shake,0,43);
+   return;
+  }
   s.look(-.65+.65*b-3.4*a,-.85+.85*b+1.18*a+m.shake,10.4-2.47*b+3.71*a,
     -.28*(1-b)+3.53*a-1.03*m.turn*b,.12+.59*b+1.87*m.up*(1-m.reach)+2.02*a+m.shake,0);
  };

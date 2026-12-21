@@ -15,7 +15,17 @@
 - 看片片段从 67.20 秒到 95.50 秒，960 × 540，30 fps，AAC 立体声。按 P7 镜头时间重绘，使用同组旁白、环境、拟音和 R3／R4 配乐，片段首尾淡入淡出。结尾只保留纪年画面，省略第五幕待录的字幕。
 - P7 原画路径下通过 `ash=r14` 独立试映，直接打开从 67.20 秒起。中英字幕跟随同一条英文录音。第四幕配乐和护航机声在人声下收低，90 秒后保留原有静场与爆声。默认混音、历史录屏、配乐对比和游戏入口不变。
 
-## 出击剪辑 P7 · 0.5.440
+## 飞行甲板 P8 · 0.5.442
+
+[26 镜起联调](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&cut=handoff) · [全片联调](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [影片](https://mastercook777.github.io/skyfront/pv-review/p8/skyfront-p8.mp4)
+
+- 03、04、05、16 共用 stage.ts 的 air 四发客机。左舷外景、舷窗镜头共用连续的翼梁相位、蓝金涂装、吊架与发动机。CG01、liner 和 passenger 保留作历史对照。
+- 19 到 20 从掌侧匹配翻腕，再切右肩反打。机身朝局部 +Z，持枪肩在局部 −X，左肩在 +X。核对右手、食指、枪托和枪口后坐。
+- 26 机库队旗、肩章、头盔重复 072 翼羽。机体停在整备位。27 赤桥断线，西侧来援标记接近停车队尾。28 只到座舱应答和待命红光。175 秒母版和 Studio 到此结束。音乐占位，配音由独立制作线管理。
+- 联调点击 Campaign，短版从 140 秒开始，使用独立标签页进度。上一镜末帧和机舱底噪覆盖场景切换。正式 Hub 的 installDeparture 从 1.65 秒开始，略去大厅界面退场，保留机库平移、升降、放行、变形、弹射、穿云。DepartureLink 把音乐与云层交给 Lifeline 实景俯冲。跳过 PV 直接进关。跳过甲板沿用正式跳过机制。
+- 正式出击以 src/hangar-departure.ts、src/departure-board.ts 和 src/departure-link.ts 为准。src/sortie-launch.ts 的 renderLayeredLaunch 和旧 plane-layer、tunnel-painted 仅供旧独立演示等兼容路径使用。PV 禁止拿它们垫场或回退。验收须见真实 #hangar 的 mech 与 dep-board、#game 的 flight-deck 和 carried，不能只凭 arrival 或能操作来判断出击正确。
+
+## 历史剪辑 P7 · 0.5.440
 
 [连续看片](https://mastercook777.github.io/skyfront/pv-review/p7/skyfront-p7.mp4) · [逐镜](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [P6 对照](https://mastercook777.github.io/skyfront/pv-review/p6/skyfront-p6.mp4) · [赤桥至关卡](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&cut=handoff)
 
@@ -24,7 +34,7 @@
 - 03–04 和 16 采用平行跟拍和稳定舷窗。整幅原画共享一个摄影机变换。新增双发护航机的机翼、双垂尾与尾喷结构，调整编队高度。
 - 18–19 把 A.E. 按两个字母念，预留 95.12–97.68 秒。战争名称跨过黑场延至 100.98 秒。救援旁白止于 105.98 秒，握枪后再说 Now。正式收音后复核。钢梁沿掌面法线脱离，再由吊索拉高。
 - 24–26 让队徽保留在头盔和肩甲。托架上使用屈膝、左右错步、滑行时的重心回收和制动时的俯身。脚底接触和肩臂表演仍需真机审阅。
-- 27–28 在无线电呼叫期间准备正式弹射轨道。自然播完时保留同一轨道的待发画面和环境声，场景就绪后直接进入弹射、升空、俯冲及首战操控。跳过直接接管。短版以 cut=handoff 在独立 sessionStorage 中起播，完整联调保留原档。仅在该预览有对应素材时承接，加载失败使用既有回退。
+- 27–28 当时误接了二维待发与出击。P8 已撤下此联调路径，旧片仅作对照。
 
 ## 七幕精修 P5 · 0.5.438
 

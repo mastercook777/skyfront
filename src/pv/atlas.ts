@@ -149,6 +149,17 @@ function tactical(c:C,p:number,span?:HTMLImageElement){
   const lost=smooth(p,.51,.64);
   c.fillStyle='#ff5b39';c.fillRect(646,466,280*lost,4);
   label(c,'RED SPAN',783,211,39,'#ff9c79');
+  // The mission starts west of the stranded column. The inbound track
+  // stops at its rear rather than tracing an impossible crossing.
+  const approach=smooth(p,.71,.96);
+  if(approach>0){
+   const x=98+184*approach,y=573-143*approach;
+   c.save();c.globalAlpha*=Math.min(1,approach*5);
+   line(c,59,604,x,y,'#80d8ff',2.5);
+   c.translate(x,y);c.rotate(-.66);
+   c.fillStyle='#b7ecff';c.beginPath();c.moveTo(16,0);c.lineTo(-13,-12);c.lineTo(-6,0);c.lineTo(-13,12);c.fill();
+   c.restore();
+  }
   label(c,'WEST',222,329,23,'#cdf1ff');
   label(c,'FREIGHT HUB',1139,485,23,'#bde3f1');
   label(c,p<.61?'CONVOY':'CONVOY   /   HALTED',453,554,28,'#ffe2a2');

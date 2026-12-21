@@ -1,4 +1,4 @@
-# Current handoff — v0.5.441
+# Current handoff — v0.5.442
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -20,7 +20,7 @@ Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [
 
 ## PV · picture and Foley review · 2026-12-21
 
-[P7 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [Continuous playback](https://mastercook777.github.io/skyfront/pv-review/p7/skyfront-p7.mp4) · [Red Span to controls](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&cut=handoff). The 22 s test uses its own session save. A mid-film site rebuild retired the lazy field script during P7 QA. Warm its module and inactive styles on story entry. Check the first live launch frame, direct skip, cold entry and beam release alongside the [production notes](modules/campaign-pv.md). English act V uses provisional timing. Phone hardware, final performances, score and art approval remain open.
+[P8 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [Film](https://mastercook777.github.io/skyfront/pv-review/p8/skyfront-p8.mp4) · [Unit 072 to controls](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&cut=handoff). Select Campaign. The separate session starts on shot 26. Check the [production deck handoff](modules/campaign-pv.md), flight-deck source and carried audio. Final voices, music, art approval and hardware checks remain open.
 
 ## Lifeline · Red Span Valley · 2026-12-20
 

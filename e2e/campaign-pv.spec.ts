@@ -335,7 +335,7 @@ test('painted review follows the ore, factory, sea and street cues and keeps the
  }
 });
 
-test('P6 flyby, runway, carrier and cockpit survive non-linear review with the new Foley',async({page})=>{
+test('P8 flyby, runway, carrier and cockpit survive non-linear review with the new Foley',async({page})=>{
  test.setTimeout(120000);
  const received=new Set<string>(),errors:string[]=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -347,12 +347,14 @@ test('P6 flyby, runway, carrier and cockpit survive non-linear review with the n
  await page.goto(new URL('campaign-pv-studio.html?plates=1&lang=en&shot=03',base).href);
  const canvas=page.locator('canvas');
  await expect(canvas).toHaveAttribute('data-shot','03',{timeout:45000});
- for(const [t,asset] of [[12,'passenger'],[49,'terrain'],[93,'afterglow'],[114,'apron'],[131,'offer'],[121,'voyager'],[148,'dock'],[158,'span'],[167,'throttle'],[12,'dawn']] as const){
+ for(const [t,asset] of [[12,'dawn'],[15,'dawn'],[88,'dawn'],[49,'terrain'],[93,'afterglow'],[114,'apron'],[131,'offer'],[121,'voyager'],[148,'dock'],[158,'span'],[167,'throttle'],[12,'dawn']] as const){
   await page.locator('#scrub').evaluate((el:HTMLInputElement,v)=>{
    el.value=String(v);el.dispatchEvent(new Event('input',{bubbles:true}));
   },t);
   await expect.poll(async()=>Number(await canvas.getAttribute('data-time')),{timeout:20000}).toBeCloseTo(t,2);
   await expect.poll(()=>received.has(asset+'.webp'),{timeout:15000}).toBe(true);
+  if([12,15,88].includes(t))await expect(canvas).toHaveAttribute('data-airframe','transport-shell');
+  expect(received.has('passenger.webp')).toBe(false);
  }
  await page.locator('#play').click();
  await expect.poll(()=>received.has('air-01.mp3')&&received.has('fx-01.mp3'),{timeout:15000}).toBe(true);
@@ -360,27 +362,36 @@ test('P6 flyby, runway, carrier and cockpit survive non-linear review with the n
  expect(await read(page)).toBeNull();
 });
 
-test('P7 starts at Red Span with isolated progress and one live departure',async({page},info)=>{
+test('P8 starts at the colours with isolated progress and one live departure',async({page},info)=>{
  test.setTimeout(165000);
  await page.addInitScript(k=>localStorage.setItem(k,'preserve'),key);
  await page.goto(story+'&cut=handoff&plates=1&lang=en');
  await page.locator('#title-campaign').click();
- await expect(page.locator('#life-story canvas')).toHaveAttribute('data-shot','27',{timeout:45000});
+ await expect(page.locator('#life-story canvas')).toHaveAttribute('data-shot','26',{timeout:45000});
  const game=page.locator('#game');
  if(info.project.name==='mobile'){
   await page.locator('#life-story button').tap();
  }else{
+  await expect(page.locator('#life-story canvas')).toHaveAttribute('data-shot','27',{timeout:30000});
   await expect(page.locator('#life-story canvas')).toHaveAttribute('data-shot','28',{timeout:30000});
   // Retire the previous build after the film starts, as Pages does
   // during a publish. No matching late request should be necessary.
   await page.route(/\/assets\/lifeline-field-[^/]+\.js/,route=>route.fulfill({status:404}));
   await expect(page.locator('#runtime-departure[data-source=pv] canvas')).toBeVisible({timeout:32000});
-  await expect(game).toHaveAttribute('data-sortie-source','pv-catapult',{timeout:30000});
+  const bay=page.locator('#hangar');
+  await expect(bay).toHaveAttribute('data-departure','mech',{timeout:32000});
+  await expect(bay).toHaveAttribute('data-dock-frame','vanguard');
+  await expect(bay.locator('canvas.dep-board[data-ready]')).toHaveCount(1);
+  await expect(game).toHaveAttribute('data-sortie-source','flight-deck',{timeout:45000});
+  await expect(game).toHaveAttribute('data-sortie-audio','carried');
  }
  await expect(game).toHaveAttribute('data-phase','arrival',{timeout:65000});
  await expect(page.locator('#runtime-departure')).toHaveCount(0);
  if(info.project.name==='mobile')expect(await game.getAttribute('data-sortie-source')).toBeNull();
- else await expect(game).toHaveAttribute('data-sortie-shot','dive');
+ else{
+  await expect(game).not.toHaveAttribute('data-sortie-shot',/.+/);
+  await expect(game).toHaveAttribute('data-sortie-phase','playing',{timeout:20000});
+ }
  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe('preserve');
  expect(await page.evaluate(k=>JSON.parse(sessionStorage.getItem(k+'.handoff')!).step,key)).toBe('field');
 });

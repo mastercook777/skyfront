@@ -39,7 +39,15 @@ export function alloy(kind:'wing'|'shell'|'hardware'){
     ${kind==='wing'?`
       float span=vSheet.z;
       float chord=(vSheet.x+.392-.352*span)/max(.57,2.58-.158*span);
-      sheet=vec2(span*.6,chord*1.96);
+      sheet=vec2(span*.74,chord*2.65);
+      float gap=abs(fract(span*.49+.12)-.5);
+      float hinge=seam(abs(chord-.69),.009,fwidth(chord));
+      float joint=seam(gap,.008,fwidth(span)*.46);
+      float flap=smoothstep(.27,.28,chord);
+      diffuseColor.rgb*=1.-flap*(.61*joint+.53*hinge+.13*seam(abs(chord-.33),.006,fwidth(chord)));
+      float hatch=step(.48,chord)*step(chord,.83)*smoothstep(.39,.4,gap);
+      diffuseColor.rgb*=1.-.12*hatch;
+      diffuseColor.rgb*=vec3(.88,.94,1.);
       float split=abs(chord-.52);
       float edge=fwidth(chord);
       diffuseColor.rgb*=1.-.67*seam(split,.013,edge)-.48*seam(abs(chord+.78),.009,edge);

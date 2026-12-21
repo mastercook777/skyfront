@@ -345,20 +345,22 @@ export function installDeparture({scope,linked,veteran,app,renderer,camera,bay,l
   aircraft?.root.rotation.set(0,.05,0,'XYZ');parked.enable(!flight);
   resume();
  }
- function start(href?:string,pointer=false){
+ function start(href?:string,pointer=false,inPoint=0){
   if(active||app.dataset.view==='simulator')return;
   settleArrival();
   if(busy()||lift.busy||transfer.active||app.dataset.ready!=='true')return;
   selectPilot(lift.frame==='bastion');
   board?.retry();
-  pause();active=true;flight=transfer.flight;t=0;
+  pause();active=true;flight=transfer.flight;
+  // A cockpit cut enters after the Hub UI has cleared, before lift travel.
+  t=inPoint;
   lab.hidden=flight;duck(true);selectCut(cutIn);
   finish=departureAt(0,flight).finish;range.max=String(finish);
   app.dataset.departure=flight?'fighter':'mech';reel.hidden=false;
   if(linked){
    target=href??app.querySelector<HTMLAnchorElement>('#sortie')!.href;
    activateAudio();
-   scope.departureLink=new DepartureLink(departureAt(0,flight).release,harbor()?undefined:sound.track,app.dataset.hubMusic==='muted',lift.frame);
+   scope.departureLink=new DepartureLink(departureAt(0,flight).release,harbor()?undefined:sound.track,app.dataset.hubMusic==='muted',lift.frame,inPoint);
    if(harbor())prepareWing();
    if(harbor())try{
     const ctx=audioContext(),gain=ctx.createGain();

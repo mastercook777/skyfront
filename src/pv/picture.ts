@@ -2,17 +2,17 @@ import * as T from 'three';
 import {stampInsignia} from '../faction-insignia';
 import {railIn,byId,smooth,titles,type Line} from './edit';
 import {surface,atlas,label,line,type C} from './atlas';
-import {Stage,airways,flyover,harbor,rand} from './stage';
+import {Stage,airways,passengerView,escortedFlight,harbor,rand} from './stage';
 import {airport,civilian} from './civil';
 import {exposure,PlateReview,portPass} from './plate-review';
 import {grasp} from './grip';
 import {perform} from './acting';
 import {service,convoy} from './service';
-import {flyby,morning,contactDust,onDeck,consoleInsert,strike} from './continuity';
+import {porthole,morning,contactDust,onDeck,consoleInsert,strike} from './continuity';
 import {painted,wake} from './painted';
 import {enginePass,orePass,streetPass} from './industry';
 function passStage(n:number,review:PlateReview){
- if(n===3)return new Stage();
+ if(n===3||n===4)return passengerView(n);
  if(n===23)return convoy(review.image('voyager'));
  if(n===5)return orePass();
  if(n===6)return enginePass();
@@ -42,13 +42,6 @@ function required(n:number):Plate[]{
 function light(c:C,x:number,y:number,r:number,col:string){
  const glow=c.createRadialGradient(x,y,0,x,y,r);glow.addColorStop(0,col);glow.addColorStop(1,col.slice(0,7)+'00');
  c.fillStyle=glow;c.fillRect(x-r,y-r,r*2,r*2);
-}
-function glass(c:C){
- c.fillStyle='#101b2d';c.beginPath();c.rect(0,0,1600,900);c.roundRect(231,-30,1138,988,270);c.fill('evenodd');
- for(const [inset,w,color] of [[0,57,'#435566'],[28,19,'#91a3a9'],[43,12,'#172c41']] as const){
-  c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.roundRect(231+inset,-30+inset,1138-inset*2,988-inset*2,270);c.stroke();
- }
- for(let i=0;i<3;i++)line(c,460+i*49,0,1110+i*49,900,'#e8faff24',i===0?63:21);
 }
 function cap(c:C,x:number,y:number,z:number){
  c.save();c.translate(x,y);c.scale(z,z);
@@ -90,11 +83,12 @@ function caption(c:C,l:Line,top=false){
  rows.forEach((r,i)=>{c.strokeText(r,800,y+58*i);c.fillText(r,800,y+58*i)});
 }
 function create(n:number){
- if(n===3||n===16)return flyover(n);
+ if(n===3||n===4)return passengerView(n);
+ if(n===16)return escortedFlight();
  if(n===7||n===12)return harbor(n);
  if(n===14)return airport(false);
  if(n>=19&&n<=26&&n!==25)return service(n);
- if([4,5,6,8,9,10,11,15,17].includes(n))return civilian(n);
+ if([5,6,8,9,10,11,15,17].includes(n))return civilian(n);
  return new Stage();
 }
 export class Picture{
@@ -166,7 +160,7 @@ export class Picture{
   if(this.review&&c.canvas.dataset.shot!==String(n).padStart(2,'0'))this.review.retain(n);
   const cold=n>=14&&n<=22&&n!==19;
   if(pass){
-   if(n===2||n===3||n===23)morning(c,n,p,this.review!.image);
+   if(n===2||n===3||n===4||n===23)morning(c,n,p,this.review!.image);
    else if(n===26&&p>=.42)onDeck(c,this.review!.image,p);
    else if((n===22&&t>=117.34)||n===24||n===25||(n===26&&p<.42))perform(c,n,t,this.review!.image);
    else if([7,12,14,22].includes(n))exposure(c,pass,n,p);
@@ -195,14 +189,12 @@ export class Picture{
    c.fillStyle='#6a9bc9';c.globalAlpha=mix*.89;c.fillRect(0,0,1600,900);c.globalAlpha=1;
    plate('cloud',-365+350*p,-308+540*p,2250,1266,mix);
   }
-  const over=pass&&n===3;
-  if(over)flyby(c,p,this.review!.image);
   if(pass&&n===21&&p>.59){
    const f=smooth(p,.59,.81);
    c.save();c.translate(810,763);c.scale(1,.142);
    light(c,0,0,430*f+.01,'#080a12df');c.restore();
   }
-  if(!over&&stage.world.children.length&&!(pass&&n===26&&p<.42)){
+  if(stage.world.children.length&&!(pass&&n===26&&p<.42)){
    stage.animate(p);r.render(stage.scene,stage.eye);
    const {render,memory}=r.info;
    this.peak.calls=Math.max(render.calls,this.peak.calls);this.peak.triangles=Math.max(render.triangles,this.peak.triangles);this.peak.geometries=Math.max(memory.geometries,this.peak.geometries);
@@ -248,7 +240,9 @@ export class Picture{
    }
   }
   if(n===3||n===16||n===23)light(c,240+886*p,22,496,cold?'#9cbced36':'#ffedba58');
-  if(n===4&&!pass)glass(c);
+  if(n===4)porthole(c,p);
+  if(n===3||n===4||n===16)c.canvas.dataset.airframe=stage.world.getObjectByName('transport-shell')?.name??'missing';
+  else delete c.canvas.dataset.airframe;
   if(n===5&&!pass&&!route){c.fillStyle='#1c1b359f';c.fillRect(0,0,Math.max(0,1100-p*1710),900);light(c,1370,150,760,'#ffbf697e')}
   if(n===6&&p>.69&&p<.89){
    c.save();if(pass)c.translate(-126,-31);
@@ -319,24 +313,22 @@ export class Picture{
     if(!pass){plate('helmet',468,35+37*smooth(p,.12,.32),665);plate('cab',0,0,1600,900)}
    }
    else if(pass){
-    // Hold the radio answer, then drive through the lit rails on engine pickup.
-    const run=smooth(t,171.35,174.96),z=1.036+.067*run;
-    c.save();c.translate(836,407);c.scale(z,z);
-    c.translate(-836+run*1.6*Math.sin(73*t),-407+run*2.2*Math.sin(91*t));
+    // Red interlock reflected in the canopy. No rail movement or
+    // launch flash until the actual hangar gives the green signal.
+    const ready=smooth(t,169.22,174.9);
+    const z=1.02+.061*ready;
+    c.save();c.translate(836,407);c.scale(z,z);c.translate(-836,-407);
     plate('pilot',0,0,1600,900);
     c.globalCompositeOperation='screen';
-    for(let i=0;i<4;i++){
-     const x=2050-2450*(t-[169.73,171.68,172.88,173.65][i])/[1.48,1.21,.84,.64][i];
-     if(x< -450||x>2050)continue;
-     const g=c.createLinearGradient(x-314,0,x+165,112);
-     g.addColorStop(0,'#599cc600');g.addColorStop(.74,'#86deff42');g.addColorStop(1,'#e8fcff00');
-     c.fillStyle=g;c.fillRect(0,0,1600,900);
-    }
+    const signal=smooth(t,171.62,172.02)*(.64+.36*Math.cos((t-172.05)*8.4));
+    c.globalAlpha=signal;
+    light(c,153,233,824,'#ff4931a4');
+    light(c,568,343,154,'#ff885345');
     c.restore();
    }else plate('pilot',0,0,1600,900);
    c.fillStyle='#011126';c.globalAlpha=(pass?.39:.74)*(1-smooth(p,.07,.72));c.fillRect(0,0,1600,900);c.globalAlpha=1;
    light(c,481,680,635,'#5ad5ff61');
-   if(p>.54){c.globalAlpha=smooth(p,.54,.68);label(c,titles.mission,417,142,41);c.globalAlpha=1}
+   if(p>.54){c.globalAlpha=smooth(p,.54,.68)*(1-smooth(p,.89,.984));label(c,titles.mission,417,142,41);c.globalAlpha=1}
   }
   const grade=c.createRadialGradient(820,414,307,800,450,953);
   grade.addColorStop(0,'#00142200');grade.addColorStop(1,'#00122d75');c.fillStyle=grade;c.fillRect(0,0,1600,900);

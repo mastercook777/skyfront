@@ -266,13 +266,12 @@ export function service(n:number,review=false){
  };
  return s;
 }
-// Use the production transfer and departure clocks, stopping on the lock.
-// The handoff to the mission still owns ignition and the flight out of the tube.
+// Power check in the pocket. The live flight deck alone moves the sled.
 export function memoryDock(p:number){
  const seconds=Math.max(0,p-.42)*13;
- const time=Math.min(6.11,seconds*1.045);
+ const time=.56*smooth(seconds,0,6.8);
  const cue=departureAt(time,false);
- return {cue,seconds,form:Math.min(2.48,cue.form)};
+ return {cue,seconds,form:cue.form};
 }
 function flightLine(s:Stage){
  const root=group(s.world),sled=group(root),follower=group(root);
@@ -336,10 +335,9 @@ function flightLine(s:Stage){
  s.animate=p=>{
   const {cue,seconds:d,form}=memoryDock(p);
   transfer.sample('vanguard',form,cue.height);
-  const u=smooth(d,.4,6.7),rise=cue.height*1.51,z=transfer.pose.z*1.51;
+  const u=smooth(d,.4,6.7),z=transfer.pose.z*1.51;
   follower.position.y+=cue.height;
-  // The lens rides the lift at a slight lag, with the rear wall sliding past.
-  root.position.y=-rise*.81-1.064-.56*(1-smooth(d,3.22,5.58));
+  root.position.y=-.17+.23*u;
   const powerOn=smooth(d,1.87,3.5),focus=smooth(d,4.9,6.6);
   // Pose the actual joints on the carriage. Reset every sample before
   // applying acceleration so seeking never accumulates a second impulse.
@@ -357,12 +355,12 @@ function flightLine(s:Stage){
   m.elbows[1].rotation.x-=.14+.24*focus;
   m.head.rotation.set(.26-.214*powerOn+.078*brake+.047*stop,.29-.27*powerOn+.13*focus,-.04+.044*focus);
   idlePulse(m,d);
-  const lookY=5.72-1.81*u+.76*Math.sin(Math.PI*u);
-  s.look(-4.36+9.24*u,5.74-4.04*u,z+6.41+14.35*u,0,lookY,z,33.4);
+  const lookY=6.15-1.43*u+.22*Math.sin(Math.PI*u);
+  s.look(-4.36+9.24*u,5.74-4.04*u,z+7.74+13.02*u,0,lookY,z,33.4);
   s.key.position.set(-5+7*u,9,3.5);s.key.intensity=.79+1.11*powerOn;
   s.fill.intensity=.45+.54*powerOn;
   power.position.set(-2,7.8-1.21*focus,z+2.6);power.intensity=powerOn*12;
-  warning.position.set(3,4.8,z+1.9);warning.intensity=cue.red*36;
+  warning.position.set(3,4.8,z+1.9);warning.intensity=cue.red*7+34*smooth(d,6.74,7.42);
  };
  return s;
 }

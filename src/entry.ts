@@ -35,7 +35,10 @@ function prepare(scene:Scene){
 }
 function hint(route:URL){
  const scene=destination(route);if(!scene)return;
- void prepare(scene).then(p=>{if((scene==='battle'||scene==='harbor')&&(root.dataset.runtimeScene==='hub'||(scene==='battle'&&root.dataset.runtimeScene==='story'&&new URL(location.href).searchParams.get('preview')==='lifeline-pv'))){void warmStyles(scene,p).catch(()=>{});return;}for(const s of p.styles){if(!s.href||document.head.querySelector('link[data-runtime-hint="'+s.href+'"]'))continue;const link=document.createElement('link');link.rel='prefetch';link.href=s.href;link.dataset.runtimeHint=s.href;document.head.append(link);}}).catch(()=>{});
+ void prepare(scene).then(p=>{
+  const fromHub=root.dataset.runtimeScene==='hub'&&(scene==='battle'||scene==='harbor');
+  const fromFilm=root.dataset.runtimeScene==='story'&&(scene==='battle'||scene==='hub')&&new URL(location.href).searchParams.get('preview')==='lifeline-pv';
+  if(fromHub||fromFilm){void warmStyles(scene,p).catch(()=>{});return;}for(const s of p.styles){if(!s.href||document.head.querySelector('link[data-runtime-hint="'+s.href+'"]'))continue;const link=document.createElement('link');link.rel='prefetch';link.href=s.href;link.dataset.runtimeHint=s.href;document.head.append(link);}}).catch(()=>{});
 }
 async function loadStyles(p:Presentation){
  const nodes:HTMLElement[]=[],jobs:Promise<void>[]=[];
@@ -68,7 +71,14 @@ function recover(route:URL,error:unknown){
 }
 function hubWatchdog(owner:SceneScope){
  const hub=document.getElementById('hangar')!,status=document.getElementById('scene-status')!,recovery=document.getElementById('hub-recovery')!;
- const check=(forced=false)=>{const state=hub.dataset.ready;if(state==='true'){recovery.hidden=true;status.hidden=true;revealScene();}
+ let aborted=false;
+ const check=(forced=false)=>{const state=hub.dataset.ready;
+  if(aborted)return;
+  if(hub.dataset.pvDeck==='true'&&state!=='true'&&(forced||state==='fallback')){
+   aborted=true;observer.disconnect();
+   owner.later(()=>transitionTo('./game.html?life=1&pvLaunch=skip'),0);return;
+  }
+  if(state==='true'){recovery.hidden=true;status.hidden=true;revealScene();}
   else if(state==='fallback'||forced){if(state!=='fallback')hub.dataset.ready='fallback';status.hidden=true;recovery.hidden=false;revealScene();}};
  const observer=new MutationObserver(()=>check());observer.observe(hub,{attributes:true,attributeFilter:['data-ready']});owner.own(()=>observer.disconnect());owner.later(()=>check(true),18000);check();
 }
@@ -108,7 +118,7 @@ async function navigate(route:URL){
  const hubDeparture=root.dataset.runtimeDeparture==='waiting'&&(scene==='battle'||scene==='harbor');
  let departure:ReturnType<typeof departureCover>=null;
  try{
-  const rail=scene==='battle'&&root.dataset.runtimeScene==='story'&&route.searchParams.get('pvLaunch')==='catapult'?scope?.pvRail:undefined;
+  const rail=scene==='hub'&&root.dataset.runtimeScene==='story'&&route.searchParams.get('pvLaunch')==='deck'?scope?.pvRail:undefined;
   if(scope&&(rail||scope.departureLink&&!scope.departureLink.skipped&&hubDeparture)){
    departure=departureCover(scope,rail);
    if(rail)root.dataset.runtimeDeparture='cover';
