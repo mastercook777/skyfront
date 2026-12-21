@@ -33,3 +33,8 @@
 .cp-unit img,.cp-units img{width:clamp(25px,4cqw,48px);height:auto}
 .cp-units button[aria-pressed=true]{border-color:#85dac9;background:#214741}
 #hangar[data-campaign-prep] #hub-deck-edit[hidden]{display:none}
+
+#hangar[data-campaign-prep=lifeline] #campaign-board{clip-path:var(--cp-cut);background:linear-gradient(112deg,#132c40f5,#133549de);border-left:3px solid var(--cp-accent)}
+#hangar[data-campaign-prep=lifeline] #campaign-board h2{font:italic 900 clamp(15px,2.1cqw,31px)/1 var(--cp-display);letter-spacing:-.02em;color:#f4f9ff}
+#hangar[data-campaign-prep=lifeline] #campaign-board div b{color:#89e1ba}
+#hangar[data-campaign-prep=lifeline] #life-replay{margin-top:.8em;font-size:clamp(10px,1.15cqw,15px);height:clamp(40px,7cqh,52px);gap:1em}

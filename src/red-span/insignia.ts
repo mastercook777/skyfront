@@ -15,6 +15,12 @@ export const symbols={
  radio:'M1 10H4V15H1Z M6 6H9V19H6Z M11 2H14V22H11Z M16 7H19V18H16Z M21 10H24V15H21Z',
  person:'M8 7A4 4 0 1 1 16 7A4 4 0 1 1 8 7 M3 21V17Q4 12 12 12Q20 12 21 17V21Z'
 } satisfies Record<Mark|'radio'|'tank'|'person',string>;
+// Shared color and outline for the objective rail, map and world pointer.
+export const ally='#65d0ff',hostile='#ffac58',rescue='#78f1bd';
+export const toneFor=(mark:SymbolId,danger:boolean)=>danger?hostile:mark==='rescue'?rescue:ally;
+export const frameFor=(mark:SymbolId,danger:boolean)=>danger
+ ?'M4 -4H20L29 4V19L12 30L-5 19V4Z':mark==='rescue'
+ ?'M12 -5a17 17 0 1 0 .01 0Z':'M-4 2L2 -4H22L28 2V22L22 28H2L-4 22Z';
 export type SymbolId=keyof typeof symbols;
 export function icon(id:SymbolId){
  return '<svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="'+symbols[id]+'"/></svg>';

@@ -11,7 +11,7 @@ const fresh=():Save=>({version:1,step:'intro',safe:checkpoint(),beat:0,profile:{
 
 
 test.use({channel:process.env.RADIO_BROWSER});
-const url=process.env.RADIO_URL||'/?preview=lifeline-valley&lang=en&cut=yard';
+const url=process.env.RADIO_URL||'/?preview=lifeline-valley&lang=en&cut=clite';
 for(const [phase,delivered,expected] of [
  ['arrival',0,'escort'],['airlift',0,'stranded'],['airlift',3,'mayday'],['hold',6,'defense']
 ] as const){
@@ -21,7 +21,7 @@ for(const [phase,delivered,expected] of [
   page.on('pageerror',e=>errors.push(e.message));
   const save={...fresh(),step:'field',safe:checkpoint(phase,{delivered,kills:0,seconds:0,losses:0})};
   await page.addInitScript(s=>{
-   localStorage.setItem('skyfront.campaign.lifeline-valley.v2.yard',JSON.stringify(s));
+   localStorage.setItem('skyfront.campaign.lifeline-valley.v2.clite',JSON.stringify(s));
    const start=AudioBufferSourceNode.prototype.start;
    const log={audio:[] as number[],frames:[] as string[]};
    Object.assign(window,{radioLog:log});

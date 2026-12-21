@@ -1,0 +1,139 @@
+/* Campaign shares C-Lite surfaces and type with the battlefield. The
+   chart briefing and a resumed debrief can mount outside #app. */
+:is(#life-story,#game[data-lifeline],#hangar[data-campaign-prep=lifeline]){
+ --cp-shell:var(--cl-shell,#151f29);--cp-face:var(--cl-surface,#24313e);
+ --cp-edge:var(--cl-edge,#8d9daa);--cp-text:var(--cl-text,#eef2f7);
+ --cp-accent:var(--cl-accent,#42b4ef);--cp-gold:var(--cl-gold,#ffbb63);
+ --cp-panel:linear-gradient(112deg,#263644fa,#15202bec 70%);
+ --cp-cut:var(--cl-chamfer,polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px));
+ --cp-type:"Arial Narrow","Roboto Condensed",Arial,sans-serif;
+ --cp-display:"Arial Black",Arial,sans-serif;
+ --cp-stripe:repeating-linear-gradient(112deg,currentColor 0 .28em,transparent .29em .54em);
+}
+:is(#life-story,#life-end) article .mission-action,
+#hangar[data-campaign-prep=lifeline] #life-replay{
+ font:italic 900 clamp(12px,1.6cqw,22px)/1 var(--cp-display);
+ text-transform:uppercase;letter-spacing:.015em;position:relative;
+ display:inline-flex;align-items:center;justify-content:space-between;gap:1.9em;
+ color:#fff6db;padding:0 0 0 1.3em;height:clamp(44px,11cqh,68px);
+ margin:0;border:0;border-radius:0;clip-path:var(--cp-cut);cursor:pointer;
+ background:linear-gradient(111deg,#292625 20%,#66401c 91%,#986321);
+ box-shadow:inset 0 0 0 1.5px #ffcc76,inset -2em 0 2.2em #e89a3359;
+}
+:is(#life-story,#life-end) article .mission-action:after,
+#hangar[data-campaign-prep=lifeline] #life-replay:after{
+ content:"";display:block;width:3.1em;height:100%;clip-path:polygon(29% 0,100% 0,100% 100%,0 100%);
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 20'%3E%3Cpath fill='%23583719' d='M0 1h6l8 9-8 9H0l8-9zm10 0h6l8 9-8 9h-6l8-9z'/%3E%3C/svg%3E") 72% center/48% auto no-repeat,linear-gradient(#ffe3a0,#e9a137);
+}
+:is(#life-story,#life-end) article button:is(:hover,:focus-visible),
+#hangar[data-campaign-prep=lifeline] #life-replay:is(:hover,:focus-visible){filter:brightness(1.22);outline:none;box-shadow:inset 0 0 0 3px #fff3c5}
+:is(#life-story,#life-end) article button:active,#life-replay:active{transform:translateY(1px);filter:brightness(.85)}
+
+/* One composition for the live crossing, a saved clear and a replay. */
+:is(#life-story,#life-end) #life-report{
+ position:absolute;inset:0;isolation:isolate;display:grid;grid-template-columns:41% 59%;
+ align-items:center;width:100%;height:100%;padding:0;border:none;
+ background:radial-gradient(ellipse at 40% 26%,#21425d,transparent 69%),#0c1620;
+ font:700 clamp(12px,min(1.64cqw,3.38cqh),23px)/1.25 var(--cp-type);color:var(--cp-text);
+}
+#life-report:before{content:"";position:absolute;inset:0;z-index:-1;
+ background:linear-gradient(#8ccae810 1px,transparent 1px),linear-gradient(90deg,#8ccae810 1px,transparent 1px);
+ background-size:2.6em 2.6em;mask-image:linear-gradient(125deg,black 38%,transparent 94%)}
+#life-report .sortie-art{
+ position:relative;height:100%;width:110%;overflow:hidden;
+ background:linear-gradient(140deg,#002b4e55,transparent 70%),url('/op/sortie/sky-hd.webp') 61% center/cover;
+ clip-path:polygon(0 0,100% 0,76% 100%,0 100%);
+}
+#life-report .sortie-art:before{
+ content:"";position:absolute;inset:0;background:url('/op/cast-v2/pilot-ink.png') 39% bottom/auto 96% no-repeat;
+ mask-image:linear-gradient(0deg,transparent,#000 14%);
+}
+#life-report .sortie-art:after{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(transparent 60%,#061626e8 100%),linear-gradient(105deg,transparent 97%,#8ce6ff);
+}
+#life-report .pilot-id{position:absolute;z-index:1;left:max(5cqw,env(safe-area-inset-left));bottom:10%;border-left:.32em solid var(--cp-accent);padding-left:1.1em;text-shadow:0 2px 6px #081019}
+#life-report .pilot-id b{display:block;font:italic 900 2.25em/1 var(--cp-display);letter-spacing:-.035em}
+#life-report .pilot-id span{display:block;margin-top:.55em;font-size:.83em;letter-spacing:.13em;color:#cdefff}
+#life-report .flight-summary{box-sizing:border-box;position:relative;max-height:100%;overflow:auto;padding:3cqh max(5cqw,env(safe-area-inset-right)) 3cqh 6cqw}
+#life-report .op-number,#life-report .support-head{
+ display:flex;align-items:center;gap:.8em;color:#a5e2ff;font-size:.89em;letter-spacing:.09em;text-transform:uppercase;
+}
+#life-report .op-number span{padding:.28em .86em;color:#0a2332;background:#83d6ff;transform:skew(-12deg);font-weight:900}
+#life-report .op-number i{margin-left:auto;color:#a9bdcf;letter-spacing:.1em;font-size:.84em}
+:is(#life-story,#life-end) #life-report h1{
+ font:italic 900 min(2.76em,4.45cqw)/1.12 var(--cp-display);text-transform:uppercase;letter-spacing:-.046em;margin:.19em 0 .05em;
+}
+:is(#life-story,#life-end) #life-report p{font-weight:500;color:#c3d8e6;margin:.2em 0;font-size:1.05em}
+#life-report dl{
+ display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid #91aac37a;
+ background:linear-gradient(100deg,#335570a1,#25466144);margin:1em 0;padding:.68em 0;
+ font-variant-numeric:tabular-nums;
+}
+#life-report dl>div{padding-left:1.1em}
+#life-report dl>div+div{border-left:1px solid #aec9e24a}
+#life-report dt{display:flex;align-items:center;gap:.45em;font-size:.82em;text-transform:uppercase;letter-spacing:.06em;color:#bbd8ed}
+#life-report dt svg{width:1.3em;height:1.3em;color:#73d2ff}
+#life-report dd{margin:.1em 0 0;font:italic 900 1.92em/1 var(--cp-display);color:white}
+#life-report .support-head{color:#89e1ba;letter-spacing:.035em}
+#life-report .support-head:before{content:"";width:1.35em;height:.85em;background:var(--cp-stripe)}
+#life-report .support-head b{margin-left:auto;color:var(--cp-gold);font-weight:900}
+#life-report ul{display:grid;grid-template-columns:repeat(4,1fr);gap:.6em;margin:.6em 0 1.1em;padding:0;list-style:none}
+#life-report li{display:grid;text-align:center;gap:.18em;padding:.32em 0 .42em;clip-path:var(--cp-cut);border-block:1px solid #8198a9;background:linear-gradient(135deg,#374b60,#192633 75%);font-size:.84em}
+#life-report li img{display:block;height:clamp(29px,11cqh,104px);width:100%;object-fit:contain}
+#life-report .replay-record{color:#91d9ff;padding:.8em 0 1.7em}
+#life-report .mission-action{float:right}
+@container (max-aspect-ratio: 3/2){
+ #life-report .op-number i{display:none}
+ #life-report .sortie-art:before{background-size:auto 78%}
+}
+@container (max-height:350px){
+ :is(#life-story,#life-end) #life-report h1{font-size:2.15em}
+ #life-report dl{margin:.55em 0;padding:.45em 0}
+ #life-report ul{margin:.45em 0 .65em}
+}
+@media(prefers-reduced-motion:no-preference){
+ #life-report{animation:cp-in .31s ease-out}
+ #life-report .sortie-art:before{animation:cp-pilot .55s ease-out}
+ #life-report :is(dl,ul,.replay-record){animation:cp-rise .26s .12s both}
+ #life-report ul{animation-delay:.21s}
+ @keyframes cp-in{from{opacity:0}}
+ @keyframes cp-rise{from{opacity:0;transform:translateY(.6em)}}
+ @keyframes cp-pilot{from{transform:translateX(-5%)}}
+}
+
+@container (max-width:680px){
+ #life-report dl>div{padding-left:.57em}
+ #life-report dt{font-size:.77em;letter-spacing:0;white-space:nowrap}
+ #life-report .support-head{font-size:.82em;gap:.3em;letter-spacing:0}
+ #life-report .support-head b{white-space:nowrap}
+ #life-report .support-head:before,#life-report .op-number i{display:none}
+}
+/* Scope briefing graphics to the chart. The opening film owns its captions. */
+#life-story:has(.life-sea)>header{
+ padding:.6em 2.8em .68em 1em;clip-path:var(--cp-cut);background:var(--cp-panel);
+ color:#aae2ff;font:800 clamp(10px,1.3cqw,21px)/1 var(--cp-type);
+ letter-spacing:.16em;border-color:var(--cp-accent);
+}
+#life-story:has(.life-sea)>header b{font:italic 900 1.84em/1 var(--cp-display);letter-spacing:-.03em}
+#life-story:has(.life-sea)>aside{background:linear-gradient(100deg,#101b26f7,#192c3ded 78%,#192c3d00);border-color:var(--cp-accent);padding-block:1em}
+#life-story:has(.life-sea)>aside b{color:#9cdeff;letter-spacing:.12em}
+#life-story:has(.life-sea) progress{appearance:none;border:0;height:4px;mask:repeating-linear-gradient(110deg,black 0 7%,transparent 7% 7.5%)}
+#life-story progress::-webkit-progress-bar{background:#54697b}
+#life-story progress::-webkit-progress-value{background:var(--cp-accent)}
+#life-story:has(.life-sea)>button,#life-end>button,#life-insert button{
+ clip-path:var(--cp-cut);background:var(--cp-panel);border:1px solid var(--cp-edge);border-radius:0;
+ min-height:44px;font-weight:900;font-style:italic;
+}
+#life-story:has(.life-sea)>button:is(:hover,:focus-visible),#life-end>button:focus-visible{border-color:var(--cp-gold);color:var(--cp-gold)}
+#game #life-end .signal-lost{
+ width:min(84%,790px);max-height:93cqh;overflow:auto;clip-path:var(--cp-cut);border-color:#ff9855;
+ background:linear-gradient(135deg,#352934,#19232e 42%,#141f2b);padding:3.2em;
+ font:600 clamp(13px,1.65cqw,20px)/1.4 var(--cp-type)
+}
+#life-end .signal-lost small{font-weight:800;color:#ffae70;letter-spacing:.14em}
+#game #life-end .signal-lost h1{font:italic 900 2.22em/1.2 var(--cp-display);text-transform:uppercase}
+#life-end .signal-lost p{color:#cfdfed}
+#game #life-end .signal-lost button{border-radius:0;clip-path:var(--cp-cut);margin-top:1em;min-height:44px;font-size:.93em}
+#game #life-end .signal-lost button:not(.mission-action){background:var(--cp-face);border-color:var(--cp-edge)}
+@container(max-width:750px){#game #life-end .signal-lost{padding:1.62em}}

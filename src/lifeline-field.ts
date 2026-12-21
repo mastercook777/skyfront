@@ -59,7 +59,9 @@ export class LifelineField{
   this.hud.id='life-hud';this.target.id='life-pin';this.end.id='life-end';this.end.hidden=true;
   this.hud.innerHTML='<b></b><strong></strong><small></small><div></div>';
   game.append(this.hud,this.target,this.end);game.dataset.lifeline='true';
-  game.querySelector('#missionConfirm p')!.textContent=this.replay?'End this historical flight?':'Withdraw? Continue from the start of this phase.';
+  game.querySelector('#missionConfirm p')!.textContent=this.replay
+   ?(zh?'结束回放并返回远行者号？':'End replay and return to Wayfarer?')
+   :(zh?'返回标题画面？下次从最近的检查点继续。':'Return to Title? You can resume from the last checkpoint.');
   scope.own(()=>{this.ring.geometry.dispose();this.ring.material.dispose();});
  }
  start(army:Army,combat:Combat,territory:Territory,pilot:Point){
@@ -94,6 +96,9 @@ export class LifelineField{
     this.end.innerHTML='<article><small>01 / SIGNAL LOST</small><h1>Hub overrun</h1><p>The hub was overrun or cut off without infantry for '+retakeWindow+' seconds. Fly in fresh infantry to retake the terminal.</p><button>RETRY PHASE</button> <button>RESTART MISSION</button> <button data-back>WITHDRAW</button></article>';
     if(zh)this.end.innerHTML='<article><small>01 / 通信中断</small><h1>货站失守</h1><p>接应西岸后卫班，在货站圈内恢复驻防。</p><button>重试此阶段</button> <button>重新开始</button> <button data-back>撤出</button></article>';
     const [retry,restart,quit]=this.end.querySelectorAll('button');
+    retry.closest('article')!.classList.add('signal-lost');
+    retry.classList.add('mission-action');
+    battleAudio.play('capture',p,.33,.65);
     retry.focus();retry.onclick=()=>transitionTo(FIELD+(this.replay?'&retry=hold':''));
     restart.onclick=()=>{if(!this.replay)persist({...this.save,step:'field',safe:checkpoint()});transitionTo(FIELD);};quit.onclick=()=>this.exit();
    }else{
@@ -109,7 +114,7 @@ export class LifelineField{
     const skip=this.end.querySelector('button')!;
     skip.disabled=true;
     this.scope.later(()=>{skip.disabled=false;skip.focus();},750);
-    skip.onclick=()=>{this.radio?.stop();report(this.end,result,this.replay,d.stats);};
+    skip.onclick=()=>{this.radio?.stop();battleAudio.play('capture',p,.56,1.15);report(this.end,result,this.replay,d.stats);};
    }
    return;
   }
@@ -150,7 +155,7 @@ export class LifelineField{
    title=zh?'夺回货站  ·  '+Math.ceil(retakeWindow-d.lost)+' 秒  /  '+(d.waiting.length?'接应后卫班':'清除敌军'):'RETAKE HUB  ·  '+Math.ceil(retakeWindow-d.lost)+' s   /   '+(this.valley?d.waiting.length?'West reserve':d.garrison?'Clear hostiles':'Secure yard':lift?'Collect infantry':'Clear hostiles');
   }
   const cue=order?.cue??phase,call=order?.radio??('ROSE   /   '+calls[phase]);
-  if(cue!==this.called){this.called=cue;this.until=d.elapsed+5;battleAudio.play('capture',p,.32);}
+  if(cue!==this.called){this.called=cue;this.until=d.elapsed+5;battleAudio.play('capture',p,.32,order?.danger ? .78 : 1);}
   this.game.dataset.phase=phase;
   if(!order){
   const range=dist(goal,p),q=new T.Vector3(goal.x,groundY(goal.x,goal.z)+1.4,goal.z).project(camera);

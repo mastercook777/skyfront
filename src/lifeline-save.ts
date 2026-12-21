@@ -6,8 +6,8 @@ export const valleyReview=typeof location!=='undefined'&&new URL(location.href).
 export const valleyChinese=valleyReview&&new URL(location.href).searchParams.get('lang')==='zh';
 // A fresh director's cut can be played from Title without replacing the earlier review.
 const cut=valleyReview?new URL(location.href).searchParams.get('cut'):null;
-export const radioCut=cut==='yard'||cut==='harbor'||cut==='watch'||cut==='radio'||cut==='relay';
-const journalSuffix=cut==='yard'?'.yard':cut==='harbor'?'.harbor':cut==='watch'?'.watch':cut==='relay'?'.relay':radioCut?'.radio':cut==='signal'?'.signal':cut==='bearing'?'.bearing':cut==='dispatch'?'.dispatch':cut==='rescue'?'.rescue':'';
+export const radioCut=cut==='clite'||cut==='yard'||cut==='harbor'||cut==='watch'||cut==='radio'||cut==='relay';
+const journalSuffix=cut==='clite'?'.clite':cut==='yard'?'.yard':cut==='harbor'?'.harbor':cut==='watch'?'.watch':cut==='relay'?'.relay':radioCut?'.radio':cut==='signal'?'.signal':cut==='bearing'?'.bearing':cut==='dispatch'?'.dispatch':cut==='rescue'?'.rescue':'';
 export const PV_KEY='skyfront.campaign.lifeline-pv.v1';
 // The runtime preserves the outer URL across story, battle, replay, Hub and SIM.
 export const pvReview=typeof location!=='undefined'&&new URL(location.href).searchParams.get('preview')==='lifeline-pv';

@@ -55,3 +55,5 @@ Studio P10 logistics candidate: producer selects C (solid directional arrows) an
 P11: producer accepts P10 vector pair for formal HUD, sharing the exact glyph. Normal cyan, held amber full ring (no timed arc), disabled dim; no duplicated capacity on buttons. Studio keeps old art comparison. Playground adopts compact matching portrait/telemetry and real speed segments, FPS and target count; shared thumb hierarchy and original inputs. No other art or opening changes.
 
 B3: approved individual clite unit derivatives are the sole binding for Army Loadout, live HUD and legacy deck via src/unit-portraits.css. Remove superseded standalone hud-units-v3 and hud-art-v2 atlases; retain mixed utility sheet for still-used HQ/outpost/health/level/cargo/alert cells, no old unit/hero binding. Preserve approved originals and skill art.
+
+Campaign · v0.5.453. The report uses the U4 Ash V2 ink plate. The flight HUD and transform action share the production Vanguard A2 key render via the C-Lite build. Keep the old fighter source archived. The chart and world pointers share target silhouettes, outline shapes and danger colors.

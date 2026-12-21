@@ -1,3 +1,7 @@
+## v0.5.453 — Lifeline · C-Lite interface
+
+- [Play Mission 01](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=clite). Match the field and tactical chart to the main HUD. Review rescues and unlocks with Ash V2, then return to Wayfarer. The flight icon now uses the production Vanguard model.
+
 ## v0.5.452 — Lifeline · East Freight
 
 - [Play Mission 01](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=yard). Reduced flicker on the apron, warehouses and bridge. Cull terrain and scenery per camera and draw shared defender parts together. Flight controls, mission rules, recordings and Comms remain unchanged.

@@ -3,6 +3,7 @@ import {transitionTo,prefetchScene} from './scene-transit';
 import {valleyChinese as zh,pvReview,current,persist,TITLE,HUB,FIELD,type Save} from './lifeline-save';
 import {menuPad} from './lifeline-pad';
 import {audioContext} from './runtime-audio';
+import {flightReport} from './campaign-report';
 import './lifeline.css';
 
 // Speaker, timed subtitle, seconds. No provisional dialogue recording is mixed here.
@@ -167,21 +168,7 @@ function chart(c:CanvasRenderingContext2D,i:number,p:number,t:number){
  c.restore();
 }
 export function report(root:HTMLElement,s:Save,replay:boolean,stats=s.report!){
- root.innerHTML=`<article id="life-report"><small>072 &nbsp; / &nbsp; AFTER ACTION &nbsp; + &nbsp; 01</small>
- <h1>Route restored</h1><p>Red Span is clear. The first convoy is through.</p>
- <section><b>${stats.delivered} INF</b> delivered &nbsp; / &nbsp; <b>${stats.kills}</b> kills &nbsp; / &nbsp; <b>${Math.floor(stats.seconds/60)}:${String(Math.floor(stats.seconds%60)).padStart(2,'0')}</b> field time</section>
- <p>${replay?'Historical flight · Current equipment retained':'First clear &nbsp; +1 RP<br>Field command · Rocket infantry, AA, repair and helicopter authorized'}</p>
- <button data-back>RETURN TO WAYFARER ›</button></article>`;
- if(zh){
-  const article=root.querySelector('article')!;
-  article.querySelector('small')!.textContent='072  /  任务报告  /  01';
-  article.querySelector('h1')!.textContent='生命线恢复';
-  const paragraphs=article.querySelectorAll('p');
-  paragraphs[0].textContent='红桥已经通车。头一批补给正在卸车，东货站的电台重新上线了。';
-  article.querySelector('section')!.textContent='救回 '+stats.delivered+' 人　/　击破 '+stats.kills+'　/　出击 '+Math.floor(stats.seconds/60)+' 分 '+Math.floor(stats.seconds%60)+' 秒';
-  paragraphs[1].textContent=replay?'历史任务回放 · 保留现有装备':'首胜 +1 RP　解锁战地指挥、火箭兵、防空车、维修车和直升机';
-  article.querySelector('button')!.textContent='返回远行者号 ›';
- }
+ root.innerHTML=flightReport(stats,replay,zh);
  root.querySelector('button')!.onclick=()=>{if(!replay)persist({...s,step:'home'});transitionTo(HUB);};
  root.querySelector('button')!.focus();
 }

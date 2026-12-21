@@ -5,6 +5,7 @@ import type {HubMode} from './hangar-modes';
 import type {SceneScope} from './scene-scope';
 import {transitionTo} from './scene-transit';
 import {current,persist,FIELD} from './lifeline-save';
+import './campaign-ui.css';
 import './campaign-prep.css';
 
 const titles:Record<System,string>={firecontrol:'Fire control',avionics:'Avionics',protection:'Protection / support',special:'Special ability'};
@@ -28,7 +29,7 @@ export function installCampaignPrep(root:HTMLElement,scope:SceneScope,story=fals
  function sync(){
   entry.querySelector('small')!.textContent=mode==='hangar'?profile.rp+' RP / '+Object.keys(profile.equipped).length+' EQUIPPED':'ARMY / '+profile.lineup.length+' ASSIGNED';
   if(mode==='operation'){
-   $('info-kicker').textContent='PART I / CHAPTER 00';$('info-title').textContent='LIFELINE';$('info-copy').textContent='Mission in development · review preparation and test equipment.';
+   $('info-kicker').textContent=saved?'PART I / MISSION 01':'PART I / CHAPTER 00';$('info-title').textContent='LIFELINE';$('info-copy').textContent='Mission in development · review preparation and test equipment.';
    $('info-detail').innerHTML='<span>UNIT 072</span><strong>ASH / VANGUARD</strong>';$('hub-system').textContent='CAMPAIGN / WAYFARER';
    $('hub-action').textContent='READY';$('hub-action-sub').textContent='SORTIE CONFIGURATION';
   }else if(mode==='hangar'){
