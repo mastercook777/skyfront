@@ -122,6 +122,15 @@ export class Picture{
    // Build the four transports while looking out of the window. The
    // WebGL surface is private until draw copies it to the visible canvas.
    if(this.dead||!this.review)return;
+   // 02 and 03 share the dawn plate. Stage the first visible pass
+   // during the black opening, or before admitting a direct 02 seek.
+   // compile() alone leaves instance buffers and the first GPU draw
+   // for the cut. At p=0 the whole aircraft is outside the frustum.
+   if(n===2&&this.review.get(3)&&!this.stages.has(-3)){
+    const liner=this.stage(3);
+    liner.animate(.58);
+    this.renderer.render(liner.scene,liner.eye);
+   }
    if(n===5&&!this.stages.has(-105)){
     const route=this.stage(5,true);
     route.animate(0);

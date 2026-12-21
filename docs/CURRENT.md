@@ -1,4 +1,4 @@
-# Current handoff — v0.5.450
+# Current handoff — v0.5.451
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -11,6 +11,8 @@ Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [
 Producer approves R23 mature Ash; R22 Rose and young Ash remain unchanged. All seven acts are locked and ready for PV editing: R6 B, R9, R10, R14, R19 B, R21, R23 + R22 dialogue. [Production handoff](briefs/campaign-pv-voice-handoff.md) · [immutable asset manifest](briefs/campaign-pv-voice-handoff.json). 13 files verified against actual bytes/catalogue; preserve the approved takes, edit pauses/picture/captions in PV, keep radio dialogue separate. Final picture integration and online full-PV review are pending with the PV edit line.
 
 ## Campaign PV P11 · 2026-12-21
+
+Pre-rendered the transport on the private WebGL surface. Direct entry from shot 02 measured 35, 35 and 36 ms across the cut in three simulated mobile Chrome sessions. Device timing varies.
 
 [Opening](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3&shot=02) · [Street to chart](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3&shot=08). Continuous aircraft framing, engine and convoy detail, chart returns, visor and subtitle continuity. Build and 144 focused tests passed. Studio and Lifeline use the new picture with plates=1. Audio selections unchanged. The newly approved voice handoff remains separate from the picture review.
 
