@@ -1,3 +1,4 @@
+import {director} from './director';
 import {SceneScope} from '../scene-scope';
 import {activateAudio} from '../runtime-audio';
 import {at,end,zh,type Shot} from './edit';
@@ -47,7 +48,7 @@ export class Player{
   owner.events(document).addEventListener('visibilitychange',()=>document.hidden?pause():resume());
  }
  sound(){
-  if(!this.mix)try{this.mix=new Mix(this.muted,m=>this.errors.push(m),this.studioMix,!!this.picture.review);this.mix.warm(at(this.time))}catch{this.errors.push('Web Audio unavailable')}
+  if(!this.mix)try{this.mix=new Mix(this.muted,m=>this.errors.push(m),this.studioMix||director,!!this.picture.review);this.mix.warm(at(this.time))}catch{this.errors.push('Web Audio unavailable')}
   return this.mix;
  }
  pause(){
@@ -131,7 +132,7 @@ export class Player{
    // During a cold Studio cut the first draw can take over 250 ms.
    // Let the picture catch up with the playing stems on the next frame.
    // Bound long stalls below the shortest shot. Backgrounding pauses playback.
-   const next=this.time+Math.min(ms*.001,this.studioMix&&this.mix?1:.25);
+   const next=this.time+Math.min(ms*.001,(this.studioMix||director)&&this.mix?1:.25);
    if(this.loop&&next>=s.end){this.seek(s.start);return}
    this.time=Math.min(end,next);this.render();
   };

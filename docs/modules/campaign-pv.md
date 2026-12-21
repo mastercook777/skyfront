@@ -2,6 +2,25 @@
 
 2026-12-20 · V0.1。范围为《我们曾共享的天空》。[导演母稿](../narrative/PV.md)拥有中文台词、镜号、画面与预排时间，[英文表演稿 V1.0](../narrative/PV-EN.md)提供英文旁白和无线电，[Codex 委托](../briefs/campaign-pv.md)定义执行与交付。[研发记录](https://mastercook777.github.io/skyfront/campaign-pv.html)与[逐镜 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html)分开。适用 [Campaign](campaign.md)、[美术方向](art-direction.md)、[2D](hud-art.md)、[Voice Lab](voice-lab.md) 与 [资产登记](../../art/README.md)。
 
+## P13
+
+2026-12-21 · 0.5.457 · [完整影片](https://mastercook777.github.io/skyfront/pv-review/p13/) · [逐镜审阅](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p13) · [生命线联调](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p13) · [P12 对照](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3)。本版覆盖旧的 B3 试装范围说明，仅允许明确带有 plates=1、edition=p13、ash=r23 的 Studio 或生命线 PV 沙盒使用导演剪辑。主游戏默认入口、165 秒剪辑和其他审阅链接不变。
+
+| 幕 | 演出和声音 |
+|---|---|
+| 天空 | 风先于第一句话，保留少年停顿与四发客机。英文长句按语义和宽度平衡两行。 |
+| 连通 | 矿、制造、运输、孩子按旁白落点接力。压下航线、轮轨及港街尾音，在飞机飞越孩子后让出音乐。 |
+| 愿景 | 阵营名后直接进入首都与港口。67.37 秒回全图，其他航线变暗，留下随后中断的那一条。 |
+| 裂痕 | 从取消航班进到封锁和护航。夜色压入，保留闪光、无乐独白、93.51 秒延迟冲击。 |
+| 战争 | 纪年先于战名。保留 106 秒同手硬切。落地先于 115.32 秒的自白，115.54 秒进废机场。碎玻璃退到气流之后。 |
+| 羽翼 | 远行者号多留 0.75 秒。碰拳、键盘、停手、回望和锁盔保留动作落点。150.14 秒用原机左舷和机舱环境声回应开场，153 秒前收尽音乐。 |
+| 生命线 | 车队停在红桥西侧。先听 Rose，再进驾驶舱，答话后出任务名。影片淡出，实时联调保留座舱末帧接正式 3D 弹射。 |
+
+- 录音沿用锁定交接文件的九条首选音轨，保留原语速和音高，未再处理两路无线电。音乐沿用 B3 三首授权剪辑，独立调整每段电平与结尾收束。参见 [来源及署名](../audio-credits.md#campaign-pv--b3-studio--2026-12-21)。
+- 母稿、事件顺序和 175 秒总时长不变。以 src/pv/director.ts 的剪点与推子曲线、edit.ts 的 directorCut、voice-edit.ts 的句间剪辑为准。完整影片取 Picture 的固定 24 帧时钟与英文字幕，主输出 48 kHz 双声道。Studio 可切中文、英文或关字幕，单独听对白、配乐、拟音或无配乐混音。
+- 放映素材仍为审片分支的程序模型、原画与有限动画。片中不增加未经确认的口型或台词。单独影片不触发关卡与存档。发布不等于制作人对成片签收。
+- 本地验证包含 sync-campaign-pv、构建、152 项相关单测及 12 项桌面与移动视口浏览器用例。回归集中于台词顺序、断点位置、原画失效、倒拖、语种、轨道隔离与旧联调。实机、手柄与最终艺术签收另计。
+
 ## 七幕正式配音锁定 · 2026-12-21
 
 制作人已通过第七幕 R23 成熟 Ash，R22 Rose / 年轻 Ash 原样继承，至此七幕全部验收：R6 B / R9 / R10 / R14 / R19 B / R21 / R23 + R22 无线电对白。[正式交接](../briefs/campaign-pv-voice-handoff.md) · [机器可读源文件清单](../briefs/campaign-pv-voice-handoff.json)。锁定原始配音，后续在 PV 剪辑端调整句间停顿、镜头与字幕，不重新生成或变速变调；第七幕分角色导入，避免重复无线电处理。此状态覆盖下方 R22 部分通过的历史记录。P12 已接入七幕，等待制作人审片。

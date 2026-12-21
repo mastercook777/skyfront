@@ -1,10 +1,10 @@
-# Current handoff — v0.5.456
+# Current handoff — v0.5.457
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
-## Campaign PV · P12 · 2026-12-21
+## Campaign PV · P13 · 2026-12-21
 
-[Seven acts](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3) · [helmet cut](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&shot=26) · [same audio, P11 acting](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&shot=26&acting=p11). All nine approved voice tracks are in the opt-in Studio review. B3 and playback balance remain under review. The live launch and mission handoff are unchanged.
+[Film](https://mastercook777.github.io/skyfront/pv-review/p13/) · [Director’s Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p13) · [First mission](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p13) · [P12](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3). 175 s with approved voice performances and licensed music. Public review only. [Edit, mix and QA](modules/campaign-pv.md#p13).
 
 ## Ash · Campaign casting · 2026-12-21
 

@@ -1,3 +1,4 @@
+import {director} from './director';
 export const plateIDs:Record<number,string[]>={
  4:['CG01'],5:['CG02'],6:['CG03'],7:['CG04'],8:['CG05'],10:['CG06'],11:['CG07'],12:['CG04'],
  14:['CG08'],15:['CG09'],17:['CG10'],19:['CG11'],20:['FIELD'],21:['FIELD'],22:['CG12'],
@@ -9,7 +10,7 @@ export const actingIDs:Record<number,string[]>={
  17:['CG10','afterglow'],21:['apron'],22:['CG12','witness'],23:['dawn','voyager'],
  24:['rail','bayClean','CG13b','offer','arms'],
  25:['RoseConsole','keys','bridgeClean','turn'],
- 26:['bayClean','lift','don','between','dock'],27:['span'],28:['CG15c','throttle']
+ 26:['bayClean','lift','don','between','dock',...(director?['dawn']:[])],27:['span'],28:['CG15c','throttle']
 };
 const details=new Set(['dawn','liner','apron','voyager','dock','span','throttle']);
 const cels=new Set(Object.values(actingIDs).flat().filter(k=>!k.startsWith('CG')));

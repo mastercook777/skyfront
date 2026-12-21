@@ -1,3 +1,4 @@
+import {director} from './director';
 import * as T from 'three';
 import {stampInsignia} from '../faction-insignia';
 import {railIn,byId,smooth,titles,type Line} from './edit';
@@ -74,6 +75,19 @@ function caption(c:C,l:Line,top=false){
  for(const letter of l.text.match(/[a-zA-Z0-9'’.,!?…]+ *|./gu)??[]){
   if(c.measureText(rows.at(-1)+letter).width>1300)rows.push('');
   rows[rows.length-1]+=letter;
+ }
+ // Balance long English lines. Do not strand "all." or "continent,"
+ // on their own. Keep the same font and baseline across shot boundaries.
+ if(director&&rows.length===2&&l.text.includes(' ')){
+  const words=l.text.trim().split(/ +/);
+  let score=Infinity;
+  for(let i=1;i<words.length;i++){
+   const a=words.slice(0,i).join(' '),b=words.slice(i).join(' ');
+   const x=c.measureText(a).width,y=c.measureText(b).width;
+   const cost=Math.abs(x-y)+(/ (the|of|to|a|an|and|our|in|for|their|that|across)$/i.test(a)?245:0)
+    -(/[,.;:]$/.test(a)?190:0);
+   if(Math.max(x,y)<=1300&&cost<score){score=cost;rows.splice(0,2,a,b)}
+  }
  }
  const y=top?115:799-58*(rows.length-1);
  const fade=c.createLinearGradient(0,top?y+100: y-144,0,top?0:900);fade.addColorStop(0,'#03101c00');fade.addColorStop(.64,'#021122ba');fade.addColorStop(1,'#02081687');
@@ -163,12 +177,19 @@ export class Picture{
  }
  draw(n:number,p:number,t:number,l?:Line){
   if(this.dead)return;
+  // Preserve the landing on its recorded impact and give the admission
+  // to the empty terminal. Keep the console switch tied to the same sample.
+  if(director){
+   if(n===21)p=(t-111)/5;
+   if(n===28)p=t<166?.25*smooth(t,163.68,166):(t-163)/12;
+  }
   const route=!!this.review&&n===5&&t<railIn;
   const c=this.c,stage=this.stage(n,route),r=this.renderer;
   if(n===5&&this.review){
    const shot=byId('05')!;
    p=route?(t-shot.start)/(railIn-shot.start):(t-railIn)/(shot.end-railIn);
   }
+  if(director&&n===26&&p>.42)p=.42+.58*Math.min(1,(t-145.46)/5.46);
   if(r.getContext().isContextLost())throw Error('PV WebGL lost');
   c.save();c.scale(c.canvas.width/1600,c.canvas.height/900);
   c.fillStyle='#080e17';c.fillRect(0,0,1600,900);
@@ -214,7 +235,7 @@ export class Picture{
    plate('cloud',-548+174*f,-291+882*f,2470,1389,.95*bank);
    c.save();c.globalAlpha=bank;light(c,530,317,790,'#ffefcbbf');c.restore();
    c.fillStyle='#091320';c.globalAlpha=.86*(1-f);c.fillRect(0,0,1600,900);c.globalAlpha=1;
-   c.fillStyle='#000';c.globalAlpha=n===1?1-.17*smooth(p,.875,1):.83*(1-smooth(p,0,.43));c.fillRect(0,0,1600,900);c.globalAlpha=1;
+   c.fillStyle='#000';c.globalAlpha=n===1?1-.17*smooth(p,director?.49:.875,1):.83*(1-smooth(p,0,.43));c.fillRect(0,0,1600,900);c.globalAlpha=1;
   }
   if(n===9||n===27||n===13)this.map!.draw(c,n,p,t,n===27?pass:undefined,this.review?.terrain());
   if(n===9&&pass&&p<.62){
@@ -238,7 +259,13 @@ export class Picture{
    light(c,0,0,430*f+.01,'#080a12df');c.restore();
   }
   if(stage.world.children.length&&!(pass&&n===26&&p<.42)){
-   stage.animate(p);r.render(stage.scene,stage.eye);
+   stage.animate(p);
+   if(director&&n===20){
+    // The recoil impulse reaches the operator a fraction after the flash.
+    const dt=Math.max(0,t-109.607),kick=Math.sin(49*dt)*Math.exp(-12*dt);
+    stage.eye.setViewOffset(1600,900,7*kick,-12*kick,1600,900);
+   }
+   r.render(stage.scene,stage.eye);
    const {render,memory}=r.info;
    this.peak.calls=Math.max(render.calls,this.peak.calls);this.peak.triangles=Math.max(render.triangles,this.peak.triangles);this.peak.geometries=Math.max(memory.geometries,this.peak.geometries);
    c.globalAlpha=n===9?1-smooth(p,.62,.89):1;c.drawImage(r.domElement,0,0,1600,900);c.globalAlpha=1;
@@ -275,7 +302,10 @@ export class Picture{
    if(tip)strike(c,t,800*(1+tip.x),450*(1-tip.y));
   }
   if(pass&&n>=10&&n<=12){
-   const alpha=1-smooth(p,.31,.55)+smooth(p,.835,1);
+   // Move from place name to the city on the verb. Each place stays
+   // on screen until the next name. Only the final turn returns to wide.
+   const alpha=director?1-smooth(p,.163,.323)+(n===12?smooth(p,.887,1):0)
+    :1-smooth(p,.31,.55)+smooth(p,.835,1);
    if(alpha>0){
     // Composite the opaque chart only once. Layer-by-layer opacity
     // darkens the region art and makes the white routes linger.
@@ -336,9 +366,21 @@ export class Picture{
    }
    c.restore();
   }
+  // One pane of glass goes dark with the cancellations. Keep the
+  // composition locked for its echo in shot 22.
+  if(director&&pass&&n===14){
+   const fall=smooth(p,.3,1);
+   const shade=c.createLinearGradient(0,79,1200,900);
+   shade.addColorStop(0,'#101a33c4');shade.addColorStop(1,'#10254841');
+   c.save();c.globalAlpha=.64*fall;c.fillStyle=shade;c.fillRect(0,0,1600,900);c.restore();
+  }
   if(n===14&&!pass)board(c,p);
   if(n===15&&!pass)for(let j=0;j<15;j++){c.strokeStyle='#1b2c37';c.lineWidth=18;c.beginPath();c.ellipse(57+26*j,65*j-41,29,61,-.36,0,7);c.stroke()}
   if(n===17&&!pass)light(c,891,431,940,'#ff9e54'+Math.floor(252*Math.exp(-Math.abs(p-.28)*24)).toString(16).padStart(2,'0'));
+  if(director&&n===16){
+   const bank=smooth(t,88.36,89.99);
+   c.save();c.globalAlpha=bank*.57;c.fillStyle='#03102a';c.fillRect(0,0,1600,900);c.restore();
+  }
   if(n===18||(pass&&n===19&&t<100.84)){
    const modern=!!this.review;
    c.save();
@@ -346,7 +388,7 @@ export class Picture{
    c.fillStyle='#000';c.fillRect(0,0,1600,900);
    c.globalAlpha=n===19?1-smooth(t,100,100.46):smooth(p,0,modern?.115:.35);
    label(c,titles.date,800,365,51,'#ffcf93');
-   c.globalAlpha=n===19?1-smooth(t,100.1,100.84):modern?smooth(p,.74,.957):smooth(p,.39,.75);
+   c.globalAlpha=n===19?1-smooth(t,100.1,director?100.47:100.84):modern?smooth(p,director?.708:.74,director?.83:.957):smooth(p,.39,.75);
    label(c,titles.war,800,470,73);c.restore();
   }
   if(n===19&&!pass)light(c,213,135,813,'#ffbb609f');
@@ -363,11 +405,21 @@ export class Picture{
    }
   }
   if(n===21)light(c,803,772,522*p,'#d1ab7478');
-  if(pass&&(n===21||n===22)&&t>115.09&&t<116.75){
-   this.smoke??=wake();this.smoke(c,t);
+  if(pass&&(n===21||n===22)){
+   const plume=director?116+(t-115.54)*1.48:t;
+   if(plume>115.09&&plume<116.75){
+    this.smoke??=wake();this.smoke(c,plume);
+   }
   }
   if(n===22&&!pass)for(let i=0;i<17;i++)line(c,800,335,800+(rand(i)-.5)*810,rand(i+20)*771,'#edfaff9c',2);
-  if(n===23&&p<.81){c.globalAlpha=smooth(p,0,.2)*(1-smooth(p,.59,.81));label(c,titles.year,260,167,49);c.globalAlpha=1}
+  if(n===23&&p<.81){
+   c.save();c.globalAlpha=smooth(p,0,director?.103:.2)*(1-smooth(p,.59,.81));
+   if(director){
+    light(c,205,118,548,'#071838b5');
+    c.shadowColor='#07101f';c.shadowBlur=10;
+   }
+   label(c,titles.year,260,167,director?57:49);c.restore();
+  }
   if(n===24&&!pass){
    plate('mate',35,124+8*Math.sin(9*p),642);
    c.save();c.translate(1580,0);c.scale(-1,1);plate('ash',0,72+16*smooth(p,.36,.49)-17*smooth(p,.49,.63),628);c.restore();
@@ -419,7 +471,40 @@ export class Picture{
    }else plate('pilot',0,0,1600,900);
    c.fillStyle='#011126';c.globalAlpha=(pass?.39:.74)*(1-smooth(p,.07,.72));c.fillRect(0,0,1600,900);c.globalAlpha=1;
    light(c,481,680,635,'#5ad5ff61');
-   if(p>.54){c.globalAlpha=smooth(p,.54,.68)*(1-smooth(p,.89,.984));label(c,titles.mission,417,142,41);c.globalAlpha=1}
+   if(director&&t>171.84){
+    // Allow the young voice to answer first. Set type on the dark
+    // canopy spar instead of crossing the white shell of his helmet.
+    const ink=smooth(t,171.84,172.51)*(1-smooth(t,174.41,174.94));
+    c.save();c.globalAlpha=ink;
+    light(c,176,153,500,'#02112cda');
+    c.shadowBlur=9;c.shadowColor='#050d19';
+    c.textAlign='left';c.font='600 32px sans-serif';c.fillStyle='#b6e2f8';
+    c.fillText('MISSION 01',111,125);
+    c.font='700 67px sans-serif';c.fillStyle='#fff';c.fillText('LIFELINE',107,201);
+    c.restore();
+   }else if(!director&&p>.54){c.globalAlpha=smooth(p,.54,.68)*(1-smooth(p,.89,.984));label(c,titles.mission,417,142,41);c.globalAlpha=1}
+  }
+  if(director&&pass&&n===26&&t>=150.14){
+   // "The sky would belong to everyone again." Return to the boy's
+   // actual left seat. A new camera arc, same four-engine aircraft.
+   const seat=this.stage(4),u=(t-150.14)/2.86;
+   const open=smooth(t,150.14,150.91);
+   seat.animate(.13+.75*u);
+   seat.eye.rotateZ(.036*(1-u));
+   seat.eye.rotateX(.061*smooth(u,.32,1));
+   r.render(seat.scene,seat.eye);
+   const glass=this.chart??=surface();
+   glass.save();
+   morning(glass,4,.13+.75*u,this.review!.image);
+   glass.drawImage(r.domElement,0,0,1600,900);
+   porthole(glass,.39+.52*u,.41*u);
+   glass.restore();
+   c.save();c.globalAlpha=open;
+   c.drawImage(glass.canvas,0,0,1600,900);
+   c.globalAlpha=.66*Math.sin(open*Math.PI);
+   light(c,598,65,1190,'#fff3cdbb');
+   c.globalAlpha=.71*smooth(t,152.38,153);
+   c.fillStyle='#06162a';c.fillRect(0,0,1600,900);c.restore();
   }
   const grade=c.createRadialGradient(820,414,307,800,450,953);
   grade.addColorStop(0,'#00142200');grade.addColorStop(1,'#00122d75');c.fillStyle=grade;c.fillRect(0,0,1600,900);

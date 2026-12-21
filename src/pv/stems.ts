@@ -1,3 +1,4 @@
+import {director,directorRoute,directorGain,cabinGain,cabinOffset} from './director';
 import {acts,ashStart,memoryStart,visionsStart,horizonStart,airwayStart,type AshReview,type Shot} from './edit';
 import {calls,conformVoice,crewGain} from './voice-edit';
 import type {Bus} from './mix';
@@ -12,6 +13,7 @@ export const groundedLab=(url:Pick<Location,'pathname'|'search'>=location)=>{
 };
 export function selectedScore(url:Pick<Location,'pathname'|'search'>=location):Score{
  const query=new URLSearchParams(url.search),score=query.get('score');
+ if(directorRoute(url)&&(!score||score==='b3'))return 'b3';
  if(groundedLab(url))return score==='ace-a'||score==='ace-b'?score:'r3';
  if(score==='b3'&&query.get('plates')==='1'&&query.get('cut')!=='165'){
   return url.pathname?.endsWith('/campaign-pv-studio.html')?'b3':'r4';
@@ -21,11 +23,12 @@ export function selectedScore(url:Pick<Location,'pathname'|'search'>=location):S
 }
 export const baseScore=(score:Score)=>score==='r4'||score==='b3'?'r4':score==='r2'?'r2':'r3';
 export function ashReview(url:Pick<Location,'pathname'|'search'>):AshReview{
+ if(directorRoute(url))return 7;
  const q=new URLSearchParams(url.search);
  if(!url.pathname?.endsWith('/campaign-pv-studio.html')||q.get('plates')!=='1'||q.get('cut')==='165'||groundedLab(url))return 0;
  return q.get('ash')==='r23'?7:q.get('ash')==='r16'?5:q.get('ash')==='r14'?4:0;
 }
-type Part={bus:Bus,path:string,start?:number};
+type Part={bus:Bus,path:string,start?:number,callback?:boolean};
 export function stemPaths(index:number,score:Score='r3',ash=false,plates:boolean|'p5'|'p10'=false,review:AshReview=0):Part[]{
  const id=acts[index].id;
  const music=score==='b3'?'b3':score==='r4'?(['04','05','06'].includes(id)?'r4':'r3'):id==='04'?score:baseScore(score);
@@ -41,6 +44,7 @@ export function stemPaths(index:number,score:Score='r3',ash=false,plates:boolean
  if(ash&&plates&&review===7){
   const folder='./pv-review/r23/';
   if(index===4||index===5)parts.push({bus:'voice',path:folder+(index===4?'ash-05-r19b':'ash-06-r21')+'.mp3'});
+  if(director&&index===5)parts.push({bus:'air',path:'./pv-review/p10/air-01.mp3',start:cabinOffset,callback:true});
   if(index===6)for(const {bus,file,start} of calls)parts.push({bus,path:folder+file+'.mp3',start});
  }
  if(ash&&plates&&review===5&&index===4)parts.push({bus:'voice',path:'./pv-review/voice/ash-05-r16.mp3',start:airwayStart});
@@ -192,8 +196,19 @@ export class ReviewStems{
    };
    src.start(start,Math.max(0,position));
   };
-  for(const {bus,path,start=0} of entries)if(!files.has(bus)){
+  for(const {bus,path,start=0,callback} of entries)if(!files.has(bus)){
+   if(callback){
+    if(t>=149.84)play(path,bus,this.cache.get(path)?.buffer,t-offset-start,cabinGain(t));
+    continue;
+   }
    // The transport pass peaks under “high enough, far enough”. Leave the wind alone.
+   if(director&&this.score==='b3'){
+    const dialogue=(this.gains.get('voice')?.gain.value??1)>.001||(this.gains.get('radio')?.gain.value??1)>.001;
+    // Replace rehearsal ducking. Do not stack two faders on one stem.
+    const gain=dialogue||bus==='voice'||bus==='radio'?directorGain(bus,t):1;
+    play(path,bus,this.cache.get(path)?.buffer,t-offset-start,gain);
+    continue;
+   }
    let gain=voiced&&bus==='fx'&&s.id==='03'?.43:1;
    // Keep the score and port machinery behind Ash. Solo stems stay at unity.
    if(voiced&&this.index===1&&this.endedNarration!==narration.path){

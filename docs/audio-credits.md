@@ -220,3 +220,7 @@ The [offline queue](../tools/pv-audio/p10-jobs.json) uses the existing OpenMOSS 
 ## Campaign PV P12 · Studio cast review
 
 The opt-in [seven-act review](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3) uses the [approved Skyfront Voice Lab handoff](briefs/campaign-pv-voice-handoff.md), source revision `ba0c39bdafc2fe0ef9e4ae4b30a7198d1969b61c`. Acts I–IV reuse the existing isolated takes. The five files in `public/pv-review/r23` are R19 B, R21, R23 mature Ash and the two R22 radio performances. Only the pauses in V–VI are conformed during playback. Music selection and attribution follow Listening room 03 (B3) above. Act VII has no B3 music. Foley comes from P10.
+
+## Campaign PV P13 · film and playable review
+
+[The Sky We Shared](https://mastercook777.github.io/skyfront/pv-review/p13/) uses [Signal to Noise](https://www.scottbuckley.com.au/library/signal-to-noise/) and [Juggernaut](https://www.scottbuckley.com.au/library/juggernaut/) by Scott Buckley and [Zephyr Fields](https://peritune.com/blog/2024/01/20/zephyr_fields/) by PeriTune under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The B3 excerpts are edited for picture, mixed and faded with the nine approved performances and P10 effects. No music plays in Act VII. The film page, movie metadata and Studio include attribution. Keep it with redistributed copies. No Content ID registration.

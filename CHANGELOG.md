@@ -1,3 +1,7 @@
+## v0.5.457 — The Sky We Shared · director’s cut
+
+- [Watch the film](https://mastercook777.github.io/skyfront/pv-review/p13/) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p13) · [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p13). One route links the boy’s window, the broken line and the call to Red Span. Recued all seven acts, rebalanced dialogue, score and Foley and matched the new cut to the 3D launch. Opt-in only. P12 and ordinary campaign saves are unchanged.
+
 ## v0.5.456 — Lifeline · direct field entry
 
 - [Play Mission 01](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=clite). Go straight from briefing or replay to flight control. Only a live handoff from the 3D hangar carries a launch into the campaign.

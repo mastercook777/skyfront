@@ -1,3 +1,4 @@
+import {director,changes} from './director';
 import cut from './cut.json';
 import {finalWindows} from './voice-edit';
 // R1 is a duration-only projection of the same approved text and shot IDs.
@@ -24,7 +25,13 @@ export function pictureCut(){
  }))});
 }
 export const paintedCut=!legacy&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('plates')==='1';
-export const acts=paintedCut?pictureCut():project(legacy);
+export function directorCut(){
+ return pictureCut().map(a=>({...a,shots:a.shots.map((s,i)=>({...s,
+  start:changes[s.id]??s.start,end:changes[a.shots[i+1]?.id]??s.end,
+  ids:s.id==='26'?[...new Set([...s.ids,'AIR','SKY'])]:s.ids
+ }))}));
+}
+export const acts=director?directorCut():paintedCut?pictureCut():project(legacy);
 export const shots=acts.flatMap(a=>a.shots.map(s=>({...s,act:a.id})));
 export type Shot=typeof shots[number];
 export const end=shots.at(-1)!.end;
@@ -125,7 +132,27 @@ export function studioLines(lines:Line[],review:AshReview=0){
   return group.map(([start,end])=>({start:offset+start,end:offset+end}));
  });
  return lines.map((l,i)=>{
-  if(cues[i])return {...l,...cues[i]};
+  if(cues[i]){
+   const cue={...l,...cues[i]};
+   if(director&&review===7){
+    // Keep the first inhale open. A few very short entries need handles
+    // for reading, especially the date and the change to live radio.
+    const handles:Record<string,[number,number]>={
+     'en.01.1':[4.04,5.46],'lines.01.1':[4.04,5.46],
+     'en.01.5':[13.12,15.35],'lines.01.4':[13.12,15.35],
+     'en.03.5':[60.22,62.54],'en.03.6':[62.57,64.79],
+     'en.04.3':[80.78,82.24],'en.04.8':[91.62,93.43],
+     'en.05.2':[97.31,98.86],'en.05.3':[98.87,100.04],
+     'en.05.4':[100.06,102.72],'en.05.5':[102.76,104.16],
+     'en.06.7':[140.14,141.35],'en.06.8':[141.37,143.27],
+     'en.07.3':[157.59,158.52],'en.07.4':[158.54,160.15],
+     'en.07.7':[166.16,167.87],'en.07.8':[169.42,170.79]
+    };
+    const window=handles[l.id];
+    if(window)[cue.start,cue.end]=window;
+   }
+   return cue;
+  }
   if(l.id.startsWith('en.05.')){
    const span=war[Number(l.id.split('.')[2])-1];
    if(span)return {...l,start:span[0],end:span[1]};

@@ -1,3 +1,4 @@
+import {director} from './director';
 import {rand} from './stage';
 import {smooth} from './edit';
 import {stampInsignia} from '../faction-insignia';
@@ -141,7 +142,7 @@ function friends(c:C,get:Get,t:number,cut:boolean){
  if(t<(cut?128.64:129.48)){
   // Keep one shared eyeline. The camera passes a stanchion, with the
   // flight line moving more slowly than the pilots at the rail.
-  const u=smooth(t,124.34,cut?128.8:129.6);
+  const u=smooth(t,director?125.44:124.34,cut?128.8:129.6);
   c.drawImage(get('bayClean'),-96-68*u,-135,2150,1210);
   c.fillStyle='#13233e35';c.fillRect(0,0,1600,900);
   shadow(c,t,0);
@@ -157,7 +158,9 @@ function friends(c:C,get:Get,t:number,cut:boolean){
  }else if(t<(cut?130.12:130.46)){
   // Cut out on the laugh, before the held expression becomes a pose.
   const a=smooth(t,cut?128.61:129.42,cut?130.18:130.53);
-  c.drawImage(get('CG13b'),-23-a*43,-13,1680,945);
+  // Cut in on the exhale, then settle. Keep the drawn smile intact.
+  const lean=director?Math.sin(Math.PI*a)*.031:0;
+  c.drawImage(get('CG13b'),-23-a*43-850*lean,-13-380*lean,1680*(1+lean),945*(1+lean));
   flare(c,402-a*112,107,534,.29-.13*a);
  }else if(t<(cut?131.76:131.91)){
   // Reverse on the same eyeline. His fist is offered first, then Ash answers.
@@ -216,6 +219,10 @@ function bridge(c:C,get:Get,t:number,cut:boolean){
    // shoulder follow, then hold the reply without a second rotation.
    const i=t<136.38?0:t<136.75?1:t<136.834?2:t<136.92?3:t<137.66?4:5;
    const follow=smooth(t,136.78,137.48);
+   if(director){
+    const closer=1+.05*smooth(t,137.2,139.93);
+    c.translate(936,374);c.scale(closer,closer);c.translate(-936,-374);
+   }
    const x=467-44*a-23*follow-12*b,y=-82+9*b+4*Math.sin(t*3);
    c.save();c.translate(x,y);c.scale(2.24,2.24);
    trails(c,t,i);c.restore();
@@ -248,7 +255,7 @@ function suitUp(c:C,get:Get,t:number){
    cel(c,get,'lift',t,456-22*u,-19-26*u,1.818+.099*u,1);
   }else{
    const u=smooth(t,141.86,142.99);
-   cel(c,get,'lift',t,19-54*u,-108-37*u,3.31+.14*u,t<142.035?2:3);
+   cel(c,get,'lift',t,19-54*u,-108-37*u,3.31+.14*u,!director&&t<142.035?2:3);
   }
   flare(c,183,26,760,.22);
   return;
@@ -280,7 +287,8 @@ export function perform(c:C,n:number,t:number,get:Get,cut=true){
   // light on the left is picked up by the carrier's sunlit deck.
   const focus=smooth(t,117.79,119);
   c.translate(800,438);c.scale(1+.054*focus,1+.054*focus);c.translate(-800,-438);
-  const blink=t<117.81?0:t<117.895?1:t<117.978?2:3;
+  const eyeTime=director?t-.144:t;
+  const blink=eyeTime<117.81?0:eyeTime<117.895?1:eyeTime<117.978?2:3;
   cutaway(c,get,'witness',t,cut?['witness',blink,.5,.5,1]:undefined);
   flare(c,145,345,931,.38*smooth(t,118.37,119));
   flare(c,119,241,260,.13+.11*smooth(t,117.47,118.02));

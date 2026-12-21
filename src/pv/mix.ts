@@ -1,3 +1,4 @@
+import {director} from './director';
 import {audioContext} from '../runtime-audio';
 import {ReviewStems,type Score} from './stems';
 import {legacy,byId,smooth,type Shot} from './edit';
@@ -31,7 +32,7 @@ export class Mix{
  private filter=this.ctx.createBiquadFilter();
  constructor(mute:boolean,private error:(s:string)=>void,ash=false,plates=false){
   const c=this.ctx;
-  this.master.gain.value=mute?0:.82;this.master.connect(c.destination);
+  this.master.gain.value=mute?0:director?1:.82;this.master.connect(c.destination);
   for(const key of buses){const g=c.createGain();g.connect(this.master);this.gains.set(key,g)}
   if(!legacy){this.stems=new ReviewStems(c,this.gains,this.error,ash,plates);return}
   const synth=(id:string,len:number,fn:(x:number,noise:number)=>number)=>{
@@ -68,7 +69,7 @@ export class Mix{
   if(instant)gain.setValueAtTime(value,now);
   else gain.setTargetAtTime(value,now,.01);
  }
- mute(value:boolean){this.master.gain.setTargetAtTime(value?0:.82,this.ctx.currentTime,.01)}
+ mute(value:boolean){this.master.gain.setTargetAtTime(value?0:director?1:.82,this.ctx.currentTime,.01)}
  async swap(bus:Bus,file:File){
   const b=await this.ctx.decodeAudioData(await file.arrayBuffer());
   if(!this.controller.signal.aborted)this.files.set(bus,b);

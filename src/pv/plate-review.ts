@@ -1,3 +1,4 @@
+import {director} from './director';
 import {air,group,rand,Stage} from './stage';
 import {line,type C} from './atlas';
 import {actingIDs,platePath,pose,reviewIDs} from './plate-ids';
@@ -71,7 +72,10 @@ export function exposure(c:C,image:HTMLImageElement,n:number,p:number){
  c.save();
  if(n===7||n===12){
   if(n===7){c.scale(900/324,900/324);c.translate(-39-34*(1-(1-p)**2.5),0)}
-  else{c.scale(3.63,3.63);c.translate(-268,-36)}
+  else{
+   const sail=director?smooth(p,.12,1):0;
+   c.scale(3.63,3.63);c.translate(-268+39*sail,-36-8*sail);
+  }
   c.drawImage(image,0,0,760,324);
   tide(c,p);
  }else{

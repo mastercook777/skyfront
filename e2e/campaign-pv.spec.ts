@@ -549,3 +549,43 @@ test('R23 lets a viewer compare the helmet edit with the same radio and score',a
  }
  expect(frames[0]!==frames[1]).toBe(true);
 });
+
+test('P13 returns to the window, keeps the caption and radio choices, and leaves the save alone',async({page})=>{
+ test.setTimeout(140000);
+ const errors:string[]=[],assets=new Set<string>();
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('response',r=>{if(r.status()>=400)errors.push(r.url());if(r.ok())assets.add(new URL(r.url()).pathname.split('/').pop()!)});
+ await page.goto(new URL('campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p13&shot=26',base).href);
+ const c=page.locator('canvas');
+ await expect(c).toHaveAttribute('data-shot','26',{timeout:40000});
+ await expect(page.locator('header small')).toContainText('P13');
+ await expect(page.locator('#link-life')).toHaveAttribute('href',/edition=p13/);
+ await expect(page.locator('#cast-switch')).not.toHaveAttribute('href',/edition=p13/);
+ await expect(page.locator('#mp3')).toHaveAttribute('href',/pv-review\/p13\//);
+ const frame=async(t:number)=>{
+  await page.locator('#scrub').evaluate((el,t)=>{
+   (el as HTMLInputElement).value=String(t);el.dispatchEvent(new Event('input',{bubbles:true}));
+  },t);
+  await page.waitForFunction(t=>Math.abs(Number(document.querySelector('canvas')?.dataset.time)-t)<.006,t);
+  return c.evaluate(el=>(el as HTMLCanvasElement).toDataURL('image/jpeg',.12));
+ };
+ const memory=await frame(151.2);
+ expect(memory!==await frame(148.02)).toBe(true);
+ await page.locator('#sub').selectOption({index:0});
+ expect(memory!==await frame(151.2)).toBe(true);
+ await page.locator('#sub').selectOption({index:2});
+ expect(memory===await frame(151.2)).toBe(true);
+ await page.click('#play');
+ await page.waitForFunction(()=>Number(document.querySelector('canvas')?.dataset.time)>153.6);
+ for(const file of ['air-01.mp3','music-06.mp3','ash-07-r23.mp3','rose-07-r22.mp3','young-07-r22.mp3'])expect(assets.has(file),file).toBe(true);
+ expect(assets.has('music-07.mp3')).toBe(false);
+ await page.click('#play');
+ await page.click('[data-listen=scene]');
+ await expect(page.locator('[data-bus=music]')).toHaveValue('0');
+ await page.click('[data-listen=all]');
+ await page.click('#mute');await expect(page.locator('#mute')).toHaveAttribute('aria-pressed','true');
+ await frame(115.87);await expect(c).toHaveAttribute('data-shot','22');
+ await frame(115.38);await expect(c).toHaveAttribute('data-shot','21');
+ expect(memory===await frame(151.2)).toBe(true);
+ expect(await read(page)).toBeNull();expect(errors).toEqual([]);
+});

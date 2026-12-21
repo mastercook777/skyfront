@@ -40,7 +40,7 @@ const acting:Record<number,string>={
  26:'072 队旗与肩章 · 戴盔 / 整备通电'
 };
 export function setup(s:Shot,review=false){
- return {shot:s.id,frame:'1920 × 1080',bleed:[3,5,7,8,9,11,16,23].includes(+s.id)?'两侧各 35%':'四边各 12%',light:+s.id===19?'左后':+s.id===17?'海平线':'左上',axis:(review&&acting[+s.id])||setups[+s.id-1],assets:s.ids.map(id=>{
+ return {shot:s.id,frame:'1920 × 1080',bleed:[3,5,7,8,9,11,16,23].includes(+s.id)?'两侧各 35%':'四边各 12%',light:+s.id===19?'左后':+s.id===17?'海平线':'左上',axis:review&&s.id==='26'&&s.ids.includes('AIR')?'旗帜、眼神、镜面、机库 · 回到左舷童年视角':(review&&acting[+s.id])||setups[+s.id-1],assets:s.ids.map(id=>{
   const a=asset(id);
   if(review&&id==='MAP')return {...a,version:'PV-P6',source:'地形原画 · 港口与动态航线'};
   if(review&&s.id==='17'&&id==='CG10')return {...a,version:'PV-P6',source:'内海余焰 · 延迟冲击波'};

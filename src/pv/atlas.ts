@@ -1,3 +1,4 @@
+import {director} from './director';
 import {bridge,channel,contact,hub,rally,buildings} from '../lifeline-map';
 import {smooth} from './edit';
 import {rand} from './stage';
@@ -49,8 +50,8 @@ export function atlas(){
   // Each region returns to the same full chart before the next
   // approach. Keep the labels and the travelling markers on that chart.
   const local=terrain&&n>=10&&n<=12;
-  const a=local?smooth(p,0,.49)*(1-smooth(p,.78,1)):smooth(p,0,.55);
-  const zoom=n===9?3.2-2.2*smooth(p):n===13?(terrain?1+.095*smooth(p,.35,.82):1.35-.35*a):n===27?1+3*smooth(p,0,.56):1+.45*a;
+  const a=local?(director?smooth(p,0,.31)*(1-smooth(p,.67,.97)):smooth(p,0,.49)*(1-smooth(p,.78,1))):smooth(p,0,.55);
+  const zoom=n===9?3.2-2.2*smooth(p):n===13?(terrain?1+(director?.27:.095)*smooth(p,director?.03:.35,.82):1.35-.35*a):n===27?1+3*smooth(p,0,.56):1+.45*a;
   const x=n===9?685+115*smooth(p):n===10?800-214*a:n===11?800+221*a:n===12?800-78*a:n===27?800-109*a:800;
   const y=n===12?450+106*a:n===10||n===11?450-76*a:n===27?450+63*a:450;
   c.save();c.fillStyle='#081d2e';c.fillRect(0,0,1600,900);c.translate(800,450);c.scale(zoom,zoom);c.translate(-x,-y);
@@ -80,16 +81,18 @@ export function atlas(){
   c.globalCompositeOperation='source-over';
   const outage=n===27&&p>.17||n===13&&t>=72.91;
   const reveal=n===9?smooth(p,.32,.73):1;
+  const isolate=director&&n===13?smooth(t,69.42,72.46):0;
   c.globalAlpha=alpha*layers.routes*reveal;
   for(const [i,j] of [[0,4],[0,7],[1,2],[3,4],[6,7],[1,8],[7,4],[8,7],[2,3],[1,3],[4,5],[5,8],[0,8]]){
    const [u,v]=ports[i],[b,d]=ports[j];
+   if(isolate)c.globalAlpha=alpha*layers.routes*(i===0&&j===4?1:1-.87*isolate);
    if(i===0&&j===4&&outage){
     const a=n===27?(span?smooth(p,.17,.23):1):smooth(t,72.91,73.48),gap=.055*a;
     const x=(s:number)=>u+(b-u)*s,y=(s:number)=>v+(d-v)*s;
     const col=a<.65?'#ffba55':'#ff664c';
     line(c,u,v,x(.5-gap),y(.5-gap),col,4);
     line(c,x(.5+gap),y(.5+gap),b,d,col,4);
-    const r=10*a;
+    const r=(director?15:10)*a;
     for(const k of [-1,1])line(c,x(.5)-r,y(.5)-r*k,x(.5)+r,y(.5)+r*k,col,4);
     c.save();c.strokeStyle=col;c.lineWidth=2;c.globalAlpha*=.65+.31*Math.sin(7*t);
     c.beginPath();c.arc(x(.5),y(.5),a*25,0,7);c.stroke();c.restore();
@@ -106,12 +109,12 @@ export function atlas(){
    c.fillStyle='#fff';c.fillRect(x-3,y-3,6,6);
   }
   if((n!==9||p>.76)&&n!==27){
-   c.globalAlpha=alpha*layers.text*(n===9?smooth(p,.76,1):1);
+   c.globalAlpha=alpha*layers.text*(n===9?smooth(p,.76,1):1)*(1-.79*isolate);
    ['AURORA','MERIDIAN','FREE PORTS'].forEach((v,i)=>{
     if(!local&&n>=10&&n<=12&&n!==10+i)return;
-    const anchor=[352,1157,1073][i];
+    const anchor=director&&n===12&&i===2?1073-77*a:[352,1157,1073][i];
     if(Math.abs(anchor-x)*zoom<630){
-     const active=n===10+i,cy=[222,253,673][i],ink=['#d4eeff','#ffdbac','#acffde'][i];
+     const active=n===10+i,cy=[222,253,director?651:673][i],ink=['#d4eeff','#ffdbac','#acffde'][i];
      c.save();c.shadowBlur=9;c.shadowColor='#000811';
      if(local&&!active)c.globalAlpha*=1-smooth(a,.02,.34);
      const weight=active?(local?a:1):0;
@@ -154,7 +157,14 @@ function tactical(c:C,p:number,span?:HTMLImageElement){
   }
   const lost=smooth(p,.51,.64);
   c.fillStyle='#ff5b39';c.fillRect(646,466,280*lost,4);
-  label(c,'RED SPAN',783,211,39,'#ff9c79');
+  label(c,'RED SPAN',783,211,director?46:39,'#ff9c79');
+  if(director){
+   const pulse=smooth(p,.776,.839)*(1-smooth(p,.839,.991));
+   for(const x of [671,898]){
+    c.save();c.globalAlpha*=pulse*.75;c.strokeStyle='#ffd2a2';c.lineWidth=3;
+    c.beginPath();c.arc(x,363,87+41*pulse,0,7);c.stroke();c.restore();
+   }
+  }
   // The mission starts west of the stranded column. The inbound track
   // stops at its rear rather than tracing an impossible crossing.
   const approach=smooth(p,.71,.96);
