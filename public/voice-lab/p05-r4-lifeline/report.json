@@ -1,0 +1,504 @@
+[
+  {
+    "role": "pilot",
+    "voice": "ALL",
+    "voiceLabel": "00 · 全员连听",
+    "style": "D03 · 12 句",
+    "scene": "read",
+    "sceneLabel": "全关对白连听",
+    "text": "Lifeline / Red Span · Duncan A · Full radio read",
+    "direction": "停顿压缩，仅供对白审听。",
+    "identity": "Ensemble",
+    "maxSeconds": 130,
+    "wall": 0,
+    "timeline": [
+      {
+        "id": "lifeline.part-i.valley.01.escort",
+        "start": 0.2,
+        "end": 3.16
+      },
+      {
+        "id": "lifeline.part-i.valley.01.cabs",
+        "start": 3.38,
+        "end": 5.207
+      },
+      {
+        "id": "lifeline.part-i.valley.03.stranded",
+        "start": 6.467,
+        "end": 9.428
+      },
+      {
+        "id": "lifeline.part-i.valley.03.call",
+        "start": 10.288,
+        "end": 11.635
+      },
+      {
+        "id": "lifeline.part-i.valley.03.lift",
+        "start": 12.715,
+        "end": 14.795
+      },
+      {
+        "id": "lifeline.part-i.valley.04.answer",
+        "start": 16.645,
+        "end": 19.125
+      },
+      {
+        "id": "lifeline.part-i.valley.04.hear",
+        "start": 19.485,
+        "end": 21.613
+      },
+      {
+        "id": "lifeline.part-i.valley.05.mayday",
+        "start": 22.993,
+        "end": 27.311
+      },
+      {
+        "id": "lifeline.part-i.valley.05.sight",
+        "start": 27.891,
+        "end": 30.521
+      },
+      {
+        "id": "lifeline.part-i.valley.06.trucks",
+        "start": 31.881,
+        "end": 34.441
+      },
+      {
+        "id": "lifeline.part-i.valley.08.through",
+        "start": 36.261,
+        "end": 37.738
+      },
+      {
+        "id": "lifeline.part-i.valley.08.wave.short",
+        "start": 38.388,
+        "end": 41.462
+      }
+    ],
+    "id": "lifeline.d03.read",
+    "files": {
+      "clean": "p05-r4-lifeline/lifeline.d03.read-clean.mp3",
+      "radio": "p05-r4-lifeline/lifeline.d03.read-radio.mp3"
+    },
+    "seconds": 41.462,
+    "encoded_seconds": {
+      "clean": 41.52,
+      "radio": 41.52
+    },
+    "source_revision": "P05-R4-LIFELINE"
+  },
+  {
+    "role": "operator",
+    "voice": "Rose",
+    "voiceLabel": "01 · Rose",
+    "style": "护卫车中弹 · 急切",
+    "scene": "01.escort",
+    "sceneLabel": "西岸",
+    "text": "They hit the escort. Those trucks are sitting ducks.",
+    "translation": "护卫车中弹了。那一排卡车全成了活靶子。",
+    "shortText": "护卫车中弹了。那一排卡车全成了活靶子。",
+    "direction": "护卫车刚刚挨了一发，迅速切进频道，急促强调后半句。",
+    "identity": "Rose",
+    "maxSeconds": 9,
+    "targetSeconds": 3.2,
+    "wall": 66.6,
+    "transcript": "They hit the escort. Those trucks are sitting ducks.",
+    "seed": 64171,
+    "speaker": "Rose",
+    "locale": "en-US",
+    "id": "lifeline.part-i.valley.01.escort",
+    "files": {
+      "clean": "p05-r3-lifeline/lifeline.part-i.valley.01.escort-clean.mp3",
+      "radio": "p05-r3-lifeline/lifeline.part-i.valley.01.escort-radio.mp3"
+    },
+    "seconds": 2.96,
+    "encoded_seconds": {
+      "clean": 3.024,
+      "radio": 3.024
+    },
+    "wav_sha256": "9eac09c54e0d03e2853a0e9ff4cf8a7fb495ec6338904481a8adcf77ff9717ec",
+    "source_revision": "P05-R3-LIFELINE"
+  },
+  {
+    "role": "pilot",
+    "voice": "Ash",
+    "voiceLabel": "02 · Ash",
+    "style": "西岸",
+    "scene": "01.cabs",
+    "sceneLabel": "西岸",
+    "text": "Heads down, fellas. I've got you.",
+    "translation": "伙计们，趴低点。我来掩护。",
+    "shortText": "伙计们，趴低点。我来掩护。",
+    "direction": "战机掠过车队，有把握护住他们。",
+    "identity": "Ash",
+    "maxSeconds": 9,
+    "targetSeconds": 2.4,
+    "wall": 13.19,
+    "transcript": "Heads down, fellas. I've got you.",
+    "seed": 510062,
+    "speaker": "Ash",
+    "locale": "en-US",
+    "id": "lifeline.part-i.valley.01.cabs",
+    "files": {
+      "clean": "p05-r1-lifeline/lifeline.part-i.valley.01.cabs-clean.mp3",
+      "radio": "p05-r1-lifeline/lifeline.part-i.valley.01.cabs-radio.mp3"
+    },
+    "seconds": 1.827,
+    "encoded_seconds": {
+      "clean": 1.896,
+      "radio": 1.896
+    },
+    "wav_sha256": "8a073f9489dcc1643bd741f89a4e8c1195d78b90d16e6258def433bc20b399cf",
+    "source_revision": "P05-R1-LIFELINE"
+  },
+  {
+    "role": "pilot",
+    "voice": "Highwatch",
+    "voiceLabel": "03 · Highwatch",
+    "style": "断桥 · 火线急报",
+    "scene": "03.stranded",
+    "sceneLabel": "断桥",
+    "text": "Highwatch here. Three of us. No way down.",
+    "translation": "这里是雷达高地。我们三个，下不去了。",
+    "shortText": "这里是雷达高地。我们三个，下不去了。",
+    "direction": "爆炸打断通联，急促报出人数，最后半句压出恐惧。",
+    "identity": "Highwatch",
+    "maxSeconds": 9,
+    "targetSeconds": 2.8,
+    "wall": 200.2,
+    "transcript": "High watch here, three of us, no way down.",
+    "seed": 64264,
+    "speaker": "Highwatch",
+    "locale": "en-US",
+    "id": "lifeline.part-i.valley.03.stranded",
+    "files": {
+      "clean": "p05-r3-lifeline/lifeline.part-i.valley.03.stranded-clean.mp3",
+      "radio": "p05-r3-lifeline/lifeline.part-i.valley.03.stranded-radio.mp3"
+    },
+    "seconds": 2.961,
+    "encoded_seconds": {
+      "clean": 3.024,
+      "radio": 3.024
+    },
+    "wav_sha256": "1c206e5bbf9dbefd9748feeb1e3a04028745f53228df6ca260233db0cc269797",
+    "source_revision": "P05-R3-LIFELINE"
+  },
+  {
+    "role": "operator",
+    "voice": "Rose",
+    "voiceLabel": "04 · Rose",
+    "style": "呼叫货站",
+    "scene": "03.call",
+    "sceneLabel": "呼叫货站",
+    "text": "East Freight, do you read?",
+    "translation": "东货站，听得到吗？",
+    "shortText": "东货站，听得到吗？",
+    "direction": "试着联系另一个台站，留出回答的空隙。",
+    "identity": "Rose",
+    "maxSeconds": 9,
+    "targetSeconds": 2.2,
+    "wall": 11.75,
+    "transcript": "East Freight, do you read?",
+    "seed": 510124,
+    "speaker": "Rose",
+    "locale": "en-US",
+    "id": "lifeline.part-i.valley.03.call",
+    "files": {
+      "clean": "p05-r1-lifeline/lifeline.part-i.valley.03.call-clean.mp3",
+      "radio": "p05-r1-lifeline/lifeline.part-i.valley.03.call-radio.mp3"
+    },
+    "seconds": 1.347,
+    "encoded_seconds": {
+      "clean": 1.416,
+      "radio": 1.416
+    },
+    "wav_sha256": "8141191bc0e57810d8c3110ddfca32e156e6cbc6826444700c50d8663340268a",
+    "source_revision": "P05-R1-LIFELINE"
+  },
+  {
+    "role": "pilot",
+    "voice": "Highwatch",
+    "voiceLabel": "05 · Highwatch",
+    "style": "接人",
+    "scene": "03.lift",
+    "sceneLabel": "接人",
+    "text": "Give us a lift. I'll answer you from there.",
+    "translation": "捎我们一程吧。到了那边，我给你回话。",
+    "shortText": "捎我们一程吧。到了那边，我给你回话。",
+    "direction": "抢在安静中接话，自己提出去守货站。",
+    "identity": "Highwatch",
+    "maxSeconds": 9,
+    "targetSeconds": 3.2,
+    "wall": 14.55,
+    "transcript": "Give us a lift. I'll answer you from there.",
+    "seed": 510155,
+    "speaker": "Highwatch",
+    "locale": "en-US",
+    "id": "lifeline.part-i.valley.03.lift",
+    "files": {
+      "clean": "p05-r1-lifeline/lifeline.part-i.valley.03.lift-clean.mp3",
+      "radio": "p05-r1-lifeline/lifeline.part-i.valley.03.lift-radio.mp3"
+    },
+    "seconds": 2.08,
+    "encoded_seconds": {
+      "clean": 2.136,
+      "radio": 2.136
+    },
+    "wav_sha256": "1c57743a0b31ee96379a873e9a4083f02a70e8dfc6bfa01d400e383bfd0d0634",
+    "source_revision": "P05-R1-LIFELINE"
+  },
+  {
+    "role": "pilot",
+    "voice": "Highwatch",
+    "voiceLabel": "06 · Highwatch",
+    "style": "货站通电",
+    "scene": "04.answer",
+    "sceneLabel": "货站通电",
+    "text": "East Freight to Rose. How do you read me?",
+    "translation": "东货站呼叫罗丝。听得清吗？",
+    "shortText": "东货站呼叫罗丝。听得清吗？",
+    "direction": "在另一头回应，正式地试一次新电台。",
+    "identity": "Highwatch",
+    "maxSeconds": 9,
+    "targetSeconds": 2.8,
+    "wall": 16.78,
+    "transcript": "East Freight to Rose. How do you read me?",
+    "seed": 510186,
+    "speaker": "Highwatch",
+    "locale": "en-US",
+    "id": "lifeline.part-i.valley.04.answer",
+    "files": {
+      "clean": "p05-r1-lifeline/lifeline.part-i.valley.04.answer-clean.mp3",
+      "radio": "p05-r1-lifeline/lifeline.part-i.valley.04.answer-radio.mp3"
+    },
+    "seconds": 2.48,
+    "encoded_seconds": {
+      "clean": 2.544,
+      "radio": 2.544
+    },
+    "wav_sha256": "b1efb0f05b447d96933d7b2b4489740501ada9c3a89f78a95e8ef77b7d8e6101",
+    "source_revision": "P05-R1-LIFELINE"
+  },
+  {
+    "role": "operator",
+    "voice": "Rose",
+    "voiceLabel": "07 · Rose",
+    "style": "货站通电",
+    "scene": "04.hear",
+    "sceneLabel": "货站通电",
+    "text": "Loud and clear, East Freight.",
+    "translation": "非常清楚，东货站。",
+    "shortText": "非常清楚，东货站。",
+    "direction": "认出了声音，笑意收在呼号里。",
+    "identity": "Rose",
+    "maxSeconds": 9,
+    "targetSeconds": 2.7,
+    "wall": 14.95,
+    "transcript": "Loud and clear, East Freight.",
+    "seed": 510217,
+    "speaker": "Rose",
+    "locale": "en-US",
+    "id": "lifeline.part-i.valley.04.hear",
+    "files": {
+      "clean": "p05-r1-lifeline/lifeline.part-i.valley.04.hear-clean.mp3",
+      "radio": "p05-r1-lifeline/lifeline.part-i.valley.04.hear-radio.mp3"
+    },
+    "seconds": 2.128,
+    "encoded_seconds": {
+      "clean": 2.184,
+      "radio": 2.184
+    },
+    "wav_sha256": "538bf2ace4116aa20e0d83251673d8e01924e63ebd9937421e4943db0eeda9d4",
+    "source_revision": "P05-R1-LIFELINE"
+  },
+  {
+    "id": "lifeline.part-i.valley.05.mayday",
+    "role": "pilot",
+    "voice": "Lifter 06",
+    "voiceLabel": "07B · Lifter 06",
+    "style": "迫降机组求援",
+    "scene": "05.mayday",
+    "sceneLabel": "林谷 · 机尾",
+    "text": "Mayday! Lifter Zero Six! We're pinned down at the tail! Three of us!",
+    "translation": "紧急求援！这里是运输六号！我们被火力压在机尾，三个人！",
+    "shortText": "紧急求援！这里是运输六号！我们被火力压在机尾，三个人！",
+    "direction": "呼号和人数之间先报被困位置，最后喊出人数，让 Ash 接话。",
+    "identity": "Lifter 06",
+    "speaker": "Lifter 06",
+    "locale": "en-US",
+    "maxSeconds": 9,
+    "targetSeconds": 4.0,
+    "transcript": "Mayday, lifter06, we're pinned down at the tail. Three of us.",
+    "seed": 65120,
+    "wall": 98.8,
+    "files": {
+      "clean": "p05-r4-lifeline/lifeline.part-i.valley.05.mayday-clean.mp3",
+      "radio": "p05-r4-lifeline/lifeline.part-i.valley.05.mayday-radio.mp3"
+    },
+    "seconds": 4.318,
+    "encoded_seconds": {
+      "clean": 4.368,
+      "radio": 4.368
+    },
+    "wav_sha256": "58508949d33ac1541fa4596007f6e220de52b3782b0248e3fe352026cd67a749",
+    "source_revision": "P05-R4-LIFELINE"
+  },
+  {
+    "role": "pilot",
+    "voice": "Ash",
+    "voiceLabel": "08 · Ash",
+    "style": "机尾",
+    "scene": "05.sight",
+    "sceneLabel": "机尾",
+    "text": "Easy, Six. I've got room for all three.",
+    "translation": "六号，慢点儿。你们三个都坐得下。",
+    "shortText": "六号，慢点儿。你们三个都坐得下。",
+    "direction": "压低声音，别让搀着同伴的人着急。",
+    "identity": "Ash",
+    "maxSeconds": 9,
+    "targetSeconds": 2.6,
+    "wall": 56.62,
+    "transcript": "Easy. Six. I've got room for all three.",
+    "seed": 510250,
+    "speaker": "Ash",
+    "locale": "en-US",
+    "id": "lifeline.part-i.valley.05.sight",
+    "files": {
+      "clean": "p05-r1-lifeline/lifeline.part-i.valley.05.sight-clean.mp3",
+      "radio": "p05-r1-lifeline/lifeline.part-i.valley.05.sight-radio.mp3"
+    },
+    "seconds": 2.63,
+    "encoded_seconds": {
+      "clean": 2.688,
+      "radio": 2.688
+    },
+    "wav_sha256": "0851240c8525f0bc853809856f655b117a88d28d4c22b2dc2244cbcac49400dd",
+    "source_revision": "P05-R1-LIFELINE"
+  },
+  {
+    "role": "pilot",
+    "voice": "Duncan",
+    "voiceLabel": "09 A · Duncan",
+    "style": "原声 A · 日常",
+    "scene": "06.trucks",
+    "sceneLabel": "山口",
+    "text": "Ash, my guys keep asking about those trucks.",
+    "translation": "阿什，我这边的人一直在打听那批车。",
+    "shortText": "阿什，我这边的人一直在打听那批车。",
+    "direction": "听得出彼此熟悉，用已定的日常嗓音替山口的伙伴问。",
+    "identity": "Duncan",
+    "maxSeconds": 9,
+    "targetSeconds": 3.0,
+    "wall": 118.0,
+    "transcript": "Ash, my guys, keep asking about those trucks.",
+    "seed": 64440,
+    "speaker": "Duncan",
+    "locale": "en-US",
+    "id": "lifeline.part-i.valley.06.trucks",
+    "files": {
+      "clean": "p05-r3-lifeline/lifeline.part-i.valley.06.trucks-clean.mp3",
+      "radio": "p05-r3-lifeline/lifeline.part-i.valley.06.trucks-radio.mp3"
+    },
+    "seconds": 2.56,
+    "encoded_seconds": {
+      "clean": 2.616,
+      "radio": 2.616
+    },
+    "wav_sha256": "a343a47eedcbfdaae4cf4091026ddd16b203701f0877584362a447d0a977aea5",
+    "source_revision": "P05-R3-LIFELINE"
+  },
+  {
+    "role": "pilot",
+    "voice": "Ash",
+    "voiceLabel": "10 · Ash",
+    "style": "过桥",
+    "scene": "08.through",
+    "sceneLabel": "过桥",
+    "text": "Tell 'em the first one's across.",
+    "translation": "跟大伙儿说，头车过桥了。",
+    "shortText": "跟大伙儿说，头车过桥了。",
+    "direction": "向山口的战友报个好消息。",
+    "identity": "Ash",
+    "maxSeconds": 9,
+    "targetSeconds": 2.2,
+    "wall": 12.55,
+    "transcript": "Tell them the first ones across.",
+    "seed": 510310,
+    "speaker": "Ash",
+    "locale": "en-US",
+    "id": "lifeline.part-i.valley.08.through",
+    "files": {
+      "clean": "p05-r1-lifeline/lifeline.part-i.valley.08.through-clean.mp3",
+      "radio": "p05-r1-lifeline/lifeline.part-i.valley.08.through-radio.mp3"
+    },
+    "seconds": 1.478,
+    "encoded_seconds": {
+      "clean": 1.536,
+      "radio": 1.536
+    },
+    "wav_sha256": "33307399cfb2af3471f349a490cb54853a3c317986bdb198d544b3853a04dfb1",
+    "source_revision": "P05-R1-LIFELINE"
+  },
+  {
+    "role": "operator",
+    "voice": "Rose",
+    "voiceLabel": "11 · Rose",
+    "style": "过桥",
+    "scene": "08.wave.short",
+    "sceneLabel": "过桥",
+    "text": "Look at the drivers, Ash. They're waving at you.",
+    "translation": "阿什，看那些司机。他们在向你挥手。",
+    "shortText": "阿什，看那些司机。他们在向你挥手。",
+    "direction": "被司机逗笑，提醒 Ash 往下看。",
+    "identity": "Rose",
+    "maxSeconds": 9,
+    "targetSeconds": 3.0,
+    "wall": 20.55,
+    "transcript": "Look at the drivers, Ash. They're waving at you.",
+    "seed": 510341,
+    "speaker": "Rose",
+    "locale": "en-US",
+    "id": "lifeline.part-i.valley.08.wave.short",
+    "files": {
+      "clean": "p05-r1-lifeline/lifeline.part-i.valley.08.wave.short-clean.mp3",
+      "radio": "p05-r1-lifeline/lifeline.part-i.valley.08.wave.short-radio.mp3"
+    },
+    "seconds": 3.072,
+    "encoded_seconds": {
+      "clean": 3.144,
+      "radio": 3.144
+    },
+    "wav_sha256": "48aff380c334fecf3dcc8dcfde8f7f7d638157f52e0046d9b18614318e37dc99",
+    "source_revision": "P05-R1-LIFELINE"
+  },
+  {
+    "role": "pilot",
+    "voice": "Duncan",
+    "voiceLabel": "09 B · Duncan",
+    "style": "原声 B · 结算",
+    "scene": "06.trucks",
+    "sceneLabel": "山口",
+    "text": "Ash, my guys keep asking about those trucks.",
+    "translation": "阿什，我这边的人一直在打听那批车。",
+    "shortText": "阿什，我这边的人一直在打听那批车。",
+    "direction": "从通过的结算声线直接读同一句，保留口语感。",
+    "identity": "Duncan",
+    "maxSeconds": 9,
+    "targetSeconds": 3.0,
+    "wall": 58.0,
+    "transcript": "Ash, my guys keep asking about those trucks.",
+    "seed": 64520,
+    "speaker": "Duncan",
+    "locale": "en-US",
+    "id": "lifeline.part-i.valley.06.trucks.b",
+    "files": {
+      "clean": "p05-r3-lifeline/lifeline.part-i.valley.06.trucks.b-clean.mp3",
+      "radio": "p05-r3-lifeline/lifeline.part-i.valley.06.trucks.b-radio.mp3"
+    },
+    "seconds": 2.81,
+    "encoded_seconds": {
+      "clean": 2.88,
+      "radio": 2.88
+    },
+    "wav_sha256": "f1828fd781c73871fcbc727f7492fec8cda545662bbe211639d9fbb3d1c0ebce",
+    "source_revision": "P05-R3-LIFELINE"
+  }
+]
