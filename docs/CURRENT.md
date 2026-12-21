@@ -1,6 +1,10 @@
-# Current handoff — v0.5.453
+# Current handoff — v0.5.454
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Campaign PV · P12 · 2026-12-21
+
+[Seven acts](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3) · [helmet cut](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&shot=26) · [same audio, P11 acting](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&shot=26&acting=p11). All nine approved voice tracks are in the opt-in Studio review. B3 and playback balance remain under review. The live launch and mission handoff are unchanged.
 
 ## Ash · Campaign casting · 2026-12-21
 
@@ -26,7 +30,7 @@ Pre-rendered the transport on the private WebGL surface. Direct entry from shot 
 
 ## Campaign priorities · 2026-12-21
 
-[Lifeline](<https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=clite>) · [Timing](modules/lifeline-cues.md). Review C-Lite briefing, objective rail, chart, failure, first clear and replay. Use U4 Ash V2 and the production Vanguard flight icon. Preserve the 13 locked calls, Comms, controls and crossing. Check phone fit before PV integration.
+[Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=clite) · [Timing](modules/lifeline-cues.md). Review C-Lite briefing, objective rail, chart, failure, first clear and replay. Use U4 Ash V2 and the production Vanguard flight icon. Preserve the 13 locked calls, Comms, controls and crossing. Check phone fit before PV integration.
 
 ## PV · B3 Studio audition · 2026-12-21
 

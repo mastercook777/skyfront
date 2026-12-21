@@ -1,4 +1,5 @@
 import {acts,ashStart,memoryStart,visionsStart,horizonStart,airwayStart,type AshReview,type Shot} from './edit';
+import {calls,conformVoice,crewGain} from './voice-edit';
 import type {Bus} from './mix';
 
 type Stem={controller:AbortController,buffer?:AudioBuffer,pending?:Promise<void>};
@@ -22,7 +23,7 @@ export const baseScore=(score:Score)=>score==='r4'||score==='b3'?'r4':score==='r
 export function ashReview(url:Pick<Location,'pathname'|'search'>):AshReview{
  const q=new URLSearchParams(url.search);
  if(!url.pathname?.endsWith('/campaign-pv-studio.html')||q.get('plates')!=='1'||q.get('cut')==='165'||groundedLab(url))return 0;
- return q.get('ash')==='r16'?5:q.get('ash')==='r14'?4:0;
+ return q.get('ash')==='r23'?7:q.get('ash')==='r16'?5:q.get('ash')==='r14'?4:0;
 }
 type Part={bus:Bus,path:string,start?:number};
 export function stemPaths(index:number,score:Score='r3',ash=false,plates:boolean|'p5'|'p10'=false,review:AshReview=0):Part[]{
@@ -37,7 +38,12 @@ export function stemPaths(index:number,score:Score='r3',ash=false,plates:boolean
  if(ash&&index===1)parts.push({bus:'voice',path:'./pv-review/voice/ash-02-r9.mp3',start:memoryStart});
  if(ash&&index===2)parts.push({bus:'voice',path:'./pv-review/voice/ash-03-r10.mp3',start:visionsStart});
  if(ash&&plates&&review>=4&&index===3)parts.push({bus:'voice',path:'./pv-review/voice/ash-04-r14.mp3',start:horizonStart});
- if(ash&&plates&&review>=5&&index===4)parts.push({bus:'voice',path:'./pv-review/voice/ash-05-r16.mp3',start:airwayStart});
+ if(ash&&plates&&review===7){
+  const folder='./pv-review/r23/';
+  if(index===4||index===5)parts.push({bus:'voice',path:folder+(index===4?'ash-05-r19b':'ash-06-r21')+'.mp3'});
+  if(index===6)for(const {bus,file,start} of calls)parts.push({bus,path:folder+file+'.mp3',start});
+ }
+ if(ash&&plates&&review===5&&index===4)parts.push({bus:'voice',path:'./pv-review/voice/ash-05-r16.mp3',start:airwayStart});
  return parts;
 }
 // The picture remains the only clock. Retain at most two acts and never attach a
@@ -46,6 +52,7 @@ export class ReviewStems{
  private cache=new Map<string,Stem>();
  private voices=new Map<string,Voice>();
  private endedNarration?:string;
+ private endedRadio=new Set<string>();
  private index=-1;
  private score=selectedScore();
  private requested=this.score;
@@ -89,7 +96,7 @@ export class ReviewStems{
    const data=await r.arrayBuffer();
    if(signal.aborted)return;
    const decoded=await this.ctx.decodeAudioData(data);
-   if(!signal.aborted)job.buffer=decoded;
+   if(!signal.aborted)job.buffer=conformVoice(this.ctx,decoded,path);
   }catch{
    if(signal.aborted)return;
    this.report('Audio unavailable: '+path);
@@ -146,10 +153,12 @@ export class ReviewStems{
   const play=(key:string,bus:Bus,buffer:AudioBuffer|undefined,position:number,gain=1)=>{
    // The audio clock can finish a frame before the picture reaches the
    // out point. A natural ending stays final until a seek, pause or loop.
-   if(key===narration?.path&&this.endedNarration===key)return;
+   const radio=bus==='radio'&&!files.has('radio');
+   const speech=radio||key===narration?.path;
+   if(radio?this.endedRadio.has(key):key===narration?.path&&this.endedNarration===key)return;
    // A cold draw can span the first syllable. Schedule narration on the
    // audio clock before the cut, retaining the normal offset after a seek.
-   const ahead=key===narration?.path?1.2:0;
+   const ahead=speech?1.2:0;
    if(!buffer||position < -ahead||position>=buffer.duration)return;
    valid.add(key);
    const old=this.voices.get(key);
@@ -160,7 +169,7 @@ export class ReviewStems{
     }
     // Keep the spoken take continuous under load. Explicit seeks, loops
     // and pauses release it before the next playback position is admitted.
-    if(key===narration?.path)return;
+    if(speech)return;
     // A slow first draw can leave this frame's timestamp stale. The next
     // frame catches up. Only resync persistent drift, never a single stall.
     if(Math.abs(now-old.origin-position)<.145){old.driftSince=undefined;return}
@@ -178,7 +187,8 @@ export class ReviewStems{
     src.disconnect();level.disconnect();
     if(this.voices.get(key)!==v)return;
     this.voices.delete(key);
-    if(key===narration?.path)this.endedNarration=key;
+    if(radio)this.endedRadio.add(key);
+    else if(key===narration?.path)this.endedNarration=key;
    };
    src.start(start,Math.max(0,position));
   };
@@ -210,11 +220,16 @@ export class ReviewStems{
     }
     if(bus==='fx')gain=admission?.14:s.id==='19'?.60:s.id==='22'?1:.33;
    }
+   if(this.review===7){
+    if(voiced&&this.index===5&&bus==='music')gain=crewGain(t-offset);
+    if(bus==='voice'&&this.index>=4)gain=this.index===4?1.09:1.22;
+    if(this.index===6&&bus==='fx'&&(this.gains.get('radio')?.gain.value??1)>.001&&t>161.74)gain=.61;
+   }
    play(path,bus,this.cache.get(path)?.buffer,t-offset-start,gain);
   }
   for(const [bus,buf] of files)play('local/'+bus,bus,buf,t);
   for(const [key,v] of this.voices)if(!valid.has(key))this.release(key,v,crossing);
  }
- pause(){this.endedNarration=undefined;for(const [key,v] of this.voices)this.release(key,v)}
+ pause(){this.endedRadio.clear();this.endedNarration=undefined;for(const [key,v] of this.voices)this.release(key,v)}
  dispose(){this.active=false;this.pause();for(const job of this.cache.values())job.controller.abort();this.cache.clear()}
 }

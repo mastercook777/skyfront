@@ -522,3 +522,30 @@ test('B3 starts at the opening, shares P10 and Ash, and leaves the radio act uns
  await expect(page.locator('#b3-credit')).toBeHidden();
  expect(await read(page)).toBeNull();
 });
+test('R23 lets a viewer compare the helmet edit with the same radio and score',async({page})=>{
+ test.setTimeout(125000);
+ const files=new Set<string>();
+ page.on('response',r=>{if(r.ok())files.add(new URL(r.url()).pathname.split('/').pop()!)});
+ const url=new URL('campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&shot=26',base);
+ const frames=[];
+ for(const version of ['p12','p11']){
+  files.clear();
+  url.searchParams.set('acting',version);
+  await page.goto(url.href);
+  const canvas=page.locator('canvas');
+  await expect(canvas).toHaveAttribute('data-shot','26',{timeout:30000});
+  await expect(page.locator('header small')).toContainText(version.toUpperCase());
+  frames.push(await canvas.evaluate(el=>(el as HTMLCanvasElement).toDataURL('image/jpeg',.12)));
+  await page.click('#play');
+  await expect.poll(()=>files.has('ash-06-r21.mp3')).toBe(true);
+  await page.click('[data-id="28"]');
+  await expect(canvas).toHaveAttribute('data-shot','28',{timeout:30000});
+  await page.click('[data-listen=voice]');
+  for(const bus of ['voice','radio'])await expect(page.locator('[data-bus='+bus+']')).toHaveValue('1');
+  await expect(page.locator('[data-bus=music]')).toHaveValue('0');
+  for(const file of ['ash-07-r23','rose-07-r22','young-07-r22'])await expect.poll(()=>files.has(file+'.mp3')).toBe(true);
+  expect(files.has('music-07.mp3')).toBe(false);
+  expect(await read(page)).toBeNull();
+ }
+ expect(frames[0]!==frames[1]).toBe(true);
+});

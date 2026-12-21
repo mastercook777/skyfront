@@ -102,6 +102,8 @@ export class Picture{
  private chart?:C;
  private dead=false;
  review?:PlateReview;
+ private readonly revised=typeof location==='undefined'||!location.pathname.endsWith('/campaign-pv-studio.html')||
+  new URLSearchParams(location.search).get('acting')!=='p11';
  trials=new Map<number,ImageBitmap>();
  peak={calls:0,triangles:0,geometries:0};
  constructor(private c:C){
@@ -189,7 +191,7 @@ export class Picture{
   if(pass&&n!==9){
    if(n===2||n===3||n===4||n===23)morning(c,n,p,this.review!.image);
    else if(n===26&&p>=.42)onDeck(c,this.review!.image,p);
-   else if((n===22&&t>=117.34)||n===24||n===25||(n===26&&p<.42))perform(c,n,t,this.review!.image);
+   else if((n===22&&t>=117.34)||n===24||n===25||(n===26&&p<.42))perform(c,n,t,this.review!.image,this.revised);
    else if([7,12,14,22].includes(n))exposure(c,pass,n,p);
    else if(n===28&&p<.25)receive(c,pass,p);
    else painted(c,pass,n,p,n===17?this.review!.image('afterglow'):undefined);
@@ -399,10 +401,16 @@ export class Picture{
     // Red interlock reflected in the canopy. No rail movement or
     // launch flash until the actual hangar gives the green signal.
     const ready=smooth(t,169.22,174.9);
-    const z=1.02+.061*ready;
+    // The receiver cools as Ash answers, then the red hold takes over.
+    const focus=this.revised?smooth(t,169.44,170.38)*(1-smooth(t,170.92,172.07)):0;
+    const z=1.02+.061*ready+.026*focus;
     c.save();c.translate(836,407);c.scale(z,z);c.translate(-836,-407);
     plate('pilot',0,0,1600,900);
     c.globalCompositeOperation='screen';
+    if(focus){
+     c.globalAlpha=focus;
+     light(c,949,387,383,'#64dbff40');
+    }
     const signal=smooth(t,171.62,172.02)*(.64+.36*Math.cos((t-172.05)*8.4));
     c.globalAlpha=signal;
     light(c,153,233,824,'#ff4931a4');

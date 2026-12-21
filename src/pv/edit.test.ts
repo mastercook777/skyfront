@@ -255,3 +255,18 @@ it('R16 keeps the selected fourth act and follows the rescue, rifle and admissio
   expect(act.at(-1)!.end).toBeLessThan(119);
  }
 });
+it('keeps the complete voice conform isolated and separates both radio calls',()=>{
+ const url='https://example.org/skyfront/campaign-pv-studio.html?plates=1&ash=r23';
+ expect(ashReview(new URL(url))).toBe(7);
+ for(const path of [url+'&cut=165',url.replace('plates=1',''),url.replace('campaign-pv-studio.html','')])
+  expect(ashReview(new URL(path))).toBe(0);
+ for(const lines of [zh,en]){
+  const timed=studioLines(lines,7);
+  expect(timed.map(l=>l.id)).toEqual(lines.map(l=>l.id));
+  expect(timed.every((l,i)=>l.start<l.end&&(!i||timed[i-1].end<=l.start))).toBe(true);
+  expect(timed.at(-1)?.end).toBeCloseTo(172.43);
+ }
+ const parts=stemPaths(6,'b3',true,'p10',7);
+ expect(parts.some(p=>p.bus==='music')).toBe(false);
+ expect(parts.filter(p=>p.bus==='radio').map(p=>p.start)).toEqual([9.06,16.54]);
+});

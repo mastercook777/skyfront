@@ -56,4 +56,4 @@ P11: producer accepts P10 vector pair for formal HUD, sharing the exact glyph. N
 
 B3: approved individual clite unit derivatives are the sole binding for Army Loadout, live HUD and legacy deck via src/unit-portraits.css. Remove superseded standalone hud-units-v3 and hud-art-v2 atlases; retain mixed utility sheet for still-used HQ/outpost/health/level/cargo/alert cells, no old unit/hero binding. Preserve approved originals and skill art.
 
-Campaign · v0.5.453. The report uses the U4 Ash V2 ink plate. The flight HUD and transform action share the production Vanguard A2 key render via the C-Lite build. Keep the old fighter source archived. The chart and world pointers share target silhouettes, outline shapes and danger colors.
+Campaign · v0.5.454. The report uses the U4 Ash V2 ink plate. The flight HUD and transform action share the production Vanguard A2 key render via the C-Lite build. Keep the old fighter source archived. The chart and world pointers share target silhouettes, outline shapes and danger colors.

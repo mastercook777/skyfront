@@ -17,8 +17,8 @@ export function frame(sheet:keyof typeof exposures,t:number){
  for(let j=track.length-1;j>=0;j--)if(t>=track[j][0])return track[j][1];
  return 0;
 }
-function cel(c:C,get:Get,id:Sheet,t:number,x:number,y:number,z:number){
- const i=frame(id,t),sy=i<3?0:512;
+function cel(c:C,get:Get,id:Sheet,t:number,x:number,y:number,z:number,i=frame(id,t)){
+ const sy=i<3?0:512;
  const h=id==='turn'?502:510;
  c.save();c.translate(x,y);c.scale(z,z);
  c.drawImage(get(id),(i%3)*512+1,sy,509,h,0,0,509,h);
@@ -115,11 +115,13 @@ export function insert(id:keyof typeof inserts,t:number){
  return [['don','between','don','between','don','between','between','don'][i],
          [0,0,1,1,2,2,3,3][i]] as const;
 }
-function cutaway(c:C,get:Get,id:keyof typeof inserts,t:number){
- const [key,i]=insert(id,t),image=get(key);
+function cutaway(c:C,get:Get,id:keyof typeof inserts,t:number,crop?:[string,number,number,number,number]){
+ const [key,i,cx=.5,cy=.5,z=1]=crop??insert(id,t),image=get(key);
  const w=Math.floor(image.naturalWidth/2),h=Math.floor(image.naturalHeight/2);
- const width=w-16,height=width*9/16;
- c.drawImage(image,w*(i%2)+8,h*Math.floor(i/2)+(h-height)*.5,width,height,0,0,1600,900);
+ const width=(w-16)/z,height=width*9/16;
+ const x=Math.max(8,Math.min(w-width-8,cx*w-width/2));
+ const y=Math.max(3,Math.min(h-height-3,cy*h-height/2));
+ c.drawImage(image,w*(i%2)+x,h*Math.floor(i/2)+y,width,height,0,0,1600,900);
 }
 // Pivot the forearms around their elbows. Place the leading knuckles
 // on the same contact point, then let the nearer wrist spring back first.
@@ -135,28 +137,31 @@ export function salute(t:number,near:boolean){
  return {x:800+side*gap+kick-18*follow,y:431+8*follow+((near?137:77)*(1-u)-Math.sin(u*Math.PI)*24)-51*release,
   tilt:side*(.19*(1-u)-.14*release+.002*kick+.033*follow)};
 }
-function friends(c:C,get:Get,t:number){
- if(t<129.48){
+function friends(c:C,get:Get,t:number,cut:boolean){
+ if(t<(cut?128.64:129.48)){
   // Keep one shared eyeline. The camera passes a stanchion, with the
   // flight line moving more slowly than the pilots at the rail.
-  const u=smooth(t,124.34,129.6);
+  const u=smooth(t,124.34,cut?128.8:129.6);
   c.drawImage(get('bayClean'),-96-68*u,-135,2150,1210);
   c.fillStyle='#13233e35';c.fillRect(0,0,1600,900);
   shadow(c,t,0);
-  c.drawImage(get('rail'),-29-181*u,-27,1866,1050);
+  // Approach the listener, then reverse to his friend on the intake
+  // of breath. The rail stays in front of both forearms.
+  const near=cut?smooth(t,126.33,128.96):0;
+  c.drawImage(get('rail'),-29-181*u-185*near,-27-63*near,1866+241*near,1050+136*near);
   shadow(c,t,.36);
   const x=136-815*u;
   c.fillStyle='#101b29ed';c.fillRect(x-250,0,250,900);
   line(c,x,0,x,900,'#384760',9);
   flare(c,356-396*u,97,632,.34+.13*Math.sin(u*Math.PI));
- }else if(t<130.46){
+ }else if(t<(cut?130.12:130.46)){
   // Cut out on the laugh, before the held expression becomes a pose.
-  const a=smooth(t,129.42,130.53);
+  const a=smooth(t,cut?128.61:129.42,cut?130.18:130.53);
   c.drawImage(get('CG13b'),-23-a*43,-13,1680,945);
   flare(c,402-a*112,107,534,.29-.13*a);
- }else if(t<131.91){
+ }else if(t<(cut?131.76:131.91)){
   // Reverse on the same eyeline. His fist is offered first, then Ash answers.
-  const u=smooth(t,130.49,131.92),z=1.032+.098*u;
+  const u=smooth(t,cut?130.07:130.49,cut?131.82:131.92),z=1.032+(cut ? .157 : .098)*u;
   c.drawImage(get('offer'),(1-z)*1080,(1-z)*530-21*u,1600*z,900*z);
   flare(c,1009+82*u,107,447,.24-.14*u);
  }else{
@@ -175,7 +180,24 @@ function friends(c:C,get:Get,t:number){
   flare(c,73,34,668,.29);
  }
 }
-function bridge(c:C,get:Get,t:number){
+// Two short flyaways leave the rear locks, outside the microphone and
+// headset. Damped waves arrive later at the tip than at the parting.
+function trails(c:C,t:number,i:number){
+ const root=[396,396,411,452,464,473][i];
+ for(const k of [0,1]){
+  const pulse=(delay:number)=>{
+   const age=Math.max(0,t-136.63-delay-.071*k);
+   return Math.sin(age*(k?8.1:9.6))*Math.exp(-2.6*age);
+  };
+  const x=root-14*k,y=152+51*k,tip=x+55+29*pulse(.23)+2.7*Math.sin(t*3+k);
+  const mid=x+49+15*pulse(.1);
+  c.beginPath();c.moveTo(x,y);
+  c.bezierCurveTo(x+17,y+49,mid+3,y+74,tip,y+156);
+  c.bezierCurveTo(mid-7,y+76,x+9,y+63,x,y);
+  c.fillStyle=k?'#783643ea':'#9b525fee';c.fill();
+ }
+}
+function bridge(c:C,get:Get,t:number,cut:boolean){
  if(t<134.46){
   c.drawImage(get('RoseConsole'),0,0,1600,900);
   const f=(t*1.5)%1;
@@ -189,7 +211,16 @@ function bridge(c:C,get:Get,t:number){
   const a=smooth(t,136.6,137.23),b=smooth(t,137.57,138.7);
   c.drawImage(get('bridgeClean'),-361-22*a,-198,2454,1381);
   c.fillStyle='#22254456';c.fillRect(0,0,1600,900);
-  cel(c,get,'turn',t,468-48*a-13*b,-82+7*b+3*Math.sin(t*3),2.24);
+  if(cut){
+   // Her glance leads the head. Blink through the fast turn, let the
+   // shoulder follow, then hold the reply without a second rotation.
+   const i=t<136.38?0:t<136.75?1:t<136.834?2:t<136.92?3:t<137.66?4:5;
+   const follow=smooth(t,136.78,137.48);
+   const x=467-44*a-23*follow-12*b,y=-82+9*b+4*Math.sin(t*3);
+   c.save();c.translate(x,y);c.scale(2.24,2.24);
+   trails(c,t,i);c.restore();
+   cel(c,get,'turn',t,x,y,2.24,i);
+  }else cel(c,get,'turn',t,468-48*a-13*b,-82+7*b+3*Math.sin(t*3),2.24);
   // Out-of-focus edge of the terminal remains in front of her.
   c.fillStyle='#171b2c';c.beginPath();c.moveTo(0,361);c.lineTo(131,416);c.lineTo(335,900);c.lineTo(0,900);c.fill();
   line(c,133,418,330,900,'#7de3ff9c',6);
@@ -202,7 +233,45 @@ function bridge(c:C,get:Get,t:number){
   c.fillStyle=screen;c.fillRect(0,0,1600,900);c.restore();
  }
 }
-export function perform(c:C,n:number,t:number,get:Get){
+// Hold, glance, visor, seal, eyes. Cut across the change of location
+// on the opaque glass. No interpolation between incompatible hand poses.
+export function helmetBeat(t:number){
+ return t<141.91?'hold':t<142.82?'resolve':t<143.84?'glass':t<144.52?'seal':'ready';
+}
+function suitUp(c:C,get:Get,t:number){
+ const beat=helmetBeat(t);
+ if(beat==='hold'||beat==='resolve'){
+  bay(c,get,t);
+  pennant(c,t);
+  if(beat==='hold'){
+   const u=smooth(t,139.88,142.18);
+   cel(c,get,'lift',t,456-22*u,-19-26*u,1.818+.099*u,1);
+  }else{
+   const u=smooth(t,141.86,142.99);
+   cel(c,get,'lift',t,19-54*u,-108-37*u,3.31+.14*u,t<142.035?2:3);
+  }
+  flare(c,183,26,760,.22);
+  return;
+ }
+ if(beat==='glass'){
+  // Only the glove, unit crest and dark visor are in this insert.
+  const up=smooth(t,142.69,143.96);
+  cutaway(c,get,'helmet',t,['between',0,.548+.032*up,.368+.065*up,1.67+.27*up]);
+  const r=smooth(t,143.08,143.84);
+  flare(c,361+843*r,436-144*r,290,Math.sin(Math.PI*r)*.21);
+  return;
+ }
+ // Keep the clasp at the same point on the glass when the eyes open.
+ const closed=beat==='seal',settle=smooth(t,143.84,144.16);
+ const pull=smooth(t,144.42,145.68);
+ const lock=Math.exp(-14*Math.max(0,t-143.84))*Math.sin(47*(t-143.84));
+ cutaway(c,get,'helmet',t,[closed?'between':'don',3,.552-.013*pull+(closed?0:.012),
+  .46+.021*settle+.013*lock+(closed?0:-.023),1.31-.286*pull]);
+ flare(c,131,49,655,.23);
+ const light=smooth(t,144.46,145.29);
+ flare(c,815+354*light,326-47*light,138,.33*Math.sin(Math.PI*light));
+}
+export function perform(c:C,n:number,t:number,get:Get,cut=true){
  c.save();c.imageSmoothingQuality='high';
  if(n===22){
   // Hold on the broken concourse. The same tower in the visor resolves
@@ -211,14 +280,16 @@ export function perform(c:C,n:number,t:number,get:Get){
   // light on the left is picked up by the carrier's sunlit deck.
   const focus=smooth(t,117.79,119);
   c.translate(800,438);c.scale(1+.054*focus,1+.054*focus);c.translate(-800,-438);
-  cutaway(c,get,'witness',t);
+  const blink=t<117.81?0:t<117.895?1:t<117.978?2:3;
+  cutaway(c,get,'witness',t,cut?['witness',blink,.5,.5,1]:undefined);
   flare(c,145,345,931,.38*smooth(t,118.37,119));
   flare(c,119,241,260,.13+.11*smooth(t,117.47,118.02));
   c.restore();return;
  }
- if(n===24)friends(c,get,t);
- if(n===25)bridge(c,get,t);
- if(n===26&&t>=143.61){
+ if(n===24)friends(c,get,t,cut);
+ if(n===25)bridge(c,get,t,cut);
+ if(n===26&&cut)suitUp(c,get,t);
+ else if(n===26&&t>=143.61){
   cutaway(c,get,'helmet',t);
   flare(c,143,38,602,.23);
   const glint=smooth(t,144.53,145.41);

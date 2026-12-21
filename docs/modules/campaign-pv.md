@@ -4,7 +4,15 @@
 
 ## 七幕正式配音锁定 · 2026-12-21
 
-制作人已通过第七幕 R23 成熟 Ash，R22 Rose / 年轻 Ash 原样继承，至此七幕全部验收：R6 B / R9 / R10 / R14 / R19 B / R21 / R23 + R22 无线电对白。[正式交接](../briefs/campaign-pv-voice-handoff.md) · [机器可读源文件清单](../briefs/campaign-pv-voice-handoff.json)。锁定原始配音，后续在 PV 剪辑端调整句间停顿、镜头与字幕，不重新生成或变速变调；第七幕分角色导入，避免重复无线电处理。此状态覆盖下方 R22 部分通过的历史记录。待 PV 制作线完成全幕合成与线上审片。
+制作人已通过第七幕 R23 成熟 Ash，R22 Rose / 年轻 Ash 原样继承，至此七幕全部验收：R6 B / R9 / R10 / R14 / R19 B / R21 / R23 + R22 无线电对白。[正式交接](../briefs/campaign-pv-voice-handoff.md) · [机器可读源文件清单](../briefs/campaign-pv-voice-handoff.json)。锁定原始配音，后续在 PV 剪辑端调整句间停顿、镜头与字幕，不重新生成或变速变调；第七幕分角色导入，避免重复无线电处理。此状态覆盖下方 R22 部分通过的历史记录。P12 已接入七幕，等待制作人审片。
+
+## P12 · 人物演出与七幕联排
+
+[全片](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3) · [新剪法](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&shot=26) · [同音轨 P11](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&shot=26&acting=p11)。在 175 秒原画 Studio 显式选用 `ash=r23`。B3 仍为候选，保留无配乐、纯拟音、对白及逐轨试听。第七幕不铺 B3。原有语音入口、165 秒剪辑、P10 影片存档和游戏出击流程保持原样。
+
+- 第 22 镜在废机场倒影消退时抬眼。第 24 镜先交代彼此的目光，再递拳、碰拳。第 25 镜保留敲键，视线先转，肩与后发梢稍迟收住。
+- 第 26 镜在 140 秒持盔，141.91 秒切眼神，142.82 秒切到手套、队徽与深色面罩，143.84 秒落到座舱内的扣合，144.52 秒睁眼。145.46 秒按原时间切回机体。沿用现有原画，避开抬臂穿越脸部的离散姿势。第 28 镜的反光随答话收束，保持发射联锁，弹射仍留给正式 3D 出击。
+- `src/pv/voice-edit.ts` 按原始录音采样率在解码后调整第五、六幕句间空白与双语字幕。第七幕从 153.44、162.06、169.54 秒分别引入回忆、Rose 和年轻 Ash。两条无线电使用已处理的版本。单测逐条比对交接清单中的 SHA-256。
 
 ## PV 试听交付
 
