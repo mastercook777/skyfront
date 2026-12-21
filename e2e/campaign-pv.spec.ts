@@ -359,3 +359,25 @@ test('P6 flyby, runway, carrier and cockpit survive non-linear review with the n
  expect(errors).toEqual([]);
  expect(await read(page)).toBeNull();
 });
+
+test('P7 starts at Red Span with isolated progress and one live departure',async({page},info)=>{
+ test.setTimeout(165000);
+ await page.addInitScript(k=>localStorage.setItem(k,'preserve'),key);
+ await page.goto(story+'&cut=handoff&plates=1&lang=en');
+ await page.locator('#title-campaign').click();
+ await expect(page.locator('#life-story canvas')).toHaveAttribute('data-shot','27',{timeout:45000});
+ const game=page.locator('#game');
+ if(info.project.name==='mobile'){
+  await page.locator('#life-story button').tap();
+ }else{
+  await expect(page.locator('#life-story canvas')).toHaveAttribute('data-shot','28',{timeout:30000});
+  await expect(page.locator('#runtime-departure[data-source=pv] canvas')).toBeVisible({timeout:32000});
+  await expect(game).toHaveAttribute('data-sortie-source','pv-catapult',{timeout:30000});
+ }
+ await expect(game).toHaveAttribute('data-phase','arrival',{timeout:65000});
+ await expect(page.locator('#runtime-departure')).toHaveCount(0);
+ if(info.project.name==='mobile')expect(await game.getAttribute('data-sortie-source')).toBeNull();
+ else await expect(game).toHaveAttribute('data-sortie-shot','dive');
+ expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe('preserve');
+ expect(await page.evaluate(k=>JSON.parse(sessionStorage.getItem(k+'.handoff')!).step,key)).toBe('field');
+});

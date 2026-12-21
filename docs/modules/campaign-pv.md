@@ -6,19 +6,16 @@
 
 制作人已于 2026-12-21 授权后续 PV 试听版自动推送。核对曲目授权、署名与声画同步后，沿用独立审片入口推送至 main，验证 GitHub Pages 实际播放并交付直达链接，无需逐版确认。保留原版对照，正式游戏与 Studio 采用哪一版仍由制作人选定。
 
-## 导演修订 P6 · 0.5.439
+## 出击剪辑 P7 · 0.5.440
 
-[完整审片](https://mastercook777.github.io/skyfront/pv-review/p6/skyfront-p6.mp4) · [逐镜 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en) · [四份新增原画](https://mastercook777.github.io/skyfront/pv-review/p6/art.json)
+[连续看片](https://mastercook777.github.io/skyfront/pv-review/p7/skyfront-p7.mp4) · [逐镜](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [P6 对照](https://mastercook777.github.io/skyfront/pv-review/p6/skyfront-p6.mp4) · [赤桥至关卡](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&cut=handoff)
 
-- [一　天空与舷窗](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=01)。开场三次改变观察方向，机腹、俯视和客舱很难被看成同一次飞行。撤掉俯拍反打，让同一架四发客机从左向右掠过，窗线上掠过的反光接到舷窗内的机翼。
-- [二　航线与工厂](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=05)。近处客机在云前显得过白，垂尾的后掠也错了。修正垂尾和翼梢，拉开机群景深。矿车、吊架、港口和仰头的孩子沿用现有配音切点。工厂吊装的重量感仍值得复核。
-- [三　内海与三方](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=09)。三块渐变很难解释各地为何依赖同一片海。沿原海岸轮廓重新绘制地形，港口落在河口和海湾。分区时让位于当前地名，最后拉回全图，让观众看到哪条航路先断。
-- [四　从停航到开火](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=14)。原版爆声抵达时，海面早已恢复平静。现在先让火光照亮云底和海面，再让压力波穿过海湾。93.51 秒爆声抵岸，镜头受冲击后回稳，远方保留火线。
-- [五　救援、改装与驾驶员](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=19)。举梁和持枪都由工程机完成。主角机落在逆光里，灯光和扬尘把它压回跑道。变形时装甲轮廓和远处原画仍有质感差异。
-- [六　战友与信念](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=23)。缩短 Ash 笑脸的停格。先看战友伸出拳头，再看两人回应。保留 Rose 敲键、停手和转头。戴盔后接正式出击的托架滑移、升降和锁定，镜头停在出发之前。
-- [七　赤桥与呼叫](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=27)。桥面原来被深色底遮住，车队像漂浮的图标。现在能看见桥下的水和西侧受阻的道路。驾驶舱灯光随引擎接管，实际弹射留给任务。
+七幕 28 镜共 175 秒。沿用前三幕 Ash 录音、14 条环境和动作分轨及占位配乐。P7 只在原画审阅路径启用新交接，普通战役、Hub 和历史剪辑的出发流程不变。
 
-画面沿用 175 秒时间轴和 P5 的 14 条环境、动作分轨。片头近景使用分层外景原画，后续过境、拉升和伴飞沿用修正后的三维模型。地图底稿来自既有海岸控制点，地形仅用于叙事试映，未划定国境。爆炸沿用第 17 镜的居民视角，武器属性未定。第 26 镜复用出击时钟和托架控制器，升降终点锁定人形，未改游戏资产或运行时。旧剪辑和试听室保留。
+- 03–04 和 16 采用平行跟拍和稳定舷窗。整幅原画共享一个摄影机变换。新增双发护航机的机翼、双垂尾与尾喷结构，调整编队高度。
+- 18–19 把 A.E. 按两个字母念，预留 95.12–97.68 秒。战争名称跨过黑场延至 100.98 秒。救援旁白止于 105.98 秒，握枪后再说 Now。正式收音后复核。钢梁沿掌面法线脱离，再由吊索拉高。
+- 24–26 让队徽保留在头盔和肩甲。托架上使用屈膝、左右错步、滑行时的重心回收和制动时的俯身。脚底接触和肩臂表演仍需真机审阅。
+- 27–28 在无线电呼叫期间准备正式弹射轨道。自然播完时保留同一轨道的待发画面和环境声，场景就绪后直接进入弹射、升空、俯冲及首战操控。跳过直接接管。短版以 cut=handoff 在独立 sessionStorage 中起播，完整联调保留原档。仅在该预览有对应素材时承接，加载失败使用既有回退。
 
 ## 七幕精修 P5 · 0.5.438
 

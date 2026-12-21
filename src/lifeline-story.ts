@@ -51,7 +51,11 @@ export function mountStory(scope:SceneScope,route:URL,film?:string){
   // Keep the existing skippable chart local if the edit chunk cannot load.
   root.innerHTML='<article>072 &nbsp; / &nbsp; CONNECTING…</article><button data-back>SKIP ›</button>';
   let claimed=false;
-  const launch=()=>{if(scope.active){persist({...save,step:'launch'});go(FIELD)}};
+  const launch=(cut?:'catapult'|'skip')=>{
+   if(!scope.active)return;
+   persist({...save,step:'launch'});
+   go(cut?FIELD+'&pvLaunch='+cut:FIELD);
+  };
   root.querySelector('button')!.onclick=()=>{if(!claimed){claimed=true;launch()}};
   scope.later(()=>{if(!claimed){claimed=true;fallback()}},13000);
   void import('./pv/story').then(m=>{

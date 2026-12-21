@@ -82,7 +82,11 @@ export class LiveSortie{
  /** Standalone field review uses the same decoded production battle track, without a false launch cinematic. */
  startFieldMusic(){if(this.active||this.music)return;this.musicPending=true;this.lateMusicOffset=this.go;this.prewarmAudio();this.resumeOnGesture();}
  setMix(enabled:boolean,volume:number,musicScale=1){this.soundEnabled=enabled;this.mix=enabled?volume*.48*musicScale:0;this.link?.mix(this.mix);this.audio.setMix(enabled?volume:0,enabled?volume*.48*musicScale:0);if(enabled)this.resumeOnGesture();}
- begin(fromHub=false,link?:DepartureLink){
+ begin(fromHub=false,link?:DepartureLink,catapult=false){
+  // Only the PV has already delivered the request, pilot and throttle.
+  // Start on the first moving launch frame, with its own audio offset.
+  const joined=catapult&&!fromHub&&!link&&!this.c06;
+  const start=joined?BATTLE_GO+2*BATTLE_BEAT:0;
   this.cancel();this.fromHub=fromHub;this.active=true;this.musicPending=true;this.root.hidden=false;this.game.dataset.sortieActive='true';this.game.dataset.sortiePhase='loading';this.game.dataset.sortieOptics='single-edge-veil';this.game.style.setProperty('--sortie-hud','0');
   for(const e of [this.paint,this.air,this.back,this.plate,this.veil,this.cloud,this.skyGroup])e.hidden=true;this.skyGroup.style.opacity='1';this.skyFrozen=false;delete this.game.dataset.sortieSkySnapshot;this.paint.style.opacity='1';
   this.standbyPrepared=false;this.standbyTick=-1;delete this.game.dataset.sortieStandbyThrust;delete this.game.dataset.sortieLaunchThrust;delete this.game.dataset.sortieThrottleMotionSeen;this.throttleSeen=false;delete this.game.dataset.sortieThrottleSeen;delete this.game.dataset.sortieTransitionSeen;delete this.game.dataset.sortieImpactSeen;delete this.game.dataset.sortieThrottleGreenSeen;delete this.game.dataset.sortieDustSeen;if(this.c07)this.game.dataset.sortieImpactMode=this.impactPolish?'translation':'legacy-scale';
@@ -100,7 +104,7 @@ export class LiveSortie{
   // The Hub owns SKIP through the dive. Only an independent cinematic
   // needs a button here. Never mount or focus it over the live map.
   this.root.append(this.skip);this.skip.focus({preventScroll:true});
-  delete this.game.dataset.sortieSource;
+  if(joined)this.game.dataset.sortieSource='pv-catapult';else delete this.game.dataset.sortieSource;
   // Resume from the trusted confirmation gesture before awaiting assets.
   const unlocked=this.soundEnabled?bounded(this.audio.resume(),900).then(()=>true).catch(()=>false):Promise.resolve(false);
   const visuals=this.prewarm();
@@ -116,8 +120,9 @@ export class LiveSortie{
    // Autoplay may be blocked in a new document. Never gate launch.
    this.clock=clock&&!!this.audio.running&&this.soundEnabled&&!!(this.alarmBuffer||this.trackBuffer);this.wall=performance.now();this.playing=true;
    this.game.dataset.sortieAudio=this.clock?'running':this.soundEnabled?'deferred':'muted';
-   if(this.clock){this.audio.playAt(0,true);this.music=this.trackReady;}
-   this.renderEarly(0);revealScene();
+   this.rawTime=this.time=start;
+   if(this.clock){this.audio.playAt(start,true,joined?.055:0);this.music=this.trackReady;}
+   this.renderEarly(start);revealScene();
 
   });
  }
@@ -196,7 +201,7 @@ export class LiveSortie{
   }
   let visual=time;if(this.c06&&time>=BATTLE_GO&&time<BATTLE_GO+10*BATTLE_BEAT){const u=time-BATTLE_GO;visual=u<C06.flight?BATTLE_GO+2*BATTLE_BEAT+u/C06.flight*4*BATTLE_BEAT:BATTLE_GO+6*BATTLE_BEAT+(u-C06.flight)/(10*BATTLE_BEAT-C06.flight)*4*BATTLE_BEAT;}
   const {shot,progress}=battleShot(visual),id=shot.id,opt=battleOptics(visual),live=id==='flight'||id==='dive',overlap=id==='flight'&&opt.blend<.999,c=this.paint.getContext('2d')!;
-  if(this.c06)this.game.dataset.sortieShot=id;
+  if(this.c06||this.game.dataset.sortieSource==='pv-catapult')this.game.dataset.sortieShot=id;
   this.skyGroup.hidden=!live;this.skyGroup.style.opacity='1';this.cloud.hidden=opt.cloud<=.001;this.cloud.style.opacity='1';this.paint.hidden=live&&!overlap;this.paint.style.opacity=overlap?String(1-opt.blend):'1';this.air.hidden=!live;this.veil.hidden=!live;if(!live){this.back.hidden=true;this.plate.hidden=true;}
   if(id==='menu'||id==='standby'){renderGuide(c,a.guide,opt.red,false,opt.guideCamera);if(opt.red<.2){c.fillStyle='rgba(3,9,16,'+(.19*(1-opt.red/.2))+')';c.fillRect(0,0,1280,720);}if(opt.menu>.001&&!this.fromHub)renderHubExit(c,a.hubBay,a.hubRoom,a.operator,opt.menu);}
   else if(id==='clearance')renderGuide(c,a.guide,1,true,opt.guideCamera);

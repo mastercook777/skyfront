@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {balance,idlePulse} from '../astra/balance';
 import {dockVanguard,createTransfer} from '../hangar-transfer';
 import {finishFrame} from './alloy';
 import {departureAt} from '../departure-time';
@@ -217,7 +218,15 @@ export function service(n:number,review=false){
     bounce.position.set(-3,1,body.position.z+4);
     bounce.intensity=114*land;
    }body.rotation.y=.23-.57*p;
-   poseAircraft(plane,f,21,p*5000,true);poseVanguardMech(mech,p*4,0,f,null);transform.update(f);
+   poseAircraft(plane,f,21,p*5000,true);poseVanguardMech(mech,p*4,0,f,null);
+   if(review&&f>=.999){
+    const brace=smooth(p,.743,.807)*(1-smooth(p,.813,.962));
+    mech.body.rotation.x+=.14*brace;
+    mech.head.rotation.y+=.23*smooth(p,.85,.99);
+    mech.elbows[0].rotation.x-=.25*brace;
+    idlePulse(mech,p*5);
+   }
+   transform.update(f);
    wings.forEach((w,i)=>{poseAircraft(w,0,22,p*5000,true);w.position.set(sides[i]*(5+p*19),height+2+p*12,62*p-31)});
    tracers.position.set(7*p,18*p,18*p);
    // Track the centre of mass through the unfold. The nose and antennae
@@ -276,6 +285,16 @@ function flightLine(s:Stage){
  // the deck. The travelling foot rests and hardware belong to the sled.
  s.box(sled,0x293849,0,-.26,0,4.1,.38,3.4);
  s.box(sled,0x101c2b,0,-.49,0,3.94,.13,3.37);
+ // Recessed rubber treads pick up the full width of the splayed boots.
+ for(const side of sides){
+  const shoe=group(sled,side*.976,0,.22);shoe.rotation.y=side*.36;
+  s.plate(shoe,0x111825,0,-.012,0,1.01,.041,1.67);
+  for(let j=0;j<9;j++)s.box(shoe,0x374550,0,.008,.16*(j-4),.96,.013,.044);
+  for(const x of sides){
+   s.plate(shoe,0x465365,.52*x,.031,-.21,.108,.16,1.14);
+   s.box(shoe,0xb5864d,.52*x,.104,.24,.112,.028,.147);
+  }
+ }
  for(const side of sides)s.box(sled,0x1e2d3a,1.69*side,-.674,0,.57,.33,3.3);
  for(const side of sides){
   s.box(sled,steel,side*1.34,-.23,1.736,1.22,.15,.07);
@@ -322,9 +341,24 @@ function flightLine(s:Stage){
   // The lens rides the lift at a slight lag, with the rear wall sliding past.
   root.position.y=-rise*.81-1.064-.56*(1-smooth(d,3.22,5.58));
   const powerOn=smooth(d,1.87,3.5),focus=smooth(d,4.9,6.6);
-  unit.mech.head.rotation.set(.132*(1-focus),.31-.37*focus,0);
-  const lookY=5.54-1.8*u+.56*Math.sin(Math.PI*u);
-  s.look(-4.36+6.64*u,5.74-4.04*u,z+6.41+15.95*u,0,lookY,z,33.4);
+  // Pose the actual joints on the carriage. Reset every sample before
+  // applying acceleration so seeking never accumulates a second impulse.
+  const m=unit.mech;
+  const thrust=smooth(d,.68,1.34)*(1-smooth(d,1.41,2.07));
+  const brake=smooth(d,1.97,2.35)*(1-smooth(d,2.35,3.04));
+  const stop=smooth(d,5.08,5.57)*(1-smooth(d,5.58,6.16));
+  balance(m);
+  m.body.rotation.x+=.105*(powerOn-thrust)+.098*brake+.064*stop;
+  m.body.rotation.y+=.2*(1-focus)-.046*focus;
+  m.arms[0].rotation.z-=.057+.063*brake;
+  m.elbows[0].rotation.x-=.29+.21*focus+.14*stop;
+  m.elbows[0].rotation.z+=.21;
+  m.arms[1].rotation.z+=.054;
+  m.elbows[1].rotation.x-=.14+.24*focus;
+  m.head.rotation.set(.26-.214*powerOn+.078*brake+.047*stop,.29-.27*powerOn+.13*focus,-.04+.044*focus);
+  idlePulse(m,d);
+  const lookY=5.72-1.81*u+.76*Math.sin(Math.PI*u);
+  s.look(-4.36+9.24*u,5.74-4.04*u,z+6.41+14.35*u,0,lookY,z,33.4);
   s.key.position.set(-5+7*u,9,3.5);s.key.intensity=.79+1.11*powerOn;
   s.fill.intensity=.45+.54*powerOn;
   power.position.set(-2,7.8-1.21*focus,z+2.6);power.intensity=powerOn*12;

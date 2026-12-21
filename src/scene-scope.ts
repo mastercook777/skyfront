@@ -6,6 +6,8 @@ export class SceneScope{
  // Set only on committed navigation between the Hub and VR practice.
  keepReadyRoom=false;
  departureLink?:DepartureLink;
+ // Transfer one painted standby frame, never a second WebGL scene.
+ pvRail?:{cover:HTMLDivElement;release:()=>void};
 
  private closed=false;
  private cleanups:(()=>void)[]=[];

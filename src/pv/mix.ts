@@ -14,6 +14,7 @@ export const cues:Cue[]=[
 ].map(([n,offset,clip],i)=>({id:'sound.'+n+'.'+i,start:when(+n)+(+offset),clip:String(clip),level:.48,bus:'fx'}));
 export class Mix{
  private stems?:ReviewStems;
+ get launchAir(){return this.stems?.launchAir}
  private ctx=audioContext();
  private master=this.ctx.createGain();
  private gains=new Map<Bus,GainNode>();

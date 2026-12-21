@@ -28,34 +28,19 @@ function sea(c:C,p:number,x:number,y:number,w:number,h:number,ink:string){
  c.globalAlpha=1;
 }
 function windowSeat(c:C,img:HTMLImageElement,p:number){
- // Hold the cabin moulding on a fixed registration. Move only the view through the opening.
- c.drawImage(img,0,0,1600,900);
- c.save();
- c.beginPath();c.moveTo(310,-10);c.lineTo(1265,-10);
- c.bezierCurveTo(1535,76,1538,780,1191,856);c.lineTo(334,867);
- c.bezierCurveTo(51,804,56,105,310,-10);c.clip();
- c.drawImage(img,-8,-6,1616,912);
- c.save();
- c.beginPath();c.moveTo(118,476);c.lineTo(296,429);c.lineTo(1060,693);
- c.lineTo(998,895);c.lineTo(95,903);c.closePath();c.clip();
- const veil=c.createLinearGradient(0,478,0,851);
- veil.addColorStop(0,'#ffffef00');veil.addColorStop(1,'#fff7df6b');
- c.fillStyle=veil;
- for(let i=0;i<36;i++){
-  const x=(rand(i)*1640+440*p)%1640-290,y=664+rand(i+401)*219;
-  c.beginPath();c.ellipse(x,y,72+rand(i+5)*62,53+rand(i+20)*58,0,0,7);c.fill();
- }
- c.restore();
- // A separate rigid insert of the wing pivots about the root.
- c.save();
- c.beginPath();c.moveTo(226,313);c.lineTo(304,318);c.lineTo(395,386);
- c.lineTo(1510,520);c.lineTo(1510,920);c.lineTo(980,920);c.lineTo(1052,687);
- c.lineTo(301,421);c.closePath();c.clip();
- c.translate(1420,636);c.rotate(.0017*Math.sin(44*p)+.0008*Math.sin(97*p));c.translate(-1420,-636);
- c.drawImage(img,-8,-6,1616,912);c.restore();
- for(let i=0;i<6;i++)glow(c,1800-340*p-274*i,780+58*Math.sin(i+3*p),240,'#fffcdf',.12);
- for(let i=0;i<3;i++)line(c,108+74*i+120*p,0,615+74*i+120*p,900,'#fbf6cc0e',i?19:92);
- glow(c,1130-189*p,506,142,'#fff2b9',.55*Math.sin(Math.PI*p));
+ // One optical plane for the wing, cloud bank and rim. Any airframe
+ // vibration is common to the whole view, never a second cut-out wing.
+ const settle=smooth(p,0,.83),sun=1-smooth(p,0,.42);
+ const z=1.113-.096*settle;
+ c.save();c.translate(800+2.6*Math.sin(6*p),449+1.15*Math.sin(14*p)+.26*Math.sin(79*p));
+ c.rotate(.008*(1-settle)-.003*Math.sin(4*p));
+ c.scale(z,z);c.drawImage(img,-800,-450,1600,900);
+ c.globalCompositeOperation='screen';
+ glow(c,1101-210*p,509-42*p,276,'#fff1bb',.18+.24*sun);
+ const x=1340-1220*p;
+ const reflection=c.createLinearGradient(x-172,0,x+182,0);
+ reflection.addColorStop(0,'#feeed000');reflection.addColorStop(.52,'#ffe9ae18');reflection.addColorStop(1,'#ffe9ae00');
+ c.transform(1,0,.36,1,-210,0);c.fillStyle=reflection;c.fillRect(-1000,-570,2000,1170);
  c.restore();
 }
 // The light leads the location recording. The camera is bolted to the house,

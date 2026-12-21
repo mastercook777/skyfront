@@ -1,3 +1,4 @@
+import {Matrix4,Vector3} from 'three';
 import {it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -134,5 +135,45 @@ it('sweeps the transport fin aft in fuselage coordinates',()=>{
   }
   expect(z.length).toBeGreaterThan(5);
   expect(Math.max(...z)).toBeLessThan(-9);
+ }finally{stage.dispose()}
+});
+
+it('releases the beam on the palm side and raises it beyond the fingertips before the wrist rolls',()=>{
+ const stage=grasp(false).bake();
+ try{
+  const palm=stage.world.getObjectByName('working-palm'),beam=stage.world.getObjectByName('rescue-steel');
+  const inv=new Matrix4(),matrix=new Matrix4(),point=new Vector3();
+  let clearance=Infinity;
+  for(let j=0;j<=180;j++){
+   const t=100+j/30;
+   stage.animate(j/180);stage.scene.updateMatrixWorld(true);
+   const local=palm.worldToLocal(beam.position.clone());
+   // Project each phalanx and pad into the three solid sections of the
+   // I-beam, including the thumb as it clears the bottom flange.
+   if(t<104.4){
+    inv.copy(beam.matrixWorld).invert();
+    for(let k=0;k<5;k++)palm.getObjectByName('digit-'+k).traverse(o=>{
+     if(!o.isInstancedMesh)return;
+     const vertices=o.geometry.attributes.position;
+     for(let i=0;i<o.count;i++){
+      o.getMatrixAt(i,matrix);matrix.premultiply(o.matrixWorld).premultiply(inv);
+      for(let n=0;n<vertices.count;n++){
+       point.fromBufferAttribute(vertices,n).applyMatrix4(matrix);
+       const y=Math.abs(point.y),z=Math.abs(point.z);
+       clearance=Math.min(clearance,Math.max(y-.295,z-.07),Math.max(Math.abs(y-.303)-.0435,z-.34));
+      }
+     }
+    });
+   }
+   if(t<=103.26){
+    expect(local.y).toBeCloseTo(.206,5);
+    expect(local.z).toBeCloseTo(.852,5);
+   }
+   if(t<=103.68)expect(local.z).toBeGreaterThan(.85);
+   if(t>=103.68&&t<104.27)expect(local.z>1.9||local.y>4).toBe(true);
+   if(t>=104.27)expect(beam.position.y-palm.position.y).toBeGreaterThan(9);
+  }
+  expect(clearance).toBeGreaterThan(0);
+  expect(clearance).toBeLessThan(.04);
  }finally{stage.dispose()}
 });

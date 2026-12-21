@@ -97,11 +97,22 @@ export function studioLines(lines:Line[]){
  const visions=lines===en?
   [[0,1.79],[1.86,5.22],[5.54,8.34],[8.57,11.61],[11.96,14.19],[14.26,16.32],[16.49,18.59],[19.16,21.89],[22.17,23.73],[23.86,25.84]]:
   [[0,1.79],[1.86,5.22],[5.54,8.34],[8.57,11.61],[11.96,14.19],[14.26,18.59],[19.16,21.89],[22.17,25.84]];
+ // A.E. is two spoken letters. Carry "the Airway War" over the first
+ // steel shot, borrowing from the old pause before "And I", never Ash's takes.
+ const war=[[95.12,97.68],[97.87,99.71],[99.82,100.98],[101.06,103.36],
+  [103.43,104.63],[104.7,105.98],[106.13,107.95],[108.04,112.38]];
  const cues=[spans,memory,visions].flatMap((group,i)=>{
   const offset=acts[i].shots[0].start+[ashStart,memoryStart,visionsStart][i];
   return group.map(([start,end])=>({start:offset+start,end:offset+end}));
  });
- return lines.map((l,i)=>cues[i]?{...l,...cues[i]}:l);
+ return lines.map((l,i)=>{
+  if(cues[i])return {...l,...cues[i]};
+  if(l.id.startsWith('en.05.')){
+   const span=war[Number(l.id.split('.')[2])-1];
+   if(span)return {...l,start:span[0],end:span[1]};
+  }
+  return l;
+ });
 }
 export function validate(lines:Line[]){
  if(!lines.length||lines.some((l,i)=>!Number.isFinite(l.start)||!Number.isFinite(l.end)||l.start<(lines[i-1]?.end??0)||l.end<=l.start||l.end>end||typeof l.text!=='string'||!l.text.trim()||![0,1,2].includes(l.track)))throw Error('字幕需按时序排列，且在片长内');
