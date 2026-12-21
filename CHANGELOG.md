@@ -1,3 +1,7 @@
+## v0.5.459 — The Sky We Shared · P15
+
+- [Film](https://mastercook777.github.io/skyfront/pv-review/p15/) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p15) · [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p15). Let the shock decay, hold on Ash after his admission and return to the cabin before the briefing. Mixed B3 to the new 187-second cut. Rose's turn now uses the original hair contours in all live reviews.
+
 ## v0.5.458 — The Sky We Shared · The Airway War
 
 - [Film](https://mastercook777.github.io/skyfront/pv-review/p14/) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p14) · [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p14). Seven additional seconds separate the blockade, the first shot, the name of the war and the machines that saved lives. Retimed both subtitle tracks, the score and the effects around the original performances. P13 remains available.

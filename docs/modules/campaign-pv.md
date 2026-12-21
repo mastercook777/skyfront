@@ -2,6 +2,19 @@
 
 2026-12-20 · V0.1。范围为《我们曾共享的天空》。[导演母稿](../narrative/PV.md)拥有中文台词、镜号、画面与预排时间，[英文表演稿 V1.0](../narrative/PV-EN.md)提供英文旁白和无线电，[Codex 委托](../briefs/campaign-pv.md)定义执行与交付。[研发记录](https://mastercook777.github.io/skyfront/campaign-pv.html)与[逐镜 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html)分开。适用 [Campaign](campaign.md)、[美术方向](art-direction.md)、[2D](hud-art.md)、[Voice Lab](voice-lab.md) 与 [资产登记](../../art/README.md)。
 
+## P15
+
+2026-12-21 · 0.5.459 · [完整影片](https://mastercook777.github.io/skyfront/pv-review/p15/) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p15) · [生命线联调](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p15) · [剪辑与混音 3abff2d](https://github.com/mastercook777/skyfront/commit/3abff2d)。英文配音、双语审阅。七幕、28 镜、187 秒、4488 帧。原有入口与战役默认值不变。
+
+| 镜头 | 时间与处理 |
+|---|---|
+| 17→18 | 加 1.50 秒。冲击仍在 96.51 秒到岸。让同一段低频尾声持续到黑场，99.50 秒转入纪年。 |
+| 22→23 | 加 1.75 秒。保留落地、抬眼和自白的相对时点。风声和面罩左侧的光把视线带向 129.25 秒的航母。 |
+| Rose · 25 | 去掉脱离原画的后发和鬓角笔画，取消脸前漂浮颗粒，逐帧检查转头和微笑。原 P12 的 137.50 秒对应 P15 的 147.75 秒。旧 Studio 也使用修复后的合成，已发布的旧电影保留原样。 |
+| 26→27 | 加 1.75 秒。锁盔照旧，160.39 秒开始回到舷窗。配乐先退，气流最后退，165.00 秒从深蓝转入地图。第七幕保留无线电和现场声。 |
+
+采用 B3 的原有三首授权选段。音乐、环境和动作按整句话与画面落点调整，保留九条人声原速。P15 的 fx-04 将冲击的前 1.5 秒尾声接到第四幕后，fx-05 移除已经播过的部分，补回救援前的空白。air-05 在风声平稳处交叉延续 1.75 秒。Studio 和成片共用 director.ts 的推子曲线。AAC 成片综合响度 −17.6 LUFS，真峰值 −2.2 dBTP。旧版时间轴仍可对照。
+
 ## P14
 
 2026-12-21 · 0.5.458 · [完整影片](https://mastercook777.github.io/skyfront/pv-review/p14/) · [逐镜审阅](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p14) · [生命线联调](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p14) · [P13 对照](https://mastercook777.github.io/skyfront/pv-review/p13/)。成片 182 秒，1600×900，24 fps，4368 帧。审片链接需要 plates=1、ash=r23、edition=p14。保留 175 秒母稿与 165 秒旧剪辑，普通游戏和存档入口不变。

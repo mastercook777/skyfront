@@ -1,6 +1,10 @@
-# Current handoff — v0.5.458
+# Current handoff — v0.5.459
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Campaign PV · P15 · 2026-12-21
+
+[Film](https://mastercook777.github.io/skyfront/pv-review/p15/) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p15) · [First mission](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p15). 187 s with the B3 picture mix. The live Studio fixes the hair overlay for previous cuts as well. Archived films remain unchanged. [Notes](modules/campaign-pv.md#p15).
 
 ## Campaign PV · P14 · 2026-12-21
 
