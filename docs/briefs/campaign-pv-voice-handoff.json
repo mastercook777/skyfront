@@ -1,0 +1,271 @@
+{
+  "schema": "skyfront.campaign-pv.voice-handoff.v1",
+  "approvedDate": "2026-12-21",
+  "status": "voice_master_approved_ready_for_pv_edit",
+  "source": {
+    "repository": "mastercook777/skyfront",
+    "branch": "voice-lab-assets",
+    "commit": "ba0c39bdafc2fe0ef9e4ae4b30a7198d1969b61c",
+    "catalogPath": "voice-lab-store/catalog.json",
+    "format": "MP3"
+  },
+  "verification": {
+    "assetCount": 13,
+    "sha256": "actual decoded GitHub file bytes matched immutable catalogue and production manifest",
+    "script": "all 9 isolated spoken tracks match current public/campaign-pv-data.json English voice text exactly",
+    "isolatedTrackCount": 9
+  },
+  "timeline": {
+    "pictureIntegration": "pending",
+    "baseline": "current 175-second Studio/P10+ with B3 score candidate; coordinate with current PV editor",
+    "voiceOnlyDurationSeconds": 138.87,
+    "voiceOnlyDurationNote": "Sum of original isolated performance durations; not a fixed cut duration or timings for subtitles.",
+    "timingPolicy": "Preserve approved recordings; edit pauses and picture/caption timing, not speech rate/pitch or synthesis.",
+    "mixPolicy": "Acts 1–6 and Act VII mature narration dry; Rose and young Ash radio versions already processed; no double filtering. Keep dry alternatives and separate voice/music/Foley stems. Preserve existing score/picture comparison."
+  },
+  "acts": [
+    {
+      "act": 1,
+      "title": "THE SKY",
+      "titleZh": "天空",
+      "approvedVersion": "R6 B (B2-B)",
+      "tracks": [
+        {
+          "id": "ash.r6.wonder",
+          "role": "mature_ash",
+          "originBatch": "P04-R6-ASH-FLIGHT",
+          "approved": true,
+          "seconds": 10.69,
+          "text": "When I was a boy… I believed there were no borders in the sky. I thought that if I flew high enough, far enough… I could go anywhere in the world.",
+          "preferred": "clean",
+          "files": {
+            "clean": {
+              "path": "public/voice-lab/p04-r6-ash-flight/ash.r6.wonder-clean.mp3",
+              "sha256": "6b1f9e8f67b2f188491fa467448420edadb5a762fb3d75cac653b55402574f1e",
+              "bytes": 215565,
+              "gitBlob": "dc44094ca33713845c22178c55d681d8d44302b5"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "act": 2,
+      "title": "A WORLD CONNECTED",
+      "titleZh": "连接世界的航路",
+      "approvedVersion": "R9",
+      "tracks": [
+        {
+          "id": "ash.memory.act2",
+          "role": "mature_ash",
+          "originBatch": "P04-R9-ASH-MEMORY",
+          "approved": true,
+          "seconds": 23.8,
+          "text": "In those days, countless air routes stretched across the continent, connecting us all. Ore and fuel from the East kept the factories of the West running. And the machines they built there changed the way we lived. Across the Inland Sea, the Free Ports kept it all moving. For a time… we shared in the prosperity of a new age.",
+          "preferred": "clean",
+          "files": {
+            "clean": {
+              "path": "public/voice-lab/p04-r9-ash-memory/ash.memory.act2-clean.mp3",
+              "sha256": "1610c23a5693d9fe6f251e599c32cfa6e9f452213f0cef8021a6ad724bb6f123",
+              "bytes": 477645,
+              "gitBlob": "0b4e2a6845aa825e15bb967c498e19943aae254e"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "act": 3,
+      "title": "THREE VISIONS OF TOMORROW",
+      "titleZh": "三种未来",
+      "approvedVersion": "R10",
+      "tracks": [
+        {
+          "id": "ash.visions.act3",
+          "role": "mature_ash",
+          "originBatch": "P04-R10-ASH-VISIONS",
+          "approved": true,
+          "seconds": 25.53,
+          "text": "The Aurora Commonwealth believed that only a shared order could guarantee the safety of all. The Meridian Compact held fast to the belief that every nation had the right to decide its own future. And for the people of the Free Ports League, freedom of passage was a promise passed down through generations. Back then, none of us could have imagined… that these very ideals would one day lead us to war.",
+          "preferred": "clean",
+          "files": {
+            "clean": {
+              "path": "public/voice-lab/p04-r10-ash-visions/ash.visions.act3-clean.mp3",
+              "sha256": "5fc85f2c1b7c025001e1d4cefee7383207506bf5f040a6ccbc9f5f0d0db73533",
+              "bytes": 512205,
+              "gitBlob": "3bc36af51ee0cf373779e1c050130980820fb832"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "act": 4,
+      "title": "THE FRACTURE",
+      "titleZh": "裂痕",
+      "approvedVersion": "R14",
+      "tracks": [
+        {
+          "id": "ash.horizon.act4",
+          "role": "mature_ash",
+          "originBatch": "P04-R14-ASH-HORIZON",
+          "approved": true,
+          "seconds": 17.95,
+          "text": "It began with a dispute over an air route. Then came the sanctions. The blockades. And one military operation after another… all in the name of protection. When the first shot rang out across the Inland Sea that night… the world we knew was gone.",
+          "preferred": "clean",
+          "files": {
+            "clean": {
+              "path": "public/voice-lab/p04-r14-ash-horizon/ash.horizon.act4-clean.mp3",
+              "sha256": "0b4ef758d5d921e31410e60a624aecbc2f70d86972853730feb19d530ed68f17",
+              "bytes": 360525,
+              "gitBlob": "085bb7d2e801839bbf03d4a059aa7be9b9ec1c91"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "act": 5,
+      "title": "THE AIRWAY WAR",
+      "titleZh": "航路战争",
+      "approvedVersion": "R19 B",
+      "tracks": [
+        {
+          "id": "ash.nowclean.b",
+          "role": "mature_ash",
+          "originBatch": "P04-R19-ASH-NOW-CLEAN",
+          "approved": true,
+          "seconds": 23.28,
+          "text": "The year was A.E. seventy-six. History would remember it as… the Airway War. The first Aero Frames helped build our cities. They carried our supplies. They even saved lives. Now, they had become the most powerful weapons of our time. And I… I was one of the pilots who flew them.",
+          "preferred": "clean",
+          "files": {
+            "clean": {
+              "path": "public/voice-lab/p04-r19-ash-now-clean/ash.nowclean.b-clean.mp3",
+              "sha256": "bcb02a565fbb520aeadb547c0763f5a924659e136ee5333fcb805673430af11d",
+              "bytes": 467085,
+              "gitBlob": "305e40df5f12e7310d4cbd2c04428db298fe851e"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "act": 6,
+      "title": "OUR WINGS",
+      "titleZh": "我们的机翼",
+      "approvedVersion": "R21",
+      "tracks": [
+        {
+          "id": "ash.everyone.act6",
+          "role": "mature_ash",
+          "originBatch": "P04-R21-ASH-EVERYONE",
+          "approved": true,
+          "seconds": 23.54,
+          "text": "Two years into the war, I was flying with the Aurora Commonwealth's Zero Seven Two Independent Air Mobility Unit. We were so young back then. We had friends we'd trust with our lives. We were proud of the wings we wore. And there was one thing we never once thought to question. We believed that once we won the war… the sky would belong to everyone again.",
+          "preferred": "clean",
+          "files": {
+            "clean": {
+              "path": "public/voice-lab/p04-r21-ash-everyone/ash.everyone.act6-clean.mp3",
+              "sha256": "c0a87c34205f857efe36c1ecfa67dc6692dc3ceebd8889acb98ab30e75bef963",
+              "bytes": 472365,
+              "gitBlob": "f1fcc1448d46ff732165bb447fda3590ac5ef34e"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "act": 7,
+      "title": "LIFELINE",
+      "titleZh": "生命线",
+      "approvedVersion": "R23 mature Ash + unchanged R22 Rose/young Ash",
+      "tracks": [
+        {
+          "id": "pv.lifeline.narrator.r23",
+          "role": "mature_ash",
+          "originBatch": "P04-R23-ASH-MORNING",
+          "approved": true,
+          "seconds": 6.05,
+          "text": "I still remember that morning. It was just another call for support. At least… that's what I thought.",
+          "preferred": "clean",
+          "files": {
+            "clean": {
+              "path": "public/voice-lab/p04-r23-ash-morning/pv.lifeline.narrator.r23-clean.mp3",
+              "sha256": "ebd18be248974eae5f4bbf5d77ffe54074b11725f561d18d2abb4ed1f8a1d48c",
+              "bytes": 122925,
+              "gitBlob": "75bd68a62c2d133cd5eeced9e7a28c915d8cbe53"
+            }
+          }
+        },
+        {
+          "id": "pv.lifeline.rose",
+          "role": "rose",
+          "originBatch": "P04-R22-ASH-LIFELINE",
+          "approved": true,
+          "seconds": 5.36,
+          "text": "Vanguard, do you copy? Our supply line's been cut at Red Span. They need us out there.",
+          "preferred": "radio",
+          "files": {
+            "clean": {
+              "path": "public/voice-lab/p04-r22-ash-lifeline/pv.lifeline.rose-clean.mp3",
+              "sha256": "2f2470baa471751c2a4aa3d9b1edad629614cf6c2aa71c4e858f5642fc6d0fca",
+              "bytes": 109005,
+              "gitBlob": "a00e7267cf6bcd865e2268dc902c253493f615ef"
+            },
+            "radio": {
+              "path": "public/voice-lab/p04-r22-ash-lifeline/pv.lifeline.rose-radio.mp3",
+              "sha256": "ae1692255febd9dc927847e82181765b7d7811390c93fc8876d893b30c8db010",
+              "bytes": 109005,
+              "gitBlob": "c4fbf4a7bcbc1625753ee63f1524ab5601c8bb56"
+            }
+          }
+        },
+        {
+          "id": "pv.lifeline.youngash",
+          "role": "young_ash",
+          "originBatch": "P04-R22-ASH-LIFELINE",
+          "approved": true,
+          "seconds": 2.67,
+          "text": "Copy that, Rose. Let's clear a path for them.",
+          "preferred": "radio",
+          "files": {
+            "clean": {
+              "path": "public/voice-lab/p04-r22-ash-lifeline/pv.lifeline.youngash-clean.mp3",
+              "sha256": "ae1ae1c64df2f33915762f40d5606c731434b53218a392ae7004eae8219e2562",
+              "bytes": 55245,
+              "gitBlob": "1f7b627e82c0c7ad55f083131e48b3dd3de6780d"
+            },
+            "radio": {
+              "path": "public/voice-lab/p04-r22-ash-lifeline/pv.lifeline.youngash-radio.mp3",
+              "sha256": "27068bb260202d90d286aa2021f6407c3b91d3ab5d34f4cdca6bd0937f42e41e",
+              "bytes": 55245,
+              "gitBlob": "37c39e85ead7f6bc163c0448edc0ada77db3ac99"
+            }
+          }
+        }
+      ],
+      "reviewOnly": {
+        "id": "pv.lifeline.act7.r23",
+        "seconds": 15.26,
+        "files": {
+          "clean": {
+            "path": "public/voice-lab/p04-r23-ash-morning/pv.lifeline.act7.r23-clean.mp3",
+            "sha256": "2ec779c461ad81982cf8ee33894f4bfd8e6ebbc3f8e342cf00237d6c5e322cf6",
+            "bytes": 306765,
+            "gitBlob": "2f2bef87406867f94af7a271cb082829743ed713"
+          },
+          "radio": {
+            "path": "public/voice-lab/p04-r23-ash-morning/pv.lifeline.act7.r23-radio.mp3",
+            "sha256": "3d094992a47a73246700d950cd9169aac314d2672fa34f8f6de39c2aeee631a6",
+            "bytes": 306765,
+            "gitBlob": "d42692b01905abf11df5111af2e245df353c9cf7"
+          }
+        },
+        "referenceGapsSeconds": [
+          0.82,
+          0.36
+        ]
+      }
+    }
+  ]
+}

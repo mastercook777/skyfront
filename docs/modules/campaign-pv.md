@@ -2,6 +2,10 @@
 
 2026-12-20 · V0.1。范围为《我们曾共享的天空》。[导演母稿](../narrative/PV.md)拥有中文台词、镜号、画面与预排时间，[英文表演稿 V1.0](../narrative/PV-EN.md)提供英文旁白和无线电，[Codex 委托](../briefs/campaign-pv.md)定义执行与交付。[研发记录](https://mastercook777.github.io/skyfront/campaign-pv.html)与[逐镜 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html)分开。适用 [Campaign](campaign.md)、[美术方向](art-direction.md)、[2D](hud-art.md)、[Voice Lab](voice-lab.md) 与 [资产登记](../../art/README.md)。
 
+## 七幕正式配音锁定 · 2026-12-21
+
+制作人已通过第七幕 R23 成熟 Ash，R22 Rose / 年轻 Ash 原样继承，至此七幕全部验收：R6 B / R9 / R10 / R14 / R19 B / R21 / R23 + R22 无线电对白。[正式交接](../briefs/campaign-pv-voice-handoff.md) · [机器可读源文件清单](../briefs/campaign-pv-voice-handoff.json)。锁定原始配音，后续在 PV 剪辑端调整句间停顿、镜头与字幕，不重新生成或变速变调；第七幕分角色导入，避免重复无线电处理。此状态覆盖下方 R22 部分通过的历史记录。待 PV 制作线完成全幕合成与线上审片。
+
 ## PV 试听交付
 
 制作人已于 2026-12-21 授权后续 PV 试听版自动推送。核对曲目授权、署名与声画同步后，沿用独立审片入口推送至 main，验证 GitHub Pages 实际播放并交付直达链接，无需逐版确认。保留原版对照，正式游戏与 Studio 采用哪一版仍由制作人选定。

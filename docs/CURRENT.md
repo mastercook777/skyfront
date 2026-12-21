@@ -2,6 +2,10 @@
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
+## PV · All seven acts voice master approved · 2026-12-21
+
+Producer approves R23 mature Ash; R22 Rose and young Ash remain unchanged. All seven acts are locked and ready for PV editing: R6 B, R9, R10, R14, R19 B, R21, R23 + R22 dialogue. [Production handoff](briefs/campaign-pv-voice-handoff.md) · [immutable asset manifest](briefs/campaign-pv-voice-handoff.json). 13 files verified against actual bytes/catalogue; preserve the approved takes, edit pauses/picture/captions in PV, keep radio dialogue separate. This supersedes the partial Act VII approval below. Final picture integration and online full-PV review are pending with the PV edit line.
+
 ## PV · Act VII partial voice approval · 2026-12-21
 
 [Voice Lab R22](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R22-ASH-LIFELINE). Producer accepts Rose and young Ash unchanged; mature Ash opening requires voice correction. Keep exact R22 clean/radio files for both accepted characters. R23 will only replace mature narration; picture edit waits for full voice approval.
