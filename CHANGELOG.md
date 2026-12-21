@@ -1,3 +1,7 @@
+## v0.5.452 — Lifeline · East Freight
+
+- [Play Mission 01](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=yard). Reduced flicker on the apron, warehouses and bridge. Cull terrain and scenery per camera and draw shared defender parts together. Flight controls, mission rules, recordings and Comms remain unchanged.
+
 ## v0.5.451 — Campaign PV P11 · first frame
 
 - [Enter through the clouds](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3&shot=02). Prepare the airliner while the sky is still empty so the first visible frame has no new geometry to upload.

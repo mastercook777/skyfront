@@ -231,7 +231,7 @@ function frustumTarget(){if(life?.valley&&map)return Math.max(98,155/Math.max(.5
 const viewportSize=new T.Vector2();
 let entryResizePending=false,entryResizeCount=0;
 function resize(){const w=el('viewport').clientWidth,h=el('viewport').clientHeight;if(!w||!h)return;renderer.getSize(viewportSize);if(viewportSize.x!==w||viewportSize.y!==h){if(entryQuality){entryResizePending=true;entryResizeCount++;game.dataset.sortieResizeDeferred=String(entryResizeCount);return;}renderer.setSize(w,h,false);}updateCameraFrustum(w/h);}
-function updateCameraFrustum(aspect=el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight)){orthoCamera.left=-half*aspect;orthoCamera.right=half*aspect;orthoCamera.top=half;orthoCamera.bottom=-half;orthoCamera.updateProjectionMatrix();perspectiveCamera.aspect=aspect;perspectiveCamera.updateProjectionMatrix();}
+function updateCameraFrustum(aspect=el('viewport').clientWidth/Math.max(1,el('viewport').clientHeight),near=.1){perspectiveCamera.near=near;orthoCamera.left=-half*aspect;orthoCamera.right=half*aspect;orthoCamera.top=half;orthoCamera.bottom=-half;orthoCamera.updateProjectionMatrix();perspectiveCamera.aspect=aspect;perspectiveCamera.updateProjectionMatrix();}
 let virtualLandscape=false;
 
 type PickupSource='key'|'button'|'mouse'|'pad';
@@ -1093,7 +1093,7 @@ function frame(now:number){
  marker.visible=combat.hp>0&&(!practice||airliftPractice())&&pickupHeld&&!ground;const anchorY=groundY(visual.x,visual.z)+.55;marker.position.set(visual.x,anchorY,visual.z);tether.position.set(visual.x,anchorY,visual.z);tether.scale.y=Math.max(.01,(visualAltitude-anchorY)/5);tether.visible=!ground&&pickupHeld;marker.material.color.setHex(pickupHeld?0x9dffd1:0x9fe9ff);
  camX+=(visual.x+visual.vx*.20-camX)*(1-Math.exp(-4*dt));camZ+=(visual.z+visual.vz*.20-camZ)*(1-Math.exp(-4*dt));
  if(campaignF0)f0Pitch+=(f0Camera(f0View,form).pitch-f0Pitch)*(1-Math.exp(-5*dt));
- half+=(frustumTarget()*(!bastionBattleView&&(salvoFiring||salvoPreparing)?1.16:1)-half)*(1-Math.exp(-5*dt));updateCameraFrustum(aspect);
+ half+=(frustumTarget()*(!bastionBattleView&&(salvoFiring||salvoPreparing)?1.16:1)-half)*(1-Math.exp(-5*dt));updateCameraFrustum(aspect,life?.valley&&!map?life.valley.flightNear(half):.1);
  camera=weakPerspective&&!map&&!(practice&&inspectMech)?perspectiveCamera:orthoCamera;const boundX=Math.max(0,FIELD_X-half*aspect*.78),boundZ=Math.max(0,FIELD_Z-half*1.12);const inspection=practice&&!map?facilityTargets[facilityView]:undefined;const cx=map?0:inspection?inspection.x:T.MathUtils.clamp(camX,-boundX,boundX),cz=map?0:inspection?inspection.z:T.MathUtils.clamp(camZ,-boundZ,boundZ);if(practice&&inspectMech&&!map){const headView=inspectAngle==='head'&&ground,centerY=visualAltitude+(ground?(headView?5.02:2.67):0),a=visual.heading+(inspectAngle==='side'?Math.PI/2:inspectAngle==='rear'?Math.PI:inspectAngle==='three'||inspectAngle==='belly'?.72:0);const top=!ground&&inspectAngle==='top',belly=!ground&&inspectAngle==='belly',distance=top?.05:belly?10:16;camera.position.set(visual.x+Math.sin(a)*distance,top?visualAltitude+16:belly?Math.max(.35,visualAltitude-3.8):inspectAngle==='three'?visualAltitude+9:centerY+.20,visual.z+Math.cos(a)*distance);camera.lookAt(visual.x,centerY,visual.z);}else if(life?.valley){
   const view=life.valley.frame(camX,camZ,half,aspect,map,life.focus!.update(visualAltitude,eased,dt));
   positionFollowCamera(view.x,view.z);camera.position.y+=view.y;
