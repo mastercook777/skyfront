@@ -8,16 +8,16 @@ import {exposure,PlateReview,portPass} from './plate-review';
 import {grasp} from './grip';
 import {perform} from './acting';
 import {service,convoy} from './service';
-import {porthole,morning,contactDust,onDeck,consoleInsert,strike} from './continuity';
+import {porthole,morning,contactDust,onDeck,consoleInsert,receive,strike} from './continuity';
 import {painted,wake} from './painted';
 import {enginePass,orePass,streetPass} from './industry';
 function passStage(n:number,review:PlateReview){
- if(n===3||n===4)return passengerView(n);
+ if(n===3||n===4)return passengerView(n,true);
  if(n===23)return convoy(review.image('voyager'));
  if(n===5)return orePass();
  if(n===6)return enginePass();
  if(n===7)return portPass();
- if(n===8)return streetPass();
+ if(n===8||n===9)return streetPass(n===9);
  if(n===19||n===20)return grasp(n===20);
  if(n===21)return service(n,true);
  if(n===26)return service(n,true);
@@ -99,6 +99,7 @@ export class Picture{
  private smoke?:ReturnType<typeof wake>;
  private haze?:HTMLCanvasElement;
  private map?:ReturnType<typeof atlas>;
+ private chart?:C;
  private dead=false;
  review?:PlateReview;
  trials=new Map<number,ImageBitmap>();
@@ -128,7 +129,7 @@ export class Picture{
    }
    // Start the flight shaders during the preceding hold. Keep the actual
    // aircraft draw on its own frame and skip precompilation on direct entry.
-   if((n===3||n===21||n===23)&&Number(this.c.canvas.dataset.shot)===n-1&&
+   if((n===3||n===4||n===8||n===9||n===21||n===23)&&Number(this.c.canvas.dataset.shot)===n-1&&
      this.review.get(n)&&!this.stages.has(-n)){
     const flight=this.stage(n);
     flight.animate(0);
@@ -176,14 +177,15 @@ export class Picture{
   const pass=route?undefined:this.review?.get(n,p);
   if(this.review&&c.canvas.dataset.shot!==String(n).padStart(2,'0'))this.review.retain(n);
   const cold=n>=14&&n<=22&&n!==19;
-  if(pass){
+  if(pass&&n!==9){
    if(n===2||n===3||n===4||n===23)morning(c,n,p,this.review!.image);
    else if(n===26&&p>=.42)onDeck(c,this.review!.image,p);
    else if((n===22&&t>=117.34)||n===24||n===25||(n===26&&p<.42))perform(c,n,t,this.review!.image);
    else if([7,12,14,22].includes(n))exposure(c,pass,n,p);
+   else if(n===28&&p<.25)receive(c,pass,p);
    else painted(c,pass,n,p,n===17?this.review!.image('afterglow'):undefined);
   }
-  else if(required(n).includes('sky')){
+  else if(!pass&&required(n).includes('sky')){
    plate('sky',-96-38*p,-131+68*p,1840,1035);
    if(route){
     if(this.review?.get(5))morning(c,n,p,this.review.image);
@@ -195,13 +197,26 @@ export class Picture{
   }
   if(n===1||n===2){
    const f=n===1?0:smooth(p,0,.83);
-   plate('cloud',-548+174*f,-291+882*f,2470,1389,.95);
-   light(c,530,317,790,'#ffefcbbf');
+   // Finish clearing the foreground bank before the camera tracks
+   // the nose. Keep the same sky and exposure on both sides of 9 s.
+   const bank=pass?1-smooth(p,.52,1):1;
+   plate('cloud',-548+174*f,-291+882*f,2470,1389,.95*bank);
+   c.save();c.globalAlpha=bank;light(c,530,317,790,'#ffefcbbf');c.restore();
    c.fillStyle='#091320';c.globalAlpha=.86*(1-f);c.fillRect(0,0,1600,900);c.globalAlpha=1;
    c.fillStyle='#000';c.globalAlpha=n===1?1-.17*smooth(p,.875,1):.83*(1-smooth(p,0,.43));c.fillRect(0,0,1600,900);c.globalAlpha=1;
   }
   if(n===9||n===27||n===13)this.map!.draw(c,n,p,t,n===27?pass:undefined,this.review?.terrain());
-  if(n===9&&p<.47){
+  if(n===9&&pass&&p<.62){
+   // Continue the street tilt under the aircraft. Let the same cloud
+   // deck part to reveal the route, without a second aircraft entrance.
+   c.save();
+   c.globalAlpha=1-smooth(p,.25,.62);
+   c.fillStyle='#89aed6';c.fillRect(0,0,1600,900);
+   plate('cloud',-370+411*p,-255+520*p,2320,1305,c.globalAlpha);
+   c.globalAlpha=1-smooth(p,0,.28);
+   painted(c,pass,8,1);
+   c.restore();
+  }else if(n===9&&!pass&&p<.47){
    const mix=1-smooth(p,.025,.47);
    c.fillStyle='#6a9bc9';c.globalAlpha=mix*.89;c.fillRect(0,0,1600,900);c.globalAlpha=1;
    plate('cloud',-365+350*p,-308+540*p,2250,1266,mix);
@@ -222,7 +237,7 @@ export class Picture{
    light(c,330,287,719,'#fff4d650');
   }
   if(pass&&n===3){
-   plate('cloud',-410-847*p,614-335*Math.sin(p*3),2920,1643,.21);
+   plate('cloud',-410-847*p,614-335*Math.sin(p*3),2920,1643,.21*smooth(p,0,.26)*(1-smooth(p,.74,1)));
   }
   if(pass&&n===4&&p<.19){
    c.save();c.globalAlpha=1-smooth(p,0,.19);light(c,1130,482,749,'#ffebbd51');c.restore();
@@ -248,7 +263,16 @@ export class Picture{
    const tip=stage.scene.getObjectByName('muzzle')?.getWorldPosition(new T.Vector3()).project(stage.eye);
    if(tip)strike(c,t,800*(1+tip.x),450*(1-tip.y));
   }
-  if([10,11,12].includes(n)&&p<.6){
+  if(pass&&n>=10&&n<=12){
+   const alpha=1-smooth(p,.31,.55)+smooth(p,.835,1);
+   if(alpha>0){
+    // Composite the opaque chart only once. Layer-by-layer opacity
+    // darkens the region art and makes the white routes linger.
+    const chart=this.chart??=surface();
+    this.map!.draw(chart,n,p,t,undefined,this.review?.terrain());
+    c.save();c.globalAlpha=alpha;c.drawImage(chart.canvas,0,0,1600,900);c.restore();
+   }
+  }else if([10,11,12].includes(n)&&p<.6){
    c.save();c.globalAlpha=1-smooth(p,.32,.6);this.map!.draw(c,n,p,t,undefined,this.review?.terrain());c.restore();
   }
   if(pass&&n===19&&p>.16&&p<.69){
@@ -259,12 +283,42 @@ export class Picture{
     c.fillRect(rand(i+81)*1480+86*t,186+355*rand(i)+3900*t*t,2+4*rand(i+16),4);
    }
   }
-  if(n===3||n===16||n===23)light(c,240+886*p,22,496,cold?'#9cbced36':'#ffedba58');
-  if(n===4)porthole(c,p);
-  if(n===3||n===4||n===16)c.canvas.dataset.airframe=stage.world.getObjectByName('transport-shell')?.name??'missing';
+  if(n===3&&pass){
+   c.save();c.globalAlpha=smooth(p,0,.21)*(1-smooth(p,.81,1));
+   light(c,240+886*p,22,496,'#ffedba58');c.restore();
+  }else if(n===3||n===16||n===23)light(c,240+886*p,22,496,cold?'#9cbced36':'#ffedba58');
+  // A near bank passes the window, outside the cabin seal. Carry the
+  // identical foreground through 18 s while the lens clears the frame.
+  const windowPass=(n===4&&pass||route&&this.review?.get(5))&&t>17.13&&t<18.82;
+  if(windowPass){
+   const sweep=smooth(t,17.13,17.96),age=t-18;
+   const opacity=sweep*(1-smooth(t,18.04,18.82));
+   plate('cloud',-358-202*age,617-1160*sweep-112*age,2680,1508,opacity);
+  }
+  if(n===4){
+   c.save();if(pass)c.globalAlpha=1-smooth(t,17.7,18);
+   porthole(c,p,pass?smooth(t,17.23,17.99):0);c.restore();
+  }
+  if(n===3||n===4||n===16||pass&&(n===8||n===9))c.canvas.dataset.airframe=stage.world.getObjectByName('transport-shell')?.name??'missing';
   else delete c.canvas.dataset.airframe;
   if(n===5&&!pass&&!route){c.fillStyle='#1c1b359f';c.fillRect(0,0,Math.max(0,1100-p*1710),900);light(c,1370,150,760,'#ffbf697e')}
-  if(n===6&&p>.69&&p<.89){
+  if(n===6&&pass&&p>.688&&p<.89){
+   // Two tack welds on the mounting shoes, not the spinning fan.
+   for(const [start,x,y] of [[.688,683,341],[.79,878,331]]){
+    const dt=(p-start)*6.625;
+    if(dt<0||dt>.63)continue;
+    c.save();c.globalAlpha=smooth(dt,0,.045)*(1-smooth(dt,.24,.52));
+    light(c,x,y,145,'#84dcffbf');light(c,x,y,41,'#f3ffffee');
+    for(let j=0;j<40;j++){
+     const age=dt-.23*rand(j+313);
+     if(age<0||age>.32)continue;
+     const dx=rand(j+171)*620-310,dy=rand(j+76)*174-84;
+     const u=x+age*dx,v=y+age*dy+1040*age*age;
+     line(c,u,v,u+dx*.018,v+(dy+2080*age)*.018,'#ffdc94',2.2);
+    }
+    c.restore();
+   }
+  }else if(n===6&&!pass&&p>.69&&p<.89){
    c.save();if(pass)c.translate(-126,-31);
    light(c,814,363,172,'#bafaffdb');for(let j=0;j<57;j++){
     const f=(p*13+rand(j))%1,x=rand(j+73)*450-225;line(c,814+x*f,363+f*f*415,814+x*f*1.07,363+f*f*466,'#ffdd9f',3);
@@ -353,7 +407,10 @@ export class Picture{
   const grade=c.createRadialGradient(820,414,307,800,450,953);
   grade.addColorStop(0,'#00142200');grade.addColorStop(1,'#00122d75');c.fillStyle=grade;c.fillRect(0,0,1600,900);
   const trial=this.trials.get(n);if(trial)c.drawImage(trial,0,0,1600,900);
-  if(l)caption(c,l,!!pass&&n===25&&t<136.06);c.restore();
+  // Keep a subtitle on one baseline until its sentence ends. A cut
+  // from the fist bump to the keys must not move it across the screen.
+  if(l)caption(c,l,!!pass&&n===25&&l.start>=133&&l.end<=136.14);
+  c.restore();
  }
  dispose(){
   this.dead=true;this.review?.dispose();

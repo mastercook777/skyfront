@@ -5,7 +5,7 @@ export const plateIDs:Record<number,string[]>={
 };
 // Original pairs remain available to the P1 archive. Only plates=1 uses this list.
 export const actingIDs:Record<number,string[]>={
- 2:['dawn'],3:['dawn'],4:['dawn'],5:['CG02','dawn'],
+ 2:['dawn'],3:['dawn'],4:['dawn'],5:['CG02','dawn'],9:['CG05'],
  17:['CG10','afterglow'],21:['apron'],22:['CG12','witness'],23:['dawn','voyager'],
  24:['rail','bayClean','CG13b','offer','arms'],
  25:['RoseConsole','keys','bridgeClean','turn'],

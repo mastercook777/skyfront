@@ -1,4 +1,4 @@
-# Current handoff — v0.5.449
+# Current handoff — v0.5.450
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -13,6 +13,10 @@ Producer approves R23 mature Ash; R22 Rose and young Ash remain unchanged. All s
 ## PV · Act VI voice approval · 2026-12-21
 
 [Voice Lab R21](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R21-ASH-EVERYONE). Producer approves R21 as Act VI voice master (23.54 s, clean SHA-256 `c0a87c34205f857efe36c1ecfa67dc6692dc3ceebd8889acb98ab30e75bef963`). R20 retained for comparison. Act VII next: mature Ash narration, Rose distress/support call, young Ash response. Keep discrete dry masters and radio audition. Picture timing and final mixing remain separate.
+
+## Campaign PV P11 · 2026-12-21
+
+[Opening](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3&shot=02) · [Street to chart](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3&shot=08). Continuous aircraft framing, engine and convoy detail, chart returns, visor and subtitle continuity. Build and 144 focused tests passed. Studio and Lifeline use the new picture with plates=1. Audio selections unchanged. The newly approved voice handoff remains separate from the picture review.
 
 ## Campaign PV P10 · 2026-12-21
 

@@ -101,7 +101,7 @@ export class Stage{
   this.skin.dispose();this.foil.dispose();this.vapor.dispose();this.paint.dispose();this.glow.dispose();this.scene.clear();
  }
 }
-const mist=0xf6fbff;
+export const mist=0xf6fbff;
 const pearl=0xeeeae0,teal=0x244d99,glass=0x20354c,dark=0x34455a;
 // Loft the fuselage, swept airfoils and nacelles separately. Engine rings
 // are open at the intake, with the fan and spinner recessed inside the lip.
@@ -326,7 +326,7 @@ function jet(s:Stage,k:number){
 }
 // Local +Z is forward. The chase camera rides off the port bow and
 // the next lens sits just outside a port-side pane, above the wing root.
-export function passengerView(n:3|4){
+export function passengerView(n:3|4,tracking=false){
  const s=new Stage(),plane=air(s);
  const wing=plane.getObjectByName('port-wing')!;
  // The aft limit of the passenger window excludes the tailplane.
@@ -337,7 +337,17 @@ export function passengerView(n:3|4){
  s.animate=p=>{
   const u=smooth(p),seconds=(n===3?0:5)+p*(n===3?5:4);
   wing.rotation.z=-.009*Math.sin(seconds*2.17)-.003*Math.sin(seconds*4.72);
-  if(n===3){
+  if(n===3&&tracking){
+   // Compose on the radome. The camera catches up after the aircraft
+   // has entered, then rises past the wing root towards the window.
+   const yaw=.72-.56*u,range=43-16*p;
+   s.look(-range*Math.cos(yaw),-5.7+9.4*u,range*Math.sin(yaw),0,.3,0,36.5);
+   s.eye.rotateZ(.054-.16*u);
+   s.eye.clearViewOffset();s.eye.updateMatrixWorld();
+   const nose=new T.Vector3(0,-.28,10.09).project(s.eye);
+   const screenX=-.024+1.58*p-.69*p*p;
+   s.eye.setViewOffset(1600,900,800*(1+nose.x)-1600*screenX,84*smooth(p,.61,1),1600,900);
+  }else if(n===3){
    const yaw=.74-.34*p,range=39-14*p;
    s.look(-range*Math.cos(yaw),-6.1+12.5*u,range*Math.sin(yaw),
     0,.32+.31*Math.sin(3*p),19*(1-smooth(p,-.23,.72))+.1,36.5);

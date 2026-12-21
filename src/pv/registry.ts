@@ -19,7 +19,11 @@ export function asset(id:string){
  return {id,version:!legacy&&id==='SFX'?'PV-R2':'PV-R1',source:reuse[id]??(id.startsWith('CG')?'引擎重构 · 待独立原画':'程序候选 · 待审'),shots:related.map(s=>s.id),fallback:'航路图',seconds:related.reduce((v,s)=>v+s.end-s.start,0)};
 }
 const acting:Record<number,string>={
- 3:'四发客机侧前跟拍 · 左翼梢接舷窗',
+ 2:'云层散开 · 亮度延续至机鼻入画',
+ 3:'画左进入 · 侧前跟拍抬至翼梢接舷窗',
+ 6:'引擎上举 · 先后点焊两侧安装座',
+ 8:'沿孩子视线上仰 · 追随同一架客机',
+ 9:'绕过翼梢升至俯拍 · 拉远到内海航路',
  4:'左舷客座 · 同机翼梁起伏 / 窗沿反光',
  16:'双发护航机从两侧加入',
  18:'纪年落定 · 战争名称延续至救援画面',
