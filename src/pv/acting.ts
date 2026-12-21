@@ -207,7 +207,12 @@ export function perform(c:C,n:number,t:number,get:Get){
  if(n===22){
   // Hold on the broken concourse. The same tower in the visor resolves
   // the first-person line before the two-year jump.
+  // Ease towards the eyes as the tower reflection clears. The warm
+  // light on the left is picked up by the carrier's sunlit deck.
+  const focus=smooth(t,117.79,119);
+  c.translate(800,438);c.scale(1+.054*focus,1+.054*focus);c.translate(-800,-438);
   cutaway(c,get,'witness',t);
+  flare(c,145,345,931,.38*smooth(t,118.37,119));
   flare(c,119,241,260,.13+.11*smooth(t,117.47,118.02));
   c.restore();return;
  }

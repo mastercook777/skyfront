@@ -7,6 +7,7 @@ import {platePath,reviewIDs} from './plate-ids';
 import {curtain,impactAt} from './painted';
 import {memoryDock} from './service';
 import {air,Stage,passengerView,escortedFlight} from './stage';
+import {streetPass} from './industry';
 import {grasp,motion,gripTiming} from './grip';
 
 const hashPlate=id=>createHash('sha256').update(readFileSync('public/pv-review/acting/'+id+'.webp')).digest('hex');
@@ -165,6 +166,50 @@ it('shares one four-engine rig and keeps the spar continuous across the cabin cu
   expect(reviewIDs(3)).toEqual(['dawn']);expect(reviewIDs(4)).toEqual(['dawn']);
  }finally{stages.forEach(s=>s.dispose())}
 });
+it('tracks the nose from outside the gate and reproduces it on reverse seek',()=>{
+ const s=passengerView(3,true).bake();
+ try{
+  const sample=p=>{
+   s.animate(p);s.eye.updateMatrixWorld();
+   return new Vector3(0,-.28,10.09).project(s.eye).x;
+  };
+  const xs=Array.from({length:121},(_,i)=>sample(i/120));
+  expect(xs[0]).toBeLessThan(-1);
+  expect(xs[120]).toBeGreaterThan(.6);
+  for(let i=1;i<xs.length;i++){
+   expect(xs[i]).toBeGreaterThan(xs[i-1]);
+   expect(xs[i]-xs[i-1]).toBeLessThan(.028);
+  }
+  expect(sample(0)).toBeCloseTo(xs[0],8);
+  expect(sample(.5)).toBeCloseTo(xs[60],8);
+ }finally{s.dispose()}
+});
+it('shares the 43 s perspective and heading from the street to the map',()=>{
+ const street=streetPass().bake(),chart=streetPass(true).bake();
+ const project=(s,p)=>{
+  s.animate(p);s.eye.updateMatrixWorld();
+  const jet=s.world.getObjectByName('transport-shell');
+  jet.updateMatrixWorld();
+  return [[0,0,10],[0,0,-11],[-11.8,.68,-3.79],[11.8,.68,-3.79]]
+   .map(v=>new Vector3(...v).applyMatrix4(jet.matrixWorld).project(s.eye));
+ };
+ try{
+  const last=project(street,1),first=project(chart,0);
+  for(const [i,v] of last.entries()){
+   expect(v.distanceTo(first[i])).toBeLessThan(1e-6);
+   expect(Math.abs(v.x)).toBeLessThan(.97);
+   expect(Math.abs(v.y)).toBeLessThan(.97);
+  }
+  for(const [s,lo,hi] of [[street,.6,1],[chart,0,.73]]){
+   for(let i=0;i<=30;i++){
+    const [nose,tail]=project(s,lo+(hi-lo)*i/30);
+    expect(nose.x).toBeGreaterThan(tail.x);
+   }
+  }
+  expect(reviewIDs(9)).toContain('CG05');
+ }finally{street.dispose();chart.dispose()}
+});
+
 it('sweeps the transport fin aft in fuselage coordinates',()=>{
  const stage=new Stage(),jet=air(stage);stage.bake();
  try{

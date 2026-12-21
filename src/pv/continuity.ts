@@ -11,16 +11,17 @@ function gleam(c:C,x:number,y:number,r:number,col:string,alpha:number){
 }
 export function morning(c:C,n:number,p:number,get:Get){
  const elapsed=n===2?p*5:n===3?5+5*p:n===4?10+4*p:n===5?14+5.67*p:4+p*6;
- const x=-(18+elapsed*10),y=n===2?-188+171*smooth(p):n===3?-17-86*p:n===4?-103-31*p:-134;
+ const x=-(18+elapsed*10),y=n===2?-188+171*smooth(p):n===3?-17-86*p*smooth(p,0,.19):n===4?-103-31*p:-134;
  c.drawImage(get('dawn'),x,y,1890,1063);
- gleam(c,87,201,676,'#ffe8b7',n===2?.16+.53*Math.sin(p*Math.PI):.24);
+ gleam(c,87,201,676,'#ffe8b7',n===2?.24+.45*Math.sin(p*Math.PI):.24);
 }
 // Layer the inner seal, bevel and reflections over a single, uncut render.
-export function porthole(c:C,p:number){
+export function porthole(c:C,p:number,push=0){
  c.save();
  const settle=smooth(p,0,.74);
  c.translate(803+12*settle,450+7*Math.sin(p*3));
- c.scale(1.12-.12*settle,1.12-.12*settle);
+ const zoom=1.12-.12*settle+.21*push;
+ c.scale(zoom,zoom);
  const rim=(offset:number)=>{
   c.beginPath();c.moveTo(-641-offset,-625);
   c.bezierCurveTo(-746-offset,-396,-745-offset,356,-657-offset,592);
@@ -73,6 +74,24 @@ export function contactDust(c:C,p:number){
   c.globalAlpha=r*.26;c.fillStyle=g;c.fillRect(x-radius,y-radius,2*radius,2*radius);
  }
  c.restore();
+}
+// Two bridge warnings reflected in the curved side of the visor.
+// The centre of the face and the eye line stay free of display graphics.
+export function receive(c:C,pilot:HTMLImageElement,p:number){
+ const focus=smooth(p,0,.25),zoom=1.028+.062*focus;
+ c.save();c.translate(1060,384);c.scale(zoom,zoom);c.translate(-1060,-384);
+ c.drawImage(pilot,0,0,1600,900);
+ const level=(1-smooth(p,.1,.235))*(.61+.26*Math.cos(62*p));
+ c.save();c.globalCompositeOperation='screen';
+ for(const k of [0,1]){
+  const x=853+54*k+18*focus,y=378+22*k;
+  gleam(c,x,y,79,'#ff6336',level*.42);
+  c.save();c.translate(x,y);c.rotate(-.29);
+  c.strokeStyle='#ffad7a';c.globalAlpha=level*.33;c.lineWidth=2.7;
+  c.beginPath();c.ellipse(0,0,14,31,0,.35,5.98);c.stroke();c.restore();
+ }
+ gleam(c,834,483,491,'#70d6ff',.09+.14*smooth(p,.15,.25));
+ c.restore();c.restore();
 }
 export function consoleInsert(c:C,get:Get,p:number){
  const f=smooth(p,.25,.52),z=1.17-.133*f;

@@ -1,4 +1,4 @@
-import {air,group,Stage,sides} from './stage';
+import {air,group,Stage,sides,mist} from './stage';
 import {smooth} from './edit';
 
 const pi=Math.PI,iron=0x26303c,ochre=0xe9a140,rim=0xa6b1ba,oxide=0x964128;
@@ -13,6 +13,13 @@ export function orePass(){
   for(const k of sides)for(const offset of [1.18,1.68]){
    tube(train,iron,x+k*offset,.185,.54,.185,.3,pi/2);
    tube(train,rim,x+k*offset,.185,.7,.079,.04,pi/2);
+  }
+  // Undercarriage, steps and hardware catch the light just above the rail.
+  box(train,iron,x-2.19,.35,0,.35,.12,.39);
+  for(const k of sides){
+   box(train,0x3b4350,x+k*1.43,.305,.66,1.02,.156,.102);
+   box(train,0xb7a793,x+k*1.43,.343,.721,.74,.03,.03);
+   box(train,0xd5a269,x+k*1.91,.49,.66,.22,.078,.046);
   }
   if(i){
    box(train,oxide,x,.93,0,4.07,.88,1.26);
@@ -29,17 +36,22 @@ export function orePass(){
    box(train,iron,x,.73,.65,4.12,.15,.035);
    for(let j=0;j<2;j++)box(train,0x293641,.8+j*.54,1.65,.69,.45,.38,.05);
    for(let j=0;j<10;j++)box(train,iron,x-1.76+j*.17,1.15,.66,.1,.39,.04);
-   box(train,-0xfff0b7,2.07,1.14,0,.085,.27,1.3);
+   box(train,0x6a4938,1.057,1.535,.708,1.3,.034,.025);
+   for(const x of [.8,1.34])box(train,0x577994,x,1.72,.72,.39,.16,.03);
+   for(const x of [.26,1.88]){
+    box(train,rim,x,1.06,.714,.04,1.08,.055);
+    for(let j=0;j<4;j++)box(train,0xaba597,x,.48+j*.158,.76,.225,.033,.16);
+   }
+   box(train,iron,2.112,.425,0,.18,.36,1.38);
+   for(const k of sides)box(train,-0xfff0b7,2.079,1.21,k*.51,.09,.13,.16);
   }
  }
- const near=group(s.world);
- for(let i=0;i<3;i++)s.orb(near,0x534539,i*2.23,-4.81-i*.43,16,3.6,2.4,1.6);
+
  s.animate=p=>{
   const travel=2.8*p;
   s.look(travel,0,depth,travel,0,0);
   train.position.set(-21+45*p,deck-.085,0);
-  near.position.x=-5-10*p;
-  s.key.intensity=.25+2.22*smooth(p,.16,.5);
+  s.key.intensity=1.38+1.09*smooth(p,.16,.5);
  };
  return s;
 }
@@ -92,14 +104,24 @@ export function enginePass(){
  return s;
 }
 
-export function streetPass(){
+// One orbit in world space. The ship flies east throughout. Tilt from
+// the children's sight line, clear the port wing, then pull up to the chart.
+export function streetPass(overMap=false){
  const s=new Stage(),plane=air(s);
+ plane.rotation.y=pi/2;
+ const trails=group(plane);
+ for(const k of sides)s.beam(trails,mist,k*3.61,-1.39,-4,k*3.61,-1.39,-245,.055);
  s.animate=p=>{
-  const f=smooth(p,.24,.95);
-  s.look(0,0,0,0,0,-1);
-  plane.rotation.set(-.065,1.38,-.58,'YXZ');
-  plane.position.set(-71+145*f,12+1.2*f,-81+25*f);
-  plane.visible=p>.24&&p<.95;
+  const t=overMap?5*p:(p-1)*(43-37.875);
+  const arc=smooth(t,-1.43,1.69),lift=smooth(t,.91,4.93);
+  const angle=1.03-2.599*arc,r=74-37*smooth(t,-3.82,.46)+205*lift;
+  const lead=t<0?.48+.095*t-.037*t*t:.48+.095*t-.007*t*t;
+  const height=.305+.14*smooth(t,-2.45,.3)+.055*smooth(t,.3,2.1);
+  s.look(0,-r*Math.sin(angle),r*Math.cos(angle));
+  s.eye.setViewOffset(1600,900,0,900*(.5-height),1600,900);
+  plane.position.x=(lead-.5)*2*r*Math.tan(pi*21/180)*16/9;
+  trails.visible=t>.75;
+  s.wakeOpacity(.28*smooth(t,.75,1.62));
  };
  return s;
 }

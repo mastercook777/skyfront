@@ -3,7 +3,7 @@ import {smooth} from './edit';
 import {line,type C} from './atlas';
 
 function glow(c:C,x:number,y:number,r:number,color:string,opacity:number){
- c.save();c.globalAlpha=opacity;
+ c.save();c.globalAlpha*=opacity;
  const g=c.createRadialGradient(x,y,0,x,y,r);
  g.addColorStop(0,color);g.addColorStop(1,color+'00');
  c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.restore();
@@ -100,7 +100,7 @@ export function painted(c:C,img:HTMLImageElement,n:number,p:number,fire?:HTMLIma
  if(n===6){lens(1);dust(c,p,64)}
  if(n===8){
   const up=smooth(p,.14,.73);
-  lens(1.37+.23*up,.41+.17*up,1-up);
+  lens(1.37+.23*up+.33*smooth(p,.56,.98),.41+.17*up,1-up);
   glow(c,250,42,540,'#fff0c3',.27+.11*Math.sin(p*7));
  }
  if(n===10){

@@ -1,3 +1,7 @@
+## v0.5.449 — Campaign PV P11
+
+- [Track the aircraft from the cloud break](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3&shot=02) and [follow it from the port to the map](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3&shot=08). Refined freight, engine mounts, regional map transitions, cockpit reflections and caption placement. Kept the 175 s edit and audio.
+
 ## v0.5.448 — Campaign PV · B3
 
 - [Audition B3](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3) with P10 effects and existing Ash takes in the 175 s Studio. Music ends before the radio scene. R4 remains the default.

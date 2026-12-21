@@ -46,7 +46,11 @@ export function atlas(){
  }
  const layers={ocean:1,relief:1,regions:1,ports:1,routes:1,text:1};
  return {layers,draw(c:C,n:number,p:number,t:number,span?:HTMLImageElement,terrain?:HTMLImageElement){
-  const a=smooth(p,0,.55),zoom=n===9?3.2-2.2*smooth(p):n===13?1.35-.35*a:n===27?1+3*smooth(p,0,.56):1+.45*a;
+  // Each region returns to the same full chart before the next
+  // approach. Keep the labels and the travelling markers on that chart.
+  const local=terrain&&n>=10&&n<=12;
+  const a=local?smooth(p,0,.49)*(1-smooth(p,.78,1)):smooth(p,0,.55);
+  const zoom=n===9?3.2-2.2*smooth(p):n===13?(terrain?1+.095*smooth(p,.35,.82):1.35-.35*a):n===27?1+3*smooth(p,0,.56):1+.45*a;
   const x=n===9?685+115*smooth(p):n===10?800-214*a:n===11?800+221*a:n===12?800-78*a:n===27?800-109*a:800;
   const y=n===12?450+106*a:n===10||n===11?450-76*a:n===27?450+63*a:450;
   c.save();c.fillStyle='#081d2e';c.fillRect(0,0,1600,900);c.translate(800,450);c.scale(zoom,zoom);c.translate(-x,-y);
@@ -59,14 +63,14 @@ export function atlas(){
    for(let j=0;j<900;j+=100)line(c,0,j,1600,j,'#d7faff16',.8);
    if(layers.regions)for(const [i,[u,v]] of ports.entries()){
     const region=i<3?0:i<5?1:2;
-    const hot=n===region+10;
+    const hot=n===region+10&&a>0;
     const ink=['#a3d9ff','#ffc789','#88ffdf'][region];
-    const g=c.createRadialGradient(u,v,1,u,v,hot?62:23);
-    g.addColorStop(0,ink+(hot?'aa':'55'));g.addColorStop(1,ink+'00');
+    const g=c.createRadialGradient(u,v,1,u,v,hot?23+39*a:23);
+    g.addColorStop(0,ink+(hot?Math.round(85*(1+a)).toString(16):'55'));g.addColorStop(1,ink+'00');
     c.fillStyle=g;c.fillRect(u-64,v-64,128,128);
     if(hot){
-     c.strokeStyle=ink;c.lineWidth=1.55;c.beginPath();
-     c.arc(u,v,16+9*smooth(p,.03,.44),0,7);c.stroke();
+     c.save();c.globalAlpha*=a;c.strokeStyle=ink;c.lineWidth=1.55;c.beginPath();
+     c.arc(u,v,16+9*a,0,7);c.stroke();c.restore();
     }
    }
   }else for(const [key,ctx] of [['ocean',sea],['relief',relief],['regions',regions]] as const){
@@ -80,7 +84,7 @@ export function atlas(){
   for(const [i,j] of [[0,4],[0,7],[1,2],[3,4],[6,7],[1,8],[7,4],[8,7],[2,3],[1,3],[4,5],[5,8],[0,8]]){
    const [u,v]=ports[i],[b,d]=ports[j];
    if(i===0&&j===4&&outage){
-    const a=n===27?1:smooth(t,72.91,73.48),gap=.055*a;
+    const a=n===27?(span?smooth(p,.17,.23):1):smooth(t,72.91,73.48),gap=.055*a;
     const x=(s:number)=>u+(b-u)*s,y=(s:number)=>v+(d-v)*s;
     const col=a<.65?'#ffba55':'#ff664c';
     line(c,u,v,x(.5-gap),y(.5-gap),col,4);
@@ -104,15 +108,17 @@ export function atlas(){
   if((n!==9||p>.76)&&n!==27){
    c.globalAlpha=alpha*layers.text*(n===9?smooth(p,.76,1):1);
    ['AURORA','MERIDIAN','FREE PORTS'].forEach((v,i)=>{
-    if(n>=10&&n<=12&&n!==10+i)return;
+    if(!local&&n>=10&&n<=12&&n!==10+i)return;
     const anchor=[352,1157,1073][i];
     if(Math.abs(anchor-x)*zoom<630){
      const active=n===10+i,cy=[222,253,673][i],ink=['#d4eeff','#ffdbac','#acffde'][i];
      c.save();c.shadowBlur=9;c.shadowColor='#000811';
-     c.fillStyle='#031424ac';const w=(active?46:36)*v.length*.71+28;
+     if(local&&!active)c.globalAlpha*=1-smooth(a,.02,.34);
+     const weight=active?(local?a:1):0;
+     c.fillStyle='#031424ac';const w=(36+10*weight)*v.length*.71+28;
      c.fillRect(anchor-w/2,cy-34,w,47);
-     line(c,anchor-w/2,cy+13,anchor+w/2,cy+13,ink,active?3:1);
-     label(c,v,anchor,cy,active?41:31,ink);c.restore();
+     line(c,anchor-w/2,cy+13,anchor+w/2,cy+13,ink,1+2*weight);
+     label(c,v,anchor,cy,31+10*weight,ink);c.restore();
     }
    });
    label(c,'I N N E R   S E A',670,453,20,'#d1eafc');

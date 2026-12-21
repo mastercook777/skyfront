@@ -18,6 +18,14 @@
 
 [Voice Lab R21](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R21-ASH-EVERYONE) · [R20 原版](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R20-ASH-OUR-WINGS)。制作人确认 R21 正式采用：23.54 秒，前 14.75 秒沿用 R20 表演，结尾 8.79 秒原生补录。干声 `p04-r21-ash-everyone/ash.everyone.act6-clean.mp3`，SHA-256 `c0a87c34205f857efe36c1ecfa67dc6692dc3ceebd8889acb98ab30e75bef963`。无机械变速；R20 不变。待第七幕录音验收后交 PV 剪辑处理镜头、单句同步及最终混音。
 
+## P11 连续运镜 · 0.5.449
+
+[片头](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3&shot=02) · [港街至内海](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3&shot=08) · [断线与应答](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3&shot=27)。175 秒原画版共用 Studio 与 Lifeline 渲染器。配音、配乐、拟音和操作接管未重剪。P10 影片保留作拟音对照，不含这次运镜。
+
+- 9 秒前散尽前景云，机鼻从画外进入，摄影机追平后抬至左翼，18 秒用同一层近云遮住内外景切换。
+- 矿坑露出下层运输道，补轮架、车钩和车灯。发动机吊装到位后，在两侧安装座点焊。第 08、09 镜沿相同航向绕过机翼，43 秒前后机鼻、翼梢、尾锥使用相同投影。三地依次回到同一航路图。
+- 保留救援和握枪的对位剪辑。塔台倒影向暖光过渡，碰拳至舰桥的一条字幕保持同一位置。赤桥警示从航线中心断开，红色反光延续至座舱。
+
 ## B3 配乐试装 · 0.5.448
 
 [175 秒全片](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3) · [队员初见](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3&shot=23) · [独听](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3&shot=04&listen=music) · [曲目授权](../audio-credits.md#campaign-pv--b3-studio--2026-12-21)
