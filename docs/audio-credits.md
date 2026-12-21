@@ -192,3 +192,15 @@ Producer selection [P04-R10-ASH-VISIONS](https://github.com/mastercook777/skyfro
 [Review](https://mastercook777.github.io/skyfront/pv-review/listening/ending.html) · Music by Scott Buckley – released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [www.scottbuckley.com.au](https://www.scottbuckley.com.au/). Excerpts trimmed, level-matched, faded and mixed to P4 picture with the same Foley. Use the selected titles and credit in video descriptions. No audio fingerprint registration.
 
 All choices use the existing B audio for the first two cues, [Signal to Noise](https://www.scottbuckley.com.au/library/signal-to-noise/) and [Juggernaut](https://www.scottbuckley.com.au/library/juggernaut/). The control retains [Pathfinder](https://www.scottbuckley.com.au/library/pathfinder/). From 119.20 to 153.15 s B1 reprises Signal to Noise from source time 37.10 s and B2 uses [Emergent](https://www.scottbuckley.com.au/library/emergent/) from 0.98 s. Two 38-second stereo mix excerpts include handles from 117 to 155 s. The player copies B and blends in the alternatives between 119.0 and 153.4 s, including 100 ms fades at both boundaries.
+
+## Campaign PV · Listening room 03 · 2026-12-21
+
+[Review](https://mastercook777.github.io/skyfront/pv-review/listening/sky.html) · Music by [PeriTune](https://peritune.com/about/) and [Scott Buckley](https://www.scottbuckley.com.au/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Excerpts edited, level-matched, faded and mixed with P4 effects for the picture. Credit the selected titles and artists in video descriptions. No audio fingerprint registration.
+
+All four keep Scott Buckley’s [Signal to Noise](https://www.scottbuckley.com.au/library/signal-to-noise/) and [Juggernaut](https://www.scottbuckley.com.au/library/juggernaut/). The control keeps his [Pathfinder](https://www.scottbuckley.com.au/library/pathfinder/). PeriTune cues for 119.20–153.15 s, all published before the [March 2026 update](https://peritune.com/blog/2026/03/01/terms-update/)
+
+- B3 · [Zephyr Fields](https://peritune.com/blog/2024/01/20/zephyr_fields/) from 10.70 s
+- B4 · [Flap](https://peritune.com/blog/2017/07/08/flap/) from 1.65 s
+- B5 · [Flap2](https://peritune.com/blog/2019/09/11/flap2/) from 15.86 s
+
+Each 38 s mix runs from 117 to 155 s. The player blends the replacement into a copy of B between 119.0 and 153.4 s with 100 ms crossfades and retains the original decoded samples elsewhere.

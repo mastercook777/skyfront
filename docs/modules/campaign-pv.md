@@ -40,6 +40,10 @@
 
 七份图像来自本轮 ImageGen 独立制作，母版留在制作工作区，交付 WebP 与双哈希清单。音效以本地 MOSS 输出为源，使用 `tools/pv-audio/detail.py <原拟音目录> <P5 拟音目录>` 从无损分轨重建。复核时丢弃手套和锁扣尾部疑似人声片段。试听版只替换环境和动作层，保留 Ash 前三幕及 R4 临时配乐。后四幕录音、全片英文精对、配乐和主创审定待完成。
 
+## 配乐试映 03 · 2026-12-21
+
+[B3 管弦乐](https://mastercook777.github.io/skyfront/pv-review/listening/sky.html?mix=b3) · [B4 钢琴与弦乐](https://mastercook777.github.io/skyfront/pv-review/listening/sky.html) · [B5 电吉他与小提琴](https://mastercook777.github.io/skyfront/pv-review/listening/sky.html?mix=b5) · [原 B](https://mastercook777.github.io/skyfront/pv-review/listening/sky.html?mix=b)。B1、B2 均未通过。玩家此刻初识队员，跟着他们期待第一次出发。避免胜利收尾或提前暗示命运。默认从 110 秒进入 B4，鼓点跟着伸拳动作进场。用原 B 的 P4 画面、旁白、现场声及前两段配乐，比较 119.20–153.15 秒的替换段落。保留原 B 的响度。仅供听审，尚未选定，未接入 Studio 或游戏。
+
 ## 配乐试映 02 · 2026-12-21
 
 [从战场转入航母](https://mastercook777.github.io/skyfront/pv-review/listening/ending.html) · [B2](https://mastercook777.github.io/skyfront/pv-review/listening/ending.html?mix=b2) · [原 B](https://mastercook777.github.io/skyfront/pv-review/listening/ending.html?mix=b)。保留 B 分段与战争配乐。原片尾的凯旋感让故事提前收束。B1 重现航路主题，B2 以持续推进的节奏引向任务。默认从 110 秒开始，切换时维持片时。沿用 P4，前三幕有旁白。仅替换 119.20–153.15 秒的音乐，网页混音含短交叉淡化。试听响度与原 B 匹配。两版待听审，游戏和 Studio 保持原状。

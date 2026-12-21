@@ -1,3 +1,7 @@
+## Campaign PV · Listening room 03
+
+- [Compare B3, B4 and B5 with B](https://mastercook777.github.io/skyfront/pv-review/listening/sky.html) on the P4 carrier sequence. All three keep the first two cues and use new PeriTune excerpts for the crew's departure. Separate music review only.
+
 ## v0.5.441 — Keep the field available through a site update
 
 - The Lifeline PV loads the matching field code and prepares inactive battle styles when the story opens. A deployment during the flight can no longer strand a warmed player at an obsolete late script URL. The field still mounts only at launch.

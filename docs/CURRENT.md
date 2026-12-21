@@ -6,6 +6,10 @@ Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [Priorities](modules/campaign.md) · [D02](https://mastercook777.github.io/skyfront/lifeline-script/d02.html). Checked 11 bilingual cues and 30.1 s target. Pending script review, audio, device testing and Mission 02 refit comparison. D01 archived. Game unchanged.
 
+## PV · departure music review · 2026-12-21
+
+[Listen on P4](https://mastercook777.github.io/skyfront/pv-review/listening/sky.html). B1 and B2 were declined. The crew should feel excited to fly together, unaware of later events. Compare B3 (orchestra), B4 (piano into drums, default) and B5 (electric guitar and violin) with B. Awaiting selection. Production and Studio unchanged.
+
 ## PV · B ending review · 2026-12-21
 
 [Compare B1, B2 and original B](https://mastercook777.github.io/skyfront/pv-review/listening/ending.html). Producer prefers B's sectional approach and Juggernaut. Keep the first two cues. Pathfinder felt like victory too early. Both replacement endings await review on the same P4 picture.
