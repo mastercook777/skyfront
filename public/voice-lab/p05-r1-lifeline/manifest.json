@@ -1,0 +1,513 @@
+{
+  "revision": "P05-R1-LIFELINE",
+  "locale": "en-US",
+  "status": "unapproved audition only",
+  "sha256": {
+    "p05-r1-lifeline/lifeline.part-i.valley.01.escort-clean.mp3": "b2890212b8d123d72363694b09cfa4cdee16f96de93d52c7cadddb3de2c7cf99",
+    "p05-r1-lifeline/lifeline.part-i.valley.01.escort-radio.mp3": "4fa8d4df44a7b921912870213a4bdb3a3f623afb9f6690342d5b8ecec1b146d1",
+    "p05-r1-lifeline/lifeline.part-i.valley.01.cabs-clean.mp3": "a9e45634b14b758d59ac51da4453accc4b5cf4ce345ad008bd7d4300fad940e7",
+    "p05-r1-lifeline/lifeline.part-i.valley.01.cabs-radio.mp3": "a9fddcb79ecef3175e4eafe875122dc31c23836be0c1c76c6be0b74fef71833d",
+    "p05-r1-lifeline/lifeline.part-i.valley.03.stranded-clean.mp3": "54aa793883fed12ac53fd04fe70833e5e40aa0501943fd10a16ad53d2eecd0d5",
+    "p05-r1-lifeline/lifeline.part-i.valley.03.stranded-radio.mp3": "190c69084c4a64a5125d5b5ca28614bd8526ba3b98bc7297493af511a36f2f14",
+    "p05-r1-lifeline/lifeline.part-i.valley.03.call-clean.mp3": "ada2b129f568af3bd7a7ed781ea08a6e8be4515fce86442d9b1546e4a184b9bf",
+    "p05-r1-lifeline/lifeline.part-i.valley.03.call-radio.mp3": "7688c76c5bc286d57ff8247f3ac2c2fb4a804596eddc9134ee3b629ab8e939d7",
+    "p05-r1-lifeline/lifeline.part-i.valley.03.lift-clean.mp3": "f8a54ae464a8254cedc0d9247dfa40953a270bb8594fc531bf38b9d1abc0d3a1",
+    "p05-r1-lifeline/lifeline.part-i.valley.03.lift-radio.mp3": "17a98f2b735a9dd0492ca4a1376b6736ed2739a14e8da1c0b0079d47d11e0b47",
+    "p05-r1-lifeline/lifeline.part-i.valley.04.answer-clean.mp3": "52ac5b8074c2bb5727a267de8dbb9a3115c29d51ce33b11b36cda14f5781f9ec",
+    "p05-r1-lifeline/lifeline.part-i.valley.04.answer-radio.mp3": "89607f8872292e9581302f195db8e402d095ca3c4d87bb62bd22e15aabdb9f63",
+    "p05-r1-lifeline/lifeline.part-i.valley.04.hear-clean.mp3": "43f17ecb4e477dc0a0df0a15472b7ab219ca7551367c8c8e4a1da2ddbcc7fd32",
+    "p05-r1-lifeline/lifeline.part-i.valley.04.hear-radio.mp3": "9f914bcb6afbcff998f113cfd98c93e91367711403de8801838c224951657219",
+    "p05-r1-lifeline/lifeline.part-i.valley.05.sight-clean.mp3": "e5365619a04a82b062d564a655158713e56512fe9dc893caf3308126e4b94fb4",
+    "p05-r1-lifeline/lifeline.part-i.valley.05.sight-radio.mp3": "6290123847dfffc9d1d5fc8bd37d05bb55dc150975c19dc9ed8316e4216eef15",
+    "p05-r1-lifeline/lifeline.part-i.valley.06.trucks-clean.mp3": "8ccfaf473290c1d9ab4307a67f39f49e8ff301245a76c399d12583fcf61405de",
+    "p05-r1-lifeline/lifeline.part-i.valley.06.trucks-radio.mp3": "4a1240c9508eab42fd80b90dba202656063b6b4bbdc8bf226f8c62253e62f17b",
+    "p05-r1-lifeline/lifeline.part-i.valley.08.through-clean.mp3": "acaa4e16a4aa01057bac6d99e84f73bddedbcd3794bb276d02786a4532cebde5",
+    "p05-r1-lifeline/lifeline.part-i.valley.08.through-radio.mp3": "5d4e18754923e28a3c70a8948e1cc2fc67758552894e3dcdedaefae132806bac",
+    "p05-r1-lifeline/lifeline.part-i.valley.08.wave.short-clean.mp3": "6315990181582b4fa88879c8fff99894bbcfebd2a069a901d6371568939b1012",
+    "p05-r1-lifeline/lifeline.part-i.valley.08.wave.short-radio.mp3": "40409fb978f6f9886ed3d19b661b3d4ab151975e159b724385bc83a3ba987da6",
+    "p05-r1-lifeline/lifeline.d02.read-clean.mp3": "79a4d9274b1a0fc165cb65e493b1b7e74b56e19f539d9121c9c159f58c249f81",
+    "p05-r1-lifeline/lifeline.d02.read-radio.mp3": "1213cd299ff7b35aa34db151f8ca8b435a87e4fc58d8cbcd275eca0915855064"
+  },
+  "sourceScript": "c857e1ed5cab18cd3a47feb36c207b8040285b85f2cf91fc1dcc208021cd48d4",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "model_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+  "design": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "designRevision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+  "duncan": "Native General American English-speaking man, 42 years old. Naturally low-mid baritone, gently seasoned with age, grounded resonance and clear consonants. Original English-language science-fiction animation character, a former transport pilot. Speak close to a clean microphone, with no equipment noises or radio filter. Warm easy conversational tone with a light natural grain, unhurried and personable. His pitch lands naturally, and he stays easy to understand under pressure. Performance: Talking quietly to an old friend over the radio. You promised the men you would ask. Understate the concern. Let trucks fall gently.",
+  "radar": "Original character. A civilian-sounding male American radar technician in his early thirties. Clear, lightly nasal mid register, dry and practical, quick informal diction, not a presenter. He is sheltering behind sandbags. Project over distant gunfire but stay calm. Three short thoughts. Speak into a clean close mic without sound effects or distortion.",
+  "filters": {
+    "clean": "highpass=f=70,loudnorm=I=-18:TP=-2:LRA=7",
+    "radio": "highpass=f=300,lowpass=f=3400,acompressor=threshold=0.12:ratio=3,loudnorm=I=-18:TP=-2:LRA=7"
+  },
+  "masterHashes": {
+    "Ash": "c4e99ad610d07600c7b15b92c0430a63391139bb7c21938b3a2580aab4d41f55",
+    "Rose": "c93d69a8a90c66462c323026cdac6154d69f6837ad52dca25995be228f479202",
+    "Duncan": "958e8c34f1ce670b5e3511661f8362cb6dd7ce0c1e31e408dd701f8aa2e87b89",
+    "Highwatch": "5c63ab1c8157c5455059d0bc8b9b40c01f024399af939e0c7521a0bd98f1a6d6"
+  },
+  "guides": {
+    "op.hq.attack.alt": {
+      "runtimeId": "op.hq.attack.alt",
+      "take": "op.hq.attack.alt.r5j",
+      "text": "Enemy forces are hitting our HQ!",
+      "files": {
+        "clean": {
+          "path": "clean/19-op.hq.attack.alt.mp3",
+          "sha256": "4aa0a29c452b41a4887e018f9ea608df138b36a3ff9332106876115b1153a341"
+        },
+        "radio": {
+          "path": "radio/19-op.hq.attack.alt.mp3",
+          "sha256": "de9474f96ac2956ccee735c5fea483900e8c766efe331af097b36a2a30e00dc6"
+        }
+      }
+    },
+    "op.arrival": {
+      "runtimeId": "op.arrival",
+      "take": "op.arrival.c2",
+      "text": "Secure the outposts. Push toward enemy HQ.",
+      "files": {
+        "clean": {
+          "path": "clean/03-op.arrival.mp3",
+          "sha256": "f79f4d0dd07b7486e1d7c31c0db8d31cbce7fe9e26c18075dfb276b519abcb8f"
+        },
+        "radio": {
+          "path": "radio/03-op.arrival.mp3",
+          "sha256": "923a084839694a2c26b90a9a1675677f3853018085ff2ac6c11342dbdfddc342"
+        }
+      }
+    },
+    "op.victory": {
+      "runtimeId": "op.victory",
+      "take": "op.victory.r5c",
+      "text": "Mission complete. We did it!",
+      "files": {
+        "clean": {
+          "path": "clean/09-op.victory.mp3",
+          "sha256": "c3161033d1c689c6bcf4c61a762cb82f37d0579865d3cd11319922130674edc3"
+        },
+        "radio": {
+          "path": "radio/09-op.victory.mp3",
+          "sha256": "42a09a5556f0cdd111846201acb772f8d9af0f06be9c52e67fd12cf9e0602621"
+        }
+      }
+    },
+    "pilot.victory": {
+      "runtimeId": "pilot.victory",
+      "take": "pilot.victory",
+      "text": "Nice work, everyone. Let's head home.",
+      "files": {
+        "clean": {
+          "path": "clean/10-pilot.victory.mp3",
+          "sha256": "6c2076182f21aaf8cb8333f22ff0dc02bc4a075b94e81aaa03a86a7607119db4"
+        },
+        "radio": {
+          "path": "radio/10-pilot.victory.mp3",
+          "sha256": "3e539442f20fcff063544275def0591e40d5528c80b10217470155e80d4d5233"
+        }
+      }
+    }
+  },
+  "diagnostics": {
+    "lifeline.part-i.valley.01.escort": {
+      "selected": {
+        "seed": 510031,
+        "guide": "op.hq.attack.alt",
+        "heard": "They hit the escort. Those trucks are sitting ducks.",
+        "seconds": 2.87,
+        "similarities": {
+          "Ash": 0.9569,
+          "Rose": 0.9816,
+          "Duncan": 0.9297
+        },
+        "transcriptMatch": true,
+        "score": -0.9189
+      },
+      "attempts": [
+        {
+          "seed": 510031,
+          "guide": "op.hq.attack.alt",
+          "heard": "They hit the escort. Those trucks are sitting ducks.",
+          "seconds": 2.87,
+          "similarities": {
+            "Ash": 0.9569,
+            "Rose": 0.9816,
+            "Duncan": 0.9297
+          },
+          "transcriptMatch": true,
+          "score": -0.9189
+        }
+      ]
+    },
+    "lifeline.part-i.valley.01.cabs": {
+      "selected": {
+        "seed": 510062,
+        "guide": "master",
+        "heard": "Heads down, fellas. I've got you.",
+        "seconds": 1.827,
+        "similarities": {
+          "Ash": 0.9875,
+          "Rose": 0.9567,
+          "Duncan": 0.9561
+        },
+        "transcriptMatch": true,
+        "score": -0.8786
+      },
+      "attempts": [
+        {
+          "seed": 510062,
+          "guide": "master",
+          "heard": "Heads down, fellas. I've got you.",
+          "seconds": 1.827,
+          "similarities": {
+            "Ash": 0.9875,
+            "Rose": 0.9567,
+            "Duncan": 0.9561
+          },
+          "transcriptMatch": true,
+          "score": -0.8786
+        }
+      ]
+    },
+    "lifeline.part-i.valley.03.stranded": {
+      "selected": {
+        "seed": 51233,
+        "guide": "VoiceDesign",
+        "heard": "I watch here, three of us, no way down.",
+        "seconds": 2.922,
+        "similarities": {
+          "Ash": 0.9623,
+          "Rose": 0.9385,
+          "Duncan": 0.9644
+        },
+        "transcriptMatch": false,
+        "score": 0.2509
+      },
+      "attempts": [
+        {
+          "seed": 51233,
+          "guide": "VoiceDesign",
+          "heard": "I watch here, three of us, no way down.",
+          "seconds": 2.922,
+          "similarities": {
+            "Ash": 0.9623,
+            "Rose": 0.9385,
+            "Duncan": 0.9644
+          },
+          "transcriptMatch": false,
+          "score": 0.2509
+        },
+        {
+          "seed": 51937,
+          "guide": "VoiceDesign",
+          "heard": "High watch here. Three of us. No way down.",
+          "seconds": 3.512,
+          "similarities": {
+            "Ash": 0.9658,
+            "Rose": 0.9524,
+            "Duncan": 0.9665
+          },
+          "transcriptMatch": true,
+          "score": 0.8747
+        }
+      ]
+    },
+    "lifeline.part-i.valley.03.call": {
+      "selected": {
+        "seed": 510124,
+        "guide": "op.arrival",
+        "heard": "East Freight, do you read?",
+        "seconds": 1.347,
+        "similarities": {
+          "Ash": 0.9518,
+          "Rose": 0.9739,
+          "Duncan": 0.9266,
+          "Highwatch": 0.9305
+        },
+        "transcriptMatch": true,
+        "score": -0.8118
+      },
+      "attempts": [
+        {
+          "seed": 510124,
+          "guide": "op.arrival",
+          "heard": "East Freight, do you read?",
+          "seconds": 1.347,
+          "similarities": {
+            "Ash": 0.9518,
+            "Rose": 0.9739,
+            "Duncan": 0.9266,
+            "Highwatch": 0.9305
+          },
+          "transcriptMatch": true,
+          "score": -0.8118
+        }
+      ]
+    },
+    "lifeline.part-i.valley.03.lift": {
+      "selected": {
+        "seed": 510155,
+        "guide": "master",
+        "heard": "Give us a lift. I'll answer you from there.",
+        "seconds": 2.08,
+        "similarities": {
+          "Ash": 0.9628,
+          "Rose": 0.9387,
+          "Duncan": 0.963,
+          "Highwatch": 0.9872
+        },
+        "transcriptMatch": true,
+        "score": -0.7744
+      },
+      "attempts": [
+        {
+          "seed": 510155,
+          "guide": "master",
+          "heard": "Give us a lift. I'll answer you from there.",
+          "seconds": 2.08,
+          "similarities": {
+            "Ash": 0.9628,
+            "Rose": 0.9387,
+            "Duncan": 0.963,
+            "Highwatch": 0.9872
+          },
+          "transcriptMatch": true,
+          "score": -0.7744
+        }
+      ]
+    },
+    "lifeline.part-i.valley.04.answer": {
+      "selected": {
+        "seed": 510186,
+        "guide": "master",
+        "heard": "East Freight to Rose. How do you read me?",
+        "seconds": 2.48,
+        "similarities": {
+          "Ash": 0.9652,
+          "Rose": 0.9465,
+          "Duncan": 0.9625,
+          "Highwatch": 0.9804
+        },
+        "transcriptMatch": true,
+        "score": -0.9196
+      },
+      "attempts": [
+        {
+          "seed": 510186,
+          "guide": "master",
+          "heard": "East Freight to Rose. How do you read me?",
+          "seconds": 2.48,
+          "similarities": {
+            "Ash": 0.9652,
+            "Rose": 0.9465,
+            "Duncan": 0.9625,
+            "Highwatch": 0.9804
+          },
+          "transcriptMatch": true,
+          "score": -0.9196
+        }
+      ]
+    },
+    "lifeline.part-i.valley.04.hear": {
+      "selected": {
+        "seed": 510217,
+        "guide": "op.victory",
+        "heard": "Loud and clear, East Freight.",
+        "seconds": 2.128,
+        "similarities": {
+          "Ash": 0.9539,
+          "Rose": 0.9804,
+          "Duncan": 0.9308,
+          "Highwatch": 0.9367
+        },
+        "transcriptMatch": true,
+        "score": -0.8717
+      },
+      "attempts": [
+        {
+          "seed": 510217,
+          "guide": "op.victory",
+          "heard": "Loud and clear, East Freight.",
+          "seconds": 2.128,
+          "similarities": {
+            "Ash": 0.9539,
+            "Rose": 0.9804,
+            "Duncan": 0.9308,
+            "Highwatch": 0.9367
+          },
+          "transcriptMatch": true,
+          "score": -0.8717
+        }
+      ]
+    },
+    "lifeline.part-i.valley.05.sight": {
+      "selected": {
+        "seed": 510250,
+        "guide": "pilot.victory",
+        "heard": "Easy. Six. I've got room for all three.",
+        "seconds": 2.63,
+        "similarities": {
+          "Ash": 0.9852,
+          "Rose": 0.9596,
+          "Duncan": 0.9545,
+          "Highwatch": 0.9602
+        },
+        "transcriptMatch": true,
+        "score": -0.9225
+      },
+      "attempts": [
+        {
+          "seed": 510248,
+          "guide": "pilot.victory",
+          "heard": "Easy. Six. I've got room for all three.",
+          "seconds": 3.072,
+          "similarities": {
+            "Ash": 0.9827,
+            "Rose": 0.9578,
+            "Duncan": 0.9533,
+            "Highwatch": 0.956
+          },
+          "transcriptMatch": true,
+          "score": 0.0038
+        },
+        {
+          "seed": 510249,
+          "guide": "master",
+          "heard": "Easy. Six. I've got room for all three.",
+          "seconds": 2.716,
+          "similarities": {
+            "Ash": 0.9864,
+            "Rose": 0.9623,
+            "Duncan": 0.9538,
+            "Highwatch": 0.9561
+          },
+          "transcriptMatch": true,
+          "score": -0.744
+        },
+        {
+          "seed": 510250,
+          "guide": "pilot.victory",
+          "heard": "Easy. Six. I've got room for all three.",
+          "seconds": 2.63,
+          "similarities": {
+            "Ash": 0.9852,
+            "Rose": 0.9596,
+            "Duncan": 0.9545,
+            "Highwatch": 0.9602
+          },
+          "transcriptMatch": true,
+          "score": -0.9225
+        }
+      ]
+    },
+    "lifeline.part-i.valley.06.trucks": {
+      "selected": {
+        "seed": 23207,
+        "guide": "VoiceDesign",
+        "heard": "Ash, my guys keep asking about those trucks.",
+        "seconds": 3.179,
+        "similarities": {
+          "Ash": 0.9613,
+          "Rose": 0.9346,
+          "Duncan": 0.9627,
+          "Highwatch": 0.9549
+        },
+        "transcriptMatch": true,
+        "score": -0.5886
+      },
+      "attempts": [
+        {
+          "seed": 23207,
+          "guide": "VoiceDesign",
+          "heard": "Ash, my guys keep asking about those trucks.",
+          "seconds": 3.179,
+          "similarities": {
+            "Ash": 0.9613,
+            "Rose": 0.9346,
+            "Duncan": 0.9627,
+            "Highwatch": 0.9549
+          },
+          "transcriptMatch": true,
+          "score": -0.5886
+        },
+        {
+          "seed": 24204,
+          "guide": "VoiceDesign",
+          "heard": "Ash, my guys keep asking about those trucks.",
+          "seconds": 3.505,
+          "similarities": {
+            "Ash": 0.9524,
+            "Rose": 0.9352,
+            "Duncan": 0.9631,
+            "Highwatch": 0.9545
+          },
+          "transcriptMatch": true,
+          "score": 0.0923
+        }
+      ]
+    },
+    "lifeline.part-i.valley.08.through": {
+      "selected": {
+        "seed": 510310,
+        "guide": "pilot.victory",
+        "heard": "Tell them the first ones across.",
+        "seconds": 1.478,
+        "similarities": {
+          "Ash": 0.9801,
+          "Rose": 0.9525,
+          "Duncan": 0.9557,
+          "Highwatch": 0.9583
+        },
+        "transcriptMatch": true,
+        "score": -0.8429
+      },
+      "attempts": [
+        {
+          "seed": 510310,
+          "guide": "pilot.victory",
+          "heard": "Tell them the first ones across.",
+          "seconds": 1.478,
+          "similarities": {
+            "Ash": 0.9801,
+            "Rose": 0.9525,
+            "Duncan": 0.9557,
+            "Highwatch": 0.9583
+          },
+          "transcriptMatch": true,
+          "score": -0.8429
+        }
+      ]
+    },
+    "lifeline.part-i.valley.08.wave.short": {
+      "selected": {
+        "seed": 510341,
+        "guide": "op.victory",
+        "heard": "Look at the drivers, Ash. They're waving at you.",
+        "seconds": 3.072,
+        "similarities": {
+          "Ash": 0.959,
+          "Rose": 0.9847,
+          "Duncan": 0.94,
+          "Highwatch": 0.944
+        },
+        "transcriptMatch": true,
+        "score": -0.8342
+      },
+      "attempts": [
+        {
+          "seed": 510341,
+          "guide": "op.victory",
+          "heard": "Look at the drivers, Ash. They're waving at you.",
+          "seconds": 3.072,
+          "similarities": {
+            "Ash": 0.959,
+            "Rose": 0.9847,
+            "Duncan": 0.94,
+            "Highwatch": 0.944
+          },
+          "transcriptMatch": true,
+          "score": -0.8342
+        }
+      ]
+    }
+  }
+}

@@ -10268,6 +10268,480 @@
         "p04-r15-ash-airway/report.json": "d3e8e9fde8b546f359c8df3ea8a1dcf69b67435e3b09e8d6ef4fd2fde7c285a7"
       },
       "publishedAt": "2026-12-21T02:31:44.012128+00:00"
+    },
+    {
+      "version": {
+        "id": "P05-R1-LIFELINE",
+        "label": "生命线 D02 · 红桥河谷 · 11 句与整段连听",
+        "archive": "p05-r1-lifeline/",
+        "report": "p05-r1-lifeline/report.json",
+        "run": 50714900548,
+        "items": [
+          {
+            "role": "pilot",
+            "voice": "ALL",
+            "voiceLabel": "00 · 全员连听",
+            "style": "D02 · 11 句",
+            "scene": "read",
+            "sceneLabel": "全关对白连听",
+            "text": "Lifeline / Red Span · Full radio read",
+            "direction": "停顿压缩，仅供对白审听。",
+            "identity": "Ensemble",
+            "maxSeconds": 130,
+            "wall": 0,
+            "timeline": [
+              {
+                "id": "lifeline.part-i.valley.01.escort",
+                "start": 0.2,
+                "end": 3.07
+              },
+              {
+                "id": "lifeline.part-i.valley.01.cabs",
+                "start": 3.34,
+                "end": 5.167
+              },
+              {
+                "id": "lifeline.part-i.valley.03.stranded",
+                "start": 6.427,
+                "end": 9.349
+              },
+              {
+                "id": "lifeline.part-i.valley.03.call",
+                "start": 10.209,
+                "end": 11.556
+              },
+              {
+                "id": "lifeline.part-i.valley.03.lift",
+                "start": 12.636,
+                "end": 14.716
+              },
+              {
+                "id": "lifeline.part-i.valley.04.answer",
+                "start": 16.566,
+                "end": 19.046
+              },
+              {
+                "id": "lifeline.part-i.valley.04.hear",
+                "start": 19.406,
+                "end": 21.534
+              },
+              {
+                "id": "lifeline.part-i.valley.05.sight",
+                "start": 22.914,
+                "end": 25.544
+              },
+              {
+                "id": "lifeline.part-i.valley.06.trucks",
+                "start": 26.904,
+                "end": 30.084
+              },
+              {
+                "id": "lifeline.part-i.valley.08.through",
+                "start": 31.904,
+                "end": 33.382
+              },
+              {
+                "id": "lifeline.part-i.valley.08.wave.short",
+                "start": 34.032,
+                "end": 37.104
+              }
+            ],
+            "id": "lifeline.d02.read",
+            "files": {
+              "clean": "p05-r1-lifeline/lifeline.d02.read-clean.mp3",
+              "radio": "p05-r1-lifeline/lifeline.d02.read-radio.mp3"
+            },
+            "seconds": 37.104,
+            "encoded_seconds": {
+              "clean": 37.152,
+              "radio": 37.152
+            },
+            "wav_sha256": "30e0cb7707ef255283b6ddfc4463d500122450b31ad378642b32bf9e4c7d4b23",
+            "source_revision": "P05-R1-LIFELINE"
+          },
+          {
+            "role": "operator",
+            "voice": "Rose",
+            "voiceLabel": "01 · Rose",
+            "style": "西岸",
+            "scene": "01.escort",
+            "sceneLabel": "西岸",
+            "text": "They hit the escort. Those trucks are sitting ducks.",
+            "translation": "护卫车中弹了。那一排卡车全成了活靶子。",
+            "shortText": "护卫车中弹了。那一排卡车全成了活靶子。",
+            "direction": "瞄见车队暴露。第二句比第一句急。",
+            "identity": "Rose",
+            "maxSeconds": 9,
+            "targetSeconds": 3.2,
+            "wall": 20.74,
+            "transcript": "They hit the escort. Those trucks are sitting ducks.",
+            "seed": 510031,
+            "speaker": "Rose",
+            "locale": "en-US",
+            "id": "lifeline.part-i.valley.01.escort",
+            "files": {
+              "clean": "p05-r1-lifeline/lifeline.part-i.valley.01.escort-clean.mp3",
+              "radio": "p05-r1-lifeline/lifeline.part-i.valley.01.escort-radio.mp3"
+            },
+            "seconds": 2.87,
+            "encoded_seconds": {
+              "clean": 2.928,
+              "radio": 2.928
+            },
+            "wav_sha256": "88c89d54e2d1c8d14223e400b828afd0929fe95acbcd70992498879d098d29a4",
+            "source_revision": "P05-R1-LIFELINE"
+          },
+          {
+            "role": "pilot",
+            "voice": "Ash",
+            "voiceLabel": "02 · Ash",
+            "style": "西岸",
+            "scene": "01.cabs",
+            "sceneLabel": "西岸",
+            "text": "Heads down, fellas. I've got you.",
+            "translation": "伙计们，趴低点。我来掩护。",
+            "shortText": "伙计们，趴低点。我来掩护。",
+            "direction": "战机掠过车队，有把握护住他们。",
+            "identity": "Ash",
+            "maxSeconds": 9,
+            "targetSeconds": 2.4,
+            "wall": 13.19,
+            "transcript": "Heads down, fellas. I've got you.",
+            "seed": 510062,
+            "speaker": "Ash",
+            "locale": "en-US",
+            "id": "lifeline.part-i.valley.01.cabs",
+            "files": {
+              "clean": "p05-r1-lifeline/lifeline.part-i.valley.01.cabs-clean.mp3",
+              "radio": "p05-r1-lifeline/lifeline.part-i.valley.01.cabs-radio.mp3"
+            },
+            "seconds": 1.827,
+            "encoded_seconds": {
+              "clean": 1.896,
+              "radio": 1.896
+            },
+            "wav_sha256": "8a073f9489dcc1643bd741f89a4e8c1195d78b90d16e6258def433bc20b399cf",
+            "source_revision": "P05-R1-LIFELINE"
+          },
+          {
+            "role": "pilot",
+            "voice": "Highwatch",
+            "voiceLabel": "03 · Highwatch",
+            "style": "断桥",
+            "scene": "03.stranded",
+            "sceneLabel": "断桥",
+            "text": "Highwatch here. Three of us. No way down.",
+            "translation": "这里是雷达高地。我们三个，下不去了。",
+            "shortText": "这里是雷达高地。我们三个，下不去了。",
+            "direction": "隔着碎石声报人数，短句，有点喘。",
+            "identity": "Highwatch",
+            "maxSeconds": 9,
+            "targetSeconds": 2.8,
+            "wall": 2.13,
+            "transcript": "I watch here, three of us, no way down.",
+            "seed": 51233,
+            "speaker": "Highwatch",
+            "locale": "en-US",
+            "id": "lifeline.part-i.valley.03.stranded",
+            "files": {
+              "clean": "p05-r1-lifeline/lifeline.part-i.valley.03.stranded-clean.mp3",
+              "radio": "p05-r1-lifeline/lifeline.part-i.valley.03.stranded-radio.mp3"
+            },
+            "seconds": 2.922,
+            "encoded_seconds": {
+              "clean": 2.976,
+              "radio": 2.976
+            },
+            "wav_sha256": "5c63ab1c8157c5455059d0bc8b9b40c01f024399af939e0c7521a0bd98f1a6d6",
+            "source_revision": "P05-R1-LIFELINE"
+          },
+          {
+            "role": "operator",
+            "voice": "Rose",
+            "voiceLabel": "04 · Rose",
+            "style": "呼叫货站",
+            "scene": "03.call",
+            "sceneLabel": "呼叫货站",
+            "text": "East Freight, do you read?",
+            "translation": "东货站，听得到吗？",
+            "shortText": "东货站，听得到吗？",
+            "direction": "试着联系另一个台站，留出回答的空隙。",
+            "identity": "Rose",
+            "maxSeconds": 9,
+            "targetSeconds": 2.2,
+            "wall": 11.75,
+            "transcript": "East Freight, do you read?",
+            "seed": 510124,
+            "speaker": "Rose",
+            "locale": "en-US",
+            "id": "lifeline.part-i.valley.03.call",
+            "files": {
+              "clean": "p05-r1-lifeline/lifeline.part-i.valley.03.call-clean.mp3",
+              "radio": "p05-r1-lifeline/lifeline.part-i.valley.03.call-radio.mp3"
+            },
+            "seconds": 1.347,
+            "encoded_seconds": {
+              "clean": 1.416,
+              "radio": 1.416
+            },
+            "wav_sha256": "8141191bc0e57810d8c3110ddfca32e156e6cbc6826444700c50d8663340268a",
+            "source_revision": "P05-R1-LIFELINE"
+          },
+          {
+            "role": "pilot",
+            "voice": "Highwatch",
+            "voiceLabel": "05 · Highwatch",
+            "style": "接人",
+            "scene": "03.lift",
+            "sceneLabel": "接人",
+            "text": "Give us a lift. I'll answer you from there.",
+            "translation": "捎我们一程吧。到了那边，我给你回话。",
+            "shortText": "捎我们一程吧。到了那边，我给你回话。",
+            "direction": "抢在安静中接话，自己提出去守货站。",
+            "identity": "Highwatch",
+            "maxSeconds": 9,
+            "targetSeconds": 3.2,
+            "wall": 14.55,
+            "transcript": "Give us a lift. I'll answer you from there.",
+            "seed": 510155,
+            "speaker": "Highwatch",
+            "locale": "en-US",
+            "id": "lifeline.part-i.valley.03.lift",
+            "files": {
+              "clean": "p05-r1-lifeline/lifeline.part-i.valley.03.lift-clean.mp3",
+              "radio": "p05-r1-lifeline/lifeline.part-i.valley.03.lift-radio.mp3"
+            },
+            "seconds": 2.08,
+            "encoded_seconds": {
+              "clean": 2.136,
+              "radio": 2.136
+            },
+            "wav_sha256": "1c57743a0b31ee96379a873e9a4083f02a70e8dfc6bfa01d400e383bfd0d0634",
+            "source_revision": "P05-R1-LIFELINE"
+          },
+          {
+            "role": "pilot",
+            "voice": "Highwatch",
+            "voiceLabel": "06 · Highwatch",
+            "style": "货站通电",
+            "scene": "04.answer",
+            "sceneLabel": "货站通电",
+            "text": "East Freight to Rose. How do you read me?",
+            "translation": "东货站呼叫罗丝。听得清吗？",
+            "shortText": "东货站呼叫罗丝。听得清吗？",
+            "direction": "在另一头回应，正式地试一次新电台。",
+            "identity": "Highwatch",
+            "maxSeconds": 9,
+            "targetSeconds": 2.8,
+            "wall": 16.78,
+            "transcript": "East Freight to Rose. How do you read me?",
+            "seed": 510186,
+            "speaker": "Highwatch",
+            "locale": "en-US",
+            "id": "lifeline.part-i.valley.04.answer",
+            "files": {
+              "clean": "p05-r1-lifeline/lifeline.part-i.valley.04.answer-clean.mp3",
+              "radio": "p05-r1-lifeline/lifeline.part-i.valley.04.answer-radio.mp3"
+            },
+            "seconds": 2.48,
+            "encoded_seconds": {
+              "clean": 2.544,
+              "radio": 2.544
+            },
+            "wav_sha256": "b1efb0f05b447d96933d7b2b4489740501ada9c3a89f78a95e8ef77b7d8e6101",
+            "source_revision": "P05-R1-LIFELINE"
+          },
+          {
+            "role": "operator",
+            "voice": "Rose",
+            "voiceLabel": "07 · Rose",
+            "style": "货站通电",
+            "scene": "04.hear",
+            "sceneLabel": "货站通电",
+            "text": "Loud and clear, East Freight.",
+            "translation": "非常清楚，东货站。",
+            "shortText": "非常清楚，东货站。",
+            "direction": "认出了声音，笑意收在呼号里。",
+            "identity": "Rose",
+            "maxSeconds": 9,
+            "targetSeconds": 2.7,
+            "wall": 14.95,
+            "transcript": "Loud and clear, East Freight.",
+            "seed": 510217,
+            "speaker": "Rose",
+            "locale": "en-US",
+            "id": "lifeline.part-i.valley.04.hear",
+            "files": {
+              "clean": "p05-r1-lifeline/lifeline.part-i.valley.04.hear-clean.mp3",
+              "radio": "p05-r1-lifeline/lifeline.part-i.valley.04.hear-radio.mp3"
+            },
+            "seconds": 2.128,
+            "encoded_seconds": {
+              "clean": 2.184,
+              "radio": 2.184
+            },
+            "wav_sha256": "538bf2ace4116aa20e0d83251673d8e01924e63ebd9937421e4943db0eeda9d4",
+            "source_revision": "P05-R1-LIFELINE"
+          },
+          {
+            "role": "pilot",
+            "voice": "Ash",
+            "voiceLabel": "08 · Ash",
+            "style": "机尾",
+            "scene": "05.sight",
+            "sceneLabel": "机尾",
+            "text": "Easy, Six. I've got room for all three.",
+            "translation": "六号，慢点儿。你们三个都坐得下。",
+            "shortText": "六号，慢点儿。你们三个都坐得下。",
+            "direction": "压低声音，别让搀着同伴的人着急。",
+            "identity": "Ash",
+            "maxSeconds": 9,
+            "targetSeconds": 2.6,
+            "wall": 56.62,
+            "transcript": "Easy. Six. I've got room for all three.",
+            "seed": 510250,
+            "speaker": "Ash",
+            "locale": "en-US",
+            "id": "lifeline.part-i.valley.05.sight",
+            "files": {
+              "clean": "p05-r1-lifeline/lifeline.part-i.valley.05.sight-clean.mp3",
+              "radio": "p05-r1-lifeline/lifeline.part-i.valley.05.sight-radio.mp3"
+            },
+            "seconds": 2.63,
+            "encoded_seconds": {
+              "clean": 2.688,
+              "radio": 2.688
+            },
+            "wav_sha256": "0851240c8525f0bc853809856f655b117a88d28d4c22b2dc2244cbcac49400dd",
+            "source_revision": "P05-R1-LIFELINE"
+          },
+          {
+            "role": "pilot",
+            "voice": "Duncan",
+            "voiceLabel": "09 · Duncan",
+            "style": "山口",
+            "scene": "06.trucks",
+            "sceneLabel": "山口",
+            "text": "Ash, my guys keep asking about those trucks.",
+            "translation": "阿什，我这边的人一直在打听那批车。",
+            "shortText": "阿什，我这边的人一直在打听那批车。",
+            "direction": "替身边的人问一句，担心藏在话里。",
+            "identity": "Duncan",
+            "maxSeconds": 9,
+            "targetSeconds": 3.0,
+            "wall": 1.69,
+            "transcript": "Ash, my guys keep asking about those trucks.",
+            "seed": 23207,
+            "speaker": "Duncan",
+            "locale": "en-US",
+            "id": "lifeline.part-i.valley.06.trucks",
+            "files": {
+              "clean": "p05-r1-lifeline/lifeline.part-i.valley.06.trucks-clean.mp3",
+              "radio": "p05-r1-lifeline/lifeline.part-i.valley.06.trucks-radio.mp3"
+            },
+            "seconds": 3.179,
+            "encoded_seconds": {
+              "clean": 3.24,
+              "radio": 3.24
+            },
+            "wav_sha256": "3bf8f22748eecaa637026a07d4fa265780f0733e8d77cbe339d87ad0379e7a17",
+            "source_revision": "P05-R1-LIFELINE"
+          },
+          {
+            "role": "pilot",
+            "voice": "Ash",
+            "voiceLabel": "10 · Ash",
+            "style": "过桥",
+            "scene": "08.through",
+            "sceneLabel": "过桥",
+            "text": "Tell 'em the first one's across.",
+            "translation": "跟大伙儿说，头车过桥了。",
+            "shortText": "跟大伙儿说，头车过桥了。",
+            "direction": "向山口的战友报个好消息。",
+            "identity": "Ash",
+            "maxSeconds": 9,
+            "targetSeconds": 2.2,
+            "wall": 12.55,
+            "transcript": "Tell them the first ones across.",
+            "seed": 510310,
+            "speaker": "Ash",
+            "locale": "en-US",
+            "id": "lifeline.part-i.valley.08.through",
+            "files": {
+              "clean": "p05-r1-lifeline/lifeline.part-i.valley.08.through-clean.mp3",
+              "radio": "p05-r1-lifeline/lifeline.part-i.valley.08.through-radio.mp3"
+            },
+            "seconds": 1.478,
+            "encoded_seconds": {
+              "clean": 1.536,
+              "radio": 1.536
+            },
+            "wav_sha256": "33307399cfb2af3471f349a490cb54853a3c317986bdb198d544b3853a04dfb1",
+            "source_revision": "P05-R1-LIFELINE"
+          },
+          {
+            "role": "operator",
+            "voice": "Rose",
+            "voiceLabel": "11 · Rose",
+            "style": "过桥",
+            "scene": "08.wave.short",
+            "sceneLabel": "过桥",
+            "text": "Look at the drivers, Ash. They're waving at you.",
+            "translation": "阿什，看那些司机。他们在向你挥手。",
+            "shortText": "阿什，看那些司机。他们在向你挥手。",
+            "direction": "被司机逗笑，提醒 Ash 往下看。",
+            "identity": "Rose",
+            "maxSeconds": 9,
+            "targetSeconds": 3.0,
+            "wall": 20.55,
+            "transcript": "Look at the drivers, Ash. They're waving at you.",
+            "seed": 510341,
+            "speaker": "Rose",
+            "locale": "en-US",
+            "id": "lifeline.part-i.valley.08.wave.short",
+            "files": {
+              "clean": "p05-r1-lifeline/lifeline.part-i.valley.08.wave.short-clean.mp3",
+              "radio": "p05-r1-lifeline/lifeline.part-i.valley.08.wave.short-radio.mp3"
+            },
+            "seconds": 3.072,
+            "encoded_seconds": {
+              "clean": 3.144,
+              "radio": 3.144
+            },
+            "wav_sha256": "48aff380c334fecf3dcc8dcfde8f7f7d638157f52e0046d9b18614318e37dc99",
+            "source_revision": "P05-R1-LIFELINE"
+          }
+        ]
+      },
+      "assets": {
+        "p05-r1-lifeline/lifeline.d02.read-clean.mp3": "79a4d9274b1a0fc165cb65e493b1b7e74b56e19f539d9121c9c159f58c249f81",
+        "p05-r1-lifeline/lifeline.d02.read-radio.mp3": "1213cd299ff7b35aa34db151f8ca8b435a87e4fc58d8cbcd275eca0915855064",
+        "p05-r1-lifeline/lifeline.part-i.valley.01.cabs-clean.mp3": "a9e45634b14b758d59ac51da4453accc4b5cf4ce345ad008bd7d4300fad940e7",
+        "p05-r1-lifeline/lifeline.part-i.valley.01.cabs-radio.mp3": "a9fddcb79ecef3175e4eafe875122dc31c23836be0c1c76c6be0b74fef71833d",
+        "p05-r1-lifeline/lifeline.part-i.valley.01.escort-clean.mp3": "b2890212b8d123d72363694b09cfa4cdee16f96de93d52c7cadddb3de2c7cf99",
+        "p05-r1-lifeline/lifeline.part-i.valley.01.escort-radio.mp3": "4fa8d4df44a7b921912870213a4bdb3a3f623afb9f6690342d5b8ecec1b146d1",
+        "p05-r1-lifeline/lifeline.part-i.valley.03.call-clean.mp3": "ada2b129f568af3bd7a7ed781ea08a6e8be4515fce86442d9b1546e4a184b9bf",
+        "p05-r1-lifeline/lifeline.part-i.valley.03.call-radio.mp3": "7688c76c5bc286d57ff8247f3ac2c2fb4a804596eddc9134ee3b629ab8e939d7",
+        "p05-r1-lifeline/lifeline.part-i.valley.03.lift-clean.mp3": "f8a54ae464a8254cedc0d9247dfa40953a270bb8594fc531bf38b9d1abc0d3a1",
+        "p05-r1-lifeline/lifeline.part-i.valley.03.lift-radio.mp3": "17a98f2b735a9dd0492ca4a1376b6736ed2739a14e8da1c0b0079d47d11e0b47",
+        "p05-r1-lifeline/lifeline.part-i.valley.03.stranded-clean.mp3": "54aa793883fed12ac53fd04fe70833e5e40aa0501943fd10a16ad53d2eecd0d5",
+        "p05-r1-lifeline/lifeline.part-i.valley.03.stranded-radio.mp3": "190c69084c4a64a5125d5b5ca28614bd8526ba3b98bc7297493af511a36f2f14",
+        "p05-r1-lifeline/lifeline.part-i.valley.04.answer-clean.mp3": "52ac5b8074c2bb5727a267de8dbb9a3115c29d51ce33b11b36cda14f5781f9ec",
+        "p05-r1-lifeline/lifeline.part-i.valley.04.answer-radio.mp3": "89607f8872292e9581302f195db8e402d095ca3c4d87bb62bd22e15aabdb9f63",
+        "p05-r1-lifeline/lifeline.part-i.valley.04.hear-clean.mp3": "43f17ecb4e477dc0a0df0a15472b7ab219ca7551367c8c8e4a1da2ddbcc7fd32",
+        "p05-r1-lifeline/lifeline.part-i.valley.04.hear-radio.mp3": "9f914bcb6afbcff998f113cfd98c93e91367711403de8801838c224951657219",
+        "p05-r1-lifeline/lifeline.part-i.valley.05.sight-clean.mp3": "e5365619a04a82b062d564a655158713e56512fe9dc893caf3308126e4b94fb4",
+        "p05-r1-lifeline/lifeline.part-i.valley.05.sight-radio.mp3": "6290123847dfffc9d1d5fc8bd37d05bb55dc150975c19dc9ed8316e4216eef15",
+        "p05-r1-lifeline/lifeline.part-i.valley.06.trucks-clean.mp3": "8ccfaf473290c1d9ab4307a67f39f49e8ff301245a76c399d12583fcf61405de",
+        "p05-r1-lifeline/lifeline.part-i.valley.06.trucks-radio.mp3": "4a1240c9508eab42fd80b90dba202656063b6b4bbdc8bf226f8c62253e62f17b",
+        "p05-r1-lifeline/lifeline.part-i.valley.08.through-clean.mp3": "acaa4e16a4aa01057bac6d99e84f73bddedbcd3794bb276d02786a4532cebde5",
+        "p05-r1-lifeline/lifeline.part-i.valley.08.through-radio.mp3": "5d4e18754923e28a3c70a8948e1cc2fc67758552894e3dcdedaefae132806bac",
+        "p05-r1-lifeline/lifeline.part-i.valley.08.wave.short-clean.mp3": "6315990181582b4fa88879c8fff99894bbcfebd2a069a901d6371568939b1012",
+        "p05-r1-lifeline/lifeline.part-i.valley.08.wave.short-radio.mp3": "40409fb978f6f9886ed3d19b661b3d4ab151975e159b724385bc83a3ba987da6",
+        "p05-r1-lifeline/manifest.json": "2acc61cb3e203dc03a8decb6b210837934f09566b523bb1f33fa05e1f1b7c157",
+        "p05-r1-lifeline/report.json": "9593b1032ecec833929e514144388586c8ce91e391920dc0bf872bed06b27448"
+      },
+      "publishedAt": "2026-12-21T02:39:02.759611+00:00"
     }
   ]
 }
