@@ -6,6 +6,10 @@
 
 制作人已于 2026-12-21 授权后续 PV 试听版自动推送。核对曲目授权、署名与声画同步后，沿用独立审片入口推送至 main，验证 GitHub Pages 实际播放并交付直达链接，无需逐版确认。保留原版对照，正式游戏与 Studio 采用哪一版仍由制作人选定。
 
+## 第七幕 R22 · 部分录音通过 · 2026-12-21
+
+[Voice Lab R22](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R22-ASH-LIFELINE)。制作人确认 Rose 与年轻 Ash 通过，成熟 Ash 前三句声线漂移须重录。Rose 干声 SHA-256 `2f2470baa471751c2a4aa3d9b1edad629614cf6c2aa71c4e858f5642fc6d0fca`；年轻 Ash 干声 SHA-256 `ae1ae1c64df2f33915762f40d5606c731434b53218a392ae7004eae8219e2562`。R23 只补成熟 Ash，已通过两位的干声/无线电独立素材原样继承。
+
 ## 第六幕旁白 R21 · 声音验收通过 · 2026-12-21
 
 [Voice Lab R21](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R21-ASH-EVERYONE) · [R20 原版](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R20-ASH-OUR-WINGS)。制作人确认 R21 正式采用：23.54 秒，前 14.75 秒沿用 R20 表演，结尾 8.79 秒原生补录。干声 `p04-r21-ash-everyone/ash.everyone.act6-clean.mp3`，SHA-256 `c0a87c34205f857efe36c1ecfa67dc6692dc3ceebd8889acb98ab30e75bef963`。无机械变速；R20 不变。待第七幕录音验收后交 PV 剪辑处理镜头、单句同步及最终混音。
