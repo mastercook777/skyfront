@@ -1,4 +1,4 @@
-# Current handoff — v0.5.455
+# Current handoff — v0.5.456
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -30,7 +30,7 @@ Pre-rendered the transport on the private WebGL surface. Direct entry from shot 
 
 ## Campaign priorities · 2026-12-21
 
-[Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=clite) · [Timing](modules/lifeline-cues.md). Review C-Lite briefing, objective rail, chart, failure, first clear and replay. Use U4 Ash V2, U4 catapult and the production Vanguard flight icon. Preserve the 13 locked calls, Comms, controls and crossing. Check phone fit before PV integration.
+[Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=clite) · [Timing](modules/lifeline-cues.md). Review C-Lite briefing, objective rail, chart, failure, first clear and replay. Keep Ash V2, the Vanguard flight icon and locked Comms. Briefing and replay enter the field directly. For PV integration, use the existing production Hub 3D departure only, with audio carried into the field.
 
 ## PV · B3 Studio audition · 2026-12-21
 

@@ -1199,7 +1199,7 @@ el('updateNow').onclick=restartForUpdate;el('resultUpdate').onclick=restartForUp
 el('updateLater').onclick=()=>{dismissedVersion=pendingVersion;refreshUpdateUI();focusBattlefield();};
 scope.events(document).addEventListener('visibilitychange',()=>{if(!document.hidden){refreshUpdateUI();void checkUpdates();}});
 scope.events(window).addEventListener('pageshow',event=>{if(event.persisted){refreshUpdateUI();void checkUpdates();}});
-const liveSortie=new LiveSortie(game,commsEnabled,!!life);
+const liveSortie=new LiveSortie(game,commsEnabled);
 const debrief=!life&&!campaignF0&&!simRequested&&useDebrief(resultUrl)?new Debrief(el('matchEnd'),
  ()=>resultUrl.searchParams.get('comms')!=='0'&&el<HTMLInputElement>('soundEnabled').checked?Number(el<HTMLInputElement>('soundVolume').value)/100:0,
  resultSample?sampleReport:undefined,battleFrame==='bastion'):null;
@@ -1292,10 +1292,9 @@ if(mechVisual.review){
 lockDisplay.prewarm(renderer);
 if(life){
  el('statusMode').textContent='LIFELINE';
- // The prologue can only accept the live 3D deck link or go straight
- // to control. Never resurrect the old painted sortie on skip or recovery.
- if(life.launch&&scope.departureLink)beginLiveSortie(true);
- else if(life.launch&&!story?.pvReview)beginLiveSortie();
+ // Only the Hub owns a campaign launch. Briefing, skip, replay and
+ // checkpoint loads go straight to control without a second cinematic.
+ if(scope.departureLink)beginLiveSortie(true);
  else{syncSortieMix();liveSortie.startFieldMusic();}
 }else if(campaignF0){/* explicit isolated entry above */}else if(resultSample)sampleReport('victory',false);
 else if(demoCargo)enterMode('match');
