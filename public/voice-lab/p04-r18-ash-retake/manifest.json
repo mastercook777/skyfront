@@ -1,0 +1,260 @@
+{
+  "revision": "P04-R18-ASH-RETAKE",
+  "reference": "ash.recall5.act5",
+  "models": {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "openai/whisper-base.en": "911407f4214e0e1d82085af863093ec0b66f9cd6"
+  },
+  "lines": [
+    "The year was A.E. seventy-six.",
+    "History would remember it as…",
+    "the Airway War.",
+    "The first Aero Frames helped build our cities.",
+    "They carried our supplies.",
+    "They even saved lives.",
+    "Now, they had become",
+    "the most powerful weapons of our time.",
+    "And I…",
+    "I was one of the pilots who flew them."
+  ],
+  "selected": [
+    {
+      "id": "ash.retake5.a",
+      "start": 5.94,
+      "now": 13.25,
+      "shift": 0.0,
+      "seconds": 23.28,
+      "recording": {
+        "seed": 26180101,
+        "guide": "ash.r6.wonder.part",
+        "cue": "The first Aero Frames helped build our cities. They carried our supplies. They even saved lives.",
+        "asr": "The first arrow frames helped build our cities. They carried our supplies. They even saved lives.",
+        "match": 0.9927171468734741,
+        "hz": 123.98015831976167,
+        "pitch_span": 51.52270630588083,
+        "entry": 137.90897688059937,
+        "ending": 113.25417113210317,
+        "seconds": 6.55,
+        "voiced_seconds": 4.88,
+        "rests": [
+          [
+            239,
+            299
+          ],
+          [
+            426,
+            496
+          ]
+        ],
+        "score": 13.627308137278112
+      }
+    },
+    {
+      "id": "ash.retake5.b",
+      "start": 5.94,
+      "now": 13.25,
+      "shift": 0.0,
+      "seconds": 23.28,
+      "recording": {
+        "seed": 26180102,
+        "guide": "ash.memory.middle/approved second sentence",
+        "cue": "The first Aero Frames helped build our cities. They carried our supplies. They even saved lives.",
+        "asr": "The first arrow frames helped build our cities. They carried our supplies. They even saved lives.",
+        "match": 0.992497980594635,
+        "hz": 122.4235848249205,
+        "pitch_span": 65.47922806877077,
+        "entry": 137.67022580134687,
+        "ending": 108.39314032965768,
+        "seconds": 6.45,
+        "voiced_seconds": 4.49,
+        "rests": [
+          [
+            128,
+            146
+          ],
+          [
+            261,
+            332
+          ],
+          [
+            448,
+            504
+          ]
+        ],
+        "score": 13.473829539509426
+      }
+    }
+  ],
+  "trials": [
+    {
+      "seed": 26180101,
+      "guide": "ash.r6.wonder.part",
+      "cue": "The first Aero Frames helped build our cities. They carried our supplies. They even saved lives.",
+      "asr": "The first arrow frames helped build our cities. They carried our supplies. They even saved lives.",
+      "match": 0.9927171468734741,
+      "hz": 123.98015831976167,
+      "pitch_span": 51.52270630588083,
+      "entry": 137.90897688059937,
+      "ending": 113.25417113210317,
+      "seconds": 6.55,
+      "voiced_seconds": 4.88,
+      "rests": [
+        [
+          239,
+          299
+        ],
+        [
+          426,
+          496
+        ]
+      ],
+      "score": 13.627308137278112
+    },
+    {
+      "seed": 26180102,
+      "guide": "ash.memory.middle/approved second sentence",
+      "cue": "The first Aero Frames helped build our cities. They carried our supplies. They even saved lives.",
+      "asr": "The first arrow frames helped build our cities. They carried our supplies. They even saved lives.",
+      "match": 0.992497980594635,
+      "hz": 122.4235848249205,
+      "pitch_span": 65.47922806877077,
+      "entry": 137.67022580134687,
+      "ending": 108.39314032965768,
+      "seconds": 6.45,
+      "voiced_seconds": 4.49,
+      "rests": [
+        [
+          128,
+          146
+        ],
+        [
+          261,
+          332
+        ],
+        [
+          448,
+          504
+        ]
+      ],
+      "score": 13.473829539509426
+    },
+    {
+      "seed": 26180103,
+      "guide": "ash.r6.wonder.part",
+      "cue": "The first Aero Frames helped build our cities... They carried our supplies... They even saved lives.",
+      "asr": "The first arrow frames helped build our cities. They carried our supplies. They even saved lives.",
+      "match": 0.9911705255508423,
+      "hz": 133.26402748528403,
+      "pitch_span": 52.226360733052346,
+      "entry": 145.77584038160802,
+      "ending": 129.21488522616738,
+      "seconds": 5.9,
+      "voiced_seconds": 4.68,
+      "rests": [
+        [
+          234,
+          276
+        ],
+        [
+          404,
+          447
+        ]
+      ],
+      "score": 13.225085894330844
+    },
+    {
+      "seed": 26180104,
+      "guide": "ash.memory.middle/approved second sentence",
+      "cue": "The first Aero Frames helped build our cities... They carried our supplies... They even saved lives.",
+      "asr": "The first arrow frames helped build our cities. They carried our supplies. They even saved lives.",
+      "match": 0.9921135902404785,
+      "hz": 114.05682026917314,
+      "pitch_span": 45.63002982875224,
+      "entry": 133.79949390874648,
+      "ending": 97.67348766969963,
+      "seconds": 6.31,
+      "voiced_seconds": 4.5600000000000005,
+      "rests": [
+        [
+          244,
+          305
+        ],
+        [
+          435,
+          500
+        ]
+      ],
+      "score": 13.319215386923338
+    }
+  ],
+  "sha256": {
+    "p04-r17-ash-recall/ash.recall5.act5-clean.mp3": "5327e0ce316dff81c1603fd5a608071aa2f5bca4ac58ec57b2fa24ad2d3e9830",
+    "p04-r17-ash-recall/ash.recall5.act5-radio.mp3": "ac8ec397f59ca220517022dd4b0b51a8f1ef6467b3ccec2bbc571efb48f8f5e2",
+    "p04-r14-ash-horizon/ash.horizon.act4-clean.mp3": "0b4ef758d5d921e31410e60a624aecbc2f70d86972853730feb19d530ed68f17",
+    "p04-r14-ash-horizon/ash.horizon.act4-radio.mp3": "a795ba8fe4b66bc5a000e4c8431bf672923264abd5ea4f104e0d471f0c85fb13",
+    "p04-r18-ash-retake/ash.retake5.a-clean.mp3": "0911ade14d01f19450e22d916317b37adc02647073c2232cfac5beaf0ed6f018",
+    "p04-r18-ash-retake/ash.retake5.pickupa-clean.mp3": "72bd2bd3fadfb77d6b4051dd35348e27be89f2163707115886be51fe6c5b029b",
+    "p04-r18-ash-retake/ash.retake5.bridgea-clean.mp3": "bd0d5970afef62a9ed3f54da6731955402136aae68b117269cec2c729ddbcce9",
+    "p04-r18-ash-retake/ash.retake5.a-radio.mp3": "757bac016cf0801444546681df8e1487c9a73ac6b61a37d7d845bfb7293ba23a",
+    "p04-r18-ash-retake/ash.retake5.pickupa-radio.mp3": "1c2846454fa26ba60d50fc05ff1e6379ec6bbd466c14b3d3efd8f991ecb401d1",
+    "p04-r18-ash-retake/ash.retake5.bridgea-radio.mp3": "34537498ac2ed68f317b947cd2b9d23a79902f4d8ac757f2049e8b0e94fe93ac",
+    "p04-r18-ash-retake/ash.retake5.b-clean.mp3": "71b5cf6681f4a9f3f788f5e31370077bc05fcc22abf00e09df0eed3eb433b243",
+    "p04-r18-ash-retake/ash.retake5.pickupb-clean.mp3": "e008b1dffc8007a3038bce818b8fb4dbc6fc55d2a26fe54e254f0278a6ef1a2b",
+    "p04-r18-ash-retake/ash.retake5.bridgeb-clean.mp3": "4e1c771f1c88ad9354633678dd332c0559b7766bc05f8171e4b950bc86e050ba",
+    "p04-r18-ash-retake/ash.retake5.b-radio.mp3": "30f879e1e4a147172ae00139ccea9b24d4938ebee8f28e023367528b53087cad",
+    "p04-r18-ash-retake/ash.retake5.pickupb-radio.mp3": "ff982f2bb3bc66409a69352cbaee0b8282fe33c3f62ac56a17eeb151eb5b8bb4",
+    "p04-r18-ash-retake/ash.retake5.bridgeb-radio.mp3": "44461d3eff57884d36acf33c4006d23095bbcdd1fe0b9d1e14afc1b070cf2c6c"
+  },
+  "measured": {
+    "p04-r18-ash-retake/ash.retake5.a-clean.mp3": {
+      "lufs": -20.06,
+      "dbtp": -3.38
+    },
+    "p04-r18-ash-retake/ash.retake5.pickupa-clean.mp3": {
+      "lufs": -20.19,
+      "dbtp": -3.37
+    },
+    "p04-r18-ash-retake/ash.retake5.bridgea-clean.mp3": {
+      "lufs": -20.15,
+      "dbtp": -3.62
+    },
+    "p04-r18-ash-retake/ash.retake5.a-radio.mp3": {
+      "lufs": -20.04,
+      "dbtp": -2.74
+    },
+    "p04-r18-ash-retake/ash.retake5.pickupa-radio.mp3": {
+      "lufs": -20.21,
+      "dbtp": -2.74
+    },
+    "p04-r18-ash-retake/ash.retake5.bridgea-radio.mp3": {
+      "lufs": -20.08,
+      "dbtp": -3.19
+    },
+    "p04-r18-ash-retake/ash.retake5.b-clean.mp3": {
+      "lufs": -20.04,
+      "dbtp": -2.98
+    },
+    "p04-r18-ash-retake/ash.retake5.pickupb-clean.mp3": {
+      "lufs": -19.9,
+      "dbtp": -2.99
+    },
+    "p04-r18-ash-retake/ash.retake5.bridgeb-clean.mp3": {
+      "lufs": -20.13,
+      "dbtp": -3.42
+    },
+    "p04-r18-ash-retake/ash.retake5.b-radio.mp3": {
+      "lufs": -20.03,
+      "dbtp": -2.96
+    },
+    "p04-r18-ash-retake/ash.retake5.pickupb-radio.mp3": {
+      "lufs": -19.88,
+      "dbtp": -2.96
+    },
+    "p04-r18-ash-retake/ash.retake5.bridgeb-radio.mp3": {
+      "lufs": -20.07,
+      "dbtp": -3.41
+    }
+  },
+  "status": "Voice Lab only",
+  "method": "Whole-passage B2 retake, original rate and pitch, constant-gain match and silence-boundary splice; no stretching."
+}
